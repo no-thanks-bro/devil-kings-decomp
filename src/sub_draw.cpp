@@ -13,8 +13,6 @@
 
 #define ABS(a) ((a) > 0.0f ? (a) : -(a))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define PACKET_CODE(kind, size, prim) ((kind) << 26 | (size) << 11 | (prim))
-#define PACKET_REG_CODE(reg) PACKET_CODE(1, 2, reg)
 
 enum
 {

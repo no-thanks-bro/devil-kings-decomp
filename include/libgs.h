@@ -6,6 +6,8 @@
 #include "libgraph.h"
 #include "types.h"
 
+struct TIM2_PICTUREHEADER;
+
 union QWORD
 {
     u64 d[2];
@@ -135,6 +137,9 @@ extern VRAM_INFO_SUB VinfoSub[VRAM_KIND_MAX];
 
 /* The packets of the chain. Each begins with the address of the next one, and with a word made of the GS register
    PRIM (11 bits), the size (15 bits) and the kind (6 bits). */
+#define PACKET_CODE(kind, size, prim) ((kind) << 26 | (size) << 11 | (prim))
+#define PACKET_REG_CODE(reg) PACKET_CODE(1, 2, reg)
+
 struct GS_VERTEX
 {
     u32 xy;
@@ -143,8 +148,15 @@ struct GS_VERTEX
 
 struct GS_POINT
 {
-    u16 x;
-    u16 y;
+    union
+    {
+        u32 xy;
+        struct
+        {
+            u16 x;
+            u16 y;
+        };
+    };
     u32 z;
 };
 
@@ -307,6 +319,8 @@ void ResetTex(QWORD *file);
 void SetEndTagVramInfo(VRAM_INFO *info);
 void LoadImageT32s(u32 no);
 void LoadImageTim2(int no, void *file, u32 addr, u32 clutNo);
+u32 Tim2LoadImage(TIM2_PICTUREHEADER *picture, u32 addr);
+u32 Tim2LoadClut(TIM2_PICTUREHEADER *picture, u32 clutNo);
 void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u32 mode, int flag);
 void OtSetImageT32s(VRAM_OT_SET_TAG *ot, u32 no);
 int RegistClutInfo(int kind, int no, int psm, int num);

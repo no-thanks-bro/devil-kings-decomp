@@ -35,8 +35,6 @@ u8 clutInfo[VRAM_KIND_MAX][CLUT_INFO_MAX];
 VRAM_INFO_SUB VinfoSub[VRAM_KIND_MAX];
 QWORD Ndc[3];
 
-u32 Tim2LoadImage(TIM2_PICTUREHEADER *picture, u32 addr);
-u32 Tim2LoadClut(TIM2_PICTUREHEADER *picture, u32 clutNo);
 void Tim2LoadTexture(int psm, u32 addr, int bw, int w, int h, u32 image);
 static int Tim2CalcBufWidth(int psm, int w);
 int Tim2CalcBufSize(int psm, int w, int h);
