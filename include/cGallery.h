@@ -154,7 +154,7 @@ public:
     u16 field_0x596;                 /* 0x596 */
     cLoadID field_0x598;             /* 0x598 */
     cAsyncLoadRTManager field_0x73c; /* 0x73C */
-    u8 field_0xa80[0x10];            /* 0xA80 */
+    u8 field_0xa84[0xC];             /* 0xA84 */
     PolyData field_0xa90;            /* 0xA90 */
     s8 field_0xb20;                  /* 0xB20 */
     s8 field_0xb21[7];               /* 0xB21 */

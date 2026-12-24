@@ -533,7 +533,7 @@ public:
     u8 field_0x109d0[0x78];            /* 0x109D0 */
     cDrawNumber field_0x10a48;         /* 0x10A48 */
     cAsyncLoadRTManager field_0x10aa0; /* 0x10AA0 */
-    u8 field_0x10de4[0x9C];            /* 0x10DE4 */
+    u8 field_0x10de8[0x98];            /* 0x10DE8 */
     u8 field_0x10e80;                  /* 0x10E80 */
     u8 field_0x10e81;                  /* 0x10E81 */
     u8 field_0x10e82;                  /* 0x10E82 */
