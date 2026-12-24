@@ -208,16 +208,27 @@ struct SYSTEM_WORK
     JOY_WORK pad[2];         /* 0x000 */
     u32 frame;               /* 0x0A8: counts on */
     u32 bufferNo;            /* 0x0AC: the picture that is drawn now, 0 or 1 */
-    u8 field_0x0B0[4];
+    u32 nextBufferNo;        /* 0x0B0: the one that the vertical blank shows while something is loaded */
     u32 oddField;            /* 0x0B4: which half of the picture the screen shows */
     u32 vsyncCount;          /* 0x0B8: Main_Get_Vsync() counts it, also in a pause */
-    u8 field_0x0BC[0x588];
+    u8 field_0x0BC[0x574];
+    void *work;              /* 0x630: memory of the packets, from the default heap */
+    void *workNow;           /* 0x634 */
+    u16 startRoomNo;         /* 0x638: GUESS: where the game begins; the developers could set it */
+    u16 startPlayerNo;       /* 0x63A */
+    u8 field_0x63C[8];
     u16 scratchNo;           /* 0x644: the half of the scratchpad that DrawOt fills next */
-    u8 field_0x646[0x506];
+    u8 field_0x646[6];
+    u32 ot[0x100];           /* 0x64C: chains of the packets, cleared by Main_draw_clear() */
+    u32 otFront[0x20];       /* 0xA4C */
+    u32 otBack[0x20];        /* 0xACC: GUESS: these two lie before and behind the picture */
     u32 mojiOt[2];           /* 0xB4C: the chains of the text for the developers, 1 is in front */
-    u32 sysFlag[2];          /* 0xB54: SYS_FLAG */
+    u32 sysFlag[1];          /* 0xB54: SYS_FLAG */
+    u32 sysFlagOld[1];       /* 0xB58: in the last frame */
     u32 debugFlag[3];        /* 0xB5C: DEBUG_FLAG */
-    u32 stopFlag[6];         /* 0xB68: STOP_FLAG */
+    u32 stopFlag[2];         /* 0xB68: STOP_FLAG */
+    u32 stopFlagOld[2];      /* 0xB70 */
+    u8 field_0xB78[8];
     u32 roomFlag[8];         /* 0xB80: events of a room, ROOM_FLAG */
     u8 field_0xBA0[0x10];
 };

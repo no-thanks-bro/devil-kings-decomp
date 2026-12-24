@@ -19,6 +19,8 @@ class cPlCtrl
 public:
     void addExpEvent(int exp);
     int ckPlEquipBit(u32 no);
+    /* How much the equipment adds to life, attack or defence. */
+    int get_PlEquipUpData(s8 kind, u8 no);
 
     u8 field_0x00[0xB8];
     int specialMission; /* 0xB8 */

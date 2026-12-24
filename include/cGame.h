@@ -1,26 +1,356 @@
 #ifndef CGAME_H
 #define CGAME_H
 
+#include "cPlCtrl.h"
 #include "cRoom.h"
+
+class cIdBase;
+class cIdPoly4FTi;
+class cTexManager;
+struct PL_DEF_WEP_SET;
+
+/* The options as the memory card keeps them. */
+struct OPTION_SAVE_DATA
+{
+    int vibration;         /* 0x00 */
+    int soundOutput;       /* 0x04: cSoundManager::OUTPUT_TYPE */
+    int showLifeBar;       /* 0x08 */
+    int cameraReverse;     /* 0x0C: GUESS: the camera turns the other way */
+    int volumeBgm;         /* 0x10: in percent */
+    int volumeSe;          /* 0x14 */
+    int volumeVoice;       /* 0x18 */
+    u32 buttonAttack;      /* 0x1C: SCE_PAD.. of each meaning, cPadCheck::PAD_BUTTON_MEANING */
+    u32 buttonAttack2;     /* 0x20 */
+    u32 buttonSpecial;     /* 0x24 */
+    u32 buttonJump;        /* 0x28 */
+    u32 buttonR1;          /* 0x2C */
+    u32 buttonL1;          /* 0x30 */
+    u32 buttonCamera;      /* 0x34 */
+    u32 buttonCamera2;     /* 0x38: a second button for it */
+};
+
+/* The strength of a character, or what is added to it. */
+struct PL_PARAM
+{
+    int life;    /* 0x00 */
+    int attack;  /* 0x04 */
+    int defence; /* 0x08 */
+};
+
+struct PL_LEVEL_DATA
+{
+    PL_PARAM param; /* 0x00 */
+    u8 field_0x0c[0xC];
+};
+
+struct WEAPON_LEVEL_DATA
+{
+    int field_0x00;
+    int attack;  /* 0x04 */
+    int defence; /* 0x08 */
+    u8 field_0x0c[8];
+};
+
+enum
+{
+    PLAYER_MAX = 16,
+    PL_LEVEL_MAX = 20,
+    PL_WEAPON_MAX = 6,
+    GENERAL_MAX = 21,
+    COUNTRY_MAX = 15,
+    RYUHA_MAX = 10,       /* the skills of a character */
+    RYUHA_NONE = 0xFF,
+    ENDING_KIND_MAX = 4,
+    ENDING_ANY = 0xFF,    /* for CheckEndingData() */
+    PLUS_ITEM_MAX = 3,
+    DIFFICULTY_EXTRA = 3, /* GUESS: the real one stands in difficultyExtra */
+    GALLERY_NONE = 0xFF
+};
+
+/* A lord in the war of the story mode. */
+struct GENERAL_STATUS
+{
+    u8 field_0x00;
+    u8 field_0x01;
+    u8 field_0x02;
+    u8 field_0x03;
+    u8 field_0x04;
+    u8 no;          /* 0x05 */
+    u8 field_0x06[2];
+    int field_0x08;
+};
+
+/* A country on the map. */
+struct COUNTRY_STATUS
+{
+    u8 no;          /* 0x00 */
+    u8 field_0x01;
+    u8 field_0x02;
+    u8 field_0x03;
+    int field_0x04;
+};
+
+struct GENERAL_INIT_DATA
+{
+    u8 field_0x00;
+    u8 field_0x01;
+    u8 field_0x02;
+    int field_0x04;
+};
+
+struct COUNTRY_INIT_DATA
+{
+    u8 field_0x00;
+    u8 field_0x01;
+    int field_0x04;
+};
+
+/* What is kept for each character. The pairs are for the two modes, cGame::mode. */
+struct PLAYER_STATUS
+{
+    int field_0x000;
+    int field_0x004;
+    int field_0x008;
+    u8 field_0x00c[4];
+    u8 level;                            /* 0x010 */
+    u8 field_0x011[0x11];
+    u8 stageRest;                        /* 0x022: GUESS: stages left to win; 1 = the last battle */
+    u8 difficulty[2];                    /* 0x023 */
+    u8 difficultyExtra[2];               /* 0x025 */
+    u8 field_0x027[7];
+    u8 ryuha[RYUHA_MAX];                 /* 0x02E: RYUHA_NONE = empty */
+    GENERAL_STATUS general[GENERAL_MAX]; /* 0x038 */
+    COUNTRY_STATUS country[COUNTRY_MAX]; /* 0x134 */
+    u8 field_0x1ac[0x60];
+};
+
+/* Everything that the memory card keeps. */
+struct GAME_SAVE_DATA
+{
+    PLAYER_STATUS player[PLAYER_MAX];         /* 0x0000 */
+    u8 field_0x20c0[0x50];
+    int field_0x2110;
+    u32 clearStage;                           /* 0x2114: a bit for each stage that was won */
+    int field_0x2118;
+    u8 ending[ENDING_KIND_MAX][PLAYER_MAX];   /* 0x211C: seen */
+    u8 field_0x215c[0x1C];
+    u32 clearStageEver;                       /* 0x2178: GUESS: the same, set together with clearStage */
+    u32 musicGallery[2];                      /* 0x217C: a bit for each piece that was heard */
+    u32 movieGallery[2];                      /* 0x2184 */
+    OPTION_SAVE_DATA option;                  /* 0x218C */
+    u8 field_0x21c8[0x3AC];
+};
 
 /* The whole game: which part of it runs, and the player's data. */
 class cGame
 {
 public:
-    cRoom *get_pRoom();
-    void ResetIDWork();
-    void RecordMovieGalleryData(u32 fileNo);
-    void RecordMusicGalleryData(u32 no);
-    u16 get_roomNo() { return roomNo; }
+    /* The parts of the game. */
+    enum GAME_R1
+    {
+        R1_BOOT_PAD_CHECK = 0,
+        R1_LOGO = 3,
+        R1_TITLE = 4,
+        R1_PLAYER_SELECT = 5,
+        R1_STAGE_SELECT = 6,
+        R1_WEAPON_SELECT = 7,
+        R1_ROOM_MAIN = 8,
+        R1_ROOM_RESULT = 9,
+        R1_MISSION_ACCOMPLISHMENT = 10,
+        R1_11 = 11,
+        R1_MEMORY_CARD = 12,
+        R1_GALLERY = 13,
+        R1_OPTION = 14,
+        R1_MAX = 15
+    };
+    /* routine_0 */
+    enum
+    {
+        R0_INIT = 0,
+        R0_MAIN = 2
+    };
+    enum
+    {
+        LOADING_BRIGHTER = 1,
+        LOADING_DARKER = -1
+    };
 
-    u8 field_0x0000[0x46E8];
-    u32 clearStage[26];  /* 0x46E8: a bit for each stage that was won */
-    u8 field_0x4750[0x2A4D];
-    u8 lordDies;         /* 0x719D: a beaten lord dies, he does not escape */
-    u8 field_0x719e[0xCA];
-    u16 roomNo;          /* 0x7268 */
+    cGame();
+    virtual ~cGame();
+    void init();
+    void main();
+    void gameR1BootPadCheck();
+    void gameR1Logo();
+    void gameR1Title();
+    void gameR1PlayerSelect();
+    void gameR1WeaponSelect();
+    void gameR1StageSelect();
+    void gameR1RoomMain();
+    void gameR1RoomResult();
+    void gameR1MemoryCard();
+    void gameR1MissionAccomplishment();
+    void gameR1Gallery();
+    void gameR1_Option();
+    cRoom *get_pRoom();
+    int isRainyStage(u16 no);
+    void softReset();
+    void loadingDispInit();
+    void loadingDispMove();
+    void loadingDispRelease();
+    void systemChangeToID();
+    void systemChangeToStage();
+    int get_playerArmy(u32 no);
+    int get_stageEnemyArmy(u32 no);
+    void setShowLifeBar(u32 on);
+    u32 getShowLifeBar();
+    void setDefaultOption(bool all);
+    void getOptionConfig(OPTION_SAVE_DATA *option);
+    void setOptionConfig(const OPTION_SAVE_DATA *option);
+    int CheckClearStage(u32 no);
+    int CheckLastBattle();
+    void RecordMusicGalleryData(u32 no);
+    void RecordMovieGalleryData(u32 fileNo);
+    u32 get_GalleryMovie_Code(s8 no);
+    int check_GalleryMovie_Code(u32 code);
+    int CheckMovieGalleryData(u32 no);
+    void SetupSaveDataPack();
+    void init_country_status(u16 no);
+    void init_general_status(u16 no);
+    void ResetIDWork();
+    u8 GetRealDifficulty();
+    int CheckEndingData(u16 no, u8 kind);
+    void SetupPlusParameterI(u16 kind, u32 item, u32 no);
+    void SetupPlusParameterW(u16 no, u32 weapon);
+    void SetupPlusParameter(u16 no);
+    u16 ConvertPLID(u16 no);
+    u16 ConvertPLID2(u16 no);
+    u8 get_ryuhaNo(u8 no);
+    int get_routine_0() { return routine_0; }
+    int get_routine_1() { return routine_1; }
+    void set_routine_1_next(GAME_R1 next) { routine_1_next = next; }
+    u32 *get_ref_gameFlag() { return &gameFlag; }
+    void set_playerNo(int no) { playerNo = no; }
+    u16 get_playerNo() { return playerNo; }
+    inline void set_plWepNo(int no);     /* inline, not written yet */
+    inline void set_plWepLevel(u8 level); /* inline, not written yet */
+    inline int get_plWepNo();            /* inline, not written yet */
+    inline int get_plWepLevel();         /* inline, not written yet */
+    void set_roomNo(u16 no) { roomNo = no; }
+    u16 get_roomNo() { return roomNo; }
+    inline int get_room();               /* inline, not written yet */
+    inline int get_stage();              /* inline, not written yet */
+    void set_plWepSet(PL_DEF_WEP_SET *set) { plWepSet = set; }
+    PL_DEF_WEP_SET *get_plWepSet() { return plWepSet; }
+    inline void set_ryuhaNo(u8 no, u8 ryuha); /* inline, not written yet */
+    void set_ryuhaNum(u8 num) { ryuhaNum = num; }
+    u8 get_ryuhaNum() { return ryuhaNum; }
+    void set_loadingXywh(int x, int y, int w, int h)
+    {
+        loadingXywh[0] = x;
+        loadingXywh[1] = y;
+        loadingXywh[2] = w;
+        loadingXywh[3] = h;
+    }
+    void set_loadingColor(int r, int g, int b, int a)
+    {
+        loadingColor[0] = r;
+        loadingColor[1] = g;
+        loadingColor[2] = b;
+        loadingColor[3] = a;
+    }
+    void set_loadingUv(int u, int v, int w, int h)
+    {
+        loadingUv[0] = u;
+        loadingUv[1] = v;
+        loadingUv[2] = w;
+        loadingUv[3] = h;
+    }
+    void set_core0BankNo(u32 no) { core0BankNo = no; }
+    u32 get_core0BankNo() { return core0BankNo; }
+    void setTitleR1(u32 r1) { titleR1 = r1; }
+    u32 getTitleR1() { return titleR1; }
+    u32 getTitleLastSelectItem() { return titleLastSelectItem; }
+    void setTitleLastSelectItem(u32 item) { titleLastSelectItem = item; }
+
+    int isStory;                      /* 0x0000: GUESS: 1 = the difficulty of the story is kept */
+    int mode;                         /* 0x0004: which one of the pairs in PLAYER_STATUS, 0 or 1 */
+    u8 generalState[GENERAL_MAX];     /* 0x0008: GUESS: 0xFF at the start of a war */
+    u8 field_0x001d[3];
+    int field_0x0020;
+    int field_0x0024[15];
+    GAME_SAVE_DATA save;              /* 0x0060: as it goes to the memory card */
+    GAME_SAVE_DATA data;              /* 0x25D4: as it is now */
+    PL_LEVEL_DATA levelData[PLAYER_MAX][PL_LEVEL_MAX];    /* 0x4B48 */
+    WEAPON_LEVEL_DATA weaponData[PLAYER_MAX][PL_WEAPON_MAX]; /* 0x6948 */
+    u8 field_0x70c8[0x56];
+    u8 field_0x711e[PLAYER_MAX];      /* 0x711E */
+    u8 field_0x712e[2];
+    u32 musicGalleryNew[2];           /* 0x7130: GUESS: heard now, not yet in the save data */
+    u8 field_0x7138[4];
+    int field_0x713c;
+    int optionMode;                   /* 0x7140: goes to cOption */
+    u8 difficulty[PLAYER_MAX];        /* 0x7144 */
+    u8 difficultyExtra[PLAYER_MAX];   /* 0x7154 */
+    f32 field_0x7164;
+    u8 field_0x7168[0x30];
+    int field_0x7198;
+    u8 field_0x719c;
+    u8 lordDies;                      /* 0x719D: a beaten lord dies, he does not escape */
+    u8 field_0x719e;
+    u8 field_0x719f;
+    u8 field_0x71a0[16];
+    int field_0x71b0[16];
+    u16 playerId[2];                  /* 0x71F0: ConvertPLID() of the first character */
+    u8 field_0x71f4[2];
+    u16 selectPlayerNo;               /* 0x71F6: its place in GAME_SAVE_DATA::player */
+    u16 field_0x71f8;
+    u16 field_0x71fa;
+    int field_0x71fc;
+    int isSoftReset;                  /* 0x7200 */
+    PL_PARAM plusWeapon;              /* 0x7204: what the weapon adds */
+    PL_PARAM plusItem[PLUS_ITEM_MAX]; /* 0x7210 */
+    int field_0x7234;
+    PL_PARAM plusTotal;               /* 0x7238 */
+    f32 gaugeLife;                    /* 0x7244: how long the bars of the menu are */
+    f32 gaugeAttack;                  /* 0x7248 */
+    f32 gaugeDefence;                 /* 0x724C */
+    int routine_0;                    /* 0x7250 */
+    int routine_1;                    /* 0x7254: GAME_R1 */
+    u8 field_0x7258[8];
+    int routine_1_next;               /* 0x7260 */
+    u32 gameFlag;                     /* 0x7264 */
+    u16 roomNo;                       /* 0x7268 */
+    u8 field_0x726a[2];
+    u32 showLifeBar;                  /* 0x726C */
+    u8 field_0x7270[2];
+    u8 ryuhaNum;                      /* 0x7272 */
+    u8 field_0x7273;
+    u16 playerNo;                     /* 0x7274 */
+    u8 field_0x7276[2];
+    PL_DEF_WEP_SET *plWepSet;         /* 0x7278 */
+    cIdBase *idBase;                  /* 0x727C: the part of the game that runs; a cRoom in a battle */
+    cIdPoly4FTi *loadingObj;          /* 0x7280 */
+    cTexManager *texManager;          /* 0x7284 */
+    u8 field_0x7288[8];
+    int loadingXywh[4];               /* 0x7290 */
+    int loadingColor[4];              /* 0x72A0 */
+    int loadingUv[4];                 /* 0x72B0 */
+    int loadingFade;                  /* 0x72C0: LOADING_BRIGHTER, LOADING_DARKER */
+    u8 field_0x72c4[0xC];
+    u32 core0BankNo;                  /* 0x72D0 */
+    u32 titleR1;                      /* 0x72D4 */
+    int field_0x72d8;
+    u32 titleLastSelectItem;          /* 0x72DC */
+    /* 0x72E0: virtual table */
+    /* size 0x72E4 */
 };
 
 extern cGame Game;
+
+extern int PlayerArmyTbl[];    /* eArmyId of each character */
+extern int RoomEnemyArmyTbl[]; /* and of the enemy of each room */
+/* In a module: how a war begins. */
+extern COUNTRY_INIT_DATA country_init_data[COUNTRY_MAX];
+extern GENERAL_INIT_DATA general_init_data[PLAYER_MAX][GENERAL_MAX];
 
 #endif

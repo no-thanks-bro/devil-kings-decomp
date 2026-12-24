@@ -147,8 +147,8 @@ void cEv_StageClear::Event_End()
 {
     Scenario->Clear_End();
     u32 stage = 1 << Game.roomNo;
-    Game.clearStage[0] |= stage;
-    Game.clearStage[25] |= stage;
+    Game.data.clearStage |= stage;
+    Game.data.clearStageEver |= stage;
 }
 
 void cEv_Pl_Dead::Event_Init()

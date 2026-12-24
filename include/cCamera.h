@@ -17,7 +17,10 @@ public:
 
     u8 field_0x000[0x130];
     MTX worldScreen;     /* 0x130: from the world to the screen */
-    u8 field_0x170[0x4B0];
+    u8 field_0x170[0x90];
+    int reverseY;        /* 0x200: GUESS: the options set both the same */
+    int reverseX;        /* 0x204 */
+    u8 field_0x208[0x418];
     VEC target;          /* 0x620: where it looks */
     u8 field_0x630[0x10];
     VEC pos;             /* 0x640 */
