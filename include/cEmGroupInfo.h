@@ -84,8 +84,8 @@ public:
         s16 basaraUpTime;      /* 0x1A */
         u8 field_0x1c;
         u8 priority;           /* 0x1D */
-        u8 field_0x1e;         /* 0x1E */
-        u8 field_0x1f;         /* 0x1F */
+        u8 spType;             /* 0x1E: for cEnemyHuman, the next one too */
+        u8 spStart;            /* 0x1F */
         u8 unitBoss;           /* 0x20: the unit is beaten with it */
         u8 noMsg;              /* 0x21: bit 0: it says nothing (set_NotCallMsg) */
         u8 talkNo;             /* 0x22: which of its ten lines comes next */

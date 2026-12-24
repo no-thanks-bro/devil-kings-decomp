@@ -113,8 +113,14 @@ public:
         DMFLG_BASARA_UP_STOP = 0x325E0000,   /* one of these: basaraUpTime waits */
         DMFLG_BASARA_UP_KEIZOKU = 0x33480000 /* one of these: basaraUpKeizokuTime goes on */
     };
+    enum /* shinobi_type */
+    {
+        SHINOBI_TYPE_NORMAL = 0,
+        SHINOBI_TYPE_FLY = 1 /* it flies */
+    };
     enum /* demonType */
     {
+        DEMON_TYPE_WING = 1, /* GUESS: a ninja with wings */
         DEMON_TYPE_KAMA = 3 /* GUESS: it can throw itself spinning at its target */
     };
     enum
@@ -123,7 +129,8 @@ public:
     };
     enum /* em2_flag */
     {
-        EM2_FLAG_NORIDE = 0x1 /* it slides down a slope */
+        EM2_FLAG_NORIDE = 0x1, /* it slides down a slope */
+        EM2_FLAG_HIDE = 0x2    /* it has vanished in a cloud of smoke (cEm06) */
     };
 
     virtual void Main();
@@ -284,7 +291,7 @@ public:
     s16 timer;                /* 0x7B0: counts within one step */
     s16 timer1;               /* 0x7B2: more of them */
     s16 timer2;               /* 0x7B4 */
-    s16 atkWait;              /* 0x7B6: GUESS: frames until it may strike */
+    s16 timer3;               /* 0x7B6: cEm18: GUESS: frames until it may strike */
     f32 ukagaiSpeed;          /* 0x7B8: how fast it walks around its target */
     int voiceNo;              /* 0x7BC: the first one of its voices, VOICE_NO_COMMON = those that all share */
     int voiceOfs;             /* 0x7C0: GUESS: always 0 */

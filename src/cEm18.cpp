@@ -77,13 +77,13 @@ void cEm18::Em18_r1_move_wait()
     case 0:
         motion.setMotion(motionPtr, mot_no_ret_wait00(), NULL, 0, sequencePtr, mot_no_ret_wait00(), 0.0f, 60.0f,
                          _Motion::FLAG_ROOT_MOVE);
-        atkWait = 10;
+        timer3 = 10;
         rno2++;
     case 1:
         if (get_motStopTimer())
             break;
         motion.moveMotion();
-        if (atkWait == 0) {
+        if (timer3 == 0) {
             if (!(emBaseFlg & EMBASEFLG_STAY) && !(emBaseFlg & EMBASEFLG_EVENT_ROOT) && target
                 && capVu0LengthABnotY(pos, target->pos) < battleDist
                 && (int)(GameRnd() % 10) < emExt->atkFreq + EmCtrl.attackRate) {
@@ -98,7 +98,7 @@ void cEm18::Em18_r1_move_wait()
             if (!Dest_ck(pos, ang[1], targetPos, PI / 180.0f * 15.0f))
                 setRno01(R0_MOVE, R1_MOVE);
         } else {
-            atkWait--;
+            timer3--;
         }
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);

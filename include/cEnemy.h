@@ -118,6 +118,8 @@ enum eEmId
     EM_ID_TAMA_TOP = 0x3BA,    /* what is shot and thrown, and the like */
     EM_ID_EVENT_ARROW = 0x3BA, /* the arrow over the place where the event is */
     EM_ID_TAMA_EM18 = 0x3BC,   /* the weapon that a cEm18 throws */
+    EM_ID_KAWARIMI = 0x3CA,    /* what a ninja leaves in its place */
+    EM_ID_FLY_SHOT = 0x3CC,    /* what a ninja throws from the air */
     EM_ID_TAMA_END = 0x3DC,
     EM_ID_NONE = 0x3DE,        /* GUESS: no weapon */
     EM_ID_MAX = 0x7fffffff

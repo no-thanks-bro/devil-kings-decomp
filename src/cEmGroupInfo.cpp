@@ -330,7 +330,7 @@ int cEmGroupInfo::setGroup(SET_GENE_DATA *data, u32 emId)
         p->info[i].nameId = -1;
         p->info[i].itemTblNo = 0;
         p->info[i].flag = 0;
-        p->info[i].field_0x1e = 0;
+        p->info[i].spType = 0;
         p->info[i].basaraUpTime = 0;
         p->info[i].initHp = EmCtrl.retLife(setId);
         p->info[i].hp = EmCtrl.retLife(setId);
@@ -916,11 +916,11 @@ nextGroup:
             }
             if (!(p->flag & GROUP_SET))
                 p->flag |= GROUP_SET;
-            if (p->info[i].field_0x1f == 1) {
-                em->field_0x6f6 = 1;
-                p->info[i].field_0x1f = 0;
+            if (p->info[i].spStart == 1) {
+                em->spStart = 1;
+                p->info[i].spStart = 0;
             } else {
-                em->field_0x6f6 = 0;
+                em->spStart = 0;
             }
             copyVec(em->groupOfs, ofs);
             if (!(p->flag & GROUP_POS_FREE)) {
@@ -952,7 +952,7 @@ nextGroup:
             em->setItemTblNo(p->info[i].itemTblNo);
             em->setNameId(p->info[i].nameId);
             em->field_0x238 = p->info[i].priority;
-            em->field_0x6f7 = p->info[i].field_0x1e;
+            em->spType = p->info[i].spType;
             if (p->info[i].offFrame + 180 > Game.get_pRoom()->get_gameTimerCnt()) {
                 em->settBasaraUpTime(p->info[i].basaraUpTime);
             } else {
@@ -1614,7 +1614,7 @@ void cEmGroupInfo::delAct(EM_GROUP_INFO *p)
         copyVec(p->info[i].pos, p->info[i].em->oldPos);
         p->info[i].angle = p->info[i].em->ang[1];
         p->info[i].hp = p->info[i].em->getHp();
-        p->info[i].field_0x1e = p->info[i].em->field_0x6f7;
+        p->info[i].spType = p->info[i].em->spType;
         p->info[i].basaraUpTime = p->info[i].em->getBasaraUpTime();
         p->info[i].offFrame = Game.get_pRoom()->get_gameFrameCnt();
         if (p->info[i].em->getDevilTimer() > 0)

@@ -372,6 +372,14 @@ inline u32 voiceBank()
     return EmCtrl.seBankNo;
 }
 
+/* GUESS: the soldiers have waited long enough after the sign of their general (cEmCtrl::setBukaAtk). */
+inline u16 isBukaAtkEnd(cEmCtrl &ctrl)
+{
+    if (ctrl.field_0x106c > 0)
+        return 0;
+    return 1;
+}
+
 /* GUESS: EmCtrl lets all enemies strike harder. */
 inline u16 isFever(cEmCtrl *ctrl)
 {

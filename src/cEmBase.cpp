@@ -151,14 +151,6 @@ void cEmBase::sub_main()
     }
 }
 
-/* GUESS: the soldiers have waited long enough after the sign of their general (cEmCtrl::setBukaAtk). */
-static inline u16 isBukaAtkEnd(cEmCtrl &ctrl)
-{
-    if (ctrl.field_0x106c > 0)
-        return 0;
-    return 1;
-}
-
 /* So transparent that it can go. */
 static inline int isFaded(u8 alpha)
 {
@@ -455,7 +447,7 @@ void cEmBase::em_base_init()
     motion.init(this, motionPtr);
     u8 no = mot_no_ret_wait00();
     if (getEmType() == 6 || getEmType() == 7) {
-        if (shinobi_type == 1)
+        if (shinobi_type == SHINOBI_TYPE_FLY)
             no = MOT_SHINOBI_WAIT;
     }
     motion.setMotion(motionPtr, no, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg);
@@ -2090,7 +2082,7 @@ void cEmBase::em_kage_set()
 {
     if (!(emBaseFlg & EMBASEFLG_CLIP) && !(emflg & EMFLG_KAGE)) {
         effect_sys.emi_set(EFF_KAGE, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_2, 0, 0);
-        if (shinobi_type == 1)
+        if (shinobi_type == SHINOBI_TYPE_FLY)
             effect_sys.emi_set(EFF_KAGE_SHINOBI, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_2, 0, 0);
         emflg |= EMFLG_KAGE;
     }

@@ -489,7 +489,7 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
                     group->info[k].initHp = (int)(retLife(id) * rate);
                     group->info[k].hp = (int)(retLife(id) * rate);
                     group->info[k].flag = 0;
-                    group->info[k].field_0x1f = 1;
+                    group->info[k].spStart = 1;
                     group->info[k].noMsg = 0;
                     if (!bossSet) {
                         group->info[k].unitBoss = 1;

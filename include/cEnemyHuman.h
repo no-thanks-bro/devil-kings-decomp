@@ -48,6 +48,7 @@ enum EMBASE_FLG
 /* cEnemyHuman::emBaseFlg2: only for one frame */
 enum EMBASE_FLG2
 {
+    EMBASEFLG2_4 = 0x4,             /* GUESS: a ninja goes for its target */
     EMBASEFLG2_UKAGAI = 0x8,        /* it walks around its target and waits for its chance */
     EMBASEFLG2_ATK_STEP = 0x10,     /* it does one of its blows */
     EMBASEFLG2_JUMP = 0x20,         /* it is in the air by itself */
@@ -110,15 +111,12 @@ public:
         start[1] += 30.0f;
         end[1] -= 1000.0f;
         u32 *poly = cAD.HitCheckPointerSave(hit, start, end, kind, 0, hitPoly, 0, NULL, NULL);
-        f32 y;
-        if (hit == 0) {
-            y = POS_Y_NONE;
-        } else {
+        if (hit) {
             cAD.getKoten(poly, 0, start);
             cAD.getFlag(poly, 0, floorFlag);
-            y = start[1];
+            return start[1];
         }
-        return y;
+        return POS_Y_NONE;
     }
     virtual void Dm_ck() {}
     virtual void r0_init() {}
@@ -241,8 +239,8 @@ public:
     f32 searchDist;           /* 0x6F0 */
     u8 itemTblNo;             /* 0x6F4 */
     u8 field_0x6f5;           /* 0x6F5 */
-    u8 field_0x6f6;           /* 0x6F6 */
-    u8 field_0x6f7;           /* 0x6F7 */
+    u8 spStart;               /* 0x6F6: GUESS: it starts as a special one */
+    u8 spType;                /* 0x6F7: a ninja: 1 = in the air, 2 = will fly up (cEm06); an archer: 1 = at a fixed place (cEm02) */
     f32 camDist;              /* 0x6F8 */
     cEm35 *uma;               /* 0x6FC: the horse it sits on */
     cEnemyHuman *next;        /* 0x700: list of cEmCtrl::emArrayMovePushBack */

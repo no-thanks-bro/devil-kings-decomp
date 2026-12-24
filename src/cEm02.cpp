@@ -56,9 +56,9 @@ void cEm02::r0_init()
             else if (getEmType() == EM_TYPE_YUMI || getEmType() == EM_TYPE_YUMI_RENSYA)
                 em02Flag = EM02_FLAG_FIRE;
         }
-        if (field_0x6f6 == 1)
-            field_0x6f7 = 1;
-        if (field_0x6f7 == 1 && (u32)field_0x238 >> 1 == 1)
+        if (spStart == 1)
+            spType = 1;
+        if (spType == 1 && (u32)field_0x238 >> 1 == 1)
             em02Flag |= EM02_FLAG_FIX;
         if ((u32)field_0x238 >> 1 == 2)
             em02Flag |= EM02_FLAG_FIX | EM02_FLAG_NO_NIGE;
@@ -256,7 +256,7 @@ void cEm02::em02_r1_move_atk_wait()
                 }
                 setRno01(R0_MOVE, R1_UKAGAI_L);
                 if (em02Flag & EM02_FLAG_FIX) {
-                    field_0x6f7 = 0;
+                    spType = 0;
                     em02Flag &= ~EM02_FLAG_FIX;
                 }
             }
