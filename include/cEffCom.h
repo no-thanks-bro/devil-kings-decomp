@@ -151,6 +151,10 @@ struct EFF_TND_TAG
 /* cEFF_COM::beFlg */
 enum
 {
+    EFF_BE_USE = 0x1,
+    EFF_BE_DRAW = 0x4,
+    EFF_BE_ANM = 0x8, /* the colour and the pictures move */
+    EFF_BE_END = 0x10, /* it ends in the next frame */
     EFF_BE_DISP = 0x6, /* GUESS: is drawn; eff_disp() takes it away */
     EFF_BE_DIE = 0x12  /* set by dieCk() when dieTime is over */
 };
@@ -158,15 +162,37 @@ enum
 /* cEFF_COM::coreFlg */
 enum
 {
+    EFF_CORE_PARENT = 0x1,   /* begins at parentMat, or goes with it */
+    EFF_CORE_NO_ANG = 0x2,
+    EFF_CORE_ANG = 0x4,      /* ang is given, in the directions of parentMat */
     EFF_CORE_PRIORITY = 0x8, /* when all places are taken, an effect without it ends */
     EFF_CORE_10 = 0x10,      /* always in the group 2 */
+    EFF_CORE_FAR = 0x20,     /* the far end of a band goes with a matrix of its own */
     EFF_CORE_40 = 0x40,
     EFF_CORE_ID = 0x80       /* belongs to the menus and displays */
 };
 
+/* cEFF_COM::drawType */
+enum
+{
+    EFF_DRAW_BAND = 4,
+    EFF_DRAW_LINE_BAND = 5,         /* a band along one line, always turned to the camera */
+    EFF_DRAW_6 = 6,
+    EFF_DRAW_BAND_SCREEN = 20,      /* the same with the picture itself as the texture */
+    EFF_DRAW_LINE_BAND_SCREEN = 21
+};
+
+/* What an effect does with the picture behind it: values of the register ALPHA, chosen by EMI_DATA::alphaNo. */
+extern u64 alpha_tbl[19];
+
 class cEFF_COM
 {
 public:
+    enum
+    {
+        FOLLOW_ALWAYS = 0xFF /* followTime */
+    };
+
     void dieCk();
     void eff_def_init();
     void eff_param_set(EMI_DATA *);
@@ -207,28 +233,22 @@ public:
     u32 no;                /* 0x010: cEFF_SYSTEM::emiTbl */
     u8 field_0x14[0x8];    /* 0x014 */
     f32 field_0x1c;        /* 0x01C ? */
-    VEC field_0x20;        /* 0x020: GUESS: a direction, zero when none is given */
+    VEC ang;               /* 0x020: zero when none is given */
     VEC startPos;          /* 0x030: pos when the effect begins */
-    f32 field_0x40;        /* 0x040 */
-    f32 field_0x44;        /* 0x044 ? */
-    f32 field_0x48;        /* 0x048 */
-    f32 field_0x4c;        /* 0x04C */
-    f32 field_0x50;        /* 0x050 */
-    f32 field_0x54;        /* 0x054 */
-    f32 field_0x58;        /* 0x058 */
-    f32 field_0x5c;        /* 0x05C ? */
+    VEC spd;               /* 0x040 */
+    VEC size;              /* 0x050 */
     VEC pos;               /* 0x060 */
     VEC color;             /* 0x070: red, green, blue, alpha; 0 to 255 */
-    VEC field_0x80;        /* 0x080 ? */
+    VEC colorMul;          /* 0x080: color is multiplied by it in each frame */
     MTX mat[2];            /* 0x090: one for each picture */
     u64 tex0;              /* 0x110: for the registers of the GS */
     u64 alpha;             /* 0x118 */
-    f32 field_0x120;       /* 0x120 */
-    f32 field_0x124;       /* 0x124 */
-    f32 field_0x128;       /* 0x128 */
-    f32 field_0x12c;       /* 0x12C */
-    f32 field_0x130;       /* 0x130 */
-    u16 field_0x134;       /* 0x134 ? */
+    f32 alphaMax;          /* 0x120: where the fading in ends */
+    f32 alphaMulOut;       /* 0x124: colorMul for the alpha when fadeInTime is over */
+    f32 alphaMulIn;        /* 0x128: the same until alphaMax is reached */
+    f32 depthOfs;          /* 0x12C: moves it before or behind its place, on the screen */
+    f32 fallSpd;           /* 0x130: added to the height */
+    u16 anmNo;             /* 0x134: cEFF_SYSTEM::anmTbl */
     u16 kind;              /* 0x136: cEFF_SYSTEM::EFF_KIND */
     int beFlg;             /* 0x138: EFF_BE_DISP and others */
     u16 coreFlg;           /* 0x13C */
@@ -238,19 +258,19 @@ public:
     u8 rno3;              /* 0x141 ? */
     u8 field_0x142[0x1];   /* 0x142 */
     u8 field_0x143;        /* 0x143 */
-    u8 field_0x144;        /* 0x144 */
-    u8 field_0x145;        /* 0x145 */
+    u8 fadeInTime;         /* 0x144 */
+    u8 fallWait;           /* 0x145: frames until it begins to fall */
     s16 field_0x146;       /* 0x146 ? */
-    EMI_DATA *field_0x148; /* 0x148 */
-    u8 field_0x14c;        /* 0x14C */
+    EMI_DATA *data;        /* 0x148 */
+    u8 moveType;           /* 0x14C */
     s8 dieTime;            /* 0x14D: the effect ends after so many frames, -1 = not asked for */
-    u8 field_0x14e;        /* 0x14E */
+    u8 drawType;           /* 0x14E: EFF_DRAW_BAND ... */
     u8 field_0x14f;        /* 0x14F */
     cObj *obj;             /* 0x150 */
     MTX *parentMat;        /* 0x154: the effect goes with it */
-    u8 field_0x158;        /* 0x158 */
+    u8 tagReady;           /* 0x158: one bit for each picture: its packet is prepared */
     u8 group;              /* 0x159 */
-    u16 life;              /* 0x15A: GUESS: in frames, 0 to 999 */
+    s16 life;              /* 0x15A: in frames, 0 to 999; 0 = without an end */
     /* 0x15C: virtual table */
     /* size 0x160 */
 };

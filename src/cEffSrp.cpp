@@ -1,0 +1,1303 @@
+#include "cObj.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEffSrp.h"
+#include "cEffSys.h"
+#include "cCamera.h"
+#include "caplib.h"
+#include "global.h"
+#include "libgs.h"
+#include "libgraph.h"
+#include "include_asm.h"
+
+/* A band of triangles: the trace of something that moves, or a flash between two places. */
+cEFF_SRP *cEFF_SRP::srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group, f32 *farPos, MTX *farMat)
+{
+    VEC effPos;
+    VEC size;
+
+    ANM_TBL *anm = &effect_sys.anmTbl[data->anmNo];
+    if (!anm->use)
+        return NULL;
+
+    this->data = data;
+    u8 num = data->linkNum / 8;
+    linkNum = num;
+    if (linkMax < num)
+        linkNum = linkMax;
+    if (linkNum < 2)
+        return NULL;
+
+    timer = 0;
+    linkNo = 0;
+    field_0xa04 = 0;
+    followTime = 0;
+    copyVec(size, data->size);
+    eff_param_set(data);
+    shakeSize = data->shake;
+    shakeSize += data->shakeRand * Rand_set_sp1_1();
+    flag = data->flag;
+    followTime = data->followTime;
+    fadeInTime = data->fadeInTime;
+    alphaMulIn = data->alphaMulIn;
+    moveType = data->moveType;
+    this->pos[0] += data->posRandX * Rand_set_sp1_1();
+    this->pos[1] += data->posRandY * Rand_set_sp1_1();
+    this->pos[2] += data->posRandZ * Rand_set_sp1_1();
+
+    switch (data->sizeRandAxis) {
+        case 4:
+            size[0] += data->sizeRand * Rand_set_sp1_1();
+            size[1] += data->sizeRand * Rand_set_sp1_1();
+            size[2] += data->sizeRand * Rand_set_sp1_1();
+            break;
+        case 1:
+            size[0] += data->sizeRand * Rand_set_sp1_1();
+            break;
+        case 2:
+            size[1] += data->sizeRand * Rand_set_sp1_1();
+            break;
+        case 3:
+            size[2] += data->sizeRand * Rand_set_sp1_1();
+            break;
+    }
+    switch (drawType) {
+        case EFF_DRAW_BAND:
+        case EFF_DRAW_6:
+        case EFF_DRAW_BAND_SCREEN:
+            switch (moveType) {
+                case MOVE_SHAKE:
+                case MOVE_STRETCH:
+                case MOVE_STRETCH_FAR:
+                    sceVu0ScaleVector(size, size, 0.5f);
+                    capVu0AddVectorXYZ(startPos2, this->pos, size);
+                    capVu0SubVectorXYZ(this->pos, this->pos, size);
+                    break;
+                default:
+                    capVu0AddVectorXYZ(startPos2, this->pos, size);
+                    break;
+            }
+            break;
+    }
+    capVu0AddVectorXYZ(startPos2, this->pos, size);
+
+    farStartPos[0] = this->data->farX + this->data->farRandX * Rand_set_sp1_1();
+    farStartPos[1] = this->data->farY + this->data->farRandY * Rand_set_sp1_1();
+    farStartPos[2] = this->data->farZ + this->data->farRandZ * Rand_set_sp1_1();
+    copyVec(size, this->data->size);
+    switch (this->data->sizeRandAxis) {
+        case 4:
+            size[0] += this->data->sizeRand * Rand_set_sp1_1();
+            size[1] += this->data->sizeRand * Rand_set_sp1_1();
+            size[2] += this->data->sizeRand * Rand_set_sp1_1();
+            break;
+        case 1:
+            size[0] += this->data->sizeRand * Rand_set_sp1_1();
+            break;
+        case 2:
+            size[1] += this->data->sizeRand * Rand_set_sp1_1();
+            break;
+        case 3:
+            size[2] += this->data->sizeRand * Rand_set_sp1_1();
+            break;
+    }
+    switch (drawType) {
+        case EFF_DRAW_BAND:
+        case EFF_DRAW_6:
+        case EFF_DRAW_BAND_SCREEN:
+            switch (moveType) {
+                case MOVE_SHAKE:
+                case MOVE_STRETCH:
+                case MOVE_STRETCH_FAR:
+                    sceVu0ScaleVector(size, size, 0.5f);
+                    capVu0AddVectorXYZ(farStartPos2, farStartPos, size);
+                    capVu0SubVectorXYZ(farStartPos, farStartPos, size);
+                    break;
+                default:
+                    capVu0AddVectorXYZ(farStartPos2, farStartPos, size);
+                    break;
+            }
+            break;
+    }
+    capVu0AddVectorXYZ(farStartPos2, farStartPos, size);
+
+    drawType = data->drawType;
+    depthOfs = data->depthOfs * 10.0f;
+    if (data->anmNo == cEFF_SYSTEM::ANM_NONE) {
+        if (drawType == EFF_DRAW_BAND)
+            drawType = EFF_DRAW_BAND_SCREEN;
+        else if (drawType == EFF_DRAW_LINE_BAND)
+            drawType = EFF_DRAW_LINE_BAND_SCREEN;
+    }
+    capVu0AddVectorXYZ(farStartPos, farStartPos, pos);
+    capVu0AddVectorXYZ(farStartPos2, farStartPos2, pos);
+    capVu0AddVectorXYZ(startPos2, startPos2, pos);
+    capVu0AddVectorXYZ(effPos, this->pos, pos);
+    eff_common_member_set(data->anmNo, 0, obj, coreFlg, kind, effPos, mat, ang, group);
+
+    this->anm = anm;
+    patNo = data->patNo;
+    patTime = data->patTime;
+    if (patTime < 2)
+        patTime = 2;
+    patTimer = patTime;
+    u32 clut = data->linkNum & 7;
+    if (this->anm->head->flag & ANM_CLUT_256)
+        tex0 = SCE_GS_SET_TEX0(anm->texAddr, 4, SCE_GS_PSMT8, 8, 8, 1, 0, Get_clut_addr(VRAM_EFF, anm->clutNo + clut), 0, 0, 0, 2);
+    else
+        tex0 = SCE_GS_SET_TEX0(anm->texAddr, 4, SCE_GS_PSMT4, 8, 8, 1, 0, Get_clut_addr16(VRAM_EFF, anm->clutNo, anm->clutPage + clut), 0, 0, 0, 2);
+    alpha = alpha_tbl[data->alphaNo];
+
+    switch (drawType) {
+        case EFF_DRAW_BAND:
+        case EFF_DRAW_6:
+        case EFF_DRAW_BAND_SCREEN:
+            switch (moveType) {
+                case MOVE_SMOOTH:
+                case MOVE_TRACE:
+                case MOVE_SHAKE:
+                case MOVE_STRETCH:
+                    break;
+                case MOVE_TURN:
+                    copyVec(this->pos, pos);
+                    break;
+                case MOVE_STRETCH_FAR:
+                    copyVec(farStartPos, farPos);
+                    farStartPos[0] += this->data->farRandX * Rand_set_sp1_1();
+                    farStartPos[1] += this->data->farRandY * Rand_set_sp1_1();
+                    farStartPos[2] += this->data->farRandZ * Rand_set_sp1_1();
+                    capVu0AddVectorXYZ(farStartPos2, farStartPos, size);
+                    this->farMat = farMat;
+                    if (this->farMat)
+                        this->coreFlg |= EFF_CORE_FAR;
+                    else
+                        this->coreFlg &= ~EFF_CORE_FAR;
+                    break;
+            }
+            break;
+    }
+    switch (tagKind) {
+        case TAG_SRP:
+            linkMask = 32 - 1;
+            break;
+        case TAG_TND:
+            linkMask = 16 - 1;
+            break;
+        default:
+            linkMask = 32 - 1;
+            break;
+    }
+    return this;
+}
+
+/* What a packet needs beside its corners. */
+void cEFF_SRP::srpInitTagTnd(EFF_TND_TAG *tag)
+{
+    switch (drawType) {
+        case EFF_DRAW_BAND:
+        case EFF_DRAW_LINE_BAND:
+            tag->packet[Sys.bufferNo].head.tex0.DATA = tex0;
+            tag->packet[Sys.bufferNo].head.alpha.DATA = alpha;
+            tag->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | (linkNum * 12 + 9);
+            tag->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(linkNum, 1, 1,
+                SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, 0, 1, 0, 0, 0, 0), 0, 12);
+            break;
+        case EFF_DRAW_6:
+            break;
+        case EFF_DRAW_BAND_SCREEN:
+            tag->packet[Sys.bufferNo].head.alpha.DATA = alpha;
+            if (Sys.bufferNo == 0)
+                tag->packet[Sys.bufferNo].head.tex0.DATA = SCE_GS_SET_TEX0(VinfoSub[VRAM_FRAME0].addr, 8, SCE_GS_PSMCT32, 9, 8, 0, 0, 0, 0, 0, 0, 2);
+            else
+                tag->packet[Sys.bufferNo].head.tex0.DATA = SCE_GS_SET_TEX0(VinfoSub[VRAM_FRAME1].addr, 8, SCE_GS_PSMCT32, 9, 8, 0, 0, 0, 0, 0, 0, 2);
+            tag->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | (linkNum * 12 + 9);
+            tag->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(linkNum, 1, 1,
+                SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, 0, 1, 0, 0, 0, 0), 0, 12);
+            tag->packet[Sys.bufferNo].head.polyTag[1] = 0x412412412412L;
+            break;
+        case EFF_DRAW_LINE_BAND_SCREEN:
+            tag->packet[Sys.bufferNo].head.alpha.DATA = alpha;
+            if (Sys.bufferNo == 0)
+                tag->packet[Sys.bufferNo].head.tex0.DATA = SCE_GS_SET_TEX0(VinfoSub[VRAM_FRAME0].addr, 8, SCE_GS_PSMCT32, 9, 8, 0, 0, 0, 0, 0, 0, 2);
+            else
+                tag->packet[Sys.bufferNo].head.tex0.DATA = SCE_GS_SET_TEX0(VinfoSub[VRAM_FRAME1].addr, 8, SCE_GS_PSMCT32, 9, 8, 0, 0, 0, 0, 0, 0, 2);
+            tag->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | (linkNum * 12 + 9);
+            tag->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(linkNum, 1, 1,
+                SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, 0, 1, 0, 0, 0, 0), 0, 12);
+            tag->packet[Sys.bufferNo].head.polyTag[1] = 0x412412412412L;
+            break;
+    }
+}
+
+void cEFF_SRP::srpInitTagSrp(EFF_SRP_TAG *tag)
+{
+    switch (drawType) {
+        case EFF_DRAW_BAND:
+        case EFF_DRAW_LINE_BAND:
+            tag->packet[Sys.bufferNo].head.tex0.DATA = tex0;
+            tag->packet[Sys.bufferNo].head.alpha.DATA = alpha;
+            tag->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | (linkNum * 12 + 9);
+            tag->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(linkNum, 1, 1,
+                SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, 0, 1, 0, 0, 0, 0), 0, 12);
+            break;
+        case EFF_DRAW_6:
+            break;
+        case EFF_DRAW_BAND_SCREEN:
+            tag->packet[Sys.bufferNo].head.alpha.DATA = alpha;
+            if (Sys.bufferNo == 0)
+                tag->packet[Sys.bufferNo].head.tex0.DATA = SCE_GS_SET_TEX0(VinfoSub[VRAM_FRAME0].addr, 8, SCE_GS_PSMCT32, 9, 8, 0, 0, 0, 0, 0, 0, 2);
+            else
+                tag->packet[Sys.bufferNo].head.tex0.DATA = SCE_GS_SET_TEX0(VinfoSub[VRAM_FRAME1].addr, 8, SCE_GS_PSMCT32, 9, 8, 0, 0, 0, 0, 0, 0, 2);
+            tag->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | (linkNum * 12 + 9);
+            tag->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(linkNum, 1, 1,
+                SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, 0, 1, 0, 0, 0, 0), 0, 12);
+            tag->packet[Sys.bufferNo].head.polyTag[1] = 0x412412412412L;
+            break;
+        case EFF_DRAW_LINE_BAND_SCREEN:
+            tag->packet[Sys.bufferNo].head.alpha.DATA = alpha;
+            if (Sys.bufferNo == 0)
+                tag->packet[Sys.bufferNo].head.tex0.DATA = SCE_GS_SET_TEX0(VinfoSub[VRAM_FRAME0].addr, 8, SCE_GS_PSMCT32, 9, 8, 0, 0, 0, 0, 0, 0, 2);
+            else
+                tag->packet[Sys.bufferNo].head.tex0.DATA = SCE_GS_SET_TEX0(VinfoSub[VRAM_FRAME1].addr, 8, SCE_GS_PSMCT32, 9, 8, 0, 0, 0, 0, 0, 0, 2);
+            tag->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | (linkNum * 12 + 9);
+            tag->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(linkNum, 1, 1,
+                SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, 0, 1, 0, 0, 0, 0), 0, 12);
+            tag->packet[Sys.bufferNo].head.polyTag[1] = 0x412412412412L;
+            break;
+    }
+}
+
+void cEFF_SRP::srpDel(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time)
+{
+    if (this->no == no || no == cEFF_SYSTEM::EFF_NONE) {
+        if (this->kind == kind || kind == cEFF_SYSTEM::EFF_NONE) {
+            if (this->obj == obj || obj == NULL) {
+                if (parentMat == mat || mat == NULL)
+                    dieTime = time;
+            }
+        }
+    }
+}
+
+void cEFF_SRP::srpDisp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
+{
+    if (this->no == no || no == cEFF_SYSTEM::EFF_NONE) {
+        if (this->kind == kind || kind == cEFF_SYSTEM::EFF_NONE) {
+            if (this->obj == obj || obj == NULL) {
+                if (parentMat == mat || mat == NULL) {
+                    if (!on) {
+                        beFlg &= ~0x2;
+                        beFlg &= ~EFF_BE_DRAW;
+                    } else {
+                        beFlg |= EFF_BE_DISP;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* 0 = it has ended. */
+int cEFF_SRP::move()
+{
+    if (!ckEffBeFlg(EFF_BE_USE))
+        return 1;
+    if (beFlg & EFF_BE_END) {
+        end();
+        return 0;
+    }
+    if (life != 0 && --life <= 0) {
+        end();
+        return 0;
+    }
+
+    switch (drawType) {
+        case EFF_DRAW_BAND:
+        case EFF_DRAW_6:
+        case EFF_DRAW_BAND_SCREEN:
+            switch (moveType) {
+                case MOVE_SMOOTH:
+                    srp3d_move_00_trace(this);
+                    srp_texture_up(this, 4);
+                    break;
+                case MOVE_TRACE:
+                    srp3d_move_01_trace(this);
+                    srp_texture_up(this, 1);
+                    break;
+                case MOVE_TURN:
+                    srp3d_move_02_trace(this);
+                    srp_texture_up(this, 1);
+                    break;
+                case MOVE_SHAKE:
+                    srp3d_move_03_trace(this);
+                    srp_texture_up(this, 1);
+                    break;
+                case MOVE_STRETCH:
+                    srp3d_move_04_trace(this);
+                    srp_texture_up(this, 1);
+                    break;
+                case MOVE_STRETCH_FAR:
+                    srp3d_move_05_trace(this);
+                    srp_texture_up(this, 1);
+                    break;
+                default:
+                    beFlg |= EFF_BE_END;
+                    return 0;
+            }
+            break;
+        default:
+            switch (moveType) {
+                case MOVE_TRACE:
+                    srpli_move_00_trace(this);
+                    srp_texture_up(this, 1);
+                    break;
+                default:
+                    beFlg |= EFF_BE_END;
+                    return 0;
+            }
+            break;
+    }
+
+    if (beFlg & EFF_BE_ANM) {
+        animation();
+        if (beFlg & EFF_BE_END) {
+            end();
+            return 0;
+        }
+    }
+    timer++;
+    return 1;
+}
+
+void cEFF_SRP::end()
+{
+}
+
+/* The picture is stretched over the links that exist already (step of them come in each frame), or stands on each link anew. */
+void cEFF_SRP::srp_texture_up(cEFF_SRP *p, u32 step)
+{
+    if (p->drawType == EFF_DRAW_6)
+        return;
+
+    u32 max = linkNum;
+    u32 num = p->timer * step;
+    if (num != 0 && step == 4)
+        num--;
+    if (max < num)
+        num = max;
+    u32 i;
+    ANM_PAT *pat = &p->anm->pat[p->patNo];
+    f32 patWidth = pat->uv[2] - pat->uv[0];
+    f32 width;
+    if (num == 0)
+        width = patWidth;
+    else
+        width = patWidth / num;
+
+    if (p->data->sizeRandAxis != 0) {
+        u8 no = p->patNo;
+        for (i = 0; i < (max + 1) * 4; i += 4) {
+            p->uv[i].u = pat->uv[0];
+            p->uv[i].v = pat->uv[1];
+            p->uv[i + 1].u = pat->uv[2];
+            p->uv[i + 1].v = pat->uv[3];
+            p->uv[i + 2].u = pat->uv[0];
+            p->uv[i + 2].v = pat->uv[1];
+            p->uv[i + 3].u = pat->uv[2];
+            p->uv[i + 3].v = pat->uv[3];
+            no++;
+            if (no >= p->anm->head->patNum) {
+                if (p->anm->head->flag & ANM_LOOP) {
+                    no = 0;
+                } else {
+                    beFlg |= EFF_BE_END;
+                    beFlg &= ~EFF_BE_DRAW;
+                }
+            }
+            pat = &p->anm->pat[no];
+        }
+    } else {
+        u32 link = 0;
+        f32 x = 0.0f;
+        for (i = 0; i < (max + 1) * 4; i += 4) {
+            if (link >= num) {
+                p->uv[i + 1].u = pat->uv[0] + x * width;
+                p->uv[i + 1].v = pat->uv[1];
+                p->uv[i].u = p->uv[i + 1].u;
+                p->uv[i].v = pat->uv[3];
+                p->uv[i + 3].u = pat->uv[0] + x * width;
+                p->uv[i + 3].v = pat->uv[1];
+                p->uv[i + 2].u = p->uv[i + 3].u;
+                p->uv[i + 2].v = pat->uv[3];
+            } else {
+                p->uv[i + 1].u = pat->uv[0] + x * width;
+                p->uv[i + 1].v = pat->uv[1];
+                p->uv[i].u = p->uv[i + 1].u;
+                p->uv[i].v = pat->uv[3];
+                x += 1.0f;
+                p->uv[i + 3].u = pat->uv[0] + x * width;
+                p->uv[i + 3].v = pat->uv[1];
+                p->uv[i + 2].u = p->uv[i + 3].u;
+                p->uv[i + 2].v = pat->uv[3];
+            }
+            link++;
+        }
+    }
+}
+
+void cEFF_SRP::animation()
+{
+    if (patTimer == 0) {
+        patNo++;
+        if (patNo >= anm->head->patNum) {
+            if (anm->head->flag & ANM_LOOP) {
+                patNo = 0;
+            } else if (anm->head->flag & ANM_STAY) {
+                patNo--;
+                beFlg &= ~EFF_BE_ANM;
+            } else {
+                patNo--;
+                beFlg |= EFF_BE_END;
+                beFlg &= ~EFF_BE_DRAW;
+            }
+        }
+        patTimer = patTime;
+    }
+    sceVu0MulVector(color, color, colorMul);
+    if (color[3] <= 1.0f)
+        beFlg |= EFF_BE_END;
+    if (fadeInTime != 0) {
+        if (!(flag & EFF_FADED_IN)) {
+            if (color[3] >= alphaMax) {
+                color[3] = alphaMax;
+                colorMul[3] = 1.0f;
+                flag |= EFF_FADED_IN;
+            }
+        } else {
+            fadeInTime--;
+            if (fadeInTime == 0)
+                colorMul[3] = alphaMulOut;
+        }
+    }
+    patTimer--;
+}
+
+/* Counts the time with the parent. At its end the places go over from the parent's directions to the world's. */
+void cEFF_SRP::move_pos()
+{
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        if (followTime != FOLLOW_ALWAYS)
+            followTime--;
+        if (followTime == 0) {
+            sceVu0ApplyMatrix(startPos, parentMat[Sys.bufferNo][0], startPos);
+            sceVu0ApplyMatrix(startPos2, parentMat[Sys.bufferNo][0], startPos2);
+            if (coreFlg & EFF_CORE_ANG) {
+                capVu0ApplyMatrixXYZ(spd, parentMat[Sys.bufferNo], spd);
+                spd[3] = 1.0f;
+            }
+        }
+    }
+}
+
+void cEFF_SRP::init_position()
+{
+    sceVu0UnitMatrix(*getMyMat());
+    if (coreFlg & EFF_CORE_PARENT) {
+        VEC world;
+        sceVu0ApplyMatrix(world, parentMat[Sys.bufferNo][0], startPos);
+        copyVec(pos, world);
+        pos[3] = 1.0f;
+    }
+    spd[0] += data->spdRand[0] * Rand_set_sp1_1();
+    spd[1] += data->spdRand[1] * Rand_set_sp1_1();
+    spd[2] += data->spdRand[2] * Rand_set_sp1_1();
+    if ((coreFlg & EFF_CORE_PARENT) && followTime == 0) {
+        sceVu0ApplyMatrix(startPos, parentMat[Sys.bufferNo][0], startPos);
+        sceVu0ApplyMatrix(startPos2, parentMat[Sys.bufferNo][0], startPos2);
+        sceVu0ApplyMatrix(farStartPos, parentMat[Sys.bufferNo][0], farStartPos);
+        sceVu0ApplyMatrix(farStartPos2, parentMat[Sys.bufferNo][0], farStartPos2);
+        if (coreFlg & EFF_CORE_ANG) {
+            capVu0ApplyMatrixXYZ(spd, parentMat[Sys.bufferNo], spd);
+            spd[3] = 1.0f;
+        }
+    }
+}
+
+/* The same for a band whose far end has a matrix of its own. */
+void cEFF_SRP::init_position2()
+{
+    sceVu0UnitMatrix(*getMyMat());
+    if (coreFlg & EFF_CORE_PARENT) {
+        VEC world;
+        sceVu0ApplyMatrix(world, parentMat[Sys.bufferNo][0], startPos);
+        copyVec(pos, world);
+        pos[3] = 1.0f;
+    }
+    spd[0] += data->spdRand[0] * Rand_set_sp1_1();
+    spd[1] += data->spdRand[1] * Rand_set_sp1_1();
+    spd[2] += data->spdRand[2] * Rand_set_sp1_1();
+    if ((coreFlg & EFF_CORE_PARENT) && followTime == 0) {
+        sceVu0ApplyMatrix(startPos, parentMat[Sys.bufferNo][0], startPos);
+        sceVu0ApplyMatrix(startPos2, parentMat[Sys.bufferNo][0], startPos2);
+        if (coreFlg & EFF_CORE_ANG) {
+            capVu0ApplyMatrixXYZ(spd, parentMat[Sys.bufferNo], spd);
+            spd[3] = 1.0f;
+        }
+    }
+}
+
+/* Fading in: it begins with nearly no colour. */
+void cEFF_SRP::init_common()
+{
+    if (fadeInTime != 0) {
+        alphaMax = color[3];
+        color[3] = 2.0f;
+        alphaMulOut = colorMul[3];
+        colorMul[3] = alphaMulIn;
+    }
+}
+
+int cEFF_SRP::draw(u32 *a, u32 *b)
+{
+    if (beFlg & EFF_BE_DRAW) {
+        u8 ready = 2;
+        if (Sys.bufferNo == 0)
+            ready = 1;
+        if (!(tagReady & ready)) {
+            switch (tagKind) {
+                case TAG_SRP:
+                    srpInitTagSrp(srpTag);
+                    break;
+                case TAG_TND:
+                    srpInitTagTnd(tndTag);
+                    break;
+                default:
+                    srpInitTagSrp(srpTag);
+                    break;
+            }
+            tagReady |= ready;
+        }
+        switch (drawType) {
+            case EFF_DRAW_BAND:
+            case EFF_DRAW_BAND_SCREEN:
+                switch (tagKind) {
+                    case TAG_SRP:
+                        return srp_3d_draw(this, a, b);
+                    case TAG_TND:
+                        return srp_3d_draw_tnd(this, a, b);
+                }
+                return 0;
+            case EFF_DRAW_LINE_BAND:
+            default:
+                switch (tagKind) {
+                    case TAG_SRP:
+                        return srp_polyline_draw(this, a, b);
+                    case TAG_TND:
+                        return srp_polyline_draw_tnd(this, a, b);
+                }
+                return 0;
+        }
+    }
+    return 0;
+}
+
+INCLUDE_ASM(srp_3d_draw__8cEFF_SRPP8cEFF_SRPPUiT2);
+
+INCLUDE_ASM(srp_3d_draw_tnd__8cEFF_SRPP8cEFF_SRPPUiT2);
+
+INCLUDE_ASM(srp_3d_draw_no_tex__8cEFF_SRPP8cEFF_SRPPUiT2);
+
+INCLUDE_ASM(srp_polyline_draw__8cEFF_SRPP8cEFF_SRPPUiT2);
+
+INCLUDE_ASM(srp_polyline_draw_tnd__8cEFF_SRPP8cEFF_SRPPUiT2);
+
+void cEFF_SRP::srp3d00_init00(cEFF_SRP *p)
+{
+    p->init_position();
+    p->init_common();
+    setRno01(1, 0);
+    p->linkNo = 0;
+    p->timer = 0;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        sceVu0ApplyMatrix(p->pos, p->parentMat[Sys.bufferNo][0], p->startPos);
+        sceVu0ApplyMatrix(p->pos2, p->parentMat[Sys.bufferNo][0], p->startPos2);
+    } else {
+        copyVec(p->pos, p->startPos);
+        copyVec(p->pos2, p->startPos2);
+    }
+    for (u32 i = 0; i < LINK_MAX; i++) {
+        copyVec(p->trace.link[i][0], p->pos2);
+        copyVec(p->trace.link[i][1], p->pos);
+    }
+}
+
+/* Four links in each frame. The last eight are laid on a curve through the places of three frames. */
+void cEFF_SRP::srp3d00_move10(cEFF_SRP *p)
+{
+    static f32 oldRate[8] = { 0.65625f, 0.375f, 0.15625f, 0.0f, -0.09375f, -0.125f, -0.09375f };
+    static f32 midRate[8] = { 0.4375f, 0.75f, 0.9375f, 1.0f, 0.9375f, 0.75f, 0.4375f };
+    static f32 newRate[8] = { -0.09375f, -0.125f, -0.09375f, 0.0f, 0.15625f, 0.375f, 0.65625f };
+    static f32 scale[8] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+    VEC a;
+    VEC b;
+    VEC c;
+    VEC curve[7][2];
+    int i;
+
+    move_pos();
+    sceVu0MulVector(p->spd, p->spd, p->data->spdMul);
+    if (fallWait == 0)
+        fallSpd += data->gravity;
+    else
+        fallWait--;
+    startPos[1] += fallSpd;
+    startPos2[1] += fallSpd;
+    capVu0AddVectorXYZ(p->startPos, p->startPos, p->spd);
+    capVu0AddVectorXYZ(p->startPos2, p->startPos2, p->spd);
+    p->startPos2[3] = p->startPos[3] = 1.0f;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        sceVu0ApplyMatrix(p->pos, p->parentMat[Sys.bufferNo][0], p->startPos);
+        sceVu0ApplyMatrix(p->pos2, p->parentMat[Sys.bufferNo][0], p->startPos2);
+    } else {
+        copyVec(p->pos, p->startPos);
+        copyVec(p->pos2, p->startPos2);
+    }
+
+    p->linkNo = (p->linkNo + 4) & linkMask;
+    copyVec(p->trace.link[p->linkNo][0], p->pos2);
+    copyVec(p->trace.link[p->linkNo][1], p->pos);
+    for (i = 0; i < 7; i++) {
+        sceVu0ScaleVector(a, trace.link[linkMask & (p->linkNo - 8)][0], oldRate[i]);
+        sceVu0ScaleVector(b, trace.link[linkMask & (p->linkNo - 4)][0], midRate[i]);
+        sceVu0ScaleVector(c, trace.link[p->linkNo][0], newRate[i]);
+        capVu0AddVectorXYZ(a, a, b);
+        capVu0AddVectorXYZ(curve[i][0], a, c);
+        sceVu0ScaleVector(curve[i][0], curve[i][0], scale[i]);
+        curve[i][0][3] = 1.0f;
+        sceVu0ScaleVector(a, trace.link[linkMask & (p->linkNo - 8)][1], oldRate[i]);
+        sceVu0ScaleVector(b, trace.link[linkMask & (p->linkNo - 4)][1], midRate[i]);
+        sceVu0ScaleVector(c, trace.link[p->linkNo][1], newRate[i]);
+        capVu0AddVectorXYZ(a, a, b);
+        capVu0AddVectorXYZ(curve[i][1], a, c);
+        sceVu0ScaleVector(curve[i][1], curve[i][1], scale[i]);
+        curve[i][1][3] = 1.0f;
+    }
+    int no = (p->linkNo - 7) & linkMask;
+    for (i = 0; i < 7; i++) {
+        copyVec(p->trace.link[no][0], curve[i][0]);
+        copyVec(p->trace.link[no][1], curve[i][1]);
+        no++;
+        no &= linkMask;
+    }
+}
+
+void cEFF_SRP::srp3d00_end20(cEFF_SRP *p)
+{
+}
+
+void cEFF_SRP::srp3d_move_00_trace(cEFF_SRP *p)
+{
+    if (p->rno0 == 0)
+        p->srp3d00_init00(p);
+    else if (p->rno0 == 1)
+        p->srp3d00_move10(p);
+    else
+        p->srp3d00_end20(p);
+}
+
+void cEFF_SRP::srp3d01_init00(cEFF_SRP *p)
+{
+    p->init_position();
+    p->init_common();
+    setRno01(1, 0);
+    p->linkNo = 0;
+    p->timer = 0;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        sceVu0ApplyMatrix(p->pos, p->parentMat[Sys.bufferNo][0], p->startPos);
+        sceVu0ApplyMatrix(p->pos2, p->parentMat[Sys.bufferNo][0], p->startPos2);
+    } else {
+        copyVec(p->pos, p->startPos);
+        copyVec(p->pos2, p->startPos2);
+    }
+    for (u32 i = 0; i < LINK_MAX; i++) {
+        copyVec(p->trace.link[i][0], p->pos2);
+        copyVec(p->trace.link[i][1], p->pos);
+    }
+    sceVu0MulVector(p->spd, p->spd, p->data->spdMul);
+    if (fallWait == 0)
+        fallSpd += data->gravity;
+    else
+        fallWait--;
+    startPos[1] += fallSpd;
+    startPos2[1] += fallSpd;
+    capVu0AddVectorXYZ(p->startPos, p->startPos, p->spd);
+    capVu0AddVectorXYZ(p->startPos2, p->startPos2, p->spd);
+    p->startPos2[3] = p->startPos[3] = 1.0f;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        sceVu0ApplyMatrix(p->pos, p->parentMat[Sys.bufferNo][0], p->startPos);
+        sceVu0ApplyMatrix(p->pos2, p->parentMat[Sys.bufferNo][0], p->startPos2);
+    } else {
+        copyVec(p->pos, p->startPos);
+        copyVec(p->pos2, p->startPos2);
+    }
+}
+
+void cEFF_SRP::srp3d01_move10(cEFF_SRP *p)
+{
+    move_pos();
+    p->linkNo = (p->linkNo + 1) & linkMask;
+    sceVu0MulVector(p->spd, p->spd, p->data->spdMul);
+    if (fallWait == 0)
+        fallSpd += data->gravity;
+    else
+        fallWait--;
+    startPos[1] += fallSpd;
+    startPos2[1] += fallSpd;
+    capVu0AddVectorXYZ(p->startPos, p->startPos, p->spd);
+    capVu0AddVectorXYZ(p->startPos2, p->startPos2, p->spd);
+    p->startPos2[3] = p->startPos[3] = 1.0f;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        sceVu0ApplyMatrix(p->pos, p->parentMat[Sys.bufferNo][0], p->startPos);
+        sceVu0ApplyMatrix(p->pos2, p->parentMat[Sys.bufferNo][0], p->startPos2);
+    } else {
+        copyVec(p->pos, p->startPos);
+        copyVec(p->pos2, p->startPos2);
+    }
+    copyVec(p->trace.link[p->linkNo][0], p->pos2);
+    copyVec(p->trace.link[p->linkNo][1], p->pos);
+}
+
+void cEFF_SRP::srp3d01_end20(cEFF_SRP *p)
+{
+}
+
+void cEFF_SRP::srp3d_move_01_trace(cEFF_SRP *p)
+{
+    if (p->rno0 == 0)
+        p->srp3d01_init00(p);
+    else if (p->rno0 == 1)
+        p->srp3d01_move10(p);
+    else
+        p->srp3d01_end20(p);
+}
+
+/* The band turns around center, which goes with the parent. */
+void cEFF_SRP::srp3d02_init00(cEFF_SRP *p)
+{
+    MTX turn;
+    VEC ofs;
+
+    sceVu0UnitMatrix(*getMyMat());
+    spd[0] += data->spdRand[0] * Rand_set_sp1_1();
+    spd[1] += data->spdRand[1] * Rand_set_sp1_1();
+    spd[2] += data->spdRand[2] * Rand_set_sp1_1();
+    spd[3] = 1.0f;
+    init_common();
+    setRno01(1, 0);
+    p->linkNo = 0;
+    p->timer = 0;
+    ofs[0] = data->posRandX * Rand_set_sp1_1();
+    ofs[1] = data->posRandY * Rand_set_sp1_1();
+    ofs[2] = data->posRandZ * Rand_set_sp1_1();
+    ofs[3] = 1.0f;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        copyVec(center, pos);
+        sceVu0RotMatrix(*getMyMat(), *getMyMat(), ang);
+        copyVec(startPos, data->pos);
+        startPos[3] = 1.0f;
+        capVu0AddVectorXYZ(startPos, ofs, startPos);
+        copyVec(startPos2, data->size);
+        startPos2[3] = 1.0f;
+        capVu0AddVectorXYZ(startPos2, startPos, startPos2);
+    } else {
+        copyVec(center, pos);
+        copyVec(startPos, data->pos);
+        startPos[3] = 1.0f;
+        capVu0AddVectorXYZ(startPos, ofs, startPos);
+        copyVec(startPos2, data->size);
+        startPos2[3] = 1.0f;
+        capVu0AddVectorXYZ(startPos2, startPos, startPos2);
+    }
+    if (followTime == 0 && (coreFlg & EFF_CORE_PARENT)) {
+        if (!(coreFlg & EFF_CORE_ANG))
+            sceVu0ApplyMatrix(center, p->parentMat[Sys.bufferNo][0], center);
+        else
+            capVu0AddVectorXYZ(center, p->parentMat[Sys.bufferNo][3], center);
+    }
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        copyMtx(turn, *getMyMat());
+        copyVec(turn[3], center);
+        capVu0MulMatrix2(turn, p->parentMat[Sys.bufferNo], turn);
+    } else {
+        copyMtx(turn, *getMyMat());
+        copyVec(turn[3], center);
+    }
+    sceVu0ApplyMatrix(p->pos, turn[0], p->startPos);
+    sceVu0ApplyMatrix(p->pos2, turn[0], p->startPos2);
+    for (u32 i = 0; i < LINK_MAX; i++) {
+        copyVec(p->trace.link[i][0], p->pos2);
+        copyVec(p->trace.link[i][1], p->pos);
+    }
+    sceVu0MulVector(p->spd, p->spd, p->data->spdMul);
+    if (fallWait == 0)
+        fallSpd += data->gravity;
+    else
+        fallWait--;
+    startPos[1] += fallSpd;
+    startPos2[1] += fallSpd;
+    capVu0AddVectorXYZ(p->startPos, p->startPos, p->spd);
+    capVu0AddVectorXYZ(p->startPos2, p->startPos2, p->spd);
+    p->startPos2[3] = p->startPos[3] = 1.0f;
+    copyMtx(*getMyMatOld(), *getMyMat());
+}
+
+void cEFF_SRP::srp3d02_move10(cEFF_SRP *p)
+{
+    MTX turn;
+
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        if (followTime != FOLLOW_ALWAYS)
+            followTime--;
+        if (followTime == 0) {
+            if (!(coreFlg & EFF_CORE_ANG))
+                capVu0MulMatrix2(*getMyMat(), p->parentMat[Sys.bufferNo], *getMyMat());
+            else
+                copyVec((*getMyMat())[3], p->parentMat[Sys.bufferNo][3]);
+        }
+    }
+    sceVu0RotMatrixY(*getMyMat(), *getMyMat(), data->rotSpd);
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        copyMtx(turn, *getMyMat());
+        copyVec(turn[3], center);
+        if (!(coreFlg & EFF_CORE_ANG))
+            capVu0MulMatrix2(turn, p->parentMat[Sys.bufferNo], turn);
+        else
+            copyVec(turn[3], p->parentMat[Sys.bufferNo][3]);
+    } else {
+        copyMtx(turn, *getMyMat());
+        copyVec(turn[3], center);
+    }
+    p->linkNo = (p->linkNo + 1) & linkMask;
+    sceVu0MulVector(p->spd, p->spd, p->data->spdMul);
+    if (fallWait == 0)
+        fallSpd += data->gravity;
+    else
+        fallWait--;
+    startPos[1] += fallSpd;
+    startPos2[1] += fallSpd;
+    capVu0AddVectorXYZ(p->startPos, p->startPos, p->spd);
+    capVu0AddVectorXYZ(p->startPos2, p->startPos2, p->spd);
+    p->startPos2[3] = p->startPos[3] = 1.0f;
+    sceVu0ApplyMatrix(p->pos, turn[0], p->startPos);
+    sceVu0ApplyMatrix(p->pos2, turn[0], p->startPos2);
+    copyVec(p->trace.link[p->linkNo][0], p->pos2);
+    copyVec(p->trace.link[p->linkNo][1], p->pos);
+    copyMtx(*getMyMatOld(), *getMyMat());
+}
+
+void cEFF_SRP::srp3d02_end20(cEFF_SRP *p)
+{
+}
+
+void cEFF_SRP::srp3d_move_02_trace(cEFF_SRP *p)
+{
+    if (p->rno0 == 0)
+        p->srp3d02_init00(p);
+    else if (p->rno0 == 1)
+        p->srp3d02_move10(p);
+    else
+        p->srp3d02_end20(p);
+}
+
+void cEFF_SRP::srp3d03_init00(cEFF_SRP *p)
+{
+    p->init_position();
+    p->init_common();
+    setRno01(1, 0);
+    p->linkNo = 0;
+    p->timer = 0;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        sceVu0ApplyMatrix(p->pos, p->parentMat[Sys.bufferNo][0], p->startPos);
+        sceVu0ApplyMatrix(p->pos2, p->parentMat[Sys.bufferNo][0], p->startPos2);
+    } else {
+        copyVec(p->pos, p->startPos);
+        copyVec(p->pos2, p->startPos2);
+    }
+    for (u32 i = 0; i < LINK_MAX; i++) {
+        copyVec(p->trace.link[i][0], p->pos2);
+        copyVec(p->trace.link[i][1], p->pos);
+    }
+    sceVu0MulVector(p->spd, p->spd, p->data->spdMul);
+    if (fallWait == 0)
+        fallSpd += data->gravity;
+    else
+        fallWait--;
+    startPos[1] += fallSpd;
+    startPos2[1] += fallSpd;
+    capVu0AddVectorXYZ(p->startPos, p->startPos, p->spd);
+    capVu0AddVectorXYZ(p->startPos2, p->startPos2, p->spd);
+    p->startPos2[3] = p->startPos[3] = 1.0f;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        sceVu0ApplyMatrix(p->pos, p->parentMat[Sys.bufferNo][0], p->startPos);
+        sceVu0ApplyMatrix(p->pos2, p->parentMat[Sys.bufferNo][0], p->startPos2);
+    } else {
+        copyVec(p->pos, p->startPos);
+        copyVec(p->pos2, p->startPos2);
+    }
+}
+
+/* The links tremble; less so when the band is short. */
+void cEFF_SRP::srp3d03_move10(cEFF_SRP *p)
+{
+    move_pos();
+    p->linkNo = (p->linkNo + 1) & linkMask;
+    sceVu0MulVector(p->spd, p->spd, p->data->spdMul);
+    if (fallWait == 0)
+        fallSpd += data->gravity;
+    else
+        fallWait--;
+    startPos[1] += fallSpd;
+    startPos2[1] += fallSpd;
+    capVu0AddVectorXYZ(p->startPos, p->startPos, p->spd);
+    capVu0AddVectorXYZ(p->startPos2, p->startPos2, p->spd);
+    p->startPos2[3] = p->startPos[3] = 1.0f;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        sceVu0ApplyMatrix(p->pos, p->parentMat[Sys.bufferNo][0], p->startPos);
+        sceVu0ApplyMatrix(p->pos2, p->parentMat[Sys.bufferNo][0], p->startPos2);
+    } else {
+        copyVec(p->pos, p->startPos);
+        copyVec(p->pos2, p->startPos2);
+    }
+    copyVec(p->trace.link[CALM + p->linkNo][0], p->pos2);
+    copyVec(p->trace.link[CALM + p->linkNo][1], p->pos);
+
+    f32 rate = capVu0LengthAB(p->trace.link[CALM + p->linkNo][0], p->trace.link[((p->linkNo - linkNum) & linkMask) + CALM][0]) / (shakeSize * 5.0f);
+    if (rate > 1.0f)
+        rate = 1.0f;
+    for (int i = 0; i < LINK_MAX / 2; i++) {
+        VEC ofs;
+        ofs[0] = shakeSize * Rand_set_sp0_1() * rate;
+        ofs[1] = shakeSize * Rand_set_sp0_1() * rate;
+        ofs[2] = shakeSize * Rand_set_sp0_1() * rate;
+        ofs[3] = 1.0f;
+        p->trace.link[i][0][0] = p->trace.link[CALM + i][0][0] + ofs[0];
+        p->trace.link[i][0][1] = p->trace.link[CALM + i][0][1] + ofs[1];
+        p->trace.link[i][0][2] = p->trace.link[CALM + i][0][2] + ofs[2];
+        p->trace.link[i][1][0] = p->trace.link[CALM + i][1][0] + ofs[0];
+        p->trace.link[i][1][1] = p->trace.link[CALM + i][1][1] + ofs[1];
+        p->trace.link[i][1][2] = p->trace.link[CALM + i][1][2] + ofs[2];
+    }
+}
+
+void cEFF_SRP::srp3d03_end20(cEFF_SRP *p)
+{
+}
+
+void cEFF_SRP::srp3d_move_03_trace(cEFF_SRP *p)
+{
+    if (p->rno0 == 0)
+        p->srp3d03_init00(p);
+    else if (p->rno0 == 1)
+        p->srp3d03_move10(p);
+    else
+        p->srp3d03_end20(p);
+}
+
+void cEFF_SRP::srp3d04_init00(cEFF_SRP *p)
+{
+    p->init_position();
+    p->init_common();
+    setRno01(1, 0);
+    p->linkNo = linkNum - 1;
+    p->timer = linkNum;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        sceVu0ApplyMatrix(p->pos, p->parentMat[Sys.bufferNo][0], p->startPos);
+        sceVu0ApplyMatrix(p->pos2, p->parentMat[Sys.bufferNo][0], p->startPos2);
+        sceVu0ApplyMatrix(farPos, p->parentMat[Sys.bufferNo][0], farStartPos);
+        sceVu0ApplyMatrix(farPos2, p->parentMat[Sys.bufferNo][0], farStartPos2);
+    } else {
+        copyVec(p->pos, p->startPos);
+        copyVec(p->pos2, p->startPos2);
+        copyVec(farPos, farStartPos);
+        copyVec(farPos2, farStartPos2);
+    }
+    for (u8 i = 0; i < LINK_MAX; i++) {
+        copyVec(p->trace.link[i][0], p->pos2);
+        copyVec(p->trace.link[i][1], p->pos);
+    }
+}
+
+/* The band is stretched between two places at once; the links between them tremble. */
+void cEFF_SRP::srp3d04_move10(cEFF_SRP *p)
+{
+    VEC step;
+    VEC step2;
+    VEC place;
+    VEC place2;
+    int i;
+
+    move_pos();
+    p->linkNo = linkNum - 1;
+    sceVu0MulVector(p->spd, p->spd, p->data->spdMul);
+    if (fallWait == 0)
+        fallSpd += data->gravity;
+    else
+        fallWait--;
+    startPos[1] += fallSpd;
+    startPos2[1] += fallSpd;
+    capVu0AddVectorXYZ(p->startPos, p->startPos, p->spd);
+    capVu0AddVectorXYZ(p->startPos2, p->startPos2, p->spd);
+    capVu0AddVectorXYZ(farStartPos2, farStartPos2, p->spd);
+    capVu0AddVectorXYZ(farStartPos, farStartPos, p->spd);
+    p->startPos[3] = 1.0f;
+    p->startPos2[3] = 1.0f;
+    farStartPos[3] = 1.0f;
+    farStartPos2[3] = 1.0f;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        sceVu0ApplyMatrix(p->pos, p->parentMat[Sys.bufferNo][0], p->startPos);
+        sceVu0ApplyMatrix(p->pos2, p->parentMat[Sys.bufferNo][0], p->startPos2);
+        sceVu0ApplyMatrix(farPos, p->parentMat[Sys.bufferNo][0], farStartPos);
+        sceVu0ApplyMatrix(farPos2, p->parentMat[Sys.bufferNo][0], farStartPos2);
+    } else {
+        copyVec(p->pos, p->startPos);
+        copyVec(p->pos2, p->startPos2);
+        copyVec(farPos, farStartPos);
+        copyVec(farPos2, farStartPos2);
+    }
+
+    capVu0SubVectorXYZ(step2, farPos2, p->pos2);
+    capVu0SubVectorXYZ(step, farPos, p->pos);
+    step[0] /= linkNum;
+    step[1] /= linkNum;
+    step[2] /= linkNum;
+    step2[0] /= linkNum;
+    step2[1] /= linkNum;
+    step2[2] /= linkNum;
+    copyVec(p->trace.link[CALM][0], p->pos);
+    copyVec(p->trace.link[CALM][1], p->pos2);
+    copyVec(p->trace.link[0][0], p->pos);
+    copyVec(p->trace.link[0][1], p->pos2);
+    copyVec(p->trace.link[CALM + linkNum - 1][0], farPos);
+    copyVec(p->trace.link[CALM + linkNum - 1][1], farPos2);
+    copyVec(p->trace.link[linkNum - 1][0], farPos);
+    copyVec(p->trace.link[linkNum - 1][1], farPos2);
+    copyVec(place, p->trace.link[CALM][0]);
+    copyVec(place2, p->trace.link[CALM][1]);
+    for (i = 1; i < linkNum - 1; i++) {
+        capVu0AddVectorXYZ(place, place, step);
+        place[3] = 1.0f;
+        capVu0AddVectorXYZ(place2, place2, step2);
+        place2[3] = 1.0f;
+        copyVec(p->trace.link[CALM + i][0], place);
+        copyVec(p->trace.link[CALM + i][1], place2);
+    }
+    f32 rate = capVu0LengthAB(p->trace.link[CALM][0], p->trace.link[CALM + linkNum - 1][0]) / (shakeSize * 5.0f);
+    if (rate > 1.0f)
+        rate = 1.0f;
+    for (i = 1; i < linkNum - 1; i++) {
+        VEC ofs;
+        ofs[0] = shakeSize * Rand_set_sp1_1() * rate * 0.5f;
+        ofs[1] = shakeSize * Rand_set_sp1_1() * rate * 0.5f;
+        ofs[2] = shakeSize * Rand_set_sp1_1() * rate * 0.5f;
+        ofs[3] = 1.0f;
+        p->trace.link[i][0][0] = p->trace.link[CALM + i][0][0] + ofs[0];
+        p->trace.link[i][0][1] = p->trace.link[CALM + i][0][1] + ofs[1];
+        p->trace.link[i][0][2] = p->trace.link[CALM + i][0][2] + ofs[2];
+        p->trace.link[i][1][0] = p->trace.link[CALM + i][1][0] + ofs[0];
+        p->trace.link[i][1][1] = p->trace.link[CALM + i][1][1] + ofs[1];
+        p->trace.link[i][1][2] = p->trace.link[CALM + i][1][2] + ofs[2];
+    }
+}
+
+void cEFF_SRP::srp3d04_end20(cEFF_SRP *p)
+{
+}
+
+void cEFF_SRP::srp3d_move_04_trace(cEFF_SRP *p)
+{
+    if (p->rno0 == 0) {
+        p->srp3d04_init00(p);
+        p->srp3d04_move10(p);
+    } else if (p->rno0 == 1) {
+        p->srp3d04_move10(p);
+    } else {
+        p->srp3d04_end20(p);
+    }
+}
+
+void cEFF_SRP::srp3d05_init00(cEFF_SRP *p)
+{
+    p->init_position2();
+    p->init_common();
+    setRno01(1, 0);
+    p->linkNo = linkNum - 1;
+    p->timer = linkNum;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        sceVu0ApplyMatrix(p->pos, p->parentMat[Sys.bufferNo][0], p->startPos);
+        sceVu0ApplyMatrix(p->pos2, p->parentMat[Sys.bufferNo][0], p->startPos2);
+    } else {
+        copyVec(p->pos, p->startPos);
+        copyVec(p->pos2, p->startPos2);
+    }
+    for (u8 i = 0; i < LINK_MAX; i++) {
+        copyVec(p->trace.link[i][0], p->pos2);
+        copyVec(p->trace.link[i][1], p->pos);
+    }
+}
+
+void cEFF_SRP::srp3d05_move10(cEFF_SRP *p)
+{
+    VEC step;
+    VEC step2;
+    VEC place;
+    VEC place2;
+    int i;
+
+    move_pos();
+    p->linkNo = linkNum - 1;
+    sceVu0MulVector(p->spd, p->spd, p->data->spdMul);
+    if (fallWait == 0)
+        fallSpd += data->gravity;
+    else
+        fallWait--;
+    startPos[1] += fallSpd;
+    startPos2[1] += fallSpd;
+    capVu0AddVectorXYZ(p->startPos, p->startPos, p->spd);
+    capVu0AddVectorXYZ(p->startPos2, p->startPos2, p->spd);
+    p->startPos[3] = 1.0f;
+    p->startPos2[3] = 1.0f;
+    farStartPos[3] = 1.0f;
+    farStartPos2[3] = 1.0f;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        sceVu0ApplyMatrix(p->pos, p->parentMat[Sys.bufferNo][0], p->startPos);
+        sceVu0ApplyMatrix(p->pos2, p->parentMat[Sys.bufferNo][0], p->startPos2);
+    } else {
+        copyVec(p->pos, p->startPos);
+        copyVec(p->pos2, p->startPos2);
+    }
+    if (coreFlg & EFF_CORE_FAR) {
+        sceVu0ApplyMatrix(farPos, p->farMat[Sys.bufferNo][0], farStartPos);
+        sceVu0ApplyMatrix(farPos2, p->farMat[Sys.bufferNo][0], farStartPos2);
+    } else {
+        copyVec(farPos, farStartPos);
+        copyVec(farPos2, farStartPos2);
+    }
+
+    capVu0SubVectorXYZ(step2, farPos2, p->pos2);
+    capVu0SubVectorXYZ(step, farPos, p->pos);
+    step[0] /= linkNum;
+    step[1] /= linkNum;
+    step[2] /= linkNum;
+    step2[0] /= linkNum;
+    step2[1] /= linkNum;
+    step2[2] /= linkNum;
+    copyVec(p->trace.link[CALM][0], p->pos);
+    copyVec(p->trace.link[CALM][1], p->pos2);
+    copyVec(p->trace.link[0][0], p->pos);
+    copyVec(p->trace.link[0][1], p->pos2);
+    copyVec(p->trace.link[CALM + linkNum - 1][0], farPos);
+    copyVec(p->trace.link[CALM + linkNum - 1][1], farPos2);
+    copyVec(p->trace.link[linkNum - 1][0], farPos);
+    copyVec(p->trace.link[linkNum - 1][1], farPos2);
+    copyVec(place, p->trace.link[CALM][0]);
+    copyVec(place2, p->trace.link[CALM][1]);
+    for (i = 1; i < linkNum - 1; i++) {
+        capVu0AddVectorXYZ(place, place, step);
+        place[3] = 1.0f;
+        capVu0AddVectorXYZ(place2, place2, step2);
+        place2[3] = 1.0f;
+        copyVec(p->trace.link[CALM + i][0], place);
+        copyVec(p->trace.link[CALM + i][1], place2);
+    }
+    f32 rate = capVu0LengthAB(p->trace.link[CALM][0], p->trace.link[CALM + linkNum - 1][0]) / (shakeSize * 5.0f);
+    if (rate > 1.0f)
+        rate = 1.0f;
+    for (i = 1; i < linkNum - 1; i++) {
+        VEC ofs;
+        ofs[0] = shakeSize * Rand_set_sp1_1() * rate * 0.5f;
+        ofs[1] = shakeSize * Rand_set_sp1_1() * rate * 0.5f;
+        ofs[2] = shakeSize * Rand_set_sp1_1() * rate * 0.5f;
+        ofs[3] = 1.0f;
+        p->trace.link[i][0][0] = p->trace.link[CALM + i][0][0] + ofs[0];
+        p->trace.link[i][0][1] = p->trace.link[CALM + i][0][1] + ofs[1];
+        p->trace.link[i][0][2] = p->trace.link[CALM + i][0][2] + ofs[2];
+        p->trace.link[i][1][0] = p->trace.link[CALM + i][1][0] + ofs[0];
+        p->trace.link[i][1][1] = p->trace.link[CALM + i][1][1] + ofs[1];
+        p->trace.link[i][1][2] = p->trace.link[CALM + i][1][2] + ofs[2];
+    }
+}
+
+void cEFF_SRP::srp3d05_end20(cEFF_SRP *p)
+{
+}
+
+void cEFF_SRP::srp3d_move_05_trace(cEFF_SRP *p)
+{
+    if (p->rno0 == 0) {
+        p->srp3d05_init00(p);
+        p->srp3d05_move10(p);
+    } else if (p->rno0 == 1) {
+        p->srp3d05_move10(p);
+    } else {
+        p->srp3d05_end20(p);
+    }
+}
+
+/* A band along one line. */
+void cEFF_SRP::srpli00_init00(cEFF_SRP *p)
+{
+    p->init_position();
+    p->init_common();
+    setRno01(1, 0);
+    p->linkNo = 0;
+    p->timer = 0;
+    for (u32 i = 0; i < LINK_MAX; i++)
+        copyVec(p->trace.line[i], p->pos);
+    sceVu0MulVector(p->spd, p->spd, p->data->spdMul);
+    if (fallWait == 0)
+        fallSpd += data->gravity;
+    else
+        fallWait--;
+    startPos[1] += fallSpd;
+    startPos2[1] += fallSpd;
+    capVu0AddVectorXYZ(p->startPos, p->startPos, p->spd);
+    p->startPos[3] = 1.0f;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT))
+        sceVu0ApplyMatrix(p->pos, p->parentMat[Sys.bufferNo][0], p->startPos);
+    else
+        copyVec(p->pos, p->startPos);
+}
+
+void cEFF_SRP::srpli00_move10(cEFF_SRP *p)
+{
+    move_pos();
+    p->linkNo = (p->linkNo + 1) & linkMask;
+    sceVu0MulVector(p->spd, p->spd, p->data->spdMul);
+    if (fallWait == 0)
+        fallSpd += data->gravity;
+    else
+        fallWait--;
+    startPos[1] += fallSpd;
+    startPos2[1] += fallSpd;
+    capVu0AddVectorXYZ(p->startPos, p->startPos, p->spd);
+    p->startPos[3] = 1.0f;
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT))
+        sceVu0ApplyMatrix(p->pos, p->parentMat[Sys.bufferNo][0], p->startPos);
+    else
+        copyVec(p->pos, p->startPos);
+    copyVec(p->trace.line[p->linkNo], p->pos);
+}
+
+void cEFF_SRP::srpli00_end20(cEFF_SRP *p)
+{
+}
+
+void cEFF_SRP::srpli_move_00_trace(cEFF_SRP *p)
+{
+    if (p->rno0 == 0)
+        p->srpli00_init00(p);
+    else if (p->rno0 == 1)
+        p->srpli00_move10(p);
+    else
+        p->srpli00_end20(p);
+}

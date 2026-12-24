@@ -22,65 +22,70 @@ class cObj;
 
 struct EMI_DATA
 {
-    VEC field_0x00; /* 0x000 ? */
-    VEC field_0x10;     /* 0x010 ? */
-    VEC field_0x20;     /* 0x020 ? */
-    f32 field_0x30;     /* 0x030 */
-    f32 field_0x34;     /* 0x034 ? */
-    u8 field_0x38[0x8]; /* 0x038 */
+    VEC spd;            /* 0x000 */
+    VEC spdRand;        /* 0x010: spd changes by up to so much */
+    VEC spdMul;         /* 0x020: the speed is multiplied by it in each frame */
+    VEC size;           /* 0x030: of a band: from the one edge to the other */
     VEC pos;            /* 0x040 */
-    VEC field_0x50;     /* 0x050 ? */
+    VEC colorMul;       /* 0x050: the colour is multiplied by it in each frame */
     u8 r;               /* 0x060: the colour */
     u8 g;               /* 0x061 */
     u8 b;               /* 0x062 */
     u8 a;               /* 0x063 */
     f32 field_0x64;     /* 0x064 */
     f32 field_0x68;     /* 0x068 */
-    u16 life;           /* 0x06C: GUESS: in frames */
+    u16 life;           /* 0x06C: in frames */
     u8 field_0x6e[0x2]; /* 0x06E */
-    f32 field_0x70;     /* 0x070 */
-    f32 field_0x74;     /* 0x074 */
+    f32 shake;          /* 0x070: of a band: how far its links tremble */
+    f32 shakeRand;      /* 0x074 */
     f32 field_0x78;     /* 0x078 */
     f32 field_0x7c;     /* 0x07C */
-    f32 field_0x80;     /* 0x080 */
-    f32 field_0x84;     /* 0x084 */
-    f32 field_0x88;     /* 0x088 */
-    int field_0x8c;     /* 0x08C */
+    f32 rotSpd;         /* 0x080: of a band that turns around its centre */
+    f32 sizeRand;       /* 0x084 */
+    f32 gravity;        /* 0x088: added to the speed of the fall in each frame */
+    int flag;           /* 0x08C: EFF_ON_SCREEN */
     u8 field_0x90;      /* 0x090 */
-    u8 field_0x91;      /* 0x091 */
-    u8 field_0x92;      /* 0x092 */
-    u8 field_0x93;      /* 0x093 ? */
+    u8 followTime;      /* 0x091: so many frames with its parent, 255 = always */
+    u8 fadeInTime;      /* 0x092 */
+    s8 depthOfs;        /* 0x093 */
     f32 posRandX;       /* 0x094: pos moves by up to so much */
     f32 posRandY;       /* 0x098 */
     f32 posRandZ;       /* 0x09C */
     u16 anmNo;          /* 0x0A0: cEFF_SYSTEM::anmTbl */
-    u8 field_0xa2;      /* 0x0A2 */
-    u8 field_0xa3;      /* 0x0A3 */
-    u8 field_0xa4;      /* 0x0A4 */
-    u8 field_0xa5;      /* 0x0A5 */
-    u8 linkNum;         /* 0x0A6: GUESS: length of a band, in eighths of a link */
-    u8 field_0xa7;      /* 0x0A7 */
+    u8 moveType;        /* 0x0A2 */
+    u8 patNo;           /* 0x0A3: the picture it begins with */
+    u8 drawType;        /* 0x0A4: EFF_DRAW_BAND ... */
+    u8 alphaNo;         /* 0x0A5: alpha_tbl */
+    u8 linkNum;         /* 0x0A6: of a band: the length in links, times 8; the low bits are the palette */
+    u8 sizeRandAxis;    /* 0x0A7: 1 = x, 2 = y, 3 = z, 4 = all */
     s8 field_0xa8;      /* 0x0A8 */
-    u8 field_0xa9;      /* 0x0A9 */
+    u8 patTime;         /* 0x0A9: frames for each picture */
     u16 field_0xaa;     /* 0x0AA ? */
     u8 field_0xac;      /* 0x0AC ? */
     u8 field_0xad;      /* 0x0AD ? */
     u8 field_0xae;      /* 0x0AE */
     u8 field_0xaf;      /* 0x0AF ? */
-    f32 field_0xb0;     /* 0x0B0 */
+    f32 alphaMulIn;     /* 0x0B0: colorMul for the alpha while the effect fades in */
     f32 field_0xb4;     /* 0x0B4 */
     f32 field_0xb8;     /* 0x0B8 */
-    f32 field_0xbc;     /* 0x0BC */
-    f32 field_0xc0;     /* 0x0C0 ? */
-    f32 field_0xc4;     /* 0x0C4 ? */
-    f32 field_0xc8;     /* 0x0C8 ? */
-    f32 field_0xcc;     /* 0x0CC ? */
-    f32 field_0xd0;     /* 0x0D0 ? */
-    u16 field_0xd4;     /* 0x0D4 ? */
+    f32 farX;           /* 0x0BC: the far end of a band */
+    f32 farY;           /* 0x0C0 */
+    f32 farZ;           /* 0x0C4 */
+    f32 farRandX;       /* 0x0C8 */
+    f32 farRandY;       /* 0x0CC */
+    f32 farRandZ;       /* 0x0D0 */
+    u16 fallWait;       /* 0x0D4: frames until it begins to fall */
     u16 lifeRand;       /* 0x0D6: life is longer by less than this */
-    f32 field_0xd8;     /* 0x0D8 ? */
+    f32 alphaMulRand;   /* 0x0D8 */
     u16 field_0xdc;     /* 0x0DC */
     /* size 0xE0 or more */
+};
+
+/* EMI_DATA::flag */
+enum
+{
+    EFF_ON_SCREEN = 0x1,  /* its place is one on the screen, not in the world */
+    EFF_FADED_IN = 0x2    /* set in the effect when alphaMax is reached */
 };
 
 /* The file of an emitter begins with this. */
@@ -124,7 +129,9 @@ struct ANM_HEAD
 
 enum
 {
-    ANM_CLUT_256 = 0x4 /* ANM_HEAD::flag: palettes of 256 colours, else of 16 */
+    ANM_LOOP = 0x1,    /* ANM_HEAD::flag: begins anew after the last picture */
+    ANM_STAY = 0x2,    /* the last picture stays; without both the effect ends */
+    ANM_CLUT_256 = 0x4 /* palettes of 256 colours, else of 16 */
 };
 
 struct ANM_PAT
