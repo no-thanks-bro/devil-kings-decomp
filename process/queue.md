@@ -11,7 +11,6 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 | part | state | after | what |
 | --- | --- | --- | --- |
 | F8 | at the very end | - | order of the relocations in `r00a`, `cPl15`, `cEPl15`: two places that the rule of `mkrel.py` does not explain (`process/leads/modules.md`). It was tested on all 80 modules built from the game's own code: no other file is touched |
-| F9 | lane 7, before B17 | - | `check_rules.py`: process talk in comments of `src/`, `include/` that it lets pass today ("next idea", "ours", "the game stores", "not tried"); `classes.py` missed a size given to operator new (cEmGroupInfo 0x9A0 in cRoom) and took "ends with its virtual table" (0x99C) |
 | F7 | open | B19 | pilot: one `cPl` module with its `cEPl` sister |
 
 ### Part F6: the rest of the headers
@@ -50,9 +49,8 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B13 | waits for the answer about assembly helpers | `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv` |
 | B14 | open | the 4 parked functions of cEvent (`evtMove` 97%, `setEvtMot`, `evtSet`, `evtDataLoadInit`; 3,232 bytes); `decomp-wall`, together with other parked ones |
 | B15 | lane 1 | the rest: cSndSE, cSetEff, cSetGene, cWorldLight (14,504), `process/leads/cSndSE.md` |
-| B17 | lane 7: second half, behind `move_act` (`decomp-wall`) | cEmGroupInfo (31,700; the first half is complete), `process/leads/cEmGroupInfo.md` |
-| B19 | lane 2: first half (`decomp-wall`) | cPl (41,600; two parts), after B9 |
-| B21 | lane 10: first part of cEmCtrl without `CreateEm` (37,000; two parts); lane 8: `CreateEm` alone (38,000, one `switch`; `decomp-wall`) | cEmCtrl |
+| B19 | lane 2: from `r1_huttobiDamage` on (`decomp-wall`) | cPl (41,600; 15,600 done), `process/leads/cPl.md` |
+| B21 | lane 10: second half of cEmCtrl, from `EmMoveCore` on (`decomp-wall`) | cEmCtrl; parked: `em_param_load` (96.4%), `emCamSort` (76.7%); `process/leads/cEmCtrl.md` |
 
 | B22 | open | parked: `DBG_floor_tile_disp` (sub_floor, 788 bytes, 99%), `set_motion_frame__7cCameraUs` (cCamera, 552 bytes, 57.9%, 162 forms tried), `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck` (`process/leads/small_system.md`); `decomp-wall`, together with other parked ones |
 
@@ -61,17 +59,17 @@ What a part leaves behind: the header of each of its classes complete, with real
 
 | part | units (bytes) |
 | --- | --- |
-| C1 (lane 4: second half, from `addEspWorkSub` on) | cEffSys (31,200; the first half is done; parked: `efmTexFree`, 1,276 bytes, 98.8%), `process/leads/cEffSys.md` |
-| C2 | cEffSrp (27,900; two parts) |
+| C2 (lane 4, `decomp-wall`) | cEffSrp (27,900; two parts) |
 | C3 | cEffEsp (17,500) |
 | C4 | cEffPar, cEffCom, cEffEmi, cEffLine (17,600) |
 | C5 | cEffEfm, cFilter (22,400) |
-| C7 | CockpitParts_Counter (31,100; two parts) |
-| C8 (lane 6) | CockpitParts_Event (18,900) |
-| C9 (lane 5) | CockpitParts_Info (17,800) |
-| C10 | CockpitParts_Map, CockpitParts_Pause (25,400) |
+| C7 (lane 6: first half) | CockpitParts_Counter (31,100; two parts) |
+| C10 (lane 5) | CockpitParts_Map, CockpitParts_Pause (25,400) |
 | D1 (lane 9) | cEmWep, all cEmWepNNN, cEm25, cEm02 (16,300) |
-| D2 | cEm06, cEm18 (19,900) · D3: cEm08, cEm20 (20,600) · D4: cEm17, cEm16 (18,600) · D5: cEm24 (15,400) · D6: cEm35, cEm26 (22,500) |
+| D2 (lane 7) | cEm08, then cEm06 (each derives from the one before: cEm08, 06, 16, 02, 20, 17) |
+| D3 | cEm16, cEm20, cEm17 (28,100), after D2 |
+| D4 (lane 8) | cEm18, cEm24 (18,500; from cEmBase alone) |
+| D5 | cEm35, cEm26 (22,500; from cEmBase alone) |
 | D7 | cTobiBase, cTobiCtrl (36,400; two parts) |
 | P1 | the pilot F7 (cPl00, cEPl00), then one player with his weapons and his cEPl module per part, sisters one after the other: 16 17 19 20; 09 15; 05; 10 18 13; the others |
 | M1 (lane 3: first half of cMissionAccomplishment) | cMissionAccomplishment, then cRoomResult (sisters; 57,000; four parts) |
