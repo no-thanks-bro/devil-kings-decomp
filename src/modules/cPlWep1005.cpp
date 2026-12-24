@@ -1,0 +1,168 @@
+#include "cObj.h"
+#include "cPlWep1005.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEffSys.h"
+#include "cEmCtrl.h"
+#include "cPl10.h"
+#include "cPlMain.h"
+#include "caplib.h"
+#include "libgraph.h"
+#include "main.h"
+
+/* The pieces of armour that fly around cPl10 in his style 4: `hide` is the number of the piece. */
+
+enum
+{
+    MOT_ARMOR_START = 170, /* two motions for each piece */
+    MOT_ARMOR_LOOP = 171
+};
+
+enum
+{
+    EFF_ARMOR_START = 0x413,
+    EFF_ARMOR_SHOW = 0x416,
+    EFF_ARMOR_LOOP = 0x417,
+    EFF_ARMOR_BREAK = 0x465
+};
+
+cPlWep1005::cPlWep1005()
+{
+}
+
+cPlWep1005::~cPlWep1005()
+{
+}
+
+void cPlWep1005::Initialize()
+{
+    commonInitialize();
+    cParts::scale[0] = 1.0f;
+    cParts::scale[1] = 1.0f;
+    cParts::scale[2] = 1.0f;
+    attackNum = 0;
+    keep_AttackTbl(0);
+    attackPosScaleType = 0;
+    zanzouEffCallPartsNum = 1;
+    zanzouEff[0][0].partsNo = 1;
+    zanzouEff[0][0].effNo = 0x160;
+    zanzouEff[1][0].partsNo = 1;
+    zanzouEff[1][0].effNo = 0x160;
+    wepAtkSeNo[0][0] = 0;
+    wepAtkSeNo[0][1] = 1;
+    wepAtkSeNo[0][2] = 2;
+    wepAtkSeNo[0][3] = 3;
+    wepAtkSeNo[0][4] = 4;
+    wepAtkSeNo[0][5] = 5;
+    wepAtkSeNo[0][6] = 6;
+    wepAtkSeNo[0][7] = 7;
+    hitNum = 0;
+}
+
+void cPlWep1005::Release()
+{
+    commonRelease();
+}
+
+void cPlWep1005::r0_init()
+{
+    rno0 = 1;
+    armorScale = 1.0f;
+    Hide();
+}
+
+void cPlWep1005::r0_move()
+{
+    if (parentPl->rno1 == PL_RNO1_EVENT) {
+        Hide();
+        return;
+    }
+    switch (rno1) {
+    case 0:
+        Hide();
+        if ((parentPl->plFlag & PLFLG_200) && hide < parentPl->armorNum) {
+            rno1++;
+            u32 motNo = MOT_ARMOR_START + hide * 2;
+            motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f, 0);
+            effect_sys.emi_set(EFF_ARMOR_START, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            seReq = parentPl->get_useryuhaIdx();
+        }
+        break;
+    case 1: {
+        Hide();
+        if (armor_end_ck() == 1)
+            return;
+        if (motion.moveMotion() == _Motion::STATE_END)
+            rno1++;
+        f32 frame = motion.motion[MOTION_HALF_0].frame;
+        if (isStepOverFw(motion.motion[MOTION_HALF_0].oldFrame, frame, 75.0f))
+            effect_sys.emi_set(EFF_ARMOR_SHOW, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        if (frame >= 75.0f)
+            Show();
+        break;
+    }
+    case 2: {
+        rno1++;
+        Show();
+        u32 motNo = MOT_ARMOR_LOOP + hide * 2;
+        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f, _Motion::FLAG_LOOP);
+        ownMotion = 0;
+    }
+    case 3:
+        Show();
+        if (armor_end_ck() == 1)
+            return;
+        motion.moveMotion();
+        ownMotion %= 3;
+        if (!ownMotion)
+            effect_sys.emi_set(EFF_ARMOR_LOOP, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        ownMotion++;
+        break;
+    }
+
+    MTX scaleMat;
+    VEC scaleVec;
+
+    sceVu0UnitMatrix(scaleMat);
+    scaleVec[2] = armorScale;
+    scaleVec[1] = armorScale;
+    scaleVec[0] = armorScale;
+    scaleVec[3] = 1.0f;
+    capVu0MakeScaleMatrix(scaleMat, scaleVec);
+    f32(*mat)[4] = getPartsPtr(0)->getLMat2();
+    capVu0MulMatrix2(mat, mat, scaleMat);
+    copyVec(pos, parentPl->getWMat2()[3]);
+}
+
+void cPlWep1005::attackPosScale(u32 no, VEC &, ATK_CK_WORK &work)
+{
+    switch (attackPosScaleType) {
+    case cPl::ATTACK_POS_SCALE_TYPE_JUMP_L:
+        break;
+    case cPl::ATTACK_POS_SCALE_TYPE_SP:
+        switch (no) {
+        case 0:
+            work.range = 14.0f;
+            break;
+        }
+        break;
+    }
+}
+
+int cPlWep1005::armor_end_ck()
+{
+    if (!(parentPl->plFlag & PLFLG_200) || parentPl->isEmDie() || hide >= parentPl->armorNum) {
+        rno1 = 0;
+        Hide();
+        if (parentPl->nowDamage) {
+            effect_sys.emi_set(EFF_ARMOR_BREAK, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            parentPl->plSeReq3D(cPl::PL_SE_BANK_RYUHA0 + seReq, 2, pos);
+        }
+        return 1;
+    }
+    return 0;
+}

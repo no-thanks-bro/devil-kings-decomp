@@ -24,7 +24,7 @@ public:
         rno2 = 0;
     }
 
-    f32 field_0xb80;     /* 0xB80 */
+    f32 armorScale;      /* 0xB80 */
     u8 field_0xb84[0xC]; /* 0xB84 */
     /* size 0xB90 */
 };

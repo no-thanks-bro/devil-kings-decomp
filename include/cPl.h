@@ -85,7 +85,7 @@ enum PL_FLAG
     PLFLG_KYOUKA = 0x40,   /* GUESS: more critical blows */
     PLFLG_UMA = 0x80,      /* GUESS: sits on a horse */
     PLFLG_100 = 0x100,
-    PLFLG_200 = 0x200,
+    PLFLG_200 = 0x200,     /* the pieces of armour of cPl10 protect it (armorNum) */
     PLFLG_AIR = 0x400,     /* it is in the air */
     PLFLG_PIYO = 0x800,    /* it is dazed */
     PLFLG_UMA_RYUHA = 0x1000, /* its horse runs everything down for a while */
@@ -998,7 +998,7 @@ public:
     s16 *atkParamNoTbl;                  /* 0xC50 */
     u8 tokusyu_flag;                     /* 0xC54 */
     s8 field_0xc55;                      /* 0xC55 */
-    s8 field_0xc56;                      /* 0xC56 ? */
+    s8 armorNum;                         /* 0xC56: how many pieces of cPlWep1005 still protect it (cPl10) */
     u8 wepKind;                          /* 0xC57 */
     u8 wepLevel;                         /* 0xC58 */
     u8 field_0xc59[0x7];                 /* 0xC59 */

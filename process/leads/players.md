@@ -144,6 +144,7 @@ What helped here, for other players:
 - `r1_l2AttackBack` of 01 and 15, `r1_hAttackJump` with water at frame 5: copy from here.
 - A number of a motion over 127 (`200 + attackStep * 2`): through a local `u32` (`addiu 0xC8`), else ours has `-0x38`. `(x & 1) == 0`, not `!(x & 1)`, for the timers of effects.
   Two `case`s with `seq`: one `u32 seq;` at the top of the function when both lie at one place of the stack.
+## cPl10 (open: `r1_Attack_ryuha2`, `r1_Attack_ryuha3`, `process/parked/cPl10/`; the rest with its weapons, cEPl10 and the data is done)
 ## cPl06 (begun: 14 of 22 functions, the data, cPlWep0601, 0602, 0607 and cEPl06 complete)
 
 - Open in `cPl06.cpp`, nothing written yet: `r1_l2Attack` (1,264), `r1_hAttackJump` (1,008), `r1_Attack_ryuha0` to `3` (764, 1,060, 1,224, 1,932), `r1_spCombo` (1,764), `plCk` (1,756).
@@ -153,15 +154,7 @@ What helped here, for other players:
 
 ## Next: cPl10 (read, nothing written yet)
 
-Order: cPl10, then cPlWep1000, cPlWep1005, cEPl10; `newunit.py` has not been run for them. After it cPl13. The order of the functions is that of `include/cPl10.h`.
-Members of cPl that are now called by what they are: `timer3` (0x7FC, was `dmComboTimer`), `timer4` (0x7FE, was `tameSeTime`): counters for any step.
-
-- Copies: `r0_init`, `Release`, `r1_lAttackBack` (cPl16), `r1_lAttackJump` (cPl05), `r1_hAttackJump` (cPl00, effect 0x405). `r1_lAttack`: cPl00, but when `attackStep >= 8` at frame 23
-  effect 0x405 on `FLOOR_WATER`, else 0x404; this stands in front of `u32 seq`, `checkPadChangeAction`, and `set_wepAtkAdj` is last.
-- `CreateWeapon`: the two weapons as in cPl00, also `wepNo = 0` / `1`; then, if one of the two `ryuhaNo` is 4, five more of `EmCtrl.CreateEm(0x2FA)` into `plWep[2..6]`: `zanzouOn = 0; wepNo = 0; hide = i;`.
-- `Initialize`: `scale` 1.06 for all three, `defaultWepNum = 2`; the loops over the flags are `u16`, the ones over kinds and sounds count up with `sltiu` (`u32`).
-- The styles 0 to 5 and `ryuha1..3` read `seqFlag` and call `checkPadChangeAction(&seq)` once, behind the `switch`.
-- `ryuha1` sucks life (`hpAdd(50)`, `set_SpStatData_1(4, 0.0f)` in front, `sui_end_flag` = it still goes on); `drain_eff_set`: `timer2 %= 4`, at 0 effect 0x408 on `plWep[1]`.
-- `ryuha2` throws from both weapons: `TOBI_ATTACK_DATA`, `Tobi_Standby(0x3D7, this, 0)`, `Tobi_Control`, `Tobi_Shot2(tobiNo, data, NULL, 0 or 1, NULL)`; frames 33 to 37 and 27 to 31.
-- `ryuha3`: `timer3` = which of the four motions (160 + it), `timer2` = how often the button was hit; `hyaku_eff_set` goes through a table on the stack {motion, frame, effect, s16 part (-1 = `worldMat`)} up to a negative motion.
-- `seqFreeChk`: bits 0x2000000 / 0x4000000 are the feet, 0x40000000 the effect of the weapons; `AttrWepEffSet/Del(bit)`: effect 0x488 for `wepKind` 2, 0x490 for 4, bit 4 = in an event (kind 5, group 1).
+- In its styles `plStatus |= PL_STATUS_RYUHA;` (also `SP_COMBO`) stands before `setAttackType()`. Case 0 with `sb rno2` in the slot of a call: `case 0: { int step = 1; plPadInputClear(); rno2 = step; attackStep = step; ...}`.
+- Its armour: five cPlWep1005 in `plWep[2..6]`, `armorNum` (0xC56), `PLFLG_200`. An index `u16 no = GameRnd() % 3 * 2;` gives `sll 1; addiu 1; sll 2`, with `u32` ours folds it.
+- `rno1++` in `case 2` for a `sb` of the 3 that the `switch` has just loaded. The speed of a motion in `sub_move`: `setMotionSpeed(this, x)` of `cEmBase.h`.
+- Next: cPl13 (P10), nothing begun.

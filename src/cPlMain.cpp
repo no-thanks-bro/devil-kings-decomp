@@ -298,7 +298,7 @@ void cPl::Dm_ck()
     setDamageParamDmCnt();
     if (plFlag & PLFLG_200) {
         nowDamage = -1;
-        if (--field_0xc56 <= 0)
+        if (--armorNum <= 0)
             plFlag &= ~PLFLG_200;
         return;
     }

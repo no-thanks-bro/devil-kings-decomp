@@ -3174,8 +3174,8 @@ void cPl::plModeCheck()
         field_0xc55 = 0;
         plFlag &= ~PLFLG_100;
     }
-    if (!(plFlag & PLFLG_200) || field_0xc56 <= 0) {
-        field_0xc56 = 0;
+    if (!(plFlag & PLFLG_200) || armorNum <= 0) {
+        armorNum = 0;
         plFlag &= ~PLFLG_200;
     }
 }

@@ -7,6 +7,18 @@
 class cPl10 : public cPl
 {
 public:
+    enum /* ckPlFlagBits */
+    {
+        CK_RYUHA5 = 0x1,
+        CK_WEP_EFF = 0x2,       /* the effect of the weapons */
+        CK_WEP_EFF_EVENT = 0x4, /* the same in a scene */
+        CK_DRAIN_HIT = 0x8      /* GUESS: the first blow of the style that sucks life has hit */
+    };
+    enum
+    {
+        ARMOR_MAX = 5
+    };
+
     cPl10();
     virtual ~cPl10();
     virtual void CreateWeapon();
@@ -20,23 +32,23 @@ public:
     virtual void r1_lAttack();
     virtual void r1_lAttackBack();
     virtual void r1_lAttackJump();
-    virtual void r1_hAttackJump(); /* return type ? */
-    virtual void r1_Attack_ryuha0(); /* return type ? */
-    virtual void r1_Attack_ryuha1(); /* return type ? */
+    virtual void r1_hAttackJump();
+    virtual void r1_Attack_ryuha0();
+    virtual void r1_Attack_ryuha1();
     void drain_eff_set();
-    virtual void r1_Attack_ryuha2(); /* return type ? */
+    virtual void r1_Attack_ryuha2();
     virtual int cPl10_Keyck_ryuha2_0();
-    virtual void r1_Attack_ryuha3(); /* return type ? */
+    virtual void r1_Attack_ryuha3();
     virtual int cPl10_Keyck_ryuha3_0();
     void hyaku_eff_set();
-    virtual void r1_Attack_ryuha4(); /* return type ? */
-    virtual void r1_Attack_ryuha5(); /* return type ? */
-    virtual void r1_Attack_ryuha6(); /* return type ? */
+    virtual void r1_Attack_ryuha4();
+    virtual void r1_Attack_ryuha5();
+    virtual void r1_Attack_ryuha6();
     virtual void r1_spCombo();
     virtual int plRyuhaOkCk(u8);
     u8 *get_sui_end_flag() { return &sui_end_flag; }
 
-    u8 sui_end_flag;      /* 0x16F0 ? */
+    u8 sui_end_flag;      /* 0x16F0: 1 = it still sucks the life out of its enemy */
     u8 field_0x16f1[0xF]; /* 0x16F1 */
     /* size 0x1700 */
 };
