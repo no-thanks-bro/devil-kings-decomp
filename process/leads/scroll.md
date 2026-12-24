@@ -1,3 +1,2 @@
 - MoveTest and MoveOld read `sys->bufferNo` through a local `SYSTEM_WORK *sys = &Sys;` set just before the call that empties the packet memory: with one use only, the address is folded into the load.
 - A table read as `table[a][b][i][0]` in the loop matched; a pointer to the row, moved along, did not.
-- Initialize lacks two exchanged stack slots; its twin InitializeTest matches (see the parked file).

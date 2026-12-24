@@ -8,6 +8,8 @@
    Excluded: all 24 orders of the four statements, each with a pointer or a reference to the model in the loop, a second pointer to the list; getters for
    work and endFrame, a setter for playing, the loop or one step of it as an inline; int i, i in front; locals for the constants, one local for both
    constants; permute.py 5 minutes from both forms.
+   Also excluded: a variable that is 0 in front of the loop (`int no = 0;`, idiom "half the priority"), used for motIdx, motSet or frame, declared
+   first or right before the loop, i as this variable: the same 61.54%. `frame = i = 0` in the head of the loop: 57.69%, other order.
    Next: something more in block 0 that leaves no code, so that the first scheduling comes out differently. */
 void cEvent::evtSet(EVENT_COMMAND_LIST *list)
 {
