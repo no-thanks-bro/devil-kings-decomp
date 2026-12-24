@@ -5,10 +5,17 @@
 
 /* The header of a sound bank (PHD): programs -> splits (ranges of notes) -> samples -> sound data.
    The sound data (BD) itself is a file of its own. */
+enum {
+    PHD_ID_HEAD = 0x64616548, /* "Head" */
+    PHD_ID_PROG = 0x676F7250, /* "Prog" */
+    PHD_ID_SMPL = 0x6C706D53, /* "Smpl" */
+    PHD_ID_VAGI = 0x69676156  /* "Vagi" */
+};
+
 typedef struct PHD_HEAD {
-    char id[4]; /* "Head" */
-    u32 size;   /* 0x04: of this chunk */
-    u32 version; /* 0x08 */
+    u32 id;          /* PHD_ID_HEAD */
+    u32 size;        /* 0x04: of this chunk */
+    u32 version;     /* 0x08 */
     u32 file_size;   /* 0x0C */
     u32 bd_size;     /* 0x10 */
     u32 prog_offset; /* 0x14 */
@@ -38,16 +45,16 @@ typedef struct PHD_PROG {
     s8 semitone; /* 0x4 */
     s8 cent;     /* 0x5 */
     u8 field_0x6[2];
-    PHD_SPLIT split[1]; /* 0x8 */
+    PHD_SPLIT split[0]; /* 0x8 */
 } PHD_PROG;
 
 /* In the following chunks `max` is the number of the last entry. */
 typedef struct PHD_PROG_CHUNK {
-    char id[4];  /* "Prog" */
-    u32 size;    /* 0x04 */
-    u32 max;     /* 0x08 */
-    u32 field_0x0c;
-    u32 offset[1]; /* 0x10: 0xFFFFFFFF = none */
+    u32 id;         /* PHD_ID_PROG */
+    u32 size;       /* 0x04 */
+    u32 max;        /* 0x08 */
+    u32 field_0x0c; /* 0xFFFFFFFF */
+    u32 offset[0];  /* 0x10: 0xFFFFFFFF = none */
 } PHD_PROG_CHUNK;
 
 typedef struct PHD_SMPL {
@@ -63,11 +70,11 @@ typedef struct PHD_SMPL {
 } PHD_SMPL;
 
 typedef struct PHD_SMPL_CHUNK {
-    char id[4];  /* "Smpl" */
-    u32 size;    /* 0x04 */
-    u32 max;     /* 0x08 */
-    u32 field_0x0c;
-    PHD_SMPL smpl[1]; /* 0x10 */
+    u32 id;         /* PHD_ID_SMPL */
+    u32 size;       /* 0x04 */
+    u32 max;        /* 0x08 */
+    u32 field_0x0c; /* 0xFFFFFFFF */
+    PHD_SMPL smpl[0]; /* 0x10 */
 } PHD_SMPL_CHUNK;
 
 typedef struct PHD_VAGI {
@@ -77,11 +84,11 @@ typedef struct PHD_VAGI {
 } PHD_VAGI;
 
 typedef struct PHD_VAGI_CHUNK {
-    char id[4];  /* "Vagi" */
-    u32 size;    /* 0x04 */
-    u32 max;     /* 0x08 */
-    u32 field_0x0c;
-    PHD_VAGI vagi[1]; /* 0x10 */
+    u32 id;         /* PHD_ID_VAGI */
+    u32 size;       /* 0x04 */
+    u32 max;        /* 0x08 */
+    u32 field_0x0c; /* 0xFFFFFFFF */
+    PHD_VAGI vagi[0]; /* 0x10 */
 } PHD_VAGI_CHUNK;
 
 /* What belongs to one split */

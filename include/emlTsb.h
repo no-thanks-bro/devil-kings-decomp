@@ -30,7 +30,15 @@ typedef struct TSB_DATA {
     u32 field_0x10; /* 0x10 */
     u8 field_0x14;  /* 0x14 */
     u16 next;       /* 0x16: 0xFFFF = none */
-    u16 lfo[4];     /* 0x18 */
+    union {
+        u16 lfo[4]; /* TSB_LFO */
+        struct {    /* TSB_KEY_ON; mlTsbRequest() does the last one, the function of mlTsbRegistExtraFunc() the others */
+            u16 pitch_random; /* 0x18: how much the pitch may differ, */
+            u16 vol_random;   /* 0x1A: and the volume */
+            u16 att_no;       /* 0x1C: how the volume falls with the distance */
+            u16 effect;       /* 0x1E: not 0 = with the effect of the room GUESS */
+        } se;
+    } param;
 } TSB_DATA;
 
 typedef struct TSB_HEAD {

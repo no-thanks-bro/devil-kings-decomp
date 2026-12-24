@@ -63,7 +63,7 @@ int cseSendBd2SpuWithId(const void* bd, u32 size, int bank, u32 id);
 int cseSendBd2Spu(const void* bd, u32 size, u32 addr);
 u32 cseGetIdStoredBd(int bank);
 int cseGetBdSize(const void* phd);
-int csePhdMerge();
+int csePhdMerge(void* out, void** phd, u32 num);
 
 int cseTsbRequest(u16 bank, u16 no, int num, ...);
 

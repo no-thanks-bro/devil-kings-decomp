@@ -1,0 +1,121 @@
+#ifndef CSEDMC_H
+#define CSEDMC_H
+
+#include "Cse.h"
+#include "types.h"
+#include "vec.h"
+
+/* The effect (reverb) of one half of the sound chip */
+struct SndEffectAttr
+{
+    u8 core;   /* 0x0 */
+    u8 mode;   /* 0x1 */
+    s16 depth; /* 0x2 */
+};
+
+/* A sound that is started again and again */
+struct SELOOPREQ
+{
+    enum KIND
+    {
+        KIND_3D,
+        KIND_2D
+    };
+
+    s8 kind;      /* 0x00 */
+    s16 interval; /* 0x02: frames */
+    s16 count;    /* 0x04: how often still; 0 = the place is free, below 0 = without end */
+    f32 timer;    /* 0x08 */
+    u32 bank;     /* 0x0C */
+    u32 no;       /* 0x10 */
+    u32 prog;     /* 0x14 */
+    u32 id1;      /* 0x18 */
+    u32 id2;      /* 0x1C */
+    union
+    {
+        f32 pos[4] __attribute__((aligned(16))); /* 0x20: 3D */
+        f32 pan;                                 /* 0x20: 2D */
+    };
+};
+
+/* Where the sounds are heard */
+struct LISTENER
+{
+    VECTOR pos;      /* 0x00 */
+    VECTOR front;    /* 0x10 */
+    VECTOR velocity; /* 0x20 GUESS: always 0 */
+    VECTOR up;       /* 0x30 */
+
+    void clear(const VECTOR &zero)
+    {
+        pos = zero;
+        front = zero;
+        velocity = zero;
+    }
+    void set(const VECTOR &p, const VECTOR &f, const VECTOR &u, const VECTOR &v)
+    {
+        pos = p;
+        front = f;
+        up = u;
+        velocity = v;
+    }
+};
+
+/* The sounds of the game: where they are heard, how loud, and the ones that repeat. */
+class CCseDmc : public CCse
+{
+public:
+    enum
+    {
+        SELOOPREQ_MAX = 8,
+        BANK_NUM = 16
+    };
+
+    CCseDmc();
+    ~CCseDmc();
+
+    void Init();
+    void Server();
+
+    const void *GetSpuMapDataAddr();
+    const void *GetTsbDataAddr(u32 bank);
+    const void *GetPhdDataAddr(u32 bank);
+    u32 GetSpuMapDataSize();
+    u32 GetTsbDataSize(u32 bank);
+    u32 GetPhdDataSize(u32 bank);
+    int GetBdDataSize(void *phd);
+    int PhdMerge(void *out, void **phd, u32 num);
+
+    void SetListener(f32 *pos, f32 *front, f32 *up);
+    void SetListener(f32 (*matrix)[4]);
+    void SeReq2D(u32 bank, u32 no, int pan);
+    void SeReq3D(u32 bank, u32 no, f32 *pos, u32 prog, u32 id1, u32 id2, bool low);
+
+    void SetReverb(SndEffectAttr *attr);
+    void ResetReverb();
+    void MenuFadeOut();
+    void MenuFadeIn();
+    void MenuFadeReset();
+
+    int SeLoopReq2D(s16 interval, s16 count, u32 bank, u32 no, int pan);
+    int SeLoopReq3D(s16 interval, s16 count, u32 bank, u32 no, f32 *pos, u32 prog, u32 id1, u32 id2);
+    void SeLoopReqServer();
+    void SeLoopReqStop(s8 id);
+    void SeLoopReqStopAll();
+
+    SndEffectAttr getStageFxTbl(u16 no);
+
+private:
+    SELOOPREQ loop_req[SELOOPREQ_MAX]; /* 0x010 */
+    LISTENER listener;                 /* 0x190: only written, SeReq3D() takes the matrix */
+    VECTOR listener_matrix[4];         /* 0x1D0: from the world to the listener */
+    const void *spu_map;               /* 0x210 */
+    const void *tsb[BANK_NUM];         /* 0x214 */
+    const void *phd[BANK_NUM];         /* 0x254 */
+};
+
+extern CCseDmc CseDmc;
+
+f32 CalcAtt(f32 distance, u32 no);
+
+#endif

@@ -99,8 +99,8 @@ int mlTsbRequest(u16 bank, u16 no, TSB_REQUEST* request) {
         se.field_0x10 += request->field_0x24;
         se.vol = se.vol * request->vol_rate / 100;
         se.attr |= request->attr;
-        if (data->lfo[3] != 0) {
-            se.attr = (se.attr & 0x7F) | 1;
+        if (data->param.se.effect != 0) {
+            se.attr = (se.attr & 0x7F) | SE_ATTR_FRONT;
         }
         switch (data->kind) {
         case TSB_KEY_ON:
@@ -113,7 +113,7 @@ int mlTsbRequest(u16 bank, u16 no, TSB_REQUEST* request) {
             mlSeStop(&se);
             break;
         case TSB_LFO:
-            mlSeSetLfo(&se, data->lfo[0], data->lfo[1], data->lfo[2], data->lfo[3]);
+            mlSeSetLfo(&se, data->param.lfo[0], data->param.lfo[1], data->param.lfo[2], data->param.lfo[3]);
             break;
         case TSB_NONE:
         case TSB_KIND_MAX:

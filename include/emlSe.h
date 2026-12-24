@@ -24,6 +24,13 @@ enum {
     SE_FLAG_PITCHBEND = 0x8000
 };
 
+/* `attr` of a sound. GUESS: a sound on the left has SE_ATTR_FRONT alone, one behind the listener lacks it. */
+enum {
+    SE_ATTR_FRONT = 0x1,
+    SE_ATTR_RIGHT = 0x40,
+    SE_ATTR_REAR = 0x80
+};
+
 typedef struct SE_PARAM {
     u16 flag;       /* 0x00 */
     u8 attr;        /* 0x02 */
