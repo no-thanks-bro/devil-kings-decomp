@@ -58,7 +58,6 @@ What a part leaves behind: the header of each of its classes complete, with real
 | C3 (lane 4, after C2) | cEffEsp (17,500) |
 | C4 | cEffPar, cEffCom, cEffEmi, cEffLine (17,600) |
 | C5 | cEffEfm, cFilter (22,400) |
-| C7 (lane 6: second half, from `__19cCockpit_ExpCounter` on) | CockpitParts_Counter (31,100; 17,500 done), `process/leads/cCockpit.md` |
 | C10 (lane 5) | CockpitParts_Map, CockpitParts_Pause (25,400) |
 | D3 (lane 9) | cEm20, cEm17 (23,000) |
 | D5 (lane 9, after D3) | cEm26 (8,500) |
@@ -81,7 +80,8 @@ What a part leaves behind: the header of each of its classes complete, with real
 | M4 (lane 1) | cMemoryCard (26,600) |
 | M5 (lane 12, `decomp-wall`) | cPlayerSelect (24,300; 6,800 done), drafts in `process/parked/cPlayerSelect/`, `process/leads/menus.md` |
 | M2 | cStageSelect (38,700) · M3: cWeaponSelect (35,800) · M6: cGallery (25,200) · M7: cOption (10,900) |
-| G2 | sub_vram (16,100) · G3: dbLog, dbTest, cDebug, cDLLManager, cCaptureManager, cComboRewardCtrl, cComboRewardItemBox, Damage, cBlockRoot, _model |
+| G2 | sub_vram (16,100) |
+| G3 (lane 6) | dbLog, dbTest, cDebug, cDLLManager, cCaptureManager, cComboRewardCtrl, cComboRewardItemBox, Damage, cBlockRoot, _model |
 | G4 (small, at the end) | `include/TxtReader2.h`: the same leftover strings stand in cEmCtrl, main, dbModel, dbEff, TxtReader_x1 to x3; try the header there in place of own strings |
 
 At the very end: the forced places (`FAKE`) and the parked functions once more, `INCLUDE_DATA` out everywhere, one brace style over all files.
