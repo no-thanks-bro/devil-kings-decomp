@@ -99,7 +99,7 @@ def compare(oa, a, ob, b):
 
 
 # ------------------------------------------------------------------ the declarations
-FILES = []                  # the headers, and the source file itself
+FILES = []                  # the source file itself, and the headers
 
 
 def class_items(cls):
@@ -467,7 +467,7 @@ def main(argv):
         print('%s has no near-copy that is not finished' % f.ref)
         return 0
     src, name, text = source_of(f, ref, a.src)
-    FILES[:] = cppscan.headers() + [src] * bool(src)
+    FILES[:] = [src] * bool(src) + cppscan.headers()                # what the file declares itself counts before a header's
     whole = open(os.path.join(ROOT, src), encoding='utf-8').read() if src else text
     how = ' '.join(cc.settings(src or 'src/x.cpp', None, None, f.image)[2]['cflags']), '-I' + (os.path.dirname(src) if src else '.'), \
         name[name.index('__', 1):] if '__' in name[1:] else ''

@@ -1014,6 +1014,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         far = similar.shared()
         check("try.py, similar.py: the text of a match is shared, that of a miss is not", [d["text"] for d in far.values()] == [body]
               and list(far) == [similar.first_copy(one)] and not similar.shared(set(far)), far)
+        import image
         import sisters as S
         org = types.SimpleNamespace(img=None)
         facts, S.facts = S.facts, lambda o, f: f.facts
@@ -1029,11 +1030,20 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
             S.facts, similar.opstring = facts, ops
         check("sisters.py: names, numbers one after the other, floats and strings",
               got[0] == 'void cGate::shut(int a) { /* 7 door */ snd.stop(3); f(8, 2.5f); g(0x9, "gate"); }', got)
-        # and with the real compiler: one sample gives the others, by a number, by members, by another class of parameter
+        # and with the real compiler: one sample gives the others, by a number, by members, by another class of parameter. The near-copies are
+        # named here (--only), so it does not matter which of them the project has finished; that they are found is checked by itself.
         env = {k: v for k, v in os.environ.items() if k not in ("CC_CONFIG", "CC_CACHE")}
-        for f, src, want in (("cFILTER::ReqBlurEffRevSpread", "cFILTER", 3), ("cRoot::getPoint", "cRoot", 1), ("cRoot::isExistPoint", "cRoot", 1)):
-            r = subprocess.run([sys.executable, "tools/sisters.py", f, "--src", "tools/compiler_samples/%s.cpp" % src], cwd=ROOT, env=env, capture_output=True, text=True)
-            check("sisters.py: %s gives %d others" % (f, want), r.stdout.count("\nMATCH ") + r.stdout.startswith("MATCH ") == want, r.stdout + r.stderr)
+        index = similar.index()
+        groups = [{index["fs"][j][0] for _, j in g} for _, g in similar.clusters(index, 0.85)]
+        ref = lambda n: similar.first_copy(image.find(n))                               # noqa: E731
+        for f, others in (("cFILTER::ReqBlurEffRevSpread", ["cFILTER::ReqBlurEff" + x for x in ("Spread", "Right", "Left")]),
+                          ("cRoot::getPoint", ["cRoot::getBlockJump"]), ("cRoot::isExistPoint", ["cRoot::isExistBlockJump"])):
+            group = next((g for g in groups if ref(f) in g), set())
+            check("similar.py: the near-copies of %s are found" % f, {ref(x) for x in others} <= group, group)
+            r = subprocess.run([sys.executable, "tools/sisters.py", f, "--src", "tools/compiler_samples/%s.cpp" % f.split("::")[0], "--only", ",".join(others)],
+                               cwd=ROOT, env=env, capture_output=True, text=True)
+            got = {x.split()[1] for x in r.stdout.split("\n") if x.startswith("MATCH ")}
+            check("sisters.py: %s gives %d others" % (f, len(others)), got == {ref(x) for x in others}, r.stdout + r.stderr)
 
     # ---- the compiler search
     def bakeoff(self):
