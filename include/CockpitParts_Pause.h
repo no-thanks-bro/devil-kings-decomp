@@ -3,127 +3,159 @@
 
 #include "types.h"
 #include "cCockpitParts.h"
+#include "cIdObject.h"
+#include "cIdPoly4F.h"
+#include "cIdPoly4FT.h"
 #include "sub_id.h"
 #include "sub_mori.h"
 #include "vec.h"
 
-struct PolyData;
-class cIdObject;
-class cLoadID;
-class cTexManager;
-
-class cBlockBar
+/* A volume as ten blocks side by side. */
+class cBlockBar : public cIdPolyGroup
 {
 public:
+    enum
+    {
+        BLOCK_MAX = 10
+    };
+
     cBlockBar();
     ~cBlockBar();
-    void init(bool, cTexManager *);
-    void setPolyTemplete(const PolyData *, const PolyData *);
-    void setOffset(f32, f32, f32);
-    void setBlock(int);
+    void init(bool isTexture, cTexManager *texManager);
+    void setPolyTemplete(const PolyData *empty, const PolyData *full);
+    /* space: between two blocks. */
+    void setOffset(f32 x, f32 y, f32 space);
+    void setBlock(int num);
 
-    void *field_0x00[21];    /* 0x000 ? */
-    cIdObject *field_0x54;   /* 0x054 ? */
-    int field_0x58[9];       /* 0x058 ? */
-    cIdObject *field_0x7c;   /* 0x07C */
-    int field_0x80[9];       /* 0x080 ? */
-    cTexManager *field_0xa4; /* 0x0A4 ? */
-    int field_0xa8;          /* 0x0A8 */
-    u8 field_0xac[0x4];      /* 0x0AC */
-    VEC field_0xb0;          /* 0x0B0 ? */
-    VEC field_0xc0;          /* 0x0C0 ? */
-    VEC field_0xd0;          /* 0x0D0 ? */
-    u8 field_0xe0[96];       /* 0x0E0 ?: 3 of 0x20 bytes, tagVec first in each */
-    f32 field_0x140;         /* 0x140 */
-    f32 field_0x144;         /* 0x144 ? */
-    u8 field_0x148[0x8];     /* 0x148 */
-    VEC field_0x150;         /* 0x150 ? */
-    VEC field_0x160;         /* 0x160 ? */
-    u8 field_0x170[96];      /* 0x170 ?: 3 of 0x20 bytes, tagVec first in each */
-    int field_0x1d0;         /* 0x1D0 ? */
-    f32 field_0x1d4;         /* 0x1D4 */
-    f32 field_0x1d8;         /* 0x1D8 */
-    f32 field_0x1dc;         /* 0x1DC */
+    cIdPoly4F *blockPoly[BLOCK_MAX];     /* 0x054: these or the next ones, as isTexture says */
+    cIdPoly4FT *blockTexPoly[BLOCK_MAX]; /* 0x07C */
+    cTexManager *texManager;             /* 0x0A4 */
+    int isTexture;                       /* 0x0A8 */
+    PolyData emptyData;                  /* 0x0B0 */
+    PolyData fullData;                   /* 0x140 */
+    int blockNum;                        /* 0x1D0: the full ones */
+    f32 offsetX;                         /* 0x1D4 */
+    f32 offsetY;                         /* 0x1D8 */
+    f32 space;                           /* 0x1DC */
     /* size 0x1E0 */
 };
 
-class cIdPolyGroupe_Common
+/* The pictures of the pause; those without a name of their own have the number that they have in its file. */
+class cIdPolyGroupe_Common : public cIdPolyGroup
 {
 public:
     cIdPolyGroupe_Common();
     ~cIdPolyGroupe_Common();
     void init();
 
-    cIdPolyGroup field_0x00; /* 0x000 */
-    cIdObject *field_0x54;   /* 0x054 */
-    cIdObject *field_0x58;   /* 0x058 */
-    cIdObject *field_0x5c;   /* 0x05C */
+    cIdPoly4F *backPoly;    /* 0x54: makes the battle dark */
+    cIdPoly4FT *poly1;      /* 0x58 */
+    cIdPoly4FT *cursorPoly; /* 0x5C */
     /* size 0x60 */
 };
 
-class cIdPolyGroup_Menu
+class cIdPolyGroup_Menu : public cIdPolyGroup
 {
 public:
     cIdPolyGroup_Menu();
     ~cIdPolyGroup_Menu();
     void init();
 
-    cIdPolyGroup field_0x00; /* 0x000 */
-    cIdObject *field_0x54;   /* 0x054 */
-    cIdObject *field_0x58;   /* 0x058 */
-    cIdObject *field_0x5c;   /* 0x05C */
-    cIdObject *field_0x60;   /* 0x060 */
-    cIdObject *field_0x64;   /* 0x064 */
-    cIdObject *field_0x68;   /* 0x068 */
-    cIdObject *field_0x6c;   /* 0x06C */
-    cIdObject *field_0x70;   /* 0x070 */
-    cIdObject *field_0x74;   /* 0x074 */
-    cIdObject *field_0x78;   /* 0x078 */
-    cIdObject *field_0x7c;   /* 0x07C */
+    cIdPoly4FT *poly10;  /* 0x54 */
+    cIdPoly4FT *poly11;  /* 0x58 */
+    cIdPoly4FT *poly12;  /* 0x5C */
+    cIdPoly4FT *poly13;  /* 0x60 */
+    cIdPoly4FT *poly40;  /* 0x64 */
+    cIdPoly4FT *mapPoly; /* 0x68: GUESS: belongs to the map, in room 16 it stands elsewhere */
+    cIdPoly4FT *poly41;  /* 0x6C */
+    cIdPoly4FT *poly15;  /* 0x70 */
+    cIdPoly4FT *poly16;  /* 0x74 */
+    cIdPoly4FT *poly17;  /* 0x78 */
+    cIdPoly4FT *poly18;  /* 0x7C */
     /* size 0x80 */
 };
 
-class cIdPolyGroup_Option
+class cIdPolyGroup_Option : public cIdPolyGroup
 {
 public:
     cIdPolyGroup_Option();
     ~cIdPolyGroup_Option();
     void init();
 
-    cIdPolyGroup field_0x00; /* 0x000 */
-    cIdObject *field_0x54;   /* 0x054 */
-    cIdObject *field_0x58;   /* 0x058 */
-    cIdObject *field_0x5c;   /* 0x05C */
-    cIdObject *field_0x60;   /* 0x060 */
-    cIdObject *field_0x64;   /* 0x064 */
+    cIdPoly4FT *poly3;  /* 0x54 */
+    cIdPoly4FT *poly20; /* 0x58 */
+    cIdPoly4FT *poly23; /* 0x5C */
+    cIdPoly4FT *poly24; /* 0x60 */
+    cIdPoly4FT *poly25; /* 0x64 */
     /* size 0x68 */
 };
 
-class cIdPolyGroup_Confirm
+class cIdPolyGroup_Confirm : public cIdPolyGroup
 {
 public:
     cIdPolyGroup_Confirm();
     ~cIdPolyGroup_Confirm();
     void init();
 
-    cIdPolyGroup field_0x00; /* 0x000 */
-    cIdObject *field_0x54;   /* 0x054 */
-    cIdObject *field_0x58;   /* 0x058 */
-    cIdObject *field_0x5c;   /* 0x05C */
+    cIdPoly4FT *poly50; /* 0x54 */
+    cIdPoly4FT *poly51; /* 0x58 */
+    cIdPoly4FT *poly52; /* 0x5C */
     /* size 0x60 */
 };
 
+/* The pause of a battle: the map with the aims, the options, and the question whether to give up. */
 class cCockpit_Pause : public cCockpitParts
 {
 public:
+    enum
+    {
+        ACTION_FADE = 7,
+        ACTION_MENU_INIT = 8,
+        ACTION_MENU = 9,
+        ACTION_OPTION_INIT = 10,
+        ACTION_OPTION = 11,
+        ACTION_CONFIRM_INIT = 12,
+        ACTION_CONFIRM = 13,
+        ACTION_FADE_END = 14 /* back to the title */
+    };
+    /* The lines of the three lists. */
+    enum
+    {
+        MENU_OPTION = 0,
+        MENU_BACK_TITLE = 1,
+        MENU_MAX = 2
+    };
+    enum
+    {
+        OPTION_VIBRATION = 0,
+        OPTION_BGM = 1,
+        OPTION_SE = 2,
+        OPTION_VOICE = 3,
+        OPTION_LIFE_BAR = 4,
+        OPTION_MAX = 5
+    };
+    enum
+    {
+        CONFIRM_BACK_TITLE = 0,
+        CONFIRM_MAX = 1
+    };
+    /* The three volumes. */
+    enum
+    {
+        BAR_BGM = 0,
+        BAR_SE = 1,
+        BAR_VOICE = 2,
+        BAR_MAX = 3
+    };
+
     cCockpit_Pause();
     virtual ~cCockpit_Pause();
     int setPause();
     int isEndPause();
-    void init(cLoadID *);
+    void init(cLoadID *loadID);
     virtual void setPolyDefault();
     virtual void setUpdateFlag();
-    void setIDPoly(cLoadID *);
+    void setIDPoly(cLoadID *loadID);
     void release();
     virtual void move();
     void init_Pause();
@@ -131,6 +163,7 @@ public:
     void move_Fade_end();
     void init_Menu();
     void move_Menu();
+    /* The lines of the options from what is set now. */
     void update_Option();
     void init_Option();
     void move_Option();
@@ -138,6 +171,7 @@ public:
     void _draw_Confirm();
     void move_Confirm();
     void end_Pause();
+    /* The cursor blinks. */
     void move_Cursor();
     virtual void idle();
     virtual void show();
@@ -149,34 +183,40 @@ public:
     virtual int getWorkSize() { return 1; }
     int isSelectBackTitle() { return selectBackTitle; }
 
-    u8 field_0x120[0x94];     /* 0x120 */
-    f32 field_0x1b4;          /* 0x1B4 */
-    int field_0x1b8;          /* 0x1B8 */
-    int selectBackTitle;      /* 0x1BC */
-    VEC field_0x1c0;          /* 0x1C0 ? */
-    int field_0x1d0;          /* 0x1D0 */
-    f32 field_0x1d4;          /* 0x1D4 */
-    int field_0x1d8;          /* 0x1D8 ? */
-    f32 field_0x1dc;          /* 0x1DC */
-    f32 field_0x1e0;          /* 0x1E0 */
-    cIdPolyGroupe_Common commonPoly;   /* 0x1E4 */
-    cIdPolyGroup_Menu menuPoly;        /* 0x244 */
-    cIdPolyGroup_Option optionPoly;    /* 0x2C4 */
-    cIdPolyGroup_Confirm confirmPoly;  /* 0x32C */
-    cSelectList field_0x38c;  /* 0x38C */
-    cSelectList field_0x61c;  /* 0x61C */
-    cSelectList field_0x8ac;  /* 0x8AC */
-    cSelectList *field_0xb3c; /* 0xB3C */
-    cBlockBar blockBar[3];             /* 0xB40 */
+    PolyData poly[1];                 /* 0x120 */
+    u8 workData[1];                   /* 0x1B0: not used, getWorkSize() bytes */
+    f32 backAlpha;                    /* 0x1B4: at the end of the fade */
+    int isPause;                      /* 0x1B8 */
+    int selectBackTitle;              /* 0x1BC */
+    VEC mapPolyXYWH;                  /* 0x1C0: as it is in the file */
+    int isMultiGauge;                 /* 0x1D0: the gauge was there before the pause */
+    f32 multiGauge;                   /* 0x1D4 */
+    const f32 *cursorPos;             /* 0x1D8 */
+    f32 cursorAlpha;                  /* 0x1DC */
+    f32 cursorAlphaAdd;               /* 0x1E0 */
+    cIdPolyGroupe_Common commonPoly;  /* 0x1E4 */
+    cIdPolyGroup_Menu menuPoly;       /* 0x244 */
+    cIdPolyGroup_Option optionPoly;   /* 0x2C4 */
+    cIdPolyGroup_Confirm confirmPoly; /* 0x32C */
+    cSelectList menuList;             /* 0x38C */
+    cSelectList optionList;           /* 0x61C */
+    cSelectList confirmList;          /* 0x8AC */
+    cSelectList *nowList;             /* 0xB3C */
+    cBlockBar bgmBar;                 /* 0xB40 */
+    cBlockBar seBar;                  /* 0xD20 */
+    cBlockBar voiceBar;               /* 0xF00 */
     /* size 0x10E0 */
 };
 
-extern u8 f_SelectPosTable_menu[0x320]; /* 0x2A7760 ? */
-extern u8 f_SelectPosTable_option[0x1D0]; /* 0x2A7A80 ? */
-extern u8 f_SubSelectPos_Confirm[0x20]; /* 0x2A7C50 ? */
-extern f32 f_TextMargin_Confirm[20]; /* 0x2A7C70 ? */
+/* Where the cursor stands on each line: x, y, width. */
+extern VEC f_SelectPosTable_menu[cCockpit_Pause::MENU_MAX];
+extern VEC f_SelectPosTable_option[cCockpit_Pause::OPTION_MAX];
+extern VEC f_SubSelectPos_Confirm[2];
+/* Between two letters, between two lines. */
+extern f32 f_TextMargin_Confirm[2];
 
 void TestVibration();
-int GetPauseMapInfo(u32);
+/* Of the map of a stage in the pause: x, y, scale. */
+f32 *GetPauseMapInfo(u32 roomNo);
 
 #endif
