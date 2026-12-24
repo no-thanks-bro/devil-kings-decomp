@@ -69,8 +69,8 @@ public:
     void EventRestart();
     void SaveCameraEvent();
     void ReqSaveEventCamera(); /* return type ? */
-    void ReqEventCameraAtPos(u8 *, f32 *);
-    void ReqEventCameraViewOffset(u8 *, f32 *);
+    void ReqEventCameraAtPos(u8 *data, f32 *pos);
+    void ReqEventCameraViewOffset(u8 *data, f32 *offset);
     void ReqEventCamera(u8 *data);
     void ReqEventCamera(int, int, EVCAM_DATA *);
     void StopEventCamera();

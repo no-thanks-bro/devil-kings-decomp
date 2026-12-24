@@ -1,0 +1,3 @@
+- Open: `evtDataLoadInit`, `evtSet`, `evtMove`, `setEvtMot` (`process/parked/cEvent/`, each with what is excluded). `evtMove` is one place away twice; the first two have probably one cause.
+- `EVT_WORK::partnerNo` is the number of a flag in the commands 4 and 5; `cEvent` has every member with a name, sizes from the code.
+- `CLOTH_INFO` is declared in `cEnemy.h` only; `cCloth.h` includes it.

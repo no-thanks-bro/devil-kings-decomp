@@ -13,7 +13,7 @@ public:
     void CalcFog();
     void initGameBgColor();
     void Move();
-    int SetPointLight(int, f32 *, f32, f32 *, f32);
+    int SetPointLight(int no, f32 *pos, f32 range, f32 *color, f32 power);
     void KillPointLight(int no);
     void LightMatSet(MTX dir, MTX color, MTX world, f32 *pos, f32 *ambient);
     /* GUESS: the light and colour matrices of a model at pos. */
@@ -31,20 +31,20 @@ public:
     void ResetToInitAmbChr();
     void ResetToInitFogOfs();
     void ResetToInitFogOfs(int time);
-    void GetInitAmbScr(f32 *);
-    void GetInitAmbChr(f32 *);
-    void GetAmbScrNow(f32 *);
-    void GetAmbChrNow(f32 *, int);
+    void GetInitAmbScr(f32 *color);
+    void GetInitAmbChr(f32 *color);
+    void GetAmbScrNow(f32 *color);
+    void GetAmbChrNow(f32 *color, int no);
     void SetAmbScr(f32 *);
     void SetAmbChr(f32 *, int);
-    void SetAmbScr(f32 *, int);
-    void SetAmbChr(f32 *, int, int);
-    void SetFogCol(u8, u8, u8, int);
+    void SetAmbScr(f32 *color, int time);
+    void SetAmbChr(f32 *color, int no, int time);
+    void SetFogCol(u8 r, u8 g, u8 b, int time);
     /* The fog comes nearer by ofs, step by step in time frames. */
     void SetFogOfs(f32 ofs, int time);
     void ResetToInitFog();
-    void GetInitFog(u8 *, u8 *, u8 *);
-    void GetFogNow(u8 *, u8 *, u8 *);
+    void GetInitFog(u8 *r, u8 *g, u8 *b);
+    void GetFogNow(u8 *r, u8 *g, u8 *b);
     void LightCutSet(int);
 
     int field_0x00;      /* 0x000 */

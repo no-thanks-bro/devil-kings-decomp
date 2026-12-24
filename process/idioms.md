@@ -452,6 +452,9 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [order] `x++` on a parameter stands after the load next to it, the game has it before -> a local that starts with the parameter, `u32 index = no;`, and all counting in the local (drawInt of sub_id).
 - [code] a value is copied (`daddu s4,a1`) and the loop goes on with the old register -> two locals, the first one used again later for something else: `int rest = number; while (number >= ...)`, then `number = rest / unit % 10` (drawInt).
 - [flow] `xori; andi; bnez` over the whole body -> `bool off = !(flag & BIT); if (!off)`, no early return (classFADE::trans).
+- [flow] a `switch` over few commands is a tree of tests in the game, ours a jump table -> an empty `case` far away (`case CMD_END: break;` = 100): its test vanishes, the range is too large for a table (cEvent::evtDataLoadSub)
+- [order]/[regs] `addiu a0,a0,1` before the `addu` of the second part in `tbl[id] + (n - 1) * 2 + 1` -> brackets: `tbl[id] + ((n - 1) * 2 + 1)` (cEvent::loadPkmSet)
+- [code] `daddu v0,zero; mult a0,v0,size; addu s1,a0,base` in front of a loop over an array -> the counter is set to 0 at its declaration at the top of the function, the `for` has no first part (cEvent::evtExit)
 - [referent] the address of a global is moved out of an inner loop in ours (`lui` in front, `addiu` inside), the game makes it in place: the loop was a few instructions longer before the pass `loop`.
   Look for code that stood twice and was merged later: `if (a) { if (b) x = 1; else x = 0; } else { x = 0; }` in place of `if (a && b) ... else ...` (scrMdlTagSet).
 - [code] an outer loop without the `.p2align 3` nop at its label, ours has one -> it was a `goto` loop (`next: ... p = next; if (p) goto next;`), marked FAKE (cEmGroupInfo::move_act_wait).

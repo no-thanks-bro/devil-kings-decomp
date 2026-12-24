@@ -34,6 +34,7 @@ public:
     enum EM_INFO_FLAG
     {
         EM_INFO_ACTIVE = 1,
+        EM_INFO_MODEL = 0x80,    /* GUESS: its model is there */
         EM_INFO_DEAD = 2,
         EM_INFO_PL = 0x10,         /* one of the characters that the player can be too (cPl) */
         EM_INFO_BOSS = 0x40,       /* the leader of its unit */

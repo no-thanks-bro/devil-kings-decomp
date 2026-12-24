@@ -95,6 +95,7 @@ public:
         EFF_KIND_0 = 0,
         EFF_KIND_2 = 2, /* the shadow of obj */
         EFF_KIND_3 = 3, /* goes with a part of obj */
+        EFF_KIND_5 = 5, /* GUESS: goes with a scene */
         EFF_KIND_6 = 6, /* GUESS: the same, once */
         EFF_KIND_180 = 180
     };

@@ -1,50 +1,137 @@
 #ifndef CEVENT_H
 #define CEVENT_H
 
+#include "CockpitParts_Event.h"
+#include "cADX.h"
 #include "types.h"
 #include "vec.h"
 
-struct EVENT_COMMAND_LIST;
-struct EVT_WORK;
-struct _PLAYER_PARAM;
+class cEnemyHuman;
 class cEm35;
 class cObj;
-class cParts;
-class cPl;
+class cScrSetMdlWait;
 
-struct EVENT_COMMAND_LIST
+/* The file number of a place that holds none. */
+#define EVT_FILE_NONE 0x19A6
+
+/* What a line of a scene does (EVT_WORK::cmd). */
+enum EVT_CMD
 {
-    u8 field_0x00[0x4]; /* 0x000 */
-    int field_0x04; /* 0x004 ? */
-    int field_0x08; /* 0x008 */
-    /* size 0xC or more */
+    EVT_CMD_MDL = 0,        /* moves the player or an enemy */
+    EVT_CMD_SCR_MDL = 1,    /* moves a model of the scenery */
+    EVT_CMD_2 = 2,
+    EVT_CMD_MSG = 3,
+    EVT_CMD_FLAG_ON = 4,    /* a flag of the room */
+    EVT_CMD_FLAG_OFF = 5,
+    EVT_CMD_SCR_SHOW = 6,
+    EVT_CMD_SCR_HIDE = 7,
+    EVT_CMD_COCKPIT = 8,    /* the picture of a leader, of victory or defeat */
+    EVT_CMD_DOOR = 9,
+    EVT_CMD_END = 100
 };
 
+/* Whom a line moves (EVT_WORK::mdlKind). */
+enum EVT_MDL_KIND
+{
+    EVT_MDL_PLAYER = 0,
+    EVT_MDL_ENEMY = 1
+};
+
+/* One line of a scene, from its file. */
 struct EVT_WORK
 {
-    int field_0x00; /* 0x000 ? */
-    u16 field_0x04;      /* 0x004 */
-    u16 field_0x06;      /* 0x006 */
-    f32 field_0x08;      /* 0x008 */
-    u8 field_0x0c[0x4];  /* 0x00C */
-    VEC field_0x10;      /* 0x010 ? */
-    u8 field_0x20[0x10]; /* 0x020 */
-    int field_0x30;      /* 0x030 */
-    u8 field_0x34[0x4];  /* 0x034 */
-    u8 field_0x38;       /* 0x038 */
-    u8 field_0x39[0x7];  /* 0x039 */
-    u8 field_0x40;       /* 0x040 */
-    u8 field_0x41[0xF];  /* 0x041 */
-    s8 field_0x50;       /* 0x050 */
-    u8 field_0x51[0x1];  /* 0x051 */
-    u8 field_0x52;       /* 0x052 */
-    u8 field_0x53[0x1];  /* 0x053 */
-    u8 field_0x54;       /* 0x054 */
-    u8 field_0x55;       /* 0x055 */
-    u8 field_0x56[0x2];  /* 0x056 */
-    int field_0x58;      /* 0x058 */
-    int field_0x5c;      /* 0x05C ? */
-    /* size 0x60 or more */
+    enum
+    {
+        MOT_MAX = 8,
+        FLAG_NO_PLACE = 1, /* the model stays where it is */
+        PARTNER_ENEMY = 255 /* kind: no is on the back of partnerNo */
+    };
+
+    int startFrame;       /* 0x00 */
+    u16 cmd;              /* 0x04: EVT_CMD */
+    u16 flag;             /* 0x06 */
+    f32 angY;             /* 0x08 */
+    u8 field_0x0c[0x4];   /* 0x0C */
+    VEC pos;              /* 0x10: seen from the place of the scene */
+    u8 field_0x20[0x10];  /* 0x20 */
+    int no;               /* 0x30: enemy, model of the scenery or picture */
+    u8 field_0x34[0x4];   /* 0x34 */
+    u8 motNo[MOT_MAX];    /* 0x38: the motions, one after the other */
+    u8 motLoop[MOT_MAX];  /* 0x40: how often each is played */
+    u8 field_0x48[0x8];   /* 0x48 */
+    s8 motFile;           /* 0x50: 0 = the model's own motions */
+    u8 field_0x51;        /* 0x51 */
+    u8 kind;              /* 0x52: of the picture + 1, or the number of the door */
+    u8 field_0x53;        /* 0x53 */
+    u8 motNum;            /* 0x54 */
+    u8 mdlKind;           /* 0x55: EVT_MDL_KIND */
+    u8 msgNo;             /* 0x56 */
+    u8 field_0x57;        /* 0x57 */
+    int partnerNo;        /* 0x58: the enemy it sits on, or the number of the flag */
+    int time;             /* 0x5C: the model is hidden so many frames after startFrame */
+    u8 field_0x60[0x40];  /* 0x60 */
+    /* size 0xA0 */
+};
+
+/* The head of a scene's file; its lines follow. */
+struct EVENT_COMMAND_LIST
+{
+    u8 field_0x00[0x4]; /* 0x0 */
+    int endFrame;       /* 0x4 */
+    EVT_WORK *work;     /* 0x8: set when it is loaded */
+    /* size 0xC */
+};
+
+/* A model that takes part in the scene. */
+struct EVT_MODEL
+{
+    VEC posOld;              /* 0x00: where it stood before */
+    VEC angOld;              /* 0x10 */
+    VEC partnerPosOld;       /* 0x20 */
+    VEC partnerAngOld;       /* 0x30 */
+    cEm35 *umaOld;           /* 0x40 */
+    u16 humanFlagOld;        /* 0x44 */
+    cEnemyHuman *em;         /* 0x48 */
+    cEnemyHuman *partner;    /* 0x4C: what it sits on */
+    cScrSetMdlWait *scrMdl;  /* 0x50 */
+    void *mot;               /* 0x54 */
+    void *seq;               /* 0x58 */
+    int motIdx;              /* 0x5C */
+    u16 cmd;                 /* 0x60: EVT_CMD */
+    u16 mdlKind;             /* 0x62: EVT_MDL_KIND */
+    u8 loopCnt;              /* 0x64 */
+    u8 selfMove;             /* 0x65: it plays its motions itself (cPl::set_eventMotionData) */
+    u32 motFileNo;           /* 0x68 */
+    int motSet;              /* 0x6C */
+    /* size 0x70 */
+};
+
+/* The files of a scene. */
+struct EVT_FILE
+{
+    u32 no;                   /* 0x00 */
+    EVENT_COMMAND_LIST *list; /* 0x04 */
+    u32 *sound;               /* 0x08: numbers of its effects, music and vibration */
+    u8 *vib;                  /* 0x0C */
+    u32 vibNo;                /* 0x10 */
+    u32 vibNum;               /* 0x14 */
+};
+
+struct EVT_CAM_FILE
+{
+    u32 no;   /* 0x0 */
+    u8 *data; /* 0x4 */
+};
+
+/* A pair of files with motions, loaded before the scene. */
+struct EVT_MOT_FILE
+{
+    u32 motFileNo; /* 0x00 */
+    u32 seqFileNo; /* 0x04 */
+    int motFile;   /* 0x08: EVT_WORK::motFile */
+    int emId;      /* 0x0C */
+    void *mot;     /* 0x10 */
+    void *seq;     /* 0x14 */
 };
 
 /* The player of scenes: models, their motions and the camera. */
@@ -63,8 +150,8 @@ public:
     void evtCamFree();
     void evtCamCallAtPos(u32 no, f32 *pos);
     void evtSet(EVENT_COMMAND_LIST *);
-    int getPkmPtr(u32);
-    int getPksPtr(u32);
+    void *getPkmPtr(u32);
+    void *getPksPtr(u32);
     void loadPkmSet(EVT_WORK *);
     void evtObjMdlInit(EVT_WORK *);
     void evtObjMdlInitDebug(EVT_WORK *);
@@ -74,7 +161,7 @@ public:
     int evtScrMdlMove(EVT_WORK *, u32, u32);
     void evtExit();
     cObj *getEvtMdlPtrEff(u32, u32);
-    cParts *getEvtScrMdlPtrEff(u32);
+    cScrSetMdlWait *getEvtScrMdlPtrEff(u32);
     int Initialize();
     void Release();
     void pkmFree();
@@ -84,108 +171,72 @@ public:
     void setEvtMot();
     void setEvtMotDebug();
 
-    VEC field_0x00;                  /* 0x000 ? */
-    VEC field_0x10;                  /* 0x010 ? */
-    VEC field_0x20;                  /* 0x020 ? */
-    VEC field_0x30;                  /* 0x030 ? */
-    cEm35 *field_0x40;               /* 0x040 */
-    u16 field_0x44;                  /* 0x044 */
-    u8 field_0x46[0x2];              /* 0x046 */
-    cPl *field_0x48;                 /* 0x048 */
-    cObj *field_0x4c;                /* 0x04C */
-    cParts *field_0x50;              /* 0x050 ? */
-    _PLAYER_PARAM *field_0x54;       /* 0x054 */
-    _PLAYER_PARAM *field_0x58;       /* 0x058 */
-    int field_0x5c;                  /* 0x05C */
-    u16 field_0x60;                  /* 0x060 */
-    u16 field_0x62;                  /* 0x062 */
-    u8 field_0x64;                   /* 0x064 */
-    u8 field_0x65;                   /* 0x065 */
-    u8 field_0x66[0x2];              /* 0x066 */
-    int field_0x68;                  /* 0x068 */
-    int field_0x6c;                  /* 0x06C */
-    u8 field_0x70[0x48];             /* 0x070 */
-    int field_0xb8;                  /* 0x0B8 ? */
-    int field_0xbc;                  /* 0x0BC ? */
-    int field_0xc0;                  /* 0x0C0 ? */
-    int field_0xc4;                  /* 0x0C4 ? */
-    int field_0xc8;                  /* 0x0C8 ? */
-    int field_0xcc;                  /* 0x0CC ? */
-    u8 field_0xd0[0x4];              /* 0x0D0 */
-    u8 field_0xd4;                   /* 0x0D4 ? */
-    u8 field_0xd5[0x3];              /* 0x0D5 */
-    int field_0xd8;                  /* 0x0D8 */
-    u8 field_0xdc[2016];             /* 0x0DC ?: 18 of 0x70 bytes, int first in each */
-    u8 field_0x8bc[0x4];             /* 0x8BC */
-    int field_0x8c0;                 /* 0x8C0 ? */
-    EVENT_COMMAND_LIST *field_0x8c4; /* 0x8C4 */
-    void *field_0x8c8;               /* 0x8C8 */
-    void *field_0x8cc;               /* 0x8CC */
-    int field_0x8d0;                 /* 0x8D0 ? */
-    int field_0x8d4;                 /* 0x8D4 ? */
-    int field_0x8d8;                 /* 0x8D8 ? */
-    _PLAYER_PARAM *field_0x8dc;      /* 0x8DC ? */
-    int field_0x8e0;                 /* 0x8E0 ? */
-    int field_0x8e4;                 /* 0x8E4 ? */
-    int playing;                     /* 0x8E8 */
-    void *field_0x8ec;               /* 0x8EC */
-    int field_0x8f0;                 /* 0x8F0 */
-    int field_0x8f4;                 /* 0x8F4 */
-    int field_0x8f8;                 /* 0x8F8 */
-    u8 field_0x8fc[0x4];             /* 0x8FC */
-    f32 field_0x900;                 /* 0x900 */
-    u8 field_0x904[0xC];             /* 0x904 */
-    int field_0x910;                 /* 0x910 */
-    int field_0x914;                 /* 0x914 */
-    int field_0x918;                 /* 0x918 */
-    int field_0x91c;                 /* 0x91C */
-    int field_0x920;                 /* 0x920 */
-    int field_0x924;                 /* 0x924 */
-    int field_0x928;                 /* 0x928 */
-    int field_0x92c;                 /* 0x92C ? */
-    int field_0x930;                 /* 0x930 */
-    int field_0x934;                 /* 0x934 */
-    int field_0x938;                 /* 0x938 ? */
-    u8 field_0x93c[0x4];             /* 0x93C */
-    int field_0x940;                 /* 0x940 */
-    int field_0x944;                 /* 0x944 */
-    u16 field_0x948;                 /* 0x948 */
-    u16 field_0x94a;                 /* 0x94A */
-    int field_0x94c;                 /* 0x94C ? */
-    int field_0x950;                 /* 0x950 ? */
-    int field_0x954;                 /* 0x954 ? */
-    int field_0x958;                 /* 0x958 */
-    int field_0x95c;                 /* 0x95C */
-    void *field_0x960;               /* 0x960 */
-    int field_0x964;                 /* 0x964 */
-    int field_0x968;                 /* 0x968 */
-    int field_0x96c;                 /* 0x96C ? */
-    int field_0x970;                 /* 0x970 ? */
-    void *field_0x974;               /* 0x974 */
-    void *field_0x978;               /* 0x978 */
-    int field_0x97c;                 /* 0x97C */
-    u8 field_0x980[432];             /* 0x980 ?: 18 of 0x18 bytes, int first in each */
-    u8 field_0xb30[0x14];            /* 0xB30 */
-    int field_0xb44;                 /* 0xB44 */
-    int field_0xb48;                 /* 0xB48 */
-    int field_0xb4c;                 /* 0xB4C */
-    int field_0xb50;                 /* 0xB50 */
-    int field_0xb54;                 /* 0xB54 */
-    int field_0xb58;                 /* 0xB58 */
-    int field_0xb5c;                 /* 0xB5C */
-    u8 field_0xb60;                  /* 0xB60 */
-    u8 field_0xb61;                  /* 0xB61 */
-    u8 field_0xb62;                  /* 0xB62 */
-    u8 field_0xb63[0xD];             /* 0xB63 */
-    f32 field_0xb70;                 /* 0xB70 */
-    u8 field_0xb74[0xC];             /* 0xB74 */
-    f32 field_0xb80;                 /* 0xB80 */
-    /* size 0xB90 or more */
+    enum
+    {
+        MODEL_MAX = 20,
+        FILE_MAX = 1
+    };
+    enum /* moveState */
+    {
+        MOVE_INIT = 0,
+        MOVE_WAIT_STREAM = 1,
+        MOVE_PLAY = 2
+    };
+    enum
+    {
+        CAMERA_NONE = 0xFFFFFFFF
+    };
+
+    EVT_MODEL model[MODEL_MAX];     /* 0x000 */
+    EVT_FILE file[FILE_MAX];        /* 0x8C0 */
+    EVT_CAM_FILE camFile[FILE_MAX]; /* 0x8D8 */
+    int fileNum;                    /* 0x8E0 */
+    int camFileNum;                 /* 0x8E4 */
+    int playing;                    /* 0x8E8 */
+    EVT_WORK *work;                 /* 0x8EC */
+    u32 modelNum;                   /* 0x8F0 */
+    int frame;                      /* 0x8F4 */
+    int endFrame;                   /* 0x8F8 */
+    VEC pos;                        /* 0x900: where the scene takes place */
+    int moveState;                  /* 0x910 */
+    cADX::ADXT_CHANNEL channel;     /* 0x914: of its music */
+    int camLoadState;               /* 0x918 */
+    int camLoadId;                  /* 0x91C */
+    u32 loadState;                  /* 0x920 */
+    int loadId;                     /* 0x924 */
+    int loadCnt;                    /* 0x928 */
+    int field_0x92c;                /* 0x92C */
+    int loadSubState;               /* 0x930 */
+    int loadSubId;                  /* 0x934 */
+    u32 motFileCnt;                 /* 0x938 */
+    int field_0x93c;                /* 0x93C */
+    int loadErrorCnt;               /* 0x940: how often a file could not be read yet */
+    u32 motFileNum;                 /* 0x944 */
+    u16 endState;                   /* 0x948 */
+    u16 ending;                     /* 0x94A */
+    u32 endCnt;                     /* 0x94C */
+    int cockpitOn;                  /* 0x950 */
+    int field_0x954;                /* 0x954 */
+    u32 cameraNo;                   /* 0x958: the file of its camera, CAMERA_NONE */
+    int streamWait;                 /* 0x95C */
+    void *cinemaTex;                /* 0x960 */
+    EVT_MOT_FILE motFile[MODEL_MAX]; /* 0x964 */
+    int cockpitType;                /* 0xB44: EventType */
+    int cockpitNo;                  /* 0xB48 */
+    int useCockpit;                 /* 0xB4C */
+    int useCinemaScope;             /* 0xB50 */
+    u32 doorNo;                     /* 0xB54 */
+    int doorType;                   /* 0xB58: DoorEventType */
+    int useDoor;                    /* 0xB5C */
+    u8 fogR;                        /* 0xB60: the light before the scene */
+    u8 fogG;                        /* 0xB61 */
+    u8 fogB;                        /* 0xB62 */
+    VEC ambScr;                     /* 0xB70 */
+    VEC ambChr;                     /* 0xB80 */
+    /* size 0xB90 */
 };
 
 extern cEvent Event;
 
-extern u8 door_evt_type[0xB0]; /* 0x2AC9C0 ? */
-extern u8 event_mot_index[0x58]; /* 0x2ACA70 ? */
 
 #endif

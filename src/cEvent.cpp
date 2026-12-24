@@ -1,0 +1,1298 @@
+#include "cEvent.h"
+#include "cCamera.h"
+#include "cCloth.h"
+#include "cEffSys.h"
+#include "cEm35.h"
+#include "cEmBase.h"
+#include "cEmCtrl.h"
+#include "cEmGroupInfo.h"
+#include "cEmWep.h"
+#include "cGame.h"
+#include "cMemory.h"
+#include "cPartsMangager.h"
+#include "cPlCtrl.h"
+#include "cRoom.h"
+#include "cScrSet.h"
+#include "cScroll.h"
+#include "cSequence.h"
+#include "cSetEff.h"
+#include "cSndSE.h"
+#include "cVib.h"
+#include "cWorldLight.h"
+#include "caplib.h"
+#include "em_sub.h"
+#include "global.h"
+#include "hdd.h"
+#include "include_asm.h"
+#include "pad.h"
+#include "RoomBase.h"
+
+#define SOURCE_FILE "D:/muhon/prog/cEvent.cpp"
+
+enum
+{
+    FILE_VIB = 0x958,       /* the first file with vibrations */
+    FILE_CINEMA_TEX = 0x11A,
+    STREAM_EVENT = 0x35,    /* the first music of a scene */
+    LIGHT_CHR_NUM = 23,
+    ID_EMPL = 599,          /* eEmId: from here on the players as enemies */
+    STREAM_WAIT_MAX = 600   /* frames until a scene begins without its music */
+};
+
+/* The scenes whose effects end before they do, by their camera. */
+enum
+{
+    CAMERA_VIEW_OFFSET = 0x743,
+    CAMERA_744 = 0x744,
+    CAMERA_91D = 0x91D
+};
+
+/* The bars above and below the picture: not with the picture of type 2. */
+inline int evtCockpitCinemaScope(int type)
+{
+    if (type != 2)
+        return 1;
+    return 0;
+}
+
+cEvent Event;
+
+/* How the picture of a door looks, by its number. */
+int door_evt_type[43] = {
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+};
+
+/* The first file with motions for scenes of each player; motions and sequence of a set follow each other. */
+int event_mot_index[22] = {
+    0x754, 0x75E, 0x766, 0x76E, 0x776, 0x77E, 0x786, 0x78E, 0x796, 0x79E, 0x7A8,
+    0x7B0, 0x7B8, 0x7C0, 0x7C8, 0x7D0, 0x7DA, 0x7E2, 0x7EA, 0x7F2, 0x7FA, 0x7B0
+};
+
+cEvent::cEvent()
+{
+    playing = 0;
+    modelNum = 0;
+}
+
+cEvent::~cEvent()
+{
+}
+
+INCLUDE_ASM(evtDataLoadInit__6cEvent);
+
+/* 1 = everything is there. */
+int cEvent::evtDataLoad(u32 no)
+{
+    u32 size;
+    u32 i;
+    u32 j;
+    u32 num;
+    u32 *sound;
+    u32 tex;
+
+    switch (loadState) {
+    case 0:
+        loadId = Adx.asyncReadAlloc(no, cMemory::HEAP_DEFAULT);
+        if (loadId < -1) {
+            loadErrorCnt++;
+            return 0;
+        }
+        loadErrorCnt = 0;
+        loadState++;
+    case 1:
+        if (Adx.isAsyncReadAllocEnd(loadId, (void **)&file[0].list, &size) != 1)
+            return 0;
+        loadState++;
+        break;
+    case 2:
+        loadId = Adx.asyncReadAlloc(no + 1, cMemory::HEAP_DEFAULT);
+        if (loadId < -1) {
+            loadErrorCnt++;
+            return 0;
+        }
+        loadErrorCnt = 0;
+        loadState++;
+    case 3:
+        if (Adx.isAsyncReadAllocEnd(loadId, (void **)&file[0].sound, &size) != 1)
+            return 0;
+        loadState++;
+        sound = file[0].sound;
+        sound++;
+        for (i = 0; i < 3; i++) {
+            num = *sound++;
+            for (j = 0; j < num; j++)
+                sound++;
+        }
+        num = *sound++;
+        for (j = 0; j < num; j++)
+            sound++;
+        file[0].vibNum = *sound++;
+        if (file[0].vibNum)
+            file[0].vibNo = *sound;
+        else
+            file[0].vibNo = 0xFFFFFFFF;
+        break;
+    case 4:
+        if (!file[0].vibNum) {
+            loadSubState = 0;
+            loadState++;
+        } else {
+            switch (loadSubState) {
+            case 0:
+                loadSubId = Adx.asyncReadAlloc(file[0].vibNo + FILE_VIB, cMemory::HEAP_DEFAULT);
+                if (loadSubId < -1) {
+                    loadErrorCnt++;
+                    return 0;
+                }
+                loadErrorCnt = 0;
+                loadSubState++;
+            case 1:
+                if (Adx.isAsyncReadAllocEnd(loadSubId, (void **)&file[0].vib, &size) != 1)
+                    return 0;
+                loadSubState = 0;
+                loadSubId = 0;
+                loadState++;
+                break;
+            }
+            break;
+        }
+    case 5:
+        file[0].list->work = (EVT_WORK *)(file[0].list + 1);
+        evtDataLoadSub(file[0].list);
+        loadState++;
+        loadSubState = 0;
+        motFileCnt = 0;
+        if (!useCockpit)
+            useCinemaScope = 1;
+        if (!motFileNum) {
+            loadState++;
+            break;
+        }
+    case 6:
+        switch (loadSubState) {
+        case 0:
+            loadSubId = Adx.asyncReadAlloc(motFile[motFileCnt].motFileNo, cMemory::HEAP_DEFAULT);
+            if (loadSubId < -1) {
+                loadErrorCnt++;
+                return 0;
+            }
+            loadErrorCnt = 0;
+            loadSubState++;
+        case 1:
+            if (Adx.isAsyncReadAllocEnd(loadSubId, &motFile[motFileCnt].mot, &size) == 1)
+                loadSubState++;
+            break;
+        case 2:
+            loadSubId = Adx.asyncReadAlloc(motFile[motFileCnt].seqFileNo, cMemory::HEAP_DEFAULT);
+            if (loadSubId < -1) {
+                loadErrorCnt++;
+                return 0;
+            }
+            loadErrorCnt = 0;
+            loadSubState++;
+        case 3:
+            if (Adx.isAsyncReadAllocEnd(loadSubId, &motFile[motFileCnt].seq, &size) != 1)
+                return 0;
+            motFileCnt++;
+            if (motFileCnt < motFileNum)
+                loadSubState = 0;
+            else
+                loadSubState++;
+            break;
+        case 4:
+            if (useCockpit == 1) {
+                motFileCnt = 0;
+                loadSubState = 0;
+                loadState++;
+            } else {
+                motFileCnt = 0;
+                loadSubState = 0;
+                loadState += 2;
+            }
+            break;
+        }
+        break;
+    case 7:
+        if (!useCockpit) {
+            motFileCnt = 0;
+            loadSubState = 0;
+            loadState++;
+        } else {
+            switch (loadSubState) {
+            case 0:
+                if (!Game.get_pRoom()->get_pCockpit()->get_Event()->initEvent((EventType)cockpitType, cockpitNo))
+                    return 0;
+                loadSubState++;
+            case 1:
+                if (Game.get_pRoom()->get_pCockpit()->get_Event()->isEndInit() != 1)
+                    return 0;
+                loadSubState++;
+                break;
+            case 2:
+                if (!Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEv_init(cockpitNo))
+                    return 0;
+                loadSubState++;
+            case 3:
+                if (Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEv_isEndInit() != 1)
+                    return 0;
+                loadState++;
+                break;
+            }
+            break;
+        }
+    case 8:
+        if (!useDoor) {
+            loadSubState = 0;
+            loadState++;
+        } else {
+            switch (loadSubState) {
+            case 0:
+                Game.get_pRoom()->get_pCockpit()->get_DoorEvent()->DoorEvent_init(doorNo, (DoorEventType)doorType);
+                loadSubState++;
+            case 1:
+                if (Game.get_pRoom()->get_pCockpit()->get_DoorEvent()->DoorEvent_isEndInit() != 1)
+                    return 0;
+                loadSubState = 0;
+                loadState++;
+                break;
+            }
+            break;
+        }
+    case 9:
+        if (useCinemaScope) {
+            if (!useDoor)
+                tex = 1;
+            else
+                tex = doorNo >= 30;
+            switch (loadSubState) {
+            case 0:
+                loadId = Adx.asyncReadAlloc(FILE_CINEMA_TEX + tex, cMemory::HEAP_DEFAULT);
+                if (loadId < -1) {
+                    loadErrorCnt++;
+                    return 0;
+                }
+                loadErrorCnt = 0;
+                loadSubState++;
+            case 1:
+                if (Adx.isAsyncReadAllocEnd(loadId, &cinemaTex, &size) != 1)
+                    return 0;
+                Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEv2_init(cinemaTex, FILE_CINEMA_TEX + tex);
+                return 1;
+            }
+            break;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+int cEvent::evtDataLoadSub(EVENT_COMMAND_LIST *list)
+{
+    if (playing) {
+        evtExit();
+        if (cinemaTex) {
+            Memory.freeHeap(cinemaTex, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 564);
+            cinemaTex = NULL;
+        }
+    }
+    work = list->work;
+    for (u32 i = 0; i < MODEL_MAX; i++) {
+        motFile[i].motFileNo = 0;
+        motFile[i].motFile = 0;
+        motFile[i].emId = 0;
+        motFile[i].mot = NULL;
+        motFile[i].seq = NULL;
+    }
+    modelNum = 0;
+    loadCnt++;
+    for (EVT_WORK *w = work; w->cmd != EVT_CMD_END; w++) {
+        switch (w->cmd) {
+        case EVT_CMD_MDL:
+            loadPkmSet(w);
+            break;
+        case EVT_CMD_SCR_MDL:
+        case EVT_CMD_2:
+        case EVT_CMD_MSG:
+        case EVT_CMD_FLAG_ON:
+        case EVT_CMD_FLAG_OFF:
+        case EVT_CMD_SCR_SHOW:
+        case EVT_CMD_SCR_HIDE:
+            break;
+        case EVT_CMD_COCKPIT:
+            if (w->kind)
+                cockpitType = w->kind - 1;
+            else
+                cockpitType = 0;
+            cockpitNo = w->no;
+            useCockpit = 1;
+            break;
+        case EVT_CMD_DOOR:
+            if (w->kind)
+                doorNo = w->kind;
+            else
+                doorNo = w->no;
+            doorType = door_evt_type[doorNo];
+            useDoor = 1;
+            break;
+        case EVT_CMD_END:
+            break;
+        }
+    }
+    return 0;
+}
+
+void cEvent::evtCall(u32)
+{
+}
+
+void cEvent::evtCallAtPos(u32, u32 cameraNo, f32 *pos)
+{
+    copyVec(this->pos, pos);
+    this->cameraNo = cameraNo;
+    evtSet(file[0].list);
+}
+
+/* 1 = the camera of the scene is there. */
+int cEvent::evtCamDataLoad(u32 no)
+{
+    u32 size;
+
+    switch (camLoadState) {
+    case 0:
+        camLoadId = Adx.asyncReadAlloc(no, cMemory::HEAP_DEFAULT);
+        if (camLoadId < -1) {
+            loadErrorCnt++;
+            return 0;
+        }
+        loadErrorCnt = 0;
+        camLoadState++;
+    case 1:
+        if (Adx.isAsyncReadAllocEnd(camLoadId, (void **)&camFile[0].data, &size) != 1)
+            return 0;
+        camLoadState = 0;
+        return 1;
+    }
+    return 0;
+}
+
+void cEvent::evtCamDataLoadBlock(u32 no)
+{
+    camFile[0].no = no;
+    camFile[0].data = (u8 *)FileReadAlloc(no, cMemory::HEAP_DEFAULT, NULL);
+}
+
+void cEvent::evtCamFree()
+{
+    if (camFile[0].data) {
+        Memory.freeHeap(camFile[0].data, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 761);
+        camFile[0].data = NULL;
+    }
+}
+
+void cEvent::evtCamCallAtPos(u32 no, f32 *pos)
+{
+    if (no == CAMERA_VIEW_OFFSET) {
+        VEC offset = { 0.0f, 8.0f, 0.0f, 1.0f };
+        CamWork.ReqEventCameraViewOffset(camFile[0].data, offset);
+    } else {
+        CamWork.ReqEventCameraAtPos(camFile[0].data, pos);
+    }
+}
+
+INCLUDE_ASM(evtSet__6cEventP18EVENT_COMMAND_LIST);
+
+void *cEvent::getPkmPtr(u32 fileNo)
+{
+    for (u32 i = 0; i < motFileNum; i++) {
+        if (motFile[i].motFileNo == fileNo)
+            return motFile[i].mot;
+    }
+    return NULL;
+}
+
+void *cEvent::getPksPtr(u32 fileNo)
+{
+    for (u32 i = 0; i < motFileNum; i++) {
+        if (motFile[i].seqFileNo == fileNo)
+            return motFile[i].seq;
+    }
+    return NULL;
+}
+
+/* Notes the motions that a line needs, each file once. */
+void cEvent::loadPkmSet(EVT_WORK *w)
+{
+    u32 i;
+
+    switch (w->mdlKind) {
+    case EVT_MDL_PLAYER:
+        if (w->motFile) {
+            for (i = 0; i < motFileNum; i++) {
+                if (motFile[i].motFileNo == event_mot_index[PlCtrl.pPl->getId()] + (w->motFile - 1) * 2)
+                    break;
+            }
+            if (motFileNum == i) {
+                motFile[motFileNum].motFileNo = event_mot_index[PlCtrl.pPl->getId()] + (w->motFile - 1) * 2;
+                motFile[motFileNum].seqFileNo = event_mot_index[PlCtrl.pPl->getId()] + ((w->motFile - 1) * 2 + 1);
+                motFile[motFileNum].motFile = w->motFile;
+                motFile[motFileNum].emId = PlCtrl.pPl->getId();
+                motFileNum++;
+            }
+        }
+        break;
+    case EVT_MDL_ENEMY:
+        if (w->motFile) {
+            cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(w->no);
+            if (!(info->flag & cEmGroupInfo::EM_INFO_MODEL))
+                pEmGroupInfo->evtEmWorkCreate_Unique_em_id(w->no);
+            u32 id = info->em->getId();
+            id = id >= ID_EMPL ? id - ID_EMPL : id;
+            for (i = 0; i < motFileNum; i++) {
+                if (motFile[i].motFileNo == event_mot_index[id] + (w->motFile - 1) * 2)
+                    break;
+            }
+            if (motFileNum == i) {
+                motFile[i].motFileNo = event_mot_index[id] + (w->motFile - 1) * 2;
+                motFile[motFileNum].seqFileNo = event_mot_index[id] + ((w->motFile - 1) * 2 + 1);
+                motFile[motFileNum].motFile = w->motFile;
+                motFile[motFileNum].emId = id;
+                motFileNum++;
+            }
+        }
+        break;
+    }
+}
+
+/* Takes the player or an enemy into the scene and starts its first motion. */
+void cEvent::evtObjMdlInit(EVT_WORK *w)
+{
+    u32 i;
+
+    switch (w->mdlKind) {
+    case EVT_MDL_PLAYER:
+        model[modelNum].em = PlCtrl.pPl;
+        PlCtrl.pPl->Show();
+        effect_sys.eff_del(0xFFF, 99, NULL, PlCtrl.pPl, 0);
+        if (!w->motFile) {
+            model[modelNum].mot = PlCtrl.pPl->motionPtr;
+            model[modelNum].seq = PlCtrl.pPl->sequencePtr;
+        } else {
+            for (i = 0; i < modelNum; i++) {
+                if (model[i].motFileNo == event_mot_index[PlCtrl.pPl->getId()] + (w->motFile - 1) * 2)
+                    break;
+            }
+            if (i == modelNum) {
+                model[modelNum].motFileNo = event_mot_index[PlCtrl.pPl->getId()] + (w->motFile - 1) * 2;
+                model[modelNum].mot = getPkmPtr(event_mot_index[PlCtrl.pPl->getId()] + (w->motFile - 1) * 2);
+                model[modelNum].seq = getPksPtr(event_mot_index[PlCtrl.pPl->getId()] + (w->motFile - 1) * 2 + 1);
+                pkMtnALLOffsetToPhysicalAddress(model[modelNum].mot);
+                if (model[modelNum].seq)
+                    pkSeqOffsetToPhysicalAddress(model[modelNum].seq);
+            } else {
+                model[modelNum].motFileNo = EVT_FILE_NONE;
+                model[modelNum].mot = model[i].mot;
+                model[modelNum].seq = model[i].seq;
+            }
+        }
+        PlCtrl.pPl->set_eventMotionData(model[modelNum].mot, model[modelNum].seq, w->motNo, w->motLoop, w->motNum, model[modelNum].motFileNo);
+        PlCtrl.pPl->evtStart();
+        if (PlCtrl.pPl->clothInfoTbl) {
+            for (int j = 0; j < PlCtrl.pPl->clothNum; j++)
+                PenClothReset(PlCtrl.pPl, &PlCtrl.pPl->clothInfoTbl[j]);
+        }
+        break;
+    case EVT_MDL_ENEMY: {
+        PlCtrl.pPl->Hide();
+        cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(w->no);
+        pEmGroupInfo->evtEmWorkCreate_Unique_em_id(w->no);
+        model[modelNum].em = info->em;
+        if (!w->motFile) {
+            model[modelNum].mot = info->em->motionPtr;
+            model[modelNum].seq = info->em->sequencePtr;
+        } else {
+            u32 id = info->em->getId();
+            id = id >= ID_EMPL ? id - ID_EMPL : id;
+            for (i = 0; i < modelNum; i++) {
+                if (model[i].motFileNo == event_mot_index[id] + (w->motFile - 1) * 2)
+                    break;
+            }
+            if (i == modelNum) {
+                model[i].motFileNo = event_mot_index[id] + (w->motFile - 1) * 2;
+                model[modelNum].mot = getPkmPtr(event_mot_index[id] + (w->motFile - 1) * 2);
+                model[modelNum].seq = getPksPtr(event_mot_index[id] + (w->motFile - 1) * 2 + 1);
+                pkMtnALLOffsetToPhysicalAddress(model[modelNum].mot);
+                if (model[modelNum].seq)
+                    pkSeqOffsetToPhysicalAddress(model[modelNum].seq);
+            } else {
+                model[modelNum].motFileNo = EVT_FILE_NONE;
+                model[modelNum].mot = model[i].mot;
+                model[modelNum].seq = model[i].seq;
+            }
+        }
+        if (model[modelNum].em->check_EmPl()) {
+            cPl *pl = (cPl *)model[modelNum].em;
+            pl->set_eventMotionData(model[modelNum].mot, model[modelNum].seq, w->motNo, w->motLoop, w->motNum, model[modelNum].motFileNo);
+            pl->evtStart();
+            if (pl->clothInfoTbl) {
+                for (int j = 0; j < pl->clothNum; j++)
+                    PenClothReset(pl, &pl->clothInfoTbl[j]);
+            }
+        }
+        break;
+    }
+    }
+    model[modelNum].em->SetAlpha(0x80);
+    copyVec(model[modelNum].posOld, model[modelNum].em->pos);
+    copyVec(model[modelNum].angOld, model[modelNum].em->ang);
+    model[modelNum].humanFlagOld = model[modelNum].em->oba.field_0x04;
+    model[modelNum].umaOld = model[modelNum].em->uma;
+    model[modelNum].em->detachParent();
+    model[modelNum].em->oba.field_0x04 |= 2;
+    if (!(w->flag & EVT_WORK::FLAG_NO_PLACE)) {
+        if (w->kind == EVT_WORK::PARTNER_ENEMY) {
+            cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(w->partnerNo);
+            pEmGroupInfo->evtEmWorkCreate_Unique_em_id(w->partnerNo);
+            model[modelNum].partner = info->em;
+            copyVec(model[modelNum].partnerPosOld, model[modelNum].partner->pos);
+            copyVec(model[modelNum].partnerAngOld, model[modelNum].partner->ang);
+            model[modelNum].em->attachParent(model[modelNum].partner, 18);
+            model[modelNum].partner->pos[0] = w->pos[0];
+            model[modelNum].partner->pos[1] = w->pos[1];
+            model[modelNum].partner->pos[2] = w->pos[2];
+            model[modelNum].partner->ang[1] = w->angY;
+            f32 y = GetPosY(model[modelNum].partner->pos, 0xFFFF);
+            if (y != POS_Y_NONE)
+                model[modelNum].partner->pos[1] = y;
+            model[modelNum].em->pos[0] = 0.0f;
+            model[modelNum].em->pos[1] = 1.5f;
+            model[modelNum].em->pos[2] = 1.0f;
+            model[modelNum].em->ang[1] = 0.0f;
+            model[modelNum].partner->motion.setMotion(model[modelNum].partner->motionPtr, 3, NULL, 0, model[modelNum].partner->sequencePtr, 3, 0.0f, 0.0f, model[modelNum].partner->defMotFlg | 5);
+            model[modelNum].em->oba.field_0x04 |= 2;
+            capVu0AddVectorXYZ(model[modelNum].partner->pos, model[modelNum].partner->pos, pos);
+            model[modelNum].partner->PartsWorldCalc();
+            model[modelNum].em->PartsWorldCalc();
+        } else {
+            model[modelNum].em->pos[0] = w->pos[0];
+            model[modelNum].em->pos[1] = w->pos[1];
+            model[modelNum].em->pos[2] = w->pos[2];
+            model[modelNum].em->ang[1] = w->angY;
+            f32 y = GetPosY(model[modelNum].em->pos, 0xFFFF);
+            if (y != POS_Y_NONE)
+                model[modelNum].em->pos[1] = y;
+            model[modelNum].em->oba.field_0x04 |= 2;
+            capVu0AddVectorXYZ(model[modelNum].em->pos, model[modelNum].em->pos, pos);
+            model[modelNum].em->PartsWorldCalc();
+        }
+    }
+    switch (w->mdlKind) {
+    case EVT_MDL_PLAYER:
+        model[modelNum].selfMove = 1;
+        break;
+    case EVT_MDL_ENEMY:
+        if (model[modelNum].em->check_EmPl())
+            model[modelNum].selfMove = 1;
+        else
+            model[modelNum].selfMove = 0;
+        break;
+    }
+    if (!model[modelNum].selfMove) {
+        model[modelNum].em->PartsWorldCalc();
+        model[modelNum].em->motion.setMotion(model[modelNum].mot, w->motNo[0], NULL, 0, model[modelNum].seq, w->motNo[0], 0.0f, 0.0f, model[modelNum].em->defMotFlg | 1);
+        model[modelNum].motIdx = 0;
+        switch (w->mdlKind) {
+        case EVT_MDL_PLAYER:
+            break;
+        case EVT_MDL_ENEMY:
+            if (!model[modelNum].em->check_EmPl()) {
+                cEmBase *em = (cEmBase *)model[modelNum].em;
+                em->em_base_seq_move(0);
+                if (em->wep00Ptr) {
+                    u8 motNo = w->motNo[0];
+                    if (em->emType == 26)
+                        motNo = 0;
+                    em->wep00Ptr->motion.setMotion(em->wep00Ptr->motionPtr, motNo, NULL, 0, em->wep00Ptr->sequencePtr, motNo, 0.0f, 0.0f, model[modelNum].em->defMotFlg | 1);
+                }
+                if (em->wep01Ptr)
+                    em->wep01Ptr->motion.setMotion(em->wep01Ptr->motionPtr, w->motNo[0], NULL, 0, em->wep01Ptr->sequencePtr, w->motNo[0], 0.0f, 0.0f, model[modelNum].em->defMotFlg | 1);
+            }
+            break;
+        }
+    } else {
+        cPl *pl = (cPl *)model[modelNum].em;
+        cObj **wep = pl->get_pPlWep();
+        pl->Hide();
+        pl->Main();
+        model[modelNum].em->SetAlpha(0x80);
+        for (i = 0; i < 10; i++, wep++) {
+            if (*wep) {
+                (*wep)->Main();
+                (*wep)->SetAlpha(0x80);
+            }
+        }
+    }
+    model[modelNum].cmd = w->cmd;
+    model[modelNum].mdlKind = w->mdlKind;
+    modelNum++;
+}
+
+/* Takes the player or an enemy into the scene and starts its first motion.
+   The files are loaded here. */
+void cEvent::evtObjMdlInitDebug(EVT_WORK *w)
+{
+    u32 i;
+
+    switch (w->mdlKind) {
+    case EVT_MDL_PLAYER:
+        model[modelNum].em = PlCtrl.pPl;
+        if (!w->motFile) {
+            model[modelNum].mot = PlCtrl.pPl->motionPtr;
+            model[modelNum].seq = PlCtrl.pPl->sequencePtr;
+        } else {
+            for (i = 0; i < modelNum; i++) {
+                if (model[i].motFileNo == event_mot_index[PlCtrl.pPl->getId()] + (w->motFile - 1) * 2)
+                    break;
+            }
+            if (i == modelNum) {
+                model[modelNum].motFileNo = event_mot_index[PlCtrl.pPl->getId()] + (w->motFile - 1) * 2;
+                model[modelNum].mot = FileReadAlloc(event_mot_index[PlCtrl.pPl->getId()] + (w->motFile - 1) * 2, cMemory::HEAP_DEFAULT, NULL);
+                model[modelNum].seq = FileReadAlloc(event_mot_index[PlCtrl.pPl->getId()] + ((w->motFile - 1) * 2 + 1), cMemory::HEAP_DEFAULT, NULL);
+                pkMtnALLOffsetToPhysicalAddress(model[modelNum].mot);
+                if (model[modelNum].seq)
+                    pkSeqOffsetToPhysicalAddress(model[modelNum].seq);
+            } else {
+                model[modelNum].motFileNo = EVT_FILE_NONE;
+                model[modelNum].mot = model[i].mot;
+                model[modelNum].seq = model[i].seq;
+            }
+        }
+        PlCtrl.pPl->set_eventMotionData(model[modelNum].mot, model[modelNum].seq, w->motNo, w->motLoop, w->motNum, model[modelNum].motFileNo);
+        PlCtrl.pPl->evtStart();
+        break;
+    case EVT_MDL_ENEMY: {
+        cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(w->no);
+        pEmGroupInfo->evtEmWorkCreate_Unique_em_id(w->no);
+        model[modelNum].em = info->em;
+        if (!w->motFile) {
+            model[modelNum].mot = info->em->motionPtr;
+            model[modelNum].seq = info->em->sequencePtr;
+        } else {
+            u32 id = info->em->getId();
+            id = id >= ID_EMPL ? id - ID_EMPL : id;
+            for (i = 0; i < modelNum; i++) {
+                if (model[i].motFileNo == event_mot_index[id] + (w->motFile - 1) * 2)
+                    break;
+            }
+            if (i == modelNum) {
+                model[i].motFileNo = event_mot_index[id] + (w->motFile - 1) * 2;
+                model[modelNum].mot = FileReadAlloc(model[modelNum].motFileNo, cMemory::HEAP_DEFAULT, NULL);
+                model[modelNum].seq = FileReadAlloc(model[modelNum].motFileNo + 1, cMemory::HEAP_DEFAULT, NULL);
+                pkMtnALLOffsetToPhysicalAddress(model[modelNum].mot);
+                if (model[modelNum].seq)
+                    pkSeqOffsetToPhysicalAddress(model[modelNum].seq);
+            } else {
+                model[modelNum].motFileNo = EVT_FILE_NONE;
+                model[modelNum].mot = model[i].mot;
+                model[modelNum].seq = model[i].seq;
+            }
+        }
+        if (model[modelNum].em->check_EmPl()) {
+            cPl *pl = (cPl *)model[modelNum].em;
+            pl->set_eventMotionData(model[modelNum].mot, model[modelNum].seq, w->motNo, w->motLoop, w->motNum, model[modelNum].motFileNo);
+            pl->evtStart();
+            if (pl->clothInfoTbl) {
+                for (int j = 0; j < pl->clothNum; j++)
+                    PenClothReset(pl, &pl->clothInfoTbl[j]);
+            }
+        }
+        break;
+    }
+    }
+    copyVec(model[modelNum].posOld, model[modelNum].em->pos);
+    copyVec(model[modelNum].angOld, model[modelNum].em->ang);
+    model[modelNum].humanFlagOld = model[modelNum].em->oba.field_0x04;
+    model[modelNum].umaOld = model[modelNum].em->uma;
+    model[modelNum].em->detachParent();
+    model[modelNum].em->SetAlpha(0x80);
+    model[modelNum].em->oba.field_0x04 |= 2;
+    if (!(w->flag & EVT_WORK::FLAG_NO_PLACE)) {
+        if (w->kind == EVT_WORK::PARTNER_ENEMY) {
+            cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(w->partnerNo);
+            pEmGroupInfo->evtEmWorkCreate_Unique_em_id(w->partnerNo);
+            model[modelNum].partner = info->em;
+            copyVec(model[modelNum].partnerPosOld, model[modelNum].partner->pos);
+            copyVec(model[modelNum].partnerAngOld, model[modelNum].partner->ang);
+            model[modelNum].em->attachParent(model[modelNum].partner, 18);
+            model[modelNum].partner->pos[0] = w->pos[0];
+            model[modelNum].partner->pos[1] = w->pos[1];
+            model[modelNum].partner->pos[2] = w->pos[2];
+            model[modelNum].partner->ang[1] = w->angY;
+            f32 y = GetPosY(model[modelNum].partner->pos, 0xFFFF);
+            if (y != POS_Y_NONE)
+                model[modelNum].partner->pos[1] = y;
+            model[modelNum].em->pos[0] = 0.0f;
+            model[modelNum].em->pos[1] = 1.5f;
+            model[modelNum].em->pos[2] = 1.0f;
+            model[modelNum].em->ang[1] = 0.0f;
+            model[modelNum].partner->motion.setMotion(model[modelNum].partner->motionPtr, 3, NULL, 0, model[modelNum].partner->sequencePtr, 3, 0.0f, 0.0f, model[modelNum].partner->defMotFlg | 5);
+            model[modelNum].em->oba.field_0x04 |= 2;
+            capVu0AddVectorXYZ(model[modelNum].partner->pos, model[modelNum].partner->pos, pos);
+            model[modelNum].em->PartsWorldCalc();
+            model[modelNum].partner->PartsWorldCalc();
+        } else {
+            model[modelNum].em->pos[0] = w->pos[0];
+            model[modelNum].em->pos[1] = w->pos[1];
+            model[modelNum].em->pos[2] = w->pos[2];
+            model[modelNum].em->ang[1] = w->angY;
+            f32 y = GetPosY(model[modelNum].em->pos, 0xFFFF);
+            if (y != POS_Y_NONE)
+                model[modelNum].em->pos[1] = y;
+            model[modelNum].em->oba.field_0x04 |= 2;
+            capVu0AddVectorXYZ(model[modelNum].em->pos, model[modelNum].em->pos, pos);
+            model[modelNum].em->PartsWorldCalc();
+        }
+    }
+    switch (w->mdlKind) {
+    case EVT_MDL_PLAYER:
+        model[modelNum].selfMove = 1;
+        break;
+    case EVT_MDL_ENEMY:
+        if (model[modelNum].em->check_EmPl())
+            model[modelNum].selfMove = 1;
+        else
+            model[modelNum].selfMove = 0;
+        break;
+    }
+    if (!model[modelNum].selfMove) {
+        model[modelNum].em->PartsWorldCalc();
+        model[modelNum].em->motion.setMotion(model[modelNum].mot, w->motNo[0], NULL, 0, model[modelNum].seq, w->motNo[0], 0.0f, 0.0f, model[modelNum].em->defMotFlg | 1);
+        model[modelNum].motIdx = 0;
+        switch (w->mdlKind) {
+        case EVT_MDL_PLAYER:
+            break;
+        case EVT_MDL_ENEMY:
+            if (!model[modelNum].em->check_EmPl()) {
+                cEmBase *em = (cEmBase *)model[modelNum].em;
+                em->em_base_seq_move(0);
+                if (em->wep00Ptr) {
+                    u8 motNo = w->motNo[0];
+                    if (em->emType == 26)
+                        motNo = 0;
+                    em->wep00Ptr->motion.setMotion(em->wep00Ptr->motionPtr, motNo, NULL, 0, em->wep00Ptr->sequencePtr, motNo, 0.0f, 0.0f, model[modelNum].em->defMotFlg | 1);
+                }
+                if (em->wep01Ptr)
+                    em->wep01Ptr->motion.setMotion(em->wep01Ptr->motionPtr, w->motNo[0], NULL, 0, em->wep01Ptr->sequencePtr, w->motNo[0], 0.0f, 0.0f, model[modelNum].em->defMotFlg | 1);
+            }
+            break;
+        }
+    } else {
+        cPl *pl = (cPl *)model[modelNum].em;
+        cObj **wep = pl->get_pPlWep();
+        pl->Main();
+        model[modelNum].em->SetAlpha(0x80);
+        for (i = 0; i < 10; i++, wep++) {
+            if (*wep) {
+                (*wep)->Main();
+                (*wep)->SetAlpha(0x80);
+            }
+        }
+    }
+    model[modelNum].cmd = w->cmd;
+    model[modelNum].mdlKind = w->mdlKind;
+    modelNum++;
+}
+
+/* Takes a model of the scenery into the scene. */
+void cEvent::evtScrMdlInit(EVT_WORK *w)
+{
+    if (!pScrSetWork->mdl[w->no]) {
+        playing = 0;
+        return;
+    }
+    model[modelNum].scrMdl = (cScrSetMdlWait *)pScrSetWork->mdl[w->no];
+    if (!(model[modelNum].scrMdl->flag & cScrSetMdl::FLAG_JOINTS)) {
+        playing = 0;
+        return;
+    }
+    model[modelNum].mot = model[modelNum].scrMdl->motionPtr;
+    if (!model[modelNum].mot) {
+        playing = 0;
+        return;
+    }
+    model[modelNum].seq = model[modelNum].scrMdl->sequencePtr;
+    model[modelNum].scrMdl->forcedHide = 0;
+    model[modelNum].scrMdl->motion.setMotion(model[modelNum].mot, w->motNo[0], NULL, 0, model[modelNum].seq, w->motNo[0], 0.0f, 0.0f, 1);
+    model[modelNum].motIdx = 0;
+    model[modelNum].scrMdl->motion.moveMotion();
+    cParts *parts = model[modelNum].scrMdl->child;
+    for (int i = 0; i < model[modelNum].scrMdl->numParts; i++) {
+        copyMtx(parts->get_oldLMat(), parts->getLMat2());
+        parts = parts->child;
+    }
+    model[modelNum].scrMdl->PartsWorldCalc();
+    model[modelNum].motSet = 0;
+    model[modelNum].cmd = w->cmd;
+    model[modelNum].mdlKind = w->mdlKind;
+    modelNum++;
+}
+
+INCLUDE_ASM(evtMove__6cEventUi);
+
+int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
+{
+    int show = 1;
+    VEC nullMove;
+    VEC nullTurn;
+
+    if (w->time > 0 && w->time + w->startFrame < frame)
+        model[no].em->Hide();
+    if (show == 1) {
+        if (model[no].partner) {
+            model[no].partner->motion.moveMotion();
+            model[no].partner->motion.getNullMove(nullMove, nullTurn, false);
+            model[no].partner->motion.addNullMove(nullMove, nullTurn);
+            f32 y = GetPosY(model[no].partner->pos, 0xFFFF);
+            if (y != POS_Y_NONE)
+                model[no].partner->pos[1] = y;
+            ((cEmBase *)model[no].partner)->em_base_seq_move(1);
+            model[no].partner->PartsWorldCalc();
+            EmCtrl.emArrayPushBack(model[no].partner);
+        }
+        if (model[no].selfMove) {
+            cPl *pl = (cPl *)model[no].em;
+            pl->hide = 0;
+            pl->hideOld = 0;
+            if (move == 1)
+                pl->Main();
+            else
+                pl->PauseProcessing();
+            model[no].em->SetAlpha(0x80);
+            if (model[no].em->isShow())
+                EmCtrl.emArrayPushBack(model[no].em);
+            cObj **wep = pl->get_pPlWep();
+            for (u32 i = 0; i < 10; i++) {
+                if (wep[i]) {
+                    if (move == 1) {
+                        wep[i]->Main();
+                        wep[i]->SetAlpha(0x80);
+                    } else {
+                        wep[i]->PauseProcessing();
+                    }
+                    if (wep[i]->isShow() && model[no].em->isShow())
+                        EmCtrl.emArrayPushBack(wep[i]);
+                }
+            }
+        } else {
+            if (move == 1) {
+                if (model[no].em->motion.moveMotion()) {
+                    model[no].loopCnt++;
+                    if (model[no].loopCnt >= w->motLoop[model[no].motIdx]) {
+                        model[no].loopCnt = 0;
+                        model[no].motIdx++;
+                        if (model[no].motIdx < w->motNum) {
+                            model[no].em->motion.setMotion(model[no].mot, w->motNo[model[no].motIdx], NULL, 0, model[no].seq, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
+                            switch (w->mdlKind) {
+                            case EVT_MDL_PLAYER:
+                                break;
+                            case EVT_MDL_ENEMY:
+                                if (!model[no].em->check_EmPl()) {
+                                    cEmBase *em = (cEmBase *)model[no].em;
+                                    em->em_base_seq_move(1);
+                                    if (em->wep00Ptr)
+                                        em->wep00Ptr->motion.setMotion(em->wep00Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0, em->wep00Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
+                                    if (em->wep01Ptr)
+                                        em->wep01Ptr->motion.setMotion(em->wep01Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0, em->wep01Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
+                                }
+                                break;
+                            }
+                        }
+                    } else if (model[no].motIdx < w->motNum) {
+                        model[no].em->motion.setMotion(model[no].mot, w->motNo[model[no].motIdx], NULL, 0, model[no].seq, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
+                        switch (w->mdlKind) {
+                        case EVT_MDL_PLAYER:
+                            break;
+                        case EVT_MDL_ENEMY:
+                            if (!model[no].em->check_EmPl()) {
+                                cEmBase *em = (cEmBase *)model[no].em;
+                                if (em->wep00Ptr)
+                                    em->wep00Ptr->motion.setMotion(em->wep00Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0, em->wep00Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
+                                if (em->wep01Ptr)
+                                    em->wep01Ptr->motion.setMotion(em->wep01Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0, em->wep01Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
+                            }
+                            break;
+                        }
+                    }
+                }
+                if (!model[no].em->check_EmPl())
+                    ((cEmBase *)model[no].em)->em_base_seq_move(1);
+                model[no].em->motion.getNullMove(nullMove, nullTurn, false);
+                model[no].em->motion.addNullMove(nullMove, nullTurn);
+                f32 y = GetPosY(model[no].em->pos, 0xFFFF);
+                if (y != POS_Y_NONE)
+                    model[no].em->pos[1] = y;
+                model[no].em->kageY = model[no].em->pos[1];
+                model[no].em->PartsWorldCalc();
+                if (model[no].em->clothInfoTbl) {
+                    for (int i = 0; i < model[no].em->clothNum; i++)
+                        PenClothMove3(model[no].em, &model[no].em->clothInfoTbl[i], i);
+                }
+            } else {
+                model[no].em->PauseProcessing();
+            }
+            model[no].em->hide = 0;
+            model[no].em->hideOld = model[no].em->hide;
+            model[no].em->SetAlpha(0x80);
+            if (model[no].em->isShow())
+                EmCtrl.emArrayPushBack(model[no].em);
+            if (w->mdlKind == EVT_MDL_ENEMY && !model[no].em->check_EmPl()) {
+                cEmBase *em = (cEmBase *)model[no].em;
+                cEnemy *wep = em->wep00Ptr;
+                if (wep) {
+                    wep->SetAlpha(0x80);
+                    if (move == 1) {
+                        wep->motion.moveMotion();
+                        wep->PartsWorldCalc();
+                    } else {
+                        wep->PauseProcessing();
+                    }
+                    if (em->wep00Ptr->isShow())
+                        EmCtrl.emArrayPushBack(em->wep00Ptr);
+                }
+                wep = em->wep01Ptr;
+                if (wep) {
+                    wep->SetAlpha(0x80);
+                    if (move == 1) {
+                        wep->motion.moveMotion();
+                        wep->PartsWorldCalc();
+                    } else {
+                        wep->PauseProcessing();
+                    }
+                    if (em->wep01Ptr->isShow())
+                        EmCtrl.emArrayPushBack(em->wep01Ptr);
+                }
+            }
+        }
+    } else {
+        model[no].em->kageDispSet(0);
+    }
+    return 0;
+}
+
+int cEvent::evtScrMdlMove(EVT_WORK *w, u32 no, u32 move)
+{
+    if (move == 1) {
+        switch (model[no].motSet) {
+        case 0:
+            model[no].scrMdl->motion.setMotion(model[no].mot, w->motNo[model[no].motIdx], NULL, 0, model[no].seq, w->motNo[model[no].motIdx], 0.0f, 0.0f, 0);
+            model[no].motSet++;
+        case 1:
+            if (model[no].scrMdl->motion.moveMotion()) {
+                model[no].motIdx++;
+                if (model[no].motIdx < w->motNum)
+                    model[no].motSet = 0;
+            }
+            break;
+        }
+        model[no].scrMdl->PartsWorldCalc();
+    } else {
+        model[no].scrMdl->PauseProcessing();
+    }
+    model[no].scrMdl->SetAlpha(0x80);
+    return 0;
+}
+
+/* Puts everything back to where it was before the scene. */
+void cEvent::evtExit()
+{
+    EVT_WORK *w = work;
+    u32 i;
+    u32 no = 0;
+
+    if (playing == 1) {
+        if (Flg_ck(Sys.debugFlag, DBG_TXT_EMSET) || Flg_ck(Sys.debugFlag, DBG_EVCAM_TOOL))
+            Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutOUT(1.0f);
+        for (; w->cmd != EVT_CMD_END; w++) {
+            switch (w->cmd) {
+            case EVT_CMD_MDL:
+                if (model[no].partner) {
+                    model[no].em->detachParent();
+                    copyVec(model[no].partner->pos, model[no].partnerPosOld);
+                    copyVec(model[no].partner->ang, model[no].partnerAngOld);
+                    model[no].em->evtReturn();
+                    f32 y = GetPosY(model[no].partner->pos, 0xFFFF);
+                    if (y != POS_Y_NONE)
+                        model[no].partner->pos[1] = y;
+                    model[no].partner->PartsInit();
+                }
+                model[no].em->kageDispSet(1);
+                model[no].em->evtReturn();
+                copyVec(model[no].em->pos, model[no].posOld);
+                copyVec(model[no].em->ang, model[no].angOld);
+                model[no].em->oba.field_0x04 = model[no].humanFlagOld;
+                model[no].em->uma = model[no].umaOld;
+                if (model[no].em->uma)
+                    model[no].em->attachParent(model[no].em->uma, 18);
+                {
+                    f32 y = GetPosY(model[no].em->pos, 0xFFFF);
+                    if (y != POS_Y_NONE)
+                        model[no].em->pos[1] = y;
+                }
+                model[no].em->PartsInit();
+                switch (w->mdlKind) {
+                case EVT_MDL_PLAYER:
+                    model[no].em->rno0 = 1;
+                    {
+                        cPl *pl = (cPl *)model[no].em;
+                        pl->setDmCnt(60);
+                        pl->plEventFlagOn();
+                    }
+                    break;
+                case EVT_MDL_ENEMY:
+                    pEmGroupInfo->evtEmWorkReset_Unique_em_id(w->no);
+                    break;
+                }
+                if (w->motFile) {
+                    if (model[no].mot) {
+                        if (model[no].motFileNo != EVT_FILE_NONE)
+                            Memory.freeHeap(model[no].mot, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 3304);
+                    }
+                    if (model[no].seq) {
+                        if (model[no].motFileNo != EVT_FILE_NONE)
+                            Memory.freeHeap(model[no].seq, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 3309);
+                    }
+                }
+                no++;
+                break;
+            case EVT_CMD_SCR_MDL:
+                model[no].scrMdl->forcedHide = 1;
+                no++;
+                break;
+            }
+        }
+    }
+    if (!Flg_ck(Sys.debugFlag, DBG_EVCAM_TOOL) && !Flg_ck(Sys.debugFlag, DBG_TXT_EMSET)) {
+        if (useCockpit == 1) {
+            if (evtCockpitCinemaScope(cockpitType) == 1)
+                Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEvOFF();
+        } else if (useCinemaScope == 1) {
+            Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEvOFF();
+        }
+    }
+    Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEnd_ALL();
+    if (useCockpit == 1) {
+        grPartsManager->RetBGEvent();
+        Game.get_pRoom()->get_pCockpit()->get_Event()->endEvent();
+        if (cockpitType == 2 || cockpitType == 0) {
+            effect_sys.eff_disp(1, 0xFFF, 180, NULL, NULL);
+            for (i = 150; (int)i < 180; i++)
+                effect_sys.eff_disp(1, 0xFFF, i, NULL, NULL);
+        }
+    }
+    cockpitOn = 0;
+    if (useDoor == 1)
+        Game.get_pRoom()->get_pCockpit()->get_DoorEvent()->DoorEventOFF();
+    effect_sys.eff_del(0xFFF, 5, NULL, NULL, 0);
+    cSEF.clrSetEff();
+    if (channel != cADX::CHANNEL_NONE) {
+        if (Adx.getChannelByPurpose(cADX::PURPOSE_EVENT) == channel)
+            Adx.fadeSetStream(channel, cADX::FADE_OUT, 60, -1.0f);
+    }
+    useCockpit = 0;
+    useDoor = 0;
+    for (i = 0; i < MODEL_MAX; i++) {
+        model[i].motIdx = 0;
+        model[i].loopCnt = 1;
+        model[i].em = NULL;
+        model[i].scrMdl = NULL;
+        model[i].mot = NULL;
+        model[i].seq = NULL;
+    }
+    modelNum = 0;
+    if (file[0].list) {
+        Memory.freeHeap(file[0].list, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 3423);
+        file[0].list = NULL;
+    }
+    if (file[0].sound) {
+        Memory.freeHeap(file[0].sound, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 3427);
+        file[0].sound = NULL;
+    }
+    if (file[0].vib) {
+        Memory.freeHeap(file[0].vib, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 3431);
+        file[0].vib = NULL;
+    }
+    evtCamFree();
+    PlCtrl.pPl->Show();
+    evtEndLight(PlCtrl.pPl->getId());
+    g_rScr->clipGame = 1;
+    g_rScr->SetClipDistGame();
+    Vib.setVibStop();
+    pEmGroupInfo->gameStart = 1;
+}
+
+/* The model no of the scene; partsNo: 0 = itself, else one of its weapons. */
+cObj *cEvent::getEvtMdlPtrEff(u32 no, u32 partsNo)
+{
+    if (no >= modelNum || model[no].cmd != EVT_CMD_MDL)
+        return NULL;
+    if (partsNo == 0)
+        return model[no].em;
+    switch (model[no].mdlKind) {
+    case EVT_MDL_PLAYER:
+        if (partsNo < 1 || partsNo > 10)
+            return NULL;
+        return ((cPl *)model[no].em)->get_pPlWep()[partsNo - 1];
+    case EVT_MDL_ENEMY:
+        if (model[no].em->check_EmPl()) {
+            if (partsNo < 1 || partsNo > 10)
+                return NULL;
+            return ((cPl *)model[no].em)->get_pPlWep()[partsNo - 1];
+        } else {
+            cEmBase *em = (cEmBase *)model[no].em;
+            switch (partsNo) {
+            case 1:
+                return em->wep00Ptr;
+            case 2:
+                return em->wep01Ptr;
+            }
+        }
+        break;
+    }
+    return NULL;
+}
+
+cScrSetMdlWait *cEvent::getEvtScrMdlPtrEff(u32 no)
+{
+    if (no >= modelNum || model[no].cmd != EVT_CMD_SCR_MDL)
+        return NULL;
+    return model[no].scrMdl;
+}
+
+int cEvent::Initialize()
+{
+    u32 i;
+
+    fileNum = 0;
+    for (i = 0; i < FILE_MAX; i++) {
+        file[i].no = EVT_FILE_NONE;
+        file[i].list = NULL;
+    }
+    camFileNum = 0;
+    for (i = 0; i < FILE_MAX; i++) {
+        camFile[i].no = EVT_FILE_NONE;
+        camFile[i].data = NULL;
+    }
+}
+
+void cEvent::Release()
+{
+    fileNum = 0;
+    camFileNum = 0;
+}
+
+void cEvent::pkmFree()
+{
+}
+
+/* Whether a picture hides the battle now. */
+int cEvent::plEventCk()
+{
+    if (!Flg_ck(Sys.sysFlag, SYS_MOT_EVENT))
+        return 0;
+    if (useCockpit == 1 && (cockpitType == 2 || cockpitType == 0))
+        return 1;
+    return 0;
+}
+
+/* The light of before the scene; chrNo keeps the one it has. */
+void cEvent::evtEndLight(int chrNo)
+{
+    WorldLight.SetFogCol(fogR, fogG, fogB, 1);
+    WorldLight.SetAmbScr(ambScr, 1);
+    for (int i = 0; i < LIGHT_CHR_NUM; i++) {
+        if (i != chrNo)
+            WorldLight.SetAmbChr(ambChr, i, 1);
+    }
+}
+
+void cEvent::evtStartLight(int chrNo)
+{
+    VEC amb;
+    u8 r;
+    u8 g;
+    u8 b;
+
+    WorldLight.GetFogNow(&fogR, &fogG, &fogB);
+    WorldLight.GetAmbScrNow(ambScr);
+    WorldLight.GetAmbChrNow(ambChr, chrNo);
+    WorldLight.GetInitFog(&r, &g, &b);
+    WorldLight.SetFogCol(r, g, b, 1);
+    WorldLight.GetInitAmbScr(amb);
+    WorldLight.SetAmbScr(amb, 1);
+    WorldLight.GetInitAmbChr(amb);
+    for (int i = 0; i < LIGHT_CHR_NUM; i++) {
+        if (i != chrNo)
+            WorldLight.SetAmbChr(amb, i, 1);
+    }
+}
+
+INCLUDE_ASM(setEvtMot__6cEvent);
+
+/* The same without loading anything before; it waits for the files. */
+void cEvent::setEvtMotDebug()
+{
+    modelNum = 0;
+    for (EVT_WORK *w = work; w->cmd != EVT_CMD_END; w++) {
+        switch (w->cmd) {
+        case EVT_CMD_MDL:
+            evtObjMdlInitDebug(w);
+            break;
+        case EVT_CMD_SCR_MDL:
+            evtScrMdlInit(w);
+            break;
+        case EVT_CMD_2:
+        case EVT_CMD_MSG:
+        case EVT_CMD_FLAG_ON:
+        case EVT_CMD_FLAG_OFF:
+        case EVT_CMD_SCR_SHOW:
+        case EVT_CMD_SCR_HIDE:
+            break;
+        case EVT_CMD_COCKPIT:
+            if (w->kind)
+                Game.get_pRoom()->get_pCockpit()->get_Event()->initEvent((EventType)(w->kind - 1), w->no);
+            else
+                Game.get_pRoom()->get_pCockpit()->get_Event()->initEvent((EventType)0, w->no);
+            while (!Game.get_pRoom()->get_pCockpit()->get_Event()->isEndInit())
+                Game.get_pRoom()->get_pCockpit()->main();
+            if (!Flg_ck(Sys.debugFlag, DBG_EVCAM_TOOL) && !Flg_ck(Sys.debugFlag, DBG_TXT_EMSET)) {
+                Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEv_init(w->no);
+                while (!Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEv_isEndInit())
+                    Game.get_pRoom()->get_pCockpit()->main();
+                Game.get_pRoom()->get_pCockpit()->main();
+            }
+            useCockpit = 1;
+            break;
+        case EVT_CMD_DOOR:
+            Game.get_pRoom()->get_pCockpit()->get_DoorEvent()->DoorEvent_init(w->kind, (DoorEventType)door_evt_type[w->kind]);
+            while (!Game.get_pRoom()->get_pCockpit()->get_DoorEvent()->DoorEvent_isEndInit())
+                Game.get_pRoom()->get_pCockpit()->main();
+            Game.get_pRoom()->get_pCockpit()->main();
+            useDoor = 1;
+            break;
+        case EVT_CMD_END:
+            break;
+        }
+    }
+    if (useCockpit == 1)
+        grPartsManager->PrepareBGEvent();
+    if (!Flg_ck(Sys.debugFlag, DBG_EVCAM_TOOL) && !Flg_ck(Sys.debugFlag, DBG_TXT_EMSET)) {
+        if (useCockpit == 1) {
+            if (evtCockpitCinemaScope(cockpitType) == 1)
+                Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEvON();
+        } else {
+            Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeON();
+            Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEv2_init(Scenario->getStageCSTex(), FILE_CINEMA_TEX);
+        }
+    }
+    Flg_on(Sys.sysFlag, SYS_MOT_EVENT);
+}

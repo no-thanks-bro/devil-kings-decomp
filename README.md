@@ -12,7 +12,7 @@ C and C++ source that compiles to a byte-identical copy of the original code. Wo
 </picture>
 
 <!-- progress:begin -->
-**23.00%** of the game's code is matching C: 2,038 of 5,540 functions, 411,432 of 1,788,892 bytes.
+**23.97%** of the game's code is matching C: 2,063 of 5,540 functions, 428,836 of 1,788,892 bytes.
 <!-- progress:end -->
 
 ## Building
