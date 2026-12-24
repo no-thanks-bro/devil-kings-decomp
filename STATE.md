@@ -26,6 +26,7 @@ If agents were cut off, their unlanded work is in `.lanes/N` (`tools/lane.sh sta
 - Every distinct game function counts once, main and modules together.
 - Every lane lands its own work.
 - Effort medium for normal parts, high for hard ones; tested at the start of the mass work (`process/playbook.md` §4).
+- `include/TxtReader2.h` may stay: the game holds only the strings of this unused class, the bodies are written to fit them (GUESS, not counted). The final `README.md` must say so.
 
 ## Approvals by the user
 

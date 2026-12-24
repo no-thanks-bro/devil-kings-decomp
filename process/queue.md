@@ -45,7 +45,6 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B12 | open | parked: `HitCheckBlock_Poly` (AtariCtrl, 900 bytes, 97.3%), `Initialize` (cScroll, 1,804 bytes, 99.1%; its twin `InitializeTest` matches); `decomp-wall`, together with other parked ones |
 | B13 | waits for the answer about assembly helpers | `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv` |
 | B14 | open | the 4 parked functions of cEvent (`evtMove` 97%, `setEvtMot`, `evtSet`, `evtDataLoadInit`; 3,232 bytes); `decomp-wall`, together with other parked ones |
-| B19 | lane 2: from `r1_huttobiDamage` on (`decomp-wall`) | cPl (41,600; 15,600 done), `process/leads/cPl.md` |
 | B21 | lane 10: second half of cEmCtrl, from `EmMoveCore` on (`decomp-wall`) | cEmCtrl; parked: `em_param_load` (96.4%), `emCamSort` (76.7%); `process/leads/cEmCtrl.md` |
 
 | B22 | at the end | parked: `cPartsManager::PrepareTrans` (4,496 bytes, 94.6%, tried little), `SetOT` (1,372, 76%), `cInstanceParts::PrepareTrans` (612, 87.6%), `pkMtnALLOffsetToPhysicalAddress` (cMotion2), `get_ryuhaNo` (cGame), six of cPlMain (`setDamageEff`, `calcAttackPowerSub`, `set_plAtkWork`, `spDownCk` 94 to 96%, `setSpComboLight`, `eplAlgLoad`; 2,320 bytes), `dispBankLoadInfo__6cSndSE` (484 bytes, 84%), `LightLitSet__11cWorldLightUi` (48, 83%), `DBG_floor_tile_disp` (sub_floor, 788 bytes, 99%), `set_motion_frame__7cCameraUs` (cCamera, 552 bytes, 57.9%, 162 forms tried), `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck` (`process/leads/small_system.md`); `decomp-wall`, together with other parked ones |
@@ -68,7 +67,7 @@ What a part leaves behind: the header of each of its classes complete, with real
 | P | players, each with his weapons cPlWepNN.. and cEPlNN, both modules identical; `process/leads/players.md`; all `decomp-wall`; next in line for every free lane |
 | P1 (lane 11) | cPl16, 20, 19, 17, 18 (near-copies; cPlWep1600 is one file for ten modules) |
 | P2 (lane 7) | cPl09, then its sister cPl15 (40,500; two agents if needed, one after the other) |
-| P3 | cPl01 (20,600) |
+| P3 (lane 2) | cPl01 (20,600) |
 | P4 | cPl07 (20,100) |
 | P5 | cPl04 (18,900) |
 | P6 | cPl08 (18,000) |
@@ -84,6 +83,7 @@ What a part leaves behind: the header of each of its classes complete, with real
 | M5 (lane 12, `decomp-wall`) | cPlayerSelect (24,300; 6,800 done), drafts in `process/parked/cPlayerSelect/`, `process/leads/menus.md` |
 | M2 | cStageSelect (38,700) · M3: cWeaponSelect (35,800) · M6: cGallery (25,200) · M7: cOption (10,900) |
 | G2 | sub_vram (16,100) · G3: dbLog, dbTest, cDebug, cDLLManager, cCaptureManager, cComboRewardCtrl, cComboRewardItemBox, Damage, cBlockRoot, _model |
+| G4 (small, at the end) | `include/TxtReader2.h`: the same leftover strings stand in cEmCtrl, main, dbModel, dbEff, TxtReader_x1 to x3; try the header there in place of own strings |
 
 At the very end: the forced places (`FAKE`) and the parked functions once more, `INCLUDE_DATA` out everywhere, one brace style over all files.
 
