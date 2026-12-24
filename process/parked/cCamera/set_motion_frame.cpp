@@ -6,7 +6,13 @@
    pointers made just before their use, the padding in a local, types of num, permute.py for 6 minutes (65%, unnatural).
    Also excluded (162 forms): one cursor for all lists, cursors in an array, num as u16 / int, value as f32 *, the cursor walking by itself, offsets in locals,
    early return, `no` scaled by hand. One cursor gives 57.9% (two instructions more). The rest of cCamera.cpp matches, its data too.
-   Next idea: another shape of the test in front (the first block), so that the reads begin one earlier; set_motion() has the same four track[]. */
+   How the pairs come about: all eight reads are still there up to the first scheduling; two with no store between them become a read and a copy
+   afterwards. In the game the first read of motionPadding comes in front of the read of file->track[0], here behind it. So there something that
+   track[0] needs stood in this block and is gone at the end. Proof: with `file = *(CAMERA_MOTION *volatile *)&motion;` at the top of the
+   inner block the first pair is x/y as in the game (with one instruction too many, so it is no solution).
+   Excluded with that: motion read again as a member at every place, before and after the two vectors and motionFirstFrame (22 forms: the
+   compiler finds the first read again), an empty loop at five places.
+   Next idea: what makes the compiler forget the first read of motion: a store through a pointer or an inline function between the two. */
 #define DEGREE (180.0f / PI)
 
 int cCamera::set_motion_frame(u16 frame)

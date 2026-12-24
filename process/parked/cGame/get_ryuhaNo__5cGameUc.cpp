@@ -3,6 +3,10 @@
    Excluded: return, ?:, if / else and switch, with u8, int and u32 for ryuha and for the return type; the parameter used again.
    The return type is int: cRoom::dllLoad cuts the value to u8 itself. Also excluded: the value in a second variable, the result
    in one variable, a second read of the member.
+   The constant goes in during the first pass "cse", which follows the jump to the branch. Also excluded: u16 and s16 for the return type and
+   the variable, a reference or pointer to the member, < and >= RYUHA_NONE (slti), the test in an inline function with bool (xori), an empty loop
+   at five places (the second pass puts the constant in). `if (ryuha != RYUHA_NONE) ryuha = table; return ryuha;` keeps the copy, but
+   joins the two returns (75 instructions).
    Next idea: the value returned is another one than the value compared, for example a small inline getter for the skill (the
    header has set_ryuhaNo(u8, u8), whose body is not written yet), or a second read that the compiler joins later. */
 int cGame::get_ryuhaNo(u8 no)
