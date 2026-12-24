@@ -520,3 +520,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] an inline function ends with the block for "found" first in its callers, but with the other one first in its own copy -> two `return`s: `if (hit) { ...; return y; } return NONE;` (cEnemyHuman::getPosY).
 - [order] `daddu s1,zero` in the delay slot of a call, ours in front of the arguments -> the assignment stands behind the call in the source: `f(); wing = 0;` (cEm06::Fly_move).
 - [code] a struct with a constructor inside of another one takes a pointer register for it, the game goes through `$sp` -> two locals, one behind the other (cEm06::em06_r1_move_fly_atk).
+- [regs] `daddu s4,s0,zero` for the 0 of a loop's counter, ours `daddu s4,zero,zero` -> both counters of the function are set to 0 at the top, `u32 i = 0; u32 j = 0;`, and again in their loops (attack__10cPlWep0000).
+- [flow] `beql v0,zero` and then `bnel v0,4` to the same place, ours only the second -> `if ((x = f()) && x == 4)`: the assignment inside keeps the two tests apart (r1_lAttackJump__5cPl00).
+- [referent] a float one unit below the usual one (0x3F999999 for 1.2) -> a product or quotient of constants that the compiler works out: `120.0f * 0.01f` (Initialize__5cPl00).

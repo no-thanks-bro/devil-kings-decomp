@@ -24,3 +24,4 @@
 - A %hi/%lo pair that means the middle of another function is a table in .data with an index that does not start at 0 (r002 `&tbl[i - 5]`).
 - Solved: a %hi that the assembler puts in front of a %lo of another function lost its addend in a file with `INCLUDE_ASM` / `INCLUDE_DATA` ("imported relocations", image right).
   `tools/deadstrip.py` (`code_of`) now pairs them inside each function again.
+- In `cEPlNN` (not 01, 13) the virtual table of the class `cEPlNN` alone stands behind the exception table; the row `vtables` has both places.

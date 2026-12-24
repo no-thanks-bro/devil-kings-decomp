@@ -1,0 +1,73 @@
+# The 21 players: cPlNN, cPlWepNNMM, cEPlNN
+
+Pattern, complete with data: `src/modules/cPl00.cpp`, `cPlWep0000.cpp`, `cEPl00.cpp`. Read them first; they are faster than any description.
+
+## In order
+
+1. `newunit.py modules/cPlNN modules/cPlWepNNMM... modules/cEPlNN`; the sources go into both modules by themselves.
+2. cPlNN: take over from cPl00 what is equal (table below), draft the rest at once, `try.py SRC --all`, then the misses.
+   `sisters.py FUNC` from a finished function writes the ones that differ only in numbers.
+3. Its weapons, then cEPlNN. In 13 of 21 `sub_move` only calls `eplSubMove()` (40 bytes); longer in 00 01 03 04 08 10 13 14. Then the data and the includes: `verify.sh` says what is missing.
+4. The proof: `try.py ... --all --data --image cPlNN,cEPlNN`, then `verify.sh`: both modules identical.
+
+## Includes of a file
+
+- `#include "cObj.h"` **first** (else the file says "cobj.h"), then its own header, `cScrSet.h`, `AtariCtrl.h`, `cEmCtrl.h`. These five strings are in every file here.
+- cPlNN also `cIdDrawManager.h` (`reserve` of cIdObject). **Not** `cRoom.h` or anything that brings `cCockpit.h`: that adds `fill` of BlurWork, which only cPl11 and cPl13 have. cPl15 has one more `reserve`.
+- cEPl00: `cIdDrawManager.h`, `cRoom.h`, `cScroll.h`. Of the cEPl files only 00 and 14 have `fill`: leave `cRoom.h` out of the others.
+- Some weapons have `fill` too (0905, 1505), others `isStepOverFw` (1005, 1300, 1500): `newunit.py` lists what a file must have.
+
+## What a player replaces (virtual functions of cPl)
+
+- Every one: constructor, destructor, `CreateWeapon`, `Initialize`, `Release`, `r0_init`, `r1_lAttack`, `r1_lAttackBack`, `r1_lAttackJump`, `r1_hAttackJump`, `r1_Attack_ryuha0`.
+- Many: `plCk` (18), `r1_Attack_ryuha1..3` (16), `r1_spCombo` (16), `ryuha4` (14), `r1_l2Attack` and `..Back` (12), `seqFreeChk` (11), `ryuha5` (8). Eight have `AttrWepEffSet` / `AttrWepEffDel` (01 07 09 10 11 12 13 15).
+- The number of functions and bytes: 00 15/8,960 ... 16 to 20 10-12/5,200, 09 32/22,300, 01 42/21,700, 07 26/21,600, 15 33/21,300.
+
+**Equal but for addresses** (compared with masked relocations; copy, rename the class):
+
+| function | players |
+| --- | --- |
+| `CreateWeapon` | 00 05 17 18 19 20 (the others have one or three weapons, or a flag more) |
+| `r0_init` | all but 11 and 13 |
+| `Release` | all but 00 and 08: only `commonRelease();` |
+| `r1_lAttackBack` | 02 03 05 06 07 09 10 11 13 to 20 (00 differs) |
+| `r1_lAttackJump` | 00 06 14 / 05 10 / 12 13 / 16 to 20 |
+| `r1_l2AttackBack` | 01 02 15 / 04 to 09 11 13 |
+| `Initialize` | 16 18 19 / 17 20 (the tables of the data can still differ) |
+| `plCk` 19 20, `setDefaultWepAttack` 09 15, `plRyuhaOkCk` 10 11 | |
+| weapons: `Release` | all 37 |
+| `r0_init` | 30 of 37 (`rno0 = 1;`) |
+| `attackPosScale` | 0105 1100 1107 1600 / 0307 0310 0311 0405 0406 0601 0602 0607 0907 1401 1402 1507 (empty) / 0900 1500 / 0905 1505 |
+| `Initialize` | 0601 0602 / 0905 1505 / 0907 1507 / 1401 1402 |
+| `plWepCk` 0601 0602 1401 1402, `r0_move` 0700 1200 1500, `attack` 0600 1400 (0000 is 99% of them) | |
+
+cPlWep1600 is the weapon of 16 to 20: one file for ten modules.
+
+## A step
+
+`cPl::r0_move()` calls the function of `rno1`; `rno2` is the place in it: `switch (rno2) { case 0: ...; rno2++ (or = 1); /* no break */ case 1: ... }`.
+- **Case 0**: `motion.setMotion(motionPtr, NO, NULL, 0, sequencePtr, NO, 0.0f, blend, flag)`, `plPadInputClear()`, `attackStep = 1`, effects, voices.
+- **Case 1**: `if (!motStopTimer) { if (motion.moveMotion() == _Motion::STATE_END) {...; pl_to_normal(); } }`, then what happens at a frame,
+  `if (motFramePassCheck(20.0f) == 1)`, and at the end `u32 seq = motion.motion[MOTION_HALF_0].seqFlag; checkPadChangeAction(&seq);`.
+- **A style (`ryuha`)** begins in front of the `switch` with, in this order: `setAttackType(CPL_ATK_TYPE_RYUHAn); plStatus |= PL_STATUS_RYUHA | PL_STATUS_08; ckPlFlagBits |= 1 << n;`
+  the end takes the bit away again. (Style 4 of cPl00 sets 0x16 and takes 8 away: the game's own slip; do not mend it.) The super combo does the same without `ckPlFlagBits`.
+- **Attacks in the air** end behind the `switch` with `if (plStatus & PL_STATUS_SP_COMBO) setAttackType(CPL_ATK_TYPE_SP);`.
+- Something thrown: `r1_Attack_ryuha0`, `..4` of cPl00 (`TOBI_ATTACK_DATA`, `Tobi_Standby`, `Tobi_Control`, `Tobi_Shot`, `tobiNo = TOBI_NONE`).
+
+## Forms that match
+
+- The first part: `getPartsPtr(0)->worldMat`, never `child->worldMat` (a `nop` or an early `lw 0x1F4` tells). `worldMat` alone is the matrix of `this`; no cast is needed.
+- `if ((stat = getPlPadStat(&seq)) && stat == PL_PAD_STAT_L_ATTACK)`: two branches; without the assignment inside the compiler makes one.
+- Order of `plPadInputClear()`, `setAttackType()`, `attackStep`, `rno2` in case 0 differs from function to function: `try.py --variants` with the permutations.
+  One register for `rno2 = 1` and a type 1: the type is set first.
+- `VEC move = {0.0f, 0.0f, 20.0f, 1.0f};` and four assignments give different stores: try both. `target[0] = pos[0] + target[0];`, not `+=`.
+- `airSpeed = PL_AIR_SPEED;` (0x3F999999 is not `1.2f`). `attackFlag` is `u32`: `&= ~FLAG` loads `lui 0xFFFF; ori`.
+- `plWep[0] = dynamic_cast<cPlWep *>(...)`: through `get_pPlWep()[0]`, the next line reads `plWep[0]`.
+- A matrix copied float by float: plain assignment of the arrays, `mat = worldMat[0];`, `data.mat = mat;`; four at once is `copyVec`.
+- Weapons: one row of the places that strike is `setAttackTbl(this, no, partsNo, range, x, y, z)` of `cPlWep.h`, written out again in each `if` and `case`.
+  `hitNum = 1` stands last in `Initialize`. In `attack()` both counters are set to 0 at the top of the function and again in their loops.
+
+## Data
+
+In front of the functions: `ATK_PARAM atkParam[]`, then `s16 atkParamNo[CPL_ATK_TYPE_MAX][8]` (row = `CPL_ATK_TYPE`, column = step, value = index into the first); all zero is written `= {0}` and stays in `.data`.
+`Initialize` sets both, `attackKind`, `attackFlag`, the parts (`jntNo`), the sounds of hits. Numbers of motions and effects: an `enum` in the file; shared motions: `PL_MOT` in `cPl.h`.
