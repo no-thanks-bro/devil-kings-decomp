@@ -11,16 +11,42 @@
 #include "cIdPoly4G.h"
 #include "cIdPoly4GT.h"
 #include "cSndSE.h"
+#include "cADX.h"
 #include "global.h"
+#include "libpad.h"
+#include "sub_draw.h"
 #include "include_asm.h"
 
 /* Numbers of sounds */
 enum
 {
-    SE_LETTER = 12
+    SE_LETTER = 12,
+    SE_SCORE = 28
+};
+
+/* The arrow buttons */
+enum
+{
+    PAD_ARROWS = SCE_PADLup | SCE_PADLright | SCE_PADLdown | SCE_PADLleft
 };
 
 extern SSPolyData room_result_poly_data[];
+extern SSMoveData rr_type03_speed_data[];
+extern SSMoveData rr_BG_speed_data[];
+extern SSLetterData rr_letter_pos_data[];
+extern SSNumberData rr_numerical_pos_data[];
+extern f32 rr_letter_color_data[][4];
+extern SSBarData RR_BarData[];
+extern u32 rr_ItemTexData[];
+extern u8 RR_type07_FaceUVData[PLAYER_MAX][2];
+extern u8 RR_type07_TechUVData[7][2];
+extern u8 RR_type10_ItemUVData[4][2];
+extern u8 RR_type10_WeaponUVData[][2];
+extern s16 RR_MoveBGTimeData[2][9];
+extern f32 rr_eff_correct_data[][2];
+extern f32 RR_type05_data[4][8];
+extern ShakeParam RR_ShakeData[2];
+extern u32 WeaponAttrData[PLAYER_MAX][PL_WEAPON_MAX];
 
 cRoomResult::cRoomResult() : step(STEP_INIT)
 {
@@ -632,49 +658,718 @@ void cRoomResult::FadeOut_Alpha(SSWk *wk, f32 alpha)
 
 INCLUDE_ASM(ss_w_prog_type02__11cRoomResultP4SSWk);
 
-INCLUDE_ASM(ss_w_prog_type03__11cRoomResultP4SSWk);
+/* A picture that moves to its place. */
+void cRoomResult::ss_w_prog_type03(SSWk *wk)
+{
+    VEC xywh[2]; /* not used */
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action != SS_OFF) {
+            wk->step = 1;
+            wk->disp = 1;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        }
+        break;
+    case 1:
+        if (wk->request) {
+            if (--wk->timer <= 0) {
+                wk->step++;
+                wk->targetX = rr_type03_speed_data[wk->kind].targetX;
+                wk->targetY = rr_type03_speed_data[wk->kind].targetY;
+                wk->speedX = rr_type03_speed_data[wk->kind].speedX;
+                wk->speedY = rr_type03_speed_data[wk->kind].speedY;
+                wk->addX = rr_type03_speed_data[wk->kind].addX;
+                wk->addY = rr_type03_speed_data[wk->kind].addY;
+            }
+        }
+        break;
+    case 2:
+        if (move_XY(wk) == 0)
+            wk->step++;
+        break;
+    default:
+        if (wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+            wk->action = SS_OFF;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM(ss_w_prog_type04__11cRoomResultP4SSWk);
 
-INCLUDE_ASM(ss_w_prog_type05__11cRoomResultP4SSWk);
+/* A picture that gets small and large and shakes. */
+void cRoomResult::ss_w_prog_type05(SSWk *wk)
+{
+    VEC move;
+    f32 *data;
+    f32 rate;
 
-INCLUDE_ASM(ss_w_prog_type06__11cRoomResultP4SSWk);
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            return;
+        wk->step++;
+        wk->subStep = 0;
+        wk->animeNo = 0;
+        wk->animeCount = 0;
+        *(SS_XY *)&wk->speedX = *(SS_XY *)&wk->x; /* the place that it shakes around */
+        shakeParam = RR_ShakeData[wk->kind];
+        shake[wk->kind].init(&shakeParam, 2);
+        break;
+    case 1:
+        if (--wk->timer <= 0) {
+            wk->step++;
+            wk->request = 0;
+            wk->addX = wk->w;
+            wk->addY = wk->h;
+            data = RR_type05_data[0];
+            rate = *data++;
+            wk->w = wk->addX * rate;
+            rate = *data++;
+            wk->h = wk->addY * rate;
+            rate = *data++;
+            wk->targetW = wk->addX * rate;
+            rate = *data++;
+            wk->targetH = wk->addY * rate;
+            wk->speedW = *data++;
+            wk->speedH = *data++;
+            wk->addW = *data++;
+            wk->addH = *data++;
+            wk->disp = 1;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        }
+        break;
+    case 2:
+        if (move_widthXY(wk) == 0) {
+            wk->step++;
+            wk->subStep = 1;
+            wk->timer = 0;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_SCORE, 0);
+        }
+        break;
+    case 3:
+        if (--wk->timer <= 0) {
+            wk->timer = 60;
+            wk->step++;
+        }
+        break;
+    case 4:
+        shake[wk->kind].shake(move, false);
+        wk->x = wk->speedX + move[0];
+        wk->y = wk->speedY + move[1];
+        if (--wk->timer <= 0)
+            wk->step++;
+        break;
+    case 5:
+        if (wk->action == SS_OFF) {
+            if (--wk->timer <= 0) {
+                wk->step = 99;
+                wk->disp = 0;
+                wk->action = SS_OFF;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+            }
+        }
+        break;
+    }
+    switch (wk->subStep) {
+    case 0:
+        break;
+    case 1:
+        if (move_widthXY(wk) == 0) {
+            if (++wk->animeNo >= 4) {
+                data = RR_type05_data[wk->animeNo];
+                rate = *data++;
+                wk->w = wk->addX * rate;
+                rate = *data++;
+                wk->h = wk->addY * rate;
+                rate = *data++;
+                wk->targetW = wk->addX * rate;
+                rate = *data++;
+                wk->targetH = wk->addY * rate;
+                wk->speedW = *data++;
+                wk->speedH = *data++;
+                wk->addW = *data++;
+                wk->addH = *data++;
+            } else {
+                wk->subStep = 99;
+            }
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(ss_w_prog_type07__11cRoomResultP4SSWk);
+/* A weapon of the character; it is dark when he does not have it. */
+void cRoomResult::ss_w_prog_type06(SSWk *wk)
+{
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_ON) {
+            if (--wk->timer <= 0) {
+                wk->step++;
+                if (Game.data.player[Game.selectPlayerNo].weaponLevel[wk->kind] == 0)
+                    SetupDark(wk, 0.2f);
+            }
+        }
+        break;
+    case 1:
+        if (wk->action == SS_ON) {
+            if (wk->disp == 0) {
+                wk->disp = 1;
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            }
+        } else {
+            if (wk->disp == 1) {
+                wk->disp = 0;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+            }
+        }
+        break;
+    }
+}
+
+/* The face of the character and his skills. */
+void cRoomResult::ss_w_prog_type07(SSWk *wk)
+{
+    VEC uv;
+    f32 w, h;
+    u8 u, v;
+    s8 no;
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->disp = 1;
+        /* fall through */
+    case 1:
+        ss_w_get_UV(wk, uv);
+        h = uv[3] - uv[1];
+        w = uv[2] - uv[0];
+        switch (wk->kind) {
+        case 8:
+            wk->step = 99;
+            no = Game.selectPlayerNo;
+            u = RR_type07_FaceUVData[no][0];
+            v = RR_type07_FaceUVData[no][1];
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            wk->step = 99;
+            if (Game.data.player[Game.selectPlayerNo].field_0x015[wk->kind])
+                no = wk->kind;
+            else
+                no = 6;
+            u = RR_type07_TechUVData[no][0];
+            v = RR_type07_TechUVData[no][1];
+            break;
+        }
+        uv[0] = u * w;
+        uv[1] = v * h;
+        uv[2] = uv[0] + w;
+        uv[3] = uv[1] + h;
+        ss_w_set_UV(wk, uv);
+        ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        break;
+    }
+}
 
 INCLUDE_ASM(ss_w_prog_type08__11cRoomResultP4SSWk);
 
-INCLUDE_ASM(ss_w_prog_type09__11cRoomResultP4SSWk);
+/* The picture of an item that was found. */
+void cRoomResult::ss_w_prog_type09(SSWk *wk)
+{
+    static u32 texNo;
+    int no;
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->request = 1;
+        wk->disp = 1;
+        wk->action = SS_ITEM_SET;
+        /* fall through */
+    case 1:
+        if (wk->request) {
+            wk->request = 0;
+            switch (wk->action) {
+            case SS_ON:
+                break;
+            case SS_OFF:
+                wk->step = 0;
+                wk->disp = 0;
+                wk->action = SS_OFF;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+                break;
+            case SS_ITEM_SET:
+                wk->action = SS_OFF;
+                no = wk->arg;
+                texNo = rr_ItemTexData[no / 4];
+                poly4FT[wk->polyNo]->SetVramInfo(texNo);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+                break;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM(ss_w_prog_type10__11cRoomResultP4SSWk);
 
-INCLUDE_ASM(Setup_ItemUV__11cRoomResultUsUc);
+/* Gives a part the picture of an item. */
+void cRoomResult::Setup_ItemUV(u16 no, u8 item)
+{
+    static u32 texNo;
+    VEC uv;
+    f32 w, h;
+    SSWk *wk = &work[no];
 
-INCLUDE_ASM(ss_w_prog_type11__11cRoomResultP4SSWk);
+    texNo = rr_ItemTexData[item / 4];
+    item %= 4;
+    ss_w_get_UV(wk, uv);
+    h = uv[3] - uv[1];
+    w = uv[2] - uv[0];
+    uv[0] = RR_type10_ItemUVData[item][0] * w;
+    uv[1] = RR_type10_ItemUVData[item][1] * h;
+    uv[2] = uv[0] + w;
+    uv[3] = uv[1] + h;
+    ss_w_set_UV(wk, uv);
+    poly4FT[wk->polyNo]->SetVramInfo(texNo);
+}
 
-INCLUDE_ASM(ss_w_prog_type49__11cRoomResultP4SSWk);
+/* The mark on the bar beside a list. */
+void cRoomResult::ss_w_prog_type11(SSWk *wk)
+{
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->disp = 1;
+        wk->request = 0;
+        wk->action = SS_OFF;
+        /* fall through */
+    case 1:
+        if (wk->request && wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+            wk->action = SS_OFF;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
+        } else {
+            wk->y = field_0xf3f0 * 2.9264705f + 123.0f;
+            wk->x = 546.0f;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(ss_w_prog_type50__11cRoomResultP4SSWk);
+/* A bar. */
+void cRoomResult::ss_w_prog_type49(SSWk *wk)
+{
+    VEC pos[4];
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->disp = 1;
+        /* fall through */
+    case 1:
+        if (wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+        } else {
+            pos = barPos[wk->kind];
+            for (s16 i = 0; i < 4; i++) {
+                pos[i][0] = barPos[wk->kind][i][0] + bg[wk->bgNo].oldXY[0][0];
+                pos[i][1] = barPos[wk->kind][i][1] + bg[wk->bgNo].oldXY[0][1] * 0.5f;
+            }
+            Draw_Poly_2d(pos, RR_BarData[wk->kind].color);
+        }
+        break;
+    }
+}
+
+/* A text that can fade. */
+void cRoomResult::ss_w_prog_type50(SSWk *wk)
+{
+    VEC rgba;
+    SSLetterData *data = &rr_letter_pos_data[wk->kind];
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->disp = 1;
+        /* fall through */
+    case 1:
+        if (wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+        } else {
+            rgba = rr_letter_color_data[data->color];
+            if (letterFade.isOn)
+                rgba[3] = letterFade.alpha;
+            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, 0x20, 0,
+                                 cMsgManager::LINE_ALL);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM(ss_w_prog_type51__11cRoomResultP4SSWk);
 
-INCLUDE_ASM(ss_w_prog_type52__11cRoomResultP4SSWk);
+/* A text; 30 to 35 are the elements of the weapons. */
+void cRoomResult::ss_w_prog_type52(SSWk *wk)
+{
+    VEC rgba;
+    u8 no;
+    SSLetterData *data = &rr_letter_pos_data[wk->kind];
 
-INCLUDE_ASM(move_XY__11cRoomResultP4SSWk);
+    switch (wk->step) {
+    case 0:
+        if (wk->action != SS_OFF) {
+            if (--wk->timer <= 0) {
+                wk->step++;
+                wk->disp = 1;
+            }
+        }
+        break;
+    case 1:
+        if (wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+        } else {
+            switch (wk->kind) {
+            case 30:
+            case 31:
+            case 32:
+            case 33:
+            case 34:
+            case 35:
+                no = wk->kind - 30;
+                wk->dataNo = WeaponAttrData[Game.selectPlayerNo][no];
+                if (wk->dataNo == 0)
+                    return;
+                break;
+            }
+            rgba = rr_letter_color_data[0];
+            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, 0x20, 0,
+                                 cMsgManager::LINE_ALL);
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(ss_auto_repeat__11cRoomResult);
+/* Returns 0 when the part is at its place. */
+int cRoomResult::move_XY(SSWk *wk)
+{
+    u8 rest = 2;
 
-INCLUDE_ASM(Substitution_Tex__11cRoomResultUcUiUi);
+    wk->x += wk->speedX;
+    wk->y += wk->speedY;
+    wk->speedX += wk->addX;
+    wk->speedY += wk->addY;
+    if (wk->speedX > 0.0f) {
+        if (wk->x >= wk->targetX) {
+            wk->x = wk->targetX;
+            rest--;
+        }
+    } else {
+        if (wk->x <= wk->targetX) {
+            wk->x = wk->targetX;
+            rest--;
+        }
+    }
+    if (wk->speedY > 0.0f) {
+        if (wk->targetY <= wk->y) {
+            wk->y = wk->targetY;
+            rest--;
+        }
+    } else {
+        if (wk->targetY >= wk->y) {
+            wk->y = wk->targetY;
+            rest--;
+        }
+    }
+    return rest;
+}
 
-INCLUDE_ASM(SetupDark__11cRoomResultP4SSWkf);
+/* The buttons of this frame; the arrows, also those of the stick, come again and again while they are held. */
+void cRoomResult::ss_auto_repeat()
+{
+    u16 hold = 0;
+    u16 stick = 0;
 
-INCLUDE_ASM(PickupPadData__11cRoomResult);
+    pad = Sys.pad[0];
+    switch (pauseAction) {
+    case SS_PAUSE_BRIGHT_NO_PAD:
+        pad.trg = 0;
+        pad.on = 0;
+        padRepeat = 0;
+        break;
+    default:
+        pad.on &= SCE_PADRright;
+        pad.trg &= SCE_PADRright;
+        padRepeat = pad.trg;
+        break;
+    case SS_PAUSE_NONE:
+        if (Sys.pad[0].leftY > 100) {
+            stick = SCE_PADLup;
+            hold = SCE_PADLup;
+        } else if (Sys.pad[0].leftY < -100) {
+            stick = SCE_PADLdown;
+            hold = SCE_PADLdown;
+        }
+        if (Sys.pad[0].leftX > 100) {
+            stick = SCE_PADLright;
+            hold = SCE_PADLright;
+        } else if (Sys.pad[0].leftX < -100) {
+            stick = SCE_PADLleft;
+            hold = SCE_PADLleft;
+        }
+        hold |= pad.on & PAD_ARROWS;
+        if ((hold & PAD_ARROWS) == 0) {
+            padRepeat = pad.trg;
+            padRepeatTimer = 0;
+            padRepeatStep = 0;
+        } else {
+            switch (padRepeatStep) {
+            case 0:
+                padRepeatStep++;
+                padRepeatTimer = 40;
+                padRepeat = hold;
+                break;
+            case 1:
+                if (--padRepeatTimer <= 0) {
+                    padRepeatTimer = 8;
+                    padRepeat = pad.on | stick;
+                } else {
+                    padRepeat = pad.trg;
+                }
+                break;
+            }
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(BG_Control__11cRoomResult);
+/* Loads another texture for a part. */
+int cRoomResult::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
+{
+    SSWk *wk = &work[no];
 
-INCLUDE_ASM(BGmove_XY__11cRoomResultP4BGWk);
+    if (!wk->use)
+        return 0;
+    loadId.loadReplaceTexture(fileNo, newFileNo, &texManager);
+    ss_w_SetTex(wk);
+    ss_w_Poly(loadId, wk);
+    ss_w_update(wk->polyKind, wk->polyNo);
+    return 1;
+}
 
-INCLUDE_ASM(SetupMoveBG__11cRoomResultUc);
+/* rate: 1 = as bright as it is */
+void cRoomResult::SetupDark(SSWk *wk, f32 rate)
+{
+    VEC rgba;
+
+    for (int i = 0; i < 3; i++)
+        rgba[i] = rate * 128.0f;
+    rgba[3] = 128.0f;
+    poly4FT[wk->polyNo]->SetRgba(rgba);
+}
+
+/* The arrow button that counts. */
+int cRoomResult::PickupPadData()
+{
+    if (padRepeat & SCE_PADLup)
+        return SCE_PADLup;
+    if (padRepeat & SCE_PADLdown)
+        return SCE_PADLdown;
+    if (padRepeat & SCE_PADLleft)
+        return SCE_PADLleft;
+    if (padRepeat & SCE_PADLright)
+        return SCE_PADLright;
+}
+
+/* The dark of a pause and the moving of the sheets. */
+void cRoomResult::BG_Control()
+{
+    s16 i;
+    s16 j;
+    BGWk *wk;
+    SS_XY *xy; /* the place now, behind it those of the last three frames */
+
+    switch (pauseAction) {
+    case SS_PAUSE_DARK:
+        switch (pauseStep) {
+        case 0:
+            pauseStep = 1;
+            pauseAlpha = 128.0f;
+            /* fall through */
+        case 1:
+            pauseAlpha -= 12.8f;
+            if (pauseAlpha <= 0.0f) {
+                pauseAlpha = 0.0f;
+                pauseStep = 2;
+            }
+            break;
+        case 2:
+            pauseAction = SS_PAUSE_STAY;
+            break;
+        }
+        break;
+    case SS_PAUSE_BRIGHT:
+    case SS_PAUSE_BRIGHT_PICTURE:
+    case SS_PAUSE_BRIGHT_NO_PAD:
+        switch (pauseStep) {
+        case 0:
+            pauseStep = 1;
+            break;
+        case 1:
+            pauseAction = SS_PAUSE_NONE;
+            break;
+        }
+        break;
+    case SS_PAUSE_STAY:
+        break;
+    }
+    for (i = 0; i < BG_MAX; i++) {
+        wk = &bg[i];
+        wk->isMoving = 0;
+        xy = (SS_XY *)&wk->x;
+        for (j = 3; j > 0; j--)
+            xy[j] = xy[j - 1];
+        if (wk->request) {
+            if (--wk->timer > 0)
+                return;
+            wk->request = 0;
+            if (wk->action == 1) {
+                wk->step = 2;
+                wk->targetX = rr_BG_speed_data[wk->kind].targetX;
+                wk->targetY = rr_BG_speed_data[wk->kind].targetY;
+                wk->speedX = rr_BG_speed_data[wk->kind].speedX;
+                wk->speedY = rr_BG_speed_data[wk->kind].speedY;
+                wk->addX = rr_BG_speed_data[wk->kind].addX;
+                wk->addY = rr_BG_speed_data[wk->kind].addY;
+            }
+        }
+        switch (wk->step) {
+        case 1:
+            break;
+        case 2:
+            if (BGmove_XY(wk) == 0)
+                wk->step = 1;
+            else
+                wk->isMoving = 1;
+            break;
+        case 99:
+            wk->speedX = 0.0f;
+            wk->speedY = 0.0f;
+            if (pad.on & SCE_PADLleft) {
+                wk->x -= 4.0f;
+                wk->speedX -= 4.0f;
+            }
+            if (pad.on & SCE_PADLright) {
+                wk->x += 4.0f;
+                wk->speedX += 4.0f;
+            }
+            if (pad.on & SCE_PADLup) {
+                wk->y -= 2.0f;
+                wk->speedY -= 2.0f;
+            }
+            if (pad.on & SCE_PADLdown) {
+                wk->y += 2.0f;
+                wk->speedY += 2.0f;
+            }
+            break;
+        }
+    }
+}
+
+/* Returns 0 when the sheet is at its place. */
+int cRoomResult::BGmove_XY(BGWk *wk)
+{
+    u8 rest = 2;
+
+    wk->x += wk->speedX;
+    wk->y += wk->speedY;
+    wk->speedX += wk->addX;
+    wk->speedY += wk->addY;
+    if (wk->speedX > 0.0f) {
+        if (wk->x >= wk->targetX) {
+            wk->x = wk->targetX;
+            rest--;
+        }
+    } else {
+        if (wk->x <= wk->targetX) {
+            wk->x = wk->targetX;
+            rest--;
+        }
+    }
+    if (wk->speedY > 0.0f) {
+        if (wk->targetY <= wk->y) {
+            wk->y = wk->targetY;
+            rest--;
+        }
+    } else {
+        if (wk->targetY >= wk->y) {
+            wk->y = wk->targetY;
+            rest--;
+        }
+    }
+    return rest;
+}
+
+/* Sheets 5 to 9 move in (0) or out (1). GUESS: which is which */
+void cRoomResult::SetupMoveBG(u8 kind)
+{
+    s16 i;
+
+    switch (kind) {
+    case 0:
+        for (i = 5; i < 10; i++) {
+            bg[i].request = 1;
+            bg[i].action = 1;
+            bg[i].kind = 2;
+            bg[i].timer = RR_MoveBGTimeData[0][i];
+        }
+        bg[9].kind = 4;
+        break;
+    case 1:
+        for (i = 5; i < 10; i++) {
+            bg[i].request = 1;
+            bg[i].action = 1;
+            bg[i].kind = 3;
+            bg[i].timer = RR_MoveBGTimeData[1][i];
+        }
+        bg[9].kind = 5;
+        break;
+    }
+}
 
 INCLUDE_ASM(Setup_ScoreContents__11cRoomResult);
 
@@ -692,14 +1387,160 @@ INCLUDE_ASM(SetupItemStatus__11cRoomResult);
 
 INCLUDE_ASM(move_item_cursor__11cRoomResult);
 
-INCLUDE_ASM(BlackOut__11cRoomResult);
+void cRoomResult::BlackOut()
+{
+    f32 pos[4][4];
 
-INCLUDE_ASM(SetupEffect__11cRoomResultP4SSWkUiScUc);
+    switch (blackOut.step) {
+    case SSBlackOut::STEP_NONE:
+        return;
+    case SSBlackOut::STEP_INIT:
+        blackOut.step = SSBlackOut::STEP_FADE;
+        if (blackOut.kind == SSBlackOut::KIND_DARK) {
+            blackOut.timer = 0;
+            blackOut.alpha = 0;
+            blackOut.speed = 16;
+            if (Adx.getChannelByPurpose(cADX::PURPOSE_BGM) != cADX::CHANNEL_NONE) {
+                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, 40, -1.0f);
+                blackOut.musicTimer = 45;
+            }
+            if (isAborted) {
+                if (Adx.getChannelByPurpose(cADX::PURPOSE_EVENT) != cADX::CHANNEL_NONE) {
+                    Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_EVENT), cADX::FADE_OUT, 40, -1.0f);
+                    blackOut.musicTimer = 45;
+                }
+            }
+        } else {
+            blackOut.timer = 0;
+            blackOut.alpha = 127;
+            blackOut.speed = -4;
+        }
+        break;
+    case SSBlackOut::STEP_FADE:
+        blackOut.musicTimer--;
+        switch (blackOut.kind) {
+        case SSBlackOut::KIND_DARK:
+            if (--blackOut.timer <= 0) {
+                blackOut.timer = 1;
+                blackOut.alpha += blackOut.speed;
+                if (blackOut.alpha >= 127) {
+                    blackOut.step++;
+                    blackOut.timer = 15;
+                    blackOut.alpha = 127;
+                }
+            }
+            break;
+        case SSBlackOut::KIND_BRIGHT:
+            if (blackOut.state == SSBlackOut::STATE_START) {
+                if (--blackOut.timer <= 0) {
+                    blackOut.timer = 1;
+                    blackOut.alpha += blackOut.speed;
+                    if (blackOut.alpha <= 0) {
+                        blackOut.timer = 0;
+                        blackOut.step++;
+                        blackOut.alpha = 0;
+                        blackOut.state = SSBlackOut::STATE_WAIT;
+                    }
+                }
+            }
+            break;
+        }
+        break;
+    case SSBlackOut::STEP_WAIT:
+        blackOut.musicTimer--;
+        blackOut.timer--;
+        if (blackOut.timer <= 0 && blackOut.musicTimer <= 0) {
+            blackOut.step = SSBlackOut::STEP_END;
+            blackOut.state = SSBlackOut::STATE_END;
+        }
+        break;
+    case SSBlackOut::STEP_END:
+        break;
+    }
+    pos[0][0] = -10.0f;
+    pos[0][1] = -10.0f;
+    pos[0][2] = 65535.0f;
+    pos[0][3] = 1.0f;
+    pos[1][0] = 522.0f;
+    pos[1][1] = -10.0f;
+    pos[1][2] = 65535.0f;
+    pos[1][3] = 1.0f;
+    pos[2][0] = -10.0f;
+    pos[2][1] = 234.0f;
+    pos[2][2] = 65535.0f;
+    pos[2][3] = 1.0f;
+    pos[3][0] = 522.0f;
+    pos[3][1] = 234.0f;
+    pos[3][2] = 65535.0f;
+    pos[3][3] = 1.0f;
+    Draw_Poly_2d(pos, blackOut.alpha << 24);
+}
 
-INCLUDE_ASM(move_widthXY__11cRoomResultP4SSWk);
+/* correct: a row of the table with the distances from the part, 3 = at a place of the screen */
+void cRoomResult::SetupEffect(SSWk *wk, u32 no, s8 priority, u8 correct)
+{
+    VEC pos;
 
-INCLUDE_ASM(CheckWeaponLV__11cRoomResult);
+    if (correct == 3) {
+        pos[0] = 246.0f;
+        pos[1] = 400.0f;
+        pos[2] = 0.0f;
+        pos[3] = 0.0f;
+    } else {
+        pos[0] = wk->x + rr_eff_correct_data[correct][0];
+        pos[1] = wk->y + rr_eff_correct_data[correct][1];
+        pos[2] = 0.0f;
+        pos[3] = 0.0f;
+    }
+    playEffectID(no, pos, priority, 0);
+}
 
-INCLUDE_ASM(CheckItemLV__11cRoomResult);
+/* Returns 0 when both sides have their length. */
+int cRoomResult::move_widthXY(SSWk *wk)
+{
+    u8 rest = 2;
+
+    if (wk->targetW == wk->w) {
+        rest--;
+    } else {
+        wk->w += wk->speedW;
+        if (wk->speedW > 0.0f) {
+            if (wk->w >= wk->targetW)
+                wk->w = wk->targetW;
+        } else {
+            if (wk->w <= wk->targetW)
+                wk->w = wk->targetW;
+        }
+    }
+    if (wk->targetH == wk->h) {
+        rest--;
+    } else {
+        wk->h += wk->speedH;
+        if (wk->speedH > 0.0f) {
+            if (wk->h >= wk->targetH)
+                wk->h = wk->targetH;
+        } else {
+            if (wk->h <= wk->targetH)
+                wk->h = wk->targetH;
+        }
+    }
+    wk->speedW += wk->addW;
+    wk->speedH += wk->addH;
+    return rest;
+}
+
+void cRoomResult::CheckWeaponLV()
+{
+    Game.data.player[Game.selectPlayerNo].wepLevel = Game.data.player[Game.selectPlayerNo].weaponLevel[Game.data.player[Game.selectPlayerNo].wepNo];
+}
+
+/* GUESS: the items that he has with him get their new level. */
+void cRoomResult::CheckItemLV()
+{
+    for (s16 i = 0; i < PLUS_ITEM_MAX; i++) {
+        if (Game.data.player[Game.selectPlayerNo].item[i] != 0xFF)
+            Game.data.player[Game.selectPlayerNo].item[i] = Game.data.itemLevel[Game.data.player[Game.selectPlayerNo].item[i]];
+    }
+}
 
 INCLUDE_ASM(UpdateClearData__11cRoomResult);

@@ -7,3 +7,6 @@
   Texts, numbers and bars use `bg[].oldXY[0]`, pictures `bg[].x`.
 - Stores of constants: the last statement of the source comes first, the others follow in order. Two empty cases keep a small `switch` a tree of tests (`case 1: break; ... case 99: break;`).
 - `SS_OFF`, `SS_ON`, `SS_FADE_OUT`, `SS_FADE_IN`, 7 to 9 of a country: `ss_w_prog_type00/01/02`. The names of `WORK_NO` are guesses until their types are read.
+- cRoomResult, open: `execute`, `init`, `CheckTAKEDA`, `move`, `score_move`, `Correct_TotalScorePos`, `exit`, `CheckMissionAccomplishment`, `CheckExtraStage`, `release`, `ss_w_prog_type02`, `ss_w_prog_type04`, `ss_w_prog_type08`, `ss_w_prog_type10`, `ss_w_prog_type51`, `Setup_ScoreContents`, `CheckSPIetmCombination`, `SetupTresure`, `SetupTresureDetail`, `CheckITEMUnlock`, `DecideTresureType00`, `SetupItemStatus`, `move_item_cursor`, `UpdateClearData`. `ss_w_prog_type08`, `ss_w_prog_type51` and `ss_w_prog_type10` are nearly those of cMissionAccomplishment (`ma_` -> `rr_`, `MA_` -> `RR_`); start from their text.
+  `++wk->animeNo >= 4` in `ss_w_prog_type05/08` is the game's own: the swelling stops after the first row of the table.
+- `cPlayerSelect.h` has `PS_LETTER_DATA` and `PS_NUMERICAL_DATA`: the same structs as `SSLetterData` and `SSNumberData`.

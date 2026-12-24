@@ -31,7 +31,8 @@ public:
         WORK_MAX = 253,
         BG_MAX = 12,
         ORDER_NONE = 0xFF, /* ends orderNow */
-        SHAKE_MAX = 5
+        SHAKE_MAX = 5,
+        BAR_MAX = 6
     };
 
     cRoomResult();
@@ -131,7 +132,7 @@ public:
     u8 *orderNextPos;              /* 0xECE4 */
     cLoadID loadId;                /* 0xECE8 */
     u16 padRepeat;                 /* 0xEE8C: as JOY_WORK::repeat, with the stick */
-    u8 padRepeatStep;              /* 0xEE8E */
+    s8 padRepeatStep;              /* 0xEE8E */
     s8 padRepeatTimer;             /* 0xEE8F */
     int field_0xee90[8];           /* 0xEE90 */
     u8 field_0xeeb0[0x12];
@@ -155,17 +156,13 @@ public:
     f32 expBarScale;               /* 0xF244: width of the bar for one point of experience */
     SSBlackOut blackOut;           /* 0xF248 */
     u8 field_0xf25c[4];
-    f32 field_0xf260;              /* 0xF260 ? */
-    f32 field_0xf264;              /* 0xF264 ? */
-    u8 field_0xf268[0x8];          /* 0xF268 */
-    f32 field_0xf270;              /* 0xF270 ? */
-    u8 field_0xf274[352];          /* 0xF274 ?: 22 of 0x10 bytes, float first in each */
-    u8 field_0xf3d4[0xE];          /* 0xF3D4 */
+    f32 barPos[BAR_MAX][4][4];     /* 0xF260: the corners of the bars, see ss_w_prog_type49() */
+    u8 field_0xf3e0[2];
     u8 pauseAction;                /* 0xF3E2: SS_PAUSE_ACTION */
     u8 pauseStep;                  /* 0xF3E3 */
     f32 pauseAlpha;                /* 0xF3E4 */
     u8 field_0xf3e8[8];
-    f32 field_0xf3f0;              /* 0xF3F0: GUESS: the line of a list that is chosen */
+    int field_0xf3f0;              /* 0xF3F0: GUESS: the line of a list that is chosen */
     u8 field_0xf3f4[8];
     JOY_WORK pad;                  /* 0xF3FC: the first controller */
     u8 field_0xf450;               /* 0xF450 */
