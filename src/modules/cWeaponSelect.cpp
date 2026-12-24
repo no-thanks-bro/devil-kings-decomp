@@ -33,8 +33,12 @@ enum
 {
     MSG_NO_ITEM = 0x14,
     MSG_NO_TECH = 0x1E,
+    MSG_NO_WEAPON = 0x1F,
+    MSG_NO_ITEM_IN_LIST = 0x20,
     MSG_ITEM_NAME = 0x64,
+    MSG_WEAPON_NAME = 0xC8,
     MSG_TECH_NAME = 0x190,
+    MSG_WEAPON_EXPLAIN = 0x258,
     MSG_ITEM_EXPLAIN = 0x320,
     MSG_TECH_EXPLAIN = 0x384
 };
@@ -69,6 +73,7 @@ enum
 {
     ITEM_EMPTY = 0xFF,
     ITEM_1ST_MAX = 4, /* the first items */
+    ITEM_TOP_MAX = 68, /* the last place of the list on the screen */
     ROOM_NO_LORD = 16 /* a stage without a lord of a country */
 };
 
@@ -259,11 +264,590 @@ void cWeaponSelect::select_MENU()
 
 INCLUDE_ASM(select_MENU3__13cWeaponSelect);
 
-INCLUDE_ASM(select_TECH__13cWeaponSelect);
+void cWeaponSelect::select_TECH()
+{
+    SSWk *wk;
+    VEC xywh; /* not used */
+    VEC rgba;
+    int next;
 
-INCLUDE_ASM(select_WEAPON__13cWeaponSelect);
+    switch (routine[1]) {
+    case 0:
+        if (bg[1].isMoving == 0) {
+            wk = &work[WORK_TECH_SLOT_CURSOR];
+            routine[1] = 1;
+            work[WORK_TECH_SLOT_CURSOR].action = SS_ON;
+            work[WORK_TECH_SLOT_CURSOR].timer = 0;
+            wk->rgba[3] = 128.0f;
+            SetupDark(wk, 1.0f);
+        }
+        return;
+    case 1:
+        if (pad.trg & SCE_PADRup) {
+            result = RESULT_CANCEL;
+            movieWk.request = 1;
+            movieWk.action = MOVIE_STOP;
+            return;
+        } else if (pad.trg & SCE_PADRleft) {
+            result = RESULT_TECH_OFF;
+            Game.data.player[Game.selectPlayerNo].ryuha[techCursor] = RYUHA_NONE;
+            work[WORK_TECH_NAME + techCursor].request = 1;
+            work[WORK_TECH_NAME + techCursor].action = SS_OFF;
+            movieWk.request = 1;
+            movieWk.action = MOVIE_STOP;
+            return;
+        } else if (pad.trg & SCE_PADRright) {
+            if (Game.data.player[Game.selectPlayerNo].ryuha[techCursor] != RYUHA_NONE) {
+                movieWk.request = 1;
+                movieWk.action = MOVIE_PLAY;
+                movieWk.subStep = 0;
+                movieWk.dataNo = FILE_TECH_MOVIE + (Game.selectPlayerNo * 6 + WS_type07_TechUVConvertData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].ryuha[techCursor]]);
+            } else {
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
+            }
+            return;
+        } else if (pad.trg & SCE_PADRdown) {
+            int select = 2;
+            routine[1] = select;
+            wk = &work[WORK_TECH_SLOT_CURSOR];
+            wk->disp = 2;
+            rgba = wk->rgba;
+            rgba[0] = 18.0f;
+            rgba[1] = 158.0f;
+            rgba[2] = 157.0f;
+            poly4FT[wk->polyNo]->SetRgba(rgba);
+            movieWk.request = 1;
+            movieWk.action = MOVIE_STOP;
+            work[WORK_TECH_CURSOR].request = 1;
+            work[WORK_TECH_CURSOR].action = SS_ON;
+            work[WORK_TECH_CURSOR].timer = 0;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+        } else if (padRepeat & (SCE_PADLup | SCE_PADLdown)) {
+            techCursor ^= 1;
+            work[WORK_TECH_SLOT_CURSOR].pos.x = WS_Menu2CursorData[techCursor].x;
+            work[WORK_TECH_SLOT_CURSOR].pos.y = WS_Menu2CursorData[techCursor].y;
+            movieWk.request = 1;
+            movieWk.action = MOVIE_STOP;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+            return;
+        } else {
+            return;
+        }
+        break;
+    case 2:
+        if (pad.trg & SCE_PADRright) {
+            if (Game.data.player[Game.selectPlayerNo].field_0x015[techNo]) {
+                movieWk.request = 1;
+                movieWk.action = MOVIE_PLAY;
+                movieWk.subStep = 0;
+                movieWk.dataNo = FILE_TECH_MOVIE + (Game.selectPlayerNo * 6 + WS_type07_TechUVConvertData[Game.selectPlayerNo][techNo]);
+            } else {
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
+            }
+            return;
+        } else if (pad.trg & SCE_PADRdown) {
+            if (Game.data.player[Game.selectPlayerNo].field_0x015[techNo]) {
+                if (Game.data.player[Game.selectPlayerNo].ryuha[0] != techNo) {
+                    if (Game.data.player[Game.selectPlayerNo].ryuha[1] != techNo) {
+                        result = RESULT_OK;
+                        Game.data.player[Game.selectPlayerNo].ryuha[techCursor] = techNo;
+                        work[WORK_TECH + techCursor].request = 1;
+                        work[WORK_TECH + techCursor].action = 2;
+                        work[WORK_TECH_NAME + techCursor].action = SS_ON;
+                        work[WORK_TECH_NAME + techCursor].timer = 0;
+                        SndSE.seReq2D(Game.get_core0BankNo(), SE_EQUIP, 0);
+                        goto back; /* FAKE: the way back is there only once, and stands before the last branch */
+                    } else {
+                        SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
+                    }
+                } else {
+                    SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
+                }
+            } else {
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
+            }
+            return;
+        } else if (pad.trg & SCE_PADRup) {
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+back:
+            wk = &work[WORK_TECH_SLOT_CURSOR];
+            work[WORK_TECH_CURSOR].action = SS_OFF;
+            routine[1]--;
+            poly4FT[wk->polyNo]->SetRgba(wk->rgba);
+            wk->disp = 1;
+            msg[0].msgNo = 1;
+            msg[0].posNo = 0;
+            msg[0].timer = 0;
+            msg[1].use = 0;
+            movieWk.request = 1;
+            movieWk.action = MOVIE_STOP;
+            return;
+        } else {
+            switch (PickupPadData()) {
+            case SCE_PADLup:
+                techNo -= 2;
+                if (techNo < 0) {
+                    if (techNo & 1) {
+                        if ((Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10 - 1) & 1)
+                            techNo = Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10 - 1;
+                        else
+                            techNo = Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10 - 2;
+                    } else {
+                        if ((Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10 - 1) & 1)
+                            techNo = Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10 - 2;
+                        else
+                            techNo = Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10 - 1;
+                    }
+                }
+                movieWk.request = 1;
+                movieWk.action = MOVIE_STOP;
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+                break;
+            case SCE_PADLdown:
+                techNo += 2;
+                if (techNo > Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10 - 1) {
+                    if (techNo & 1)
+                        techNo = 1;
+                    else
+                        techNo = 0;
+                }
+                movieWk.request = 1;
+                movieWk.action = MOVIE_STOP;
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+                break;
+            case SCE_PADLleft:
+            case SCE_PADLright:
+                next = WS_SelectTechCursorData[techNo];
+                if (next < Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10) {
+                    techNo = next;
+                    movieWk.request = 1;
+                    movieWk.action = MOVIE_STOP;
+                    SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+                }
+                break;
+            default:
+                return;
+            }
+        }
+        break;
+    default:
+        return;
+    }
+    work[WORK_TECH_CURSOR].pos.x = ws_type04_speed_data[techNo + 18].targetX;
+    work[WORK_TECH_CURSOR].pos.y = ws_type04_speed_data[techNo + 18].targetY;
+    if (Game.data.player[Game.selectPlayerNo].field_0x015[techNo]) {
+        msg[1].use = 1;
+        msg[1].msgNo = (Game.selectPlayerNo * 8 + MSG_TECH_EXPLAIN) + WS_type07_TechUVConvertData[Game.selectPlayerNo][techNo];
+        msg[1].posNo = 7;
+        msg[1].timer = 0;
+        msg[0].msgNo = (Game.selectPlayerNo * 8 + MSG_TECH_NAME) + WS_type07_TechUVConvertData[Game.selectPlayerNo][techNo];
+        msg[0].posNo = 2;
+        msg[0].timer = 0;
+    } else {
+        msg[0].msgNo = MSG_NO_TECH;
+        msg[0].posNo = 0;
+        msg[0].timer = 0;
+        msg[1].use = 0;
+    }
+}
 
-INCLUDE_ASM(select_ITEM__13cWeaponSelect);
+void cWeaponSelect::select_WEAPON()
+{
+    s16 i;
+    VEC rgba; /* not used */
+
+    if (pad.trg & SCE_PADRdown) {
+        if (Game.data.player[Game.selectPlayerNo].weaponLevel[weaponCursor]) {
+            result = RESULT_OK;
+            Game.SetupPlusParameterW(Game.selectPlayerNo, weaponCursor);
+        } else {
+            Game.plusWeapon.life = 0;
+            Game.plusWeapon.attack = 0;
+            Game.plusWeapon.defence = 0;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
+        }
+        return;
+    } else if (pad.trg & SCE_PADRup) {
+        result = RESULT_CANCEL;
+        return;
+    }
+    switch (routine[1]) {
+    case 0:
+        if (bg[2].isMoving == 0) {
+            routine[1] = 1;
+            work[WORK_WEAPON_CURSOR].action = SS_ON;
+            work[WORK_WEAPON_CURSOR].timer = 0;
+            isWeaponDetail = 0;
+            goto select; /* FAKE: the choice is shown there only once, at the end of the next case */
+        } else {
+            if (Game.data.player[Game.selectPlayerNo].weaponLevel[weaponCursor]) {
+                Game.SetupPlusParameterW(Game.selectPlayerNo, weaponCursor);
+            } else {
+                Game.plusWeapon.life = 0;
+                Game.plusWeapon.attack = 0;
+                Game.plusWeapon.defence = 0;
+            }
+            return;
+        }
+    case 1:
+        if (pad.trg & SCE_PADRright) {
+            isWeaponDetail ^= 1;
+            if (isWeaponDetail) {
+                for (i = 0; i < PL_WEAPON_MAX; i++) {
+                    if (Game.data.player[Game.selectPlayerNo].weaponLevel[i]) {
+                        work[WORK_WEAPON_DETAIL_1 + i].action = SS_ON;
+                        work[WORK_WEAPON_DETAIL_1 + i].timer = 0;
+                        work[WORK_WEAPON_DETAIL_2 + i].action = SS_ON;
+                        work[WORK_WEAPON_DETAIL_2 + i].timer = 0;
+                        work[WORK_WEAPON_DETAIL_3 + i].action = SS_ON;
+                        work[WORK_WEAPON_DETAIL_3 + i].timer = 0;
+                        work[WORK_WEAPON_DETAIL_4 + i].action = SS_ON;
+                        work[WORK_WEAPON_DETAIL_4 + i].timer = 0;
+                    }
+                }
+            } else {
+                for (i = 0; i < PL_WEAPON_MAX; i++) {
+                    work[WORK_WEAPON_DETAIL_1 + i].action = SS_OFF;
+                    work[WORK_WEAPON_DETAIL_2 + i].action = SS_OFF;
+                    work[WORK_WEAPON_DETAIL_3 + i].action = SS_OFF;
+                    work[WORK_WEAPON_DETAIL_4 + i].action = SS_OFF;
+                    if (Game.data.player[Game.selectPlayerNo].weaponLevel[i])
+                        SetupDark(&work[WORK_WEAPON_PICTURE + i], 1.0f);
+                }
+            }
+            if (Game.data.player[Game.selectPlayerNo].weaponLevel[weaponCursor]) {
+                Game.SetupPlusParameterW(Game.selectPlayerNo, weaponCursor);
+            } else {
+                Game.plusWeapon.life = 0;
+                Game.plusWeapon.attack = 0;
+                Game.plusWeapon.defence = 0;
+            }
+            return;
+        }
+        switch (PickupPadData()) {
+        case SCE_PADLup:
+            weaponCursor -= 2;
+            if (weaponCursor < 0) {
+                if (weaponCursor & 1)
+                    weaponCursor = 5;
+                else
+                    weaponCursor = 4;
+            }
+            break;
+        case SCE_PADLdown:
+            weaponCursor += 2;
+            if (weaponCursor >= PL_WEAPON_MAX) {
+                if (weaponCursor & 1)
+                    weaponCursor = 1;
+                else
+                    weaponCursor = 0;
+            }
+            break;
+        case SCE_PADLleft:
+        case SCE_PADLright:
+            if (WS_SelectTechCursorData[weaponCursor] < PL_WEAPON_MAX)
+                weaponCursor = WS_SelectWeaponCursorData[weaponCursor];
+            break;
+        default:
+            if (Game.data.player[Game.selectPlayerNo].weaponLevel[weaponCursor]) {
+                Game.SetupPlusParameterW(Game.selectPlayerNo, weaponCursor);
+            } else {
+                Game.plusWeapon.life = 0;
+                Game.plusWeapon.attack = 0;
+                Game.plusWeapon.defence = 0;
+            }
+            return;
+        }
+select:
+        if (Game.data.player[Game.selectPlayerNo].weaponLevel[weaponCursor]) {
+            Game.SetupPlusParameterW(Game.selectPlayerNo, weaponCursor);
+        } else {
+            Game.plusWeapon.life = 0;
+            Game.plusWeapon.attack = 0;
+            Game.plusWeapon.defence = 0;
+        }
+        work[WORK_WEAPON_CURSOR].pos.x = ws_type04_speed_data[weaponCursor + 12].targetX;
+        work[WORK_WEAPON_CURSOR].pos.y = ws_type04_speed_data[weaponCursor + 12].targetY;
+        for (i = 0; i < PL_WEAPON_MAX; i++) {
+            work[WORK_WEAPON_NAME + i].request = 1;
+            work[WORK_WEAPON_NAME + i].action = SS_OFF;
+        }
+        if (Game.data.player[Game.selectPlayerNo].weaponLevel[weaponCursor]) {
+            msg[1].use = 1;
+            msg[1].msgNo = Game.selectPlayerNo * 6 + MSG_WEAPON_EXPLAIN + weaponCursor;
+            msg[1].posNo = 7;
+            msg[1].timer = 0;
+            msg[0].msgNo = Game.selectPlayerNo * 6 + MSG_WEAPON_NAME + weaponCursor;
+            msg[0].posNo = 2;
+            msg[0].timer = 0;
+            UpdateBarStatus(0, weaponCursor);
+            work[WORK_WEAPON_PLUS].request = 1;
+            work[WORK_WEAPON_PLUS].action = SS_ON;
+            work[WORK_WEAPON_PLUS].timer = 0;
+            work[WORK_WEAPON_LEVEL].request = 1;
+            work[WORK_WEAPON_LEVEL].action = SS_ON;
+            work[WORK_WEAPON_LEVEL].timer = 0;
+            work[WORK_WEAPON_NAME + weaponCursor].request = 1;
+            work[WORK_WEAPON_NAME + weaponCursor].action = SS_ON;
+            work[WORK_WEAPON_NAME + weaponCursor].timer = 0;
+        } else {
+            msg[0].msgNo = MSG_NO_WEAPON;
+            msg[0].posNo = 0;
+            msg[0].timer = 0;
+            msg[1].use = 0;
+            work[WORK_WEAPON_PLUS].request = 1;
+            work[WORK_WEAPON_PLUS].action = SS_OFF;
+            work[WORK_WEAPON_PLUS].timer = 0;
+            work[WORK_WEAPON_LEVEL].request = 1;
+            work[WORK_WEAPON_LEVEL].action = SS_OFF;
+            work[WORK_WEAPON_LEVEL].timer = 0;
+        }
+        SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+        return;
+    case 2:
+        if (Game.data.player[Game.selectPlayerNo].weaponLevel[weaponCursor])
+            Game.SetupPlusParameterW(Game.selectPlayerNo, weaponCursor);
+        if (pad.trg & SCE_PADRright) {
+            routine[1] = 1;
+            for (i = 0; i < PL_WEAPON_MAX; i++) {
+                work[WORK_WEAPON_DETAIL_1 + i].action = SS_OFF;
+                work[WORK_WEAPON_DETAIL_2 + i].action = SS_OFF;
+                work[WORK_WEAPON_DETAIL_3 + i].action = SS_OFF;
+                work[WORK_WEAPON_DETAIL_4 + i].action = SS_OFF;
+                if (Game.data.player[Game.selectPlayerNo].weaponLevel[i])
+                    SetupDark(&work[WORK_WEAPON_PICTURE + i], 1.0f);
+            }
+        }
+        return;
+    default:
+        return;
+    }
+}
+
+void cWeaponSelect::select_ITEM()
+{
+    int row;
+    int key;
+    SSWk *wk;
+    VEC xywh; /* not used */
+    VEC rgba;
+    s16 i;
+
+    if (pad.on & SCE_PADR1)
+        row = LIST_ROW_MAX;
+    else
+        row = 4;
+    key = PickupPadData();
+    switch (routine[1]) {
+    case 0:
+        if (bg[3].isMoving == 0) {
+            wk = &work[WORK_ITEM_SLOT_CURSOR];
+            routine[1] = 1;
+            work[WORK_ITEM_SLOT_CURSOR].action = SS_ON;
+            work[WORK_ITEM_SLOT_CURSOR].timer = 0;
+            wk->rgba[3] = 128.0f;
+            SetupDark(wk, 1.0f);
+        }
+        return;
+    case 1:
+        if (pad.trg & SCE_PADRup) {
+            result = RESULT_CANCEL;
+            return;
+        } else if (pad.trg & SCE_PADRdown) {
+            int select = 2;
+            routine[1] = select;
+            wk = &work[WORK_ITEM_SLOT_CURSOR];
+            wk->disp = 2;
+            rgba = wk->rgba;
+            rgba[0] = 18.0f;
+            rgba[1] = 158.0f;
+            rgba[2] = 157.0f;
+            rgba[3] = 128.0f;
+            poly4FT[wk->polyNo]->SetRgba(rgba);
+            work[WORK_ITEM_CURSOR].action = SS_ON;
+            work[WORK_ITEM_CURSOR].timer = 0;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+        } else if (pad.trg & SCE_PADRleft) {
+            Game.data.player[Game.selectPlayerNo].item[itemSlot] = ITEM_EMPTY;
+            work[WORK_ITEM_SLOT + itemSlot].request = 1;
+            work[WORK_ITEM_SLOT + itemSlot].action = SS_OFF;
+            msg[0].msgNo = MSG_NO_ITEM;
+            msg[0].posNo = 0;
+            msg[0].timer = 0;
+            msg[1].use = 0;
+            for (i = 0; i < ITEM_1ST_MAX; i++)
+                work[WORK_ITEM_1ST + i].action = SS_OFF;
+            work[WORK_ITEM_PICTURE].action = SS_OFF;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+            return;
+        } else {
+            switch (key) {
+            case SCE_PADLleft:
+                itemSlot--;
+                if (itemSlot < 0)
+                    itemSlot = PLUS_ITEM_MAX - 1;
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+                break;
+            case SCE_PADLright:
+                itemSlot++;
+                if (itemSlot >= PLUS_ITEM_MAX)
+                    itemSlot = 0;
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+                break;
+            case SCE_PADLup:
+            case SCE_PADLdown:
+                break;
+            }
+            if (key) {
+                work[WORK_ITEM_SLOT_CURSOR].pos.x = WS_Menu3CursorData[itemSlot].x;
+                work[WORK_ITEM_SLOT_CURSOR].pos.y = WS_Menu3CursorData[itemSlot].y;
+                DispITEM1stExplan();
+            }
+            return;
+        }
+        break;
+    case 2:
+        itemCursor = itemRow + itemTop;
+        if (pad.trg & SCE_PADRdown) {
+            if (Game.data.itemLevel[itemCursor]) {
+                if (Game.data.player[Game.selectPlayerNo].item[0] == itemCursor || Game.data.player[Game.selectPlayerNo].item[1] == itemCursor || Game.data.player[Game.selectPlayerNo].item[2] == itemCursor) {
+                    SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
+                } else {
+                    result = RESULT_OK;
+                    Game.data.player[Game.selectPlayerNo].item[itemSlot] = itemCursor;
+                    work[WORK_ITEM_SLOT + itemSlot].request = 1;
+                    work[WORK_ITEM_SLOT + itemSlot].action = 2;
+                    wk = &work[WORK_ITEM_SLOT_CURSOR];
+                    rgba = wk->rgba;
+                    rgba[3] = 128.0f;
+                    poly4FT[wk->polyNo]->SetRgba(rgba);
+                    work[WORK_ITEM_SLOT_CURSOR].disp = 1;
+                    if (Game.data.itemLevel[itemCursor])
+                        Game.SetupPlusParameterI(itemCursor, Game.data.itemLevel[itemCursor], itemSlot);
+                    SndSE.seReq2D(Game.get_core0BankNo(), SE_EQUIP, 0);
+                    wk = &work[WORK_ITEM_CURSOR];
+                    work[WORK_ITEM_CURSOR].action = SS_OFF;
+                    routine[1]--;
+                    wk->disp = 1;
+                    poly4FT[wk->polyNo]->SetRgba(wk->rgba);
+                }
+            } else {
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
+            }
+            return;
+        } else if (pad.trg & SCE_PADRup) {
+            routine[1] = 1;
+            wk = &work[WORK_ITEM_SLOT_CURSOR];
+            rgba = wk->rgba;
+            rgba[3] = 128.0f;
+            poly4FT[wk->polyNo]->SetRgba(rgba);
+            work[WORK_ITEM_CURSOR].action = SS_OFF;
+            work[WORK_ITEM_SLOT_CURSOR].disp = 1;
+            DispITEM1stExplan();
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            return;
+        } else {
+            switch (key) {
+            case SCE_PADLup:
+                itemRow -= row;
+                if (itemRow < 0) {
+                    itemRow += row;
+                    itemTop -= row;
+                    if (row == LIST_ROW_MAX) {
+                        if (itemTop >= -8)
+                            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+                    } else {
+                        if (itemTop >= -3)
+                            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+                    }
+                    if (itemTop < 0)
+                        itemTop = 0;
+                    for (i = 0; i < LIST_ROW_MAX; i++) {
+                        work[WORK_ITEM_LIST + i].request = 1;
+                        work[WORK_ITEM_LIST + i].action = 2;
+                        work[WORK_ITEM_LIST + i].timer = 0;
+                    }
+                } else {
+                    SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+                }
+                break;
+            case SCE_PADLdown:
+                itemRow += row;
+                if (itemRow >= LIST_ROW_MAX) {
+                    itemRow -= row;
+                    itemTop += row;
+                    if (row == LIST_ROW_MAX) {
+                        if (itemTop <= ITEM_TOP_MAX + 8)
+                            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+                    } else {
+                        if (itemTop <= ITEM_TOP_MAX + 3)
+                            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+                    }
+                    if (itemTop > ITEM_TOP_MAX)
+                        itemTop = ITEM_TOP_MAX;
+                    for (i = 0; i < LIST_ROW_MAX; i++) {
+                        work[WORK_ITEM_LIST + i].request = 1;
+                        work[WORK_ITEM_LIST + i].action = 2;
+                        work[WORK_ITEM_LIST + i].timer = 0;
+                    }
+                } else {
+                    SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+                }
+                break;
+            case SCE_PADLleft:
+                itemRow = WS_SelectItemCursorData[0][itemRow];
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+                break;
+            case SCE_PADLright:
+                itemRow = WS_SelectItemCursorData[1][itemRow];
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+                break;
+            default:
+                if (CheckSameITEM()) {
+                    if (Game.data.itemLevel[itemCursor])
+                        Game.SetupPlusParameterI(itemCursor, Game.data.itemLevel[itemCursor], itemSlot);
+                }
+                return;
+            }
+        }
+        break;
+    default:
+        return;
+    }
+    if (CheckSameITEM()) {
+        if (Game.data.itemLevel[itemCursor])
+            Game.SetupPlusParameterI(itemCursor, Game.data.itemLevel[itemCursor], itemSlot);
+    }
+    work[WORK_ITEM_CURSOR].pos.x = ws_type04_speed_data[itemRow].targetX;
+    work[WORK_ITEM_CURSOR].pos.y = ws_type04_speed_data[itemRow].targetY;
+    itemCursor = itemRow + itemTop;
+    for (i = 0; i < ITEM_1ST_MAX; i++)
+        work[WORK_ITEM_1ST + i].action = SS_OFF;
+    work[WORK_ITEM_PICTURE].action = SS_OFF;
+    if (Game.data.itemLevel[itemCursor]) {
+        msg[1].use = 1;
+        msg[1].msgNo = MSG_ITEM_EXPLAIN + itemCursor;
+        msg[1].posNo = 7;
+        msg[1].timer = 0;
+        msg[0].msgNo = MSG_ITEM_NAME + itemCursor;
+        msg[0].posNo = 2;
+        msg[0].timer = 0;
+        if (itemCursor < ITEM_1ST_MAX) {
+            work[WORK_ITEM_1ST + itemCursor].request = 1;
+            work[WORK_ITEM_1ST + itemCursor].action = SS_ON;
+            work[WORK_ITEM_1ST + itemCursor].timer = 0;
+            work[WORK_ITEM_PICTURE].request = 1;
+            work[WORK_ITEM_PICTURE].action = SS_ON;
+            work[WORK_ITEM_PICTURE].timer = 0;
+            work[WORK_ITEM_PICTURE].kind = itemCursor + 20;
+        }
+    } else {
+        msg[0].msgNo = MSG_NO_ITEM_IN_LIST;
+        msg[1].use = 0;
+        msg[0].posNo = 0;
+        msg[0].timer = 0;
+    }
+}
 
 int cWeaponSelect::CheckSameITEM()
 {

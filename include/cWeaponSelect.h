@@ -105,19 +105,32 @@ public:
         WORK_BUTTON_2 = 81,
         WORK_EQUIP_ON = 8,        /* the chosen one of the menu with the equipment */
         WORK_TECH = 13,
+        WORK_ITEM_LIST = 15,      /* the rows of the list of items */
+        WORK_WEAPON_DETAIL_1 = 35, /* GUESS: more about each weapon, on and off with the button */
         WORK_WEAPON = 41,         /* one for each weapon */
+        WORK_WEAPON_PICTURE = 47, /* GUESS */
+        WORK_ITEM_SLOT = 59,      /* the items that he has with him */
         WORK_EQUIP_TEXT = 82,
         WORK_TECH_SLOT_CURSOR = 85,
+        WORK_ITEM_SLOT_CURSOR = 86,
+        WORK_ITEM_CURSOR = 87,
         WORK_YES_NO_CURSOR = 88,
+        WORK_WEAPON_CURSOR = 89,
         WORK_TECH_CURSOR = 90,
         WORK_MENU_ON = 92,        /* the chosen one of the first menu */
         WORK_MENU_TEXT = 95,
+        WORK_WEAPON_DETAIL_4 = 117,
         PART_NO_ALPHA = 123,      /* its brightness stays as it is */
         WORK_LEVEL_GAUGE = 128,   /* life, attack and defence of the level */
         WORK_GAUGE = 131,         /* and with the weapon and the items */
         WORK_TECH_NAME = 134,
+        WORK_WEAPON_LEVEL = 148,  /* GUESS */
         WORK_ITEM_PICTURE = 149,
+        WORK_WEAPON_NAME = 150,   /* GUESS */
+        WORK_WEAPON_DETAIL_2 = 164,
+        WORK_WEAPON_DETAIL_3 = 170,
         WORK_ITEM_1ST = 182,      /* the items that everyone has: more about them */
+        WORK_WEAPON_PLUS = 186,   /* GUESS */
         WORK_PL_MEMBER = 187,     /* the names of the own side */
         WORK_EM_MEMBER = 200      /* and of the enemies */
     };
@@ -228,7 +241,7 @@ public:
             int techNo;                              /* 0xEF80: where the cursor stands in the list of them */
             int weaponCursor;                        /* 0xEF84 */
             int itemSlot;                            /* 0xEF88: which of the items that he has with him */
-            int field_0xef8c;              /* 0xEF8C ? */
+            int itemRow;                             /* 0xEF8C: the row of the list that the cursor stands on */
         };
         int cursors[8];                      /* 0xEF70: all of them */
     };
@@ -251,7 +264,7 @@ public:
     u8 field_0xfc68[0x8];          /* 0xFC68 */
     int itemTop;                             /* 0xFC70: the first item of the list on the screen */
     u8 isInfoNG;                             /* 0xFC74: the window with the names of the two sides cannot be opened now */
-    u8 field_0xfc75;               /* 0xFC75 */
+    u8 isWeaponDetail;                       /* 0xFC75: the list of the weapons shows more about them */
     u8 field_0xfc76[0x2];          /* 0xFC76 */
     int infoRequest;                         /* 0xFC78: INFO: open or close that window */
     int movieFileNo;                         /* 0xFC7C: the movie in front of the battle, 0 = none */
@@ -286,6 +299,9 @@ extern u16 ws_PLMemberData[][13];      /* the names of the own side, for each ch
 extern u16 ws_EMMemberData[][10];      /* and of the enemies, for each stage */
 extern SS_XY WS_Menu1CursorData[];
 extern SS_XY WS_Menu2CursorData[];
+extern SS_XY WS_Menu3CursorData[];
+extern s8 WS_SelectWeaponCursorData[]; /* the weapon beside each one */
+extern s8 WS_SelectItemCursorData[][16]; /* the row to the left and to the right of each one */
 extern s8 WS_SelectTechCursorData[];   /* the technique beside each one */
 extern u32 WS_MenuLetterData00[];      /* what the menus say about their rows */
 extern u32 WS_MenuLetterData01[];
