@@ -1,9 +1,11 @@
 /* srp_3d_draw_tnd__8cEFF_SRPP8cEFF_SRPPUiT2, 3,044 bytes, 99.6%: 3 instructions with other registers, everything else is the same.
-   Stuck: in `no = linkMask & (p->linkNo - 1)` in front of the first loop linkNo gets $v1 and linkMask $a0, the game has them the other way round
-   (with linkNo as the first operand of the `and`).
-   Excluded: both orders of the operands, `no` in two or three steps, as u32 or u8, declared at the top, in the head of the `for`, in front of the block of otPri.
-   Also excluded: linkNo, linkNo - 1 or linkMask in a variable that the loop uses too (8 forms, none better).
-   Next idea: what stands in front of it in the same block (otPri, link = 1). */
+   Stuck: in front of the first loop linkNo gets $v1 and linkMask $a0, the game has $a0 and $v1 (and linkNo - 1 as the first operand of the `and`).
+   Calculated from the dumps (.sched, .lreg): as a value of this block alone linkNo (4 uses) is dealt out before linkMask (2 uses) and right behind the last
+   address of otPri ($a0), so in no order of the block that was calculated does it get $a0. The numbers fit only if it is dealt out after the block: a variable that another block uses too, or one with two lives.
+   Excluded: both orders of the operands, `no` in two or three steps, u32 or u8, at the top or in the head of the `for`; linkNo or linkNo - 1 in i, link, n, corner
+   or bits (n and corner vanish from the loop, so they count as local again); do { } while (0) around or behind the lines of otPri;
+   permute.py --odd (12,000 versions). gcse.py shows the same table for every form: that pass does not decide here.
+   Next idea: which variable of the function takes p->linkNo here and is still alive in a second block. */
 int cEFF_SRP::srp_3d_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
 {
     EFF_TND_TAG *tag;

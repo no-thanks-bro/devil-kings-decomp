@@ -1,16 +1,26 @@
-/* 87.34%, 316 instructions as in the game; only registers and the order in the head of the packet, and what follows from them.
-   The head, a conclusion from the dumps of the compiler and the game's registers, not proven: the game seems to have $a0 for `1 << 32` of ZBUF_1 when the registers of the block are dealt out;
-   layerNum then gets $a1, and all constants stand one register higher, as in the game. Later $a0 is needed for something else, and the
-   constant moves to $s0. It gets $a0 only (1) if its register is joined with the one of the finished ZBUF value, which needs the other
-   operand of that `|` to live in more than this block (here through `z`, the variable of the loop: a GUESS), and (2) if its priority is above the one of
-   layerNum: 8 / length against 2 / length, today 8/33 against 2/7 (fire_draw), 8/36 against 2/8 (ame_draw). Two instructions more
-   between the load of layerNum and its second mult should be enough (calculated, not seen).
-   Proven: `vec` in front of the test of buf (the DMA tag takes its 0x70000000 from there), one pointer with vec[1], vec[3]; the loop.
-   Excluded: 12 ways to write the test of buf, all places of vif, p, vec and pointColor, ZBUF in one, two or three statements, 15 minutes of permute.py.
-   Next idea: what stands between the pointers and the loop and leaves no code (one more pointer, an inline function). */
-/* The picture lies around 2048 in the coordinates of the GS. */
+/* 80.4%, 316 instructions as in the game. An older form (head as `u64 *`, ZBUF in two steps through `z`) had 87.3%, probably by chance: here every
+   constant of the head is exactly one scratch register too low, in the right order, and all the rest follows from that.
+   Why: in the game `buf + 2` is a value of its own in $a0 (`addiu a0, v0, 8`, later `sw a0, 8(sp)`), alive across the head, so layerNum gets $a1 and so on. Ours calculates it
+   straight into vif, which has no register. Proof: with `u32 *volatile vif` the whole head has the game's registers; only the places on the stack differ (vif at 0, the game 8).
+   Excluded for this copy: *p++ = .. with vif taken on the way, p[0] / p[1] / p += 2, &head->dmaTag[1], a tag pointer that is written through, vif += 2, vif set
+   late, `buf + 2` written out again at the end, an array of one; eight ways to write the test of buf, vif in front of or behind p.
+   Next idea: what keeps the compiler from joining the two (a second use of the value behind the copy, an inline function that returns the tag). ame_draw has the same head. */
 #define LEFT (2048.0f - 456.0f)
 #define RIGHT (2048.0f + 456.0f)
+struct PAR_REG {
+    u64 DATA;
+    u64 ADDR;
+};
+
+struct PAR_POINT_HEAD {
+    u64 dmaTag[2];
+    u64 regTag[2];
+    PAR_REG zbuf;
+    PAR_REG test;
+    PAR_REG alpha;
+    u64 polyTag[2];
+};
+
 #define TOP (2048.0f - 312.0f)
 #define BOTTOM (2048.0f + 312.0f)
 #define NEAR_CLIP 2.0f
@@ -21,7 +31,6 @@
 int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
 {
     int i;
-    u64 z;
 
     if ((parFlag & PAR_READY) == 0)
         return 0;
@@ -32,22 +41,21 @@ int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
         return 0;
 
     otPri[Sys.bufferNo] = 0;
-    u64 *head = (u64 *)buf;
-    head[0] = DMATAG_END | (groupNum * pieceNum * layerNum * 2 + 5);
-    head[1] = 0;
-    head[2] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 3);
-    head[3] = 0xEEE;
-    z = VinfoSub[VRAM_ZBUFF].addr >> 5 | (SCE_GS_PSMZ16S & 0xF) << 24;
-    head[4] = z | (u64)1 << 32;
-    head[5] = SCE_GS_ZBUF_1;
-    head[6] = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
-    head[7] = SCE_GS_TEST_1;
-    head[8] = alpha;
-    head[9] = SCE_GS_ALPHA_1;
-    head[10] = SCE_GIF_SET_TAG(groupNum * pieceNum * layerNum, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_POINT, 1, 0, 0, 1, 0, 1, 0, 0), 0, 2);
-    head[11] = 0x41;
+    PAR_POINT_HEAD *head = (PAR_POINT_HEAD *)buf;
+    head->dmaTag[0] = DMATAG_END | (groupNum * pieceNum * layerNum * 2 + 5);
+    head->dmaTag[1] = 0;
+    head->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 3);
+    head->regTag[1] = 0xEEE;
+    head->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
+    head->zbuf.ADDR = SCE_GS_ZBUF_1;
+    head->test.DATA = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
+    head->test.ADDR = SCE_GS_TEST_1;
+    head->alpha.DATA = alpha;
+    head->alpha.ADDR = SCE_GS_ALPHA_1;
+    head->polyTag[0] = SCE_GIF_SET_TAG(groupNum * pieceNum * layerNum, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_POINT, 1, 0, 0, 1, 0, 1, 0, 0), 0, 2);
+    head->polyTag[1] = 0x41;
     u32 *vif = buf + 2;
-    u64 *p = head + 12;
+    u64 *p = (u64 *)(head + 1);
     copyVec(pointColor, color);
 
     for (i = layerNum - 1; i >= 0; i--) {
@@ -87,7 +95,7 @@ int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
                 p += 2;
                 sceVu0FTOI4Vector((int *)p, vec[3]);
                 p++;
-                z = *p;
+                u64 z = *p;
                 if (noDraw)
                     z |= EFF_NO_DRAW;
                 *p++ = z;

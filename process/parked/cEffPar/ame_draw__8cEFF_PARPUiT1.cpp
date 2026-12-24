@@ -1,10 +1,6 @@
 /* 83.2%, 506 instructions against 500.
-   The head, a conclusion from the dumps of the compiler and the game's registers, not proven: the game seems to have $a0 for `1 << 32` of ZBUF_1 when the registers of the block are dealt out;
-   layerNum then gets $a1, and all constants stand one register higher, as in the game. Later $a0 is needed for something else, and the
-   constant moves to $s0. It gets $a0 only (1) if its register is joined with the one of the finished ZBUF value, which needs the other
-   operand of that `|` to live in more than this block (here through `z`, the variable of the loop: a GUESS), and (2) if its priority is above the one of
-   layerNum: 8 / length against 2 / length, today 8/33 against 2/7 (fire_draw), 8/36 against 2/8 (ame_draw). Two instructions more
-   between the load of layerNum and its second mult should be enough (calculated, not seen).
+   The head: the constants stand one scratch register too low, probably for the cause that is proven in fire_draw (`buf + 2` as a value of its own in front of vif);
+   not tried here. Write the head as a struct with SCE_GS_SET_ZBUF first, as there.
    In the loops the game keeps 1592.0f and 2504.0f (LEFT, RIGHT) in $f26 and $f25, ours loads them each time.
    Proven: vec[0], vec[1], vec[3] through one pointer to the scratchpad, lastPoint and pointColor through pointers of their own; p in front of vif.
    Next idea: first fire_draw; then the tests of lastPoint[0] and vec[3][0], where the game copies the value first (mov.s $f3, $f2). */

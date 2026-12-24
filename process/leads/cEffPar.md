@@ -6,6 +6,5 @@
 - `fire_main_move`, `ame_main_move`: `CamWork.get_pos()`, `get_ang()`, `posOld`, `get_target()`, `targetOld` copied in this order, `camPos[3] = 1.0f` behind them, `f32 *eye = camPos;` as the argument.
 - A value with two signs (`startPos` of the rain): `if` and `else` with a store each, not `?:`.
 - Next in the queue: cEffEfm, not begun; `xxxDel()`, `xxxDisp()`, `move()`, `init_spd()` from `src/cEffLine.cpp`.
-- `fire_draw`, `ame_draw`: why the constants of the head are one register off is worked out, with numbers, in the comment of their parked files; the same rule (refs / length) decides in the parked
-  functions of cEffSrp, where also "one instruction more" is missing in the life of a register.
-
+- `fire_draw`: the head needs `buf + 2` as a value of its own that is copied into `vif`; proven with a volatile `vif`, the honest form is not found. `fire_init`: layerNum must stay the last store. Details in their parked files.
+- `lreg.py` prints only saved registers. For scratch registers read the block in `.sched` and `.lreg` (`cc1plus -da`); `gcse.py` shows no difference for these functions.

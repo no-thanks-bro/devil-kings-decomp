@@ -1,11 +1,11 @@
 /* srp_polyline_draw_tnd__8cEFF_SRPP8cEFF_SRPPUiT2, 3,460 bytes, 99%: 16 instructions with other registers, everything else is the same.
-   Stuck: the address of otPri for `+= 10` gets $a0 and the one for `&= 0x1F` $v1, the game has $v1 and $a0. The local allocator gives
-   registers by priority (refs / length) and keeps a distance of one instruction to its neighbours: here the third address is dealt out before
-   the second, in the game behind it; so in the first scheduling something more stands in the life of the third (or less in the second).
+   Stuck: the address of otPri for `+= 10` gets $a0 and the one for `&= 0x1F` $v1, the game has $v1 and $a0. Calculated from .lreg, priority = floor(log2(uses)) * uses / length
+   in half instructions: 14/16 for the first (the sum for the root is mixed into it), 14/10 for the second. One use more in the first is enough: 24/16.
+   So something that is gone in the finished code uses that address once more, or the sum for the root stands in the life of the second.
    Excluded: every place and order of the two lines of oldDir, the sum in a variable or an inline function, two of the steps in one line,
-   permute.py (14,000 versions). srp_3d_draw_tnd is stuck at the same place behind otPri: one cause for all three.
-   Needs in the head of the file: SCREEN_X (512.0f / 640.0f), SCREEN_Y (224.0f / 480.0f). Next idea: what the game does with otPri here (a common
-   helper of the four drawing functions, srp_3d_draw matches without). */
+   do { } while (0) around or behind the lines of otPri (it stays visible as another order), permute.py (14,000 versions). gcse.py: the same table for every form.
+   srp_3d_draw_tnd is not proven to have the same cause: there linkNo behind otPri is what is wrong.
+   Needs in the head of the file: SCREEN_X (512.0f / 640.0f), SCREEN_Y (224.0f / 480.0f). */
 int cEFF_SRP::srp_polyline_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
 {
     EFF_TND_TAG *tag;
