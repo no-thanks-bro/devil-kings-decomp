@@ -170,6 +170,13 @@ public:
     {
         GAME_FLAG_DRAW = 1 << 0 /* the battle is drawn */
     };
+    /* What was chosen in the title. GUESS: the names */
+    enum GAME_MODE
+    {
+        GAME_MODE_NONE = 0,
+        GAME_MODE_STORY = 1, /* the difficulty is kept */
+        GAME_MODE_FREE = 2
+    };
     /* routine_0 */
     enum
     {
@@ -279,7 +286,7 @@ public:
     u32 getTitleLastSelectItem() { return titleLastSelectItem; }
     void setTitleLastSelectItem(u32 item) { titleLastSelectItem = item; }
 
-    int isStory;                      /* 0x0000: GUESS: 1 = the difficulty of the story is kept */
+    int gameMode;                     /* 0x0000: GAME_MODE */
     int mode;                         /* 0x0004: which one of the pairs in PLAYER_STATUS, 0 or 1 */
     u8 generalState[GENERAL_MAX];     /* 0x0008: GUESS: 0xFF at the start of a war */
     u8 field_0x001d[3];

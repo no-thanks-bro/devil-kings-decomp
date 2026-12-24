@@ -649,7 +649,7 @@ int cGame::CheckMovieGalleryData(u32 no)
 void cGame::SetupSaveDataPack()
 {
     getOptionConfig(&data.option);
-    if (isStory == 1) {
+    if (gameMode == GAME_MODE_STORY) {
         difficulty[selectPlayerNo] = data.player[selectPlayerNo].difficulty[mode];
         difficultyExtra[selectPlayerNo] = data.player[selectPlayerNo].difficultyExtra[mode];
     }

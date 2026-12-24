@@ -1,7 +1,7 @@
 #ifndef CPADWARNING_H
 #define CPADWARNING_H
 
-#include "cActionCtrl.h"
+#include "sub_mori.h"
 #include "vec.h"
 
 class cIdPoly4F;
@@ -67,5 +67,8 @@ extern PAD_FADE g_BGFade_Pad_end;
 extern PAD_FADE g_MsgFade_Pad_start;
 extern PAD_FADE g_MsgFade_Pad_end;
 extern f32 g_MsgMargin_Pad[2];
+
+extern cPadWarning_Cockpit gPadWarning_Cockpit;
+extern cPadWarning_Cockpit *grPadWarning_Cockpit;
 
 #endif

@@ -117,10 +117,7 @@ void cIdDrawManager::Initialize(int max3F_, int max4F_, int max4G_, int max4FT_,
     {
         poly4FTI[i].Reset();
     }
-    drawList.clear();
-    drawList.reserve(max3F + max4F + max4FT + max4G + max4GT);
-    charList.clear();
-    charList.reserve(maxChar);
+    InitVector();
 }
 
 void cIdDrawManager::InitializeWork()

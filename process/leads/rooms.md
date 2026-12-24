@@ -41,3 +41,5 @@
 - A loop over a list of models that is one `nop` too short: `mdl` declared at the top of the function and set in the loop (`disp_control` of `r00e`).
 - `r010` has every function. A `switch` over 0 to 3 whose asm tests 1, 0, 2, 3 without a `slti`: its variable is unsigned. Something that can be hit without being an enemy: `EmCtrl.crateSetYarare` (`SET_YARARE`); the clock: `cCockpit_EventTimer`.
 - `RoomBase.cpp` is complete with its data. The strings at the start of `.rodata`: "pkrt" comes from `cRoot.h` (through `cEmCtrl.h`); "cObj.h" with a capital O = include `cObj.h` before any header that brings `cEnemy.h`.
+- The three template functions at the end of a room (`vector<T>::reserve`) come from inline members in headers that nobody calls there. Found: `cIdDrawManager::InitVector()`
+  (`vector<cIdObject *>`; include `cIdDrawManager.h`). Seen in `InitContainer()` (main.cpp), not written yet: the same in `cScroll.h` (`g_rScr`, 0x3874: clear, then `reserve(0x1324)` of `cObjScroll *`).

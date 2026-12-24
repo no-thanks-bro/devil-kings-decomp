@@ -3,90 +3,108 @@
 
 #include "types.h"
 #include "cIdBase.h"
+#include "cIdPoly4F.h"
+#include "cIdPoly4FT.h"
 #include "cIdPoly4FTM.h"
 
-class cIdObject;
-class cIdPoly4FT;
-
-/* The title and its menu. */
+/* The title and its menu, and the movies that run while nobody presses a button. */
 class cTitle : public cIdBase
 {
 public:
+    enum STEP
+    {
+        STEP_INIT = 0,
+        STEP_MAIN = 1,
+        STEP_RELEASE = 2
+    };
+    enum MOVE
+    {
+        MOVE_DEMO_REQ = 0,      /* the movies in Syu_Movie, one after the other */
+        MOVE_DEMO = 1,
+        MOVE_DEMO_END = 2,
+        MOVE_LOGO_REQ = 3,      /* the movie of the title is built up */
+        MOVE_LOGO = 4,
+        MOVE_LOGO_END = 5,
+        MOVE_TITLE_REQ = 6,
+        MOVE_TITLE_WAIT = 7,
+        MOVE_TITLE = 8,         /* waits for the start button */
+        MOVE_WIPE = 9,          /* a band runs over the title */
+        MOVE_MENU_INIT = 10,
+        MOVE_MENU = 11,
+        MOVE_END = 12,
+        MOVE_MOVIE_REQ = 13, /* GUESS: what the third item starts: a movie, then the menu again */
+        MOVE_MOVIE = 14,
+        MOVE_MOVIE_END = 15
+    };
+    /* GUESS: what the items are called */
+    enum ITEM
+    {
+        ITEM_STORY = 0,
+        ITEM_FREE = 1,
+        ITEM_MOVIE = 2,
+        ITEM_GALLERY = 3,
+        ITEM_OPTION = 4,
+        ITEM_MAX = 5
+    };
+    /* poly. GUESS: what they show; _ON = the item is selected, _CURSOR = the picture that moves over it */
+    enum POLY
+    {
+        POLY_BACK = 0,
+        POLY_STORY = 1,
+        POLY_STORY_ON = 2,
+        POLY_FREE = 3,
+        POLY_FREE_ON = 4,
+        POLY_GALLERY = 5,
+        POLY_GALLERY_ON = 6,
+        POLY_OPTION = 7,
+        POLY_OPTION_ON = 8,
+        POLY_TITLE = 9,
+        POLY_START = 10,
+        POLY_TITLE_2 = 11,
+        POLY_BRUSH_LEFT = 12,
+        POLY_BRUSH = 13,
+        POLY_BRUSH_RIGHT = 14,
+        POLY_TITLE_3 = 15,
+        POLY_STORY_CURSOR = 16,
+        POLY_FREE_CURSOR = 17,
+        POLY_GALLERY_CURSOR = 18,
+        POLY_OPTION_CURSOR = 19,
+        POLY_MOVIE = 20,
+        POLY_MOVIE_ON = 21,
+        POLY_MOVIE_CURSOR = 22,
+        POLY_NUM = 23
+    };
+
     cTitle();
     virtual ~cTitle();
-    virtual int execute();
+    virtual int execute(); /* 1 = it is over */
     virtual void init();
     virtual void main();
     virtual void release();
     void move();
-    virtual void toRelease() { field_0x530 = 2; }
+    virtual void toRelease() { step = STEP_RELEASE; }
 
-    int field_0x530;         /* 0x530 ? */
-    int field_0x534;         /* 0x534 */
-    u8 field_0x538[0x8];     /* 0x538 */
-    cIdPoly4FTM field_0x540; /* 0x540 */
-    cIdPoly4FT *field_0x660; /* 0x660 */
-    cIdPoly4FT *field_0x664; /* 0x664 */
-    cIdPoly4FT *field_0x668; /* 0x668 */
-    cIdPoly4FT *field_0x66c; /* 0x66C */
-    cIdPoly4FT *field_0x670; /* 0x670 */
-    cIdPoly4FT *field_0x674; /* 0x674 */
-    cIdPoly4FT *field_0x678; /* 0x678 */
-    cIdPoly4FT *field_0x67c; /* 0x67C */
-    cIdPoly4FT *field_0x680; /* 0x680 */
-    cIdPoly4FT *field_0x684; /* 0x684 */
-    cIdPoly4FT *field_0x688; /* 0x688 */
-    cIdPoly4FT *field_0x68c; /* 0x68C */
-    cIdPoly4FT *field_0x690; /* 0x690 */
-    cIdPoly4FT *field_0x694; /* 0x694 */
-    cIdPoly4FT *field_0x698; /* 0x698 */
-    cIdPoly4FT *field_0x69c; /* 0x69C */
-    cIdPoly4FT *field_0x6a0; /* 0x6A0 */
-    cIdPoly4FT *field_0x6a4; /* 0x6A4 */
-    cIdPoly4FT *field_0x6a8; /* 0x6A8 */
-    cIdPoly4FT *field_0x6ac; /* 0x6AC */
-    cIdPoly4FT *field_0x6b0; /* 0x6B0 */
-    cIdPoly4FT *field_0x6b4; /* 0x6B4 */
-    cIdPoly4FT *field_0x6b8; /* 0x6B8 */
-    cIdObject *field_0x6bc;  /* 0x6BC */
-    cIdObject *field_0x6c0;  /* 0x6C0 */
-    int field_0x6c4;         /* 0x6C4 ? */
-    f32 field_0x6c8;         /* 0x6C8 ? */
-    u8 field_0x6cc[0x4];     /* 0x6CC */
-    f32 field_0x6d0;         /* 0x6D0 */
-    f32 field_0x6d4;         /* 0x6D4 ? */
-    f32 field_0x6d8;         /* 0x6D8 ? */
-    f32 field_0x6dc;         /* 0x6DC ? */
-    f32 field_0x6e0;         /* 0x6E0 ? */
-    u8 field_0x6e4[0xC];     /* 0x6E4 */
-    f32 field_0x6f0;         /* 0x6F0 */
-    f32 field_0x6f4;         /* 0x6F4 ? */
-    f32 field_0x6f8;         /* 0x6F8 ? */
-    f32 field_0x6fc;         /* 0x6FC ? */
-    f32 field_0x700;         /* 0x700 ? */
-    u8 field_0x704[0xC];     /* 0x704 */
-    f32 field_0x710;         /* 0x710 */
-    f32 field_0x714;         /* 0x714 ? */
-    f32 field_0x718;         /* 0x718 ? */
-    f32 field_0x71c;         /* 0x71C ? */
-    f32 field_0x720;         /* 0x720 ? */
-    u8 field_0x724[0xC];     /* 0x724 */
-    f32 field_0x730;         /* 0x730 */
-    int field_0x734;         /* 0x734 ? */
-    f32 field_0x738;         /* 0x738 ? */
-    f32 field_0x73c;         /* 0x73C ? */
-    f32 field_0x740;         /* 0x740 */
-    int field_0x744;         /* 0x744 ? */
-    f32 field_0x748;         /* 0x748 ? */
-    f32 field_0x74c;         /* 0x74C ? */
-    f32 field_0x750;         /* 0x750 */
-    int field_0x754;         /* 0x754 ? */
-    f32 field_0x758;         /* 0x758 ? */
-    f32 field_0x75c;         /* 0x75C ? */
-    int field_0x760;         /* 0x760 ? */
-    int field_0x764;         /* 0x764 ? */
-    int field_0x768;         /* 0x768 */
-    int field_0x76c;         /* 0x76C ? */
+    int step;                   /* 0x530: STEP */
+    u32 moveStep;               /* 0x534: MOVE */
+    cIdPoly4FTM moviePoly;      /* 0x540: GUESS: no function uses it */
+    cIdPoly4FT *poly[POLY_NUM]; /* 0x660: POLY */
+    cIdPoly4F *white;           /* 0x6BC: over the whole screen */
+    cIdPoly4F *black;           /* 0x6C0: over the whole screen */
+    int field_0x6c4;
+    f32 startSpeed;             /* 0x6C8: "press start" gets brighter and darker */
+    VEC startRgba;              /* 0x6D0 */
+    f32 whiteSpeed;             /* 0x6E0 */
+    VEC whiteRgba;              /* 0x6F0 */
+    f32 blackSpeed;             /* 0x700 */
+    VEC blackRgba;              /* 0x710 */
+    f32 wipeSpeed;              /* 0x720 */
+    VEC wipeLeftXywh;           /* 0x730 */
+    VEC wipeXywh;               /* 0x740 */
+    VEC wipeRightXywh;          /* 0x750 */
+    int item;                   /* 0x760: ITEM */
+    int itemOld;                /* 0x764 */
+    int demoNo;                 /* 0x768: in Syu_Movie */
+    u32 frame;                  /* 0x76C */
     /* size 0x770 */
 };
 
