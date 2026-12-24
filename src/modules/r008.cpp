@@ -7,10 +7,6 @@
 #include "cScroll.h"
 #include "cSndSE.h"
 #include "global.h"
-#include "include_asm.h"
-
-/* Lists and buffers of the scenery, the effects and the cockpit are still missing from the headers. */
-INCLUDE_DATA
 
 /* The units and enemies that the events move. */
 enum

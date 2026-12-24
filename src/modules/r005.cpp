@@ -2,12 +2,9 @@
 #include "cEmCtrl.h"
 #include "cEmGroupInfo.h"
 #include "cGame.h"
+#include "cScroll.h"
 #include "global.h"
-#include "include_asm.h"
 #include "main.h"
-
-/* Lists and buffers of the scenery, the effects and the cockpit are still missing from the headers. */
-INCLUDE_DATA
 
 /* The units that the events move. */
 enum

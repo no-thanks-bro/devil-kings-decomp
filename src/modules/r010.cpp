@@ -3,13 +3,10 @@
 #include "cEmCtrl.h"
 #include "cGame.h"
 #include "cPlCtrl.h"
+#include "cScroll.h"
 #include "cScrSet.h"
 #include "cVoice.h"
 #include "global.h"
-#include "include_asm.h"
-
-/* Lists and buffers of the scenery, the effects and the cockpit are still missing from the headers. */
-INCLUDE_DATA
 
 /* The effects of the room. */
 enum

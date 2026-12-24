@@ -63,6 +63,25 @@ public:
     }
 };
 
+class cR001_ITSUKI_APPR1 : public cREvt
+{
+public:
+    virtual void Event_Init()
+    {
+        Scenario->change_StageBGM(41, 90, 180, 1);
+    }
+    virtual void Event_End()
+    {
+        EmCtrl.emDrawMax = 15;
+        Scenario->revive_Dead_or_Alive(5, 1);
+    }
+    virtual void Event_FinalEnd()
+    {
+        pEmGroupInfo->unitDispSet(UNIT_ITSUKI, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_ITSUKI, 1, 1);
+    }
+};
+
 class cR001_ITSUKI_DIE0 : public cREvt
 {
 public:
@@ -96,25 +115,6 @@ public:
     virtual void Event_FinalEnd()
     {
         pEmGroupInfo->Set_MaviWall(7, 0, true);
-    }
-};
-
-class cR001_ITSUKI_APPR1 : public cREvt
-{
-public:
-    virtual void Event_Init()
-    {
-        Scenario->change_StageBGM(41, 90, 180, 1);
-    }
-    virtual void Event_End()
-    {
-        EmCtrl.emDrawMax = 15;
-        Scenario->revive_Dead_or_Alive(5, 1);
-    }
-    virtual void Event_FinalEnd()
-    {
-        pEmGroupInfo->unitDispSet(UNIT_ITSUKI, 1);
-        pEmGroupInfo->unitNaviMapDispSet(UNIT_ITSUKI, 1, 1);
     }
 };
 

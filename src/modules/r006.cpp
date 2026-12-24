@@ -6,12 +6,8 @@
 #include "cScrSet.h"
 #include "em_sub.h"
 #include "global.h"
-#include "include_asm.h"
 #include "main.h"
 #include "sub_draw.h"
-
-/* Lists and buffers of the scenery, the effects and the cockpit are still missing from the headers. */
-INCLUDE_DATA
 
 enum
 {

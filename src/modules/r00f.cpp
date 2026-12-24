@@ -1,17 +1,13 @@
+#include "cScrSet.h"
 #include "r00f.h"
 #include "cEmCtrl.h"
 #include "cEmGroupInfo.h"
 #include "cGame.h"
-#include "cScrSet.h"
 #include "cScroll.h"
 #include "cSndSE.h"
 #include "caplib.h"
 #include "global.h"
-#include "include_asm.h"
 #include "sub.h"
-
-/* Lists and buffers of the scenery, the effects and the cockpit are still missing from the headers. */
-INCLUDE_DATA
 
 /* The units that the events move, and the enemy number of their leader. */
 enum

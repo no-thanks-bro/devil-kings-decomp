@@ -75,9 +75,10 @@ The sound library (CSE) and the memory card library (C) are Capcom's and count.
 - A static object with a constructor (`cVib Vib;`, see `src/cVib.cpp`) makes the compiler write `__static_initialization_and_destruction_0$<unit>`, `_GLOBAL_$I$...` and
   `_GLOBAL_$D$...`: take their three `INCLUDE_ASM` lines out when the definition goes in.
 - Strings such as "D:/muhon/prog/cObj.h" at the start of a file's `.rodata` come from inline functions of the headers. Include `cObj.h`, `cScrSet.h`, `AtariCtrl.h`,
-  `cEmCtrl.h`, `sub_mori.h`, `cBlock.h` in the order of the file's strings. Take `INCLUDE_DATA` out only when the build accepts the file: `try.py --data` does not show inline
-  functions or data that are missing altogether (open: `RoomBase.cpp` lacks 0x240 bytes of `.data`, the rooms three template functions). The enemies' files spell it
-  `cobj.h`: include `cEnemy.h` first, it sets `COBJ_H_NAME`.
+  `cEmCtrl.h`, `sub_mori.h`, `cBlock.h` in the order of the file's strings ("pkrt" = `cRoot.h`, which `cEmCtrl.h` brings). The enemies' files spell it `cobj.h`: include
+  `cEnemy.h` first, it sets `COBJ_H_NAME`; a file with "cObj.h" includes `cObj.h` before it. Take `INCLUDE_DATA` out at the first try: the build says what is missing.
+- Template functions of a complete file: `reserve` of `cObjScroll` = `cScroll.h`, of `cIdObject` = `cIdDrawManager.h`, `fill` of `BlurWork` = `CockpitParts_Counter.h`. They stand in the
+  reverse order of the includes. A table that nothing reads is still in `.data`: the build names the size that is missing.
 - A class with virtual functions: every function written inside of the class goes into the file of its first ordinary virtual function, in the order of the class. So
   only the game's own ones, in the game's order; your own helper is a free inline function. An inline destructor is written out: `virtual ~X() {}`.
 - `inline ...; /* inline, not written yet */`: write the body when you need it. A padding `field_0x..` gets its name in place; `headers.py --merge X` adds what is missing.

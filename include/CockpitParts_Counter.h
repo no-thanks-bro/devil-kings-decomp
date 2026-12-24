@@ -13,11 +13,12 @@ struct BlurWork;
 class cCockpit;
 class cIdPoly4FT;
 
+/* One of the places where the trail of a number has been. */
 struct BlurWork
 {
-    VEC field_0x00; /* 0x000 ? */
-    VEC field_0x10; /* 0x010 ? */
-    /* size 0x20 or more */
+    VEC xywh; /* 0x00: as in PolyData */
+    VEC rot;  /* 0x10: only z is set */
+    /* size 0x20 */
 };
 
 class cCockpit_ComboCounter : public cCockpitParts
@@ -375,6 +376,16 @@ public:
     void hide();
     void drawOn();
     void drawOff();
+    /* GUESS: the whole trail begins where the number is now. */
+    void resetBlur(int time)
+    {
+        BlurWork work;
+
+        blurTime = time;
+        copyVec(work.xywh, field_0x110.xywh);
+        work.rot[2] = field_0x110.rot[2];
+        blur.fill(work);
+    }
 
     cIdObject *field_0x00;             /* 0x000 */
     cCockpit *field_0x04;              /* 0x004 */
@@ -406,8 +417,8 @@ public:
     cIdPoly4FT *field_0x2ec;           /* 0x2EC */
     cIdPoly4FT *field_0x2f0[2];        /* 0x2F0 */
     cIdPoly4FT *field_0x2f8;           /* 0x2F8 */
-    cRingBuffer<BlurWork> field_0x2fc; /* 0x2FC */
-    int field_0x30c;                   /* 0x30C */
+    cRingBuffer<BlurWork> blur;        /* 0x2FC */
+    int blurTime;                      /* 0x30C */
     int field_0x310;                   /* 0x310 */
     u8 field_0x314[0xC];               /* 0x314 */
     /* size 0x320 or more */

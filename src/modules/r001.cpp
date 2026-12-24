@@ -6,12 +6,8 @@
 #include "cScrSet.h"
 #include "cSndSE.h"
 #include "global.h"
-#include "include_asm.h"
 #include "main.h"
 #include "sub.h"
-
-/* Lists and buffers of the scenery, the effects and the cockpit are still missing from the headers. */
-INCLUDE_DATA
 
 /* The units that the events move. */
 enum
@@ -37,6 +33,9 @@ u32 unit_id_tbl[r001::EM_NUM] = {
     19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
     29, 30, 31, 32, 33, 34, 35, 36, 37,
 };
+
+/* GUESS: event flags, one for each enemy that has one. Nothing reads the table. */
+u32 evflag_tbl[9] = { 40, 41, 42, 43, 44, 45, 46, 47, 48 };
 
 void cR001_Ev09_DOOR::Event_End()
 {

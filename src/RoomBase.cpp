@@ -1,4 +1,3 @@
-#include "cObj.h"
 #include "RoomBase.h"
 #include "cCamera.h"
 #include "cEffSys.h"

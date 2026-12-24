@@ -45,6 +45,14 @@ public:
     void ReturnIdObject(cIdObject *object);
     void Trans();
     void SetOT();
+    /* Empties the lists and gives them room for everything that can be lent out. */
+    void InitVector()
+    {
+        drawList.clear();
+        drawList.reserve(max3F + max4F + max4FT + max4G + max4GT);
+        charList.clear();
+        charList.reserve(maxChar);
+    }
 
     vector<cIdObject *> drawList; /* 0x00: everything that is lent out but the characters, which cIdStrManager draws */
     vector<cIdObject *> charList; /* 0x10: GUESS: nothing is ever put into it */

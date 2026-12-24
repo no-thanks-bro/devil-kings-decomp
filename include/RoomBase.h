@@ -1,8 +1,10 @@
 #ifndef ROOMBASE_H
 #define ROOMBASE_H
 
+#include "cObj.h"
 #include "cADX.h"
 #include "cEmGroupInfo.h"
+#include "cIdDrawManager.h"
 #include "cPl.h"
 
 /* An event of a room: a short scene with its own camera. Every room derives its own ones. */

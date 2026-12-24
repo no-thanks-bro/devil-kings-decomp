@@ -6,10 +6,6 @@
 #include "cScrSet.h"
 #include "cSndSE.h"
 #include "global.h"
-#include "include_asm.h"
-
-/* Lists and buffers of the scenery, the effects and the cockpit are still missing from the headers. */
-INCLUDE_DATA
 
 /* Who speaks the messages of this room. A message is left out when the player is its speaker. */
 enum

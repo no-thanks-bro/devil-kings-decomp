@@ -1,15 +1,11 @@
+#include "cScrSet.h"
 #include "r012.h"
 #include "caplib.h"
 #include "cEmGroupInfo.h"
 #include "cGame.h"
-#include "cScrSet.h"
 #include "cScroll.h"
 #include "global.h"
-#include "include_asm.h"
 #include "sub.h"
-
-/* reserve() of the lists of cObjScroll and cIdObject and fill() of the ring of BlurWork: the inline functions that call them are still missing from the headers. */
-INCLUDE_DATA
 
 /* The units that the events move. */
 enum
