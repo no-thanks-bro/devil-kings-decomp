@@ -1,8 +1,9 @@
-/* 55%, 425 instructions, the game 429. Beginning, first loop and the packets behind the second loop are right.
+/* 57%, 425 instructions, the game 429. Beginning, first loop and the packets behind the second loop are right.
    Stuck: in the second loop the game copies TEX0 twice (`daddu t1,a2` behind the load, `daddu s4,a2` before the inner loop), and
    the value that lives over the calls is the copy; ours keeps the first one, which then takes s2 and moves all registers.
-   Excluded: signed and unsigned locals, one or three variables, sceGsTex0 bit fields in a local (no copies, 419 instructions).
-   Next idea: an inline function of the header that takes TEX0 by value (one per field). */
+   Excluded: signed and unsigned locals, one or three variables, sceGsTex0 bit fields in a local (no copies, 419 instructions),
+   inline functions that take TEX0 by value or by reference.
+   Next idea: what keeps gcse.c from replacing the copy: the first variable is set anew before the first use of the copy. */
 /* Registers the textures of a file from Vinfo[no] on and makes a chain of its packets that the drawing chain can call.
    mode: 1 = a texture loads its palette when it is used; flag 1 = make the chain again. */
 void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u32 mode, int flag)
@@ -16,6 +17,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
     u32 clutNow = clutNo;
     u32 clutTotal = 0;
     u32 i;
+    QWORD *gif;
     VRAM_INFO *info;
     u64 tex0;
 
@@ -114,7 +116,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
             image->w[1] += base;
             image->w[2] = VIF_FLUSH;
             image->w[3] = VIF_DIRECT | (u16)image->w[0];
-            QWORD *gif = (QWORD *)image->w[1] + 1;
+            gif = (QWORD *)image->w[1] + 1;
             copyVec(&first->bitblt, gif);
             gif->w[1] += addr;
             image++;
@@ -139,7 +141,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
             clut->w[1] += base;
             clut->w[2] = VIF_FLUSH;
             clut->w[3] = VIF_DIRECT | (u16)clut->w[0];
-            QWORD *gif = (QWORD *)clut->w[1] + 1;
+            gif = (QWORD *)clut->w[1] + 1;
             *(u16 *)&gif->w[1] = Get_clut_addr(kind, clutNo + i);
             clut++;
         }
