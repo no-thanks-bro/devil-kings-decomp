@@ -13,7 +13,7 @@ public:
     virtual void EmPl_Only_Initialize();
     virtual int cPl05_Keyck_ryuha0_0();
     virtual int cPl05_Keyck_ryuha0_1();
-    virtual void cPl05_Keyck_ryuha0_2();
+    virtual int cPl05_Keyck_ryuha0_2();
     virtual int cPl05_Keyck_ryuha1_0();
     virtual int cPl05_Keyck_ryuha3_0();
     virtual void pl_kaihi_move();

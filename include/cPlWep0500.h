@@ -23,8 +23,8 @@ public:
         rno2 = 0;
     }
 
-    int field_0xb80;     /* 0xB80 */
-    int field_0xb84;     /* 0xB84 */
+    int effTime;         /* 0xB80: frames, for the sparks */
+    int effOn;           /* 0xB84: the effects of the weapon are there, not those of an event */
     u8 field_0xb88[0x8]; /* 0xB88 */
     /* size 0xB90 */
 };

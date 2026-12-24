@@ -41,6 +41,7 @@ enum PL_STATUS
     PL_STATUS_4000 = 0x4000,
     PL_STATUS_RYUHA = 0x8000,
     PL_STATUS_SP_COMBO = 0x10000, /* GUESS */
+    PL_STATUS_NO_FLINCH = 0x20000, /* GUESS: a blow does not stop it, but takes half as much again */
     PL_STATUS_KAIHI = 0x80000,    /* it gets out of the way */
     PL_STATUS_R_ATK_SEQ = 0x100000, /* GUESS: the same for the other one */
     PL_STATUS_200000 = 0x200000,  /* GUESS: a blow pulls it near or lets it fly */
@@ -78,6 +79,7 @@ enum PL_FLAG
     PLFLG_SP_COMBO = 0x1,  /* GUESS */
     PLFLG_GROUND = 0x2,    /* it stands on the ground, or sits on a horse */
     PLFLG_NO_RYUHA = 0x4,
+    PLFLG_CAMERA = 0x8,    /* a scene of the camera for one of its styles runs */
     PLFLG_KABE = 0x10,     /* GUESS: a wall is in its way */
     PLFLG_OBA_HIT = 0x20,  /* another body pushes it */
     PLFLG_KYOUKA = 0x40,   /* GUESS: more critical blows */
@@ -204,7 +206,10 @@ enum PL_SEQ
     PL_SEQ_CLOTH_RESET = 0x80000, /* the cloth begins anew */
     PL_SEQ_CANCEL_HIGH = 0x100000,
     PL_SEQ_NO_BUTTON = 0x200000,
-    PL_SEQ_EFF = 0x1000000 /* the moment for an effect or a sound of the motion */
+    PL_SEQ_EFF = 0x1000000, /* the moment for an effect or a sound of the motion */
+    PL_SEQ_EFF_2 = 0x2000000, /* more of them */
+    PL_SEQ_EFF_3 = 0x4000000,
+    PL_SEQ_WEP_HIDE = 0x8000000 /* GUESS: the weapon is not to be seen */
 };
 
 /* The motions that all players have. A light attack has two for each step: the blow and the way back. */
@@ -981,8 +986,8 @@ public:
     PL_CAMERA_FILE *plCamera;            /* 0x7F4 */
     s16 timer;                           /* 0x7F8: for the steps of r0_move() */
     s16 timer2;                          /* 0x7FA */
-    s16 dmComboTimer;                    /* 0x7FC: frames until a repeated blow hits again */
-    s16 tameSeTime;                      /* 0x7FE: frames until the sound of gathering strength comes again */
+    s16 timer3;                          /* 0x7FC: in the damage steps: frames until a repeated blow hits again */
+    s16 timer4;                          /* 0x7FE: mostly frames until a sound comes again */
     _PLAYER_SKILL plSkillWork[21];       /* 0x800 */
     u8 field_0xc44[0x4];
     _PLAYER_SKILL *plSkill;              /* 0xC48 ? */

@@ -13,8 +13,8 @@ Pattern, complete with data: `src/modules/cPl00.cpp`, `cPlWep0000.cpp`, `cEPl00.
 ## Includes of a file
 
 - `#include "cObj.h"` **first** (else the file says "cobj.h"), then its own header, `cScrSet.h`, `AtariCtrl.h`, `cEmCtrl.h`. These five strings are in every file here.
-- cPlNN also `cIdDrawManager.h` (`reserve` of cIdObject). **Not** `cRoom.h` or anything that brings `cCockpit.h`: that adds `fill` of BlurWork, which only cPl11 and cPl13 have. cPl15 has one more `reserve`.
-- cEPl00: `cIdDrawManager.h`, `cRoom.h`, `cScroll.h`. Of the cEPl files only 00 and 14 have `fill`: leave `cRoom.h` out of the others.
+- cPlNN also `cIdDrawManager.h` (`reserve` of cIdObject). **Not** `cCockpit.h`: that adds `fill` of BlurWork, which only cPl09, cPl11, cPl13 and cPl15 have. `cRoom.h` and `cGame.h` do not bring it any more: a file that uses the cockpit includes `cCockpit.h` itself. cPl15 has one more `reserve`.
+- cEPl00: `cIdDrawManager.h`, `cCockpit.h`, `cRoom.h`, `cScroll.h`. Of the cEPl files only 00 and 14 have `fill`: leave `cCockpit.h` out of the others.
 - Some weapons have `fill` too (0905, 1505), others `isStepOverFw` (1005, 1300, 1500): `newunit.py` lists what a file must have.
 
 ## What a player replaces (virtual functions of cPl)
@@ -43,7 +43,7 @@ Pattern, complete with data: `src/modules/cPl00.cpp`, `cPlWep0000.cpp`, `cEPl00.
 
 cPlWep1600 is the weapon of 16 to 20: one file for ten modules.
 
-**Done: 00, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change).
+**Done: 00, 05, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change).
 A second pattern: `cPl16.cpp` (attacks by the number of the motion, a table of frames in the function), `cPlWep1600.cpp` (one weapon for several players:
 tables of places on the stack, trails by player), `cEPl16.cpp` (the short form; it needs `cIdDrawManager.h` and `cScroll.h`).
 
@@ -55,6 +55,10 @@ tables of places on the stack, trails by player), `cEPl16.cpp` (the short form; 
 - `r1_hAttackJump` of 10: from cPl00 with effect 0x405 in place of 0x301 (99.2%, only this number differs). Of 05: from cPl17 (89%) without `plStatus |= PL_STATUS_08` at the top and the
   `PL_STATUS_SP_COMBO` at the end; `set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_H)` in case 3, `timer++` in case 5.
 - `r1_lAttack` of 13: cPl18 (76%), its effect hangs on `attackStep == 4` and on `FLOOR_WATER`.
+
+**From cPl05** (`src/modules/cPl05.cpp`): `r1_lAttackJump` of 10 (all of it); `r1_l2AttackBack` of 04 to 09 11 13 (`pl_to_normal();`); a style whose button is held (`holdState`, `holdTime`,
+`cPlNN_Keyck_ryuhaN_M` = `(padBit & get_RyuhaBatton(N)) != 0`); a scene of the camera for a style (`PLFLG_CAMERA`, `plCameraReq`, `resetEvtCam`); a row of blows on the ground made by hand (`ryuha3`);
+a super combo that lasts (`r1_spPrepare`, `plCk`); effects of the weapon that an event exchanges (`cPlWep0500::plWepCk`).
 
 ## A step
 
@@ -86,6 +90,11 @@ tables of places on the stack, trails by player), `cEPl16.cpp` (the short form; 
 - Weapons: one row of the places that strike is `setAttackTbl(this, no, partsNo, range, x, y, z)` of `cPlWep.h`, written out again in each `if` and `case`.
   `hitNum = 1` stands last in `Initialize`. In `attack()` both counters are set to 0 at the top of the function and again in their loops.
 
+- An effect at the ground in front (`GetPosYStEdAttr`, 20 before him): `r1_lAttack` and `r1_hAttackJump` of cPl05, also in 16 to 20.
+- A `Keyck` function that ends without a value in the game is `int` all the same: the caller loads the virtual table into `$v1`, and nothing goes from the body into the slot of the first branch.
+- The type of the counter: down to 0 with `bgez` = `int i`, with `andi 0xFFFF` = `u16 i`. `x == 0` instead of `!x` for one bit (`xori` tells).
+- `ld` of a member of 4 bytes with `andi`: two tests of single bits joined by `&&`.
+
 ## Data
 
 In front of the functions: `ATK_PARAM atkParam[]`, then `s16 atkParamNo[CPL_ATK_TYPE_MAX][8]` (row = `CPL_ATK_TYPE`, column = step, value = index into the first); all zero is written `= {0}` and stays in `.data`.
@@ -96,3 +105,18 @@ In front of the functions: `ATK_PARAM atkParam[]`, then `s16 atkParamNo[CPL_ATK_
 - In its styles `plStatus |= PL_STATUS_RYUHA;` (or `SP_COMBO`) stands before `setAttackType()`, and so do `rno2 = 1;` before `attackStep = 1;` (styles 2, 3). `timer <= 0 || timer2 <= 0` first, the loop again in the `else`.
 - A key test `sltu v0,zero,v0` is `if (padBit & X) return 1; return 0;`, not `!= 0`.
 - `r1_l2AttackBack` is only `pl_to_normal();`. The number 0x7FC (`dmComboTimer`) and 0x7FE (`tameSeTime`) count the effects of its bow here.
+
+## Next: cPl10 (read, nothing written yet)
+
+Order: cPl10, then cPlWep1000, cPlWep1005, cEPl10; `newunit.py` has not been run for them. After it cPl13. The order of the functions is that of `include/cPl10.h`.
+Members of cPl that are now called by what they are: `timer3` (0x7FC, was `dmComboTimer`), `timer4` (0x7FE, was `tameSeTime`): counters for any step.
+
+- Copies: `r0_init`, `Release`, `r1_lAttackBack` (cPl16), `r1_lAttackJump` (cPl05), `r1_hAttackJump` (cPl00, effect 0x405). `r1_lAttack`: cPl00, but when `attackStep >= 8` at frame 23
+  effect 0x405 on `FLOOR_WATER`, else 0x404; this stands in front of `u32 seq`, `checkPadChangeAction`, and `set_wepAtkAdj` is last.
+- `CreateWeapon`: the two weapons as in cPl00, also `wepNo = 0` / `1`; then, if one of the two `ryuhaNo` is 4, five more of `EmCtrl.CreateEm(0x2FA)` into `plWep[2..6]`: `zanzouOn = 0; wepNo = 0; hide = i;`.
+- `Initialize`: `scale` 1.06 for all three, `defaultWepNum = 2`; the loops over the flags are `u16`, the ones over kinds and sounds count up with `sltiu` (`u32`).
+- The styles 0 to 5 and `ryuha1..3` read `seqFlag` and call `checkPadChangeAction(&seq)` once, behind the `switch`.
+- `ryuha1` sucks life (`hpAdd(50)`, `set_SpStatData_1(4, 0.0f)` in front, `sui_end_flag` = it still goes on); `drain_eff_set`: `timer2 %= 4`, at 0 effect 0x408 on `plWep[1]`.
+- `ryuha2` throws from both weapons: `TOBI_ATTACK_DATA`, `Tobi_Standby(0x3D7, this, 0)`, `Tobi_Control`, `Tobi_Shot2(tobiNo, data, NULL, 0 or 1, NULL)`; frames 33 to 37 and 27 to 31.
+- `ryuha3`: `timer3` = which of the four motions (160 + it), `timer2` = how often the button was hit; `hyaku_eff_set` goes through a table on the stack {motion, frame, effect, s16 part (-1 = `worldMat`)} up to a negative motion.
+- `seqFreeChk`: bits 0x2000000 / 0x4000000 are the feet, 0x40000000 the effect of the weapons; `AttrWepEffSet/Del(bit)`: effect 0x488 for `wepKind` 2, 0x490 for 4, bit 4 = in an event (kind 5, group 1).

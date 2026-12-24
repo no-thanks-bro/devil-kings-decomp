@@ -1,6 +1,7 @@
 #include "r00d.h"
 #include "caplib.h"
 #include "cEffSys.h"
+#include "cCockpit.h"
 #include "cGame.h"
 #include "cPlCtrl.h"
 #include "cScrSet.h"

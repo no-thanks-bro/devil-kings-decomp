@@ -2,6 +2,7 @@
 #include "r00f.h"
 #include "cEmCtrl.h"
 #include "cEmGroupInfo.h"
+#include "cCockpit.h"
 #include "cGame.h"
 #include "cScroll.h"
 #include "cSndSE.h"

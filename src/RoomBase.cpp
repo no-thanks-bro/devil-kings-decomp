@@ -4,6 +4,7 @@
 #include "cEmCtrl.h"
 #include "cEvent.h"
 #include "cFilter.h"
+#include "cCockpit.h"
 #include "cGame.h"
 #include "cMemory.h"
 #include "cPlCtrl.h"

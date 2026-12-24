@@ -1,6 +1,7 @@
 #include "r002.h"
 #include "cEmCtrl.h"
 #include "cEmGroupInfo.h"
+#include "cCockpit.h"
 #include "cGame.h"
 #include "cScrSet.h"
 #include "global.h"

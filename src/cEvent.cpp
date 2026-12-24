@@ -7,6 +7,7 @@
 #include "cEmCtrl.h"
 #include "cEmGroupInfo.h"
 #include "cEmWep.h"
+#include "cCockpit.h"
 #include "cGame.h"
 #include "cMemory.h"
 #include "cPartsMangager.h"

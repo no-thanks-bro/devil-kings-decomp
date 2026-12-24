@@ -18,33 +18,33 @@ public:
     virtual void r1_l2Attack();
     virtual void r1_l2AttackBack();
     virtual void r1_lAttackJump();
-    virtual void r1_hAttackJump(); /* return type ? */
-    virtual void r1_Attack_ryuha0(); /* return type ? */
+    virtual void r1_hAttackJump();
+    virtual void r1_Attack_ryuha0();
     virtual int cPl05_Keyck_ryuha0_0();
     virtual int cPl05_Keyck_ryuha0_1();
-    virtual void cPl05_Keyck_ryuha0_2();
-    virtual void r1_Attack_ryuha1(); /* return type ? */
+    virtual int cPl05_Keyck_ryuha0_2();
+    virtual void r1_Attack_ryuha1();
     virtual int cPl05_Keyck_ryuha1_0();
-    virtual void r1_Attack_ryuha2(); /* return type ? */
-    virtual void r1_Attack_ryuha3(); /* return type ? */
+    virtual void r1_Attack_ryuha2();
+    virtual void r1_Attack_ryuha3();
     virtual int cPl05_Keyck_ryuha3_0();
-    virtual void r1_Attack_ryuha4(); /* return type ? */
-    virtual void r1_Attack_ryuha5(); /* return type ? */
-    virtual void r1_Attack_ryuha6(); /* return type ? */
-    virtual void r1_Attack_ryuha7(); /* return type ? */
-    virtual void r1_Attack_ryuha8(); /* return type ? */
-    virtual void r1_Attack_ryuha9(); /* return type ? */
-    virtual void r1_spPrepare(); /* return type ? */
+    virtual void r1_Attack_ryuha4();
+    virtual void r1_Attack_ryuha5();
+    virtual void r1_Attack_ryuha6();
+    virtual void r1_Attack_ryuha7();
+    virtual void r1_Attack_ryuha8();
+    virtual void r1_Attack_ryuha9();
+    virtual void r1_spPrepare();
     virtual void r1_spCombo();
     virtual void plCk();
 
-    f32 field_0x16f0;     /* 0x16F0 */
-    s16 field_0x16f4;     /* 0x16F4 */
-    s16 field_0x16f6;     /* 0x16F6 ? */
-    int field_0x16f8;     /* 0x16F8 */
-    f32 field_0x16fc;     /* 0x16FC */
-    int field_0x1700;     /* 0x1700 ? */
-    f32 field_0x1704;     /* 0x1704 ? */
+    f32 ryuhaSpeed;       /* 0x16F0: how fast the motion of the style goes; it gets faster */
+    s16 holdState;        /* 0x16F4: whether the button of the style is still held */
+    s16 holdTime;         /* 0x16F6: for how many frames */
+    int spTime;           /* 0x16F8: frames until the super combo ends */
+    f32 spLightPower;     /* 0x16FC: the light around him while it lasts */
+    u32 shotNum;          /* 0x1700: GUESS: how many shots of the second attack are asked for */
+    f32 shotAng;          /* 0x1704: GUESS; nothing reads it */
     u8 field_0x1708[0x8]; /* 0x1708 */
     /* size 0x1710 */
 };

@@ -99,6 +99,7 @@
 #include "cEmGroupInfo.h"
 #include "cEmWep.h"
 #include "cEffSys.h"
+#include "cCockpit.h"
 #include "cGame.h"
 #include "cMemory.h"
 #include "cObjLoad.h"

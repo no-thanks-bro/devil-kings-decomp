@@ -2,6 +2,7 @@
 #include "r012.h"
 #include "caplib.h"
 #include "cEmGroupInfo.h"
+#include "cCockpit.h"
 #include "cGame.h"
 #include "cScroll.h"
 #include "global.h"

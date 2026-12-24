@@ -7,6 +7,7 @@
 #include "cEmBase.h"
 #include "cEmCtrl.h"
 #include "cEmWep.h"
+#include "cCockpit.h"
 #include "cGame.h"
 #include "cObjLoad.h"
 #include "cPlWep.h"

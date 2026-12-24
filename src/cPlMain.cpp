@@ -344,7 +344,7 @@ void cPl::Dm_ck()
             rate = spStat1;
         if (spStatFlag & 2)
             rate *= 0.5f;
-        if (plStatus & 0x20000)
+        if (plStatus & PL_STATUS_NO_FLINCH)
             rate *= 1.5f;
         if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL)
             rate *= EmCtrl.criticalDmRate;
@@ -399,8 +399,8 @@ void cPl::Dm_ck()
     if (equipFlag & PL_EQUIPFLG_40)
         up *= 3;
     addSuperComboGaugeNum += up;
-    if (plFlag & 8) {
-        plFlag &= ~8;
+    if (plFlag & PLFLG_CAMERA) {
+        plFlag &= ~PLFLG_CAMERA;
         resetEvtCam();
     }
     if (check_EmPl()) {
@@ -556,7 +556,7 @@ void cPl::Dm_ck()
         return;
     }
     plPiyoCk();
-    if (!check_EmPl() && (plStatus & 0x20000)) {
+    if (!check_EmPl() && (plStatus & PL_STATUS_NO_FLINCH)) {
         if (emflg & EMFLG_DIE_EVENT) {
             hp = 0;
             emflg &= ~EMFLG_DIE_EVENT;

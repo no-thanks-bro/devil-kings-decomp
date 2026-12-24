@@ -896,8 +896,8 @@ void cPl07::r1_Attack_ryuha4()
         motion.setMotion(motionPtr, MOT_RYUHA4_LOOP, NULL, 0, sequencePtr, MOT_RYUHA4_LOOP, 0.0f, 10.0f, _Motion::FLAG_LOOP);
         timer = 6;
         timer2 = 0;
-        dmComboTimer = 0;
-        tameSeTime = 0;
+        timer3 = 0;
+        timer4 = 0;
         speedY = 0.0f;
         gravity = 0.0f;
         effect_sys.emi_set(EFF_RYUHA4_HAND_L, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
@@ -914,7 +914,7 @@ void cPl07::r1_Attack_ryuha4()
                     rno2++;
                 } else {
                     timer2 = 0;
-                    dmComboTimer = 0;
+                    timer3 = 0;
                     effect_sys.emi_set(EFF_RYUHA4_HAND_L, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
                     effect_sys.emi_set(EFF_RYUHA4_FOREARM, NULL, NULL, getPartsPtr(PARTS_FOREARM_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
                 }
@@ -928,13 +928,13 @@ void cPl07::r1_Attack_ryuha4()
                     data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
                     set_plAtkWork(&data.atk, 20.0f, (CPL_ATK_TYPE)nowAttackType, 1, 7);
                     TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
-                    TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, dmComboTimer, NULL);
+                    TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, timer3, NULL);
                 }
                 tobiNo = TOBI_NONE;
-                dmComboTimer++;
-                if (tameSeTime == 0) {
+                timer3++;
+                if (timer4 == 0) {
                     plSeReq3D(PL_SE_BANK_PL, 38, pos);
-                    tameSeTime = 1;
+                    timer4 = 1;
                 }
                 plSeReq3D(PL_SE_BANK_USERYUHA, 2, pos);
             }

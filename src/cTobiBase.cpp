@@ -98,7 +98,7 @@ int cTobiBase::Move()
                     timer = 5;
                     effect_sys.emi_set(EFF_ARROW_TAME, NULL, NULL, (MTX *)this, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 }
-                if (dynamic_cast<cPl *>(owner)->tameSeTime) {
+                if (dynamic_cast<cPl *>(owner)->timer4) {
                     effTimer %= 4;
                     if (effTimer == 0)
                         effect_sys.emi_set(EFF_ARROW_FULL, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,

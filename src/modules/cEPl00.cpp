@@ -3,6 +3,7 @@
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cEmCtrl.h"
+#include "cCockpit.h"
 #include "cGame.h"
 #include "cIdDrawManager.h"
 #include "cRoom.h"

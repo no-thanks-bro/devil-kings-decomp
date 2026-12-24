@@ -1,11 +1,12 @@
 #ifndef CROOM_H
 #define CROOM_H
 
-#include "cCockpit.h"
 #include "cIdBase.h"
 #include "eArmyId.h"
 #include "types.h"
 #include "vec.h"
+
+class cCockpit;
 
 /* A battle from the first loading to its end. */
 class cRoom : public cIdBase

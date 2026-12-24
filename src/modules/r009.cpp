@@ -1,5 +1,6 @@
 #include "r009.h"
 #include "cEmCtrl.h"
+#include "cCockpit.h"
 #include "cGame.h"
 #include "cPlCtrl.h"
 #include "cScroll.h"

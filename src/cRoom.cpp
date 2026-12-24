@@ -2,6 +2,7 @@
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cRoot.h"
+#include "cCockpit.h"
 #include "cRoom.h"
 #include "cObjLoad.h"
 
@@ -52,7 +53,6 @@ int RoomEnemyArmyTbl[] = {
 #include "cADX.h"
 #include "cBlockRoot.h"
 #include "cCamera.h"
-#include "cCockpit.h"
 #include "cComboRewardCtrl.h"
 #include "cDLLManager.h"
 #include "cEffSys.h"

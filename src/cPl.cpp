@@ -1244,9 +1244,9 @@ void cPl::r1_lDamage()
         dmMove[2] = dmZmove;
         rno2 = 1;
         if (dmComboAdd)
-            dmComboTimer = 0;
+            timer3 = 0;
     case 1:
-        if (dmComboAdd && ++dmComboTimer > 10) {
+        if (dmComboAdd && ++timer3 > 10) {
             int parts = GameRnd() & 3;
             switch (parts) {
             case 0:
@@ -1569,9 +1569,9 @@ void cPl::r1_DownDamage()
         dmMove[2] = dmZmove;
         timer = 0;
         if (dmComboAdd)
-            dmComboTimer = 0;
+            timer3 = 0;
     case 1:
-        if (dmComboAdd && ++dmComboTimer > 10) {
+        if (dmComboAdd && ++timer3 > 10) {
             int parts = GameRnd() & 3;
             switch (parts) {
             case 0:
@@ -2294,7 +2294,7 @@ void cPl::r1_Tame()
                     plWep[i]->wepFlag |= cPlWep::WEP_FLAG_RESET_MOVE;
             }
         }
-        tameSeTime = 0;
+        timer4 = 0;
     case 1:
         plStatus |= PL_STATUS_FREE;
         if (!motStopTimer) {
@@ -2304,8 +2304,8 @@ void cPl::r1_Tame()
             if (get_PlId() == 16)
                 effect_sys.emi_set(EFF_TAME_16, NULL, NULL, partsMat(plWep[0]->getPartsPtr(0)), plWep[0], 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 2, 2);
-            if (--tameSeTime <= 0) {
-                tameSeTime = 27;
+            if (--timer4 <= 0) {
+                timer4 = 27;
                 plSeReq3D(PL_SE_BANK_PLCOM, 0xBD, pos);
             }
         }

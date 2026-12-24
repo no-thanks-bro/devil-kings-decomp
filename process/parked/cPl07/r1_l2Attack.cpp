@@ -36,8 +36,8 @@ void cPl07::r1_l2Attack()
         motion.setMotion(motionPtr, MOT_CHARGE_LOOP, NULL, 0, sequencePtr, MOT_CHARGE_LOOP, 0.0f, 10.0f, _Motion::FLAG_LOOP);
         timer = 0;
         timer2 = 0;
-        dmComboTimer = 0;
-        tameSeTime = 0;
+        timer3 = 0;
+        timer4 = 0;
     case 4: {
         if (chargeEnd || cPl07_Keyck_ryuha0_0() != 1) {
             chargeEnd = 1;
@@ -57,9 +57,9 @@ void cPl07::r1_l2Attack()
         if (chargeLevel != level) {
             chargeLevel = level;
             if (chargeLevel != 2)
-                dmComboTimer = 0;
+                timer3 = 0;
             else
-                tameSeTime = 1;
+                timer4 = 1;
             effect_sys.emi_set(EFF_CHARGE_UP, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
             plSeReq3D(PL_SE_BANK_PL, 81, pos);
         }
@@ -78,15 +78,15 @@ void cPl07::r1_l2Attack()
                     effect_sys.emi_set(EFF_CHARGE, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
                 timer2++;
                 if (chargeLevel == 0) {
-                    dmComboTimer %= 5;
-                    if (dmComboTimer == 0)
+                    timer3 %= 5;
+                    if (timer3 == 0)
                         effect_sys.emi_set(EFF_CHARGE_0, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
                 } else {
-                    dmComboTimer %= 4;
-                    if (dmComboTimer == 0)
+                    timer3 %= 4;
+                    if (timer3 == 0)
                         effect_sys.emi_set(EFF_CHARGE_1, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
                 }
-                dmComboTimer++;
+                timer3++;
             }
         }
         break;
