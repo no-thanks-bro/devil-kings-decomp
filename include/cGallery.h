@@ -5,26 +5,130 @@
 #include "cIdBase.h"
 #include "cIdObject.h"
 #include "cIdStrManager.h"
+#include "vec.h"
 
+class cIdPoly4F;
 class cIdPoly4FT;
 
 /* Movies and music that were seen and heard. */
 class cGallery : public cIdBase
 {
 public:
+    /* routine_0 */
     enum GALLERY_R0
     {
-        GALLERY_R0_0
+        R0_INIT = 0,
+        R0_MAIN = 1,
+        R0_RELEASE = 2
     };
 
+    /* routine_1: which screen */
     enum GALLERY_R1
     {
-        GALLERY_R1_0
+        R1_DEFAULT = 0, /* the menu */
+        R1_PROFILE = 1,
+        R1_MOVIE = 2,
+        R1_MUSIC = 3,
+        R1_STAGE = 4,
+        R1_EXIT = 5,
+        R1_NONE = 6
     };
 
+    /* routine_2: each screen counts its own steps */
     enum GALLERY_R2
     {
-        GALLERY_R2_0
+        DEFAULT_INIT = 0,
+        DEFAULT_MAIN = 1,
+        DEFAULT_DECIDE = 2, /* the chosen line folds up */
+        DEFAULT_NEXT = 3,
+        DEFAULT_FADE_IN = 4,
+        DEFAULT_EXIT = 15,
+
+        PROFILE_INIT = 0,
+        PROFILE_START = 1,
+        PROFILE_MAIN = 2,
+        PROFILE_CHARA = 3, /* illustrations and voices of one character */
+        PROFILE_EXTRA = 4, /* the same of the last row, which has only illustrations */
+        PROFILE_TO_ILLUST = 5,
+        PROFILE_ILLUST_INIT = 6,
+        PROFILE_ILLUST = 7,
+        PROFILE_ILLUST_END = 8,
+        PROFILE_LOAD = 9,
+        PROFILE_LOAD_WAIT = 10,
+        PROFILE_FADE_IN = 11,
+        PROFILE_ILLUST_FADE_IN = 12,
+        PROFILE_UNLOAD = 13,
+        PROFILE_RELEASE = 14,
+        PROFILE_EXIT = 15,
+
+        MOVIE_INIT = 0,
+        MOVIE_START = 1,
+        MOVIE_MAIN = 2,
+        MOVIE_PLAY = 3,
+        MOVIE_WAIT = 4,
+        MOVIE_FADE_IN = 5,
+        MOVIE_RESTART = 6,
+        MOVIE_EXIT = 15,
+
+        MUSIC_INIT = 0,
+        MUSIC_START = 1,
+        MUSIC_MAIN = 2,
+        MUSIC_STOP = 3,
+        MUSIC_WAIT = 4,
+        MUSIC_PLAY = 5,
+        MUSIC_FADE_IN = 6,
+        MUSIC_EXIT = 15,
+
+        STAGE_INIT = 0,
+        STAGE_START = 1,
+        STAGE_MAIN = 2,
+        STAGE_TO_TEXT = 3,
+        STAGE_LOAD = 4,
+        STAGE_TEXT_INIT = 5,
+        STAGE_TEXT = 6,
+        STAGE_TEXT_END = 7,
+        STAGE_FADE_IN = 8,
+        STAGE_TEXT_FADE_IN = 9,
+        STAGE_RELEASE = 10,
+        STAGE_EXIT = 15,
+
+        RELEASE_INIT = 0,
+        RELEASE_TEXTURE = 1,
+        RELEASE_FILE = 2,
+        RELEASE_FADE_OUT = 6,
+        RELEASE_END = 15
+    };
+
+    /* pad */
+    enum JOY
+    {
+        JOY_LEFT = 1 << 0,
+        JOY_RIGHT = 1 << 1,
+        JOY_UP = 1 << 2,
+        JOY_DOWN = 1 << 3,
+        JOY_STOP = 1 << 4, /* square */
+        JOY_OK = 1 << 5,
+        JOY_CANCEL = 1 << 7,
+        JOY_START = 1 << 8
+    };
+
+    enum
+    {
+        POLY_MAX = 64,
+        ROW_MAX = 8,     /* rows of a list on the screen */
+        CHARA_MAX = 22,
+        CHARA_EXTRA = 21, /* the last row of the profiles */
+        ILLUST_MAX = 4,
+        JOY_REPEAT_TIME = 9,
+        BGM_NONE = 0x19A6
+    };
+
+    /* An illustration: two pictures side by side. */
+    struct ILLUST
+    {
+        u16 kind;  /* 0x0: 0 = there is none, else CHARA_ILLUST_DATA::ILLUST::kind */
+        u16 left;  /* 0x2: in poly */
+        u16 right; /* 0x4 */
     };
 
     cGallery();
@@ -71,7 +175,7 @@ public:
     int stop_BGM(u32);
     void set_BlackOut();
     int move_BlackOut();
-    void reset_BlackOut(); /* return type ? */
+    void reset_BlackOut();
     void set_BlackIn();
     int move_BlackIn();
     int get_VoiceId(s8);
@@ -92,134 +196,72 @@ public:
     int CheckMusicGallery(u32);
     int CheckClearEveryone();
     int CheckClearPL(u32);
-    inline int check_Joy(u16); /* inline, not written yet */
-    void change_routine_2(GALLERY_R2 a) { field_0x538 = a; }
-    void change_routine_1(GALLERY_R1 a)
+    int check_Joy(u16 mask) { return (pad & mask) != 0; }
+    void change_routine_2(GALLERY_R2 no) { routine_2 = no; }
+    void change_routine_1(GALLERY_R1 no)
     {
-        field_0x534 = a;
-        field_0x538 = 0;
+        routine_1 = no;
+        routine_2 = 0;
     }
-    void change_routine_0(GALLERY_R0 a)
+    void change_routine_0(GALLERY_R0 no)
     {
-        field_0x530 = a;
-        field_0x534 = 0;
-        field_0x538 = 0;
+        routine_0 = no;
+        routine_1 = 0;
+        routine_2 = 0;
     }
 
-    int field_0x530;                 /* 0x530 */
-    int field_0x534;                 /* 0x534 */
-    int field_0x538;                 /* 0x538 */
-    int field_0x53c;                 /* 0x53C */
-    u8 field_0x540;                  /* 0x540 */
-    s8 field_0x541;                  /* 0x541 */
-    s8 field_0x542;                  /* 0x542 ? */
-    s8 field_0x543;                  /* 0x543 ? */
-    s8 field_0x544;                  /* 0x544 ? */
-    s8 field_0x545;                  /* 0x545 */
-    u8 field_0x546;                  /* 0x546 */
-    u8 field_0x547;                  /* 0x547 ? */
-    u8 field_0x548;                  /* 0x548 */
-    u8 field_0x549;                  /* 0x549 ? */
-    s8 field_0x54a;                  /* 0x54A ? */
-    s8 field_0x54b;                  /* 0x54B ? */
-    s8 field_0x54c;                  /* 0x54C */
-    u8 field_0x54d[0x1];             /* 0x54D */
-    u8 field_0x54e;                  /* 0x54E ? */
-    u8 field_0x54f;                  /* 0x54F ? */
-    u16 field_0x550;                 /* 0x550 */
-    u16 field_0x552;                 /* 0x552 */
-    u16 field_0x554;                 /* 0x554 */
-    s16 field_0x556;                 /* 0x556 ? */
-    int field_0x558;                 /* 0x558 ? */
-    int field_0x55c;                 /* 0x55C */
-    f32 field_0x560;                 /* 0x560 */
-    int field_0x564;                 /* 0x564 */
-    int field_0x568;                 /* 0x568 */
-    int field_0x56c;                 /* 0x56C */
-    int field_0x570;                 /* 0x570 */
-    int field_0x574;                 /* 0x574 */
-    int field_0x578;                 /* 0x578 */
-    int field_0x57c;                 /* 0x57C ? */
-    u16 field_0x580;                 /* 0x580 */
-    u16 field_0x582;                 /* 0x582 */
-    u16 field_0x584;                 /* 0x584 */
-    u16 field_0x586;                 /* 0x586 ? */
-    u16 field_0x588;                 /* 0x588 ? */
-    u16 field_0x58a;                 /* 0x58A ? */
-    u16 field_0x58c;                 /* 0x58C ? */
-    u16 field_0x58e;                 /* 0x58E ? */
-    u16 field_0x590;                 /* 0x590 */
-    u16 field_0x592;                 /* 0x592 ? */
-    u16 field_0x594;                 /* 0x594 ? */
-    u16 field_0x596;                 /* 0x596 */
-    cLoadID field_0x598;             /* 0x598 */
-    cAsyncLoadRTManager field_0x73c; /* 0x73C */
-    u8 field_0xa84[0xC];             /* 0xA84 */
-    PolyData field_0xa90;            /* 0xA90 */
-    s8 field_0xb20;                  /* 0xB20 */
-    s8 field_0xb21[7];               /* 0xB21 */
-    s8 field_0xb28;                  /* 0xB28 */
-    s8 field_0xb29;                  /* 0xB29 ? */
-    s8 field_0xb2a;                  /* 0xB2A ? */
-    s8 field_0xb2b;                  /* 0xB2B */
-    s8 field_0xb2c;                  /* 0xB2C */
-    u8 field_0xb2d[0x1B];            /* 0xB2D */
-    int field_0xb48;                 /* 0xB48 */
-    u8 field_0xb4c[0x4];             /* 0xB4C */
-    f32 field_0xb50;                 /* 0xB50 */
-    f32 field_0xb54;                 /* 0xB54 */
-    f32 field_0xb58;                 /* 0xB58 */
-    cIdPoly4FT *field_0xb5c;         /* 0xB5C */
-    cIdPoly4FT *field_0xb60;         /* 0xB60 */
-    cIdObject *field_0xb64;          /* 0xB64 */
-    cIdObject *field_0xb68;          /* 0xB68 ? */
-    cIdObject *field_0xb6c;          /* 0xB6C ? */
-    cIdObject *field_0xb70;          /* 0xB70 ? */
-    cIdObject *field_0xb74[4];       /* 0xB74 ? */
-    cIdObject *field_0xb84;          /* 0xB84 */
-    cIdObject *field_0xb88;          /* 0xB88 */
-    cIdObject *field_0xb8c;          /* 0xB8C ? */
-    cIdObject *field_0xb90;          /* 0xB90 */
-    cIdPoly4FT *field_0xb94;         /* 0xB94 */
-    cIdPoly4FT *field_0xb98;         /* 0xB98 */
-    cIdObject *field_0xb9c;          /* 0xB9C ? */
-    cIdObject *field_0xba0;          /* 0xBA0 ? */
-    cIdPoly4FT *field_0xba4;         /* 0xBA4 */
-    cIdPoly4FT *field_0xba8;         /* 0xBA8 ? */
-    cIdPoly4FT *field_0xbac;         /* 0xBAC */
-    u8 field_0xbb0[0x4];             /* 0xBB0 */
-    cIdPoly4FT *field_0xbb4[4];      /* 0xBB4 ? */
-    cIdObject *field_0xbc4;          /* 0xBC4 */
-    cIdObject *field_0xbc8;          /* 0xBC8 */
-    cIdObject *field_0xbcc;          /* 0xBCC */
-    cIdObject *field_0xbd0;          /* 0xBD0 */
-    cIdObject *field_0xbd4;          /* 0xBD4 */
-    cIdObject *field_0xbd8;          /* 0xBD8 */
-    cIdPoly4FT *field_0xbdc;         /* 0xBDC */
-    cIdPoly4FT *field_0xbe0;         /* 0xBE0 */
-    cIdPoly4FT *field_0xbe4;         /* 0xBE4 */
-    cIdObject *field_0xbe8;          /* 0xBE8 */
-    cIdObject *field_0xbec;          /* 0xBEC */
-    cIdObject *field_0xbf0;          /* 0xBF0 */
-    cIdObject *field_0xbf4;          /* 0xBF4 */
-    cIdObject *field_0xbf8;          /* 0xBF8 ? */
-    cIdObject *field_0xbfc;          /* 0xBFC ? */
-    cIdObject *field_0xc00;          /* 0xC00 ? */
-    cIdObject *field_0xc04;          /* 0xC04 ? */
-    u8 field_0xc08[0x10];            /* 0xC08 */
-    cIdPoly4FT *field_0xc18;         /* 0xC18 */
-    cIdObject *field_0xc1c;          /* 0xC1C ? */
-    cIdPoly4FT *field_0xc20;         /* 0xC20 ? */
-    cIdObject *field_0xc24;          /* 0xC24 */
-    cIdObject *field_0xc28;          /* 0xC28 ? */
-    u8 field_0xc2c[0x30];            /* 0xC2C */
-    cIdObject *field_0xc5c;          /* 0xC5C */
-    f32 field_0xc60;                 /* 0xC60 */
-    u8 field_0xc64[0xC];             /* 0xC64 */
-    f32 field_0xc70;                 /* 0xC70 */
-    int field_0xc74;                 /* 0xC74 ? */
-    int field_0xc78;                 /* 0xC78 ? */
-    f32 field_0xc7c;                 /* 0xC7C */
+    int routine_0;                 /* 0x530: GALLERY_R0 */
+    int routine_1;                 /* 0x534: GALLERY_R1 */
+    int routine_2;                 /* 0x538: GALLERY_R2 */
+    int routine_1_old;             /* 0x53C: the screen that release() leaves */
+    u8 isMsgLoaded;                /* 0x540: the texts and the textures of loadManager are there */
+    s8 isEnd;                      /* 0x541 */
+    s8 menuNo;                     /* 0x542: the line of the menu */
+    s8 cursor;                     /* 0x543: the row of a list */
+    s8 partNo;                     /* 0x544: in a profile: 0 and 1 the illustrations, 2 and 3 the voices */
+    s8 partNoOld;                  /* 0x545 */
+    u8 loadStep;                   /* 0x546 */
+    u8 isExtra;                    /* 0x547: the row CHARA_EXTRA is chosen */
+    u8 isBgmRequest;               /* 0x548: the music of the menu is to begin */
+    u8 isBackFromIllust;           /* 0x549 */
+    s8 voiceNo;                    /* 0x54A */
+    s8 repeatNum;                  /* 0x54B: how long a button is held, up to 3 */
+    s8 musicNo;                    /* 0x54C: the row that plays, -1 = none */
+    u16 pad;                       /* 0x54E: JOY */
+    u16 repeatTimer;               /* 0x550 */
+    u16 cursorTimer;               /* 0x552 */
+    u16 effectTimer;               /* 0x554 */
+    s16 arrowTimer;                /* 0x556: frames until the arrows are dark again */
+    int loadNo;                    /* 0x558 */
+    u32 bgmNo;                     /* 0x55C */
+    f32 barStep;                   /* 0x560: how far the bar moves for one row */
+    int timer;                     /* 0x564 */
+    int voiceKind;                 /* 0x568: 0 = playVoice(), 1 = playVoiceID() */
+    int voiceCharaNo;              /* 0x56C */
+    u32 voiceFileNo;               /* 0x570 */
+    u32 page;                      /* 0x574: of the text, 8 lines each */
+    u32 pageLast;                  /* 0x578 */
+    int illustNum;                 /* 0x57C */
+    ILLUST illust[ILLUST_MAX];     /* 0x580 */
+    cLoadID loadId;                /* 0x598 */
+    cAsyncLoadRTManager loadManager; /* 0x73C */
+    PolyData stagePoly;            /* 0xA90 */
+    s8 rowNo[ROW_MAX];             /* 0xB20: what the rows on the screen show */
+    s8 illustStep;                 /* 0xB28: 1 = the illustrations move */
+    s8 foldStep;                   /* 0xB29 */
+    s8 alphaStep;                  /* 0xB2A */
+    s8 isIllustMove;               /* 0xB2B */
+    s8 loadOrder[CHARA_MAX];       /* 0xB2C */
+    u8 field_0xb42[0x6];           /* 0xB42 */
+    int count;                     /* 0xB48 */
+    u8 field_0xb4c[0x4];           /* 0xB4C */
+    f32 illustSpeed;               /* 0xB50 */
+    f32 fadeSpeed;                 /* 0xB54 */
+    f32 alphaSpeed;                /* 0xB58 */
+    cIdPoly4FT *poly[POLY_MAX];    /* 0xB5C */
+    cIdPoly4F *fadePoly;           /* 0xC5C: covers the screen */
+    VEC xywhKeep;                  /* 0xC60: a picture before it moved */
+    VEC fadeRgba;                  /* 0xC70 */
     /* size 0xC80 */
 };
 

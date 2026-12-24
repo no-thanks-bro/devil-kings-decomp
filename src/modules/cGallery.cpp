@@ -1,0 +1,1995 @@
+/* The gallery: the profiles of the characters with their illustrations and voices, the movies, the music, the stages. */
+#include "cGallery.h"
+#include "cObj.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "MovePolygon.h"
+#include "cADX.h"
+#include "cGame.h"
+#include "cIdDrawManager.h"
+#include "cIdPoly4F.h"
+#include "cIdPoly4FT.h"
+#include "cMovie.h"
+#include "cSndSE.h"
+#include "cVoice.h"
+#include "cVram.h"
+#include "global.h"
+#include "libpad.h"
+#include "main_sub.h"
+#include "pad.h"
+#include "include_asm.h"
+
+/* Numbers of files, sounds and textures */
+enum
+{
+    FILE_MENU_ID = 0x133,
+    FILE_PROFILE_ID = 0x135,
+    FILE_MOVIE_ID = 0x137,
+    FILE_MUSIC_ID = 0x139,
+    FILE_STAGE_ID = 0x13B,
+    FILE_ILLUST_ID = 0x13D,
+    FILE_CHARA_MSG = 0x517,
+    FILE_CHARA_REPLACE = 0x518,
+    FILE_CHARA_FONT = 0x519,
+    FILE_CHARA_ASCII = 0x51A,
+    FILE_CHARA_TEX_0 = 0x51B,
+    FILE_CHARA_TEX_1 = 0x51C,
+    TEX_FACE_FIRST = 0x30A,
+    TEX_FACE_LAST = 0x31F,
+    TEX_ILLUST_0 = 0x328,
+    TEX_ILLUST_1 = 0x329,
+    TEX_ILLUST_2 = 0x32A,
+    TEX_ILLUST_3 = 0x32B,
+    BGM_GALLERY = 3,
+    SE_CURSOR = 0,
+    SE_CANCEL = 2,
+    SE_OK = 4,
+    SE_NG = 10
+};
+
+/* The places of the textures in grIdStrManager */
+enum
+{
+    TEXTURE_FACE = 6, /* the first one of the characters */
+    TEXTURE_STAGE = 15
+};
+
+enum
+{
+    MENU_MAX = 3,
+    MOVIE_MAX = 29,
+    MUSIC_MAX = 35,
+    STAGE_MAX = 13,
+    VOICE_MAX = 20,
+    TITLE_NONE = 30, /* the picture of a title that is not known yet */
+    FACE_NONE = 23,
+    PAGE_LINES = 8,
+    PART_ILLUST_MAX = 2 /* partNo: behind it are the voices */
+};
+
+/* The pictures of the menu */
+enum
+{
+    MENU_POLY_LINE = 6,
+    MENU_POLY_LINE_ON = 10,
+    MENU_POLY_LIGHT = 14,
+    MENU_POLY_CURSOR = 18,
+    MENU_POLY_MAX = 21
+};
+
+/* The same pictures of all lists */
+enum
+{
+    LIST_POLY_UP = 10,
+    LIST_POLY_DOWN = 11,
+    LIST_POLY_BAR_BACK = 12, /* GUESS */
+    LIST_POLY_BAR = 13
+};
+
+/* The pictures of the profiles */
+enum
+{
+    PROFILE_POLY_NO_1 = 14,
+    PROFILE_POLY_NO_10 = 15,
+    PROFILE_POLY_ILLUST_0 = 16,
+    PROFILE_POLY_ILLUST_1 = 17,
+    PROFILE_POLY_ROW = 18,
+    PROFILE_POLY_VOICE = 26, /* four pictures */
+    PROFILE_POLY_VOICE_LEFT = 30,
+    PROFILE_POLY_VOICE_RIGHT = 31,
+    PROFILE_POLY_VOICE_NO_10 = 32,
+    PROFILE_POLY_VOICE_NO_1 = 33,
+    PROFILE_POLY_EXTRA = 34, /* four pictures */
+    PROFILE_POLY_EXTRA_FRAME = 38, /* four of them, one for each illustration */
+    PROFILE_POLY_VOICE_FRAME = 42,
+    PROFILE_POLY_CURSOR = 49,
+    PROFILE_POLY_ONE = 50, /* for who has only one illustration */
+    PROFILE_POLY_ONE_FRAME = 51,
+    PROFILE_POLY_NORMAL = 34,
+    PROFILE_POLY_MAX = 53
+};
+
+/* The pictures of the illustrations */
+enum
+{
+    ILLUST_POLY_LEFT = 4,
+    ILLUST_POLY_RIGHT = 5,
+    ILLUST_POLY_NUM_BACK = 18, /* GUESS */
+    ILLUST_POLY_NUM = 19,
+    ILLUST_POLY_NO = 20,
+    ILLUST_POLY_MAX = 21
+};
+
+enum
+{
+    MOVIE_POLY_ROW = 14,
+    MOVIE_POLY_MAX = 23
+};
+
+enum
+{
+    MUSIC_POLY_ROW = 14,
+    MUSIC_POLY_NO_10 = 31,
+    MUSIC_POLY_NO_1 = 39,
+    MUSIC_POLY_EFFECT = 47, /* a copy of each row that grows while its music plays */
+    MUSIC_POLY_EFFECT_NOW = MUSIC_POLY_EFFECT + 1, /* the one of the chosen row, which is larger */
+    MUSIC_POLY_MAX = 55
+};
+
+enum
+{
+    STAGE_POLY_ROW = 14,
+    STAGE_POLY_AREA = 22,
+    STAGE_POLY_TEXT = 31, /* from here on the screen with the text */
+    STAGE_POLY_TITLE = 34,
+    STAGE_POLY_MAX = 36
+};
+
+/* For change_pos(): goes on without an end */
+#define POS_NO_END -10000.0f
+
+struct CHARA_ILLUST_DATA
+{
+    struct ILLUST
+    {
+        u32 kind; /* 0x0: 1 to 3: which pictures show it, 0 = none */
+        u32 tex;  /* 0x4 */
+    };
+
+    int num;                               /* 0x00 */
+    ILLUST illust[cGallery::ILLUST_MAX]; /* 0x04 */
+};
+
+struct CHARA_VOICE_DATA
+{
+    int kind; /* 0x0: 0 = playVoice(), 1 = playVoiceID() */
+    u32 no;   /* 0x4 */
+};
+
+/* The files for cMsgManager */
+struct STAGE_MSG_DATA
+{
+    u32 msgFile;     /* 0x00 */
+    u32 replaceFile; /* 0x04 */
+    u32 fontFile;    /* 0x08 */
+    u32 asciiFile;   /* 0x0C */
+    u32 tex[5];      /* 0x10 */
+};
+
+/* The rows of the profiles: which character each one shows */
+int chara_list[cGallery::CHARA_MAX] = {
+    2, 0, 1, 14, 3, 4, 5, 8, 6, 7, 10,
+    12, 9, 11, 13, 15, 16, 17, 18, 19, 20, 21
+};
+
+CHARA_ILLUST_DATA chara_Illust_tbl[cGallery::CHARA_MAX] = {
+    { 2, { { 1, 0x32A }, { 1, 0x32B }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 2, 0x32C }, { 1, 0x32D }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 1, 0x32E }, { 1, 0x32F }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 1, { { 1, 0x330 }, { 1, 0x328 }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 1, 0x331 }, { 1, 0x332 }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 1, 0x333 }, { 1, 0x334 }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 2, 0x335 }, { 1, 0x336 }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 1, 0x337 }, { 3, 0x338 }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 1, 0x339 }, { 3, 0x33A }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 2, 0x33B }, { 1, 0x33C }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 1, 0x33D }, { 1, 0x33E }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 2, 0x33F }, { 1, 0x340 }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 1, { { 1, 0x341 }, { 1, 0x328 }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 1, 0x342 }, { 1, 0x343 }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 1, 0x344 }, { 1, 0x345 }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 1, 0x328 }, { 2, 0x329 }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 1, { { 2, 0x346 }, { 1, 0x328 }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 1, 0x347 }, { 1, 0x348 }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 1, { { 1, 0x349 }, { 1, 0x328 }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 2, { { 2, 0x34A }, { 3, 0x34B }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 1, { { 1, 0x34C }, { 1, 0x328 }, { 0, 0x328 }, { 0, 0x328 } } },
+    { 4, { { 1, 0x34D }, { 1, 0x34E }, { 2, 0x34F }, { 3, 0x350 } } }
+};
+
+/* The textures of the faces */
+int RealTime_Tex_tbl[cGallery::CHARA_MAX] = {
+    0x30A, 0x30B, 0x30C, 0x30D, 0x30E, 0x30F, 0x310, 0x311, 0x312, 0x313, 0x314,
+    0x315, 0x316, 0x317, 0x318, 0x319, 0x31A, 0x31B, 0x31C, 0x31D, 0x31E, 0x31F
+};
+
+s8 chara_VoiceNum_tbl[cGallery::CHARA_MAX] = {
+    20, 20, 20, 20, 20, 20, 20, 20, 20, 10, 20,
+    10, 6, 10, 20, 10, 10, 10, 10, 10, 10, 0
+};
+
+CHARA_VOICE_DATA chara_Voice_No[cGallery::CHARA_MAX - 1][VOICE_MAX] = {
+    {
+        { 1, 0x00 }, { 0, 0x3A }, { 0, 0x4F }, { 0, 0x03 }, { 0, 0x04 },
+        { 0, 0x61 }, { 0, 0x50 }, { 0, 0x2E }, { 0, 0x2B }, { 0, 0x2F },
+        { 0, 0x53 }, { 0, 0x02 }, { 0, 0x6C }, { 0, 0x0A }, { 0, 0x0D },
+        { 0, 0x0F }, { 0, 0x33 }, { 0, 0x6F }, { 0, 0x69 }, { 0, 0x36 }
+    },
+    {
+        { 1, 0x00 }, { 1, 0x02 }, { 1, 0x01 }, { 0, 0x01 }, { 0, 0x03 },
+        { 0, 0x04 }, { 0, 0x27 }, { 0, 0x2A }, { 0, 0x2B }, { 0, 0x30 },
+        { 0, 0x31 }, { 0, 0x18 }, { 0, 0x2D }, { 0, 0x63 }, { 0, 0x51 },
+        { 0, 0x16 }, { 0, 0x84 }, { 0, 0x65 }, { 0, 0x35 }, { 0, 0x60 }
+    },
+    {
+        { 1, 0x00 }, { 0, 0x00 }, { 0, 0x03 }, { 0, 0x04 }, { 0, 0x2E },
+        { 0, 0x2F }, { 0, 0x60 }, { 0, 0x61 }, { 0, 0x26 }, { 0, 0x3B },
+        { 0, 0x1C }, { 0, 0x1D }, { 0, 0x1E }, { 0, 0x33 }, { 0, 0x4D },
+        { 0, 0x85 }, { 0, 0x86 }, { 0, 0x16 }, { 0, 0x82 }, { 0, 0x36 }
+    },
+    {
+        { 1, 0x00 }, { 1, 0x02 }, { 1, 0x03 }, { 0, 0x00 }, { 0, 0x01 },
+        { 0, 0x32 }, { 0, 0x09 }, { 0, 0x2B }, { 0, 0x13 }, { 0, 0x19 },
+        { 0, 0x37 }, { 0, 0x7E }, { 0, 0x1C }, { 0, 0x2F }, { 0, 0x27 },
+        { 0, 0x24 }, { 0, 0x16 }, { 0, 0x7C }, { 0, 0x34 }, { 0, 0x36 }
+    },
+    {
+        { 1, 0x00 }, { 1, 0x02 }, { 1, 0x01 }, { 0, 0x01 }, { 0, 0x02 },
+        { 0, 0x18 }, { 0, 0x19 }, { 0, 0x1D }, { 0, 0x1E }, { 0, 0x24 },
+        { 0, 0x2D }, { 0, 0x09 }, { 0, 0x10 }, { 0, 0x82 }, { 0, 0x4E },
+        { 0, 0x2F }, { 0, 0x54 }, { 0, 0x7F }, { 0, 0x34 }, { 0, 0x36 }
+    },
+    {
+        { 1, 0x00 }, { 1, 0x01 }, { 1, 0x02 }, { 0, 0x5F }, { 0, 0x75 },
+        { 0, 0x05 }, { 0, 0x09 }, { 0, 0x00 }, { 0, 0x19 }, { 0, 0x02 },
+        { 0, 0x1D }, { 0, 0x0D }, { 0, 0x01 }, { 0, 0x73 }, { 0, 0x72 },
+        { 0, 0x11 }, { 0, 0x61 }, { 0, 0x52 }, { 0, 0x16 }, { 0, 0x36 }
+    },
+    {
+        { 1, 0x00 }, { 1, 0x02 }, { 1, 0x01 }, { 0, 0x02 }, { 0, 0x15 },
+        { 0, 0x33 }, { 0, 0x2B }, { 0, 0x2D }, { 0, 0x82 }, { 0, 0x11 },
+        { 0, 0x09 }, { 0, 0x26 }, { 0, 0x25 }, { 0, 0x50 }, { 0, 0x51 },
+        { 0, 0x16 }, { 0, 0x7C }, { 0, 0x7D }, { 0, 0x7E }, { 0, 0x36 }
+    },
+    {
+        { 1, 0x00 }, { 1, 0x01 }, { 1, 0x02 }, { 0, 0x02 }, { 0, 0x26 },
+        { 0, 0x25 }, { 0, 0x2A }, { 0, 0x2E }, { 0, 0x1C }, { 0, 0x24 },
+        { 0, 0x05 }, { 0, 0x66 }, { 0, 0x0C }, { 0, 0x51 }, { 0, 0x0E },
+        { 0, 0x53 }, { 0, 0x60 }, { 0, 0x35 }, { 0, 0x33 }, { 0, 0x36 }
+    },
+    {
+        { 1, 0x00 }, { 1, 0x01 }, { 0, 0x07 }, { 0, 0x02 }, { 0, 0x2D },
+        { 0, 0x18 }, { 0, 0x19 }, { 0, 0x61 }, { 0, 0x5F }, { 0, 0x33 },
+        { 0, 0x0F }, { 0, 0x54 }, { 0, 0x27 }, { 0, 0x28 }, { 0, 0x3B },
+        { 0, 0x3A }, { 0, 0x22 }, { 0, 0x34 }, { 0, 0x79 }, { 0, 0x36 }
+    },
+    {
+        { 0, 0x01 }, { 0, 0x1C }, { 0, 0x1E }, { 0, 0x1F }, { 0, 0x54 },
+        { 0, 0x67 }, { 0, 0x5F }, { 0, 0x24 }, { 0, 0x25 }, { 0, 0x27 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }
+    },
+    {
+        { 1, 0x00 }, { 1, 0x01 }, { 1, 0x02 }, { 0, 0x05 }, { 0, 0x1C },
+        { 0, 0x1D }, { 0, 0x66 }, { 0, 0x4D }, { 0, 0x52 }, { 0, 0x2C },
+        { 0, 0x60 }, { 0, 0x32 }, { 0, 0x24 }, { 0, 0x19 }, { 0, 0x51 },
+        { 0, 0x3A }, { 0, 0x3B }, { 0, 0x16 }, { 0, 0x67 }, { 0, 0x36 }
+    },
+    {
+        { 1, 0x00 }, { 1, 0x02 }, { 0, 0x02 }, { 0, 0x2F }, { 0, 0x19 },
+        { 0, 0x00 }, { 0, 0x25 }, { 0, 0x26 }, { 0, 0x1C }, { 0, 0x1E },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }
+    },
+    {
+        { 0, 0x00 }, { 0, 0x01 }, { 0, 0x02 }, { 0, 0x05 }, { 0, 0x06 },
+        { 0, 0x07 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }
+    },
+    {
+        { 1, 0x00 }, { 1, 0x02 }, { 1, 0x01 }, { 0, 0x22 }, { 0, 0x23 },
+        { 0, 0x18 }, { 0, 0x19 }, { 0, 0x1C }, { 0, 0x16 }, { 0, 0x26 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }
+    },
+    {
+        { 1, 0x00 }, { 1, 0x01 }, { 1, 0x02 }, { 0, 0x05 }, { 0, 0x2A },
+        { 0, 0x00 }, { 0, 0x02 }, { 0, 0x60 }, { 0, 0x1D }, { 0, 0x24 },
+        { 0, 0x25 }, { 0, 0x77 }, { 0, 0x2D }, { 0, 0x2F }, { 0, 0x75 },
+        { 0, 0x1F }, { 0, 0x2C }, { 0, 0x35 }, { 0, 0x2B }, { 0, 0x36 }
+    },
+    {
+        { 1, 0x00 }, { 1, 0x01 }, { 1, 0x02 }, { 0, 0x70 }, { 0, 0x2E },
+        { 0, 0x00 }, { 0, 0x01 }, { 0, 0x24 }, { 0, 0x25 }, { 0, 0x35 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }
+    },
+    {
+        { 0, 0x14 }, { 0, 0x15 }, { 0, 0x16 }, { 0, 0x18 }, { 0, 0x19 },
+        { 0, 0x36 }, { 0, 0x33 }, { 0, 0x34 }, { 0, 0x05 }, { 0, 0x00 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }
+    },
+    {
+        { 0, 0x14 }, { 0, 0x0C }, { 0, 0x20 }, { 0, 0x15 }, { 0, 0x0B },
+        { 0, 0x11 }, { 0, 0x00 }, { 0, 0x04 }, { 0, 0x03 }, { 0, 0x22 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }
+    },
+    {
+        { 0, 0x14 }, { 0, 0x2A }, { 0, 0x32 }, { 0, 0x19 }, { 0, 0x35 },
+        { 0, 0x1E }, { 0, 0x49 }, { 0, 0x4C }, { 0, 0x04 }, { 0, 0x1F },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }
+    },
+    {
+        { 0, 0x14 }, { 0, 0x15 }, { 0, 0x02 }, { 0, 0x34 }, { 0, 0x12 },
+        { 0, 0x19 }, { 0, 0x03 }, { 0, 0x04 }, { 0, 0x06 }, { 0, 0x00 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }
+    },
+    {
+        { 0, 0x15 }, { 0, 0x16 }, { 0, 0x17 }, { 0, 0x02 }, { 0, 0x2A },
+        { 0, 0x1A }, { 0, 0x05 }, { 0, 0x06 }, { 0, 0x28 }, { 0, 0x1B },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 },
+        { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }, { 0, 0x00 }
+    }
+};
+
+/* The rows of the music: files of cADX */
+int music_tbl[MUSIC_MAX] = {
+    4, 3, 2, 6, 30, 27, 37, 15, 33, 16, 18, 24,
+    25, 11, 28, 14, 12, 13, 31, 17, 19, 20, 22, 23,
+    26, 36, 42, 40, 48, 41, 45, 46, 47, 49, 51
+};
+
+int stage_tex_tbl[STAGE_MAX] = {
+    0x300, 0x2FD, 0x306, 0x308, 0x302, 0x307, 0x304, 0x2FE, 0x301, 0x303, 0x305, 0x309, 0x2FF
+};
+
+/* The texts about the stages */
+STAGE_MSG_DATA stage_bun_tbl[STAGE_MAX] = {
+    { 0x4D2, 0x4D3, 0x4D4, 0x4D5, { 0x4D6, 0x4D7,
+        cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } },
+    { 0x4DD, 0x4DE, 0x4DF, 0x4E0, { 0x4E1, cMsgManager::FILE_NONE,
+        cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } },
+    { 0x4E2, 0x4E3, 0x4E4, 0x4E5, { 0x4E6, 0x4E7,
+        cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } },
+    { 0x4E8, 0x4E9, 0x4EA, 0x4EB, { 0x4EC, cMsgManager::FILE_NONE,
+        cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } },
+    { 0x4ED, 0x4EE, 0x4EF, 0x4F0, { 0x4F1, 0x4F2,
+        cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } },
+    { 0x4F3, 0x4F4, 0x4F5, 0x4F6, { 0x4F7, cMsgManager::FILE_NONE,
+        cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } },
+    { 0x4F8, 0x4F9, 0x4FA, 0x4FB, { 0x4FC, cMsgManager::FILE_NONE,
+        cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } },
+    { 0x4FD, 0x4FE, 0x4FF, 0x500, { 0x501, cMsgManager::FILE_NONE,
+        cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } },
+    { 0x502, 0x503, 0x504, 0x505, { 0x506, cMsgManager::FILE_NONE,
+        cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } },
+    { 0x507, 0x508, 0x509, 0x50A, { 0x50B, 0x50C,
+        cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } },
+    { 0x512, 0x513, 0x514, 0x515, { 0x516, cMsgManager::FILE_NONE,
+        cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } },
+    { 0x50D, 0x50E, 0x50F, 0x510, { 0x511, cMsgManager::FILE_NONE,
+        cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } },
+    { 0x4D8, 0x4D9, 0x4DA, 0x4DB, { 0x4DC, cMsgManager::FILE_NONE,
+        cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } }
+};
+
+static s8 faceNum; /* load_RealTimeTexture_2(): how many are loaded */
+MovePolygon MPoly;
+
+cGallery::cGallery() : routine_0(R0_INIT)
+{
+}
+
+cGallery::~cGallery()
+{
+    release();
+}
+
+int cGallery::execute()
+{
+    int end = 0;
+
+    switch (routine_0) {
+    case R0_INIT:
+        init();
+        break;
+    case R0_MAIN:
+        main();
+        break;
+    case R0_RELEASE:
+        release();
+        if (isEnd == 1)
+            end = 1;
+        else
+            end = 0;
+        break;
+    }
+    return end;
+}
+
+void cGallery::init()
+{
+    commonInit();
+    Sys.work = Sys.workNow;
+    Set_bg_mode(1, 0, 0, 0);
+    routine_0 = R0_MAIN;
+    for (u32 i = 0; i < POLY_MAX; i++) {
+        poly[i] = NULL;
+        poly[i] = grIdDrawManager->ReqIdPoly4FT();
+        poly[i]->DrawOff();
+    }
+    fadePoly = NULL;
+    fadePoly = grIdDrawManager->ReqIdPoly4F();
+    VEC xywh = { 0.0f, 0.0f, 512.0f, 448.0f };
+    fadePoly->set_XYWH(xywh, NULL, NULL, 2, 0, 0);
+    fadePoly->DrawOff();
+    cVram_work.initIDMap();
+    texManager.clear();
+    bgmNo = BGM_GALLERY;
+    musicNo = -1;
+    isBgmRequest = 1;
+    routine_1_old = R1_NONE;
+    menuNo = 0;
+    isEnd = 0;
+    isMsgLoaded = 0;
+}
+
+void cGallery::main()
+{
+    commonMove();
+    move();
+}
+
+INCLUDE_ASM(release__8cGallery);
+
+void cGallery::toRelease()
+{
+    if (!fadePoly->IsDraw())
+        set_BlackOut();
+    routine_1_old = routine_1;
+    if (ck_PlayingVoice())
+        stop_Voice();
+    stop_BGM(23);
+    routine_0 = R0_RELEASE;
+    routine_2 = RELEASE_INIT;
+}
+
+void cGallery::move()
+{
+    get_Joy();
+    switch (routine_1) {
+    case R1_DEFAULT:
+        Gallery_Default();
+        break;
+    case R1_PROFILE:
+        Gallery_Profile();
+        break;
+    case R1_MOVIE:
+        Gallery_Movie();
+        break;
+    case R1_MUSIC:
+        Gallery_Music();
+        break;
+    case R1_STAGE:
+        Gallery_Stage();
+        break;
+    case R1_EXIT:
+        routine_0 = R0_RELEASE;
+        Game.set_routine_1_next(cGame::R1_TITLE);
+        Game.setTitleR1(10);
+        break;
+    }
+}
+
+void cGallery::get_Joy()
+{
+    pad = 0;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_UP, cPadCheck::TIMING_HOLD))
+        pad |= JOY_UP;
+    else if (PadCheck.checkPad(cPadCheck::BUTTON_DOWN, cPadCheck::TIMING_HOLD))
+        pad |= JOY_DOWN;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_RIGHT, cPadCheck::TIMING_HOLD))
+        pad |= JOY_RIGHT;
+    else if (PadCheck.checkPad(cPadCheck::BUTTON_LEFT, cPadCheck::TIMING_HOLD))
+        pad |= JOY_LEFT;
+    if (pad) {
+        if (repeatTimer) {
+            repeatTimer--;
+            pad = 0;
+        } else {
+            repeatTimer = JOY_REPEAT_TIME;
+            if (repeatNum < 3)
+                repeatNum++;
+        }
+    } else {
+        repeatTimer = 0;
+        repeatNum = 0;
+    }
+    if (PadCheck.checkPad(cPadCheck::BUTTON_CANCEL, cPadCheck::TIMING_PUSH))
+        pad |= JOY_CANCEL;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_MENU_LEFT, cPadCheck::TIMING_PUSH))
+        pad |= JOY_STOP;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_OK, cPadCheck::TIMING_PUSH))
+        pad |= JOY_OK;
+    if (Sys.pad[PAD_1].trg & SCE_PADstart)
+        pad |= JOY_START;
+}
+
+void cGallery::set_JoyTime()
+{
+    repeatTimer = JOY_REPEAT_TIME;
+    repeatNum = 0;
+}
+
+void cGallery::Gallery_Default()
+{
+    int isMoved = 0;
+    s8 old = 0;
+
+    switch (routine_2) {
+    case DEFAULT_INIT: {
+        cLoadID menuId;
+        cVram_work.initIDMap();
+        texManager.clear();
+        if (menuId.load(FILE_MENU_ID)) {
+            texManager.init(menuId.getTexHeader()->num);
+            menuId.settingTexManager(&texManager, true);
+            for (u32 i = 0; i < MENU_POLY_MAX; i++) {
+                poly[i]->setParent(NULL);
+                poly[i]->SetTexManager(&texManager);
+                poly[i]->setPoly(&menuId.getPolyDataID(i)->poly);
+                poly[i]->DrawOff();
+            }
+        }
+        menuId.unload();
+    }
+        for (u32 i = 0; i < MENU_POLY_LINE; i++)
+            poly[i]->DrawOn();
+        for (u32 i = 0; i < MENU_MAX; i++) {
+            if (menuNo == i) {
+                poly[i + MENU_POLY_LINE_ON]->DrawOn();
+                poly[menuNo + MENU_POLY_CURSOR]->DrawOn();
+                MPoly.set_Poly(poly[menuNo + MENU_POLY_CURSOR]);
+                poly[menuNo + MENU_POLY_LIGHT]->DrawOn();
+            } else {
+                poly[i + MENU_POLY_LINE]->DrawOn();
+            }
+        }
+        alphaSpeed = 1.0f;
+        set_BlackIn();
+        if (isBgmRequest) {
+            start_BGM(bgmNo, 1);
+            isBgmRequest = 0;
+        }
+        routine_2 = DEFAULT_FADE_IN;
+    case DEFAULT_FADE_IN:
+        if (move_BlackIn())
+            routine_2 = DEFAULT_MAIN;
+        break;
+    case DEFAULT_MAIN:
+        if (check_Joy(JOY_UP)) {
+            if (check_CursolStop(-1)) {
+                old = menuNo;
+                menuNo--;
+                if (menuNo < 0)
+                    menuNo = MENU_MAX - 1;
+                isMoved = 1;
+            }
+        } else if (check_Joy(JOY_DOWN)) {
+            if (check_CursolStop(-1)) {
+                old = menuNo;
+                menuNo++;
+                if (menuNo >= MENU_MAX)
+                    menuNo = 0;
+                isMoved = 1;
+            }
+        }
+        if (isMoved) {
+            poly[old + MENU_POLY_LINE]->DrawOn();
+            poly[old + MENU_POLY_LINE_ON]->DrawOff();
+            poly[old + MENU_POLY_CURSOR]->DrawOff();
+            poly[old + MENU_POLY_LIGHT]->DrawOff();
+            poly[menuNo + MENU_POLY_LINE]->DrawOff();
+            poly[menuNo + MENU_POLY_LINE_ON]->DrawOn();
+            poly[menuNo + MENU_POLY_CURSOR]->DrawOn();
+            MPoly.set_Poly(poly[menuNo + MENU_POLY_CURSOR]);
+            poly[menuNo + MENU_POLY_LIGHT]->DrawOn();
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+        } else if (check_Joy(JOY_OK)) {
+            routine_2 = DEFAULT_DECIDE;
+            set_BlackOut();
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+            set_JoyTime();
+        } else if (check_Joy(JOY_CANCEL)) {
+            set_BlackOut();
+            routine_2 = DEFAULT_EXIT;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            stop_BGM(23);
+            set_JoyTime();
+        }
+        move_alpha(poly[menuNo + MENU_POLY_LIGHT], alphaSpeed);
+        break;
+    case DEFAULT_DECIDE:
+        if (move_Polygon(menuNo + MENU_POLY_LIGHT))
+            routine_2 = DEFAULT_NEXT;
+        break;
+    case DEFAULT_NEXT:
+        if (move_BlackOut()) {
+            MPoly.end_Poly();
+            change_routine_1((GALLERY_R1)(menuNo + R1_PROFILE));
+        }
+        break;
+    case DEFAULT_EXIT:
+        if (move_BlackOut()) {
+            for (u32 i = 0; i < MENU_POLY_MAX; i++)
+                poly[i]->DrawOff();
+            MPoly.end_Poly();
+            change_routine_1(R1_EXIT);
+        }
+        break;
+    }
+    MPoly.move_Poly();
+    for (u32 i = 0; i < MENU_POLY_MAX; i++)
+        poly[i]->update();
+}
+
+INCLUDE_ASM(Gallery_Profile__8cGallery);
+
+void cGallery::Draw_Infomation()
+{
+    int no = get_CharaId(cursor);
+
+    if (check_LockProfile(no)) {
+        setMsgMargin(&msgManager, -2.0f, -8.8f);
+        msgManager.drawMsgID(get_VoiceId(no), 245.0f, 72.0f, 0.9f, 0.9f, NULL, 0, 0, 14);
+        Draw_RealTimeTexture(cursor);
+    }
+}
+
+void cGallery::Draw_RealTimeTexture(u32 row)
+{
+    PolyData data;
+    int no = get_CharaId(row);
+
+    if (no == CHARA_EXTRA) {
+        data = loadId.getPolyDataID(45)->poly;
+        loadManager.RegistPoly(no + TEXTURE_FACE, &data);
+        data = loadId.getPolyDataID(46)->poly;
+        loadManager.RegistPoly(no + TEXTURE_FACE, &data);
+        data = loadId.getPolyDataID(47)->poly;
+        loadManager.RegistPoly(no + TEXTURE_FACE, &data);
+        data = loadId.getPolyDataID(48)->poly;
+        loadManager.RegistPoly(no + TEXTURE_FACE, &data);
+    } else if (chara_Illust_tbl[no].num == 1) {
+        data = loadId.getPolyDataID(52)->poly;
+        loadManager.RegistPoly(no + TEXTURE_FACE, &data);
+    } else {
+        data = loadId.getPolyDataID(43)->poly;
+        loadManager.RegistPoly(no + TEXTURE_FACE, &data);
+        data = loadId.getPolyDataID(44)->poly;
+        loadManager.RegistPoly(no + TEXTURE_FACE, &data);
+    }
+}
+
+INCLUDE_ASM(load_RealTimeTexture_2__8cGallery);
+
+/* The faces near the cursor come first. */
+void cGallery::get_Realtime_TexNumber(s8 *order)
+{
+    s8 distance[CHARA_MAX] = { 0, 1, 21, 2, 20, 3, 19, 4, 18, 5, 17, 6, 16, 7, 15, 8, 14, 9, 13, 10, 12, 11 };
+
+    for (u32 i = 0; i < CHARA_MAX; i++) {
+        s8 row = distance[i] + cursor;
+        order[i] = get_CharaId(row % CHARA_MAX);
+    }
+}
+
+/* The illustration no comes in from the right, or with isLeft from the left. */
+void cGallery::set_moveIllust(s8 no, u8 isLeft)
+{
+    if (isIllustMove == 1)
+        return;
+    f32 dir = 1.0f;
+    VEC xywh;
+    VEC uv;
+
+    illustStep = 1;
+    get_CharaId(cursor);
+    if (isLeft)
+        dir = -1.0f;
+    poly[illust[no].left]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+    xywh[0] = dir * 512.0f + 256.0f;
+    poly[illust[no].left]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    poly[illust[no].right]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+    xywh[0] = dir * 512.0f + 256.0f;
+    poly[illust[no].right]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    poly[illust[no].left]->DrawOn();
+    poly[illust[no].right]->DrawOn();
+    illustSpeed = -(dir * 30.0f);
+    isIllustMove = 1;
+    uv[0] = no * 0.078125f + 0.6875f;
+    uv[1] = 0.0f;
+    uv[2] = uv[0] + 0.078125f;
+    uv[3] = 0.25f;
+    poly[ILLUST_POLY_NO]->SetUV(uv);
+}
+
+void cGallery::move_Illust()
+{
+    switch (illustStep) {
+    case 0:
+        break;
+    case 1:
+        change_pos(illust[partNoOld].left, illustSpeed, POS_NO_END);
+        change_pos(illust[partNoOld].right, illustSpeed, POS_NO_END);
+        change_pos(illust[partNo].left, illustSpeed, 256.0f);
+        if (change_pos(illust[partNo].right, illustSpeed, 256.0f)) {
+            poly[illust[partNoOld].left]->DrawOff();
+            poly[illust[partNoOld].right]->DrawOff();
+            illustStep = 0;
+            isIllustMove = 0;
+        }
+        break;
+    }
+}
+
+/* Returns 1 when the picture has reached end. */
+int cGallery::change_pos(u16 no, f32 speed, f32 end)
+{
+    VEC xywh;
+    int isReached = 0;
+
+    poly[no]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+    xywh[0] += speed;
+    if (end != POS_NO_END) {
+        if (speed < 0.0f) {
+            if (xywh[0] <= end) {
+                xywh[0] = end;
+                isReached = 1;
+            }
+        } else {
+            if (xywh[0] >= end) {
+                xywh[0] = end;
+                isReached = 1;
+            }
+        }
+    }
+    poly[no]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    return isReached;
+}
+
+void cGallery::Draw_Illust(u16 no)
+{
+    VEC uv;
+
+    for (u16 i = 0; i < illustNum; i++) {
+        poly[illust[i].left]->DrawOff();
+        poly[illust[i].right]->DrawOff();
+    }
+    if (illust[no].kind) {
+        poly[illust[no].left]->DrawOn();
+        poly[illust[no].right]->DrawOn();
+    }
+    uv[0] = no * 0.078125f + 0.6875f;
+    uv[1] = 0.0f;
+    uv[2] = uv[0] + 0.078125f;
+    uv[3] = 0.25f;
+    poly[ILLUST_POLY_NO]->SetUV(uv);
+}
+
+void cGallery::set_Illust()
+{
+    int i;
+
+    illustNum = chara_Illust_tbl[get_CharaId(cursor)].num;
+    if (illustNum == 4) {
+        illust[0].kind = 1;
+        illust[0].left = 6;
+        illust[0].right = 7;
+        illust[1].kind = 1;
+        illust[1].left = 15;
+        illust[1].right = 8;
+        illust[2].kind = 1;
+        illust[2].left = 9;
+        illust[2].right = 10;
+        illust[3].kind = 1;
+        illust[3].left = 17;
+        illust[3].right = 14;
+        return;
+    }
+    for (i = 0; i < illustNum; i++) {
+        switch (chara_Illust_tbl[get_CharaId(cursor)].illust[i].kind) {
+        case 1:
+            illust[i].kind = 1;
+            if (i == 0)
+                illust[0].left = 6;
+            else
+                illust[i].left = 15;
+            illust[i].right = i + 7;
+            break;
+        case 2:
+            illust[i].kind = 1;
+            if (i == 0)
+                illust[0].left = 9;
+            else
+                illust[i].left = 16;
+            illust[i].right = i + 10;
+            break;
+        case 3:
+            illust[i].kind = 1;
+            if (i == 0)
+                illust[0].left = 12;
+            else
+                illust[i].left = 17;
+            illust[i].right = i + 13;
+            break;
+        }
+    }
+    for (; i < ILLUST_MAX; i++)
+        illust[i].kind = 0;
+}
+
+void cGallery::Gallery_Movie()
+{
+    int isMoved = 0;
+
+    if (routine_1 != R1_DEFAULT)
+        grIdStrManager->InitFrame();
+    if (arrowTimer >= 0) {
+        if (arrowTimer == 0) {
+            if (poly[LIST_POLY_UP]->IsDraw())
+                poly[LIST_POLY_UP]->DrawOff();
+            if (poly[LIST_POLY_DOWN]->IsDraw())
+                poly[LIST_POLY_DOWN]->DrawOff();
+        }
+        arrowTimer--;
+    }
+    switch (routine_2) {
+    case MOVIE_INIT:
+        cursor = 0;
+    case MOVIE_RESTART:
+        cVram_work.initIDMap();
+        texManager.clear();
+        if (loadId.load(FILE_MOVIE_ID)) {
+            texManager.init(loadId.getTexHeader()->num);
+            loadId.settingTexManager(&texManager, true);
+            for (u32 i = 0; i < MOVIE_POLY_MAX; i++) {
+                poly[i]->setParent(NULL);
+                poly[i]->SetTexManager(&texManager);
+                poly[i]->setPoly(&loadId.getPolyDataID(i)->poly);
+                poly[i]->DrawOff();
+            }
+        }
+    case MOVIE_START:
+        for (u32 i = 0; i < MOVIE_POLY_MAX; i++)
+            poly[i]->DrawOn();
+        poly[LIST_POLY_UP]->DrawOff();
+        poly[LIST_POLY_DOWN]->DrawOff();
+        arrowTimer = -1;
+        barStep = 10.0f;
+        change_Draw_Movie();
+        set_BlackIn();
+        routine_2 = MOVIE_FADE_IN;
+        break;
+    case MOVIE_FADE_IN:
+        if (move_BlackIn())
+            routine_2 = MOVIE_MAIN;
+        break;
+    case MOVIE_MAIN:
+        if (check_Joy(JOY_UP)) {
+            if (check_CursolStop(0)) {
+                cursor--;
+                if (cursor < 0)
+                    cursor = MOVIE_MAX - 1;
+                Ya_On(LIST_POLY_UP);
+                isMoved = 1;
+            }
+        } else if (check_Joy(JOY_DOWN)) {
+            if (check_CursolStop(MOVIE_MAX - 1)) {
+                cursor++;
+                if (cursor >= MOVIE_MAX)
+                    cursor = 0;
+                Ya_On(LIST_POLY_DOWN);
+                isMoved = 1;
+            }
+        }
+        if (isMoved) {
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+            change_Draw_Movie();
+        } else if (check_Joy(JOY_OK)) {
+            if (Game.CheckMovieGalleryData(cursor)) {
+                stop_BGM(1);
+                Movie.reqFullScreenTextureMovie(Game.get_GalleryMovie_Code(cursor), 0);
+                for (u32 i = 0; i < MOVIE_POLY_MAX; i++)
+                    poly[i]->DrawOff();
+                routine_2 = MOVIE_PLAY;
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+            } else {
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
+            }
+            set_JoyTime();
+        } else if (check_Joy(JOY_CANCEL)) {
+            set_BlackOut();
+            routine_2 = MOVIE_EXIT;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            set_JoyTime();
+        }
+        break;
+    case MOVIE_PLAY: {
+        int isStopped = 0;
+        if (!Movie.isAlive()) {
+            isStopped = 1;
+        } else if (check_Joy(JOY_START)) {
+            isStopped = 1;
+            Movie.stopMovie();
+            set_JoyTime();
+        }
+        if (isStopped) {
+            timer = 60;
+            routine_2 = MOVIE_WAIT;
+        }
+        break;
+    }
+    case MOVIE_WAIT:
+        if (timer) {
+            timer--;
+        } else {
+            start_BGM(bgmNo, 1);
+            routine_2 = MOVIE_RESTART;
+        }
+        break;
+    case MOVIE_EXIT:
+        if (move_BlackOut()) {
+            for (u32 i = 0; i < MOVIE_POLY_MAX; i++)
+                poly[i]->DrawOff();
+            loadId.unload();
+            change_routine_1(R1_DEFAULT);
+        }
+        break;
+    }
+    for (u32 i = 0; i < MOVIE_POLY_MAX; i++)
+        poly[i]->update();
+}
+
+void cGallery::Gallery_Music()
+{
+    int isMoved = 0;
+
+    if (routine_1 != R1_DEFAULT)
+        grIdStrManager->InitFrame();
+    if (arrowTimer >= 0) {
+        if (arrowTimer == 0) {
+            if (poly[LIST_POLY_UP]->IsDraw())
+                poly[LIST_POLY_UP]->DrawOff();
+            if (poly[LIST_POLY_DOWN]->IsDraw())
+                poly[LIST_POLY_DOWN]->DrawOff();
+        }
+        arrowTimer--;
+    }
+    effect_music();
+    switch (routine_2) {
+    case MUSIC_INIT:
+        cVram_work.initIDMap();
+        texManager.clear();
+        if (loadId.load(FILE_MUSIC_ID)) {
+            texManager.init(loadId.getTexHeader()->num);
+            loadId.settingTexManager(&texManager, true);
+            for (u32 i = 0; i < MUSIC_POLY_MAX; i++) {
+                poly[i]->setParent(NULL);
+                poly[i]->SetTexManager(&texManager);
+                poly[i]->setPoly(&loadId.getPolyDataID(i)->poly);
+                poly[i]->DrawOff();
+            }
+        }
+        effectTimer = 0;
+        cursor = 0;
+    case MUSIC_START:
+        for (u32 i = 0; i < MUSIC_POLY_MAX; i++) {
+            if (i >= MUSIC_POLY_EFFECT)
+                break;
+            poly[i]->DrawOn();
+        }
+        poly[LIST_POLY_UP]->DrawOff();
+        poly[LIST_POLY_DOWN]->DrawOff();
+        arrowTimer = -1;
+        barStep = 280.0f / (MUSIC_MAX - 1);
+        change_Draw_Music();
+        set_BlackIn();
+        routine_2 = MUSIC_FADE_IN;
+        break;
+    case MUSIC_FADE_IN:
+        if (move_BlackIn())
+            routine_2 = MUSIC_MAIN;
+        break;
+    case MUSIC_MAIN:
+        if (check_Joy(JOY_UP)) {
+            if (check_CursolStop(0)) {
+                cursor--;
+                if (cursor < 0)
+                    cursor = MUSIC_MAX - 1;
+                Ya_On(LIST_POLY_UP);
+                isMoved = 1;
+            }
+        } else if (check_Joy(JOY_DOWN)) {
+            if (check_CursolStop(MUSIC_MAX - 1)) {
+                cursor++;
+                if (cursor >= MUSIC_MAX)
+                    cursor = 0;
+                Ya_On(LIST_POLY_DOWN);
+                isMoved = 1;
+            }
+        }
+        if (isMoved) {
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+            change_Draw_Music();
+        } else if (check_Joy(JOY_OK)) {
+            if (CheckMusicGallery(cursor)) {
+                reset_effect_music();
+                musicNo = cursor;
+                bgmNo = music_tbl[cursor];
+                routine_2 = MUSIC_STOP;
+            } else {
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
+            }
+            set_JoyTime();
+        } else if (check_Joy(JOY_CANCEL)) {
+            set_BlackOut();
+            routine_2 = MUSIC_EXIT;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            set_JoyTime();
+        } else if (check_Joy(JOY_STOP)) {
+            stop_BGM(1);
+            musicNo = -1;
+            bgmNo = BGM_NONE;
+            reset_effect_music();
+            set_JoyTime();
+        }
+        break;
+    case MUSIC_STOP:
+        if (stop_BGM(1) == 0) {
+            timer = 30;
+            routine_2 = MUSIC_WAIT;
+        } else {
+            routine_2 = MUSIC_PLAY;
+        }
+        break;
+    case MUSIC_WAIT:
+        if (timer)
+            timer--;
+        else
+            routine_2 = MUSIC_PLAY;
+        break;
+    case MUSIC_PLAY:
+        start_BGM(bgmNo, 1);
+        routine_2 = MUSIC_MAIN;
+        break;
+    case MUSIC_EXIT:
+        if (move_BlackOut()) {
+            reset_effect_music();
+            for (u32 i = 0; i < MUSIC_POLY_MAX; i++)
+                poly[i]->DrawOff();
+            loadId.unload();
+            change_routine_1(R1_DEFAULT);
+        }
+        break;
+    }
+    for (u32 i = 0; i < MUSIC_POLY_MAX; i++)
+        poly[i]->update();
+}
+
+void cGallery::reset_effect_music()
+{
+    VEC rgba = { 127.0f, 127.0f, 127.0f, 127.0f };
+    VEC xywh;
+
+    for (u32 i = 0; i < ROW_MAX; i++) {
+        poly[i + MUSIC_POLY_EFFECT]->SetRgba(rgba);
+        poly[i + MUSIC_POLY_EFFECT]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+        if (i + MUSIC_POLY_EFFECT == MUSIC_POLY_EFFECT_NOW) {
+            xywh[2] = 287.0f;
+            xywh[3] = 40.0f;
+        } else {
+            xywh[2] = 256.0f;
+            xywh[3] = 32.0f;
+        }
+        poly[i + MUSIC_POLY_EFFECT]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly[i + MUSIC_POLY_EFFECT]->DrawOff();
+    }
+    effectTimer = 0;
+}
+
+void cGallery::effect_music()
+{
+    VEC xywh; /* not used */
+
+    if (musicNo == -1)
+        return;
+    for (u32 i = 0; i < ROW_MAX; i++) {
+        if (musicNo == rowNo[i]) {
+            move_PolyAlpha2(i + MUSIC_POLY_EFFECT);
+            break;
+        }
+    }
+}
+
+void cGallery::Gallery_Stage()
+{
+    int isMoved = 0;
+
+    if (routine_1 != R1_DEFAULT)
+        grIdStrManager->InitFrame();
+    if (arrowTimer >= 0) {
+        if (arrowTimer == 0) {
+            if (poly[LIST_POLY_UP]->IsDraw())
+                poly[LIST_POLY_UP]->DrawOff();
+            if (poly[LIST_POLY_DOWN]->IsDraw())
+                poly[LIST_POLY_DOWN]->DrawOff();
+        }
+        arrowTimer--;
+    }
+    switch (routine_2) {
+    case STAGE_INIT:
+        cVram_work.initIDMap();
+        texManager.clear();
+        if (loadId.load(FILE_STAGE_ID)) {
+            texManager.init(loadId.getTexHeader()->num);
+            loadId.settingTexManager(&texManager, true);
+            for (u32 i = 0; i < STAGE_POLY_MAX; i++) {
+                poly[i]->setParent(NULL);
+                poly[i]->SetTexManager(&texManager);
+                poly[i]->setPoly(&loadId.getPolyDataID(i)->poly);
+                poly[i]->DrawOff();
+            }
+        }
+        cursor = 0;
+        loadStep = 0;
+    case STAGE_START:
+        for (u32 i = 0; i < STAGE_POLY_MAX; i++)
+            poly[i]->DrawOn();
+        poly[LIST_POLY_UP]->DrawOff();
+        poly[LIST_POLY_DOWN]->DrawOff();
+        for (u32 i = STAGE_POLY_TEXT; i < STAGE_POLY_MAX; i++)
+            poly[i]->DrawOff();
+        arrowTimer = -1;
+        barStep = 280.0f / (STAGE_MAX - 1);
+        change_Draw_Stage();
+        set_BlackIn();
+        routine_2 = STAGE_FADE_IN;
+        break;
+    case STAGE_FADE_IN:
+        if (move_BlackIn())
+            routine_2 = STAGE_MAIN;
+        break;
+    case STAGE_MAIN:
+        if (check_Joy(JOY_UP)) {
+            if (check_CursolStop(0)) {
+                cursor--;
+                if (cursor < 0)
+                    cursor = STAGE_MAX - 1;
+                Ya_On(LIST_POLY_UP);
+                isMoved = 1;
+            }
+        } else if (check_Joy(JOY_DOWN)) {
+            if (check_CursolStop(STAGE_MAX - 1)) {
+                cursor++;
+                if (cursor >= STAGE_MAX)
+                    cursor = 0;
+                Ya_On(LIST_POLY_DOWN);
+                isMoved = 1;
+            }
+        }
+        if (isMoved) {
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+            change_Draw_Stage();
+        } else if (check_Joy(JOY_OK)) {
+            set_BlackOut();
+            routine_2 = STAGE_TO_TEXT;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+            set_JoyTime();
+        } else if (check_Joy(JOY_CANCEL)) {
+            set_BlackOut();
+            routine_2 = STAGE_EXIT;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            set_JoyTime();
+        }
+        break;
+    case STAGE_TO_TEXT:
+        if (move_BlackOut()) {
+            routine_2 = STAGE_LOAD;
+            isMsgLoaded = 1;
+            Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
+        }
+        break;
+    case STAGE_LOAD:
+        if (load_RealTimeTexture(stage_tex_tbl[cursor], STAGE_POLY_TEXT, TEXTURE_STAGE, 6))
+            routine_2 = STAGE_TEXT_INIT;
+        break;
+    case STAGE_TEXT_INIT: {
+        loadManager.RegistPoly(TEXTURE_STAGE, &stagePoly);
+        for (u32 i = 1; i < STAGE_POLY_TEXT; i++)
+            poly[i]->DrawOff();
+        for (u32 i = STAGE_POLY_TEXT; i < STAGE_POLY_MAX; i++)
+            poly[i]->DrawOn();
+        poly[LIST_POLY_BAR_BACK]->DrawOn();
+        poly[LIST_POLY_BAR]->DrawOn();
+        VEC uv;
+        s8 column = cursor / 8;
+        s8 line = cursor % 8;
+        uv[0] = column * 0.38085938f;
+        uv[1] = line * 0.125f;
+        uv[2] = uv[0] + 0.38085938f;
+        uv[3] = uv[1] + 0.125f;
+        poly[STAGE_POLY_TITLE]->SetUV(uv);
+        msgManager.init(0);
+        Msg_Init(cursor);
+        barStep = 280.0f / pageLast;
+        set_BarPos(LIST_POLY_BAR, page);
+        set_BlackIn();
+        routine_2 = STAGE_TEXT_FADE_IN;
+    }
+    case STAGE_TEXT_FADE_IN:
+        loadManager.RegistPoly(TEXTURE_STAGE, &stagePoly);
+        msgManager.drawMsgID(0, 40.0f, 150.0f, 0.9f, 0.9f, NULL, 0, page * PAGE_LINES, page * PAGE_LINES + PAGE_LINES - 1);
+        if (move_BlackIn()) {
+            routine_2 = STAGE_TEXT;
+            Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
+        }
+        break;
+    case STAGE_TEXT: {
+        int isPageMoved = 0;
+        loadManager.RegistPoly(TEXTURE_STAGE, &stagePoly);
+        if (check_Joy(JOY_UP)) {
+            if (page > 0) {
+                page--;
+                isPageMoved = 1;
+            }
+        } else if (check_Joy(JOY_DOWN)) {
+            if (page < pageLast) {
+                page++;
+                isPageMoved = 1;
+            }
+        }
+        if (isPageMoved) {
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+            set_BarPos(LIST_POLY_BAR, page);
+        }
+        msgManager.drawMsgID(0, 40.0f, 150.0f, 0.9f, 0.9f, NULL, 0, page * PAGE_LINES, page * PAGE_LINES + PAGE_LINES - 1);
+        if (!isPageMoved && check_Joy(JOY_CANCEL)) {
+            set_BlackOut();
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            routine_2 = STAGE_TEXT_END;
+            set_JoyTime();
+        }
+        break;
+    }
+    case STAGE_TEXT_END:
+        loadManager.RegistPoly(TEXTURE_STAGE, &stagePoly);
+        msgManager.drawMsgID(0, 40.0f, 150.0f, 0.9f, 0.9f, NULL, 0, page * PAGE_LINES, page * PAGE_LINES + PAGE_LINES - 1);
+        if (move_BlackOut()) {
+            routine_2 = STAGE_RELEASE;
+            count = 2;
+        }
+        break;
+    case STAGE_RELEASE:
+        if (count) {
+            count--;
+        } else if (loadManager.release()) {
+            msgManager.release();
+            isMsgLoaded = 0;
+            routine_2 = STAGE_START;
+        }
+        break;
+    case STAGE_EXIT:
+        if (move_BlackOut()) {
+            for (u32 i = 0; i < STAGE_POLY_MAX; i++)
+                poly[i]->DrawOff();
+            loadId.unload();
+            change_routine_1(R1_DEFAULT);
+        }
+        break;
+    }
+    for (u32 i = 0; i < STAGE_POLY_MAX; i++)
+        poly[i]->update();
+}
+
+/* Loads the picture of a stage; returns 1 when it is there and stagePoly shows it. */
+INCLUDE_ASM(load_RealTimeTexture__8cGalleryUiUiUii);
+
+void cGallery::Ya_On(u32 no)
+{
+    poly[no]->DrawOn();
+    arrowTimer = 9;
+}
+
+INCLUDE_ASM(set_Prof_Voice__8cGallery);
+
+void cGallery::set_Prof_Waku_2()
+{
+    u32 on;
+    u32 off0;
+    u32 off1;
+    u32 off2;
+
+    switch (partNo) {
+    case 0:
+        on = PROFILE_POLY_EXTRA_FRAME;
+        off0 = PROFILE_POLY_EXTRA_FRAME + 1;
+        off1 = PROFILE_POLY_EXTRA_FRAME + 2;
+        off2 = PROFILE_POLY_EXTRA_FRAME + 3;
+        break;
+    case 1:
+        off0 = PROFILE_POLY_EXTRA_FRAME;
+        on = PROFILE_POLY_EXTRA_FRAME + 1;
+        off1 = PROFILE_POLY_EXTRA_FRAME + 2;
+        off2 = PROFILE_POLY_EXTRA_FRAME + 3;
+        break;
+    case 2:
+        off0 = PROFILE_POLY_EXTRA_FRAME;
+        off1 = PROFILE_POLY_EXTRA_FRAME + 1;
+        on = PROFILE_POLY_EXTRA_FRAME + 2;
+        off2 = PROFILE_POLY_EXTRA_FRAME + 3;
+        break;
+    case 3:
+        off0 = PROFILE_POLY_EXTRA_FRAME;
+        off1 = PROFILE_POLY_EXTRA_FRAME + 1;
+        off2 = PROFILE_POLY_EXTRA_FRAME + 2;
+        on = PROFILE_POLY_EXTRA_FRAME + 3;
+        break;
+    }
+    poly[on]->DrawOn();
+    poly[off0]->DrawOff();
+    poly[off1]->DrawOff();
+    poly[off2]->DrawOff();
+}
+
+void cGallery::set_Prof_Waku()
+{
+    u32 on;
+    u32 off0;
+    u32 off1;
+    u32 off2;
+
+    switch (partNo) {
+    case 0:
+        if (chara_Illust_tbl[get_CharaId(cursor)].num == 1) {
+            off0 = PROFILE_POLY_ILLUST_0;
+            off1 = PROFILE_POLY_ILLUST_1;
+            off2 = PROFILE_POLY_VOICE_FRAME;
+            on = PROFILE_POLY_ONE_FRAME;
+        } else {
+            on = PROFILE_POLY_ILLUST_0;
+            off0 = PROFILE_POLY_ILLUST_1;
+            off1 = PROFILE_POLY_VOICE_FRAME;
+            off2 = PROFILE_POLY_ONE_FRAME;
+        }
+        break;
+    case 1:
+        off0 = PROFILE_POLY_ILLUST_0;
+        on = PROFILE_POLY_ILLUST_1;
+        off1 = PROFILE_POLY_VOICE_FRAME;
+        off2 = PROFILE_POLY_ONE_FRAME;
+        break;
+    case 2:
+    case 3:
+        off0 = PROFILE_POLY_ILLUST_0;
+        off1 = PROFILE_POLY_ILLUST_1;
+        on = PROFILE_POLY_VOICE_FRAME;
+        off2 = PROFILE_POLY_ONE_FRAME;
+        break;
+    }
+    poly[on]->DrawOn();
+    poly[off0]->DrawOff();
+    poly[off1]->DrawOff();
+    poly[off2]->DrawOff();
+}
+
+void cGallery::set_Prof_One()
+{
+    poly[PROFILE_POLY_ONE]->DrawOn();
+    poly[PROFILE_POLY_NO_1]->DrawOff();
+    poly[PROFILE_POLY_NO_10]->DrawOff();
+    poly[PROFILE_POLY_VOICE + 0]->DrawOn();
+    poly[PROFILE_POLY_VOICE + 1]->DrawOn();
+    poly[PROFILE_POLY_VOICE + 2]->DrawOn();
+    poly[PROFILE_POLY_VOICE + 3]->DrawOn();
+    poly[PROFILE_POLY_VOICE_NO_10]->DrawOn();
+    poly[PROFILE_POLY_VOICE_NO_1]->DrawOn();
+    poly[PROFILE_POLY_VOICE_LEFT]->DrawOff();
+    poly[PROFILE_POLY_VOICE_RIGHT]->DrawOff();
+    poly[PROFILE_POLY_EXTRA + 0]->DrawOff();
+    poly[PROFILE_POLY_EXTRA + 1]->DrawOff();
+    poly[PROFILE_POLY_EXTRA + 2]->DrawOff();
+    poly[PROFILE_POLY_EXTRA + 3]->DrawOff();
+    poly[PROFILE_POLY_EXTRA_FRAME]->DrawOff();
+}
+
+void cGallery::set_Prof_Chara()
+{
+    poly[PROFILE_POLY_ONE]->DrawOff();
+    poly[PROFILE_POLY_NO_1]->DrawOn();
+    poly[PROFILE_POLY_NO_10]->DrawOn();
+    poly[PROFILE_POLY_VOICE + 0]->DrawOn();
+    poly[PROFILE_POLY_VOICE + 1]->DrawOn();
+    poly[PROFILE_POLY_VOICE + 2]->DrawOn();
+    poly[PROFILE_POLY_VOICE + 3]->DrawOn();
+    poly[PROFILE_POLY_VOICE_NO_10]->DrawOn();
+    poly[PROFILE_POLY_VOICE_NO_1]->DrawOn();
+    poly[PROFILE_POLY_VOICE_LEFT]->DrawOff();
+    poly[PROFILE_POLY_VOICE_RIGHT]->DrawOff();
+    poly[PROFILE_POLY_EXTRA + 0]->DrawOff();
+    poly[PROFILE_POLY_EXTRA + 1]->DrawOff();
+    poly[PROFILE_POLY_EXTRA + 2]->DrawOff();
+    poly[PROFILE_POLY_EXTRA + 3]->DrawOff();
+    poly[PROFILE_POLY_EXTRA_FRAME]->DrawOff();
+}
+
+void cGallery::set_Prof_Extra()
+{
+    poly[PROFILE_POLY_ONE]->DrawOff();
+    poly[PROFILE_POLY_NO_1]->DrawOff();
+    poly[PROFILE_POLY_NO_10]->DrawOff();
+    poly[PROFILE_POLY_VOICE + 0]->DrawOff();
+    poly[PROFILE_POLY_VOICE + 1]->DrawOff();
+    poly[PROFILE_POLY_VOICE + 2]->DrawOff();
+    poly[PROFILE_POLY_VOICE + 3]->DrawOff();
+    poly[PROFILE_POLY_VOICE_LEFT]->DrawOff();
+    poly[PROFILE_POLY_VOICE_RIGHT]->DrawOff();
+    poly[PROFILE_POLY_VOICE_NO_10]->DrawOff();
+    poly[PROFILE_POLY_VOICE_NO_1]->DrawOff();
+    poly[PROFILE_POLY_EXTRA + 0]->DrawOn();
+    poly[PROFILE_POLY_EXTRA + 1]->DrawOn();
+    poly[PROFILE_POLY_EXTRA + 2]->DrawOn();
+    poly[PROFILE_POLY_EXTRA + 3]->DrawOn();
+}
+
+void cGallery::change_Draw_Profile()
+{
+    VEC uv;
+    VEC xywh;
+
+    get_Stat(cursor, rowNo, 1, ROW_MAX, CHARA_MAX);
+    for (u32 i = 0; i < ROW_MAX; i++) {
+        int no = get_CharaId(rowNo[i]);
+        s8 face;
+        if (check_LockProfile(no))
+            face = no;
+        else
+            face = FACE_NONE;
+        s8 column = face / 8;
+        s8 line = face % 8;
+        uv[0] = column * 0.2890625f;
+        uv[1] = line * 0.125f;
+        uv[2] = uv[0] + 0.2890625f;
+        uv[3] = uv[1] + 0.125f;
+        poly[i + PROFILE_POLY_ROW]->SetUV(uv);
+    }
+    if (get_CharaId(cursor) == CHARA_EXTRA) {
+        set_Prof_Extra();
+        isExtra = 1;
+    } else {
+        if (chara_Illust_tbl[get_CharaId(cursor)].num == 1)
+            set_Prof_One();
+        else
+            set_Prof_Chara();
+        isExtra = 0;
+    }
+    poly[LIST_POLY_BAR]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+    xywh[1] = cursor * barStep + 84.0f;
+    poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+}
+
+void cGallery::change_Draw_Movie()
+{
+    VEC uv;
+    VEC xywh;
+
+    get_Stat(cursor, rowNo, 1, ROW_MAX, MOVIE_MAX);
+    for (u32 i = 0; i < ROW_MAX; i++) {
+        s8 no;
+        u32 tex;
+        if (Game.CheckMovieGalleryData(rowNo[i])) {
+            tex = rowNo[i] / 32 + 3;
+            no = rowNo[i] % 32;
+        } else {
+            no = TITLE_NONE;
+            tex = 4;
+        }
+        s8 column = no / 16;
+        s8 line = no % 16;
+        uv[0] = column * 0.5f;
+        uv[1] = line * 0.0625f;
+        uv[2] = uv[0] + 0.5f;
+        uv[3] = uv[1] + 0.0625f;
+        poly[i + MOVIE_POLY_ROW]->SetVramInfo(tex);
+        poly[i + MOVIE_POLY_ROW]->SetUV(uv);
+    }
+    poly[LIST_POLY_BAR]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+    xywh[1] = cursor * barStep + 84.0f;
+    poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+}
+
+void cGallery::change_Draw_Music()
+{
+    VEC rgba = { 127.0f, 127.0f, 127.0f, 127.0f };
+    VEC effectXywh;
+    VEC uv;
+    VEC uv10;
+    VEC uv1;
+    VEC xywh;
+
+    get_Stat(cursor, rowNo, 1, ROW_MAX, MUSIC_MAX);
+    for (u32 i = 0; i < ROW_MAX; i++) {
+        s8 no;
+        u32 tex;
+        if (CheckMusicGallery(rowNo[i])) {
+            tex = rowNo[i] / 32 + 3;
+            no = rowNo[i] % 32;
+        } else {
+            no = TITLE_NONE;
+            tex = 4;
+        }
+        s8 column = no / 16;
+        s8 line = no % 16;
+        uv[0] = column * 0.5f;
+        uv[1] = line * 0.0625f;
+        uv[2] = uv[0] + 0.5f;
+        uv[3] = uv[1] + 0.0625f;
+        poly[i + MUSIC_POLY_ROW]->SetVramInfo(tex);
+        poly[i + MUSIC_POLY_ROW]->SetUV(uv);
+        poly[i + MUSIC_POLY_EFFECT]->SetVramInfo(tex);
+        poly[i + MUSIC_POLY_EFFECT]->SetUV(uv);
+        poly[i + MUSIC_POLY_EFFECT]->SetRgba(rgba);
+        poly[i + MUSIC_POLY_EFFECT]->get_XYWH(effectXywh, NULL, NULL, NULL, NULL, NULL);
+        if (i + MUSIC_POLY_EFFECT == MUSIC_POLY_EFFECT_NOW) {
+            effectXywh[2] = 287.0f;
+            effectXywh[3] = 40.0f;
+        } else {
+            effectXywh[2] = 256.0f;
+            effectXywh[3] = 32.0f;
+        }
+        poly[i + MUSIC_POLY_EFFECT]->set_XYWH(effectXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly[i + MUSIC_POLY_EFFECT]->DrawOff();
+        s8 ten = (rowNo[i] + 1) / 10;
+        s8 one = (rowNo[i] + 1) % 10;
+        uv10[0] = ten * 0.0390625f + 0.5957031f;
+        uv10[1] = 0.9375f;
+        uv10[2] = uv10[0] + 0.0390625f;
+        uv10[3] = 1.0f;
+        uv1[0] = one * 0.0390625f + 0.5957031f;
+        uv1[1] = 0.9375f;
+        uv1[2] = uv1[0] + 0.0390625f;
+        uv1[3] = 1.0f;
+        poly[i + MUSIC_POLY_NO_10]->SetUV(uv10);
+        poly[i + MUSIC_POLY_NO_1]->SetUV(uv1);
+    }
+    poly[LIST_POLY_BAR]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+    xywh[1] = cursor * barStep + 84.0f;
+    poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+}
+
+void cGallery::change_Draw_Stage()
+{
+    VEC uv;
+    VEC xywh;
+
+    get_Stat(cursor, rowNo, 1, ROW_MAX, STAGE_MAX);
+    for (u32 i = 0; i < ROW_MAX; i++) {
+        s8 column = rowNo[i] / 8;
+        s8 line = rowNo[i] % 8;
+        uv[0] = column * 0.38085938f;
+        uv[1] = line * 0.125f;
+        uv[2] = uv[0] + 0.38085938f;
+        uv[3] = uv[1] + 0.125f;
+        poly[i + STAGE_POLY_ROW]->SetUV(uv);
+        uv[0] = (rowNo[i] / 6) * 0.25f;
+        uv[1] = (rowNo[i] % 6) * 0.1484375f;
+        uv[2] = uv[0] + 0.25f;
+        uv[3] = uv[1] + 0.1484375f;
+        poly[i + STAGE_POLY_AREA]->SetUV(uv);
+    }
+    poly[LIST_POLY_BAR]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+    xywh[1] = cursor * barStep + 84.0f;
+    poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+}
+
+void cGallery::set_BarPos(u32 no, f32 pos)
+{
+    VEC xywh;
+
+    poly[no]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+    xywh[1] = pos * barStep + 84.0f;
+    poly[no]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+}
+
+/* Which rows of a list with max rows stand on the screen: num of them, the first one is before in front of the cursor. */
+void cGallery::get_Stat(s8 cursor, s8 *rows, s8 before, s8 num, s8 max)
+{
+    s8 row = cursor - before;
+
+    if (row < 0)
+        row = max + row;
+    for (s8 i = 0; i < num; i++) {
+        rows[i] = row;
+        row++;
+        if (row >= max)
+            row = 0;
+    }
+}
+
+void cGallery::start_BGM(u32 no, u32 fadeInTime)
+{
+    if (no != BGM_NONE)
+        Adx.changeStream(cADX::PURPOSE_BGM, no, 1, fadeInTime, 0, 100, 100.0f, 0.0f);
+}
+
+/* Returns 1 when nothing plays. */
+int cGallery::stop_BGM(u32 time)
+{
+    cADX::ADXT_CHANNEL channel = Adx.getChannelByPurpose(cADX::PURPOSE_BGM);
+
+    if (channel == cADX::CHANNEL_NONE)
+        return 1;
+    Adx.fadeSetStream(channel, cADX::FADE_OUT, time, Adx.getFadeVolumeRate(channel));
+    return 0;
+}
+
+void cGallery::set_BlackOut()
+{
+    fadeRgba[0] = 0.0f;
+    fadeRgba[1] = 0.0f;
+    fadeRgba[2] = 0.0f;
+    fadeRgba[3] = 0.0f;
+    fadePoly->SetRgba(fadeRgba);
+    fadePoly->SetPriority(2);
+    fadePoly->DrawOn();
+    fadeSpeed = 6.4f;
+}
+
+int cGallery::move_BlackOut()
+{
+    if (fadeRgba[3] < 128.0f) {
+        fadeRgba[3] += fadeSpeed;
+        if (fadeRgba[3] > 128.0f)
+            fadeRgba[3] = 128.0f;
+        fadePoly->SetRgba(fadeRgba);
+        return 0;
+    }
+    return 1;
+}
+
+void cGallery::reset_BlackOut()
+{
+    if (fadePoly->IsDraw())
+        fadePoly->DrawOff();
+}
+
+void cGallery::set_BlackIn()
+{
+    fadeRgba[0] = 0.0f;
+    fadeRgba[1] = 0.0f;
+    fadeRgba[2] = 0.0f;
+    fadeRgba[3] = 128.0f;
+    fadePoly->SetRgba(fadeRgba);
+    fadePoly->SetPriority(2);
+    fadePoly->DrawOn();
+    fadeSpeed = 6.4f;
+}
+
+int cGallery::move_BlackIn()
+{
+    if (fadeRgba[3] > 0.0f) {
+        fadeRgba[3] -= fadeSpeed;
+        if (fadeRgba[3] < 0.0f)
+            fadeRgba[3] = 0.0f;
+        fadePoly->SetRgba(fadeRgba);
+        return 0;
+    }
+    fadePoly->DrawOff();
+    return 1;
+}
+
+/* The number of a character for cVoice and for the texts */
+int cGallery::get_VoiceId(s8 no)
+{
+    if (no < 15)
+        return no + 1;
+    if (no == 15)
+        return 0;
+    return no;
+}
+
+void cGallery::Msg_Init_Chara()
+{
+    cMsgManager *msg = &msgManager;
+
+    msg->priority = 4;
+    msg->loadTex(FILE_CHARA_TEX_0, FILE_CHARA_TEX_1, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE,
+                 cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE);
+    msg->loadExternalFont(LANGUAGE_ENGLISH);
+    msg->loadMsgData(FILE_CHARA_MSG, FILE_CHARA_REPLACE, FILE_CHARA_FONT, FILE_CHARA_ASCII);
+}
+
+void cGallery::Msg_Init(u32 no)
+{
+    cMsgManager *msg = &msgManager;
+
+    msg->priority = 4;
+    msg->loadTex(stage_bun_tbl[no].tex[0], stage_bun_tbl[no].tex[1], stage_bun_tbl[no].tex[2], stage_bun_tbl[no].tex[3], stage_bun_tbl[no].tex[4],
+                 cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE);
+    msg->loadExternalFont(LANGUAGE_ENGLISH);
+    msg->loadMsgData(stage_bun_tbl[no].msgFile, stage_bun_tbl[no].replaceFile, stage_bun_tbl[no].fontFile, stage_bun_tbl[no].asciiFile);
+    setMsgMargin(msg, -2.0f, 3.0f);
+    page = 0;
+    u32 lineNum = msg->getMsgLineNum(0);
+    pageLast = lineNum / PAGE_LINES;
+    if (lineNum % PAGE_LINES == 0)
+        pageLast--;
+}
+
+/* The picture gets narrow and high, then it folds up. Returns 1 at the end. */
+int cGallery::move_Polygon(u32 no)
+{
+    VEC xywh;
+
+    switch (foldStep) {
+    case 0:
+        poly[no]->get_XYWH(xywhKeep, NULL, NULL, NULL, NULL, NULL);
+        poly[no]->SetBlendType(cIdObject::BLEND_ADD);
+        count = 3;
+        foldStep++;
+        break;
+    case 1:
+        poly[no]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+        xywh[2] *= 0.95f;
+        xywh[3] *= 1.1f;
+        poly[no]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        if (count)
+            count--;
+        else
+            foldStep++;
+        break;
+    case 2:
+        poly[no]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+        xywh[2] *= 1.1f;
+        xywh[3] *= 0.75f;
+        if (xywh[3] <= 2.0f) {
+            xywh[3] = 0.0f;
+            foldStep++;
+        }
+        poly[no]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        break;
+    case 3:
+        poly[no]->SetBlendType(cIdObject::BLEND_ALPHA);
+        poly[no]->set_XYWH(xywhKeep, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly[no]->DrawOff();
+        foldStep = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* The picture gets brighter and darker by turns. */
+void cGallery::move_alpha(cIdPoly4FT *poly, f32 &speed)
+{
+    VEC rgba;
+
+    poly->GetRgba(rgba);
+    rgba[3] += speed;
+    if (speed > 0.0f) {
+        if (rgba[3] > 127.0f) {
+            rgba[3] = 127.0f;
+            speed = -speed;
+        }
+    } else if (speed < 0.0f) {
+        if (rgba[3] < 48.0f) {
+            rgba[3] = 48.0f;
+            speed = -speed;
+        }
+    }
+    poly->SetRgba(rgba);
+}
+
+int cGallery::stop_Voice()
+{
+    cADX::ADXT_CHANNEL channel = Adx.getChannelByPurpose(cADX::PURPOSE_EVENT);
+
+    if (channel != cADX::CHANNEL_NONE) {
+        Adx.stopStream(channel);
+        return 0;
+    }
+    return 1;
+}
+
+int cGallery::fadeout_Voice()
+{
+    cADX::ADXT_CHANNEL channel = Adx.getChannelByPurpose(cADX::PURPOSE_EVENT);
+
+    if (channel == cADX::CHANNEL_NONE)
+        return 1;
+    Adx.fadeSetStream(channel, cADX::FADE_OUT, 30, Adx.getFadeVolumeRate(channel));
+    return 0;
+}
+
+int cGallery::ck_PlayingVoice()
+{
+    if (voiceKind == 0) {
+        if (Voice.isPlayingVoice(voiceCharaNo, voiceFileNo) != cADX::CHANNEL_NONE)
+            return 1;
+    } else {
+        if (Voice.isPlayingVoiceID(voiceCharaNo, voiceFileNo) != cADX::CHANNEL_NONE)
+            return 1;
+    }
+    return 0;
+}
+
+void cGallery::set_PolyAlpha()
+{
+    alphaStep = 1;
+}
+
+/* The picture grows and fades, twice. Returns 0 when nothing moves. */
+int cGallery::move_PolyAlpha(u32 no)
+{
+    VEC xywh;
+    VEC rgba;
+
+    switch (alphaStep) {
+    case 0:
+        return 0;
+    case 1:
+        poly[no]->get_XYWH(xywhKeep, NULL, NULL, NULL, NULL, NULL);
+        poly[no]->GetRgba(rgba);
+        rgba[3] = 127.0f;
+        poly[no]->SetRgba(rgba);
+        count = 1;
+        alphaStep++;
+        break;
+    case 2:
+        poly[no]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+        xywh[2] += 1.0f;
+        xywh[3] += 1.0f;
+        poly[no]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly[no]->GetRgba(rgba);
+        rgba[3] -= 8.0f;
+        if (rgba[3] < 0.0f) {
+            rgba[3] = 0.0f;
+            alphaStep++;
+        }
+        poly[no]->SetRgba(rgba);
+        break;
+    case 3:
+        poly[no]->set_XYWH(xywhKeep, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly[no]->GetRgba(rgba);
+        rgba[3] = 127.0f;
+        poly[no]->SetRgba(rgba);
+        if (count == 0) {
+            alphaStep = 0;
+        } else {
+            alphaStep = 2;
+            count--;
+        }
+        break;
+    }
+    return 1;
+}
+
+/* The same for the row whose music plays, again and again. */
+int cGallery::move_PolyAlpha2(u32 no)
+{
+    VEC xywh;
+    VEC rgba;
+    f32 pos[ROW_MAX][2] = {
+        { 320.0f, 87.0f }, { 324.0f, 130.0f }, { 320.0f, 169.0f }, { 320.0f, 208.0f },
+        { 320.0f, 247.0f }, { 320.0f, 286.0f }, { 320.0f, 324.0f }, { 320.0f, 363.0f }
+    };
+
+    if (!poly[no]->IsDraw())
+        poly[no]->DrawOn();
+    if (effectTimer) {
+        effectTimer--;
+        return 0;
+    }
+    poly[no]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+    xywh[2] += 0.7f;
+    xywh[3] += 0.7f;
+    poly[no]->GetRgba(rgba);
+    rgba[3] -= 3.0f;
+    if (rgba[3] < 0.0f) {
+        effectTimer = 60;
+        rgba[3] = 127.0f;
+        if (no == MUSIC_POLY_EFFECT_NOW) {
+            xywh[2] = 287.0f;
+            xywh[3] = 40.0f;
+        } else {
+            xywh[2] = 256.0f;
+            xywh[3] = 32.0f;
+        }
+        xywh[0] = pos[no - MUSIC_POLY_EFFECT][0];
+        xywh[1] = pos[no - MUSIC_POLY_EFFECT][1];
+    }
+    poly[no]->SetRgba(rgba);
+    poly[no]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    return 0;
+}
+
+/* Returns 1 when the profile may be seen. */
+INCLUDE_ASM(check_LockProfile__8cGallerySc);
+
+/* While a button is held, the cursor waits at the last row of a list. Returns 1 when it may move. */
+int cGallery::check_CursolStop(s8 last)
+{
+    if (repeatNum == 2) {
+        if (cursorTimer)
+            cursorTimer--;
+        else
+            cursorTimer = 2;
+    } else if (repeatNum == 3) {
+        if (cursor != last)
+            cursorTimer = 0;
+        else if (cursorTimer == 0)
+            cursorTimer = 1;
+        else
+            cursorTimer--;
+    } else {
+        cursorTimer = 0;
+    }
+    return cursorTimer == 0;
+}
+
+int cGallery::get_CharaId(u32 row)
+{
+    return chara_list[row];
+}
+
+int cGallery::Gallery_CheckClearStage(u32 no)
+{
+    if (Game.data.clearStageEver & (1 << no))
+        return 1;
+    return 0;
+}
+
+int cGallery::CheckMusicGallery(u32 no)
+{
+    if (no >= 0x33)
+        return 0;
+    u8 word = no >> 5;
+    u8 bit = no & 31;
+    if (Game.data.musicGallery[word] & (1 << bit))
+        return 1;
+    return 0;
+}
+
+int cGallery::CheckClearEveryone()
+{
+    for (s16 i = 0; i < ENDING_KIND_MAX; i++) {
+        for (s16 j = 0; j < PLAYER_MAX; j++) {
+            if (Game.data.ending[i][j])
+                return 1;
+        }
+    }
+    return 0;
+}
+
+int cGallery::CheckClearPL(u32 no)
+{
+    for (s16 i = 0; i < ENDING_KIND_MAX; i++) {
+        if (Game.data.ending[i][no])
+            return 1;
+    }
+    return 0;
+}
