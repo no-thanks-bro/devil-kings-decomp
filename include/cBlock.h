@@ -11,13 +11,13 @@ public:
     cBlock() {}
     virtual ~cBlock() {}
 
-    void init(cMemory::HEAP_KIND kind, int z, int x, f32 blockSize)
+    void init(cMemory::HEAP_KIND kind, int x, int z, f32 blockSize)
     {
-        num = x * z;
+        num = z * x;
         size = blockSize;
         heapKind = kind;
-        numZ = z;
         numX = x;
+        numZ = z;
         first = new (kind, 1, "D:/muhon/prog/cBlock.h", 44) T *[num];
         last = new (kind, 1, "D:/muhon/prog/cBlock.h", 45) T *[num];
     }
@@ -33,8 +33,8 @@ public:
             delete[] last;
             last = NULL;
         }
-        numZ = 0;
         numX = 0;
+        numZ = 0;
         num = 0;
         size = 0;
     }
@@ -56,13 +56,13 @@ public:
         }
     }
 
-    T **first;      /* 0x00: one for each square */
-    T **last;       /* 0x04: one for each square */
-    int heapKind;   /* 0x08 */
-    int numZ;       /* 0x0C GUESS: which of the two is z */
-    int numX;       /* 0x10 */
-    int num;        /* 0x14: numX * numZ */
-    f32 size;       /* 0x18: of a square */
+    T **first;                    /* 0x00: the list of each square */
+    T **last;                     /* 0x04: and its end */
+    cMemory::HEAP_KIND heapKind;  /* 0x08 */
+    int numX;                     /* 0x0C */
+    int numZ;                     /* 0x10 */
+    u32 num;                      /* 0x14: numX * numZ */
+    f32 size;                     /* 0x18: of a square */
     /* 0x1C: virtual table */
 };
 

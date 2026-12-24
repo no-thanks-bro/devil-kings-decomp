@@ -269,7 +269,7 @@ void cMotion2::setNotMatrixBlend(int no)
 {
     cParts *parts = topParts;
 
-    for (u32 i = 0; i < obj->field_0x228.getPartsNum(); i++)
+    for (u32 i = 0; i < obj->mdb.getPartsNum(); i++)
     {
         if (i == no)
         {
@@ -301,7 +301,7 @@ void cMotion2::initPartsBlendSwitch()
 {
     cParts *parts = topParts;
 
-    for (u32 i = 0; i < obj->field_0x228.getPartsNum(); i++)
+    for (u32 i = 0; i < obj->mdb.getPartsNum(); i++)
     {
         parts->setBlendSwitch(1);
         parts = parts->child;
@@ -311,7 +311,7 @@ void cMotion2::initPartsBlendSwitch()
 void cMotion2::init(cObj *model, void *data)
 {
     obj = model;
-    partsNum = model->field_0x210;
+    partsNum = model->numParts;
     rootParts = model;
     topParts = model->child;
     for (u32 i = 0; i < MOTION_HALF_MAX; i++)
@@ -328,7 +328,7 @@ void cMotion2::init(cObj *model, void *data)
     }
     initMoveWorks(0.0f, false);
 
-    cMdb mdb(obj->field_0x230);
+    cMdb mdb(obj->mdbData);
     mirrorTbl = (int *)mdb.getMirrorTblPtr();
     isBlend = 1;
 }

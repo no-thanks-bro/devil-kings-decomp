@@ -2,6 +2,7 @@
 #define CPARTS_H
 
 #include "vec.h"
+#include "global.h"
 
 /* A piece of cloth that hangs on a joint. */
 struct PEN_CLOTH
@@ -9,38 +10,38 @@ struct PEN_CLOTH
     u8 field_0x00[0x90];
 };
 
-/* A joint of a model: a tree of matrices. */
+/* A joint of a model: a tree of matrices. What is drawn stands twice, for the picture that is made now and for the one
+   before it (Sys.bufferNo). */
 class cParts
 {
 public:
     cParts();
     virtual ~cParts();
     void Init();
-    inline int getGMat2(); /* inline, not written yet */
-    f32 (*getWMatUniq())[4] { return world; }
+    f32 (*getGMat2())[4] { return modelMat; }
+    f32 (*getWMatUniq())[4] { return worldMat[0]; }
     void setParent(cParts *a) { parent = a; }
     cParts *getParent() const { return parent; }
     void setBlendSwitch(u16 a) { blendSwitch = a; }
     u16 getBlendSwitch() { return blendSwitch; }
+    /* FAKE: the static constants. The game calls these four everywhere, although they stand in the class; the compiler does
+       that for an inline function with a static variable, and only a constant leaves no trace in the data. */
     inline f32 (*getLMat2())[4]; /* inline, not written yet */
     inline f32 (*getWMat2())[4]; /* inline, not written yet */
     inline f32 (*get_oldLMat())[4]; /* inline, not written yet */
     inline f32 (*get_oldWMat())[4]; /* inline, not written yet */
 
-    MTX world;            /* 0x000: its place in the world */
-    u8 field_0x40[0xC0];  /* 0x040 */
+    MTX worldMat[2];      /* 0x000 */
+    MTX localMat[2];      /* 0x080: from this joint to its parent */
     VEC pos;              /* 0x100 */
     VEC ang;              /* 0x110 */
     VEC scale;            /* 0x120 */
-    u8 field_0x130[0x10]; /* 0x130 */
-    VEC field_0x140;      /* 0x140 ? */
-    VEC field_0x150;      /* 0x150 ? */
-    VEC field_0x160;      /* 0x160 ? */
-    MTX field_0x170;      /* 0x170 */
-    MTX field_0x1b0;      /* 0x1B0 */
+    MTX modelMat;         /* 0x130: from this joint to the model */
+    MTX bindMat;          /* 0x170: undoes the pose in which the model was built */
+    MTX skinMat;          /* 0x1B0: modelMat with bindMat, for the vertices */
     u8 field_0x1f0[0x2];  /* 0x1F0 */
     u16 blendSwitch;      /* 0x1F2 */
-    cParts *child;        /* 0x1F4 */
+    cParts *child;        /* 0x1F4: the next joint in the list of the model */
     PEN_CLOTH *cloth;     /* 0x1F8 */
     cParts *parent;       /* 0x1FC */
     /* 0x200: virtual table */

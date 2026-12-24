@@ -49,7 +49,11 @@ struct G_MATS_SCROLL
     VEC field_0x110; /* 0x110 ? */
     VEC field_0x120; /* 0x120 ? */
     VEC field_0x130; /* 0x130 ? */
-    /* size 0x140 or more */
+    VEC wind;        /* 0x140: seen from the model */
+    f32 field_0x150; /* 0x150 */
+    f32 field_0x154; /* 0x154: cScrSet::field_0xaf8 */
+    f32 clipDist;    /* 0x158 */
+    /* size 0x160 or more */
 };
 
 struct PARTS_ENV_NC_TAGS
@@ -106,38 +110,19 @@ struct PARTS_ENV_TAGS
     /* size 0xA0 or more */
 };
 
+/* The tags of the drawing chain for one picture. */
 struct PARTS_TRANS_TAGS
 {
-    int field_0x00[2]; /* 0x000 ? */
-    int field_0x08;    /* 0x008 ? */
-    int field_0x0c;    /* 0x00C ? */
-    int field_0x10[2]; /* 0x010 ? */
-    int field_0x18;    /* 0x018 ? */
-    int field_0x1c;    /* 0x01C ? */
-    /* size 0x20 or more */
+    QWORD tag[6];
+    /* size 0x60 */
 };
 
 struct PARTS_TAGS
 {
-    PARTS_TRANS_TAGS field_0x00; /* 0x000 */
-    int field_0x20[2];   /* 0x020 ? */
-    int field_0x28;      /* 0x028 ? */
-    int field_0x2c;      /* 0x02C ? */
-    int field_0x30[2];   /* 0x030 ? */
-    int field_0x38;      /* 0x038 ? */
-    int field_0x3c;      /* 0x03C ? */
-    int field_0x40[2];   /* 0x040 ? */
-    int field_0x48;      /* 0x048 ? */
-    int field_0x4c;      /* 0x04C ? */
-    u32 field_0x50;      /* 0x050 */
-    u8 field_0x54[0x4];  /* 0x054 */
-    int field_0x58;      /* 0x058 ? */
-    int field_0x5c;      /* 0x05C ? */
-    u8 field_0x60[0x60]; /* 0x060 */
-    QWORD *field_0xc0;   /* 0x0C0 */
-    u8 field_0xc4[0x4];  /* 0x0C4 */
-    /* size 0xC8 or more */
-};
+    PARTS_TRANS_TAGS trans[2]; /* 0x000: one for each of the two pictures */
+    QWORD *matrix[2];          /* 0x0C0: the matrices in a packet of their own (G_MATS, G_MATS_SCROLL behind the first tag) */
+    /* size 0xD0 */
+} __attribute__((aligned(16)));
 
 class PRIM_MEMORY_INFO
 {
@@ -182,7 +167,7 @@ public:
     static void SetDrawListScrBlk(cOriginParts *, int);
     static void ReturnSObjPrimMemoryScrBlk();
     static void SetDrawListScrObj(cOriginParts *, int);
-    void ReturnSObjPrimMemoryScrObj();
+    static void ReturnSObjPrimMemoryScrObj();
     static void ReturnSObjPrimMemory(cOriginParts *, int *);
     void ResetStatics();
     static void ReleasePrimMemoryInfo();
@@ -260,11 +245,11 @@ public:
     int field_0x00;             /* 0x000 */
     u32 *field_0x04;            /* 0x004 ? */
     int field_0x08;             /* 0x008 */
-    int field_0x0c;             /* 0x00C */
-    int field_0x10;             /* 0x010 */
+    u32 *texFile;               /* 0x00C */
+    u32 vramNo;                 /* 0x010: what cVram gave for the texture */
     u8 field_0x14;              /* 0x014 */
     u8 field_0x15[0x3];         /* 0x015 */
-    int *field_0x18;            /* 0x018 ? */
+    int texFileNo;              /* 0x018: number of the texture file on the disc */
     int field_0x1c;             /* 0x01C */
     void *field_0x20;           /* 0x020 */
     f32 field_0x24;             /* 0x024 */
@@ -296,12 +281,12 @@ public:
     u8 field_0x1a9[0x3];        /* 0x1A9 */
     void *field_0x1ac;          /* 0x1AC */
     int field_0x1b0;            /* 0x1B0 */
-    int field_0x1b4;            /* 0x1B4 */
+    int texEachPicture;         /* 0x1B4: the texture is loaded for each picture anew */
     int field_0x1b8;            /* 0x1B8 ? */
     u8 field_0x1bc;             /* 0x1BC */
     u8 field_0x1bd[0x3];        /* 0x1BD */
-    int field_0x1c0;            /* 0x1C0 */
-    s8 field_0x1c4;             /* 0x1C4 */
+    int drawPriorityOffset;     /* 0x1C0 */
+    s8 partsKind;               /* 0x1C4: which part of a combined model it is */
     u8 field_0x1c5[0x3];        /* 0x1C5 */
     cOriginParts *field_0x1c8;  /* 0x1C8 */
     int field_0x1cc;            /* 0x1CC ? */

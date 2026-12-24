@@ -444,6 +444,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] `a < N && (a != 0 && t[a])`: the parentheses keep the two tests of `a` from becoming one range test (multitask).
 - [regs] the same small constant stands in two registers: one is the result of `w->step++`, not `w->step = 2` (fire_mekura of r007).
 - [regs] `begin`/`end` of one list in other registers than the game -> the order in the source: first `list = p->begin;`, then `size = p->end - p->begin;` (down_ArmyGauge of r00b: 98% by the order alone).
+- `cc1plus: exit -11` in every file that includes one header, without a message -> a class is defined twice in it (after a merge); the compiler dies on it (cScrSetMdl.h).
 - [order] `x++` on a parameter stands after the load next to it, the game has it before -> a local that starts with the parameter, `u32 index = no;`, and all counting in the local (drawInt of sub_id).
 - [code] a value is copied (`daddu s4,a1`) and the loop goes on with the old register -> two locals, the first one used again later for something else: `int rest = number; while (number >= ...)`, then `number = rest / unit % 10` (drawInt).
 - [flow] `xori; andi; bnez` over the whole body -> `bool off = !(flag & BIT); if (!off)`, no early return (classFADE::trans).

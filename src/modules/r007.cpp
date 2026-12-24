@@ -469,9 +469,9 @@ void r007::move_Battery(BATTERY_MDL *battery)
     if (battery->fire == 1) {
         cParts *muzzle = battery->mdl->getPartsPtr(2);
 
-        effect_sys.emi_set(EFF_GUN_SMOKE, NULL, NULL, &muzzle->world, battery->mdl, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_GUN_SMOKE, NULL, NULL, &muzzle->worldMat[0], battery->mdl, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         battery->fire = 0;
-        SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), 0, muzzle->world[3], 0, 0, 0, 0);
+        SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), 0, muzzle->worldMat[0][3], 0, 0, 0, 0);
     }
     if (battery->mdl->motion.moveMotion()) {
         battery->wait = (GameRnd() & 127) + 100;

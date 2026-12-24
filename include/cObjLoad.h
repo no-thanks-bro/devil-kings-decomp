@@ -8,6 +8,7 @@ class cObjLoad
 {
 public:
     int ckMdbLoad(u32 mdbNo);
+    int mdbPtrSet(u32 mdb);
 };
 
 extern cObjLoad ObjLoad;

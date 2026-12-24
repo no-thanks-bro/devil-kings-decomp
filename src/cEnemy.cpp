@@ -24,7 +24,7 @@ void cEnemy::CalcWorldLight()
     if ((u32)(id - 1) <= 20)
         no = id;
     f32 (*mat)[4] = getWMat2();
-    WorldLight.LightMatSetPL(*field_0x218, *field_0x21c, mat, pos, ambient, no);
+    WorldLight.LightMatSetPL(*lightDirMat, *lightColorMat, mat, pos, ambient, no);
 }
 
 void cEnemy::lifeDownSet(int down)

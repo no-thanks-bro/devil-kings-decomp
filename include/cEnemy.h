@@ -184,8 +184,8 @@ public:
     f32 *getOldWorldPos() { return get_oldWMat()[3]; }
     f32 *getWorldAng()
     {
-        if (field_0x214 & 1)
-            return field_0x268->ang;
+        if (parentFlag & PARENT_ATTACHED)
+            return parentObj->ang;
         return ang;
     }
     u16 getBasaraUpTime() { return basaraUpTime; }

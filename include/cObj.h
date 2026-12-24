@@ -19,6 +19,7 @@ class cOriginParts;
 
 enum eObjId
 {
+    OBJ_ID_SCROLL = 1, /* a block of the ground */
     OBJ_ID_MAX = 0x7fffffff
 };
 
@@ -26,6 +27,32 @@ enum eObjId
 class cObj : public cParts
 {
 public:
+    enum /* state */
+    {
+        OBJ_ACTIVE = 1 << 0, /* GUESS: between Initialize() and Release() */
+        OBJ_SIGNAL = 1 << 1, /* it moves */
+        OBJ_SHOW = 1 << 2
+    };
+    enum /* parentFlag */
+    {
+        PARENT_ATTACHED = 1 << 0
+    };
+    enum /* cameraHitState: a model that stands in front of the camera becomes transparent */
+    {
+        CAMERA_HIT_NONE = 0,
+        CAMERA_HIT_FADED = 1,
+        CAMERA_HIT_FADE_OUT = 2,
+        CAMERA_HIT_FADE_IN = 3
+    };
+    enum
+    {
+        ORIGIN_PARTS_MAX = 40,
+        ALPHA_OPAQUE = 0x80,
+        OTZ_MIN = 40, /* how far a model may be sorted to the front and to the back */
+        OTZ_MAX = 1000,
+        OTZ_ALPHA = 39 /* a transparent one: in front of all others */
+    };
+
     cObj();
     virtual ~cObj();
     void SetOriginParts(cOriginParts *);
@@ -38,14 +65,14 @@ public:
     virtual void Initialize() = 0;
     virtual void Main() = 0;
     virtual void Release() = 0;
-    virtual void Show() { field_0x234 |= 0x4; }
-    virtual void Hide() { field_0x234 &= ~0x4; }
-    virtual void Signal() { field_0x234 |= 0x2; }
-    virtual void Suspend() { field_0x234 &= ~0x2; }
-    virtual void ShowSignal() { field_0x234 |= 0x6; }
-    virtual void HideSuspend() { field_0x234 &= ~0x6; }
-    virtual bool isSuspend() { return (field_0x234 & 0x2) == 0; }
-    virtual bool isShow() { return (field_0x234 & 0x4) != 0; }
+    virtual void Show() { state |= OBJ_SHOW; }
+    virtual void Hide() { state &= ~OBJ_SHOW; }
+    virtual void Signal() { state |= OBJ_SIGNAL; }
+    virtual void Suspend() { state &= ~OBJ_SIGNAL; }
+    virtual void ShowSignal() { state |= OBJ_SHOW | OBJ_SIGNAL; }
+    virtual void HideSuspend() { state &= ~(OBJ_SHOW | OBJ_SIGNAL); }
+    virtual bool isSuspend() { return (state & OBJ_SIGNAL) == 0; }
+    virtual bool isShow() { return (state & OBJ_SHOW) != 0; }
     virtual void SetDrawPriorityOffset(int offset);
     virtual void setupModel_MdbT(u32 data, int kind);
     virtual void setupModel_MdbTCopy(cObj *from, int kind);
@@ -62,14 +89,29 @@ public:
             parts = parts->child;
         return parts;
     }
-    inline int getPartsPtr(int) const; /* inline, not written yet */
+    cParts *getPartsPtr(int no) const
+    {
+        cParts *parts = child;
+        while (no--)
+            parts = parts->child;
+        return parts;
+    }
     virtual void SetAlphaType(int type) { alphaType = type; }
     virtual int GetAlphaType() { return alphaType; }
-    inline virtual void SetAlpha(u8); /* inline, not written yet */
-    virtual u8 GetAlpha() { return priority; }
-    inline virtual void SetClutNo(int); /* inline, not written yet */
+    virtual void SetAlpha(u8 a)
+    {
+        if (cameraHitState == CAMERA_HIT_NONE)
+            alpha = a;
+    }
+    virtual u8 GetAlpha() { return alpha; }
+    virtual void SetClutNo(int no)
+    {
+        clutChange = 1;
+        clutNo = no;
+        SetUseMaterialNo(no);
+    }
     virtual int GetClutNo() { return clutNo; }
-    virtual bool IsClutChange() { return field_0x250 != 0; }
+    virtual bool IsClutChange() { return clutChange != 0; }
     virtual void SetUseMaterialNo(int no) { useMaterialNo = no; }
     virtual int GetUseMaterialNo() { return useMaterialNo; }
     virtual void setObjId(eObjId id) { objId = id; }
@@ -81,18 +123,18 @@ public:
     virtual void NullWorldCalc();
     virtual void CalcWorldLight();
     virtual void CameraHitAlphaMove();
-    void attachParent(cObj *obj, u8 b)
+    void attachParent(cObj *obj, u8 no)
     {
-        field_0x268 = obj;
-        field_0x26c = b;
-        field_0x214 |= 0x1;
+        parentObj = obj;
+        parentPartsNo = no;
+        parentFlag |= PARENT_ATTACHED;
     }
-    void detachParent() { field_0x214 &= ~0x1; }
+    void detachParent() { parentFlag &= ~PARENT_ATTACHED; }
     /* What obj hangs on, NULL if on nothing. */
     static cObj *get_pParentObj(cObj *obj)
     {
-        if (obj->field_0x214 & 0x1)
-            return obj->field_0x268;
+        if (obj->parentFlag & PARENT_ATTACHED)
+            return obj->parentObj;
         return NULL;
     }
     void setMotionPtr(void *a) { motionPtr = a; }
@@ -100,8 +142,8 @@ public:
     void *getMotionPtr() { return motionPtr; }
     void *getSequencePtr() { return sequencePtr; }
     virtual void CameraHitAlphaReset() {}
-    virtual void CameraHitAlphaFadeOut() { field_0x260 = 2; }
-    virtual void CameraHitAlphaFadeIn() { field_0x260 = 3; }
+    virtual void CameraHitAlphaFadeOut() { cameraHitState = CAMERA_HIT_FADE_OUT; }
+    virtual void CameraHitAlphaFadeIn() { cameraHitState = CAMERA_HIT_FADE_IN; }
     virtual void CalcEtcMat(MTX mat);
     virtual void CalcOtZ();
     virtual void CalcOtZPartsModel();
@@ -112,56 +154,71 @@ public:
     }
     void setUniqueId(u32 a) { uniqueId = a; }
     u32 getUniqueId() const { return uniqueId; }
-    inline cOriginParts *GetOriginPartsPointer(u32); /* inline, not written yet */
+    cOriginParts *GetOriginPartsPointer(u32 no)
+    {
+        cOriginParts *parts = NULL;
+        if (no < numOriginParts)
+            parts = originParts[no];
+        return parts;
+    }
     int GetNumOriginParts() { return numOriginParts; }
     void ClearOriginPartsArray() { numOriginParts = 0; }
-    inline void CopyModelData(cObj *); /* inline, not written yet */
-    inline void SetPartsTag(PARTS_TAGS *); /* inline, not written yet */
-    inline PARTS_TAGS *GetPartsTagPointer(u32); /* inline, not written yet */
+    void CopyModelData(cObj *from)
+    {
+        for (u32 i = 0; i < from->numOriginParts; i++)
+            originParts[i] = from->originParts[i];
+        numOriginParts = from->numOriginParts;
+        mdb = cMdb(from->mdbData);
+        mdbData = from->mdbData;
+    }
+    void SetPartsTag(PARTS_TAGS *tag)
+    {
+        partsTag[numPartsTag] = tag;
+        numPartsTag++;
+    }
+    PARTS_TAGS *GetPartsTagPointer(u32 no) { return partsTag[no]; }
 
-    int field_0x210;            /* 0x210 ? */
-    u32 field_0x214;            /* 0x214 */
-    MTX *field_0x218;           /* 0x218 */
-    MTX *field_0x21c;           /* 0x21C */
-    MTX *field_0x220;           /* 0x220 ? */
-    MTX *field_0x224;           /* 0x224 ? */
-    cMdb field_0x228;           /* 0x228 */
-    int field_0x230;            /* 0x230 */
-    u32 field_0x234;            /* 0x234 */
+    int numParts;               /* 0x210 */
+    u32 parentFlag;             /* 0x214 */
+    MTX *lightDirMat;           /* 0x218: GUESS: the order of cWorldLight::LightMatSet() */
+    MTX *lightColorMat;         /* 0x21C: GUESS */
+    MTX *worldScreenMat;        /* 0x220: from the model to the screen */
+    MTX *worldClipMat;          /* 0x224: the same for T_Wc */
+    cMdb mdb;                   /* 0x228 */
+    u32 mdbData;                /* 0x230: the file of the model */
+    u32 state;                  /* 0x234 */
     int field_0x238;            /* 0x238 */
     int field_0x23c;            /* 0x23C ? */
     u8 field_0x240[0x4];        /* 0x240 */
     int field_0x244;            /* 0x244 ? */
     int field_0x248;            /* 0x248 ? */
     int clutNo;                 /* 0x24C */
-    int field_0x250;            /* 0x250 */
+    int clutChange;             /* 0x250 */
     int useMaterialNo;          /* 0x254 */
     int fogUse;                 /* 0x258 */
     int alphaType;              /* 0x25C */
-    int field_0x260;            /* 0x260 */
-    u8 priority;                /* 0x264 */
+    int cameraHitState;         /* 0x260 */
+    u8 alpha;                   /* 0x264 */
     u8 alphaSort;               /* 0x265 */
     u8 field_0x266[0x2];        /* 0x266 */
-    cObj *field_0x268;          /* 0x268 */
-    u8 field_0x26c;             /* 0x26C */
+    cObj *parentObj;            /* 0x268 */
+    u8 parentPartsNo;           /* 0x26C: the joint it hangs on, 0 = the first */
     u8 field_0x26d[0x3];        /* 0x26D */
     void *motionPtr;            /* 0x270 */
     void *sequencePtr;          /* 0x274 */
     int objId;                  /* 0x278 */
-    PARTS_TAGS *field_0x27c[3]; /* 0x27C */
-    int hit;                    /* 0x288 */
-    cOriginParts *field_0x28c;  /* 0x28C */
-    int field_0x290[29];        /* 0x290 */
-    int field_0x304[10];        /* 0x304 ? */
-    int numOriginParts;         /* 0x32C */
+    PARTS_TAGS *partsTag[3];    /* 0x27C */
+    int numPartsTag;            /* 0x288 */
+    cOriginParts *originParts[ORIGIN_PARTS_MAX]; /* 0x28C */
+    u32 numOriginParts;         /* 0x32C */
     u32 uniqueId;               /* 0x330 */
-    int field_0x334;            /* 0x334 */
+    int otZ;                    /* 0x334: the place in the order of drawing */
     u8 field_0x338[0x8];        /* 0x338 */
     /* size 0x340 or more */
 };
 
-extern MTX T_Wc; /* 0x583F10 */
-extern f32 T_Iwc[16]; /* 0x583F50 ? */
+extern MTX T_Wc; /* 0x583F10: from the world to the box that is cut */
+extern MTX T_Iwc; /* 0x583F50: from there to the screen */
 
 void Trans_Clipmatrix_set();
 
