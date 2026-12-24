@@ -25,8 +25,10 @@
   the parts end with `if (use == 1) { ... } else { break; }`; the search for the next character is `if (!found) { next } else { ...; break; }`; two equal calls stay apart when what follows both stands once behind the `if`
   (`moveStep`, then `diffStep`). `ControlAsyncLoad` goes through `SSWk *load = &loadWk;`. type51 uses `wk->number.` everywhere, no pointer. type07 reads column and row into two `u8` first.
   In a row of stores the last store of each value (0 or 1) comes out first: turn the row round.
-- cWeaponSelect: complete, with its data (the part tables are in cWeaponSelect_data, not begun). FAKE places are left: `init` (a jump to the test of the loop), a `goto` in `select_TECH`,
-  `select_WEAPON` and type10 (a group of statements that stands once, in front of the last branch or inside another `case`).
+- cWeaponSelect: complete, with its data (the part tables are in cWeaponSelect_data). FAKE places are left: a `goto` in `select_TECH`, `select_WEAPON` and type10 (a group of statements that stands once, in front of the last
+  branch or inside another `case`), the index of type09. Tried: the group written twice (87, 77, 61%), as a guard with `return` (84, 76%), all tests in one `&&` (86%), behind the `switch` (86%); type10 with `if (item != EMPTY) { .. } else { off }` is
+  nearest (92.1%): the compiler does not join the two. type09: 20 types and orders of the index, one for both lines always lacks one copy (94.4%).
+- `move` of cStageSelect: the `do { } while (0)` must end in front of `if (special != 0xFF)` and begin at `playSE` or earlier. Without it 77%; the stage set in both arms 92.9%; `switch`, `while`, `? :`, other types are not it.
   `routine[]` are the steps of the choice (`routine[0]` = SELECT_..., `[1]` its part), `cursors[]` where each cursor stands, `itemTop` the first of the 12 items on the screen. Work 80 and 81: the pictures of the buttons.
   `move` at its end and in the way back of SELECT_EQUIP draws `msg[0..1]` with `ws_msg_pos_data[posNo]` and `ws_letter_color_data` (the same loop twice).
 - Showed there, good for cStageSelect too: a row of stores: the last store of each value comes out first, then the rest in order. An array index used in two loops of one function: `wk = &work[N + i];` in one, `work[N + i].` in the other

@@ -569,7 +569,7 @@ void cStageSelect::init()
     case cGame::START_MAP:
         step = STEP_MAIN;
         conquestFlag = 0;
-        goto map_start; /* FAKE: two cases with the same end */
+        goto map_start; /* the map begins as after a result */
     case cGame::START_AFTER_RESULT_2:
         step = STEP_AFTER_RESULT_2;
     map_start:
@@ -3957,7 +3957,7 @@ void cStageSelect::SetupNextBattleCountry()
                         nextLordNum++;
                         if (nextLordNum >= PANEL_MAX) {
                             nextLordNum = PANEL_MAX;
-                            goto end; /* FAKE: out of both loops */
+                            goto end; /* the list is full: out of both loops */
                         }
                     }
                 }
