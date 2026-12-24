@@ -514,6 +514,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   written out in both arms and the compiler joined them later (cEFF_SRP::srp_texture_up).
 - [order] a sum of squares in the middle of a division that is stored: the statement of the sum stands in front of the one with the division, and the sum goes into the variable
   that gets the result, `rate = x * x + ..; m[3][i] = p / (r * r); rate = 1.0f - rate / (r * r);` (LightMatSet__11cWorldLight).
+- [code] `lui %hi(var)` copied into a second saved register for one use behind a join, the game has one register and a lone `b` to that place -> the call stands written out at the end of each branch (`else if` for each case), the compiler joined them (setUnitEffect of cCockpit_Map).
+- [flow] `x = b; if (!x) x = a;` becomes `movz`, the game has `bnez; move; move` -> a third case, `if (b) x = b; else if (a) x = a; else x = 0;` (cCockpit_Stop::updateStop).
 - [code] `addiu s1, this, offset of a member object` stands in front of the test of an inline setter, although the object is used only after a jump -> the setter takes the object by pointer and an index
   as a parameter: `setHalfSpeed(cMotion2 *motion, MOTION_HALF half, f32 speed)`, not `em->motion.motion[0].speed` (cEm20::em_r1_move_ukagai_l_em19).
 - [order] the result of a call is copied late (`daddu s2,v0` in the slot of the next branch), ours at once -> the pointer is one variable for two branches, declared at the top of the function (cEm17::em22_Search_Target).

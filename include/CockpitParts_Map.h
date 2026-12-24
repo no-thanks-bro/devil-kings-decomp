@@ -4,69 +4,92 @@
 #include "types.h"
 #include "cCockpitParts.h"
 #include "cIdObject.h"
+#include "cIdPoly4F.h"
+#include "cIdPoly4FT.h"
 #include "sub_mori.h"
 #include "vec.h"
 
-struct TEX;
 class cEnemyHuman;
-class cIdPoly4FT;
 
-/* Of a sign on the map. */
+/* The colour of a sign on the map. */
 enum PointColor
 {
     POINT_COLOR_0 = 0,
-    POINT_COLOR_1 = 1,
-    POINT_COLOR_2 = 2,
+    POINT_COLOR_1 = 1, /* of the player's side */
+    POINT_COLOR_2 = 2, /* of the enemies */
     POINT_COLOR_WALL = 3
 };
 
-class cEventPoint
+/* A sign on the map that blinks or stands still. */
+class cEventPoint : public cActionCtrl
 {
 public:
+    enum
+    {
+        NO_NONE = 0xFF,
+        BLINK_MAX = 3 /* EFFECT_BLINK2 */
+    };
+
     cEventPoint();
     ~cEventPoint();
     void release();
     void init();
-    void setEffect(Action3 *);
+    /* How it moves; without it the picture stands still. */
+    void setEffect(Action3 *action);
     int actEffect();
-    void setXY(f32 *);
-    void start(u8, f32 *, f32 *, u32, bool, f32);
+    void setXY(f32 *xy);
+    void start(u8 kind, f32 *xy, f32 *rgba, u32 no, bool isLoop, f32 angle);
     void end();
+    int isActive()
+    {
+        int active = 0;
 
-    cActionCtrl field_0x00; /* 0x000 */
-    cIdObject *field_0x14;  /* 0x014 */
-    void *field_0x18;       /* 0x018 */
-    u8 field_0x1c;          /* 0x01C */
-    u8 field_0x1d[0x3];     /* 0x01D */
-    int field_0x20;         /* 0x020 */
-    u8 field_0x24[0xC];     /* 0x024 */
-    f32 field_0x30;         /* 0x030 */
-    f32 field_0x34;         /* 0x034 */
-    u8 field_0x38[0x8];     /* 0x038 */
-    VEC field_0x40;         /* 0x040 ? */
-    f32 field_0x50;         /* 0x050 */
-    u8 field_0x54[0xC];     /* 0x054 */
-    f32 field_0x60;         /* 0x060 */
-    int field_0x64;         /* 0x064 */
-    int field_0x68;         /* 0x068 */
-    int field_0x6c;         /* 0x06C ? */
-    int field_0x70;         /* 0x070 */
-    Action3 *field_0x74;    /* 0x074 */
-    /* size 0x80 or more */
+        if (isUse == 1 || getAction() != ACTION_END)
+            active = 1;
+        return active;
+    }
+    u8 getKind() { return kind; }
+    void setPoly(PolyData *a)
+    {
+        data = a;
+        poly->setPoly(data);
+    }
+    void setParent(cIdObject *parent) { poly->setParent(parent); }
+    void setTexManager(cTexManager *texManager) { poly->SetTexManager(texManager); }
+    void drawOff() { poly->DrawOff(); }
+    void hide() { poly->hide(); }
+    void update() { poly->update(); }
+
+    cIdPoly4FT *poly;     /* 0x14 */
+    PolyData *data;       /* 0x18 */
+    u8 kind;              /* 0x1C: cCockpit_Map::EFFECT_KIND */
+    u32 no;               /* 0x20: under it the sign is found again; NO_NONE */
+    VEC xy;               /* 0x30: on the map */
+    VEC pos;              /* 0x40: in the stage */
+    VEC rgba;             /* 0x50 */
+    f32 angle;            /* 0x60 */
+    u32 loopNum;          /* 0x64 */
+    int isUse;            /* 0x68 */
+    int isLoop;           /* 0x6C */
+    int isAction;         /* 0x70 */
+    Action3 *pAction;     /* 0x74 */
+    /* size 0x80 */
 };
 
+/* The map: the units, the player and the signs. */
 class cCockpit_Map : public cCockpitParts
 {
 public:
     cCockpit_Map();
     virtual ~cCockpit_Map();
-    cCockpit_Map *getMapScale(u32);
+    f32 getMapScale(u32 roomNo);
     void init();
     virtual void setPolyDefault();
     virtual void setUpdateFlag();
     void release();
-    int getPosInMap(f32, f32);
-    f32 getRotInMap(f32);
+    /* Where a point of the stage is on the map: seen from its upper left corner. */
+    f32 *getPosInMap(f32 x, f32 z);
+    f32 getRotInMap(f32 angle);
     /* The kinds of signs. */
     enum EFFECT_KIND
     {
@@ -76,22 +99,31 @@ public:
         EFFECT_GOAL = 3,
         EFFECT_WALL = 4,
         EFFECT_BLINK2 = 5,
-        EFFECT_COUPLE = 9
+        EFFECT_COUPLE = 9,
+        EFFECT_BOSS = 10,
+        EFFECT_NONE = 0xFF
     };
     enum
     {
         EFFECT_NO_NONE = 0xFF /* ends by itself */
     };
-    int _setEffect(u32, f32 *, u8, PointColor, f32);
+    enum
+    {
+        UNIT_MAX = 50,
+        EVENT_POINT_MAX = 20,
+        MOVE_UNIT_NUM = 2 /* units that are moved in one frame */
+    };
+    /* Returns the place in eventPoint, EFFECT_NO_NONE = none. */
+    u8 _setEffect(u32 no, f32 *pos, u8 kind, PointColor color, f32 angle);
     void setBossEffect();
     void movePlCursor();
-    void initUnitPoints(u32, u32);
-    int setPlPoint(f32 *, u32);
-    int setEmPoint(f32 *, u32);
-    void moveUnitPoints(u32, u32);
-    void setUnitEffects(u32, u32);
-    void setUnitEffect(u32);
-    void moveUnitEffect(u32, f32 *, PointColor);
+    void initUnitPoints(u32 top, u32 num);
+    int setPlPoint(f32 *pos, u32 unitNo);
+    int setEmPoint(f32 *pos, u32 unitNo);
+    void moveUnitPoints(u32 top, u32 num);
+    void setUnitEffects(u32 top, u32 num);
+    void setUnitEffect(u32 unitNo);
+    void moveUnitEffect(u32 unitNo, f32 *xy, PointColor color);
     virtual void move();
     void update_EffectPos();
     virtual void idle();
@@ -101,15 +133,16 @@ public:
     virtual void *getWorkDataPtr();
     void update_NULL();
     virtual void update();
+    /* The sign appears when move() comes to it. */
     int setEffect(u32 no, f32 *pos, u8 kind, PointColor color, f32 angle);
     void endEffect(u32 no, u8 kind);
     void getEffectPos3D(u32 no, u8 kind, f32 *pos);
     void setEffect_FrameALL();
     void clearEffect_FrameALL();
-    int resetEffectPos3D(u32, f32 *, u8);
-    int resetEffectPosXYWH(u32, f32 *, u8);
-    int resetEffectPos3D_index(u32, f32 *, u8);
-    int resetEffectPosXYWH_index(u32, f32 *, u8);
+    int resetEffectPos3D(u32 no, f32 *pos, u8 kind);
+    int resetEffectPosXYWH(u32 no, f32 *xy, u8 kind);
+    int resetEffectPos3D_index(u32 index, f32 *pos, u8 kind);
+    int resetEffectPosXYWH_index(u32 index, f32 *xy, u8 kind);
     void resetEffectPos(u32 no, f32 *pos, u8 kind);
     virtual int getPolyNum() { return 13; }
     virtual int getWorkSize() { return 848; }
@@ -119,123 +152,120 @@ public:
         offsetY = b;
     }
     void setScale(f32 a) { scale = a; }
-    void setALLUpdate() { field_0xbd4 = 1; }
-    void initMoveFlag() { field_0xbd8 = 0; }
+    void setALLUpdate() { allUpdate = 1; }
+    void initMoveFlag() { isMoved = 0; }
 
-    PolyData field_0x120;        /* 0x120 */
-    PolyData field_0x1b0;        /* 0x1B0 */
-    PolyData field_0x240;        /* 0x240 */
-    PolyData field_0x2d0;        /* 0x2D0 */
-    PolyData field_0x360;        /* 0x360 */
-    PolyData field_0x3f0;        /* 0x3F0 */
-    PolyData field_0x480;        /* 0x480 */
-    PolyData field_0x510;        /* 0x510 */
-    PolyData field_0x5a0;        /* 0x5A0 */
-    u8 field_0x630[0x80];        /* 0x630 */
-    cEventPoint field_0x6b0;     /* 0x6B0 */
-    u8 field_0x730[0x20];        /* 0x730 */
-    PolyData field_0x750;        /* 0x750 */
-    PolyData field_0x7e0;        /* 0x7E0 */
-    u8 field_0x870[0x8];         /* 0x870 */
-    f32 field_0x878;             /* 0x878 ? */
-    f32 field_0x87c;             /* 0x87C ? */
-    f32 field_0x880[15];         /* 0x880 */
-    f32 field_0x8bc;             /* 0x8BC */
-    u8 field_0x8c0[0x10];        /* 0x8C0 */
-    Action3 field_0x8d0;         /* 0x8D0 */
-    u8 field_0x940[0x150];       /* 0x940 */
-    Action3 field_0xa90;         /* 0xA90 */
-    u8 field_0xb00[192];         /* 0xB00 ?: 12 of 0x10 bytes, float first in each */
+    enum
+    {
+        POLY_BASE = 0,
+        POLY_MAP = 1,
+        POLY_ENEMY = 2,
+        POLY_FRIEND = 3,
+        POLY_CURSOR = 4,
+        POLY_BLINK = 5,
+        POLY_WALL = 6,
+        POLY_BOSS = 7,
+        POLY_GOAL = 8,
+        POLY_FRIEND_2 = 9, /* GUESS: a unit with something of its own on the map, like the next one */
+        POLY_ENEMY_2 = 10,
+        POLY_BOSS_SIGN = 11,
+        POLY_COUPLE = 12,
+        POLY_MAX = 13
+    };
+    /* What setEffect() was told in this frame. */
+    struct FRAME_EFFECT
+    {
+        u32 no;     /* 0x00 */
+        VEC pos;    /* 0x10 */
+        u8 kind;    /* 0x20 */
+        PointColor color; /* 0x24 */
+        f32 angle;  /* 0x28 */
+        /* size 0x30 */
+    };
+
+    PolyData poly[POLY_MAX];     /* 0x120 */
+    VEC mapXYWH;                 /* 0x870: from here on the work data, getWorkSize() bytes */
+    f32 mapScale[20];            /* 0x880: for each stage */
+    Action3 blinkAction;         /* 0x8D0 */
+    Action3 action1;             /* 0x940: not used, like the next one */
+    Action3 action2;             /* 0x9B0 */
+    Action3 goalAction;          /* 0xA20 */
+    Action3 bossAction;          /* 0xA90 */
+    VEC color0;                  /* 0xB00 */
+    VEC color2;                  /* 0xB10 */
+    VEC colorUnused;             /* 0xB20 */
+    VEC color1;                  /* 0xB30 */
+    VEC colorUnused2;            /* 0xB40 */
+    Action3 coupleAction;        /* 0xB50 */
     u8 field_0xbc0[0x4];         /* 0xBC0 */
-    int field_0xbc4;             /* 0xBC4 */
+    u32 frame;                   /* 0xBC4 */
     f32 offsetX;                 /* 0xBC8: added to its place, for the gauge below it */
     f32 offsetY;                 /* 0xBCC */
     f32 scale;                   /* 0xBD0 */
-    int field_0xbd4;             /* 0xBD4 */
-    int field_0xbd8;             /* 0xBD8 */
-    cIdPoly4FT *field_0xbdc;     /* 0xBDC */
-    cIdPoly4FT *field_0xbe0;     /* 0xBE0 */
-    cIdPoly4FT *field_0xbe4[49]; /* 0xBE4 */
-    cIdPoly4FT *field_0xca8;     /* 0xCA8 */
-    u8 field_0xcac[0x4];         /* 0xCAC */
-    cEventPoint field_0xcb0;     /* 0xCB0 ? */
-    cEventPoint field_0xd30[18]; /* 0xD30 */
-    cEventPoint field_0x1630;    /* 0x1630 */
-    int field_0x16b0;            /* 0x16B0 */
-    u8 field_0x16b4[0xC];        /* 0x16B4 */
-    f32 field_0x16c0;            /* 0x16C0 */
-    u8 field_0x16c4[0xC];        /* 0x16C4 */
-    u8 field_0x16d0;             /* 0x16D0 */
-    u8 field_0x16d1[0x3];        /* 0x16D1 */
-    int field_0x16d4;            /* 0x16D4 */
-    f32 field_0x16d8;            /* 0x16D8 */
-    u8 field_0x16dc[0x4];        /* 0x16DC */
-    int field_0x16e0;            /* 0x16E0 ? */
-    u8 field_0x16e4[0xC];        /* 0x16E4 */
-    f32 field_0x16f0;            /* 0x16F0 */
-    u8 field_0x16f4[0xC];        /* 0x16F4 */
-    u8 field_0x1700;             /* 0x1700 ? */
-    u8 field_0x1701[0x3];        /* 0x1701 */
-    int field_0x1704;            /* 0x1704 ? */
-    u8 field_0x1708[864];        /* 0x1708 ?: 18 of 0x30 bytes, float first in each */
-    u8 field_0x1a68[0x8];        /* 0x1A68 */
-    int field_0x1a70;            /* 0x1A70 */
-    u8 field_0x1a74[0xC];        /* 0x1A74 */
-    /* size 0x1A80 or more */
+    int allUpdate;               /* 0xBD4: all units at once */
+    int isMoved;                 /* 0xBD8: in this frame already */
+    cIdPoly4FT *mapPoly;         /* 0xBDC */
+    cIdPoly4FT *unitPoly[UNIT_MAX]; /* 0xBE0 */
+    cIdPoly4FT *cursorPoly;      /* 0xCA8 */
+    cEventPoint eventPoint[EVENT_POINT_MAX]; /* 0xCB0 */
+    FRAME_EFFECT frameEffect[EVENT_POINT_MAX]; /* 0x16B0 */
+    int frameEffectNum;          /* 0x1A70 */
+    /* size 0x1A80 */
 };
 
+/* The life of an enemy, above him. */
 class cEmBar
 {
 public:
     cEmBar();
     void release();
     void init();
-    void setParent(cIdObject *);
-    void setTexManager(cTexManager *);
+    void setParent(cIdObject *parent);
+    void setTexManager(cTexManager *texManager);
     void drawOn();
     void drawOff();
     void resume();
     void hide();
 
-    cIdPoly4FT *field_0x00; /* 0x000 */
-    cIdObject *field_0x04;  /* 0x004 */
-    /* size 0x8 or more */
+    cIdPoly4FT *framePoly; /* 0x0 */
+    cIdPoly4F *barPoly;    /* 0x4 */
 };
 
+/* His name. */
 class cEmName
 {
 public:
     cEmName();
     void release();
     void init();
-    void setParent(cIdObject *);
-    void setTexManager(cTexManager *);
+    void setParent(cIdObject *parent);
+    void setTexManager(cTexManager *texManager);
     void drawOn();
     void drawOff();
     void resume();
     void hide();
 
-    cIdObject *field_0x00; /* 0x000 */
-    /* size 0x4 or more */
+    cIdPoly4FT *poly; /* 0x0 */
 };
 
+/* The sign at his name: GUESS: what kind of enemy he is. */
 class cEmKey
 {
 public:
     cEmKey();
     void release();
     void init();
-    void setParent(cIdObject *);
-    void setTexManager(cTexManager *);
+    void setParent(cIdObject *parent);
+    void setTexManager(cTexManager *texManager);
     void drawOn();
     void drawOff();
     void resume();
     void hide();
 
-    cIdPoly4FT *field_0x00; /* 0x000 */
-    /* size 0x4 */
+    cIdPoly4FT *poly; /* 0x0 */
 };
 
+/* What stands above the enemies: life, name, sign. */
 class cCockpit_EnemyGauge : public cCockpitParts
 {
 public:
@@ -252,7 +282,7 @@ public:
     virtual void setPolyDefault();
     virtual void setUpdateFlag();
     void release();
-    int getNameTex(s16, TEX *);
+    int getNameTex(s16 nameId, TEX *tex);
     virtual void move();
     virtual void idle();
     virtual void show();
@@ -260,56 +290,91 @@ public:
     virtual void *getPolyDataPtr();
     virtual void *getWorkDataPtr();
     virtual void update();
-    void SetEnemyGauge(cEnemyHuman *);
-    void SetEnemyName(cEnemyHuman *);
+    void SetEnemyGauge(cEnemyHuman *em);
+    void SetEnemyName(cEnemyHuman *em);
     virtual int getPolyNum() { return 9; }
     virtual int getWorkSize() { return 544; }
-    inline void initFrame(); /* inline, not written yet */
-    cEmBar *getEmBar(u32 no); /* these three: inline in CockpitParts_Map.cpp */
-    cEmName *getEmName(u32 no);
-    cEmKey *getEmKey(u32 no);
+    /* Puts out what was not used in the frame before. */
+    void initFrame()
+    {
+        int i;
 
-    PolyData field_0x120;  /* 0x120 */
-    PolyData field_0x1b0;  /* 0x1B0 */
-    PolyData field_0x240;  /* 0x240 */
-    PolyData field_0x2d0;  /* 0x2D0 */
-    PolyData field_0x360;  /* 0x360 */
-    PolyData field_0x3f0;  /* 0x3F0 */
-    PolyData field_0x480;  /* 0x480 */
-    PolyData field_0x510;  /* 0x510 */
-    PolyData field_0x5a0;  /* 0x5A0 */
-    VEC workDataPtr;       /* 0x630 ? */
-    VEC field_0x640;       /* 0x640 ? */
-    u8 field_0x650[64];    /* 0x650 ?: 2 of 0x20 bytes, tagVec first in each */
-    u8 field_0x690[0x10];  /* 0x690 */
-    VEC field_0x6a0;       /* 0x6A0 ? */
-    u8 field_0x6b0[160];   /* 0x6B0 ?: 5 of 0x20 bytes, tagVec first in each */
-    u8 field_0x750[0x10];  /* 0x750 */
-    f32 field_0x760;       /* 0x760 ? */
-    f32 field_0x764;       /* 0x764 ? */
-    f32 field_0x768;       /* 0x768 ? */
-    f32 field_0x76c;       /* 0x76C */
-    u8 field_0x770[0x70];  /* 0x770 */
-    VEC field_0x7e0;       /* 0x7E0 ? */
-    u8 field_0x7f0[0x20];  /* 0x7F0 */
-    VEC field_0x810;       /* 0x810 ? */
-    u8 field_0x820[0x20];  /* 0x820 */
-    f32 field_0x840;       /* 0x840 ? */
-    f32 field_0x844;       /* 0x844 ? */
-    u8 field_0x848[0x8];   /* 0x848 */
-    cEmBar emBar[EM_BAR_MAX];    /* 0x850 */
-    cEmName emName[EM_NAME_MAX]; /* 0x918 */
-    cEmKey emKey[EM_KEY_MAX];    /* 0x978 */
-    int barNum;            /* 0x9A0: used in this frame, like the next two */
-    int nameNum;           /* 0x9A4 */
-    int keyNum;            /* 0x9A8 */
-    f32 field_0x9ac;       /* 0x9AC */
-    /* size 0x9B0 or more */
+        for (i = barNum; i < EM_BAR_MAX; i++)
+            getEmBar(i)->drawOff();
+        for (i = nameNum; i < EM_NAME_MAX; i++)
+            getEmName(i)->drawOff();
+        for (i = keyNum; i < EM_KEY_MAX; i++)
+            getEmKey(i)->drawOff();
+    }
+    cEmBar *getEmBar(u32 no) { return &emBar[no]; }
+    cEmName *getEmName(u32 no) { return &emName[no]; }
+    cEmKey *getEmKey(u32 no) { return &emKey[no]; }
+
+    enum
+    {
+        POLY_BASE = 0,
+        POLY_FRAME = 1,
+        POLY_BAR = 2,
+        POLY_NAME = 3,
+        POLY_KEY_0 = 4, /* the signs: one for each bit of EM_INFO::noMsg */
+        POLY_KEY_1 = 5,
+        POLY_KEY_4 = 6,
+        POLY_KEY_3 = 7,
+        POLY_KEY_2 = 8,
+        POLY_MAX = 9
+    };
+    enum
+    {
+        BAR_KIND_MAX = 3, /* the size of the enemy */
+        NAME_TEX_MAX = 3,
+        NAME_TEX_LINE = 5, /* names below each other in a texture */
+        NAME_BOSS_TOP = 24,
+        NAME_MAX = 49
+    };
+
+    PolyData poly[POLY_MAX];          /* 0x120 */
+    f32 barOffsetY;                   /* 0x630: from here on the work data, getWorkSize() bytes */
+    f32 keyWidth;                     /* 0x634 */
+    f32 keyHeight;                    /* 0x638 */
+    TEX bossNameTex[NAME_TEX_MAX];    /* 0x640 */
+    TEX nameTex[NAME_TEX_MAX];        /* 0x6A0 */
+    VEC barColor[BAR_KIND_MAX];       /* 0x700 */
+    VEC barColor2[BAR_KIND_MAX];      /* 0x730 */
+    f32 nameWidth;                    /* 0x760 */
+    f32 nameHeight;                   /* 0x764 */
+    f32 distRateWork;                 /* 0x768: in 0.005 */
+    f32 scaleMin;                     /* 0x76C */
+    u8 field_0x770[0x10];             /* 0x770 */
+    TEX frameTex[BAR_KIND_MAX];       /* 0x780 */
+    VEC barXYWH[BAR_KIND_MAX];        /* 0x7E0 */
+    VEC frameXYWH[BAR_KIND_MAX];      /* 0x810 */
+    f32 nameOffsetY;                  /* 0x840 */
+    f32 keyOffsetY;                   /* 0x844 */
+    u8 field_0x848[0x8];              /* 0x848 */
+    cEmBar emBar[EM_BAR_MAX];         /* 0x850 */
+    cEmName emName[EM_NAME_MAX];      /* 0x918 */
+    cEmKey emKey[EM_KEY_MAX];         /* 0x978 */
+    u32 barNum;                       /* 0x9A0: used in this frame, like the next two */
+    u32 nameNum;                      /* 0x9A4 */
+    u32 keyNum;                       /* 0x9A8 */
+    f32 distRate;                     /* 0x9AC: far away they are smaller */
+    /* size 0x9B0 */
 };
 
+/* The sign above the player that there is something to do for him, for example a horse on which he can get. */
 class cCockpit_Stop : public cCockpitParts
 {
 public:
+    /* The kinds. The first two: he can get on a horse (cPlCtrl::umaRideCk()). */
+    enum
+    {
+        STOP_NONE = 0,
+        STOP_1 = 1,
+        STOP_2 = 2, /* with a second picture, like STOP_4 */
+        STOP_3 = 3,
+        STOP_4 = 4  /* goes before all others */
+    };
+
     cCockpit_Stop();
     virtual ~cCockpit_Stop();
     void init();
@@ -319,9 +384,10 @@ public:
     virtual void move();
     void act_PopMark();
     virtual void idle();
-    void setPop(u32);
-    int updateStop(u32 *, const u32 *);
-    int getResouce(u32, TEX **, TEX **, Action3 **, Action3 **);
+    void setPop(u32 kind);
+    /* Returns 1 when another one begins. */
+    int updateStop(u32 *next, const u32 *now);
+    int getResouce(u32 kind, TEX **markTex, TEX **backTex, Action3 **markAction, Action3 **backAction);
     virtual void show();
     virtual void hide();
     virtual void *getPolyDataPtr();
@@ -330,25 +396,40 @@ public:
     virtual int getPolyNum() { return 4; }
     virtual int getWorkSize() { return 672; }
 
-    u8 field_0x120[0x30];    /* 0x120 */
-    PolyData field_0x150;    /* 0x150 */
-    PolyData field_0x1e0;    /* 0x1E0 */
-    PolyData field_0x270;    /* 0x270 */
-    PolyData field_0x300;    /* 0x300 */
-    u8 field_0x390[0x2A0];   /* 0x390 */
-    cIdPoly4FT *field_0x630; /* 0x630 */
-    cIdPoly4FT *field_0x634; /* 0x634 */
-    void *field_0x638;       /* 0x638 ? */
-    void *field_0x63c;       /* 0x63C ? */
-    Action3 *field_0x640;    /* 0x640 ? */
-    Action3 *field_0x644;    /* 0x644 ? */
-    u32 field_0x648;         /* 0x648 */
-    u32 field_0x64c;         /* 0x64C */
-    int field_0x650;         /* 0x650 */
-    int field_0x654;         /* 0x654 ? */
-    int field_0x658;         /* 0x658 */
-    int field_0x65c;         /* 0x65C */
-    /* size 0x660 or more */
+    enum
+    {
+        POLY_BASE = 0,
+        POLY_MARK = 1,
+        POLY_BACK = 2,
+        POLY_3 = 3, /* not used */
+        POLY_MAX = 4
+    };
+
+    cActionCtrl markCtrl;    /* 0x120 */
+    cActionCtrl backCtrl;    /* 0x134 */
+    PolyData poly[POLY_MAX]; /* 0x150 */
+    TEX markTex12;           /* 0x390: from here on the work data, getWorkSize() bytes */
+    TEX markTex34;           /* 0x3B0 */
+    TEX backTex;             /* 0x3D0 */
+    Action3 markAction1;     /* 0x3F0 */
+    Action3 markAction2;     /* 0x460 */
+    Action3 markAction3;     /* 0x4D0 */
+    Action3 markAction4;     /* 0x540 */
+    Action3 backAction;      /* 0x5B0 */
+    u8 field_0x620[0x10];    /* 0x620 */
+    cIdPoly4FT *markPoly;    /* 0x630 */
+    cIdPoly4FT *backPoly;    /* 0x634 */
+    TEX *nowMarkTex;         /* 0x638 */
+    TEX *nowBackTex;         /* 0x63C */
+    Action3 *nowMarkAction;  /* 0x640 */
+    Action3 *nowBackAction;  /* 0x644 */
+    u32 nowKind;             /* 0x648 */
+    u32 nextKind;            /* 0x64C */
+    int isKeep;              /* 0x650: the same goes on */
+    int isStart;             /* 0x654 */
+    u32 kind12;              /* 0x658: set in this frame: STOP_1 or STOP_2 */
+    u32 kind34;              /* 0x65C */
+    /* size 0x660 */
 };
 
 extern VEC g_vLifeBar_Color_basara; /* 0x2A7260 */

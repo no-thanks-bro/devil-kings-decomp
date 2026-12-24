@@ -641,18 +641,10 @@ int cCockpit::setMsgAndUnitEffect(u16 no, u32 unitNo)
 
 void cCockpit::main()
 {
-    cCockpit_EnemyGauge *gauge = &enemyGauge;
-    int i;
-
     msgManager.startMsg();
     endMsgNo = MSG_NONE;
     map.initMoveFlag();
-    for (i = gauge->barNum; i < cCockpit_EnemyGauge::EM_BAR_MAX; i++)
-        gauge->getEmBar(i)->drawOff();
-    for (i = gauge->nameNum; i < cCockpit_EnemyGauge::EM_NAME_MAX; i++)
-        gauge->getEmName(i)->drawOff();
-    for (i = gauge->keyNum; i < cCockpit_EnemyGauge::EM_KEY_MAX; i++)
-        gauge->getEmKey(i)->drawOff();
+    enemyGauge.initFrame();
     enemyGauge.move();
     if (!Flg_ck(Sys.stopFlag, STOP_MESSAGE_2)) {
         executeMsg();
