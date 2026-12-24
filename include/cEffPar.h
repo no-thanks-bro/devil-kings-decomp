@@ -2,12 +2,28 @@
 #define CEFFPAR_H
 
 #include "types.h"
+#include "cEffCom.h"
 #include "cEffEsp.h"
 #include "vec.h"
 
 struct EMI_DATA;
 struct EMI_HEAD;
 class cObj;
+
+/* The head of a packet with a texture. Not EFF_PACKET_HEAD: TEST stands in front of TEX0. */
+struct PAR_PACKET_HEAD
+{
+    QWORD dmaTag;         /* 0x00 */
+    u64 regTag[2];        /* 0x10 */
+    sceGifPackAd texclut; /* 0x20 */
+    sceGifPackAd zbuf;    /* 0x30 */
+    sceGifPackAd clamp;   /* 0x40 */
+    sceGifPackAd tex1;    /* 0x50 */
+    sceGifPackAd test;    /* 0x60 */
+    sceGifPackAd tex0;    /* 0x70 */
+    sceGifPackAd alpha;   /* 0x80 */
+    u64 polyTag[2];       /* 0x90 */
+};
 
 /* Many small pieces around the camera, in one packet: sparks, rain. */
 class cEFF_PAR : public cEFF_ESP
