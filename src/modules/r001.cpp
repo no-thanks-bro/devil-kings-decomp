@@ -1,0 +1,461 @@
+#include "r001.h"
+#include "cEffSys.h"
+#include "cEmCtrl.h"
+#include "cEmGroupInfo.h"
+#include "cGame.h"
+#include "cScrSet.h"
+#include "cSndSE.h"
+#include "global.h"
+#include "include_asm.h"
+#include "main.h"
+#include "sub.h"
+
+/* Lists and buffers of the scenery, the effects and the cockpit are still missing from the headers. */
+INCLUDE_DATA
+
+/* The units that the events move. */
+enum
+{
+    UNIT_MARCH_0 = 10,
+    UNIT_MARCH_1 = 11,
+    UNIT_RESCUE = 12, /* 7 units of friends */
+    UNIT_AMBUSH_A = 19,
+    UNIT_AMBUSH_B = 24,
+    UNIT_AMBUSH_C = 29,
+    UNIT_AMBUSH_D = 33,
+    UNIT_AMBUSH_END = 38
+};
+
+/* The leader of each unit of enemies, and the number of the unit. */
+u32 emuid_tbl[r001::EM_NUM] = {
+    0, 20, 46, 78, 117, 145, 176, 202, 233, 259,
+    406, 427, 443, 469, 495, 522, 548, 574, 590, 606,
+    617, 628, 644, 655, 676, 692, 708, 719, 730,
+};
+u32 unit_id_tbl[r001::EM_NUM] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+    19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
+    29, 30, 31, 32, 33, 34, 35, 36, 37,
+};
+
+void cR001_Ev09_DOOR::Event_End()
+{
+    cScrSetMdl *mdl;
+
+    if (GameRnd() < 192) {
+        Flg_on(Sys.roomFlag, r001::FLAG_RESCUE_0_WAIT);
+        Scenario->call_EngunToutyaku();
+    }
+    Scenario->call_GateOpMsg(1);
+    mdl = pScrSetWork->mdl[MDL_GATE1];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[MDL_GATE1_EVT];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[MDL_GATE1_OPEN];
+    mdl->Forced_Hide_Off();
+}
+
+void cR001_Ev09_DOOR::Event_FinalEnd()
+{
+    pEmGroupInfo->Set_MaviWall(1, 0, true);
+}
+
+void cR001_Ev10_DOOR::Event_End()
+{
+    cScrSetMdl *mdl;
+
+    if (GameRnd() < 192) {
+        Flg_on(Sys.roomFlag, r001::FLAG_RESCUE_1_WAIT);
+        Scenario->call_EngunToutyaku();
+    }
+    Scenario->call_GateOpMsg(2);
+    mdl = pScrSetWork->mdl[MDL_GATE2];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[MDL_GATE2_EVT];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[MDL_GATE2_OPEN];
+    mdl->Forced_Hide_Off();
+}
+
+void cR001_Ev10_DOOR::Event_FinalEnd()
+{
+    pEmGroupInfo->Set_MaviWall(4, 0, true);
+}
+
+r001::r001()
+{
+}
+
+r001::~r001()
+{
+}
+
+void r001::r_Initialize()
+{
+    cScrSetMdl *mdl;
+
+    set_StMsg(200, -1);
+    set_StMsg(201, -1);
+    set_StMsg(202, UNIT_ITSUKI);
+    set_All_Event_Num(6);
+    set_Event(0, &evDoor0, 2174, 2285, NULL);
+    set_Event(1, &evDoor1, 2176, 2286, NULL);
+    set_Event(2, &evItsukiAppr0, 2072, 2345, NULL);
+    set_Event(3, &evItsukiDie0, 2178, 2287, NULL);
+    set_Event(4, &evItsukiAppr1, 2074, 2346, NULL);
+    set_Event(5, &evItsukiDie1, 0xffffffff, 0xffffffff, NULL);
+    set_Evt_Spflag(5, 1, 1);
+    for (int i = UNIT_RESCUE; i < 37; i++) {
+        pEmGroupInfo->unitDispSet(i, 0);
+        pEmGroupInfo->unitNaviMapDispSet(i, 0, 1);
+    }
+
+    HOESETONLY hitObj[8] = {
+        { FLAG_HIT_A_0, 9, 3 },
+        { FLAG_HIT_A_1, 10, 3 },
+        { FLAG_HIT_B, 11, 3 },
+        { FLAG_HIT_C, 12, 3 },
+        { FLAG_HIT_D_0, 13, 3 },
+        { FLAG_HIT_D_1, 14, 3 },
+        { FLAG_HIT_D_2, 15, 3 },
+        { FLAG_HIT_D_3, 16, 3 },
+    };
+    set_Hit_Obj_Event(8, hitObj);
+
+    CHRCHCKSETONLY deadOrAlive[8] = {
+        { 20, 0, 3 },
+        { 46, 1, 3 },
+        { 145, FLAG_DIE_0, 1 },
+        { 176, FLAG_DIE_1, 1 },
+        { 202, FLAG_DIE_2, 1 },
+        { EM_ITSUKI, 3, 2 },
+        { EM_ITSUKI, 5, 2 },
+    };
+    set_Dead_or_Alive(8, deadOrAlive);
+
+    CHRCHCKSETONLY charaRange[2] = { { EM_ITSUKI, 2, 0 }, { EM_ITSUKI, 4, 0 } };
+    set_Chara_range(2, charaRange);
+
+    ROOTMOVEONLY rootMove[2] = { { UNIT_MARCH_0, 1, 0 }, { UNIT_MARCH_1, 2, 0 } };
+    set_Root_Move(2, rootMove);
+
+    mdl = pScrSetWork->mdl[MDL_GATE1_EVT];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[MDL_GATE1_OPEN];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[MDL_GATE2_EVT];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[MDL_GATE2_OPEN];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[MDL_GATE3_EVT];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[MDL_GATE3_OPEN];
+    mdl->Forced_Hide_On();
+    pEmGroupInfo->Set_MaviWall(1, 1, false);
+    pEmGroupInfo->Set_MaviWall(4, 1, false);
+    pEmGroupInfo->Set_MaviWall(7, 1, false);
+    effect_sys.par_set(629, 0, 0);
+    effect_sys.par_set(510, 0, 0);
+    VEC pos = { 0.0f, 0.0f, 0.0f, 1.0f };
+    effect_sys.emi_set(630, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_180, 0, 2);
+    snowSeFrame = 0;
+    stormSeFrame = 0;
+    for (int i = 0; i < EM_NUM; i++)
+        emInfo[i] = pEmGroupInfo->getEmGroup_Unique_em_id(emuid_tbl[i]);
+    for (int i = 0; i < FLAG_CLEAR_NUM; i++)
+        Flg_off(Sys.roomFlag, FLAG_CLEAR + i);
+    pEmGroupInfo->set_NotCallMsg(EM_ITSUKI, 1);
+    set_BossDieCam(0);
+}
+
+void r001::r_Release()
+{
+}
+
+void r001::r_Move()
+{
+    r001_efct_set();
+    r001_check_eventA();
+    r001_check_eventB();
+    r001_check_eventC();
+    r001_check_eventD();
+    r001_efct_unset();
+    checkRescue();
+}
+
+void r001::r_NotStopPause_Move()
+{
+    u32 snowFrame = Sys.vsyncCount % 102;
+    u32 stormFrame = Sys.vsyncCount % 130;
+
+    if (Flg_ck(Sys.roomFlag, ROOM_FLAG_END)) {
+        snowSeFrame = snowFrame;
+        stormSeFrame = stormFrame;
+        return;
+    }
+    if (snowSeFrame >= snowFrame)
+        SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 32, 0);
+    if (Flg_ck(Sys.roomFlag, FLAG_STORM) && stormSeFrame >= stormFrame)
+        SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 33, 0);
+    snowSeFrame = snowFrame;
+    stormSeFrame = stormFrame;
+}
+
+void r001::r001_check_eventA()
+{
+    if (Flg_ck(Sys.roomFlag, FLAG_HIT_A_0) || Flg_ck(Sys.roomFlag, FLAG_HIT_A_1)) {
+        call_Msg(203, 0);
+        call_Msg(204, 0);
+        Set_TimeEvent(FLAG_AMBUSH_A, 120);
+        Set_TimeEvent(FLAG_CALM_A, 600);
+        Flg_on(Sys.roomFlag, FLAG_SNOW_OFF);
+        Flg_on(Sys.roomFlag, FLAG_STORM_ON);
+        Flg_off(Sys.roomFlag, FLAG_HIT_A_0);
+        Flg_off(Sys.roomFlag, FLAG_HIT_A_1);
+        revive_Hit_Obj_Event(FLAG_HIT_A_0, 0);
+        revive_Hit_Obj_Event(FLAG_HIT_A_1, 0);
+        EmCtrl.emDrawMax = 16;
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_AMBUSH_A)) {
+        for (int i = UNIT_AMBUSH_A; i < UNIT_AMBUSH_B; i++) {
+            pEmGroupInfo->unitDispSet(i, 1);
+            pEmGroupInfo->unitNaviMapDispSet(i, 1, 1);
+        }
+        call_Msg(205, 0);
+        call_SingunKaisi();
+        Flg_off(Sys.roomFlag, FLAG_AMBUSH_A);
+        Flg_on(Sys.roomFlag, FLAG_MARCH_WAIT);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_CALM_A)) {
+        Flg_on(Sys.roomFlag, FLAG_SNOW_ON);
+        Flg_on(Sys.roomFlag, FLAG_STORM_OFF);
+        Flg_off(Sys.roomFlag, FLAG_CALM_A);
+        EmCtrl.emDrawMax = 18;
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_MARCH_WAIT) && MSG_BEGUN(MSG_SINGUN_KAISI)) {
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_MARCH_0, 1, 0, 1.0f);
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_MARCH_1, 2, 0, 1.0f);
+        Flg_on(Sys.roomFlag, FLAG_MARCH_0);
+        Flg_on(Sys.roomFlag, FLAG_MARCH_1);
+        pEmGroupInfo->setNaviMapEffect(UNIT_MARCH_0, 5);
+        pEmGroupInfo->setNaviMapEffect(UNIT_MARCH_1, 5);
+        Flg_off(Sys.roomFlag, FLAG_MARCH_WAIT);
+    }
+}
+
+void r001::r001_check_eventB()
+{
+    if (Flg_ck(Sys.roomFlag, FLAG_HIT_B)) {
+        Set_TimeEvent(FLAG_AMBUSH_B, 120);
+        Set_TimeEvent(FLAG_CALM_B, 600);
+        revive_Chara_range(2, 1);
+        Flg_on(Sys.roomFlag, FLAG_SNOW_OFF);
+        Flg_on(Sys.roomFlag, FLAG_STORM_ON);
+        Flg_off(Sys.roomFlag, FLAG_HIT_B);
+        EmCtrl.emDrawMax = 16;
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_AMBUSH_B)) {
+        for (int i = UNIT_AMBUSH_B; i < UNIT_AMBUSH_C; i++) {
+            pEmGroupInfo->unitDispSet(i, 1);
+            pEmGroupInfo->unitNaviMapDispSet(i, 1, 1);
+        }
+        call_Msg(206, 0);
+        call_Msg(207, 0);
+        Flg_off(Sys.roomFlag, FLAG_AMBUSH_B);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_CALM_B)) {
+        Flg_on(Sys.roomFlag, FLAG_SNOW_ON);
+        Flg_on(Sys.roomFlag, FLAG_STORM_OFF);
+        Flg_off(Sys.roomFlag, FLAG_CALM_B);
+        EmCtrl.emDrawMax = 18;
+    }
+}
+
+void r001::r001_check_eventC()
+{
+    if (Flg_ck(Sys.roomFlag, FLAG_HIT_C)) {
+        Set_TimeEvent(FLAG_AMBUSH_C, 120);
+        Set_TimeEvent(FLAG_CALM_C, 600);
+        Flg_on(Sys.roomFlag, FLAG_SNOW_OFF);
+        Flg_on(Sys.roomFlag, FLAG_STORM_ON);
+        Flg_off(Sys.roomFlag, FLAG_HIT_C);
+        EmCtrl.emDrawMax = 16;
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_AMBUSH_C)) {
+        for (int i = UNIT_AMBUSH_C; i < UNIT_AMBUSH_D; i++) {
+            pEmGroupInfo->unitDispSet(i, 1);
+            pEmGroupInfo->unitNaviMapDispSet(i, 1, 1);
+        }
+        call_Msg(208, 0);
+        Flg_off(Sys.roomFlag, FLAG_AMBUSH_C);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_CALM_C)) {
+        Flg_on(Sys.roomFlag, FLAG_SNOW_ON);
+        Flg_on(Sys.roomFlag, FLAG_STORM_OFF);
+        Flg_off(Sys.roomFlag, FLAG_CALM_C);
+        EmCtrl.emDrawMax = 18;
+    }
+}
+
+void r001::r001_check_eventD()
+{
+    if (Flg_ck(Sys.roomFlag, FLAG_HIT_D_0) || Flg_ck(Sys.roomFlag, FLAG_HIT_D_1) || Flg_ck(Sys.roomFlag, FLAG_HIT_D_2) ||
+        Flg_ck(Sys.roomFlag, FLAG_HIT_D_3)) {
+        Set_TimeEvent(FLAG_AMBUSH_D, 120);
+        Set_TimeEvent(FLAG_CALM_D, 600);
+        Flg_on(Sys.roomFlag, FLAG_SNOW_OFF);
+        Flg_on(Sys.roomFlag, FLAG_STORM_ON);
+        Flg_off(Sys.roomFlag, FLAG_HIT_D_0);
+        Flg_off(Sys.roomFlag, FLAG_HIT_D_1);
+        Flg_off(Sys.roomFlag, FLAG_HIT_D_2);
+        Flg_off(Sys.roomFlag, FLAG_HIT_D_3);
+        revive_Hit_Obj_Event(FLAG_HIT_D_0, 0);
+        revive_Hit_Obj_Event(FLAG_HIT_D_1, 0);
+        revive_Hit_Obj_Event(FLAG_HIT_D_2, 0);
+        revive_Hit_Obj_Event(FLAG_HIT_D_3, 0);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_AMBUSH_D)) {
+        for (int i = UNIT_AMBUSH_D; i < UNIT_AMBUSH_END; i++) {
+            pEmGroupInfo->unitDispSet(i, 1);
+            pEmGroupInfo->unitNaviMapDispSet(i, 1, 1);
+        }
+        call_Msg(209, 0);
+        call_Msg(210, 0);
+        Flg_off(Sys.roomFlag, FLAG_AMBUSH_D);
+        EmCtrl.emDrawMax = 16;
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_CALM_D)) {
+        Flg_on(Sys.roomFlag, FLAG_SNOW_ON);
+        Flg_on(Sys.roomFlag, FLAG_STORM_OFF);
+        Flg_off(Sys.roomFlag, FLAG_CALM_D);
+        EmCtrl.emDrawMax = 18;
+    }
+}
+
+void r001::r001_efct_set()
+{
+    VEC pos = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+    if (Flg_ck(Sys.roomFlag, FLAG_SNOW_ON)) {
+        effect_sys.par_set(629, 0, 0);
+        effect_sys.emi_set(630, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_180, 0, 2);
+        Flg_off(Sys.roomFlag, FLAG_SNOW_ON);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_STORM_ON)) {
+        effect_sys.par_set(509, 0, 0);
+        effect_sys.emi_set(506, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_180, 0, 2);
+        Flg_on(Sys.roomFlag, FLAG_STORM);
+        Flg_off(Sys.roomFlag, FLAG_STORM_ON);
+    }
+}
+
+void r001::r001_efct_unset()
+{
+    if (Flg_ck(Sys.roomFlag, FLAG_SNOW_OFF)) {
+        effect_sys.eff_del(630, 180, NULL, NULL, 0);
+        effect_sys.eff_del(629, 0, NULL, NULL, 40);
+        Flg_off(Sys.roomFlag, FLAG_SNOW_OFF);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_STORM_OFF)) {
+        effect_sys.eff_del(506, 180, NULL, NULL, 0);
+        effect_sys.eff_del(509, 0, NULL, NULL, 40);
+        Flg_off(Sys.roomFlag, FLAG_STORM);
+        Flg_off(Sys.roomFlag, FLAG_STORM_OFF);
+    }
+}
+
+void r001::r001_navi_mark_set(u32 off)
+{
+    for (int i = 0; i < EM_NUM; i++) {
+        if (!die_check(i)) {
+            if (off == 0)
+                pEmGroupInfo->unitNaviMapDispSet(unit_id_tbl[i], 1, 1);
+            else
+                pEmGroupInfo->unitNaviMapDispSet(unit_id_tbl[i], 0, 1);
+        }
+    }
+}
+
+/* When a commander is beaten, friends may come, three times out of four. */
+void r001::checkRescue()
+{
+    int engun = 0;
+
+    if (Flg_ck(Sys.roomFlag, FLAG_DIE_0)) {
+        Flg_off(Sys.roomFlag, FLAG_DIE_0);
+        if (GameRand_set_sp0_1() * 100.0f < 75.0f) {
+            Flg_on(Sys.roomFlag, FLAG_RESCUE_2_WAIT);
+            engun = 1;
+        }
+        if (!Flg_ck(Sys.roomFlag, FLAG_RESCUE_3_WAIT) && !Flg_ck(Sys.roomFlag, FLAG_RESCUE_3) &&
+            GameRand_set_sp0_1() * 100.0f < 75.0f) {
+            Flg_on(Sys.roomFlag, FLAG_RESCUE_3_WAIT);
+            engun = 1;
+        }
+    } else if (Flg_ck(Sys.roomFlag, FLAG_DIE_1)) {
+        Flg_off(Sys.roomFlag, FLAG_DIE_1);
+        if (!Flg_ck(Sys.roomFlag, FLAG_RESCUE_3_WAIT) && !Flg_ck(Sys.roomFlag, FLAG_RESCUE_3) &&
+            GameRand_set_sp0_1() * 100.0f < 75.0f) {
+            Flg_on(Sys.roomFlag, FLAG_RESCUE_3_WAIT);
+            engun = 1;
+        }
+        if (GameRand_set_sp0_1() * 100.0f < 75.0f) {
+            Flg_on(Sys.roomFlag, FLAG_RESCUE_4_WAIT);
+            engun = 1;
+        }
+    } else if (Flg_ck(Sys.roomFlag, FLAG_DIE_2)) {
+        Flg_off(Sys.roomFlag, FLAG_DIE_2);
+        if (GameRand_set_sp0_1() * 100.0f < 75.0f) {
+            Flg_on(Sys.roomFlag, FLAG_RESCUE_5_WAIT);
+            engun = 1;
+        }
+        if (GameRand_set_sp0_1() * 100.0f < 75.0f) {
+            Flg_on(Sys.roomFlag, FLAG_RESCUE_6_WAIT);
+            engun = 1;
+        }
+    }
+    if (engun && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_ENGUN_TOUTYAKU))
+        call_EngunToutyaku();
+    if (Flg_ck(Sys.roomFlag, FLAG_RESCUE_0_WAIT) && MSG_BEGUN(MSG_ENGUN_TOUTYAKU)) {
+        Flg_off(Sys.roomFlag, FLAG_RESCUE_0_WAIT);
+        Flg_on(Sys.roomFlag, FLAG_RESCUE_0);
+        pEmGroupInfo->unitDispSet(UNIT_RESCUE, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_RESCUE, 1, 1);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_RESCUE_1_WAIT) && MSG_BEGUN(MSG_ENGUN_TOUTYAKU)) {
+        Flg_off(Sys.roomFlag, FLAG_RESCUE_1_WAIT);
+        Flg_on(Sys.roomFlag, FLAG_RESCUE_1);
+        pEmGroupInfo->unitDispSet(UNIT_RESCUE + 1, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_RESCUE + 1, 1, 1);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_RESCUE_2_WAIT) && MSG_BEGUN(MSG_ENGUN_TOUTYAKU)) {
+        Flg_off(Sys.roomFlag, FLAG_RESCUE_2_WAIT);
+        Flg_on(Sys.roomFlag, FLAG_RESCUE_2);
+        pEmGroupInfo->unitDispSet(UNIT_RESCUE + 2, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_RESCUE + 2, 1, 1);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_RESCUE_3_WAIT) && MSG_BEGUN(MSG_ENGUN_TOUTYAKU)) {
+        Flg_off(Sys.roomFlag, FLAG_RESCUE_3_WAIT);
+        Flg_on(Sys.roomFlag, FLAG_RESCUE_3);
+        pEmGroupInfo->unitDispSet(UNIT_RESCUE + 3, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_RESCUE + 3, 1, 1);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_RESCUE_4_WAIT) && MSG_BEGUN(MSG_ENGUN_TOUTYAKU)) {
+        Flg_off(Sys.roomFlag, FLAG_RESCUE_4_WAIT);
+        Flg_on(Sys.roomFlag, FLAG_RESCUE_4);
+        pEmGroupInfo->unitDispSet(UNIT_RESCUE + 4, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_RESCUE + 4, 1, 1);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_RESCUE_5_WAIT) && MSG_BEGUN(MSG_ENGUN_TOUTYAKU)) {
+        Flg_off(Sys.roomFlag, FLAG_RESCUE_5_WAIT);
+        Flg_on(Sys.roomFlag, FLAG_RESCUE_5);
+        pEmGroupInfo->unitDispSet(UNIT_RESCUE + 5, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_RESCUE + 5, 1, 1);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_RESCUE_6_WAIT) && MSG_BEGUN(MSG_ENGUN_TOUTYAKU)) {
+        Flg_off(Sys.roomFlag, FLAG_RESCUE_6_WAIT);
+        Flg_on(Sys.roomFlag, FLAG_RESCUE_6);
+        pEmGroupInfo->unitDispSet(UNIT_RESCUE + 6, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_RESCUE + 6, 1, 1);
+    }
+}

@@ -9,6 +9,7 @@ class cRoom
 public:
     void exitRoom(u8 clear);
     cCockpit *get_pCockpit() { return pCockpit; }
+    u32 get_gameFrameCnt() { return gameFrameCnt; }
     u32 get_stageBankNo() { return stageBankNo; }
     void set_StartEvtFlag(bool on) { startEvtFlag = on; }
 
