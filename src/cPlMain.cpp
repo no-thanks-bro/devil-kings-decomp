@@ -2,8 +2,10 @@
 #include "AtariCtrl.h"
 #include "cComboRewardCtrl.h"
 #include "cComboRewardItemBox.h"
+#include "cCamera.h"
 #include "cCockpit.h"
 #include "cEffSys.h"
+#include "cEm35.h"
 #include "cEmCtrl.h"
 #include "cFilter.h"
 #include "cGame.h"
@@ -15,6 +17,7 @@
 #include "cVib.h"
 #include "cWorldLight.h"
 #include "caplib.h"
+#include "em_sub.h"
 #include "global.h"
 #include "hdd.h"
 #include "include_asm.h"
@@ -220,7 +223,514 @@ int cPl::getPlPadStatUma(u32 *seq)
     return PL_PAD_STAT_NONE;
 }
 
-INCLUDE_ASM(Dm_ck__3cPl);
+void cPl::Dm_ck()
+{
+    moveDmCnt();
+    if (!check_EmPl())
+        moveBasaraUpTimer();
+    nowDamage = 0;
+    u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+    if (plFlag & PLFLG_UMA) {
+        u32 state = *uma->getUmaState();
+        if (state & 0x100)
+            setRno12(60, 0);
+        else if (state & 0x20)
+            setRno12(59, 0);
+        return;
+    }
+    if (++dmComboTime > 80)
+        dmComboNum = 0;
+    if (++guardTime > 80)
+        guardCnt = 0;
+    if (!isDamaged())
+        return;
+    if ((plFlag & PLFLG_SP_COMBO) || (plStatus & PL_STATUS_SP_COMBO))
+        return;
+    if (paramSkillFlg & 0x20)
+        return;
+    if ((plFlag & 0x4000000) && dm.atk.type != 13)
+        return;
+    if (emflg & EMFLG_DIE_EVENT) {
+        dieTime++;
+        return;
+    }
+    dieTime = 0;
+    if (ckInvincible())
+        return;
+    if ((plStatus & (PL_STATUS_GUARD | 0x10)) && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL)
+        && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_80) && Dest_ck(pos, ang[1], dm.pos, PI * 2 / 3)) {
+        guardTime = 0;
+        guardCnt++;
+        setDmCnt(5);
+        if (!check_EmPl()) {
+            if (field_0x759 < guardPower + 6) {
+                setDamageParamZmove();
+                setRno12(3, 0);
+            } else {
+                setRno12(4, 0);
+            }
+            return;
+        } else {
+            if ((dm.emflg & EMFLG_PL) && PlCtrl.ckPlEquipBit(PL_EQUIP_GUARD_BREAK) == 1) {
+                if (guardCnt < 8) {
+                    setDamageParamZmove();
+                    setRno12(3, 0);
+                    return;
+                }
+            } else if (guardCnt < 15) {
+                setDamageParamZmove();
+                setRno12(3, 0);
+                return;
+            }
+        }
+    }
+    if ((plFlag & PLFLG_PIYO) && dm.atk.kind == ATK_CK_WORK::ATK_KIND_13)
+        return;
+    if (!check_EmPl()) {
+        switch (dm.atk.type) {
+        case 0:
+        case 1:
+        case 2:
+        case 19:
+        case 20:
+        case 21:
+        case 22:
+        case 23:
+        case 24:
+        case 25:
+            if (!(dmStatus & 0x80) && (plStatus & 0x40))
+                return;
+            break;
+        }
+    } else {
+        if ((dm.atk.type == 22 || dm.atk.type == 23) && (emflg & EMFLG_ENEMY) && !(dm.emflg & EMFLG_ENEMY))
+            return;
+    }
+    plFlag &= ~PLFLG_FEVER;
+    plFlag &= ~PLFLG_COMBO_TIMER_STOP;
+    effect_sys.eff_del(0x41F, 0xFFF, worldMat, this, 0);
+    dmComboTime = 0;
+    dmComboNum++;
+    setDamageParamDmCnt();
+    if (plFlag & 0x200) {
+        nowDamage = -1;
+        if (--field_0xc56 <= 0)
+            plFlag &= ~0x200;
+        return;
+    }
+    if (get_PlId() == 13 && dm.atk.type == 24) {
+        plSeReq3D(PL_SE_BANK_PLCOM, 3, pos);
+        setDamageEff();
+        if (!(emflg & EMFLG_DIE_EVENT))
+            return;
+    }
+    if (dm.atk.kind == ATK_CK_WORK::ATK_KIND_13 && (equipFlag & PL_EQUIPFLG_NO_PIYO))
+        return;
+    if (dmStatus & 0x12) {
+        if (dm.atk.type != 13)
+            return;
+        dm.atk.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
+        dm.atk.param.flag &= ~ATK_PARAM::ATK_PARAM_FLY;
+    }
+    if ((dmStatus & 0x40) && dm.atk.type == 13) {
+        dm.atk.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
+        dm.atk.param.flag &= ~ATK_PARAM::ATK_PARAM_FLY;
+    }
+    setDamageParamFlyParam();
+    setDamageParamBlockTime();
+    setDamageParamAngY();
+    setDamageParamZmove();
+    dmLast = dm;
+    f32 defence = calcDefencePower();
+    int damage = (int)dm.atk.power;
+    if (plStatus & 0x3000000) {
+        damage = (int)(damage * 1.2f);
+        if (dm.atk.kind == ATK_CK_WORK::ATK_KIND_0)
+            dm.atk.kind = ATK_CK_WORK::ATK_KIND_1;
+    }
+    if (equipFlag & 0x200) {
+        damage = 15000;
+    } else {
+        damage = damage < 0 ? 0 : (damage > 8000 ? 8000 : damage);
+        if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_DEFENCE)
+            defence = 0.0f;
+        damage -= (int)defence;
+        f32 rate = 1.0f;
+        if (spStatFlag & SP_STAT_1)
+            rate = spStat1;
+        if (spStatFlag & 2)
+            rate *= 0.5f;
+        if (plStatus & 0x20000)
+            rate *= 1.5f;
+        if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL)
+            rate *= EmCtrl.criticalDmRate;
+        rate *= field_0x16d0;
+        damage = (int)(damage * rate);
+        if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_17)
+            damage = basaraUpTime > 0 ? damage + 500 : damage;
+        damage = damage < 100 ? 100 : (damage > 8000 ? 8000 : damage);
+    }
+    if (dm.atk.power == 0.0f)
+        damage = 0;
+    if (check_EmPl()) {
+        if ((dm.emflg & EMFLG_PL) && PlCtrl.ckPlEquipBit(PL_EQUIP_ANTI_NAME) == 1 && nameId != -1) {
+            damage = (int)(damage * 1.05f);
+            damage = damage < 100 ? 100 : (damage > 8000 ? 8000 : damage);
+        }
+        if (!(dm.emflg & EMFLG_PL)) {
+            damage = hp > initHp / 2 ? damage / 10 : 0;
+        } else {
+            if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP)
+                damage = 40;
+            if (emflg & EMFLG_FRIEND)
+                damage = 0;
+        }
+    }
+    lifeDownSet(damage);
+    if ((dm.emflg & EMFLG_PL) && (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_40000))
+        lifeDownSet(0x7FFFFFFF);
+    if (check_EmPl()) {
+        if (dm.atk.gauge != 0) {
+            basaraUpTime = dm.atk.gauge;
+            if (plFlag & PLFLG_FEVER_2)
+                basaraUpTime = dm.atk.gauge * 2;
+        }
+        if (dm.atk.type == ATK_CK_WORK::ATK_TYPE_17)
+            basaraUpKeizokuTime = 0;
+    }
+    setDamageEff();
+    if (basaraUpTime != 0 && dm.atk.type != ATK_CK_WORK::ATK_TYPE_17) {
+        u32 bank = EmCtrl.dmSeBankNo;
+        SndSE.seReq3D(bank, 190, getWMat2()[3], 0, 0, 0, 0);
+    }
+    if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP) {
+        if (!(emflg & EMFLG_DIE_EVENT))
+            return;
+        setDmCnt(40);
+    }
+    setHitSe();
+    int up = damage / 4;
+    if (up < 12)
+        up = 1;
+    if (equipFlag & 0x40)
+        up *= 3;
+    addSuperComboGaugeNum += up;
+    if (plFlag & 8) {
+        plFlag &= ~8;
+        resetEvtCam();
+    }
+    if (check_EmPl()) {
+        emplKind = PL_EMPL_ATTACK;
+        if (!(emflg & EMFLG_DIE_EVENT) && (dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == 4 && dm.atk.type == 0) {
+            if (dmComboNum < 3 || (plStatus & PL_STATUS_KAIHI)) {
+                if (plStatus & PL_STATUS_KAIHI)
+                    dmComboNum--;
+                nowDamage = 1;
+                dmComboAdd = 0;
+                if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_8000)) {
+                    int add = 0;
+                    u32 num = 1;
+                    switch (dm.atk.type) {
+                    case 3:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                    case 9:
+                    case 10:
+                    case 11:
+                    case 12:
+                        add = 1;
+                        break;
+                    case 14:
+                        num = 4;
+                        break;
+                    }
+                    if (dm.emflg & EMFLG_PL) {
+                        cPl *pl = PlCtrl.pPl;
+                        if (pl->wepKind == 3)
+                            add++;
+                        if (pl->wepKind == 5) {
+                            switch (pl->getId()) {
+                            case 6:
+                            case 7:
+                            case 8:
+                            case 11:
+                            case 13:
+                                add++;
+                                break;
+                            }
+                        }
+                    }
+                    if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_17 && basaraUpTime > 0) {
+                        dmComboAdd = 1;
+                        num = 2;
+                    }
+                    if (basaraUpKeizokuTime >= 90)
+                        num = 4;
+                    if (basaraUpKeizokuTime >= 180)
+                        num = 8;
+                    conboCountSet(damage, dmComboAdd == 1 ? num + add : num);
+                }
+                return;
+            }
+            dmComboNum = 0;
+        }
+        if (dm.emflg & EMFLG_PL) {
+            if (nameId != -1 && (emflg & EMFLG_ENEMY) && id != EM_ID_PL_LAST) {
+                u32 emId = uniqueId;
+                EmCtrl.dmEmTime = 1800;
+                EmCtrl.dmEmId = emId;
+            }
+            dmComboAdd = 0;
+            if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_8000)) {
+                int add = 0;
+                u32 num = 1;
+                switch (dm.atk.type) {
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                    add = 1;
+                    break;
+                case 14:
+                    num = 4;
+                    break;
+                }
+                if (dm.emflg & EMFLG_PL) {
+                    cPl *pl = PlCtrl.pPl;
+                    if (pl->wepKind == 3)
+                        add++;
+                    if (pl->wepKind == 5) {
+                        switch (pl->getId()) {
+                        case 6:
+                        case 7:
+                        case 8:
+                        case 11:
+                        case 13:
+                            add++;
+                            break;
+                        }
+                    }
+                }
+                if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_17 && basaraUpTime > 0) {
+                    if (dm.emflg & EMFLG_PL)
+                        dmComboAdd = 1;
+                    num = 2;
+                }
+                if (basaraUpKeizokuTime >= 90)
+                    num = 4;
+                if (basaraUpKeizokuTime >= 180)
+                    num = 8;
+                conboCountSet(damage, dmComboAdd == 1 ? num + add : num);
+            }
+            if (emflg & EMFLG_DIE_EVENT) {
+                PlCtrl.pPl->addEmDieCounter++;
+                EmCtrl.setExpItem(this, 500);
+            }
+        }
+    }
+    nowDamage = 1;
+    if (emflg & EMFLG_DIE_EVENT) {
+        if (resurrectNum > 0) {
+            resurrectNum--;
+            plResurrect();
+        }
+        if (dm.atk.flag & 0x4000) {
+            hp = 0;
+            emflg &= ~EMFLG_DIE_EVENT;
+        }
+        if (emflg & EMFLG_DIE_EVENT) {
+            effect_sys.eff_del(0xFFF, 0x63, NULL, this, 0);
+            if ((plFlag & PLFLG_AIR) || ((seq & 0x80) && !(dmStatus & 0x40))) {
+                padVibReq(2, 40, 0, 192, 0, 0, NULL);
+                fly_dm_moveY_set();
+                setRno12(63, 0);
+                plFlag |= PLFLG_AIR;
+            } else {
+                padVibReq(2, 80, 0, 192, 0, 0, NULL);
+                setRno12(62, 0);
+            }
+            return;
+        }
+    }
+    if (plFlag & 0x80000) {
+        nowDamage = -1;
+        padVibReq(0, 15, 0, 0, 0, 0, NULL);
+        return;
+    }
+    if (get_PlId() == 13 && ((plFlag & PLFLG_AIR) || ((seq & 0x80) && !(dmStatus & 0x40)))) {
+        nowDamage = -1;
+        padVibReq(0, 15, 0, 0, 0, 0, NULL);
+        return;
+    }
+    plPiyoCk();
+    if (!check_EmPl() && (plStatus & 0x20000)) {
+        if (emflg & EMFLG_DIE_EVENT) {
+            hp = 0;
+            emflg &= ~EMFLG_DIE_EVENT;
+        }
+        nowDamage = -1;
+        padVibReq(0, 15, 0, 0, 0, 0, NULL);
+        return;
+    }
+    if (!check_EmPl() && dm.atk.kind == ATK_CK_WORK::ATK_KIND_0) {
+        gamanDamage += dm.atk.power;
+        gamanOn++;
+        gamanTime = 60;
+        gamanMax = 1300.0f;
+        if (!(plFlag & PLFLG_PIYO) && !(dmStatus & 8) && gamanDamage < gamanMax && (s8)gamanOn < 2) {
+            padVibReq(0, 15, 0, 0, 0, 0, NULL);
+            nowDamage = -1;
+            return;
+        }
+    }
+    if (!check_EmPl()) {
+        comboCounter = 0;
+        comboTimer = 0;
+    }
+    padVibReq(1, 30, 0, 128, 0, 0, NULL);
+    effect_sys.eff_del(0xFFF, 0x63, NULL, this, 0);
+    if ((plFlag & PLFLG_AIR) || ((seq & 0x80) && !(dmStatus & 0x40))) {
+        fly_dm_moveY_set();
+        plFlag |= PLFLG_AIR;
+        switch (dm.atk.kind) {
+        case 0:
+        case 8:
+        case 9:
+        case 10:
+        case 13:
+        case 15:
+            plGamanClear();
+            setRno12(37, 0);
+            break;
+        case 11:
+            setRno12(42, 0);
+            break;
+        case 16:
+            plGamanClear();
+            setRno12(37, 0);
+            break;
+        case 12:
+            setRno12(42, 0);
+            break;
+        case 2:
+        case 7:
+            setRno12(42, 0);
+            break;
+        case 1:
+        case 3:
+        case 4:
+        case 5:
+        case 14:
+        case 21:
+            setRno12(37, 0);
+            break;
+        case 6:
+            setRno12(42, 0);
+            break;
+        default:
+            setRno12(37, 0);
+            break;
+        }
+    } else if (dmStatus & 0x40) {
+        speedY = dmFlySpeedY2;
+        gravity = dmFlyAddY2;
+        if (get_PlId() == 13) {
+            setRno12(PL_RNO1_35, 0);
+            plFlag &= ~PLFLG_PIYO;
+            return;
+        }
+        switch (dm.atk.kind) {
+        case 0:
+        case 1:
+        case 3:
+        case 8:
+        case 9:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+        case 17:
+        case 18:
+        case 20:
+            plGamanClear();
+            setRno12(50, 0);
+            break;
+        case 4:
+        case 5:
+        case 7:
+        case 21:
+            setRno12(37, 0);
+            break;
+        case 2:
+        case 6:
+            setRno12(42, 0);
+            break;
+        default:
+            setRno12(50, 0);
+            break;
+        }
+    } else {
+        speedY = dmFlySpeedY;
+        gravity = dmFlyAddY;
+        if (get_PlId() == 13) {
+            setRno12(PL_RNO1_35, 0);
+            plFlag &= ~PLFLG_PIYO;
+            return;
+        }
+        switch (dm.atk.kind) {
+        case 0:
+        case 9:
+        case 15:
+            plGamanClear();
+            setRno12(PL_RNO1_35, 0);
+            break;
+        case 10:
+            plGamanClear();
+            setRno12(36, 0);
+            break;
+        case 8:
+            setRno12(42, 0);
+            break;
+        case 2:
+            setRno12(42, 0);
+            break;
+        case 3:
+            setRno12(39, 0);
+            break;
+        case 4:
+        case 5:
+        case 21:
+            setRno12(37, 0);
+            break;
+        case 7:
+            setRno12(42, 0);
+            break;
+        case 6:
+            setRno12(42, 0);
+            break;
+        case 16:
+            plGamanClear();
+            setRno12(37, 0);
+            break;
+        case 13:
+            setRno12(51, 0);
+            break;
+        default:
+            setRno12(PL_RNO1_35, 0);
+            break;
+        }
+    }
+}
 
 void cPl::fly_dm_moveY_set()
 {

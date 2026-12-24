@@ -19,7 +19,7 @@ struct ATK_PARAM
         ATK_PARAM_DM_CNT = 0x10
     };
 
-    int flag;         /* 0x00: ATK_PARAM_FLAG */
+    u32 flag;         /* 0x00: ATK_PARAM_FLAG */
     f32 flySpeedY;    /* 0x04 */
     f32 flyAddY;      /* 0x08 */
     f32 flySpeedY2;   /* 0x0C: GUESS: the same for one that is in the air already */

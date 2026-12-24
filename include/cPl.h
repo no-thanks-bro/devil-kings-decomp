@@ -113,6 +113,14 @@ enum
     PL_PAD_BIT_MOVE = 0xF000 /* cPl::padBit: the directions */
 };
 
+/* cPl::emplKind: which list the computer follows */
+enum PL_EMPL_KIND
+{
+    PL_EMPL_ATTACK,
+    PL_EMPL_KAIHI,
+    PL_EMPL_FLY_KAIHI
+};
+
 /* cPl::kaihiDir: where the computer lets it get out of the way to */
 enum PL_KAIHI_DIR
 {
@@ -761,16 +769,8 @@ public:
     int attackFlag[CPL_ATK_TYPE_MAX][8]; /* 0xF98: ATK_CK_WORK::ATK_FLAG of each step */
     HIT_SE ryuhaHitSe[10][8];            /* 0x1218: the sound of a hit, for each step */
     int l2AttackHitSe[10];               /* 0x1498: the same for the second attack */
-    VEC field_0x14c0;                    /* 0x14C0 ? */
-    f32 field_0x14d0;                    /* 0x14D0 */
-    int field_0x14d4;                    /* 0x14D4 ? */
-    u8 field_0x14d8[0x2];                /* 0x14D8 */
-    u16 field_0x14da;                    /* 0x14DA ? */
-    int field_0x14dc;                    /* 0x14DC ? */
-    u8 field_0x14e0;                     /* 0x14E0 ? */
-    u8 field_0x14e1;                     /* 0x14E1 ? */
-    u8 field_0x14e2;                     /* 0x14E2 ? */
-    u8 field_0x14e3[0x41];               /* 0x14E3 */
+    DAMAGE_WORK dmLast;                  /* 0x14C0: the last blow that did damage */
+    u8 field_0x1520[0x4];                /* 0x1520 */
     u32 comboCounter;                    /* 0x1524 */
     int preComboCounter;                 /* 0x1528 */
     int comboTimer;                      /* 0x152C */
@@ -805,7 +805,7 @@ public:
     f32 atkWepPower;                     /* 0x15B0 */
     f32 defBasePower;                    /* 0x15B4 */
     f32 defEquipPower;                   /* 0x15B8 */
-    f32 field_0x15bc;                    /* 0x15BC ? */
+    f32 gamanMax;                        /* 0x15BC: so much damage it bears before it reels */
     u32 paramSkillFlg;                   /* 0x15C0 */
     int field_0x15c4;                    /* 0x15C4 */
     f32 field_0x15c8;                    /* 0x15C8 */
@@ -857,19 +857,19 @@ public:
     u16 emplActTblNo;                    /* 0x1678 */
     u8 emplActStep;                      /* 0x167A */
     u8 kaihiDir;                         /* 0x167B */
-    u16 field_0x167c;                    /* 0x167C */
+    u16 noKaihi;                         /* 0x167C: GUESS: the computer never gets out of the way */
     u16 field_0x167e;                    /* 0x167E ? */
-    s16 field_0x1680;                    /* 0x1680 ? */
-    u16 field_0x1682;                    /* 0x1682 */
-    s16 field_0x1684;                    /* 0x1684 ? */
+    s16 kaihiTimer;                      /* 0x1680: frames until it can get out of the way again */
+    u16 kaihiTime;                       /* 0x1682: what the timer starts with */
+    s16 emplActWait;                     /* 0x1684: frames in which it does nothing */
     s8 atkTblNo;                         /* 0x1686: which list of attacks it uses */
-    s8 field_0x1687;                     /* 0x1687 ? */
+    s8 emplKind;                         /* 0x1687: PL_EMPL_KIND */
     u16 atkHitBit;                       /* 0x1688 */
     u16 atkHitBitOld;                    /* 0x168A */
     EMPL_ACTION **atkTbl[2];             /* 0x168C: lists of what the computer does with it */
     EMPL_ACTION **field_0x1694[2];       /* 0x1694 */
-    EMPL_ACTION **field_0x169c[2];       /* 0x169C ? */
-    EMPL_ACTION **field_0x16a4[2];       /* 0x16A4 ? */
+    EMPL_ACTION **kaihiTbl[2];           /* 0x169C: how it answers an attack */
+    EMPL_ACTION **flyKaihiTbl[2];        /* 0x16A4: the same while it is hit and flies */
     EMPL_ACTION *nowAct;                 /* 0x16AC */
     int eqAddExp;                        /* 0x16B0 */
     f32 field_0x16b4;                    /* 0x16B4 */
@@ -885,8 +885,8 @@ public:
     f32 atkEquipPower;                   /* 0x16DC */
     f32 defEquipPower2;                  /* 0x16E0 */
     u8 field_0x16e4;                     /* 0x16E4 */
-    u8 field_0x16e5;                     /* 0x16E5 ? */
-    s8 field_0x16e6;                     /* 0x16E6 ? */
+    u8 guardPower;                       /* 0x16E5: GUESS: its guard holds against more attackers */
+    s8 resurrectNum;                     /* 0x16E6: how often it can still come back to life */
     /* size 0x16F0 */
 };
 

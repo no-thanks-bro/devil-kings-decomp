@@ -27,7 +27,7 @@ public:
     void setUmaSpAttack();
     void setUmaRyuhaAttackStart();
     void setUmaRyuhaAttack();
-    int getUmaState();
+    u32 *getUmaState();
     void ang_mult_late(f32, f32, f32); /* return type ? */
     virtual void Main();
     virtual void r0_move();
