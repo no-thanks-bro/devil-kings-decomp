@@ -8,21 +8,20 @@ directly, which is faster for players); three lines at most in `process/leads/<u
 
 ## 1. Players (`process/leads/players.md`: the order of work, what is shared, where each begun one stands)
 
-Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE_` line left. Complete: 00, 05, 16 to 20.
+Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE_` line left. Complete: 00, 02, 05, 09, 16 to 20; 15 but for F8.
 
 | part | state | what (bytes) |
 | --- | --- | --- |
-| P2 | lane 1 | cPl15 (19,600), 30% equal to the finished cPl09, with his weapons and cEPl15. Its module cannot be identical yet (F8 below). Then two parked ones of cPl09, registers only: `r1_spCombo` (2,784, 99.6%), `r1_sp__10cPlWep0905` (1,184, 99.3%) |
-| P5 | lane 6, begun | cPl04: weapons cPlWep0400, 0405, 0406 and cEPl04 not begun. Parked: `r1_spCombo` (940; matched as a draft, waited only for `cRoom.h` without the cockpit, which has landed since: try it first), `r1_lAttack` (1,916, 98.3%), `r1_Attack_ryuha2` (1,196, 96.7%); then the data |
-| P7 | lane 5, begun | cPl02: first cPlWep0200 (6 functions), then six parked drafts (42.9% to 99%), then the data |
+| P5 | open, nearly done | cPl04: `r1_lAttack` (1,916, 99.6%, two registers); all else with data done |
 | P6 | lane 2, begun | cPl08: nine written functions of 91% to 99.7% in `process/parked/cPl08/`; all else done |
 | P4 | lane 2, begun | cPl07: `r1_l2Attack` (2,912, 98.2%), `r1_Attack_ryuha0` (2,916, 98.0%; both: the joined `emi_set` calls), `setHomingData` (920, 97.8%), `Initialize__10cPlWep0700` (384, 92.7%); then the data; its own list of shot numbers -> `eEmId` of `cEnemy.h` |
 | P3 | lane 2, nearly done | cPl01: `r1_l2Attack` (3,096, 95.6%), `Initialize__10cPlWep0100` (448, 83.9%); `process/leads/cPl01.md` |
-| P11 | lane 7 | cPl10 (10,700; read, notes in `players.md`), then P10: cPl13 (15,200) |
+| P11 | open, nearly done | cPl10: `r1_Attack_ryuha2` (98.1%, registers), `r1_Attack_ryuha3` (98.7%, order of two instructions), 1,888 together; all else done |
+| P10 | lane 7 | cPl13 (15,200) |
 | P8 | lane 8 | cPl11 (17,100) |
 | P9 | lane 9 | cPl03 (16,400) |
-| P12 | open | cPl06 (12,400) |
-| P13 | open | cPl12, cPl14 (22,700) |
+| P12 | lane 5, begun | cPl06: 8 functions (10,772) and 3 of cPlWep0600 (2,668), not drafted; the rest with data and cEPl06 done |
+| P13 | cPl14: lane 1; cPl12: open (lane 5 after cPl06) | cPl12, cPl14 (22,700 together) |
 
 One agent can take P3, P4 and P6 together (written functions near the end; the same kind of misses).
 
@@ -31,8 +30,8 @@ One agent can take P3, P4 and P6 together (written functions near the end; the s
 | part | state | what (bytes) |
 | --- | --- | --- |
 | M1 | lane 3, begun | cRoomResult (56 of 75): **first** the header: `openRest` comes out at 0xF56A, its comment says 0xF56C (`check_headers.py`), so 2 bytes are missing in front of it (`tresureState`?), and the drafts that use it or what follows can miss for that reason; then 18 first drafts and `CheckMissionAccomplishment` (94%) in `process/parked/cRoomResult/`, compiled once or twice only, not hard; `ss_w_prog_type10`; then the data of cRoomResult and cMissionAccomplishment. Parked: `exit__22cMissionAccomplishment` (1,672, 96.9%), `ss_w_prog_type10__22cMissionAccomplishment` (688, 99.4%) |
-| M2 | open, begun | cStageSelect (38,700; 19 of 89 done): two agents, one after the other |
-| M3 | lane 10, begun | cWeaponSelect (35,800; 21 of 66 done): two agents, one after the other. What matches here is tried in cStageSelect |
+| M2 | lane 6, first agent | cStageSelect (38,700; 22 of 89 done; the types differ from those of cWeaponSelect): two agents, one after the other |
+| M3 | lane 10, second agent | cWeaponSelect (47 of 66 done; the order of the rest in `menus.md`), then M5 |
 | M5 | open, nearly done | cPlayerSelect: `ss_w_prog_type06` (444, 95.5%) and the data; `PS_LETTER_DATA`, `PS_NUMERICAL_DATA` are `SSLetterData`, `SSNumberData` of `SSWk.h`. With M3 |
 | M6 | open, begun | cGallery: `Gallery_Profile` (4,864, no draft), five parked (`process/leads/cGallery.md`), the data; then M7: cOption (10,900, not begun). Neither has `SSWk` |
 | G6 | when all menus are written | `include/SSWk.h`: the unions with second names for cMemoryCard: probably this screen has its own type of the same name; give it one in its own header if the build allows |
@@ -42,7 +41,8 @@ One agent can take P3, P4 and P6 together (written functions near the end; the s
 | part | state | what (bytes) |
 | --- | --- | --- |
 | D7 | lane 11, begun | cTobiBase: `Init`, `ShotInitSub`, all from `Denjin_move` on (19,200), the static objects and the data of cTobiBase and cTobiCtrl; seven parked (4,100): `Iwa_move`, `Pl07_lightning_move`, `Taiho_move`, `tbMove`, `Tobi_Standby`, `Tobi_SetEmArray`, `Tobi_ChangeData`; `process/leads/cTobiBase.md`. The constructor of `TOBI_ATTACK_DATA` is solved |
-| C4 | lane 4 | cEffPar (10,200), then C5: cEffEfm, cFilter (22,400); then the data of cEffSrp and cEffEsp; `process/leads/cEffEmi.md`, `cEffSrp.md` |
+| C4 | open, begun | cEffPar: `fire_init` (456, 95%), `fire_draw` (1,264, 79%), `fire_draw_sprite` (1,916, 68%), `ame_draw` (2,000, 79%); one open point in all three draws: the registers in the head of the packet; then the data; `process/leads/cEffPar.md` |
+| C5 | lane 4 | cEffEfm, cFilter (22,400); then the data of cEffSrp and cEffEsp; `process/leads/cEffEmi.md`, `cEffSrp.md` |
 | G2 | open (`decomp-worker`) | sub_vram (16,100) |
 | G3 | open (`decomp-worker`) | cComboRewardCtrl (7,100), cComboRewardItemBox (4,300), notes in `process/leads/cComboRewardCtrl.md`; `attack_ck__7cDamage` (2,020, early draft with 32%), `Attack_ck_no_enemy` (72, 94.4%); of cDebug `ftoa` (1,000, 87.4%), `autoLoopStageProc` (116), `autoLoopStageExitProc` (388, 97.9%); the data of Damage and cDebug |
 | G5 | open (`decomp-worker`) | cOba (3,300), cMdb (2,600), then what is still open in cVram, cMemory, libgs, scroll and other nearly finished files that no other row names (`python tools/progress.py --units`) |
@@ -72,7 +72,7 @@ of cEffEmi (272), `emiSet` of cEffEmi (648), with them the data of both files; `
   - `process/leads/small_system.md`: `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck`
 - **Forced places** (`FAKE`, 33) once more; the `GUESS` marks (354) reviewed with the code that uses the names.
 - **F8**: the order of the relocations in `r00a`, `cPl15`, `cEPl15`: two places that the rule of `mkrel.py` does not explain (`process/leads/modules.md`). The rule was tested on all 80 modules: no other
-  file is touched. Look again when `r1_spCombo__5cPl15` matches.
+  file is touched. `r1_spCombo__5cPl15` matches now: cPl15 and cEPl15 wait only for this.
 - `INCLUDE_DATA` out everywhere (every file without `INCLUDE_ASM`); headers for units that have none; one brace style over all files.
 - `check_headers.py` says 23 times the same (cObjMove: its type_info function stands behind `PartsWorldCalc()`, in the game before it): an order in `cObjMove.h` or `cObj.h`, old, breaks no file.
 - G4: `include/TxtReader2.h`: the same leftover strings stand in main, dbModel, dbEff, TxtReader_x1 to x3 and perhaps cEmCtrl; the header there in place of own strings.
