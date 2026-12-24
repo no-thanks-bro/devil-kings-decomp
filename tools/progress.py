@@ -67,6 +67,14 @@ def unit_range(src, _memo={}):
     return _memo.get(os.path.splitext(src)[0].split("/", 1)[-1], (0, 1 << 32))
 
 
+def inline_range(src, image):
+    """Where the inline functions of a unit start and end, behind the libraries: those that the build takes from this source."""
+    import modbuild
+    import split
+    unit = os.path.splitext(src)[0].split("/")[-1]
+    return split.tail(unit) if image == "main" else modbuild.tail(image, unit)
+
+
 KNOWN = tuple(os.path.join(ROOT, *x.split("/")) for x in (     # what a comparison may read: inputs() covers it
     "config/functions.csv", "config/symbols.csv", "config/module_sections.csv", "config/module_units.csv", "config/units.csv",
     "config/sections.csv", "config/compiler.json", "tools/", "disc/", "build/image_cache/"))
@@ -94,7 +102,7 @@ def inputs(src, image):
     return store.digest(store.scripts("progress", "try"), store.container(), image, src, deadstrip.partial(src),
                         file_hash(im.MAIN if image == "main" else os.path.join(im.MODDIR, image + ".rel")),
                         [store.rows(t, image) for t in ("functions.csv", "symbols.csv", "module_sections.csv")],
-                        store.rows("module_units.csv", unit, "unit"), unit_range(src) if image == "main" else "",
+                        store.rows("module_units.csv", unit, "unit"), (unit_range(src), inline_range(src, image)) if image == "main" else "",
                         json.dumps(cc.config().get("units", {}).get(src, {}), sort_keys=True))
 
 
@@ -155,13 +163,16 @@ def comparison(job):
         OTHER.add("the source in another form")
     known = {r.name for r in res}
     lost = ["%s: no function of %s is known for it" % (n, image) for n in ready[1].funcs if n not in known]
+    # a copy of an inline function that belongs to another unit is not in the build: tools/deadstrip.py
+    # removes it, and checks that the unit has all its functions and no other
+    weak, (lo, hi) = {s[0] for s in ready[1].syms if s[4] == 2}, inline_range(src, image)
     if image == "main":
-        # a copy of an inline function that belongs to another unit is not in the build: tools/deadstrip.py
-        # removes it, and checks that the unit has all its functions and no other
         a, e = unit_range(src)
-        res = [r for r in res if a <= r.addr < e]
         if e < 1 << 32:
-            lost = not_compared(ready[1], T.original(image), res, a, e)
+            lost = not_compared(ready[1], T.original(image), [r for r in res if a <= r.addr < e], a, e)
+            res = [r for r in res if a <= r.addr < e or lo <= r.addr < hi]
+    else:
+        res = [r for r in res if r.name not in weak or lo <= r.addr < hi]
     out = [[ref(image, r.addr), r.match, "" if r.match else T.head(r)] for r in res]
     out += [[src, False, e] for e in errs]
     return out, lost, sorted(OTHER)
