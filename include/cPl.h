@@ -34,6 +34,7 @@ enum PL_STATUS
     PL_STATUS_KAIHI = 0x80000,    /* it gets out of the way */
     PL_STATUS_200000 = 0x200000,
     PL_STATUS_ATK_HIT = 0x400000, /* its blow has hit */
+    PL_STATUS_FALL = 0x2000000,   /* the ground is gone under it, without a jump */
     PL_STATUS_JUMP_LAND = 0x4000000, /* GUESS */
     PL_STATUS_DAMAGE = 0x8000000, /* GUESS: it is hit or lies on the ground */
     PL_STATUS_L_ATTACK = 0x20000000 /* GUESS */
@@ -44,6 +45,7 @@ enum PL_FLAG
 {
     PLFLG_SP_COMBO = 0x1,  /* GUESS */
     PLFLG_ATK_CANCEL = 0x2, /* GUESS: the next step of the attack may come */
+    PLFLG_GROUND = 0x2,    /* it stands on the ground, or sits on a horse */
     PLFLG_NO_RYUHA = 0x4,
     PLFLG_KYOUKA = 0x40,   /* GUESS: more critical blows */
     PLFLG_UMA = 0x80,      /* GUESS: sits on a horse */
