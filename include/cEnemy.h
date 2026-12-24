@@ -120,7 +120,8 @@ enum eEmId
     EM_ID_TAMA_PL00 = 0x3C2,   /* what cPl00 shoots */
     EM_ID_TAMA_EM18 = 0x3BC,   /* the weapon that a cEm18 throws */
     EM_ID_KAWARIMI = 0x3CA,    /* what a ninja leaves in its place */
-    EM_ID_FLY_SHOT = 0x3CC,    /* what a ninja throws from the air */
+    EM_ID_FLY_SHOT = 0x3CC,    /* what a ninja throws from the air, the bombs of a cEm24 */
+    EM_ID_TAMA_EM24_ARROW = 0x3DB,
     EM_ID_TAMA_END = 0x3DC,
     EM_ID_NONE = 0x3DE,        /* GUESS: no weapon */
     EM_ID_MAX = 0x7fffffff
@@ -149,7 +150,7 @@ enum EM_FLAG
     EMFLG_DROP_ITEM = 0x200000,    /* it leaves an item when it dies */
     EMFLG_NO_PIYO = 0x400000,      /* GUESS: cannot get dizzy */
     EMFLG_EVENT_WAIT = 0x1000000,  /* GUESS: its event is still to come */
-    EMFLG_NO_GAUGE = 0x2000000,    /* its life is not shown (cEm25) */
+    EMFLG_NO_GAUGE = 0x2000000,    /* its life is not shown (cEm25), or in a way of its own (cEm24) */
     EMFLG_CAMERA_ALPHA_OUT = 0x4000000 /* it fades away in front of the camera */
 };
 

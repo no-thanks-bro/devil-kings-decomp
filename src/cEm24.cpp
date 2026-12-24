@@ -1,42 +1,986 @@
 #include "cEm24.h"
+#include "caplib.h"
+#include "cCamera.h"
+#include "cCockpit.h"
+#include "cEffSys.h"
+#include "cEmCtrl.h"
+#include "cGame.h"
+#include "cPl.h"
+#include "cPlCtrl.h"
+#include "cRoom.h"
+#include "cSndSE.h"
+#include "cTobiCtrl.h"
+#include "cVib.h"
 #include "include_asm.h"
+#include "main.h"
+#include "sub.h"
+#include "sub_draw.h"
 
-INCLUDE_ASM(Initialize__5cEm24);
+enum
+{
+    ROOM_007 = 7,
+    ROOM_013 = 13,
+    ROOM_014 = 14
+};
 
-INCLUDE_ASM(r0_init__5cEm24);
+/* Its parts */
+enum
+{
+    PARTS_ASHI_1 = 4, /* the feet */
+    PARTS_ASHI_2 = 7,
+    PARTS_ASHI_3 = 10,
+    PARTS_ASHI_4 = 13,
+    PARTS_KAMA = 15
+};
 
-INCLUDE_ASM(em_Yarare_set__5cEm24);
+enum
+{
+    MOT_DIE = 1,
+    MOT_DIE_KAMA = 6 /* with the scythe out */
+};
 
-INCLUDE_ASM(r0_move__5cEm24);
+/* What the sequence of a motion starts */
+enum
+{
+    SEQ_ASHI_UP = 0x800000, /* GUESS: it may stop here */
+    SEQ_ASHI_1 = 0x1000000, /* the foot is on the ground */
+    SEQ_ASHI_2 = 0x2000000,
+    SEQ_ASHI_3 = 0x4000000,
+    SEQ_ASHI_4 = 0x8000000,
+    SEQ_ASHI_EFF_1 = 0x10000000,
+    SEQ_ASHI_EFF_2 = 0x20000000,
+    SEQ_ASHI_EFF_3 = 0x40000000,
+    SEQ_ASHI_EFF_4 = 0x80000000
+};
 
-INCLUDE_ASM(sub_main__5cEm24);
+enum
+{
+    EFF_KAMA_END = 0x17,
+    EFF_KAMA = 0x1A,
+    EFF_KAMA_DASHI = 0x2E,
+    EFF_KAMA_DASHI_2 = 0x2F,
+    EFF_KAMA_ATK_2 = 0x30,
+    EFF_KAMA_ATK_1 = 0x33,
+    EFF_EXPLOSION_S = 0x109,
+    EFF_ASHI = 0x139,
+    EFF_HIT = 0x195,
+    EFF_ASHI_UP = 0x2AC,
+    EFF_FALL = 0x2AD,
+    EFF_FALL_ASHI = 0x2AE,
+    EFF_EXPLOSION = 0x2AF
+};
 
-INCLUDE_ASM(Em24_r1_move_move__5cEm24);
+/* The sounds of the stage, cRoom::stageBankNo */
+enum
+{
+    SE_ASHI = 0x28,
+    SE_ASHI_ATK = 0x29,
+    SE_KAMA_DASHI = 0x2A,
+    SE_KAMA_1 = 0x2B,
+    SE_KAMA_2 = 0x2C,
+    SE_KAMA_3 = 0x2D,
+    SE_KAMA_SHIMAI = 0x2E,
+    SE_DIE_KAMA = 0x2F,
+    SE_FALL = 0x30,
+    SE_EXPLOSION = 0x32,
+    SE_EXPLOSION_2 = 0x33,
+    SE_DIE = 0x36,
+    SE_PL_COM_EXPLOSION = 0xD2 /* of cRoom::plComBankNo */
+};
 
-INCLUDE_ASM(Em24_r1_move_houkou_tenkan__5cEm24);
+/* How often it takes each way to throw its bombs, 256 in all. */
+u8 Em24_Bomb_type_tbl[cEm24::BOMB_TYPE_NUM] = {0x60, 0x60, 0x40};
 
-INCLUDE_ASM(Em24_r1_move_kama_dashi__5cEm24);
+/* Where the bombs come down, seen from itself. */
+VEC Em24_TargetPos_0[8] = {
+    {-57.0f, 0.0f, 58.0f, 1.0f},
+    {-80.0f, 0.0f, 34.0f, 1.0f},
+    {-80.0f, 0.0f, -34.0f, 1.0f},
+    {-57.0f, 0.0f, -58.0f, 1.0f},
+    {57.0f, 0.0f, -58.0f, 1.0f},
+    {80.0f, 0.0f, -34.0f, 1.0f},
+    {80.0f, 0.0f, 34.0f, 1.0f},
+    {57.0f, 0.0f, 58.0f, 1.0f},
+};
 
-INCLUDE_ASM(Em24_r1_move_kama_shimai__5cEm24);
+VEC Em24_TargetPos_1[8] = {
+    {-44.0f, 0.0f, 28.0f, 1.0f},
+    {-44.0f, 0.0f, -28.0f, 1.0f},
+    {44.0f, 0.0f, 28.0f, 1.0f},
+    {44.0f, 0.0f, -28.0f, 1.0f},
+    {-65.0f, 0.0f, 45.0f, 1.0f},
+    {-65.0f, 0.0f, -45.0f, 1.0f},
+    {65.0f, 0.0f, 45.0f, 1.0f},
+    {65.0f, 0.0f, -45.0f, 1.0f},
+};
 
-INCLUDE_ASM(Em24_r1_move_atk__5cEm24);
+VEC Em24_TargetPos_2[10] = {
+    {-44.0f, 0.0f, 28.0f, 1.0f},
+    {-44.0f, 0.0f, -28.0f, 1.0f},
+    {44.0f, 0.0f, -28.0f, 1.0f},
+    {44.0f, 0.0f, 28.0f, 1.0f},
+    {-56.0f, 0.0f, 55.0f, 1.0f},
+    {-74.0f, 0.0f, 0.0f, 1.0f},
+    {-56.0f, 0.0f, -55.0f, 1.0f},
+    {56.0f, 0.0f, -55.0f, 1.0f},
+    {74.0f, 0.0f, 0.0f, 1.0f},
+    {56.0f, 0.0f, 55.0f, 1.0f},
+};
 
-INCLUDE_ASM(ashi_atk_set__5cEm24PfUc);
+/* cEm24::centerPos in each room that has one */
+VEC Em24_CenterPos[3] = {
+    {1615.6f, 34.2f, 664.1f, 1.0f},
+    {2008.5f, 177.8f, 1313.6f, 1.0f},
+    {1307.3f, 250.0f, 1674.3f, 1.0f},
+};
 
-INCLUDE_ASM(kama_atk_set__5cEm24);
+void cEm24::Initialize()
+{
+    scale = 1.0f;
+    em_base_initialize();
+    setRno0123(R0_INIT, 0, 0, 0);
+    oba.Oba_init_mat(this, 10.0f, 20.0f, partsMat(getPartsPtr(PARTS_ASHI_1)), 0.0f, -10.0f, 0.0f, 0);
+    oba.Oba_init_mat(this, 10.0f, 20.0f, partsMat(getPartsPtr(PARTS_ASHI_2)), 0.0f, -10.0f, 0.0f, 0);
+    oba.Oba_init_mat(this, 10.0f, 20.0f, partsMat(getPartsPtr(PARTS_ASHI_3)), 0.0f, -10.0f, 0.0f, 0);
+    oba.Oba_init_mat(this, 10.0f, 20.0f, partsMat(getPartsPtr(PARTS_ASHI_4)), 0.0f, -10.0f, 0.0f, 0);
+    oba.field_0x04 |= 4;
+    emBaseFlg |= EMBASEFLG_GAMAN;
+}
 
-INCLUDE_ASM(em_r1_dm_down__5cEm24);
+void cEm24::r0_init()
+{
+    EmCtrl.EnemyInit(this, 0);
+    em_base_init();
+    setRno01(R0_MOVE, R1_MOVE);
+    capVu0UnitVector(centerPos);
+    if (Game.get_roomNo() == ROOM_007)
+        copyVec(centerPos, Em24_CenterPos[0]);
+    else if (Game.get_roomNo() == ROOM_013)
+        copyVec(centerPos, Em24_CenterPos[1]);
+    else if (Game.get_roomNo() == ROOM_014)
+        copyVec(centerPos, Em24_CenterPos[2]);
+    em_base_wep_init();
+    kamaOn = 0;
+    field_0x880 = 0;
+    field_0x881 = 0;
+    dieOn = 0;
+    bombStep = BOMB_SELECT;
+    bombNo = 0;
+    pPl = PlCtrl.pPl;
+    arrowTime = 0;
+    oldSeqFlag = 0;
+    if (Game.get_roomNo() == ROOM_014)
+        clutNo = 1;
+    else if (Game.get_roomNo() == ROOM_007)
+        clutNo = 2;
+    else
+        clutNo = 0;
+    SetClutNo(clutNo);
+    emflg |= EMFLG_NO_GAUGE;
+    hitClutOn = 0;
+    hitClutTime = 0;
+    dieSeOn = 0;
+    dieSeWait = 0;
+    dieSeWait2 = 0;
+}
 
-INCLUDE_ASM(little_Explosion__5cEm24Pf);
+void cEm24::em_Yarare_set()
+{
+    createYarareAtWork(PARTS_ASHI_1, 0, scale * 17.0f, 0.0f, 0.0f, 0.0f);
+    createYarareAtWork(PARTS_ASHI_2, 0, scale * 17.0f, 0.0f, 0.0f, 0.0f);
+    createYarareAtWork(PARTS_ASHI_3, 0, scale * 17.0f, 0.0f, 0.0f, 0.0f);
+    createYarareAtWork(PARTS_ASHI_4, 0, scale * 17.0f, 0.0f, 0.0f, 0.0f);
+    createYarareAtWork(PARTS_BODY, 0, scale * 25.0f, 0.0f, 0.0f, 0.0f);
+}
 
-INCLUDE_ASM(Explosion__5cEm24UiPfR11ATK_CK_WORK);
+void cEm24::r0_move()
+{
+    switch (rno1) {
+    default:
+        setRno0123(R0_MOVE, R1_WAIT00, 0, 0);
+    case R1_WAIT00:
+    case R1_WAIT01:
+        setRno0123(R0_MOVE, R1_MOVE, 0, 0);
+    case R1_MOVE:
+    case R1_MOVE2:
+        Em24_r1_move_move();
+        break;
+    case R1_HOUKOU_TENKAN:
+        Em24_r1_move_houkou_tenkan();
+        break;
+    case R1_NONE:
+        break;
+    case R1_B_ATK01:
+    case R1_B_ATK02:
+    case R1_B_ATK03:
+    case R1_B_ATK04:
+        Em24_r1_move_atk();
+        break;
+    case R1_KAMA_DASHI:
+        Em24_r1_move_kama_dashi();
+        break;
+    case R1_KAMA_SHIMAI:
+        Em24_r1_move_kama_shimai();
+        break;
+    }
+}
+
+void cEm24::sub_main()
+{
+    if (!(emflg & EMFLG_EVENT_WAIT))
+        Game.get_pRoom()->pCockpit->setATATGauge(this);
+    arrow_atk_set();
+    if (hitClutTime == 0) {
+        if (hitClutOn == 1) {
+            SetClutNo(clutNo);
+            hitClutOn = 0;
+        }
+    } else {
+        hitClutTime--;
+    }
+    if (dieSeOn == 0 && hp == -1) {
+        dieSeWait = 30;
+        dieSeOn = 1;
+    }
+    if (dieSeWait > 0) {
+        if (dieSeWait == 1) {
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_DIE, pos, 0, 0, 0, 0);
+            dieSeWait2 = 30;
+        }
+        dieSeWait--;
+    }
+    if (dieSeWait2 > 0) {
+        if (dieSeWait2 == 1)
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_EXPLOSION, pos, 0, 0, 0, 0);
+        dieSeWait2--;
+    }
+}
+
+void cEm24::Em24_r1_move_move()
+{
+    VEC move;
+    VEC turn;
+    u32 seqFlag;
+
+    switch (rno2) {
+    case 0:
+        if (!(moveFlag & MOVE_FLAG_KEEP_MOTION)) {
+            motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f,
+                             MOT_FLG_DEFAULT);
+            setMotionSpeed(this, 1.0f);
+        }
+        if (emBaseFlg & EMBASEFLG_EVENT_ROOT)
+            setMotionSpeed(this, 1.0f);
+        else
+            setMotionSpeed(this, 3.0f);
+        moveFlag &= ~MOVE_FLAG_KEEP_MOTION;
+        rno2++;
+    case 1:
+        if (get_motStopTimer())
+            break;
+        ang[1] = Muki_plus_y(pos, movePos, ang[1], 0.001f);
+        seqFlag = motion.motion[MOTION_HALF_0].seqFlag;
+        if (!isEmDie() && (seqFlag & SEQ_ASHI_UP)
+            && !Dest_ck(pos, ang[1], movePos, PI / 180.0f * 45.0f)) {
+            rno2 = 4;
+            moveFlag |= MOVE_FLAG_KEEP_MOTION;
+        }
+        if (motion.moveMotion()) {
+            if (!(*getEmBaseFlg() & EMBASEFLG_STAY) && (*getEmBaseFlg() & EMBASEFLG_TARGET_PL)
+                && targetDist < emExt->battleDist
+                && (int)(GameRnd() % 10) < emExt->atkFreq + EmCtrl.attackRate)
+                rno2++;
+            if (isEmDie())
+                setRno0123(R0_DAMAGE, R1_DM_DOWN, 0, 0);
+        }
+        if (!isEmDie() && !(emflg & EMFLG_EVENT_WAIT)
+            && (u32)Game.get_pRoom()->gameFrameCnt % 120 == 0)
+            arrowTime = 60;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    case 2:
+        motion.setMotion(motionPtr, mot_no_ret_ukagai_l(), NULL, 0, sequencePtr, mot_no_ret_ukagai_l(), 0.0f, 30.0f,
+                         MOT_FLG_DEFAULT);
+        motion.moveMotion();
+        timer = 0;
+        rno2++;
+    case 3:
+        if (get_motStopTimer())
+            break;
+        if (timer > 60)
+            setRno0123(R0_MOVE, R1_KAMA_DASHI, 0, 0);
+        else
+            timer++;
+        if (isEmDie())
+            setRno01(R0_DAMAGE, R1_DM_DOWN);
+        break;
+    case 4:
+        motion.stopMoveMotion();
+        timer = 0;
+        rno2++;
+    case 5:
+        if (get_motStopTimer())
+            break;
+        if (timer > 120)
+            setRno01(R0_MOVE, R1_HOUKOU_TENKAN);
+        else
+            timer++;
+        break;
+    }
+}
+
+void cEm24::Em24_r1_move_houkou_tenkan()
+{
+    u32 seqFlag;
+
+    switch (rno2) {
+    case 0:
+        if (!(moveFlag & MOVE_FLAG_KEEP_MOTION)) {
+            motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f,
+                             MOT_FLG_DEFAULT);
+            timer2 = 0;
+            setMotionSpeed(this, 1.0f);
+        }
+        if (emBaseFlg & EMBASEFLG_EVENT_ROOT)
+            setMotionSpeed(this, 1.0f);
+        else
+            setMotionSpeed(this, 3.0f);
+        moveFlag &= ~MOVE_FLAG_KEEP_MOTION;
+        rno2++;
+    case 1:
+        if (get_motStopTimer())
+            break;
+        if (emBaseFlg & EMBASEFLG_EVENT_ROOT)
+            ang[1] = Muki_plus_y(pos, movePos, ang[1], 0.005f);
+        else
+            ang[1] = Muki_plus_y(pos, movePos, ang[1], 0.015f);
+        seqFlag = motion.motion[MOTION_HALF_0].seqFlag;
+        if (!isEmDie() && (seqFlag & SEQ_ASHI_UP)
+            && Dest_ck(pos, ang[1], movePos, PI / 180.0f * 30.0f) == 1) {
+            rno2 = 4;
+            moveFlag |= MOVE_FLAG_KEEP_MOTION;
+        }
+        if (motion.moveMotion()) {
+            if (!(*getEmBaseFlg() & EMBASEFLG_STAY) && (*getEmBaseFlg() & EMBASEFLG_TARGET_PL)
+                && targetDist < emExt->battleDist
+                && (int)(GameRnd() % 10) < emExt->atkFreq + EmCtrl.attackRate)
+                rno2++;
+            if (isEmDie())
+                setRno01(R0_DAMAGE, R1_DM_DOWN);
+        }
+        break;
+    case 2:
+        motion.setMotion(motionPtr, mot_no_ret_ukagai_l(), NULL, 0, sequencePtr, mot_no_ret_ukagai_l(), 0.0f, 30.0f,
+                         MOT_FLG_DEFAULT);
+        motion.moveMotion();
+        timer = 0;
+        rno2++;
+    case 3:
+        if (get_motStopTimer())
+            break;
+        if (timer > 120)
+            setRno01(R0_MOVE, R1_KAMA_DASHI);
+        else
+            timer++;
+        break;
+    case 4:
+        motion.stopMoveMotion();
+        timer = 0;
+        rno2++;
+    case 5:
+        if (get_motStopTimer())
+            break;
+        if (timer > 60)
+            setRno01(R0_MOVE, R1_MOVE);
+        else
+            timer++;
+        break;
+    }
+}
+
+void cEm24::Em24_r1_move_kama_dashi()
+{
+    VEC move;
+    VEC turn;
+
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, mot_no_ret_ukagai_l(), NULL, 0, sequencePtr, mot_no_ret_ukagai_l(), 0.0f, 30.0f,
+                         MOT_FLG_DEFAULT);
+        kamaOn = 1;
+        timer = 0;
+        rno2++;
+    case 1:
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion()) {
+            setRno0123(R0_MOVE, R1_ATK, 0, 0);
+            if (isEmDie())
+                setRno0123(R0_DAMAGE, R1_DM_DOWN, 0, 0);
+        }
+        if (timer == 40) {
+            effect_sys.emi_set(EFF_KAMA_DASHI, NULL, NULL, partsMat(getPartsPtr(PARTS_KAMA)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(EFF_KAMA_DASHI_2, NULL, NULL, partsMat(getPartsPtr(PARTS_KAMA)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_DASHI, pos, 0, 0, 0, 0);
+        }
+        kama_atk_set();
+        timer++;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+}
+
+void cEm24::Em24_r1_move_kama_shimai()
+{
+    VEC move;
+    VEC turn;
+
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, mot_no_ret_ukagai_r(), NULL, 0, sequencePtr, mot_no_ret_ukagai_r(), 0.0f, 30.0f,
+                         MOT_FLG_DEFAULT);
+        timer1 = 4;
+        timer = 0;
+        rno2++;
+        kamaOn = 0;
+    case 1:
+        if (get_motStopTimer())
+            break;
+        if (timer % 41 == 0 && timer1 > 0) {
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_SHIMAI, pos, 0, 0, 0, 0);
+            timer1--;
+        }
+        timer++;
+        if (motion.moveMotion()) {
+            setRno0123(R0_MOVE, R1_MOVE, 0, 0);
+            if (isEmDie())
+                setRno01(R0_DAMAGE, R1_DM_DOWN);
+        }
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+}
+
+void cEm24::Em24_r1_move_atk()
+{
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, mot_no_ret_b_atk_1(), NULL, 0, sequencePtr, mot_no_ret_b_atk_1(), 0.0f, 30.0f,
+                         MOT_FLG_DEFAULT);
+        effect_sys.emi_set(EFF_KAMA_ATK_1, NULL, NULL, partsMat(getPartsPtr(PARTS_KAMA)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_KAMA, NULL, NULL, partsMat(getPartsPtr(PARTS_KAMA)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        bombEnd = 0;
+        timer = 0;
+        rno2++;
+    case 1:
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion()) {
+            rno2++;
+            if (isEmDie())
+                rno2 = 4;
+        }
+        kama_atk_set();
+        if (timer == 28)
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_1, pos, 0, 0, 0, 0);
+        if (timer == 75)
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_2, pos, 0, 0, 0, 0);
+        if (timer == 82)
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_3, pos, 0, 0, 0, 0);
+        timer++;
+        break;
+    case 2:
+        motion.setMotion(motionPtr, mot_no_ret_b_atk_2(), NULL, 0, sequencePtr, mot_no_ret_b_atk_2(), 0.0f, 30.0f,
+                         MOT_FLG_DEFAULT);
+        kamaEffOn = 1;
+        timer = 0;
+        rno2++;
+    case 3:
+        if (get_motStopTimer())
+            break;
+        if (kamaEffOn) {
+            effect_sys.emi_set(EFF_KAMA_ATK_2, NULL, NULL, partsMat(getPartsPtr(PARTS_KAMA)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            kamaEffOn = 0;
+        }
+        if (bombEnd == 0)
+            bombEnd = bomb_atk_set();
+        if (timer == 20)
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_2, pos, 0, 0, 0, 0);
+        if (timer == 29)
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_3, pos, 0, 0, 0, 0);
+        if (timer == 63)
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_1, pos, 0, 0, 0, 0);
+        if (timer == 75)
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_3, pos, 0, 0, 0, 0);
+        if (motion.moveMotion()) {
+            if (bombEnd) {
+                rno2++;
+            } else {
+                timer = 0;
+                kamaEffOn = 1;
+            }
+            if (isEmDie())
+                rno2++;
+        }
+        timer++;
+        kama_atk_set();
+        break;
+    case 4:
+        motion.setMotion(motionPtr, mot_no_ret_b_atk_3(), NULL, 0, sequencePtr, mot_no_ret_b_atk_3(), 0.0f, 30.0f,
+                         MOT_FLG_DEFAULT);
+        effect_sys.emi_set(EFF_KAMA_END, NULL, NULL, partsMat(getPartsPtr(PARTS_KAMA)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        timer = 0;
+        rno2++;
+    case 5:
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion()) {
+            effect_sys.eff_del(EFF_KAMA, 0, partsMat(getPartsPtr(PARTS_KAMA)), this, 0);
+            setRno0123(R0_MOVE, R1_KAMA_SHIMAI, 0, 0);
+            if (isEmDie())
+                setRno0123(R0_DAMAGE, R1_DM_DOWN, 0, 0);
+        }
+        if (timer == 7)
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_2, pos, 0, 0, 0, 0);
+        if (timer == 19)
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_3, pos, 0, 0, 0, 0);
+        if (timer == 44)
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_1, pos, 0, 0, 0, 0);
+        kama_atk_set();
+        break;
+    }
+    if (!get_motStopTimer()) {
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+    }
+}
+
+/* A foot at p: up = it leaves the ground. */
+void cEm24::ashi_atk_set(f32 *p, u8 up)
+{
+    if (dieSeOn == 1) {
+        if (up == 1)
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI_ATK, p, 0, 0, 0, 0);
+    } else if (up == 1) {
+        ATK_CK_WORK work;
+        work.power = emExt->atkPower;
+        work.kind = ATK_CK_WORK::ATK_KIND_2;
+        work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+        work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
+        work.range = 20.0f;
+        work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+        work.se = ATK_CK_WORK::ATK_SE_ASHI;
+        work.gauge = 0;
+        work.no = 0;
+        Attack_ck(*this, p, p, work);
+        SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI_ATK, p, 0, 0, 0, 0);
+    } else if (Game.get_pRoom()->gameFrameCnt & 1) {
+        ATK_CK_WORK work;
+        work.power = emExt->atkPower;
+        work.kind = ATK_CK_WORK::ATK_KIND_2;
+        work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+        work.flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
+        work.range = 12.0f;
+        work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+        work.se = ATK_CK_WORK::ATK_SE_ASHI;
+        work.gauge = 0;
+        work.no = 0;
+        Attack_ck(*this, p, p, work);
+    }
+}
+
+void cEm24::kama_atk_set()
+{
+    if (Game.get_pRoom()->gameFrameCnt & 1)
+        return;
+
+    ATK_CK_WORK work;
+    MTX mat;
+    VEC p;
+    work.power = 20000.0f;
+    work.kind = ATK_CK_WORK::ATK_KIND_2;
+    work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
+    work.range = 12.0f;
+    work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+    work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+    work.se = ATK_CK_WORK::ATK_SE_KAMA;
+    work.gauge = 0;
+    work.no = 0;
+    VEC ofs[3] = {
+        {0.0f, -30.0f, 25.0f, 1.0f},
+        {0.0f, -35.0f, 0.0f, 1.0f},
+        {0.0f, -30.0f, -25.0f, 1.0f},
+    };
+    copyMtx(mat, getPartsPtr(PARTS_KAMA)->getWMat2());
+    for (int i = 0; i < 3; i++) {
+        sceVu0ApplyMatrix(p, mat[0], ofs[i]);
+        Attack_ck(*this, p, p, work);
+    }
+}
+
+void cEm24::em_r1_dm_down()
+{
+    if (dieOn == 0) {
+        if (kamaOn)
+            rno2 = 2;
+        else
+            rno2 = 0;
+        dieOn = 1;
+    }
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, MOT_DIE, NULL, 0, sequencePtr, MOT_DIE, 0.0f, 0.0f,
+                         defMotFlg | _Motion::FLAG_ROOT_MOVE);
+        SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_DASHI, pos, 0, 0, 0, 0);
+        rno2++;
+    case 1: {
+        VEC move;
+        VEC turn;
+        setDmCnt(1);
+        emBaseFlgDm |= DMFLG_LIE;
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            rno2++;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    case 2:
+        motion.setMotion(motionPtr, MOT_DIE_KAMA, NULL, 0, sequencePtr, MOT_DIE_KAMA, 0.0f, 60.0f,
+                         defMotFlg | _Motion::FLAG_ROOT_MOVE);
+        SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_DIE_KAMA, pos, 0, 0, 0, 0);
+        timer = 0;
+        rno2++;
+    case 3: {
+        VEC move;
+        VEC turn;
+        setDmCnt(1);
+        emBaseFlgDm |= DMFLG_LIE;
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            rno2++;
+        ATK_CK_WORK work;
+        work.range = 30.0f;
+        work.power = 300.0f;
+        work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+        work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
+        work.kind = ATK_CK_WORK::ATK_KIND_2;
+        work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+        work.se = ATK_CK_WORK::ATK_SE_WEP010;
+        work.gauge = 0;
+        work.no = 0;
+        Attack_ck(*this, getPartsPtr(PARTS_BODY)->getWMat2()[3], getPartsPtr(PARTS_BODY)->getWMat2()[3], work);
+        if (timer == 223) {
+            effect_sys.emi_set(EFF_FALL, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_FALL, pos, 0, 0, 0, 0);
+            CamWork.Start_Shake_Camera();
+            Vib.setVib2(20, 0x80, 0);
+        }
+        if (timer == 157) {
+            effect_sys.emi_set(EFF_FALL_ASHI, NULL, NULL, partsMat(getPartsPtr(PARTS_ASHI_2)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(EFF_FALL_ASHI, NULL, NULL, partsMat(getPartsPtr(PARTS_ASHI_4)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        }
+        timer++;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    case 4:
+        timer = 0;
+        emBaseFlg |= EMBASEFLG_2000000;
+        rno2++;
+    case 5:
+        motion.moveMotion();
+        emBaseFlgDm |= DMFLG_LIE;
+        if (get_motStopTimer())
+            break;
+        if (timer < 320) {
+            if (timer % 10 == 0)
+                little_Explosion(getPartsPtr(PARTS_BODY)->getWMat2()[3]);
+        } else {
+            if (timer == 320) {
+                VEC p;
+                p[0] = 0.0f;
+                p[1] = 10.0f;
+                p[2] = 0.0f;
+                p[3] = 1.0f;
+                sceVu0ApplyMatrix(p, getPartsPtr(PARTS_BODY)->get_oldWMat()[0], p);
+                p[1] += 5.0f;
+                ATK_CK_WORK work;
+                work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+                work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
+                work.kind = ATK_CK_WORK::ATK_KIND_2;
+                work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+                work.se = ATK_CK_WORK::ATK_SE_WEP010;
+                work.range = 100.0f;
+                work.power = 1500.0f;
+                work.no = 0;
+                work.gauge = 0;
+                Explosion(EFF_EXPLOSION, p, work);
+                SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_EXPLOSION, p, 0, 0, 0, 0);
+            }
+            if (timer == 380 && isEmDie())
+                emflg |= EMFLG_DIE;
+        }
+        pos[1] -= 0.1f;
+        PartsWorldCalc();
+        timer++;
+        break;
+    }
+}
+
+/* Somewhere around p */
+void cEm24::little_Explosion(f32 *p)
+{
+    VEC effPos;
+
+    copyVec(effPos, p);
+    effPos[0] += GameRand_set_sp1_1() * 60.0f;
+    effPos[1] += GameRand_set_sp1_1() * 10.0f;
+    effPos[2] += GameRand_set_sp1_1() * 60.0f;
+    ATK_CK_WORK work;
+    work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+    work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
+    work.kind = ATK_CK_WORK::ATK_KIND_2;
+    work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+    work.se = ATK_CK_WORK::ATK_SE_WEP010;
+    work.range = 20.0f;
+    work.power = 300.0f;
+    work.no = 0;
+    work.gauge = 0;
+    Explosion(EFF_EXPLOSION_S, effPos, work);
+    switch ((u8)(GameRnd() % 3)) {
+    case 0:
+        SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_EXPLOSION, effPos, 0, 0, 0, 0);
+        break;
+    case 1:
+        SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_EXPLOSION_2, effPos, 0, 0, 0, 0);
+        break;
+    case 2:
+        SndSE.seReq3D(Game.get_pRoom()->get_plComBankNo(), SE_PL_COM_EXPLOSION, effPos, 0, 0, 0, 0);
+        break;
+    }
+}
+
+void cEm24::Explosion(u32 effNo, f32 *p, ATK_CK_WORK &work)
+{
+    effect_sys.emi_set(effNo, p, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    Attack_ck(*this, p, p, work);
+}
 
 INCLUDE_ASM(bomb_atk_set__5cEm24);
 
-INCLUDE_ASM(arrow_atk_set__5cEm24);
+/* Returns whether its target is too near or too far for arrows. */
+int cEm24::arrow_atk_set()
+{
+    if (arrowTime != 0) {
+        if (targetDist < emExt->battleDist)
+            return 1;
+        if (targetDist > 400.0f)
+            return 1;
+        if (arrowTime % 10 == 0) {
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_EM24_ARROW, this, 1);
+            if (tobiNo != -1) {
+                TOBI_ATTACK_DATA data;
+                VEC to;
+                copyMtx(data.mat, getPartsPtr(PARTS_BODY)->get_oldWMat());
+                copyVec(to, targetPos);
+                to[1] += 10.0f;
+                ATK_CK_WORK work;
+                work.power = 300.0f;
+                work.range = 0.01f;
+                work.flag = ATK_CK_WORK::ATK_FLAG_08;
+                work.type = ATK_CK_WORK::ATK_TYPE_TAMA;
+                work.gauge = 0;
+                work.no = 1;
+                work.kind = ATK_CK_WORK::ATK_KIND_1;
+                work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+                work.se = ATK_CK_WORK::ATK_SE_WEP002;
+                data.atk = work;
+                TobiCtrl.Tobi_ChangeData(tobiNo, 3.0f, 0.02f);
+                TobiCtrl.Tobi_Shot(tobiNo, data, &to);
+                tobiNo = -1;
+            }
+        }
+        arrowTime--;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(Search_Target__5cEm24);
+void cEm24::Search_Target()
+{
+    enum
+    {
+        GO_TARGET = 0,
+        GO_EVENT_ROOT = 1,
+        GO_BASE = 2
+    };
 
-INCLUDE_ASM(hit_mark_eff_call__5cEm24);
+    if ((u32)Game.get_pRoom()->gameFrameCnt % ((uniqueId & 7) + 1) == 0) {
+        VEC to;
+        u32 go;
 
-INCLUDE_ASM(em_base_seq_move__5cEm24Ui);
+        emBaseFlg &= ~EMBASEFLG_TARGET_PL;
+        if (emflg & EMFLG_FRIEND)
+            target = EmCtrl.EmSearchNear(*this, EMFLG_ENEMY, targetDist);
+        else
+            target = EmCtrl.EmSearchNear(*this, EMFLG_FRIEND, targetDist);
+        emBaseFlg &= ~EMBASEFLG_STAY;
+        emBaseFlg &= ~EMBASEFLG_EVENT_ROOT;
+        if (target) {
+            if (pPl == target)
+                emBaseFlg |= EMBASEFLG_TARGET_PL;
+            copyVec(to, target->getOldWorldPos());
+            if (group->rootState == cEmGroupInfo::UNIT_WALK) {
+                go = GO_EVENT_ROOT;
+                if (capVu0LengthAB(pPl->getWorldPos(), centerPos) < 200.0f)
+                    go = GO_TARGET;
+            } else {
+                go = GO_BASE;
+            }
+            targetOn = 1;
+        } else {
+            if (group->rootState == cEmGroupInfo::UNIT_WALK) {
+                go = GO_EVENT_ROOT;
+                capVu0UnitVector(to);
+                targetOn = 1;
+            } else {
+                go = GO_BASE;
+                targetOn = 0;
+            }
+        }
+        switch (go) {
+        case GO_TARGET:
+            copyVec(targetPos, to);
+            SearchRoot(to);
+            targetDist = get_Vu0LengthAB(targetPos, getWorldPos());
+            break;
+        case GO_EVENT_ROOT:
+            Search_EventRoot();
+            copyVec(targetPos, to);
+            targetDist = get_Vu0LengthAB(targetPos, getWorldPos());
+            emBaseFlg |= EMBASEFLG_EVENT_ROOT;
+            break;
+        case GO_BASE:
+            copyVec(targetPos, basePos);
+            emBaseFlg |= EMBASEFLG_STAY;
+            SearchRoot(basePos);
+            targetDist = get_Vu0LengthAB(targetPos, pos);
+            break;
+        }
+    } else {
+        target = NULL;
+    }
+    if (pPl->hp == -1) {
+        emBaseFlg |= EMBASEFLG_STAY;
+        emBaseFlg &= ~EMBASEFLG_ROOT;
+        copyVec(targetPos, getWorldPos());
+        targetDist = get_Vu0LengthAB(targetPos, getWorldPos());
+    }
+}
+
+void cEm24::hit_mark_eff_call()
+{
+    VEC effAng;
+    int hit = 0;
+
+    effAng[0] = 0.0f;
+    effAng[1] = dm.effAng;
+    effAng[2] = 0.0f;
+    effAng[3] = 1.0f;
+    if (isEmDie()) {
+        if (dieTime == 0)
+            effect_sys.emi_set(EFF_HIT, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    } else {
+        effect_sys.emi_set(EFF_HIT, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_0,
+                           0, 0);
+        hit = 1;
+    }
+    if (hit && hitClutOn == 0) {
+        SetClutNo(CLUT_HIT);
+        hitClutTime = 3;
+        hitClutOn = 1;
+    }
+}
+
+void cEm24::em_base_seq_move(u32 half)
+{
+    if (get_motStopTimer())
+        return;
+    u32 seqFlag = motion.motion[MOTION_HALF_0].seqFlag;
+    u32 group = half == 1 ? 2 : 0;
+    VEC effAng = {0.0f, 0.0f, 0.0f, 1.0f};
+    if (seqFlag & SEQ_ASHI_1) {
+        ashi_atk_set(getPartsPtr(PARTS_ASHI_1)->getWMat2()[3], 0);
+        if (!(oldSeqFlag & SEQ_ASHI_1)) {
+            effect_sys.emi_set(EFF_ASHI, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_1)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, group);
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI,
+                          getPartsPtr(PARTS_ASHI_1)->get_oldWMat()[3], 0, 0, 0, 0);
+        }
+    } else if (oldSeqFlag & SEQ_ASHI_1) {
+        ashi_atk_set(getPartsPtr(PARTS_ASHI_1)->getWMat2()[3], 1);
+    }
+    if (seqFlag & SEQ_ASHI_2) {
+        ashi_atk_set(getPartsPtr(PARTS_ASHI_2)->getWMat2()[3], 0);
+        if (!(oldSeqFlag & SEQ_ASHI_2)) {
+            effect_sys.emi_set(EFF_ASHI, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_2)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, group);
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI,
+                          getPartsPtr(PARTS_ASHI_2)->get_oldWMat()[3], 0, 0, 0, 0);
+        }
+    } else if (oldSeqFlag & SEQ_ASHI_2) {
+        ashi_atk_set(getPartsPtr(PARTS_ASHI_2)->getWMat2()[3], 1);
+    }
+    if (seqFlag & SEQ_ASHI_3) {
+        ashi_atk_set(getPartsPtr(PARTS_ASHI_3)->getWMat2()[3], 0);
+        if (!(oldSeqFlag & SEQ_ASHI_3)) {
+            effect_sys.emi_set(EFF_ASHI, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_3)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, group);
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI,
+                          getPartsPtr(PARTS_ASHI_3)->get_oldWMat()[3], 0, 0, 0, 0);
+        }
+    } else if (oldSeqFlag & SEQ_ASHI_3) {
+        ashi_atk_set(getPartsPtr(PARTS_ASHI_3)->getWMat2()[3], 1);
+    }
+    if (seqFlag & SEQ_ASHI_4) {
+        ashi_atk_set(getPartsPtr(PARTS_ASHI_4)->getWMat2()[3], 0);
+        if (!(oldSeqFlag & SEQ_ASHI_4)) {
+            effect_sys.emi_set(EFF_ASHI, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_4)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, group);
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI,
+                          getPartsPtr(PARTS_ASHI_4)->get_oldWMat()[3], 0, 0, 0, 0);
+        }
+    } else if (oldSeqFlag & SEQ_ASHI_4) {
+        ashi_atk_set(getPartsPtr(PARTS_ASHI_4)->getWMat2()[3], 1);
+    }
+    if (seqFlag & SEQ_ASHI_EFF_1)
+        effect_sys.emi_set(EFF_ASHI_UP, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_1)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, group);
+    if (seqFlag & SEQ_ASHI_EFF_2)
+        effect_sys.emi_set(EFF_ASHI_UP, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_2)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, group);
+    if (seqFlag & SEQ_ASHI_EFF_3)
+        effect_sys.emi_set(EFF_ASHI_UP, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_3)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, group);
+    if (seqFlag & SEQ_ASHI_EFF_4)
+        effect_sys.emi_set(EFF_ASHI_UP, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_4)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, group);
+    oldSeqFlag = seqFlag;
+}

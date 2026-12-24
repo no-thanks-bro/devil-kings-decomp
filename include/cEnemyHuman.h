@@ -37,6 +37,7 @@ enum EMBASE_FLG
     EMBASEFLG_ATK_UP = 0x800000,    /* GUESS: with cEmBase::atkUpTime */
     EMBASEFLG_FEVER = 0x400000,     /* the damage rate of cEmCtrl::getFeverDamageRate() */
     EMBASEFLG_1000000 = 0x1000000,  /* GUESS: from cEmCtrl for all enemies */
+    EMBASEFLG_2000000 = 0x2000000,  /* GUESS: a cEm24 that has fallen and blows up */
     EMBASEFLG_CLIP = 0x4000000,     /* the camera does not see it */
     EMBASEFLG_NO_FADE = 0x8000000,  /* it stays visible close to the camera */
     EMBASEFLG_YUKIDAMA = 0x10000000, /* it sticks to a snowball */
