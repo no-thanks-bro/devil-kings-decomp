@@ -472,7 +472,7 @@ class cCockpit_ExpCounter : public cCockpitParts
 public:
     cCockpit_ExpCounter();
     virtual ~cCockpit_ExpCounter();
-    void setExp(u32 exp);
+    int setExp(u32 exp);
     void init();
     virtual void setPolyDefault();
     virtual void setUpdateFlag();

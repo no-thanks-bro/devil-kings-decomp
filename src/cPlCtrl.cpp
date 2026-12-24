@@ -1,7 +1,9 @@
+#include "cObj.h"
 #include "cPlCtrl.h"
 #include "cCockpit.h"
 #include "cEm35.h"
 #include "cEmCtrl.h"
+#include "TxtReader2.h"
 #include "cGame.h"
 #include "cMemory.h"
 #include "cPlWep.h"
@@ -1003,7 +1005,13 @@ f32 cPlCtrl::get_weplevelAtk(int base, int level, int step)
     return base + level * step;
 }
 
-INCLUDE_ASM(addExpEnemy__7cPlCtrli);
+void cPlCtrl::addExpEnemy(int exp)
+{
+    Game.get_pRoom()->pCockpit->expCounter.setExp(exp);
+    addExpEnemyNum += exp;
+    if (addExpEnemyNum > EXP_MAX)
+        addExpEnemyNum = EXP_MAX;
+}
 
 int cPlCtrl::getExpEnemy(int exp)
 {
@@ -1012,7 +1020,13 @@ int cPlCtrl::getExpEnemy(int exp)
     return all * EmCtrl.getExpRate();
 }
 
-INCLUDE_ASM(addExpEvent__7cPlCtrli);
+void cPlCtrl::addExpEvent(int exp)
+{
+    Game.get_pRoom()->pCockpit->expCounter.setExp(exp);
+    addExpEventNum += exp;
+    if (addExpEventNum > EXP_MAX)
+        addExpEventNum = EXP_MAX;
+}
 
 void cPlCtrl::addExp()
 {

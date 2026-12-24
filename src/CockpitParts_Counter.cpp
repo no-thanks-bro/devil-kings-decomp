@@ -1585,12 +1585,15 @@ cCockpit_ExpCounter::~cCockpit_ExpCounter()
     release();
 }
 
-void cCockpit_ExpCounter::setExp(u32 exp)
+int cCockpit_ExpCounter::setExp(u32 exp)
 {
+    int no;
+
     if (exp < 100)
-        packetQue.push(exp, 0, 0xFFFF, 0xFFFF);
+        no = packetQue.push(exp, 0, 0xFFFF, 0xFFFF);
     else
-        packet100Que.push(exp, 0, 0xFFFF, 0xFFFF);
+        no = packet100Que.push(exp, 0, 0xFFFF, 0xFFFF);
+    return no;
 }
 
 void cCockpit_ExpCounter::init()
