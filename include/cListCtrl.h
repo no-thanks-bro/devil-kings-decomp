@@ -46,8 +46,8 @@ public:
             first = obj;
         } else {
             pos->prev->next = obj;
-            obj->next = pos;
             obj->prev = pos->prev;
+            obj->next = pos;
             pos->prev = obj;
         }
         num++;

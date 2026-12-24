@@ -3588,7 +3588,92 @@ cEnemyHuman *cEmCtrl::ckPlUma(cPl *pl, u32 *ok)
     return NULL;
 }
 
-INCLUDE_ASM(emCamSort__7cEmCtrl);
+/* A new entry of cEmCtrl::moveWork. */
+static inline void initMoveWork(EM_MOVEING *work, cEnemyHuman *em)
+{
+    work->em = em;
+    work->prev = NULL;
+    work->next = NULL;
+}
+
+/* Puts all enemies in the order in which they are moved and drawn: first those that a player rides on or the camera has
+   to look through, the near ones in front. */
+void cEmCtrl::emCamSort()
+{
+    EM_MOVEING *work;
+
+    moveList.clear();
+    moveWorkNum = 0;
+    cEnemyHuman *em = EmCtrl.emArrayMoveBegin();
+    if (em) {
+        work = &moveWork[moveWorkNum++];
+        initMoveWork(work, em);
+        moveList.add(work);
+        em = em->next;
+        while (em) {
+            int inserted = 0;
+            EM_MOVEING *pos = moveList.first;
+
+            while (pos) {
+                cEnemyHuman *other = pos->em;
+
+                if (((*em->getEmflg() & EMFLG_ON_MAT) && (*em->getEmflg() & EMFLG_EMPL)) || em->uma) {
+                    work = &moveWork[moveWorkNum++];
+                    initMoveWork(work, em);
+                    moveList.insert(pos, work);
+                    inserted = 1;
+                    break;
+                }
+                if (*em->getEmflg() & EMFLG_ON_MAT) {
+                    if (*other->getEmflg() & EMFLG_EMPL) {
+                        pos = pos->next;
+                        continue;
+                    }
+                    if (*other->getEmflg() & EMFLG_ON_MAT) {
+                        if (em->camDist < other->camDist) {
+                            work = &moveWork[moveWorkNum++];
+                            initMoveWork(work, em);
+                            moveList.insert(pos, work);
+                            inserted = 1;
+                            break;
+                        }
+                    } else {
+                        work = &moveWork[moveWorkNum++];
+                        initMoveWork(work, em);
+                        moveList.insert(pos, work);
+                        inserted = 1;
+                        break;
+                    }
+                } else if (*em->getEmflg() & EMFLG_ON_MAT_KEEP) {
+                    if (em->camDist < other->camDist) {
+                        if (!(*other->getEmflg() & EMFLG_ON_MAT)) {
+                            work = &moveWork[moveWorkNum++];
+                            initMoveWork(work, em);
+                            moveList.insert(pos, work);
+                            inserted = 1;
+                            break;
+                        }
+                    } else {
+                        if (!(*other->getEmflg() & EMFLG_ON_MAT_KEEP)) {
+                            work = &moveWork[moveWorkNum++];
+                            initMoveWork(work, em);
+                            moveList.insert(pos, work);
+                            inserted = 1;
+                            break;
+                        }
+                    }
+                }
+                pos = pos->next;
+            }
+            if (!inserted) {
+                work = &moveWork[moveWorkNum++];
+                initMoveWork(work, em);
+                moveList.add(work);
+            }
+            em = em->next;
+        }
+    }
+}
 
 /* One far away that the camera does not see is not drawn. */
 void cEmCtrl::emClipOutCk(cEnemyHuman *em)
@@ -4579,7 +4664,125 @@ void cEmCtrl::EmDataSetup_ZAKO(cEmOrigin *em, int kind)
     }
 }
 
-INCLUDE_ASM(SearchTobiTarget__7cEmCtrlR6cEnemyR23SEARCH_TOBI_TARGET_DATARUsUc);
+/* The nearest one that a shot of em can go for, NULL = none; all = 1: friends and enemies. partsNo is the joint to aim at
+   of one that is large. */
+cEnemyHuman *cEmCtrl::SearchTobiTarget(cEnemy &em, SEARCH_TOBI_TARGET_DATA &data, u16 &partsNo, u8 all)
+{
+    enum
+    {
+        TARGET_ENEMY = 1,
+        TARGET_FRIEND = 2
+    };
+    u8 side = 0;
+    cEnemyHuman *target = NULL;
+    f32 nearDist = DIST_NONE;
+    f32 dist;
+    int targetPartsNo;
+    VEC to;
+    VEC from;
+
+    if (all == 1) {
+        side = TARGET_ENEMY | TARGET_FRIEND;
+    } else {
+        if ((*em.getEmflg() & 1) || (*em.getEmflg() & EMFLG_FRIEND))
+            side = TARGET_ENEMY;
+        else if ((*em.getEmflg() & EMFLG_EMPL) || (*em.getEmflg() & EMFLG_ENEMY))
+            side = TARGET_FRIEND;
+    }
+    if (side & TARGET_FRIEND) {
+        cPl *pl = PlCtrl.get_pPl();
+
+        if (&em != pl && !pl->isEmDie()) {
+            copyVec(to, pl->getWorldPos());
+            copyVec(from, em.pos);
+            to[1] = 0.0f;
+            from[1] = 0.0f;
+            dist = capVu0LengthAB(to, from);
+            if (dist < data.dist) {
+                if (Dest_ck(em.pos, em.ang[1], pl->pos, data.range)) {
+                    if (dist < nearDist) {
+                        nearDist = dist;
+                        target = pl;
+                    }
+                }
+            }
+        }
+    }
+    targetPartsNo = 0xFFFF;
+    cEnemyHuman *p = EmCtrl.emArrayMoveBegin();
+
+    while (p) {
+        if (p->isEmDie()) {
+            p = p->next;
+            continue;
+        }
+        if (!(side & TARGET_FRIEND)) {
+            if (p->emflg & 1) {
+                p = p->next;
+                continue;
+            }
+            if (p->emflg & EMFLG_FRIEND) {
+                p = p->next;
+                continue;
+            }
+        }
+        if (!(side & TARGET_ENEMY)) {
+            if (p->emflg & EMFLG_EMPL) {
+                p = p->next;
+                continue;
+            }
+            if (p->emflg & EMFLG_ENEMY) {
+                p = p->next;
+                continue;
+            }
+        }
+        copyVec(from, em.pos);
+        from[1] = 0.0f;
+        if (p->getEmType() == EM_TYPE_24) {
+            for (cYarare *yarare = p->yarare; yarare; yarare = yarare->next) {
+                u16 no = yarare->partsNo;
+                cParts *parts = p->getPartsPtr(no);
+
+                copyVec(to, parts->get_oldWMat()[3]);
+                to[1] = 0.0f;
+                dist = capVu0LengthAB(to, from);
+                if (dist < data.dist) {
+                    if (Dest_ck(em.pos, em.ang[1], parts->get_oldWMat()[3], data.range)) {
+                        if (dist < nearDist) {
+                            nearDist = dist;
+                            target = p;
+                            targetPartsNo = no;
+                        }
+                    }
+                }
+            }
+        } else {
+            copyVec(to, p->pos);
+            copyVec(from, em.pos);
+            to[1] = 0.0f;
+            from[1] = 0.0f;
+            dist = capVu0LengthAB(to, from);
+            if (dist < data.dist) {
+                if (Dest_ck(em.pos, em.ang[1], p->pos, data.range)) {
+                    if (dist < nearDist) {
+                        nearDist = dist;
+                        target = p;
+                    }
+                }
+            }
+        }
+        p = p->next;
+    }
+    if (target) {
+        if (target->getEmType() == EM_TYPE_24)
+            partsNo = targetPartsNo;
+        if (target->getId() > EM_ID_TAMA_END)
+            return NULL;
+        if (target->getCkId() != 0xFFF1)
+            return NULL;
+    }
+    return target;
+}
 
 /* The square of the stage that pos is in. */
 int cEmCtrl::getBlockNo(f32 *pos)
