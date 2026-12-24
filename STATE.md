@@ -23,8 +23,8 @@ A finished agent can leave a search running in its lane; `permute.py` ends by it
   56 without), C `-O2 -G0` unchanged. Settled, `docs/compiler.md`.
 - The source of *Resident Evil 4* is no starting point (0.4% of the code is alike), only its tools and what it taught about the compiler.
   As a reference: its C sound library and `pen_cloth`.
-- `tools/verify.sh` passes: 78 of 81 files identical. `cPl15`, `cEPl15`, `r00a`: one relocation entry each stands
-  in another place; decided: no exception list, looked at again when their function is matched (`process/leads/modules.md`).
+- `tools/verify.sh` passes: 78 of 81 files identical. `cPl15`, `cEPl15`, `r00a`: one relocation entry each stands in another place (4 bytes, everything else equal). Studied twice, not explained;
+  decided: no exception by name, the check compares everything else of the three, the final `README.md` says it.
 
 ## Decisions
 

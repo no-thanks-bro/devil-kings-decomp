@@ -21,7 +21,6 @@ Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE
 | --- | --- | --- |
 | M1 | lane 7, after P5 | cRoomResult: `move` (97.1%, one place), cMissionAccomplishment: `exit` (97.9%, case 0 only), `ss_w_prog_type10` of both (99.4%, one instruction; three agents); then the data of both files, which waits for them |
 | M2 | lane 6 | cStageSelect: `research_next_country` (50.6%, registers only); the forced places of cStageSelect and cWeaponSelect |
-| M5 | lane 2 | cPlayerSelect: `ss_w_prog_type06` (444, 95.5%) and the data; `PS_LETTER_DATA`, `PS_NUMERICAL_DATA` are `SSLetterData`, `SSNumberData` of `SSWk.h`. With M3 |
 | G6 | when all menus are written | `include/SSWk.h`: the unions with second names for cMemoryCard: probably this screen has its own type of the same name; give it one in its own header if the build allows |
 
 ## 3. The rest
@@ -41,15 +40,16 @@ Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE
   - AtariCtrl: `HitCheckBlock_Poly` (900, 97.3%); cScroll: `Initialize` (1,804, 99.1%; its twin `InitializeTest` matches)
   - cEffSrp: `srp_3d_draw_tnd` (3,044, 99.6%), `srp_polyline_draw` (3,440), `srp_polyline_draw_tnd` (3,460), both about 99%, one register pair; cEffEsp: `esp_move05` (272, 97.1%)
   - lane 8: `MappingT32` (libgs, 1,716, 57%), `Color_edit_cursol_disp` (sub_vram, 376, 95.7%, one register copy; the data waits for it), and:
-  - `cPartsManager::PrepareTrans` (4,496, 99.1%, one register pair; the draft needs a guessed getter), `SetOT` (1,372, 76.7%, probably the same fault), `cInstanceParts::PrepareTrans` (612, 87.6%, tried little)
+  - `cPartsManager::PrepareTrans` (4,496, 99.1%, one register pair; the draft needs a guessed getter), `SetOT` (1,372, 76.7%, probably the same fault), `cInstanceParts::PrepareTrans` (612, 91.6%); cDebug `ftoa` (1,000, 98.4%, its data waits for it)
   - H2, lane 9 (this row and `HitCheckBlock_Poly`): `execSave` (cMemoryCard, 288, 95.8%), `update_EffectPos` (CockpitParts_Map, 276, 89.9%), `dispBankLoadInfo__6cSndSE` (484, 84%), `LightLitSet__11cWorldLightUi` (48, 83%),
     `DBG_floor_tile_disp` (sub_floor, 788, 99%), `set_motion_frame__7cCameraUs` (552, 57.9%, 162 forms tried), `pkMtnALLOffsetToPhysicalAddress` (cMotion2), `get_ryuhaNo` (cGame),
-    `checkRescue` (r000), `set_BatteryAtk`, `room_TimeEffect` (r007)
+    
   - `process/leads/small_system.md`: `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck`
 - **Forced places** (`FAKE`, 53; lane 3 has those in finished files) once more; the `GUESS` marks (408) reviewed with the code that uses the names.
-- **F8** (lane 5, then the parked ones of r000 and r007): the order of the relocations in `r00a`, `cPl15`, `cEPl15`: two places that the rule of `mkrel.py` does not explain (`process/leads/modules.md`). The rule was tested on all 80 modules: no other
-  file is touched. `r1_spCombo__5cPl15` matches now: cPl15 and cEPl15 wait only for this.
+- **F8**: `r00a`, `cPl15`, `cEPl15` differ from the game in the place of one relocation entry each (4 bytes; all code, data and symbols equal). Two studies found no rule (`process/leads/modules.md`): left as it is, no exception by name.
+  Lane 5 makes the check build and compare these three as well. The final README says it openly.
+- rooms: `checkRescue` (r000, 816, 99.0%), `set_BatteryAtk` (r007, 97.4%, 370 variants).
 - `INCLUDE_DATA` out everywhere (every file without `INCLUDE_ASM`); headers for units that have none; one brace style over all files.
 - `check_headers.py` says 23 times the same (cObjMove: its type_info function stands behind `PartsWorldCalc()`, in the game before it): an order in `cObjMove.h` or `cObj.h`, old, breaks no file.
 - G4: `include/TxtReader2.h`: the same leftover strings stand in main, dbModel, dbEff, TxtReader_x1 to x3 and perhaps cEmCtrl; the header there in place of own strings.
-- **Names**: about 430 members are still called `field_0x...`. Each gets a name from its use, or `unk_...` with one line why nothing tells it. By class, the lane that owns the header; when the functions of a class are done.
+- **Names** (lane 5: cGame and the enemies; lane 2: cockpit, scenery, light, effects, sound, pad): about 400 members are still called `field_0x...`. Each gets a name from its use, or `unk_...` with one line why nothing tells it. By class, the lane that owns the header; when the functions of a class are done.
