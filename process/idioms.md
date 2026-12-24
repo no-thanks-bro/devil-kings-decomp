@@ -172,6 +172,9 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
   call and set a second time later, even if nothing reads it: `f32 length = 0.0f; ... length = capVu0LengthAB(a, b);` (cCamera::Set_ViewPosition, CheckViewVolumeXZ).
 
 ## regs
+- [regs]/[order] in a loop with calls ours takes an `addiu` or `lui` of a later block up into an earlier one (before the first `jal`), the game leaves it (or the other way round) -> the first scheduler
+  moves over blocks only when the loop has at most 10 blocks and 100 lines of RTL, **notes counted**. Every inline function and every block with a declaration adds notes and no code:
+  `roomFlgOn(no)` around `Flg_on(Sys.roomFlag, no)` (checkRescue__4r000). Test it with a few `{ int x; }` in the loop; if that matches, look for the missing small inline functions.
 - [regs] in one block all scratch registers are shifted, as if one more value lived in it that leaves no code, or a `daddu` copy is missing (`p` in a loop over parts) -> the variable has a first value that is never read:
   `cParts *parts = NULL;` in front of the loop, `parts = getPartsPtr(..);` in it. Without it cse uses the result of the inline function itself; with it the variable's copy stays to the end and is its own value of that block
   (cInstanceParts::PrepareTrans; cse.c, make_regs_eqv: the first mention lies in front of the block). 2,600 orders of the statements had not found it.

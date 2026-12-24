@@ -10,11 +10,7 @@
 #include "cWorldLight.h"
 #include "caplib.h"
 #include "global.h"
-#include "include_asm.h"
 #include "main.h"
-
-/* Lists and buffers of the scenery, the effects and the cockpit are still missing from the headers. */
-INCLUDE_DATA
 
 /* The units that the events move. */
 enum
@@ -107,7 +103,7 @@ void cEv000_ApprShingen_0::Event_End()
         pEmGroupInfo->change_EmGroupInfoFlag(UNIT_ENEMY_1, cEmGroupInfo::GROUP_LEFT);
         pEmGroupInfo->change_EmGroupInfoFlag(UNIT_ENEMY_2, cEmGroupInfo::GROUP_LEFT);
     }
-    Flg_off(Sys.roomFlag, r000::FLAG_EVT_DENREI);
+    roomFlgOff(r000::FLAG_EVT_DENREI);
 }
 
 void cEv000_ApprShingen_1::Event_Init()
@@ -133,7 +129,7 @@ void cEv000_DisaYukimura::Event_End()
         gl_r000_ckYuki = 237;
     }
     if (!(Global_EventFlag & EVT_URA_GATE)) {
-        Flg_on(Sys.roomFlag, r000::FLAG_YUKIMURA_MSG);
+        roomFlgOn(r000::FLAG_YUKIMURA_MSG);
         Scenario->revive_Hit_Obj_Event(12, 0);
     }
 }
@@ -150,7 +146,7 @@ void cEv000_DisaSasuke::Event_End()
     pEmGroupInfo->unitDispSet(UNIT_NINJA_1, 0);
     pEmGroupInfo->change_EmGroupInfoFlag(UNIT_NINJA_0, cEmGroupInfo::GROUP_LEFT);
     pEmGroupInfo->change_EmGroupInfoFlag(UNIT_NINJA_1, cEmGroupInfo::GROUP_LEFT);
-    Flg_on(Sys.roomFlag, r000::FLAG_SASUKE_MSG);
+    roomFlgOn(r000::FLAG_SASUKE_MSG);
 }
 
 void cEv000_DisaShingen::Event_End()
@@ -159,7 +155,7 @@ void cEv000_DisaShingen::Event_End()
         Game.get_pRoom()->get_pCockpit()->sendMsg(234, 0xffff, 0xffff);
         Scenario->set_WinCkMsg(234);
     }
-    Flg_on(Sys.roomFlag, ROOM_FLAG_WIN);
+    roomFlgOn(ROOM_FLAG_WIN);
 }
 
 void cEv000_GT_OP_00::Event_End()
@@ -205,7 +201,7 @@ void cEv000_ApprEnemy::Event_End()
 void cEv000_ApprEnemy::Event_FinalEnd()
 {
     Scenario->setMissionPanel(0, 0);
-    Flg_on(Sys.roomFlag, r000::FLAG_ENEMY_PANEL);
+    roomFlgOn(r000::FLAG_ENEMY_PANEL);
 }
 
 void cEv000_Denrei_Arrive::Event_Init()
@@ -244,7 +240,7 @@ void cEv000_Denrei_Arrive::Event_End()
     pEmGroupInfo->change_EmGroupInfoFlag(UNIT_ENEMY_0, cEmGroupInfo::GROUP_LEFT);
     pEmGroupInfo->change_EmGroupInfoFlag(UNIT_ENEMY_1, cEmGroupInfo::GROUP_LEFT);
     pEmGroupInfo->change_EmGroupInfoFlag(UNIT_ENEMY_2, cEmGroupInfo::GROUP_LEFT);
-    Flg_off(Sys.roomFlag, r000::FLAG_EVT_APPR_SHINGEN);
+    roomFlgOff(r000::FLAG_EVT_APPR_SHINGEN);
 }
 
 void cEv000_Denrei_Arrive::Event_FinalEnd()
@@ -291,7 +287,7 @@ void cEv000_Fog_Out::Event_End()
     Game.get_pRoom()->get_pCockpit()->sendMsg(225, 0xffff, 0xffff);
     Game.get_pRoom()->get_pCockpit()->sendMsg(226, 0xffff, 0xffff);
     Global_EventFlag |= EVT_FOG_OUT;
-    Flg_on(Sys.roomFlag, r000::FLAG_RESCUE_2);
+    roomFlgOn(r000::FLAG_RESCUE_2);
     g_rScr->fogOfs = 0.0f;
 }
 
@@ -473,30 +469,30 @@ void r000::r_Move()
         if (get_Root_Move_flag(UNIT_ENEMY_0) == cEmGroupInfo::UNIT_ARRIVED ||
             get_Root_Move_flag(UNIT_ENEMY_1) == cEmGroupInfo::UNIT_ARRIVED ||
             get_Root_Move_flag(UNIT_ENEMY_2) == cEmGroupInfo::UNIT_ARRIVED) {
-            Flg_on(Sys.roomFlag, FLAG_EVT_DENREI);
+            roomFlgOn(FLAG_EVT_DENREI);
             G_Root_start = 0;
         }
-        if (Flg_ck(Sys.roomFlag, FLAG_ENEMY_DIE_0) && Flg_ck(Sys.roomFlag, FLAG_ENEMY_DIE_1) &&
-            Flg_ck(Sys.roomFlag, FLAG_ENEMY_DIE_2)) {
+        if (roomFlgCk(FLAG_ENEMY_DIE_0) && roomFlgCk(FLAG_ENEMY_DIE_1) &&
+            roomFlgCk(FLAG_ENEMY_DIE_2)) {
             Game.get_pRoom()->get_pCockpit()->sendMsg(235, 0xffff, 0xffff);
-            Flg_off(Sys.roomFlag, FLAG_ENEMY_DIE_0);
-            Flg_off(Sys.roomFlag, FLAG_ENEMY_DIE_1);
-            Flg_off(Sys.roomFlag, FLAG_ENEMY_DIE_2);
+            roomFlgOff(FLAG_ENEMY_DIE_0);
+            roomFlgOff(FLAG_ENEMY_DIE_1);
+            roomFlgOff(FLAG_ENEMY_DIE_2);
             set_SpecialMission(1);
             G_Root_start = 0;
         }
     }
-    if (Flg_ck(Sys.roomFlag, FLAG_MIKATA_START_0)) {
+    if (roomFlgCk(FLAG_MIKATA_START_0)) {
         pEmGroupInfo->Event_RootStart_Unit(UNIT_MIKATA_0, 1, 0, 10000.0f);
-        Flg_off(Sys.roomFlag, FLAG_MIKATA_START_0);
+        roomFlgOff(FLAG_MIKATA_START_0);
     }
-    if (Flg_ck(Sys.roomFlag, FLAG_MIKATA_START_1)) {
+    if (roomFlgCk(FLAG_MIKATA_START_1)) {
         pEmGroupInfo->Event_RootStart_Unit(UNIT_MIKATA_1, 2, 0, 10000.0f);
-        Flg_off(Sys.roomFlag, FLAG_MIKATA_START_1);
+        roomFlgOff(FLAG_MIKATA_START_1);
     }
     checkRescue();
-    if (Flg_ck(Sys.roomFlag, FLAG_ENEMY_PANEL) && !isMissionPanelMode()) {
-        Flg_off(Sys.roomFlag, FLAG_ENEMY_PANEL);
+    if (roomFlgCk(FLAG_ENEMY_PANEL) && !isMissionPanelMode()) {
+        roomFlgOff(FLAG_ENEMY_PANEL);
         pEmGroupInfo->unitNaviMapDispSet(UNIT_ENEMY_0, 1, 1);
         pEmGroupInfo->unitNaviMapDispSet(UNIT_ENEMY_1, 1, 1);
         pEmGroupInfo->unitNaviMapDispSet(UNIT_ENEMY_2, 1, 1);
@@ -506,23 +502,23 @@ void r000::r_Move()
         Game.get_pRoom()->get_pCockpit()->sendMsg(211, 0xffff, 0xffff);
         Game.get_pRoom()->get_pCockpit()->sendMsg(212, 0xffff, 0xffff);
     }
-    if (Flg_ck(Sys.roomFlag, FLAG_YUKIMURA_MSG)) {
+    if (roomFlgCk(FLAG_YUKIMURA_MSG)) {
         if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(gl_r000_ckYuki)) {
-            Flg_on(Sys.roomFlag, FLAG_EVT_GATE);
-            Flg_off(Sys.roomFlag, FLAG_YUKIMURA_MSG);
+            roomFlgOn(FLAG_EVT_GATE);
+            roomFlgOff(FLAG_YUKIMURA_MSG);
         }
     }
-    if (Flg_ck(Sys.roomFlag, FLAG_SASUKE_MSG)) {
+    if (roomFlgCk(FLAG_SASUKE_MSG)) {
         if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(gl_r000_ckmsg)) {
-            Flg_on(Sys.roomFlag, FLAG_EVT_FOG_OUT);
-            Flg_off(Sys.roomFlag, FLAG_SASUKE_MSG);
+            roomFlgOn(FLAG_EVT_FOG_OUT);
+            roomFlgOff(FLAG_SASUKE_MSG);
         }
     }
 }
 
 void r000::r_NotStopPause_Move()
 {
-    if (!Flg_ck(Sys.sysFlag, SYS_EVENT_PLAY) && !Flg_ck(Sys.roomFlag, ROOM_FLAG_END))
+    if (!Flg_ck(Sys.sysFlag, SYS_EVENT_PLAY) && !roomFlgCk(ROOM_FLAG_END))
         set_StageSE();
 }
 
@@ -576,4 +572,48 @@ void r000::set_EmPl_MoveArea()
         info->em->setMoveArea(3);
 }
 
-INCLUDE_ASM(checkRescue__4r000);
+/* With each of its three flags some friends may come, three times out of four. */
+void r000::checkRescue()
+{
+    int call = 0;
+
+    if (roomFlgCk(FLAG_RESCUE_0)) {
+        for (u32 i = 0; i < 2; i++) {
+            if (GameRnd() % 100 < 75) {
+                roomFlgOn(FLAG_RESCUE_UNIT + i);
+                call = 1;
+            }
+        }
+        roomFlgOff(FLAG_RESCUE_0);
+    }
+    if (roomFlgCk(FLAG_RESCUE_1)) {
+        for (u32 i = 0; i < 2; i++) {
+            if (GameRnd() % 100 < 75) {
+                roomFlgOn(FLAG_RESCUE_UNIT + 2 + i);
+                call = 1;
+            }
+        }
+        roomFlgOff(FLAG_RESCUE_1);
+    }
+    if (roomFlgCk(FLAG_RESCUE_2)) {
+        for (u32 i = 0; i < 4; i++) {
+            if (GameRnd() % 100 < 75) {
+                roomFlgOn(FLAG_RESCUE_UNIT + 4 + i);
+                call = 1;
+            }
+        }
+        roomFlgOff(FLAG_RESCUE_2);
+    }
+    if (call && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_ENGUN_TOUTYAKU))
+        call_EngunToutyaku();
+    for (u32 i = 0; i < UNIT_RESCUE_NUM; i++) {
+        if (roomFlgCk(FLAG_RESCUE_UNIT + i)) {
+            if (MSG_BEGUN(MSG_ENGUN_TOUTYAKU)) {
+                pEmGroupInfo->unitDispSet(UNIT_RESCUE + i, 1);
+                pEmGroupInfo->unitNaviMapDispSet(UNIT_RESCUE + i, 1, 1);
+                roomFlgOff(FLAG_RESCUE_UNIT + i);
+                roomFlgOn(FLAG_RESCUE_ARRIVED + i);
+            }
+        }
+    }
+}

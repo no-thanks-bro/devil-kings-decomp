@@ -2,6 +2,7 @@
 #define R000_H
 
 #include "RoomBase.h"
+#include "global.h"
 
 class cEv000_ApprYukimura : public cREvt
 {
@@ -170,5 +171,10 @@ private:
     cEv000_Fog_Out evFogOut;              /* 0x4E0 */
     cEv000_Ura_Gate evUraGate;            /* 0x510 */
 };
+
+/* The flags of the room. */
+inline void roomFlgOn(u32 no) { Flg_on(Sys.roomFlag, no); }
+inline void roomFlgOff(u32 no) { Flg_off(Sys.roomFlag, no); }
+inline int roomFlgCk(u32 no) { return Flg_ck(Sys.roomFlag, no); }
 
 #endif

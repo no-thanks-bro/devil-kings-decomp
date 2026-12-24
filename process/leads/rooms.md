@@ -15,7 +15,7 @@
 - Local tables of `VEC` are copied with `lq`/`sq`, those of the `..ONLY` structures with `ldl`/`ld`. File tables end with 0xff and are walked with a `u8` index.
 - "The message is shown now or was already shown" (`isMsgPlay(no) || !isMsgStacked(no)`) is a macro in `r003`; as an inline function it does not match.
 - `EmCtrl.emDrawMax`: how many enemies are drawn; events lower it before a big scene. `cCockpit::setMultiGauge`: the gauge of a room's own count (r005). Its flags for "said once" and "message, then action" are the pattern for a room with a story.
-- Every room but `r000` and `r007` is complete with its data. Strings in front: `cScrSet.h` before the room's own header in `r00f` and `r012`; type names stand in the order of the classes. `r00f` is the same battle as `r012`: compare first when a room looks like another one.
+- Every room but `r007` is complete with its data. Strings in front: `cScrSet.h` before the room's own header in `r00f` and `r012`; type names stand in the order of the classes. `r00f` is the same battle as `r012`: compare first when a room looks like another one.
 - `r00c` hides its gates without the variable `mdl`: `pScrSetWork->mdl[N]->Forced_Hide_On();`. When only the registers of a gate function differ, try the other form.
 - Steps of a room as member functions: `void (r00c::*panicMove)();`, set with `= &r00c::name`, called with `(this->*panicMove)()`; in the asm an unaligned 8-byte copy from `.rodata`.
 - `Set_TimeEvent(n, frames)` also sets flags that belong to no event: name them in an `enum FLAG` of the room.
