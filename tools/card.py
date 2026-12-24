@@ -201,13 +201,14 @@ def parked(f, names, unit):
         m = re.match(r'\s*(/\*.*?\*/|(?:[ \t]*//[^\n]*\n)+)', t, re.S)
         rel = os.path.relpath(p, cppscan.ROOT).replace(os.sep, '/')
         out += ['saved version: ' + rel] + cut((m.group(1) if m else '(no head comment)').strip().split('\n'), 25, rel)
-    p = os.path.join(cppscan.ROOT, 'process', 'leads.md')
-    if os.path.exists(p):
-        words = [w for w in {f.name, f.ref, unit, '::'.join(x for x in base if x)} if len(w) > 3]
-        rx = re.compile(r'(?<![\w:])(%s)(?!\w)' % '|'.join(map(re.escape, words)))
+    words = [w for w in {f.name, f.ref, '::'.join(x for x in base if x)} if len(w) > 3]
+    rx = re.compile(r'(?<![\w:])(%s)(?!\w)' % '|'.join(map(re.escape, words)))
+    for p in sorted(glob.glob(os.path.join(cppscan.ROOT, 'process', 'leads', '*.md'))):
+        rel = 'process/leads/' + os.path.basename(p)
+        own = unit and os.path.basename(p)[:-3] == unit.split('/')[-1]           # the file of its own unit: every line
         with open(p, encoding='utf-8') as h:
-            hit = [short(x.strip(), 300) for x in h if rx.search(x)]
-        out += cut(['lead: ' + x for x in hit], 12, 'process/leads.md')
+            hit = [short(x.strip(), 300) for x in h if x.strip() and not x.startswith('#') and (own or rx.search(x))]
+        out += cut(['lead: ' + x for x in hit], 12, rel)
     return out
 
 
@@ -474,7 +475,7 @@ def selftest():
                           '    if (pos != NULL) { // a brace }\n        YarareInitCube(this, pos->x, pos->y, pos->z, x, y, z, 0, 1);\n    }\n}\n\n'
                           'INCLUDE_ASM("asm/em_wep", move__6cEmWep);\n',
         'process/parked/em_wep/move__6cEmWep.cpp': '/* best 71, class regs.\n   next: the loop counter as short */\nvoid cEmWep::move() {}\n',
-        'process/leads.md': '# Leads\n- em_wep: the flags are a bit field\n- other: nothing\n',
+        'process/leads/em_wep.md': '# Leads\n- the flags are a bit field\n', 'process/leads/other.md': '- nothing\n',
         'build/manifest.json': json.dumps({'units': [{'src': 'src/em_wep.cpp', 'images': ['main']}]}),
         'build/progress_cache.json': json.dumps({'k main v 0': [[['main:0x116c28', True, '']], []]})}
     for p, t in files.items():

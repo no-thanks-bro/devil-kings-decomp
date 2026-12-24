@@ -76,7 +76,7 @@ def next_lo(rel, key):
     nxt, prv = list(range(1, n + 1)) + [0], [n] + list(range(n))         # a ring; n is its head
     ks = [key.get(r[0]) for r in rel] + [None]
     last = {}
-    for i, k in enumerate(ks):                      # DK: the first %lo, RE4: the last one
+    for i, k in enumerate(ks):                      # the first %lo of the address
         if k is not None and rel[i][1] == LO16:
             last.setdefault(k, i)
     moved = set()

@@ -18,7 +18,7 @@ Library:
          how = sym (symbol table), jal (called or jumped to), ptr (address taken), scan (code after a finished function)
 
 Addresses: main uses run-time addresses, a module the offset in its file image.
-Relocations: a module stores every relocated field (see decode_local and process/notes/setup_tools_analysis.md),
+Relocations: a module stores every relocated field (see decode_local),
 so its targets are exact; pairing a %hi with its %lo follows the registers. main is linked: its
 targets are recovered from jal/j, lui+addiu/load/store and gp-relative accesses, and are a guess where
 a constant happens to look like an address. relocs(func) gives (offset, 'R_MIPS_26|HI16|LO16|GPREL16|32',
