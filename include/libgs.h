@@ -184,6 +184,12 @@ struct PACKET_TILE : PACKET
     GS_POINT pos[2];
 };
 
+struct PACKET_LINE_F2 : PACKET
+{
+    u32 rgba;
+    GS_VERTEX pos[2];
+};
+
 struct PACKET_LINE_F5 : PACKET
 {
     u32 rgba;
@@ -192,7 +198,14 @@ struct PACKET_LINE_F5 : PACKET
 
 struct PACKET_LINE_FN : PACKET
 {
-    u8 r, g, b, a;
+    union
+    {
+        u32 rgba;
+        struct
+        {
+            u8 r, g, b, a;
+        };
+    };
     u32 *pos;
 };
 

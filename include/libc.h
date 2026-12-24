@@ -28,6 +28,8 @@ f32 cosf(f32 angle);
 f32 asinf(f32 s);
 f32 acosf(f32 c);
 f32 sqrtf(f32 value);
+f32 fabsf(f32 value);
+double fabs(double value);
 f32 powf(f32 base, f32 exponent);
 int abs(int value);
 int puts(const char* s);

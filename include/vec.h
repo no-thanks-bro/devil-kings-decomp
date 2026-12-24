@@ -48,6 +48,7 @@ void sceVu0TransMatrix(f32 (*out)[4], f32 (*m)[4], f32 *trans);
 void sceVu0FTOI0Vector(int *out, f32 *v);
 void sceVu0FTOI4Vector(int *out, f32 *v);
 void sceVu0UnitMatrix(f32 (*out)[4]);
+void sceVu0RotMatrix(f32 (*out)[4], f32 (*m)[4], f32 *angle);
 void sceVu0RotMatrixX(f32 (*out)[4], f32 (*m)[4], f32 angle);
 void sceVu0RotMatrixY(f32 (*out)[4], f32 (*m)[4], f32 angle);
 void sceVu0RotMatrixZ(f32 (*out)[4], f32 (*m)[4], f32 angle);

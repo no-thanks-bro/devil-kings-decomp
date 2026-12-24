@@ -46,6 +46,7 @@ f32 capVu0Cos(f32 angle);
 /* out[0] = the sine, out[1] = the cosine */
 void capVu0SinCos(f32 *out, f32 angle);
 f32 capVu0Acos(f32 c);
+f32 capVu0Atan2(f32 y, f32 x);
 void capVu0MakeRotMatrix(f32 (*out)[4], f32 *angle, ROT_ORDER order);
 /* 0, 0, 0, 1 */
 void capVu0UnitVector(f32 *out);
