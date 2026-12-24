@@ -7,7 +7,7 @@
   classes.py --top [-n 40]   the classes by the number of functions that use them
   classes.py --tree [NAME]   who derives from whom
   classes.py --write         config/classes.csv: class, base, size, how sure (rows with `hand` stay as they are)
-  classes.py --build         read everything again (done by itself when the game files or this tool changed)
+  classes.py --build         read everything again (done by itself, once for all working copies, when its inputs changed)
 
 NAME: cEm, cManager<cEm>, or cManager<T> for what all its instances have in common.
 
@@ -32,9 +32,12 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-PK = os.path.join(ROOT, 'build', 'classes.pkl')
+import heavy  # noqa: E402
+
+PK = os.path.join(ROOT, 'build', 'classes.pkl')              # used only without tools/store.py
 CSV = os.path.join(ROOT, 'config', 'classes.csv')
 ROUNDS = 4
+BUILD_MB = 700                                                 # what build() needs with its workers
 SIZES = {'tagVec': 16, 'float': 4, 'int': 4, 'unsigned int': 4, 'short': 2, 'unsigned short': 2, 'char': 1, 'signed char': 1,
          'unsigned char': 1, 'float[4]': 64}
 
@@ -204,9 +207,10 @@ def solve(facts, K, void, cf, dm, im):
 
 
 def key():
-    fs = ['tools/%s.py' % n for n in ('classes', 'classflow', 'image', 'demangle', 'abi')] + ['disc/SLUS_212.97', 'disc/modules/r012.rel']
-    return [(f, os.stat(os.path.join(ROOT, f)).st_size, int(os.stat(os.path.join(ROOT, f)).st_mtime)) for f in fs] + \
-        [sorted((r['class'], r['base'], r['size']) for r in table() if r['how'].startswith('hand'))]
+    """Everything that decides the index, by content: so all working copies find the same one."""
+    import store
+    return store.digest(heavy.tools('classes', 'classflow', 'image', 'demangle', 'abi', 'inventory', 'refs'), heavy.game_files(), store.container(),
+                        sorted((r['class'], r['base'], r['size']) for r in table() if r['how'].startswith('hand')))
 
 
 def signature(args):
@@ -220,8 +224,7 @@ def signature(args):
     return out
 
 
-def build(quiet=False):
-    import multiprocessing
+def build():
     import abi
     import classflow as cf
     import demangle as dm
@@ -267,9 +270,8 @@ def build(quiet=False):
         K.size = {c: v[0] for c, v in sizes(facts, K, hand).items()}
     todo = [(nm, a, name) for l in methods.values() for nm, a, name, _, size in l if size and '$' not in name[:3]]
     ret = {}
-    with multiprocessing.get_context('fork').Pool(min(20, os.cpu_count() or 4)) as p:
-        for d in p.imap_unordered(signature, [todo[i::60] for i in range(60)]):
-            ret.update(d)
+    for d in heavy.run(signature, [todo[i::60] for i in range(60)]):
+        ret.update(d)
     owner = {K.first.get(f.ref, f.ref): dm.parse(f.name).cls for nm, fs in funcs.items() for f in fs
              if f.named and dm.parse(f.name) and dm.parse(f.name).cls}
     names = {f.ref: f.demangled.split('(')[0] for nm, fs in funcs.items() for f in fs if f.named}
@@ -281,13 +283,7 @@ def build(quiet=False):
                if K.chain(c)[1:2] == ['cEm']]
         if nm != 'main' and len(own) == 1:
             special[nm] = own[0]
-    d = assemble(facts, K, bases, methods, ret, owner, names, sure, hand, special, cf, dm)
-    d['key'] = key()
-    os.makedirs(os.path.dirname(PK), exist_ok=True)
-    with open(PK + '.tmp', 'wb') as f:
-        pickle.dump(d, f, 4)
-    os.replace(PK + '.tmp', PK)
-    return d
+    return assemble(facts, K, bases, methods, ret, owner, names, sure, hand, special, cf, dm)
 
 
 def sizes(facts, K, hand):
@@ -496,16 +492,8 @@ def assemble(facts, K, bases, methods, ret, owner, names, sure, hand, special, c
 
 
 def data(fresh=False):
-    if not fresh:
-        try:
-            with open(PK, 'rb') as f:
-                d = pickle.load(f)
-            if d['key'] == key():
-                return d
-        except (OSError, ValueError, KeyError, EOFError, pickle.PickleError):
-            pass
-    print('reading the classes ...', file=sys.stderr)
-    return build()
+    import refs
+    return heavy.kept('classes', key(), build, BUILD_MB, PK, fresh, refs.index)
 
 
 # ---- showing ----

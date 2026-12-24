@@ -27,9 +27,7 @@ unit with the most functions that name it. HOME below has the exceptions.
 import collections
 import csv
 import json
-import multiprocessing
 import os
-import pickle
 import re
 import sys
 import textwrap
@@ -39,8 +37,10 @@ import abi  # noqa: E402
 import classes as C  # noqa: E402
 import demangle as D  # noqa: E402
 import headertext as T  # noqa: E402
+import heavy  # noqa: E402
 import image as im  # noqa: E402
 import inlines as I  # noqa: E402
+import store  # noqa: E402
 
 ROOT = im.ROOT
 INCLUDE = os.path.join(ROOT, 'include')
@@ -83,11 +83,6 @@ def lower(n):
     """GetClutNo -> clutNo, get_KONum -> KONum"""
     n = n.lstrip('_')
     return n if len(n) > 1 and n[1].isupper() or not n else n[0].lower() + n[1:]
-
-
-def inline_key():
-    with open(I.__file__, 'rb') as f:
-        return hash(f.read().hex()) if False else len(f.read())
 
 
 class Tables:
@@ -248,15 +243,11 @@ class Tables:
     # ---- the names of members ----
     def member_names(self):
         """{class: {offset: (name, type of the parameter or None)}} from getters and setters."""
-        kept = os.path.join(ROOT, 'build', 'headers.pkl')
-        now = (C.key(), inline_key())
-        try:
-            with open(kept, 'rb') as f:
-                k, out, self.setters = pickle.load(f)
-            if k == now:
-                return out
-        except (OSError, ValueError, EOFError, pickle.PickleError):
-            pass
+        k = store.digest(C.key(), heavy.tools('headers', 'headertext', 'inlines'))
+        out, self.setters = heavy.kept('member_names', k, self.read_accessors, 500, os.path.join(ROOT, 'build', 'headers.pkl'))
+        return out
+
+    def read_accessors(self):
         votes = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
         types = collections.defaultdict(dict)
         for c, v in self.c.items():
@@ -294,10 +285,7 @@ class Tables:
                         o[a] = n
                         break
             out[c] = o
-        self.setters = dict(types)
-        with open(kept, 'wb') as f:
-            pickle.dump((now, out, self.setters), f)
-        return out
+        return out, dict(types)
 
     def home(self, c, off):
         """The class in the chain of c that has the member at off."""
@@ -1092,6 +1080,7 @@ def declared(x):
 
 
 TABLES = None
+MAKE_MB = 600                           # what the workers of --all need
 
 
 def one(u):
@@ -1140,8 +1129,8 @@ def main(a):
           if u not in t.alias and not re.match(r'r0\w\w$', u) and not os.path.exists(os.path.join(INCLUDE, u + '.h'))]
     global TABLES
     TABLES = t
-    with multiprocessing.get_context('fork').Pool(min(16, os.cpu_count() or 4)) as pool:
-        texts = pool.map(one, us, chunksize=2)
+    with heavy.places(MAKE_MB, 'headers.py'):
+        texts = list(heavy.run(one, us))
     for u, s in zip(us, texts):
         if s:
             p = os.path.join(out, u + '.h')

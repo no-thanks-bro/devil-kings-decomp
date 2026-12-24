@@ -20,7 +20,6 @@ An origin is ('m', class, offset) member, ('g', name, offset) global, ('p', func
 import bisect
 import collections
 import math
-import multiprocessing
 import os
 import re
 import sys
@@ -28,6 +27,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import abi  # noqa: E402
 import demangle as dm  # noqa: E402
+import heavy  # noqa: E402
 import image as im  # noqa: E402
 
 LOAD = {32: ('s8', 1), 33: ('s16', 2), 34: ('part', 4), 35: ('int', 4), 36: ('u8', 1), 37: ('u16', 2), 38: ('part', 4), 39: ('u32', 4),
@@ -39,7 +39,7 @@ SCALAR = {'void', 'char', 'short', 'int', 'long', 'float', 'double', 'bool', 'un
 
 
 class Known:
-    """What is known so far; the workers get it by fork."""
+    """What is known so far; the workers of tools/heavy.py get it by fork."""
 
     def __init__(self):
         self.base, self.vptr, self.members, self.globs, self.params, self.rets = {}, {}, {}, {}, {}, {}
@@ -515,5 +515,4 @@ def jobs(funcs, size=60000):
 def round_(funcs, known):
     global K
     K = known
-    with multiprocessing.get_context('fork').Pool(min(20, os.cpu_count() or 4)) as p:
-        return merge(p.imap_unordered(work, jobs(funcs)))
+    return merge(heavy.run(work, jobs(funcs)))

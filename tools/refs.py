@@ -13,16 +13,18 @@ shown as CamCtrl+0x8, and `refs.py CamCtrl` lists the users of every address up 
 """
 import bisect
 import collections
+import functools
 import os
-import pickle
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import demangle as dm  # noqa: E402
+import heavy  # noqa: E402
 import image as im  # noqa: E402
+import store  # noqa: E402
 
-PK = os.path.join(im.ROOT, 'build', 'refs.pkl')
+PK = os.path.join(im.ROOT, 'build', 'refs.pkl')              # used only without tools/store.py
 SHORT = {0: 'lo', 1: 'hi', 2: 'call', 3: 'pointer', 7: 'gp'}
 READ = {32: 'read', 33: 'read', 34: 'read', 35: 'read', 36: 'read', 37: 'read', 39: 'read', 49: 'read', 55: 'read',
         30: 'read', 54: 'read', 40: 'write', 41: 'write', 43: 'write', 57: 'write', 63: 'write', 31: 'write',
@@ -60,29 +62,12 @@ def build():
             else:
                 how = 'pointer'
             idx.setdefault(tgt, []).append((n, a, how))
-    d = {'key': key(), 'idx': idx, 'copies': dict(copies), 'missing': missing}
-    os.makedirs(os.path.dirname(PK), exist_ok=True)
-    tmp = PK + '.%d' % os.getpid()
-    with open(tmp, 'wb') as f:
-        pickle.dump(d, f, 4)
-    os.replace(tmp, PK)
-    return d
+    return {'idx': idx, 'copies': dict(copies), 'missing': missing}
 
 
-def key():
-    p = os.path.dirname(os.path.abspath(__file__))
-    return tuple(int(os.stat(os.path.join(p, x)).st_mtime) for x in ('image.py', 'inventory.py', 'refs.py'))
-
-
+@functools.lru_cache(None)                              # tools/abi.py asks for every function
 def index():
-    try:
-        with open(PK, 'rb') as f:
-            d = pickle.load(f)
-        if d['key'] == key():
-            return d
-    except (OSError, KeyError, EOFError, pickle.PickleError):
-        pass
-    return build()
+    return heavy.kept('refs', store.digest(heavy.tools('image', 'inventory', 'refs', 'demangle'), heavy.game_files(), store.container()), build, 500, PK)
 
 
 def local_index(img):

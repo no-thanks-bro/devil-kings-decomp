@@ -11,27 +11,27 @@
   similar.py --order [-n 30] [--main]  work order for unfinished functions: best similarity to a finished
                               function x size; without finished functions, seeds: the function of each
                               cluster with the largest gain
-  similar.py --build          rebuild the index (done by itself when image.py or the game files changed)
+  similar.py --build          rebuild the index (done by itself, once for all working copies, when its inputs changed)
 
 Similarity = 2 x matching opcodes / total (Levenshtein ratio of the opcode strings; registers, constants and
 addresses do not count). 1.00 means the same opcodes in the same order. Only game and asm functions are
-in the index, each distinct masked code once. The index (build/similar.pkl) holds the 12 best neighbours of
+in the index, each distinct masked code once. The index holds the 12 best neighbours of
 every function; it takes 10 to 30 seconds to build, with or without the python-Levenshtein package.
 Finished functions come from the last run of tools/progress.py (build/progress_cache.json), those of other working copies
 from tools/store.py, where tools/try.py leaves the text of everything that matches.
 """
 import collections
 import os
-import pickle
 import struct
 import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import heavy  # noqa: E402
 import image as im  # noqa: E402
 import store  # noqa: E402
 
-PK = os.path.join(im.ROOT, 'build', 'similar.pkl')
+PK = os.path.join(im.ROOT, 'build', 'similar.pkl')           # used only without tools/store.py
 KEEP = 12
 
 
@@ -57,11 +57,6 @@ def opstring(img, f):
     return ''.join(chr(token(w) + 0x100) for w in struct.unpack_from('<%dI' % (f.size // 4), img.data, f.addr - img.bias))
 
 
-def key():
-    st = [os.stat(os.path.join(os.path.dirname(os.path.abspath(__file__)), x)).st_mtime for x in ('image.py', 'similar.py')]
-    return tuple(int(x) for x in st)
-
-
 def build():
     import inventory
     try:
@@ -77,7 +72,6 @@ def build():
                 u = v & pos.get(ch, 0)
                 v = (v + u | v - u) & full
             return 2 * (len(a) - bin(v).count('1')) / (len(a) + len(b))
-    print('building the similarity index ...', file=sys.stderr)
     fs, ops = [], []
     for n, rows in inventory.scan():
         img = im.load(n)
@@ -117,24 +111,12 @@ def build():
                 best.sort(key=lambda t: (-t[0], t[1]))
                 del best[KEEP:]
         near.append(best)
-    d = {'key': key(), 'fs': fs, 'near': near, 'ops': ops}
-    os.makedirs(os.path.dirname(PK), exist_ok=True)
-    tmp = PK + '.%d' % os.getpid()
-    with open(tmp, 'wb') as f:
-        pickle.dump(d, f, 4)
-    os.replace(tmp, PK)
-    return d
+    return {'fs': fs, 'near': near, 'ops': ops}
 
 
-def index():
-    try:
-        with open(PK, 'rb') as f:
-            d = pickle.load(f)
-        if d['key'] == key():
-            return d
-    except (OSError, KeyError, EOFError, pickle.PickleError):
-        pass
-    return build()
+def index(fresh=False):
+    k = store.digest(heavy.tools('image', 'similar', 'inventory', 'demangle'), heavy.game_files(), store.container())
+    return heavy.kept('similar', k, build, 500, PK, fresh)
 
 
 def done(root=im.ROOT, fresh=False):
@@ -227,7 +209,7 @@ def main(a):
     n = int(a[a.index('-n') + 1]) if '-n' in a else 0
     least = float(a[a.index('--min') + 1]) if '--min' in a else 0.85
     if a[0] == '--build':
-        d = build()
+        d = index(True)
         print('%d functions in the index' % len(d['fs']))
         return
     d = index()
