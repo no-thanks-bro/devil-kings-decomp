@@ -245,7 +245,7 @@ def inline(e, unit, partial):
             elif n in unit['once']:
                 e.drop(i)
             else:
-                raise Error('the source gives an inline function that the game does not have: %s%s' % (n, unit['why'].get(n, '')))
+                raise Error('the source gives an inline function that the game does not have: %s%s' % (n, unit['why'](n)))
         elif kind == 'd.' and n not in unit['tables']:
             raise Error('the source gives a virtual table that the game does not have: %s' % n)
         elif kind not in ('t.', 'd.'):

@@ -1,0 +1,151 @@
+diff --git a/tools/progress.py b/tools/progress.py
+index 6589dc9..b253bee 100644
+--- a/tools/progress.py
++++ b/tools/progress.py
+@@ -67,6 +67,14 @@ def unit_range(src, _memo={}):
+     return _memo.get(os.path.splitext(src)[0].split("/", 1)[-1], (0, 1 << 32))
+ 
+ 
++def inline_range(src, image):
++    """Where the inline functions of a unit start and end, behind the libraries: those that the build takes from this source."""
++    import modbuild
++    import split
++    unit = os.path.splitext(src)[0].split("/")[-1]
++    return split.tail(unit) if image == "main" else modbuild.tail(image, unit)
++
++
+ KNOWN = tuple(os.path.join(ROOT, *x.split("/")) for x in (     # what a comparison may read: inputs() covers it
+     "config/functions.csv", "config/symbols.csv", "config/module_sections.csv", "config/module_units.csv", "config/units.csv",
+     "config/sections.csv", "config/compiler.json", "tools/", "disc/", "build/image_cache/"))
+@@ -94,7 +102,7 @@ def inputs(src, image):
+     return store.digest(store.scripts("progress", "try"), store.container(), image, src, deadstrip.partial(src),
+                         file_hash(im.MAIN if image == "main" else os.path.join(im.MODDIR, image + ".rel")),
+                         [store.rows(t, image) for t in ("functions.csv", "symbols.csv", "module_sections.csv")],
+-                        store.rows("module_units.csv", unit, "unit"), unit_range(src) if image == "main" else "",
++                        store.rows("module_units.csv", unit, "unit"), (unit_range(src), inline_range(src, image)) if image == "main" else "",
+                         json.dumps(cc.config().get("units", {}).get(src, {}), sort_keys=True))
+ 
+ 
+@@ -155,13 +163,16 @@ def comparison(job):
+         OTHER.add("the source in another form")
+     known = {r.name for r in res}
+     lost = ["%s: no function of %s is known for it" % (n, image) for n in ready[1].funcs if n not in known]
++    # a copy of an inline function that belongs to another unit is not in the build: tools/deadstrip.py
++    # removes it, and checks that the unit has all its functions and no other
++    weak, (lo, hi) = {s[0] for s in ready[1].syms if s[4] == 2}, inline_range(src, image)
+     if image == "main":
+-        # a copy of an inline function that belongs to another unit is not in the build: tools/deadstrip.py
+-        # removes it, and checks that the unit has all its functions and no other
+         a, e = unit_range(src)
+-        res = [r for r in res if a <= r.addr < e]
+         if e < 1 << 32:
+-            lost = not_compared(ready[1], T.original(image), res, a, e)
++            lost = not_compared(ready[1], T.original(image), [r for r in res if a <= r.addr < e], a, e)
++            res = [r for r in res if a <= r.addr < e or lo <= r.addr < hi]
++    else:
++        res = [r for r in res if r.name not in weak or lo <= r.addr < hi]
+     out = [[ref(image, r.addr), r.match, "" if r.match else T.head(r)] for r in res]
+     out += [[src, False, e] for e in errs]
+     return out, lost, sorted(OTHER)
+diff --git a/tools/selftest.py b/tools/selftest.py
+index b137db1..d1d4521 100644
+--- a/tools/selftest.py
++++ b/tools/selftest.py
+@@ -857,38 +857,45 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
+     def stub(n):
+         return ".align 3\n.globl %s\n.type %s, @function\n%s:\n    .word 0x00DEC0DE\n    .word 0\n.size %s, 8" % (n, n, n, n)
+ 
++    def fitted(self, u, body, partial, module=None):
++        """tools/deadstrip.py on an object of this assembly -> (its .text, {address: name} of the relocations there)"""
++        import deadstrip as D
++        z = D.Elf(D.fit(self.assemble("ds", HEAD + body), u.info, lambda a, n: u.m.data[a - u.m.bias:a - u.m.bias + n], partial, module))
++        at, lo = z.name.index(".text"), u.info["sections"][".text"][0]
++        return bytes(z.body[at]), {lo + o: (i & 255, z.sym_name(z.syms[i >> 8])) for o, i in z.rels.get(at, [])}
++
+     def deadstrip(self):
+-        """Four functions of main in a row: as INCLUDE_ASM they become the game's code; one that is written must be the game's."""
++        """A file of main: as INCLUDE_ASM alone it becomes the game's code; a function that is written must be the game's."""
+         import deadstrip as D
+         import split
+         split.split()
+-        with open(D.UNITS, encoding="utf-8") as f:
+-            whole = max(json.load(f).values(), key=lambda u: len(u["functions"]))
+         org = self.org["main"]
+-        img, fs = org.img, whole["functions"]
++        img = org.img
+ 
+         def plain(f):                               # with calls, and without addresses that have no name
+-            rel = [org.target(a) for a in range(f[2], f[2] + f[3], 4) if img.reloc_at.get(a)]
+-            return f[3] < 0x200 and len(rel) > 1 and all(t and t[0] == "a" and org.at.get(t[1]) for t in rel)
+-        k = next(k for k in range(1, len(fs)) if plain(fs[k]) and all(img.func(f[2]).named for f in fs[k - 1:k + 3]))
+-        unit = dict(whole, head=[], functions=[[f[0], [], f[2], f[3]] for f in fs[k - 1:k + 3]])
+-        four, disc = unit["functions"], lambda a, n: img.read(a, n)
+-        lo, text = four[0][2], disassemble(img, img.func(four[1][2]), self.sym(org))
+-        stubs = [self.stub(f[0]) for f in four]
++            rel = [org.target(a) for a in range(f[1], f[1] + f[2], 4) if img.reloc_at.get(a)]
++            return f[2] < 0x200 and len(rel) > 1 and all(t and t[0] == "a" and org.at.get(t[1]) for t in rel) and img.func(f[1]).named
++        u, k = next((u, k) for n, _ in split.units() if n not in ("crt0", "lib", "inline") for u in [split.Unit(n)]
++                    for k, f in enumerate(u.info["functions"][:-1]) if k and len(u.info["functions"]) < 40 and plain(f))
++        fs = u.info["functions"]
++        lo, text = u.info["sections"][".text"][0], disassemble(img, img.func(fs[k][1]), self.sym(org))
++        stubs = [self.stub(f[0]) for f in fs]
++        written = stubs[:k] + [".align 3"] + text + stubs[k + 1:]
+         i = next(i for i, l in enumerate(text) if re.match(r"    (addiu|daddu|lw|sw|sd) ", l))
+-        wrong = text[:i] + ["    addiu $2,$2,77"] + text[i + 1:]
+-        for what, body in (("INCLUDE_ASM alone", stubs), ("one written function", stubs[:1] + [".align 3"] + text + stubs[2:])):
+-            z = D.Elf(D.strip(self.assemble("ds_part", HEAD + body), unit, disc=disc))
+-            at = z.name.index(".text")
+-            code, rel = bytes(z.body[at]), {o: z.sym_name(z.syms[x >> 8]) for o, x in z.rels.get(at, [])}
+-            off = [hex(lo + o) for f in four for o in range(f[2] - lo, f[2] - lo + f[3], 4) if o not in rel and code[o:o + 4] != disc(lo + o, 4)]
+-            check("deadstrip.py --partial: the game's code, %s" % what, not off and len(code) >= four[-1][2] + four[-1][3] - lo, off)
+-            check("deadstrip.py --partial: names stay for the linker, %s" % what, all(rel.values()) and bool(rel) == (body is not stubs), rel)
+-        for what, body, f, want in (("a wrong function", stubs[:1] + [".align 3"] + wrong + stubs[2:], disc, "differs from the game"),
+-                                    ("a missing function", stubs[:2] + stubs[3:], disc, "function 3 of the unit is"),
+-                                    ("a file that should be complete", stubs, None, "INCLUDE_ASM in a unit")):
++        wrong = stubs[:k] + [".align 3"] + text[:i] + ["    addiu $2,$2,77"] + text[i + 1:] + stubs[k + 1:]
++        for what, body in (("INCLUDE_ASM alone", stubs), ("one written function", written)):
++            code, rel = self.fitted(u, body, True)
++            off = [hex(a) for f in fs for a in range(f[1], f[1] + f[2], 4) if a not in rel and code[a - lo:a - lo + 4] != img.read(a, 4)]
++            check("deadstrip.py --partial: the game's code, %s" % what, not off and len(code) == fs[-1][1] + fs[-1][2] - lo, off)
++            check("deadstrip.py --partial: names stay for the linker, %s" % what, all(rel.values()) and bool(rel) == (body is written), rel)
++        extra = ['.section ".gnu.linkonce.t.%s", "ax"' % "extra__Fv", self.stub("extra__Fv").replace(".globl", ".weak"), ".text"]
++        for what, body, partial, want in (
++                ("a wrong function", wrong, True, "differs from the game"),
++                ("a missing function", stubs[:k] + stubs[k + 1:], True, "function %d of the file is %s in the game" % (k + 1, fs[k][0])),
++                ("an inline function that the game does not have", stubs + extra, True, "does not have: extra__Fv"),
++                ("a file that should be complete", stubs, False, " of the file " if u.info["inline"] else "INCLUDE_ASM in a file")):
+             try:
+-                D.strip(self.assemble("ds_bad", HEAD + body), unit, disc=f)
++                self.fitted(u, body, partial)
+                 check("deadstrip.py: %s is an error" % what, False)
+             except D.Error as x:
+                 check("deadstrip.py: %s is an error" % what, want in str(x), x)
+@@ -900,21 +907,18 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
+         import modbuild
+         u = next(u for n in self.image.names()[1:] for u in (modsplit.Unit(n, x) for x, _ in modbuild.units(n))
+                  if 4 <= len(u.info["functions"]) <= 20 and not u.info["functions"][0][0].startswith("func_")
+-                 and sum(bool(u.reloc(a)) for f in u.info["functions"] for a in range(f[2], f[2] + f[3], 4)) > 8)
++                 and sum(bool(u.reloc(a)) for f in u.info["functions"] for a in range(f[1], f[1] + f[2], 4)) > 8)
+         fs = u.info["functions"]
+         names = [f[0] if not f[0].startswith("func_") else "static%d" % k for k, f in enumerate(fs)]
+-        build = lambda names: self.assemble("ms", [".text"] + [self.stub(n) for n in names])        # noqa: E731
+-        disc = lambda a, n: u.m.data[a:a + n]
+-        z = D.Elf(D.strip(build(names), u.info, disc=disc, module=u))
+-        code, lo = bytes(z.body[z.name.index(".text")]), fs[0][2]
+-        rel = {lo + o: (i & 255, z.sym_name(z.syms[i >> 8])) for o, i in z.rels[z.name.index(".text")]}
+-        want = {a: u.reloc(a)[:2] for f in fs for a in range(f[2], f[2] + f[3], 4) if u.reloc(a)}
+-        off = [a for f in fs for a in range(f[2], f[2] + f[3], 4) if a not in want and code[a - lo:a - lo + 4] != disc(a, 4)]
++        build = lambda names: self.fitted(u, [self.stub(n) for n in names], True, u)        # noqa: E731
++        (code, rel), lo = build(names), fs[0][1]
++        want = {a: u.reloc(a)[:2] for f in fs for a in range(f[1], f[1] + f[2], 4) if u.reloc(a)}
++        off = [a for f in fs for a in range(f[1], f[1] + f[2], 4) if a not in want and code[a - lo:a - lo + 4] != u.m.read(a, 4)]
+         check("deadstrip.py --module: the module's code", not off, off)
+         check("deadstrip.py --module: its relocations", len(want) > 8 and rel == want, (rel, want))
+-        for bad, text in ((names[:-1], "function %d of the unit" % len(names)), (["other__Fv"] + names[1:], "function 1 of the unit is " + names[0])):
++        for bad, text in ((names[:-1], "function %d of the file" % len(names)), (["other__Fv"] + names[1:], "function 1 of the file is " + names[0])):
+             try:
+-                D.strip(build(bad), u.info, disc=disc, module=u)
++                build(bad)
+                 check("deadstrip.py --module: a wrong function is an error", False)
+             except D.Error as x:
+                 check("deadstrip.py --module: a wrong function is an error", text in str(x), x)
