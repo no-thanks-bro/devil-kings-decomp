@@ -98,6 +98,8 @@ public:
     void groupRevival(u32 emId);
     int setAtkTblNo(u32 emId, s8 tblNo);
     int set_NotCallMsg(u32 emId, u8 on);
+    int get_old_NaviDisp(u32 unitNo);
+    void Event_RootStart_uniq(u32 emId, u32 rootNo, u8 kind, f32 range);
     void Event_RootStart_Unit(u32 unitNo, u32 rootNo, u8 kind, f32 range);
     void Event_RootCancel_Unit(u32 unitNo);
     void get_UnitPos(u32 unitNo, f32 *pos);

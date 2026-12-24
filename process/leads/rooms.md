@@ -34,3 +34,6 @@
 - An inline `if (p == NULL) return 0; if (flag) return 1; return 0;` has two `jr $ra` when it stands alone, and `li 1; movz` where it is used (`die_check` of `r001`).
 - `r00d` has every function. A table of pairs read as `(i * 4) | 2` in the asm: a flat array with `tbl[i * 2]` and `tbl[i * 2 + 1]`, not a struct or `[][2]` (`disp_control`). A walk over `list[i]` that copies the pointer (`daddu`): a local for the list, then an index (`dispAllArea`).
 - `cScrSet::mdlNum` (0x7B8): how many models the room has. Asking for another room from an event: `dynamic_cast<r00d *>(Scenario)->BgmReq(...)`.
+- `r00e` has every function: the cogwheels of `r004` (`getPartsPtr(j + 1)`, never `j`), the sounds of `r00a`. `i * 6` and `(i * 2 + i + 1) * 2` side by side = a flat table `tbl[i * 3 + 1]`, not `tbl[i][1]`.
+- A loop over a list of models that is one `nop` too short: `mdl` declared at the top of the function and set in the loop (`disp_control` of `r00e`).
+- `r010` has every function. A `switch` over 0 to 3 whose asm tests 1, 0, 2, 3 without a `slti`: its variable is unsigned. Something that can be hit without being an enemy: `EmCtrl.crateSetYarare` (`SET_YARARE`); the clock: `cCockpit_EventTimer`.

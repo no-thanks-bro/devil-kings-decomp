@@ -32,6 +32,16 @@ public:
     void MissionPanelOFF();
 };
 
+/* The clock that a room shows when the player must hold out or hurry. */
+class cCockpit_EventTimer
+{
+public:
+    void setTimer(f32 seconds);
+    void endTimer();
+    int isSetTimer();
+    int isEndTimer();
+};
+
 class cCockpit_ItemTimer
 {
 public:

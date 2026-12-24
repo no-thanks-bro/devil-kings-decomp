@@ -63,6 +63,7 @@ public:
     /* size 0x360 or more */
 };
 
+/* A thing of the scenery that can be hit, such as a door. */
 class SET_YARARE
 {
 public:
@@ -71,16 +72,16 @@ public:
     virtual ~SET_YARARE() {}
 
     int field_0x00;      /* 0x000 ? */
-    int field_0x04;      /* 0x004 ? */
-    int field_0x08;      /* 0x008 ? */
-    int field_0x0c;      /* 0x00C ? */
-    int field_0x10;      /* 0x010 ? */
-    u8 field_0x14[0x4];  /* 0x014 */
+    int wait;            /* 0x004: GUESS: frames until it can be hit again */
+    int hit;             /* 0x008 */
+    int kind;            /* 0x00C */
+    int hp;              /* 0x010 */
+    f32 damage;          /* 0x014: GUESS */
     f32 field_0x18;      /* 0x018 ? */
     int field_0x1c;      /* 0x01C ? */
     u8 field_0x20[0x2];  /* 0x020 */
     u16 field_0x22;      /* 0x022 ? */
-    int field_0x24;      /* 0x024 ? */
+    u32 hitFlag;         /* 0x024: GUESS: who has hit it, 0x10000 = an enemy */
     u8 field_0x28;       /* 0x028 ? */
     u8 field_0x29;       /* 0x029 ? */
     u8 field_0x2a;       /* 0x02A ? */
@@ -94,7 +95,7 @@ public:
 class cEmCtrl
 {
 public:
-    cEmCtrl *crateSetYarare(int, u32);
+    SET_YARARE *crateSetYarare(int hp, u32 kind);
     void getEmPlId(u8, u8);
     int convEmType(u32, u32);
     int getEmSetEmId(s16, u32, u32, u32);

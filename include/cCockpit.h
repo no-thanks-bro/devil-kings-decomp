@@ -19,6 +19,7 @@ public:
     cCockpit_CinemaScope *get_CinemaScope() { return &cinemaScope; }
     cCockpit_MultiGauge *get_MultiGauge() { return &multiGauge; }
     cCockpit_ItemTimer *get_ItemTimer() { return &itemTimer; }
+    cCockpit_EventTimer *get_EventTimer() { return &eventTimer; }
     cCockpit_MissionPanel *get_MissionPanel() { return &missionPanel; }
     /* The message no is the one that is shown now. */
     int isMsgPlay(u32 no)
@@ -40,7 +41,9 @@ public:
     cCockpit_MultiGauge multiGauge;     /* 0x8480 */
     u8 field_0x8b80[0xA80];
     cCockpit_ItemTimer itemTimer;       /* 0x9600 */
-    u8 field_0x9601[0x88F];
+    u8 field_0x9601[0x49F];
+    cCockpit_EventTimer eventTimer;     /* 0x9AA0 */
+    u8 field_0x9aa1[0x3EF];
     cCockpit_MissionPanel missionPanel; /* 0x9E90 */
 };
 
