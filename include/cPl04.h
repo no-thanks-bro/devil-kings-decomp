@@ -36,6 +36,43 @@ public:
     virtual int cPl04_Keyck_ryuha4_0();
     virtual int cPl04_Keyck_ryuha4_1();
 
+    enum MOT /* the motions of this player (the common ones: PL_MOT) */
+    {
+        MOT_L_ATTACK_LEG = 50, /* the legs, the arms with the shot, the arms on the way back; for each of two sides */
+        MOT_L_ATTACK_ARM = 51,
+        MOT_L_ATTACK_ARM_BACK = 52,
+        MOT_L_ATTACK_SIDE_NUM = 3,
+        MOT_L_ATTACK_TURN_L = 56,
+        MOT_L_ATTACK_TURN_R = 57,
+        MOT_L_ATTACK_STAND = 58,
+        MOT_H_ATTACK_JUMP = 71,
+        MOT_H_ATTACK_JUMP_LOOP = 72,
+        MOT_L_ATTACK_JUMP = 73,
+        MOT_H_ATTACK_JUMP_LAND = 74,
+        MOT_SP_COMBO = 110,
+        MOT_RYUHA0 = 130,
+        MOT_RYUHA1 = 140,
+        MOT_RYUHA1_WALK = 141,
+        MOT_RYUHA1_END = 142,
+        MOT_RYUHA1_SHOT = 143,
+        MOT_RYUHA1_SHOT_END = 144,
+        MOT_RYUHA2 = 150,
+        MOT_RYUHA2_SHOT = 151,
+        MOT_RYUHA2_END = 152,
+        MOT_RYUHA2_LAST_SHOT = 153,
+        MOT_COMBO = 160, /* two for each blow: the blow and the way back */
+        MOT_COMBO_BACK = 161,
+        MOT_RYUHA5 = 170,
+        MOT_RYUHA4 = 180,
+        MOT_RYUHA4_END = 181,
+        MOT_RYUHA4_STAND = 182,
+        MOT_RYUHA4_L = 183,
+        MOT_RYUHA4_R = 184,
+        MOT_RYUHA4_FRONT = 185,
+        MOT_RYUHA4_BACK = 186,
+        MOT_RYUHA4_SHOT = 187,
+        MOT_RYUHA4_AIM = 188
+    };
     enum TURN /* turn */
     {
         TURN_NONE,
@@ -92,5 +129,23 @@ public:
     u8 field_0x1730[0x10];
     /* size 0x1740 */
 };
+
+/* The part of target that a shot goes for; partsNo comes from cEmCtrl::SearchTobiTarget(). */
+static inline cParts *getShotTargetParts(cEnemyHuman *target, u16 &partsNo)
+{
+    cParts *parts;
+
+    if (target->emflg & EMFLG_NO_DEVIL) {
+        if (target->getEmType() == EM_TYPE_25)
+            parts = target->getPartsPtr(0);
+        else
+            parts = target->getPartsPtr(0);
+    } else if (target->getEmType() == EM_TYPE_24) {
+        parts = target->getPartsPtr(partsNo);
+    } else {
+        parts = target->getPartsPtr(2);
+    }
+    return parts;
+}
 
 #endif

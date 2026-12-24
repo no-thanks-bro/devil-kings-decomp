@@ -207,6 +207,7 @@ enum EM_TYPE
     EM_TYPE_23 = 23,
     EM_TYPE_26 = 26,
     EM_TYPE_24 = 24, /* GUESS: so large that an effect goes to the part that was hit */
+    EM_TYPE_25 = 25,
     EM_TYPE_UMA = 35,   /* the horses */
     EM_TYPE_EMPL = 36,  /* characters that the player can be too, and their weapons */
     EM_TYPE_PL = 42     /* the player and his weapons */

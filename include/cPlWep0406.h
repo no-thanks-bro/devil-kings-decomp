@@ -6,7 +6,6 @@
 #include "vec.h"
 
 class ATK_CK_WORK;
-class cEnemyHuman;
 
 class cPlWep0406 : public cPlWep
 {
@@ -25,8 +24,8 @@ public:
         rno2 = 0;
     }
 
-    cEnemyHuman *field_0xb80; /* 0xB80 ? */
-    u8 field_0xb84[0xC];      /* 0xB84 */
+    cEnemy *hitEm;       /* 0xB80: the one that it hit last */
+    u8 field_0xb84[0xC]; /* 0xB84 */
     /* size 0xB90 */
 };
 

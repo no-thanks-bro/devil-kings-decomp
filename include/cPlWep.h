@@ -25,6 +25,7 @@ public:
     {
         WEP_FLAG_RESET_MOVE = 1,
         WEP_FLAG_ATTACK = 2,
+        WEP_FLAG_SHOT = 4, /* the guns of player 04: a bullet goes out */
         WEP_FLAG_CLOTH_RESET = 8
     };
     /* The trail that a weapon leaves behind. */
@@ -69,7 +70,8 @@ public:
     u8 hide;                                 /* 0x64D */
     u8 hitNum;                               /* 0x64E */
     u8 field_0x64f[0x1];                     /* 0x64F */
-    s16 ownMotion;                           /* 0x650: it moves by itself (a chain, a cloth), not with the player */
+    s16 ownMotion;                           /* 0x650: it moves by itself (a chain, a cloth), not with the player.
+                                                cPl04: its bullets go for friends too */
     s16 ownMotionTime;                       /* 0x652: for how many frames */
     s16 eventEffOn;                          /* 0x654: the weapon has its effect in a scene (cPlWep0100) */
     s16 seReq;                               /* 0x656: GUESS: the player makes its sound */
@@ -94,6 +96,16 @@ public:
 static inline void setAttackTbl(cPlWep *wep, int no, int partsNo, f32 range, f32 x, f32 y, f32 z)
 {
     wep->attackPartsNo[no] = partsNo;
+    wep->attackRange[no] = range;
+    wep->attackPos[no][0] = x;
+    wep->attackPos[no][1] = y;
+    wep->attackPos[no][2] = z;
+    wep->attackPos[no][3] = 1.0f;
+}
+
+/* The same, the part stays. */
+static inline void setAttackPos(cPlWep *wep, int no, f32 range, f32 x, f32 y, f32 z)
+{
     wep->attackRange[no] = range;
     wep->attackPos[no][0] = x;
     wep->attackPos[no][1] = y;

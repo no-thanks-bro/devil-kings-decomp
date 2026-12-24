@@ -6,7 +6,6 @@
 #include "vec.h"
 
 class ATK_CK_WORK;
-class cEnemyHuman;
 
 class cPlWep0400 : public cPlWep
 {
@@ -23,9 +22,9 @@ public:
     void r0_ATK1();
     void r0_ATK2();
 
-    cEnemyHuman *field_0xb80; /* 0xB80 ? */
-    f32 field_0xb84;          /* 0xB84 */
-    u8 field_0xb88[0x18];     /* 0xB88 */
+    cEnemy *hitEm;             /* 0xB80: the one that the last bullet hit */
+    f32 attackPlPartsNo[4];    /* 0xB84: the parts of the player that strike (r0_ATK2) */
+    u8 field_0xb94[0xC];       /* 0xB94 */
     /* size 0xBA0 */
 };
 

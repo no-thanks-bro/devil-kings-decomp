@@ -131,13 +131,13 @@ void cPl04::r1_lAttack()
             }
             if (seqCallfreeChk(seq, SEQ_SHOT_R)) {
                 plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
-                plWep[WEP_GUN_R]->wepFlag |= 0x4;
+                plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
                 setShotEff(this, WEP_GUN_R);
                 plSeReq3D(PL_SE_BANK_WEP, attackStep - 1, pos);
             }
             if (seqCallfreeChk(seq, SEQ_SHOT_L)) {
                 plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
-                plWep[WEP_GUN_L]->wepFlag |= 0x4;
+                plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
                 setShotEff(this, WEP_GUN_L);
                 plSeReq3D(PL_SE_BANK_WEP, attackStep - 1, pos);
             }

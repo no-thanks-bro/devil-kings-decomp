@@ -7,51 +7,15 @@
 #include "cEmCtrl.h"
 #include "cIdDrawManager.h"
 #include "cPlWep.h"
+#include "cGame.h"
+#include "cVib.h"
+#include "cVoice.h"
 #include "caplib.h"
 #include "global.h"
 #include "include_asm.h"
 #include "libc.h"
 #include "main.h"
 #include "pad.h"
-
-/* The motions of this player (the common ones: PL_MOT) */
-enum
-{
-    MOT_L_ATTACK_LEG = 50, /* the legs, the arms with the shot, the arms on the way back; for each of two sides */
-    MOT_L_ATTACK_ARM = 51,
-    MOT_L_ATTACK_ARM_BACK = 52,
-    MOT_L_ATTACK_SIDE_NUM = 3,
-    MOT_L_ATTACK_TURN_L = 56,
-    MOT_L_ATTACK_TURN_R = 57,
-    MOT_L_ATTACK_STAND = 58,
-    MOT_H_ATTACK_JUMP = 71,
-    MOT_H_ATTACK_JUMP_LOOP = 72,
-    MOT_L_ATTACK_JUMP = 73,
-    MOT_H_ATTACK_JUMP_LAND = 74,
-    MOT_SP_COMBO = 110,
-    MOT_RYUHA0 = 130,
-    MOT_RYUHA1 = 140,
-    MOT_RYUHA1_WALK = 141,
-    MOT_RYUHA1_END = 142,
-    MOT_RYUHA1_SHOT = 143,
-    MOT_RYUHA1_SHOT_END = 144,
-    MOT_RYUHA2 = 150,
-    MOT_RYUHA2_SHOT = 151,
-    MOT_RYUHA2_END = 152,
-    MOT_RYUHA2_LAST_SHOT = 153,
-    MOT_COMBO = 160, /* two for each blow: the blow and the way back */
-    MOT_COMBO_BACK = 161,
-    MOT_RYUHA5 = 170,
-    MOT_RYUHA4 = 180,
-    MOT_RYUHA4_END = 181,
-    MOT_RYUHA4_STAND = 182,
-    MOT_RYUHA4_L = 183,
-    MOT_RYUHA4_R = 184,
-    MOT_RYUHA4_FRONT = 185,
-    MOT_RYUHA4_BACK = 186,
-    MOT_RYUHA4_SHOT = 187,
-    MOT_RYUHA4_AIM = 188
-};
 
 /* The effects */
 enum
@@ -927,14 +891,14 @@ void cPl04::r1_Attack_ryuha4()
             work = dir;
             if (seqCallfreeChk(seq, SEQ_SHOT_R)) {
                 plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
-                plWep[WEP_GUN_R]->wepFlag |= 0x4;
+                plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
                 set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA4);
                 setShotEff(this, WEP_GUN_R);
                 plSeReq3D(PL_SE_BANK_WEP, 0, pos);
             }
             if (seqCallfreeChk(seq, SEQ_SHOT_L)) {
                 plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
-                plWep[WEP_GUN_L]->wepFlag |= 0x4;
+                plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
                 setShotEff(this, WEP_GUN_L);
                 plSeReq3D(PL_SE_BANK_WEP, 0, pos);
             }
@@ -1029,7 +993,69 @@ void cPl04::r1_Attack_ryuha5()
     }
 }
 
-INCLUDE_ASM(r1_spCombo__5cPl04);
+void cPl04::r1_spCombo()
+{
+    VEC color = {0.2f, 0.2f, 0.2f, 0.0f}; /* not used */
+    MTX mat[2]; /* not used */
+    VEC effPos;
+
+    plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_08;
+    attackFlag[CPL_ATK_TYPE_SP][0] |= ATK_CK_WORK::ATK_FLAG_NO_PIYO;
+    attackFlag[CPL_ATK_TYPE_SP][1] |= ATK_CK_WORK::ATK_FLAG_NO_PIYO;
+    switch (rno2) {
+    case 0: {
+        f32 y = 0.0f;
+        setAttackType(CPL_ATK_TYPE_SP);
+        motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f,
+                         _Motion::FLAG_ROOT_MOVE);
+        plPadInputClear();
+        attackStep = 1;
+        plFlag |= PLFLG_COMBO_TIMER_STOP;
+        Flg_on(Sys.stopFlag, STOP_ENEMY);
+        CamWork.SetNormalMode();
+        plCameraReq(15, 0);
+        setSpComboLight(1, 30);
+        effPos[0] = 0.0f;
+        effPos[1] = 1.5f;
+        effPos[2] = 0.0f;
+        if (floorFlag & FLOOR_WATER)
+            y = Game.get_pRoom()->getWaterY();
+        if (floorFlag & 0x8)
+            effPos[1] = y + 2.0f;
+        Voice.playVoice(get_PlId(), 3, 1, 100);
+        effect_sys.emi_set(EFF_SP_COMBO, effPos, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        plSeReq3D(PL_SE_BANK_PL, 10, pos);
+        rno2++;
+        break;
+    }
+    case 1:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                effect_sys.eff_del(EFF_SP_COMBO_SCREEN, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
+                retSpComboLight(30);
+                resetEvtCam();
+                plSpComboEndProc();
+                pl_to_normal();
+            }
+        }
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_SP);
+        break;
+    }
+    if (motFramePassCheck(203.0f) == 1)
+        plFlag &= ~PLFLG_COMBO_TIMER_STOP;
+    if (motFramePassCheck(288.0f) == 1) {
+        attackStep = 2;
+        Vib.setVibStop();
+    }
+    if (motFramePassCheck(300.0f) == 1)
+        Voice.playVoice(get_PlId(), 4, 1, 100);
+    if (motFramePassCheck(201.0f) == 1) {
+        effect_sys.emi_set(EFF_SP_COMBO_SCREEN, NULL, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        Flg_off(Sys.stopFlag, STOP_ENEMY);
+        padVibReq(1, 87, 0, 0x80, 0, 0, NULL);
+        plSeReq3D(PL_SE_BANK_PL, 11, pos);
+    }
+}
 
 void cPl04::setDefaultWepAttack(u8 hand)
 {
@@ -1054,7 +1080,7 @@ void cPl04::setDefaultWepAttack(u8 hand)
         break;
     case CPL_ATK_TYPE_RYUHA2:
         plWep[WEP_GATLING]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
-        plWep[WEP_GATLING]->wepFlag |= 0x4;
+        plWep[WEP_GATLING]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
         break;
     case CPL_ATK_TYPE_RYUHA3:
         if (hand == 0)
@@ -1080,11 +1106,11 @@ void cPl04::setDefaultWepAttack(u8 hand)
     default:
         if (hand == 0) {
             plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
-            plWep[WEP_GUN_R]->wepFlag |= 0x4;
+            plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
         }
         if (hand == 1) {
             plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
-            plWep[WEP_GUN_L]->wepFlag |= 0x4;
+            plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
         }
         break;
     }
@@ -1146,13 +1172,13 @@ void cPl04::plCk()
         }
     }
     if (seq & 0x4000) {
-        plWep[WEP_GUN_R]->wepFlag |= 0x4;
-        plWep[WEP_GUN_L]->wepFlag |= 0x4;
+        plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
+        plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
         if (nowAttackType == CPL_ATK_TYPE_RYUHA2)
-            plWep[WEP_GATLING]->wepFlag |= 0x4;
+            plWep[WEP_GATLING]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
         if (nowAttackType == CPL_ATK_TYPE_RYUHA4) {
-            plWep[WEP_GUN_R]->wepFlag |= 0x4;
-            plWep[WEP_GUN_L]->wepFlag |= 0x4;
+            plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
+            plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
         }
     }
     if (seq & PL_SEQ_ATK_R) {
