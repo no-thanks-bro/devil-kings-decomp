@@ -1,7 +1,6 @@
 #include "em_sub.h"
-#include "AtariCtrl.h"
+#include "cEnemy.h"
 #include "caplib.h"
-#include "include_asm.h"
 #include "libc.h"
 
 f32 Get_theta_AB(f32 a, f32 b)
@@ -119,4 +118,20 @@ f32 GetPosY(f32 *pos, u32 kind)
     return y;
 }
 
-INCLUDE_ASM(BalltoLine_at_ck__FPfN20f);
+f32 BalltoLine_at_ck(f32 *start, f32 *end, f32 *center, f32 radius)
+{
+    VEC dir;
+    capVu0LengthAB(start, end);
+    capVu0SubVectorXYZ(dir, end, start);
+    sceVu0Normalize(dir, dir);
+    f32 x = start[0];
+    f32 y = start[1];
+    f32 z = start[2];
+    x -= center[0];
+    y -= center[1];
+    z -= center[2];
+    f32 a = dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2];
+    f32 b = 2.0f * (dir[0] * x + dir[1] * y + dir[2] * z);
+    f32 c = x * x + y * y + z * z - radius * radius;
+    return b * b - 4.0f * a * c;
+}

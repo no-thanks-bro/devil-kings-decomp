@@ -6,7 +6,6 @@
 #include "cWorldLight.h"
 #include "em_sub.h"
 #include "hdd.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "main.h"
 #include "sub.h"
@@ -334,7 +333,36 @@ int cEnemy::dmCalc(u32 defence)
     return damage;
 }
 
-INCLUDE_ASM(loadClothData__6cEnemyUi);
+void cEnemy::loadClothData(u32 fileNo)
+{
+    if (clothInfoTbl == NULL) {
+        clothInfoTbl = NULL;
+        CLOTH_FILE *file;
+        if (check_EmPl())
+            file = (CLOTH_FILE *)FileReadAlloc(fileNo, cMemory::HEAP_7, NULL);
+        else
+            file = (CLOTH_FILE *)FileReadAlloc(fileNo, cMemory::HEAP_6, NULL);
+        if (file) {
+            clothDataPtr = file;
+            u32 num = file->num;
+            clothNum = num;
+            if (num) {
+                CLOTH_INFO *info = file->info;
+                u32 base = 0;
+                for (u32 i = 0; i < clothNum; i++) {
+                    base = (u32)file;
+                    info[i].field_0x04 += base;
+                    info[i].field_0x18 += base;
+                    info[i].field_0x1c += base;
+                    info[i].field_0x28 += base;
+                    info[i].field_0x34 += base;
+                }
+                clothInfoTbl = info;
+                createClothPen();
+            }
+        }
+    }
+}
 
 void cEnemy::releaseClothData()
 {
