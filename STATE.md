@@ -36,7 +36,7 @@ A finished agent can leave searches running in its lane: stop it (`TaskStop`) be
 - Every lane lands its own work.
 - Effort medium for normal parts, high for hard ones; tested at the start of the mass work (`process/playbook.md` §4).
 - Assembly helpers, the ten cases of `process/leads/small_system.md` (24 December 2026): 1 to 7 yes; 8 yes, only for caplib, not for the libraries; 9 and 10 yes, but the 85% rule stays as it is:
-  all 13 functions stand by name in one list with the fixed text (hash) of their statement. Whole assembly counts apart (33 functions of caplib at most), everything is named in `README.md`.
+  all 13 functions stand by name in one list with the fixed text (hash) of their statement. Whole assembly counts apart (32 functions, all in caplib), everything is named in `README.md`.
 - `include/TxtReader2.h` may stay: the game holds only the strings of this unused class, the bodies are written to fit them (GUESS, not counted). The final `README.md` must say so.
 
 ## Approvals by the user

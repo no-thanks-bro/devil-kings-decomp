@@ -8,7 +8,7 @@ directly, which is faster for players); three lines at most in `process/leads/<u
 
 ## 1. Players (`process/leads/players.md`: the order of work, what is shared, where each begun one stands)
 
-Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE_` line left. Complete: 00, 02, 05, 09, 16 to 20; 15 but for F8.
+Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE_` line left. Complete: 00, 02, 03, 05, 06, 09, 16 to 20; 15 but for F8.
 
 | part | state | what (bytes) |
 | --- | --- | --- |
@@ -16,12 +16,10 @@ Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE
 | P6 | lane 2, begun | cPl08: nine written functions of 91% to 99.7% in `process/parked/cPl08/`; all else done |
 | P4 | lane 2, begun | cPl07: `r1_l2Attack` (2,912, 98.2%), `r1_Attack_ryuha0` (2,916, 98.0%; both: the joined `emi_set` calls), `setHomingData` (920, 97.8%), `Initialize__10cPlWep0700` (384, 92.7%); then the data; its own list of shot numbers -> `eEmId` of `cEnemy.h` |
 | P3 | lane 2, nearly done | cPl01: `r1_l2Attack` (3,096, 95.6%), `Initialize__10cPlWep0100` (448, 83.9%); `process/leads/cPl01.md` |
-| P11 | open, nearly done | cPl10: `r1_Attack_ryuha2` (98.1%, registers), `r1_Attack_ryuha3` (98.7%, order of two instructions), 1,888 together; all else done |
+| P11 | at the end | cPl10: `r1_Attack_ryuha2` (98.1%), `r1_Attack_ryuha3` (98.7%), 1,888 together; 24 more forms without gain |
 | P10 | lane 7 | cPl13 (15,200) |
-| P8 | lane 8 | cPl11 (17,100) |
-| P9 | lane 9 | cPl03 (16,400) |
-| P12 | lane 5, begun | cPl06: 8 functions (10,772) and 3 of cPlWep0600 (2,668), not drafted; the rest with data and cEPl06 done |
-| P13 | cPl14: lane 1; cPl12: open (lane 5 after cPl06) | cPl12, cPl14 (22,700 together) |
+| P8 | at the end | cPl11: `r1_Attack_ryuha0` (1,188, 98.3%: address of `seq` set once less); all else with data done |
+| P13 | cPl14: lane 1; cPl12: lane 9 | 22,700 together |
 
 One agent can take P3, P4 and P6 together (written functions near the end; the same kind of misses).
 
@@ -33,7 +31,7 @@ One agent can take P3, P4 and P6 together (written functions near the end; the s
 | M2 | lane 6, first agent | cStageSelect (38,700; 22 of 89 done; the types differ from those of cWeaponSelect): two agents, one after the other |
 | M3 | lane 10, second agent | cWeaponSelect (47 of 66 done; the order of the rest in `menus.md`), then M5 |
 | M5 | open, nearly done | cPlayerSelect: `ss_w_prog_type06` (444, 95.5%) and the data; `PS_LETTER_DATA`, `PS_NUMERICAL_DATA` are `SSLetterData`, `SSNumberData` of `SSWk.h`. With M3 |
-| M6 | open, begun | cGallery: `Gallery_Profile` (4,864, no draft), five parked (`process/leads/cGallery.md`), the data; then M7: cOption (10,900, not begun). Neither has `SSWk` |
+| M6 | lane 5 | cGallery: `Gallery_Profile` (4,864, no draft), five parked (`process/leads/cGallery.md`), the data; then M7: cOption (10,900, not begun). Neither has `SSWk` |
 | G6 | when all menus are written | `include/SSWk.h`: the unions with second names for cMemoryCard: probably this screen has its own type of the same name; give it one in its own header if the build allows |
 
 ## 3. The rest
@@ -43,8 +41,8 @@ One agent can take P3, P4 and P6 together (written functions near the end; the s
 | D7 | lane 11, begun | cTobiBase: `Init`, `ShotInitSub`, all from `Denjin_move` on (19,200), the static objects and the data of cTobiBase and cTobiCtrl; seven parked (4,100): `Iwa_move`, `Pl07_lightning_move`, `Taiho_move`, `tbMove`, `Tobi_Standby`, `Tobi_SetEmArray`, `Tobi_ChangeData`; `process/leads/cTobiBase.md`. The constructor of `TOBI_ATTACK_DATA` is solved |
 | C4 | open, begun | cEffPar: `fire_init` (456, 95%), `fire_draw` (1,264, 79%), `fire_draw_sprite` (1,916, 68%), `ame_draw` (2,000, 79%); one open point in all three draws: the registers in the head of the packet; then the data; `process/leads/cEffPar.md` |
 | C5 | lane 4 | cEffEfm, cFilter (22,400); then the data of cEffSrp and cEffEsp; `process/leads/cEffEmi.md`, `cEffSrp.md` |
-| G2 | open (`decomp-worker`) | sub_vram (16,100) |
-| G3 | open (`decomp-worker`) | cComboRewardCtrl (7,100), cComboRewardItemBox (4,300), notes in `process/leads/cComboRewardCtrl.md`; `attack_ck__7cDamage` (2,020, early draft with 32%), `Attack_ck_no_enemy` (72, 94.4%); of cDebug `ftoa` (1,000, 87.4%), `autoLoopStageProc` (116), `autoLoopStageExitProc` (388, 97.9%); the data of Damage and cDebug |
+| G2 | lane 8 (`decomp-worker`) | sub_vram (16,100) |
+| G3 | lane 12, after B13 | cComboRewardCtrl (7,100), cComboRewardItemBox (4,300), notes in `process/leads/cComboRewardCtrl.md`; `attack_ck__7cDamage` (2,020, early draft with 32%), `Attack_ck_no_enemy` (72, 94.4%); of cDebug `ftoa` (1,000, 87.4%), `autoLoopStageProc` (116), `autoLoopStageExitProc` (388, 97.9%); the data of Damage and cDebug |
 | G5 | open (`decomp-worker`) | cOba (3,300), cMdb (2,600), then what is still open in cVram, cMemory, libgs, scroll and other nearly finished files that no other row names (`python tools/progress.py --units`) |
 
 ## 4. Small assembly helpers (B13; lane 12, allowed since 24 December 2026, limits in `STATE.md` "Approvals")
