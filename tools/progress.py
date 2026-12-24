@@ -169,7 +169,7 @@ def comparison(job):
     if image == "main":
         a, e = unit_range(src)
         if e < 1 << 32:
-            lost = not_compared(ready[1], T.original(image), [r for r in res if a <= r.addr < e], a, e)
+            lost = not_compared(ready[1], T.original(image), [r for r in res if a <= r.addr < e], a, e) or lost
             res = [r for r in res if a <= r.addr < e or lo <= r.addr < hi]
     else:
         res = [r for r in res if r.name not in weak or lo <= r.addr < hi]

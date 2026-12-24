@@ -12,7 +12,7 @@ image:address, or OURS@image:address for a function that has another name in the
                 lengths, [class] and what differs (tools/wall.py), the best score so far; then the
                 first rows that differ
   --diff        ours and the original's side by side       --short   only the rows that differ
-  --all         every function of the object that has an original in the image
+  --all         every function of the object; one that the image does not know is named and counts as a miss
   --data        also strings, constants, jump tables, tables, virtual tables against the original
   --image X     compare with that image, compiled with the unit's flags for it (config/compiler.json
                 units.<src>.images): near-copies built from one source. cPl00,cEPl00 = both.
@@ -278,6 +278,19 @@ def originals(obj, org, src):
     return out
 
 
+def left_out(obj, org, res, src):
+    """[text] for each function of the object that was compared with nothing, or with one of another file."""
+    import progress
+    static = {s[0] for s in obj.syms if s[4] == 0}
+    lo, hi = progress.unit_range(cc.rel(src)) if org.name == "main" else (0, 1 << 32)
+    known = {r.name for r in res if r.name not in static or lo <= r.addr < hi}
+    lost = sorted((n for n in obj.funcs if n not in known), key=lambda n: obj.funcs[n][:2])
+    out = ["%s: NOT COMPARED, %s has no function of this name%s" % (n, org.name, " in this file" if n in static else "") for n in lost]
+    if lost and hi < 1 << 32:
+        out += progress.not_compared(obj, org, [r for r in res if lo <= r.addr < hi], lo, hi)
+    return len(lost), out
+
+
 def default_image(src, specs):
     for s in specs:
         if split_spec(s)[1]:
@@ -319,9 +332,10 @@ def layout(obj, org, res, whole):
     return out
 
 
-def evaluate(src, specs, image, every=False, data=False, profile=None, flags=None, add="", auto=None, home=None, order=None, ready=None):
+def evaluate(src, specs, image, every=False, data=False, profile=None, flags=None, add="", auto=None, home=None, order=None, lost=None, ready=None):
     """Compile and compare. -> (cc.Result, [objcmp.Result], [data rows], [errors]).
     home: the source file that src is a version of. order: a list that gets what layout() finds.
+    lost: with every, a list that gets left_out(): the number of functions without an original, and what to say about them.
     ready: what build() gave for the same source and settings."""
     r, obj = ready or build(src, profile, flags, image, add)
     whole = obj
@@ -344,6 +358,8 @@ def evaluate(src, specs, image, every=False, data=False, profile=None, flags=Non
         fmap.update({s[0]: org.addr[s[0]] for s in obj.syms if s[4] == 2 and s[0] in fmap and s[0] in org.addr})
     for n, f in todo:
         res.append(objcmp.compare(obj, n, org, f, fmap))
+    if lost is not None and every:
+        lost += left_out(obj, org, res, home or src)
     if order is not None and every and all(x.match for x in res):
         with open(os.path.join(cc.ROOT, src), encoding="utf-8") as f:
             order += layout(obj, org, res, "INCLUDE_ASM(" not in f.read())
@@ -571,9 +587,9 @@ def main():
         return max(run_variants(a, im) for im in images)
     code, js = 0, []
     for im in images:
-        order = []
+        order, lost = [], []
         try:
-            c, res, data, errs = evaluate(a.src, a.func, im, a.all, a.data, a.profile, a.flags, a.add, order=order)
+            c, res, data, errs = evaluate(a.src, a.func, im, a.all, a.data, a.profile, a.flags, a.add, order=order, lost=lost)
         except cc.CompileError as e:
             lines = str(e).split("\n")
             print("COMPILE ERROR %s: %s" % (a.src, "\n".join(lines[:25] + (["..."] if len(lines) > 25 else []))))
@@ -597,7 +613,8 @@ def main():
             if a.json or (a.all and r.match and not r.unnamed and not a.mode and len(res) > 12):
                 continue
             report(r, im, "" if r.match and a.all else note, stalled, a.mode)
-        for e in errs + ["data order, " + x for x in order]:
+        missing, texts = lost or (0, [])
+        for e in errs + texts + ["data order, " + x for x in order]:
             print("ERROR " + e, file=sys.stderr if a.json else sys.stdout)
         bad = [d for d in data if d[0] is False]
         if a.data and a.json:
@@ -609,8 +626,8 @@ def main():
             print("data: %d equal, %d different, %d without a known address" % (
                 sum(1 for d in data if d[0]), len(bad), sum(1 for d in data if d[0] is None)))
         if a.all and not a.json:
-            print("%d of %d functions match" % (n, len(res)))
-        if errs or order or bad or n < len(res) or not res:
+            print("%d of %d functions match" % (n, len(res) + missing))
+        if missing or errs or order or bad or n < len(res) or not res:
             code = 1
     if a.json:
         print(json.dumps(js, indent=1))

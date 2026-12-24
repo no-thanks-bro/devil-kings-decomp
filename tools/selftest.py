@@ -766,6 +766,12 @@ class Functions:
         check("try.py --diff", c == 0 and len(o.split("\n")) > f.size // 4, o)
         c, o = self.cli(os.path.join(WORK, "same_%s.s" % MODULE), "--all", "--image", MODULE, "--data", "--no-log")
         check("try.py --all --data", c == 0 and "5 of 5 functions match" in o, o)
+        write("extra.s", HEAD + s + [l.replace(name, "notInTheGame") for l in s])
+        c, o = self.cli(os.path.join(WORK, "extra.s"), "--all", "--image", org.name, "--no-log")
+        check("try.py --all: a function that the game does not know is a miss", c == 1 and "1 of 2 functions match" in o
+              and "notInTheGame: NOT COMPARED" in o, o)
+        c, o = self.cli(os.path.join(WORK, "extra.s"), "--all", "--image", org.name, "--no-log", "--json")
+        check("try.py --all --json: the same", c == 1 and "notInTheGame: NOT COMPARED" in o, o)
         x = next(g for g in org.img.funcs if g.named and "(" in g.demangled)
         T = self.T
         import types
