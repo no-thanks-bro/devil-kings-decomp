@@ -60,6 +60,13 @@ struct SSPolyData
     u8 field_0xe[2];
 };
 
+/* A place or a speed, copied as one. */
+struct SS_XY
+{
+    f32 x;
+    f32 y;
+};
+
 /* A part of a screen. */
 struct SSWk
 {
@@ -77,24 +84,21 @@ struct SSWk
     u8 arg;             /* 0x0B: for the action; of a text: 1 = hidden by a pause */
     u8 field_0x0c[2];
     s16 timer;          /* 0x0E: frames until the action begins */
-    f32 x;              /* 0x10 */
-    f32 y;              /* 0x14 */
+    SS_XY pos;          /* 0x10 */
     union
     {
-        f32 speedX;     /* 0x18 */
-        f32 fadeAlpha;  /* 0x18: in cMemoryCard, which has the alpha here */
+        SS_XY speed;    /* 0x18 */
+        struct
+        {
+            f32 fadeAlpha; /* 0x18: in cMemoryCard, which has the alpha here */
+            f32 fadeEnd;   /* 0x1C: and where the fade ends */
+        };
     };
     union
     {
-        f32 speedY;     /* 0x1C */
-        f32 fadeEnd;    /* 0x1C: in cMemoryCard: where the fade ends */
-    };
-    union
-    {
-        f32 addX;       /* 0x20: to the speed in each frame */
+        SS_XY add;      /* 0x20: to the speed in each frame */
         f32 fadeSpeed;  /* 0x20: in cMemoryCard */
     };
-    f32 addY;           /* 0x24 */
     f32 speedW;         /* 0x28 */
     f32 speedH;         /* 0x2C */
     f32 addW;           /* 0x30 */
@@ -128,12 +132,6 @@ struct SSWk
     /* size 0xE0 */
 };
 
-struct BGPos
-{
-    f32 x;
-    f32 y;
-};
-
 /* A sheet that the parts of a screen lie on and move with. */
 struct BGWk
 {
@@ -153,7 +151,7 @@ struct BGWk
             f32 y;           /* 0x10 */
             f32 oldXY[3][2]; /* 0x14: in the last three frames, the newest first */
         };
-        BGPos pos[4];        /* 0x0C: the same as one list */
+        SS_XY pos[4];        /* 0x0C: the same as one list */
     };
     f32 speedX;         /* 0x2C */
     f32 speedY;         /* 0x30 */
@@ -164,13 +162,6 @@ struct BGWk
     f32 targetY;        /* 0x50 */
     u8 field_0x54[8];
     /* size 0x5C */
-};
-
-/* A place or a speed, copied as one. */
-struct SS_XY
-{
-    f32 x;
-    f32 y;
 };
 
 /* How a part or a sheet moves to its place. */

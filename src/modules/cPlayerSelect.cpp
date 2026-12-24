@@ -82,8 +82,8 @@ enum
     ssWk[no].timer = 0
 
 #define PART_POS(no, table) \
-    ssWk[no].x = (table)[0]; \
-    ssWk[no].y = (table)[1]
+    ssWk[no].pos.x = (table)[0]; \
+    ssWk[no].pos.y = (table)[1]
 
 /* The names of the lords, for the developers. */
 const char *CharacterNameTbl[GENERAL_MAX] = {
@@ -722,8 +722,8 @@ void cPlayerSelect::move_ss_work()
         switch (wk->polyKind) {
         default:
             ss_w_get_XYWH(wk, xywh);
-            xywh[0] = wk->x + bgWk[wk->bgNo].x;
-            xywh[1] = wk->y + bgWk[wk->bgNo].y;
+            xywh[0] = wk->pos.x + bgWk[wk->bgNo].x;
+            xywh[1] = wk->pos.y + bgWk[wk->bgNo].y;
             xywh[2] = wk->w;
             xywh[3] = wk->h;
             ss_w_set_XYWH(wk, xywh);
@@ -987,29 +987,29 @@ int cPlayerSelect::move_XY(SSWk *wk)
 {
     u8 rest = 2;
 
-    wk->x += wk->speedX;
-    wk->y += wk->speedY;
-    wk->speedX += wk->addX;
-    wk->speedY += wk->addY;
-    if (wk->speedX > 0.0f) {
-        if (wk->x >= wk->targetX) {
-            wk->x = wk->targetX;
+    wk->pos.x += wk->speed.x;
+    wk->pos.y += wk->speed.y;
+    wk->speed.x += wk->add.x;
+    wk->speed.y += wk->add.y;
+    if (wk->speed.x > 0.0f) {
+        if (wk->pos.x >= wk->targetX) {
+            wk->pos.x = wk->targetX;
             rest--;
         }
     } else {
-        if (wk->x <= wk->targetX) {
-            wk->x = wk->targetX;
+        if (wk->pos.x <= wk->targetX) {
+            wk->pos.x = wk->targetX;
             rest--;
         }
     }
-    if (wk->speedY > 0.0f) {
-        if (wk->y >= wk->targetY) {
-            wk->y = wk->targetY;
+    if (wk->speed.y > 0.0f) {
+        if (wk->pos.y >= wk->targetY) {
+            wk->pos.y = wk->targetY;
             rest--;
         }
     } else {
-        if (wk->targetY >= wk->y) {
-            wk->y = wk->targetY;
+        if (wk->targetY >= wk->pos.y) {
+            wk->pos.y = wk->targetY;
             rest--;
         }
     }
@@ -1234,13 +1234,13 @@ void cPlayerSelect::ss_w_prog_type08(SSWk *wk)
                 wk->step++;
                 wk->targetX = ps_type08_speed_data[wk->kind].targetX;
                 wk->targetY = ps_type08_speed_data[wk->kind].targetY;
-                wk->speedX = ps_type08_speed_data[wk->kind].speedX;
-                wk->speedY = ps_type08_speed_data[wk->kind].speedY;
-                wk->addX = ps_type08_speed_data[wk->kind].addX;
-                wk->addY = ps_type08_speed_data[wk->kind].addY;
+                wk->speed.x = ps_type08_speed_data[wk->kind].speedX;
+                wk->speed.y = ps_type08_speed_data[wk->kind].speedY;
+                wk->add.x = ps_type08_speed_data[wk->kind].addX;
+                wk->add.y = ps_type08_speed_data[wk->kind].addY;
                 /* the old place */
-                wk->speedW = wk->x;
-                wk->speedH = wk->y;
+                wk->speedW = wk->pos.x;
+                wk->speedH = wk->pos.y;
             }
             break;
         }
@@ -1249,8 +1249,8 @@ void cPlayerSelect::ss_w_prog_type08(SSWk *wk)
         if (move_XY(wk) == 0) {
             wk->step = 1;
             wk->action = SS_ON;
-            wk->x = wk->speedW;
-            wk->y = wk->speedH;
+            wk->pos.x = wk->speedW;
+            wk->pos.y = wk->speedH;
         }
         break;
     }
@@ -1267,8 +1267,8 @@ void cPlayerSelect::ss_w_prog_type09(SSWk *wk)
             int next = 1;
             wk->step = next;
             wk->disp = 1;
-            wk->x = PS_CursorPosData[stageNo][0];
-            wk->y = PS_CursorPosData[stageNo][1];
+            wk->pos.x = PS_CursorPosData[stageNo][0];
+            wk->pos.y = PS_CursorPosData[stageNo][1];
         }
         break;
     case 1:
@@ -1277,8 +1277,8 @@ void cPlayerSelect::ss_w_prog_type09(SSWk *wk)
             wk->disp = 0;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
         } else {
-            wk->x = PS_CursorPosData[stageNo][0];
-            wk->y = PS_CursorPosData[stageNo][1];
+            wk->pos.x = PS_CursorPosData[stageNo][0];
+            wk->pos.y = PS_CursorPosData[stageNo][1];
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
         }
         break;
@@ -1649,8 +1649,8 @@ void cPlayerSelect::SetupEffect(SSWk *wk, u32 no, s8 priority, u8)
         add[0] = pl_eff_correct_data[0][0];
         add[1] = pl_eff_correct_data[0][1];
     }
-    pos[0] = wk->x + add[0];
-    pos[1] = wk->y + add[1];
+    pos[0] = wk->pos.x + add[0];
+    pos[1] = wk->pos.y + add[1];
     pos[2] = 0.0f;
     pos[3] = 0.0f;
     playEffectID(no, pos, priority, 0);

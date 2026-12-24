@@ -198,8 +198,8 @@ void cRoomResult::move_ss_work()
             break;
         default:
             ss_w_get_XYWH(wk, xywh);
-            xywh[0] = wk->x + bg[wk->bgNo].x;
-            xywh[1] = wk->y + bg[wk->bgNo].y;
+            xywh[0] = wk->pos.x + bg[wk->bgNo].x;
+            xywh[1] = wk->pos.y + bg[wk->bgNo].y;
             xywh[2] = wk->w;
             xywh[3] = wk->h;
             ss_w_set_XYWH(wk, xywh);
@@ -677,10 +677,10 @@ void cRoomResult::ss_w_prog_type03(SSWk *wk)
                 wk->step++;
                 wk->targetX = rr_type03_speed_data[wk->kind].targetX;
                 wk->targetY = rr_type03_speed_data[wk->kind].targetY;
-                wk->speedX = rr_type03_speed_data[wk->kind].speedX;
-                wk->speedY = rr_type03_speed_data[wk->kind].speedY;
-                wk->addX = rr_type03_speed_data[wk->kind].addX;
-                wk->addY = rr_type03_speed_data[wk->kind].addY;
+                wk->speed.x = rr_type03_speed_data[wk->kind].speedX;
+                wk->speed.y = rr_type03_speed_data[wk->kind].speedY;
+                wk->add.x = rr_type03_speed_data[wk->kind].addX;
+                wk->add.y = rr_type03_speed_data[wk->kind].addY;
             }
         }
         break;
@@ -716,7 +716,7 @@ void cRoomResult::ss_w_prog_type05(SSWk *wk)
         wk->subStep = 0;
         wk->animeNo = 0;
         wk->animeCount = 0;
-        *(SS_XY *)&wk->speedX = *(SS_XY *)&wk->x; /* the place that it shakes around */
+        wk->speed = wk->pos; /* the place that it shakes around */
         shakeParam = RR_ShakeData[wk->kind];
         shake[wk->kind].init(&shakeParam, 2);
         break;
@@ -724,17 +724,17 @@ void cRoomResult::ss_w_prog_type05(SSWk *wk)
         if (--wk->timer <= 0) {
             wk->step++;
             wk->request = 0;
-            wk->addX = wk->w;
-            wk->addY = wk->h;
+            wk->add.x = wk->w;
+            wk->add.y = wk->h;
             data = RR_type05_data[0];
             rate = *data++;
-            wk->w = wk->addX * rate;
+            wk->w = wk->add.x * rate;
             rate = *data++;
-            wk->h = wk->addY * rate;
+            wk->h = wk->add.y * rate;
             rate = *data++;
-            wk->targetW = wk->addX * rate;
+            wk->targetW = wk->add.x * rate;
             rate = *data++;
-            wk->targetH = wk->addY * rate;
+            wk->targetH = wk->add.y * rate;
             wk->speedW = *data++;
             wk->speedH = *data++;
             wk->addW = *data++;
@@ -759,8 +759,8 @@ void cRoomResult::ss_w_prog_type05(SSWk *wk)
         break;
     case 4:
         shake[wk->kind].shake(move, false);
-        wk->x = wk->speedX + move[0];
-        wk->y = wk->speedY + move[1];
+        wk->pos.x = wk->speed.x + move[0];
+        wk->pos.y = wk->speed.y + move[1];
         if (--wk->timer <= 0)
             wk->step++;
         break;
@@ -783,13 +783,13 @@ void cRoomResult::ss_w_prog_type05(SSWk *wk)
             if (++wk->animeNo >= 4) {
                 data = RR_type05_data[wk->animeNo];
                 rate = *data++;
-                wk->w = wk->addX * rate;
+                wk->w = wk->add.x * rate;
                 rate = *data++;
-                wk->h = wk->addY * rate;
+                wk->h = wk->add.y * rate;
                 rate = *data++;
-                wk->targetW = wk->addX * rate;
+                wk->targetW = wk->add.x * rate;
                 rate = *data++;
-                wk->targetH = wk->addY * rate;
+                wk->targetH = wk->add.y * rate;
                 wk->speedW = *data++;
                 wk->speedH = *data++;
                 wk->addW = *data++;
@@ -972,8 +972,8 @@ void cRoomResult::ss_w_prog_type11(SSWk *wk)
             wk->action = SS_OFF;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
         } else {
-            wk->y = field_0xf3f0 * 2.9264705f + 123.0f;
-            wk->x = 546.0f;
+            wk->pos.y = field_0xf3f0 * 2.9264705f + 123.0f;
+            wk->pos.x = 546.0f;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
         }
         break;
@@ -1089,29 +1089,29 @@ int cRoomResult::move_XY(SSWk *wk)
 {
     u8 rest = 2;
 
-    wk->x += wk->speedX;
-    wk->y += wk->speedY;
-    wk->speedX += wk->addX;
-    wk->speedY += wk->addY;
-    if (wk->speedX > 0.0f) {
-        if (wk->x >= wk->targetX) {
-            wk->x = wk->targetX;
+    wk->pos.x += wk->speed.x;
+    wk->pos.y += wk->speed.y;
+    wk->speed.x += wk->add.x;
+    wk->speed.y += wk->add.y;
+    if (wk->speed.x > 0.0f) {
+        if (wk->pos.x >= wk->targetX) {
+            wk->pos.x = wk->targetX;
             rest--;
         }
     } else {
-        if (wk->x <= wk->targetX) {
-            wk->x = wk->targetX;
+        if (wk->pos.x <= wk->targetX) {
+            wk->pos.x = wk->targetX;
             rest--;
         }
     }
-    if (wk->speedY > 0.0f) {
-        if (wk->targetY <= wk->y) {
-            wk->y = wk->targetY;
+    if (wk->speed.y > 0.0f) {
+        if (wk->targetY <= wk->pos.y) {
+            wk->pos.y = wk->targetY;
             rest--;
         }
     } else {
-        if (wk->targetY >= wk->y) {
-            wk->y = wk->targetY;
+        if (wk->targetY >= wk->pos.y) {
+            wk->pos.y = wk->targetY;
             rest--;
         }
     }
@@ -1260,7 +1260,7 @@ void cRoomResult::BG_Control()
     for (i = 0; i < BG_MAX; i++) {
         wk = &bg[i];
         wk->isMoving = 0;
-        xy = (SS_XY *)&wk->x;
+        xy = wk->pos;
         for (j = 3; j > 0; j--)
             xy[j] = xy[j - 1];
         if (wk->request) {
@@ -1487,8 +1487,8 @@ void cRoomResult::SetupEffect(SSWk *wk, u32 no, s8 priority, u8 correct)
         pos[2] = 0.0f;
         pos[3] = 0.0f;
     } else {
-        pos[0] = wk->x + rr_eff_correct_data[correct][0];
-        pos[1] = wk->y + rr_eff_correct_data[correct][1];
+        pos[0] = wk->pos.x + rr_eff_correct_data[correct][0];
+        pos[1] = wk->pos.y + rr_eff_correct_data[correct][1];
         pos[2] = 0.0f;
         pos[3] = 0.0f;
     }

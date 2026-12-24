@@ -358,8 +358,8 @@ void cMemoryCard::init()
                 ss_w_update(work->polyKind, work->polyNo);
                 ss_w_DrawOff(work->polyKind, work->polyNo);
                 ss_w_get_XYWH(work, xywh);
-                work->x = xywh[0];
-                work->y = xywh[1];
+                work->pos.x = xywh[0];
+                work->pos.y = xywh[1];
                 work->pictureW = xywh[2];
                 work->pictureH = xywh[3];
                 break;
@@ -1241,8 +1241,8 @@ void cMemoryCard::SetupMCMessage(u8 message)
         ss_w[PART_CURSOR].request = 1;
         ss_w[PART_CURSOR].action = SS_FADE_IN;
         ss_w[PART_CURSOR].timer = 0;
-        ss_w[PART_CURSOR].x = MC_Menu1CursorData[menu_cursor[1]][0];
-        ss_w[PART_CURSOR].y = MC_Menu1CursorData[menu_cursor[1]][1];
+        ss_w[PART_CURSOR].pos.x = MC_Menu1CursorData[menu_cursor[1]][0];
+        ss_w[PART_CURSOR].pos.y = MC_Menu1CursorData[menu_cursor[1]][1];
         break;
     case MESSAGE_ALL_OFF:
         ss_w[PART_MESSAGE].action = SS_OFF;
@@ -1262,8 +1262,8 @@ void cMemoryCard::SetupMCMessage(u8 message)
         ss_w[PART_NEXT_CURSOR].request = 1;
         ss_w[PART_NEXT_CURSOR].action = SS_FADE_IN;
         ss_w[PART_NEXT_CURSOR].timer = 0;
-        ss_w[PART_NEXT_CURSOR].x = MC_Menu1CursorData[2][0];
-        ss_w[PART_NEXT_CURSOR].y = MC_Menu1CursorData[2][1];
+        ss_w[PART_NEXT_CURSOR].pos.x = MC_Menu1CursorData[2][0];
+        ss_w[PART_NEXT_CURSOR].pos.y = MC_Menu1CursorData[2][1];
         break;
     case MESSAGE_NEXT_OFF:
         ss_w[PART_NEXT_CURSOR].action = SS_OFF;
@@ -1434,8 +1434,8 @@ void cMemoryCard::move_ss_work()
             break;
         default:
             ss_w_get_XYWH(work, xywh);
-            xywh[0] = work->x + bg[work->bgNo].pos[0].x;
-            xywh[1] = work->y + bg[work->bgNo].pos[0].y;
+            xywh[0] = work->pos.x + bg[work->bgNo].pos[0].x;
+            xywh[1] = work->pos.y + bg[work->bgNo].pos[0].y;
             xywh[2] = work->pictureW;
             xywh[3] = work->pictureH;
             ss_w_set_XYWH(work, xywh);
@@ -2456,8 +2456,8 @@ void cMemoryCard::select_YES_or_NO()
             menu_cursor[0] ^= 1;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
         }
-        ss_w[PART_CURSOR].x = MC_Menu1CursorData[menu_cursor[0]][0];
-        ss_w[PART_CURSOR].y = MC_Menu1CursorData[menu_cursor[0]][1];
+        ss_w[PART_CURSOR].pos.x = MC_Menu1CursorData[menu_cursor[0]][0];
+        ss_w[PART_CURSOR].pos.y = MC_Menu1CursorData[menu_cursor[0]][1];
     }
 }
 
@@ -2467,8 +2467,8 @@ void cMemoryCard::DispYESorNO()
         cursor_move = 0;
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
     }
-    ss_w[PART_CURSOR].x = MC_Menu1CursorData[menu_cursor[1]][0];
-    ss_w[PART_CURSOR].y = MC_Menu1CursorData[menu_cursor[1]][1];
+    ss_w[PART_CURSOR].pos.x = MC_Menu1CursorData[menu_cursor[1]][0];
+    ss_w[PART_CURSOR].pos.y = MC_Menu1CursorData[menu_cursor[1]][1];
 }
 
 void cMemoryCard::initSubFunction()
@@ -3025,8 +3025,8 @@ static void dispYesNo()
     ss_w[PART_CURSOR].request = 1;
     ss_w[PART_CURSOR].action = SS_FADE_IN;
     ss_w[PART_CURSOR].timer = 0;
-    ss_w[PART_CURSOR].x = MC_Menu1CursorData[menu_cursor[0]][0];
-    ss_w[PART_CURSOR].y = MC_Menu1CursorData[menu_cursor[0]][1];
+    ss_w[PART_CURSOR].pos.x = MC_Menu1CursorData[menu_cursor[0]][0];
+    ss_w[PART_CURSOR].pos.y = MC_Menu1CursorData[menu_cursor[0]][1];
 }
 
 int firstCheckSub()

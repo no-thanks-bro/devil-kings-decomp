@@ -8,7 +8,7 @@
 - Forms: `VEC rgba; rgba = table[i];` is the loop that ends with `bne -1`. A direction test (`speed > 0`) is `if`/`else` with the same body twice, not `? :`.
   `1 << n` in a variable (`int bit`) gives `sllv; and`, in the condition `srav; andi 1`. A shifted bit of a loop goes into the third part of the `for`: `i++, bit <<= 1`.
   A counter in the register of the parameter = the parameter is the counter (`for (kind = 0; ...)`, SetupDiffParts). Two stores next to each other mostly come out in the other order.
-  A frame 0x10 too large = a `VEC` that nothing uses (type10). `ldl/ldr` copies `x` and `y` of a part as one struct of two floats (type03): `SSWk.h` has them as two members.
+  A frame 0x10 too large = a `VEC` that nothing uses (type10). `ldl/ldr` copies `x` and `y` of a part as one struct of two floats (type03): `wk->pos = ...`; `pos`, `speed`, `add` of `SSWk` are such an `SS_XY` (all three are copied whole somewhere), `BGWk::pos[4]` too.
 - `static` in a function (`control_battle_counter` + 1 and + 2 are the `no` of `move` and `move_free_PL`): the tables behind them are defined behind these functions.
 - Not all tables of a screen are in its own file: `..._data` files in `ID` hold the part tables, `ps_letter_...`, `CPU_...`.
 - cStageSelect (71 open) and cWeaponSelect (45 open) are in the build, with the members of cRoomResult (`work`, `bg`, `flash`, `poly4F..4GT`, `orderNow/Next`, `loadId`, `blackOut`, `isStopEvent`);
@@ -19,4 +19,4 @@
 - Two registers for the same 1 (`step` and `disp`): `int next = 1; wk->step = next; wk->disp = 1;` (type09). `int bit = 1; bit <<= f();` keeps the 1 over the call (type02).
   `no = a.x = table[i];` in one statement gives the extra copy (SetupCPURanking). A function whose last `if` has no `return 0` behind it: PickupPadData.
   A table of `u16 [][2]`, not of structs, when the address is made twice (SetupOmikujiType). An empty `case` for the end value turns the tree of tests (BlackOut).
-- cPlayerSelect: 12 open, drafts with what is known in `process/parked/cPlayerSelect/drafts.cpp`; its data follows when they are done. type03 wants `x` and `y` of `SSWk` as one struct.
+- cPlayerSelect: 12 open, drafts with what is known in `process/parked/cPlayerSelect/drafts.cpp`; its data follows when they are done. type03 copies `pos` of `SSWk` as one struct.

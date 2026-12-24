@@ -414,29 +414,29 @@ int cStageSelect::move_XY(SSWk *wk)
 {
     u8 rest = 2;
 
-    wk->x += wk->speedX;
-    wk->y += wk->speedY;
-    wk->speedX += wk->addX;
-    wk->speedY += wk->addY;
-    if (wk->speedX > 0.0f) {
-        if (wk->x >= wk->targetX) {
-            wk->x = wk->targetX;
+    wk->pos.x += wk->speed.x;
+    wk->pos.y += wk->speed.y;
+    wk->speed.x += wk->add.x;
+    wk->speed.y += wk->add.y;
+    if (wk->speed.x > 0.0f) {
+        if (wk->pos.x >= wk->targetX) {
+            wk->pos.x = wk->targetX;
             rest--;
         }
     } else {
-        if (wk->x <= wk->targetX) {
-            wk->x = wk->targetX;
+        if (wk->pos.x <= wk->targetX) {
+            wk->pos.x = wk->targetX;
             rest--;
         }
     }
-    if (wk->speedY > 0.0f) {
-        if (wk->y >= wk->targetY) {
-            wk->y = wk->targetY;
+    if (wk->speed.y > 0.0f) {
+        if (wk->pos.y >= wk->targetY) {
+            wk->pos.y = wk->targetY;
             rest--;
         }
     } else {
-        if (wk->targetY >= wk->y) {
-            wk->y = wk->targetY;
+        if (wk->targetY >= wk->pos.y) {
+            wk->pos.y = wk->targetY;
             rest--;
         }
     }

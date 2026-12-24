@@ -82,8 +82,8 @@ void cPlayerSelect::init()
                     ss_w_update(wk->polyKind, wk->polyNo);
                     ss_w_DrawOff(wk->polyKind, wk->polyNo);
                     ss_w_get_XYWH(wk, xywh);
-                    wk->x = xywh[0];
-                    wk->y = xywh[1];
+                    wk->pos.x = xywh[0];
+                    wk->pos.y = xywh[1];
                     wk->w = xywh[2];
                     wk->h = xywh[3];
                     wk->bgNo = 0;
@@ -133,8 +133,8 @@ void cPlayerSelect::init()
                     ss_w_update(wk->polyKind, wk->polyNo);
                     ss_w_DrawOff(wk->polyKind, wk->polyNo);
                     ss_w_get_XYWH(wk, xywh);
-                    wk->x = xywh[0];
-                    wk->y = xywh[1];
+                    wk->pos.x = xywh[0];
+                    wk->pos.y = xywh[1];
                     wk->w = xywh[2];
                     wk->h = xywh[3];
                     poly4FT[wk->polyNo]->GetRgba(wk->rgba);
