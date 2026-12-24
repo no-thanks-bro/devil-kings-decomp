@@ -93,6 +93,20 @@ public:
 class cEmCtrl
 {
 public:
+    enum
+    {
+        EM_PL_MAX = 10
+    };
+    /* A character that the player can be too, here as an enemy or a friend. */
+    struct EM_PL_WORK
+    {
+        int id;         /* 0x0: eEmId, -1 = none */
+        int field_0x04; /* 0x4 */
+        u16 field_0x08; /* 0x8 */
+        u8 field_0x0a;  /* 0xA */
+        u8 field_0x0b;  /* 0xB */
+    };
+
     SET_YARARE *crateSetYarare(int hp, u32 kind);
     void getEmPlId(u8, u8);
     int convEmType(u32, u32);
@@ -231,14 +245,7 @@ public:
     int field_0xcc0;                     /* 0xCC0 */
     cEmGroupInfo::EM_GROUP_INFO *actGroup[10]; /* 0xCC4: the groups whose models are in memory */
     u32 actGroupNum;                     /* 0xCEC */
-    int field_0xcf0;                     /* 0xCF0 */
-    int field_0xcf4;                     /* 0xCF4 ? */
-    u16 field_0xcf8;                     /* 0xCF8 */
-    u8 field_0xcfa;                      /* 0xCFA */
-    u8 field_0xcfb;                      /* 0xCFB */
-    u8 field_0xcfc[96];                  /* 0xCFC ?: 8 of 0xc bytes, int first in each */
-    int field_0xd5c;                     /* 0xD5C ? */
-    u8 field_0xd60[0x8];                 /* 0xD60 */
+    EM_PL_WORK emPl[EM_PL_MAX];          /* 0xCF0 */
     int searchTurn;                      /* 0xD68: 0 to 7: whose turn it is to look for a target */
     cListCtrl<EM_MOVEING> field_0xd6c;   /* 0xD6C */
     int field_0xd7c;                     /* 0xD7C */
@@ -335,6 +342,13 @@ public:
 
 extern cEmCtrl EmCtrl;
 
+/* A weapon of a character. */
+struct PL_WEP_DATA
+{
+    u8 field_0x00[0x14];
+    u32 dllFile; /* 0x14: its module, FILE_NONE = in that of the character */
+};
+
 /* The files of one character. */
 struct EM_LOAD_DATA
 {
@@ -371,12 +385,12 @@ extern u8 Pl17_wep_data_tbl[0x18]; /* 0x2AA1E8 ? */
 extern u8 Pl18_wep_data_tbl[0x18]; /* 0x2AA200 ? */
 extern u8 Pl19_wep_data_tbl[0x18]; /* 0x2AA218 ? */
 extern u8 Pl20_wep_data_tbl[0x18]; /* 0x2AA230 ? */
-extern int Pl_wep_data_tbl[22]; /* 0x2AA248 ? */
+extern PL_WEP_DATA *Pl_wep_data_tbl[22]; /* 0x2AA248: the weapons of each character */
 extern u8 EmPlWepSlctTbl[0x190]; /* 0x2AA2A0 ? */
-extern u8 EmPlRyuhaSelTbl[0xD0]; /* 0x2AA430 ? */
+extern int EmPlRyuhaSelTbl[26][2]; /* 0x2AA430: the skills of each character that is not the player */
 extern EM_LOAD_DATA Em_load_data_tbl[14][42]; /* 0x2AA500 ? */
 extern u8 Fever_damage_rate_tbl[0x30]; /* 0x2AC090 ? */
-extern u8 EmWepTbl[0x8]; /* 0x2AC0C0 ? */
+extern u16 EmWepTbl[4]; /* 0x2AC0C0: the place of their weapon among those of the character, for each difficulty */
 extern u8 em_alpha_add_dist[0x90]; /* 0x2AC0C8 ? */
 extern u8 noload_epl_wep_tex_heap_obj_ofs[0x28]; /* 0x2AC158 ? */
 extern u8 g_emDrawMaxTbl[0x50]; /* 0x2AC180 ? */

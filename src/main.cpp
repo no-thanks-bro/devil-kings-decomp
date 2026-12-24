@@ -1,5 +1,6 @@
 #include "main.h"
 #include "cGame.h"
+#include "caplib.h"
 #include "cIdDrawManager.h"
 #include "eekernel.h"
 #include "eprintf.h"
@@ -7,6 +8,8 @@
 #include "libgraph.h"
 #include "libgs.h"
 #include "otw.h"
+#include "stdio.h"
+#include "sub.h"
 #include "include_asm.h"
 
 INCLUDE_ASM(main);
@@ -62,23 +65,54 @@ INCLUDE_ASM(MainGsSetDefDBuffDc__FP12capGsDBuffDcssssssUiUi);
 
 INCLUDE_ASM(MainSetRect__FUiUiUiUi);
 
-INCLUDE_ASM(MainResetRect__Fv);
+void MainResetRect()
+{
+    capGsDBuffDc *dbuff = &Sys.dbuff;
+
+    dbuff->disp[0].pmode &= ~1;
+    Flg_off(Sys.sysFlag, SYS_RECT_OUT);
+    dbuff->disp[1].pmode &= ~1;
+}
 
 INCLUDE_ASM(Vram_info_init__Fv);
 
-INCLUDE_ASM(Main_malloc__Fv);
+void Main_malloc()
+{
+}
 
-INCLUDE_ASM(Rnd__Fv);
+u32 Rnd()
+{
+    u32 value = (u16)Rnd_base * 5;
 
-INCLUDE_ASM(GameRnd__Fv);
+    Rnd_base = ((value & 0xFF) << 8) + ((value & 0xFF00) >> 8);
+    return (u8)Rnd_base;
+}
 
-INCLUDE_ASM(GameRand_set_sp1_1__Fv);
+u32 GameRnd()
+{
+    return Rnd();
+}
 
-INCLUDE_ASM(GameRand_set_sp0_1__Fv);
+/* From -1 to 1. */
+f32 GameRand_set_sp1_1()
+{
+    return Rand_set_sp1_1();
+}
+
+/* From 0 to 1. */
+f32 GameRand_set_sp0_1()
+{
+    return Rand_set_sp0_1();
+}
 
 INCLUDE_ASM(InitContainer__Fv);
 
-INCLUDE_ASM(DispBuildType__Fv);
+void DispBuildType()
+{
+    scePrintf("<><><><><><><><><><><><><><><><><><><><>\n");
+    scePrintf("RELEASE BUILD.\n");
+    scePrintf("<><><><><><><><><><><><><><><><><><><><>\n");
+}
 
 INCLUDE_ASM(__static_initialization_and_destruction_0$main);
 

@@ -272,6 +272,10 @@ public:
     int Set_MaviBlink(u32 unitNo, u8 on);
     int Set_MaviGoal(u32 no, f32 *pos, u8 on);
 
+    cEmGroupInfo()
+        : waitFirst(NULL), waitLast(NULL), actFirst(NULL), actLast(NULL), actWaitFirst(NULL), actWaitLast(NULL), unitWork(NULL)
+    {
+    }
     virtual ~cEmGroupInfo() {}
 
     int full;            /* 0x000: a group could not come, there are too many */

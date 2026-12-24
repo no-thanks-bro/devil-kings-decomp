@@ -286,7 +286,10 @@ protected:
         int unitNo; /* 0x08 */
     };
 
+public:
     u8 missionPanelStep;                 /* 0x000 */
+
+protected:
     s8 timeEventOn;                      /* 0x001 */
     u8 specialMission;                   /* 0x002 */
     u8 field_0x003[2];
@@ -349,8 +352,8 @@ protected:
     int missionPanelWait;                /* 0x280 */
 } __attribute__((aligned(16)));
 
-/* The room that is played now. */
-extern RoomBase *Scenario;
+/* Scenario: the room that is played now. */
+#include "cScenario.h"
 
 /* The message no is shown now or was already shown. */
 #define MSG_BEGUN(no) (Game.get_pRoom()->get_pCockpit()->isMsgPlay(no) || !Game.get_pRoom()->get_pCockpit()->isMsgStacked(no))

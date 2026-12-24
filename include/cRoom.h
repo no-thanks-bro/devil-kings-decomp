@@ -7,15 +7,33 @@
 #include "types.h"
 #include "vec.h"
 
-struct _PLAYER_PARAM;
-
 /* A battle from the first loading to its end. */
 class cRoom : public cIdBase
 {
 public:
+    enum STATE
+    {
+        STATE_INIT = 0,
+        STATE_MAIN = 1,
+        STATE_RELEASE = 2
+    };
+    /* step while the state is STATE_INIT */
+    enum INIT_STEP
+    {
+        INIT_SOUND_REQUEST = 0,
+        INIT_SOUND_LOAD = 1,
+        INIT_STREAM_WAIT = 2,
+        INIT_LOAD = 3,
+        INIT_SOUND_LOAD_2 = 4,
+        INIT_BGM = 5,
+        INIT_LOADING_END = 6,
+        INIT_CLEAR = 7, /* two empty pictures, one for each buffer */
+        INIT_CLEAR_2 = 8
+    };
     enum
     {
-        STATE_RELEASE = 2
+        WEP_DLL_MAX = 10, /* modules of weapons for one character */
+        EM_PL_MAX = 10    /* characters that are there as an enemy or a friend */
     };
 
     cRoom();
@@ -35,7 +53,8 @@ public:
     void pauseIDMove();
     void loadNoFreeStageData();
     void roomDataSet();
-    _PLAYER_PARAM *getDataExt(const char *ext, u32 no);
+    /* The no-th part of the room's file with this name of three letters. */
+    u32 getDataExt(const char *ext, u32 no);
     f32 getWaterY();
     int getStageSartBGMFilecode();
     void exitRoom(u8 clear);
@@ -44,9 +63,9 @@ public:
     u32 get_gameFrameCnt() { return gameFrameCnt; }
     int get_gameTimerCnt() { return gameTimerCnt; }
     int get_gameNonStopCnt() { return gameNonStopCnt; }
-    inline void set_startPlPos(VEC &); /* inline, not written yet */
+    void set_startPlPos(VEC &pos) { copyVec(startPlPos, pos); }
     f32 *get_startPlPos() { return startPlPos; }
-    inline void set_startPlAng(VEC &); /* inline, not written yet */
+    void set_startPlAng(VEC &ang) { copyVec(startPlAng, ang); }
     f32 *get_startPlAng() { return startPlAng; }
     cCockpit *get_pCockpit() { return pCockpit; }
     int getArmyMikata() { return armyMikata; }
@@ -70,32 +89,29 @@ public:
     u8 isReleased() { return released; }
     int get_StpData() { return stpData; }
 
-    int state;                  /* 0x530 */
-    int field_0x534;            /* 0x534 */
+    int state;                  /* 0x530: STATE */
+    int step;                   /* 0x534: in the state */
     int field_0x538;            /* 0x538 */
     u32 *scrTex[2];             /* 0x53C: textures of the stage */
     int resultFrameCnt;         /* 0x544 */
     int gameFrameCnt;           /* 0x548 */
     int gameTimerCnt;           /* 0x54C */
     int gameNonStopCnt;         /* 0x550: counts also while the game stands still */
-    _PLAYER_PARAM *field_0x554; /* 0x554 */
+    int *roomData;              /* 0x554: the number of parts, the place of each in the file, their names */
     u8 field_0x558[0x8];        /* 0x558 */
     VEC startPlPos;             /* 0x560 */
     VEC startPlAng;             /* 0x570 */
     cCockpit *pCockpit;         /* 0x580 */
-    int field_0x584;            /* 0x584 */
+    f32 *waterYTbl;             /* 0x584 */
     int armyMikata;             /* 0x588 */
     int armyTeki;               /* 0x58C */
     u32 coreBankNo;             /* 0x590 */
     u32 plComBankNo;            /* 0x594 */
     u32 emComBankNo;            /* 0x598 */
     u32 stageBankNo;            /* 0x59C: the sounds of the stage */
-    int field_0x5a0;            /* 0x5A0 */
-    int field_0x5a4;            /* 0x5A4 */
-    int field_0x5a8;            /* 0x5A8 */
-    int field_0x5ac[9];         /* 0x5AC */
-    int field_0x5d0;            /* 0x5D0 */
-    int field_0x5d4[99];        /* 0x5D4 */
+    u32 stopFlagSave[2];        /* 0x5A0: Sys.stopFlag before a pause */
+    u32 wepDll[WEP_DLL_MAX];    /* 0x5A8: files of the modules with the player's weapons */
+    u32 emWepDll[EM_PL_MAX][WEP_DLL_MAX]; /* 0x5D0: the same for each of the others */
     int startEvtFlag;           /* 0x760: the scene at the start runs */
     u8 scrNo;                   /* 0x764: which scenery */
     u8 event_no;                /* 0x765 */
@@ -104,5 +120,9 @@ public:
     int stpData;                /* 0x768 */
     /* size 0x770 */
 };
+
+extern u32 RoomDLLFilecodeTbl[]; /* the module of each room */
+extern int RoomEnemyArmyTbl[];   /* eArmyId of the enemy in each room */
+extern const char *StageNameTbl[];
 
 #endif

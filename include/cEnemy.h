@@ -16,6 +16,29 @@ class cEnemyHuman;
 
 enum eEmId
 {
+    EM_ID_PL_TOP = 0x257, /* the 22 characters that the player can be too */
+    /* the first weapon of each character */
+    EM_ID_WEP_PL00 = 0x26D,
+    EM_ID_WEP_PL01 = 0x278,
+    EM_ID_WEP_PL02 = 0x294,
+    EM_ID_WEP_PL03 = 0x2A0,
+    EM_ID_WEP_PL04 = 0x2AD,
+    EM_ID_WEP_PL05 = 0x2B8,
+    EM_ID_WEP_PL06 = 0x2C3,
+    EM_ID_WEP_PL07 = 0x2D0,
+    EM_ID_WEP_PL08 = 0x2DB,
+    EM_ID_WEP_PL09 = 0x2E6,
+    EM_ID_WEP_PL10 = 0x2F5,
+    EM_ID_WEP_PL11 = 0x300,
+    EM_ID_WEP_PL12 = 0x30B,
+    EM_ID_WEP_PL13 = 0x316,
+    EM_ID_WEP_PL14 = 0x321,
+    EM_ID_WEP_PL15 = 0x32E,
+    EM_ID_WEP_PL16 = 0x33D,
+    EM_ID_WEP_PL17 = 0x348,
+    EM_ID_WEP_PL18 = 0x355,
+    EM_ID_WEP_PL19 = 0x360,
+    EM_ID_WEP_PL20 = 0x36B,
     /* The weapons of the enemies, cEmWep000 and so on */
     EM_ID_WEP000 = 0x378,
     EM_ID_WEP001,

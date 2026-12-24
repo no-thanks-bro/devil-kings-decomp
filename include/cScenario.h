@@ -3,8 +3,9 @@
 
 #include "types.h"
 
-class r007;
+class RoomBase;
 
+/* The events of the room in which the battle is. */
 class cScenario
 {
 public:
@@ -14,9 +15,13 @@ public:
     void RoomInit();
     void Move();
     void Release();
+    /* GUESS: main and the modules reach the room through the object itself. */
+    RoomBase *operator->() { return room; }
+    operator RoomBase *() { return room; }
 
-    r007 *field_0x00; /* 0x000 */
-    /* size 0x4 or more */
+    RoomBase *room; /* 0x0: NULL outside of a battle */
 };
+
+extern cScenario Scenario;
 
 #endif

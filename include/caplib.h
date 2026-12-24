@@ -17,6 +17,11 @@ enum ROT_ORDER
 
 /* An angle in radians, brought back into one turn. */
 f32 Adjust_theta(f32 angle);
+/* Where the random numbers of the vector unit begin. */
+void Seed_set(f32 seed);
+/* From -1 to 1, from 0 to 1. */
+f32 Rand_set_sp1_1();
+f32 Rand_set_sp0_1();
 f32 capVu0Sqrt(f32 value);
 f32 capVu0Length(f32 *v);
 /* 0, 0, 0, 1 */

@@ -59,6 +59,7 @@ enum
     GENERAL_MAX = 21,
     COUNTRY_MAX = 15,
     RYUHA_MAX = 10,       /* the skills of a character */
+    RYUHA_USE_MAX = 2,    /* the ones it has with it */
     RYUHA_NONE = 0xFF,
     ENDING_KIND_MAX = 4,
     ENDING_ANY = 0xFF,    /* for CheckEndingData() */
@@ -118,7 +119,10 @@ struct PLAYER_STATUS
     u8 difficulty[2];                    /* 0x023 */
     u8 difficultyExtra[2];               /* 0x025 */
     u8 field_0x027[7];
-    u8 ryuha[RYUHA_MAX];                 /* 0x02E: RYUHA_NONE = empty */
+    u8 ryuha[RYUHA_USE_MAX];             /* 0x02E: RYUHA_NONE = empty */
+    u8 wepNo;                            /* 0x030 */
+    u8 wepLevel;                         /* 0x031 */
+    u8 field_0x032[6];
     GENERAL_STATUS general[GENERAL_MAX]; /* 0x038 */
     COUNTRY_STATUS country[COUNTRY_MAX]; /* 0x134 */
     u8 field_0x1ac[0x60];
@@ -238,24 +242,25 @@ public:
     void SetupPlusParameter(u16 no);
     u16 ConvertPLID(u16 no);
     u16 ConvertPLID2(u16 no);
-    u8 get_ryuhaNo(u8 no);
+    int get_ryuhaNo(u8 no);
     int get_routine_0() { return routine_0; }
     int get_routine_1() { return routine_1; }
     void set_routine_1_next(GAME_R1 next) { routine_1_next = next; }
     u32 *get_ref_gameFlag() { return &gameFlag; }
     void set_playerNo(int no) { playerNo = no; }
     u16 get_playerNo() { return playerNo; }
-    inline void set_plWepNo(int no);     /* inline, not written yet */
-    inline void set_plWepLevel(u8 level); /* inline, not written yet */
-    inline int get_plWepNo();            /* inline, not written yet */
-    inline int get_plWepLevel();         /* inline, not written yet */
+    void set_plWepNo(int no) { data.player[selectPlayerNo].wepNo = no; }
+    void set_plWepLevel(u8 level) { data.player[selectPlayerNo].wepLevel = level; }
+    u8 get_plWepNo() { return data.player[selectPlayerNo].wepNo; }
+    u8 get_plWepLevel() { return data.player[selectPlayerNo].wepLevel; }
     void set_roomNo(u16 no) { roomNo = no; }
     u16 get_roomNo() { return roomNo; }
-    inline int get_room();               /* inline, not written yet */
-    inline int get_stage();              /* inline, not written yet */
+    /* roomNo in its two halves */
+    u8 get_room() { return roomPart.room; }
+    u8 get_stage() { return roomPart.stage; }
     void set_plWepSet(PL_DEF_WEP_SET *set) { plWepSet = set; }
     PL_DEF_WEP_SET *get_plWepSet() { return plWepSet; }
-    inline void set_ryuhaNo(u8 no, u8 ryuha); /* inline, not written yet */
+    void set_ryuhaNo(u8 no, u8 ryuha) { data.player[selectPlayerNo].ryuha[no] = ryuha; }
     void set_ryuhaNum(u8 num) { ryuhaNum = num; }
     u8 get_ryuhaNum() { return ryuhaNum; }
     void set_loadingXywh(int x, int y, int w, int h)
@@ -333,7 +338,15 @@ public:
     u8 field_0x7258[8];
     int routine_1_next;               /* 0x7260 */
     u32 gameFlag;                     /* 0x7264 */
-    u16 roomNo;                       /* 0x7268 */
+    union
+    {
+        u16 roomNo;                   /* 0x7268 */
+        struct
+        {
+            u8 room;
+            u8 stage;
+        } roomPart;
+    };
     u8 field_0x726a[2];
     u32 showLifeBar;                  /* 0x726C */
     u8 field_0x7270[2];
@@ -362,7 +375,8 @@ public:
 extern cGame Game;
 
 extern int PlayerArmyTbl[];    /* eArmyId of each character */
-extern int RoomEnemyArmyTbl[]; /* and of the enemy of each room */
+extern u32 PlayerDLLFilecodeTbl[];   /* the module of each character */
+extern u32 EmPlayerDLLFilecodeTbl[]; /* and the one with him as an enemy */
 /* In a module: how a war begins. */
 extern COUNTRY_INIT_DATA country_init_data[COUNTRY_MAX];
 extern GENERAL_INIT_DATA general_init_data[PLAYER_MAX][GENERAL_MAX];

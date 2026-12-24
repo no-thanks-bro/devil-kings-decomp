@@ -1,9 +1,11 @@
 /* 98.68%, one instruction: in the branch without a skill the game copies the value it has read (move $v0, $a0), ours loads
    the constant (li $v0, 0xFF): the compiler knows there that ryuha is 255 and puts the constant in.
    Excluded: return, ?:, if / else and switch, with u8, int and u32 for ryuha and for the return type; the parameter used again.
+   The return type is int: cRoom::dllLoad cuts the value to u8 itself. Also excluded: the value in a second variable, the result
+   in one variable, a second read of the member.
    Next idea: the value returned is another one than the value compared, for example a small inline getter for the skill (the
    header has set_ryuhaNo(u8, u8), whose body is not written yet), or a second read that the compiler joins later. */
-u8 cGame::get_ryuhaNo(u8 no)
+int cGame::get_ryuhaNo(u8 no)
 {
     const u8 ryuhaTbl[22][RYUHA_MAX] = {
         { 0, 1, 2, 3, 4, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },

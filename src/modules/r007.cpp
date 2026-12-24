@@ -71,7 +71,7 @@ void cR007_EV0704::Event_End()
     Scenario->call_Msg(MSG_ATAT_NAVI, 0);
     for (int i = 0; i < r007::BATTERY_NUM; i++)
         pScrSetWork->mdl[MDL_BATTERY + i]->Forced_Hide_Off();
-    r007 *room = (r007 *)Scenario;
+    r007 *room = (r007 *)Scenario.room;
     room->start_Battery();
     room->set_Battery();
     Flg_on(Sys.roomFlag, r007::FLAG_BATTERY);

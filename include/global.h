@@ -204,10 +204,22 @@ struct JOY_WORK
     f32 worldAngle;                  /* 0x50: the same, seen from the camera */
 };
 
+/* What the screen shows of the memory of the GS, as its registers want it. */
+struct capGsDispEnv
+{
+    u64 pmode;    /* 0x00 */
+    u64 smode2;   /* 0x08 */
+    u64 dispfb2;  /* 0x10 */
+    u64 display2; /* 0x18 */
+    u64 bgcolor;  /* 0x20 */
+    u64 dispfb1;  /* 0x28: a second circuit, see MainSetRect() */
+    u64 display1; /* 0x30 */
+};
+
 /* The registers of the GS for the two pictures (Sony's sceGsDBuffDc, changed by Capcom). */
 struct capGsDBuffDc
 {
-    u8 field_0x000[0x70];
+    capGsDispEnv disp[2]; /* 0x000 */
     sceGifTag giftag0;  /* 0x070: a packet for each picture; it ends before the clearing or behind it */
     u8 field_0x080[0x120];
     sceGsRgbaq clear0;  /* 0x1A0: the colour that the picture is cleared with */
@@ -259,6 +271,11 @@ extern SYSTEM_WORK Sys;
 inline void Flg_on(u32 *flag, u32 no) { flag[no >> 5] |= 0x80000000 >> (no & 31); }
 inline void Flg_off(u32 *flag, u32 no) { flag[no >> 5] &= ~(0x80000000 >> (no & 31)); }
 inline int Flg_ck(u32 *flag, u32 no) { return (flag[no >> 5] & (0x80000000 >> (no & 31))) != 0; }
+
+/* Where the random numbers begin. */
+extern int Rnd_base;
+extern int GameRndBase;
+extern f32 GameRndBaseF;
 
 /* 0, 0, 0, 1 */
 extern VEC unitVec;

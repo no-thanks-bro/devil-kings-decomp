@@ -205,7 +205,7 @@ void cEv00D_006::Event_End()
 
 void cEv00D_007::Event_Init()
 {
-    dynamic_cast<r00d *>(Scenario)->BgmReq(BGM_COUPLE, 100, 180);
+    dynamic_cast<r00d *>(Scenario.room)->BgmReq(BGM_COUPLE, 100, 180);
     Flg_on(Sys.roomFlag, r00d::FLAG_AREA_ALL_REQ);
     pEmGroupInfo->setNaviMapEffect(UNIT_MATSU, 0xff);
     pEmGroupInfo->setNaviMapEffect(UNIT_TOSHIIE, 0xff);
@@ -231,7 +231,7 @@ void cEv00D_007::Event_End()
 
 void cEv00D_008::Event_Init()
 {
-    dynamic_cast<r00d *>(Scenario)->BgmReq(BGM_TOSHIIE_ALONE, 100, 180);
+    dynamic_cast<r00d *>(Scenario.room)->BgmReq(BGM_TOSHIIE_ALONE, 100, 180);
     Flg_on(Sys.roomFlag, r00d::FLAG_AREA_ALL_REQ);
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 0);
 }
@@ -244,7 +244,7 @@ void cEv00D_008::Event_End()
 
 void cEv00D_009::Event_Init()
 {
-    dynamic_cast<r00d *>(Scenario)->BgmReq(BGM_LAST, 100, 180);
+    dynamic_cast<r00d *>(Scenario.room)->BgmReq(BGM_LAST, 100, 180);
     Flg_on(Sys.roomFlag, r00d::FLAG_AREA_ALL_REQ);
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 0);
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_MATSU);
@@ -264,7 +264,7 @@ void cEv00D_009::Event_End()
 
 void cEv00D_00A::Event_Init()
 {
-    dynamic_cast<r00d *>(Scenario)->BgmReq(BGM_LAST, 100, 220);
+    dynamic_cast<r00d *>(Scenario.room)->BgmReq(BGM_LAST, 100, 220);
     Flg_on(Sys.roomFlag, r00d::FLAG_AREA_ALL_REQ);
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 0);
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_MATSU);
