@@ -8,7 +8,7 @@ guess. `0` = nothing of its own: a file with only literals or variables (`*_x`, 
 
 cCockpit 10516/90, cCockpitParts 404/5, CockpitParts_Counter? 31092/159, CockpitParts_Event 18936/113, CockpitParts_Info? 17844/62,
 CockpitParts_Map? 14760/93, CockpitParts_Message? 6328/34, CockpitParts_Pause? 10644/38, cPadWarning 2220/11, Cse 628/15, cse_ 1224/15,
-CseDmc 3280/23, eflSifRpc 1084/2, eflSpuMap? 420/5, mlMemMap? 160/3, mlPhd? 1088/5, mlRpcQueue? 644/3, mlSys? 624/8, mlSe? 2668/35, mlTsb? 928/8,
+CseDmc 3280/23, eflSifRpc 1084/2, eflSpuMap? 420/5, emlMemMap? 160/3, emlPhd? 1088/5, emlRpcQueue? 644/3, emlSystem? 624/8, emlSe? 2668/35, emlTsb? 928/8,
 PhdMerge? 1556/3, mc? 15048/60, _model 1144/2, AtariCtrl 13148/33, cADX 6300/41, cADX_x? 0, caplib 3252/38, cBlockRoot 964/8, cCamera 30308/89,
 cCaptureManager 1296/9, cCloth? 6364/4, cComboRewardCtrl 7120/27, cComboRewardItemBox 4260/15, TxtReader_x1? 0, TxtReader_x2? 0, TxtReader_x3? 0,
 cDebug 5212/17, cDLLManager 580/5, cEffCom? 1172/18, cEffEfm? 9976/31, cEffEmi? 2616/9, cEffEsp? 17464/22, cEffLine? 3600/8, cEffPar? 10248/15,
@@ -120,7 +120,8 @@ Files with most repetition inside themselves (bytes saved): cEffSys 10503, cEmBa
 - Where neither the class nor a constructor changes, the file is certain but its first function can be a neighbour: CockpitParts_Event (0x10a6a0),
   CockpitParts_Pause (0x119490), cObj (0x1ba2a8), eprintf (0x1f49e8), hdd (0x1f5588), kdebug (0x1f5f70), libgs (0x1f5f80), multitask (0x1fa588),
   sub_vram (0x20d428), trans (0x212600), YsClip (0x2128a0).
-- Guesses in main's code: mlMemMap to PhdMerge (C files of the sound library), cEffEfm (three classes in one file), cPlMain / cPlSeq (0x1d8b88),
+- Guesses in main's code: the names `eml...` (like `eflSifRpc.c`, whose path is in the file), emlSystem / emlSe (perhaps one file: by the alphabet
+  emlSe would come first), cEffEfm (three classes in one file), cPlMain / cPlSeq (0x1d8b88),
   cPlSeq / cPlSub (0x1d9580), dbTest / em_sub (0x1f4430), sub / sub_draw (0x206870), sub_draw / sub_id (0x209478), sub_id / sub_mori (0x20ad80),
   sub_debug / sub_floor (0x2118c0). A static function or literal that two files would share shows a wrong one: `units.py` prints it.
 - `.data` and `.bss`: a border can be some shared variables off. Every start is a multiple of 8, as the objects need. The tables in `ID`'s `*_data` files are a guess.

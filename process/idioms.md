@@ -23,6 +23,9 @@ Entries that this game proves go under "Devil Kings".
 - [code] a local vector `{0,0,0,0}` lies on the stack and is loaded again for a later copy, ours stays in a register -> the copies are in an inline method
   that takes `const VECTOR &` (Init__7CCseDmc, SetListener)
 - [code] `andi x,v,0xff` where ours has a plain move or nothing -> `u8 x = 0; x |= test ? A : B;` (SeReq3D__7CCseDmc)
+- [flow] `beq` over `b` to the end with `li v0,-1`, ours one `bne` -> an address that is used after the test is computed before it in the source (PhdMerge)
+- [regs] a long function with many registers changed: one variable per role for the whole function (`in_progs`), and the counters `= 0` before
+  the first store of the block; a sum in two steps with a variable for the first (PhdMerge). Combine such ideas in one `--variants` file, one alone looks worse
 - [regs] two stores to a local struct in swapped order -> swap the two statements; the scheduler turns two equal ones round (flSifRpcInit)
 
 ## referent
