@@ -209,3 +209,9 @@ Forms that other players can use:
 - Its styles 1, 2, 4, 5 and the super combo begin with `int step = 1; rno2 = step; attackStep = step; plPadInputClear(); set_wepAtkAdj(..)`. Two ways to the same `rno2++`: `if (--timer > 0) { if (timer2 == 0) rno2++; else timer2 = 0; } else rno2++;`.
 - `VEC v = {0.0f, 15.0f, x, 1.0f}` with a variable in it goes through a copy (`lq`, `sq`); without the copy in the game: four assignments. `f32 frame` between `get_PlId()` and its test stands in the slot of the branch: `int id = get_PlId(); f32 frame = ..; if (id == ..)`.
 - `PLFLG_200` and `armorNum` of cPl: the next blows do nothing; cPl10 and cPl11 set them in style 4. The style cannot be used again while some are left (`plRyuhaOkCk`).
+
+## cPl08: the last two marks
+
+- `r1_l2Attack` (unused `motNo`): without it the table of `gcse` is 91 and needs 2 to 17 register numbers more in front of the first copy with at most 1 instruction more, or 19 to 34 with 2 to 5 more.
+  `getMotionPtr()` and `getSequencePtr()` give 4 with 2. About 25 forms tried. Its twin `r1_Attack_ryuha2` matches with these two alone.
+- `r1_Attack_ryuha5` (unused `cnt`): `frameCnt` stays in its register only when something stands behind `if (throwSeCnt == 3) { }`; excluded: `switch`, `else { }`, `++` in the test, an inline for the sound, `tobiNo` moved behind it.

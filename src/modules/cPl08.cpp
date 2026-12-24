@@ -828,7 +828,7 @@ void cPl08::r1_Attack_ryuha2()
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_08;
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_RYUHA2, NULL, 0, sequencePtr, MOT_RYUHA2, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+        motion.setMotion(getMotionPtr(), MOT_RYUHA2, NULL, 0, getSequencePtr(), MOT_RYUHA2, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         attackStep = 1;
         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_SNOWBALL, this, 8);
@@ -838,9 +838,6 @@ void cPl08::r1_Attack_ryuha2()
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
-            /* FAKE: nothing uses these two, they only change registers */
-            u32 seq = motion.getSeqFlag(MOTION_HALF_0);
-            int motNo = motion.getMotionNo(MOTION_HALF_0);
         }
         if (motFramePassCheck(29.0f) == 1) {
             TOBI_ATTACK_DATA data;

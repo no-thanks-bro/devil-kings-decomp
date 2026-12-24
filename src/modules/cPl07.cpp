@@ -1382,6 +1382,12 @@ void cPl07::r1_spCombo()
     }
 }
 
+/* One of these flags is set. */
+static inline bool isEmflg(cEnemy *em, u32 flag)
+{
+    return (em->emflg & flag) != 0;
+}
+
 /* Looks for the enemies in front, the nearest first, and for a place where an arrow without one of them comes down.
    Returns how many it has found. */
 int cPl07::setHomingData(cEnemy **list, MTX target, u16 num)
@@ -1401,15 +1407,14 @@ int cPl07::setHomingData(cEnemy **list, MTX target, u16 num)
     for (u16 i = 0; i < num; i++)
         list[i] = NULL;
     for (cEnemyHuman *em = EmCtrl.emArrayMoveBegin(); em; em = em->next) {
-        if (em->emflg & EMFLG_DIE_EVENT)
+        if (isEmflg(em, EMFLG_DIE_EVENT))
             continue;
-        if (em->emflg & EMFLG_FRIEND)
+        if (isEmflg(em, EMFLG_FRIEND))
             continue;
-        if (em->emflg & EMFLG_NO_DEVIL)
+        if (isEmflg(em, EMFLG_NO_DEVIL))
             continue;
-        if (em->emflg & (EMFLG_EVENT | EMFLG_DIE_EVENT))
+        if (isEmflg(em, EMFLG_EVENT | EMFLG_DIE_EVENT))
             continue;
-        int type = em->getEmType(); /* FAKE: nothing uses it (nor type2 below), they only change places on the stack */
         if (!Dest_ck(pos, ang[1], em->pos, PI / 4.0f))
             continue;
         if (!(em->emflgOld & EMFLG_ON_MAT_KEEP))
@@ -1420,7 +1425,6 @@ int cPl07::setHomingData(cEnemy **list, MTX target, u16 num)
         if (length > 250.0f)
             continue;
         for (u16 i = 0; i < num; i++) {
-            int type2 = em->getEmType();
             if (list[i] == NULL || length <= dist[i]) {
                 for (u16 j = num - 1; j > i; j--) {
                     list[j] = list[j - 1];

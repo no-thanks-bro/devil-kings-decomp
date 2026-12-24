@@ -11,6 +11,8 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [regs] an unused variable makes registers or places on the stack right (table of `gcse`) -> calculate the window with `gcse.py` (size of the table, shift of the registers), then take the real getters that give it: `setMotion(getMotionPtr(), .., getSequencePtr(), ..)`
+  +2 instructions, +4 registers (r1_Attack_ryuha2__5cPl08); a test of a flag through an inline that returns `(flag & x) != 0` +1 instruction each, `return flag & x;` none (setHomingData__5cPl07); `u8`/`u16`/`int` getter +1, +1 to 2; `motion.getX(half)` +0, +10.
 - [data] a complete file has its global variables at exchanged places in `.bss` though they are defined in the right order -> the order is that of the first `extern`: put the header into the game's order (`*_tick`, main.h).
 - [flow] two arms share only their last `sq`, `b` with the `lq` in its slot, while ours stores in both arms -> the statement behind the outer `if` stands at the end of both of its arms: the inner arms then end in front
   of code, where one equal instruction is enough to join them, in front of a jump it takes two (Oba_set_pos__4cOba)
