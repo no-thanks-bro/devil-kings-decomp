@@ -9,3 +9,5 @@
   of its own behind the pointers (as an initialiser it gives another order).
 - The movers are written out again and again in the game, no helper: 4 to 8 blocks (`spdMul`, the fall, `followTime` with `EFF_CORE_PARENT`) in each.
 - `cEFF_ESP`, `cEFF_LINE`, `cEFF_PAR`: `xxxSet()`, `xxxDel()`, `xxxDisp()`, `animation()`, `init_common()`, `move_pos()` have their near copies here.
+- All 22 drafts of `process/parked/` were compiled against main 51cf5de (24 December 2026): none matches, all values are as in their heads. Nothing new was tried on the three `srp_` functions yet.
+  First: compare `srp_3d_draw` (matches) with its `_tnd` twin in front of the first loop; then "needs half the priority" of `process/idioms.md` for `i` / `link`; then `lreg.py` again (register findings from before that day were measured with `-O1`).
