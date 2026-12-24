@@ -31,7 +31,8 @@ public:
     u8 field_0x40[0xC0];  /* 0x040 */
     VEC pos;              /* 0x100 */
     VEC ang;              /* 0x110 */
-    u8 field_0x120[0x20]; /* 0x120 */
+    VEC scale;            /* 0x120 */
+    u8 field_0x130[0x10]; /* 0x130 */
     VEC field_0x140;      /* 0x140 ? */
     VEC field_0x150;      /* 0x150 ? */
     VEC field_0x160;      /* 0x160 ? */

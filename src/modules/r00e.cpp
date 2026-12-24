@@ -547,23 +547,23 @@ void r00e::eff_reset(u32 no)
 void r00e::HagurumaInit()
 {
     bigGearAtk.range = 18.0f;
-    bigGearAtk.height = 0.0f;
-    bigGearAtk.field_0x0a = 0;
-    bigGearAtk.field_0x10 = 2;
+    bigGearAtk.power = 0.0f;
+    bigGearAtk.gauge = 0;
+    bigGearAtk.kind = ATK_CK_WORK::ATK_KIND_2;
     bigGearAtk.flag = 0;
-    bigGearAtk.field_0x09 = 19;
-    bigGearAtk.field_0x08 = 0;
-    bigGearAtk.field_0x34 = 5;
-    bigGearAtk.field_0x35 = 28;
-    smallGearAtk.field_0x10 = 2;
+    bigGearAtk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+    bigGearAtk.no = 0;
+    bigGearAtk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+    bigGearAtk.se = ATK_CK_WORK::ATK_SE_GEAR;
+    smallGearAtk.kind = ATK_CK_WORK::ATK_KIND_2;
     smallGearAtk.range = 13.0f;
-    smallGearAtk.height = 0.0f;
-    smallGearAtk.field_0x0a = 0;
+    smallGearAtk.power = 0.0f;
+    smallGearAtk.gauge = 0;
     smallGearAtk.flag = 0;
-    smallGearAtk.field_0x09 = 19;
-    smallGearAtk.field_0x08 = 0;
-    smallGearAtk.field_0x34 = 5;
-    smallGearAtk.field_0x35 = 27;
+    smallGearAtk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+    smallGearAtk.no = 0;
+    smallGearAtk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+    smallGearAtk.se = ATK_CK_WORK::ATK_SE_SMALL_GEAR;
     bigGearSpeedMax = 0.25f;
     bigGearSpeedMin = 0.0f;
     bigGearAccel = 0.0f;
@@ -700,10 +700,10 @@ void r00e::SEMove()
     waterSeCount = now;
 }
 
-void r00e::Haguruma_atk_set(f32 *pos, ATK_CK_WORK *work, f32 height)
+void r00e::Haguruma_atk_set(f32 *pos, ATK_CK_WORK *work, f32 power)
 {
-    work->height = height;
+    work->power = power;
     work->flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
-    work->field_0x0a = 0;
+    work->gauge = 0;
     Attack_ck_no_enemy(pos, *work);
 }

@@ -1,28 +1,259 @@
 #ifndef CENEMYHUMAN_H
 #define CENEMYHUMAN_H
 
+#include "cOba.h"
 #include "cEnemy.h"
+#include "cEmGroupInfo.h"
+#include "em_sub.h"
 
-/* cEnemyHuman::emflg2 */
-enum EM_FLAG2
+class cAtmPoly;
+class cEm35;
+
+/* cEnemyHuman::emBaseFlg */
+enum EMBASE_FLG
 {
-    EMFLG2_CLIP = 0x4000000 /* the camera does not see it */
+    EMBASEFLG_TARGET_PL = 0x1,      /* its target is the player */
+    EMBASEFLG_ATTR_EFF = 0x20,      /* fire, ice... is on it (attrEff) */
+    EMBASEFLG_ON_MAT_100 = 0x100,   /* GUESS: it cannot move, something holds it */
+    EMBASEFLG_800 = 0x800,          /* GUESS: ice stops it */
+    EMBASEFLG_PL_OKKAKE = 0x4000,   /* it runs after the player, however far away */
+    EMBASEFLG_STAY = 0x10000,       /* GUESS: it does not go for a target, but to its own place */
+    EMBASEFLG_ROOT = 0x20000,       /* on the way along the points of the stage */
+    EMBASEFLG_EVENT_ROOT = 0x100000, /* it follows the way of its unit */
+    EMBASEFLG_CLIP = 0x4000000,     /* the camera does not see it */
+    EMBASEFLG_YUKIDAMA = 0x10000000, /* it sticks to a snowball */
+    EMBASEFLG_SUITORI = 0x20000000, /* it is held by one that sucks its life out */
+    EMBASEFLG_ON_MAT = 0x40000000   /* one of the two */
 };
 
+/* What the file of the enemies says about each kind. */
+struct EM_EXT
+{
+    u8 field_0x00[0x8];
+    f32 field_0x08; /* 0x08 */
+    u8 field_0x0c[0x8];
+    f32 field_0x14; /* 0x14 */
+    f32 searchDist; /* 0x18: how far it sees */
+    f32 battleDist; /* 0x1C: how near it goes in battle */
+    u8 field_0x20[0x14];
+};
+
+/* Everything that walks: soldiers, generals, horses, the player. */
 class cEnemyHuman : public cEnemy
 {
 public:
-    cEnemyHuman();
-    virtual ~cEnemyHuman();
+    enum
+    {
+        GROUP_MEMBER_MAX = 4
+    };
 
+    cEnemyHuman()
+    {
+        groupManager = NULL;
+        field_0x758 = 0;
+        camDist = 0.0f;
+        onMatFlag = NULL;
+        nameId = -1;
+        allClearGroupMemberPtr();
+    }
+    virtual ~cEnemyHuman() {}
+    /* The height of the ground under it; floorFlag says what the ground is. */
+    f32 getPosY(u32 kind)
+    {
+        VEC end;
+        VEC start;
+        u32 hit;
+
+        copyVec(end, pos);
+        copyVec(start, pos);
+        start[1] += 30.0f;
+        end[1] -= 1000.0f;
+        u32 *poly = cAD.HitCheckPointerSave(hit, start, end, kind, 0, hitPoly, 0, NULL, NULL);
+        f32 y;
+        if (hit == 0) {
+            y = POS_Y_NONE;
+        } else {
+            cAD.getKoten(poly, 0, start);
+            cAD.getFlag(poly, 0, floorFlag);
+            y = start[1];
+        }
+        return y;
+    }
+    virtual void Dm_ck() {}
+    virtual void r0_init() {}
+    virtual void r0_move() {}
+    int getRoot(f32 *out, f32 *from, f32 *to, u8 blockNo);
+    int SetTarget_Captain(f32 *out, f32 *from, f32 *to);
+    int SetTarget_Member(f32 *out, f32 *to);
+    int SearchRoot(f32 *to);
+    void plus_randam_pos(f32 *p);
+    void Search_EventRoot();
+    virtual void Search_Target();
+    int emSearchBlockCk(f32 *p, int range);
+    void EH_call_Timing_SE(u32 bankNo, u32 no, f32 *p, u32 interval);
+    void changeGroupManager();
+    void setGroupManagerPtr_2(cEnemyHuman *em);
+    void allClearGroupMemberPtr();
+    cEnemyHuman *getGroupMemberPtr();
+    cEnemyHuman *getGroupMemberPtr(s8 no);
+    void setGroupMemberPtr(cEnemyHuman *em);
+    void ckCamDist();
+    void gamanDm();
+    void zokusei_mark_eff_call();
+    void zokusei_mark_eff_move();
+    void umaMaeProc();
+    void yukidamaEndSet();
+    void yukidamaStartSet();
+    void suitoriEndSet();
+    void suitoriStartSet();
+    void umaAtoProc();
+    virtual void kageDispSet(u8 on);
+    void groupSetPlOkkake();
+    void addDarkHitHP(int add);
+    void setOnMat(cObj *obj, u32 partsNo, f32 *p, f32 *angle, u8 *flag);
+    void setYukidama(cObj *obj, u32 partsNo, u8 *flag);
+    int setSuitori(cObj *obj, u32 partsNo, u8 *flag);
+    f32 get_Vu0LengthAB(f32 *a, f32 *b);
+    virtual void moveBasaraUpTimer();
+    EM_EXT *getEmExt() { return emExt; }
+    void setBattleDist(f32 a) { battleDist = a; }
+    u32 *getEmBaseFlg() { return &emBaseFlg; }
+    u32 *getEmBaseFlg2() { return &emBaseFlg2; }
+    u32 *getEmBaseFlg2Old() { return &emBaseFlg2Old; }
+    void setItemTblNo(u8 no) { itemTblNo = no; }
+    int getEmBlockNo() const { return emBlockNo; }
+    int getEmBlockNoOld() const { return emBlockNoOld; }
+    void setEmBlockNo(int no)
+    {
+        emBlockNoOld = emBlockNo;
+        emBlockNo = no;
+    }
+    void set_vsync_count(u32 a) { vsyncCount = a; }
+    u32 get_vsync_count() { return vsyncCount; }
+    cEnemyHuman *getGroupManagerPtr() { return groupManager; }
+    void setGroupManagerPtr(cEnemyHuman *em) { groupManager = em; }
+    cEmGroupInfo::EM_GROUP_INFO *get_Group() { return group; }
+    void set_Group(cEmGroupInfo::EM_GROUP_INFO *a) { group = a; }
+    void setNameId(s16 no) { nameId = no; }
+    s16 getNameId() { return nameId; }
+    void em_Hide_On() { hide = 1; }
+    void em_Hide_Off() { hide = 0; }
+    void em_Hide_OldSet() { hideOld = hide; }
+    bool check_em_Hide() { return hide != 0; }
+    bool check_em_Hide_Old() { return hideOld != 0; }
+    /* It fights harder for time frames. */
+    void setKyoukou(int time)
+    {
+        kyoukouTime = time;
+        if (time > 0)
+            kyoukou = 1;
+    }
+    u8 ckKyoukou() { return kyoukou; }
+    void moveKyoukou()
+    {
+        if (kyoukouTime > 0) {
+            kyoukouTime--;
+            if (kyoukouTime > 0)
+                return;
+        }
+        kyoukou = 0;
+    }
+    u8 getLifeBarType() { return lifeBarType; }
+    void setLifeBarType(u8 a) { lifeBarType = a; }
+    virtual void setScrSetTimeMax(s16) {}
+    void setDrawTime(s8 a) { drawTime = a; }
+    s8 getDrawTime() { return drawTime; }
+    void moveDrawTime()
+    {
+        if (drawTime > 0)
+            drawTime--;
+    }
+    f32 get_Height() { return height; }
     void setMoveArea(u8 no) { moveArea = no; }
     u8 getMoveArea() { return moveArea; }
+    virtual u8 isGetting() { return getting; }
+    virtual void hit_mark_eff_call();
+    u16 getBasaraUpKeizokuTime() { return basaraUpKeizokuTime; }
+    s16 getDevilTimer() { return devilTimer; }
 
-    u8 field_0x640[0x94];
-    u32 emflg2; /* 0x6D4: EM_FLAG2 */
-    u8 field_0x6d8[0x5D];
-    u8 moveArea; /* 0x735: where it may walk */
-    u8 field_0x736[0x7A];
+    VEC groupOfs;             /* 0x640: its place in the group, seen from the leader */
+    VEC basePos;              /* 0x650: the place that it goes to or guards */
+    VEC movePos;              /* 0x660: the next point on the way */
+    VEC targetPos;            /* 0x670 */
+    cOba oba;                 /* 0x680 */
+    int emBlockNo;            /* 0x6C0 */
+    int emBlockNoOld;         /* 0x6C4 */
+    f32 targetDist;           /* 0x6C8 */
+    cEnemyHuman *target;      /* 0x6CC: the nearest one of the other side */
+    int baseBlockNo;          /* 0x6D0: the block of basePos */
+    u32 emBaseFlg;            /* 0x6D4: EMBASE_FLG */
+    u32 emBaseFlg2;           /* 0x6D8 */
+    u32 emBaseFlg2Old;        /* 0x6DC */
+    u8 rootBlockNo;           /* 0x6E0: in which block it is on its way */
+    u8 field_0x6e1;           /* 0x6E1 */
+    u8 field_0x6e2;           /* 0x6E2 */
+    u8 targetOn;              /* 0x6E3: it has a target */
+    s16 targetTime;           /* 0x6E4: GUESS: how long it still thinks of a target that was not the player */
+    u8 field_0x6e6[0x2];
+    EM_EXT *emExt;            /* 0x6E8 */
+    f32 battleDist;           /* 0x6EC */
+    f32 searchDist;           /* 0x6F0 */
+    u8 itemTblNo;             /* 0x6F4 */
+    u8 field_0x6f5;           /* 0x6F5 */
+    u8 field_0x6f6;           /* 0x6F6 */
+    u8 field_0x6f7;           /* 0x6F7 */
+    f32 camDist;              /* 0x6F8 */
+    cEm35 *uma;               /* 0x6FC: the horse it sits on */
+    cEnemyHuman *next;        /* 0x700: list of cEmCtrl::emArrayMovePushBack */
+    cEnemyHuman *prev;        /* 0x704 */
+    cAtmPoly *hitPoly[2];     /* 0x708: where the ground was found last */
+    u8 field_0x710[0xC];
+    s16 devilTimer;           /* 0x71C */
+    u8 field_0x71e[0x2];
+    u32 vsyncCount;           /* 0x720: when it made its last sound */
+    f32 gamanAng;             /* 0x724: how far a part still swings after a blow that it bears */
+    u8 gamanPartsNo;          /* 0x728 */
+    s8 drawTime;              /* 0x729 */
+    u8 hide;                  /* 0x72A */
+    u8 hideOld;               /* 0x72B */
+    u8 *onMatFlag;            /* 0x72C: a flag of what it sticks to */
+    cObj *onMatObj;           /* 0x730: what it sticks to */
+    u8 onMatPartsNo;          /* 0x734 */
+    u8 moveArea;              /* 0x735: where it may walk */
+    u8 getting;               /* 0x736: somebody gets on it */
+    u8 field_0x737[0x1];
+    u16 field_0x738;          /* 0x738 */
+    s16 field_0x73a;          /* 0x73A */
+    s16 attrEffTime;          /* 0x73C: how long the fire, ice... stays */
+    u8 lifeBarType;           /* 0x73E */
+    u8 kyoukou;               /* 0x73F: it fights harder */
+    s16 kyoukouTime;          /* 0x740 */
+    u16 basaraUpKeizokuTime;  /* 0x742: how long it has been getting stronger */
+    cEnemyHuman *groupManager; /* 0x744: the leader of its group; NULL for the leader */
+    cEnemyHuman *groupMember[GROUP_MEMBER_MAX]; /* 0x748 */
+    u8 field_0x758;           /* 0x758 */
+    u8 field_0x759;           /* 0x759 */
+    s16 nameId;               /* 0x75A: -1 = a soldier without a name */
+    f32 field_0x75c;          /* 0x75C */
+    VEC field_0x760;          /* 0x760 */
+    f32 field_0x770;          /* 0x770 */
+    f32 field_0x774;          /* 0x774 */
+    f32 field_0x778;          /* 0x778 */
+    f32 field_0x77c;          /* 0x77C */
+    f32 field_0x780;          /* 0x780 */
+    f32 height;               /* 0x784 */
+    u32 floorFlag;            /* 0x788: what kind of ground it stands on */
+    u32 field_0x78c;          /* 0x78C */
+    u8 field_0x790[0x2];
+    s16 dieTime;              /* 0x792: frames since it has no life left */
+    s16 field_0x794;          /* 0x794 */
+    u16 field_0x796;          /* 0x796 */
+    s16 field_0x798;          /* 0x798 */
+    u16 field_0x79a;          /* 0x79A */
+    s8 field_0x79c;           /* 0x79C */
+    u8 field_0x79d[0x3];
+    cEmGroupInfo::EM_GROUP_INFO *group; /* 0x7A0 */
+    u8 field_0x7a4[0xC];
 };
 
 #endif

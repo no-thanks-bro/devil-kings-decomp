@@ -12,6 +12,8 @@ public:
     enum EFF_KIND
     {
         EFF_KIND_0 = 0,
+        EFF_KIND_3 = 3, /* goes with a part of obj */
+        EFF_KIND_6 = 6, /* GUESS: the same, once */
         EFF_KIND_180 = 180
     };
     int getWorkSize();

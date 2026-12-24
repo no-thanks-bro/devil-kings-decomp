@@ -23,6 +23,9 @@ f32 capVu0Length(f32 *v);
 f32 capVu0SquareMag(f32 *v);
 /* The distance of two points. */
 f32 capVu0LengthAB(f32 *a, f32 *b);
+/* These leave the fourth value alone. */
+void capVu0UnitVector(f32 *out);
+void capVu0AddVectorXYZ(f32 *out, f32 *a, f32 *b);
 void capVu0SubVectorXYZ(f32 *out, f32 *a, f32 *b);
 void capVu0MulMatrix2(f32 (*out)[4], f32 (*a)[4], f32 (*b)[4]);
 f32 capVu0Sin(f32 angle);

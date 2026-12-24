@@ -356,7 +356,7 @@ void r007::fire_mekura(FIRE_CTRL_W *w)
             break;
         case FIRE_VOLLEY_SHOT: {
             FIRE_TBL *tbl = w->tbl;
-            u32 bankNo = EmCtrl.seBankNo2;
+            u32 bankNo = EmCtrl.dmSeBankNo;
 
             SndSE.seReq3D(bankNo, 210, pPl->getWMat2()[3], 0, 0, 0, 0);
             u8 no;

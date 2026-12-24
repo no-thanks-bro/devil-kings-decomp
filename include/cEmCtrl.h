@@ -2,6 +2,7 @@
 #define CEMCTRL_H
 
 #include "cEnemy.h"
+#include "cEmGroupInfo.h"
 #include "cMemory.h"
 #include "cListCtrl.h"
 #include "cObj.h"
@@ -107,7 +108,7 @@ public:
     void umaRide(u32 emId, u32 umaId);
     void umaOri(u32 emId, u32 umaId);
     void Em_array_init();
-    cEnemyHuman *getYarareWork();
+    cYarare *getYarareWork();
     void freeYarareWork(cYarare *);
     cEmCtrl *getObaSub();
     void freeObaSubWork(OBA_SUB *);
@@ -149,7 +150,7 @@ public:
     int getBlockNo(f32 *pos);
     int em_clip_ck(cEnemyHuman *);
     void call_Attack_SE(f32 *, eEmId);
-    int call_DmCheck_SE(f32 *, u32, u32, u8);
+    int call_DmCheck_SE(f32 *pos, u32 bankNo, u32 no, u8 a);
     void call_Guard_SE(f32 *, u32, u32);
     void countdown_SE_Count();
     int setWepIdData(u16 *, u32, u8, u8, u8);
@@ -204,7 +205,7 @@ public:
     cEmCtrl *field_0x04;                 /* 0x004 */
     cEmCtrl *field_0x08;                 /* 0x008 */
     int field_0x0c;                      /* 0x00C */
-    cRoot field_0x10;                    /* 0x010 */
+    cRoot root;                          /* 0x010 */
     void *rootFile;                      /* 0x138: the paths of the stage */
     f32 field_0x13c;                     /* 0x13C ? */
     u8 field_0x140[0x4];                 /* 0x140 */
@@ -251,13 +252,12 @@ public:
     u8 field_0xbe8[168];                 /* 0xBE8 ?: 14 of 0xc bytes, int first in each */
     u8 field_0xc90[0x4];                 /* 0xC90 */
     u8 field_0xc94;                      /* 0xC94 */
-    u8 field_0xc95;                      /* 0xC95 */
+    u8 comboItemOn;                      /* 0xC95: an item for a combo was given in this frame */
     u8 field_0xc96[0x2];                 /* 0xC96 */
     cPl *field_0xc98[10];                /* 0xC98 ? */
     int field_0xcc0;                     /* 0xCC0 */
-    void *field_0xcc4;                   /* 0xCC4 ? */
-    void *field_0xcc8[9];                /* 0xCC8 */
-    int field_0xcec;                     /* 0xCEC */
+    cEmGroupInfo::EM_GROUP_INFO *actGroup[10]; /* 0xCC4: the groups whose models are in memory */
+    u32 actGroupNum;                     /* 0xCEC */
     int field_0xcf0;                     /* 0xCF0 */
     int field_0xcf4;                     /* 0xCF4 ? */
     u16 field_0xcf8;                     /* 0xCF8 */
@@ -266,7 +266,7 @@ public:
     u8 field_0xcfc[96];                  /* 0xCFC ?: 8 of 0xc bytes, int first in each */
     int field_0xd5c;                     /* 0xD5C ? */
     u8 field_0xd60[0x8];                 /* 0xD60 */
-    int field_0xd68;                     /* 0xD68 */
+    int searchTurn;                      /* 0xD68: 0 to 7: whose turn it is to look for a target */
     cListCtrl<EM_MOVEING> field_0xd6c;   /* 0xD6C */
     int field_0xd7c;                     /* 0xD7C */
     int field_0xd80;                     /* 0xD80 */
@@ -284,7 +284,7 @@ public:
     int field_0xdb0;                     /* 0xDB0 */
     int field_0xdb4;                     /* 0xDB4 */
     int field_0xdb8;                     /* 0xDB8 */
-    int field_0xdbc;                     /* 0xDBC */
+    u32 comboItemNum;                    /* 0xDBC: how often there was an item for 400 blows */
     u16 field_0xdc0;                     /* 0xDC0 */
     u16 field_0xdc2;                     /* 0xDC2 */
     s16 field_0xdc4;                     /* 0xDC4 ? */
@@ -299,7 +299,7 @@ public:
     void *field_0xf88;                   /* 0xF88 */
     int field_0xf8c;                     /* 0xF8C */
     u32 seBankNo;                        /* 0xF90 */
-    u32 seBankNo2;                       /* 0xF94 */
+    u32 dmSeBankNo;                      /* 0xF94: the sounds of blows */
     s8 field_0xf98;                      /* 0xF98 ? */
     s8 field_0xf99;                      /* 0xF99 ? */
     s8 field_0xf9a;                      /* 0xF9A ? */
@@ -333,7 +333,7 @@ public:
     int field_0x105c;                    /* 0x105C */
     int field_0x1060;                    /* 0x1060 */
     u8 field_0x1064[0x4];                /* 0x1064 */
-    u8 field_0x1068;                     /* 0x1068 */
+    u8 criticalRate;                     /* 0x1068: in percent */
     u8 field_0x1069;                     /* 0x1069 */
     s8 field_0x106a;                     /* 0x106A */
     u8 field_0x106b;                     /* 0x106B */
@@ -344,7 +344,7 @@ public:
     _PLAYER_PARAM *field_0x1074;         /* 0x1074 ? */
     int field_0x1078[28];                /* 0x1078 ? */
     int field_0x10e8;                    /* 0x10E8 ? */
-    f32 field_0x10ec;                    /* 0x10EC */
+    f32 criticalDmRate;                  /* 0x10EC */
     int field_0x10f0;                    /* 0x10F0 */
     cObj *field_0x10f4[100];             /* 0x10F4 ? */
     int field_0x1284;                    /* 0x1284 */

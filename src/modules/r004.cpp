@@ -297,23 +297,23 @@ void r004::r_Initialize()
     effect_sys.par_set(127, 0, 0);
     stageSeCount = 0;
     bigGearAtk.range = 25.0f;
-    bigGearAtk.height = 0.0f;
-    bigGearAtk.field_0x0a = 0;
+    bigGearAtk.power = 0.0f;
+    bigGearAtk.gauge = 0;
     bigGearAtk.flag = 0;
-    bigGearAtk.field_0x10 = 2;
-    bigGearAtk.field_0x09 = 19;
-    bigGearAtk.field_0x08 = 0;
-    bigGearAtk.field_0x34 = 5;
-    bigGearAtk.field_0x35 = 28;
+    bigGearAtk.kind = ATK_CK_WORK::ATK_KIND_2;
+    bigGearAtk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+    bigGearAtk.no = 0;
+    bigGearAtk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+    bigGearAtk.se = ATK_CK_WORK::ATK_SE_GEAR;
     smallGearAtk.range = 20.0f;
-    smallGearAtk.height = 0.0f;
-    smallGearAtk.field_0x0a = 0;
+    smallGearAtk.power = 0.0f;
+    smallGearAtk.gauge = 0;
     smallGearAtk.flag = 0;
-    smallGearAtk.field_0x10 = 2;
-    smallGearAtk.field_0x09 = 19;
-    smallGearAtk.field_0x08 = 0;
-    smallGearAtk.field_0x34 = 5;
-    smallGearAtk.field_0x35 = 27;
+    smallGearAtk.kind = ATK_CK_WORK::ATK_KIND_2;
+    smallGearAtk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+    smallGearAtk.no = 0;
+    smallGearAtk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+    smallGearAtk.se = ATK_CK_WORK::ATK_SE_SMALL_GEAR;
     bigGearSpeedMax = 0.5f;
     bigGearSpeedMin = -0.5f;
     bigGearAccel = 0.03f;
@@ -605,11 +605,11 @@ void r004::HagurumaSEMove()
     smallGearSeCount = count;
 }
 
-void r004::Haguruma_atk_set(f32 *pos, ATK_CK_WORK *work, f32 height)
+void r004::Haguruma_atk_set(f32 *pos, ATK_CK_WORK *work, f32 power)
 {
-    work->height = height;
+    work->power = power;
     work->flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
-    work->field_0x0a = 0;
+    work->gauge = 0;
     Attack_ck_no_enemy(pos, *work);
 }
 

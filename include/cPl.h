@@ -32,12 +32,18 @@ public:
         ATTACK_POS_SCALE_TYPE_0
     };
 
+    virtual ~cPl();
     void plCameraReq(u32 no, u8 kind);
+    void addComboCounter(u32 num, u32 kind, u32 basaraUp);
+    u32 get_addComboCounter();
+    void hpAddDarkWepHit(int add);
 
     u32 plStatus;       /* 0x7B0: PL_STATUS */
     u8 field_0x7b4[0x4];
     u32 plFlag;         /* 0x7B8 */
-    u8 field_0x7bc[0xD7C];
+    u8 field_0x7bc[0xD68];
+    u32 comboCounter;   /* 0x1524 */
+    u8 field_0x1528[0x10];
     u32 emDieCounter;   /* 0x1538: how many enemies the player has beaten */
     u32 preEmDieCounter; /* 0x153C: the same in the last frame */
 };

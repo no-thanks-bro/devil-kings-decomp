@@ -96,7 +96,7 @@ public:
     int getPointFromBlockJump(u8, RootPoint *, u8 *);
     int getPointFromNearPos(RootPoint *, f32 *, u8 *);
     int getLink(u8, u8, RootLink *);
-    int getBlockDirection(u8, u8);
+    u8 getBlockDirection(u8, u8);
     void getBlockDirection(f32 *, f32 *); /* return type ? */
     void getRootBlock(u8 &, u8, u8);
 
@@ -118,9 +118,9 @@ public:
     u8 field_0x34[0xC];       /* 0x034 */
     int field_0x40;           /* 0x040 ? */
     u8 field_0x44[0xDE];      /* 0x044 */
-    u8 field_0x122;           /* 0x122 */
+    u8 blockNumX;             /* 0x122: how many blocks lie side by side */
     u8 field_0x123;           /* 0x123 ? */
-    f32 field_0x124;          /* 0x124 */
+    f32 blockSize;            /* 0x124 */
     /* size 0x128 or more */
 };
 

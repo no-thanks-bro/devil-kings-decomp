@@ -48,7 +48,7 @@ void cEv006_TADAKATU_MOVE_0C::Event_End()
 {
     cEmGroupInfo::EM_GROUP_INFO *group = pEmGroupInfo->getEmGroupInfo_Unique_em_id(EM_TADAKATU);
 
-    if ((m_pTadakatu->em->emflg2 & EMFLG2_CLIP) && group->state == cEmGroupInfo::GROUP_ACT) {
+    if ((m_pTadakatu->em->emBaseFlg & EMBASEFLG_CLIP) && group->state == cEmGroupInfo::GROUP_ACT) {
         VEC camera;
 
         group->pos[0] = 2268.0f;
@@ -77,7 +77,7 @@ void cEv006_TADAKATU_MOVE_0D::Event_End()
 {
     cEmGroupInfo::EM_GROUP_INFO *group = pEmGroupInfo->getEmGroupInfo_Unique_em_id(EM_TADAKATU);
 
-    if ((m_pTadakatu->em->emflg2 & EMFLG2_CLIP) && group->state == cEmGroupInfo::GROUP_ACT) {
+    if ((m_pTadakatu->em->emBaseFlg & EMBASEFLG_CLIP) && group->state == cEmGroupInfo::GROUP_ACT) {
         VEC camera;
 
         group->pos[0] = 3102.0f;

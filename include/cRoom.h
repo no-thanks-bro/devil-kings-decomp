@@ -15,7 +15,9 @@ public:
 
     u8 field_0x000[0x548];
     int gameFrameCnt; /* 0x548 */
-    u8 field_0x54c[0x34];
+    u8 field_0x54c[0x4];
+    u32 frameCnt;       /* 0x550 */
+    u8 field_0x554[0x2C];
     cCockpit *pCockpit; /* 0x580 */
     u8 field_0x584[0x18];
     u32 stageBankNo;    /* 0x59C: the sounds of the stage */

@@ -8,11 +8,11 @@
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cMotion2.h"
+#include "Damage.h"
+#include "cYarare.h"
 #include "vec.h"
 
-struct CLOTH_INFO;
 class cEnemyHuman;
-class cYarare;
 
 enum eEmId
 {
@@ -23,10 +23,56 @@ enum eEmId
 /* cEnemy::emflg */
 enum EM_FLAG
 {
+    EMFLG_PL = 0x3,                /* the player (one bit for each of two) */
+    EMFLG_2P = 0x2,                /* GUESS */
+    EMFLG_FRIEND = 0x4,            /* on the player's side, the player too */
+    EMFLG_ENEMY = 0x8,
+    EMFLG_HAJIKI = 0x40,           /* its blow was turned away */
     EMFLG_EVENT = 0x80,            /* GUESS: an event has it, it takes no damage */
-    EMFLG_DIE_EVENT = 0x100,       /* GUESS: its last scene runs */
+    EMFLG_DIE_EVENT = 0x100,       /* it has no life left (setEmDie) */
     EMFLG_DIE = 0x2000,
-    EMFLG_EVENT_WAIT = 0x1000000   /* GUESS: its event is still to come */
+    EMFLG_ON_MAT_KEEP = 0x8000,    /* what it sticks to still holds it in this frame */
+    EMFLG_ON_MAT = 0x10000,        /* it sticks to something (cEnemyHuman::setOnMat) */
+    EMFLG_EMPL = 0x40000,          /* one of the characters that the player can be too */
+    EMFLG_EMPL_2 = 0x80000,        /* GUESS: the same on the other side */
+    EMFLG_EVENT_WAIT = 0x1000000,  /* GUESS: its event is still to come */
+    EMFLG_CAMERA_ALPHA_OUT = 0x4000000 /* it fades away in front of the camera */
+};
+
+/* cEnemy::emType */
+enum EM_TYPE
+{
+    EM_TYPE_24 = 24 /* GUESS: so large that an effect goes to the part that was hit */
+};
+
+/* cEnemy::attrEff: ATK_CK_WORK::ATK_ATTR of the fire, ice... that is on it, ATK_ATTR_NONE = nothing */
+
+/* A piece of cloth in a file of cloth data; the pointers are offsets until it is loaded. */
+struct CLOTH_INFO
+{
+    enum CLOTH_FLAG
+    {
+        CLOTH_STOP = 0x80000000
+    };
+
+    u8 field_0x00[0x4];
+    u8 *field_0x04;
+    u8 field_0x08[0x10];
+    u8 *field_0x18;
+    u8 *field_0x1c;
+    u8 field_0x20[0x8];
+    u8 *field_0x28;
+    u8 field_0x2c[0x8];
+    u8 *field_0x34;
+    u8 field_0x38[0x24];
+    u32 flag; /* 0x5C: CLOTH_FLAG */
+};
+
+/* The file: the number of pieces, the pieces, their data. */
+struct CLOTH_FILE
+{
+    u32 num;
+    CLOTH_INFO info[1];
 };
 
 class cObjMove : public cObj
@@ -36,12 +82,9 @@ public:
     inline virtual void PartsWorldCalc(); /* inline, not written yet */
     inline virtual void CalcWorldLight(); /* inline, not written yet */
 
-    cMotion2 field_0x340; /* 0x340 */
-    f32 field_0x520;      /* 0x520 */
-    f32 field_0x524;      /* 0x524 */
-    f32 field_0x528;      /* 0x528 */
-    u8 field_0x52c[0x4];  /* 0x52C */
-    VEC field_0x530;      /* 0x530 ? */
+    cMotion2 motion;  /* 0x340 */
+    VEC oldPos;       /* 0x520: the place in the last frame */
+    VEC field_0x530;  /* 0x530 ? */
     /* size 0x540 or more */
 };
 
@@ -73,15 +116,26 @@ public:
     void releaseClothData();
     void stopCloth(u32);
     int get_HitYarare(f32 *, u16 &);
-    virtual void setId(eEmId id) { id = id; }
+    virtual void setId(eEmId a) { id = a; }
     virtual int getId() const { return id; }
     u32 *getEmflg() { return &emflg; }
-    int *getEmflgOld() { return &emflgOld; }
-    void setHajiki() { emflg |= 0x40; }
+    u32 *getEmflgOld() { return &emflgOld; }
+    void setHajiki() { emflg |= EMFLG_HAJIKI; }
     void setScale(f32 a) { scale = a; }
     f32 getScale() { return scale; }
-    inline int check_EmPl(); /* inline, not written yet */
-    inline cEnemy(); /* inline, not written yet */
+    int check_EmPl()
+    {
+        if ((*getEmflg() & EMFLG_EMPL) || (*getEmflg() & EMFLG_EMPL_2))
+            return 1;
+        return 0;
+    }
+    cEnemy()
+    {
+        workType = -1;
+        ckId = 0xFFF1;
+        workId = 0;
+        yarareNum = 0;
+    }
     virtual ~cEnemy() {}
     virtual void evtReturn() {}
     virtual void evtStart() {}
@@ -94,24 +148,24 @@ public:
     int getInitHp() const { return initHp; }
     void setHp(int a)
     {
-        initHp = a;
         oldHp = a;
         hp = a;
+        initHp = a;
     }
     void setHpNoInit(int hpNoInit) { hp = hpNoInit; }
     void setEmType(u8 a) { emType = a; }
     u8 getEmType() { return emType; }
-    void SetEmCameraAlphaFadeOutFlg() { emflg |= 0x4000000; }
-    void ResetEmCameraAlphaFadeOutFlg() { emflg &= ~0x4000000; }
-    int IsCameraAlphaFadeOut() { return emflg & 0x4000000; }
-    void setEmDie() { emflg |= 0x100; }
-    int isEmDie() { return emflg & 0x100; }
-    inline int getBlockNo() const; /* inline, not written yet */
+    void SetEmCameraAlphaFadeOutFlg() { emflg |= EMFLG_CAMERA_ALPHA_OUT; }
+    void ResetEmCameraAlphaFadeOutFlg() { emflg &= ~EMFLG_CAMERA_ALPHA_OUT; }
+    int IsCameraAlphaFadeOut() { return emflg & EMFLG_CAMERA_ALPHA_OUT; }
+    void setEmDie() { emflg |= EMFLG_DIE_EVENT; }
+    int isEmDie() { return emflg & EMFLG_DIE_EVENT; }
+    s16 getBlockNo() const { return blockNo; }
     s16 getBlockNoOld() const { return blockNoOld; }
     void setBlockNo(int a)
     {
-        blockNo = a;
         blockNoOld = blockNo;
+        blockNo = a;
     }
     void ckBlockNoTblInit() {}
     u16 getWorkId() const { return workId; }
@@ -123,118 +177,94 @@ public:
     virtual void r0_move() {}
     virtual void Dm_ck() {}
     virtual void motStopTimerMove();
-    u16 *getDefMotFlg() { return &defMotFlg; }
+    u32 *getDefMotFlg() { return &defMotFlg; }
     u16 get_motStopTimer() { return motStopTimer; }
     void set_motStopTimer(u16 a) { motStopTimer = a; }
-    inline int getWorldPos(); /* inline, not written yet */
-    inline int getOldWorldPos(); /* inline, not written yet */
-    inline int getWorldAng(); /* inline, not written yet */
-    inline int getBasaraUpTime(); /* inline, not written yet */
+    f32 *getWorldPos() { return getWMat2()[3]; }
+    f32 *getOldWorldPos() { return get_oldWMat()[3]; }
+    f32 *getWorldAng()
+    {
+        if (field_0x214 & 1)
+            return field_0x268->ang;
+        return ang;
+    }
+    u16 getBasaraUpTime() { return basaraUpTime; }
     void settBasaraUpTime(s16 tBasaraUpTime) { basaraUpTime = tBasaraUpTime; }
     u8 getClothNum() { return clothNum; }
     void setClothNum(u8 a) { clothNum = a; }
     CLOTH_INFO *getClothInfoTbl() { return clothInfoTbl; }
     void setClothInfoTbl(CLOTH_INFO *a) { clothInfoTbl = a; }
-    int getClothDataPtr() { return clothDataPtr; }
-    void setClothDataPtr(u32 *a) { clothDataPtr = (int)a; }
+    CLOTH_FILE *getClothDataPtr() { return clothDataPtr; }
+    void setClothDataPtr(u32 *a) { clothDataPtr = (CLOTH_FILE *)a; }
     s8 getYarareNum() { return yarareNum; }
     u16 getCkId() { return ckId; }
     s8 getAtkHitEmNum() { return atkHitEmNum; }
     void setRno01(u8 a, u8 b)
     {
-        field_0x554 = a;
-        field_0x555 = b;
-        field_0x557 = 0;
-        field_0x556 = 0;
+        rno0 = a;
+        rno1 = b;
+        rno2 = 0;
+        rno3 = 0;
     }
     void setRno0123(u8 a, u8 b, u8 c, u8 d)
     {
-        field_0x557 = d;
-        field_0x554 = a;
-        field_0x555 = b;
-        field_0x556 = c;
+        rno0 = a;
+        rno1 = b;
+        rno2 = c;
+        rno3 = d;
     }
     void setRno12(u8 a, u8)
     {
-        field_0x555 = a;
-        field_0x556 = 0;
+        rno1 = a;
+        rno2 = 0;
     }
 
-    cYarare *field_0x540;     /* 0x540 */
+    cYarare *yarare;          /* 0x540: where a blow can hit it, a list */
     int field_0x544;          /* 0x544 */
     int field_0x548;          /* 0x548 */
     int field_0x54c;          /* 0x54C */
     int field_0x550;          /* 0x550 */
-    u8 field_0x554;           /* 0x554 */
-    u8 field_0x555;           /* 0x555 */
-    u8 field_0x556;           /* 0x556 */
-    u8 field_0x557;           /* 0x557 */
+    u8 rno0;                  /* 0x554: what it does: the steps of its functions */
+    u8 rno1;                  /* 0x555 */
+    u8 rno2;                  /* 0x556 */
+    u8 rno3;                  /* 0x557 */
     u8 field_0x558[0x8];      /* 0x558 */
-    f32 field_0x560;          /* 0x560 */
-    u8 field_0x564[0xC];      /* 0x564 */
-    f32 field_0x570;          /* 0x570 */
-    f32 field_0x574;          /* 0x574 */
-    u8 field_0x578;           /* 0x578 ? */
-    u8 field_0x579;           /* 0x579 */
-    s16 field_0x57a;          /* 0x57A ? */
-    int field_0x57c;          /* 0x57C */
-    u8 field_0x580;           /* 0x580 */
-    u8 field_0x581;           /* 0x581 */
-    u8 field_0x582;           /* 0x582 */
-    u8 field_0x583[0x1];      /* 0x583 */
-    int field_0x584;          /* 0x584 */
-    f32 field_0x588;          /* 0x588 */
-    f32 field_0x58c;          /* 0x58C ? */
-    VEC field_0x590;          /* 0x590 */
-    u16 field_0x5a0;          /* 0x5A0 */
-    s16 field_0x5a2;          /* 0x5A2 ? */
-    u8 field_0x5a4;           /* 0x5A4 */
-    u8 field_0x5a5;           /* 0x5A5 */
-    u8 field_0x5a6[0x2];      /* 0x5A6 */
-    f32 field_0x5a8;          /* 0x5A8 */
-    f32 field_0x5ac;          /* 0x5AC */
-    int field_0x5b0;          /* 0x5B0 */
-    int field_0x5b4;          /* 0x5B4 */
-    u16 field_0x5b8;          /* 0x5B8 ? */
-    u16 field_0x5ba;          /* 0x5BA */
-    u16 field_0x5bc;          /* 0x5BC */
-    u8 field_0x5be[0x2];      /* 0x5BE */
-    u16 defMotFlg;            /* 0x5C0 ? */
-    u8 field_0x5c2[0x2];      /* 0x5C2 */
+    DAMAGE_WORK dm;           /* 0x560: the last blow it took */
+    u32 defMotFlg;            /* 0x5C0: the flags that its motions start with */
     u32 emflg;                /* 0x5C4: EM_FLAG */
-    int emflgOld;             /* 0x5C8 */
+    u32 emflgOld;             /* 0x5C8: the same in the last frame */
     int hp;                   /* 0x5CC */
     int oldHp;                /* 0x5D0 */
-    int initHp;               /* 0x5D4 */
+    int initHp;               /* 0x5D4: the full life */
     f32 field_0x5d8;          /* 0x5D8 */
-    u16 blockNo;              /* 0x5DC ? */
+    s16 blockNo;              /* 0x5DC */
     s16 blockNoOld;           /* 0x5DE */
     f32 scale;                /* 0x5E0 */
     u8 field_0x5e4[0x1];      /* 0x5E4 */
-    s8 field_0x5e5;           /* 0x5E5 */
-    s16 basaraUpTime;         /* 0x5E6 ? */
-    f32 kageY;                /* 0x5E8 */
-    s16 field_0x5ec;          /* 0x5EC ? */
-    u8 emType;                /* 0x5EE */
-    u8 field_0x5ef;           /* 0x5EF */
-    s16 dmCnt;                /* 0x5F0 ? */
+    s8 fireKill;              /* 0x5E5: the fire on it can take its last life */
+    s16 basaraUpTime;         /* 0x5E6 */
+    f32 kageY;                /* 0x5E8: the height of its shadow */
+    s16 battleWait;           /* 0x5EC: GUESS: frames until it attacks again */
+    u8 emType;                /* 0x5EE: EM_TYPE */
+    u8 attrEff;               /* 0x5EF: ATK_CK_WORK::ATK_ATTR of the fire, ice... on it */
+    s16 dmCnt;                /* 0x5F0: frames in which nothing can hit it */
     u16 motStopTimer;         /* 0x5F2 */
-    f32 field_0x5f4;          /* 0x5F4 */
-    f32 field_0x5f8;          /* 0x5F8 */
-    f32 field_0x5fc;          /* 0x5FC */
-    f32 field_0x600;          /* 0x600 */
-    f32 field_0x604;          /* 0x604 */
-    f32 field_0x608;          /* 0x608 */
+    f32 dmFlySpeedY;          /* 0x5F4 */
+    f32 dmFlyAddY;            /* 0x5F8 */
+    f32 dmFlySpeedY2;         /* 0x5FC */
+    f32 dmFlyAddY2;           /* 0x600 */
+    f32 dmZmove;              /* 0x604 */
+    f32 dmAngY;               /* 0x608 */
     u8 clothNum;              /* 0x60C */
-    s8 yarareNum;             /* 0x60D ? */
+    s8 yarareNum;             /* 0x60D */
     u16 ckId;                 /* 0x60E */
     CLOTH_INFO *clothInfoTbl; /* 0x610 */
-    int clothDataPtr;         /* 0x614 */
-    cEnemy *field_0x618[8];   /* 0x618 ? */
+    CLOTH_FILE *clothDataPtr; /* 0x614 */
+    cEnemy *atkHitEm[8];      /* 0x618: whom its blow has hit */
     s8 atkHitEmNum;           /* 0x638 */
     s8 workType;              /* 0x639 */
     u16 workId;               /* 0x63A */
-    int id;                   /* 0x63C */
+    int id;                   /* 0x63C: eEmId */
     /* size 0x640 or more */
 };
 

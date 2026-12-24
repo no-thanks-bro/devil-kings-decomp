@@ -1,8 +1,11 @@
 #ifndef CEMGROUPINFO_H
 #define CEMGROUPINFO_H
 
-#include "cEnemyHuman.h"
 #include "cSetGene.h"
+#include "types.h"
+#include "vec.h"
+
+class cEnemyHuman;
 
 /* All groups of enemies and friends of a room, and the units (armies) they belong to. */
 class cEmGroupInfo
@@ -50,7 +53,9 @@ public:
         u8 field_0x00[0x10];
         u8 rootState;          /* 0x10: UNIT_STATE */
         u8 field_0x11;         /* 0x11 */
-        u8 field_0x12[0x2C];
+        u8 field_0x12[0xC];
+        u8 flag;               /* 0x1E: bit 0: GUESS: its members look for a target in every block */
+        u8 field_0x1f[0x1F];
         u16 groupNum;          /* 0x3E */
         u8 field_0x40[0x44];
         EM_GROUP_INFO **begin; /* 0x84 */
@@ -66,7 +71,8 @@ public:
     {
         VEC pos;               /* 0x00 */
         u8 infoNum;            /* 0x10 */
-        u8 field_0x11[2];
+        u8 field_0x11;
+        u8 leaderNo;           /* 0x12: which member leads it now */
         s8 state;              /* 0x13: GROUP_STATE */
         u8 field_0x14[4];
         u16 flag;              /* 0x18: GROUP_FLAG */
@@ -74,7 +80,8 @@ public:
         f32 angle;             /* 0x28 */
         u8 field_0x2c[4];
         UNIT_WORK *unit;       /* 0x30 */
-        u8 field_0x34[0x1C];
+        u8 field_0x34[0xC];
+        VEC rootPos;           /* 0x40: where the unit goes next */
         u8 rootState;          /* 0x50: UNIT_STATE */
         u8 field_0x51[0xF];
         EM_INFO info[5];       /* 0x60: its members, the leader first */
@@ -121,6 +128,7 @@ public:
     int enemyRndSetOn;   /* 0x868: move_act calls enemyRndSet from time to time */
     u8 field_0x86c[0x2C];
     UNIT_WORK *unitWork; /* 0x898 */
+    u8 field_0x89c[0x100];
 };
 
 extern cEmGroupInfo *pEmGroupInfo;
@@ -130,5 +138,7 @@ static inline cEmGroupInfo::UNIT_WORK *get_UnitWork(cEmGroupInfo *info, u32 no)
 {
     return info->unitWork ? &info->unitWork[no] : NULL;
 }
+
+#include "cEnemyHuman.h"
 
 #endif

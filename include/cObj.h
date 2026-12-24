@@ -88,7 +88,13 @@ public:
         field_0x214 |= 0x1;
     }
     void detachParent() { field_0x214 &= ~0x1; }
-    inline cEnemy *get_pParentObj(cObj *); /* inline, not written yet */
+    /* What obj hangs on, NULL if on nothing. */
+    static cObj *get_pParentObj(cObj *obj)
+    {
+        if (obj->field_0x214 & 0x1)
+            return obj->field_0x268;
+        return NULL;
+    }
     void setMotionPtr(void *a) { motionPtr = a; }
     void setSequencePtr(void *a) { sequencePtr = a; }
     void *getMotionPtr() { return motionPtr; }
@@ -114,14 +120,14 @@ public:
     inline PARTS_TAGS *GetPartsTagPointer(u32); /* inline, not written yet */
 
     int field_0x210;            /* 0x210 ? */
-    int field_0x214;            /* 0x214 */
+    u32 field_0x214;            /* 0x214 */
     MTX *field_0x218;           /* 0x218 */
     MTX *field_0x21c;           /* 0x21C */
     MTX *field_0x220;           /* 0x220 ? */
     MTX *field_0x224;           /* 0x224 ? */
     cMdb field_0x228;           /* 0x228 */
     int field_0x230;            /* 0x230 */
-    int field_0x234;            /* 0x234 */
+    u32 field_0x234;            /* 0x234 */
     int field_0x238;            /* 0x238 */
     int field_0x23c;            /* 0x23C ? */
     u8 field_0x240[0x4];        /* 0x240 */

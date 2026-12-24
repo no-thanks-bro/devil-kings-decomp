@@ -3,22 +3,91 @@
 
 #include "libc.h"
 #include "types.h"
+#include "vec.h"
 
 class cEnemy;
 
-/* A blow: what it does, and whom it has already hit. */
+/* How the one that is hit flies and turns; what has no flag here follows from the kind of the blow. */
+struct ATK_PARAM
+{
+    enum ATK_PARAM_FLAG
+    {
+        ATK_PARAM_FLY = 0x01,
+        ATK_PARAM_ZMOVE = 0x02,
+        ATK_PARAM_ANG_Y = 0x04,
+        ATK_PARAM_BLOCK_TIME = 0x08,
+        ATK_PARAM_DM_CNT = 0x10
+    };
+
+    int flag;         /* 0x00: ATK_PARAM_FLAG */
+    f32 flySpeedY;    /* 0x04 */
+    f32 flyAddY;      /* 0x08 */
+    f32 flySpeedY2;   /* 0x0C: GUESS: the same for one that is in the air already */
+    f32 flyAddY2;     /* 0x10 */
+    f32 zMove;        /* 0x14: how fast it is pushed back */
+    f32 angY;         /* 0x18: where to */
+    u16 blockTime;    /* 0x1C: how long its motion stops */
+    s16 dmCnt;        /* 0x1E: how long nothing can hit it again */
+};
+
+/* A blow: what it does. */
 class ATK_CK_WORK
 {
 public:
     enum ATK_FLAG
     {
+        ATK_FLAG_01 = 0x01,
+        ATK_FLAG_02 = 0x02,
+        ATK_FLAG_04 = 0x04,
         ATK_FLAG_08 = 0x08,
-        ATK_FLAG_80 = 0x80
+        ATK_FLAG_NO_FRIEND = 0x10,    /* does friends no harm */
+        ATK_FLAG_CRITICAL = 0x20,     /* may do more damage than usual */
+        ATK_FLAG_80 = 0x80,
+        ATK_FLAG_NO_MARK = 0x200,     /* GUESS: without the usual spark */
+        ATK_FLAG_NO_DEFENCE = 0x400,  /* the defence does not count */
+        ATK_FLAG_NO_ENEMY = 0x1000,   /* does enemies no harm */
+        ATK_FLAG_FEW_HP = 0x2000,     /* GUESS: many weak blows: the darkness gives back less */
+        ATK_FLAG_8000 = 0x8000,
+        ATK_FLAG_40000 = 0x40000
+    };
+    enum ATK_KIND
+    {
+        ATK_KIND_2 = 2,
+        ATK_KIND_FLY_HIGH = 4,
+        ATK_KIND_FLY = 5,
+        ATK_KIND_FLY_FAR = 6,
+        ATK_KIND_7 = 7,
+        ATK_KIND_9 = 9,
+        ATK_KIND_15 = 15,
+        ATK_KIND_18 = 18, /* GUESS: a grip: no spark */
+        ATK_KIND_FLY_HIGH_2 = 21
+    };
+    enum ATK_TYPE
+    {
+        ATK_TYPE_17 = 17,
+        ATK_TYPE_THUNDER = 20, /* the thunder that is on another one */
+        ATK_TYPE_ROOM = 19 /* GUESS: from a machine of the room */
+    };
+    enum ATK_ATTR
+    {
+        ATK_ATTR_FIRE = 0,
+        ATK_ATTR_THUNDER = 1,
+        ATK_ATTR_ICE = 2,
+        ATK_ATTR_DARK = 3,
+        ATK_ATTR_4 = 4,
+        ATK_ATTR_NONE = 5
+    };
+    enum ATK_SE
+    {
+        ATK_SE_THUNDER = 0x10,
+        ATK_SE_SMALL_GEAR = 0x1B,
+        ATK_SE_GEAR = 0x1C,
+        ATK_SE_NONE = 0x1D
     };
     void clearHit()
     {
         hitNum = 0;
-        memset(hitEm, 0, sizeof(hitEm));
+        memset(&param, 0, sizeof(param));
     }
     ATK_CK_WORK()
     {
@@ -26,26 +95,42 @@ public:
         clearHit();
         flag = 0;
         range = 1.0f;
-        height = 0.0f;
-        field_0x10 = 0;
+        power = 0.0f;
+        kind = 0;
         hitNum = 0;
-        field_0x0a = 0;
+        gauge = 0;
     }
 
-    f32 range;        /* 0x00: how far it reaches */
-    f32 height;       /* 0x04: GUESS: how far up and down */
-    u8 field_0x08;
-    u8 field_0x09;
-    u16 field_0x0a;
-    int flag;         /* 0x0C: ATK_FLAG */
-    u8 field_0x10;
+    f32 range;       /* 0x00: how far it reaches */
+    f32 power;       /* 0x04: the damage */
+    s8 no;           /* 0x08: which one of a row of blows */
+    u8 type;         /* 0x09: cPl::CPL_ATK_TYPE */
+    s16 gauge;       /* 0x0A: GUESS */
+    u32 flag;        /* 0x0C: ATK_FLAG */
+    u8 kind;         /* 0x10: ATK_KIND */
     u8 field_0x11;
-    u8 hitNum;        /* 0x12: GUESS */
-    cEnemy *hitEm[8]; /* 0x14: GUESS */
-    u8 field_0x34;
-    u8 field_0x35;
+    u8 hitNum;       /* 0x12: GUESS */
+    ATK_PARAM param; /* 0x14 */
+    u8 attr;         /* 0x34: ATK_ATTR */
+    u8 se;           /* 0x35: which sound it makes */
 };
 
+/* The blow that has hit an enemy or a player. */
+struct DAMAGE_WORK
+{
+    VEC pos;         /* 0x00: where the attacker is */
+    ATK_CK_WORK atk; /* 0x10 */
+    f32 ang;         /* 0x48: from where it came */
+    f32 effAng;      /* 0x4C: the direction of the spark */
+    u32 emflg;       /* 0x50: cEnemy::emflg of the attacker */
+    u32 uniqueId;    /* 0x54: its number */
+    u16 field_0x58;  /* 0x58 */
+    u16 isHit;       /* 0x5A */
+    u16 partsNo;     /* 0x5C: the part that was hit */
+};
+
+/* A blow at a line from start to end by em. */
+void Attack_ck(cEnemy &em, f32 *start, f32 *end, ATK_CK_WORK &work);
 /* A blow at pos that belongs to nobody: a wheel, a cannon. */
 void Attack_ck_no_enemy(f32 *pos, ATK_CK_WORK &work);
 

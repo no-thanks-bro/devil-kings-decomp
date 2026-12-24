@@ -142,7 +142,7 @@ public:
     void HagurumaInit();
     void HagurumaMove();
     void SEMove();
-    void Haguruma_atk_set(f32 *pos, ATK_CK_WORK *work, f32 height);
+    void Haguruma_atk_set(f32 *pos, ATK_CK_WORK *work, f32 power);
 
     enum
     {
