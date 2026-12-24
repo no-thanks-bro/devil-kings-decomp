@@ -6,6 +6,8 @@
 #include "cEnemy.h"
 #include "cEnemyHuman.h"
 #include "cPlCtrl.h"
+#include "cTobiBase.h"
+#include "cTobiCtrl.h"
 #include "cYarare.h"
 #include "caplib.h"
 #include "libc.h"
@@ -80,7 +82,203 @@ void cDamage::hit_param_set(cEnemy *em, cYarare *yarare)
     }
 }
 
-INCLUDE_ASM(attack_ck__7cDamage);
+/* Looks whom the blow hits: the player, the enemies, what is thrown and the places of the rooms that can be hit. Returns whether it was somebody. */
+int cDamage::attack_ck()
+{
+    cYarare *yarare;
+    VEC pos;
+    f32 hitLength[ATK_HIT_MAX];
+    cEnemy *hitEm[ATK_HIT_MAX];
+    VEC dir;
+    int isHit = 0;
+    int hitNum = 0;
+    f32 rangeSq = atk->range * atk->range;
+    cObj *emParent = em ? cObj::get_pParentObj(em) : NULL;
+    int i;
+
+    cEnemy *pl = PlCtrl.pPl;
+    do {
+        if (pl == em)
+            break;
+        if (pl->dm.isHit == 1)
+            break;
+        do { /* FAKE: a loop that left no code stood here */
+        } while (0);
+        if (pl->emflg & EMFLG_EVENT)
+            break;
+        if (pl == emParent)
+            break;
+        if (pl == parent)
+            break;
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_02) && (pl->emflg & EMFLG_1P))
+            break;
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_01) && (pl->emflg & EMFLG_ENEMY))
+            break;
+        if (atk->flag & ATK_CK_WORK::ATK_FLAG_04) {
+            if (pl->emflg & EMFLG_FRIEND)
+                break;
+            if (pl->emflg & EMFLG_1P)
+                break;
+        }
+        for (yarare = pl->yarare; yarare; yarare = yarare->next) {
+            sceVu0ApplyMatrix(pos, pl->getPartsPtr(yarare->partsNo)->getWMat2()[0], yarare->pos);
+            capVu0SubVectorXYZ(dir, pos, start);
+            f32 length = dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2];
+            if (length < rangeSq + yarare->radiusSq) {
+                if (hitNum < ATK_HIT_MAX) {
+                    hitLength[hitNum] = length;
+                    hitEm[hitNum] = pl;
+                    hitNum++;
+                } else {
+                    for (i = 0; i < ATK_HIT_MAX; i++) {
+                        if (length < hitLength[i]) {
+                            hitLength[i] = length;
+                            hitEm[hitNum] = pl; /* behind the last place: the game means hitEm[i] */
+                        }
+                    }
+                }
+                hit_param_set(pl, yarare);
+                isHit = 1;
+                break;
+            }
+        }
+    } while (0);
+
+    cEnemyHuman *human = EmCtrl.emArrayMoveBegin();
+    while (human) {
+        if (!(human->emflgOld & EMFLG_ON_MAT_KEEP)) {
+            human = human->next;
+            continue;
+        }
+        if (human->emBaseFlg & EMBASEFLG_CLIP) {
+            human = human->next;
+            continue;
+        }
+        if (human->dmCnt) {
+            human = human->next;
+            continue;
+        }
+        if (human == em) {
+            human = human->next;
+            continue;
+        }
+        if (human == emParent) {
+            human = human->next;
+            continue;
+        }
+        if (human == parent) {
+            human = human->next;
+            continue;
+        }
+        if (human->dm.isHit) {
+            human = human->next;
+            continue;
+        }
+        if (human->emflg & EMFLG_EVENT) {
+            human = human->next;
+            continue;
+        }
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_02) && (human->emflg & EMFLG_1P)) {
+            human = human->next;
+            continue;
+        }
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_01) && (human->emflg & EMFLG_ENEMY)) {
+            human = human->next;
+            continue;
+        }
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_04) && (human->emflg & EMFLG_FRIEND)) {
+            human = human->next;
+            continue;
+        }
+        for (yarare = human->yarare; yarare; yarare = yarare->next) {
+            sceVu0ApplyMatrix(pos, human->getPartsPtr(yarare->partsNo)->getWMat2()[0], yarare->pos);
+            capVu0SubVectorXYZ(dir, pos, start);
+            f32 length = dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2];
+            if (length < rangeSq + yarare->radiusSq) {
+                if (hitNum < ATK_HIT_MAX) {
+                    hitLength[hitNum] = length;
+                    hitEm[hitNum] = human;
+                    hitNum++;
+                } else {
+                    for (i = 0; i < ATK_HIT_MAX; i++) {
+                        if (length < hitLength[i]) {
+                            hitLength[i] = length;
+                            hitEm[hitNum] = human;
+                        }
+                    }
+                }
+                hit_param_set(human, yarare);
+                isHit = 1;
+                break;
+            }
+        }
+        human = human->next;
+    }
+
+    for (int j = 0; j < cTobiCtrl::TOBI_MAX; j++) {
+        if (TobiCtrl.work[j].state != cTobiCtrl::STATE_SHOT)
+            continue;
+        cEnemy *tobi = TobiCtrl.work[j].tobi;
+        if (tobi->dmCnt)
+            continue;
+        if (tobi == em)
+            continue;
+        if (tobi == emParent)
+            continue;
+        if (tobi == parent)
+            continue;
+        if (tobi->dm.isHit)
+            continue;
+        if (tobi->emflg & EMFLG_EVENT)
+            continue;
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_02) && (tobi->emflg & EMFLG_1P))
+            continue;
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_01) && (tobi->emflg & EMFLG_ENEMY))
+            continue;
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_04) && (tobi->emflg & EMFLG_FRIEND))
+            continue;
+        for (yarare = tobi->yarare; yarare; yarare = yarare->next) {
+            sceVu0ApplyMatrix(pos, tobi->getPartsPtr(yarare->partsNo)->getWMat2()[0], yarare->pos);
+            capVu0SubVectorXYZ(dir, pos, start);
+            if (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2] < rangeSq + yarare->radiusSq) {
+                hit_param_set(tobi, yarare);
+                break;
+            }
+        }
+    }
+
+    for (u32 j = 0; j < EmCtrl.setYarareNum; j++) {
+        cEmCtrl *ctrl = &EmCtrl;
+        SET_YARARE *set = &ctrl->setYarare[j];
+        if (set->wait)
+            continue;
+        if (set->hit)
+            continue;
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_02) && (set->kind & EMFLG_1P))
+            continue;
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_01) && (set->kind & EMFLG_ENEMY))
+            continue;
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_04) && (set->kind & EMFLG_FRIEND))
+            continue;
+        for (yarare = set->yarare; yarare; yarare = yarare->next) {
+            copyVec(pos, yarare->pos);
+            capVu0SubVectorXYZ(dir, pos, start);
+            if (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2] < rangeSq + yarare->radiusSq) {
+                set->hit = 1;
+                set->atk = *atk;
+                set->damage = atk->power;
+                break;
+            }
+        }
+    }
+
+    if (em) {
+        em->atkHitEmNum = hitNum;
+        for (i = 0; i < hitNum; i++)
+            em->setAtkHitEmPtr(i, hitEm[i]);
+    }
+    return isHit;
+}
 
 int Attack_ck(cEnemy &em, f32 *start, f32 *end, ATK_CK_WORK &work)
 {

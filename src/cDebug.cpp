@@ -33,6 +33,10 @@ enum
 {
     DEBUG_TEXT_SIZE = 256,
     FILE_COCKPIT_TEST = 725, /* a picture for cockpitTest_init() */
+    FTOA_SIZE = 64,
+    LOOP_STAGE_NUM = 18,
+    LOOP_WEAPON_NUM = 6,
+    LOOP_DIFFICULTY_NUM = 3,
     LOOP_PLAYER_NUM = 16,
     PLAYER_LIST_NUM = 12
 };
@@ -301,9 +305,59 @@ void cDebug::autoLoopStageInitProc()
     autoLoopLog(message);
 }
 
-INCLUDE_ASM(autoLoopStageProc__6cDebug);
+int cDebug::autoLoopStageProc()
+{
+    static int time = 0; /* frames of the battle */
+    static int rnd = 0;
 
-INCLUDE_ASM(autoLoopStageExitProc__6cDebug);
+    if (time == 0)
+        rnd = Rnd();
+    if (!Flg_ck(Sys.sysFlag, SYS_EVENT_PLAY) && !Scenario.room->isMissionPanelMode())
+        time++;
+    return 0;
+}
+
+void cDebug::autoLoopStageExitProc()
+{
+    char message[DEBUG_TEXT_SIZE];
+
+    sceSnprintf(message, DEBUG_TEXT_SIZE - 1, "//////////////////////////////////////////////////\n");
+    autoLoopLog(message);
+    sceSnprintf(message, DEBUG_TEXT_SIZE - 1, "自動ステージ抜け入り[%d]回目\n", loopNum);
+    autoLoopLog(message);
+    sceSnprintf(message, DEBUG_TEXT_SIZE - 1, "PL[%d]:WEP[%d]:ST[0x%x]:DIF[%d]終了。ステージreleaseへ。\n", playerNo, weaponNo, stageNo, difficulty);
+    autoLoopLog(message);
+    sceSnprintf(message, DEBUG_TEXT_SIZE - 1, "//////////////////////////////////////////////////\n");
+    autoLoopLog(message);
+    sceSnprintf(message, DEBUG_TEXT_SIZE - 1, "\n");
+    autoLoopLog(message);
+
+    if (Flg_ck(Sys.debugFlag, DBG_AUTO_LOOP_EZ)) {
+        stageNo++;
+        if (stageNo >= LOOP_STAGE_NUM) {
+            playerNo++;
+            autoLoopCharaChk();
+            stageNo = 0;
+        }
+        loopNum++;
+    } else {
+        difficulty++;
+        if (difficulty >= LOOP_DIFFICULTY_NUM) {
+            stageNo++;
+            if (stageNo >= LOOP_STAGE_NUM) {
+                weaponNo++;
+                if (weaponNo >= LOOP_WEAPON_NUM) {
+                    playerNo++;
+                    autoLoopCharaChk();
+                    weaponNo = 0;
+                }
+                stageNo = 0;
+            }
+            difficulty = 0;
+        }
+        loopNum++;
+    }
+}
 
 int PlayerNoListUSA[PLAYER_LIST_NUM] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 15};
 

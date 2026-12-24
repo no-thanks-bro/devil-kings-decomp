@@ -1212,7 +1212,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
             for what, r, x, want in (
                     ("the text of the source", rel, text, ""),
                     ("other white space", rel, text.replace("\n    ", "\n\t"), ""),
-                    ("one changed register", rel, re.sub(r"\$vf5\b", "$vf9", text, count=1), "another text"),
+                    ("one changed register", rel, re.sub(r"\$vf[1-9]\b", "$vf31", text, count=1), "another text"),
                     ("one more instruction", rel, text.replace('__asm__ volatile("', '__asm__ volatile("addu $2, $3, $4\\n"\n"', 1), "another text"),
                     ("one instruction less", rel, re.sub(r'(volatile\()"[^"]*"\s*', r"\1", text, count=1), "another text"),
                     ("another clobber", rel, text.replace(");", ', "memory");', 1), "another text"),
