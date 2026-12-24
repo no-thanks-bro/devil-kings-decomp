@@ -444,6 +444,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] `a < N && (a != 0 && t[a])`: the parentheses keep the two tests of `a` from becoming one range test (multitask).
 - [regs] the same small constant stands in two registers: one is the result of `w->step++`, not `w->step = 2` (fire_mekura of r007).
 - [regs] `begin`/`end` of one list in other registers than the game -> the order in the source: first `list = p->begin;`, then `size = p->end - p->begin;` (down_ArmyGauge of r00b: 98% by the order alone).
+- [calls] a small getter of a header is called everywhere, ours is inlined -> the compiler never inlines a function that holds a static variable: `static const u32 LAST = 1;` in it, no trace in the data (getWMat2)
+- [regs] an extra `daddu` copy of a pointer -> the pointer is declared up front with `= NULL` and set later (cObj)
 - [flow] a search loop whose block for "found" stands in front of the loop, ours has it inside and does not turn the loop round -> `if (p[i].isUsed()) { continue; } found; break;` (ReqIdPoly3F).
 - [order] a row of stores of constants with one from the end moved to the front: the last statement of the source is the one moved; turn the row round by that one (cIdObject::Init).
 - `cc1plus: exit -11` in every file that includes one header, without a message -> a class is defined twice in it (after a merge); the compiler dies on it (cScrSetMdl.h).

@@ -30,6 +30,8 @@ f32 acosf(f32 c);
 f32 sqrtf(f32 value);
 f32 powf(f32 base, f32 exponent);
 int abs(int value);
+f32 tanf(f32 angle);
+f32 atan2f(f32 y, f32 x);
 
 void __assert(const char* file, int line, const char* expression);
 #ifdef __cplusplus

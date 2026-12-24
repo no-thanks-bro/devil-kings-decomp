@@ -32,7 +32,7 @@ class cMdb
 public:
     cMdb(u32);
     virtual ~cMdb();
-    inline cMdb(); /* inline, not written yet */
+    cMdb() {}
     virtual void setMdb(u32 mdb) { field_0x00 = (void *)mdb; }
     virtual int getPartsNum() const;
     virtual MDB_PARTS getPartsOffset(int) const;

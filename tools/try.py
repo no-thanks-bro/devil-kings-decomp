@@ -598,8 +598,10 @@ def main():
             return 2
         if len(images) > 1 and not a.json:
             print("== %s" % im)
-        if c.log.strip() and not a.json:
-            print("warnings:\n  " + "\n  ".join(c.log.strip().split("\n")[:10]))
+        # include/cParts.h has four static constants in inline functions: known, and in nearly every file
+        log = [x for x in c.log.strip().split("\n") if x.strip() and "include/cParts.h" not in x]
+        if any("warning" in x or "error" in x for x in log) and not a.json:
+            print("warnings:\n  " + "\n  ".join(log[:10]))
         n = 0
         with open(a.src, encoding="utf-8", errors="replace") as f:
             text = f.read()

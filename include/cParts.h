@@ -26,10 +26,26 @@ public:
     u16 getBlendSwitch() { return blendSwitch; }
     /* FAKE: the static constants. The game calls these four everywhere, although they stand in the class; the compiler does
        that for an inline function with a static variable, and only a constant leaves no trace in the data. */
-    inline f32 (*getLMat2())[4]; /* inline, not written yet */
-    inline f32 (*getWMat2())[4]; /* inline, not written yet */
-    inline f32 (*get_oldLMat())[4]; /* inline, not written yet */
-    inline f32 (*get_oldWMat())[4]; /* inline, not written yet */
+    f32 (*getLMat2())[4]
+    {
+        static const u32 LAST = 1;
+        return localMat[Sys.bufferNo];
+    }
+    f32 (*getWMat2())[4]
+    {
+        static const u32 LAST = 1;
+        return worldMat[Sys.bufferNo];
+    }
+    f32 (*get_oldLMat())[4]
+    {
+        static const u32 LAST = 1;
+        return localMat[Sys.bufferNo ^ LAST];
+    }
+    f32 (*get_oldWMat())[4]
+    {
+        static const u32 LAST = 1;
+        return worldMat[Sys.bufferNo ^ LAST];
+    }
 
     MTX worldMat[2];      /* 0x000 */
     MTX localMat[2];      /* 0x080: from this joint to its parent */

@@ -5,7 +5,7 @@
 #include "cEvent.h"
 #include "cGame.h"
 #include "cObjLoad.h"
-#include "cPartsManager.h"
+#include "cPartsMangager.h"
 #include "cScroll.h"
 #include "caplib.h"
 #include "global.h"
@@ -114,7 +114,7 @@ int cScrSet::scrSetModelLoad(u16 roomNo)
         if (modelTbl[i].motion)
             modelTbl[i].motion += (u32)modelFile;
     }
-    texture = Game.get_pRoom()->stageTexture;
+    texture = (int)Game.get_pRoom()->scrTex[1];
     return 1;
 }
 

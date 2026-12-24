@@ -4,140 +4,150 @@
 #include "libc.h"
 #include "types.h"
 
-struct BlockJump;
-struct RootHeader;
-struct RootLink;
-struct RootPoint;
+/* A net of points on the ground, with links between them; the shortest way from one point to another is looked for with
+   the method of Dijkstra. The file has the offsets of its tables, RootOffsetToPhysicalAddress() makes addresses of them. */
 
+/* A point from which another block of the stage is reached. */
 struct BlockJump
 {
-    u8 field_0x00; /* 0x000 ? */
-    u8 field_0x01;      /* 0x001 ? */
-    u8 field_0x02[0x2]; /* 0x002 */
-    /* size 0x4 or more */
-};
-
-struct Dijkstra_Work
-{
-    u8 field_0x00; /* 0x000 ? */
-    u8 field_0x01;      /* 0x001 */
-    u8 field_0x02[0x2]; /* 0x002 */
-    int field_0x04;     /* 0x004 ? */
-    int field_0x08;     /* 0x008 ? */
-    /* size 0xC or more */
-};
-
-struct RootHeader
-{
-    u8 field_0x00; /* 0x000 ? */
-    u8 field_0x01;      /* 0x001 ? */
-    u8 field_0x02;      /* 0x002 ? */
-    u8 field_0x03;      /* 0x003 ? */
-    f32 field_0x04;     /* 0x004 ? */
-    u8 field_0x08;      /* 0x008 ? */
-    u8 field_0x09;      /* 0x009 ? */
-    u16 field_0x0a;     /* 0x00A ? */
-    int field_0x0c;     /* 0x00C ? */
-    int field_0x10;     /* 0x010 ? */
-    int field_0x14;     /* 0x014 ? */
-    u8 field_0x18[0x8]; /* 0x018 */
-    /* size 0x20 or more */
-};
-
-struct RootLink
-{
-    u8 field_0x00; /* 0x000 ? */
-    u8 field_0x01;      /* 0x001 ? */
-    u16 field_0x02;     /* 0x002 ? */
-    u8 field_0x04[0x4]; /* 0x004 */
-    /* size 0x8 or more */
+    u8 direction; /* 0x00: cRoot::DIR_.., one bit each */
+    u8 pointNo;   /* 0x01 */
 };
 
 struct RootPoint
 {
-    u16 field_0x00; /* 0x000 ? */
-    u16 field_0x02;     /* 0x002 ? */
-    u8 field_0x04;      /* 0x004 ? */
-    u8 field_0x05;      /* 0x005 ? */
-    u8 field_0x06[0xA]; /* 0x006 */
-    /* size 0x10 or more */
+    u16 x;            /* 0x00 */
+    u16 z;            /* 0x02 */
+    u8 linkNum;       /* 0x04 */
+    u8 field_0x05;    /* 0x05 */
+    u16 linkTop;      /* 0x06: number of its first link */
+};
+
+struct RootLink
+{
+    u8 pointNo;       /* 0x00: where it leads */
+    u8 field_0x01;    /* 0x01 */
+    u16 distance;     /* 0x02 */
+};
+
+struct RootHeader
+{
+    char id[4];           /* 0x00: "root" */
+    f32 version;          /* 0x04 */
+    u8 pointNum;          /* 0x08 */
+    u8 blockJumpNum;      /* 0x09 */
+    u16 linkNum;          /* 0x0A: GUESS: no function reads it */
+    BlockJump *blockJump; /* 0x0C: these three are offsets in the file */
+    RootPoint *point;     /* 0x10 */
+    RootLink *link;       /* 0x14 */
+};
+
+/* Several of them in one file. */
+struct RootPack
+{
+    char id[4];          /* 0x00: "pkrt" */
+    u8 num;              /* 0x04 */
+    u8 field_0x05[3];    /* 0x05 */
+    RootHeader *data[1]; /* 0x08: offsets in the file */
 };
 
 struct RootWork
 {
-    int field_0x00; /* 0x000 ? */
-    u8 field_0x04[0x1C]; /* 0x004 */
-    int field_0x20;      /* 0x020 ? */
-    /* size 0x24 or more */
+    u32 field_0x00;    /* 0x00 */
+    u32 field_0x04[8]; /* 0x04 */
+};
+
+struct Dijkstra_Node
+{
+    u16 distance;  /* 0x00: from the start, as far as it is known */
+    u8 prevNo;     /* 0x02: the point before it on the way */
+    int isFixed;   /* 0x04: distance is final */
+};
+
+struct Dijkstra_Work
+{
+    u8 num;              /* 0x00 */
+    u8 fixedNum;         /* 0x01 */
+    Dijkstra_Node *node; /* 0x04: one for each point */
+    u8 *fixedNo;         /* 0x08: the points that are final, in the order in which they became it */
 };
 
 class cRoot
 {
 public:
+    enum
+    {
+        POINT_MAX = 0xFF,
+        NO_POINT = 0xFF
+    };
+    enum /* from one block of the stage to its neighbour; up = the row before */
+    {
+        DIR_NONE = 0,
+        DIR_UP = 1 << 0,
+        DIR_DOWN = 1 << 1,
+        DIR_RIGHT = 1 << 2,
+        DIR_LEFT = 1 << 3,
+        DIR_UP_RIGHT = 1 << 4,
+        DIR_UP_LEFT = 1 << 5,
+        DIR_DOWN_RIGHT = 1 << 6,
+        DIR_DOWN_LEFT = 1 << 7
+    };
+
     cRoot();
     ~cRoot();
     void UpdataScrollInfos_root();
     void init();
-    int setStartRoot(u8);
-    void setStartRoot(f32 *); /* return type ? */
-    int setRoot(void *);
-    int setRootPack(void *, u8);
-    int setEndRoot(u8);
-    int setEndRoot2(u32);
-    void setEndRoot(f32 *); /* return type ? */
+    int setStartRoot(u8 no);
+    int setStartRoot(f32 *pos);
+    int setRoot(void *data);
+    int setRootPack(void *data, u8 no);
+    int setEndRoot(u8 no);
+    int setEndRoot2(u32 direction);
+    int setEndRoot(f32 *pos);
     int getRootStepNum();
-    int getRootPos(u8, f32 *);
-    int isExistPoint(u8);
-    int isExistLink(u8, u8);
-    int isExistBlockJump(u8);
-    int getHeader(RootHeader *);
-    int getBlockJump(u8, BlockJump *);
-    int getPoint(u8, RootPoint *);
-    int getPointFromBlockJump(u8, RootPoint *, u8 *);
-    int getPointFromNearPos(RootPoint *, f32 *, u8 *);
-    int getLink(u8, u8, RootLink *);
-    u8 getBlockDirection(u8, u8);
-    void getBlockDirection(f32 *, f32 *); /* return type ? */
-    void getRootBlock(u8 &, u8, u8);
+    int getRootPos(u8 stepNo, f32 *pos);
+    int isExistPoint(u8 no);
+    int isExistLink(u8 no, u8 linkNo);
+    int isExistBlockJump(u8 no);
+    int getHeader(RootHeader *header);
+    int getBlockJump(u8 no, BlockJump *jump);
+    int getPoint(u8 no, RootPoint *point);
+    int getPointFromBlockJump(u8 no, RootPoint *point, u8 *pointNo);
+    u8 getPointFromNearPos(RootPoint *point, f32 *pos, u8 *pointNo);
+    int getLink(u8 no, u8 linkNo, RootLink *link);
+    u8 getBlockDirection(u8 from, u8 to);
+    int getBlockDirection(f32 *from, f32 *to);
+    void getRootBlock(u8 &next, u8 blockNo, u8 direction);
 
-    void *field_0x00;         /* 0x000 */
-    f32 field_0x04;           /* 0x004 ? */
-    int field_0x08;           /* 0x008 */
-    int field_0x0c;           /* 0x00C */
-    f32 field_0x10;           /* 0x010 */
-    Dijkstra_Work field_0x14; /* 0x014 */
-    u8 field_0x20;            /* 0x020 ? */
-    u8 field_0x21;            /* 0x021 */
-    u8 rootStepNum;           /* 0x022 */
-    u8 field_0x23;            /* 0x023 */
-    u16 field_0x24;           /* 0x024 ? */
-    u16 field_0x26;           /* 0x026 ? */
-    f32 field_0x28;           /* 0x028 */
-    f32 field_0x2c;           /* 0x02C */
-    int field_0x30;           /* 0x030 ? */
-    u8 field_0x34[0xC];       /* 0x034 */
-    int field_0x40;           /* 0x040 ? */
-    u8 field_0x44[0xDE];      /* 0x044 */
-    u8 blockNumX;             /* 0x122: how many blocks lie side by side */
-    u8 field_0x123;           /* 0x123 ? */
-    f32 blockSize;            /* 0x124 */
-    /* size 0x128 or more */
+    RootHeader *header;   /* 0x000 */
+    BlockJump *blockJump; /* 0x004 */
+    RootPoint *point;     /* 0x008 */
+    RootLink *link;       /* 0x00C */
+    f32 field_0x10;       /* 0x010 */
+    Dijkstra_Work work;   /* 0x014 */
+    u8 startNo;           /* 0x020 */
+    u8 endNo;             /* 0x021 */
+    u8 rootStepNum;       /* 0x022 */
+    u8 rootStep[POINT_MAX]; /* 0x023: the points of the way, from the end to the start */
+    u8 blockNumX;         /* 0x122: blocks of the stage in a row */
+    u8 blockNumZ;         /* 0x123 */
+    f32 blockSize;        /* 0x124 */
 };
 
-void InitRootHeader(RootHeader *);
-void InitBlockJump(BlockJump *);
-void InitRootPoint(RootPoint *);
-void InitRootLink(RootLink *);
-void InitRootWork(RootWork *);
-void Dijkstra_AllocWork(Dijkstra_Work *);
-void Dijkstra_InitWork(Dijkstra_Work *);
-void Dijkstra_FreeWork(Dijkstra_Work *);
-int IsRootData(void *);
-int IsRootPackData(void *);
-void RootOffsetToPhysicalAddress(void *);
-void pkRootOffsetToPhysicalAddress(void *);
-int GetRootInfoFromPackage(void *);
-int GetRootDataFromPackage(void *, u32);
+void InitRootHeader(RootHeader *header);
+void InitBlockJump(BlockJump *jump);
+void InitRootPoint(RootPoint *point);
+void InitRootLink(RootLink *link);
+void InitRootWork(RootWork *work);
+void Dijkstra_AllocWork(Dijkstra_Work *work);
+void Dijkstra_InitWork(Dijkstra_Work *work);
+void Dijkstra_FreeWork(Dijkstra_Work *work);
+int IsRootData(void *data);
+int IsRootPackData(void *data);
+void RootOffsetToPhysicalAddress(void *data);
+void pkRootOffsetToPhysicalAddress(void *data);
+RootPack *GetRootInfoFromPackage(void *data);
+void *GetRootDataFromPackage(void *data, u32 no);
 
 /* GUESS: nothing calls it, but its text stands in every file that includes this header. */
 inline int isRootPackMark(const char *mark) { return strncmp(mark, "pkrt", 4) == 0; }
