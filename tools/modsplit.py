@@ -42,12 +42,19 @@ class Split:
         self.tab = {t: n for t, n in m.tables.values()}
         self.text = m.sections['.text']
         self.memo = {}
+        # a %hi/%lo never means the middle of another function: it is a table whose index does not start at 0
+        # (&tbl[i - 5]), so the address lies in front of the table, here in front of the first variable
+        self.data0 = m.sections['.data'][0]
+        self.before = {r[1] for a, r in m.reloc_at.items() if r[0] < 2 and isinstance(r[1], int) and
+                       self.text[0] <= r[1] < self.text[1] and r[1] not in self.func and m.in_func(r[1]) != m.in_func(a)}
 
     @functools.cached_property
     def targets(self):
         """Every address that something refers to: it gets a label."""
         m = self.m
-        out = {r[1] for r in m.reloc_at.values() if isinstance(r[1], int)}
+        out = {r[1] for r in m.reloc_at.values() if isinstance(r[1], int) and not (r[0] < 2 and r[1] in self.before)}
+        if self.before:
+            out.add(self.data0)
         for f in m.funcs:
             for a in range(f.addr, f.addr + f.size, 4):
                 t = im.branch_target(a, m.word(a))
@@ -65,6 +72,8 @@ class Split:
         return ('jtbl_%08X' if t in self.tab else 'D_%08X') % t
 
     def ref(self, r):
+        if r[0] < 2 and r[1] in self.before:
+            return '%s - 0x%X' % (self.label(self.data0), self.data0 - r[1] - r[2])
         n = r[1] if isinstance(r[1], str) else self.label(r[1])
         return '%s + 0x%X' % (n, r[2]) if r[2] else n
 
@@ -224,8 +233,8 @@ def borders(m):
             a += 4
         last = a + 4
     out = {'.text': m.funcs[0].addr, '.data': data, '.rodata': up(last)}
-    # exception tables: the frame tables in .data point to them
-    ex = [r[1] for a, r in m.reloc_at.items() if r[0] == 3 and isinstance(r[1], int) and data <= a < last and r[1] > last and
+    # exception tables: the frame tables in the runtime's .data point to them (the game's units have none)
+    ex = [r[1] for a, r in m.reloc_at.items() if r[0] == 3 and isinstance(r[1], int) and crt <= a < last and r[1] > last and
           r[1] % 0x80 == 0]
     z = end
     while d[z - 1] == 0:

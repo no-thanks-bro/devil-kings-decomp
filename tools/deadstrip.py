@@ -415,7 +415,7 @@ def strip(data, unit, say=lambda s: None, disc=None, module=None):
             rel = [field(e, module, x, y) for x, y in at_.items()]
             key = {x: module.reloc(y)[1:] for x, y in at_.items()}
             e.rels[text] += [[x, sym << 8 | ty] for x, ty, sym in
-                             mkrel.next_lo([(x, info & 255, info >> 8) for x, info in rel], key)]
+                             mkrel.first_free_lo([(x, info & 255, info >> 8) for x, info in rel], key)]
     for k, s in enumerate(e.syms):
         if s[5] != text or s[3] & 15 == SECTION:
             continue

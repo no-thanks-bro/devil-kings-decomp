@@ -11,8 +11,10 @@ The .units file says where every unit starts and whether it is assembled ("asm")
 compiled with functions that still come from the module ("part").
 
 Order of the relocations: by address, but a %hi stands directly in front of "its" %lo, as the original
-assemblers left them (ours leaves some at other places, so it is done here for compiled units too):
-the game's units with next_lo, each object of the runtime library with first_free_lo (an older assembler).
+assemblers left them (ours leaves some at other places, so it is done here for compiled units too). They looked at
+one section of one object file at a time, so the order depends on the borders of the files: the game's files with
+lo_in_function, every inline function (a section of its own) too, each object of the runtime library with
+first_free_lo (an older assembler).
 """
 import collections
 import os
@@ -44,8 +46,11 @@ class Elf:
         tab = next(h for h in self.sh if h[1] == 2)
         strs = self.sh[tab[6]][4]
         self.syms = []                                      # (name, value, binding, section, type)
-        for nm, v, _, info, _, sec in struct.iter_unpack('<IIIBBH', d[tab[4]:tab[4] + tab[5]]):
+        self.funcs = {}                                     # start -> end
+        for nm, v, size, info, _, sec in struct.iter_unpack('<IIIBBH', d[tab[4]:tab[4] + tab[5]]):
             self.syms.append((self.text(strs + nm), v, info >> 4, sec, info & 15))
+            if info & 15 == 2 and sec:
+                self.funcs[v] = v + size
 
     def text(self, o):
         return self.d[o:self.d.index(b'\0', o)].decode('latin1')
@@ -68,39 +73,43 @@ def name_hash(s):
     return h
 
 
-def next_lo(rel, key):
-    """From the last %hi to the first: it stays when an entry of the same address comes next, else it moves in
-    front of the next %lo of that address (if none follows, of the last one before it), in the order of the
-    code, but behind the %hi that stayed there."""
-    n = len(rel)
-    nxt, prv = list(range(1, n + 1)) + [0], [n] + list(range(n))         # a ring; n is its head
-    ks = [key.get(r[0]) for r in rel] + [None]
-    last = {}
-    for i, k in enumerate(ks):                      # the first %lo of the address
-        if k is not None and rel[i][1] == LO16:
-            last.setdefault(k, i)
-    moved = set()
-    for i in reversed([i for i, r in enumerate(rel) if r[1] == HI16]):
-        k, j = ks[i], nxt[i]
-        if ks[j] == k:
+def lo_in_function(rel, key, funcs, target):
+    """One section of a file of the game. From the first %hi to the last: it moves in front of the next %lo of the same
+    address in its function that no %hi has taken yet; if there is none, in front of the first %lo of that address
+    in the section, behind the %hi that are there already.
+    "Its function" is the first one of the symbol table that has the address between its start and its end, the end
+    included: a %hi at the very start of a function belongs to the function in front of it when no padding lies
+    between them. The table has the order in which the file mentions the functions, by a call or by their own start.
+    funcs: [(start, end)] by address; target: {address of a relocation: address that it refers to}."""
+    if not funcs:
+        return sorted(rel)
+    named = {a: a for a, _ in funcs}
+    for r in rel:
+        t = target.get(r[0])
+        if t in named:
+            named[t] = min(named[t], r[0])
+    table = sorted(funcs, key=lambda f: named[f[0]])
+    los = collections.defaultdict(list)
+    for r in sorted(rel):
+        if r[1] == LO16:
+            los[key[r[0]]].append(r[0])
+    taken, front, moved = set(), collections.defaultdict(list), set()
+    for r in sorted(rel):
+        if r[1] != HI16 or key.get(r[0]) not in los:
             continue
-        while j != n and (ks[j] != k or rel[j][1] != LO16):
-            j = nxt[j]
-        if j == n:
-            j = last.get(k, n)
-            if j == n:
-                continue
-        nxt[prv[i]], prv[nxt[i]] = nxt[i], prv[i]
-        p = prv[j]
-        while p in moved:
-            p = prv[p]
-        moved.add(i)
-        nxt[i], prv[i], prv[nxt[p]] = nxt[p], p, i
-        nxt[p] = i
-    out, i = [], nxt[n]
-    while i != n:
-        out.append(rel[i])
-        i = nxt[i]
+        end = next((e for a, e in table if a <= r[0] <= e), 0)
+        same = los[key[r[0]]]
+        lo = next((x for x in same if r[0] < x < end and x not in taken), None)
+        if lo is None:
+            lo = same[0]
+        else:
+            taken.add(lo)
+        front[lo].append(r)
+        moved.add(r[0])
+    out = []
+    for r in sorted(rel):
+        if r[0] not in moved:
+            out += front.get(r[0], []) + [r]
     return out
 
 
@@ -121,14 +130,14 @@ def first_free_lo(rel, key):
     return rel
 
 
-def order(rel, units, key, word, text_end):
+def order(rel, units, key, word, text_end, funcs, target):
     """rel in the order that the original assemblers gave it."""
     rest = sorted(rel)
     out = []
     for (a, how), (b, _) in zip(units, units[1:] + [(1 << 32, '')]):
         part = [r for r in rest if a <= r[0] < b]
         if how == 'game':
-            out += next_lo(part, key)
+            out += lo_in_function(part, key, [f for f in funcs if a <= f[0] < b], target)
         else:                                               # branches had an entry in this assembler's list too
             hi = min(b, text_end) if part else a
             br = [(x, PC16, 0) for x in range(a, hi, 4) if branch_target(x, word(x)) is not None]
@@ -136,20 +145,20 @@ def order(rel, units, key, word, text_end):
     return out
 
 
-def read_units(path, value):
-    """[(start in .text, rule)]"""
+def read_units(path, value, funcs, text_end):
+    """[(start in .text, rule)] of every section of the original object files, and of what follows .text"""
     out = []
     with open(path) as f:
         for line in f:
             u, how, *places = line.split()
             start = dict(p.split('=') for p in places).get('.text')
-            if start and u != 'runtime':
-                out.append((int(start, 16), 'game'))
-            elif start:
+            if start and u == 'runtime':
                 out += [(value[n], 'runtime') for n in RUNTIME if n in value]
                 if AFTER in value:
                     out.append((value[AFTER + ' end'], 'runtime'))
-                out.append((value[LAST[-1] + ' end'], 'game'))
+            elif start and u != 'inline':
+                out.append((int(start, 16), 'game'))
+    out += [(a, 'game') for a, _ in funcs if a >= value[LAST[-1] + ' end']] + [(text_end, 'game')]    # the inline functions
     return sorted(out)
 
 
@@ -209,7 +218,10 @@ def make(elf_path, sym_path, unit_path):
                 if hs != s:
                     sys.exit('mkrel.py: %s: %%hi at 0x%x without its %%lo' % (elf_path, h))
             open_ = []
-    rel = order(rel, read_units(unit_path, value), key, word, e.sh[e.names.index('.text')][3] + e.sh[e.names.index('.text')][5])
+    text = e.sh[e.names.index('.text')]
+    text_end, funcs = text[3] + text[5], sorted(e.funcs.items())
+    target = {a: (word(a) & 0x3FFFFFF) << 2 if t == R26 else key.get(a) for a, t, s in rel if e.syms[s][3] and t != R32}
+    rel = order(rel, read_units(unit_path, value, funcs, text_end), key, word, text_end, funcs, target)
 
     imported, own = [], []
     lo_of = {}

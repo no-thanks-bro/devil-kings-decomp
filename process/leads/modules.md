@@ -9,7 +9,13 @@
   behind the exception table and the runtime is an older version.
 - The ordinary code of cPlNN and cPlWepNNNN is the same in the cPl and the cEPl module. Only the inline functions differ: the first file has them.
 - In `ID` five or six files have no function, only literals and (guess) tables: `*_data`. Their border in .data is a guess (`name_from` = guess).
-- **Order of the relocations** (part F3): the original order has places where a %hi moved over others. All such stretches lie inside
-  one file of the table above, so the borders are right, but they alone do not make the order right: the same 46 modules differ
-  as before (`ID` now links). Every inline function was a section of its own (`.gnu.linkonce.t.*`), so its relocations were ordered alone.
+- **Order of the relocations** (`tools/mkrel.py`, `lo_in_function`): the game's assembler worked section by section and file by file.
+  Each %hi, from the first to the last, goes in front of the next %lo of its symbol in its function that no %hi has taken; if there is
+  none, in front of the first %lo of that symbol in the file. Its function is the first in the symbol table (order of first mention)
+  with start <= address <= end, so a %hi at a function's start counts to the function before it when no padding is between them.
+  2,172 of 2,175 groups (symbol, file) follow it; with the file borders above 77 of 80 modules are identical.
+- **Open: three places** that the rule does not explain, one each in `cPl15`, `cEPl15` (the same source, `r1_spCombo__5cPl15` + 0x57c) and
+  `r00a` (`eff_move__4r00a` + 0x168): a free %lo follows in the same function, yet the %hi went to the first %lo of the file.
+  Excluded: branches, loops, labels, distance, number of entries, multiples of 4 KB, registers. More file borders do not help.
+- A %hi/%lo pair that means the middle of another function is a table in .data with an index that does not start at 0 (r002 `&tbl[i - 5]`).
 - `modsplit.py --table` is out of date (it does not know the rows `inline` and `vtables`, and finds .rodata too late): do not use it.
