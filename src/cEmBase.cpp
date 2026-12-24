@@ -16,8 +16,6 @@
 #include "libc.h"
 #include "sub.h"
 
-#define PI 3.1415927f
-
 enum
 {
     GROUND_WATER = 0x10,    /* bits of floorFlag */
@@ -50,6 +48,7 @@ enum
 /* The parts of a soldier */
 enum
 {
+    PARTS_ROOT = 0,
     PARTS_HAND = 5, /* GUESS */
     PARTS_FOOT_L = 12,
     PARTS_FOOT_R = 15
@@ -85,6 +84,7 @@ enum
 enum
 {
     MOT_SHINOBI_WAIT = 0xBF,
+    DIE_ALPHA_STEP = 16, /* how fast a dead one fades away */
     DEVIL_MODE_TIME = 600,
     DEVIL_MODE_MAX = 2,
     GUARD_DM_CNT = 10
@@ -105,7 +105,161 @@ void cEmBase::sub_main()
     }
 }
 
-INCLUDE_ASM(Main__7cEmBase);
+/* GUESS: EmCtrl lets all enemies strike harder. */
+static inline u16 isFever(cEmCtrl *ctrl)
+{
+    return (s8)ctrl->field_0x106b;
+}
+
+/* So transparent that it can go. */
+static inline int isFaded(u8 alpha)
+{
+    return alpha <= DIE_ALPHA_STEP;
+}
+
+void cEmBase::Main()
+{
+    Dm_ck();
+    field_0x5d8 = ang[1];
+    if (devilTimer > 0) {
+        devilTimer--;
+        if (devilTimer == 0) {
+            EmCtrl.subDevilModeNum();
+            atkPowerAdd = 0.0f;
+        }
+    }
+    if (Game.GetRealDifficulty() == 2 && (emflg & EMFLG_ENEMY) && !(emflg & EMFLG_NO_DEVIL) && busyouCk(1)
+        && devilTimer == 0 && EmCtrl.devilModeWait == 0 && !(emBaseFlg & EMBASEFLG_CLIP)
+        && EmCtrl.devilModeNum < DEVIL_MODE_MAX && (u32)Game.get_pRoom()->gameNonStopCnt % 20 == 0
+        && GameRnd() < 10 && (emBaseFlg & EMBASEFLG_TARGET_PL) && !(emBaseFlg2 & EMBASEFLG2_ATTACK)) {
+        devilTimer = DEVIL_MODE_TIME;
+        battleWait = 120;
+        EmCtrl.addDevilModeNum();
+        atkPowerAdd = 5000.0f;
+        SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_DEVIL_START, pos, 0, 0, 0, 0);
+        effect_sys.emi_set(EFF_DEVIL_START, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    }
+    if (EmCtrl.field_0x106a != 0) {
+        if ((emflg & EMFLG_ENEMY) && !(emflg & EMFLG_NO_DEVIL))
+            emBaseFlg |= EMBASEFLG_1000000;
+    } else {
+        emBaseFlg &= ~EMBASEFLG_1000000;
+    }
+    if (isFever(&EmCtrl))
+        emBaseFlg |= EMBASEFLG_FEVER;
+    if (!(emBaseFlg & EMBASEFLG_CLIP) && ((emBaseFlg2 & EMBASEFLG2_DEVIL_EFF) || devilTimer > 0)) {
+        if ((u32)Game.get_pRoom()->gameNonStopCnt % 3 == 0)
+            effect_sys.emi_set(EFF_DEVIL_MODE, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    }
+    if (emBaseFlg & EMBASEFLG_CLIP) {
+        setScrSetTimeMax(7);
+        motion.motion[MOTION_HALF_0].flag |= _Motion::FLAG_NO_UPDATE;
+    } else {
+        setScrSetTimeMax(7);
+        motion.motion[MOTION_HALF_0].flag &= ~_Motion::FLAG_NO_UPDATE;
+    }
+    moveKyoukou();
+    if (emflg & EMFLG_EVENT_WAIT)
+        setRno0123(R0_MOVE, R1_WAIT00, 0, 0);
+    emBaseFlg &= ~EMBASEFLG_GUARD;
+    emBaseFlg2Old = emBaseFlg2;
+    emBaseFlg2 = 0;
+    switch (rno0) {
+    case R0_INIT:
+        r0_init();
+        return;
+    case R0_MOVE:
+        r0_move();
+        break;
+    case R0_DAMAGE:
+        R0_damage_base();
+        break;
+    }
+    sub_main();
+    motStopTimerMove();
+    if ((emBaseFlg & EMBASEFLG_HIT_SE) && motStopTimer == 0) {
+        emBaseFlg &= ~EMBASEFLG_HIT_SE;
+        hit_se_call();
+        hit_mark_eff_call();
+    }
+    if (emBaseFlg & EMBASEFLG_ATTR_EFF)
+        zokusei_mark_eff_move();
+    if (emBaseFlg & EMBASEFLG_CLIP) {
+        Search_Target();
+        NullWorldCalc();
+    } else {
+        Search_Target();
+        motStopMotMove();
+        PartsWorldCalc();
+        gamanDm();
+        em_base_seq_move(0);
+    }
+    if (!(emBaseFlg & EMBASEFLG_ON_MAT)) {
+        if (!(emBaseFlg & EMBASEFLG_NO_FALL)) {
+            if (emBaseFlg2 & EMBASEFLG2_JUMP) {
+                moveXZ_jumping();
+                em_oba_hit_ck();
+                em_hit_ck();
+                if (jumpDown == 0)
+                    moveY_jumpU();
+                else
+                    moveY_jumpD();
+            } else {
+                em_oba_hit_ck();
+                em_hit_ck();
+                em_pos_setY();
+                if (jumpDown == 1)
+                    jumpDown = 0;
+            }
+        } else {
+            em_oba_hit_ck();
+            em_hit_ck();
+        }
+    }
+    if (!(emBaseFlg & EMBASEFLG_CLIP) || emType == EM_TYPE_18) {
+        if (wep00Ptr)
+            wep00Ptr->Main();
+        if (wep01Ptr)
+            wep01Ptr->Main();
+    } else {
+        em_Hide_On();
+    }
+    if (!(emBaseFlg2 & EMBASEFLG2_ATTACK))
+        emBaseFlg &= ~EMBASEFLG_FEVER;
+    if (emflg & EMFLG_DIE_EVENT) {
+        if (itemTblNo) {
+            ComboRewardCtrl.set_NewItem(itemTblNo, getWorldPos(), 1);
+            itemTblNo = 0;
+            emflg &= ~EMFLG_DROP_ITEM;
+        } else if (emflg & EMFLG_DROP_ITEM) {
+            emflg &= ~EMFLG_DROP_ITEM;
+            ComboRewardCtrl.set_NewItem(11, getWorldPos(), 1);
+        }
+    }
+    nextAlpha = alpha;
+    if (emflg & EMFLG_DIE) {
+        if (emBaseFlg & EMBASEFLG_DIE_SOON) {
+            nextAlpha = 0;
+        } else if (nextAlpha > DIE_ALPHA_STEP) {
+            nextAlpha -= DIE_ALPHA_STEP;
+        }
+        if (isFaded(nextAlpha)) {
+            nextAlpha = 0;
+            Release();
+        }
+    } else if (camDist < EmCtrl.camFadeDist) {
+        if (!(emBaseFlg & EMBASEFLG_NO_FADE) && nextAlpha < ALPHA_OPAQUE) {
+            nextAlpha += 16;
+            if (nextAlpha > ALPHA_OPAQUE)
+                nextAlpha = ALPHA_OPAQUE;
+        }
+    } else if (nextAlpha > 8) {
+        nextAlpha -= 8;
+    } else {
+        nextAlpha = 0;
+    }
+    SetAlpha(nextAlpha);
+}
 
 void cEmBase::Release()
 {
@@ -136,7 +290,48 @@ void cEmBase::Initialize()
     cObj::scale[2] = cObj::scale[1] = cObj::scale[0] = scale;
 }
 
-INCLUDE_ASM(em_base_init__7cEmBase);
+/* 91 %, 116 of 116, order only: the game stores attrEff before the division of workId, ours after it. Next idea: scrSetTime through getWorkId(), or the statement in another place. */
+void cEmBase::em_base_init()
+{
+    atkPower = emExt->atkPower;
+    atkPowerAdd = 0.0f;
+    field_0x7ec = emExt->field_0x14;
+    if (nameId != -1)
+        atkPower *= 1.2f;
+    motion.init(this, motionPtr);
+    u8 no = mot_no_ret_wait00();
+    if (getEmType() == 6 || getEmType() == 7) {
+        if (shinobi_type == 1)
+            no = MOT_SHINOBI_WAIT;
+    }
+    motion.setMotion(motionPtr, no, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg);
+    motion.moveMotion();
+    em_Yarare_set();
+    dm.field_0x58 = 0;
+    dm.isHit = 0;
+    field_0x7d4 = 0;
+    field_0x7d6 = 0;
+    field_0x794 = 0;
+    field_0x796 = 0;
+    guardCnt = 0;
+    guardTime = 0;
+    field_0x23c = 0;
+    targetOn = 0;
+    target = NULL;
+    field_0x860 = -1;
+    dmCnt = 3;
+    kageY = pos[1] = GetPosY(pos, ATARI_GROUND);
+    PartsInit();
+attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
+scrSetTime = workId % scrSetTimeMax;
+emBaseFlg |= EMBASEFLG_YARARE;
+    battleDist = emExt->battleDist + GameRand_set_sp0_1() * 10.0f;
+    turnStep = PI / 180.0f * 10.0f;
+    wallTurnWait = 0;
+    em2_flag = 0;
+    noGroundTime = 0;
+    setRno0123(R0_INIT, 0, 0, 0);
+}
 
 void cEmBase::em_base_wep_init()
 {
@@ -489,9 +684,98 @@ void cEmBase::Pl_Item_Kouka(int &damage)
         damage = (int)(damage * 1.1f);
 }
 
-INCLUDE_ASM(em_oba_hit_ck__7cEmBase);
+/* How many bodies it touches. */
+static inline u32 obaHitNum(cOba *oba)
+{
+    return oba->hitNum;
+}
 
-INCLUDE_ASM(em_hit_ck__7cEmBase);
+void cEmBase::em_oba_hit_ck()
+{
+    emBaseFlg &= ~EMBASEFLG_OBA_HIT;
+    if (emBaseFlg & EMBASEFLG_CLIP)
+        return;
+    if (!(emBaseFlg2 & EMBASEFLG2_NO_OBA) && oba.Oba_ck_hit(0))
+        emBaseFlg |= EMBASEFLG_OBA_HIT;
+    if (!(emBaseFlg & EMBASEFLG_10) && (emBaseFlgDm & 0x1800000) && !(emBaseFlg & EMBASEFLG_NO_PUSH)) {
+        for (u8 i = 0; i < obaHitNum(&oba); i++) {
+            cEmBase *em = (cEmBase *)oba.hitEm[i];
+            if (((em->emBaseFlgDm & 0x80000000) || em->emBaseFlgDm == 0) && !(em->emBaseFlg & EMBASEFLG_ON_MAT_100)
+                && !busyouCk(1) && !(em->emBaseFlg2 & EMBASEFLG2_NO_PUSHED) && !(em->emBaseFlg & EMBASEFLG_10)) {
+                em->emBaseFlg |= EMBASEFLG_DM_PUSHED;
+                memset(&em->dm.atk, 0, sizeof(em->dm.atk));
+                em->dm.emflg = 0;
+                copyVec(em->dm.pos, dm.pos);
+                em->dm.ang = dm.ang;
+                em->dm.effAng = 0.0f;
+                break;
+            }
+        }
+    }
+}
+
+void cEmBase::em_hit_ck()
+{
+    u32 flgOld = emBaseFlg;
+
+    emBaseFlg &= ~EMBASEFLG_WALL_HIT;
+    if (wallTurnWait > 0)
+        wallTurnWait--;
+    if (scrSetTime < 0) {
+        scrSetTime++;
+    } else {
+        scrSetTime--;
+        if (scrSetTime > 0 && !(flgOld & EMBASEFLG_WALL_HIT))
+            return;
+    }
+    if (scrSetTime == 0)
+        scrSetTime = scrSetTimeMax - 1;
+    emBaseFlg |= EMBASEFLG_YARARE;
+    u32 kind = 0x1000;
+    if (wallKind == 0)
+        kind = 0x2000;
+    VEC start;
+    VEC end;
+    VEC ofs;
+    VEC dir;
+    VEC move;
+    copyVec(start, oldPos);
+    sceVu0SubVector(move, pos, oldPos);
+    ofs[1] = 0.0f;
+    f32 height = 10.0f;
+    capVu0NormalizeW(dir, move);
+    capVu0ScaleVector(ofs, dir, 15.0f);
+    capVu0AddVectorXYZ(end, pos, ofs);
+    capVu0SubVectorXYZ(start, start, dir);
+    start[1] = oldPos[1] + height;
+    end[1] = pos[1] + height;
+    if (end[1] < start[1])
+        end[1] = start[1];
+    if (cAD.HitCheckPointerSaveBool(start, end, kind, 0, &hitPoly[1])) {
+        if (wallTurnWait == 0 && wallHitTime > 30) {
+            switch (emType) {
+            case EM_TYPE_26:
+                if (rno1 == R1_MOVE2) {
+                    ang[1] = Adjust_theta(ang[1] + PI);
+                    wallTurnWait = 180;
+                }
+                break;
+            default:
+                if (rno1 == R1_MOVE) {
+                    ang[1] = Adjust_theta(ang[1] + PI);
+                    wallTurnWait = 180;
+                }
+                break;
+            }
+        }
+        emBaseFlg |= EMBASEFLG_WALL_HIT;
+        if (wallHitTime < 30000)
+            wallHitTime++;
+        copyVec(pos, oldPos);
+    } else {
+        wallHitTime = 0;
+    }
+}
 
 int cEmBase::set_moveXZ_jumping(f32 *from, f32 *to)
 {
@@ -556,9 +840,64 @@ void cEmBase::moveY_jumpD()
     }
 }
 
-INCLUDE_ASM(moveY_jumpD_sub__7cEmBase);
+int cEmBase::moveY_jumpD_sub()
+{
+    VEC start;
+    VEC end;
+    VEC hitPos;
+    u32 hit;
 
-INCLUDE_ASM(em_moveY_noride_proc__7cEmBasePUi);
+    start = pos;
+    end = pos;
+    start[1] = oldPos[1] + 5.0f;
+    end[1] -= 10000.0f;
+    u32 *poly = cAD.HitCheck(hit, start, end, ATARI_GROUND, 0, 0, NULL, NULL);
+    if (hit) {
+        cAD.getKoten(poly, 0, hitPos);
+        groundY = hitPos[1];
+        if (pos[1] - hitPos[1] < 5.0f) {
+            pos[1] = hitPos[1];
+            cAD.getFlag(poly, 0, floorFlag);
+            if (floorFlag & GROUND_SLOPE) {
+                em_moveY_noride_proc(poly);
+                return 0;
+            }
+            return 1;
+        }
+        return 0;
+    }
+    return 1;
+}
+
+void cEmBase::em_moveY_noride_proc(u32 *poly)
+{
+    VEC normal;
+    VEC move;
+    VEC end;
+    VEC start;
+    VEC hitPos;
+    u32 hit;
+    f32 speed = speedY;
+
+    if (speed >= 0.0f)
+        return;
+    cAD.getHosen(poly, 0, normal);
+    speed = -speed;
+    capVu0NormalizeW(normal, normal);
+    if (normal[1] > 0.0f)
+        normal[1] += -1.0f;
+    capVu0ScaleVector(move, normal, speed);
+    capVu0AddVectorXYZ(end, pos, move);
+    copyVec(start, end);
+    start[1] = pos[1];
+    u32 *hitPoly = cAD.HitCheck(hit, start, end, ATARI_GROUND, 0, 0, NULL, NULL);
+    if (hit) {
+        cAD.getKoten(hitPoly, 0, hitPos);
+        copyVec(pos, hitPos);
+    } else {
+        copyVec(pos, end);
+    }
+}
 
 void cEmBase::em_pos_setY()
 {
@@ -641,7 +980,17 @@ void cEmBase::em_kage_set()
     }
 }
 
-INCLUDE_ASM(em_kage_del__7cEmBase);
+void cEmBase::em_kage_del()
+{
+    f32 (*mat)[4][4] = partsMat(getPartsPtr(PARTS_ROOT));
+
+    emflg &= ~EMFLG_KAGE;
+    effect_sys.eff_del(EFF_KAGE, cEFF_SYSTEM::EFF_KIND_2, mat, this, 0);
+    effect_sys.eff_del(EFF_ALL, EFF_KIND_ALL, NULL, this, 0);
+    attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
+    emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
+    attrEffTime = 0;
+}
 
 void cEmBase::kageDispSet(u8 on)
 {
@@ -671,7 +1020,114 @@ void cEmBase::em_atk_set(u16 type, u8 attr, u8 se, u16 no, u16 flag, u16 offFlag
     }
 }
 
-INCLUDE_ASM(em_base_seq_move__7cEmBaseUi);
+void cEmBase::em_base_seq_move(u32 half)
+{
+    if (get_motStopTimer())
+        return;
+    u32 seqFlag = motion.motion[MOTION_HALF_0].seqFlag;
+    u32 group = half == 1 ? 2 : 0;
+    u32 seNo = 0;
+    int seOn = 0;
+    if ((floorFlag & 1) || (floorFlag & 2)) {
+        seNo = 60;
+        seOn = 1;
+    }
+    if (floorFlag & 4) {
+        seNo = 80;
+        seOn = 1;
+    }
+    if (floorFlag & 8) {
+        seNo = 60;
+        seOn = 1;
+    }
+    if ((floorFlag & 0x200) || (floorFlag & 0x10)) {
+        seNo = 100;
+        seOn = 1;
+    }
+    if (floorFlag & 0x40) {
+        seNo = 140;
+        seOn = 1;
+    }
+    if ((floorFlag & 0x100) || (floorFlag & 0x20)) {
+        seNo = 120;
+        seOn = 1;
+    }
+    if (seqFlag & SEQ_STEP_L) {
+        f32 (*mat)[4] = getPartsPtr(PARTS_FOOT_L)->getWMat2();
+        if (floorFlag & GROUND_WATER) {
+            f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
+            VEC effPos;
+            effPos[0] = mat[3][0];
+            effPos[1] = y;
+            effPos[2] = mat[3][2];
+            effect_sys.emi_set(EFF_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
+        } else if (effect_sys.emLefEffCall(0, floorFlag) != EFF_ALL) {
+            effect_sys.emi_set(effect_sys.emLefEffCall(0, floorFlag), mat[3], NULL, NULL, this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, group);
+        }
+        if (EmCtrl.footSeNum < 3 && seOn) {
+            SndSE.seReq3D(EmCtrl.dmSeBankNo, seNo + SE_STEP_L, pos, 0, 0, 0, 0);
+            EmCtrl.footSeNum++;
+        }
+    }
+    if (seqFlag & SEQ_STEP_R) {
+        f32 (*mat)[4] = getPartsPtr(PARTS_FOOT_R)->getWMat2();
+        if (floorFlag & GROUND_WATER) {
+            f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
+            VEC effPos;
+            effPos[0] = mat[3][0];
+            effPos[1] = y;
+            effPos[2] = mat[3][2];
+            effect_sys.emi_set(EFF_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
+        } else if (effect_sys.emLefEffCall(0, floorFlag) != EFF_ALL) {
+            effect_sys.emi_set(effect_sys.emLefEffCall(0, floorFlag), mat[3], NULL, NULL, this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, group);
+        }
+        if (EmCtrl.footSeNum < 3 && seOn) {
+            SndSE.seReq3D(EmCtrl.dmSeBankNo, seNo + SE_STEP_R, pos, 0, 0, 0, 0);
+            EmCtrl.footSeNum++;
+        }
+    }
+    if (seqFlag & SEQ_FALL_EFF) {
+        f32 (*mat)[4] = getPartsPtr(PARTS_ROOT)->getWMat2();
+        if (floorFlag & GROUND_WATER) {
+            f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
+            VEC effPos;
+            effPos[0] = mat[3][0];
+            effPos[1] = y;
+            effPos[2] = mat[3][2];
+            effect_sys.emi_set(EFF_FALL_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
+        } else if (effect_sys.emLefEffCall(1, floorFlag) != EFF_ALL) {
+            effect_sys.emi_set(effect_sys.emLefEffCall(1, floorFlag), mat[3], NULL, NULL, this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, group);
+        }
+    }
+    if (seqFlag & SEQ_FALL_SE)
+        SndSE.seReq3D(EmCtrl.dmSeBankNo, seNo + SE_FALL, pos, 0, 0, 0, 0);
+    if (seqFlag & SEQ_FALL_SE_2)
+        SndSE.seReq3D(EmCtrl.dmSeBankNo, seNo + SE_FALL_2, pos, 0, 0, 0, 0);
+    if (seqFlag & SEQ_ATK_SE) {
+        if (getWep00Ptr())
+            EmCtrl.call_Attack_SE(pos, (eEmId)getWep00Ptr()->getId());
+    }
+    if ((seqFlag & SEQ_ATK) && (emBaseFlg2 & EMBASEFLG2_ATTACK)) {
+        if (getWep00Ptr()) {
+            f32 power = atkPower;
+            if (emBaseFlg & EMBASEFLG_FEVER)
+                power *= EmCtrl.getFeverDamageRate();
+            if (atkUpTime > 0)
+                power *= EmCtrl.getFeverDamageRate();
+            getWep00Ptr()->atk_req(atk, power, atkPowerAdd);
+        }
+    }
+    if (seqFlag & SEQ_ATK_EFF)
+        em_atk_eff_call();
+    if ((seqFlag & SEQ_TOBI_HOLD) && tobiNo != -1)
+        TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND)->getWMat2());
+    if ((seqFlag & SEQ_TOBI_SHOT) && tobiNo != -1)
+        em_Tobi_Shot();
+    check_Seq_Original(seqFlag, group);
+}
 
 INCLUDE_ASM(em_atk_eff_call__7cEmBase);
 

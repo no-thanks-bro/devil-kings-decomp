@@ -351,8 +351,10 @@ def resolve(texts, types, pattern, known=None, say=True):
     for p, (src, _, _) in parked.items():
         name = "src/" + re.sub(r"\W", "_", p) + ".cpp"
         extra[name] = p
-        s, c, f = next(k for k in un if k[0] == src)
-        jobs[name, c, f] = (name, c, f, d, cc1)
+        for s, c, f in un:         # none: a source that the build does not have yet
+            if s == src:
+                jobs[name, c, f] = (name, c, f, d, cc1)
+                break
     nobody, logs = set(), {}
 
     def tagged(p, left):

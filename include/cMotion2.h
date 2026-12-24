@@ -100,7 +100,7 @@ struct _Motion
     f32 oldFrame;     /* 0x18 */
     f32 speed;        /* 0x1C: frames for each call; negative when played backwards */
     u32 state;        /* 0x20: STATE_... */
-    u32 flag;         /* 0x24: FLAG_... */
+    int flag;         /* 0x24: FLAG_... */
     int loopNum;      /* 0x28: how often it began again */
     f32 blendFrame;   /* 0x2C: so many frames long it is mixed with the motion before */
     f32 startFrame;   /* 0x30 */
