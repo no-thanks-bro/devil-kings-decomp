@@ -520,6 +520,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] an inline function ends with the block for "found" first in its callers, but with the other one first in its own copy -> two `return`s: `if (hit) { ...; return y; } return NONE;` (cEnemyHuman::getPosY).
 - [order] `daddu s1,zero` in the delay slot of a call, ours in front of the arguments -> the assignment stands behind the call in the source: `f(); wing = 0;` (cEm06::Fly_move).
 - [code] a struct with a constructor inside of another one takes a pointer register for it, the game goes through `$sp` -> two locals, one behind the other (cEm06::em06_r1_move_fly_atk).
+- [code] the address of a global (`CamWork.worldScreen`) is made anew at every use, ours keeps it in a saved register -> a local pointer for the whole function: it finds no
+  register and is made again each time. Constants of the scratchpad on the stack (`lui; sw; lw; ori; sw`) are such locals too; their order decides (srp_3d_draw of cEffSrp).
 - [code] a member pointer is loaded again at the top of a loop though the bottom has just loaded it, ours keeps it in a register -> the loop reads it through its getter, `get_Group()->info[i]`, not `group->info[i]` (cEm35::setUmaKirihanasi).
 - [code] `andi v0,flag,0xFF` in front of each call for an argument of 8 bits that is 0 or 1 -> the variable is an `int` (`int group = half == 1;`), not `bool` or `u8` (cEm35::em_base_seq_move).
 - [regs] `daddu s4,s0,zero` for the 0 of a loop's counter, ours `daddu s4,zero,zero` -> both counters of the function are set to 0 at the top, `u32 i = 0; u32 j = 0;`, and again in their loops (attack__10cPlWep0000).

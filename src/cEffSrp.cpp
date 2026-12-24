@@ -5,10 +5,18 @@
 #include "cEffSys.h"
 #include "cCamera.h"
 #include "caplib.h"
+#include "eeregs.h"
 #include "global.h"
 #include "libgs.h"
 #include "libgraph.h"
 #include "include_asm.h"
+
+/* The picture lies around 2048 in the coordinates of the GS. A corner farther out than this is not drawn. */
+#define LEFT (2048.0f - 456.0f)
+#define RIGHT (2048.0f + 456.0f)
+#define TOP (2048.0f - 312.0f)
+#define BOTTOM (2048.0f + 312.0f)
+#define NEAR_CLIP 2.0f
 
 /* A band of triangles: the trace of something that moves, or a flash between two places. */
 cEFF_SRP *cEFF_SRP::srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group, f32 *farPos, MTX *farMat)
@@ -601,11 +609,188 @@ int cEFF_SRP::draw(u32 *a, u32 *b)
     return 0;
 }
 
-INCLUDE_ASM(srp_3d_draw__8cEFF_SRPP8cEFF_SRPPUiT2);
+/* Writes the packet of the band and returns its size. First every place goes to the screen, in the scratchpad: pos, its distance w and
+   whether it lies outside (clip), two for each link. Then come four corners for each link, those of the next one twice. */
+int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
+{
+    VEC color;
+    VEC uv;
+    u32 i;
+    int link;
+    VEC *pos;  /* the last link stands there twice */
+    u8 *clip;
+    f32 *w;
+    f32 (*worldScreen)[4];
+    u8 out = 0;
+
+    pos = (VEC *)SCRATCHPAD;
+    w = (f32 *)(SCRATCHPAD + 0x440);
+    clip = (u8 *)(SCRATCHPAD + 0x550);
+    worldScreen = CamWork.worldScreen;
+    if (flag & EFF_ON_SCREEN) {
+        copyVec(pos[0], p->trace.link[p->linkNo][0]);
+        copyVec(pos[1], p->trace.link[p->linkNo][1]);
+        otPri[Sys.bufferNo] = 0;
+        otPri[Sys.bufferNo] += data->depthOfs & 0xF;
+        w[0] = pos[0][3];
+        w[1] = pos[1][3];
+    } else {
+        sceVu0ApplyMatrix(pos[0], worldScreen[0], p->trace.link[p->linkNo][0]);
+        w[0] = pos[0][3];
+        sceVu0DivVector(pos[0], pos[0], w[0]);
+        sceVu0ApplyMatrix(pos[1], worldScreen[0], p->trace.link[p->linkNo][1]);
+        w[1] = pos[1][3];
+        sceVu0DivVector(pos[1], pos[1], w[1]);
+        pos[0][2] += p->depthOfs;
+        pos[1][2] += p->depthOfs;
+        otPri[Sys.bufferNo] = (u32)w[0];
+        if (otPri[Sys.bufferNo] > 0xFFFE)
+            otPri[Sys.bufferNo] = 0xFFFF;
+        otPri[Sys.bufferNo] >>= 6;
+        otPri[Sys.bufferNo] += 10;
+        otPri[Sys.bufferNo] &= 0x1F;
+        if (w[0] <= NEAR_CLIP || w[0] > effect_sys.farClip)
+            out = 1;
+        if (w[1] <= NEAR_CLIP || w[1] > effect_sys.farClip)
+            out = 1;
+    }
+    if (pos[0][0] <= LEFT || pos[0][0] >= RIGHT)
+        out = 1;
+    if (pos[0][1] <= TOP || pos[0][1] >= BOTTOM)
+        out = 1;
+    if (pos[1][0] <= LEFT || pos[1][0] >= RIGHT)
+        out = 1;
+    if (pos[1][1] <= TOP || pos[1][1] >= BOTTOM)
+        out = 1;
+    clip[1] = clip[0] = out;
+
+    int no = (p->linkNo - 1) & linkMask;
+    for (link = 1; link < linkNum; link++) {
+        out = 0;
+        if (flag & EFF_ON_SCREEN) {
+            copyVec(pos[link * 2], p->trace.link[no][0]);
+            copyVec(pos[link * 2 + 1], p->trace.link[no][1]);
+            w[0] = pos[link * 2][3];
+            w[1] = pos[link * 2 + 1][3];
+        } else {
+            sceVu0ApplyMatrix(pos[link * 2], worldScreen[0], p->trace.link[no][0]);
+            w[link * 2] = pos[link * 2][3];
+            sceVu0DivVector(pos[link * 2], pos[link * 2], w[link * 2]);
+            sceVu0ApplyMatrix(pos[link * 2 + 1], worldScreen[0], p->trace.link[no][1]);
+            w[link * 2 + 1] = pos[link * 2 + 1][3];
+            sceVu0DivVector(pos[link * 2 + 1], pos[link * 2 + 1], w[link * 2 + 1]);
+            pos[link * 2][2] += p->depthOfs;
+            pos[link * 2 + 1][2] += p->depthOfs;
+        }
+        if (w[link * 2] <= NEAR_CLIP || w[link * 2] > effect_sys.farClip)
+            out = 1;
+        if (w[link * 2 + 1] <= NEAR_CLIP || w[link * 2 + 1] > effect_sys.farClip)
+            out = 1;
+        if (pos[link * 2][0] <= LEFT || pos[link * 2][0] >= RIGHT)
+            out = 1;
+        if (pos[link * 2][1] <= TOP || pos[link * 2][1] >= BOTTOM)
+            out = 1;
+        if (pos[link * 2 + 1][0] <= LEFT || pos[link * 2 + 1][0] >= RIGHT)
+            out = 1;
+        if (pos[link * 2 + 1][1] <= TOP || pos[link * 2 + 1][1] >= BOTTOM)
+            out = 1;
+        clip[link * 2 + 1] = clip[link * 2] = out;
+        no = (no - 1) & linkMask;
+        copyVec(pos[link * 2 + 2], pos[link * 2]);
+        copyVec(pos[link * 2 + 3], pos[link * 2 + 1]);
+        w[link * 2 + 2] = w[link * 2];
+        w[link * 2 + 3] = w[link * 2 + 1];
+        clip[link * 2 + 2] = clip[link * 2];
+        clip[link * 2 + 3] = clip[link * 2 + 1];
+    }
+
+    copyVec(color, p->color);
+    int n = 0;
+    int corner = 0;
+    for (i = 0; i < linkNum; i++) {
+        u8 bits;
+        if (p->drawType == EFF_DRAW_BAND_SCREEN) {
+            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
+            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+        } else {
+            uv[0] = p->uv[corner].u;
+            uv[1] = p->uv[corner].v;
+        }
+        corner++;
+        uv[2] = 1.0f;
+        uv[3] = 1.0f;
+        sceVu0DivVector(srpTag->packet[Sys.bufferNo].vertex[i * 4].uv, uv, w[i]);
+        sceVu0FTOI0Vector(srpTag->packet[Sys.bufferNo].vertex[i * 4].rgba, p->color);
+        sceVu0FTOI4Vector(srpTag->packet[Sys.bufferNo].vertex[i * 4].pos, pos[n]);
+        srpTag->packet[Sys.bufferNo].vertex[i * 4].posHalf[1] |= EFF_NO_DRAW;
+        bits = clip[n];
+        n++;
+        if (p->drawType == EFF_DRAW_BAND_SCREEN) {
+            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
+            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+        } else {
+            uv[0] = p->uv[corner].u;
+            uv[1] = p->uv[corner].v;
+        }
+        corner++;
+        uv[2] = 1.0f;
+        uv[3] = 1.0f;
+        sceVu0DivVector(srpTag->packet[Sys.bufferNo].vertex[i * 4 + 1].uv, uv, w[i]);
+        sceVu0FTOI0Vector(srpTag->packet[Sys.bufferNo].vertex[i * 4 + 1].rgba, p->color);
+        sceVu0FTOI4Vector(srpTag->packet[Sys.bufferNo].vertex[i * 4 + 1].pos, pos[n]);
+        srpTag->packet[Sys.bufferNo].vertex[i * 4 + 1].posHalf[1] |= EFF_NO_DRAW;
+        bits <<= 1;
+        bits |= clip[n];
+        n++;
+        if (p->drawType == EFF_DRAW_BAND_SCREEN) {
+            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
+            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+        } else {
+            uv[0] = p->uv[corner].u;
+            uv[1] = p->uv[corner].v;
+        }
+        corner++;
+        uv[2] = 1.0f;
+        uv[3] = 1.0f;
+        sceVu0DivVector(srpTag->packet[Sys.bufferNo].vertex[i * 4 + 2].uv, uv, w[i + 1]);
+        sceVu0FTOI0Vector(srpTag->packet[Sys.bufferNo].vertex[i * 4 + 2].rgba, p->color);
+        sceVu0FTOI4Vector(srpTag->packet[Sys.bufferNo].vertex[i * 4 + 2].pos, pos[n]);
+        bits <<= 1;
+        srpTag->packet[Sys.bufferNo].vertex[i * 4 + 2].posHalf[1] = clip[n] ? srpTag->packet[Sys.bufferNo].vertex[i * 4 + 2].posHalf[1] | EFF_NO_DRAW : srpTag->packet[Sys.bufferNo].vertex[i * 4 + 2].posHalf[1];
+        bits |= clip[n];
+        srpTag->packet[Sys.bufferNo].vertex[i * 4 + 2].posHalf[1] = bits ? srpTag->packet[Sys.bufferNo].vertex[i * 4 + 2].posHalf[1] | EFF_NO_DRAW : srpTag->packet[Sys.bufferNo].vertex[i * 4 + 2].posHalf[1];
+        n++;
+        if (p->drawType == EFF_DRAW_BAND_SCREEN) {
+            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
+            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+        } else {
+            uv[0] = p->uv[corner].u;
+            uv[1] = p->uv[corner].v;
+        }
+        corner++;
+        uv[2] = 1.0f;
+        uv[3] = 1.0f;
+        sceVu0DivVector(srpTag->packet[Sys.bufferNo].vertex[i * 4 + 3].uv, uv, w[i + 1]);
+        sceVu0FTOI0Vector(srpTag->packet[Sys.bufferNo].vertex[i * 4 + 3].rgba, p->color);
+        sceVu0FTOI4Vector(srpTag->packet[Sys.bufferNo].vertex[i * 4 + 3].pos, pos[n]);
+        bits = (bits << 1) & 6;
+        bits |= clip[n];
+        srpTag->packet[Sys.bufferNo].vertex[i * 4 + 3].posHalf[1] = bits ? srpTag->packet[Sys.bufferNo].vertex[i * 4 + 3].posHalf[1] | EFF_NO_DRAW : srpTag->packet[Sys.bufferNo].vertex[i * 4 + 3].posHalf[1];
+        n--;
+    }
+    packetSize[Sys.bufferNo] = sizeof(EFF_PACKET_HEAD) + linkNum * 4 * sizeof(EFF_VERTEX_TEX);
+    srpTag->packet[Sys.bufferNo].head.dmaTag.w[2] = 0;
+    srpTag->packet[Sys.bufferNo].head.dmaTag.w[3] = VIF_DIRECT | ((packetSize[Sys.bufferNo] - 16) / 16);
+    return packetSize[Sys.bufferNo];
+}
 
 INCLUDE_ASM(srp_3d_draw_tnd__8cEFF_SRPP8cEFF_SRPPUiT2);
 
-INCLUDE_ASM(srp_3d_draw_no_tex__8cEFF_SRPP8cEFF_SRPPUiT2);
+int cEFF_SRP::srp_3d_draw_no_tex(cEFF_SRP *p, u32 *, u32 *)
+{
+    VEC color;
+    return 0;
+}
 
 INCLUDE_ASM(srp_polyline_draw__8cEFF_SRPP8cEFF_SRPPUiT2);
 

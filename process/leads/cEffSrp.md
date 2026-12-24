@@ -1,0 +1,11 @@
+# cEffSrp
+
+- All but the drawing of three kinds: `srp_3d_draw_tnd` (parked, 3 registers), `srp_polyline_draw`, `srp_polyline_draw_tnd` (3,440 and 3,460 bytes, not begun).
+- `srp_3d_draw` is the model for them: the places in the scratchpad (`pos`, `w`, `clip`), then four corners for each link, each written out. The band of the polylines
+  runs along `trace.line`; the texture and the corners are the same.
+- What decided it: the pointers `pos`, `w`, `clip` and `worldScreen` are locals of the whole function, assigned in this order behind the declarations (`worldScreen` last);
+  the counters `i` and `link` are declared in front of them. The bit of a corner: `x = clip[n] ? x | EFF_NO_DRAW : x`.
+- The `_tnd` kinds have no `EFF_ON_SCREEN`; the packet is in a local, `tag = tndTag`, set behind the first loop and used up to the end; `out = 0;` is a statement
+  of its own behind the pointers (as an initialiser it gives another order).
+- The movers are written out again and again in the game, no helper: 4 to 8 blocks (`spdMul`, the fall, `followTime` with `EFF_CORE_PARENT`) in each.
+- `cEFF_ESP`, `cEFF_LINE`, `cEFF_PAR`: `xxxSet()`, `xxxDel()`, `xxxDisp()`, `animation()`, `init_common()`, `move_pos()` have their near copies here.

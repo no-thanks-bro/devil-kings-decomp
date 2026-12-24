@@ -22,8 +22,15 @@ struct EFF_VERTEX_TEX
 {
     VEC uv;
     int rgba[4];
-    int pos[4];
+    union
+    {
+        int pos[4];
+        u64 posHalf[2]; /* the second holds the bit EFF_NO_DRAW */
+    };
 };
+
+/* No triangle ends at this corner. */
+#define EFF_NO_DRAW 0x800000000000L
 
 /* What stands before the corners of a packet with a texture. */
 struct EFF_PACKET_HEAD
