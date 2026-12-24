@@ -27,16 +27,15 @@ Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE
 
 | part | state | what (bytes) |
 | --- | --- | --- |
-| C4 | lane 11, second agent | cEffPar: `fire_init` (456, 95%), `fire_draw` (1,264, 79%), `fire_draw_sprite` (1,916, 68%), `ame_draw` (2,000, 79%); one open point in all three draws: the registers in the head of the packet; then the data; `process/leads/cEffPar.md` |
-| G3 | lane 1 | cComboRewardCtrl: `Item_mdbPtrSet`, `Item_t32Load`; cOba: `Oba_free`, `Oba_set_pos`; cEvent: `evtMove`, `setEvtMot`, `evtSet` (61.5%); the data of the three |
-| G5 | lane 12 | cVram (13 of 15), cMemory (11 of 13), otw (4 of 7), mc (1 open), scroll (`Initialize`), with their data; `process/leads/small_system.md` |
+| C4 | lane 11, third agent | cEffPar: `fire_init` (456, 95%), `fire_draw` (1,264, 79%), `fire_draw_sprite` (1,916, 68%), `ame_draw` (2,000, 79%); one open point in all three draws: the registers in the head of the packet; then the data; `process/leads/cEffPar.md` |
 | N1 | lane 10 | files that have no source yet: `ps2` (2 functions, 788), `dbVibTool` (1, 68), the debug modules `db...`, `cTitle_sub`, the `..._data` files of the menus in `ID` (part tables, literals): `config/module_units.csv` |
 
 ## 5. At the end
 
 - **Parked functions** (`process/parked/`; three to five agents, at most ten forms each). A whole session solved one of four, so not before everything else is written. First try the forms found
   late on all of them: `v[0] = v[2] = 0.0f;` as one statement; a `memset` written directly instead of an inline function; `do { isNext = 0; switch ... } while (isNext);`; the rest of `process/idioms.md`.
-  - lane 4: cPlCtrl: `addExpEnemy`, `addExpEvent` (108 each, the same register swap, 88.9%); cPlMain: `eplAlgLoad` (90.4%), `setSpComboLight` (87.9%), `spDownCk` (93.8%): over 20 forms each, but `lreg.py` used the wrong flags until then
+  - cPlMain: `eplAlgLoad` (500, 90.4%, three agents; its data waits)
+  - lane 4, with cScroll and `otw`: cEvent: `evtSet` (61.5%, registers only; two agents; its data waits)
   - AtariCtrl: `HitCheckBlock_Poly` (900, 97.3%); cScroll: `Initialize` (1,804, 99.1%; its twin `InitializeTest` matches)
   - cEffSrp: `srp_3d_draw_tnd` (3,044, 99.6%), `srp_polyline_draw` (3,440), `srp_polyline_draw_tnd` (3,460), both about 99%, one register pair; cEffEsp: `esp_move05` (272, 97.1%)
   - lane 8: `MappingT32` (libgs, 1,716, 57%), `Color_edit_cursol_disp` (sub_vram, 376, 95.7%, one register copy; the data waits for it), and:
@@ -44,12 +43,12 @@ Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE
   - H2, lane 9 (this row and `HitCheckBlock_Poly`): `execSave` (cMemoryCard, 288, 95.8%), `update_EffectPos` (CockpitParts_Map, 276, 89.9%), `dispBankLoadInfo__6cSndSE` (484, 84%), `LightLitSet__11cWorldLightUi` (48, 83%),
     `DBG_floor_tile_disp` (sub_floor, 788, 99%), `set_motion_frame__7cCameraUs` (552, 57.9%, 162 forms tried), `pkMtnALLOffsetToPhysicalAddress` (cMotion2), `get_ryuhaNo` (cGame),
     
-  - `process/leads/small_system.md`: `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck`
-- **Forced places** (`FAKE`, 53; lane 3 has those in finished files) once more; the `GUESS` marks (408) reviewed with the code that uses the names.
+  - `process/leads/small_system.md`, two agents: `initialize` of `otw` (3 forms, 86.3%, order only), `Mem2vram_addr_id` (99.1%), `GetUsefulVramInfoNo`, `mcSetFileWorkArea`, `initMemory`; the data of these files waits for them
+- **Forced places**: of 32 in finished files 12 stay marked; each had ten forms. The `GUESS` marks (over 400) are reviewed with the code that uses the names.
 - **F8**: `r00a`, `cPl15`, `cEPl15` differ from the game in the place of one relocation entry each (4 bytes; all code, data and symbols equal). Two studies found no rule (`process/leads/modules.md`): left as it is, no exception by name.
   Lane 5 makes the check build and compare these three as well. The final README says it openly.
-- rooms: `checkRescue` (r000, 816, 99.0%), `set_BatteryAtk` (r007, 97.4%, 370 variants).
-- `INCLUDE_DATA` out everywhere (every file without `INCLUDE_ASM`); headers for units that have none; one brace style over all files.
+- lane 1: cDebug `ftoa`, `cInstanceParts::PrepareTrans`, and the rooms: `checkRescue` (r000, 816, 99.0%), `set_BatteryAtk` (r007, 97.4%, 370 variants).
+- lane 3, the next four points: `INCLUDE_DATA` out everywhere (every file without `INCLUDE_ASM`); headers for units that have none; one brace style over all files.
 - `check_headers.py` says 23 times the same (cObjMove: its type_info function stands behind `PartsWorldCalc()`, in the game before it): an order in `cObjMove.h` or `cObj.h`, old, breaks no file.
 - G4: `include/TxtReader2.h`: the same leftover strings stand in main, dbModel, dbEff, TxtReader_x1 to x3 and perhaps cEmCtrl; the header there in place of own strings.
-- **Names** (lane 5: cGame and the enemies; lane 2: cockpit, scenery, light, effects, sound, pad): about 400 members are still called `field_0x...`. Each gets a name from its use, or `unk_...` with one line why nothing tells it. By class, the lane that owns the header; when the functions of a class are done.
+- **Names** (lane 5: cGame and the enemies; lane 2: cockpit, scenery, light, effects, sound, pad; lane 12: camera, scroll, world light): about 400 members are still called `field_0x...`. Each gets a name from its use, or `unk_...` with one line why nothing tells it. By class, the lane that owns the header; when the functions of a class are done.
