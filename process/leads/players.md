@@ -141,6 +141,13 @@ What helped here, for other players:
 - `r1_l2AttackBack` of 01 and 15, `r1_hAttackJump` with water at frame 5: copy from here.
 - A number of a motion over 127 (`200 + attackStep * 2`): through a local `u32` (`addiu 0xC8`), else ours has `-0x38`. `(x & 1) == 0`, not `!(x & 1)`, for the timers of effects.
   Two `case`s with `seq`: one `u32 seq;` at the top of the function when both lie at one place of the stack.
+## cPl06 (begun: 14 of 22 functions, the data, cPlWep0601, 0602, 0607 and cEPl06 complete)
+
+- Open in `cPl06.cpp`, nothing written yet: `r1_l2Attack` (1,264), `r1_hAttackJump` (1,008), `r1_Attack_ryuha0` to `3` (764, 1,060, 1,224, 1,932), `r1_spCombo` (1,764), `plCk` (1,756).
+  Open in `cPlWep0600.cpp`: `attackPosScale` (708), `plWepCk` (1,008), `attack` (952; near cPlWep0000 and 1400). The members 0x16F0 to 0x16FC of `cPl06.h` have no names yet.
+- `plWep[]`: 0 and 2 come from its equipment, 1 is always `EM_ID_WEP_3`. A key test that is `andi; sltu` : `if (x & BIT) return 1; return 0;`.
+- cPlWep0607 (only in cPl06, not in cEPl06) takes its player from `PlCtrl.get_pPl()`.
+
 ## Next: cPl10 (read, nothing written yet)
 
 Order: cPl10, then cPlWep1000, cPlWep1005, cEPl10; `newunit.py` has not been run for them. After it cPl13. The order of the functions is that of `include/cPl10.h`.
