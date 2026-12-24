@@ -1,8 +1,9 @@
 /* cPl::calcAttackPowerSub(u8 *, CPL_ATK_TYPE, int), 139 instructions, all the same operations, 94%: order.
-   Stuck: the address of plSkill[type].power[step - 1]. The game adds (step - 1) * 4 to type * 52 first and the
-   address of the table last; ours adds the table first.
-   Excluded: a pointer to the row, to power or to the element, the index in a local, offsets by hand, power before atkWepPower.
-   Next: the same sum is in set_plAtkWork; what settles one settles both. */
+   Stuck: the address of plSkill[type].power[step - 1]. The game computes step - 1 before it loads plSkill, adds
+   (step - 1) * 4 to type * 52 and the pointer last; ours loads plSkill first and adds it to type * 52.
+   Excluded: a pointer to the row, to power or to the element, the index in a local, offsets by hand, power before atkWepPower,
+   permute.py for 5 minutes (94.29%, with the index as u8 or u16).
+   Next: the index in a local together with plSkill[type].power[idx] without a pointer to the row. */
 f32 cPl::calcAttackPowerSub(u8 *attr, CPL_ATK_TYPE type, int step)
 {
     if (type == CPL_ATK_TYPE_17)
