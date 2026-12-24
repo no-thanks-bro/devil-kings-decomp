@@ -45,6 +45,7 @@ for `grep` when something does not match: never read it through.
    Before a landing read your own diff in `src/` and `include/`: no word about matching, drafts, tools or what was tried.
 8. Marks: `/* FAKE: why */` for a form nobody would write (first look for the missing helper, class or
    type; a `goto` is such a form). `/* GUESS: ... */` for what the game does not prove.
+   An unused local whose space is in the game's stack frame is no FAKE (the comment `not used` is enough); an unused variable that only steers the compiler is one.
 
 **The 15 causes behind most misses**
 1. A repeated group of instructions, or a value loaded twice: a small inline getter, setter or macro. Look for the existing one.
@@ -55,7 +56,6 @@ for `grep` when something does not match: never read it through.
 6. `switch`: empty cases, cases with the default's body, `default:` first or last, `switch` in place of an `if` chain.
 7. Early `return 0;` first and the good case last, or the other way round; one `return` per failed test.
 8. One variable for the whole function, or a new one per block or loop.
-   An unused local whose space is in the game's stack frame is no FAKE (the comment `not used` is enough); an unused variable that only steers the compiler is one.
 9. Put a result, pointer or condition into a local before the test or call, or take the local away.
 10. A constant or address in or out of a loop: a local at the top of its body.
 11. Data: order of definition; `static const` inside the function; order of the classes = order of their inline functions.
