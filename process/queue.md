@@ -12,15 +12,15 @@ Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE
 
 | part | state | what (bytes) |
 | --- | --- | --- |
-| P2 | open | cPl15 (19,600), 30% equal to the finished cPl09, with his weapons and cEPl15. Its module cannot be identical yet (F8 below). Then two parked ones of cPl09, registers only: `r1_spCombo` (2,784, 99.6%), `r1_sp__10cPlWep0905` (1,184, 99.3%) |
-| P5 | open, begun | cPl04: weapons cPlWep0400, 0405, 0406 and cEPl04 not begun. Parked: `r1_spCombo` (940; matched as a draft, waited only for `cRoom.h` without the cockpit, which has landed since: try it first), `r1_lAttack` (1,916, 98.3%), `r1_Attack_ryuha2` (1,196, 96.7%); then the data |
-| P7 | open, begun | cPl02: first cPlWep0200 (6 functions), then six parked drafts (42.9% to 99%), then the data |
-| P6 | open, begun | cPl08: nine written functions of 91% to 99.7% in `process/parked/cPl08/`; all else done |
-| P4 | open, begun | cPl07: `r1_l2Attack` (2,912, 98.2%), `r1_Attack_ryuha0` (2,916, 98.0%; both: the joined `emi_set` calls), `setHomingData` (920, 97.8%), `Initialize__10cPlWep0700` (384, 92.7%); then the data; its own list of shot numbers -> `eEmId` of `cEnemy.h` |
-| P3 | open, nearly done | cPl01: `r1_l2Attack` (3,096, 95.6%), `Initialize__10cPlWep0100` (448, 83.9%); `process/leads/cPl01.md` |
-| P11 | open | cPl10 (10,700; read, notes in `players.md`), then P10: cPl13 (15,200) |
-| P8 | open | cPl11 (17,100) |
-| P9 | open | cPl03 (16,400) |
+| P2 | lane 1 | cPl15 (19,600), 30% equal to the finished cPl09, with his weapons and cEPl15. Its module cannot be identical yet (F8 below). Then two parked ones of cPl09, registers only: `r1_spCombo` (2,784, 99.6%), `r1_sp__10cPlWep0905` (1,184, 99.3%) |
+| P5 | lane 6, begun | cPl04: weapons cPlWep0400, 0405, 0406 and cEPl04 not begun. Parked: `r1_spCombo` (940; matched as a draft, waited only for `cRoom.h` without the cockpit, which has landed since: try it first), `r1_lAttack` (1,916, 98.3%), `r1_Attack_ryuha2` (1,196, 96.7%); then the data |
+| P7 | lane 5, begun | cPl02: first cPlWep0200 (6 functions), then six parked drafts (42.9% to 99%), then the data |
+| P6 | lane 2, begun | cPl08: nine written functions of 91% to 99.7% in `process/parked/cPl08/`; all else done |
+| P4 | lane 2, begun | cPl07: `r1_l2Attack` (2,912, 98.2%), `r1_Attack_ryuha0` (2,916, 98.0%; both: the joined `emi_set` calls), `setHomingData` (920, 97.8%), `Initialize__10cPlWep0700` (384, 92.7%); then the data; its own list of shot numbers -> `eEmId` of `cEnemy.h` |
+| P3 | lane 2, nearly done | cPl01: `r1_l2Attack` (3,096, 95.6%), `Initialize__10cPlWep0100` (448, 83.9%); `process/leads/cPl01.md` |
+| P11 | lane 7 | cPl10 (10,700; read, notes in `players.md`), then P10: cPl13 (15,200) |
+| P8 | lane 8 | cPl11 (17,100) |
+| P9 | lane 9 | cPl03 (16,400) |
 | P12 | open | cPl06 (12,400) |
 | P13 | open | cPl12, cPl14 (22,700) |
 
@@ -30,9 +30,9 @@ One agent can take P3, P4 and P6 together (written functions near the end; the s
 
 | part | state | what (bytes) |
 | --- | --- | --- |
-| M1 | open, begun | cRoomResult (56 of 75): **first** the header: `openRest` comes out at 0xF56A, its comment says 0xF56C (`check_headers.py`), so 2 bytes are missing in front of it (`tresureState`?), and the drafts that use it or what follows can miss for that reason; then 18 first drafts and `CheckMissionAccomplishment` (94%) in `process/parked/cRoomResult/`, compiled once or twice only, not hard; `ss_w_prog_type10`; then the data of cRoomResult and cMissionAccomplishment. Parked: `exit__22cMissionAccomplishment` (1,672, 96.9%), `ss_w_prog_type10__22cMissionAccomplishment` (688, 99.4%) |
+| M1 | lane 3, begun | cRoomResult (56 of 75): **first** the header: `openRest` comes out at 0xF56A, its comment says 0xF56C (`check_headers.py`), so 2 bytes are missing in front of it (`tresureState`?), and the drafts that use it or what follows can miss for that reason; then 18 first drafts and `CheckMissionAccomplishment` (94%) in `process/parked/cRoomResult/`, compiled once or twice only, not hard; `ss_w_prog_type10`; then the data of cRoomResult and cMissionAccomplishment. Parked: `exit__22cMissionAccomplishment` (1,672, 96.9%), `ss_w_prog_type10__22cMissionAccomplishment` (688, 99.4%) |
 | M2 | open, begun | cStageSelect (38,700; 19 of 89 done): two agents, one after the other |
-| M3 | open, begun | cWeaponSelect (35,800; 21 of 66 done): two agents, one after the other. What matches here is tried in cStageSelect |
+| M3 | lane 10, begun | cWeaponSelect (35,800; 21 of 66 done): two agents, one after the other. What matches here is tried in cStageSelect |
 | M5 | open, nearly done | cPlayerSelect: `ss_w_prog_type06` (444, 95.5%) and the data; `PS_LETTER_DATA`, `PS_NUMERICAL_DATA` are `SSLetterData`, `SSNumberData` of `SSWk.h`. With M3 |
 | M6 | open, begun | cGallery: `Gallery_Profile` (4,864, no draft), five parked (`process/leads/cGallery.md`), the data; then M7: cOption (10,900, not begun). Neither has `SSWk` |
 | G6 | when all menus are written | `include/SSWk.h`: the unions with second names for cMemoryCard: probably this screen has its own type of the same name; give it one in its own header if the build allows |
@@ -41,13 +41,13 @@ One agent can take P3, P4 and P6 together (written functions near the end; the s
 
 | part | state | what (bytes) |
 | --- | --- | --- |
-| D7 | open, begun | cTobiBase: `Init`, `ShotInitSub`, all from `Denjin_move` on (19,200), the static objects and the data of cTobiBase and cTobiCtrl; seven parked (4,100): `Iwa_move`, `Pl07_lightning_move`, `Taiho_move`, `tbMove`, `Tobi_Standby`, `Tobi_SetEmArray`, `Tobi_ChangeData`; `process/leads/cTobiBase.md`. The constructor of `TOBI_ATTACK_DATA` is solved |
-| C4 | open | cEffPar (10,200), then C5: cEffEfm, cFilter (22,400); then the data of cEffSrp and cEffEsp; `process/leads/cEffEmi.md`, `cEffSrp.md` |
+| D7 | lane 11, begun | cTobiBase: `Init`, `ShotInitSub`, all from `Denjin_move` on (19,200), the static objects and the data of cTobiBase and cTobiCtrl; seven parked (4,100): `Iwa_move`, `Pl07_lightning_move`, `Taiho_move`, `tbMove`, `Tobi_Standby`, `Tobi_SetEmArray`, `Tobi_ChangeData`; `process/leads/cTobiBase.md`. The constructor of `TOBI_ATTACK_DATA` is solved |
+| C4 | lane 4 | cEffPar (10,200), then C5: cEffEfm, cFilter (22,400); then the data of cEffSrp and cEffEsp; `process/leads/cEffEmi.md`, `cEffSrp.md` |
 | G2 | open (`decomp-worker`) | sub_vram (16,100) |
 | G3 | open (`decomp-worker`) | cComboRewardCtrl (7,100), cComboRewardItemBox (4,300), notes in `process/leads/cComboRewardCtrl.md`; `attack_ck__7cDamage` (2,020, early draft with 32%), `Attack_ck_no_enemy` (72, 94.4%); of cDebug `ftoa` (1,000, 87.4%), `autoLoopStageProc` (116), `autoLoopStageExitProc` (388, 97.9%); the data of Damage and cDebug |
 | G5 | open (`decomp-worker`) | cOba (3,300), cMdb (2,600), then what is still open in cVram, cMemory, libgs, scroll and other nearly finished files that no other row names (`python tools/progress.py --units`) |
 
-## 4. Small assembly helpers (B13; open, allowed since 24 December 2026, limits in `STATE.md` "Approvals")
+## 4. Small assembly helpers (B13; lane 12, allowed since 24 December 2026, limits in `STATE.md` "Approvals")
 
 One `decomp-wall` agent. Read `process/guide.md` (vector helpers in `include/vu0*.h`, `config/vector_functions.csv`) and the head of `tools/check_rules.py` first. Sort the functions: whole assembly
 (counted apart) or C++ with one helper. If C++ can produce it after all, it is written in C++. `README.md` gets the list of every one, in few words; the check may be made stricter, never weaker.
