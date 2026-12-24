@@ -107,7 +107,44 @@ cPlayerSelect::~cPlayerSelect()
 {
 }
 
-INCLUDE_ASM(execute__13cPlayerSelect);
+int cPlayerSelect::execute()
+{
+    int end = 0;
+
+    Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
+    ss_auto_repeat();
+    if (step != STEP_INIT) {
+        cMsgManager *msg = &msgManager;
+        msg->startMsg();
+        grIdStrManager->InitFrame();
+        msg->isProportional = 1;
+    }
+    BG_Control();
+    ControlAsyncLoad();
+    plNoOld = plNo;
+    switch (step) {
+    case STEP_INIT:
+        init();
+        break;
+    case STEP_STORY:
+        main();
+        break;
+    case STEP_FREE:
+        main_free();
+        break;
+    case STEP_RELEASE:
+        release();
+        if (blackOut.state == SSBlackOut::STATE_END) {
+            if (moveStep == MOVE_OVER)
+                end = 1;
+            else
+                end = 0;
+        }
+        break;
+    }
+    BlackOut();
+    return end;
+}
 
 /* The length of a bar: life, attack and defence of the character at his level */
 #define GAUGE_W 130.0f
@@ -189,7 +226,41 @@ void cPlayerSelect::main_free()
 
 INCLUDE_ASM(release__13cPlayerSelect);
 
-INCLUDE_ASM(SetupCPURanking__13cPlayerSelect);
+/* The order of strength of the lords, for the war that begins. */
+void cPlayerSelect::SetupCPURanking()
+{
+    s8 i;
+    u8 no;
+
+    if (SELECT_PLAYER.endingNum == 0) {
+        for (i = 0; i < GENERAL_MAX; i++) {
+            no = SELECT_PLAYER.general[i].field_0x03 = CPU_power_rank_data[Game.selectPlayerNo][i];
+            if (no < GENERAL_MAX)
+                Game.generalState[no] = i;
+        }
+    } else if (SELECT_PLAYER.battleNum[Game.mode] != 0) {
+        for (i = 0; i < GENERAL_MAX; i++) {
+            no = SELECT_PLAYER.general[i].field_0x03;
+            if (no < GENERAL_MAX)
+                Game.generalState[no] = i;
+        }
+    } else {
+        u8 rankNo = Rnd() & 0x1F;
+        SELECT_PLAYER.rankNo = rankNo;
+        for (i = 0; i < GENERAL_MAX; i++)
+            generalRank[i] = CPU_power_rank_data2[rankNo][i];
+        int max = SetupMAXCPU(Game.selectPlayerNo);
+        if (max != 0xFF)
+            generalRank[max] = 0;
+        for (i = 0; i < GENERAL_MAX; i++) {
+            no = SELECT_PLAYER.general[i].field_0x03 = generalRank[i];
+            if (no < GENERAL_MAX)
+                Game.generalState[no] = i;
+        }
+    }
+    SELECT_PLAYER.general[Game.selectPlayerNo].field_0x00 = 1;
+    SELECT_PLAYER.general[Game.selectPlayerNo].field_0x01 = 1;
+}
 
 /* Finds a lord for the place that is left open, from a random one on. */
 int cPlayerSelect::SetupMAXCPU(u16)
@@ -209,9 +280,99 @@ int cPlayerSelect::SetupMAXCPU(u16)
     return 0xFF;
 }
 
-INCLUDE_ASM(move__13cPlayerSelect);
+void cPlayerSelect::move()
+{
+    static s8 no = 1;
+    int isOk = 0;
 
-INCLUDE_ASM(move_free_PL__13cPlayerSelect);
+    select_PL();
+    Game.selectPlayerNo = plNo;
+    if (pad.trg & SCE_PADRdown) {
+        no = plNo;
+        Game.selectPlayerNo = no;
+        yesNo = 0;
+        isOk = 1;
+        Voice.playVoiceID(no, 0, 0, 100);
+        SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+    }
+    move_ss_work();
+    if (isOk == 1) {
+        no = plNo;
+        Game.playerNo = Game.selectPlayerNo = no;
+        moveStep = MOVE_DIFFICULTY;
+        diffStep = DIFF_CONTINUE;
+        yesNo = 0;
+        disp_whole = 0;
+        if (Game.data.player[plNo].difficulty[Game.mode] != DIFFICULTY_NONE) {
+            SetupDiffParts(DIFF_PARTS_CONTINUE);
+        } else {
+            diffStep = DIFF_SELECT;
+            SetupDiffParts(Game.data.difficultyNum);
+        }
+    }
+    if (pad.trg & SCE_PADRup) {
+        step = STEP_RELEASE;
+        moveStep = MOVE_START;
+        Game.set_routine_1_next(cGame::R1_TITLE);
+        Game.setTitleR1(cTitle::MOVE_MENU_INIT);
+        isReturnTitle = 1;
+        SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+    }
+}
+
+void cPlayerSelect::move_free_PL()
+{
+    static s8 no = 1;
+    int isOk = 0;
+    u32 mask;
+    s16 i;
+
+    select_PLF();
+    Game.selectPlayerNo = plNo;
+    mask = FreeModeMaskStageData[plNo];
+    if (isAllStage == 1)
+        mask = 0xFFFFFFFF;
+    stageMask = clearStage & mask;
+    for (i = 0; i < 13; i++)
+        ssWk[PART_STAGE + i].action = SS_OFF;
+    if (!isAllStage) {
+        mask = ~mask;
+        for (i = 0; i < 13; i++) {
+            int bit = 1 << ssWk[PART_STAGE + i].kind;
+            if (clearStage & mask & bit)
+                ssWk[PART_STAGE + i].action = SS_ON;
+        }
+    }
+    if (pad.trg & SCE_PADRdown) {
+        no = plNo;
+        Game.selectPlayerNo = no;
+        isOk = 1;
+        Voice.playVoiceID(no, 0, 0, 100);
+        SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+    }
+    move_ss_work();
+    if (isOk == 1) {
+        no = plNo;
+        Game.playerNo = Game.selectPlayerNo = no;
+        ssWk[PART_FREE_HELP].action = SS_OFF;
+        moveStep = MOVE_FREE_STAGE;
+        ssWk[PART_STAGE_CURSOR].action = SS_ON;
+        ssWk[PART_STAGE_NO].action = SS_ON;
+        ssWk[PART_STAGE_NAME].action = SS_ON;
+        ssWk[PART_STAGE_BOSS].action = SS_ON;
+        ssWk[95].action = SS_OFF;
+        ssWk[PART_FREE_STAGE_ON].action = SS_OFF;
+        ssWk[PART_FREE_PL_ON].action = SS_ON;
+    } else if (pad.trg & SCE_PADRup) {
+        step = STEP_RELEASE;
+        moveStep = MOVE_START;
+        disp_whole = 0;
+        Game.set_routine_1_next(cGame::R1_TITLE);
+        Game.setTitleR1(cTitle::MOVE_MENU_INIT);
+        isReturnTitle = 1;
+        SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+    }
+}
 
 u8 rink_room[19][2] = {
     { 0, 0 }, { 1, 1 }, { 2, 2 }, { 3, 3 }, { 4, 4 }, { 5, 5 }, { 6, 6 }, { 7, 7 }, { 8, 8 }, { 9, 9 },
@@ -291,7 +452,43 @@ int InsideCursorNo[18] = { 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 
 /* 1 = this character's story must be won before all stages are free */
 u8 SamePLData[PLAYER_MAX] = { 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1 };
 
-INCLUDE_ASM(move_free_STAGE__13cPlayerSelect);
+void cPlayerSelect::move_free_STAGE()
+{
+    int isOk = 0;
+
+    select_STAGE();
+    if (pad.trg & SCE_PADRdown) {
+        int bit = 1 << stageNo;
+        if (stageMask & bit) {
+            isOk = 1;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+        } else {
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
+        }
+    }
+    move_ss_work();
+    if (isOk == 1) {
+        moveStep++;
+        SetupDiffParts_F(Game.data.difficultyNum);
+        ssWk[PART_FREE_STAGE_ON].action = SS_ON;
+        ssWk[PART_FREE_PL_ON].action = SS_OFF;
+        ssWk[PART_STAGE_CURSOR].action = SS_OFF;
+        ssWk[PART_STAGE_NO].action = SS_OFF;
+    } else if (pad.trg & SCE_PADRup) {
+        moveStep = MOVE_FREE_PL;
+        ssWk[PART_STAGE_NAME].action = SS_OFF;
+        ssWk[PART_STAGE_CURSOR].action = SS_OFF;
+        ssWk[PART_STAGE_NO].action = SS_OFF;
+        ssWk[PART_STAGE_BOSS].action = SS_OFF;
+        ssWk[95].action = SS_ON;
+        ssWk[95].timer = 0;
+        ssWk[PART_FREE_PL_ON].action = SS_OFF;
+        ssWk[PART_FREE_STAGE_ON].action = SS_ON;
+        SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+        ssWk[PART_FREE_HELP].action = SS_ON;
+        stageMask = Game.data.clearStage;
+    }
+}
 
 INCLUDE_ASM(select_DIFFICULTY__13cPlayerSelect);
 
@@ -489,11 +686,91 @@ void cPlayerSelect::select_DIFFICULTY_F_sub()
     SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
 }
 
-INCLUDE_ASM(PickupPadData__13cPlayerSelect);
+/* The arrow button of this frame; only one counts. */
+int cPlayerSelect::PickupPadData()
+{
+    if (repeatPad & SCE_PADLup)
+        return SCE_PADLup;
+    if (repeatPad & SCE_PADLdown)
+        return SCE_PADLdown;
+    if (repeatPad & SCE_PADLleft)
+        return SCE_PADLleft;
+    if (repeatPad & SCE_PADLright)
+        return SCE_PADLright;
+}
 
-INCLUDE_ASM(move_ss_work__13cPlayerSelect);
+/* Moves the parts of the list and makes a new one of those that go on. */
+void cPlayerSelect::move_ss_work()
+{
+    VEC xywh;
+    SSWk *wk;
+    u8 no;
 
-INCLUDE_ASM(ss_w_setup_init_data__13cPlayerSelectP9SS_W_DATA);
+    SetupPlusParameter();
+    moveListPtr = moveList;
+    for (no = 0; no < PART_MAX; no++) {
+        moveListOld[no] = moveList[no];
+        moveList[no] = 0xFF;
+    }
+    moveListOldPtr = moveListOld;
+    for (;;) {
+        no = *moveListOldPtr;
+        if (no == 0xFF)
+            return;
+        wk = &ssWk[no];
+        ss_w_transcation(wk);
+        switch (wk->polyKind) {
+        default:
+            ss_w_get_XYWH(wk, xywh);
+            xywh[0] = wk->x + bgWk[wk->bgNo].x;
+            xywh[1] = wk->y + bgWk[wk->bgNo].y;
+            xywh[2] = wk->w;
+            xywh[3] = wk->h;
+            ss_w_set_XYWH(wk, xywh);
+            break;
+        case SS_POLY_MSG:
+        case SS_POLY_MSG_2:
+        case SS_POLY_MSG_3:
+            break;
+        }
+        if (wk->use == 1) {
+            *moveListPtr = no;
+            moveListPtr++;
+        }
+        moveListOldPtr++;
+    }
+}
+
+void cPlayerSelect::ss_w_setup_init_data(SS_W_DATA *data)
+{
+    u16 num[100];
+    int k;
+    s16 i;
+
+    for (k = 0; k < 100; k++)
+        num[k] = 0;
+    for (k = 0; k < PART_MAX; k++)
+        moveList[k] = 0xFF;
+    moveListPtr = moveList;
+    i = 0;
+    while (1) {
+        if (data[i].polyKind == SS_POLY_END)
+            return;
+        ssWk[i].no = i;
+        ssWk[i].use = 1;
+        ssWk[i].polyKind = data[i].polyKind;
+        ssWk[i].type = data[i].type;
+        ssWk[i].kind = data[i].kind;
+        ssWk[i].timer = data[i].timer;
+        ssWk[i].polyNo = num[data[i].polyKind];
+        ssWk[i].dataNo = data[i].dataNo;
+        *moveListPtr = i;
+        moveListPtr++;
+        partNum++;
+        num[data[i].polyKind]++;
+        i++;
+    }
+}
 
 void cPlayerSelect::ss_w_transcation(SSWk *wk)
 {
@@ -705,7 +982,40 @@ void cPlayerSelect::ss_w_SetTex(SSWk *wk)
     }
 }
 
-INCLUDE_ASM(move_XY__13cPlayerSelectP4SSWk);
+/* Returns 0 when the part is where it should go. */
+int cPlayerSelect::move_XY(SSWk *wk)
+{
+    u8 rest = 2;
+
+    wk->x += wk->speedX;
+    wk->y += wk->speedY;
+    wk->speedX += wk->addX;
+    wk->speedY += wk->addY;
+    if (wk->speedX > 0.0f) {
+        if (wk->x >= wk->targetX) {
+            wk->x = wk->targetX;
+            rest--;
+        }
+    } else {
+        if (wk->x <= wk->targetX) {
+            wk->x = wk->targetX;
+            rest--;
+        }
+    }
+    if (wk->speedY > 0.0f) {
+        if (wk->y >= wk->targetY) {
+            wk->y = wk->targetY;
+            rest--;
+        }
+    } else {
+        if (wk->targetY >= wk->y) {
+            wk->y = wk->targetY;
+            rest--;
+        }
+    }
+    ss_w_update(wk->polyKind, wk->polyNo);
+    return rest;
+}
 
 /* The same for its size. */
 int cPlayerSelect::move_widthXY(SSWk *wk)
@@ -785,7 +1095,53 @@ void cPlayerSelect::ss_w_prog_type01(SSWk *wk)
     }
 }
 
-INCLUDE_ASM(ss_w_prog_type02__13cPlayerSelectP4SSWk);
+/* The small pictures of the characters around the cursor; kind: how far to the right of it, 0xFF = to the left. */
+void cPlayerSelect::ss_w_prog_type02(SSWk *wk)
+{
+    static int texNo;
+    static int texTop;
+    VEC rgba;
+
+
+    switch (wk->step) {
+    case 1:
+        if (wk->action != SS_CHANGE)
+            break;
+    case 0:
+        wk->step = 1;
+        wk->action = SS_ON;
+        texNo = wk->kind;
+        if (wk->kind == 0xFF) {
+            if (cursor == 0)
+                texNo = Game.ConvertPLID(CURSOR_MAX - 1);
+            else
+                texNo = Game.ConvertPLID(cursor - 1);
+        } else {
+            s16 no = cursor + wk->kind;
+            if (no >= CURSOR_MAX)
+                no -= CURSOR_MAX;
+            texNo = Game.ConvertPLID(no);
+        }
+        if (wk->kind != 0) {
+            int bit = 1;
+            bit <<= Game.ConvertPLID2(texNo);
+            if (!(Game.data.usablePlayer & bit))
+                FadeOut_Alpha(wk, 0.0f);
+            else
+                SetupDark(wk, 0.6f);
+        } else {
+            SetupDark(wk, 1.0f);
+        }
+        if (Game.gameMode == cGame::GAME_MODE_STORY)
+            texTop = 6;
+        else
+            texTop = 2;
+        texNo += texTop;
+        poly4FT[wk->polyNo]->SetVramInfo(texNo);
+        ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        break;
+    }
+}
 
 void cPlayerSelect::SetupDark(SSWk *wk, f32 rate)
 {
@@ -808,12 +1164,14 @@ void cPlayerSelect::SetupDark(SSWk *wk, f32 rate)
     wk->w = *data++; \
     wk->h = *data
 
+/* A copy of the cursor that grows out of it and gets brighter, again and again. */
 INCLUDE_ASM(ss_w_prog_type03__13cPlayerSelectP4SSWk);
 
 void cPlayerSelect::ss_w_prog_type04(SSWk *)
 {
 }
 
+/* Gets darker and brighter by turns. */
 INCLUDE_ASM(ss_w_prog_type05__13cPlayerSelectP4SSWk);
 
 void cPlayerSelect::FadeOut_Alpha(SSWk *wk, f32 alpha)
@@ -825,6 +1183,7 @@ void cPlayerSelect::FadeOut_Alpha(SSWk *wk, f32 alpha)
     poly4FT[wk->polyNo]->SetRgba(rgba);
 }
 
+/* A stage on the map: dark when the cursor is not on it, black when it was not won. */
 INCLUDE_ASM(ss_w_prog_type06__13cPlayerSelectP4SSWk);
 
 /* Shows the part of the texture that PS_StageBossData names. */
@@ -840,11 +1199,91 @@ INCLUDE_ASM(ss_w_prog_type06__13cPlayerSelectP4SSWk);
     ss_w_update(wk->polyKind, wk->polyNo); \
     ss_w_DrawOn(wk->polyKind, wk->polyNo)
 
+/* The lord of the stage under the cursor. */
 INCLUDE_ASM(ss_w_prog_type07__13cPlayerSelectP4SSWk);
 
-INCLUDE_ASM(ss_w_prog_type08__13cPlayerSelectP4SSWk);
+/* Moves away on demand and is back at its place at once. */
+void cPlayerSelect::ss_w_prog_type08(SSWk *wk)
+{
+    switch (wk->step) {
+    case 0:
+        if (wk->action != SS_OFF) {
+            wk->timer--;
+            if (wk->timer < 0) {
+                wk->disp = 1;
+                wk->step++;
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            }
+        }
+        break;
+    case 1:
+        switch (wk->action) {
+        case SS_ON:
+            break;
+        case SS_OFF:
+            wk->timer--;
+            if (wk->timer < 0) {
+                wk->step = 0;
+                wk->disp = 0;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+            }
+            break;
+        case SS_CHANGE:
+            wk->timer--;
+            if (wk->timer < 0) {
+                wk->step++;
+                wk->targetX = ps_type08_speed_data[wk->kind].targetX;
+                wk->targetY = ps_type08_speed_data[wk->kind].targetY;
+                wk->speedX = ps_type08_speed_data[wk->kind].speedX;
+                wk->speedY = ps_type08_speed_data[wk->kind].speedY;
+                wk->addX = ps_type08_speed_data[wk->kind].addX;
+                wk->addY = ps_type08_speed_data[wk->kind].addY;
+                /* the old place */
+                wk->speedW = wk->x;
+                wk->speedH = wk->y;
+            }
+            break;
+        }
+        break;
+    case 2:
+        if (move_XY(wk) == 0) {
+            wk->step = 1;
+            wk->action = SS_ON;
+            wk->x = wk->speedW;
+            wk->y = wk->speedH;
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(ss_w_prog_type09__13cPlayerSelectP4SSWk);
+/* The cursor on the map. */
+void cPlayerSelect::ss_w_prog_type09(SSWk *wk)
+{
+    VEC xywh;
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action != SS_OFF) {
+            int next = 1;
+            wk->step = next;
+            wk->disp = 1;
+            wk->x = PS_CursorPosData[stageNo][0];
+            wk->y = PS_CursorPosData[stageNo][1];
+        }
+        break;
+    case 1:
+        if (wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
+        } else {
+            wk->x = PS_CursorPosData[stageNo][0];
+            wk->y = PS_CursorPosData[stageNo][1];
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        }
+        break;
+    }
+}
 
 /* The name of the stage under the cursor. */
 void cPlayerSelect::ss_w_prog_type10(SSWk *wk)
@@ -919,6 +1358,7 @@ void cPlayerSelect::ss_w_prog_type50(SSWk *wk)
     }
 }
 
+/* A number of the character: level, experience, life, attack, defence, countries. */
 INCLUDE_ASM(ss_w_prog_type51__13cPlayerSelectP4SSWk);
 
 /* Gives the part another texture. */
@@ -935,7 +1375,59 @@ int cPlayerSelect::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
     return 1;
 }
 
-INCLUDE_ASM(ss_auto_repeat__13cPlayerSelect);
+/* The left stick counts as the arrow buttons; a button that is held repeats. */
+void cPlayerSelect::ss_auto_repeat()
+{
+    enum
+    {
+        STICK_MIN = 100,
+        TIME_FIRST = 40,
+        TIME_NEXT = 8,
+        ARROWS = SCE_PADLup | SCE_PADLdown | SCE_PADLleft | SCE_PADLright
+    };
+    u32 on = 0;
+    u32 stick = 0;
+
+    pad = Sys.pad[PAD_1];
+    if (Sys.pad[PAD_1].leftY > STICK_MIN) {
+        stick = SCE_PADLup;
+        on = SCE_PADLup;
+    } else if (Sys.pad[PAD_1].leftY < -STICK_MIN) {
+        stick = SCE_PADLdown;
+        on = SCE_PADLdown;
+    }
+    if (Sys.pad[PAD_1].leftX > STICK_MIN) {
+        stick = SCE_PADLright;
+        on = SCE_PADLright;
+    } else if (Sys.pad[PAD_1].leftX < -STICK_MIN) {
+        stick = SCE_PADLleft;
+        on = SCE_PADLleft;
+    }
+    on |= pad.on & ARROWS;
+    if (!(on & ARROWS)) {
+        repeatTimer = 0;
+        repeatPad = pad.trg;
+        repeatStep = 0;
+    } else {
+        switch (repeatStep) {
+        case 0:
+            repeatStep++;
+            repeatTimer = TIME_FIRST;
+            repeatPad = on;
+            break;
+        case 1:
+            repeatTimer--;
+            if (repeatTimer <= 0) {
+                repeatTimer = TIME_NEXT;
+                repeatPad = stick;
+                repeatPad |= pad.on;
+            } else {
+                repeatPad = pad.trg;
+            }
+            break;
+        }
+    }
+}
 
 int cPlayerSelect::Reserch_ClearStageNum()
 {
@@ -999,17 +1491,151 @@ void cPlayerSelect::SetupDiffParts(u8 kind)
     }
 }
 
-INCLUDE_ASM(SetupDiffParts_F__13cPlayerSelectUc);
+/* The same in the free mode. */
+void cPlayerSelect::SetupDiffParts_F(u8 kind)
+{
+    PART_ON(PART_DIFF_F_BACK);
+    ssWk[PART_DIFF_F_CURSOR].request = 1;
+    ssWk[PART_DIFF_F_CURSOR].action = SS_FADE_IN;
+    ssWk[PART_DIFF_F_CURSOR].timer = 0;
+    disp_whole = 0;
+    switch (kind) {
+    case 2:
+        for (kind = 0; kind < 4; kind++) {
+            PART_ON(64 + kind);
+        }
+        break;
+    case 3:
+        for (kind = 0; kind < 5; kind++) {
+            PART_ON(68 + kind);
+            PART_POS(68 + kind, DiffPartsFPosData[kind]);
+        }
+        break;
+    case 4:
+        for (kind = 0; kind < 6; kind++) {
+            PART_ON(68 + kind);
+        }
+        break;
+    }
+    SetupDiffCursor1stPos(difficulty);
+}
 
-INCLUDE_ASM(SetupDiffCursor1stPos__13cPlayerSelectUc);
+void cPlayerSelect::SetupDiffCursor1stPos(u8 no)
+{
+    u8 kind;
 
+    kind = Game.data.difficultyNum;
+    kind -= 2;
+    if (Game.gameMode == cGame::GAME_MODE_STORY) {
+        PART_POS(PART_DIFF_CURSOR, PS_Dcursor_PosData[kind][no]);
+    } else {
+        PART_POS(PART_DIFF_F_CURSOR, PSF_Dcursor_PosData[kind][no]);
+    }
+}
+
+/* Loads the big pictures of all characters, one after the other, from the chosen one on, and draws the one that is there. */
 INCLUDE_ASM(ControlAsyncLoad__13cPlayerSelect);
 
 void cPlayerSelect::BG_Control()
 {
 }
 
-INCLUDE_ASM(BlackOut__13cPlayerSelect);
+void cPlayerSelect::BlackOut()
+{
+    enum
+    {
+        ALPHA_MAX = 127,
+        MUSIC_FADE_TIME = 40,
+        MUSIC_TIME = 45
+    };
+    f32 pos[4][4];
+
+    switch (blackOut.step) {
+    case SSBlackOut::STEP_NONE:
+        return;
+    case SSBlackOut::STEP_INIT:
+        blackOut.step = SSBlackOut::STEP_FADE;
+        if (blackOut.kind == SSBlackOut::KIND_DARK) {
+            blackOut.timer = 0;
+            blackOut.alpha = 0;
+            blackOut.speed = 16;
+            if (Adx.getChannelByPurpose(cADX::PURPOSE_BGM) != cADX::CHANNEL_NONE) {
+                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, MUSIC_FADE_TIME, -1.0f);
+                blackOut.musicTimer = MUSIC_TIME;
+            }
+            if (isStopEvent) {
+                if (Adx.getChannelByPurpose(cADX::PURPOSE_EVENT) != cADX::CHANNEL_NONE) {
+                    Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_EVENT), cADX::FADE_OUT, MUSIC_FADE_TIME, -1.0f);
+                    blackOut.musicTimer = MUSIC_TIME;
+                }
+            }
+        } else {
+            blackOut.timer = 0;
+            blackOut.alpha = ALPHA_MAX;
+            blackOut.speed = -4;
+        }
+        break;
+    case SSBlackOut::STEP_FADE:
+        blackOut.musicTimer--;
+        switch (blackOut.kind) {
+        case SSBlackOut::KIND_DARK:
+            blackOut.timer--;
+            if (blackOut.timer <= 0) {
+                blackOut.timer = 1;
+                blackOut.alpha += blackOut.speed;
+                if (blackOut.alpha >= ALPHA_MAX) {
+                    blackOut.timer = 15;
+                    blackOut.alpha = ALPHA_MAX;
+                    blackOut.step++;
+                }
+            }
+            break;
+        case SSBlackOut::KIND_BRIGHT:
+            if (blackOut.state == SSBlackOut::STATE_START) {
+                blackOut.timer--;
+                if (blackOut.timer <= 0) {
+                    blackOut.timer = 1;
+                    blackOut.alpha += blackOut.speed;
+                    if (blackOut.alpha <= 0) {
+                        blackOut.state = SSBlackOut::STATE_WAIT;
+                        blackOut.timer = 0;
+                        blackOut.alpha = 0;
+                        blackOut.step++;
+                    }
+                }
+            }
+            break;
+        }
+        break;
+    case SSBlackOut::STEP_WAIT:
+        blackOut.musicTimer--;
+        blackOut.timer--;
+        if (blackOut.timer <= 0 && blackOut.musicTimer <= 0) {
+            blackOut.step = BLACK_OUT_END;
+            blackOut.state = SSBlackOut::STATE_END;
+        }
+        break;
+    case BLACK_OUT_END:
+        break;
+    }
+    pos[0][0] = -10.0f;
+    pos[0][1] = -10.0f;
+    pos[0][2] = 65535.0f;
+    pos[0][3] = 1.0f;
+    pos[1][0] = 522.0f;
+    pos[1][1] = -10.0f;
+    pos[1][2] = 65535.0f;
+    pos[1][3] = 1.0f;
+    pos[2][0] = -10.0f;
+    pos[2][1] = 234.0f;
+    pos[2][2] = 65535.0f;
+    pos[2][3] = 1.0f;
+    pos[3][0] = 522.0f;
+    pos[3][1] = 234.0f;
+    pos[3][2] = 65535.0f;
+    pos[3][3] = 1.0f;
+    Draw_Poly_2d(pos, blackOut.alpha << 24);
+}
 
 void cPlayerSelect::SetupEffect(SSWk *wk, u32 no, s8 priority, u8)
 {
@@ -1050,9 +1676,42 @@ void cPlayerSelect::RenewalPLDataPSF()
     }
 }
 
-INCLUDE_ASM(SetupOmikujiType__13cPlayerSelect);
+/* Draws the lot that decides about the real difficulty when the extra one is chosen. */
+void cPlayerSelect::SetupOmikujiType()
+{
+    if (SELECT_PLAYER.difficulty[Game.mode] == DIFFICULTY_EXTRA) {
+        int rnd = Rnd();
+        for (s16 i = 0; i < 7; i++) {
+            if ((u16)rnd < TresureITEMOmikujiData[i][0]) {
+                Game.omikujiType = TresureITEMOmikujiData[i][1];
+                break;
+            }
+        }
+    } else {
+        Game.omikujiType = 6;
+    }
+    SELECT_PLAYER.difficultyExtra[Game.mode] = OmikujiDiffData[Game.omikujiType];
+}
 
-INCLUDE_ASM(Setup1stStageCursor__13cPlayerSelectUi);
+/* The cursor begins on the first stage that was won. */
+void cPlayerSelect::Setup1stStageCursor(u32 mask)
+{
+    u32 bit = 1;
+
+    if (clearStageNum == 0) {
+        stageNo = 0;
+        stageCursor = 3;
+    } else {
+        for (s16 i = 0; i < CURSOR_STAGE_MAX; i++) {
+            if (mask & bit) {
+                stageNo = i;
+                stageCursor = InsideCursorNo[i];
+                return;
+            }
+            bit <<= 1;
+        }
+    }
+}
 
 /* What weapon and items add, as bars. */
 void cPlayerSelect::SetupPlusParameter()

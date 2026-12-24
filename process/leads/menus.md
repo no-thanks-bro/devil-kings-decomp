@@ -11,3 +11,12 @@
   A frame 0x10 too large = a `VEC` that nothing uses (type10). `ldl/ldr` copies `x` and `y` of a part as one struct of two floats (type03): `SSWk.h` has them as two members.
 - `static` in a function (`control_battle_counter` + 1 and + 2 are the `no` of `move` and `move_free_PL`): the tables behind them are defined behind these functions.
 - Not all tables of a screen are in its own file: `..._data` files in `ID` hold the part tables, `ps_letter_...`, `CPU_...`.
+- cStageSelect (71 open) and cWeaponSelect (45 open) are in the build, with the members of cRoomResult (`work`, `bg`, `flash`, `poly4F..4GT`, `orderNow/Next`, `loadId`, `blackOut`, `isStopEvent`);
+  their `work[]` begins at 0x580 and 0x540. cGallery and cOption have no `SSWk` and no `ss_w_...()`: nothing here fits them.
+  `sisters.py` needs over a minute for each function: copy the texts of a class into the file, rename the class, and compile once with `try.py --all`.
+- Same name, other code: `ss_w_SetTex` (cStageSelect, 77%), `move_ss_work` (cWeaponSelect, 96% with the text of cRoomResult), type00 and type01 of cStageSelect, type01 of cWeaponSelect. `move_XY` there has no `ss_w_update` at its end.
+- `BlackOut` matches in all three; cWeaponSelect sets `isBusy`, cStageSelect always stops the stream of the events.
+- Two registers for the same 1 (`step` and `disp`): `int next = 1; wk->step = next; wk->disp = 1;` (type09). `int bit = 1; bit <<= f();` keeps the 1 over the call (type02).
+  `no = a.x = table[i];` in one statement gives the extra copy (SetupCPURanking). A function whose last `if` has no `return 0` behind it: PickupPadData.
+  A table of `u16 [][2]`, not of structs, when the address is made twice (SetupOmikujiType). An empty `case` for the end value turns the tree of tests (BlackOut).
+- cPlayerSelect: 12 open, drafts with what is known in `process/parked/cPlayerSelect/drafts.cpp`; its data follows when they are done. type03 wants `x` and `y` of `SSWk` as one struct.

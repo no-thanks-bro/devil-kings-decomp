@@ -76,13 +76,6 @@ struct PS_NUMERICAL_DATA
     /* size 0x28 */
 };
 
-/* GUESS: which lot is drawn how often. */
-struct TRESURE_OMIKUJI_DATA
-{
-    u16 rate; /* 0x0: of 0x10000, all rows up to this one */
-    u8 type;  /* 0x2 */
-};
-
 /* The choice of a character, in the free mode of a stage too, and of the difficulty. */
 class cPlayerSelect : public cIdBase
 {
@@ -289,6 +282,6 @@ extern u8 CPU_power_rank_data2[][GENERAL_MAX];
 extern u8 CPU_battle_defence_data[];
 extern u8 CPUProgressData[][4];
 extern u8 FirstCountryNum[];
-extern TRESURE_OMIKUJI_DATA TresureITEMOmikujiData[];
+extern u16 TresureITEMOmikujiData[][2]; /* GUESS: how often a lot is drawn (of 0x10000, all rows up to this one), and which one */
 
 #endif
