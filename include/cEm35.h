@@ -11,6 +11,16 @@ class cPl;
 class cEm35 : public cEmBase
 {
 public:
+    /* umaState: what the rider asks for */
+    enum UMA_STATE
+    {
+        UMA_STATE_WAIT = 0x200,
+        UMA_STATE_RUN = 0x400,
+        UMA_STATE_ORI = 0x1000,      /* its rider gets off */
+        UMA_STATE_STOP = 0x2000,
+        UMA_STATE_RUN_START = 0x8000
+    };
+
     virtual void em_hit_ck();
     virtual void Initialize();
     virtual void Release();
@@ -48,7 +58,7 @@ public:
 
     int dispOff;         /* 0x870: GUESS: its rider was taken out of the picture; nothing reads it */
     cPl *field_0x874;    /* 0x874 */
-    int umaState;        /* 0x878 */
+    int umaState;        /* 0x878: UMA_STATE */
     int field_0x87c;     /* 0x87C */
     f32 field_0x880;     /* 0x880 */
     f32 field_0x884;     /* 0x884 */

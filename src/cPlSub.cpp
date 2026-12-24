@@ -351,7 +351,7 @@ void cPl::moveY_ground_to_jumpD(f32 y)
         gravity = gravityDef;
     } else {
         rno1 = 8;
-        field_0x15f1 = 1;
+        kakkuNum = 1;
         rno2 = 0;
         gravity = gravityDef;
         speedY = gravityDef * 4.0f;

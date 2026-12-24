@@ -512,6 +512,9 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   `if`, not once behind it (setEffMove__7cSetEff).
 - [order] a sum of squares in the middle of a division that is stored: the statement of the sum stands in front of the one with the division, and the sum goes into the variable
   that gets the result, `rate = x * x + ..; m[3][i] = p / (r * r); rate = 1.0f - rate / (r * r);` (LightMatSet__11cWorldLight).
+- [referent] a float one bit below or above the plain number (0.79999995 for 0.8, 0.089999996, 0.099999994) -> a product of constants that the compiler folds: `80.0f * 0.01f`, `9.0f * 0.01f`; 0.020000001 = `0.2f * 0.1f` (cPl::r1_fly_Die, r1_Kakku).
+- [regs] a small constant stands in a saved register over a call and is stored after it -> an `int` local: `int no = MOT_BOUND;` as the argument, or `int step = 1; rno2 = step; f(); attackStep = step;` (cPl::r1_bound_Damage, r1_umalAttack).
+- [code] `ld` of an `int` member for a test of two far bits -> two tests, `!(flag & A) && !(flag & B)`, not one of `A | B` (cPl::plUmaCheck).
 - [flow] an inline function ends with the block for "found" first in its callers, but with the other one first in its own copy -> two `return`s: `if (hit) { ...; return y; } return NONE;` (cEnemyHuman::getPosY).
 - [order] `daddu s1,zero` in the delay slot of a call, ours in front of the arguments -> the assignment stands behind the call in the source: `f(); wing = 0;` (cEm06::Fly_move).
 - [code] a struct with a constructor inside of another one takes a pointer register for it, the game goes through `$sp` -> two locals, one behind the other (cEm06::em06_r1_move_fly_atk).

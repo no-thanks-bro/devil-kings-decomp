@@ -43,6 +43,7 @@ enum PL_STATUS
     PL_STATUS_200000 = 0x200000,  /* GUESS: a blow pulls it near or lets it fly */
     PL_STATUS_ATK_HIT = 0x400000, /* its blow has hit */
     PL_STATUS_ATK_HAJIKARE = 0x3000000, /* its blow was turned away (two bits) */
+    PL_STATUS_KAKKU = 0x800000,   /* it glides */
     PL_STATUS_FALL = 0x2000000,   /* the ground is gone under it, without a jump */
     PL_STATUS_JUMP_LAND = 0x4000000, /* GUESS */
     PL_STATUS_DAMAGE = 0x8000000, /* GUESS: it is hit or lies on the ground */
@@ -55,7 +56,12 @@ enum PL_STATUS
 enum PL_DM_STATUS
 {
     PL_DMST_HIKIYOSE = 0x1,  /* it is pulled near */
+    PL_DMST_HUTTOBI = 0x1,   /* or thrown far away */
+    PL_DMST_DOWN = 0x2,      /* it lies on the ground */
     PL_DMST_L = 0x4,         /* a light blow from the front */
+    PL_DMST_PIYO = 0x8,      /* it is dazed */
+    PL_DMST_OKI = 0x10,      /* it stands up again */
+    PL_DMST_FALL = 0x20,     /* it falls down */
     PL_DMST_FLY_BOUND = 0x40,
     PL_DMST_FLY = 0x80,
     PL_DMST_L_BACK = 0x100   /* one from behind */
@@ -67,18 +73,23 @@ enum PL_FLAG
     PLFLG_SP_COMBO = 0x1,  /* GUESS */
     PLFLG_GROUND = 0x2,    /* it stands on the ground, or sits on a horse */
     PLFLG_NO_RYUHA = 0x4,
+    PLFLG_KABE = 0x10,     /* GUESS: a wall is in its way */
     PLFLG_OBA_HIT = 0x20,  /* another body pushes it */
     PLFLG_KYOUKA = 0x40,   /* GUESS: more critical blows */
     PLFLG_UMA = 0x80,      /* GUESS: sits on a horse */
     PLFLG_100 = 0x100,
     PLFLG_AIR = 0x400,     /* it is in the air */
     PLFLG_PIYO = 0x800,    /* it is dazed */
+    PLFLG_UMA_RYUHA = 0x1000, /* its horse runs everything down for a while */
+    PLFLG_UMA_SP = 0x2000,    /* the same, stronger and longer */
     PLFLG_EXP_ADD = 0x4000, /* GUESS: gets more experience */
     PLFLG_COMBO_TIMER_STOP = 0x8000,
+    PLFLG_UMA_NORIORI = 0x10000, /* it gets on its horse or off it */
     PLFLG_NO_WEP_ATTR = 0x20000, /* the weapon has no attribute */
     PLFLG_NO_UMA = 0x40000,      /* GUESS: cannot get on a horse now */
     PLFLG_FEVER = 0x100000,
     PLFLG_FEVER_2 = 0x200000,
+    PLFLG_UMA_RIDE = 0x400000,  /* it gets on its horse in this frame */
     PLFLG_ATK_START = 0x800000, /* GUESS: the next attack is the first one of a combo */
     PLFLG_DEVIL = 0x1000000 /* GUESS: twice the damage, three times the combo */
 };
@@ -239,6 +250,68 @@ enum PL_RNO1
     PL_RNO1_EVENT = 64
 };
 
+/* The parts of a player */
+enum
+{
+    PL_PARTS_ROOT = 0,
+    PL_PARTS_BODY = 2
+};
+
+/* The motions that all players have */
+enum
+{
+    PLMOT_JUMP_D = 3,
+    PLMOT_GUARD = 6,
+    PLMOT_GUARDING = 7,
+    PLMOT_KAIHI_B = 8,
+    PLMOT_GUARD_HAJIKI = 10,
+    PLMOT_KAIHI_M = 11,
+    PLMOT_DM_12 = 12,
+    PLMOT_DM_13 = 13,
+    PLMOT_DM_14 = 14,
+    PLMOT_DM_BACK = 15,
+    PLMOT_HIKIYOSE = 16,
+    PLMOT_HIKIYOSE_LOOP = 17,
+    PLMOT_HUTTOBI = 16,
+    PLMOT_HUTTOBI_LOOP = 17,
+    PLMOT_HUTTOBI_LAND = 18,
+    PLMOT_BOUND = 19,
+    PLMOT_HUTTOBI_B = 21,
+    PLMOT_HUTTOBI_B_LOOP = 22,
+    PLMOT_HUTTOBI_B_LAND = 23,
+    PLMOT_ATK_HAJIKARE = 24,
+    PLMOT_PIYO = 25,
+    PLMOT_PIYO_END = 26,
+    PLMOT_DOWN_KAIHI = 27,
+    PLMOT_KAIHI_R = 28,
+    PLMOT_KAIHI_L = 29,
+    PLMOT_UTU_OKI = 30,
+    PLMOT_AO_OKI = 31,
+    PLMOT_DOWN = 32,
+    PLMOT_AO_DOWN = 33,
+    PLMOT_UTU_DOWN = 34,
+    PLMOT_L2_ATTACK = 35,
+    PLMOT_KAKKU_U = 50,
+    PLMOT_KAKKU = 51,
+    PLMOT_KAKKU_LAND = 52,
+    PLMOT_H_ATTACK_JUMP = 71,
+    PLMOT_H_ATTACK_JUMP_LOOP = 72,
+    PLMOT_H_ATTACK_JUMP_LAND = 74,
+    PLMOT_UMA_RIDE = 75,
+    PLMOT_UMA_GETDOWN = 76,
+    PLMOT_UMA_WAIT = 77,
+    PLMOT_UMA_RUN = 78,
+    PLMOT_UMA_L_ATTACK = 79,
+    PLMOT_UMA_H_ATTACK = 80,
+    PLMOT_UMA_DAMAGE = 81,
+    PLMOT_UMA_BUTTOBI = 82,
+    PLMOT_UMA_STOP = 83,
+    PLMOT_DIE = 95,
+    PLMOT_TAME = 97,
+    PLMOT_FLY = 103,
+    PLMOT_FLY_BOUND = 104
+};
+
 /* What a player starts with. */
 struct _PLAYER_PARAM
 {
@@ -284,7 +357,8 @@ class cPl : public cEnemyHuman
 public:
     enum ATTACK_POS_SCALE_TYPE
     {
-        ATTACK_POS_SCALE_TYPE_0
+        ATTACK_POS_SCALE_TYPE_0,
+        ATTACK_POS_SCALE_TYPE_1
     };
 
     enum CPL_ATK_TYPE
@@ -794,7 +868,7 @@ public:
     s16 timer;                           /* 0x7F8: for the steps of r0_move() */
     s16 timer2;                          /* 0x7FA */
     s16 dmComboTimer;                    /* 0x7FC: frames until a repeated blow hits again */
-    u16 field_0x7fe;                     /* 0x7FE ? */
+    s16 tameSeTime;                      /* 0x7FE: frames until the sound of gathering strength comes again */
     _PLAYER_SKILL plSkillWork[21];       /* 0x800 */
     u8 field_0xc44[0x4];
     _PLAYER_SKILL *plSkill;              /* 0xC48 ? */
@@ -867,7 +941,7 @@ public:
     int invincibleTime;                  /* 0x1584 */
     u8 field_0x1588[0x8];                /* 0x1588 */
     VEC attackHitEmData;                 /* 0x1590 ? */
-    f32 field_0x15a0;                    /* 0x15A0 */
+    f32 airSpeed;                        /* 0x15A0: how fast the stick moves it in the air */
     f32 atari_r;                         /* 0x15A4 */
     f32 kabe_r;                          /* 0x15A8 */
     f32 atkBasePower;                    /* 0x15AC */
@@ -887,8 +961,8 @@ public:
     f32 field_0x15e4;                    /* 0x15E4 ? */
     int zanzouKindSub;                   /* 0x15E8 */
     int zanzouKind;                      /* 0x15EC */
-    u8 field_0x15f0;                     /* 0x15F0 */
-    u8 field_0x15f1;                     /* 0x15F1 */
+    u8 kakkuOk;                          /* 0x15F0: it can glide */
+    u8 kakkuNum;                         /* 0x15F1: how often it can still do so in this jump */
     u16 plKind;                          /* 0x15F2 ? */
     u8 field_0x15f4[0xC];                /* 0x15F4 */
     VEC tokusyuMove;                     /* 0x1600: GUESS: how it moves while tokusyu_flag is set */
@@ -896,7 +970,7 @@ public:
     int tobiNo;                          /* 0x1620: what it has thrown (cTobiCtrl), TOBI_NONE = nothing */
     s8 wepAttr;                          /* 0x1624 ? */
     s8 nowDamage;                        /* 0x1625 */
-    u16 field_0x1626;                    /* 0x1626 ? */
+    s16 umaAtkTime;                      /* 0x1626: frames until the attack of its horse ends */
     u16 field_0x1628;                    /* 0x1628 ? */
     s16 expAddTime;                      /* 0x162A: how long PLFLG_EXP_ADD stays */
     f32 stickAngle;                      /* 0x162C: the stick in the last frame, seen from the camera */
