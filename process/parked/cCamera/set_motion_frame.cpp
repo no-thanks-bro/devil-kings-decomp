@@ -12,7 +12,9 @@
    inner block the first pair is x/y as in the game (with one instruction too many, so it is no solution).
    Excluded with that: motion read again as a member at every place, before and after the two vectors and motionFirstFrame (22 forms: the
    compiler finds the first read again), an empty loop at five places.
-   Next idea: what makes the compiler forget the first read of motion: a store through a pointer or an inline function between the two. */
+   Next idea: what makes the compiler forget the first read of motion: a store through a pointer or an inline function between the two.
+   From reading the assembly only, nothing compiled: the second value may also be a copy of file, not a read, that ends in the same register
+   ($a3) and so disappears after the first scheduling; look for a second variable for the file that cse does not replace. */
 #define DEGREE (180.0f / PI)
 
 int cCamera::set_motion_frame(u16 frame)
