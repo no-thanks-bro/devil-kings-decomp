@@ -1,27 +1,17 @@
-/* 83.2%, 506 instructions against 500.
-   The head: the constants stand one scratch register too low, probably for the cause that is proven in fire_draw (`buf + 2` as a value of its own in front of vif);
-   not tried here. Write the head as a struct with SCE_GS_SET_ZBUF first, as there.
-   In the loops the game keeps 1592.0f and 2504.0f (LEFT, RIGHT) in $f26 and $f25, ours loads them each time.
-   Proven: vec[0], vec[1], vec[3] through one pointer to the scratchpad, lastPoint and pointColor through pointers of their own; p in front of vif.
-   Next idea: first fire_draw; then the tests of lastPoint[0] and vec[3][0], where the game copies the value first (mov.s $f3, $f2). */
-
-/* The picture lies around 2048 in the coordinates of the GS. */
-#define LEFT (2048.0f - 456.0f)
-#define RIGHT (2048.0f + 456.0f)
-#define TOP (2048.0f - 312.0f)
-#define BOTTOM (2048.0f + 312.0f)
-#define NEAR_CLIP 2.0f
-/* The picture of the GS against the 640 by 480 dots of the television. */
-#define SCREEN_X (512.0f / 640.0f)
-#define SCREEN_Y (224.0f / 480.0f)
-
+/* 92.2%, 500 instructions as in the game; the head of the packet and all constants are right. Goes in place of its INCLUDE_ASM line as it is.
+   What decided it: worldScreen as a local (as in fire_draw), and the address of effect_sys as a local too: it is then out of the first loop, so LEFT and RIGHT
+   (1592, 2504) move out of the inner loop into $f26 and $f25 and TOP and BOTTOM stay, as in the game (tools/loops.py). A `u64 z` of its own in each block.
+   Left, only order and registers: (1) i - 1 and j + 1 have each other's place on the stack (game: j + 1 at 0x2C, i - 1 at 0x30). gcse.py: 408 instructions, table of 205;
+   a table of 207, that is 410 to 413 instructions in front of that pass, gives the game's order. (2) $s4 and $s5 swapped: the pointers vec[1] and vec[3].
+   (3) i in $a1, ours $a0, and the stores of ofs one place later; the registers at the end of the function follow from it, probably.
+   Tried here: worldScreen and sys at four places, ofs / now / fade in seven orders (equal or worse), setNoDraw() for the two corners (87%).
+   Next idea: two instructions more in front of gcse that leave no code: one more address in a local, e.g. camMat[0] (the game keeps this + 0x2F10 on the stack), or vec[1] / vec[3]. */
 int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
 {
     VEC pos;
     VEC ofs;
 
     int i;
-    u64 z;
     if ((parFlag & PAR_READY) == 0)
         return 0;
 
@@ -32,23 +22,24 @@ int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
         return 0;
 
     otPri[Sys.bufferNo] = 0;
-    u64 *head = (u64 *)buf;
-    head[0] = DMATAG_END | (groupNum * pieceNum * layerNum * 4 + 5);
-    head[1] = 0;
-    head[2] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 3);
-    head[3] = 0xEEE;
-    z = VinfoSub[VRAM_ZBUFF].addr >> 5 | (SCE_GS_PSMZ16S & 0xF) << 24;
-    head[4] = z | (u64)1 << 32;
-    head[5] = SCE_GS_ZBUF_1;
-    head[6] = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
-    head[7] = SCE_GS_TEST_1;
-    head[8] = alpha;
-    head[9] = SCE_GS_ALPHA_1;
-    head[10] = SCE_GIF_SET_TAG(groupNum * pieceNum * layerNum, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_LINE, 1, 0, 0, 1, 0, 1, 0, 0), 0, 4);
-    head[11] = 0x4141;
-    u64 *p = head + 12;
+    PAR_POINT_HEAD *head = (PAR_POINT_HEAD *)buf;
+    head->dmaTag.d[0] = DMATAG_END | (groupNum * pieceNum * layerNum * 4 + 5);
+    head->dmaTag.d[1] = 0;
+    head->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 3);
+    head->regTag[1] = 0xEEE;
+    head->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
+    head->zbuf.ADDR = SCE_GS_ZBUF_1;
+    head->test.DATA = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
+    head->test.ADDR = SCE_GS_TEST_1;
+    head->alpha.DATA = alpha;
+    head->alpha.ADDR = SCE_GS_ALPHA_1;
+    head->polyTag[0] = SCE_GIF_SET_TAG(groupNum * pieceNum * layerNum, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_LINE, 1, 0, 0, 1, 0, 1, 0, 0), 0, 4);
+    head->polyTag[1] = 0x4141;
     u32 *vif = buf + 2;
+    u64 *p = (u64 *)(head + 1);
     copyVec(pointColor, color);
+    f32 (*worldScreen)[4] = CamWork.worldScreen;
+    cEFF_SYSTEM *sys = &effect_sys;
     f32 now = timerF;
     ofs[0] = -64.0f;
     ofs[1] = -64.0f;
@@ -70,7 +61,7 @@ int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
                 capVu0ScaleVector(pos, pos, 1.0f / 16.0f);
                 capVu0AddVectorXYZ(vec[0], pos, ofs);
                 sceVu0ApplyMatrix(vec[0], camMat[0], vec[0]);
-                sceVu0ApplyMatrix(lastPoint, CamWork.worldScreen[0], vec[0]);
+                sceVu0ApplyMatrix(lastPoint, worldScreen[0], vec[0]);
                 sceVu0DivVector(lastPoint, lastPoint, lastPoint[3]);
                 lastPoint[3] = 1.0f;
                 pointColor[3] = dropAlpha;
@@ -88,11 +79,11 @@ int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
                 if (vec[1][1] > wk.ame[j][k][i].pos[1])
                     noDraw = 1;
                 copyVec(wk.ame[j][k][i].pos, vec[1]);
-                sceVu0ApplyMatrix(vec[3], CamWork.worldScreen[0], vec[1]);
+                sceVu0ApplyMatrix(vec[3], worldScreen[0], vec[1]);
                 f32 w = vec[3][3];
                 sceVu0DivVector(vec[3], vec[3], w);
                 vec[3][3] = 1.0f;
-                if (w <= NEAR_CLIP || w > effect_sys.farClip)
+                if (w <= NEAR_CLIP || w > sys->farClip)
                     noDraw = 1;
                 if (lastPoint[0] <= LEFT || lastPoint[0] >= RIGHT)
                     noDraw = 1;
@@ -113,7 +104,7 @@ int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
                 if ((wk.ame[j][k][i].flag & PIECE_SHOW) == 0)
                     noDraw = 1;
                 p++;
-                z = *p;
+                u64 z = *p;
                 if (noDraw)
                     z |= EFF_NO_DRAW;
                 *p++ = z;
@@ -123,10 +114,10 @@ int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
                 p += 2;
                 sceVu0FTOI4Vector((int *)p, vec[3]);
                 p++;
-                z = *p;
+                u64 z2 = *p;
                 if (noDraw)
-                    z |= EFF_NO_DRAW;
-                *p++ = z;
+                    z2 |= EFF_NO_DRAW;
+                *p++ = z2;
             }
         }
     }

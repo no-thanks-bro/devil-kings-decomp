@@ -8,3 +8,4 @@
 - Next in the queue: cEffEfm, not begun; `xxxDel()`, `xxxDisp()`, `move()`, `init_spd()` from `src/cEffLine.cpp`.
 - `fire_init`: layerNum must stay the last store. Details in its parked file.
 - `lreg.py` prints only saved registers. For scratch registers read the block in `.sched` and `.lreg` (`cc1plus -da`); `gcse.py` shows no difference for these functions.
+- `ame_draw` stands at 92.2%: besides `worldScreen` it has `cEFF_SYSTEM *sys = &effect_sys;` as a local. It needs two instructions more in front of `gcse`; numbers in its parked file.
