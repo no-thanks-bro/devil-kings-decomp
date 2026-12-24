@@ -1,19 +1,15 @@
 # State
 
-**Where we are: 75.5% (24 December 2026, 4:45 pm): 4,774 of 5,540 functions.** Handed over on the user's word; the work stands still until the user says "continue".
-Complete or nearly so: rooms, sound library, memory, files, 2D and text classes, movement, scenery, collision, game and scenario, camera, all enemies and their controller, the battle display,
-the class of the players (`cPl`), saving and loading, 7 of the 21 players. Begun: 6 more players, the menus, the results, effects, things thrown and shot. `process/queue.md` has every open piece.
+**Where we are: 93.2% (24 December 2026, evening): 5,303 of 5,507 functions; 32 more are assembly as a whole and count apart, all done.** Twelve lanes at work; `process/queue.md` says who does what.
+Complete: 17 of 21 players (04, 10, 11 wait for one or two functions, 15 for F8), enemies, rooms, shots, gallery, options, models but for the drawing. Open: weapon and stage selection, results, combo rewards,
+graphics memory, effects, and the functions that were set aside.
 
-**Next steps, in this order**
-1. `tools/lane.sh status` (twelve lanes, all clean at the handoff), `tools/lane.sh sync N` for each, `tools/verify.sh`.
-2. Fill the 12 lanes from the top of `process/queue.md`: first the players (7 or 8 lanes), then cRoomResult, cWeaponSelect, cGallery, cTobiBase, cEffPar.
-   Prompt of an agent: its lane with the full folder, the part, "Follow `process/agent_brief.md`", the leads to read, which headers it owns, what the other lanes work on, "work only from
-   what is landed on main", assembly only by the rule in the table below: a function that needs a helper is named in the report, and the main session says yes or no.
-3. Assembly helpers are allowed since the handoff (table below): give section 4 of the queue to one `decomp-wall` agent early, because the data of effect files waits for it.
-4. When everything is written: section 5 of the queue with 3 to 5 lanes.
+**Next steps**
+1. After a cut: `tools/lane.sh status`; a lane with changed files gets its part again ("Your lane holds unfinished work: look at it first").
+2. Finish the open files, then section 5 of the queue with 3 to 5 lanes: the parked functions, F8, the forced places, `INCLUDE_DATA`.
 
-`decomp-wall` does large functions of a class very well, also many of them; `decomp-worker` for files of many small ones. What stays at 75 to 99% after eight forms is parked at once.
-A finished agent can leave searches running in its lane: stop it (`TaskStop`) before the next one starts there. A renamed member is announced to the lanes that use it.
+`decomp-wall` does large functions of a class very well, also many of them; `decomp-worker` for files of many small ones. What stays at 75 to 99% after ten forms is parked at once.
+A finished agent can leave a search running in its lane; `permute.py` ends by itself after some minutes. A renamed member is announced to the lanes that use it.
 
 ## What is known (measured during the set-up, 24 December 2026)
 
@@ -52,3 +48,4 @@ A finished agent can leave searches running in its lane: stop it (`TaskStop`) be
 
 - 2026-12-24: set up; foundation; 17.5% at noon. Docker's memory ran full with 10 lanes (class index built per lane): mended. 50.4% at 3:30 pm with 12 lanes (2 hours of standstill between).
 - 2026-12-24, 4:45 pm: 75.5%. 12 lanes; the pilot of the players worked, 7 of 21 complete; every enemy written; handed over.
+- 2026-12-24, evening: 93.2%. Players nearly done; the assembly helpers decided and built in (counted apart: 32 functions); a wrong return type (`pl_AttackCk`) and a missing getter had held up several functions.
