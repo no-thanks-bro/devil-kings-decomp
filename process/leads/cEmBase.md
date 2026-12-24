@@ -18,3 +18,4 @@ Shared now: `MOT_...`, `PARTS_...`, `partsMat()`, `setMotionSpeed()` in cEmBase.
 
 **From cEm16 and cEm35 (complete).** What a cEm20 / cEm17 takes over from cEm16: `shieldLife` (-1 = no shield), `Guard_ck()`, the sign of the general (`EMBASEFLG_1000000` ... `isBukaAtkEnd(EmCtrl)` ... `setRno0123(R0_MOVE, R1_B_ATK01, 0, 0)`) written out behind the `switch (rno2)` of each step. After the shield breaks it is a type 1.
 `partsMat(wep->getPartsPtr(PARTS_ROOT))` when the code loads 0x1F4 of the weapon. A flag that ours joins into one test: `else if (flag & B)` with the same body. The horse: `rider`, `UMA_STATE_...` (what cPl asks), `UMA_PARTS_SEAT` in cEm35.h.
+**From cEm26 (complete; the last enemy).** `return;` for the stop of the motion when a block behind the `switch` asks `get_motStopTimer()` again; `PlCtrl.pPl == target` in this order. Its groups can ride side by side: `follow`.
