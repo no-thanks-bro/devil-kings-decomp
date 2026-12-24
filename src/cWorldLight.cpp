@@ -188,7 +188,7 @@ int cWorldLight::SetPointLight(int priority, f32 *pos, f32 range, f32 *color, f3
         if (pointLight[i].isUse == 0) {
             no = i;
             pointLight[i].priority = priority;
-            goto set; /* FAKE: leaves the search; with break and a test the compiler keeps the test */
+            goto set; /* a free place: no other light has to give way */
         }
     }
     slot = &pointLight[0];

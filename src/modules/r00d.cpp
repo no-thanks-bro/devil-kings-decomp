@@ -622,7 +622,7 @@ void r00d::SEMove()
     }
     now %= SE_INTERVAL;
     if (seTimer >= now) {
-        VEC unused; /* FAKE: nothing uses it, but the function keeps room for a vector */
+        VEC unused; /* not used */
         if (isInternalSquare(m_squarePosTbl[0]))
             SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_AREA_0, 0);
         else if (isInternalSquare(m_squarePosTbl[1]))

@@ -11,6 +11,10 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [code] `daddu v0,v1; addiu v1,v0,230` behind a branch, ours a `movn` -> the sum in two steps, the constant first: `time = 230; time += gameFrame;` (room_TimeEffect__4r009, the same code in r007)
+- [code] `this + offset of the member` made first and the index added to it, for several members of `list[no]` -> `list[no].member` written out at every place, no pointer or reference to it (SetupPlusParameterI)
+- [order/regs] an empty `do { } while (0)` or a flag set by an inline helps -> a value read and not used through `getPartsPtr(0)`; a `bool x = false;` in front of the loop with `if (x)` in it (PenClothMove3)
+- [flow] `switch (getAction())` that jumps back to its top while the constants stay inside -> `top:` and `goto top;`: every form of a loop takes them out (act_MissionPanel, execute__7cOption)
 - [regs/order] an address of a global used in both arms of an `if` and behind it: the game copies it in front of the call in one arm (`lui v0; move s3,v0; jal`), ours behind the last call -> `gcse` puts the copy at the end of a block, so a
   condition that leaves no code stood between two calls of that arm; `do { } while (0)` does not end a block here (setSpComboLight__3cPl, FAKE). A dump of `gcse` shows it: "PRE/HOIST: end of bb N".
 - [regs/order] `slt` in front of `addu`, the game the other way round, no order of the statements helps -> the result of the sum is another variable than its operand: an inline function with one `return` per case, the comparison first

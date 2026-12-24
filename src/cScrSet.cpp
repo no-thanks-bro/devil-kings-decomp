@@ -349,7 +349,7 @@ int cScrSet::scrSetModel_DataOld(u16 roomNo)
                 }
                 setArray(mdl);
             } else {
-                setArray(mdl); /* FAKE: the same call in both arms; only then do three values lie on the game's stack places */
+                setArray(mdl); /* FAKE: the same call in both arms, where one behind them would do */
             }
         } else {
             setArray(mdl);

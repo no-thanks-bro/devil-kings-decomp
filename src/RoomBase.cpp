@@ -163,7 +163,7 @@ void cEv_Pl_Dead::Event_Init()
         Adx.fadeSetStream(channel, cADX::FADE_OUT, 10, -1.0f);
         set_EvtPos(place);
     } else {
-        /* FAKE: the same call in both branches; one call after them loads a register earlier */
+        /* FAKE: the same call in both branches, where one behind them would do */
         set_EvtPos(place);
     }
 }

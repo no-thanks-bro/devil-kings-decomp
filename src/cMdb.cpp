@@ -156,7 +156,7 @@ int cMdb::getPartsKindByStripNo(int stripNo) const
             for (u8 i = 0; i < parts->stripNum; i++) {
                 if (num == stripNo) {
                     strip.strip = (MDB_STRIP *)parts->getStrip(i);
-                    goto end; /* FAKE: goto, with a return the end of the function comes out twice */
+                    goto end; /* found: leaves both loops */
                 }
                 num++;
             }
@@ -182,7 +182,7 @@ int cMdb::getStripPtr(int stripNo) const
             for (u8 i = 0; i < parts->stripNum; i++) {
                 if (num == stripNo) {
                     strip.strip = (MDB_STRIP *)parts->getStrip(i);
-                    goto end; /* FAKE: goto, with a return the end of the function comes out twice */
+                    goto end; /* found: leaves both loops */
                 }
                 num++;
             }
@@ -211,7 +211,7 @@ int cMdb::getStripAddr(int stripNo)
             for (u8 i = 0; i < parts->stripNum; i++) {
                 if (num == stripNo) {
                     addr = parts->getStrip(i);
-                    goto end; /* FAKE: goto, with a return the end of the function comes out twice */
+                    goto end; /* found: leaves both loops */
                 }
                 num++;
             }
@@ -264,7 +264,7 @@ PMDL_HEADER *cMdb::getPMdlHeaderPointerbyStripNo(int stripNo) const
             for (u8 i = 0; i < parts->stripNum; i++) {
                 if (num == stripNo) {
                     strip.strip = (MDB_STRIP *)parts->getStrip(i);
-                    goto end; /* FAKE: goto, with a return the end of the function comes out twice */
+                    goto end; /* found: leaves both loops */
                 }
                 num++;
             }

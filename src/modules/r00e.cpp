@@ -680,7 +680,7 @@ void r00e::SEMove()
     smallGearSeCount = now;
     now = count % WATER_SE_INTERVAL;
     if (waterSeCount >= now) {
-        VEC unused; /* FAKE: nothing uses it, but the function keeps room for a vector in front of pos */
+        VEC unused; /* not used */
         if (isInternalSquare(m_squarePosTbl[0]) || isInternalSquare(m_squarePosTbl[1])) {
             SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_WATER_FAR, 0);
         } else if (isInternalSquare(m_squarePosTbl[2])) {

@@ -1471,7 +1471,7 @@ void cEmCtrl::Em_array_init()
 
 static inline int isYarareFree(cYarare *work)
 {
-    /* FAKE: the bit is turned round before it is taken out; the plain test does it the other way round */
+    /* FAKE: the bit is turned round and then taken out, where (flag & YARARE_USED) says the same */
     if (((work->flag ^ cYarare::YARARE_USED) & cYarare::YARARE_USED) == 0)
         return 0;
     return 1;

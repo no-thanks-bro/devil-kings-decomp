@@ -734,17 +734,9 @@ int cGame::CheckEndingData(u16 no, u8 kind)
 /* What an item adds; kind: life, attack ... in the order of PlusParmeterData. */
 void cGame::SetupPlusParameterI(u16 kind, u32 item, u32 no)
 {
-    /* FAKE: written as plusItem[no].life the compiler makes one address of the three */
-    PL_PARAM *lifes = (PL_PARAM *)&plusItem[0].life;
-    PL_PARAM *attacks = (PL_PARAM *)&plusItem[0].attack;
-    PL_PARAM *defences = (PL_PARAM *)&plusItem[0].defence;
-    int *life = &lifes[no].life;
-    int *attack = &attacks[no].life;
-    int *defence = &defences[no].life;
-
-    *life = 0;
-    *attack = 0;
-    *defence = 0;
+    plusItem[no].life = 0;
+    plusItem[no].attack = 0;
+    plusItem[no].defence = 0;
     if (kind == 3)
         return;
     if (kind >= 4)
@@ -754,16 +746,16 @@ void cGame::SetupPlusParameterI(u16 kind, u32 item, u32 no)
 
     switch (kind) {
     case 0:
-        *attack += plus;
+        plusItem[no].attack += plus;
         break;
     case 1:
-        *defence += plus;
+        plusItem[no].defence += plus;
         break;
     case 2:
-        *life += plus;
+        plusItem[no].life += plus;
         break;
     case 3:
-        *life += plus;
+        plusItem[no].life += plus;
         break;
     }
 }

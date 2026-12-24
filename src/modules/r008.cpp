@@ -622,7 +622,7 @@ void r008::fire_eff_set_move()
         effect_sys.eff_del_fire(fire[2].effNo, cEFF_SYSTEM::EFF_KIND_180, NULL, NULL);
         effect_sys.eff_del_fire(fire[3].effNo, cEFF_SYSTEM::EFF_KIND_180, NULL, NULL);
         effect_sys.eff_del_fire(fire[4].effNo, cEFF_SYSTEM::EFF_KIND_180, NULL, NULL);
-        VEC pos = { 0.0f, 0.0f, 0.0f, 1.0f }; /* FAKE: nothing uses it, but the game writes it */
+        VEC pos = { 0.0f, 0.0f, 0.0f, 1.0f }; /* not used */
     }
     if (!Flg_ck(Sys.roomFlag, FLAG_FIRE + 1) && Flg_ck(Sys.roomFlag, FLAG_HIT + 1)) {
         if (Flg_ck(Sys.roomFlag, FLAG_FIRE + 2)) {
@@ -759,7 +759,7 @@ void r008::SEMove()
     }
     now %= SE_INTERVAL;
     if (seTimer >= now) {
-        VEC unused; /* FAKE: nothing uses it, but the function keeps room for a vector in front of pos */
+        VEC unused; /* not used */
         VEC pos;
         copyVec(pos, pPl->getWMat2()[3]);
         if (isInternalSquare(m_squarePosTbl[0]))

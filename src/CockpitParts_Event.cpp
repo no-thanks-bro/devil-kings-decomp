@@ -195,7 +195,7 @@ void cCockpit_CinemaScope::act_EvName()
 {
     cActionTex *ctrl = &evNameAction;
 
-    /* FAKE: the goto; in a loop the compiler takes the constants out of it */
+    /* a step that ends at once jumps back here, so that the next one begins in the same frame */
 top:
     u32 action = ctrl->getAction();
     switch (action) {
@@ -275,7 +275,7 @@ void cCockpit_CinemaScope::act_CinemaScopeEv()
 {
     cActionTex *ctrl = &evAction;
 
-    /* FAKE: the goto; in a loop the compiler takes the constants out of it */
+    /* a step that ends at once jumps back here, so that the next one begins in the same frame */
 top:
     u32 action = ctrl->getAction();
     switch (action) {
@@ -1315,7 +1315,7 @@ void cCockpit_MissionPanel::move_START()
 
 void cCockpit_MissionPanel::act_MissionPanel()
 {
-    /* FAKE: the goto; in a loop the compiler takes the constants out of it */
+    /* a step that ends at once jumps back here, so that the next one begins in the same frame */
 top:
     switch (getAction()) {
     case ACTION_START:
@@ -1527,7 +1527,7 @@ int cCockpit_DoorEvent::loadAsync_Tex()
 
 void cCockpit_DoorEvent::act_DoorEvent()
 {
-    /* FAKE: the goto; in a loop the compiler takes the constants out of it */
+    /* a step that ends at once jumps back here, so that the next one begins in the same frame */
 top:
     switch (getAction()) {
     case ACTION_START:

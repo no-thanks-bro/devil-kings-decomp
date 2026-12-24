@@ -39,7 +39,7 @@ void scheduler_main()
         case TASK_START:
             task->thread = CreateThread(&task->param);
             StartThread(task->thread, NULL);
-            goto run; /* FAKE: the same two statements written here again are not joined with those below */
+            goto run; /* runs at once, without the wait of a sleeping task */
         case TASK_SLEEP:
             if (--task->wait != 0)
                 break;

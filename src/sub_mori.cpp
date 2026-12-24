@@ -572,7 +572,7 @@ int cQue::push(u16 id, s8 priority, u16 param0, u16 param1)
     u8 prev = ITEM_NONE;
     if (registNum > 0)
     {
-        /* FAKE: the jump into the block; a condition with || tests the priority a second time after the loop */
+        /* FAKE: jumps over the search into the block of the if behind it */
         if (item[no].priority == PRIORITY_TOP)
             goto top;
         for (int i = 0; i < registNum; i++)

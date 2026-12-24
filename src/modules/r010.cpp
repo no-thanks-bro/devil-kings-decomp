@@ -111,7 +111,7 @@ void r010::r_Release()
 /* The more units stand before a door, the faster it breaks. */
 void r010::door_break_ck()
 {
-    VEC unused; /* FAKE: nothing uses it, but the function keeps room for a vector */
+    VEC unused; /* not used */
 
     if (Flg_ck(Sys.stopFlag, STOP_ENEMY))
         return;

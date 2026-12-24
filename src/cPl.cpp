@@ -3105,7 +3105,7 @@ void cPl::plCameraLoad()
 void cPl::plCameraReq(u32 no, u8 kind)
 {
     if (!check_EmPl()) {
-        cCamera *cam = &CamWork; /* FAKE: nothing uses it, but its address is made here */
+        cCamera *cam = &CamWork; /* FAKE: not used, the calls name CamWork itself */
         u8 *data = (u8 *)plCamera;
         u32 *offset = &((PL_CAMERA_FILE *)data)->offset[no];
         data += *offset;

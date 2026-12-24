@@ -251,7 +251,8 @@ int cOption::execute()
 
     commonMove();
     grIdStrManager->InitFrame();
-top: /* FAKE: a goto in place of a loop */
+    /* a step that ends at once jumps back here, so that the next one begins in the same frame */
+top:
     switch (ctrl->getAction()) {
     case cActionCtrl::ACTION_START:
         Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
@@ -900,7 +901,7 @@ int cOption::move_Confirm()
             playSE(SE_CHANGE, 0);
     }
     if (PadCheck.checkPad(cPadCheck::BUTTON_CANCEL, cPadCheck::TIMING_PUSH))
-        goto cancel; /* FAKE: a goto into the block of the other way to cancel */
+        goto cancel; /* FAKE: jumps into the block of another if, to share its end */
     if (PadCheck.checkPad(cPadCheck::BUTTON_OK, cPadCheck::TIMING_PUSH)) {
         if (nowList->getSwitch(cSelectList::SELECT_NOW) == 0) {
             if (confirmAll == 1)

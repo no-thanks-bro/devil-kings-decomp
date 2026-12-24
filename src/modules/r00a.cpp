@@ -435,7 +435,7 @@ void r00a::SEMove()
     }
     now %= SE_INTERVAL;
     if (seTimer >= now) {
-        VEC unused; /* FAKE: nothing uses it, but the function keeps room for a vector in front of pos */
+        VEC unused; /* not used */
         VEC pos;
         copyVec(pos, pPl->getWMat2()[3]);
         if (pos[2] < 2100.0f) {

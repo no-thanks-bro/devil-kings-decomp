@@ -793,7 +793,7 @@ void cEmGroupInfo::move_act_wait()
     if (!actWaitFirst)
         return;
     EM_GROUP_INFO *p = actWaitFirst;
-    /* FAKE: the compiler does not treat it as a loop, so it was no `for` or `while` */
+    /* FAKE: a loop over the groups made with goto */
 nextGroup:
     next = p->next;
     sceVu0UnitMatrix(mat);

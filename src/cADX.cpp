@@ -187,7 +187,7 @@ void cADX::initAdxtWork(ADXT_CHANNEL channel)
 
 void cADX::loadPartition(AFS_PAT_ID id)
 {
-    /* FAKE: the variable only gives this 1 the width of the numbers of the switch */
+    /* FAKE: a variable for a plain 1; it only gives the 1 the width of the numbers of the switch */
     int on = 1;
     afs[id].loaded = on;
     switch (id) {

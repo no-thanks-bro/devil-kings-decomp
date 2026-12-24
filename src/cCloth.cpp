@@ -124,11 +124,6 @@ void PenClothReset(cEnemy *em, CLOTH_INFO *info)
     }
 }
 
-static inline void setFlag(bool &flag, bool on)
-{
-    flag = on;
-}
-
 void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
 {
     static u32 counter = 0;
@@ -158,8 +153,7 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
     f32 limit;
 
     counter = (counter + 1) & 7;
-    do { /* FAKE: an empty loop, such as a switched off macro for the developers leaves it */
-    } while (0);
+    parts = em->getPartsPtr(0); /* not used */
     cObj *parentObj = cObj::get_pParentObj(em);
     if (parentObj) {
         mat = parentObj->getWMat2();
@@ -306,12 +300,10 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
     }
 
     /* the matrices of the joints */
+    bool reset = false; /* GUESS: a switch that is always off; what it did is not in the game */
     no = info->partsNo;
     for (i = 0; i < info->num; i++, no++) {
         parts = em->getPartsPtr(*no);
-        /* FAKE: the flag that is never set */
-        bool reset;
-        setFlag(reset, false);
         if (reset)
             sceVu0UnitMatrix(parts->getGMat2());
         mat = parts->getWMat2();
