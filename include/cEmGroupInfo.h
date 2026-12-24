@@ -14,7 +14,8 @@ public:
         EM_INFO_DEAD = 2,
         EM_INFO_GONE = 0x100,      /* dead, and no longer drawn */
         EM_INFO_EVENT = 0x400,     /* GUESS: an event waits for it */
-        EM_INFO_EVENT_WAIT = 0x800 /* GUESS */
+        EM_INFO_EVENT_WAIT = 0x800, /* GUESS */
+        EM_INFO_NO_DIE_MSG = 0x2000 /* nothing is said when this friend is beaten */
     };
     /* One enemy or friend; it stays when its model is not in memory. */
     struct EM_INFO
@@ -52,6 +53,11 @@ public:
         EM_GROUP_INFO **end;   /* 0x88 */
         u8 field_0x8c[0x14];
     };
+    enum GROUP_FLAG
+    {
+        GROUP_BEATEN = 1,
+        GROUP_LEFT = 0x2000 /* GUESS: is no longer needed in this battle */
+    };
     struct EM_GROUP_INFO
     {
         VEC pos;               /* 0x00 */
@@ -59,7 +65,7 @@ public:
         u8 field_0x11[2];
         s8 state;              /* 0x13: GROUP_STATE */
         u8 field_0x14[4];
-        u16 flag;              /* 0x18: 1 = beaten */
+        u16 flag;              /* 0x18: GROUP_FLAG */
         u8 field_0x1a[0xE];
         f32 angle;             /* 0x28 */
         u8 field_0x2c[4];
@@ -77,6 +83,8 @@ public:
     void set_EmInfo_KeyFlag(EM_INFO *info, u8 flag, u8 on);
     void set_EmInfo_KeyFlag_uniq(u32 emId, u8 flag, u8 on);
     void set_Die_Time(u32 unitNo, int time);
+    void change_EmGroupInfoFlag(u32 unitNo, u32 flag);
+    void set_NaviDraw_Unit(u32 unitNo, u8 flag, u8 on);
     void setKyoukouAll(s16 kind, int time);
     void endKyoukouAll(s16 kind);
     void send_Msg_Sp(u16 no, u16 speakerNo);

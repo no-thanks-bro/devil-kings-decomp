@@ -29,13 +29,6 @@ enum
     EM_KENSHIN = 520
 };
 
-/* The messages that announce the friendly armies. */
-enum
-{
-    MSG_ENGUN_TOUTYAKU = 499,
-    MSG_SINGUN_KAISI = 510
-};
-
 void cEv003_GT_OP_00::Event_End()
 {
     cScrSetMdl *mdl;
@@ -334,9 +327,6 @@ void r003::r_Move()
     }
     checkRescue();
 }
-
-/* The message no is shown now or was already shown. */
-#define MSG_BEGUN(no) (Game.get_pRoom()->get_pCockpit()->isMsgPlay(no) || !Game.get_pRoom()->get_pCockpit()->isMsgStacked(no))
 
 void r003::checkRescue()
 {

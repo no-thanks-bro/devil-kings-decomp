@@ -53,3 +53,4 @@ main,0x1F4C18,moji_print__FPCciiUii
 main,0x1F4E80,moji_code__Fc
 main,0x10000,_heap_size
 main,0x20000,_stack_size
+r002,0x1800,call_Engun__FUif

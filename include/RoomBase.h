@@ -117,6 +117,13 @@ public:
         COMMON_LAST_EVENT = 2 /* only events with their spFlag start */
     };
 
+    /* Messages of all rooms, by their number. */
+    enum COMMON_MSG
+    {
+        MSG_ENGUN_TOUTYAKU = 499, /* friends have come to help */
+        MSG_SINGUN_KAISI = 510    /* the friends begin to march */
+    };
+
     RoomBase();
     virtual ~RoomBase();
     virtual void r_Initialize() = 0;
@@ -340,5 +347,8 @@ protected:
 
 /* The room that is played now. */
 extern RoomBase *Scenario;
+
+/* The message no is shown now or was already shown. */
+#define MSG_BEGUN(no) (Game.get_pRoom()->get_pCockpit()->isMsgPlay(no) || !Game.get_pRoom()->get_pCockpit()->isMsgStacked(no))
 
 #endif
