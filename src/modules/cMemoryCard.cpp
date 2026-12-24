@@ -216,7 +216,7 @@ static u8 iconSys[ICON_SYS_SIZE] __attribute__((aligned(64)));
 u8 exit_status;
 u8 disp_next; /* 1 = "Next" is shown */
 u8 mc_system_processing; /* 1 = saving or loading is over */
-int menu_cursor[2];
+int menu_cursor[2]; /* the same: now, and as it is shown */
 u8 cursor_move;
 u8 load_status;
 u8 save_status;
@@ -229,6 +229,7 @@ u8 SE_request;
 u32 SE_code;
 APP_WORK appWork;
 
+static inline void setSystemProcessing(u8 isEnd) { mc_system_processing = isEnd; }
 static void setupFiles();
 static void setExec(void (*exec)(void));
 static void execFirstCheck();
@@ -236,7 +237,7 @@ static void execWaitCard();
 static void readIconSys();
 static void readIcons();
 static void setupSaveData(int dataNo);
-void execSave();
+static void execSave();
 static void execLoad();
 static void inputYesNo();
 static int checkLoad();
@@ -2677,7 +2678,32 @@ static void setupSaveData(int dataNo)
         no[i] = i;
 }
 
-INCLUDE_ASM(execSave__Fv);
+static void execSave()
+{
+    int size;
+
+    Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
+    switch (appWork.step) {
+    case 0:
+        size = mcGetFileWorkSize(CARD_FILE_SAVE);
+        appWork.buf = Memory.allocHeap(size, cMemory::HEAP_DEFAULT, 0, 0x80, SOURCE_FILE, 4623);
+        mcRequestSave(CARD_FILE_SAVE, (u8 *)appWork.buf);
+        appWork.step++;
+        save_status = RESULT_NONE;
+    case 1:
+        if (checkSave() == 1)
+            appWork.step++;
+        break;
+    default:
+        mcFreeFileWorkArea();
+        Memory.freeHeap(appWork.buf, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 4649);
+        setSystemProcessing(1);
+        appWork.buf = NULL;
+        appWork.exec = NULL;
+        mcWork.status = MC_IDLE;
+        break;
+    }
+}
 
 static void execLoad()
 {
@@ -2709,7 +2735,7 @@ static void execLoad()
         mcFreeFileWorkArea();
         Memory.freeHeap(appWork.buf, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 4726);
         appWork.exec = NULL;
-        mc_system_processing = 1;
+        setSystemProcessing(1);
         appWork.buf = NULL;
         mcWork.status = MC_IDLE;
         break;

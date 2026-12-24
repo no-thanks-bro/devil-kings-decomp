@@ -390,7 +390,14 @@ void cWorldLight::LightMatSetScr(f32 (*dir)[4], f32 (*color)[4], f32 (*world)[4]
     copyMtx(color, scrColor);
 }
 
-INCLUDE_ASM(LightLitSet__11cWorldLightUi);
+int cWorldLight::LightLitSet(u32 adr)
+{
+    if (adr == 0)
+        return 0;
+    file = (LIGHT_FILE *)adr;
+    LightCutSet(0);
+    return 1;
+}
 
 int cWorldLight::LightLitSetDB()
 {

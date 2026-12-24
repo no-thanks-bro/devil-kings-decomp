@@ -540,7 +540,22 @@ void cCockpit_Map::move()
     isMoved = 1;
 }
 
-INCLUDE_ASM(update_EffectPos__12cCockpit_Map);
+void cCockpit_Map::update_EffectPos()
+{
+    update_NULL();
+
+    for (u32 i = 0; i < EVENT_POINT_MAX; i++) {
+        if (eventPoint[i].isActive()) {
+            if (eventPoint[i].getKind() == EFFECT_WALL || eventPoint[i].getKind() == EFFECT_GOAL || eventPoint[i].getKind() == EFFECT_COUPLE) {
+                VEC pos;
+                copyVec(pos, eventPoint[i].pos);
+                u32 kind = eventPoint[i].getKind();
+                resetEffectPosXYWH_index(i, getPosInMap(pos[0], pos[2]), kind);
+            }
+        }
+    }
+    setUnitEffects(0, UNIT_MAX);
+}
 
 void cCockpit_Map::idle()
 {

@@ -1,5 +1,7 @@
 #include "cMotion2.h"
 #include "cObj.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
 #include "caplib.h"
 #include "quaternion.h"
 #include "include_asm.h"
@@ -1072,4 +1074,23 @@ void MtnOffsetToPhysicalAddress(void *data)
         MtnJointElementOffsetToPhysicalAddress(joint[i]);
 }
 
-INCLUDE_ASM(pkMtnALLOffsetToPhysicalAddress__FPv);
+void pkMtnALLOffsetToPhysicalAddress(void *data)
+{
+    MtnPackage *package = (MtnPackage *)data;
+
+    if (package == NULL)
+        return;
+    MtnHeader **motion = package->motion;
+    do { /* FAKE: an empty loop, such as a switched off macro for the developers leaves it */
+    } while (0);
+    for (int i = 0; i < package->num; i++)
+    {
+        if (motion[i] != NULL)
+            motion[i] = (MtnHeader *)((u32)motion[i] + (u32)package);
+    }
+    for (int i = 0; i < package->num; i++)
+    {
+        if (motion[i] != NULL)
+            MtnOffsetToPhysicalAddress(motion[i]);
+    }
+}

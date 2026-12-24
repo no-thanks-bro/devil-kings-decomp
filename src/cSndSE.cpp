@@ -1,8 +1,17 @@
 #include "cSndSE.h"
+#include "cMemory.h"
+
+/* In front of the headers that have strings of their own: these come first. */
+const char *SndFxTypeNameTbl[cSndSE::SND_TYPE_NUM] = {
+    "SND_TYPE_OFF", "SND_TYPE_ROOM", "SND_TYPE_STUDIO_A", "SND_TYPE_STUDIO_B", "SND_TYPE_STUDIO_C", "SND_TYPE_HALL"
+};
+
+#include "cObj.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
 #include "cADX.h"
 #include "cCamera.h"
 #include "cDebug.h"
-#include "cMemory.h"
 #include "cPlCtrl.h"
 #include "eekernel.h"
 #include "emlSystem.h"
@@ -12,13 +21,12 @@
 #include "quaternion.h"
 #include "stdio.h"
 
+/* A size as text, in KB */
+#define KB(size) Debug.ftoa((size) / 1024.0f, "0", 8, 2)
+
 #define SOURCE_FILE "D:/muhon/prog/cSndSE.cpp"
 
 cSndSE SndSE;
-
-const char *SndFxTypeNameTbl[cSndSE::SND_TYPE_NUM] = {
-    "SND_TYPE_OFF", "SND_TYPE_ROOM", "SND_TYPE_STUDIO_A", "SND_TYPE_STUDIO_B", "SND_TYPE_STUDIO_C", "SND_TYPE_HALL"
-};
 
 cSndSE::cSndSE()
 {
@@ -175,7 +183,20 @@ void cSndSE::loadBankData(u32 bankNo, u32 bdFileNo, u8 **bd, u32 phdFileNo, u8 *
     Cse.MemMapChangePage(0);
 }
 
-INCLUDE_ASM(dispBankLoadInfo__6cSndSE);
+void cSndSE::dispBankLoadInfo()
+{
+    f32 total = 0.0f;
+
+    scePrintf("SEデータ読込み状況\n");
+    for (u32 i = 0; i < BANK_NUM; i++) {
+        f32 size = spuMap.bankSize[i];
+        scePrintf("Bank[%02d][%sKB][%s][%s]\n", i, KB(size),
+                  bankData[i].bdFileNo != FILE_NONE ? Filename[bankData[i].bdFileNo] : "not loaded",
+                  bankData[i].isLoaded == 1 ? "load OK" : "load NG");
+        total += spuMap.bankSize[i];
+    }
+    scePrintf("total[%sKB]\n", KB(total));
+}
 
 int cSndSE::isFinishedLoadSPU()
 {

@@ -52,6 +52,7 @@ The sound library (CSE) and the memory card library (C) are Capcom's and count.
 | `variants.py` | many forms of one function in one go |
 | `permute.py SRC -f FUNC --from F` | changes the text by itself in small natural steps and keeps what is better |
 | `lreg.py SRC "u32 Func("`, `gcse.py SRC FUNC` | why a variable got its register; the order of stack places at `-O2` |
+| `loops.py SRC FUNC` | which constants are taken out of a loop, in which order and why (saved registers of constants) |
 | `members.py CLASS.MEMBER` | every use of a member; `--rename` names it everywhere |
 | `newunit.py UNIT`, `headers.py --owner TYPE` / `--print CLASS` | a new source file; the header a type belongs in |
 | `verify.sh` | the whole check, as landing does it |

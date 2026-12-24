@@ -1,6 +1,8 @@
+#include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cScrSetMdl.h"
+#include "cScroll.h"
 #include "caplib.h"
 #include "include_asm.h"
 #include "libc.h"
@@ -462,7 +464,59 @@ void cAtariData::RotateObj(MTX corner, f32 *normal, f32 *pos, f32 *ang)
     normal[3] = 1.0f;
 }
 
-INCLUDE_ASM(HitCheckBlock_Poly__10cAtariDataPfT1UiPUcT1T1Ui);
+/* The polygons of one object. Says whether one of the kind objKind was hit; only those of the kind `kind` are noted. */
+int cAtariData::HitCheckBlock_Poly(f32 *from, f32 *to, u32 kind, u8 *data, f32 *pos, f32 *ang, u32 objKind)
+{
+    VEC corner[4];
+    VEC out;
+    VEC line[2];
+    MTX rot;
+    VEC normal;
+    u32 i, j;
+
+    objData = (ATARI_OBJ *)data;
+    cAtmPoly *poly = objData->poly;
+    f32 radius = objData->radius;
+    if ((from[0] < pos[0] - radius && to[0] < pos[0] - radius)
+        || (from[0] > pos[0] + radius && to[0] > pos[0] + radius))
+        return 0;
+    if ((from[2] < pos[2] - radius && to[2] < pos[2] - radius)
+        || (from[2] > pos[2] + radius && to[2] > pos[2] + radius))
+        return 0;
+
+    capVu0SubVectorXYZ(line[0], from, pos);
+    capVu0SubVectorXYZ(line[1], to, pos);
+    sceVu0UnitMatrix(rot);
+    sceVu0RotMatrixX(rot, rot, ang[0]);
+    sceVu0RotMatrixY(rot, rot, ang[1]);
+    sceVu0RotMatrixZ(rot, rot, ang[2]);
+    for (i = 0; i < 2; i++)
+        line[i][3] = 1.0f;
+
+    u32 num = objData->polyNum;
+    int hit = 0;
+    for (i = 0; i < num; i++) {
+        if ((poly[i].flag & kind) || (poly[i].flag & objKind)) {
+            for (j = 0; j < 4; j++)
+                capVu0ApplyMatrixXYZ(corner[j], rot, poly[i].pos[j]);
+            capVu0ApplyMatrixXYZ(normal, rot, poly[i].normal);
+            if (HitCheckPolygon(out, line[0], line[1], corner[0], corner[1], corner[2], corner[3], normal)) {
+                if (!hit) {
+                    u32 objFlag = poly[i].flag & objKind;
+                    hit = objFlag != 0;
+                }
+                if (poly[i].flag & kind) {
+                    capVu0AddVectorXYZ(out, pos, out);
+                    hitPos[hitNum] = out;
+                    copyVec(hitPoly[hitNum].normal, normal);
+                    hitPoly[hitNum].flag = poly[i].flag;
+                    hitNum++;
+                }
+            }
+        }
+    }
+    return hit;
+}
 
 void cAtariData::HitCheckBlock_Obj2(f32 *from, f32 *to, u32 kind, u16 no, u32 objKind, int *objNum, cObj **obj)
 {

@@ -25,8 +25,10 @@ typedef struct APP_WORK {
 #ifdef __cplusplus
 extern "C" {
 #endif
+#ifndef __cplusplus /* the menu defines them itself, among its other variables */
 extern APP_WORK appWork;
 extern int menu_cursor[2]; /* the same: now, and as it is shown */
+#endif
 extern int MC_access_type;
 void appInitialize(void);
 void appExecute(void);

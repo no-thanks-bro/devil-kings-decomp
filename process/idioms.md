@@ -11,6 +11,14 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [regs] constants or addresses taken out of a loop have each other's saved registers, or one too many or too few is taken out -> the number of instructions in the loop decides: `loops.py`. One more or less that leaves
+  no code: `eventPoint[i].` for a running pointer, `u32 kind` for `u8 kind`, a value in a local (`f32 size = ...`), a member for its getter (update_EffectPos__12cCockpit_Map, dispBankLoadInfo__6cSndSE)
+- [regs] addresses of the elements of a local array (`corner[1..3]`) in each other's registers or stack place -> the size of the table in `gcse.py`; one instruction less by `u32 objFlag = flag & kind; hit = objFlag != 0;`
+  for `if (flag & kind) hit = 1;`, both give `sltu` (HitCheckBlock_Poly__10cAtariData)
+- [order] `li v1,1; lui v0; sb` where a plain assignment gives `lui; li; sb` -> a setter with a parameter (execSave of cMemoryCard)
+- [order] two neighbours at the head of a block, a load comes one place later than its rank -> an empty loop in front of it (`do { } while (0);`, FAKE): its mark holds everything behind it back (pkMtnALLOffsetToPhysicalAddress)
+- [order] two neighbours far behind an `if` / `else` that sets one value of several -> all in one statement: `c[0] = c[1] = c[2] = test ? a : b;` (DBG_floor_tile_disp)
+- [referent] ".rodata" of a string used by a small helper stands behind that of the function -> the helper is a macro, not an inline function (`KB()` of cSndSE)
 - [code] `daddu v0,v1; addiu v1,v0,230` behind a branch, ours a `movn` -> the sum in two steps, the constant first: `time = 230; time += gameFrame;` (room_TimeEffect__4r009, the same code in r007)
 - [code] `this + offset of the member` made first and the index added to it, for several members of `list[no]` -> `list[no].member` written out at every place, no pointer or reference to it (SetupPlusParameterI)
 - [order/regs] an empty `do { } while (0)` or a flag set by an inline helps -> a value read and not used through `getPartsPtr(0)`; a `bool x = false;` in front of the loop with `if (x)` in it (PenClothMove3)
