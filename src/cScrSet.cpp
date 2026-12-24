@@ -465,7 +465,7 @@ void cScrSet::scrMdlTagSetMdl(cScrSetMdl *mdl, int no, u64 attr)
     for (int i = 0; i < num; i++) {
         parts = mdl->GetOriginPartsPointer(i);
         tags = mdl->cObj::GetPartsTagPointer(i);
-        if (cOriginParts::GetSObjPrimMemory(parts, &gPrimMemoryInfoSObj, (int *)&cOriginParts::m_numUseSObjPrimInfo, 20, 440) == 1) {
+        if (cOriginParts::GetSObjPrimMemory(parts, gPrimMemoryInfoSObj, &cOriginParts::m_numUseSObjPrimInfo, SOBJ_PRIM_SIZE, SOBJ_PRIM_MAX) == 1) {
             if (mdb.isWeightedModel() == 1 && mdb.isVertexColorModel() == 1) {
                 parts->SetPartsTagScrollObj(tags, 23);
                 switch (mdl->GetAlphaType()) {
@@ -515,10 +515,10 @@ void cScrSet::scrMdlTagSetMdl(cScrSetMdl *mdl, int no, u64 attr)
             parts->PrepareTransScrollObj(mdl, mats);
             cOriginParts::SetDrawListScrObj(parts, sys->bufferNo);
             parts->Set2OTScrollBlock(&tags->trans[sys->bufferNo], 0);
-            parts->field_0x17c = 1;
+            parts->drawSwitch = 1;
             envNo++;
         } else {
-            parts->field_0x17c = 0;
+            parts->drawSwitch = 0;
         }
     }
     mdl->Show();
@@ -538,7 +538,7 @@ void cScrSet::scrMdlTagSetMdlTest(cScrSetMdl *mdl, int no, u64 attr)
 
     parts = mdl->GetOriginPartsPointer(0);
     tags = mdl->cObj::GetPartsTagPointer(0);
-    if (cOriginParts::GetSObjPrimMemory(parts, &gPrimMemoryInfoSObj, (int *)&cOriginParts::m_numUseSObjPrimInfo, 20, 440) == 1) {
+    if (cOriginParts::GetSObjPrimMemory(parts, gPrimMemoryInfoSObj, &cOriginParts::m_numUseSObjPrimInfo, SOBJ_PRIM_SIZE, SOBJ_PRIM_MAX) == 1) {
         if (mdb.isWeightedModel() == 1 && mdb.isVertexColorModel() == 1) {
             parts->SetPartsTagScrollObj(tags, 23);
             switch (mdl->GetAlphaType()) {
@@ -586,10 +586,10 @@ void cScrSet::scrMdlTagSetMdlTest(cScrSetMdl *mdl, int no, u64 attr)
         parts->PrepareTransScrollObj(mdl, mats);
         cOriginParts::SetDrawListScrObj(parts, sys->bufferNo);
         parts->Set2OTScrollBlock(&tags->trans[sys->bufferNo], 0);
-        parts->field_0x17c = 1;
+        parts->drawSwitch = 1;
         envNo++;
     } else {
-        parts->field_0x17c = 0;
+        parts->drawSwitch = 0;
     }
     mdl->Show();
 }
@@ -606,7 +606,7 @@ void cScrSet::scrMdlTagSetMdlST(cScrSetMdl *mdl, int no, u64 attr, f32 u, f32 v)
     for (int i = 0; i < num; i++) {
         parts = mdl->GetOriginPartsPointer(i);
         tags = mdl->cObj::GetPartsTagPointer(i);
-        if (cOriginParts::GetSObjPrimMemory(parts, &gPrimMemoryInfoSObj, (int *)&cOriginParts::m_numUseSObjPrimInfo, 20, 440) == 1) {
+        if (cOriginParts::GetSObjPrimMemory(parts, gPrimMemoryInfoSObj, &cOriginParts::m_numUseSObjPrimInfo, SOBJ_PRIM_SIZE, SOBJ_PRIM_MAX) == 1) {
             parts->SetPartsTagScrollObj(tags, 23);
             switch (mdl->GetAlphaType()) {
             case 0:
@@ -633,9 +633,9 @@ void cScrSet::scrMdlTagSetMdlST(cScrSetMdl *mdl, int no, u64 attr, f32 u, f32 v)
             PrepareTransST(mdl, parts, tags, u, v);
             cOriginParts::SetDrawListScrObj(parts, sys->bufferNo);
             parts->Set2OTScrollBlock(&tags->trans[sys->bufferNo], 0);
-            parts->field_0x17c = 1;
+            parts->drawSwitch = 1;
         } else {
-            parts->field_0x17c = 0;
+            parts->drawSwitch = 0;
         }
     }
     mdl->Show();
@@ -651,7 +651,7 @@ void cScrSet::scrMdlTagSetMdlSTTest(cScrSetMdl *mdl, int no, u64 attr, f32 u, f3
 
     parts = mdl->GetOriginPartsPointer(0);
     tags = mdl->cObj::GetPartsTagPointer(0);
-    if (cOriginParts::GetSObjPrimMemory(parts, &gPrimMemoryInfoSObj, (int *)&cOriginParts::m_numUseSObjPrimInfo, 20, 440) == 1) {
+    if (cOriginParts::GetSObjPrimMemory(parts, gPrimMemoryInfoSObj, &cOriginParts::m_numUseSObjPrimInfo, SOBJ_PRIM_SIZE, SOBJ_PRIM_MAX) == 1) {
         parts->SetPartsTagScrollObj(tags, 23);
         switch (mdl->GetAlphaType()) {
         case 0:
@@ -678,9 +678,9 @@ void cScrSet::scrMdlTagSetMdlSTTest(cScrSetMdl *mdl, int no, u64 attr, f32 u, f3
         PrepareTransST(mdl, parts, tags, u, v);
         cOriginParts::SetDrawListScrObj(parts, sys->bufferNo);
         parts->Set2OTScrollBlock(&tags->trans[sys->bufferNo], 0);
-        parts->field_0x17c = 1;
+        parts->drawSwitch = 1;
     } else {
-        parts->field_0x17c = 0;
+        parts->drawSwitch = 0;
     }
     mdl->Show();
 }
@@ -692,7 +692,7 @@ void cScrSet::scrMdlTransMdl(cScrSetMdl *mdl)
 
     for (int i = 0; i < num; i++) {
         cOriginParts *parts = mdl->GetOriginPartsPointer(i);
-        if (parts->field_0x17c == 1) {
+        if (parts->drawSwitch == 1) {
             PARTS_TAGS *tags = mdl->cObj::GetPartsTagPointer(i);
             if (mdl->otZ != cObj::OTZ_ALPHA)
                 cOtw_tag.set_ot0((u32 *)&tags->trans[bufferNo], (u32 *)&tags->trans[bufferNo].tag[5], mdl->otZ);
@@ -708,7 +708,7 @@ void cScrSet::scrMdlTransMdlTest(cScrSetMdl *mdl)
     u32 bufferNo = Sys.bufferNo;
     cOriginParts *parts = mdl->GetOriginPartsPointer(0);
 
-    if (parts->field_0x17c == 1) {
+    if (parts->drawSwitch == 1) {
         PARTS_TAGS *tags = mdl->cObj::GetPartsTagPointer(0);
         if (mdl->otZ != cObj::OTZ_ALPHA)
             cOtw_tag.set_ot0((u32 *)&tags->trans[bufferNo], (u32 *)&tags->trans[bufferNo].tag[5], mdl->otZ);

@@ -32,6 +32,7 @@ enum {
     SCE_GS_ZBUF_1 = 0x4E,
     SCE_GS_TEX0_2 = 0x07,
     SCE_GS_TEX1_2 = 0x15,
+    SCE_GS_FOGCOL = 0x3D,
     SCE_GS_TEXFLUSH = 0x3F,
     SCE_GS_ALPHA_2 = 0x43,
     SCE_GS_TEST_2 = 0x48,
@@ -89,7 +90,8 @@ enum {
 
 /* What is drawn: the field PRIM of the register PRIM. */
 enum {
-    SCE_GS_PRIM_TRISTRIP = 4
+    SCE_GS_PRIM_TRISTRIP = 4,
+    SCE_GS_PRIM_TRIFAN = 5
 };
 
 /* Values of the registers. */
@@ -97,8 +99,8 @@ enum {
     ((u64)(nloop) | ((u64)(eop) << 15) | ((u64)(pre) << 46) | ((u64)(prim) << 47) | ((u64)(flg) << 58) | \
      ((u64)(nreg) << 60))
 #define SCE_GS_SET_PRIM(prim, iip, tme, fge, abe, aa1, fst, ctxt, fix)                                       \
-    ((prim) | ((iip) << 3) | ((tme) << 4) | ((fge) << 5) | ((abe) << 6) | ((aa1) << 7) | ((fst) << 8) | \
-     ((ctxt) << 9) | ((fix) << 10))
+    ((u64)(prim) | ((u64)(iip) << 3) | ((u64)(tme) << 4) | ((u64)(fge) << 5) | ((u64)(abe) << 6) |            \
+     ((u64)(aa1) << 7) | ((u64)(fst) << 8) | ((u64)(ctxt) << 9) | ((u64)(fix) << 10))
 #define SCE_GS_SET_CLAMP(wms, wmt, minu, maxu, minv, maxv)                                             \
     ((u64)(wms) | ((u64)(wmt) << 2) | ((u64)(minu) << 4) | ((u64)(maxu) << 14) | ((u64)(minv) << 24) | \
      ((u64)(maxv) << 34))
@@ -110,6 +112,7 @@ enum {
      ((u64)(l) << 19) | ((u64)(k) << 32))
 #define SCE_GS_SET_ALPHA(a, b, c, d, fix) ((u64)(a) | ((u64)(b) << 2) | ((u64)(c) << 4) | ((u64)(d) << 6) | ((u64)(fix) << 32))
 #define SCE_GS_SET_TEXCLUT(cbw, cou, cov) ((u64)(cbw) | ((u64)(cou) << 6) | ((u64)(cov) << 12))
+#define SCE_GS_SET_FOGCOL(fcr, fcg, fcb) ((u64)(fcr) | ((u64)(fcg) << 8) | ((u64)(fcb) << 16))
 #define SCE_GS_SET_ZBUF(zbp, psm, zmsk) ((u64)(zbp) | ((u64)(psm) << 24) | ((u64)(zmsk) << 32))
 
 typedef struct sceGifTag {
