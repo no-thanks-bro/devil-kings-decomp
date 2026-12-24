@@ -1,0 +1,13 @@
+/* The part of the C++ library's header <new> that the game's files need. */
+#ifndef NEW
+#define NEW
+
+#include <exception>
+
+class bad_alloc : public exception
+{
+public:
+    virtual const char *what() const { return "bad_alloc"; }
+};
+
+#endif

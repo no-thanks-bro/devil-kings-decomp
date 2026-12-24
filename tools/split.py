@@ -6,7 +6,8 @@
     asm/<unit>.s                       the code of a unit
     asm/data/<unit>.<section>.s        its .data, .rodata, ... (names as splat gives them)
     asm/sndata.s                       the symbol table of the SN loader, by name
-    asm/units.json                     the functions and named data of every unit, for tools/deadstrip.py
+    asm/inline.s, asm/data/inline.data.s   every inline function and virtual table in a section of its own (tools/deadstrip.py)
+    asm/inline.ld, asm/vtables.ld      their places; asm/names.ld: the names made up here, for the linker
     asm/bin/*.bin                      ELF header, section table and vector unit overlays: raw
     asm/undefined_*.txt                names for addresses that are not in any section
 
@@ -22,8 +23,8 @@ at the places of the units, so that a corrected place takes a second and not a n
   - the names and function boundaries of tools/image.py. The names in config/symbols.csv are not used here:
     they are second names for the addresses (configure.py), so that a new name does not split everything anew.
 
-Pieces of 8 bytes named leftover_XXXXXXXX are not functions: see tools/deadstrip.py.
 """
+import collections
 import csv
 import hashlib
 import json
@@ -35,11 +36,13 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import deadstrip  # noqa: E402
 import image as im  # noqa: E402
 
 ROOT = im.ROOT
 UNITS = os.path.join(ROOT, 'config', 'units.csv')
 PLACES = os.path.join(ROOT, 'config', 'sections.csv')
+SYMBOLS = os.path.join(ROOT, 'config', 'symbols.csv')
 ASM = os.path.join(ROOT, 'asm')
 TMP = os.path.join(ROOT, 'build', 'split')
 WHOLE = os.path.join(TMP, 'whole')
@@ -188,33 +191,55 @@ def write_sndata(m, path):
         o.write('.include "macro.inc"\n\n' + '\n'.join(out) + '\n')
 
 
-def write_units(m, table, path):
-    """For tools/deadstrip.py: the functions of every unit in order: [name, leftovers behind it, address, size];
-    and its other sections {name: [start, end]} with the named variables {name: address}."""
+class Unit:
+    """A file of main as tools/deadstrip.py needs it for a compiled source."""
+
+    def __init__(self, unit):
+        self.m = m = im.load('main')
+        table = dict(units())
+        names = collections.defaultdict(list)
+        for x in m.symbols:
+            if x.kind in ('global', 'weak') and m.section(x.addr):
+                names[x.addr].append((x.name, x.kind == 'weak'))
+        self.info = deadstrip.unit_info(m, unit, table[unit], table['inline']['.data'], tail(unit), names,
+                                        lambda a: names[m.word(a)][0][0] if m.word(a) in names else None)
+        with open(SYMBOLS, newline='', encoding='utf-8') as f:      # static functions that have a name in the source
+            self.info['names'] = {'func_%08X' % int(r['addr'], 16): r['name'] for r in csv.DictReader(f) if r['image'] == 'main'}
+
+
+def tail(unit):
+    """(start, end) of the inline functions of a file."""
+    with open(UNITS, newline='', encoding='utf-8') as f:
+        rows = {r['unit']: int(r['inline'], 16) for r in csv.DictReader(f) if r['inline']}
+    if unit not in rows:
+        return 0, 0
+    return rows[unit], min([a for a in rows.values() if a > rows[unit]], default=dict(units())['inline']['.text'][1])
+
+
+def write_once(m, table, whole):
+    """asm/inline.s and asm/data/inline.data.s with every inline function and virtual table in a section of its own;
+    asm/inline.ld and asm/vtables.ld put them in their places."""
+    names = {x.addr: x.name for x in reversed(m.symbols) if x.kind in ('global', 'weak')}
+    for s, text, ld in (('.text', whole, 'inline.ld'), ('.data', None, 'vtables.ld')):
+        path = os.path.join(ROOT, FILE[s] % 'inline')
+        if text is None:
+            with open(path, encoding='utf-8') as f:
+                text = f.read()
+        prefix, (a, b) = deadstrip.ONCE['inline', s], dict(table)['inline'][s]
+        im.save(path, '\n'.join(['.include "macro.inc"', '.set noat', '.set noreorder'] + deadstrip.once(text.split('\n'), prefix)) + '\n')
+        im.save(os.path.join(ASM, ld), ''.join('. = 0x%X; *("%s%s")\n' % (x - m.sections[s][0], prefix, names[x])
+                                               for x in sorted(names) if a <= x < b))
+
+
+def write_names():
+    """asm/names.ld: the names that splat made up (func_, D_, .L), for the other objects of the program."""
     out = {}
-    data = [(x.addr, x.name) for x in m.symbols if x.kind in ('global', 'weak') and m.section(x.addr) not in (None, '.text')]
-    for u, d in table:
-        lo, hi = d['.text']
-        fs = [f for f in m.funcs if lo <= f.addr < hi]
-        places = {s: x for s, x in d.items() if s != '.text' and x[0] < x[1]}
-        row = {'head': [], 'functions': [], 'sections': places,
-               'data': {n: a for a, n in data if any(x <= a < y for x, y in places.values())}}
-        for a, f, end in [(lo, None, fs[0].addr if fs else hi)] + \
-                [(f.addr + f.size, f, g.addr if g else hi) for f, g in zip(fs, fs[1:] + [None])]:
-            ws = [(m.word(x), m.word(x + 4)) for x in range((a + 7) & ~7, end, 8)]
-            if end == hi:                               # zeros at the end of a unit are the padding of its section
-                while ws and ws[-1] == (0, 0):
-                    ws.pop()
-            if any(b for _, b in ws):
-                sys.exit('split.py: unknown bytes after %s of %s' % (f and f.name, u))
-            ws = [w for w, _ in ws]
-            if f is None:
-                row['head'] = ws
-            else:
-                row['functions'].append([f.name, ws, f.addr, f.size])
-        out[u] = row
-    with open(path, 'w', encoding='utf-8') as o:
-        json.dump(out, o, indent=0)
+    for d in (ASM, os.path.join(ASM, 'data')):
+        for n in os.listdir(d):
+            if n.endswith('.s'):
+                with open(os.path.join(d, n), encoding='utf-8') as f:
+                    out.update((x[0], int(x[1], 16)) for x in re.findall(r'^ *[adgj]label ((?:\w+_|\.L)([0-9A-F]{8}))$', f.read(), re.M))
+    im.save(os.path.join(ASM, 'names.ld'), ''.join('PROVIDE("%s" = 0x%X);\n' % x for x in sorted(out.items())))
 
 
 def cut(text, places, data):
@@ -266,9 +291,11 @@ def keys():
     """-> (hash of all that the work of splat depends on: the program, what tools/image.py finds in it, where the code
     of every unit starts; the same with the places of the units in the other sections)."""
     m, table = im.load('main'), units()
+    with open(deadstrip.__file__.replace('.pyc', '.py'), 'rb') as f:
+        own = f.read()
     whole = hashed(m.data, m.bias, m.gp, m.header, m.sections, m.residue, [(x.addr, x.name, x.kind) for x in m.symbols],
                    [(f.addr, f.size, f.name) for f in m.funcs], [(u, d['.text']) for u, d in table])
-    return whole, hashed(whole, table)
+    return whole, hashed(whole, table, own)
 
 
 def disassemble(m, table):
@@ -290,6 +317,7 @@ def disassemble(m, table):
         sys.exit(r.stdout[-3000:] + r.stderr[-3000:] + 'split.py: splat failed')
     for s in SECTIONS[1:]:
         shutil.move(os.path.join(ROOT, FILE[s] % 'whole'), os.path.join(WHOLE, s))
+    shutil.move(os.path.join(ASM, 'inline.s'), os.path.join(WHOLE, 'inline'))
     write_sndata(m, os.path.join(ASM, 'sndata.s'))
 
 
@@ -321,7 +349,9 @@ def split(force=False):
     for n in os.listdir(os.path.join(ASM, 'data')):
         if n not in files:
             os.remove(os.path.join(ASM, 'data', n))
-    write_units(m, table, os.path.join(ASM, 'units.json'))
+    with open(os.path.join(WHOLE, 'inline'), encoding='utf-8') as f:
+        write_once(m, table, f.read())
+    write_names()
     with open(STAMP, 'w') as f:
         f.write('%s %s' % (whole, all_))
     return True

@@ -205,34 +205,30 @@ def build(src, *how):
 _AT = {}
 
 
-def declared(src):
-    """Names of the last ordinary functions of a file: its last INCLUDE_ASM line in front of the lists of inline functions."""
-    t = open(os.path.join(cc.ROOT, src), encoding="utf-8").read().split("#ifdef __OPTIMIZE__\n\nINCLUDE_ASM")[0]
-    return re.findall(r"^INCLUDE_ASM\((\w+)\)", t, re.M)[-1:]
-
-
 def places(src, image, *how, obj=None):
-    """{name: address} for the functions of a file of the modules, INCLUDE_ASM ones too: nothing was removed there, so
-    the order in the object is the order in the module. {} when the numbers differ."""
+    """{name: address} for the functions of a file of the modules, INCLUDE_ASM ones too. An inline function is known by its
+    name, the ordinary ones, of which a static one has no name in the game, by their order. {} when their numbers differ."""
     if image not in module_file(src):
         return {}
     if (src, image, how) in _AT:
         return _AT[src, image, how]
     import image as im
-    import modunits
+    import modbuild
     obj = obj or build(src, *how)[1]
     funcs = {**obj.funcs, **obj.marks}
-    ours = sorted(funcs, key=lambda n: funcs[n][1])
-    unit = os.path.splitext(os.path.basename(src))[0]
-    game = [f for f in im.load(image).funcs if modunits.unit_of(image, f.addr) == unit]
-    if deadstrip.partial(src):
-        ours = deadstrip.in_place(ours, lambda n: n, [f.name for f in game])
-    if len(ours) != len(game):
-        last = max([i for i, n in enumerate(ours) if n in declared(src)] or [0])
-        print("%s: %d functions, the game has %d. Behind the last one of the source:\n  ours: %s\n  game: %s" % (
-            image, len(ours), len(game), " ".join(ours[last + 1:]), " ".join(f.name for f in game[last + 1:])))
-    _AT[src, image, how] = dict(zip(ours, [f.addr for f in game])) if len(ours) == len(game) else {}
-    return _AT[src, image, how]
+    ours = sorted((n for n in funcs if obj.names[funcs[n][0]] == ".text"), key=lambda n: funcs[n][1])
+    img = im.load(image)
+    lo, hi = dict(modbuild.units(image))[os.path.splitext(os.path.basename(src))[0]].get(".text", (0, 0))
+    game = [f for f in img.funcs if lo <= f.addr < hi]
+    out = {}
+    if len(ours) == len(game):
+        out = {n: f.addr for n, f in zip(ours, game)}
+        out.update((n, img.func(n).addr) for n in funcs if n not in out and img.func(n))
+    else:
+        print("%s: %d ordinary functions, the game has %d:\n  ours: %s\n  game: %s" % (
+            image, len(ours), len(game), " ".join(ours), " ".join(f.name for f in game)))
+    _AT[src, image, how] = out
+    return out
 
 
 def pick(obj, org, spec, at={}):

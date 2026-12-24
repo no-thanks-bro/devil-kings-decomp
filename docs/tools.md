@@ -14,7 +14,7 @@ or at the top of its file. FUNC is a mangled or demangled name, an address of th
 | `configure.py` | writes `build.ninja`; `tree.py` keeps the build's own copy of the source, `store.py` the finished results and the texts of functions that match, for all working copies |
 | `split.py`, `modsplit.py` | main executable and modules -> assembly |
 | `cc.py` | the one place that runs the compiler; with `late_loads.py` (its changed copy, see `docs/compiler.md`) and `ps2as.py` (its assembler) |
-| `deadstrip.py` | puts the game's code in the place of functions that are not written yet (`INCLUDE_ASM`) |
+| `deadstrip.py` | a compiled file before it is linked: is it the game's; and the game's code in the place of functions that are not written yet (`INCLUDE_ASM`) |
 | `modbuild.py`, `mkrel.py` | the modules: link, and write the `.rel` file |
 | `check_files.py`, `progress.py`, `check_rules.py` | hashes of the 81 files; every function against the original; rules for the source |
 | `progress_svg.py` | the progress display in `README.md` |

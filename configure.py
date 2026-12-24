@@ -6,10 +6,12 @@
 Both work in build/tree/, the build's own copy of the source: see tools/tree.py.
 
 One object per source file of the game (config/units.csv, in link order):
-  src/<unit>.cpp or .c when it exists, compiled by tools/cc.py (config/compiler.json), then without
-  its unused functions (tools/deadstrip.py: what the original linker did). When it still has an INCLUDE_ASM
-  or INCLUDE_DATA line, the missing functions, .data, .rodata and .bss come from the game's file;
+  src/<unit>.cpp or .c when it exists, compiled by tools/cc.py (config/compiler.json) and compared with its place in
+  the game (tools/deadstrip.py). When it still has an INCLUDE_ASM or INCLUDE_DATA line, the missing functions,
+  .data, .rodata and .bss come from the game's file;
   else its assembly in asm/, which tools/split.py makes from the disc.
+Inline functions and virtual tables stand behind the libraries, each in a section of its own: from the compiled file
+when it has them, else from the assembly.
 The linker script gives every unit its original address in every section, so that a unit of the
 wrong size shows up at its own place and does not move the others.
 With --modules only the part of the modules is written, build/modules.ninja. It does not need the assembly of the
@@ -17,9 +19,9 @@ main program, so tools/verify.sh builds it while a new asm/ is made.
 The loadable modules (disc/modules/*.rel) are built the same way by tools/modbuild.py.
 """
 import concurrent.futures as cf
+import csv
 import json
 import os
-import re
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -52,11 +54,11 @@ rule cc
   restat = 1
   description = cc $in
 rule deadstrip
-  command = python3 tools/deadstrip.py $in --unit $unit --info build/units/$unit.json $partial -o $out
+  command = python3 tools/deadstrip.py $in --unit $unit $partial -o $out
   restat = 1
-  description = deadstrip $unit
+  description = fit $unit
 rule ld
-  command = %s -T $script -Map $map -o $out
+  command = %s $in -T $script -Map $map -o $out
   description = ld $out
 rule raw
   command = mips-ps2-decompals-objcopy -O binary $in $out
@@ -104,31 +106,20 @@ def write_data(m, u, d):
     return p
 
 
-def second_names(m, table, sources):
-    """Names that the assembly of other units may use for something in a C unit, and those of config/symbols.csv."""
-    out = dict((n, a) for a, n in deadstrip.names())
-    for u, d in table:
-        if u not in sources:
-            continue
-        for s in d:
-            p = os.path.join(ROOT, split.FILE[s] % u)
-            if os.path.exists(p):
-                with open(p, encoding='utf-8') as f:
-                    for n in re.findall(r'^[adgj]label (\S+)$', f.read(), re.M):
-                        x = re.search(r'_([0-9A-F]{8})$', n)
-                        if x and not n.startswith(('leftover_', '.')):
-                            out[n] = int(x.group(1), 16)
-    return ['PROVIDE("%s" = 0x%X);' % x for x in sorted(out.items())]
+def given_names():
+    """The names of config/symbols.csv, for assembly and sources of other files."""
+    with open(split.SYMBOLS, newline='', encoding='utf-8') as f:
+        return ['PROVIDE("%s" = %s);' % (r['name'], r['addr']) for r in csv.DictReader(f) if r['image'] == 'main']
 
 
-def linker_script(m, table, objs, data, provide):
+def linker_script(m, table, objs, data):
     """ELF file = header, sections, then the parts that are not loaded. The output is taken out raw."""
     w = ['/* written by configure.py */', 'OUTPUT_ARCH(mips:5900)', 'ENTRY(ENTRYPOINT)',
-         'INCLUDE asm/undefined_funcs.txt', 'INCLUDE asm/undefined_syms.txt', '_gp = 0x%X;' % m.gp, 'PROVIDE(_fbss = 0x%X);' % m.sections['.sbss'][0]]
+         'INCLUDE asm/undefined_funcs.txt', 'INCLUDE asm/undefined_syms.txt', 'INCLUDE asm/names.ld', '_gp = 0x%X;' % m.gp, 'PROVIDE(_fbss = 0x%X);' % m.sections['.sbss'][0]]
     for x in m.symbols:                             # a second name for one address
         if x.kind in ('global', 'weak') and m.section(x.addr) and m.sym_at(x.addr) != x.name:
             w.append('%s = %s;' % (x.name, m.sym_at(x.addr)))
-    w += provide
+    w += given_names() + ['PROVIDE("%s" = 0);' % x.name for x in m.symbols if x.kind == 'import']     # filled in when a module is loaded
     w += ['SECTIONS', '{',
           '  .elf_header 0 : AT(0) { build/asm/elf_header.o(.data) }']
     for s in sorted(m.sections, key=lambda s: m.sections[s]):
@@ -139,7 +130,9 @@ def linker_script(m, table, objs, data, provide):
         if s == '.sndata':
             w.append('    build/asm/sndata.o(.sndata)')
         for u, d in table:
-            if s in d and d[s][0] < d[s][1]:
+            if (u, s) in deadstrip.ONCE:
+                w.append('    INCLUDE asm/%s.ld' % ('inline' if s == '.text' else 'vtables'))
+            elif s in d and d[s][0] < d[s][1]:
                 w.append('    . = 0x%X; %s(%s%s)' % (d[s][0] - a, objs[u] if s == '.text' else data.get(u, objs[u]), s, ' COMMON' if s == '.bss' else ''))
         w.append('    . = MAX(., 0x%X);' % (e - a))
         if s == '.bss':
@@ -168,17 +161,16 @@ def main():
     split.split()
     m, table = im.load('main'), split.units()
     n = [RULES, needs]
-    infos = deadstrip.infos([u for u, _ in table if source(u)])
     objs, data, manifest = {}, {}, []       # data: units whose data comes from the game's file
     for u, d in table:
         src = source(u)
         if src:
             objs[u] = 'build/src/%s.o' % u
-            write('build/units/%s.json' % u, json.dumps(infos[u], indent=0))
+            write('build/units/%s' % u, '%s %s\n' % (d, split.tail(u)))      # what a step depends on besides the object
             n.append('build build/cc/%s.o: cc %s | cc_needs config/units.csv' % (u, src))
-            n.append('build %s: deadstrip build/cc/%s.o | tools/deadstrip.py tools/mkrel.py tools/image.py build/units/%s.json\n  unit = %s\n  partial = %s' % (
+            n.append('build %s: deadstrip build/cc/%s.o | tools/deadstrip.py tools/split.py tools/image.py config/symbols.csv build/units/%s\n  unit = %s\n  partial = %s' % (
                 objs[u], u, u, u, '--partial' if deadstrip.partial(src) else ''))
-            if deadstrip.partial(src):
+            if deadstrip.partial(src) and any(a < e for s, (a, e) in d.items() if s != '.text'):
                 data[u] = 'build/asm/%s.data.o' % u
                 n.append('build %s: as %s | disc/%s' % (data[u], write_data(m, u, d), NAME))
             manifest.append({'src': src, 'images': ['main']})
@@ -191,10 +183,11 @@ def main():
         write('build/asm/%s.s' % x, '.section .data\n.incbin "asm/bin/%s.bin"\n' % x)
         n.append('build build/asm/%s.o: as build/asm/%s.s | asm/bin/%s.bin' % (x, x, x))
     n.append('build build/asm/sndata.o: as asm/sndata.s | include/macro.inc')
-    write('build/%s.ld' % NAME, linker_script(m, table, objs, data, second_names(m, table, [x['src'][4:].rsplit('.', 1)[0] for x in manifest])))
-    every = list(objs.values()) + list(data.values()) + ['build/asm/%s.o' % x for x in raw] + ['build/asm/sndata.o']
-    n.append('build build/%s.elf: ld | $\n  %s $\n  build/%s.ld asm/undefined_funcs.txt asm/undefined_syms.txt\n'
-             '  script = build/%s.ld\n  map = build/%s.map' % (NAME, ' $\n  '.join(every), NAME, NAME, NAME))
+    write('build/%s.ld' % NAME, linker_script(m, table, objs, data))
+    done = [u for u in objs if source(u)]       # the first copy of an inline function or a virtual table counts
+    every = [objs[u] for u in done] + list(data.values()) + [objs[u] for u in objs if u not in done] + ['build/asm/%s.o' % x for x in raw] + ['build/asm/sndata.o']
+    n.append('build build/%s.elf: ld %s | build/%s.ld asm/undefined_funcs.txt asm/undefined_syms.txt asm/names.ld asm/inline.ld asm/vtables.ld\n'
+             '  script = build/%s.ld\n  map = build/%s.map' % (NAME, ' '.join(every), NAME, NAME, NAME))
     n.append('build build/out/%s: raw build/%s.elf' % (NAME, NAME))
     n.append('default build/out/%s' % NAME)
     n += modbuild.ninja(write, manifest)            # the modules: build/out/modules/*.rel

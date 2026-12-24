@@ -18,4 +18,3 @@
   `r00a` (`eff_move__4r00a` + 0x168): a free %lo follows in the same function, yet the %hi went to the first %lo of the file.
   Excluded: branches, loops, labels, distance, number of entries, multiples of 4 KB, registers. More file borders do not help.
 - A %hi/%lo pair that means the middle of another function is a table in .data with an index that does not start at 0 (r002 `&tbl[i - 5]`).
-- `modsplit.py --table` is out of date (it does not know the rows `inline` and `vtables`, and finds .rodata too late): do not use it.

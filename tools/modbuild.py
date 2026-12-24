@@ -103,8 +103,13 @@ def units(module):
     return places(tables()[module], image_end(module))
 
 
-# the parts of a compiled object that go into a section
-INPUT = {'.rodata': '.rodata .rdata'}
+def tail(module, unit):
+    """(start, end) of the inline functions of a file."""
+    rows = tables()[module]
+    at = sorted(int(r['inline'], 16) for r in rows if r['inline'])
+    mine = next((int(r['inline'], 16) for r in rows if r['unit'] == unit and r['inline']), None)
+    end = dict(units(module)).get('inline', {}).get('.text', (0, 0))[1]
+    return (mine, next((a for a in at if a > mine), end)) if mine is not None else (0, 0)
 
 
 def asm_file(module, unit, section):
@@ -120,26 +125,18 @@ def source(unit):
     return None
 
 
-def inner_names(module, us, here):
-    """The names that assembly uses for places in the code of the compiled units: functions without a name in the
-    module, the cases of jump tables."""
-    import modsplit
-    s = modsplit.Split(module)
-    code = [d['.text'] for u, d in us if u in here and '.text' in d]
-    to = {f.addr for f in s.m.funcs} | {r[1] for a, r in s.m.reloc_at.items() if r[0] == 3 and isinstance(r[1], int)}
-    return ['PROVIDE("%s" = 0x%X);' % (s.label(t), t) for t in sorted(to)
-            if t not in s.names and any(a <= t < e for a, e in code)]
-
-
-def linker_script(us, objs, data, provide):
-    w = ['/* written by configure.py */', 'OUTPUT_ARCH(mips:5900)'] + provide + ['SECTIONS', '{']
+def linker_script(module, us, objs, data):
+    w = ['/* written by configure.py */', 'OUTPUT_ARCH(mips:5900)', 'INCLUDE asm/modules/%s/names.ld' % module, 'SECTIONS', '{']
     for s in SECTIONS:
         here = [(u, d[s]) for u, d in us if s in d]
         if here:
             a = here[0][1][0]
             w.append('  %s 0x%X%s : {' % (s, a, ' (NOLOAD)' if s in NOBITS else ''))
-            w += ['    . = 0x%X; %s(%s)' % (p[0] - a, objs[u] if s == '.text' else data.get(u, objs[u]), INPUT.get(s, s))
-                  for u, p in here]
+            for u, p in here:
+                if (u, s) in deadstrip.ONCE:
+                    w.append('    INCLUDE asm/modules/%s/%s.ld' % (module, u))
+                else:
+                    w.append('    . = 0x%X; %s(%s)' % (p[0] - a, objs[u] if s == '.text' else data.get(u, objs[u]), s))
             w.append('    . = MAX(., 0x%X);' % (here[-1][1][1] - a))
             w.append('  }' + ('' if s in NOBITS else ' = 0'))
     w += ['  .symtab 0 : { *(.symtab) }', '  .strtab 0 : { *(.strtab) }', '  .shstrtab 0 : { *(.shstrtab) }',
@@ -154,7 +151,8 @@ def ninja(write, manifest):
     first, at = {}, {}      # a source that several modules compile in the same way: one object
     helpers = 'tools/deadstrip.py tools/modsplit.py tools/modbuild.py tools/image.py tools/mkrel.py'
     for m in tables():
-        us, objs, here, split_out = units(m), {}, {}, ['asm/modules/%s/symbols.txt' % m]
+        us, objs, here, split_out = units(m), {}, {}, ['asm/modules/%s/symbols.txt' % m, 'asm/modules/%s/names.ld' % m]
+        scripts = ['asm/modules/%s/%s.ld' % (m, u) for u, s in deadstrip.ONCE if s in dict(us).get(u, ())]
         data = {}                                           # not complete: the data still comes from the module
         for u, d in us:
             objs[u] = 'build/modules/%s/%s.o' % (m, u)
@@ -180,17 +178,19 @@ def ninja(write, manifest):
             if files:
                 split_out += files
                 n.append('build %s: as %s | include/macro.inc' % (data.get(u, objs[u]), ' '.join(files)))
+        split_out += scripts
         n.append('build %s: modsplit disc/modules/%s.rel | tools/modsplit.py tools/modbuild.py tools/image.py build/modules/%s.places\n'
                  '  module = %s' % (' '.join(split_out), m, m, m))
-        write('build/modules/%s.ld' % m, linker_script(us, objs, data, inner_names(m, us, here) if here else []))
+        write('build/modules/%s.ld' % m, linker_script(m, us, objs, data))
         write('build/modules/%s.units' % m, ''.join('%s %s %s\n' % (
             u, here.get(u, 'asm'), ' '.join('%s=0x%X' % (s, d[s][0]) for s in SECTIONS if s in d))
             for u, d in us))
         write('build/modules/%s.places' % m, ''.join('%s %s\n' % (u, d) for u, d in us))     # all that the assembly depends on
-        # in the order of the units, and in front of the script, which would load them section by section:
-        # of the copies of a virtual table the first one counts
-        n.append('build build/modules/%s.elf: modld %s | build/modules/%s.ld\n  script = build/modules/%s.ld\n  map = build/modules/%s.map'
-                 % (m, ' '.join(o for u in objs for o in (objs[u], data.get(u)) if o), m, m, m))
+        # the first copy of an inline function or a virtual table counts: the compiled units in their order, then the assembly
+        n.append('build build/modules/%s.elf: modld %s | build/modules/%s.ld %s\n  script = build/modules/%s.ld\n  map = build/modules/%s.map'
+                 % (
+                     m, ' '.join([objs[u] for u in objs if u in here] + list(data.values()) + [objs[u] for u in objs if u not in here]),
+                     m, ' '.join(['asm/modules/%s/names.ld' % m] + scripts), m, m))
         n.append('build build/modules/%s.rel: mkrel build/modules/%s.elf asm/modules/%s/symbols.txt build/modules/%s.units | '
                  'tools/mkrel.py tools/image.py' % (m, m, m, m))
         if m in not_rebuilt():                  # only on request: ninja build/modules/<module>.rel

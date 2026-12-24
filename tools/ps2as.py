@@ -59,7 +59,9 @@ def ctor_names():
 
 
 def names_of(stem):
-    return [ctor_names().get((k, stem + ".cpp"), "") for k in "ID"]
+    """The game's names of the two functions of a source file, which can stand in a folder (CSE/Cse.cpp: CSE_Cse.cpp)."""
+    every = ctor_names()
+    return [every.get((k, stem + ".cpp")) or next((n for (i, f), n in every.items() if i == k and f.endswith("_" + stem + ".cpp")), "") for k in "ID"]
 
 
 def rename(text, stem):

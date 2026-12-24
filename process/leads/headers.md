@@ -6,3 +6,5 @@
 - `TASK` is 0x48 bytes: thread, status (`u16`), wait (`u16`), `ThreadParam` at 0x18. `scheduler_main` is open: 85 of 82 instructions, the end of
   `case TASK_CHAIN` is not joined with `case TASK_WAKE`.
 - `MOTION_HALF` is an `enum` outside of any class (`moveMotion_normal__8cMotion211MOTION_HALF` = class `cMotion2`, type `MOTION_HALF`).
+- `include/new` and `include/exception` are the C++ library's headers as far as the game's files need them (`#include <new>`): they give the "bad_alloc" that starts
+  the `.rodata` of nearly every file. `cMemory.h` includes `<new>`. A file whose `.rodata` is 0x10 too short lacks it.

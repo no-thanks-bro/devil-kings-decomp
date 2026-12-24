@@ -52,14 +52,20 @@ The sound library (CSE) and the memory card library (C) are Capcom's and count.
 | `members.py CLASS.MEMBER` | every use of a member; `--rename` names it everywhere |
 | `newunit.py UNIT`, `headers.py --owner TYPE` / `--print CLASS` | a new source file; the header a type belongs in |
 | `verify.sh` | the whole check, as landing does it |
-| `check_files.py`, `deadstrip.py`, `store.py`, `progress.py --units` | which file differs; order of an object; shared results; what is done |
+| `check_files.py`, `store.py`, `progress.py --units` | which file differs; shared results; what is done |
 
 ## Functions and units
 
 - One source file per original source file: `src/<unit>.cpp`, unit = name in `config/units.csv` (a module's file: `src/modules/`).
   Function order in the file = address order.
-- Start a unit with `newunit.py UNIT`, then replace one `INCLUDE_ASM(name);` after the other by its function. As long as one is left,
-  the file's `.data`, `.rodata` and `.bss` come from the game's file.
+- **Put a unit into the build**: `newunit.py UNIT` (a module's file: `newunit.py modules/UNIT`), then replace one `INCLUDE_ASM(name);`
+  after the other by its function, `tools/verify.sh`, land. Nothing else is needed, in main and in the modules. As long as one line is
+  left, the file's `.data`, `.rodata` and `.bss` come from the game's file. `INCLUDE_DATA` keeps a file open when only data or inline functions are missing.
+- **Inline functions and virtual tables get no line** (`newunit.py` lists them). When the class in the header makes the compiler write one, it takes the
+  place of the assembly by itself; each one counts in the first file that has it, later copies are dropped. An error says: an inline function or table that the game does
+  not have (wrong header), a table with another entry, a complete file without one of its inline functions.
+- A complete file must fill its place: ".rodata has 0x20 bytes, 0x30 in the game" = an include is missing (every file with the C++ library begins with "bad_alloc" of `<new>`).
+- A file that main and the modules share: `src/x.cpp`, and `src/modules/x.cpp` with `#include "../x.cpp"` (`newDelete`).
 - A static function without a name in the game: give it one and add `main,0xADDR,name` to `config/symbols.csv`.
 - A class: size and members from `classes.py`; the order of the class definitions is the order of their inline functions and virtual tables.
   An implicit destructor or constructor comes from the class, not by hand.

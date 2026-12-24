@@ -1,0 +1,13 @@
+/* The part of the C++ library's header <exception> that the game's files need. */
+#ifndef EXCEPTION
+#define EXCEPTION
+
+class exception
+{
+public:
+    exception() {}
+    virtual ~exception() {}
+    virtual const char *what() const;
+};
+
+#endif
