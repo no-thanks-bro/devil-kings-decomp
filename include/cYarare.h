@@ -10,6 +10,7 @@ class cEnemy;
 class cYarare
 {
 public:
+    cYarare() { next = NULL; }
     cYarare(u16 partsNo, u16 kind, f32 radius, f32 x, f32 y, f32 z);
     void setYarareToSetYarare(SET_YARARE &obj);
     void setYarareToObj(cEnemy &obj);

@@ -94,7 +94,56 @@ void SET_YARARE::freeYarareAtWork()
     yarare = NULL;
 }
 
-INCLUDE_ASM(getEmPlId__7cEmCtrlUcUc);
+static inline int getEmNum(int groupId)
+{
+    return Group_id_tbl[groupId].emNum;
+}
+
+/* Looks up which characters the file of this battle has, and counts its groups. */
+void cEmCtrl::getEmPlId(u8, u8 setNo)
+{
+    int i;
+    int j;
+
+    groupNumMax = 0;
+    if (Game.GetRealDifficulty() == 2)
+        emTypeConv = EM_TYPE_CONV_HARD;
+    else
+        emTypeConv = EM_TYPE_CONV_NONE;
+    for (i = 0; i < EM_PL_MAX; i++)
+        emPl[i].id = -1;
+    EM_SET_DATA *data = (EM_SET_DATA *)FileReadAlloc(FILE_EM_SET_TOP + setNo, cMemory::HEAP_DEFAULT, NULL);
+    if (data) {
+        int unitNum = data->unitNum;
+        _EM_GROUP_DATA *set = (_EM_GROUP_DATA *)(data + 1);
+        int num = 0;
+        int groupNum = 0;
+        for (i = 0; i < unitNum; i++) {
+            _EM_UNIT_DATA *unit = (_EM_UNIT_DATA *)set;
+            set = (_EM_GROUP_DATA *)(unit + 1);
+            groupNum += unit->groupNum;
+            for (j = 0; j < unit->groupNum; j++) {
+                for (int k = 0; k < getEmNum(set->groupId); k++) {
+                    int id = getEmSetEmId(set->nameId[k], set->groupId, unit->side, k);
+                    id = EmCtrl.getEmId(id, unit->side);
+                    if ((u32)(id - EM_ID_PL_TOP) < EM_ID_PL_NUM) {
+                        u16 plKind = id - EM_ID_PL_TOP;
+                        u8 wepKind = EmWepTbl[Game.GetRealDifficulty()].wepKind;
+                        emPl[num].id = id;
+                        emPl[num].emId = set->emId[k];
+                        emPl[num].plKind = plKind;
+                        emPl[num].wepKind = wepKind;
+                        emPl[num].wepLevel = EmWepTbl[Game.GetRealDifficulty()].wepLevel;
+                        num++;
+                    }
+                }
+                set++;
+            }
+        }
+        Memory.freeHeap(data, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1051);
+        groupNumMax = groupNum + GROUP_FREE_NUM;
+    }
+}
 
 int cEmCtrl::convEmType(u32 id, u32 conv)
 {
@@ -265,7 +314,179 @@ int cEmCtrl::getEmSetEmId(s16 nameId, u32 groupId, u32 side, u32 no)
     return id;
 }
 
-INCLUDE_ASM(EmSetDataLoad__7cEmCtrlUcUc);
+/* Makes the units, groups and members of a battle from its file and loads the models they need. */
+void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
+{
+    VEC v;
+    int i;
+    int j;
+    cEmGroupInfo::EM_GROUP_INFO *group;
+
+    pEmGroupInfo->groupNum = groupNumMax;
+    pEmGroupInfo->createGroupInfoAll(groupNumMax);
+    em_param_load();
+    initFirstCreate_PlTama();
+    EM_SET_DATA *data = (EM_SET_DATA *)FileReadAlloc(FILE_EM_SET_TOP + setNo, cMemory::HEAP_DEFAULT, NULL);
+    if (!data) {
+        v[0] = 1400.0f;
+        v[1] = 0;
+        v[2] = 1200.0f;
+        v[3] = 1.0f;
+        Game.get_pRoom()->set_startPlPos(v);
+        v[0] = 0;
+        v[1] = 0;
+        v[2] = 0;
+        v[3] = 1.0f;
+        Game.get_pRoom()->set_startPlAng(v);
+    } else {
+        v[0] = data->plPos[0];
+        v[1] = data->plPos[1];
+        v[2] = data->plPos[2];
+        v[3] = 1.0f;
+        Game.get_pRoom()->set_startPlPos(v);
+        v[0] = 0;
+        v[1] = data->plAngle;
+        v[2] = 0;
+        v[3] = 1.0f;
+        Game.get_pRoom()->set_startPlAng(v);
+    }
+    EmCtrl.EmDataLoad(Game.get_playerNo());
+    if (Game.get_plWepSet()->id[0] != 0xFFFF)
+        EmCtrl.EmDataLoad(Game.get_plWepSet()->id[0]);
+    if (Game.get_plWepSet()->id[1] != 0xFFFF)
+        EmCtrl.EmDataLoad(Game.get_plWepSet()->id[1]);
+    PlCtrl.loadExtWep((eEmId)Game.get_playerNo(), Game.get_ryuhaNo(0), Game.get_ryuhaNo(1), Game.get_plWepNo());
+    EmDefaultEmWepLoad();
+    if (!data) {
+        yarareWorkNum = 92;
+        yarareWork = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 1423) cYarare[92];
+        obaSubWorkNum = 72;
+        obaSubWork = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 1428) OBA_SUB[72];
+    } else {
+        int unitNum = data->unitNum;
+        _EM_GROUP_DATA *set = (_EM_GROUP_DATA *)(data + 1);
+        pEmGroupInfo->createUnitWork(50);
+        initFirstCreate();
+        for (i = 0; i < unitNum; i++) {
+            _EM_UNIT_DATA *unit = (_EM_UNIT_DATA *)set;
+            cEmGroupInfo::UNIT_WORK *work = pEmGroupInfo->setUnitWork(unit->unitNo, *unit);
+            int bossSet = 0;
+            int naviDisp = 1;
+            set = (_EM_GROUP_DATA *)(unit + 1);
+            for (j = 0; j < unit->groupNum; j++) {
+                group = pEmGroupInfo->createGroupInfo();
+                pEmGroupInfo->addUnit(group, unit->unitNo);
+                group->infoNum = Group_id_tbl[set->groupId].emNum;
+                group->emflg = set->emflg;
+                group->groupId = set->groupId;
+                group->formation = set->formation;
+                if (unit->side == cEmGroupInfo::SIDE_ENEMY)
+                    group->emflg |= EMFLG_ENEMY;
+                else
+                    group->emflg |= EMFLG_FRIEND;
+                for (int k = 0; k < group->infoNum; k++) {
+                    f32 rate = 1.0f;
+                    group->info[k].nameId = set->nameId[k];
+                    int id = getEmSetEmId(group->info[k].nameId, set->groupId, unit->side, k);
+                    group->info[k].id = EmCtrl.getEmId(id, unit->side);
+                    group->info[k].itemTblNo = set->itemTblNo[k];
+                    group->info[k].priority = set->priority[k];
+                    group->info[k].emId = set->emId[k];
+                    if (group->info[k].nameId != -1)
+                        rate = 1.5f;
+                    if (group->info[k].nameId != -1)
+                        group->info[k].flag |= 0x4000;
+                    group->info[k].initHp = (int)(retLife(id) * rate);
+                    group->info[k].hp = (int)(retLife(id) * rate);
+                    group->info[k].flag = 0;
+                    group->info[k].field_0x1f = 1;
+                    group->info[k].noMsg = 0;
+                    if (!bossSet) {
+                        group->info[k].unitBoss = 1;
+                        group->info[k].flag = cEmGroupInfo::EM_INFO_BOSS;
+                        if (group->info[k].nameId == -1)
+                            naviDisp = 0;
+                        else if (group->info[k].nameId == 0)
+                            group->unit->flag |= 1;
+                        else
+                            group->unit->flag &= ~1;
+                        if (pEmGroupInfo->ckNameTekiBusyou(group->info[k].nameId))
+                            nameTekiNum++;
+                        if (unit->side == cEmGroupInfo::SIDE_ENEMY && group->info[k].nameId != -1)
+                            tekiBossNum++;
+                        bossSet = 1;
+                        work->pos[0] = set->pos[0];
+                        work->pos[1] = set->pos[1];
+                        work->pos[2] = set->pos[2];
+                        work->pos[3] = 1.0f;
+                    }
+                    if (set->umaOn[k])
+                        group->info[k].umaEmId = set->umaEmId[k];
+                    else
+                        group->info[k].umaEmId = -1;
+                    if ((u32)(group->info[k].id - EM_ID_UMA00) < 2) {
+                        group->flag |= cEmGroupInfo::GROUP_FORCE;
+                        group->info[k].flag |= 0x4000;
+                        uma[umaNum].emId = group->info[k].emId;
+                        uma[umaNum].id = group->info[k].id;
+                        uma[umaNum].group = group;
+                        uma[umaNum].infoNo = k;
+                        umaNum++;
+                    }
+                    if ((u32)(group->info[k].id - EM_ID_PL_TOP) < EM_ID_PL_NUM) {
+                        group->flag |= cEmGroupInfo::GROUP_FORCE;
+                        group->info[k].flag |= cEmGroupInfo::EM_INFO_PL;
+                        eEmId plId = (eEmId)group->info[k].id;
+                        EmCtrl.EmDataLoad(plId);
+                        u16 plKind = plId - EM_ID_PL_TOP;
+                        u8 wepKind = EmWepTbl[Game.GetRealDifficulty()].wepKind;
+                        actGroup[actGroupNum] = group;
+                        actGroupNum++;
+                        if (PlSelWepTbl[plKind][wepKind][0] != 0xFFFF)
+                            EmCtrl.EmDataLoad(PlSelWepTbl[plKind][wepKind][0]);
+                        if (PlSelWepTbl[plKind][wepKind][1] != 0xFFFF)
+                            EmCtrl.EmDataLoad(PlSelWepTbl[plKind][wepKind][1]);
+                        PlCtrl.loadExtWep(plId, EmPlRyuhaSelTbl[plKind][0], EmPlRyuhaSelTbl[plKind][1], EmWepTbl[Game.GetRealDifficulty()].wepKind);
+                    } else {
+                        EmCtrl.EmDataLoad(group->info[k].id);
+                        setFirstCreate((eEmId)group->info[k].id);
+                    }
+                }
+                group->leaderNo = 0;
+                group->pos[0] = set->pos[0];
+                group->pos[1] = set->pos[1];
+                group->pos[2] = set->pos[2];
+                group->pos[3] = 1.0f;
+                group->angle = set->angle;
+                group->blockNo = 0;
+                set++;
+                int blockNo = EmCtrl.getBlockNo(group->pos);
+                pEmGroupInfo->setArray(group, blockNo);
+                group->blockNo = blockNo + 1;
+            }
+            if (unit->noDisp == 0 && naviDisp == 1)
+                pEmGroupInfo->unitNaviMapDispSet(unit->unitNo, 1, 0);
+            else
+                pEmGroupInfo->unitNaviMapDispSet(unit->unitNo, 0, 0);
+            if (unit->noDisp == 0)
+                pEmGroupInfo->unitDispSet(unit->unitNo, 1);
+            else
+                pEmGroupInfo->unitDispSet(unit->unitNo, 0);
+        }
+        for (i = 0; i < GROUP_FREE_NUM; i++) {
+            group = pEmGroupInfo->createGroupInfo();
+            group->blockNo = 0;
+            pEmGroupInfo->AddEmGroupInfo_die(group);
+        }
+        Memory.freeHeap(data, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1793);
+        yarareWorkNum = 87;
+        yarareWork = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 1802) cYarare[87];
+        obaSubWorkNum = 67;
+        obaSubWork = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 1807) OBA_SUB[67];
+        seBankNo = Game.get_pRoom()->get_emComBankNo();
+        dmSeBankNo = Game.get_pRoom()->get_plComBankNo();
+    }
+}
 
 INCLUDE_ASM(em_param_load__7cEmCtrl);
 
@@ -1204,7 +1425,124 @@ void cEmCtrl::EmWepWorkFree()
     }
 }
 
-INCLUDE_ASM(EnemyInit__7cEmCtrlP7cEmBaseUi);
+/* Gives em a weapon that is no longer in use, or a new one. */
+static inline void setStockWep(cEmCtrl *emCtrl, cEmBase *em, eEmId id)
+{
+    cEmWep *wep = pEmGroupInfo->stockWep.getLast();
+
+    if (wep == NULL) {
+        emCtrl->EmWepWorkFree();
+        em->setWep00Ptr((cEmWep *)EmCtrl.CreateEmWepE(id));
+    } else {
+        pEmGroupInfo->stockWep.del(wep);
+        emCtrl->CopyEm_Zako(id, wep);
+        em->setWep00Ptr(wep);
+    }
+    if (em->getWep00Ptr())
+        em->getWep00Ptr()->Initialize();
+}
+
+static inline void setNewWep00(cEmCtrl *emCtrl, cEmBase *em, eEmId id)
+{
+    emCtrl->EmWepWorkFree();
+    em->setWep00Ptr((cEmWep *)EmCtrl.CreateEmWepE(id));
+    if (em->getWep00Ptr())
+        em->getWep00Ptr()->Initialize();
+}
+
+static inline void setNewWep01(cEmCtrl *emCtrl, cEmBase *em, eEmId id)
+{
+    emCtrl->EmWepWorkFree();
+    em->setWep01Ptr((cEmWep *)EmCtrl.CreateEmWepE(id));
+    if (em->getWep01Ptr())
+        em->getWep01Ptr()->Initialize();
+}
+
+/* Gives a new enemy what it carries. */
+void cEmCtrl::EnemyInit(cEmBase *em, u32)
+{
+    int army = 1;
+
+    if (em->emflg & EMFLG_FRIEND)
+        army = Game.get_pRoom()->armyMikata;
+    else if (em->emflg & EMFLG_ENEMY)
+        army = Game.get_pRoom()->armyTeki;
+    switch (em->getEmType()) {
+    case 0:
+        setStockWep(this, em, (eEmId)get_WepeID(EM_ID_WEP000, (eArmyId)army));
+        break;
+    case 1:
+        setStockWep(this, em, (eEmId)get_WepeID(EM_ID_WEP001, (eArmyId)army));
+        break;
+    case 2:
+    case 3:
+        setNewWep00(this, em, (eEmId)get_WepeID(EM_ID_WEP002, (eArmyId)army));
+        break;
+    case 4:
+        setNewWep00(this, em, EM_ID_WEP005);
+        break;
+    case 5:
+        setStockWep(this, em, EM_ID_WEP016);
+        break;
+    case 6:
+    case 7:
+        setStockWep(this, em, (eEmId)get_WepeID(EM_ID_WEP004, (eArmyId)army));
+        setNewWep01(this, em, (eEmId)get_WepeID(EM_ID_WEP013, (eArmyId)army));
+        break;
+    case 8:
+    case 10:
+    case 12:
+    case 14:
+        setStockWep(this, em, (eEmId)get_WepeID(EM_ID_WEP056, (eArmyId)army));
+        if (army == 9 && em->getEmType() == 14)
+            setNewWep01(this, em, (eEmId)get_WepeID(EM_ID_WEP013, (eArmyId)army));
+        break;
+    case 9:
+    case 11:
+    case 13:
+    case 15:
+        setStockWep(this, em, (eEmId)get_WepeID(EM_ID_WEP057, (eArmyId)army));
+        if (army == 9 && em->getEmType() == 15)
+            setNewWep01(this, em, (eEmId)get_WepeID(EM_ID_WEP013, (eArmyId)army));
+        break;
+    case 16:
+        setNewWep00(this, em, (eEmId)get_WepeID(EM_ID_WEP001, (eArmyId)army));
+        setNewWep01(this, em, (eEmId)get_WepeID(EM_ID_WEP011, (eArmyId)army));
+        break;
+    case 17:
+        setNewWep00(this, em, (eEmId)get_WepeID(EM_ID_WEP006, (eArmyId)army));
+        if (army == 13)
+            setNewWep01(this, em, (eEmId)get_WepeID(EM_ID_WEP013, (eArmyId)army));
+        break;
+    case 18:
+        setNewWep00(this, em, EM_ID_WEP003);
+        break;
+    case 19:
+        setNewWep00(this, em, (eEmId)get_WepeID(EM_ID_WEP015, (eArmyId)army));
+        break;
+    case 20:
+        setNewWep00(this, em, (eEmId)get_WepeID(EM_ID_WEP009, (eArmyId)army));
+        break;
+    case 21:
+        setNewWep00(this, em, EM_ID_WEP012);
+        break;
+    case 22:
+        setNewWep00(this, em, EM_ID_WEP010);
+        break;
+    case 23:
+        setNewWep00(this, em, EM_ID_WEP007);
+        break;
+    case 26:
+        setStockWep(this, em, EM_ID_WEP001);
+        break;
+    case 42:
+        break;
+    }
+    int blockNo = (int)(em->pos[2] / 200.0f) * cEmGroupInfo::BLOCK_NUM + (int)(em->pos[0] / 200.0f);
+    em->blockNoOld = blockNo;
+    em->blockNo = blockNo;
+    emSE_Init(em);
+}
 
 void cEmCtrl::emSE_Init(cEmBase *em)
 {

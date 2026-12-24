@@ -7,7 +7,12 @@
 class cIdBase;
 class cIdPoly4FTi;
 class cTexManager;
-struct PL_DEF_WEP_SET;
+
+/* What a character carries at the start: a row of PlSelWepTbl. */
+struct PL_DEF_WEP_SET
+{
+    u16 id[2]; /* 0x0: eEmId, 0xFFFF = none */
+};
 
 /* The options as the memory card keeps them. */
 struct OPTION_SAVE_DATA
