@@ -49,7 +49,7 @@ enum EMBASE_FLG
 enum EMBASE_FLG2
 {
     EMBASEFLG2_UKAGAI = 0x8,        /* it walks around its target and waits for its chance */
-    EMBASEFLG2_10 = 0x10,
+    EMBASEFLG2_ATK_STEP = 0x10,     /* it does one of its blows */
     EMBASEFLG2_JUMP = 0x20,         /* it is in the air by itself */
     EMBASEFLG2_NO_POS_Y = 0x40,     /* its height stays as it is */
     EMBASEFLG2_ATTACK = 0x80,       /* it strikes */
@@ -64,7 +64,8 @@ struct EM_EXT
     int hp;         /* 0x00 */
     u8 field_0x04[0x4];
     f32 atkPower;   /* 0x08 */
-    u8 field_0x0c[0x8];
+    u8 field_0x0c[0x4];
+    f32 spAtkPower; /* 0x10: GUESS: of the blow with which it spins through the air */
     f32 defence;    /* 0x14 */
     f32 searchDist; /* 0x18: how far it sees */
     f32 battleDist; /* 0x1C: how near it goes in battle */

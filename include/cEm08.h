@@ -28,10 +28,10 @@ public:
     void em08_r1_move_jump_atk_ground();
     virtual void em_r1_move_side_step_l();
     void kama_spatk_set();
-    void Voice_call_jaku();
-    void Voice_call_kyou();
+    void Voice_call_jaku(); /* with a weak blow */
+    void Voice_call_kyou(); /* with a strong one */
     void Voice_call_dash_atk();
-    cEm08() {}
+    cEm08() { setWorkType(0); }
     virtual ~cEm08() {}
 
     u8 field_0x870[0x10]; /* 0x870 */

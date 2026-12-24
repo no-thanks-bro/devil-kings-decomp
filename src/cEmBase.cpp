@@ -61,21 +61,6 @@ enum
     EFF_KIND_PIYO = 4
 };
 
-/* The parts of a soldier */
-enum
-{
-    PARTS_ROOT = 0,
-    PARTS_BODY = 1,  /* GUESS, up to PARTS_LEG_R */
-    PARTS_HEAD = 2,
-    PARTS_ARM_L = 3,
-    PARTS_HAND = 5,
-    PARTS_ARM_R = 6,
-    PARTS_LEG_L = 10,
-    PARTS_FOOT_L = 12,
-    PARTS_LEG_R = 13,
-    PARTS_FOOT_R = 15
-};
-
 /* What the sequence of a motion starts (_Motion::seqFlag). */
 enum
 {
@@ -104,60 +89,8 @@ enum
     SE_GUARD = 0xDB /* and the next one */
 };
 
-/* The motions that all have. */
 enum
 {
-    MOT_DM_NOKE = 0x75,
-    MOT_DM_NOKE_2 = 0x76,
-    MOT_DM_BACK = 0x77,
-    MOT_DM_NOKE_BIG = 0x79,
-    MOT_DM_NOKE_BIG_2 = 0x7A,
-    MOT_DM_DOWN = 0x7B,
-    MOT_DM_HUTTOBI_START = 0x7C,
-    MOT_DM_HUTTOBI_LOOP = 0x7D,
-    MOT_DM_HUTTOBI_END = 0x7E,
-    MOT_DM_BOUND_AO = 0x7F, /* GUESS: it bounces once more on its back */
-    MOT_DM_LIE_AO = 0x81,
-    MOT_DM_LIE_UTU = 0x82,
-    MOT_DM_KAITEN_START = 0x83,
-    MOT_DM_KAITEN_LOOP = 0x84,
-    MOT_DM_KAITEN_END = 0x85,
-    MOT_DM_UKI_AO_START = 0x86,
-    MOT_DM_UKI_AO_LOOP = 0x87,
-    MOT_DM_UKI_AO_END = 0x88,
-    MOT_DM_UKI_UTU_START = 0x89,
-    MOT_DM_UKI_UTU_LOOP = 0x8A,
-    MOT_DM_UKI_UTU_END = 0x8B,
-    MOT_DM_UKI_AO_KAITEN = 0x8C,
-    MOT_DM_FLY = 0x8E, /* GUESS: stiff through the air */
-    MOT_DM_UTU_OKI = 0x90,
-    MOT_DM_AO_OKI = 0x91,
-    MOT_DM_PIYO = 0x92,
-    MOT_DM_PIYO_END = 0x93,
-    MOT_DM_DOWN_2 = 0x95,
-    MOT_DM_YOROKE_START = 0xA3,
-    MOT_DM_YOROKE_LOOP = 0xA4,
-    MOT_DM_YOROKE_END = 0xA5,
-    MOT_SHINOBI_WAIT = 0xBF,
-    MOT_JUMP_UP = 0xC0,
-    MOT_JUMP_TOP = 0xC1,
-    MOT_JUMP_DOWN = 0xC2,
-    MOT_JUMP_GROUND = 0xC3,
-    MOT_DM_HIZA_TUKI_START = 0xC9,
-    MOT_DM_HIZA_TUKI_SLIDE = 0xCA,
-    MOT_DM_HIZA_TUKI_STOP = 0xCB,
-    MOT_DM_HIZA_TUKI_WAIT = 0xCC,
-    MOT_DM_HIZA_TUKI_END = 0xCD,
-    MOT_DM_SIRI_MOTI_START = 0xCE,
-    MOT_DM_SIRI_MOTI_SLIDE = 0xCF,
-    MOT_DM_SIRI_MOTI_STOP = 0xD0,
-    MOT_DM_SIRI_MOTI_WAIT = 0xD1,
-    MOT_DM_SIRI_MOTI_END = 0xD2
-};
-
-enum
-{
-    MOT_FLG_DEFAULT = _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP,
     DIE_ALPHA_STEP = 16, /* how fast a dead one fades away */
     DEVIL_MODE_TIME = 600,
     DEVIL_MODE_MAX = 2,
@@ -208,11 +141,6 @@ u8 em_atk_kind_tbl[][cEmBase::EM_ATK_NO_MAX] = {
     {ATK_CK_WORK::ATK_KIND_2, ATK_CK_WORK::ATK_KIND_2, ATK_CK_WORK::ATK_KIND_2, ATK_CK_WORK::ATK_KIND_2},
 };
 
-static inline f32 (*partsMat(cParts *parts))[4][4]
-{
-    return (f32 (*)[4][4])parts->getWMatUniq();
-}
-
 void cEmBase::sub_main()
 {
     if (emType == EM_TYPE_16) {
@@ -223,25 +151,12 @@ void cEmBase::sub_main()
     }
 }
 
-/* speed is positive for a motion that is played backwards too. */
-static inline void setMotionSpeed(cEmBase *em, f32 speed)
-{
-    em->motion.motion[MOTION_HALF_0].speed =
-        (em->motion.motion[MOTION_HALF_0].flag & _Motion::FLAG_REVERSE) ? -speed : speed;
-}
-
 /* GUESS: the soldiers have waited long enough after the sign of their general (cEmCtrl::setBukaAtk). */
 static inline u16 isBukaAtkEnd(cEmCtrl &ctrl)
 {
     if (ctrl.field_0x106c > 0)
         return 0;
     return 1;
-}
-
-/* GUESS: EmCtrl lets all enemies strike harder. */
-static inline u16 isFever(cEmCtrl *ctrl)
-{
-    return (s8)ctrl->field_0x106b;
 }
 
 /* So transparent that it can go. */
@@ -580,7 +495,7 @@ void cEmBase::em_base_wep_init()
         wep01Ptr->PartsInit();
 }
 
-int cEmBase::em_check_WepType_SE()
+u8 cEmBase::em_check_WepType_SE()
 {
     if (wep00Ptr) {
         switch (wep00Ptr->getId()) {
@@ -978,12 +893,6 @@ int cEmBase::guard_move()
 int cEmBase::Guard_ck()
 {
     return guard_move();
-}
-
-/* The bank with the voices of the enemies. */
-static inline u32 voiceBank()
-{
-    return EmCtrl.seBankNo;
 }
 
 void cEmBase::Dm_ck()
@@ -2651,7 +2560,7 @@ void cEmBase::em_r1_move_wait00()
                 ang[1] = Muki_plus_y(pos, targetPos, ang[1], PI / 180.0f * 3.0f);
                 if (--timer == 0) {
                     atkUpTime = 180;
-                    if (demonType == 3 && (u8)GameRnd() < 0x80) {
+                    if (demonType == DEMON_TYPE_KAMA && (u8)GameRnd() < 0x80) {
                         setRno01(R0_MOVE, R1_JUMP_ATK_UP);
                         effect_sys.eff_del(EFF_ATK_UP, EFF_KIND_ALL, partsMat(this), this, 0);
                         EmCtrl.field_0x106e = 0;
@@ -2778,7 +2687,7 @@ void cEmBase::em_r1_move_move()
         motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 15.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         timer2 = 0;
-        if ((emBaseFlg2Old & EMBASEFLG2_10) && (GameRnd() & 1))
+        if ((emBaseFlg2Old & EMBASEFLG2_ATK_STEP) && (GameRnd() & 1))
             timer2 = 120;
         rno2++;
     case 1:
@@ -2957,7 +2866,7 @@ void cEmBase::em_r1_sub_battle_bk()
         if ((int)(GameRnd() % 10) < emExt->atkFreq + EmCtrl.attackRate) {
             if (GameRnd() < 150) {
                 battleWait = 300;
-                if (demonType == 3)
+                if (demonType == DEMON_TYPE_KAMA)
                     setRno01(R0_MOVE, R1_JUMP_ATK_UP);
                 else
                     setRno01(R0_MOVE, R1_ATK_DASH);

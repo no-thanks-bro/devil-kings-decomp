@@ -366,6 +366,18 @@ public:
 
 extern cEmCtrl EmCtrl;
 
+/* The bank with the voices of the enemies. */
+inline u32 voiceBank()
+{
+    return EmCtrl.seBankNo;
+}
+
+/* GUESS: EmCtrl lets all enemies strike harder. */
+inline u16 isFever(cEmCtrl *ctrl)
+{
+    return (s8)ctrl->field_0x106b;
+}
+
 /* The eEmId of a character of one of the 14 armies. */
 #define ARMY_EM_ID(army, no) (22 + (army) * 42 + (no))
 

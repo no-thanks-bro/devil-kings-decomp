@@ -83,8 +83,8 @@ public:
     };
     enum EM_ATK_TYPE
     {
-        EM_ATK_TYPE_B = 19, /* the weak blows */
-        EM_ATK_TYPE_S = 20, /* GUESS: the strong ones */
+        EM_ATK_TYPE_B = 19, /* the strong blows */
+        EM_ATK_TYPE_S = 20, /* the weak ones */
         EM_ATK_TYPE_DASH = 21, /* GUESS */
         EM_ATK_NO_MAX = 4 /* the blows of a row */
     };
@@ -113,6 +113,10 @@ public:
         DMFLG_BASARA_UP_STOP = 0x325E0000,   /* one of these: basaraUpTime waits */
         DMFLG_BASARA_UP_KEIZOKU = 0x33480000 /* one of these: basaraUpKeizokuTime goes on */
     };
+    enum /* demonType */
+    {
+        DEMON_TYPE_KAMA = 3 /* GUESS: it can throw itself spinning at its target */
+    };
     enum
     {
         VOICE_NO_COMMON = 0xDC
@@ -127,7 +131,7 @@ public:
     void em_base_initialize();
     void em_base_init();
     void em_base_wep_init();
-    int em_check_WepType_SE();
+    u8 em_check_WepType_SE();
     virtual void r0_move();
     int busyouCk(u32);
     void piyo_stop();
@@ -281,7 +285,7 @@ public:
     s16 timer1;               /* 0x7B2: more of them */
     s16 timer2;               /* 0x7B4 */
     s16 field_0x7b6;         /* 0x7B6 ? */
-    f32 field_0x7b8;         /* 0x7B8 */
+    f32 ukagaiSpeed;          /* 0x7B8: how fast it walks around its target */
     int voiceNo;              /* 0x7BC: the first one of its voices, VOICE_NO_COMMON = those that all share */
     int voiceOfs;             /* 0x7C0: GUESS: always 0 */
     u8 shinobi_type;         /* 0x7C4 */
@@ -321,6 +325,91 @@ public:
     u8 field_0x864[0xC];     /* 0x864 */
     /* size 0x870 or more */
 };
+
+/* The parts of a soldier */
+enum
+{
+    PARTS_ROOT = 0,
+    PARTS_BODY = 1,  /* GUESS, up to PARTS_LEG_R */
+    PARTS_HEAD = 2,
+    PARTS_ARM_L = 3,
+    PARTS_HAND = 5,
+    PARTS_ARM_R = 6,
+    PARTS_HAND_R = 8,
+    PARTS_LEG_L = 10,
+    PARTS_FOOT_L = 12,
+    PARTS_LEG_R = 13,
+    PARTS_FOOT_R = 15
+};
+
+enum
+{
+    /* The flags of most motions */
+    MOT_FLG_DEFAULT = _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP
+};
+
+/* The motions that all have. */
+enum
+{
+    MOT_DM_NOKE = 0x75,
+    MOT_DM_NOKE_2 = 0x76,
+    MOT_DM_BACK = 0x77,
+    MOT_DM_NOKE_BIG = 0x79,
+    MOT_DM_NOKE_BIG_2 = 0x7A,
+    MOT_DM_DOWN = 0x7B,
+    MOT_DM_HUTTOBI_START = 0x7C,
+    MOT_DM_HUTTOBI_LOOP = 0x7D,
+    MOT_DM_HUTTOBI_END = 0x7E,
+    MOT_DM_BOUND_AO = 0x7F, /* GUESS: it bounces once more on its back */
+    MOT_DM_LIE_AO = 0x81,
+    MOT_DM_LIE_UTU = 0x82,
+    MOT_DM_KAITEN_START = 0x83,
+    MOT_DM_KAITEN_LOOP = 0x84,
+    MOT_DM_KAITEN_END = 0x85,
+    MOT_DM_UKI_AO_START = 0x86,
+    MOT_DM_UKI_AO_LOOP = 0x87,
+    MOT_DM_UKI_AO_END = 0x88,
+    MOT_DM_UKI_UTU_START = 0x89,
+    MOT_DM_UKI_UTU_LOOP = 0x8A,
+    MOT_DM_UKI_UTU_END = 0x8B,
+    MOT_DM_UKI_AO_KAITEN = 0x8C,
+    MOT_DM_FLY = 0x8E, /* GUESS: stiff through the air */
+    MOT_DM_UTU_OKI = 0x90,
+    MOT_DM_AO_OKI = 0x91,
+    MOT_DM_PIYO = 0x92,
+    MOT_DM_PIYO_END = 0x93,
+    MOT_DM_DOWN_2 = 0x95,
+    MOT_DM_YOROKE_START = 0xA3,
+    MOT_DM_YOROKE_LOOP = 0xA4,
+    MOT_DM_YOROKE_END = 0xA5,
+    MOT_SHINOBI_WAIT = 0xBF,
+    MOT_JUMP_UP = 0xC0,
+    MOT_JUMP_TOP = 0xC1,
+    MOT_JUMP_DOWN = 0xC2,
+    MOT_JUMP_GROUND = 0xC3,
+    MOT_DM_HIZA_TUKI_START = 0xC9,
+    MOT_DM_HIZA_TUKI_SLIDE = 0xCA,
+    MOT_DM_HIZA_TUKI_STOP = 0xCB,
+    MOT_DM_HIZA_TUKI_WAIT = 0xCC,
+    MOT_DM_HIZA_TUKI_END = 0xCD,
+    MOT_DM_SIRI_MOTI_START = 0xCE,
+    MOT_DM_SIRI_MOTI_SLIDE = 0xCF,
+    MOT_DM_SIRI_MOTI_STOP = 0xD0,
+    MOT_DM_SIRI_MOTI_WAIT = 0xD1,
+    MOT_DM_SIRI_MOTI_END = 0xD2
+};
+
+inline f32 (*partsMat(cParts *parts))[4][4]
+{
+    return (f32 (*)[4][4])parts->getWMatUniq();
+}
+
+/* speed is positive for a motion that is played backwards too. */
+inline void setMotionSpeed(cEnemy *em, f32 speed)
+{
+    em->motion.motion[MOTION_HALF_0].speed =
+        (em->motion.motion[MOTION_HALF_0].flag & _Motion::FLAG_REVERSE) ? -speed : speed;
+}
 
 /* How large each EM_TYPE is. */
 extern f32 em_scale_tbl[27];

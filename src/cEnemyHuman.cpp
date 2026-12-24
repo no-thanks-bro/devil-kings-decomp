@@ -50,11 +50,6 @@ enum
     DM_SE_ICE = 0x3B
 };
 
-static inline f32 (*partsMat(cParts *parts))[4][4]
-{
-    return (f32 (*)[4][4])parts->getWMatUniq();
-}
-
 /* The block of the stage that p is in, as the ways between the points count them. */
 static inline int getRootBlockNo(cRoot &root, f32 *p)
 {
