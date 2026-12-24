@@ -106,10 +106,14 @@ public:
         WORK_EQUIP_ON = 8,        /* the chosen one of the menu with the equipment */
         WORK_TECH = 13,
         WORK_ITEM_LIST = 15,      /* the rows of the list of items */
+        WORK_WEAPON_MARK = 28,    /* GUESS: moves when a weapon is chosen */
         WORK_WEAPON_DETAIL_1 = 35, /* GUESS: more about each weapon, on and off with the button */
         WORK_WEAPON = 41,         /* one for each weapon */
         WORK_WEAPON_PICTURE = 47, /* GUESS */
+        WORK_TECH_LIST = 53,      /* the techniques to choose from */
         WORK_ITEM_SLOT = 59,      /* the items that he has with him */
+        WORK_WEAPON_EQUIPPED = 62, /* GUESS: the weapon that he has with him */
+        WORK_EQUIP_SHEET = 63,    /* GUESS: goes away while a list is open */
         WORK_EQUIP_TEXT = 82,
         WORK_TECH_SLOT_CURSOR = 85,
         WORK_ITEM_SLOT_CURSOR = 86,
@@ -120,6 +124,8 @@ public:
         WORK_MENU_ON = 92,        /* the chosen one of the first menu */
         WORK_MENU_TEXT = 95,
         WORK_WEAPON_DETAIL_4 = 117,
+        WORK_YES_NO_SHADE = 123,  /* GUESS: the dark behind the question */
+        WORK_YES_NO = 124,        /* the question before the start, four parts */
         PART_NO_ALPHA = 123,      /* its brightness stays as it is */
         WORK_LEVEL_GAUGE = 128,   /* life, attack and defence of the level */
         WORK_GAUGE = 131,         /* and with the weapon and the items */

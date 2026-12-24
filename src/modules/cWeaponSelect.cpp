@@ -31,6 +31,10 @@
 /* Numbers of texts */
 enum
 {
+    MSG_EQUIP_TECH = 1,
+    MSG_EQUIP_WEAPON,
+    MSG_EQUIP_ITEM,
+    MSG_MENU_EQUIP = 5,
     MSG_NO_ITEM = 0x14,
     MSG_NO_TECH = 0x1E,
     MSG_NO_WEAPON = 0x1F,
@@ -62,6 +66,7 @@ enum
     SE_CANCEL = 2,
     SE_OK = 4,
     SE_NG = 10,
+    SE_LIST = 20, /* a list opens */
     SE_EQUIP = 22,
     TEX_NUMBER = 15,
     STREAM_WEAPON_SELECT = 2,
@@ -165,7 +170,314 @@ int cWeaponSelect::execute()
 
 INCLUDE_ASM(init__13cWeaponSelect);
 
-INCLUDE_ASM(move__13cWeaponSelect);
+void cWeaponSelect::move()
+{
+    s16 i;
+    VEC rgba;
+
+    SetupDCButton();
+    switch (routine[0]) {
+    case SELECT_MENU:
+        select_MENU();
+        if (result == RESULT_OK) {
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+            switch (menuCursor) {
+            case MENU_EQUIP:
+                routine[0] = SELECT_EQUIP;
+                for (i = 1; i < 4; i++)
+                    routine[i] = 0;
+                equipCursor = 0;
+                for (i = 0; i < MENU_MAX; i++)
+                    work[WORK_MENU_ON + i].action = SS_OFF;
+                work[WORK_EQUIP_TEXT + equipCursor].action = SS_ON;
+                work[WORK_EQUIP_TEXT + equipCursor].timer = 0;
+                for (i = 0; i < MENU_MAX; i++)
+                    work[WORK_MENU_TEXT + i].action = SS_OFF;
+                for (i = 0; i < EQUIP_MAX; i++)
+                    work[WORK_EQUIP_ON + i].action = SS_OFF;
+                work[WORK_EQUIP_ON + equipCursor].action = SS_ON;
+                work[WORK_EQUIP_ON + equipCursor].timer = 0;
+                SetupEffectAllOff();
+                resumeEffectID(EFFECT_CURSOR, equipCursor + 2);
+                cursorEffectNo = equipCursor + 2;
+                msg[0].msgNo = WS_MenuLetterData01[equipCursor];
+                msg[0].posNo = 0;
+                msg[0].timer = 0;
+                SetupMoveBG(0);
+                break;
+            case MENU_START:
+                routine[0] = SELECT_YES_NO;
+                for (i = 1; i < 4; i++)
+                    routine[i] = 0;
+                msg[0].use = 0;
+                work[WORK_YES_NO + 2].action = SS_ON;
+                work[WORK_YES_NO + 2].timer = 0;
+                work[WORK_YES_NO + 3].action = SS_ON;
+                work[WORK_YES_NO + 3].timer = 0;
+                work[WORK_YES_NO + 1].action = SS_ON;
+                work[WORK_YES_NO + 1].timer = 0;
+                work[WORK_YES_NO].action = SS_ON;
+                work[WORK_YES_NO].timer = 0;
+                work[WORK_YES_NO_SHADE].request = 1;
+                work[WORK_YES_NO_SHADE].action = 3;
+                work[WORK_YES_NO_SHADE].timer = 0;
+                work[WORK_YES_NO_SHADE].alphaMax = 64.0f;
+                work[WORK_YES_NO_SHADE].alphaSpeed = 12.8f;
+                yesNoCursor = 0;
+                work[WORK_YES_NO_CURSOR].request = 1;
+                work[WORK_YES_NO_CURSOR].action = 2;
+                work[WORK_YES_NO_CURSOR].timer = 0;
+                work[WORK_YES_NO_CURSOR].pos.x = WS_Menu1CursorData[0].x;
+                work[WORK_YES_NO_CURSOR].pos.y = WS_Menu1CursorData[0].y;
+                break;
+            }
+        }
+        break;
+    case SELECT_EQUIP:
+        select_MENU3();
+        if (pad.trg & SCE_PADRup) {
+            routine[0] = SELECT_MENU;
+            for (i = 1; i < 4; i++)
+                routine[i] = 0;
+            SetupMoveBG(1);
+            msg[0].msgNo = MSG_MENU_EQUIP;
+            msg[0].posNo = 0;
+            msg[0].timer = 0;
+            for (i = 0; i < EQUIP_MAX; i++)
+                work[WORK_EQUIP_TEXT + i].action = SS_OFF;
+            for (i = 0; i < EQUIP_MAX; i++)
+                work[WORK_EQUIP_ON + i].action = SS_OFF;
+            menuCursor = 0;
+            work[WORK_MENU_ON + menuCursor].action = SS_ON;
+            work[WORK_MENU_ON + menuCursor].timer = 0;
+            work[WORK_MENU_TEXT + menuCursor].action = SS_ON;
+            work[WORK_MENU_TEXT + menuCursor].timer = 0;
+            SetupEffectAllOff();
+            resumeEffectID(EFFECT_CURSOR, 0);
+            cursorEffectNo = 0;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            move_ss_work();
+            for (i = 0; i < MSG_MAX; i++) {
+                if (msg[i].use == 1) {
+                    msg[i].timer--;
+                    if (msg[i].timer <= 0) {
+                        SSLetterData *data;
+
+                        msg[i].timer = 0;
+                        data = &ws_msg_pos_data[msg[i].posNo];
+                        rgba = ws_letter_color_data[data->color];
+                        msgManager.drawMsgID(msg[i].msgNo, data->x, data->y, data->scaleX, data->scaleY, rgba, 0x20, 0, 0xFFFF);
+                    }
+                }
+            }
+            if (msg[0].use == 1 || msg[1].use == 1)
+                return;
+        }
+        if (pad.trg & SCE_PADRdown) {
+            isInfoNG = 1;
+            for (i = 1; i < 4; i++)
+                routine[i] = 0;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_LIST, 0);
+            switch (equipCursor) {
+            case EQUIP_TECH:
+                routine[0] = SELECT_TECH;
+                for (i = 0; i < Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10; i++) {
+                    work[WORK_TECH_LIST + i].request = 1;
+                    work[WORK_TECH_LIST + i].action = SS_ON;
+                    work[WORK_TECH_LIST + i].timer = 0;
+                }
+                bg[1].request = 1;
+                bg[1].action = 1;
+                bg[1].kind = 0;
+                bg[1].timer = 0;
+                break;
+            case EQUIP_WEAPON:
+                routine[0] = SELECT_WEAPON;
+                for (i = 0; i < PL_WEAPON_MAX; i++) {
+                    if (Game.data.player[Game.selectPlayerNo].weaponLevel[i]) {
+                        work[WORK_WEAPON_PICTURE + i].request = 1;
+                        work[WORK_WEAPON_PICTURE + i].action = SS_ON;
+                        work[WORK_WEAPON_PICTURE + i].timer = 0;
+                    }
+                }
+                for (i = 0; i < PL_WEAPON_MAX; i++) {
+                }
+                if (Game.data.player[Game.selectPlayerNo].weaponLevel[weaponCursor]) {
+                    Game.SetupPlusParameterW(Game.selectPlayerNo, weaponCursor);
+                } else {
+                    Game.plusWeapon.life = 0;
+                    Game.plusWeapon.attack = 0;
+                    Game.plusWeapon.defence = 0;
+                }
+                bg[2].request = 1;
+                bg[2].action = 1;
+                bg[2].kind = 0;
+                bg[2].timer = 0;
+                break;
+            case EQUIP_ITEM:
+                routine[0] = SELECT_ITEM;
+                bg[3].request = 1;
+                bg[3].action = 1;
+                bg[3].kind = 0;
+                bg[3].timer = 0;
+                DispITEM1stExplan();
+                break;
+            }
+            for (i = 1; i < 4; i++)
+                routine[i] = 0;
+            work[WORK_EQUIP_SHEET].request = 1;
+            work[WORK_EQUIP_SHEET].action = 2;
+            work[WORK_EQUIP_SHEET].alphaSpeed = 12.8f;
+        }
+        break;
+    case SELECT_YES_NO:
+        select_YES_or_NO();
+        switch (result) {
+        case RESULT_OK:
+            routine[0] = SELECT_MENU;
+            step = STEP_EXIT;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+            break;
+        case RESULT_CANCEL:
+            routine[0] = SELECT_MENU;
+            for (i = 1; i < 4; i++)
+                routine[i] = 0;
+            msg[0].use = 1;
+            msg[0].msgNo = 0;
+            msg[0].posNo = 0;
+            msg[0].timer = 0;
+            work[WORK_YES_NO + 2].action = SS_OFF;
+            work[WORK_YES_NO + 3].action = SS_OFF;
+            work[WORK_YES_NO_CURSOR].request = 1;
+            work[WORK_YES_NO_CURSOR].action = SS_OFF;
+            work[WORK_YES_NO_CURSOR].timer = 0;
+            work[WORK_YES_NO + 1].action = SS_OFF;
+            work[WORK_YES_NO].action = SS_OFF;
+            work[WORK_YES_NO_SHADE].action = SS_OFF;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            break;
+        }
+        break;
+    case SELECT_TECH:
+        select_TECH();
+        switch (result) {
+        case RESULT_TECH_OFF:
+            work[WORK_TECH + techCursor].request = 1;
+            work[WORK_TECH + techCursor].action = SS_OFF;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            break;
+        case RESULT_CANCEL:
+            routine[0] = SELECT_EQUIP;
+            for (i = 1; i < 4; i++)
+                routine[i] = 0;
+            msg[0].msgNo = MSG_EQUIP_TECH;
+            msg[0].posNo = 0;
+            msg[0].timer = 0;
+            msg[1].use = 0;
+            bg[1].request = 1;
+            bg[1].action = 1;
+            bg[1].kind = 1;
+            bg[1].timer = 0;
+            work[WORK_TECH_SLOT_CURSOR].action = SS_OFF;
+            work[WORK_EQUIP_SHEET].action = SS_ON;
+            work[WORK_EQUIP_SHEET].timer = 0;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            break;
+        }
+        break;
+    case SELECT_WEAPON:
+        select_WEAPON();
+        switch (result) {
+        case RESULT_OK:
+            work[WORK_WEAPON_EQUIPPED].request = 1;
+            work[WORK_WEAPON_EQUIPPED].action = 2;
+            Game.data.player[Game.selectPlayerNo].wepNo = weaponCursor;
+            Game.data.player[Game.selectPlayerNo].wepLevel = Game.data.player[Game.selectPlayerNo].weaponLevel[Game.data.player[Game.selectPlayerNo].wepNo];
+            work[WORK_WEAPON_MARK].request = 1;
+            work[WORK_WEAPON_MARK].action = 2;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_EQUIP, 0);
+            break;
+        case RESULT_CANCEL:
+            routine[0] = SELECT_EQUIP;
+            for (i = 1; i < 4; i++)
+                routine[i] = 0;
+            msg[0].msgNo = MSG_EQUIP_WEAPON;
+            msg[0].posNo = 0;
+            msg[0].timer = 0;
+            msg[1].use = 0;
+            work[WORK_WEAPON_PLUS].request = 1;
+            work[WORK_WEAPON_PLUS].action = SS_OFF;
+            work[WORK_WEAPON_LEVEL].request = 1;
+            work[WORK_WEAPON_LEVEL].action = SS_OFF;
+            for (i = 0; i < PL_WEAPON_MAX; i++) {
+                work[WORK_WEAPON_NAME + i].request = 1;
+                work[WORK_WEAPON_NAME + i].action = SS_OFF;
+            }
+            work[WORK_WEAPON_CURSOR].action = SS_OFF;
+            bg[2].request = 1;
+            bg[2].action = 1;
+            bg[2].kind = 1;
+            bg[2].timer = 0;
+            work[WORK_EQUIP_SHEET].action = SS_ON;
+            work[WORK_EQUIP_SHEET].timer = 0;
+            if (result == RESULT_CANCEL)
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            if (isWeaponDetail) {
+                for (i = 0; i < PL_WEAPON_MAX; i++) {
+                    work[WORK_WEAPON_DETAIL_1 + i].action = SS_OFF;
+                    work[WORK_WEAPON_DETAIL_2 + i].action = SS_OFF;
+                    work[WORK_WEAPON_DETAIL_3 + i].action = SS_OFF;
+                    work[WORK_WEAPON_DETAIL_4 + i].action = SS_OFF;
+                    if (Game.data.player[Game.selectPlayerNo].weaponLevel[i])
+                        SetupDark(&work[WORK_WEAPON_PICTURE + i], 1.0f);
+                }
+            }
+            break;
+        }
+        break;
+    case SELECT_ITEM:
+        select_ITEM();
+        if (result == RESULT_CANCEL) {
+            routine[0] = SELECT_EQUIP;
+            for (i = 1; i < 4; i++)
+                routine[i] = 0;
+            msg[0].msgNo = MSG_EQUIP_ITEM;
+            msg[0].posNo = 0;
+            msg[0].timer = 0;
+            msg[1].use = 0;
+            bg[3].request = 1;
+            bg[3].action = 1;
+            bg[3].kind = 1;
+            bg[3].timer = 0;
+            work[WORK_EQUIP_SHEET].action = SS_ON;
+            work[WORK_EQUIP_SHEET].timer = 0;
+            work[WORK_ITEM_CURSOR].action = SS_OFF;
+            work[WORK_ITEM_SLOT_CURSOR].action = SS_OFF;
+            for (i = 0; i < ITEM_1ST_MAX; i++)
+                work[WORK_ITEM_1ST + i].action = SS_OFF;
+            work[WORK_ITEM_PICTURE].action = SS_OFF;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+        }
+        break;
+    }
+    Game.SetupPlusParameter(Game.selectPlayerNo);
+    for (i = 0; i < 3; i++)
+        work[WORK_GAUGE + i].w = (&Game.gaugeLife)[i];
+    move_ss_work();
+    for (i = 0; i < MSG_MAX; i++) {
+        if (msg[i].use == 1) {
+            msg[i].timer--;
+            if (msg[i].timer <= 0) {
+                SSLetterData *data;
+
+                msg[i].timer = 0;
+                data = &ws_msg_pos_data[msg[i].posNo];
+                rgba = ws_letter_color_data[data->color];
+                msgManager.drawMsgID(msg[i].msgNo, data->x, data->y, data->scaleX, data->scaleY, rgba, 0x20, 0, 0xFFFF);
+            }
+        }
+    }
+}
 
 void cWeaponSelect::main()
 {
@@ -262,7 +574,41 @@ void cWeaponSelect::select_MENU()
     }
 }
 
-INCLUDE_ASM(select_MENU3__13cWeaponSelect);
+void cWeaponSelect::select_MENU3()
+{
+    s16 i;
+
+    if (padRepeat & SCE_PADLdown) {
+        equipCursor++;
+        if (equipCursor >= EQUIP_MAX)
+            equipCursor = 0;
+        SetupEffectAllOff();
+        resumeEffectID(EFFECT_CURSOR, equipCursor + 2);
+        cursorEffectNo = equipCursor + 2;
+    } else if (padRepeat & SCE_PADLup) {
+        equipCursor--;
+        if (equipCursor < 0)
+            equipCursor = EQUIP_MAX - 1;
+        SetupEffectAllOff();
+        resumeEffectID(EFFECT_CURSOR, equipCursor + 2);
+        cursorEffectNo = equipCursor + 2;
+    } else {
+        return;
+    }
+        for (i = 0; i < EQUIP_MAX; i++)
+        work[WORK_EQUIP_TEXT + i].action = SS_OFF;
+    work[WORK_EQUIP_TEXT + equipCursor].action = SS_ON;
+    work[WORK_EQUIP_TEXT + equipCursor].timer = 0;
+    for (i = 0; i < EQUIP_MAX; i++)
+        work[WORK_EQUIP_ON + i].action = SS_OFF;
+    work[WORK_EQUIP_ON + equipCursor].action = SS_ON;
+    work[WORK_EQUIP_ON + equipCursor].timer = 0;
+    msg[0].msgNo = WS_MenuLetterData01[equipCursor];
+    msg[0].posNo = 0;
+    msg[0].timer = 0;
+    msg[1].use = 0;
+    SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+}
 
 void cWeaponSelect::select_TECH()
 {
@@ -959,7 +1305,24 @@ void cWeaponSelect::exit()
     move_ss_work();
 }
 
-INCLUDE_ASM(CheckMoviePlay__13cWeaponSelect);
+/* The movies in front of the battle: the opening of the character before his first one, and that of the stage. */
+u8 cWeaponSelect::CheckMoviePlay()
+{
+    int anime;
+
+    movieFileNo = 0;
+    movieFileNo2 = 0;
+    if (Game.gameMode == cGame::GAME_MODE_FREE)
+        return 0;
+    anime = CheckAnimePlay();
+    if (Game.data.player[Game.selectPlayerNo].battleNum[Game.mode] == 0) {
+        movieFileNo = ws_opening_movie_data[Game.selectPlayerNo];
+        movieFileNo2 = anime;
+        return 1;
+    }
+    movieFileNo = anime;
+    return anime;
+}
 
 /* The movie for a character on the stage that belongs to him, 0 = none. */
 int cWeaponSelect::CheckAnimePlay()
