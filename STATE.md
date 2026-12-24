@@ -1,12 +1,13 @@
 # State
 
-**Where we are: 97.93% (24 December 2026, late evening): 5,475 of 5,507 functions; 32 more are assembly as a whole and count apart, all done.** Twelve lanes at work; `process/queue.md` says who does what.
-Every file of the game has a source. Open: the 32 last functions, each tried before and short of a match by little, and the data that waits for them;
-beside them the finish work: names for members, `GUESS` and `FAKE` marks, headers, one style.
+**Where we are: 98.75% (24 December 2026, 10 pm, handed over): 5,488 of 5,507 functions; 32 more are assembly as a whole and count apart, all done.** No lane is at work; all 12 are clean, nothing is unlanded.
+Every file of the game has a source. Open: the 19 last functions (each close, `process/queue.md` section 1, with the first thing to try), and the data that waits for them;
+beside them the finish work of section 2: names for members, `GUESS` and `FAKE` marks, one style.
 
 **Next steps**
-1. After a cut: `tools/lane.sh status`; a lane with changed files gets its part again ("Your lane holds unfinished work: look at it first").
-2. The queue: last functions, then names of the menus. At 100%: `tools/verify.sh --clean`, tell the user, propose the finish (`process/playbook.md`).
+1. `tools/lane.sh sync N` for each lane, then hand out W1 to W7 (`decomp-wall`) and N1 to N5 (`decomp-worker`) at once: 12 parts, 12 lanes. After a cut a lane with changed files gets its part again.
+2. The rename of `EFF_KIND_99` (N2) lands alone. N3 leaves `move` of cRoomResult and `exit` of cMissionAccomplishment to W3. Next checkpoint with `tools/verify.sh --clean`.
+3. At 100%: `tools/verify.sh --clean`, tell the user, propose the finish (`process/playbook.md` §7).
 
 `decomp-wall` does large functions of a class very well, also many of them; `decomp-worker` for files of many small ones. What stays at 75 to 99% after ten forms is parked at once.
 A finished agent can leave a search running in its lane; `permute.py` ends by itself after some minutes. A renamed member is announced to the lanes that use it.
@@ -24,7 +25,7 @@ A finished agent can leave a search running in its lane; `permute.py` ends by it
 - The source of *Resident Evil 4* is no starting point (0.4% of the code is alike), only its tools and what it taught about the compiler.
   As a reference: its C sound library and `pen_cloth`.
 - `tools/verify.sh` passes: 78 of 81 files identical. `cPl15`, `cEPl15`, `r00a`: one relocation entry each stands in another place (4 bytes, everything else equal). Studied twice, not explained;
-  decided: no exception by name, the check compares everything else of the three, the final `README.md` says it.
+  decided: no exception by name. `tools/check_files.py` proves at every check that all else in the three is equal and never counts them as identical; the final `README.md` says it.
 
 ## Decisions
 
@@ -34,6 +35,7 @@ A finished agent can leave a search running in its lane; `permute.py` ends by it
 - Assembly helpers, the ten cases of `process/leads/small_system.md` (24 December 2026): 1 to 7 yes; 8 yes, only for caplib, not for the libraries; 9 and 10 yes, but the 85% rule stays as it is:
   all 13 functions stand by name in one list with the fixed text (hash) of their statement. Whole assembly counts apart (32 functions, all in caplib), everything is named in `README.md`.
 - `include/TxtReader2.h` may stay: the game holds only the strings of this unused class, the bodies are written to fit them (GUESS, not counted). The final `README.md` must say so.
+- Marks: a jump to a shared end or out of two loops, and the same call in both arms, need no `FAKE`; a test of which only traces are left (an empty `switch`, equal arms, an empty loop) keeps it.
 
 ## Approvals by the user
 
@@ -50,3 +52,4 @@ A finished agent can leave a search running in its lane; `permute.py` ends by it
 - 2026-12-24, 4:45 pm: 75.5%. 12 lanes; the pilot of the players worked, 7 of 21 complete; every enemy written; handed over.
 - 2026-12-24, evening: 93.2%. Players nearly done; the assembly helpers decided and built in (counted apart: 32 functions); a wrong return type (`pl_AttackCk`) and a missing getter had held up several functions.
 - 2026-12-24, late evening: 97.9%. Every file has a source now; all players but one function; `tools/lreg.py` had measured with `-O1` (mended), so older notes on registers are to be measured again.
+- 2026-12-24, 10 pm: 98.75%, handed over at the user's wish. All players' code, rooms, scroll, the drawing of the parts, stage selection complete; the three modules of F8 have a strict check of their own.
