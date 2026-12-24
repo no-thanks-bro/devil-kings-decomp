@@ -14,12 +14,13 @@
   none, in front of the first %lo of that symbol in the file. Its function is the first in the symbol table (order of first mention)
   with start <= address <= end, so a %hi at a function's start counts to the function before it when no padding is between them.
   2,172 of 2,175 groups (symbol, file) follow it; with the file borders above 77 of 80 modules are identical.
-- **Open: three places** that the rule does not explain, one each in `cPl15`, `cEPl15` (the same source, `r1_spCombo__5cPl15` + 0x57c) and
-  `r00a` (`eff_move__4r00a` + 0x168): a free %lo follows in the same function, yet the %hi went to the first %lo of the file.
-  Excluded: branches, loops, labels, distance, number of entries, multiples of 4 KB, registers. More file borders do not help.
-  `eff_move__4r00a` is C++ now and matches: the compiler writes four %hi and four %lo of the table there, nothing special. The file still differs: it is 4 bytes shorter than the
-  game's (48,913 / 48,917), from 0xB97D on, inside the list of the module's own relocations. Not decoded which entry. Next idea: the order that the assembler itself wrote into the
-  object of `r00a.cpp`, before `mkrel.py` puts it in order. By hand: `ninja build/modules/r00a.rel` in build/tree (a file of `not_rebuilt.txt` is not built by itself).
+- **Open: two places** that the rule does not explain: `r1_spCombo__5cPl15` + 0x57c (`cPl15` and `cEPl15` hold the same object) and `eff_move__4r00a` + 0x168.
+  A free %lo follows in the same function, yet the %hi went to the first %lo of the file. `r00a` differs in nothing else: image, symbols and imports are the same, and the same
+  1,076 own relocations are there; the 4 bytes are one long step more. So neither the source nor `mkrel.py`'s input is the reason, only the order. Every other compiled module is not touched by it.
+  The rule is that of the game's assembler: the one we have (1.9.25, 0x417a10 in `Ps2EeAs.exe`) goes over the %hi twice from the first on, takes the first %lo in the *section* that has
+  no %hi in front, and else the first at all; it does not look at functions, and leaves this %hi at 0x12c0 at its own %lo.
+  Excluded: branches, loops, labels, delay slots, distance, registers; place in the section, number of entries, of %hi, %lo, calls or branches before it, in the file and in the function
+  (no modulus or limit fits both places and none of the 5,155 others). Next idea: another version of the assembler.
 - A %hi/%lo pair that means the middle of another function is a table in .data with an index that does not start at 0 (r002 `&tbl[i - 5]`).
 - Solved: a %hi that the assembler puts in front of a %lo of another function lost its addend in a file with `INCLUDE_ASM` / `INCLUDE_DATA` ("imported relocations", image right).
   `tools/deadstrip.py` (`code_of`) now pairs them inside each function again.

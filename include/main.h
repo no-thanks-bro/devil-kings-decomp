@@ -49,6 +49,8 @@ extern int Debug_tick;
 extern int OtDraw_tick;
 extern int Move_tick;
 extern int Game_tick;
+extern int Objmove_tick;
+extern int Espmove_tick; /* the displays */
 extern int Objtrans_tick;
 extern int After_tick;
 extern int Fil_tick;

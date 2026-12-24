@@ -1,7 +1,16 @@
 #include "trans.h"
+#include "cObj.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEffSys.h"
+#include "cIdDrawManager.h"
+#include "cIdStrManager.h"
+#include "cPartsMangager.h"
+#include "cScroll.h"
+#include "eeregs.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libpad.h"
+#include "otw.h"
 
 enum
 {
@@ -11,6 +20,7 @@ enum
 };
 
 static u32 slowStep = SLOW_RUN;
+u32 g_waitCt = 0; /* for the developers: the time when the models begin to be drawn */
 
 /* For the developers: the second controller stops the battle (start) and goes on by one frame (select). */
 void SlowStop()
@@ -75,8 +85,25 @@ void SlowStopFlagSet(u32 on)
     }
 }
 
-INCLUDE_ASM(Trans__Fv);
+void Trans()
+{
+    g_rScr->Trans();
+    cOtw_tag.initializeID();
+    effect_sys.eff_trans();
+    g_waitCt = *T0_COUNT;
+    grPartsManager->SetOT();
+    grIdDrawManager->SetOT();
+    grIdStrManager->SetOTUnderFilter();
+}
 
-INCLUDE_ASM(DebTrans__Fv);
+void DebTrans()
+{
+    g_rScr->Trans();
+    grPartsManager->SetOT();
+    grIdStrManager->SetOTUnderFilter();
+    effect_sys.eff_trans();
+}
 
-INCLUDE_ASM(TransId__Fv);
+void TransId()
+{
+}
