@@ -19,4 +19,9 @@
 - Two registers for the same 1 (`step` and `disp`): `int next = 1; wk->step = next; wk->disp = 1;` (type09). `int bit = 1; bit <<= f();` keeps the 1 over the call (type02).
   `no = a.x = table[i];` in one statement gives the extra copy (SetupCPURanking). A function whose last `if` has no `return 0` behind it: PickupPadData.
   A table of `u16 [][2]`, not of structs, when the address is made twice (SetupOmikujiType). An empty `case` for the end value turns the tree of tests (BlackOut).
-- cPlayerSelect: 12 open, drafts with what is known in `process/parked/cPlayerSelect/drafts.cpp`; its data follows when they are done. type03 copies `pos` of `SSWk` as one struct.
+- cPlayerSelect: 72 of 73 done; open: `ss_w_prog_type06` (444 bytes, 95.5%, `process/parked/cPlayerSelect/`). Go on in this order: its `permute.py`; the file's data (take the last INCLUDE_ASM line out for a test,
+  `try.py --all --data`), not begun; then cWeaponSelect from its first open function on (nothing new done there: 21 of 66), each match tried as a renamed copy in cStageSelect.
+- What `init`, `release`, `select_PL` showed, for the same functions of the sisters: one `s16 i` for all short loops, `j` for the outer one of two; `wk = ssWk;` early in `init` and again in front of each loop; the loops over
+  the parts end with `if (use == 1) { ... } else { break; }`; the search for the next character is `if (!found) { next } else { ...; break; }`; two equal calls stay apart when what follows both stands once behind the `if`
+  (`moveStep`, then `diffStep`). `ControlAsyncLoad` goes through `SSWk *load = &loadWk;`. type51 uses `wk->number.` everywhere, no pointer. type07 reads column and row into two `u8` first.
+  In a row of stores the last store of each value (0 or 1) comes out first: turn the row round.
