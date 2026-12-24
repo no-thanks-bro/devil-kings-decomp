@@ -41,9 +41,10 @@ release() { [ $HELD = 1 ] && rm -rf "$LOCK"; HELD=0; }
 finish() { release; [ -z "$MINE" ] || rm -rf "$MINE"; [ -z "$WORKDIR" ] || rm -rf "$WORKDIR"; rm -f "$LAND_COPY"; }
 trap finish EXIT
 no() { echo "RESULT: NOT LANDED - $*"; exit 1; }
+owner() { echo "$1 $(cut -d' ' -f22 "/proc/$1/stat" 2>/dev/null)"; }     # process number and start: after a restart the number can be another's
 dead() {   # dead LOCK MINUTES: its owner is gone, or it does not name one and is older than that
-    local p; p="$(cat "$1/pid" 2>/dev/null)"
-    if [ -n "$p" ]; then ! kill -0 "$p" 2>/dev/null; else [ -n "$(find "$1" -maxdepth 0 -mmin "+$2" 2>/dev/null)" ]; fi
+    local p; p="$(tr -dc '0-9 ' < "$1/pid" 2>/dev/null)"
+    if [ -n "${p// /}" ]; then ! kill -0 "${p%% *}" 2>/dev/null || [ "$(owner "${p%% *}")" != "$p" ]; else [ -n "$(find "$1" -maxdepth 0 -mmin "+$2" 2>/dev/null)" ]; fi
 }
 take() {   # one landing at a time goes to main
     local i=0
@@ -51,7 +52,7 @@ take() {   # one landing at a time goes to main
         dead "$LOCK" 30 && rm -rf "$LOCK"
         i=$((i + 1)); [ $i -le 600 ] || no "waited 10 minutes for another landing; run it again"
         sleep 1
-    done; HELD=1; echo $$ > "$LOCK/pid"
+    done; HELD=1; owner $$ > "$LOCK/pid"
 }
 CREDIT="$(head -1 process/coauthor.txt 2>/dev/null || true)"
 msgargs() { ARGS=(-m "$1"); [ -n "$CREDIT" ] && ARGS+=(-m "$CREDIT"); return 0; }
@@ -76,7 +77,7 @@ GD="$(git rev-parse --absolute-git-dir)"; INDEX="$GD/index.landing"
 until mkdir "$GD/landing" 2>/dev/null; do
     dead "$GD/landing" 60 || no "another landing of this lane is still running; wait for its RESULT line"
     rm -rf "$GD/landing"
-done; MINE="$GD/landing"; echo $$ > "$MINE/pid"
+done; MINE="$GD/landing"; owner $$ > "$MINE/pid"
 
 tree() { git rev-parse -q --verify "$1^{tree}"; }
 commit() { git commit-tree "$@"; }
