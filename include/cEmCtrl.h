@@ -33,16 +33,17 @@ public:
     EM_MOVEING *next; /* 0x8 */
 };
 
+/* An upright cylinder: a part of the space that a body takes up (cOba). */
 struct OBA_SUB
 {
-    VEC field_0x00; /* 0x000 ? */
-    VEC field_0x10;      /* 0x010 ? */
-    u8 field_0x20[0x10]; /* 0x020 */
-    int field_0x30;      /* 0x030 */
-    u16 field_0x34;      /* 0x034 ? */
+    VEC pos;             /* 0x000: the middle of its bottom */
+    VEC oldPos;          /* 0x010: the same in the last frame */
+    VEC ofs;             /* 0x020: from what it hangs on */
+    MTX *mat;            /* 0x030: the matrices of the joint it hangs on, NULL = the place of the body */
+    u16 flag;            /* 0x034: cOba::OBA_SUB_OFF ... */
     u16 used;            /* 0x036 */
-    f32 height;          /* 0x038: GUESS: half of it */
-    u8 field_0x3c[0x4];
+    f32 radius;          /* 0x038 */
+    f32 height;          /* 0x03C */
     OBA_SUB *next;       /* 0x040 */
     u8 field_0x44[0xC];  /* 0x044 */
     /* size 0x50 */

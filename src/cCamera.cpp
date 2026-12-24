@@ -1348,8 +1348,8 @@ void cCamera::Set_Obj_Translucent()
         int hit = 0;
         for (OBA_SUB *oba = em->oba.sub; oba; oba = oba->next) {
             VEC obaPos;
-            copyVec(obaPos, oba->field_0x00);
-            obaPos[1] += oba->height * 2.0f;
+            copyVec(obaPos, oba->pos);
+            obaPos[1] += oba->radius * 2.0f;
             if (BalltoLine_at_ck(pos, target, obaPos, 8.0f) >= 0.0f) {
                 f32 targetDist = capVu0LengthAB(pos, target);
                 if (capVu0LengthAB(pos, obaPos) <= targetDist)

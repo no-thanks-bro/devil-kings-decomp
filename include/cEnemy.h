@@ -241,7 +241,7 @@ public:
         motion.blendMotion();
         PartsWorldCalcCore();
     }
-    inline virtual void CalcWorldLight(); /* inline, not written yet */
+    virtual void CalcWorldLight() { cObj::CalcWorldLight(); }
 
     cMotion2 motion;  /* 0x340 */
     VEC oldPos;       /* 0x520: the place in the last frame */

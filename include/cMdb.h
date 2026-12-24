@@ -4,20 +4,70 @@
 #include "types.h"
 #include "vec.h"
 
-struct _PLAYER_PARAM;
 struct _VECTOR3;
 
 struct _VECTOR3
 {
-    VEC field_0x00; /* 0x000 ? */
-    /* size 0x10 or more */
+    f32 x;
+    f32 y;
+    f32 z;
 };
 
-/* The start of the file of a model. */
+/* The start of the file of a model. Its offsets are counted from here. */
 struct MDB_HEADER
 {
-    u32 field_0x00[4];
-    int flag; /* 0x10 */
+    u32 field_0x00;
+    u32 parts;       /* 0x04: MDB_PARTS */
+    u16 partsNum;    /* 0x08 */
+    u16 stripNum;    /* 0x0A */
+    u16 field_0x0c;
+    u16 combination; /* 0x0E: MDB_COMBINATION, 0 = an ordinary model */
+    int flag;        /* 0x10 */
+    u32 mirrorTbl;   /* 0x14: 0 = none */
+    u32 meshTbl;     /* 0x18: MDB_MESH_TBL, 0 = none */
+    u32 field_0x1c;
+    u32 strip[1];    /* 0x20: stripNum of them: MDB_STRIP */
+};
+
+/* A model that is put together from pieces of clothes and armour (pPartsMdlTbl), one of each kind. */
+struct MDB_COMBINATION
+{
+    enum
+    {
+        KIND_MAX = 20,
+        PARTS_NONE = -1
+    };
+
+    u8 field_0x000[0x204];
+    s8 partsNo[32];           /* 0x204: which one of each kind */
+    s8 clutNo[32];            /* 0x224: its palette */
+    _VECTOR3 transOffset[32]; /* 0x244 */
+    _VECTOR3 rotFactor[32];   /* 0x3C4 */
+};
+
+/* Only for a model with MDB_HEADER::combination. */
+inline MDB_COMBINATION *getCombination(const MDB_HEADER *mdb)
+{
+    return (MDB_COMBINATION *)(mdb->combination + (u32)mdb);
+}
+
+/* The start of the file of such a piece. */
+struct PMDL_HEADER
+{
+    u32 field_0x00;
+    u8 stripNum;        /* 0x04 */
+    u8 field_0x05[7];
+    u32 stripTbl;       /* 0x0C: the offsets of its strips */
+    u32 refBone;        /* 0x10: PMDL_REF_BONE */
+
+    u32 getStrip(int no) const { return (u32)this + ((u32 *)(stripTbl + (u32)this))[no]; }
+};
+
+/* The joints of the whole model that move the piece. */
+struct PMDL_REF_BONE
+{
+    int num;
+    u8 no[1];
 };
 
 /* A joint as the file of a model has it. */
@@ -98,7 +148,7 @@ public:
     virtual int getStripNum() const;
     virtual int getStripPtr(int) const;
     virtual int getStripAddr(int);
-    virtual _PLAYER_PARAM *getPMdlHeaderPointerbyStripNo(int) const;
+    virtual PMDL_HEADER *getPMdlHeaderPointerbyStripNo(int) const;
     virtual int getRefBoneNo(int, int) const;
     virtual int getNumRefBone(int) const;
     virtual int IsCombinationModel();
@@ -119,14 +169,18 @@ public:
     virtual int isWeightedModel() const { return !(((MDB_HEADER *)field_0x00)->flag >> 9 & 1); }
     virtual int isVertexColorModel() const { return !(((MDB_HEADER *)field_0x00)->flag >> 10 & 1); }
     virtual bool isExistModel() const { return field_0x00 != 0; }
-    inline virtual int isExistModel_b() const; /* inline, not written yet */
+    virtual int isExistModel_b() const
+    {
+        isExistModel();
+        return 1;
+    }
     virtual int isExistMeshTbl() const;
     virtual int getMeshTblPtr() const;
     virtual int getNumRefWeight() const { return ((MDB_HEADER *)field_0x00)->flag & 0x100 ? 2 : 3; }
-    inline virtual void FLAG_ON(u8 *, int); /* inline, not written yet */
-    inline virtual void FLAG_OFF(u8 *, int); /* inline, not written yet */
-    inline virtual int FLAG_CK(u8 *, int) const; /* inline, not written yet */
-    inline virtual void FLAG_XOR(u8 *, int); /* inline, not written yet */
+    virtual void FLAG_ON(u8 *flag, int no) { flag[no >> 3] |= 0x80 >> (no & 7); }
+    virtual void FLAG_OFF(u8 *flag, int no) { flag[no >> 3] &= ~(0x80 >> (no & 7)); }
+    virtual int FLAG_CK(u8 *flag, int no) const { return (flag[no >> 3] & (0x80 >> (no & 7))) != 0; }
+    virtual void FLAG_XOR(u8 *flag, int no) { flag[no >> 3] ^= 0x80 >> (no & 7); }
 
     void *field_0x00; /* 0x000 */
     /* 0x004: virtual table */
