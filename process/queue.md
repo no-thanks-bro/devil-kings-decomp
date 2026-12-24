@@ -47,9 +47,9 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B9 | lane 11 | cPlWep, cPlMain (29,300) |
 | B10 | lane 6 | cPlCtrl, cPlSeq, cPlSub (16,900); size of cPlCtrl in the header is wrong (0x100, at least 0x104) |
 | B12 | open | parked: `HitCheckBlock_Poly` (AtariCtrl, 900 bytes, 97.3%), `Initialize` (cScroll, 1,804 bytes, 99.1%; its twin `InitializeTest` matches); `decomp-wall`, together with other parked ones |
-| B13 | lane 1 | the last 8 functions of `main`: `main`, `func_001F8E38`, `Main_draw_ot`, `MainGsSwapDBuffDc`, `MainGsSetDefDBuffDc`, `MainSetRect`, `Vram_info_init`, `InitContainer` (`process/leads/main_system.md`); wait for the answer about assembly helpers: `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv` |
+| B13 | waits for the answer about assembly helpers | `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv` |
 | B14 | open | the 4 parked functions of cEvent (`evtMove` 97%, `setEvtMot`, `evtSet`, `evtDataLoadInit`; 3,232 bytes); `decomp-wall`, together with other parked ones |
-| B15 | lane 1 | cSoundManager, cSndSE, cVoice, cSetEff, cSetGene, cWorldLight, cLight (15,400) |
+| B15 | lane 1 | the rest: cSndSE, cSetEff, cSetGene, cWorldLight (14,504), `process/leads/cSndSE.md` |
 | B17 | lane 7: second half, behind `move_act` (`decomp-wall`) | cEmGroupInfo (31,700; the first half is complete), `process/leads/cEmGroupInfo.md` |
 | B18 | lane 2: second half | cCamera from `Set_SCD_FirstContact` (0x12eb28) on (15,600); parked: `set_motion_frame__7cCameraUs` |
 | B19 | open | cPl (41,600; two parts), after B9 |
