@@ -1,7 +1,7 @@
 # cEffEmi, cEffCom, cEffLine, and what is next: cEffPar, cEffEfm, cFilter
 
 - cEffLine: all 14 functions match. Open: `eff_common_member_set` of cEffCom (272 bytes) and of cEffEmi (272), `emiSet` (648): they clear a vector with `sqc2 $vf0`
-  and need the assembly helper; no draft was compiled, the rest is ordinary C. Then the data of cEffEmi and cEffCom.
+  and need the assembly helper; all match with it, the data too: `small_system.md` case 1.
 - Go on with cEffPar (10,248 bytes, nothing begun), cEffEfm (9,976), cFilter (12,396): `newunit.py UNIT` first. cEFF_EFM, cEFF_LIGHT and cEFF_BLUR are in cEffEfm;
   `xxxDel()`, `xxxDisp()`, `move()`, `init_spd()` can be copied from `src/cEffLine.cpp`.
 - `cEFF_COM::field_0x143` gets the group that is given to `emi_set()` and its sisters, `group` (0x159) only the second argument, always 0 so far: rename both.

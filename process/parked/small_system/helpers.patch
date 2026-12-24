@@ -1,0 +1,1519 @@
+diff --git a/config/functions.csv b/config/functions.csv
+index 1f1ed6a..d46d6b9 100644
+--- a/config/functions.csv
++++ b/config/functions.csv
+@@ -970,12 +970,9 @@ main,0x129e88,24,capVu0SubVectorXYZ__FPfN20,caplib,game,
+ main,0x129ea0,40,capVu0NormalizeW__FPfT0,caplib,game,
+ main,0x129ec8,32,capVu0ScaleVector__FPfT0f,caplib,game,
+ main,0x129ee8,32,capVu0ScaleVectorXYZ2__FPfT0f,caplib,game,
+-main,0x129f08,56,capVu0Sin__Ff,caplib,game,
+-main,0x129f40,140,func_00129F40,caplib,game,
+-main,0x129fd0,56,capVu0Cos__Ff,caplib,game,main:0x129f08
+-main,0x12a008,144,func_0012A008,caplib,game,
+-main,0x12a098,56,capVu0SinCos__FPff,caplib,game,main:0x129f08
+-main,0x12a0d0,136,func_0012A0D0,caplib,game,
++main,0x129f08,196,capVu0Sin__Ff,caplib,game,
++main,0x129fd0,200,capVu0Cos__Ff,caplib,game,
++main,0x12a098,192,capVu0SinCos__FPff,caplib,game,
+ main,0x12a158,388,capVu0Atan2__Fff,caplib,game,
+ main,0x12a2e0,64,capVu0Acos__Ff,caplib,game,
+ main,0x12a320,20,capVu0ITOF12Vector__FPfPi,caplib,game,
+@@ -992,12 +989,9 @@ main,0x12a528,44,Rand_set_sp0_1__Fv,caplib,game,
+ main,0x12a558,72,RotTransPers__FPiPf,caplib,game,
+ main,0x12a5a0,152,RotTransPers3__FPiPf,caplib,game,
+ main,0x12a638,184,RotTransPers4__FPiPf,caplib,game,
+-main,0x12a6f0,56,capVu0UnitRotMatrixZ__FPA3_ff,caplib,game,main:0x129f08
+-main,0x12a728,88,func_0012A728,caplib,game,
+-main,0x12a780,56,capVu0UnitRotMatrixX__FPA3_ff,caplib,game,main:0x129f08
+-main,0x12a7b8,92,func_0012A7B8,caplib,game,
+-main,0x12a818,56,capVu0UnitRotMatrixY__FPA3_ff,caplib,game,main:0x129f08
+-main,0x12a850,92,func_0012A850,caplib,game,
++main,0x12a6f0,144,capVu0UnitRotMatrixZ__FPA3_ff,caplib,game,
++main,0x12a780,148,capVu0UnitRotMatrixX__FPA3_ff,caplib,game,
++main,0x12a818,148,capVu0UnitRotMatrixY__FPA3_ff,caplib,game,
+ main,0x12a8b0,36,capVu0SquareMag__FPf,caplib,game,
+ main,0x12a8d8,392,capVu0MakeRotMatrix__FPA3_fPf9ROT_ORDER,caplib,game,
+ main,0x12aa60,84,capVu0MakeTransMatrix__FPA3_fPf,caplib,game,
+diff --git a/config/symbols.csv b/config/symbols.csv
+index 90d31e9..b319f25 100644
+--- a/config/symbols.csv
++++ b/config/symbols.csv
+@@ -107,3 +107,4 @@ ID,0xe630,__static_initialization_and_destruction_0$cMemoryCard
+ main,0x113D38,getMapArea__FUi
+ main,0x103440,isComboFlash__FUiUi
+ main,0x105c00,isTimerStop__Fv
++main,0x2a8090,sinTbl
+diff --git a/include/cEffCom.h b/include/cEffCom.h
+index ae6cd19..e803711 100644
+--- a/include/cEffCom.h
++++ b/include/cEffCom.h
+@@ -240,7 +240,7 @@ public:
+     virtual void eff_common_member_set(u32, u8, cObj *, u16, u16, f32 *, MTX *, f32 *, u8);
+     int ckEffBeFlg(u32 a) { return beFlg & a; }
+     void onEffBeFlg(u32 a) { beFlg |= a; }
+-    inline void offEffBeFlg(u32); /* inline, not written yet */
++    void offEffBeFlg(u32 a) { beFlg &= ~a; }
+     void setRno01(u8 a, u8 b)
+     {
+         rno0 = a;
+diff --git a/include/cEffSys.h b/include/cEffSys.h
+index d232978..44a5340 100644
+--- a/include/cEffSys.h
++++ b/include/cEffSys.h
+@@ -251,6 +251,7 @@ public:
+     {
+         EMI_SET_CTRL = 0x1, /* GUESS: moves others, without a place in emiTbl */
+         EMI_SET_KEEP = 0x2, /* EFF_KEEP */
++        EMI_SET_PARTS = 0x4, /* goes with the joint EMI_HEAD::partsNo of obj */
+         EMI_SET_TND = 0x8,
+         EMI_SET_20 = 0x20
+     };
+diff --git a/include/eectrl.h b/include/eectrl.h
+new file mode 100644
+index 0000000..582d18e
+--- /dev/null
++++ b/include/eectrl.h
+@@ -0,0 +1,32 @@
++#ifndef EECTRL_H
++#define EECTRL_H
++
++#include "types.h"
++
++/* The end of an interrupt handler: interrupts are allowed again. */
++inline void ExitHandler()
++{
++    __asm__ volatile("sync\n"
++                     "ei");
++}
++
++/* Stops the program, for the debugger. */
++inline void breakpoint()
++{
++    __asm__ volatile("break 0");
++}
++
++/* Keeps the address of the stack in *save and takes another one. */
++inline void changeStack(void **save, void *stack)
++{
++    __asm__ volatile("move $8, %0\n"
++                     "sw $29, 0($8)\n"
++                     "move $29, %1" : : "r"(save), "r"(stack) : "$8");
++}
++
++inline void restoreStack(void *stack)
++{
++    __asm__ volatile("move $29, %0" : : "r"(stack));
++}
++
++#endif
+diff --git a/include/vu0.h b/include/vu0.h
+new file mode 100644
+index 0000000..b26cf97
+--- /dev/null
++++ b/include/vu0.h
+@@ -0,0 +1,27 @@
++#ifndef VU0_H
++#define VU0_H
++
++#include "types.h"
++
++/* Small blocks of code for the vector unit. */
++
++/* 0, 0, 0, 1 */
++inline void setUnitVector(f32 *v)
++{
++    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(v));
++}
++
++/* Adds one number to x, y and z. */
++inline void addScalarXYZ(f32 *out, f32 *v, f32 value)
++{
++    __asm__ volatile("lqc2 $vf4, 0(%1)\n"
++                     "mfc1 $8, %2\n"
++                     "qmtc2 $8, $vf6\n"
++                     "vaddx.x $vf5, $vf4, $vf6x\n"
++                     "vaddx.y $vf5, $vf4, $vf6x\n"
++                     "vaddx.z $vf5, $vf4, $vf6x\n"
++                     "vmove.w $vf5, $vf4\n"
++                     "sqc2 $vf5, 0(%0)" : : "r"(out), "r"(v), "f"(value) : "$8");
++}
++
++#endif
+diff --git a/src/cDebug.cpp b/src/cDebug.cpp
+index eb12150..b083d93 100644
+--- a/src/cDebug.cpp
++++ b/src/cDebug.cpp
+@@ -24,6 +24,7 @@
+ #include "stdio.h"
+ #include "sub_debug.h"
+ #include "vec.h"
++#include "eectrl.h"
+ #include "include_asm.h"
+ 
+ #define SOURCE_FILE "D:/muhon/prog/cDebug.cpp"
+@@ -55,7 +56,13 @@ cDebug::~cDebug()
+ {
+ }
+ 
+-INCLUDE_ASM(debugBreak__6cDebugPCc);
++void cDebug::debugBreak(const char *message)
++{
++    hddLogging((char *)message);
++    if (Flg_ck(Sys.debugFlag, DBG_AUTO_LOOP))
++        autoLoopLog((char *)message);
++    breakpoint();
++}
+ 
+ INCLUDE_ASM(ftoa__6cDebugfPcii);
+ 
+diff --git a/src/cEffCom.cpp b/src/cEffCom.cpp
+index 4c69004..6a5363e 100644
+--- a/src/cEffCom.cpp
++++ b/src/cEffCom.cpp
+@@ -1,9 +1,10 @@
++#include "cObj.h"
+ #include "cEffCom.h"
+ #include "cEffSys.h"
+ #include "caplib.h"
+ #include "global.h"
+ #include "main.h"
+-#include "include_asm.h"
++#include "vu0.h"
+ 
+ #define LIFE_MAX 999
+ 
+@@ -56,7 +57,38 @@ void cEFF_COM::eff_param_set(EMI_DATA *data)
+         fallWait = data->fallWait;
+ }
+ 
+-INCLUDE_ASM(eff_common_member_set__8cEFF_COMUiUcP4cObjUsUsPfPA3_A3_fT6Uc);
++void cEFF_COM::eff_common_member_set(u32 anmNo, u8 group, cObj *obj, u16 coreFlg, u16 kind, f32 *effPos, MTX *mat, f32 *effAng, u8 group2)
++{
++    MTX m;
++
++    field_0x143 = group2;
++    this->anmNo = anmNo;
++    this->group = group;
++    this->obj = obj;
++    beFlg = EFF_BE_USE | EFF_BE_DISP | EFF_BE_ANM;
++    this->kind = kind;
++    this->coreFlg = coreFlg;
++    if ((coreFlg & EFF_CORE_NO_ANG) || effAng == NULL) {
++        setUnitVector(ang);
++    } else {
++        copyVec(ang, effAng);
++        this->coreFlg |= EFF_CORE_ANG;
++    }
++    if (effPos == NULL)
++        setUnitVector(pos);
++    else
++        copyVec(pos, effPos);
++    copyVec(startPos, pos);
++    parentMat = mat;
++    sceVu0UnitMatrix(m);
++    sceVu0TransMatrix(*getMyMat(), m, pos);
++    sceVu0TransMatrix(*getMyMatOld(), m, pos);
++    if (mat)
++        this->coreFlg |= EFF_CORE_PARENT;
++    else
++        this->coreFlg &= ~EFF_CORE_PARENT;
++    dieTime = -1;
++}
+ 
+ void cEFF_COM::eff_rotMatrix(MTX &out, MTX &m, VEC &angle)
+ {
+diff --git a/src/cEffEmi.cpp b/src/cEffEmi.cpp
+index d53f564..4d5f9e3 100644
+--- a/src/cEffEmi.cpp
++++ b/src/cEffEmi.cpp
+@@ -1,14 +1,107 @@
++#include "cObj.h"
++#include "cScrSet.h"
++#include "AtariCtrl.h"
+ #include "cEffEmi.h"
+ #include "cEffEfm.h"
+ #include "cEffEsp.h"
+ #include "cEffLine.h"
+ #include "cEffSrp.h"
+ #include "cEffSys.h"
+-#include "include_asm.h"
++#include "cEvent.h"
++#include "global.h"
++#include "vu0.h"
+ 
+-INCLUDE_ASM(eff_common_member_set__8cEFF_EMIUiUcP4cObjUsUsPfPA3_A3_fT6Uc);
++void cEFF_EMI::eff_common_member_set(u32 anmNo, u8 group, cObj *obj, u16 coreFlg, u16 kind, f32 *effPos, MTX *mat, f32 *effAng, u8 group2)
++{
++    MTX m;
++
++    field_0x143 = group2;
++    this->anmNo = anmNo;
++    this->group = group;
++    beFlg = EFF_BE_USE | EFF_BE_DISP | EFF_BE_ANM;
++    this->obj = obj;
++    this->kind = kind;
++    this->coreFlg = coreFlg;
++    if (effAng == NULL) {
++        this->coreFlg |= EFF_CORE_NO_ANG;
++        setUnitVector(ang);
++    } else {
++        copyVec(ang, effAng);
++        this->coreFlg |= EFF_CORE_ANG;
++    }
++    if (effPos == NULL)
++        setUnitVector(pos);
++    else
++        copyVec(pos, effPos);
++    copyVec(startPos, pos);
++    parentMat = mat;
++    sceVu0UnitMatrix(m);
++    sceVu0TransMatrix(*getMyMat(), m, pos);
++    sceVu0TransMatrix(*getMyMatOld(), m, pos);
++    if (mat)
++        this->coreFlg |= EFF_CORE_PARENT;
++    else
++        this->coreFlg &= ~EFF_CORE_PARENT;
++    dieTime = -1;
++}
+ 
+-INCLUDE_ASM(emiSet__8cEFF_EMIUiPfT2PA3_A3_fP4cObjUsUsUsUcT2T4);
++cEFF_EMI *cEFF_EMI::emiSet(u32 no, f32 *effPos, f32 *effAng, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u16 flag, u8 group, f32 *farPos, MTX *farMat)
++{
++    eff_common_member_set(no, 0, obj, coreFlg, kind, effPos, mat, effAng, group);
++    if (farPos == NULL)
++        setUnitVector(this->farPos);
++    else
++        copyVec(this->farPos, farPos);
++    this->farMat = farMat;
++    if (farMat)
++        this->coreFlg |= EFF_CORE_FAR;
++    else
++        this->coreFlg &= ~EFF_CORE_FAR;
++    this->flag = flag;
++    timer = 0;
++    curNo = 0;
++    if ((flag & cEFF_SYSTEM::EMI_SET_CTRL) == 0) {
++        head = effect_sys.emiTbl[no].data;
++        this->no = no;
++        cur = head->data;
++        if (this->obj && (flag & cEFF_SYSTEM::EMI_SET_PARTS)) {
++            if (head->partsNo != EMI_PARTS_NONE) {
++                parentMat = (MTX *)this->obj->getPartsPtr(head->partsNo)->worldMat;
++                this->coreFlg |= EFF_CORE_PARENT;
++            }
++        }
++        if (this->flag & cEFF_SYSTEM::EMI_SET_20) {
++            cObj *model = Event.getEvtMdlPtrEff(head->mdlNo, head->mdlSubNo);
++            if (model)
++                this->obj = model;
++            else
++                this->obj = (cObj *)Event.getEvtScrMdlPtrEff(head->mdlNo);
++            this->coreFlg |= EFF_CORE_40;
++            if (head->partsNo != EMI_PARTS_NONE) {
++                MTX m;
++                parentMat = (MTX *)this->obj->getPartsPtr(head->partsNo)->worldMat;
++                this->coreFlg |= EFF_CORE_PARENT;
++                pos[0] = 0.0f;
++                pos[1] = 0.0f;
++                pos[2] = 0.0f;
++                pos[3] = 1.0f;
++                startPos[0] = 0.0f;
++                startPos[1] = 0.0f;
++                startPos[2] = 0.0f;
++                startPos[3] = 1.0f;
++                sceVu0UnitMatrix(m);
++                sceVu0TransMatrix(*getMyMat(), m, pos);
++                sceVu0TransMatrix(*getMyMatOld(), m, pos);
++            }
++        }
++        if (Flg_ck(Sys.sysFlag, SYS_MOT_EVENT))
++            this->kind = cEFF_SYSTEM::EFF_KIND_5;
++    } else {
++        cur = (EMI_DATA *)no;
++        head = NULL;
++    }
++    return this;
++}
+ 
+ void cEFF_EMI::emiDel(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time)
+ {
+diff --git a/src/cEffEsp.cpp b/src/cEffEsp.cpp
+index 2c63775..d410629 100644
+--- a/src/cEffEsp.cpp
++++ b/src/cEffEsp.cpp
+@@ -12,6 +12,7 @@
+ #include "libgraph.h"
+ #include "sub.h"
+ #include "sub_draw.h"
++#include "vu0.h"
+ #include "include_asm.h"
+ 
+ /* The picture lies around 2048 in the coordinates of the GS. An effect whose middle is farther out than this is not drawn. */
+@@ -395,7 +396,128 @@ void cEFF_ESP::esp_move04()
+ 
+ INCLUDE_ASM(esp_move05__8cEFF_ESP);
+ 
+-INCLUDE_ASM(calc_pos__8cEFF_ESP);
++void cEFF_ESP::calc_pos()
++{
++    VEC rot;
++    VEC way;
++    VEC dir;
++
++    sceVu0MulVector(spd, spd, data->spdMul);
++    if (fallWait == 0)
++        fallSpd += data->gravity;
++    else
++        fallWait--;
++    pos[1] += fallSpd;
++    if (drawType == EFF_DRAW_POLY2D) {
++        size[2] += rotSpd;
++        size[2] = Adjust_theta(size[2]);
++    } else if (drawType == EFF_DRAW_POLY3D || drawType == EFF_DRAW_POLY3D_DIV) {
++        if (followTime != 0 && (coreFlg & EFF_CORE_PARENT))
++            copyVec(rot, ang);
++        else
++            copyVec(rot, size);
++        switch (turnAxis) {
++            case 4:
++                addScalarXYZ(rot, rot, rotSpd);
++                rot[0] = Adjust_theta(rot[0]);
++                rot[1] = Adjust_theta(rot[1]);
++                rot[2] = Adjust_theta(rot[2]);
++                break;
++            case 1:
++                rot[0] += rotSpd;
++                rot[0] = Adjust_theta(rot[0]);
++                break;
++            case 2:
++                rot[1] += rotSpd;
++                rot[1] = Adjust_theta(rot[1]);
++                break;
++            case 3:
++                rot[2] += rotSpd;
++                rot[2] = Adjust_theta(rot[2]);
++                break;
++        }
++        if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
++            copyVec(ang, rot);
++            sceVu0UnitMatrix(*getMyMat());
++            sceVu0RotMatrix(*getMyMat(), *getMyMat(), ang);
++            capVu0MulMatrix2(*getMyMat(), parentMat[Sys.bufferNo], *getMyMat());
++        } else {
++            copyVec(size, rot);
++            sceVu0UnitMatrix(*getMyMat());
++            sceVu0RotMatrix(*getMyMat(), *getMyMat(), size);
++            if ((coreFlg & EFF_CORE_PARENT) && !(coreFlg & EFF_CORE_10))
++                capVu0MulMatrix2(*getMyMat(), lastMat, *getMyMat());
++        }
++    }
++    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
++        capVu0AddVectorXYZ(startPos, startPos, spd);
++        startPos[3] = 1.0f;
++        if (followTime != FOLLOW_ALWAYS)
++            followTime--;
++        if (followTime == 0) {
++            if (moveType != MOVE_GATHER) {
++                capVu0ApplyMatrixXYZ(spd, parentMat[Sys.bufferNo], spd);
++                spd[3] = 1.0f;
++            }
++            if (!(coreFlg & EFF_CORE_10)) {
++                copyMtx(lastMat, parentMat[Sys.bufferNo]);
++                lastMat[3][0] = 0.0f;
++                lastMat[3][1] = 0.0f;
++                lastMat[3][2] = 0.0f;
++                lastMat[3][3] = 1.0f;
++            }
++        }
++        sceVu0ApplyMatrix(pos, parentMat[Sys.bufferNo][0], startPos);
++    } else {
++        capVu0AddVectorXYZ(pos, pos, spd);
++        pos[3] = 1.0f;
++    }
++    copyVec((*getMyMat())[3], pos);
++    if (drawType == EFF_DRAW_LINE) {
++        way[0] = 0.0f;
++        way[1] = 0.0f;
++        way[2] = width;
++        way[3] = 1.0f;
++        if (coreFlg & EFF_CORE_PARENT) {
++            if (followTime == 0) {
++                capVu0SubVectorXYZ(dir, size, pos);
++                ang[1] = atan2f(dir[0], dir[2]);
++                ang[0] = -atan2f(dir[1], capVu0Sqrt(dir[0] * dir[0] + dir[2] * dir[2]));
++                ang[2] = 0.0f;
++                ang[3] = 1.0f;
++                if (ang[0] > PI / 2)
++                    ang[0] = PI - ang[0];
++                else if (ang[0] < -PI / 2)
++                    ang[0] = -PI - ang[0];
++            } else {
++                capVu0ApplyMatrixXYZ(way, parentMat[Sys.bufferNo], way);
++                way[3] = 1.0f;
++            }
++        }
++        switch (turnAxis) {
++            case 4:
++                addScalarXYZ(ang, ang, rotSpd);
++                ang[0] = Adjust_theta(ang[0]);
++                ang[1] = Adjust_theta(ang[1]);
++                ang[2] = Adjust_theta(ang[2]);
++                break;
++            case 1:
++                ang[0] += rotSpd;
++                ang[0] = Adjust_theta(ang[0]);
++                break;
++            case 2:
++                ang[1] += rotSpd;
++                ang[1] = Adjust_theta(ang[1]);
++                break;
++            case 3:
++                ang[2] += rotSpd;
++                ang[2] = Adjust_theta(ang[2]);
++                break;
++        }
++        My_rot_dir(ang, way, size);
++        capVu0AddVectorXYZ(size, size, pos);
++    }
++}
+ 
+ void cEFF_ESP::animation()
+ {
+@@ -452,7 +574,68 @@ void cEFF_ESP::com_init()
+     init_common();
+ }
+ 
+-INCLUDE_ASM(init_spd__8cEFF_ESP);
++void cEFF_ESP::init_spd()
++{
++    VEC effPos;
++    VEC way;
++
++    sceVu0UnitMatrix(*getMyMat());
++    spd[0] += data->spdRand[0] * Rand_set_sp1_1();
++    spd[1] += data->spdRand[1] * Rand_set_sp1_1();
++    spd[2] += data->spdRand[2] * Rand_set_sp1_1();
++    if (coreFlg & EFF_CORE_PARENT) {
++        sceVu0ApplyMatrix(effPos, parentMat[Sys.bufferNo][0], startPos);
++        if (coreFlg & EFF_CORE_ANG) {
++            My_rot_dir(ang, spd, spd);
++        } else if (followTime == 0 && moveType != MOVE_GATHER) {
++            capVu0ApplyMatrixXYZ(spd, parentMat[Sys.bufferNo], spd);
++            spd[3] = 1.0f;
++        }
++        copyVec(pos, effPos);
++        pos[3] = 1.0f;
++    } else if (coreFlg & EFF_CORE_ANG) {
++        My_rot_dir(ang, spd, spd);
++    }
++    if (drawType == EFF_DRAW_LINE) {
++        setUnitVector(way);
++        way[2] = width;
++        if (!(coreFlg & EFF_CORE_ANG))
++            copyVec(ang, size);
++        if (coreFlg & EFF_CORE_PARENT) {
++            capVu0ApplyMatrixXYZ(way, parentMat[Sys.bufferNo], way);
++            way[3] = 1.0f;
++        }
++        My_rot_dir(ang, way, size);
++        capVu0AddVectorXYZ(size, size, pos);
++        size[3] = 1.0f;
++    } else if (drawType == EFF_DRAW_POLY3D || drawType == EFF_DRAW_POLY3D_DIV) {
++        if (coreFlg & EFF_CORE_PARENT) {
++            if (coreFlg & EFF_CORE_ANG) {
++                ang[0] = Adjust_theta(ang[0] + size[0]);
++                ang[1] = Adjust_theta(ang[1] + size[1]);
++                ang[2] = Adjust_theta(ang[2] + size[2]);
++            } else {
++                copyVec(ang, size);
++            }
++            sceVu0RotMatrix(*getMyMat(), *getMyMat(), ang);
++            capVu0MulMatrix2(*getMyMat(), parentMat[Sys.bufferNo], *getMyMat());
++            if (followTime == 0 && !(coreFlg & EFF_CORE_10)) {
++                copyMtx(lastMat, parentMat[Sys.bufferNo]);
++                lastMat[3][0] = 0.0f;
++                lastMat[3][1] = 0.0f;
++                lastMat[3][2] = 0.0f;
++                lastMat[3][3] = 1.0f;
++            }
++        } else {
++            if (coreFlg & EFF_CORE_ANG) {
++                size[0] = Adjust_theta(ang[0] + size[0]);
++                size[1] = Adjust_theta(ang[1] + size[1]);
++                size[2] = Adjust_theta(ang[2] + size[2]);
++            }
++            sceVu0RotMatrix(*getMyMat(), *getMyMat(), size);
++        }
++    }
++}
+ 
+ void cEFF_ESP::init_common()
+ {
+diff --git a/src/caplib.cpp b/src/caplib.cpp
+index d88b8c6..bca1d66 100644
+--- a/src/caplib.cpp
++++ b/src/caplib.cpp
+@@ -1,89 +1,795 @@
+ #include "caplib.h"
+-#include "include_asm.h"
++#include "cCamera.h"
+ #include "libc.h"
+ 
+-INCLUDE_ASM(___symbol_dummy__41_GLOBAL_$N$D__muhon_prog_caplib.cppAVaaaav);
++namespace {
++/* Written by the compiler for a namespace without a name. */
++void ___symbol_dummy()
++{
++}
++}
+ 
+-INCLUDE_ASM(capVu0ecossin);
++extern f32 ecossinTbl[4];
+ 
+-INCLUDE_ASM(Adjust_theta__Ff);
++extern "C" void capVu0ecossin()
++{
++    __asm__ volatile("lqc2 $vf5, 0(%0)\n"
++                     "vmr32.w $vf6, $vf6\n"
++                     "vaddx.x $vf4, $vf0, $vf6x\n"
++                     "vmul.x $vf6, $vf6, $vf6\n"
++                     "vmulx.yzw $vf4, $vf4, $vf0x\n"
++                     "vmulw.xyzw $vf8, $vf5, $vf6w\n"
++                     "vsub.xyzw $vf5, $vf0, $vf0\n"
++                     "vmulx.xyzw $vf8, $vf8, $vf6x\n"
++                     "vmulx.xyz $vf8, $vf8, $vf6x\n"
++                     "vaddw.x $vf4, $vf4, $vf8w\n"
++                     "vmulx.xy $vf8, $vf8, $vf6x\n"
++                     "vaddz.x $vf4, $vf4, $vf8z\n"
++                     "vmulx.x $vf8, $vf8, $vf6x\n"
++                     "vaddy.x $vf4, $vf4, $vf8y\n"
++                     "vaddx.x $vf4, $vf4, $vf8x\n"
++                     "vaddx.xy $vf4, $vf5, $vf4x\n"
++                     "vmul.x $vf7, $vf4, $vf4\n"
++                     "vsubx.w $vf7, $vf0, $vf7x\n"
++                     "vsqrt Q, $vf7w\n"
++                     "vwaitq\n"
++                     "vaddq.x $vf7, $vf0, Q\n"
++                     "bnez $7, 1f\n"
++                     "vaddx.x $vf4, $vf5, $vf7x\n"
++                     "b 2f\n"
++                     "1:\n"
++                     "vsubx.x $vf4, $vf5, $vf7x\n"
++                     "2:" : : "r"(ecossinTbl));
++}
+ 
+-INCLUDE_ASM(capVu0Sqrt__Ff);
++f32 thetaTbl[4] __attribute__((aligned(16))) = { 1.0f / PI, PI, 0.0f, 0.0f };
+ 
+-INCLUDE_ASM(capVu0Length__FPf);
++f32 Adjust_theta(f32 angle)
++{
++    f32 out;
++
++    __asm__ volatile("la $9, %2\n"
++                     "mfc1 $8, %1\n"
++                     "lqc2 $vf6, 0($9)\n"
++                     "qmtc2 $8, $vf4\n"
++                     "addiu $9, $0, 1\n"
++                     "slt $8, $0, $8\n"
++                     "qmtc2 $8, $vf5\n"
++                     "vmulx.x $vf7, $vf4, $vf6x\n"
++                     "vftoi0.x $vf7, $vf7\n"
++                     "vmtir $vi2, $vf5x\n"
++                     "vmtir $vi1, $vf7x\n"
++                     "viaddi $vi3, $vi0, -2\n"
++                     "viadd $vi1, $vi1, $vi2\n"
++                     "viand $vi1, $vi1, $vi3\n"
++                     "vmfir.x $vf7, $vi1\n"
++                     "vitof0.x $vf7, $vf7\n"
++                     "vmuly.x $vf7, $vf7, $vf6y\n"
++                     "vsub.x $vf7, $vf4, $vf7\n"
++                     "qmfc2 $8, $vf7\n"
++                     "mtc1 $8, %0" : "=f"(out) : "f"(angle), "i"(thetaTbl) : "$8", "$9");
++    return out;
++}
++
++f32 capVu0Sqrt(f32 value)
++{
++    f32 root;
++
++    __asm__ volatile("mfc1 $8, %1\n"
++                     "qmtc2 $8, $vf4\n"
++                     "vsqrt Q, $vf4x\n"
++                     "vwaitq\n"
++                     "vaddq.x $vf4, $vf0, Q\n"
++                     "qmfc2 $2, $vf4\n"
++                     "mtc1 $2, %0" : "=f"(root) : "f"(value) : "$2", "$8");
++    return root;
++}
+ 
+-INCLUDE_ASM(capVu0LengthAB__FPfT0);
++f32 capVu0Length(f32 *v)
++{
++    f32 length;
++
++    __asm__ volatile("lqc2 $vf4, 0(%1)\n"
++                     "vmul.xyz $vf4, $vf4, $vf4\n"
++                     "vaddy.x $vf4, $vf4, $vf4y\n"
++                     "vaddz.x $vf4, $vf4, $vf4z\n"
++                     "vsqrt Q, $vf4x\n"
++                     "vwaitq\n"
++                     "vaddq.x $vf4, $vf0, Q\n"
++                     "qmfc2 $2, $vf4\n"
++                     "mtc1 $2, %0" : "=f"(length) : "r"(v) : "$2");
++    return length;
++}
+ 
+-INCLUDE_ASM(capVu0UnitVector__FPf);
++f32 capVu0LengthAB(f32 *a, f32 *b)
++{
++    f32 length;
++
++    __asm__ volatile("lqc2 $vf4, 0(%1)\n"
++                     "lqc2 $vf5, 0(%2)\n"
++                     "vsub.xyz $vf4, $vf4, $vf5\n"
++                     "vmul.xyz $vf4, $vf4, $vf4\n"
++                     "vaddy.x $vf4, $vf4, $vf4y\n"
++                     "vaddz.x $vf4, $vf4, $vf4z\n"
++                     "vsqrt Q, $vf4x\n"
++                     "vwaitq\n"
++                     "vaddq.x $vf4, $vf0, Q\n"
++                     "qmfc2 $2, $vf4\n"
++                     "mtc1 $2, %0" : "=f"(length) : "r"(a), "r"(b) : "$2");
++    return length;
++}
+ 
+-INCLUDE_ASM(capVu0AddVectorXYZ__FPfN20);
++void capVu0UnitVector(f32 *v)
++{
++    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(v));
++}
+ 
+-INCLUDE_ASM(capVu0SubVectorXYZ__FPfN20);
++void capVu0AddVectorXYZ(f32 *out, f32 *a, f32 *b)
++{
++    __asm__ volatile("lqc2 $vf4, 0(%1)\n"
++                     "lqc2 $vf5, 0(%2)\n"
++                     "vadd.xyz $vf4, $vf4, $vf5\n"
++                     "sqc2 $vf4, 0(%0)" : : "r"(out), "r"(a), "r"(b));
++}
+ 
+-INCLUDE_ASM(capVu0NormalizeW__FPfT0);
++void capVu0SubVectorXYZ(f32 *out, f32 *a, f32 *b)
++{
++    __asm__ volatile("lqc2 $vf4, 0(%1)\n"
++                     "lqc2 $vf5, 0(%2)\n"
++                     "vsub.xyz $vf4, $vf4, $vf5\n"
++                     "sqc2 $vf4, 0(%0)" : : "r"(out), "r"(a), "r"(b));
++}
+ 
+-INCLUDE_ASM(capVu0ScaleVector__FPfT0f);
++void capVu0NormalizeW(f32 *out, f32 *v)
++{
++    __asm__ volatile("lqc2 $vf4, 0(%1)\n"
++                     "vmul.xyz $vf5, $vf4, $vf4\n"
++                     "vaddy.x $vf5, $vf5, $vf5y\n"
++                     "vaddz.x $vf5, $vf5, $vf5z\n"
++                     "vrsqrt Q, $vf0w, $vf5x\n"
++                     "vwaitq\n"
++                     "vmulq.xyz $vf4, $vf4, Q\n"
++                     "sqc2 $vf4, 0(%0)" : : "r"(out), "r"(v));
++}
+ 
+-INCLUDE_ASM(capVu0ScaleVectorXYZ2__FPfT0f);
++void capVu0ScaleVector(f32 *out, f32 *v, f32 scale)
++{
++    __asm__ volatile("lqc2 $vf4, 0(%1)\n"
++                     "mfc1 $8, %2\n"
++                     "qmtc2 $8, $vf5\n"
++                     "vmove.xyzw $vf6, $vf0\n"
++                     "vmulx.xyz $vf6, $vf4, $vf5x\n"
++                     "sqc2 $vf6, 0(%0)" : : "r"(out), "r"(v), "f"(scale) : "$8");
++}
+ 
+-INCLUDE_ASM(capVu0Sin__Ff);
++void capVu0ScaleVectorXYZ2(f32 *out, f32 *v, f32 scale)
++{
++    __asm__ volatile("lqc2 $vf4, 0(%1)\n"
++                     "lqc2 $vf6, 0(%0)\n"
++                     "mfc1 $8, %2\n"
++                     "qmtc2 $8, $vf5\n"
++                     "vmulx.xyz $vf6, $vf4, $vf5x\n"
++                     "sqc2 $vf6, 0(%0)" : : "r"(out), "r"(v), "f"(scale) : "$8");
++}
+ 
+-INCLUDE_ASM(func_00129F40);
++f32 sinTbl[4] __attribute__((aligned(16))) = { 2.601887e-06f, -0.00019807414f, 0.0083330255f, -0.16666657f };
+ 
+-INCLUDE_ASM(capVu0Cos__Ff);
++f32 capVu0Sin(f32 angle)
++{
++    __asm__ volatile("mtc1 $0, $f0\n"
++                     "c.lt.s %0, $f0\n"
++                     "li.s $f0, 1.57079637\n"
++                     "bc1f 1f\n"
++                     "add.s %0, $f0, %0\n"
++                     "addiu $7, $0, 1\n"
++                     "j capVu0Sin_calc\n"
++                     "1:\n"
++                     "sub.s %0, $f0, %0\n"
++                     "daddu $7, $0, $0\n"
++                     "capVu0Sin_calc:\n"
++                     "mfc1 $8, %0\n"
++                     "qmtc2 $8, $vf6\n"
++                     "la $8, %1\n"
++                     "lqc2 $vf5, 0($8)\n"
++                     "vmr32.w $vf6, $vf6\n"
++                     "vaddx.x $vf4, $vf0, $vf6x\n"
++                     "vmul.x $vf6, $vf6, $vf6\n"
++                     "vmulx.yzw $vf4, $vf4, $vf0x\n"
++                     "vmulw.xyzw $vf8, $vf5, $vf6w\n"
++                     "vsub.xyzw $vf5, $vf0, $vf0\n"
++                     "vmulx.xyzw $vf8, $vf8, $vf6x\n"
++                     "vmulx.xyz $vf8, $vf8, $vf6x\n"
++                     "vaddw.x $vf4, $vf4, $vf8w\n"
++                     "vmulx.xy $vf8, $vf8, $vf6x\n"
++                     "vaddz.x $vf4, $vf4, $vf8z\n"
++                     "vmulx.x $vf8, $vf8, $vf6x\n"
++                     "vaddy.x $vf4, $vf4, $vf8y\n"
++                     "vaddx.x $vf4, $vf4, $vf8x\n"
++                     "vaddx.xy $vf4, $vf5, $vf4x\n"
++                     "vmul.x $vf7, $vf4, $vf4\n"
++                     "vsubx.w $vf7, $vf0, $vf7x\n"
++                     "vsqrt Q, $vf7w\n"
++                     "vwaitq\n"
++                     "vaddq.x $vf7, $vf0, Q\n"
++                     "bnez $7, 3f\n"
++                     "vaddx.x $vf4, $vf5, $vf7x\n"
++                     "b 4f\n"
++                     "3:\n"
++                     "vsubx.x $vf4, $vf5, $vf7x\n"
++                     "4:\n"
++                     "qmfc2 $9, $vf4\n"
++                     "mtc1 $9, %0" : "=f"(angle) : "i"(sinTbl), "0"(angle) : "$7", "$8", "$9", "$f0");
++    return angle;
++}
+ 
+-INCLUDE_ASM(func_0012A008);
++f32 capVu0Cos(f32 angle)
++{
++    __asm__ volatile("mtc1 $0, $f0\n"
++                     "c.lt.s %0, $f0\n"
++                     "li.s $f0, 1.57079637\n"
++                     "bc1f 1f\n"
++                     "add.s %0, $f0, %0\n"
++                     "addiu $7, $0, 1\n"
++                     "j capVu0Cos_calc\n"
++                     "1:\n"
++                     "sub.s %0, $f0, %0\n"
++                     "daddu $7, $0, $0\n"
++                     "capVu0Cos_calc:\n"
++                     "mfc1 $8, %0\n"
++                     "qmtc2 $8, $vf6\n"
++                     "la $8, %1\n"
++                     "lqc2 $vf5, 0($8)\n"
++                     "vmr32.w $vf6, $vf6\n"
++                     "vaddx.x $vf4, $vf0, $vf6x\n"
++                     "vmul.x $vf6, $vf6, $vf6\n"
++                     "vmulx.yzw $vf4, $vf4, $vf0x\n"
++                     "vmulw.xyzw $vf8, $vf5, $vf6w\n"
++                     "vsub.xyzw $vf5, $vf0, $vf0\n"
++                     "vmulx.xyzw $vf8, $vf8, $vf6x\n"
++                     "vmulx.xyz $vf8, $vf8, $vf6x\n"
++                     "vaddw.x $vf4, $vf4, $vf8w\n"
++                     "vmulx.xy $vf8, $vf8, $vf6x\n"
++                     "vaddz.x $vf4, $vf4, $vf8z\n"
++                     "vmulx.x $vf8, $vf8, $vf6x\n"
++                     "vaddy.x $vf4, $vf4, $vf8y\n"
++                     "vaddx.x $vf4, $vf4, $vf8x\n"
++                     "vaddx.xy $vf4, $vf5, $vf4x\n"
++                     "vmul.x $vf7, $vf4, $vf4\n"
++                     "vsubx.w $vf7, $vf0, $vf7x\n"
++                     "vsqrt Q, $vf7w\n"
++                     "vwaitq\n"
++                     "vaddq.x $vf7, $vf0, Q\n"
++                     "bnez $7, 3f\n"
++                     "vaddx.x $vf4, $vf5, $vf7x\n"
++                     "b 4f\n"
++                     "3:\n"
++                     "vsubx.x $vf4, $vf5, $vf7x\n"
++                     "4:\n"
++                     "vaddy.x $vf4, $vf5, $vf4y\n"
++                     "qmfc2 $9, $vf4\n"
++                     "mtc1 $9, %0" : "=f"(angle) : "i"(sinTbl), "0"(angle) : "$7", "$8", "$9", "$f0");
++    return angle;
++}
+ 
+-INCLUDE_ASM(capVu0SinCos__FPff);
++void capVu0SinCos(f32 *out, f32 angle)
++{
++    __asm__ volatile("mtc1 $0, $f0\n"
++                     "c.lt.s %1, $f0\n"
++                     "li.s $f0, 1.57079637\n"
++                     "bc1f 1f\n"
++                     "add.s %1, $f0, %1\n"
++                     "addiu $7, $0, 1\n"
++                     "j capVu0SinCos_calc\n"
++                     "1:\n"
++                     "sub.s %1, $f0, %1\n"
++                     "daddu $7, $0, $0\n"
++                     "capVu0SinCos_calc:\n"
++                     "mfc1 $8, %1\n"
++                     "qmtc2 $8, $vf6\n"
++                     "la $8, %2\n"
++                     "lqc2 $vf5, 0($8)\n"
++                     "vmr32.w $vf6, $vf6\n"
++                     "vaddx.x $vf4, $vf0, $vf6x\n"
++                     "vmul.x $vf6, $vf6, $vf6\n"
++                     "vmulx.yzw $vf4, $vf4, $vf0x\n"
++                     "vmulw.xyzw $vf8, $vf5, $vf6w\n"
++                     "vsub.xyzw $vf5, $vf0, $vf0\n"
++                     "vmulx.xyzw $vf8, $vf8, $vf6x\n"
++                     "vmulx.xyz $vf8, $vf8, $vf6x\n"
++                     "vaddw.x $vf4, $vf4, $vf8w\n"
++                     "vmulx.xy $vf8, $vf8, $vf6x\n"
++                     "vaddz.x $vf4, $vf4, $vf8z\n"
++                     "vmulx.x $vf8, $vf8, $vf6x\n"
++                     "vaddy.x $vf4, $vf4, $vf8y\n"
++                     "vaddx.x $vf4, $vf4, $vf8x\n"
++                     "vaddx.xy $vf4, $vf5, $vf4x\n"
++                     "vmul.x $vf7, $vf4, $vf4\n"
++                     "vsubx.w $vf7, $vf0, $vf7x\n"
++                     "vsqrt Q, $vf7w\n"
++                     "vwaitq\n"
++                     "vaddq.x $vf7, $vf0, Q\n"
++                     "bnez $7, 3f\n"
++                     "vaddx.x $vf4, $vf5, $vf7x\n"
++                     "b 4f\n"
++                     "3:\n"
++                     "vsubx.x $vf4, $vf5, $vf7x\n"
++                     "4:\n"
++                     "sqc2 $vf4, 0(%0)" : : "r"(out), "f"(angle), "i"(sinTbl) : "$6", "$7", "$8", "$9", "$f0");
++}
+ 
+-INCLUDE_ASM(func_0012A0D0);
++f32 atanTbl[10] __attribute__((aligned(16))) = { 0.99999934f, -0.33329856f, 0.19946536f, -0.13908534f, 0.09642004f, -0.055909887f, 0.02186123f, -0.004054058f, 0.7853982f, 0.0f };
++f32 quadTbl[8] = { 0.0f, 1.5707964f, 1.5707964f, 3.1415927f, -3.1415927f, -1.5707964f, -1.5707964f, 0.0f };
+ 
+-INCLUDE_ASM(capVu0Atan2__Fff);
++f32 capVu0Atan2(f32 y, f32 x)
++{
++    f32 angle;
++
++    __asm__ volatile("mtc1 $0, %0\n"
++                     "abs.s $f1, %3\n"
++                     "abs.s $f2, %0\n"
++                     "c.lt.s %0, %0\n"
++                     "daddu $9, $0, $0\n"
++                     "bc1f 1f\n"
++                     "addiu $9, $9, 4\n"
++                     "1:\n"
++                     "c.eq.s %0, %0\n"
++                     "bc1f 2f\n"
++                     "c.eq.s %3, %0\n"
++                     "bc1t 8f\n"
++                     "c.lt.s %3, %0\n"
++                     "bc1f 2f\n"
++                     "addiu $9, $0, 3\n"
++                     "2:\n"
++                     "mul.s %3, %3, %0\n"
++                     "c.lt.s %3, %0\n"
++                     "bc1f 3f\n"
++                     "addiu $9, $9, 2\n"
++                     "c.lt.s $f2, $f1\n"
++                     "bc1f 4f\n"
++                     "addiu $9, $9, 1\n"
++                     "b 4f\n"
++                     "3:\n"
++                     "c.lt.s $f1, $f2\n"
++                     "bc1f 4f\n"
++                     "addiu $9, $9, 1\n"
++                     "4:\n"
++                     "c.lt.s $f1, $f2\n"
++                     "bc1f 5f\n"
++                     "mov.s %3, $f2\n"
++                     "mov.s %0, $f1\n"
++                     "b 6f\n"
++                     "5:\n"
++                     "mov.s %3, $f1\n"
++                     "mov.s %0, $f2\n"
++                     "6:\n"
++                     "mfc1 $6, %3\n"
++                     "mfc1 $7, %0\n"
++                     "la $8, %1\n"
++                     "lqc2 $vf4, 0($8)\n"
++                     "lqc2 $vf5, 16($8)\n"
++                     "lqc2 $vf6, 32($8)\n"
++                     "qmtc2 $6, $vf1\n"
++                     "qmtc2 $7, $vf2\n"
++                     "vadd.x $vf3, $vf1, $vf2\n"
++                     "vsub.x $vf2, $vf2, $vf1\n"
++                     "vdiv Q, $vf2x, $vf3x\n"
++                     "vwaitq\n"
++                     "vaddq.x $vf1, $vf0, Q\n"
++                     "vmul.x $vf2, $vf1, $vf1\n"
++                     "vmulax.x ACC, $vf1, $vf4x\n"
++                     "vmul.x $vf1, $vf1, $vf2\n"
++                     "vmadday.x ACC, $vf1, $vf4y\n"
++                     "vmul.x $vf1, $vf1, $vf2\n"
++                     "vmaddaz.x ACC, $vf1, $vf4z\n"
++                     "vmul.x $vf1, $vf1, $vf2\n"
++                     "vmaddaw.x ACC, $vf1, $vf4w\n"
++                     "vmul.x $vf1, $vf1, $vf2\n"
++                     "vmaddax.x ACC, $vf1, $vf5x\n"
++                     "vmul.x $vf1, $vf1, $vf2\n"
++                     "vmadday.x ACC, $vf1, $vf5y\n"
++                     "vmul.x $vf1, $vf1, $vf2\n"
++                     "vmaddaz.x ACC, $vf1, $vf5z\n"
++                     "vmul.x $vf1, $vf1, $vf2\n"
++                     "vmaddaw.x ACC, $vf1, $vf5w\n"
++                     "vmaddw.x $vf1, $vf6, $vf0w\n"
++                     "qmfc2 $6, $vf1\n"
++                     "mtc1 $6, %0\n"
++                     "andi $8, $9, 1\n"
++                     "sll $9, $9, 2\n"
++                     "la $7, %2\n"
++                     "add $9, $9, $7\n"
++                     "lw $7, 0($9)\n"
++                     "mtc1 $7, %3\n"
++                     "beqz $8, 7f\n"
++                     "sub.s %0, %3, %0\n"
++                     "b 8f\n"
++                     "7:\n"
++                     "add.s %0, %3, %0\n"
++                     "8:" : "=f"(angle) : "i"(atanTbl), "i"(quadTbl), "f"(x), "f"(y) : "$6", "$7", "$8", "$9", "$f0", "$f1", "$f2");
++    return angle;
++}
+ 
+ f32 capVu0Acos(f32 c)
+ {
+     return atan2f(capVu0Sqrt(1.0f - c * c), c);
+ }
+ 
+-INCLUDE_ASM(capVu0ITOF12Vector__FPfPi);
+-
+-INCLUDE_ASM(capVu0FTOI12Vector__FPfPi);
+-
+-INCLUDE_ASM(capVu0ApplyMatrixXYZ__FPfPA3_fT0);
+-
+-INCLUDE_ASM(capVu0MulMatrix2__FPA3_fN20);
++void capVu0ITOF12Vector(f32 *out, int *v)
++{
++    __asm__ volatile("lqc2 $vf4, 0(%1)\n"
++                     "vitof12.xyzw $vf5, $vf4\n"
++                     "sqc2 $vf5, 0(%0)" : : "r"(out), "r"(v));
++}
+ 
+-INCLUDE_ASM(capVu0MulMatrix__FPA3_fN20);
++void capVu0FTOI12Vector(f32 *out, int *v)
++{
++    __asm__ volatile("lqc2 $vf4, 0(%1)\n"
++                     "vftoi12.xyzw $vf5, $vf4\n"
++                     "sqc2 $vf5, 0(%0)" : : "r"(out), "r"(v));
++}
+ 
+-INCLUDE_ASM(capCopyMatrix__FPA3_fT0);
++void capVu0ApplyMatrixXYZ(f32 *out, f32 (*m)[4], f32 *v)
++{
++    __asm__ volatile("lqc2 $vf4, 0(%2)\n"
++                     "lqc2 $vf5, 0(%1)\n"
++                     "lqc2 $vf6, 16(%1)\n"
++                     "lqc2 $vf7, 32(%1)\n"
++                     "vmulax.xyzw ACC, $vf5, $vf4x\n"
++                     "vmadday.xyzw ACC, $vf6, $vf4y\n"
++                     "vmaddz.xyzw $vf8, $vf7, $vf4z\n"
++                     "sqc2 $vf8, 0(%0)" : : "r"(out), "r"(m), "r"(v));
++}
+ 
+-INCLUDE_ASM(Seed_set__Ff);
++void capVu0MulMatrix2(f32 (*out)[4], f32 (*a)[4], f32 (*b)[4])
++{
++    __asm__ volatile("lqc2 $vf8, 0(%2)\n"
++                     "lqc2 $vf4, 0(%1)\n"
++                     "lqc2 $vf5, 16(%1)\n"
++                     "lqc2 $vf6, 32(%1)\n"
++                     "lqc2 $vf7, 48(%1)\n"
++                     "lqc2 $vf9, 16(%2)\n"
++                     "lqc2 $vf10, 32(%2)\n"
++                     "lqc2 $vf11, 48(%2)\n"
++                     "vmulax.xyzw ACC, $vf4, $vf8x\n"
++                     "vmadday.xyzw ACC, $vf5, $vf8y\n"
++                     "vmaddaz.xyzw ACC, $vf6, $vf8z\n"
++                     "vmaddw.xyzw $vf12, $vf7, $vf8w\n"
++                     "vmulax.xyzw ACC, $vf4, $vf9x\n"
++                     "vmadday.xyzw ACC, $vf5, $vf9y\n"
++                     "vmaddaz.xyzw ACC, $vf6, $vf9z\n"
++                     "vmaddw.xyzw $vf13, $vf7, $vf9w\n"
++                     "vmulax.xyzw ACC, $vf4, $vf10x\n"
++                     "vmadday.xyzw ACC, $vf5, $vf10y\n"
++                     "vmaddaz.xyzw ACC, $vf6, $vf10z\n"
++                     "vmaddw.xyzw $vf14, $vf7, $vf10w\n"
++                     "vmulax.xyzw ACC, $vf4, $vf11x\n"
++                     "vmadday.xyzw ACC, $vf5, $vf11y\n"
++                     "vmaddaz.xyzw ACC, $vf6, $vf11z\n"
++                     "vmaddw.xyzw $vf15, $vf7, $vf11w\n"
++                     "sqc2 $vf12, 0(%0)\n"
++                     "sqc2 $vf13, 16(%0)\n"
++                     "sqc2 $vf14, 32(%0)\n"
++                     "sqc2 $vf15, 48(%0)" : : "r"(out), "r"(a), "r"(b));
++}
+ 
+-INCLUDE_ASM(Rand_set1_1__Fv);
++void capVu0MulMatrix(f32 (*out)[4], f32 (*a)[4], f32 (*b)[4])
++{
++    __asm__ volatile("lqc2 $vf4, 0(%1)\n"
++                     "lqc2 $vf5, 16(%1)\n"
++                     "lqc2 $vf6, 32(%1)\n"
++                     "lqc2 $vf7, 48(%1)\n"
++                     "lqc2 $vf8, 0(%2)\n"
++                     "vmulax.xyzw ACC, $vf4, $vf8x\n"
++                     "lqc2 $vf9, 16(%2)\n"
++                     "vmadday.xyzw ACC, $vf5, $vf8y\n"
++                     "lqc2 $vf10, 32(%2)\n"
++                     "vmaddaz.xyzw ACC, $vf6, $vf8z\n"
++                     "lqc2 $vf11, 48(%2)\n"
++                     "vmaddw.xyzw $vf12, $vf7, $vf8w\n"
++                     "sqc2 $vf12, 0(%0)\n"
++                     "vmulax.xyzw ACC, $vf4, $vf9x\n"
++                     "vmadday.xyzw ACC, $vf5, $vf9y\n"
++                     "vmaddaz.xyzw ACC, $vf6, $vf9z\n"
++                     "vmaddw.xyzw $vf12, $vf7, $vf8w\n"
++                     "sqc2 $vf12, 16(%0)\n"
++                     "vmulax.xyzw ACC, $vf4, $vf10x\n"
++                     "vmadday.xyzw ACC, $vf5, $vf10y\n"
++                     "vmaddaz.xyzw ACC, $vf6, $vf10z\n"
++                     "vmaddw.xyzw $vf12, $vf7, $vf10w\n"
++                     "sqc2 $vf12, 32(%0)\n"
++                     "vmulax.xyzw ACC, $vf4, $vf11x\n"
++                     "vmadday.xyzw ACC, $vf5, $vf11y\n"
++                     "vmaddaz.xyzw ACC, $vf6, $vf11z\n"
++                     "vmaddw.xyzw $vf12, $vf7, $vf11w\n"
++                     "sqc2 $vf12, 48(%0)" : : "r"(out), "r"(a), "r"(b));
++}
+ 
+-INCLUDE_ASM(Rand_set0_1__Fv);
++void capCopyMatrix(f32 (*out)[4], f32 (*m)[4])
++{
++    __asm__ volatile("lqc2 $vf4, 0(%1)\n"
++                     "lqc2 $vf5, 16(%1)\n"
++                     "lqc2 $vf6, 32(%1)\n"
++                     "lqc2 $vf7, 48(%1)\n"
++                     "sqc2 $vf4, 0(%0)\n"
++                     "sqc2 $vf5, 16(%0)\n"
++                     "sqc2 $vf6, 32(%0)\n"
++                     "sqc2 $vf7, 48(%0)" : : "r"(out), "r"(m));
++}
+ 
+-INCLUDE_ASM(Rand_set_sp1_1__Fv);
++void Seed_set(f32 seed)
++{
++    __asm__ volatile("mfc1 $8, %0\n"
++                     "qmtc2 $8, $vf5\n"
++                     "vrinit R, $vf5x" : : "f"(seed) : "$8");
++}
+ 
+-INCLUDE_ASM(Rand_set_sp0_1__Fv);
++f32 Rand_set1_1()
++{
++    f32 value;
++
++    __asm__ volatile("vrnext.x $vf5, R\n"
++                     "vaddw.x $vf6, $vf0, $vf0w\n"
++                     "vaddw.x $vf6, $vf6, $vf0w\n"
++                     "vaddw.x $vf7, $vf6, $vf0w\n"
++                     "vmul.x $vf5, $vf5, $vf6\n"
++                     "vsub.x $vf5, $vf5, $vf7\n"
++                     "qmfc2 $2, $vf5\n"
++                     "mtc1 $2, %0" : "=f"(value) : : "$2");
++    return value;
++}
+ 
+-INCLUDE_ASM(RotTransPers__FPiPf);
++f32 Rand_set0_1()
++{
++    f32 value;
++
++    __asm__ volatile("vrnext.x $vf5, R\n"
++                     "vaddw.x $vf6, $vf0, $vf0w\n"
++                     "vsub.x $vf5, $vf5, $vf6\n"
++                     "qmfc2 $2, $vf5\n"
++                     "mtc1 $2, %0" : "=f"(value) : : "$2");
++    return value;
++}
+ 
+-INCLUDE_ASM(RotTransPers3__FPiPf);
++f32 Rand_set_sp1_1()
++{
++    f32 value;
++
++    __asm__ volatile("vrnext.x $vf5, R\n"
++                     "vrnext.x $vf5, R\n"
++                     "vrnext.x $vf5, R\n"
++                     "vrnext.x $vf5, R\n"
++                     "vrnext.x $vf5, R\n"
++                     "vaddw.x $vf6, $vf0, $vf0w\n"
++                     "vaddw.x $vf6, $vf6, $vf0w\n"
++                     "vaddw.x $vf7, $vf6, $vf0w\n"
++                     "vmul.x $vf5, $vf5, $vf6\n"
++                     "vsub.x $vf5, $vf5, $vf7\n"
++                     "qmfc2 $2, $vf5\n"
++                     "mtc1 $2, %0" : "=f"(value) : : "$2");
++    return value;
++}
+ 
+-INCLUDE_ASM(RotTransPers4__FPiPf);
++f32 Rand_set_sp0_1()
++{
++    f32 value;
++
++    __asm__ volatile("vrnext.x $vf5, R\n"
++                     "vrnext.x $vf5, R\n"
++                     "vrnext.x $vf5, R\n"
++                     "vrnext.x $vf5, R\n"
++                     "vrnext.x $vf5, R\n"
++                     "vaddw.x $vf6, $vf0, $vf0w\n"
++                     "vsub.x $vf5, $vf5, $vf6\n"
++                     "qmfc2 $2, $vf5\n"
++                     "mtc1 $2, %0" : "=f"(value) : : "$2");
++    return value;
++}
+ 
+-INCLUDE_ASM(capVu0UnitRotMatrixZ__FPA3_ff);
++void RotTransPers(int *screen, f32 *world)
++{
++    __asm__ volatile("lqc2 $vf1, 0(%2)\n"
++                     "lqc2 $vf2, 16(%2)\n"
++                     "lqc2 $vf3, 32(%2)\n"
++                     "lqc2 $vf4, 48(%2)\n"
++                     "lqc2 $vf5, 0(%1)\n"
++                     "vmulax.xyzw ACC, $vf1, $vf5x\n"
++                     "vmadday.xyzw ACC, $vf2, $vf5y\n"
++                     "vmaddaz.xyzw ACC, $vf3, $vf5z\n"
++                     "vmaddw.xyzw $vf8, $vf4, $vf0w\n"
++                     "vdiv Q, $vf0w, $vf8w\n"
++                     "vwaitq\n"
++                     "vmulq.xyzw $vf8, $vf8, Q\n"
++                     "vftoi4.xyzw $vf8, $vf8\n"
++                     "sqc2 $vf8, 0(%0)" : : "r"(screen), "r"(world), "r"(CamWork.worldScreen));
++}
+ 
+-INCLUDE_ASM(func_0012A728);
++void RotTransPers3(int *screen, f32 *world)
++{
++    __asm__ volatile("lqc2 $vf1, 0(%2)\n"
++                     "lqc2 $vf2, 16(%2)\n"
++                     "lqc2 $vf3, 32(%2)\n"
++                     "lqc2 $vf4, 48(%2)\n"
++                     "lqc2 $vf5, 0(%1)\n"
++                     "lqc2 $vf6, 16(%1)\n"
++                     "lqc2 $vf7, 32(%1)\n"
++                     "vmulax.xyzw ACC, $vf1, $vf5x\n"
++                     "vmadday.xyzw ACC, $vf2, $vf5y\n"
++                     "vmaddaz.xyzw ACC, $vf3, $vf5z\n"
++                     "vmaddw.xyzw $vf8, $vf4, $vf0w\n"
++                     "vmulax.xyzw ACC, $vf1, $vf6x\n"
++                     "vmadday.xyzw ACC, $vf2, $vf6y\n"
++                     "vmaddaz.xyzw ACC, $vf3, $vf6z\n"
++                     "vmaddw.xyzw $vf9, $vf4, $vf0w\n"
++                     "vdiv Q, $vf0w, $vf8w\n"
++                     "vmulax.xyzw ACC, $vf1, $vf7x\n"
++                     "vmadday.xyzw ACC, $vf2, $vf7y\n"
++                     "vmaddaz.xyzw ACC, $vf3, $vf7z\n"
++                     "vmaddw.xyzw $vf10, $vf4, $vf0w\n"
++                     "vwaitq\n"
++                     "vmulq.xyzw $vf8, $vf8, Q\n"
++                     "vdiv Q, $vf0w, $vf9w\n"
++                     "vwaitq\n"
++                     "vftoi4.xyzw $vf8, $vf8\n"
++                     "vmulq.xyzw $vf9, $vf9, Q\n"
++                     "vdiv Q, $vf0w, $vf10w\n"
++                     "vwaitq\n"
++                     "vftoi4.xyzw $vf9, $vf9\n"
++                     "vmulq.xyzw $vf10, $vf10, Q\n"
++                     "vftoi4.xyzw $vf10, $vf10\n"
++                     "sqc2 $vf8, 0(%0)\n"
++                     "sqc2 $vf9, 16(%0)\n"
++                     "sqc2 $vf10, 32(%0)" : : "r"(screen), "r"(world), "r"(CamWork.worldScreen));
++}
+ 
+-INCLUDE_ASM(capVu0UnitRotMatrixX__FPA3_ff);
++void RotTransPers4(int *screen, f32 *world)
++{
++    __asm__ volatile("lqc2 $vf1, 0(%2)\n"
++                     "lqc2 $vf2, 16(%2)\n"
++                     "lqc2 $vf3, 32(%2)\n"
++                     "lqc2 $vf4, 48(%2)\n"
++                     "lqc2 $vf5, 0(%1)\n"
++                     "lqc2 $vf6, 16(%1)\n"
++                     "lqc2 $vf7, 32(%1)\n"
++                     "lqc2 $vf8, 48(%1)\n"
++                     "vmulax.xyzw ACC, $vf1, $vf5x\n"
++                     "vmadday.xyzw ACC, $vf2, $vf5y\n"
++                     "vmaddaz.xyzw ACC, $vf3, $vf5z\n"
++                     "vmaddw.xyzw $vf9, $vf4, $vf0w\n"
++                     "vdiv Q, $vf0w, $vf9w\n"
++                     "vmulax.xyzw ACC, $vf1, $vf6x\n"
++                     "vmadday.xyzw ACC, $vf2, $vf6y\n"
++                     "vmaddaz.xyzw ACC, $vf3, $vf6z\n"
++                     "vmaddw.xyzw $vf10, $vf4, $vf0w\n"
++                     "vmulax.xyzw ACC, $vf1, $vf7x\n"
++                     "vmadday.xyzw ACC, $vf2, $vf7y\n"
++                     "vmulq.xyzw $vf9, $vf9, Q\n"
++                     "vdiv Q, $vf0w, $vf10w\n"
++                     "vmaddaz.xyzw ACC, $vf3, $vf7z\n"
++                     "vmaddw.xyzw $vf11, $vf4, $vf0w\n"
++                     "vmulax.xyzw ACC, $vf1, $vf8x\n"
++                     "vftoi4.xyzw $vf9, $vf9\n"
++                     "vmadday.xyzw ACC, $vf2, $vf8y\n"
++                     "vmaddaz.xyzw ACC, $vf3, $vf8z\n"
++                     "vmaddw.xyzw $vf12, $vf4, $vf0w\n"
++                     "vmulq.xyzw $vf10, $vf10, Q\n"
++                     "sqc2 $vf9, 0(%0)\n"
++                     "vdiv Q, $vf0w, $vf11w\n"
++                     "vwaitq\n"
++                     "vftoi4.xyzw $vf10, $vf10\n"
++                     "vmulq.xyzw $vf11, $vf11, Q\n"
++                     "vdiv Q, $vf0w, $vf12w\n"
++                     "vwaitq\n"
++                     "vftoi4.xyzw $vf11, $vf11\n"
++                     "sqc2 $vf10, 16(%0)\n"
++                     "sqc2 $vf11, 32(%0)\n"
++                     "vmulq.xyzw $vf12, $vf12, Q\n"
++                     "vftoi4.xyzw $vf12, $vf12\n"
++                     "sqc2 $vf12, 48(%0)" : : "r"(screen), "r"(world), "r"(CamWork.worldScreen));
++}
+ 
+-INCLUDE_ASM(func_0012A7B8);
++void capVu0UnitRotMatrixZ(f32 (*out)[4], f32 angle)
++{
++    __asm__ volatile("mtc1 $0, $f0\n"
++                     "c.lt.s %1, $f0\n"
++                     "li.s $f0, 1.57079637\n"
++                     "bc1f 1f\n"
++                     "add.s %1, $f0, %1\n"
++                     "addiu $7, $0, 1\n"
++                     "j capVu0UnitRotMatrixZ_calc\n"
++                     "1:\n"
++                     "sub.s %1, $f0, %1\n"
++                     "daddu $7, $0, $0\n"
++                     "capVu0UnitRotMatrixZ_calc:\n"
++                     "mfc1 $8, %1\n"
++                     "qmtc2 $8, $vf6\n"
++                     "daddu $6, $31, $0\n"
++                     "jal capVu0ecossin\n"
++                     "daddu $31, $6, $0\n"
++                     "vmove.xyzw $vf6, $vf5\n"
++                     "vmove.xyzw $vf7, $vf5\n"
++                     "vmove.xyzw $vf9, $vf0\n"
++                     "vsub.xyz $vf9, $vf9, $vf9\n"
++                     "vmr32.xyzw $vf8, $vf9\n"
++                     "vsub.zw $vf4, $vf4, $vf4\n"
++                     "vaddx.y $vf6, $vf5, $vf4x\n"
++                     "vaddy.x $vf6, $vf5, $vf4y\n"
++                     "vsubx.x $vf7, $vf5, $vf4x\n"
++                     "vaddy.y $vf7, $vf5, $vf4y\n"
++                     "sqc2 $vf6, 0(%0)\n"
++                     "sqc2 $vf7, 16(%0)\n"
++                     "sqc2 $vf8, 32(%0)\n"
++                     "sqc2 $vf9, 48(%0)" : : "r"(out), "f"(angle) : "$6", "$7", "$8", "$9", "$f0");
++}
+ 
+-INCLUDE_ASM(capVu0UnitRotMatrixY__FPA3_ff);
++void capVu0UnitRotMatrixX(f32 (*out)[4], f32 angle)
++{
++    __asm__ volatile("mtc1 $0, $f0\n"
++                     "c.lt.s %1, $f0\n"
++                     "li.s $f0, 1.57079637\n"
++                     "bc1f 1f\n"
++                     "add.s %1, $f0, %1\n"
++                     "addiu $7, $0, 1\n"
++                     "j capVu0UnitRotMatrixX_calc\n"
++                     "1:\n"
++                     "sub.s %1, $f0, %1\n"
++                     "daddu $7, $0, $0\n"
++                     "capVu0UnitRotMatrixX_calc:\n"
++                     "mfc1 $8, %1\n"
++                     "qmtc2 $8, $vf6\n"
++                     "daddu $6, $31, $0\n"
++                     "jal capVu0ecossin\n"
++                     "daddu $31, $6, $0\n"
++                     "vmove.xyzw $vf6, $vf5\n"
++                     "vmove.xyzw $vf7, $vf5\n"
++                     "vmove.xyzw $vf8, $vf5\n"
++                     "vmove.xyzw $vf9, $vf5\n"
++                     "vaddw.x $vf6, $vf5, $vf0w\n"
++                     "vaddw.w $vf9, $vf5, $vf0w\n"
++                     "vsub.zw $vf4, $vf4, $vf4\n"
++                     "vaddx.z $vf7, $vf5, $vf4x\n"
++                     "vaddy.y $vf7, $vf5, $vf4y\n"
++                     "vsubx.y $vf8, $vf5, $vf4x\n"
++                     "vaddy.z $vf8, $vf5, $vf4y\n"
++                     "sqc2 $vf6, 0(%0)\n"
++                     "sqc2 $vf7, 16(%0)\n"
++                     "sqc2 $vf8, 32(%0)\n"
++                     "sqc2 $vf9, 48(%0)" : : "r"(out), "f"(angle) : "$6", "$7", "$8", "$9", "$f0");
++}
+ 
+-INCLUDE_ASM(func_0012A850);
++void capVu0UnitRotMatrixY(f32 (*out)[4], f32 angle)
++{
++    __asm__ volatile("mtc1 $0, $f0\n"
++                     "c.lt.s %1, $f0\n"
++                     "li.s $f0, 1.57079637\n"
++                     "bc1f 1f\n"
++                     "add.s %1, $f0, %1\n"
++                     "addiu $7, $0, 1\n"
++                     "j capVu0UnitRotMatrixY_calc\n"
++                     "1:\n"
++                     "sub.s %1, $f0, %1\n"
++                     "daddu $7, $0, $0\n"
++                     "capVu0UnitRotMatrixY_calc:\n"
++                     "mfc1 $8, %1\n"
++                     "qmtc2 $8, $vf6\n"
++                     "daddu $6, $31, $0\n"
++                     "jal capVu0ecossin\n"
++                     "daddu $31, $6, $0\n"
++                     "vmove.xyzw $vf6, $vf5\n"
++                     "vmove.xyzw $vf7, $vf5\n"
++                     "vmove.xyzw $vf8, $vf5\n"
++                     "vmove.xyzw $vf9, $vf5\n"
++                     "vaddw.y $vf7, $vf5, $vf0w\n"
++                     "vaddw.w $vf9, $vf5, $vf0w\n"
++                     "vsub.zw $vf4, $vf4, $vf4\n"
++                     "vsubx.z $vf6, $vf5, $vf4x\n"
++                     "vaddy.x $vf6, $vf5, $vf4y\n"
++                     "vaddx.x $vf8, $vf5, $vf4x\n"
++                     "vaddy.z $vf8, $vf5, $vf4y\n"
++                     "sqc2 $vf6, 0(%0)\n"
++                     "sqc2 $vf7, 16(%0)\n"
++                     "sqc2 $vf8, 32(%0)\n"
++                     "sqc2 $vf9, 48(%0)" : : "r"(out), "f"(angle) : "$6", "$7", "$8", "$9", "$f0");
++}
+ 
+ f32 capVu0SquareMag(f32 *v)
+ {
+@@ -150,3 +856,5 @@ void capVu0MakeScaleMatrix(f32 (*out)[4], f32 *scale)
+     out[1][1] = scale[1];
+     out[2][2] = scale[2];
+ }
++
++f32 ecossinTbl[4] __attribute__((aligned(16))) = { 2.601887e-06f, -0.00019807414f, 0.0083330255f, -0.16666657f };
+diff --git a/src/main.cpp b/src/main.cpp
+index a9525ec..f6cbe03 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -1,3 +1,8 @@
++#include "cObj.h"
++#include "cScrSet.h"
++#include "AtariCtrl.h"
++#include "cEmCtrl.h"
++#include "TxtReader2.h"
+ #include "main.h"
+ #include "cADX.h"
+ #include "cDLLManager.h"
+@@ -23,13 +28,14 @@
+ #include "libgraph.h"
+ #include "libgs.h"
+ #include "main_sub.h"
++#include "include_asm.h"
+ #include "multitask.h"
+ #include "otw.h"
+ #include "pad.h"
+ #include "ps2.h"
+ #include "stdio.h"
+ #include "sub.h"
+-#include "include_asm.h"
++#include "eectrl.h"
+ 
+ #define SOURCE_FILE "D:/muhon/prog/main.cpp"
+ 
+@@ -96,7 +102,24 @@ int main()
+     }
+ }
+ 
+-INCLUDE_ASM(Main_Get_Vsync__Fi);
++INCLUDE_DATA
++
++static void Main_loading_vsync();
++static volatile int gsCsr;
++
++/* The handler of the vertical blank. */
++int Main_Get_Vsync(int cause)
++{
++    VSync_flg++;
++    Sys.vsyncCount++;
++    Adx.vsyncIntrFunc();
++    gsCsr = *GS_CSR;
++    Sys.oddField = !((gsCsr >> 13) & 1);
++    if (Flg_ck(Sys.sysFlag, SYS_LOADING))
++        Main_loading_vsync();
++    ExitHandler();
++    return 1;
++}
+ 
+ /* While something is loaded the vertical blank itself shows the picture for it. */
+ static void Main_loading_vsync()
+@@ -119,8 +142,12 @@ static void Main_loading_vsync()
+     Sys.bufferNo = 0;
+ }
+ 
+-INCLUDE_ASM(func_001F8E18);
+-extern "C" int func_001F8E18(int cause);
++extern "C" int func_001F8E18(int cause)
++{
++    HSyncFlag = 1;
++    ExitHandler();
++    return 0;
++}
+ 
+ static void Main_init(SYSTEM_WORK *sys)
+ {
+diff --git a/src/main_sub.cpp b/src/main_sub.cpp
+index c6547c5..f27f957 100644
+--- a/src/main_sub.cpp
++++ b/src/main_sub.cpp
+@@ -5,7 +5,8 @@
+ #include "libc.h"
+ #include "libgraph.h"
+ #include "libgs.h"
+-#include "include_asm.h"
++#include "eectrl.h"
++#include "eeregs.h"
+ 
+ #define SOURCE_FILE "D:/muhon/prog/main_sub.cpp"
+ 
+@@ -15,9 +16,19 @@ enum
+     NLOOP_CLEAR = 22
+ };
+ 
+-INCLUDE_ASM(SetSpadStack__Fv);
++void *pStack_bak;
+ 
+-INCLUDE_ASM(ResetSpadStack__Fv);
++void SetSpadStack()
++{
++    Flg_on(Sys.sysFlag, SYS_SCRATCH);
++    changeStack(&pStack_bak, (void *)(SCRATCHPAD + 0x3FF0));
++}
++
++void ResetSpadStack()
++{
++    Flg_off(Sys.sysFlag, SYS_SCRATCH);
++    restoreStack(pStack_bak);
++}
+ 
+ void Set_bg_mode(u32 on, u8 r, u8 g, u8 b)
+ {
+diff --git a/tools/image.py b/tools/image.py
+index 049fe93..2f8976f 100644
+--- a/tools/image.py
++++ b/tools/image.py
+@@ -603,7 +603,7 @@ class Image:
+                 how[s.addr] = 'sym'
+         for a, r in self.reloc_at.items():
+             # every forward j is a tail call too: GCC uses b inside a function (checked on all of main)
+-            if r[0] == 2 and isinstance(r[1], int) and lo <= r[1] < hi and (self.word(a) >> 26 == 3 or r[1] > a):
++            if r[0] == 2 and isinstance(r[1], int) and lo <= r[1] < hi and (self.word(a) >> 26 == 3 or r[1] > a and (self.word(r[1] - 8) == JR_RA or self.word(r[1] - 4) == 0)):
+                 how.setdefault(r[1], 'jal')
+         if not main:
+             how.setdefault(self.header['prologue'], 'ptr')
