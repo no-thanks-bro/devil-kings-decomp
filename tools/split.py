@@ -171,7 +171,7 @@ def write_sndata(m, path):
             names[p] = s
             out.append('.Ln%d: .asciz "%s"' % (i, s))
             a += len(s) + 1
-    out += ['    .balign 4', '', 'sn_imports:']         # DK: relocations against symbols of the modules
+    out += ['    .balign 4', '', 'sn_imports:']         # relocations against symbols of the modules
     out += ['    .word 0x%X' % word(x) for x in range((a + 3) & ~3, tab, 4)]
     out += ['', 'sn_symbols:']
     for i in range(n):

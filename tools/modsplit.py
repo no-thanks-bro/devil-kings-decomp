@@ -230,7 +230,7 @@ def borders(m):
     z = end
     while d[z - 1] == 0:
         z -= 1
-    z = max([z] + [a + 4 for a in m.reloc_at if a < end])   # DK: a table of imported addresses is all zeros
+    z = max([z] + [a + 4 for a in m.reloc_at if a < end])   # a table of imported addresses is all zeros
     if ex:
         out['.gcc_except_table'] = min(ex)
     out['.sbss'] = up(z)
