@@ -1311,7 +1311,14 @@ f32 cPl::calcAttackPower(u8 *attr)
 
 INCLUDE_ASM(calcAttackPowerSub__3cPlPUcQ23cPl12CPL_ATK_TYPEi);
 
-INCLUDE_ASM(plSeReq3D__3cPlUcUiPf);
+void cPl::plSeReq3D(u8 bank, u32 no, f32 *p)
+{
+    u32 seNo = no;
+    int bankNo = get_plSeBankNo(bank);
+    if (check_EmPl())
+        seNo = change_plEmSeCode(bank, no);
+    SndSE.seReq3D(bankNo, seNo, p, 0, 0, 0, 0);
+}
 
 void cPl::plSeReq2D(u8 bank, u32 no, int kind, f32 *p)
 {
@@ -1386,7 +1393,8 @@ int cPl::change_plEmSeCode(u8 bank, u32 no)
     if (ryuha != RYUHA_NONE) {
         u32 ofs = ryuha * 20;
         seNo += 100;
-        seNo = ofs += seNo;
+        ofs += seNo;
+        seNo = ofs;
     }
     return seNo;
 }
