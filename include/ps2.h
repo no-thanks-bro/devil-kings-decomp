@@ -1,0 +1,14 @@
+#ifndef PS2_H
+#define PS2_H
+
+#include "pad.h"
+
+class classPS2
+{
+public:
+    classPAD_WORK pad; /* 0x000 */
+};
+
+extern classPS2 c_ps2;
+
+#endif

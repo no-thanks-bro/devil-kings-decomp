@@ -256,20 +256,19 @@ def inline(e, unit, partial):
     return out
 
 
-def check_tables(e, unit, addr_name, read):
-    """A virtual table must be the game's: size and entries. addr_name(address of a word) -> the name in it, or None"""
+def check_tables(e, unit):
+    """A virtual table must be the game's: size and entries."""
     for i, n in enumerate(e.name):
         if not n.startswith('.gnu.linkonce.d.') or e.sh[i][1] != 1:
             continue
-        n = n[16:]
+        n, body = n[16:], e.body[i]
         at, size = unit['tables'][n]
         ours = {off: e.sym_name(e.syms[info >> 8]) for off, info in e.rels.get(i, [])}
-        if len(e.body[i]) > size:
-            raise Error('%s has %d entries, %d in the game' % (n, len(e.body[i]) // 8 - 1, size // 8 - 1))
-        for off in range(4, size, 8):
-            want = addr_name(at + off)
-            if off + 4 > len(e.body[i]) and want or off + 4 <= len(e.body[i]) and ours.get(off) != want:
-                raise Error('%s: entry %d is %s in the game, %s in the source' % (n, off // 8, want, ours.get(off)))
+        for off in range(4, max(size, len(body)), 8):
+            want = unit['entry'](at + off) if off < size else set()
+            if ours.get(off) not in (want or {None}):
+                raise Error('%s: entry %d is %s in the game, %s in the source' % (
+                    n, off // 8, ' '.join(sorted(want)) or 'nothing', ours.get(off, 'nothing')))
 
 
 def same(e, f, read, module):
@@ -375,7 +374,7 @@ def fit(data, unit, bytes_of, partial, module=None):
             e.rename(s, want[0])
     plain = ordinary(e, unit, module)
     own = inline(e, unit, partial)
-    check_tables(e, unit, unit['entry'], read)
+    check_tables(e, unit)
     if not partial:
         if any(f.stub for f in plain):
             raise Error('INCLUDE_ASM in a file that is built as complete')
