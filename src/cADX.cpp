@@ -185,11 +185,15 @@ void cADX::initAdxtWork(ADXT_CHANNEL channel)
     stream[channel].fadeRate = 100.0f;
 }
 
+/* GUESS: the name. */
+static inline void setLoaded(cADX *adx, cADX::AFS_PAT_ID id, u8 on)
+{
+    adx->afs[id].loaded = on;
+}
+
 void cADX::loadPartition(AFS_PAT_ID id)
 {
-    /* FAKE: a variable for a plain 1; it only gives the 1 the width of the numbers of the switch */
-    int on = 1;
-    afs[id].loaded = on;
+    setLoaded(this, id, 1);
     switch (id) {
     case AFS_LINK_DATA:
         afs[AFS_LINK_DATA].fileNum = LINK_DATA_FILE_NUM;

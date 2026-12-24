@@ -1471,8 +1471,8 @@ void cEmCtrl::Em_array_init()
 
 static inline int isYarareFree(cYarare *work)
 {
-    /* FAKE: the bit is turned round and then taken out, where (flag & YARARE_USED) says the same */
-    if (((work->flag ^ cYarare::YARARE_USED) & cYarare::YARARE_USED) == 0)
+    int isFree = !(work->flag & cYarare::YARARE_USED);
+    if (!isFree)
         return 0;
     return 1;
 }

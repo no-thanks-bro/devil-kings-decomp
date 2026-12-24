@@ -349,7 +349,7 @@ int cScrSet::scrSetModel_DataOld(u16 roomNo)
                 }
                 setArray(mdl);
             } else {
-                setArray(mdl); /* FAKE: the same call in both arms, where one behind them would do */
+                setArray(mdl);
             }
         } else {
             setArray(mdl);

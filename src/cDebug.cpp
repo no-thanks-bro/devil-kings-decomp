@@ -145,7 +145,7 @@ char *cDebug::ftoa(f32 value, char *fill, int width, int digits)
     }
     for (; i < fillNum; i++) {
         if (i >= FTOA_SIZE)
-            goto end; /* FAKE: the jumps to one end, `return text;` at each place gives other registers */
+            goto end;
         text[i] = *fill;
     }
     int j;

@@ -1884,10 +1884,14 @@ void cPl::setSpComboLight(u8 dark, int time)
         add[2] = 0.25f;
         add[3] = 0.0f;
         WorldLight.GetInitAmbScr(init);
-        /* FAKE: nobody reads it; that something was tested here is certain, what it was is not known */
-        u8 cnt = 0;
-        if (id == 7)
-            cnt++;
+        /* the players of the switch above; here none of them has a value of its own */
+        switch (id) {
+        case 0:
+        case 10:
+            break;
+        case 7:
+            break;
+        }
         capVu0AddVectorXYZ(col, init, add);
     }
     WorldLight.SetAmbScr(col, time);

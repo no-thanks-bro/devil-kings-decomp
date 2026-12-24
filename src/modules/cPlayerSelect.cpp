@@ -1103,7 +1103,7 @@ int cPlayerSelect::PickupPadData()
         return SCE_PADLleft;
     if (repeatPad & SCE_PADLright)
         return SCE_PADLright;
-    /* FAKE: no return for "none"; the last test is a branch, not a conditional move */
+    /* no return for "none" */
 }
 
 /* Moves the parts of the list and makes a new one of those that go on. */
