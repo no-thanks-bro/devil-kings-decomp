@@ -60,6 +60,7 @@ public:
     void unitNaviMatpMove();
     void set_EmInfo_KeyFlag(EM_INFO *info, u8 flag, u8 on);
     void setKyoukouAll(s16 kind, int time);
+    void endKyoukouAll(s16 kind);
     void send_Msg_Sp(u16 no, u16 speakerNo);
     void send_Msg_So(u16 no);
     void setNaviMapEffect(u8 unitNo, u8 effect);

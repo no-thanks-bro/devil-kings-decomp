@@ -181,7 +181,8 @@ struct SYSTEM_WORK
     u32 bufferNo;            /* 0x0AC: the picture that is drawn now, 0 or 1 */
     u8 field_0x0B0[4];
     u32 oddField;            /* 0x0B4: which half of the picture the screen shows */
-    u8 field_0x0B8[0x58C];
+    u32 gameFrame;           /* 0x0B8: GUESS: counts on, but not in a pause */
+    u8 field_0x0BC[0x588];
     u16 scratchNo;           /* 0x644: the half of the scratchpad that DrawOt fills next */
     u8 field_0x646[0x506];
     u32 mojiOt[2];           /* 0xB4C: the chains of the text for the developers, 1 is in front */
@@ -201,5 +202,6 @@ inline u32 Flg_ck(u32 *flag, u32 no) { return flag[no >> 5] & (0x80000000 >> (no
 
 /* 0, 0, 0, 1 */
 extern VEC unitVec;
+extern MTX unitMat;
 
 #endif

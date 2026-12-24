@@ -11,15 +11,27 @@ typedef f32 MTX[4][4] __attribute__((aligned(16)));
 
 /* Copies all four at once. */
 #define copyVec(to, from) (*(u128 *)(to) = *(const u128 *)(from))
+/* The same for a matrix. */
+#define copyMtx(to, from)           \
+    {                               \
+        copyVec((to)[0], (from)[0]); \
+        copyVec((to)[1], (from)[1]); \
+        copyVec((to)[2], (from)[2]); \
+        copyVec((to)[3], (from)[3]); \
+    }
 
 /* Sony's library for the vector unit */
 extern "C" {
+void sceVu0AddVector(f32 *out, f32 *a, f32 *b);
 void sceVu0ApplyMatrix(f32 *out, f32 *m, f32 *v);
 void sceVu0Normalize(f32 *out, f32 *v);
 void sceVu0SubVector(f32 *out, f32 *a, f32 *b);
 void sceVu0OuterProduct(f32 *out, f32 *a, f32 *b);
 f32 sceVu0InnerProduct(f32 *a, f32 *b);
 void sceVu0InversMatrix(f32 (*out)[4], f32 (*m)[4]);
+void sceVu0UnitMatrix(f32 (*out)[4]);
+void sceVu0RotMatrixY(f32 (*out)[4], f32 (*m)[4], f32 angle);
+void sceVu0RotMatrixZ(f32 (*out)[4], f32 (*m)[4], f32 angle);
 }
 
 #endif

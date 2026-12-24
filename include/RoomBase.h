@@ -218,7 +218,7 @@ public:
     u32 get_EventNum() { return allEventNum; }
     u8 get_BossDieEvtFlag() { return bossDieStep; }
 
-private:
+protected:
     /* All of these follow the lists that a room gives in r_Initialize. */
     struct GENERATER
     {

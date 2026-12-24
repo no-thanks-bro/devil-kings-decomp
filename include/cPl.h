@@ -10,13 +10,21 @@ enum PL_ID
     PL_ID_MAX = 16
 };
 
+/* cPl::plStatus */
+enum PL_STATUS
+{
+    PL_STATUS_RYUHA = 0x8000,
+    PL_STATUS_SP_COMBO = 0x10000 /* GUESS */
+};
+
 /* The player. */
 class cPl : public cEnemyHuman
 {
 public:
     void plCameraReq(u32 no, u8 kind);
 
-    u8 field_0x7b0[0x8];
+    u32 plStatus;       /* 0x7B0: PL_STATUS */
+    u8 field_0x7b4[0x4];
     u32 plFlag;         /* 0x7B8 */
     u8 field_0x7bc[0xD7C];
     u32 emDieCounter;   /* 0x1538: how many enemies the player has beaten */
