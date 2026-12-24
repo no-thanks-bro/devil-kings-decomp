@@ -64,7 +64,7 @@ for `grep` when something does not match: never read it through.
 14. A vector aligned to 16 bytes against a plain one; struct copies; `const` initialisers.
 15. `nop; nop; div.s` in the middle of a block: look at where a statement begins.
 
-Never: change an expected hash or a check, claim a match the tool did not print, put assembly into C,
+Never: change an expected hash or a check, claim a match the tool did not print, put assembly into C (but for a helper that your part allows by name),
 write a word about our process into code or comments, look for an existing decompilation of this or another
 Capcom game, search the web for names of the game.
 
