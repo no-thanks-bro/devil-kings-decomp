@@ -312,6 +312,7 @@ extern s8 WS_SelectTechCursorData[];   /* the technique beside each one */
 extern u32 WS_MenuLetterData00[];      /* what the menus say about their rows */
 extern u32 WS_MenuLetterData01[];
 extern u32 ws_opening_movie_data[];
+extern u32 WeaponAttrData[][6];             /* a text for each weapon of each character, 0 = none */
 extern u16 convert_item_no[];          /* the number of an item in a battle */
 extern SS_XY ITEM_EquipmentIcon_PosData[];
 extern SS_XY EquipmentIcon_PosData[];

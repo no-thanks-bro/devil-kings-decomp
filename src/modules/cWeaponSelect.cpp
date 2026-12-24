@@ -34,6 +34,7 @@ enum
     MSG_EQUIP_TECH = 1,
     MSG_EQUIP_WEAPON,
     MSG_EQUIP_ITEM,
+    MSG_EQUIPPED, /* GUESS */
     MSG_MENU_EQUIP = 5,
     MSG_NO_ITEM = 0x14,
     MSG_NO_TECH = 0x1E,
@@ -43,6 +44,8 @@ enum
     MSG_WEAPON_NAME = 0xC8,
     MSG_TECH_NAME = 0x190,
     MSG_WEAPON_EXPLAIN = 0x258,
+    MSG_STAGE = 0x2BC, /* the names of the stages, twice */
+    MSG_STAGE_2 = 0x2D0,
     MSG_ITEM_EXPLAIN = 0x320,
     MSG_TECH_EXPLAIN = 0x384
 };
@@ -2751,7 +2754,61 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
 
 INCLUDE_ASM(ss_w_prog_type09__13cWeaponSelectP4SSWk);
 
-INCLUDE_ASM(ss_w_prog_type10__13cWeaponSelectP4SSWk);
+/* One of the items that the character has on. */
+void cWeaponSelect::ss_w_prog_type10(SSWk *wk)
+{
+    static u32 texNo;
+    VEC uv;
+    f32 w, h;
+    u8 item;
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->request = 1;
+        wk->disp = 1;
+        wk->action = SS_ITEM_SET;
+        break;
+    case 1:
+        if (wk->request) {
+            wk->request = 0;
+            switch (wk->action) {
+            case SS_ON:
+                break;
+            case SS_OFF:
+off:
+                wk->step = 0;
+                wk->disp = 0;
+                wk->action = SS_OFF;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+                break;
+            case SS_ITEM_SET:
+                wk->action = SS_OFF;
+                item = Game.data.player[Game.selectPlayerNo].item[wk->kind];
+                if (item == ITEM_EMPTY)
+                    goto off; /* FAKE: the same as without a picture, and there only once */
+                texNo = ws_ItemTexData[item / 4];
+                item %= 4;
+                ss_w_get_UV(wk, uv);
+                h = uv[3] - uv[1];
+                w = uv[2] - uv[0];
+                uv[0] = WS_type10_ItemUVData[item][0] * w;
+                uv[1] = WS_type10_ItemUVData[item][1] * h;
+                uv[2] = uv[0] + w;
+                uv[3] = uv[1] + h;
+                ss_w_set_UV(wk, uv);
+                poly4FT[wk->polyNo]->SetVramInfo(texNo);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+                break;
+            }
+        }
+        break;
+    }
+}
 
 /* The mark on the bar beside the list of the items. */
 void cWeaponSelect::ss_w_prog_type11(SSWk *wk)
@@ -2900,7 +2957,74 @@ void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
     }
 }
 
-INCLUDE_ASM(ss_w_prog_type52__13cWeaponSelectP4SSWk);
+void cWeaponSelect::ss_w_prog_type52(SSWk *wk)
+{
+    VEC rgba;
+    u32 msgNo;
+    SSLetterData *data;
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->disp = 1;
+        /* fall through */
+    case 1:
+        if (wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+            break;
+        }
+        switch (wk->kind) {
+        case 0:
+            data = &ws_letter_pos_data[wk->dataNo];
+            msgNo = Game.selectPlayerNo * PL_WEAPON_MAX + MSG_WEAPON_EXPLAIN + Game.data.player[Game.selectPlayerNo].wepNo;
+            break;
+        case 1:
+            msgNo = Game.selectRoom + MSG_STAGE;
+            if (msgNo == MSG_STAGE + 16 || msgNo == MSG_STAGE + 7)
+                data = &ws_letter_pos_data[wk->dataNo + 2];
+            else
+                data = &ws_letter_pos_data[wk->dataNo];
+            break;
+        case 2:
+            msgNo = Game.selectRoom + MSG_STAGE_2;
+            if (msgNo == MSG_STAGE_2 + 16 || msgNo == MSG_STAGE_2 + 11)
+                data = &ws_letter_pos_data[wk->dataNo + 2];
+            else
+                data = &ws_letter_pos_data[wk->dataNo];
+            break;
+        case 19:
+        case 20:
+        case 21:
+        case 22:
+        case 23:
+            data = &ws_letter_pos_data[wk->kind];
+            msgNo = MSG_EQUIPPED;
+            break;
+        case 24:
+        case 25:
+        case 26:
+        case 27:
+        case 28:
+        case 29:
+            data = &ws_letter_pos_data[wk->kind];
+            msgNo = WeaponAttrData[Game.selectPlayerNo][(u8)(wk->kind - 24)];
+            if (msgNo == 0)
+                return;
+            break;
+        }
+        rgba = ws_letter_color_data[data->color];
+        if ((wk->flag & SS_FLAG_DARK) && msg[0].fade.isOn)
+            rgba[3] = msg[0].fade.alpha;
+        msgManager.drawMsgID(msgNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, 0x20, 0,
+                             0xFFFF);
+        break;
+    }
+}
 
 /* A name that gets bright. */
 void cWeaponSelect::ss_w_prog_type53(SSWk *wk)
@@ -2983,7 +3107,78 @@ int cWeaponSelect::move_XY(SSWk *wk)
     return rest;
 }
 
-INCLUDE_ASM(ss_auto_repeat__13cWeaponSelect);
+enum
+{
+    PAD_ARROWS = SCE_PADLup | SCE_PADLright | SCE_PADLdown | SCE_PADLleft
+};
+
+/* The buttons, with those that are held again and again. While the screen is dark only one works. */
+void cWeaponSelect::ss_auto_repeat()
+{
+    enum
+    {
+        STICK_MIN = 100,
+        TIME_FIRST = 40,
+        TIME_NEXT = 8
+    };
+    u32 on = 0;
+    u32 stick = 0;
+
+    pad = Sys.pad[PAD_1];
+    switch (pauseAction) {
+    case SS_PAUSE_DARK:
+    case SS_PAUSE_BRIGHT_NO_PAD:
+        pad.trg = 0;
+        pad.on = 0;
+        padRepeat = 0;
+        return;
+    default:
+        if ((pad.trg & SCE_PADRup) || (pad.trg & SCE_PADRright) || (pad.trg & SCE_PADRdown) || (pad.trg & SCE_PADRleft))
+            pad.trg = SCE_PADRright;
+        padRepeat = pad.trg = pad.trg & SCE_PADRright;
+        return;
+    case SS_PAUSE_NONE:
+        if (Sys.pad[PAD_1].leftY > STICK_MIN) {
+            stick = SCE_PADLup;
+            on = SCE_PADLup;
+        } else if (Sys.pad[PAD_1].leftY < -STICK_MIN) {
+            stick = SCE_PADLdown;
+            on = SCE_PADLdown;
+        }
+        if (Sys.pad[PAD_1].leftX > STICK_MIN) {
+            stick = SCE_PADLright;
+            on = SCE_PADLright;
+        } else if (Sys.pad[PAD_1].leftX < -STICK_MIN) {
+            stick = SCE_PADLleft;
+            on = SCE_PADLleft;
+        }
+        on |= pad.on & PAD_ARROWS;
+        if (!(on & PAD_ARROWS)) {
+            padRepeatTimer = 0;
+            padRepeat = pad.trg;
+            padRepeatStep = 0;
+        } else {
+            switch (padRepeatStep) {
+            case 0:
+                padRepeatStep++;
+                padRepeatTimer = TIME_FIRST;
+                padRepeat = on;
+                break;
+            case 1:
+                padRepeatTimer--;
+                if (padRepeatTimer <= 0) {
+                    padRepeatTimer = TIME_NEXT;
+                    padRepeat = stick;
+                    padRepeat |= pad.on;
+                } else {
+                    padRepeat = pad.trg;
+                }
+                break;
+            }
+        }
+        break;
+    }
+}
 
 int cWeaponSelect::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
 {
