@@ -61,9 +61,8 @@ What a part leaves behind: the header of each of its classes complete, with real
 | C7 (lane 6: second half, from `__19cCockpit_ExpCounter` on) | CockpitParts_Counter (31,100; 17,500 done), `process/leads/cCockpit.md` |
 | C10 (lane 5) | CockpitParts_Map, CockpitParts_Pause (25,400) |
 | D3 (lane 9) | cEm20, cEm17 (23,000) |
-| D4 (lane 8) | cEm18, cEm24 (18,500; from cEmBase alone) |
-| D5 (lane 8, after D4) | cEm26 (8,500) |
-| D7 | cTobiBase, cTobiCtrl (36,400; two parts) |
+| D5 (lane 9, after D3) | cEm26 (8,500) |
+| D7 (lane 8) | cTobiBase, then cTobiCtrl (36,400; two parts); with it the constructor of `TOBI_ATTACK_DATA`: parked `bomb_atk_set__5cEm24` (1,788 bytes, 75.6%) and the FAKE in `em06_r1_move_fly_atk` hang on it |
 | P | players, each with his weapons cPlWepNN.. and cEPlNN, both modules identical; `process/leads/players.md`; all `decomp-wall`; next in line for every free lane |
 | P1 (lane 11) | cPl16, 20, 19, 17, 18 (near-copies; cPlWep1600 is one file for ten modules) |
 | P2 (lane 7) | cPl09, then its sister cPl15 (40,500; two agents if needed, one after the other) |
