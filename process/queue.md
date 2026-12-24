@@ -12,9 +12,9 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 | --- | --- | --- | --- |
 | F6 | lane 2 | - | all headers from the names; the shared base classes and constants |
 | F7 | open | F6 | pilot: one `cPl` module with its `cEPl` sister |
-| F8 | lane 1 | - | the sound library in C: the first files of main |
 | F9 | lane 4 | - | the small system files of main |
 | F10 | lane 3 | - | `RoomBase` and `r012`: the first class tree with virtual functions |
+| F11 | lane 1 | - | `permute.py`; memory, memory card, files, movies, controller library |
 
 ### Part F6: headers and the shared base
 `tools/headers.py`: one header per unit from the names, the virtual tables and `classes.py`. Then by hand what everybody needs first: vector and
@@ -26,12 +26,6 @@ flags and kinds as `enum`. Start with the shared types by hand (they need no fil
 ### Part F7: pilot of a player
 `cPl00` and `cEPl00` from one source (`src/modules/`), with the base class's header from part F6. Write the pattern into the guide.
 
-### Part F8: the sound library in C
-`cse_`, `CseDmc`, `eflSifRpc`, `eflSpuMap`, `mlMemMap`, `mlPhd`, `mlRpcQueue`, `mlSys`, `mlSe`, `mlTsb`, `PhdMerge` (about 13 KB), then `Cse` (C++). Our
-*Resident Evil 4* (`../archive/resident-evil-4`, read only) has a near version of this library: take its source as the draft, the
-game's code decides. The borders between these files are partly guesses (`process/notes/units.md`): correct them in `config/units.csv` where the code shows better.
-Done: the files are complete in the build, with their data; what was missing for a C file in main is told to lane 3 or mended.
-
 ### Part F9: the small system files of main
 Files that do not need the game's class tree: `eprintf`, `multitask`, `hdd`, `kdebug`, `keybord`, `keybord_sys`, `mouse`, `mouse_sys`, `pad`, `libgs`, `ot`, `otw`, `trans`,
 `move`, `YsClip` (about 27 KB). `tools/compiler_samples/task.cpp` has matching functions of `multitask`: take them over. `scheduler_main` is open (`process/leads/headers.md`).
@@ -41,6 +35,11 @@ Match with `try.py` in `src/`; land as soon as C++ in main's build works (lane 3
 `r012` (begun, `src/modules/r012.cpp`), then `RoomBase` in main (18,960 bytes, 92 functions): the class every room derives from, with real names for its members, so
 that the other 18 rooms can start from it. Samples that match: `tools/compiler_samples/RoomBase.cpp`. Write the pattern of a room into `process/leads/rooms.md`, short.
 `r00f` is the nearest sister of `r012` (`tools/sisters.py`). Done: both files landed, functions that do not match parked.
+
+### Part F11: memory, memory card and loading
+First mend `tools/permute.py`: it fails on C files (KeyError 'cc1plus', seen with `src/emlRpcQueue.c`) and with comments inside a function
+("parse error before /", seen with `src/PhdMerge.cpp`); a check for both in `tools/selftest.py`. Then the units `cMemory`, `mc`, `caplib`, `cMovie`, `cReplay`, `cVram`, `cADX` (about
+35 KB), the smallest first. Our *Resident Evil 4* has a `mc.cpp` too; look whether it is near. Done: every file landed, functions that do not match parked.
 
 ## Gate before the mass work
 
