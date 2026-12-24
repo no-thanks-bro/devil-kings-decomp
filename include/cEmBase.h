@@ -275,7 +275,7 @@ public:
     s16 field_0x7b6;         /* 0x7B6 ? */
     f32 field_0x7b8;         /* 0x7B8 */
     int voiceNo;              /* 0x7BC: the first one of its voices, VOICE_NO_COMMON = those that all share */
-    int field_0x7c0;         /* 0x7C0 ? */
+    int voiceOfs;             /* 0x7C0: GUESS: always 0 */
     u8 shinobi_type;         /* 0x7C4 */
     u8 em2_flag;             /* 0x7C5 */
     u8 field_0x7c6[0x2];     /* 0x7C6 */

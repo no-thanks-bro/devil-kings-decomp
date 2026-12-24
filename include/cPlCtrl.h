@@ -27,6 +27,7 @@ enum PL_EQUIP
     PL_EQUIP_OWN_BGM = 32,    /* GUESS: a music of its own, the room does not change it */
     PL_EQUIP_TIME_LIMIT = 44, /* GUESS: a battle against the clock */
     PL_EQUIP_START_MSG = 47,  /* GUESS: a message at the start tells of it */
+    PL_EQUIP_CRITICAL = 48,   /* every blow can be a critical one */
     PL_EQUIP_GUARD_BREAK = 49 /* GUESS: the third blow at a guard breaks it */
 };
 
@@ -48,10 +49,10 @@ public:
     void plaeyr_param_load(cPl *);
     void plaeyr_cloth_data_load(cPl *);
     void initialize();
-    void PlEm_commonInit(cPl *);
+    void PlEm_commonInit(cPl *pl);
     void move();
     void release();
-    void loadExtWep(eEmId, u32, u32, u32);
+    void loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo);
     void LoadWeapon(eEmId, u32 *);
     void setTamaLoad(eEmId);
     int getPlPos();

@@ -59,13 +59,16 @@ enum EMBASE_FLG2
 /* What the file of the enemies says about each kind. */
 struct EM_EXT
 {
-    u8 field_0x00[0x8];
+    int hp;         /* 0x00 */
+    u8 field_0x04[0x4];
     f32 atkPower;   /* 0x08 */
     u8 field_0x0c[0x8];
     f32 defence;    /* 0x14 */
     f32 searchDist; /* 0x18: how far it sees */
     f32 battleDist; /* 0x1C: how near it goes in battle */
-    u8 field_0x20[0x10];
+    u8 field_0x20[0x4];
+    u8 atkFreq;     /* 0x24: GUESS: how often it attacks, 0 to 10 */
+    u8 field_0x25[0xB];
     int exp;        /* 0x30: what the player learns when he beats it */
 };
 

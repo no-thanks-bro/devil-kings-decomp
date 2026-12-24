@@ -21,10 +21,35 @@ struct _EM_UNIT_DATA
     u8 field_0x04[0x2];
     u16 groupNum;          /* 0x06: how many groups it has */
     s16 side;              /* 0x08: UNIT_SIDE */
-    u8 field_0x0a[0x2];
+    s16 noDisp;            /* 0x0A: it comes up later */
     u8 turnUnit[4];        /* 0x0C: units + 1 that can come over to the other side when its leader is beaten */
     int dieTime;           /* 0x10: seconds in the file, then frames; -1 = no limit */
     u8 field_0x14[0x38];
+};
+
+/* A group in this file; the groups of a unit follow it. */
+struct _EM_GROUP_DATA
+{
+    f32 pos[3];            /* 0x00 */
+    f32 angle;             /* 0x0C */
+    s16 groupId;           /* 0x10: which soldiers it has (Group_id_tbl) */
+    u16 formation;         /* 0x12: EmGroupSetType */
+    s8 umaOn[5];           /* 0x14: the member sits on a horse */
+    s16 nameId[5];         /* 0x1A: -1 = a soldier without a name */
+    u16 emflg;             /* 0x24: EM_FLAG of its members */
+    u32 emId[5];           /* 0x28: their own numbers in the room */
+    u8 itemTblNo[5];       /* 0x3C */
+    u8 priority[5];        /* 0x41 */
+    u32 umaEmId[5];        /* 0x48: emId of the horse */
+    u8 field_0x5c[0xC];
+};
+
+/* The file itself, up to its first unit. */
+struct EM_SET_DATA
+{
+    f32 plPos[3];          /* 0x00: where the player starts */
+    f32 plAngle;           /* 0x0C */
+    int unitNum;           /* 0x10 */
 };
 
 /* All groups of enemies and friends of a room, and the units (armies) they belong to. */
@@ -70,7 +95,7 @@ public:
         int hp;                /* 0x2C */
         u32 emId;              /* 0x30: its own number in the room */
         f32 angle;             /* 0x34 */
-        u8 field_0x38[0x4];
+        u32 umaEmId;           /* 0x38: emId of the horse it sits on, -1 = none */
         u32 offFrame;          /* 0x3C: GUESS: when its model was taken away */
         cEnemyHuman *em;       /* 0x40: NULL when it has no model */
     };
@@ -220,6 +245,8 @@ public:
     void setFever();
     int directGroupSet_Gene(EM_GROUP_INFO *group, SET_GENE_DATA *data);
     int directGroupSet_Pos(EM_GROUP_INFO *group, f32 *pos, s8 kind);
+    int ckNameTekiBusyou(int nameId);
+    void memCk();
     int ckSouDaiSyou(u32 unitNo);
     int ckBossLive(u32 unitNo);
     int defaultEnemyCk(u32 id, u32 side);
@@ -253,7 +280,6 @@ public:
     int Set_MaviUnit(u32 unitNo, u8 on);
     int ckMikataBusyou(int nameId);
     int ckTekiBusyou(int nameId);
-    int ckNameTekiBusyou(int nameId);
     void setArray(EM_GROUP_INFO *group, int blockNo);
     void delArray(EM_GROUP_INFO *group, int blockNo);
     EM_INFO *getEmGroup_Unique_em_id(u32 emId);
@@ -301,8 +327,8 @@ public:
     int field_0x008;     /* 0x008 */
     cBlock<EM_GROUP_INFO> block;    /* 0x00C: the groups that wait, by their place */
     cListCtrl<cEnemyHuman> stock[1]; /* 0x02C: soldiers without a group, to be used again */
-    cListCtrl<cEmWep> stockWep;     /* 0x03C: GUESS: the same for weapons */
-    int field_0x04c;     /* 0x04C */
+    cListCtrl<cEmWep> stockWep;     /* 0x03C: the same for weapons */
+    u32 emWepNum;        /* 0x04C: weapons of enemies in memory, with those in stockWep */
     int gameStart;       /* 0x050 */
     MOVE_UNIT moveUnit[MOVE_UNIT_MAX]; /* 0x054 */
     GENE_HOZON geneHozon[GENE_HOZON_MAX]; /* 0x0F4 */

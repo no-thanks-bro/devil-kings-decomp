@@ -16,7 +16,15 @@ class cEnemyHuman;
 
 enum eEmId
 {
+    /* The soldiers: EM_ID_ZAKO_NUM for each army; the first ones of them in the order of EM_TYPE */
+    EM_ID_ZAKO_TOP = 0x16,
+    EM_ID_ZAKO_NUM = 42,
+    /* The horses */
+    EM_ID_UMA00 = 0x255,
+    EM_ID_UMA01,
     EM_ID_PL_TOP = 0x257, /* the 22 characters that the player can be too */
+    EM_ID_PL_NUM = 22,
+    EM_ID_PL_LAST = EM_ID_PL_TOP + EM_ID_PL_NUM - 1,
     /* the first weapon of each character */
     EM_ID_WEP_PL00 = 0x26D,
     EM_ID_WEP_PL01 = 0x278,
@@ -107,6 +115,7 @@ enum eEmId
     EM_ID_WEP064,
     EM_ID_WEP065,
     EM_ID_EVENT_ARROW = 0x3BA, /* the arrow over the place where the event is */
+    EM_ID_NONE = 0x3DE,        /* GUESS: no weapon */
     EM_ID_MAX = 0x7fffffff
 };
 
@@ -127,6 +136,7 @@ enum EM_FLAG
     EMFLG_ON_MAT = 0x10000,        /* it sticks to something (cEnemyHuman::setOnMat) */
     EMFLG_EMPL = 0x40000,          /* one of the characters that the player can be too */
     EMFLG_EMPL_2 = 0x80000,        /* GUESS: the same on the other side */
+    EMFLG_UMA = 0x100000,          /* a horse (cEm35) */
     EMFLG_DROP_ITEM = 0x200000,    /* it leaves an item when it dies */
     EMFLG_NO_PIYO = 0x400000,      /* GUESS: cannot get dizzy */
     EMFLG_EVENT_WAIT = 0x1000000,  /* GUESS: its event is still to come */
@@ -324,10 +334,10 @@ public:
     }
 
     cYarare *yarare;          /* 0x540: where a blow can hit it, a list */
-    int field_0x544;          /* 0x544 */
-    int field_0x548;          /* 0x548 */
-    int field_0x54c;          /* 0x54C */
-    int field_0x550;          /* 0x550 */
+    int mdbNo;                /* 0x544: the numbers of its files: FILE_MDB_TOP... */
+    int t32No;                /* 0x548 */
+    int pkmNo;                /* 0x54C */
+    int pksNo;                /* 0x550 */
     u8 rno0;                  /* 0x554: what it does: the steps of its functions */
     u8 rno1;                  /* 0x555 */
     u8 rno2;                  /* 0x556 */

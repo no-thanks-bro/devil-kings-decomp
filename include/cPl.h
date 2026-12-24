@@ -32,7 +32,8 @@ enum PL_FLAG
 {
     PLFLG_SP_COMBO = 0x1, /* GUESS */
     PLFLG_UMA = 0x80, /* GUESS: sits on a horse */
-    PLFLG_EXP_ADD = 0x4000 /* GUESS: gets more experience */
+    PLFLG_EXP_ADD = 0x4000, /* GUESS: gets more experience */
+    PLFLG_NO_UMA = 0x40000 /* GUESS: cannot get on a horse now */
 };
 
 /* What a player starts with. */
@@ -101,7 +102,8 @@ public:
     enum
     {
         RYUHA_MAX = 2,
-        RYUHA_NONE = 0xFF
+        RYUHA_NONE = 0xFF,
+        WEP_MAX = 10
     };
 
     enum CPL_JNT_TBL
@@ -588,7 +590,7 @@ public:
     f32 field_0xc78;               /* 0xC78 */
     f32 field_0xc7c;               /* 0xC7C */
     int field_0xc80;               /* 0xC80 ? */
-    cObj *wep[10];                 /* 0xC84: the weapons it holds */
+    cObj *wep[WEP_MAX];            /* 0xC84: the weapons it holds */
     u8 ryuhaNo[RYUHA_MAX];         /* 0xCAC: the two styles it can use, RYUHA_NONE = none */
     s8 ryuhaSel;                   /* 0xCAE: which of them is chosen */
     u8 ryuhaNum;                   /* 0xCAF */

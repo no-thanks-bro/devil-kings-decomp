@@ -24,7 +24,7 @@ extern int kaihi_tbl[6]; /* 0x2AD8A0 ? */
 extern u8 kaihi_rand_tbl[0x10]; /* 0x2AD8B8 ? */
 extern u8 kaihi_rate_tbl[0x10]; /* 0x2AD8C8 ? */
 extern u8 fly_kaihi_rate_tbl[0x10]; /* 0x2AD8D8 ? */
-extern u8 PlSelWepTbl[0x210]; /* 0x2AD8E8 ? */
+extern u16 PlSelWepTbl[22][6][2]; /* 0x2AD8E8: the files of each weapon of a character: eEmId, 0xFFFF = none */
 
 /* Did an animation that runs backwards pass the frame in this step? */
 template <class T> inline u32 isStepOverRv(T old, T now, T frame) { return now <= frame && frame < old; }

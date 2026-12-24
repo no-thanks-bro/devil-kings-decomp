@@ -60,7 +60,7 @@ void cEmGroupInfo::Initialize()
     for (u32 i = 0; i < 1; i++)
         stock[i].clear();
     stockWep.clear();
-    field_0x04c = 0;
+    emWepNum = 0;
     groupUseNum = 0;
     groupNum = 0;
     group = NULL;
@@ -852,7 +852,7 @@ nextGroup:
                             return;
                         if (EmCtrl.ckPartsWorkNum(16))
                             return;
-                        em = EmCtrl.CreateEm((eEmId)p->info[i].id, 0);
+                        em = (cEnemyHuman *)EmCtrl.CreateEm((eEmId)p->info[i].id, 0);
                     } else {
                         stock[0].del(em);
                         EmCtrl.CopyEm_Zako((eEmId)p->info[i].id, em);
@@ -882,7 +882,7 @@ nextGroup:
                         break;
                     }
                     if (Memory.getHeapRest(cMemory::HEAP_ENEMY)) {
-                        em = EmCtrl.CreateEm((eEmId)p->info[i].id, 0);
+                        em = (cEnemyHuman *)EmCtrl.CreateEm((eEmId)p->info[i].id, 0);
                     } else {
                         em = stock[0].getLast();
                         if (!em)
@@ -892,7 +892,7 @@ nextGroup:
                         Memory.freeHeapKindCheck(em, cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 1820);
                         Memory.set_heapKindCheckFlag(0);
                         delete em;
-                        em = EmCtrl.CreateEm((eEmId)p->info[i].id, 0);
+                        em = (cEnemyHuman *)EmCtrl.CreateEm((eEmId)p->info[i].id, 0);
                     }
                 }
                 copyVec(em->pos, pos);
@@ -1074,14 +1074,14 @@ void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
                 em = stock[0].getLast();
                 if (!em) {
                     if (Memory.getHeapRest(cMemory::HEAP_ENEMY))
-                        em = EmCtrl.CreateEm((eEmId)p->info[i].id, 0);
+                        em = (cEnemyHuman *)EmCtrl.CreateEm((eEmId)p->info[i].id, 0);
                 } else {
                     stock[0].del(em);
                     EmCtrl.CopyEm_Zako((eEmId)p->info[i].id, em);
                 }
             } else {
                 if (Memory.getHeapRest(cMemory::HEAP_ENEMY)) {
-                    em = EmCtrl.CreateEm((eEmId)p->info[i].id, 0);
+                    em = (cEnemyHuman *)EmCtrl.CreateEm((eEmId)p->info[i].id, 0);
                 } else {
                     em = stock[0].getLast();
                     if (em)
@@ -1090,7 +1090,7 @@ void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
                     Memory.freeHeapKindCheck(em, cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 2256);
                     Memory.set_heapKindCheckFlag(0);
                     delete em;
-                    em = EmCtrl.CreateEm((eEmId)p->info[i].id, 0);
+                    em = (cEnemyHuman *)EmCtrl.CreateEm((eEmId)p->info[i].id, 0);
                 }
             }
             copyVec(em->pos, pos);

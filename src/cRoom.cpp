@@ -320,7 +320,7 @@ void cRoom::dllLoad()
 
             for (i = 0; i < WEP_DLL_MAX; i++)
                 emWepDll[j][i] = FILE_NONE;
-            num = EmCtrl.setWepIdData(wepId, id, EmPlRyuhaSelTbl[emNo][0], EmPlRyuhaSelTbl[emNo][1], EmWepTbl[Game.GetRealDifficulty()]);
+            num = EmCtrl.setWepIdData(wepId, id, EmPlRyuhaSelTbl[emNo][0], EmPlRyuhaSelTbl[emNo][1], EmWepTbl[Game.GetRealDifficulty()].wepKind);
             wepTop = 0;
             switch (emNo) {
             case 0:

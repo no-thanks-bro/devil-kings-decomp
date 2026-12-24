@@ -114,7 +114,9 @@ struct PLAYER_STATUS
     int field_0x008;
     u8 field_0x00c[4];
     u8 level;                            /* 0x010 */
-    u8 field_0x011[0x11];
+    u8 field_0x011[2];
+    u8 warNum[2];                        /* 0x013: GUESS: how often the war was won; the enemies get stronger */
+    u8 field_0x015[0xD];
     u8 stageRest;                        /* 0x022: GUESS: stages left to win; 1 = the last battle */
     u8 difficulty[2];                    /* 0x023 */
     u8 difficultyExtra[2];               /* 0x025 */

@@ -7,6 +7,7 @@
 #include "cMemory.h"
 #include "cListCtrl.h"
 #include "cObj.h"
+#include "cYarare.h"
 #include "cRoot.h"
 #include "eArmyId.h"
 #include "main.h"
@@ -16,18 +17,18 @@
 struct OBA_SUB;
 struct SEARCH_TOBI_TARGET_DATA;
 struct _PLAYER_PARAM;
+class cEm35;
 class cEmBase;
 class cEmOrigin;
 class cEnemyHuman;
 class cPl;
-class cYarare;
 
-/* An enemy in the list of those that move. */
+/* An enemy in the order in which they are moved: the near ones first. */
 class EM_MOVEING
 {
 public:
     cEnemyHuman *em;  /* 0x0 */
-    EM_MOVEING *prev; /* 0x4: GUESS */
+    EM_MOVEING *prev; /* 0x4 */
     EM_MOVEING *next; /* 0x8 */
 };
 
@@ -38,11 +39,12 @@ struct OBA_SUB
     u8 field_0x20[0x10]; /* 0x020 */
     int field_0x30;      /* 0x030 */
     u16 field_0x34;      /* 0x034 ? */
-    u16 field_0x36;      /* 0x036 ? */
+    u16 used;            /* 0x036 */
     f32 height;          /* 0x038: GUESS: half of it */
     u8 field_0x3c[0x4];
     OBA_SUB *next;       /* 0x040 */
-    /* size 0x50 or more */
+    u8 field_0x44[0xC];  /* 0x044 */
+    /* size 0x50 */
 };
 
 struct SEARCH_TOBI_TARGET_DATA
@@ -52,6 +54,7 @@ struct SEARCH_TOBI_TARGET_DATA
     /* size 0x8 or more */
 };
 
+/* A model that others are copied from: soldiers of one kind and their weapons share one. */
 class cEmOrigin : public cObj
 {
 public:
@@ -61,10 +64,10 @@ public:
     virtual void setId(eEmId a) { id = a; }
     virtual int getId() const { return id; }
 
-    int field_0x340;     /* 0x340 */
-    int field_0x344;     /* 0x344 */
-    int field_0x348;     /* 0x348 ? */
-    int field_0x34c;     /* 0x34C ? */
+    int mdbNo;           /* 0x340: the numbers of its files: FILE_MDB_TOP... */
+    int t32No;           /* 0x344 */
+    int pkmNo;           /* 0x348 */
+    int pksNo;           /* 0x34C */
     int id;              /* 0x350 */
     u8 field_0x354[0xC]; /* 0x354 */
     /* size 0x360 or more */
@@ -78,7 +81,7 @@ public:
     void freeYarareAtWork();
     virtual ~SET_YARARE() {}
 
-    int field_0x00;      /* 0x000 ? */
+    int on;              /* 0x000 */
     int wait;            /* 0x004: GUESS: frames until it can be hit again */
     int hit;             /* 0x008 */
     int kind;            /* 0x00C */
@@ -93,9 +96,45 @@ public:
     u8 field_0x29;       /* 0x029 ? */
     u8 field_0x2a;       /* 0x02A ? */
     u8 field_0x2b[0x25]; /* 0x02B */
-    cYarare *field_0x50; /* 0x050 */
+    cYarare *yarare;     /* 0x050: where a blow can hit it, a list */
     /* 0x054: virtual table */
     /* size 0x58 */
+};
+
+/* The file of the enemies' strength: each kind (cEnemy::emType), and what the difficulty makes of it. */
+enum
+{
+    EM_TYPE_NUM = 42
+};
+
+struct EM_DIFFICULTY_RATE
+{
+    enum
+    {
+        LEVEL_NUM = 9
+    };
+
+    f32 hp[LEVEL_NUM];         /* 0x00: by PLAYER_STATUS::level */
+    f32 atkPower[LEVEL_NUM];   /* 0x24 */
+    f32 atkFreq[LEVEL_NUM];    /* 0x48 */
+    f32 field_0x6c[LEVEL_NUM]; /* 0x6C */
+    f32 field_0x90[LEVEL_NUM]; /* 0x90 */
+};
+
+struct EM_PARAM_FILE
+{
+    EM_EXT emExt[EM_TYPE_NUM];            /* 0x000 */
+    EM_DIFFICULTY_RATE difficultyRate[4]; /* 0x888 */
+};
+
+/* A horse of this battle. */
+struct UMA_SET
+{
+    cEmGroupInfo::EM_GROUP_INFO *group; /* 0x00 */
+    u32 emId;     /* 0x04: EM_INFO::emId */
+    int id;       /* 0x08: eEmId */
+    u8 infoNo;    /* 0x0C: which member of its group */
+    cEm35 *em;    /* 0x10 */
 };
 
 /* All enemies that are in memory. */
@@ -104,23 +143,32 @@ class cEmCtrl
 public:
     enum
     {
-        EM_PL_MAX = 10
+        SET_YARARE_MAX = 5,
+        EM_PL_MAX = 10,
+        UMA_MAX = 7,
+        EP_TEX_MAX = 30,
+        MOVE_MAX = 59
+    };
+    enum /* emTypeConv: other soldiers in place of the usual ones */
+    {
+        EM_TYPE_CONV_NONE = 0,
+        EM_TYPE_CONV_HARD = 1
     };
     /* A character that the player can be too, here as an enemy or a friend. */
     struct EM_PL_WORK
     {
         int id;         /* 0x0: eEmId, -1 = none */
-        int field_0x04; /* 0x4 */
-        u16 field_0x08; /* 0x8 */
-        u8 field_0x0a;  /* 0xA */
-        u8 field_0x0b;  /* 0xB */
+        u32 emId;       /* 0x4: EM_INFO::emId */
+        u16 plKind;     /* 0x8: id - EM_ID_PL_TOP */
+        u8 wepKind;     /* 0xA */
+        u8 wepLevel;    /* 0xB */
     };
 
     SET_YARARE *crateSetYarare(int hp, u32 kind);
-    void getEmPlId(u8, u8);
-    int convEmType(u32, u32);
-    int getEmSetEmId(s16, u32, u32, u32);
-    void EmSetDataLoad(u8, u8);
+    void getEmPlId(u8, u8 setNo);
+    int convEmType(u32 id, u32 conv);
+    int getEmSetEmId(s16 nameId, u32 groupId, u32 side, u32 no);
+    void EmSetDataLoad(u8, u8 setNo);
     void em_param_load();
     void Em_release();
     void Em_work_relase();
@@ -130,10 +178,10 @@ public:
     void Em_array_init();
     cYarare *getYarareWork();
     void freeYarareWork(cYarare *);
-    cEmCtrl *getObaSub();
+    OBA_SUB *getObaSub();
     void freeObaSubWork(OBA_SUB *);
     int getPlIdFromWepId(eEmId);
-    cPl *CreateEm(eEmId, u8);
+    cObj *CreateEm(eEmId, u8);
     int getEmWorkType(eEmId);
     cEmOrigin *CreateEm_ZakoWep(eEmId, cEmOrigin *);
     void CopyEm_Zako(eEmId, cEnemy *);
@@ -221,72 +269,50 @@ public:
         }
     }
 
-    cEnemyHuman *field_0x00;             /* 0x000 */
-    cEmCtrl *field_0x04;                 /* 0x004 */
-    cEmCtrl *field_0x08;                 /* 0x008 */
-    int field_0x0c;                      /* 0x00C */
+    cYarare *yarareWork;                 /* 0x000 */
+    u32 yarareWorkNum;                   /* 0x004 */
+    OBA_SUB *obaSubWork;                 /* 0x008 */
+    u32 obaSubWorkNum;                   /* 0x00C */
     cRoot root;                          /* 0x010 */
     void *rootFile;                      /* 0x138: the paths of the stage */
-    EM_EXT emExt[28];                    /* 0x13C: by EM_TYPE */
-    u8 field_0x6ec[0x16C];               /* 0x6EC */
-    int field_0x858;                     /* 0x858 ? */
-    u8 field_0x85c[0x30];                /* 0x85C */
-    int field_0x88c;                     /* 0x88C ? */
-    u8 field_0x890[0x134];               /* 0x890 */
-    int field_0x9c4;                     /* 0x9C4 ? */
-    u8 field_0x9c8[0x4];                 /* 0x9C8 */
-    int field_0x9cc;                     /* 0x9CC ? */
-    u8 field_0x9d0[0x4];                 /* 0x9D0 */
-    int field_0x9d4;                     /* 0x9D4 ? */
-    u8 field_0x9d8[0x4];                 /* 0x9D8 */
-    u8 field_0x9dc[64];                  /* 0x9DC ?: 2 of 0x20 bytes, int first in each */
-    u8 field_0xa1c[0x14];                /* 0xA1C */
-    f32 field_0xa30;                     /* 0xA30 ? */
-    u8 field_0xa34[0x20];                /* 0xA34 */
-    f32 field_0xa54;                     /* 0xA54 ? */
-    u8 field_0xa58[0x190];               /* 0xA58 */
-    u8 field_0xbe8[168];                 /* 0xBE8 ?: 14 of 0xc bytes, int first in each */
-    u8 field_0xc90[0x4];                 /* 0xC90 */
+    EM_EXT emExt[EM_TYPE_NUM];           /* 0x13C: by EM_TYPE */
+    EM_DIFFICULTY_RATE difficultyRate[4]; /* 0x9C4: by cGame::GetRealDifficulty() */
     u8 footSeNum;             /* 0xC94: how many steps were heard in this frame */
     u8 comboItemOn;                      /* 0xC95: an item for a combo was given in this frame */
     u8 field_0xc96[0x2];                 /* 0xC96 */
-    cPl *field_0xc98[10];                /* 0xC98 ? */
-    int field_0xcc0;                     /* 0xCC0 */
+    cPl *emPlPtr[EM_PL_MAX];             /* 0xC98: the characters of emPl */
+    u32 emPlNum;                         /* 0xCC0 */
     cEmGroupInfo::EM_GROUP_INFO *actGroup[10]; /* 0xCC4: the groups whose models are in memory */
     u32 actGroupNum;                     /* 0xCEC */
     EM_PL_WORK emPl[EM_PL_MAX];          /* 0xCF0 */
     int searchTurn;                      /* 0xD68: 0 to 7: whose turn it is to look for a target */
-    cListCtrl<EM_MOVEING> field_0xd6c;   /* 0xD6C */
-    int field_0xd7c;                     /* 0xD7C */
-    int field_0xd80;                     /* 0xD80 */
-    int field_0xd84;                     /* 0xD84 */
-    int field_0xd88;                     /* 0xD88 */
+    cListCtrl<EM_MOVEING> field_0xd6c;   /* 0xD6C: nothing is put in */
+    int attackWait;                      /* 0xD7C: GUESS: frames until the next enemy may attack */
+    u32 basaraUpNum;                     /* 0xD80: how many enemies that are drawn get stronger (cEnemyHuman::basaraUpKeizokuTime) */
+    u32 comboRank;                       /* 0xD84: the combo of the player: 1 = 100 blows, 2 = 200 ... 4 */
+    u32 comboRankOld;                    /* 0xD88: the same in the last frame */
     int field_0xd8c;                     /* 0xD8C ? */
     int field_0xd90;                     /* 0xD90 ? */
     u32 devilModeNum;         /* 0xD94: how many enemies are in devil mode */
     int devilModeWait;        /* 0xD98: frames until the next one may */
-    int field_0xd9c;                     /* 0xD9C */
+    int nameTekiNum;                     /* 0xD9C: leaders of units among the enemies that count for the result */
     int nameEmDieNum;                    /* 0xDA0: how many enemies with a name are beaten */
     int field_0xda4;                     /* 0xDA4 */
     int field_0xda8;                     /* 0xDA8 ? */
-    int field_0xdac;                     /* 0xDAC */
+    int tekiBossNum;                     /* 0xDAC: units of the enemy whose leader has a name */
     int bossDieNum;                      /* 0xDB0: how many leaders of the enemies are beaten */
-    int field_0xdb4;                     /* 0xDB4 */
-    int field_0xdb8;                     /* 0xDB8 */
+    u32 battleNumMax;                    /* 0xDB4: so many enemies attack at once */
+    int attackInterval;                  /* 0xDB8: GUESS: frames between two attacks */
     u32 comboItemNum;                    /* 0xDBC: how often there was an item for 400 blows */
-    u16 field_0xdc0;                     /* 0xDC0 */
-    u16 field_0xdc2;                     /* 0xDC2 */
+    u16 friendEmPlNum;                   /* 0xDC0: friends that the player can be too, in memory */
+    u16 tekiEmPlNum;                     /* 0xDC2: the same for enemies */
     s16 dmEmTime;                        /* 0xDC4: GUESS: so long dmEmId is remembered */
     u8 field_0xdc6[0x2];                 /* 0xDC6 */
     u32 dmEmId;                          /* 0xDC8: GUESS: the EM_INFO::emId of the enemy that was hit last, -1 = none */
     f32 camFadeDist;          /* 0xDCC: nearer to the camera enemies become transparent */
-    int field_0xdd0;                     /* 0xDD0 */
-    SET_YARARE field_0xdd4;              /* 0xDD4 */
-    SET_YARARE field_0xe2c[3];           /* 0xE2C */
-    int field_0xf34;                     /* 0xF34 ? */
-    u8 field_0xf38[0x50];                /* 0xF38 */
-    void *field_0xf88;                   /* 0xF88 */
-    int field_0xf8c;                     /* 0xF8C */
+    u32 emTypeConv;                      /* 0xDD0: what convEmType() does */
+    SET_YARARE setYarare[SET_YARARE_MAX]; /* 0xDD4 */
+    int setYarareNum;                    /* 0xF8C */
     u32 seBankNo;                        /* 0xF90 */
     u32 dmSeBankNo;                      /* 0xF94: the sounds of blows */
     s8 field_0xf98;                      /* 0xF98 ? */
@@ -294,33 +320,24 @@ public:
     s8 field_0xf9a;                      /* 0xF9A ? */
     s8 field_0xf9b;                      /* 0xF9B ? */
     s8 field_0xf9c;                      /* 0xF9C ? */
-    u8 field_0xf9d;                      /* 0xF9D */
+    u8 attackRate;                       /* 0xF9D: GUESS: how readily enemies attack */
     u8 field_0xf9e[0x2];                 /* 0xF9E */
-    int field_0xfa0;                     /* 0xFA0 */
+    int plWaitTime;                      /* 0xFA0: frames in which the player has not fought */
     int field_0xfa4;                     /* 0xFA4 */
-    void *field_0xfa8;                   /* 0xFA8 ? */
-    int field_0xfac;                     /* 0xFAC */
-    void *field_0xfb0;                   /* 0xFB0 ? */
-    int field_0xfb4;                     /* 0xFB4 */
+    cEmOrigin *zakoOrigin;               /* 0xFA8: the soldiers of this battle, to be copied */
+    u32 zakoOriginNum;                   /* 0xFAC */
+    cEmOrigin *wepOrigin;                /* 0xFB0: their weapons */
+    u32 wepOriginNum;                    /* 0xFB4 */
     u16 field_0xfb8;                     /* 0xFB8 */
     u8 field_0xfba[0x2];                 /* 0xFBA */
     int field_0xfbc;                     /* 0xFBC */
-    void *field_0xfc0;                   /* 0xFC0 ? */
-    int field_0xfc4;                     /* 0xFC4 */
-    int field_0xfc8;                     /* 0xFC8 */
-    u8 field_0xfcc;                      /* 0xFCC ? */
-    u8 field_0xfcd[0x3];                 /* 0xFCD */
-    cPl *field_0xfd0;                    /* 0xFD0 ? */
-    u8 field_0xfd4[0x4];                 /* 0xFD4 */
-    u8 field_0xfd8[100];                 /* 0xFD8 ?: 5 of 0x14 bytes, int first in each */
-    int field_0x103c;                    /* 0x103C ? */
-    u8 field_0x1040[0xC];                /* 0x1040 */
-    int field_0x104c;                    /* 0x104C */
-    int field_0x1050;                    /* 0x1050 */
+    UMA_SET uma[UMA_MAX];                /* 0xFC0 */
+    u32 umaNum;                          /* 0x104C */
+    int epTexNoFreeNum;                  /* 0x1050: GUESS: the last ones of epTexData are not freed */
     u32 emDrawMax;                       /* 0x1054: how many enemies are drawn at once */
-    int field_0x1058;                    /* 0x1058 */
-    int field_0x105c;                    /* 0x105C */
-    int field_0x1060;                    /* 0x1060 */
+    u32 emDrawNum;                       /* 0x1058: how many were drawn in this frame */
+    int emDrawMaxAdd;                    /* 0x105C: for emDrawMax, 0 or less: friends take some of the places */
+    u32 emDrawNumOld;                    /* 0x1060: and in the last one */
     u8 field_0x1064[0x4];                /* 0x1064 */
     u8 criticalRate;                     /* 0x1068: in percent */
     u8 field_0x1069;                     /* 0x1069 */
@@ -329,20 +346,18 @@ public:
     s16 field_0x106c;                    /* 0x106C ? */
     s8 field_0x106e;                     /* 0x106E */
     u8 field_0x106f[0x1];                /* 0x106F */
-    int field_0x1070;                    /* 0x1070 */
-    _PLAYER_PARAM *field_0x1074;         /* 0x1074 ? */
-    int field_0x1078[28];                /* 0x1078 ? */
-    int field_0x10e8;                    /* 0x10E8 ? */
+    int epTexDataNum;                    /* 0x1070 */
+    void *epTexData[EP_TEX_MAX];                 /* 0x1074: GUESS: files of the characters of emPl */
     f32 criticalDmRate;                  /* 0x10EC */
-    int field_0x10f0;                    /* 0x10F0 */
+    u32 groupNumMax;                     /* 0x10F0: groups of this battle, with 25 to come later */
     cObj *field_0x10f4[100];             /* 0x10F4 ? */
     int field_0x1284;                    /* 0x1284 */
     cObj *field_0x1288[20];              /* 0x1288 ? */
     int field_0x12d8;                    /* 0x12D8 */
-    cListCtrl<cEnemyHuman> field_0x12dc; /* 0x12DC */
-    u8 field_0x12ec[0x2C4];              /* 0x12EC */
-    int field_0x15b0;                    /* 0x15B0 ? */
-    cListCtrl<EM_MOVEING> field_0x15b4;  /* 0x15B4 */
+    cListCtrl<cEnemyHuman> emMoveList;   /* 0x12DC: every enemy, emArrayMove...() */
+    EM_MOVEING moveWork[MOVE_MAX];       /* 0x12EC */
+    u32 moveWorkNum;                     /* 0x15B0 */
+    cListCtrl<EM_MOVEING> moveList;      /* 0x15B4: the same in the order of emCamSort() */
     u8 field_0x15c4[0x258];              /* 0x15C4 */
     int field_0x181c;                    /* 0x181C */
     /* 0x1820: virtual table */
@@ -372,8 +387,15 @@ struct EM_LOAD_DATA
 struct GROUP_ID_TBL
 {
     u8 field_0x00;
-    u8 emNum; /* 0x01 */
-    u8 field_0x02[0xA];
+    u8 emNum;   /* 0x01 */
+    u16 emId[5]; /* 0x02: eEmId, or a soldier's kind for getEmId() */
+};
+
+/* The weapon of an enemy that the player can be too, by the difficulty. */
+struct EM_WEP_TBL
+{
+    u8 wepKind;  /* 0x00 */
+    u8 wepLevel; /* 0x01 */
 };
 
 extern u8 Pl00_wep_data_tbl[0x108]; /* 0x2A9030 ? */
@@ -402,10 +424,10 @@ extern u8 EmPlWepSlctTbl[0x190]; /* 0x2AA2A0 ? */
 extern int EmPlRyuhaSelTbl[26][2]; /* 0x2AA430: the skills of each character that is not the player */
 extern EM_LOAD_DATA Em_load_data_tbl[14][42]; /* 0x2AA500 ? */
 extern u8 Fever_damage_rate_tbl[0x30]; /* 0x2AC090 ? */
-extern u16 EmWepTbl[4]; /* 0x2AC0C0: the place of their weapon among those of the character, for each difficulty */
-extern u8 em_alpha_add_dist[0x90]; /* 0x2AC0C8 ? */
-extern u8 noload_epl_wep_tex_heap_obj_ofs[0x28]; /* 0x2AC158 ? */
-extern u8 g_emDrawMaxTbl[0x50]; /* 0x2AC180 ? */
+extern EM_WEP_TBL EmWepTbl[4]; /* 0x2AC0C0 */
+extern f32 em_alpha_add_dist[36]; /* 0x2AC0C8: by cRoom::scrNo */
+extern u8 noload_epl_wep_tex_heap_obj_ofs[40]; /* 0x2AC158: by cGame::roomNo */
+extern u32 g_emDrawMaxTbl[20]; /* 0x2AC180: by cGame::roomNo */
 extern GROUP_ID_TBL Group_id_tbl[92]; /* 0x2AC1D0 ? */
 extern u8 pl00MikataIdTbl[0x28]; /* 0x2AC620 ? */
 extern u8 pl01MikataIdTbl[0x28]; /* 0x2AC648 ? */

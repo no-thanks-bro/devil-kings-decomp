@@ -28,8 +28,8 @@ public:
     u8 field_0x640[0x4];     /* 0x640 */
     s16 field_0x644;         /* 0x644 ? */
     u8 field_0x646[0x2];     /* 0x646 */
-    int field_0x648;         /* 0x648 ? */
-    cEnemy *field_0x64c;     /* 0x64C ? */
+    cEmWep *next;            /* 0x648: list of cEmGroupInfo::stockWep */
+    cEmWep *prev;            /* 0x64C */
     cEnemy *oyaPtr;          /* 0x650 */
     u8 field_0x654[0xC];     /* 0x654 */
     int field_0x660;         /* 0x660 ? */
