@@ -1,8 +1,9 @@
 # State
 
-**Where we are: 17.5% (24 December 2026, noon): 1,648 of 5,540 functions.** All 19 rooms, the sound library, memory, files, 2D classes, movement, the scenery's
-and the enemies' base are written. Phase 2 of `process/queue.md` (shared classes of main) is in work in lanes 1 to 11, the table there says which part; phase 3 is planned there.
-Lane 3 mends tools (memory limit of the containers); lane 2 finishes headers and data (`INCLUDE_DATA`).
+**Where we are: 28.0% (24 December 2026, afternoon): 2,244 of 5,540 functions.** Rooms, sound library, memory, files, 2D and text classes, movement, scenery, collision,
+game and scenario are written. `process/queue.md` says which part each of the lanes 1 to 12 has. The agents were at work when a usage limit came: their unlanded work is in `.lanes/N`
+(`tools/lane.sh status`). Wake them (playbook section 6), or give the same part to a new agent in the same lane, which begins with the lane's own changes.
+`decomp-wall` does large class functions very well (cEmBase: 13 of 13, 17 KB, no forced place): use it for large and hard functions at once, `decomp-worker` for files of small ones.
 
 ## What is known (measured during the set-up, 24 December 2026)
 
