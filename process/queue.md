@@ -13,7 +13,6 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 | F6 | lane 2 | - | all headers from the names; the shared base classes and constants |
 | F7 | open | F6 | pilot: one `cPl` module with its `cEPl` sister |
 | F9 | lane 4 | - | the small system files of main |
-| F10 | lane 3 | - | `RoomBase` and `r012`: the first class tree with virtual functions |
 | F11 | lane 1 | - | `permute.py`; memory, memory card, files, movies, controller library |
 
 ### Part F6: headers and the shared base
@@ -31,11 +30,6 @@ Read `process/leads/small_system.md`. First mend `chain` in `tools/cppforms.py` 
 `pad` (4,660 bytes), the eight functions of `libgs` that are not begun, `YsClip`, `trans` and `move` as soon as the headers they need are in `include/`; last a fresh
 look at the parked ones of `otw` and `libgs` (`process/parked/`). Delete from the leads file what is done.
 
-### Part F10: the rooms' base
-`r012` (begun, `src/modules/r012.cpp`), then `RoomBase` in main (18,960 bytes, 92 functions): the class every room derives from, with real names for its members, so
-that the other 18 rooms can start from it. Samples that match: `tools/compiler_samples/RoomBase.cpp`. Write the pattern of a room into `process/leads/rooms.md`, short.
-`r00f` is the nearest sister of `r012` (`tools/sisters.py`). Done: both files landed, functions that do not match parked.
-
 ### Part F11: memory, memory card and loading
 First mend `tools/permute.py`: it fails on C files (KeyError 'cc1plus', seen with `src/emlRpcQueue.c`) and with comments inside a function
 ("parse error before /", seen with `src/PhdMerge.cpp`); a check for both in `tools/selftest.py`. Then the units `cMemory`, `mc`, `caplib`, `cMovie`, `cReplay`, `cVram`, `cADX` (about
@@ -47,6 +41,28 @@ F1 to F7 done, `tools/verify.sh --clean` says at least 78 of 81 (`cPl15`, `cEPl1
 whoever matches `r1_spCombo__5cPl15` and `eff_move__4r00a` looks again), one landing under 60 seconds, four lanes landed at the same time without trouble.
 Then `process/playbook.md` §3 and §4.
 
-## Phase 1 and later
+## Phase 1: the rooms (begun before the gate: they need only `RoomBase` and headers that are there)
+
+| part | state | what | agent |
+| --- | --- | --- | --- |
+| R1 | lane 3 | r00c, r00f (10.1 KB) | worker |
+| R2 | lane 5 | r003, r005 (9.9 KB) | wall |
+| R3 | lane 6 | r00a, r009 (10.7 KB) | worker |
+| R4 | lane 7 | r006, r011 (9.8 KB) | wall |
+| R5 | open | r000, r001 | |
+| R6 | open | r002, r004 | |
+| R7 | open | r007, r00b | |
+| R8 | open | r008 | |
+| R9 | open | r00d, r00e | |
+| R10 | open | r010, cBootPadCheck, cLogo | |
+
+R1 to R4 are the test of `process/playbook.md` §4: equal parts, two agents of each kind.
+
+### Rooms: how
+Read `process/leads/rooms.md`; `src/modules/r012.cpp` is the pattern, `src/RoomBase.cpp` the base. A room is complete with its data as soon as every inline function of its headers is
+there; until then `INCLUDE_DATA`. Members of other classes that the room uses first: into the header of the class that owns them, with a real name, landed early (other rooms need the
+same ones). What the next room should know: `process/leads/rooms.md`, short. `r00a`: when `eff_move__4r00a` matches, look whether the relocation in `process/leads/modules.md` is right now.
+
+## Later phases
 
 Written by the main session after the gate.

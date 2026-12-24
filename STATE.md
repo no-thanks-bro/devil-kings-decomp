@@ -1,7 +1,7 @@
 # State
 
-**Where we are: phase 0 (the foundation) of `process/queue.md` runs; the first files are in C and C++. F1 to F5 and F8
-(sound library, complete) are done; F11 (memory and files), F6 (headers), F10 (rooms' base) and F9 (system files) are at work in lanes 1 to 4** (24 December 2026). Next: F7, then the gate.
+**Where we are: 3.3%. The foundation is nearly done, the rooms have begun.** Lanes: 1 = F11 (memory and files), 2 = F6 (headers), 4 = F9 (rest of the system
+files), 3, 5, 6, 7 = rooms R1 to R4 (`process/queue.md`). Done: F1 to F5, F8 (sound library), F10 (`RoomBase`, `r012`). Next: F7 after F6, then the gate.
 
 ## What is known (measured during the set-up, 24 December 2026)
 
