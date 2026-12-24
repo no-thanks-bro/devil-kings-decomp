@@ -2,6 +2,7 @@
    Stuck: in `no = linkMask & (p->linkNo - 1)` in front of the first loop linkNo gets $v1 and linkMask $a0, the game has them the other way round
    (with linkNo as the first operand of the `and`).
    Excluded: both orders of the operands, `no` in two or three steps, as u32 or u8, declared at the top, in the head of the `for`, in front of the block of otPri.
+   Also excluded: linkNo, linkNo - 1 or linkMask in a variable that the loop uses too (8 forms, none better).
    Next idea: what stands in front of it in the same block (otPri, link = 1). */
 int cEFF_SRP::srp_3d_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
 {

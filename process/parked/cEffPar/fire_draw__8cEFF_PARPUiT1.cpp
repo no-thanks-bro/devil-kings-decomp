@@ -1,10 +1,13 @@
-/* 79.1%, 312 instructions against 316: the game loads buf four times more in the head. With `*p++` for the head (vif set behind the first one) 80.4%
-   and all 316 operations, but i, vif and the others lie on other places of the stack; here the places are right. The loop is right; the head of the packet is not: the constants of the packet lie one register
-   lower than in the game ($a2, $a3, $t0 ... against $a3, $t0, $t1 ... $s0), pointColor gets $s0, needs $s1.
-   Proven: `vec` as one pointer to the scratchpad with vec[1], vec[3] (own pointers for them give other calls); two tests with a `return 0` each,
-   the pointers between them; `i`, `j`, `k` at the top; no packetSize = 0.
-   ame_draw has the same head and takes vif from $v1, as the game does, with p[0] to p[11] and `p += 12; vif = buf + 2;` behind them.
-   Next idea: what makes the 0x70000000 of the DMA tag ready so early (ame_draw: $a0, in front of the other constants). */
+/* 87.34%, 316 instructions as in the game; only registers and the order in the head of the packet, and what follows from them.
+   The head, a conclusion from the dumps of the compiler and the game's registers, not proven: the game seems to have $a0 for `1 << 32` of ZBUF_1 when the registers of the block are dealt out;
+   layerNum then gets $a1, and all constants stand one register higher, as in the game. Later $a0 is needed for something else, and the
+   constant moves to $s0. It gets $a0 only (1) if its register is joined with the one of the finished ZBUF value, which needs the other
+   operand of that `|` to live in more than this block (here through `z`, the variable of the loop: a GUESS), and (2) if its priority is above the one of
+   layerNum: 8 / length against 2 / length, today 8/33 against 2/7 (fire_draw), 8/36 against 2/8 (ame_draw). Two instructions more
+   between the load of layerNum and its second mult should be enough (calculated, not seen).
+   Proven: `vec` in front of the test of buf (the DMA tag takes its 0x70000000 from there), one pointer with vec[1], vec[3]; the loop.
+   Excluded: 12 ways to write the test of buf, all places of vif, p, vec and pointColor, ZBUF in one, two or three statements, 15 minutes of permute.py.
+   Next idea: what stands between the pointers and the loop and leaves no code (one more pointer, an inline function). */
 /* The picture lies around 2048 in the coordinates of the GS. */
 #define LEFT (2048.0f - 456.0f)
 #define RIGHT (2048.0f + 456.0f)
@@ -15,10 +18,10 @@
 #define SCREEN_X (512.0f / 640.0f)
 #define SCREEN_Y (224.0f / 480.0f)
 
-
 int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
 {
-    int i, j, k;
+    int i;
+    u64 z;
 
     if ((parFlag & PAR_READY) == 0)
         return 0;
@@ -29,26 +32,27 @@ int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
         return 0;
 
     otPri[Sys.bufferNo] = 0;
-    u64 *p = (u64 *)buf;
-    p[0] = DMATAG_END | (groupNum * pieceNum * layerNum * 2 + 5);
-    p[1] = 0;
-    p[2] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 3);
-    p[3] = 0xEEE;
-    p[4] = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
-    p[5] = SCE_GS_ZBUF_1;
-    p[6] = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
-    p[7] = SCE_GS_TEST_1;
-    p[8] = alpha;
-    p[9] = SCE_GS_ALPHA_1;
-    p[10] = SCE_GIF_SET_TAG(groupNum * pieceNum * layerNum, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_POINT, 1, 0, 0, 1, 0, 1, 0, 0), 0, 2);
-    p[11] = 0x41;
-    p += 12;
+    u64 *head = (u64 *)buf;
+    head[0] = DMATAG_END | (groupNum * pieceNum * layerNum * 2 + 5);
+    head[1] = 0;
+    head[2] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 3);
+    head[3] = 0xEEE;
+    z = VinfoSub[VRAM_ZBUFF].addr >> 5 | (SCE_GS_PSMZ16S & 0xF) << 24;
+    head[4] = z | (u64)1 << 32;
+    head[5] = SCE_GS_ZBUF_1;
+    head[6] = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
+    head[7] = SCE_GS_TEST_1;
+    head[8] = alpha;
+    head[9] = SCE_GS_ALPHA_1;
+    head[10] = SCE_GIF_SET_TAG(groupNum * pieceNum * layerNum, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_POINT, 1, 0, 0, 1, 0, 1, 0, 0), 0, 2);
+    head[11] = 0x41;
     u32 *vif = buf + 2;
+    u64 *p = head + 12;
     copyVec(pointColor, color);
 
     for (i = layerNum - 1; i >= 0; i--) {
-        for (j = 0; j < groupNum; j++) {
-            for (k = 0; k < pieceNum; k++) {
+        for (int j = 0; j < groupNum; j++) {
+            for (int k = 0; k < pieceNum; k++) {
                 vec[1][0] = wk.fire[j][k][i].pos[0];
                 vec[1][1] = wk.fire[j][k][i].pos[1];
                 vec[1][2] = wk.fire[j][k][i].pos[2];
@@ -83,7 +87,7 @@ int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
                 p += 2;
                 sceVu0FTOI4Vector((int *)p, vec[3]);
                 p++;
-                u64 z = *p;
+                z = *p;
                 if (noDraw)
                     z |= EFF_NO_DRAW;
                 *p++ = z;
