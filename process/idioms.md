@@ -485,6 +485,9 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs]/[order] a value is loaded once in front of a `switch`, used for the first store of each case and loaded again for the second -> something in front of the `switch` read it: `if (unitWork) { }`, marked FAKE (cEmGroupInfo::setNaviMapEffect).
 - [flow] `bnez ok; b next` with `move p,next` in the slot of the `b`, and `next` tested at the end -> `while (p) { ... p = next; continue; }` with `p = next` written at each exit, no `for` (cEmGroupInfo::move_wait).
 - [order] a constant is spilled into another scratch register after a call -> it was not taken out of the loop, which had one instruction more: `no > -1` for `no >= 0` (cEmGroupInfo::move_wait).
+- [regs] a static or `this` has too low a priority for its saved register, and `a || b` stands in front of the same short body -> two `if`s, each with the body
+  written out; the compiler joins them after the registers are given (loadSoundData__6cSndSE).
+- [order] `daddu a0, a1, zero` for the second of two zeros in front of a loop -> `u32 i = 0; u32 sum = 0; for (i = 0; ...)` (checkSPUMemory__6cSndSE).
 - [regs/code] a copy of a pointer (`daddu t2,v1`) that ours does not have, or the store goes through the new value and not the pointer -> one variable `p` for the whole function, first set early
   (also in the branch that returns) and used last: `p = AddPrim(1); return p;`, not `return AddPrim(1);` (CreateDmaPrimDataW2, CreateDmaDataScrollBlock).
 - [code] stores at `0x10(old)` where the original uses the new pointer -> in the inline function `QWORD *next = prim; next += size;`, not `next = prim + size` (cOriginParts::AddPrimObj).
@@ -495,3 +498,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [calls] ours has one `jalr` fewer: two `case`s with the same call were joined, the game keeps both -> another `case` further down falls through into the common statement: `if (!f()) break; /* fall through */ case END: next();` (cPl::eplSubMove).
 - [regs] the operands of the last `addu` are swapped in `return a + b` -> a local that takes one side and adds the other: `u16 base = f(); base += i; return base;` (cPl::getMyIfEnd, change_plEmSeCode).
 - [regs]/[code] `addiu type,3` before the `mult` by the size of a struct -> the index in a variable, the element through a pointer: `T *p = &tbl[type]; p->x` (cPl::plRyuhaGaugeDown).
+- [flow] the pointer of a list counts on in the slots of all branches to the end of the loop, and the loop's test reads through it (`bnel; lw`) -> `p++;` stands in both arms of the
+  `if`, not once behind it (setEffMove__7cSetEff).

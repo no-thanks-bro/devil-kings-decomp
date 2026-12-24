@@ -2,73 +2,86 @@
 #define CSETEFF_H
 
 #include "types.h"
+#include "vec.h"
 
-struct SEF_BLOCK_DATA;
-struct SEF_EFF_DATA;
-
-struct SEF_BLOCK_DATA
-{
-    u16 field_0x00; /* 0x000 ? */
-    u8 field_0x02[0x2]; /* 0x002 */
-    void *field_0x04;   /* 0x004 ? */
-    /* size 0x8 or more */
-};
-
+/* One effect of the scenery, as it stands in the file */
 struct SEF_EFF_DATA
 {
-    int field_0x00; /* 0x000 ? */
-    int field_0x04;     /* 0x004 ? */
-    u16 field_0x08;     /* 0x008 ? */
-    u8 field_0x0a[0x2]; /* 0x00A */
-    u32 field_0x0c;     /* 0x00C */
-    f32 field_0x10;     /* 0x010 */
-    u8 field_0x14[0xC]; /* 0x014 */
-    f32 field_0x20;     /* 0x020 */
-    /* size 0x24 or more */
-};
+    u32 emiNo;   /* 0x00: cEFF_SYSTEM::emi_set() */
+    u32 flag;    /* 0x04: SEF_FLAG */
+    u16 blockNo; /* 0x08 */
+    u8 field_0x0a[0x2];
+    u32 frame;   /* 0x0C: RoomBase::room_TimeEffect() counts with it */
+    VEC pos;     /* 0x10 */
+    VEC ang;     /* 0x20 */
+}; /* size 0x30 */
 
+/* The effects in one block of the scenery */
+struct SEF_BLOCK_DATA
+{
+    u16 num;           /* 0x0 */
+    SEF_EFF_DATA *eff; /* 0x4: the first one */
+}; /* size 0x8 */
+
+/* The file of a scenery; the effects follow it. */
+struct SEF_FILE
+{
+    u16 num; /* 0x00: of the effects, in the order of their blocks */
+    u8 field_0x02[0xE];
+}; /* size 0x10 */
+
+/* The effects that stand in the scenery, such as fires. Those of a block run while the block is near the camera. */
 class cSetEff
 {
 public:
+    enum SEF_FLAG
+    {
+        SEF_NOT_SET = 0x2,       /* GUESS: only its place is used */
+        SEF_TIMER_TOP = 0x100,   /* from here on the room says again and again when it starts, room_TimeEffect() */
+        SEF_EVENT_TOP = 0x10000  /* from here on the room says if it starts, room_EventEffect() */
+    };
+    enum
+    {
+        BLOCK_LINE_NUM = 60, /* the scenery has 60 x 60 blocks */
+        BLOCK_NUM = BLOCK_LINE_NUM * BLOCK_LINE_NUM,
+        DRAW_BLOCK_MAX = 27,
+        TIMER_MAX = 20
+    };
+
+    /* a block that is near */
+    struct DRAW_BLOCK
+    {
+        int blockNo; /* 0x0: -1 = none */
+        int isDraw;  /* 0x4 */
+    };
+
     cSetEff();
     ~cSetEff();
     void Initialize();
     void Release();
-    int clrSetEff();
-    int Get_SetEffData(u16);
-    int getBlockNo_pos(f32, f32);
+    /* Ends all the effects. */
+    void clrSetEff();
+    SEF_BLOCK_DATA *Get_SetEffData(u16 blockNo);
+    u16 getBlockNo_pos(f32 x, f32 z);
     void FileRead();
-    int ckEffDraw(int);
+    int ckEffDraw(int blockNo);
     void setEffMove();
-    void check_TimerEffect(SEF_BLOCK_DATA *);
-    void del_TimerEffect(SEF_EFF_DATA *);
-    void set_TimerEffect(SEF_EFF_DATA *);
+    void check_TimerEffect(SEF_BLOCK_DATA *block);
+    void del_TimerEffect(SEF_EFF_DATA *eff);
+    void set_TimerEffect(SEF_EFF_DATA *eff);
+    /* Ends the effects that run; the next setEffMove() starts them again. */
     void reset_SetEffect();
     void reset_setBlockNo();
 
-    u8 field_0x00[0xB0];       /* 0x000 */
-    u16 field_0xb0;            /* 0x0B0 ? */
-    u8 field_0xb2[0x2];        /* 0x0B2 */
-    int field_0xb4;            /* 0x0B4 ? */
-    int field_0xb8[7];         /* 0x0B8 ? */
-    int field_0xd4;            /* 0x0D4 ? */
-    int field_0xd8;            /* 0x0D8 ? */
-    int field_0xdc[8];         /* 0x0DC ? */
-    int field_0xfc;            /* 0x0FC */
-    int field_0x100;           /* 0x100 */
-    SEF_EFF_DATA *field_0x104; /* 0x104 ? */
-    int field_0x108[18];       /* 0x108 */
-    int field_0x150;           /* 0x150 ? */
-    int field_0x154;           /* 0x154 ? */
-    int field_0x158;           /* 0x158 */
-    int field_0x15c;           /* 0x15C ? */
-    int field_0x160;           /* 0x160 */
-    int field_0x164;           /* 0x164 */
-    int field_0x168;           /* 0x168 */
-    int field_0x16c;           /* 0x16C ? */
-    int field_0x170;           /* 0x170 ? */
-    /* size 0x174 or more */
-};
+    u8 field_0x00[0xB0];
+    u16 effNum;                              /* 0x0B0 */
+    int field_0xb4[9];                       /* 0x0B4 GUESS: numbers of blocks, only set to -1 */
+    int field_0xd8[9];                       /* 0x0D8 */
+    SEF_BLOCK_DATA *blockData;               /* 0x0FC: of each block */
+    SEF_EFF_DATA *effData;                   /* 0x100 */
+    SEF_EFF_DATA *timerEff[TIMER_MAX];       /* 0x104 */
+    DRAW_BLOCK drawBlock[DRAW_BLOCK_MAX][2]; /* 0x154: of this frame and the last one, by Sys.bufferNo */
+}; /* size 0x304 */
 
 extern cSetEff cSEF; /* 0x617F40 */
 

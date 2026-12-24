@@ -5,80 +5,97 @@
 #include "Cse.h"
 #include "CseDmc.h"
 
-/* The sound effects of the game. */
+/* The sound effects of the game: which banks are in the memory of the sound chip, their volume, the reverb. */
 class cSndSE
 {
 public:
+    enum
+    {
+        BANK_NUM = CCseDmc::BANK_NUM,
+        FILE_NONE = 6566,            /* cADX::LINK_DATA_FILE_NUM */
+        FILE_PHD_NEXT = 0x7FFFFFFF,  /* bankLoadRequest(): the file behind the BD */
+        FILE_TSB_NEXT = 0x7FFFFFFE,  /* and the one behind that */
+        SPU_MEMORY_SIZE = 0x200000
+    };
+
+    /* the mode of a reverb */
+    enum SND_TYPE
+    {
+        SND_TYPE_OFF = 0,
+        SND_TYPE_ROOM = 1,
+        SND_TYPE_STUDIO_A = 2,
+        SND_TYPE_STUDIO_B = 3,
+        SND_TYPE_STUDIO_C = 4,
+        SND_TYPE_HALL = 5,
+        SND_TYPE_NUM = 6
+    };
+
+    /* where the banks lie in the memory of the sound chip, as CCse::RegistMemMap() takes it */
+    struct SPU_MAP
+    {
+        char magic[8];          /* 0x00: "SPUMAPDT" */
+        u32 pageNum;            /* 0x08 GUESS */
+        int field_0x0c;         /* 0x0C */
+        u32 bankSize[BANK_NUM]; /* 0x10: of the BD file, 0 = nothing there */
+    };
+
+    /* the files of a bank */
+    struct BANK_DATA
+    {
+        u32 bdFileNo;  /* 0x0: the sounds; FILE_NONE = the bank is free */
+        u32 phdFileNo; /* 0x4 */
+        u32 tsbFileNo; /* 0x8 */
+        u32 isLoaded;  /* 0xC */
+    };
+
     cSndSE();
     virtual ~cSndSE();
     void init();
     void main();
-    u32 bankLoadRequest(u32 fileNo, u32 a, u32 b);
+    /* Gives the bank that loadSoundData() will load the files into. */
+    u32 bankLoadRequest(u32 bdFileNo, u32 phdFileNo, u32 tsbFileNo);
     void resetBankLoadRequest();
-    int getBankNoFromBDFilecode(u32);
-    void loadBankData(u32, u32, u8 **, u32, u8 **, u32, u8 **);
+    int getBankNoFromBDFilecode(u32 fileNo);
+    /* bd, phd, tsb: get the address of the file, may be 0. */
+    void loadBankData(u32 bankNo, u32 bdFileNo, u8 **bd, u32 phdFileNo, u8 **phd, u32 tsbFileNo, u8 **tsb);
     void dispBankLoadInfo();
     int isFinishedLoadSPU();
+    /* Called again and again until it gives 1. */
     int loadSoundData();
     void seReq2D(u32 bankNo, u32 no, int kind);
-    void seReq3D(u32 bankNo, u32 no, f32 *pos, u32 a, u32 b, u32 c, int kind);
-    void setMasterVolumeRateSE(int); /* return type ? */
+    void seReq3D(u32 bankNo, u32 no, f32 *pos, u32 prog, u32 id1, u32 id2, int low);
+    void setMasterVolumeRateSE(int rate);
     void setUserVolumeRateSE(int rate);
     void updateVolumeSE();
     SndEffectAttr getRoomSndFX(u16 no);
-    void setReverb(SndEffectAttr);
+    void setReverb(SndEffectAttr attr);
     void resetReverb();
-    void clearFxAttr(SndEffectAttr &);
-    int getNowSetSndFX();
-    int getUseMemoryOfSPUforSndFX(u32);
-    void checkSPUMemory(); /* return type ? */
-    void setSoundMode(CSE_SD_MODE);
-    void getSoundMode(); /* return type ? */
+    void clearFxAttr(SndEffectAttr &attr);
+    SndEffectAttr getNowSetSndFX();
+    u32 getUseMemoryOfSPUforSndFX(u32 type);
+    void checkSPUMemory();
+    void setSoundMode(CSE_SD_MODE mode);
+    u32 getSoundMode();
     void setBankVolume(u32 bankNo, int volume);
-    inline cSndSE *get_bankData(u32); /* inline, not written yet */
-    inline int get_masterVolumeRateSE(); /* inline, not written yet */
+    BANK_DATA *get_bankData(u32 bankNo) { return &bankData[bankNo]; }
+    int get_masterVolumeRateSE() { return masterVolumeRate; }
     int get_userVolumeRateSE() { return userVolumeRate; }
-    int get_nowVolumeRateSE() { return nowVolumeRateSE; }
+    int get_nowVolumeRateSE() { return nowVolumeRate; }
 
-    u8 field_0x00;             /* 0x000 ? */
-    u8 field_0x01;             /* 0x001 ? */
-    u8 field_0x02;             /* 0x002 ? */
-    u8 field_0x03;             /* 0x003 ? */
-    u8 field_0x04;             /* 0x004 ? */
-    u8 field_0x05;             /* 0x005 ? */
-    u8 field_0x06;             /* 0x006 ? */
-    u8 field_0x07;             /* 0x007 ? */
-    int field_0x08;            /* 0x008 */
-    int field_0x0c;            /* 0x00C */
-    int field_0x10;            /* 0x010 */
-    int field_0x14[14];        /* 0x014 */
-    int field_0x4c;            /* 0x04C ? */
-    int field_0x50;            /* 0x050 ? */
-    int field_0x54;            /* 0x054 ? */
-    int field_0x58;            /* 0x058 ? */
-    int field_0x5c;            /* 0x05C ? */
-    int field_0x60;            /* 0x060 ? */
-    int field_0x64;            /* 0x064 ? */
-    int field_0x68;            /* 0x068 */
-    f32 masterVolumeRateSE;    /* 0x06C ? */
-    int userVolumeRate;        /* 0x070: in percent */
-    int nowVolumeRateSE;       /* 0x074 ? */
-    int field_0x78;            /* 0x078 */
-    int field_0x7c;            /* 0x07C ? */
-    int field_0x80;            /* 0x080 ? */
-    int field_0x84;            /* 0x084 */
-    int field_0x88;            /* 0x088 */
-    int field_0x8c;            /* 0x08C ? */
-    int field_0x90;            /* 0x090 ? */
-    u8 field_0x94[224];        /* 0x094 ?: 14 of 0x10 bytes, int first in each */
-    u8 field_0x174[0x4];       /* 0x174 */
-    SndEffectAttr field_0x178; /* 0x178 */
+    SPU_MAP spuMap;               /* 0x000 */
+    int sndType[SND_TYPE_NUM];    /* 0x050 GUESS: 0 to 5, nothing reads them */
+    int isInit;                   /* 0x068 */
+    int masterVolumeRate;         /* 0x06C: in percent */
+    int userVolumeRate;           /* 0x070: the player's choice, in percent */
+    int nowVolumeRate;            /* 0x074: both together */
+    BANK_DATA bankData[BANK_NUM]; /* 0x078 */
+    SndEffectAttr fxAttr;         /* 0x178: the reverb that is set */
     /* 0x17C: virtual table */
     /* size 0x180 */
 };
 
 extern cSndSE SndSE;
 
-extern u8 SndFxTypeNameTbl[0x38]; /* 0x2AE0B8 ? */
+extern const char *SndFxTypeNameTbl[cSndSE::SND_TYPE_NUM];
 
 #endif

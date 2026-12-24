@@ -476,7 +476,7 @@ void cGame::systemChangeToID()
     DLLManager.loadDLL(FILE_ID_MODULE);
     effect_sys.initIdEffect();
     SndSE.resetBankLoadRequest();
-    core0BankNo = SndSE.bankLoadRequest(0x97E, 0x7FFFFFFF, 0x7FFFFFFE);
+    core0BankNo = SndSE.bankLoadRequest(0x97E, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT);
     while (SndSE.loadSoundData() != 1) {
     }
     memset(Sys.stopFlag, 0, sizeof(Sys.stopFlag));

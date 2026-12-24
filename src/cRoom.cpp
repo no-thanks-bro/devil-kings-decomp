@@ -110,8 +110,6 @@ enum
     ROOM_BOUEI = 16,
     ROOM_NUM = 19, /* the stages of the game */
     ROOM_TEST = 32, /* from here on for tests */
-    BANK_ADDR_AUTO = 0x7FFFFFFF, /* GUESS */
-    BANK_NO_AUTO = 0x7FFFFFFE, /* GUESS */
     /* what still moves in a pause */
     STOP_PAUSE_0 = 0xEFFFFFDF, /* all but STOP_VIBRATE and STOP_ALPHA_FOG */
     STOP_PAD_DISCONNECT_0 = 0xFFFFFFDF, /* all but STOP_ALPHA_FOG */
@@ -463,28 +461,28 @@ void cRoom::init0()
     mlSeStopAll();
     SndSE.resetBankLoadRequest();
     if (Game.isRainyStage(Game.get_roomNo()))
-        set_plComBankNo(SndSE.bankLoadRequest(FILE_SND_PL_COM_RAIN, BANK_ADDR_AUTO, BANK_NO_AUTO));
+        set_plComBankNo(SndSE.bankLoadRequest(FILE_SND_PL_COM_RAIN, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
     else
-        set_plComBankNo(SndSE.bankLoadRequest(FILE_SND_PL_COM, BANK_ADDR_AUTO, BANK_NO_AUTO));
-    set_coreBankNo(SndSE.bankLoadRequest(FILE_SND_CORE, BANK_ADDR_AUTO, BANK_NO_AUTO));
+        set_plComBankNo(SndSE.bankLoadRequest(FILE_SND_PL_COM, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
+    set_coreBankNo(SndSE.bankLoadRequest(FILE_SND_CORE, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
     if (Game.get_roomNo() == 8 || Game.get_roomNo() == 10 || Game.get_roomNo() == 15 || Game.get_roomNo() == 2) {
-        set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM_2, BANK_ADDR_AUTO, BANK_NO_AUTO));
+        set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM_2, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
     } else if (Game.get_roomNo() == ROOM_BOUEI) {
         switch (EmCtrl.ckR010EmComData()) {
         case 0:
-            set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM, BANK_ADDR_AUTO, BANK_NO_AUTO));
+            set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
             break;
         case 1:
-            set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM_2, BANK_ADDR_AUTO, BANK_NO_AUTO));
+            set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM_2, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
             break;
         }
     } else {
-        set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM, BANK_ADDR_AUTO, BANK_NO_AUTO));
+        set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
     }
     if (Game.get_roomNo() < ROOM_NUM)
-        set_stageBankNo(SndSE.bankLoadRequest(FILE_SND_STAGE_TOP + Game.get_roomNo() * 3, BANK_ADDR_AUTO, BANK_NO_AUTO));
+        set_stageBankNo(SndSE.bankLoadRequest(FILE_SND_STAGE_TOP + Game.get_roomNo() * 3, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
     else
-        set_stageBankNo(SndSE.bankLoadRequest(FILE_SND_STAGE_TOP, BANK_ADDR_AUTO, BANK_NO_AUTO));
+        set_stageBankNo(SndSE.bankLoadRequest(FILE_SND_STAGE_TOP, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
     EmCtrl.getEmPlId(Game.get_stage(), Game.get_room());
     PlCtrl.PlEm_SEDataLoad();
     PadCheck.setAnalog2Digital(0);
