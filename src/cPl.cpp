@@ -2270,7 +2270,7 @@ void cPl::r1_Tame()
         effect_sys.emi_set(EFF_TAME, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         if (emflg & EMFLG_ENEMY) {
             if (EmCtrl.emDrawNumOld > 8 && GameRnd() > 128) {
-                if (EmCtrl.field_0x106a == 0)
+                if (EmCtrl.bukaAtkOn == 0)
                     SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), plKind + 70, pos, 0, 0, 0, 0);
                 EmCtrl.setBukaAtk(90);
             }

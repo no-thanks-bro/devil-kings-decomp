@@ -2345,9 +2345,9 @@ void cPl::eplSubMove()
         return;
     }
     if (emflg & EMFLG_FRIEND)
-        field_0x6e2 = 0;
+        plFirst = 0;
     else
-        field_0x6e2 = 1;
+        plFirst = 1;
     int gachaStart = 0;
     Search_Target();
     padOn = 0;

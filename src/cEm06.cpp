@@ -734,7 +734,7 @@ void cEm06::em_r1_sub_battle_bk()
         if (EmCtrl.plWaitTime > 600)
             canAtk = 1;
         if (targetOn == 1 && (Game.get_pRoom()->gameFrameCnt + uniqueId) % EmCtrl.attackInterval == 0
-            && battleWait == 0 && field_0x6f5 == 1 && canAtk == 1 && targetDist < battleDist * 1.5f
+            && battleWait == 0 && canBattle == 1 && canAtk == 1 && targetDist < battleDist * 1.5f
             && Dest_ck(pos, ang[1], targetPos, PI / 6.0f)) {
             if (!(battleDist > targetDist)) {
                 if ((int)(GameRnd() % 10) < emExt->atkFreq + EmCtrl.attackRate) {

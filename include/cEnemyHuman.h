@@ -55,6 +55,7 @@ enum EMBASE_FLG2
     EMBASEFLG2_NO_POS_Y = 0x40,     /* its height stays as it is */
     EMBASEFLG2_ATTACK = 0x80,       /* it strikes */
     EMBASEFLG2_DEVIL_EFF = 0x200,   /* the effect of one in devil mode */
+    EMBASEFLG2_400 = 0x400,         /* GUESS: it goes for the player, however far away */
     EMBASEFLG2_NO_OBA = 0x800,      /* other bodies do not push it */
     EMBASEFLG2_NO_PUSHED = 0x1000   /* GUESS: one that falls against it does nothing */
 };
@@ -230,7 +231,7 @@ public:
     u32 emBaseFlg2Old;        /* 0x6DC */
     u8 rootBlockNo;           /* 0x6E0: in which block it is on its way */
     u8 field_0x6e1;           /* 0x6E1 */
-    u8 field_0x6e2;           /* 0x6E2 */
+    u8 plFirst;               /* 0x6E2: it goes for the player, even when another one is nearer (cEmCtrl::EmSearchNear) */
     u8 targetOn;              /* 0x6E3: it has a target */
     s16 targetTime;           /* 0x6E4: GUESS: how long it still thinks of a target that was not the player */
     u8 field_0x6e6[0x2];
@@ -238,7 +239,7 @@ public:
     f32 battleDist;           /* 0x6EC */
     f32 searchDist;           /* 0x6F0 */
     u8 itemTblNo;             /* 0x6F4 */
-    u8 field_0x6f5;           /* 0x6F5 */
+    u8 canBattle;             /* 0x6F5: it is one of those that may attack in this frame (cEmCtrl::battleNumMax) */
     u8 spStart;               /* 0x6F6: GUESS: it starts as a special one */
     u8 spType;                /* 0x6F7: a ninja: 1 = in the air, 2 = will fly up (cEm06); an archer: 1 = at a fixed place (cEm02) */
     f32 camDist;              /* 0x6F8 */

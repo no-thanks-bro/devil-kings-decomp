@@ -97,21 +97,28 @@
 #include "cEmBase.h"
 #include "cEmGroupInfo.h"
 #include "cEmWep.h"
+#include "cEffSys.h"
 #include "cGame.h"
 #include "cMemory.h"
 #include "cObjLoad.h"
+#include "cPartsMangager.h"
 #include "cPl.h"
 #include "cPlCtrl.h"
 #include "cPlWep.h"
 #include "cPlMain.h"
 #include "cRoom.h"
+#include "cScroll.h"
+#include "cSndSE.h"
 #include "cTobiCtrl.h"
 #include "em_sub.h"
+#include "global.h"
 #include "hdd.h"
 #include "include_asm.h"
 #include "libc.h"
+#include "libgs.h"
 #include "main.h"
 #include "stdio.h"
+#include "sub.h"
 
 #define SOURCE_FILE "D:/muhon/prog/cEmCtrl.cpp"
 
@@ -123,6 +130,9 @@ enum
     EM_WEP_MAX = 0x75,
     PARTS_WORK_SIZE = 0x290  /* a place in HEAP_PARTS */
 };
+
+/* A distance: there is nobody. */
+#define DIST_NONE 9999999.0f
 
 /* Takes an object out of its place in one of the heaps for objects of the same size. */
 #define DELETE_WORK(work, kind, line)                                \
@@ -750,11 +760,11 @@ void cEmCtrl::Em_initialize()
     comboRank = 0;
     field_0xd8c = 0;
     field_0xd90 = 0;
-    field_0xf98 = 0;
-    field_0xf99 = 0;
-    field_0xf9a = 0;
-    field_0xf9b = 0;
-    field_0xf9c = 0;
+    attackSeWait[0] = 0;
+    attackSeWait[1] = 0;
+    attackSeWait[2] = 0;
+    dmSeWait = 0;
+    guardSeWait = 0;
 }
 
 /* Puts the character emId on the horse umaId at once. */
@@ -3633,129 +3643,1754 @@ void cEmCtrl::EmMove()
     TobiCtrl.Tobi_SetEmArray();
 }
 
-INCLUDE_ASM(EmMoveCore__7cEmCtrlP11cEnemyHuman);
+/* Moves one enemy with its weapons. 1 = it is drawn. */
+int cEmCtrl::EmMoveCore(cEnemyHuman *em)
+{
+    em->emflg |= EMFLG_ON_MAT_KEEP;
+    em->state |= cObj::OBJ_ACTIVE;
+    if (!Flg_ck(Sys.stopFlag, STOP_ENEMY)) {
+        if (em->emBaseFlg & EMBASEFLG_YARARE) {
+            copyVec(em->oldPos, em->pos);
+            em->emBaseFlg &= ~EMBASEFLG_YARARE;
+            copyVec(em->field_0x530, em->ang);
+        }
+        if (em->getEmType() == EM_TYPE_24)
+            em->emBaseFlg &= ~EMBASEFLG_CLIP;
+        if (em->emBaseFlg & EMBASEFLG_CLIP)
+            em->cameraHitState = cObj::CAMERA_HIT_NONE;
+        em->ckBlockNoTblMake();
+        em->moveDmCnt();
+        em->moveBasaraUpTimer();
+        em->umaMaeProc();
+        em->Main();
+        if (em->check_EmPl()) {
+            cPl *pl = (cPl *)em;
 
-INCLUDE_ASM(EmMovePreparation__7cEmCtrl);
+            for (int i = 0; i < cPl::WEP_MAX; i++) {
+                cPlWep *wep = pl->plWep[i];
 
-INCLUDE_ASM(isDrawPositionNowAndOld__7cEmCtrlP11cEnemyHuman);
+                if (wep) {
+                    if (!Flg_ck(Sys.stopFlag, STOP_ENEMY)) {
+                        if (wep->state & cObj::OBJ_SIGNAL)
+                            wep->Main();
+                    } else {
+                        wep->PauseProcessing();
+                    }
+                }
+            }
+        }
+        em->umaAtoProc();
+    } else {
+        u8 alpha = cObj::ALPHA_OPAQUE;
 
-INCLUDE_ASM(EmMdlMove__7cEmCtrl);
+        em->PauseProcessing();
+        if (em->emBaseFlg & EMBASEFLG_CLIP)
+            alpha = 0;
+        em->SetAlpha(alpha);
+        if (em->getEmType() == EM_TYPE_EMPL) {
+            cPl *pl = (cPl *)em;
 
-INCLUDE_ASM(EmSearchNear__7cEmCtrlR11cEnemyHumanUiRf);
+            for (int i = 0; i < cPl::WEP_MAX; i++) {
+                if (pl->plWep[i])
+                    pl->plWep[i]->PauseProcessing();
+            }
+        } else {
+            cEmBase *base = (cEmBase *)em;
 
-INCLUDE_ASM(EmDist__7cEmCtrlR6cEnemyT1);
+            if (base->getWep00Ptr()) {
+                base->getWep00Ptr()->SetAlpha(alpha);
+                base->getWep00Ptr()->PauseProcessing();
+            }
+            if (base->getWep01Ptr()) {
+                base->getWep01Ptr()->SetAlpha(alpha);
+                base->getWep01Ptr()->PauseProcessing();
+            }
+        }
+    }
+    EmCtrl.emDrawClipCk(em);
+    if (emDrawNum < emDrawMax + emDrawMaxAdd && em->GetAlpha()) {
+        if (!em->isEmDie() && !(em->emflg & EMFLG_NO_GAUGE))
+            Game.get_pRoom()->get_pCockpit()->get_EnemyGauge()->SetEnemyGauge(em);
+        if (em->getNameId() != -1 && !em->isEmDie())
+            Game.get_pRoom()->get_pCockpit()->get_EnemyGauge()->SetEnemyName(em);
+        return 1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(getNowEmNum__7cEmCtrl);
+/* The blows in a row of the player. */
+static inline u32 getComboNum(cPl *pl)
+{
+    u32 num = pl->comboCounter;
 
-INCLUDE_ASM(getEmId__7cEmCtrlUiUi);
+    num += pl->get_addComboCounter();
+    return num;
+}
 
-INCLUDE_ASM(retLife__7cEmCtrlUi);
+/* What happens in a frame before the enemies move. */
+void cEmCtrl::EmMovePreparation()
+{
+    field_0xd6c.clear();
+    umaWorkNum = 0;
+    if (Flg_ck(Sys.sysFlag, SYS_MOT_EVENT))
+        return;
+    comboItemOn = 0;
+    footSeNum = 0;
+    countdown_SE_Count();
+    pEmGroupInfo->move_EvtRoot();
+    pEmGroupInfo->memCk();
+    pEmGroupInfo->move_wait();
+    pEmGroupInfo->memCk();
+    pEmGroupInfo->move_act_wait();
+    pEmGroupInfo->memCk();
+    EmCtrl.friendEmPlNum = 0;
+    EmCtrl.tekiEmPlNum = 0;
+    emCamSort();
+    field_0x1069 = 0;
+    for (cEnemyHuman *em = EmCtrl.emArrayMoveBegin(); em; em = em->next) {
+        em->canBattle = 0;
+        em->emflgOld = em->emflg;
+        em->emflg &= ~EMFLG_ON_MAT_KEEP;
+        if ((em->emBaseFlg2 & EMBASEFLG2_ATK_STEP) && (em->emBaseFlg & EMBASEFLG_TARGET_PL) && (em->emflgOld & EMFLG_FRIEND)) {
+            EM_EXT *ext = em->getEmExt();
 
-INCLUDE_ASM(EmArmyOnlyEmWepLoad__7cEmCtrl7eArmyId);
+            if (ext)
+                em->setBattleDist(ext->battleDist + Rand_set_sp0_1() * 10.0f);
+            else
+                em->setBattleDist(30.0f);
+            field_0x1069++;
+            if (field_0x1069 > 20)
+                field_0x1069 = 20;
+        }
+        if (em->emBaseFlg & EMBASEFLG_PL_OKKAKE) {
+            em->plFirst = 1;
+            em->searchDist = 90000.0f;
+            if (em->emBaseFlg & EMBASEFLG_TARGET_PL) {
+                if (em->getEmExt()) {
+                    if (em->targetDist < em->getEmExt()->searchDist) {
+                        em->plFirst = 0;
+                        em->emBaseFlg &= ~EMBASEFLG_PL_OKKAKE;
+                        em->searchDist = em->getEmExt()->searchDist;
+                    }
+                } else {
+                    if (em->targetDist < 200.0f) {
+                        em->plFirst = 0;
+                        em->emBaseFlg &= ~EMBASEFLG_PL_OKKAKE;
+                        em->searchDist = 200.0f;
+                    }
+                }
+            }
+        }
+    }
+    if (dmEmTime > 0)
+        dmEmTime--;
+    else
+        dmEmId = -1;
+    if (Flg_ck(Sys.stopFlag, STOP_ENEMY))
+        return;
+    battleNumMax = 3;
+    attackRate = 0;
+    attackInterval = 60;
+    if (getComboNum(PlCtrl.get_pPl()) >= 100) {
+        attackRate = 1;
+        battleNumMax = 3;
+        attackInterval = 30;
+    }
+    if (getComboNum(PlCtrl.get_pPl()) >= 200) {
+        attackRate = 2;
+        battleNumMax = 4;
+        attackInterval = 20;
+    }
+    if (getComboNum(PlCtrl.get_pPl()) >= 300) {
+        attackRate = 4;
+        battleNumMax = 8;
+        attackInterval = 10;
+    }
+    if (getComboNum(PlCtrl.get_pPl()) >= 400) {
+        attackRate = 16;
+        battleNumMax = 8;
+        attackInterval = 10;
+    }
+    if (getComboNum(PlCtrl.get_pPl()) >= 100 && basaraUpNum) {
+        attackRate -= 2;
+        battleNumMax -= 2;
+        attackInterval += 15;
+    }
+    plWaitTime++;
+    if (PlCtrl.get_pPl()->plStatusOld & PL_STATUS_ATK_HIT)
+        plWaitTime = 0;
+    if (PlCtrl.get_pPl()->plStatus & PL_STATUS_08)
+        plWaitTime = 0;
+    if (PlCtrl.get_pPl()->dmStatus & 2)
+        plWaitTime = 0;
+    if (PlCtrl.get_pPl()->ck_Moribund())
+        plWaitTime = 0;
+    if (EmCtrl.emDrawNumOld < 5)
+        plWaitTime = 0;
+    if (PlCtrl.get_pPl()->nowDamage) {
+        plWaitTime -= 600;
+        if (plWaitTime < 0)
+            plWaitTime = 0;
+    }
+    if (plWaitTime > 600) {
+        attackRate = 16;
+        battleNumMax = 8;
+        attackInterval = 30;
+    }
+    if (attackWait > 0)
+        attackWait--;
+    if (devilModeWait > 0)
+        devilModeWait--;
+}
 
-INCLUDE_ASM(EmDefaultEmWepLoad__7cEmCtrl);
+/* Whether the camera can see the place of em. */
+int cEmCtrl::isDrawPositionNowAndOld(cEnemyHuman *em)
+{
+    return g_rScr->IsDrawPosition(em->getWorldPos());
+}
 
-INCLUDE_ASM(EmDataLoad__7cEmCtrlUi);
+/* How near an enemy goes when it attacks. */
+static inline void setBattle(cEnemyHuman *em)
+{
+    em->canBattle = 1;
+    if (em->getEmExt())
+        em->setBattleDist(em->getEmExt()->battleDist);
+    else
+        em->setBattleDist(30.0f);
+}
 
-INCLUDE_ASM(EmDataSetup__7cEmCtrlP6cEnemy);
+/* It is not drawn in this frame. */
+static inline void hideEm(cEnemyHuman *em)
+{
+    em->SetAlpha(0);
+    em->em_Hide_On();
+}
 
-INCLUDE_ASM(EmDataSetup_ZAKO__7cEmCtrlP9cEmOrigini);
+/* The time until the men of a general attack. */
+static inline void moveBukaAtk(cEmCtrl &ctrl)
+{
+    if (ctrl.bukaAtkTime <= 0) {
+        if (ctrl.bukaAtkOn == 1)
+            ctrl.bukaAtkStart = 1;
+        else
+            ctrl.bukaAtkStart = 0;
+        ctrl.bukaAtkOn = 0;
+    }
+    if (ctrl.bukaAtkOn == 1 && ctrl.bukaAtkTime > 0)
+        ctrl.bukaAtkTime--;
+}
+
+static inline u16 getBukaAtkTime(cEmCtrl &ctrl)
+{
+    return ctrl.bukaAtkTime;
+}
+
+/* Moves and draws all enemies, the near ones first. */
+void cEmCtrl::EmMdlMove()
+{
+    u32 battleNum = 0;
+    u32 tekiNum = 0;
+
+    emDrawNumOld = emDrawNum;
+    emDrawNum = 0;
+    searchTurn = Game.get_pRoom()->get_gameNonStopCnt() & 7;
+    basaraUpNum = 0;
+    for (EM_MOVEING *p = moveList.first; p; p = p->next) {
+        cEnemyHuman *em = p->em;
+
+        if (!(em->state & cObj::OBJ_SIGNAL))
+            continue;
+        if (em->emflg & EMFLG_OBJECT) {
+            if (em->camDist < EmCtrl.camFadeDist) {
+                EmMoveCore(em);
+                em->em_Hide_Off();
+            } else {
+                hideEm(em);
+            }
+        } else if (!isDrawPositionNowAndOld(em)) {
+            u32 clip = em_clip_ck(em);
+
+            if (emDrawNum < emDrawMax + emDrawMaxAdd && clip) {
+                if (!(em->emflg & EMFLG_FRIEND)) {
+                    if (!(em->emBaseFlg & EMBASEFLG_CLIP)) {
+                        if (battleNum < battleNumMax)
+                            setBattle(em);
+                        battleNum++;
+                    }
+                } else {
+                    if (!(em->emBaseFlg & EMBASEFLG_CLIP)) {
+                        if (GameRnd() > 180)
+                            setBattle(em);
+                    }
+                }
+                if (!(em->emflg & EMFLG_FRIEND)) {
+                    tekiNum++;
+                    if (tekiNum < 8)
+                        em->plFirst = 1;
+                    else
+                        em->plFirst = 0;
+                } else {
+                    em->plFirst = 0;
+                }
+                if (em->getBasaraUpKeizokuTime())
+                    basaraUpNum++;
+                if (!(em->emflg & EMFLG_ON_MAT_KEEP)) {
+                    if (EmMoveCore(em)) {
+                        emDrawNum++;
+                        em->em_Hide_Off();
+                        if (em->emBaseFlg & EMBASEFLG_CLIP) {
+                            emDrawNum--;
+                            hideEm(em);
+                        }
+                    } else {
+                        hideEm(em);
+                    }
+                }
+            } else {
+                em->state |= cObj::OBJ_ACTIVE;
+                if (em->emflg & EMFLG_KAGE) {
+                    if (em->getEmType() != EM_TYPE_EMPL)
+                        ((cEmBase *)em)->em_kage_del();
+                }
+                if (clip < 2)
+                    em->state &= ~cObj::OBJ_ACTIVE;
+                hideEm(em);
+            }
+        } else {
+            em->state &= ~cObj::OBJ_ACTIVE;
+        }
+        em->ckCamDist();
+        if (em->state & cObj::OBJ_ACTIVE)
+            em->emBaseFlg |= EMBASEFLG_NO_DEL;
+        em->state &= ~cObj::OBJ_ACTIVE;
+    }
+    moveBukaAtk(EmCtrl);
+    if (EmCtrl.bukaAtkOn && getBukaAtkTime(EmCtrl) == 20 && pEmGroupInfo->feverTime == 0)
+        SndSE.seReq2D(EmCtrl.seBankNo, 0xC9, 0);
+    comboRankOld = comboRank;
+    comboRank = 0;
+    if (PlCtrl.get_pPl()->comboCounter >= 100)
+        comboRank = 1;
+    if (PlCtrl.get_pPl()->comboCounter >= 200)
+        comboRank = 2;
+    if (PlCtrl.get_pPl()->comboCounter >= 300)
+        comboRank = 3;
+    if (PlCtrl.get_pPl()->comboCounter >= 400)
+        comboRank = 4;
+    if (comboRank && comboRank != comboRankOld) {
+        switch (comboRank) { /* one more shout for each hundred */
+        case 4:
+            SndSE.seReq2D(EmCtrl.seBankNo, 0xCF, 0);
+        case 3:
+            SndSE.seReq2D(EmCtrl.seBankNo, 0xCF, 0);
+        case 2:
+            SndSE.seReq2D(EmCtrl.seBankNo, 0xCF, 0);
+        case 1:
+            SndSE.seReq2D(EmCtrl.seBankNo, 0xCF, 0);
+            break;
+        }
+    }
+}
+
+/* The square of the distance on the ground; the height does not count. */
+static inline f32 getDistSq(cEnemyHuman &from, cEnemyHuman &to)
+{
+    VEC dist;
+
+    sceVu0SubVector(dist, to.getOldWorldPos(), from.getOldWorldPos());
+    return dist[0] * dist[0] + dist[2] * dist[2];
+}
+
+/* The nearest one of those with one of the bits side (EM_FLAG) for em to go for, NULL = none. dist is how far it is. */
+cEnemyHuman *cEmCtrl::EmSearchNear(cEnemyHuman &em, u32 side, f32 &dist)
+{
+    int compare = 1;
+    cEnemyHuman *target = NULL;
+    f32 plDist = DIST_NONE;
+    f32 nearDist = DIST_NONE;
+
+    if (&em != PlCtrl.get_pPl()) {
+        if (em.emSearchBlockCk(PlCtrl.get_pPl()->getWorldPos(), em.getMoveArea())) {
+            if (PlCtrl.get_pPl()->getHp() >= 0 && (side & EMFLG_FRIEND) && !(PlCtrl.get_pPl()->paramSkillFlg & 0x80))
+                plDist = getDistSq(em, *PlCtrl.get_pPl());
+        }
+        if (em.emBaseFlg & EMBASEFLG_1000000)
+            compare = 0;
+    }
+    if (em.plFirst == 1)
+        compare = 0;
+    for (cEnemyHuman *p = EmCtrl.emArrayMoveBegin(); p; p = p->next) {
+        if (p == &em)
+            continue;
+        if (((cEmBase *)p)->get_shinobi_type() == 1)
+            continue;
+        if (p->getHp() < 0)
+            continue;
+        if (!em.emSearchBlockCk(p->getWorldPos(), em.getMoveArea()))
+            continue;
+        if (!(p->emflg & side))
+            continue;
+        if (p->emflg & EMFLG_NO_DEVIL)
+            continue;
+        f32 d = getDistSq(em, *p);
+        if (d < nearDist) {
+            nearDist = d;
+            target = p;
+        }
+    }
+    if (plDist == DIST_NONE && nearDist == DIST_NONE)
+        return NULL;
+    plDist = capVu0Sqrt(plDist);
+    nearDist = capVu0Sqrt(nearDist);
+    if (!compare) {
+        if (plDist > 200.0f) {
+            if (!(em.emBaseFlg2 & EMBASEFLG2_400))
+                compare = 1;
+        }
+        if (plDist > 2000.0f)
+            plDist = DIST_NONE;
+        if (!compare) {
+            dist = plDist;
+            return PlCtrl.get_pPl();
+        }
+    }
+    if (plDist > nearDist * 2.5f) {
+        dist = nearDist;
+        return target;
+    }
+    if (plDist == DIST_NONE)
+        return NULL;
+    dist = plDist;
+    return PlCtrl.get_pPl();
+}
+
+f32 cEmCtrl::EmDist(cEnemy &a, cEnemy &b)
+{
+    return capVu0LengthAB(a.pos, b.pos);
+}
+
+int cEmCtrl::getNowEmNum()
+{
+    return pEmGroupInfo->emNum;
+}
+
+/* The eEmId for a number of the stage's file: up to 41 a soldier of the army of this side, from 100 on the characters that
+   the player can be too, from 200 on the horses, from 300 on the friends of this player in this room. */
+int cEmCtrl::getEmId(u32 no, u32 side)
+{
+    int id = 0;
+
+    if (no < EM_ID_ZAKO_NUM) {
+        if (side == cEmGroupInfo::SIDE_FRIEND)
+            no += Game.get_pRoom()->armyMikata * 100;
+        else
+            no += Game.get_pRoom()->armyTeki * 100;
+        id = ARMY_EM_ID(no / 100, no % 100);
+    } else if (no >= 300) {
+        id = getEmId(MikataBusyouIdTbl[Game.playerNo][Game.roomPart.room][no - 300], cEmGroupInfo::SIDE_FRIEND);
+    } else if (no >= 200) {
+        id = no - 200 + EM_ID_UMA00;
+    } else if (no >= 100) {
+        id = no - 100 + EM_ID_PL_TOP;
+    }
+    return id;
+}
+
+/* The life of such a one, see getEmId(). */
+int cEmCtrl::retLife(u32 no)
+{
+    int hp = 100;
+
+    if (no < EM_TYPE_NUM)
+        hp = emExt[no].hp;
+    else if (no >= 300)
+        hp = retLife(MikataBusyouIdTbl[Game.playerNo][Game.roomPart.room][no - 300]);
+    else if (no >= 200)
+        hp = emExt[EM_TYPE_UMA].hp;
+    else if (no >= 100)
+        hp = emExt[EM_TYPE_EMPL].hp;
+    return hp;
+}
+
+/* The swords of the generals of an army. */
+void cEmCtrl::EmArmyOnlyEmWepLoad(eArmyId army)
+{
+    switch (army) {
+    case 0:
+        ObjLoad.mdbLoad(0xA67);
+        ObjLoad.mdbLoad(0xA68);
+        break;
+    case 9:
+        ObjLoad.mdbLoad(0xA7A);
+        ObjLoad.mdbLoad(0xA7B);
+        break;
+    case 8:
+        ObjLoad.mdbLoad(0xA8B);
+        ObjLoad.mdbLoad(0xA8C);
+        break;
+    case 5:
+        ObjLoad.mdbLoad(0xA6F);
+        ObjLoad.mdbLoad(0xA70);
+        break;
+    case 1:
+    case 10:
+        ObjLoad.mdbLoad(0xA8D);
+        ObjLoad.mdbLoad(0xA8E);
+        break;
+    case 2:
+    case 4:
+    case 6:
+    case 12:
+        ObjLoad.mdbLoad(0xA8F);
+        ObjLoad.mdbLoad(0xA90);
+        break;
+    case 13:
+        ObjLoad.mdbLoad(0xA85);
+        ObjLoad.mdbLoad(0xA86);
+        break;
+    case 3:
+    case 11:
+        ObjLoad.mdbLoad(0xA91);
+        ObjLoad.mdbLoad(0xA92);
+        break;
+    case 7:
+        ObjLoad.mdbLoad(0xA93);
+        ObjLoad.mdbLoad(0xA94);
+        break;
+    }
+}
+
+/* The weapons of the soldiers of both armies of this battle. */
+void cEmCtrl::EmDefaultEmWepLoad()
+{
+    int mikata = Game.get_pRoom()->armyMikata;
+    int teki = Game.get_pRoom()->armyTeki;
+
+    if (ck_WepeUse(EM_ID_WEP000, (eArmyId)mikata, (eArmyId)teki))
+        ObjLoad.mdbLoad(0xA9B);
+    ObjLoad.pkmLoad(0xA07);
+    if (ck_WepeUse(EM_ID_WEP001, (eArmyId)mikata, (eArmyId)teki))
+        ObjLoad.mdbLoad(0xA9C);
+    ObjLoad.pkmLoad(0xA08);
+    if (ck_WepeUse(EM_ID_WEP002, (eArmyId)mikata, (eArmyId)teki))
+        ObjLoad.mdbLoad(0xA9D);
+    ObjLoad.pkmLoad(0xA09);
+    if (ck_WepeUse(EM_ID_WEP004, (eArmyId)mikata, (eArmyId)teki))
+        ObjLoad.mdbLoad(0xA9E);
+    ObjLoad.pkmLoad(0xA0A);
+    ObjLoad.mdbLoad(0xA9F);
+    ObjLoad.pkmLoad(0xA0B);
+    if (ck_WepeUse(EM_ID_WEP006, (eArmyId)mikata, (eArmyId)teki))
+        ObjLoad.mdbLoad(0xB6B);
+    ObjLoad.mdbLoad(0xB6D);
+    if (ck_WepeUse(EM_ID_WEP009, (eArmyId)mikata, (eArmyId)teki))
+        ObjLoad.mdbLoad(0xA5E);
+    ObjLoad.pkmLoad(0xA03);
+    ObjLoad.mdbLoad(0xB6E);
+    ObjLoad.pkmLoad(0x9ED);
+    if (ck_WepeUse(EM_ID_WEP011, (eArmyId)mikata, (eArmyId)teki))
+        ObjLoad.mdbLoad(0xB6C);
+    ObjLoad.pkmLoad(0xA1D);
+    ObjLoad.mdbLoad(0xA5F);
+    ObjLoad.pkmLoad(0xA04);
+    if (ck_WepeUse(EM_ID_WEP013, (eArmyId)mikata, (eArmyId)teki))
+        ObjLoad.mdbLoad(0xA60);
+    ObjLoad.mdbLoad(0xAA3);
+    ObjLoad.pkmLoad(0x9EA);
+    if (ck_WepeUse(EM_ID_WEP015, (eArmyId)mikata, (eArmyId)teki))
+        ObjLoad.mdbLoad(0xA62);
+    ObjLoad.pkmLoad(0xA05);
+    ObjLoad.mdbLoad(0xA63);
+    ObjLoad.mdbLoad(0xAA1);
+    ObjLoad.mdbLoad(0xAA2);
+    ObjLoad.mdbLoad(0xAA3);
+    EmArmyOnlyEmWepLoad((eArmyId)mikata);
+    if (mikata != teki)
+        EmArmyOnlyEmWepLoad((eArmyId)teki);
+    if (mikata == 6 || teki == 6) {
+        ObjLoad.mdbLoad(0xA5D);
+        ObjLoad.mdbLoad(0xA61);
+    }
+    if (mikata == 0 || teki == 0) {
+        ObjLoad.mdbLoad(0xA64);
+        ObjLoad.mdbLoad(0xA65);
+        ObjLoad.mdbLoad(0xA66);
+        ObjLoad.mdbLoad(0xA69);
+        ObjLoad.mdbLoad(0xA6A);
+        ObjLoad.mdbLoad(0xA6B);
+    }
+    if (mikata == 5 || teki == 5) {
+        ObjLoad.mdbLoad(0xA6C);
+        ObjLoad.mdbLoad(0xA6D);
+        ObjLoad.mdbLoad(0xA6E);
+        ObjLoad.mdbLoad(0xA71);
+        ObjLoad.mdbLoad(0xA72);
+        ObjLoad.mdbLoad(0xA73);
+        ObjLoad.mdbLoad(0xA74);
+        ObjLoad.mdbLoad(0xA75);
+        ObjLoad.mdbLoad(0xA76);
+    }
+    if (mikata == 9 || teki == 9) {
+        ObjLoad.mdbLoad(0xA77);
+        ObjLoad.mdbLoad(0xA78);
+        ObjLoad.mdbLoad(0xA79);
+        ObjLoad.mdbLoad(0xA7C);
+        ObjLoad.mdbLoad(0xA7D);
+        ObjLoad.mdbLoad(0xA7E);
+        ObjLoad.mdbLoad(0xA7F);
+        ObjLoad.mdbLoad(0xA80);
+        ObjLoad.mdbLoad(0xA81);
+    }
+    if (mikata == 13 || teki == 13) {
+        ObjLoad.mdbLoad(0xA82);
+        ObjLoad.mdbLoad(0xA83);
+        ObjLoad.mdbLoad(0xA84);
+        ObjLoad.mdbLoad(0xA87);
+        ObjLoad.mdbLoad(0xA88);
+        ObjLoad.mdbLoad(0xA89);
+        ObjLoad.mdbLoad(0xA8A);
+    }
+}
+
+/* Loads the files of one eEmId. */
+void cEmCtrl::EmDataLoad(u32 id)
+{
+    switch (id) {
+    case 0 ... EM_ID_ZAKO_TOP - 1:
+        ObjLoad.pkmLoad(PlayerFixData[id].pkmNo);
+        ObjLoad.pksLoad(PlayerFixData[id].pksNo);
+        ObjLoad.mdbLoad(PlayerFixData[id].mdbNo);
+        break;
+    case EM_ID_WEP_PL00 ... EM_ID_WEP_PL01 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[0][id - EM_ID_WEP_PL00].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[0][id - EM_ID_WEP_PL00].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[0][id - EM_ID_WEP_PL00].pksNo);
+        break;
+    case EM_ID_WEP_PL01 ... EM_ID_WEP_PL02 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[1][id - EM_ID_WEP_PL01].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[1][id - EM_ID_WEP_PL01].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[1][id - EM_ID_WEP_PL01].pksNo);
+        break;
+    case EM_ID_WEP_PL02 ... EM_ID_WEP_PL03 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[2][id - EM_ID_WEP_PL02].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[2][id - EM_ID_WEP_PL02].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[2][id - EM_ID_WEP_PL02].pksNo);
+        break;
+    case EM_ID_WEP_PL03 ... EM_ID_WEP_PL04 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[3][id - EM_ID_WEP_PL03].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[3][id - EM_ID_WEP_PL03].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[3][id - EM_ID_WEP_PL03].pksNo);
+        break;
+    case EM_ID_WEP_PL04 ... EM_ID_WEP_PL05 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[4][id - EM_ID_WEP_PL04].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[4][id - EM_ID_WEP_PL04].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[4][id - EM_ID_WEP_PL04].pksNo);
+        break;
+    case EM_ID_WEP_PL05 ... EM_ID_WEP_PL06 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[5][id - EM_ID_WEP_PL05].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[5][id - EM_ID_WEP_PL05].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[5][id - EM_ID_WEP_PL05].pksNo);
+        break;
+    case EM_ID_WEP_PL06 ... EM_ID_WEP_PL07 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[6][id - EM_ID_WEP_PL06].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[6][id - EM_ID_WEP_PL06].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[6][id - EM_ID_WEP_PL06].pksNo);
+        break;
+    case EM_ID_WEP_PL07 ... EM_ID_WEP_PL08 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[7][id - EM_ID_WEP_PL07].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[7][id - EM_ID_WEP_PL07].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[7][id - EM_ID_WEP_PL07].pksNo);
+        break;
+    case EM_ID_WEP_PL08 ... EM_ID_WEP_PL09 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[8][id - EM_ID_WEP_PL08].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[8][id - EM_ID_WEP_PL08].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[8][id - EM_ID_WEP_PL08].pksNo);
+        break;
+    case EM_ID_WEP_PL09 ... EM_ID_WEP_PL10 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[9][id - EM_ID_WEP_PL09].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[9][id - EM_ID_WEP_PL09].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[9][id - EM_ID_WEP_PL09].pksNo);
+        break;
+    case EM_ID_WEP_PL10 ... EM_ID_WEP_PL11 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[10][id - EM_ID_WEP_PL10].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[10][id - EM_ID_WEP_PL10].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[10][id - EM_ID_WEP_PL10].pksNo);
+        break;
+    case EM_ID_WEP_PL11 ... EM_ID_WEP_PL12 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[11][id - EM_ID_WEP_PL11].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[11][id - EM_ID_WEP_PL11].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[11][id - EM_ID_WEP_PL11].pksNo);
+        break;
+    case EM_ID_WEP_PL12 ... EM_ID_WEP_PL13 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[12][id - EM_ID_WEP_PL12].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[12][id - EM_ID_WEP_PL12].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[12][id - EM_ID_WEP_PL12].pksNo);
+        break;
+    case EM_ID_WEP_PL13 ... EM_ID_WEP_PL14 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[13][id - EM_ID_WEP_PL13].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[13][id - EM_ID_WEP_PL13].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[13][id - EM_ID_WEP_PL13].pksNo);
+        break;
+    case EM_ID_WEP_PL14 ... EM_ID_WEP_PL15 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[14][id - EM_ID_WEP_PL14].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[14][id - EM_ID_WEP_PL14].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[14][id - EM_ID_WEP_PL14].pksNo);
+        break;
+    case EM_ID_WEP_PL15 ... EM_ID_WEP_PL16 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[15][id - EM_ID_WEP_PL15].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[15][id - EM_ID_WEP_PL15].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[15][id - EM_ID_WEP_PL15].pksNo);
+        break;
+    case EM_ID_WEP_PL16 ... EM_ID_WEP_PL17 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[16][id - EM_ID_WEP_PL16].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[16][id - EM_ID_WEP_PL16].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[16][id - EM_ID_WEP_PL16].pksNo);
+        break;
+    case EM_ID_WEP_PL17 ... EM_ID_WEP_PL18 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[17][id - EM_ID_WEP_PL17].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[17][id - EM_ID_WEP_PL17].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[17][id - EM_ID_WEP_PL17].pksNo);
+        break;
+    case EM_ID_WEP_PL18 ... EM_ID_WEP_PL19 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[18][id - EM_ID_WEP_PL18].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[18][id - EM_ID_WEP_PL18].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[18][id - EM_ID_WEP_PL18].pksNo);
+        break;
+    case EM_ID_WEP_PL19 ... EM_ID_WEP_PL20 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[19][id - EM_ID_WEP_PL19].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[19][id - EM_ID_WEP_PL19].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[19][id - EM_ID_WEP_PL19].pksNo);
+        break;
+    case EM_ID_WEP_PL20 ... EM_ID_WEP000 - 1:
+        ObjLoad.mdbLoad(Pl_wep_data_tbl[20][id - EM_ID_WEP_PL20].mdbNo);
+        ObjLoad.pkmLoad(Pl_wep_data_tbl[20][id - EM_ID_WEP_PL20].pkmNo);
+        ObjLoad.pksLoad(Pl_wep_data_tbl[20][id - EM_ID_WEP_PL20].pksNo);
+        break;
+    case EM_ID_PL_TOP ... EM_ID_PL_LAST:
+        ObjLoad.pkmLoad(EmPlayerFixData[id - EM_ID_PL_TOP].pkmNo);
+        ObjLoad.pksLoad(EmPlayerFixData[id - EM_ID_PL_TOP].pksNo);
+        ObjLoad.mdbLoad(EmPlayerFixData[id - EM_ID_PL_TOP].mdbNo);
+        break;
+    case EM_ID_TAMA_TOP:
+    case EM_ID_TAMA_TOP + 22:
+    case EM_ID_TAMA_TOP + 33:
+        ObjLoad.mdbLoad(0xAA1);
+        break;
+    case EM_ID_TAMA_TOP + 1:
+    case EM_ID_TAMA_TOP + 10:
+    case EM_ID_TAMA_TOP + 17:
+    case EM_ID_TAMA_TOP + 21:
+    case EM_ID_TAMA_TOP + 24:
+    case EM_ID_TAMA_TOP + 25:
+    case EM_ID_TAMA_TOP + 31:
+    case EM_ID_TAMA_TOP + 32:
+        ObjLoad.mdbLoad(0xAA2);
+        break;
+    case EM_ID_TAMA_TOP + 2:
+        ObjLoad.mdbLoad(0xAA3);
+        break;
+    case EM_ID_TAMA_TOP + 3:
+        ObjLoad.mdbLoad(0xAA4);
+        ObjLoad.pkmLoad(0x9E8);
+        break;
+    case EM_ID_TAMA_TOP + 4:
+        ObjLoad.mdbLoad(0xB21);
+        break;
+    case EM_ID_TAMA_TOP + 5:
+        ObjLoad.mdbLoad(0xAA6);
+        ObjLoad.pkmLoad(0x9E9);
+        break;
+    case EM_ID_TAMA_TOP + 6:
+        ObjLoad.mdbLoad(0xB38);
+        break;
+    case EM_ID_TAMA_TOP + 7:
+        ObjLoad.mdbLoad(0xB39);
+        ObjLoad.pkmLoad(0x9D9);
+        break;
+    case EM_ID_TAMA_TOP + 8:
+        ObjLoad.mdbLoad(0xAA8);
+        ObjLoad.pkmLoad(0x9E9);
+        break;
+    case EM_ID_TAMA_TOP + 9:
+    case EM_ID_TAMA_TOP + 11:
+    case EM_ID_TAMA_TOP + 12:
+    case EM_ID_TAMA_TOP + 13:
+    case EM_ID_TAMA_TOP + 14:
+    case EM_ID_TAMA_TOP + 15:
+    case EM_ID_TAMA_TOP + 20:
+    case EM_ID_TAMA_TOP + 29:
+    case EM_ID_TAMA_TOP + 30:
+        ObjLoad.mdbLoad(0xAA1);
+        break;
+    case EM_ID_TAMA_TOP + 23:
+    case EM_ID_TAMA_TOP + 27:
+        ObjLoad.mdbLoad(0xAA5);
+        break;
+    case EM_ID_TAMA_TOP + 26:
+        ObjLoad.mdbLoad(0xAA7);
+        break;
+    case EM_ID_UMA00:
+        ObjLoad.mdbLoad(0xA95);
+        ObjLoad.pkmLoad(0xA06);
+        ObjLoad.pksLoad(0xA37);
+        break;
+    case EM_ID_UMA01:
+        ObjLoad.mdbLoad(0xA95);
+        ObjLoad.pkmLoad(0xA06);
+        ObjLoad.pksLoad(0xA37);
+        break;
+    default: {
+        u32 zakoNo = id - EM_ID_ZAKO_TOP;
+
+        ObjLoad.mdbLoad(Em_load_data_tbl[zakoNo / EM_ID_ZAKO_NUM][zakoNo % EM_ID_ZAKO_NUM].mdbNo);
+        ObjLoad.pkmLoad(Em_motion_data_tbl[Em_load_data_tbl[zakoNo / EM_ID_ZAKO_NUM][zakoNo % EM_ID_ZAKO_NUM].motionKind].pkmNo);
+        ObjLoad.pksLoad(Em_motion_data_tbl[Em_load_data_tbl[zakoNo / EM_ID_ZAKO_NUM][zakoNo % EM_ID_ZAKO_NUM].motionKind].pksNo);
+        break;
+    }
+    }
+}
+
+/* Gives em its model, its textures and its motions. */
+void cEmCtrl::EmDataSetup(cEnemy *em)
+{
+    enum
+    {
+        SETUP_PL,        /* the player: the texture has a place of its own */
+        SETUP_EM_PL,     /* characters that the player can be too: the texture is sent anew for each picture */
+        SETUP_PL_WEP,
+        SETUP_EM_PL_WEP,
+        SETUP_EM,
+        SETUP_EM_WEP
+    };
+    int freeT32 = 1;
+    u32 mdbData = (u32)ObjLoad.getMdbPtr(em->mdbNo);
+    int kind;
+
+    if (em->getId() >= 0 && em->getId() < EM_ID_ZAKO_TOP)
+        kind = SETUP_PL;
+    else if (em->getId() >= EM_ID_PL_TOP && em->getId() < EM_ID_WEP_PL00)
+        kind = SETUP_EM_PL;
+    else if (em->getId() >= EM_ID_WEP_PL00 && em->getId() < EM_ID_WEP000)
+        kind = em->check_EmPl() ? SETUP_EM_PL_WEP : SETUP_PL_WEP;
+    else
+        kind = em->getWorkType() == 2 ? SETUP_EM_WEP : SETUP_EM;
+    if (em->check_EmPl()) {
+        if (em->emflg & EMFLG_EMPL) {
+            if (em->getId() - EM_ID_PL_TOP == Game.playerNo) {
+                ObjLoad.t32Load(em->t32No, cMemory::HEAP_DEFAULT);
+                kind = SETUP_PL;
+            } else {
+                ObjLoad.t32Load(em->t32No, cMemory::HEAP_TEXTURE);
+                Flg_on(ObjLoad.field_0x6c, em->t32No - FILE_T32_TOP);
+            }
+        } else {
+            if (epTexDataNum >= epTexNoFreeNum) {
+                if (epTexDataNum < EP_TEX_MAX) {
+                    if (ObjLoad.t32Load(em->t32No, cMemory::HEAP_DEFAULT) != 1) {
+                        if (!Flg_ck(ObjLoad.field_0x6c, em->t32No - FILE_T32_TOP))
+                            kind = SETUP_PL_WEP;
+                    } else {
+                        epTexData[epTexDataNum - epTexNoFreeNum] = ObjLoad.getT32Ptr(em->t32No);
+                        epTexDataNum++;
+                        Flg_on(ObjLoad.field_0x6c, em->t32No - FILE_T32_TOP);
+                    }
+                } else {
+                    if (ObjLoad.t32Load(em->t32No, cMemory::HEAP_TEXTURE) != 1) {
+                        if (!Flg_ck(ObjLoad.field_0x6c, em->t32No - FILE_T32_TOP))
+                            kind = SETUP_PL_WEP;
+                    } else {
+                        epTexDataNum++;
+                        Flg_on(ObjLoad.field_0x6c, em->t32No - FILE_T32_TOP);
+                    }
+                }
+            } else {
+                if (ObjLoad.t32Load(em->t32No, cMemory::HEAP_TEXTURE) != 1) {
+                    if (!Flg_ck(ObjLoad.field_0x6c, em->t32No - FILE_T32_TOP))
+                        kind = SETUP_PL_WEP;
+                } else {
+                    epTexDataNum++;
+                    Flg_on(ObjLoad.field_0x6c, em->t32No - FILE_T32_TOP);
+                }
+            }
+        }
+    } else {
+        ObjLoad.t32Load(em->t32No, cMemory::HEAP_DEFAULT);
+    }
+    u32 t32Data = (u32)ObjLoad.getT32Ptr(em->t32No);
+    if (Flg_ck(Sys.debugFlag, DBG_EM_PACK_OFF))
+        grPartsManager->LoadPartsTexture((u32 *)ObjLoad.getMdbPtr(em->mdbNo), cMemory::HEAP_DEFAULT, 0);
+    if (mdbData) {
+        cMdb mdb(mdbData);
+
+        switch (kind) {
+        case SETUP_PL:
+        case SETUP_PL_WEP:
+            em->setupModel_MdbT(mdbData, 0);
+            grPartsManager->SetDrawData(em);
+            em->setupModel_T32T(em->t32No, mdbData, t32Data, VinfoSub[VRAM_PL].texAddr, VinfoSub[VRAM_PL].loadClutNo, VRAM_PL);
+            break;
+        case SETUP_EM_PL:
+        case SETUP_EM_PL_WEP:
+            freeT32 = 0;
+            em->setupModel_MdbT(mdbData, 0);
+            grPartsManager->SetDrawData(em);
+            em->setupModel_T32T_NoLoad(em->t32No, mdbData, t32Data, VinfoSub[VRAM_RTRANS0].texAddr, VinfoSub[VRAM_RTRANS0].loadClutNo,
+                                       VRAM_RTRANS0);
+            break;
+        case SETUP_EM:
+            em->setupModel_MdbT(mdbData, 0);
+            grPartsManager->SetDrawData(em);
+            if (VinfoSub[VRAM_EM].addr + VinfoSub[VRAM_EM].size > VinfoSub[VRAM_EM].texAddr)
+                em->setupModel_T32T(em->t32No, mdbData, t32Data, -1, -1, VRAM_EM);
+            break;
+        case SETUP_EM_WEP:
+            em->setupModel_MdbT(mdbData, 2);
+            grPartsManager->SetDrawData(em);
+            if (VinfoSub[VRAM_EM].addr + VinfoSub[VRAM_EM].size > VinfoSub[VRAM_EM].texAddr)
+                em->setupModel_T32T(em->t32No, mdbData, t32Data, -1, -1, VRAM_EM);
+            break;
+        }
+        if (freeT32)
+            em->FreeT32(mdbData);
+        if (em->pkmNo != FILE_NONE)
+            em->setMotionPtr(ObjLoad.getPkmPtr(em->pkmNo));
+        if (em->pksNo != FILE_NONE)
+            em->setSequencePtr(ObjLoad.getPksPtr(em->pksNo));
+    }
+}
+
+/* The same for one that others are copied from. */
+void cEmCtrl::EmDataSetup_ZAKO(cEmOrigin *em, int kind)
+{
+    u32 mdbData = (u32)ObjLoad.getMdbPtr(em->mdbNo);
+
+    if (Flg_ck(Sys.debugFlag, DBG_EM_PACK_OFF))
+        grPartsManager->LoadPartsTexture((u32 *)ObjLoad.getMdbPtr(em->mdbNo), cMemory::HEAP_DEFAULT, 0);
+    ObjLoad.t32Load(em->t32No, cMemory::HEAP_DEFAULT);
+    u32 t32Data = (u32)ObjLoad.getT32Ptr(em->t32No);
+    if (mdbData) {
+        cMdb mdb(mdbData);
+
+        em->setupModel_MdbT(mdbData, kind);
+        grPartsManager->SetDrawData(em);
+        if (VinfoSub[VRAM_EM].addr + VinfoSub[VRAM_EM].size > VinfoSub[VRAM_EM].texAddr)
+            em->setupModel_T32T(em->t32No, mdbData, t32Data, -1, -1, VRAM_EM);
+        em->FreeT32(mdbData);
+    }
+}
 
 INCLUDE_ASM(SearchTobiTarget__7cEmCtrlR6cEnemyR23SEARCH_TOBI_TARGET_DATARUsUc);
 
-INCLUDE_ASM(getBlockNo__7cEmCtrlPf);
+/* The square of the stage that pos is in. */
+int cEmCtrl::getBlockNo(f32 *pos)
+{
+    return (int)(pos[2] / 200.0f) * cEmGroupInfo::BLOCK_NUM + (int)(pos[0] / 200.0f);
+}
 
-INCLUDE_ASM(em_clip_ck__7cEmCtrlP11cEnemyHuman);
+/* 2 = the camera sees it, 1 = it moves although nobody sees it, 0 = neither. */
+int cEmCtrl::em_clip_ck(cEnemyHuman *em)
+{
+    em->emBaseFlg &= ~EMBASEFLG_CLIP;
+    if (em->camDist > EmCtrl.camFadeDist) {
+        em->emBaseFlg |= EMBASEFLG_CLIP;
+        if (em->emflg & EMFLG_ON_MAT)
+            return 1;
+        if (em->emflgOld & EMFLG_ON_MAT_KEEP)
+            return 1;
+        return 0;
+    }
+    if (CamWork.CheckViewVolumeXZEm(em->pos, 1.0f, 0) == 1)
+        return 2;
+    em->emBaseFlg |= EMBASEFLG_CLIP;
+    if (em->emflg & EMFLG_ON_MAT)
+        return 1;
+    if (em->camDist < 50.0f)
+        return 1;
+    em->emBaseFlg |= EMBASEFLG_CLIP;
+    return 0;
+}
 
-INCLUDE_ASM(call_Attack_SE__7cEmCtrlPf5eEmId);
+/* The sound of a weapon that is swung; not two of one kind at once. */
+void cEmCtrl::call_Attack_SE(f32 *pos, eEmId wepId)
+{
+    switch (wepId) {
+    case EM_ID_WEP000:
+    case EM_ID_WEP017:
+    case EM_ID_WEP020:
+    case EM_ID_WEP025:
+    case EM_ID_WEP028:
+    case EM_ID_WEP036:
+    case EM_ID_WEP039:
+    case EM_ID_WEP047:
+    case EM_ID_WEP050:
+    case EM_ID_WEP056:
+    case EM_ID_WEP058:
+    case EM_ID_WEP060:
+    case EM_ID_WEP062:
+    case EM_ID_WEP064:
+        if (attackSeWait[0] == 0) {
+            SndSE.seReq3D(dmSeBankNo, 0xC8, pos, 0, 0, 0, 0);
+            attackSeWait[0] = 5;
+        }
+        break;
+    case EM_ID_WEP001:
+    case EM_ID_WEP018:
+    case EM_ID_WEP021:
+    case EM_ID_WEP026:
+    case EM_ID_WEP029:
+    case EM_ID_WEP037:
+    case EM_ID_WEP040:
+    case EM_ID_WEP048:
+    case EM_ID_WEP051:
+    case EM_ID_WEP057:
+    case EM_ID_WEP059:
+    case EM_ID_WEP061:
+    case EM_ID_WEP063:
+    case EM_ID_WEP065:
+        if (attackSeWait[1] == 0) {
+            SndSE.seReq3D(dmSeBankNo, 0xCB, pos, 0, 0, 0, 0);
+            attackSeWait[1] = 5;
+        }
+        break;
+    case EM_ID_WEP011:
+    case EM_ID_WEP034:
+    case EM_ID_WEP045:
+    case EM_ID_WEP054:
+        if (attackSeWait[2] == 0) {
+            SndSE.seReq3D(seBankNo, 0x19, pos, 0, 0, 0, 0);
+            attackSeWait[2] = 6;
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(call_DmCheck_SE__7cEmCtrlPfUiUiUc);
+/* The sound of a blow; often = 1: also when the last one is not long ago. 0 = there was one just now. */
+int cEmCtrl::call_DmCheck_SE(f32 *pos, u32 bankNo, u32 no, u8 often)
+{
+    int ok = 1;
+    int wait;
+    s8 min = 4;
 
-INCLUDE_ASM(call_Guard_SE__7cEmCtrlPfUiUi);
+    if (often == 1)
+        wait = dmSeWait > min;
+    else
+        wait = dmSeWait;
+    if (wait)
+        ok = 0;
+    if (ok) {
+        SndSE.seReq3D(bankNo, no, pos, 0, 0, 0, 0);
+        dmSeWait = 10;
+        return 1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(countdown_SE_Count__7cEmCtrl);
+void cEmCtrl::call_Guard_SE(f32 *pos, u32 bankNo, u32 no)
+{
+    if (guardSeWait == 0) {
+        SndSE.seReq3D(bankNo, no, pos, 0, 0, 0, 0);
+        guardSeWait = 10;
+    }
+}
 
-INCLUDE_ASM(setWepIdData__7cEmCtrlPUsUiUcUcUc);
+void cEmCtrl::countdown_SE_Count()
+{
+    if (attackSeWait[0] > 0)
+        attackSeWait[0]--;
+    if (attackSeWait[1] > 0)
+        attackSeWait[1]--;
+    if (attackSeWait[2] > 0)
+        attackSeWait[2]--;
+    if (dmSeWait > 0)
+        dmSeWait--;
+    if (guardSeWait > 0)
+        guardSeWait--;
+}
 
-INCLUDE_ASM(setBuffWepId__7cEmCtrlPUsiUs);
+int cEmCtrl::setWepIdData(u16 *wepId, u32 id, u8 ryuha0, u8 ryuha1, u8 wepKind)
+{
+    u16 work[8]; /* GUESS: nothing is left that uses it */
 
-INCLUDE_ASM(checkSameWepId__7cEmCtrlPUsiUs);
+    return 0;
+}
 
-INCLUDE_ASM(setEmMoveBlock__7cEmCtrl);
+/* Adds a weapon to a list of num of them; the new number. */
+int cEmCtrl::setBuffWepId(u16 *wepId, int num, u16 id)
+{
+    wepId[num] = id;
+    return num + 1;
+}
 
-INCLUDE_ASM(move_FirstCreate_PlTama__7cEmCtrl);
+/* Is it in the list already? */
+int cEmCtrl::checkSameWepId(u16 *wepId, int num, u16 id)
+{
+    for (u16 i = 0; i < num; i++) {
+        if (wepId[i] == id)
+            return 1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(set_FirstCreate_PlTama__7cEmCtrl5eEmId);
+void cEmCtrl::setEmMoveBlock()
+{
+}
 
-INCLUDE_ASM(initFirstCreate_PlTama__7cEmCtrl);
+/* Makes each kind of shot once and takes it away, so that its files are there. */
+void cEmCtrl::move_FirstCreate_PlTama()
+{
+    for (u16 i = 0; i < firstTamaNum; i++) {
+        cEnemy *em = CreateEmWepE((eEmId)firstTama[i]);
 
-INCLUDE_ASM(endFirstCreate_PlTama__7cEmCtrl);
+        if (em)
+            EmCtrl.EmWepWorkDel(em);
+    }
+    endFirstCreate_PlTama();
+}
 
-INCLUDE_ASM(initFirstCreate__7cEmCtrl);
+void cEmCtrl::set_FirstCreate_PlTama(eEmId id)
+{
+    firstTama[firstTamaNum] = id;
+    firstTamaNum++;
+}
 
-INCLUDE_ASM(endFirstCreate__7cEmCtrl);
+void cEmCtrl::initFirstCreate_PlTama()
+{
+    firstTamaNum = 0;
+    firstTama = (int *)Memory.allocHeap(FIRST_TAMA_MAX * sizeof(int), cMemory::HEAP_ENEMY, 0, 0x80, SOURCE_FILE, 10840);
+}
 
-INCLUDE_ASM(setFirstCreate__7cEmCtrl5eEmId);
+void cEmCtrl::endFirstCreate_PlTama()
+{
+    if (firstTama) {
+        Memory.freeHeap(firstTama, cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 10856);
+        firstTama = NULL;
+    }
+}
 
-INCLUDE_ASM(moveFirstCreate__7cEmCtrl);
+void cEmCtrl::initFirstCreate()
+{
+    firstZakoOn = (u8 *)Memory.allocHeap(FIRST_ZAKO_MAX + 1, cMemory::HEAP_ENEMY, 0, 0x80, SOURCE_FILE, 10869);
+    if (firstZakoOn) {
+        for (u16 i = 0; i < FIRST_ZAKO_MAX + 1; i++)
+            firstZakoOn[i] = 0;
+    }
+}
 
-INCLUDE_ASM(ck_WepeUse__7cEmCtrl5eEmId7eArmyIdT2);
+void cEmCtrl::endFirstCreate()
+{
+    if (firstZakoOn) {
+        Memory.freeHeap(firstZakoOn, cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 10888);
+        firstZakoOn = NULL;
+    }
+}
 
-INCLUDE_ASM(getFeverDamageRate__7cEmCtrl);
+/* The battle has soldiers of this kind. */
+void cEmCtrl::setFirstCreate(eEmId id)
+{
+    if (firstZakoOn) {
+        u16 no = id - EM_ID_ZAKO_TOP;
 
-INCLUDE_ASM(emArrayPushBack__7cEmCtrlP4cObj);
+        if (!firstZakoOn[no])
+            firstZakoOn[no] = 1;
+    }
+}
 
-INCLUDE_ASM(emArrayBegin__7cEmCtrl);
+/* Makes the models that the soldiers and their weapons are copied from, and all soldiers that the battle can have at once. */
+void cEmCtrl::moveFirstCreate()
+{
+    int wepId[64];
+    int found;
+    u16 i;
+    int id;
 
-INCLUDE_ASM(emArrayEnd__7cEmCtrl);
+    if (!firstZakoOn)
+        return;
+    zakoOriginNum = 0;
+    found = 0;
+    for (i = 0; i < FIRST_ZAKO_MAX; i++) {
+        if (firstZakoOn[i])
+            zakoOriginNum++;
+    }
+    zakoOrigin = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 10945) cEmOrigin[zakoOriginNum];
+    u16 num = 0;
+    for (i = 0; i < FIRST_ZAKO_MAX; i++) {
+        if (firstZakoOn[i]) {
+            id = i + EM_ID_ZAKO_TOP;
 
-INCLUDE_ASM(emArraySize__7cEmCtrl);
+            if (id < EM_ID_UMA00) {
+                switch (id) {
+                CASE_ZAKO(24):
+                    effect_sys.loadEmiData(0xFEE);
+                    break;
+                CASE_ZAKO(26):
+                    effect_sys.loadEmiData(0xFEF);
+                    break;
+                }
+                int zakoNo = id - EM_ID_ZAKO_TOP;
+                zakoOrigin[num].mdbNo = Em_load_data_tbl[zakoNo / EM_ID_ZAKO_NUM][zakoNo % EM_ID_ZAKO_NUM].mdbNo;
+                zakoOrigin[num].t32No = Em_load_data_tbl[zakoNo / EM_ID_ZAKO_NUM][zakoNo % EM_ID_ZAKO_NUM].t32No;
+                zakoOrigin[num].pkmNo =
+                    Em_motion_data_tbl[Em_load_data_tbl[zakoNo / EM_ID_ZAKO_NUM][zakoNo % EM_ID_ZAKO_NUM].motionKind].pkmNo;
+                zakoOrigin[num].pksNo =
+                    Em_motion_data_tbl[Em_load_data_tbl[zakoNo / EM_ID_ZAKO_NUM][zakoNo % EM_ID_ZAKO_NUM].motionKind].pksNo;
+            } else {
+                effect_sys.loadEmiData(0xFEF);
+                zakoOrigin[num].mdbNo = 0xA95;
+                zakoOrigin[num].t32No = 0xE8D;
+                zakoOrigin[num].pkmNo = 0xA06;
+                zakoOrigin[num].pksNo = 0xA37;
+            }
+            zakoOrigin[num].setId((eEmId)id);
+            EmDataSetup_ZAKO(&zakoOrigin[num], 0);
+            if (getEmWorkType((eEmId)id) == -1) {
+                cParts *next = zakoOrigin[num].child;
 
-INCLUDE_ASM(emArrayClear__7cEmCtrl);
+                while (next) {
+                    cParts *parts = next;
+                    next = next->child;
+                    DELETE_WORK(parts, cMemory::HEAP_PARTS, 11022);
+                }
+                zakoOrigin[num].child = NULL;
+            }
+            num++;
+            found = 1;
+        }
+    }
+    wepOriginNum = 0;
+    if (found == 1) {
+        int mikata = Game.get_pRoom()->armyMikata;
+        int teki = Game.get_pRoom()->armyTeki;
+
+        for (i = 0; i < 17; i++) {
+            id = i + EM_ID_WEP000;
+
+            if (id == EM_ID_WEP008 || id == EM_ID_WEP014)
+                continue;
+            if (ck_WepeUse((eEmId)id, (eArmyId)mikata, (eArmyId)teki)) {
+                wepId[wepOriginNum] = id;
+                wepOriginNum++;
+            }
+        }
+        if (mikata == 0 || teki == 0) {
+            for (u32 j = 0; j < 8; j++) {
+                wepId[wepOriginNum] = EM_ID_WEP017 + j;
+                wepOriginNum++;
+            }
+        }
+        if (mikata == 5 || teki == 5) {
+            for (u32 j = 0; j < 11; j++) {
+                wepId[wepOriginNum] = EM_ID_WEP025 + j;
+                wepOriginNum++;
+            }
+        }
+        if (mikata == 9 || teki == 9) {
+            for (u32 j = 0; j < 11; j++) {
+                wepId[wepOriginNum] = EM_ID_WEP036 + j;
+                wepOriginNum++;
+            }
+        }
+        if (mikata == 13 || teki == 13) {
+            for (u32 j = 0; j < 9; j++) {
+                wepId[wepOriginNum] = EM_ID_WEP047 + j;
+                wepOriginNum++;
+            }
+        }
+        if (mikata == 6 || teki == 6) {
+            wepId[wepOriginNum] = EM_ID_WEP008;
+            wepOriginNum++;
+            wepId[wepOriginNum] = EM_ID_WEP014;
+            wepOriginNum++;
+        }
+        int mikataWep = get_WepeID(EM_ID_WEP056, (eArmyId)mikata);
+        int tekiWep = get_WepeID(EM_ID_WEP056, (eArmyId)teki);
+        wepId[wepOriginNum] = mikataWep;
+        wepOriginNum++;
+        wepId[wepOriginNum] = mikataWep + 1;
+        wepOriginNum++;
+        if (mikataWep != tekiWep) {
+            wepId[wepOriginNum] = tekiWep;
+            wepOriginNum++;
+            wepId[wepOriginNum] = tekiWep + 1;
+            wepOriginNum++;
+        }
+    }
+    int no = 0;
+
+    wepOrigin = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 11175) cEmOrigin[wepOriginNum];
+    if (found == 1) {
+        int mikata = Game.get_pRoom()->armyMikata;
+        int teki = Game.get_pRoom()->armyTeki;
+
+        for (i = 0; i < wepOriginNum; i++) {
+            CreateEm_ZakoWep((eEmId)wepId[i], &wepOrigin[no]);
+            no++;
+        }
+        for (i = 0; i < 3; i++) {
+            cEnemy *em = CreateEmWepE((eEmId)(EM_ID_TAMA_TOP + i));
+
+            if (em)
+                EmCtrl.EmWepWorkDel(em);
+        }
+    }
+    u8 type = 0;
+    for (i = 0; i < FIRST_ZAKO_MAX; i++) {
+        if (firstZakoOn[i]) {
+            id = i + EM_ID_ZAKO_TOP;
+
+            if (type == getEmWorkType((eEmId)id)) {
+                if (type == 0) {
+                    for (u32 j = 0; j < cEmGroupInfo::EM_NUM_MAX; j++) {
+                        cEnemyHuman *em = (cEnemyHuman *)CreateEm((eEmId)id, 0);
+
+                        pEmGroupInfo->stock[0].add(em);
+                    }
+                }
+                type++;
+                if (type)
+                    break;
+            }
+        }
+    }
+    endFirstCreate();
+}
+
+/* Does one of the two armies use this weapon? */
+int cEmCtrl::ck_WepeUse(eEmId id, eArmyId mikata, eArmyId teki)
+{
+    if (id == get_WepeID(id, mikata))
+        return 1;
+    if (mikata != teki) {
+        if (id == get_WepeID(id, teki))
+            return 1;
+    }
+    return 0;
+}
+
+f32 cEmCtrl::getFeverDamageRate()
+{
+    return Fever_damage_rate_tbl[emTypeConv];
+}
+
+void cEmCtrl::emArrayPushBack(cObj *obj)
+{
+    if (emArrayNum != EM_ARRAY_MAX - 2) {
+        emArray[emArrayNum] = obj;
+        emArrayNum++;
+    }
+}
+
+cObj **cEmCtrl::emArrayBegin()
+{
+    return emArray;
+}
+
+cObj **cEmCtrl::emArrayEnd()
+{
+    return &emArray[emArrayNum];
+}
+
+int cEmCtrl::emArraySize()
+{
+    return emArrayNum;
+}
+
+void cEmCtrl::emArrayClear()
+{
+    emArrayNum = 0;
+}
 
 void cEmCtrl::emArrayMovePushBack(cEnemyHuman *em)
 {
     emMoveList.add(em);
 }
 
-INCLUDE_ASM(emArrayMoveBegin__7cEmCtrl);
+cEnemyHuman *cEmCtrl::emArrayMoveBegin()
+{
+    return emMoveList.first;
+}
 
-INCLUDE_ASM(emArrayMoveEnd__7cEmCtrl);
+cEnemyHuman *cEmCtrl::emArrayMoveEnd()
+{
+    return emMoveList.last;
+}
 
-INCLUDE_ASM(emArrayMoveSize__7cEmCtrl);
+int cEmCtrl::emArrayMoveSize()
+{
+    return emMoveList.num;
+}
 
-INCLUDE_ASM(emArrayMoveClear__7cEmCtrl);
+void cEmCtrl::emArrayMoveClear()
+{
+}
 
 void cEmCtrl::emArrayMoveErase(cEnemyHuman *em)
 {
     emMoveList.del(em);
 }
 
-INCLUDE_ASM(efmArrayPushBack__7cEmCtrlP4cObj);
+void cEmCtrl::efmArrayPushBack(cObj *obj)
+{
+    if (efmArrayNum != EFM_ARRAY_MAX - 2) {
+        efmArray[efmArrayNum] = obj;
+        efmArrayNum++;
+    }
+}
 
-INCLUDE_ASM(efmArrayBegin__7cEmCtrl);
+cObj **cEmCtrl::efmArrayBegin()
+{
+    return efmArray;
+}
 
-INCLUDE_ASM(efmArrayEnd__7cEmCtrl);
+cObj **cEmCtrl::efmArrayEnd()
+{
+    return &efmArray[efmArrayNum];
+}
 
-INCLUDE_ASM(efmArraySize__7cEmCtrl);
+int cEmCtrl::efmArraySize()
+{
+    return efmArrayNum;
+}
 
-INCLUDE_ASM(efmArrayClear__7cEmCtrl);
+void cEmCtrl::efmArrayClear()
+{
+    efmArrayNum = 0;
+}
 
-INCLUDE_ASM(getExpRate__7cEmCtrl);
+/* A long combo makes the player learn more. */
+int cEmCtrl::getExpRate()
+{
+    switch (comboRank) {
+    case 0:
+        return 1;
+    case 1:
+        return 2;
+    case 2:
+        return 3;
+    case 3:
+        return 4;
+    case 4:
+        return 5;
+    }
+    return 5;
+}
 
-INCLUDE_ASM(get_WepeID__7cEmCtrl5eEmId7eArmyId);
+/* What an army carries in place of the usual weapon id. */
+int cEmCtrl::get_WepeID(eEmId id, eArmyId army)
+{
+    switch (army) {
+    case 0:
+        switch (id) {
+        case EM_ID_WEP000:
+            return EM_ID_WEP017;
+        case EM_ID_WEP001:
+            return EM_ID_WEP018;
+        case EM_ID_WEP002:
+            return EM_ID_WEP019;
+        case EM_ID_WEP056:
+        case EM_ID_WEP058:
+        case EM_ID_WEP060:
+        case EM_ID_WEP062:
+        case EM_ID_WEP064:
+            return EM_ID_WEP020;
+        case EM_ID_WEP057:
+        case EM_ID_WEP059:
+        case EM_ID_WEP061:
+        case EM_ID_WEP063:
+        case EM_ID_WEP065:
+            return EM_ID_WEP021;
+        case EM_ID_WEP004:
+            return EM_ID_WEP022;
+        case EM_ID_WEP009:
+            return EM_ID_WEP023;
+        case EM_ID_WEP015:
+            return EM_ID_WEP024;
+        }
+        break;
+    case 5:
+        switch (id) {
+        case EM_ID_WEP000:
+            return EM_ID_WEP025;
+        case EM_ID_WEP001:
+            return EM_ID_WEP026;
+        case EM_ID_WEP002:
+            return EM_ID_WEP027;
+        case EM_ID_WEP056:
+        case EM_ID_WEP058:
+        case EM_ID_WEP060:
+        case EM_ID_WEP062:
+        case EM_ID_WEP064:
+            return EM_ID_WEP028;
+        case EM_ID_WEP057:
+        case EM_ID_WEP059:
+        case EM_ID_WEP061:
+        case EM_ID_WEP063:
+        case EM_ID_WEP065:
+            return EM_ID_WEP029;
+        case EM_ID_WEP004:
+            return EM_ID_WEP030;
+        case EM_ID_WEP009:
+            return EM_ID_WEP031;
+        case EM_ID_WEP015:
+            return EM_ID_WEP032;
+        case EM_ID_WEP006:
+            return EM_ID_WEP033;
+        case EM_ID_WEP011:
+            return EM_ID_WEP034;
+        case EM_ID_WEP013:
+            return EM_ID_WEP035;
+        }
+        break;
+    case 9:
+        switch (id) {
+        case EM_ID_WEP000:
+            return EM_ID_WEP036;
+        case EM_ID_WEP001:
+            return EM_ID_WEP037;
+        case EM_ID_WEP002:
+            return EM_ID_WEP038;
+        case EM_ID_WEP056:
+        case EM_ID_WEP058:
+        case EM_ID_WEP060:
+        case EM_ID_WEP062:
+        case EM_ID_WEP064:
+            return EM_ID_WEP039;
+        case EM_ID_WEP057:
+        case EM_ID_WEP059:
+        case EM_ID_WEP061:
+        case EM_ID_WEP063:
+        case EM_ID_WEP065:
+            return EM_ID_WEP040;
+        case EM_ID_WEP004:
+            return EM_ID_WEP041;
+        case EM_ID_WEP009:
+            return EM_ID_WEP042;
+        case EM_ID_WEP015:
+            return EM_ID_WEP043;
+        case EM_ID_WEP006:
+            return EM_ID_WEP044;
+        case EM_ID_WEP011:
+            return EM_ID_WEP045;
+        case EM_ID_WEP013:
+            return EM_ID_WEP046;
+        }
+        break;
+    case 13:
+        switch (id) {
+        case EM_ID_WEP000:
+            return EM_ID_WEP047;
+        case EM_ID_WEP001:
+            return EM_ID_WEP048;
+        case EM_ID_WEP002:
+            return EM_ID_WEP049;
+        case EM_ID_WEP056:
+        case EM_ID_WEP058:
+        case EM_ID_WEP060:
+        case EM_ID_WEP062:
+        case EM_ID_WEP064:
+            return EM_ID_WEP050;
+        case EM_ID_WEP057:
+        case EM_ID_WEP059:
+        case EM_ID_WEP061:
+        case EM_ID_WEP063:
+        case EM_ID_WEP065:
+            return EM_ID_WEP051;
+        case EM_ID_WEP015:
+            return EM_ID_WEP052;
+        case EM_ID_WEP006:
+            return EM_ID_WEP053;
+        case EM_ID_WEP011:
+            return EM_ID_WEP054;
+        case EM_ID_WEP013:
+            return EM_ID_WEP055;
+        }
+        break;
+    case 6:
+        switch (id) {
+        case EM_ID_WEP000:
+            return EM_ID_WEP008;
+        case EM_ID_WEP001:
+            return EM_ID_WEP014;
+        case EM_ID_WEP056:
+        case EM_ID_WEP058:
+        case EM_ID_WEP060:
+        case EM_ID_WEP062:
+        case EM_ID_WEP064:
+            return EM_ID_WEP060;
+        case EM_ID_WEP057:
+        case EM_ID_WEP059:
+        case EM_ID_WEP061:
+        case EM_ID_WEP063:
+        case EM_ID_WEP065:
+            return EM_ID_WEP061;
+        }
+        break;
+    case 8:
+        switch (id) {
+        case EM_ID_WEP056:
+        case EM_ID_WEP058:
+        case EM_ID_WEP060:
+        case EM_ID_WEP062:
+        case EM_ID_WEP064:
+            return EM_ID_WEP056;
+        case EM_ID_WEP057:
+        case EM_ID_WEP059:
+        case EM_ID_WEP061:
+        case EM_ID_WEP063:
+        case EM_ID_WEP065:
+            return EM_ID_WEP057;
+        }
+        break;
+    case 1:
+    case 10:
+        switch (id) {
+        case EM_ID_WEP056:
+        case EM_ID_WEP058:
+        case EM_ID_WEP060:
+        case EM_ID_WEP062:
+        case EM_ID_WEP064:
+            return EM_ID_WEP058;
+        case EM_ID_WEP057:
+        case EM_ID_WEP059:
+        case EM_ID_WEP061:
+        case EM_ID_WEP063:
+        case EM_ID_WEP065:
+            return EM_ID_WEP059;
+        }
+        break;
+    case 2:
+    case 4:
+    case 12:
+        switch (id) {
+        case EM_ID_WEP056:
+        case EM_ID_WEP058:
+        case EM_ID_WEP060:
+        case EM_ID_WEP062:
+        case EM_ID_WEP064:
+            return EM_ID_WEP060;
+        case EM_ID_WEP057:
+        case EM_ID_WEP059:
+        case EM_ID_WEP061:
+        case EM_ID_WEP063:
+        case EM_ID_WEP065:
+            return EM_ID_WEP061;
+        }
+        break;
+    case 3:
+    case 11:
+        switch (id) {
+        case EM_ID_WEP056:
+        case EM_ID_WEP058:
+        case EM_ID_WEP060:
+        case EM_ID_WEP062:
+        case EM_ID_WEP064:
+            return EM_ID_WEP062;
+        case EM_ID_WEP057:
+        case EM_ID_WEP059:
+        case EM_ID_WEP061:
+        case EM_ID_WEP063:
+        case EM_ID_WEP065:
+            return EM_ID_WEP063;
+        }
+        break;
+    case 7:
+        switch (id) {
+        case EM_ID_WEP056:
+        case EM_ID_WEP058:
+        case EM_ID_WEP060:
+        case EM_ID_WEP062:
+        case EM_ID_WEP064:
+            return EM_ID_WEP064;
+        case EM_ID_WEP057:
+        case EM_ID_WEP059:
+        case EM_ID_WEP061:
+        case EM_ID_WEP063:
+        case EM_ID_WEP065:
+            return EM_ID_WEP065;
+        }
+        break;
+    }
+    return id;
+}
 
-INCLUDE_ASM(setExpItem__7cEmCtrlP11cEnemyHumani);
+/* Lets num items no fall around em, the first one of all exactly at its place. */
+#define SET_EXP_ITEM(num, no)                                                \
+    for (int i = 0; i < num; i++) {                                          \
+        VEC pos;                                                             \
+                                                                             \
+        copyVec(pos, em->getWorldPos());                                     \
+        pos[0] += GameRand_set_sp1_1() * 10.0f;                              \
+        pos[2] += GameRand_set_sp1_1() * 10.0f;                              \
+        if (!notFirst) {                                                     \
+            notFirst = 1;                                                    \
+            ComboRewardCtrl.set_NewItem(no, em->getWorldPos(), 1);           \
+        } else {                                                             \
+            ComboRewardCtrl.set_NewItem(no, pos, 1);                         \
+        }                                                                    \
+    }
 
-INCLUDE_ASM(ck_DemonArmy__7cEmCtrls);
+/* What the player learns, as items of 500, 100, 50 and 10. */
+void cEmCtrl::setExpItem(cEnemyHuman *em, int exp)
+{
+    int num500 = exp / 500;
+    int num100 = exp % 500 / 100;
+    int num50 = exp % 500 % 100 / 50;
+    int num10 = exp % 500 % 100 % 50 / 10;
+    int notFirst;
 
-INCLUDE_ASM(ckR010EmComData__7cEmCtrl);
+    if (em->itemTblNo)
+        notFirst = 1;
+    else
+        notFirst = 0;
+    if (em->emflg & EMFLG_DROP_ITEM)
+        notFirst = 1;
+    SET_EXP_ITEM(num500, 17)
+    SET_EXP_ITEM(num100, 9)
+    SET_EXP_ITEM(num50, 16)
+    SET_EXP_ITEM(num10, 15)
+}
 
-INCLUDE_ASM(setBukaAtk__7cEmCtrlUs);
+/* Is the army of this side (cEmGroupInfo::UNIT_SIDE) one with soldiers of its own? */
+int cEmCtrl::ck_DemonArmy(s16 side)
+{
+    int army;
 
-INCLUDE_ASM(addDevilModeNum__7cEmCtrl);
+    if (side == cEmGroupInfo::SIDE_ENEMY)
+        army = Game.get_pRoom()->armyTeki;
+    else if (side == cEmGroupInfo::SIDE_FRIEND)
+        army = Game.get_pRoom()->armyMikata;
+    else
+        return 0;
+    if (army == 0 || army == 5 || army == 9)
+        return 1;
+    return 0;
+}
 
-INCLUDE_ASM(subDevilModeNum__7cEmCtrl);
+int cEmCtrl::ckR010EmComData()
+{
+    return Game.get_pRoom()->armyMikata != 0;
+}
+
+/* A general lets his men attack in time frames. */
+void cEmCtrl::setBukaAtk(u16 time)
+{
+    if (bukaAtkOn == 0) {
+        bukaAtkTime = time;
+        bukaAtkOn = 1;
+        bukaAtkKind = GameRnd() & 1;
+    }
+}
+
+void cEmCtrl::addDevilModeNum()
+{
+    devilModeNum++;
+    devilModeWait = 1200;
+}
+
+void cEmCtrl::subDevilModeNum()
+{
+    if (devilModeNum)
+        devilModeNum--;
+}
 
 INCLUDE_ASM(__static_initialization_and_destruction_0$cEmCtrl);
 

@@ -29,7 +29,7 @@ void cEm25::r0_init()
     EmCtrl.EnemyInit(this, 0);
     em_base_init();
     emflg |= EMFLG_OBJECT;
-    emflg |= EMFLG_2000000;
+    emflg |= EMFLG_NO_GAUGE;
     setRno01(R0_MOVE, 0);
     PartsWorldCalc();
 }

@@ -148,7 +148,7 @@ enum EM_FLAG
     EMFLG_DROP_ITEM = 0x200000,    /* it leaves an item when it dies */
     EMFLG_NO_PIYO = 0x400000,      /* GUESS: cannot get dizzy */
     EMFLG_EVENT_WAIT = 0x1000000,  /* GUESS: its event is still to come */
-    EMFLG_2000000 = 0x2000000,     /* only cEm25 has it */
+    EMFLG_NO_GAUGE = 0x2000000,    /* its life is not shown (cEm25) */
     EMFLG_CAMERA_ALPHA_OUT = 0x4000000 /* it fades away in front of the camera */
 };
 

@@ -416,7 +416,7 @@ void cEm08::em_r1_move_atk_dash()
     emBaseFlg2 |= EMBASEFLG2_ATK_STEP;
     switch (rno2) {
     case 0:
-        if (EmCtrl.field_0x106e == 0 || (EmCtrl.field_0x106e == 1 && battleDist < targetDist))
+        if (EmCtrl.bukaAtkKind == 0 || (EmCtrl.bukaAtkKind == 1 && battleDist < targetDist))
             atOnce = 1;
         if (atOnce == 1 || !isFever(&EmCtrl)) {
             motion.setMotion(motionPtr, mot_no_ret_dash_atk(), NULL, 0, sequencePtr, mot_no_ret_dash_atk(), 0.0f,

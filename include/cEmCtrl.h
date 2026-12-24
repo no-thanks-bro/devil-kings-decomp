@@ -49,9 +49,8 @@ struct OBA_SUB
 
 struct SEARCH_TOBI_TARGET_DATA
 {
-    f32 field_0x00; /* 0x000 ? */
-    f32 field_0x04; /* 0x004 ? */
-    /* size 0x8 or more */
+    f32 range; /* 0x0: so far to both sides, as an angle */
+    f32 dist;  /* 0x4: so near */
 };
 
 /* A model that others are copied from: soldiers of one kind and their weapons share one. */
@@ -147,7 +146,11 @@ public:
         EM_PL_MAX = 10,
         UMA_MAX = 7,
         EP_TEX_MAX = 30,
-        MOVE_MAX = 59
+        MOVE_MAX = 59,
+        EM_ARRAY_MAX = 100,
+        EFM_ARRAY_MAX = 20,
+        FIRST_TAMA_MAX = 30,
+        FIRST_ZAKO_MAX = 576 /* the soldiers of all armies and a horse */
     };
     enum /* emTypeConv: other soldiers in place of the usual ones */
     {
@@ -202,28 +205,28 @@ public:
     void EmMove();
     int EmMoveCore(cEnemyHuman *);
     void EmMovePreparation();
-    int isDrawPositionNowAndOld(cEnemyHuman *);
+    int isDrawPositionNowAndOld(cEnemyHuman *em);
     void EmMdlMove();
-    cEnemyHuman *EmSearchNear(cEnemyHuman &, u32, f32 &);
-    void EmDist(cEnemy &, cEnemy &); /* return type ? */
+    cEnemyHuman *EmSearchNear(cEnemyHuman &em, u32 side, f32 &dist);
+    f32 EmDist(cEnemy &a, cEnemy &b);
     int getNowEmNum();
-    int getEmId(u32, u32);
-    int retLife(u32);
-    void EmArmyOnlyEmWepLoad(eArmyId);
+    int getEmId(u32 no, u32 side);
+    int retLife(u32 no);
+    void EmArmyOnlyEmWepLoad(eArmyId army);
     void EmDefaultEmWepLoad();
-    void EmDataLoad(u32);
-    void EmDataSetup(cEnemy *);
-    void EmDataSetup_ZAKO(cEmOrigin *, int);
-    cEnemyHuman *SearchTobiTarget(cEnemy &, SEARCH_TOBI_TARGET_DATA &, u16 &, u8);
+    void EmDataLoad(u32 id);
+    void EmDataSetup(cEnemy *em);
+    void EmDataSetup_ZAKO(cEmOrigin *em, int kind);
+    cEnemyHuman *SearchTobiTarget(cEnemy &em, SEARCH_TOBI_TARGET_DATA &data, u16 &partsNo, u8 all);
     int getBlockNo(f32 *pos);
-    int em_clip_ck(cEnemyHuman *);
-    void call_Attack_SE(f32 *, eEmId);
-    int call_DmCheck_SE(f32 *pos, u32 bankNo, u32 no, u8 a);
-    void call_Guard_SE(f32 *, u32, u32);
+    int em_clip_ck(cEnemyHuman *em);
+    void call_Attack_SE(f32 *pos, eEmId wepId);
+    int call_DmCheck_SE(f32 *pos, u32 bankNo, u32 no, u8 often);
+    void call_Guard_SE(f32 *pos, u32 bankNo, u32 no);
     void countdown_SE_Count();
-    int setWepIdData(u16 *, u32, u8, u8, u8);
-    int setBuffWepId(u16 *, int, u16);
-    int checkSameWepId(u16 *, int, u16);
+    int setWepIdData(u16 *wepId, u32 id, u8 ryuha0, u8 ryuha1, u8 wepKind);
+    int setBuffWepId(u16 *wepId, int num, u16 id);
+    int checkSameWepId(u16 *wepId, int num, u16 id);
     void setEmMoveBlock();
     void move_FirstCreate_PlTama();
     void set_FirstCreate_PlTama(eEmId);
@@ -233,11 +236,11 @@ public:
     void endFirstCreate();
     void setFirstCreate(eEmId);
     void moveFirstCreate();
-    int ck_WepeUse(eEmId, eArmyId, eArmyId);
+    int ck_WepeUse(eEmId id, eArmyId mikata, eArmyId teki);
     f32 getFeverDamageRate();
     void emArrayPushBack(cObj *);
     cObj **emArrayBegin();
-    cEmCtrl *emArrayEnd();
+    cObj **emArrayEnd();
     int emArraySize();
     void emArrayClear();
     void emArrayMovePushBack(cEnemyHuman *);
@@ -248,15 +251,15 @@ public:
     void emArrayMoveErase(cEnemyHuman *);
     void efmArrayPushBack(cObj *);
     cObj **efmArrayBegin();
-    cEmCtrl *efmArrayEnd();
+    cObj **efmArrayEnd();
     int efmArraySize();
     void efmArrayClear();
     int getExpRate();
-    int get_WepeID(eEmId, eArmyId);
-    void setExpItem(cEnemyHuman *, int);
-    int ck_DemonArmy(s16);
+    int get_WepeID(eEmId id, eArmyId army);
+    void setExpItem(cEnemyHuman *em, int exp);
+    int ck_DemonArmy(s16 side);
     int ckR010EmComData();
-    void setBukaAtk(u16);
+    void setBukaAtk(u16 time);
     void addDevilModeNum();
     void subDevilModeNum();
     virtual ~cEmCtrl() {}
@@ -315,22 +318,20 @@ public:
     int setYarareNum;                    /* 0xF8C */
     u32 seBankNo;                        /* 0xF90 */
     u32 dmSeBankNo;                      /* 0xF94: the sounds of blows */
-    s8 field_0xf98;                      /* 0xF98 ? */
-    s8 field_0xf99;                      /* 0xF99 ? */
-    s8 field_0xf9a;                      /* 0xF9A ? */
-    s8 field_0xf9b;                      /* 0xF9B ? */
-    s8 field_0xf9c;                      /* 0xF9C ? */
+    s8 attackSeWait[3];                  /* 0xF98: frames until call_Attack_SE() plays a sound again, for each of its three */
+    s8 dmSeWait;                         /* 0xF9B: the same for call_DmCheck_SE() */
+    s8 guardSeWait;                      /* 0xF9C: and for call_Guard_SE() */
     u8 attackRate;                       /* 0xF9D: GUESS: how readily enemies attack */
     u8 field_0xf9e[0x2];                 /* 0xF9E */
     int plWaitTime;                      /* 0xFA0: frames in which the player has not fought */
-    int field_0xfa4;                     /* 0xFA4 */
+    u8 *firstZakoOn;                     /* 0xFA4: only while the battle is loaded: which soldiers it has */
     cEmOrigin *zakoOrigin;               /* 0xFA8: the soldiers of this battle, to be copied */
     u32 zakoOriginNum;                   /* 0xFAC */
     cEmOrigin *wepOrigin;                /* 0xFB0: their weapons */
     u32 wepOriginNum;                    /* 0xFB4 */
-    u16 field_0xfb8;                     /* 0xFB8 */
+    u16 firstTamaNum;                    /* 0xFB8 */
     u8 field_0xfba[0x2];                 /* 0xFBA */
-    int field_0xfbc;                     /* 0xFBC */
+    int *firstTama;                      /* 0xFBC: only while the battle is loaded: eEmId of the shots of the player */
     UMA_SET uma[UMA_MAX];                /* 0xFC0 */
     u32 umaNum;                          /* 0x104C */
     int epTexNoFreeNum;                  /* 0x1050: GUESS: the last ones of epTexData are not freed */
@@ -340,20 +341,20 @@ public:
     u32 emDrawNumOld;                    /* 0x1060: and in the last one */
     u8 field_0x1064[0x4];                /* 0x1064 */
     u8 criticalRate;                     /* 0x1068: in percent */
-    u8 field_0x1069;                     /* 0x1069 */
-    s8 field_0x106a;                     /* 0x106A */
-    u8 field_0x106b;                     /* 0x106B */
-    s16 field_0x106c;                    /* 0x106C ? */
-    s8 field_0x106e;                     /* 0x106E */
+    s8 field_0x1069;                     /* 0x1069 */
+    s8 bukaAtkOn;                        /* 0x106A: a general has given the sign for his men to attack together */
+    u8 bukaAtkStart;                     /* 0x106B: GUESS: for one frame, when bukaAtkTime is over */
+    s16 bukaAtkTime;                     /* 0x106C: frames until they do */
+    s8 bukaAtkKind;                      /* 0x106E: 0 or 1 */
     u8 field_0x106f[0x1];                /* 0x106F */
     int epTexDataNum;                    /* 0x1070 */
     void *epTexData[EP_TEX_MAX];                 /* 0x1074: GUESS: files of the characters of emPl */
     f32 criticalDmRate;                  /* 0x10EC */
     u32 groupNumMax;                     /* 0x10F0: groups of this battle, with 25 to come later */
-    cObj *field_0x10f4[100];             /* 0x10F4 ? */
-    int field_0x1284;                    /* 0x1284 */
-    cObj *field_0x1288[20];              /* 0x1288 ? */
-    int field_0x12d8;                    /* 0x12D8 */
+    cObj *emArray[EM_ARRAY_MAX];         /* 0x10F4: what the shots can hit, filled anew in each frame */
+    int emArrayNum;                      /* 0x1284 */
+    cObj *efmArray[EFM_ARRAY_MAX];       /* 0x1288: GUESS: the same for models of effects */
+    int efmArrayNum;                     /* 0x12D8 */
     cListCtrl<cEnemyHuman> emMoveList;   /* 0x12DC: every enemy, emArrayMove...() */
     EM_MOVEING moveWork[MOVE_MAX];       /* 0x12EC */
     u32 moveWorkNum;                     /* 0x15B0 */
@@ -375,7 +376,7 @@ inline u32 voiceBank()
 /* GUESS: the soldiers have waited long enough after the sign of their general (cEmCtrl::setBukaAtk). */
 inline u16 isBukaAtkEnd(cEmCtrl &ctrl)
 {
-    if (ctrl.field_0x106c > 0)
+    if (ctrl.bukaAtkTime > 0)
         return 0;
     return 1;
 }
@@ -383,7 +384,7 @@ inline u16 isBukaAtkEnd(cEmCtrl &ctrl)
 /* GUESS: EmCtrl lets all enemies strike harder. */
 inline u16 isFever(cEmCtrl *ctrl)
 {
-    return (s8)ctrl->field_0x106b;
+    return (s8)ctrl->bukaAtkStart;
 }
 
 /* The eEmId of a character of one of the 14 armies. */
@@ -468,28 +469,28 @@ extern EM_MOTION_DATA Em_motion_data_tbl[4]; /* 0x2AA4E0 */
 extern EM_LOAD_DATA Em_load_data_tbl[14][42]; /* 0x2AA500: the soldiers of each army */
 extern PLAYER_FIX_DATA PlayerFixData[22];   /* 0x2AD1A8: the player */
 extern PLAYER_FIX_DATA EmPlayerFixData[22]; /* 0x2AD360: the same characters as enemies and friends */
-extern u8 Fever_damage_rate_tbl[0x30]; /* 0x2AC090 ? */
+extern f32 Fever_damage_rate_tbl[11]; /* 0x2AC090: by cEmCtrl::emTypeConv */
 extern EM_WEP_TBL EmWepTbl[4]; /* 0x2AC0C0 */
 extern f32 em_alpha_add_dist[36]; /* 0x2AC0C8: by cRoom::scrNo */
 extern u8 noload_epl_wep_tex_heap_obj_ofs[40]; /* 0x2AC158: by cGame::roomNo */
 extern u32 g_emDrawMaxTbl[20]; /* 0x2AC180: by cGame::roomNo */
 extern GROUP_ID_TBL Group_id_tbl[92]; /* 0x2AC1D0 ? */
-extern u8 pl00MikataIdTbl[0x28]; /* 0x2AC620 ? */
-extern u8 pl01MikataIdTbl[0x28]; /* 0x2AC648 ? */
-extern u8 pl02MikataIdTbl[0x28]; /* 0x2AC670 ? */
-extern u8 pl03MikataIdTbl[0x28]; /* 0x2AC698 ? */
-extern u8 pl04MikataIdTbl[0x28]; /* 0x2AC6C0 ? */
-extern u8 pl05MikataIdTbl[0x28]; /* 0x2AC6E8 ? */
-extern u8 pl06MikataIdTbl[0x28]; /* 0x2AC710 ? */
-extern u8 pl07MikataIdTbl[0x28]; /* 0x2AC738 ? */
-extern u8 pl08MikataIdTbl[0x28]; /* 0x2AC760 ? */
-extern u8 pl09MikataIdTbl[0x28]; /* 0x2AC788 ? */
-extern u8 pl10MikataIdTbl[0x28]; /* 0x2AC7B0 ? */
-extern u8 pl11MikataIdTbl[0x28]; /* 0x2AC7D8 ? */
-extern u8 pl12MikataIdTbl[0x28]; /* 0x2AC800 ? */
-extern u8 pl13MikataIdTbl[0x28]; /* 0x2AC828 ? */
-extern u8 pl14MikataIdTbl[0x28]; /* 0x2AC850 ? */
-extern u8 pl15MikataIdTbl[0x28]; /* 0x2AC878 ? */
-extern u8 MikataBusyouIdTbl[0x58]; /* 0x2AC8A0 ? */
+extern u8 pl00MikataIdTbl[20][2]; /* 0x2AC620: the friends of this player in each room, for cEmCtrl::getEmId() */
+extern u8 pl01MikataIdTbl[20][2]; /* 0x2AC648 */
+extern u8 pl02MikataIdTbl[20][2]; /* 0x2AC670 */
+extern u8 pl03MikataIdTbl[20][2]; /* 0x2AC698 */
+extern u8 pl04MikataIdTbl[20][2]; /* 0x2AC6C0 */
+extern u8 pl05MikataIdTbl[20][2]; /* 0x2AC6E8 */
+extern u8 pl06MikataIdTbl[20][2]; /* 0x2AC710 */
+extern u8 pl07MikataIdTbl[20][2]; /* 0x2AC738 */
+extern u8 pl08MikataIdTbl[20][2]; /* 0x2AC760 */
+extern u8 pl09MikataIdTbl[20][2]; /* 0x2AC788 */
+extern u8 pl10MikataIdTbl[20][2]; /* 0x2AC7B0 */
+extern u8 pl11MikataIdTbl[20][2]; /* 0x2AC7D8 */
+extern u8 pl12MikataIdTbl[20][2]; /* 0x2AC800 */
+extern u8 pl13MikataIdTbl[20][2]; /* 0x2AC828 */
+extern u8 pl14MikataIdTbl[20][2]; /* 0x2AC850 */
+extern u8 pl15MikataIdTbl[20][2]; /* 0x2AC878 */
+extern u8 (*MikataBusyouIdTbl[22])[2]; /* 0x2AC8A0: these lists by cGame::playerNo */
 
 #endif

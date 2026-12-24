@@ -180,7 +180,7 @@ void cEmBase::Main()
         effect_sys.emi_set(EFF_DEVIL_START, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     }
-    if (EmCtrl.field_0x106a != 0) {
+    if (EmCtrl.bukaAtkOn != 0) {
         if ((emflg & EMFLG_ENEMY) && !(emflg & EMFLG_NO_DEVIL))
             emBaseFlg |= EMBASEFLG_1000000;
     } else {
@@ -341,7 +341,7 @@ void cEmBase::em_base_initialize()
     dieTime = 0;
     rootBlockNo = 0;
     field_0x6e1 = 0;
-    field_0x6e2 = 0;
+    plFirst = 0;
     targetOn = 0;
     targetTime = 0;
     dmKind = 0;
@@ -2534,7 +2534,7 @@ void cEmBase::em_r1_move_wait00()
                 if (!(emflg & EMFLG_FRIEND) && (emBaseFlg & EMBASEFLG_TARGET_PL) && targetDist < battleDist
                     && Game.GetRealDifficulty() == 2 && EmCtrl.emDrawNumOld >= 6 && GameRnd() % 10 < emExt->bukaAtkRate
                     && nameId != -1) {
-                    if (EmCtrl.field_0x106a == 0)
+                    if (EmCtrl.bukaAtkOn == 0)
                         SndSE.seReq3D(voiceBank(), 0xC5 + (GameRnd() & 3), pos, 0, 0, 0, 0);
                     EmCtrl.setBukaAtk(90);
                 }
@@ -2555,7 +2555,7 @@ void cEmBase::em_r1_move_wait00()
                     if (demonType == DEMON_TYPE_KAMA && (u8)GameRnd() < 0x80) {
                         setRno01(R0_MOVE, R1_JUMP_ATK_UP);
                         effect_sys.eff_del(EFF_ATK_UP, EFF_KIND_ALL, partsMat(this), this, 0);
-                        EmCtrl.field_0x106e = 0;
+                        EmCtrl.bukaAtkKind = 0;
                     } else {
                         setRno01(R0_MOVE, R1_B_ATK01);
                     }
@@ -2848,7 +2848,7 @@ void cEmBase::em_r1_sub_battle_bk()
         canAtk = 1;
     if (targetOn && (!(emBaseFlg & EMBASEFLG_1000000) || nameId != -1)
         && (((Game.get_pRoom()->gameNonStopCnt + uniqueId) % EmCtrl.attackInterval == 0 && battleWait == 0
-             && field_0x6f5 == 1)
+             && canBattle == 1)
             || devilTimer > 0)
         && canAtk == 1 && battleDist > targetDist && Dest_ck(pos, ang[1], targetPos, PI / 6.0f)) {
         if (targetDist < battleDist * 1.5f && (int)(GameRnd() % 10) < emExt->atkFreq + EmCtrl.attackRate) {
@@ -2882,7 +2882,7 @@ void cEmBase::em_r1_sub_battle_bk()
     }
     if ((emBaseFlg & EMBASEFLG_1000000) && nameId == -1 && isBukaAtkEnd(EmCtrl) && canAtk == 1
         && (emBaseFlg & EMBASEFLG_TARGET_PL) && targetDist < battleDist * 1.5f) {
-        switch (EmCtrl.field_0x106e) {
+        switch (EmCtrl.bukaAtkKind) {
         case 0:
             setDmCnt(20);
             setRno01(R0_MOVE, R1_ATK_DASH);
@@ -6390,7 +6390,7 @@ void cEmBase::setKakare()
 {
     if (!(emflg & EMFLG_FRIEND) && (dm.emflg & EMFLG_PL) && EmCtrl.emDrawNumOld >= 6
         && GameRnd() % 10 < emExt->bukaAtkRate && nameId != -1) {
-        if (EmCtrl.field_0x106a == 0)
+        if (EmCtrl.bukaAtkOn == 0)
             SndSE.seReq3D(voiceBank(), 0xC5 + (GameRnd() & 3), pos, 0, 0, 0, 0);
         EmCtrl.setBukaAtk(90);
     }
