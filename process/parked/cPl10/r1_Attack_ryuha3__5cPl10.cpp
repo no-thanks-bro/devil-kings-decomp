@@ -2,6 +2,8 @@
  * has the store of rno2 there and motNo earlier.
  * Excluded: every order of rno2++, timer2 = 0, motNo and blend; blend by if/else, ?: or switch; motNo as u8, s16, int;
  * timer3 in a local; permute.py for 5 minutes found nothing.
+ * Also excluded: the sum written in the call (92 to 95%), setMotion twice in if/else (86%), blend as a variable of the whole
+ * function, "motNo = MOT_RYUHA3; motNo += timer3;", rno2++ behind the if (96%), rno2 = 2.
  * Next: a helper that takes the number of the motion and the blend.
  */
 void cPl10::r1_Attack_ryuha3()

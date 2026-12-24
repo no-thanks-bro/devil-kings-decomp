@@ -479,6 +479,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] `daddu v0,zero; mult a0,v0,size; addu s1,a0,base` in front of a loop over an array -> the counter is set to 0 at its declaration at the top of the function, the `for` has no first part (cEvent::evtExit)
 - [referent] the address of a global is moved out of an inner loop in ours (`lui` in front, `addiu` inside), the game makes it in place: the loop was a few instructions longer before the pass `loop`.
   Look for code that stood twice and was merged later: `if (a) { if (b) x = 1; else x = 0; } else { x = 0; }` in place of `if (a && b) ... else ...` (scrMdlTagSet).
+- [code] the constant 1 in two registers for an `int` and a `u8` member, the original has one -> the `int` is set first: `attackStep = 1; rno2 = 1;` (cPl06::r1_hAttackJump).
 - [code] the same constant (0xFF) in two registers for two stores of a byte -> one store takes it through an `int` variable that is set between them; two constants or two variables give one register (MainGsSetDefDBuffDc).
 - [order] a store to a hardware register stands in the delay slot of a call, ours in front of it with a `nop` -> not `volatile`: bit fields through a struct, `((tT_MODE *)T0_MODE)->CUE = 0` (MainGsSwapDBuffDc).
 - [code] first `lq` twice, then `ld` for a struct whose type needs only 8 bytes -> `memcpy(to, &from, sizeof(X))` with pointers to structs aligned to 16; the assignment gives `ld` (MainGsSetDefDBuffDc).
