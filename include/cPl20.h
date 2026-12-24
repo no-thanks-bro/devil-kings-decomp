@@ -18,8 +18,8 @@ public:
     virtual void r1_lAttack();
     virtual void r1_lAttackBack();
     virtual void r1_lAttackJump();
-    virtual void r1_hAttackJump(); /* return type ? */
-    virtual void r1_Attack_ryuha0(); /* return type ? */
+    virtual void r1_hAttackJump();
+    virtual void r1_Attack_ryuha0();
     /* size 0x16F0 */
 };
 

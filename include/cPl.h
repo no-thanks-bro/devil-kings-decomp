@@ -53,6 +53,7 @@ enum PL_STATUS
     PL_STATUS_DAMAGE = 0x8000000, /* GUESS: it is hit or lies on the ground */
     PL_STATUS_WAIT = 0x10000000,  /* it stands or runs */
     PL_STATUS_L_ATTACK = 0x20000000, /* GUESS */
+    PL_STATUS_L_ATTACK_BACK = 0x40000000, /* GUESS: the way back from it */
     PL_STATUS_FREE = 0x80000000   /* GUESS: it can do anything now */
 };
 

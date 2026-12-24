@@ -43,6 +43,10 @@ Pattern, complete with data: `src/modules/cPl00.cpp`, `cPlWep0000.cpp`, `cEPl00.
 
 cPlWep1600 is the weapon of 16 to 20: one file for ten modules.
 
+**Done: 00, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change).
+A second pattern: `cPl16.cpp` (attacks by the number of the motion, a table of frames in the function), `cPlWep1600.cpp` (one weapon for several players:
+tables of places on the stack, trails by player), `cEPl16.cpp` (the short form; it needs `cIdDrawManager.h` and `cScroll.h`).
+
 ## A step
 
 `cPl::r0_move()` calls the function of `rno1`; `rno2` is the place in it: `switch (rno2) { case 0: ...; rno2++ (or = 1); /* no break */ case 1: ... }`.
@@ -61,6 +65,10 @@ cPlWep1600 is the weapon of 16 to 20: one file for ten modules.
 - Order of `plPadInputClear()`, `setAttackType()`, `attackStep`, `rno2` in case 0 differs from function to function: `try.py --variants` with the permutations.
   One register for `rno2 = 1` and a type 1: the type is set first.
 - `VEC move = {0.0f, 0.0f, 20.0f, 1.0f};` and four assignments give different stores: try both. `target[0] = pos[0] + target[0];`, not `+=`.
+- An effect "this happens at frame N of motion M": `if (motionNo == M && motFramePassCheck(N))`; motionNo is one variable of the function when `setMotion` takes it from a `$s`, else the
+  expression stands there twice. `bne` with `lwc1` in its slot instead of `bnel`: the frame was read into a local before the `if`.
+- `ryuha0` that is an attack in a row (16 to 20): `plStatus |= PL_STATUS_RYUHA;` stands before `setAttackType()`, no `ckPlFlagBits`.
+- `u32 attr = 0;` in front of the vector with an initialiser (`r1_hAttackJump` of 16). `zanzouKind` is written before `zanzouKindSub`, but in `Initialize` behind it.
 - `airSpeed = PL_AIR_SPEED;` (0x3F999999 is not `1.2f`). `attackFlag` is `u32`: `&= ~FLAG` loads `lui 0xFFFF; ori`.
 - `plWep[0] = dynamic_cast<cPlWep *>(...)`: through `get_pPlWep()[0]`, the next line reads `plWep[0]`.
 - A matrix copied float by float: plain assignment of the arrays, `mat = worldMat[0];`, `data.mat = mat;`; four at once is `copyVec`.
