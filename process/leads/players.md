@@ -43,7 +43,7 @@ Pattern, complete with data: `src/modules/cPl00.cpp`, `cPlWep0000.cpp`, `cEPl00.
 
 cPlWep1600 is the weapon of 16 to 20: one file for ten modules.
 
-**Done: 00 to 03, 05 to 08, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change;
+**Done: 00 to 03, 05 to 08, 12, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change;
 `cEPl01.cpp` and `cEPl13.cpp` have data of their own, `sp_act`, which stands in front of that of `cPlNN`).
 A second pattern: `cPl16.cpp` (attacks by the number of the motion, a table of frames in the function), `cPlWep1600.cpp` (one weapon for several players:
 tables of places on the stack, trails by player), `cEPl16.cpp` (the short form; it needs `cIdDrawManager.h` and `cScroll.h`).

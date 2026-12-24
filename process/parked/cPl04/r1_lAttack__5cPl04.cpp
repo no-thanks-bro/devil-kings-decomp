@@ -4,8 +4,11 @@
    Excluded: setMotionHalf() as `int` (breaks r1_Attack_ryuha4), one `u32 seq` at the top, an inline function for the number or the call,
    a variable for each block (two `daddu` fewer), int / u32 / s16 / u8 in between, leg number + 1, the order of legMotNo / armStep /
    motionNo, `mot` in this block, 5 minutes of tools/permute.py from the plain form. It does not call pl_AttackCk().
-   Next: the local allocator deals out `side` before the sum here; find what makes the sum come first (its dump, not lreg.py:
-   that shows only saved registers), or permute.py from this version. */
+   Also excluded: the number written out in the call or cast to u8 there, `side` in an `int` in front of the two stores, the product and the
+   sum in two statements, permute.py from this version and from the plain form (7 minutes each).
+   Seen in the dump of the plain form: only this block is wrong. `side` gets $v0 and the product $v1, needed the other way round; motionNo
+   (one variable for both blocks) then follows the product into $v1, and that is what makes the second block differ too.
+   Next: the local allocator deals out `side` before the product here; the block needs the product first. */
 void cPl04::r1_lAttack()
 {
     u8 motionNo;
