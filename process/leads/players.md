@@ -199,8 +199,7 @@ Forms that other players can use:
 - `f32 *pos = start;` for a vector whose address stays in an `$s` register; the constant of a product in `$f12` and the random number in `$f0`:
   one variable `rate` for both arguments, `rate = ..; rate += 10.0f; rate *= 10.0f;`. A number twice in `$f` registers over a loop: one of the two is a local.
 - `swc1` of a 0.0 register to three members: `v[0] = v[1] = v[2] = 0.0f;`, not an initialiser. `u32 endMotNo = motNo[no];` in front of `setMotion`.
-- The order of the numbers of `wepAtkSeNo` in `Initialize`: as in cPlWep0700, two lines twice (FAKE).
-- Next: cPl13 (P10), nothing begun.
+- The rows of `setAttackTbl` in `Initialize` are counted, `setAttackTbl(this, no++, ..)`: proved for 0100, 0301, 0700, 1300; the other weapons with several rows match with it and with plain numbers.
 
 ## cPl11 (all but `r1_Attack_ryuha0`, with cPlWep1100, 1107, cEPl11 and the data)
 

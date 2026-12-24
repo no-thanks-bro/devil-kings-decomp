@@ -75,6 +75,8 @@ cPlWep1300::~cPlWep1300()
 
 void cPlWep1300::Initialize()
 {
+    int no = 0;
+
     commonInitialize();
     cParts::scale[0] = 1.0f;
     cParts::scale[1] = 1.0f;
@@ -96,14 +98,11 @@ void cPlWep1300::Initialize()
     attackNum = 3;
     keep_AttackTbl(3);
     attackPosScaleType = 0;
-    setAttackTbl(this, 0, 0, 8.0f, 0.0f, 0.0f, 10.0f);
-    setAttackTbl(this, 1, 0, 7.0f, 0.0f, 0.0f, 20.0f);
-    setAttackTbl(this, 2, 0, 9.0f, 0.0f, 0.0f, 0.0f);
+    setAttackTbl(this, no++, 0, 8.0f, 0.0f, 0.0f, 10.0f);
+    setAttackTbl(this, no++, 0, 7.0f, 0.0f, 0.0f, 20.0f);
+    setAttackTbl(this, no++, 0, 9.0f, 0.0f, 0.0f, 0.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    /* FAKE: these two stand here twice for the order in which the numbers are loaded */
-    wepAtkSeNo[0][4] = 4;
-    wepAtkSeNo[0][2] = 2;
     zanzouEff[0][0].effNo = 0xFFFFFFFF;
     wepAtkSeNo[0][0] = 0;
     wepAtkSeNo[0][1] = 1;

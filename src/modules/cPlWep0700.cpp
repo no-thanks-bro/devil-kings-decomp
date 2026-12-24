@@ -20,6 +20,8 @@ cPlWep0700::~cPlWep0700()
 
 void cPlWep0700::Initialize()
 {
+    int no = 0;
+
     commonInitialize();
     if (hide)
         attachParent(parentPl, parentPl->get_jntNo(cPl::CPL_JNT_TBL_HAND_R));
@@ -28,14 +30,11 @@ void cPlWep0700::Initialize()
     attackNum = 3;
     keep_AttackTbl(3);
     attackPosScaleType = 0;
-    setAttackTbl(this, 0, 0, 3.0f, -5.0f, 0.0f, 0.0f);
-    setAttackTbl(this, 1, 0, 3.0f, 5.0f, 0.0f, 0.0f);
-    setAttackTbl(this, 2, 0, 4.0f, 0.0f, 0.0f, 6.0f);
+    setAttackTbl(this, no++, 0, 3.0f, -5.0f, 0.0f, 0.0f);
+    setAttackTbl(this, no++, 0, 3.0f, 5.0f, 0.0f, 0.0f);
+    setAttackTbl(this, no++, 0, 4.0f, 0.0f, 0.0f, 6.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    /* FAKE: these two stand here twice for the order in which the numbers are loaded */
-    wepAtkSeNo[0][4] = 4;
-    wepAtkSeNo[0][2] = 2;
     zanzouEff[0][0].effNo = 0x6B;
     wepAtkSeNo[0][0] = 0;
     wepAtkSeNo[0][1] = 1;

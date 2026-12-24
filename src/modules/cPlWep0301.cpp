@@ -15,6 +15,8 @@ cPlWep0301::~cPlWep0301()
 
 void cPlWep0301::Initialize()
 {
+    int no = 0;
+
     commonInitialize();
     cParts::scale[0] = 1.0f;
     cParts::scale[1] = 1.0f;
@@ -23,14 +25,12 @@ void cPlWep0301::Initialize()
     attackNum = 3;
     keep_AttackTbl(3);
     attackPosScaleType = 0;
-    setAttackTbl(this, 0, 0, 5.0f, 0.0f, 0.0f, 5.0f);
-    setAttackTbl(this, 1, 0, 5.0f, 0.0f, 0.0f, 15.0f);
-    setAttackTbl(this, 2, 0, 20.0f, 0.0f, 0.0f, 40.0f);
+    setAttackTbl(this, no++, 0, 5.0f, 0.0f, 0.0f, 5.0f);
+    setAttackTbl(this, no++, 0, 5.0f, 0.0f, 0.0f, 15.0f);
+    setAttackTbl(this, no++, 0, 20.0f, 0.0f, 0.0f, 40.0f);
     zanzouEffCallPartsNum = 1;
     wepAtkSeNo[0][0] = 0;
     wepAtkSeNo[0][1] = 1;
-    /* FAKE: overwritten at once; without it the constants 2, 4, 6 and 7 get other registers */
-    wepAtkSeNo[0][2] = 4;
     wepAtkSeNo[0][2] = 2;
     wepAtkSeNo[0][3] = 3;
     wepAtkSeNo[0][4] = 4;

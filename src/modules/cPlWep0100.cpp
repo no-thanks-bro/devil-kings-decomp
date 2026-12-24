@@ -48,6 +48,7 @@ void cPlWep0100::Initialize()
 {
     /* The part of the player that each of the six hangs on */
     int partsNo[ROKU_WEP_NUM] = {8, 13, 21, 23, 22, 24};
+    int no = 0;
 
     commonInitialize();
     cParts::scale[0] = 1.0f;
@@ -57,8 +58,8 @@ void cPlWep0100::Initialize()
     attackNum = 2;
     keep_AttackTbl(2);
     attackPosScaleType = 0;
-    setAttackTbl(this, 0, 0, 6.0f, 0.0f, 0.0f, 5.0f);
-    setAttackTbl(this, 1, 0, 6.0f, 0.0f, 0.0f, 10.0f);
+    setAttackTbl(this, no++, 0, 6.0f, 0.0f, 0.0f, 5.0f);
+    setAttackTbl(this, no++, 0, 6.0f, 0.0f, 0.0f, 10.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[1][0].partsNo = 0;
     zanzouEff[1][0].effNo = 0xD7;
@@ -68,7 +69,6 @@ void cPlWep0100::Initialize()
     zanzouEff[3][0].effNo = 0xDB;
     zanzouEff[4][0].partsNo = 0;
     zanzouEff[4][0].effNo = 0xDC;
-    wepAtkSeNo[0][4] = 4; /* FAKE: stands here twice for the order in which the numbers are loaded */
     zanzouEff[5][0].partsNo = 0;
     zanzouEff[5][0].effNo = 0xE9;
     zanzouEff[6][0].partsNo = 0;
