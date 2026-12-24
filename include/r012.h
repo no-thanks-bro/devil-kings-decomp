@@ -6,6 +6,7 @@
 class cEv012_BridgeOpen : public cREvt
 {
 public:
+    cEv012_BridgeOpen() {}
     virtual void Event_Init();
     virtual void Event_End();
 };
@@ -13,24 +14,28 @@ public:
 class cEv012_GateOpen : public cREvt
 {
 public:
+    cEv012_GateOpen() {}
     virtual void Event_End();
 };
 
 class cEv012_Akechi_Warp : public cREvt
 {
 public:
+    cEv012_Akechi_Warp() {}
     virtual void Event_End();
 };
 
 class cEv012_Akechi_Arrive : public cREvt
 {
 public:
+    cEv012_Akechi_Arrive() {}
     virtual void Event_End();
 };
 
 class cEv012_ApprAkechi_0 : public cREvt
 {
 public:
+    cEv012_ApprAkechi_0() {}
     virtual void Event_Init();
     virtual void Event_End();
 };
@@ -38,6 +43,7 @@ public:
 class cEv012_ApprAkechi_1 : public cREvt
 {
 public:
+    cEv012_ApprAkechi_1() {}
     virtual void Event_Init();
     virtual void Event_End();
 };
@@ -45,18 +51,21 @@ public:
 class cEv012_DisaAkechi : public cREvt
 {
 public:
+    cEv012_DisaAkechi() {}
     virtual void Event_End();
 };
 
 class cEv012_Mikata_Move : public cREvt
 {
 public:
+    cEv012_Mikata_Move() {}
     virtual void Event_End();
 };
 
 class cEv012_Mikata_Appr : public cREvt
 {
 public:
+    cEv012_Mikata_Appr() {}
     virtual void Event_End();
 };
 
@@ -74,6 +83,21 @@ public:
     void setStageBankNo(u32 no) { stageBankNo = no; }
     int getStageBankNo() { return stageBankNo; }
 
+    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when it has opened. */
+    enum MDL
+    {
+        MDL_BRIDGE_0 = 0,
+        MDL_BRIDGE_1 = 1,
+        MDL_GATE = 2,
+        MDL_SUISYA = 4, /* the water wheels */
+        MDL_SUISYA_NUM = 4,
+        MDL_BRIDGE_OPEN_0 = 8,
+        MDL_BRIDGE_OPEN_1 = 9,
+        MDL_GATE_OPEN = 14,
+        MDL_BRIDGE_OPEN_2 = 18,
+        MDL_BRIDGE_OPEN_3 = 19
+    };
+
 private:
     cEv012_BridgeOpen evBridgeOpen;       /* 0x290 */
     cEv012_GateOpen evGateOpen;           /* 0x2C0 */
@@ -87,7 +111,7 @@ private:
     u8 field_0x440[8];                    /* 0x440 */
     int stageBankNo;                      /* 0x448 */
     int field_0x44c;                      /* 0x44C */
-    int field_0x450;                      /* 0x450 */
+    u32 suisyaAngle;                      /* 0x450: kept as a whole number, which cuts off every step */
 };
 
 #endif

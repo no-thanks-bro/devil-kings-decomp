@@ -19,6 +19,7 @@ void sceVu0Normalize(f32 *out, f32 *v);
 void sceVu0SubVector(f32 *out, f32 *a, f32 *b);
 void sceVu0OuterProduct(f32 *out, f32 *a, f32 *b);
 f32 sceVu0InnerProduct(f32 *a, f32 *b);
+void sceVu0InversMatrix(f32 (*out)[4], f32 (*m)[4]);
 }
 
 #endif

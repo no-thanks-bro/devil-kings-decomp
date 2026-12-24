@@ -2,7 +2,159 @@
 #ifndef GLOBAL_H
 #define GLOBAL_H
 
-#include "types.h"
+#include "vec.h"
+
+/* The flags that the program sets for itself, by the names of its flag editor. */
+enum SYS_FLAG
+{
+    SYS_GAME = 0,
+    SYS_DEBUG = 1,
+    SYS_FLAG_VIEW = 2,
+    SYS_SCRATCH = 3,
+    SYS_SOFT_RESET = 4,
+    SYS_E3_MODE = 5,
+    SYS_EXCEPTION = 6,
+    SYS_RECT_OUT = 7,
+    SYS_PAUSE = 8,
+    SYS_LOADING = 9,
+    SYS_MOT_EVENT = 10,
+    SYS_STAGE = 11,
+    SYS_PAD_DISCONNECT = 14,
+    SYS_SOFT_RESET_NG = 16,
+    SYS_PAL = 17
+};
+
+/* Switches for the developers. */
+enum DEBUG_FLAG
+{
+    DBG_EXEPTION_DISP = 0,
+    DBG_NO_DEBUG_DISP = 1,
+    DBG_VRAM_VIEW_MODE = 2,
+    DBG_MODE_CHAR_MACHINE = 3,
+    DBG_VIBRATE_OFF = 4,
+    DBG_BGM_MUTE = 5,
+    DBG_SE_MUTE = 6,
+    DBG_SCROLL_OFF = 7,
+    DBG_DEBUG_CAMERA = 8,
+    DBG_LOG_DISP_OFF = 9,
+    DBG_SCROLL_ATARI_DISP = 10,
+    DBG_IOP_REBOOT_OFF = 11,
+    DBG_MEM_CHAIN_DISP = 12,
+    DBG_ROOM_JUMP = 13,
+    DBG_NO_EMSET = 14,
+    DBG_TXT_EMSET = 15,
+    DBG_INABA_MACHINE = 16,
+    DBG_NISHIMURA_MACHINE = 17,
+    DBG_SAITOU_MACHINE = 18,
+    DBG_KITAMURA_MACHINE = 19,
+    DBG_SHIMAMORI_MACHINE = 20,
+    DBG_Z_VIEW = 21,
+    DBG_BRIGHTNESS_VIEW = 22,
+    DBG_ALL_NO_DIE = 23,
+    DBG_CAPTURE_MODE = 24,
+    DBG_MOT_STOP = 25,
+    DBG_TANABE_MACHINE = 26,
+    DBG_MORI_MACHINE = 27,
+    DBG_T10000 = 28,
+    DBG_SCROLL_CLIP_OFF = 29,
+    DBG_MOUSE_CURSOR_SHOW = 30,
+    DBG_TANABE_CAMERA = 31,
+    DBG_PL_Y_MANUAL_CONTROL = 32,
+    DBG_COCKPIT_OFF = 33,
+    DBG_EM_SET_TOOL = 34,
+    DBG_ATARI_CHECKER = 35,
+    DBG_VRAM_INFO_DISP = 36,
+    DBG_EVENT_CAMERA = 37,
+    DBG_YOSHIZUMI_MACHINE = 38,
+    DBG_NO_EFFSET = 39,
+    DBG_SEQUENCE_ADMIN = 40,
+    DBG_AUTO_LOOP = 41,
+    DBG_PL_NO_DAMAGE = 42,
+    DBG_EVCAM_TOOL = 43,
+    DBG_STAGE_ALL = 44,
+    DBG_PLAYER_ALL = 45,
+    DBG_TANABE_ROTATE = 46,
+    DBG_PLAYER_TEST = 47,
+    DBG_EFF_TOOL_REC = 48,
+    DBG_USB_WIN_HIDE = 49,
+    DBG_BG_MOVE = 50,
+    DBG_READ_SIZE_LOG = 51,
+    DBG_DEATH_13 = 52,
+    DBG_TECH_ALL = 53,
+    DBG_ATARI_EASY = 54,
+    DBG_USB_USE = 55,
+    DBG_WEAPON_ALL = 56,
+    DBG_ITEM_ALL = 57,
+    DBG_CPU_TEST = 58,
+    DBG_MISSIONPANEL_VIEW = 59,
+    DBG_PERFORMANCE_CHECK = 60,
+    DBG_SHOW_HEAP_PROG_ALLOC_FREE = 61,
+    DBG_NOT_DEATH = 62,
+    DBG_PL_SUPER_JUMP = 63,
+    DBG_STOP_MESSAGE = 64,
+    DBG_OOI_MACHINE = 65,
+    DBG_PLAYER_INFO = 66,
+    DBG_ALL_EVENT = 67,
+    DBG_AUTO_EVENT = 68,
+    DBG_HUTTOBI_MODE = 69,
+    DBG_CPU_DATA = 70,
+    DBG_MEMORY_CARD_TEST = 71,
+    DBG_ENDING = 72,
+    DBG_INPUT_LEVEL = 73,
+    DBG_MSG_TEST = 74,
+    DBG_SE_HISTORY_DISP_EZ = 75,
+    DBG_EVENT_LINE_DRAW_ON = 76,
+    DBG_STAGE_SELECT = 77,
+    DBG_EM_PACK_OFF = 78,
+    DBG_COLORFUL_WIPE = 79,
+    DBG_CHEAT_INPUT = 80,
+    DBG_TAKEDA_ESCAPE = 81,
+    DBG_TAKEDA_DIE = 82,
+    DBG_AUTO_LOOP_EZ = 83,
+    DBG_KYOTEN_DRAW = 84,
+    DBG_COMPLETE_DATA = 85
+};
+
+/* What stands still, and what is not drawn (.._DISP). */
+enum STOP_FLAG
+{
+    STOP_PLAYER = 0,
+    STOP_SUB_CHAR = 1,
+    STOP_ENEMY = 2,
+    STOP_VIBRATE = 3,
+    STOP_OBJ = 4,
+    STOP_CAMERA = 5,
+    STOP_BG = 6,
+    STOP_MESSAGE = 7,
+    STOP_SE = 8,
+    STOP_BGM = 9,
+    STOP_PAD1 = 10,
+    STOP_PAD2 = 11,
+    STOP_SCENARIO = 12,
+    STOP_COCKPIT = 13,
+    STOP_PL_DISP = 14,
+    STOP_EM_DISP = 15,
+    STOP_EFF00 = 16,
+    STOP_EFF01 = 17,
+    STOP_EFF02 = 18,
+    STOP_EFF03 = 19,
+    STOP_EFF00_DISP = 20,
+    STOP_EFF01_DISP = 21,
+    STOP_EFF02_DISP = 22,
+    STOP_EFF03_DISP = 23,
+    STOP_COCKPIT_DISP = 24,
+    STOP_BG_DISP = 25,
+    STOP_ALPHA_FOG = 26,
+    STOP_CINESCO = 27,
+    STOP_CINESCO_DISP = 28,
+    STOP_MESSAGE_2 = 29,
+    STOP_MESSAGE_DISP = 30,
+    STOP_EVENT = 31,
+    STOP_STAGE = 32,
+    STOP_EVENT_DISP = 33,
+    STOP_SCROLL_DISP = 34,
+    STOP_TIMER = 35
+};
 
 /* One controller as the game reads it. */
 struct JOY_WORK
@@ -14,13 +166,17 @@ struct JOY_WORK
 
 struct SYSTEM_WORK
 {
-    u8 field_0x000[0xAC];
+    u8 field_0x000[0xA8];
+    u32 frame;               /* 0x0A8: counts on */
     u32 bufferNo;            /* 0x0AC: the picture that is drawn now, 0 or 1 */
     u8 field_0x0B0[0x594];
     u16 scratchNo;           /* 0x644: the half of the scratchpad that DrawOt fills next */
     u8 field_0x646[0x50E];
-    u32 flag[5];             /* 0xB54 */
-    u32 stopFlag[2];         /* 0xB68 */
+    u32 sysFlag[2];          /* 0xB54: SYS_FLAG */
+    u32 debugFlag[3];        /* 0xB5C: DEBUG_FLAG */
+    u32 stopFlag[6];         /* 0xB68: STOP_FLAG */
+    u32 roomFlag[8];         /* 0xB80: events of a room, ROOM_FLAG */
+    u8 field_0xBA0[0x10];
 };
 
 extern SYSTEM_WORK Sys;
@@ -29,5 +185,8 @@ extern SYSTEM_WORK Sys;
 inline void Flg_on(u32 *flag, u32 no) { flag[no >> 5] |= 0x80000000 >> (no & 31); }
 inline void Flg_off(u32 *flag, u32 no) { flag[no >> 5] &= ~(0x80000000 >> (no & 31)); }
 inline u32 Flg_ck(u32 *flag, u32 no) { return flag[no >> 5] & (0x80000000 >> (no & 31)); }
+
+/* 0, 0, 0, 1 */
+extern VEC unitVec;
 
 #endif

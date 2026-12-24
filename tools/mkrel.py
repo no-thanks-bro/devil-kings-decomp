@@ -208,16 +208,17 @@ def make(elf_path, sym_path, unit_path):
             open_.append((a, s))
         elif t == LO16:
             lo = word(a) & 0xFFFF
+            mine = [h for h, hs in open_ if hs == s]        # the assembler may put the %hi of another symbol between
             if e.syms[s][3]:
-                near = (word(open_[0][0]) & 0xFFFF) << 16 if open_ else at.get(s, e.syms[s][1])
+                near = (word(mine[0]) & 0xFFFF) << 16 if mine else at.get(s, e.syms[s][1])
                 key[a] = at[s] = near + (lo - near + 0x8000 & 0xFFFF) - 0x8000
             else:
                 key[a] = (s, lo)
-            for h, hs in open_:
+            for h in mine:
                 key[h] = key[a]
-                if hs != s:
-                    sys.exit('mkrel.py: %s: %%hi at 0x%x without its %%lo' % (elf_path, h))
-            open_ = []
+            open_ = [o for o in open_ if o[1] != s]
+    if open_:
+        sys.exit('mkrel.py: %s: %%hi at 0x%x without its %%lo' % (elf_path, open_[0][0]))
     text = e.sh[e.names.index('.text')]
     text_end, funcs = text[3] + text[5], sorted(e.funcs.items())
     target = {a: (word(a) & 0x3FFFFFF) << 2 if t == R26 else key.get(a) for a, t, s in rel if e.syms[s][3] and t != R32}

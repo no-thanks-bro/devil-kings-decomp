@@ -26,6 +26,10 @@ Entries that this game proves go under "Devil Kings".
 - [flow] `beq` over `b` to the end with `li v0,-1`, ours one `bne` -> an address that is used after the test is computed before it in the source (PhdMerge)
 - [regs] a long function with many registers changed: one variable per role for the whole function (`in_progs`), and the counters `= 0` before
   the first store of the block; a sum in two steps with a variable for the first (PhdMerge). Combine such ideas in one `--variants` file, one alone looks worse
+- [regs] after a call `$v1` where ours has `$v0` for the next address -> the function called returns a value that nobody uses: `int sendMsg()`, not
+  `void` (`tools/abi.py` says so); the caller cannot use `$v0` at once (r012 Event_End)
+- [regs] `lw v0,X; lw v0,n(v0); sw a,m(v0)` several times, ours has `$v1` in the middle -> one pointer variable set anew each time (r012 GateOpen)
+- [code] two registers with the same `%hi` in a loop, one a copy of the other -> an inline getter with a loop in it: `getPartsPtr(0)` (SuisyaMove)
 - [regs] two stores to a local struct in swapped order -> swap the two statements; the scheduler turns two equal ones round (flSifRpcInit)
 
 ## referent
