@@ -552,7 +552,120 @@ void cEmCtrl::Em_work_relase()
     }
 }
 
-INCLUDE_ASM(Em_initialize__7cEmCtrl);
+static inline void setLifeBarType(cEnemyHuman *em, u8 type)
+{
+    em->lifeBarType = type;
+}
+
+void cEmCtrl::Em_initialize()
+{
+    cEmGroupInfo::EM_GROUP_INFO *group;
+    emDrawMax = g_emDrawMaxTbl[Game.roomNo];
+    emDrawMaxAdd = 0;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_CRITICAL) == 1)
+        criticalRate = 100;
+    else
+        criticalRate = 50;
+    field_0x1069 = 0;
+    criticalDmRate = 3.0f;
+    moveFirstCreate();
+    ComboRewardCtrl.itemFirstCreate();
+    move_FirstCreate_PlTama();
+    for (u32 i = 0; i < umaNum; i++) {
+        cEm35 *em = (cEm35 *)CreateEm((eEmId)uma[i].id, 0);
+        group = uma[i].group;
+        for (int j = 0; j < 5; j++) {
+            if (uma[i].emId == group->info[j].emId) {
+                uma[i].em = em;
+                group->info[j].hp = 5;
+                group->info[j].em = em;
+                group->info[j].initHp = 5;
+                group->info[j].flag |= cEmGroupInfo::EM_INFO_NO_DEL;
+                copyVec(em->pos, group->pos);
+                em->emflg |= EMFLG_ON_MAT;
+                em->Initialize();
+                break;
+            }
+        }
+    }
+    emPlNum = 0;
+    for (int i = 0; i < EM_PL_MAX; i++) {
+        if (emPl[i].id == -1)
+            continue;
+        cPl *pl = (cPl *)CreateEm((eEmId)emPl[i].id, 0);
+        int found = 0;
+        pl->plKind = emPl[i].plKind;
+        pl->wepKind = emPl[i].wepKind;
+        pl->wepLevel = emPl[i].wepLevel;
+        emPlPtr[emPlNum] = pl;
+        emPlNum++;
+        for (u32 j = 0; j < actGroupNum; j++) {
+            group = actGroup[j];
+            for (int k = 0; k < 5; k++) {
+                if (pl->getId() == group->info[k].id && emPl[i].emId == group->info[k].emId) {
+                    found = 1;
+                    copyVec(pl->pos, group->pos);
+                    if (group->unit->data.side == cEmGroupInfo::SIDE_FRIEND) {
+                        setLifeBarType(pl, 6);
+                        pl->emflg |= EMFLG_FRIEND;
+                    } else {
+                        setLifeBarType(pl, 3);
+                        pl->emflg |= EMFLG_ENEMY;
+                    }
+                    PlCtrl.PlEm_commonInit(pl);
+                    for (int no = 0; no < cPl::WEP_MAX; no++) {
+                        if (pl->plWep[no])
+                            pl->plWep[no]->Release();
+                    }
+                    pl->Release();
+                    group->info[k].em = pl;
+                    pl->emflg |= EMFLG_ON_MAT;
+                    group->info[k].initHp = pl->getInitHp();
+                    group->info[k].hp = pl->getInitHp();
+                    group->info[k].flag |= cEmGroupInfo::EM_INFO_NO_DEL;
+                    if (group->info[k].nameId == -1) {
+                        group->info[k].initHp /= 2;
+                        group->info[k].hp /= 2;
+                    }
+                    pl->group = group;
+                    if (group->info[k].umaEmId != -1) {
+                        for (u32 no = 0; no < umaNum; no++) {
+                            if (uma[no].emId == group->info[k].umaEmId) {
+                                uma[no].group->pos[0] = group->pos[0];
+                                uma[no].group->pos[1] = group->pos[1];
+                                uma[no].group->pos[2] = group->pos[2];
+                                uma[no].group->pos[3] = 1.0f;
+                                uma[no].group->angle = group->angle;
+                                pl->uma = uma[no].em;
+                                pl->umaQuickStart();
+                                break;
+                            }
+                        }
+                    }
+                    break;
+                }
+            }
+            if (found)
+                break;
+        }
+    }
+    setYarareNum = 0;
+    for (s8 i = 0; i < SET_YARARE_MAX; i++)
+        setYarare[i].on = 0;
+    searchTurn = 0;
+    field_0xd6c.clear();
+    umaWorkNum = 0;
+    comboItemNum = 0;
+    basaraUpNum = 0;
+    comboRank = 0;
+    field_0xd8c = 0;
+    field_0xd90 = 0;
+    field_0xf98 = 0;
+    field_0xf99 = 0;
+    field_0xf9a = 0;
+    field_0xf9b = 0;
+    field_0xf9c = 0;
+}
 
 /* Puts the character emId on the horse umaId at once. */
 void cEmCtrl::umaRide(u32 emId, u32 umaId)
@@ -627,7 +740,27 @@ void cEmCtrl::Em_array_init()
     devilModeWait = 0;
 }
 
-INCLUDE_ASM(getYarareWork__7cEmCtrl);
+static inline int isYarareFree(cYarare *work)
+{
+    /* FAKE: the bit is turned round before it is taken out; the plain test does it the other way round */
+    if (((work->flag ^ cYarare::YARARE_USED) & cYarare::YARARE_USED) == 0)
+        return 0;
+    return 1;
+}
+
+cYarare *cEmCtrl::getYarareWork()
+{
+    cYarare *work = NULL;
+
+    for (u32 i = 0; i < yarareWorkNum; i++) {
+        if (isYarareFree(&yarareWork[i])) {
+            work = &yarareWork[i];
+            work->flag |= cYarare::YARARE_USED;
+            break;
+        }
+    }
+    return work;
+}
 
 void cEmCtrl::freeYarareWork(cYarare *work)
 {
@@ -1609,7 +1742,16 @@ void cEmCtrl::emArrayInit()
     EmCtrl.efmArrayClear();
 }
 
-INCLUDE_ASM(emDrawClipCk__7cEmCtrlP11cEnemyHuman);
+void cEmCtrl::emDrawClipCk(cEnemyHuman *em)
+{
+    int z = (int)(em->pos[2] / 200.0f);
+    int x = (int)(em->pos[0] / 200.0f);
+    em->setBlockNo(z * cEmGroupInfo::BLOCK_NUM + x);
+    z = (int)(em->pos[2] / 20.0f);
+    x = (int)(em->pos[0] / 20.0f);
+    int row = z * 10;
+    em->setEmBlockNo(row * cEmGroupInfo::BLOCK_NUM + x);
+}
 
 /* The horse next to the player that he can get on. */
 cEnemyHuman *cEmCtrl::ckPlUma(cPl *pl, u32 *ok)
