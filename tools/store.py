@@ -8,6 +8,8 @@ an entry /cache/<kind>/<2>/<key>. The key is a hash of everything that decides t
 settings, the programs and our own scripts by content. So an entry never becomes wrong, only unused. What is kept:
     cc        objects: tools/cc.py                         compare   tools/progress.py: one source against one image
     modsplit  the assembly of a module                     image     tools/image.py: what it finds in an original file
+    match     the source text of a function that tools/try.py found equal in one of the working copies, by its place in the
+              game. The key is not a hash of the inputs here: it is a text to learn from, never a result of a check
 
  - Without the volume, or with RESULT_STORE=off, nothing is read or written: `tools/verify.sh --clean` works so.
  - An entry is written into a file of its own and then renamed, so another container never sees half of one.
@@ -163,6 +165,26 @@ def result(kind, key, make):
     return data
 
 
+def keep_match(ref, name, src, text):
+    """A function (ref = 'image:0xaddr') whose text compiles to the game's code, for the other working copies."""
+    data = json.dumps({'ref': ref, 'name': name, 'src': src, 'text': text}, sort_keys=True).encode()
+    if home() and get('match', digest(ref)) != data:
+        put('match', digest(ref), data)
+
+
+@functools.lru_cache(None)
+def matches():
+    """{ref: {'ref', 'name', 'src', 'text'}} of all that keep_match() got."""
+    out = {}
+    for _, _, p in entries('match') if home() else ():
+        if not os.path.basename(p).startswith('new.'):
+            data = get('match', os.path.basename(p))
+            if data:
+                d = json.loads(data)
+                out[d['ref']] = d
+    return out
+
+
 def pack(parts):
     """{name: bytes} -> bytes"""
     return json.dumps([(n, len(b)) for n, b in parts.items()]).encode() + b'\n' + b''.join(parts.values())
@@ -177,10 +199,10 @@ def unpack(data):
     return out
 
 
-def entries():
-    """[(time of last use, size, path)]"""
+def entries(kind=''):
+    """[(time of last use, size, path)], of one kind or of all"""
     out = []
-    for top, dirs, files in os.walk(home()):
+    for top, dirs, files in os.walk(os.path.join(home(), kind) if kind else home()):
         if top == home() and 'locks' in dirs:
             dirs.remove('locks')
         for n in files:

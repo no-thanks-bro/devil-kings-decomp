@@ -21,7 +21,7 @@ image:address, or OURS@image:address for a function that has another name in the
                 end when SRC has neither); without SRC, head + version is the whole file. All are
                 compiled in parallel; one line each, best first.   --version NAME  only that one
   --json        the results as JSON      --profile ID  --flags "..."  --add "..."   as in tools/cc.py
-  --no-log      leave build/attempts.jsonl alone
+  --no-log      leave build/attempts.jsonl alone, and tell nobody about a match (else its text goes to tools/store.py)
 
 The object is the one that the build links. A function still included as assembly is only a mark in it
 (tools/deadstrip.py puts the game's code there) and is left out here, so it can never count as a match.
@@ -38,6 +38,7 @@ STALLED. Exit code: 0 all match, 1 something does not, 2 it does not compile.
 import argparse
 import concurrent.futures as cf
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -49,13 +50,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import cc  # noqa: E402
 import deadstrip  # noqa: E402
-import nearest  # noqa: E402
 import objcmp  # noqa: E402
 import store  # noqa: E402
 
 LOG = os.environ.get("TRY_LOG") or os.path.join(ROOT, "build", "attempts.jsonl")
 STALL = 4
 SKIP = "-DSKIP_ASM"         # include_asm.h: INCLUDE_ASM leaves nothing at all in the object
+
+
+def nearest():
+    """tools/nearest.py; not a plain import, because it has no part in a result (store.scripts() counts the imports)."""
+    return importlib.import_module("nearest")
 
 
 # ------------------------------------------------------------------ functions in source text
@@ -248,7 +253,7 @@ def pick(obj, org, spec, at={}):
             raise LookupError("%s: %d functions are called that: %s" % (
                 rest, len(same) + 1, " ".join([f.name] + [g.name for g in same[:5]])))
     if not f:
-        raise LookupError("%s: no such function in %s%s" % (rest, org.name, nearest.hint(rest, org.name)))
+        raise LookupError("%s: no such function in %s%s" % (rest, org.name, nearest().hint(rest, org.name)))
     if ours:
         cand = [ours]
     else:
@@ -257,7 +262,7 @@ def pick(obj, org, spec, at={}):
         if n in obj.funcs:
             return n, f
     have = sorted(obj.funcs)
-    near = nearest.function(cand[0], among=set(have)) if len(have) > 6 else []
+    near = nearest().function(cand[0], among=set(have)) if len(have) > 6 else []
     raise LookupError("%s is not in the object (it has: %s%s)" % (
         cand[0], " ".join([g[0] for g in near] or have[:6]) or "no function",
         " and %d others" % (len(have) - (len(near) or 6)) if len(have) > 6 else ""))
@@ -400,6 +405,15 @@ def log_run(ref, name, texthash, key, score, match, extra=None):
     return note, stalled
 
 
+def share(src, text, res, image):
+    """The text of a function that matches goes to the store: tools/similar.py and sisters.py show it in every working copy."""
+    if not res.match or os.path.splitext(src)[1] not in (".c", ".cpp"):
+        return
+    s = spans(text, res.name)
+    if len(s) == 1:
+        store.keep_match("%s:0x%x" % (image, res.addr), res.name, src, text[s[0][0]:s[0][1]].strip("\n") + "\n")
+
+
 # ------------------------------------------------------------------ output
 def asm(w, addr, ref):
     import rabbitizer
@@ -511,6 +525,8 @@ def run_variants(a, image):
             h = hashlib.sha1("".join(sorted(text_hash(c2.pre, [r2.name]) for _, r2, c2 in good)).encode()).hexdigest()[:16]
             note, stalled = log_run("%s:0x%x" % (image, r.addr), r.name, h, h, r.score, r.match, {"v": n, "of": len(vs)})
         out["best"] = n
+        if not a.no_log:
+            share(cc.rel(a.src or a.variants), next(v[1] for v in vs if v[0] == n), r, image)
     if a.json:
         out["log"] = note
         print(json.dumps(out, indent=1))
@@ -521,7 +537,7 @@ def run_variants(a, image):
             print("... %d more (--top N)" % (len(good) - a.top))
         for n, e in out["errors"].items():
             print("%-16s ERROR %s" % (n, " / ".join(l for l in e.strip().split("\n")[:3])))
-        for x in nearest.explain("\n".join(out["errors"].values())):
+        for x in nearest().explain("\n".join(out["errors"].values()), a.src and cc.rel(a.src)):
             print("  " + x)
         if good:
             print("best: %s" % good[0][0])
@@ -565,7 +581,7 @@ def main():
         except cc.CompileError as e:
             lines = str(e).split("\n")
             print("COMPILE ERROR %s: %s" % (a.src, "\n".join(lines[:25] + (["..."] if len(lines) > 25 else []))))
-            for x in nearest.explain(str(e)):
+            for x in nearest().explain(str(e), cc.rel(a.src)):
                 print("  " + x)
             return 2
         if len(images) > 1 and not a.json:
@@ -573,10 +589,13 @@ def main():
         if c.log.strip() and not a.json:
             print("warnings:\n  " + "\n  ".join(c.log.strip().split("\n")[:10]))
         n = 0
+        with open(a.src, encoding="utf-8", errors="replace") as f:
+            text = f.read()
         for r in sorted(res, key=lambda r: r.match) if a.all else res:
             note = stalled = ""
             if not a.no_log:
                 note, stalled = log_run("%s:0x%x" % (im, r.addr), r.name, text_hash(c.pre, [r.name]), c.key, r.score, r.match)
+                share(cc.rel(a.src), text, r, im)
             js.append(as_json(r, im, note))
             n += r.match
             if a.json or (a.all and r.match and not r.unnamed and not a.mode and len(res) > 12):

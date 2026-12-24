@@ -28,7 +28,8 @@ or at the top of its file. FUNC is a mangled or demangled name, an address of th
 | `funcasm.py FUNC` | its assembly with names, or a first C draft by m2c |
 | `refs.py X` | who calls, reads or points to something |
 | `classes.py NAME` | a class: size, bases, virtual functions, members, who uses them (`classflow.py` does the reading) |
-| `similar.py FUNC` | the functions most like it |
+| `similar.py FUNC` | the functions most like it; `--text` prints the source of the nearest one that matches, in any working copy |
+| `nearest.py NAME` | the real names nearest to one that does not exist (the other tools print them by themselves) |
 | `cppscan.py NAME` | where the source defines and declares it |
 | `abi.py`, `demangle.py` | arguments and return value from the code; readable names |
 | `image.py`, `inventory.py`, `units.py`, `modunits.py` | an original file, the list of all functions, the source files of the game; they check the tables in `config/` |
@@ -38,6 +39,7 @@ or at the top of its file. FUNC is a mangled or demangled name, an address of th
 | tool | what it does |
 | --- | --- |
 | `try.py SRC -f FUNC` | compiles and compares; names the kind of difference to work on first (`wall.py`; `objcmp.py` compares) |
+| `sisters.py FUNC` | writes the near-copies of a function that matches, compiles them and reports the exact ones |
 | `variants.py` | many spellings of one function from a template, for `try.py --variants` |
 | `permute.py` | searches for a form that matches better (`cppforms.py` has the steps) |
 | `lreg.py`, `gcse.py` | why a variable got its register or its place on the stack |

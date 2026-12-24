@@ -12,7 +12,7 @@ Parts, in this order:
   head      size, unit and neighbours in it, state in the source, arguments and return value (tools/abi.py),
             copies, siblings, the same function in a module built without optimisation (-O0)
   parked    head comment of a saved version, and what the leads file says about the function or its unit
-  near      the three nearest finished functions with their source
+  near      the three nearest finished functions with their source, also those that match in another working copy
   class     the declaration of its class, its size, bases and most used members as the code shows them (tools/classes.py)
   calls     its callees: declaration from the headers, else the name and what the code says it returns
   data      strings, constants and variables: how they are read or written, who else uses them
@@ -213,14 +213,15 @@ def parked(f, names, unit):
     return out
 
 
-def near(f, ref, names, fin, tab, d, room):
-    """The nearest finished functions by opcodes; when fewer than three are similar, finished ones of the same class or unit."""
-    if not fin:
+def near(f, ref, names, fin, tab, d, room, far):
+    """The nearest finished functions by opcodes; when fewer than three are similar, finished ones of the same class or unit.
+    far: what matches in other working copies (similar.shared())."""
+    if not fin and not far:
         return ['none: no function is finished yet'], []
     from Levenshtein import ratio
     pos = {x[0]: i for i, x in enumerate(d['fs'])}
     s, unit, cls = d['ops'][pos[ref]] if ref in pos else '', tab.get(ref, {}).get('unit'), getattr(dm.parse(f.name), 'cls', '')
-    best = sorted(((ratio(s, d['ops'][pos[r]], score_cutoff=0.6), r) for r in fin if r in pos and r != ref), key=lambda x: (-x[0], x[1]))
+    best = sorted(((ratio(s, d['ops'][pos[r]], score_cutoff=0.6), r) for r in [*fin, *far] if r in pos and r != ref), key=lambda x: (-x[0], x[1]))
     pick = [(r, '%.2f of the opcodes' % v) for v, r in best if v][:3]
     if len(pick) < 3:
         def close(r):
@@ -232,11 +233,16 @@ def near(f, ref, names, fin, tab, d, room):
     out = []
     for i, (r, why) in enumerate(pick):
         g = im.find(r)
+        if r in far:
+            where, text = similar.text_of(r, far[r])
+            out.append('-- %s  %s  (%s)  %s' % (r, short(g.demangled, 90), why, where))
+            out += cut(text.strip('\n').split('\n'), max(12, (room - len(out)) // (len(pick) - i)), '%ssimilar.py %s --text' % (CMD, f.ref))
+            continue
         x = locate(im.load(g.image), g, names, tab.get(r, {}).get('unit', ''))
         out.append('-- %s  %s  (%s)%s' % (r, short(g.demangled, 90), why, '  %s:%d' % (x.path, x.first) if x else ''))
         lim = max(12, (room - len(out)) // (len(pick) - i))
         out += cut(x.text.split('\n'), lim, '%s:%d-%d' % (x.path, x.first, x.last)) if x and x.kind == 'def' else ['   (its source was not found)']
-    left = [(v, d['fs'][j][0]) for v, j in (d['near'][pos[ref]] if ref in pos else ()) if v >= 0.85 and d['fs'][j][0] not in fin]
+    left = [(v, d['fs'][j][0]) for v, j in (d['near'][pos[ref]] if ref in pos else ()) if v >= 0.85 and d['fs'][j][0] not in fin and d['fs'][j][0] not in far]
     return out or ['none is similar, and none of its class or unit is finished'], left
 
 
@@ -435,7 +441,7 @@ def card(x, parts, room, fresh=False):
         if p:
             part('saved work', p)
     if 'near' in parts:
-        lines, left = near(f, ref, names, fin, tab, d, 120)
+        lines, left = near(f, ref, names, fin, tab, d, 120, similar.shared(fin))
         part('nearest finished functions', lines)
         if left:
             out.append('not finished yet, at least 0.85 like it: ' + ', '.join('%s (%.2f)' % (r, v) for v, r in left[:6]))

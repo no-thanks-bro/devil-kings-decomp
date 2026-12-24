@@ -2,7 +2,9 @@
 """Nearest neighbours of a function by its sequence of opcodes, over every image.
 
   similar.py FUNC [-n 5]      the most similar distinct functions (FUNC: name, address of main, r001:0x100),
-                              finished ones marked with '*'; --done-only lists only finished ones
+                              finished ones marked with '*', and with '+' those that match in another working copy
+                              and are not landed yet; --done-only lists only these two
+  similar.py FUNC --text      the source text of the nearest one that is finished or matches in another working copy
   similar.py --clusters [-n 20] [--min 0.85]   groups of siblings, largest gain first
                               (gain = bytes that follow from the largest member once it is matched)
   similar.py --cluster FUNC   the members of the group that holds FUNC
@@ -15,7 +17,8 @@ Similarity = 2 x matching opcodes / total (Levenshtein ratio of the opcode strin
 addresses do not count). 1.00 means the same opcodes in the same order. Only game and asm functions are
 in the index, each distinct masked code once. The index (build/similar.pkl) holds the 12 best neighbours of
 every function; it takes 10 to 30 seconds to build, with or without the python-Levenshtein package.
-Finished functions come from the last run of tools/progress.py (build/progress_cache.json).
+Finished functions come from the last run of tools/progress.py (build/progress_cache.json), those of other working copies
+from tools/store.py, where tools/try.py leaves the text of everything that matches.
 """
 import collections
 import os
@@ -26,6 +29,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import image as im  # noqa: E402
+import store  # noqa: E402
 
 PK = os.path.join(im.ROOT, 'build', 'similar.pkl')
 KEEP = 12
@@ -156,6 +160,26 @@ def done(root=im.ROOT, fresh=False):
         return {r['dup_of'] or r['image'] + ':' + r['addr'] for r in csv.DictReader(f) if r['image'] + ':' + r['addr'] in good}
 
 
+def shared(fin=()):
+    """{first copy: record of tools/store.py} of the functions that match in some working copy and are not in fin."""
+    out = {}
+    for ref, d in store.matches().items():
+        f = im.find(ref)
+        if f and f.ref == ref and first_copy(f) not in fin:
+            out[first_copy(f)] = d
+    return out
+
+
+def text_of(ref, record=None):
+    """(where, source text) of a finished function, or of a record of shared()."""
+    if record:
+        return record['src'] + ' of another working copy', record['text']
+    import card
+    f = im.find(ref)
+    x = card.locate(im.load(f.image), f, card.given_names(), card.table().get(ref, {}).get('unit', ''))
+    return ('%s:%d' % (x.path, x.first), x.text) if x and x.kind == 'def' else ('', '')
+
+
 def first_copy(f):
     import inventory
     if f.image == 'main':
@@ -210,6 +234,8 @@ def main(a):
     fs = d['fs']
     pos = {f[0]: i for i, f in enumerate(fs)}
     fin = done()
+    far = shared(fin)
+    mark = lambda ref: '*' if ref in fin else '+' if ref in far else ''     # noqa: E731
     if a[0] in ('--clusters', '--cluster'):
         cl = clusters(d, least)
         if a[0] == '--cluster':
@@ -219,7 +245,7 @@ def main(a):
                 print('not in a cluster')
                 return
             for r, j in sorted(g, key=lambda t: -t[0]):
-                show(d, j, r, '*' if fs[j][0] in fin else '')
+                show(d, j, r, mark(fs[j][0]))
             return
         tot = sum(f[1] for f in fs)
         print('%d functions (%d bytes) in the index; %d clusters at %.2f hold %d functions, gain %d bytes (%.1f%%)' % (
@@ -227,16 +253,16 @@ def main(a):
             100 * sum(x for x, _ in cl) / tot))
         for gain, g in cl[:n or 20]:
             i = max((j for _, j in g), key=lambda j: fs[j][1])
-            print('gain %7d  %3d members %2d finished ' % (gain, len(g), sum(fs[j][0] in fin for _, j in g)), end='')
+            print('gain %7d  %3d members %2d finished ' % (gain, len(g), sum(bool(mark(fs[j][0])) for _, j in g)), end='')
             show(d, i)
         return
     if a[0] == '--order':
         rows = []
-        if fin:
+        if fin or far:
             for i, f in enumerate(fs):
-                if f[0] in fin or ('--main' in a and not f[0].startswith('main:')):
+                if mark(f[0]) or ('--main' in a and not f[0].startswith('main:')):
                     continue
-                r = max([r for r, j in d['near'][i] if fs[j][0] in fin], default=0)
+                r = max([r for r, j in d['near'][i] if mark(fs[j][0])], default=0)
                 if r:
                     rows.append((r * f[1], i, r))
         else:
@@ -259,11 +285,14 @@ def main(a):
     if i is None:
         sys.exit('%s is a library function, not in the index' % f.ref)
     print('%s %s, %d bytes%s' % (f.ref, f.demangled, f.size, '' if ref == f.ref else ', the same code as ' + ref))
-    l = [(r, j) for r, j in d['near'][i] if '--done-only' not in a or fs[j][0] in fin]
+    l = [(r, j) for r, j in d['near'][i] if '--done-only' not in a and '--text' not in a or mark(fs[j][0])]
     for r, j in l[:n or 5]:
-        show(d, j, r, '*' if fs[j][0] in fin else '')
+        show(d, j, r, mark(fs[j][0]))
     if not l:
-        print('  nothing similar')
+        print('  nothing similar' + (' is finished' if '--done-only' in a or '--text' in a else ''))
+    elif '--text' in a:
+        where, text = text_of(fs[l[0][1]][0], far.get(fs[l[0][1]][0]))
+        print('\n/* %s */\n%s' % (where, text) if text else 'its source was not found')
 
 
 if __name__ == '__main__':

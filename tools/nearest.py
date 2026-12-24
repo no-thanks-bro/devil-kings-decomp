@@ -8,7 +8,7 @@ Library, used by the tools that look something up:
   hint(x, image=None)   " - did you mean: ..." for a function that image.find() does not know ('' when nothing is near)
   function(x, image)    [(what to write, how it reads)] of the nearest functions
   word(x, scope='')     [(name, where)] of the nearest words: of a class and its bases first, if a scope is given
-  explain(text)         lines for the unknown names in the errors of the compiler
+  explain(text, src)    lines for the unknown names in the errors of the compiler
 """
 import collections
 import functools
@@ -30,6 +30,7 @@ except ImportError:
         return SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 LEAST = 0.55
+EXTRA = []                          # source files that count like headers: the one that did not compile
 WORD = re.compile(r'[A-Za-z_]\w{2,}')
 KEYWORDS = set('''auto bool break case catch char class const continue default define delete double else endif enum extern false float for friend goto
     ifdef ifndef include inline int long mutable namespace new operator private protected public register return short signed sizeof static
@@ -139,7 +140,7 @@ def hint(x, image=None, among=None):
 def source_words():
     """{word: header:line} of everything the headers name."""
     out = {}
-    for p in cppscan.headers():
+    for p in cppscan.headers() + EXTRA:
         if p.endswith('.inc'):
             continue
         t = cppscan.read(p)
@@ -173,7 +174,7 @@ def class_words(cls):
         if c in seen:
             continue
         seen.add(c)
-        for p in cppscan.headers():
+        for p in cppscan.headers() + EXTRA:
             if not re.search(r'\b%s\b' % re.escape(c), cppscan.read(p)):
                 continue
             for x in cppscan.items(p):
@@ -204,8 +205,11 @@ def word(x, scope='', n=3):
     return known + [(w, where) for _, w, where in sorted(rows)[:n - len(known)]]
 
 
-def explain(text, most=6):
-    """One line for each unknown name; the name itself stands there when it exists and only its header is not included."""
+def explain(text, src=None, most=6):
+    """One line for each unknown name; the name itself stands there when it exists and only its header is not included.
+    src: the file that was compiled."""
+    bad = set(re.findall(r"`(\w+)' undeclared", text))
+    EXTRA[:] = [src] if src and os.path.isfile(os.path.join(cppscan.ROOT, src)) else []
     out, seen = [], set()
     for line in text.split('\n'):
         m = FILE.search(line)
@@ -224,7 +228,7 @@ def explain(text, most=6):
         if scope and x in class_words(scope):               # it exists, the arguments are others
             out.append('%s::%s is declared in %s' % (scope, x, class_words(scope)[x]))
             continue
-        got = word(x, scope)
+        got = [g for g in word(x, scope) if g[0] not in bad]
         if scope:                                            # a function of the game that the class does not declare yet
             got += [g for g in function(scope + '::' + x) if split(g[0])[0] and split(g[0])[1] not in [w for w, _ in got]]
         if got:
