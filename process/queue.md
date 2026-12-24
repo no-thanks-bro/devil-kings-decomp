@@ -42,21 +42,20 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 
 | part | state | units (bytes) |
 | --- | --- | --- |
-| B2 | lane 8 | the 18 open functions of cOriginParts (16,032 bytes, parked): eight `CreateDmaPrimData...` are forms of one another; `decomp-wall` |
+| B2 | open | parked: `CreateDmaPrimData` (1,172 bytes, 72.9%), `PreparePrimMemory` (612, 96.1%), `CalcUsePrimMemorySizeTest` (260; matches only with `size++; size--;`) of cOriginParts; `decomp-wall`, together with other parked ones |
 | B3 | lane 12 (`decomp-wall`) | the four parked functions of cPartsMangager, cCloth, cInstanceParts (10,236 bytes) |
 | B9 | lane 11 | cPlWep, cPlMain (29,300) |
-| B10 | lane 6 | cPlCtrl, cPlSeq, cPlSub (16,900); size of cPlCtrl in the header is wrong (0x100, at least 0x104) |
+| B10 | open | parked: `addExpEnemy`, `addExpEvent` (cPlCtrl, 108 bytes each, the same register swap), `seqCallPlAtkVoiceChk` (cPlSeq, 500 bytes, 96.8%); `decomp-wall`, together with other parked ones |
 | B12 | open | parked: `HitCheckBlock_Poly` (AtariCtrl, 900 bytes, 97.3%), `Initialize` (cScroll, 1,804 bytes, 99.1%; its twin `InitializeTest` matches); `decomp-wall`, together with other parked ones |
 | B13 | waits for the answer about assembly helpers | `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv` |
 | B14 | open | the 4 parked functions of cEvent (`evtMove` 97%, `setEvtMot`, `evtSet`, `evtDataLoadInit`; 3,232 bytes); `decomp-wall`, together with other parked ones |
 | B15 | lane 1 | the rest: cSndSE, cSetEff, cSetGene, cWorldLight (14,504), `process/leads/cSndSE.md` |
 | B17 | lane 7: second half, behind `move_act` (`decomp-wall`) | cEmGroupInfo (31,700; the first half is complete), `process/leads/cEmGroupInfo.md` |
-| B18 | lane 2: second half | cCamera from `Set_SCD_FirstContact` (0x12eb28) on (15,600); parked: `set_motion_frame__7cCameraUs` |
-| B19 | open | cPl (41,600; two parts), after B9 |
+| B19 | lane 2: first half (`decomp-wall`) | cPl (41,600; two parts), after B9 |
 | B20 | lane 9: last third, from `em_r1_dm_kabe_down` on (`decomp-wall`) | cEmBase (65,700; two thirds are complete), `process/leads/cEmBase.md` |
-| B21 | lane 10: first part | cEmCtrl without `CreateEm` (37,000; two parts); `CreateEm` (38,000, one `switch`) alone, `decomp-wall` |
+| B21 | lane 10: first part of cEmCtrl without `CreateEm` (37,000; two parts); lane 8: `CreateEm` alone (38,000, one `switch`; `decomp-wall`) | cEmCtrl |
 
-| B22 | open | parked: `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck` (`process/leads/small_system.md`); `decomp-wall`, together with other parked ones |
+| B22 | open | parked: `set_motion_frame__7cCameraUs` (cCamera, 552 bytes, 57.9%, 162 forms tried), `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck` (`process/leads/small_system.md`); `decomp-wall`, together with other parked ones |
 
 What a part leaves behind: the header of each of its classes complete, with real names; its near-copies in other files (`tools/sisters.py`); three lines at most in `process/leads/<unit>.md`.
 ## Phase 3: everything that builds on the shared classes (open; begin when phase 2 has no open part, or a lane would stand still)
@@ -69,7 +68,7 @@ What a part leaves behind: the header of each of its classes complete, with real
 | C4 | cEffPar, cEffCom, cEffEmi, cEffLine (17,600) |
 | C5 | cEffEfm, cFilter (22,400) |
 | C7 | CockpitParts_Counter (31,100; two parts) |
-| C8 | CockpitParts_Event (18,900) |
+| C8 (lane 6) | CockpitParts_Event (18,900) |
 | C9 (lane 5) | CockpitParts_Info (17,800) |
 | C10 | CockpitParts_Map, CockpitParts_Pause (25,400) |
 | D1 | cEmWep, all cEmWepNNN, cEm25, cEm02 (16,300), after B20 |
