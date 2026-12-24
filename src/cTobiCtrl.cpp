@@ -1,0 +1,122 @@
+#include "cTobiCtrl.h"
+#include "caplib.h"
+#include "cEffSys.h"
+#include "cEmBase.h"
+#include "cEmCtrl.h"
+#include "cGame.h"
+#include "cTobiBase.h"
+#include "global.h"
+#include "include_asm.h"
+
+enum
+{
+    EMFLG_TEKI = 0xC0018, /* EMFLG_ENEMY, 0x10, EMFLG_EMPL, EMFLG_EMPL_2 */
+    ROOM_NO_DARK_ARROW = 10, /* here the burning arrows are dark */
+    TOBI_NO_CHANGE = 0
+};
+
+void cTobiCtrl::Initialize()
+{
+    for (u32 i = 0; i < TOBI_MAX; i++)
+        work[i].state = STATE_FREE;
+}
+
+void cTobiCtrl::Main()
+{
+}
+
+void cTobiCtrl::Release()
+{
+    for (u32 i = 0; i < TOBI_MAX; i++) {
+        if (work[i].tobi) {
+            EmCtrl.EmWepWorkDel(work[i].tobi);
+            work[i].tobi = NULL;
+        }
+    }
+}
+
+INCLUDE_ASM(tbMove__9cTobiCtrl);
+
+INCLUDE_ASM(Tobi_CheckWork__9cTobiCtrlP6cEnemy);
+
+void cTobiCtrl::Tobi_Cancel(int no)
+{
+    switch (work[no].tobi->getId()) {
+    case EM_ID_TAMA_TOP + 1:
+        effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, 0xFFF, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
+        break;
+    case EM_ID_TAMA_TOP + 3:
+        effect_sys.eff_del(0x157, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
+        break;
+    case EM_ID_TAMA_TOP + 22:
+        if (Game.get_roomNo() == ROOM_NO_DARK_ARROW)
+            effect_sys.eff_del(0x285, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
+        else
+            effect_sys.eff_del(0x287, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
+        break;
+    }
+    work[no].tobi->TB_del_eff();
+    work[no].tobi->owner = NULL;
+    EmCtrl.EmWepWorkDel(work[no].tobi);
+    work[no].tobi = NULL;
+    work[no].state = STATE_FREE;
+}
+
+INCLUDE_ASM(Tobi_Standby__9cTobiCtrl5eEmIdP6cEnemyUc);
+
+void cTobiCtrl::Tobi_Control(int no, MTX mat)
+{
+    if (!work[no].isMove) {
+        work[no].isMove = 1;
+        work[no].tobi->ShowSignal();
+    }
+}
+
+void cTobiCtrl::Tobi_Shot(u32 no, TOBI_ATTACK_DATA &data, VEC *target)
+{
+    if (!work[no].isMove)
+        work[no].isMove = 1;
+    if (work[no].tobi->state == cTobiBase::STATE_STANDBY) {
+        work[no].tobi->Shot_Init(data, target, NULL, 0);
+        work[no].state = STATE_SHOT;
+    }
+}
+
+void cTobiCtrl::Tobi_Shot2(u32 no, TOBI_ATTACK_DATA &data, cEnemy *em, u8 kind, VEC *target)
+{
+    if (!work[no].isMove) {
+        work[no].isMove = 1;
+        work[no].tobi->ShowSignal();
+    }
+    if (work[no].tobi->state == cTobiBase::STATE_STANDBY) {
+        work[no].tobi->Shot_Init(data, target, em, kind);
+        work[no].state = STATE_SHOT;
+    }
+}
+
+INCLUDE_ASM(Tobi_SetEmArray__9cTobiCtrl);
+
+INCLUDE_ASM(Tobi_ChangeData__9cTobiCtrlUiff);
+
+int cTobiCtrl::Tobi_Standby_None(eEmId id)
+{
+    for (int i = TOBI_ENEMY_TOP; i < TOBI_FRIEND_TOP; i++) {
+        if (work[i].state == STATE_FREE) {
+            EmCtrl.EmWepWorkFree();
+            work[i].tobi = dynamic_cast<cTobiBase *>(EmCtrl.CreateEmWepE(id));
+            if (!work[i].tobi)
+                return -1;
+            work[i].tobi->Init(NULL, 0xFF);
+            work[i].isMove = 0;
+            work[i].state = STATE_STANDBY;
+            return i;
+        }
+    }
+    return -1;
+}
+
+INCLUDE_ASM(__static_initialization_and_destruction_0$cTobiCtrl);
+
+INCLUDE_ASM(_GLOBAL_$I$D__muhon_prog_cTobiCtrl.cppBibaaa);
+
+INCLUDE_ASM(_GLOBAL_$D$D__muhon_prog_cTobiCtrl.cpp2qcaaa);

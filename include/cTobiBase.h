@@ -138,14 +138,14 @@ public:
     f32 maxDist;             /* 0x684: how far it gets */
     s16 timer;               /* 0x688 */
     s16 effTimer;            /* 0x68A */
-    s16 field_0x68c;         /* 0x68C ? */
-    u16 field_0x68e;         /* 0x68E ? */
+    s16 count;               /* 0x68C: frames, for a second purpose of the way it moves */
+    s16 ryuhaIdx;            /* 0x68E: cPl::useryuhaIdx of its owner */
     ATK_CK_WORK atk;         /* 0x690 */
     u8 field_0x6c8[0x8];     /* 0x6C8 */
-    VEC field_0x6d0;         /* 0x6D0 */
+    VEC move;                /* 0x6D0: for each frame, of one that flies in a curve */
     VEC targetPos;           /* 0x6E0 */
-    u8 field_0x6f0;          /* 0x6F0 */
-    u8 field_0x6f1;          /* 0x6F1 */
+    u8 moveStep;             /* 0x6F0: the step of its ..._move() */
+    u8 isHoming;             /* 0x6F1: it follows target, else it goes to targetPos */
     u8 moveKind;             /* 0x6F2: MOVE */
     u8 shotKind;             /* 0x6F3: GUESS: which effect it has */
     u8 field_0x6f4[0xC];     /* 0x6F4 */

@@ -3,12 +3,17 @@
 #include "caplib.h"
 #include "cEffSys.h"
 #include "cEmBase.h"
+#include "cEmCtrl.h"
 #include "cGame.h"
 #include "cPl.h"
 #include "cRoom.h"
+#include "cSndSE.h"
 #include "cTobiCtrl.h"
+#include "global.h"
 #include "include_asm.h"
 #include "libc.h"
+#include "sub.h"
+#include "YsClip.h"
 
 /* The numbers of what is shot, eEmId */
 enum
@@ -33,7 +38,21 @@ enum
     EFF_BIGARROW_TAME = 0x14C,
     EFF_BIGARROW_FULL = 0x18A,
     EFF_KUNAI_DARK = 0x285,
-    EFF_KUNAI = 0x287
+    EFF_KUNAI = 0x287,
+    EFF_IWA_SMOKE = 0x7,
+    EFF_BROKEN = 0x1E, /* it was struck down */
+    EFF_BAKUHATU_GROUND = 0x108,
+    EFF_BAKUHATU = 0x109,
+    EFF_IWA_BROKEN = 0x17C,
+    EFF_IWA_GROUND = 0x192,
+    EFF_IWA_WATER = 0x1AA /* GUESS */
+};
+
+/* The sounds */
+enum
+{
+    SE_BAKUHATU = 0xD2,
+    SE_IWA = 0xD4
 };
 
 void cTobiBase::Initialize()
@@ -64,8 +83,8 @@ void cTobiBase::Shot_Init(TOBI_ATTACK_DATA &data, MTX to, cEnemy *em, u8 kind)
         hasTarget = 0;
     }
     target = em;
-    field_0x6f1 = 0;
-    field_0x6f0 = 0;
+    isHoming = 0;
+    moveStep = 0;
 }
 
 int cTobiBase::Move()
@@ -228,7 +247,7 @@ void cTobiBase::TB_del_eff()
         effect_sys.eff_del(0x56, 0, partsMat(getPartsPtr(PARTS_ROOT)), NULL, 0);
         break;
     case EM_ID_TAMA_IWA:
-        if (!field_0x6f0)
+        if (!moveStep)
             effect_sys.eff_del(0x155, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_BIGARROW:
@@ -236,7 +255,7 @@ void cTobiBase::TB_del_eff()
         effect_sys.eff_del(0x18A, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_TOP + 11:
-        if (!field_0x6f0) {
+        if (!moveStep) {
             effect_sys.eff_del(0x14F, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
             effect_sys.eff_del(0x150, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         } else {
@@ -414,11 +433,58 @@ int cTobiBase::Tobi_AtkCk_Sub(f32 *start, f32 *end)
     return Attack_ck_tama(*this, owner, start, end, atk) != 0;
 }
 
-INCLUDE_ASM(Tobi_UpDown_AtkCk__9cTobiBasePfUs);
+int cTobiBase::Tobi_UpDown_AtkCk(f32 *height, u16 num)
+{
+    VEC offset;
+    VEC to;
 
-INCLUDE_ASM(Tobi_Pl07BigArrow_AtkCk__9cTobiBase);
+    for (u16 i = 0; i < num; i++) {
+        offset[0] = offset[2] = 0.0f;
+        offset[1] = height[i];
+        offset[3] = 1.0f;
+        sceVu0ApplyMatrix(to, worldMat[0][0], offset);
+        if (Tobi_AtkCk_Sub(to, to) == 1)
+            return 1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(Tobi_Pl07Lightning_AtkCk__9cTobiBase);
+int cTobiBase::Tobi_Pl07BigArrow_AtkCk()
+{
+    f32 depth[2] = {0.0f, 10.0f};
+    VEC offset;
+    VEC to;
+    VEC old;
+
+    for (u16 i = 0; i < 2; i++) {
+        offset[0] = offset[1] = 0.0f;
+        offset[2] = depth[i];
+        offset[3] = 1.0f;
+        sceVu0ApplyMatrix(old, get_oldWMat()[0], offset);
+        sceVu0ApplyMatrix(to, worldMat[0][0], offset);
+        if (Tobi_AtkCk_Sub(to, old) == 1)
+            return 1;
+    }
+    return 0;
+}
+
+int cTobiBase::Tobi_Pl07Lightning_AtkCk()
+{
+    VEC offset;
+    VEC to;
+    VEC old;
+
+    for (u16 i = 0; i < 2; i++) {
+        offset[0] = offset[2] = 0.0f;
+        offset[1] = atk.range * i + atk.range * 0.5f;
+        offset[3] = 1.0f;
+        sceVu0ApplyMatrix(old, get_oldWMat()[0], offset);
+        sceVu0ApplyMatrix(to, worldMat[0][0], offset);
+        if (Tobi_AtkCk_Sub(to, old) == 1)
+            return 1;
+    }
+    return 0;
+}
 
 int cTobiBase::Tobi_ScrCk(f32 *old)
 {
@@ -463,33 +529,460 @@ int cTobiBase::Tobi_EndCk(f32 *old)
     return 0;
 }
 
-INCLUDE_ASM(Parabola_move__9cTobiBase);
+int cTobiBase::Parabola_move()
+{
+    VEC old;
 
-INCLUDE_ASM(Straight_move__9cTobiBase);
+    copyVec(old, pos);
+    if (check_damage()) {
+        effect_sys.emi_set(EFF_BROKEN, (*partsMat(getPartsPtr(PARTS_ROOT)))[3], NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        TB_del_eff();
+        return 1;
+    }
+    capVu0AddVectorXYZ(pos, pos, move);
+    pos[1] += speedY;
+    ang[0] = -atan2f(speedY, speedXZ);
+    speedY -= gravity;
+    PartsWorldCalc();
+    if (Tobi_EndCk(old) == 1)
+        return 1;
+    return 0;
+}
 
-INCLUDE_ASM(Taiki_move__9cTobiBase);
+int cTobiBase::Straight_move()
+{
+    VEC old;
+
+    copyVec(old, pos);
+    if (check_damage()) {
+        effect_sys.emi_set(EFF_BROKEN, (*partsMat(getPartsPtr(PARTS_ROOT)))[3], NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        TB_del_eff();
+        return 1;
+    }
+    Tobi_move();
+    PartsWorldCalc();
+    if (Tobi_EndCk(old) == 1) {
+        TB_del_eff();
+        return 1;
+    }
+    return 0;
+}
+
+int cTobiBase::Taiki_move()
+{
+    Hide();
+    if (getId() == EM_ID_TAMA_TOP + 32) {
+        if (shotKind == 0) {
+            f32 height[4] = {0.0f, 12.0f, 24.0f, 36.0f};
+            Tobi_UpDown_AtkCk(height, 4);
+        } else {
+            Tobi_AtkCk();
+        }
+    } else {
+        Tobi_AtkCk();
+    }
+    PartsWorldCalc();
+    if (--timer <= 0) {
+        TB_del_eff();
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM(Iwa_move__9cTobiBase);
 
-INCLUDE_ASM(Pl07_bigarrow_move__9cTobiBase);
+int cTobiBase::Pl07_bigarrow_move()
+{
+    VEC old;
+
+    copyVec(old, pos);
+    switch (moveStep) {
+    case 0:
+        {
+            VEC to;
+            int isAim = 0;
+
+            copyVec(old, pos);
+            if (isHoming) {
+                if (target) {
+                    if (target->isEmDie() || (*target->getEmflg() & EMFLG_EVENT))
+                        target = NULL;
+                    if (target) {
+                        isAim = 1;
+                        copyVec(to, target->pos);
+                        to[1] += 5.0f;
+                    }
+                }
+            } else {
+                isAim = 1;
+                copyVec(to, targetPos);
+            }
+            if (isAim) {
+                VEC dir;
+                VEC from;
+                VEC at;
+
+                ang[1] = Adjust_theta(ang[1] + Adjust_theta(Adjust_theta(getWorldDirY2(pos, to)) - ang[1]) / 6.0f);
+                copyVec(from, pos);
+                copyVec(at, to);
+                dir[0] = -(at[1] - from[1]);
+                from[1] = at[1] = 0.0f;
+                dir[2] = capVu0LengthAB(from, at);
+                ang[0] = Adjust_theta(ang[0] + Adjust_theta(Adjust_theta(getWorldDirY(dir)) - ang[0]) / 12.0f);
+            }
+        }
+        Tobi_move();
+        motion.moveMotion();
+        PartsWorldCalc();
+        if (--timer <= 0 || Tobi_Pl07BigArrow_AtkCk() == 1 || Tobi_ScrCk(old) == 1) {
+            TB_del_eff();
+            timer = 10;
+            moveStep++;
+            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 30.0f, (cPl::CPL_ATK_TYPE)atk.type, 3, atk.hitNum);
+            atkRange = atk.range;
+            {
+                VEC effPos = {0.0f, 0.0f, 0.0f, 1.0f};
+                VEC effAng = {0.0f, 0.0f, 0.0f, 1.0f};
+                MTX rot;
+
+                sceVu0RotMatrixY(rot, unitMat, ang[1]);
+                sceVu0ApplyMatrix(effPos, rot[0], effPos);
+                capVu0AddVectorXYZ(effPos, pos, effPos);
+                effect_sys.emi_set(0x156, effPos, effAng, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            }
+            SndSE.seReq3D(EmCtrl.dmSeBankNo, 0x36, pos, 0, 0, 0, 0);
+        }
+        break;
+    case 1:
+        Hide();
+        Tobi_AtkCk();
+        PartsWorldCalc();
+        if (--timer <= 0) {
+            TB_del_eff();
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM(Pl07_lightning_move__9cTobiBase);
 
-INCLUDE_ASM(Homing_move__9cTobiBase);
+int cTobiBase::Homing_move()
+{
+    VEC to;
+    VEC old;
 
-INCLUDE_ASM(Kantsu_move__9cTobiBase);
+    copyVec(old, pos);
+    int isAim = 0;
+    if (isHoming) {
+        if (target) {
+            if (target->isEmDie() || !(*target->getEmflg() & EMFLG_ON_MAT_KEEP))
+                target = NULL;
+            if (target) {
+                isAim = 1;
+                copyVec(to, target->pos);
+                to[1] += 5.0f;
+            }
+        }
+    } else {
+        isAim = 1;
+        copyVec(to, targetPos);
+    }
+    if (isAim) {
+        VEC dir;
+        VEC from;
+        VEC at;
 
-INCLUDE_ASM(Drop_move__9cTobiBase);
+        ang[1] = Adjust_theta(ang[1] + Adjust_theta(Adjust_theta(getWorldDirY2(pos, to)) - ang[1]) / 6.0f);
+        copyVec(from, pos);
+        copyVec(at, to);
+        dir[0] = -(at[1] - from[1]);
+        from[1] = at[1] = 0.0f;
+        dir[2] = capVu0LengthAB(from, at);
+        ang[0] = Adjust_theta(ang[0] + Adjust_theta(Adjust_theta(getWorldDirY(dir)) - ang[0]) / 12.0f);
+    }
+    Tobi_move();
+    PartsWorldCalc();
+    return Tobi_EndCk(old) == 1;
+}
 
-INCLUDE_ASM(NinBomb_move__9cTobiBase);
+int cTobiBase::Kantsu_move()
+{
+    VEC old;
 
-INCLUDE_ASM(Bomb_line_move__9cTobiBase);
+    copyVec(old, pos);
+    Tobi_move();
+    PartsWorldCalc();
+    if (getId() == EM_ID_TAMA_TOP + 14) {
+        f32 height[2] = {2.0f, -2.0f};
+        Tobi_UpDown_AtkCk(height, 2);
+    } else {
+        Tobi_AtkCk();
+    }
+    if (Tobi_ScrCk(old) == 1) {
+        if (getId() == EM_ID_TAMA_TOP + 13) {
+            VEC effPos;
+            VEC effAng;
+
+            effAng[0] = 0.0f;
+            effAng[1] = ang[1];
+            effAng[2] = 0.0f;
+            effAng[3] = 1.0f;
+            for (u16 i = 0; i < 3; i++) {
+                copyVec(effPos, pos);
+                if (i != 0) {
+                    effPos[0] += (int)(GameRnd() % 50 - 25) / 10.0f * 10.0f;
+                    effPos[2] += (int)(GameRnd() % 50 - 25) / 10.0f * 10.0f;
+                }
+                effect_sys.emi_set(0x183, effPos, effAng, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            }
+        }
+        TB_del_eff();
+        return 1;
+    }
+    return 0;
+}
+
+int cTobiBase::Drop_move()
+{
+    VEC old;
+    VEC step = {0.0f, 0.0f, 0.0f, 1.0f};
+    MTX rot;
+    VEC now;
+
+    copyVec(old, pos);
+    switch (rno2) {
+    case 0:
+        pos[1] += syosoku;
+        if (pos[1] < targetPos[1]) {
+            pos[1] = targetPos[1];
+            syosoku = 0.0f;
+            rno2++;
+            count = 0;
+        } else {
+            syosoku -= 0.18f;
+        }
+        PartsWorldCalc();
+        break;
+    case 1:
+        if (ang[0] < -PI) {
+            ang[0] = -PI;
+            count = 0;
+            rno2++;
+        } else {
+            ang[0] -= 0.15f;
+        }
+        copyVec(now, pos);
+        step[2] = 2.01f;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixX(rot, rot, ang[0]);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(step, rot[0], step);
+        capVu0AddVectorXYZ(pos, pos, step);
+        PartsWorldCalc();
+        copyVec(pos, now);
+        break;
+    case 2:
+        if (count == 0)
+            copyMtx(getWMat2(), get_oldWMat());
+        if (count > 20)
+            rno2++;
+        count++;
+        break;
+    case 3:
+        if (alpha > 16) {
+            alpha -= 16;
+            break;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+int cTobiBase::NinBomb_move()
+{
+    VEC old;
+    VEC step = {0.0f, 0.0f, 0.0f, 1.0f};
+    MTX rot;
+    VEC now;
+
+    copyVec(old, pos);
+    switch (rno2) {
+    case 0:
+        pos[1] += syosoku;
+        if (pos[1] < targetPos[1]) {
+            pos[1] = targetPos[1];
+            syosoku = 0.0f;
+            rno2++;
+            count = 0;
+        } else {
+            syosoku -= 0.18f;
+        }
+        PartsWorldCalc();
+        break;
+    case 1:
+        if (ang[2] < -PI) {
+            ang[2] = -PI;
+            count = 0;
+            rno2++;
+        } else {
+            ang[0] -= 0.15f;
+        }
+        copyVec(now, pos);
+        step[0] = 0.1f;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0RotMatrixZ(rot, rot, ang[2]);
+        sceVu0ApplyMatrix(step, rot[0], step);
+        capVu0AddVectorXYZ(pos, pos, step);
+        PartsWorldCalc();
+        break;
+    case 2:
+        Bomb_line_move();
+        if (count > 40)
+            rno2++;
+        count++;
+        break;
+    case 3:
+        Bomb_atk(pos, atk.power, 20.0f, ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_HINOTAMA);
+        return 1;
+    }
+    return 0;
+}
+
+void cTobiBase::Bomb_line_move()
+{
+    MTX rot;
+    VEC axis;
+    VEC center;
+    MTX inv;
+    cParts *line = getPartsPtr(1);
+    cParts *oya = line->parent;
+
+    copyVec(axis, line->getWMat2()[0]);
+    Make_RotMat(rot, axis, unitVec, 0.01f);
+    f32 (*mat)[4] = line->getWMat2();
+    copyVec(center, mat[3]);
+    capVu0MulMatrix2(mat, rot, mat);
+    copyVec(mat[3], center);
+    sceVu0InversMatrix(inv, oya->getWMat2());
+    mat = line->getWMat2();
+    capVu0MulMatrix2(line->getLMat2(), inv, mat);
+    PartsWorldCalc();
+}
 
 INCLUDE_ASM(Taiho_move__9cTobiBase);
 
-INCLUDE_ASM(Xavi_move__9cTobiBase);
+int cTobiBase::Xavi_move()
+{
+    VEC old;
+    VEC center;
 
-INCLUDE_ASM(Xavi_move_sub__9cTobiBasePf);
+    copyVec(old, pos);
+    switch (moveStep) {
+    case 0:
+        Tobi_move();
+        if (Xavi_move_sub(old))
+            moveStep++;
+        /* fall through */
+    case 1:
+        motion.moveMotion();
+        PartsWorldCalc();
+        center[0] = center[2] = 0.0f;
+        center[1] = 5.0f;
+        center[3] = 1.0f;
+        sceVu0ApplyMatrix(center, worldMat[0][0], center);
+        if (Tobi_AtkCk_Sub(center, center) == 1) {
+            moveStep = 3;
+            timer = 30;
+            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 15.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitNum);
+            atkRange = atk.range;
+            effect_sys.emi_set(EFF_BAKUHATU_GROUND, getPartsPtr(PARTS_ROOT)->getWMat2()[3], NULL, NULL, this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        } else if (--timer <= 0) {
+            timer = 75;
+            count = 0;
+            effTimer = 0;
+            moveStep++;
+        }
+        break;
+    case 2:
+        motion.moveMotion();
+        ang[1] = Adjust_theta(ang[1] + 20.0f * (PI / 180.0f));
+        PartsWorldCalc();
+        center[0] = center[2] = 0.0f;
+        center[1] = 5.0f;
+        center[3] = 1.0f;
+        sceVu0ApplyMatrix(center, worldMat[0][0], center);
+        if (Tobi_AtkCk_Sub(center, center) == 1 || --timer <= 0) {
+            timer = 30;
+            moveStep++;
+            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 15.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitNum);
+            atkRange = atk.range;
+            effect_sys.emi_set(EFF_BAKUHATU_GROUND, getPartsPtr(PARTS_ROOT)->getWMat2()[3], NULL, NULL, this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_BAKUHATU, pos, 0, 0, 0, 0);
+        } else if (--count <= 0) {
+            dynamic_cast<cPl *>(owner)->plSeReq3D(ryuhaIdx + 2, 2, pos);
+            count = 55;
+        }
+        effTimer %= 6;
+        if (effTimer == 0)
+            effect_sys.emi_set(0x2BD, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effTimer++;
+        break;
+    case 3:
+        Hide();
+        center[0] = center[2] = 0.0f;
+        center[1] = 10.0f;
+        center[3] = 1.0f;
+        sceVu0ApplyMatrix(center, worldMat[0][0], center);
+        Tobi_AtkCk_Sub(center, center);
+        PartsWorldCalc();
+        if (--timer <= 0) {
+            TB_del_eff();
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+int cTobiBase::Xavi_move_sub(f32 *old)
+{
+    VEC now;
+    VEC point;
+    VEC from;
+    VEC to;
+    u32 hit;
+    int isWall = 0;
+
+    copyVec(from, old);
+    copyVec(to, pos);
+    from[1] += 5.0f;
+    to[1] += 5.0f;
+    cAD.HitCheck(hit, from, to, 0x1000, 0, 0, NULL, NULL);
+    if (hit) {
+        copyVec(now, old);
+        isWall = 1;
+    } else {
+        copyVec(now, pos);
+    }
+    copyVec(from, now);
+    copyVec(to, now);
+    from[1] += 50.0f;
+    to[1] -= 10000.0f;
+    u32 *poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_2, 0, 0, NULL, NULL);
+    if (hit) {
+        cAD.getKoten(poly, 0, point);
+        copyVec(pos, point);
+    } else {
+        now[1] = old[1];
+        copyVec(pos, now);
+    }
+    return isWall;
+}
 
 INCLUDE_ASM(Denjin_move__9cTobiBase);
 

@@ -21,9 +21,33 @@ enum
     TOBI_NONE = 0x7FFFFFFF /* in place of the number of something thrown */
 };
 
+/* Everything that is shot and thrown. */
 class cTobiCtrl
 {
 public:
+    enum
+    {
+        /* The places of the player, of the enemies and of the friends */
+        TOBI_PL_TOP = 0,
+        TOBI_ENEMY_TOP = 12,
+        TOBI_FRIEND_TOP = 25,
+        TOBI_MAX = 30
+    };
+    enum STATE
+    {
+        STATE_FREE,
+        STATE_STANDBY, /* its owner holds it */
+        STATE_SHOT
+    };
+    struct TOBI_WORK
+    {
+        u8 state;             /* 0x0: STATE */
+        u8 field_0x01;
+        u8 isMove;            /* 0x2: it is shown and moves */
+        u8 field_0x03;
+        cTobiBase *tobi;      /* 0x4 */
+    };
+
     void Initialize();
     void Main();
     void Release();
@@ -38,23 +62,8 @@ public:
     int Tobi_ChangeData(u32, f32, f32);
     int Tobi_Standby_None(eEmId);
 
-    u8 field_0x00;         /* 0x000 ? */
-    u8 field_0x01[0x1];    /* 0x001 */
-    u8 field_0x02;         /* 0x002 */
-    u8 field_0x03[0x1];    /* 0x003 */
-    cTobiBase *field_0x04; /* 0x004 */
-    u8 field_0x08;         /* 0x008 */
-    u8 field_0x09[0x3];    /* 0x009 */
-    u8 field_0x0c[80];     /* 0x00C ?: 10 of 0x8 bytes, int first in each */
-    u8 field_0x5c[0x4];    /* 0x05C */
-    u8 field_0x60;         /* 0x060 ? */
-    u8 field_0x61[0x1];    /* 0x061 */
-    u8 field_0x62;         /* 0x062 ? */
-    u8 field_0x63[0x1];    /* 0x063 */
-    int field_0x64;        /* 0x064 ? */
-    u8 field_0x68;         /* 0x068 ? */
-    u8 field_0x69[0x3];    /* 0x069 */
-    /* size 0x6C or more */
+    TOBI_WORK work[TOBI_MAX]; /* 0x00 */
+    /* size 0xF0 */
 };
 
 extern cTobiCtrl TobiCtrl; /* 0x618B10 */
