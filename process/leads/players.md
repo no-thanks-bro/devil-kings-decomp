@@ -47,6 +47,15 @@ cPlWep1600 is the weapon of 16 to 20: one file for ten modules.
 A second pattern: `cPl16.cpp` (attacks by the number of the motion, a table of frames in the function), `cPlWep1600.cpp` (one weapon for several players:
 tables of places on the stack, trails by player), `cEPl16.cpp` (the short form; it needs `cIdDrawManager.h` and `cScroll.h`).
 
+**Compiled and MATCH with only the class renamed** (`sisters.py` needs many minutes for these: copy the text, rename, one `try.py --all`):
+- `CreateWeapon` of 05: from cPl00 (12: near cPl16, a weapon more; 08: near cPl00, a flag more).
+- `r0_init` of 01 to 10, 12, 14, 15 and `Release` of all but 08: from cPl16.
+- `r1_lAttackBack` of 02 03 05 06 07 09 10 11 13 14 15: from cPl16 (with `PL_STATUS_L_ATTACK_BACK`).
+- `r1_lAttackJump` of 06 14: from cPl00. That of 05, 10, 12, 13 is neither the one of 00 nor of 16.
+- `r1_hAttackJump` of 10: from cPl00 with effect 0x405 in place of 0x301 (99.2%, only this number differs). Of 05: from cPl17 (89%) without `plStatus |= PL_STATUS_08` at the top and the
+  `PL_STATUS_SP_COMBO` at the end; `set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_H)` in case 3, `timer++` in case 5.
+- `r1_lAttack` of 13: cPl18 (76%), its effect hangs on `attackStep == 4` and on `FLOOR_WATER`.
+
 ## A step
 
 `cPl::r0_move()` calls the function of `rno1`; `rno2` is the place in it: `switch (rno2) { case 0: ...; rno2++ (or = 1); /* no break */ case 1: ... }`.
