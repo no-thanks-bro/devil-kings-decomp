@@ -27,7 +27,7 @@ parts F1, F2, F3 and F4 in four lanes.** Nothing is running.
 | --- | --- |
 | Compiler builds from the public collection `decompme/compilers` | allowed for *Resident Evil 4*; the same build is already in `tools/compilers/`. Nothing to download |
 | The changed copy of the compiler (`tools/late_loads.py`), said openly in `README.md` | **not answered yet**: until then the default profile is the unchanged compiler |
-| Small assembly helpers that the original programmers wrote themselves: main session decides | **not answered yet** |
+| Small assembly helpers that the original programmers wrote themselves | **ask once**, when the first one is needed (short, without jargon; go on with other parts meanwhile). The user has said they will say yes; after that yes the main session decides every further case and never asks again. Write the yes here |
 | Publishing on GitHub, every landing at once | allowed |
 
 ## Progress log (one line per checkpoint)
