@@ -38,8 +38,9 @@ struct EVCAM_DATA
 struct OFS_CAM_DATA
 {
     f32 dist;            /* 0x00 */
-    f32 field_0x04;      /* 0x04 */
-    u8 field_0x08[0x8];
+    f32 angX;            /* 0x04: GUESS: of the camera after turning behind the player */
+    f32 turnSpeedMax;    /* 0x08 */
+    f32 turnSpeedMin;    /* 0x0C: GUESS */
     f32 targetY;         /* 0x10: it looks at a place so much above the feet */
     f32 field_0x14;      /* 0x14 */
     f32 height;          /* 0x18: of the camera */
@@ -62,7 +63,8 @@ struct OFS_CAM_DATA
     f32 field_0x60;      /* 0x60 */
     f32 nearHeight;      /* 0x64 */
     f32 field_0x68;      /* 0x68 */
-    u16 field_0x6c;      /* 0x6C */
+    u16 waitTimeMax;     /* 0x6C: GUESS: for cCamera::waitTime */
+    u16 field_0x6e;      /* 0x6E */
 };
 
 class cCamera
@@ -73,6 +75,12 @@ public:
         MODE_NORMAL = 0,
         MODE_EVENT = 2,
         MODE_GATLING = 3
+    };
+    enum VIEW_KIND
+    {
+        VIEW_NORMAL = 0,
+        VIEW_FPS = 1,
+        VIEW_GATLING = 2
     };
     enum
     {
@@ -128,14 +136,14 @@ public:
 
     cCamera()
     {
-        reverseX = 0;
         reverseY = 0;
+        reverseX = 0;
     }
     virtual ~cCamera()
     {
         sceVu0UnitMatrix(worldScreen);
-        sceVu0UnitMatrix(field_0x170);
-        sceVu0UnitMatrix(field_0x560);
+        sceVu0UnitMatrix(worldClip);
+        sceVu0UnitMatrix(viewScreen);
         sceVu0UnitMatrix(worldView);
         sceVu0UnitMatrix(field_0x5e0);
         capVu0UnitVector(target);
@@ -146,8 +154,8 @@ public:
         capVu0UnitVector(startTarget);
         capVu0UnitVector(startAngle);
         capVu0UnitVector(goalAngle);
-        capVu0UnitVector(field_0x6f0);
-        capVu0UnitVector(field_0x700);
+        capVu0UnitVector(shakeTarget);
+        capVu0UnitVector(shakePos);
         capVu0UnitVector(up);
         capVu0UnitVector(view);
         capVu0UnitVector(upBase);
@@ -225,23 +233,23 @@ public:
     void calc_rot();
     void set_view_mat();
     void update();
-    void checkOverPos(f32 &value, f32, f32);
+    void checkOverPos(f32 &value, f32 add, f32 limit);
     void Set_ViewPosition();
     void Set_Pl_to_Cam();
-    void SetFloatCompound(f32 &value, f32, f32, f32, f32);
-    void SetVectorCompound(VEC &value, f32 *, f32 *, f32, f32);
-    int CheckShogai(f32 *, f32 *);
-    int CheckSeeThrough(f32 *, f32 *);
+    void SetFloatCompound(f32 &value, f32 a, f32 b, f32 rateA, f32 rateB);
+    void SetVectorCompound(VEC &value, f32 *a, f32 *b, f32 rateA, f32 rateB);
+    int CheckShogai(f32 *from, f32 *to);
+    int CheckSeeThrough(f32 *from, f32 *to);
     void Set_CameraPosition();
-    f32 setCameraYpos(f32 *);
-    int HitCheckPoints(f32 *, f32 *, f32 *);
-    int HitCheckCeiling(f32 *, f32 *);
-    int HitCheckWall(f32 *, f32 *, f32 *);
-    int HitCheckFloor(f32 *, f32 *);
-    int HitCheckCameraPosKabe(f32 *, f32 *);
+    f32 setCameraYpos(f32 *place);
+    int HitCheckPoints(f32 *from, f32 *to, f32 *out);
+    int HitCheckCeiling(f32 *place, f32 *out);
+    int HitCheckWall(f32 *from, f32 *to, f32 *out);
+    int HitCheckFloor(f32 *place, f32 *out);
+    int HitCheckCameraPosKabe(f32 *place, f32 *out);
     void Start_Shake_Camera();
-    void SetCamPos_view_ang(f32 *, f32 *, f32);
-    int CheckViewVolumeXZ(f32 *center, f32 radius, f32 farDist, f32 nearDist);
+    void SetCamPos_view_ang(f32 *cameraTarget, f32 *cameraAngle, f32 cameraDist);
+    int CheckViewVolumeXZ(f32 *center, f32 radius, f32 nearDist, f32 addAngle);
     int CheckViewVolumeXZEm(f32 *pos, f32 size, u8 kind);
     f32 *get_pos() { return pos; }
     f32 *get_target() { return target; }
@@ -261,7 +269,7 @@ public:
     int evNum;                          /* 0x018: without the last one, which is only the goal */
     int evStop;                         /* 0x01C */
     int evPlaying;                      /* 0x020 */
-    u8 field_0x024[0x4];
+    int koyuuNo;                        /* 0x024: GUESS: row of koyuuCamFlgs, always 0 */
     EVCAM_DATA *evData;                 /* 0x028 */
     u8 field_0x02c[0x4];
     EVCAM_DATA evNow;                   /* 0x030 */
@@ -275,7 +283,7 @@ public:
     VEC saveEvOfs;                      /* 0x120 */
 
     MTX worldScreen;                    /* 0x130: from the world to the screen */
-    MTX field_0x170;                    /* 0x170 */
+    MTX worldClip;                      /* 0x170: GUESS: the same with the screen from -1 to 1 */
     f32 field_0x1b0;                    /* 0x1B0 */
     f32 field_0x1b4;                    /* 0x1B4 */
     f32 field_0x1b8;                    /* 0x1B8 */
@@ -293,9 +301,9 @@ public:
     int isFixed;                        /* 0x1E8: a ride moves it, not the player */
     int isBackRot;                      /* 0x1EC: the button that turns it behind the player */
     int reqBackRot;                     /* 0x1F0: the same without the button */
-    f32 field_0x1f4;                    /* 0x1F4 */
-    f32 field_0x1f8;                    /* 0x1F8 */
-    int field_0x1fc;                    /* 0x1FC */
+    f32 freeTurn;                       /* 0x1F4: what the right stick adds, in degrees */
+    f32 freeUp;                         /* 0x1F8: the same for the height */
+    int isFree;                         /* 0x1FC: the right stick moves it */
     int reverseY;                       /* 0x200: GUESS: the options set both the same */
     int reverseX;                       /* 0x204 */
     EV_CAMERA_WORK seqWork[SEQ_WORK_MAX]; /* 0x208 */
@@ -312,7 +320,7 @@ public:
     u8 field_0x464[0x14];
     int reqPlCamera;                    /* 0x478: GUESS: plCameraReq() when the ryuha ends */
     u8 reqShake;                        /* 0x47C */
-    u8 field_0x47d;                     /* 0x47D */
+    u8 isShogai;                        /* 0x47D: CheckShogai() found something between it and the player */
     u8 field_0x47e[0x32];
 
     /* the ride of a super combo (SCD) */
@@ -339,7 +347,7 @@ public:
     int field_0x554;                    /* 0x554 */
     u8 field_0x558[0x8];
 
-    MTX field_0x560;                    /* 0x560 */
+    MTX viewScreen;                     /* 0x560: from the camera to the screen */
     MTX worldView;                      /* 0x5A0: from the world to the camera */
     MTX field_0x5e0;                    /* 0x5E0 */
     VEC target;                         /* 0x620: where it looks */
@@ -363,26 +371,20 @@ public:
     u8 field_0x6e4[0xC];
 
     /* shaking it */
-    VEC field_0x6f0;                    /* 0x6F0 */
-    VEC field_0x700;                    /* 0x700 */
-    int field_0x710;                    /* 0x710 */
-    int field_0x714;                    /* 0x714 */
-    int field_0x718;                    /* 0x718 */
-    f32 field_0x71c;                    /* 0x71C */
-    f32 field_0x720;                    /* 0x720 */
-    f32 field_0x724;                    /* 0x724 */
-    f32 field_0x728;                    /* 0x728 */
-    f32 field_0x72c;                    /* 0x72C */
-    f32 field_0x730;                    /* 0x730 */
-    f32 field_0x734;                    /* 0x734 */
-    f32 field_0x738;                    /* 0x738 */
-    f32 field_0x73c;                    /* 0x73C */
-    int field_0x740;                    /* 0x740 */
-    int field_0x744;                    /* 0x744 */
-    int field_0x748;                    /* 0x748 */
+    VEC shakeTarget;                    /* 0x6F0: without the shaking */
+    VEC shakePos;                       /* 0x700 */
+    int shakeSignY;                     /* 0x710: 1 = to the other side */
+    int shakeSignX;                     /* 0x714 */
+    int shakeSignZ;                     /* 0x718 */
+    f32 shakeAmp[3];                    /* 0x71C: how far */
+    f32 shakeOfs[3];                    /* 0x728: where it is now */
+    f32 shakeRate[3];                   /* 0x734: shakeAmp gets smaller with every change of the side */
+    int shakeCountY;                    /* 0x740: frames on one side */
+    int shakeCountX;                    /* 0x744 */
+    int shakeCountZ;                    /* 0x748 */
     int explKind;                       /* 0x74C */
-    int field_0x750;                    /* 0x750 */
-    f32 field_0x754;                    /* 0x754 */
+    int shakeReverse;                   /* 0x750: every second one begins to the other side */
+    f32 shakeEnd;                       /* 0x754: it ends when shakeAmp is smaller */
     u8 field_0x758[0x8];
     VEC field_0x760;                    /* 0x760 */
     f32 explPower;                      /* 0x770: of KIND_SHAKE */
@@ -404,11 +406,11 @@ public:
     u8 saveStep;                        /* 0x7E8 */
     u8 saveExplStep;                    /* 0x7E9 */
     u8 field_0x7ea;                     /* 0x7EA */
-    u16 field_0x7ec;                    /* 0x7EC */
-    u16 field_0x7ee;                    /* 0x7EE */
+    s16 waitTime;                       /* 0x7EC: GUESS: for how long the player has been standing */
+    s16 sideTime;                       /* 0x7EE: GUESS: for how long he has been looking to the side */
     u8 field_0x7f0;                     /* 0x7F0 */
-    f32 field_0x7f4;                    /* 0x7F4 */
-    f32 field_0x7f8;                    /* 0x7F8 */
+    f32 ahead;                          /* 0x7F4: it looks at a place so much in front of the player */
+    f32 turnSpeed;                      /* 0x7F8 */
     u8 field_0x7fc[0x4];
     void *motion;                       /* 0x800 */
     u16 motionFrameNum;                 /* 0x804 */
@@ -417,9 +419,9 @@ public:
     int moveTime;                       /* 0x80C: GUESS: for how long the player has been moving */
     int field_0x810;                    /* 0x810 */
     int field_0x814;                    /* 0x814 */
-    int field_0x818;                    /* 0x818 */
+    int isTurned;                       /* 0x818: the turn behind the player is over */
     f32 field_0x81c;                    /* 0x81C */
-    int field_0x820;                    /* 0x820 */
+    int isTurning;                      /* 0x820 */
     int isEvPl;                         /* 0x824: the ride stays with the player */
     u8 field_0x828[0x8];
     VEC field_0x830;                    /* 0x830 */
@@ -427,12 +429,12 @@ public:
     VEC field_0x850;                    /* 0x850 */
     VEC gatlingStart;                   /* 0x860 */
     int field_0x870;                    /* 0x870 */
-    f32 field_0x874;                    /* 0x874 */
+    f32 heightRate;                     /* 0x874: how much of its height it keeps in a frame */
     f32 field_0x878;                    /* 0x878 */
     u8 field_0x87c[0x14];
     VEC evOfs;                          /* 0x890: added to every place of a ride */
     VEC evTargetOfs;                    /* 0x8A0: KIND_TRACE: added to the place of the player */
-    int field_0x8b0;                    /* 0x8B0 */
+    int viewKind;                       /* 0x8B0: VIEW_KIND */
     int field_0x8b4;                    /* 0x8B4 */
     int field_0x8b8;                    /* 0x8B8 */
     /* 0x8BC: virtual table */
