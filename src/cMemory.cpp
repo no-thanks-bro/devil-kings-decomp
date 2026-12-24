@@ -2,9 +2,10 @@
 #include "cMemory.h"
 #include "cDebug.h"
 #include "cEffSys.h"
+#include "cObj.h"
+#include "cEmCtrl.h"
 #include "cselib.h"
 #include "himem.h"
-#include "include_asm.h"
 #include "libc.h"
 
 #define ALIGN(x, a) (((u32)(x) + ((a) - 1)) & ~((a) - 1))
@@ -53,7 +54,19 @@ cMemory::~cMemory()
 {
 }
 
-INCLUDE_ASM(initMemory__7cMemory);
+void cMemory::initMemory()
+{
+    work[HEAP_DEFAULT].start = work[HEAP_DEFAULT].now = (u8 *)(DEFAULT_HEAP_END - stack_size);
+    work[HEAP_DEFAULT].size = DEFAULT_HEAP_SIZE;
+    work[HEAP_DEFAULT].list.next = work[HEAP_DEFAULT].list.prev = 0;
+    sceHiMemInit(work[HEAP_DEFAULT].start, work[HEAP_DEFAULT].size);
+    work[HEAP_FIXED].start = work[HEAP_FIXED].now = work[HEAP_DEFAULT].start - FIXED_HEAP_SIZE;
+    work[HEAP_FIXED].size = FIXED_HEAP_SIZE;
+    work[HEAP_FIXED].list.next = work[HEAP_FIXED].list.prev = 0;
+    memset(work[HEAP_FIXED].start, 0, work[HEAP_FIXED].size);
+    setupUserHeapAllExceptFixedArea();
+    initialized = 1;
+}
 
 void *cMemory::allocHeap(u32 size, HEAP_KIND kind, u32 no, int align, const char *file, int line)
 {
