@@ -5,33 +5,80 @@
 #include "cEffEsp.h"
 #include "vec.h"
 
-class cEFF_COM;
+struct EMI_DATA;
+struct EMI_HEAD;
 class cObj;
 
+/* Many small pieces around the camera, in one packet: sparks, rain. */
 class cEFF_PAR : public cEFF_ESP
 {
 public:
-    struct tagFIRE_WK
+    /* moveType */
+    enum
     {
-        u8 field_0x00[0xC]; /* 0x000 */
-        f32 field_0x0c;      /* 0x00C ? */
-        u8 field_0x10[0xC];  /* 0x010 */
-        f32 field_0x1c;      /* 0x01C ? */
-        u8 field_0x20[0x18]; /* 0x020 */
-        f32 field_0x38;      /* 0x038 ? */
-        f32 field_0x3c;      /* 0x03C ? */
-        u8 field_0x40;       /* 0x040 ? */
-        u8 field_0x41;       /* 0x041 ? */
-        u8 field_0x42[0x2];  /* 0x042 */
-        s16 field_0x44;      /* 0x044 ? */
-        u8 field_0x46;       /* 0x046 ? */
-        u8 field_0x47[0x1];  /* 0x047 */
-        /* size 0x48 or more */
+        MOVE_FIRE_FLOOR = 0xF8,  /* as the common one, FLOOR_Y above the ground */
+        MOVE_FIRE_WORLD = 0xFB,  /* a spark stays where it is when the camera moves */
+        MOVE_FIRE_POINT = 0xFC,  /* the same, one point for each spark */
+        MOVE_AME3 = 0xFD,
+        MOVE_AME2 = 0xFE,
+        MOVE_AME = 0xFF
+    };
+    enum
+    {
+        FIRE_GROUP_MAX = 9,
+        FIRE_PIECE_MAX = 8,
+        FIRE_LAYER_MAX = 2,
+        AME_GROUP_MAX = 24,
+        AME_PIECE_MAX = 2,
+        AME_LAYER_MAX = 5,
+        SPLASH_MAX = 15
+    };
+    /* parFlag */
+    enum
+    {
+        PAR_READY = 0x1,
+        PAR_ONCE = 0x2   /* GUESS: a piece that leaves the picture does not come back */
+    };
+    /* tagFIRE_WK::flag and tagAME_WK::flag */
+    enum
+    {
+        PIECE_SHOW = 0x1,     /* it was outside of the picture once: a new one does not appear in the middle of it */
+        PIECE_USE = 0x4,
+        PIECE_FADED_IN = 0x20 /* alphaMax is reached */
     };
 
-    cEFF_PAR *parSet(u32, u16, u16, u8);
-    void parDel(u32, u32, cObj *, s8);
-    void parDisp(u8, u32, u32);
+    /* A spark. */
+    struct tagFIRE_WK
+    {
+        VEC color;           /* 0x00 */
+        VEC colorMul;        /* 0x10 */
+        f32 spd[3];          /* 0x20 */
+        f32 pos[3];          /* 0x2C */
+        f32 alphaMax;        /* 0x38: where the fading in ends */
+        f32 alphaMulOut;     /* 0x3C: colorMul for the alpha when fadeInTime is over */
+        u8 flag;             /* 0x40 */
+        u8 patNo;            /* 0x41 */
+        u8 field_0x42[0x2];  /* 0x42 */
+        s16 patTimer;        /* 0x44 */
+        u8 fadeInTime;       /* 0x46 */
+        u8 field_0x47[0x9];  /* 0x47 */
+        /* size 0x50 */
+    };
+
+    /* A drop of rain. */
+    struct tagAME_WK
+    {
+        VEC pos;             /* 0x00 */
+        f32 spd[3];          /* 0x10 */
+        s16 startPos[3];     /* 0x1C */
+        u8 flag;             /* 0x22 */
+        u8 field_0x23[0xD];  /* 0x23 */
+        /* size 0x30 */
+    };
+
+    cEFF_PAR *parSet(u32 no, u16 coreFlg, u16 kind, u8 group);
+    void parDel(u32 no, u32 kind, cObj *obj, s8 time);
+    void parDisp(u8 on, u32 no, u32 kind);
     int move();
     int par_animation(tagFIRE_WK *);
     void fire_move(cEFF_PAR *);
@@ -51,70 +98,34 @@ public:
     virtual ~cEFF_PAR() {}
 
     u8 field_0x1f0[0x4];   /* 0x1F0 */
-    u8 field_0x1f4;        /* 0x1F4 */
+    u8 parFlag;            /* 0x1F4 */
     u8 field_0x1f5[0x3];   /* 0x1F5 */
-    cEFF_PAR *prev; /* 0x1F8 */
-    cEFF_PAR *next; /* 0x1FC */
-    int field_0x200;       /* 0x200 ? */
-    int field_0x204;       /* 0x204 ? */
+    cEFF_PAR *prev;        /* 0x1F8 */
+    cEFF_PAR *next;        /* 0x1FC */
+    EMI_HEAD *head;        /* 0x200 */
+    EMI_DATA *headData;    /* 0x204: the first one of head */
     u8 field_0x208[0x8];   /* 0x208 */
-    VEC field_0x210;       /* 0x210 ? */
-    f32 field_0x220;       /* 0x220 */
-    f32 field_0x224;       /* 0x224 */
-    f32 field_0x228;       /* 0x228 */
-    s16 field_0x22c;       /* 0x22C */
-    s16 field_0x22e;       /* 0x22E */
-    s16 field_0x230;       /* 0x230 ? */
-    u8 field_0x232;        /* 0x232 */
-    u8 field_0x233[0x1];   /* 0x233 */
-    f32 field_0x234;       /* 0x234 ? */
-    f32 field_0x238;       /* 0x238 ? */
-    f32 field_0x23c;       /* 0x23C */
-    f32 field_0x240;       /* 0x240 */
-    f32 field_0x244;       /* 0x244 */
-    u8 field_0x248[0x8];   /* 0x248 */
-    u8 field_0x250;        /* 0x250 */
-    u8 field_0x251;        /* 0x251 ? */
-    u8 field_0x252[0x7E];  /* 0x252 */
-    f32 field_0x2d0;       /* 0x2D0 ? */
-    f32 field_0x2d4;       /* 0x2D4 ? */
-    f32 field_0x2d8;       /* 0x2D8 ? */
-    f32 field_0x2dc;       /* 0x2DC */
-    f32 field_0x2e0;       /* 0x2E0 */
-    f32 field_0x2e4;       /* 0x2E4 */
-    u8 field_0x2e8[0x8];   /* 0x2E8 */
-    u8 field_0x2f0;        /* 0x2F0 ? */
-    u8 field_0x2f1;        /* 0x2F1 ? */
-    u8 field_0x2f2[0x12];  /* 0x2F2 */
-    f32 field_0x304;       /* 0x304 ? */
-    u8 field_0x308[0x8];   /* 0x308 */
-    f32 field_0x310;       /* 0x310 */
-    f32 field_0x314;       /* 0x314 */
-    f32 field_0x318;       /* 0x318 */
-    s16 field_0x31c;       /* 0x31C */
-    s16 field_0x31e;       /* 0x31E */
-    s16 field_0x320;       /* 0x320 */
-    u8 field_0x322[11280]; /* 0x322 ?: 47 of 0xf0 bytes, u8 first in each */
-    u8 field_0x2f32[0x1E]; /* 0x2F32 */
-    VEC field_0x2f50;      /* 0x2F50 ? */
-    int field_0x2f60;      /* 0x2F60 ? */
-    int field_0x2f64;      /* 0x2F64 ? */
-    int field_0x2f68;      /* 0x2F68 ? */
-    int field_0x2f6c;      /* 0x2F6C */
-    f32 field_0x2f70;      /* 0x2F70 */
-    int field_0x2f74;      /* 0x2F74 */
-    int field_0x2f78;      /* 0x2F78 */
-    int field_0x2f7c;      /* 0x2F7C */
-    int field_0x2f80;      /* 0x2F80 ? */
-    u16 field_0x2f84;      /* 0x2F84 */
-    u16 field_0x2f86;      /* 0x2F86 */
-    f32 field_0x2f88;      /* 0x2F88 */
+    union
+    {
+        tagFIRE_WK fire[FIRE_GROUP_MAX][FIRE_PIECE_MAX][FIRE_LAYER_MAX];
+        tagAME_WK ame[AME_GROUP_MAX][AME_PIECE_MAX][AME_LAYER_MAX];
+    } wk;                  /* 0x210 */
+    MTX camMat;            /* 0x2F10: where the camera is, and its angle around the height */
+    VEC camPos;            /* 0x2F50: under the camera when the effect began */
+    int field_0x2f60[3];   /* 0x2F60 */
+    int timer;             /* 0x2F6C: frames since the beginning */
+    f32 timerF;            /* 0x2F70: the same */
+    int groupNum;          /* 0x2F74: so many of wk are used */
+    int pieceNum;          /* 0x2F78 */
+    int layerNum;          /* 0x2F7C */
+    int field_0x2f80;      /* 0x2F80 */
+    u16 withCamera;        /* 0x2F84: the pieces go with the camera */
+    u16 fixHeight;         /* 0x2F86: baseHeight is used */
+    f32 baseHeight;        /* 0x2F88: of the pieces, in place of the height of the camera */
     u8 field_0x2f8c[0x4];  /* 0x2F8C */
-    VEC field_0x2f90;      /* 0x2F90 ? */
-    VEC field_0x2fa0[14];  /* 0x2FA0 ? */
-    int field_0x3080;      /* 0x3080 */
-    int field_0x3084[14];  /* 0x3084 ? */
-    int field_0x30bc;      /* 0x30BC */
+    VEC splashPos[SPLASH_MAX];  /* 0x2F90: the last places where a drop fell on the ground */
+    u32 splashAttr[SPLASH_MAX]; /* 0x3080: what ground it is */
+    int splashNo;          /* 0x30BC: the next one */
     /* size 0x30C0 */
 };
 
