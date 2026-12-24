@@ -10,7 +10,7 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 
 | part | state | after | what |
 | --- | --- | --- | --- |
-| F6 | lane 2 | - | the rest of the headers |
+| F8 | lane 3 | - | `r00a.rel`: every function and the data are written, the file is 4 bytes short (48,913 / 48,917, from 0xB97D on, in the list of its own relocations); the same for `cPl15`, `cEPl15` later; `decomp-wall` |
 | F7 | open | B19 | pilot: one `cPl` module with its `cEPl` sister |
 
 ### Part F6: the rest of the headers
@@ -31,7 +31,6 @@ Then `process/playbook.md` §3 and §4.
 
 | part | state | what | agent |
 | --- | --- | --- | --- |
-| R10 | lane 6 | cPadWarning (5 functions wait in `process/parked/cPadWarning/all.cpp`, two not written), cBootPadCheck (`process/leads/cBootPadCheck.md`), cLogo | worker |
 
 ### Rooms: how
 Read `process/leads/rooms.md`; `src/modules/r012.cpp` is the pattern, `src/RoomBase.cpp` the base. A room is complete with its data as soon as every inline function of its headers is
@@ -46,19 +45,19 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B3 | lane 12 | cPartsMangager, cInstanceParts, cYarare, cCloth (19,900) |
 | B7 | lane 5 | cIdStrManager, cMsgManager (23,000) |
 | B9 | lane 11 | cPlWep, cPlMain (29,300) |
-| B10 | open | cPlCtrl, cPlSeq, cPlSub (16,900) |
+| B10 | open | cPlCtrl, cPlSeq, cPlSub (16,900); size of cPlCtrl in the header is wrong (0x100, at least 0x104) |
 | B11 | lane 10 | the 12 open functions of cScrSet (13,076 bytes; 11 drafts in `process/parked/cScrSet/`, mostly tried once; `scrSetModel_DataOld` not drafted) |
 | B12 | lane 4 | scroll, AtariCtrl (22,800) |
 | B13 | lane 1 | the rest: cRoom.cpp, cScenario.cpp, 15 functions of `main` (`process/leads/main_system.md`); parked: `get_ryuhaNo__5cGameUc`; wait for the answer about assembly helpers: `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv` |
-| B14 | open | cEvent (20,600) |
+| B14 | lane 6 | cEvent (20,600) |
 | B15 | open | cSoundManager, cSndSE, cVoice, cSetEff, cSetGene, cWorldLight, cLight (15,400) |
 | B17 | lane 7: the rest of the first half (`move_act_wait` to `move_act`, 9,000 bytes; parked: `setNaviMapEffect`, `move_wait`); open: second half (behind `move_act`) | cEmGroupInfo (31,700), `process/leads/cEmGroupInfo.md` |
-| B18 | open | cCamera (30,300; two parts) |
+| B18 | lane 2: first half | cCamera (30,300; two parts); size in the header is wrong (0x7E0, at least 0x8C0) |
 | B19 | open | cPl (41,600; two parts), after B9 |
 | B20 | lane 9: first third | cEmBase (65,700; three parts) |
 | B21 | open | cEmCtrl without `CreateEm` (37,000; two parts); `CreateEm` (38,000, one `switch`) alone, `decomp-wall` |
 
-| B22 | open | left of the system files: `otw` and `DrawOt`, `MappingT32` (parked), `Trans`, `DebTrans`, `TransId`, `move`; after B13. `process/leads/small_system.md` |
+| B22 | lane 3 | left of the system files: `otw` and `DrawOt`, `MappingT32` (parked), `Trans`, `DebTrans`, `TransId`, `move`; after B13. `process/leads/small_system.md` |
 
 What a part leaves behind: the header of each of its classes complete, with real names; its near-copies in other files (`tools/sisters.py`); three lines at most in `process/leads/<unit>.md`.
 ## Phase 3: everything that builds on the shared classes (open; begin when phase 2 has no open part, or a lane would stand still)
@@ -80,7 +79,7 @@ What a part leaves behind: the header of each of its classes complete, with real
 | D7 | cTobiBase, cTobiCtrl (36,400; two parts) |
 | P1 | the pilot F7 (cPl00, cEPl00), then one player with his weapons and his cEPl module per part, sisters one after the other: 16 17 19 20; 09 15; 05; 10 18 13; the others |
 | M1 | cMissionAccomplishment, then cRoomResult (sisters; 57,000; four parts) |
-| M2 | cStageSelect (38,700) · M3: cWeaponSelect (35,800) · M4: cMemoryCard (26,600) · M5: cPlayerSelect (24,300) · M6: cGallery (25,200) · M7: cOption, cTitle (19,100) |
+| M2 | cStageSelect (38,700) · M3: cWeaponSelect (35,800) · M4: cMemoryCard (26,600) · M5: cPlayerSelect (24,300) · M6: cGallery (25,200) · M7: cOption (10,900) |
 | G1 | sub, sub_draw, sub_floor (20,600) · G2: sub_vram (16,100) · G3: dbLog, dbTest, cDebug, cDLLManager, cCaptureManager, cComboRewardCtrl, cComboRewardItemBox, Damage, cBlockRoot, _model |
 
 At the very end: the forced places (`FAKE`) and the parked functions once more, `INCLUDE_DATA` out everywhere, one brace style over all files.
