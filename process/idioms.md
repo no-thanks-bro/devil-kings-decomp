@@ -454,3 +454,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] `xori; andi; bnez` over the whole body -> `bool off = !(flag & BIT); if (!off)`, no early return (classFADE::trans).
 - [referent] the address of a global is moved out of an inner loop in ours (`lui` in front, `addiu` inside), the game makes it in place: the loop was a few instructions longer before the pass `loop`.
   Look for code that stood twice and was merged later: `if (a) { if (b) x = 1; else x = 0; } else { x = 0; }` in place of `if (a && b) ... else ...` (scrMdlTagSet).
+- [code] an outer loop without the `.p2align 3` nop at its label, ours has one -> it was a `goto` loop (`next: ... p = next; if (p) goto next;`), marked FAKE (cEmGroupInfo::move_act_wait).
+- [flow] a loop over `g->info[k]` counts down (`bgez`), ours compares addresses -> take the owner by reference in the block, `GROUP &g = *hozon[j].group;` (cEmGroupInfo::move_act).
+- [order] the stores behind an `if/else` stand too early or too late -> they are written at the end of both branches and the compiler joined them (cEmGroupInfo::move_act_wait).

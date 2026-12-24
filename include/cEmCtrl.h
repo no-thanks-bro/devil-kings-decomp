@@ -257,19 +257,19 @@ public:
     u32 devilModeNum;         /* 0xD94: how many enemies are in devil mode */
     int devilModeWait;        /* 0xD98: frames until the next one may */
     int field_0xd9c;                     /* 0xD9C */
-    int field_0xda0;                     /* 0xDA0 */
+    int nameEmDieNum;                    /* 0xDA0: how many enemies with a name are beaten */
     int field_0xda4;                     /* 0xDA4 */
     int field_0xda8;                     /* 0xDA8 ? */
     int field_0xdac;                     /* 0xDAC */
-    int field_0xdb0;                     /* 0xDB0 */
+    int bossDieNum;                      /* 0xDB0: how many leaders of the enemies are beaten */
     int field_0xdb4;                     /* 0xDB4 */
     int field_0xdb8;                     /* 0xDB8 */
     u32 comboItemNum;                    /* 0xDBC: how often there was an item for 400 blows */
     u16 field_0xdc0;                     /* 0xDC0 */
     u16 field_0xdc2;                     /* 0xDC2 */
-    s16 field_0xdc4;                     /* 0xDC4 ? */
+    s16 dmEmTime;                        /* 0xDC4: GUESS: so long dmEmId is remembered */
     u8 field_0xdc6[0x2];                 /* 0xDC6 */
-    int field_0xdc8;                     /* 0xDC8 */
+    u32 dmEmId;                          /* 0xDC8: GUESS: the EM_INFO::emId of the enemy that was hit last, -1 = none */
     f32 camFadeDist;          /* 0xDCC: nearer to the camera enemies become transparent */
     int field_0xdd0;                     /* 0xDD0 */
     SET_YARARE field_0xdd4;              /* 0xDD4 */
@@ -341,6 +341,9 @@ public:
 };
 
 extern cEmCtrl EmCtrl;
+
+/* The eEmId of a character of one of the 14 armies. */
+#define ARMY_EM_ID(army, no) (22 + (army) * 42 + (no))
 
 /* A weapon of a character. */
 struct PL_WEP_DATA

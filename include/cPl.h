@@ -299,7 +299,7 @@ public:
     virtual void plCk() {}
     int get_jntNo(CPL_JNT_TBL no) { return jntNo[no]; }
     int get_defaultWepNum() { return defaultWepNum; }
-    cObj **get_pPlWep() { return &field_0xc84; }
+    cObj **get_pPlWep() { return wep; }
     void resetAttackStep()
     {
         attackStep = 0;
@@ -588,16 +588,7 @@ public:
     f32 field_0xc78;               /* 0xC78 */
     f32 field_0xc7c;               /* 0xC7C */
     int field_0xc80;               /* 0xC80 ? */
-    cObj *field_0xc84;             /* 0xC84 */
-    cObj *field_0xc88;             /* 0xC88 */
-    cObj *field_0xc8c;             /* 0xC8C */
-    cObj *field_0xc90;             /* 0xC90 */
-    cObj *field_0xc94;             /* 0xC94 */
-    cObj *field_0xc98;             /* 0xC98 */
-    cObj *field_0xc9c;             /* 0xC9C */
-    cObj *field_0xca0;             /* 0xCA0 */
-    cObj *field_0xca4;             /* 0xCA4 */
-    void *field_0xca8;             /* 0xCA8 ? */
+    cObj *wep[10];                 /* 0xC84: the weapons it holds */
     u8 ryuhaNo[RYUHA_MAX];         /* 0xCAC: the two styles it can use, RYUHA_NONE = none */
     s8 ryuhaSel;                   /* 0xCAE: which of them is chosen */
     u8 ryuhaNum;                   /* 0xCAF */

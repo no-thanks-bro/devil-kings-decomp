@@ -14,6 +14,53 @@ public:
         last = 0;
         num = 0;
     }
+    T *getLast()
+    {
+        if (!first)
+            return 0;
+        return last;
+    }
+    void add(T *obj)
+    {
+        if (!first) {
+            first = obj;
+            last = obj;
+            obj->prev = 0;
+            obj->next = 0;
+        } else {
+            last->next = obj;
+            obj->prev = last;
+            obj->next = 0;
+            last = obj;
+        }
+        num++;
+    }
+    void del(T *obj)
+    {
+        if (first) {
+            if (obj == first) {
+                first = obj->next;
+                if (first) {
+                    first->prev = 0;
+                    if (!first->next)
+                        last = first;
+                } else {
+                    last = 0;
+                }
+            } else {
+                T *before = obj->prev;
+
+                before->next = obj->next;
+                if (!before->next)
+                    last = before;
+                else
+                    obj->next->prev = before;
+            }
+            obj->next = 0;
+            obj->prev = 0;
+            num--;
+        }
+    }
 
     T *first; /* 0x0 */
     T *last;  /* 0x4 */

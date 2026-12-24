@@ -70,7 +70,7 @@ cEm35,cEmBase,0x8a0,yes,45,hand: operator new
 cEmBar,,0x8,no,20,at least
 cEmBase,cEnemyHuman,0x870,no,283,"below 0x870, the first member of a derived class"
 cEmCtrl,,0x1824,no,267,at least
-cEmGroupInfo,,0x99c,yes,352,ends with its virtual table
+cEmGroupInfo,,0x9a0,yes,352,hand: operator new
 cEmKey,,,no,7,
 cEmName,,0x4,no,11,at least
 cEmOrigin,cObj,0x360,no,4,at least

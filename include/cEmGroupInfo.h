@@ -11,6 +11,9 @@
 class cEmWep;
 class cEnemyHuman;
 
+/* The place of a member in its group, seen from the leader. */
+extern f32 EmGroupSetType[4][5][2]; /* 0x2AC8F8: x and z */
+
 /* A unit as the file of the stage describes it. */
 struct _EM_UNIT_DATA
 {
@@ -18,7 +21,8 @@ struct _EM_UNIT_DATA
     u8 field_0x04[0x2];
     u16 groupNum;          /* 0x06: how many groups it has */
     s16 side;              /* 0x08: UNIT_SIDE */
-    u8 field_0x0a[0x6];
+    u8 field_0x0a[0x2];
+    u8 turnUnit[4];        /* 0x0C: units + 1 that can come over to the other side when its leader is beaten */
     int dieTime;           /* 0x10: seconds in the file, then frames; -1 = no limit */
     u8 field_0x14[0x38];
 };
@@ -36,7 +40,9 @@ public:
         EM_INFO_NO_DEL = 0x80,     /* its model stays in memory */
         EM_INFO_GONE = 0x100,      /* dead, and no longer drawn */
         EM_INFO_EVENT = 0x400,     /* GUESS: an event waits for it */
+        EM_INFO_NO_LAST_MSG = 0x200, /* GUESS: it says nothing when it is beaten */
         EM_INFO_EVENT_WAIT = 0x800, /* GUESS */
+        EM_INFO_ANGRY = 0x1000,    /* its men already fight harder because it was beaten */
         EM_INFO_NO_DIE_MSG = 0x2000 /* nothing is said when this friend is beaten */
     };
     /* One enemy or friend; it stays when its model is not in memory. */
@@ -54,9 +60,11 @@ public:
         u8 field_0x1e;         /* 0x1E */
         u8 field_0x1f;         /* 0x1F */
         u8 unitBoss;           /* 0x20: the unit is beaten with it */
-        u8 field_0x21[0x2];
+        u8 noMsg;              /* 0x21: bit 0: it says nothing (set_NotCallMsg) */
+        u8 talkNo;             /* 0x22: which of its ten lines comes next */
         s8 atkTblNo;           /* 0x23: which list of attacks it uses */
-        u8 field_0x24[4];
+        u8 talkCount;          /* 0x24: how often it has said all of them */
+        u8 field_0x25[3];
         int initHp;            /* 0x28 */
         int hp;                /* 0x2C */
         u32 emId;              /* 0x30: its own number in the room */
@@ -138,6 +146,10 @@ public:
         GROUP_POS_FREE = 2,       /* each member has its own place */
         GROUP_NO_DISP = 0x40,     /* it does not come up */
         GROUP_REMOVE = 0x80,      /* it goes out of the battle */
+        GROUP_SET = 0x20,         /* its models were made once */
+        GROUP_KEEP = 0x200,       /* GUESS: its models stay */
+        GROUP_BATTLE_MSG = 0x400, /* its leader has spoken to the player */
+        GROUP_LIFE_MSG = 0x800,   /* and again with a third of its life left */
         GROUP_LEFT = 0x2000,      /* GUESS: is no longer needed in this battle */
         GROUP_FORCE = 0x4000,     /* it comes even when there are too many */
         GROUP_GENE = 0x8000       /* it comes from a place where groups are made */
@@ -150,8 +162,8 @@ public:
         s8 leaderNo;           /* 0x12: which member leads it now */
         s8 state;              /* 0x13: GROUP_STATE */
         u8 groupId;            /* 0x14: which soldiers it has (Group_id_tbl) */
-        u8 field_0x15;
-        u8 timer;              /* 0x16 */
+        u8 firstTalk;          /* 0x15: how many of the two first lines its leader has said */
+        s8 timer;              /* 0x16: so long its models stay in any case */
         u8 field_0x17;
         u16 flag;              /* 0x18: GROUP_FLAG */
         s16 formation;         /* 0x1A: EmGroupSetType */
@@ -159,7 +171,7 @@ public:
         u32 unitNo;            /* 0x20: -1 = no unit */
         int blockNo;           /* 0x24: the square it is in + 1, 0 = none */
         f32 angle;             /* 0x28 */
-        u8 field_0x2c[4];
+        f32 camDist;           /* 0x2C */
         UNIT_WORK *unit;       /* 0x30 */
         EM_GROUP_INFO *next;   /* 0x34 */
         EM_GROUP_INFO *prev;   /* 0x38 */
@@ -222,6 +234,8 @@ public:
     void evtEmWorkReset_Unique_em_id(u32 emId);
     void move_act();
     void enemyRndSet(u32 num);
+    int enemyGeneWarp(EM_GROUP_INFO *group);
+    void enemyDraw(EM_INFO *info);
     void noDelDispOff(EM_INFO *info);
     void noDelDispOn(EM_INFO *info, f32 *pos, f32 *ang);
     void delAct(EM_GROUP_INFO *group);
@@ -236,6 +250,9 @@ public:
     void DelEmGroupInfo_act_wait(EM_GROUP_INFO *group);
     void Group_warp_Group(EM_GROUP_INFO *group, f32 *pos);
     int Set_MaviUnit(u32 unitNo, u8 on);
+    int ckMikataBusyou(int nameId);
+    int ckTekiBusyou(int nameId);
+    int ckNameTekiBusyou(int nameId);
     void setArray(EM_GROUP_INFO *group, int blockNo);
     void delArray(EM_GROUP_INFO *group, int blockNo);
     EM_INFO *getEmGroup_Unique_em_id(u32 emId);
@@ -291,7 +308,7 @@ public:
     int geneHozonNo;     /* 0x734: the next one to look at */
     CLIP_BLOCK clipBlock[CLIP_BLOCK_MAX]; /* 0x738: sorted by distance */
     int clipBlockNum;    /* 0x864 */
-    int enemyRndSetOn;   /* 0x868: move_act calls enemyRndSet from time to time */
+    int enemyRndSetOff;  /* 0x868: move_act does not call enemyRndSet from time to time */
     int groupNum;        /* 0x86C */
     int groupUseNum;     /* 0x870 */
     EM_GROUP_INFO *group; /* 0x874 */
@@ -306,7 +323,7 @@ public:
     UNIT_WORK *unitWork; /* 0x898 */
     u8 field_0x89c[0x4];
     UNIT_WORK geneUnit;  /* 0x8A0: of the groups that belong to no unit */
-    int field_0x940;     /* 0x940 */
+    u32 soldierMsgNo;    /* 0x940: 0 to 7: who says that a leader was beaten */
     int emNum;           /* 0x944: how many have a model or will get one */
     int workId;          /* 0x948: the last cEnemy::workId given out */
     int unitNum;         /* 0x94C */
@@ -314,7 +331,7 @@ public:
     u16 msgNo[4];        /* 0x982: GUESS: which of three messages comes next */
     int feverTime;       /* 0x98C */
     int feverCount;      /* 0x990: GUESS */
-    int field_0x994;     /* 0x994 */
+    int geneWarpTime;    /* 0x994: until enemyGeneWarp */
     /* 0x998: virtual table */
 };
 

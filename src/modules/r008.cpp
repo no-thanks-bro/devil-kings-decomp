@@ -286,7 +286,7 @@ void cEv008_GT_OP_00::Event_End()
     pEmGroupInfo->unitDispSet(19, 1);
     Scenario->call_SingunKaisi();
     Flg_on(Sys.roomFlag, r008::FLAG_SINGUN_WAIT);
-    pEmGroupInfo->enemyRndSetOn = 0;
+    pEmGroupInfo->enemyRndSetOff = 0;
 }
 
 void cEv008_GT_OP_00::Event_FinalEnd()
@@ -517,7 +517,7 @@ void r008::r_Initialize()
     set_StMsg(202, -1);
     set_StMsg(203, -1);
     door_init();
-    pEmGroupInfo->enemyRndSetOn = 1;
+    pEmGroupInfo->enemyRndSetOff = 1;
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 0);
 }
 

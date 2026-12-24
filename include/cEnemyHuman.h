@@ -25,10 +25,12 @@ enum EMBASE_FLG
     EMBASEFLG_HAJIKI = 0x400,       /* GUESS: it turns the blow away */
     EMBASEFLG_GROUND = 0x800,       /* it stands on the ground */
     EMBASEFLG_NO_PUSH = 0x1000,     /* GUESS: it does not push others when it is hit */
+    EMBASEFLG_NO_DEL = 0x2000,      /* GUESS: its model stays in this frame */
     EMBASEFLG_PL_OKKAKE = 0x4000,   /* it runs after the player, however far away */
     EMBASEFLG_YARARE = 0x8000,      /* GUESS: it was set up, blows can hit it */
     EMBASEFLG_STAY = 0x10000,       /* GUESS: it does not go for a target, but to its own place */
     EMBASEFLG_ROOT = 0x20000,       /* on the way along the points of the stage */
+    EMBASEFLG_GENE = 0x40000,       /* its group comes from a place where groups are made */
     EMBASEFLG_RELEASED = 0x80000,
     EMBASEFLG_EVENT_ROOT = 0x100000, /* it follows the way of its unit */
     EMBASEFLG_DIE_SOON = 0x200000,  /* when it dies it is gone at once */
