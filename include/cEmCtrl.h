@@ -362,6 +362,21 @@ public:
 
 extern cEmCtrl EmCtrl;
 
+/* The files of one character. */
+struct EM_LOAD_DATA
+{
+    u32 mdbNo; /* 0x00: its model */
+    u8 field_0x04[0x8];
+};
+
+/* The soldiers of a group. */
+struct GROUP_ID_TBL
+{
+    u8 field_0x00;
+    u8 emNum; /* 0x01 */
+    u8 field_0x02[0xA];
+};
+
 extern u8 Pl00_wep_data_tbl[0x108]; /* 0x2A9030 ? */
 extern u8 Pl01_wep_data_tbl[0x2A0]; /* 0x2A9138 ? */
 extern u8 Pl02_wep_data_tbl[0x120]; /* 0x2A93D8 ? */
@@ -386,13 +401,13 @@ extern u8 Pl20_wep_data_tbl[0x18]; /* 0x2AA230 ? */
 extern int Pl_wep_data_tbl[22]; /* 0x2AA248 ? */
 extern u8 EmPlWepSlctTbl[0x190]; /* 0x2AA2A0 ? */
 extern u8 EmPlRyuhaSelTbl[0xD0]; /* 0x2AA430 ? */
-extern u8 Em_load_data_tbl[0x1B90]; /* 0x2AA500 ? */
+extern EM_LOAD_DATA Em_load_data_tbl[14][42]; /* 0x2AA500 ? */
 extern u8 Fever_damage_rate_tbl[0x30]; /* 0x2AC090 ? */
 extern u8 EmWepTbl[0x8]; /* 0x2AC0C0 ? */
 extern u8 em_alpha_add_dist[0x90]; /* 0x2AC0C8 ? */
 extern u8 noload_epl_wep_tex_heap_obj_ofs[0x28]; /* 0x2AC158 ? */
 extern u8 g_emDrawMaxTbl[0x50]; /* 0x2AC180 ? */
-extern u8 Group_id_tbl[0x450]; /* 0x2AC1D0 ? */
+extern GROUP_ID_TBL Group_id_tbl[92]; /* 0x2AC1D0 ? */
 extern u8 pl00MikataIdTbl[0x28]; /* 0x2AC620 ? */
 extern u8 pl01MikataIdTbl[0x28]; /* 0x2AC648 ? */
 extern u8 pl02MikataIdTbl[0x28]; /* 0x2AC670 ? */

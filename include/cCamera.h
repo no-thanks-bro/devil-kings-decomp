@@ -8,6 +8,7 @@ class cCamera
 {
 public:
     int IsEvCamPlaying();
+    int CheckViewVolumeXZEm(f32 *pos, f32 size, u8 kind);
     void ReqEventCamera(u8 *data);
     void InterpolationDefaultCamera(int time);
     void ResetCameraPosByFastForwarding(int time);

@@ -23,6 +23,8 @@ enum PL_FLAG
     PLFLG_UMA = 0x80 /* GUESS: sits on a horse */
 };
 
+struct EMPL_ACTION;
+
 /* The player. */
 class cPl : public cEnemyHuman
 {
@@ -34,6 +36,8 @@ public:
 
     virtual ~cPl();
     void plCameraReq(u32 no, u8 kind);
+    void setNowAct(u32 no, EMPL_ACTION **tbl);
+    void plRevival();
     void addComboCounter(u32 num, u32 kind, u32 basaraUp);
     u32 get_addComboCounter();
     void hpAddDarkWepHit(int add);
@@ -46,6 +50,10 @@ public:
     u8 field_0x1528[0x10];
     u32 emDieCounter;   /* 0x1538: how many enemies the player has beaten */
     u32 preEmDieCounter; /* 0x153C: the same in the last frame */
+    u8 field_0x1540[0x146];
+    s8 atkTblNo;        /* 0x1686: which list of attacks it uses */
+    u8 field_0x1687[0x5];
+    EMPL_ACTION **atkTbl[4]; /* 0x168C: GUESS: how many there are */
 };
 
 #endif

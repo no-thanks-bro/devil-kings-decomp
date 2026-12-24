@@ -526,19 +526,19 @@ void r00b::down_ArmyGauge()
 
     for (u32 i = 0; i < rootMoveNum; i++) {
         if (rootMove[i].unitNo >= UNIT_KIBA_A && rootMove[i].unitNo < UNIT_KIBA_A + KIBA_NUM && rootMove[i].unit) {
-            if (rootMove[i].groupFlag != allGroups[rootMove[i].unit->groupNum - 1]) {
+            if (rootMove[i].groupFlag != allGroups[rootMove[i].unit->data.groupNum - 1]) {
                 end = 0;
                 if (rootMove[i].state != cEmGroupInfo::UNIT_ARRIVED) {
                     if (rootMove[i].group->flag & cEmGroupInfo::GROUP_BEATEN) {
                         pEmGroupInfo->setNaviMapEffect(rootMove[i].unitNo, 0xff);
-                        list = rootMove[i].unit->begin;
-                        size = rootMove[i].unit->end - rootMove[i].unit->begin;
+                        list = rootMove[i].unit->group.begin();
+                        size = rootMove[i].unit->group.end() - rootMove[i].unit->group.begin();
                         for (j = 0; j < size; j++) {
                             group = list[j];
                             if (!(group->flag & cEmGroupInfo::GROUP_BEATEN))
                                 group->flag |= cEmGroupInfo::GROUP_BEATEN;
                         }
-                        rootMove[i].groupFlag = allGroups[rootMove[i].unit->groupNum - 1];
+                        rootMove[i].groupFlag = allGroups[rootMove[i].unit->data.groupNum - 1];
                     }
                 } else {
                     if (!kibaArrived[i]) {
@@ -546,8 +546,8 @@ void r00b::down_ArmyGauge()
                         pEmGroupInfo->unitNaviMapDispSet(rootMove[i].unitNo, 0, 1);
                         kibaArrived[i] = 1;
                     }
-                    list = rootMove[i].unit->begin;
-                    size = rootMove[i].unit->end - rootMove[i].unit->begin;
+                    list = rootMove[i].unit->group.begin();
+                    size = rootMove[i].unit->group.end() - rootMove[i].unit->group.begin();
                     for (j = 0; j < size; j++) {
                         if (!(rootMove[i].groupFlag & groupBit[j])) {
                             group = list[j];

@@ -112,6 +112,13 @@ template <class T> inline void fill(T *first, T *last, const T &value)
         *first = value;
 }
 
+template <class T> inline T *fill_n(T *first, u32 n, const T &value)
+{
+    for (; n > 0; --n, ++first)
+        *first = value;
+    return first;
+}
+
 template <class T> inline T *uninitialized_fill_n(T *first, u32 n, const T &value)
 {
     T *cur = first;
@@ -231,7 +238,20 @@ protected:
         _M_finish = f;
         _M_end_of_storage._M_data = e;
     }
-    void _M_insert_overflow(T *position, const T &x, const _IsPODType &, size_type n, bool atend = false)
+    /* Numbers and pointers. */
+    void _M_insert_overflow(T *position, const T &x, const __true_type &, size_type n, bool atend = false)
+    {
+        const size_type old_size = size();
+        const size_type len = old_size + max(old_size, n);
+        T *new_start = _M_end_of_storage.allocate(len);
+        T *new_finish = __uninitialized_copy(_M_start, position, new_start, __true_type());
+        new_finish = fill_n(new_finish, n, x);
+        if (!atend)
+            new_finish = __uninitialized_copy(position, _M_finish, new_finish, __true_type());
+        _M_clear();
+        _M_set(new_start, new_finish, new_start + len);
+    }
+    void _M_insert_overflow(T *position, const T &x, const __false_type &, size_type n, bool atend = false)
     {
         const size_type old_size = size();
         const size_type len = old_size + max(old_size, n);

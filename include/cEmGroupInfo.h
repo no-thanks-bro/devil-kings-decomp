@@ -1,11 +1,27 @@
 #ifndef CEMGROUPINFO_H
 #define CEMGROUPINFO_H
 
+#include "cBlock.h"
+#include "cListCtrl.h"
 #include "cSetGene.h"
 #include "types.h"
 #include "vec.h"
+#include "vector.h"
 
+class cEmWep;
 class cEnemyHuman;
+
+/* A unit as the file of the stage describes it. */
+struct _EM_UNIT_DATA
+{
+    int unitNo;            /* 0x00 */
+    u8 field_0x04[0x2];
+    u16 groupNum;          /* 0x06: how many groups it has */
+    s16 side;              /* 0x08: UNIT_SIDE */
+    u8 field_0x0a[0x6];
+    int dieTime;           /* 0x10: seconds in the file, then frames; -1 = no limit */
+    u8 field_0x14[0x38];
+};
 
 /* All groups of enemies and friends of a room, and the units (armies) they belong to. */
 class cEmGroupInfo
@@ -15,6 +31,9 @@ public:
     {
         EM_INFO_ACTIVE = 1,
         EM_INFO_DEAD = 2,
+        EM_INFO_PL = 0x10,         /* one of the characters that the player can be too (cPl) */
+        EM_INFO_BOSS = 0x40,       /* the leader of its unit */
+        EM_INFO_NO_DEL = 0x80,     /* its model stays in memory */
         EM_INFO_GONE = 0x100,      /* dead, and no longer drawn */
         EM_INFO_EVENT = 0x400,     /* GUESS: an event waits for it */
         EM_INFO_EVENT_WAIT = 0x800, /* GUESS */
@@ -24,16 +43,26 @@ public:
     struct EM_INFO
     {
         VEC pos;               /* 0x00 */
-        u8 field_0x10[4];
+        int id;                /* 0x10: eEmId */
         u16 flag;              /* 0x14: EM_INFO_FLAG */
-        s16 field_0x16;        /* 0x16 */
-        u8 field_0x18[0xB];
+        s16 nameId;            /* 0x16: -1 = a soldier without a name */
+        u8 itemTblNo;          /* 0x18 */
+        u8 field_0x19;
+        s16 basaraUpTime;      /* 0x1A */
+        u8 field_0x1c;
+        u8 priority;           /* 0x1D */
+        u8 field_0x1e;         /* 0x1E */
+        u8 field_0x1f;         /* 0x1F */
+        u8 unitBoss;           /* 0x20: the unit is beaten with it */
+        u8 field_0x21[0x2];
         s8 atkTblNo;           /* 0x23: which list of attacks it uses */
         u8 field_0x24[4];
         int initHp;            /* 0x28 */
         int hp;                /* 0x2C */
         u32 emId;              /* 0x30: its own number in the room */
-        u8 field_0x34[0xC];
+        f32 angle;             /* 0x34 */
+        u8 field_0x38[0x4];
+        u32 offFrame;          /* 0x3C: GUESS: when its model was taken away */
         cEnemyHuman *em;       /* 0x40: NULL when it has no model */
     };
     enum UNIT_STATE
@@ -42,52 +71,173 @@ public:
         UNIT_ARRIVED = 2,
         UNIT_STOPPED = 3 /* GUESS */
     };
+    enum UNIT_SIDE
+    {
+        SIDE_ENEMY = 0,
+        SIDE_FRIEND = 1
+    };
+    enum UNIT_FLAG
+    {
+        UNIT_LORD = 1,     /* the lord of the enemies leads it */
+        UNIT_DIE_TIMER = 2 /* dieTime runs */
+    };
+    enum NAVI_EFFECT
+    {
+        NAVI_EFFECT_OFF = 0,
+        NAVI_EFFECT_1 = 1,
+        NAVI_EFFECT_2 = 2,
+        NAVI_EFFECT_SHORT = 5, /* off after three seconds */
+        NAVI_EFFECT_NONE = 0xFF
+    };
+    enum
+    {
+        UNIT_MAX = 50,
+        NAME_MAX = 50,      /* the characters with a name (nameId) */
+        GENE_HOZON_MAX = 200,
+        CLIP_BLOCK_MAX = 25,
+        MOVE_UNIT_MAX = 20,
+        EM_NUM_MAX = 52,    /* so many have a model at once */
+        BLOCK_NUM = 60      /* squares of the stage in one direction */
+    };
     enum GROUP_STATE
     {
-        GROUP_ACT = 2, /* its models are in memory */
+        GROUP_WAIT = 0,     /* the camera does not see it */
+        GROUP_ACT_WAIT = 1, /* its models are being made */
+        GROUP_ACT = 2,      /* its models are in memory */
+        GROUP_DELETED = 3,  /* its models have just been taken away */
         GROUP_DIE = 4
     };
     struct EM_GROUP_INFO;
+    struct EM_UNIT_MOVE;
     struct UNIT_WORK
     {
-        u8 field_0x00[0x10];
+        VEC pos;               /* 0x00 */
         u8 rootState;          /* 0x10: UNIT_STATE */
-        u8 field_0x11;         /* 0x11 */
-        u8 field_0x12[0xC];
-        u8 flag;               /* 0x1E: bit 0: GUESS: its members look for a target in every block */
-        u8 field_0x1f[0x1F];
-        u16 groupNum;          /* 0x3E */
-        u8 field_0x40[0x44];
-        EM_GROUP_INFO **begin; /* 0x84 */
-        EM_GROUP_INFO **end;   /* 0x88 */
-        u8 field_0x8c[0x14];
+        u8 naviDisp;           /* 0x11: it is on the map */
+        u8 naviDispOld;        /* 0x12 */
+        u8 field_0x13;         /* 0x13 */
+        u16 flag;              /* 0x14: UNIT_FLAG */
+        u8 bossDead;           /* 0x16 */
+        u8 field_0x17;
+        s16 field_0x18;        /* 0x18 */
+        u8 field_0x1a[0x2];
+        u8 naviEffect;         /* 0x1C: NAVI_EFFECT */
+        u8 naviEffectOld;      /* 0x1D */
+        u8 targetFlag;         /* 0x1E: bit 0: GUESS: its members look for a target in every block */
+        u8 naviEffectIndex;    /* 0x1F */
+        int naviEffectTime;    /* 0x20 */
+        int kyoukouTime;       /* 0x24: so long it fights harder */
+        f32 okRange;           /* 0x28: so near is at the goal */
+        u8 field_0x2c[0xC];
+        _EM_UNIT_DATA data;    /* 0x38 */
+        vector<EM_GROUP_INFO *> group; /* 0x84 */
     };
     enum GROUP_FLAG
     {
         GROUP_BEATEN = 1,
-        GROUP_LEFT = 0x2000 /* GUESS: is no longer needed in this battle */
+        GROUP_POS_FREE = 2,       /* each member has its own place */
+        GROUP_NO_DISP = 0x40,     /* it does not come up */
+        GROUP_REMOVE = 0x80,      /* it goes out of the battle */
+        GROUP_LEFT = 0x2000,      /* GUESS: is no longer needed in this battle */
+        GROUP_FORCE = 0x4000,     /* it comes even when there are too many */
+        GROUP_GENE = 0x8000       /* it comes from a place where groups are made */
     };
     struct EM_GROUP_INFO
     {
         VEC pos;               /* 0x00 */
         u8 infoNum;            /* 0x10 */
-        u8 field_0x11;
-        u8 leaderNo;           /* 0x12: which member leads it now */
+        u8 liveNum;            /* 0x11 */
+        s8 leaderNo;           /* 0x12: which member leads it now */
         s8 state;              /* 0x13: GROUP_STATE */
-        u8 field_0x14[4];
+        u8 groupId;            /* 0x14: which soldiers it has (Group_id_tbl) */
+        u8 field_0x15;
+        u8 timer;              /* 0x16 */
+        u8 field_0x17;
         u16 flag;              /* 0x18: GROUP_FLAG */
-        u8 field_0x1a[0xE];
+        s16 formation;         /* 0x1A: EmGroupSetType */
+        u32 emflg;             /* 0x1C: EM_FLAG of its members */
+        u32 unitNo;            /* 0x20: -1 = no unit */
+        int blockNo;           /* 0x24: the square it is in + 1, 0 = none */
         f32 angle;             /* 0x28 */
         u8 field_0x2c[4];
         UNIT_WORK *unit;       /* 0x30 */
-        u8 field_0x34[0xC];
-        VEC rootPos;           /* 0x40: where the unit goes next */
+        EM_GROUP_INFO *next;   /* 0x34 */
+        EM_GROUP_INFO *prev;   /* 0x38 */
+        u8 field_0x3c[0x4];
+        VEC rootPos;           /* 0x40: where it goes next */
         u8 rootState;          /* 0x50: UNIT_STATE */
         u8 field_0x51[0xF];
         EM_INFO info[5];       /* 0x60: its members, the leader first */
     };
 
+    /* A group from a place where groups are made, and which one it is. */
+    struct GENE_HOZON
+    {
+        EM_GROUP_INFO *group; /* 0x00 */
+        u32 emId;             /* 0x04 */
+    };
+    /* A square of the stage that is near the camera. */
+    struct CLIP_BLOCK
+    {
+        f32 dist; /* 0x00 */
+        int no;   /* 0x04 */
+        int field_0x08;
+    };
+    /* A unit on its way. */
+    struct MOVE_UNIT
+    {
+        u8 on;              /* 0x00 */
+        EM_UNIT_MOVE *move; /* 0x04 */
+    };
+
+    void Initialize();
+    void Release();
+    void createUnitWork(u32 num);
+    void freeUnitWork();
     int getBsyouLive(u32 no);
+    void startUnitDieTimer(u32 unitNo);
+    void stopUnitDieTimer(u32 unitNo);
+    EM_GROUP_INFO *createGroupInfo();
+    void createGroupInfoAll(u32 num);
+    UNIT_WORK *setUnitWork(u32 unitNo, _EM_UNIT_DATA &data);
+    void setNaviMapEffectIndex(u8 unitNo, u8 index);
+    u8 getNaviMapEffectIndex(u8 unitNo);
+    u8 getNaviMapEffect(u8 unitNo);
+    u8 getNaviMapEffectOld(u8 unitNo);
+    void setFever();
+    int directGroupSet_Gene(EM_GROUP_INFO *group, SET_GENE_DATA *data);
+    int directGroupSet_Pos(EM_GROUP_INFO *group, f32 *pos, s8 kind);
+    int ckSouDaiSyou(u32 unitNo);
+    int ckBossLive(u32 unitNo);
+    int defaultEnemyCk(u32 id, u32 side);
+    int kyoukouEnemyCk(u32 id, u32 side);
+    void chengeUnitTekiMikata(u32 unitNo);
+    void groupRevival_infoPtr(EM_GROUP_INFO *group);
+    void addUnit(EM_GROUP_INFO *group, u32 unitNo);
+    void delUnit(EM_GROUP_INFO *group);
+    void clrGeneHozon(int no);
+    void move_wait();
+    void move_act_wait();
+    void evtEmWorkCreate_Unique_em_id(u32 emId);
+    void evtEmWorkReset_Unique_em_id(u32 emId);
+    void move_act();
+    void enemyRndSet(u32 num);
+    void noDelDispOff(EM_INFO *info);
+    void noDelDispOn(EM_INFO *info, f32 *pos, f32 *ang);
+    void delAct(EM_GROUP_INFO *group);
+    void gameWaitDel(EM_GROUP_INFO *group, u8 kind);
+    int ckEmGroupInfo_act_wait(EM_GROUP_INFO *group, u32 num);
+    void AddEmGroupInfo_act(EM_GROUP_INFO *group);
+    void AddEmGroupInfo_act_wait(EM_GROUP_INFO *group);
+    void AddEmGroupInfo_die(EM_GROUP_INFO *group);
+    void DelEmGroupInfo_die(EM_GROUP_INFO *group);
+    void DelEmGroupInfo_wait(EM_GROUP_INFO *group);
+    void DelEmGroupInfo_act(EM_GROUP_INFO *group);
+    void DelEmGroupInfo_act_wait(EM_GROUP_INFO *group);
+    void Group_warp_Group(EM_GROUP_INFO *group, f32 *pos);
+    int Set_MaviUnit(u32 unitNo, u8 on);
+    void setArray(EM_GROUP_INFO *group, int blockNo);
+    void delArray(EM_GROUP_INFO *group, int blockNo);
     EM_INFO *getEmGroup_Unique_em_id(u32 emId);
     EM_GROUP_INFO *getEmGroupInfo_Unique_em_id(u32 emId);
     int setGroup(SET_GENE_DATA *data, u32 emId);
@@ -122,13 +272,46 @@ public:
     int Set_MaviBlink(u32 unitNo, u8 on);
     int Set_MaviGoal(u32 no, f32 *pos, u8 on);
 
-    u8 field_0x000[0x50];
+    virtual ~cEmGroupInfo() {}
+
+    int full;            /* 0x000: a group could not come, there are too many */
+    int field_0x004;     /* 0x004 */
+    int field_0x008;     /* 0x008 */
+    cBlock<EM_GROUP_INFO> block;    /* 0x00C: the groups that wait, by their place */
+    cListCtrl<cEnemyHuman> stock[1]; /* 0x02C: soldiers without a group, to be used again */
+    cListCtrl<cEmWep> stockWep;     /* 0x03C: GUESS: the same for weapons */
+    int field_0x04c;     /* 0x04C */
     int gameStart;       /* 0x050 */
-    u8 field_0x054[0x814];
+    MOVE_UNIT moveUnit[MOVE_UNIT_MAX]; /* 0x054 */
+    GENE_HOZON geneHozon[GENE_HOZON_MAX]; /* 0x0F4 */
+    int geneHozonNo;     /* 0x734: the next one to look at */
+    CLIP_BLOCK clipBlock[CLIP_BLOCK_MAX]; /* 0x738: sorted by distance */
+    int clipBlockNum;    /* 0x864 */
     int enemyRndSetOn;   /* 0x868: move_act calls enemyRndSet from time to time */
-    u8 field_0x86c[0x2C];
+    int groupNum;        /* 0x86C */
+    int groupUseNum;     /* 0x870 */
+    EM_GROUP_INFO *group; /* 0x874 */
+    EM_GROUP_INFO *waitFirst;    /* 0x878 */
+    EM_GROUP_INFO *waitLast;     /* 0x87C */
+    EM_GROUP_INFO *actFirst;     /* 0x880 */
+    EM_GROUP_INFO *actLast;      /* 0x884 */
+    EM_GROUP_INFO *actWaitFirst; /* 0x888 */
+    EM_GROUP_INFO *actWaitLast;  /* 0x88C */
+    EM_GROUP_INFO *dieFirst;     /* 0x890 */
+    EM_GROUP_INFO *dieLast;      /* 0x894 */
     UNIT_WORK *unitWork; /* 0x898 */
-    u8 field_0x89c[0x100];
+    u8 field_0x89c[0x4];
+    UNIT_WORK geneUnit;  /* 0x8A0: of the groups that belong to no unit */
+    int field_0x940;     /* 0x940 */
+    int emNum;           /* 0x944: how many have a model or will get one */
+    int workId;          /* 0x948: the last cEnemy::workId given out */
+    int unitNum;         /* 0x94C */
+    u8 nameDead[NAME_MAX]; /* 0x950: who has been beaten, by nameId */
+    u16 msgNo[4];        /* 0x982: GUESS: which of three messages comes next */
+    int feverTime;       /* 0x98C */
+    int feverCount;      /* 0x990: GUESS */
+    int field_0x994;     /* 0x994 */
+    /* 0x998: virtual table */
 };
 
 extern cEmGroupInfo *pEmGroupInfo;

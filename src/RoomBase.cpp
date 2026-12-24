@@ -952,7 +952,7 @@ int RoomBase::Output_BaseGene(u32 no)
         return 0;
     if (!generater[no].on)
         return 0;
-    if (!generater[no].group->unit->field_0x11)
+    if (!generater[no].group->unit->naviDisp)
         return 0;
     if (!generater[no].num)
         return 0;
@@ -1003,7 +1003,7 @@ void RoomBase::check_Dead_or_Alive()
         if (deadOrAlive[i].on && deadOrAlive[i].info) {
             if (deadOrAlive[i].on != 0xff && deadOrAlive[i].info->flag & cEmGroupInfo::EM_INFO_DEAD) {
                 deadOrAlive[i].on = 0xff;
-                if (bossDieCam == 1 && deadOrAlive[i].info->field_0x16 == 0) {
+                if (bossDieCam == 1 && deadOrAlive[i].info->nameId == 0) {
                     BossDie_Second();
                     bossDieStep = 1;
                 }
@@ -1437,7 +1437,7 @@ void RoomBase::set_Root_Move(u32 num, ROOTMOVEONLY *data)
         rootMove[i].unitNo = data[i].unitNo;
         rootMove[i].state = 0;
         rootMove[i].unit = get_UnitWork(pEmGroupInfo, data[i].unitNo);
-        rootMove[i].group = *rootMove[i].unit->begin;
+        rootMove[i].group = *rootMove[i].unit->group.begin();
         rootMove[i].rootNo = data[i].rootNo;
         rootMove[i].kind = data[i].kind;
     }

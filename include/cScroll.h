@@ -10,6 +10,7 @@ public:
     void SetClipDistEvent();
     void SetClipDistGame();
     void SetEvClip(int no);
+    int GetDrawBlockIndexByIndex(int no, int x, int z);
 
     u8 field_0x000[0x1C];
     int clipGame; /* 0x1C: 0 while an event has its own distance of view */

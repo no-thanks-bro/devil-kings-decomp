@@ -8,6 +8,9 @@ struct SET_GENE_DATA
 {
     f32 x; /* 0x00 */
     f32 z; /* 0x04 */
+    u8 field_0x08;
+    u8 groupId; /* 0x09: which soldiers come (Group_id_tbl) */
+    u8 field_0x0a[0x2];
 };
 
 class cSetGene

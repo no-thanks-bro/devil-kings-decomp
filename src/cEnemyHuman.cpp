@@ -242,7 +242,7 @@ void cEnemyHuman::Search_Target()
                 emBaseFlg |= EMBASEFLG_TARGET_PL;
             copyVec(to, target->getOldWorldPos());
             if (group->rootState == cEmGroupInfo::UNIT_WALK) {
-                if (group->unit->flag & 1)
+                if (group->unit->targetFlag & 1)
                     go = GO_EVENT_ROOT;
                 else
                     go = EmCtrl.getBlockNo(to) != blockNo;
