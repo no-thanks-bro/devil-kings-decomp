@@ -100,9 +100,12 @@ public:
         DMFLG_AIR_UTU = 0x80000,     /* in the air face down */
         DMFLG_HOLD = 0x100000,       /* GUESS: something holds it, only few blows work */
         DMFLG_PIYO = 0x400000,       /* GUESS: it is dizzy */
+        DMFLG_AIR_AO = 0x2000000,    /* in the air face up */
         DMFLG_AIR = 0x2080000,       /* GUESS: it flies */
         DMFLG_DOWN_UTU = 0x10000000, /* it lies face down */
+        DMFLG_DOWN_AO = 0x20000000,  /* it lies face up */
         DMFLG_DOWN = 0x30000000,     /* it lies on the ground */
+        DMFLG_LOW = 0x80000000,      /* GUESS: on its knees or its seat, until it stands again */
         DMFLG_NO_STAND = 0x32180000  /* one of these: it does not stand on its feet */
     };
     enum
@@ -269,9 +272,9 @@ public:
     virtual void em_r1_move_jump_atk_down() { setRno01(1, 1); }
     virtual void em_r1_move_jump_atk_ground() { setRno01(1, 1); }
 
-    u16 field_0x7b0;         /* 0x7B0 ? */
-    u16 field_0x7b2;         /* 0x7B2 ? */
-    u16 field_0x7b4;         /* 0x7B4 ? */
+    s16 timer;                /* 0x7B0: counts within one step */
+    s16 timerMax;             /* 0x7B2: up to where timer counts */
+    s16 timer2;               /* 0x7B4: a second one */
     s16 field_0x7b6;         /* 0x7B6 ? */
     f32 field_0x7b8;         /* 0x7B8 */
     int voiceNo;              /* 0x7BC: the first one of its voices, VOICE_NO_COMMON = those that all share */
@@ -301,8 +304,8 @@ public:
     f32 turnStep;             /* 0x7FC: GUESS: how far it turns in a frame */
     ATK_CK_WORK atk;          /* 0x800: its blow */
     int field_0x838;         /* 0x838 ? */
-    f32 field_0x83c;         /* 0x83C */
-    f32 field_0x840;         /* 0x840 */
+    f32 nigeAng;              /* 0x83C: where one that runs away turns to */
+    f32 walkSpeed;            /* 0x840: how fast the motion for walking runs */
     u8 nextAlpha;             /* 0x844: how transparent it is drawn */
     u8 wallKind;              /* 0x845: GUESS: 0 = the walls for everybody */
     u8 dmKind;                /* 0x846: ATK_CK_WORK::ATK_KIND of the blow it took, as it works on this one */

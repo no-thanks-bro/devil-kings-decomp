@@ -44,6 +44,7 @@ public:
         ATK_FLAG_CRITICAL = 0x20,     /* may do more damage than usual */
         ATK_FLAG_PIYO = 0x40,         /* makes dizzy */
         ATK_FLAG_80 = 0x80,
+        ATK_FLAG_HINOTAMA = 0x100,    /* the one it hits flies away on fire and burns others */
         ATK_FLAG_NO_MARK = 0x200,     /* GUESS: without the usual spark */
         ATK_FLAG_NO_DEFENCE = 0x400,  /* the defence does not count */
         ATK_FLAG_NO_ENEMY = 0x1000,   /* does enemies no harm */
@@ -83,6 +84,7 @@ public:
     {
         ATK_TYPE_17 = 17,
         ATK_TYPE_THUNDER = 20, /* the thunder that is on another one */
+        ATK_TYPE_HINOTAMA = 25, /* by one that flies away on fire */
         ATK_TYPE_ROOM = 19 /* GUESS: from a machine of the room */
     };
     enum ATK_ATTR

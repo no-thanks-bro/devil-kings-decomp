@@ -48,6 +48,8 @@ enum EMBASE_FLG
 /* cEnemyHuman::emBaseFlg2: only for one frame */
 enum EMBASE_FLG2
 {
+    EMBASEFLG2_UKAGAI = 0x8,        /* it walks around its target and waits for its chance */
+    EMBASEFLG2_10 = 0x10,
     EMBASEFLG2_JUMP = 0x20,         /* it is in the air by itself */
     EMBASEFLG2_NO_POS_Y = 0x40,     /* its height stays as it is */
     EMBASEFLG2_ATTACK = 0x80,       /* it strikes */
@@ -67,8 +69,11 @@ struct EM_EXT
     f32 searchDist; /* 0x18: how far it sees */
     f32 battleDist; /* 0x1C: how near it goes in battle */
     u8 field_0x20[0x4];
-    u8 atkFreq;     /* 0x24: GUESS: how often it attacks, 0 to 10 */
-    u8 field_0x25[0xB];
+    u8 atkFreq;     /* 0x24: how often it strikes, up to 10 */
+    u8 guardRate;   /* 0x25: how often it guards when the player strikes */
+    u8 atkUpRate;   /* 0x26: how often it gathers its strength */
+    u8 bukaAtkRate; /* 0x27: how often it sends its men forward */
+    u8 field_0x28[0x8];
     int exp;        /* 0x30: what the player learns when he beats it */
 };
 
