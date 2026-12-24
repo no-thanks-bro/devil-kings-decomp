@@ -35,7 +35,25 @@ void cTobiCtrl::Release()
     }
 }
 
-INCLUDE_ASM(tbMove__9cTobiCtrl);
+void cTobiCtrl::tbMove()
+{
+    for (int i = 0; i < TOBI_MAX; i++) {
+        if (work[i].state && work[i].isMove) {
+            u32 flg = work[i].tobi->emflg;
+
+            if (Flg_ck(Sys.stopFlag, STOP_ENEMY) && (flg & EMFLG_TEKI))
+                work[i].tobi->PauseProcessing();
+            else if (Flg_ck(Sys.stopFlag, STOP_PLAYER) && (flg & EMFLG_PL))
+                work[i].tobi->PauseProcessing();
+            else if (Flg_ck(Sys.stopFlag, STOP_SUB_CHAR) && (flg & EMFLG_FRIEND))
+                work[i].tobi->PauseProcessing();
+            else if ((work[i].tobi->getId() & 0x3D1) && Flg_ck(Sys.stopFlag, STOP_ENEMY))
+                work[i].tobi->PauseProcessing();
+            else if (work[i].tobi->isSuspend() != 1 && work[i].tobi->Move() == 1)
+                Tobi_Cancel(i);
+        }
+    }
+}
 
 int cTobiCtrl::Tobi_CheckWork(cEnemy *em)
 {
@@ -116,9 +134,32 @@ void cTobiCtrl::Tobi_Shot2(u32 no, TOBI_ATTACK_DATA &data, cEnemy *em, u8 kind, 
     }
 }
 
-INCLUDE_ASM(Tobi_SetEmArray__9cTobiCtrl);
+void cTobiCtrl::Tobi_SetEmArray()
+{
+    for (int i = 0; i < TOBI_MAX; i++) {
+        if (work[i].state && work[i].isMove && work[i].tobi->isShow()) {
+            if (Flg_ck(Sys.stopFlag, STOP_EM_DISP)) {
+                if ((work[i].tobi->emflg & EMFLG_TEKI) || (work[i].tobi->getId() & 0x3D1))
+                    continue;
+            } else if (Flg_ck(Sys.stopFlag, STOP_PL_DISP)) {
+                if (work[i].tobi->emflg & EMFLG_PL)
+                    continue;
+            }
+            EmCtrl.emArrayPushBack(work[i].tobi);
+        }
+    }
+}
 
-INCLUDE_ASM(Tobi_ChangeData__9cTobiCtrlUiff);
+int cTobiCtrl::Tobi_ChangeData(u32 no, f32 syosoku, f32 gravity)
+{
+    if (work[no].state == STATE_FREE)
+        return 1;
+    if (syosoku != 9999.9f)
+        work[no].tobi->set_Syosoku(syosoku);
+    if (gravity != 9999.9f)
+        work[no].tobi->set_Gravity(gravity);
+    return 0;
+}
 
 int cTobiCtrl::Tobi_Standby_None(eEmId id)
 {

@@ -1,3 +1,4 @@
+#include "cObj.h"
 #include "cTobiBase.h"
 #include "AtariCtrl.h"
 #include "caplib.h"
@@ -6,11 +7,11 @@
 #include "cEmCtrl.h"
 #include "cGame.h"
 #include "cPl.h"
+#include "cPlWep.h"
 #include "cRoom.h"
 #include "cSndSE.h"
 #include "cTobiCtrl.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "sub.h"
 #include "YsClip.h"
@@ -27,25 +28,69 @@ enum
 enum
 {
     ROOM_NO_DARK_ARROW = 10, /* here the burning arrows are dark */
-    EFF_ARROW_TAME = 0x14C,
-    EFF_ARROW_FULL = 0x18A,
-    EFF_FIRE_ARROW_DARK = 0x285,
-    EFF_FIRE_ARROW = 0x287,
     EFF_IWA_SMOKE = 0x7,
+    EFF_BOMB_FIRE = 0xA, /* the bomb burns */
     EFF_BROKEN = 0x1E, /* it was struck down */
+    EFF_DENJIN = 0x21,
+    EFF_DENJIN_SPARK = 0x24,
+    EFF_DENJIN_SPARK_2 = 0x25,
+    EFF_TEPPOU = 0x56,
+    EFF_PL07_RYUHA1 = 0x69,
+    EFF_DENJIN_WEP = 0x83, /* from the weapon to the ball */
+    EFF_YUMI = 0xB0,
     EFF_BAKUHATU_GROUND = 0x108,
     EFF_BAKUHATU = 0x109,
+    EFF_PL07_ARROW = 0x144, /* and atk.no */
+    EFF_ARROWRAIN_UP = 0x145,
+    EFF_ARROW_TAME = 0x14C,
+    EFF_LIGHTNING = 0x14F,
+    EFF_BIGARROW = 0x155,
+    EFF_BIGARROW_TAME = 0x157,
+    EFF_SENKO = 0x16D,
     EFF_IWA_BROKEN = 0x17C,
+    EFF_PL07_RYUHA4 = 0x182,
+    EFF_ARROW_FULL = 0x18A,
     EFF_IWA_GROUND = 0x192,
-    EFF_IWA_WATER = 0x1AA /* GUESS */
+    EFF_IWA_WATER = 0x1AA, /* GUESS */
+    EFF_ARROWRAIN_START = 0x234,
+    EFF_ARROWRAIN = 0x235,
+    EFF_ARROWRAIN_HIT = 0x236,
+    EFF_TAIKI = 0x24B,
+    EFF_FIRE_ARROW_DARK = 0x285,
+    EFF_FIRE_ARROW = 0x287,
+    EFF_SENKO_2 = 0x2CF,
+    EFF_HADOUKEN = 0x336,
+    EFF_SNOWBALL_BROKEN = 0x33C,
+    EFF_SNOWBALL = 0x348,
+    EFF_HAWK_2 = 0x376,
+    EFF_HAWK_HIT_2 = 0x377,
+    EFF_SNOWMAN_BROKEN = 0x3B4,
+    EFF_JSB_BROKEN = 0x3BC,
+    EFF_HAWK_HIT = 0x3C1,
+    EFF_HAWK = 0x3CF,
+    EFF_OFFENCE = 0x3E2,
+    EFF_OFFENCE_2 = 0x40D,
+    EFF_SENBON = 0x414,
+    EFF_SENBON_HIT = 0x41E,
+    EFF_PL01_L2ATK = 0x4D2,
+    EFF_PL01_L2ATK_2 = 0x4D3,
+    EFF_STRAIGHT = 0x4D4,
+    EFF_PL01_L2ATK_START = 0x4D9,
+    EFF_EM24_ARROW = 0x4F3
 };
 
 /* The sounds */
 enum
 {
+    SE_OFFENCE = 0x36,
+    SE_YUMI = 0xCE,
+    SE_TEPPOU = 0xD0,
     SE_BAKUHATU = 0xD2,
+    SE_IWA_SHOT = 0xD3,
     SE_IWA = 0xD4
 };
+
+cTobiBase TB;
 
 void cTobiBase::Initialize()
 {
@@ -59,7 +104,236 @@ void cTobiBase::Release()
 {
 }
 
-INCLUDE_ASM(Init__9cTobiBaseP6cEnemyUc);
+void cTobiBase::Init(cEnemy *em, u8 no)
+{
+    owner = em;
+    if (em)
+        emflg |= em->emflg;
+    else
+        emflg |= EMFLG_ENEMY;
+    state = STATE_STANDBY;
+    capVu0UnitVector(move);
+    maxDist = 600.0f;
+    gravity = 0.02f;
+    wallKind = WALL_0;
+    switch (getId()) {
+    case EM_ID_TAMA_YUMI:
+    case EM_ID_TAMA_EM24_ARROW:
+        syosoku = 2.0f;
+        atkRange = 0.5f;
+        moveKind = MOVE_PARABOLA;
+        attachParent(em, no);
+        if ((*getEmflg() & EMFLG_1P) == 0 && (*getEmflg() & EMFLG_2P) == 0) {
+            pos[0] = -1.0f;
+            pos[2] = -0.5f;
+            ang[1] = -PI * 0.6f;
+        }
+        break;
+    case EM_ID_TAMA_TEPPOU:
+        syosoku = 4.0f;
+        atkRange = 0.5f;
+        moveKind = MOVE_STRAIGHT;
+        break;
+    case EM_ID_TAMA_IWA: {
+        syosoku = 1.3f;
+        atkRange = 4.0f;
+        moveKind = MOVE_IWA;
+        f32 size = em->scale;
+        cParts::scale[0] *= size;
+        cParts::scale[1] *= size;
+        cParts::scale[2] *= size;
+        wallKind = WALL_1;
+        break;
+    }
+    case EM_ID_TAMA_PL07_BIGARROW:
+        syosoku = 3.0f;
+        atkRange = 5.0f;
+        moveKind = MOVE_PL07_BIGARROW;
+        maxDist = 150.0f;
+        attachParent(em, no);
+        cParts::scale[0] = cParts::scale[1] = cParts::scale[2] = 0.2f;
+        motion.init(this, motionPtr);
+        effect_sys.emi_set(EFF_BIGARROW_TAME, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        break;
+    case EM_ID_TAMA_PL08_SNOWMAN:
+        syosoku = 1.9f;
+        atkRange = 10.0f;
+        moveKind = MOVE_PL08_SNOWMAN;
+        break;
+    case EM_ID_TAMA_PL14_HAWK:
+        syosoku = 1.5f;
+        atkRange = 10.0f;
+        moveKind = MOVE_PL14_HAWK_2;
+        field_0x66b = 0;
+        motion.init(this, motionPtr);
+        break;
+    case EM_ID_TAMA_TAIHO:
+        syosoku = 3.0f;
+        atkRange = 0.5f;
+        moveKind = MOVE_TAIHO;
+        attachParent(em, no);
+        break;
+    case EM_ID_TAMA_XAVI:
+        syosoku = 80.0f * 0.01f;
+        atkRange = 3.0f;
+        moveKind = MOVE_XAVI;
+        motion.init(this, motionPtr);
+        break;
+    case EM_ID_TAMA_PL07_ARROW:
+        syosoku = 6.0f;
+        atkRange = 0.5f;
+        moveKind = MOVE_STRAIGHT;
+        maxDist = 400.0f;
+        attachParent(em, no);
+        timer = 0;
+        effTimer = 0;
+        break;
+    case EM_ID_TAMA_SENKO:
+    case EM_ID_TAMA_SENKO_2:
+        syosoku = 0.0f;
+        atkRange = 5.0f;
+        moveKind = MOVE_SENKO;
+        timer = 2;
+        break;
+    case EM_ID_TAMA_PL07_LIGHTNING:
+        syosoku = 3.0f;
+        atkRange = 0.5f;
+        moveKind = MOVE_PL07_LIGHTNING;
+        maxDist = 240.0f;
+        wallKind = WALL_1;
+        attachParent(em, no);
+        break;
+    case EM_ID_TAMA_ARROWRAIN:
+        syosoku = 2.0f;
+        atkRange = 12.0f;
+        moveKind = MOVE_ARROWRAIN;
+        attachParent(em, no);
+        break;
+    case EM_ID_TAMA_PL07_RYUHA4:
+        syosoku = 8.0f;
+        atkRange = 8.0f;
+        moveKind = MOVE_KANTSU;
+        attachParent(em, no);
+        break;
+    case EM_ID_TAMA_PL07_ARROW_CHARGE:
+        syosoku = 6.0f;
+        atkRange = 0.5f;
+        moveKind = MOVE_KANTSU;
+        maxDist = 400.0f;
+        attachParent(em, no);
+        break;
+    case EM_ID_TAMA_PL07_RYUHA1:
+        syosoku = 3.0f;
+        atkRange = 4.0f;
+        moveKind = MOVE_KANTSU;
+        maxDist = 150.0f;
+        attachParent(em, no);
+        break;
+    case EM_ID_KAWARIMI:
+        syosoku = 0.0f;
+        atkRange = 0.0f;
+        moveKind = MOVE_DROP;
+        break;
+    case EM_ID_TAMA_DENJIN:
+        syosoku = 6.0f;
+        atkRange = 10.0f;
+        moveKind = MOVE_DENJIN;
+        break;
+    case EM_ID_FLY_SHOT:
+        syosoku = 2.0f;
+        atkRange = 4.0f;
+        moveKind = MOVE_BOMB_DROP;
+        wallKind = WALL_1;
+        effect_sys.emi_set(EFF_BOMB_FIRE, NULL, NULL, (MTX *)this, this, 0, cEFF_SYSTEM::EFF_KIND_2, 0, 0);
+        break;
+    case EM_ID_TAMA_PL07_L_ATTACK:
+        syosoku = 6.0f;
+        atkRange = 0.5f;
+        moveKind = MOVE_STRAIGHT;
+        maxDist = 400.0f;
+        attachParent(dynamic_cast<cPl *>(owner)->plWep[0], no);
+        break;
+    case EM_ID_TAMA_TAIKI:
+        syosoku = 0.0f;
+        atkRange = 45.0f;
+        moveKind = MOVE_TAIKI;
+        break;
+    case EM_ID_TAMA_YUMI_FIRE:
+        syosoku = 2.0f;
+        atkRange = 0.5f;
+        moveKind = MOVE_PARABOLA;
+        attachParent(em, no);
+        if ((*getEmflg() & EMFLG_1P) == 0 && (*getEmflg() & EMFLG_2P) == 0) {
+            pos[0] = -1.0f;
+            pos[2] = -0.5f;
+            ang[1] = -PI * 0.6f;
+            if (Game.get_roomNo() == ROOM_NO_DARK_ARROW)
+                effect_sys.emi_set(EFF_FIRE_ARROW_DARK, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            else
+                effect_sys.emi_set(EFF_FIRE_ARROW, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        }
+        break;
+    case EM_ID_TAMA_PL08_SNOWBALL:
+        syosoku = 2.5f;
+        atkRange = 10.0f;
+        moveKind = MOVE_PL08_SNOWBALL;
+        break;
+    case EM_ID_TAMA_HADOUKEN:
+        syosoku = 6.0f;
+        atkRange = 20.0f;
+        moveKind = MOVE_HADOUKEN;
+        maxDist = 320.0f;
+        break;
+    case EM_ID_TAMA_OFFENCE:
+        syosoku = 5.0f;
+        atkRange = 3.0f;
+        moveKind = MOVE_OFFENCE;
+        timer = no;
+        break;
+    case EM_ID_TAMA_PL08_JSB:
+        syosoku = 1.0f;
+        atkRange = 2.0f;
+        moveKind = MOVE_PL08_JSB;
+        break;
+    case EM_ID_TAMA_PL00:
+    case EM_ID_TAMA_PL14_HAWK_2:
+        syosoku = 1.5f;
+        atkRange = 10.0f;
+        moveKind = MOVE_PL14_HAWK_2;
+        field_0x66b = 1;
+        motion.init(this, motionPtr);
+        break;
+    case EM_ID_TAMA_SENBON:
+        syosoku = 5.0f;
+        atkRange = 3.0f;
+        moveKind = MOVE_SENBON;
+        break;
+    case EM_ID_TAMA_STRAIGHT:
+        syosoku = 5.0f;
+        atkRange = 3.0f;
+        moveKind = MOVE_STRAIGHT;
+        maxDist = 60.0f;
+        timer = no;
+        break;
+    case EM_ID_TAMA_PL01_L2ATK:
+        syosoku = 4.0f;
+        atkRange = 3.0f;
+        moveKind = MOVE_PL01_L2ATK;
+        maxDist = 78.0f;
+        break;
+    case EM_ID_TAMA_TAIKI_2:
+        syosoku = 0.0f;
+        atkRange = 6.0f;
+        moveKind = MOVE_TAIKI;
+        break;
+    default:
+        moveKind = MOVE_NONE;
+        break;
+    }
+}
 
 void cTobiBase::Shot_Init(TOBI_ATTACK_DATA &data, MTX to, cEnemy *em, u8 kind)
 {
@@ -143,7 +417,356 @@ int cTobiBase::Move()
     return 0;
 }
 
-INCLUDE_ASM(ShotInitSub__9cTobiBase);
+/* The sounds of blows. GUESS: these three were functions of their classes */
+static inline u32 getSeBankNo()
+{
+    return EmCtrl.dmSeBankNo;
+}
+
+static inline f32 *getPos(cEnemy *em)
+{
+    return em->pos;
+}
+
+static inline f32 *getAng(cEnemy *em)
+{
+    return em->ang;
+}
+
+void cTobiBase::ShotInitSub()
+{
+    MTX rot;
+    VEC dir = {0.0f, 0.0f, 0.0f, 1.0f};
+
+    switch (getId()) {
+    case EM_ID_TAMA_YUMI:
+        detach_SetPos();
+        dir[2] = speedXZ;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(move, rot[0], dir);
+        effect_sys.emi_set(EFF_YUMI, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        SndSE.seReq3D(getSeBankNo(), SE_YUMI, pos, 0, 0, 0, 0);
+        createYarareAtWork(0, 0, 4.0f, 0.0f, 0.0f, 0.0f);
+        break;
+    case EM_ID_TAMA_TEPPOU:
+        effect_sys.emi_set(EFF_TEPPOU, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        SndSE.seReq3D(getSeBankNo(), SE_TEPPOU, pos, 0, 0, 0, 0);
+        createYarareAtWork(0, 0, 4.0f, 0.0f, 0.0f, 0.0f);
+        break;
+    case EM_ID_TAMA_IWA:
+        dir[2] = speedXZ;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(move, rot[0], dir);
+        capVu0AddVectorXYZ(pos, pos, move);
+        atk.kind = ATK_CK_WORK::ATK_KIND_2;
+        atk.flag |= ATK_CK_WORK::ATK_FLAG_80;
+        SndSE.seReq3D(getSeBankNo(), SE_IWA_SHOT, pos, 0, 0, 0, 0);
+        createYarareAtWork(0, 0, 5.0f, 0.0f, 0.0f, 0.0f);
+        PartsWorldCalc();
+        effTimer = 0;
+        break;
+    case EM_ID_TAMA_PL07_BIGARROW:
+        detach_SetPos();
+        ang[1] = Adjust_theta(ang[1] + (-45.0f + shotKind * 30.0f) * (PI / 180.0f));
+        if (target) {
+            isHoming = 1;
+            timer = 80;
+        } else {
+            isHoming = 0;
+            timer = 40;
+        }
+        effect_sys.emi_set(EFF_BIGARROW, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        cParts::scale[0] = cParts::scale[1] = cParts::scale[2] = 1.0f;
+        motion.setMotion(getMotionPtr(), 0, NULL, 0, getSequencePtr(), 0, 0.0f, 0.0f, 4);
+        effect_sys.eff_del(EFF_BIGARROW_TAME, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+        break;
+    case EM_ID_TAMA_PL08_SNOWMAN:
+        capVu0UnitVector(move);
+        move[2] = speedXZ;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(move, rot[0], move);
+        break;
+    case EM_ID_TAMA_TAIHO: {
+        detach_SetPos();
+        copyVec(ang, getAng(owner));
+        ang[0] = Adjust_theta(-30.0f * (PI / 180.0f));
+        f32 speed[6] = {2.0f, 3.0f, 4.0f, 3.0f, 8.0f, 2.0f}; /* for each kind: how fast it sinks, how fast it flies */
+        targetPos[0] = speed[shotKind * 2];
+        syosoku = speed[shotKind * 2 + 1];
+        break;
+    }
+    case EM_ID_TAMA_XAVI: {
+        cPl *pl = dynamic_cast<cPl *>(owner);
+        ang[0] = 0.0f;
+        ang[1] = Adjust_theta(ang[1] + (-30.0f + shotKind * 30.0f) * (PI / 180.0f));
+        timer = 120;
+        ryuhaIdx = pl->get_useryuhaIdx();
+        motion.setMotion(getMotionPtr(), 0, NULL, 0, getSequencePtr(), 0, 0.0f, 0.0f, 4);
+        break;
+    }
+    case EM_ID_TAMA_PL07_ARROW:
+        detach_SetPos();
+        ang[0] = 0.0f;
+        if (shotKind)
+            ang[1] = Adjust_theta(ang[1] + (-10.0f + (shotKind - 1) * 20.0f) * (PI / 180.0f));
+        effect_sys.emi_set(atk.no + EFF_PL07_ARROW, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        break;
+    case EM_ID_TAMA_SENKO:
+        effect_sys.emi_set(EFF_SENKO, pos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        break;
+    case EM_ID_TAMA_PL07_LIGHTNING:
+        detach_SetPos();
+        timer = 40;
+        effect_sys.emi_set(EFF_LIGHTNING, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        break;
+    case EM_ID_TAMA_ARROWRAIN:
+        detach_SetPos();
+        ang[0] = -PI / 2;
+        timer = 18;
+        if (!shotKind)
+            effect_sys.emi_set(EFF_ARROWRAIN_UP, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        break;
+    case EM_ID_TAMA_PL07_RYUHA4: {
+        detach_SetPos();
+        f32 angX[5] = {45.0f, 30.0f, 30.0f, 45.0f, 45.0f};
+        f32 angY[5] = {30.0f, -15.0f, 15.0f, 0.0f, -30.0f};
+        ang[0] = angX[shotKind] * (PI / 180.0f);
+        ang[1] = Adjust_theta(getAng(owner)[1] + angY[shotKind] * (PI / 180.0f));
+        effect_sys.emi_set(EFF_PL07_RYUHA4, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        break;
+    }
+    case EM_ID_TAMA_PL07_ARROW_CHARGE:
+        detach_SetPos();
+        ang[0] = 0.0f;
+        ang[1] = Adjust_theta(ang[1] + (-20.0f + shotKind * 10.0f) * (PI / 180.0f));
+        effect_sys.emi_set(atk.no + EFF_PL07_ARROW, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        break;
+    case EM_ID_TAMA_PL07_RYUHA1:
+        detach_SetPos();
+        if (shotKind != 0xFF) {
+            int step = shotKind / 4;
+            int turn = shotKind % 4;
+                        ang[0] = -75.0f * (PI / 180.0f);
+            ang[1] = Adjust_theta((turn * 90.0f + step * 60.0f) * (PI / 180.0f));
+        } else {
+            ang[0] = -85.0f * (PI / 180.0f);
+            ang[1] = getAng(owner)[1];
+        }
+        effect_sys.emi_set(EFF_PL07_RYUHA1, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        break;
+    case EM_ID_KAWARIMI:
+        cParts::scale[2] = 0.3f;
+        copyVec(pos, getPos(owner));
+        ang[0] -= PI / 2;
+        pos[1] += 15.0f;
+        copyVec(targetPos, getPos(owner));
+        targetPos[1] += 1.005f;
+        break;
+    case EM_ID_TAMA_DENJIN: {
+        ang[0] = 0.0f;
+        effect_sys.emi_set(EFF_DENJIN, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        cPlWep *wep = dynamic_cast<cPl *>(owner)->plWep[0];
+        effect_sys.emi_set_tnd(EFF_DENJIN_WEP, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), NULL,
+                               partsMat(wep->getPartsPtr(PARTS_ROOT)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        f32 speed[3] = {3.0f, 4.5f, 6.0f};
+        timer = 0;
+        effTimer = 40;
+        syosoku = speed[shotKind];
+        break;
+    }
+    case EM_ID_TAMA_PL07_L_ATTACK:
+        detach_SetPos();
+        effect_sys.emi_set(EFF_ARROWRAIN_UP, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        break;
+    case EM_ID_TAMA_TAIKI:
+        timer = 40;
+        copyVec(pos, targetPos);
+        copyVec(ang, getAng(owner));
+        effect_sys.emi_set(EFF_TAIKI, pos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        SndSE.seReq3D(getSeBankNo(), SE_BAKUHATU, pos, 0, 0, 0, 0);
+        break;
+    case EM_ID_TAMA_YUMI_FIRE:
+        detach_SetPos();
+        dir[2] = speedXZ;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(move, rot[0], dir);
+        SndSE.seReq3D(getSeBankNo(), SE_YUMI, pos, 0, 0, 0, 0);
+        createYarareAtWork(0, 0, 4.0f, 0.0f, 0.0f, 0.0f);
+        break;
+    case EM_ID_TAMA_SENKO_2:
+        effect_sys.emi_set(EFF_SENKO_2, pos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        break;
+    case EM_ID_TAMA_HADOUKEN: {
+timer = 0;
+        ang[0] = 0.0f;
+        int n = shotKind << 1;
+        if (n == 0)
+            n = 1;
+        effTimer = n * 48;
+        n = shotKind << 2;
+        if (n == 0)
+            n = 1;
+        syosoku /= n;
+        break;
+    }
+    case EM_ID_TAMA_OFFENCE: {
+        cPlWep *wep = dynamic_cast<cPl *>(owner)->plWep[2];
+        VEC line = {0.0f, 5.0f, 0.0f, 1.0f};
+        VEC flat;
+        MTX *mat = (MTX *)wep->getPartsPtr(timer)->getWMat2();
+        MTX *mat2 = (MTX *)wep->getPartsPtr(timer - 1)->getWMat2();
+        copyVec(pos, (*mat)[3]);
+        capVu0SubVectorXYZ(line, (*mat)[3], (*mat2)[3]);
+        copyVec(flat, line);
+        flat[1] = 0.0f;
+        flat[0] = capVu0Length(flat);
+        flat[1] = line[1];
+        ang[0] = Adjust_theta(atan2f(flat[0], flat[1]));
+        ang[0] = Adjust_theta(0.0f - ang[0]);
+        ang[1] = Adjust_theta(atan2f(line[0], line[2]));
+        ang[2] = 0.0f;
+        ang[3] = 1.0f;
+        PartsWorldCalc();
+        break;
+    }
+    case EM_ID_TAMA_PL08_JSB:
+        cParts::scale[0] = cParts::scale[1] = cParts::scale[2] = 0.06f;
+        break;
+    case EM_ID_TAMA_SENBON: {
+        cPlWep *wep = dynamic_cast<cPl *>(owner)->plWep[shotKind];
+        VEC line = {0.0f, 0.0f, 5.0f, 1.0f};
+        f32 (*mat)[4] = wep->getPartsPtr(PARTS_ROOT)->getWMat2();
+        sceVu0ApplyMatrix(line, mat[0], line);
+        copyVec(pos, line);
+        capVu0SubVectorXYZ(line, pos, mat[3]);
+        ang[0] = Adjust_theta(30.0f * (PI / 180.0f));
+        ang[1] = Adjust_theta(atan2f(line[0], line[2]));
+        ang[2] = 0.0f;
+        ang[3] = 1.0f;
+        PartsWorldCalc();
+        effect_sys.emi_set(EFF_SENBON, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        break;
+    }
+    case EM_ID_TAMA_STRAIGHT: {
+        cPl *pl = dynamic_cast<cPl *>(owner);
+        copyVec(pos, pl->getPartsPtr(timer)->getWMat2()[3]);
+        VEC lv1[2] = {{0.0f, 5.0f, 0.0f, 1.0f}, {0.0f, -5.0f, 0.0f, 1.0f}};
+        VEC lv2[2] = {{0.0f, 10.0f, 0.0f, 1.0f}, {0.0f, -10.0f, 0.0f, 1.0f}};
+        VEC lv3[3] = {{0.0f, 5.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, -10.0f, 0.0f, 1.0f}};
+        VEC lv4[3] = {{0.0f, -5.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 10.0f, 0.0f, 1.0f}};
+        VEC lv5[2] = {{0.0f, 10.0f, 0.0f, 1.0f}, {0.0f, -10.0f, 0.0f, 1.0f}};
+        VEC lv6[3] = {{0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 10.0f, 0.0f, 1.0f}, {0.0f, -10.0f, 0.0f, 1.0f}};
+        VEC lv7[3] = {{0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 20.0f, 0.0f, 1.0f}, {0.0f, -20.0f, 0.0f, 1.0f}};
+        VEC lv8[8] = {{0.0f, -12.0f, 0.0f, 1.0f}, {0.0f, -10.0f, 0.0f, 1.0f}, {0.0f, -5.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f},
+                      {0.0f, 3.0f, 0.0f, 1.0f},   {0.0f, 6.0f, 0.0f, 1.0f},   {0.0f, 10.0f, 0.0f, 1.0f}, {0.0f, 12.0f, 0.0f, 1.0f}};
+        VEC *tbl[8] = {lv1, lv2, lv3, lv4, lv5, lv6, lv7, lv8};
+        VEC *lv = tbl[atk.no - 1];
+        ang[0] = Adjust_theta(lv[shotKind][0] * (PI / 180.0f));
+        ang[1] = Adjust_theta(getAng(owner)[1] + lv[shotKind][1] * (PI / 180.0f));
+        PartsWorldCalc();
+        effect_sys.emi_set(EFF_STRAIGHT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        if (atk.no >= 8)
+            moveKind = MOVE_KANTSU;
+        break;
+    }
+    case EM_ID_TAMA_PL01_L2ATK: {
+        VEC lv1[1] = {{-3.0f, 5.0f, 10.0f, 1.0f}}; /* where it starts (x, z) and where to (the angle) */
+        VEC lv2[1] = {{3.0f, -5.0f, 6.0f, 1.0f}};
+        VEC lv3[1] = {{-2.0f, 5.0f, 3.0f, 1.0f}};
+        VEC lv5[2] = {{5.0f, -5.0f, 1.0f, 1.0f}, {5.0f, -15.0f, 1.0f, 1.0f}};
+        VEC lv6[2] = {{-6.0f, 5.0f, 2.0f, 1.0f}, {-6.0f, 15.0f, 2.0f, 1.0f}};
+        VEC lv7[3] = {{0.0f, 0.0f, 5.0f, 1.0f}, {0.0f, 15.0f, 5.0f, 1.0f}, {0.0f, -15.0f, 5.0f, 1.0f}};
+        VEC lv8[2] = {{0.0f, 60.0f, 0.0f, 1.0f}, {0.0f, -60.0f, 0.0f, 1.0f}};
+        VEC *tbl[8] = {lv1, lv2, lv3, lv3, lv5, lv6, lv7, lv8};
+        VEC *lv = tbl[atk.no - 1];
+        MTX turn;
+        VEC start;
+        start[0] = lv[shotKind][0];
+        start[1] = 0.0f;
+        start[2] = lv[shotKind][2];
+        start[3] = 1.0f;
+        sceVu0RotMatrixY(turn, unitMat, getAng(owner)[1]);
+        sceVu0ApplyMatrix(start, turn[0], start);
+        capVu0AddVectorXYZ(pos, getPos(owner), start);
+        ang[0] = 0.0f;
+        ang[1] = Adjust_theta(getAng(owner)[1] + lv[shotKind][1] * (PI / 180.0f));
+        ang[2] = 0.0f;
+        ang[3] = 1.0f;
+        ryuhaIdx = 0;
+        if (atk.no - 1 != 7)
+            effect_sys.emi_set(EFF_PL01_L2ATK_START, pos, ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        copyVec(targetPos, pos);
+        break;
+    }
+    case EM_ID_TAMA_TAIKI_2: {
+        VEC ofs[3] = {{0.0f, 0.0f, 19.0f, 1.0f}, {0.0f, 12.0f, 12.0f, 1.0f}, {0.0f, 12.0f, 2.0f, 1.0f}};
+        VEC point;
+        VEC from;
+        VEC to;
+        MTX turn;
+        VEC back;
+        VEC center;
+        VEC line;
+        u32 hit;
+
+        sceVu0RotMatrixY(turn, unitMat, getAng(owner)[1]);
+        sceVu0ApplyMatrix(center, turn[0], ofs[shotKind]);
+        capVu0AddVectorXYZ(center, getPos(owner), center);
+        copyVec(from, pos);
+        copyVec(to, center);
+        from[1] += 5.0f;
+        u32 *poly = cAD.HitCheck(hit, from, to, 0x303000, 0, 0, NULL, NULL);
+        if (hit) {
+            cAD.getKoten(poly, 0, point);
+            capVu0SubVectorXYZ(line, to, from);
+            capVu0NormalizeW(line, line);
+            capVu0ScaleVector(back, line, 2.0f);
+            capVu0SubVectorXYZ(center, point, back);
+        }
+        copyVec(pos, center);
+        switch (shotKind) {
+        case 1:
+            atk.range = atkRange = 18.0f;
+            break;
+        case 2:
+            atk.range = atkRange = 12.0f;
+            break;
+        }
+        timer = 20;
+        capVu0UnitVector(ang);
+        break;
+    }
+    case EM_ID_TAMA_EM24_ARROW:
+        detach_SetPos();
+        dir[2] = speedXZ;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(move, rot[0], dir);
+        Hide();
+        effect_sys.emi_set(EFF_EM24_ARROW, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        SndSE.seReq3D(getSeBankNo(), SE_YUMI, pos, 0, 0, 0, 0);
+        createYarareAtWork(0, 0, 4.0f, 0.0f, 0.0f, 0.0f);
+        break;
+    }
+}
 
 void cTobiBase::set_ShotPos(MTX *mat, MTX to)
 {
@@ -527,7 +1150,8 @@ int cTobiBase::Parabola_move()
 
     copyVec(old, pos);
     if (check_damage()) {
-        effect_sys.emi_set(EFF_BROKEN, (*partsMat(getPartsPtr(PARTS_ROOT)))[3], NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_BROKEN, (*partsMat(getPartsPtr(PARTS_ROOT)))[3], NULL, NULL, NULL, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         TB_del_eff();
         return 1;
     }
@@ -547,7 +1171,8 @@ int cTobiBase::Straight_move()
 
     copyVec(old, pos);
     if (check_damage()) {
-        effect_sys.emi_set(EFF_BROKEN, (*partsMat(getPartsPtr(PARTS_ROOT)))[3], NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_BROKEN, (*partsMat(getPartsPtr(PARTS_ROOT)))[3], NULL, NULL, NULL, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         TB_del_eff();
         return 1;
     }
@@ -581,7 +1206,94 @@ int cTobiBase::Taiki_move()
     return 0;
 }
 
-INCLUDE_ASM(Iwa_move__9cTobiBase);
+int cTobiBase::Iwa_move()
+{
+    VEC old;
+    VEC normal = {0.0f, 0.0f, 0.0f, 1.0f};
+    u32 hit;
+    u32 flag = 0;
+    int isEnd = 0;
+
+    copyVec(old, pos);
+    switch (moveStep) {
+    case 0:
+        copyVec(oldPos, pos);
+        moveStep++;
+        /* fall through */
+    case 1: {
+        if (check_damage()) {
+            effect_sys.emi_set(EFF_IWA_BROKEN, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_IWA, pos, 0, 0, 0, 0);
+            timer = 60;
+            moveStep++;
+            break;
+        }
+        capVu0AddVectorXYZ(pos, pos, move);
+        pos[1] += speedY;
+        speedY -= gravity;
+        ang[0] -= 0.2f;
+        ang[0] = Adjust_theta(ang[0]);
+        PartsWorldCalc();
+        if (effTimer == 0) {
+            effect_sys.emi_set(EFF_IWA_SMOKE, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effTimer = 3;
+        } else {
+            effTimer--;
+        }
+        if (Tobi_AtkCk() == 1) {
+            for (u16 i = 0; i < atkHitEmNum; i++) {
+                cEnemyHuman *em = getAtkHitEmPtr(i);
+                if (em->getId() == 13 || em->getId() == EM_ID_PL_TOP + 13)
+                    isEnd = 1;
+            }
+        }
+        u32 *poly = cAD.HitCheck(hit, old, pos, 0x202000, 0, 0, NULL, NULL);
+        if (hit) {
+            VEC point;
+
+            cAD.getKoten(poly, 0, point);
+            copyVec(pos, point);
+            cAD.getHosen(poly, 0, normal);
+            cAD.getFlag(poly, 0, flag);
+            isEnd = 1;
+        } else if (!CheckDistance(pos, startPos, 600.0f)) {
+            isEnd = 1;
+        }
+        if (isEnd == 1) {
+            VEC up;
+
+            timer = 60;
+            moveStep++;
+            up[0] = 0.0f;
+            up[1] = 1.0f;
+            up[2] = 0.0f;
+            up[3] = 1.0f;
+            if (sceVu0InnerProduct(up, normal) > 0.7f) {
+                if (flag & 0x10)
+                    effect_sys.emi_set(EFF_IWA_WATER, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                else
+                    effect_sys.emi_set(EFF_IWA_GROUND, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            } else {
+                effect_sys.emi_set(EFF_IWA_BROKEN, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            }
+            SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_IWA, pos, 0, 0, 0, 0);
+            atk.flag = ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
+            atk.range = atkRange = 10.0f;
+            Tobi_AtkCk();
+        }
+        break;
+    }
+    case 2:
+        Hide();
+        PartsWorldCalc();
+        if (--timer <= 0) {
+            TB_del_eff();
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 int cTobiBase::Pl07_bigarrow_move()
 {
@@ -658,7 +1370,59 @@ int cTobiBase::Pl07_bigarrow_move()
     return 0;
 }
 
-INCLUDE_ASM(Pl07_lightning_move__9cTobiBase);
+int cTobiBase::Pl07_lightning_move()
+{
+    VEC old;
+
+    copyVec(old, pos);
+    switch (moveStep) {
+    case 0:
+        Tobi_move();
+        PartsWorldCalc();
+        Tobi_AtkCk();
+        if (Tobi_ScrCk(old) == 1 || --timer <= 0) {
+            VEC point;
+            VEC from;
+            VEC to;
+            u32 hit;
+            cPl *pl = dynamic_cast<cPl *>(owner);
+
+            TB_del_eff();
+            moveStep++;
+            timer = 120;
+            pl->set_plAtkWork(&atk, 25.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitNum);
+            atkRange = atk.range;
+            ang[0] = 0.0f;
+            copyVec(pos, old);
+            copyVec(from, pos);
+            copyVec(to, pos);
+            from[1] += 2.0f;
+            to[1] -= 10000.0f;
+            u32 *poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_2, 0, 0, NULL, NULL);
+            if (hit) {
+                cAD.getKoten(poly, 0, point);
+                copyVec(pos, point);
+            } else {
+                pos[1] = pl->pos[1];
+            }
+            effect_sys.emi_set(0x151, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            int bank = pl->get_plSeBankNo(1);
+            SndSE.seReq3D(bank, 1, pos, 0, 0, 0, 0);
+        }
+        break;
+    case 1:
+        Hide();
+        PartsWorldCalc();
+        Tobi_Pl07Lightning_AtkCk();
+        if (--timer <= 0) {
+            TB_del_eff();
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 int cTobiBase::Homing_move()
 {
@@ -864,7 +1628,45 @@ void cTobiBase::Bomb_line_move()
     PartsWorldCalc();
 }
 
-INCLUDE_ASM(Taiho_move__9cTobiBase);
+int cTobiBase::Taiho_move()
+{
+    VEC old;
+
+    copyVec(old, pos);
+    switch (moveStep) {
+    case 0:
+        ang[0] = Adjust_theta(ang[0] + targetPos[0] * (PI / 180.0f));
+        if (ang[0] < -PI / 2 || ang[0] > PI / 2)
+            ang[0] = PI / 2;
+        Tobi_move();
+        PartsWorldCalc();
+        if (Tobi_EndCk(old) == 1) {
+            timer = 30;
+            moveStep++;
+            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 30.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitNum);
+            atkRange = atk.range;
+            if (hitWall && !(hitFlag & 0x1080)) {
+                effect_sys.emi_set(EFF_BAKUHATU_GROUND, getPartsPtr(PARTS_ROOT)->getWMat2()[3], NULL, NULL, this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            } else {
+                effect_sys.emi_set(EFF_BAKUHATU, getPartsPtr(PARTS_ROOT)->getWMat2()[3], NULL, NULL, this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            }
+            SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_BAKUHATU, pos, 0, 0, 0, 0);
+        }
+        break;
+    case 1:
+        Hide();
+        Tobi_AtkCk();
+        PartsWorldCalc();
+        if (--timer <= 0) {
+            TB_del_eff();
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 int cTobiBase::Xavi_move()
 {
@@ -921,7 +1723,8 @@ int cTobiBase::Xavi_move()
         }
         effTimer %= 6;
         if (effTimer == 0)
-            effect_sys.emi_set(0x2BD, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(0x2BD, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         effTimer++;
         break;
     case 3:
@@ -976,40 +1779,897 @@ int cTobiBase::Xavi_move_sub(f32 *old)
     return isWall;
 }
 
-INCLUDE_ASM(Denjin_move__9cTobiBase);
+int cTobiBase::Denjin_move()
+{
+    VEC old;
 
-INCLUDE_ASM(Bomb_Drop_move__9cTobiBase);
+    copyVec(old, pos);
+    Tobi_move();
+    PartsWorldCalc();
+    Tobi_AtkCk();
+    switch (moveStep) {
+    case 0:
+        if (Tobi_ScrCk(old) == 1) {
+            moveStep++;
+            syosoku = 0.0f;
+            pos = old;
+        }
+        /* fall through */
+    case 1:
+        if (timer % 3 == 0)
+            effect_sys.emi_set(EFF_DENJIN_SPARK, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        if (timer % 6 == 0)
+            effect_sys.emi_set(EFF_DENJIN_SPARK_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        timer++;
+        timer %= 18;
+        {
+            cPl *pl = dynamic_cast<cPl *>(owner);
+            if (--effTimer <= 0 || !pl->isRyuhaNow() || pl->nowAttackType != cPl::CPL_ATK_TYPE_RYUHA4) {
+                TB_del_eff();
+                return 1;
+            }
+        }
+        break;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(Bomb_atk__9cTobiBasePfffUi);
+int cTobiBase::Bomb_Drop_move()
+{
+    VEC old;
+    VEC now;
 
-INCLUDE_ASM(Senko_move__9cTobiBase);
+    copyVec(old, pos);
+    Tobi_parabola_move();
+    copyVec(now, pos);
+    if (ang[1] != 0.0f) {
+        MTX rot;
+        VEC step;
 
-INCLUDE_ASM(Arrowrain_move__9cTobiBase);
+        step[1] = step[0] = 0.0f;
+        step[2] = 5.5f;
+        step[3] = 1.0f;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[0]);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(step, rot[0], step);
+        capVu0AddVectorXYZ(pos, pos, step);
+        PartsWorldCalc();
+        copyVec(pos, now);
+    } else {
+        PartsWorldCalc();
+    }
+    if (Tobi_AtkCk() == 1) {
+        effect_sys.eff_del(EFF_BOMB_FIRE, 2, (MTX *)this, this, 0);
+        Bomb_atk(pos, atk.power, 20.0f, EFF_BAKUHATU);
+        return 1;
+    }
 
-INCLUDE_ASM(Pl08_snowball_move__9cTobiBase);
+    VEC point;
+    VEC normal;
+    VEC up;
+    u32 hit;
+    int isHit = 0;
+    u32 *poly = cAD.HitCheck(hit, old, pos, ATARI_TAMA_1, 0, 0, NULL, NULL);
+    if (hit) {
+        cAD.getKoten(poly, 0, point);
+        copyVec(pos, point);
+        cAD.getHosen(poly, 0, normal);
+        isHit = 1;
+    } else if (!CheckDistance(pos, startPos, 600.0f)) {
+        effect_sys.eff_del(EFF_BOMB_FIRE, 2, (MTX *)this, this, 0);
+        return 1;
+    }
+    if (isHit) {
+        up[0] = 0.0f;
+        up[1] = 1.0f;
+        up[2] = 0.0f;
+        up[3] = 1.0f;
+        if (sceVu0InnerProduct(up, normal) > 0.7f) {
+            effect_sys.eff_del(EFF_BOMB_FIRE, 2, (MTX *)this, this, 0);
+            Bomb_atk(pos, atk.power, 20.0f, EFF_BAKUHATU_GROUND);
+        } else {
+            effect_sys.eff_del(EFF_BOMB_FIRE, 2, (MTX *)this, this, 0);
+            Bomb_atk(pos, atk.power, 20.0f, EFF_BAKUHATU);
+        }
+        return 1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(Pl08_snowball_move_sub__9cTobiBasePf);
+void cTobiBase::Bomb_atk(f32 *center, f32 power, f32 range, u32 effect)
+{
+    ATK_CK_WORK bomb;
 
-INCLUDE_ASM(Hadouken_move__9cTobiBase);
+    bomb.power = power;
+    bomb.kind = ATK_CK_WORK::ATK_KIND_2;
+    bomb.flag = ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_80;
+    bomb.range = range;
+    bomb.type = cPl::CPL_ATK_TYPE_NONE;
+    bomb.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+    bomb.se = ATK_CK_WORK::ATK_SE_WEP010;
+    bomb.gauge = 0;
+    bomb.no = 0;
+    Attack_ck(*this, center, center, bomb);
+    effect_sys.emi_set(effect, center, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_BAKUHATU, center, 0, 0, 0, 0);
+}
 
-INCLUDE_ASM(Offence_move__9cTobiBase);
+int cTobiBase::Senko_move()
+{
+    switch (moveStep) {
+    case 0:
+        Tobi_AtkCk();
+        PartsWorldCalc();
+        if (--timer <= 0) {
+            timer = 5;
+            moveStep++;
+            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 30.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitNum);
+        }
+        break;
+    case 1:
+        Tobi_AtkCk();
+        PartsWorldCalc();
+        if (--timer <= 0) {
+            TB_del_eff();
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(Pl08_jsb_move__9cTobiBase);
+int cTobiBase::Arrowrain_move()
+{
+    switch (moveStep) {
+    case 0:
+        Tobi_move();
+        PartsWorldCalc();
+        if (!shotKind) {
+            Tobi_AtkCk();
+            if (--timer <= 0) {
+                timer = 200;
+                moveStep++;
+                effect_sys.emi_set(EFF_ARROWRAIN_START, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.eff_del(0x145, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+                cPl *pl = dynamic_cast<cPl *>(owner);
+                int bank = pl->get_plSeBankNo(0);
+                int se = pl->change_plEmSeCode(0, 12);
+                SndSE.seReq3D(bank, se, pos, 0, 0, 0, 0);
+            }
+        } else {
+            if (--timer <= 0) {
+                Hide();
+                timer = 20;
+                effTimer = 180;
+                moveStep++;
+            }
+        }
+        break;
+    case 1:
+        Hide();
+        PartsWorldCalc();
+        if (--timer <= 0) {
+            if (shotKind) {
+                moveStep++;
+                Show();
+                syosoku = 8.0f;
+                copyVec(targetPos, pos);
+                effect_sys.emi_set(EFF_ARROWRAIN, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            } else {
+                TB_del_eff();
+                return 1;
+            }
+        }
+        break;
+    case 2: {
+        moveStep = 3;
+        copyVec(pos, targetPos);
+        f32 angle[11][2] = {{30.0f, 0.0f},   {75.0f, 0.0f},   {45.0f, 30.0f},  {45.0f, -30.0f},  {45.0f, 90.0f}, {75.0f, 120.0f},
+                            {45.0f, 150.0f}, {45.0f, -90.0f}, {75.0f, -120.0f}, {45.0f, -150.0f}, {60.0f, 180.0f}};
+        u8 no = (shotKind - 1) % 10;
+        ang[0] = Adjust_theta(angle[no][0] * (PI / 180.0f));
+        ang[1] = Adjust_theta(owner->ang[1] + (angle[no][1] + ((int)(GameRnd() % 40) - 20)) * (PI / 180.0f));
+        if ((shotKind - 1) % 4 == 0) {
+            cPl *pl = dynamic_cast<cPl *>(owner);
+            int bank = pl->get_plSeBankNo(0);
+            int se = pl->change_plEmSeCode(0, 13);
+            SndSE.seReq3D(bank, se, pos, 0, 0, 0, 0);
+        }
+    }
+        /* fall through */
+    case 3: {
+        VEC old;
 
-INCLUDE_ASM(Pl08_snowman_move__9cTobiBase);
+        copyVec(old, pos);
+        if (effTimer > 0)
+            effTimer--;
+        Tobi_move();
+        PartsWorldCalc();
+        Tobi_AtkCk();
+        if (Tobi_ScrCk(old) == 1) {
+            effect_sys.emi_set(EFF_ARROWRAIN_HIT, pos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            if (effTimer <= 0) {
+                TB_del_eff();
+                return 1;
+            }
+            moveStep = 2;
+        }
+        break;
+    }
+    }
+    return 0;
+}
 
-INCLUDE_ASM(Pl14_hawk_move__9cTobiBase);
+int cTobiBase::Pl08_snowball_move()
+{
+    VEC step = {0.0f, 0.0f, 0.0f, 1.0f};
+    MTX rot;
+    VEC old;
+    VEC ground;
+    VEC to;
+    VEC from;
+    u32 hit;
+    f32 rate = 0.1f;
+    u32 *poly;
 
-INCLUDE_ASM(Senbon_move__9cTobiBase);
+    switch (moveStep) {
+    case 0:
+        effTimer = 1;
+        speedY = 4.0f;
+        field_0x66b = 0;
+        moveStep++;
+        cParts::scale[0] = 0.1f;
+        cParts::scale[1] = 0.1f;
+        cParts::scale[2] = 0.1f;
+        /* fall through */
+    case 1:
+        copyVec(old, pos);
+        copyVec(oldPos, pos);
+        step[2] = syosoku;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(move, rot[0], step);
+        capVu0AddVectorXYZ(pos, pos, move);
+        if (Pl08_snowball_move_sub(old)) {
+            field_0x66b = 0;
+            moveStep = 3;
+            break;
+        }
+        {
+            copyVec(to, pos);
+            copyVec(from, pos);
+            from[1] = pos[1] + 5.0f;
+            to[1] = -500.0f;
+            poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_1, 0, 0, NULL, NULL);
+            if (hit) {
+                cAD.getKoten(poly, 0, from);
+                pos[1] = from[1];
+                copyVec(ground, pos);
+            }
+        }
+        cParts::scale[0] += rate;
+        cParts::scale[1] += rate;
+        cParts::scale[2] += rate;
+        if (cParts::scale[0] > 1.0f)
+            cParts::scale[2] = cParts::scale[1] = cParts::scale[0] = 1.0f;
+        speedY += timer * rate;
+        pos[1] += speedY;
+        ang[0] += 0.4f;
+        ang[0] = Adjust_theta(ang[0]);
+        PartsWorldCalc();
+        if (timer % 6 == 0)
+            effect_sys.emi_set(EFF_SNOWBALL, ground, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        atk.range = atkRange = cParts::scale[0] * 10.0f;
+        if (Tobi_AtkCk()) {
+            field_0x66b = 1;
+            cPl *pl = dynamic_cast<cPl *>(owner);
+            int bank = pl->get_plSeBankNo(6);
+            int se = pl->change_plEmSeCode(6, 0x32);
+            SndSE.seReq3D(bank, se, pos, 0, 0, 0, 0);
+        }
+        if (timer++ >= 10) {
+            field_0x66b = 0;
+            moveStep++;
+            atk.range = atkRange = 10.0f;
+        }
+        break;
+    case 2:
+        copyVec(old, pos);
+        copyVec(oldPos, pos);
+        step[2] = syosoku;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(move, rot[0], step);
+        capVu0AddVectorXYZ(pos, pos, move);
+        if (Pl08_snowball_move_sub(old)) {
+            field_0x66b = 0;
+            moveStep++;
+            break;
+        }
+        {
+            copyVec(to, pos);
+            copyVec(from, pos);
+            from[1] = pos[1] + 5.0f;
+            to[1] = -500.0f;
+            poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_1, 0, 0, NULL, NULL);
+            if (hit) {
+                cAD.getKoten(poly, 0, from);
+                pos[1] = from[1];
+                copyVec(ground, pos);
+            }
+        }
+        speedY = 15.0f;
+        pos[1] += speedY;
+        ang[0] += 0.4f;
+        ang[0] = Adjust_theta(ang[0]);
+        PartsWorldCalc();
+        syosoku -= syosoku / 64.0f;
+        if (Tobi_AtkCk()) {
+            field_0x66b = 1;
+            for (int i = 0; i < atkHitEmNum; i++) {
+                /* nothing is done with them */
+            }
+            cPl *pl = dynamic_cast<cPl *>(owner);
+            int bank = pl->get_plSeBankNo(6);
+            int se = pl->change_plEmSeCode(6, 0x32);
+            SndSE.seReq3D(bank, se, pos, 0, 0, 0, 0);
+        }
+        if (timer % 6 == 0)
+            effect_sys.emi_set(EFF_SNOWBALL, ground, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        if (timer++ >= 50) {
+            field_0x66b = 0;
+            moveStep++;
+        }
+        break;
+    case 3: {
+        field_0x66b = 0;
+        cPl *pl = dynamic_cast<cPl *>(owner);
+        int bank = pl->get_plSeBankNo(0);
+        int se = pl->change_plEmSeCode(0, 6);
+        SndSE.seReq3D(bank, se, pos, 0, 0, 0, 0);
+        moveStep++;
+        break;
+    }
+    case 4:
+        moveStep++;
+        break;
+    case 5:
+        effect_sys.emi_set(EFF_SNOWBALL_BROKEN, getWMat2()[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        TB_del_eff();
+        return 1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(Pl01_l2atk_move__9cTobiBase);
+int cTobiBase::Pl08_snowball_move_sub(f32 *old)
+{
+    VEC now;
+    VEC point;
+    VEC from;
+    VEC to;
+    u32 hit;
+    int isWall = 0;
 
-INCLUDE_ASM(Pl01_l2atk_wall_sub__9cTobiBasePf);
+    copyVec(from, old);
+    copyVec(to, pos);
+    from[1] += 10.0f * 0.01f;
+    to[1] += 10.0f * 0.01f;
+    u32 *poly = cAD.HitCheck(hit, from, to, 0x1000, 0, 0, NULL, NULL);
+    if (hit) {
+        cAD.getKoten(poly, 0, point);
+        copyVec(now, point);
+        isWall = 1;
+    } else {
+        copyVec(now, pos);
+    }
+    copyVec(from, now);
+    copyVec(to, now);
+    from[1] += 50.0f;
+    to[1] -= 10000.0f;
+    poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_2, 0, 0, NULL, NULL);
+    if (hit) {
+        cAD.getKoten(poly, 0, point);
+        copyVec(pos, point);
+    } else {
+        now[1] = old[1];
+        copyVec(pos, now);
+    }
+    return isWall;
+}
 
-INCLUDE_ASM(Pl01_l2atk_grd_sub__9cTobiBase);
+int cTobiBase::Hadouken_move()
+{
+    VEC old;
 
-INCLUDE_ASM(__static_initialization_and_destruction_0$cTobiBase);
+    copyVec(old, pos);
+    Tobi_move();
+    PartsWorldCalc();
+    Tobi_AtkCk();
+    if (Tobi_ScrCk(old) == 1 || --effTimer <= 0) {
+        TB_del_eff();
+        return 1;
+    }
+    timer %= 3;
+    if (timer == 0)
+        effect_sys.emi_set(EFF_HADOUKEN, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    timer++;
+    cPl *pl = dynamic_cast<cPl *>(owner);
+    if (!pl->isRyuhaNow() || pl->nowAttackType != cPl::CPL_ATK_TYPE_RYUHA4) {
+        TB_del_eff();
+        return 1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(_GLOBAL_$I$D__muhon_prog_cTobiBase.cppyhbaaa);
+int cTobiBase::Offence_move()
+{
+    VEC old;
 
-INCLUDE_ASM(_GLOBAL_$D$D__muhon_prog_cTobiBase.cppWocaaa);
+    copyVec(old, pos);
+    switch (moveStep) {
+    case 0:
+        ang[0] = Adjust_theta(ang[0] + 3.5f * (PI / 180.0f));
+        if (ang[0] < -PI / 2 || ang[0] > PI / 2)
+            ang[0] = PI / 2;
+        Tobi_move();
+        PartsWorldCalc();
+        if (Tobi_EndCk(old) == 1) {
+            timer = 30;
+            moveStep++;
+            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 30.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitNum);
+            atkRange = atk.range;
+            {
+                u32 effNo[3] = {EFF_OFFENCE, EFF_OFFENCE_2, 0};
+
+                effect_sys.emi_set(effNo[shotKind], NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            }
+            if (shotKind)
+                SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_OFFENCE, pos, 0, 0, 0, 0);
+            else
+                SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_BAKUHATU, pos, 0, 0, 0, 0);
+        }
+        break;
+    case 1:
+        Hide();
+        Tobi_AtkCk();
+        PartsWorldCalc();
+        if (--timer <= 0) {
+            TB_del_eff();
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+int cTobiBase::Pl08_jsb_move()
+{
+    VEC old;
+    VEC step = {0.0f, 0.0f, 0.0f, 1.0f};
+    MTX rot;
+
+    switch (moveStep) {
+    case 0:
+        copyVec(old, pos);
+        if (check_damage()) {
+            effect_sys.emi_set(EFF_JSB_BROKEN, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            moveStep++;
+            break;
+        }
+        step[2] = syosoku;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(move, rot[0], step);
+        capVu0AddVectorXYZ(pos, pos, move);
+        pos[1] -= gravity * 150.0f;
+        PartsWorldCalc();
+        if (Tobi_EndCk(old) == 1) {
+            effect_sys.emi_set(EFF_JSB_BROKEN, getPartsPtr(PARTS_ROOT)->getWMat2()[3], NULL, NULL, this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            moveStep++;
+        }
+        break;
+    case 1:
+    case 2:
+        moveStep++;
+        break;
+    case 3:
+        return 1;
+    }
+    return 0;
+}
+
+int cTobiBase::Pl08_snowman_move()
+{
+    VEC old;
+    f32 size = 1.0f;
+
+    copyVec(old, pos);
+    switch (moveStep) {
+    case 0:
+        size += (int)(GameRnd() % 50) * 0.01f;
+        cParts::scale[0] *= size;
+        cParts::scale[1] *= size;
+        cParts::scale[2] *= size;
+        effTimer = GameRnd() % 30 - 15;
+        if (effTimer == 0)
+            effTimer = 1;
+        moveStep++;
+        /* fall through */
+    case 1:
+        ang[0] = 0.0f;
+        ang[1] = Adjust_theta(ang[1] + effTimer * (PI / 180.0f));
+        capVu0AddVectorXYZ(pos, pos, move);
+        pos[1] += speedY;
+        speedY -= gravity;
+        Tobi_AtkCk();
+        PartsWorldCalc();
+        if (Tobi_ScrCk(old) == 1) {
+            SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_BAKUHATU, pos, 0, 0, 0, 0);
+            effect_sys.emi_set(EFF_SNOWMAN_BROKEN, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            moveStep++;
+        }
+        break;
+    case 2: {
+        cPl *pl = dynamic_cast<cPl *>(owner);
+        int bank = pl->get_plSeBankNo(0);
+        int se = pl->change_plEmSeCode(0, 6);
+        SndSE.seReq3D(bank, se, pos, 0, 0, 0, 0);
+        moveStep++;
+        break;
+    }
+    case 3:
+        moveStep++;
+        break;
+    case 4:
+        return 1;
+    }
+    return 0;
+}
+
+int cTobiBase::Pl14_hawk_move()
+{
+    VEC old;
+    VEC step = {0.0f, 0.0f, 0.0f, 1.0f};
+    MTX rot;
+    VEC to;
+    VEC from;
+    VEC angle = {0.0f, 0.0f, 0.0f, 1.0f};
+    u32 hit;
+    f32 height; /* of its own, above the ground */
+    u32 *poly;
+
+    copyVec(old, pos);
+    switch (moveStep) {
+    case 0:
+        gravity = 2.0f;
+        timer = 0;
+        effTimer = 0;
+        speedY = -5.5f;
+        motion.setMotion(motionPtr, 0, NULL, 0, sequencePtr, 0, 0.0f, 0.0f, 4);
+        cParts::scale[0] = 2.0f;
+        cParts::scale[1] = 2.0f;
+        cParts::scale[2] = 2.0f;
+        count = GameRnd() % 7 | 8;
+        moveStep++;
+        /* fall through */
+    case 1:
+        if (ryuhaIdx % 6 == 0) {
+            if (field_0x66b == 0)
+                effect_sys.emi_set(EFF_HAWK, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            else
+                effect_sys.emi_set(EFF_HAWK_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        }
+        motion.moveMotion();
+        pos[1] += speedY;
+        gravity -= gravity * 0.3f;
+        speedY += gravity;
+        step[2] = syosoku;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(move, rot[0], step);
+        capVu0AddVectorXYZ(pos, pos, move);
+        copyVec(to, pos);
+        copyVec(from, pos);
+        from[1] = 5000.0f;
+        to[1] = -1000.0f;
+        {
+            poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_1, 0, 0, NULL, NULL);
+            if (hit) {
+                cAD.getKoten(poly, 0, from);
+                height = count * 0.1f;
+                f32 ground = from[1] + height * 10.0f;
+                if (pos[1] <= ground) {
+                    pos[1] = ground;
+                    moveStep++;
+                    motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 1);
+                }
+            } else {
+                moveStep++;
+                motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 1);
+            }
+        }
+        if (timer++ >= 240) {
+            moveStep++;
+            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 1);
+        }
+        Tobi_AtkCk();
+        CalculateAngle_mat(angle, rot);
+        ang[0] = angle[0];
+        ang[1] = angle[1];
+        ang[2] = angle[2];
+        PartsWorldCalc();
+        if (Tobi_ScrCk(old) == 1) {
+            timer = 0;
+            ang[0] = -PI / 4;
+            moveStep = 7;
+            if (field_0x66b == 0)
+                effect_sys.emi_set(EFF_HAWK_HIT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            else
+                effect_sys.emi_set(EFF_HAWK_HIT_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 4);
+        }
+        break;
+    case 2:
+        timer = 0;
+        if (effTimer == 0 && motion.moveMotion() == 4) {
+            effTimer = 1;
+            moveStep++;
+        }
+        /* fall through */
+    case 3:
+        if (effTimer == 1) {
+            motion.setMotion(motionPtr, 0, NULL, 0, sequencePtr, 0, 0.0f, 0.0f, 1);
+            moveStep++;
+        }
+        /* fall through */
+    case 4:
+        if (ryuhaIdx % 6 == 0) {
+            if (field_0x66b == 0)
+                effect_sys.emi_set(EFF_HAWK, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            else
+                effect_sys.emi_set(EFF_HAWK_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        }
+        step[2] = syosoku;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(move, rot[0], step);
+        capVu0AddVectorXYZ(pos, pos, move);
+        copyVec(to, pos);
+        copyVec(from, pos);
+        from[1] = 5000.0f;
+        to[1] = -1000.0f;
+        {
+            poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_1, 0, 0, NULL, NULL);
+            if (hit) {
+                cAD.getKoten(poly, 0, from);
+                height = count * 0.1f;
+                f32 ground = from[1] + height * 10.0f;
+                if (pos[1] <= ground)
+                    pos[1] = ground;
+            }
+        }
+        if (timer++ >= 50) {
+            timer = 0;
+            ang[0] = -PI / 4;
+            if (field_0x66b == 0)
+                effect_sys.emi_set(EFF_HAWK_HIT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            else
+                effect_sys.emi_set(EFF_HAWK_HIT_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            moveStep++;
+            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 4);
+        }
+        Tobi_AtkCk();
+        CalculateAngle_mat(angle, rot);
+        ang[0] = angle[0];
+        ang[1] = angle[1];
+        ang[2] = angle[2];
+        PartsWorldCalc();
+        if (Tobi_ScrCk(old) == 1) {
+            timer = 0;
+            ang[0] = -PI / 4;
+            moveStep = 7;
+            if (field_0x66b == 0)
+                effect_sys.emi_set(EFF_HAWK_HIT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            else
+                effect_sys.emi_set(EFF_HAWK_HIT_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 4);
+        }
+        break;
+    case 5:
+        motion.moveMotion();
+        pos[1] -= speedY;
+        gravity -= gravity * 0.3f;
+        speedY -= gravity;
+        step[2] = syosoku * 0.5f;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(move, rot[0], step);
+        capVu0AddVectorXYZ(pos, pos, move);
+        if (timer++ >= 10) {
+            timer = 0;
+            ang[0] = -PI / 8;
+            speedY = -5.0f;
+            gravity = 2.0f;
+            moveStep++;
+        }
+        PartsWorldCalc();
+        break;
+    case 6:
+        motion.moveMotion();
+        pos[1] -= speedY;
+        gravity -= gravity * 0.3f;
+        speedY -= gravity;
+        step[2] = syosoku;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(move, rot[0], step);
+        capVu0AddVectorXYZ(pos, pos, move);
+        if (timer++ >= 40) {
+            timer = 0;
+            TB_del_eff();
+            return 1;
+        }
+        PartsWorldCalc();
+        break;
+    case 7:
+        motion.moveMotion();
+        if (timer++ >= 10) {
+            timer = 0;
+            ang[0] = -PI / 8;
+            speedY = -5.0f;
+            gravity = 2.0f;
+            moveStep++;
+        }
+        PartsWorldCalc();
+        break;
+    case 8:
+        motion.moveMotion();
+        pos[1] -= speedY;
+        gravity -= gravity * 0.4f;
+        speedY -= gravity;
+        step[2] = syosoku / 10.0f;
+        sceVu0UnitMatrix(rot);
+        sceVu0RotMatrixY(rot, rot, ang[1]);
+        sceVu0ApplyMatrix(move, rot[0], step);
+        capVu0AddVectorXYZ(pos, pos, move);
+        if (timer++ >= 40) {
+            timer = 0;
+            TB_del_eff();
+            return 1;
+        }
+        PartsWorldCalc();
+        break;
+    }
+    ryuhaIdx++;
+    ryuhaIdx %= 100;
+    return 0;
+}
+
+int cTobiBase::Senbon_move()
+{
+    VEC old;
+
+    copyVec(old, pos);
+    switch (moveStep) {
+    case 0: {
+        VEC step;
+        MTX rot;
+
+        Hide();
+        step[0] = step[1] = 0.0f;
+        step[2] = syosoku;
+        step[3] = 1.0f;
+        sceVu0RotMatrixY(rot, unitMat, ang[1]);
+        sceVu0ApplyMatrix(step, rot[0], step);
+        if (shotKind)
+            step[1] = -1.5f * 1.2f;
+        else
+            step[1] = -1.5f;
+        capVu0AddVectorXYZ(pos, pos, step);
+        PartsWorldCalc();
+        Tobi_AtkCk();
+        if (Tobi_ScrCk(old) == 1) {
+            timer = 30;
+            moveStep++;
+            effect_sys.emi_set(EFF_SENBON_HIT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        }
+        break;
+    }
+    case 1:
+        Hide();
+        PartsWorldCalc();
+        if (--timer <= 0) {
+            TB_del_eff();
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+int cTobiBase::Pl01_l2atk_move()
+{
+    VEC old;
+
+    copyVec(old, pos);
+    switch (moveStep) {
+    case 0: {
+        Tobi_move();
+        if (Pl01_l2atk_wall_sub(old) || !CheckDistance(pos, startPos, maxDist))
+            moveStep++;
+        Pl01_l2atk_grd_sub();
+        PartsWorldCalc();
+        f32 height[2] = {0.0f, 6.0f};
+        Tobi_UpDown_AtkCk(height, 2);
+        if (ryuhaIdx % 2 == 0)
+            effect_sys.emi_set(EFF_PL01_L2ATK, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        if (ryuhaIdx % 4 == 0)
+            effect_sys.emi_set(EFF_PL01_L2ATK_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        ryuhaIdx = (ryuhaIdx + 1) % 8;
+        break;
+    }
+    case 1:
+        TB_del_eff();
+        return 1;
+    }
+    return 0;
+}
+
+int cTobiBase::Pl01_l2atk_wall_sub(f32 *old)
+{
+    VEC from;
+    VEC to;
+    u32 hit;
+
+    copyVec(from, old);
+    copyVec(to, pos);
+    from[1] += 5.0f;
+    to[1] += 5.0f;
+    cAD.HitCheck(hit, from, to, 0x1000, 0, 0, NULL, NULL);
+    if (hit) {
+        copyVec(pos, old);
+        return 1;
+    }
+    return 0;
+}
+
+void cTobiBase::Pl01_l2atk_grd_sub()
+{
+    VEC point;
+    VEC from;
+    VEC to;
+    u32 hit;
+
+    copyVec(from, pos);
+    copyVec(to, pos);
+    from[1] += 6.0f;
+    to[1] -= 6.0f;
+    u32 *poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_2, 0, 0, NULL, NULL);
+    if (hit) {
+        cAD.getKoten(poly, 0, point);
+        copyVec(pos, point);
+    }
+}

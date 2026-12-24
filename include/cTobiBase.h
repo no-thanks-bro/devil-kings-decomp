@@ -46,7 +46,8 @@ public:
         MOVE_PL14_HAWK,
         MOVE_PL14_HAWK_2,
         MOVE_SENBON,
-        MOVE_PL01_L2ATK
+        MOVE_PL01_L2ATK,
+        MOVE_NONE /* it stays where it is */
     };
     /* wallKind: what stops it */
     enum WALL
@@ -128,7 +129,7 @@ public:
     u8 wallKind;             /* 0x668: WALL */
     u8 hitWall;              /* 0x669 */
     u8 hasTarget;            /* 0x66A: targetPos counts */
-    u8 field_0x66b;          /* 0x66B */
+    u8 field_0x66b;          /* 0x66B: a hawk: which of two sets of effects; a snowball: it hit somebody in this frame */
     u32 hitFlag;             /* 0x66C: of the wall that it hit */
     f32 syosoku;             /* 0x670: how far it flies in a frame */
     f32 atkRange;            /* 0x674 */
@@ -152,6 +153,6 @@ public:
     /* size 0x700 */
 };
 
-extern u8 TB[0x700]; /* 0x618410 ? */
+extern cTobiBase TB; /* 0x618410: nothing uses it */
 
 #endif
