@@ -83,9 +83,9 @@ struct GENERAL_STATUS
 {
     u8 isAlive;     /* 0x00: GUESS */
     u8 field_0x01;
-    u8 field_0x02;
-    u8 field_0x03;
-    u8 field_0x04;
+    u8 master;      /* 0x02: GUESS: the lord he serves, 0xFF = none */
+    u8 rank;        /* 0x03: his strength; a lord of the CPU attacks only stronger ones */
+    u8 battleRate;  /* 0x04: of 16: how often he attacks in the battles of the CPU */
     u8 no;          /* 0x05 */
     u8 field_0x06[2];
     int countryFlag;   /* 0x08: a bit for each country that he holds */
@@ -98,7 +98,7 @@ struct COUNTRY_STATUS
     u8 owner;       /* 0x01: the lord who holds it */
     u8 field_0x02;
     u8 field_0x03;
-    int field_0x04;
+    int neighbourFlag; /* 0x04: a bit for each country next to it */
 };
 
 struct GENERAL_INIT_DATA

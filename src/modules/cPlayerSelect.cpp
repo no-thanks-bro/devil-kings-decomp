@@ -451,13 +451,13 @@ void cPlayerSelect::SetupCPURanking()
 
     if (SELECT_PLAYER.endingNum == 0) {
         for (i = 0; i < GENERAL_MAX; i++) {
-            no = SELECT_PLAYER.general[i].field_0x03 = CPU_power_rank_data[Game.selectPlayerNo][i];
+            no = SELECT_PLAYER.general[i].rank = CPU_power_rank_data[Game.selectPlayerNo][i];
             if (no < GENERAL_MAX)
                 Game.generalState[no] = i;
         }
     } else if (SELECT_PLAYER.battleNum[Game.mode] != 0) {
         for (i = 0; i < GENERAL_MAX; i++) {
-            no = SELECT_PLAYER.general[i].field_0x03;
+            no = SELECT_PLAYER.general[i].rank;
             if (no < GENERAL_MAX)
                 Game.generalState[no] = i;
         }
@@ -470,7 +470,7 @@ void cPlayerSelect::SetupCPURanking()
         if (max != 0xFF)
             generalRank[max] = 0;
         for (i = 0; i < GENERAL_MAX; i++) {
-            no = SELECT_PLAYER.general[i].field_0x03 = generalRank[i];
+            no = SELECT_PLAYER.general[i].rank = generalRank[i];
             if (no < GENERAL_MAX)
                 Game.generalState[no] = i;
         }
