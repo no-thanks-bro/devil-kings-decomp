@@ -43,7 +43,7 @@ struct LIGHT_CUT
 /* The file of the lights of a room */
 struct LIGHT_FILE
 {
-    char id[4];       /* 0x00: "LIT" */
+    char id[4];       /* 0x00: "LIT", in two files nothing */
     int field_0x04;   /* 0 in every file */
     u32 cutOffsetOfs; /* 0x08: where cutOffset stands, 16 in every file; nothing reads it */
     int field_0x0c;   /* 0 in every file */
