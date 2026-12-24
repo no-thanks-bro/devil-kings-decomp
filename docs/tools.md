@@ -11,9 +11,9 @@ or at the top of its file. FUNC is a mangled or demangled name, an address of th
 | `get_compilers.sh` | fetches the compiler (on the host) |
 | `extract.py` | takes the code files out of the disc image (on the host) |
 | `verify.sh` | the full check: rules, build, hashes, every function (on the host) |
-| `configure.py` | writes `build.ninja`; `tree.py` keeps the build's own copy of the source, `store.py` the finished results |
+| `configure.py` | writes `build.ninja`; `tree.py` keeps the build's own copy of the source, `store.py` the finished results and the texts of functions that match, for all working copies |
 | `split.py`, `modsplit.py` | main executable and modules -> assembly |
-| `cc.py` | the one place that runs the compiler; with `late_loads.py` (its changed copy) and `ps2as.py` (its assembler) |
+| `cc.py` | the one place that runs the compiler; with `late_loads.py` (its changed copy, see `docs/compiler.md`) and `ps2as.py` (its assembler) |
 | `deadstrip.py` | removes unused functions as the original linker did |
 | `modbuild.py`, `mkrel.py` | the modules: link, and write the `.rel` file |
 | `check_files.py`, `progress.py`, `check_rules.py` | hashes of the 81 files; every function against the original; rules for the source |
