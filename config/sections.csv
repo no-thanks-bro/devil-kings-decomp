@@ -1,0 +1,4 @@
+unit,.text,.data,.rodata,.gcc_except_table,.sbss,.bss
+crt0,0x100000,,,,,
+main_game,,0x2a6f80,0x358d00,,0x3cb400,0x3cb600
+lib,0x2129d0,,0x3becc8,0x3cb380,,

@@ -1,0 +1,51 @@
+# Tools
+
+All run in the container (`tools/dk.sh python3 tools/<name>.py`) unless it says otherwise. Each prints its full description with `--help`
+or at the top of its file. FUNC is a mangled or demangled name, an address of the main executable, or `r001:0x100` for a module.
+
+## Build and check
+
+| tool | what it does |
+| --- | --- |
+| `dk.sh` | the container: builds the image, runs a command in it (on the host) |
+| `get_compilers.sh` | fetches the compiler (on the host) |
+| `extract.py` | takes the code files out of the disc image (on the host) |
+| `verify.sh` | the full check: rules, build, hashes, every function (on the host) |
+| `configure.py` | writes `build.ninja`; `tree.py` keeps the build's own copy of the source, `store.py` the finished results |
+| `split.py`, `modsplit.py` | main executable and modules -> assembly |
+| `cc.py` | the one place that runs the compiler; with `late_loads.py` (its changed copy) and `ps2as.py` (its assembler) |
+| `deadstrip.py` | removes unused functions as the original linker did |
+| `modbuild.py`, `mkrel.py` | the modules: link, and write the `.rel` file |
+| `check_files.py`, `progress.py`, `check_rules.py` | hashes of the 81 files; every function against the original; rules for the source |
+| `progress_svg.py` | the progress display in `README.md` |
+| `selftest.py`, `test_image.py`, `test_cppforms.py` | tests of the tools themselves |
+
+## Look something up
+
+| tool | what it shows |
+| --- | --- |
+| `card.py FUNC` | everything about one function: declaration, callers, callees, data, similar functions, assembly. Start here |
+| `funcasm.py FUNC` | its assembly with names, or a first C draft by m2c |
+| `refs.py X` | who calls, reads or points to something |
+| `classes.py NAME` | a class: size, bases, virtual functions, members, who uses them (`classflow.py` does the reading) |
+| `similar.py FUNC` | the functions most like it |
+| `cppscan.py NAME` | where the source defines and declares it |
+| `abi.py`, `demangle.py` | arguments and return value from the code; readable names |
+| `image.py`, `inventory.py`, `units.py`, `modunits.py` | an original file, the list of all functions, the source files of the game; they check the tables in `config/` |
+
+## Improve a function
+
+| tool | what it does |
+| --- | --- |
+| `try.py SRC -f FUNC` | compiles and compares; names the kind of difference to work on first (`wall.py`; `objcmp.py` compares) |
+| `variants.py` | many spellings of one function from a template, for `try.py --variants` |
+| `permute.py` | searches for a form that matches better (`cppforms.py` has the steps) |
+| `lreg.py`, `gcse.py` | why a variable got its register or its place on the stack |
+| `members.py` | uses of a class member, and a safe way to rename it everywhere |
+| `bakeoff.py` | compares compilers and flags on samples |
+
+## First versions from the assembly
+
+`newunit.py` makes a source file with one `INCLUDE_ASM` line per function, `headers.py` makes headers from the symbol table.
+
+`cap.py` keeps the output of these tools short: what is left out is in `build/last/<tool>.txt`.

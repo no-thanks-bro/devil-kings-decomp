@@ -1,0 +1,408 @@
+# Idioms: what made a miss match
+
+One entry = symptom first, then the form that matched, then where. Three lines at most.
+Search it (`grep`), never read it through. Merge instead of repeating.
+
+Format: `[class] symptom in the asm -> what to write (function that proved it)`
+
+**This list was collected in our decompilation of *Resident Evil 4* (same compiler, build 1.36).** The names in
+brackets are functions and files of that game; its helpers (`PutQuad`, `HALT`, ...) do not exist here. The causes hold for the compiler.
+Entries that this game proves go under "Devil Kings".
+
+## Devil Kings
+
+(none yet)
+
+## referent
+
+## calls
+
+- [flow] a loop with its test at the top and `b` at the end -> the test calls an inline function: `i < getArrayNum()`; `i < num`
+  gives a test at the end (cMapMgr::move). Write the plain `for`, not a `while` with `i++` in the middle (construct, room).
+
+- [calls] the same call twice in both arms of an if, ours only once -> assign to a variable in both arms and `return p;` after it; `return f();` in each arm is merged (mem_alloc)
+
+## flow
+
+- [flow] `bltz` where the game has `bgez` over a shared `return false` -> guard first (`if (!ready) return false;`), last test positive: `if (x >= 0) { ...; return true; } return false;` (MemCreateHeap)
+
+[flow] dead `b` pairs at the end of a `-O0` function (2, 3 with a return value; or 0 and 1): the function before it decides. One that
+returns a local variable or its parameter takes them away for all that follow, one with a `switch` brings them back (em10; em40 isEffJpn).
+[flow] `beq` to a block at the end that loads 0 -> test the other way round with the early return first:
+`if (type != 1) return 0.0f; return x;` (getBulletRatio)
+
+- [flow] a switch over 0, 1, 2 tests `== 1`, `== 0`, `== 2` with no `slti` between, ours has one -> the variable is unsigned (CseSetSoundMode)
+- [flow] a switch tests ranges (`slti 0x30`, `0x5A`, `0x58`) that all go to the default -> cases with the default's body, written
+  out in front of `default:`; which test comes first tells how many there are on each side (systemMeta in ealMidSeq)
+- [flow] a `return x;` out of a loop that does the same as the code behind the loop -> `break;`; it changes also how addresses
+  in the loop are made (`sym+4` from a register instead of its own `lui`) (mlRpcQueueSend)
+
+## code
+
+- [code] `ldl/ldr` + `lw` + `lb` for a string copy, ours has `lwl/lwr` -> `strcpy((char*)p, "...")` with p a pointer to a structure of words, not `char*` (SystemMemInit)
+
+[code] `nop; nop` in front of `div.s`, `sqrt.s`, `div` in the middle of a block -> the division begins a
+statement: give it its own line, `x = a * PI; x /= 127.0f;` (cPenWind::set)
+[code] `pG->flag |= A; pG->flag |= B;` is one load for us, the original loads `pG` again -> the flag is
+set by an inline with a reference or pointer, `FlagOn(pG->flag, A)`, em40 has Flg_on, STA_ON, DBG_OFF (HoldBinocular)
+[code] a loop compares with a register that holds a constant (`slt` instead of `slti`) -> the count
+is a variable set before the pointer: `int n = 75; COMB *p = tbl;` (itemCombineCheck)
+[code] a constant stays in a saved register across calls, `addu x, x, $s2` at the end -> the variable starts with it:
+`u32 r = 0x3f800000; r += Rnd() + ...;` (fRand0_1)
+[code] the parameter's register is overwritten by `movz` -> assign to the parameter itself, `if (no == 0xff) no = 0x40;` (FlrAtSetDefVal)
+[code] `andi x, id, 0xff` before `srl`/`andi 0x1f` of a bit field -> an inline with a `u8` parameter (IDSystem::setCk)
+[code] the register keeps a member's value across a branch where ours loads it again -> a local
+variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
+
+[code] a structure on the stack is used through a saved register inside a loop (`addiu/daddu $s2, $sp`), directly before it
+-> a pointer variable to it, `SET* hs = &set;`, used everywhere (CameraMotion::move)
+- [code] `memset(&x, 0, 16)` on a local is a call, ours is `por; sq` -> through a pointer: an inline `clear(X* p)` (mlSeKeyOn)
+- [code] `lw v0; jr ra; nop`, ours loads in the delay slot; the same variable loaded again in one statement -> `volatile` (mlRpcQueueGetNumVtransReq)
+- [code] `ori a, i, 0x80; or b, a, b` in a loop, ours has moved `| 0x80` out of it -> a variable of its own: `u32 track = i | 0x80;` (stopNotes)
+- [flow] `while (*REG & BIT) { }` tests once before the loop in the game, not in ours -> it depends on what stands before it: a call does it (SyncPath); behind an
+  inline function count the rounds: `for (i = 0; *REG & BIT; i++) { }`, the counter disappears (GSWait)
+- [code] `slti x, 15; movn` where ours has `li 14; slt; movz` -> change the parameter itself, `if (no >= 15) no = 0; type = no;` (VIF1Vu1SetMpg)
+
+[code] `pG` is loaded again after a store to a member, ours keeps it -> the store goes through a reference: `SetDataAdr(field_0x3f0, ...)` (cObjRuger::init)
+[code] `addiu s0,s1,0x320` kept for a member object, then `lhu 0x1E(s0)` -> an inline member function of that object: `atari_info.off()` (cObjRuger::init)
+[code] a float constant one bit off -> it was calculated: `2.86f / 5.0f`, not 0.572f (cObjVp70::init)
+- [code] the loop's counter is copied to another register behind the loop (`daddu a0, s0`) and used there -> a second variable set before the `break`: `dir = i; break;` (DVDNameToIDPlusNo)
+- [code] `sh/sw` of a member through `index + (base + offset)`, others of the same structure through `(base + index) + offset` -> the first ones are casts, `*(u16*)pad[i].button`; the second plain members (PADRead)
+
+- [code] `lbu 1(p); andi 1` for bit 0x100 of a word, ours `lw; andi 0x100` -> the bit goes through a `u8`: `u8 keep = (flag & 0x100) >> 8;` (cSofdec::DispReset)
+
+- [code] a dead `sll x, 24` (or another test's first half) in front of a calculation, and an `andi` behind it that ours has merged -> an `if` whose two arms give the same code: `if (v < 0x80) v = 0x7F - v; else v = -(v - 0x7F);` (convertStick in ps2pad)
+
+## regs
+- [regs] `addu a1, index, base` where ours has `base, index` -> a pointer variable: `u8* from = x.offset % 2048 + x.buffer;` (DVDReadExec)
+- [order] `lui` of a flag's constant before the `lw` of the flag word, ours after it -> an inline with a reference, `check(volatile u32& flag, u32 bit)` (DVDReadAsyncPrio)
+
+- [regs] the address of a member counts from another base than ours -> the store goes through a cast, `*(u64*)&packet.clear.rgbaq = ...`, as in Sony's samples (ClearVRAM)
+
+## order
+
+- [order] two constants or an `ori` one place off -> swap the two independent assignments in the source (temp_mem_alloc); a structure filled with constants: its first loaded constant is the first statement (SystemMemInit)
+
+## data, virtual tables, static objects
+
+- [data] inline functions of a unit come out in another order (`deadstrip`: "function N is X in the game") -> the order of the class
+  definitions: the unit class stands before its manager, `class cMap` then `class cMapMgr` (map_obj). A template member that comes
+  before the static constructor is not `inline`, one behind it is.
+- [data] a varargs function saves one register too many -> give the last parameter a name, `log(char* format, ...)` (cManager<T>::log)
+
+- [data] variables with values stand in `.data`, and `static` ones without in `.bss`, in the order of their definitions (ps2os)
+
+- [data] a unit's `.rodata` begins with "bad_alloc" -> `#include "new.h"` (ps2vi, ps2gif, ps2vif1, ps2ot)
+
+- [data] constants without a name stand before the virtual table in `.rodata`, ours come behind it -> `static const` inside the function that
+  uses them, not at the top of the file (cObjRuger::init, moveReload). `try.py` does not see it, only `check_files.py`.
+
+- [data] a variable without a value lies at another place in `.bss` than its line in the source -> the order is that of the first declaration, `extern` in the header included: put the `extern` line there (ps2scheduler)
+- [order] `lui s0, %hi(var)` before a call whose result goes to `var`, ours behind it -> the types differ, a conversion stands between: `static u32 size; size = getSize();` with an `int` function (CARDIconAlloc)
+
+## vector unit
+
+(the blocks and their functions: guide, "Vector unit and 128-bit code")
+[code] 16 bytes copied by `ldl/ldr/sdl/sdr` where ours has `lq/sq`, or the other way round -> `Vec` (aligned typedef) against
+`tagVec`, or the copy is that of a struct around it.
+[code] `addiu v0,v0,16; daddu v1,v0,zero; sw v1,0(sp); sw v1,0xC(a1)` after a `sq` -> asm output `"=&r"` on a member with input `"0"`:
+`PutQuad(otw->ptr, ...)`. A zero loaded long before its quadword = a `u64` variable that is 0 there.
+[flow] clamp: `acosf(c < -1.0f ? -1.0f : (c > 1.0f ? 1.0f : c))`, or the parameter itself assigned (VecAngle, GetDistAlpha).
+[flow] -O0: `b; nop; b; nop` at the end of a void inline function, or none: it depends on the order in the header, none after
+the first function with a `register` variable that is returned.
+- [order] a plain global or static is loaded before a store to a member, the game loads it after -> not our compiler any more (`tools/late_loads.py`):
+  look for a local copy of the pointer or value in the source that should not be there
+- [code] `andi v, 0x800; sltiu v, 1; beq v, 1`, ours `sra; xori; andi` -> an inline with the flag as parameter compared with `true`:
+  `bool isOff(X* p, u32 flag) { return (p->be_flag & flag) == 0; }` (ESP_IsActive)
+- [code] two `|=` on the same byte are not merged into one -> another member is set from a table between them (cEsp4c::SetFreeWork)
+- [code] a list walked with `now = obj; obj = next` has an extra register or the test as `bnel` -> `T* obj = active; while (obj) { T* now = obj; obj = (T*)obj->next; ... }`, the members themselves and not `getActiveWork()` / `getNext()` (cObjMgr::move)
+- [regs] two float registers swapped in `x * x + z * z` against a constant, in two places of a function -> one variable for both, `length = ...; if (length > 2500.0f)` (Obj1c_Slide)
+- [code] a flag test `(r_no[0] == 1 && r_no[1] == 0)` returned: `movn` -> `if (...) { return 1; } return 0;`, `sltiu` -> the expression itself (cObjBell::ckBreak)
+- [order] `li v0,1; sb; li v0,2; sb` where `setRno(1, 2, 0, 0)` loads both first -> the four `r_no[i] = ...` written out (cObj1c::setCrashBig)
+- `lui; addiu $v1; ...; daddu $s0, $v1` in front of a loop over an array, where the plain loop has `addiu $s0` directly: the body is an inline function that takes `&tbl[i]` (PreTexRender).
+- A static number read again after a store into a member: `u32& num = tbl_num;` at the top (GetTexRenderMgr). A struct around it would match too but is aligned to 8 in .bss.
+- `x >= N` tests with products: no variables for the differences, the whole expression each time, `||` (areaHitSquare). `andi` behind the `sb` of the same value: `switch (data->type)`, not the parameter (AreaDataInit).
+- [flow] `li v1,4` / `bnez` / `li v1,5` where ours always makes `movn`: the choice stands in an inline function with a small return type and two `return`s, `inline char f(p) { if (!x) return 5; return 4; }` (AdaBow_ready00).
+
+[regs] `-O0` matches, at `-O1` only the saved registers are dealt out in another order -> one variable that is used in two branches is two, each declared
+in its own block (`bool hit = true;` in both); they share one stack place at `-O0`, so nothing shows there (Em10_R1_3D, 3F)
+- [flow] `bne` and two `li` into the same saved register where ours always makes `movn`/`movz` -> a `switch` with cases written out in front of `default:`, `case 8: end = 32; break; case 7: case 0x21: default: end = 40;` (Shotgun_fire01); `sltiu x, 5; beqz; li 3; li 2` = `u32 r = Rnd() % 10; switch (r) { case 0: .. case 4: a = 2; break; case 5: .. case 9: default: a = 3; }` (Em36ParasiteSet). No second value, no FAKE.
+- [regs] A pointer sits in `$a2` though `$v1` looks free: it is read earlier than its use, before a table index that needs `$v0,$v1,$a0,$a1`. Read it into a variable in front of the comparison (Rifle_reload).
+- [code] `addiu v1,zero,-0x11` before the `lw` of a `u32` flag word where `&= ~0x10` gives `lw` and `lui/ori`: the flag is cleared with `Flg_off(&word, no)` (Rocket_down00).
+- [regs/flow] The constant of a compare in `$v0` where the original has `$v1` (and one `sb $v0` less, not joined): the two statements in front of the `if` stand in the other order; the first allocation still sees them (cEsp03::SetFreeWork).
+- [order] `sh` of a flag word in the middle and `swc1` in the slot of `jr $ra`: early `return 0;` first, then the float member, then the flags, `return 1;` (cEsp03::SetFreeWork).
+- [code] `lwc1` of a work member again behind the store of its neighbour, where ours keeps the value: the pointer is declared `WORK* wk = NULL;` and set to `&work` below; then the compiler no longer knows that it is not the stack (cEsp4e::move).
+- [code] A float constant of a loop is moved in front of it (`$f20` and up, saved): it stands in a variable at the top of the body, `float ofs_x = 1792.0f;` (esp09).
+- [code] `ori $v0,$zero,0x8000; or` in a GIF tag where ours has `ori ..., 0x8000`: the tag is made in an inline function with `eop` as a parameter (esp09).
+- [regs] several simple loops one after the other, counter and pointer exchanged in all of them ($v1 / $a0) -> one `u32 i;` for all loops in place of
+  `for (u32 i ...)`, each with its own pointer (EspRoomInit); a loop with calls keeps a counter of its own.
+- [order] `and x, 7` before `srl x, 3` in `flag[no >> 3] &= ~(1 << (no & 7))` -> `u32 idx = no >> 3;` in front of the bit (EspCoreKindOff).
+- [flow] one `return 0` in the middle that a later test jumps back to -> the last test the right way round, `if (ok) { ...; return 1; } return 0;`, the tests before it with an early return.
+- [flow] `beqz x; sw zero, m` (slot)`; b end` where ours has one `bnez` to the end -> `m = 0;` stands in both branches, not in front of the `if` (Em39DamageCk).
+- [code] In a loop, the constants of a `switch` sit in saved registers together with `x = 1;` of the bodies, in the game they are loaded again: loop.c joins a later constant with an earlier one of the same or a wider type (Em39WarpCk, parked, not solved).
+- [flow] `bc1tl; li v1,1` where ours has `bc1t; li; li; movn` for `if (f(a, b) <= r) { ret = 1; }`: put the result into a variable first, `f32 dist = f(a, b); if (dist <= r) { ret = 1; }` (cameraHitCheck).
+- [flow] The same block stands in several cases of a `switch` and the game has it once, in the middle of another case: the last copy in the source is the one that stays, so the case with the kept copy comes last (em_shield checkDamage).
+- [regs] `getPartsPtr()` results in two different saved registers in the branches of one function -> one variable for the whole function, and an own one declared in the blocks with the other register (em_shield checkDamage).
+- [flow] A jump table that starts at 0 though the first case with code is 5: the cases without code of their own are written out in front of `default:` (em_shield checkDamage).
+- [regs] big function, some variables on the stack where the game has them in registers: the order of the declarations with their first values decides
+  (life length); let `variants.py` try orders in which the stack places keep the game's order (create_screen_tex: 94% to 100%).
+- [code] `daddu $sN, $zero, $zero` early, `dsll x, $sN, 24` much later: a `u16 psm = 0;` from the top of the function used in both blocks, not a literal 0 (create_screen_tex).
+- [order] in a block of loads from one pointer the game has another member last: the last statement of the source that uses the pointer is preferred, so put it one earlier.
+- [flow] A call stands once behind a `switch` whose cases only load its first argument, and the pointer is read in the slot (`beql; lw a2`): every case has the
+  whole `if (em->modelInit(...) == 0) { ...; return; } break;`, the compiler joins them. With a variable for the argument one `lw` stays too many (Em2c_R0_Init).
+- [flow] Both arms of `if (a) { if (x > 1) A else B } else { if (x > 0) A else B }` jump to one A and one B: `if (a ? x > 1.0f : x > 0.0f) A else B` (Em2cDamageCk).
+- [code] `lui 0x10; and; sltu $zero` for a flag kept over a call, ours `sra; andi 1`: `bool f = false; if (flag & X) { f = true; }`, not `!= 0` or `? :` (Em2cDamageCk).
+- [flow] a short `bool` check with `bne` over the body and `return 0` as the last block; ours begins with `beql` -> early return first: `if (kind != 1) { return false; } if (flag & bit) { return true; } return false;` (cEm31::ckAtkHit)
+- [flow] two branches with the same last tests are merged in ours -> `return a < b;` as the last test in one of them (Em31CatchCk)
+- A loop over a local table compares with a register (`li $s2, 6; ... slt`), not `slti`, and adds `sll i, 2` to two bases: `int num = sizeof(list) / sizeof(list[0]); for (int i = 0; i < num; i++) f(list[i].id, list[i].num);` in place. In an inline function the count becomes `slti`.
+- [flow] `beql x; lbu; b end; li s, 3` for the second arm of an if-else chain and `bnez end; li s, 4` for the first, ours has `bnez` for both -> the variable is not set before the chain: `int state; if (ok) { chain } else { state = 0; }` (BulletInfo::move)
+- [flow] every case of a `switch` keeps its own `sb`, ours has one at the end -> `default:` stands last, it hides in the slots of the tests (BulletInfo::move)
+- **`if (a || b) X;`: the game loads a global again at X, ours keeps the register of before the `if`**: the test stood the other way
+  round with something in the first branch that is gone in the finished code: `if (!(a || b)) { found = p->corner; } else { X; }`
+  (`cornerMove`). A label with two jumps ends what the compiler knows; `if (a || b) X;` alone has only one.
+- **Two constants in `$v0` / `$v1` the wrong way round in front of two stores, no order helps**: one of them is a variable that is set
+  in two blocks (`one = 1; ... one = 1;`): it gets its register after the others (`SceAtCheckSystemItemSet`).
+- [order] The constants of a loop (`li i, 9`, hoisted addresses) stand behind the last call in front of the loop, ours one or two calls earlier: something with a loop note stands between, `do { for (...) { } } while (0);` (SceElevator). Mark it FAKE.
+- [flow] `b` into the middle of an endless loop, whose increments and `SceSleep(1)` stand at its top, the exit test at the end -> `for (;; speed += a, SceSleep(1)) { ...; if (end) { break; } }`, not `while (1)` (SceElevator).
+- [regs] A symbol's address built anew at each use (`lui a3; addiu a3, a3`), twice for one `if (p) p->flag |= x;` -> a local pointer set once at the top, `CLOTH_INFO* cloth = &leonJacket;`, that found no register (SceElevator). It also shifts the numbers of all scratch registers behind it.
+- [regs] `neg f20, f21` where ours has `neg f20, f20` after `add = speed;` -> a variable of its own in each loop, not one for the function (SceElevator).
+- A constant is loaded far too early (`li a0,2` in the middle of clearing flags) and used much later: the bit went through an inline method, `offFlag(2)` with `flag &= ~bit`; the register of the argument stays for the later compare.
+- An address or argument of a call is computed before a condition that is itself an argument, the game has it after: put the condition into a local first (`u32 low = y + 1000.0f < to.y; f(this, &to, low)`).
+- Two `Vec` in one stack slot, and `LIMIT_ANGLE()` behind it: one is in an inner block, the other is declared after the `switch`, not at the top.
+- [regs] `em` and `wk` swapped in a `switch` whose cases all end with the same store -> the store stands once behind the `switch`, `default: return;` (Em22SeMove). Two addresses and a manager swapped around `F(m, 'y', G(..))` -> `ang = G(..); F(m, 'y', ang);` (Em22_R1_ck_0D).
+- [regs] a float result sits in the register of a later or earlier variable -> one variable is used again: `add = ABSF(ang);`, `ang = ABSF(Muku(..));`, one `ang` for the limit and the result of `Muku` (em22).
+- [flow] `andi $t1, 0xFFFF` before one common `MotionSetCore` behind a `switch` -> `mot`, `seq` and `int flag` are set in the cases, one call after it (Em22_R1_Dm_01).
+- [code] A long chain `f(a) == 1 || f(b) == 1 || ...` where `li $v1, 1` is built anew for all but the last ten tests, ours keeps it in one register -> one `if (f(x) == 1) { return 1; }` per test (getRoomEtcDoor).
+- [flow] A block `return 0` in the middle that later tests jump back to, but the last `return 0` stands on its own (`bne; daddu v0, 0, 0` over the last block) -> `if (ok) { ... } else { return 0; } return ret;` (etcModelSet). For two tests: `if (!a) return 0; if (b) { ...; return 1; } return 0;` (getRoomEtc).
+- [flow] `sub-range -> return 3` twice at the end and an early `return 3` that jumps there: two separate `if`s, not one with `||` (GetEtcAmbType).
+- [flow] a loop entered by `b` to its bottom, where the step, the exit test and behind it the exit's own code stand: `for (;;) { step; if (end) { ...; break; } ... }`,
+  the exit first; not `while (true)`, whose constant test counts as the first exit and stops the turning of the loop (pzlPlayer::selPiece).
+- [regs] `addiu v1,s0,1; subu v0,v1,v0` where ours makes `addiu v0,v0,-1; subu v0,s0,v0`, or a value gets a new register instead of its operand's ->
+  the variable is one of the whole function, used again further down (`max` in pzlPlayer::movePiece); the same for two loops' `i`, `j` (pzlBoard::putPiece).
+- [flow] `bnel v0; b end; li v0,0` for `if (!f()) return false;` -> `if (f()) { ...; return true; } else { return false; }` (pzlPlayer::putPiece, relPiece).
+- [code] `lb; negu; sll 24; sra 24` where ours loads with `lbu` -> `x * -1`, not `-x` (pzlPiece::size_x; its registers: `s8 size;` set in every case and in `default:`, one `return size;`); `lb; sll 24; ...` -> an `int` variable, then an `s8` one from it.
+- [regs] `daddu $s2, $s1, $zero` at the top of a method and both used, or `daddu $s0, $a0, $zero` behind the first branch: `cEmWep* em = this;`, the method uses `em` in some places and `this` in others (`cEmWep::move`, `setYarare`).
+- [order] a constant is loaded before a call or a vector operation that does not need it: it is a variable declared there (`float rad = RAD(36.0f);` between `rate` and `PSVECCrossProduct`, em_wep).
+- [regs] Same operations, two saved registers (whole or float) exchanged in a function that walks a list -> `while (p) { if (...) { p = p->next; continue; } ...; p = p->next; }`
+  in place of `for (...; p = p->next) { if (...) continue; }`: the same code, but more uses are counted (MotionHokan, InsertPacketSS). Try it on every parked function with such a loop.
+- [code] `x = 0; if (a == 2) x = 1; if (a == 4) x = 2; ...` gives `movn x, zero` for the first test, the game has `movz` for all -> the list begins with
+  the case 0: `if (a == 0) x = 0;` leaves no code of its own, but the first test becomes like the others (stageMove of title)
+- [regs] a parameter and an address have swapped `$s` registers, the parameter is tested once -> the same `if (param)` stands in both arms of the
+  if in front of it; the compiler joins them, but it counted two uses (levelInit of title)
+- [code] after a call of a function that is `void` for us, `lbu $v1` instead of `$v0` for the next value, not joined with equal code elsewhere -> the
+  function returns a value that nobody reads (cSofdec::Initialize, titleMain)
+- [flow] `bnez x, L; b end; li v0, 0; L:` where the game has `beqz x, L` and `return 0` at the very end -> the other way round, early return: `if (x == NULL) { return 0; } ...; return 1;`; more than one test: each with its own early return (DatTbl::init, end, EventMgr::GetRead).
+- [regs] The address of a list element is `sll a1, i, 6; addu a1, a1, base` with the base in `$v0` -> `u32 list = ...; T* p = (T*)(i * sizeof(T) + list);` (EventMgr::SetEvd).
+- [code] `lb; negu; sll 24; sra 24` where ours loads with `lbu` -> `x * -1`, not `-x` (pzlPiece::size_x); `lb; sll 24; ...` -> an `int` variable, then an `s8` one from it.
+- [flow] `bc1f +2; addiu s,1; daddu s,0` where ours has `s = 1` before and `bc1tl` -> both ways written: `if (ABSF(ang) < X) side = 0; else side = 1;` (Em3c_R1_06).
+- [code] `lbu v0; beqz v0; addiu v0,-1; sltiu v0,2` where ours loads the byte twice or has `slti 3` -> a local `u8 no = em->motion.se_no;`, `if (no == 0) return; if (no == 1 || no == 2)` (Em3cFootSe).
+- [data] a module file is 16 bytes short although `try.py --data` finds everything equal -> `#include "new.h"` is missing: its "bad_alloc" is the first text in .rodata (em3c).
+- [data order] A `static const` position is 16 further than in the game, or lands at the end of the file -> `static const tagVec` (aligned 8, `Vec` is 16); a file-wide constant used in two functions is `&(Vec){ 0.0f, 0.0f, 0.0f }` in both (pl_luis).
+- [code] A byte is read again right after its test, `if (flag & 8) { flag &= ~8; }`, ours reads it once -> an inline member for the test (`cFlag8` in `pl_class.h`); for `em->r_no[1]` before `case 0:` an empty `case 1: break;` in the `switch` (cRoutine::moveFootwork).
+- An inline member written in a class whose table of virtual functions is in the unit is always in the object, even unused: one that the game does not have must stand elsewhere (cSubLuis).
+- [code] `li x, 2; sltiu c, r, 8; movz x, 3`, ours has `li 3; li 7; sltu; movz` -> no `?:` and no `else`: `n = 2; if (r >= 8) n = 3;` (GetDropBullet).
+- [regs] A constant that is only stored sits in a saved register over a call -> one variable for the whole function that is set at many places (`item`, `n` in GetDropBullet), not one in each block.
+- [flow] A block that stands twice is joined only from its last store on, the game joins all of it -> the short arm first: `if (a < 2) { x = 10; } else { long }` (GetDropBullet).
+- [code] `a + b % 6 + c % 6` with the constant added to the second rest -> the constant is written first: `20 + Rnd() % 6 + Rnd() % 6` (RandomItemCk).
+- [regs] `li $a0, 30; sb $a0` where ours has `$v0`, although both are free behind it -> the same member gets the same constant a second time further down on the
+  straight way; the compiler drops the second store after the registers are given (Em21DamageCk).
+- [regs] `abs.s $f13, $f0` and a distance in `$f2` where ours has `$f1` -> the values go into variables that are used elsewhere in the function too, set inside the
+  condition: `} else if ((ang = ABSF(Muku(..))) < x) {`; as statements of their own the equal ends of two cases are not joined any more (Em21_R1_08).
+- [order] the address of a variable is made in front of the call whose result goes into it (`lui s0` before `jal f`, then `sw v0, lo(s0)`):
+  the type of the variable is not the return type of `f` (`static int num = f();` with `u32 f()`; r40d). With equal types it comes behind the call.
+- [regs]/[code] only registers exchanged, or constants moved out of a loop that the game keeps inside, and a small accessor (bit field, `+ 1`) is used in that stretch -> its return type is
+  narrower (`s8`, `s16`) than `int`: the shifts disappear in combine but count for lengths and loops (`cItem::chargeLevel`). `u8` changes nothing.
+- [regs] a variable set to a constant twice (`int i = 0; ... for (i = 0; ...)`) has a priority that is too low: every such set doubles its length in `.lreg` -> `for (; i < n; i++)` (LvUpItemSelect::move)
+- [code] A `switch` with only `case 0:` (`bnez state, end`), and the first call in it sets `a0` anew although it still holds it, ours drops
+  the move: there is a second, empty case, `case 0: ...; case 1: break;` (`Em2c_R1_Die_00`). Its label is gone in the finished code.
+- [order] `lui 0x8000` in front of the `lw` of `pG->room_flag[0]`, ours behind it: `RMF_ON(0)` of `roomdata.h`, not `|=` (`Em2cTexBlendSet`).
+- [flow] `if (p && p->x > 0) A(p) else B` where the game loads `p` a second time at A: three arms written out, B twice,
+  `if (p) { if (p->x <= 0) B else A } else B` (`Em21NeckMove`).
+- [flow] `li v1, 2; beqz v1, end` at the top of an outer loop, in front of an inner one whose own test is `slti j, 2`: the count is a variable declared in front of the
+  outer loop (`int num = sizeof(a) / sizeof(a[0]);`), not a constant and not declared inside (moveGate, r402).
+- [regs] the variable of a `switch` has too low a priority -> each case has its own copy of the same call; the copies are joined after the registers are given (`adaModelInit`, ss_model). `case a: case b:` with one call counts once.
+- [regs] the loop's counter and another variable have swapped `$s` registers, and the function returns the counter -> `return i;` in the loop in place of `break;`: the same
+  code, but one use more is counted (EmFarDelete). `tools/lreg.py SRC "u32 Func("` prints uses, lengths and priorities of all variables: it shows what is missing.
+- [regs] a variable that is set to a constant counts its length twice (lreg.py) and gets a later register than in the game -> its address was taken by an inline, `keep(far_dis, far, dis, j)` with
+  `u32& far` (EmFarDeleteNoWrap): then the constant is not noted and the length is single.
+- [code] `return p->isX();` of a `bool` inline gives `dsll32; dsra32`, the game has the plain test -> `return p->isX() != false;` (cEmWrap::isDamage). Two separate `return 0;` -> each test with its own early return (isAlive).
+- [flow] A search loop entered by `b`, the steps at its top and the block for "found" inside it -> `for (;; i++) { if (end) { break; } if (*p != x) { p++; } else { ...; break; } }`; a variable declared inside that block stops
+  the turning of the loop: declare it in front (SndBgmTblSet).
+- [regs] `li 2` (or another small constant) kept in a saved register for a whole loop, the game loads it at each use: one of the stores goes through a variable set in each branch, `a = 2; param.attr = a;` (SndSeMove, FAKE). The same
+  form stops `movn` for `if (x) { y = 1; }`.
+- [regs] `lui a0; sw zero, sym+0x1C(a0)` where ours uses `v0`: the pointer variable of the other blocks of the function is used here too, `map = SpuMap; map += 7; map[0] = 0;` (nextRoomBgmCheck).
+- [code] `lhu` and `lh` of the same global, and it is loaded again though nothing was stored: one side reads it by `*(s16*)&x`, a cast of the value keeps it in a register (Snd_rnd, FAKE).
+- [regs] a float result one register off (`f2`, the game `f1`) in one `case` -> the variable of the product is used in another `case` too: there it holds the angle, `ang = Muku(..); x = ang * K;` (Em2b_R1_05).
+- [code] The addresses for a vector block (`addiu v1,sp,0x40; addiu v0,sp,0xE0; lqc2`) stay inside a loop, ours takes them out: the parameters of the inline function live over two
+  block notes, life 4 in place of 2. Copy them first in the function: `register const Vec* from = pos;` and use `from` in the `asm` (`NetPoint`, vu0id_sys.h).
+- [code] The base of a table is taken out of a loop in the game, ours computes it inside -> a local pointer to the table, then the index: `float (*to)[2] = tbl; to[n][0] = x;` (IdShimmerTrans).
+- [order] `VIF_DIRECT(n)` is loaded before the address of the packet, `VIF_FLUSH` after it -> the size is in a variable, `u32 num = ...; AppendQuad(p, DMA_CNT(num), VIF_FLUSH, VIF_DIRECT(num))` (IdShimmerTrans).
+- **[regs] `only stack offsets differ` at `-O2`, two places exchanged that hold an address or a sum kept over a loop**: the order comes from the hash table of `gcse`.
+  `tools/gcse.py` shows it and says how to calculate it. What turned it: all locals of the loops declared at the top of the function (7 register numbers more: EspTransDivided),
+  or 8 instructions more in front of the pass, `WriteQuad` for two of the quadwords in place of `AppendQuad` (Esp16_Trans). A variable nobody uses counts too. First calculate which size or number is needed, then try only that.
+- [regs] A byte that is only tested sits in `$v1`, the game has `$v0`, and an accessor `(flag ^ 1) & 1` is near: write it `!(flag & 1)`. The instructions are the same, but the byte is loaded
+  as a word at once, and the address it came from no longer wants the same register (`pzlPiece::isFree`, pieceNum). `.greg` shows it: `preferences: 2`.
+- [code] a `u16` without its `andi` and a branch where ours makes `movn` (`beql v1, a0; addiu v1, v0, 0x101`) -> the number is a `union { u16 all; struct { u8 lo, hi; } part; }`, returned by its byte (Rnd).
+- [code] constructor: `daddu $v0, $a0, $zero` first and all stores through `$v0` -> the file is `-O1`; try `--flags "-O1"` on a unit with one such miss, it may be two files (cdataswap / cmotbase).
+- [code] in a loop over `glob.arr[i]` the base register is `glob + i * size` with large offsets, ours a member of the first element -> the element type is `aligned(16)`; the one member with its own
+  `lui %hi(glob + x)` goes through a reference, `set(glob.arr[i].on, 0)` (GXSetChanCtrl).
+- [flow] compare tree (`beq 4; slti 5; slti 9; slti 6`) where ours makes a jump table -> all values of the enum are written out, with one far away (`case 0xFF:`) (GXSetChanCtrl).
+- [flow] a search loop that is not turned round (test at the top, `b` at the bottom) -> `do { if (found) { break; } if (end) { return; } i++; } while (1);` (GXLoadLightObjImm).
+- [regs] a constant sits in the register of a result of the function (`0.5f` in the register of `k1`), so the scratch registers are exchanged -> `k1 = 0.5f;` is written into that variable (GXInitLightDistAttn, FAKE).
+- [regs] `addiu a1, obj, off; lw s7, 0xC(a1); addiu v0, s7, n; sw v0, 0xC(a1)` where ours loads by the full address or copies the value once more -> an inline that gives the
+  place back by reference, `Reserve(&otw, clip, 8)`, not as its result (InsertPacketSCR).
+- [regs] two variables with the same priority (`lreg.py`: refs and length equal, also floats at `-O2`) have each other's register -> the one declared first gets the lower one: declare
+  all at the top without values (`f32 x3, z3, ..., x0, z0;`) and assign below, so that the order of the declarations is free of the order of the loads (HitCheckPoint4).
+- [order] `lui` of a string argument (or another expensive one) stands far before its `addiu` in the first call of a loop, in the game right in front of it: near the start of a loop
+  the compiler puts such arguments into a register of their own (about 190 insns, inline functions and notes counted). The game has more in front: a small inline in an earlier `case` (SubScreenExit).
+- [regs] `lui; addiu; lw n(v0)` for a global structure anew at each use, where ours folds to `%lo(sym+n)`: a pointer set at the top, `SUB_SCREEN* wk = &SubScreenWk;`, that found no register (ItemExamine::idSet).
+- [regs] `$v1` in ours for every value kept on the stack, `$v0` in the game: ours needs a second register for them somewhere; look for the one place where `$v0` is taken, e.g. two statements exchanged behind a call (idSet).
+- [code] `tbl[a][b].x` of a class member: the game has `b * size + (a * row + this)`, ours adds `this` a second time or last -> the element has accessors, `tbl[a][b].getX()` / `.setX(v)`; the return type counts
+  (`s8`, not `int`), `.pos` of the same element is read directly (cPuzzle20e, r20e). Try accessors of the element before pointer forms.
+- [flow] A search loop is a real loop (its top is aligned) but keeps its constants inside, ours moves them out into saved registers; `goto` keeps them but is not aligned -> `do { p = next(p); if (p == NULL) { break; } if (ok) { return p; } } while (1); return NULL;` (getKeyAt, r206).
+
+- [code] a number goes from its float register into a packet by `mfc1`, and near its assignment a pointer is loaded a second time, or a sum of
+  constants is not joined -> `*(u32*)&x` on the local itself as the argument: until the first pass is over `x` counts as memory. The
+  variables spilled last lie on the stack in the order of their first `&` (Esp08_Trans).
+- [order] `-O2`: a constant stays inside one loop, ours moves it out -> the loop must be a few instructions longer when loop.c looks: a copy
+  such as `ta = t0;` in both arms of an `if` counts and costs nothing in the end; count with `cc1plus -dL` ("real insns") (Esp08_Trans).
+- [regs] the same float in `$f0` in one block and in `$f1` in the next, ours in one register in both -> a variable of its own in each block, not one for the function (EspSeqSet).
+- [code] ours loads the object's pointer again behind a store to another object, the game keeps it -> both stores in one statement: `esp->x = (s16)(tbl->y = LIMIT(...));` (EspSeqSet).
+- [flow] a `return 0;` that keeps a block of its own (`bnez; b end; v0 = 0`) while another condition goes straight to the end -> only that other one sets a result variable
+  (`else { ret = 0; }`), the block is a plain `return` (EspEstSetSelect).
+- [code] `mtc1 $zero, $f21` where ours copies an equal constant from another register (`mov.s $f21, $f22`; the same with `li` / `daddu`): a label stood between the two and is gone in the finished code -> an `if` in front that sets the same variable to a value that is overwritten at once, `if (p->target) { ang = 1.0f; } ang = 0.0f;` (throwLantern, r20d, FAKE).
+- [flow] a short inner loop ends with `slt ptr, ptr_end` where ours counts down (`addiu -1; bgez`) -> one element address is a variable at the top of the body, `f32* from = &back[j];`, used in the
+  branches below; the array pointer itself is a variable in front of the loop. `i + 1` made at the head of the outer loop and copied at its end: `for (int i ...)` of its own per loop (PathGetMatEm).
+- [regs] `only stack offsets differ` at `-O2`: calculate which table size of `gcse.py` gives the game's order, then list the size of many harmless forms at once (`gcse.py SRC FUNC --variants v.cpp`) and compile only those.
+  Two or three single steps that leave the code as it is, but each change the size by one, add up (Esp18_Trans: a local pointer for `esp->mat` in two branches, `float (*mat)[4] = esp->mat;`, -1 each);
+  then the numbers of the registers: all numbers declared at the top without values.
+- [regs] one block near the top of a branch has two scratch registers exchanged (`$v1` / `$a0`), nothing in it helps -> variables with a constant value (`int y = 56;`) are declared in that branch, not at the top
+  of the function: their `li` is made again at the use, but it stood in this block when the registers were given (tvModeProgressive).
+- [flow]/[regs] a waiting loop: `select = f(); while (select == 0) { ...; TaskSleep(1); select = f(); }` keeps the address in `f` apart from the one in front of the loop; `while ((select = f()) == 0)` does not (tvModeProgressive).
+- [code] at `-O2` a float (or any value) is copied behind the block that makes it (`mov.s f0,f21`) and a later block uses the copy, ours has no copy -> the value goes through one register more, the result
+  of an inline function: `f32 now = getKeyTime(wk, p); from_time = now;`; `gcse` replaces a plain `b = a`, not this one (HermiteInterpolation).
+- [code] a constant (`li t0,-1`) or an address is made in front of a loop, ours makes it at its use: `loop.c` weighs uses x life x about 70 against the instructions of the loop. Two uses do it: `if (a || b) { X }` written as
+  `if (a) { X } else if (b) { X }`, joined again later (HermiteInterpolation). `sll v0; addu a0, base, v0` for `sll a0; addu a0, a0, base` in two places -> one pointer variable, set at both.
+- [order] a border for the scheduler in the middle of straight code, behind an `if` (loads of saved registers earlier than ours, a `lui` held back) -> the statements in front of the border stand at the
+  end of both arms: the arms are scheduled first and joined after that. Try each number of statements in the arms, the rest once behind them (PlSetLockPitch).
+- [regs] a variable needs more uses in `lreg.py` than the code shows -> compute the numbers with the piece one loop deeper (each use counts its depth + 1); `do { } while (0)` around it, FAKE (searchEm of pl_wep).
+- [order] constants in front of a loop in another order, or one too many / too few moved out of it: `-dL` prints it (`.loop`: "N real insns", "life", "not desirable"). At `-O2` in a loop with a call a
+  constant used at once (life 1) is moved while N <= 64 - 3 * (those moved before it in the same pass); there are two passes. So the count of instructions decides: `a -= x; a *= y; a += x;`
+  in steps and `v[i].x` instead of a pointer make N larger and vanish later; a constant in a local (`float ofs_x = 1792.0f;`) is moved in the first pass (EspCalcVertexScr).
+- [code] a struct of registers is written with `sd` but copied with `ldl/ldr/sdl/sdr` -> its members are two words (as Sony's bit field structs, alignment 4), written through `*(u64*)&member` (set_disp_env).
+- [code] `beql x, zero; break 7` without a `div`, x a known constant: the division was worked out by the compiler, `n = 2560 / (fbw * 64)` with `fbw` just set. One check = one division, kept in a variable (set_disp_env).
+- [regs] the same small constant is loaded twice into two registers for two stores: one of them is calculated, `fbw = (disp_w + 63) / 64;` (set_disp_env).
+- [flow] `b` back to the top of a loop with the exit in the middle, ours turns the loop round -> `select = 0; while (select == 0) { ...; if (end) { select = 1; break; } TaskSleep(1); }` (tvModeWide).
+- [code] `v0 = this + n; s1 = v0; cmp v0` in front of a loop where ours computes the address into `s1` at once, and the first round of the loop reads `n(this)` directly -> the address must not be made before: the loop
+  has no pointer that starts at `&tbl[n]`; `if (tbl[n] != END) { p = (T*)tbl[n]; for (;;) { ...; if (p->next == END) { break; } p = p->next; } }` (cActionButton::move).
+- [regs] all operations right, only the saved registers dealt out differently; `lreg.py` says a variable lives in one block (`local`) or has too few uses -> the source has the same code in both arms of an `if`:
+  `if (em->hp <= 0) { X } else { X }`. At `-O1` the arms are joined after the registers are given and the test goes too, but only when X does not end with a call. Try several conditions with
+  `try.py --variants`: a loaded member can leave its load behind (Em31DamageCk2, FAKE).
+- [regs/code] `-O2`: a variable (`w`) sits in a saved register and `bottom << 16` on the stack, the game keeps `bottom` in the register and `w` on the stack; `y` is `s16`, stepped at the end of
+  the loop and in front of a `continue` -> `y += h;`, not `y = bottom;`: two equal shifts of one variable are moved up in front of the inner loop (Esp04_Trans).
+- [regs] `(float)w` in both arms of an `if`, in a saved float register (`$f20`) though no call lies between it and its `div.s` -> the division stands behind the next call in the source, the compiler moved it up (Esp04_Trans).
+- [flow] An endless loop with its exits (`break`) in the game not turned round, ours is, and only `goto end` seems to match -> try, before any `goto`: `for (;;)`, `while (1)` and `do { } while (1)` with `break`
+  (they differ: `while (1)` in targetTask of r20c, `do` in rope0 of r204), then the test the other way round, `if (go on) { ...; SceSleep(1); } else { break; }` (cEmPatrol::TaskMove, ambushTask of r200).
+- [flow] `a == 9 && f >= 0 || a == 10 && f >= 0` becomes one test of a range in ours, two in the game -> the value is read by an inline getter, `evt->getFrame() >= 0` (Evt_R317S13_Func).
+- [regs] `beqz x, else` and `li s0, 1` in its slot, long before the `= 1` that stores it -> `switch (x) { case 1: default: ...; break; case 0: ...; break; }`: the 1 is the one of the dropped test for `case 1` (Em24_R0_Init).
+- [frame] all instructions right, but the stack is 16 bytes larger in the game with an unused place in front: a temporary or local class object that is alive in the same statement and only has a constructor and a destructor
+  (`cAllocator<T> allocator; new vector(allocator)`): an inline destructor uses the address, then the instruction goes away. Objects without a destructor leave no place (FilterInit).
+
+- [regs] An address or constant used at several places of a loop sits in a saved register, the game makes it anew at each place: the loop pass joins equal
+  values only when each variable is set once. A pointer set twice in a row in an inline function (`Message* m = NULL; m = c->mes;`) stays apart (itemTask of r502, FAKE).
+- [regs] The last saved register goes to the wrong one of two constants with equal uses: their priorities are rounded equal. One instruction more in the
+  loop turns it, e.g. an argument taken into a variable first: `u32 room_no = pG->room_no; RSF_OFF(room_no, ...)` (itemTask of r502).
+- [regs]/[code] `li v0,10; sw v0,0(sp)` near the top and `lw a0,0(sp)` at a comparison far below: a variable without a register, but ours makes its constant anew at the use -> the constant has lost its
+  note: `combine` made it from a conditional move with two equal arms, `if (x) { margin = 10; } else { margin = 10; }` (the test vanishes). Its place among other constants in front of a call is its place in
+  the source: `i = 0;` in front of it, not in the `for`. Leave the variable without any value first: if all else falls into place, this is it (PadRead, FAKE).
+- [flow] one `nop` too many in the slot of a branch, whose next instruction (`lhu v0`) the game has in the slot, near the end of a function that returns `$v0`: an unconditional jump to the end stands behind the
+  branch, so `$v0` counts as used there. Look for the block that makes the jump necessary: in the game it is joined with an earlier one (EspEstSetSelect).
+- [regs] a variable set once and used once per branch has too low a priority, and nothing about its value helps -> the statement stands in both arms of an `if` on a register that is there
+  anyway, `if (reload) { x = f(); } else { x = f(); }`: test and copy are gone in the finished code, but the uses count twice. FAKE when nothing explains it (cItemMgr::combine).
+- [regs] only the registers of float constants are dealt out differently in straight code -> their order is refs x log2(refs) / life right after the first scheduling (`.lreg`); work out which life must be shorter. A calculation that
+  the game shows at the top may stand far below in the source, step by step: `half = fovy * 0.5f; (four statements) half *= PI; half /= 180.0f;` (CamPos2ScrnVec).
+- [regs] the last block loads its value by `sll v0; addu v0; lw v0` where ours has `v1` for the address, and `beql` before it -> the result goes into a variable, `u32 ret; if (a || !b) { ret = x; } else { ret = y; } return ret;`,
+  while the first guard returns directly (ConsGetRoomValue).
+- [regs] a value that dies in an asm takes a register that the packet pointer should have, or the other way round -> the order of the asm's input operands: the compiler hands register wishes on through the
+  operands that die there, last operand first, and the scheduler sorts those notes by the operands (nothing done before it matters). A value behind `"0"(p)` in the list gets no wish from it: `: "=&r"(p) : "0"(p), "r"(lo), ..`
+  (StoreQuad, InsertPacketThermo). With 128-bit instructions the order is ours to choose; the helpers of ordinary instructions have a fixed text.
+  Also over several packets: numbers skip `$f5` and one takes `$f12`, though no call is near: the wish came from a call at the top (`rep_y`), by a division, through three packet pointers (Esp08_Trans; now
+  the order of the four-word `PutQuad`). To find it: from `N preferences: 44` in `.greg` go back over the `REG_DEAD` notes of `.lreg`, from a value that dies to the result of its instruction.
+- [code] `mov.s x, lim; sub.s x, x, y` where ours has one `sub.s x, lim, y`, `lim` being a negated variable -> the negation is written as a product, `-1.0f * max - y` (ItemExamine::move; cam_app has one too).
+
+- [regs] A constant that only matches through a variable of its own (`u8 dir = 1; ... wk->dir = dir;`) -> an inline function with that value as a parameter,
+  used at all places of the unit: `setOpenDir(wk, 0)` / `setOpenDir(wk, 1)` (SetDoor).
+- [flow] A second `return 1;` that needs a `goto found` because the compiler joins it with the first -> turn the tests round: each failure returns 0, one
+  `return 1;` at the end (isSndFile). `goto end` over an assertion -> flat `if (result >= 0)` steps, the assertion in the last `else` (ealMidSeqPlay).
+- [regs/order] the packet pointer lies on two stack places and ours exchanges them: the first asm helper that is called inside another inline function gets a place of its own, all later ones the common one. So the
+  group with the odd place comes first among the nested ones; what stands before it calls its helper straight from the body (`u128* next = otw->vif1_ptr; PutMatrix(next, m); otw->vif1_ptr = next;`, specular_trans).
+- [code] `lui; addiu` of a global's address made new in front of a use where ours keeps the address over the loop (saved registers shifted, constants moved up) -> the use reads `obj.member` itself, not an inline
+  function with a pointer parameter, and only the first use may count: try each use both ways (specular_trans: 79% to a match).
+- [flow] `beqz v0, +2; x = y` where ours makes `movn` -> the arm calculates its value itself, `if (k1 > data->num - 1) { k1 = data->num - 1; }`, not from a variable; with `bnel` in place of `beqz` and the next statement in the slot:
+  that statement (`k0 = k - 1;`) stands in front of the `if` (HermiteExport).
+- [code] `sw zero, 0x10(sp); lw; or; sw` for a value that is then copied byte by byte -> `union { f32 f; u8 b[4]; } value = { now };`. A local that begins at 0x10 although only 2 bytes lie in front of it: the one in front is
+  a union or an array larger than what is used of it, `union { u16 s; u8 b[4]; }` (HermiteExport).
+- [regs/code] only a local pointer to a global, set before a call and used once behind it, gives the right registers and constants -> an inline function that gets the pointer, makes the call and returns the value:
+  `if (OpenPacket(&model->otw, &ps2gl))` in place of `gl = &ps2gl; otw.Open(); if (gl->flag)` (InsertPacketSCR, two FAKE places less).
+- [code] `pG` is loaded again behind an `if` through a copy of its address (`daddu a1, a0`), ours keeps the value: the other arm had a statement that is gone, any store of a global to itself does it,
+  `if (ck) { ZNEAR = ZNEAR; } else { ZNEAR = 100.0f; }` (UpdateNearClipDist, FAKE).
+- [regs] at `-O2` a constant that is kept over blocks counts its life double (`REG_EQUIV`), so it loses against a short variable; the uses are counted anew right before the registers are given: what cse or combine
+  removes does not count, an operand that stands twice in an asm does (DrawTexture, FAKE: only the 0 needs 7 uses for 4).
+- [flow] An endless loop that ours turns round at `if (!p->isActive()) break;` and only `goto` seems to help -> the result goes into a variable first, `bool active = p->isActive(); if (!active) { break; }`,
+  or the exit stands in the last `else`; a loop with a short body wants `do { } while (1)` in place of `for (;;)`. Try every pair when two loops follow each other (ashleyTask of r206; `while (1)` in bridge2End of r209).
+- [order] The addresses of a loop are set up in one order and stepped in another (or two steps at the end of a loop are the wrong way round, `-O2`): the loop pass uses one order for both, but one group for each
+  counter. So the two addresses belong to two counters that run side by side: `for (i = 0; i < num; i++, cut++)`, the second one vanishes (EspCalcVertexScissor, after 23,000 forms with one counter).
+- [regs] only one parameter or variable has the next higher register (`$t2`, ours `$t1`), as if one register were taken by something invisible -> a small value is put together byte by byte in a local
+  `union { s16 number; u8 part[2]; } half;` (`half.part[0] = p[0]; half.part[1] = p[1];`), not with `p[0] | p[1] << 8`: the code is the same, but the union without a first value counts as alive from the
+  top of the function until the registers are given. One union for the function = one register further, one per read = four (getKeySS; 20,000 permutations had not found it).
+- [regs/code] Same blocks, joined at the very end. An address is computed into `$v0` and copied to `$sN` where ours has it in `$sN` at once, and a float seems to have one more use than the code shows: the source
+  holds a block twice, `if (a) { X; if (b) { Y; } } else { if (b) { Y; } }`; the last pass joins the two Y, but until then they count as uses and their labels end the reach of cse. The final code
+  looks exactly like `if (a) { X; } if (b) { Y; }` (EspCommonTrans; tried 15,000 forms before). Test for the cause first: a condition that adds a second jump to the label in question.
+- [flow]/[code] a test whose result is known (`li v0,1; bnez v0`), or a plain `if (x) y = 1;` with a branch where ours gives `movz` -> a variable that only ever gets 1 (`int ok = 1;` at the
+  top, tested later; set again beside `y = 1`): it gets no register, its stores vanish, the 1 is made at the test. It is there though the code shows only the test (SndCall, 700 forms had missed it).
+- [order] The same cause (blocks that stand twice and are joined at the very end) also ends a block for the first scheduling: `li v0, 1` of the last `return 1;` lies behind loads it should be in front of, or a load gets
+  `$v0` where ours has `$v1`: the tail with its `return 1;` stood in two branches (cEsp1a::SetFreeWork, FAKE: the test between them left no trace). Probe: `if (POINTER_IN_A_REGISTER) { TAIL } TAIL`.
+- [code] In a loop the same address stands in two saved registers (`addiu $s3, cMes+4; daddu $s1, $s3, $zero`), ours has one: the pointer is set twice in
+  a row in an inline function, `T* p = NULL; if (no >= 0 && no < 16) { p = &tbl[no]; } return p;`. The test disappears for a constant number, but loop.c does
+  not join a register that is set twice. Seen in `cc1plus -dL` as `consec 1` (`MessageControl::getMes`; solved `keyTask` of r306).
+- [regs/order] One loaded pointer lies in two registers (`lw a1; a0 = a1`) though it is one variable, `-O2`: two loads of the same member whose addresses are built differently (`a->info.sub`, and through a pointer into the
+  middle of `info`); the first passes see two addresses, combine makes them equal, the pass after the register allocation turns the second `lw` into a copy (At_em_sphere_sphere_ck, 130 forms with copies had failed).
+- [regs/order] `-O2`, a `lw` from the stack is missing in the game, but registers and order look as if it had been there until the registers were given -> an `if (a && b) { X } else { Y }` whose flags are known (0), but
+  only after the first cse: they were set through a reference by an inline function (`setFlag(a, 0)`). Plain `u32 a = 0` folds too early and does nothing; one flag alone does nothing either. The arm that is left is the game's
+  packet (`draw` of fade, FAKE; `switch` on such a flag and `(a & 1) && a < 4` match as well, so the real condition is open; some 900 forms without a test had failed).
+- [flow/code] `-O1`, a member is loaded again right after a test though nothing was stored: a variable of 32 bits was filled through a reference or pointer by an inline function, `get(now, value)`. Until the first cse is over that
+  is a store that may hit everything; then it vanishes (movePath, 200 forms had failed). A `u8` variable would stay on the stack. A `do { } while (0)` does the same but aligns the next label behind a jump to 8.
+- [order] In front of a loop `srl v0, w, 1; daddu a3, v0; andi v0, v0, 0xFFFF`, in the loop `andi a0, a3, 0xFFFF`, and no variable gives it -> there is none: the expression
+  (`w / 2`, `w` a `u16`) is written out at each use, also in the loop's condition. The copy right behind the first calculation comes from cse (`cse_set_around_loop`): a value of the
+  loop's test that was calculated in front of the loop already. A variable `half` hides this (`drawFrame` of ps2sofdec: 430 forms with a variable and 43,000 permutations, none matched).
+- [regs] saved registers go round in a ring of three, the instructions are the same, and a variable that lives long has `$s0` though its priority is lower: it is copied from one that lives in a single block over
+  a call (that one gets `$s0` first, the other wants the same, the rest avoid it: regs_someone_prefers). In the source: `T* p = &a->b;` in front of the `if` with the calls, used behind it, while earlier uses write `a->b`
+  (PenClothMove3). Try every place of the declaration with every choice of uses: `process/notes/mass_forms.py` compiles 700 forms of 1,500 instructions in about a minute.
+- [regs] `-O2`, two saved registers exchanged, priorities almost equal: the length in `.lreg` is counted after combine and the first scheduling, so accessors, casts and extra copies that combine removes do NOT change it.
+  What does and leaves no code: a block without a call that stands in both arms of an `if` on a register that is there anyway (joined after the registers are given), a call right in front of a label (+1). Test it with a
+  probe `if (i == 0) { X } else { X }` on each short block, then look for the real condition (PlWepHitCheck2: `dmg->flag |= 0x20;`, FAKE; 250 forms by hand had failed).
+- [code]/[frame] a local vector with a value that is only known at run time is built at one stack place, copied by `lq; sq` to the place in front of it, and only the copy is used -> it is `const`:
+  `const Vec move = { 0.0f, height, 0.0f };` (initShutter of r221; before, a second unused vector and `*&height` had to do it).
+- [regs] `$v0` / `$v1` exchanged in one block though the priorities (floor(log2(refs)) * refs / length, length in half instructions) look right -> with exactly 3 local values the compiler sorts by comparing
+  1 with 2, 2 with 3, 1 with 2 by number, not by place: the order is wrong when 2 beats 1 but 3 does not beat 2. 2 or 4 values, or a third one with more weight, turn it. Each use counts its loop depth, so
+  `do { } while (0)` around the statement of the third value does it, FAKE; at depth 2 it took two of them (`main`, after 50 forms and a random search; the block in front of it in both arms of an `if` on a register matches as well, but each real condition tried left its load).
+- [regs/code] A loop needs about 10 instructions more for the loop pass (constants moved out, two `$s` swapped) and only a senseless `if` around a call gives them -> members read through a getter of the element inside a getter of
+  the manager, `int M::getX(int no) { return getE(no)->getX(); }` with `s8 E::getX()`: the shifts of the narrow type vanish later. Try all pairs of `s8` `s16` `int` in one `--variants` run (tvModeWide: 256 forms, 101 matched).
+- [regs/order] in a loop `li s5, 2` stands in front of it for the first use, but for a second use (`beqz x; li s0, 2` in its slot, used behind the call in the branch) it is made in every round -> each use has a variable of its own that is set
+  in front of its `if`: `int closed1 = 2; if (flag) { if (b->ckStatus() == closed1) ...`. The loop pass leaves a named variable where it is when a jump stands before it and its use lies in another block; set inside the branch, or as a
+  plain number, it moves out (barredTask of r206).
+- [regs/code] ours keeps an address (or a constant) over a loop, the game loads it at each use, and the loop needs 10 to 20 instructions more that leave no code -> a result that nobody reads: `u8 cnt = 0; if (a) { cnt++; } if (b) { cnt++; }`.
+  It counts in the loop pass (6 to 12 for each `if`) and vanishes with the loads of its conditions. Not the same: a plain dead variable (`int x = a;`, `ok = false;`) goes too early, a dead loop leaves a `bnez`. An `int` gave
+  `$v1` for `$v0`, `u8` `s8` `s16` match. Sign for it: a call fills a structure that the function never reads (MercSysMoveStart, FAKE: what was counted is not known).
+  the manager, `int M::getX(int no) { return getE(no)->getX(); }` with `s8 E::getX()`: the shifts of the narrow type vanish later. Try all pairs of `s8` `s16` `int` in one `--variants` run (tvModeWide: 625 forms, 114 matched).
+- [regs] saved registers dealt out differently in a long function, and a small variable (`u8 next`) is set in two branches -> one variable for the whole function, declared as the FIRST one, in front of `int ret = 0;`:
+  behind the others it gives 92% (cItemMgr::combine). `permute.py` found it in 2 seconds: let it run before anything FAKE.
+- [code] a member is loaded a second time though nothing was stored -> the first load goes through the address of its neighbour or of an object around both, `inline int stop(u8* p) { return p[1] & 0x80; }` with `&flag` (cDmgInfo::move).
+- [flow] `goto` into an `else` block or to a common end: write the block twice, the compiler joins the two (areaHitCheck, OpeSetOpenTerm, OtSort).
+- [flow] A branch with an empty slot that keeps its first target, though the first instructions there stand already in the slots of the branches in front of it (ours jumps behind them) -> in front of
+  the label at its target stands the note of a loop that vanished (reorg.c, `mostly_true_jump`: such a branch counts as the end of a loop). An empty `do { } while (0)` as the last statement of the `if` gives it, FAKE (roomInit).
+  Found by 17,000 random structures (none) and 200 with statements without effect (four): cut the function down, put 200 to 300 functions in one file, and look for the picture in the output, not for the score.
+- [regs] two saved registers change places, their priorities nearly equal (`lreg.py`), and one life must be one or two instructions longer -> a local of a narrower or other signed type than its value: `s16 room_no = pG->room_no;`.
+  The widening counts for the life and is gone in the finished code; `int`, `u16` or a cast do nothing (bridgeTask of r209, found by `permute.py`; before, a macro with a block of its own had to do it).
+- [regs/code] ours keeps an address (or a constant) over a loop, the game loads it at each use, and the loop needs 5 to 20 instructions more that leave no code -> first the getters of two levels (the entry above): MercSysMoveStart matches
+  with `s16 MessageControl::getLineSpace(int no)` and `s16 getFontHeight(int no)` over the `s8` getters of `Message`. A result that nobody reads (`u8 cnt = 0; if (a) { cnt++; }`) has the same effect and only hides such a helper.
