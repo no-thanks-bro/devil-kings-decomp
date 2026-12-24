@@ -443,9 +443,9 @@ int cScroll::InitializeTest(u32 scrFile, u32 texFile, int texNo)
         u32 mdbFile = ground->mdbOfs + scrFile;
         obj->variant = i;
         obj->mdbData = mdbFile;
-        obj->scale[0] = ground->scale;
-        obj->scale[1] = ground->scale;
-        obj->scale[2] = ground->scale;
+        obj->scale[0] = ground->scale[0];
+        obj->scale[1] = ground->scale[0];
+        obj->scale[2] = ground->scale[0];
         obj->scale[3] = 1.0f;
         obj->ang[0] = ground->ang[0];
         obj->ang[1] = ground->ang[1];

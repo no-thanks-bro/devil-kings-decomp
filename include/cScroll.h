@@ -15,9 +15,11 @@ class cOriginParts;
 /* The file with the ground of a room. */
 struct SCR_FILE
 {
-    u8 field_0x00[0xC];
+    char id[4];    /* 0x00: "scd" */
+    int field_0x04; /* 0 in every file, like the next one */
+    int field_0x08;
     int modelNum;  /* 0x0C */
-    u8 field_0x10[4];
+    int field_0x10; /* 0 in every file */
     u32 modelOfs;  /* 0x14: of SCR_FILE_GROUND [modelNum], from the start of the file */
 };
 
@@ -25,10 +27,11 @@ struct SCR_FILE_GROUND
 {
     f32 pos[3];  /* 0x00 */
     f32 ang[3];  /* 0x0C */
-    f32 scale;   /* 0x18 */
-    u8 field_0x1c[0x2C];
+    f32 scale[3]; /* 0x18: the game takes the first one for all three */
+    int no;      /* 0x24: counts them */
+    u8 field_0x28[0x20]; /* 0 in every file */
     u32 mdbOfs;  /* 0x48: from the start of the file */
-    u8 field_0x4c[4];
+    u8 field_0x4c[4]; /* never filled: 0xCC in every file */
     /* size 0x50 */
 };
 
@@ -93,6 +96,7 @@ public:
 
     int drawDir;  /* 0x00: which eighth of the circle the camera looks into */
     int drawSide; /* 0x04: the quarter of its square in which the camera stands */
+    /* these five are only set to 0 */
     int field_0x08;
     int field_0x0c;
     int field_0x10;

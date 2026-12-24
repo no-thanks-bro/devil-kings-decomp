@@ -126,8 +126,8 @@ void cCamera::initialize()
     field_0x522 = 0;
     field_0x520 = 0;
     isShogai = 0;
-    viewMode = 0;
-    viewModeOld = 0;
+    viewMode = VIEW_MODE_DEFAULT;
+    viewModeOld = VIEW_MODE_DEFAULT;
     hitObjNum = 0;
     hitObjNumOld = 0;
     for (int i = 0; i < HIT_OBJ_MAX; i++) {
@@ -145,7 +145,7 @@ void cCamera::initialize()
     field_0x1c8 = 0.0f;
     field_0x1d0 = 0.0f;
     field_0x1d8 = 0.0f;
-    field_0x1dc = 0.0f;
+    attackAhead = 0.0f;
     field_0x1e0 = 0.0f;
     field_0x1e4 = 0.0f;
     scdTime = scdTimeTbl[0];
@@ -167,7 +167,7 @@ void cCamera::initialize()
     isEvPl = 0;
     isBackRot = 0;
     reqBackRot = 0;
-    viewKind = 0;
+    viewKind = VIEW_NORMAL;
     memset(evTargetOfs, 0, sizeof(evTargetOfs));
     memset(evOfs, 0, sizeof(evOfs));
     memset(&plAction, 0, sizeof(plAction));
@@ -176,7 +176,7 @@ void cCamera::initialize()
     freeTurn = 0.0f;
     freeUp = 0.0f;
     isFree = 0;
-    field_0x8b4 = 0;
+    gatlingStep = GATLING_INIT;
     field_0x8b8 = 0;
     memset(beforeTarget, 0, sizeof(beforeTarget));
     memset(beforePos, 0, sizeof(beforePos));
@@ -193,9 +193,9 @@ void cCamera::initialize()
     memset(saveEvOfs, 0, sizeof(saveEvOfs));
     reqPlCamera = 0;
     mode = MODE_NORMAL;
-    step = 0;
+    step = STEP_INIT;
     field_0x7e2 = 0;
-    explStep = 0;
+    explStep = EXPL_STEP_NONE;
     waitTime = 0;
     sideTime = 0;
 }
@@ -218,7 +218,7 @@ void cCamera::return_event()
     mode = saveMode;
     step = saveStep;
     explStep = saveExplStep;
-    field_0x7e2 = field_0x7ea;
+    field_0x7e2 = saveField_0x7e2;
     fov = 50.0f;
 }
 
@@ -227,7 +227,7 @@ void cCamera::prepare_event()
     saveMode = mode;
     saveStep = step;
     saveExplStep = explStep;
-    field_0x7ea = field_0x7e2;
+    saveField_0x7e2 = field_0x7e2;
     mode = MODE_EVENT;
     field_0x3f0 = 0;
 }
@@ -1001,8 +1001,8 @@ void cCamera::EventCameraShake(volatile EVCAM_DATA *data)
         evFrame++;
         if (evFrame == evTime + 1) {
             Start_Shake_Camera();
-            explKind = 5;
-            explStep = 1;
+            explKind = EXPL_POWER;
+            explStep = EXPL_STEP_START;
             evStep = 0;
             evIndex++;
             if (evIndex != evNum) {
@@ -1207,30 +1207,30 @@ void cCamera::move_gatling()
     if (Sys.pad[0].leftX == 0 && Sys.pad[0].leftY == 0)
         stickAngle = zero;
     if (reqShake) {
-        explStep = 1;
-        explKind = 4;
+        explStep = EXPL_STEP_START;
+        explKind = EXPL_SHAKE;
         reqShake = 0;
     }
     switch (step) {
-    case 0:
+    case STEP_INIT:
         turnSpeed = zero;
-        field_0x7f0 &= ~1;
-        step = 2;
+        moveFlag &= ~MOVEFLG_RUN_START;
+        step = STEP_TURN_INIT;
         waitTime = 0;
         break;
-    case 1:
-        switch (field_0x8b4) {
-        case 0:
-            field_0x8b4 = 1;
+    case STEP_FOLLOW:
+        switch (gatlingStep) {
+        case GATLING_INIT:
+            gatlingStep = GATLING_FOLLOW;
             field_0x8b8 = 0;
             break;
-        case 1:
+        case GATLING_FOLLOW:
             angle[1] = player->ang[1];
             Set_CameraPosition();
             break;
         }
         break;
-    case 2: {
+    case STEP_TURN_INIT: {
         isTurning = 1;
         startDist = dist;
         rotFrame = 0;
@@ -1250,14 +1250,14 @@ void cCamera::move_gatling()
         f32 diff = ofs_cam_data.height - ofs_cam_data.defHeight;
         if ((diff < 0.0f ? -diff : diff) > 5.0f)
             ofs_cam_data.height = ofs_cam_data.defHeight;
-        step = 3;
+        step = STEP_TURN;
         copyVec(place, player->pos);
         place[1] += ofs_cam_data.targetY;
         copyVec(gatlingStart, target);
         field_0x870 = 0;
         copyVec(gatlingGoal, place);
     }
-    case 3: {
+    case STEP_TURN: {
         f32 rate = (f32)(rotFrame + 5) / (f32)rotTime;
         if (rate > 1.0f)
             rate = 1.0f;
@@ -1280,9 +1280,9 @@ void cCamera::move_gatling()
             reqBackRot = 0;
             isTurning = 0;
             isTurned = 1;
-            step = 1;
+            step = STEP_FOLLOW;
             field_0x7e2 = 0;
-            explStep = 0;
+            explStep = EXPL_STEP_NONE;
             waitTime = 0;
             sideTime = 0;
         }
@@ -1300,7 +1300,7 @@ void cCamera::execute()
         return;
     if (Flg_ck(Sys.debugFlag, DBG_DEBUG_CAMERA))
         return;
-    if (Flg_ck(Sys.stopFlag, 5))
+    if (Flg_ck(Sys.stopFlag, STOP_CAMERA))
         return;
     move();
     update();
@@ -1382,11 +1382,11 @@ void cCamera::Check_PlAction()
         plAction.isUma = 1;
     else
         plAction.isUma = 0;
-    if (pPl->plFlag & 0x10) {
-        plAction.field_0x10 = 1;
+    if (pPl->plFlag & PLFLG_KABE) {
+        plAction.isKabe = 1;
         moveTime /= 2;
     } else {
-        plAction.field_0x10 = 0;
+        plAction.isKabe = 0;
     }
     if (pPl->plStatus & PL_STATUS_RYUHA) {
         plAction.isRyuha = 1;
@@ -1399,14 +1399,14 @@ void cCamera::Check_PlAction()
         plAction.isSpCombo = 1;
     else
         plAction.isSpCombo = 0;
-    if (pPl->dmStatus & 1)
-        plAction.field_0x12 = 1;
+    if (pPl->dmStatus & PL_DMST_HUTTOBI)
+        plAction.isHuttobi = 1;
     else
-        plAction.field_0x12 = 0;
-    if (pPl->dmStatus & 0x80)
-        plAction.field_0x13 = 1;
+        plAction.isHuttobi = 0;
+    if (pPl->dmStatus & PL_DMST_FLY)
+        plAction.isFly = 1;
     else
-        plAction.field_0x13 = 0;
+        plAction.isFly = 0;
     if (!isFixed && !Flg_ck(Sys.sysFlag, SYS_MOT_EVENT)) {
         if (!plAction.isSpCombo && !plAction.isRyuha && plAction.isRyuhaOld == 1) {
             if (reqPlCamera) {
@@ -1423,33 +1423,33 @@ void cCamera::Check_PlAction()
     }
     plAction.isSpComboOld = plAction.isSpCombo;
     plAction.isRyuhaOld = plAction.isRyuha;
-    if (pPl->plStatus & 1)
-        plAction.field_0x00 = 1;
+    if (pPl->plStatus & PL_STATUS_RUN)
+        plAction.isRun = 1;
     else
-        plAction.field_0x00 = 0;
-    if (pPl->plStatus & 0x4000000)
-        plAction.field_0x05 = 1;
+        plAction.isRun = 0;
+    if (pPl->plStatus & PL_STATUS_JUMP_LAND)
+        plAction.isJumpLand = 1;
     else
-        plAction.field_0x05 = 0;
-    if (pPl->plStatus & 8)
-        plAction.field_0x01 = 1;
+        plAction.isJumpLand = 0;
+    if (pPl->plStatus & PL_STATUS_08)
+        plAction.isAttack = 1;
     else
-        plAction.field_0x01 = 0;
-    if (pPl->plStatus & 0x40000000)
-        plAction.field_0x0b = 1;
+        plAction.isAttack = 0;
+    if (pPl->plStatus & PL_STATUS_L_ATTACK_BACK)
+        plAction.isAttackBack = 1;
     else
-        plAction.field_0x0b = 0;
+        plAction.isAttackBack = 0;
     if (Muki_ck_y(angle[1], pPl->ang[1], PI / 4))
         plAction.sameDir = 0;
     plAction.sameDir = 1; /* the game has no else here */
-    if (pPl->plStatus & 0x80)
-        plAction.field_0x02 = 2;
-    else if (pPl->plStatus & 0x100)
-        plAction.field_0x02 = 3;
+    if (pPl->plStatus & PL_STATUS_JUMP_U)
+        plAction.jump = PL_ACTION::JUMP_U;
+    else if (pPl->plStatus & PL_STATUS_JUMP_D)
+        plAction.jump = PL_ACTION::JUMP_D;
     else if (pPl->plStatus & 0x200)
-        plAction.field_0x02 = 1;
+        plAction.jump = PL_ACTION::JUMP_1;
     else
-        plAction.field_0x02 = 0;
+        plAction.jump = PL_ACTION::JUMP_NONE;
     if (pPl->pos[0] == pPl->oldPos[0] && pPl->pos[1] == pPl->oldPos[1] && pPl->pos[2] == pPl->oldPos[2]) {
         plAction.isMove = 0;
         moveTime = 0;
@@ -1518,10 +1518,10 @@ void cCamera::MoveSuperComboDirection()
         break;
     }
     if (scdFrame == 9 || scdFrame == 15) {
-        explStep = 1;
-        explKind = 3;
+        explStep = EXPL_STEP_START;
+        explKind = EXPL_SP_COMBO;
     } else if (scdFrame == 36) {
-        explStep = 0;
+        explStep = EXPL_STEP_NONE;
     }
     set_pos_view(pos, target);
     move_expl();
@@ -1548,10 +1548,10 @@ void cCamera::SetCameraPosition()
 {
     if (viewMode == viewModeOld)
         return;
-    if (viewMode == 1 && viewModeOld == 0) {
+    if (viewMode == VIEW_MODE_NEAR && viewModeOld == VIEW_MODE_DEFAULT) {
         ofs_cam_data.height = ofs_cam_data.nearHeight;
         ofs_cam_data.dist = ofs_cam_data.nearDist;
-    } else if (viewMode == 0 && viewModeOld == 1) {
+    } else if (viewMode == VIEW_MODE_DEFAULT && viewModeOld == VIEW_MODE_NEAR) {
         ofs_cam_data.height = ofs_cam_data.defHeight;
         ofs_cam_data.dist = ofs_cam_data.defDist;
     }
@@ -1629,18 +1629,18 @@ void cCamera::set_view_ang(f32 *cameraTarget, f32 *cameraAngle)
 void cCamera::ReqExpl(int kind)
 {
     explPower = kind;
-    explStep = 1;
-    explKind = 5;
+    explStep = EXPL_STEP_START;
+    explKind = EXPL_POWER;
 }
 
 void cCamera::move_expl()
 {
     switch (explStep) {
-    case 0:
+    case EXPL_STEP_NONE:
         break;
-    case 1:
+    case EXPL_STEP_START:
         switch (explKind) {
-        case 0:
+        case EXPL_SMALL:
             shakeAmp[0] = 0.71999997f;
             shakeAmp[1] = 0.84f;
             shakeAmp[2] = 0.71999997f;
@@ -1651,7 +1651,7 @@ void cCamera::move_expl()
             shakeSignY = 0;
             explPower = 1.0f;
             break;
-        case 1:
+        case EXPL_MIDDLE:
             shakeAmp[0] = 1.98f;
             shakeAmp[1] = 2.3100002f;
             shakeAmp[2] = 1.98f;
@@ -1662,7 +1662,7 @@ void cCamera::move_expl()
             shakeSignY = 0;
             explPower = 1.0f;
             break;
-        case 2:
+        case EXPL_LARGE:
             shakeAmp[0] = 6.0f;
             shakeAmp[1] = 7.0f;
             shakeAmp[2] = 6.0f;
@@ -1673,7 +1673,7 @@ void cCamera::move_expl()
             shakeSignY = 0;
             explPower = 1.0f;
             break;
-        case 3:
+        case EXPL_SP_COMBO:
             shakeAmp[0] = 0.3f;
             shakeAmp[1] = 0.7f;
             shakeAmp[2] = 0.3f;
@@ -1684,7 +1684,7 @@ void cCamera::move_expl()
             shakeSignY = 1;
             explPower = 1.0f;
             break;
-        case 4:
+        case EXPL_SHAKE:
             shakeAmp[0] = 0.6f;
             shakeAmp[1] = 0.7f;
             shakeAmp[2] = 0.6f;
@@ -1695,7 +1695,7 @@ void cCamera::move_expl()
             shakeSignY = 0;
             explPower = 1.0f;
             break;
-        case 5:
+        case EXPL_POWER:
             shakeAmp[0] = 0.6f;
             shakeAmp[1] = 0.7f;
             shakeAmp[2] = 0.6f;
@@ -1711,8 +1711,8 @@ void cCamera::move_expl()
         if (shakeReverse)
             explPower = -explPower;
         shakeReverse ^= 1;
-        explStep = 2;
-    case 2: {
+        explStep = EXPL_STEP_MOVE;
+    case EXPL_STEP_MOVE: {
         setVec(shakeTarget, target);
         setVec(shakePos, pos);
         if (shakeCountY == 3) {
@@ -1756,7 +1756,7 @@ void cCamera::move_expl()
         if (amp < 0.0)
             amp = -amp;
         if (amp < shakeEnd)
-            explStep = 0;
+            explStep = EXPL_STEP_NONE;
         break;
     }
     }
@@ -1771,53 +1771,53 @@ void cCamera::move_back_rot()
     VEC plAngle = {0.0f, 0.0f, 0.0f, 1.0f};
     VEC plMove = {0.0f, 0.0f, 0.0f, 1.0f};
 
-    if (isBackRot == 1 && !isEvPl && !Flg_ck(Sys.sysFlag, SYS_MOT_EVENT) && step == 1)
-        step = 2;
+    if (isBackRot == 1 && !isEvPl && !Flg_ck(Sys.sysFlag, SYS_MOT_EVENT) && step == STEP_FOLLOW)
+        step = STEP_TURN_INIT;
     if (Sys.pad[0].leftX == 0 && Sys.pad[0].leftY == 0)
         stickAngle = 0.0f;
     if (reqShake) {
-        explStep = 1;
-        explKind = 4;
+        explStep = EXPL_STEP_START;
+        explKind = EXPL_SHAKE;
         reqShake = 0;
     }
-    if (step != 4) {
+    if (step != STEP_FREE) {
         if (Sys.pad[0].rightX > 96 || Sys.pad[0].rightX < -96) {
-            step = 4;
+            step = STEP_FREE;
             isFree = 1;
         }
         if (Sys.pad[0].rightY > 96 || Sys.pad[0].rightY < -96) {
-            if (step != 4) {
-                step = 4;
+            if (step != STEP_FREE) {
+                step = STEP_FREE;
                 isFree = 1;
             }
         }
     }
     if (!freeCameraMoveTbl[pPl->get_PlId()] && plAction.isSpCombo && isFree == 1) {
-        step = 0;
+        step = STEP_INIT;
         isFree = 0;
     }
     if (Flg_ck(Sys.sysFlag, SYS_MOT_EVENT)) {
-        step = 0;
+        step = STEP_INIT;
         isFree = 0;
     }
     switch (step) {
-    case 0:
-        step = 1;
-        field_0x7f0 &= ~1;
+    case STEP_INIT:
+        step = STEP_FOLLOW;
+        moveFlag &= ~MOVEFLG_RUN_START;
         waitTime = 0;
         turnSpeed = 0.0f;
-    case 1:
+    case STEP_FOLLOW:
         stickAngle = 0.0f;
         Set_Pl_to_Cam();
-        if (plAction.field_0x00) {
+        if (plAction.isRun) {
             checkOverPos(turnSpeed, 0.001f, ofs_cam_data.turnSpeedMax);
             speed = turnSpeed;
             sideTime = 0;
             waitTime++;
             if (waitTime < 5)
-                field_0x7f0 |= 1;
+                moveFlag |= MOVEFLG_RUN_START;
             else
-                field_0x7f0 &= ~1;
+                moveFlag &= ~MOVEFLG_RUN_START;
         } else if (plAction.field_0x04) {
             if (Muki_ck_y(angle[1], pPl->ang[1], PI / 3.0f) == 1) {
                 speed = ofs_cam_data.turnSpeedMin;
@@ -1831,7 +1831,7 @@ void cCamera::move_back_rot()
                     if (sideTime > 300)
                         sideTime = 300;
                 }
-                field_0x7f0 &= ~1;
+                moveFlag &= ~MOVEFLG_RUN_START;
             }
         }
         if (Muki_ck_y(angle[1], pPl->ang[1], 160.0f * RADIAN) == 1) {
@@ -1847,7 +1847,7 @@ void cCamera::move_back_rot()
         Set_CameraPosition();
         move_expl();
         break;
-    case 2: {
+    case STEP_TURN_INIT: {
         isTurning = 1;
         startDist = dist;
         rotFrame = 0;
@@ -1867,9 +1867,9 @@ void cCamera::move_back_rot()
         f32 diff = ofs_cam_data.height - ofs_cam_data.defHeight;
         if ((diff < 0.0f ? -diff : diff) > 5.0f)
             ofs_cam_data.height = ofs_cam_data.defHeight;
-        step = 3;
+        step = STEP_TURN;
     }
-    case 3: {
+    case STEP_TURN: {
         f32 oldAngle = angle[1];
         f32 rate = (f32)(rotFrame + 5) / (f32)rotTime;
         if (rate > 1.0f)
@@ -1879,7 +1879,7 @@ void cCamera::move_back_rot()
         now.Slerp_q(from, to, rate);
         angle[1] = Adjust_theta(now.q2r(up) + goalAngle[1]);
         capVu0SubVectorXYZ(plMove, pPl->pos, pPl->oldPos);
-        if (plAction.field_0x02)
+        if (plAction.jump)
             Set_ViewPosition();
         else
             capVu0AddVectorXYZ(target, target, plMove);
@@ -1892,9 +1892,9 @@ void cCamera::move_back_rot()
             isTurning = 0;
             isTurned = 1;
             mode = MODE_NORMAL;
-            step = 0;
+            step = STEP_INIT;
             field_0x7e2 = 0;
-            explStep = 0;
+            explStep = EXPL_STEP_NONE;
             waitTime = 0;
             sideTime = 0;
         }
@@ -1902,7 +1902,7 @@ void cCamera::move_back_rot()
         move_expl();
         break;
     }
-    case 4:
+    case STEP_FREE:
         if (koyuuCamFlgs[koyuuNo][pPl->get_PlId()] == 1 && plAction.isRyuha && !isFixed &&
             !Flg_ck(Sys.sysFlag, SYS_MOT_EVENT)) {
             CamWork.StopSeqEvent(5, ofs_cam_data.defHeight, ofs_cam_data.defDist, ofs_cam_data.defTargetY,
@@ -1936,7 +1936,7 @@ void cCamera::move_back_rot()
         move_expl();
         if (Sys.pad[0].rightX < 96 && Sys.pad[0].rightX > -96) {
             isFree = 0;
-            step = 0;
+            step = STEP_INIT;
         }
         break;
     }
@@ -1956,22 +1956,22 @@ void cCamera::move_dolly()
     cQUATERNION to;
     cQUATERNION now;
 
-    if (isBackRot == 1 && step == 1)
-        step = 2;
+    if (isBackRot == 1 && step == STEP_FOLLOW)
+        step = STEP_TURN_INIT;
     if (reqShake) {
-        explStep = 1;
-        explKind = 4;
+        explStep = EXPL_STEP_START;
+        explKind = EXPL_SHAKE;
         reqShake = 0;
     }
     stickAngle = 0.0f;
     isTurned = 0;
     switch (step) {
-    case 0:
-        step = 1;
+    case STEP_INIT:
+        step = STEP_FOLLOW;
         waitTime = 0;
         field_0x522 = 0;
         field_0x520 = 0;
-    case 1:
+    case STEP_FOLLOW:
         stickAngle = 0.0f;
         if (Sys.pad[0].leftX == 0 && Sys.pad[0].leftY == 0) {
             field_0x522 = 0;
@@ -1979,9 +1979,9 @@ void cCamera::move_dolly()
             if (waitTime > ofs_cam_data.waitTimeMax) {
                 if (Muki_ck_y(angle[1], pPl->ang[1], 126.0f * RADIAN) == 1) {
                     mode = MODE_NORMAL;
-                    step = 0;
+                    step = STEP_INIT;
                     field_0x7e2 = 0;
-                    explStep = 0;
+                    explStep = EXPL_STEP_NONE;
                     waitTime = 0;
                     sideTime = 0;
                     return;
@@ -1990,9 +1990,9 @@ void cCamera::move_dolly()
         }
         if (Muki_ck_y(angle[1], pPl->ang[1], 126.0f * RADIAN) == 1) {
             mode = MODE_NORMAL;
-            step = 0;
+            step = STEP_INIT;
             field_0x7e2 = 0;
-            explStep = 0;
+            explStep = EXPL_STEP_NONE;
             waitTime = 0;
             sideTime = 0;
             return;
@@ -2002,7 +2002,7 @@ void cCamera::move_dolly()
         Set_CameraPosition();
         move_expl();
         break;
-    case 2:
+    case STEP_TURN_INIT:
         isTurning = 1;
         startDist = dist;
         rotFrame = 0;
@@ -2016,8 +2016,8 @@ void cCamera::move_dolly()
         startStickAngle = 0.0f;
         nowStickAngle = 0.0f;
         goalStickAngle = Sys.pad[0].angle;
-        step = 3;
-    case 3: {
+        step = STEP_TURN;
+    case STEP_TURN: {
         f32 rate = rotFrame / 10.0f;
         f32 oldAngle = angle[1];
         from.quaternion_set(up, Adjust_theta(startAngle[1] - goalAngle[1]));
@@ -2035,9 +2035,9 @@ void cCamera::move_dolly()
             isTurning = 0;
             isTurned = 1;
             mode = MODE_NORMAL;
-            step = 0;
+            step = STEP_INIT;
             field_0x7e2 = 0;
-            explStep = 0;
+            explStep = EXPL_STEP_NONE;
             waitTime = 0;
             sideTime = 0;
         }
@@ -2061,9 +2061,9 @@ void cCamera::SetNormalMode()
     ofs_cam_data.field_0x14 = 20.0f;
     ofs_cam_data.fov = 40.0f;
     mode = MODE_NORMAL;
-    step = 0;
+    step = STEP_INIT;
     field_0x7e2 = 0;
-    explStep = 0;
+    explStep = EXPL_STEP_NONE;
     waitTime = 0;
     sideTime = 0;
 }
@@ -2091,11 +2091,11 @@ void cCamera::SetGatlingMode()
     ofs_cam_data.field_0x14 = 20.0f;
     ofs_cam_data.fov = 40.0f;
     mode = MODE_GATLING;
-    field_0x8b4 = 0;
+    gatlingStep = GATLING_INIT;
     field_0x8b8 = 0;
-    step = 0;
+    step = STEP_INIT;
     field_0x7e2 = 0;
-    explStep = 0;
+    explStep = EXPL_STEP_NONE;
     waitTime = 0;
     sideTime = 0;
 }
@@ -2122,8 +2122,8 @@ void cCamera::reset()
     ofs_cam_data.defField_0x14 = 20.0f;
     ofs_cam_data.nearHeight = 20.0f;
     ofs_cam_data.nearDist = 45.0f;
-    ofs_cam_data.field_0x60 = 11.5f;
-    ofs_cam_data.field_0x68 = 30.0f;
+    ofs_cam_data.nearTargetY = 11.5f;
+    ofs_cam_data.nearField_0x14 = 30.0f;
     ofs_cam_data.turnSpeedMax = 0.015f;
     ofs_cam_data.turnSpeedMin = 0.004f;
     ofs_cam_data.waitTimeMax = 20;
@@ -2179,10 +2179,10 @@ void cCamera::update()
     sceVu0ViewScreenMatrix(viewScreen, 224.0f / tanf(fov * PI / 360.0f), 0.8f, 0.46666667f, 2048.0f, 2048.0f, 1.0f,
                            65535.0f, 2.0f, 4096.0f);
     capVu0MulMatrix2(worldScreen, viewScreen, worldView);
-    copyMtx(field_0x5e0, viewScreen);
-    field_0x5e0[2][0] = 256.0f;
-    field_0x5e0[2][1] = 112.0f;
-    capVu0MulMatrix2(field_0x5e0, field_0x5e0, viewScreen);
+    copyMtx(viewCenter, viewScreen);
+    viewCenter[2][0] = 256.0f;
+    viewCenter[2][1] = 112.0f;
+    capVu0MulMatrix2(viewCenter, viewCenter, viewScreen);
 
     MTX mat;
     copyMtx(mat, worldView);
@@ -2234,10 +2234,10 @@ void cCamera::Set_ViewPosition()
         SetVectorCompound(target, target, goal, 0.8f, 0.0f);
         break;
     case MODE_NORMAL:
-        if (viewMode != 0)
+        if (viewMode != VIEW_MODE_DEFAULT)
             break;
         if (plAction.isMove) {
-            if ((plAction.field_0x00 || plAction.field_0x02) && !plAction.field_0x05) {
+            if ((plAction.isRun || plAction.jump) && !plAction.isJumpLand) {
                 copyVec(flatPos, pos);
                 copyVec(flatTarget, target);
                 flatTarget[1] = flatPos[1] = 0.0f;
@@ -2246,7 +2246,7 @@ void cCamera::Set_ViewPosition()
                     checkOverPos(ahead, 0.45f, 11.0f);
                 else
                     checkOverPos(ahead, 0.3f, 5.0f);
-                if (plAction.field_0x10)
+                if (plAction.isKabe)
                     checkOverPos(ahead, 0.3f, 4.0f);
                 ofs[2] = ahead + ofs_cam_data.ofs[2];
                 ofs[1] += ofs_cam_data.ofs[1];
@@ -2258,7 +2258,7 @@ void cCamera::Set_ViewPosition()
                 if (rate <= 0.1f)
                     rate = 0.1f;
                 SetVectorCompound(target, target, goal, rate, 0.0f);
-                if (!plAction.field_0x13 && plAction.field_0x02) {
+                if (!plAction.isFly && plAction.jump) {
                     if (!plAction.isMoveX)
                         target[0] = before[0];
                     if (!plAction.isMoveY)
@@ -2266,7 +2266,7 @@ void cCamera::Set_ViewPosition()
                     if (!plAction.isMoveZ)
                         target[2] = before[2];
                 }
-            } else if (plAction.field_0x01 || plAction.field_0x0b) {
+            } else if (plAction.isAttack || plAction.isAttackBack) {
                 if (isShogai)
                     checkOverPos(ahead, 0.3f, 10.0f);
                 else if (plAction.sameDir)
@@ -2274,7 +2274,7 @@ void cCamera::Set_ViewPosition()
                 else
                     checkOverPos(ahead, -0.6f, 0.0f);
                 checkOverPos(ahead, 0.3f, 4.0f);
-                ofs[2] = ahead + field_0x1dc + ofs_cam_data.ofs[2];
+                ofs[2] = ahead + attackAhead + ofs_cam_data.ofs[2];
                 ofs[1] += ofs_cam_data.ofs[1];
                 ofs[0] += ofs_cam_data.ofs[0];
                 sceVu0ApplyMatrix(goal, plMat[0], ofs);
@@ -2290,7 +2290,7 @@ void cCamera::Set_ViewPosition()
                     checkOverPos(ahead, 0.3f, 8.0f);
                 else
                     checkOverPos(ahead, 0.3f, 5.0f);
-                if (plAction.field_0x10)
+                if (plAction.isKabe)
                     checkOverPos(ahead, 0.3f, 4.0f);
                 ofs[2] = ahead + ofs_cam_data.ofs[2];
                 ofs[1] += ofs_cam_data.ofs[1];
@@ -2306,7 +2306,7 @@ void cCamera::Set_ViewPosition()
                 checkOverPos(ahead, -0.1f, 0.0f);
             else
                 checkOverPos(ahead, -0.6f, 0.0f);
-            if (plAction.field_0x10)
+            if (plAction.isKabe)
                 checkOverPos(ahead, 0.3f, 4.0f);
             ofs[2] = ahead + ofs_cam_data.ofs[2];
             ofs[1] += ofs_cam_data.ofs[1];
@@ -2470,16 +2470,16 @@ void cCamera::Set_CameraPosition()
         heightRate = 0.7f;
     else if (plAction.isUma == 1)
         heightRate = 0.6f;
-    else if (plAction.field_0x00 == 1)
+    else if (plAction.isRun == 1)
         heightRate = 0.86f;
-    else if (plAction.field_0x02 || plAction.field_0x05)
+    else if (plAction.jump || plAction.isJumpLand)
         heightRate = 0.86f;
     else if (isEvPl == 1)
         heightRate = 0.9f;
     else
         heightRate = 0.99f;
     if (isTurning) {
-        if (plAction.field_0x02 || plAction.field_0x05) {
+        if (plAction.jump || plAction.isJumpLand) {
             pos[1] = pPl->pos[1] + ofs_cam_data.height;
             if (pos[1] < height)
                 pos[1] = height;
@@ -2492,7 +2492,7 @@ void cCamera::Set_CameraPosition()
             SetFloatCompound(pos[1], pos[1], height, 0.6f, 0.0f);
         }
     } else {
-        if (plAction.field_0x02 || plAction.field_0x05) {
+        if (plAction.jump || plAction.isJumpLand) {
             pos[1] = pPl->pos[1] + ofs_cam_data.height;
             if (pos[1] < height)
                 pos[1] = height;

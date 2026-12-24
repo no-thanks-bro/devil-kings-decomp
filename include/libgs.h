@@ -25,24 +25,19 @@ struct VRAM_INFO
     u16 clutAddr;           /* 0x04 */
     u16 width;              /* 0x06 */
     u16 height;             /* 0x08 */
-    u16 field_0x0a;         /* 0x0A */
     void *image;            /* 0x0C: what is sent to the GS */
     void *clut;             /* 0x10 */
     u16 num;                /* 0x14: textures in the same file */
     u16 size;               /* 0x16 */
     u16 totalSize;          /* 0x18 */
-    u16 field_0x1a;         /* 0x1A */
     QWORD *imageEnd;        /* 0x1C: the last tag of image */
     QWORD *clutEnd;         /* 0x20 */
     u16 imageNum;           /* 0x24 */
-    u16 field_0x26;         /* 0x26 */
     u32 offset;             /* 0x28: of its address in that of the file */
-    u32 field_0x2c;         /* 0x2C */
     QWORD bitblt;           /* 0x30: the register BITBLTBUF as the file has it; the address is counted from the start */
     void *file;             /* 0x40 */
     int fileNo;             /* 0x44 */
     u32 clutTotal;          /* 0x48 */
-    u32 field_0x4c;         /* 0x4C */
     union
     {
         u64 tex0;           /* 0x50: the GS registers TEX0 and TEX1 */
@@ -59,7 +54,6 @@ struct T32_TEXTURE
     u32 no;      /* 0x00: place in Vinfo, counted from the first one of the file */
     u32 size;    /* 0x04: in bytes */
     u32 clutNum; /* 0x08 */
-    u32 field_0x0c;
     u64 tex0;    /* 0x10 */
     u64 tex1;    /* 0x18 */
 };
@@ -72,7 +66,6 @@ struct T32_FILE
     u32 clut;               /* 0x0C */
     u16 imageNum;           /* 0x10 */
     u16 clutTagNum;         /* 0x12 */
-    u32 field_0x14;         /* 0x14 */
     T32_TEXTURE texture[1]; /* 0x18: num of them */
 };
 

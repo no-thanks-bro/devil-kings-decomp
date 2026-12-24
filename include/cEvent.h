@@ -51,32 +51,32 @@ struct EVT_WORK
     u16 cmd;              /* 0x04: EVT_CMD */
     u16 flag;             /* 0x06 */
     f32 angY;             /* 0x08 */
-    u8 field_0x0c[0x4];   /* 0x0C */
     VEC pos;              /* 0x10: seen from the place of the scene */
-    u8 field_0x20[0x10];  /* 0x20 */
+    VEC field_0x20;       /* 0x20: 0, 0, 0, 1 in every file, nothing reads it */
     int no;               /* 0x30: enemy, model of the scenery or picture */
-    u8 field_0x34[0x4];   /* 0x34 */
+    int field_0x34;       /* 0x34: 0 in every file */
     u8 motNo[MOT_MAX];    /* 0x38: the motions, one after the other */
     u8 motLoop[MOT_MAX];  /* 0x40: how often each is played */
-    u8 field_0x48[0x8];   /* 0x48 */
+    u8 field_0x48[0x8];   /* 0x48: 0 in every file */
     s8 motFile;           /* 0x50: 0 = the model's own motions */
-    u8 field_0x51;        /* 0x51 */
+    u8 field_0x51;        /* 0x51: 1 in every line but EVT_CMD_END, nothing reads it */
     u8 kind;              /* 0x52: of the picture + 1, or the number of the door */
-    u8 field_0x53;        /* 0x53 */
+    u8 field_0x53;        /* 0x53: 0 in every file */
     u8 motNum;            /* 0x54 */
     u8 mdlKind;           /* 0x55: EVT_MDL_KIND */
     u8 msgNo;             /* 0x56 */
-    u8 field_0x57;        /* 0x57 */
+    u8 field_0x57;        /* 0x57: 0 in every file */
     int partnerNo;        /* 0x58: the enemy it sits on, or the number of the flag */
     int time;             /* 0x5C: the model is hidden so many frames after startFrame */
-    u8 field_0x60[0x40];  /* 0x60 */
+    u8 field_0x60[0x40];  /* 0x60: 0 in every file */
     /* size 0xA0 */
 };
 
 /* The head of a scene's file; its lines follow. */
 struct EVENT_COMMAND_LIST
 {
-    u8 field_0x00[0x4]; /* 0x0 */
+    u16 field_0x00;     /* 0x0: 0 in every file */
+    u16 workNum;        /* 0x2: lines without the last one, EVT_CMD_END; nothing reads it */
     int endFrame;       /* 0x4 */
     EVT_WORK *work;     /* 0x8: set when it is loaded */
     /* size 0xC */
@@ -205,18 +205,18 @@ public:
     u32 loadState;                  /* 0x920 */
     int loadId;                     /* 0x924 */
     int loadCnt;                    /* 0x928 */
-    int field_0x92c;                /* 0x92C */
+    int field_0x92c;                /* 0x92C: only set to 0 */
     int loadSubState;               /* 0x930 */
     int loadSubId;                  /* 0x934 */
     u32 motFileCnt;                 /* 0x938 */
-    int field_0x93c;                /* 0x93C */
+    int field_0x93c;                /* 0x93C: not used */
     int loadErrorCnt;               /* 0x940: how often a file could not be read yet */
     u32 motFileNum;                 /* 0x944 */
     u16 endState;                   /* 0x948 */
     u16 ending;                     /* 0x94A */
     u32 endCnt;                     /* 0x94C */
     int cockpitOn;                  /* 0x950 */
-    int field_0x954;                /* 0x954 */
+    int field_0x954;                /* 0x954: only set to 0 */
     u32 cameraNo;                   /* 0x958: the file of its camera, CAMERA_NONE */
     int streamWait;                 /* 0x95C */
     void *cinemaTex;                /* 0x960 */

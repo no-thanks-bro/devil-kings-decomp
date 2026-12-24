@@ -37,9 +37,9 @@ public:
         MEMORY_HEADER *next; /* 0x00: 0 = this place is free */
         MEMORY_HEADER *prev; /* 0x04 */
         HEAP_KIND kind; /* 0x08 */
-        u8 field_0x0c[0xC]; /* 0x0C */
+        u8 field_0x0c[0xC]; /* 0x0C: not used; GUESS: once size, file and line, which chainMemoryList() is still given */
         u8 no; /* 0x18 */
-        u8 field_0x19[0x67]; /* 0x19 */
+        u8 field_0x19[0x67]; /* 0x19: not used */
         /* size 0x80 */
     };
 
@@ -77,9 +77,9 @@ public:
     u32 other_size; /* 0x884 */
     u32 total_size; /* 0x888 */
     u32 heap_total_size; /* 0x88C */
-    u8 field_0x890[4]; /* 0x890 */
-    int field_0x894; /* 0x894 */
-    int field_0x898; /* 0x898 */
+    u8 field_0x890[4]; /* 0x890: not used */
+    int field_0x894; /* 0x894: only set to 0 */
+    int field_0x898; /* 0x898: only set to 0 */
     /* 0x89C: virtual table */
     /* size 0x8A0 */
 };

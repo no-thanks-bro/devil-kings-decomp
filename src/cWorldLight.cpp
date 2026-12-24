@@ -64,10 +64,10 @@ cWorldLight::cWorldLight()
     cut->fogColor[1] = 128;
     cut->fogColor[2] = 128;
     cut->fogColor[3] = 128;
-    cut->field_0x34[0] = 128;
-    cut->field_0x34[1] = 128;
-    cut->field_0x34[2] = 128;
-    cut->field_0x34[3] = 128;
+    cut->fog2Color[0] = 128;
+    cut->fog2Color[1] = 128;
+    cut->fog2Color[2] = 128;
+    cut->fog2Color[3] = 128;
     cut->fogFar = 3000.0f;
     cut->fogNear = 0.0f;
     cut->field_0x3c = 7140.0f;

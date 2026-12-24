@@ -40,7 +40,7 @@ struct VRAMVIEW_CONTROL
     };
 
     u8 routine[4];                   /* 0x000: the window, and what is done in it */
-    u8 field_0x04[4];
+    u32 field_0x04;                  /* 0x004: not used */
     u32 width;                       /* 0x008: of the texture */
     u32 height;                      /* 0x00C */
     VRAM_INFO tex[LEVEL_MAX];        /* 0x010 */
@@ -69,12 +69,12 @@ struct VRAMVIEW_CONTROL
     u8 colorNo;                      /* 0xA43 */
     u8 scrollBar;                    /* 0xA44 */
     u8 isIndex;                      /* 0xA45: the texture has a palette */
-    u8 field_0xa46;
+    u8 field_0xa46;                  /* 0xA46: not used */
     u8 is8bit;                       /* 0xA47: its palette has 256 colours */
     u8 infoDisp;                     /* 0xA48 */
     u8 usageDisp;                    /* 0xA49 */
     u8 alphaDisp;                    /* 0xA4A */
-    u8 field_0xa4b;
+    u8 field_0xa4b;                  /* 0xA4B: not used */
     u8 clutPage;                     /* 0xA4C: whose palette is used, place in Vinfo */
 };
 

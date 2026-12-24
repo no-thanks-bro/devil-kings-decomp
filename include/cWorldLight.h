@@ -14,7 +14,7 @@ struct LIGHT_DATA
 
     VEC pos;     /* 0x00 */
     VEC color;   /* 0x10 */
-    u8 field_0x20[4];
+    int field_0x20; /* 0 in every file */
     int kind;    /* 0x24 */
     f32 range;   /* 0x28 */
     f32 power;   /* 0x2C */
@@ -23,24 +23,30 @@ struct LIGHT_DATA
 /* The light of a scene; three LIGHT_DATA follow it. */
 struct LIGHT_CUT
 {
-    u8 field_0x00[0xC];
+    int lightNum;   /* 0x00: 3 in every file, nothing reads it */
+    int field_0x04; /* 0 in every file, like the next one */
+    int field_0x08;
     u8 bgColor[4];  /* 0x0C */
     VEC ambient;    /* 0x10 */
     u8 fogMax;      /* 0x20 GUESS */
-    u8 field_0x21[3];
+    u8 field_0x21[3]; /* 0 in every file */
     u8 fogColor[4]; /* 0x24 */
     f32 fogNear;    /* 0x28 */
     f32 fogFar;     /* 0x2C */
-    u8 field_0x30[4];
-    u8 field_0x34[4];
-    f32 field_0x38;
-    f32 field_0x3c;
+    int field_0x30; /* 0 in every file */
+    /* GUESS: a second fog; nothing reads it */
+    u8 fog2Color[4]; /* 0x34 */
+    f32 field_0x38;  /* in most files 7140; cWorldLight() sets -20 */
+    f32 field_0x3c;  /* in most files -20; cWorldLight() sets 7140 */
 }; /* size 0x40 */
 
 /* The file of the lights of a room */
 struct LIGHT_FILE
 {
-    u8 field_0x00[0x10];
+    char id[4];       /* 0x00: "LIT" */
+    int field_0x04;   /* 0 in every file */
+    u32 cutOffsetOfs; /* 0x08: where cutOffset stands, 16 in every file; nothing reads it */
+    int field_0x0c;   /* 0 in every file */
     u32 cutOffset[1]; /* 0x10: of each LIGHT_CUT, from the start of the file */
 };
 
@@ -138,7 +144,7 @@ public:
     f32 fogOfsTarget;                            /* 0x6CC */
     int fogOfsTime;                              /* 0x6D0 */
     int fogOfsCount;                             /* 0x6D4 */
-    int field_0x6d8;                             /* 0x6D8 */
+    int field_0x6d8;                             /* 0x6D8: only set to 0 */
     f32 fogA;                                    /* 0x6DC: GUESS: the vector unit makes the fog of a vertex from the two */
     f32 fogB;                                    /* 0x6E0: GUESS */
     MTX scrColor;                                /* 0x6F0: of the scenery, PrepareWorldLightScr() makes it */
