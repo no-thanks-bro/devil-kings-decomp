@@ -42,25 +42,42 @@ public:
         ATK_FLAG_08 = 0x08,
         ATK_FLAG_NO_FRIEND = 0x10,    /* does friends no harm */
         ATK_FLAG_CRITICAL = 0x20,     /* may do more damage than usual */
+        ATK_FLAG_PIYO = 0x40,         /* makes dizzy */
         ATK_FLAG_80 = 0x80,
         ATK_FLAG_NO_MARK = 0x200,     /* GUESS: without the usual spark */
         ATK_FLAG_NO_DEFENCE = 0x400,  /* the defence does not count */
         ATK_FLAG_NO_ENEMY = 0x1000,   /* does enemies no harm */
         ATK_FLAG_FEW_HP = 0x2000,     /* GUESS: many weak blows: the darkness gives back less */
-        ATK_FLAG_8000 = 0x8000,
-        ATK_FLAG_40000 = 0x40000
+        ATK_FLAG_NO_PIYO = 0x800,     /* GUESS */
+        ATK_FLAG_8000 = 0x8000,       /* GUESS: does not count for a combo */
+        ATK_FLAG_40000 = 0x40000      /* kills at once */
     };
     enum ATK_KIND
     {
+        ATK_KIND_0 = 0,
+        ATK_KIND_1 = 1,
         ATK_KIND_2 = 2,
+        ATK_KIND_3 = 3,
         ATK_KIND_FLY_HIGH = 4,
         ATK_KIND_FLY = 5,
         ATK_KIND_FLY_FAR = 6,
         ATK_KIND_7 = 7,
+        ATK_KIND_8 = 8,
         ATK_KIND_9 = 9,
+        ATK_KIND_HIKIYOSE = 10,  /* pulls it near */
+        ATK_KIND_HIZA_TUKI = 11, /* it goes down on its knees */
+        ATK_KIND_SIRI_MOTI = 12, /* it falls on its seat */
+        ATK_KIND_13 = 13,        /* GUESS: nothing for one that is dizzy */
+        ATK_KIND_MEGUMI = 14,    /* a soldier without a name dies at once */
         ATK_KIND_15 = 15,
-        ATK_KIND_18 = 18, /* GUESS: a grip: no spark */
-        ATK_KIND_FLY_HIGH_2 = 21
+        ATK_KIND_YUKIDAMA = 16,  /* a snowball */
+        ATK_KIND_KUSI = 17,      /* it is run through */
+        ATK_KIND_SUITORI = 18,   /* sucks its life out: no spark */
+        ATK_KIND_PUSH = 19,      /* GUESS: pushes it along in front */
+        ATK_KIND_HIKIYOSE2 = 20,
+        ATK_KIND_FLY_HIGH_2 = 21,
+        ATK_KIND_22 = 22,
+        ATK_KIND_23 = 23         /* GUESS: pushes it back fast */
     };
     enum ATK_TYPE
     {

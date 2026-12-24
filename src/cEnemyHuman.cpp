@@ -528,7 +528,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
     if (dm.atk.attr == ATK_CK_WORK::ATK_ATTR_DARK) {
         emBaseFlg |= EMBASEFLG_ATTR_EFF;
         attrEffTime = 1;
-        if (dm.atk.kind != ATK_CK_WORK::ATK_KIND_18) {
+        if (dm.atk.kind != ATK_CK_WORK::ATK_KIND_SUITORI) {
             if (!(emBaseFlg & EMBASEFLG_CLIP)) {
                 if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP) {
                     if (isEmDie() && dieTime == 0) {

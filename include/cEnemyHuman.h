@@ -34,6 +34,7 @@ enum EMBASE_FLG
     EMBASEFLG_RELEASED = 0x80000,
     EMBASEFLG_EVENT_ROOT = 0x100000, /* it follows the way of its unit */
     EMBASEFLG_DIE_SOON = 0x200000,  /* when it dies it is gone at once */
+    EMBASEFLG_ATK_UP = 0x800000,    /* GUESS: with cEmBase::atkUpTime */
     EMBASEFLG_FEVER = 0x400000,     /* the damage rate of cEmCtrl::getFeverDamageRate() */
     EMBASEFLG_1000000 = 0x1000000,  /* GUESS: from cEmCtrl for all enemies */
     EMBASEFLG_CLIP = 0x4000000,     /* the camera does not see it */
@@ -61,10 +62,11 @@ struct EM_EXT
     u8 field_0x00[0x8];
     f32 atkPower;   /* 0x08 */
     u8 field_0x0c[0x8];
-    f32 field_0x14; /* 0x14 */
+    f32 defence;    /* 0x14 */
     f32 searchDist; /* 0x18: how far it sees */
     f32 battleDist; /* 0x1C: how near it goes in battle */
-    u8 field_0x20[0x14];
+    u8 field_0x20[0x10];
+    int exp;        /* 0x30: what the player learns when he beats it */
 };
 
 /* Everything that walks: soldiers, generals, horses, the player. */
@@ -268,21 +270,18 @@ public:
     f32 jumpSpeed;            /* 0x764: speedY at the start of a jump */
     f32 speedY;               /* 0x768 */
     f32 field_0x76c;          /* 0x76C */
-    f32 field_0x770;          /* 0x770 */
-    f32 field_0x774;          /* 0x774 */
-    f32 field_0x778;          /* 0x778 */
-    f32 field_0x77c;          /* 0x77C */
+    VEC dmMove;               /* 0x770: where a blow pushes it, seen from itself */
     f32 groundY;              /* 0x780: the ground under one that jumps */
     f32 height;               /* 0x784 */
     u32 floorFlag;            /* 0x788: what kind of ground it stands on */
     u32 field_0x78c;          /* 0x78C */
     u8 field_0x790[0x2];
     s16 dieTime;              /* 0x792: frames since it has no life left */
-    s16 field_0x794;          /* 0x794 */
-    u16 field_0x796;          /* 0x796 */
+    s16 dmComboNum;           /* 0x794: how many blows it took one soon after the other */
+    s16 dmComboTime;          /* 0x796: frames since the last one */
     s16 guardCnt;             /* 0x798: how many blows it has guarded */
-    u16 guardTime;            /* 0x79A: GUESS: frames since the last one */
-    s8 field_0x79c;           /* 0x79C */
+    s16 guardTime;            /* 0x79A: GUESS: frames since the last one */
+    s8 dmComboAdd;            /* 0x79C: GUESS: the kind of the blow counts for the combo too */
     u8 field_0x79d[0x3];
     cEmGroupInfo::EM_GROUP_INFO *group; /* 0x7A0 */
     u8 field_0x7a4[0xC];

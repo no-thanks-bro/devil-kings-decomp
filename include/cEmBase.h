@@ -88,6 +88,27 @@ public:
         EM_ATK_TYPE_DASH = 21, /* GUESS */
         EM_ATK_NO_MAX = 4 /* the blows of a row */
     };
+    enum /* emBaseFlgDm: what R0_damage_base() does with it, for one frame */
+    {
+        DMFLG_KNEEL = 0x2000,        /* GUESS: it goes down on its knees */
+        DMFLG_4000 = 0x4000,
+        DMFLG_KNEEL_END = 0x8000,    /* GUESS */
+        DMFLG_SIT_END = 0x10000,     /* GUESS */
+        DMFLG_SIT = 0x1000,          /* GUESS: it falls on its seat */
+        DMFLG_SIT_2 = 0x20000,       /* GUESS */
+        DMFLG_KNEEL_2 = 0x40000,     /* GUESS */
+        DMFLG_AIR_UTU = 0x80000,     /* in the air face down */
+        DMFLG_HOLD = 0x100000,       /* GUESS: something holds it, only few blows work */
+        DMFLG_PIYO = 0x400000,       /* GUESS: it is dizzy */
+        DMFLG_AIR = 0x2080000,       /* GUESS: it flies */
+        DMFLG_DOWN_UTU = 0x10000000, /* it lies face down */
+        DMFLG_DOWN = 0x30000000,     /* it lies on the ground */
+        DMFLG_NO_STAND = 0x32180000  /* one of these: it does not stand on its feet */
+    };
+    enum
+    {
+        VOICE_NO_COMMON = 0xDC
+    };
     enum /* em2_flag */
     {
         EM2_FLAG_NORIDE = 0x1 /* it slides down a slope */
@@ -253,7 +274,7 @@ public:
     u16 field_0x7b4;         /* 0x7B4 ? */
     s16 field_0x7b6;         /* 0x7B6 ? */
     f32 field_0x7b8;         /* 0x7B8 */
-    int field_0x7bc;         /* 0x7BC */
+    int voiceNo;              /* 0x7BC: the first one of its voices, VOICE_NO_COMMON = those that all share */
     int field_0x7c0;         /* 0x7C0 ? */
     u8 shinobi_type;         /* 0x7C4 */
     u8 em2_flag;             /* 0x7C5 */
@@ -263,15 +284,15 @@ public:
     u8 field_0x7ca[0x2];     /* 0x7CA */
     cEmWep *wep00Ptr;        /* 0x7CC */
     cEnemy *wep01Ptr;        /* 0x7D0 */
-    u16 field_0x7d4;         /* 0x7D4 ? */
-    u16 field_0x7d6;         /* 0x7D6 */
+    s16 dmSum;                /* 0x7D4: the damage of the blows that it took one soon after the other */
+    s16 dmSumTime;            /* 0x7D6: frames since the last one */
     u16 atkType;              /* 0x7D8: EM_ATK_TYPE: with what it strikes now */
     s16 atkUpTime;            /* 0x7DA: GUESS: frames in which its blows are harder */
     int emBaseFlgDm;         /* 0x7DC */
     int emBaseFlgDmOld;      /* 0x7E0 */
     f32 atkPower;             /* 0x7E4 */
     f32 atkPowerAdd;          /* 0x7E8: GUESS: what devil mode adds */
-    f32 field_0x7ec;         /* 0x7EC */
+    f32 defence;              /* 0x7EC */
     s16 noGroundTime;         /* 0x7F0: frames without ground under it */
     u8 field_0x7f2[0x2];     /* 0x7F2 */
     int tobiNo;               /* 0x7F4: what it is about to throw (cTobiCtrl), -1 = nothing */
@@ -284,7 +305,7 @@ public:
     f32 field_0x840;         /* 0x840 */
     u8 nextAlpha;             /* 0x844: how transparent it is drawn */
     u8 wallKind;              /* 0x845: GUESS: 0 = the walls for everybody */
-    u8 field_0x846;          /* 0x846 */
+    u8 dmKind;                /* 0x846: ATK_CK_WORK::ATK_KIND of the blow it took, as it works on this one */
     u8 jumpDown;              /* 0x847: it is past the top of its jump */
     u8 field_0x848[0x8];     /* 0x848 */
     VEC jumpMove;             /* 0x850: how far it jumps in a frame */

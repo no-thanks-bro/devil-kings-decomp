@@ -128,6 +128,7 @@ enum EM_FLAG
     EMFLG_EMPL = 0x40000,          /* one of the characters that the player can be too */
     EMFLG_EMPL_2 = 0x80000,        /* GUESS: the same on the other side */
     EMFLG_DROP_ITEM = 0x200000,    /* it leaves an item when it dies */
+    EMFLG_NO_PIYO = 0x400000,      /* GUESS: cannot get dizzy */
     EMFLG_EVENT_WAIT = 0x1000000,  /* GUESS: its event is still to come */
     EMFLG_CAMERA_ALPHA_OUT = 0x4000000 /* it fades away in front of the camera */
 };
