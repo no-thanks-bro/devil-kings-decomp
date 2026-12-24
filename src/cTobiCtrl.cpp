@@ -37,7 +37,29 @@ void cTobiCtrl::Release()
 
 INCLUDE_ASM(tbMove__9cTobiCtrl);
 
-INCLUDE_ASM(Tobi_CheckWork__9cTobiCtrlP6cEnemy);
+int cTobiCtrl::Tobi_CheckWork(cEnemy *em)
+{
+    int top = 0;
+    int end = 0;
+
+    if (em->emflg & EMFLG_PL) {
+        top = TOBI_PL_TOP;
+        end = TOBI_ENEMY_TOP;
+    } else if (em->emflg & EMFLG_TEKI) {
+        top = TOBI_ENEMY_TOP;
+        end = TOBI_FRIEND_TOP;
+    } else if (em->emflg & EMFLG_FRIEND) {
+        top = TOBI_FRIEND_TOP;
+        end = TOBI_MAX;
+    } else {
+        return 1;
+    }
+    for (int i = top; i < end; i++) {
+        if (work[i].state == STATE_FREE)
+            return 0;
+    }
+    return 1;
+}
 
 void cTobiCtrl::Tobi_Cancel(int no)
 {

@@ -1,8 +1,9 @@
-/* 85.0%. Stuck: flow of the choice of top and end, as in Tobi_CheckWork. */
+/* 87.4%. top and end are right (= 0 in front of the chain). Stuck: the counter gets $s2, needs $s0; the return -1 for a missing tobi is a block of its own
+   behind the end. Next: another nesting of the returns, the counter of the first loop declared at the top. */
 int cTobiCtrl::Tobi_Standby(eEmId id, cEnemy *em, u8 partsNo)
 {
-    int top;
-    int end;
+    int top = 0;
+    int end = 0;
 
     if (em->emflg & EMFLG_PL) {
         top = TOBI_PL_TOP;
