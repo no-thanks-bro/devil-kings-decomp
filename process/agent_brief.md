@@ -55,6 +55,7 @@ for `grep` when something does not match: never read it through.
 6. `switch`: empty cases, cases with the default's body, `default:` first or last, `switch` in place of an `if` chain.
 7. Early `return 0;` first and the good case last, or the other way round; one `return` per failed test.
 8. One variable for the whole function, or a new one per block or loop.
+   An unused local whose space is in the game's stack frame is no FAKE (the comment `not used` is enough); an unused variable that only steers the compiler is one.
 9. Put a result, pointer or condition into a local before the test or call, or take the local away.
 10. A constant or address in or out of a loop: a local at the top of its body.
 11. Data: order of definition; `static const` inside the function; order of the classes = order of their inline functions.

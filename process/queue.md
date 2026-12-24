@@ -60,7 +60,6 @@ What a part leaves behind: the header of each of its classes complete, with real
 | D5 (lane 9) | cEm26 (8,500) |
 | D7 (lane 8) | cTobiBase, then cTobiCtrl (36,400; two parts); with it the constructor of `TOBI_ATTACK_DATA`: parked `bomb_atk_set__5cEm24` (1,788 bytes, 75.6%) and the FAKE in `em06_r1_move_fly_atk` hang on it |
 | P | players, each with his weapons cPlWepNN.. and cEPlNN, both modules identical; `process/leads/players.md`; all `decomp-wall`; next in line for every free lane |
-| P1 (lane 11) | cPl16, 20, 19, 17, 18 (near-copies; cPlWep1600 is one file for ten modules) |
 | P2 (lane 7) | cPl09, then its sister cPl15 (40,500; two agents if needed, one after the other) |
 | P3 (lane 2) | cPl01 (20,600) |
 | P4 (lane 5) | cPl07 (20,100) |
@@ -70,10 +69,10 @@ What a part leaves behind: the header of each of its classes complete, with real
 | P8 | cPl11 (17,100) |
 | P9 | cPl03 (16,400) |
 | P10 | cPl13 (15,200) |
-| P11 | cPl05, cPl10 (22,300) |
+| P11 (lane 11) | cPl05, cPl10 (22,300) |
 | P12 | cPl06 (12,400) |
 | P13 | cPl12, cPl14 (22,700) |
-| M1 (lane 3, `decomp-wall`: `ss_w_prog_type02` on, then cRoomResult) | cMissionAccomplishment (35 of 56 functions), cRoomResult (29 of 48); parked: `exit__22cMissionAccomplishment` (1,672 bytes, 96.9%) |
+| M1 (lane 3) | cRoomResult (52 of 75 functions, the open ones are listed in `process/leads/cMissionAccomplishment.md`), then the data of cRoomResult and cMissionAccomplishment; parked: `exit__22cMissionAccomplishment` (1,672 bytes, 96.9%), `ss_w_prog_type10__22cMissionAccomplishment` (688, 99.4%) |
 | M6 (lane 1) | cGallery (25,200), then M7: cOption (10,900) |
 | M5 (lane 12, `decomp-wall`) | cPlayerSelect (24,300; 6,800 done), drafts in `process/parked/cPlayerSelect/`, `process/leads/menus.md` |
 | M2 | cStageSelect (38,700) · M3: cWeaponSelect (35,800) |
