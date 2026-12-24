@@ -164,6 +164,13 @@ Members of cPl that are now called by what they are: `timer3` (0x7FC, was `dmCom
 - `ryuha3`: `timer3` = which of the four motions (160 + it), `timer2` = how often the button was hit; `hyaku_eff_set` goes through a table on the stack {motion, frame, effect, s16 part (-1 = `worldMat`)} up to a negative motion.
 - `seqFreeChk`: bits 0x2000000 / 0x4000000 are the feet, 0x40000000 the effect of the weapons; `AttrWepEffSet/Del(bit)`: effect 0x488 for `wepKind` 2, 0x490 for 4, bit 4 = in an event (kind 5, group 1).
 
+## cPl14 (done, with cPlWep1400, 1401, 1402 and cEPl14)
+
+- The order that worked: all drafts at once with `funcasm.py FUNC --draft`, copies from cPl00 and cPl16, one `try.py --all`; nearly all of it matched in the second round.
+- A second `if (motionNo == N)` right behind the first, with every constant loaded again: `motion.getMotionNo(MOTION_HALF_0)` in both (the member gives one `$s` for the number and shares the constants).
+- `r1_hAttackJump`, a 1 shared by `rno2` and `attackStep`, `attackStep` stored last: `plPadInputClear(); attackStep = 1; rno2 = 1;` in front of `speedY = ...` (a store that is the last use of its register moves up).
+- `lw a1,0x43C` in the slot of the first test of `check_EmPl()`: `seq = ...seqFlag;` stands in front of the `if`.
+- The table `atkParam` is that of cPl06 without its last row; the last number of the row before it differs.
 ## cPl03 (cPl03, cPlWep0300, 0301, 0307, 0310 to 0312, cEPl03)
 
 Forms that other players can use:

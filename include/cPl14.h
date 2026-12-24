@@ -16,26 +16,35 @@ public:
     virtual void r1_lAttack();
     virtual void r1_lAttackBack();
     virtual void r1_lAttackJump();
-    virtual void r1_hAttackJump(); /* return type ? */
-    virtual void r1_Attack_ryuha0(); /* return type ? */
-    virtual void r1_Attack_ryuha1(); /* return type ? */
-    virtual void r1_Attack_ryuha2(); /* return type ? */
-    virtual void r1_Attack_ryuha3(); /* return type ? */
-    virtual void r1_Attack_ryuha4(); /* return type ? */
+    virtual void r1_hAttackJump();
+    virtual void r1_Attack_ryuha0();
+    virtual void r1_Attack_ryuha1();
+    virtual void r1_Attack_ryuha2();
+    virtual void r1_Attack_ryuha3();
+    virtual void r1_Attack_ryuha4();
     virtual void r1_spCombo();
     virtual void plCk();
     virtual int cPl14_Keyck_ryuha1_0();
     virtual int cPl14_Keyck_sp_0();
 
+    /* effFlag: which effects come again and again now (effTimer) */
+    enum
+    {
+        EFF_FLAG_AURA = 0x1, /* style 2 and the super combo */
+        EFF_FLAG_SHOT = 0x1, /* style 4: the hawks fly */
+        EFF_FLAG_BODY = 0x2, /* the effect at his feet */
+        EFF_FLAG_HAND = 0x4  /* styles 0 and 4: the one at the arm */
+    };
+
     u8 field_0x16f0[0x1]; /* 0x16F0 */
-    u8 field_0x16f1;      /* 0x16F1 ? */
-    s16 field_0x16f2;     /* 0x16F2 ? */
+    u8 wepEffOn;          /* 0x16F1: the weapon has its effect */
+    s16 renzokuOn;        /* 0x16F2: style 1: the button was hit often enough to go on */
     u8 field_0x16f4[0x2]; /* 0x16F4 */
-    u8 field_0x16f6;      /* 0x16F6 ? */
-    u8 field_0x16f7;      /* 0x16F7 ? */
-    u16 field_0x16f8;     /* 0x16F8 ? */
-    u16 field_0x16fa;     /* 0x16FA */
-    u16 field_0x16fc;     /* 0x16FC ? */
+    u8 keyNum;            /* 0x16F6: style 1: how often it was hit; at its end every second frame */
+    u8 keyNeed;           /* 0x16F7: style 1: how often it must be; twice as often each time */
+    s16 effTimer;         /* 0x16F8 */
+    u16 effFlag;          /* 0x16FA */
+    s16 wepEffTimer;      /* 0x16FC */
     u8 field_0x16fe[0x2]; /* 0x16FE */
     /* size 0x1700 */
 };

@@ -1,0 +1,58 @@
+#include "cObj.h"
+#include "cPlWep1401.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEmCtrl.h"
+
+/* The files */
+enum
+{
+    FILE_CLOTH_PL14_WEP = 0xF94
+};
+
+/* The one without a cloth */
+enum
+{
+    WEP_KIND_NO_CLOTH = 5
+};
+
+cPlWep1401::cPlWep1401()
+{
+}
+
+cPlWep1401::~cPlWep1401()
+{
+}
+
+void cPlWep1401::Initialize()
+{
+    if (parentPl->get_WepKind() != WEP_KIND_NO_CLOTH)
+        loadClothData(FILE_CLOTH_PL14_WEP);
+    commonInitialize();
+    cParts::scale[0] = 1.0f;
+    cParts::scale[1] = 1.0f;
+    cParts::scale[2] = 1.0f;
+    attachParent(parentPl, 13);
+    attackNum = 0;
+    keep_AttackTbl(0);
+    attackPosScaleType = 0;
+    zanzouEffCallPartsNum = 1;
+}
+
+void cPlWep1401::Release()
+{
+    commonRelease();
+}
+
+void cPlWep1401::r0_init()
+{
+    rno0 = 1;
+}
+
+void cPlWep1401::attackPosScale(u32, VEC &, ATK_CK_WORK &)
+{
+}
+
+void cPlWep1401::plWepCk()
+{
+}

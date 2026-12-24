@@ -10,6 +10,14 @@ class ATK_CK_WORK;
 class cPlWep1400 : public cPlWep
 {
 public:
+    /* hide: here it says how far the super combo reaches */
+    enum
+    {
+        SP_REACH_40,
+        SP_REACH_80,
+        SP_REACH_60
+    };
+
     cPlWep1400();
     virtual ~cPlWep1400();
     virtual void Initialize();
