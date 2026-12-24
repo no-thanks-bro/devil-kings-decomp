@@ -98,7 +98,8 @@ public:
         hitNum = 0;
         memset(&param, 0, sizeof(param));
     }
-    ATK_CK_WORK()
+    /* A blow that does nothing. */
+    void init()
     {
         field_0x11 = 1;
         clearHit();
@@ -109,6 +110,7 @@ public:
         hitNum = 0;
         gauge = 0;
     }
+    ATK_CK_WORK() { init(); }
 
     f32 range;       /* 0x00: how far it reaches */
     f32 power;       /* 0x04: the damage */

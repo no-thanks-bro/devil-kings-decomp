@@ -282,7 +282,112 @@ void cEmBase::Release()
     }
 }
 
-INCLUDE_ASM(em_base_initialize__7cEmBase);
+void cEmBase::em_base_initialize()
+{
+    PartsWorldCalc();
+    yarareNum = 0;
+    motStopTimer = 0;
+    emBaseFlg = 0;
+    emBaseFlg2 = 0;
+    demonType = 0;
+    memset(&dm, 0, sizeof(dm));
+    atk.init();
+    nextAlpha = alpha;
+    gravityDef = 0.18f;
+    jumpSpeed = 3.0f;
+    speedY = -3.0f;
+    dieTime = 0;
+    rootBlockNo = 0;
+    field_0x6e1 = 0;
+    field_0x6e2 = 0;
+    targetOn = 0;
+    targetTime = 0;
+    field_0x846 = 0;
+    vsyncCount = 0;
+    gamanAng = 0.0f;
+    gamanPartsNo = 0;
+    drawTime = 0;
+    attrEffTime = 0;
+    kyoukou = 0;
+    kyoukouTime = 0;
+    gravity = 0.0f;
+    atkType = 0;
+    atkUpTime = 0;
+    emBaseFlgDm = 0;
+    tobiNo = -1;
+    wallHitTime = 0;
+    u8 type = emType;
+    if (type < 29) {
+        scale = em_scale_tbl[type];
+        if (nameId != -1)
+            scale = em_scale_tbl[type] + 0.03f;
+    }
+    cObj::scale[2] = cObj::scale[1] = cObj::scale[0] = scale;
+    /* in centimetres */
+    f32 heightTbl[27] = {180.0f, 180.0f, 180.0f, 180.0f, 180.0f, 180.0f, 180.0f, 180.0f, 180.0f, 180.0f,
+                         180.0f, 180.0f, 180.0f, 180.0f, 180.0f, 180.0f, 180.0f, 180.0f, 190.0f, 190.0f,
+                         180.0f, 180.0f, 210.0f, 210.0f, 180.0f, 120.0f, 220.0f};
+    u8 kind = emType;
+    height = heightTbl[kind] * 0.1f * cObj::scale[1];
+    emExt = &EmCtrl.emExt[kind];
+    defMotFlg = 0;
+    switch (kind) {
+    case 2:
+    case 3:
+    case 4:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+    case 35:
+    case 36:
+        break;
+    default:
+        if ((workId & 1) && emType != EM_TYPE_24)
+            defMotFlg = _Motion::FLAG_MIRROR;
+        break;
+    }
+    searchDist = emExt->searchDist;
+    act_flag = 0;
+    PartsInit();
+    atkUpTime = 0;
+    field_0x840 = 1.0f;
+    switch (emType) {
+    case 6:
+    case 7:
+    case 12:
+    case 13:
+        field_0x840 = 1.3f;
+        break;
+    case 10:
+    case 11:
+        field_0x840 = 1.1f;
+        break;
+    }
+    hitPoly[0] = NULL;
+    hitPoly[1] = NULL;
+    setScrSetTimeMax(7);
+    moveArea = 2;
+    copyVec(oldPos, pos);
+    dmCnt = 3;
+    wallKind = 0;
+    getting = 0;
+    basaraUpTime = 0;
+    basaraUpKeizokuTime = 0;
+    fireKill = 0;
+    devilTimer = 0;
+    shinobi_type = 0;
+    setRno0123(R0_INIT, 0, 0, 0);
+    PartsInit();
+}
 
 void cEmBase::Initialize()
 {
@@ -629,7 +734,112 @@ void cEmBase::piyo_stop()
     effect_sys.eff_del(EFF_ALL, EFF_KIND_PIYO, NULL, this, 0);
 }
 
-INCLUDE_ASM(guard_move__7cEmBase);
+int cEmBase::guard_move()
+{
+    int isBreak = 0;
+
+    if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL) && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_80)) {
+        if (emBaseFlg & EMBASEFLG_GUARD) {
+            if (!Dest_ck(pos, ang[1], dm.pos, PI / 4.0f))
+                return 0;
+            piyo_stop();
+            guardCnt++;
+            guardTime = 0;
+            emBaseFlg &= ~EMBASEFLG_GUARD;
+            if (dm.atk.field_0x11 == 2) {
+                if (busyouCk(1)) {
+                    int breakRate;
+                    int rate;
+
+                    if (dm.emflg & EMFLG_PL)
+                        isBreak = PlCtrl.ckPlEquipBit(PL_EQUIP_GUARD_BREAK) == 1;
+                    breakRate = 0;
+                    rate = 16;
+                    if (isBreak)
+                        breakRate = guardCnt < 3 ? 0 : 255;
+                    if (nameId != -1)
+                        rate = 6;
+                    if ((int)(GameRnd() % 100) < guardCnt * rate + breakRate) {
+                        setRno0123(R0_DAMAGE, R1_DM_HAJIKARE, 0, 0);
+                        setDmCnt(GUARD_DM_CNT);
+                    } else {
+                        emBaseFlg |= EMBASEFLG_HAJIKI;
+                        setRno0123(R0_DAMAGE, R1_DM_HAJIKI_R, 0, 0);
+                        setDmCnt(GUARD_DM_CNT);
+                    }
+                    if (devilTimer > 0) {
+                        emBaseFlg |= EMBASEFLG_HAJIKI;
+                        setRno0123(R0_DAMAGE, R1_DM_HAJIKI_R, 0, 0);
+                        setDmCnt(GUARD_DM_CNT);
+                    }
+                } else {
+                    setRno0123(R0_DAMAGE, R1_DM_HAJIKARE, 0, 0);
+                    setDmCnt(GUARD_DM_CNT);
+                }
+            } else {
+                switch (dm.atk.type) {
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                    if (devilTimer > 0) {
+                        emBaseFlg |= EMBASEFLG_HAJIKI;
+                        setRno0123(R0_DAMAGE, R1_DM_HAJIKI_R, 0, 0);
+                        setDmCnt(GUARD_DM_CNT);
+                        break;
+                    }
+                case 13:
+                case 14:
+                    setRno0123(R0_DAMAGE, R1_DM_HAJIKARE, 0, 0);
+                    setDmCnt(GUARD_DM_CNT);
+                    if (devilTimer > 0) {
+                        emBaseFlg |= EMBASEFLG_HAJIKI;
+                        setRno0123(R0_DAMAGE, R1_DM_HAJIKI_R, 0, 0);
+                        setDmCnt(GUARD_DM_CNT);
+                    }
+                    break;
+                default: {
+                    int breakRate;
+                    int rate;
+
+                    if (dm.emflg & EMFLG_PL)
+                        isBreak = PlCtrl.ckPlEquipBit(PL_EQUIP_GUARD_BREAK) == 1;
+                    breakRate = 0;
+                    rate = 16;
+                    if (isBreak)
+                        breakRate = guardCnt < 3 ? 0 : 255;
+                    if (nameId != -1)
+                        rate = 6;
+                    if ((int)(GameRnd() % 100) < guardCnt * rate + breakRate) {
+                        setRno0123(R0_DAMAGE, R1_DM_HAJIKARE, 0, 0);
+                        setDmCnt(GUARD_DM_CNT);
+                    } else {
+                        emBaseFlg |= EMBASEFLG_HAJIKI;
+                        setRno0123(R0_DAMAGE, R1_DM_HAJIKI_R, 0, 0);
+                        setDmCnt(GUARD_DM_CNT);
+                    }
+                    if (devilTimer > 0) {
+                        emBaseFlg |= EMBASEFLG_HAJIKI;
+                        setRno0123(R0_DAMAGE, R1_DM_HAJIKI_R, 0, 0);
+                        setDmCnt(GUARD_DM_CNT);
+                    }
+                    break;
+                }
+                }
+            }
+            return 1;
+        }
+    } else {
+        emBaseFlg &= ~EMBASEFLG_GUARD;
+    }
+    return 0;
+}
 
 int cEmBase::Guard_ck()
 {
@@ -997,7 +1207,126 @@ void cEmBase::kageDispSet(u8 on)
     effect_sys.eff_disp(on, EFF_KAGE, EFF_KIND_ALL, NULL, this);
 }
 
-INCLUDE_ASM(hit_se_call__7cEmBase);
+void cEmBase::hit_se_call()
+{
+    u32 bankNo;
+    u32 no = 0;
+    cPl *pl = PlCtrl.pPl;
+    u32 rand = GameRnd() & 7;
+
+    if (dm.emflg & EMFLG_PL) {
+        pl = PlCtrl.pPl;
+    } else if (dm.emflg & (EMFLG_EMPL | EMFLG_EMPL_2)) {
+        for (u32 i = 0; i < EmCtrl.actGroupNum; i++) {
+            cEmGroupInfo::EM_GROUP_INFO *actGroup = EmCtrl.actGroup[i];
+            for (u32 j = 0; j < actGroup->infoNum; j++) {
+                if (actGroup->info[j].emId == dm.uniqueId) {
+                    if (actGroup->info[j].em)
+                        pl = (cPl *)actGroup->info[j].em;
+                    break;
+                }
+            }
+        }
+    }
+    u8 kind = 0;
+    if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL) {
+        bankNo = EmCtrl.dmSeBankNo;
+        no = SE_HIT_CRITICAL;
+    } else if (basaraUpTime != 0 && dm.atk.type != ATK_CK_WORK::ATK_TYPE_17) {
+        bankNo = EmCtrl.dmSeBankNo;
+        no = SE_HIT_BASARA_UP;
+        kind = 1;
+    } else {
+        u8 hitNum = dm.atk.hitNum;
+        switch (dm.atk.se) {
+        case 0:
+        case 1:
+        case 2:
+            pl->getlAttackHitCode(dm.atk.no, rand, hitNum, &bankNo, &no);
+            break;
+        case 3:
+            pl->getl2AttackHitCode(dm.atk.no, &bankNo, &no);
+            break;
+        case 4:
+            pl->getSpHitCode(dm.atk.no, &bankNo, &no);
+            break;
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+            pl->getRyuhaHitCode(dm.atk.se - 5, dm.atk.no, &bankNo, &no);
+            break;
+        case 15:
+            bankNo = pl->wepBankNo;
+            no = rand + 8;
+            break;
+        case ATK_CK_WORK::ATK_SE_SWORD:
+            bankNo = EmCtrl.dmSeBankNo;
+            no = (GameRnd() & 1) + 0xC9;
+            break;
+        case ATK_CK_WORK::ATK_SE_SPEAR:
+            bankNo = EmCtrl.dmSeBankNo;
+            no = (GameRnd() & 1) + 0xCC;
+            break;
+        case ATK_CK_WORK::ATK_SE_WEP002:
+            return;
+        case ATK_CK_WORK::ATK_SE_WEP005:
+            bankNo = EmCtrl.dmSeBankNo;
+            no = 0xD1;
+            break;
+        case ATK_CK_WORK::ATK_SE_WEP015:
+            bankNo = EmCtrl.dmSeBankNo;
+            no = 0xD8;
+            break;
+        case ATK_CK_WORK::ATK_SE_WEP009:
+            bankNo = EmCtrl.dmSeBankNo;
+            no = 0xDA;
+            break;
+        case ATK_CK_WORK::ATK_SE_WEP003:
+            bankNo = EmCtrl.dmSeBankNo;
+            no = 0xD5;
+            break;
+        case 24:
+            bankNo = Game.get_pRoom()->stageBankNo;
+            no = 0x34;
+            break;
+        case 26:
+            bankNo = Game.get_pRoom()->stageBankNo;
+            no = 0x35;
+            break;
+        case ATK_CK_WORK::ATK_SE_WEP010:
+            bankNo = EmCtrl.dmSeBankNo;
+            no = 0xD2;
+            break;
+        case ATK_CK_WORK::ATK_SE_SMALL_GEAR:
+            bankNo = Game.get_pRoom()->stageBankNo;
+            no = 4;
+            break;
+        case ATK_CK_WORK::ATK_SE_GEAR:
+            bankNo = Game.get_pRoom()->stageBankNo;
+            if (Game.get_pRoom()->scrNo == 4)
+                no = 6;
+            else
+                no = 7;
+            break;
+        case 25:
+            bankNo = EmCtrl.dmSeBankNo;
+            no = 0x32;
+            break;
+        default:
+            bankNo = pl->wepBankNo;
+            no = 16;
+            break;
+        }
+    }
+    EmCtrl.call_DmCheck_SE(pos, bankNo, no, kind);
+}
 
 void cEmBase::em_atk_set(u16 type, u8 attr, u8 se, u16 no, u16 flag, u16 offFlag)
 {
@@ -1129,7 +1458,166 @@ void cEmBase::em_base_seq_move(u32 half)
     check_Seq_Original(seqFlag, group);
 }
 
-INCLUDE_ASM(em_atk_eff_call__7cEmBase);
+void cEmBase::em_atk_eff_call()
+{
+    if (wep00Ptr) {
+        VEC swordPos = {0.0f, 0.0f, 2.0f, 1.0f};
+        VEC spearPos = {0.0f, 0.0f, 1.0f, 1.0f};
+        switch (wep00Ptr->getId()) {
+        case EM_ID_WEP060:
+            switch (atkType) {
+            case EM_ATK_TYPE_B:
+                effect_sys.emi_set(EFF_SLASH_B, swordPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            case EM_ATK_TYPE_S:
+            case EM_ATK_TYPE_DASH:
+                effect_sys.emi_set(EFF_SLASH, swordPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            }
+            break;
+        case EM_ID_WEP000:
+        case EM_ID_WEP016:
+        case EM_ID_WEP017:
+        case EM_ID_WEP020:
+        case EM_ID_WEP025:
+        case EM_ID_WEP028:
+        case EM_ID_WEP036:
+        case EM_ID_WEP039:
+        case EM_ID_WEP056:
+        case EM_ID_WEP058:
+        case EM_ID_WEP062:
+        case EM_ID_WEP064:
+            switch (atkType) {
+            case EM_ATK_TYPE_B:
+                effect_sys.emi_set(EFF_SLASH_B, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            case EM_ATK_TYPE_S:
+            case EM_ATK_TYPE_DASH:
+                effect_sys.emi_set(EFF_SLASH, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            }
+            break;
+        case EM_ID_WEP047: {
+            VEC effPos = {0.0f, 0.0f, -3.0f, 1.0f};
+            switch (atkType) {
+            case EM_ATK_TYPE_B:
+                effect_sys.emi_set(EFF_SLASH_B, effPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            case EM_ATK_TYPE_S:
+            case EM_ATK_TYPE_DASH:
+                effect_sys.emi_set(EFF_SLASH, effPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            }
+            break;
+        }
+        case EM_ID_WEP050: {
+            VEC effPos = {0.0f, 0.0f, 3.0f, 1.0f};
+            switch (atkType) {
+            case EM_ATK_TYPE_B:
+                effect_sys.emi_set(EFF_SLASH_B, effPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            case EM_ATK_TYPE_S:
+            case EM_ATK_TYPE_DASH:
+                effect_sys.emi_set(EFF_SLASH, effPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            }
+            break;
+        }
+        case EM_ID_WEP004:
+        case EM_ID_WEP022:
+        case EM_ID_WEP030:
+        case EM_ID_WEP041:
+            switch (atkType) {
+            case EM_ATK_TYPE_B:
+            case EM_ATK_TYPE_S:
+            case EM_ATK_TYPE_DASH:
+                effect_sys.emi_set(EFF_SLASH_12, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            }
+            break;
+        case EM_ID_WEP009:
+        case EM_ID_WEP023:
+        case EM_ID_WEP031:
+        case EM_ID_WEP042:
+            effect_sys.emi_set(EFF_WEP009, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+            break;
+        case EM_ID_WEP061:
+            switch (atkType) {
+            case EM_ATK_TYPE_B:
+                effect_sys.emi_set(EFF_THRUST_B, spearPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            case EM_ATK_TYPE_S:
+            case EM_ATK_TYPE_DASH:
+                effect_sys.emi_set(EFF_THRUST, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            }
+            break;
+        case EM_ID_WEP001:
+        case EM_ID_WEP018:
+        case EM_ID_WEP021:
+        case EM_ID_WEP026:
+        case EM_ID_WEP029:
+        case EM_ID_WEP048:
+        case EM_ID_WEP051:
+        case EM_ID_WEP057:
+        case EM_ID_WEP059:
+        case EM_ID_WEP063:
+        case EM_ID_WEP065:
+            switch (atkType) {
+            case EM_ATK_TYPE_B:
+                effect_sys.emi_set(EFF_THRUST_B, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            case EM_ATK_TYPE_S:
+            case EM_ATK_TYPE_DASH:
+                effect_sys.emi_set(EFF_THRUST, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            }
+            break;
+        case EM_ID_WEP037:
+        case EM_ID_WEP040: {
+            VEC effPos = {0.0f, 0.0f, 4.0f, 1.0f};
+            switch (atkType) {
+            case EM_ATK_TYPE_B:
+                effect_sys.emi_set(EFF_THRUST_B, effPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            case EM_ATK_TYPE_S:
+            case EM_ATK_TYPE_DASH:
+                effect_sys.emi_set(EFF_THRUST, effPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                break;
+            }
+            break;
+        }
+        case EM_ID_WEP005:
+            effect_sys.emi_set(EFF_WEP005, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            break;
+        case EM_ID_WEP015:
+        case EM_ID_WEP024:
+        case EM_ID_WEP032:
+        case EM_ID_WEP043:
+        case EM_ID_WEP052:
+            effect_sys.emi_set(EFF_WEP015, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM(em_r1_move_wait00__7cEmBase);
 

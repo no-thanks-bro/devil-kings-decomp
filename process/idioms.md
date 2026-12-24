@@ -17,6 +17,9 @@ Entries that this game proves go under "Devil Kings".
 - [regs] stack places of values kept by `gcse` in another order: place of `register r & number c` = `(13266 + r + c) mod size`; the size was turned by small getters (`getWep00Ptr()`, one instruction each) (em_base_seq_move)
 - [code] `addiu -0x21; and` where `flag &= ~0x20` gives `lui; ori; and` -> the word is an `int`, not a `u32` (_Motion::flag)
 - [flow] a test of a member that was tested just before is not skipped (the jump goes to the second `lbu`) -> the second test is in an inline function with a `u8` parameter (Main__7cEmBase)
+- [flow] the arms of a `switch` that all call the same function: ours joins them far up, the game sets up all arguments in each -> `getPartsPtr(0)` for `child` in the arguments (em_atk_eff_call__7cEmBase)
+- [code] a member is loaded once for several uses, ours loads it anew after each store -> a local for these uses, but the last one through the member if the game loads it again there (em_base_initialize)
+- `cc1plus: exit -11` without a message can also be a missing brace in the source (guard_move).
 - [regs] two callee-saved registers of a loop swapped, everything else right; permute.py finds only senseless code with one instruction more -> one statement more that leaves no code:
   `default: line = 0; return;` in the `switch` in front of the loop (Tim2LoadTexture of libgs).
 - [code] a constant step is copied into a second register in front of the loop (`li v0,1024` .. `daddu s5,v0`) -> the pointer has another unit than the constant: `QWORD *p; p += size / sizeof(QWORD);` (Tim2LoadClut of libgs).
