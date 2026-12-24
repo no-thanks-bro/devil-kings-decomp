@@ -1,6 +1,8 @@
-/* 87.4%. `work` gets $f0 in the first loop, needs $f12; `digits` gets $s3, needs $s2 (this: the other way round);
-   the test of `fill` has one jump more. Excluded: a loop with the quotient written out in its condition.
-   Next idea: what gives `work` its preference for $f12, the argument of the conversion to unsigned. */
+/* 98.4%, only registers at 4 places: `work` gets $f0 in the loop that rounds up, needs $f12 (then 10.0f has $f0 as in the game). With `goto end` in place
+   of the three last `return text;` all $s registers are right; the first one, in the loop that fills, must stay a `return`.
+   $f12 is a preference: a copy between `work` and $f12 must still exist when registers are given out, but `combine` joins `work = value / unit` with the
+   argument of the conversion. Excluded: one or two variables, `(u32)work` in a variable, in the condition of the loop, `work = value * unit` for rest,
+   value and work exchanged with `work = value` at the top. Next idea: what keeps that copy. FTOA_SIZE is 64, the size of cDebug::text. */
 char *cDebug::ftoa(f32 value, char *fill, int width, int digits)
 {
     char high[FTOA_SIZE];
@@ -86,20 +88,21 @@ char *cDebug::ftoa(f32 value, char *fill, int width, int digits)
     int j;
     for (j = 0; j < highNum; j++) {
         if (i >= FTOA_SIZE)
-            return text;
+            goto end;
         text[i++] = high[j];
     }
     if (i >= FTOA_SIZE)
-        return text;
+        goto end;
     text[i++] = '.';
     if (digits == 0) {
         text[i] = '0';
     } else {
         for (j = 0; j < digits; j++) {
             if (i >= FTOA_SIZE)
-                break;
+                goto end;
             text[i++] = low[j];
         }
     }
+end:
     return text;
 }

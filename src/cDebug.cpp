@@ -33,7 +33,6 @@ enum
 {
     DEBUG_TEXT_SIZE = 256,
     FILE_COCKPIT_TEST = 725, /* a picture for cockpitTest_init() */
-    FTOA_SIZE = 64,
     LOOP_STAGE_NUM = 18,
     LOOP_WEAPON_NUM = 6,
     LOOP_DIFFICULTY_NUM = 3,
