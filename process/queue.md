@@ -68,9 +68,9 @@ What a part leaves behind: the header of each of its classes complete, with real
 | D5 (lane 8, after D4) | cEm26 (8,500) |
 | D7 | cTobiBase, cTobiCtrl (36,400; two parts) |
 | P1 | the pilot F7 (cPl00, cEPl00), then one player with his weapons and his cEPl module per part, sisters one after the other: 16 17 19 20; 09 15; 05; 10 18 13; the others |
-| M1 (lane 3: first half of cMissionAccomplishment) | cMissionAccomplishment, then cRoomResult (sisters; 57,000; four parts) |
+| M1 (lane 3, `decomp-wall`: `ss_w_prog_type02` on, then cRoomResult) | cMissionAccomplishment (35 of 56 functions), cRoomResult (29 of 48); parked: `exit__22cMissionAccomplishment` (1,672 bytes, 96.9%) |
 | M4 (lane 1) | cMemoryCard (26,600) |
-| M5 (lane 12) | cPlayerSelect (24,300) |
+| M5 (lane 12, `decomp-wall`) | cPlayerSelect (24,300; 6,800 done), drafts in `process/parked/cPlayerSelect/`, `process/leads/menus.md` |
 | M2 | cStageSelect (38,700) · M3: cWeaponSelect (35,800) · M6: cGallery (25,200) · M7: cOption (10,900) |
 | G2 | sub_vram (16,100) · G3: dbLog, dbTest, cDebug, cDLLManager, cCaptureManager, cComboRewardCtrl, cComboRewardItemBox, Damage, cBlockRoot, _model |
 
