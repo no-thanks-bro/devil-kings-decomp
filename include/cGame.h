@@ -10,6 +10,7 @@ public:
     cRoom *get_pRoom();
     void ResetIDWork();
     void RecordMovieGalleryData(u32 fileNo);
+    void RecordMusicGalleryData(u32 no);
     u16 get_roomNo() { return roomNo; }
 
     u8 field_0x0000[0x46E8];

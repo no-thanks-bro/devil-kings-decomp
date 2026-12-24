@@ -7,6 +7,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+float atan2f(float y, float x);
 void* memset(void* p, int value, u32 size);
 void* memcpy(void* to, const void* from, u32 size);
 void* memmove(void* to, const void* from, u32 size);

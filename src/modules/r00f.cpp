@@ -339,7 +339,7 @@ void r00f::SuisyaMove()
 
 void r00f::set_StageSE()
 {
-    u32 frame = Sys.gameFrame;
+    u32 frame = Sys.vsyncCount;
 
     if (frame >= stageSeFrame + 46) {
         VEC square = { 2657.0f, 3100.0f, 2950.0f, 3174.0f };

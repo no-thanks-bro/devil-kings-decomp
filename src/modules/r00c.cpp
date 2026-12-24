@@ -199,7 +199,7 @@ void r00c::r_Move()
 
 void r00c::r_NotStopPause_Move()
 {
-    u32 frame = Sys.gameFrame % 82;
+    u32 frame = Sys.vsyncCount % 82;
 
     if (!Flg_ck(Sys.roomFlag, ROOM_FLAG_END) && rainFrame >= frame) {
         if (Flg_ck(Sys.roomFlag, FLAG_PANIC) || Flg_ck(Sys.roomFlag, FLAG_CALM)) {

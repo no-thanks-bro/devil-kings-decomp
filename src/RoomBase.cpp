@@ -225,10 +225,10 @@ void RoomBase::RoomBase_init_startEvt()
     if (startEvtStep == 1) {
         switch (roomNo) {
         case 8:
-            startEvtChannel = Adx.changeStream(cADX::PURPOSE_EVENT, 166, 30, 0, 1, 100, 100.0f, 0.0f);
+            startEvtChannel = Adx.changeStream(cADX::PURPOSE_EVENT, 166, 30, 0, cADX::FLAG_PAUSE, 100, 100.0f, 0.0f);
             break;
         case 10:
-            startEvtChannel = Adx.changeStream(cADX::PURPOSE_EVENT, 168, 30, 0, 1, 100, 100.0f, 0.0f);
+            startEvtChannel = Adx.changeStream(cADX::PURPOSE_EVENT, 168, 30, 0, cADX::FLAG_PAUSE, 100, 100.0f, 0.0f);
             break;
         default:
             startEvtChannel = cADX::CHANNEL_NONE;
@@ -483,7 +483,7 @@ void RoomBase::move_StartEvt()
         Flg_on(Sys.stopFlag, STOP_TIMER);
         Flg_on(Sys.sysFlag, SYS_EVENT_WAIT);
         if (startEvtChannel != cADX::CHANNEL_NONE) {
-            if (Adx.getStreamStatus(startEvtChannel) != cADX::STATUS_READY)
+            if (Adx.getStreamStatus(startEvtChannel) != cADX::STATUS_PAUSE)
                 break;
             Adx.pauseStream(startEvtChannel, 0);
         }
@@ -1564,12 +1564,12 @@ int RoomBase::isMissionPanelMode()
     return missionPanelStep;
 }
 
-void RoomBase::change_StageBGM(u32 no, u32 fadeTime, u32 volume, u8 back)
+void RoomBase::change_StageBGM(u32 no, u32 fadeOutTime, u32 fadeInTime, u8 back)
 {
     if (PlCtrl.ckPlEquipBit(PL_EQUIP_OWN_BGM) == 1)
         return;
     oldBgmChannel = Adx.getChannelByPurpose(cADX::PURPOSE_BGM);
-    bgmChannel = Adx.changeStream(cADX::PURPOSE_BGM, no, fadeTime, volume, 0, 100, 100.0f, 0.0f);
+    bgmChannel = Adx.changeStream(cADX::PURPOSE_BGM, no, fadeOutTime, fadeInTime, 0, 100, 100.0f, 0.0f);
     bgmBack = back;
 }
 
@@ -1591,7 +1591,7 @@ void RoomBase::check_StageBGM()
         return;
     if (PlCtrl.ckPlEquipBit(PL_EQUIP_OWN_BGM) == 1)
         return;
-    if (oldBgmChannel != cADX::CHANNEL_NONE && Adx.getPurposeByChannel(oldBgmChannel) == cADX::PURPOSE_OLD_BGM)
+    if (oldBgmChannel != cADX::CHANNEL_NONE && Adx.getPurposeByChannel(oldBgmChannel) == cADX::PURPOSE_FADE_OUT)
         Adx.fadeSetStream(oldBgmChannel, cADX::FADE_OUT, 10, Adx.getFadeVolumeRate(oldBgmChannel));
     if (bgmChannel != cADX::CHANNEL_NONE && Adx.getPurposeByChannel(bgmChannel) == cADX::PURPOSE_BGM) {
         f32 rate = Adx.getFadeVolumeRate(bgmChannel);

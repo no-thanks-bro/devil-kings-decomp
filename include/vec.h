@@ -31,6 +31,7 @@ void sceVu0OuterProduct(f32 *out, f32 *a, f32 *b);
 f32 sceVu0InnerProduct(f32 *a, f32 *b);
 void sceVu0InversMatrix(f32 (*out)[4], f32 (*m)[4]);
 void sceVu0UnitMatrix(f32 (*out)[4]);
+void sceVu0RotMatrixX(f32 (*out)[4], f32 (*m)[4], f32 angle);
 void sceVu0RotMatrixY(f32 (*out)[4], f32 (*m)[4], f32 angle);
 void sceVu0RotMatrixZ(f32 (*out)[4], f32 (*m)[4], f32 angle);
 }

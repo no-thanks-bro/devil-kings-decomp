@@ -191,7 +191,7 @@ public:
     void resetCamera();
     void setMissionPanel(u32 no, int time);
     int isMissionPanelMode();
-    void change_StageBGM(u32 no, u32 fadeTime, u32 volume, u8 back);
+    void change_StageBGM(u32 no, u32 fadeOutTime, u32 fadeInTime, u8 back);
     void fadeout_StageBGM(u32 fadeTime);
     void check_StageBGM();
     void create_EvtArrow();

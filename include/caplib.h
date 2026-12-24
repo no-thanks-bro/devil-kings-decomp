@@ -3,10 +3,35 @@
 
 #include "vec.h"
 
+/* Which axis a rotation turns around first, second and third. */
+enum ROT_ORDER
+{
+    ROT_ORDER_XYZ,
+    ROT_ORDER_XZY,
+    ROT_ORDER_YXZ,
+    ROT_ORDER_YZX,
+    ROT_ORDER_ZXY,
+    ROT_ORDER_ZYX,
+    ROT_ORDER_NONE
+};
+
 /* An angle in radians, brought back into one turn. */
 f32 Adjust_theta(f32 angle);
+f32 capVu0Sqrt(f32 value);
+f32 capVu0Length(f32 *v);
+/* The square of the length. */
+f32 capVu0SquareMag(f32 *v);
+/* The distance of two points. */
 f32 capVu0LengthAB(f32 *a, f32 *b);
 void capVu0SubVectorXYZ(f32 *out, f32 *a, f32 *b);
 void capVu0MulMatrix2(f32 (*out)[4], f32 (*a)[4], f32 (*b)[4]);
+f32 capVu0Sin(f32 angle);
+f32 capVu0Cos(f32 angle);
+/* out[0] = the sine, out[1] = the cosine */
+void capVu0SinCos(f32 *out, f32 angle);
+f32 capVu0Acos(f32 c);
+void capVu0MakeRotMatrix(f32 (*out)[4], f32 *angle, ROT_ORDER order);
+void capVu0MakeTransMatrix(f32 (*out)[4], f32 *trans);
+void capVu0MakeScaleMatrix(f32 (*out)[4], f32 *scale);
 
 #endif

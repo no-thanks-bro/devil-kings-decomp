@@ -210,7 +210,7 @@ struct SYSTEM_WORK
     u32 bufferNo;            /* 0x0AC: the picture that is drawn now, 0 or 1 */
     u8 field_0x0B0[4];
     u32 oddField;            /* 0x0B4: which half of the picture the screen shows */
-    u32 gameFrame;           /* 0x0B8: GUESS: counts on, but not in a pause */
+    u32 vsyncCount;          /* 0x0B8: Main_Get_Vsync() counts it, also in a pause */
     u8 field_0x0BC[0x588];
     u16 scratchNo;           /* 0x644: the half of the scratchpad that DrawOt fills next */
     u8 field_0x646[0x506];

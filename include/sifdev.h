@@ -14,6 +14,8 @@ int sceOpen(const char* name, int flag, ...);
 int sceClose(int fd);
 int sceRead(int fd, void* buffer, int size);
 int sceLseek(int fd, int offset, int whence);
+int sceSifStopModule(int id, int args, const char* argp, int* result);
+int sceSifUnloadModule(int id);
 #ifdef __cplusplus
 }
 #endif
