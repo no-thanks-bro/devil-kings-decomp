@@ -18,7 +18,7 @@ struct VRAM_INFO
     u8 used;                /* 0x00 */
     u8 isT32;               /* 0x01: a file that is its own packet */
     u8 clutNum;             /* 0x02 */
-    u8 field_0x03;          /* 0x03 */
+    s8 fileFreed;           /* 0x03: the file in the main memory is gone */
     u16 clutAddr;           /* 0x04 */
     u16 width;              /* 0x06 */
     u16 height;             /* 0x08 */
@@ -38,7 +38,7 @@ struct VRAM_INFO
     u32 field_0x34;         /* 0x34 */
     u8 field_0x38[8];       /* 0x38 */
     void *file;             /* 0x40 */
-    u32 field_0x44;         /* 0x44 */
+    int fileNo;             /* 0x44 */
     u32 clutTotal;          /* 0x48 */
     u32 field_0x4c;         /* 0x4C */
     u64 tex0;               /* 0x50: the GS registers TEX0 and TEX1 */
@@ -50,20 +50,37 @@ struct VRAM_INFO
 /* Who the textures and palettes belong to. */
 enum
 {
+    VRAM_FRAME0 = 0,
+    VRAM_FRAME1 = 1,
+    VRAM_ZBUFF = 2,
+    VRAM_STENCIL = 3,
+    VRAM_BLUR = 4,
     VRAM_CLUT = 5,   /* the place of the palettes */
     VRAM_SYSTEM = 6, /* what the program itself brings */
-    VRAM_KIND_MAX = 14
+    VRAM_RTRANS0 = 7, /* what is sent anew for each picture */
+    VRAM_COMMON_MAX = 8, /* from here on a stage and the menus divide the memory in different ways */
+    VRAM_EFF = 8,
+    VRAM_SCR = 9,
+    VRAM_PL = 10,
+    VRAM_EM = 11,
+    VRAM_COCKPIT = 12,
+    VRAM_RESERVED = 13,
+    VRAM_KIND_MAX = 14,
+    VRAM_ID_TEX = 9,
+    VRAM_ID_RESERVED = 10,
+    VRAM_ID_KIND_MAX = 11
 };
 
 struct VRAM_INFO_SUB
 {
-    u32 field_0x00[2];
-    u32 texNo;     /* 0x08: its first entry in Vinfo */
+    u32 texStart;  /* 0x00: its first entry in Vinfo */
+    u32 texMax;    /* 0x04 */
+    u32 texNo;     /* 0x08: the entry that is filled next */
     u32 addr;      /* 0x0C: its place in the memory of the GS */
-    u32 field_0x10;
-    u32 texAddr;   /* 0x14 */
+    u32 size;      /* 0x10 */
+    u32 texAddr;   /* 0x14: where the next texture goes */
     s32 clutNo;    /* 0x18: its first palette */
-    u32 field_0x1c;
+    u32 clutMax;   /* 0x1C */
     u32 loadClutNo; /* 0x20 */
 };
 
@@ -243,6 +260,8 @@ void ChangeTbpT32(u32 no, u32 bp);
 void ResetTex(QWORD *file);
 void SetEndTagVramInfo(VRAM_INFO *info);
 void LoadImageT32s(u32 no);
+void LoadImageTim2(int no, void *file, u32 addr, u32 clutNo);
+void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u32 mode, int flag);
 void OtSetImageT32s(VRAM_OT_SET_TAG *ot, u32 no);
 int RegistClutInfo(int kind, int no, int psm, int num);
 int CalcTotalClut();
