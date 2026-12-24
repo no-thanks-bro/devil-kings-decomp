@@ -814,7 +814,7 @@ void cMemoryCard::AfterResult()
             if (Game.countryStays == 1) {
                 Game.stageSelectStart = cGame::START_AFTER_DEFENCE;
             } else {
-                switch (Game.data.player[Game.selectPlayerNo].extraLord) {
+                switch (Game.data.player[Game.selectPlayerNo].extraStage) {
                 case 8:
                     Game.stageSelectStart = cGame::START_HONNOUJI;
                     break;
@@ -3223,7 +3223,7 @@ void cMemoryCard::Setup1stPLData()
         Game.data.player[i].warNum[1] = 0;
         for (j = 1; j < PL_WEAPON_MAX; j++)
             Game.data.player[i].weaponLevel[j] = 0;
-        Game.data.player[i].extraLord = 0xFF;
+        Game.data.player[i].extraStage = 0xFF;
         Game.data.player[i].weaponLevel[0] = 1;
         Game.data.player[i].wepNo = 0;
         Game.data.player[i].countryNum = FirstCountryNum[i];
@@ -3262,7 +3262,7 @@ static void resetPlayerData(u16)
     Game.data.player[Game.selectPlayerNo].countryNum = FirstCountryNum[Game.selectPlayerNo];
     Game.data.player[Game.selectPlayerNo].difficulty[Game.mode] = 0xFF;
     Game.difficulty[Game.selectPlayerNo] = 0xFF;
-    Game.data.player[Game.selectPlayerNo].extraLord = 0xFF;
+    Game.data.player[Game.selectPlayerNo].extraStage = 0xFF;
     Game.data.player[Game.selectPlayerNo].resultLord[Game.mode] = 0xFF;
     Game.init_country_status(Game.selectPlayerNo);
     Game.init_general_status(Game.selectPlayerNo);

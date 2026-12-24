@@ -22,7 +22,6 @@ struct SSWk
     u8 action;          /* 0x0A: SS_ACTION; some types have more */
     u8 arg;             /* 0x0B: for the action; of a text: 1 = hidden by a pause */
     u8 uvNo;            /* 0x0C: the picture of its animation */
-    u8 field_0x0d;
     s16 timer;          /* 0x0E: frames until the action begins */
     SS_XY pos;          /* 0x10 */
     SS_XY speed;        /* 0x18 */
@@ -38,7 +37,6 @@ struct SSWk
     f32 w;              /* 0x48 */
     f32 h;              /* 0x4C */
     int priority;       /* 0x50: of the picture, when it is at its new place */
-    u8 field_0x54[0xC];
     VEC rgba;           /* 0x60 */
     f32 alphaSpeed;     /* 0x70 */
     f32 alpha;          /* 0x74 */

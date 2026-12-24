@@ -519,7 +519,7 @@ void cStageSelect::init()
     msgMan->loadMsgData(FILE_MSG_TOP, FILE_MSG_TOP + 1, FILE_MSG_TOP + 2, FILE_MSG_TOP + 3);
     if (SELECT_PLAYER.battleNum[Game.mode] == 0)
         CheckODATroops(Game.selectPlayerNo);
-    if (SELECT_PLAYER.extraLord == LORD_NONE) {
+    if (SELECT_PLAYER.extraStage == LORD_NONE) {
         SetupNextBattleCountry();
         SetupNextEMList();
     } else {
@@ -633,7 +633,7 @@ void cStageSelect::init()
         break;
     }
     blackOut.state = SSBlackOut::STATE_START;
-    if (SELECT_PLAYER.extraLord == LORD_NONE)
+    if (SELECT_PLAYER.extraStage == LORD_NONE)
         Adx.changeStream(cADX::PURPOSE_BGM, STREAM_STAGE_SELECT, 0, 0, 0, 100, 100.0f, 0.0f);
     if (Game.stageSelectStart != cGame::START_HONNOUJI_2) {
         for (i = 0; i < 2; i++) {
@@ -1203,11 +1203,11 @@ void cStageSelect::honnouji_main()
                 no = 2;
             Voice.playVoiceID(Game.selectPlayerNo, no, 0, 100);
             playSE(4, 0);
-            stage = SELECT_PLAYER.extraLord;
+            stage = SELECT_PLAYER.extraStage;
             Game.selectRoom = stage;
             Game.set_roomNo(stage);
             Game.selectStage = stage;
-            switch (SELECT_PLAYER.extraLord) {
+            switch (SELECT_PLAYER.extraStage) {
             case LORD_ITSUKI:
                 SELECT_PLAYER.lastLord[Game.mode] = LORD_NOBUNAGA;
                 break;
@@ -1463,7 +1463,7 @@ void cStageSelect::move()
             Game.selectRoom = special;
         }
         Game.set_roomNo(stage);
-        switch (SELECT_PLAYER.extraLord) {
+        switch (SELECT_PLAYER.extraStage) {
         case LORD_ITSUKI:
             SELECT_PLAYER.lastLord[Game.mode] = LORD_NOBUNAGA;
             break;
@@ -1546,7 +1546,7 @@ void cStageSelect::exit()
             work[WORK_98].timer = 0;
             flash[2].action = FLASH_START;
             flash[2].timer = 0;
-            if (SELECT_PLAYER.extraLord == LORD_NONE) {
+            if (SELECT_PLAYER.extraStage == LORD_NONE) {
                 for (i = 0, bit = 1; i < COUNTRY_MAX; i++, bit <<= 1) {
                     if (SELECT_PLAYER.general[selectLord].countryFlag & bit) {
                         work[WORK_COUNTRY + i].request = 1;
@@ -2794,7 +2794,7 @@ void cStageSelect::ss_w_prog_type06(SSWk *wk)
             no = convert_stage_photo_data[panelLord[wk->kind]];
             if (panelLord[wk->kind] == LORD_SHINGEN)
                 no = SelectSHINGENStage();
-            if (SELECT_PLAYER.extraLord == LORD_NONE) {
+            if (SELECT_PLAYER.extraStage == LORD_NONE) {
                 switch (Game.selectPlayerNo) {
                 case LORD_MITSUHIDE:
                     if (panelLord[wk->kind] == LORD_NOBUNAGA)

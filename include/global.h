@@ -238,7 +238,6 @@ struct SYSTEM_WORK
     u32 nextBufferNo;        /* 0x0B0: the one that the vertical blank shows while something is loaded */
     u32 oddField;            /* 0x0B4: which half of the picture the screen shows */
     u32 vsyncCount;          /* 0x0B8: Main_Get_Vsync() counts it, also in a pause */
-    u8 field_0x0BC[4];
     capGsDBuffDc dbuff;      /* 0x0C0 */
     sceGsDispEnv plainDisp[4]; /* 0x580: GUESS: nothing reads them; each half of a picture alone: the first place, the second */
     u8 field_0x620[4];

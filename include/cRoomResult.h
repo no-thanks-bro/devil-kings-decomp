@@ -282,7 +282,7 @@ public:
     int restCountry;               /* 0xF614: see CheckTAKEDA(): these stay with him */
     int takenCountry;              /* 0xF618: these go to the winner */
     u8 isAborted;                  /* 0xF61C: the voice goes too */
-    u8 extraLord;                  /* 0xF61D: PLAYER_STATUS::extraLord at the start */
+    u8 extraStage;                 /* 0xF61D: PLAYER_STATUS::extraStage at the start */
     u8 field_0xf61e[0x2];          /* 0xF61E */
     /* size 0xF620 */
 };

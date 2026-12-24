@@ -42,11 +42,10 @@ struct SSNumericalPosData
     f32 scaleX;  /* 0x08 */
     f32 scaleY;  /* 0x0C */
     u8 color;    /* 0x10 */
-    u8 field_0x11[3]; /* 0x11: not used by any function */
     bool right;  /* 0x14: it ends at x */
     int digits;  /* 0x18 */
     u32 center;  /* 0x1C */
-    int field_0x20; /* 0x20: not used by any function */
+    int pri;     /* 0x20: GUESS: as in SSNumberData; not used by any function */
     u16 polyNum; /* 0x24 */
 };
 

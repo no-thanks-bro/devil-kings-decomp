@@ -22,11 +22,11 @@ struct SS_W_DATA
     u8 polyKind; /* 0x0: SS_POLY_KIND */
     u8 type;     /* 0x1 */
     u8 kind;     /* 0x2 */
-    u8 field_0x03; /* 0x03: 0 in every row */
     u16 timer;   /* 0x4 */
-    u8 field_0x06[2]; /* 0x06: 0 in every row */
     u32 dataNo;  /* 0x8: its PolyData in the file with the pictures */
-    u8 field_0x0c[4]; /* 0x0C: 0 in every row */
+    /* As in SSPolyData; 0 in every row, and this screen does not read them. */
+    u8 bgNo;     /* 0xC */
+    u8 flag;     /* 0xD: SS_FLAG */
     /* size 0x10 */
 };
 
@@ -60,6 +60,7 @@ public:
         POLY_4FT_MAX = 250,
         CURSOR_MAX = 12, /* characters side by side; it goes round */
         CURSOR_STAGE_MAX = 20,
+        STAGE_MAX = 18, /* the last one is the second place of the first */
         LOAD_MAX = 16
     };
     enum STEP
@@ -104,6 +105,22 @@ public:
     enum
     {
         SS_CHANGE = 2 /* SSWk::action of the types that do not fade: show something else */
+    };
+    enum
+    {
+        KIND_SHORT = 99 /* SSWk::kind of the type 1: is shown only for a while */
+    };
+    /* SSWk::kind of the type 51, its row in ps_numerical_pos_data */
+    enum NUMBER_KIND
+    {
+        NUMBER_LEVEL = 0,
+        NUMBER_COMBO = 1,
+        NUMBER_LIFE = 2,
+        NUMBER_ATTACK = 3,
+        NUMBER_DEFENCE = 4,
+        NUMBER_COUNTRY = 5,
+        NUMBER_COUNTRY_MAX = 7,
+        NUMBER_FREE_LEVEL = 8 /* the level in the free mode */
     };
     enum
     {
@@ -219,7 +236,7 @@ public:
     s16 cursor;                       /* 0xEF0C: 0 to CURSOR_MAX - 1 */
     u16 plNo;                         /* 0xEF0E: the character on it */
     u16 plNoOld;                      /* 0xEF10: in the last frame */
-    u8 countryNum;                    /* 0xEF12: GUESS: how many countries he holds */
+    u8 countryNum;                    /* 0xEF12: how many countries he holds */
     u8 field_0xef13[0x33];            /* 0xEF13: not used by any function */
     s16 loadNo;                       /* 0xEF46: in PS_load_tex_data */
     s8 loadNum;                       /* 0xEF48: pictures that are there */

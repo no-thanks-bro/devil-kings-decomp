@@ -194,8 +194,8 @@ void cRoomResult::init()
     blackOut.kind = SSBlackOut::KIND_BRIGHT;
     blackOut.state = SSBlackOut::STATE_WAIT;
     if (Game.gameMode == cGame::GAME_MODE_STORY) {
-        extraLord = Game.data.player[Game.selectPlayerNo].extraLord;
-        Game.data.player[Game.selectPlayerNo].extraLord = LORD_NONE;
+        extraStage = Game.data.player[Game.selectPlayerNo].extraStage;
+        Game.data.player[Game.selectPlayerNo].extraStage = LORD_NONE;
     }
     Game.data.musicGallery[0] |= Game.musicGalleryNew[0];
     Game.data.musicGallery[1] |= Game.musicGalleryNew[1];
@@ -907,20 +907,20 @@ int cRoomResult::CheckMissionAccomplishment()
 /* Some characters have to beat one more lord when all is won. */
 int cRoomResult::CheckExtraStage(u16)
 {
-    if (extraLord != LORD_NONE)
+    if (extraStage != LORD_NONE)
         return 0;
     if (Game.data.player[Game.selectPlayerNo].progressNo != 4 && Game.data.player[Game.selectPlayerNo].progressNo != 5 &&
         Game.data.player[Game.selectPlayerNo].progressNo != 9)
         return 0;
     switch (Game.selectPlayerNo) {
     case 10:
-        Game.data.player[Game.selectPlayerNo].extraLord = 8;
+        Game.data.player[Game.selectPlayerNo].extraStage = 8;
         Game.data.player[Game.selectPlayerNo].general[3].countryFlag = EXTRA_COUNTRY;
         return 1;
     case 3:
     case 4:
     case 7:
-        Game.data.player[Game.selectPlayerNo].extraLord = 10;
+        Game.data.player[Game.selectPlayerNo].extraStage = 10;
         Game.data.player[Game.selectPlayerNo].general[10].countryFlag = EXTRA_COUNTRY;
         return 1;
     }

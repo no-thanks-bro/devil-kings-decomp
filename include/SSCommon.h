@@ -53,13 +53,11 @@ struct SSPolyData
     u8 polyKind;  /* 0x0: SS_POLY_KIND */
     u8 type;      /* 0x1 */
     u8 kind;      /* 0x2 */
-    u8 field_0x3;
     u16 timer;    /* 0x4 */
-    u8 field_0x6[2];
     u32 dataNo;   /* 0x8: its PolyData in the file with the pictures */
     u8 bgNo;      /* 0xC */
     u8 flag;      /* 0xD: SS_FLAG */
-    u8 field_0xe[2];
+    /* size 0x10 */
 };
 
 /* A place or a speed, copied as one. */

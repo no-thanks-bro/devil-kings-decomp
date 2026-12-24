@@ -144,7 +144,7 @@ struct PLAYER_STATUS
     u8 difficulty[2];                    /* 0x023 */
     u8 difficultyExtra[2];               /* 0x025 */
     u8 endingNum;                        /* 0x027: GUESS: how often he won the whole war */
-    u8 extraLord;                        /* 0x028: GUESS: the lord of a battle that comes on top at the end of the war, 0xFF = none */
+    u8 extraStage;                       /* 0x028: the stage of the battle that comes on top at the end of the war: 8 or 10, 0xFF = none */
     u8 progressNo;                       /* 0x029: a place in CPU_battle_defence_data */
     u8 rankNo;                           /* 0x02A: a row of CPU_power_rank_data2 */
     u8 field_0x02b[3];                   /* never used */
@@ -225,8 +225,8 @@ public:
         START_AFTER_RESULT = 1,   /* a battle was won */
         START_AFTER_RESULT_2 = 2,
         START_AFTER_DEFENCE = 3,  /* the own country was defended */
-        START_HONNOUJI = 4,       /* extraLord is 8 */
-        START_HONNOUJI_2 = 5      /* extraLord is 10 */
+        START_HONNOUJI = 4,       /* extraStage is 8 */
+        START_HONNOUJI_2 = 5      /* extraStage is 10 */
     };
     enum
     {
@@ -356,7 +356,7 @@ public:
     u8 difficultyExtra[PLAYER_MAX];   /* 0x7154 */
     f32 expBarW;                      /* 0x7164: how long the bar of the experience is in the menus */
     u8 warNum[PLAYER_MAX];            /* 0x7168: the one of PLAYER_STATUS for the mode; never read */
-    u8 extraLord[PLAYER_MAX];         /* 0x7178: the one of PLAYER_STATUS; never read */
+    u8 extraStage[PLAYER_MAX];        /* 0x7178: the one of PLAYER_STATUS; never read */
     u8 countryNum[PLAYER_MAX];        /* 0x7188: GUESS: the same as there */
     int stageSelectStart;             /* 0x7198: STAGE_SELECT_START */
     u8 countryStays;                  /* 0x719C: GUESS: the winner does not get the countries */
