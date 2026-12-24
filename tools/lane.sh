@@ -4,7 +4,7 @@
 # overwrite each other; tools/land.sh brings a lane's work into main.
 #
 #   tools/lane.sh new N        create lane N from main (does nothing when it exists)
-#   tools/lane.sh sync N       bring lane N up to main (refused while it has uncommitted work)
+#   tools/lane.sh sync N       bring lane N up to main; uncommitted work stays (tools/land.sh does it after each landing)
 #   tools/lane.sh status       one line per lane: ahead / behind / changed files / last landing
 #   tools/lane.sh drop N       throw lane N away: worktree, branch, container, volumes
 #                              (refused while it holds unlanded work; add --force after looking)
@@ -21,9 +21,7 @@ new)  need
       else git worktree add -q -b "lane/$n" "$d" main; fi || exit 1
       echo "lane $n ready: $d (branch lane/$n)" ;;
 sync) need
-      [ -z "$(git -C "$d" status --porcelain)" ] || { echo "SYNC: REFUSED - lane $n has uncommitted work"; exit 1; }
-      if git -C "$d" rebase -q main; then echo "SYNC: OK lane $n is on $(git rev-parse --short main)"
-      else git -C "$d" rebase --abort; echo "SYNC: FAILED - conflict with main"; exit 1; fi ;;
+      LAND_ROOT="$d" bash tools/land.sh --sync ;;
 status)
       echo "main $(git log -1 --format='%h %s' main | cut -c1-110)"
       for w in .lanes/*/; do [ -d "$w" ] || continue; x="$(basename "$w")"

@@ -15,6 +15,7 @@
 #                                            author, time zone). Run it before a push.
 #   tools/check_personal.sh --staged         the files about to be committed (pre-commit)
 #   tools/check_personal.sh --message FILE   a commit message (commit-msg)
+#   tools/check_personal.sh --commit REV     one commit: its files, their names, its message (tools/land.sh)
 #   tools/check_personal.sh --install-hooks  write the local git hooks
 #
 # Last line: "PERSONAL CHECK OK" (exit 0) or "PERSONAL CHECK FAIL ..." (exit 1), with
@@ -91,12 +92,27 @@ check_staged() {
     check_text "a file name of this commit" < <(printf '%s\n' "${files[@]}")
 }
 
+check_commit() {
+    local rev files=() f
+    rev="$(git rev-parse -q --verify "$1^{commit}")" || { say "--commit needs a commit"; return 0; }
+    while IFS= read -r -d '' f; do files+=("$f"); done < <(git diff --name-only --diff-filter=ACMR -z "$rev^" "$rev")
+    if [ ${#files[@]} -gt 0 ]; then
+        check_text "a file name of this commit" < <(printf '%s\n' "${files[@]}")
+        [ ${#files[@]} -le 200 ] || files=(.)           # a command line has its limits
+        PRE=(); POST=("$rev" -- "${files[@]}")
+        check_content "a file of this commit"
+    fi
+    check_text "the commit message" < <(git log -1 --format=%B "$rev")
+}
+
 case "${1:-}" in
 --staged)
     check_staged; finish ;;
 --message)
     [ -f "${2:-}" ] || { echo "FAIL: --message needs a file"; echo "PERSONAL CHECK FAIL"; exit 1; }
     check_text "the commit message" < <(grep -v '^#' "$2"); finish ;;
+--commit)
+    check_commit "${2:-}"; finish ;;
 --install-hooks)
     h="$(git rev-parse --git-common-dir)/hooks"; mkdir -p "$h"
     cat > "$h/pre-commit" <<'EOF'
@@ -155,7 +171,7 @@ EOF
     chmod +x "$h/pre-commit" "$h/commit-msg" "$h/post-commit" "$h/post-rewrite" "$h/pre-push" 2>/dev/null
     echo "hooks installed: pre-commit, commit-msg, post-commit, post-rewrite, pre-push"; exit 0 ;;
 "") ;;
-*)  echo "usage: tools/check_personal.sh [--staged | --message FILE | --install-hooks]"; exit 1 ;;
+*)  echo "usage: tools/check_personal.sh [--staged | --message FILE | --commit REV | --install-hooks]"; exit 1 ;;
 esac
 
 # ---- full check ----------------------------------------------------------------------------

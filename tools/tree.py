@@ -14,7 +14,11 @@ So the build works in build/tree/, which is on the container's own disk:
 Nothing is taken over by its time or size: every file is read and compared at every call (many at the same
 time, about half a second), those of the disc by their hash. A changed file gets the present time of
 the container's clock, or a later one if the clock was set back since the last build, so ninja sees every
-change, also one back to an older version. Files that are gone are removed. When the programs of the container itself are others, everything is built anew. One command at a time works in the tree; the next one waits.
+change, also one back to an older version. Files that are gone are removed. When the programs of the container itself are others,
+everything is built anew. One command at a time works in the tree; the next one waits.
+
+build/land/ is a second checkout with a build/ and a tree of its own: tools/land.sh checks there what it lands, so the
+two never wait for each other.
 """
 import concurrent.futures as cf
 import fcntl
@@ -173,7 +177,7 @@ def container():
 
 def lock():
     """Wait for the tree. It is free again when this process, or the command it becomes, ends."""
-    f = os.open('/tmp/tree.lock', os.O_CREAT | os.O_RDWR, 0o666)
+    f = os.open('/tmp/tree%s.lock' % ('' if ROOT == '/work' else '.' + hashlib.sha1(ROOT.encode()).hexdigest()[:8]), os.O_CREAT | os.O_RDWR, 0o666)
     fcntl.flock(f, fcntl.LOCK_EX)
     os.set_inheritable(f, True)
 
@@ -188,7 +192,7 @@ def run(cmd, clean=False):
     lock()
     tools, stamp = container(), os.path.join(tree, '.container')
     if clean or read(stamp) not in (None, tools):           # ninja cannot see that the container is another one
-        for e in [e for d in ('build', 'asm') for e in os.scandir(os.path.join(ROOT, d))]:
+        for e in [e for d in ('build', 'asm') for e in os.scandir(os.path.join(ROOT, d)) if e.name != 'land']:
             shutil.rmtree(e.path) if e.is_dir(follow_symlinks=False) else os.remove(e.path)
     sync(ROOT, tree)
     put(stamp, tools)
