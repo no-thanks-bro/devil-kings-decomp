@@ -1,8 +1,8 @@
 /* The choice of a character, in the free mode of a stage too, and of the difficulty. */
-#include "cPlayerSelect.h"
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
+#include "cPlayerSelect.h"
 #include "cADX.h"
 #include "cEffSys.h"
 #include "cGame.h"
@@ -22,7 +22,6 @@
 #include "main_sub.h"
 #include "pad.h"
 #include "sub_draw.h"
-#include "include_asm.h"
 
 /* Numbers of files, sounds and texts */
 enum
@@ -95,7 +94,7 @@ s8 control_battle_counter = 0;
 
 int test_no;
 int test_max_no;
-u8 disp_whole;
+u8 disp_whole;         /* the big picture of the character is shown */
 u8 complete_whole[23]; /* the big picture of the character is loaded */
 
 cPlayerSelect::cPlayerSelect()
@@ -1505,8 +1504,8 @@ void cPlayerSelect::ss_w_prog_type02(SSWk *wk)
 {
     static int texNo;
     static int texTop;
+    static int texOld[2]; /* GUESS: not used */
     VEC rgba;
-
 
     switch (wk->step) {
     case 1:
@@ -1724,7 +1723,46 @@ void cPlayerSelect::FadeOut_Alpha(SSWk *wk, f32 alpha)
 }
 
 /* A stage on the map: dark when the cursor is not on it, black when it was not won. */
-INCLUDE_ASM(ss_w_prog_type06__13cPlayerSelectP4SSWk);
+/* A stage on the map; kind = its number. It is seen only when it was won, and brightest under the cursor. */
+void cPlayerSelect::ss_w_prog_type06(SSWk *wk)
+{
+    VEC rgba;
+    u32 bit;
+    s16 i;
+
+    switch (wk->step) {
+    case 0:
+        wk->step++;
+        wk->disp = 1;
+        ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        /* fall through */
+    case 1:
+        if (wk->kind != stageNo) {
+            bit = 1 << wk->kind;
+            if (!(clearStage & bit)) {
+                for (i = 0; i < 3; i++)
+                    rgba[i] = kari_type06_data[1] * 127.0f;
+                rgba[3] = 0.0f;
+            } else {
+                for (i = 0; i < 3; i++)
+                    rgba[i] = kari_type06_data[0] * 127.0f;
+                rgba[3] = 127.0f;
+            }
+        } else {
+            bit = 1 << wk->kind;
+            if (!(clearStage & bit)) {
+                for (i = 0; i < 3; i++)
+                    rgba[i] = kari_type06_data[1] * 127.0f;
+                rgba[3] = 0.0f;
+            } else {
+                for (i = 0; i < 4; i++)
+                    rgba[i] = 127.0f;
+            }
+        }
+        break;
+    }
+    poly4FT[wk->polyNo]->SetRgba(rgba);
+}
 
 /* Shows the part of the texture that PS_StageBossData names. */
 #define STAGE_BOSS_UV(wk, no) \
@@ -1854,8 +1892,7 @@ void cPlayerSelect::ss_w_prog_type09(SSWk *wk)
     switch (wk->step) {
     case 0:
         if (wk->action != SS_OFF) {
-            int next = 1; /* FAKE: the two 1 stand in two registers */
-            wk->step = next;
+            wk->step++;
             wk->disp = 1;
             wk->pos.x = PS_CursorPosData[stageNo][0];
             wk->pos.y = PS_CursorPosData[stageNo][1];
@@ -1912,7 +1949,7 @@ void cPlayerSelect::ss_w_prog_type10(SSWk *wk)
 /* A text: the difficulty (kind 0) or the name of the character (1). */
 void cPlayerSelect::ss_w_prog_type50(SSWk *wk)
 {
-    PS_LETTER_DATA *data = &ps_letter_pos_data[wk->kind];
+    SSLetterData *data = &ps_letter_pos_data[wk->kind];
 
     switch (wk->step) {
     case 0:
@@ -1951,7 +1988,7 @@ void cPlayerSelect::ss_w_prog_type50(SSWk *wk)
 /* A number of the character: level, experience, life, attack, defence, countries. */
 void cPlayerSelect::ss_w_prog_type51(SSWk *wk)
 {
-    PS_NUMERICAL_DATA *data;
+    SSNumberData *data;
     int value;
     u8 level = Game.data.player[plNo].level;
 
@@ -2015,7 +2052,7 @@ void cPlayerSelect::ss_w_prog_type51(SSWk *wk)
             }
             VEC rgba;
             rgba = ps_letter_color_data[data->color];
-            wk->number.drawInt(value, data->x + bgWk[wk->bgNo].oldXY[0][0], data->y + bgWk[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->pri, data->right, data->digits, data->center, NULL, 0);
+            wk->number.drawInt(value, data->x + bgWk[wk->bgNo].oldXY[0][0], data->y + bgWk[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->pri, data->isRight, data->digits, data->center, NULL, 0);
         }
         break;
     }

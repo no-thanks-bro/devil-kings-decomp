@@ -11,6 +11,9 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [order/regs] one argument copy (`daddu a0,s0`) stands too early in front of a call in a function whose result nobody reads -> it returns the result of its last call, `return DmCtrl.attack_ck();`; change the
+  type in the header first: `variants.py` leaves a version that does not compile out without a word (Attack_ck_no_enemy)
+- [regs/code] `1 << n` tested twice, load and `li 1` exchanged -> one `u32 bit` for the whole function and `flag & bit` (ss_w_prog_type06__13cPlayerSelect)
 - [regs] an unused variable makes registers or places on the stack right (table of `gcse`) -> calculate the window with `gcse.py` (size of the table, shift of the registers), then take the real getters that give it: `setMotion(getMotionPtr(), .., getSequencePtr(), ..)`
   +2 instructions, +4 registers (r1_Attack_ryuha2__5cPl08); a test of a flag through an inline that returns `(flag & x) != 0` +1 instruction each, `return flag & x;` none (setHomingData__5cPl07); `u8`/`u16`/`int` getter +1, +1 to 2; `motion.getX(half)` +0, +10.
 - [data] a complete file has its global variables at exchanged places in `.bss` though they are defined in the right order -> the order is that of the first `extern`: put the header into the game's order (`*_tick`, main.h).

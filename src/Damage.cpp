@@ -1,9 +1,6 @@
-#include "cObj.h"
-#include "cScrSet.h"
-#include "AtariCtrl.h"
-#include "cEmCtrl.h"
 #include "Damage.h"
 #include "cEnemy.h"
+#include "cEmCtrl.h"
 #include "cEnemyHuman.h"
 #include "cPlCtrl.h"
 #include "cTobiBase.h"
@@ -12,7 +9,6 @@
 #include "caplib.h"
 #include "libc.h"
 #include "vec.h"
-#include "include_asm.h"
 
 #define PI 3.1415927f
 
@@ -295,7 +291,11 @@ int Attack_ck_tama(cEnemy &tama, cEnemy *em, f32 *start, f32 *end, ATK_CK_WORK &
     return DmCtrl.attack_ck();
 }
 
-INCLUDE_ASM(Attack_ck_no_enemy__FPfR11ATK_CK_WORK);
+int Attack_ck_no_enemy(f32 *pos, ATK_CK_WORK &work)
+{
+    DmCtrl.init_atk(NULL, pos, pos, &work, NULL);
+    return DmCtrl.attack_ck();
+}
 
 int Ball_at_ck(VEC &a, f32 radiusA, VEC &b, f32 radiusB)
 {

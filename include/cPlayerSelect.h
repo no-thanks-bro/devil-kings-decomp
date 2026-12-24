@@ -49,33 +49,6 @@ struct PS_TYPE08_DATA
     f32 addY;      /* 0x14 */
 };
 
-/* How a text is drawn: a part of the type 50. */
-struct PS_LETTER_DATA
-{
-    f32 x;      /* 0x00 */
-    f32 y;      /* 0x04 */
-    f32 scaleX; /* 0x08 */
-    f32 scaleY; /* 0x0C */
-    u8 color;   /* 0x10: in ps_letter_color_data */
-    /* size 0x14 */
-};
-
-/* How a number is drawn: a part of the type 51. */
-struct PS_NUMERICAL_DATA
-{
-    f32 x;       /* 0x00 */
-    f32 y;       /* 0x04 */
-    f32 scaleX;  /* 0x08 */
-    f32 scaleY;  /* 0x0C */
-    u8 color;    /* 0x10: in ps_letter_color_data */
-    bool right;  /* 0x14: the number ends at x */
-    int digits;  /* 0x18 */
-    u32 center;  /* 0x1C */
-    int pri;     /* 0x20 */
-    u16 polyNum; /* 0x24 */
-    /* size 0x28 */
-};
-
 /* The choice of a character, in the free mode of a stage too, and of the difficulty. */
 class cPlayerSelect : public cIdBase
 {
@@ -264,14 +237,13 @@ public:
     /* size 0xF440 */
 };
 
-extern u8 disp_whole; /* the big picture of the character is shown */
-
 /* The tables of the screen */
 extern SS_W_DATA player_select_poly_data[];
 extern SS_W_DATA free_mode_select_poly_data[];
-extern PS_LETTER_DATA ps_letter_pos_data[];
-extern PS_NUMERICAL_DATA ps_numerical_pos_data[];
-extern VEC ps_letter_color_data[];
+extern SSMoveData ps_type03_speed_data[]; /* GUESS: for ss_w_prog_type03(), nothing uses it */
+extern SSLetterData ps_letter_pos_data[];
+extern SSNumberData ps_numerical_pos_data[];
+extern f32 ps_letter_color_data[][4];
 /* and those it shares with the choice of a stage */
 extern int convert_stage_to_stage_data[];
 extern int convert_stage_to_stage_data2[];

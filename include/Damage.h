@@ -196,7 +196,7 @@ int Attack_ck(cEnemy &em, f32 *start, f32 *end, ATK_CK_WORK &work);
 /* A blow of something that em has shot; em itself is not hit. */
 int Attack_ck_tama(cEnemy &tama, cEnemy *em, f32 *start, f32 *end, ATK_CK_WORK &work);
 /* A blow at pos that belongs to nobody: a wheel, a cannon. */
-void Attack_ck_no_enemy(f32 *pos, ATK_CK_WORK &work);
+int Attack_ck_no_enemy(f32 *pos, ATK_CK_WORK &work);
 /* Whether two balls touch. */
 int Ball_at_ck(VEC &a, f32 radiusA, VEC &b, f32 radiusB);
 

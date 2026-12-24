@@ -5,6 +5,8 @@
    Excluded: 30 forms of the loop; 300 forms of the copy (macro, inline functions with every kind of parameter, getters of the matrix, structs, memcpy, volatile),
    260 with pointers that are counted up, 1,900 with locals in every order: only three results. boneMat[i] worked out before getPartsPtr() gives $v1 $v0 $v1 $v0,
    but then the addition stands at the top of the loop. permute.py --odd (18,800 forms) finds nothing.
+   The game has $v1 $v0 $v1 $v0 and the part in $a0, given out in front of the address: as if the part were a value of the last block only, a copy that vanished late.
+   `f32 (*mat)[4] = getPartsPtr(..)->skinMat;` comes to 91.6%, with one addiu too many (skinMat is added to the pointer). lreg.py says nothing here: no saved register is wrong.
    Next idea: a branch behind getPartsPtr() that vanished, as in PenClothMove3 of cCloth. */
 /* Fills the matrices of the packet: those of the joints that the piece hangs on, and those of the model. */
 void cInstanceParts::PrepareTrans(MTX *boneMat, G_MATS *mats)

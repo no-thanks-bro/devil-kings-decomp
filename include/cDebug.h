@@ -12,6 +12,10 @@ class cIdPoly4G;
 class cDebug
 {
 public:
+    enum
+    {
+        FTOA_SIZE = 64
+    };
     cDebug();
     virtual ~cDebug();
     /* Writes the message to the logs and stops the program. */
@@ -37,7 +41,7 @@ public:
     void autoLoopCharaChk();
     void autoLoopLog(char *message);
 
-    char text[64];       /* 0x00: of ftoa() */
+    char text[FTOA_SIZE]; /* 0x00: of ftoa() */
     int logFile;         /* 0x40: -1 = not open */
     int stageNo;         /* 0x44 */
     int playerNo;        /* 0x48 */

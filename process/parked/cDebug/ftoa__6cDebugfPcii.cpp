@@ -2,7 +2,9 @@
    of the three last `return text;` all $s registers are right; the first one, in the loop that fills, must stay a `return`.
    $f12 is a preference: a copy between `work` and $f12 must still exist when registers are given out, but `combine` joins `work = value / unit` with the
    argument of the conversion. Excluded: one or two variables, `(u32)work` in a variable, in the condition of the loop, `work = value * unit` for rest,
-   value and work exchanged with `work = value` at the top. Next idea: what keeps that copy. FTOA_SIZE is 64, the size of cDebug::text. */
+   value and work exchanged with `work = value` at the top. Also excluded: an own variable for the rounding, `work = value; work /= unit;`, the whole number in a variable,
+   5.535 as a double, `value = work + value`, inline functions for the conversion and the rounding (that one: 248 instructions), 4,500 versions of permute.py.
+   lreg.py --flags "-O2": the $s registers and $f20 are right, `work` is no saved one and is not in its list. Next idea: what keeps that copy. */
 char *cDebug::ftoa(f32 value, char *fill, int width, int digits)
 {
     char high[FTOA_SIZE];
