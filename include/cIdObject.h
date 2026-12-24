@@ -10,6 +10,13 @@ enum
     VINFO_NO_NONE = 0xFFFFFFFF
 };
 
+/* A texture and the part of it that is shown. */
+struct TEX
+{
+    f32 uv[4]; /* 0x00: left, top, right, bottom, 0 to 1 */
+    u32 texNo; /* 0x10 */
+};
+
 /* How a picture of the menus looks: what the screens fill in and hand to setPoly(). The kinds need different parts of it. */
 struct PolyData
 {
@@ -30,11 +37,7 @@ struct PolyData
     VEC rgba;     /* 0x30: 128 = the colour as it is */
     union
     {
-        struct
-        {
-            f32 uv[4];  /* 0x40: left, top, right, bottom, 0 to 1 */
-            u32 texNo;  /* 0x50 */
-        } ft;
+        TEX ft;         /* 0x40 */
         struct
         {
             VEC rgba1;  /* 0x40 */
