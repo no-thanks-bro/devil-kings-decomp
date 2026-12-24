@@ -20,6 +20,7 @@ class cOriginParts;
 enum eObjId
 {
     OBJ_ID_SCROLL = 1, /* a block of the ground */
+    OBJ_ID_EFM = 2,    /* cEfm */
     OBJ_ID_MAX = 0x7fffffff
 };
 

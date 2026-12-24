@@ -21,17 +21,35 @@ public:
     void setEffNo(u16 a) { effNo = a; }
     u16 getEffNo() { return effNo; }
 
-    u8 field_0x340[0x10]; /* 0x340 */
+    VEC oldPos;           /* 0x340: pos in the last frame */
     cEfm *prev;           /* 0x350 */
     cEfm *next;           /* 0x354 */
-    u16 effNo;            /* 0x358 */
+    u16 effNo;            /* 0x358: the effect it is used by, cEFF_SYSTEM::emiTbl */
     u8 field_0x35a[0x6];  /* 0x35A */
     /* size 0x360 */
 };
 
+/* An effect that is a model. */
 class cEFF_EFM : public cEFF_COM
 {
 public:
+    /* moveType */
+    enum
+    {
+        MOVE_COMMON = 0,
+        MOVE_SHOT = 1,    /* a shot that explodes where it hits the ground */
+        MOVE_ROLL = 2     /* the same, turning and hidden behind its own effects; strikes on its way too */
+    };
+    /* coreFlg */
+    enum
+    {
+        EFM_ATK_17 = 0x100 /* its blow is CPL_ATK_TYPE_17 of the player, else the super combo */
+    };
+    enum
+    {
+        SHOT_TIME_MAX = 180 /* then it explodes in the air */
+    };
+
     cEFF_EFM *efmSet(EMI_DATA *, f32 *, f32 *, MTX *, cObj *, u16, u16, u8);
     void efmDel(u32, u32, MTX *, cObj *, s8);
     void efmDisp(u8, u32, u32, MTX *, cObj *);
@@ -51,23 +69,24 @@ public:
 
     cEFF_EFM *prev; /* 0x160 */
     cEFF_EFM *next; /* 0x164 */
-    int field_0x168;       /* 0x168 */
-    f32 field_0x16c;       /* 0x16C */
-    f32 field_0x170;       /* 0x170 */
-    f32 field_0x174;       /* 0x174 */
-    f32 field_0x178;       /* 0x178 */
-    f32 field_0x17c;       /* 0x17C */
-    f32 field_0x180;       /* 0x180 */
-    u8 field_0x184;        /* 0x184 */
-    u8 field_0x185;        /* 0x185 */
-    u16 field_0x186;       /* 0x186 */
-    f32 field_0x188;       /* 0x188 ? */
-    cObj *field_0x18c;     /* 0x18C */
-    int field_0x190;       /* 0x190 ? */
+    int flag;              /* 0x168: EFF_FADED_IN */
+    f32 sizeSpd;           /* 0x16C: width and height grow by it in each frame */
+    f32 widthSpd;          /* 0x170: the width alone */
+    f32 heightSpd;         /* 0x174: the height alone */
+    f32 rotSpd;            /* 0x178: it turns by so much in each frame, around turnAxis */
+    f32 width;             /* 0x17C */
+    f32 height;            /* 0x180 */
+    u8 growWait;           /* 0x184: frames until it begins to grow */
+    u8 followTime;         /* 0x185: so many frames it goes with parentMat, FOLLOW_ALWAYS */
+    u16 mdlNo;             /* 0x186: cEFF_SYSTEM::efmMdlTbl */
+    f32 scale;             /* 0x188 */
+    cEfm *model;           /* 0x18C */
+    int parentPartsNo;     /* 0x190: the joint of obj that parentMat belongs to, -1 = none */
     u8 field_0x194[0xC];   /* 0x194 */
     /* size 0x1A0 */
 };
 
+/* A light that shines on the models around it. */
 class cEFF_LIGHT : public cEFF_COM
 {
 public:
@@ -87,21 +106,22 @@ public:
 
     cEFF_LIGHT *prev; /* 0x160 */
     cEFF_LIGHT *next; /* 0x164 */
-    int field_0x168;         /* 0x168 */
-    f32 field_0x16c;         /* 0x16C */
-    f32 field_0x170;         /* 0x170 */
-    f32 field_0x174;         /* 0x174 */
+    int flag;                /* 0x168: EFF_ON_SCREEN, EFF_FADED_IN */
+    f32 sizeSpd;             /* 0x16C: power, width and height grow by it in each frame */
+    f32 widthSpd;            /* 0x170 */
+    f32 heightSpd;           /* 0x174 */
     u8 field_0x178[0x4];     /* 0x178 */
-    f32 field_0x17c;         /* 0x17C */
-    f32 field_0x180;         /* 0x180 */
-    f32 field_0x184;         /* 0x184 */
-    u8 field_0x188;          /* 0x188 */
-    u8 field_0x189;          /* 0x189 */
+    f32 width;               /* 0x17C */
+    f32 height;              /* 0x180 */
+    f32 range;               /* 0x184: how far it reaches */
+    u8 growWait;             /* 0x188: frames until it begins to grow */
+    u8 followTime;           /* 0x189: so many frames it goes with parentMat, FOLLOW_ALWAYS */
     u8 field_0x18a[0x2];     /* 0x18A */
-    f32 field_0x18c;         /* 0x18C */
+    f32 power;               /* 0x18C */
     /* size 0x190 */
 };
 
+/* Lines from the edge of the picture to its middle, with a blur: cFILTER draws them. */
 class cEFF_BLUR : public cEFF_COM
 {
 public:
@@ -121,23 +141,21 @@ public:
 
     cEFF_BLUR *prev; /* 0x160 */
     cEFF_BLUR *next; /* 0x164 */
-    int field_0x168;        /* 0x168 ? */
+    int flag;               /* 0x168: EFF_FADED_IN */
     u8 field_0x16c[0x1C];   /* 0x16C */
-    int field_0x188;        /* 0x188 */
-    int field_0x18c;        /* 0x18C ? */
-    int field_0x190;        /* 0x190 */
-    int field_0x194;        /* 0x194 */
-    int field_0x198;        /* 0x198 */
-    int field_0x19c;        /* 0x19C ? */
-    int field_0x1a0;        /* 0x1A0 ? */
-    int field_0x1a4;        /* 0x1A4 */
-    int field_0x1a8;        /* 0x1A8 */
-    int field_0x1ac;        /* 0x1AC */
-    int field_0x1b0;        /* 0x1B0 */
+    int blurSize;           /* 0x188: from here on what cFILTER::ReqBlurEffLines() takes */
+    int blurAlpha;          /* 0x18C */
+    int lineNum;            /* 0x190 */
+    int radiusX;            /* 0x194 */
+    int radiusY;            /* 0x198 */
+    int ofsX;               /* 0x19C */
+    int ofsY;               /* 0x1A0 */
+    int lineWidth;          /* 0x1A4 */
+    int lineWidthRand;      /* 0x1A8 */
+    int startAngle;         /* 0x1AC */
+    int angleRange;         /* 0x1B0 */
     u8 field_0x1b4[0xC];    /* 0x1B4 */
-    f32 field_0x1c0;        /* 0x1C0 */
-    u8 field_0x1c4[0x8];    /* 0x1C4 */
-    f32 field_0x1cc;        /* 0x1CC ? */
+    VEC spdMul;             /* 0x1C0: spd is multiplied by it in each frame; spd[0] is the alpha of the blur */
     /* size 0x1D0 */
 };
 
