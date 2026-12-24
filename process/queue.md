@@ -43,7 +43,7 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | part | state | units (bytes) |
 | --- | --- | --- |
 | B2 | lane 8 | the 18 open functions of cOriginParts (16,032 bytes, parked): eight `CreateDmaPrimData...` are forms of one another; `decomp-wall` |
-| B3 | lane 12 | cPartsMangager, cInstanceParts, cYarare, cCloth (19,900) |
+| B3 | lane 12 (`decomp-wall`) | the four parked functions of cPartsMangager, cCloth, cInstanceParts (10,236 bytes) |
 | B9 | lane 11 | cPlWep, cPlMain (29,300) |
 | B10 | lane 6 | cPlCtrl, cPlSeq, cPlSub (16,900); size of cPlCtrl in the header is wrong (0x100, at least 0x104) |
 | B12 | open | parked: `HitCheckBlock_Poly` (AtariCtrl, 900 bytes, 97.3%), `Initialize` (cScroll, 1,804 bytes, 99.1%; its twin `InitializeTest` matches); `decomp-wall`, together with other parked ones |
@@ -53,7 +53,7 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B17 | lane 7: second half, behind `move_act` (`decomp-wall`) | cEmGroupInfo (31,700; the first half is complete), `process/leads/cEmGroupInfo.md` |
 | B18 | lane 2: second half | cCamera from `Set_SCD_FirstContact` (0x12eb28) on (15,600); parked: `set_motion_frame__7cCameraUs` |
 | B19 | open | cPl (41,600; two parts), after B9 |
-| B20 | lane 9: second third, from `em_r1_move_wait00` on (`decomp-wall`); then the last third | cEmBase (65,700; the first third is complete), `process/leads/cEmBase.md` |
+| B20 | lane 9: last third, from `em_r1_dm_kabe_down` on (`decomp-wall`) | cEmBase (65,700; two thirds are complete), `process/leads/cEmBase.md` |
 | B21 | lane 10: first part | cEmCtrl without `CreateEm` (37,000; two parts); `CreateEm` (38,000, one `switch`) alone, `decomp-wall` |
 
 | B22 | open | parked: `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck` (`process/leads/small_system.md`); `decomp-wall`, together with other parked ones |
@@ -68,10 +68,9 @@ What a part leaves behind: the header of each of its classes complete, with real
 | C3 | cEffEsp (17,500) |
 | C4 | cEffPar, cEffCom, cEffEmi, cEffLine (17,600) |
 | C5 | cEffEfm, cFilter (22,400) |
-| C6 (lane 5) | cCockpit, cCockpitParts, CockpitParts_Message (17,200) |
 | C7 | CockpitParts_Counter (31,100; two parts) |
 | C8 | CockpitParts_Event (18,900) |
-| C9 | CockpitParts_Info (17,800) |
+| C9 (lane 5) | CockpitParts_Info (17,800) |
 | C10 | CockpitParts_Map, CockpitParts_Pause (25,400) |
 | D1 | cEmWep, all cEmWepNNN, cEm25, cEm02 (16,300), after B20 |
 | D2 | cEm06, cEm18 (19,900) · D3: cEm08, cEm20 (20,600) · D4: cEm17, cEm16 (18,600) · D5: cEm24 (15,400) · D6: cEm35, cEm26 (22,500) |
