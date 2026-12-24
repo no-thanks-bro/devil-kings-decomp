@@ -124,8 +124,8 @@ int cScrSet::scrSetModelLoad(u16 roomNo)
     modelTbl = modelFile->model;
     for (u32 i = 0; i < modelNum; i++) {
         modelTbl[i].mdb += (u32)modelFile;
-        if (modelTbl[i].sequence)
-            modelTbl[i].sequence += (u32)modelFile;
+        if (modelTbl[i].atari)
+            modelTbl[i].atari += (u32)modelFile;
         if (modelTbl[i].motion)
             modelTbl[i].motion += (u32)modelFile;
     }
@@ -228,7 +228,7 @@ int cScrSet::scrSetModel_DataTest(u16 roomNo)
             setArray(mdl);
         }
         mdl->modelNo = data->modelNo;
-        mdl->field_0x244 = modelTbl[data->modelNo].sequence;
+        mdl->atariData = (u8 *)modelTbl[data->modelNo].atari;
         if (!modelTbl[data->modelNo].hasJoints) {
             for (u32 j = 0; j < originPartsListTbl[data->modelNo].size(); j++) {
                 originPartsListTbl[data->modelNo][j]->SetData(j, (u32 *)modelTbl[data->modelNo].mdb, 0);

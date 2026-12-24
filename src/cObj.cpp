@@ -54,7 +54,7 @@ cObj::cObj()
 {
     numParts = 0;
     state = 0;
-    field_0x244 = 0;
+    atariData = NULL;
     motionPtr = 0;
     sequencePtr = 0;
     cameraHitState = CAMERA_HIT_NONE;
@@ -66,7 +66,7 @@ cObj::cObj()
     useMaterialNo = 0;
     clutChange = 0;
     fogUse = 1;
-    field_0x248 = 0;
+    atariCheckNo = 0;
     alphaSort = 0;
 }
 

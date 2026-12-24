@@ -190,8 +190,8 @@ public:
     int field_0x238;            /* 0x238 */
     int field_0x23c;            /* 0x23C ? */
     u8 field_0x240[0x4];        /* 0x240 */
-    int field_0x244;            /* 0x244 ? */
-    int field_0x248;            /* 0x248 ? */
+    u8 *atariData;              /* 0x244: its polygons for cAtariData */
+    int atariCheckNo;           /* 0x248: the last check that looked at it */
     int clutNo;                 /* 0x24C */
     int clutChange;             /* 0x250 */
     int useMaterialNo;          /* 0x254 */

@@ -18,7 +18,7 @@ class cScrSetMdlWait;
 struct SCR_MODEL
 {
     u32 mdb;       /* 0x00 */
-    u32 sequence;  /* 0x04: GUESS */
+    u32 atari;     /* 0x04: its polygons for cAtariData, 0 = none */
     u32 motion;    /* 0x08 */
     u32 field_0x0c;
     u8 hasJoints;  /* 0x10 */

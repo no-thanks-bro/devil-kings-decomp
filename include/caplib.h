@@ -31,6 +31,8 @@ void capVu0UnitVector(f32 *out);
 /* These leave the fourth value alone. */
 void capVu0AddVectorXYZ(f32 *out, f32 *a, f32 *b);
 void capVu0SubVectorXYZ(f32 *out, f32 *a, f32 *b);
+void capVu0ApplyMatrixXYZ(f32 *out, f32 (*m)[4], f32 *v);
+void capVu0ScaleVector(f32 *out, f32 *v, f32 scale);
 void capVu0MulMatrix2(f32 (*out)[4], f32 (*a)[4], f32 (*b)[4]);
 f32 capVu0Sin(f32 angle);
 f32 capVu0Cos(f32 angle);
