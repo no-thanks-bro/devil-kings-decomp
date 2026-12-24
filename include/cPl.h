@@ -17,6 +17,12 @@ enum PL_STATUS
     PL_STATUS_SP_COMBO = 0x10000 /* GUESS */
 };
 
+/* cPl::plFlag */
+enum PL_FLAG
+{
+    PLFLG_UMA = 0x80 /* GUESS: sits on a horse */
+};
+
 /* The player. */
 class cPl : public cEnemyHuman
 {

@@ -20,3 +20,7 @@
 - Steps of a room as member functions: `void (r00c::*panicMove)();`, set with `= &r00c::name`, called with `(this->*panicMove)()`; in the asm an unaligned 8-byte copy from `.rodata`.
 - `Set_TimeEvent(n, frames)` also sets flags that belong to no event: name them in an `enum FLAG` of the room.
 - Sounds of the stage: `SndSE.seReq2D / seReq3D(Game.get_pRoom()->get_stageBankNo(), ...)`. Four floats for `isInternalSquare` are a `VEC`, not an `f32[4]`.
+- `r00a` and `r009` have every function. Constructors of the events: `cEvNNN_X() {}` in the class (`r00a`), or written in the `.cpp` when `newunit.py` lists `__NNcEv...` (`r009`).
+- A list of models: `for (i = MDL_A; i < MDL_A_END; i++) pScrSetWork->mdl[i]->...`; when only `$v0`/`$v1` are exchanged in the loop, take `mdl = pScrSetWork->mdl[i];` first (`disp_ctrl` of `r00a`).
+- One value read once in the asm but in two registers (`lw a0; daddu a2, a0`): two variables that both read the same global (`SEMove` of `r00a`).
+- An inline getter in the class `rNNN` itself is always compiled: do not add one that the game does not have.

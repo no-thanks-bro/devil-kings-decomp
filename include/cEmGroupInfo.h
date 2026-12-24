@@ -99,6 +99,7 @@ public:
     void Event_RootStart_Unit(u32 unitNo, u32 rootNo, u8 kind, f32 range);
     void Event_RootCancel_Unit(u32 unitNo);
     void Unit_warp_Unit(u32 unitNo, f32 *pos);
+    void setOkRange(u32 unitNo, f32 range);
     int Set_MaviWall(u32 no, u8 on, bool blink);
     int Set_MaviWall_Pos(u32 no, u8 on, f32 *pos, f32 angle, bool blink);
     int Set_MaviGoal(u32 no, f32 *pos, u8 on);

@@ -17,4 +17,5 @@
 - **Open: three places** that the rule does not explain, one each in `cPl15`, `cEPl15` (the same source, `r1_spCombo__5cPl15` + 0x57c) and
   `r00a` (`eff_move__4r00a` + 0x168): a free %lo follows in the same function, yet the %hi went to the first %lo of the file.
   Excluded: branches, loops, labels, distance, number of entries, multiples of 4 KB, registers. More file borders do not help.
+  `eff_move__4r00a` is C++ now and matches: the compiler writes four %hi and four %lo of the table there, nothing special, and the file still differs in this one entry.
 - A %hi/%lo pair that means the middle of another function is a table in .data with an index that does not start at 0 (r002 `&tbl[i - 5]`).

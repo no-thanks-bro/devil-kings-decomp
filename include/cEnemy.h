@@ -34,6 +34,7 @@ public:
     virtual int getId() const;
     virtual void evtReturn();
     virtual void evtStart();
+    void setDmCnt(s16 cnt);
     int getHp() const { return hp; }
     int getInitHp() const { return initHp; }
 

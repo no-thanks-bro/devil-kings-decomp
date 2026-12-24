@@ -9,6 +9,9 @@ class cEmCtrl
 public:
     cEnemy *CreateEmWepE(eEmId id);
     void EmWepWorkDel(cEnemy *em);
+    void umaRide(u32 emId, u32 umaId);
+    void umaOri(u32 emId, u32 umaId);
+    int getBlockNo(f32 *pos);
 
     u8 field_0x000[0xF90];
     u32 seBankNo; /* 0xF90 */

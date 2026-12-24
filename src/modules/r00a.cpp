@@ -1,0 +1,465 @@
+#include "r00a.h"
+#include "cEffSys.h"
+#include "cEmCtrl.h"
+#include "cGame.h"
+#include "cScrSet.h"
+#include "cScroll.h"
+#include "cSndSE.h"
+#include "global.h"
+#include "include_asm.h"
+
+/* Lists and buffers of the scenery, the effects and the cockpit are still missing from the headers. */
+INCLUDE_DATA
+
+/* The units that the events move. */
+enum
+{
+    UNIT_BOSS = 9
+};
+
+/* The sounds of the room. */
+enum
+{
+    SE_FIRE_FAR = 32,
+    SE_FIRE_NEAR = 33,
+    SE_FIRE_3D = 36
+};
+
+/* eff_del finds the effects by this number; one is added for each group. */
+enum
+{
+    EFF_KIND_FIRE = 200
+};
+
+/* An effect that burns at one place. */
+struct EFF_SET
+{
+    u32 no; /* 0x00: with EFF_NO_PAR a particle effect; 0 = end */
+    VEC pos; /* 0x10 */
+};
+
+#define EFF_NO_PAR 0x80000000
+#define EFF_NO_MASK 0x3fffffff
+/* The fires are heard again after so many frames. */
+#define SE_INTERVAL 81
+#define FIRE_POS_END 4294967296.0f
+
+/* What burns in each part of the castle. The last one of a list has no number. */
+static EFF_SET effSet0[1] = {
+    { 0 },
+};
+static EFF_SET effSet1[4] = {
+    { 0x28e },
+    { 0x288, { 1944.0f, 0.0f, 1772.0f, 0.0f } },
+    { EFF_NO_PAR | 0x111 },
+    { 0 },
+};
+static EFF_SET effSet2[4] = {
+    { 0x289, { 1968.0f, 0.0f, 2102.0f, 0.0f } },
+    { 0x28a, { 2358.0f, 12.0f, 2425.0f, 0.0f } },
+    { EFF_NO_PAR | 0x111 },
+    { 0 },
+};
+static EFF_SET effSet3[2] = {
+    { 0x28b, { 2194.0f, 17.0f, 2679.0f, 0.0f } },
+    { 0 },
+};
+static EFF_SET effSet4[4] = {
+    { 0x28c, { 2360.0f, 12.0f, 2595.0f, 0.0f } },
+    { 0x28d, { 2361.0f, 12.0f, 2385.0f, 0.0f } },
+    { EFF_NO_PAR | 0x111 },
+    { 0 },
+};
+static EFF_SET effSet5[3] = {
+    { 0x289, { 1968.0f, 0.0f, 2102.0f, 0.0f } },
+    { 0x28a, { 2358.0f, 12.0f, 2425.0f, 0.0f } },
+    { 0 },
+};
+static EFF_SET effSet6[4] = {
+    { 0x289, { 1968.0f, 0.0f, 2102.0f, 0.0f } },
+    { 0x28a, { 2358.0f, 12.0f, 2425.0f, 0.0f } },
+    { EFF_NO_PAR | 0x111 },
+    { 0 },
+};
+static EFF_SET effSet7[2] = {
+    { 0x40000002 },
+    { 0 },
+};
+static EFF_SET *effSetTbl[r00a::EFF_NUM] = { effSet0, effSet1, effSet2, effSet3, effSet4, effSet5, effSet6, effSet7 };
+
+/* What burns after a hit object, and how far the ground is drawn from then on (-1 = as before). */
+static u32 hitEffTbl[r00a::HIT_NUM] = { 2, 1, 5, 7, 3, 7, 3, 4, 2, 5, 2, 6 };
+static int hitClipTbl[r00a::HIT_NUM] = { -1, -1, 4, 1, 2, 1, -1, -1, 0, 4, 0, 5 };
+
+/* Squares near a fire: min x, max x, min z, max z. */
+VEC r00a::m_squarePosTbl[3] = {
+    { 1710.0f, 2440.0f, 2100.0f, 2390.0f },
+    { 2000.0f, 2170.0f, 2380.0f, 2800.0f },
+    { 1780.0f, 2170.0f, 2380.0f, 2800.0f }
+};
+
+/* Single fires that are heard from their place. */
+VEC r00a::m_firePosTbl[4] = {
+    { 1330.0f, 12.0f, 3920.0f, 0.0f },
+    { 1380.0f, 12.0f, 3920.0f, 0.0f },
+    { 1280.0f, 12.0f, 3920.0f, 0.0f },
+    { FIRE_POS_END, FIRE_POS_END, FIRE_POS_END, 0.0f }
+};
+
+void cEv00a_OpenGate02::Event_Init()
+{
+    Flg_on(Sys.roomFlag, r00a::FLAG_EFF_OFF);
+}
+
+void cEv00a_OpenGate02::Event_End()
+{
+    cScrSetMdl *mdl;
+
+    mdl = pScrSetWork->mdl[r00a::MDL_GATE_0];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[r00a::MDL_GATE_1];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[r00a::MDL_GATE_OPEN];
+    mdl->Forced_Hide_Off();
+    Scenario->call_GateOpMsg(2);
+    Scenario->call_Msg(205, 0);
+    Flg_on(Sys.roomFlag, r00a::FLAG_EFF_ON);
+}
+
+void cEv00a_OpenGate02::Event_FinalEnd()
+{
+    pEmGroupInfo->Set_MaviWall(1, 0, true);
+}
+
+void cEv00a_BossAppear::Event_Init()
+{
+    Scenario->change_StageBGM(48, 100, 220, 1);
+    Scenario->Cancel_TimeEvent(8);
+    Scenario->Cancel_TimeEvent(9);
+    Scenario->Cancel_TimeEvent(10);
+}
+
+void cEv00a_BossAppear::Event_End()
+{
+    Scenario->revive_Dead_or_Alive(2, 1);
+    pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, 5);
+    pEmGroupInfo->unitDispSet(24, 1);
+    pEmGroupInfo->unitDispSet(25, 1);
+    pEmGroupInfo->unitDispSet(26, 1);
+    pEmGroupInfo->unitDispSet(27, 1);
+}
+
+void cEv00a_BossAppear::Event_FinalEnd()
+{
+    pEmGroupInfo->unitNaviMapDispSet(24, 1, 1);
+    pEmGroupInfo->unitNaviMapDispSet(25, 1, 1);
+    pEmGroupInfo->unitNaviMapDispSet(26, 1, 1);
+    pEmGroupInfo->unitNaviMapDispSet(27, 1, 1);
+}
+
+void cEv00a_BossDie::Event_Init()
+{
+}
+
+void cEv00a_BossDie::Event_End()
+{
+    Flg_on(Sys.roomFlag, r00a::FLAG_BOSS_DIE);
+}
+
+void cEv00a_Win::Event_Init()
+{
+}
+
+void cEv00a_Win::Event_End()
+{
+    u32 i;
+
+    Flg_on(Sys.roomFlag, ROOM_FLAG_WIN);
+    for (i = r00a::MDL_FRONT; i < r00a::MDL_FRONT_END; i++)
+        pScrSetWork->mdl[i]->Forced_Hide_Off();
+    for (i = r00a::MDL_CASTLE; i < r00a::MDL_CASTLE_END; i++)
+        pScrSetWork->mdl[i]->Forced_Hide_Off();
+}
+
+void cEv00a_Destroy01_A::Event_End()
+{
+    Scenario->Set_TimeEvent(5, 600);
+}
+
+void cEv00a_Destroy01_B::Event_End()
+{
+    pEmGroupInfo->unitDispSet(2, 1);
+    pEmGroupInfo->unitDispSet(3, 1);
+    pEmGroupInfo->unitDispSet(4, 1);
+    pEmGroupInfo->unitNaviMapDispSet(2, 1, 1);
+    pEmGroupInfo->unitNaviMapDispSet(3, 1, 1);
+    pEmGroupInfo->unitNaviMapDispSet(4, 1, 1);
+}
+
+void cEv00a_Destroy06_A::Event_End()
+{
+    Scenario->Set_TimeEvent(7, 600);
+}
+
+void cEv00a_Destroy06_B::Event_End()
+{
+    pEmGroupInfo->unitDispSet(7, 1);
+    pEmGroupInfo->unitDispSet(8, 1);
+    pEmGroupInfo->unitNaviMapDispSet(7, 1, 1);
+    pEmGroupInfo->unitNaviMapDispSet(8, 1, 1);
+}
+
+void cEv00a_AkechiMessage::Event_End()
+{
+    u32 no;
+
+    if (Flg_ck(Sys.roomFlag, r00a::FLAG_MSG_0))
+        no = 204;
+    else if (Flg_ck(Sys.roomFlag, r00a::FLAG_MSG_1))
+        no = 205;
+    else
+        no = 206;
+    Scenario->call_Msg(no, 0);
+}
+
+r00a::r00a()
+{
+}
+
+r00a::~r00a()
+{
+}
+
+void r00a::r_Initialize()
+{
+    set_All_Event_Num(11);
+    set_Event(0, &evOpenGate02, 2222, 2313, NULL);
+    set_Event(1, &evBossAppear, 2124, 2367, NULL);
+    set_Event(2, &evBossDie, 0xffffffff, 0xffffffff, NULL);
+    set_Event(3, &evWin, 0xffffffff, 0xffffffff, NULL);
+    set_Event(4, &evDestroy01A, 0xffffffff, 0xffffffff, NULL);
+    set_Event(5, &evDestroy01B, 0xffffffff, 0xffffffff, NULL);
+    set_Event(6, &evDestroy06A, 0xffffffff, 0xffffffff, NULL);
+    set_Event(7, &evDestroy06B, 0xffffffff, 0xffffffff, NULL);
+    set_Event(8, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
+    set_Event(9, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
+    set_Event(10, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
+    set_Evt_Spflag(2, 1, 1);
+    set_Evt_Spflag(3, 1, 1);
+
+    CHRCHCKSETONLY deadOrAlive[4] = { { 20, 0, 3 }, { 108, 2, 0 }, { 20, 4, 1 }, { 75, 6, 1 } };
+    set_Dead_or_Alive(4, deadOrAlive);
+
+    CHRCHCKSETONLY charaRange[1] = { { 108, 1, 1 } };
+    set_Chara_range(1, charaRange);
+
+    HOESETONLY hitObj[14] = {
+        { 16, 6, 3 }, { 17, 7, 3 }, { 18, 8, 3 }, { 19, 9, 3 }, { 20, 10, 3 }, { 21, 11, 3 }, { 22, 12, 3 }, { 23, 13, 3 }, { 24, 14, 3 },
+        { 25, 15, 3 }, { 26, 16, 3 }, { 27, 17, 3 }, { 48, 20, 3 }, { 49, 21, 3 }
+    };
+    set_Hit_Obj_Event(14, hitObj);
+
+    GENESETONLY gene[12] = {
+        { 111, 1 }, { 117, 2 }, { 123, 3 }, { 134, 4 }, { 140, 5 }, { 146, 6 }, { 152, 7 }, { 158, 8 }, { 164, 9 }, { 170, 10 },
+        { 176, 11 }, { 182, 12 }
+    };
+    set_Generater(12, gene);
+
+    set_StMsg(200, -1);
+    set_StMsg(201, -1);
+    set_StMsg(202, -1);
+    set_StMsg(203, UNIT_BOSS);
+
+    u32 hideMdl[2] = { MDL_GATE_OPEN, MDL_GATE_1 };
+    for (u32 i = 0; i < 2; i++)
+        pScrSetWork->mdl[hideMdl[i]]->Forced_Hide_On();
+    pEmGroupInfo->Set_MaviWall(1, 1, false);
+    seTimer = 0;
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 0);
+}
+
+void r00a::r_Release()
+{
+}
+
+void r00a::StartEvt_Init()
+{
+    VEC pos = { 1944.0f, 0.0f, 1772.0f };
+
+    g_rScr->SetEvClip(3);
+    effect_sys.emi_set(648, pos, NULL, NULL, NULL, 0, (cEFF_SYSTEM::EFF_KIND)EFF_KIND_FIRE, 0, 2);
+}
+
+void r00a::StartEvt_End()
+{
+    u32 i;
+
+    effect_sys.eff_del(648, EFF_KIND_FIRE, NULL, NULL, 0);
+    Flg_on(Sys.roomFlag, FLAG_EFF + 1);
+    eff_set(1);
+    g_rScr->SetEvClip(0);
+    for (i = MDL_CASTLE; i < MDL_CASTLE_END; i++)
+        pScrSetWork->mdl[i]->Forced_Hide_On();
+    Scenario->Set_TimeEvent(8, 3600);
+    Scenario->Set_TimeEvent(9, 10800);
+    Scenario->Set_TimeEvent(10, 18000);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+}
+
+void r00a::Clear_End()
+{
+    if (check_Generater())
+        set_SpecialMission(1);
+}
+
+void r00a::r_Move()
+{
+    eff_move();
+    disp_ctrl();
+}
+
+void r00a::r_NotStopPause_Move()
+{
+    SEMove();
+}
+
+void r00a::r_NotStopEvent_Move()
+{
+    if (Flg_ck(Sys.roomFlag, FLAG_EFF_OFF)) {
+        Flg_off(Sys.roomFlag, FLAG_EFF_OFF);
+        for (u32 i = 0; i < EFF_NUM; i++) {
+            if (Flg_ck(Sys.roomFlag, FLAG_EFF + i)) {
+                eff_reset(i);
+                break;
+            }
+        }
+    } else if (Flg_ck(Sys.roomFlag, FLAG_EFF_ON)) {
+        Flg_off(Sys.roomFlag, FLAG_EFF_ON);
+        for (u32 i = 0; i < EFF_NUM; i++) {
+            if (Flg_ck(Sys.roomFlag, FLAG_EFF + i)) {
+                eff_set(i);
+                break;
+            }
+        }
+    }
+}
+
+void r00a::eff_set(u32 no)
+{
+    EFF_SET *eff = effSetTbl[no];
+
+    while (eff->no) {
+        if (eff->no & EFF_NO_PAR)
+            effect_sys.par_set(eff->no & EFF_NO_MASK, 0, no + EFF_KIND_FIRE);
+        else
+            effect_sys.emi_set(eff->no, eff->pos, NULL, NULL, NULL, 0, (cEFF_SYSTEM::EFF_KIND)(no + EFF_KIND_FIRE), 0, 2);
+        eff++;
+    }
+}
+
+void r00a::eff_reset(u32 no)
+{
+    EFF_SET *eff = effSetTbl[no];
+
+    while (eff->no) {
+        if (eff->no & EFF_NO_PAR)
+            effect_sys.par_del(eff->no & EFF_NO_MASK, no + EFF_KIND_FIRE, NULL, 1);
+        else
+            effect_sys.eff_del_fire(eff->no, no + EFF_KIND_FIRE, NULL, NULL);
+        eff++;
+    }
+}
+
+void r00a::eff_move()
+{
+    int drawMax = 15;
+
+    for (u32 i = 0; i < HIT_NUM; i++) {
+        if (Flg_ck(Sys.roomFlag, FLAG_HIT + i)) {
+            if (Flg_ck(Sys.roomFlag, FLAG_HIT_3))
+                EmCtrl.emDrawMax = drawMax;
+            Flg_off(Sys.roomFlag, FLAG_HIT + i);
+            if (hitClipTbl[i] != -1)
+                g_rScr->SetEvClip(hitClipTbl[i]);
+            if (!Flg_ck(Sys.roomFlag, FLAG_EFF + hitEffTbl[i])) {
+                for (u32 j = 0; j < EFF_NUM; j++) {
+                    if (j != hitEffTbl[i]) {
+                        Flg_off(Sys.roomFlag, FLAG_EFF + j);
+                        eff_reset(j);
+                    }
+                }
+                Flg_on(Sys.roomFlag, FLAG_EFF + hitEffTbl[i]);
+                eff_set(hitEffTbl[i]);
+            }
+        } else if (!Flg_ck(Sys.roomFlag, FLAG_EFF + hitEffTbl[i])) {
+            revive_Hit_Obj_Event(FLAG_HIT + i, 1);
+        }
+    }
+}
+
+void r00a::disp_ctrl()
+{
+    cScrSetMdl *mdl;
+    u32 i;
+
+    if (Flg_ck(Sys.roomFlag, FLAG_DISP_FRONT)) {
+        Flg_off(Sys.roomFlag, FLAG_DISP_FRONT);
+        revive_Hit_Obj_Event(FLAG_DISP_FRONT, 1);
+        for (i = MDL_FRONT; i < MDL_FRONT_END; i++) {
+            mdl = pScrSetWork->mdl[i];
+            mdl->Forced_Hide_Off();
+        }
+        for (i = MDL_CASTLE; i < MDL_CASTLE_END; i++) {
+            mdl = pScrSetWork->mdl[i];
+            mdl->Forced_Hide_On();
+        }
+    } else if (Flg_ck(Sys.roomFlag, FLAG_DISP_CASTLE)) {
+        Flg_off(Sys.roomFlag, FLAG_DISP_CASTLE);
+        revive_Hit_Obj_Event(FLAG_DISP_CASTLE, 1);
+        for (i = MDL_CASTLE; i < MDL_CASTLE_END; i++) {
+            mdl = pScrSetWork->mdl[i];
+            mdl->Forced_Hide_Off();
+        }
+        for (i = MDL_FRONT; i < MDL_FRONT_END; i++) {
+            mdl = pScrSetWork->mdl[i];
+            mdl->Forced_Hide_On();
+        }
+    }
+}
+
+void r00a::SEMove()
+{
+    u32 frame = Sys.vsyncCount;
+    u32 now = Sys.vsyncCount;
+
+    if (Flg_ck(Sys.roomFlag, ROOM_FLAG_END)) {
+        seTimer = frame % SE_INTERVAL;
+        return;
+    }
+    now %= SE_INTERVAL;
+    if (seTimer >= now) {
+        VEC unused; /* FAKE: nothing uses it, but the function keeps room for a vector in front of pos */
+        VEC pos;
+        copyVec(pos, pPl->getWMat2()[3]);
+        if (pos[2] < 2100.0f) {
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_FIRE_NEAR, 0);
+        } else if (isInternalSquare(m_squarePosTbl[0])) {
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_FIRE_FAR, 0);
+        } else if (isInternalSquare(m_squarePosTbl[1])) {
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_FIRE_NEAR, 0);
+        } else if (isInternalSquare(m_squarePosTbl[2])) {
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_FIRE_FAR, 0);
+        } else {
+            u8 i = 0;
+            while (m_firePosTbl[i][0] != FIRE_POS_END) {
+                VEC firePos;
+                copyVec(firePos, m_firePosTbl[i]);
+                if (isInternalCameraSquare(firePos)) {
+                    SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_FIRE_3D, firePos, 0, 0, 0, 0);
+                }
+                i++;
+            }
+        }
+    }
+    seTimer = now;
+}
