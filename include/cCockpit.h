@@ -162,7 +162,6 @@ public:
     cCockpit_ExpCounter expCounter;          /* 0xA750 */
     cCockpit_Stop stopPicture;               /* 0xB9D0 */
     cCockpit_Pause pause;                    /* 0xC030 */
-    u8 field_0xcf90[0x180];                  /* 0xCF90 */
     cCockpit_ComboEffect comboEffect;        /* 0xD110 */
     s16 voiceChara;                          /* 0xDEC0: the voice of a message without a text, -1 = none */
     s16 voiceNo;                             /* 0xDEC2 */
