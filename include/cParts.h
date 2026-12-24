@@ -11,6 +11,7 @@ public:
     virtual ~cParts();
     f32 (*getWMat2())[4];
     f32 (*getLMat2())[4];
+    f32 (*get_oldLMat())[4];
 
     u8 field_0x000[0x100];
     VEC pos;        /* 0x100 */

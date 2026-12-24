@@ -20,6 +20,10 @@
 - Steps of a room as member functions: `void (r00c::*panicMove)();`, set with `= &r00c::name`, called with `(this->*panicMove)()`; in the asm an unaligned 8-byte copy from `.rodata`.
 - `Set_TimeEvent(n, frames)` also sets flags that belong to no event: name them in an `enum FLAG` of the room.
 - Sounds of the stage: `SndSE.seReq2D / seReq3D(Game.get_pRoom()->get_stageBankNo(), ...)`. Four floats for `isInternalSquare` are a `VEC`, not an `f32[4]`.
+- `MSG_BEGUN(no)` and the messages 499 / 510 are in `RoomBase.h`; the wheels of a stage hit with `ATK_CK_WORK` (`Damage.h`), `r00e` does the same as `r004` (`HagurumaInit`).
+- A room that repeats a sound (`Sys.vsyncCount % n`): the test for `ROOM_FLAG_END` first with a `return` of its own, then `if (old >= count)`. In one `&&` the registers differ.
+- Tables of model numbers in `r_Initialize`: `i`, `j`, `no`, `mdl`, `parts` declared once for all loops, `no = table[i]; mdl = pScrSetWork->mdl[no];` (r004). `getPartsPtr(j + 1)`: the loop then starts with `j` itself.
+- `r002` draws only the areas in sight: a table per passage, flags "hidden", and a scene switches everything on and back (`dispAllArea`, `resetDispAllArea`).
 - `r00a` and `r009` have every function. Constructors of the events: `cEvNNN_X() {}` in the class (`r00a`), or written in the `.cpp` when `newunit.py` lists `__NNcEv...` (`r009`).
 - A list of models: `for (i = MDL_A; i < MDL_A_END; i++) pScrSetWork->mdl[i]->...`; when only `$v0`/`$v1` are exchanged in the loop, take `mdl = pScrSetWork->mdl[i];` first (`disp_ctrl` of `r00a`).
 - One value read once in the asm but in two registers (`lw a0; daddu a2, a0`): two variables that both read the same global (`SEMove` of `r00a`).

@@ -144,7 +144,7 @@ public:
         EM_ENGUN_0 = 108,
         EM_ENGUN_1 = 186
     };
-    /* The models of the room (cScrSet::mdl); the wall of a gate has the number of the closed gate. */
+    /* The models of the room (cScrSet::mdl); the wall of a gate on the map has the number of its .._NONE. */
     enum MDL
     {
         MDL_BIG_GATE = 0,
