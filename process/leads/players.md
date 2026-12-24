@@ -149,6 +149,14 @@ What helped here, for other players:
 - One register for `attackStep = 1` (int) and `rno2 = 1` or another `u8`: the `int` is set first, else there are two. Stores of a block keep the order `plPadInputClear(); attackStep = 1; rno2 = 1;`.
 - A mask that is `lui $a2, 0x4000` is 0x40000000. `seq` of two `case`s in one `$s` register: one variable at the top of the function; the one given to `checkPadChangeAction(&seq)` is another.
 
+## cPl12 (done, with cPlWep1200, cEPl12 and all data)
+
+- 20 of 27 functions matched from the drafts of cPl10 and cPl16. `r1_lAttack` lets the next attack through only when the last one has hit (`timer`), except for the computer.
+- Styles 0, 2, 3 and the super combo: `int step = 1; rno2 = step; attackStep = step;`; style 1 without it. `return A;` twice for one number = `if (x || y) return A;` (`bnez` instead of `bnel`).
+- A search through a table that ends with `else break;` (not `if (..) break;` first) keeps its test at the top: `b` to the test behind the counter.
+- **The copy of a matrix (`data.mat = mat`) with its counter and two pointers in the wrong three registers** (also open in `r1_Attack_ryuha2` of 10): see
+  `process/idioms.md`, "two loops that copy a matrix"; here `get_motStopTimer()` instead of the member in the whole function solved it.
+
 ## Next: cPl10 (read, nothing written yet)
 
 Order: cPl10, then cPlWep1000, cPlWep1005, cEPl10; `newunit.py` has not been run for them. After it cPl13. The order of the functions is that of `include/cPl10.h`.
