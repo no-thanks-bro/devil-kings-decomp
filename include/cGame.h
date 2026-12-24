@@ -81,21 +81,21 @@ enum
 /* A lord in the war of the story mode. */
 struct GENERAL_STATUS
 {
-    u8 field_0x00;
+    u8 isAlive;     /* 0x00: GUESS */
     u8 field_0x01;
     u8 field_0x02;
     u8 field_0x03;
     u8 field_0x04;
     u8 no;          /* 0x05 */
     u8 field_0x06[2];
-    int field_0x08;
+    int countryFlag;   /* 0x08: a bit for each country that he holds */
 };
 
 /* A country on the map. */
 struct COUNTRY_STATUS
 {
     u8 no;          /* 0x00 */
-    u8 field_0x01;
+    u8 owner;       /* 0x01: the lord who holds it */
     u8 field_0x02;
     u8 field_0x03;
     int field_0x04;
@@ -129,7 +129,7 @@ struct PLAYER_STATUS
 {
     u32 exp;                             /* 0x000 */
     int countryFlag;                     /* 0x004: a bit for each country that he holds */
-    int field_0x008;
+    int beatenLordFlag;                  /* 0x008: a bit for each lord that he has beaten */
     u8 lastLord[2];                      /* 0x00C: GUESS: who had the countries, for the two modes */
     u8 field_0x00e[2];                   /* 0x00E: 0xFF at the start */
     u8 level;                            /* 0x010 */
@@ -142,7 +142,7 @@ struct PLAYER_STATUS
     u8 difficulty[2];                    /* 0x023 */
     u8 difficultyExtra[2];               /* 0x025 */
     u8 endingNum;                        /* 0x027: GUESS: how often he won the whole war */
-    u8 field_0x028;
+    u8 extraLord;                        /* 0x028: GUESS: the lord of a battle that comes on top at the end of the war, 0xFF = none */
     u8 progressNo;                       /* 0x029: a place in CPU_battle_defence_data */
     u8 rankNo;                           /* 0x02A: a row of CPU_power_rank_data2 */
     u8 field_0x02b[3];
@@ -329,7 +329,8 @@ public:
     GAME_SAVE_DATA data;              /* 0x25D4: as it is now */
     PL_LEVEL_DATA levelData[PLAYER_MAX][PL_LEVEL_MAX];    /* 0x4B48 */
     WEAPON_LEVEL_DATA weaponData[PLAYER_MAX][PL_WEAPON_MAX]; /* 0x6948 */
-    u8 field_0x70c8[0x56];
+    u8 itemNew[ITEM_MAX];             /* 0x70C8: 1 = found in the last battle */
+    u8 weaponNew[PL_WEAPON_MAX];      /* 0x7118 */
     u8 field_0x711e[PLAYER_MAX];      /* 0x711E */
     u8 field_0x712e[2];
     u32 musicGalleryNew[2];           /* 0x7130: GUESS: heard now, not yet in the save data */
@@ -343,10 +344,10 @@ public:
     u8 difficultyExtra[PLAYER_MAX];   /* 0x7154 */
     f32 expBarW;                      /* 0x7164: how long the bar of the experience is in the menus */
     u8 field_0x7168[PLAYER_MAX];      /* 0x7168: from PLAYER_STATUS: warNum */
-    u8 field_0x7178[PLAYER_MAX];      /* 0x7178: field_0x028 */
+    u8 field_0x7178[PLAYER_MAX];      /* 0x7178: extraLord */
     u8 countryNum[PLAYER_MAX];        /* 0x7188: GUESS: the same as there */
     int field_0x7198;
-    u8 field_0x719c;
+    u8 countryStays;                  /* 0x719C: GUESS: the winner does not get the countries */
     u8 lordDies;                      /* 0x719D: a beaten lord dies, he does not escape */
     u8 field_0x719e;
     u8 field_0x719f;
@@ -358,7 +359,7 @@ public:
     u16 selectPlayerNo;               /* 0x71F6: its place in GAME_SAVE_DATA::player */
     u16 field_0x71f8;
     u16 freeCursor;                   /* 0x71FA: where the cursor stood in the choice of a character */
-    int field_0x71fc;
+    int battleFrame;                  /* 0x71FC: how long the last battle took */
     int isSoftReset;                  /* 0x7200 */
     PL_PARAM plusWeapon;              /* 0x7204: what the weapon adds */
     PL_PARAM plusItem[PLUS_ITEM_MAX]; /* 0x7210 */

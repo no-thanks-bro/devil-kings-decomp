@@ -4,6 +4,7 @@
 #include "types.h"
 #include "cIdBase.h"
 #include "cIdObject.h"
+#include "cGame.h"
 #include "global.h"
 #include "SSWk.h"
 #include "sub_mori.h"
@@ -32,7 +33,84 @@ public:
         BG_MAX = 12,
         ORDER_NONE = 0xFF, /* ends orderNow */
         SHAKE_MAX = 5,
-        BAR_MAX = 6
+        BAR_MAX = 6,
+        TRESURE_MAX = 30,
+        TRESURE_LINE = 6, /* in one line of the list */
+        LEVEL_MSG_KIND_MAX = 3
+    };
+    /* The places in work[]. GUESS: most of the names */
+    enum WORK_NO
+    {
+        WORK_BACK = 2,           /* 4 */
+        WORK_WEAPON = 6,         /* the picture of the chosen treasure */
+        WORK_LEVEL_BACK = 8,
+        WORK_BUTTON = 9,
+        WORK_BOX = 10,           /* 30 */
+        WORK_BOX_WEAPON = 40,    /* 30: what was in them */
+        WORK_ITEM = 70,          /* as WORK_WEAPON */
+        WORK_LIST_BACK = 71,     /* 2 */
+        WORK_CURSOR = 73,
+        WORK_HELP_OPEN = 74,
+        WORK_HELP_NEXT = 75,
+        WORK_BOX_ITEM = 76,      /* 30 */
+        WORK_SCORE_BACK = 106,
+        WORK_STATE = 107,        /* 4: the mark of the chosen treasure */
+        WORK_SCORE = 111,        /* 7 */
+        WORK_EXP_BAR = 116,
+        WORK_SCORE_TEXT = 117,   /* 38 */
+        WORK_TOTAL_PLUS = 148,
+        WORK_EQUIP = 155,        /* 3 */
+        WORK_WINDOW = 159,       /* the window at the end */
+        WORK_WINDOW_DARK = 160,
+        WORK_WINDOW_TEXT = 161,
+        WORK_WINDOW_HELP = 162,
+        WORK_STAGE = 163,
+        WORK_EQUIP_NAME = 164,   /* 3 */
+        WORK_DIFFICULTY = 167,
+        WORK_EQUIP_EXP = 168,    /* 3 */
+        WORK_EQUIP_NONE = 171,   /* 3 */
+        WORK_BOX_STATE = 180,    /* 30 */
+        WORK_TITLE = 210,
+        WORK_OMIKUJI = 211,
+        WORK_ITEM_KIND = 212,
+        WORK_WEAPON_KIND = 213,
+        WORK_WEAPON_ATTR = 214,  /* 6 */
+        WORK_ITEM_LEVEL = 220,   /* 4 */
+        WORK_WEAPON_HELP = 224,
+        WORK_LEVEL = 225,
+        WORK_226 = 226,
+        WORK_SCORE_NUMBER = 227, /* 17 */
+        WORK_TOTAL = 241         /* 2 */
+    };
+    /* TRESURE::kind */
+    enum TRESURE_KIND
+    {
+        TRESURE_WEAPON = 0,
+        TRESURE_ITEM = 1,
+        TRESURE_EXP = 2
+    };
+    /* What a treasure is worth to him. */
+    enum TRESURE_STATE
+    {
+        TRESURE_NEW = 1,
+        TRESURE_LEVEL_UP = 2, /* he had it with a lower level */
+        TRESURE_LOWER = 3,    /* he has a better one */
+        TRESURE_SAME = 4,
+        TRESURE_IS_EXP = 5
+    };
+    /* What was in a box. */
+    struct TRESURE
+    {
+        u8 isRare; /* 0x0: the box */
+        u8 kind;   /* 0x1: TRESURE_KIND */
+        u8 no;     /* 0x2 */
+        u8 level;  /* 0x3 */
+    };
+    /* The experience for an item that he wore. */
+    struct EQUIP_EXP
+    {
+        s8 flag; /* 0x0: PL_EQUIP_WORK::priceFlag */
+        int exp; /* 0x4 */
     };
 
     cRoomResult();
@@ -116,8 +194,8 @@ public:
 
     int step;                      /* 0x530: STEP */
     u8 exitStep;                   /* 0x534: of release() */
-    u8 exitSubStep;                /* 0x535: of exit() */
-    u8 moveStep;                   /* 0x536 */
+    u8 moveStep;                   /* 0x535: of move(), score_move() and exit() */
+    u8 moveSubStep;                /* 0x536 */
     u8 field_0x537[9];
     SSWk work[WORK_MAX];           /* 0x540 */
     BGWk bg[BG_MAX];               /* 0xE2A0 */
@@ -134,25 +212,25 @@ public:
     u16 padRepeat;                 /* 0xEE8C: as JOY_WORK::repeat, with the stick */
     s8 padRepeatStep;              /* 0xEE8E */
     s8 padRepeatTimer;             /* 0xEE8F */
-    int field_0xee90[8];           /* 0xEE90 */
+    int cursor[8];                 /* 0xEE90: GUESS: the length; [0] = the chosen box in tresure[] */
     u8 field_0xeeb0[0x12];
     s16 timer;                     /* 0xEEC2 */
-    u8 field_0xeec4[0xC];
+    s16 seTimer;                   /* 0xEEC4: until the next sound of the counter */
+    u8 field_0xeec6[0xA];
     cShake shake[SHAKE_MAX];       /* 0xEED0 */
     ShakeParam shakeParam;         /* 0xF150 */
     u8 field_0xf190[0x8C];         /* 0xF190 */
-    int field_0xf21c;              /* 0xF21C */
-    int field_0xf220;              /* 0xF220 ? */
-    int field_0xf224;              /* 0xF224 ? */
-    f32 addExp;                    /* 0xF228: experience that still comes on top */
-    int field_0xf22c;              /* 0xF22C ? */
-    f32 field_0xf230;              /* 0xF230 */
-    f32 field_0xf234;              /* 0xF234 */
-    u8 field_0xf238;               /* 0xF238 ? */
-    u8 field_0xf239;               /* 0xF239 */
-    u8 field_0xf23a[0x2];          /* 0xF23A */
-    f32 field_0xf23c;              /* 0xF23C ? */
-    f32 field_0xf240;              /* 0xF240 ? */
+    u32 score;                     /* 0xF21C: all experience of the battle */
+    u32 countExp;                  /* 0xF220: the experience as it is shown while it goes up */
+    u32 countSpeed;                /* 0xF224: and how much of it comes in a frame */
+    f32 addExp;                    /* 0xF228: experience that still comes on top: score * scoreRate */
+    int countRest;                 /* 0xF22C: how much of it is still to come */
+    f32 countAddExp;               /* 0xF230: how much of it is already there */
+    f32 scoreRate;                 /* 0xF234: for the difficulty */
+    u8 targetLevel;                /* 0xF238: the level at the end */
+    u8 countLevel;                 /* 0xF239: and the one that is shown now */
+    f32 targetBarW;                /* 0xF23C: the length of the bar at the end */
+    f32 barW;                      /* 0xF240: and now */
     f32 expBarScale;               /* 0xF244: width of the bar for one point of experience */
     SSBlackOut blackOut;           /* 0xF248 */
     u8 field_0xf25c[4];
@@ -165,62 +243,44 @@ public:
     int field_0xf3f0;              /* 0xF3F0: GUESS: the line of a list that is chosen */
     u8 field_0xf3f4[8];
     JOY_WORK pad;                  /* 0xF3FC: the first controller */
-    u8 field_0xf450;               /* 0xF450 */
-    u8 field_0xf451;               /* 0xF451 */
-    u16 field_0xf452;              /* 0xF452 */
-    int field_0xf454;              /* 0xF454 */
-    int field_0xf458;              /* 0xF458 */
+    u8 isMsg;                      /* 0xF450: a text is shown at the bottom */
+    u8 field_0xf451;
+    s16 msgTimer;                  /* 0xF452: until it appears */
+    int msgNo;                     /* 0xF454 */
+    int msgPos;                    /* 0xF458: a row of rr_msg_pos_data */
     SSLetterFade letterFade;       /* 0xF45C */
-    u8 field_0xf464;               /* 0xF464 */
-    u8 field_0xf465;               /* 0xF465 */
-    u8 field_0xf466;               /* 0xF466 */
-    u8 field_0xf467;               /* 0xF467 */
-    u8 field_0xf468[116];          /* 0xF468 ?: 29 of 0x4 bytes, u8 first in each */
-    u8 field_0xf4dc[32];           /* 0xF4DC */
-    int field_0xf4fc;              /* 0xF4FC */
-    int field_0xf500;              /* 0xF500 */
-    int field_0xf504;              /* 0xF504 */
-    int field_0xf508;              /* 0xF508 */
-    u8 field_0xf50c[0x4];          /* 0xF50C */
-    int field_0xf510;              /* 0xF510 */
-    u8 field_0xf514;               /* 0xF514 */
-    u8 field_0xf515[0x3];          /* 0xF515 */
-    int field_0xf518;              /* 0xF518 */
-    int field_0xf51c;              /* 0xF51C */
-    int field_0xf520;              /* 0xF520 */
-    int field_0xf524;              /* 0xF524 */
-    u8 field_0xf528;               /* 0xF528 */
-    u8 field_0xf529[0x3];          /* 0xF529 */
-    int field_0xf52c;              /* 0xF52C */
-    u8 field_0xf530;               /* 0xF530 */
-    u8 field_0xf531[0x3];          /* 0xF531 */
-    int field_0xf534;              /* 0xF534 ? */
-    u8 field_0xf538[0x4];          /* 0xF538 */
-    int field_0xf53c;              /* 0xF53C ? */
-    int field_0xf540;              /* 0xF540 */
-    int field_0xf544;              /* 0xF544 */
-    int field_0xf548;              /* 0xF548 ? */
-    u8 field_0xf54c[32];           /* 0xF54C */
-    u16 field_0xf56c;              /* 0xF56C ? */
-    u16 field_0xf56e;              /* 0xF56E ? */
-    u8 field_0xf570;               /* 0xF570 */
-    u8 field_0xf571;               /* 0xF571 */
-    u8 field_0xf572[80];           /* 0xF572 ? */
-    u8 field_0xf5c2[6];            /* 0xF5C2 ? */
-    u8 field_0xf5c8;               /* 0xF5C8 */
-    u8 field_0xf5c9[0x1];          /* 0xF5C9 */
-    u16 field_0xf5ca;              /* 0xF5CA ? */
-    u16 field_0xf5cc[5];           /* 0xF5CC ? */
-    u16 field_0xf5d6;              /* 0xF5D6 ? */
-    u8 field_0xf5d8[0xA];          /* 0xF5D8 */
-    u16 field_0xf5e2;              /* 0xF5E2 ? */
-    u16 field_0xf5e4[5];           /* 0xF5E4 ? */
-    u16 field_0xf5ee[18];          /* 0xF5EE ? */
-    u16 field_0xf612;              /* 0xF612 ? */
-    int field_0xf614;              /* 0xF614 */
-    int field_0xf618;              /* 0xF618 */
+    TRESURE tresure[TRESURE_MAX];  /* 0xF464 */
+    u8 tresureUse[TRESURE_MAX];    /* 0xF4DC: the cursor can go there */
+    int KONum;                     /* 0xF4FC: beaten enemies */
+    int KOExp;                     /* 0xF500: and the experience for them */
+    int friendNum;                 /* 0xF504: GUESS: units of the own side that are left */
+    int friendExp;                 /* 0xF508 */
+    u8 field_0xf50c[4];
+    int eventExp;                  /* 0xF510 */
+    u8 isSpecial;                  /* 0xF514: the special mission was done */
+    int specialExp;                /* 0xF518 */
+    int expSmallNum;               /* 0xF51C: treasures with 30 points of experience */
+    int expLargeNum;               /* 0xF520: and with 100 */
+    int tresureExp;                /* 0xF524: for these two */
+    EQUIP_EXP equipExp[PLUS_ITEM_MAX]; /* 0xF528 */
+    u32 boxNum;                    /* 0xF540: boxes that were found */
+    u32 rareBoxNum;                /* 0xF544 */
+    u32 allBoxNum;                 /* 0xF548 */
+    u8 tresureState[TRESURE_MAX];  /* 0xF54C: TRESURE_STATE */
+    s16 openRest;                  /* 0xF56C: boxes that still have to open */
+    s16 openNum;                   /* 0xF56E: boxes on the screen */
+    u8 tresureLevel;               /* 0xF570: of the chosen treasure */
+    u8 oldLevel;                   /* 0xF571: the level before the battle */
+    u8 oldItemLevel[ITEM_MAX];     /* 0xF572 */
+    u8 oldWeaponLevel[PL_WEAPON_MAX]; /* 0xF5C2 */
+    u8 isItemSet;                  /* 0xF5C8: he wears the three items that belong together */
+    u16 levelMsg[LEVEL_MSG_KIND_MAX][PL_WEAPON_MAX]; /* 0xF5CA: texts about what the new level brings */
+    u16 levelMsgList[LEVEL_MSG_KIND_MAX * PL_WEAPON_MAX]; /* 0xF5EE: the same without gaps */
+    u16 levelMsgNo;                /* 0xF612: the one that is shown */
+    int restCountry;               /* 0xF614: see CheckTAKEDA(): these stay with him */
+    int takenCountry;              /* 0xF618: these go to the winner */
     u8 isAborted;                  /* 0xF61C: the voice goes too */
-    u8 field_0xf61d;               /* 0xF61D */
+    u8 extraLord;                  /* 0xF61D: PLAYER_STATUS::extraLord at the start */
     u8 field_0xf61e[0x2];          /* 0xF61E */
     /* size 0xF620 */
 };

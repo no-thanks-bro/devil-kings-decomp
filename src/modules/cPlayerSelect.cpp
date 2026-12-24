@@ -219,7 +219,7 @@ void cPlayerSelect::init()
         }
         for (i = 0; i < PLAYER_MAX; i++) {
             Game.field_0x7168[i] = Game.data.player[i].warNum[Game.mode];
-            Game.field_0x7178[i] = Game.data.player[i].field_0x028;
+            Game.field_0x7178[i] = Game.data.player[i].extraLord;
             Game.countryNum[i] = Game.data.player[i].countryNum;
         }
         commonInit();
@@ -475,7 +475,7 @@ void cPlayerSelect::SetupCPURanking()
                 Game.generalState[no] = i;
         }
     }
-    SELECT_PLAYER.general[Game.selectPlayerNo].field_0x00 = 1;
+    SELECT_PLAYER.general[Game.selectPlayerNo].isAlive = 1;
     SELECT_PLAYER.general[Game.selectPlayerNo].field_0x01 = 1;
 }
 
@@ -490,7 +490,7 @@ int cPlayerSelect::SetupMAXCPU(u16)
             bit = 1;
             no = 0;
         }
-        if (!(SELECT_PLAYER.field_0x008 & bit) && generalRank[no] != 0xFF)
+        if (!(SELECT_PLAYER.beatenLordFlag & bit) && generalRank[no] != 0xFF)
             return no;
         no++;
     }
@@ -725,7 +725,7 @@ void cPlayerSelect::select_DIFFICULTY()
         if (isOk == 1) {
             if (yesNo == 0) {
                 diffStep = DIFF_CONTINUE_END;
-                switch (SELECT_PLAYER.field_0x028) {
+                switch (SELECT_PLAYER.extraLord) {
                 case 8:
                     Game.field_0x7198 = 4;
                     break;
@@ -2383,7 +2383,7 @@ void cPlayerSelect::RenewalPLDataPS()
 {
     SELECT_PLAYER.battleNum[Game.mode] = 0;
     SELECT_PLAYER.warNum[Game.mode] = 0;
-    SELECT_PLAYER.field_0x028 = 0xFF;
+    SELECT_PLAYER.extraLord = 0xFF;
     SELECT_PLAYER.countryNum = FirstCountryNum[Game.selectPlayerNo];
     Game.init_country_status(Game.selectPlayerNo);
     Game.init_general_status(Game.selectPlayerNo);

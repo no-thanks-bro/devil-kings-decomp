@@ -82,7 +82,8 @@ struct SSWk
     u8 request;         /* 0x09: action is new */
     u8 action;          /* 0x0A: SS_ACTION; some types have more */
     u8 arg;             /* 0x0B: for the action; of a text: 1 = hidden by a pause */
-    u8 field_0x0c[2];
+    u8 uvNo;            /* 0x0C: the picture of its animation */
+    u8 field_0x0d;
     s16 timer;          /* 0x0E: frames until the action begins */
     SS_XY pos;          /* 0x10 */
     union
@@ -198,6 +199,15 @@ struct SSNumberData
     u32 center;  /* 0x1C */
     int pri;     /* 0x20 */
     u16 polyNum; /* 0x24: pictures it can take */
+};
+
+/* One picture of an animation inside of the texture. */
+struct SSUVData
+{
+    int field_0x0;
+    int u;     /* 0x4: its place, in pictures */
+    int v;     /* 0x8 */
+    s16 timer; /* 0xC: frames that it stays */
 };
 
 /* A bar in one colour. */

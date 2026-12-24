@@ -1282,7 +1282,7 @@ void cMissionAccomplishment::ss_w_prog_type02(SSWk *wk)
             wk->step = COUNTRY_STEP_FLASH_LATER;
             wk->disp = 1;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
-            setup_MAP_color(wk, 0, Game.data.player[Game.selectPlayerNo].country[wk->kind].field_0x01, rgba);
+            setup_MAP_color(wk, 0, Game.data.player[Game.selectPlayerNo].country[wk->kind].owner, rgba);
             poly4FT[wk->polyNo]->SetRgba(rgba);
             break;
         }

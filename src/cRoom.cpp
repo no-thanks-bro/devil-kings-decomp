@@ -664,7 +664,7 @@ void cRoom::main()
         /* here the time is always the same */
         if (Game.get_room() == ROOM_BOUEI)
             resultFrameCnt = 14400;
-        Game.field_0x71fc = resultFrameCnt;
+        Game.battleFrame = resultFrameCnt;
     }
 }
 

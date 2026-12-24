@@ -1461,7 +1461,7 @@ void cEmCtrl::Em_array_init()
     nameEmDieNum = 0;
     tekiBossNum = 0;
     bossDieNum = 0;
-    field_0xda4 = 0;
+    friendNaviNum = 0;
     field_0xda8 = 0;
     attackWait = 0;
     attackRate = 0;

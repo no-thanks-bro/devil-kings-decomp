@@ -294,7 +294,7 @@ public:
     int devilModeWait;        /* 0xD98: frames until the next one may */
     int nameTekiNum;                     /* 0xD9C: leaders of units among the enemies that count for the result */
     int nameEmDieNum;                    /* 0xDA0: how many enemies with a name are beaten */
-    int field_0xda4;                     /* 0xDA4 */
+    int friendNaviNum;                   /* 0xDA4: GUESS: units of the own side with a mark on the map that are done */
     int field_0xda8;                     /* 0xDA8 ? */
     int tekiBossNum;                     /* 0xDAC: units of the enemy whose leader has a name */
     u32 bossDieNum;                      /* 0xDB0: how many leaders of the enemies are beaten */

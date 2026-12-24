@@ -201,7 +201,7 @@ f32 MC_Menu1CursorData[3][2] = {
     { 388.0f, 360.0f }
 };
 
-/* PLAYER_STATUS::field_0x008 at the start */
+/* PLAYER_STATUS::beatenLordFlag at the start */
 int HistoryMaskData[PLAYER_MAX] = {
     0x4499, 0x0002, 0x0224, 0x4499, 0x4499, 0x0224, 0x8040, 0x4499,
     0x0100, 0x0224, 0x4499, 0x0800, 0x1000, 0x22000, 0x4499, 0x8040
@@ -810,10 +810,10 @@ void cMemoryCard::AfterResult()
                 Game.freeLevel[Game.selectPlayerNo] = 0xFF;
         } else if (Game.memoryCardMode == MODE_RESULT) {
             Game.routine_1_next = cGame::R1_STAGE_SELECT;
-            if (Game.field_0x719c == 1) {
+            if (Game.countryStays == 1) {
                 Game.field_0x7198 = 3;
             } else {
-                switch (Game.data.player[Game.selectPlayerNo].field_0x028) {
+                switch (Game.data.player[Game.selectPlayerNo].extraLord) {
                 case 8:
                     Game.field_0x7198 = 4;
                     break;
@@ -3197,7 +3197,7 @@ void cMemoryCard::Setup1stPLData()
         Game.data.player[i].warNum[1] = 0;
         for (j = 1; j < PL_WEAPON_MAX; j++)
             Game.data.player[i].weaponLevel[j] = 0;
-        Game.data.player[i].field_0x028 = 0xFF;
+        Game.data.player[i].extraLord = 0xFF;
         Game.data.player[i].weaponLevel[0] = 1;
         Game.data.player[i].wepNo = 0;
         Game.data.player[i].countryNum = FirstCountryNum[i];
@@ -3216,7 +3216,7 @@ void cMemoryCard::Setup1stPLData()
         Game.init_general_status(i);
     }
     for (j = 0; j < PLAYER_MAX; j++)
-        Game.data.player[j].field_0x008 = HistoryMaskData[j];
+        Game.data.player[j].beatenLordFlag = HistoryMaskData[j];
     Game.save = Game.data;
     for (j = 0; j < 0x50; j++)
         Game.data.itemLevel[j] = 0;
@@ -3236,7 +3236,7 @@ static void resetPlayerData(u16)
     Game.data.player[Game.selectPlayerNo].countryNum = FirstCountryNum[Game.selectPlayerNo];
     Game.data.player[Game.selectPlayerNo].difficulty[Game.mode] = 0xFF;
     Game.difficulty[Game.selectPlayerNo] = 0xFF;
-    Game.data.player[Game.selectPlayerNo].field_0x028 = 0xFF;
+    Game.data.player[Game.selectPlayerNo].extraLord = 0xFF;
     Game.data.player[Game.selectPlayerNo].field_0x00e[Game.mode] = 0xFF;
     Game.init_country_status(Game.selectPlayerNo);
     Game.init_general_status(Game.selectPlayerNo);

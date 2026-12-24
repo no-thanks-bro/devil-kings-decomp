@@ -6,6 +6,13 @@
 #include "cRoot.h"
 #include "cGame.h"
 #include "cIdDrawManager.h"
+#include "cIdStrManager.h"
+#include "cEffSys.h"
+#include "cEmCtrl.h"
+#include "cPlCtrl.h"
+#include "cVram.h"
+#include "main.h"
+#include "main_sub.h"
 #include "cIdPoly4F.h"
 #include "cIdPoly4FT.h"
 #include "cIdPoly4G.h"
@@ -13,15 +20,69 @@
 #include "cSndSE.h"
 #include "cADX.h"
 #include "global.h"
+#include "libc.h"
 #include "libpad.h"
 #include "sub_draw.h"
 #include "include_asm.h"
 
-/* Numbers of sounds */
+/* Numbers of files, sounds, effects and texts */
 enum
 {
+    FILE_RESULT_ID = 0x12B,
+    TEX_NUMBER = 0x21,
+    TEX_OMIKUJI = 0x162,
+    TEX_PLAYER = 0x1EA, /* one for each character */
+    TEX_NO_LOAD = 0x24D,
+    TEX_STAGE = 0x26C,  /* and for each stage */
+    FILE_MSG = 0x4BE,
+    FILE_MSG_REPLACE = 0x4BF,
+    FILE_MSG_FONT = 0x4C0,
+    FILE_MSG_ASCII = 0x4C1,
+    FILE_MSG_TEX = 0x4C2,
+    STREAM_RESULT = 2,
+    STREAM_VOICE = 0x35,
+    SE_CURSOR = 0,
+    SE_NEXT = 4,
     SE_LETTER = 12,
-    SE_SCORE = 28
+    SE_COUNT = 14,
+    SE_WINDOW = 16,
+    SE_PAGE = 18,
+    SE_SCORE = 28,
+    SE_BOX_OPEN = 42,
+    SE_LEVEL = 46,
+    EFFECT_BOX_OPEN = 0x107,
+    EFFECT_405 = 0x405,
+    EFFECT_NEW = 0x494,
+    EFFECT_LEVEL_UP = 0x495,
+    EFFECT_LEVEL = 0x4A5,
+    MSG_DIFFICULTY = 20,
+    MSG_ITEM_SET = 30,
+    MSG_WINDOW_HELP = 40,
+    MSG_ITEM = 100,
+    MSG_WEAPON = 200, /* six for each character */
+    MSG_STAGE = 300,
+    MSG_ITEM_NAME = 400,
+    MSG_STAGE_SPECIAL = 500,
+    MSG_SKILL = 600,  /* eight for each character */
+    MSG_LIFE_UP = 750,
+    MSG_COMBO_UP = 751,
+    MSG_SAVE = 760,
+    MSG_NONE = 0xFFFF
+};
+
+enum
+{
+    EXIT_END = 99,            /* exitStep */
+    LORD_TAKEDA = 5,          /* a place in PLAYER_STATUS::general */
+    LORD_NONE = 0xFF,
+    COUNTRY_PART_1 = 0x5F,    /* the two parts of his countries */
+    COUNTRY_PART_2 = 0x7FA0,
+    EXTRA_COUNTRY = 1 << 9,
+    OMIKUJI_NONE = 6,         /* cGame::omikujiType */
+    ITEM_NONE = 0xFF,
+    ITEM_EXP_SMALL = 80,      /* no items: experience */
+    ITEM_EXP_LARGE = 81,
+    VALUABLE_ITEM = 80        /* from here on: a row of ValuableTresureITEMData */
 };
 
 /* The arrow buttons */
@@ -30,7 +91,53 @@ enum
     PAD_ARROWS = SCE_PADLup | SCE_PADLright | SCE_PADLdown | SCE_PADLleft
 };
 
+/* A figure more from value on. */
+struct FIGURE_DATA
+{
+    u32 value;
+    int figures;
+};
+
+/* What can be in a box, for one of the chances. */
+struct TRESURE_WEAPON_DATA
+{
+    u16 rate;       /* 0x0: up to this number of 0 to 0xFFFF */
+    u16 no;         /* 0x2 */
+    u16 levelMin;   /* 0x4 */
+    u16 levelMax;   /* 0x6 */
+    u16 isHighRare; /* 0x8: a level of 80 and more comes only half as often */
+};
+struct TRESURE_ITEM_DATA
+{
+    u16 rate;     /* 0x0 */
+    u16 no;       /* 0x2 */
+    u16 levelMin; /* 0x4 */
+    u16 levelMax; /* 0x6 */
+};
+struct VALUABLE_ITEM_DATA
+{
+    u16 no;     /* 0x0 */
+    u16 unlock; /* 0x2: see CheckITEMUnlock() */
+};
+
 extern SSPolyData room_result_poly_data[];
+extern u32 OmikujiTexData[6];
+extern SSLetterData rr_msg_pos_data[];
+extern FIGURE_DATA FigureSearchData[9];
+extern u8 WS_type07_TechUVConvertData[PLAYER_MAX][6];
+extern SSUVData rr_uv_anime_data[][4];
+extern u8 RR_UVanimeMaxData[];
+extern int rr_SpcialBonusData[];
+extern f32 ScoreMultiData[];
+extern u8 TresureType01Data[2][3][6];
+extern u8 TresureType02Data[2][7][6];
+extern u16 TresureType00Data[][2][3];
+extern u16 TresureDataTypeData[];
+extern TRESURE_WEAPON_DATA TresureWEAPONData[][6];
+extern TRESURE_ITEM_DATA TresureITEMData[][7];
+extern VALUABLE_ITEM_DATA ValuableTresureITEMData[][30];
+extern s16 TC_side_L_data[5];
+extern s16 TC_side_R_data[5];
 extern SSMoveData rr_type03_speed_data[];
 extern SSMoveData rr_BG_speed_data[];
 extern SSLetterData rr_letter_pos_data[];
@@ -56,7 +163,41 @@ cRoomResult::~cRoomResult()
 {
 }
 
-INCLUDE_ASM(execute__11cRoomResult);
+int cRoomResult::execute()
+{
+    int end = 0;
+
+    Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
+    pad = pad;
+    ss_auto_repeat();
+    if (step != STEP_INIT) {
+        msgManager.startMsg();
+        grIdStrManager->InitFrame();
+        setMsgMargin(&msgManager, -2.0f, -10.0f);
+    }
+    BG_Control();
+    switch (step) {
+    case STEP_INIT:
+        init();
+        break;
+    case STEP_MAIN:
+        main();
+        break;
+    case STEP_SCORE:
+        score_main();
+        break;
+    case STEP_EXIT:
+        exit();
+        break;
+    case STEP_RELEASE:
+        release();
+        end = blackOut.state == SSBlackOut::STATE_END;
+        break;
+    }
+    BlackOut();
+    LetterAlphaTransaction();
+    return end;
+}
 
 INCLUDE_ASM(init__11cRoomResult);
 
@@ -153,7 +294,61 @@ INCLUDE_ASM(CheckMissionAccomplishment__11cRoomResult);
 
 INCLUDE_ASM(CheckExtraStage__11cRoomResultUs);
 
-INCLUDE_ASM(release__11cRoomResult);
+void cRoomResult::release()
+{
+    s16 i;
+
+    Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
+    switch (exitStep) {
+    case 0:
+        exitStep = 1;
+        blackOut.step = SSBlackOut::STEP_INIT;
+        blackOut.kind = SSBlackOut::KIND_DARK;
+        blackOut.state = SSBlackOut::STATE_WAIT;
+        Game.data.player[Game.selectPlayerNo].warNum[Game.mode]++;
+        /* fall through */
+    case 1:
+        if (blackOut.state == SSBlackOut::STATE_END) {
+            exitStep = EXIT_END;
+            if (isAborted)
+                Game.ResetIDWork();
+            effect_sys.eff_del(EFFECT_BOX_OPEN, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
+            effect_sys.eff_del(EFFECT_405, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
+            effect_sys.eff_del(EFFECT_NEW, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
+            effect_sys.eff_del(EFFECT_LEVEL_UP, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
+            for (i = 0; i < WORK_MAX; i++) {
+                if (work[i].use == 1) {
+                    switch (work[i].polyKind) {
+                    case SS_POLY_4F:
+                        grIdDrawManager->ReturnIdObject(poly4F[work[i].polyNo]);
+                        break;
+                    case SS_POLY_4FT:
+                        grIdDrawManager->ReturnIdObject(poly4FT[work[i].polyNo]);
+                        break;
+                    case SS_POLY_4G:
+                        grIdDrawManager->ReturnIdObject(poly4G[work[i].polyNo]);
+                        break;
+                    case SS_POLY_4GT:
+                        grIdDrawManager->ReturnIdObject(poly4GT[work[i].polyNo]);
+                        break;
+                    }
+                }
+            }
+            for (i = 0; i < 25; i++) {
+                work[WORK_ITEM_LEVEL + i].request = 1;
+                work[WORK_ITEM_LEVEL + i].action = SS_RELEASE;
+            }
+            msgManager.release();
+            commonRelease();
+        }
+        break;
+    case EXIT_END:
+        break;
+    default:
+        move_ss_work();
+        break;
+    }
+}
 
 void cRoomResult::move_ss_work()
 {
@@ -1373,7 +1568,27 @@ void cRoomResult::SetupMoveBG(u8 kind)
 
 INCLUDE_ASM(Setup_ScoreContents__11cRoomResult);
 
-INCLUDE_ASM(CheckSPIetmCombination__11cRoomResult);
+/* Does he wear the three items that belong together? */
+int cRoomResult::CheckSPIetmCombination()
+{
+    u8 item[PLUS_ITEM_MAX] = { 67, 68, 69 };
+    s16 i;
+    s16 j;
+
+    for (i = 0; i < PLUS_ITEM_MAX; i++) {
+        for (j = 0; j < PLUS_ITEM_MAX; j++) {
+            if (item[i] == Game.data.player[Game.selectPlayerNo].item[j]) {
+                item[i] = 0;
+                break;
+            }
+        }
+    }
+    for (i = 0; i < PLUS_ITEM_MAX; i++) {
+        if (item[i] != 0)
+            return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM(SetupTresure__11cRoomResult);
 
@@ -1381,7 +1596,16 @@ INCLUDE_ASM(SetupTresureDetail__11cRoomResultUcUcUc);
 
 INCLUDE_ASM(CheckITEMUnlock__11cRoomResultUc);
 
-INCLUDE_ASM(DecideTresureType00__11cRoomResultUsUc);
+int cRoomResult::DecideTresureType00(u16 kind, u8 isRare)
+{
+    u16 rnd = Rnd();
+
+    for (s16 i = 0; i < 4; i++) {
+        if (rnd < TresureType00Data[kind][isRare][i])
+            return (u8)i;
+    }
+    return 3;
+}
 
 INCLUDE_ASM(SetupItemStatus__11cRoomResult);
 

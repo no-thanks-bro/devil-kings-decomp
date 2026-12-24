@@ -660,7 +660,7 @@ void cGame::init_country_status(u16 no)
 {
     for (s8 i = 0; i < COUNTRY_MAX; i++) {
         Game.data.player[no].country[i].no = i;
-        Game.data.player[no].country[i].field_0x01 = country_init_data[i].field_0x00;
+        Game.data.player[no].country[i].owner = country_init_data[i].field_0x00;
         Game.data.player[no].country[i].field_0x02 = country_init_data[i].field_0x01;
         Game.data.player[no].country[i].field_0x04 = country_init_data[i].field_0x04;
     }
@@ -675,10 +675,10 @@ void cGame::init_general_status(u16 no)
         Game.generalState[i] = 0xFF;
     for (i = 0; i < GENERAL_MAX; i++) {
         Game.data.player[no].general[i].no = i;
-        Game.data.player[no].general[i].field_0x00 = init->field_0x00;
+        Game.data.player[no].general[i].isAlive = init->field_0x00;
         Game.data.player[no].general[i].field_0x02 = init->field_0x01;
         Game.data.player[no].general[i].field_0x04 = init->field_0x02;
-        Game.data.player[no].general[i].field_0x08 = init->field_0x04;
+        Game.data.player[no].general[i].countryFlag = init->field_0x04;
         Game.data.player[no].general[i].field_0x01 = 0;
         init++;
     }

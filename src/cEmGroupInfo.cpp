@@ -97,7 +97,7 @@ void cEmGroupInfo::Release()
     if (unitWork) {
         for (u32 i = 0; i < UNIT_MAX; i++) {
             if (unitWork[i].data.side == SIDE_FRIEND && unitWork[i].naviDisp == 1)
-                EmCtrl.field_0xda4++;
+                EmCtrl.friendNaviNum++;
         }
     }
     if (group) {
