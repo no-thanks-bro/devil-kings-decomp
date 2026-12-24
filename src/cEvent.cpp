@@ -81,7 +81,30 @@ cEvent::~cEvent()
 {
 }
 
-INCLUDE_ASM(evtDataLoadInit__6cEvent);
+/* Nothing is loaded yet. */
+void cEvent::evtDataLoadInit()
+{
+    streamWait = 0;
+    ending = 0;
+    loadErrorCnt = 0;
+    loadSubId = 0;
+    loadSubState = 0;
+    camLoadState = 0;
+    camLoadId = 0;
+    loadState = 0;
+    loadId = 0;
+    loadCnt = 0;
+    field_0x92c = 0;
+    motFileNum = 0;
+    useCockpit = 0;
+    useDoor = 0;
+    useCinemaScope = 0;
+    endState = 0;
+    field_0x954 = 0;
+    moveState = 0;
+    channel = cADX::CHANNEL_NUM;
+    cameraNo = CAMERA_NONE;
+}
 
 /* 1 = everything is there. */
 int cEvent::evtDataLoad(u32 no)

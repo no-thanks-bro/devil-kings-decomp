@@ -23,6 +23,7 @@ Entries that this game proves go under "Devil Kings".
   `int no = 0; setAttackTbl(this, no++, ..); setAttackTbl(this, no++, ..);` instead of the numbers 0, 1, 2 (Initialize__10cPlWep0700, 0100, 0301, 1300)
 - [order] `lui/addiu Game` (or another global object) stands in front of calls that do not use it -> `cGame *game = &Game;` at the top of the block and `game->` in it (init__11cRoomResult)
 - [flow] a store through `$s3` in each arm with `daddu $s3,$s6` in front of it -> `bar = &work[N]; bar->w = x;` written out in every arm, not once above the `if` (score_move__11cRoomResult)
+- [order] a row of `x = 0;` where our last one comes out first, right behind the stores of other values, and the game has it in the slot of `jr` -> the members with other values are the last statements, all zeros in front (evtDataLoadInit__6cEvent)
 - [order] constants loaded in another order than they are stored -> the early one is set once more further up (Initialize__10cPlWep0700, 0100)
 - [regs] loops behind each other have their values in the same saved registers or stack slots, ours in others -> the variables (`num`, `numInst`, `parts`, `to`, `toCloth`) stand once at the
   top of the function and all loops fill them (cPartsManager::PrepareTrans, PenClothSet; which ones: try all selections with `--variants`).
