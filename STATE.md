@@ -1,6 +1,6 @@
 # State
 
-**Where we are: 32% (24 December 2026, 3 pm).** Rooms, sound library, memory, files, 2D and text classes, movement, scenery, collision,
+**Where we are: 31.4% (24 December 2026, 3 pm): 2,549 of 5,540 functions.** Rooms, sound library, memory, files, 2D and text classes, movement, scenery, collision,
 game and scenario are written. `process/queue.md` says which part each of the lanes 1 to 12 has. If agents were cut off, their unlanded work is in `.lanes/N`
 (`tools/lane.sh status`). Wake them (playbook section 6), or give the same part to a new agent in the same lane, which begins with the lane's own changes.
 `decomp-wall` does large class functions very well (cEmBase: 13 of 13, 17 KB, no forced place): use it for large and hard functions at once, `decomp-worker` for files of small ones.
