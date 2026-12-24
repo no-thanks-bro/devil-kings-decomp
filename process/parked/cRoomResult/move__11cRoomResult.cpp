@@ -1,7 +1,11 @@
-/* move__11cRoomResult, 97.1%: 517 instructions, all cases stand right.
-   Left: the place of WORK_CURSOR (row and column of cursor[0]). The game loads 6 twice (the second one is not used), takes both parts of one
-   `div`, works out x and y as whole numbers and stores them after each other; with `s16` for the row the two 6 are there, but one sll/sra too many.
-   And the last store of case 4 (msgNo = 1 goes first in the game). The goto: case 2 shares the block with case 3, a loop in it keeps two copies apart. Next: an inline function for the cursor's place. */
+/* move__11cRoomResult, 97.1%: only the place of WORK_CURSOR (row and column of cursor[0]) is left; the rest stands.
+   The game: `li v0,6; ori v1,0x8000; beql v0 / break 7; addu; lw a2 (cursor[0]); li 46; li 42; li a0,6 (not used); div a2,v0; sh timer; mfhi; mflo`.
+   So the test of the first division stands in front of the load of cursor[0], ours behind it. That comes out when a second load and division follow a
+   store (x = cursor[0] % 6; timer = 0; y = cursor[0] / 6: then there are two `div`, 519 instructions) or when a first x is worked out and not used
+   (x = ..%6; timer = 0; x = ..%6; y = ../6: right but for one `li 6` too many and the place of the `sh`; also Game in $t2 as in the game).
+   So one more division was there when the instructions were put in order. Excluded: all pairs of types for x and y (s16/s8 for y gives the right end but a
+   sll/sra), a local for cursor[0], floats, inline functions for column, line or place, `line = 6` as a variable, cGame *game; permute.py 6 minutes.
+   Next: what else could divide by 6 there without a use. The goto: case 2 shares the block with case 3, a loop in it keeps two copies apart. */
 /* The boxes open, then he can look at what was in them. */
 void cRoomResult::move()
 {

@@ -1,10 +1,9 @@
-/* 418 instructions as in the game, 96.9%; only the registers of case 0 differ (13 places).
-   Stuck: the constant 1 for blackOut gets $a1 and &Game $a0, the game has 1 in $a0, &Game in $a1 and loads selectPlayerNo
-   into $a0 (here $v1). $v1 (this + 0x8000) was still in use there when the registers were dealt out, so one store to
-   blackOut probably stood behind the access to selectPlayerNo.
-   Excluded: about 170 orders of the eight statements of case 0, routine_1_next without its setter, pointers to Game or the
-   player, += and chained assignments; permute.py 5 minutes. With endingNum++ in front of field_0x713c = 1 the registers of
-   1 and &Game are right, but not the order. Next idea: a helper that starts blackOut (an inline function with arguments). */
+/* 418 instructions as in the game, 97.85%; only case 0 differs. Needs #include "cMemoryCard.h"; 30 is the movie of the staff roll.
+   With memoryCardMode = 1 behind endingNum++ (as here) the 1 for blackOut ($a0) and &Game ($a1) are right, but the store to memoryCardMode comes too late;
+   in front of it the order is right and 1, &Game, selectPlayerNo get $a1, $a0, $v1 (96.9%). In the game selectPlayerNo and the address of the player are in $a0 though
+   $v1 (this + 0x8000) is not used any more: $v1 was still taken when the registers were dealt out, up to the end of the case.
+   Excluded: about 170 orders of the eight statements, pointers to Game, blackOut or the player, a local for selectPlayerNo or the 1 at each place, inline functions for
+   blackOut, memoryCardMode and endingNum, +=, chains; permute.py twice. Next: something behind endingNum++ that uses blackOut and leaves no code. */
 void cMissionAccomplishment::exit()
 {
     int status;
@@ -18,8 +17,8 @@ void cMissionAccomplishment::exit()
         blackOut.state = SSBlackOut::STATE_WAIT;
         blackOut.isMovie = 1;
         Game.set_routine_1_next(cGame::R1_MEMORY_CARD);
-        Game.field_0x713c = 1;
         Game.data.player[Game.selectPlayerNo].endingNum++;
+        Game.memoryCardMode = cMemoryCard::MODE_UNLOCK;
         break;
     case 1:
         if (blackOut.state != SSBlackOut::STATE_WAIT) {
@@ -32,7 +31,7 @@ void cMissionAccomplishment::exit()
     case 2:
         exitStep++;
         endingMovie = EndingMovieData[Game.selectPlayerNo];
-        staffRollMovie = MOVIE_STAFF_ROLL;
+        staffRollMovie = 30;
         for (i = 0; i < 42; i++) {
             work[WORK_80 + i].request = 1;
             work[WORK_80 + i].action = 4;
@@ -207,3 +206,4 @@ void cMissionAccomplishment::exit()
     }
     move_ss_work();
 }
+

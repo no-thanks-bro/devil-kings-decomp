@@ -3,7 +3,7 @@
    Its registers say: `u` and the number of the weapon are variables of the whole function (each used in both cases), the number of the
    item in $s0 is one variable that is set twice (item = wk->arg; item %= 4; then the andi stands right) and belongs to its block. With all three at
    once `no` is used in one case only and `sll v1,s0,1` becomes `sll s0,s0,1`. Excluded: order of the four statements, types of the
-   numbers, one variable for all. Next: what else uses `no` in another case. Sister: cRoomResult has the same function. */
+   numbers, one variable for all, `u` as the number of the weapon, `u` and `v` as in type07, the tables used directly; permute.py 6 minutes from both forms. Next: what else uses `no` in another case. Sister: cRoomResult has the same function. */
 /* The picture of an item or a weapon. */
 void cMissionAccomplishment::ss_w_prog_type10(SSWk *wk)
 {

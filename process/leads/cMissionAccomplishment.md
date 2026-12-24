@@ -7,8 +7,9 @@
   Texts, numbers and bars use `bg[].oldXY[0]`, pictures `bg[].x`.
 - Stores of constants: the last statement of the source comes first, the others follow in order. Two empty cases keep a small `switch` a tree of tests (`case 1: break; ... case 99: break;`).
 - `SS_OFF`, `SS_ON`, `SS_FADE_OUT`, `SS_FADE_IN`, 7 to 9 of a country: `ss_w_prog_type00/01/02`. The names of `WORK_NO` are guesses until their types are read.
-- cRoomResult: 71 of 75 functions match. Open: `init` (99.1%), `move` (97%), `score_move` (88%), all in `process/parked/cRoomResult/` with what is left, and `ss_w_prog_type10` (99.4%, the parked one of
-  cMissionAccomplishment with `MA_`/`ma_` -> `RR_`/`rr_`: the same single instruction). When they stand: the data of both files (not begun), `exit__22cMissionAccomplishment`, then cOba, cMdb.
+- cRoomResult: 73 of 75 functions match. Open: `move` (97.1%, only the place of the cursor) and `ss_w_prog_type10` (99.4%, the parked one of cMissionAccomplishment with `MA_`/`ma_` -> `RR_`/`rr_`:
+  the same single instruction). cMissionAccomplishment: `exit` (97.85%, case 0) and `ss_w_prog_type10`. When they stand: the data of both files (not begun), then cOba, cMdb.
+- `cGame *game = &Game;` in front of a block puts the address of Game before the first call of the block (init). A pointer such as `bar = &work[N];` is set again in front of each use, in every arm (score_move).
 - What solved the others: `if (x > MAX) x = MAX;` in place of `? :`; early `return 0` first; `if (a) { if (b) }` against `&&` (one `ld` for both); `if (trg & A || trg & B)` gives the `ld`; an empty `case` for a value that does
   nothing; a case that falls through (`else { break; }`) ; `default: return;` when a value is used behind the `switch`.
 - cRoomResult's `ss_w_prog_type08` (a picture that moves in its texture) and `ss_w_prog_type51` are not copies of those of cMissionAccomplishment.
