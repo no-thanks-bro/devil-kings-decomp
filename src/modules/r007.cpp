@@ -279,7 +279,26 @@ void r007::StartEvt_End()
     Flg_off(Sys.roomFlag, FLAG_START_MSG_END);
 }
 
-INCLUDE_ASM(room_TimeEffect__4r007UiRUi);
+int r007::room_TimeEffect(u32 no, u32 &frame)
+{
+    u32 time = gameFrame;
+
+    /* FAKE: in one expression (gameFrame + 230) the compiler makes a conditional move of it, the game has a branch */
+    if (no & 0x200) {
+        time = 230;
+        time += gameFrame;
+    }
+    if (no & 0x400) {
+        time = 460;
+        time += gameFrame;
+    }
+    if (time % 690 == 0)
+        frame = GameRnd() + 10;
+    int flash = frame == 1;
+    if (frame)
+        frame--;
+    return flash;
+}
 
 void r007::fire_ctrl_init()
 {

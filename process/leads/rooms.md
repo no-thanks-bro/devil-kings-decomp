@@ -32,7 +32,7 @@
 - `memset` and single `sh`/`sb` for each element of a `..ONLY` list, then a copy of the whole: its initialiser takes values from another local table (`hitMdl` in `r008`).
 - A last frame that is stored on every path (`seFrame = frame;`): an early `return` with its own copy of the stores changes the registers (`r_NotStopPause_Move` of `r001`).
 - An inline `if (p == NULL) return 0; if (flag) return 1; return 0;` has two `jr $ra` when it stands alone, and `li 1; movz` where it is used (`die_check` of `r001`).
-- Everything but two functions of `r007` (parked: `set_BatteryAtk`, `room_TimeEffect`; `SEMove`: the first test is `ROOM_FLAG_END`) and `r00b` are written. A gauge of a unit's losses: `down_ArmyGauge` / `check_ArmyGauge` of `r00b`; a model with a motion of its own: `cScrSetMdlWait` (`move_Battery` of `r007`).
+- Everything but `set_BatteryAtk` of `r007` (parked; `SEMove`: the first test is `ROOM_FLAG_END`) and `r00b` are written. A gauge of a unit's losses: `down_ArmyGauge` / `check_ArmyGauge` of `r00b`; a model with a motion of its own: `cScrSetMdlWait` (`move_Battery` of `r007`).
 - A pointer behind members (`rootMove[i].unit->begin` / `->end`): written out each time matches (`down_ArmyGauge`), a local `unit` gives other registers.
 - `CamWork.get_dir()` for the direction of the camera, not `CamWork.dir`.
 - `r00d` has every function. A table of pairs read as `(i * 4) | 2` in the asm: a flat array with `tbl[i * 2]` and `tbl[i * 2 + 1]`, not a struct or `[][2]` (`disp_control`). A walk over `list[i]` that copies the pointer (`daddu`): a local for the list, then an index (`dispAllArea`).
@@ -43,3 +43,4 @@
 - `RoomBase.cpp` is complete with its data. The strings at the start of `.rodata`: "pkrt" comes from `cRoot.h` (through `cEmCtrl.h`); "cObj.h" with a capital O = include `cObj.h` before any header that brings `cEnemy.h`.
 - The three template functions at the end of a room (`vector<T>::reserve`) come from inline members in headers that nobody calls there. Found: `cIdDrawManager::InitVector()`
   (`vector<cIdObject *>`; include `cIdDrawManager.h`). Seen in `InitContainer()` (main.cpp), not written yet: the same in `cScroll.h` (`g_rScr`, 0x3874: clear, then `reserve(0x1324)` of `cObjScroll *`).
+- A module in `config/not_rebuilt.txt` is not linked by the check: `r00a` lacked the header with its last inline function (`cCockpit.h`) and nobody saw it. Try `ninja build/modules/<module>.rel` in `build/tree`.

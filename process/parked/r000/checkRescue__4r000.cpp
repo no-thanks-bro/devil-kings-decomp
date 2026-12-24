@@ -4,6 +4,7 @@
    the unit's number move out and the 1 stays. The variable `play` makes the loop long enough, but its copy remains.
    Excluded: int/u8/s16/u16/bool for i, play and call; continue, nested ifs, both arms written out, == 1 / != 0, locals for unit,
    flag and cockpit, ten forms of the inline isMsgPlay (the others break r00c, r00f, r003), 5 minutes of permute.py.
+   Also excluded: MSG_BEGUN as an inline function (int, bool, the opposite test), `? 1 : 0`, `play` from the call itself (66 to 78%), `play = 0; if (..) play = 1;` (93.7%).
    Next idea: something in the body that costs instructions before loop.c and none after it (another inline for the flags or units). */
 /* With each of its three flags some friends may come, three times out of four. */
 void r000::checkRescue()

@@ -625,6 +625,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] `sll a, 1; addiu b, a, 1; sll a, 2; sll b, 2` for `tbl[no * 2]`, `tbl[no * 2 + 1]`, ours `sll 3; ori 4` -> the whole index is a `u8` (or `u16`, `s8`): `u8 idx = GameRnd() % 3 * 2;`; the `andi` goes, what it stopped stays (seqCallPlAtkVoiceChk__3cPlUi).
 - [code] a copy of a pointer in front of each inner loop (`daddu t1, t3`), used only in it, that no local gives -> an inline function takes the variable by reference, `add(u32 &adr, u32 *&file)`: the address is resolved only after the first cse (eplAlgLoad__3cPl).
 - [regs] a vector is filled in the wrong order and then copied -> `VEC v = {0.0f, ang, 0.0f, 1.0f};`: with a value that is no constant it is built aside and copied (setDamageEff__3cPl).
+- [code] `lw v1; daddu v0,v1; addiu v1,v0,N` in an `if` where ours adds directly or makes `movn` -> `time = N; time += frame;` in two statements (room_TimeEffect of r007 and r009; FAKE).
 - [flow/code] behind an `if` the game holds an address a second time (`move a2,s1`), uses the copy in the first `case` and the old register in the next one; ours has one register for all -> a loop ends in front of the `if`: the block before it stands in
   `do { ... } while (0)` (cStageSelect::move; where the loop begins matters: a call's arguments must be inside. Mark it FAKE).
 - [flow] the game tests the cases 0 to 7 one by one, ours makes a jump table -> an empty `case 99: break;` far away makes the range too wide for a table (cStageSelect::ss_w_prog_type02).

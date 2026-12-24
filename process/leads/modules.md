@@ -17,12 +17,16 @@
 - **Open: two places** that the rule does not explain: `r1_spCombo__5cPl15` + 0x57c (`cPl15` and `cEPl15` hold the same object) and `eff_move__4r00a` + 0x168.
   A free %lo follows in the same function, yet the %hi went to the first %lo of the file. `r00a` differs in nothing else: image, symbols and imports are the same, and the same
   1,076 own relocations are there; the 4 bytes are one long step more. So neither the source nor `mkrel.py`'s input is the reason, only the order. Every other compiled module is not touched by it.
-  Looked at again with the matching source of `r1_spCombo__5cPl15`: the compiler's text is ordinary (`lui $16,%hi(Voice)` in the slot of a `bne`, `%lo` in the slot of the next `jal`), the image and symbols
-  are the game's; still only the order of this one entry differs. The source is finished, what is left is the rule.
+  With the finished source of both: `lui $4,%hi(effect_sys)` in the slot of a `beq`, `%lo` two instructions behind it; `lui $3,%hi(hitEffTbl)` behind a loop. Symbols and imports are the game's, only the place of
+  this one entry differs. `cPl15` and `cEPl15` hold the same object, so there are two places, not three. No form of the source was found that would explain it.
   The rule is that of the game's assembler: the one we have (1.9.25, 0x417a10 in `Ps2EeAs.exe`) goes over the %hi twice from the first on, takes the first %lo in the *section* that has
   no %hi in front, and else the first at all; it does not look at functions, and leaves this %hi at 0x12c0 at its own %lo.
   Excluded: branches, loops, labels, delay slots, distance, registers; place in the section, number of entries, of %hi, %lo, calls or branches before it, in the file and in the function
-  (no modulus or limit fits both places and none of the 5,155 others). Next idea: another version of the assembler.
+  (no modulus or limit fits both places and none of the 5,155 others). Second study (24 December; 2,132 other pairs where such a failure would be visible), excluded too:
+  a wrong start or end of the function (`%hi` 0x4dc0 in `r1_spCombo` finds its `%lo` 0x5230 behind the open place, 0x1258 in `eff_move` one behind 0x12c0); a border of a block of memory between %hi and %lo (the same
+  pairs lie across it; blocks of 1,000 to 20,000 bytes with 0 to 120 more for each `.align`: at least 61 wrong); sums of seven counts (%hi, %lo, calls, branches, own ones, functions, `.align`; weights 0 to 2) with a
+  modulus of 8 or more, as far as the others are enough to tell it from chance; an index that slips when an earlier %hi moves across this one (both are crossed, 465 others too, and stand right).
+  In our compiler's text every %hi has a %lo with the same symbol and addend in its file. Next idea: another version of the assembler (not in `tools/compilers`).
 - A %hi/%lo pair that means the middle of another function is a table in .data with an index that does not start at 0 (r002 `&tbl[i - 5]`).
 - Solved: a %hi that the assembler puts in front of a %lo of another function lost its addend in a file with `INCLUDE_ASM` / `INCLUDE_DATA` ("imported relocations", image right).
   `tools/deadstrip.py` (`code_of`) now pairs them inside each function again.
