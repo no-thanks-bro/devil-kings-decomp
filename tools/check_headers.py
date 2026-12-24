@@ -19,7 +19,6 @@ A class with virtual functions has no other inline functions than those in the g
 """
 import argparse
 import collections
-import concurrent.futures as cf
 import csv
 import os
 import re
@@ -30,6 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import cc  # noqa: E402
 import demangle as D  # noqa: E402
+import heavy  # noqa: E402
 import image as im  # noqa: E402
 import objcmp  # noqa: E402
 
@@ -245,8 +245,8 @@ def main():
         sorted(x[:-2] for x in os.listdir(os.path.join(ROOT, 'include')) if x.endswith('.h') and x != 'include_asm.h')
     sizes(), places(''), is_virtual('')
     total, wrong = collections.Counter(), 0
-    with cf.ProcessPoolExecutor(min(16, os.cpu_count() or 4)) as ex:
-        for name, bad, todo, n in ex.map(check, names):
+    with heavy.places(500, 'check_headers.py'):
+        for name, bad, todo, n in heavy.run(check, names):
             total += n
             wrong += len(bad)
             for x in bad:

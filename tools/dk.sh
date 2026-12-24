@@ -21,6 +21,9 @@
 #    into its worktrees.
 #  - `ninja` and configure.py work in build/tree/, a copy of the source on the fast side that
 #    tools/tree.py brings up to date first; verify.sh does the same.
+#  - A container gets MEMORY and no more. Over it the kernel ends the largest program in this container, and the call says so;
+#    without a limit one call could take the memory of everything that runs in Docker. Heavy work of all checkouts
+#    together is kept in bounds by tools/heavy.py.
 #  - stdin is closed unless -i is given, and every command has a time limit, so that a
 #    command that waits for input can never hang.
 #
@@ -32,7 +35,8 @@ export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
 
 PREFIX="${DK_PREFIX:-devilkings}"
 IMAGE="$PREFIX-decomp-toolchain:latest"
-SETUP=2                 # raise it when start() changes in a way that existing containers need
+SETUP=3                 # raise it when start() changes in a way that existing containers need
+MEMORY=3g               # raise SETUP with it
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 common="$(cd "$ROOT" && cd "$(git rev-parse --git-common-dir)" && pwd -P)"
 MAIN="$(dirname "$common")"
@@ -50,13 +54,13 @@ ninja)      set -- python3 /work/tools/tree.py "$@" ;;      # the build works on
             echo "container $NAME removed"; exit 0 ;;
 --versions) set -- cat /opt/toolchain-versions.txt ;;
 -i)         shift; STDIN=(-i) ;;
--h|--help|"") sed -n '2,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+-h|--help|"") sed -n '2,32p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
 esac
 
 make() {          # a container that does not run yet: make NAME
     docker image inspect "$IMAGE" >/dev/null 2>&1 || { echo "dk.sh: no image - run: tools/dk.sh --build" >&2; exit 1; }
     mkdir -p "$MAIN/disc" "$MAIN/tools/compilers" "$ROOT/asm" "$ROOT/build"
-    local args=(--init --name "$1" --label "devilkings.setup=$SETUP" --cpu-shares=256 -w /work -v "$(host "$ROOT"):/work"
+    local args=(--init --name "$1" --label "devilkings.setup=$SETUP" --cpu-shares=256 --memory "$MEMORY" --memory-swap "$MEMORY" -w /work -v "$(host "$ROOT"):/work"
                 -v "$NAME-asm:/work/asm" -v "$NAME-build:/work/build" -v "$PREFIX-cache:/cache")
     if [ "$ID" != main ]; then
         mkdir -p "$ROOT/disc" "$ROOT/tools/compilers"
@@ -111,4 +115,9 @@ esac
 WD=/work
 cwd="$(pwd -P)"
 case "$cwd/" in "$ROOT"/*) [ "${cwd#"$ROOT"/.lanes}" = "$cwd" ] && WD="/work${cwd#"$ROOT"}" ;; esac
-exec docker exec ${STDIN[@]+"${STDIN[@]}"} -w "$WD" "$NAME" timeout -k 5 "${DK_TIMEOUT:-900}" "$@"
+rc=0
+docker exec ${STDIN[@]+"${STDIN[@]}"} -e DK_NAME="$NAME" -w "$WD" "$NAME" timeout -k 5 "${DK_TIMEOUT:-900}" "$@" || rc=$?
+[ $rc -ne 124 ] || echo "dk.sh: stopped after ${DK_TIMEOUT:-900} seconds (DK_TIMEOUT)" >&2
+[ $rc -eq 0 ] || docker exec "$NAME" sh -c 'n="$(sed -n "s/^oom_kill //p" /sys/fs/cgroup/memory.events)"; [ "${n:-0}" = "$(cat /tmp/.oom_kill 2>/dev/null || echo 0)" ] ||
+    { echo "$n" > /tmp/.oom_kill; echo "dk.sh: OUT OF MEMORY: a program was ended because the container $1 reached its limit of $2; give it less work at once" >&2; }' - "$NAME" "$MEMORY" || true
+exit $rc

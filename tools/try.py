@@ -37,6 +37,7 @@ STALLED. Exit code: 0 all match, 1 something does not, 2 it does not compile.
 """
 import argparse
 import concurrent.futures as cf
+import contextlib
 import hashlib
 import importlib
 import json
@@ -55,12 +56,18 @@ import store  # noqa: E402
 
 LOG = os.environ.get("TRY_LOG") or os.path.join(ROOT, "build", "attempts.jsonl")
 STALL = 4
+JOBS = min(8, os.cpu_count() or 1)
 SKIP = "-DSKIP_ASM"         # include_asm.h: INCLUDE_ASM leaves nothing at all in the object
 
 
 def nearest():
     """tools/nearest.py; not a plain import, because it has no part in a result (store.scripts() counts the imports)."""
     return importlib.import_module("nearest")
+
+
+def room(n):
+    """Places for n versions (tools/heavy.py); a few need none. Not a plain import, for the same reason."""
+    return importlib.import_module("heavy").places(500, "try.py --variants") if n > 8 else contextlib.nullcontext()
 
 
 # ------------------------------------------------------------------ functions in source text
@@ -522,7 +529,7 @@ def run_variants(a, image):
                 return v[0], str(e)
     auto = next(iter(unit.get("images") or [image])) == image
     original(image, auto)
-    with cf.ThreadPoolExecutor(a.jobs) as ex:
+    with room(len(vs)), cf.ThreadPoolExecutor(max(1, min(JOBS, a.jobs))) as ex:
         got = list(ex.map(one, vs))
     good = [(n, e[1][0], e[0]) for n, e in got if not isinstance(e, str) and e[1]]
     good.sort(key=lambda x: (-x[1].match, -x[1].score))         # stable: the first written wins a tie
@@ -575,7 +582,7 @@ def main():
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--no-log", action="store_true")
     ap.add_argument("--top", type=int, default=12, help="variants listed (default 12)")
-    ap.add_argument("-j", "--jobs", type=int, default=min(8, os.cpu_count() or 1))
+    ap.add_argument("-j", "--jobs", type=int, default=JOBS, help="compiles at a time, at most %d" % JOBS)
     a = ap.parse_args(cc.glue(sys.argv[1:]))
     a.func = [x for group in a.func for x in group]
     if not (a.src or a.variants) or not (a.func or a.all):

@@ -33,6 +33,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import cc  # noqa: E402
 import cppscan  # noqa: E402
 import demangle as dm  # noqa: E402
+import heavy  # noqa: E402
 import image as im  # noqa: E402
 import nearest  # noqa: E402
 import objcmp  # noqa: E402
@@ -182,6 +183,8 @@ def probe(head, exprs, how):
 def offsets(cls, head, how):
     """{member: (offset, size)}"""
     ms = data_members(cls)
+    if ms and not probe(head, ['sizeof(%s)' % cls], how):  # not declared here: one compile, not two for each member
+        return {}
     got = probe(head, [e % (cls, m) for m in ms for e in ('&((%s *)0)->%s', 'sizeof(((%s *)0)->%s)')], how)
     a, b = '&((%s *)0)->%s', 'sizeof(((%s *)0)->%s)'
     return {m: (got[a % (cls, m)], got[b % (cls, m)]) for m in ms if a % (cls, m) in got and b % (cls, m) in got}
@@ -496,7 +499,7 @@ def main(argv):
             full = include(full, [header_of(c) for c in own])
             for t in candidates(s[3], of(s[1].image), s[1], of(b.image), b, s[2], full, how):
                 jobs.append((r, near(s), (place(full, name, b.name, t), base, t, b, how)))
-        with cf.ThreadPoolExecutor(a.j) as ex:
+        with heavy.places(500, 'sisters.py'), cf.ThreadPoolExecutor(max(1, min(8, a.j))) as ex:
             for (r, like, job), got in zip(jobs, ex.map(attempt, [j[2] for j in jobs])):
                 old = best.get(r)
                 if not old or (got[1], got[0]) > (old[0][1], old[0][0]):

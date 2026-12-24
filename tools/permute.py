@@ -3,7 +3,7 @@
 
     tools/dk.sh python3 tools/permute.py src/x.cpp -f FUNC                       the function as it stands in the file
     tools/dk.sh python3 tools/permute.py src/x.cpp -f FUNC --from scratch/f.cpp  a version from another file
-    options: --minutes N (10)  -j N (8, at most 10)  --image X  --seed N  --steps move,width,...
+    options: --minutes N (10)  -j N (8, at most 8)  --image X  --seed N  --steps move,width,...
              --odd         also steps that no programmer would take (empty tests, do while (0), x = x)
              -o F          the best version goes there; the others with the same result to F.1, F.2, ...
              --print       only write the function as the tool reads it, and its score
@@ -37,6 +37,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import cc  # noqa: E402
 import cppforms as F  # noqa: E402
+import heavy  # noqa: E402
 import objcmp  # noqa: E402
 import ps2as  # noqa: E402
 import store  # noqa: E402
@@ -262,6 +263,7 @@ def init(bench, ctx, seen, keep):
     global _B, _SEEN, _KEEP
     _B, _SEEN, _KEEP = bench, seen, keep
     os.nice(5)
+    heavy.child()
     bench.ctx = ctx
     sys.stderr = open(os.devnull, "w")
 
@@ -322,6 +324,20 @@ def rate_texts(ts):
 
 
 # ------------------------------------------------------------------ the search
+def wait(pool, r):
+    """The result r of a pool. A pool puts a new worker in the place of a killed one, and its result never comes: an error."""
+    while not r.ready():
+        r.wait(0.5)
+        alive(pool)
+    return r.get()
+
+
+def alive(pool):
+    now = [p.pid for p in pool._pool]
+    if now != pool.__dict__.setdefault("first_workers", now):
+        sys.exit("permute.py: a worker process was killed (no memory left for this container?)")
+
+
 def reduce(pool, first, best, goal):
     """best without the changes that bring nothing"""
     a = first.split("\n")
@@ -336,7 +352,7 @@ def reduce(pool, first, best, goal):
                 tries.append(cur[:j1] + a[i1:i2] + cur[j2:l1] + a[k1:k2] + cur[l2:])
         tries = tries[:400]
         texts = ["\n".join(t) for t in tries]
-        got = [r for part in pool.map(rate_texts, [texts[k:k + BATCH] for k in range(0, len(texts), BATCH)], 1) for r in part]
+        got = [r for part in wait(pool, pool.map_async(rate_texts, [texts[k:k + BATCH] for k in range(0, len(texts), BATCH)], 1)) for r in part]
         good = [t for t, g in zip(tries, got) if g and g[:2] <= goal[:2]]
         if not good:
             return "\n".join(cur)
@@ -348,14 +364,15 @@ def search(bench, ctx, f, a, names):
     seen = mp.Manager().dict()
     keep = mp.Value("d", 1e9)
     rnd = random.Random(a.seed)
-    with mp.Pool(a.jobs, init, (bench, ctx, seen, keep)) as pool:
-        r0 = pool.apply(rate_texts, ([first],))[0]
+    with heavy.places(500, "permute.py"), mp.Pool(a.jobs, init, (bench, ctx, seen, keep)) as pool:
+        alive(pool)
+        r0 = wait(pool, pool.apply_async(rate_texts, ([first],)))[0]
         if r0 is None:
             sys.exit("permute.py: the function does not compile: %s" % bench.why)
         if a.test:
             for _ in range(200):
                 g = F.change(f, rnd, a.test, names)
-                r = g and pool.apply(rate_texts, ([g.text()],))[0]
+                r = g and wait(pool, pool.apply_async(rate_texts, ([g.text()],)))[0]
                 if r and r[0]:
                     f, r0 = g, r
                     break
@@ -378,6 +395,7 @@ def search(bench, ctx, f, a, names):
                 todo.append(pool.apply_async(job, ((g, rnd.random(), names),)))
             done = [x for x in todo if x.ready()]
             if not done:
+                alive(pool)
                 time.sleep(0.02)
                 continue
             todo = [x for x in todo if not x.ready() or x not in done]
@@ -403,7 +421,7 @@ def search(bench, ctx, f, a, names):
                 have = {s[1] for s in state}
                 twins = {k: v for k, v in twins.items() if k in have}
         for x in todo:
-            x.wait()
+            wait(pool, x)
         print("%d versions in %.0f s, %d did not compile, %d with different code" % (
             n, time.time() - t0, bad, sum(1 for v in seen.values() if v)))
         out = []
@@ -443,7 +461,7 @@ def main():
         return 0
     if not a.src or not a.func:
         ap.error("SRC and -f FUNC are needed")
-    a.jobs = max(1, min(10, a.jobs))
+    a.jobs = max(1, min(8, a.jobs))
     names = a.steps.split(",") if a.steps else list(F.STEPS) + (list(F.ODD) if a.odd else [])
     if set(names) - set(F.STEPS) - set(F.ODD):
         ap.error("no step %s (--list)" % " ".join(set(names) - set(F.STEPS) - set(F.ODD)))

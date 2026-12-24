@@ -54,6 +54,9 @@ take() {   # one landing at a time goes to main
         sleep 1
     done; HELD=1; owner $$ > "$LOCK/pid"
 }
+usage() { sed -n '2,/^set -u/p' "$LAND_COPY" | sed '$d; s/^# \{0,1\}//'; no "$1"; }
+case "${1:-}" in --main) case "${2:-}" in -*) usage "a message does not begin with '-'" ;; esac ;;
+--sync) ;; -*) usage "this was only the description: a message does not begin with '-'" ;; esac
 CREDIT="$(head -1 process/coauthor.txt 2>/dev/null || true)"
 msgargs() { ARGS=(-m "$1"); [ -n "$CREDIT" ] && ARGS+=(-m "$CREDIT"); return 0; }
 
@@ -131,7 +134,7 @@ undone() {
 INSIDE='set -e; mkdir -p build/land; cd build/land; exec 9>/tmp/land.lock; flock 9
 find . -mindepth 1 -maxdepth 1 ! -name build ! -name asm -exec rm -rf {} +
 tar xf -; mkdir -p build asm; ln -s /work/disc disc; ln -s /work/tools/compilers tools/compilers
-exec python3 tools/tree.py bash tools/verify.sh --inside'
+exec python3 tools/heavy.py 700 python3 tools/tree.py bash tools/verify.sh --inside'
 check() {
     out="$(git -c core.autocrlf=false archive --format=tar "$1" | DK_TIMEOUT=1800 tools/dk.sh -i sh -c "$INSIDE" 2>&1)"; local rc=$?
     echo "$out" | tail -25 | cut -c1-1500
