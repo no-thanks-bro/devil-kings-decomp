@@ -26,8 +26,7 @@ public:
         rno2 = 0;
     }
 
-    f32 field_0xb80;      /* 0xB80 */
-    u8 field_0xb84[0x1C]; /* 0xB84 */
+    f32 attackPlPartsNo[8]; /* 0xB80: r0_ATK1: the part of the player that strikes in place of the weapon */
     /* size 0xBA0 */
 };
 

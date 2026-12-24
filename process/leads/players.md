@@ -43,12 +43,12 @@ Pattern, complete with data: `src/modules/cPl00.cpp`, `cPlWep0000.cpp`, `cEPl00.
 
 cPlWep1600 is the weapon of 16 to 20: one file for ten modules.
 
-**Done: 00, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change).
+**Done: 00, 02, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change).
 01 but for two functions (`process/leads/cPl01.md`).
 **Player 08**: cPlWep0800, cPlWep0806, cEPl08 and the data of cPl08 match. Open in `src/modules/cPl08.cpp`: nine functions, all written, 91% to 99.7%, in `process/parked/cPl08/`
 (each head says what is stuck and what to try). Order: `r1_Attack_ryuha1`, `r1_hAttackJump` (order of a few stores), `r1_lAttackBack` then `r1_lAttack` (one place, the same in both),
 `r1_l2Attack` then `r1_Attack_ryuha2` (copy of the matrix), `r1_lAttackJump`, `r1_Attack_ryuha5`, `plCk`. `bareHand` (0x16F3): it fights without the hammer for a while.
-**Done: 00, 05, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change).
+**Done: 00, 02, 05, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change).
 A second pattern: `cPl16.cpp` (attacks by the number of the motion, a table of frames in the function), `cPlWep1600.cpp` (one weapon for several players:
 tables of places on the stack, trails by player), `cEPl16.cpp` (the short form; it needs `cIdDrawManager.h` and `cScroll.h`).
 
@@ -131,14 +131,13 @@ What helped here, for other players:
 - A key test `sltu v0,zero,v0` is `if (padBit & X) return 1; return 0;`, not `!= 0`.
 - `r1_l2AttackBack` is only `pl_to_normal();`. The number 0x7FC (`dmComboTimer`) and 0x7FE (`tameSeTime`) count the effects of its bow here.
 
-## cPl02 (part P7: 24 of 30 functions, cEPl02 complete; open: 6 of cPl02, 6 of cPlWep0200, then the data)
+## cPl02 (done, with cPlWep0200 and cEPl02)
 
-- Parked with percent and next idea in `process/parked/cPl02/`: `Initialize`, `r1_Attack_ryuha2`, `r1_Attack_ryuha4`, `plCk`, `l2attack_HitSet`, `plEquip_Shingen`. All six are complete drafts; two to four forms tried, `permute.py` not yet.
-- Not begun, `cPlWep0200`: `Initialize`, `attackPosScale`, `plWepCk`, `attack`, `r0_ATK0`, `r0_ATK1`. Read from the code:
-  `r0_ATK0` = the second loop of `attack__10cPlWep0000` with `getPartsPtr(attackPartsNo[i])` and `get_oldWMat`; `r0_ATK1` the same with a part of the player, `parentPl->getPartsPtr((int)x[i])`, where x is the `f32` at 0xB80
-  (an array; `attackPosScale` writes 17.0 = the right foot into it in style 3, steps 2 and 3). `attack`: style 3 by the step, 0 and 1 `r0_ATK0`, 2 and 3 `r0_ATK1` only for `wepNo == 0`; else `r0_ATK0`.
-  `attackPosScale` with style 2, step 2 writes -20 into x of the second place in both rows, also in the first one (the game's slip): that row is written out, not `setAttackTbl`.
-- Order: the weapon, then the six parked ones, then both modules identical. In these two files nothing uses `TOBI_ATTACK_DATA`.
+- What solved the last ones, for the other players: `x % 4 == 0` for a signed timer, `x % 2 == 0` for a `u8` one beside another test (`& 3` joins the two into one `ld`); `a = b = 1;`; a random number for `playVoice` in a local first;
+  `get_WepKind() == 3 || get_WepKind() == 4` (the getter keeps two compares; the member gives one range test); two `case`s with the same body written out twice (`beq` for each number).
+- `Initialize`: a constant used last is stored first. The order of the last use of each number in the original gives the order of the groups of `attackKind` (here 17, JUMP_L, JUMP_H, styles, SP).
+- `atkParam`: 0.08 and 0.04 one bit above = `0.8f * 0.1f`, `0.4f * 0.1f`; 0.9 = `9.0f * 0.1f`.
+- A weapon that also strikes with a part of the player: `attackPlPartsNo` (f32!) and `r0_ATK1` of cPlWep0200; cPl04's weapons have near-copies of `r0_ATK0` (99%).
 - `r1_l2AttackBack` of 01 and 15, `r1_hAttackJump` with water at frame 5: copy from here.
 - A number of a motion over 127 (`200 + attackStep * 2`): through a local `u32` (`addiu 0xC8`), else ours has `-0x38`. `(x & 1) == 0`, not `!(x & 1)`, for the timers of effects.
   Two `case`s with `seq`: one `u32 seq;` at the top of the function when both lie at one place of the stack.
