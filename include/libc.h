@@ -21,6 +21,11 @@ char* strcpy(char* to, const char* from);
 char* strcat(char* to, const char* from);
 char* strrchr(const char* s, int c);
 
+f32 sinf(f32 angle);
+f32 cosf(f32 angle);
+f32 asinf(f32 s);
+f32 acosf(f32 c);
+f32 sqrtf(f32 value);
 f32 powf(f32 base, f32 exponent);
 int abs(int value);
 

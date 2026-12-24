@@ -9,6 +9,8 @@ typedef f32 VEC[4] __attribute__((aligned(16)));
 /* Four of them: a matrix, the place in the last row. */
 typedef f32 MTX[4][4] __attribute__((aligned(16)));
 
+#define PI 3.1415927f
+
 /* The same with whole numbers. */
 typedef int IVEC[4] __attribute__((aligned(16)));
 
@@ -27,6 +29,9 @@ typedef int IVEC[4] __attribute__((aligned(16)));
 extern "C" {
 void sceVu0AddVector(f32 *out, f32 *a, f32 *b);
 void sceVu0ApplyMatrix(f32 *out, f32 *m, f32 *v);
+void sceVu0InterVector(f32 *out, f32 *a, f32 *b, f32 rate); /* a * rate + b * (1 - rate) */
+void sceVu0ScaleVectorXYZ(f32 *out, f32 *v, f32 scale);
+void sceVu0ScaleVector(f32 *out, f32 *v, f32 scale);
 void sceVu0DivVector(f32 *out, f32 *v, f32 div);
 void sceVu0DivVectorXYZ(f32 *out, f32 *v, f32 div);
 void sceVu0ScaleVector(f32 *out, f32 *v, f32 scale);
@@ -37,6 +42,8 @@ void sceVu0SubVector(f32 *out, f32 *a, f32 *b);
 void sceVu0OuterProduct(f32 *out, f32 *a, f32 *b);
 f32 sceVu0InnerProduct(f32 *a, f32 *b);
 void sceVu0InversMatrix(f32 (*out)[4], f32 (*m)[4]);
+void sceVu0TransposeMatrix(f32 (*out)[4], f32 (*m)[4]);
+void sceVu0TransMatrix(f32 (*out)[4], f32 (*m)[4], f32 *trans);
 void sceVu0FTOI0Vector(int *out, f32 *v);
 void sceVu0FTOI4Vector(int *out, f32 *v);
 void sceVu0UnitMatrix(f32 (*out)[4]);
