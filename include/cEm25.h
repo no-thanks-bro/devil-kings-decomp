@@ -13,7 +13,7 @@ public:
     virtual void Dm_ck();
     virtual void em_kage_set();
     virtual void em_kage_del();
-    inline cEm25(); /* inline, not written yet */
+    cEm25() {}
     virtual ~cEm25() {}
     inline virtual void em_Yarare_set(); /* inline, not written yet, return type ? */
     /* size 0x870 */

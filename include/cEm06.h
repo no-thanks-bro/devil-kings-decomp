@@ -35,7 +35,7 @@ public:
     void em06_SpecialMove();
     void em06_r1_move_jump_up();
     void em06_r1_move_jump_ground();
-    inline cEm06(); /* inline, not written yet */
+    cEm06() {}
     virtual ~cEm06() {}
 
     int field_0x880;     /* 0x880 */

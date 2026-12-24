@@ -17,7 +17,7 @@ public:
     void em02_r1_move_target();
     void em02_r1_move_go_home();
     virtual void em_Tobi_Shot();
-    inline cEm02(); /* inline, not written yet */
+    cEm02() {}
     virtual ~cEm02() {}
 
     u8 field_0x8a0;      /* 0x8A0 */

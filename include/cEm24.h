@@ -30,7 +30,7 @@ public:
     virtual void Search_Target();
     virtual void hit_mark_eff_call();
     virtual void em_base_seq_move(u32); /* return type ? */
-    inline cEm24(); /* inline, not written yet */
+    cEm24() {}
     virtual ~cEm24() {}
 
     int field_0x870;     /* 0x870 */

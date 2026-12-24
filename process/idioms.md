@@ -19,6 +19,9 @@ Entries that this game proves go under "Devil Kings".
   `getPartsPtr(0)` instead of `child`: its loop vanishes, but the mark of the loop stays (em_kage_del, em_base_seq_move, Main of cEmBase)
 - [regs] stack places of values kept by `gcse` in another order: place of `register r & number c` = `(13266 + r + c) mod size`; the size was turned by small getters (`getWep00Ptr()`, one instruction each) (em_base_seq_move)
 - [code] `addiu -0x21; and` where `flag &= ~0x20` gives `lui; ori; and` -> the word is an `int`, not a `u32` (_Motion::flag)
+- [regs/code] a small constant is stored from a register that an earlier `x = 1;` set (`sb s3`), the game loads it anew (`li v1,1; sb v1`), or the other way round -> anew = a setter
+  with a `u8` / `s8` parameter (`em->setEmType(1)`), shared = a plain assignment (CreateEm__7cEmCtrl5eEmIdUc)
+- [order] stores of an inline constructor in another order in one of its places only -> the order of its statements: compare all places, each one excludes some orders (cEnemy(), in CreateEm)
 - [flow] a test of a member that was tested just before is not skipped (the jump goes to the second `lbu`) -> the second test is in an inline function with a `u8` parameter (Main__7cEmBase)
 - [flow] the arms of a `switch` that all call the same function: ours joins them far up, the game sets up all arguments in each -> `getPartsPtr(0)` for `child` in the arguments (em_atk_eff_call__7cEmBase)
 - [code] a member is loaded once for several uses, ours loads it anew after each store -> a local for these uses, but the last one through the member if the game loads it again there (em_base_initialize)

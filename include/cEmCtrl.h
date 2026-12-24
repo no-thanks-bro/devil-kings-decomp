@@ -372,15 +372,37 @@ extern cEmCtrl EmCtrl;
 /* A weapon of a character. */
 struct PL_WEP_DATA
 {
-    u8 field_0x00[0x14];
+    u32 field_0x00;
+    u32 mdbNo;   /* 0x04: the numbers of its files, FILE_NONE = it has none */
+    u32 t32No;   /* 0x08 */
+    u32 pkmNo;   /* 0x0C */
+    u32 pksNo;   /* 0x10 */
     u32 dllFile; /* 0x14: its module, FILE_NONE = in that of the character */
+};
+
+/* The motions of a soldier. */
+struct EM_MOTION_DATA
+{
+    u32 pkmNo; /* 0x00 */
+    u32 pksNo; /* 0x04 */
+};
+
+/* The files of one of the characters that the player can be. */
+struct PLAYER_FIX_DATA
+{
+    u32 mdbNo; /* 0x00 */
+    u32 t32No; /* 0x04 */
+    u32 pkmNo; /* 0x08 */
+    u32 pksNo; /* 0x0C */
+    u32 field_0x10;
 };
 
 /* The files of one character. */
 struct EM_LOAD_DATA
 {
-    u32 mdbNo; /* 0x00: its model */
-    u8 field_0x04[0x8];
+    u32 mdbNo;      /* 0x00: its model */
+    u32 t32No;      /* 0x04 */
+    u32 motionKind; /* 0x08: its place in Em_motion_data_tbl */
 };
 
 /* The soldiers of a group. */
@@ -421,8 +443,11 @@ extern u8 Pl19_wep_data_tbl[0x18]; /* 0x2AA218 ? */
 extern u8 Pl20_wep_data_tbl[0x18]; /* 0x2AA230 ? */
 extern PL_WEP_DATA *Pl_wep_data_tbl[22]; /* 0x2AA248: the weapons of each character */
 extern u8 EmPlWepSlctTbl[0x190]; /* 0x2AA2A0 ? */
-extern int EmPlRyuhaSelTbl[26][2]; /* 0x2AA430: the skills of each character that is not the player */
-extern EM_LOAD_DATA Em_load_data_tbl[14][42]; /* 0x2AA500 ? */
+extern int EmPlRyuhaSelTbl[22][2]; /* 0x2AA430: the skills of each character that is not the player */
+extern EM_MOTION_DATA Em_motion_data_tbl[4]; /* 0x2AA4E0 */
+extern EM_LOAD_DATA Em_load_data_tbl[14][42]; /* 0x2AA500: the soldiers of each army */
+extern PLAYER_FIX_DATA PlayerFixData[22];   /* 0x2AD1A8: the player */
+extern PLAYER_FIX_DATA EmPlayerFixData[22]; /* 0x2AD360: the same characters as enemies and friends */
 extern u8 Fever_damage_rate_tbl[0x30]; /* 0x2AC090 ? */
 extern EM_WEP_TBL EmWepTbl[4]; /* 0x2AC0C0 */
 extern f32 em_alpha_add_dist[36]; /* 0x2AC0C8: by cRoom::scrNo */

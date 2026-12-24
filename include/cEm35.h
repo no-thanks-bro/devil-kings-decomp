@@ -43,7 +43,7 @@ public:
     void em35_r1_move_run_start();
     virtual void em_base_seq_move(u32);
     void setHitSe();
-    inline cEm35(); /* inline, not written yet */
+    cEm35() : field_0x874(NULL) {}
     virtual ~cEm35() {}
 
     int dispOff;         /* 0x870: GUESS: its rider was taken out of the picture; nothing reads it */

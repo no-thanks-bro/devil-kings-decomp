@@ -31,7 +31,7 @@ public:
     void Voice_call_jaku();
     void Voice_call_kyou();
     void Voice_call_dash_atk();
-    inline cEm08(); /* inline, not written yet */
+    cEm08() {}
     virtual ~cEm08() {}
 
     u8 field_0x870[0x10]; /* 0x870 */

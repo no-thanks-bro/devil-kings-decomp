@@ -69,7 +69,7 @@ public:
     int Pl01_l2atk_move();
     int Pl01_l2atk_wall_sub(f32 *);
     void Pl01_l2atk_grd_sub();
-    inline cTobiBase(); /* inline, not written yet */
+    cTobiBase() { workType = -1; }
     virtual ~cTobiBase() {}
     virtual void r0_init() {}
     virtual void r0_move() {}

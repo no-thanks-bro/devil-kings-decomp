@@ -16,7 +16,7 @@ public:
     void EmWep_MoveAng(); /* return type ? */
     void emWepR0_die();
     void set_Blink();
-    inline cEmWep010(); /* inline, not written yet */
+    cEmWep010() {}
     virtual ~cEmWep010() {}
 
     cEnemy *field_0x6d0; /* 0x6D0 ? */

@@ -19,8 +19,8 @@ public:
     virtual void em16_r1_move_ukagai_r(); /* return type ? */
     virtual void em16_r1_move_tate_hakai(); /* return type ? */
     virtual void em16_r1_move_guard(); /* return type ? */
-    virtual void Guard_ck(); /* return type ? */
-    inline cEm16(); /* inline, not written yet */
+    virtual int Guard_ck();
+    cEm16() {}
     virtual ~cEm16() {}
 
     f32 field_0x890;     /* 0x890 ? */

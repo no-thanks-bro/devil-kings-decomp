@@ -126,6 +126,7 @@ enum eEmId
 enum EM_FLAG
 {
     EMFLG_PL = 0x3,                /* the player (one bit for each of two) */
+    EMFLG_1P = 0x1,                /* GUESS */
     EMFLG_2P = 0x2,                /* GUESS */
     EMFLG_FRIEND = 0x4,            /* on the player's side, the player too */
     EMFLG_ENEMY = 0x8,
@@ -159,7 +160,10 @@ enum EM_TYPE
     EM_TYPE_21 = 21,
     EM_TYPE_22 = 22,
     EM_TYPE_26 = 26,
-    EM_TYPE_24 = 24 /* GUESS: so large that an effect goes to the part that was hit */
+    EM_TYPE_24 = 24, /* GUESS: so large that an effect goes to the part that was hit */
+    EM_TYPE_UMA = 35,   /* the horses */
+    EM_TYPE_EMPL = 36,  /* characters that the player can be too, and their weapons */
+    EM_TYPE_PL = 42     /* the player and his weapons */
 };
 
 /* cEnemy::attrEff: ATK_CK_WORK::ATK_ATTR of the fire, ice... that is on it, ATK_ATTR_NONE = nothing */
@@ -220,10 +224,10 @@ public:
     }
     cEnemy()
     {
-        workType = -1;
-        ckId = 0xFFF1;
         workId = 0;
         yarareNum = 0;
+        workType = -1;
+        ckId = 0xFFF1;
     }
     virtual ~cEnemy() {}
     virtual void evtReturn() {}

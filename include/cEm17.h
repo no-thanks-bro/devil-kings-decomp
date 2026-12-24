@@ -45,7 +45,7 @@ public:
     void em22_r1_move_atk_2();
     void em22_set_Dokugiri();
     void em22_r1_move_atk_wait();
-    inline cEm17(); /* inline, not written yet */
+    cEm17() { setWorkType(0); }
     virtual ~cEm17() {}
 
     int field_0x8c0;     /* 0x8C0 */

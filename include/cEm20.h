@@ -47,7 +47,7 @@ public:
     void Em18_r1_move_atk_wait_em18();
     void check_Seq_Original_em18(u32, u32);
     void em_Tobi_Shot_em18();
-    inline cEm20(); /* inline, not written yet */
+    cEm20() {}
     virtual ~cEm20() {}
 
     u8 field_0x8b0[0x4]; /* 0x8B0 */

@@ -10,7 +10,7 @@ public:
     virtual void move();
     void emWepR0_move();
     void emWepR0_die();
-    inline cEmWep011(); /* inline, not written yet */
+    cEmWep011() {}
     virtual ~cEmWep011() {}
     /* size 0x6D0 */
 };

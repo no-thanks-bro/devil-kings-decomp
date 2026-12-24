@@ -13,7 +13,7 @@ public:
     void emWepR1_move();
     void emWepR1_piyo();
     void emWepR0_die();
-    inline cEmWep015(); /* inline, not written yet */
+    cEmWep015() {}
     virtual ~cEmWep015() {}
     /* size 0x6D0 */
 };

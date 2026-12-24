@@ -18,7 +18,7 @@ public:
     virtual void Main();
     virtual void Release();
     void atk_req(ATK_CK_WORK &, f32, f32);
-    inline cEmWep(); /* inline, not written yet */
+    cEmWep() : oyaPtr(NULL) {}
     virtual ~cEmWep() {}
     virtual void Dm_ck() {}
     virtual void sp_init() {}

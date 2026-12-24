@@ -11,7 +11,7 @@ public:
     virtual void move();
     void emWepR0_move();
     void emWepR0_die();
-    inline cEmWep000(); /* inline, not written yet */
+    cEmWep000() { setWorkType(2); }
     virtual ~cEmWep000() {}
     inline virtual void sp_init(); /* inline, not written yet */
 

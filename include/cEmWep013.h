@@ -16,7 +16,7 @@ public:
     void WingMove_Hou();
     void WingMove_Ake();
     void HataMove_Mae();
-    inline cEmWep013(); /* inline, not written yet */
+    cEmWep013() {}
     virtual ~cEmWep013() {}
     f32 get_WingAccl() { return wingAccl; }
     f32 get_WingPlus() { return wingPlus; }

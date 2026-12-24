@@ -4,6 +4,96 @@
 #include "cCamera.h"
 #include "cComboRewardCtrl.h"
 #include "cEm35.h"
+#include "cEPl00.h"
+#include "cEPl01.h"
+#include "cEPl02.h"
+#include "cEPl03.h"
+#include "cEPl04.h"
+#include "cEPl05.h"
+#include "cEPl06.h"
+#include "cEPl07.h"
+#include "cEPl08.h"
+#include "cEPl09.h"
+#include "cEPl10.h"
+#include "cEPl11.h"
+#include "cEPl12.h"
+#include "cEPl13.h"
+#include "cEPl14.h"
+#include "cEPl15.h"
+#include "cEPl16.h"
+#include "cEPl17.h"
+#include "cEPl18.h"
+#include "cEPl19.h"
+#include "cEPl20.h"
+#include "cEm17.h"
+#include "cEm24.h"
+#include "cEm25.h"
+#include "cEm26.h"
+#include "cEmWep000.h"
+#include "cEmWep003.h"
+#include "cEmWep007.h"
+#include "cEmWep010.h"
+#include "cEmWep011.h"
+#include "cEmWep013.h"
+#include "cEmWep015.h"
+#include "cPl00.h"
+#include "cPl01.h"
+#include "cPl02.h"
+#include "cPl03.h"
+#include "cPl04.h"
+#include "cPl05.h"
+#include "cPl06.h"
+#include "cPl07.h"
+#include "cPl08.h"
+#include "cPl09.h"
+#include "cPl10.h"
+#include "cPl11.h"
+#include "cPl12.h"
+#include "cPl13.h"
+#include "cPl14.h"
+#include "cPl15.h"
+#include "cPl16.h"
+#include "cPl17.h"
+#include "cPl18.h"
+#include "cPl19.h"
+#include "cPl20.h"
+#include "cPlWep0000.h"
+#include "cPlWep0100.h"
+#include "cPlWep0105.h"
+#include "cPlWep0200.h"
+#include "cPlWep0300.h"
+#include "cPlWep0301.h"
+#include "cPlWep0307.h"
+#include "cPlWep0310.h"
+#include "cPlWep0311.h"
+#include "cPlWep0312.h"
+#include "cPlWep0400.h"
+#include "cPlWep0405.h"
+#include "cPlWep0406.h"
+#include "cPlWep0500.h"
+#include "cPlWep0600.h"
+#include "cPlWep0601.h"
+#include "cPlWep0602.h"
+#include "cPlWep0700.h"
+#include "cPlWep0800.h"
+#include "cPlWep0806.h"
+#include "cPlWep0900.h"
+#include "cPlWep0905.h"
+#include "cPlWep0907.h"
+#include "cPlWep1000.h"
+#include "cPlWep1005.h"
+#include "cPlWep1100.h"
+#include "cPlWep1107.h"
+#include "cPlWep1200.h"
+#include "cPlWep1300.h"
+#include "cPlWep1400.h"
+#include "cPlWep1401.h"
+#include "cPlWep1402.h"
+#include "cPlWep1500.h"
+#include "cPlWep1505.h"
+#include "cPlWep1507.h"
+#include "cPlWep1600.h"
+#include "cTobiBase.h"
 #include "cEmBase.h"
 #include "cEmGroupInfo.h"
 #include "cEmWep.h"
@@ -834,7 +924,1713 @@ int cEmCtrl::getPlIdFromWepId(eEmId id)
     return 0;
 }
 
-INCLUDE_ASM(CreateEm__7cEmCtrl5eEmIdUc);
+/* Makes a character, a soldier, a horse, a weapon or what is thrown, and gives it the numbers of its files.
+   emPl: 1 = a weapon of a character that is not the player. */
+cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
+{
+    enum /* where the numbers of its files come from */
+    {
+        LOAD_PL,
+        LOAD_PL_WEP,
+        LOAD_EM_PL,
+        LOAD_ZAKO = 4,
+        LOAD_5, /* GUESS: nothing to do; no case sets it */
+        LOAD_NONE
+    };
+    cEnemy *em = NULL;
+    int load = LOAD_NONE;
+    cMemory::HEAP_KIND wepHeap;
+    u32 wepEmflg;
+    u8 wepEmType;
+
+    if (emPl == 1) {
+        wepHeap = cMemory::HEAP_7;
+        wepEmflg = EMFLG_EMPL_2;
+        wepEmType = EM_TYPE_EMPL;
+    } else {
+        wepHeap = cMemory::HEAP_6;
+        wepEmflg = EMFLG_2P;
+        wepEmType = EM_TYPE_PL;
+    }
+    switch (id) {
+    /* the 22 characters as the player */
+    case 0:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2527) cPl00;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 1:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2536) cPl01;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 2:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2544) cPl02;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 3:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2552) cPl03;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 4:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2560) cPl04;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 5:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2568) cPl05;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 6:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2576) cPl06;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 7:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2584) cPl07;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 8:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2592) cPl08;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 9:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2600) cPl09;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 10:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2608) cPl10;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 11:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2616) cPl11;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 12:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2624) cPl12;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 13:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2632) cPl13;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 14:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2640) cPl14;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 15:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2648) cPl15;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 16:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2656) cPl16;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 17:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2664) cPl17;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 18:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2672) cPl18;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 19:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2680) cPl19;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 20:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2688) cPl20;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case 21:
+        load = LOAD_PL;
+        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2696) cPl11;
+        em->setEmType(EM_TYPE_PL);
+        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        break;
+    case EM_ID_WEP_PL00:
+    case EM_ID_WEP_PL00 + 1:
+    case EM_ID_WEP_PL00 + 2:
+    case EM_ID_WEP_PL00 + 3:
+    case EM_ID_WEP_PL00 + 4:
+    case EM_ID_WEP_PL00 + 5:
+    case EM_ID_WEP_PL00 + 6:
+    case EM_ID_WEP_PL00 + 7:
+    case EM_ID_WEP_PL00 + 8:
+    case EM_ID_WEP_PL00 + 9:
+    case EM_ID_WEP_PL00 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2724) cPlWep0000;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL01:
+    case EM_ID_WEP_PL01 + 1:
+    case EM_ID_WEP_PL01 + 2:
+    case EM_ID_WEP_PL01 + 3:
+    case EM_ID_WEP_PL01 + 4:
+    case EM_ID_WEP_PL01 + 23:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2740) cPlWep0100;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL01 + 5:
+    case EM_ID_WEP_PL01 + 6:
+    case EM_ID_WEP_PL01 + 7:
+    case EM_ID_WEP_PL01 + 8:
+    case EM_ID_WEP_PL01 + 9:
+    case EM_ID_WEP_PL01 + 10:
+    case EM_ID_WEP_PL01 + 11:
+    case EM_ID_WEP_PL01 + 12:
+    case EM_ID_WEP_PL01 + 13:
+    case EM_ID_WEP_PL01 + 14:
+    case EM_ID_WEP_PL01 + 15:
+    case EM_ID_WEP_PL01 + 16:
+    case EM_ID_WEP_PL01 + 17:
+    case EM_ID_WEP_PL01 + 18:
+    case EM_ID_WEP_PL01 + 19:
+    case EM_ID_WEP_PL01 + 20:
+    case EM_ID_WEP_PL01 + 21:
+    case EM_ID_WEP_PL01 + 22:
+    case EM_ID_WEP_PL01 + 24:
+    case EM_ID_WEP_PL01 + 25:
+    case EM_ID_WEP_PL01 + 26:
+    case EM_ID_WEP_PL01 + 27:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2768) cPlWep0105;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL02:
+    case EM_ID_WEP_PL02 + 1:
+    case EM_ID_WEP_PL02 + 2:
+    case EM_ID_WEP_PL02 + 3:
+    case EM_ID_WEP_PL02 + 4:
+    case EM_ID_WEP_PL02 + 5:
+    case EM_ID_WEP_PL02 + 6:
+    case EM_ID_WEP_PL02 + 7:
+    case EM_ID_WEP_PL02 + 8:
+    case EM_ID_WEP_PL02 + 9:
+    case EM_ID_WEP_PL02 + 10:
+    case EM_ID_WEP_PL02 + 11:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2790) cPlWep0200;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL03:
+    case EM_ID_WEP_PL03 + 2:
+    case EM_ID_WEP_PL03 + 3:
+    case EM_ID_WEP_PL03 + 4:
+    case EM_ID_WEP_PL03 + 5:
+    case EM_ID_WEP_PL03 + 6:
+    case EM_ID_WEP_PL03 + 8:
+    case EM_ID_WEP_PL03 + 9:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2808) cPlWep0300;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL03 + 1:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2814) cPlWep0301;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL03 + 7:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2820) cPlWep0307;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL03 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2826) cPlWep0310;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL03 + 11:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2832) cPlWep0311;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL03 + 12:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2839) cPlWep0312;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL04:
+    case EM_ID_WEP_PL04 + 1:
+    case EM_ID_WEP_PL04 + 2:
+    case EM_ID_WEP_PL04 + 3:
+    case EM_ID_WEP_PL04 + 4:
+    case EM_ID_WEP_PL04 + 7:
+    case EM_ID_WEP_PL04 + 8:
+    case EM_ID_WEP_PL04 + 9:
+    case EM_ID_WEP_PL04 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2858) cPlWep0400;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL04 + 5:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2865) cPlWep0405;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL04 + 6:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2873) cPlWep0406;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL05:
+    case EM_ID_WEP_PL05 + 1:
+    case EM_ID_WEP_PL05 + 2:
+    case EM_ID_WEP_PL05 + 3:
+    case EM_ID_WEP_PL05 + 4:
+    case EM_ID_WEP_PL05 + 5:
+    case EM_ID_WEP_PL05 + 6:
+    case EM_ID_WEP_PL05 + 7:
+    case EM_ID_WEP_PL05 + 8:
+    case EM_ID_WEP_PL05 + 9:
+    case EM_ID_WEP_PL05 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2896) cPlWep0500;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL06:
+    case EM_ID_WEP_PL06 + 3:
+    case EM_ID_WEP_PL06 + 4:
+    case EM_ID_WEP_PL06 + 5:
+    case EM_ID_WEP_PL06 + 6:
+    case EM_ID_WEP_PL06 + 11:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2912) cPlWep0600;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL06 + 1:
+    case EM_ID_WEP_PL06 + 7:
+    case EM_ID_WEP_PL06 + 8:
+    case EM_ID_WEP_PL06 + 9:
+    case EM_ID_WEP_PL06 + 10:
+    case EM_ID_WEP_PL06 + 12:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2925) cPlWep0601;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL06 + 2:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2933) cPlWep0602;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL07:
+    case EM_ID_WEP_PL07 + 1:
+    case EM_ID_WEP_PL07 + 2:
+    case EM_ID_WEP_PL07 + 3:
+    case EM_ID_WEP_PL07 + 4:
+    case EM_ID_WEP_PL07 + 5:
+    case EM_ID_WEP_PL07 + 6:
+    case EM_ID_WEP_PL07 + 7:
+    case EM_ID_WEP_PL07 + 8:
+    case EM_ID_WEP_PL07 + 9:
+    case EM_ID_WEP_PL07 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2954) cPlWep0700;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL08:
+    case EM_ID_WEP_PL08 + 1:
+    case EM_ID_WEP_PL08 + 2:
+    case EM_ID_WEP_PL08 + 3:
+    case EM_ID_WEP_PL08 + 4:
+    case EM_ID_WEP_PL08 + 5:
+    case EM_ID_WEP_PL08 + 7:
+    case EM_ID_WEP_PL08 + 8:
+    case EM_ID_WEP_PL08 + 9:
+    case EM_ID_WEP_PL08 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2974) cPlWep0800;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL08 + 6:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 2982) cPlWep0806;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL09:
+    case EM_ID_WEP_PL09 + 1:
+    case EM_ID_WEP_PL09 + 2:
+    case EM_ID_WEP_PL09 + 3:
+    case EM_ID_WEP_PL09 + 4:
+    case EM_ID_WEP_PL09 + 5:
+    case EM_ID_WEP_PL09 + 6:
+    case EM_ID_WEP_PL09 + 7:
+    case EM_ID_WEP_PL09 + 8:
+    case EM_ID_WEP_PL09 + 9:
+    case EM_ID_WEP_PL09 + 13:
+    case EM_ID_WEP_PL09 + 14:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3004) cPlWep0900;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL09 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3012) cPlWep0905;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL09 + 12:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3029) cPlWep0907;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL10:
+    case EM_ID_WEP_PL10 + 1:
+    case EM_ID_WEP_PL10 + 2:
+    case EM_ID_WEP_PL10 + 3:
+    case EM_ID_WEP_PL10 + 4:
+    case EM_ID_WEP_PL10 + 6:
+    case EM_ID_WEP_PL10 + 7:
+    case EM_ID_WEP_PL10 + 8:
+    case EM_ID_WEP_PL10 + 9:
+    case EM_ID_WEP_PL10 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3049) cPlWep1000;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL10 + 5:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3057) cPlWep1005;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL11:
+    case EM_ID_WEP_PL11 + 1:
+    case EM_ID_WEP_PL11 + 2:
+    case EM_ID_WEP_PL11 + 3:
+    case EM_ID_WEP_PL11 + 4:
+    case EM_ID_WEP_PL11 + 5:
+    case EM_ID_WEP_PL11 + 6:
+    case EM_ID_WEP_PL11 + 8:
+    case EM_ID_WEP_PL11 + 9:
+    case EM_ID_WEP_PL11 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3077) cPlWep1100;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL11 + 7:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3085) cPlWep1107;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL12:
+    case EM_ID_WEP_PL12 + 1:
+    case EM_ID_WEP_PL12 + 2:
+    case EM_ID_WEP_PL12 + 3:
+    case EM_ID_WEP_PL12 + 4:
+    case EM_ID_WEP_PL12 + 5:
+    case EM_ID_WEP_PL12 + 6:
+    case EM_ID_WEP_PL12 + 7:
+    case EM_ID_WEP_PL12 + 8:
+    case EM_ID_WEP_PL12 + 9:
+    case EM_ID_WEP_PL12 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3107) cPlWep1200;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL13:
+    case EM_ID_WEP_PL13 + 1:
+    case EM_ID_WEP_PL13 + 2:
+    case EM_ID_WEP_PL13 + 3:
+    case EM_ID_WEP_PL13 + 4:
+    case EM_ID_WEP_PL13 + 5:
+    case EM_ID_WEP_PL13 + 6:
+    case EM_ID_WEP_PL13 + 7:
+    case EM_ID_WEP_PL13 + 8:
+    case EM_ID_WEP_PL13 + 9:
+    case EM_ID_WEP_PL13 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3128) cPlWep1300;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL14:
+    case EM_ID_WEP_PL14 + 3:
+    case EM_ID_WEP_PL14 + 4:
+    case EM_ID_WEP_PL14 + 5:
+    case EM_ID_WEP_PL14 + 6:
+    case EM_ID_WEP_PL14 + 11:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3144) cPlWep1400;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL14 + 1:
+    case EM_ID_WEP_PL14 + 7:
+    case EM_ID_WEP_PL14 + 8:
+    case EM_ID_WEP_PL14 + 9:
+    case EM_ID_WEP_PL14 + 10:
+    case EM_ID_WEP_PL14 + 12:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3157) cPlWep1401;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL14 + 2:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3165) cPlWep1402;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL15:
+    case EM_ID_WEP_PL15 + 1:
+    case EM_ID_WEP_PL15 + 2:
+    case EM_ID_WEP_PL15 + 3:
+    case EM_ID_WEP_PL15 + 4:
+    case EM_ID_WEP_PL15 + 5:
+    case EM_ID_WEP_PL15 + 6:
+    case EM_ID_WEP_PL15 + 7:
+    case EM_ID_WEP_PL15 + 8:
+    case EM_ID_WEP_PL15 + 9:
+    case EM_ID_WEP_PL15 + 11:
+    case EM_ID_WEP_PL15 + 13:
+    case EM_ID_WEP_PL15 + 14:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3188) cPlWep1500;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL15 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3196) cPlWep1505;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL15 + 12:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3204) cPlWep1507;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL16:
+    case EM_ID_WEP_PL16 + 1:
+    case EM_ID_WEP_PL16 + 2:
+    case EM_ID_WEP_PL16 + 3:
+    case EM_ID_WEP_PL16 + 4:
+    case EM_ID_WEP_PL16 + 5:
+    case EM_ID_WEP_PL16 + 6:
+    case EM_ID_WEP_PL16 + 7:
+    case EM_ID_WEP_PL16 + 8:
+    case EM_ID_WEP_PL16 + 9:
+    case EM_ID_WEP_PL16 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3224) cPlWep1600;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL17:
+    case EM_ID_WEP_PL17 + 1:
+    case EM_ID_WEP_PL17 + 2:
+    case EM_ID_WEP_PL17 + 3:
+    case EM_ID_WEP_PL17 + 4:
+    case EM_ID_WEP_PL17 + 5:
+    case EM_ID_WEP_PL17 + 6:
+    case EM_ID_WEP_PL17 + 7:
+    case EM_ID_WEP_PL17 + 8:
+    case EM_ID_WEP_PL17 + 9:
+    case EM_ID_WEP_PL17 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3245) cPlWep1600;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL18:
+    case EM_ID_WEP_PL18 + 1:
+    case EM_ID_WEP_PL18 + 2:
+    case EM_ID_WEP_PL18 + 3:
+    case EM_ID_WEP_PL18 + 4:
+    case EM_ID_WEP_PL18 + 5:
+    case EM_ID_WEP_PL18 + 6:
+    case EM_ID_WEP_PL18 + 7:
+    case EM_ID_WEP_PL18 + 8:
+    case EM_ID_WEP_PL18 + 9:
+    case EM_ID_WEP_PL18 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3266) cPlWep1600;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL19:
+    case EM_ID_WEP_PL19 + 1:
+    case EM_ID_WEP_PL19 + 2:
+    case EM_ID_WEP_PL19 + 3:
+    case EM_ID_WEP_PL19 + 4:
+    case EM_ID_WEP_PL19 + 5:
+    case EM_ID_WEP_PL19 + 6:
+    case EM_ID_WEP_PL19 + 7:
+    case EM_ID_WEP_PL19 + 8:
+    case EM_ID_WEP_PL19 + 9:
+    case EM_ID_WEP_PL19 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3288) cPlWep1600;
+        em->setEmType(wepEmType);
+        em->emflg |= wepEmflg;
+        break;
+    case EM_ID_WEP_PL20:
+    case EM_ID_WEP_PL20 + 1:
+    case EM_ID_WEP_PL20 + 2:
+    case EM_ID_WEP_PL20 + 3:
+    case EM_ID_WEP_PL20 + 4:
+    case EM_ID_WEP_PL20 + 5:
+    case EM_ID_WEP_PL20 + 6:
+    case EM_ID_WEP_PL20 + 7:
+    case EM_ID_WEP_PL20 + 8:
+    case EM_ID_WEP_PL20 + 9:
+    case EM_ID_WEP_PL20 + 10:
+        load = LOAD_PL_WEP;
+        em = new (wepHeap, 0, SOURCE_FILE, 3309) cPlWep1600;
+        em->emflg |= wepEmflg;
+        break;
+    CASE_ZAKO(0):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3335) cEm17;
+        em->setEmType(0);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(1):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3358) cEm17;
+        em->setEmType(1);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(2):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3380) cEm17;
+        em->setEmType(2);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(3):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3401) cEm17;
+        em->setEmType(3);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(4):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3422) cEm17;
+        em->setEmType(4);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(5):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3445) cEm17;
+        em->setEmType(5);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(6):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3466) cEm17;
+        em->setEmType(6);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(7):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3488) cEm17;
+        em->setEmType(7);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(8):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3510) cEm17;
+        em->setEmType(8);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(9):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3532) cEm17;
+        em->setEmType(9);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(10):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3554) cEm17;
+        em->setEmType(10);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(11):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3576) cEm17;
+        em->setEmType(11);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(12):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3598) cEm17;
+        em->setEmType(12);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(13):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3620) cEm17;
+        em->setEmType(13);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(14):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3642) cEm17;
+        em->setEmType(14);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(15):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3664) cEm17;
+        em->setEmType(15);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(16):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3686) cEm17;
+        em->setEmType(16);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(17):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3708) cEm17;
+        em->setEmType(17);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(18):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3730) cEm17;
+        em->setEmType(18);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(19):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3753) cEm17;
+        em->setEmType(19);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(20):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3776) cEm17;
+        em->setEmType(20);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(21):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3799) cEm17;
+        em->setEmType(21);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(22):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3821) cEm17;
+        em->setEmType(22);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(23):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3843) cEm17;
+        em->setEmType(23);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(24):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3865) cEm24;
+        em->setEmType(24);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(25):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3888) cEm25;
+        em->setEmType(25);
+        em->emflg |= EMFLG_NO_DEVIL;
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(26):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3912) cEm26;
+        em->setEmType(26);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(27):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3934) cEm17;
+        em->setEmType(22);
+        load = LOAD_ZAKO;
+        break;
+    CASE_ZAKO(28):
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3956) cEm17;
+        em->setEmType(17);
+        load = LOAD_ZAKO;
+        break;
+    case EM_ID_WEP000:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 3962) cEmWep000;
+        em->mdbNo = 0xA9B;
+        em->t32No = 0xE93;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP001:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 3970) cEmWep000;
+        em->mdbNo = 0xA9C;
+        em->t32No = 0xE93;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP002:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 3978) cEmWep000;
+        em->mdbNo = 0xA9D;
+        em->t32No = 0xE93;
+        em->pkmNo = 0xA09;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP003:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 3986) cEmWep003;
+        em->mdbNo = 0xAA3;
+        em->t32No = 0xE9B;
+        em->pkmNo = 0x9EA;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP004:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 3994) cEmWep000;
+        em->mdbNo = 0xA9E;
+        em->t32No = 0xE93;
+        em->pkmNo = 0xA0A;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP005:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4002) cEmWep000;
+        em->mdbNo = 0xA9F;
+        em->t32No = 0xE97;
+        em->pkmNo = 0xA0B;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP006:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4010) cEmWep000;
+        em->mdbNo = 0xB6B;
+        em->t32No = 0xE97;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP007:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4019) cEmWep007;
+        em->mdbNo = 0xB6D;
+        em->t32No = 0xF60;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP008:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4028) cEmWep000;
+        em->mdbNo = 0xA5D;
+        em->t32No = 0xE58;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP009:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4037) cEmWep015;
+        em->mdbNo = 0xA5E;
+        em->t32No = 0xE57;
+        em->pkmNo = 0xA03;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP010:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4046) cEmWep010;
+        em->mdbNo = 0xB6E;
+        em->t32No = 0xF61;
+        em->pkmNo = 0x9ED;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP011:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4055) cEmWep011;
+        em->mdbNo = 0xB6C;
+        em->t32No = 0xF5F;
+        em->pkmNo = 0xA1D;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP012:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4064) cEmWep015;
+        em->mdbNo = 0xA5F;
+        em->t32No = 0xE58;
+        em->pkmNo = 0xA04;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP013:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4073) cEmWep013;
+        em->mdbNo = 0xA60;
+        em->t32No = 0xE59;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP014:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4082) cEmWep000;
+        em->mdbNo = 0xA61;
+        em->t32No = 0xE58;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP015:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4091) cEmWep015;
+        em->mdbNo = 0xA62;
+        em->t32No = 0xE57;
+        em->pkmNo = 0xA05;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP016:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4100) cEmWep000;
+        em->mdbNo = 0xA63;
+        em->t32No = 0xE5B;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP017:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4112) cEmWep000;
+        em->mdbNo = 0xA64;
+        em->t32No = 0xE5C;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP018:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4120) cEmWep000;
+        em->mdbNo = 0xA65;
+        em->t32No = 0xE5D;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP019:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4128) cEmWep000;
+        em->mdbNo = 0xA66;
+        em->t32No = 0xE5E;
+        em->pkmNo = 0xA09;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP020:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4136) cEmWep000;
+        em->mdbNo = 0xA67;
+        em->t32No = 0xE5F;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP021:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4144) cEmWep000;
+        em->mdbNo = 0xA68;
+        em->t32No = 0xE60;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP022:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4152) cEmWep000;
+        em->mdbNo = 0xA69;
+        em->t32No = 0xE61;
+        em->pkmNo = 0xA0A;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP023:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4160) cEmWep015;
+        em->mdbNo = 0xA6A;
+        em->t32No = 0xE62;
+        em->pkmNo = 0xA03;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP024:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4168) cEmWep015;
+        em->mdbNo = 0xA6B;
+        em->t32No = 0xE63;
+        em->pkmNo = 0xA05;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP025:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4179) cEmWep000;
+        em->mdbNo = 0xA6C;
+        em->t32No = 0xE64;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP026:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4187) cEmWep000;
+        em->mdbNo = 0xA6D;
+        em->t32No = 0xE65;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP027:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4195) cEmWep000;
+        em->mdbNo = 0xA6E;
+        em->t32No = 0xE66;
+        em->pkmNo = 0xA09;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP028:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4203) cEmWep000;
+        em->mdbNo = 0xA6F;
+        em->t32No = 0xE67;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP029:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4211) cEmWep000;
+        em->mdbNo = 0xA70;
+        em->t32No = 0xE68;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP030:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4219) cEmWep000;
+        em->mdbNo = 0xA71;
+        em->t32No = 0xE69;
+        em->pkmNo = 0xA0A;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP031:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4227) cEmWep015;
+        em->mdbNo = 0xA72;
+        em->t32No = 0xE6A;
+        em->pkmNo = 0xA03;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP032:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4235) cEmWep015;
+        em->mdbNo = 0xA73;
+        em->t32No = 0xE6B;
+        em->pkmNo = 0xA05;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP033:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4243) cEmWep000;
+        em->mdbNo = 0xA74;
+        em->t32No = 0xE6C;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP034:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4251) cEmWep011;
+        em->mdbNo = 0xA75;
+        em->t32No = 0xE6D;
+        em->pkmNo = 0xA1D;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP035:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4259) cEmWep013;
+        em->mdbNo = 0xA76;
+        em->t32No = 0xE6E;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP036:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4270) cEmWep000;
+        em->mdbNo = 0xA77;
+        em->t32No = 0xE6F;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP037:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4278) cEmWep000;
+        em->mdbNo = 0xA78;
+        em->t32No = 0xE70;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP038:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4286) cEmWep000;
+        em->mdbNo = 0xA79;
+        em->t32No = 0xE71;
+        em->pkmNo = 0xA09;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP039:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4294) cEmWep000;
+        em->mdbNo = 0xA7A;
+        em->t32No = 0xE72;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP040:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4302) cEmWep000;
+        em->mdbNo = 0xA7B;
+        em->t32No = 0xE70;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP041:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4310) cEmWep000;
+        em->mdbNo = 0xA7C;
+        em->t32No = 0xE74;
+        em->pkmNo = 0xA0A;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP042:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4318) cEmWep015;
+        em->mdbNo = 0xA7D;
+        em->t32No = 0xE75;
+        em->pkmNo = 0xA03;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP043:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4326) cEmWep015;
+        em->mdbNo = 0xA7E;
+        em->t32No = 0xE75;
+        em->pkmNo = 0xA05;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP044:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4334) cEmWep000;
+        em->mdbNo = 0xA7F;
+        em->t32No = 0xE77;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP045:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4342) cEmWep011;
+        em->mdbNo = 0xA80;
+        em->t32No = 0xE78;
+        em->pkmNo = 0xA1D;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP046:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4350) cEmWep013;
+        em->mdbNo = 0xA81;
+        em->t32No = 0xE79;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP047:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4361) cEmWep000;
+        em->mdbNo = 0xA82;
+        em->t32No = 0xE7A;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP048:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4369) cEmWep000;
+        em->mdbNo = 0xA83;
+        em->t32No = 0xE7B;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP049:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4377) cEmWep000;
+        em->mdbNo = 0xA84;
+        em->t32No = 0xE7C;
+        em->pkmNo = 0xA09;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP050:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4385) cEmWep000;
+        em->mdbNo = 0xA85;
+        em->t32No = 0xE7D;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP051:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4393) cEmWep000;
+        em->mdbNo = 0xA86;
+        em->t32No = 0xE7E;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP052:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4401) cEmWep015;
+        em->mdbNo = 0xA87;
+        em->t32No = 0xE7F;
+        em->pkmNo = 0xA05;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP053:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4409) cEmWep000;
+        em->mdbNo = 0xA88;
+        em->t32No = 0xE80;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP054:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4417) cEmWep011;
+        em->mdbNo = 0xA89;
+        em->t32No = 0xE81;
+        em->pkmNo = 0xA1D;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP055:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4425) cEmWep013;
+        em->mdbNo = 0xA8A;
+        em->t32No = 0xE82;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP056:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4436) cEmWep000;
+        em->mdbNo = 0xA8B;
+        em->t32No = 0xE83;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP057:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4444) cEmWep000;
+        em->mdbNo = 0xA8C;
+        em->t32No = 0xE84;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP058:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4452) cEmWep000;
+        em->mdbNo = 0xA8D;
+        em->t32No = 0xE85;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP059:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4460) cEmWep000;
+        em->mdbNo = 0xA8E;
+        em->t32No = 0xE86;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP060:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4468) cEmWep000;
+        em->mdbNo = 0xA8F;
+        em->t32No = 0xE87;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP061:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4476) cEmWep000;
+        em->mdbNo = 0xA90;
+        em->t32No = 0xE88;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP062:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4484) cEmWep000;
+        em->mdbNo = 0xA91;
+        em->t32No = 0xE89;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP063:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4492) cEmWep000;
+        em->mdbNo = 0xA92;
+        em->t32No = 0xE8A;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP064:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4500) cEmWep000;
+        em->mdbNo = 0xA93;
+        em->t32No = 0xE8B;
+        em->pkmNo = 0xA07;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_WEP065:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4508) cEmWep000;
+        em->mdbNo = 0xA94;
+        em->t32No = 0xE8C;
+        em->pkmNo = 0xA08;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_EVENT_ARROW:
+    case EM_ID_TAMA_TOP + 22:
+    case EM_ID_TAMA_TOP + 33:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4578) cTobiBase;
+        em->mdbNo = 0xAA1;
+        em->t32No = 0xE93;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 1:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4587) cTobiBase;
+        em->mdbNo = 0xAA2;
+        em->t32No = 0xE93;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 2:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4596) cTobiBase;
+        em->mdbNo = 0xAA3;
+        em->t32No = 0xE9B;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 3:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4605) cTobiBase;
+        em->mdbNo = 0xAA4;
+        em->t32No = 0xE9C;
+        em->pkmNo = 0x9E8;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 4:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4614) cTobiBase;
+        em->mdbNo = 0xB21;
+        em->t32No = 0xF14;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 5:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4623) cTobiBase;
+        em->mdbNo = 0xAA6;
+        em->t32No = 0xE9E;
+        em->pkmNo = 0x9E9;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 6:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4632) cTobiBase;
+        em->mdbNo = 0xB38;
+        em->t32No = 0xF2B;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 7:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4641) cTobiBase;
+        em->mdbNo = 0xB39;
+        em->t32No = 0xF2C;
+        em->pkmNo = 0x9D9;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 8:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4650) cTobiBase;
+        em->mdbNo = 0xAA8;
+        em->t32No = 0xEA0;
+        em->pkmNo = 0x9E9;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 9:
+    case EM_ID_TAMA_TOP + 29:
+    case EM_ID_TAMA_TOP + 30:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4661) cTobiBase;
+        em->mdbNo = 0xAA1;
+        em->t32No = 0xE93;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 10:
+    case EM_ID_TAMA_TOP + 24:
+    case EM_ID_TAMA_TOP + 31:
+    case EM_ID_TAMA_TOP + 32:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4673) cTobiBase;
+        em->mdbNo = 0xAA2;
+        em->t32No = 0xE93;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 11:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4682) cTobiBase;
+        em->mdbNo = 0xAA1;
+        em->t32No = 0xE93;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 12:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4691) cTobiBase;
+        em->mdbNo = 0xAA1;
+        em->t32No = 0xE93;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 13:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4700) cTobiBase;
+        em->mdbNo = 0xAA1;
+        em->t32No = 0xE93;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 14:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4709) cTobiBase;
+        em->mdbNo = 0xAA1;
+        em->t32No = 0xE93;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 15:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4718) cTobiBase;
+        em->mdbNo = 0xAA1;
+        em->t32No = 0xE93;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 16:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4727) cTobiBase;
+        em->mdbNo = 0xA5F;
+        em->t32No = 0xE58;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 17:
+    case EM_ID_TAMA_TOP + 21:
+    case EM_ID_TAMA_TOP + 25:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4738) cTobiBase;
+        em->mdbNo = 0xAA2;
+        em->t32No = 0xE93;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 18:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4748) cTobiBase;
+        em->mdbNo = 0xB6E;
+        em->t32No = 0xF61;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 20:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4757) cTobiBase;
+        em->mdbNo = 0xAA1;
+        em->t32No = 0xE93;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 23:
+    case EM_ID_TAMA_TOP + 27:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4767) cTobiBase;
+        em->mdbNo = 0xAA5;
+        em->t32No = 0xE9D;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_TAMA_TOP + 26:
+        em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4776) cTobiBase;
+        em->mdbNo = 0xAA7;
+        em->t32No = 0xE9F;
+        em->pkmNo = FILE_NONE;
+        em->pksNo = FILE_NONE;
+        break;
+    case EM_ID_PL_TOP:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4788) cEPl00;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 1:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4796) cEPl01;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 2:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4804) cEPl02;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 3:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4812) cEPl03;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 4:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4820) cEPl04;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 5:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4828) cEPl05;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 6:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4836) cEPl06;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 7:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4844) cEPl07;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 8:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4852) cEPl08;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 9:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4860) cEPl09;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 10:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4868) cEPl10;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 11:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4876) cEPl11;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 12:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4884) cEPl12;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 13:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4892) cEPl13;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 14:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4900) cEPl14;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 15:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4908) cEPl15;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 16:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4916) cEPl16;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 17:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4925) cEPl17;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 18:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4934) cEPl18;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 19:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4943) cEPl19;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 20:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4952) cEPl20;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_PL_TOP + 21:
+        load = LOAD_EM_PL;
+        em = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 4962) cEPl11;
+        em->setEmType(EM_TYPE_EMPL);
+        em->emflg |= EMFLG_EMPL;
+        break;
+    case EM_ID_UMA00:
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 4970) cEm35;
+        em->setEmType(EM_TYPE_UMA);
+        em->emflg |= EMFLG_UMA | EMFLG_NO_DEVIL;
+        em->mdbNo = 0xA95;
+        em->t32No = 0xE8D;
+        em->pkmNo = 0xA06;
+        em->pksNo = 0xA37;
+        break;
+    case EM_ID_UMA01:
+        em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 4981) cEm35;
+        em->setEmType(EM_TYPE_UMA);
+        em->emflg |= EMFLG_UMA | EMFLG_NO_DEVIL;
+        em->mdbNo = 0xA95;
+        em->t32No = 0xE8E;
+        em->pkmNo = 0xA06;
+        em->pksNo = 0xA37;
+        break;
+    }
+    switch (load) {
+    case LOAD_PL:
+        em->mdbNo = PlayerFixData[id].mdbNo;
+        em->t32No = PlayerFixData[id].t32No;
+        em->pkmNo = PlayerFixData[id].pkmNo;
+        em->pksNo = PlayerFixData[id].pksNo;
+        break;
+    case LOAD_PL_WEP:
+        switch (getPlIdFromWepId(id)) {
+        case 0:
+            em->mdbNo = Pl_wep_data_tbl[0][id - EM_ID_WEP_PL00].mdbNo;
+            em->t32No = Pl_wep_data_tbl[0][id - EM_ID_WEP_PL00].t32No;
+            em->pkmNo = Pl_wep_data_tbl[0][id - EM_ID_WEP_PL00].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[0][id - EM_ID_WEP_PL00].pksNo;
+            break;
+        case 1:
+            em->mdbNo = Pl_wep_data_tbl[1][id - EM_ID_WEP_PL01].mdbNo;
+            em->t32No = Pl_wep_data_tbl[1][id - EM_ID_WEP_PL01].t32No;
+            em->pkmNo = Pl_wep_data_tbl[1][id - EM_ID_WEP_PL01].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[1][id - EM_ID_WEP_PL01].pksNo;
+            break;
+        case 2:
+            em->mdbNo = Pl_wep_data_tbl[2][id - EM_ID_WEP_PL02].mdbNo;
+            em->t32No = Pl_wep_data_tbl[2][id - EM_ID_WEP_PL02].t32No;
+            em->pkmNo = Pl_wep_data_tbl[2][id - EM_ID_WEP_PL02].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[2][id - EM_ID_WEP_PL02].pksNo;
+            break;
+        case 3:
+            em->mdbNo = Pl_wep_data_tbl[3][id - EM_ID_WEP_PL03].mdbNo;
+            em->t32No = Pl_wep_data_tbl[3][id - EM_ID_WEP_PL03].t32No;
+            em->pkmNo = Pl_wep_data_tbl[3][id - EM_ID_WEP_PL03].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[3][id - EM_ID_WEP_PL03].pksNo;
+            break;
+        case 4:
+            em->mdbNo = Pl_wep_data_tbl[4][id - EM_ID_WEP_PL04].mdbNo;
+            em->t32No = Pl_wep_data_tbl[4][id - EM_ID_WEP_PL04].t32No;
+            em->pkmNo = Pl_wep_data_tbl[4][id - EM_ID_WEP_PL04].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[4][id - EM_ID_WEP_PL04].pksNo;
+            break;
+        case 5:
+            em->mdbNo = Pl_wep_data_tbl[5][id - EM_ID_WEP_PL05].mdbNo;
+            em->t32No = Pl_wep_data_tbl[5][id - EM_ID_WEP_PL05].t32No;
+            em->pkmNo = Pl_wep_data_tbl[5][id - EM_ID_WEP_PL05].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[5][id - EM_ID_WEP_PL05].pksNo;
+            break;
+        case 6:
+            em->mdbNo = Pl_wep_data_tbl[6][id - EM_ID_WEP_PL06].mdbNo;
+            em->t32No = Pl_wep_data_tbl[6][id - EM_ID_WEP_PL06].t32No;
+            em->pkmNo = Pl_wep_data_tbl[6][id - EM_ID_WEP_PL06].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[6][id - EM_ID_WEP_PL06].pksNo;
+            break;
+        case 7:
+            em->mdbNo = Pl_wep_data_tbl[7][id - EM_ID_WEP_PL07].mdbNo;
+            em->t32No = Pl_wep_data_tbl[7][id - EM_ID_WEP_PL07].t32No;
+            em->pkmNo = Pl_wep_data_tbl[7][id - EM_ID_WEP_PL07].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[7][id - EM_ID_WEP_PL07].pksNo;
+            break;
+        case 8:
+            em->mdbNo = Pl_wep_data_tbl[8][id - EM_ID_WEP_PL08].mdbNo;
+            em->t32No = Pl_wep_data_tbl[8][id - EM_ID_WEP_PL08].t32No;
+            em->pkmNo = Pl_wep_data_tbl[8][id - EM_ID_WEP_PL08].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[8][id - EM_ID_WEP_PL08].pksNo;
+            break;
+        case 9:
+            em->mdbNo = Pl_wep_data_tbl[9][id - EM_ID_WEP_PL09].mdbNo;
+            em->t32No = Pl_wep_data_tbl[9][id - EM_ID_WEP_PL09].t32No;
+            em->pkmNo = Pl_wep_data_tbl[9][id - EM_ID_WEP_PL09].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[9][id - EM_ID_WEP_PL09].pksNo;
+            break;
+        case 10:
+            em->mdbNo = Pl_wep_data_tbl[10][id - EM_ID_WEP_PL10].mdbNo;
+            em->t32No = Pl_wep_data_tbl[10][id - EM_ID_WEP_PL10].t32No;
+            em->pkmNo = Pl_wep_data_tbl[10][id - EM_ID_WEP_PL10].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[10][id - EM_ID_WEP_PL10].pksNo;
+            break;
+        case 11:
+        case 21:
+            em->mdbNo = Pl_wep_data_tbl[11][id - EM_ID_WEP_PL11].mdbNo;
+            em->t32No = Pl_wep_data_tbl[11][id - EM_ID_WEP_PL11].t32No;
+            em->pkmNo = Pl_wep_data_tbl[11][id - EM_ID_WEP_PL11].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[11][id - EM_ID_WEP_PL11].pksNo;
+            break;
+        case 12:
+            em->mdbNo = Pl_wep_data_tbl[12][id - EM_ID_WEP_PL12].mdbNo;
+            em->t32No = Pl_wep_data_tbl[12][id - EM_ID_WEP_PL12].t32No;
+            em->pkmNo = Pl_wep_data_tbl[12][id - EM_ID_WEP_PL12].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[12][id - EM_ID_WEP_PL12].pksNo;
+            break;
+        case 13:
+            em->mdbNo = Pl_wep_data_tbl[13][id - EM_ID_WEP_PL13].mdbNo;
+            em->t32No = Pl_wep_data_tbl[13][id - EM_ID_WEP_PL13].t32No;
+            em->pkmNo = Pl_wep_data_tbl[13][id - EM_ID_WEP_PL13].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[13][id - EM_ID_WEP_PL13].pksNo;
+            break;
+        case 14:
+            em->mdbNo = Pl_wep_data_tbl[14][id - EM_ID_WEP_PL14].mdbNo;
+            em->t32No = Pl_wep_data_tbl[14][id - EM_ID_WEP_PL14].t32No;
+            em->pkmNo = Pl_wep_data_tbl[14][id - EM_ID_WEP_PL14].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[14][id - EM_ID_WEP_PL14].pksNo;
+            break;
+        case 15:
+            em->mdbNo = Pl_wep_data_tbl[15][id - EM_ID_WEP_PL15].mdbNo;
+            em->t32No = Pl_wep_data_tbl[15][id - EM_ID_WEP_PL15].t32No;
+            em->pkmNo = Pl_wep_data_tbl[15][id - EM_ID_WEP_PL15].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[15][id - EM_ID_WEP_PL15].pksNo;
+            break;
+        case 16:
+            em->mdbNo = Pl_wep_data_tbl[16][id - EM_ID_WEP_PL16].mdbNo;
+            em->t32No = Pl_wep_data_tbl[16][id - EM_ID_WEP_PL16].t32No;
+            em->pkmNo = Pl_wep_data_tbl[16][id - EM_ID_WEP_PL16].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[16][id - EM_ID_WEP_PL16].pksNo;
+            break;
+        case 17:
+            em->mdbNo = Pl_wep_data_tbl[17][id - EM_ID_WEP_PL17].mdbNo;
+            em->t32No = Pl_wep_data_tbl[17][id - EM_ID_WEP_PL17].t32No;
+            em->pkmNo = Pl_wep_data_tbl[17][id - EM_ID_WEP_PL17].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[17][id - EM_ID_WEP_PL17].pksNo;
+            break;
+        case 18:
+            em->mdbNo = Pl_wep_data_tbl[18][id - EM_ID_WEP_PL18].mdbNo;
+            em->t32No = Pl_wep_data_tbl[18][id - EM_ID_WEP_PL18].t32No;
+            em->pkmNo = Pl_wep_data_tbl[18][id - EM_ID_WEP_PL18].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[18][id - EM_ID_WEP_PL18].pksNo;
+            break;
+        case 19:
+            em->mdbNo = Pl_wep_data_tbl[19][id - EM_ID_WEP_PL19].mdbNo;
+            em->t32No = Pl_wep_data_tbl[19][id - EM_ID_WEP_PL19].t32No;
+            em->pkmNo = Pl_wep_data_tbl[19][id - EM_ID_WEP_PL19].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[19][id - EM_ID_WEP_PL19].pksNo;
+            break;
+        case 20:
+            em->mdbNo = Pl_wep_data_tbl[20][id - EM_ID_WEP_PL20].mdbNo;
+            em->t32No = Pl_wep_data_tbl[20][id - EM_ID_WEP_PL20].t32No;
+            em->pkmNo = Pl_wep_data_tbl[20][id - EM_ID_WEP_PL20].pkmNo;
+            em->pksNo = Pl_wep_data_tbl[20][id - EM_ID_WEP_PL20].pksNo;
+            break;
+        }
+        break;
+    case LOAD_EM_PL:
+        em->mdbNo = EmPlayerFixData[id - EM_ID_PL_TOP].mdbNo;
+        em->t32No = EmPlayerFixData[id - EM_ID_PL_TOP].t32No;
+        em->pkmNo = EmPlayerFixData[id - EM_ID_PL_TOP].pkmNo;
+        em->pksNo = EmPlayerFixData[id - EM_ID_PL_TOP].pksNo;
+        break;
+    case LOAD_ZAKO: {
+        int zakoNo = id - EM_ID_ZAKO_TOP;
+
+        em->mdbNo = Em_load_data_tbl[zakoNo / EM_ID_ZAKO_NUM][zakoNo % EM_ID_ZAKO_NUM].mdbNo;
+        em->t32No = Em_load_data_tbl[zakoNo / EM_ID_ZAKO_NUM][zakoNo % EM_ID_ZAKO_NUM].t32No;
+        em->pkmNo = Em_motion_data_tbl[Em_load_data_tbl[zakoNo / EM_ID_ZAKO_NUM][zakoNo % EM_ID_ZAKO_NUM].motionKind].pkmNo;
+        em->pksNo = Em_motion_data_tbl[Em_load_data_tbl[zakoNo / EM_ID_ZAKO_NUM][zakoNo % EM_ID_ZAKO_NUM].motionKind].pksNo;
+        break;
+    }
+    case LOAD_5:
+        break;
+    }
+    em->setId(id);
+    em->state = cObj::OBJ_ACTIVE | cObj::OBJ_SIGNAL | cObj::OBJ_SHOW;
+    EmDataSetup(em);
+    return em;
+}
 
 /* -1 = one of the large soldiers. */
 int cEmCtrl::getEmWorkType(eEmId id)

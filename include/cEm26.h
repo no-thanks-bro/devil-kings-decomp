@@ -25,7 +25,7 @@ public:
     void Em26_r1_move_move2();
     virtual void Search_Target();
     virtual void check_Seq_Original(u32, u32);
-    inline cEm26(); /* inline, not written yet */
+    cEm26() {}
     virtual ~cEm26() {}
 
     f32 field_0x870;     /* 0x870 */
