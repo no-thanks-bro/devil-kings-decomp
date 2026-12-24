@@ -51,7 +51,7 @@ public:
         ATK_FLAG_FEW_HP = 0x2000,     /* GUESS: many weak blows: the darkness gives back less */
         ATK_FLAG_NO_PIYO = 0x800,     /* GUESS */
         ATK_FLAG_8000 = 0x8000,       /* GUESS: does not count for a combo */
-        ATK_FLAG_20000 = 0x20000,
+        ATK_FLAG_20000 = 0x20000,     /* GUESS: breaks a shield at once */
         ATK_FLAG_40000 = 0x40000      /* kills at once */
     };
     enum ATK_KIND

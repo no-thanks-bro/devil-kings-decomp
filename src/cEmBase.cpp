@@ -464,7 +464,7 @@ void cEmBase::em_base_init()
     field_0x23c = 0;
     targetOn = 0;
     target = NULL;
-    field_0x860 = -1;
+    shieldLife = -1;
     dmCnt = 3;
     kageY = pos[1] = GetPosY(pos, ATARI_GROUND);
     PartsInit();

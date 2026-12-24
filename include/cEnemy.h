@@ -156,6 +156,7 @@ enum EM_FLAG
 /* cEnemy::emType */
 enum EM_TYPE
 {
+    EM_TYPE_1 = 1,           /* a cEm16 that has lost its shield becomes one of these */
     EM_TYPE_YUMI = 2,        /* an archer */
     EM_TYPE_YUMI_RENSYA = 3, /* an archer who shoots several times in a row */
     EM_TYPE_TEPPOU = 4,      /* GUESS: a soldier with a gun */

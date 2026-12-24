@@ -17,7 +17,6 @@
 enum
 {
     BLOCK_NUM_X = 60, /* how many blocks of the stage lie side by side */
-    UMA_PARTS_SEAT = 18, /* the part of a horse that its rider sits on */
     ATTR_DAMAGE = 300 /* what thunder and ice take from the life */
 };
 

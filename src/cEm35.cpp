@@ -1,0 +1,1160 @@
+#include "cEm35.h"
+#include "AtariCtrl.h"
+#include "Damage.h"
+#include "caplib.h"
+#include "cCockpit.h"
+#include "cEffSys.h"
+#include "cEmCtrl.h"
+#include "cEmGroupInfo.h"
+#include "cGame.h"
+#include "cPl.h"
+#include "cPlCtrl.h"
+#include "cRoom.h"
+#include "cSndSE.h"
+#include "cTobiCtrl.h"
+#include "RoomBase.h"
+#include "sub.h"
+#include "sub_draw.h"
+
+enum
+{
+    ATARI_GROUND = 0x200000, /* for cAtariData: only what one can stand on */
+    ATARI_WALL_PL = 0x1000,
+    ATARI_WALL = 0x2000,
+    WALL_BATTLE_END = 0x400, /* GUESS: a wall that shows a sign when one runs against it */
+    GROUND_WATER = 0x10,     /* a bit of floorFlag */
+    DIE_ALPHA_STEP = 16,
+    ALPHA_OPAQUE = 128,
+    /* The effects */
+    EFF_RIDER = 0x190,
+    EFF_SP_ATTACK_START = 0x22B,
+    EFF_RUN_FAST = 0x22C,
+    EFF_RYUHA_ATTACK_START = 0x22D,
+    EFF_SP_ATTACK_END = 0x22E,
+    EFF_STEP = 0x25B,
+    EFF_STEP_2 = 0x25C,
+    EFF_STEP_WATER = 0x25D,
+    EFF_STEP_2_WATER = 0x25E,
+    EFF_JUMP = 0x1CB,
+    EFF_FALL = 0x1CC,
+    EFF_JUMP_WATER = 0x255,
+    EFF_FALL_WATER = 0x256,
+    /* The motions */
+    MOT_UMA_WAIT = 0,
+    MOT_UMA_NORI = 1,
+    MOT_UMA_ORI = 2,
+    MOT_UMA_MOVE = 3,
+    MOT_UMA_STOP = 4,
+    MOT_UMA_DM = 5,
+    MOT_UMA_HUTTOBI = 6,
+    MOT_UMA_LONG_TAIKI = 7,
+    MOT_UMA_RUN_START = 8,
+    MOT_UMA_DIE = 9,
+    /* The sounds of cEmCtrl::seBankNo */
+    SE_UMA_STOP = 0x29,
+    SE_UMA_RUN = 0x2A, /* four, the faster the higher */
+    SE_UMA_DM = 0x2E,
+    SE_UMA_HUTTOBI = 0x2F,
+    /* and of cEmCtrl::dmSeBankNo */
+    SE_UMA_RUN_WATER = 0xE0
+};
+
+/* What the motions start (_Motion::seqFlag) */
+enum
+{
+    SEQ_UMA_STEP_L = 0x1000000,
+    SEQ_UMA_STEP_R = 0x2000000,
+    SEQ_UMA_STEP_BOTH = 0x4000000,
+    SEQ_UMA_JUMP = 0x8000000, /* GUESS */
+    SEQ_UMA_FALL = 0x10000000 /* GUESS */
+};
+
+void cEm35::em_hit_ck()
+{
+    VEC start;
+    VEC end;
+    VEC move;
+    VEC dir;
+    u32 hit;
+    u32 flag;
+    u32 *poly;
+
+    emBaseFlg &= ~EMBASEFLG_WALL_HIT;
+    emBaseFlg |= EMBASEFLG_YARARE;
+    if (!(emBaseFlg & EMBASEFLG_OBA_HIT) && (emBaseFlg2 & EMBASEFLG2_NO_POS_Y))
+        return;
+    copyVec(start, oldPos);
+    f32 back = -30.0f;
+    sceVu0SubVector(move, oldPos, pos);
+    f32 up = 3.0f;
+    move[1] = 0.0f;
+    capVu0NormalizeW(dir, move);
+    capVu0ScaleVector(move, dir, back - capVu0Length(move));
+    capVu0AddVectorXYZ(end, move, pos);
+    RoomBase *room = Scenario;
+    flag = 0;
+    start[1] = end[1] = oldPos[1] + up;
+    if (emflg & EMFLG_2P) {
+        if (room)
+            poly = cAD.HitCheck(hit, start, end, ATARI_WALL_PL, 0, 0x800000, &room->get_FlagObj()->num,
+                                (cObj **)room->get_FlagObj()->mdl);
+        else
+            poly = cAD.HitCheck(hit, start, end, ATARI_WALL_PL, 0, 0, NULL, NULL);
+    } else {
+        poly = cAD.HitCheck(hit, start, end, ATARI_WALL, 0, 0, NULL, NULL);
+    }
+    if (hit) {
+        emBaseFlg |= EMBASEFLG_WALL_HIT;
+        wallHitTime++;
+        copyVec(pos, oldPos);
+        cAD.getFlag(poly, 0, flag);
+    } else {
+        wallHitTime = 0;
+    }
+    if (rider && !rider->check_EmPl()) {
+        u32 no = (flag & WALL_BATTLE_END) ? 4 : 0;
+        Game.get_pRoom()->pCockpit->stopPicture.setPop(no);
+    }
+}
+
+void cEm35::Initialize()
+{
+    scale = 1.25f;
+    em_base_initialize();
+    setRno0123(R0_INIT, 0, 0, 0);
+    scrSetTimeMax = 1;
+    oba.Oba_init_mat(this, 5.0f, 17.0f, partsMat(this), 0.0f, 0.0f, -4.0f, 0);
+    oba.Oba_init_mat(this, 5.0f, 17.0f, partsMat(this), 0.0f, 0.0f, 4.0f, 0);
+    oba.field_0x04 |= 4;
+    motion.init(this, motionPtr);
+    EmCtrl.EnemyInit(this, 0);
+    createYarareAtWork(0, 0, scale * 15.0f, 0.0f, 0.0f, 0.0f);
+    dmSum = 0;
+    dmSumTime = 0;
+    field_0x23c = 0;
+    targetOn = 0;
+    target = NULL;
+    pos[1] = GetPosY(pos, ATARI_GROUND);
+    PartsWorldCalc();
+    attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
+    scrSetTime = workId % scrSetTimeMax;
+    emBaseFlg |= EMBASEFLG_YARARE;
+    setRno01(R0_MOVE, R1_UMA_WAIT);
+    atkPower = emExt->atkPower;
+    atkPowerAdd = 0.0f;
+    defence = emExt->defence;
+    nextAlpha = alpha;
+    spAttackRate = 1.0f;
+    ryuhaAttackRate = 1.0f;
+    PartsWorldCalc();
+    ryuhaAttackOn = 0;
+    umaState |= UMA_STATE_WAIT;
+    spAttackOn = 0;
+    moveOn = 0;
+    ryuhaTimer = 0;
+    dispOff = 0;
+    getting = 0;
+    posMoved = 0;
+    copyVec(oldPos, pos);
+}
+
+void cEm35::Release()
+{
+    if ((emflg & EMFLG_DIE_EVENT) && groupManager == NULL)
+        changeGroupManager();
+    em_kage_del();
+    freeYarareAtWork();
+    oba.Oba_free();
+    state &= ~OBJ_ACTIVE;
+    state &= ~OBJ_SHOW;
+    state &= ~OBJ_SIGNAL;
+    emBaseFlg |= EMBASEFLG_RELEASED;
+    if (tobiNo != -1) {
+        TobiCtrl.Tobi_Cancel(tobiNo);
+        tobiNo = -1;
+    }
+}
+
+void cEm35::r0_init()
+{
+    setRno01(R0_MOVE, R1_UMA_WAIT);
+    emflg |= EMFLG_NO_GAUGE;
+}
+
+/* As for any model, but its rider keeps his own size. */
+void cEm35::PartsWorldCalcCore()
+{
+    cParts *parts = child;
+    f32 (*world)[4] = getWMat2();
+    sceVu0UnitMatrix(world);
+    sceVu0RotMatrixX(world, world, ang[0]);
+    sceVu0RotMatrixY(world, world, ang[1]);
+    sceVu0RotMatrixZ(world, world, ang[2]);
+    capVu0AddVectorXYZ(world[3], world[3], pos);
+    MTX scaleMat;
+    sceVu0UnitMatrix(scaleMat);
+    scaleMat[0][0] = cObj::scale[0];
+    scaleMat[1][1] = cObj::scale[1];
+    scaleMat[2][2] = cObj::scale[2];
+    capVu0MulMatrix2(world, world, scaleMat);
+    if (parentFlag & PARENT_ATTACHED) {
+        cParts *joint = parentObj->getPartsPtr(parentPartsNo);
+        capVu0MulMatrix2(world, joint->getWMat2(), world);
+    }
+    for (int i = 0; i < numParts; i++) {
+        f32 (*mat)[4];
+        cParts *parent = parts->parent;
+        if (parent) {
+            capVu0MulMatrix2(parts->getGMat2(), parent->getGMat2(), parts->getLMat2());
+            mat = parts->getGMat2();
+        } else {
+            mat = parts->getGMat2();
+            copyMtx(parts->getWMat2(), world);
+        }
+        capVu0MulMatrix2(parts->getWMat2(), world, mat);
+        capVu0MulMatrix2(parts->skinMat, mat, parts->bindMat);
+        parts = parts->child;
+    }
+    cParts *seat = getPartsPtr(UMA_PARTS_SEAT);
+    sceVu0UnitMatrix(scaleMat);
+    scaleMat[0][0] = 0.8f;
+    scaleMat[1][1] = 0.8f;
+    scaleMat[2][2] = 0.8f;
+    capVu0MulMatrix2(seat->getWMat2(), seat->getWMat2(), scaleMat);
+}
+
+/* It loses its rider and goes. */
+void cEm35::setUmaKirihanasi()
+{
+    if (!(rider->plStatusOld & PL_STATUS_SP_COMBO))
+        effect_sys.eff_del(EFF_RIDER, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
+    rider->detachParent();
+    rider->pos[0] = getPartsPtr(UMA_PARTS_SEAT)->getWMat2()[3][0];
+    rider->pos[1] = getPartsPtr(UMA_PARTS_SEAT)->getWMat2()[3][1];
+    rider->pos[2] = getPartsPtr(UMA_PARTS_SEAT)->getWMat2()[3][2];
+    copyVec(rider->oldPos, rider->pos);
+    rider->ang[0] = ang[0];
+    rider->ang[1] = ang[1];
+    rider->ang[2] = ang[2];
+    rider->oba.field_0x04 &= ~2;
+    rider->PartsInit();
+    rider->uma = NULL;
+    rider = NULL;
+    getting = 0;
+    umaState = 0;
+    riding = 0;
+    for (int i = 0; i < get_Group()->infoNum; i++) {
+        if (get_Group()->info[i].emId == uniqueId)
+            get_Group()->info[i].flag |= cEmGroupInfo::EM_INFO_ACTIVE;
+    }
+    pEmGroupInfo->AddEmGroupInfo_act(group);
+    pEmGroupInfo->emNum += group->infoNum;
+    ShowSignal();
+    emflg |= EMFLG_EVENT;
+}
+
+void cEm35::setUmaNori(cPl *pl)
+{
+    rider = pl;
+    umaState = 0;
+    riding = 0;
+    getting = 1;
+    setRno01(R0_MOVE, R1_UMA_NORI);
+    pEmGroupInfo->gameWaitDel(group, 1);
+    setBlockNo((int)(pos[2] / 200.0f) * cEmGroupInfo::BLOCK_NUM + (int)(pos[0] / 200.0f));
+    EmCtrl.emArrayMovePushBack(this);
+}
+
+/* Its rider sits on it at once. */
+void cEm35::setUmaNoriquick(cPl *pl)
+{
+    PartsInit();
+    rider = pl;
+    getting = 1;
+    pl->attachParent(this, UMA_PARTS_SEAT);
+    pl->pos[0] = 0.0f;
+    pl->pos[1] = 1.5f;
+    pl->pos[2] = 1.0f;
+    pl->ang[0] = 0.0f;
+    pl->ang[1] = 0.0f;
+    pl->ang[2] = 0.0f;
+    pl->PartsInit();
+    rider->umaAtoProc();
+    umaState = 0;
+    riding = 1;
+    pEmGroupInfo->gameWaitDel(group, 1);
+    setBlockNo((int)(pos[2] / 200.0f) * cEmGroupInfo::BLOCK_NUM + (int)(pos[0] / 200.0f));
+    EmCtrl.emArrayMovePushBack(this);
+}
+
+void cEm35::setUmaMove()
+{
+    if (!(umaState & UMA_STATE_NORI))
+        moveOn = 1;
+}
+
+void cEm35::setUmaOriquick()
+{
+    if (rider) {
+        if (!(rider->plStatusOld & PL_STATUS_SP_COMBO))
+            effect_sys.eff_del(EFF_RIDER, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
+        f32 y = getPosY(ATARI_GROUND);
+        if (y != POS_Y_NONE)
+            pos[1] = y;
+        PartsWorldCalc();
+        rider->detachParent();
+        rider->pos[0] = getWMat2()[3][0];
+        rider->pos[1] = getWMat2()[3][1];
+        rider->pos[2] = getWMat2()[3][2];
+        copyVec(rider->oldPos, rider->pos);
+        rider->ang[0] = ang[0];
+        rider->ang[1] = ang[1];
+        rider->ang[2] = ang[2];
+        rider->oba.field_0x04 &= ~2;
+        rider = NULL;
+        getting = 0;
+        emflg |= EMFLG_EVENT;
+        umaState = 0;
+        setRno01(R0_MOVE, R1_UMA_WAIT);
+        for (int i = 0; i < get_Group()->infoNum; i++) {
+            if (get_Group()->info[i].emId == uniqueId)
+                get_Group()->info[i].flag |= cEmGroupInfo::EM_INFO_ACTIVE;
+        }
+        pEmGroupInfo->AddEmGroupInfo_act(group);
+        pEmGroupInfo->emNum += group->infoNum;
+        ShowSignal();
+    }
+}
+
+void cEm35::setUmaOri()
+{
+    umaState |= UMA_STATE_ORI;
+    setRno0123(R0_MOVE, R1_UMA_ORI, 0, 0);
+}
+
+int cEm35::ckUmaOri()
+{
+    return rider == NULL;
+}
+
+void cEm35::setUmaSpAttack()
+{
+    spAttackOn = 1;
+    runSpeed = 1.4f;
+}
+
+void cEm35::setUmaRyuhaAttackStart()
+{
+    if (!(umaState & UMA_STATE_RYUHA_ATTACK)) {
+        runSpeed = 1.4f;
+        ryuhaTimer = 120;
+        if (!(umaState & UMA_STATE_RUN) && !(umaState & UMA_STATE_RUN_START))
+            setRno0123(R0_MOVE, R1_UMA_MOVE, 0, 0);
+    } else {
+        if (ryuhaTimer > 70)
+            runSpeed = 1.2f;
+        else if (ryuhaTimer > 50 && ryuhaTimer <= 70)
+            runSpeed = 1.7f;
+        else
+            runSpeed = 1.4f;
+        if (!(umaState & UMA_STATE_RUN) && !(umaState & UMA_STATE_RUN_START))
+            setRno01(R0_MOVE, R1_UMA_MOVE);
+        ryuhaTimer = 120;
+    }
+}
+
+void cEm35::setUmaRyuhaAttack()
+{
+    ryuhaAttackOn = 1;
+}
+
+u32 *cEm35::getUmaState()
+{
+    return &umaState;
+}
+
+f32 cEm35::ang_mult_late(f32 to, f32 from, f32 rate)
+{
+    from = Adjust_theta(from);
+    to = Adjust_theta(to);
+    f32 turn = Adjust_theta(to - from);
+    return Adjust_theta(from + turn * rate);
+}
+
+void cEm35::Main()
+{
+    if (emflg & EMFLG_EVENT_WAIT)
+        setRno01(R0_MOVE, R1_UMA_WAIT);
+    if (rider) {
+        if (!(rider->state & OBJ_SHOW)) {
+            state &= ~OBJ_SHOW;
+            return;
+        }
+        state &= ~OBJ_SHOW;
+    }
+    Dm_ck();
+    field_0x5d8 = ang[1];
+    if (ryuhaAttackOn) {
+        if (!(umaState & UMA_STATE_RYUHA_ATTACK)) {
+            effect_sys.emi_set(EFF_RYUHA_ATTACK_START, NULL, NULL, partsMat(getPartsPtr(UMA_PARTS_ROOT)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            if (rider && !rider->check_EmPl())
+                effect_sys.emi_set(EFF_RIDER, NULL, NULL, NULL, rider, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        }
+    } else if (umaState & UMA_STATE_RYUHA_ATTACK) {
+        if (rider && !rider->check_EmPl() && !(rider->plStatusOld & PL_STATUS_SP_COMBO))
+            effect_sys.eff_del(EFF_RIDER, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
+    }
+    if (spAttackOn) {
+        if (!(umaState & UMA_STATE_SP_ATTACK)) {
+            effect_sys.emi_set(EFF_SP_ATTACK_START, NULL, NULL, partsMat(getPartsPtr(UMA_PARTS_ROOT)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            if (rider && !rider->check_EmPl())
+                effect_sys.emi_set(EFF_RIDER, NULL, NULL, NULL, rider, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        }
+    } else if (umaState & UMA_STATE_SP_ATTACK) {
+        effect_sys.emi_set(EFF_SP_ATTACK_END, NULL, NULL, partsMat(getPartsPtr(UMA_PARTS_ROOT)), rider, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        if (rider && !rider->check_EmPl() && !(rider->plStatusOld & PL_STATUS_SP_COMBO))
+            effect_sys.eff_del(EFF_RIDER, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
+    }
+    group->info[0].flag |= cEmGroupInfo::EM_INFO_ACTIVE;
+    umaState = 0;
+    if (spAttackOn)
+        umaState = UMA_STATE_SP_ATTACK;
+    spAttackOn = 0;
+    if (ryuhaAttackOn)
+        umaState |= UMA_STATE_RYUHA_ATTACK;
+    ryuhaAttackOn = 0;
+    if (ryuhaTimer > 0)
+        ryuhaTimer--;
+    emflg |= EMFLG_ON_MAT;
+    if (rider && riding == 1) {
+        scrSetTime = 0;
+        emflg &= ~EMFLG_EVENT;
+        if (rider->emflg & EMFLG_FRIEND) {
+            emflg &= ~EMFLG_ENEMY;
+            emflg |= EMFLG_FRIEND;
+        } else {
+            emflg &= ~EMFLG_FRIEND;
+            emflg |= EMFLG_ENEMY;
+        }
+        if (rider != PlCtrl.pPl)
+            emflg &= ~EMFLG_2P;
+        else
+            emflg |= EMFLG_2P;
+        if (moveOn) {
+            switch (rno1) {
+            case R1_UMA_WAIT:
+                setRno01(R0_MOVE, R1_UMA_MOVE);
+                break;
+            case R1_UMA_NORI:
+            case R1_UMA_ORI:
+                break;
+            case R1_UMA_MOVE:
+                umaState |= UMA_STATE_KEEP_RUN;
+                break;
+            case R1_UMA_STOP:
+            case R1_UMA_DM:
+            case R1_UMA_HUTTOBI:
+            case R1_UMA_LONG_TAIKI:
+            case R1_UMA_RUN_START:
+                break;
+            }
+        } else {
+            switch (rno1) {
+            case R1_UMA_WAIT:
+            case R1_UMA_NORI:
+            case R1_UMA_ORI:
+                break;
+            case R1_UMA_MOVE:
+                if (!(umaState & UMA_STATE_RYUHA_ATTACK))
+                    setRno01(R0_MOVE, R1_UMA_STOP);
+                else
+                    umaState |= UMA_STATE_KEEP_RUN;
+                break;
+            case R1_UMA_STOP:
+            case R1_UMA_DM:
+            case R1_UMA_HUTTOBI:
+            case R1_UMA_LONG_TAIKI:
+            case R1_UMA_RUN_START:
+                break;
+            }
+        }
+        moveOn = 0;
+        spAttackRate = 1.0f;
+        ryuhaAttackRate = 1.0f;
+        if (umaState & UMA_STATE_SP_ATTACK)
+            spAttackRate = 1.5f;
+        if (umaState & UMA_STATE_RYUHA_ATTACK) {
+            spAttackRate = 1.0f;
+            ryuhaAttackRate = 1.5f;
+        }
+        rider->kageY = pos[1];
+    } else {
+        emflg |= EMFLG_EVENT;
+    }
+    emBaseFlg2 = 0;
+    switch (rno0) {
+    case R0_INIT:
+        r0_init();
+        return;
+    case R0_MOVE:
+        r0_move();
+        break;
+    }
+    PartsWorldCalc();
+    em_oba_hit_ck();
+    em_hit_ck();
+    em_pos_setY();
+    if (posMoved == 1) {
+        PartsWorldCalc();
+        posMoved = 0;
+    }
+    em_base_seq_move(0);
+    if (rider)
+        rider->oba.field_0x04 |= 2;
+    nextAlpha = alpha;
+    if (emflg & EMFLG_DIE) {
+        if (emBaseFlg & EMBASEFLG_DIE_SOON)
+            nextAlpha = 0;
+        else
+            nextAlpha -= DIE_ALPHA_STEP;
+        if (nextAlpha < DIE_ALPHA_STEP)
+            Release();
+    } else if (camDist < EmCtrl.camFadeDist) {
+        if (!(emBaseFlg & EMBASEFLG_NO_FADE) && nextAlpha < ALPHA_OPAQUE) {
+            nextAlpha += 16;
+            if (nextAlpha > ALPHA_OPAQUE)
+                nextAlpha = ALPHA_OPAQUE;
+        }
+    } else if (nextAlpha > 8) {
+        nextAlpha -= 8;
+    } else {
+        nextAlpha = 0;
+    }
+    SetAlpha(nextAlpha);
+}
+
+void cEm35::r0_move()
+{
+    oba.field_0x04 |= 4;
+    oba.field_0x04 &= ~8;
+    switch (rno1) {
+    case R1_UMA_WAIT:
+        em35_r1_move_wait();
+        break;
+    case R1_UMA_NORI:
+        em35_r1_move_nori();
+        break;
+    case R1_UMA_ORI:
+        em35_r1_move_ori();
+        break;
+    case R1_UMA_MOVE:
+        em35_r1_move_move();
+        break;
+    case R1_UMA_STOP:
+        em35_r1_move_stop();
+        break;
+    case R1_UMA_DM:
+        em35_r1_move_dm();
+        break;
+    case R1_UMA_HUTTOBI:
+        em35_r1_move_huttobi();
+        break;
+    case R1_UMA_LONG_TAIKI:
+        em35_r1_move_long_taiki();
+        break;
+    case R1_UMA_RUN_START:
+        em35_r1_move_run_start();
+        break;
+    }
+}
+
+void cEm35::Dm_ck()
+{
+    if (!isDamaged())
+        return;
+    if (rider) {
+        if (rider->emflg & EMFLG_ENEMY) {
+            if (!(dm.emflg & EMFLG_PL))
+                return;
+        } else if (rider->emflg & EMFLG_FRIEND) {
+            if (dm.emflg & EMFLG_FRIEND)
+                return;
+        }
+    }
+    for (int i = 0; i < group->infoNum; i++) {
+        if (group->info[i].emId == uniqueId && (group->info[i].flag & cEmGroupInfo::EM_INFO_EVENT))
+            return;
+    }
+    if (dmCnt)
+        return;
+    setDmCnt(20);
+    u32 kind = dm.atk.kind;
+    if (umaState & UMA_STATE_SP_ATTACK)
+        return;
+    lifeDownSet(1);
+    if (!(emflg & EMFLG_DIE_EVENT) && (umaState & UMA_STATE_RYUHA_ATTACK))
+        return;
+    if (rider) {
+        rider->padVibReq(0, 15, 0, 0, 0, 0, NULL);
+        if (rider && (emflg & EMFLG_2P))
+            setHitSe();
+    }
+    switch (kind) {
+    case ATK_CK_WORK::ATK_KIND_2:
+    case ATK_CK_WORK::ATK_KIND_FLY_HIGH:
+    case ATK_CK_WORK::ATK_KIND_FLY:
+    case ATK_CK_WORK::ATK_KIND_7:
+        emflg |= EMFLG_DIE_EVENT;
+        SndSE.seReq3D(voiceBank(), SE_UMA_HUTTOBI, pos, 0, 0, 0, 0);
+        setRno0123(R0_MOVE, R1_UMA_HUTTOBI, 0, 0);
+        break;
+    default:
+        if (emflg & EMFLG_DIE_EVENT) {
+            SndSE.seReq3D(voiceBank(), SE_UMA_HUTTOBI, pos, 0, 0, 0, 0);
+            setRno0123(R0_MOVE, R1_UMA_HUTTOBI, 0, 0);
+        } else {
+            SndSE.seReq3D(voiceBank(), SE_UMA_DM, pos, 0, 0, 0, 0);
+            setRno0123(R0_MOVE, R1_UMA_DM, 0, 0);
+        }
+        break;
+    }
+}
+
+void cEm35::em35_r1_move_wait()
+{
+    umaState |= UMA_STATE_WAIT;
+    emBaseFlg2 |= EMBASEFLG2_NO_POS_Y;
+    switch (rno2) {
+    case 0:
+        umaState |= UMA_STATE_WAIT_BEGIN;
+        motion.setMotion(motionPtr, MOT_UMA_WAIT, NULL, 0, sequencePtr, MOT_UMA_WAIT, 0.0f, 60.0f, MOT_FLG_DEFAULT);
+        rno2++;
+    case 1: {
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion()) {
+            if (GameRnd() % 20 == 0)
+                setRno0123(R0_MOVE, R1_UMA_LONG_TAIKI, 0, 0);
+        }
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+}
+
+void cEm35::em35_r1_move_nori()
+{
+    umaState |= UMA_STATE_NORI;
+    switch (rno2) {
+    case 0:
+        rider->pos[0] = 0.0f;
+        rider->pos[1] = 1.5f;
+        rider->pos[2] = 1.0f;
+        rider->ang[0] = 0.0f;
+        rider->ang[1] = 0.0f;
+        rider->ang[2] = 0.0f;
+        rider->attachParent(this, UMA_PARTS_SEAT);
+        rider->PartsInit();
+        umaState |= UMA_STATE_NORI_BEGIN;
+        motion.setMotion(motionPtr, MOT_UMA_NORI, NULL, 0, sequencePtr, MOT_UMA_NORI, 0.0f, 0.0f, MOT_FLG_DEFAULT);
+        rno2++;
+    case 1: {
+        setDmCnt(20);
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion()) {
+            riding = 1;
+            setRno01(R0_MOVE, R1_UMA_WAIT);
+        }
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+    if (rider)
+        rider->kageY = pos[1];
+}
+
+void cEm35::em35_r1_move_ori()
+{
+    switch (rno2) {
+    case 0:
+        umaState |= UMA_STATE_ORI_BEGIN;
+        motion.setMotion(motionPtr, MOT_UMA_ORI, NULL, 0, sequencePtr, MOT_UMA_ORI, 0.0f, 0.0f, MOT_FLG_DEFAULT);
+        rno2++;
+    case 1: {
+        setDmCnt(20);
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion()) {
+            setRno01(R0_MOVE, R1_UMA_WAIT);
+            setDmCnt(20);
+        }
+        PartsWorldCalc();
+        {
+            /* Its rider must not come down behind a wall. */
+            VEC to;
+            VEC from;
+            VEC dir;
+            VEC koten;
+            u32 hit;
+            to[0] = getPartsPtr(UMA_PARTS_SEAT)->getWMat2()[3][0];
+            to[1] = getPartsPtr(UMA_PARTS_SEAT)->getWMat2()[3][1];
+            to[2] = getPartsPtr(UMA_PARTS_SEAT)->getWMat2()[3][2];
+            copyVec(from, pos);
+            sceVu0SubVector(dir, to, from);
+            dir[1] = 0.0f;
+            capVu0NormalizeW(dir, dir);
+            if (rider)
+                capVu0ScaleVector(dir, dir, rider->kabe_r);
+            else
+                capVu0ScaleVector(dir, dir, 15.0f);
+            capVu0AddVectorXYZ(to, to, dir);
+            from[1] += 0.01f;
+            u32 *poly = cAD.HitCheck(hit, from, to, ATARI_WALL_PL, 0, 0, NULL, NULL);
+            if (hit) {
+                cAD.getKoten(poly, 0, koten);
+                capVu0SubVectorXYZ(to, koten, to);
+                capVu0AddVectorXYZ(pos, to, pos);
+                PartsWorldCalc();
+                posMoved = 1;
+                emBaseFlg |= EMBASEFLG_WALL_HIT | EMBASEFLG_YARARE;
+            }
+        }
+        if (motion.motion[MOTION_HALF_0].frame >= 40.0f) {
+            if (motion.motion[MOTION_HALF_0].frame == 40.0f) {
+                if (!(rider->plStatusOld & PL_STATUS_SP_COMBO))
+                    effect_sys.eff_del(EFF_RIDER, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
+                rider->detachParent();
+                rider->pos[0] = getPartsPtr(UMA_PARTS_SEAT)->getWMat2()[3][0];
+                rider->pos[1] = getPartsPtr(UMA_PARTS_SEAT)->getWMat2()[3][1];
+                rider->pos[2] = getPartsPtr(UMA_PARTS_SEAT)->getWMat2()[3][2];
+                copyVec(rider->oldPos, rider->pos);
+                rider->ang[0] = ang[0];
+                rider->ang[1] = ang[1];
+                rider->ang[2] = ang[2];
+                rider->oba.field_0x04 &= ~2;
+                rider->PartsInit();
+                rider = NULL;
+                getting = 0;
+                umaState = 0;
+                group->info[0].flag |= cEmGroupInfo::EM_INFO_ACTIVE;
+                for (int i = 0; i < get_Group()->infoNum; i++) {
+                    if (get_Group()->info[i].emId == uniqueId)
+                        get_Group()->info[i].flag |= cEmGroupInfo::EM_INFO_ACTIVE;
+                }
+                pEmGroupInfo->AddEmGroupInfo_act(group);
+                pEmGroupInfo->emNum += group->infoNum;
+                ShowSignal();
+                em_Hide_Off();
+            }
+        } else {
+            umaState |= UMA_STATE_ORI;
+        }
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+}
+
+void cEm35::em35_r1_move_move()
+{
+    f32 speed = 0.0f;
+
+    umaState |= UMA_STATE_RUN;
+    switch (rno2) {
+    case 0:
+        umaState |= UMA_STATE_RUN_BEGIN;
+        motion.setMotion(motionPtr, MOT_UMA_MOVE, NULL, 0, sequencePtr, MOT_UMA_MOVE, 0.0f, 0.0f, MOT_FLG_DEFAULT);
+        timer = 0;
+        rno2++;
+    case 1: {
+        runSpeed *= 0.995f;
+        runSpeed = runSpeed < 1.0f ? 1.0f : runSpeed > 10.0f ? 10.0f : runSpeed;
+        if (rider == PlCtrl.pPl) {
+            if (PlCtrl.ckPlEquipBit(PL_EQUIP_UMA_SPEED) == 1)
+                speed = 0.21f;
+        } else {
+            oba.field_0x04 |= 8;
+        }
+        speed += runSpeed;
+        if (speed > 1.5f)
+            speed = 1.5f;
+        if ((umaState & UMA_STATE_RYUHA_ATTACK) && runSpeed > 1.1f) {
+            if (Game.get_pRoom()->gameFrameCnt % 2u == 0)
+                effect_sys.emi_set(EFF_RUN_FAST, NULL, NULL, partsMat(this), NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        }
+        if (umaState & UMA_STATE_SP_ATTACK) {
+            if (Game.get_pRoom()->gameFrameCnt % 2u == 0)
+                effect_sys.emi_set(EFF_RUN_FAST, NULL, NULL, partsMat(this), NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        }
+        if (get_motStopTimer())
+            break;
+        timer++;
+        if (timer == 9) {
+            if (floorFlag & GROUND_WATER)
+                SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_UMA_RUN_WATER, pos, 0, 0, 0, 0);
+            else if (runSpeed < 1.2f)
+                SndSE.seReq3D(voiceBank(), SE_UMA_RUN, pos, 0, 0, 0, 0);
+            else if (runSpeed < 1.4f)
+                SndSE.seReq3D(voiceBank(), SE_UMA_RUN + 1, pos, 0, 0, 0, 0);
+            else if (runSpeed < 1.6f)
+                SndSE.seReq3D(voiceBank(), SE_UMA_RUN + 2, pos, 0, 0, 0, 0);
+            else if (runSpeed < 1.8f)
+                SndSE.seReq3D(voiceBank(), SE_UMA_RUN + 3, pos, 0, 0, 0, 0);
+        }
+        if (motion.moveMotion())
+            timer = 0;
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        sceVu0ScaleVectorXYZ(move, move, speed);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+    if (umaState & (UMA_STATE_SP_ATTACK | UMA_STATE_RYUHA_ATTACK)) {
+        VEC atkPos;
+        ATK_CK_WORK atk;
+        atk.range = 5.0f;
+        atk.no = 1;
+        atk.type = 15;
+        if (emflg & EMFLG_FRIEND)
+            atk.flag = ATK_CK_WORK::ATK_FLAG_20000 | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_02;
+        else
+            atk.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_02;
+        if (rider != PlCtrl.pPl)
+            atk.flag |= ATK_CK_WORK::ATK_FLAG_08;
+        if (umaState & UMA_STATE_SP_ATTACK)
+            atk.attr = rider->plAttr;
+        else
+            atk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+        atk.se = 25;
+        atk.kind = ATK_CK_WORK::ATK_KIND_FLY_FAR;
+        if (umaState & UMA_STATE_SP_ATTACK)
+            atk.power = 2600.0f;
+        else
+            atk.power = 1600.0f;
+        atk.gauge = 0;
+        copyVec(atkPos, getPartsPtr(UMA_PARTS_HEAD)->getWMat2()[3]);
+        Attack_ck(*this, atkPos, atkPos, atk);
+        atkPos[1] -= 10.0f;
+        Attack_ck(*this, atkPos, atkPos, atk);
+    }
+}
+
+void cEm35::em35_r1_move_stop()
+{
+    umaState |= UMA_STATE_STOP;
+    switch (rno2) {
+    case 0:
+        umaState |= UMA_STATE_STOP_BEGIN;
+        motion.setMotion(motionPtr, MOT_UMA_STOP, NULL, 0, sequencePtr, MOT_UMA_STOP, 0.0f, 0.0f, MOT_FLG_DEFAULT);
+        SndSE.seReq3D(voiceBank(), SE_UMA_STOP, pos, 0, 0, 0, 0);
+        rno2++;
+    case 1: {
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            setRno0123(R0_MOVE, R1_UMA_WAIT, 0, 0);
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+}
+
+void cEm35::em35_r1_move_dm()
+{
+    umaState |= UMA_STATE_DM;
+    switch (rno2) {
+    case 0:
+        umaState |= UMA_STATE_DM_BEGIN;
+        motion.setMotion(motionPtr, MOT_UMA_DM, NULL, 0, sequencePtr, MOT_UMA_DM, 0.0f, 0.0f, MOT_FLG_DEFAULT);
+        rno2++;
+    case 1: {
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            setRno0123(R0_MOVE, R1_UMA_WAIT, 0, 0);
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+}
+
+void cEm35::em35_r1_move_huttobi()
+{
+    umaState |= UMA_STATE_HUTTOBI;
+    switch (rno2) {
+    case 0:
+        umaState |= UMA_STATE_HUTTOBI_BEGIN;
+        if (emflg & EMFLG_DIE_EVENT)
+            motion.setMotion(motionPtr, MOT_UMA_DIE, NULL, 0, sequencePtr, MOT_UMA_DIE, 0.0f, 0.0f,
+                             _Motion::FLAG_ROOT_MOVE);
+        else
+            motion.setMotion(motionPtr, MOT_UMA_HUTTOBI, NULL, 0, sequencePtr, MOT_UMA_HUTTOBI, 0.0f, 0.0f,
+                             _Motion::FLAG_ROOT_MOVE);
+        rno2++;
+    case 1: {
+        if (get_motStopTimer())
+            break;
+        setDmCnt(1);
+        if (motion.moveMotion()) {
+            if (!(emflg & EMFLG_DIE_EVENT)) {
+                setRno0123(R0_MOVE, R1_UMA_WAIT, 0, 0);
+            } else {
+                emflg |= EMFLG_DIE;
+                rno2++;
+            }
+        }
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    case 2:
+        if (get_motStopTimer())
+            break;
+        motion.moveMotion();
+        break;
+    }
+}
+
+void cEm35::em35_r1_move_long_taiki()
+{
+    umaState |= UMA_STATE_WAIT;
+    switch (rno2) {
+    case 0:
+        umaState |= UMA_STATE_WAIT_BEGIN;
+        motion.setMotion(motionPtr, MOT_UMA_LONG_TAIKI, NULL, 0, sequencePtr, MOT_UMA_LONG_TAIKI, 0.0f, 60.0f,
+                         MOT_FLG_DEFAULT);
+        rno2++;
+    case 1: {
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            setRno0123(R0_MOVE, R1_UMA_WAIT, 0, 0);
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+}
+
+void cEm35::em35_r1_move_run_start()
+{
+    umaState |= UMA_STATE_RUN_START;
+    switch (rno2) {
+    case 0:
+        umaState |= UMA_STATE_RUN_START_BEGIN;
+        motion.setMotion(motionPtr, MOT_UMA_RUN_START, NULL, 0, sequencePtr, MOT_UMA_RUN_START, 0.0f, 0.0f,
+                         MOT_FLG_DEFAULT);
+        rno2++;
+    case 1: {
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            setRno0123(R0_MOVE, R1_UMA_MOVE, 0, 0);
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+}
+
+void cEm35::em_base_seq_move(u32 half)
+{
+    if (get_motStopTimer())
+        return;
+    u32 seqFlag = motion.motion[MOTION_HALF_0].seqFlag;
+    int effGroup = half == 1;
+    f32 (*mat)[4];
+    if (seqFlag & SEQ_UMA_STEP_L) {
+        mat = getPartsPtr(UMA_PARTS_LEG_L)->getWMat2();
+        if (floorFlag & GROUND_WATER) {
+            f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
+            VEC effPos;
+            effPos[0] = mat[3][0];
+            effPos[1] = y;
+            effPos[2] = mat[3][2];
+            effect_sys.emi_set(EFF_STEP_WATER, effPos, ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+        } else {
+            effect_sys.emi_set(EFF_STEP, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+        }
+    }
+    if (seqFlag & SEQ_UMA_STEP_R) {
+        mat = getPartsPtr(UMA_PARTS_LEG_R)->getWMat2();
+        if (floorFlag & GROUND_WATER) {
+            f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
+            VEC effPos;
+            effPos[0] = mat[3][0];
+            effPos[1] = y;
+            effPos[2] = mat[3][2];
+            effect_sys.emi_set(EFF_STEP_WATER, effPos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+        } else {
+            effect_sys.emi_set(EFF_STEP, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+        }
+    }
+    if (seqFlag & SEQ_UMA_STEP_BOTH) {
+        mat = getPartsPtr(UMA_PARTS_LEG_L)->getWMat2();
+        if (floorFlag & GROUND_WATER) {
+            f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
+            VEC effPos;
+            effPos[0] = mat[3][0];
+            effPos[1] = y;
+            effPos[2] = mat[3][2];
+            effect_sys.emi_set(EFF_STEP_2_WATER, effPos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+        } else {
+            effect_sys.emi_set(EFF_STEP_2, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+        }
+        mat = getPartsPtr(UMA_PARTS_LEG_R)->getWMat2();
+        if (floorFlag & GROUND_WATER) {
+            f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
+            VEC effPos;
+            effPos[0] = mat[3][0];
+            effPos[1] = y;
+            effPos[2] = mat[3][2];
+            effect_sys.emi_set(EFF_STEP_2_WATER, effPos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+        } else {
+            effect_sys.emi_set(EFF_STEP_2, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+        }
+    }
+    if (seqFlag & SEQ_UMA_JUMP) {
+        mat = getPartsPtr(UMA_PARTS_LEG_L)->getWMat2();
+        if (floorFlag & GROUND_WATER)
+            effect_sys.emi_set(EFF_JUMP_WATER, mat[3], NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+        else
+            effect_sys.emi_set(EFF_JUMP, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+    }
+    if (seqFlag & SEQ_UMA_FALL) {
+        mat = getWMat2();
+        if (floorFlag & GROUND_WATER) {
+            f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
+            VEC effPos;
+            effPos[0] = mat[3][0];
+            effPos[1] = y;
+            effPos[2] = mat[3][2];
+            effect_sys.emi_set(EFF_FALL_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+        } else {
+            effect_sys.emi_set(EFF_FALL, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+        }
+    }
+}
+
+/* The sound of the blow that has hit it: the attacker knows which one. */
+void cEm35::setHitSe()
+{
+    u32 bank;
+    u32 no;
+    cPl *pl = PlCtrl.pPl;
+    u32 rnd = GameRnd() & 7;
+
+    if (dm.emflg & EMFLG_PL) {
+        pl = PlCtrl.pPl;
+    } else if (dm.emflg & (EMFLG_EMPL | EMFLG_EMPL_2)) {
+        pl = NULL;
+        for (u32 i = 0; i < EmCtrl.actGroupNum; i++) {
+            cEmGroupInfo::EM_GROUP_INFO *group = EmCtrl.actGroup[i];
+            for (u32 j = 0; j < group->infoNum; j++) {
+                if (group->info[j].emId == dm.uniqueId) {
+                    if (group->info[j].em)
+                        pl = (cPl *)group->info[j].em;
+                    break;
+                }
+            }
+        }
+        if (pl == NULL)
+            return;
+    }
+    bank = EmCtrl.dmSeBankNo;
+    switch (dm.atk.se) {
+    case 16:
+        no = (GameRnd() & 1) + 201;
+        break;
+    case 17:
+        no = (GameRnd() & 1) + 204;
+        break;
+    case 18:
+        no = 207;
+        break;
+    case 19:
+        no = 209;
+        break;
+    case 22:
+        no = 216;
+        break;
+    case 21:
+        no = 218;
+        break;
+    case 23:
+        no = 213;
+        break;
+    case 24:
+        bank = Game.get_pRoom()->get_stageBankNo();
+        no = 52;
+        break;
+    case 26:
+        bank = Game.get_pRoom()->get_stageBankNo();
+        no = 53;
+        break;
+    case 20:
+        no = 210;
+        break;
+    case 25:
+        no = 50;
+        break;
+    case 27:
+        no = 4;
+        bank = Game.get_pRoom()->get_stageBankNo();
+        break;
+    case 28:
+        no = Game.get_pRoom()->scrNo == 4 ? 6 : 7;
+        bank = Game.get_pRoom()->get_stageBankNo();
+        break;
+    case 0:
+    case 1:
+    case 2:
+        pl->getlAttackHitCode(dm.atk.no, rnd, dm.atk.hitNum, &bank, &no);
+        break;
+    case 4:
+        pl->getSpHitCode(dm.atk.no, &bank, &no);
+        break;
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+        pl->getRyuhaHitCode(dm.atk.se - 5, dm.atk.no, &bank, &no);
+        break;
+    default:
+        return;
+    }
+    SndSE.seReq3D(bank, no, pos, 0, 0, 0, 0);
+}

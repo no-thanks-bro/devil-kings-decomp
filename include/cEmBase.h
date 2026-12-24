@@ -328,7 +328,7 @@ public:
     u8 jumpDown;              /* 0x847: it is past the top of its jump */
     u8 field_0x848[0x8];     /* 0x848 */
     VEC jumpMove;             /* 0x850: how far it jumps in a frame */
-    int field_0x860;         /* 0x860 */
+    int shieldLife;           /* 0x860: what the shield of a cEm16 still holds, -1 = it has none */
     u8 field_0x864[0xC];     /* 0x864 */
     /* size 0x870 or more */
 };

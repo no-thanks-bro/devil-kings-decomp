@@ -23,7 +23,7 @@ public:
     cEm16() {}
     virtual ~cEm16() {}
 
-    f32 field_0x890;     /* 0x890 ? */
+    f32 guardSpeed;      /* 0x890: how fast a blow at its shield pushes it back */
     u8 field_0x894[0xC]; /* 0x894 */
     /* size 0x8A0 or more */
 };

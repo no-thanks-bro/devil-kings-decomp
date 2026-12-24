@@ -21,6 +21,8 @@ enum PL_EQUIP
     PL_EQUIP_ANTI_20 = 6,
     PL_EQUIP_ANTI_24 = 7,
     PL_EQUIP_ANTI_NAME = 8,     /* those with a name */
+    PL_EQUIP_UMA_SPEED = 9,     /* a horse runs faster */
+    PL_EQUIP_SHIELD_BREAK = 19, /* a blow breaks a shield at once */
     PL_EQUIP_COMBO_FRIEND = 21, /* GUESS: blows at friends count for the combo too */
     PL_EQUIP_BLOW_AWAY = 23,    /* GUESS: enemies fly three times as far */
     PL_EQUIP_EMPL_POWER = 24,   /* GUESS: characters with a name are weaker, others stronger */

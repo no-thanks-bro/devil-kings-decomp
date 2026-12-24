@@ -1,0 +1,464 @@
+#include "cEm16.h"
+#include "AtariCtrl.h"
+#include "Damage.h"
+#include "caplib.h"
+#include "cCamera.h"
+#include "cEffSys.h"
+#include "cEmCtrl.h"
+#include "cEmWep.h"
+#include "cGame.h"
+#include "cPlCtrl.h"
+#include "cSndSE.h"
+#include "sub.h"
+#include "sub_draw.h"
+
+/* The soldiers with a large shield; the other types are a cEm06. */
+enum
+{
+    SHIELD_LIFE = 10,
+    SHIELD_LIFE_CONV = 15, /* with other types of enemies than usual (cEmCtrl::emTypeConv) */
+    SHIELD_NONE = -1,
+    /* The effects */
+    EFF_SHIELD_GUARD = 0xAE,
+    EFF_SHIELD_BREAK = 0xAB,
+    EFF_SHIELD_BREAK_ROOM_13 = 0x4F4,
+    EFF_SHIELD_BREAK_ROOM_2 = 0x4F5,
+    EFF_SHIELD_BREAK_ROOM_15 = 0x4F6,
+    /* The motions */
+    MOT_SHIELD_GUARD = 0x9C,
+    MOT_SHIELD_BREAK = 0x9D,
+    /* The sounds of cEmCtrl::seBankNo */
+    SE_SHIELD_BREAK = 0x1A
+};
+
+void cEm16::Initialize()
+{
+    switch (emType) {
+    case EM_TYPE_16:
+        scale = 1.0f;
+        em_base_initialize();
+        setRno0123(R0_INIT, 0, 0, 0);
+        oba.Oba_init_mat(this, 6.0f, 20.0f, partsMat(this), 0.0f, 0.0f, 0.0f, 0);
+        break;
+    default:
+        cEm06::Initialize();
+        break;
+    }
+}
+
+void cEm16::r0_init()
+{
+    shieldLife = SHIELD_NONE;
+    switch (emType) {
+    case EM_TYPE_16:
+        EmCtrl.EnemyInit(this, 0);
+        em_base_init();
+        if (uniqueId & 1)
+            setRno01(R0_MOVE, R1_WAIT00);
+        else
+            setRno01(R0_MOVE, R1_WAIT01);
+        if (spStart == 1)
+            spType = 1;
+        if (spType == 0)
+            emType = EM_TYPE_1;
+        if (wep00Ptr) {
+            if (defMotFlg & _Motion::FLAG_MIRROR) {
+                wep00Ptr->attachParent(this, PARTS_HAND_R);
+                wep00Ptr->pos[1] = -0.5f;
+                wep00Ptr->ang[0] = PI;
+                wep00Ptr->defMotFlg |= _Motion::FLAG_MIRROR;
+            } else {
+                wep00Ptr->attachParent(this, PARTS_HAND);
+            }
+            wep00Ptr->setOyaPtr(this);
+        }
+        if (emType == EM_TYPE_16) {
+            if (wep01Ptr) {
+                if (defMotFlg & _Motion::FLAG_MIRROR) {
+                    wep01Ptr->attachParent(this, PARTS_HAND);
+                    wep01Ptr->defMotFlg |= _Motion::FLAG_MIRROR;
+                } else {
+                    wep01Ptr->attachParent(this, PARTS_HAND_R);
+                }
+                ((cEmWep *)wep01Ptr)->setOyaPtr(this);
+            }
+            em_base_wep_init();
+            if (EmCtrl.emTypeConv == 1)
+                shieldLife = SHIELD_LIFE_CONV;
+            else
+                shieldLife = SHIELD_LIFE;
+            oba.field_0x04 |= 4;
+        }
+        break;
+    default:
+        cEm06::r0_init();
+        break;
+    }
+}
+
+void cEm16::r0_move()
+{
+    em_kage_set();
+    switch (emType) {
+    case EM_TYPE_16:
+        Shield_On();
+        break;
+    default:
+        cEm06::r0_move();
+        break;
+    }
+}
+
+void cEm16::Shield_On()
+{
+    switch (rno1) {
+    default:
+        setRno01(R0_MOVE, R1_WAIT00);
+        em16_r1_move_wait00();
+        break;
+    case R1_MOVE:
+        em16_r1_move_move();
+        break;
+    case R1_MOVE2:
+        em16_r1_move_tate_hakai();
+        break;
+    case R1_UKAGAI_L:
+        em16_r1_move_ukagai_l();
+        break;
+    case R1_UKAGAI_R:
+        em16_r1_move_ukagai_r();
+        break;
+    case R1_B_ATK01:
+    case R1_B_ATK02:
+    case R1_B_ATK03:
+    case R1_B_ATK04:
+    case R1_S_ATK01:
+    case R1_S_ATK02:
+    case R1_S_ATK03:
+    case R1_S_ATK04:
+        em16_r1_move_b_atk();
+        em_atk_set(EM_ATK_TYPE_B, ATK_CK_WORK::ATK_ATTR_NONE, ATK_CK_WORK::ATK_SE_SPEAR, 1, 0, 0);
+        break;
+    case R1_WAIT00:
+    case R1_WAIT01:
+    case R1_ATK_DASH:
+        em16_r1_move_wait00();
+        break;
+    case R1_GUARD:
+        em16_r1_move_guard();
+        break;
+    }
+}
+
+void cEm16::em16_r1_move_wait00()
+{
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, mot_no_ret_wait00(), NULL, 0, sequencePtr, mot_no_ret_wait00(), 0.0f, 60.0f,
+                         defMotFlg | MOT_FLG_DEFAULT);
+        act_flag = 0;
+        rno2++;
+    case 1: {
+        emBaseFlg2 |= EMBASEFLG2_NO_POS_Y;
+        if (get_motStopTimer())
+            break;
+        int end = motion.moveMotion();
+        if (!(emBaseFlg & EMBASEFLG_STAY) && !(emBaseFlg & EMBASEFLG_EVENT_ROOT) && targetOn) {
+            ang[1] = Muki_plus_y(pos, movePos, ang[1], PI / 180.0f * 10.0f);
+            if (emBaseFlg & EMBASEFLG_GENE) {
+                setRno01(R0_MOVE, R1_MOVE);
+            } else if (end) {
+                if (targetDist < battleDist) {
+                    VEC camAng;
+                    VEC dir;
+                    copyVec(camAng, CamWork.get_ang());
+                    copyVec(dir, CamWork.get_pos());
+                    capVu0SubVectorXYZ(dir, pos, dir);
+                    atan2f(dir[0], dir[2]);
+                    u32 rnd = GameRnd();
+                    if (rnd < 0x40) {
+                        if (rnd & 1)
+                            setRno01(R0_MOVE, R1_UKAGAI_R);
+                        else
+                            setRno01(R0_MOVE, R1_UKAGAI_L);
+                    }
+                    if ((int)(GameRnd() % 10) < emExt->atkFreq + EmCtrl.attackRate)
+                        setRno01(R0_MOVE, R1_B_ATK01);
+                } else if (targetDist < searchDist) {
+                    if (!groupManager || ((cEmBase *)groupManager)->get_act_flag() == 1) {
+                        setRno01(R0_MOVE, R1_MOVE);
+                        act_flag = 1;
+                    }
+                }
+            }
+        }
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+    if ((emBaseFlg & EMBASEFLG_1000000) && nameId == -1 && isBukaAtkEnd(EmCtrl)) {
+        emBaseFlg &= ~EMBASEFLG_1000000;
+        if ((emBaseFlg & EMBASEFLG_TARGET_PL) && targetDist < battleDist * 1.5f) {
+            setDmCnt(20);
+            setRno0123(R0_MOVE, R1_B_ATK01, 0, 0);
+        }
+    }
+}
+
+void cEm16::em16_r1_move_wait01()
+{
+}
+
+/* A blow at the shield pushes it back. */
+void cEm16::em16_r1_move_guard()
+{
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, MOT_SHIELD_GUARD, NULL, 0, sequencePtr, MOT_SHIELD_GUARD, 0.0f, 60.0f,
+                         defMotFlg | MOT_FLG_DEFAULT);
+        if (wep01Ptr) {
+            effect_sys.emi_set(EFF_SHIELD_GUARD, NULL, NULL, partsMat(wep01Ptr->getPartsPtr(PARTS_ROOT)), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            EmCtrl.call_Attack_SE(pos, (eEmId)wep01Ptr->getId());
+        }
+        guardSpeed = 3.0f;
+        rno2++;
+    case 1: {
+        if (get_motStopTimer())
+            break;
+        MTX mat;
+        VEC back = {0.0f, 0.0f, 0.0f, 1.0f};
+        back[2] = -guardSpeed;
+        sceVu0UnitMatrix(mat);
+        sceVu0RotMatrixY(mat, mat, ang[1]);
+        capVu0ApplyMatrixXYZ(back, mat, back);
+        capVu0AddVectorXYZ(pos, pos, back);
+        if (motion.moveMotion())
+            setRno01(R0_MOVE, R1_WAIT00);
+        if (guardSpeed > 0.0f)
+            guardSpeed -= 0.5f;
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+}
+
+void cEm16::em16_r1_move_move()
+{
+    emBaseFlg2 |= EMBASEFLG2_4;
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 15.0f,
+                         defMotFlg | MOT_FLG_DEFAULT);
+        rno2++;
+    case 1: {
+        if ((emBaseFlg & EMBASEFLG_GENE) && targetDist > searchDist)
+            setMotionSpeed(this, 1.5f);
+        else
+            setMotionSpeed(this, 1.0f);
+        if (get_motStopTimer())
+            break;
+        ang[1] = Muki_plus_y(pos, movePos, ang[1], PI / 180.0f * 6.0f);
+        motion.moveMotion();
+        if (targetDist < battleDist) {
+            if (emBaseFlg & EMBASEFLG_STAY)
+                setRno01(R0_MOVE, R1_WAIT00);
+            else
+                setRno01(R0_MOVE, R1_WAIT00);
+        }
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+    if ((emBaseFlg & EMBASEFLG_1000000) && nameId == -1 && isBukaAtkEnd(EmCtrl)) {
+        emBaseFlg &= ~EMBASEFLG_1000000;
+        if ((emBaseFlg & EMBASEFLG_TARGET_PL) && targetDist < battleDist * 1.5f) {
+            setDmCnt(20);
+            setRno0123(R0_MOVE, R1_B_ATK01, 0, 0);
+        }
+    }
+}
+
+void cEm16::em16_r1_move_ukagai_l()
+{
+    emBaseFlg2 |= EMBASEFLG2_UKAGAI;
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, mot_no_ret_ukagai_l(), NULL, 0, sequencePtr, mot_no_ret_ukagai_l(), 0.0f, 15.0f,
+                         defMotFlg | MOT_FLG_DEFAULT | _Motion::FLAG_REVERSE);
+        rno2++;
+        timer = (GameRnd() & 3) + 2;
+    case 1: {
+        if (get_motStopTimer())
+            break;
+        ang[1] = Muki_plus_y(pos, targetPos, ang[1], PI / 180.0f * 5.0f);
+        if (motion.moveMotion()) {
+            if (--timer < 0) {
+                if (GameRnd() < 0x40)
+                    setRno01(R0_MOVE, R1_UKAGAI_R);
+                else
+                    setRno01(R0_MOVE, R1_WAIT00);
+            }
+            if ((int)(GameRnd() % 10) < emExt->atkFreq + EmCtrl.attackRate)
+                setRno01(R0_MOVE, R1_B_ATK01);
+            if (targetDist > battleDist * 2.0f)
+                setRno01(R0_MOVE, R1_MOVE);
+        }
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+    if ((emBaseFlg & EMBASEFLG_1000000) && nameId == -1 && isBukaAtkEnd(EmCtrl)) {
+        emBaseFlg &= ~EMBASEFLG_1000000;
+        if ((emBaseFlg & EMBASEFLG_TARGET_PL) && targetDist < battleDist * 1.5f) {
+            setDmCnt(20);
+            setRno0123(R0_MOVE, R1_B_ATK01, 0, 0);
+        }
+    }
+}
+
+void cEm16::em16_r1_move_ukagai_r()
+{
+    emBaseFlg2 |= EMBASEFLG2_UKAGAI;
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, mot_no_ret_ukagai_r(), NULL, 0, sequencePtr, mot_no_ret_ukagai_r(), 0.0f, 15.0f,
+                         defMotFlg | MOT_FLG_DEFAULT);
+        rno2++;
+        timer = (GameRnd() & 3) + 2;
+    case 1: {
+        if (get_motStopTimer())
+            break;
+        ang[1] = Muki_plus_y(pos, movePos, ang[1], PI / 180.0f * 10.0f);
+        if (motion.moveMotion()) {
+            if (--timer < 0) {
+                if (GameRnd() < 0x40)
+                    setRno01(R0_MOVE, R1_UKAGAI_L);
+                else
+                    setRno01(R0_MOVE, R1_WAIT00);
+            }
+            if ((int)(GameRnd() % 10) < emExt->atkFreq + EmCtrl.attackRate)
+                setRno01(R0_MOVE, R1_B_ATK01);
+            if (targetDist > battleDist * 1.5f)
+                setRno0123(R0_MOVE, R1_MOVE, 0, 0);
+        }
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+}
+
+void cEm16::em16_r1_move_b_atk()
+{
+    emBaseFlg2 |= EMBASEFLG2_ATK_STEP;
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, mot_no_ret_b_atk_1(), NULL, 0, sequencePtr, mot_no_ret_b_atk_1(), 0.0f, 30.0f,
+                         defMotFlg | MOT_FLG_DEFAULT);
+        rno2++;
+    case 1: {
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            setRno0123(R0_MOVE, R1_WAIT00, 0, 0);
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+}
+
+/* Its shield breaks: from now on it is a soldier like the others. */
+void cEm16::em16_r1_move_tate_hakai()
+{
+    switch (rno2) {
+    case 0: {
+        motion.setMotion(motionPtr, MOT_SHIELD_BREAK, NULL, 0, sequencePtr, MOT_SHIELD_BREAK, 0.0f, 30.0f,
+                         defMotFlg | MOT_FLG_DEFAULT);
+        f32 (*mat)[4] = getPartsPtr(PARTS_HAND_R)->getWMat2();
+        u32 eff;
+        switch (Game.get_roomNo()) {
+        case 2:
+            eff = EFF_SHIELD_BREAK_ROOM_2;
+            break;
+        case 13:
+            eff = EFF_SHIELD_BREAK_ROOM_13;
+            break;
+        case 15:
+            eff = EFF_SHIELD_BREAK_ROOM_15;
+            break;
+        default:
+            eff = EFF_SHIELD_BREAK;
+            break;
+        }
+        effect_sys.emi_set(eff, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        spType = 0;
+        emType = EM_TYPE_1;
+        SndSE.seReq3D(voiceBank(), SE_SHIELD_BREAK, pos, 0, 0, 0, 0);
+        rno2++;
+    }
+    case 1: {
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            setRno0123(R0_MOVE, R1_WAIT00, 0, 0);
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    }
+}
+
+int cEm16::Guard_ck()
+{
+    if (shieldLife >= 0) {
+        if (Dest_ck(pos, ang[1], dm.pos, PI / 2.0f)) {
+            if (PlCtrl.ckPlEquipBit(PL_EQUIP_SHIELD_BREAK) == 1 || dm.atk.type == 13
+                || (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL)) {
+                shieldLife = SHIELD_NONE;
+            } else if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_20000) {
+                shieldLife = SHIELD_NONE;
+            } else {
+                switch (dm.atk.field_0x11) {
+                case 0:
+                    shieldLife -= 3;
+                    break;
+                case 1:
+                    shieldLife -= 4;
+                    break;
+                case 2:
+                    shieldLife -= 6;
+                    break;
+                }
+            }
+            if (shieldLife >= 0) {
+                setDmCnt(5);
+                setRno0123(R0_MOVE, R1_GUARD, 0, 0);
+            } else {
+                setRno01(R0_MOVE, R1_MOVE2);
+                oba.field_0x04 &= ~4;
+            }
+            return 1;
+        }
+        return 0;
+    }
+    return guard_move();
+}
