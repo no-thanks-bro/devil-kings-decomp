@@ -1200,6 +1200,21 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
             check("check_rules.py: a helper with %s for %s" % (b or "nothing", a), a in text and len(got) == 1 and "another text" in got[0], got)
         R.ORDINARY = real
 
+    def made(self):
+        """classes.py: the size of an object whose constructor stands in the code of the function that makes it."""
+        import classes
+        import classflow as cf
+        import demangle
+        import image
+        img = image.load("main")
+        f = next(f for f in img.funcs if f.name == "init1__5cRoom")
+        cf.K = K = cf.Known()
+        K.vptr = {"cEmGroupInfo": 0x998}
+        facts = {k: {} for k in cf.FACTS}
+        cf.Walk(img, f, facts).run()
+        got = classes.made(facts, K, demangle)
+        check("classes.py: the size given to operator new, without a call of the constructor", list(got.get("cEmGroupInfo", ())) == [0x9A0], got)
+
     def unused_static(self):
         """check_rules.in_game(): a static function without a user is right only when the comparison finds it at its own place,
         in every module that has the file."""
@@ -1277,6 +1292,14 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         check("check_rules.py: ordinary code on the list", len(got) == 1 and "ordinary" in got[0], got)
         got = list(R.check_list(R.vector_list()))
         check("check_rules.py: the list", not got, got)
+        # notes about the work in a comment
+        for c in ("Next idea: the value in a variable of its own", "the game stores the kind first, ours after it", "not tried: a loop", "97.3%, order only",
+                  "91 %, 116 of 116", "p gets $s2", "the game has 42 instructions here", "the permuter finds nothing", "parked"):
+            check("check_rules.py: the comment `%s`" % c, R.PROCESS.search("/* %s */" % c))
+        for c in ("The polygon that was hit the last time is tried first.", "the game has no else here", "50% of the damage", "The game loads the next room.",
+                  "in the order of the buttons only", "colours, hours and yours", "FAKE: the compiler makes one address of the three",
+                  "the GS register ALPHA for it", "$ in a name"):
+            check("check_rules.py: the ordinary comment `%s`" % c, not R.PROCESS.search("/* %s */" % c), R.PROCESS.search("/* %s */" % c))
         # functions that the game does not have
         names = ["Kept__Fi", "Turn__2cXi", "__2cX", "Turn__C2cYi", "plain"]
         body = "(int a)\n{\n    return;\n}\n"
@@ -1318,6 +1341,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
             got, wait = R.invented({rel: text}, names, shown(ok))
             check("check_rules.py: " + what, len(got) == want and not wait and asked == [("src/modules/u.cpp", "own")] * ask, (got, wait, asked))
         self.unused_static()
+        self.made()
         got, wait = R.invented({"src/u.cpp": "void Gone" + body}, None)
         check("check_rules.py: removed functions without the game's files", not got and not wait, (got, wait))
 

@@ -286,6 +286,25 @@ def build():
     return assemble(facts, K, bases, methods, ret, owner, names, sure, hand, special, cf, dm)
 
 
+def made(facts, K, dm, kids=()):
+    """class -> the sizes given to operator new for it. A constructor is called or stands in the code; then the store of the virtual table
+    tells the class. An object has the tables of its bases (same place, stored before) and of its members (in front of its own) too.
+    kids: a class that others derive from is left out unless its constructor is called: several `new` can share the last part of their code."""
+    out = {}
+    for (site, size), v in facts['made'].items():
+        found = []
+        for off, name in v:
+            c = name if off is None else getattr(dm.parse(name), 'cls', None)
+            at = K.vtable_at(c) if c else None
+            if c and (off is None or off == at) and size > (at or 0):
+                found.append((at if at is not None else -1, len(K.chain(c)), c))
+        if found:
+            top = max(found)[:2]
+            for c in {c for at, n, c in found if (at, n) == top and (not kids or not kids[c] or (None, c) in v)}:
+                out.setdefault(c, {}).setdefault(size, site)
+    return out
+
+
 def sizes(facts, K, hand):
     """class -> (size, how, sure)."""
     kids = collections.defaultdict(list)
@@ -304,8 +323,10 @@ def sizes(facts, K, hand):
         if off >= 0 and not st and c not in with_this and c not in K.base:
             low[c] = max(low[c], off + w)
             align[c] = max(align[c], w)
-    for c, v in facts['size'].items():
-        new = {n for how, n in v if how == 'new'}
+    import demangle as dm
+    news = made(facts, K, dm, kids)
+    for c in set(facts['size']) | set(news):
+        v, new = facts['size'].get(c, {}), news.get(c, {})
         mgr = {n for how, n in v if how == 'manager'}
         if new and len(new) == 1:
             out[c] = (min(new), 'operator new', '!')

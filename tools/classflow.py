@@ -13,9 +13,10 @@ A value is a tuple:
   ('K', n)  ('S', offset)                constant, stack address
   ('X', token, factor)                   an unknown number times a constant
   ('V', class, offset)  ('F', class, slot)   virtual table, function taken from it
-  ('N', size)                            memory from operator new
+  ('N', site, offset, size)              memory from operator new; site: the call
 An origin is ('m', class, offset) member, ('g', name, offset) global, ('p', function, i) argument register,
-('r', name) return value, ('t', class, 0) `this`, ('o', name, 0) a global object.
+('r', name) return value, ('t', class, 0) `this`, ('o', name, 0) a global object, ('n', site, size) made by the
+constructor called on that memory.
 """
 import bisect
 import collections
@@ -145,7 +146,7 @@ def plus(a, n):
         return ('K', (a[1] + n) & 0xFFFFFFFF)
     if a[0] == 'S':
         return ('S', a[1] + n)
-    if a[0] in 'TGLV':
+    if a[0] in 'TGLVN':
         return a[:2] + (a[2] + n,) + a[3:]
     return None
 
@@ -164,6 +165,8 @@ class Walk:
         self.img, self.f, self.facts = img, f, facts
         self.collect = False
         self.jalr = None
+        self.at = f.addr                                   # the last instruction before a call
+        self.tables = {}                                   # what a store of a virtual table fills, for each way to it
 
     def gname(self, t):
         if isinstance(t, str):
@@ -264,8 +267,10 @@ class Walk:
             for r, t in spread(n):
                 v = self.norm(st.get(r))
                 if isinstance(t, tuple):
-                    if v and v[0] == 'N' and n.kind == 'ctor':
-                        self.add('size', n.cls, ('new', v[1]))
+                    if v and v[0] == 'N' and v[2] == 0 and n.kind == 'ctor':
+                        self.add('made', (v[1], v[3]), (None, n.cls))
+                    elif v and v[0] == 'T' and v[4] and v[4][0] == 'n' and v[2] == 0 and n.kind == 'ctor':
+                        self.add('made', v[4][1:], (None, n.cls))
                     self.vote(v, t[1], 'ctor' if n.kind == 'ctor' else 'dtor' if n.kind == 'dtor' else 'this')
                 else:
                     p = target(t)
@@ -277,7 +282,7 @@ class Walk:
                 if m and k and k[0] == 'K':
                     self.add('size', m.group(1), ('manager', k[1]))
                 v = self.norm(st.get(4))
-                ret = v if v and v[0] == 'T' and v[1] != n.cls and v[2] == 0 else ('T', n.cls, 0, 0, None)
+                ret = v if v and v[0] == 'T' and v[1] != n.cls and v[2] == 0 else ('T', n.cls, 0, 0, ('n', v[1], v[3]) if v and v[0] == 'N' and v[2] == 0 else None)
         elif name:
             for i in range(4, 12):
                 v = self.norm(st.get(i))
@@ -287,7 +292,7 @@ class Walk:
             if name in ('__builtin_new', '__builtin_vec_new') or name.startswith('__nw'):
                 k = st.get(4)
                 if k and k[0] == 'K':
-                    ret = ('N', k[1])
+                    ret = ('N', '%s:0x%x' % (self.img.name, self.at), 0, k[1])
             elif name in ('memset', 'bzero'):
                 v, k = self.norm(st.get(4)), st.get(6)
                 if v and v[0] == 'T' and k and k[0] == 'K' and not v[3]:
@@ -348,6 +353,7 @@ class Walk:
             self.call(st, s[1])
             return
         a, w = s[0], s[1]
+        self.at = a
         if not w:
             return
         op, rs, rt, rd, fn = w >> 26, (w >> 21) & 31, (w >> 16) & 31, (w >> 11) & 31, w & 63
@@ -371,6 +377,9 @@ class Walk:
                 if v is None:
                     st.pop(('s', b[1]))
                 return
+            if op == 43 and v and v[0] == 'G' and v[2] == 0 and v[1].startswith('_vt$'):                 # an inline constructor
+                m = (b[1], b[3], b[2]) if b and b[0] == 'N' else b[4][1:] + (b[2],) if b and b[0] == 'T' and b[4] and b[4][0] == 'n' else None
+                self.tables.setdefault(a, set()).add(m and m + (v[1],))
             o, b = b, self.norm(b)
             if b:
                 if b[0] == 'L':
@@ -459,6 +468,7 @@ class Walk:
                     if n not in todo:
                         todo.append(n)
         self.collect = True
+        self.tables.clear()
         for b, st in seen.items():
             st = dict(st)
             for s in g[b][0]:
@@ -469,10 +479,14 @@ class Walk:
                     self.add('ret', self.f.name if self.f.named else self.f.ref, v[1] if v[0] == 'T' else '?')
                 elif v and v != ('K', 0):
                     self.add('ret', self.f.name if self.f.named else self.f.ref, '?')
+        for m in self.tables.values():
+            if len(m) == 1 and None not in m:              # in a loop over an array it is another object each time
+                site, size, off, name = next(iter(m))
+                self.add('made', (site, size), (off, name))
         return self
 
 
-FACTS = 'access use embed gis size clear slot table passed vptr store ret calls own deref'.split()
+FACTS = 'access use embed gis size made clear slot table passed vptr store ret calls own deref'.split()
 
 
 def work(job):

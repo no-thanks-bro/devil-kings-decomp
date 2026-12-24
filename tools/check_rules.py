@@ -19,7 +19,8 @@ FAIL (nothing lands):
     Everywhere only instructions of the vector unit and the 128-bit ones, which the compiler cannot
     produce, with the moves to and from them (lq, sq, mfc1, mtc1) and a pointer moved on by quadwords; in the functions of the list also the
     few of a loop (LOOP). No addresses, symbols, directives or .word / .byte / .incbin;
-  - words of the working process (agent, batch, lane, parked, queue, scores in %): the code
+  - words of the working process (agent, batch, lane, parked, queue, scores in %) and notes about a comparison with
+    the game's code ("next idea", "ours", "not tried", "the game stores", names of registers): the code
     must read as if only the game existed, so that no clean-up is needed at the end;
   - addresses of the original kept as comments in bulk (dumps) and very large data arrays
     (game data belongs to the disc, not into the repo);
@@ -65,7 +66,12 @@ CONTROL = {
 ORDINARY = {
 }
 PROCESS = re.compile(r"\b(sub-?agents?|batch(es)? ?\d+|lane[ /]?\d+|parked|mis-?match(es)?|"
-                     r"claude|opus|best \d+(\.\d+)?%|\d+(\.\d+)?% match)\b", re.I)
+                     r"claude|opus|best \d+(\.\d+)?%|\d+(\.\d+)?% match|"
+                     # a source text compared with the game's code
+                     r"next idea|ours|(not|never|already|also) tried|the game stores|(order|regs?|registers?|flow|code) only|permut(er|e\.py)|"
+                     r"m2c|gcse|decomp(iled?|ilation|iler)?|un-?matched|\d+ of \d+ instructions?|instructions?,? \d+ in the game|"
+                     r"the game has \d+ instructions?)\b|"
+                     r"\$(?:[astvk]\d|f\d\d?|zero|at|ra|sp|fp|gp)\b|\b\d+(\.\d+)? ?%[,:] ", re.I)
 RAW = re.compile(r"\.(word|byte|half|dword|incbin)\b", re.I)
 FAKE = re.compile(r"\bFAKE\b")
 GUESS = re.compile(r"\bGUESS\b")

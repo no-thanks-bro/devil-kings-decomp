@@ -1,7 +1,10 @@
 class,base,size,sure,users,how
 (anonymous namespace),,,no,2,
+_EM_UNIT_DATA,,0x4c,yes,16,hand: the room it has in cEmGroupInfo::UNIT_WORK
+Action3,,0x70,yes,3,hand: three ActionPeace and three times
+ActionPeace,,0x20,yes,6,hand: three in a row in Action3
 ATK_CK_WORK,,0x38,yes,44,hand: the room it has in cEmWep
-cActionCtrl,,0x14,yes,219,hand: four in a row in cComboEffectItem
+cActionCtrl,,0x14,yes,203,hand: four in a row in cComboEffectItem
 cActSetEffect,,0x40,no,4,at least
 cADX,,0xb8e98,yes,113,ends with its virtual table
 cAsyncLoadRTManager,,0x348,yes,26,hand: 30 of 0x1C bytes in its destructor
@@ -49,11 +52,11 @@ cEFF_BLUR,cEFF_COM,0x1d0,yes,10,hand: operator new of 2
 cEFF_COM,,0x160,yes,136,ends with its virtual table
 cEFF_EFM,cEFF_COM,0x1a0,yes,23,hand: operator new of 35
 cEFF_EMI,cEFF_ANM,0x1b0,yes,21,hand: operator new of 80
-cEFF_ESP,cEFF_ANM,0x1f0,no,38,"below 0x1f0, the first member of a derived class"
+cEFF_ESP,cEFF_ANM,0x1f0,yes,38,hand: operator new of 400
 cEFF_LIGHT,cEFF_COM,0x190,yes,12,hand: operator new of 15
-cEFF_LINE,cEFF_COM,0x1d0,no,17,at least
+cEFF_LINE,cEFF_COM,0x1d0,yes,17,hand: operator new of 340
 cEFF_PAR,cEFF_ESP,0x30c0,yes,23,hand: operator new of 4
-cEFF_SRP,cEFF_ANM,0xa30,no,39,at least
+cEFF_SRP,cEFF_ANM,0xa30,yes,39,hand: operator new of 40
 cEFF_SYSTEM,,0xc10bc,no,566,at least
 cEfm,cObj,0x360,yes,5,hand: operator new
 cEm02,cEm16,0x8b0,no,13,"below 0x8b0, the first member of a derived class"
@@ -70,7 +73,7 @@ cEm35,cEmBase,0x8a0,yes,45,hand: operator new
 cEmBar,,0x8,no,20,at least
 cEmBase,cEnemyHuman,0x870,no,283,"below 0x870, the first member of a derived class"
 cEmCtrl,,0x1824,no,267,at least
-cEmGroupInfo,,0x9a0,yes,352,hand: operator new
+cEmGroupInfo,,0x9a0,yes,352,operator new
 cEmKey,,,no,7,
 cEmName,,0x4,no,11,at least
 cEmOrigin,cObj,0x360,no,4,at least
@@ -280,7 +283,7 @@ cGallery,cIdBase,0xc80,yes,66,hand: operator new
 cGame,,0x72e4,yes,550,ends with its virtual table
 cIdBase,,0x530,yes,152,ends with its virtual table
 cIdDrawManager,,0x200fc,no,118,at least
-cIdObject,,0xb0,no,372,at least
+cIdObject,,0xb0,yes,372,ends with its virtual table
 cIdPoly3F,cIdObject,0xe0,yes,6,hand: the array of them in cIdDrawManager
 cIdPoly4F,cIdObject,0xe0,yes,26,hand: the array of them in cIdDrawManager
 cIdPoly4FT,cIdObject,0x120,no,106,"below 0x120, the first member of a derived class"
@@ -341,7 +344,7 @@ cMissionAccomplishment,cIdBase,0x10210,yes,57,operator new
 cMotion2,,0x1e0,no,569,at least
 cMouse,,,no,2,
 cMovie,,0xd0,yes,26,ends with its virtual table
-cMsgManager,,0x500,yes,121,hand: the room it has in cIdBase
+cMsgManager,,0x500,yes,122,hand: the room it has in cIdBase
 cMsgTagStack,,0x60,no,32,at least
 cOba,,0x40,yes,73,ends with its virtual table
 cObj,cParts,0x340,no,801,"below 0x340, the first member of a derived class"
@@ -475,12 +478,13 @@ cWorldLight,,0x730,no,61,at least
 cYarare,,0x28,yes,84,ends with its virtual table
 dbTest,,,no,2,
 dbVibTool,,,no,1,
-JOY_WORK,,0x54,yes,17,hand: two in a row in cReplay
+JOY_WORK,,0x54,yes,29,hand: two in a row in cReplay
 MovePolygon,,0x30,no,7,at least
 MsgInfo,,0x1c,yes,4,hand: the step of vector<MsgInfo>
 MsgPageInfo,,0x18,yes,5,hand: the step of vector<MsgPageInfo>
 objEvent,cObj,0x340,no,2,at least
-PRIM_MEMORY_INFO,,0x2C,yes,6,hand: the step in both arrays; 0x58 was the second entry
+PolyData,,0x90,yes,73,hand: the step through a list of them in IDSave_ReadIDPartsData
+PRIM_MEMORY_INFO,,0x2c,yes,6,hand: the step in both arrays; 0x58 was the second entry
 QWORD,,0x10,yes,22,hand: 16 bytes by its name and by its use in libgs
 r000,RoomBase,0x540,yes,9,hand: operator new
 r001,RoomBase,0x430,yes,17,hand: operator new
@@ -511,7 +515,3 @@ Work_Event_BossEscape,Work_EventBase,0x1e4,no,5,at least
 Work_EventBase,,0x8,yes,12,ends with its virtual table
 Work_PlayerLose,Work_EventBase,0x144,no,4,at least
 Work_PlayerWin,Work_EventBase,0x464,no,6,at least
-PolyData,,0x90,yes,,hand: the step through a list of them in IDSave_ReadIDPartsData
-Action3,,0x70,yes,,hand: three ActionPeace and three times
-ActionPeace,,0x20,yes,,hand: three in a row in Action3
-_EM_UNIT_DATA,,0x4c,yes,,hand: the room it has in cEmGroupInfo::UNIT_WORK
