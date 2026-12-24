@@ -70,7 +70,7 @@ struct PARTS_ENV_NC_TAGS
     sceGifPackAd clamp;  /* 0x70 */
     QWORD retTag;        /* 0x80 */
     /* size 0x90 */
-};
+} __attribute__((aligned(16)));
 
 /* The same with a palette that can be chosen. */
 struct PARTS_ENV_TAGS
