@@ -1076,7 +1076,7 @@ void cPlCtrl::calcEqExp()
             }
             break;
         case 75:
-            if (Game.field_0x7138[2] == 16) {
+            if (Game.selectRoom == 16) {
                 equip[i].price = 0;
                 equip[i].priceFlag = -1;
             } else {

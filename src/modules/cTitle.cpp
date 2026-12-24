@@ -554,7 +554,7 @@ void cTitle::move()
                     SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
                     moveStep = MOVE_END;
                     Game.playerId[0] = Game.playerId[1] = Game.ConvertPLID(0);
-                    Game.field_0x71fa = 0;
+                    Game.freeCursor = 0;
                     break;
                 case ITEM_MOVIE:
                     Game.gameMode = cGame::GAME_MODE_NONE;

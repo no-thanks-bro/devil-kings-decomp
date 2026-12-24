@@ -136,12 +136,15 @@ struct PLAYER_STATUS
     u8 warNum[2];                        /* 0x013: GUESS: how often the war was won; the enemies get stronger */
     u8 field_0x015[6];
     u8 weaponLevel[PL_WEAPON_MAX];       /* 0x01B: goes to cGame::weaponData */
-    u8 field_0x021;
+    u8 countryNum;                       /* 0x021: GUESS: how many countries he holds */
     u8 stageRest;                        /* 0x022: GUESS: stages left to win; 1 = the last battle */
     u8 difficulty[2];                    /* 0x023 */
     u8 difficultyExtra[2];               /* 0x025 */
     u8 endingNum;                        /* 0x027: GUESS: how often he won the whole war */
-    u8 field_0x028[6];
+    u8 field_0x028;
+    u8 progressNo;                       /* 0x029: a place in CPU_battle_defence_data */
+    u8 rankNo;                           /* 0x02A: a row of CPU_power_rank_data2 */
+    u8 field_0x02b[3];
     u8 ryuha[RYUHA_USE_MAX];             /* 0x02E: RYUHA_NONE = empty */
     u8 wepNo;                            /* 0x030 */
     u8 wepLevel;                         /* 0x031 */
@@ -157,11 +160,12 @@ struct GAME_SAVE_DATA
 {
     PLAYER_STATUS player[PLAYER_MAX];         /* 0x0000 */
     u8 itemLevel[ITEM_MAX];                   /* 0x20C0 */
-    int field_0x2110;
+    int usablePlayer;                         /* 0x2110: a bit for each character that can be chosen */
     u32 clearStage;                           /* 0x2114: a bit for each stage that was won */
     int field_0x2118;
     u8 ending[ENDING_KIND_MAX][PLAYER_MAX];   /* 0x211C: seen */
-    u8 field_0x215c[0x1C];
+    u8 difficultyNum;                         /* 0x215C: how many can be chosen */
+    u8 field_0x215d[0x1B];
     u32 clearStageEver;                       /* 0x2178: GUESS: the same, set together with clearStage */
     u32 musicGallery[2];                      /* 0x217C: a bit for each piece that was heard */
     u32 movieGallery[2];                      /* 0x2184 */
@@ -329,25 +333,31 @@ public:
     u8 field_0x711e[PLAYER_MAX];      /* 0x711E */
     u8 field_0x712e[2];
     u32 musicGalleryNew[2];           /* 0x7130: GUESS: heard now, not yet in the save data */
-    u8 field_0x7138[4];
+    u8 field_0x7138;
+    u8 selectStage;                   /* 0x7139: the place of the stage in the free mode */
+    u8 selectRoom;                    /* 0x713A: the stage itself */
+    u8 field_0x713b;
     int field_0x713c;
     int optionMode;                   /* 0x7140: goes to cOption */
     u8 difficulty[PLAYER_MAX];        /* 0x7144 */
     u8 difficultyExtra[PLAYER_MAX];   /* 0x7154 */
     f32 expBarW;                      /* 0x7164: how long the bar of the experience is in the menus */
-    u8 field_0x7168[0x30];
+    u8 field_0x7168[PLAYER_MAX];      /* 0x7168: from PLAYER_STATUS: warNum */
+    u8 field_0x7178[PLAYER_MAX];      /* 0x7178: field_0x028 */
+    u8 countryNum[PLAYER_MAX];        /* 0x7188: GUESS: the same as there */
     int field_0x7198;
     u8 field_0x719c;
     u8 lordDies;                      /* 0x719D: a beaten lord dies, he does not escape */
     u8 field_0x719e;
     u8 field_0x719f;
-    u8 field_0x71a0[16];
-    int field_0x71b0[16];
+    u8 freeLevel[PLAYER_MAX];         /* 0x71A0: the level for the free mode, 0xFF = the one of the story mode */
+    int freeExp[PLAYER_MAX];          /* 0x71B0 */
     u16 playerId[2];                  /* 0x71F0: ConvertPLID() of the first character */
-    u8 field_0x71f4[2];
+    u8 omikujiType;                   /* 0x71F4: GUESS: the lot that was drawn for the extra difficulty */
+    u8 field_0x71f5;
     u16 selectPlayerNo;               /* 0x71F6: its place in GAME_SAVE_DATA::player */
     u16 field_0x71f8;
-    u16 field_0x71fa;
+    u16 freeCursor;                   /* 0x71FA: where the cursor stood in the choice of a character */
     int field_0x71fc;
     int isSoftReset;                  /* 0x7200 */
     PL_PARAM plusWeapon;              /* 0x7204: what the weapon adds */

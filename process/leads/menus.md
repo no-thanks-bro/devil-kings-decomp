@@ -1,0 +1,13 @@
+# The screens of the menus (cPlayerSelect; its sisters cStageSelect, cWeaponSelect, cGallery, cOption)
+
+- A screen is a list of parts, `SSWk ssWk[]`; a table of `SS_W_DATA` says for each part its picture kind, type and data; `ss_w_prog_typeNN()` moves the parts of a type.
+  Offsets: part n is at `0x540 + n * 0xE0`; `BGWk` is 0x5C bytes; `SSBlackOut` is the fade at the start and the end. The type numbers are per screen: compare before you copy.
+- The parts are described in `SSWk.h`; `SS_W_DATA` is this screen's own row type (`SSPolyData` in others).
+- Matches as written: `ss_w_SetCenter`, `get/set_UV`, `get/set_XYWH`, `DrawOn/Off`, `update`, `Poly`, `SetTex` (the empty cases for the kinds without a texture stand in the source),
+  `FadeOut_Alpha`, `SetupDark`, `move_widthXY`, types 00, 01, 10, 50: start with `tools/sisters.py`.
+- Forms: `VEC rgba; rgba = table[i];` is the loop that ends with `bne -1`. A direction test (`speed > 0`) is `if`/`else` with the same body twice, not `? :`.
+  `1 << n` in a variable (`int bit`) gives `sllv; and`, in the condition `srav; andi 1`. A shifted bit of a loop goes into the third part of the `for`: `i++, bit <<= 1`.
+  A counter in the register of the parameter = the parameter is the counter (`for (kind = 0; ...)`, SetupDiffParts). Two stores next to each other mostly come out in the other order.
+  A frame 0x10 too large = a `VEC` that nothing uses (type10). `ldl/ldr` copies `x` and `y` of a part as one struct of two floats (type03): `SSWk.h` has them as two members.
+- `static` in a function (`control_battle_counter` + 1 and + 2 are the `no` of `move` and `move_free_PL`): the tables behind them are defined behind these functions.
+- Not all tables of a screen are in its own file: `..._data` files in `ID` hold the part tables, `ps_letter_...`, `CPU_...`.

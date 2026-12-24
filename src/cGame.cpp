@@ -690,8 +690,8 @@ void cGame::ResetIDWork()
     s16 i;
 
     for (i = 0; i < 16; i++) {
-        Game.field_0x71a0[i] = 0xFF;
-        Game.field_0x71b0[i] = 0;
+        Game.freeLevel[i] = 0xFF;
+        Game.freeExp[i] = 0;
     }
     data = save;
     for (i = 0; i < PLAYER_MAX; i++) {
