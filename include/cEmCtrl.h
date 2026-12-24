@@ -13,7 +13,6 @@
 #include "types.h"
 #include "vec.h"
 
-class EM_MOVEING;
 struct OBA_SUB;
 struct SEARCH_TOBI_TARGET_DATA;
 struct _PLAYER_PARAM;
@@ -23,6 +22,15 @@ class cEnemyHuman;
 class cPl;
 class cYarare;
 
+/* An enemy in the list of those that move. */
+class EM_MOVEING
+{
+public:
+    cEnemyHuman *em;  /* 0x0 */
+    EM_MOVEING *prev; /* 0x4: GUESS */
+    EM_MOVEING *next; /* 0x8 */
+};
+
 struct OBA_SUB
 {
     VEC field_0x00; /* 0x000 ? */
@@ -31,8 +39,9 @@ struct OBA_SUB
     int field_0x30;      /* 0x030 */
     u16 field_0x34;      /* 0x034 ? */
     u16 field_0x36;      /* 0x036 ? */
-    u8 field_0x38[0x8];  /* 0x038 */
-    int field_0x40;      /* 0x040 */
+    f32 height;          /* 0x038: GUESS: half of it */
+    u8 field_0x3c[0x4];
+    OBA_SUB *next;       /* 0x040 */
     /* size 0x50 or more */
 };
 

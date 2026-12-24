@@ -1,0 +1,44 @@
+/* cCamera::set_motion_frame(u16), 138 instructions, all the same operations, 55%: order and registers.
+   Stuck: which reads of motionPadding become copies of the one before. The game has the pairs x/y, z/target x, target y/target z,
+   then roll and fov alone (lhu $t3 + daddu $t4, ...); ours has x alone, then y/z, target x/y, target z/roll. So one more read is
+   scheduled before the first `sw` into track[] in the game. The registers (file in $a3, no in $t0) follow from it.
+   Excluded: inline functions with a pointer or reference (144 instructions), order of the eight statements track[i] / p<i>,
+   pointers made just before their use, the padding in a local, types of num, permute.py for 6 minutes (65%, unnatural).
+   Next idea: another shape of the test in front (the first block), so that the reads begin one earlier; set_motion() has the same four track[]. */
+#define DEGREE (180.0f / PI)
+
+int cCamera::set_motion_frame(u16 frame)
+{
+    VEC motionPos = {0.0f, 0.0f, 0.0f, 1.0f};
+    VEC motionTarget = {0.0f, 0.0f, 0.0f, 1.0f};
+    CAMERA_MOTION *file = (CAMERA_MOTION *)motion;
+    u16 no = frame - motionFirstFrame;
+
+    if (!file)
+        return 1;
+    if (frame < motionFrameNum) {
+        u32 track[CAMERA_MOTION::TRACK_MAX];
+        track[0] = file->track[0];
+        track[1] = file->track[1];
+        track[2] = file->track[2];
+        track[3] = file->track[3];
+        u8 *p0 = (u8 *)file + track[0];
+        u8 *p1 = (u8 *)file + track[1];
+        u8 *p2 = (u8 *)file + track[2];
+        u8 *p3 = (u8 *)file + track[3];
+        u32 num;
+        u16 *list;
+        u8 *value;
+        num = *(u16 *)p0; list = (u16 *)p0 + 1; value = (u8 *)&list[num]; value += motionPadding; motionPos[0] = ((f32 *)value)[no]; p0 = (u8 *)&((f32 *)value)[num];
+        num = *(u16 *)p0; list = (u16 *)p0 + 1; value = (u8 *)&list[num]; value += motionPadding; motionPos[1] = ((f32 *)value)[no]; p0 = (u8 *)&((f32 *)value)[num];
+        num = *(u16 *)p0; list = (u16 *)p0 + 1; value = (u8 *)&list[num]; value += motionPadding; motionPos[2] = ((f32 *)value)[no]; p0 = (u8 *)&((f32 *)value)[num];
+        num = *(u16 *)p1; list = (u16 *)p1 + 1; value = (u8 *)&list[num]; value += motionPadding; motionTarget[0] = ((f32 *)value)[no]; p1 = (u8 *)&((f32 *)value)[num];
+        num = *(u16 *)p1; list = (u16 *)p1 + 1; value = (u8 *)&list[num]; value += motionPadding; motionTarget[1] = ((f32 *)value)[no]; p1 = (u8 *)&((f32 *)value)[num];
+        num = *(u16 *)p1; list = (u16 *)p1 + 1; value = (u8 *)&list[num]; value += motionPadding; motionTarget[2] = ((f32 *)value)[no]; p1 = (u8 *)&((f32 *)value)[num];
+        num = *(u16 *)p2; list = (u16 *)p2 + 1; value = (u8 *)&list[num]; value += motionPadding; angle[2] = ((f32 *)value)[no]; p2 = (u8 *)&((f32 *)value)[num];
+        num = *(u16 *)p3; list = (u16 *)p3 + 1; value = (u8 *)&list[num]; value += motionPadding; fov = ((f32 *)value)[no]; p3 = (u8 *)&((f32 *)value)[num];
+        fov = fov * 512.0f / 640.0f * DEGREE;
+        set_pos_view(motionPos, motionTarget);
+    }
+    return 1;
+}

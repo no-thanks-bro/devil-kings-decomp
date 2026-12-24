@@ -15,7 +15,8 @@ tools/cc.py calls it as the last step of a compile.
    config/functions.csv has one for this source file, otherwise the name without the letters. The function
    that both call has the same name in every file: it gets the file's name behind it,
    `__static_initialization_and_destruction_0$map_obj`, as in config/symbols.csv. The namespace without a name
-   (`_GLOBAL_$N$D__muhon_prog_pad.cppZubaaa`) is part of its functions' names and gets the game's own name too.
+   (`_GLOBAL_$N$D__muhon_prog_pad.cppZubaaa`) is part of the names in it and gets the
+   game's own name too (for a variable: a line in config/symbols.csv).
 3. The global pointer. The assembler takes gp as 0x4000 behind the start of the object's small data (.reginfo) and
    writes its gp-relative fields for that. They are written again for gp = 0: then a field holds the
    plain offset, as in the other kinds of relocations.
@@ -69,12 +70,12 @@ def names_of(stem):
 
 @functools.lru_cache(None)
 def spaces():
-    """{source file name: the game's name of its namespace without a name, with the length in front}"""
+    """{source file name: the game's name of its namespace without a name, with the length in front}, from the names of
+    its functions, and of its variables in config/symbols.csv"""
     out = {}
-    with open(os.path.join(ROOT, "config", "functions.csv"), encoding="utf-8") as f:
-        for r in csv.reader(f):
-            m = len(r) > 3 and re.search(r"(?<=\D)\d+_GLOBAL_\$N\$D__muhon_prog_(.*?\.cpp)\w{6}", r[3])
-            if m:
+    for name in ("functions.csv", "symbols.csv"):
+        with open(os.path.join(ROOT, "config", name), encoding="utf-8") as f:
+            for m in re.finditer(r"(?<=\D)\d+_GLOBAL_\$N\$D__muhon_prog_([^,\n]*?\.cpp)\w{6}", f.read()):
                 out[m[1]] = m[0]
     return out
 
