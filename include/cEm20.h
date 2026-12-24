@@ -4,6 +4,8 @@
 #include "types.h"
 #include "cEm02.h"
 
+/* Four kinds of large soldiers, one function for each: by EM_TYPE_18 (a cannon), _19 (a hammer),
+   _20 (throws itself at its target) and _21 (fire from its weapon). */
 class cEm20 : public cEm02
 {
 public:
@@ -51,9 +53,9 @@ public:
     virtual ~cEm20() {}
 
     u8 field_0x8b0[0x4]; /* 0x8B0 */
-    int field_0x8b4;     /* 0x8B4 */
-    int field_0x8b8;     /* 0x8B8 */
-    s8 field_0x8bc;      /* 0x8BC ? */
+    int restTime;        /* 0x8B4: frames until it throws itself at its target again */
+    int smokeOn;         /* 0x8B8: its cannon smokes */
+    s8 smokeWait;        /* 0x8BC: frames until the next smoke */
     u8 field_0x8bd[0x3]; /* 0x8BD */
     /* size 0x8C0 or more */
 };

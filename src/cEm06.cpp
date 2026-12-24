@@ -440,7 +440,7 @@ void cEm06::em06_r1_move_move()
 
 void cEm06::em06_r1_move_fly_atk()
 {
-    emBaseFlg2 |= EMBASEFLG2_4;
+    emBaseFlg2 |= EMBASEFLG2_MOVE;
     switch (rno2) {
     case 0: {
         u8 no = demonType != DEMON_TYPE_WING ? MOT_SHINOBI_WAIT : MOT_FLY_WING;
@@ -507,7 +507,7 @@ void cEm06::em_r1_move_move()
     switch (emType) {
     case 6:
     case 7:
-        emBaseFlg2 |= EMBASEFLG2_4;
+        emBaseFlg2 |= EMBASEFLG2_MOVE;
         switch (rno2) {
         case 0:
             motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 15.0f,
@@ -823,7 +823,7 @@ void cEm06::Dm_ck()
                         damage = 0;
                     if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_8000))
                         conboCountSet(damage, 1);
-                    if (tobiNo != -1 && !(emBaseFlg & EMBASEFLG_10)) {
+                    if (tobiNo != -1 && !(emBaseFlg & EMBASEFLG_GAMAN)) {
                         TobiCtrl.Tobi_Cancel(tobiNo);
                         tobiNo = -1;
                     }
@@ -919,7 +919,7 @@ void cEm06::em06_r1_move_move2()
     VEC to;
     VEC from;
 
-    emBaseFlg2 |= EMBASEFLG2_4;
+    emBaseFlg2 |= EMBASEFLG2_MOVE;
     switch (rno2) {
     case 0:
         motion.setMotion(motionPtr, mot_no_ret_wait00(), NULL, 0, sequencePtr, mot_no_ret_wait00(), 0.0f, 15.0f,

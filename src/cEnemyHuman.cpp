@@ -246,7 +246,7 @@ void cEnemyHuman::Search_Target()
                     go = GO_TARGET;
             }
             targetOn = 1;
-            if ((emBaseFlg2 & 0x400) && go == GO_BASE)
+            if ((emBaseFlg2 & EMBASEFLG2_ATK_DASH) && go == GO_BASE)
                 go = GO_TARGET;
         } else {
             if (group->rootState == cEmGroupInfo::UNIT_WALK) {
@@ -774,7 +774,7 @@ void cEnemyHuman::yukidamaEndSet()
     copyVec(oldPos, pos);
     emBaseFlg &= ~EMBASEFLG_YUKIDAMA;
     emBaseFlg &= ~(u32)EMBASEFLG_ON_MAT;
-    emBaseFlg &= ~EMBASEFLG_ON_MAT_100;
+    emBaseFlg &= ~EMBASEFLG_FIXED;
     emflg &= ~EMFLG_ON_MAT;
     PartsInit();
 }
@@ -800,7 +800,7 @@ void cEnemyHuman::suitoriEndSet()
     PartsInit();
     emBaseFlg &= ~EMBASEFLG_SUITORI;
     emBaseFlg &= ~(u32)EMBASEFLG_ON_MAT;
-    emBaseFlg &= ~EMBASEFLG_ON_MAT_100;
+    emBaseFlg &= ~EMBASEFLG_FIXED;
     emflg &= ~EMFLG_ON_MAT;
 }
 
@@ -943,7 +943,7 @@ void cEnemyHuman::setYukidama(cObj *obj, u32 partsNo, u8 *flag)
     VEC zero = {0.0f, 0.0f, 0.0f, 1.0f};
     setOnMat(obj, partsNo, zero, zero, flag);
     emBaseFlg |= EMBASEFLG_YUKIDAMA;
-    emBaseFlg |= EMBASEFLG_ON_MAT | EMBASEFLG_ON_MAT_100;
+    emBaseFlg |= EMBASEFLG_ON_MAT | EMBASEFLG_FIXED;
     emflg |= EMFLG_ON_MAT;
 }
 
@@ -993,7 +993,7 @@ int cEnemyHuman::setSuitori(cObj *obj, u32 partsNo, u8 *flag)
         return 0;
     setOnMat(obj, partsNo, ofs, ofs, flag);
     emBaseFlg |= EMBASEFLG_SUITORI;
-    emBaseFlg |= EMBASEFLG_ON_MAT | EMBASEFLG_ON_MAT_100;
+    emBaseFlg |= EMBASEFLG_ON_MAT | EMBASEFLG_FIXED;
     emflg |= EMFLG_ON_MAT;
     return 1;
 }

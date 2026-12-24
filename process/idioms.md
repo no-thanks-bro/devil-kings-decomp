@@ -514,6 +514,10 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   written out in both arms and the compiler joined them later (cEFF_SRP::srp_texture_up).
 - [order] a sum of squares in the middle of a division that is stored: the statement of the sum stands in front of the one with the division, and the sum goes into the variable
   that gets the result, `rate = x * x + ..; m[3][i] = p / (r * r); rate = 1.0f - rate / (r * r);` (LightMatSet__11cWorldLight).
+- [code] `addiu s1, this, offset of a member object` stands in front of the test of an inline setter, although the object is used only after a jump -> the setter takes the object by pointer and an index
+  as a parameter: `setHalfSpeed(cMotion2 *motion, MOTION_HALF half, f32 speed)`, not `em->motion.motion[0].speed` (cEm20::em_r1_move_ukagai_l_em19).
+- [order] the result of a call is copied late (`daddu s2,v0` in the slot of the next branch), ours at once -> the pointer is one variable for two branches, declared at the top of the function (cEm17::em22_Search_Target).
+- [order] `lw s0,ptr` before a call whose result goes into `ptr->x`, ours loads after it -> an inline getter on the left side, `getWep00Ptr()->ang[1] = atan2f(x, z);` (cEm17::em22_r1_move_atk).
 - [referent] a float one bit below or above the plain number (0.79999995 for 0.8, 0.089999996, 0.099999994) -> a product of constants that the compiler folds: `80.0f * 0.01f`, `9.0f * 0.01f`; 0.020000001 = `0.2f * 0.1f` (cPl::r1_fly_Die, r1_Kakku).
 - [regs] a small constant stands in a saved register over a call and is stored after it -> an `int` local: `int no = MOT_BOUND;` as the argument, or `int step = 1; rno2 = step; f(); attackStep = step;` (cPl::r1_bound_Damage, r1_umalAttack).
 - [code] `ld` of an `int` member for a test of two far bits -> two tests, `!(flag & A) && !(flag & B)`, not one of `A | B` (cPl::plUmaCheck).

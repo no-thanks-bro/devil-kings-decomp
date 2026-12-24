@@ -171,6 +171,7 @@ enum EM_TYPE
     EM_TYPE_20 = 20,
     EM_TYPE_21 = 21,
     EM_TYPE_22 = 22,
+    EM_TYPE_23 = 23,
     EM_TYPE_26 = 26,
     EM_TYPE_24 = 24, /* GUESS: so large that an effect goes to the part that was hit */
     EM_TYPE_UMA = 35,   /* the horses */

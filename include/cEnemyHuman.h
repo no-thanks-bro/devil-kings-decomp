@@ -16,11 +16,11 @@ enum EMBASE_FLG
     EMBASEFLG_DM_PUSHED = 0x2,      /* one that was hit has fallen against it */
     EMBASEFLG_PIYO = 0x4,           /* it is dizzy */
     EMBASEFLG_HIT_SE = 0x8,         /* the sound and the spark of a blow are still to come */
-    EMBASEFLG_10 = 0x10,            /* GUESS: it lies on the ground */
+    EMBASEFLG_GAMAN = 0x10,         /* it bears blows: most of them do not make it reel */
     EMBASEFLG_ATTR_EFF = 0x20,      /* fire, ice... is on it (attrEff) */
     EMBASEFLG_WALL_HIT = 0x40,      /* it has walked against a wall */
     EMBASEFLG_OBA_HIT = 0x80,       /* another body has pushed it */
-    EMBASEFLG_ON_MAT_100 = 0x100,   /* GUESS: it cannot move, something holds it */
+    EMBASEFLG_FIXED = 0x100,        /* nobody pushes it away: something holds it, or it is too heavy */
     EMBASEFLG_GUARD = 0x200,        /* it guards in this frame */
     EMBASEFLG_HAJIKI = 0x400,       /* GUESS: it turns the blow away */
     EMBASEFLG_GROUND = 0x800,       /* it stands on the ground */
@@ -54,14 +54,14 @@ enum FLOOR_FLAG
 
 enum EMBASE_FLG2
 {
-    EMBASEFLG2_4 = 0x4,             /* GUESS: a ninja goes for its target */
+    EMBASEFLG2_MOVE = 0x4,          /* it walks */
     EMBASEFLG2_UKAGAI = 0x8,        /* it walks around its target and waits for its chance */
     EMBASEFLG2_ATK_STEP = 0x10,     /* it does one of its blows */
     EMBASEFLG2_JUMP = 0x20,         /* it is in the air by itself */
     EMBASEFLG2_NO_POS_Y = 0x40,     /* its height stays as it is */
     EMBASEFLG2_ATTACK = 0x80,       /* it strikes */
     EMBASEFLG2_DEVIL_EFF = 0x200,   /* the effect of one in devil mode */
-    EMBASEFLG2_400 = 0x400,         /* GUESS: it goes for the player, however far away */
+    EMBASEFLG2_ATK_DASH = 0x400,    /* it throws itself at its target and follows it out of its block */
     EMBASEFLG2_NO_OBA = 0x800,      /* other bodies do not push it */
     EMBASEFLG2_NO_PUSHED = 0x1000   /* GUESS: one that falls against it does nothing */
 };

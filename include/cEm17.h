@@ -5,12 +5,28 @@
 #include "cEm20.h"
 
 class cEnemyHuman;
-class cParts;
 class cPl;
 
+/* EM_TYPE_17: a man with a horn who calls others, or a messenger (field_0x238 = 1);
+   EM_TYPE_22: one who runs at his target with a bomb or with poison; EM_TYPE_23: one who runs away. */
 class cEm17 : public cEm20
 {
 public:
+    enum BOMB_STATE
+    {
+        BOMB_OFF = 0,
+        BOMB_BURN = 1, /* its fuse burns */
+        BOMB_GO = 2    /* it goes off */
+    };
+    enum BOMB_KIND
+    {
+        BOMB_FIRE = 0,
+        BOMB_DOKU = 1,        /* poison */
+        BOMB_DOKU_FAST = 2,   /* the same, it jumps back at once */
+        BOMB_DOKU_PL = 3,     /* it goes only for the player, slowly */
+        BOMB_DOKU_STAND = 4   /* it only stands there */
+    };
+
     virtual void Initialize();
     virtual void r0_init();
     virtual void Search_Target();
@@ -50,26 +66,25 @@ public:
 
     int blink;           /* 0x8C0: its bomb is drawn in the other colour */
     int bombFall;        /* 0x8C4: the bomb falls down */
-    u8 bombState;        /* 0x8C8: GUESS: 0 = the bomb does not burn */
+    u8 bombState;        /* 0x8C8: BOMB_STATE */
     u8 field_0x8c9[0x1]; /* 0x8C9 */
-    s16 field_0x8ca;     /* 0x8CA ? */
-    int field_0x8cc;     /* 0x8CC */
-    u16 field_0x8d0;     /* 0x8D0 */
-    u16 field_0x8d2;     /* 0x8D2 ? */
-    int field_0x8d4;     /* 0x8D4 */
-    int field_0x8d8;     /* 0x8D8 */
-    u8 field_0x8dc;      /* 0x8DC */
+    s16 bombTime;        /* 0x8CA: frames until its bomb goes off */
+    u32 fuseCnt;         /* 0x8CC: frames in which the fuse has burned */
+    u16 hornTime;        /* 0x8D0: frames in which its horn still calls others */
+    s16 hornCnt;         /* 0x8D2: frames since it began to blow */
+    int isRun;           /* 0x8D4: it has begun to run at its target */
+    int kageOn;          /* 0x8D8: it has a shadow */
+    u8 bombKind;         /* 0x8DC: BOMB_KIND */
     u8 field_0x8dd[0x1]; /* 0x8DD */
-    u16 field_0x8de;     /* 0x8DE */
-    f32 field_0x8e0;     /* 0x8E0 */
-    f32 field_0x8e4;     /* 0x8E4 */
-    f32 field_0x8e8;     /* 0x8E8 */
-    int field_0x8ec;     /* 0x8EC */
-    int field_0x8f0;     /* 0x8F0 */
-    cParts *field_0x8f4; /* 0x8F4 */
+    u16 dmWait;          /* 0x8DE: GUESS: frames after a blow in which it does not set off its bomb */
+    f32 turnRate;        /* 0x8E0: how fast it turns while it runs */
+    f32 dokuRange;       /* 0x8E4: how far the poison reaches */
+    f32 dokuAng;         /* 0x8E8: how far it has turned while it spreads the poison */
+    int dokuTime;        /* 0x8EC: frames in which there is still poison */
+    int bombCnt;         /* 0x8F0: frames since it stopped to set off its bomb */
+    cPl *targetPl;       /* 0x8F4 */
     u8 field_0x8f8[0x8]; /* 0x8F8 */
-    f32 field_0x900;     /* 0x900 */
-    u8 field_0x904[0xC]; /* 0x904 */
+    VEC dokuPos;         /* 0x900: the middle of the poison */
     /* size 0x910 */
 };
 

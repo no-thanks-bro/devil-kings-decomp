@@ -250,7 +250,7 @@ void cEm16::em16_r1_move_guard()
 
 void cEm16::em16_r1_move_move()
 {
-    emBaseFlg2 |= EMBASEFLG2_4;
+    emBaseFlg2 |= EMBASEFLG2_MOVE;
     switch (rno2) {
     case 0:
         motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 15.0f,

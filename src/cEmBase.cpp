@@ -954,14 +954,14 @@ void cEmBase::Dm_ck()
         setDamageParamFlyParam();
         setDamageParamBlockTime();
         if (motStopTimer) {
-            if (emBaseFlg & EMBASEFLG_10)
+            if (emBaseFlg & EMBASEFLG_GAMAN)
                 motStopTimer = 0;
             if (motStopTimer)
                 emBaseFlg |= EMBASEFLG_HIT_SE;
         } else {
             motStopTimer = 0;
             emBaseFlg &= ~EMBASEFLG_HIT_SE;
-            if ((emBaseFlg & EMBASEFLG_10) && emType != EM_TYPE_24) {
+            if ((emBaseFlg & EMBASEFLG_GAMAN) && emType != EM_TYPE_24) {
                 motStopTimer = 10;
                 emBaseFlg |= EMBASEFLG_HIT_SE;
             }
@@ -1057,7 +1057,7 @@ void cEmBase::Dm_ck()
                     dmSum = 0;
                 }
             }
-            if (emBaseFlg & EMBASEFLG_10)
+            if (emBaseFlg & EMBASEFLG_GAMAN)
                 dm.atk.flag &= ~ATK_CK_WORK::ATK_FLAG_PIYO;
             if (emflg & EMFLG_NO_PIYO)
                 dm.atk.flag &= ~ATK_CK_WORK::ATK_FLAG_PIYO;
@@ -1208,7 +1208,7 @@ void cEmBase::Dm_ck()
                 num = 8;
             conboCountSet(damage, dmComboAdd == 1 ? num + add : num);
         }
-        if (tobiNo != -1 && !(emBaseFlg & EMBASEFLG_10)) {
+        if (tobiNo != -1 && !(emBaseFlg & EMBASEFLG_GAMAN)) {
             TobiCtrl.Tobi_Cancel(tobiNo);
             tobiNo = -1;
         }
@@ -1225,7 +1225,7 @@ void cEmBase::Dm_ck()
             setDmCnt(20);
             return;
         }
-        if (emBaseFlg & EMBASEFLG_10) {
+        if (emBaseFlg & EMBASEFLG_GAMAN) {
             if (emType == EM_TYPE_24)
                 return;
             if (emflg & EMFLG_DIE_EVENT) {
@@ -1805,11 +1805,11 @@ void cEmBase::em_oba_hit_ck()
         return;
     if (!(emBaseFlg2 & EMBASEFLG2_NO_OBA) && oba.Oba_ck_hit(0))
         emBaseFlg |= EMBASEFLG_OBA_HIT;
-    if (!(emBaseFlg & EMBASEFLG_10) && (emBaseFlgDm & 0x1800000) && !(emBaseFlg & EMBASEFLG_NO_PUSH)) {
+    if (!(emBaseFlg & EMBASEFLG_GAMAN) && (emBaseFlgDm & 0x1800000) && !(emBaseFlg & EMBASEFLG_NO_PUSH)) {
         for (u8 i = 0; i < obaHitNum(&oba); i++) {
             cEmBase *em = (cEmBase *)oba.hitEm[i];
-            if (((em->emBaseFlgDm & 0x80000000) || em->emBaseFlgDm == 0) && !(em->emBaseFlg & EMBASEFLG_ON_MAT_100)
-                && !busyouCk(1) && !(em->emBaseFlg2 & EMBASEFLG2_NO_PUSHED) && !(em->emBaseFlg & EMBASEFLG_10)) {
+            if (((em->emBaseFlgDm & 0x80000000) || em->emBaseFlgDm == 0) && !(em->emBaseFlg & EMBASEFLG_FIXED)
+                && !busyouCk(1) && !(em->emBaseFlg2 & EMBASEFLG2_NO_PUSHED) && !(em->emBaseFlg & EMBASEFLG_GAMAN)) {
                 em->emBaseFlg |= EMBASEFLG_DM_PUSHED;
                 memset(&em->dm.atk, 0, sizeof(em->dm.atk));
                 em->dm.emflg = 0;
@@ -4197,7 +4197,7 @@ void cEmBase::em_r1_dm_kabe_down()
         emBaseFlg &= ~EMBASEFLG_NO_PUSH;
         motion.setMotion(motionPtr, MOT_DM_DOWN, NULL, 0, sequencePtr, MOT_DM_DOWN, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
-        emBaseFlg |= EMBASEFLG_ON_MAT_100;
+        emBaseFlg |= EMBASEFLG_FIXED;
         effect_sys.emi_set(EFF_DM_KABE, NULL, NULL, partsMat(getPartsPtr(PARTS_BODY)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         setDmCnt(20);
@@ -4208,7 +4208,7 @@ void cEmBase::em_r1_dm_kabe_down()
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
-            emBaseFlg &= ~EMBASEFLG_ON_MAT_100;
+            emBaseFlg &= ~EMBASEFLG_FIXED;
             setRno01(R0_DAMAGE, R1_DM_DOWN_UTU);
         }
         motion.getNullMove(move, turn, false);
@@ -4274,7 +4274,7 @@ void cEmBase::em_r1_dm_down()
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
-            emBaseFlg &= ~EMBASEFLG_ON_MAT_100;
+            emBaseFlg &= ~EMBASEFLG_FIXED;
             setRno01(R0_DAMAGE, R1_DM_DOWN_UTU);
         }
         sceVu0UnitMatrix(mat);

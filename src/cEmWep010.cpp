@@ -35,7 +35,7 @@ void cEmWep010::emWepR0_move()
         EmWep_moveLine();
         if ((*owner->getEmflg() & EMFLG_DIE_EVENT) || (*owner->getEmflg() & EMFLG_DIE)) {
             setRno01(R0_DIE, 0);
-            owner->bombState = 0;
+            owner->bombState = cEm17::BOMB_OFF;
             SetClutNo(0);
         }
     }

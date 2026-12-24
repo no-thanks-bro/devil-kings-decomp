@@ -86,6 +86,8 @@ public:
         EM_ATK_TYPE_B = 19, /* the strong blows */
         EM_ATK_TYPE_S = 20, /* the weak ones */
         EM_ATK_TYPE_DASH = 21, /* GUESS */
+        EM_ATK_TYPE_HAMMER = 22,   /* what is so heavy that the ground shakes */
+        EM_ATK_TYPE_TOSSHIN = 23,  /* it throws itself at its target */
         EM_ATK_NO_MAX = 4 /* the blows of a row */
     };
     enum /* emBaseFlgDm: what R0_damage_base() does with it, for one frame */
@@ -291,7 +293,7 @@ public:
     s16 timer;                /* 0x7B0: counts within one step */
     s16 timer1;               /* 0x7B2: more of them */
     s16 timer2;               /* 0x7B4 */
-    s16 timer3;               /* 0x7B6: cEm18: GUESS: frames until it may strike */
+    s16 timer3;               /* 0x7B6: frames until it may strike */
     f32 ukagaiSpeed;          /* 0x7B8: how fast it walks around its target */
     int voiceNo;              /* 0x7BC: the first one of its voices, VOICE_NO_COMMON = those that all share */
     int voiceOfs;             /* 0x7C0: GUESS: always 0 */
@@ -413,10 +415,14 @@ inline f32 (*partsMat(cParts *parts))[4][4]
 }
 
 /* speed is positive for a motion that is played backwards too. */
+inline void setHalfSpeed(cMotion2 *motion, MOTION_HALF half, f32 speed)
+{
+    motion->motion[half].speed = (motion->motion[half].flag & _Motion::FLAG_REVERSE) ? -speed : speed;
+}
+
 inline void setMotionSpeed(cEnemy *em, f32 speed)
 {
-    em->motion.motion[MOTION_HALF_0].speed =
-        (em->motion.motion[MOTION_HALF_0].flag & _Motion::FLAG_REVERSE) ? -speed : speed;
+    setHalfSpeed(&em->motion, MOTION_HALF_0, speed);
 }
 
 /* How large each EM_TYPE is. */

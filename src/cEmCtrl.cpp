@@ -4129,7 +4129,7 @@ cEnemyHuman *cEmCtrl::EmSearchNear(cEnemyHuman &em, u32 side, f32 &dist)
     nearDist = capVu0Sqrt(nearDist);
     if (!compare) {
         if (plDist > 200.0f) {
-            if (!(em.emBaseFlg2 & EMBASEFLG2_400))
+            if (!(em.emBaseFlg2 & EMBASEFLG2_ATK_DASH))
                 compare = 1;
         }
         if (plDist > 2000.0f)

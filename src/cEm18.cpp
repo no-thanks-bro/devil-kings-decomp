@@ -44,7 +44,7 @@ void cEm18::r0_init()
     em_base_wep_init();
     wepEffWait = 0;
     oba.field_0x04 |= 4;
-    emBaseFlg |= EMBASEFLG_10;
+    emBaseFlg |= EMBASEFLG_GAMAN;
 }
 
 void cEm18::r0_move()
