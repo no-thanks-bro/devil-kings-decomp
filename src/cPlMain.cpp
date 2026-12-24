@@ -1811,7 +1811,49 @@ void cPl::blur_move_KARI()
 }
 
 /* The light of the stage goes down while a super combo runs. */
-INCLUDE_ASM(setSpComboLight__3cPlUci);
+void cPl::setSpComboLight(u8 dark, int time)
+{
+    VEC col;
+    VEC init;
+    VEC add;
+
+    if (check_EmPl())
+        return;
+    int id = get_PlId();
+    if (dark) {
+        add[0] = 0.2f;
+        add[1] = 0.2f;
+        add[2] = 0.2f;
+        add[3] = 0.0f;
+        switch (id) {
+        case 0:
+        case 10:
+            add[0] = add[1] = add[2] = 0.25f;
+            break;
+        case 7:
+            add[0] = add[1] = add[2] = add[3];
+            break;
+        }
+        copyVec(col, add);
+        WorldLight.SetFogCol(0, 0, 0, time);
+    } else {
+        add[0] = 0.25f;
+        add[1] = 0.25f;
+        add[2] = 0.25f;
+        add[3] = 0.0f;
+        WorldLight.GetInitAmbScr(init);
+        /* FAKE: nobody reads it; that something was tested here is certain, what it was is not known */
+        u8 cnt = 0;
+        if (id == 7)
+            cnt++;
+        capVu0AddVectorXYZ(col, init, add);
+    }
+    WorldLight.SetAmbScr(col, time);
+    for (int i = 0; i < 23; i++) {
+        if (i != id)
+            WorldLight.SetAmbChr(col, 15, time);
+    }
+}
 
 void cPl::retSpComboLight(int time)
 {

@@ -11,6 +11,10 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [regs/order] an address of a global used in both arms of an `if` and behind it: the game copies it in front of the call in one arm (`lui v0; move s3,v0; jal`), ours behind the last call -> `gcse` puts the copy at the end of a block, so a
+  condition that leaves no code stood between two calls of that arm; `do { } while (0)` does not end a block here (setSpComboLight__3cPl, FAKE). A dump of `gcse` shows it: "PRE/HOIST: end of bb N".
+- [regs/order] `slt` in front of `addu`, the game the other way round, no order of the statements helps -> the result of the sum is another variable than its operand: an inline function with one `return` per case, the comparison first
+  (spDownCk__3cPl). A value in `$v1` that another one avoids lives in one block only: compute it inside of the `if`, the slot of the branch is filled from there.
 - [flow] two tests of the same member behind each other, `if (x == 1) f(); if (x == 1) { .. }`: ours jumps from the first to behind the second, the game tests twice -> a local with a first value stands
   between them and is set in the second block: `int isOn = 0; if (x == 1) { isOn = g(); if (isOn == 1) ..` (setEvtMot__6cEvent)
 - [regs] a scratch value sits in the argument register of another call than the one it goes to (`lw a1; addiu a2,a1,n`, ours both `a2`) -> one variable for the whole function, `no`, which elsewhere is the argument
