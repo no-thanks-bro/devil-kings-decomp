@@ -43,7 +43,7 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B2 | open | parked: `CreateDmaPrimData` (1,172 bytes, 72.9%), `PreparePrimMemory` (612, 96.1%), `CalcUsePrimMemorySizeTest` (260; matches only with `size++; size--;`) of cOriginParts; `decomp-wall`, together with other parked ones |
 | B10 | open | parked: `addExpEnemy`, `addExpEvent` (cPlCtrl, 108 bytes each, the same register swap), `seqCallPlAtkVoiceChk` (cPlSeq, 500 bytes, 96.8%); `decomp-wall`, together with other parked ones |
 | B12 | open | parked: `HitCheckBlock_Poly` (AtariCtrl, 900 bytes, 97.3%), `Initialize` (cScroll, 1,804 bytes, 99.1%; its twin `InitializeTest` matches); `decomp-wall`, together with other parked ones |
-| B13 | waits for the answer about assembly helpers | `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv`; `calc_pos` (1,644) and `init_spd` (972) of cEffEsp |
+| B13 | waits for the answer about assembly helpers | `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv`; `calc_pos` (1,644) and `init_spd` (972) of cEffEsp; `debugBreak__6cDebugPCc` (90) |
 | B14 | open | the 4 parked functions of cEvent (`evtMove` 97%, `setEvtMot`, `evtSet`, `evtDataLoadInit`; 3,232 bytes); `decomp-wall`, together with other parked ones |
 
 | B22 | at the end | parked: `execSave` (cMemoryCard, 288, 95.8%), `update_EffectPos` (CockpitParts_Map, 276, 89.9%), `cPartsManager::PrepareTrans` (4,496 bytes, 94.6%, tried little), `SetOT` (1,372, 76%), `cInstanceParts::PrepareTrans` (612, 87.6%), `pkMtnALLOffsetToPhysicalAddress` (cMotion2), `get_ryuhaNo` (cGame), six of cPlMain (`setDamageEff`, `calcAttackPowerSub`, `set_plAtkWork`, `spDownCk` 94 to 96%, `setSpComboLight`, `eplAlgLoad`; 2,320 bytes), `dispBankLoadInfo__6cSndSE` (484 bytes, 84%), `LightLitSet__11cWorldLightUi` (48, 83%), `DBG_floor_tile_disp` (sub_floor, 788 bytes, 99%), `set_motion_frame__7cCameraUs` (cCamera, 552 bytes, 57.9%, 162 forms tried), `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck` (`process/leads/small_system.md`); `decomp-wall`, together with other parked ones |
@@ -76,8 +76,8 @@ What a part leaves behind: the header of each of its classes complete, with real
 | M5 (lane 12) | cPlayerSelect: the last 12 functions (10,800; drafts in `process/parked/cPlayerSelect/`) and its data; then M3 |
 | M2 | cStageSelect (38,700; 19 of 89 functions done; two parts), `process/leads/menus.md` |
 | M3 (lane 12, after M5) | cWeaponSelect (35,800; 21 of 66 done; two parts) |
-| G2 | sub_vram (16,100) |
-| G3 (lane 6) | dbLog, dbTest, cDebug, cDLLManager, cCaptureManager, cComboRewardCtrl, cComboRewardItemBox, Damage, cBlockRoot, _model |
+| G2 (lane 6, after G3) | sub_vram (16,100) |
+| G3 (lane 6) | cComboRewardCtrl (7,100), cComboRewardItemBox (4,300); parked: `attack_ck__7cDamage` (2,020 bytes, 32%; early draft, needs the list of shots of cTobiCtrl, now on main), `Attack_ck_no_enemy` (72, 94.4%), of cDebug `ftoa` (1,000, 87.4%), `autoLoopStageProc` (116), `autoLoopStageExitProc` (388, 97.9%); then the data of Damage and cDebug |
 | G5 | cOba (3,300), cMdb (2,600), then what is still open in cVram, cMemory, libgs, scroll and other nearly finished files that no other row names (`python tools/progress.py --units`) |
 | G6 (when all menu screens are written) | `include/SSWk.h`: the unions with second names for cMemoryCard: probably this screen has its own type of the same name; give it one in its own header if the build allows |
 | G4 (small, at the end) | `include/TxtReader2.h`: the same leftover strings stand in cEmCtrl, main, dbModel, dbEff, TxtReader_x1 to x3; try the header there in place of own strings |

@@ -56,7 +56,8 @@ take() {   # one landing at a time goes to main
 }
 usage() { sed -n '2,/^set -u/p' "$LAND_COPY" | sed '$d; s/^# \{0,1\}//'; no "$1"; }
 case "${1:-}" in --main) case "${2:-}" in -*) usage "a message does not begin with '-'" ;; esac ;;
---sync) ;; -*) usage "this was only the description: a message does not begin with '-'" ;; esac
+--sync) ;; -*) usage "this was only the description: a message does not begin with '-'" ;;
+*) [ $# -le 1 ] || usage "a lane's landing takes the message alone" ;; esac
 CREDIT="$(head -1 process/coauthor.txt 2>/dev/null || true)"
 msgargs() { ARGS=(-m "$1"); [ -n "$CREDIT" ] && ARGS+=(-m "$CREDIT"); return 0; }
 
