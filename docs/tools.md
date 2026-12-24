@@ -38,13 +38,13 @@ or at the top of its file. FUNC is a mangled or demangled name, an address of th
 
 | tool | what it does |
 | --- | --- |
-| `try.py SRC -f FUNC` | compiles and compares; names the kind of difference to work on first (`wall.py`; `objcmp.py` compares) |
+| `try.py SRC -f FUNC` | compiles and compares; names the kind of difference to work on first (`wall.py`; `objcmp.py` compares), and the nearest real names for an unknown one |
 | `sisters.py FUNC` | writes the near-copies of a function that matches, compiles them and reports the exact ones |
 | `variants.py` | many spellings of one function from a template, for `try.py --variants` |
 | `permute.py` | searches for a form that matches better (`cppforms.py` has the steps) |
 | `lreg.py`, `gcse.py` | why a variable got its register or its place on the stack |
 | `members.py` | uses of a class member, and a safe way to rename it everywhere |
-| `bakeoff.py` | compares compilers and flags on samples |
+| `bakeoff.py` | compares compilers and flags on the functions of `compiler_samples/` |
 
 ## First versions from the assembly
 
