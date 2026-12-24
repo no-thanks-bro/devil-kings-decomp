@@ -10,9 +10,9 @@
 #include "cMotion2.h"
 #include "Damage.h"
 #include "cCloth.h"
-#include "cYarare.h"
 #include "vec.h"
 
+class cYarare;
 class cEnemyHuman;
 
 enum eEmId

@@ -9,6 +9,7 @@
 #include "cObj.h"
 #include "cYarare.h"
 #include "cRoot.h"
+#include "Damage.h"
 #include "eArmyId.h"
 #include "main.h"
 #include "types.h"
@@ -86,15 +87,7 @@ public:
     int kind;            /* 0x00C */
     int hp;              /* 0x010 */
     f32 damage;          /* 0x014: GUESS */
-    f32 field_0x18;      /* 0x018 ? */
-    int field_0x1c;      /* 0x01C ? */
-    u8 field_0x20[0x2];  /* 0x020 */
-    u16 field_0x22;      /* 0x022 ? */
-    u32 hitFlag;         /* 0x024: GUESS: who has hit it, 0x10000 = an enemy */
-    u8 field_0x28;       /* 0x028 ? */
-    u8 field_0x29;       /* 0x029 ? */
-    u8 field_0x2a;       /* 0x02A ? */
-    u8 field_0x2b[0x25]; /* 0x02B */
+    ATK_CK_WORK atk;     /* 0x018: the blow that has hit it; atk.flag: GUESS: 0x10000 = by an enemy */
     cYarare *yarare;     /* 0x050: where a blow can hit it, a list */
     /* 0x054: virtual table */
     /* size 0x58 */
@@ -262,6 +255,7 @@ public:
     void setBukaAtk(u16 time);
     void addDevilModeNum();
     void subDevilModeNum();
+    cEmCtrl() {}
     virtual ~cEmCtrl() {}
     void freeRootFile()
     {
@@ -441,29 +435,29 @@ struct EM_WEP_TBL
     u8 wepLevel; /* 0x01 */
 };
 
-extern u8 Pl00_wep_data_tbl[0x108]; /* 0x2A9030 ? */
-extern u8 Pl01_wep_data_tbl[0x2A0]; /* 0x2A9138 ? */
-extern u8 Pl02_wep_data_tbl[0x120]; /* 0x2A93D8 ? */
-extern u8 Pl03_wep_data_tbl[0x138]; /* 0x2A94F8 ? */
-extern u8 Pl04_wep_data_tbl[0x108]; /* 0x2A9630 ? */
-extern u8 Pl05_wep_data_tbl[0x90]; /* 0x2A9738 ? */
-extern u8 Pl06_wep_data_tbl[0x138]; /* 0x2A97C8 ? */
-extern u8 Pl07_wep_data_tbl[0xC0]; /* 0x2A9900 ? */
-extern u8 Pl08_wep_data_tbl[0xA8]; /* 0x2A99C0 ? */
-extern u8 Pl09_wep_data_tbl[0x168]; /* 0x2A9A68 ? */
-extern u8 Pl10_wep_data_tbl[0xC0]; /* 0x2A9BD0 ? */
-extern u8 Pl11_wep_data_tbl[0x108]; /* 0x2A9C90 ? */
-extern u8 Pl12_wep_data_tbl[0xA8]; /* 0x2A9D98 ? */
-extern u8 Pl13_wep_data_tbl[0xD8]; /* 0x2A9E40 ? */
-extern u8 Pl14_wep_data_tbl[0x138]; /* 0x2A9F18 ? */
-extern u8 Pl15_wep_data_tbl[0x168]; /* 0x2AA050 ? */
-extern u8 Pl16_wep_data_tbl[0x30]; /* 0x2AA1B8 ? */
-extern u8 Pl17_wep_data_tbl[0x18]; /* 0x2AA1E8 ? */
-extern u8 Pl18_wep_data_tbl[0x18]; /* 0x2AA200 ? */
-extern u8 Pl19_wep_data_tbl[0x18]; /* 0x2AA218 ? */
-extern u8 Pl20_wep_data_tbl[0x18]; /* 0x2AA230 ? */
+extern PL_WEP_DATA Pl00_wep_data_tbl[11]; /* 0x2A9030: the weapons of this character */
+extern PL_WEP_DATA Pl01_wep_data_tbl[28]; /* 0x2A9138 */
+extern PL_WEP_DATA Pl02_wep_data_tbl[12]; /* 0x2A93D8 */
+extern PL_WEP_DATA Pl03_wep_data_tbl[13]; /* 0x2A94F8 */
+extern PL_WEP_DATA Pl04_wep_data_tbl[11]; /* 0x2A9630 */
+extern PL_WEP_DATA Pl05_wep_data_tbl[6]; /* 0x2A9738 */
+extern PL_WEP_DATA Pl06_wep_data_tbl[13]; /* 0x2A97C8 */
+extern PL_WEP_DATA Pl07_wep_data_tbl[8]; /* 0x2A9900 */
+extern PL_WEP_DATA Pl08_wep_data_tbl[7]; /* 0x2A99C0 */
+extern PL_WEP_DATA Pl09_wep_data_tbl[15]; /* 0x2A9A68 */
+extern PL_WEP_DATA Pl10_wep_data_tbl[8]; /* 0x2A9BD0 */
+extern PL_WEP_DATA Pl11_wep_data_tbl[11]; /* 0x2A9C90 */
+extern PL_WEP_DATA Pl12_wep_data_tbl[7]; /* 0x2A9D98 */
+extern PL_WEP_DATA Pl13_wep_data_tbl[9]; /* 0x2A9E40 */
+extern PL_WEP_DATA Pl14_wep_data_tbl[13]; /* 0x2A9F18 */
+extern PL_WEP_DATA Pl15_wep_data_tbl[15]; /* 0x2AA050 */
+extern PL_WEP_DATA Pl16_wep_data_tbl[2]; /* 0x2AA1B8 */
+extern PL_WEP_DATA Pl17_wep_data_tbl[1]; /* 0x2AA1E8 */
+extern PL_WEP_DATA Pl18_wep_data_tbl[1]; /* 0x2AA200 */
+extern PL_WEP_DATA Pl19_wep_data_tbl[1]; /* 0x2AA218 */
+extern PL_WEP_DATA Pl20_wep_data_tbl[1]; /* 0x2AA230 */
 extern PL_WEP_DATA *Pl_wep_data_tbl[22]; /* 0x2AA248: the weapons of each character */
-extern u8 EmPlWepSlctTbl[0x190]; /* 0x2AA2A0 ? */
+extern u8 EmPlWepSlctTbl[9][22][2]; /* 0x2AA2A0 */
 extern int EmPlRyuhaSelTbl[22][2]; /* 0x2AA430: the skills of each character that is not the player */
 extern EM_MOTION_DATA Em_motion_data_tbl[4]; /* 0x2AA4E0 */
 extern EM_LOAD_DATA Em_load_data_tbl[14][42]; /* 0x2AA500: the soldiers of each army */
@@ -474,7 +468,7 @@ extern EM_WEP_TBL EmWepTbl[4]; /* 0x2AC0C0 */
 extern f32 em_alpha_add_dist[36]; /* 0x2AC0C8: by cRoom::scrNo */
 extern u8 noload_epl_wep_tex_heap_obj_ofs[40]; /* 0x2AC158: by cGame::roomNo */
 extern u32 g_emDrawMaxTbl[20]; /* 0x2AC180: by cGame::roomNo */
-extern GROUP_ID_TBL Group_id_tbl[92]; /* 0x2AC1D0 ? */
+extern GROUP_ID_TBL Group_id_tbl[92]; /* 0x2AC1D0 */
 extern u8 pl00MikataIdTbl[20][2]; /* 0x2AC620: the friends of this player in each room, for cEmCtrl::getEmId() */
 extern u8 pl01MikataIdTbl[20][2]; /* 0x2AC648 */
 extern u8 pl02MikataIdTbl[20][2]; /* 0x2AC670 */

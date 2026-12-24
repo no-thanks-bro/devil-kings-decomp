@@ -1,6 +1,7 @@
 `CreateEm` matches. Its `new` calls prove the sizes of every player, enemy and weapon class; `load` says which table has the numbers of the files.
 `PlayerFixData`, `EmPlayerFixData` (0x2AD1A8) and `Em_motion_data_tbl` (0x2AA4E0, had no name in the game) are declared in `cEmCtrl.h`; `EmDataLoad` reads all three. `PL_WEP_DATA` has its file numbers from 0x04 on.
 `cEm17()` sets `workType` to 0, `cEmWep000()` to 2, `cTobiBase()` to -1; the other enemies and weapons leave it at -1 (`cEnemy()`).
-The second half starts at EmMoveCore; em_param_load and emCamSort are parked (registers only). A repeated piece with an id or a flag as argument is a `static inline` function: a local variable instead gives other registers (EnemyInit, Em_initialize).
+A repeated piece with an id or a flag as argument is a `static inline` function: a local variable instead gives other registers (EnemyInit, Em_initialize).
 Stack places follow the declarations: EmSetDataLoad and getEmPlId need i, j and group at the top, and one pointer that walks units and groups of the file.
 A row of `= 0` at the end of a function: the last one in the source comes out first (Em_array_init, Em_initialize).
+The file is complete with its data. The hit data in `SET_YARARE` is an `ATK_CK_WORK`. `cEnemy.h` only names `cYarare`: its class must come behind `cObjMove`.

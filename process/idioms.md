@@ -534,3 +534,10 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] `lui s0, %hi(glob)` in front of the branch and `addiu` in both arms, ours a `lui` in each arm -> the address was taken in front of the `if`, in a pointer that the calls do not go through: `cCamera *cam = &CamWork;` and `CamWork.f()` (cPl::plCameraReq).
 - [flow] `if (a || b) return 0;` whose first test jumps over the second `return 0` to the common end -> two statements, `if (a) return 0; if (b) return 0;` (cPl::ck_DarkWepHpDown).
 - [data order] tables of one function stand behind the name of the class in `.rodata`, not between its literals -> `static const` of the file, not of the function (cPl::commonInitialize).
+- [regs] the variable of a list loop is one saved register too far back in the order, and a member read twice is copied (`lw v0; daddu v1,v0`) -> `while (p)` with
+  `p = p->next; continue;` written out at every exit; the compiler joins them again, but counted the uses (SearchTobiTarget__7cEmCtrl).
+- [regs] a new entry stands in the same register in all branches that insert it -> one local at the top of the function, `work = &list[num++];`, no inline that returns it (emCamSort__7cEmCtrl).
+- [regs] two addresses kept on the stack have each other's place -> tools/gcse.py: one more instruction in front changes the order; a `u8` getter in place of the member did it (em_param_load__7cEmCtrl).
+- [code] `li v0,4; slt v0,v0,x` for `x > 4` -> the 4 is in a local of the type of x (call_DmCheck_SE__7cEmCtrl).
+- [code] `mult` of 0 with a size in front of a loop -> the counter is set to 0 above an earlier loop, not at this one (moveFirstCreate__7cEmCtrl).
+- [.text] an object with a constructor calls `__7cX` instead of writing it out -> the class needs its own `cX() {}` (cEmCtrl).

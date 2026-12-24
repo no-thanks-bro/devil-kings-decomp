@@ -1,5 +1,6 @@
-#include "cEnemy.h"
+#include "cEnemyHuman.h"
 #include "cEmCtrl.h"
+#include "TxtReader2.h"
 #include "caplib.h"
 #include "cCamera.h"
 #include "cComboRewardCtrl.h"
@@ -113,7 +114,6 @@
 #include "em_sub.h"
 #include "global.h"
 #include "hdd.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "libgs.h"
 #include "main.h"
@@ -159,6 +159,605 @@ enum
     case EM_ID_ZAKO_TOP + EM_ID_ZAKO_NUM * 11 + (kind): \
     case EM_ID_ZAKO_TOP + EM_ID_ZAKO_NUM * 12 + (kind): \
     case EM_ID_ZAKO_TOP + EM_ID_ZAKO_NUM * 13 + (kind)
+
+cEmCtrl EmCtrl;
+
+/* The weapons of each character: the numbers of their files. */
+PL_WEP_DATA Pl00_wep_data_tbl[11] = {
+    {621, 2752, 3768, FILE_NONE, FILE_NONE, FILE_NONE},
+    {622, 2753, 3769, FILE_NONE, FILE_NONE, FILE_NONE},
+    {623, 2754, 3770, FILE_NONE, FILE_NONE, FILE_NONE},
+    {624, 2755, 3771, FILE_NONE, FILE_NONE, FILE_NONE},
+    {625, 2756, 3772, FILE_NONE, FILE_NONE, FILE_NONE},
+    {626, 2757, 3773, 2510, FILE_NONE, FILE_NONE},
+    {621, 2752, 3768, FILE_NONE, FILE_NONE, FILE_NONE},
+    {621, 2752, 3768, FILE_NONE, FILE_NONE, FILE_NONE},
+    {621, 2752, 3768, FILE_NONE, FILE_NONE, FILE_NONE},
+    {621, 2752, 3768, FILE_NONE, FILE_NONE, FILE_NONE},
+    {621, 2752, 3768, FILE_NONE, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl01_wep_data_tbl[28] = {
+    {632, 2758, 3774, FILE_NONE, FILE_NONE, FILE_NONE},
+    {633, 2759, 3775, FILE_NONE, FILE_NONE, FILE_NONE},
+    {634, 2760, 3776, FILE_NONE, FILE_NONE, FILE_NONE},
+    {635, 2761, 3777, FILE_NONE, FILE_NONE, FILE_NONE},
+    {636, 2762, 3778, FILE_NONE, FILE_NONE, FILE_NONE},
+    {637, 2763, 3779, FILE_NONE, FILE_NONE, FILE_NONE},
+    {638, 2764, 3779, FILE_NONE, FILE_NONE, FILE_NONE},
+    {639, 2765, 3779, FILE_NONE, FILE_NONE, FILE_NONE},
+    {640, 2766, 3779, FILE_NONE, FILE_NONE, FILE_NONE},
+    {641, 2767, 3775, FILE_NONE, FILE_NONE, FILE_NONE},
+    {642, 2768, 3775, FILE_NONE, FILE_NONE, FILE_NONE},
+    {643, 2769, 3775, FILE_NONE, FILE_NONE, FILE_NONE},
+    {644, 2770, 3775, FILE_NONE, FILE_NONE, FILE_NONE},
+    {645, 2771, 3776, FILE_NONE, FILE_NONE, FILE_NONE},
+    {646, 2772, 3776, FILE_NONE, FILE_NONE, FILE_NONE},
+    {647, 2773, 3776, FILE_NONE, FILE_NONE, FILE_NONE},
+    {648, 2774, 3776, FILE_NONE, FILE_NONE, FILE_NONE},
+    {649, 2775, 3777, FILE_NONE, FILE_NONE, FILE_NONE},
+    {650, 2776, 3777, FILE_NONE, FILE_NONE, FILE_NONE},
+    {651, 2777, 3777, FILE_NONE, FILE_NONE, FILE_NONE},
+    {652, 2778, 3777, FILE_NONE, FILE_NONE, FILE_NONE},
+    {653, 2779, 3779, FILE_NONE, FILE_NONE, FILE_NONE},
+    {654, 2780, 3779, FILE_NONE, FILE_NONE, FILE_NONE},
+    {655, 2781, 3797, FILE_NONE, FILE_NONE, FILE_NONE},
+    {656, 2782, 3797, FILE_NONE, FILE_NONE, FILE_NONE},
+    {657, 2783, 3797, FILE_NONE, FILE_NONE, FILE_NONE},
+    {658, 2784, 3797, FILE_NONE, FILE_NONE, FILE_NONE},
+    {659, 2785, 3797, FILE_NONE, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl02_wep_data_tbl[12] = {
+    {660, 2786, 3802, FILE_NONE, FILE_NONE, FILE_NONE},
+    {661, 2787, 3803, FILE_NONE, FILE_NONE, FILE_NONE},
+    {662, 2788, 3804, FILE_NONE, FILE_NONE, FILE_NONE},
+    {663, 2789, 3805, FILE_NONE, FILE_NONE, FILE_NONE},
+    {664, 2790, 3806, FILE_NONE, FILE_NONE, FILE_NONE},
+    {665, 2791, 3807, FILE_NONE, FILE_NONE, FILE_NONE},
+    {666, 2792, 3808, FILE_NONE, FILE_NONE, FILE_NONE},
+    {667, 2793, 3808, FILE_NONE, FILE_NONE, FILE_NONE},
+    {668, 2794, 3808, FILE_NONE, FILE_NONE, FILE_NONE},
+    {669, 2795, 3808, FILE_NONE, FILE_NONE, FILE_NONE},
+    {670, 2796, 3808, FILE_NONE, FILE_NONE, FILE_NONE},
+    {671, 2797, 3808, FILE_NONE, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl03_wep_data_tbl[13] = {
+    {672, 2798, 3809, FILE_NONE, FILE_NONE, FILE_NONE},
+    {673, 2799, 3810, FILE_NONE, FILE_NONE, FILE_NONE},
+    {674, 2800, 3811, FILE_NONE, FILE_NONE, FILE_NONE},
+    {675, 2801, 3812, FILE_NONE, FILE_NONE, FILE_NONE},
+    {676, 2802, 3813, FILE_NONE, FILE_NONE, FILE_NONE},
+    {677, 2803, 3814, FILE_NONE, FILE_NONE, FILE_NONE},
+    {678, 2804, 3815, FILE_NONE, FILE_NONE, FILE_NONE},
+    {679, 2805, 3810, 2511, FILE_NONE, FILE_NONE},
+    {680, 2798, 3809, FILE_NONE, FILE_NONE, FILE_NONE},
+    {681, 2798, 3809, FILE_NONE, FILE_NONE, FILE_NONE},
+    {682, 2806, 3810, 2512, FILE_NONE, FILE_NONE},
+    {683, 2807, 3810, 2512, FILE_NONE, FILE_NONE},
+    {684, 2808, 3810, 2512, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl04_wep_data_tbl[11] = {
+    {685, 2809, 3820, FILE_NONE, FILE_NONE, FILE_NONE},
+    {686, 2810, 3821, FILE_NONE, FILE_NONE, FILE_NONE},
+    {687, 2811, 3822, FILE_NONE, FILE_NONE, FILE_NONE},
+    {688, 2812, 3823, FILE_NONE, FILE_NONE, FILE_NONE},
+    {689, 2813, 3824, FILE_NONE, FILE_NONE, FILE_NONE},
+    {690, 2814, 3825, 2513, FILE_NONE, FILE_NONE},
+    {691, 2815, 3825, FILE_NONE, FILE_NONE, FILE_NONE},
+    {692, 2816, 3827, FILE_NONE, FILE_NONE, FILE_NONE},
+    {693, 2809, 3820, FILE_NONE, FILE_NONE, FILE_NONE},
+    {694, 2809, 3820, FILE_NONE, FILE_NONE, FILE_NONE},
+    {695, 2809, 3820, FILE_NONE, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl05_wep_data_tbl[6] = {
+    {696, 2817, 3828, FILE_NONE, FILE_NONE, FILE_NONE},
+    {697, 2818, 3829, FILE_NONE, FILE_NONE, FILE_NONE},
+    {698, 2819, 3830, FILE_NONE, FILE_NONE, FILE_NONE},
+    {699, 2820, 3831, FILE_NONE, FILE_NONE, FILE_NONE},
+    {700, 2821, 3832, FILE_NONE, FILE_NONE, FILE_NONE},
+    {701, 2822, 3833, FILE_NONE, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl06_wep_data_tbl[13] = {
+    {707, 2823, 3834, FILE_NONE, FILE_NONE, FILE_NONE},
+    {708, 2824, 3841, FILE_NONE, FILE_NONE, FILE_NONE},
+    {709, 2825, 3841, FILE_NONE, FILE_NONE, FILE_NONE},
+    {710, 2826, 3837, FILE_NONE, FILE_NONE, FILE_NONE},
+    {711, 2827, 3838, FILE_NONE, FILE_NONE, FILE_NONE},
+    {712, 2828, 3839, FILE_NONE, FILE_NONE, FILE_NONE},
+    {713, 2829, 3840, FILE_NONE, FILE_NONE, FILE_NONE},
+    {714, 2830, 3841, FILE_NONE, FILE_NONE, FILE_NONE},
+    {715, 2831, 3841, FILE_NONE, FILE_NONE, FILE_NONE},
+    {716, 2832, 3841, FILE_NONE, FILE_NONE, FILE_NONE},
+    {717, 2833, 3841, FILE_NONE, FILE_NONE, FILE_NONE},
+    {718, 2834, 3845, FILE_NONE, FILE_NONE, FILE_NONE},
+    {719, 2835, 3845, FILE_NONE, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl07_wep_data_tbl[8] = {
+    {720, 2836, 3847, 2514, FILE_NONE, FILE_NONE},
+    {721, 2837, 3848, 2514, FILE_NONE, FILE_NONE},
+    {722, 2838, 3849, 2514, FILE_NONE, FILE_NONE},
+    {723, 2839, 3850, 2514, FILE_NONE, FILE_NONE},
+    {724, 2840, 3851, 2514, FILE_NONE, FILE_NONE},
+    {725, 2841, 3852, 2514, FILE_NONE, FILE_NONE},
+    {726, 2841, 3852, 2514, FILE_NONE, FILE_NONE},
+    {727, 2842, 3853, 2515, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl08_wep_data_tbl[7] = {
+    {731, 2843, 3854, FILE_NONE, FILE_NONE, FILE_NONE},
+    {732, 2844, 3855, FILE_NONE, FILE_NONE, FILE_NONE},
+    {733, 2845, 3856, FILE_NONE, FILE_NONE, FILE_NONE},
+    {734, 2846, 3857, FILE_NONE, FILE_NONE, FILE_NONE},
+    {735, 2847, 3858, FILE_NONE, FILE_NONE, FILE_NONE},
+    {736, 2848, 3859, FILE_NONE, FILE_NONE, FILE_NONE},
+    {737, 2849, 3860, FILE_NONE, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl09_wep_data_tbl[15] = {
+    {742, 2850, 3861, 2516, FILE_NONE, FILE_NONE},
+    {743, 2850, 3861, 2517, FILE_NONE, FILE_NONE},
+    {744, 2851, 3862, 2516, FILE_NONE, FILE_NONE},
+    {745, 2851, 3862, 2517, FILE_NONE, FILE_NONE},
+    {746, 2852, 3863, 2516, FILE_NONE, FILE_NONE},
+    {747, 2852, 3863, 2517, FILE_NONE, FILE_NONE},
+    {748, 2853, 3864, 2516, FILE_NONE, FILE_NONE},
+    {749, 2853, 3864, 2517, FILE_NONE, FILE_NONE},
+    {750, 2854, 3865, 2516, FILE_NONE, FILE_NONE},
+    {751, 2854, 3865, 2517, FILE_NONE, FILE_NONE},
+    {752, 2855, 3866, 2581, 2625, FILE_NONE},
+    {753, 2856, 3861, 2518, FILE_NONE, FILE_NONE},
+    {754, 2857, 3866, 2519, FILE_NONE, FILE_NONE},
+    {755, 2858, 3869, 2516, FILE_NONE, FILE_NONE},
+    {756, 2858, 3869, 2517, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl10_wep_data_tbl[8] = {
+    {757, 2859, 3870, FILE_NONE, FILE_NONE, FILE_NONE},
+    {758, 2860, 3871, FILE_NONE, FILE_NONE, FILE_NONE},
+    {759, 2861, 3872, FILE_NONE, FILE_NONE, FILE_NONE},
+    {760, 2862, 3873, FILE_NONE, FILE_NONE, FILE_NONE},
+    {761, 2863, 3874, FILE_NONE, FILE_NONE, FILE_NONE},
+    {762, 2864, 3875, 2520, FILE_NONE, FILE_NONE},
+    {763, 2865, 3876, FILE_NONE, FILE_NONE, FILE_NONE},
+    {764, 2866, 3876, FILE_NONE, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl11_wep_data_tbl[11] = {
+    {768, 2867, 3878, FILE_NONE, FILE_NONE, FILE_NONE},
+    {769, 2868, 3879, FILE_NONE, FILE_NONE, FILE_NONE},
+    {770, 2869, 3880, FILE_NONE, FILE_NONE, FILE_NONE},
+    {771, 2870, 3881, FILE_NONE, FILE_NONE, FILE_NONE},
+    {772, 2871, 3882, FILE_NONE, FILE_NONE, FILE_NONE},
+    {773, 2867, 3878, FILE_NONE, FILE_NONE, FILE_NONE},
+    {774, 2867, 3878, FILE_NONE, FILE_NONE, FILE_NONE},
+    {775, 2874, 3886, 2522, FILE_NONE, FILE_NONE},
+    {776, 2875, 3886, 2523, FILE_NONE, FILE_NONE},
+    {777, 2876, 3886, 2524, FILE_NONE, FILE_NONE},
+    {778, 2877, 3888, FILE_NONE, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl12_wep_data_tbl[7] = {
+    {779, 2878, 3889, FILE_NONE, FILE_NONE, FILE_NONE},
+    {780, 2879, 3890, FILE_NONE, FILE_NONE, FILE_NONE},
+    {781, 2880, 3891, FILE_NONE, FILE_NONE, FILE_NONE},
+    {782, 2881, 3892, FILE_NONE, FILE_NONE, FILE_NONE},
+    {783, 2882, 3893, FILE_NONE, FILE_NONE, FILE_NONE},
+    {784, 2883, 3894, FILE_NONE, FILE_NONE, FILE_NONE},
+    {785, 2884, 3895, FILE_NONE, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl13_wep_data_tbl[9] = {
+    {790, 2885, 3896, FILE_NONE, FILE_NONE, FILE_NONE},
+    {791, 2886, 3897, FILE_NONE, FILE_NONE, FILE_NONE},
+    {792, 2887, 3898, FILE_NONE, FILE_NONE, FILE_NONE},
+    {793, 2888, 3899, FILE_NONE, FILE_NONE, FILE_NONE},
+    {794, 2889, 3900, FILE_NONE, FILE_NONE, FILE_NONE},
+    {795, 2890, 3901, 2525, FILE_NONE, FILE_NONE},
+    {796, 2891, 3902, FILE_NONE, FILE_NONE, FILE_NONE},
+    {797, 2892, 3901, 2526, FILE_NONE, FILE_NONE},
+    {798, 2893, 3901, 2527, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl14_wep_data_tbl[13] = {
+    {801, 2894, 3905, FILE_NONE, FILE_NONE, FILE_NONE},
+    {802, 2895, 3912, FILE_NONE, FILE_NONE, FILE_NONE},
+    {803, 2896, 3912, FILE_NONE, FILE_NONE, FILE_NONE},
+    {804, 2897, 3908, FILE_NONE, FILE_NONE, FILE_NONE},
+    {805, 2898, 3909, FILE_NONE, FILE_NONE, FILE_NONE},
+    {806, 2899, 3910, FILE_NONE, FILE_NONE, FILE_NONE},
+    {807, 2900, 3911, FILE_NONE, FILE_NONE, FILE_NONE},
+    {808, 2901, 3912, FILE_NONE, FILE_NONE, FILE_NONE},
+    {809, 2902, 3912, FILE_NONE, FILE_NONE, FILE_NONE},
+    {810, 2903, 3912, FILE_NONE, FILE_NONE, FILE_NONE},
+    {811, 2904, 3912, FILE_NONE, FILE_NONE, FILE_NONE},
+    {812, 2905, 3916, FILE_NONE, FILE_NONE, FILE_NONE},
+    {813, 2906, 3916, FILE_NONE, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl15_wep_data_tbl[15] = {
+    {814, 2907, 3918, 2528, FILE_NONE, FILE_NONE},
+    {815, 2907, 3918, 2529, FILE_NONE, FILE_NONE},
+    {816, 2908, 3919, 2528, FILE_NONE, FILE_NONE},
+    {817, 2908, 3919, 2529, FILE_NONE, FILE_NONE},
+    {818, 2909, 3920, 2528, FILE_NONE, FILE_NONE},
+    {819, 2909, 3920, 2529, FILE_NONE, FILE_NONE},
+    {820, 2910, 3921, 2528, FILE_NONE, FILE_NONE},
+    {821, 2910, 3921, 2529, FILE_NONE, FILE_NONE},
+    {822, 2911, 3922, 2528, FILE_NONE, FILE_NONE},
+    {823, 2911, 3922, 2529, FILE_NONE, FILE_NONE},
+    {824, 2912, 3923, 2530, 2591, FILE_NONE},
+    {825, 2913, 3923, 2531, FILE_NONE, FILE_NONE},
+    {826, 2914, 3923, 2532, FILE_NONE, FILE_NONE},
+    {827, 2915, 3926, 2528, FILE_NONE, FILE_NONE},
+    {828, 2915, 3926, 2529, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl16_wep_data_tbl[2] = {
+    {829, 2916, 3927, FILE_NONE, FILE_NONE, FILE_NONE},
+    {830, 2917, 3928, FILE_NONE, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl17_wep_data_tbl[1] = {
+    {840, 2918, 3929, 2533, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl18_wep_data_tbl[1] = {
+    {853, 2919, 3930, FILE_NONE, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl19_wep_data_tbl[1] = {
+    {864, 2920, 3931, 2534, FILE_NONE, FILE_NONE}
+};
+PL_WEP_DATA Pl20_wep_data_tbl[1] = {
+    {875, 2921, 3932, 2535, FILE_NONE, FILE_NONE}
+};
+
+PL_WEP_DATA *Pl_wep_data_tbl[22] = {
+    Pl00_wep_data_tbl, Pl01_wep_data_tbl, Pl02_wep_data_tbl, Pl03_wep_data_tbl, Pl04_wep_data_tbl, Pl05_wep_data_tbl,
+    Pl06_wep_data_tbl, Pl07_wep_data_tbl, Pl08_wep_data_tbl, Pl09_wep_data_tbl, Pl10_wep_data_tbl, Pl11_wep_data_tbl,
+    Pl12_wep_data_tbl, Pl13_wep_data_tbl, Pl14_wep_data_tbl, Pl15_wep_data_tbl, Pl16_wep_data_tbl, Pl17_wep_data_tbl,
+    Pl18_wep_data_tbl, Pl19_wep_data_tbl, Pl20_wep_data_tbl, Pl11_wep_data_tbl
+};
+
+/* GUESS: the weapon of a character that is not the player and its level, for each step of the battle; nothing reads it. */
+u8 EmPlWepSlctTbl[9][22][2] = {
+    {
+        {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0},
+        {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}
+    },
+    {
+        {0, 10}, {0, 10}, {0, 10}, {0, 10}, {0, 10}, {0, 10}, {0, 10}, {0, 10}, {0, 10}, {0, 10}, {0, 10}, {0, 10}, {0, 10},
+        {0, 10}, {0, 10}, {0, 10}, {0, 10}, {0, 10}, {0, 10}, {0, 10}, {0, 10}, {0, 10}
+    },
+    {
+        {1, 20}, {1, 20}, {1, 20}, {1, 20}, {1, 20}, {1, 20}, {1, 20}, {1, 20}, {1, 20}, {1, 20}, {1, 20}, {1, 20}, {1, 20},
+        {1, 20}, {1, 20}, {1, 20}, {0, 20}, {0, 20}, {0, 20}, {0, 20}, {0, 20}, {0, 20}
+    },
+    {
+        {1, 30}, {1, 30}, {1, 30}, {1, 30}, {1, 30}, {1, 30}, {1, 30}, {1, 30}, {1, 30}, {1, 30}, {1, 30}, {1, 30}, {1, 30},
+        {1, 30}, {1, 30}, {1, 30}, {0, 30}, {0, 30}, {0, 30}, {0, 30}, {0, 30}, {0, 30}
+    },
+    {
+        {2, 40}, {2, 40}, {2, 40}, {2, 40}, {2, 40}, {2, 40}, {2, 40}, {2, 40}, {2, 40}, {2, 40}, {2, 40}, {2, 40}, {2, 40},
+        {2, 40}, {2, 40}, {2, 40}, {0, 40}, {0, 40}, {0, 40}, {0, 40}, {0, 40}, {0, 40}
+    },
+    {
+        {2, 50}, {2, 50}, {2, 50}, {2, 50}, {2, 50}, {2, 50}, {2, 50}, {2, 50}, {2, 50}, {2, 50}, {2, 50}, {2, 50}, {2, 50},
+        {2, 50}, {2, 50}, {2, 50}, {0, 50}, {0, 50}, {0, 50}, {0, 50}, {0, 50}, {0, 50}
+    },
+    {
+        {3, 60}, {3, 60}, {3, 60}, {3, 60}, {3, 60}, {3, 60}, {3, 60}, {3, 60}, {3, 60}, {3, 60}, {3, 60}, {3, 60}, {3, 60},
+        {3, 60}, {3, 60}, {3, 60}, {0, 60}, {0, 60}, {0, 60}, {0, 60}, {0, 60}, {0, 60}
+    },
+    {
+        {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70},
+        {4, 70}, {4, 70}, {4, 70}, {0, 70}, {0, 70}, {0, 70}, {0, 70}, {0, 70}, {0, 70}
+    },
+    {
+        {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70}, {4, 70},
+        {4, 70}, {4, 70}, {4, 70}, {0, 70}, {0, 70}, {0, 70}, {0, 70}, {0, 70}, {0, 70}
+    }
+};
+
+int EmPlRyuhaSelTbl[22][2] = {
+    {1, 3}, {2, 3}, {0, 4}, {5, 2}, {2, 5}, {0, 3}, {0, 1}, {0, 4}, {1, 3}, {2, 1}, {0, 4}, {1, 3}, {0, 4}, {1, 3}, {2, 4},
+    {4, 5}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {1, 3}
+};
+
+EM_MOTION_DATA Em_motion_data_tbl[4] = {
+    {2509, 2590}, {2539, 2592}, {2540, 2593}, {FILE_NONE, FILE_NONE}
+};
+
+EM_LOAD_DATA Em_load_data_tbl[14][42] = {
+    {
+        {2928, FILE_NONE, 0}, {2930, FILE_NONE, 0}, {2932, FILE_NONE, 0}, {2934, FILE_NONE, 0}, {2936, FILE_NONE, 0},
+        {2938, FILE_NONE, 0}, {2940, FILE_NONE, 0}, {2941, FILE_NONE, 0}, {2942, FILE_NONE, 0}, {2942, FILE_NONE, 0},
+        {2944, FILE_NONE, 0}, {2944, FILE_NONE, 0}, {2946, FILE_NONE, 0}, {2946, FILE_NONE, 0}, {2948, FILE_NONE, 0},
+        {2948, FILE_NONE, 0}, {2928, FILE_NONE, 0}, {2950, FILE_NONE, 0}, {2952, FILE_NONE, 0}, {2953, FILE_NONE, 0},
+        {2955, FILE_NONE, 0}, {2956, FILE_NONE, 0}, {2957, FILE_NONE, 0}, {2959, FILE_NONE, 0}, {2712, 3728, 1},
+        {2713, 3936, 3}, {2961, FILE_NONE, 2}, {2962, FILE_NONE, 0}, {3024, FILE_NONE, 0}
+    },
+    {
+        {2964, FILE_NONE, 0}, {2966, FILE_NONE, 0}, {2968, FILE_NONE, 0}, {2970, FILE_NONE, 0}, {2972, FILE_NONE, 0},
+        {2974, FILE_NONE, 0}, {2976, FILE_NONE, 0}, {2977, FILE_NONE, 0}, {2978, FILE_NONE, 0}, {2978, FILE_NONE, 0},
+        {2980, FILE_NONE, 0}, {2980, FILE_NONE, 0}, {2982, FILE_NONE, 0}, {2982, FILE_NONE, 0}, {2984, FILE_NONE, 0},
+        {2984, FILE_NONE, 0}, {2964, FILE_NONE, 0}, {2986, FILE_NONE, 0}, {2988, FILE_NONE, 0}, {2989, FILE_NONE, 0},
+        {2990, FILE_NONE, 0}, {2991, FILE_NONE, 0}, {2992, FILE_NONE, 0}, {2993, FILE_NONE, 0}, {2712, 3728, 1},
+        {2713, 3936, 3}, {3054, FILE_NONE, 2}, {2995, FILE_NONE, 0}, {3024, FILE_NONE, 0}
+    },
+    {
+        {2997, FILE_NONE, 0}, {2999, FILE_NONE, 0}, {3001, FILE_NONE, 0}, {3003, FILE_NONE, 0}, {3005, FILE_NONE, 0},
+        {3007, FILE_NONE, 0}, {2976, FILE_NONE, 0}, {2977, FILE_NONE, 0}, {3009, FILE_NONE, 0}, {3009, FILE_NONE, 0},
+        {3011, FILE_NONE, 0}, {3011, FILE_NONE, 0}, {3013, FILE_NONE, 0}, {3013, FILE_NONE, 0}, {3015, FILE_NONE, 0},
+        {3015, FILE_NONE, 0}, {2997, FILE_NONE, 0}, {3017, FILE_NONE, 0}, {2988, FILE_NONE, 0}, {2989, FILE_NONE, 0},
+        {2990, FILE_NONE, 0}, {2956, FILE_NONE, 0}, {2992, FILE_NONE, 0}, {3019, FILE_NONE, 0}, {2712, 3728, 1},
+        {2713, 3936, 3}, {3021, FILE_NONE, 2}, {3022, FILE_NONE, 0}, {3024, FILE_NONE, 0}
+    },
+    {
+        {3025, FILE_NONE, 0}, {3027, FILE_NONE, 0}, {3029, FILE_NONE, 0}, {3031, FILE_NONE, 0}, {3033, FILE_NONE, 0},
+        {3035, FILE_NONE, 0}, {2976, FILE_NONE, 0}, {2977, FILE_NONE, 0}, {3039, FILE_NONE, 0}, {3039, FILE_NONE, 0},
+        {3041, FILE_NONE, 0}, {3041, FILE_NONE, 0}, {3043, FILE_NONE, 0}, {3043, FILE_NONE, 0}, {3045, FILE_NONE, 0},
+        {3045, FILE_NONE, 0}, {3025, FILE_NONE, 0}, {3047, FILE_NONE, 0}, {2988, FILE_NONE, 0}, {2989, FILE_NONE, 0},
+        {2990, FILE_NONE, 0}, {2956, FILE_NONE, 0}, {2992, FILE_NONE, 0}, {3052, FILE_NONE, 0}, {2712, 3728, 1},
+        {2713, 3936, 3}, {2961, FILE_NONE, 2}, {3055, FILE_NONE, 0}, {3024, FILE_NONE, 0}
+    },
+    {
+        {3057, FILE_NONE, 0}, {3059, FILE_NONE, 0}, {3061, FILE_NONE, 0}, {3063, FILE_NONE, 0}, {3065, FILE_NONE, 0},
+        {3067, FILE_NONE, 0}, {2976, FILE_NONE, 0}, {2977, FILE_NONE, 0}, {3069, FILE_NONE, 0}, {3069, FILE_NONE, 0},
+        {3071, FILE_NONE, 0}, {3071, FILE_NONE, 0}, {3073, FILE_NONE, 0}, {3073, FILE_NONE, 0}, {3075, FILE_NONE, 0},
+        {3075, FILE_NONE, 0}, {3057, FILE_NONE, 0}, {3077, FILE_NONE, 0}, {2988, FILE_NONE, 0}, {2989, FILE_NONE, 0},
+        {2990, FILE_NONE, 0}, {2956, FILE_NONE, 0}, {2992, FILE_NONE, 0}, {3079, FILE_NONE, 0}, {2712, 3728, 1},
+        {2713, 3936, 3}, {2961, FILE_NONE, 2}, {3081, FILE_NONE, 0}, {3024, FILE_NONE, 0}
+    },
+    {
+        {3083, FILE_NONE, 0}, {3085, FILE_NONE, 0}, {3087, FILE_NONE, 0}, {3089, FILE_NONE, 0}, {3091, FILE_NONE, 0},
+        {3093, FILE_NONE, 0}, {3095, FILE_NONE, 0}, {3097, FILE_NONE, 0}, {3099, FILE_NONE, 0}, {3099, FILE_NONE, 0},
+        {3101, FILE_NONE, 0}, {3101, FILE_NONE, 0}, {3103, FILE_NONE, 0}, {3103, FILE_NONE, 0}, {3105, FILE_NONE, 0},
+        {3105, FILE_NONE, 0}, {3083, FILE_NONE, 0}, {3107, FILE_NONE, 0}, {3109, FILE_NONE, 0}, {3111, FILE_NONE, 0},
+        {3113, FILE_NONE, 0}, {2956, FILE_NONE, 0}, {2992, FILE_NONE, 0}, {3115, FILE_NONE, 0}, {2712, 3728, 1},
+        {2713, 3936, 3}, {2961, FILE_NONE, 2}, {3118, FILE_NONE, 0}, {3024, FILE_NONE, 0}
+    },
+    {
+        {3120, FILE_NONE, 0}, {3122, FILE_NONE, 0}, {3124, FILE_NONE, 0}, {3126, FILE_NONE, 0}, {3128, FILE_NONE, 0},
+        {3130, FILE_NONE, 0}, {2976, FILE_NONE, 0}, {2977, FILE_NONE, 0}, {3132, FILE_NONE, 0}, {3132, FILE_NONE, 0},
+        {3134, FILE_NONE, 0}, {3134, FILE_NONE, 0}, {3136, FILE_NONE, 0}, {3136, FILE_NONE, 0}, {3138, FILE_NONE, 0},
+        {3138, FILE_NONE, 0}, {3120, FILE_NONE, 0}, {3140, FILE_NONE, 0}, {2988, FILE_NONE, 0}, {2989, FILE_NONE, 0},
+        {2990, FILE_NONE, 0}, {2956, FILE_NONE, 0}, {2992, FILE_NONE, 0}, {3142, FILE_NONE, 0}, {2712, 3728, 1},
+        {2713, 3936, 3}, {2961, FILE_NONE, 2}, {3144, FILE_NONE, 0}, {3024, FILE_NONE, 0}
+    },
+    {
+        {3121, FILE_NONE, 0}, {3123, FILE_NONE, 0}, {3125, FILE_NONE, 0}, {3127, FILE_NONE, 0}, {3129, FILE_NONE, 0},
+        {3131, FILE_NONE, 0}, {2976, FILE_NONE, 0}, {2977, FILE_NONE, 0}, {3133, FILE_NONE, 0}, {3133, FILE_NONE, 0},
+        {3135, FILE_NONE, 0}, {3135, FILE_NONE, 0}, {3137, FILE_NONE, 0}, {3137, FILE_NONE, 0}, {3139, FILE_NONE, 0},
+        {3139, FILE_NONE, 0}, {3121, FILE_NONE, 0}, {3141, FILE_NONE, 0}, {2988, FILE_NONE, 0}, {2989, FILE_NONE, 0},
+        {2990, FILE_NONE, 0}, {2956, FILE_NONE, 0}, {2992, FILE_NONE, 0}, {3143, FILE_NONE, 0}, {2712, 3728, 1},
+        {2713, 3936, 3}, {2961, FILE_NONE, 2}, {3144, FILE_NONE, 0}, {3024, FILE_NONE, 0}
+    },
+    {
+        {3058, FILE_NONE, 0}, {3060, FILE_NONE, 0}, {3062, FILE_NONE, 0}, {3064, FILE_NONE, 0}, {3066, FILE_NONE, 0},
+        {3068, FILE_NONE, 0}, {2976, FILE_NONE, 0}, {2977, FILE_NONE, 0}, {3070, FILE_NONE, 0}, {3070, FILE_NONE, 0},
+        {3072, FILE_NONE, 0}, {3072, FILE_NONE, 0}, {3074, FILE_NONE, 0}, {3074, FILE_NONE, 0}, {3076, FILE_NONE, 0},
+        {3076, FILE_NONE, 0}, {3058, FILE_NONE, 0}, {3078, FILE_NONE, 0}, {2988, FILE_NONE, 0}, {2989, FILE_NONE, 0},
+        {2990, FILE_NONE, 0}, {2956, FILE_NONE, 0}, {2992, FILE_NONE, 0}, {3080, FILE_NONE, 0}, {2712, 3728, 1},
+        {2713, 3936, 3}, {2961, FILE_NONE, 2}, {3081, FILE_NONE, 0}, {3024, FILE_NONE, 0}
+    },
+    {
+        {3026, FILE_NONE, 0}, {3028, FILE_NONE, 0}, {3030, FILE_NONE, 0}, {3032, FILE_NONE, 0}, {3034, FILE_NONE, 0},
+        {3036, FILE_NONE, 0}, {3037, FILE_NONE, 0}, {3038, FILE_NONE, 0}, {3040, FILE_NONE, 0}, {3040, FILE_NONE, 0},
+        {3042, FILE_NONE, 0}, {3042, FILE_NONE, 0}, {3044, FILE_NONE, 0}, {3044, FILE_NONE, 0}, {3046, FILE_NONE, 0},
+        {3046, FILE_NONE, 0}, {3026, FILE_NONE, 0}, {3048, FILE_NONE, 0}, {2988, FILE_NONE, 0}, {3049, FILE_NONE, 0},
+        {3050, FILE_NONE, 0}, {2956, FILE_NONE, 0}, {3051, FILE_NONE, 0}, {3053, FILE_NONE, 0}, {2712, 3728, 1},
+        {2713, 3936, 3}, {2961, FILE_NONE, 2}, {3055, FILE_NONE, 0}, {3024, FILE_NONE, 0}
+    },
+    {
+        {3084, FILE_NONE, 0}, {3086, FILE_NONE, 0}, {3088, FILE_NONE, 0}, {3090, FILE_NONE, 0}, {3092, FILE_NONE, 0},
+        {3094, FILE_NONE, 0}, {2976, FILE_NONE, 0}, {2977, FILE_NONE, 0}, {3100, FILE_NONE, 0}, {3100, FILE_NONE, 0},
+        {3102, FILE_NONE, 0}, {3102, FILE_NONE, 0}, {3104, FILE_NONE, 0}, {3104, FILE_NONE, 0}, {3106, FILE_NONE, 0},
+        {3106, FILE_NONE, 0}, {3084, FILE_NONE, 0}, {3108, FILE_NONE, 0}, {2988, FILE_NONE, 0}, {2989, FILE_NONE, 0},
+        {2990, FILE_NONE, 0}, {2956, FILE_NONE, 0}, {2992, FILE_NONE, 0}, {3116, FILE_NONE, 0}, {2712, 3728, 1},
+        {2713, 3936, 3}, {2961, FILE_NONE, 2}, {3118, FILE_NONE, 0}, {3024, FILE_NONE, 0}
+    },
+    {
+        {2965, FILE_NONE, 0}, {2967, FILE_NONE, 0}, {2969, FILE_NONE, 0}, {2971, FILE_NONE, 0}, {2973, FILE_NONE, 0},
+        {2975, FILE_NONE, 0}, {2976, FILE_NONE, 0}, {2977, FILE_NONE, 0}, {2979, FILE_NONE, 0}, {2979, FILE_NONE, 0},
+        {2981, FILE_NONE, 0}, {2981, FILE_NONE, 0}, {2983, FILE_NONE, 0}, {2983, FILE_NONE, 0}, {2985, FILE_NONE, 0},
+        {2985, FILE_NONE, 0}, {2965, FILE_NONE, 0}, {2987, FILE_NONE, 0}, {2988, FILE_NONE, 0}, {2989, FILE_NONE, 0},
+        {2990, FILE_NONE, 0}, {2956, FILE_NONE, 0}, {2992, FILE_NONE, 0}, {2994, FILE_NONE, 0}, {2712, 3728, 1},
+        {2713, 3936, 3}, {3117, FILE_NONE, 2}, {2995, FILE_NONE, 0}, {3024, FILE_NONE, 0}
+    },
+    {
+        {2998, FILE_NONE, 0}, {3000, FILE_NONE, 0}, {3002, FILE_NONE, 0}, {3004, FILE_NONE, 0}, {3006, FILE_NONE, 0},
+        {3008, FILE_NONE, 0}, {2976, FILE_NONE, 0}, {2977, FILE_NONE, 0}, {3010, FILE_NONE, 0}, {3010, FILE_NONE, 0},
+        {3012, FILE_NONE, 0}, {3012, FILE_NONE, 0}, {3014, FILE_NONE, 0}, {3014, FILE_NONE, 0}, {3016, FILE_NONE, 0},
+        {3016, FILE_NONE, 0}, {2998, FILE_NONE, 0}, {3018, FILE_NONE, 0}, {2988, FILE_NONE, 0}, {2989, FILE_NONE, 0},
+        {2990, FILE_NONE, 0}, {2956, FILE_NONE, 0}, {2992, FILE_NONE, 0}, {3020, FILE_NONE, 0}, {2712, 3728, 1},
+        {2713, 3936, 3}, {2961, FILE_NONE, 2}, {3022, FILE_NONE, 0}, {3024, FILE_NONE, 0}
+    },
+    {
+        {2929, FILE_NONE, 0}, {2931, FILE_NONE, 0}, {2933, FILE_NONE, 0}, {2935, FILE_NONE, 0}, {2937, FILE_NONE, 0},
+        {2939, FILE_NONE, 0}, {2976, FILE_NONE, 0}, {2977, FILE_NONE, 0}, {2943, FILE_NONE, 0}, {2943, FILE_NONE, 0},
+        {2945, FILE_NONE, 0}, {2945, FILE_NONE, 0}, {2947, FILE_NONE, 0}, {2947, FILE_NONE, 0}, {2949, FILE_NONE, 0},
+        {2949, FILE_NONE, 0}, {2929, FILE_NONE, 0}, {2951, FILE_NONE, 0}, {2988, FILE_NONE, 0}, {2954, FILE_NONE, 0},
+        {2990, FILE_NONE, 0}, {2956, FILE_NONE, 0}, {2958, FILE_NONE, 0}, {2960, FILE_NONE, 0}, {2714, 3730, 1},
+        {2713, 3936, 3}, {2961, FILE_NONE, 2}, {2962, FILE_NONE, 0}, {3024, FILE_NONE, 0}
+    }
+};
+
+f32 Fever_damage_rate_tbl[11] = {
+    1.2f, 5.0f, 1.2f, 1.2f, 1.2f, 1.2f, 1.2f, 1.2f, 1.2f, 1.2f, 1.2f
+};
+
+EM_WEP_TBL EmWepTbl[4] = {
+    {0, 0}, {2, 0}, {4, 0}, {0, 0}
+};
+
+f32 em_alpha_add_dist[36] = {
+    400.0f, 330.0f, 400.0f, 400.0f, 400.0f, 400.0f, 400.0f, 400.0f, 450.0f, 450.0f, 450.0f, 450.0f, 400.0f, 450.0f, 370.0f,
+    350.0f, 380.0f, 400.0f, 350.0f, 400.0f, 400.0f, 400.0f, 400.0f, 400.0f, 400.0f, 400.0f, 400.0f, 400.0f, 400.0f, 400.0f,
+    400.0f, 400.0f, 400.0f, 400.0f, 400.0f, 400.0f
+};
+
+u8 noload_epl_wep_tex_heap_obj_ofs[40] = {
+    5, 3, 3, 3, 3, 1, 1, 3, 1, 3, 3, 1, 3, 3, 3, 3, 3, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0
+};
+
+u32 g_emDrawMaxTbl[20] = {
+    20, 16, 20, 19, 15, 18, 20, 17, 17, 18, 15, 16, 17, 17, 17, 18, 17, 20, 20, 0
+};
+
+GROUP_ID_TBL Group_id_tbl[92] = {
+    {0, 1, {0, 0, 0, 0, 0}},
+    {1, 1, {1, 0, 0, 0, 0}},
+    {2, 1, {2, 0, 0, 0, 0}},
+    {3, 1, {3, 0, 0, 0, 0}},
+    {4, 1, {4, 0, 0, 0, 0}},
+    {5, 1, {5, 0, 0, 0, 0}},
+    {6, 1, {6, 0, 0, 0, 0}},
+    {7, 1, {7, 0, 0, 0, 0}},
+    {8, 1, {8, 0, 0, 0, 0}},
+    {9, 1, {9, 0, 0, 0, 0}},
+    {10, 1, {10, 0, 0, 0, 0}},
+    {11, 1, {11, 0, 0, 0, 0}},
+    {12, 1, {12, 0, 0, 0, 0}},
+    {13, 1, {13, 0, 0, 0, 0}},
+    {14, 1, {14, 0, 0, 0, 0}},
+    {15, 1, {15, 0, 0, 0, 0}},
+    {16, 1, {16, 0, 0, 0, 0}},
+    {17, 1, {17, 0, 0, 0, 0}},
+    {18, 1, {18, 0, 0, 0, 0}},
+    {19, 1, {19, 0, 0, 0, 0}},
+    {20, 1, {20, 0, 0, 0, 0}},
+    {21, 1, {21, 0, 0, 0, 0}},
+    {22, 1, {22, 0, 0, 0, 0}},
+    {23, 1, {23, 0, 0, 0, 0}},
+    {24, 1, {24, 0, 0, 0, 0}},
+    {25, 1, {25, 0, 0, 0, 0}},
+    {26, 3, {0, 0, 0, 0, 0}},
+    {27, 3, {1, 1, 1, 0, 0}},
+    {28, 3, {2, 2, 2, 0, 0}},
+    {29, 3, {4, 4, 4, 0, 0}},
+    {30, 3, {6, 6, 6, 0, 0}},
+    {31, 3, {16, 16, 16, 0, 0}},
+    {32, 3, {17, 17, 17, 0, 0}},
+    {33, 3, {18, 18, 18, 0, 0}},
+    {34, 3, {19, 19, 19, 0, 0}},
+    {35, 3, {20, 20, 20, 0, 0}},
+    {36, 3, {21, 21, 21, 0, 0}},
+    {37, 3, {22, 22, 22, 0, 0}},
+    {38, 5, {0, 0, 0, 0, 0}},
+    {39, 5, {8, 0, 0, 0, 0}},
+    {40, 5, {1, 1, 1, 1, 1}},
+    {41, 5, {9, 1, 1, 1, 1}},
+    {42, 5, {2, 2, 2, 2, 2}},
+    {43, 5, {3, 2, 2, 2, 2}},
+    {44, 5, {4, 4, 4, 4, 4}},
+    {45, 5, {5, 4, 4, 4, 4}},
+    {46, 5, {6, 6, 6, 6, 6}},
+    {47, 5, {7, 6, 6, 6, 6}},
+    {48, 5, {16, 16, 16, 16, 16}},
+    {49, 5, {17, 17, 17, 17, 17}},
+    {50, 5, {17, 0, 0, 0, 0}},
+    {51, 5, {17, 1, 1, 1, 1}},
+    {52, 5, {17, 2, 2, 2, 2}},
+    {53, 5, {17, 4, 4, 4, 4}},
+    {54, 5, {17, 6, 6, 6, 6}},
+    {55, 5, {17, 16, 16, 16, 16}},
+    {56, 5, {18, 18, 18, 18, 18}},
+    {57, 5, {19, 19, 19, 19, 19}},
+    {58, 5, {20, 20, 20, 20, 20}},
+    {59, 5, {21, 21, 21, 21, 21}},
+    {60, 5, {22, 22, 22, 22, 22}},
+    {61, 1, {100, 0, 0, 0, 0}},
+    {62, 1, {101, 0, 0, 0, 0}},
+    {63, 1, {102, 0, 0, 0, 0}},
+    {64, 1, {103, 0, 0, 0, 0}},
+    {65, 1, {104, 0, 0, 0, 0}},
+    {66, 1, {105, 0, 0, 0, 0}},
+    {67, 1, {106, 0, 0, 0, 0}},
+    {68, 1, {107, 0, 0, 0, 0}},
+    {69, 1, {108, 0, 0, 0, 0}},
+    {70, 1, {109, 0, 0, 0, 0}},
+    {71, 1, {110, 0, 0, 0, 0}},
+    {72, 1, {111, 0, 0, 0, 0}},
+    {73, 1, {112, 0, 0, 0, 0}},
+    {74, 1, {113, 0, 0, 0, 0}},
+    {75, 1, {114, 0, 0, 0, 0}},
+    {76, 1, {115, 0, 0, 0, 0}},
+    {77, 1, {116, 0, 0, 0, 0}},
+    {78, 1, {117, 0, 0, 0, 0}},
+    {79, 1, {118, 0, 0, 0, 0}},
+    {80, 1, {119, 0, 0, 0, 0}},
+    {81, 1, {120, 0, 0, 0, 0}},
+    {82, 1, {121, 0, 0, 0, 0}},
+    {83, 1, {200, 0, 0, 0, 0}},
+    {84, 1, {201, 0, 0, 0, 0}},
+    {85, 1, {26, 0, 0, 0, 0}},
+    {86, 3, {26, 26, 26, 0, 0}},
+    {87, 5, {26, 26, 26, 26, 26}},
+    {88, 1, {300, 0, 0, 0, 0}},
+    {89, 1, {301, 0, 0, 0, 0}},
+    {90, 1, {27, 0, 0, 0, 0}},
+    {91, 1, {28, 0, 0, 0, 0}}
+};
+
+/* The friends of each player in each room, as the kinds of getEmId(). */
+u8 pl00MikataIdTbl[20][2] = {
+    {15, 11}, {114, 11}, {114, 11}, {114, 11}, {114, 11}, {114, 11}, {114, 11}, {114, 11}, {15, 11}, {114, 11}, {114, 11},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {114, 11}, {114, 11}, {15, 11}, {15, 11}
+};
+u8 pl01MikataIdTbl[20][2] = {
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}
+};
+u8 pl02MikataIdTbl[20][2] = {
+    {15, 11}, {105, 109}, {105, 109}, {105, 11}, {105, 109}, {105, 109}, {105, 11}, {105, 11}, {15, 11}, {105, 11}, {105, 109},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {105, 109}, {105, 109}, {15, 11}, {15, 11}
+};
+u8 pl03MikataIdTbl[20][2] = {
+    {15, 11}, {104, 107}, {104, 107}, {104, 11}, {104, 107}, {104, 107}, {104, 11}, {104, 11}, {15, 11}, {104, 11}, {104, 107},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {104, 107}, {104, 107}, {15, 11}, {15, 11}
+};
+u8 pl04MikataIdTbl[20][2] = {
+    {15, 11}, {103, 107}, {103, 107}, {103, 11}, {103, 107}, {103, 107}, {103, 11}, {103, 11}, {15, 11}, {103, 11}, {103, 107},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {103, 107}, {103, 107}, {15, 11}, {15, 11}
+};
+u8 pl05MikataIdTbl[20][2] = {
+    {15, 11}, {102, 109}, {102, 109}, {102, 11}, {102, 109}, {102, 109}, {102, 11}, {102, 11}, {15, 11}, {102, 11}, {102, 109},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {102, 109}, {102, 109}, {15, 11}, {15, 11}
+};
+u8 pl06MikataIdTbl[20][2] = {
+    {15, 11}, {115, 11}, {115, 11}, {115, 11}, {115, 11}, {115, 11}, {115, 11}, {115, 11}, {15, 11}, {115, 11}, {115, 11},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {115, 11}, {115, 11}, {15, 11}, {15, 11}
+};
+u8 pl07MikataIdTbl[20][2] = {
+    {15, 11}, {103, 104}, {103, 104}, {103, 11}, {103, 104}, {103, 104}, {103, 11}, {103, 11}, {15, 11}, {103, 11}, {103, 104},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {103, 104}, {103, 104}, {15, 11}, {15, 11}
+};
+u8 pl08MikataIdTbl[20][2] = {
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}
+};
+u8 pl09MikataIdTbl[20][2] = {
+    {15, 11}, {105, 102}, {105, 102}, {105, 11}, {105, 102}, {105, 102}, {105, 11}, {105, 11}, {15, 11}, {105, 11}, {105, 102},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {105, 102}, {105, 102}, {15, 11}, {15, 11}
+};
+u8 pl10MikataIdTbl[20][2] = {
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}
+};
+u8 pl11MikataIdTbl[20][2] = {
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}
+};
+u8 pl12MikataIdTbl[20][2] = {
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}, {15, 11}
+};
+u8 pl13MikataIdTbl[20][2] = {
+    {15, 11}, {118, 11}, {118, 11}, {118, 11}, {118, 11}, {118, 11}, {118, 11}, {118, 11}, {15, 11}, {118, 11}, {118, 11},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {118, 11}, {118, 11}, {15, 11}, {15, 11}
+};
+u8 pl14MikataIdTbl[20][2] = {
+    {15, 11}, {100, 11}, {100, 11}, {100, 11}, {100, 11}, {100, 11}, {100, 11}, {100, 11}, {15, 11}, {100, 11}, {100, 11},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {100, 11}, {100, 11}, {15, 11}, {15, 11}
+};
+u8 pl15MikataIdTbl[20][2] = {
+    {15, 11}, {106, 11}, {106, 11}, {106, 11}, {106, 11}, {106, 11}, {106, 11}, {106, 11}, {15, 11}, {106, 11}, {106, 11},
+    {15, 11}, {15, 11}, {15, 11}, {15, 11}, {106, 11}, {106, 11}, {15, 11}, {15, 11}
+};
+u8 (*MikataBusyouIdTbl[22])[2] = {
+    pl00MikataIdTbl, pl01MikataIdTbl, pl02MikataIdTbl, pl03MikataIdTbl, pl04MikataIdTbl, pl05MikataIdTbl, pl06MikataIdTbl,
+    pl07MikataIdTbl, pl08MikataIdTbl, pl09MikataIdTbl, pl10MikataIdTbl, pl11MikataIdTbl, pl12MikataIdTbl, pl13MikataIdTbl,
+    pl14MikataIdTbl, pl15MikataIdTbl, pl01MikataIdTbl, pl01MikataIdTbl, pl01MikataIdTbl, pl01MikataIdTbl, pl01MikataIdTbl,
+    pl01MikataIdTbl
+};
 
 SET_YARARE *cEmCtrl::crateSetYarare(int hp, u32 kind)
 {
@@ -588,7 +1187,36 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
     }
 }
 
-INCLUDE_ASM(em_param_load__7cEmCtrl);
+/* How often the war was won in this mode. */
+static inline u8 getWarNum()
+{
+    return Game.data.player[Game.selectPlayerNo].warNum[Game.mode];
+}
+
+/* Reads the strength of the enemies and fits it to the level of the battle. */
+void cEmCtrl::em_param_load()
+{
+    EM_PARAM_FILE *data = (EM_PARAM_FILE *)FileReadAlloc(FILE_EM_PARAM, cMemory::HEAP_DEFAULT, NULL);
+
+    memcpy(emExt, data->emExt, sizeof(emExt));
+    EM_DIFFICULTY_RATE *rateFile = data->difficultyRate;
+    memcpy(difficultyRate, rateFile, sizeof(difficultyRate));
+    u32 level = getWarNum();
+    if (level > 9)
+        level = 8;
+    for (int i = 0; i < EM_TYPE_NUM; i++) {
+        emExt[i].hp = emExt[i].hp * difficultyRate[Game.GetRealDifficulty()].hp[level];
+        emExt[i].atkPower *= difficultyRate[Game.GetRealDifficulty()].atkPower[level];
+        u32 freq = (u32)(emExt[i].atkFreq * difficultyRate[Game.GetRealDifficulty()].atkFreq[level]);
+        if (freq < 10)
+            emExt[i].atkFreq = freq;
+        else
+            emExt[i].atkFreq = 10;
+    }
+    if (Game.GetRealDifficulty() == 2)
+        emExt[EM_TYPE_24].hp = (u32)(emExt[EM_TYPE_24].hp * 1.5f);
+    Memory.freeHeap(data, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1862);
+}
 
 void cEmCtrl::Em_release()
 {
@@ -5594,9 +6222,3 @@ void cEmCtrl::subDevilModeNum()
     if (devilModeNum)
         devilModeNum--;
 }
-
-INCLUDE_ASM(__static_initialization_and_destruction_0$cEmCtrl);
-
-INCLUDE_ASM(_GLOBAL_$I$D__muhon_prog_cEmCtrl.cpp53aaaa);
-
-INCLUDE_ASM(_GLOBAL_$D$D__muhon_prog_cEmCtrl.cpp0Xbaaa);
