@@ -1,0 +1,272 @@
+#ifndef R00E_H
+#define R00E_H
+
+#include "Damage.h"
+#include "RoomBase.h"
+
+/* The gate behind the player closes, and friends come to help. */
+class cEv00E_000 : public cREvt
+{
+public:
+    cEv00E_000() {}
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+/* The next gate closes. */
+class cEv00E_001 : public cREvt
+{
+public:
+    cEv00E_001() {}
+    virtual void Event_End();
+};
+
+/* The boss is beaten. */
+class cEv00E_002 : public cREvt
+{
+public:
+    cEv00E_002() {}
+    virtual void Event_End();
+};
+
+/* The first commander is met. */
+class cEv00E_003 : public cREvt
+{
+public:
+    cEv00E_003() {}
+    virtual void Event_End();
+};
+
+/* The second commander appears. */
+class cEv00E_004 : public cREvt
+{
+public:
+    cEv00E_004() {}
+    virtual void Event_Init();
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+/* The boss is met; the last gate closes behind the player. */
+class cEv00E_005 : public cREvt
+{
+public:
+    cEv00E_005() {}
+    virtual void Event_Init();
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+/* The four captains are beaten: the first gates open. */
+class cEv00E_006 : public cREvt
+{
+public:
+    cEv00E_006() {}
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+/* A message, some time after event 3. */
+class cEv00E_007 : public cREvt
+{
+public:
+    cEv00E_007() {}
+    virtual void Event_End();
+};
+
+/* The first commander is beaten: a gate opens. */
+class cEv00E_008 : public cREvt
+{
+public:
+    cEv00E_008() {}
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+/* The second commander is beaten: three gates open. */
+class cEv00E_009 : public cREvt
+{
+public:
+    cEv00E_009() {}
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+/* The two guards are beaten: the gate to the boss opens. */
+class cEv00E_00A : public cREvt
+{
+public:
+    cEv00E_00A() {}
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+/* The battle is won. */
+class cEv00E_00B : public cREvt
+{
+public:
+    cEv00E_00B() {}
+    virtual void Event_End();
+};
+
+/* The boss has only half of his life left; nothing happens. */
+class cEv00E_00C : public cREvt
+{
+public:
+    cEv00E_00C() {}
+    virtual void Event_End();
+};
+
+/* The player comes to a certain place: two more units appear. */
+class cEv00E_00D : public cREvt
+{
+public:
+    cEv00E_00D() {}
+    virtual void Event_End();
+};
+
+/* The castle with the cogwheels and the water. */
+class r00e : public RoomBase
+{
+public:
+    r00e();
+    virtual ~r00e();
+    virtual void r_Initialize();
+    virtual void r_Release();
+    virtual void r_Move();
+    virtual void r_NotStopEvent_Move();
+    virtual void r_NotStopPause_Move();
+    void disp_control();
+    void eff_set(u32 no);
+    void eff_reset(u32 no);
+    void HagurumaInit();
+    void HagurumaMove();
+    void SEMove();
+    void Haguruma_atk_set(f32 *pos, ATK_CK_WORK *work, f32 height);
+
+    enum
+    {
+        BIG_GEAR_NUM = 5,
+        BIG_GEAR_PARTS_NUM = 3, /* three wheels, the parts 1 to 3 of the model */
+        SMALL_GEAR_NUM = 15,
+        EFF_NUM = 2,
+        DISP_NUM = 6
+    };
+    /* The models of the room (cScrSet::mdl): a gate that is closed, the same one open, and a third one that is never
+       shown; the number of the third is also the one of the wall for the enemies (Set_MaviWall). */
+    enum MDL
+    {
+        MDL_GATE_0 = 0,
+        MDL_GATE_0_OPEN = 1,
+        MDL_GATE_0_WALL = 2,
+        MDL_GATE_1 = 3,
+        MDL_GATE_1_OPEN = 4,
+        MDL_GATE_1_WALL = 5,
+        MDL_GATE_2 = 6,
+        MDL_GATE_2_OPEN = 7,
+        MDL_GATE_2_WALL = 8,
+        MDL_GATE_3 = 9,
+        MDL_GATE_3_OPEN = 10,
+        MDL_GATE_3_WALL = 11,
+        MDL_GATE_4 = 12,
+        MDL_GATE_4_OPEN = 13,
+        MDL_GATE_4_WALL = 14,
+        MDL_GATE_5 = 15,
+        MDL_GATE_5_OPEN = 16,
+        MDL_GATE_5_WALL = 17,
+        MDL_GATE_6 = 18,
+        MDL_GATE_6_OPEN = 19,
+        MDL_GATE_6_WALL = 20,
+        MDL_BIG_GEAR = 29,
+        MDL_SMALL_GEAR = 34,
+        MDL_END = 0xffff
+    };
+    /* The events and states of the room (SYSTEM_WORK::roomFlag). */
+    enum FLAG
+    {
+        FLAG_COMMANDER_1 = 4,    /* events that other places start */
+        FLAG_CAPTAINS_BEATEN = 6,
+        FLAG_MSG = 7,
+        FLAG_GUARDS_BEATEN = 10,
+        FLAG_WIN = 11,
+        FLAG_BOSS_HALF = 12,
+        FLAG_GUARD_DIE_0 = 32,   /* the two guards of the last gate */
+        FLAG_GUARD_DIE_1 = 33,
+        FLAG_GUARD_DIE_END = 35, /* both are beaten, the event was started */
+        FLAG_CAPTAIN_DIE_0 = 36, /* the four captains at the beginning */
+        FLAG_CAPTAIN_DIE_1 = 37,
+        FLAG_CAPTAIN_DIE_2 = 38,
+        FLAG_CAPTAIN_DIE_3 = 39,
+        FLAG_CAPTAIN_DIE_END = 40,
+        FLAG_BOSS_HALF_END = 41,
+        FLAG_DISP = 42,          /* 42 to 47: the player passes a place, see dispTbl */
+        FLAG_GEAR_HIDE = 44,
+        FLAG_GEAR_SHOW = 45,
+        FLAG_ENEMY_DIE = 48,     /* 48 to 53: one of the units beside the boss is beaten */
+        FLAG_BOSS_FIGHT = 54     /* these units come one after the other */
+    };
+
+private:
+    /* A cogwheel. */
+    struct GEAR
+    {
+        MTX mat;   /* 0x00: before it turns */
+        f32 angle; /* 0x40 */
+    };
+    /* A unit that fights beside the boss. */
+    enum BOSS_UNIT_STATE
+    {
+        BOSS_UNIT_WAIT = 0,
+        BOSS_UNIT_FIGHT = 1,
+        BOSS_UNIT_BEATEN = 2
+    };
+    enum
+    {
+        BOSS_UNIT_NUM = 6
+    };
+
+    static VEC m_bigGearPosTbl[6];   /* where they are heard; the end is POS_END */
+    static VEC m_smallGearPosTbl[6];
+    static VEC m_waterPosTbl[2];
+    static VEC m_squarePosTbl[3];    /* squares near the water: min x, max x, min z, max z */
+
+    GEAR bigGear[BIG_GEAR_NUM][BIG_GEAR_PARTS_NUM]; /* 0x290 */
+    GEAR smallGear[SMALL_GEAR_NUM];             /* 0x740 */
+    cEv00E_000 ev000;                           /* 0xBF0 */
+    cEv00E_001 ev001;                           /* 0xC20 */
+    cEv00E_002 ev002;                           /* 0xC50 */
+    cEv00E_003 ev003;                           /* 0xC80 */
+    cEv00E_004 ev004;                           /* 0xCB0 */
+    cEv00E_005 ev005;                           /* 0xCE0 */
+    cEv00E_006 ev006;                           /* 0xD10 */
+    cEv00E_007 ev007;                           /* 0xD40 */
+    cEv00E_008 ev008;                           /* 0xD70 */
+    cEv00E_009 ev009;                           /* 0xDA0 */
+    cEv00E_00A ev00A;                           /* 0xDD0 */
+    cEv00E_00B ev00B;                           /* 0xE00 */
+    cEv00E_00C ev00C;                           /* 0xE30 */
+    cEv00E_00D ev00D;                           /* 0xE60 */
+    ATK_CK_WORK bigGearAtk;                     /* 0xE90 */
+    ATK_CK_WORK smallGearAtk;                   /* 0xEC8 */
+    f32 bigGearSpeedMax;                        /* 0xF00: the speed can swing between two values */
+    f32 bigGearSpeedMin;                        /* 0xF04 */
+    f32 bigGearAccel;                           /* 0xF08 */
+    f32 smallGearSpeedMax;                      /* 0xF0C */
+    f32 smallGearSpeedMin;                      /* 0xF10 */
+    f32 smallGearAccel;                         /* 0xF14 */
+    f32 slowGearSpeedMax;                       /* 0xF18: the third wheel of a big one */
+    f32 slowGearSpeedMin;                       /* 0xF1C */
+    f32 slowGearAccel;                          /* 0xF20 */
+    f32 bigGearSpeed;                           /* 0xF24 */
+    f32 smallGearSpeed;                         /* 0xF28 */
+    f32 slowGearSpeed;                          /* 0xF2C */
+    cEmGroupInfo::EM_GROUP_INFO *bossGroup;     /* 0xF30 */
+    u8 bossUnitState[BOSS_UNIT_NUM];            /* 0xF34: BOSS_UNIT_STATE */
+    u8 effOn[EFF_NUM];                          /* 0xF3A */
+    u8 gearShown;                               /* 0xF3C */
+    u32 bigGearSeCount;                         /* 0xF40: frames until the sound is heard again */
+    u32 smallGearSeCount;                       /* 0xF44 */
+    u32 waterSeCount;                           /* 0xF48 */
+};
+
+#endif

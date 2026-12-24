@@ -26,7 +26,9 @@ public:
         s16 field_0x16;        /* 0x16 */
         u8 field_0x18[0xB];
         s8 atkTblNo;           /* 0x23: which list of attacks it uses */
-        u8 field_0x24[0xC];
+        u8 field_0x24[4];
+        int initHp;            /* 0x28 */
+        int hp;                /* 0x2C */
         u32 emId;              /* 0x30: its own number in the room */
         u8 field_0x34[0xC];
         cEnemyHuman *em;       /* 0x40: NULL when it has no model */
