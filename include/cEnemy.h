@@ -51,6 +51,9 @@ enum eEmId
     EM_ID_WEP_PL12 = 0x30B,
     EM_ID_WEP_PL12_HAND = 0x311, /* GUESS: what cPl12 has in the other hand at times */
     EM_ID_WEP_PL13 = 0x316,
+    EM_ID_WEP_PL13_MODE = 0x31B,   /* the other three are cPlWep1300 too */
+    EM_ID_WEP_PL13_SHIELD = 0x31D,
+    EM_ID_WEP_PL13_SP = 0x31E,
     EM_ID_WEP_PL14 = 0x321,
     EM_ID_WEP_PL15 = 0x32E,
     EM_ID_WEP_PL15_KAGE = 0x338,  /* cPlWep1505: a double of cPl15 */

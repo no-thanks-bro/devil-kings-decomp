@@ -190,6 +190,16 @@ Forms that other players can use:
 - In its styles `plStatus |= PL_STATUS_RYUHA;` (also `SP_COMBO`) stands before `setAttackType()`. Case 0 with `sb rno2` in the slot of a call: `case 0: { int step = 1; plPadInputClear(); rno2 = step; attackStep = step; ...}`.
 - Its armour: five cPlWep1005 in `plWep[2..6]`, `armorNum` (0xC56), `PLFLG_200`. An index `u16 no = GameRnd() % 3 * 2;` gives `sll 1; addiu 1; sll 2`, with `u32` ours folds it.
 - `rno1++` in `case 2` for a `sb` of the 3 that the `switch` has just loaded. The speed of a motion in `sub_move`: `setMotionSpeed(this, x)` of `cEmBase.h`.
+
+## cPl13 (done, with cPlWep1300 and cEPl13)
+
+- Styles 0 to 3 begin the four modes (wind, forest, fire, mountain), style 9 ends them. `u32 num` given by reference gets its place on the stack last.
+- `case 0:` behind a `beqz` switch: `rno2++`, not `rno2 = 1`, when the game uses the 1 of the compare again.
+- A test of a mode kept in a local, `u32 mode = flags & MASK; if (mode) switch (mode)`, keeps the branches near.
+- `f32 *pos = start;` for a vector whose address stays in an `$s` register; the constant of a product in `$f12` and the random number in `$f0`:
+  one variable `rate` for both arguments, `rate = ..; rate += 10.0f; rate *= 10.0f;`. A number twice in `$f` registers over a loop: one of the two is a local.
+- `swc1` of a 0.0 register to three members: `v[0] = v[1] = v[2] = 0.0f;`, not an initialiser. `u32 endMotNo = motNo[no];` in front of `setMotion`.
+- The order of the numbers of `wepAtkSeNo` in `Initialize`: as in cPlWep0700, two lines twice (FAKE).
 - Next: cPl13 (P10), nothing begun.
 
 ## cPl11 (all but `r1_Attack_ryuha0`, with cPlWep1100, 1107, cEPl11 and the data)

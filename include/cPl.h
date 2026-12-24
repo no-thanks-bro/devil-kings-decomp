@@ -219,6 +219,7 @@ enum PL_SEQ
 enum PL_MOT
 {
     PL_MOT_WAIT = 0,
+    PL_MOT_RUN = 1,
     PL_MOT_JUMP_D = 3,
     PL_MOT_GUARD = 6,
     PL_MOT_GUARDING = 7,
