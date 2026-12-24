@@ -116,6 +116,11 @@ def asm_file(module, unit, section):
     return 'asm/modules/%s/%s%s.s' % (module, unit, '' if section == '.text' else section)
 
 
+def once_script(module, unit, section):
+    """The part of the linker script with the places of the inline functions or of the virtual tables in a section."""
+    return 'asm/modules/%s/%s%s.ld' % (module, unit, section if section == '.gcc_except_table' else '')
+
+
 @functools.lru_cache(None)                                # a file system call takes long on the host folder
 def source(unit):
     """In a folder of their own: `sscrn` is a file of the main program and a module."""
@@ -134,7 +139,7 @@ def linker_script(module, us, objs, data):
             w.append('  %s 0x%X%s : {' % (s, a, ' (NOLOAD)' if s in NOBITS else ''))
             for u, p in here:
                 if (u, s) in deadstrip.ONCE:
-                    w.append('    INCLUDE asm/modules/%s/%s.ld' % (module, u))
+                    w.append('    INCLUDE ' + once_script(module, u, s))
                 else:
                     w.append('    . = 0x%X; %s(%s)' % (p[0] - a, objs[u] if s == '.text' else data.get(u, objs[u]), s))
             w.append('    . = MAX(., 0x%X);' % (here[-1][1][1] - a))
@@ -152,7 +157,7 @@ def ninja(write, manifest):
     helpers = 'tools/deadstrip.py tools/modsplit.py tools/modbuild.py tools/image.py tools/mkrel.py'
     for m in tables():
         us, objs, here, split_out = units(m), {}, {}, ['asm/modules/%s/symbols.txt' % m, 'asm/modules/%s/names.ld' % m]
-        scripts = ['asm/modules/%s/%s.ld' % (m, u) for u, s in deadstrip.ONCE if s in dict(us).get(u, ())]
+        scripts = [once_script(m, u, s) for u, s in deadstrip.ONCE if s in dict(us).get(u, ())]
         data = {}                                           # not complete: the data still comes from the module
         for u, d in us:
             objs[u] = 'build/modules/%s/%s.o' % (m, u)

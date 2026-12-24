@@ -1186,7 +1186,7 @@ int cPl::getAtkFlagSub(CPL_ATK_TYPE type, int step)
 
     switch (type) {
     case CPL_ATK_TYPE_L:
-    case CPL_ATK_TYPE_1:
+    case CPL_ATK_TYPE_JUMP_L:
     case CPL_ATK_TYPE_JUMP_H:
     case CPL_ATK_TYPE_L2:
         if ((plFlag & PLFLG_KYOUKA) || (equipFlag & PL_EQUIPFLG_CRITICAL)) {

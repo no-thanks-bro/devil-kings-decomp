@@ -10,28 +10,6 @@
 #include "include_asm.h"
 #include "main.h"
 
-/* The bits of a sequence: what happens in this frame of an animation. */
-enum PL_SEQ
-{
-    PL_SEQ_FOOT_L = 0x1, /* GUESS: which side is which */
-    PL_SEQ_FOOT_R = 0x2,
-    PL_SEQ_ROT_4 = 0x4,
-    PL_SEQ_ROT_2 = 0x8,
-    PL_SEQ_ATK_R = 0x10,
-    PL_SEQ_ATK_R_EFF = 0x20,
-    PL_SEQ_ATK_SE = 0x500,
-    PL_SEQ_VOICE = 0x200,
-    PL_SEQ_SHAKE = 0x800,
-    PL_SEQ_CANCEL_NORM = 0x1000,
-    PL_SEQ_CANCEL_ATK = 0x2000,
-    PL_SEQ_ATK_L_EFF = 0x8000,
-    PL_SEQ_ATK_L = 0x10000,
-    PL_SEQ_LAND = 0x20000,
-    PL_SEQ_DOWN = 0x40000,
-    PL_SEQ_CANCEL_HIGH = 0x100000,
-    PL_SEQ_NO_BUTTON = 0x200000
-};
-
 enum
 {
     PL_ID_21 = 21, /* the character without sounds of his own for steps and falls */
@@ -50,12 +28,12 @@ void cPl::seqFootEffect(u32 seq)
         group = 0;
         kind = cEFF_SYSTEM::EFF_KIND_0;
     }
-    if (seq & PL_SEQ_FOOT_R) {
-        plFootEffSet((CPL_JNT_TBL)2, kind, group);
+    if (seq & PL_SEQ_FOOT_L) {
+        plFootEffSet(CPL_JNT_TBL_FOOT_L, kind, group);
         plFootSEReq(0);
     }
-    if (seq & PL_SEQ_FOOT_L) {
-        plFootEffSet((CPL_JNT_TBL)3, kind, group);
+    if (seq & PL_SEQ_FOOT_R) {
+        plFootEffSet(CPL_JNT_TBL_FOOT_R, kind, group);
         plFootSEReq(1);
     }
     if (floorFlag & 0x800) {

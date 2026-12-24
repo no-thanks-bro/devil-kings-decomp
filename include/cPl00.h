@@ -25,10 +25,15 @@ public:
     virtual void r1_spCombo();
     virtual void plCk();
 
-    s16 field_0x16f0;     /* 0x16F0 ? */
-    u16 field_0x16f2;     /* 0x16F2 ? */
-    s8 field_0x16f4;      /* 0x16F4 */
-    s8 field_0x16f5;      /* 0x16F5 */
+    enum /* shotFlag */
+    {
+        SHOT_ON = 0x1
+    };
+
+    s16 shotTime;         /* 0x16F0: one shot every five frames */
+    u16 shotFlag;         /* 0x16F2 */
+    s8 wepEffOn;          /* 0x16F4: the effect of the weapon is that of the game, not that of a scene */
+    s8 wepEffReq;         /* 0x16F5: it has to begin anew */
     u8 field_0x16f6[0xA]; /* 0x16F6 */
     /* size 0x1700 */
 };

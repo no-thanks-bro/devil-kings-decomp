@@ -46,6 +46,12 @@ enum EMBASE_FLG
 };
 
 /* cEnemyHuman::emBaseFlg2: only for one frame */
+/* cEnemyHuman::floorFlag */
+enum FLOOR_FLAG
+{
+    FLOOR_WATER = 0x10
+};
+
 enum EMBASE_FLG2
 {
     EMBASEFLG2_4 = 0x4,             /* GUESS: a ninja goes for its target */

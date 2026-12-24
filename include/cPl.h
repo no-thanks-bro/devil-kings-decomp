@@ -14,6 +14,8 @@ struct _PLAYER_PARAM;
 class cEnemy;
 class cObj;
 
+#define PL_AIR_SPEED (120.0f * 0.01f) /* cPl::airSpeed of every player. GUESS: in percent */
+
 /* The numbers of the players that the rooms ask for. */
 enum PL_ID
 {
@@ -44,6 +46,7 @@ enum PL_STATUS
     PL_STATUS_ATK_HIT = 0x400000, /* its blow has hit */
     PL_STATUS_ATK_HAJIKARE = 0x3000000, /* its blow was turned away (two bits) */
     PL_STATUS_KAKKU = 0x800000,   /* it glides */
+    PL_STATUS_H_ATK_LAND = 0x1000000, /* GUESS: the heavy attack in the air has come down */
     PL_STATUS_FALL = 0x2000000,   /* the ground is gone under it, without a jump */
     PL_STATUS_JUMP_LAND = 0x4000000, /* GUESS */
     PL_STATUS_DAMAGE = 0x8000000, /* GUESS: it is hit or lies on the ground */
@@ -152,6 +155,36 @@ enum PL_EMPL_KIND
     PL_EMPL_ATTACK,
     PL_EMPL_KAIHI,
     PL_EMPL_FLY_KAIHI
+};
+
+/* The bits of a sequence: what happens in this frame of an animation. */
+enum PL_SEQ
+{
+    PL_SEQ_FOOT_R = 0x1, /* GUESS: which side is which */
+    PL_SEQ_FOOT_L = 0x2,
+    PL_SEQ_ROT_4 = 0x4,
+    PL_SEQ_ROT_2 = 0x8,
+    PL_SEQ_ATK_R = 0x10,
+    PL_SEQ_ATK_R_EFF = 0x20,
+    PL_SEQ_ATK_SE = 0x500,
+    PL_SEQ_VOICE = 0x200,
+    PL_SEQ_SHAKE = 0x800,
+    PL_SEQ_CANCEL_NORM = 0x1000,
+    PL_SEQ_CANCEL_ATK = 0x2000,
+    PL_SEQ_ATK_L_EFF = 0x8000,
+    PL_SEQ_ATK_L = 0x10000,
+    PL_SEQ_LAND = 0x20000,
+    PL_SEQ_DOWN = 0x40000,
+    PL_SEQ_CANCEL_HIGH = 0x100000,
+    PL_SEQ_NO_BUTTON = 0x200000
+};
+
+/* The motions that all players have. A light attack has two for each step: the blow and the way back. */
+enum PL_MOT
+{
+    PL_MOT_WAIT = 0,
+    PL_MOT_L_ATTACK = 35,
+    PL_MOT_L_ATTACK_BACK = 36
 };
 
 /* cPl::kaihiDir: where the computer lets it get out of the way to */
@@ -355,19 +388,41 @@ struct _PLAYER_SKILL
 class cPl : public cEnemyHuman
 {
 public:
+    /* Which places of the weapon strike: one row for each CPL_ATK_TYPE. */
     enum ATTACK_POS_SCALE_TYPE
     {
-        ATTACK_POS_SCALE_TYPE_0,
-        ATTACK_POS_SCALE_TYPE_1
+        ATTACK_POS_SCALE_TYPE_L,
+        ATTACK_POS_SCALE_TYPE_JUMP_L,
+        ATTACK_POS_SCALE_TYPE_JUMP_H,
+        ATTACK_POS_SCALE_TYPE_RYUHA0,
+        ATTACK_POS_SCALE_TYPE_RYUHA1,
+        ATTACK_POS_SCALE_TYPE_RYUHA2,
+        ATTACK_POS_SCALE_TYPE_RYUHA3,
+        ATTACK_POS_SCALE_TYPE_RYUHA4,
+        ATTACK_POS_SCALE_TYPE_RYUHA5,
+        ATTACK_POS_SCALE_TYPE_RYUHA6,
+        ATTACK_POS_SCALE_TYPE_RYUHA7,
+        ATTACK_POS_SCALE_TYPE_RYUHA8,
+        ATTACK_POS_SCALE_TYPE_RYUHA9,
+        ATTACK_POS_SCALE_TYPE_SP,
+        ATTACK_POS_SCALE_TYPE_L2
     };
 
     enum CPL_ATK_TYPE
     {
         CPL_ATK_TYPE_L,          /* the light attack */
-        CPL_ATK_TYPE_1,
+        CPL_ATK_TYPE_JUMP_L,     /* the light one in the air */
         CPL_ATK_TYPE_JUMP_H,     /* the heavy one in the air */
         CPL_ATK_TYPE_RYUHA0,     /* the styles 0 to 9 */
-        CPL_ATK_TYPE_RYUHA9 = CPL_ATK_TYPE_RYUHA0 + 9,
+        CPL_ATK_TYPE_RYUHA1,
+        CPL_ATK_TYPE_RYUHA2,
+        CPL_ATK_TYPE_RYUHA3,
+        CPL_ATK_TYPE_RYUHA4,
+        CPL_ATK_TYPE_RYUHA5,
+        CPL_ATK_TYPE_RYUHA6,
+        CPL_ATK_TYPE_RYUHA7,
+        CPL_ATK_TYPE_RYUHA8,
+        CPL_ATK_TYPE_RYUHA9,
         CPL_ATK_TYPE_SP,         /* the super combo */
         CPL_ATK_TYPE_L2,
         CPL_ATK_TYPE_15,
@@ -380,6 +435,7 @@ public:
     enum
     {
         WEP_MAX = 10,
+        WEP_NONE = 0xFFFF, /* in place of the eEmId of a weapon */
         RYUHA_MAX = 2,
         RYUHA_NONE = 0xFF
     };
@@ -403,9 +459,23 @@ public:
         PL_SE_BANK_PLEMCOM
     };
 
+    /* cPl::jntNo. GUESS: which part each one is, and which side. */
     enum CPL_JNT_TBL
     {
-        CPL_JNT_TBL_0
+        CPL_JNT_TBL_HAND_R,
+        CPL_JNT_TBL_HAND_L,
+        CPL_JNT_TBL_FOOT_L,
+        CPL_JNT_TBL_FOOT_R,
+        CPL_JNT_TBL_ROOT,
+        CPL_JNT_TBL_SHIN_L,
+        CPL_JNT_TBL_SHIN_R,
+        CPL_JNT_TBL_ARM_L,
+        CPL_JNT_TBL_ARM_R,
+        CPL_JNT_TBL_FOREARM_L,
+        CPL_JNT_TBL_FOREARM_R,
+        CPL_JNT_TBL_CHEST,
+        CPL_JNT_TBL_WAIST,
+        CPL_JNT_TBL_MAX
     };
 
     struct _SPSTAT_DATA
@@ -896,7 +966,7 @@ public:
     u8 plPowerType;                      /* 0xCB7 */
     int exp;                             /* 0xCB8 */
     int defaultWepNum;                   /* 0xCBC */
-    int jntNo[13];                       /* 0xCC0: CPL_JNT_TBL: which part is the hand, the foot... */
+    int jntNo[CPL_JNT_TBL_MAX];                      /* 0xCC0: CPL_JNT_TBL: which part is the hand, the foot... */
     int nowAttackType;                   /* 0xCF4 */
     u32 padTrg;                          /* 0xCF8 */
     u32 padOn;                           /* 0xCFC */
@@ -909,7 +979,7 @@ public:
     int attackStepOld;                   /* 0xD10: the same in the last frame */
     int preAttackType;                   /* 0xD14 */
     int attackKind[CPL_ATK_TYPE_MAX][8]; /* 0xD18: ATK_CK_WORK::ATK_KIND of each step */
-    int attackFlag[CPL_ATK_TYPE_MAX][8]; /* 0xF98: ATK_CK_WORK::ATK_FLAG of each step */
+    u32 attackFlag[CPL_ATK_TYPE_MAX][8]; /* 0xF98: ATK_CK_WORK::ATK_FLAG of each step */
     HIT_SE ryuhaHitSe[10][8];            /* 0x1218: the sound of a hit, for each step */
     int l2AttackHitSe[10];               /* 0x1498: the same for the second attack */
     DAMAGE_WORK dmLast;                  /* 0x14C0: the last blow that did damage */

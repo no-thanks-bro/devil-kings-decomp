@@ -69,10 +69,10 @@ public:
     u8 hide;                                 /* 0x64D */
     u8 hitNum;                               /* 0x64E */
     u8 field_0x64f[0x1];                     /* 0x64F */
-    u16 field_0x650;                         /* 0x650 ? */
-    s16 field_0x652;                         /* 0x652 ? */
+    s16 ownMotion;                           /* 0x650: it moves by itself (a chain, a cloth), not with the player */
+    s16 ownMotionTime;                       /* 0x652: for how many frames */
     s16 field_0x654;                         /* 0x654 */
-    s16 field_0x656;                         /* 0x656 ? */
+    s16 seReq;                               /* 0x656: GUESS: the player makes its sound */
     int noAttack;                            /* 0x658 */
     cPl *parentPl;                           /* 0x65C */
     DAMAGE_WORK dmInfoWork;                  /* 0x660: the last blow that hit the weapon */
@@ -89,5 +89,16 @@ public:
     int ownAttackStep;                       /* 0xB7C */
     /* size 0xB80 */
 };
+
+/* One of the places of a weapon that strike (keep_AttackTbl): the part, how far it reaches and where it is on the part. */
+static inline void setAttackTbl(cPlWep *wep, int no, int partsNo, f32 range, f32 x, f32 y, f32 z)
+{
+    wep->attackPartsNo[no] = partsNo;
+    wep->attackRange[no] = range;
+    wep->attackPos[no][0] = x;
+    wep->attackPos[no][1] = y;
+    wep->attackPos[no][2] = z;
+    wep->attackPos[no][3] = 1.0f;
+}
 
 #endif

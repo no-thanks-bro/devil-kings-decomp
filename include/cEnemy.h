@@ -117,6 +117,7 @@ enum eEmId
     EM_ID_WEP065,
     EM_ID_TAMA_TOP = 0x3BA,    /* what is shot and thrown, and the like */
     EM_ID_EVENT_ARROW = 0x3BA, /* the arrow over the place where the event is */
+    EM_ID_TAMA_PL00 = 0x3C2,   /* what cPl00 shoots */
     EM_ID_TAMA_EM18 = 0x3BC,   /* the weapon that a cEm18 throws */
     EM_ID_KAWARIMI = 0x3CA,    /* what a ninja leaves in its place */
     EM_ID_FLY_SHOT = 0x3CC,    /* what a ninja throws from the air */
@@ -182,7 +183,11 @@ class cObjMove : public cObj
 {
 public:
     virtual ~cObjMove() {}
-    inline virtual void PartsWorldCalc(); /* inline, not written yet */
+    virtual void PartsWorldCalc()
+    {
+        motion.blendMotion();
+        PartsWorldCalcCore();
+    }
     inline virtual void CalcWorldLight(); /* inline, not written yet */
 
     cMotion2 motion;  /* 0x340 */

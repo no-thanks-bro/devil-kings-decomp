@@ -7,7 +7,7 @@
     asm/modules/<module>/<unit>.s             the code of a unit
     asm/modules/<module>/<unit>.<section>.s   its .data, .rodata, ...
     asm/modules/<module>/names.ld             the names made up here (func_, D_, .L), for the other objects of the module
-    asm/modules/<module>/inline.ld            the places of the inline functions (vtables.ld: virtual tables), each a section
+    asm/modules/<module>/inline.ld            the places of the inline functions (vtables.ld, vtables.gcc_except_table.ld: virtual tables), each a section
     asm/modules/<module>/symbols.txt          name of the ELF file, then the symbols in the order of the module's table
 
 A module stores every relocated field, so all names in the assembly are exact: %hi, %lo, jal and .word
@@ -212,7 +212,7 @@ class Split:
                     head, body = ['.include "macro.inc"', '', '.set noat', '.set noreorder'], deadstrip.once(body, ONCE[u, s])
                 out[mb.asm_file(m.name, u, s)] = ('\n'.join(head + body) + '\n').encode()
                 if (u, s) in ONCE:
-                    out['asm/modules/%s/%s.ld' % (m.name, u)] = ''.join('. = 0x%X; *("%s%s")\n' % (
+                    out[mb.once_script(m.name, u, s)] = ''.join('. = 0x%X; *("%s%s")\n' % (
                         x - dict(us)[first[s]][s][0], ONCE[u, s], self.names[x][0][0]) for x in sorted(self.names) if a <= x < b).encode()
         inner = {r[1] for r in m.reloc_at.values() if isinstance(r[1], int) and r[1] not in self.before} | ({self.data0} if self.before else set())
         out['asm/modules/%s/names.ld' % m.name] = ''.join('PROVIDE("%s" = 0x%X);\n' % (
@@ -228,8 +228,8 @@ class Unit:
         self.split = s = Split(module)
         self.m = m = s.m
         us = mb.units(module)
-        tables = dict(us).get('vtables', {})             # one section, .data or .gcc_except_table
-        self.info = deadstrip.unit_info(m, unit, dict(us)[unit], next(iter(tables.values()), (0, 0)),
+        tables = dict(us).get('vtables', {})             # .data, .gcc_except_table or both
+        self.info = deadstrip.unit_info(m, unit, dict(us)[unit], list(tables.values()),
                               mb.tail(module, unit), s.names, lambda a: (self.reloc(a) or (0, None))[1])
 
     def weak(self, addr):

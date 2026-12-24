@@ -397,7 +397,7 @@ void cPl::Main()
         hpSub(ck_DarkWepHpDown());
     switch (nowAttackType) {
     case CPL_ATK_TYPE_L:
-    case CPL_ATK_TYPE_1:
+    case CPL_ATK_TYPE_JUMP_L:
     case CPL_ATK_TYPE_JUMP_H:
     case CPL_ATK_TYPE_L2:
         if (attackStepOld != attackStep || (plFlag & PLFLG_ATK_START)) {
@@ -2334,7 +2334,7 @@ void cPl::r1_hAttackJump()
             motion.setMotion(motionPtr, PLMOT_H_ATTACK_JUMP_LAND, NULL, 0, sequencePtr, PLMOT_H_ATTACK_JUMP_LAND, 0.0f,
                              0.0f, _Motion::FLAG_ROOT_MOVE);
         }
-        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_1);
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_L);
         break;
     case 3: {
         plStatus |= PL_STATUS_08;
@@ -2345,7 +2345,7 @@ void cPl::r1_hAttackJump()
                 setRno12(PL_RNO1_WAIT, 0);
             }
         }
-        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_1);
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_L);
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
         if (seq & SEQ_EFF)
             effect_sys.emi_set(EFF_H_ATTACK_JUMP, NULL, NULL, partsMat(plWep[0]->getPartsPtr(0)), plWep[0], 0,
@@ -2748,7 +2748,7 @@ void cPl::r1_umalAttack()
                                        cEFF_SYSTEM::EFF_KIND_99, 0, 0);
             }
         }
-        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_0);
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         break;
     }
 }

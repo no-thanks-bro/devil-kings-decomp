@@ -23,6 +23,9 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 ## The modules
 
 - `cPl00` to `cPl20` (a player) and `cEPl00` to `cEPl20` (the same as an enemy) hold the same code; `cEPlNN` adds a small class. One source for two modules.
+  `src/modules/cPlNN.cpp` and `cPlWepNNMM.cpp` go by themselves into every module that `config/module_units.csv` names for them; `cEPlNN.cpp` only into its own. Nothing to set up:
+  `newunit.py modules/cPlNN modules/cPlWepNNMM modules/cEPlNN`, then compare both with `try.py ... --image cPlNN,cEPlNN`. How a player is built: `process/leads/players.md`.
+  The virtual table of the class `cEPlNN` stands behind the exception table (not in `cEPl01`, `cEPl13`): `vtables` has two places in `config/module_sections.csv`.
 - `r000` to `r012` (hex): rooms. `ID`: menus, title, gallery, memory card. `db*`: small debug menus.
 - Every module holds a copy of the C runtime (not part of the goal). No `_prolog` / `_epilog`.
 - Main refers to functions **in modules** (132 places, names such as `cPlWepNNNN`): the fields are 0 in the file, the names are in the import table.

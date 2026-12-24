@@ -43,7 +43,8 @@ R32, R26, HI16, LO16 = 2, 4, 5, 6
 MASK = {R32: 0, R26: 0xFC000000, HI16: 0xFFFF0000, LO16: 0xFFFF0000}     # what the linker leaves of a field
 # the places of the sections of their own: (row of the table of units, section) -> what their names begin with
 ONCE = {('inline', '.text'): '.gnu.linkonce.t.', ('inline', '.data'): '.gnu.linkonce.d.', ('vtables', '.data'): '.gnu.linkonce.d.',
-        ('vtables', '.gcc_except_table'): '.gnu.linkonce.d.'}      # r000, r003, r006, r010: behind the exception table
+        ('vtables', '.gcc_except_table'): '.gnu.linkonce.d.'}      # behind the exception table: all of r000, r003, r006, r010, and the
+                                                                   # table of the class cEPlNN in its module (not in cEPl01, cEPl13)
 SECTIONS = ('.text', '.data', '.rodata', '.bss')        # of a compiled object, besides those of inline functions
 
 
@@ -169,10 +170,10 @@ def unit_info(m, unit, places, tables, tail, names, target):
     """What fit() has to know of a file: functions, inline: [[name, address, size]] in order; once: the inline
     functions of all files, tables: {virtual table: (address, size)}, sections: {section: (start, end)}, data: {variable: address};
     entry(address) -> the names of what a word of a table points to; why(name): a remark on a name that is not in once.
-    tables: where the virtual tables stand; tail: the file's part of the inline functions; names: {address: [(name, weak)]}"""
+    tables: where the virtual tables stand, [(start, end)]; tail: the file's part of the inline functions; names: {address: [(name, weak)]}"""
     inside = lambda a: any(x <= a < y for k, (x, y) in places.items() if k != '.text')  # noqa: E731
     rows = lambda lo, hi: [[f.name, f.addr, f.size] for f in m.funcs if lo <= f.addr < hi]  # noqa: E731
-    at = sorted(a for a in names if tables[0] <= a < tables[1]) + [tables[1]]
+    table = {names[a][0][0]: (a, b - a) for lo, hi in tables for here in [sorted(a for a in names if lo <= a < hi)] for a, b in zip(here, here[1:] + [hi])}
     kinds = {x.name: x.kind for x in m.symbols}
     where = {n: a for a, ns in names.items() for n, _ in ns}
 
@@ -184,7 +185,7 @@ def unit_info(m, unit, places, tables, tail, names, target):
         return {'import': ' (the module takes it from the main program: it is not inline)',
                 'global': ' (there it is an ordinary function: it is not inline)'}.get(kinds.get(n), '')
     return {'functions': rows(*places.get('.text', (0, 0))), 'inline': rows(*tail),
-            'once': {n for n, k in kinds.items() if k == 'weak'}, 'tables': {names[a][0][0]: (a, b - a) for a, b in zip(at, at[1:])},
+            'once': {n for n, k in kinds.items() if k == 'weak'}, 'tables': table,
             'sections': places, 'data': {n: a for a, ns in names.items() if inside(a) for n, _ in ns}, 'entry': entry, 'why': why}
 
 

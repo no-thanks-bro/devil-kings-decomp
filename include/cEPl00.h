@@ -4,8 +4,6 @@
 #include "types.h"
 #include "cPl00.h"
 
-class cParts;
-
 class cEPl00 : public cPl00
 {
 public:
@@ -14,9 +12,9 @@ public:
     virtual void sub_move();
     virtual void EmPl_Only_Initialize();
 
-    cParts *field_0x1700; /* 0x1700 ? */
-    void *field_0x1704;   /* 0x1704 ? */
-    int field_0x1708;     /* 0x1708 */
+    cEnemyHuman *partner;               /* 0x1700: GUESS: near this one it is stronger */
+    cEmGroupInfo::EM_INFO *partnerInfo; /* 0x1704 */
+    int time;                           /* 0x1708: frames; at 0 it looks for the partner */
     u8 field_0x170c[0x4]; /* 0x170C */
     /* size 0x1710 */
 };
