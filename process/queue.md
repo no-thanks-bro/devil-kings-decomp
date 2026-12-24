@@ -10,19 +10,11 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 
 | part | state | after | what |
 | --- | --- | --- | --- |
-| F4 | lane 4 | - | landing in the background; self-test; nearest names |
 | F5 | lane 3 | - | C++ in the build, inline functions behind the libraries; pilot of one unit |
 | F6 | lane 2 | - | all headers from the names; the shared base classes and constants |
 | F7 | open | F5, F6 | pilots: a class with virtual functions, one `cPl` module with its `cEPl` sister |
 | F8 | lane 1 | - | the sound library in C: the first files of main |
-
-### Part F4: tools
-(1) `tools/land.sh`: the check runs on a snapshot, so that the agent can go on editing its lane while the landing runs (last time 18 lane-hours
-were waiting for it). (2) `tools/selftest.py` tests with files of the earlier project: port it to this game. (3) An unknown function, member or
-constant in `try.py`, `card.py`: print the three nearest real names (697 failed calls last time). (4) `similar.py` also takes exact
-results from the shared store, so that a sister of a function matched in another lane is found at once; a script that writes a finished function's text for its
-near-copies, compiles them and reports the exact ones. (5) `docs/tools.md` agrees with the tools.
-Protected files change here: `ALLOW_PROTECTED=1`. Done: two lanes landed at the same time while both went on working.
+| F9 | lane 4 | - | the small system files of main |
 
 ### Part F5: C++ in the build
 `tools/deadstrip.py` and `configure.py` come from a game whose linker removed unused functions and turned inline functions into ordinary `.text`. Here nothing is
@@ -47,6 +39,11 @@ flags and kinds as `enum`. Start with the shared types by hand (they need no fil
 *Resident Evil 4* (`../archive/resident-evil-4`, read only) has a near version of this library: take its source as the draft, the
 game's code decides. The borders between these files are partly guesses (`process/notes/units.md`): correct them in `config/units.csv` where the code shows better.
 Done: the files are complete in the build, with their data; what was missing for a C file in main is told to lane 3 or mended.
+
+### Part F9: the small system files of main
+Files that do not need the game's class tree: `eprintf`, `multitask`, `hdd`, `kdebug`, `keybord`, `keybord_sys`, `mouse`, `mouse_sys`, `pad`, `libgs`, `ot`, `otw`, `trans`,
+`move`, `YsClip` (about 27 KB). `tools/compiler_samples/task.cpp` has matching functions of `multitask`: take them over. `scheduler_main` is open (`process/leads/headers.md`).
+Match with `try.py` in `src/`; land as soon as C++ in main's build works (lane 3, part F5). Done: every file landed, functions that do not match parked.
 
 ## Gate before the mass work
 

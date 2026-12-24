@@ -28,6 +28,7 @@ for `grep` when something does not match: never read it through.
 1. **Draft the whole file, then compile.** `tools/card.py FUNC` is one call for everything about a
    function. Do not guess names: `cppscan.py`, `refs.py`, `demangle.py` know them.
 2. One comparison: `tools/try.py SRC --all`. Four of five functions should match here.
+   After a match: `tools/sisters.py FUNC` writes and compiles its near-copies, also in other files.
 3. The misses, one class after the other: `referent`, `calls`, `flow`, `code`, then `order`, `regs`.
    The last two are usually the result of something above them.
 4. Change something for a reason you can name; several ideas at once with `tools/variants.py`.
@@ -68,9 +69,10 @@ Capcom game, search the web for names of the game.
 
 - `.lanes/N/tools/land.sh "<unit>: <what was matched>"`, in the background without a timeout of your
   own. **About two landings per part**: when the file's first round stands, and at the end; a change of a
-  shared header lands at once. Until its RESULT line change nothing in the lane; read and plan the next function.
-- `RESULT: NOT LANDED - ...`: read the reason, fix it, run it again. Conflict: `git -C .lanes/N rebase
-  main`, keep both sides' work, `git add`, `TZ=UTC git rebase --continue`.
+  shared header lands at once. After its line `snapshot taken`
+  go on editing; at the end the lane is brought up to main by itself.
+- `RESULT: NOT LANDED - ...`: read the reason, fix it, run it again. Conflict: the files
+  have git's conflict marks; keep both sides' work, take the marks out, land again.
 - What others need goes to `process/leads/<unit>.md` (one file per source file); a cause that holds everywhere:
   one entry in `process/idioms.md`, symptom first, three lines at most.
 

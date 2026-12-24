@@ -1,7 +1,7 @@
 # State
 
-**Where we are: phase 0 (the foundation) of `process/queue.md` runs; nothing decompiled yet (0%). F1, F2 and F3
-are done; F8, F6, F5 and F4 are at work in lanes 1 to 4** (24 December 2026). Next: F7, then the gate.
+**Where we are: phase 0 (the foundation) of `process/queue.md` runs. F1, F2, F3 and F4 are done; F8, F6, F5
+and F9 are at work in lanes 1 to 4** (24 December 2026). Next: F7, then the gate.
 
 ## What is known (measured during the set-up, 24 December 2026)
 
