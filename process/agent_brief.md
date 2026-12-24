@@ -42,6 +42,7 @@ for `grep` when something does not match: never read it through.
    (constants as `enum` in the header of the class that owns them). One declaration per type and global,
    in the header of its owner. No pointer arithmetic with offsets.
    Style: 4 spaces, an opening brace on the same line except at a function (as in `src/cString.cpp`).
+   Before a landing read your own diff in `src/` and `include/`: no word about matching, drafts, tools or what was tried.
 8. Marks: `/* FAKE: why */` for a form nobody would write (first look for the missing helper, class or
    type; a `goto` is such a form). `/* GUESS: ... */` for what the game does not prove.
 

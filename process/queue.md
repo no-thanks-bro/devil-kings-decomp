@@ -11,6 +11,7 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 | part | state | after | what |
 | --- | --- | --- | --- |
 | F8 | at the very end | - | order of the relocations in `r00a`, `cPl15`, `cEPl15`: two places that the rule of `mkrel.py` does not explain (`process/leads/modules.md`). It was tested on all 80 modules built from the game's own code: no other file is touched |
+| F9 | lane 7, before B17 | - | `check_rules.py`: process talk in comments of `src/`, `include/` that it lets pass today ("next idea", "ours", "the game stores", "not tried"); `classes.py` missed a size given to operator new (cEmGroupInfo 0x9A0 in cRoom) and took "ends with its virtual table" (0x99C) |
 | F7 | open | B19 | pilot: one `cPl` module with its `cEPl` sister |
 
 ### Part F6: the rest of the headers
@@ -49,10 +50,10 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B13 | lane 1 | the last 8 functions of `main`: `main`, `func_001F8E38`, `Main_draw_ot`, `MainGsSwapDBuffDc`, `MainGsSetDefDBuffDc`, `MainSetRect`, `Vram_info_init`, `InitContainer` (`process/leads/main_system.md`); wait for the answer about assembly helpers: `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv` |
 | B14 | open | the 4 parked functions of cEvent (`evtMove` 97%, `setEvtMot`, `evtSet`, `evtDataLoadInit`; 3,232 bytes); `decomp-wall`, together with other parked ones |
 | B15 | lane 1 | cSoundManager, cSndSE, cVoice, cSetEff, cSetGene, cWorldLight, cLight (15,400) |
-| B17 | lane 7: the rest of the first half (`move_act_wait` to `move_act`, 9,000 bytes; parked: `setNaviMapEffect`, `move_wait`); open: second half (behind `move_act`) | cEmGroupInfo (31,700), `process/leads/cEmGroupInfo.md` |
+| B17 | lane 7: second half, behind `move_act` (`decomp-wall`) | cEmGroupInfo (31,700; the first half is complete), `process/leads/cEmGroupInfo.md` |
 | B18 | lane 2: second half | cCamera from `Set_SCD_FirstContact` (0x12eb28) on (15,600); parked: `set_motion_frame__7cCameraUs` |
 | B19 | open | cPl (41,600; two parts), after B9 |
-| B20 | lane 9: rest of the first third (12 drafts in `process/parked/cEmBase/`, `Dm_ck`; 17,500 bytes; `decomp-wall`); then the second third, from `em_r1_move_wait00` on, and the last | cEmBase (65,700), `process/leads/cEmBase.md` |
+| B20 | lane 9: second third, from `em_r1_move_wait00` on (`decomp-wall`); then the last third | cEmBase (65,700; the first third is complete), `process/leads/cEmBase.md` |
 | B21 | lane 10: first part | cEmCtrl without `CreateEm` (37,000; two parts); `CreateEm` (38,000, one `switch`) alone, `decomp-wall` |
 
 | B22 | open | parked: `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck` (`process/leads/small_system.md`); `decomp-wall`, together with other parked ones |
