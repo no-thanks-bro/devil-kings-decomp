@@ -186,11 +186,11 @@ void cIdPoly4GT::getPoly(PolyData *data) const
     copyVec(data->g.rgba1, rgba1);
     copyVec(data->g.rgba2, rgba2);
     copyVec(data->g.rgba3, rgba3);
-    data->g.uv[0] = uv[0];
-    data->g.uv[1] = uv[1];
-    data->g.uv[2] = uv[2];
-    data->g.uv[3] = uv[3];
-    data->g.texNo = texNo;
+    data->g.tex.uv[0] = uv[0];
+    data->g.tex.uv[1] = uv[1];
+    data->g.tex.uv[2] = uv[2];
+    data->g.tex.uv[3] = uv[3];
+    data->g.tex.texNo = texNo;
 }
 
 void cIdPoly4GT::setPoly(const PolyData *data)
@@ -198,8 +198,8 @@ void cIdPoly4GT::setPoly(const PolyData *data)
     set_XYWH_rapid(data->xywh, data->rgba, data->rot, data->priority, data->center, data->blendType);
     if (getUpdateFlag() & UPDATE_UV)
     {
-        SetUV((f32 *)data->g.uv);
-        SetVramInfo(data->g.texNo);
+        SetUV((f32 *)data->g.tex.uv);
+        SetVramInfo(data->g.tex.texNo);
     }
     if (getUpdateFlag() & UPDATE_RGBA_EX)
     {

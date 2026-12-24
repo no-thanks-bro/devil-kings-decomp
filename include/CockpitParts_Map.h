@@ -115,8 +115,8 @@ public:
     virtual int getWorkSize() { return 848; }
     void setOffset(f32 a, f32 b)
     {
-        field_0xbc8 = a;
-        field_0xbcc = b;
+        offsetX = a;
+        offsetY = b;
     }
     void setScale(f32 a) { scale = a; }
     void setALLUpdate() { field_0xbd4 = 1; }
@@ -148,8 +148,8 @@ public:
     u8 field_0xb00[192];         /* 0xB00 ?: 12 of 0x10 bytes, float first in each */
     u8 field_0xbc0[0x4];         /* 0xBC0 */
     int field_0xbc4;             /* 0xBC4 */
-    f32 field_0xbc8;             /* 0xBC8 */
-    f32 field_0xbcc;             /* 0xBCC */
+    f32 offsetX;                 /* 0xBC8: added to its place, for the gauge below it */
+    f32 offsetY;                 /* 0xBCC */
     f32 scale;                   /* 0xBD0 */
     int field_0xbd4;             /* 0xBD4 */
     int field_0xbd8;             /* 0xBD8 */
@@ -351,6 +351,6 @@ public:
     /* size 0x660 or more */
 };
 
-extern u8 g_vLifeBar_Color_basara[0x500]; /* 0x2A7260 ? */
+extern VEC g_vLifeBar_Color_basara; /* 0x2A7260 */
 
 #endif

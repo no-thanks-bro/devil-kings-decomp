@@ -44,8 +44,7 @@ struct PolyData
             VEC rgba1;  /* 0x40 */
             VEC rgba2;  /* 0x50 */
             VEC rgba3;  /* 0x60 */
-            f32 uv[4];  /* 0x70: only with a texture, like texNo */
-            u32 texNo;  /* 0x80 */
+            TEX tex;    /* 0x70: only with a texture */
         } g;
     };
     /* size 0x90 */

@@ -2,6 +2,7 @@
 #define COCKPITPARTS_INFO_H
 
 #include "types.h"
+#include "libc.h"
 #include "cCockpitParts.h"
 #include "cIdObject.h"
 #include "sub_id.h"
@@ -12,20 +13,34 @@ class cEnemyHuman;
 class cIdPoly4FT;
 class cIdPoly4GT;
 
+/* A bar whose colour runs in waves between two colours. Its pictures: an end on each side, one or two in the middle. */
 struct Work_GradationBar
 {
-    f32 field_0x00; /* 0x000 */
-    f32 field_0x04;       /* 0x004 */
-    u8 field_0x08[0x28];  /* 0x008 */
-    f32 field_0x30;       /* 0x030 */
-    u8 field_0x34[0xC];   /* 0x034 */
-    VEC field_0x40;       /* 0x040 ? */
-    VEC field_0x50;       /* 0x050 ? */
-    u8 field_0x60[0x20];  /* 0x060 */
-    VEC field_0x80;       /* 0x080 ? */
-    VEC field_0x90;       /* 0x090 ? */
-    u8 field_0xa0[0x400]; /* 0x0A0 */
-    /* size 0x4A0 or more */
+    f32 widthL;      /* 0x00: of the picture at the left end */
+    f32 widthR;      /* 0x04 */
+    f32 wave;        /* 0x08: a half wave is as long as the full bar divided by this */
+    f32 speed;       /* 0x0C: of the wave, for each frame */
+    VEC colorA;      /* 0x10 */
+    VEC colorB;      /* 0x20 */
+    f32 scale;       /* 0x30: pixels for one point */
+    f32 phase;       /* 0x34: where the wave begins */
+    TEX texL;        /* 0x40 */
+    TEX texC;        /* 0x60 */
+    TEX texR;        /* 0x80 */
+    /* size 0xA0 */
+};
+
+/* A frame around a bar that grows and fades. */
+struct Work_BarFlash
+{
+    VEC colorStart;  /* 0x00 */
+    VEC colorEnd;    /* 0x10 */
+    f32 addWStart;   /* 0x20: wider than the bar */
+    f32 heightStart; /* 0x24 */
+    f32 addWEnd;     /* 0x28 */
+    f32 heightEnd;   /* 0x2C */
+    f32 time;        /* 0x30 */
+    /* size 0x40 */
 };
 
 class cCockpit_PlayerInfo : public cCockpitParts
@@ -62,167 +77,160 @@ public:
     virtual int getPolyNum() { return 41; }
     virtual int getWorkSize() { return 1184; }
 
-    cIdPoly4FT *field_0x120; /* 0x120 */
-    cIdPoly4GT *field_0x124; /* 0x124 */
-    cIdPoly4GT *field_0x128; /* 0x128 */
-    cIdPoly4GT *field_0x12c; /* 0x12C */
-    cIdPoly4GT *field_0x130; /* 0x130 */
-    cIdPoly4GT *field_0x134; /* 0x134 */
-    cIdPoly4GT *field_0x138; /* 0x138 */
-    cIdPoly4GT *field_0x13c; /* 0x13C */
-    cIdPoly4GT *field_0x140; /* 0x140 */
-    cIdPoly4FT *field_0x144; /* 0x144 */
-    cIdPoly4FT *field_0x148; /* 0x148 */
-    cIdPoly4FT *field_0x14c; /* 0x14C */
-    cIdPoly4FT *field_0x150; /* 0x150 */
-    cIdPoly4FT *field_0x154; /* 0x154 */
-    cIdPoly4FT *field_0x158; /* 0x158 */
-    cIdPoly4FT *field_0x15c; /* 0x15C */
-    cIdPoly4FT *field_0x160; /* 0x160 */
-    cIdPoly4FT *field_0x164; /* 0x164 */
-    cIdPoly4FT *field_0x168; /* 0x168 */
-    cIdPoly4FT *field_0x16c; /* 0x16C */
-    cIdPoly4FT *field_0x170; /* 0x170 */
-    cIdPoly4GT *field_0x174; /* 0x174 */
-    cIdPoly4FT *field_0x178; /* 0x178 */
-    cIdPoly4FT *field_0x17c; /* 0x17C */
-    cIdPoly4FT *field_0x180; /* 0x180 */
-    cIdPoly4FT *field_0x184; /* 0x184 */
-    cIdPoly4FT *field_0x188; /* 0x188 */
-    cIdPoly4FT *field_0x18c; /* 0x18C */
-    cIdPoly4FT *field_0x190; /* 0x190 */
-    cIdPoly4FT *field_0x194; /* 0x194 */
-    cIdPoly4FT *field_0x198; /* 0x198 */
-    cIdPoly4FT *field_0x19c; /* 0x19C */
-    u8 field_0x1a0[0x20];    /* 0x1A0 */
-    f32 field_0x1c0;         /* 0x1C0 */
-    u8 field_0x1c4[0x5C];    /* 0x1C4 */
-    f32 field_0x220;         /* 0x220 */
-    u8 field_0x224[0x50];    /* 0x224 */
-    int field_0x274;         /* 0x274 ? */
-    int field_0x278;         /* 0x278 ? */
-    int field_0x27c;         /* 0x27C ? */
-    u8 field_0x280[0x14];    /* 0x280 */
-    int field_0x294;         /* 0x294 ? */
-    int field_0x298;         /* 0x298 ? */
-    int field_0x29c;         /* 0x29C ? */
-    u8 field_0x2a0[0x14];    /* 0x2A0 */
-    f32 field_0x2b4;         /* 0x2B4 ? */
-    u8 field_0x2b8[0x18];    /* 0x2B8 */
-    PolyData field_0x2d0;    /* 0x2D0 */
-    PolyData field_0x360;    /* 0x360 */
-    PolyData field_0x3f0;    /* 0x3F0 */
-    PolyData field_0x480;    /* 0x480 */
-    PolyData field_0x510;    /* 0x510 */
-    PolyData field_0x5a0;    /* 0x5A0 */
-    PolyData field_0x630;    /* 0x630 */
-    PolyData field_0x6c0;    /* 0x6C0 */
-    PolyData field_0x750;    /* 0x750 */
-    PolyData field_0x7e0;    /* 0x7E0 */
-    PolyData field_0x870;    /* 0x870 */
-    PolyData field_0x900;    /* 0x900 */
-    PolyData field_0x990;    /* 0x990 */
-    PolyData field_0xa20;    /* 0xA20 */
-    PolyData field_0xab0;    /* 0xAB0 */
-    PolyData field_0xb40;    /* 0xB40 */
-    PolyData field_0xbd0;    /* 0xBD0 */
-    PolyData field_0xc60;    /* 0xC60 */
-    PolyData field_0xcf0;    /* 0xCF0 */
-    PolyData field_0xd80;    /* 0xD80 */
-    PolyData field_0xe10;    /* 0xE10 */
-    PolyData field_0xea0;    /* 0xEA0 */
-    PolyData field_0xf30;    /* 0xF30 */
-    PolyData field_0xfc0;    /* 0xFC0 */
-    PolyData field_0x1050;   /* 0x1050 */
-    PolyData field_0x10e0;   /* 0x10E0 */
-    PolyData field_0x1170;   /* 0x1170 */
-    PolyData field_0x1200;   /* 0x1200 */
-    PolyData field_0x1290;   /* 0x1290 */
-    PolyData field_0x1320;   /* 0x1320 */
-    PolyData field_0x13b0;   /* 0x13B0 */
-    PolyData field_0x1440;   /* 0x1440 */
-    PolyData field_0x14d0;   /* 0x14D0 */
-    PolyData field_0x1560;   /* 0x1560 */
-    PolyData field_0x15f0;   /* 0x15F0 */
-    PolyData field_0x1680;   /* 0x1680 */
-    PolyData field_0x1710;   /* 0x1710 */
-    PolyData field_0x17a0;   /* 0x17A0 */
-    PolyData field_0x1830;   /* 0x1830 */
-    PolyData field_0x18c0;   /* 0x18C0 */
-    PolyData field_0x1950;   /* 0x1950 */
-    u8 field_0x19e0[0x8];    /* 0x19E0 */
-    f32 field_0x19e8;        /* 0x19E8 ? */
-    f32 field_0x19ec;        /* 0x19EC ? */
-    f32 field_0x19f0;        /* 0x19F0 */
-    u8 field_0x19f4[0xC];    /* 0x19F4 */
-    f32 field_0x1a00;        /* 0x1A00 */
-    u8 field_0x1a04[0xC];    /* 0x1A04 */
-    f32 field_0x1a10;        /* 0x1A10 */
-    f32 field_0x1a14;        /* 0x1A14 ? */
-    u8 field_0x1a18[0x8];    /* 0x1A18 */
-    VEC field_0x1a20;        /* 0x1A20 ? */
-    VEC field_0x1a30;        /* 0x1A30 ? */
-    VEC field_0x1a40;        /* 0x1A40 ? */
-    VEC field_0x1a50;        /* 0x1A50 ? */
-    VEC field_0x1a60;        /* 0x1A60 ? */
-    VEC field_0x1a70;        /* 0x1A70 ? */
-    u8 field_0x1a80[0x8];    /* 0x1A80 */
-    f32 field_0x1a88;        /* 0x1A88 ? */
-    f32 field_0x1a8c;        /* 0x1A8C ? */
-    f32 field_0x1a90;        /* 0x1A90 */
-    u8 field_0x1a94[0xC];    /* 0x1A94 */
-    f32 field_0x1aa0;        /* 0x1AA0 */
-    u8 field_0x1aa4[0xC];    /* 0x1AA4 */
-    f32 field_0x1ab0;        /* 0x1AB0 */
-    f32 field_0x1ab4;        /* 0x1AB4 ? */
-    u8 field_0x1ab8[0x8];    /* 0x1AB8 */
-    VEC field_0x1ac0;        /* 0x1AC0 ? */
-    VEC field_0x1ad0;        /* 0x1AD0 ? */
-    VEC field_0x1ae0;        /* 0x1AE0 ? */
-    VEC field_0x1af0;        /* 0x1AF0 ? */
-    VEC field_0x1b00;        /* 0x1B00 ? */
-    VEC field_0x1b10;        /* 0x1B10 ? */
-    VEC field_0x1b20;        /* 0x1B20 ? */
-    u8 field_0x1b30[288];    /* 0x1B30 ?: 9 of 0x20 bytes, tagVec first in each */
-    u8 field_0x1c50[0x10];   /* 0x1C50 */
-    f32 field_0x1c60;        /* 0x1C60 */
-    u8 field_0x1c64[0xC];    /* 0x1C64 */
-    f32 field_0x1c70;        /* 0x1C70 */
-    u8 field_0x1c74[0xC];    /* 0x1C74 */
-    f32 field_0x1c80;        /* 0x1C80 ? */
-    f32 field_0x1c84;        /* 0x1C84 ? */
-    f32 field_0x1c88;        /* 0x1C88 ? */
-    f32 field_0x1c8c;        /* 0x1C8C ? */
-    f32 field_0x1c90;        /* 0x1C90 ? */
-    u8 field_0x1c94[0xC];    /* 0x1C94 */
-    f32 field_0x1ca0;        /* 0x1CA0 */
-    u8 field_0x1ca4[0xC];    /* 0x1CA4 */
-    f32 field_0x1cb0;        /* 0x1CB0 */
-    u8 field_0x1cb4[0xC];    /* 0x1CB4 */
-    f32 field_0x1cc0;        /* 0x1CC0 ? */
-    f32 field_0x1cc4;        /* 0x1CC4 ? */
-    f32 field_0x1cc8;        /* 0x1CC8 ? */
-    f32 field_0x1ccc;        /* 0x1CCC ? */
-    f32 field_0x1cd0;        /* 0x1CD0 ? */
-    u8 field_0x1cd4[0xC];    /* 0x1CD4 */
-    f32 field_0x1ce0;        /* 0x1CE0 ? */
-    f32 field_0x1ce4;        /* 0x1CE4 ? */
-    u8 field_0x1ce8[0x8];    /* 0x1CE8 */
-    f32 field_0x1cf0;        /* 0x1CF0 ? */
-    u8 field_0x1cf4[0x4];    /* 0x1CF4 */
-    f32 field_0x1cf8;        /* 0x1CF8 ? */
-    u8 field_0x1cfc[0x4];    /* 0x1CFC */
-    VEC field_0x1d00;        /* 0x1D00 ? */
-    f32 field_0x1d10;        /* 0x1D10 ? */
-    f32 field_0x1d14;        /* 0x1D14 */
-    u8 field_0x1d18[0x8];    /* 0x1D18 */
-    s16 field_0x1d20;        /* 0x1D20 ? */
-    s16 field_0x1d22;        /* 0x1D22 ? */
-    s16 field_0x1d24;        /* 0x1D24 ? */
-    s16 field_0x1d26;        /* 0x1D26 ? */
-    u8 field_0x1d28[0xE8];   /* 0x1D28 */
-    Action3 field_0x1e10;    /* 0x1E10 */
-    /* size 0x1E80 or more */
+    enum
+    {
+        ACTION_MOVE = 7 /* of the parts below, cActionCtrl::action */
+    };
+    enum
+    {
+        POLY_BASE = 0,
+        POLY_LIFE_FRAME_BG = 1,  /* GUESS: no picture uses this one, the next one and 18 to 23 */
+        POLY_SKILL_FRAME_BG = 2, /* GUESS */
+        POLY_STOCK = 3,
+        POLY_LIFE_BAR_L = 4,
+        POLY_LIFE_BAR_R = 5,
+        POLY_LIFE_BAR_C1 = 6,
+        POLY_LIFE_BAR_C2 = 7,
+        POLY_SKILL_BAR_L = 8,
+        POLY_SKILL_BAR_R = 9,
+        POLY_SKILL_BAR_C1 = 10,
+        POLY_SKILL_BAR_C2 = 11,
+        POLY_LIFE_FRAME_L = 12,
+        POLY_LIFE_FRAME_R = 13,
+        POLY_LIFE_FRAME_C = 14,
+        POLY_SKILL_FRAME_L = 15,
+        POLY_SKILL_FRAME_R = 16,
+        POLY_SKILL_FRAME_C = 17,
+        POLY_LIFE_FRAME_BG_L = 18, /* GUESS, like the five behind it */
+        POLY_LIFE_FRAME_BG_R = 19,
+        POLY_LIFE_FRAME_BG_C = 20,
+        POLY_SKILL_FRAME_BG_L = 21,
+        POLY_SKILL_FRAME_BG_R = 22,
+        POLY_SKILL_FRAME_BG_C = 23,
+        POLY_LIFE_FLASH_L = 24,
+        POLY_LIFE_FLASH_R = 25,
+        POLY_LIFE_FLASH_C = 26,
+        POLY_SKILL_FLASH_L = 27,
+        POLY_SKILL_FLASH_R = 28,
+        POLY_SKILL_FLASH_C = 29,
+        POLY_SKILL_SLIDER = 30,
+        POLY_31 = 31,
+        POLY_LIFE_IMPACT_L = 32,
+        POLY_LIFE_IMPACT_C = 33,
+        POLY_LIFE_IMPACT_R = 34,
+        POLY_SKILL_IMPACT_L = 35,
+        POLY_SKILL_IMPACT_C = 36,
+        POLY_SKILL_IMPACT_R = 37,
+        POLY_STOCK_BAR_L = 38,
+        POLY_STOCK_BAR_C = 39,
+        POLY_STOCK_BAR_R = 40,
+        POLY_MAX = 41
+    };
+    enum
+    {
+        STOCK_TEX_MAX = 10,
+        EFFECT_STOCK = 0x180 /* the effect when a gauge goes into the reserve */
+    };
+
+    /* The state of a Work_BarFlash. */
+    struct BAR_FLASH
+    {
+        BAR_FLASH() { action.setAction(ACTION_END); }
+
+        cActionCtrl action;  /* 0x00 */
+        VEC rgba;            /* 0x20 */
+        u8 field_0x30[0x30]; /* 0x30 */
+    };
+    /* The piece that was just lost: it stays for a moment, then runs down to the new value. */
+    struct BAR_IMPACT
+    {
+        BAR_IMPACT() { action.setAction(ACTION_STOP); }
+
+        cActionCtrl action; /* 0x00 */
+        u32 now;            /* 0x14 */
+        u32 start;          /* 0x18 */
+        u32 end;            /* 0x1C */
+    };
+    struct BAR_SLIDER
+    {
+        BAR_SLIDER() { action.setAction(ACTION_END); }
+
+        cActionCtrl action; /* 0x00 */
+        f32 x;              /* 0x14 */
+    };
+
+    /* The textures for the number of gauges in reserve. */
+    struct STOCK_TEX
+    {
+        STOCK_TEX() { memset(tex, 0, sizeof(tex)); }
+
+        TEX tex[STOCK_TEX_MAX];
+    };
+    /* What the file of the display sets. */
+    struct WORK
+    {
+        Work_GradationBar lifeBar;       /* 0x0 */
+        Work_GradationBar skillBar;      /* 0xA0 */
+        STOCK_TEX stockTex;              /* 0x140 */
+        Work_BarFlash lifeFlashWork;     /* 0x280 */
+        Work_BarFlash skillFlashWork;    /* 0x2C0 */
+        f32 sliderSpeed;                 /* 0x300 */
+        f32 sliderWidth;                 /* 0x304 */
+        TEX sliderTex;                   /* 0x310 */
+        f32 lifeFrameAdd;                /* 0x330: the frame is longer than the bar */
+        f32 skillFrameAdd;               /* 0x334 */
+        u8 field_0x338[0x8];             /* 0x338 */
+        s16 lifeImpactSpeed;             /* 0x340: points for each frame */
+        s16 lifeImpactMin;               /* 0x342: a smaller loss is not shown */
+        s16 skillImpactSpeed;            /* 0x344 */
+        s16 skillImpactMin;              /* 0x346 */
+        Action3 field_0x350;             /* 0x350 */
+        Action3 field_0x3c0;             /* 0x3C0 */
+        Action3 moribundColor;           /* 0x430: of the bar when hardly any life is left */
+        /* size 0x4A0 */
+    };
+
+    cIdPoly4FT *stockPoly;           /* 0x120: how many full gauges are in reserve */
+    cIdPoly4GT *lifeBarLPoly;        /* 0x124 */
+    cIdPoly4GT *lifeBarRPoly;        /* 0x128 */
+    cIdPoly4GT *lifeBarC1Poly;       /* 0x12C */
+    cIdPoly4GT *lifeBarC2Poly;       /* 0x130 */
+    cIdPoly4GT *skillBarLPoly;       /* 0x134 */
+    cIdPoly4GT *skillBarRPoly;       /* 0x138 */
+    cIdPoly4GT *skillBarC1Poly;      /* 0x13C */
+    cIdPoly4GT *skillBarC2Poly;      /* 0x140 */
+    cIdPoly4FT *lifeFrameLPoly;      /* 0x144 */
+    cIdPoly4FT *lifeFrameRPoly;      /* 0x148 */
+    cIdPoly4FT *lifeFrameCPoly;      /* 0x14C */
+    cIdPoly4FT *skillFrameLPoly;     /* 0x150 */
+    cIdPoly4FT *skillFrameRPoly;     /* 0x154 */
+    cIdPoly4FT *skillFrameCPoly;     /* 0x158 */
+    cIdPoly4FT *lifeFlashLPoly;      /* 0x15C: when the life is full again */
+    cIdPoly4FT *lifeFlashRPoly;      /* 0x160 */
+    cIdPoly4FT *lifeFlashCPoly;      /* 0x164 */
+    cIdPoly4FT *skillFlashLPoly;     /* 0x168 */
+    cIdPoly4FT *skillFlashRPoly;     /* 0x16C */
+    cIdPoly4FT *skillFlashCPoly;     /* 0x170 */
+    cIdPoly4GT *skillSliderPoly;     /* 0x174: runs over the gauge that is not full */
+    cIdPoly4FT *poly178;             /* 0x178: not used */
+    cIdPoly4FT *lifeImpactLPoly;     /* 0x17C: what was just lost */
+    cIdPoly4FT *lifeImpactCPoly;     /* 0x180 */
+    cIdPoly4FT *lifeImpactRPoly;     /* 0x184 */
+    cIdPoly4FT *skillImpactLPoly;    /* 0x188 */
+    cIdPoly4FT *skillImpactCPoly;    /* 0x18C */
+    cIdPoly4FT *skillImpactRPoly;    /* 0x190 */
+    cIdPoly4FT *stockBarLPoly;       /* 0x194 */
+    cIdPoly4FT *stockBarRPoly;       /* 0x198 */
+    cIdPoly4FT *stockBarCPoly;       /* 0x19C */
+    BAR_FLASH lifeFlash;             /* 0x1A0 */
+    BAR_FLASH skillFlash;            /* 0x200 */
+    BAR_IMPACT lifeImpact;           /* 0x260 */
+    BAR_IMPACT skillImpact;          /* 0x280 */
+    BAR_SLIDER skillSlider;          /* 0x2A0 */
+    cActionCtrl moribundAction;      /* 0x2B8 */
+    PolyData poly[POLY_MAX];         /* 0x2D0 */
+    WORK data;                       /* 0x19E0: getWorkSize() bytes */
+    /* size 0x1E80 */
 };
 
 class cCockpit_EnemyInfo : public cCockpitParts
@@ -250,48 +258,48 @@ public:
     virtual int getWorkSize() { return 336; }
     void setBossGauge(cEnemyHuman *bossGauge)
     {
-        field_0x674 = bossGauge;
-        field_0x678 = 1;
-        field_0x67c = 0;
+        pEm = bossGauge;
+        gaugeOn = 1;
+        isATAT = 0;
     }
     void setATATGauge(cEnemyHuman *ATATGauge)
     {
-        field_0x674 = ATATGauge;
-        field_0x678 = 1;
-        field_0x67c = 1;
+        pEm = ATATGauge;
+        gaugeOn = 1;
+        isATAT = 1;
     }
 
-    PolyData field_0x120;     /* 0x120 */
-    PolyData field_0x1b0;     /* 0x1B0 */
-    PolyData field_0x240;     /* 0x240 */
-    PolyData field_0x2d0;     /* 0x2D0 */
-    PolyData field_0x360;     /* 0x360 */
-    PolyData field_0x3f0;     /* 0x3F0 */
-    PolyData field_0x480;     /* 0x480 */
-    f32 workDataPtr;          /* 0x510 */
-    f32 field_0x514;          /* 0x514 ? */
-    u8 field_0x518[0x8];      /* 0x518 */
-    VEC field_0x520;          /* 0x520 ? */
-    u8 field_0x530[64];       /* 0x530 ?: 2 of 0x20 bytes, tagVec first in each */
-    u8 field_0x570[0x10];     /* 0x570 */
-    VEC field_0x580;          /* 0x580 ? */
-    VEC field_0x590;          /* 0x590 ? */
-    u8 field_0x5a0[0x20];     /* 0x5A0 */
-    VEC field_0x5c0;          /* 0x5C0 ? */
-    u8 field_0x5d0[64];       /* 0x5D0 ?: 2 of 0x20 bytes, tagVec first in each */
-    u8 field_0x610[0x10];     /* 0x610 */
-    VEC field_0x620;          /* 0x620 ? */
-    VEC field_0x630;          /* 0x630 ? */
-    u8 field_0x640[0x20];     /* 0x640 */
-    cIdPoly4FT *field_0x660;  /* 0x660 */
-    cIdPoly4FT *field_0x664;  /* 0x664 */
-    cIdPoly4FT *field_0x668;  /* 0x668 */
-    cIdPoly4FT *field_0x66c;  /* 0x66C */
-    cIdPoly4FT *field_0x670;  /* 0x670 */
-    cEnemyHuman *field_0x674; /* 0x674 */
-    int field_0x678;          /* 0x678 */
-    int field_0x67c;          /* 0x67C */
-    /* size 0x680 or more */
+    enum
+    {
+        POLY_BASE = 0,
+        POLY_FRAME_L = 1,
+        POLY_FRAME_R = 2,
+        POLY_FRAME_C = 3,
+        POLY_BAR = 4,
+        POLY_FACE = 5, /* filled in, but no picture shows it */
+        POLY_NAME = 6,
+        POLY_MAX = 7
+    };
+    enum
+    {
+        NAME_ATAT = 3, /* the place of its textures */
+        NAME_MAX = 5
+    };
+
+    PolyData poly[POLY_MAX];     /* 0x120 */
+    f32 barScale;                /* 0x510: pixels for one point of life; from here on the work data, getWorkSize() bytes */
+    f32 frameAdd;                /* 0x514: the frame is longer than the bar */
+    TEX faceTex[NAME_MAX];       /* 0x520 */
+    TEX nameTex[NAME_MAX];       /* 0x5C0 */
+    cIdPoly4FT *frameLPoly;      /* 0x660 */
+    cIdPoly4FT *frameRPoly;      /* 0x664 */
+    cIdPoly4FT *frameCPoly;      /* 0x668 */
+    cIdPoly4FT *barPoly;         /* 0x66C */
+    cIdPoly4FT *namePoly;        /* 0x670 */
+    cEnemyHuman *pEm;            /* 0x674: whose life it shows, only for this frame */
+    int gaugeOn;                 /* 0x678: set anew in each frame */
+    int isATAT;                  /* 0x67C */
+    /* size 0x680 */
 };
 
 /* A gauge with a number that a room uses for what it counts. */
@@ -326,62 +334,62 @@ public:
     }
     f32 getMultiGauge() { return gauge; }
     int isShow() { return gaugeOn == 1; }
-    int isPrevShow() { return field_0x6f0 == 1; }
+    int isPrevShow() { return prevGaugeOn == 1; }
 
-    PolyData field_0x120;    /* 0x120 */
-    PolyData field_0x1b0;    /* 0x1B0 */
-    PolyData field_0x240;    /* 0x240 */
-    PolyData field_0x2d0;    /* 0x2D0 */
-    PolyData field_0x360;    /* 0x360 */
-    PolyData field_0x3f0;    /* 0x3F0 */
-    PolyData field_0x480;    /* 0x480 */
-    VEC workDataPtr;         /* 0x510 ? */
-    VEC field_0x520;         /* 0x520 ? */
-    int field_0x530;         /* 0x530 ? */
-    u8 field_0x534[0xC];     /* 0x534 */
-    VEC field_0x540;         /* 0x540 ? */
-    int field_0x550;         /* 0x550 ? */
-    u8 field_0x554[0xC];     /* 0x554 */
-    VEC field_0x560;         /* 0x560 ? */
-    int field_0x570;         /* 0x570 ? */
-    u8 field_0x574[0xC];     /* 0x574 */
-    f32 field_0x580;         /* 0x580 ? */
-    f32 field_0x584;         /* 0x584 ? */
-    f32 field_0x588;         /* 0x588 ? */
-    f32 field_0x58c;         /* 0x58C ? */
-    int field_0x590;         /* 0x590 ? */
-    u8 field_0x594[0xC];     /* 0x594 */
-    f32 field_0x5a0;         /* 0x5A0 */
-    u8 field_0x5a4[0xC];     /* 0x5A4 */
-    f32 field_0x5b0;         /* 0x5B0 ? */
-    f32 field_0x5b4;         /* 0x5B4 ? */
-    f32 field_0x5b8;         /* 0x5B8 ? */
-    f32 field_0x5bc;         /* 0x5BC ? */
-    f32 field_0x5c0;         /* 0x5C0 ? */
-    u8 field_0x5c4[0xC];     /* 0x5C4 */
-    VEC field_0x5d0;         /* 0x5D0 ? */
-    VEC field_0x5e0;         /* 0x5E0 ? */
-    Action3 field_0x5f0;     /* 0x5F0 */
-    cIdPoly4FT *field_0x660; /* 0x660 */
-    cIdPoly4FT *field_0x664; /* 0x664 */
-    cIdPoly4FT *field_0x668; /* 0x668 */
-    cIdPoly4FT *field_0x66c; /* 0x66C */
-    cIdPoly4FT *field_0x670; /* 0x670 */
-    cIdPoly4FT *field_0x674; /* 0x674 */
-    cDrawNumber field_0x678; /* 0x678 */
-    u8 field_0x6d0[0x14];    /* 0x6D0 */
-    f32 gauge;               /* 0x6E4 */
-    f32 gaugeMax;            /* 0x6E8 */
-    int gaugeOn;             /* 0x6EC */
-    int field_0x6f0;         /* 0x6F0 */
-    u8 field_0x6f4;          /* 0x6F4 */
-    /* size 0x700 or more */
+    enum
+    {
+        POLY_BASE = 0,
+        POLY_FRAME_L = 1,
+        POLY_FRAME_R = 2,
+        POLY_FRAME_C = 3,
+        POLY_BAR = 4,
+        POLY_NAME = 5,
+        POLY_NUMBER = 6, /* behind the number */
+        POLY_MAX = 7
+    };
+    enum
+    {
+        GAUGE_MAX = 10000
+    };
+
+    PolyData poly[POLY_MAX];     /* 0x120 */
+    f32 barWidth;                /* 0x510: from here on the work data, getWorkSize() bytes */
+    f32 frameAdd;                /* 0x514: the frame is longer than the bar */
+    f32 mapOffsetY;              /* 0x518: how far the map moves away for the gauge */
+    TEX nameTex4;                /* 0x520: for the rooms 4 and 5 */
+    TEX nameTex11;               /* 0x540 */
+    TEX nameTex16;               /* 0x560 */
+    TEX numberTex;               /* 0x580 */
+    VEC numberColor;             /* 0x5A0 */
+    f32 numberScaleX;            /* 0x5B0 */
+    f32 numberScaleY;            /* 0x5B4 */
+    f32 numberX;                 /* 0x5B8 */
+    f32 numberY;                 /* 0x5BC */
+    f32 numberSpace;             /* 0x5C0 */
+    VEC barColor;                /* 0x5D0 */
+    VEC barColor4;               /* 0x5E0: for the rooms 4 and 5 */
+    Action3 lowColor;            /* 0x5F0: of the bar when little is left */
+    cIdPoly4FT *frameLPoly;      /* 0x660 */
+    cIdPoly4FT *frameRPoly;      /* 0x664 */
+    cIdPoly4FT *frameCPoly;      /* 0x668 */
+    cIdPoly4FT *barPoly;         /* 0x66C */
+    cIdPoly4FT *namePoly;        /* 0x670 */
+    cIdPoly4FT *numberPoly;      /* 0x674 */
+    cDrawNumber number;          /* 0x678 */
+    cActionCtrl lowAction;       /* 0x6D0 */
+    f32 gauge;                   /* 0x6E4 */
+    f32 gaugeMax;                /* 0x6E8 */
+    int gaugeOn;                 /* 0x6EC: set anew in each frame */
+    int prevGaugeOn;             /* 0x6F0: the same in the last frame */
+    u8 roomNo;                   /* 0x6F4 */
+    /* size 0x700 */
 };
 
-void SetBar(PolyData *, PolyData *, PolyData *, PolyData *, Work_GradationBar *, f32, f32);
-void SetBar_3parts(PolyData *, PolyData *, PolyData *, Work_GradationBar *, f32, f32);
-void SetFrame(PolyData *, PolyData *, PolyData *, f32);
-void SetPolyGradationGT(PolyData *, f32 *, f32 *);
-int rotVector_Z(f32 *, f32 *, f32);
+/* These place the pictures of a bar one behind the other and hand out its textures. */
+void SetBar(PolyData *left, PolyData *center1, PolyData *center2, PolyData *right, Work_GradationBar *work, f32 value, f32 max);
+void SetBar_3parts(PolyData *left, PolyData *center, PolyData *right, Work_GradationBar *work, f32 value, f32 max);
+void SetFrame(PolyData *left, PolyData *center, PolyData *right, f32 width);
+void SetPolyGradationGT(PolyData *poly, f32 *left, f32 *right);
+f32 *rotVector_Z(f32 *out, f32 *v, f32 angle);
 
 #endif

@@ -489,11 +489,11 @@ public:
     void addSPComboCounter(u32 a) { addSPComboNum += a; }
     int get_addSPComboCounter() { return addSPComboNum; }
     void addSuperComboGauge(u32 a) { addSuperComboGaugeNum += a; }
-    int get_superComboGauge() { return superComboGauge; }
-    int get_oldSuperComboGauge() { return oldSuperComboGauge; }
-    int get_maxSuperComboGauge() { return maxSuperComboGauge; }
-    int get_superComboGaugeStock() { return superComboGaugeStock; }
-    int get_preSuperComboGaugeStock() { return preSuperComboGaugeStock; }
+    u32 get_superComboGauge() { return superComboGauge; }
+    u32 get_oldSuperComboGauge() { return oldSuperComboGauge; }
+    u32 get_maxSuperComboGauge() { return maxSuperComboGauge; }
+    u32 get_superComboGaugeStock() { return superComboGaugeStock; }
+    u32 get_preSuperComboGaugeStock() { return preSuperComboGaugeStock; }
     int get_maxSuperComboGaugeStock() { return maxSuperComboGaugeStock; }
     f32 get_atkBasePower() { return atkBasePower; }
     f32 get_atkBasePowerRate() { return atkBasePowerRate; }

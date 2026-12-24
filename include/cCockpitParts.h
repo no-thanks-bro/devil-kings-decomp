@@ -7,7 +7,7 @@
 
 struct PolyData;
 class cCockpit;
-class cEnemyHuman;
+class cPl;
 
 /* What cVoice::isPlayingVoice() returns when nothing is to be heard any more (GUESS: the name). */
 enum
@@ -43,7 +43,7 @@ public:
     virtual void update() = 0;
 
     u8 field_0x14[0xC];  /* 0x014 */
-    cEnemyHuman *pPl;    /* 0x020: the player's character */
+    cPl *pPl;            /* 0x020: the player's character */
     u8 field_0x24[0xC];  /* 0x024 */
     cIdPoly4F base;      /* 0x030: is not seen, the parent of the others */
     cCockpit *pCockpit;  /* 0x110 */

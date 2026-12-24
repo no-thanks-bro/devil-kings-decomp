@@ -615,8 +615,8 @@ void initPolyGT(PolyData *data)
     copyVec(data->g.rgba1, rgba);
     copyVec(data->g.rgba2, rgba);
     copyVec(data->g.rgba3, rgba);
-    copyVec(data->g.uv, uv);
-    data->g.texNo = 0;
+    copyVec(data->g.tex.uv, uv);
+    data->g.tex.texNo = 0;
 }
 
 f32 *RectToXYWH(f32 *out, const f32 *rect, u32 center)
