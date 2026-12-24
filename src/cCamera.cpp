@@ -2100,7 +2100,48 @@ void cCamera::SetGatlingMode()
     sideTime = 0;
 }
 
-INCLUDE_ASM(reset__7cCamera);
+void cCamera::reset()
+{
+    VEC firstPos = {28.0f, -10.0f, 28.0f, 1.0f};
+    VEC firstTarget = {0.0f, 0.0f, 0.0f, 1.0f};
+
+    fov = 40.0f;
+    field_0x7d4 = 0;
+    field_0x554 = 0;
+    set_pos_view(firstPos, firstTarget);
+    memset(&ofs_cam_data, 0, sizeof(ofs_cam_data));
+    ofs_cam_data.dist = 42.0f;
+    ofs_cam_data.targetY = 13.5f;
+    ofs_cam_data.field_0x14 = 20.0f;
+    ofs_cam_data.height = 22.5f;
+    ofs_cam_data.angX = 0.31f;
+    ofs_cam_data.fov = 40.0f;
+    ofs_cam_data.defHeight = 22.5f;
+    ofs_cam_data.defDist = 42.0f;
+    ofs_cam_data.defTargetY = 13.5f;
+    ofs_cam_data.defField_0x14 = 20.0f;
+    ofs_cam_data.nearHeight = 20.0f;
+    ofs_cam_data.nearDist = 45.0f;
+    ofs_cam_data.field_0x60 = 11.5f;
+    ofs_cam_data.field_0x68 = 30.0f;
+    ofs_cam_data.turnSpeedMax = 0.015f;
+    ofs_cam_data.turnSpeedMin = 0.004f;
+    ofs_cam_data.waitTimeMax = 20;
+    ofs_cam_data.field_0x6e = 90;
+    pPl = PlCtrl.pPl;
+    copyVec(posOld, pos);
+    copyVec(targetOld, target);
+    field_0x878 = 600.0f;
+    moveTime = 0;
+    field_0x810 = 0;
+    field_0x814 = 0;
+    isTurned = 0;
+    field_0x81c = 0.5f;
+    isTurning = 0;
+    isBackRot = 0;
+    reqBackRot = 0;
+    viewKind = VIEW_NORMAL;
+}
 
 void cCamera::calc_rot()
 {
@@ -2168,7 +2209,122 @@ void cCamera::checkOverPos(f32 &value, f32 add, f32 limit)
     }
 }
 
-INCLUDE_ASM(Set_ViewPosition__7cCamera);
+void cCamera::Set_ViewPosition()
+{
+    VEC ofs = {0.0f, 0.0f, 0.0f, 1.0f};
+    VEC goal = {0.0f, 0.0f, 0.0f, 1.0f};
+    VEC before = {0.0f, 0.0f, 0.0f, 1.0f};
+    VEC flatPos = {0.0f, 0.0f, 0.0f, 1.0f};
+    VEC flatTarget = {0.0f, 0.0f, 0.0f, 1.0f};
+    f32 length = 0.0f;
+    f32 (*plMat)[4] = pPl->getWMat2();
+    f32 rate = 0.0f;
+
+    switch (mode) {
+    case MODE_EVENT:
+        if (isShogai)
+            checkOverPos(ahead, 0.3f, 10.0f);
+        else if (plAction.sameDir)
+            checkOverPos(ahead, -0.1f, 0.0f);
+        else
+            checkOverPos(ahead, -0.6f, 0.0f);
+        ofs[2] = ahead;
+        sceVu0ApplyMatrix(goal, plMat[0], ofs);
+        goal[1] += ofs_cam_data.targetY;
+        SetVectorCompound(target, target, goal, 0.8f, 0.0f);
+        break;
+    case MODE_NORMAL:
+        if (viewMode != 0)
+            break;
+        if (plAction.isMove) {
+            if ((plAction.field_0x00 || plAction.field_0x02) && !plAction.field_0x05) {
+                copyVec(flatPos, pos);
+                copyVec(flatTarget, target);
+                flatTarget[1] = flatPos[1] = 0.0f;
+                length = capVu0LengthAB(flatPos, flatTarget);
+                if (plAction.sameDir)
+                    checkOverPos(ahead, 0.45f, 11.0f);
+                else
+                    checkOverPos(ahead, 0.3f, 5.0f);
+                if (plAction.field_0x10)
+                    checkOverPos(ahead, 0.3f, 4.0f);
+                ofs[2] = ahead + ofs_cam_data.ofs[2];
+                ofs[1] += ofs_cam_data.ofs[1];
+                ofs[0] += ofs_cam_data.ofs[0];
+                sceVu0ApplyMatrix(goal, plMat[0], ofs);
+                goal[1] += ofs_cam_data.targetY;
+                copyVec(before, target);
+                rate = 0.95f - moveTime * 0.001f;
+                if (rate <= 0.1f)
+                    rate = 0.1f;
+                SetVectorCompound(target, target, goal, rate, 0.0f);
+                if (!plAction.field_0x13 && plAction.field_0x02) {
+                    if (!plAction.isMoveX)
+                        target[0] = before[0];
+                    if (!plAction.isMoveY)
+                        target[1] = before[1];
+                    if (!plAction.isMoveZ)
+                        target[2] = before[2];
+                }
+            } else if (plAction.field_0x01 || plAction.field_0x0b) {
+                if (isShogai)
+                    checkOverPos(ahead, 0.3f, 10.0f);
+                else if (plAction.sameDir)
+                    checkOverPos(ahead, 0.3f, 8.0f);
+                else
+                    checkOverPos(ahead, -0.6f, 0.0f);
+                checkOverPos(ahead, 0.3f, 4.0f);
+                ofs[2] = ahead + field_0x1dc + ofs_cam_data.ofs[2];
+                ofs[1] += ofs_cam_data.ofs[1];
+                ofs[0] += ofs_cam_data.ofs[0];
+                sceVu0ApplyMatrix(goal, plMat[0], ofs);
+                goal[1] += ofs_cam_data.targetY;
+                if (plAction.sameDir)
+                    SetVectorCompound(target, target, goal, 0.9f, 0.0f);
+                else
+                    SetVectorCompound(target, target, goal, 0.8f, 0.0f);
+            } else {
+                if (isShogai)
+                    checkOverPos(ahead, 0.3f, 10.0f);
+                else if (plAction.sameDir)
+                    checkOverPos(ahead, 0.3f, 8.0f);
+                else
+                    checkOverPos(ahead, 0.3f, 5.0f);
+                if (plAction.field_0x10)
+                    checkOverPos(ahead, 0.3f, 4.0f);
+                ofs[2] = ahead + ofs_cam_data.ofs[2];
+                ofs[1] += ofs_cam_data.ofs[1];
+                ofs[0] += ofs_cam_data.ofs[0];
+                sceVu0ApplyMatrix(goal, plMat[0], ofs);
+                goal[1] += ofs_cam_data.targetY;
+                SetVectorCompound(target, target, goal, 0.9f, 0.0f);
+            }
+        } else {
+            if (isShogai)
+                checkOverPos(ahead, 0.3f, 10.0f);
+            else if (plAction.sameDir)
+                checkOverPos(ahead, -0.1f, 0.0f);
+            else
+                checkOverPos(ahead, -0.6f, 0.0f);
+            if (plAction.field_0x10)
+                checkOverPos(ahead, 0.3f, 4.0f);
+            ofs[2] = ahead + ofs_cam_data.ofs[2];
+            ofs[1] += ofs_cam_data.ofs[1];
+            ofs[0] += ofs_cam_data.ofs[0];
+            sceVu0ApplyMatrix(goal, plMat[0], ofs);
+            goal[1] += ofs_cam_data.targetY;
+            if (pPl->plStatus & PL_STATUS_RYUHA)
+                SetVectorCompound(target, target, goal, 0.8f, 0.0f);
+            else if (pPl->plStatus & PL_STATUS_SP_COMBO)
+                SetVectorCompound(target, target, goal, 0.8f, 0.0f);
+            else if (evPlaying == 1)
+                SetVectorCompound(target, target, goal, 0.8f, 0.0f);
+            else if (isEvPl == 1)
+                SetVectorCompound(target, target, goal, 0.8f, 0.0f);
+        }
+        break;
+    }
+}
 
 void cCamera::Set_Pl_to_Cam()
 {
@@ -2251,7 +2407,114 @@ int cCamera::CheckSeeThrough(f32 *from, f32 *to)
     return num != 0;
 }
 
-INCLUDE_ASM(Set_CameraPosition__7cCamera);
+void cCamera::Set_CameraPosition()
+{
+    VEC ofs = {0.0f, 0.0f, 0.0f, 1.0f};
+    MTX mat;
+    VEC before;
+    VEC plPos;
+    VEC ceiling;
+    VEC floor;
+    f32 height;
+    int isFloor;
+
+    copyVec(before, pos);
+    sceVu0UnitMatrix(mat);
+    sceVu0RotMatrixY(mat, mat, angle[1]);
+    ofs[2] = -dist;
+    sceVu0ApplyMatrix(evPos, mat[0], ofs);
+    capVu0AddVectorXYZ(evPos, evPos, target);
+    if (evPos[0] < 0.0f || evPos[2] < 0.0f) {
+        evPos[0] = 0.0f;
+        evPos[2] = 0.0f;
+    }
+    evPos[3] = 1.0f;
+    evPos[1] = pPl->pos[1] + ofs_cam_data.height + 5.0f;
+    copyVec(plPos, pPl->pos);
+    plPos[1] += ofs_cam_data.targetY;
+    if (CheckShogai(plPos, evPos))
+        isShogai = 1;
+    else
+        isShogai = 0;
+    f32 rate = 0.7f;
+    if (isShogai)
+        rate = 0.9f;
+    SetFloatCompound(pos[0], pos[0], evPos[0], rate, 0.0f);
+    SetFloatCompound(pos[2], pos[2], evPos[2], rate, 0.0f);
+    if (CheckShogai(pos, evPos)) {
+        rate = 1.0f;
+        SetFloatCompound(pos[0], pos[0], evPos[0], rate, 0.0f);
+        SetFloatCompound(pos[2], pos[2], evPos[2], rate, 0.0f);
+    }
+    if (HitCheckFloor(pos, floor)) {
+        height = floor[1];
+        isFloor = 1;
+    } else {
+        height = -100.0f;
+        isFloor = 0;
+    }
+    if (plAction.isUma == 1) {
+        if (isFloor)
+            height += ofs_cam_data.height + 8.0f;
+        else
+            height = pPl->pos[1] + ofs_cam_data.height;
+    } else {
+        if (!isFloor)
+            height = pPl->pos[1] + ofs_cam_data.height;
+        else
+            height += ofs_cam_data.height;
+    }
+    if (height < pPl->pos[1] + 7.0f)
+        height = pPl->pos[1] + 7.0f;
+    if (isFree == 1)
+        heightRate = 0.7f;
+    else if (plAction.isUma == 1)
+        heightRate = 0.6f;
+    else if (plAction.field_0x00 == 1)
+        heightRate = 0.86f;
+    else if (plAction.field_0x02 || plAction.field_0x05)
+        heightRate = 0.86f;
+    else if (isEvPl == 1)
+        heightRate = 0.9f;
+    else
+        heightRate = 0.99f;
+    if (isTurning) {
+        if (plAction.field_0x02 || plAction.field_0x05) {
+            pos[1] = pPl->pos[1] + ofs_cam_data.height;
+            if (pos[1] < height)
+                pos[1] = height;
+            if (HitCheckCeiling(pos, ceiling)) {
+                if (pos[1] >= ceiling[1] && pos[1] - ceiling[1] >= 0.0f)
+                    pos[1] = ceiling[1] - 0.5f;
+            }
+            target[1] = pPl->pos[1] + ofs_cam_data.targetY;
+        } else {
+            SetFloatCompound(pos[1], pos[1], height, 0.6f, 0.0f);
+        }
+    } else {
+        if (plAction.field_0x02 || plAction.field_0x05) {
+            pos[1] = pPl->pos[1] + ofs_cam_data.height;
+            if (pos[1] < height)
+                pos[1] = height;
+            if (HitCheckCeiling(pos, ceiling)) {
+                if (pos[1] >= ceiling[1] && pos[1] - ceiling[1] >= 0.0f)
+                    pos[1] = ceiling[1] - 0.5f;
+            }
+            target[1] = pPl->pos[1] + ofs_cam_data.targetY;
+        } else {
+            if (isFloor == 1) {
+                if (pos[1] - floor[1] < 5.0f)
+                    pos[1] = floor[1] + 5.0f;
+                else
+                    SetFloatCompound(pos[1], pos[1], height, heightRate, 0.0f);
+            } else {
+                SetFloatCompound(pos[1], pos[1], height, heightRate, 0.0f);
+            }
+        }
+    }
+    CheckSeeThrough(plPos, pos);
+    SettingCamera(pos, target, mat);
+}
 
 f32 cCamera::setCameraYpos(f32 *place)
 {
