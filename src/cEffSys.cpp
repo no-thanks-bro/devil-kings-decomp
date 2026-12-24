@@ -1,14 +1,13 @@
-#include "cObj.h"
+#include "cEnemy.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
-#include "cEmCtrl.h"
-#include "cEffSys.h"
+#include "cEffSrp.h"
+#include "cEffPar.h"
 #include "cEffEfm.h"
+#include "cEffLine.h"
 #include "cEffEmi.h"
 #include "cEffEsp.h"
-#include "cEffLine.h"
-#include "cEffPar.h"
-#include "cEffSrp.h"
+#include "cEffSys.h"
 #include "cFilter.h"
 #include "cGame.h"
 #include "cMemory.h"
@@ -18,13 +17,99 @@
 #include "cVram.h"
 #include "global.h"
 #include "hdd.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "libgs.h"
 #include "otw.h"
 #include "stdio.h"
 
 #define SOURCE_FILE "D:/muhon/prog/cEffSys.cpp"
+
+/* The effects of the feet of a player: one line for each kind of ground. */
+LEG_EFF_TBL PlLegEffTbl[10] = {
+    { { 5, 6, 578 } },
+    { { 49, 50, 578 } },
+    { { 170, 173, 578 } },
+    { { 696, 698, cEFF_SYSTEM::EFF_NONE } },
+    { { cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE } },
+    { { 683, 256, 578 } },
+    { { cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE } },
+    { { cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE } },
+    { { cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE } },
+    { { 258, 259, 578 } },
+};
+
+/* The effects of the feet of an enemy: one line for each kind of ground. */
+LEG_EFF_TBL EmLegEffTbl[10] = {
+    { { 52, 6, 578 } },
+    { { 508, 50, 578 } },
+    { { 261, 173, 578 } },
+    { { 697, 698, cEFF_SYSTEM::EFF_NONE } },
+    { { cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE } },
+    { { 683, 256, 578 } },
+    { { cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE } },
+    { { cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE } },
+    { { cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE } },
+    { { 258, 259, 578 } },
+};
+
+/* The mud of each room: for the enemies, then for the players. */
+NUKARUMI_TBL nukarumi_tbl[18] = {
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 706, 708, 578 } }, { { 707, 708, 578 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 521, 173, 278 } }, { { 520, 173, 278 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+    { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
+};
+
+/* cEFF_SYSTEM::farClip of each room. */
+f32 far_clip_tbl[] = {
+    350.0f, 250.0f, 390.0f, 400.0f, 400.0f, 400.0f, 400.0f, 400.0f,
+    450.0f, 450.0f, 450.0f, 400.0f, 400.0f, 450.0f, 370.0f, 430.0f,
+    420.0f, 350.0f, 430.0f, 450.0f, 450.0f, 450.0f, 450.0f, 450.0f,
+    450.0f, 450.0f, 450.0f, 450.0f, 450.0f, 450.0f, 450.0f, 450.0f,
+    450.0f, 450.0f, 450.0f, 450.0f, 450.0f, 450.0f, 450.0f, 450.0f,
+    450.0f,
+};
+
+EFM_MDL_TBL efm_mdl_tbl[22] = {
+    { 2633, 3739, 0 },
+    { 2634, 3935, 0 },
+    { 2635, 3935, 0 },
+    { 2636, 3935, 0 },
+    { 2637, 3645, 1 },
+    { 2638, 3729, 0 },
+    { 2639, 3729, 0 },
+    { 2640, 3937, 0 },
+    { 2641, 3649, 1 },
+    { 2642, 3650, 1 },
+    { 2643, 3651, 1 },
+    { 2643, 3651, 1 },
+    { 2634, 3935, 1 },
+    { 2634, 3654, 1 },
+    { 2634, 3655, 1 },
+    { 2634, 3656, 1 },
+    { 2635, 3654, 1 },
+    { 2635, 3655, 1 },
+    { 2635, 3656, 1 },
+    { 2636, 3654, 1 },
+    { 2636, 3655, 1 },
+    { 2636, 3656, 1 },
+};
+
+cEFF_SYSTEM effect_sys;
 
 /* The memory of all effects of one kind. */
 template <class T, int NUM>
@@ -97,7 +182,108 @@ void cEFF_SYSTEM::effCoreTexFree()
         Memory.freeHeap(texFile, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 330);
 }
 
-INCLUDE_ASM(efmTexFree__11cEFF_SYSTEM);
+void cEFF_SYSTEM::efmTexFree()
+{
+    efmObjFree.clear();
+    for (int i = 0; i < EFM_MDL_MAX; i++)
+        efmMdl[i] = NULL;
+
+    switch (Game.get_pRoom()->armyTeki) {
+    case 5:
+        efm_mdl_tbl[1].t32No = 3657;
+        efm_mdl_tbl[2].t32No = 3657;
+        efm_mdl_tbl[3].t32No = 3657;
+        efm_mdl_tbl[12].t32No = 3657;
+        efm_mdl_tbl[13].t32No = 3657;
+        efm_mdl_tbl[14].t32No = 3657;
+        efm_mdl_tbl[15].t32No = 3657;
+        efm_mdl_tbl[16].t32No = 3657;
+        efm_mdl_tbl[17].t32No = 3657;
+        efm_mdl_tbl[18].t32No = 3657;
+        efm_mdl_tbl[19].t32No = 3657;
+        efm_mdl_tbl[20].t32No = 3657;
+        efm_mdl_tbl[21].t32No = 3657;
+        break;
+    case 9:
+        efm_mdl_tbl[1].t32No = 3660;
+        efm_mdl_tbl[2].t32No = 3660;
+        efm_mdl_tbl[3].t32No = 3660;
+        efm_mdl_tbl[12].t32No = 3660;
+        efm_mdl_tbl[13].t32No = 3660;
+        efm_mdl_tbl[14].t32No = 3660;
+        efm_mdl_tbl[15].t32No = 3660;
+        efm_mdl_tbl[16].t32No = 3660;
+        efm_mdl_tbl[17].t32No = 3660;
+        efm_mdl_tbl[18].t32No = 3660;
+        efm_mdl_tbl[19].t32No = 3660;
+        efm_mdl_tbl[20].t32No = 3660;
+        efm_mdl_tbl[21].t32No = 3660;
+        break;
+    case 13:
+        efm_mdl_tbl[1].t32No = 3654;
+        efm_mdl_tbl[2].t32No = 3654;
+        efm_mdl_tbl[3].t32No = 3654;
+        efm_mdl_tbl[12].t32No = 3654;
+        efm_mdl_tbl[13].t32No = 3654;
+        efm_mdl_tbl[14].t32No = 3654;
+        efm_mdl_tbl[15].t32No = 3654;
+        efm_mdl_tbl[16].t32No = 3654;
+        efm_mdl_tbl[17].t32No = 3654;
+        efm_mdl_tbl[18].t32No = 3654;
+        efm_mdl_tbl[19].t32No = 3654;
+        efm_mdl_tbl[20].t32No = 3654;
+        efm_mdl_tbl[21].t32No = 3654;
+        break;
+    default:
+        efm_mdl_tbl[12].t32No = 3935;
+        efm_mdl_tbl[13].t32No = 3935;
+        efm_mdl_tbl[14].t32No = 3935;
+        efm_mdl_tbl[15].t32No = 3935;
+        efm_mdl_tbl[16].t32No = 3935;
+        efm_mdl_tbl[17].t32No = 3935;
+        efm_mdl_tbl[18].t32No = 3935;
+        efm_mdl_tbl[19].t32No = 3935;
+        efm_mdl_tbl[20].t32No = 3935;
+        efm_mdl_tbl[21].t32No = 3935;
+        break;
+    }
+
+    u16 effTex = 1; /* GUESS: a texture that goes to the effects and not to the enemies; no entry has it */
+    for (int i = 0; i < efmMdlNum; i++) {
+        cEfm *obj = new (cMemory::HEAP_EFFECT, 0, SOURCE_FILE, 439) cEfm;
+        ObjLoad.t32Load(effect_sys.efmMdlTbl[i].t32No, cMemory::HEAP_DEFAULT);
+        u32 mdb = (u32)ObjLoad.getMdbPtr(effect_sys.efmMdlTbl[i].mdbNo);
+        void *t32 = ObjLoad.getT32Ptr(effect_sys.efmMdlTbl[i].t32No);
+        obj->setupModel_MdbT(mdb, 0);
+        grPartsManager->SetDrawData(obj);
+        if (effect_sys.efmMdlTbl[i].t32No == effTex) {
+            if (VinfoSub[VRAM_EFF].texAddr < VinfoSub[VRAM_EFF].addr + VinfoSub[VRAM_EFF].size)
+                obj->setupModel_T32T(effect_sys.efmMdlTbl[i].t32No, mdb, (u32)t32, 0xFFFFFFFF, 0xFFFFFFFF, VRAM_EFF);
+        } else {
+            if (VinfoSub[VRAM_EM].texAddr < VinfoSub[VRAM_EM].addr + VinfoSub[VRAM_EM].size)
+                obj->setupModel_T32T(effect_sys.efmMdlTbl[i].t32No, mdb, (u32)t32, 0xFFFFFFFF, 0xFFFFFFFF, VRAM_EM);
+        }
+        cVram_work.FreeTexture(t32, effect_sys.efmMdlTbl[i].t32No);
+        efmMdl[i] = obj;
+    }
+
+    for (int i = 0; i < EFM_MAX; i++) {
+        cEfm *obj = new (cMemory::HEAP_EFFECT, 0, SOURCE_FILE, 479) cEfm;
+        u32 mdb = (u32)ObjLoad.getMdbPtr(effect_sys.efmMdlTbl[0].mdbNo);
+        void *t32 = ObjLoad.getT32Ptr(effect_sys.efmMdlTbl[0].t32No);
+        obj->setupModel_MdbT(mdb, 0);
+        grPartsManager->SetDrawData(obj);
+        if (effect_sys.efmMdlTbl[0].t32No == effTex) {
+            if (VinfoSub[VRAM_EFF].texAddr < VinfoSub[VRAM_EFF].addr + VinfoSub[VRAM_EFF].size)
+                obj->setupModel_T32T(effect_sys.efmMdlTbl[0].t32No, mdb, (u32)t32, 0xFFFFFFFF, 0xFFFFFFFF, VRAM_EFF);
+        } else {
+            if (VinfoSub[VRAM_EM].texAddr < VinfoSub[VRAM_EM].addr + VinfoSub[VRAM_EM].size)
+                obj->setupModel_T32T(effect_sys.efmMdlTbl[0].t32No, mdb, (u32)t32, 0xFFFFFFFF, 0xFFFFFFFF, VRAM_EM);
+        }
+        cVram_work.FreeTexture(t32, effect_sys.efmMdlTbl[0].t32No);
+        efmObjFree.add(obj);
+    }
+}
 
 void cEFF_SYSTEM::initGame()
 {
@@ -958,7 +1144,7 @@ void cEFF_SYSTEM::initEspList()
         EFF_ESP_3D_TAG *tag = &espTag[i];
 
         for (int j = 0; j < 2; j++)
-            initEffPacket<0>(&tag->packet[j]);
+            initEffPacket<0, 4>(&tag->packet[j].head);
         tag->next = NULL;
         tag->prev = NULL;
         espTagFree.add(tag);
@@ -1017,7 +1203,7 @@ void cEFF_SYSTEM::initSrpList()
         EFF_SRP_TAG *tag = &srpTag[i];
 
         for (int j = 0; j < 2; j++)
-            initEffPacket<1>(&tag->packet[j]);
+            initEffPacket<1, 128>(&tag->packet[j].head);
         tag->next = NULL;
         tag->prev = NULL;
         srpTagFree.add(tag);
@@ -1026,7 +1212,7 @@ void cEFF_SYSTEM::initSrpList()
         EFF_TND_TAG *tag = &tndTag[i];
 
         for (int j = 0; j < 2; j++)
-            initEffPacket<1>((EFF_PACKET_SRP *)&tag->packet[j]);
+            initEffPacket<1, 128>(&tag->packet[j].head); /* as for a long band; drawing sets the length anew */
         tag->next = NULL;
         tag->prev = NULL;
         tndTagFree.add(tag);
@@ -1068,114 +1254,545 @@ void cEFF_SYSTEM::initBlurList()
         blurList[i].clear();
 }
 
-INCLUDE_ASM(addEspWorkSub__11cEFF_SYSTEMP8cEFF_ESPUi);
+void cEFF_SYSTEM::addEspWorkSub(cEFF_ESP *p, u32 group)
+{
+    espFree.del(p);
+    espList[group].add(p);
+}
 
-INCLUDE_ASM(addLightWorkSub__11cEFF_SYSTEMP10cEFF_LIGHTUi);
+void cEFF_SYSTEM::addLightWorkSub(cEFF_LIGHT *p, u32 group)
+{
+    lightFree.del(p);
+    lightList[group].add(p);
+}
 
-INCLUDE_ASM(addBlurWorkSub__11cEFF_SYSTEMP9cEFF_BLURUi);
+void cEFF_SYSTEM::addBlurWorkSub(cEFF_BLUR *p, u32 group)
+{
+    blurFree.del(p);
+    blurList[group].add(p);
+}
 
-INCLUDE_ASM(addParWorkSub__11cEFF_SYSTEMP8cEFF_PARUi);
+void cEFF_SYSTEM::addParWorkSub(cEFF_PAR *p, u32 group)
+{
+    parFree.del(p);
+    parList[group].add(p);
+}
 
-INCLUDE_ASM(addLineWorkSub__11cEFF_SYSTEMP9cEFF_LINEUi);
+void cEFF_SYSTEM::addLineWorkSub(cEFF_LINE *p, u32 group)
+{
+    lineFree.del(p);
+    lineList[group].add(p);
+}
 
-INCLUDE_ASM(addSrpWorkSub__11cEFF_SYSTEMP8cEFF_SRPUi);
+void cEFF_SYSTEM::addSrpWorkSub(cEFF_SRP *p, u32 group)
+{
+    srpFree.del(p);
+    srpList[group].add(p);
+}
 
-INCLUDE_ASM(addEmiDatWorkSub__11cEFF_SYSTEMP8cEFF_EMIUi);
+void cEFF_SYSTEM::addEmiDatWorkSub(cEFF_EMI *p, u32 group)
+{
+    emiFree.del(p);
+    emiDatList[group].add(p);
+}
 
-INCLUDE_ASM(addEmiCtrlWorkSub__11cEFF_SYSTEMP8cEFF_EMIUi);
+void cEFF_SYSTEM::addEmiCtrlWorkSub(cEFF_EMI *p, u32 group)
+{
+    emiFree.del(p);
+    emiCtrlList[group].add(p);
+}
 
-INCLUDE_ASM(delEspWorkSub__11cEFF_SYSTEMP8cEFF_ESPUi);
+cEFF_ESP *cEFF_SYSTEM::delEspWorkSub(cEFF_ESP *p, u32 group)
+{
+    cEFF_ESP *next = p->next;
 
-INCLUDE_ASM(delLightWorkSub__11cEFF_SYSTEMP10cEFF_LIGHTUi);
+    espList[group].del(p);
+    espFree.add(p);
+    return next;
+}
 
-INCLUDE_ASM(delBlurWorkSub__11cEFF_SYSTEMP9cEFF_BLURUi);
+cEFF_LIGHT *cEFF_SYSTEM::delLightWorkSub(cEFF_LIGHT *p, u32 group)
+{
+    cEFF_LIGHT *next = p->next;
 
-INCLUDE_ASM(delParWorkSub__11cEFF_SYSTEMP8cEFF_PARUi);
+    lightList[group].del(p);
+    lightFree.add(p);
+    return next;
+}
 
-INCLUDE_ASM(delLineWorkSub__11cEFF_SYSTEMP9cEFF_LINEUi);
+cEFF_BLUR *cEFF_SYSTEM::delBlurWorkSub(cEFF_BLUR *p, u32 group)
+{
+    cEFF_BLUR *next = p->next;
 
-INCLUDE_ASM(delSrpWorkSub__11cEFF_SYSTEMP8cEFF_SRPUi);
+    blurList[group].del(p);
+    blurFree.add(p);
+    return next;
+}
 
-INCLUDE_ASM(delEmiDatWorkSub__11cEFF_SYSTEMP8cEFF_EMIUi);
+cEFF_PAR *cEFF_SYSTEM::delParWorkSub(cEFF_PAR *p, u32 group)
+{
+    cEFF_PAR *next = p->next;
 
-INCLUDE_ASM(delEmiCtrlWorkSub__11cEFF_SYSTEMP8cEFF_EMIUi);
+    parList[group].del(p);
+    parFree.add(p);
+    return next;
+}
 
-INCLUDE_ASM(esp_del__11cEFF_SYSTEMUiUiPA3_A3_fP4cObjSc);
+cEFF_LINE *cEFF_SYSTEM::delLineWorkSub(cEFF_LINE *p, u32 group)
+{
+    cEFF_LINE *next = p->next;
 
-INCLUDE_ASM(line_del__11cEFF_SYSTEMUiUiPA3_A3_fP4cObjSc);
+    lineList[group].del(p);
+    lineFree.add(p);
+    return next;
+}
 
-INCLUDE_ASM(srp_del__11cEFF_SYSTEMUiUiPA3_A3_fP4cObjSc);
+cEFF_SRP *cEFF_SYSTEM::delSrpWorkSub(cEFF_SRP *p, u32 group)
+{
+    cEFF_SRP *next = p->next;
 
-INCLUDE_ASM(par_del__11cEFF_SYSTEMUiUiP4cObjSc);
+    srpList[group].del(p);
+    srpFree.add(p);
+    return next;
+}
 
-INCLUDE_ASM(emi_del__11cEFF_SYSTEMUiUiPA3_A3_fP4cObjSc);
+cEFF_EMI *cEFF_SYSTEM::delEmiDatWorkSub(cEFF_EMI *p, u32 group)
+{
+    cEFF_EMI *next = p->next;
 
-INCLUDE_ASM(eff_del__11cEFF_SYSTEMUiUiPA3_A3_fP4cObjSc);
+    emiDatList[group].del(p);
+    emiFree.add(p);
+    return next;
+}
 
-INCLUDE_ASM(eff_del_fire__11cEFF_SYSTEMUiUiPA3_A3_fP4cObj);
+cEFF_EMI *cEFF_SYSTEM::delEmiCtrlWorkSub(cEFF_EMI *p, u32 group)
+{
+    cEFF_EMI *next = p->next;
 
-INCLUDE_ASM(eff_all_del__11cEFF_SYSTEM);
+    emiCtrlList[group].del(p);
+    emiFree.add(p);
+    return next;
+}
 
-INCLUDE_ASM(esp_disp__11cEFF_SYSTEMUcUiUiPA3_A3_fP4cObj);
+void cEFF_SYSTEM::esp_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_ESP *p = espList[i].getFirst(); p; p = p->next)
+            p->espDel(no, kind, mat, obj, partsNo);
+    }
+}
 
-INCLUDE_ASM(line_disp__11cEFF_SYSTEMUcUiUiPA3_A3_fP4cObj);
+void cEFF_SYSTEM::line_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_LINE *p = lineList[i].getFirst(); p; p = p->next)
+            p->lineDel(no, kind, mat, obj, partsNo);
+    }
+}
 
-INCLUDE_ASM(par_disp__11cEFF_SYSTEMUcUiUi);
+void cEFF_SYSTEM::srp_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_SRP *p = srpList[i].getFirst(); p; p = p->next)
+            p->srpDel(no, kind, mat, obj, partsNo);
+    }
+}
 
-INCLUDE_ASM(srp_disp__11cEFF_SYSTEMUcUiUiPA3_A3_fP4cObj);
+void cEFF_SYSTEM::par_del(u32 no, u32 kind, cObj *obj, s8 partsNo)
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_PAR *p = parList[i].getFirst(); p; p = p->next)
+            p->parDel(no, kind, obj, partsNo);
+    }
+}
 
-INCLUDE_ASM(emi_disp__11cEFF_SYSTEMUcUiUiPA3_A3_fP4cObj);
+void cEFF_SYSTEM::emi_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_EMI *p = emiDatList[i].getFirst(); p; p = p->next)
+            p->emiDel(no, kind, mat, obj, partsNo);
+        for (cEFF_EMI *p = emiCtrlList[i].getFirst(); p; p = p->next)
+            p->emiDel(no, kind, mat, obj, partsNo);
+    }
+}
 
-INCLUDE_ASM(eff_disp__11cEFF_SYSTEMUcUiUiPA3_A3_fP4cObj);
+void cEFF_SYSTEM::eff_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+{
+    if (Flg_ck(Sys.sysFlag, SYS_MOT_EVENT) && kind != EFF_NONE)
+        kind = EFF_KIND_5;
+    emi_del(no, kind, mat, obj, partsNo);
+    srp_del(no, kind, mat, obj, partsNo);
+    esp_del(no, kind, mat, obj, partsNo);
+    efm_del(no, kind, mat, obj, partsNo);
+    line_del(no, kind, mat, obj, partsNo);
+    light_del(no, kind, mat, obj, partsNo);
+    blur_del(no, kind, mat, obj, partsNo);
+    par_del(no, kind, obj, partsNo);
+}
 
-INCLUDE_ASM(eff_event_disp__11cEFF_SYSTEMUc);
+void cEFF_SYSTEM::eff_del_fire(u32 no, u32 kind, MTX *mat, cObj *obj)
+{
+    if (Flg_ck(Sys.sysFlag, SYS_MOT_EVENT) && kind != EFF_NONE)
+        kind = EFF_KIND_5;
+    emi_del(no, kind, mat, obj, 0);
+    srp_del(no, kind, mat, obj, 0);
+    esp_del(no, kind, mat, obj, 30);
+    efm_del(no, kind, mat, obj, 0);
+    line_del(no, kind, mat, obj, 0);
+    light_del(no, kind, mat, obj, 0);
+    blur_del(no, kind, mat, obj, 0);
+    par_del(no, kind, obj, 0);
+}
 
-INCLUDE_ASM(pl_kage_disp__11cEFF_SYSTEMUc);
+void cEFF_SYSTEM::eff_all_del()
+{
+    for (u32 i = 0; i < EFF_NONE; i++)
+        effect_sys.eff_del(i, EFF_NONE, NULL, NULL, 0);
+}
 
-INCLUDE_ASM(kiseki_move__11cEFF_SYSTEM);
+void cEFF_SYSTEM::esp_disp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_ESP *p = espList[i].getFirst(); p; p = p->next)
+            p->espDisp(on, no, kind, mat, obj);
+    }
+}
 
-INCLUDE_ASM(getEfmWork__11cEFF_SYSTEM);
+void cEFF_SYSTEM::line_disp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_LINE *p = lineList[i].getFirst(); p; p = p->next)
+            p->lineDisp(on, no, kind, mat, obj);
+    }
+}
 
-INCLUDE_ASM(efm_move__11cEFF_SYSTEM);
+void cEFF_SYSTEM::par_disp(u8 on, u32 no, u32 kind)
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_PAR *p = parList[i].getFirst(); p; p = p->next)
+            p->parDisp(on, no, kind);
+    }
+}
 
-INCLUDE_ASM(efm_set__11cEFF_SYSTEMP8EMI_DATAPfT2PA3_A3_fP4cObjUsUsUc);
+void cEFF_SYSTEM::srp_disp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_SRP *p = srpList[i].getFirst(); p; p = p->next)
+            p->srpDisp(on, no, kind, mat, obj);
+    }
+}
 
-INCLUDE_ASM(initEfmList__11cEFF_SYSTEM);
+void cEFF_SYSTEM::emi_disp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_EMI *p = emiDatList[i].getFirst(); p; p = p->next)
+            p->emiDisp(on, no, kind, mat, obj);
+        for (cEFF_EMI *p = emiCtrlList[i].getFirst(); p; p = p->next)
+            p->emiDisp(on, no, kind, mat, obj);
+    }
+}
 
-INCLUDE_ASM(addEfmWorkSub__11cEFF_SYSTEMP8cEFF_EFMUi);
+void cEFF_SYSTEM::eff_disp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
+{
+    emi_disp(on, no, kind, mat, obj);
+    srp_disp(on, no, kind, mat, obj);
+    esp_disp(on, no, kind, mat, obj);
+    efm_disp(on, no, kind, mat, obj);
+    line_disp(on, no, kind, mat, obj);
+    light_disp(on, no, kind, mat, obj);
+    blur_disp(on, no, kind, mat, obj);
+    par_disp(on, no, kind);
+}
 
-INCLUDE_ASM(delEfmWorkSub__11cEFF_SYSTEMP8cEFF_EFMUi);
+void cEFF_SYSTEM::eff_event_disp(u8 on)
+{
+    eff_disp(on, EFF_NONE, EFF_KIND_1, NULL, NULL);
+    eff_disp(on, EFF_NONE, EFF_KIND_2, NULL, NULL);
+}
 
-INCLUDE_ASM(efm_del__11cEFF_SYSTEMUiUiPA3_A3_fP4cObjSc);
+void cEFF_SYSTEM::pl_kage_disp(u8 on)
+{
+    eff_disp(on, 10, EFF_NONE, NULL, NULL);
+    eff_disp(on, 11, EFF_NONE, NULL, NULL);
+    eff_disp(on, 12, EFF_NONE, NULL, NULL);
+}
 
-INCLUDE_ASM(efm_disp__11cEFF_SYSTEMUcUiUiPA3_A3_fP4cObj);
+/* Ends the effects that were not asked for in this frame. */
+void cEFF_SYSTEM::kiseki_move()
+{
+    for (u32 i = 0; i < KEEP_MAX; i++) {
+        if (keep[i].no != KEEP_FREE) {
+            if (keep[i].use == 1) {
+                keep[i].use = 0;
+            } else {
+                effect_sys.eff_del(keep[i].no, keep[i].kind, keep[i].mat, keep[i].obj, 0);
+                keep[i].no = KEEP_FREE;
+            }
+        }
+    }
+}
 
-INCLUDE_ASM(light_move__11cEFF_SYSTEM);
+cEFF_EFM *cEFF_SYSTEM::getEfmWork()
+{
+    return efmFree.getLast();
+}
 
-INCLUDE_ASM(light_set__11cEFF_SYSTEMP8EMI_DATAPfT2PA3_A3_fP4cObjUsUsUc);
+void cEFF_SYSTEM::efm_move()
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        if (!Flg_ck(Sys.stopFlag, i + STOP_EFF00)) {
+            cEFF_EFM *p = efmList[i].getFirst();
 
-INCLUDE_ASM(light_del__11cEFF_SYSTEMUiUiPA3_A3_fP4cObjSc);
+            while (p) {
+                p->dieCk();
+                if (!p->move())
+                    p = delEfmWorkSub(p, i);
+                else
+                    p = p->next;
+            }
+        } else {
+            for (cEFF_EFM *p = efmList[i].getFirst(); p; p = p->next) {
+                p->dieCk();
+                p->stop_move();
+                copyMtx(*p->getMyMat(), *p->getMyMatOld());
+            }
+        }
+    }
+}
 
-INCLUDE_ASM(light_disp__11cEFF_SYSTEMUcUiUiPA3_A3_fP4cObj);
+cEFF_EFM *cEFF_SYSTEM::efm_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group)
+{
+    if (!data)
+        return NULL;
 
-INCLUDE_ASM(blur_move__11cEFF_SYSTEM);
+    cEFF_EFM *p = getEfmWork();
+    if (!p)
+        return NULL;
+    addEfmWorkSub(p, group);
+    cEFF_EFM *prev = p->prev;
+    cEFF_EFM *next = p->next;
+    p->eff_def_init();
+    p->prev = prev;
+    p->next = next;
+    p->efmSet(data, pos, ang, mat, obj, coreFlg, kind, group);
+    return p;
+}
 
-INCLUDE_ASM(blur_set__11cEFF_SYSTEMP8EMI_DATAPfT2PA3_A3_fP4cObjUsUsUc);
+void cEFF_SYSTEM::initEfmList()
+{
+    int i;
 
-INCLUDE_ASM(blur_del__11cEFF_SYSTEMUiUiPA3_A3_fP4cObjSc);
+    efmFree.clear();
+    for (i = 0; i < EFM_MAX; i++)
+        efmFree.add(&efm[i]);
+    for (i = 0; i < GROUP_MAX; i++)
+        efmList[i].clear();
+}
 
-INCLUDE_ASM(blur_disp__11cEFF_SYSTEMUcUiUiPA3_A3_fP4cObj);
+void cEFF_SYSTEM::addEfmWorkSub(cEFF_EFM *p, u32 group)
+{
+    efmFree.del(p);
+    efmList[group].add(p);
+}
 
-INCLUDE_ASM(emi_pri_kill__11cEFF_SYSTEM);
+cEFF_EFM *cEFF_SYSTEM::delEfmWorkSub(cEFF_EFM *p, u32 group)
+{
+    cEFF_EFM *next = p->next;
 
-INCLUDE_ASM(esp_pri_kill__11cEFF_SYSTEM);
+    efmList[group].del(p);
+    efmFree.add(p);
+    return next;
+}
 
-INCLUDE_ASM(line_pri_kill__11cEFF_SYSTEM);
+void cEFF_SYSTEM::efm_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_EFM *p = efmList[i].getFirst(); p; p = p->next)
+            p->efmDel(no, kind, mat, obj, partsNo);
+    }
+}
 
-INCLUDE_ASM(srp_pri_kill__11cEFF_SYSTEM);
+void cEFF_SYSTEM::efm_disp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_EFM *p = efmList[i].getFirst(); p; p = p->next)
+            p->efmDisp(on, no, kind, mat, obj);
+    }
+}
 
-INCLUDE_ASM(func_00152790);
+void cEFF_SYSTEM::light_move()
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        if (!Flg_ck(Sys.stopFlag, i + STOP_EFF00)) {
+            cEFF_LIGHT *p = lightList[i].getFirst();
 
-INCLUDE_ASM(_GLOBAL_$I$D__muhon_prog_cEffSys.cppT4aaaa);
+            while (p) {
+                p->dieCk();
+                if (!p->move())
+                    p = delLightWorkSub(p, i);
+                else
+                    p = p->next;
+            }
+        } else {
+            for (cEFF_LIGHT *p = lightList[i].getFirst(); p; p = p->next)
+                copyMtx(*p->getMyMat(), *p->getMyMatOld());
+        }
+    }
+}
 
-INCLUDE_ASM(_GLOBAL_$D$D__muhon_prog_cEffSys.cppCZbaaa);
+cEFF_LIGHT *cEFF_SYSTEM::light_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group)
+{
+    if (!data)
+        return NULL;
+
+    cEFF_LIGHT *p = getLightWork();
+    if (!p)
+        return NULL;
+    addLightWorkSub(p, group);
+    cEFF_LIGHT *prev = p->prev;
+    cEFF_LIGHT *next = p->next;
+    p->eff_def_init();
+    p->prev = prev;
+    p->next = next;
+    p->lightSet(data, pos, ang, mat, obj, coreFlg, kind, group);
+    return p;
+}
+
+void cEFF_SYSTEM::light_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_LIGHT *p = lightList[i].getFirst(); p; p = p->next)
+            p->lightDel(no, kind, mat, obj, partsNo);
+    }
+}
+
+void cEFF_SYSTEM::light_disp(u8, u32, u32, MTX *, cObj *)
+{
+}
+
+void cEFF_SYSTEM::blur_move()
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        if (!Flg_ck(Sys.stopFlag, i + STOP_EFF00)) {
+            cEFF_BLUR *p = blurList[i].getFirst();
+
+            while (p) {
+                p->dieCk();
+                if (!p->move())
+                    p = delBlurWorkSub(p, i);
+                else
+                    p = p->next;
+            }
+        } else {
+            for (cEFF_BLUR *p = blurList[i].getFirst(); p; p = p->next)
+                copyMtx(*p->getMyMat(), *p->getMyMatOld());
+        }
+    }
+}
+
+cEFF_BLUR *cEFF_SYSTEM::blur_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group)
+{
+    if (!data)
+        return NULL;
+
+    cEFF_BLUR *p = getBlurWork();
+    if (!p)
+        return NULL;
+    addBlurWorkSub(p, group);
+    cEFF_BLUR *prev = p->prev;
+    cEFF_BLUR *next = p->next;
+    p->eff_def_init();
+    p->prev = prev;
+    p->next = next;
+    p->blurSet(data, pos, ang, mat, obj, coreFlg, kind, group);
+    return p;
+}
+
+void cEFF_SYSTEM::blur_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_BLUR *p = blurList[i].getFirst(); p; p = p->next)
+            p->blurDel(no, kind, mat, obj, partsNo);
+    }
+}
+
+void cEFF_SYSTEM::blur_disp(u8, u32, u32, MTX *, cObj *)
+{
+}
+
+/* When all places are taken: one effect without EFF_CORE_PRIORITY ends. */
+void cEFF_SYSTEM::emi_pri_kill()
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_EMI *p = emiCtrlList[i].getFirst(); p; p = p->next) {
+            if (!(p->getCoreFlg() & EFF_CORE_PRIORITY)) {
+                p->end();
+                delEmiCtrlWorkSub(p, i);
+                return;
+            }
+        }
+        for (cEFF_EMI *p = emiDatList[i].getFirst(); p; p = p->next) {
+            if (!(p->getCoreFlg() & EFF_CORE_PRIORITY)) {
+                p->end();
+                delEmiDatWorkSub(p, i);
+                return;
+            }
+        }
+    }
+}
+
+void cEFF_SYSTEM::esp_pri_kill()
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_ESP *p = espList[i].getFirst(); p; p = p->next) {
+            if (!(p->getCoreFlg() & EFF_CORE_PRIORITY)) {
+                p->end();
+                espTagFree.add(p->getTagPtr());
+                p->setTagPtr(NULL);
+                delEspWorkSub(p, i);
+                return;
+            }
+        }
+    }
+}
+
+void cEFF_SYSTEM::line_pri_kill()
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_LINE *p = lineList[i].getFirst(); p; p = p->next) {
+            if (!(p->getCoreFlg() & EFF_CORE_PRIORITY)) {
+                p->end();
+                lineTagFree.add(p->tagPtr);
+                p->tagPtr = NULL;
+                delLineWorkSub(p, i);
+                return;
+            }
+        }
+    }
+}
+
+void cEFF_SYSTEM::srp_pri_kill()
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_SRP *p = srpList[i].getFirst(); p; p = p->next) {
+            if (!(p->getCoreFlg() & EFF_CORE_PRIORITY)) {
+                p->end();
+                switch (p->getTagKind()) {
+                case cEFF_SRP::TAG_SRP:
+                    srpTagFree.add(p->getSrpTag());
+                    p->clearTag();
+                    break;
+                case cEFF_SRP::TAG_TND:
+                    tndTagFree.add(p->getTndTag());
+                    p->clearTag();
+                    break;
+                default:
+                    p->clearTag();
+                    break;
+                }
+                delSrpWorkSub(p, i);
+                return;
+            }
+        }
+    }
+}

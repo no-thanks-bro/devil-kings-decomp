@@ -72,12 +72,10 @@ struct EFF_PACKET_LINE
 };
 
 /* A packet with a texture: a band of triangles, four corners for each step. TEX0 and ALPHA are set with each picture. */
-template <int GOURAUD, class T>
-inline void initEffPacket(T *packet)
+template <int GOURAUD, int VERTEX_NUM>
+inline void initEffPacket(EFF_PACKET_HEAD *p)
 {
-    EFF_PACKET_HEAD *p = &packet->head;
-
-    p->dmaTag.d[0] = DMATAG_END | ((sizeof(packet->head) + sizeof(packet->vertex)) / 16 - 1);
+    p->dmaTag.d[0] = DMATAG_END | ((sizeof(EFF_PACKET_HEAD) + VERTEX_NUM * sizeof(EFF_VERTEX_TEX)) / 16 - 1);
     p->dmaTag.d[1] = 0;
     p->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 7);
     p->regTag[1] = 0xEEEEEEE;
@@ -95,7 +93,7 @@ inline void initEffPacket(T *packet)
     p->test.ADDR = SCE_GS_TEST_1;
     p->alpha.DATA = 0;
     p->alpha.ADDR = SCE_GS_ALPHA_1;
-    p->polyTag[0] = SCE_GIF_SET_TAG(sizeof(packet->vertex) / sizeof(packet->vertex[0]) / 4, 1, 1,
+    p->polyTag[0] = SCE_GIF_SET_TAG(VERTEX_NUM / 4, 1, 1,
         SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, GOURAUD, 1, 0, 1, 0, 0, 0, 0), 0, 12);
     p->polyTag[1] = 0x412412412412L;
 }
@@ -150,6 +148,13 @@ struct EFF_TND_TAG
     u8 field_0x1948[8];
 };
 
+/* cEFF_COM::beFlg */
+enum
+{
+    EFF_BE_DISP = 0x6, /* GUESS: is drawn; eff_disp() takes it away */
+    EFF_BE_DIE = 0x12  /* set by dieCk() when dieTime is over */
+};
+
 /* cEFF_COM::coreFlg */
 enum
 {
@@ -173,8 +178,8 @@ public:
     cEFF_COM() {}
     virtual ~cEFF_COM() {}
     virtual void eff_common_member_set(u32, u8, cObj *, u16, u16, f32 *, MTX *, f32 *, u8);
-    int ckEffBeFlg(u32 a) { return field_0x138 & a; }
-    void onEffBeFlg(u32 a) { field_0x138 |= a; }
+    int ckEffBeFlg(u32 a) { return beFlg & a; }
+    void onEffBeFlg(u32 a) { beFlg |= a; }
     inline void offEffBeFlg(u32); /* inline, not written yet */
     void setRno01(u8 a, u8 b)
     {
@@ -202,14 +207,8 @@ public:
     u32 no;                /* 0x010: cEFF_SYSTEM::emiTbl */
     u8 field_0x14[0x8];    /* 0x014 */
     f32 field_0x1c;        /* 0x01C ? */
-    f32 field_0x20;        /* 0x020 */
-    f32 field_0x24;        /* 0x024 */
-    f32 field_0x28;        /* 0x028 */
-    f32 field_0x2c;        /* 0x02C */
-    f32 field_0x30;        /* 0x030 */
-    f32 field_0x34;        /* 0x034 */
-    f32 field_0x38;        /* 0x038 */
-    f32 field_0x3c;        /* 0x03C */
+    VEC field_0x20;        /* 0x020: GUESS: a direction, zero when none is given */
+    VEC startPos;          /* 0x030: pos when the effect begins */
     f32 field_0x40;        /* 0x040 */
     f32 field_0x44;        /* 0x044 ? */
     f32 field_0x48;        /* 0x048 */
@@ -218,25 +217,20 @@ public:
     f32 field_0x54;        /* 0x054 */
     f32 field_0x58;        /* 0x058 */
     f32 field_0x5c;        /* 0x05C ? */
-    f32 field_0x60;        /* 0x060 */
-    f32 field_0x64;        /* 0x064 */
-    f32 field_0x68;        /* 0x068 */
-    f32 field_0x6c;        /* 0x06C */
-    f32 field_0x70;        /* 0x070 */
-    f32 field_0x74;        /* 0x074 */
-    f32 field_0x78;        /* 0x078 */
-    f32 field_0x7c;        /* 0x07C */
+    VEC pos;               /* 0x060 */
+    VEC color;             /* 0x070: red, green, blue, alpha; 0 to 255 */
     VEC field_0x80;        /* 0x080 ? */
     MTX mat[2];            /* 0x090: one for each picture */
-    VEC field_0x110;       /* 0x110 */
+    u64 tex0;              /* 0x110: for the registers of the GS */
+    u64 alpha;             /* 0x118 */
     f32 field_0x120;       /* 0x120 */
     f32 field_0x124;       /* 0x124 */
     f32 field_0x128;       /* 0x128 */
     f32 field_0x12c;       /* 0x12C */
     f32 field_0x130;       /* 0x130 */
     u16 field_0x134;       /* 0x134 ? */
-    u16 field_0x136;       /* 0x136 */
-    int field_0x138;       /* 0x138 */
+    u16 kind;              /* 0x136: cEFF_SYSTEM::EFF_KIND */
+    int beFlg;             /* 0x138: EFF_BE_DISP and others */
     u16 coreFlg;           /* 0x13C */
     u8 rno0;              /* 0x13E */
     u8 rno1;              /* 0x13F ? */
@@ -249,14 +243,14 @@ public:
     s16 field_0x146;       /* 0x146 ? */
     EMI_DATA *field_0x148; /* 0x148 */
     u8 field_0x14c;        /* 0x14C */
-    s8 field_0x14d;        /* 0x14D ? */
+    s8 dieTime;            /* 0x14D: the effect ends after so many frames, -1 = not asked for */
     u8 field_0x14e;        /* 0x14E */
     u8 field_0x14f;        /* 0x14F */
-    cObj *field_0x150;     /* 0x150 */
-    cParts *field_0x154;   /* 0x154 */
+    cObj *obj;             /* 0x150 */
+    MTX *parentMat;        /* 0x154: the effect goes with it */
     u8 field_0x158;        /* 0x158 */
-    u8 field_0x159;        /* 0x159 ? */
-    u16 field_0x15a;       /* 0x15A ? */
+    u8 group;              /* 0x159 */
+    u16 life;              /* 0x15A: GUESS: in frames, 0 to 999 */
     /* 0x15C: virtual table */
     /* size 0x160 */
 };

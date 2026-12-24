@@ -28,15 +28,15 @@ struct EMI_DATA
     f32 field_0x30;     /* 0x030 */
     f32 field_0x34;     /* 0x034 ? */
     u8 field_0x38[0x8]; /* 0x038 */
-    VEC field_0x40;     /* 0x040 ? */
+    VEC pos;            /* 0x040 */
     VEC field_0x50;     /* 0x050 ? */
-    u8 field_0x60;      /* 0x060 */
-    u8 field_0x61;      /* 0x061 */
-    u8 field_0x62;      /* 0x062 */
-    u8 field_0x63;      /* 0x063 */
+    u8 r;               /* 0x060: the colour */
+    u8 g;               /* 0x061 */
+    u8 b;               /* 0x062 */
+    u8 a;               /* 0x063 */
     f32 field_0x64;     /* 0x064 */
     f32 field_0x68;     /* 0x068 */
-    u16 field_0x6c;     /* 0x06C */
+    u16 life;           /* 0x06C: GUESS: in frames */
     u8 field_0x6e[0x2]; /* 0x06E */
     f32 field_0x70;     /* 0x070 */
     f32 field_0x74;     /* 0x074 */
@@ -50,9 +50,9 @@ struct EMI_DATA
     u8 field_0x91;      /* 0x091 */
     u8 field_0x92;      /* 0x092 */
     u8 field_0x93;      /* 0x093 ? */
-    f32 field_0x94;     /* 0x094 */
-    f32 field_0x98;     /* 0x098 */
-    f32 field_0x9c;     /* 0x09C */
+    f32 posRandX;       /* 0x094: pos moves by up to so much */
+    f32 posRandY;       /* 0x098 */
+    f32 posRandZ;       /* 0x09C */
     u16 anmNo;          /* 0x0A0: cEFF_SYSTEM::anmTbl */
     u8 field_0xa2;      /* 0x0A2 */
     u8 field_0xa3;      /* 0x0A3 */
@@ -77,7 +77,7 @@ struct EMI_DATA
     f32 field_0xcc;     /* 0x0CC ? */
     f32 field_0xd0;     /* 0x0D0 ? */
     u16 field_0xd4;     /* 0x0D4 ? */
-    u16 field_0xd6;     /* 0x0D6 ? */
+    u16 lifeRand;       /* 0x0D6: life is longer by less than this */
     f32 field_0xd8;     /* 0x0D8 ? */
     u16 field_0xdc;     /* 0x0DC */
     /* size 0xE0 or more */
@@ -198,6 +198,7 @@ public:
     enum EFF_KIND
     {
         EFF_KIND_0 = 0,
+        EFF_KIND_1 = 1,
         EFF_KIND_2 = 2, /* the shadow of obj */
         EFF_KIND_3 = 3, /* goes with a part of obj */
         EFF_KIND_5 = 5, /* GUESS: goes with a scene */
@@ -339,6 +340,7 @@ public:
     void esp_pri_kill();
     void line_pri_kill();
     void srp_pri_kill();
+    cEFF_SYSTEM() {}
     virtual ~cEFF_SYSTEM() {}
 
     EFF_KEEP keep[KEEP_MAX];           /* 0x000 */
