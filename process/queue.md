@@ -55,8 +55,8 @@ What a part leaves behind: the header of each of its classes complete, with real
 
 | part | units (bytes) |
 | --- | --- |
-| C2 (lane 4, `decomp-wall`) | cEffSrp (27,900; two parts) |
-| C3 | cEffEsp (17,500) |
+| C2 (lane 4) | cEffSrp: `srp_polyline_draw`, `srp_polyline_draw_tnd` (6,900), parked `srp_3d_draw_tnd` (3,044 bytes, 99.6%), the data; `process/leads/cEffSrp.md` |
+| C3 (lane 4, after C2) | cEffEsp (17,500) |
 | C4 | cEffPar, cEffCom, cEffEmi, cEffLine (17,600) |
 | C5 | cEffEfm, cFilter (22,400) |
 | C7 (lane 6: second half, from `__19cCockpit_ExpCounter` on) | CockpitParts_Counter (31,100; 17,500 done), `process/leads/cCockpit.md` |
