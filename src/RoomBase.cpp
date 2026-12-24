@@ -260,7 +260,7 @@ void RoomBase::RoomBase_init_startEvt()
             startEvtChannel = cADX::CHANNEL_NONE;
             break;
         }
-        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->blackOut->DrawOn();
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->showBlackCurtain();
     }
 }
 
@@ -531,7 +531,7 @@ void RoomBase::move_StartEvt()
         break;
     case 3:
         if (++timer > 1) {
-            Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->blackOut->DrawOff();
+            Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->hideBlackCurtain();
             startEvtStep = 4;
         }
         break;

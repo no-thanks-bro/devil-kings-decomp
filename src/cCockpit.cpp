@@ -843,11 +843,13 @@ int cCockpit::loadCockpit()
     READ_PARTS(PARTS_CINEMA_SCOPE, cinemaScope);
     READ_PARTS(PARTS_MULTI_GAUGE, multiGauge);
     READ_PARTS(PARTS_GET_ITEM, getItem);
-    cCockpit_Event *ev = &event;
-    IDSave_ReadIDPartsData(file, PARTS_EVENT_0, &ev->field_0x120[4], 0, &ev->field_0x120[5], 1);
-    IDSave_ReadIDPartsData(file, PARTS_EVENT_1, &ev->field_0x120[0], 0, &ev->field_0x120[1], 1);
-    IDSave_ReadIDPartsData(file, PARTS_EVENT_2, &ev->field_0x120[2], 0, &ev->field_0x120[3], 1);
-    IDSave_ReadIDPartsData(file, PARTS_EVENT_3, &ev->field_0x120[6], 0, &ev->field_0x120[7], 1);
+    READ_PARTS(PARTS_EVENT_0, event);
+    IDSave_ReadIDPartsData(file, PARTS_EVENT_1, event.getPolyDataPtr_win(), event.getPolyNum_win(), event.getWorkDataPtr_win(),
+                           event.getWorkSize_win());
+    IDSave_ReadIDPartsData(file, PARTS_EVENT_2, event.getPolyDataPtr_lose(), event.getPolyNum_lose(), event.getWorkDataPtr_lose(),
+                           event.getWorkSize_lose());
+    IDSave_ReadIDPartsData(file, PARTS_EVENT_3, event.getPolyDataPtr_esc(), event.getPolyNum_esc(), event.getWorkDataPtr_esc(),
+                           event.getWorkSize_esc());
     READ_PARTS(PARTS_ITEM_TIMER, itemTimer);
     READ_PARTS(PARTS_EVENT_TIMER, eventTimer);
     READ_PARTS(PARTS_MISSION_PANEL, missionPanel);
