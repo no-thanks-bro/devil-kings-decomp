@@ -114,7 +114,9 @@ enum eEmId
     EM_ID_WEP063,
     EM_ID_WEP064,
     EM_ID_WEP065,
+    EM_ID_TAMA_TOP = 0x3BA,    /* what is shot and thrown, and the like */
     EM_ID_EVENT_ARROW = 0x3BA, /* the arrow over the place where the event is */
+    EM_ID_TAMA_END = 0x3DC,
     EM_ID_NONE = 0x3DE,        /* GUESS: no weapon */
     EM_ID_MAX = 0x7fffffff
 };

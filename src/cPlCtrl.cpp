@@ -1,0 +1,1120 @@
+#include "cPlCtrl.h"
+#include "cCockpit.h"
+#include "cEm35.h"
+#include "cEmCtrl.h"
+#include "cGame.h"
+#include "cMemory.h"
+#include "cPlWep.h"
+#include "cRoom.h"
+#include "cSndSE.h"
+#include "global.h"
+#include "hdd.h"
+#include "include_asm.h"
+#include "libc.h"
+
+#define SOURCE_FILE "D:/muhon/prog/cPlCtrl.cpp"
+
+/* A file that a character needs only together with a skill. */
+struct WEAPON_FILE
+{
+    int id;    /* 0x0: eEmId, -1 = the end */
+    u32 ryuha; /* 0x4 */
+};
+
+/* The file of the skills of a character. */
+struct PLAYER_SKILL_FILE
+{
+    _PLAYER_SKILL skill[21]; /* 0x000 */
+    u8 field_0x444[4];
+}; /* size 0x448 */
+
+/* How a weapon grows, in its file. */
+struct WEAPON_PARAM
+{
+    int attack;      /* 0x00 */
+    int defence;     /* 0x04 */
+    int field_0x08;  /* 0x08 */
+    u8 field_0x0c[4];
+    int attackStep;  /* 0x10: for each level */
+    int defenceStep; /* 0x14 */
+};
+
+/* The first of the files that belong to the 22 characters. */
+enum
+{
+    FILE_PL_PARAM = 0xF67,
+    FILE_PL_CLOTH = 0xF7D,
+    FILE_PL_SKILL = 0xF96,
+    FILE_WEAPON_PARAM = 0x534,
+    PL_KIND_MAX = 22
+};
+
+/* cSndSE::bankLoadRequest: GUESS: not at a certain place */
+enum
+{
+    BANK_ANY_PLACE = 0x7FFFFFFF,
+    BANK_ANY_SIZE = 0x7FFFFFFE
+};
+
+static int moveCount = 0;
+
+static WEAPON_FILE WeaponFileNone[] = {
+    { -1, 0 }
+};
+
+static WEAPON_FILE WeaponFile00[] = {
+    { 0x3C2, 0 },
+    { 0x3C2, 4 },
+    { -1, 0 }
+};
+
+static WEAPON_FILE WeaponFile01[] = {
+    { 0x3CB, 4 },
+    { -1, 0 }
+};
+
+static WEAPON_FILE WeaponFile03[] = {
+    { 0x2A7, 3 },
+    { -1, 0 }
+};
+
+static WEAPON_FILE WeaponFile04[] = {
+    { 0x2B3, 1 },
+    { 0x2B2, 2 },
+    { -1, 0 }
+};
+
+static WEAPON_FILE WeaponFile07[] = {
+    { 0x3C3, 0 },
+    { 0x3C8, 0 },
+    { 0x3C9, 1 },
+    { 0x3C5, 2 },
+    { 0x3BD, 3 },
+    { 0x3C7, 4 },
+    { -1, 0 }
+};
+
+static WEAPON_FILE WeaponFile09[] = {
+    { 0x3C4, 2 },
+    { -1, 0 }
+};
+
+static WEAPON_FILE WeaponFile10[] = {
+    { 0x3D7, 2 },
+    { 0x2FA, 4 },
+    { -1, 0 }
+};
+
+static WEAPON_FILE WeaponFile11[] = {
+    { 0x308, 1 },
+    { 0x3C1, 2 },
+    { 0x307, 4 },
+    { -1, 0 }
+};
+
+static WEAPON_FILE WeaponFile12[] = {
+    { 0x3D3, 4 },
+    { -1, 0 }
+};
+
+static WEAPON_FILE WeaponFile13[] = {
+    { 0x31D, 1 },
+    { 0x3D4, 2 },
+    { -1, 0 }
+};
+
+static WEAPON_FILE WeaponFile14[] = {
+    { 0x3BF, 0 },
+    { 0x3BF, 4 },
+    { -1, 0 }
+};
+
+static WEAPON_FILE WeaponFile15[] = {
+    { 0x3D2, 2 },
+    { 0x339, 5 },
+    { -1, 0 }
+};
+
+/* The files that a skill needs, for each character. */
+static WEAPON_FILE *WeaponFileTbl[] = {
+    WeaponFile00,
+    WeaponFile01,
+    WeaponFileNone,
+    WeaponFile03,
+    WeaponFile04,
+    WeaponFileNone,
+    WeaponFileNone,
+    WeaponFile07,
+    WeaponFileNone,
+    WeaponFile09,
+    WeaponFile10,
+    WeaponFile11,
+    WeaponFile12,
+    WeaponFile13,
+    WeaponFile14,
+    WeaponFile15,
+    WeaponFileNone,
+    WeaponFileNone,
+    WeaponFileNone,
+    WeaponFileNone,
+    WeaponFileNone,
+    WeaponFileNone
+};
+
+cPlCtrl PlCtrl;
+
+cPlCtrl::cPlCtrl()
+{
+    init();
+}
+
+cPlCtrl::~cPlCtrl()
+{
+}
+
+void cPlCtrl::init()
+{
+    pPl = 0;
+}
+
+void cPlCtrl::plaeyr_param_load(cPl *pl)
+{
+    _PLAYER_PARAM *param = (_PLAYER_PARAM *)FileReadAlloc(pl->plKind + FILE_PL_PARAM, cMemory::HEAP_DEFAULT, 0);
+    PLAYER_SKILL_FILE *skill = (PLAYER_SKILL_FILE *)FileReadAlloc(pl->plKind + FILE_PL_SKILL, cMemory::HEAP_DEFAULT, 0);
+
+    if (pl->check_EmPl()) {
+        u32 level = _PLAYER_PARAM::LEVEL_MAX - 1;
+        u8 step = Game.data.player[Game.selectPlayerNo].warNum[Game.mode];
+
+        if (step > 5)
+            step = 5;
+        switch (Game.GetRealDifficulty()) {
+        case 0:
+            level = step;
+            break;
+        case 1:
+            level = 9;
+            break;
+        case 2:
+            level = _PLAYER_PARAM::LEVEL_MAX - 1;
+            break;
+        }
+        pl->setPlParam(level, *param);
+    } else {
+        pl->setPlParam(plLevel, *param);
+    }
+    *(PLAYER_SKILL_FILE *)pl->plSkillWork = *skill;
+    pl->setPlSkill(pl->plSkillWork);
+    Memory.freeHeap(param, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 141);
+    Memory.freeHeap(skill, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 142);
+}
+
+void cPlCtrl::plaeyr_cloth_data_load(cPl *pl)
+{
+    u32 kind = pl->plKind;
+
+    if (kind < PL_KIND_MAX - 1)
+        pl->loadClothData(kind + FILE_PL_CLOTH);
+}
+
+void cPlCtrl::initialize()
+{
+    setPlEquipData();
+
+    cPl *pl = dynamic_cast<cPl *>(EmCtrl.CreateEm((eEmId)Game.playerNo, 0));
+
+    PlCtrl.pPl = pl;
+    pl->plKind = Game.playerNo;
+    pl->wepKind = Game.data.player[Game.selectPlayerNo].wepNo;
+    pl->wepLevel = Game.data.player[Game.selectPlayerNo].wepLevel;
+    PlEm_commonInit(pl);
+    pPl->plCameraLoad();
+    field_0xe8 = 0;
+    expEnemy = 0;
+    prevExpEnemy = 0;
+    addExpEnemyNum = 0;
+    expEvent = 0;
+    prevExpEvent = 0;
+    addExpEventNum = 0;
+}
+
+void cPlCtrl::PlEm_commonInit(cPl *pl)
+{
+    plaeyr_param_load(pl);
+    plaeyr_cloth_data_load(pl);
+    pl->commonInitialize();
+    for (int i = 0; i < 10; i++) {
+        cPlWep *wep = pl->plWep[i];
+
+        if (wep) {
+            wep->Initialize();
+            wep->noAttack = 1;
+        }
+    }
+    pl->setWepParam();
+}
+
+void cPlCtrl::move()
+{
+    int i;
+
+    pPl->umaMaeProc();
+    if (!Flg_ck(Sys.stopFlag, STOP_PLAYER))
+        pPl->Main();
+    else
+        pPl->PauseProcessing();
+    umaRideCk();
+    addExp();
+    if (!Flg_ck(Sys.stopFlag, STOP_PL_DISP) && (pPl->state & cObj::OBJ_SHOW)) {
+        EmCtrl.emArrayPushBack(pPl);
+        if (pPl->uma) {
+            cEmCtrl *ctrl = &EmCtrl;
+            int no = ctrl->umaWorkNum;
+            EM_MOVEING *work;
+
+            ctrl->umaWorkNum++;
+            work = &ctrl->umaWork[no];
+            work->em = (cEnemyHuman *)pPl->uma;
+            work->prev = 0;
+            work->next = 0;
+            EmCtrl.field_0xd6c.add(work);
+            EmCtrl.emArrayPushBack((cObj *)pPl->uma);
+        }
+        moveCount++;
+        pPl->state |= cObj::OBJ_SHOW;
+    }
+    for (i = 0; i < 10; i++) {
+        cObj *wep = pPl->plWep[i];
+
+        if (wep) {
+            if (!Flg_ck(Sys.stopFlag, STOP_PLAYER)) {
+                if (wep->state & cObj::OBJ_SIGNAL)
+                    wep->Main();
+            } else {
+                wep->PauseProcessing();
+            }
+            if ((wep->state & cObj::OBJ_SHOW) && !Flg_ck(Sys.stopFlag, STOP_PL_DISP)) {
+                EmCtrl.emArrayPushBack(wep);
+                wep->state |= cObj::OBJ_SHOW;
+            }
+        }
+    }
+    pPl->umaAtoProc();
+}
+
+void cPlCtrl::release()
+{
+    getItemNum = pPl->nowGetItemNum;
+    getItemRareNum = pPl->nowGetItemRareNum;
+    getExp = pPl->exp;
+    KONum = pPl->emDieCounter;
+    KOBossNum = 0;
+    for (u32 i = 0; i < 10; i++) {
+        cObj *wep = pPl->plWep[i];
+
+        if (wep) {
+            wep->Release();
+            Memory.set_heapKindCheckFlag(1);
+            Memory.freeHeapKindCheck(wep, cMemory::HEAP_6, 0, SOURCE_FILE, 491);
+            Memory.set_heapKindCheckFlag(0);
+            delete wep;
+        }
+    }
+    Memory.freeHeap(pPl->field_0x7f4, cMemory::HEAP_6, 0, SOURCE_FILE, 497);
+    pPl->releaseClothData();
+    pPl->Release();
+    Memory.set_heapKindCheckFlag(1);
+    Memory.freeHeapKindCheck(pPl, cMemory::HEAP_6, 0, SOURCE_FILE, 505);
+    Memory.set_heapKindCheckFlag(0);
+    delete pPl;
+}
+
+/* Loads what the weapons of a character need besides his own files; plId: one of the 22 characters, or EM_ID_PL_TOP + his number. */
+void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
+{
+    u32 ryuha[2] = { ryuha0, ryuha1 };
+
+    switch (plId) {
+    case 0:
+    case EM_ID_PL_TOP:
+        LoadWeapon(plId, ryuha);
+        break;
+    case 1:
+    case EM_ID_PL_TOP + 1:
+        switch (wepNo) {
+        case 0:
+            EmCtrl.EmDataLoad(0x27D);
+            EmCtrl.EmDataLoad(0x27E);
+            EmCtrl.EmDataLoad(0x27F);
+            EmCtrl.EmDataLoad(0x280);
+            break;
+        case 1:
+            EmCtrl.EmDataLoad(0x281);
+            EmCtrl.EmDataLoad(0x282);
+            EmCtrl.EmDataLoad(0x283);
+            EmCtrl.EmDataLoad(0x284);
+            break;
+        case 2:
+            EmCtrl.EmDataLoad(0x285);
+            EmCtrl.EmDataLoad(0x286);
+            EmCtrl.EmDataLoad(0x287);
+            EmCtrl.EmDataLoad(0x288);
+            break;
+        case 3:
+            EmCtrl.EmDataLoad(0x289);
+            EmCtrl.EmDataLoad(0x28A);
+            EmCtrl.EmDataLoad(0x28B);
+            EmCtrl.EmDataLoad(0x28C);
+            break;
+        case 4:
+            EmCtrl.EmDataLoad(0x27D);
+            EmCtrl.EmDataLoad(0x27E);
+            EmCtrl.EmDataLoad(0x28D);
+            EmCtrl.EmDataLoad(0x28E);
+            break;
+        case 5:
+        default:
+            EmCtrl.EmDataLoad(0x290);
+            EmCtrl.EmDataLoad(0x291);
+            EmCtrl.EmDataLoad(0x292);
+            EmCtrl.EmDataLoad(0x293);
+            break;
+        }
+        setTamaLoad((eEmId)0x3D9);
+        setTamaLoad((eEmId)0x3DA);
+        LoadWeapon(plId, ryuha);
+        break;
+    case 2:
+    case EM_ID_PL_TOP + 2:
+        switch (wepNo) {
+        case 0:
+        case 1:
+        case 2:
+            break;
+        case 3:
+            EmCtrl.EmDataLoad(0x29A);
+            EmCtrl.EmDataLoad(0x29B);
+            break;
+        case 4:
+            EmCtrl.EmDataLoad(0x29C);
+            EmCtrl.EmDataLoad(0x29D);
+            break;
+        case 5:
+            EmCtrl.EmDataLoad(0x29E);
+            EmCtrl.EmDataLoad(0x29F);
+            break;
+        }
+        LoadWeapon(plId, ryuha);
+        break;
+    case 3:
+    case EM_ID_PL_TOP + 3:
+        EmCtrl.EmDataLoad(0x2AA);
+        EmCtrl.EmDataLoad(0x2AB);
+        EmCtrl.EmDataLoad(0x2AC);
+        LoadWeapon(plId, ryuha);
+        break;
+    case 4:
+    case EM_ID_PL_TOP + 4:
+        LoadWeapon(plId, ryuha);
+        break;
+    case 5:
+    case EM_ID_PL_TOP + 5:
+        LoadWeapon(plId, ryuha);
+        break;
+    case 6:
+    case EM_ID_PL_TOP + 6:
+        EmCtrl.EmDataLoad(0x2C4);
+        LoadWeapon(plId, ryuha);
+        break;
+    case 7:
+        setTamaLoad((eEmId)0x3C6);
+    case EM_ID_PL_TOP + 7:
+        setTamaLoad((eEmId)0x3CE);
+        if (plId == EM_ID_PL_TOP + 7)
+            EmCtrl.EmDataLoad(0x2D7);
+        LoadWeapon(plId, ryuha);
+        break;
+    case 8:
+    case EM_ID_PL_TOP + 8:
+        setTamaLoad((eEmId)0x3D1);
+        LoadWeapon(plId, ryuha);
+        break;
+    case 9:
+        EmCtrl.EmDataLoad(0x2F0);
+    case EM_ID_PL_TOP + 9:
+        EmCtrl.EmDataLoad(0x2F2);
+        LoadWeapon(plId, ryuha);
+        break;
+    case 10:
+    case EM_ID_PL_TOP + 10:
+        LoadWeapon(plId, ryuha);
+        break;
+    case 11:
+    case 21:
+        EmCtrl.EmDataLoad(0x309);
+        setTamaLoad((eEmId)0x3CF);
+    case EM_ID_PL_TOP + 11:
+    case EM_ID_PL_TOP + 21:
+        LoadWeapon(plId, ryuha);
+        setTamaLoad((eEmId)0x3C0);
+        break;
+    case 12:
+    case EM_ID_PL_TOP + 12:
+        EmCtrl.EmDataLoad(0x311);
+        LoadWeapon(plId, ryuha);
+        break;
+    case 13:
+        EmCtrl.EmDataLoad(0x31E);
+    case EM_ID_PL_TOP + 13:
+        EmCtrl.EmDataLoad(0x31B);
+        LoadWeapon(plId, ryuha);
+        break;
+    case 14:
+    case EM_ID_PL_TOP + 14:
+        EmCtrl.EmDataLoad(0x322);
+        LoadWeapon(plId, ryuha);
+        break;
+    case 15:
+    case EM_ID_PL_TOP + 15:
+        EmCtrl.EmDataLoad(0x338);
+        EmCtrl.EmDataLoad(0x33A);
+        LoadWeapon(plId, ryuha);
+        break;
+    case 16:
+    case EM_ID_PL_TOP + 16:
+        setTamaLoad((eEmId)0x3D8);
+        EmCtrl.EmDataLoad(0x33E);
+        LoadWeapon(plId, ryuha);
+        break;
+    }
+}
+
+/* Loads the files that the two skills need. */
+void cPlCtrl::LoadWeapon(eEmId plId, u32 *ryuha)
+{
+    int isEnemy = 0;
+
+    if (plId < 0 || (plId > PL_KIND_MAX && plId < EM_ID_PL_TOP) || plId > EM_ID_PL_TOP + PL_KIND_MAX)
+        return;
+    if (plId >= EM_ID_PL_TOP) {
+        isEnemy = 1;
+        plId = (eEmId)(plId - EM_ID_PL_TOP);
+    }
+    for (WEAPON_FILE *file = WeaponFileTbl[plId]; file->id != -1; file++) {
+        if (!isEnemy)
+            EmCtrl.EmDataLoad(file->id);
+        for (u16 i = 0; i < 2; i++) {
+            if (ryuha[i] == file->ryuha) {
+                if (!isEnemy) {
+                    if (file->id >= EM_ID_TAMA_TOP && file->id < EM_ID_TAMA_END)
+                        EmCtrl.set_FirstCreate_PlTama((eEmId)file->id);
+                } else {
+                    if (file->id >= EM_ID_TAMA_TOP && file->id < EM_ID_TAMA_END)
+                        setTamaLoad((eEmId)file->id);
+                    else
+                        EmCtrl.EmDataLoad(file->id);
+                }
+            }
+        }
+    }
+}
+
+void cPlCtrl::setTamaLoad(eEmId id)
+{
+    EmCtrl.EmDataLoad(id);
+    EmCtrl.set_FirstCreate_PlTama(id);
+}
+
+VEC *cPlCtrl::getPlPos()
+{
+    return &pPl->pos;
+}
+
+VEC *cPlCtrl::getPlAng()
+{
+    return &pPl->ang;
+}
+
+/* Shows that the player can get on the horse next to him. */
+void cPlCtrl::umaRideCk()
+{
+    u32 kind;
+
+    if (!pPl->uma) {
+        if (EmCtrl.ckPlUma(pPl, &kind)) {
+            if (kind == 1)
+                Game.get_pRoom()->pCockpit->field_0xb9d0.setPop(1);
+            else
+                Game.get_pRoom()->pCockpit->field_0xb9d0.setPop(2);
+        }
+    }
+}
+
+static inline u32 loadBank(u32 fileNo)
+{
+    return SndSE.bankLoadRequest(fileNo, BANK_ANY_PLACE, BANK_ANY_SIZE);
+}
+
+/* Each skill has three files of sounds. */
+static inline u32 loadRyuhaBank(u32 topFileNo, u32 ryuha)
+{
+    return SndSE.bankLoadRequest(topFileNo + ryuha * 3, BANK_ANY_PLACE, BANK_ANY_SIZE);
+}
+
+/* The sounds of the player and of the characters that the computer moves. */
+void cPlCtrl::PlEm_SEDataLoad()
+{
+    u32 coreBank[] = {
+        0x54A, 0x54D, 0x550, 0x553, 0x556, 0x559, 0x55C, 0x55F,
+        0x562, 0x565, 0x568, 0x56B, 0x56E, 0x571, 0x574, 0x577,
+        0x559, 0x559, 0x559, 0x559, 0x559, 0x56B, 0
+    };
+    u32 ryuhaBank[] = {
+        0x57A, 0x589, 0x598, 0x5A7, 0x5B6, 0x5C8, 0x5D4, 0x5E0,
+        0x5EF, 0x601, 0x613, 0x625, 0x637, 0x646, 0x652, 0x661,
+        0x5C8, 0x5C8, 0x5C8, 0x5C8, 0x5C8, 0x5C8, 0
+    };
+    u32 wepBank[][PL_WEAPON_MAX] = {
+        { 0x673, 0x673, 0x673, 0x673, 0x673, 0x673 },
+        { 0x676, 0x676, 0x676, 0x676, 0x676, 0x676 },
+        { 0x679, 0x679, 0x679, 0x679, 0x679, 0x679 },
+        { 0x67C, 0x67C, 0x67C, 0x67C, 0x67C, 0x67C },
+        { 0x67F, 0x67F, 0x67F, 0x67F, 0x67F, 0x67F },
+        { 0x682, 0x682, 0x682, 0x685, 0x682, 0x688 },
+        { 0x68B, 0x68B, 0x68B, 0x68B, 0x68B, 0x68B },
+        { 0x68E, 0x68E, 0x68E, 0x68E, 0x68E, 0x68E },
+        { 0x691, 0x694, 0x697, 0x69A, 0x69D, 0x6A0 },
+        { 0x6A3, 0x6A3, 0x6A3, 0x6A3, 0x6A3, 0x6A3 },
+        { 0x6A6, 0x6A6, 0x6A6, 0x6A6, 0x6A6, 0x6A6 },
+        { 0x6A9, 0x6A9, 0x6A9, 0x6A9, 0x6A9, 0x6A9 },
+        { 0x6AC, 0x6AC, 0x6AC, 0x6AC, 0x6AC, 0x6AC },
+        { 0x6AF, 0x6AF, 0x6AF, 0x6AF, 0x6AF, 0x6AF },
+        { 0x6B2, 0x6B2, 0x6B2, 0x6B2, 0x6B2, 0x6B2 },
+        { 0x6B5, 0x6B5, 0x6B5, 0x6B5, 0x6B5, 0x6B8 },
+        { 0x682, 0x682, 0x682, 0x682, 0x682, 0x682 },
+        { 0x682, 0x682, 0x682, 0x682, 0x682, 0x682 },
+        { 0x682, 0x682, 0x682, 0x682, 0x682, 0x682 },
+        { 0x682, 0x682, 0x682, 0x682, 0x682, 0x682 },
+        { 0x682, 0x682, 0x682, 0x682, 0x682, 0x682 },
+        { 0x6A9, 0x6A9, 0x6A9, 0x6A9, 0x6A9, 0x6A9 },
+        { 0, 0, 0, 0, 0, 0 }
+    };
+    u32 plEmCoreBank[] = {
+        0x6BB, 0x6BE, 0x6C1, 0x6C4, 0x6C7, 0x6CA, 0x6CD, 0x6D0,
+        0x6D3, 0x6D6, 0x6D9, 0x6DC, 0x6DF, 0x6E2, 0x6E5, 0x6E8,
+        0x6EB, 0x6EE, 0x6F1, 0x6F4, 0x6F7, 0x6FA, 0
+    };
+    u16 kind = Game.playerNo;
+    u8 wepNo = Game.data.player[Game.selectPlayerNo].wepNo;
+    int ryuha;
+    u16 num;
+    u16 i;
+
+    plBank.coreBankNo = loadBank(coreBank[kind]);
+    ryuha = Game.get_ryuhaNo(0);
+    if (ryuha != RYUHA_NONE)
+        plBank.ryuhaBankNo[0] = loadRyuhaBank(ryuhaBank[kind], ryuha);
+    ryuha = Game.get_ryuhaNo(1);
+    if (ryuha != RYUHA_NONE)
+        plBank.ryuhaBankNo[1] = loadRyuhaBank(ryuhaBank[kind], ryuha);
+    plBank.wepBankNo = loadBank(wepBank[kind][wepNo]);
+    num = 0;
+    for (i = 0; i < PLEM_MAX; i++) {
+        if (EmCtrl.emPl[i].id != -1) {
+            kind = EmCtrl.emPl[i].plKind;
+            wepNo = EmCtrl.emPl[i].wepKind;
+            plEmBank[num].plKind = kind;
+            plEmBank[num].bankNo = loadBank(plEmCoreBank[kind]);
+            plEmBank[num].wepBankNo = loadBank(wepBank[kind][wepNo]);
+            num++;
+        }
+    }
+}
+
+void cPlCtrl::set_PlEquipSet(u16 no, s16 item, u8 value)
+{
+    no %= EQUIP_MAX;
+    equip[no].no = item;
+    equip[no].value = value;
+}
+
+/* Works out what the three items do; three pieces of one set have an effect of their own. */
+void cPlCtrl::setPlEquipData()
+{
+    u8 set[11];
+    u16 i;
+
+    equipBit[0] = equipBit[1] = 0;
+    for (i = 0; i < 11; i++)
+        set[i] = 0;
+    eqAddItemNum = 0;
+    eqAddItemRareNum = 0;
+    equipHpAdd = 0;
+    equipRecoverAdd = 0;
+    equipAttackAdd = 0;
+    equipDefenceAdd = 0;
+    for (i = 0; i < EQUIP_MAX; i++) {
+        switch (equip[i].no) {
+        case 0:
+            equipHpAdd = get_PlEquipUpData(PLUS_LIFE, equip[i].value);
+            break;
+        case 1:
+            equipRecoverAdd = get_PlEquipUpData(PLUS_RECOVER, equip[i].value);
+            break;
+        case 2:
+            equipAttackAdd = get_PlEquipUpData(PLUS_ATTACK, equip[i].value);
+            break;
+        case 3:
+            equipDefenceAdd = get_PlEquipUpData(PLUS_DEFENCE, equip[i].value);
+            break;
+        case 4:
+            setPlEquipBit(0);
+            break;
+        case 5:
+            setPlEquipBit(51);
+            break;
+        case 6:
+            setPlEquipBit(PL_EQUIP_ANTI_SOLDIER);
+            break;
+        case 7:
+            setPlEquipBit(PL_EQUIP_ANTI_2);
+            break;
+        case 8:
+            setPlEquipBit(PL_EQUIP_ANTI_22);
+            break;
+        case 9:
+            setPlEquipBit(PL_EQUIP_ANTI_6);
+            break;
+        case 10:
+            setPlEquipBit(PL_EQUIP_ANTI_19);
+            break;
+        case 11:
+            setPlEquipBit(PL_EQUIP_ANTI_20);
+            break;
+        case 12:
+            setPlEquipBit(PL_EQUIP_ANTI_24);
+            break;
+        case 13:
+            setPlEquipBit(PL_EQUIP_ANTI_NAME);
+            break;
+        case 14:
+            setPlEquipBit(9);
+            break;
+        case 15:
+            setPlEquipBit(10);
+            break;
+        case 16:
+            set[0] |= 1;
+            break;
+        case 17:
+            set[0] |= 2;
+            break;
+        case 18:
+            set[0] |= 4;
+            break;
+        case 19:
+            setPlEquipBit(12);
+            break;
+        case 20:
+            setPlEquipBit(13);
+            break;
+        case 21:
+            setPlEquipBit(14);
+            break;
+        case 22:
+            setPlEquipBit(15);
+            break;
+        case 23:
+            setPlEquipBit(16);
+            break;
+        case 24:
+            setPlEquipBit(17);
+            break;
+        case 25:
+            set[1] |= 1;
+            break;
+        case 26:
+            set[1] |= 2;
+            break;
+        case 27:
+            set[1] |= 4;
+            break;
+        case 28:
+            set[2] |= 1;
+            break;
+        case 29:
+            set[2] |= 2;
+            break;
+        case 30:
+            set[2] |= 4;
+            break;
+        case 31:
+            setPlEquipBit(19);
+            break;
+        case 32:
+            setPlEquipBit(20);
+            break;
+        case 33:
+            setPlEquipBit(PL_EQUIP_COMBO_FRIEND);
+            break;
+        case 34:
+            setPlEquipBit(22);
+            break;
+        case 35:
+            setPlEquipBit(PL_EQUIP_BLOW_AWAY);
+            break;
+        case 36:
+            setPlEquipBit(24);
+            break;
+        case 37:
+            setPlEquipBit(25);
+            break;
+        case 38:
+            setPlEquipBit(26);
+            break;
+        case 39:
+            setPlEquipBit(27);
+            break;
+        case 40:
+            setPlEquipBit(28);
+            break;
+        case 41:
+            setPlEquipBit(29);
+            break;
+        case 42:
+        case 43:
+        case 44:
+            break;
+        case 45:
+            eqAddItemRareNum += 1;
+            break;
+        case 46:
+            setPlEquipBit(PL_EQUIP_OWN_BGM);
+            break;
+        case 47:
+            setPlEquipBit(33);
+            break;
+        case 48:
+            set[3] |= 1;
+            break;
+        case 49:
+            set[3] |= 2;
+            break;
+        case 50:
+            set[3] |= 4;
+            break;
+        case 51:
+            set[4] |= 1;
+            break;
+        case 52:
+            set[4] |= 2;
+            break;
+        case 53:
+            set[4] |= 4;
+            break;
+        case 54:
+            set[5] |= 1;
+            break;
+        case 55:
+            set[5] |= 2;
+            break;
+        case 56:
+            set[5] |= 4;
+            break;
+        case 57:
+            set[6] |= 1;
+            break;
+        case 58:
+            set[6] |= 2;
+            break;
+        case 59:
+            set[6] |= 4;
+            break;
+        case 60:
+            set[7] |= 1;
+            break;
+        case 61:
+            set[7] |= 2;
+            break;
+        case 62:
+            set[7] |= 4;
+            break;
+        case 63:
+            set[8] |= 1;
+            break;
+        case 64:
+            set[8] |= 2;
+            break;
+        case 65:
+            set[8] |= 4;
+            break;
+        case 66:
+            setPlEquipBit(40);
+            break;
+        case 67:
+            set[9] |= 1;
+            break;
+        case 68:
+            set[9] |= 2;
+            break;
+        case 69:
+            set[9] |= 4;
+            break;
+        case 70:
+            set[10] |= 1;
+            break;
+        case 71:
+            set[10] |= 2;
+            break;
+        case 72:
+            set[10] |= 4;
+            break;
+        case 73:
+            setPlEquipBit(43);
+            break;
+        case 74:
+            setPlEquipBit(48);
+            break;
+        case 75:
+            setPlEquipBit(PL_EQUIP_TIME_LIMIT);
+            break;
+        case 76:
+            setPlEquipBit(PL_EQUIP_GUARD_BREAK);
+            break;
+        case 77:
+            setPlEquipBit(45);
+            break;
+        case 78:
+            setPlEquipBit(46);
+            break;
+        case 79:
+            setPlEquipBit(PL_EQUIP_START_MSG);
+            break;
+        default:
+            equip[i].no = -1;
+            break;
+        }
+    }
+    for (i = 0; i < 11; i++) {
+        if ((set[i] & 7) == 7) {
+            switch (i) {
+            case 0:
+                setPlEquipBit(11);
+                break;
+            case 1:
+                setPlEquipBit(50);
+                break;
+            case 2:
+                setPlEquipBit(52);
+                break;
+            case 3:
+                setPlEquipBit(34);
+                break;
+            case 4:
+                setPlEquipBit(35);
+                break;
+            case 5:
+                setPlEquipBit(36);
+                break;
+            case 6:
+                setPlEquipBit(37);
+                eqAddItemRareNum += 3;
+                break;
+            case 7:
+                setPlEquipBit(38);
+                break;
+            case 8:
+                setPlEquipBit(39);
+                eqAddItemNum += 5;
+                break;
+            case 9:
+                setPlEquipBit(41);
+                break;
+            case 10:
+                setPlEquipBit(42);
+                eqAddItemRareNum += 5;
+                break;
+            }
+        }
+    }
+}
+
+int cPlCtrl::ckPlEquipBit(u32 no)
+{
+    if (equipBit[no >> 5] & (1 << (no & 31)))
+        return 1;
+    return 0;
+}
+
+void cPlCtrl::setPlEquipBit(u32 no)
+{
+    equipBit[no >> 5] |= 1 << (no & 31);
+}
+
+void cPlCtrl::clrPlEquipBit(u32 no)
+{
+    equipBit[no >> 5] &= ~(1 << (no & 31));
+}
+
+int cPlCtrl::get_PlEquipUpData(s8 kind, u8 no)
+{
+    int plus = 0;
+
+    switch (kind) {
+    case PLUS_LIFE:
+        plus = no * 100;
+        break;
+    case PLUS_ATTACK:
+        plus = no * 5;
+        break;
+    case PLUS_DEFENCE:
+        plus = no * 5;
+        break;
+    case PLUS_RECOVER:
+        plus = no;
+        break;
+    }
+    return plus;
+}
+
+int cPlCtrl::ck_PlMoribund()
+{
+    return pPl->ck_Moribund();
+}
+
+void cPlCtrl::set_plBaseData_ID(u8 id, int *attr, PL_LEVEL_DATA *data)
+{
+    _PLAYER_PARAM *param = (_PLAYER_PARAM *)FileReadAlloc(id + FILE_PL_PARAM, cMemory::HEAP_DEFAULT, 0);
+    int attack = param->atkPower;
+    int defence = param->defPower;
+
+    for (u16 i = 0; i < _PLAYER_PARAM::LEVEL_MAX; i++) {
+        data[i].param.attack = attack;
+        data[i].param.defence = defence;
+        data[i].param.life = param->level[i].hp;
+        data[i].comboStockMax = param->level[i].comboStockMax;
+        data[i].field_0x10 = param->level[i].field_0x0c;
+        data[i].field_0x14 = param->level[i].field_0x08;
+    }
+    *attr = param->attr;
+    Memory.freeHeap(param, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1603);
+}
+
+void cPlCtrl::set_wepBaseData_ID(u8 id, WEAPON_LEVEL_DATA *data)
+{
+    WEAPON_PARAM *param = (WEAPON_PARAM *)FileReadAlloc(id + FILE_WEAPON_PARAM, cMemory::HEAP_DEFAULT, 0);
+
+    for (u16 i = 0; i < PL_WEAPON_MAX; i++) {
+        data[i].attack = (int)get_weplevelAtk(param[i].attack, data[i].level, param[i].attackStep);
+        data[i].defence = (int)get_weplevelAtk(param[i].defence, data[i].level, param[i].defenceStep);
+        data[i].field_0x0c = param[i].field_0x08;
+    }
+    Memory.freeHeap(param, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1634);
+}
+
+f32 cPlCtrl::get_weplevelAtk(int base, int level, int step)
+{
+    return base + level * step;
+}
+
+INCLUDE_ASM(addExpEnemy__7cPlCtrli);
+
+int cPlCtrl::getExpEnemy(int exp)
+{
+    int all = exp + pPl->eqAddExp;
+
+    return all * EmCtrl.getExpRate();
+}
+
+INCLUDE_ASM(addExpEvent__7cPlCtrli);
+
+void cPlCtrl::addExp()
+{
+    prevExpEnemy = expEnemy;
+    expEnemy += addExpEnemyNum;
+    if (expEnemy >= EXP_MAX)
+        expEnemy = EXP_MAX;
+    addExpEnemyNum = 0;
+    prevExpEvent = expEvent;
+    expEvent += addExpEventNum;
+    if (expEvent >= EXP_MAX)
+        expEvent = EXP_MAX;
+    addExpEventNum = 0;
+}
+
+/* What the three items cost or bring. */
+void cPlCtrl::calcEqExp()
+{
+    int price[80] = {
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 500, 1000, 3000, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 3000, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    };
+
+    if (ck_ck3_exp())
+        return;
+    for (u16 i = 0; i < EQUIP_MAX; i++) {
+        switch (equip[i].no) {
+        case 42:
+        case 43:
+        case 44:
+            equip[i].price = price[equip[i].no];
+            equip[i].priceFlag = 1;
+            break;
+        case 66:
+            if (EmCtrl.bossDieNum >= 10) {
+                equip[i].price = price[66];
+                equip[i].priceFlag = 1;
+            } else {
+                equip[i].price = 0;
+                equip[i].priceFlag = 0;
+            }
+            break;
+        case 75:
+            if (Game.field_0x7138[2] == 16) {
+                equip[i].price = 0;
+                equip[i].priceFlag = -1;
+            } else {
+                equip[i].price = price[75];
+                equip[i].priceFlag = -1;
+                eqAddItemRareNum += 3;
+            }
+            break;
+        default:
+            equip[i].price = price[equip[i].no];
+            equip[i].priceFlag = -1;
+            break;
+        }
+    }
+}
+
+/* Is there an effect of three pieces that brings experience by itself? */
+int cPlCtrl::ck_ck3_exp()
+{
+    struct
+    {
+        int bit; /* PL_EQUIP */
+        int price;
+    } tbl[] = {
+        { 41, 30000 }
+    };
+
+    for (u16 i = 0; i < 1; i++) {
+        if (PlCtrl.ckPlEquipBit(tbl[i].bit)) {
+            for (u16 j = 0; j < EQUIP_MAX; j++) {
+                if (j == 1)
+                    equip[1].price = tbl[i].price;
+                else
+                    equip[j].price = 0;
+                equip[j].priceFlag = 1;
+            }
+            return 1;
+        }
+    }
+    return 0;
+}

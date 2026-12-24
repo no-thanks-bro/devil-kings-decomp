@@ -286,7 +286,7 @@ public:
     u32 actGroupNum;                     /* 0xCEC */
     EM_PL_WORK emPl[EM_PL_MAX];          /* 0xCF0 */
     int searchTurn;                      /* 0xD68: 0 to 7: whose turn it is to look for a target */
-    cListCtrl<EM_MOVEING> field_0xd6c;   /* 0xD6C: nothing is put in */
+    cListCtrl<EM_MOVEING> field_0xd6c;   /* 0xD6C: the horse that the player sits on */
     int attackWait;                      /* 0xD7C: GUESS: frames until the next enemy may attack */
     u32 basaraUpNum;                     /* 0xD80: how many enemies that are drawn get stronger (cEnemyHuman::basaraUpKeizokuTime) */
     u32 comboRank;                       /* 0xD84: the combo of the player: 1 = 100 blows, 2 = 200 ... 4 */
@@ -300,7 +300,7 @@ public:
     int field_0xda4;                     /* 0xDA4 */
     int field_0xda8;                     /* 0xDA8 ? */
     int tekiBossNum;                     /* 0xDAC: units of the enemy whose leader has a name */
-    int bossDieNum;                      /* 0xDB0: how many leaders of the enemies are beaten */
+    u32 bossDieNum;                      /* 0xDB0: how many leaders of the enemies are beaten */
     u32 battleNumMax;                    /* 0xDB4: so many enemies attack at once */
     int attackInterval;                  /* 0xDB8: GUESS: frames between two attacks */
     u32 comboItemNum;                    /* 0xDBC: how often there was an item for 400 blows */
@@ -358,8 +358,8 @@ public:
     EM_MOVEING moveWork[MOVE_MAX];       /* 0x12EC */
     u32 moveWorkNum;                     /* 0x15B0 */
     cListCtrl<EM_MOVEING> moveList;      /* 0x15B4: the same in the order of emCamSort() */
-    u8 field_0x15c4[0x258];              /* 0x15C4 */
-    int field_0x181c;                    /* 0x181C */
+    EM_MOVEING umaWork[50];              /* 0x15C4: for field_0xd6c */
+    int umaWorkNum;                      /* 0x181C */
     /* 0x1820: virtual table */
     /* size 0x1824 or more */
 };

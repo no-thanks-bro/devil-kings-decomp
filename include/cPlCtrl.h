@@ -32,18 +32,51 @@ enum PL_EQUIP
     PL_EQUIP_GUARD_BREAK = 49 /* GUESS: the third blow at a guard breaks it */
 };
 
+/* The banks of sounds of a character that the computer moves. */
 struct _PLEM_BANK_DATA
 {
-    u8 field_0x00[0x8]; /* 0x000 */
-    int field_0x08;     /* 0x008 ? */
-    u8 field_0x0c[0x4]; /* 0x00C */
-    /* size 0x10 or more */
+    int plKind;    /* 0x0 */
+    u32 bankNo;    /* 0x4 */
+    u32 wepBankNo; /* 0x8 */
+};
+
+/* The banks of sounds of the player (GUESS: the name of the type). */
+struct _PL_BANK_DATA
+{
+    u32 coreBankNo;     /* 0x0 */
+    u32 ryuhaBankNo[2]; /* 0x4: of his skills */
+    u32 wepBankNo;      /* 0xC */
+};
+
+/* An item that the player wears. */
+struct PL_EQUIP_WORK
+{
+    s16 no;       /* 0x0: PL_EQUIP_ITEM, -1 = none */
+    u8 value;     /* 0x2: how much it adds */
+    s8 priceFlag; /* 0x3: GUESS: 1 = price is a reward for it, -1 = it is what the item costs, 0 = nothing */
+    int price;    /* 0x4: GUESS: in experience */
 };
 
 /* The player of this battle, with weapon, items and experience. */
 class cPlCtrl
 {
 public:
+    enum
+    {
+        EQUIP_MAX = 3,
+        PLEM_MAX = 10,
+        EXP_MAX = 999999
+    };
+
+    /* What get_PlEquipUpData() works out. */
+    enum PLUS_KIND
+    {
+        PLUS_LIFE = 0,
+        PLUS_ATTACK = 1,
+        PLUS_DEFENCE = 2,
+        PLUS_RECOVER = 3
+    };
+
     cPlCtrl();
     virtual ~cPlCtrl();
     void init();
@@ -54,10 +87,10 @@ public:
     void move();
     void release();
     void loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo);
-    void LoadWeapon(eEmId, u32 *);
+    void LoadWeapon(eEmId plId, u32 *ryuha);
     void setTamaLoad(eEmId);
-    int getPlPos();
-    int getPlAng();
+    VEC *getPlPos();
+    VEC *getPlAng();
     void umaRideCk();
     void PlEm_SEDataLoad();
     void set_PlEquipSet(u16, s16, u8);
@@ -79,74 +112,68 @@ public:
     int ck_ck3_exp();
     void set_pPl(cPl *a) { pPl = a; }
     cPl *get_pPl() { return pPl; }
-    inline cPlCtrl *get_PlBankNo(); /* inline, not written yet */
-    inline int get_PlEmBankNo(_PLEM_BANK_DATA *, u32); /* inline, not written yet */
-    inline cPlCtrl *get_PlEquipWork(u16); /* inline, not written yet */
+    _PL_BANK_DATA get_PlBankNo() { return plBank; }
+    int get_PlEmBankNo(_PLEM_BANK_DATA *bank, u32 plKind)
+    {
+        for (u16 i = 0; i < 4; i++) {
+            if (plEmBank[i].plKind == plKind) {
+                *bank = plEmBank[i];
+                return 1;
+            }
+        }
+        return 0;
+    }
+    PL_EQUIP_WORK *get_PlEquipWork(u16 no) { return &equip[no % EQUIP_MAX]; }
     int get_GetItemNum() { return getItemNum; }
     int get_GetItemRareNum() { return getItemRareNum; }
     int get_EqAddItemNum() { return eqAddItemNum; }
     int get_EqAddItemRareNum() { return eqAddItemRareNum; }
     int get_allGetItemNum() { return getItemNum + eqAddItemNum; }
     int get_allGetItemRareNum() { return getItemRareNum + eqAddItemRareNum; }
-    int get_Exp() { return field_0xc4 + field_0xb0; }
+    int get_Exp() { return getExp + eqAddExp; }
     int get_KONum() { return KONum; }
     int get_KOBossNum() { return KOBossNum; }
     int get_ExpEnemy() { return expEnemy; }
-    int get_PrevExpEnemy() { return field_0xd4; }
+    int get_PrevExpEnemy() { return prevExpEnemy; }
     int get_ExpEvent() { return expEvent; }
-    int get_PrevExpEvent() { return field_0xe0; }
+    int get_PrevExpEvent() { return prevExpEvent; }
     int get_SpecialFlag() { return specialMission; }
     void set_SpecialFlag(u32 specialFlag) { specialMission = specialFlag; }
     void set_PlLevel(u32 a) { plLevel = a; }
     u32 get_PlLevel() { return plLevel; }
     int get_EquipHpAdd() { return equipHpAdd; }
     int get_EquipRecoverAdd() { return equipRecoverAdd; }
-    inline int get_EquipAttackAdd(); /* inline, not written yet */
-    inline int get_EquipDefenceAdd(); /* inline, not written yet */
+    int get_EquipAttackAdd() { return equipAttackAdd; }
+    int get_EquipDefenceAdd() { return equipDefenceAdd; }
 
-    int field_0x00;       /* 0x000 ? */
-    int field_0x04;       /* 0x004 ? */
-    int field_0x08;       /* 0x008 ? */
-    int field_0x0c;       /* 0x00C ? */
-    int field_0x10;       /* 0x010 */
-    u8 field_0x14[0x4];   /* 0x014 */
-    int field_0x18;       /* 0x018 */
-    u8 field_0x1c[0x6C];  /* 0x01C */
-    s16 field_0x88;       /* 0x088 */
-    u8 field_0x8a;        /* 0x08A */
-    u8 field_0x8b;        /* 0x08B */
-    int field_0x8c;       /* 0x08C ? */
-    u16 field_0x90;       /* 0x090 ? */
-    u8 field_0x92;        /* 0x092 ? */
-    u8 field_0x93;        /* 0x093 ? */
-    int field_0x94;       /* 0x094 ? */
-    u8 field_0x98[0x8];   /* 0x098 */
-    int field_0xa0;       /* 0x0A0 */
-    int field_0xa4;       /* 0x0A4 ? */
+    _PL_BANK_DATA plBank;                 /* 0x000 */
+    _PLEM_BANK_DATA plEmBank[PLEM_MAX];   /* 0x010 */
+    PL_EQUIP_WORK equip[EQUIP_MAX];       /* 0x088 */
+    u32 equipBit[2];      /* 0x0A0: PL_EQUIP */
     int eqAddItemNum;     /* 0x0A8 */
     int eqAddItemRareNum; /* 0x0AC */
-    int field_0xb0;       /* 0x0B0 ? */
+    int eqAddExp;         /* 0x0B0: GUESS */
     u32 plLevel;          /* 0x0B4 */
     int specialMission;   /* 0x0B8 */
     int getItemNum;       /* 0x0BC */
     int getItemRareNum;   /* 0x0C0 */
-    int field_0xc4;       /* 0x0C4 */
+    int getExp;           /* 0x0C4 */
     int KONum;            /* 0x0C8 */
     int KOBossNum;        /* 0x0CC */
-    int expEnemy;         /* 0x0D0 */
-    int field_0xd4;       /* 0x0D4 */
-    int field_0xd8;       /* 0x0D8 */
-    int expEvent;         /* 0x0DC */
-    int field_0xe0;       /* 0x0E0 */
-    int field_0xe4;       /* 0x0E4 */
-    int field_0xe8;       /* 0x0E8 ? */
+    int expEnemy;         /* 0x0D0: experience from enemies */
+    int prevExpEnemy;     /* 0x0D4: the same in the last frame */
+    int addExpEnemyNum;   /* 0x0D8: what this frame adds */
+    int expEvent;         /* 0x0DC: experience from events */
+    int prevExpEvent;     /* 0x0E0 */
+    int addExpEventNum;   /* 0x0E4 */
+    int field_0xe8;       /* 0x0E8: only cleared */
     int equipHpAdd;       /* 0x0EC */
     int equipRecoverAdd;  /* 0x0F0 */
-    f32 equipAttackAdd;   /* 0x0F4 ? */
-    f32 equipDefenceAdd;  /* 0x0F8 ? */
+    int equipAttackAdd;   /* 0x0F4 */
+    int equipDefenceAdd;  /* 0x0F8 */
     cPl *pPl;             /* 0x0FC */
     /* 0x100: virtual table */
-    /* size 0x104 or more */
+    /* size 0x104 */
 };
 
 extern cPlCtrl PlCtrl;

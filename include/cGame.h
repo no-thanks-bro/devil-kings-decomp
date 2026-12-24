@@ -39,16 +39,19 @@ struct PL_PARAM
 
 struct PL_LEVEL_DATA
 {
-    PL_PARAM param; /* 0x00 */
-    u8 field_0x0c[0xC];
+    PL_PARAM param;    /* 0x00 */
+    int comboStockMax; /* 0x0C */
+    int field_0x10;
+    int field_0x14;
 };
 
 struct WEAPON_LEVEL_DATA
 {
-    int field_0x00;
+    int level;   /* 0x00 */
     int attack;  /* 0x04 */
     int defence; /* 0x08 */
-    u8 field_0x0c[8];
+    int field_0x0c;
+    u8 field_0x10[4];
 };
 
 enum

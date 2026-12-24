@@ -167,9 +167,10 @@ struct _PLAYER_PARAM
     };
     struct LEVEL
     {
-        int hp;            /* 0x00 */
-        int comboStockMax; /* 0x04: cPl::maxSuperComboGaugeStock */
-        u8 field_0x08[0x8];
+        int hp;             /* 0x00 */
+        int comboStockMax;  /* 0x04: cPl::maxSuperComboGaugeStock */
+        int field_0x08;
+        int field_0x0c;
     };
 
     LEVEL level[LEVEL_MAX]; /* 0x000 */
