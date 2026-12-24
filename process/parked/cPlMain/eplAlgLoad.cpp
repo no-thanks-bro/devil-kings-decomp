@@ -1,9 +1,14 @@
-/* cPl::eplAlgLoad(), 90.4%: the same instructions, $v0 and $v1 exchanged in the head of the second to fourth list.
-   The game: lw $v1, 0($a2) (the number of rows) and addu $v0 (the address of kaihiTbl[i]); both are local, refs 4, length 5, so the one
-   with the lower number goes first, and ours makes the number of rows first. In the first list it is right.
+/* cPl::eplAlgLoad(), 90.4%: the same instructions, $v0 and $v1 exchanged in the head of the second to fourth list. The last open function of the file; its data is done.
+   The game: lw $v1, 0($a2) (the number of rows) and addu $v0 (the address of kaihiTbl[i]). Both live in one block, refs 4, length 5, exactly equal, so the one born
+   first (the number) gets $v0. In the first list i * 4 is made in the same block, has 6 refs and takes $v0: there it is right.
+   Needed: 6 refs for the address, or a life one instruction shorter than that of the number (an instruction between lw and addu that vanishes later).
+   A third local value does not turn it (the sorting of three was gone through by hand).
    Needed as they are: the inline function with `file` by reference (the copy of it in front of each loop), a variable of its own for each number.
-   Excluded: other places of p++, j = 0 and * 8, references or pointers to the list, the whole list as an inline function.
-   Next: a form that makes the address of the list before it reads the number, or lets it live one instruction less. */
+   Excluded: other places of p++, j = 0 and * 8 (also in the test of the loop), references or pointers to the list, the whole list as an inline function, a struct { rowNum, row[] } over the file,
+   a pointer of its own for each list (one daddu more), a setter for the list, the four lists as one array [4][2] (35%).
+   `do { } while (0)` around the store of the list gives the right registers, but the order of the whole function goes (58%). tools/gcse.py: the kept addresses are in the game's order, nothing to gain.
+   permute.py, 6 minutes, 3,289 versions: nothing better.
+   Next: what uses the address of the list a second time and vanishes in combine. */
 static inline void addAddress(u32 &adr, u32 *&file) { adr += (u32)file; }
 
 void cPl::eplAlgLoad()
