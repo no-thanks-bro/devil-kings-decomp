@@ -1,0 +1,340 @@
+Not landed: it needs a decision. The three modules of config/not_rebuilt.txt go to build/out/ and tools/check_files.py compares them part by part.
+The task allowed one moved entry among a module's OWN relocations and wanted the imported ones equal. Only r00a is like that; in cPl15 and cEPl15 the
+moved entry is an IMPORTED one (their own relocations are identical). So the rule as given fails for these two, and this patch allows exactly one moved
+entry in either list, both sets equal, all else byte by byte. Self-test with it: 645 checks, 0 failed.
+To land it: git apply process/parked/check_files/one_moved.patch, delete this file, ALLOW_PROTECTED=1 tools/land.sh "...".
+
+diff --git a/config/not_rebuilt.txt b/config/not_rebuilt.txt
+index 64b0f61..b9b4c0e 100644
+--- a/config/not_rebuilt.txt
++++ b/config/not_rebuilt.txt
+@@ -1,6 +1,6 @@
+-# Files of config/checksums.sha1 that the build does not produce yet (shell patterns).
+-# tools/check_files.py names them at every check. A file that is rebuilt must leave this list,
+-# and a listed file is never counted as correct.
++# Modules that the build produces with one relocation in another place of the order; all else is equal.
++# tools/check_files.py proves exactly that at every check and names them. A module that becomes identical must
++# leave this list, and a listed one is never counted as identical.
+ modules/cEPl15.rel
+ modules/cPl15.rel
+ modules/r00a.rel
+diff --git a/tools/check_files.py b/tools/check_files.py
+index 12647f9..b70684e 100644
+--- a/tools/check_files.py
++++ b/tools/check_files.py
+@@ -3,15 +3,19 @@
+ 
+     tools/dk.sh python3 tools/check_files.py
+ 
+-A file must have the game's hash. One that is missing is an error too, unless config/not_rebuilt.txt
+-lists it: then it is reported as not rebuilt. For a wrong file the first different places are shown
+-with their unit and symbol. Last line: "files: 35 of 81 identical, 46 NOT REBUILT YET (modules/*.rel)".
++A file must have the game's hash; a missing one is an error. For a wrong file the first different places are
++shown with their unit and symbol.
++The modules in config/not_rebuilt.txt are compared part by part instead: header (but for the size of the file, which
++follows from the relocations), image, names and symbols must be equal, byte by byte, and so must the set of the
++relocations. Exactly one relocation, an imported or an own one, stands in another place of the order. Anything else is
++an error, and they are never counted as identical.
++Last line: "files: 78 of 81 identical, 3 with one relocation entry in another place (modules/r00a.rel ...)".
+ Exit 0 only when nothing is wrong.
+ """
+ import bisect
+-import fnmatch
+ import hashlib
+ import os
++import struct
+ import sys
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+@@ -75,6 +79,64 @@ def show_module(name, diff, new, old):
+         print('    (the image is right: a relocation or a symbol differs)')
+ 
+ 
++def own_relocations(d, at):
++    """The entries [(address, type)] from `at` to the end of the file, which must be written as mkrel.py does it."""
++    import image
++    import mkrel
++    try:
++        rel, end = image.decode_local(d, at)
++    except (IndexError, struct.error):
++        return None
++    kind = {v: k for k, v in mkrel.STEP_TYPE.items()}
++    return rel if end == len(d) and mkrel.steps([(a, kind[t], 0) for a, t in rel]) == d[at:] else None
++
++
++def moved(new, old):
++    """The one entry that stands in another place: (entry, its index in new, its index in old), or None."""
++    if len(new) != len(old) or new == old:
++        return None
++    diff = [i for i, (x, y) in enumerate(zip(new, old)) if x != y]
++    a, b = diff[0], diff[-1]
++    if new[a] == old[b] and new[a + 1:b + 1] == old[a:b]:
++        return new[a], a, b
++    if new[b] == old[a] and new[a:b] == old[a + 1:b + 1]:
++        return new[b], b, a
++    return None
++
++
++def one_moved(new, old):
++    """Compare two modules part by part. -> (what is wrong or None, the entry that stands in another place)"""
++    def imported(d):
++        return [struct.unpack_from('<3I', d, a) for a in range(w[1], w[3], 12)]
++    if len(new) < 0x80 or new[:4] != old[:4]:
++        return 'the header differs', None
++    w = struct.unpack_from('<15I', old)
++    end, = struct.unpack_from('<I', old, w[3])              # behind the last variable: the names of the symbols
++    size = slice(44, 48)                                    # the size of the file
++    for name, a, b in (('header', 0, 0x80), ('image', 0x80, end), ('names', end, w[1]),
++                       ('symbols', w[3], w[13])):
++        x, y = bytearray(new[a:b]), bytearray(old[a:b])
++        if not a:
++            if struct.unpack('<I', x[size])[0] != len(new):
++                return 'the size in the header is not the size of the file', None
++            x[size] = y[size]
++        if x != y:
++            i = next((i for i, (p, q) in enumerate(zip(x, y)) if p != q), min(len(x), len(y)))
++            return 'the %s differ%s, first at 0x%x' % (name, '' if name[-1] == 's' else 's', a + i), None
++    n, o = own_relocations(new, w[13]), own_relocations(old, w[13])
++    if n is None or o is None:
++        return 'its own relocations cannot be read', None
++    found = []
++    for what, x, y in (('imported', imported(new), imported(old)), ('own', n, o)):
++        if sorted(x) != sorted(y):
++            return 'the %s relocations are not the same ones: %s' % (what, ' '.join('0x%x' % r[0] for r in sorted(set(x) ^ set(y))[:8])), None
++        if x != y:
++            found.append((what, moved(x, y)))
++    if len(found) != 1 or not found[0][1]:
++        return 'more than one relocation stands in another place', None
++    return None, (found[0][0], *found[0][1])
++
++
+ def main():
+     if len(sys.argv) > 1:
+         print(__doc__)
+@@ -83,36 +145,45 @@ def main():
+         want = [line.split() for line in f if line.strip()]
+     with open(os.path.join(ROOT, 'config', 'not_rebuilt.txt')) as f:
+         todo = [x.strip() for x in f if x.strip() and not x.startswith('#')]
+-    good, wrong, open_ = 0, 0, []
++    good, wrong, apart = 0, 0, []
+     for sha, name in want:
+-        p, pat = os.path.join(OUT, name), next((t for t in todo if fnmatch.fnmatch(name, t)), None)
++        p = os.path.join(OUT, name)
+         if not os.path.exists(p):
+-            if pat:
+-                open_.append(pat)
+-            else:
+-                wrong += 1
+-                print('MISSING ' + name)
++            wrong += 1
++            print('MISSING ' + name)
+             continue
+         with open(p, 'rb') as f:
+-            same = hashlib.sha1(f.read()).hexdigest() == sha
+-        if pat:
++            new = f.read()
++        same = hashlib.sha1(new).hexdigest() == sha
++        if same and name in todo:
+             wrong += 1
+-            print('config/not_rebuilt.txt: %s is rebuilt now, take it out' % name)
++            print('config/not_rebuilt.txt: %s is identical now, take it out' % name)
+         elif same:
+             good += 1
++        elif name in todo and name.startswith('modules/'):
++            with open(os.path.join(ROOT, 'disc', name), 'rb') as f:
++                old = f.read()
++            why, m = one_moved(new, old) if hashlib.sha1(old).hexdigest() == sha else ('disc/%s is not the file of the game' % name, None)
++            if why:
++                wrong += 1
++                print('WRONG %s: %s' % (name, why))
++                show(name)
++            else:
++                apart.append(name)
++                print('%s: the %s relocation at 0x%x is entry %d, in the game entry %d; all else is equal' % (name, m[0], m[1][0], m[2], m[3]))
+         else:
+             wrong += 1
+             print('WRONG ' + name)
+             show(name)
+     for t in todo:
+-        if t not in open_:
++        if t not in [name for _, name in want]:
+             wrong += 1
+-            print('config/not_rebuilt.txt: "%s" names no missing file, take it out' % t)
+-    if good + wrong + len(open_) < len(want):
++            print('config/not_rebuilt.txt: "%s" is not a file of config/checksums.sha1' % t)
++    if good + wrong + len(apart) < len(want):
+         wrong += 1
+     print('files: %d of %d identical%s%s' % (
+         good, len(want), ', %d WRONG' % wrong if wrong else '',
+-        ', %d NOT REBUILT YET (%s)' % (len(open_), ' '.join(sorted(set(open_)))) if open_ else ''))
++        ', %d with one relocation entry in another place (%s)' % (len(apart), ' '.join(apart)) if apart else ''))
+     return 1 if wrong else 0
+ 
+ 
+diff --git a/tools/modbuild.py b/tools/modbuild.py
+index e352e1a..95dae83 100644
+--- a/tools/modbuild.py
++++ b/tools/modbuild.py
+@@ -79,12 +79,6 @@ def tables(_memo={}):
+     return _memo
+ 
+ 
+-def not_rebuilt():
+-    """The modules in config/not_rebuilt.txt: their files are still wrong, so the build does not deliver them."""
+-    with open(os.path.join(ROOT, 'config', 'not_rebuilt.txt'), encoding='utf-8') as f:
+-        return {x.strip()[8:-4] for x in f if x.startswith('modules/')}
+-
+-
+ def places(rows, end):
+     out = [(r['unit'], {}) for r in rows]
+     for s in reversed(SECTIONS):
+@@ -198,9 +192,6 @@ def ninja(write, manifest):
+                      m, ' '.join(['asm/modules/%s/names.ld' % m] + scripts), m, m))
+         n.append('build build/modules/%s.rel: mkrel build/modules/%s.elf asm/modules/%s/symbols.txt build/modules/%s.units | '
+                  'tools/mkrel.py tools/image.py' % (m, m, m, m))
+-        if m in not_rebuilt():                  # built and linked like the others, but not delivered
+-            n.append('default build/modules/%s.rel' % m)
+-            continue
+         n.append('build build/out/modules/%s.rel: install build/modules/%s.rel' % (m, m))
+         n.append('default build/out/modules/%s.rel' % m)
+     for how, (i, m) in at.items():
+diff --git a/tools/selftest.py b/tools/selftest.py
+index 844170c..efd0171 100644
+--- a/tools/selftest.py
++++ b/tools/selftest.py
+@@ -14,6 +14,7 @@ import json
+ import os
+ import re
+ import shutil
++import struct
+ import subprocess
+ import sys
+ import time
+@@ -559,6 +560,102 @@ def build():
+     sh("ninja")
+     e, o = sh("python3", "tools/check_files.py")
+     check("build: a missing output is made again", e == 0, o)
++    one_moved_entry(root, sh)
++
++
++def one_moved_entry(root, sh):
++    """check_files.py with a module of config/not_rebuilt.txt: one relocation stands in another place. Nothing more may differ."""
++    with open(os.path.join(root, "config/not_rebuilt.txt")) as f:
++        listed = [x.strip() for x in f if x.startswith("modules/")]
++    if not listed:
++        return
++    for name in listed:
++        one_moved_entry_of(root, sh, name, len(listed))
++
++
++def one_moved_entry_of(root, sh, name, number):
++    import image
++    import mkrel
++    path = os.path.join(root, "build/out", name)
++    with open(path, "rb") as f:
++        good = f.read()
++    e, o = sh("python3", "tools/check_files.py")
++    check("check_files.py: %s is named and not counted" % name, e == 0 and re.search(
++        r"files: (\d+) of (\d+) identical, %d with one relocation entry in another place \(.*%s" % (number, re.escape(name)), o), o)
++    w = struct.unpack_from("<15I", good)
++    end, = struct.unpack_from("<I", good, w[3])
++    kind = {v: k for k, v in mkrel.STEP_TYPE.items()}
++    own = [(a, kind[t], 0) for a, t in image.decode_local(good, w[13])[0]]
++    with open(os.path.join(root, "disc", name), "rb") as f:
++        game = [(a, kind[t], 0) for a, t in image.decode_local(f.read(), w[13])[0]]
++
++    def flip(at):
++        d = bytearray(good)
++        d[at] ^= 1
++        return bytes(d)
++
++    def with_own(rel, d=good):
++        d = bytearray(d[:w[13]] + mkrel.steps(rel))
++        struct.pack_into("<I", d, 44, len(d))
++        return bytes(d)
++
++    def without_symbol():                       # the last symbol is not in the table; everything behind it moves up
++        d = bytearray(good[:w[13] - 12] + good[w[13]:])
++        for i, v in ((4, w[4] - 1), (8, w[8] - 12), (11, len(d)), (13, w[13] - 12), (14, w[14] - 12)):
++            struct.pack_into("<I", d, 4 * i, v)
++        return bytes(d)
++    far = next(i for i in range(len(own) - 9) if own[i:i + 9] == game[i:i + 9])       # a place that is right
++    second = own[:far] + own[far + 1:far + 9] + [own[far]] + own[far + 9:]
++    imports = [good[a:a + 12] for a in range(w[1], w[3], 12)]
++    with open(os.path.join(root, "disc", name), "rb") as f:
++        d = f.read()
++    game_imports = [d[a:a + 12] for a in range(w[1], w[3], 12)]
++    k = next(i for i in range(len(imports) - 9) if imports[i:i + 9] == game_imports[i:i + 9])
++
++    def with_imports(x, d=good):
++        return d[:w[1]] + b"".join(x) + d[w[3]:]
++    text = next(r[0] for r in own if r[1] == mkrel.LO16) + 4
++    for what, d, why in (
++            ("a changed byte of code", flip(text), "the image differs"),
++            ("a changed byte of a variable", flip(end - 1), "the image differs"),
++            ("a changed name", flip(end + 1), "the names differ"),
++            ("a changed relocation of an imported symbol", flip(w[1]), "not the same ones"),
++            ("a changed symbol", flip(w[3] + 16), "the symbols differ"),
++            ("a missing symbol", without_symbol(), "the header differs"),
++            ("a changed word of the header", flip(24), "the header differs"),
++            ("a second moved entry", with_own(second), "more than one relocation"),
++            ("a second moved entry among the imported ones", with_imports(imports[:k] + imports[k + 1:k + 9] + [imports[k]] + imports[k + 9:]), "more than one relocation"),
++            ("a missing relocation", with_own(own[:far] + own[far + 1:]), "not the same ones"),
++            ("a relocation of another type", with_own(own[:far] + [(own[far][0], mkrel.R32 if own[far][1] != mkrel.R32 else mkrel.R26, 0)] + own[far + 1:]),
++             "not the same ones"),
++            ("a wrong size in the header", flip(44), "the size in the header"),
++            ("a byte behind the end", with_own(own) + b"\0", "the size in the header"),
++            ("the game's own order", with_own(game, with_imports(game_imports)), "is identical now, take it out")):
++        with open(path, "wb") as f:
++            f.write(d)
++        e, o = sh("python3", "tools/check_files.py")
++        line = next((x for x in o.split("\n") if name in x and not x.startswith(("files:", " "))), "")
++        check("check_files.py: %s with %s" % (name, what), e == 1 and why in line, o)
++    os.remove(path)
++    e, o = sh("python3", "tools/check_files.py")
++    check("check_files.py: %s is missing" % name, e == 1 and "MISSING " + name in o, o)
++    with open(path, "wb") as f:
++        f.write(good)
++    os.utime(path)
++    e, o = sh("python3", "tools/check_files.py")
++    check("check_files.py: %s as before" % name, e == 0, o)
++    # a module of the list that cannot be linked: the whole build fails
++    script = os.path.join(root, "build/modules", os.path.basename(name)[:-4] + ".ld")
++    with open(script) as f:
++        text = f.read()
++    with open(script, "w") as f:
++        f.write(text + "}\n")
++    e, o = sh("ninja")
++    check("build: %s cannot be linked" % name, e != 0, o)
++    with open(script, "w") as f:
++        f.write(text)
++    e, o = sh("ninja")
++    check("build: %s can be linked again" % name, e == 0, o)
+ 
+ 
+ class Functions:
+diff --git a/tools/verify.sh b/tools/verify.sh
+index 727f1b9..af7f0f0 100644
+--- a/tools/verify.sh
++++ b/tools/verify.sh
+@@ -6,7 +6,7 @@
+ #                              nothing comes from the store of finished results (tools/store.py)
+ #
+ # Prints "progress: ..." (from the build), "store: ..." (how many results were taken from it) and, last, "VERIFY PASS - files: <n> of 81 identical, ..."
+-# (which says what is not rebuilt yet) or "VERIFY FAIL - <why>".
++# (which names the files of config/not_rebuilt.txt) or "VERIFY FAIL - <why>".
+ # The whole check runs in build/tree/, a copy of this checkout made at the start (tools/tree.py: every file
+ # compared by content), so an edit during the check does not mix two states. tools/land.sh checks its snapshot of the
+ # lane in the same way, in a checkout of its own (build/land/).
+@@ -48,8 +48,9 @@ lap configure
+ ninja -j 8 -k 20 >build/ninja.log 2>&1 || { grep -v '^\[' build/ninja.log | tail -60; fail "the build"; }
+ tail -1 build/ninja.log
+ lap build
+-# build/out/ mirrors disc/: every file listed in config/checksums.sha1 is hashed; the ones that cannot be
+-# rebuilt yet are in config/not_rebuilt.txt and are named on the last line, never passed over silently.
++# build/out/ mirrors disc/: every file listed in config/checksums.sha1 is built and hashed. The ones of
++# config/not_rebuilt.txt are compared part by part; only the place of one relocation entry may differ. They are not
++# counted as identical and are named on the last line.
+ files="$(python3 tools/check_files.py)" || { echo "$files"; fail "a rebuilt file differs from the game's or is missing"; }
+ files="$(echo "$files" | tail -1)"
+ lap hashes
