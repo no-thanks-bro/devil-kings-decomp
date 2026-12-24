@@ -324,7 +324,7 @@ int VectorBlend(f32 *, f32 *, f32 *, f32);
 int VectorBlend2(f32 *, f32 *, f32 *, f32 *);
 f32 FloatBlend(f32, f32, f32);
 int ColorBlend(f32 *, f32 *, f32 *);
-int GetPtrAddOffset(void *, u32);
+void *GetPtrAddOffset(void *ptr, u32 offset);
 f32 GetMapPosY(f32 *);
 int SetAction_Reverse(cActionCtrl *, ActionPeace *, f32, ActionPeace *, f32, ActionPeace *, f32, ActionPeace *, bool, bool);
 int SetAction_Reverse(cActionCtrl *, ActionPeace *, Action3 *, bool, bool);

@@ -27,6 +27,8 @@ Entries that this game proves go under "Devil Kings".
 - [regs] a function that only hands on to another one, saved parameters in other registers -> it returns the other one's value: `return f(...)` (SendBd__4CCse)
 - [code] a local vector `{0,0,0,0}` lies on the stack and is loaded again for a later copy, ours stays in a register -> the copies are in an inline method
   that takes `const VECTOR &` (Init__7CCseDmc, SetListener)
+- [code] a setter copies its value first (`mov.s $f0,$f12` or `andi $v0,$a1,0xffff`, then the store from `$f0` / `$v0`) -> it returns it: `f32 set(f32 a) { return z = a; }` (DrawZOn__9cIdObjectf)
+- [regs] `addu $s0, index, base` and the base in `$a1`, ours the other way round -> no pointer to the entry, `table[no].x` at each place (IDSave_ReadIDPartsData)
 - [code] `andi x,v,0xff` where ours has a plain move or nothing -> `u8 x = 0; x |= test ? A : B;` (SeReq3D__7CCseDmc)
 - [flow] `beq` over `b` to the end with `li v0,-1`, ours one `bne` -> an address that is used after the test is computed before it in the source (PhdMerge)
 - [regs] a long function with many registers changed: one variable per role for the whole function (`in_progs`), and the counters `= 0` before

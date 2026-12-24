@@ -2,18 +2,245 @@
 #define CIDOBJECT_H
 
 #include "types.h"
+#include "vec.h"
+
+/* In place of a number in Vinfo: no texture. */
+enum
+{
+    VINFO_NO_NONE = 0xFFFFFFFF
+};
+
+/* How a picture of the menus looks: what the screens fill in and hand to setPoly(). The kinds need different parts of it. */
+struct PolyData
+{
+    enum POLY_KIND
+    {
+        KIND_F = 1,  /* one colour */
+        KIND_G = 2,  /* a colour for each corner */
+        KIND_FT = 3, /* the same two with a texture */
+        KIND_GT = 4
+    };
+
+    VEC xywh;     /* 0x00: its place, seen from the parent; center says what x and y mean */
+    VEC rot;      /* 0x10 */
+    int priority; /* 0x20: 1 (behind) to 31 (in front) */
+    u32 center;   /* 0x24: cIdObject::CENTER */
+    int blendType; /* 0x28: cIdObject::BLEND */
+    u8 kind;      /* 0x2C: POLY_KIND */
+    VEC rgba;     /* 0x30: 128 = the colour as it is */
+    union
+    {
+        struct
+        {
+            f32 uv[4];  /* 0x40: left, top, right, bottom, 0 to 1 */
+            u32 texNo;  /* 0x50 */
+        } ft;
+        struct
+        {
+            VEC rgba1;  /* 0x40 */
+            VEC rgba2;  /* 0x50 */
+            VEC rgba3;  /* 0x60 */
+            f32 uv[4];  /* 0x70: only with a texture, like texNo */
+            u32 texNo;  /* 0x80 */
+        } g;
+    };
+    /* size 0x90 */
+};
 
 /* A picture of the menus and of the displays during the fight. */
 class cIdObject
 {
 public:
+    enum KIND
+    {
+        KIND_3F = 0,
+        KIND_4F = 1,
+        KIND_4FT = 2,
+        KIND_4FTM = 3,
+        KIND_4FTI = 4,
+        KIND_4G = 5,
+        KIND_4GT = 6,
+        KIND_CHAR = 7
+    };
+
+    /* What set() and setPoly() take over. */
+    enum UPDATE_FLAG
+    {
+        UPDATE_XYWH = 0x01,
+        UPDATE_RGBA = 0x02,
+        UPDATE_ROT = 0x04,
+        UPDATE_UV = 0x08,
+        UPDATE_RGBA_EX = 0x10 /* the colours of the other corners */
+    };
+
+    enum BLEND
+    {
+        BLEND_ALPHA = 0,
+        BLEND_ADD = 1
+    };
+
+    /* Which point of the picture x and y are; without a flag the left or the upper edge. */
+    enum CENTER
+    {
+        CENTER_X = 0x01,
+        CENTER_RIGHT = 0x02,
+        CENTER_Y = 0x10,
+        CENTER_BOTTOM = 0x20
+    };
+
+    /* The chain in which it is drawn. */
+    enum OT_TYPE
+    {
+        OT_TYPE_ID = 0,  /* the one of the menus */
+        OT_TYPE_GAME = 1 /* the one of the fight; the program tests only for "not 0" */
+    };
+
+    /* The corners in pos. */
+    enum CORNER
+    {
+        LEFT_TOP = 0,
+        RIGHT_TOP = 1,
+        LEFT_BOTTOM = 2,
+        RIGHT_BOTTOM = 3
+    };
+
+    cIdObject();
+    cIdObject(f32 left, f32 top, f32 right, f32 bottom, f32 *rgba, f32 *uv, f32 *rot); /* takes none of them over */
     void SetPriority(int priority);
-    void SetSquareRect(f32 left, f32 top, f32 width, f32 height);
-    void SetRgba(f32 *rgba);
+    void SetPriorityNoCheck(int priority);
+    int IsUnderUse() const;
+    int IsDraw() const;
     void DrawOn();
     void DrawOff();
+    void hide();
+    void resume();
+    void Init();
+    void SetSquareRect(f32 left, f32 top, f32 right, f32 bottom);
+    void SetSquareRect(const f32 *rect);
+    void SetCenterXYWH(u32 center);
+    void SetSquareXYWH(const f32 *xywh);
+    void SetRect(f32 *leftTop, f32 *rightTop, f32 *leftBottom, f32 *rightBottom);
+    void SetRectZUse(f32 *leftTop, f32 *rightTop, f32 *leftBottom, f32 *rightBottom);
+    void SetTrans(f32 *trans);
+    void SetRot(f32 angle);
+    void SetRotation(f32 *rot);
+    void SetAddXL(f32 add);
+    void SetAddXR(f32 add);
+    void SetAddYT(f32 add);
+    void SetAddYB(f32 add);
+    void SetRgba(f32 *rgba);
+    void GetRgba(f32 *rgba);
+    void SetAlpha(f32 alpha);
+    f32 GetAlpha();
+    void SetBlendType(int blendType);
+    void set(const f32 *rect, const f32 *rgba, const f32 *rot, int priority, u32 center, int blendType);
+    void set_XYWH(const f32 *xywh, const f32 *rgba, const f32 *rot, int priority, u32 center, int blendType);
+    void set_XYWH_rapid(const f32 *xywh, const f32 *rgba, const f32 *rot, int priority, u32 center, int blendType);
+    void get(f32 *rect, f32 *rgba, f32 *rot, int *priority, u32 *center, int *blendType) const;
+    void get_XYWH(f32 *xywh, f32 *rgba, f32 *rot, int *priority, u32 *center, int *blendType) const;
+    void get_global(f32 *rect, f32 *rgba, f32 *rot, int *priority, u32 *center, int *blendType) const;
+    void get_XYWH_global(f32 *xywh, f32 *rgba, f32 *rot, int *priority, u32 *center, int *blendType) const;
+    void setParent(cIdObject *parent);
+    void getParent(cIdObject **parent);
+    void update();
 
-    u8 field_0x00[0xF0]; /* 0x00 */
+    virtual ~cIdObject() {}
+    virtual void PrepareUse();
+    virtual void Reset();
+    /* Writes its packet to packet and returns the size in bytes, 0 when it does not fit in front of end. */
+    virtual int Trans(u32 *packet, u32 *end) = 0;
+    /* Puts the packet into the chain. */
+    virtual int SetOT() = 0;
+    virtual void getPoly(PolyData *data) const = 0;
+    virtual void setPoly(const PolyData *data) = 0;
+
+    int GetKind() { return kind; }
+    int GetPriority() { return priority; }
+    void DrawZOff() { z = 65535.0f; }
+    f32 DrawZOn(f32 z_) { return z = z_; }
+    void SetZTest(int zTest_) { zTest = zTest_; }
+    void ZWriteOn() { zMask = 0; }
+    void ZWriteOff() { zMask = 1; }
+    void SetOTType(int otType_) { otType = otType_; }
+    int GetOTType() { return otType; }
+    int IsDmaMemory() { return dmaMemory; }
+    void DmaMemoryOK() { dmaMemory = 1; }
+    void DmaMemoryNone() { dmaMemory = 0; }
+    bool isUpdate_XYWH() { return (updateFlag & UPDATE_XYWH) != 0; }
+    bool isUpdate_RGBA() { return (updateFlag & UPDATE_RGBA) != 0; }
+    bool isUpdate_ROT() { return (updateFlag & UPDATE_ROT) != 0; }
+    bool isUpdate_UV() { return (updateFlag & UPDATE_UV) != 0; }
+    bool isUpdate_RGBA_EX() { return (updateFlag & UPDATE_RGBA_EX) != 0; }
+    u16 getUpdateFlag() { return updateFlag; }
+    u16 addUpdateFlag(u16 flag) { return updateFlag |= flag; }
+    u16 subUpdateFlag(u16 flag) { return updateFlag &= ~flag; }
+    u16 setUpdateFlag(u16 flag) { return updateFlag = flag; }
+
+    VEC pos[4];       /* 0x00: CORNER; on a screen of 512 x 448 */
+    VEC rgba;         /* 0x40: 128 = the colour as it is */
+    VEC rot;          /* 0x50 */
+    int underUse;     /* 0x60: lent out by cIdDrawManager */
+    int draw;         /* 0x64 */
+    int drawKeep;     /* 0x68: draw as it was before hide() */
+    int dmaMemory;    /* 0x6C: there is room for its packet */
+    int blendType;    /* 0x70: BLEND */
+    u64 alpha;        /* 0x78: the GS register ALPHA for it */
+    int priority;     /* 0x80: 1 (behind) to 31 (in front) */
+    f32 z;            /* 0x84: for the corners that are set next; 65535 is in front of everything */
+    int zTest;        /* 0x88: as the GS register TEST has it */
+    int zMask;        /* 0x8C: 1 = leaves the Z buffer as it is */
+    u32 *packet;      /* 0x90: 0 = nothing to draw */
+    u32 center;       /* 0x94: CENTER */
+    u16 updateFlag;   /* 0x98: UPDATE_FLAG */
+    s8 kind;          /* 0x9A: KIND */
+    int otType;       /* 0x9C: OT_TYPE */
+    cIdObject *parent; /* 0xA0: pos is seen from its place */
+    /* 0xA4: virtual table */
+    /* size 0xB0 */
+};
+
+/* A texture that is sent anew for each picture. */
+class RTItem
+{
+public:
+    int loadTex(const char *name);
+    int loadTex(int fileNo);
+    int loadTex(void *file);
+    void unloadTex();
+
+    u32 vinfoNo;  /* 0x0: VINFO_NO_NONE */
+    void *file;   /* 0x4 */
+    int isShared; /* 0x8: GUESS: file belongs to someone else, unloadTex() leaves it alone */
+};
+
+/* The textures of one screen. The pictures know them by a number that counts from 0; here is their place in Vinfo. */
+class cTexManager
+{
+public:
+    cTexManager();
+    ~cTexManager();
+    void init(u16 max);
+    void release();
+    void releaseRTTex();
+    void clear();
+    int registTexure(const char *name, u32 texNo, int vramKind);
+    int registTexureTM2(const char *name, u32 texNo, int vramKind);
+    int registTexureT32(const char *name, u32 texNo, int vramKind, bool flag);
+    int registTexure(int fileNo, u32 texNo, int vramKind);
+    int registTexure(void *file, u32 texNo, int vramKind);
+    int registTexureRealTimeSend(const char *name, int vramKind);
+    int registTexureRealTimeSend(int fileNo, int vramKind);
+    int registTexureRealTimeSend(void *file, u32 texNo, int vramKind);
+    u32 getVinfoNo(u32 texNo);
+    u32 getVinfoNoExist(u32 no, u32 *texNo);
+    int getRegistNum();
+
+    u32 *vinfoNo;    /* 0x00: max of them */
+    u16 max;         /* 0x04 */
+    s16 registNum;   /* 0x06 */
+    int realTimeNo;  /* 0x08: the number of realTimeTex, -1 = none */
+    RTItem realTimeTex; /* 0x0C */
+    /* size 0x18 */
 };
 
 #endif

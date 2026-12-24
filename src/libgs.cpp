@@ -19,13 +19,6 @@ enum
     GIF_IMAGE = 2
 };
 
-/* Commands for the vector unit's interface, in the second half of a DMA tag. */
-enum
-{
-    VIF_FLUSH = 0x11000000,
-    VIF_DIRECT = 0x50000000
-};
-
 /* The parts of the second word of a packet. */
 #define PACKET_PRIM(code) ((code) & 0x7FF)
 #define PACKET_SIZE(code) ((code) >> 11 & 0x7FFF)

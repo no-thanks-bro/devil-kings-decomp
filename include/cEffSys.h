@@ -16,6 +16,10 @@ public:
     };
     int getWorkSize();
     int emi_set(u32 no, f32 *pos, f32 *ang, f32 (*mat)[4][4], cObj *obj, u16 partsNo, EFF_KIND kind, u16 flag, u8 group);
+    /* The same for an effect of the menus and displays; pos is on the screen. */
+    int emi_set_cockpit(u32 no, f32 *pos, f32 *ang, f32 (*mat)[4][4], cObj *obj, u32 priority /* GUESS */, u16 partsNo, EFF_KIND kind,
+                        u16 flag, u8 group);
+    void eff_disp(u8 on, u32 no, u32 kind, f32 (*mat)[4][4], cObj *obj);
     void *par_set(u32 no, u16 partsNo, u16 flag);
     void eff_del_fire(u32 no, u32 kind, f32 (*mat)[4][4], cObj *obj);
     void par_del(u32 no, u32 kind, cObj *obj, s8 a);

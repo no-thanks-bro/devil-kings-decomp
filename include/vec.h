@@ -9,6 +9,9 @@ typedef f32 VEC[4] __attribute__((aligned(16)));
 /* Four of them: a matrix, the place in the last row. */
 typedef f32 MTX[4][4] __attribute__((aligned(16)));
 
+/* The same with whole numbers. */
+typedef int IVEC[4] __attribute__((aligned(16)));
+
 /* Copies all four at once. */
 #define copyVec(to, from) (*(u128 *)(to) = *(const u128 *)(from))
 /* The same for a matrix. */
@@ -30,6 +33,8 @@ void sceVu0SubVector(f32 *out, f32 *a, f32 *b);
 void sceVu0OuterProduct(f32 *out, f32 *a, f32 *b);
 f32 sceVu0InnerProduct(f32 *a, f32 *b);
 void sceVu0InversMatrix(f32 (*out)[4], f32 (*m)[4]);
+void sceVu0FTOI0Vector(int *out, f32 *v);
+void sceVu0FTOI4Vector(int *out, f32 *v);
 void sceVu0UnitMatrix(f32 (*out)[4]);
 void sceVu0RotMatrixX(f32 (*out)[4], f32 (*m)[4], f32 angle);
 void sceVu0RotMatrixY(f32 (*out)[4], f32 (*m)[4], f32 angle);

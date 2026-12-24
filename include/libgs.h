@@ -3,6 +3,7 @@
 #define LIBGS_H
 
 #include <new>
+#include "libgraph.h"
 #include "types.h"
 
 union QWORD
@@ -40,7 +41,11 @@ struct VRAM_INFO
     int fileNo;             /* 0x44 */
     u32 clutTotal;          /* 0x48 */
     u32 field_0x4c;         /* 0x4C */
-    u64 tex0;               /* 0x50: the GS registers TEX0 and TEX1 */
+    union
+    {
+        u64 tex0;           /* 0x50: the GS registers TEX0 and TEX1 */
+        sceGsTex0 tex0Field;
+    };
     u64 tex1;               /* 0x58 */
     QWORD callImage[4];     /* 0x60: for a chain that calls image: a tag that leads there, and the return */
     QWORD callClut[4];      /* 0xA0 */

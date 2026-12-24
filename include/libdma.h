@@ -16,6 +16,12 @@ enum {
     DMATAG_END = 0x70000000
 };
 
+/* Commands for the vector unit's interface, in the second half of a DMA tag. */
+enum {
+    VIF_FLUSH = 0x11000000,
+    VIF_DIRECT = 0x50000000
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif

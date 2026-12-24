@@ -1,0 +1,15 @@
+#ifndef CIDSTRMANAGER_H
+#define CIDSTRMANAGER_H
+
+#include "types.h"
+
+/* The names and texts that are pictures. */
+class cIdStrManager
+{
+public:
+    void ReleaseTextureALL();
+};
+
+extern cIdStrManager *grIdStrManager;
+
+#endif

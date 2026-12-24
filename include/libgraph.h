@@ -23,6 +23,13 @@ enum {
 
 /* Numbers of registers, as a GIF packet names them. */
 enum {
+    SCE_GS_CLAMP_1 = 0x08,
+    SCE_GS_TEX0_1 = 0x06,
+    SCE_GS_TEX1_1 = 0x14,
+    SCE_GS_TEXCLUT = 0x1C,
+    SCE_GS_ALPHA_1 = 0x42,
+    SCE_GS_TEST_1 = 0x47,
+    SCE_GS_ZBUF_1 = 0x4E,
     SCE_GS_TEX0_2 = 0x07,
     SCE_GS_TEX1_2 = 0x15,
     SCE_GS_TEXFLUSH = 0x3F,
@@ -63,6 +70,45 @@ typedef struct sceGsTex1 {
     u64 K : 12;
     u64 pad44 : 20;
 } sceGsTex1;
+
+/* A register and its value in a GIF packet (address + data). */
+typedef struct sceGifPackAd {
+    u64 DATA;
+    u64 ADDR;
+} sceGifPackAd;
+
+/* The registers that a GIF tag names, one digit for each; the first one is the lowest. */
+enum {
+    SCE_GIF_REG_RGBAQ = 0x1,
+    SCE_GIF_REG_ST = 0x2,
+    SCE_GIF_REG_UV = 0x3,
+    SCE_GIF_REG_XYZF2 = 0x4,
+    SCE_GIF_REG_AD = 0xE
+};
+
+/* What is drawn: the field PRIM of the register PRIM. */
+enum {
+    SCE_GS_PRIM_TRISTRIP = 4
+};
+
+/* Values of the registers. */
+#define SCE_GIF_SET_TAG(nloop, eop, pre, prim, flg, nreg)                                                        \
+    ((u64)(nloop) | ((u64)(eop) << 15) | ((u64)(pre) << 46) | ((u64)(prim) << 47) | ((u64)(flg) << 58) | \
+     ((u64)(nreg) << 60))
+#define SCE_GS_SET_PRIM(prim, iip, tme, fge, abe, aa1, fst, ctxt, fix)                                       \
+    ((prim) | ((iip) << 3) | ((tme) << 4) | ((fge) << 5) | ((abe) << 6) | ((aa1) << 7) | ((fst) << 8) | \
+     ((ctxt) << 9) | ((fix) << 10))
+#define SCE_GS_SET_CLAMP(wms, wmt, minu, maxu, minv, maxv)                                             \
+    ((u64)(wms) | ((u64)(wmt) << 2) | ((u64)(minu) << 4) | ((u64)(maxu) << 14) | ((u64)(minv) << 24) | \
+     ((u64)(maxv) << 34))
+#define SCE_GS_SET_TEST(ate, atst, aref, afail, date, datm, zte, ztst)                                    \
+    ((u64)(ate) | ((u64)(atst) << 1) | ((u64)(aref) << 4) | ((u64)(afail) << 12) | ((u64)(date) << 14) | \
+     ((u64)(datm) << 15) | ((u64)(zte) << 16) | ((u64)(ztst) << 17))
+#define SCE_GS_SET_TEX1(lcm, mxl, mmag, mmin, mtba, l, k)                                               \
+    ((u64)(lcm) | ((u64)(mxl) << 2) | ((u64)(mmag) << 5) | ((u64)(mmin) << 6) | ((u64)(mtba) << 9) | \
+     ((u64)(l) << 19) | ((u64)(k) << 32))
+#define SCE_GS_SET_TEXCLUT(cbw, cou, cov) ((u64)(cbw) | ((u64)(cou) << 6) | ((u64)(cov) << 12))
+#define SCE_GS_SET_ZBUF(zbp, psm, zmsk) ((u64)(zbp) | ((u64)(psm) << 24) | ((u64)(zmsk) << 32))
 
 /* Packets that move a picture to the GS and back. */
 typedef struct sceGsLoadImage {

@@ -9,6 +9,8 @@ class cIdDrawManager
 public:
     cIdPoly4FTM *ReqIdPoly4FTM();
     void ReturnIdObject(cIdObject *object);
+    void Reset();
+    void Trans();
 };
 
 extern cIdDrawManager *grIdDrawManager;
