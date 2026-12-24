@@ -14,7 +14,7 @@ or at the top of its file. FUNC is a mangled or demangled name, an address of th
 | `configure.py` | writes `build.ninja`; `tree.py` keeps the build's own copy of the source, `store.py` the finished results and the texts of functions that match, for all working copies |
 | `split.py`, `modsplit.py` | main executable and modules -> assembly |
 | `cc.py` | the one place that runs the compiler; with `late_loads.py` (its changed copy, see `docs/compiler.md`) and `ps2as.py` (its assembler) |
-| `deadstrip.py` | removes unused functions as the original linker did |
+| `deadstrip.py` | puts the game's code in the place of functions that are not written yet (`INCLUDE_ASM`) |
 | `modbuild.py`, `mkrel.py` | the modules: link, and write the `.rel` file |
 | `check_files.py`, `progress.py`, `check_rules.py` | hashes of the 81 files; every function against the original; rules for the source |
 | `progress_svg.py` | the progress display in `README.md` |
@@ -28,7 +28,7 @@ or at the top of its file. FUNC is a mangled or demangled name, an address of th
 | `funcasm.py FUNC` | its assembly with names, or a first C draft by m2c |
 | `refs.py X` | who calls, reads or points to something |
 | `classes.py NAME` | a class: size, bases, virtual functions, members, who uses them (`classflow.py` does the reading) |
-| `similar.py FUNC` | the functions most like it; `--text` prints the source of the nearest one that matches, in any working copy |
+| `similar.py FUNC` | the functions most like it; `--text` prints the source of the nearest one that matches, in any working copy; `--clusters` the groups of near-copies, `--order` what to write next |
 | `nearest.py NAME` | the real names nearest to one that does not exist (the other tools print them by themselves) |
 | `cppscan.py NAME` | where the source defines and declares it |
 | `abi.py`, `demangle.py` | arguments and return value from the code; readable names |
