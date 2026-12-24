@@ -4,49 +4,54 @@
 #include "types.h"
 
 class cIdObject;
+class cIdPoly4F;
 class cIdPoly4FT;
 class cIdPoly4G;
 
+/* Tests and logs for the developers. */
 class cDebug
 {
 public:
     cDebug();
     virtual ~cDebug();
-    void debugBreak(const char *);
-    char *ftoa(f32 value, char *text, int width, int digits);
+    /* Writes the message to the logs and stops the program. */
+    void debugBreak(const char *message);
+    /* A number as text, at least width long, filled up with the character at fill; digits = behind the point */
+    char *ftoa(f32 value, char *fill, int width, int digits);
     void copyTest();
     void allocatorTest();
-    void directoryTest(); /* return type ? */
-    void fopenTest(); /* return type ? */
+    void directoryTest();
+    void fopenTest();
     void bitfieldTest();
-    void hddLogging(char *);
-    cIdObject *cockpitTest_init();
+    /* Adds a line with the time to a file on the developers' PC. */
+    void hddLogging(char *message);
+    void cockpitTest_init();
     void cockpitTest_main();
-    void cockpitTest_release(); /* return type ? */
+    void cockpitTest_release();
+    /* The game plays by itself, one stage after the other with each character, weapon and difficulty. */
     void autoLoopInit();
-    void autoLoopStageInitProc(); /* return type ? */
+    void autoLoopStageInitProc();
     int autoLoopStageProc();
     void autoLoopStageExitProc();
+    /* The next character that can be chosen, from playerNo on */
     void autoLoopCharaChk();
-    void autoLoopLog(char *);
+    void autoLoopLog(char *message);
 
-    u8 field_0x00; /* 0x000 ? */
-    u8 field_0x01[0x3F]; /* 0x001 */
-    int field_0x40; /* 0x040 */
-    int field_0x44; /* 0x044 ? */
-    int field_0x48; /* 0x048 */
-    int field_0x4c; /* 0x04C ? */
-    int field_0x50; /* 0x050 ? */
-    int field_0x54; /* 0x054 */
-    /* 0x058: virtual table */
+    char text[64];       /* 0x00: of ftoa() */
+    int logFile;         /* 0x40: -1 = not open */
+    int stageNo;         /* 0x44 */
+    int playerNo;        /* 0x48 */
+    int weaponNo;        /* 0x4C */
+    int difficulty;      /* 0x50 */
+    int loopNum;         /* 0x54: stages until now */
+    /* 0x58: virtual table */
     /* size 0x5C */
 };
 
-extern cIdObject *pPoly4F; /* 0x2A8998 */
+extern cIdPoly4F *pPoly4F;   /* 0x2A8998 */
 extern cIdPoly4FT *pPoly4FT; /* 0x2A899C */
-extern cIdPoly4G *pPoly4G[4]; /* 0x2A89A0 */
-extern u8 PlayerNoListUSA[0x30]; /* 0x2A89B0 ? */
-extern u8 ofsofsofs[0x88]; /* 0x2A89E0 ? */
+extern cIdPoly4G *pPoly4G;   /* 0x2A89A0 */
+extern int PlayerNoListUSA[12]; /* 0x2A89B0: the characters that can be chosen */
 extern cDebug Debug; /* 0x488DF8 */
 
 #endif
