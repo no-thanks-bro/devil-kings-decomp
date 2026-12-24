@@ -168,7 +168,32 @@ cEmGroupInfo::UNIT_WORK *cEmGroupInfo::setUnitWork(u32 unitNo, _EM_UNIT_DATA &da
     return &unitWork[unitNo];
 }
 
-INCLUDE_ASM(setNaviMapEffect__12cEmGroupInfoUcUc);
+/* How a unit is shown on the map. */
+void cEmGroupInfo::setNaviMapEffect(u8 unitNo, u8 effect)
+{
+    /* FAKE: the compiler keeps the value for the cases; the test itself leaves no code */
+    if (unitWork) {
+    }
+    switch (effect) {
+    case NAVI_EFFECT_SHORT:
+        unitWork[unitNo].naviEffect = NAVI_EFFECT_OFF;
+        unitWork[unitNo].naviEffectTime = 180;
+        break;
+    case NAVI_EFFECT_OFF:
+        unitWork[unitNo].naviEffect = NAVI_EFFECT_OFF;
+        unitWork[unitNo].naviEffectTime = 0xFFFFFFFF;
+        break;
+    case NAVI_EFFECT_1:
+    case NAVI_EFFECT_2:
+        unitWork[unitNo].naviEffect = effect;
+        unitWork[unitNo].naviEffectTime = 1;
+        break;
+    default:
+        unitWork[unitNo].naviEffect = effect;
+        unitWork[unitNo].naviEffectTime = 0;
+        break;
+    }
+}
 
 void cEmGroupInfo::setNaviMapEffectIndex(u8 unitNo, u8 index)
 {
@@ -588,7 +613,152 @@ void cEmGroupInfo::clrGeneHozon(int no)
     }
 }
 
-INCLUDE_ASM(move_wait__12cEmGroupInfo);
+/* Whether two squares of the stage are more than two apart. */
+static inline int blockFarCk(int a, int b)
+{
+    int ax = a % cEmGroupInfo::BLOCK_NUM;
+    int az = a / cEmGroupInfo::BLOCK_NUM;
+    int bx = b % cEmGroupInfo::BLOCK_NUM;
+    int bz = b / cEmGroupInfo::BLOCK_NUM;
+    int far = 0;
+
+    if (bx < ax - 2)
+        far = 1;
+    if (ax + 2 < bx)
+        far = 1;
+    if (bz < az - 2)
+        far = 1;
+    if (az + 2 < bz)
+        far = 1;
+    return far;
+}
+
+/* Takes the groups that come near the camera out of the squares of the stage. */
+void cEmGroupInfo::move_wait()
+{
+    VEC pos;
+    EM_GROUP_INFO *p;
+    int no;
+
+    if (Game.get_pRoom()->startEvtFlag == 1)
+        gameStart = 1;
+    full = 0;
+    copyVec(pos, CamWork.get_pos());
+    int x = (int)(pos[0] / 200.0f);
+    int z = (int)(pos[2] / 200.0f);
+    int blockNo = EmCtrl.getBlockNo(pos);
+    clipBlockNum = 0;
+    for (int i = 0; i < 27; i++) {
+        no = g_rScr->GetDrawBlockIndexByIndex(i, x, z);
+        if (no > -1) {
+            VEC center;
+            int bx = no % BLOCK_NUM;
+            int bz = no / BLOCK_NUM;
+
+            center[0] = bx * 200.0f + 100.0f;
+            center[1] = pos[1];
+            center[2] = bz * 200.0f + 100.0f;
+            if (blockNo == no) {
+                clipBlock[clipBlockNum].dist = lengthXZ(center, pos);
+                clipBlock[clipBlockNum].no = no;
+                clipBlockNum++;
+            } else if (CamWork.CheckViewVolumeXZEm(center, 40.0f, 0) == 1) {
+                clipBlock[clipBlockNum].dist = lengthXZ(center, pos);
+                clipBlock[clipBlockNum].no = no;
+                clipBlockNum++;
+            }
+        }
+    }
+    for (int i = 0; i < clipBlockNum; i++) {
+        /* It should have been j that counts. */
+        for (int j = i + 1; i < clipBlockNum; i++) {
+            if (clipBlock[i].dist > clipBlock[j].dist) {
+                CLIP_BLOCK tmp = clipBlock[i];
+
+                clipBlock[i] = clipBlock[j];
+                clipBlock[j] = tmp;
+            }
+        }
+    }
+    if (geneHozon[geneHozonNo].group) {
+        p = geneHozon[geneHozonNo].group;
+        if (p->state == GROUP_WAIT) {
+            if (blockFarCk(blockNo, p->blockNo - 1) == 1)
+                clrGeneHozon(geneHozonNo);
+        }
+    }
+    geneHozonNo++;
+    if (geneHozonNo >= GENE_HOZON_MAX)
+        geneHozonNo = 0;
+    for (int i = 0; i < clipBlockNum; i++) {
+        EM_GROUP_INFO *next;
+
+        no = clipBlock[i].no;
+        p = block.first[no];
+        while (p) {
+            u8 force = 0;
+
+            next = p->next;
+            if (p->flag & GROUP_NO_DISP) {
+                p = next;
+                continue;
+            }
+            if (p->flag & GROUP_LEFT) {
+                p->flag &= ~GROUP_LEFT;
+                p = next;
+                continue;
+            }
+            if (p->flag & GROUP_BEATEN) {
+                p = next;
+                continue;
+            }
+            if (p->flag & GROUP_REMOVE) {
+                delArray(p, p->blockNo - 1);
+                p->blockNo = 0;
+                AddEmGroupInfo_die(p);
+                p->flag &= ~GROUP_REMOVE;
+                p = next;
+                continue;
+            }
+            p->liveNum = 0;
+            for (int j = 0; j < p->infoNum; j++) {
+                if (!(p->info[j].flag & EM_INFO_DEAD))
+                    p->liveNum++;
+            }
+            if (p->liveNum == 0) {
+                p = next;
+                continue;
+            }
+            if (!(p->flag & GROUP_FORCE)) {
+                if (emNum + p->liveNum > EM_NUM_MAX) {
+                    p = next;
+                    continue;
+                }
+            } else {
+                force = 1;
+            }
+            f32 rate = 0;
+            if (CamWork.CheckViewVolumeXZEm(p->pos, 1.0f, force) == 1)
+                rate = 1.0f;
+            if (rate == 0) {
+                p = next;
+                continue;
+            }
+            if (emNum + p->liveNum > EM_NUM_MAX && ckEmGroupInfo_act_wait(p, p->liveNum)) {
+                full = 1;
+                return;
+            }
+            emNum += p->liveNum;
+            p->timer = 120;
+            delArray(p, p->blockNo - 1);
+            p->blockNo = 0;
+            AddEmGroupInfo_act_wait(p);
+            if (gameStart == 0)
+                return;
+            p = next;
+        }
+    }
+}
 
 /* The square of the stage that a place is in. */
 static inline int getPosBlockNo(f32 *pos, f32 blockSize)

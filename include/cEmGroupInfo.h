@@ -134,7 +134,7 @@ public:
         u8 naviEffectOld;      /* 0x1D */
         u8 targetFlag;         /* 0x1E: bit 0: GUESS: its members look for a target in every block */
         u8 naviEffectIndex;    /* 0x1F */
-        int naviEffectTime;    /* 0x20 */
+        u32 naviEffectTime;    /* 0x20 */
         int kyoukouTime;       /* 0x24: so long it fights harder */
         f32 okRange;           /* 0x28: so near is at the goal */
         u8 field_0x2c[0xC];

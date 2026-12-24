@@ -473,3 +473,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] an outer loop without the `.p2align 3` nop at its label, ours has one -> it was a `goto` loop (`next: ... p = next; if (p) goto next;`), marked FAKE (cEmGroupInfo::move_act_wait).
 - [flow] a loop over `g->info[k]` counts down (`bgez`), ours compares addresses -> take the owner by reference in the block, `GROUP &g = *hozon[j].group;` (cEmGroupInfo::move_act).
 - [order] the stores behind an `if/else` stand too early or too late -> they are written at the end of both branches and the compiler joined them (cEmGroupInfo::move_act_wait).
+- [regs]/[order] a value is loaded once in front of a `switch`, used for the first store of each case and loaded again for the second -> something in front of the `switch` read it: `if (unitWork) { }`, marked FAKE (cEmGroupInfo::setNaviMapEffect).
+- [flow] `bnez ok; b next` with `move p,next` in the slot of the `b`, and `next` tested at the end -> `while (p) { ... p = next; continue; }` with `p = next` written at each exit, no `for` (cEmGroupInfo::move_wait).
+- [order] a constant is spilled into another scratch register after a call -> it was not taken out of the loop, which had one instruction more: `no > -1` for `no >= 0` (cEmGroupInfo::move_wait).
