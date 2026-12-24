@@ -1,11 +1,15 @@
 /* move__11cRoomResult, 97.1%: only the place of WORK_CURSOR (row and column of cursor[0]) is left; the rest stands.
    The game: `li v0,6; ori v1,0x8000; beql v0 / break 7; addu; lw a2 (cursor[0]); li 46; li 42; li a0,6 (not used); div a2,v0; sh timer; mfhi; mflo`.
-   So the test of the first division stands in front of the load of cursor[0], ours behind it. That comes out when a second load and division follow a
-   store (x = cursor[0] % 6; timer = 0; y = cursor[0] / 6: then there are two `div`, 519 instructions) or when a first x is worked out and not used
-   (x = ..%6; timer = 0; x = ..%6; y = ../6: right but for one `li 6` too many and the place of the `sh`; also Game in $t2 as in the game).
-   So one more division was there when the instructions were put in order. Excluded: all pairs of types for x and y (s16/s8 for y gives the right end but a
-   sll/sra), a local for cursor[0], floats, inline functions for column, line or place, `line = 6` as a variable, cGame *game; permute.py 6 minutes.
-   Next: what else could divide by 6 there without a use. The goto: case 2 shares the block with case 3, a loop in it keeps two copies apart. */
+   Each `/ 6` or `% 6` leaves one `li 6` and one test for 0; only the first test is printed, and no load from memory passes a test. So the load of cursor[0]
+   stands BEHIND the test of an earlier division whose result nobody reads and whose dividend was in a register (not cursor[0]: its load would be killed by nothing).
+   Proved by a probe that has the game's 517 instructions and this order (96.9% by count, only registers and the place of the `div` are left):
+       int x, y; int line = 6;  x = i % line;  x = cursor[0] % line;  y = cursor[0] / 6;  timer = 0;  pos.x = ..;  pos.y = ..;
+   (`i` is a stand-in; a variable `line` in the first two gives two `li 6`, three literals give the same length too). In the probe the 6 gets $a0, needs $v0;
+   this + 0x8000 gets $v0, needs $v1; cursor[0] gets $v1, needs $a2; &Game is right ($t2); pos.x must be worked out before pos.y. y is an int (s16 gives sll/sra), x int or s16.
+   Excluded: all pairs of types for x and y in the form below, a local for cursor[0], floats, inline functions for column, line or place, `line = 6` without the dead
+   division, cGame *game; permute.py 6 minutes; a dead first division of cursor[0] itself (with or without `timer = 0` behind it); 320 mixes of types, order and `line` around the probe.
+   Next: what is divided in the dead division (a variable of the whole function, such as one also set in another case, would also move the registers: see the newest
+   entry of process/idioms.md, two variables that change roles). The goto: case 2 shares the block with case 3, a loop in it keeps two copies apart. */
 /* The boxes open, then he can look at what was in them. */
 void cRoomResult::move()
 {

@@ -3,7 +3,8 @@
    in front of it the order is right and 1, &Game, selectPlayerNo get $a1, $a0, $v1 (96.9%). In the game selectPlayerNo and the address of the player are in $a0 though
    $v1 (this + 0x8000) is not used any more: $v1 was still taken when the registers were dealt out, up to the end of the case.
    Excluded: about 170 orders of the eight statements, pointers to Game, blackOut or the player, a local for selectPlayerNo or the 1 at each place, inline functions for
-   blackOut, memoryCardMode and endingNum, +=, chains; permute.py twice. Next: something behind endingNum++ that uses blackOut and leaves no code. */
+   blackOut, memoryCardMode and endingNum, +=, chains; permute.py twice. Next: something behind endingNum++ that uses blackOut and leaves no code;
+   not tried: variables of the whole function (`status`, `i`, a player number also used in case 2) for the values of case 0, the means that solved ss_w_prog_type10. */
 void cMissionAccomplishment::exit()
 {
     int status;
