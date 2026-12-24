@@ -436,7 +436,179 @@ void cPl07::r1_lAttackBack()
     }
 }
 
-INCLUDE_ASM(r1_l2Attack__5cPl07);
+static inline s16 getTimer(cPl *pl) { return pl->timer; }
+
+void cPl07::r1_l2Attack()
+{
+    setAttackType(CPL_ATK_TYPE_17);
+    switch (rno2) {
+    case 0:
+        plPadInputClear();
+        rno2++;
+        attackStep = 1;
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
+        chargeMotNo = MOT_CHARGE;
+    case 1:
+        chargeTime = 60;
+        chargeEnd = 0;
+        rno2++;
+        chargeLevel = 1;
+        tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_TAMA_ARROW, this, 8);
+        if (tobiNo >= 0)
+            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+        else
+            tobiNo = TOBI_NONE;
+        resetWepMove();
+        motion.setMotion(motionPtr, chargeMotNo, NULL, 0, sequencePtr, chargeMotNo, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+    case 2:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                rno2++;
+        }
+        break;
+    case 3:
+        rno2++;
+        resetWepMove();
+        motion.setMotion(motionPtr, MOT_CHARGE_LOOP, NULL, 0, sequencePtr, MOT_CHARGE_LOOP, 0.0f, 10.0f, _Motion::FLAG_LOOP);
+        timer = 0;
+        timer2 = 0;
+        timer3 = 0;
+        timer4 = 0;
+    case 4: {
+        if (chargeEnd || cPl07_Keyck_ryuha0_0() != 1) {
+            chargeEnd = 1;
+            rno2++;
+        } else {
+            chargeTime++;
+        }
+        s16 levelTbl[CHARGE_LEVEL_MAX * 2] = {0, 0, 60, 1, 120, 2};
+        u8 level;
+        for (u16 i = 0; i < CHARGE_LEVEL_MAX; i++) {
+            u16 no = i * 2;
+            if (chargeTime >= levelTbl[no])
+                level = levelTbl[no + 1];
+            else
+                break;
+        }
+        if (chargeLevel != level) {
+            chargeLevel = level;
+            if (chargeLevel != 2)
+                timer3 = 0;
+            else
+                timer4 = 1;
+            effect_sys.emi_set(EFF_CHARGE_UP, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            plSeReq3D(PL_SE_BANK_PL, 81, pos);
+        }
+        if (!motStopTimer) {
+            motion.moveMotion();
+            if (timer < 10) {
+                timer++;
+                if (timer >= 10)
+                    ckPlFlagBits |= CK_CHARGE_SE;
+            } else if (chargeTime % 15 == 0) {
+                plSeReq3D(PL_SE_BANK_PL, 84, pos);
+            }
+            if (getTimer(this) >= 10) {
+                timer2 %= 2;
+                if (timer2 == 0)
+                    effect_sys.emi_set(EFF_CHARGE, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                timer2++;
+                if (chargeLevel == 0) {
+                    timer3 %= 5;
+                    if (timer3 == 0)
+                        effect_sys.emi_set(EFF_CHARGE_0, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                    timer3++;
+                } else {
+                    timer3 %= 4;
+                    if (timer3 == 0)
+                        effect_sys.emi_set(EFF_CHARGE_1, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                    timer3++;
+                }
+            }
+        }
+        break;
+    }
+    case 5:
+        rno2++;
+        resetWepMove();
+        motion.setMotion(motionPtr, MOT_CHARGE_SHOT, NULL, 0, sequencePtr, MOT_CHARGE_SHOT, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+        plSeReq3D(PL_SE_BANK_PL, 82, pos);
+        ckPlFlagBits &= ~CK_CHARGE_SE;
+        plSeReq3D(PL_SE_BANK_PL, 83, pos);
+        timer = 0;
+    case 6:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                if (timer) {
+                    rno2 = 1;
+                    chargeMotNo = MOT_CHARGE_AGAIN;
+                } else {
+                    rno2++;
+                }
+                break;
+            }
+            if (cPl07_Keyck_ryuha0_1() == 1)
+                timer = 1;
+            if (motFramePassCheck(1.0f)) {
+                TOBI_ATTACK_DATA data;
+
+                attackStep = chargeLevel;
+                if (attackStep <= 0)
+                    attackStep = 1;
+                if (chargeLevel >= 2) {
+                    if (tobiNo != TOBI_NONE) {
+                        TobiCtrl.Tobi_Cancel(tobiNo);
+                        tobiNo = TOBI_NONE;
+                    }
+                    data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
+                    set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, 2, 7);
+                    for (u16 i = 0; i < 5; i++) {
+                        tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_TAMA_ARROW_CHARGE, this, 8);
+                        if (tobiNo >= 0) {
+                            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+                            TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, i, NULL);
+                        }
+                        tobiNo = TOBI_NONE;
+                    }
+                } else {
+                    data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
+                    set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, attackStep, 7);
+                    if (tobiNo != TOBI_NONE) {
+                        TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, 0, NULL);
+                        tobiNo = TOBI_NONE;
+                    }
+                    if (chargeLevel > 0) {
+                        for (u16 i = 1; i < 3; i++) {
+                            tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_TAMA_ARROW, this, 8);
+                            if (tobiNo >= 0) {
+                                TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+                                TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, i, NULL);
+                            }
+                            tobiNo = TOBI_NONE;
+                        }
+                    }
+                }
+                effect_sys.emi_set(EFF_CHARGE_SHOT, NULL, NULL, getPartsPtr(PARTS_FOREARM_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                effect_sys.emi_set(EFF_CHARGE_SHOT_2, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                effect_sys.eff_del(EFF_CHARGE_0, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0);
+                effect_sys.eff_del(EFF_CHARGE, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0);
+            }
+        }
+        break;
+    case 7:
+        rno2++;
+        resetWepMove();
+        motion.setMotion(motionPtr, MOT_CHARGE_END, NULL, 0, sequencePtr, MOT_CHARGE_END, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+    case 8:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                pl_to_normal();
+            u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+            checkPadChangeAction(&seq);
+        }
+        break;
+    }
+}
 
 void cPl07::r1_l2AttackBack()
 {
@@ -558,7 +730,176 @@ void cPl07::r1_hAttackJump()
     }
 }
 
-INCLUDE_ASM(r1_Attack_ryuha0__5cPl07);
+void cPl07::r1_Attack_ryuha0()
+{
+    plStatus |= PL_STATUS_RYUHA;
+    setAttackType(CPL_ATK_TYPE_RYUHA0);
+    switch (rno2) {
+    case 0:
+        plPadInputClear();
+        rno2++;
+        attackStep = 1;
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
+        chargeMotNo = MOT_CHARGE;
+    case 1:
+        chargeTime = 0;
+        chargeEnd = 0;
+        chargeLevel = 0;
+        rno2++;
+        tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_TAMA_ARROW, this, 8);
+        if (tobiNo >= 0)
+            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+        else
+            tobiNo = TOBI_NONE;
+        resetWepMove();
+        motion.setMotion(motionPtr, chargeMotNo, NULL, 0, sequencePtr, chargeMotNo, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+    case 2:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                rno2++;
+        }
+        break;
+    case 3:
+        rno2++;
+        resetWepMove();
+        motion.setMotion(motionPtr, MOT_CHARGE_LOOP, NULL, 0, sequencePtr, MOT_CHARGE_LOOP, 0.0f, 10.0f, _Motion::FLAG_LOOP);
+        timer = 0;
+        timer2 = 0;
+        timer3 = 0;
+        timer4 = 0;
+    case 4: {
+        if (chargeEnd || cPl07_Keyck_ryuha0_0() != 1) {
+            chargeEnd = 1;
+            rno2++;
+        } else {
+            chargeTime++;
+        }
+        s16 levelTbl[CHARGE_LEVEL_MAX * 2] = {0, 0, 60, 1, 120, 2};
+        u8 level;
+        for (u16 i = 0; i < CHARGE_LEVEL_MAX; i++) {
+            u16 no = i * 2;
+            if (chargeTime >= levelTbl[no])
+                level = levelTbl[no + 1];
+            else
+                break;
+        }
+        if (chargeLevel != level) {
+            chargeLevel = level;
+            if (chargeLevel != 2)
+                timer3 = 0;
+            else
+                timer4 = 1;
+            effect_sys.emi_set(EFF_CHARGE_UP, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            plSeReq3D(PL_SE_BANK_USERYUHA, 1, pos);
+        }
+        if (!motStopTimer) {
+            motion.moveMotion();
+            if (timer < 10) {
+                timer++;
+                if (timer >= 10)
+                    ckPlFlagBits |= CK_CHARGE_SE;
+            } else if (chargeTime % 15 == 0) {
+                plSeReq3D(PL_SE_BANK_USERYUHA, 4, pos);
+            }
+            if (getTimer(this) >= 10) {
+                timer2 %= 2;
+                if (timer2 == 0)
+                    effect_sys.emi_set(EFF_CHARGE, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                timer2++;
+                if (chargeLevel == 0) {
+                    timer3 %= 5;
+                    if (timer3 == 0)
+                        effect_sys.emi_set(EFF_CHARGE_0, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                    timer3++;
+                } else {
+                    timer3 %= 4;
+                    if (timer3 == 0)
+                        effect_sys.emi_set(EFF_CHARGE_1, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                    timer3++;
+                }
+            }
+        }
+        break;
+    }
+    case 5:
+        rno2++;
+        resetWepMove();
+        motion.setMotion(motionPtr, MOT_CHARGE_SHOT, NULL, 0, sequencePtr, MOT_CHARGE_SHOT, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+        plSeReq3D(PL_SE_BANK_USERYUHA, 2, pos);
+        ckPlFlagBits &= ~CK_CHARGE_SE;
+        plSeReq3D(PL_SE_BANK_USERYUHA, 3, pos);
+        timer = 0;
+    case 6:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                if (timer) {
+                    rno2 = 1;
+                    chargeMotNo = MOT_CHARGE_AGAIN;
+                } else {
+                    rno2++;
+                }
+                break;
+            }
+            if (cPl07_Keyck_ryuha0_1() == 1)
+                timer = 1;
+            if (motFramePassCheck(1.0f)) {
+                TOBI_ATTACK_DATA data;
+
+                attackStep = chargeLevel + 1;
+                if (chargeLevel >= 2) {
+                    if (tobiNo != TOBI_NONE) {
+                        TobiCtrl.Tobi_Cancel(tobiNo);
+                        tobiNo = TOBI_NONE;
+                    }
+                    data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
+                    set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, 3, 7);
+                    for (u16 i = 0; i < 5; i++) {
+                        tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_TAMA_ARROW_CHARGE, this, 8);
+                        if (tobiNo >= 0) {
+                            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+                            TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, i, NULL);
+                        }
+                        tobiNo = TOBI_NONE;
+                    }
+                } else {
+                    data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
+                    set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, attackStep, 7);
+                    if (tobiNo != TOBI_NONE) {
+                        TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, 0, NULL);
+                        tobiNo = TOBI_NONE;
+                    }
+                    if (chargeLevel > 0) {
+                        for (u16 i = 1; i < 3; i++) {
+                            tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_TAMA_ARROW, this, 8);
+                            if (tobiNo >= 0) {
+                                TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+                                TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, i, NULL);
+                            }
+                            tobiNo = TOBI_NONE;
+                        }
+                    }
+                }
+                effect_sys.emi_set(EFF_CHARGE_SHOT, NULL, NULL, getPartsPtr(PARTS_FOREARM_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                effect_sys.emi_set(EFF_CHARGE_SHOT_2, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                effect_sys.eff_del(EFF_CHARGE_0, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0);
+                effect_sys.eff_del(EFF_CHARGE, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0);
+            }
+        }
+        break;
+    case 7:
+        rno2++;
+        resetWepMove();
+        motion.setMotion(motionPtr, MOT_CHARGE_END, NULL, 0, sequencePtr, MOT_CHARGE_END, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+    case 8:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                pl_to_normal();
+        }
+        break;
+    }
+    u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+    checkPadChangeAction(&seq);
+}
 
 int cPl07::cPl07_Keyck_ryuha0_0()
 {
@@ -1056,4 +1397,74 @@ void cPl07::r1_spCombo()
 
 /* Looks for the enemies in front, the nearest first, and for a place where an arrow without one of them comes down.
    Returns how many it has found. */
-INCLUDE_ASM(setHomingData__5cPl07PP6cEnemyPA3_fUs);
+int cPl07::setHomingData(cEnemy **list, MTX target, u16 num)
+{
+    u16 count = 0;
+    f32 dist[HOMING_MAX];
+    VEC start;
+    VEC emPos;
+    MTX mat;
+    VEC top;
+    VEC bottom;
+    VEC hitPos;
+    u32 hit;
+
+    if (num > HOMING_MAX)
+        num = HOMING_MAX;
+    for (u16 i = 0; i < num; i++)
+        list[i] = NULL;
+    for (cEnemyHuman *em = EmCtrl.emArrayMoveBegin(); em; em = em->next) {
+        if (em->emflg & EMFLG_DIE_EVENT)
+            continue;
+        if (em->emflg & EMFLG_FRIEND)
+            continue;
+        if (em->emflg & EMFLG_NO_DEVIL)
+            continue;
+        if (em->emflg & (EMFLG_EVENT | EMFLG_DIE_EVENT))
+            continue;
+        int type = em->getEmType(); /* FAKE: nothing uses it (nor type2 below), they only change places on the stack */
+        if (!Dest_ck(pos, ang[1], em->pos, PI / 4.0f))
+            continue;
+        if (!(em->emflgOld & EMFLG_ON_MAT_KEEP))
+            continue;
+        copyVec(start, pos);
+        copyVec(emPos, em->pos);
+        f32 length = capVu0LengthAB(start, emPos);
+        if (length > 250.0f)
+            continue;
+        for (u16 i = 0; i < num; i++) {
+            int type2 = em->getEmType();
+            if (list[i] == NULL || length <= dist[i]) {
+                for (u16 j = num - 1; j > i; j--) {
+                    list[j] = list[j - 1];
+                    dist[j] = dist[j - 1];
+                }
+                if (count < num)
+                    count++;
+                list[i] = em;
+                dist[i] = length;
+                break;
+            }
+        }
+    }
+    start[0] = 0.0f;
+    start[1] = 0.0f;
+    start[2] = 100.0f;
+    start[3] = 1.0f;
+    sceVu0RotMatrixY(mat, unitMat, ang[1]);
+    sceVu0ApplyMatrix(start, mat[0], start);
+    capVu0AddVectorXYZ(start, pos, start);
+    top = start;
+    bottom = start;
+    top[1] += 200.0f;
+    bottom[1] -= 10000.0f;
+    u32 *poly = cAD.HitCheck(hit, top, bottom, ATARI_GROUND, 0, 0, NULL, NULL);
+    if (hit) {
+        cAD.getKoten(poly, 0, hitPos);
+        start[1] = hitPos[1];
+    } else {
+        start[1] = start[1] - 20.0f;
+    }
+    copyVec(target[0], start);
+    return count;
+}

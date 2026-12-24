@@ -6,6 +6,11 @@
 #include "cIdDrawManager.h"
 #include "cScroll.h"
 
+EPL_SP_ACT sp_act[] = {
+    {PL_RNO1_TAME, 300},
+    {SP_ACT_END},
+};
+
 cEPl01::cEPl01()
 {
 }
