@@ -480,7 +480,7 @@ MovePolygon,,0x30,no,7,at least
 MsgInfo,,0x1c,yes,4,hand: the step of vector<MsgInfo>
 MsgPageInfo,,0x18,yes,5,hand: the step of vector<MsgPageInfo>
 objEvent,cObj,0x340,no,2,at least
-PRIM_MEMORY_INFO,,0x58,no,6,at least
+PRIM_MEMORY_INFO,,0x2C,yes,6,hand: the step in both arrays; 0x58 was the second entry
 QWORD,,0x10,yes,22,hand: 16 bytes by its name and by its use in libgs
 r000,RoomBase,0x540,yes,9,hand: operator new
 r001,RoomBase,0x430,yes,17,hand: operator new

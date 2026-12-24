@@ -856,7 +856,61 @@ QWORD *cOriginParts::CreateDmaPrimDataScrollBlock(int, int fge, int abe)
     return p;
 }
 
-INCLUDE_ASM(CreateDmaDataScrollBlock__12cOriginPartsii);
+void cOriginParts::CreateDmaDataScrollBlock(int fge, int abe)
+{
+    PARTS_ENV_NC_TAGS *env;
+    QWORD *p;
+
+    if (primInfo->isCreated[Sys.bufferNo] == 1) {
+        this->env = primInfo->primStart[Sys.bufferNo];
+        p = this->env;
+        env = (PARTS_ENV_NC_TAGS *)p;
+        env->fogcol.DATA = SCE_GS_SET_FOGCOL(WorldLight.fogColor[0], WorldLight.fogColor[1], WorldLight.fogColor[2]);
+        env->fogcol.ADDR = SCE_GS_FOGCOL;
+        return;
+    }
+
+    this->env = primInfo->primStart[Sys.bufferNo];
+    p = this->env;
+    primInfo->prim = p;
+    if (!mdb)
+        return;
+
+    env = (PARTS_ENV_NC_TAGS *)p;
+    env->dmaTag.d[0] = DMATAG_CNT | 7;
+    env->dmaTag.w[2] = VIF_FLUSH;
+    env->dmaTag.w[3] = VIF_DIRECT | 7;
+    env->gifTag.d[0] = SCE_GIF_SET_TAG(6, 1, 0, 0, 0, 1);
+    env->gifTag.w[2] = SCE_GIF_REG_AD;
+    env->gifTag.w[3] = 0;
+    env->test.DATA = SCE_GS_SET_TEST(1, 6, 0, 0, 0, 0, 1, 2);
+    env->test.ADDR = SCE_GS_TEST_1;
+    int texNo = vramNo + textureNo;
+    env->tex0.DATA = VRAM_TEX0(texNo);
+    env->tex0.ADDR = SCE_GS_TEX0_1;
+    u32 mxl = VRAM_MXL(texNo);
+    env->tex1.DATA = SCE_GS_SET_TEX1(0, mxl, 1, 4, 1, 0, -110);
+    env->tex1.ADDR = SCE_GS_TEX1_1;
+    env->fogcol.DATA = SCE_GS_SET_FOGCOL(WorldLight.fogColor[0], WorldLight.fogColor[1], WorldLight.fogColor[2]);
+    env->fogcol.ADDR = SCE_GS_FOGCOL;
+    env->alpha.DATA = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0x80);
+    env->alpha.ADDR = SCE_GS_ALPHA_1;
+    env->clamp.DATA = 0;
+    env->clamp.ADDR = SCE_GS_CLAMP_1;
+
+    p = primInfo->AddPrim(sizeof(*env) / 16);
+    env->dmaTag.d[0] = DMA_ADDR(p) | (DMATAG_CALL | 7);
+    prim[Sys.bufferNo] = p;
+    p = CreateDmaPrimDataScrollBlock(stripNo, fge, abe);
+    clearQword(&p[-1]);
+    p[-1].d[0] = DMATAG_RET;
+    p[-1].w[2] = 0;
+    p[-1].w[3] = 0;
+    env->retTag.d[0] = DMATAG_RET;
+    env->retTag.w[2] = 0;
+    env->retTag.w[3] = 0;
+    primInfo->isCreated[Sys.bufferNo] = 1;
+}
 
 QWORD *cOriginParts::CreateDmaPrimDataScrollBlockTest(int, int fge, int abe)
 {
@@ -958,9 +1012,109 @@ QWORD *cOriginParts::CreateDmaPrimDataScrollBlockTest(int, int fge, int abe)
     return p;
 }
 
-INCLUDE_ASM(CreateDmaDataScrollBlockTest__12cOriginPartsii);
+void cOriginParts::CreateDmaDataScrollBlockTest(int fge, int abe)
+{
+    PARTS_ENV_NC_TAGS *env;
+    QWORD *p;
 
-INCLUDE_ASM(CreateDmaDataScrObj__12cOriginPartsUlP17PARTS_ENV_NC_TAGSii);
+    if (primInfo->isCreated[Sys.bufferNo] == 1) {
+        this->env = primInfo->primStart[Sys.bufferNo];
+        p = this->env;
+        env = (PARTS_ENV_NC_TAGS *)p;
+        env->fogcol.DATA = SCE_GS_SET_FOGCOL(WorldLight.fogColor[0], WorldLight.fogColor[1], WorldLight.fogColor[2]);
+        env->fogcol.ADDR = SCE_GS_FOGCOL;
+        return;
+    }
+
+    this->env = primInfo->primStart[Sys.bufferNo];
+    p = this->env;
+    primInfo->prim = p;
+    if (!mdb)
+        return;
+
+    env = (PARTS_ENV_NC_TAGS *)p;
+    env->dmaTag.d[0] = DMATAG_CNT | 7;
+    env->dmaTag.w[2] = VIF_FLUSH;
+    env->dmaTag.w[3] = VIF_DIRECT | 7;
+    env->gifTag.d[0] = SCE_GIF_SET_TAG(6, 1, 0, 0, 0, 1);
+    env->gifTag.w[2] = SCE_GIF_REG_AD;
+    env->gifTag.w[3] = 0;
+    env->test.DATA = SCE_GS_SET_TEST(1, 6, 0, 0, 0, 0, 1, 2);
+    env->test.ADDR = SCE_GS_TEST_1;
+    int texNo = vramNo + textureNo;
+    env->tex0.DATA = VRAM_TEX0(texNo);
+    env->tex0.ADDR = SCE_GS_TEX0_1;
+    u32 mxl = VRAM_MXL(texNo);
+    env->tex1.DATA = SCE_GS_SET_TEX1(0, mxl, 1, 4, 1, 0, -110);
+    env->tex1.ADDR = SCE_GS_TEX1_1;
+    env->fogcol.DATA = SCE_GS_SET_FOGCOL(WorldLight.fogColor[0], WorldLight.fogColor[1], WorldLight.fogColor[2]);
+    env->fogcol.ADDR = SCE_GS_FOGCOL;
+    env->alpha.DATA = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0x80);
+    env->alpha.ADDR = SCE_GS_ALPHA_1;
+    env->clamp.DATA = 0;
+    env->clamp.ADDR = SCE_GS_CLAMP_1;
+
+    p = primInfo->AddPrim(sizeof(*env) / 16);
+    env->dmaTag.d[0] = DMA_ADDR(p) | (DMATAG_CALL | 7);
+    prim[Sys.bufferNo] = p;
+    p = CreateDmaPrimDataScrollBlockTest(stripNo, fge, abe);
+    clearQword(&p[-1]);
+    p[-1].d[0] = DMATAG_RET;
+    p[-1].w[2] = 0;
+    p[-1].w[3] = 0;
+    env->retTag.d[0] = DMATAG_RET;
+    env->retTag.w[2] = 0;
+    env->retTag.w[3] = 0;
+    primInfo->isCreated[Sys.bufferNo] = 1;
+}
+
+void cOriginParts::CreateDmaDataScrObj(u64 alpha, PARTS_ENV_NC_TAGS *env, int fge, int abe)
+{
+    QWORD *p = primInfo->primStart[Sys.bufferNo];
+
+    if (!mdb)
+        return;
+
+    this->env = (QWORD *)env;
+    env->dmaTag.w[2] = VIF_FLUSH;
+    env->dmaTag.w[3] = VIF_DIRECT | 7;
+    env->gifTag.d[0] = SCE_GIF_SET_TAG(6, 1, 0, 0, 0, 1);
+    env->gifTag.w[2] = SCE_GIF_REG_AD;
+    env->gifTag.w[3] = 0;
+    env->test.DATA = SCE_GS_SET_TEST(1, 6, 0, 0, 0, 0, 1, 2);
+    env->test.ADDR = SCE_GS_TEST_1;
+    int texNo = vramNo + textureNo;
+    env->tex0.DATA = VRAM_TEX0(texNo);
+    env->tex0.ADDR = SCE_GS_TEX0_1;
+    u32 mxl = VRAM_MXL(texNo);
+    env->tex1.DATA = SCE_GS_SET_TEX1(0, mxl, 1, 4, 1, 0, -110);
+    env->tex1.ADDR = SCE_GS_TEX1_1;
+    env->fogcol.DATA = SCE_GS_SET_FOGCOL(WorldLight.fogColor[0], WorldLight.fogColor[1], WorldLight.fogColor[2]);
+    env->fogcol.ADDR = SCE_GS_FOGCOL;
+    env->alpha.DATA = alpha;
+    env->alpha.ADDR = SCE_GS_ALPHA_1;
+    env->clamp.DATA = 0;
+    env->clamp.ADDR = SCE_GS_CLAMP_1;
+    env->retTag.d[0] = DMATAG_RET;
+    env->retTag.w[2] = 0;
+    env->retTag.w[3] = 0;
+
+    if (primInfo->isCreated[Sys.bufferNo] == 1) {
+        env->dmaTag.d[0] = DMA_ADDR(primInfo->primStart[Sys.bufferNo]) | (DMATAG_CALL | 7);
+        return;
+    }
+
+    p = primInfo->primStart[Sys.bufferNo];
+    primInfo->prim = p;
+    prim[Sys.bufferNo] = p;
+    env->dmaTag.d[0] = DMA_ADDR(primInfo->primStart[Sys.bufferNo]) | (DMATAG_CALL | 7);
+    p = CreateDmaPrimDataScrObj(stripNo, fge, abe);
+    clearQword(&p[-1]);
+    p[-1].d[0] = DMATAG_RET;
+    p[-1].w[2] = 0;
+    p[-1].w[3] = 0;
+    primInfo->isCreated[Sys.bufferNo] = 1;
+}
 
 QWORD *cOriginParts::CreateDmaPrimDataScrObj(int, int fge, int abe)
 {
@@ -1037,7 +1191,53 @@ QWORD *cOriginParts::CreateDmaPrimDataScrObj(int, int fge, int abe)
     return p;
 }
 
-INCLUDE_ASM(CreateDmaDataScrObjTest__12cOriginPartsUlP17PARTS_ENV_NC_TAGSii);
+void cOriginParts::CreateDmaDataScrObjTest(u64 alpha, PARTS_ENV_NC_TAGS *env, int fge, int abe)
+{
+    QWORD *p = primInfo->primStart[Sys.bufferNo];
+
+    if (!mdb)
+        return;
+
+    this->env = (QWORD *)env;
+    env->dmaTag.w[2] = VIF_FLUSH;
+    env->dmaTag.w[3] = VIF_DIRECT | 7;
+    env->gifTag.d[0] = SCE_GIF_SET_TAG(6, 1, 0, 0, 0, 1);
+    env->gifTag.w[2] = SCE_GIF_REG_AD;
+    env->gifTag.w[3] = 0;
+    env->test.DATA = SCE_GS_SET_TEST(1, 6, 0, 0, 0, 0, 1, 2);
+    env->test.ADDR = SCE_GS_TEST_1;
+    int texNo = vramNo + textureNo;
+    env->tex0.DATA = VRAM_TEX0(texNo);
+    env->tex0.ADDR = SCE_GS_TEX0_1;
+    u32 mxl = VRAM_MXL(texNo);
+    env->tex1.DATA = SCE_GS_SET_TEX1(0, mxl, 1, 4, 1, 0, -110);
+    env->tex1.ADDR = SCE_GS_TEX1_1;
+    env->fogcol.DATA = SCE_GS_SET_FOGCOL(WorldLight.fogColor[0], WorldLight.fogColor[1], WorldLight.fogColor[2]);
+    env->fogcol.ADDR = SCE_GS_FOGCOL;
+    env->alpha.DATA = alpha;
+    env->alpha.ADDR = SCE_GS_ALPHA_1;
+    env->clamp.DATA = 0;
+    env->clamp.ADDR = SCE_GS_CLAMP_1;
+    env->retTag.d[0] = DMATAG_RET;
+    env->retTag.w[2] = 0;
+    env->retTag.w[3] = 0;
+
+    if (primInfo->isCreated[Sys.bufferNo] == 1) {
+        env->dmaTag.d[0] = DMA_ADDR(primInfo->primStart[Sys.bufferNo]) | (DMATAG_CALL | 7);
+        return;
+    }
+
+    p = primInfo->primStart[Sys.bufferNo];
+    primInfo->prim = p;
+    prim[Sys.bufferNo] = p;
+    env->dmaTag.d[0] = DMA_ADDR(primInfo->primStart[Sys.bufferNo]) | (DMATAG_CALL | 7);
+    p = CreateDmaPrimDataScrObjTest(stripNo, fge, abe);
+    clearQword(&p[-1]);
+    p[-1].d[0] = DMATAG_RET;
+    p[-1].w[2] = 0;
+    p[-1].w[3] = 0;
+    primInfo->isCreated[Sys.bufferNo] = 1;
+}
 
 QWORD *cOriginParts::CreateDmaPrimDataScrObjTest(int, int fge, int abe)
 {
@@ -1141,7 +1341,54 @@ QWORD *cOriginParts::CreateDmaPrimDataScrObjTest(int, int fge, int abe)
     return p;
 }
 
-INCLUDE_ASM(CreateDmaDataScrObjW2__12cOriginPartsUlP17PARTS_ENV_NC_TAGSii);
+void cOriginParts::CreateDmaDataScrObjW2(u64 alpha, PARTS_ENV_NC_TAGS *env, int fge, int abe)
+{
+    QWORD *p = primInfo->primStart[Sys.bufferNo];
+
+    if (!mdb)
+        return;
+
+    this->env = (QWORD *)env;
+    cMdb file((u32)mdb);
+    env->dmaTag.w[2] = VIF_FLUSH;
+    env->dmaTag.w[3] = VIF_DIRECT | 7;
+    env->gifTag.d[0] = SCE_GIF_SET_TAG(6, 1, 0, 0, 0, 1);
+    env->gifTag.w[2] = SCE_GIF_REG_AD;
+    env->gifTag.w[3] = 0;
+    env->test.DATA = SCE_GS_SET_TEST(1, 6, 0, 0, 0, 0, 1, 2);
+    env->test.ADDR = SCE_GS_TEST_1;
+    int texNo = vramNo + textureNo;
+    env->tex0.DATA = VRAM_TEX0(texNo);
+    env->tex0.ADDR = SCE_GS_TEX0_1;
+    u32 mxl = VRAM_MXL(texNo);
+    env->tex1.DATA = SCE_GS_SET_TEX1(0, mxl, 1, 4, 1, 0, -110);
+    env->tex1.ADDR = SCE_GS_TEX1_1;
+    env->fogcol.DATA = SCE_GS_SET_FOGCOL(WorldLight.fogColor[0], WorldLight.fogColor[1], WorldLight.fogColor[2]);
+    env->fogcol.ADDR = SCE_GS_FOGCOL;
+    env->alpha.DATA = alpha;
+    env->alpha.ADDR = SCE_GS_ALPHA_1;
+    env->clamp.DATA = 0;
+    env->clamp.ADDR = SCE_GS_CLAMP_1;
+    env->retTag.d[0] = DMATAG_RET;
+    env->retTag.w[2] = 0;
+    env->retTag.w[3] = 0;
+
+    if (primInfo->isCreated[Sys.bufferNo] == 1) {
+        env->dmaTag.d[0] = DMA_ADDR(primInfo->primStart[Sys.bufferNo]) | (DMATAG_CALL | 7);
+        return;
+    }
+
+    p = primInfo->primStart[Sys.bufferNo];
+    primInfo->prim = p;
+    prim[Sys.bufferNo] = p;
+    env->dmaTag.d[0] = DMA_ADDR(primInfo->primStart[Sys.bufferNo]) | (DMATAG_CALL | 7);
+    p = CreateDmaPrimDataScrObjW2(stripNo, fge, abe);
+    clearQword(&p[-1]);
+    p[-1].d[0] = DMATAG_RET;
+    p[-1].w[2] = 0;
+    p[-1].w[3] = 0;
+    primInfo->isCreated[Sys.bufferNo] = 1;
+}
 
 QWORD *cOriginParts::CreateDmaPrimDataScrObjW2(int, int fge, int abe)
 {
@@ -1224,7 +1471,54 @@ QWORD *cOriginParts::CreateDmaPrimDataScrObjW2(int, int fge, int abe)
     return p;
 }
 
-INCLUDE_ASM(CreateDmaDataScrObjW2Test__12cOriginPartsUlP17PARTS_ENV_NC_TAGSii);
+void cOriginParts::CreateDmaDataScrObjW2Test(u64 alpha, PARTS_ENV_NC_TAGS *env, int fge, int abe)
+{
+    QWORD *p = primInfo->primStart[Sys.bufferNo];
+
+    if (!mdb)
+        return;
+
+    this->env = (QWORD *)env;
+    cMdb file((u32)mdb);
+    env->dmaTag.w[2] = VIF_FLUSH;
+    env->dmaTag.w[3] = VIF_DIRECT | 7;
+    env->gifTag.d[0] = SCE_GIF_SET_TAG(6, 1, 0, 0, 0, 1);
+    env->gifTag.w[2] = SCE_GIF_REG_AD;
+    env->gifTag.w[3] = 0;
+    env->test.DATA = SCE_GS_SET_TEST(1, 6, 0, 0, 0, 0, 1, 2);
+    env->test.ADDR = SCE_GS_TEST_1;
+    int texNo = vramNo + textureNo;
+    env->tex0.DATA = VRAM_TEX0(texNo);
+    env->tex0.ADDR = SCE_GS_TEX0_1;
+    u32 mxl = VRAM_MXL(texNo);
+    env->tex1.DATA = SCE_GS_SET_TEX1(0, mxl, 1, 4, 1, 0, -110);
+    env->tex1.ADDR = SCE_GS_TEX1_1;
+    env->fogcol.DATA = SCE_GS_SET_FOGCOL(WorldLight.fogColor[0], WorldLight.fogColor[1], WorldLight.fogColor[2]);
+    env->fogcol.ADDR = SCE_GS_FOGCOL;
+    env->alpha.DATA = alpha;
+    env->alpha.ADDR = SCE_GS_ALPHA_1;
+    env->clamp.DATA = 0;
+    env->clamp.ADDR = SCE_GS_CLAMP_1;
+    env->retTag.d[0] = DMATAG_RET;
+    env->retTag.w[2] = 0;
+    env->retTag.w[3] = 0;
+
+    if (primInfo->isCreated[Sys.bufferNo] == 1) {
+        env->dmaTag.d[0] = DMA_ADDR(primInfo->primStart[Sys.bufferNo]) | (DMATAG_CALL | 7);
+        return;
+    }
+
+    p = primInfo->primStart[Sys.bufferNo];
+    primInfo->prim = p;
+    prim[Sys.bufferNo] = p;
+    env->dmaTag.d[0] = DMA_ADDR(primInfo->primStart[Sys.bufferNo]) | (DMATAG_CALL | 7);
+    p = CreateDmaPrimDataScrObjW2Test(stripNo, fge, abe);
+    clearQword(&p[-1]);
+    p[-1].d[0] = DMATAG_RET;
+    p[-1].w[2] = 0;
+    p[-1].w[3] = 0;
+    primInfo->isCreated[Sys.bufferNo] = 1;
+}
 
 QWORD *cOriginParts::CreateDmaPrimDataScrObjW2Test(int, int fge, int abe)
 {
