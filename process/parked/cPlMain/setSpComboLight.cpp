@@ -1,9 +1,9 @@
-/* cPl::setSpComboLight(u8, int), this form 73% (97 instructions, the game 99): registers.
-   Stuck: the game keeps the upper half of the address of WorldLight in $s3 through the loop, id in $s1 and time in $s2.
-   Excluded: a pointer to WorldLight for all calls or for the loop (78% with a reference at the end), do/while, u32 counter.
-   permute.py, 4 minutes: 84% when the counter of the loop is the variable that took get_PlId() before (`int ret = get_PlId();
-   int id = ret; ... for (ret = 0; ret < 23; ret++) if (id != ret)`), an unnatural form.
-   Next: the reference for a part of the calls only. */
+/* cPl::setSpComboLight(u8, int), 87.9% (97 instructions, the game 99): all registers are right, with a pointer `light` for the calls of the two arms and the object itself behind them.
+   Stuck: the pointer is set in front of the `if`; the game has `lui %hi(WorldLight)` in each arm ($s0 and $v0) and a copy of it into $s3, which SetAmbScr and the loop use.
+   Without the pointer (72.7%) the upper half gets $s0: it is copied from a value that lives in $s0, and the counter of the loop avoids that register (find_reg, regs_someone_prefers).
+   Excluded: the pointer set in one or both arms, at their top or at the call; for the loop or SetAmbScr only; one variable for all calls (83.8%);
+   the counter at the top, u8, u32; continue; the tail in both arms; other orders in the arms; permute.py for 4 minutes.
+   Next: what makes the value of the second arm short ($v0, copied to $s3 in front of GetInitAmbScr). */
 void cPl::setSpComboLight(u8 dark, int time)
 {
     VEC col;
@@ -13,6 +13,7 @@ void cPl::setSpComboLight(u8 dark, int time)
     if (check_EmPl())
         return;
     int id = get_PlId();
+    cWorldLight *light = &WorldLight;
     if (dark) {
         add[0] = 0.2f;
         add[1] = 0.2f;
@@ -28,13 +29,13 @@ void cPl::setSpComboLight(u8 dark, int time)
             break;
         }
         copyVec(col, add);
-        WorldLight.SetFogCol(0, 0, 0, time);
+        light->SetFogCol(0, 0, 0, time);
     } else {
         add[0] = 0.25f;
         add[1] = 0.25f;
         add[2] = 0.25f;
         add[3] = 0.0f;
-        WorldLight.GetInitAmbScr(init);
+        light->GetInitAmbScr(init);
         capVu0AddVectorXYZ(col, init, add);
     }
     WorldLight.SetAmbScr(col, time);
