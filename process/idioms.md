@@ -11,6 +11,8 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [code] `x > 47` as `li 47; slt` instead of `slti; xori`, while `-47` beside it is an immediate -> a local `int limit = 47;` used as `x > limit` and `x < -limit` (convertAnalogStickValue of pad).
+- [data] an empty function with a stack frame, and texts in .rodata that nothing uses -> switched off prints: `return;` with the calls behind it; the frame is the room for their arguments (Pad_mess).
 - [flow] range check of an index: ours `bnez` with the good case last, the game `beqz` with the good case first and the error last ->
   `if (no >= MAX) { return -1; } ...; return 0;` in the source: the error test first (flSpuMapGetBankSize, mlMemMapSetPhdAddr)
 - [referent] one or two constants in other callee-saved registers, another one loaded anew in the loop -> a block stands twice in the source,

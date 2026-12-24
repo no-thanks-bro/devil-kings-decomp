@@ -14,7 +14,8 @@ tools/cc.py calls it as the last step of a compile.
    random letters (`_GLOBAL_$I$D__muhon_prog_main.cppfEcaaa`). They get the game's own name when
    config/functions.csv has one for this source file, otherwise the name without the letters. The function
    that both call has the same name in every file: it gets the file's name behind it,
-   `__static_initialization_and_destruction_0$map_obj`, as in config/symbols.csv.
+   `__static_initialization_and_destruction_0$map_obj`, as in config/symbols.csv. The namespace without a name
+   (`_GLOBAL_$N$D__muhon_prog_pad.cppZubaaa`) is part of its functions' names and gets the game's own name too.
 3. The global pointer. The assembler takes gp as 0x4000 behind the start of the object's small data (.reginfo) and
    writes its gp-relative fields for that. They are written again for gp = 0: then a field holds the
    plain offset, as in the other kinds of relocations.
@@ -45,6 +46,8 @@ C0 = {"bc0f": 0, "bc0t": 1, "bc0fl": 2, "bc0tl": 3}
 BRANCH = re.compile(r"^\s*(b|beqz|bnez|beqzl|bnezl|%s)\s+(\S.*?)\s*(#.*)?$" % "|".join([*OP, *RI, *C1, *C0]))
 CTOR = re.compile(r"(_GLOBAL_\$([IDF])\$\d?[\w.$]*?([^_./\\]\w*\.(?:cpp|cc|c|C)))[A-Za-z0-9]{6}(?![\w.$])")
 
+SPACE = re.compile(r"(?<=\D)\d+_GLOBAL_\$N\$[\w.$]*?\.cpp[A-Za-z0-9]{6}")
+
 
 @functools.lru_cache(None)
 def ctor_names():
@@ -64,8 +67,22 @@ def names_of(stem):
     return [every.get((k, stem + ".cpp")) or next((n for (i, f), n in every.items() if i == k and f.endswith("_" + stem + ".cpp")), "") for k in "ID"]
 
 
+@functools.lru_cache(None)
+def spaces():
+    """{source file name: the game's name of its namespace without a name, with the length in front}"""
+    out = {}
+    with open(os.path.join(ROOT, "config", "functions.csv"), encoding="utf-8") as f:
+        for r in csv.reader(f):
+            m = len(r) > 3 and re.search(r"(?<=\D)\d+_GLOBAL_\$N\$D__muhon_prog_(.*?\.cpp)\w{6}", r[3])
+            if m:
+                out[m[1]] = m[0]
+    return out
+
+
 def rename(text, stem):
     own = dict(zip("ID", names_of(stem)))
+    if stem + ".cpp" in spaces():
+        text = SPACE.sub(lambda m: spaces()[stem + ".cpp"], text)
     text = re.sub(r"(__static_initialization_and_destruction_0)(?![\w.$])", lambda m: m[1] + "$" + stem, text)
     return CTOR.sub(lambda m: own.get(m[2]) or m[1], text)
 

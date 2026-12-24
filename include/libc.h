@@ -19,6 +19,8 @@ char* strcpy(char* to, const char* from);
 char* strcat(char* to, const char* from);
 char* strrchr(const char* s, int c);
 
+f32 atan2f(f32 y, f32 x);
+
 void __assert(const char* file, int line, const char* expression);
 #ifdef __cplusplus
 }

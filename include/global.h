@@ -160,23 +160,52 @@ enum STOP_FLAG
     STOP_36 = 36 /* has no name in the editor; always set with STOP_TIMER */
 };
 
-/* One controller as the game reads it. */
-struct JOY_WORK
+enum
 {
-    u16 field_0x00;
-    u16 on;                /* 0x02: held */
-    u8 field_0x04[0xC];    /* 0x04 */
+    JOY_BUTTON_MAX = 16
 };
 
-/* The two controllers as the game sees them. */
-struct PAD_STATE
+/* One controller as the game sees it. The buttons are bits (SCE_PAD.. of libpad.h). */
+struct JOY_WORK
 {
-    u32 field_0x00[21];
+    u16 on;                          /* 0x00: held */
+    u16 old;                         /* 0x02: held in the last frame */
+    u16 trg;                         /* 0x04: pressed in this frame */
+    u16 off;                         /* 0x06: let go in this frame */
+    u8 field_0x08[4];
+    u32 analog2Digital;              /* 0x0C: the left stick counts as the arrow buttons too */
+    u8 field_0x10[2];
+    u16 repeat;                      /* 0x12: pressed, and again and again while it is held */
+    u16 repeatSlow;                  /* 0x14 */
+    s8 repeatTime[JOY_BUTTON_MAX];     /* 0x16: frames until the next time */
+    s8 repeatSlowTime[JOY_BUTTON_MAX]; /* 0x26 */
+    u8 rawRightX;                    /* 0x36: the sticks, 255 = left and up */
+    u8 rawRightY;                    /* 0x37 */
+    u8 rawLeftX;                     /* 0x38 */
+    u8 rawLeftY;                     /* 0x39 */
+    u8 pressUp;                      /* 0x3A: how hard, 0 to 255 */
+    u8 pressDown;                    /* 0x3B */
+    u8 pressLeft;                    /* 0x3C */
+    u8 pressRight;                   /* 0x3D */
+    u8 pressTriangle;                /* 0x3E */
+    u8 pressCross;                   /* 0x3F */
+    u8 pressSquare;                  /* 0x40 */
+    u8 pressCircle;                  /* 0x41 */
+    u8 pressL1;                      /* 0x42 */
+    u8 pressR1;                      /* 0x43 */
+    u8 pressL2;                      /* 0x44 */
+    u8 pressR2;                      /* 0x45 */
+    s8 leftX;                        /* 0x46: the sticks, 0 in the middle, right and up are positive */
+    s8 leftY;                        /* 0x47 */
+    s8 rightX;                       /* 0x48 */
+    s8 rightY;                       /* 0x49 */
+    f32 angle;                       /* 0x4C: of the left stick or the arrow buttons */
+    f32 worldAngle;                  /* 0x50: the same, seen from the camera */
 };
 
 struct SYSTEM_WORK
 {
-    PAD_STATE pad[2];        /* 0x000 */
+    JOY_WORK pad[2];         /* 0x000 */
     u32 frame;               /* 0x0A8: counts on */
     u32 bufferNo;            /* 0x0AC: the picture that is drawn now, 0 or 1 */
     u8 field_0x0B0[4];

@@ -7,7 +7,7 @@
 /* What the player did in one picture. */
 struct REPLAY_FRAME_DATA
 {
-    PAD_STATE pad[2]; /* 0x000 */
+    JOY_WORK pad[2];  /* 0x000 */
     KEYBD_DATA keyBord; /* 0x0A8 */
     u8 field_0x14c[0x34]; /* 0x14C */
 } __attribute__((aligned(16)));

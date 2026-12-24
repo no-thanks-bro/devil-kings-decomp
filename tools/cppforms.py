@@ -977,7 +977,7 @@ def chain(f, rnd):
         for p in reversed(ps):
             v = N("as", "=", [p, v])
         return N("ex", None, [v])
-    todo = [(b, i) for b in f.blocks() for i, s in enumerate(b.c) if assign_of(s) and assign_of(s)[1].k == "as"]
+    todo = [(b, i) for b in f.blocks() for i, s in enumerate(b.c) if assign_of(s) and assign_of(s)[1].k == "as" and assign_of(s)[1].v == "="]
     joins = [(b, i) for b in f.blocks() for i in range(len(b.c) - 1) if assign_of(b.c[i]) and assign_of(b.c[i + 1])
              and show(flat(b.c[i].c[0])[1]) == show(flat(b.c[i + 1].c[0])[1])
              and (is_const(flat(b.c[i].c[0])[1]) or flat(b.c[i].c[0])[1].k == "id")]

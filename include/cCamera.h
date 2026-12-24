@@ -1,7 +1,8 @@
 #ifndef CCAMERA_H
 #define CCAMERA_H
 
-#include "types.h"
+#include <new>
+#include "vec.h"
 
 class cCamera
 {
@@ -10,6 +11,15 @@ public:
     void ReqEventCamera(u8 *data);
     void InterpolationDefaultCamera(int time);
     void ResetCameraPosByFastForwarding(int time);
+
+    u8 field_0x000[0x130];
+    MTX worldScreen;     /* 0x130: from the world to the screen */
+    u8 field_0x170[0x4B0];
+    VEC target;          /* 0x620: where it looks */
+    u8 field_0x630[0x10];
+    VEC pos;             /* 0x640 */
+    u8 field_0x650[0x84];
+    f32 stickAngle;      /* 0x6D4: GUESS: taken from the direction of the stick */
 };
 
 extern cCamera CamWork;

@@ -490,8 +490,10 @@ def main(argv):
             if cls and not class_items(cls):
                 best[r] = (-1, False, None, s[3], '\nthe class %s is not declared yet' % cls), 0
                 continue
-            heads = [header_of('::'.join(words_of(n)[:-1])) for n in (name, s[2], b.name)]
-            full = include(whole if src else text, heads)
+            full = whole if src else text
+            own = {'::'.join(words_of(n)[:-1]) for n in (name, s[2], b.name)}
+            own = sorted(c for c in own if not re.search(r'^[ \t]*(class|struct)[ \t]+%s\b[^;{]*\{' % re.escape(c), full, re.M))    # else it is there twice
+            full = include(full, [header_of(c) for c in own])
             for t in candidates(s[3], of(s[1].image), s[1], of(b.image), b, s[2], full, how):
                 jobs.append((r, near(s), (place(full, name, b.name, t), base, t, b, how)))
         with cf.ThreadPoolExecutor(a.j) as ex:

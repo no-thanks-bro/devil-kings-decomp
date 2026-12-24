@@ -214,6 +214,16 @@ def permuting():
     import permute
     got = permute.uncommented('a /* x\ny */ = "/* no */"; // z\nb')
     check("permute.py: comments go, literals and lines stay", got == 'a  \n = "/* no */";  \nb', repr(got))
+    import random
+    import cppforms
+    ctx = cppforms.Context("struct cObj { int y; };\n")
+    for what, body in (("a value that changes something is no link of a chain", "y = p->y += 8;"), ("chains", "y = p->y = 8;")):
+        f = cppforms.Function("void f(cObj* p)\n{\n    int y;\n    %s\n    p->y = y;\n}\n" % body, ctx)
+        try:
+            new = {g.text() for g in (cppforms.change(f, random.Random(k), 1, ["chain"]) for k in range(40)) if g}
+        except ValueError as e:
+            new = e
+        check("cppforms.py: " + what, new == set() if "+=" in body else new and not isinstance(new, ValueError), new)
 
 
 def saving():

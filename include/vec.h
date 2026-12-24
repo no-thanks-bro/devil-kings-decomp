@@ -24,6 +24,7 @@ typedef f32 MTX[4][4] __attribute__((aligned(16)));
 extern "C" {
 void sceVu0AddVector(f32 *out, f32 *a, f32 *b);
 void sceVu0ApplyMatrix(f32 *out, f32 *m, f32 *v);
+void sceVu0DivVector(f32 *out, f32 *v, f32 div);
 void sceVu0Normalize(f32 *out, f32 *v);
 void sceVu0SubVector(f32 *out, f32 *a, f32 *b);
 void sceVu0OuterProduct(f32 *out, f32 *a, f32 *b);
