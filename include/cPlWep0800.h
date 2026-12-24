@@ -17,7 +17,7 @@ public:
     virtual void r0_init();
     virtual void attackPosScale(u32, VEC &, ATK_CK_WORK &);
     virtual void plWepCk();
-    void setPartsScale(u32, f32);
+    void setPartsScale(u32 no, f32 rate);
     virtual void PartsWorldCalcCore();
     virtual void attack();
     void setRno12(u8 a, u8)
@@ -26,7 +26,7 @@ public:
         rno2 = 0;
     }
 
-    f32 field_0xb80;     /* 0xB80 ? */
+    f32 partsScale;      /* 0xB80: how large it is now */
     u8 field_0xb84[0xC]; /* 0xB84 */
     /* size 0xB90 */
 };

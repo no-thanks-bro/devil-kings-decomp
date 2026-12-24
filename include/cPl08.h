@@ -7,6 +7,26 @@
 class cPl08 : public cPl
 {
 public:
+    enum /* bareHand */
+    {
+        BARE_HAND_OFF = 0,
+        BARE_HAND_ON = 1,    /* after style 1, for a while */
+        BARE_HAND_ALWAYS = 2 /* what it wears says so */
+    };
+    enum /* wepEffStep: which effect of the sequence is on the weapon */
+    {
+        WEP_EFF_NONE = 0,
+        WEP_EFF_R = 1,
+        WEP_EFF_L = 2
+    };
+    enum /* the motions without the weapon */
+    {
+        MOT_BARE_WAIT = 141,
+        MOT_BARE_RUN = 142,
+        MOT_BARE_JUMP_U = 144,
+        MOT_BARE_JUMP_D = 145
+    };
+
     cPl08();
     virtual ~cPl08();
     virtual void CreateWeapon();
@@ -18,35 +38,53 @@ public:
     virtual void r1_l2Attack();
     virtual void r1_l2AttackBack();
     virtual void r1_lAttackJump();
-    virtual void r1_hAttackJump(); /* return type ? */
-    virtual void r1_Attack_ryuha0(); /* return type ? */
-    virtual void r1_Attack_ryuha1(); /* return type ? */
+    virtual void r1_hAttackJump();
+    virtual void r1_Attack_ryuha0();
+    virtual void r1_Attack_ryuha1();
     void sude_end_check();
-    virtual void r1_Attack_ryuha2(); /* return type ? */
-    virtual void r1_Attack_ryuha3(); /* return type ? */
-    virtual void r1_Attack_ryuha4(); /* return type ? */
-    virtual void r1_Attack_ryuha5(); /* return type ? */
+    virtual void r1_Attack_ryuha2();
+    virtual void r1_Attack_ryuha3();
+    virtual void r1_Attack_ryuha4();
+    virtual void r1_Attack_ryuha5();
     virtual void r1_spCombo();
     void r1_Attack_forget();
     virtual void plCk();
     virtual int cPl08_Keyck_ryuha1_0();
-    inline virtual void jumpRateSet(); /* inline, not written yet */
-    inline virtual int plJumpMotCk(); /* inline, not written yet */
-    inline virtual int get_jumpD_motNo(); /* inline, not written yet */
-    inline virtual int get_jumpU_motNo(); /* inline, not written yet */
-    inline virtual int get_run_motNo(); /* inline, not written yet */
-    inline virtual int get_wait_motNo(); /* inline, not written yet */
+    virtual void jumpRateSet()
+    {
+        if (bareHand) {
+            speedY = 290.0f * 0.01f;
+            gravity = 0.14f;
+        } else {
+            speedY = jumpSpeed;
+            gravity = gravityDef;
+        }
+    }
+    virtual int plJumpMotCk()
+    {
+        int no = motion.motion[MOTION_HALF_0].motionNo;
+        if (bareHand)
+            return no != MOT_BARE_JUMP_U;
+        int ret = 1;
+        if (no == 2 || no == 3)
+            ret = 0;
+        return ret;
+    }
+    virtual int get_jumpD_motNo() { return bareHand ? MOT_BARE_JUMP_D : 3; }
+    virtual int get_jumpU_motNo() { return bareHand ? MOT_BARE_JUMP_U : 2; }
+    virtual int get_run_motNo() { return bareHand ? MOT_BARE_RUN : 1; }
+    virtual int get_wait_motNo() { return bareHand ? MOT_BARE_WAIT : 0; }
 
-    u8 field_0x16f0;      /* 0x16F0 */
-    u8 field_0x16f1;      /* 0x16F1 */
-    u8 field_0x16f2;      /* 0x16F2 ? */
-    u8 field_0x16f3;      /* 0x16F3 */
-    int field_0x16f4;     /* 0x16F4 */
+    u8 frameCnt;          /* 0x16F0: counts the frames, up to 99 */
+    u8 throwNum;          /* 0x16F1: how often the motion of style 5 has been played */
+    u8 throwSeCnt;        /* 0x16F2: every third ball makes a sound */
+    u8 bareHand;          /* 0x16F3: BARE_HAND_... */
+    int bareHandCount;    /* 0x16F4: frames until it takes the weapon again */
     u8 field_0x16f8[0x4]; /* 0x16F8 */
-    int field_0x16fc;     /* 0x16FC */
-    u8 field_0x1700;      /* 0x1700 */
-    u8 field_0x1701;      /* 0x1701 */
-    u8 field_0x1702;      /* 0x1702 */
+    int wepEffStep;       /* 0x16FC: WEP_EFF_... */
+    u8 wep1On;            /* 0x1700: the second weapon is seen */
+    u8 wep0Off;           /* 0x1701: it is putting the first weapon away */
+    u8 runSeOn;           /* 0x1702: the sound at the start of a run was made */
     u8 field_0x1703[0xD]; /* 0x1703 */
     /* size 0x1710 */
 };
