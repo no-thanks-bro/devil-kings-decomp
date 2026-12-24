@@ -59,9 +59,9 @@ reason for fewer lanes and is not looked at; the user says when it runs short.
 5. A header used by many units is changed by one lane at a time.
 6. Forced places (`FAKE`): one pass at the very end, 10 forms each.
 
-**First test of the mass work:** four parts of equal kind, two with `decomp-worker`, two with `decomp-wall`. Compare tokens and
-minutes per landed function, parked functions and `FAKE` marks (`tools/agent_cost.py`); write the result here and use the
-better one. Then the same with effort low for stamped copies.
+**Which agent** (tested 24 December 2026 with eight rooms, 10 KB each): `decomp-worker` 9 and 25 minutes, 0.066 and 0.117 units per KB, 2 forced forms;
+`decomp-wall` 16 and 18 minutes, 0.105 and 0.127 units, none. All functions matched with both. So: `decomp-worker` for normal parts, `decomp-wall` for hard
+ones. Not tested yet: effort low for stamped copies.
 
 ## 5. Checkpoint (about every 2 hours)
 

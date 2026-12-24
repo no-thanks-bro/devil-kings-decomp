@@ -17,5 +17,7 @@
 - **Open: three places** that the rule does not explain, one each in `cPl15`, `cEPl15` (the same source, `r1_spCombo__5cPl15` + 0x57c) and
   `r00a` (`eff_move__4r00a` + 0x168): a free %lo follows in the same function, yet the %hi went to the first %lo of the file.
   Excluded: branches, loops, labels, distance, number of entries, multiples of 4 KB, registers. More file borders do not help.
-  `eff_move__4r00a` is C++ now and matches: the compiler writes four %hi and four %lo of the table there, nothing special, and the file still differs in this one entry.
+  `eff_move__4r00a` is C++ now and matches: the compiler writes four %hi and four %lo of the table there, nothing special. The file still differs: it is 4 bytes shorter than the
+  game's (48,913 / 48,917), from 0xB97D on, inside the list of the module's own relocations. Not decoded which entry. Next idea: the order that the assembler itself wrote into the
+  object of `r00a.cpp`, before `mkrel.py` puts it in order. By hand: `ninja build/modules/r00a.rel` in build/tree (a file of `not_rebuilt.txt` is not built by itself).
 - A %hi/%lo pair that means the middle of another function is a table in .data with an index that does not start at 0 (r002 `&tbl[i - 5]`).
