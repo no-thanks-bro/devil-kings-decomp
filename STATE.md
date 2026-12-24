@@ -1,9 +1,10 @@
 # State
 
-**Where we are: 31.4% (24 December 2026, 3 pm): 2,549 of 5,540 functions.** Rooms, sound library, memory, files, 2D and text classes, movement, scenery, collision,
-game and scenario are written. `process/queue.md` says which part each of the lanes 1 to 12 has. If agents were cut off, their unlanded work is in `.lanes/N`
-(`tools/lane.sh status`). Wake them (playbook section 6), or give the same part to a new agent in the same lane, which begins with the lane's own changes.
-`decomp-wall` does large class functions very well (cEmBase: 13 of 13, 17 KB, no forced place): use it for large and hard functions at once, `decomp-worker` for files of small ones.
+**Where we are: 50.4% (24 December 2026, 3:30 pm): 3,629 of 5,540 functions.** Written: rooms, sound library, memory, files, 2D and text classes, movement, scenery, collision,
+game and scenario, camera, all base classes of the enemies, the enemy controller for the most part, half of the enemies, the centre of the effects, most of the battle display.
+In work: `process/queue.md` says which part each of the lanes 1 to 12 has. Left after that: the 21 players with their weapons (18% of the game; lane 11 does the pilot and writes `process/leads/players.md`), menus, results, effects.
+If agents were cut off, their unlanded work is in `.lanes/N` (`tools/lane.sh status`): wake them (playbook section 6), or give the same part to a new agent in the same lane.
+`decomp-wall` does large class functions very well: use it for large functions at once, `decomp-worker` for files of small ones. Functions that stay at 75 to 97% after one agent wait for the end (row B22): a whole session solved 1 of 4.
 
 ## What is known (measured during the set-up, 24 December 2026)
 
@@ -37,4 +38,4 @@ game and scenario are written. `process/queue.md` says which part each of the la
 
 ## Progress log (one line per checkpoint)
 
-- 2026-12-24: set up; foundation; 17.5%, 17 forced places, 91 guesses. Docker's memory ran full with 10 lanes (class index built per lane): mended.
+- 2026-12-24: set up; foundation; 17.5% at noon. Docker's memory ran full with 10 lanes (class index built per lane): mended. 50.4% at 3:30 pm with 12 lanes (2 hours of standstill between).

@@ -62,10 +62,10 @@ What a part leaves behind: the header of each of its classes complete, with real
 | C5 | cEffEfm, cFilter (22,400) |
 | C7 (lane 6: second half, from `__19cCockpit_ExpCounter` on) | CockpitParts_Counter (31,100; 17,500 done), `process/leads/cCockpit.md` |
 | C10 (lane 5) | CockpitParts_Map, CockpitParts_Pause (25,400) |
-| D2 (lane 7) | cEm08, cEm06, then cEm16 (each derives from the one before: cEm08, 06, 16, 02, 20, 17) |
+| D2 (lane 7) | cEm16, then cEm35 (19,200) |
 | D3 (lane 9) | cEm20, cEm17 (23,000) |
 | D4 (lane 8) | cEm18, cEm24 (18,500; from cEmBase alone) |
-| D5 | cEm35, cEm26 (22,500; from cEmBase alone) |
+| D5 (lane 8, after D4) | cEm26 (8,500) |
 | D7 | cTobiBase, cTobiCtrl (36,400; two parts) |
 | P1 | the pilot F7 (cPl00, cEPl00), then one player with his weapons and his cEPl module per part, sisters one after the other: 16 17 19 20; 09 15; 05; 10 18 13; the others |
 | M1 (lane 3: first half of cMissionAccomplishment) | cMissionAccomplishment, then cRoomResult (sisters; 57,000; four parts) |
