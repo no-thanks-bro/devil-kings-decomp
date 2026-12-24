@@ -64,13 +64,13 @@ int cTobiCtrl::Tobi_CheckWork(cEnemy *em)
 void cTobiCtrl::Tobi_Cancel(int no)
 {
     switch (work[no].tobi->getId()) {
-    case EM_ID_TAMA_TOP + 1:
+    case EM_ID_TAMA_TEPPOU:
         effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, 0xFFF, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
         break;
-    case EM_ID_TAMA_TOP + 3:
+    case EM_ID_TAMA_PL07_BIGARROW:
         effect_sys.eff_del(0x157, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
         break;
-    case EM_ID_TAMA_TOP + 22:
+    case EM_ID_TAMA_YUMI_FIRE:
         if (Game.get_roomNo() == ROOM_NO_DARK_ARROW)
             effect_sys.eff_del(0x285, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
         else

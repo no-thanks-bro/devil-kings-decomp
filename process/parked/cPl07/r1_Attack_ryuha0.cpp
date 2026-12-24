@@ -1,4 +1,4 @@
-/* 96.1%, 737 instructions for 729. The near-copy of r1_l2Attack: the same two places, solve that one first.
+/* 98.0%, 737 instructions for 729. The near-copy of r1_l2Attack: the same place, solve that one first.
  * Not tried here: plStatus |= PL_STATUS_RYUHA in front of setAttackType(), which the other styles of this file need.
  */
 void cPl07::r1_Attack_ryuha0()

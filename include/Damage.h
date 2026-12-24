@@ -117,16 +117,12 @@ public:
         ATK_SE_GEAR = 0x1C,
         ATK_SE_NONE = 0x1D
     };
-    void clearHit()
-    {
-        hitNum = 0;
-        memset(&param, 0, sizeof(param));
-    }
     /* A blow that does nothing. */
     void init()
     {
         field_0x11 = 1;
-        clearHit();
+        hitNum = 0;
+        memset(&param, 0, sizeof(param));
         flag = 0;
         range = 1.0f;
         power = 0.0f;

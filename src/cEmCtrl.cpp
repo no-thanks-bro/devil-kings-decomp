@@ -2794,163 +2794,163 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->pksNo = FILE_NONE;
         break;
     case EM_ID_EVENT_ARROW:
-    case EM_ID_TAMA_TOP + 22:
-    case EM_ID_TAMA_TOP + 33:
+    case EM_ID_TAMA_YUMI_FIRE:
+    case EM_ID_TAMA_EM24_ARROW:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4578) cTobiBase;
         em->mdbNo = 0xAA1;
         em->t32No = 0xE93;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 1:
+    case EM_ID_TAMA_TEPPOU:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4587) cTobiBase;
         em->mdbNo = 0xAA2;
         em->t32No = 0xE93;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 2:
+    case EM_ID_TAMA_IWA:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4596) cTobiBase;
         em->mdbNo = 0xAA3;
         em->t32No = 0xE9B;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 3:
+    case EM_ID_TAMA_PL07_BIGARROW:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4605) cTobiBase;
         em->mdbNo = 0xAA4;
         em->t32No = 0xE9C;
         em->pkmNo = 0x9E8;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 4:
+    case EM_ID_TAMA_PL08_SNOWMAN:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4614) cTobiBase;
         em->mdbNo = 0xB21;
         em->t32No = 0xF14;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 5:
+    case EM_ID_TAMA_PL14_HAWK:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4623) cTobiBase;
         em->mdbNo = 0xAA6;
         em->t32No = 0xE9E;
         em->pkmNo = 0x9E9;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 6:
+    case EM_ID_TAMA_TAIHO:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4632) cTobiBase;
         em->mdbNo = 0xB38;
         em->t32No = 0xF2B;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 7:
+    case EM_ID_TAMA_XAVI:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4641) cTobiBase;
         em->mdbNo = 0xB39;
         em->t32No = 0xF2C;
         em->pkmNo = 0x9D9;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 8:
+    case EM_ID_TAMA_PL00:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4650) cTobiBase;
         em->mdbNo = 0xAA8;
         em->t32No = 0xEA0;
         em->pkmNo = 0x9E9;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 9:
-    case EM_ID_TAMA_TOP + 29:
-    case EM_ID_TAMA_TOP + 30:
+    case EM_ID_TAMA_PL07_ARROW:
+    case EM_ID_TAMA_SENBON:
+    case EM_ID_TAMA_STRAIGHT:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4661) cTobiBase;
         em->mdbNo = 0xAA1;
         em->t32No = 0xE93;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 10:
-    case EM_ID_TAMA_TOP + 24:
-    case EM_ID_TAMA_TOP + 31:
-    case EM_ID_TAMA_TOP + 32:
+    case EM_ID_TAMA_SENKO:
+    case EM_ID_TAMA_SENKO_2:
+    case EM_ID_TAMA_PL01_L2ATK:
+    case EM_ID_TAMA_TAIKI_2:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4673) cTobiBase;
         em->mdbNo = 0xAA2;
         em->t32No = 0xE93;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 11:
+    case EM_ID_TAMA_PL07_LIGHTNING:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4682) cTobiBase;
         em->mdbNo = 0xAA1;
         em->t32No = 0xE93;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 12:
+    case EM_ID_TAMA_ARROWRAIN:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4691) cTobiBase;
         em->mdbNo = 0xAA1;
         em->t32No = 0xE93;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 13:
+    case EM_ID_TAMA_PL07_RYUHA4:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4700) cTobiBase;
         em->mdbNo = 0xAA1;
         em->t32No = 0xE93;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 14:
+    case EM_ID_TAMA_PL07_ARROW_CHARGE:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4709) cTobiBase;
         em->mdbNo = 0xAA1;
         em->t32No = 0xE93;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 15:
+    case EM_ID_TAMA_PL07_RYUHA1:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4718) cTobiBase;
         em->mdbNo = 0xAA1;
         em->t32No = 0xE93;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 16:
+    case EM_ID_KAWARIMI:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4727) cTobiBase;
         em->mdbNo = 0xA5F;
         em->t32No = 0xE58;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 17:
-    case EM_ID_TAMA_TOP + 21:
-    case EM_ID_TAMA_TOP + 25:
+    case EM_ID_TAMA_DENJIN:
+    case EM_ID_TAMA_TAIKI:
+    case EM_ID_TAMA_HADOUKEN:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4738) cTobiBase;
         em->mdbNo = 0xAA2;
         em->t32No = 0xE93;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 18:
+    case EM_ID_FLY_SHOT:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4748) cTobiBase;
         em->mdbNo = 0xB6E;
         em->t32No = 0xF61;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 20:
+    case EM_ID_TAMA_PL07_L_ATTACK:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4757) cTobiBase;
         em->mdbNo = 0xAA1;
         em->t32No = 0xE93;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 23:
-    case EM_ID_TAMA_TOP + 27:
+    case EM_ID_TAMA_PL08_SNOWBALL:
+    case EM_ID_TAMA_PL08_JSB:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4767) cTobiBase;
         em->mdbNo = 0xAA5;
         em->t32No = 0xE9D;
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_TAMA_TOP + 26:
+    case EM_ID_TAMA_OFFENCE:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4776) cTobiBase;
         em->mdbNo = 0xAA7;
         em->t32No = 0xE9F;
@@ -5084,62 +5084,62 @@ void cEmCtrl::EmDataLoad(u32 id)
         ObjLoad.pksLoad(EmPlayerFixData[id - EM_ID_PL_TOP].pksNo);
         ObjLoad.mdbLoad(EmPlayerFixData[id - EM_ID_PL_TOP].mdbNo);
         break;
-    case EM_ID_TAMA_TOP:
-    case EM_ID_TAMA_TOP + 22:
-    case EM_ID_TAMA_TOP + 33:
+    case EM_ID_TAMA_YUMI:
+    case EM_ID_TAMA_YUMI_FIRE:
+    case EM_ID_TAMA_EM24_ARROW:
         ObjLoad.mdbLoad(0xAA1);
         break;
-    case EM_ID_TAMA_TOP + 1:
-    case EM_ID_TAMA_TOP + 10:
-    case EM_ID_TAMA_TOP + 17:
-    case EM_ID_TAMA_TOP + 21:
-    case EM_ID_TAMA_TOP + 24:
-    case EM_ID_TAMA_TOP + 25:
-    case EM_ID_TAMA_TOP + 31:
-    case EM_ID_TAMA_TOP + 32:
+    case EM_ID_TAMA_TEPPOU:
+    case EM_ID_TAMA_SENKO:
+    case EM_ID_TAMA_DENJIN:
+    case EM_ID_TAMA_TAIKI:
+    case EM_ID_TAMA_SENKO_2:
+    case EM_ID_TAMA_HADOUKEN:
+    case EM_ID_TAMA_PL01_L2ATK:
+    case EM_ID_TAMA_TAIKI_2:
         ObjLoad.mdbLoad(0xAA2);
         break;
-    case EM_ID_TAMA_TOP + 2:
+    case EM_ID_TAMA_IWA:
         ObjLoad.mdbLoad(0xAA3);
         break;
-    case EM_ID_TAMA_TOP + 3:
+    case EM_ID_TAMA_PL07_BIGARROW:
         ObjLoad.mdbLoad(0xAA4);
         ObjLoad.pkmLoad(0x9E8);
         break;
-    case EM_ID_TAMA_TOP + 4:
+    case EM_ID_TAMA_PL08_SNOWMAN:
         ObjLoad.mdbLoad(0xB21);
         break;
-    case EM_ID_TAMA_TOP + 5:
+    case EM_ID_TAMA_PL14_HAWK:
         ObjLoad.mdbLoad(0xAA6);
         ObjLoad.pkmLoad(0x9E9);
         break;
-    case EM_ID_TAMA_TOP + 6:
+    case EM_ID_TAMA_TAIHO:
         ObjLoad.mdbLoad(0xB38);
         break;
-    case EM_ID_TAMA_TOP + 7:
+    case EM_ID_TAMA_XAVI:
         ObjLoad.mdbLoad(0xB39);
         ObjLoad.pkmLoad(0x9D9);
         break;
-    case EM_ID_TAMA_TOP + 8:
+    case EM_ID_TAMA_PL00:
         ObjLoad.mdbLoad(0xAA8);
         ObjLoad.pkmLoad(0x9E9);
         break;
-    case EM_ID_TAMA_TOP + 9:
-    case EM_ID_TAMA_TOP + 11:
-    case EM_ID_TAMA_TOP + 12:
-    case EM_ID_TAMA_TOP + 13:
-    case EM_ID_TAMA_TOP + 14:
-    case EM_ID_TAMA_TOP + 15:
-    case EM_ID_TAMA_TOP + 20:
-    case EM_ID_TAMA_TOP + 29:
-    case EM_ID_TAMA_TOP + 30:
+    case EM_ID_TAMA_PL07_ARROW:
+    case EM_ID_TAMA_PL07_LIGHTNING:
+    case EM_ID_TAMA_ARROWRAIN:
+    case EM_ID_TAMA_PL07_RYUHA4:
+    case EM_ID_TAMA_PL07_ARROW_CHARGE:
+    case EM_ID_TAMA_PL07_RYUHA1:
+    case EM_ID_TAMA_PL07_L_ATTACK:
+    case EM_ID_TAMA_SENBON:
+    case EM_ID_TAMA_STRAIGHT:
         ObjLoad.mdbLoad(0xAA1);
         break;
-    case EM_ID_TAMA_TOP + 23:
-    case EM_ID_TAMA_TOP + 27:
+    case EM_ID_TAMA_PL08_SNOWBALL:
+    case EM_ID_TAMA_PL08_JSB:
         ObjLoad.mdbLoad(0xAA5);
         break;
-    case EM_ID_TAMA_TOP + 26:
+    case EM_ID_TAMA_OFFENCE:
         ObjLoad.mdbLoad(0xAA7);
         break;
     case EM_ID_UMA00:

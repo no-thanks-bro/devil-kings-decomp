@@ -525,7 +525,9 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] `ld` of an `int` member for a test of two far bits -> two tests, `!(flag & A) && !(flag & B)`, not one of `A | B` (cPl::plUmaCheck).
 - [flow] an inline function ends with the block for "found" first in its callers, but with the other one first in its own copy -> two `return`s: `if (hit) { ...; return y; } return NONE;` (cEnemyHuman::getPosY).
 - [order] `daddu s1,zero` in the delay slot of a call, ours in front of the arguments -> the assignment stands behind the call in the source: `f(); wing = 0;` (cEm06::Fly_move).
-- [code] a struct with a constructor inside of another one takes a pointer register for it, the game goes through `$sp` -> two locals, one behind the other (cEm06::em06_r1_move_fly_atk).
+- [code] a member object with a constructor (`data.atk`) is filled through a saved pointer register, the game goes through `$sp` when the outer object is not the first on the
+  stack -> its constructor calls an inline function in its middle, behind which the compiler no longer knows where the member lies: write that one's body out
+  (ATK_CK_WORK::init; bomb_atk_set__5cEm24, em06_r1_move_fly_atk, r1_Attack_ryuha3__5cPl07). A single object, not a member, shows no difference.
 - [order] in a loop over an array the pointer counts on (`addiu a1,4`) right behind its load, ours at the end of the body; and `daddu t5,a1` in front -> a pointer that walks: `end = data[1].rgba; for (...) { value = *end++; ... }` (FlashColorProcessing).
 - [regs] `w = a * *p++; h = b * *p++;`: the game loads every factor into $f0, ours takes $f0 and $f1 by turns -> the factor goes through one local: `rate = *p++; w = a * rate;` (ss_w_prog_type08).
 - [code] two pointers walk over a local `f32 pos[4][4]` (`sp`, `sp + 4`), the game has one -> `VEC pos[4]` (ss_w_prog_type49).
@@ -557,5 +559,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [calls] the same call in each arm of an `if` chain is kept apart in the game, ours joins them -> the assignment behind it stands once, after the chain: `if (a) f(1, x); else if (b) f(2, y); text = T; break;` (checkSave).
 - [code] `lui sN,%hi(global)` in front of a call whose result goes into the global, ours loads it behind the call -> a cast on the call: `icon0 = (u8 *)Memory.allocHeap(..)`; without one the address comes last (init__11cMemoryCard).
 - [regs] the counters of several short loops all in one register, also where ours counts down in another -> one `s16 i` (or `j`) for all of them, no `int` of its own (Setup1stPLData, SetupDefaultData of cMemoryCard).
+- [order] the address of the object (`addiu a0,TobiCtrl`) is made behind `x < num ? p : NULL`, ours in front -> the choice goes into a local first, not into the argument (r1_Attack_ryuha3__5cPl07).
 - [regs] a stack place for a spilled address has the number of the one behind it -> places go by the age of the variable: the older variable is reused (`wk = ssWk;` early and again in front of each loop), no second one (init__13cPlayerSelect).
 - [flow] a loop whose test for the end stands once at its top, ours has it doubled at the bottom -> `if (p->use == 1) { ... } else { break; }`, not `if (p->use != 1) break;` (init__13cPlayerSelect).

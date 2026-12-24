@@ -458,21 +458,19 @@ void cEm06::em06_r1_move_fly_atk()
         if (timer2 == 0) {
             tobiNo = TobiCtrl.Tobi_Standby(EM_ID_FLY_SHOT, this, 8);
             if (tobiNo != -1) {
-                MTX mat;
-                ATK_CK_WORK atk;
+                TOBI_ATTACK_DATA data;
                 sceVu0ApplyMatrix(to, getWMat2()[0], Em06_TargetPos[shotTargetNo]);
-                atk.range = 4.0f;
-                atk.power = 800.0f;
-                atk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
-                atk.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
-                atk.kind = ATK_CK_WORK::ATK_KIND_2;
-                atk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
-                atk.se = ATK_CK_WORK::ATK_SE_WEP010;
-                atk.gauge = 0;
-                atk.no = 0;
-                copyMtx(mat, getPartsPtr(PARTS_ROOT)->getWMat2());
-                /* FAKE: mat and atk stand one behind the other as in a TOBI_ATTACK_DATA */
-                TobiCtrl.Tobi_Shot(tobiNo, *(TOBI_ATTACK_DATA *)mat, (f32 (*)[4])to);
+                data.atk.range = 4.0f;
+                data.atk.power = 800.0f;
+                data.atk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+                data.atk.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
+                data.atk.kind = ATK_CK_WORK::ATK_KIND_2;
+                data.atk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+                data.atk.se = ATK_CK_WORK::ATK_SE_WEP010;
+                data.atk.gauge = 0;
+                data.atk.no = 0;
+                copyMtx(data.mat, getPartsPtr(PARTS_ROOT)->getWMat2());
+                TobiCtrl.Tobi_Shot(tobiNo, data, (f32 (*)[4])to);
                 SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_FLY_SHOT, pos, 0, 0, 0, 0);
                 tobiNo = -1;
             }

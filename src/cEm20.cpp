@@ -15,7 +15,6 @@
 
 enum
 {
-    EM_ID_TAMA_CANNON = 0x3BC,
     SCR_NO_8 = 8 /* GUESS: a scenery with walls that only the large ones feel */
 };
 
@@ -851,7 +850,7 @@ void cEm20::Em18_r1_move_wait_em18()
                 && (int)(GameRnd() % 10) < emExt->atkFreq + EmCtrl.attackRate) {
                 if (tobiNo != -1)
                     TobiCtrl.Tobi_Cancel(tobiNo);
-                tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_TAMA_CANNON, this, PARTS_HAND);
+                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_IWA, this, PARTS_HAND);
                 if (tobiNo != -1)
                     setRno01(R0_MOVE, R1_B_ATK01);
                 else
@@ -871,7 +870,7 @@ void cEm20::Em18_r1_move_wait_em18()
         motion.moveMotion();
         if (tobiNo != -1)
             TobiCtrl.Tobi_Cancel(tobiNo);
-        tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_TAMA_CANNON, this, PARTS_HAND);
+        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_IWA, this, PARTS_HAND);
         if (tobiNo != -1)
             setRno01(R0_MOVE, R1_B_ATK01);
         if (!(emBaseFlg & EMBASEFLG_STAY) && !(emBaseFlg & EMBASEFLG_EVENT_ROOT)

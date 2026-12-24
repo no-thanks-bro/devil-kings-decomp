@@ -9,9 +9,6 @@
 /* The archers and the soldiers with a gun; the other types are a cEm16. */
 enum
 {
-    EM_ID_TAMA_ARROW = 0x3BA,
-    EM_ID_TAMA_GUN = 0x3BB,
-    EM_ID_TAMA_FIRE_ARROW = 0x3D0,
     ROOM_NO_DARK_ARROW = 10, /* here the burning arrows are dark */
     RNO2_NO_TAMA = 0x80      /* all things that fly are in use: it waits */
 };
@@ -170,12 +167,12 @@ void cEm02::em02_r1_move_atk_wait()
             case EM_TYPE_YUMI:
             case EM_TYPE_YUMI_RENSYA:
                 if (em02Flag & EM02_FLAG_FIRE)
-                    tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_TAMA_FIRE_ARROW, this, PARTS_HAND);
+                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_YUMI_FIRE, this, PARTS_HAND);
                 else
-                    tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_TAMA_ARROW, this, PARTS_HAND);
+                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_YUMI, this, PARTS_HAND);
                 break;
             case EM_TYPE_TEPPOU:
-                tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_TAMA_GUN, this, PARTS_HAND);
+                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_TEPPOU, this, PARTS_HAND);
                 break;
             }
             if (tobiNo == -1) {

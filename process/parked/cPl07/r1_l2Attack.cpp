@@ -1,9 +1,6 @@
-/* 95.9%, 736 instructions for 728. Stuck: (1) the two emi_set() of EFF_CHARGE_0 and EFF_CHARGE_1: the original joins the calls, ours has
- * both; and ours jumps from the first `timer >= 10` over the second, the original tests again. (2) the constructor of data.atk: ours stores through $s0 behind the memset, the original straight to
- * the stack ($sp). The same as bomb_atk_set__5cEm24. In this file it matches wherever `data` is the first thing on the stack
- * (r1_lAttack, r1_Attack_ryuha1, 2, 4, r1_spCombo) and not where something stands in front of it.
- * Next idea: the constructor of TOBI_ATTACK_DATA (part D7).
- * Excluded for (1): ++timer, == 10, switch, arms turned round, assignment in the test. Loop of levelTbl: eight forms, this one fits.
+/* 98.2%, 736 instructions for 728. Stuck: the two emi_set() of EFF_CHARGE_0 and EFF_CHARGE_1: the original joins the calls, ours has
+ * both; and ours jumps from the first `timer >= 10` over the second, the original tests again. (The constructor of data.atk is solved.)
+ * Excluded: ++timer, == 10, switch, arms turned round, assignment in the test. Loop of levelTbl: eight forms, this one fits.
  */
 void cPl07::r1_l2Attack()
 {

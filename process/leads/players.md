@@ -66,6 +66,8 @@ tables of places on the stack, trails by player), `cEPl16.cpp` (the short form; 
   the end takes the bit away again. (Style 4 of cPl00 sets 0x16 and takes 8 away: the game's own slip; do not mend it.) The super combo does the same without `ckPlFlagBits`.
 - **Attacks in the air** end behind the `switch` with `if (plStatus & PL_STATUS_SP_COMBO) setAttackType(CPL_ATK_TYPE_SP);`.
 - Something thrown: `r1_Attack_ryuha0`, `..4` of cPl00 (`TOBI_ATTACK_DATA`, `Tobi_Standby`, `Tobi_Control`, `Tobi_Shot`, `tobiNo = TOBI_NONE`).
+  `TOBI_ATTACK_DATA data;` as one local is right everywhere since `ATK_CK_WORK::init()` writes its `memset` out: no second variable, no cast, no mark.
+  The numbers of all shots are in `eEmId` (`EM_ID_TAMA_...`, cEnemy.h), named after the way they fly (`cTobiBase::Init`).
 
 ## Forms that match
 

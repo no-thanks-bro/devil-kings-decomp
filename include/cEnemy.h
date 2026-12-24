@@ -115,13 +115,43 @@ enum eEmId
     EM_ID_WEP063,
     EM_ID_WEP064,
     EM_ID_WEP065,
-    EM_ID_TAMA_TOP = 0x3BA,    /* what is shot and thrown, and the like */
+    EM_ID_TAMA_TOP = 0x3BA,    /* what is shot and thrown, and the like: cTobiBase::Init() says how it flies */
     EM_ID_EVENT_ARROW = 0x3BA, /* the arrow over the place where the event is */
-    EM_ID_TAMA_PL00 = 0x3C2,   /* what cPl00 shoots */
-    EM_ID_TAMA_EM18 = 0x3BC,   /* the weapon that a cEm18 throws */
-    EM_ID_KAWARIMI = 0x3CA,    /* what a ninja leaves in its place */
-    EM_ID_FLY_SHOT = 0x3CC,    /* what a ninja throws from the air, the bombs of a cEm24 */
-    EM_ID_TAMA_EM24_ARROW = 0x3DB,
+    EM_ID_TAMA_YUMI = 0x3BA,
+    EM_ID_TAMA_TEPPOU,
+    EM_ID_TAMA_IWA,
+    EM_ID_TAMA_EM18 = EM_ID_TAMA_IWA, /* the weapon that a cEm18 throws */
+    EM_ID_TAMA_PL07_BIGARROW,
+    EM_ID_TAMA_PL08_SNOWMAN,
+    EM_ID_TAMA_PL14_HAWK,
+    EM_ID_TAMA_TAIHO,
+    EM_ID_TAMA_XAVI,
+    EM_ID_TAMA_PL00,           /* what cPl00 shoots */
+    EM_ID_TAMA_PL07_ARROW,
+    EM_ID_TAMA_SENKO,
+    EM_ID_TAMA_PL07_LIGHTNING,
+    EM_ID_TAMA_ARROWRAIN,
+    EM_ID_TAMA_PL07_RYUHA4,
+    EM_ID_TAMA_PL07_ARROW_CHARGE,
+    EM_ID_TAMA_PL07_RYUHA1,
+    EM_ID_KAWARIMI,            /* what a ninja leaves in its place */
+    EM_ID_TAMA_DENJIN,
+    EM_ID_FLY_SHOT,            /* what a ninja throws from the air, the bombs of a cEm24 */
+    EM_ID_TAMA_19,
+    EM_ID_TAMA_PL07_L_ATTACK,  /* it starts from the weapon */
+    EM_ID_TAMA_TAIKI,          /* a blow that stays in one place */
+    EM_ID_TAMA_YUMI_FIRE,
+    EM_ID_TAMA_PL08_SNOWBALL,
+    EM_ID_TAMA_SENKO_2,
+    EM_ID_TAMA_HADOUKEN,
+    EM_ID_TAMA_OFFENCE,
+    EM_ID_TAMA_PL08_JSB,
+    EM_ID_TAMA_PL14_HAWK_2,
+    EM_ID_TAMA_SENBON,
+    EM_ID_TAMA_STRAIGHT,
+    EM_ID_TAMA_PL01_L2ATK,
+    EM_ID_TAMA_TAIKI_2,
+    EM_ID_TAMA_EM24_ARROW,
     EM_ID_TAMA_END = 0x3DC,
     EM_ID_NONE = 0x3DE,        /* GUESS: no weapon */
     EM_ID_MAX = 0x7fffffff

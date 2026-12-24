@@ -783,7 +783,123 @@ void cEm24::Explosion(u32 effNo, f32 *p, ATK_CK_WORK &work)
     Attack_ck(*this, p, p, work);
 }
 
-INCLUDE_ASM(bomb_atk_set__5cEm24);
+/* Returns whether it has thrown them all. */
+int cEm24::bomb_atk_set()
+{
+    u8 sum = 0;
+
+    switch (bombStep) {
+    case BOMB_SELECT: {
+        timer2 = 0;
+        u32 rnd = GameRnd();
+        for (int i = 0; i < BOMB_TYPE_NUM; i++) {
+            sum += Em24_Bomb_type_tbl[i];
+            if (i == BOMB_TYPE_NUM - 1 || rnd < sum) {
+                bombStep = i + 1;
+                break;
+            }
+        }
+        bombNo = 0;
+        break;
+    }
+    case BOMB_AROUND:
+        if (timer2 == 0) {
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_FLY_SHOT, this, 8);
+            if (tobiNo != -1) {
+                VEC to;
+                TOBI_ATTACK_DATA data;
+                sceVu0ApplyMatrix(to, getWMat2()[0], Em24_TargetPos_0[bombNo & 7]);
+                ATK_CK_WORK work;
+                work.range = 4.0f;
+                work.power = 800.0f;
+                work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+                work.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_08;
+                work.kind = ATK_CK_WORK::ATK_KIND_2;
+                work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+                work.se = ATK_CK_WORK::ATK_SE_WEP010;
+                work.gauge = 0;
+                work.no = 0;
+                data.atk = work;
+                copyMtx(data.mat, getPartsPtr(PARTS_ROOT)->getWMat2());
+                TobiCtrl.Tobi_Shot(tobiNo, data, &to);
+                tobiNo = -1;
+            }
+            timer2 = 20;
+            bombNo++;
+        } else {
+            timer2--;
+        }
+        if (bombNo >= 16)
+            bombStep = BOMB_END;
+        break;
+    case BOMB_FOUR:
+        if (timer2 == 0) {
+            for (int i = 0; i < 4; i++) {
+                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_FLY_SHOT, this, 8);
+                if (tobiNo != -1) {
+                    VEC to;
+                    TOBI_ATTACK_DATA data;
+                    sceVu0ApplyMatrix(to, getWMat2()[0], Em24_TargetPos_1[bombNo & 7]);
+                    ATK_CK_WORK work;
+                    work.range = 4.0f;
+                    work.power = 800.0f;
+                    work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+                    work.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_08;
+                    work.kind = ATK_CK_WORK::ATK_KIND_2;
+                    work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+                    work.se = ATK_CK_WORK::ATK_SE_WEP010;
+                    work.gauge = 0;
+                    work.no = 0;
+                    data.atk = work;
+                    copyMtx(data.mat, getPartsPtr(PARTS_ROOT)->getWMat2());
+                    TobiCtrl.Tobi_Shot(tobiNo, data, &to);
+                    tobiNo = -1;
+                }
+                bombNo++;
+            }
+            timer2 = 40;
+        } else {
+            timer2--;
+        }
+        if (bombNo >= 16)
+            bombStep = BOMB_END;
+        break;
+    case BOMB_MANY:
+        if (timer2 == 0) {
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_FLY_SHOT, this, 8);
+            if (tobiNo != -1) {
+                VEC to;
+                TOBI_ATTACK_DATA data;
+                sceVu0ApplyMatrix(to, getWMat2()[0], Em24_TargetPos_2[bombNo % 10u]);
+                ATK_CK_WORK work;
+                work.range = 4.0f;
+                work.power = 800.0f;
+                work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+                work.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_08;
+                work.kind = ATK_CK_WORK::ATK_KIND_2;
+                work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+                work.se = ATK_CK_WORK::ATK_SE_WEP010;
+                work.gauge = 0;
+                work.no = 0;
+                data.atk = work;
+                copyMtx(data.mat, getPartsPtr(PARTS_ROOT)->getWMat2());
+                TobiCtrl.Tobi_Shot(tobiNo, data, &to);
+                tobiNo = -1;
+            }
+            timer2 = 20;
+            bombNo++;
+        } else {
+            timer2--;
+        }
+        if (bombNo >= 30)
+            bombStep = BOMB_END;
+        break;
+    case BOMB_END:
+        bombStep = BOMB_SELECT;
+        return 1;
+    }
+    return 0;
+}
 
 /* Returns whether its target is too near or too far for arrows. */
 int cEm24::arrow_atk_set()
