@@ -1,0 +1,246 @@
+/* Drawing: chains of small packets, and the textures in the memory of the graphics synthesizer (GS). */
+#ifndef LIBGS_H
+#define LIBGS_H
+
+#include <new>
+#include "types.h"
+
+union QWORD
+{
+    u64 d[2];
+    u32 w[4];
+    f32 f[4];
+};
+
+/* A texture in the memory of the GS. */
+struct VRAM_INFO
+{
+    u8 used;                /* 0x00 */
+    u8 isT32;               /* 0x01: a file that is its own packet */
+    u8 clutNum;             /* 0x02 */
+    u8 field_0x03;          /* 0x03 */
+    u16 clutAddr;           /* 0x04 */
+    u16 width;              /* 0x06 */
+    u16 height;             /* 0x08 */
+    u16 field_0x0a;         /* 0x0A */
+    void *image;            /* 0x0C: what is sent to the GS */
+    void *clut;             /* 0x10 */
+    u16 num;                /* 0x14: textures in the same file */
+    u16 size;               /* 0x16 */
+    u16 totalSize;          /* 0x18 */
+    u16 field_0x1a;         /* 0x1A */
+    QWORD *imageEnd;        /* 0x1C: the last tag of image */
+    QWORD *clutEnd;         /* 0x20 */
+    u16 imageNum;           /* 0x24 */
+    u16 field_0x26;         /* 0x26 */
+    u32 offset;             /* 0x28: of its address in that of the file */
+    u8 field_0x2c[8];       /* 0x2C */
+    u32 field_0x34;         /* 0x34 */
+    u8 field_0x38[8];       /* 0x38 */
+    void *file;             /* 0x40 */
+    u32 field_0x44;         /* 0x44 */
+    u32 clutTotal;          /* 0x48 */
+    u32 field_0x4c;         /* 0x4C */
+    u64 tex0;               /* 0x50: the GS registers TEX0 and TEX1 */
+    u64 tex1;               /* 0x58 */
+    QWORD callImage[4];     /* 0x60: for a chain that calls image: a tag that leads there, and the return */
+    QWORD callClut[4];      /* 0xA0 */
+};
+
+/* Who the textures and palettes belong to. */
+enum
+{
+    VRAM_CLUT = 5,   /* the place of the palettes */
+    VRAM_SYSTEM = 6, /* what the program itself brings */
+    VRAM_KIND_MAX = 14
+};
+
+struct VRAM_INFO_SUB
+{
+    u32 field_0x00[2];
+    u32 texNo;     /* 0x08: its first entry in Vinfo */
+    u32 addr;      /* 0x0C: its place in the memory of the GS */
+    u32 field_0x10;
+    u32 field_0x14;
+    s32 clutNo;    /* 0x18: its first palette */
+    u32 field_0x1c;
+    u32 field_0x20;
+};
+
+/* Four tags of the drawing chain that call image and clut. */
+struct VRAM_OT_SET_TAG
+{
+    QWORD tag[4];
+};
+
+enum
+{
+    VRAM_INFO_MAX = 350,
+    CLUT_INFO_MAX = 255
+};
+
+extern VRAM_INFO Vinfo[VRAM_INFO_MAX];
+extern u8 clutInfo[VRAM_KIND_MAX][CLUT_INFO_MAX]; /* the size of each palette, in units of 256 bytes */
+extern VRAM_INFO_SUB VinfoSub[VRAM_KIND_MAX];
+
+/* The packets of the chain. Each begins with the address of the next one, and with a word made of the GS register
+   PRIM (11 bits), the size (15 bits) and the kind (6 bits). */
+struct GS_VERTEX
+{
+    u32 xy;
+    u32 z;
+};
+
+struct GS_POINT
+{
+    u16 x;
+    u16 y;
+    u32 z;
+};
+
+struct GS_ST
+{
+    f32 s;
+    f32 t;
+};
+
+struct PACKET
+{
+    u32 tag;
+    u32 code;
+};
+
+struct PACKET_REG : PACKET
+{
+    u64 data;
+};
+
+struct PACKET_POINT : PACKET
+{
+    u32 rgba;
+    GS_POINT pos;
+};
+
+struct PACKET_TILE : PACKET
+{
+    u32 rgba;
+    GS_POINT pos[2];
+};
+
+struct PACKET_LINE_F5 : PACKET
+{
+    u32 rgba;
+    GS_POINT pos[5];
+};
+
+struct PACKET_LINE_FN : PACKET
+{
+    u8 r, g, b, a;
+    u32 *pos;
+};
+
+struct PACKET_LINE_G2 : PACKET
+{
+    struct
+    {
+        u32 rgba;
+        GS_POINT pos;
+    } vtx[2];
+};
+
+struct PACKET_SPRT : PACKET
+{
+    u32 rgba;
+    VRAM_INFO *tex;
+    u32 clut;
+    struct
+    {
+        GS_ST st;
+        GS_VERTEX pos;
+    } vtx[2];
+};
+
+struct PACKET_SPRT_UV : PACKET
+{
+    VRAM_INFO *tex;
+    u32 clut;
+    u32 rgba;
+    struct
+    {
+        u32 uv;
+        GS_VERTEX pos;
+    } vtx[2];
+};
+
+struct PACKET_POLY_F4 : PACKET /* also with three corners */
+{
+    u32 rgba;
+    GS_VERTEX pos[4];
+};
+
+struct PACKET_POLY_FT4 : PACKET
+{
+    VRAM_INFO *tex;
+    u32 clut;
+    u32 rgba;
+    struct
+    {
+        GS_ST st;
+        GS_VERTEX pos;
+    } vtx[4];
+};
+
+struct PACKET_POLY_FT4_UV : PACKET
+{
+    VRAM_INFO *tex;
+    u32 clut;
+    u32 rgba;
+    struct
+    {
+        u32 uv;
+        GS_VERTEX pos;
+    } vtx[4];
+};
+
+struct PACKET_POLY_G4 : PACKET
+{
+    struct
+    {
+        u32 rgba;
+        GS_VERTEX pos;
+    } vtx[4];
+};
+
+struct PACKET_POLY_GT4 : PACKET
+{
+    VRAM_INFO *tex;
+    u32 clut;
+    struct
+    {
+        u32 rgba;
+        GS_ST st;
+        GS_VERTEX pos;
+    } vtx[4];
+};
+
+void ClearOt(u32 *ot, u32 num);
+void AddPrim(u32 *ot, u32 *packet);
+void DrawOt(u32 *ot);
+void DmaSendPacket(QWORD *end, QWORD *start);
+
+void FlushTextureCache();
+void StoreImage(void *to, u32 bp, u32 bw, u32 psm, u32 x, u32 y, u32 w, u32 h);
+void MoveImage(u32 dbp, u32 sbp, u32 bw, u32 psm, u32 x, u32 y, u32 w, u32 h);
+void MoveImage2(u32 dbp, u32 dbw, u32 dpsm, u32 dx, u32 dy, u32 sbp, u32 sbw, u32 spsm, u32 sx, u32 sy, u32 w, u32 h);
+void ChangeTbpT32(u32 no, u32 bp);
+void ResetTex(QWORD *file);
+void SetEndTagVramInfo(VRAM_INFO *info);
+void LoadImageT32s(u32 no);
+void OtSetImageT32s(VRAM_OT_SET_TAG *ot, u32 no);
+int RegistClutInfo(int kind, int no, int psm, int num);
+int CalcTotalClut();
+int Get_clut_addr(int kind, int no);
+int Get_clut_addr16(int kind, u32 no, u32 page);
+void Vram_clr();
+
+#endif

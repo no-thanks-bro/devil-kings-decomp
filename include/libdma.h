@@ -1,0 +1,26 @@
+/* The DMA controller (Sony's libdma). */
+#ifndef LIBDMA_H
+#define LIBDMA_H
+
+#include "types.h"
+
+typedef struct sceDmaChan sceDmaChan; /* the registers of one channel */
+
+/* The first word of a tag in a chain of packets; the upper half of the tag's 64 bits is an address. */
+enum {
+    DMATAG_NEXT = 0x20000000,
+    DMATAG_CALL = 0x50000000,
+    DMATAG_RET = 0x60000000,
+    DMATAG_END = 0x70000000
+};
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void sceDmaSend(sceDmaChan* channel, void* tag);
+int sceDmaSync(sceDmaChan* channel, int mode, int timeout);
+#ifdef __cplusplus
+}
+#endif
+
+#endif
