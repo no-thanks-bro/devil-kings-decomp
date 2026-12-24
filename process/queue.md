@@ -58,7 +58,7 @@ What a part leaves behind: the header of each of its classes complete, with real
 | C4 | cEffPar, cEffCom, cEffEmi, cEffLine (17,600) |
 | C5 | cEffEfm, cFilter (22,400) |
 | D5 (lane 9) | cEm26 (8,500) |
-| D7 (lane 8) | cTobiBase, then cTobiCtrl (36,400; two parts); with it the constructor of `TOBI_ATTACK_DATA`: parked `bomb_atk_set__5cEm24` (1,788 bytes, 75.6%) and the FAKE in `em06_r1_move_fly_atk` hang on it |
+| D7 (lane 8) | cTobiBase from `Denjin_move` on, `Init`, `ShotInitSub` (19,200), the data of cTobiBase and cTobiCtrl; parked: `Iwa_move`, `Pl07_lightning_move`, `Taiho_move`, `tbMove`, `Tobi_Standby`, `Tobi_SetEmArray`, `Tobi_ChangeData` (4,100); the constructor of `TOBI_ATTACK_DATA`: `bomb_atk_set__5cEm24` (1,788 bytes, 75.6%) and the FAKE in `em06_r1_move_fly_atk` hang on it |
 | P | players, each with his weapons cPlWepNN.. and cEPlNN, both modules identical; `process/leads/players.md`; all `decomp-wall`; next in line for every free lane |
 | P2 (lane 7) | cPl09, then its sister cPl15 (40,500; two agents if needed, one after the other) |
 | P3 (lane 2) | cPl01 (20,600) |
