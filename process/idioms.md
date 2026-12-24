@@ -169,6 +169,9 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
   call and set a second time later, even if nothing reads it: `f32 length = 0.0f; ... length = capVu0LengthAB(a, b);` (cCamera::Set_ViewPosition, CheckViewVolumeXZ).
 
 ## regs
+- [regs] a scratch value has the register of a call's argument (`$f12`) though nothing copies it there, ours the first free one -> preferences pass over in `a = b + c` between `a` and an operand that dies there,
+  only when `a` is a variable of its own: `f32 number = value + half;` and `number` from there on, not `value += half;` (ftoa of cDebug; global.c, expand_preferences).
+- [data] the string of behind a loop stands in front of the one inside -> the end stands in the loop: `while (1) { x = f(); if (x <= 0) { log("end"); break; } log("found"); }` (fopenTest__6cDebug)
 - [regs] `addu a1, index, base` where ours has `base, index` -> a pointer variable: `u8* from = x.offset % 2048 + x.buffer;` (DVDReadExec)
 - [order] `lui` of a flag's constant before the `lw` of the flag word, ours after it -> an inline with a reference, `check(volatile u32& flag, u32 bit)` (DVDReadAsyncPrio)
 

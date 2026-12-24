@@ -67,7 +67,108 @@ void cDebug::debugBreak(const char *message)
     breakpoint();
 }
 
-INCLUDE_ASM(ftoa__6cDebugfPcii);
+char *cDebug::ftoa(f32 value, char *fill, int width, int digits)
+{
+    char high[FTOA_SIZE];
+    char low[FTOA_SIZE];
+    int i;
+
+    memset(text, 0, FTOA_SIZE);
+    if (width >= FTOA_SIZE)
+        width = FTOA_SIZE;
+    memset(high, 0, FTOA_SIZE);
+    memset(low, 0, FTOA_SIZE);
+
+    int sign;
+    if (value < 0.0f) {
+        sign = -1;
+        value = -value;
+    } else {
+        sign = 1;
+    }
+    int minusNum = sign < 0 ? 1 : 0;
+    f32 half = 5.535f; /* rounds up */
+    for (i = 0; i < digits + 1; i++)
+        half /= 10.0f;
+    f32 number = value + half;
+
+    int highNum = 0;
+    u32 unit = 1;
+    while (1) {
+        if ((u32)(number / unit) == 0)
+            break;
+        unit *= 10;
+        highNum++;
+    }
+    if (highNum == 0)
+        highNum = 1;
+    unit = 1;
+    for (i = 0; i < digits; i++)
+        unit *= 10;
+    u32 rest = (u32)(number * unit);
+    for (i = 0; i < highNum - 1; i++)
+        unit *= 10;
+    for (i = 0; i < highNum; i++) {
+        u32 digit;
+        if (rest == 0)
+            digit = 0;
+        else
+            digit = rest / unit;
+        high[i] = digit + '0';
+        rest -= unit * digit;
+        unit /= 10;
+    }
+    for (i = 0; i < digits; i++) {
+        u32 digit;
+        if (rest == 0)
+            digit = 0;
+        else
+            digit = rest / unit;
+        low[i] = digit + '0';
+        rest -= unit * digit;
+        unit /= 10;
+    }
+
+    int fillNum = 0;
+    if (fill) {
+        int num = highNum + digits;
+        int other = minusNum + 1; /* the point and the minus */
+        if (width >= num + other) {
+            int last = width - 1;
+            fillNum = last - num;
+        }
+    }
+    i = 0;
+    if (sign < 0) {
+        text[0] = '-';
+        i = 1;
+    }
+    for (; i < fillNum; i++) {
+        if (i >= FTOA_SIZE)
+            goto end; /* FAKE: the jumps to one end, `return text;` at each place gives other registers */
+        text[i] = *fill;
+    }
+    int j;
+    for (j = 0; j < highNum; j++) {
+        if (i >= FTOA_SIZE)
+            goto end;
+        text[i++] = high[j];
+    }
+    if (i >= FTOA_SIZE)
+        goto end;
+    text[i++] = '.';
+    if (digits == 0) {
+        text[i] = '0';
+    } else {
+        for (j = 0; j < digits; j++) {
+            if (i >= FTOA_SIZE)
+                goto end;
+            text[i++] = low[j];
+        }
+    }
+end:
+    return text;
+}
 
 void cDebug::copyTest()
 {
@@ -126,13 +227,16 @@ void cDebug::fopenTest()
         Debug.hddLogging(message);
     }
     sceClose(fd1);
-    int status;
-    while ((status = sceDread(dir, &entry)) > 0) {
+    while (1) {
+        int status = sceDread(dir, &entry);
+        if (status <= 0) {
+            sceSnprintf(message, DEBUG_TEXT_SIZE, "end status[%d]\n", status);
+            Debug.hddLogging(message);
+            break;
+        }
         sceSnprintf(message, DEBUG_TEXT_SIZE, "find : %s\n", entry.d_name);
         Debug.hddLogging(message);
     }
-    sceSnprintf(message, DEBUG_TEXT_SIZE, "end status[%d]\n", status);
-    Debug.hddLogging(message);
     sceDclose(dir);
     sceClose(fd0);
 }

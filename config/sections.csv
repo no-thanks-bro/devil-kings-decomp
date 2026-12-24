@@ -39,7 +39,7 @@ cDLLManager,,,0x35ada0,,,0x488e58
 cEffCom,,,0x35ade0,,,
 cEffEfm,,,0x35ae18,,,
 cEffEmi,,,0x35aea0,,,
-cEffEsp,,,0x35af50,,,
+cEffEsp,,0x2a89e0,0x35af50,,,
 cEffLine,,,0x35b060,,,
 cEffPar,,,0x35b0c0,,,
 cEffSrp,,0x2a89e8,0x35b140,,,
