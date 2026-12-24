@@ -1,21 +1,133 @@
-#include "cIdDrawManager.h"
+#include "cCamera.h"
 #include "cFilter.h"
+#include "cIdDrawManager.h"
+#include "cIdPacket.h"
+#include "cIdPoly3F.h"
+#include "cObj.h"
+#include "cPl.h"
+#include "cPlCtrl.h"
+#include "caplib.h"
 #include "eeregs.h"
 #include "global.h"
 #include "libdma.h"
 #include "libgraph.h"
 #include "libgs.h"
+#include "main.h"
 #include "otw.h"
 #include "sub.h"
-#include "include_asm.h"
 
 cFILTER filter_sys;
+u32 clut_fog[256] __attribute__((aligned(128)));
 
 /* All of these packets draw with the second set of the registers. The picture lies around 2048, 1792 to 2304 and 1936 to 2160. */
 #define OFS_X (1792 * 16)
 #define OFS_Y (1936 * 16)
 
-INCLUDE_ASM(init_game__7cFILTERUi);
+/* Takes over the file of the room, and makes the palette of its fog. */
+void cFILTER::init_game(u32 data)
+{
+    if (data == 0) {
+        param.blurType = 0;
+        param.blurAlpha = 0x20;
+    } else {
+        param = *(FILTER_PARAM *)data;
+
+        u8 rgba[4];
+        u32 i;
+        u8 r;
+        u8 g;
+        u8 b;
+        u8 a;
+
+        u32 *mid = &clut_fog[146];
+        *mid = param.fogColor[0] | (param.fogColor[1] << 8) | (param.fogColor[2] << 16) | (param.fogColor[3] << 24);
+        r = param.fogColor[0];
+        g = param.fogColor[1];
+        b = param.fogColor[2];
+        a = param.fogColor[3];
+        for (i = 145; i != -1; i--) {
+            if ((i & 7) == 0) {
+                rgba[0] = 0;
+                rgba[1] = 0;
+                rgba[2] = 0;
+                rgba[3] = 0;
+            } else {
+                rgba[0] = r;
+                rgba[1] = g;
+                rgba[2] = b;
+                rgba[3] = a;
+                for (u32 j = 0; j < 4; j++) {
+                    if (rgba[j] != 0)
+                        rgba[j]--;
+                }
+                r = rgba[0];
+                g = rgba[1];
+                b = rgba[2];
+                a = rgba[3];
+            }
+            clut_fog[i] = rgba[0] | (rgba[1] << 8) | (rgba[2] << 16) | (rgba[3] << 24);
+        }
+        r = param.fogColor[0];
+        g = param.fogColor[1];
+        b = param.fogColor[2];
+        a = param.fogColor[3];
+        for (i = 147; i < 256; i++) {
+            if ((i & 7) == 0) {
+                rgba[0] = 0;
+                rgba[1] = 0;
+                rgba[2] = 0;
+                rgba[3] = 0;
+            } else {
+                rgba[0] = r;
+                rgba[1] = g;
+                rgba[2] = b;
+                rgba[3] = a;
+                for (u32 j = 0; j < 4; j++) {
+                    if (rgba[j] != 0xFF)
+                        rgba[j]++;
+                }
+                r = rgba[0];
+                g = rgba[1];
+                b = rgba[2];
+                a = rgba[3];
+            }
+            clut_fog[i] = rgba[0] | (rgba[1] << 8) | (rgba[2] << 16) | (rgba[3] << 24);
+        }
+    }
+    if (param.glareEnd == 0)
+        param.glareEnd = 0x60;
+    blurOn = 0;
+    blurKind = BLUR_KIND_NONE;
+    blurDir = BLUR_DIR_NONE;
+    dirX1 = 0;
+    dirY1 = 0;
+    dirX2 = 0;
+    dirY2 = 0;
+    field_0x44 = 0;
+    field_0x48 = 0;
+    field_0x4c = 0;
+    field_0x50 = 0;
+    blurTime = 0;
+    linesReady = 0;
+    lineNum = 0;
+    blurSize = 0;
+    blurAlpha = 0;
+    radiusX = 0;
+    radiusY = 0;
+    lineWidth = 0;
+    lineWidthRand = 0;
+    lineColor[0] = 255.0f;
+    lineColor[1] = 255.0f;
+    lineColor[2] = 255.0f;
+    lineColor[3] = 128.0f;
+    startAngle = 0;
+    angleRange = 0;
+    ofsX = 0;
+    ofsY = 0;
+    linesDisp = 1;
+    linesMove = 1;
+    on = 1;
+}
 
 void cFILTER::InitContener()
 {
@@ -453,7 +565,92 @@ void cFILTER::MoveBlurCommon()
     }
 }
 
-INCLUDE_ASM(MoveLinesBlur__7cFILTER);
+/* Thin triangles from all around to the player, set anew in each frame. */
+void cFILTER::MoveLinesBlur()
+{
+    f32 angle = 0.0f;
+
+    if (Flg_ck(Sys.stopFlag, STOP_36))
+        return;
+
+    int rnd = Rnd();
+    cPl *pl = PlCtrl.pPl;
+    MTX rot;
+    VEC dir = {1.0f, 0.0f, 0.0f, 1.0f};
+    VEC corner[4];
+
+    memset(corner, 0, sizeof(corner));
+    if (linesReady == 1) {
+        for (vector<cIdObject *>::iterator it = lines.begin(); it != lines.end(); it++)
+            grIdDrawManager->ReturnIdObject(*it);
+        lines.clear();
+        linesReady = 0;
+    }
+    if (linesReady == 0) {
+        for (int i = 0; i < lineNum; i++) {
+            cIdPoly3F *line = grIdDrawManager->ReqIdPoly3F();
+            if (line != NULL) {
+                line->SetPriority(5);
+                lines.push_back(line);
+                line->otType = cIdObject::OT_TYPE_GAME;
+                if (linesDisp == 1)
+                    line->DrawOn();
+                else
+                    line->DrawOff();
+            }
+        }
+        linesReady = 1;
+    }
+
+    VEC center;
+
+    sceVu0ApplyMatrix(center, CamWork.worldScreen[0], pl->pos);
+    angle = startAngle;
+    center[0] = center[0] / center[3] - ID_SCREEN_LEFT;
+    center[1] = center[1] / center[3] - ID_SCREEN_TOP;
+    if (linesMove == 1) {
+        for (vector<cIdObject *>::iterator it = lines.begin(); it != lines.end(); it++) {
+            f32 w;
+            f32 h;
+
+            angle += angleRange / lineNum + rnd % 16;
+            if (startAngle + angleRange < angle)
+                angle -= angleRange;
+            dir[0] = 1.0f;
+            dir[1] = 0.0f;
+            dir[2] = 0.0f;
+            dir[3] = 1.0f;
+            f32 theta = Adjust_theta(angle * (3.1415927f / 180.0f));
+            sceVu0UnitMatrix(rot);
+            sceVu0RotMatrixZ(rot, rot, theta);
+            sceVu0ApplyMatrix(dir, rot[0], dir);
+            corner[2][0] = center[0] + dir[0] * radiusX + ofsX;
+            corner[2][1] = center[1] + dir[1] * radiusY + ofsY;
+            dir[0] = dir[0] * 400.0f + 256.0f;
+            dir[1] = dir[1] * 400.0f + 224.0f;
+            if (angle >= 45.0f && angle < 135.0f) {
+                w = lineWidth + rnd % lineWidthRand;
+                h = 0.0f;
+            } else if (angle >= 135.0f && angle < 225.0f) {
+                w = 0.0f;
+                h = lineWidth + rnd % lineWidthRand;
+            } else if (angle >= 225.0f && angle < 315.0f) {
+                w = lineWidth + rnd % lineWidthRand;
+                h = 0.0f;
+            } else {
+                w = 0.0f;
+                h = lineWidth + rnd % lineWidthRand;
+            }
+            corner[0][0] = dir[0] + w;
+            corner[0][1] = dir[1] + h;
+            corner[1][0] = dir[0] - w;
+            corner[1][1] = dir[1] - h;
+            (*it)->SetRect(corner[0], corner[1], corner[2], corner[3]);
+            (*it)->SetRgba(lineColor);
+        }
+    }
+    MoveBlurCommon();
+}
 
 void cFILTER::MoveSpread()
 {
@@ -508,7 +705,27 @@ void cFILTER::Move()
     }
 }
 
-INCLUDE_ASM(blur__7cFILTERUiUlUc);
+/* Lays the picture of the last frame over the new one. */
+void cFILTER::blur(u32 frame, u64 blend, u8 alpha)
+{
+    pack(SCE_GS_ZBUF_2, SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1));
+    pack(SCE_GS_TEXFLUSH, 0);
+    pack(SCE_GS_FRAME_2, SCE_GS_SET_FRAME(frame >> 5, 8, SCE_GS_PSMCT32, 0xFF000000));
+    pack(SCE_GS_ALPHA_2, blend);
+    pack(SCE_GS_RGBAQ, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, alpha, 1));
+    pack(SCE_GS_TEST_2, SCE_GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
+    pack(SCE_GS_TEX1_2, SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
+    pack(SCE_GS_TEX0_2, SCE_GS_SET_TEX0(VinfoSub[VRAM_BLUR].texAddr, 4, SCE_GS_PSMCT32, 8, 7, 0, 1, 0, 0, 0, 0, 0));
+    pack(SCE_GS_CLAMP_2, SCE_GS_SET_CLAMP(2, 2, 0, 511, 0, 223));
+    pack(SCE_GS_PRIM, SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 1, 0, 1, 0, 1, 1, 0));
+    for (u32 i = 0; i < 8; i++) {
+        pack(SCE_GS_SCISSOR_2, SCE_GS_SET_SCISSOR(i * 64, i * 64 + 63, 0, 223));
+        pack(SCE_GS_UV, SCE_GS_SET_UV(field_0x44, field_0x48));
+        pack(SCE_GS_XYZ3, SCE_GS_SET_XYZ(OFS_X + dirX1 * 16, OFS_Y + dirY1 * 16, 0xFFFF));
+        pack(SCE_GS_UV, SCE_GS_SET_UV((512 - field_0x4c) / 2 * 16, 128 * 16 + field_0x50 * 16));
+        pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ((dirX2 + 2304) * 16, (dirY2 + 2160) * 16, 0xFFFF));
+    }
+}
 
 /* The brightness of the picture as an alpha, from the green of view_to_stencil(). */
 void cFILTER::brightness_level_make(u32 frame)
@@ -608,7 +825,71 @@ void cFILTER::glare_clut_black()
     glare_clut_white();
 }
 
-INCLUDE_ASM(glare__7cFILTERUiUlUc);
+/* Lays the bright parts of the picture, made soft, over it. */
+void cFILTER::glare(u32 frame, u64 blend, u8 alpha)
+{
+    u32 i;
+    u32 j;
+
+    pack(SCE_GS_ZBUF_2, SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1));
+    pack(SCE_GS_TEX1_2, SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
+    pack(SCE_GS_TEXFLUSH, 0);
+    pack(SCE_GS_FRAME_2, SCE_GS_SET_FRAME((VinfoSub[VRAM_STENCIL].addr + 0x400) >> 5, 4, SCE_GS_PSMCT32, 0xFF000000));
+    pack(SCE_GS_ALPHA_2, SCE_GS_SET_ALPHA(2, 2, 2, 0, 0));
+    pack(SCE_GS_RGBAQ, SCE_GS_SET_RGBAQ(0, 0, 0, 0, 1));
+    pack(SCE_GS_TEST_2, 0);
+    pack(SCE_GS_TEX0_2, SCE_GS_SET_TEX0(VinfoSub[VRAM_STENCIL].addr + 0x200, 4, SCE_GS_PSMT8H, 8, 7, 0, 1,
+                                        VinfoSub[VRAM_CLUT].addr + VinfoSub[VRAM_CLUT].size - 4, 0, 0, 0, 1));
+    pack(SCE_GS_CLAMP_2, SCE_GS_SET_CLAMP(2, 2, 0, 511, 0, 223));
+    pack(SCE_GS_PRIM, SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 1, 0, 1, 0, 1, 1, 0));
+    pack(SCE_GS_TEXA, SCE_GS_SET_TEXA(0, 0, 0x80));
+    for (j = 0; j < 4; j++) {
+        pack(SCE_GS_SCISSOR_2, SCE_GS_SET_SCISSOR(j * 64, j * 64 + 63, 0, 127));
+        pack(SCE_GS_UV, SCE_GS_SET_UV(0, 0));
+        pack(SCE_GS_XYZ3, SCE_GS_SET_XYZ(OFS_X, OFS_Y, 0xFFFF));
+        pack(SCE_GS_UV, SCE_GS_SET_UV(256 * 16, 128 * 16));
+        pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ(OFS_X + 256 * 16, OFS_Y + 128 * 16, 0xFFFF));
+    }
+
+    pack(SCE_GS_TEXFLUSH, 0);
+    pack(SCE_GS_TEX0_2, SCE_GS_SET_TEX0(VinfoSub[VRAM_STENCIL].addr + 0x200, 4, SCE_GS_PSMT8H, 8, 7, 0, 0,
+                                        VinfoSub[VRAM_CLUT].addr + VinfoSub[VRAM_CLUT].size - 4, 0, 0, 0, 1));
+    pack(SCE_GS_ALPHA_2, blend);
+    int ofs[4][2] = {{-1, -2}, {1, 2}, {-2, -2}, {-2, -2}}; /* only two are used */
+    int texel = 2;
+    for (i = 0; i < 2; i++) {
+        pack(SCE_GS_RGBAQ, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x10, 1));
+        pack(SCE_GS_SCISSOR_2, SCE_GS_SET_SCISSOR(0, 256, 0, 127));
+        pack(SCE_GS_UV, SCE_GS_SET_UV(texel, 0));
+        pack(SCE_GS_XYZ3, SCE_GS_SET_XYZ(OFS_X + ofs[i][0] * 16, OFS_Y + ofs[i][1] * 16, 0xFFFF));
+        pack(SCE_GS_UV, SCE_GS_SET_UV(256 * 16 + texel * 16, 128 * 16));
+        pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ((ofs[i][0] + 2048) * 16, (ofs[i][1] + 2064) * 16, 0xFFFF));
+        pack(SCE_GS_UV, SCE_GS_SET_UV(0, texel));
+        pack(SCE_GS_XYZ3, SCE_GS_SET_XYZ(OFS_X + ofs[i][0] * 16, OFS_Y + ofs[i][1] * 16, 0xFFFF));
+        pack(SCE_GS_UV, SCE_GS_SET_UV(256 * 16, 128 * 16 + texel * 16));
+        pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ((ofs[i][0] + 2048) * 16, (ofs[i][1] + 2064) * 16, 0xFFFF));
+        pack(SCE_GS_UV, SCE_GS_SET_UV(texel, texel));
+        pack(SCE_GS_XYZ3, SCE_GS_SET_XYZ(OFS_X + ofs[i][0] * 16, OFS_Y + ofs[i][1] * 16, 0xFFFF));
+        pack(SCE_GS_UV, SCE_GS_SET_UV(256 * 16 + texel * 16, 128 * 16 + texel * 16));
+        pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ((ofs[i][0] + 2048) * 16, (ofs[i][1] + 2064) * 16, 0xFFFF));
+    }
+
+    pack(SCE_GS_TEXFLUSH, 0);
+    pack(SCE_GS_FRAME_2, SCE_GS_SET_FRAME(frame >> 5, 8, SCE_GS_PSMCT32, 0xFF000000));
+    pack(SCE_GS_ALPHA_2, blend);
+    pack(SCE_GS_RGBAQ, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, alpha, 1));
+    pack(SCE_GS_TEST_2, SCE_GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
+    pack(SCE_GS_TEX0_2, SCE_GS_SET_TEX0(VinfoSub[VRAM_STENCIL].addr + 0x400, 4, SCE_GS_PSMCT32, 8, 7, 0, 1, 0, 0, 0, 0, 0));
+    pack(SCE_GS_CLAMP_2, SCE_GS_SET_CLAMP(2, 2, 0, 511, 0, 223));
+    pack(SCE_GS_PRIM, SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 1, 0, 1, 0, 1, 1, 0));
+    for (j = 0; j < 8; j++) {
+        pack(SCE_GS_SCISSOR_2, SCE_GS_SET_SCISSOR(j * 64, j * 64 + 63, 0, 223));
+        pack(SCE_GS_UV, SCE_GS_SET_UV(0, 0));
+        pack(SCE_GS_XYZ3, SCE_GS_SET_XYZ(OFS_X, OFS_Y, 0xFFFF));
+        pack(SCE_GS_UV, SCE_GS_SET_UV(256 * 16, 128 * 16));
+        pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ(OFS_X + 512 * 16, OFS_Y + 224 * 16, 0xFFFF));
+    }
+}
 
 /* Makes the green of a picture into its alpha. */
 void cFILTER::conv_G2A(u32 to, u32 from)
@@ -629,4 +910,38 @@ void cFILTER::conv_G2A(u32 to, u32 from)
     }
 }
 
-INCLUDE_ASM(make_clut__7cFILTERUiPUi);
+/* Loads a palette of 256 colours; the GS wants its rows of 8 in another order. */
+void cFILTER::make_clut(u32 addr, u32 *clut)
+{
+    u32 i;
+
+    gif_tag_start(0, SCE_GIF_REG_AD);
+    pack(SCE_GS_BITBLTBUF, SCE_GS_SET_BITBLTBUF(0, 0, 0, addr, 1, SCE_GS_PSMCT32));
+    pack(SCE_GS_TRXREG, SCE_GS_SET_TRXREG(16, 16));
+    pack(SCE_GS_TRXPOS, SCE_GS_SET_TRXPOS(0, 0, 0, 0, 0));
+    pack(SCE_GS_TRXDIR, 0);
+    gif_tag_end();
+    packetPos[0] = SCE_GIF_SET_TAG(256 * sizeof(u32) / 16, 0, 0, 0, 2, 0);
+    packetPos[1] = 0;
+    packetPos += 2;
+
+    u32 *out = (u32 *)SCRATCHPAD;
+    for (i = 0; i < 256; i++) {
+        u32 no = i & 0x1F;
+        if (no < 8)
+            out[i] = clut[i];
+        else if (no < 16)
+            out[i] = clut[i + 8];
+        else if (no < 24)
+            out[i] = clut[i - 8];
+        else
+            out[i] = clut[i];
+    }
+    for (i = 0; i < 128; i++) {
+        *packetPos = ((u64 *)out)[i];
+        packetPos++;
+    }
+    gif_tag_start(0, SCE_GIF_REG_AD);
+    pack(SCE_GS_TEXFLUSH, 0);
+    gif_tag_end();
+}

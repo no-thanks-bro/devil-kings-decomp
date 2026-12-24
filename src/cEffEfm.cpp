@@ -16,7 +16,6 @@
 #include "sub.h"
 #include "sub_draw.h"
 #include "vu0.h"
-#include "include_asm.h"
 
 /* The models of efm_mdl_tbl that are drawn behind the others, one part after the other. */
 enum
@@ -543,7 +542,36 @@ void cEFF_EFM::com_init()
     init_common();
 }
 
-INCLUDE_ASM(init_spd__8cEFF_EFM);
+void cEFF_EFM::init_spd()
+{
+    sceVu0UnitMatrix(*getMyMat());
+    spd[0] += data->spdRand[0] * Rand_set_sp1_1();
+    spd[1] += data->spdRand[1] * Rand_set_sp1_1();
+    spd[2] += data->spdRand[2] * Rand_set_sp1_1();
+    if (coreFlg & EFF_CORE_PARENT) {
+        VEC worldPos;
+
+        sceVu0ApplyMatrix(worldPos, parentMat[Sys.bufferNo][0], startPos);
+        if (coreFlg & EFF_CORE_ANG) {
+            My_rot_dir(ang, spd, spd);
+        } else if (followTime == 0) {
+            capVu0ApplyMatrixXYZ(spd, parentMat[Sys.bufferNo], spd);
+            spd[3] = 1.0f;
+        }
+        copyVec(pos, worldPos);
+        pos[3] = 1.0f;
+    } else if (coreFlg & EFF_CORE_ANG) {
+        My_rot_dir(ang, spd, spd);
+    }
+    if (coreFlg & EFF_CORE_ANG) {
+        size[0] = Adjust_theta(ang[0] + size[0]);
+        size[1] = Adjust_theta(ang[1] + size[1]);
+        size[2] = Adjust_theta(ang[2] + size[2]);
+        copyVec(ang, size);
+    } else {
+        copyVec(ang, size);
+    }
+}
 
 void cEFF_EFM::init_common()
 {
