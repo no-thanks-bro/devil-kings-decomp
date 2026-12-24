@@ -2,6 +2,7 @@
 #define CEMGROUPINFO_H
 
 #include "cBlock.h"
+#include "cBlockRoot.h"
 #include "cListCtrl.h"
 #include "cSetGene.h"
 #include "types.h"
@@ -12,7 +13,7 @@ class cEmWep;
 class cEnemyHuman;
 
 /* The place of a member in its group, seen from the leader. */
-extern f32 EmGroupSetType[4][5][2]; /* 0x2AC8F8: x and z */
+extern f32 EmGroupSetType[4][5][2]; /* x and z */
 
 /* A unit as the file of the stage describes it. */
 struct _EM_UNIT_DATA
@@ -113,7 +114,18 @@ public:
     enum UNIT_FLAG
     {
         UNIT_LORD = 1,     /* the lord of the enemies leads it */
-        UNIT_DIE_TIMER = 2 /* dieTime runs */
+        UNIT_DIE_TIMER = 2 /* GUESS: from startUnitDieTimer(), although dieTime only runs without it */
+    };
+    /* How a unit follows its way. */
+    enum ROOT_KIND
+    {
+        ROOT_TARGET = 1, /* GUESS: its members look for a target in every block */
+        ROOT_LOOP = 2,   /* behind the last point it begins again */
+        ROOT_NO_WARP = 4 /* a group that is far from its point stays where it is */
+    };
+    enum
+    {
+        EMFLG_EVENT_ROOT = 0x10000 /* GUESS: in emflg: its unit follows a way; the same bit as EMFLG_ON_MAT */
     };
     enum NAVI_EFFECT
     {
@@ -131,6 +143,7 @@ public:
         CLIP_BLOCK_MAX = 25,
         MOVE_UNIT_MAX = 20,
         EM_NUM_MAX = 52,    /* so many have a model at once */
+        KYOUKOU_BOTH = 2,
         BLOCK_NUM = 60      /* squares of the stage in one direction */
     };
     enum GROUP_STATE
@@ -142,8 +155,8 @@ public:
         GROUP_DIE = 4
     };
     struct EM_GROUP_INFO;
-    struct EM_UNIT_MOVE;
-    struct UNIT_WORK
+    /* A unit in the battle. */
+    struct EM_UNIT_MOVE
     {
         VEC pos;               /* 0x00 */
         u8 rootState;          /* 0x10: UNIT_STATE */
@@ -152,17 +165,17 @@ public:
         u8 field_0x13;         /* 0x13 */
         u16 flag;              /* 0x14: UNIT_FLAG */
         u8 bossDead;           /* 0x16 */
-        u8 field_0x17;
-        s16 field_0x18;        /* 0x18 */
+        u8 naviDraw;           /* 0x17: GUESS: bits of set_NaviDraw_Unit */
+        s16 timeOver;          /* 0x18: 1 = dieTime is over, its message is still to come; -1 = no */
         u8 field_0x1a[0x2];
         u8 naviEffect;         /* 0x1C: NAVI_EFFECT */
         u8 naviEffectOld;      /* 0x1D */
-        u8 targetFlag;         /* 0x1E: bit 0: GUESS: its members look for a target in every block */
+        u8 rootKind;           /* 0x1E: ROOT_KIND */
         u8 naviEffectIndex;    /* 0x1F */
         u32 naviEffectTime;    /* 0x20 */
         int kyoukouTime;       /* 0x24: so long it fights harder */
         f32 okRange;           /* 0x28: so near is at the goal */
-        u8 field_0x2c[0xC];
+        UNIT_ROOT_DATA root;   /* 0x2C: the way that it follows */
         _EM_UNIT_DATA data;    /* 0x38 */
         vector<EM_GROUP_INFO *> group; /* 0x84 */
     };
@@ -170,6 +183,8 @@ public:
     {
         GROUP_BEATEN = 1,
         GROUP_POS_FREE = 2,       /* each member has its own place */
+        GROUP_IN_ACT = 4,         /* it is in the list actFirst */
+        GROUP_IN_WAIT = 8,        /* GUESS: the same for waitFirst */
         GROUP_NO_DISP = 0x40,     /* it does not come up */
         GROUP_REMOVE = 0x80,      /* it goes out of the battle */
         GROUP_SET = 0x20,         /* its models were made once */
@@ -198,13 +213,16 @@ public:
         int blockNo;           /* 0x24: the square it is in + 1, 0 = none */
         f32 angle;             /* 0x28 */
         f32 camDist;           /* 0x2C */
-        UNIT_WORK *unit;       /* 0x30 */
+        EM_UNIT_MOVE *unit;       /* 0x30 */
         EM_GROUP_INFO *next;   /* 0x34 */
         EM_GROUP_INFO *prev;   /* 0x38 */
         u8 field_0x3c[0x4];
         VEC rootPos;           /* 0x40: where it goes next */
         u8 rootState;          /* 0x50: UNIT_STATE */
-        u8 field_0x51[0xF];
+        u8 rootPosOn;          /* 0x51: it is on its way to rootPos */
+        u16 rootPosNo;         /* 0x52: the point of the way */
+        u16 rootWait;          /* 0x54: frames without a model until it may be set to its point */
+        u8 field_0x56[0xA];
         EM_INFO info[5];       /* 0x60: its members, the leader first */
     };
 
@@ -237,7 +255,7 @@ public:
     void stopUnitDieTimer(u32 unitNo);
     EM_GROUP_INFO *createGroupInfo();
     void createGroupInfoAll(u32 num);
-    UNIT_WORK *setUnitWork(u32 unitNo, _EM_UNIT_DATA &data);
+    EM_UNIT_MOVE *setUnitWork(u32 unitNo, _EM_UNIT_DATA &data);
     void setNaviMapEffectIndex(u8 unitNo, u8 index);
     u8 getNaviMapEffectIndex(u8 unitNo);
     u8 getNaviMapEffect(u8 unitNo);
@@ -304,11 +322,33 @@ public:
     int setAtkTblNo(u32 emId, s8 tblNo);
     int set_NotCallMsg(u32 emId, u8 on);
     int get_old_NaviDisp(u32 unitNo);
-    void Event_RootStart_uniq(u32 emId, u32 rootNo, u8 kind, f32 range);
-    void Event_RootStart_Unit(u32 unitNo, u32 rootNo, u8 kind, f32 range);
+    void Event_RootStart_uniq(u32 emId, u32 rootNo, u8 kind, f32 speed);
+    void Event_RootStart_Unit(u32 unitNo, u32 rootNo, u8 kind, f32 speed);
     void Event_RootCancel_Unit(u32 unitNo);
-    void get_UnitPos(u32 unitNo, f32 *pos);
+    int get_UnitPos(u32 unitNo, f32 *pos);
     int is_Target_Pl(EM_INFO *info);
+    int set_RootUnitArray(EM_UNIT_MOVE *unit);
+    void Event_RootCancel_uniq(u32 emId);
+    int check_RootTarget(EM_GROUP_INFO *group);
+    void RootMove_ClipOut(EM_GROUP_INFO *group);
+    void Check_TargetRng(EM_GROUP_INFO *group);
+    void move_EvtRoot();
+    void move_RootUnitArray();
+    int get_EvtRootNearPoint(f32 *pos, UNIT_ROOT_DATA *root, u16 &no);
+    int check_PointRange_Out(EM_GROUP_INFO *group, f32 range);
+    int check_PointRange_In(EM_GROUP_INFO *group, f32 range);
+    void check_NearPointRootData(EM_GROUP_INFO *group);
+    void Set_GoalRoot_ClipOut(EM_GROUP_INFO *group);
+    void Set_GoalRoot_ClipIn(EM_GROUP_INFO *group);
+    int check_ClipIn(f32 *pos);
+    int check_MoveArrayIn(f32 *pos);
+    void Group_warp_uniq(u32 emId, f32 *pos);
+    void Unit_warp_uniq(u32 emId, f32 *pos);
+    int get_NaviDraw_Unit(u32 unitNo);
+    void setKyoukouMituhide();
+    void setKyoukou(u32 unitNo, int time);
+    void endKyoukou(u32 unitNo);
+    int getUnit_Teki_or_Mikata(u32 unitNo);
     void Unit_warp_Unit(u32 unitNo, f32 *pos);
     void setOkRange(u32 unitNo, f32 range);
     int Set_MaviWall(u32 no, u8 on, bool blink);
@@ -323,8 +363,8 @@ public:
     virtual ~cEmGroupInfo() {}
 
     int full;            /* 0x000: a group could not come, there are too many */
-    int field_0x004;     /* 0x004 */
-    int field_0x008;     /* 0x008 */
+    int kyoukouTime;     /* 0x004: so long all of kyoukouSide fight harder */
+    int kyoukouSide;     /* 0x008: UNIT_SIDE, or KYOUKOU_BOTH */
     cBlock<EM_GROUP_INFO> block;    /* 0x00C: the groups that wait, by their place */
     cListCtrl<cEnemyHuman> stock[1]; /* 0x02C: soldiers without a group, to be used again */
     cListCtrl<cEmWep> stockWep;     /* 0x03C: the same for weapons */
@@ -347,9 +387,9 @@ public:
     EM_GROUP_INFO *actWaitLast;  /* 0x88C */
     EM_GROUP_INFO *dieFirst;     /* 0x890 */
     EM_GROUP_INFO *dieLast;      /* 0x894 */
-    UNIT_WORK *unitWork; /* 0x898 */
+    EM_UNIT_MOVE *unitWork; /* 0x898 */
     u8 field_0x89c[0x4];
-    UNIT_WORK geneUnit;  /* 0x8A0: of the groups that belong to no unit */
+    EM_UNIT_MOVE geneUnit;  /* 0x8A0: of the groups that belong to no unit */
     u32 soldierMsgNo;    /* 0x940: 0 to 7: who says that a leader was beaten */
     int emNum;           /* 0x944: how many have a model or will get one */
     int workId;          /* 0x948: the last cEnemy::workId given out */
@@ -365,7 +405,7 @@ public:
 extern cEmGroupInfo *pEmGroupInfo;
 
 /* A unit by its number; NULL before the units are created. */
-static inline cEmGroupInfo::UNIT_WORK *get_UnitWork(cEmGroupInfo *info, u32 no)
+static inline cEmGroupInfo::EM_UNIT_MOVE *get_UnitWork(cEmGroupInfo *info, u32 no)
 {
     return info->unitWork ? &info->unitWork[no] : NULL;
 }

@@ -71,7 +71,7 @@ PROCESS = re.compile(r"\b(sub-?agents?|batch(es)? ?\d+|lane[ /]?\d+|parked|mis-?
                      r"next idea|ours|(not|never|already|also) tried|the game stores|(order|regs?|registers?|flow|code) only|permut(er|e\.py)|"
                      r"m2c|gcse|decomp(iled?|ilation|iler)?|un-?matched|\d+ of \d+ instructions?|instructions?,? \d+ in the game|"
                      r"the game has \d+ instructions?)\b|"
-                     r"\$(?:[astvk]\d|f\d\d?|zero|at|ra|sp|fp|gp)\b|\b\d+(\.\d+)? ?%[,:] ", re.I)
+                     r"\$(?:[astvk]\d|f\d\d?|zero|at|ra|sp|fp|gp)\b|\b\d+(\.\d+)? ?%[,:] (?:order|regs|flow|code|calls|referent|\d+ of \d+)\b", re.I)
 RAW = re.compile(r"\.(word|byte|half|dword|incbin)\b", re.I)
 FAKE = re.compile(r"\bFAKE\b")
 GUESS = re.compile(r"\bGUESS\b")

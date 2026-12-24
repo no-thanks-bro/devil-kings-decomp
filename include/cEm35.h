@@ -46,7 +46,7 @@ public:
     inline cEm35(); /* inline, not written yet */
     virtual ~cEm35() {}
 
-    int field_0x870;     /* 0x870 ? */
+    int dispOff;         /* 0x870: GUESS: its rider was taken out of the picture; nothing reads it */
     cPl *field_0x874;    /* 0x874 */
     int umaState;        /* 0x878 */
     int field_0x87c;     /* 0x87C */

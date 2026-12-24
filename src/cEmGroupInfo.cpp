@@ -20,8 +20,18 @@
 #include "main.h"
 #include "RoomBase.h"
 #include "sub_draw.h"
+#include "YsClip.h"
 
 #define SOURCE_FILE "D:/muhon/prog/cEmGroupInfo.cpp"
+
+cEmGroupInfo *pEmGroupInfo;
+
+f32 EmGroupSetType[4][5][2] = {
+    { { 0.0f, 0.0f }, { 10.0f, 15.0f }, { -15.0f, 15.0f }, { 30.0f, 30.0f }, { -30.0f, 30.0f } },      /* a V with the leader at its point */
+    { { 0.0f, 0.0f }, { 15.0f, -15.0f }, { -15.0f, -15.0f }, { 30.0f, -30.0f }, { -30.0f, -30.0f } },  /* the same, turned round */
+    { { 0.0f, 0.0f }, { 15.0f, 0.0f }, { -15.0f, 0.0f }, { 30.0f, 0.0f }, { -30.0f, 0.0f } },          /* a row */
+    { { 0.0f, 0.0f }, { 8.0f, 8.0f }, { 8.0f, -8.0f }, { -8.0f, -8.0f }, { -8.0f, 8.0f } }             /* around it */
+};
 
 /* The distance of two places, without the height. */
 f32 lengthXZ(f32 *a, f32 *b)
@@ -68,7 +78,7 @@ void cEmGroupInfo::Initialize()
     soldierMsgNo = GameRnd() & 7;
     geneWarpTime = 0;
     enemyRndSetOff = 0;
-    field_0x004 = 0;
+    kyoukouTime = 0;
     geneHozonNo = 0;
     for (int i = 0; i < GENE_HOZON_MAX; i++) {
         geneHozon[i].group = NULL;
@@ -106,7 +116,7 @@ void cEmGroupInfo::Release()
 void cEmGroupInfo::createUnitWork(u32 num)
 {
     if (num) {
-        unitWork = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 319) UNIT_WORK[num];
+        unitWork = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 319) EM_UNIT_MOVE[num];
         unitNum = num;
     }
 }
@@ -149,7 +159,7 @@ void cEmGroupInfo::createGroupInfoAll(u32 num)
     memset(group, 0, sizeof(EM_GROUP_INFO) * num);
 }
 
-cEmGroupInfo::UNIT_WORK *cEmGroupInfo::setUnitWork(u32 unitNo, _EM_UNIT_DATA &data)
+cEmGroupInfo::EM_UNIT_MOVE *cEmGroupInfo::setUnitWork(u32 unitNo, _EM_UNIT_DATA &data)
 {
     unitWork[unitNo].data = data;
     if (unitWork[unitNo].data.dieTime == 0)
@@ -161,7 +171,7 @@ cEmGroupInfo::UNIT_WORK *cEmGroupInfo::setUnitWork(u32 unitNo, _EM_UNIT_DATA &da
     unitWork[unitNo].kyoukouTime = 0;
     unitWork[unitNo].okRange = 15.0f;
     unitWork[unitNo].group.reserve(20);
-    unitWork[unitNo].field_0x18 = -1;
+    unitWork[unitNo].timeOver = -1;
     unitWork[unitNo].naviEffectOld = NAVI_EFFECT_NONE;
     unitWork[unitNo].naviEffect = NAVI_EFFECT_NONE;
     unitWork[unitNo].naviEffectIndex = 0xFF;
@@ -172,9 +182,8 @@ cEmGroupInfo::UNIT_WORK *cEmGroupInfo::setUnitWork(u32 unitNo, _EM_UNIT_DATA &da
 /* How a unit is shown on the map. */
 void cEmGroupInfo::setNaviMapEffect(u8 unitNo, u8 effect)
 {
-    /* FAKE: the compiler keeps the value for the cases; the test itself leaves no code */
-    if (unitWork) {
-    }
+    EM_UNIT_MOVE *unit = get_UnitWork(this, unitNo); /* GUESS: nothing uses it any more */
+
     switch (effect) {
     case NAVI_EFFECT_SHORT:
         unitWork[unitNo].naviEffect = NAVI_EFFECT_OFF;
@@ -414,7 +423,7 @@ int cEmGroupInfo::directGroupSet_Pos(EM_GROUP_INFO *p, f32 *pos, s8 kind)
 
 int cEmGroupInfo::getUnitPos_NaviMap(u32 unitNo, f32 *pos, u32 &side)
 {
-    UNIT_WORK *work;
+    EM_UNIT_MOVE *work;
 
     if (!unitWork || unitNo == -1)
         return 0;
@@ -1442,140 +1451,1354 @@ void cEmGroupInfo::move_act()
     }
 }
 
-INCLUDE_ASM(enemyRndSet__12cEmGroupInfoUi);
-
-INCLUDE_ASM(enemyGeneWarp__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(noDelDispOff__12cEmGroupInfoPQ212cEmGroupInfo7EM_INFO);
-
-INCLUDE_ASM(noDelDispOn__12cEmGroupInfoPQ212cEmGroupInfo7EM_INFOPfT2);
-
-INCLUDE_ASM(delAct__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(memCk__12cEmGroupInfo);
-
-INCLUDE_ASM(allGameWaitDel__12cEmGroupInfo);
-
-INCLUDE_ASM(gameWaitDel__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFOUc);
-
-INCLUDE_ASM(enemyDraw__12cEmGroupInfoPQ212cEmGroupInfo7EM_INFO);
-
-INCLUDE_ASM(AddEmGroupInfo_act__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(ckEmGroupInfo_act_wait__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFOUi);
-
-INCLUDE_ASM(AddEmGroupInfo_act_wait__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(AddEmGroupInfo_die__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(DelEmGroupInfo_die__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(DelEmGroupInfo_wait__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(DelEmGroupInfo_act__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(DelEmGroupInfo_act_wait__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(Event_RootStart_uniq__12cEmGroupInfoUiUiUcf);
-
-INCLUDE_ASM(Event_RootStart_Unit__12cEmGroupInfoUiUiUcf);
-
-INCLUDE_ASM(set_RootUnitArray__12cEmGroupInfoPQ212cEmGroupInfo12EM_UNIT_MOVE);
-
-INCLUDE_ASM(Event_RootCancel_uniq__12cEmGroupInfoUi);
-
-INCLUDE_ASM(Event_RootCancel_Unit__12cEmGroupInfoUi);
-
-INCLUDE_ASM(check_RootTarget__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(RootMove_ClipOut__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(setOkRange__12cEmGroupInfoUif);
-
-INCLUDE_ASM(Check_TargetRng__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(unitNaviMatpMove__12cEmGroupInfo);
-
-INCLUDE_ASM(move_EvtRoot__12cEmGroupInfo);
-
-INCLUDE_ASM(move_RootUnitArray__12cEmGroupInfo);
-
-INCLUDE_ASM(get_EvtRootNearPoint__12cEmGroupInfoPfP14UNIT_ROOT_DATARUs);
-
-INCLUDE_ASM(check_PointRange_Out__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFOf);
-
-INCLUDE_ASM(check_PointRange_In__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFOf);
-
-INCLUDE_ASM(check_NearPointRootData__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(Set_GoalRoot_ClipOut__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(Set_GoalRoot_ClipIn__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(check_ClipIn__12cEmGroupInfoPf);
-
-INCLUDE_ASM(check_MoveArrayIn__12cEmGroupInfoPf);
-
-INCLUDE_ASM(Group_warp_uniq__12cEmGroupInfoUiPf);
-
-INCLUDE_ASM(Group_warp_Group__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFOPf);
-
-INCLUDE_ASM(Unit_warp_uniq__12cEmGroupInfoUiPf);
-
-INCLUDE_ASM(Unit_warp_Unit__12cEmGroupInfoUiPf);
-
-INCLUDE_ASM(ckMikataBusyou__12cEmGroupInfoi);
-
-INCLUDE_ASM(ckTekiBusyou__12cEmGroupInfoi);
-
-INCLUDE_ASM(ckNameTekiBusyou__12cEmGroupInfoi);
-
-INCLUDE_ASM(Set_MaviUnit__12cEmGroupInfoUiUc);
-
-INCLUDE_ASM(Set_MaviBlink__12cEmGroupInfoUiUc);
-
-INCLUDE_ASM(Set_MaviWall__12cEmGroupInfoUiUcb);
-
-INCLUDE_ASM(Set_MaviWall_Pos__12cEmGroupInfoUiUcPffb);
-
-INCLUDE_ASM(Set_MaviGoal__12cEmGroupInfoUiPfUc);
-
-INCLUDE_ASM(set_EmInfo_KeyFlag__12cEmGroupInfoPQ212cEmGroupInfo7EM_INFOUcUc);
-
-INCLUDE_ASM(set_EmInfo_KeyFlag_uniq__12cEmGroupInfoUiUcUc);
-
-INCLUDE_ASM(is_Target_Pl__12cEmGroupInfoPQ212cEmGroupInfo7EM_INFO);
-
-INCLUDE_ASM(change_EmGroupInfoFlag__12cEmGroupInfoUiUi);
-
-INCLUDE_ASM(set_NotCallMsg__12cEmGroupInfoUiUc);
-
-INCLUDE_ASM(setArray__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFOi);
-
-INCLUDE_ASM(delArray__12cEmGroupInfoPQ212cEmGroupInfo13EM_GROUP_INFOi);
-
-INCLUDE_ASM(set_NaviDraw_Unit__12cEmGroupInfoUiUcUc);
-
-INCLUDE_ASM(get_NaviDraw_Unit__12cEmGroupInfoUi);
-
-INCLUDE_ASM(get_UnitPos__12cEmGroupInfoUiPf);
-
-INCLUDE_ASM(setKyoukouMituhide__12cEmGroupInfo);
-
-INCLUDE_ASM(setKyoukou__12cEmGroupInfoUii);
-
-INCLUDE_ASM(setKyoukouAll__12cEmGroupInfosi);
-
-INCLUDE_ASM(endKyoukou__12cEmGroupInfoUi);
-
-INCLUDE_ASM(endKyoukouAll__12cEmGroupInfos);
-
-INCLUDE_ASM(getUnit_Teki_or_Mikata__12cEmGroupInfoUi);
-
-INCLUDE_ASM(get_old_NaviDisp__12cEmGroupInfoUi);
-
-INCLUDE_ASM(set_Die_Time__12cEmGroupInfoUii);
-
-INCLUDE_ASM(send_Msg_Sp__12cEmGroupInfoUsUs);
-
-INCLUDE_ASM(send_Msg_So__12cEmGroupInfoUs);
+/* A new group comes from a place that the camera does not see. */
+void cEmGroupInfo::enemyRndSet(u32 emId)
+{
+    VEC pos;
+    VEC camPos;
+    VEC camAng;
+
+    copyVec(camPos, CamWork.get_pos());
+    copyVec(camAng, CamWork.get_ang());
+    for (int i = 0; i < clipBlockNum; i++) {
+        int no = clipBlock[i].no;
+
+        if (no == PlCtrl.get_pPl()->getBlockNo())
+            continue;
+        int bx = no % BLOCK_NUM;
+        int bz = no / BLOCK_NUM;
+
+        pos[0] = bx * 200.0f + 100.0f;
+        pos[2] = bz * 200.0f + 100.0f;
+        if (Dest_ck(camPos, camAng[1], pos, 0.5235988f) && clipBlock[i].dist > 250.0f) {
+            SET_GENE_BLOCK *gene = cSetG.Get_SetGeneData(no);
+
+            if (gene && gene->num) {
+                pEmGroupInfo->setGroup(gene->data, emId);
+                break;
+            }
+        }
+    }
+}
+
+/* Sets a group that the player has left behind to a place in front of him. */
+int cEmGroupInfo::enemyGeneWarp(EM_GROUP_INFO *p)
+{
+    VEC pos;
+    VEC camPos;
+    VEC camAng;
+
+    copyVec(camPos, CamWork.get_pos());
+    copyVec(camAng, CamWork.get_ang());
+    for (int i = 0; i < clipBlockNum; i++) {
+        int no = clipBlock[i].no;
+
+        if (no == PlCtrl.get_pPl()->getBlockNo())
+            continue;
+        int bx = no % BLOCK_NUM;
+        int bz = no / BLOCK_NUM;
+
+        pos[0] = bx * 200.0f + 100.0f;
+        pos[2] = bz * 200.0f + 100.0f;
+        if (Dest_ck(camPos, camAng[1], pos, 0.5235988f) && clipBlock[i].dist > 250.0f) {
+            SET_GENE_BLOCK *gene = cSetG.Get_SetGeneData(no);
+
+            if (gene && gene->num) {
+                VEC target;
+
+                p->pos[0] = gene->data->x;
+                p->pos[2] = gene->data->z;
+                p->pos[3] = 1.0f;
+                p->pos[1] = GetPosY(p->pos, 0x200000) + 300.0f;
+                copyVec(target, CamWork.get_pos());
+                p->angle = Muki_plus_y(p->pos, target, 0, 3.1415927f);
+                copyVec(p->info[0].em->pos, p->pos);
+                copyVec(p->info[0].em->oldPos, p->pos);
+                p->info[0].em->ang[1] = p->angle;
+                p->info[0].em->PartsInit();
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Takes one whose model stays in memory out of the picture. */
+void cEmGroupInfo::noDelDispOff(EM_INFO *info)
+{
+    cEnemyHuman *em = info->em;
+
+    if (em->uma) {
+        em->uma->HideSuspend();
+        copyVec(em->uma->get_oldWMat()[0], em->uma->getWMat2()[0]);
+        copyVec(em->uma->get_oldWMat()[1], em->uma->getWMat2()[1]);
+        copyVec(em->uma->get_oldWMat()[2], em->uma->getWMat2()[2]);
+        copyVec(em->uma->get_oldWMat()[3], em->uma->getWMat2()[3]);
+        *em->uma->getEmflg() |= EMFLG_EVENT;
+        em->uma->dispOff = 1;
+    }
+    if (!(info->flag & EM_INFO_PL)) {
+        em->kageDispSet(0);
+        em->HideSuspend();
+        effect_sys.eff_disp(0, 0xFFF, 0xFFF, NULL, em);
+    }
+    copyVec(em->get_oldWMat()[0], em->getWMat2()[0]);
+    copyVec(em->get_oldWMat()[1], em->getWMat2()[1]);
+    copyVec(em->get_oldWMat()[2], em->getWMat2()[2]);
+    copyVec(em->get_oldWMat()[3], em->getWMat2()[3]);
+}
+
+/* And brings it back at another place. */
+void cEmGroupInfo::noDelDispOn(EM_INFO *info, f32 *pos, f32 *ang)
+{
+    cPl *em = (cPl *)info->em;
+
+    if (!(info->flag & EM_INFO_PL)) {
+        effect_sys.eff_disp(1, 0xFFF, 0xFFF, NULL, em);
+        em->ShowSignal();
+        em->kageDispSet(1);
+    }
+    if (!em->uma) {
+        copyVec(em->pos, pos);
+        copyVec(em->oldPos, pos);
+        copyVec(em->ang, ang);
+        em->PartsInit();
+        copyVec(em->getOldWorldPos(), em->getWorldPos());
+    } else {
+        copyVec(em->uma->pos, pos);
+        copyVec(em->uma->oldPos, pos);
+        copyVec(em->uma->ang, ang);
+        em->uma->PartsInit();
+        em->pos[0] = 0;
+        em->pos[1] = 1.5f;
+        em->pos[2] = 1.0f;
+        em->ang[0] = 0;
+        em->ang[1] = 0;
+        em->ang[2] = 0;
+        em->umaQuickReStart();
+        em->attachParent(em->uma, 18);
+        em->PartsInit();
+        copyVec(em->getOldWorldPos(), em->getWorldPos());
+        copyVec(em->uma->getOldWorldPos(), em->uma->getWorldPos());
+        copyVec(em->pos, em->getWorldPos());
+        copyVec(em->oldPos, em->getWorldPos());
+        em->uma->ShowSignal();
+    }
+}
+
+/* Takes the models of a group out of memory and puts it back into the squares of the stage. */
+void cEmGroupInfo::delAct(EM_GROUP_INFO *p)
+{
+    u32 dieNum;
+
+    for (dieNum = 0; dieNum < p->infoNum; dieNum++) {
+        if (p->info[dieNum].flag & EM_INFO_DEAD)
+            p->info[dieNum].flag |= EM_INFO_GONE;
+        if (!(p->info[dieNum].flag & EM_INFO_ACTIVE))
+            continue;
+        if (!(*p->info[dieNum].em->getEmflg() & EMFLG_DIE))
+            break;
+    }
+    if (dieNum == p->infoNum)
+        p->flag |= GROUP_BEATEN;
+    for (int i = p->infoNum - 1; i >= 0; i--) {
+        if (!(p->info[i].flag & EM_INFO_ACTIVE))
+            continue;
+        if (p->flag & GROUP_POS_FREE) {
+            if (i != 0) {
+                if (lengthXZ(p->pos, p->info[i].em->oldPos) > 200.0f)
+                    p->flag &= ~GROUP_POS_FREE;
+            }
+        }
+        copyVec(p->pos, p->info[i].em->oldPos);
+        copyVec(p->info[i].pos, p->info[i].em->oldPos);
+        p->info[i].angle = p->info[i].em->ang[1];
+        p->info[i].hp = p->info[i].em->getHp();
+        p->info[i].field_0x1e = p->info[i].em->field_0x6f7;
+        p->info[i].basaraUpTime = p->info[i].em->getBasaraUpTime();
+        p->info[i].offFrame = Game.get_pRoom()->get_gameFrameCnt();
+        if (p->info[i].em->getDevilTimer() > 0)
+            EmCtrl.subDevilModeNum();
+        EmCtrl.emArrayMoveErase(p->info[i].em);
+        if (p->flag & GROUP_REMOVE)
+            delUnit(p);
+        if (p->info[i].flag & EM_INFO_NO_DEL) {
+            if (p->info[i].flag & EM_INFO_PL) {
+                cPl *pl = (cPl *)p->info[i].em;
+
+                for (int j = 0; j < 10; j++) {
+                    if (pl->plWep[j])
+                        pl->plWep[j]->Release();
+                }
+                pl->Release();
+                noDelDispOff(&p->info[i]);
+            } else {
+                noDelDispOff(&p->info[i]);
+            }
+        } else {
+            cEmBase *em = (cEmBase *)p->info[i].em;
+
+            if (!(*em->getEmBaseFlg() & EMBASEFLG_RELEASED))
+                em->Release();
+            em->deleteWepWork();
+            if (em->getWorkType() == 0) {
+                stock[em->getWorkType()].add(p->info[i].em);
+            } else {
+                Memory.set_heapKindCheckFlag(1);
+                Memory.freeHeapKindCheck(p->info[i].em, cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3481);
+                Memory.set_heapKindCheckFlag(0);
+                delete p->info[i].em;
+            }
+            p->info[i].em = NULL;
+        }
+        p->info[i].flag &= ~EM_INFO_ACTIVE;
+    }
+    emNum -= p->liveNum;
+    DelEmGroupInfo_act(p);
+    if (p->flag & GROUP_GENE) {
+        if (p->flag & GROUP_BEATEN)
+            p->flag |= GROUP_REMOVE;
+    }
+    if (p->flag & GROUP_REMOVE) {
+        AddEmGroupInfo_die(p);
+    } else {
+        int blockNo = EmCtrl.getBlockNo(p->pos);
+
+        setArray(p, blockNo);
+        p->state = GROUP_WAIT;
+        p->blockNo = blockNo + 1;
+    }
+}
+
+void cEmGroupInfo::memCk()
+{
+}
+
+void cEmGroupInfo::allGameWaitDel()
+{
+    for (int i = 0; i < groupNum; i++) {
+        switch (group[i].state) {
+        case GROUP_DELETED:
+        case GROUP_DIE:
+            break;
+        default:
+            gameWaitDel(&group[i], 1);
+            if (group[i].state == GROUP_DELETED) {
+                int blockNo = EmCtrl.getBlockNo(group[i].pos);
+
+                setArray(&group[i], blockNo);
+                group[i].blockNo = blockNo + 1;
+                group[i].state = GROUP_WAIT;
+            }
+            break;
+        }
+    }
+}
+
+/* Takes a group out of its list, whatever it does; kind 0: not when its models are in memory. */
+void cEmGroupInfo::gameWaitDel(EM_GROUP_INFO *p, u8 kind)
+{
+    switch (p->state) {
+    case GROUP_WAIT:
+        EmCtrl.getBlockNo(p->pos);
+        delArray(p, p->blockNo - 1);
+        p->blockNo = 0;
+        p->state = GROUP_DELETED;
+        break;
+    case GROUP_ACT_WAIT:
+        DelEmGroupInfo_act_wait(p);
+        for (int i = p->infoNum - 1; i >= 0; i--) {
+            if (!(p->info[i].flag & EM_INFO_ACTIVE))
+                continue;
+            EmCtrl.emArrayMoveErase(p->info[i].em);
+            if (p->flag & GROUP_REMOVE)
+                delUnit(p);
+            if (p->info[i].flag & EM_INFO_NO_DEL) {
+                if (p->info[i].flag & EM_INFO_PL) {
+                    cPl *pl = (cPl *)p->info[i].em;
+
+                    for (int j = 0; j < 10; j++) {
+                        if (pl->plWep[j])
+                            pl->plWep[j]->Release();
+                    }
+                    pl->Release();
+                    noDelDispOff(&p->info[i]);
+                } else {
+                    noDelDispOff(&p->info[i]);
+                }
+            } else {
+                cEmBase *em = (cEmBase *)p->info[i].em;
+
+                if (!(*em->getEmBaseFlg() & EMBASEFLG_RELEASED))
+                    em->Release();
+                em->deleteWepWork();
+                if (em->getWorkType() == 0) {
+                    stock[em->getWorkType()].add(p->info[i].em);
+                } else {
+                    Memory.set_heapKindCheckFlag(1);
+                    Memory.freeHeapKindCheck(p->info[i].em, cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3676);
+                    Memory.set_heapKindCheckFlag(0);
+                    delete p->info[i].em;
+                }
+                p->info[i].em = NULL;
+            }
+            p->info[i].flag &= ~EM_INFO_ACTIVE;
+        }
+        emNum -= p->liveNum;
+        if (p->flag & GROUP_REMOVE)
+            AddEmGroupInfo_die(p);
+        else
+            p->state = GROUP_DELETED;
+        break;
+    case GROUP_ACT:
+        if (kind) {
+            delAct(p);
+            if (p->state == GROUP_WAIT) {
+                delArray(p, p->blockNo - 1);
+                p->blockNo = 0;
+                p->state = GROUP_DELETED;
+            }
+        }
+        break;
+    case GROUP_DELETED:
+    case GROUP_DIE:
+        break;
+    }
+}
+
+static inline EM_MOVEING *getUmaWork(cEmCtrl *ctrl)
+{
+    EM_MOVEING *work = &ctrl->umaWork[ctrl->umaWorkNum];
+
+    ctrl->umaWorkNum++;
+    return work;
+}
+
+/* Puts one and what it carries on the list of what is drawn. */
+void cEmGroupInfo::enemyDraw(EM_INFO *info)
+{
+    if (Flg_ck(Sys.stopFlag, STOP_EM_DISP))
+        return;
+    if (info->flag & EM_INFO_ACTIVE) {
+        if (*info->em->getEmflg() & (EMFLG_UMA | 0x20000)) {
+            EM_MOVEING *work = getUmaWork(&EmCtrl);
+
+            work->em = info->em;
+            work->prev = NULL;
+            work->next = NULL;
+            EmCtrl.field_0xd6c.add(work);
+        }
+        info->em->em_Hide_OldSet();
+        if (!info->em->check_em_Hide()) {
+            if (info->em->state & cObj::OBJ_SHOW) {
+                EmCtrl.emArrayPushBack(info->em);
+                if (info->em->uma)
+                    EmCtrl.emArrayPushBack(info->em->uma);
+            }
+            if (info->flag & EM_INFO_PL) {
+                cPl *pl = (cPl *)info->em;
+
+                for (int i = 0; i < 10; i++) {
+                    if (pl->plWep[i] && (pl->plWep[i]->state & cObj::OBJ_SHOW))
+                        EmCtrl.emArrayPushBack(pl->plWep[i]);
+                }
+                if (*pl->getEmflg() & EMFLG_FRIEND)
+                    EmCtrl.friendEmPlNum++;
+                if (*pl->getEmflg() & EMFLG_ENEMY)
+                    EmCtrl.tekiEmPlNum++;
+            } else {
+                cEmBase *em = (cEmBase *)info->em;
+
+                if (em->getWep00Ptr() && (em->getWep00Ptr()->state & cObj::OBJ_SHOW))
+                    EmCtrl.emArrayPushBack(em->getWep00Ptr());
+                if (em->getWep01Ptr() && (em->getWep01Ptr()->state & cObj::OBJ_SHOW))
+                    EmCtrl.emArrayPushBack(em->getWep01Ptr());
+            }
+            info->em->em_Hide_On();
+        }
+    }
+}
+
+void cEmGroupInfo::AddEmGroupInfo_act(EM_GROUP_INFO *p)
+{
+    p->state = GROUP_ACT;
+    p->flag |= GROUP_IN_ACT;
+    if (actLast) {
+        actLast->next = p;
+        p->prev = actLast;
+        p->next = NULL;
+        actLast = p;
+    } else {
+        actLast = p;
+        actFirst = p;
+        p->next = NULL;
+        p->prev = NULL;
+    }
+}
+
+/* Makes room for num models: the group that is farthest from the camera goes. */
+int cEmGroupInfo::ckEmGroupInfo_act_wait(EM_GROUP_INFO *p, u32 num)
+{
+    if (actLast) {
+        VEC pos;
+        EM_GROUP_INFO *farthest = NULL;
+        f32 dist = 0;
+
+        copyVec(pos, CamWork.get_pos());
+        f32 len = lengthXZ(p->pos, pos);
+        for (EM_GROUP_INFO *q = actFirst; q; q = q->next) {
+            if (q->flag & GROUP_FORCE)
+                continue;
+            if (q->infoNum < num)
+                continue;
+            if (dist < q->camDist) {
+                dist = q->camDist;
+                farthest = q;
+            }
+        }
+        if (farthest) {
+            if ((p->flag & GROUP_FORCE) || len < dist) {
+                farthest->flag |= GROUP_LEFT;
+                delAct(farthest);
+                return 0;
+            }
+        }
+    }
+    return -1;
+}
+
+/* The nearest to the camera comes first; but none goes in front of the first. */
+void cEmGroupInfo::AddEmGroupInfo_act_wait(EM_GROUP_INFO *p)
+{
+    p->state = GROUP_ACT_WAIT;
+    if (actWaitLast) {
+        VEC pos;
+
+        copyVec(pos, CamWork.get_pos());
+        f32 len = lengthXZ(p->pos, pos);
+        EM_GROUP_INFO *q = actWaitFirst;
+        q = q->next;
+        if (q) {
+            EM_GROUP_INFO *next;
+
+            do {
+                next = q->next;
+                if (lengthXZ(q->pos, pos) > len) {
+                    p->next = q;
+                    p->prev = q->prev;
+                    q->prev = p;
+                    if (p->prev)
+                        p->prev->next = p;
+                    else
+                        actWaitFirst = p;
+                    return;
+                }
+            } while ((q = next) != NULL);
+        }
+        actWaitLast->next = p;
+        p->prev = actWaitLast;
+        p->next = NULL;
+        actWaitLast = p;
+    } else {
+        actWaitLast = p;
+        actWaitFirst = p;
+        p->next = NULL;
+        p->prev = NULL;
+    }
+}
+
+void cEmGroupInfo::AddEmGroupInfo_die(EM_GROUP_INFO *p)
+{
+    p->state = GROUP_DIE;
+    if (dieLast) {
+        dieLast->next = p;
+        p->prev = dieLast;
+        p->next = NULL;
+        dieLast = p;
+    } else {
+        dieLast = p;
+        dieFirst = p;
+        p->next = NULL;
+        p->prev = NULL;
+    }
+}
+
+void cEmGroupInfo::DelEmGroupInfo_die(EM_GROUP_INFO *p)
+{
+    if (dieFirst) {
+        if (p == dieFirst) {
+            dieFirst = p->next;
+            if (dieFirst) {
+                dieFirst->prev = NULL;
+                if (!dieFirst->next)
+                    dieLast = dieFirst;
+            } else {
+                dieLast = NULL;
+            }
+        } else {
+            EM_GROUP_INFO *before = p->prev;
+
+            before->next = p->next;
+            if (!before->next)
+                dieLast = before;
+            else
+                p->next->prev = before;
+        }
+        p->next = NULL;
+        p->prev = NULL;
+    }
+}
+
+void cEmGroupInfo::DelEmGroupInfo_wait(EM_GROUP_INFO *p)
+{
+    p->flag &= ~GROUP_IN_WAIT;
+    if (waitFirst) {
+        if (p == waitFirst) {
+            waitFirst = p->next;
+            if (waitFirst) {
+                waitFirst->prev = NULL;
+                if (!waitFirst->next)
+                    waitLast = waitFirst;
+            } else {
+                waitLast = NULL;
+            }
+        } else {
+            EM_GROUP_INFO *before = p->prev;
+
+            before->next = p->next;
+            if (!before->next)
+                waitLast = before;
+            else
+                p->next->prev = before;
+        }
+        p->next = NULL;
+        p->prev = NULL;
+    }
+}
+
+void cEmGroupInfo::DelEmGroupInfo_act(EM_GROUP_INFO *p)
+{
+    p->flag &= ~GROUP_IN_ACT;
+    if (actFirst) {
+        if (p == actFirst) {
+            actFirst = p->next;
+            if (actFirst) {
+                actFirst->prev = NULL;
+                if (!actFirst->next)
+                    actLast = actFirst;
+            } else {
+                actLast = NULL;
+            }
+        } else {
+            EM_GROUP_INFO *before = p->prev;
+
+            before->next = p->next;
+            if (!before->next)
+                actLast = before;
+            else
+                p->next->prev = before;
+        }
+        p->next = NULL;
+        p->prev = NULL;
+    }
+}
+
+void cEmGroupInfo::DelEmGroupInfo_act_wait(EM_GROUP_INFO *p)
+{
+    if (actWaitFirst) {
+        if (p == actWaitFirst) {
+            actWaitFirst = p->next;
+            if (actWaitFirst) {
+                actWaitFirst->prev = NULL;
+                if (!actWaitFirst->next)
+                    actWaitLast = actWaitFirst;
+            } else {
+                actWaitLast = NULL;
+            }
+        } else {
+            EM_GROUP_INFO *before = p->prev;
+
+            before->next = p->next;
+            if (!before->next)
+                actWaitLast = before;
+            else
+                p->next->prev = before;
+        }
+        p->next = NULL;
+        p->prev = NULL;
+    }
+}
+
+void cEmGroupInfo::Event_RootStart_uniq(u32 emId, u32 rootNo, u8 kind, f32 speed)
+{
+    EM_GROUP_INFO *p = pEmGroupInfo->getEmGroupInfo_Unique_em_id(emId);
+
+    Event_RootStart_Unit(p->unitNo, rootNo, kind, speed);
+}
+
+/* A unit follows a way through the stage from its nearest point on. */
+void cEmGroupInfo::Event_RootStart_Unit(u32 unitNo, u32 rootNo, u8 kind, f32 speed)
+{
+    if (unitNo < unitNum && unitWork) {
+        if (set_RootUnitArray(&unitWork[unitNo]))
+            return;
+        cBR.SetBase_RootData(&unitWork[unitNo].root, rootNo);
+        if (speed != 10000.0f)
+            unitWork[unitNo].root.speed = speed;
+        EM_GROUP_INFO **it = unitWork[unitNo].group.begin();
+        for (u32 i = 0; i < unitWork[unitNo].group.size(); i++) {
+            EM_GROUP_INFO *p = it[i];
+
+            if (!p)
+                continue;
+            if (p->flag & GROUP_BEATEN)
+                continue;
+            p->rootState = UNIT_WALK;
+            p->rootPosOn = 0;
+            p->rootPosNo = 0;
+            p->emflg |= EMFLG_EVENT_ROOT;
+            if (get_EvtRootNearPoint(p->pos, &p->unit->root, p->rootPosNo))
+                p->rootPosNo = 0;
+            cBR.get_RootPoint(&p->unit->root, p->rootPosNo, p->rootPos);
+            p->rootPosOn = 1;
+            gameWaitDel(p, 0);
+        }
+        unitWork[unitNo].rootKind = kind;
+    }
+}
+
+int cEmGroupInfo::set_RootUnitArray(EM_UNIT_MOVE *unit)
+{
+    if (!unit)
+        return 1;
+    for (int i = 0; i < MOVE_UNIT_MAX; i++) {
+        if (moveUnit[i].on != 1) {
+            moveUnit[i].on = 1;
+            moveUnit[i].move = unit;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void cEmGroupInfo::Event_RootCancel_uniq(u32 emId)
+{
+    EM_GROUP_INFO *p = pEmGroupInfo->getEmGroupInfo_Unique_em_id(emId);
+
+    Event_RootCancel_Unit(p->unitNo);
+}
+
+/* The soldiers of a group are no longer on their way. */
+static inline void clrEventRoot(cEmGroupInfo::EM_GROUP_INFO *p)
+{
+    p->emflg &= ~cEmGroupInfo::EMFLG_EVENT_ROOT;
+    for (int i = 0; i < p->infoNum; i++) {
+        if (p->info[i].em && p->info[i].em->getNameId() == -1)
+            *p->info[i].em->getEmflg() &= ~cEmGroupInfo::EMFLG_EVENT_ROOT;
+    }
+}
+
+void cEmGroupInfo::Event_RootCancel_Unit(u32 unitNo)
+{
+    for (EM_GROUP_INFO **it = unitWork[unitNo].group.begin(); it != unitWork[unitNo].group.end(); it++) {
+        EM_GROUP_INFO *p = *it;
+
+        if (p->state == GROUP_DELETED)
+            Set_GoalRoot_ClipOut(p);
+        else
+            Set_GoalRoot_ClipIn(p);
+        p->rootState = UNIT_STOPPED;
+        p->unit->rootKind = 0;
+        clrEventRoot(p);
+    }
+}
+
+/* The next point of the way, when the last one was reached; 1 behind the last point. */
+int cEmGroupInfo::check_RootTarget(EM_GROUP_INFO *p)
+{
+    if (!p->rootPosOn) {
+        if (!cBR.get_RootPoint(&p->unit->root, p->rootPosNo, p->rootPos))
+            return 1;
+        p->rootPosOn = 1;
+        p->rootPosNo++;
+    }
+    return 0;
+}
+
+/* A step on the way of a group that has no models. */
+void cEmGroupInfo::RootMove_ClipOut(EM_GROUP_INFO *p)
+{
+    VEC move;
+    f32 speed = p->unit->root.speed;
+
+    if (speed != 0) {
+        capVu0SubVectorXYZ(move, p->rootPos, p->pos);
+        capVu0NormalizeW(move, move);
+        capVu0ScaleVector(move, move, speed);
+        capVu0AddVectorXYZ(p->pos, p->pos, move);
+        for (int i = 0; i < p->infoNum; i++) {
+            if (p->info[i].em) {
+                if (p->info[i].em->uma) {
+                    copyVec(p->info[i].em->uma->pos, p->pos);
+                    copyVec(p->info[i].em->uma->oldPos, p->pos);
+                    p->info[i].em->uma->PartsInit();
+                    p->info[i].em->pos[0] = 0;
+                    p->info[i].em->pos[1] = 1.5f;
+                    p->info[i].em->pos[2] = 1.0f;
+                    p->info[i].em->pos[3] = 1.0f;
+                    p->info[i].em->PartsInit();
+                    copyVec(p->info[i].em->pos, p->pos);
+                    copyVec(p->info[i].em->oldPos, p->pos);
+                } else {
+                    copyVec(p->info[i].em->pos, p->pos);
+                    copyVec(p->info[i].em->oldPos, p->pos);
+                    p->info[i].em->PartsInit();
+                }
+            }
+        }
+    }
+    Check_TargetRng(p);
+}
+
+void cEmGroupInfo::setOkRange(u32 unitNo, f32 range)
+{
+    unitWork[unitNo].okRange = range;
+}
+
+void cEmGroupInfo::Check_TargetRng(EM_GROUP_INFO *p)
+{
+    f32 len = capVu0LengthAB(p->pos, p->rootPos);
+
+    if (len < unitWork[p->unitNo].okRange)
+        p->rootPosOn = 0;
+}
+
+void cEmGroupInfo::unitNaviMatpMove()
+{
+    if (Flg_ck(Sys.stopFlag, STOP_ENEMY))
+        return;
+    if (!unitWork)
+        return;
+    for (u32 i = 0; i < unitNum; i++) {
+        unitWork[i].naviEffectOld = unitWork[i].naviEffect;
+        unitWork[i].naviDispOld = unitWork[i].naviDisp;
+        if (unitWork[i].naviEffectTime != 0 && unitWork[i].naviEffectTime != 0xFFFFFFFF && !Flg_ck(Sys.stopFlag, STOP_COCKPIT)) {
+            unitWork[i].naviEffectTime--;
+            if (unitWork[i].naviEffectTime == 0)
+                setNaviMapEffect(i, NAVI_EFFECT_NONE);
+        }
+    }
+}
+
+/* What runs against the clock: harder fights, the units that must be beaten in time; then the units on their way. */
+void cEmGroupInfo::move_EvtRoot()
+{
+    if (Flg_ck(Sys.stopFlag, STOP_ENEMY))
+        return;
+    if (!unitWork)
+        return;
+    if (kyoukouTime > 0) {
+        kyoukouTime--;
+        for (EM_GROUP_INFO *p = actFirst; p; p = p->next) {
+            for (u32 i = 0; i < p->infoNum; i++) {
+                if (p->info[i].em) {
+                    if (p->unitNo != -1) {
+                        if (unitWork[p->unitNo].data.side == kyoukouSide || kyoukouSide == KYOUKOU_BOTH) {
+                            if (kyoukouEnemyCk(p->info[i].em->getEmType(), p->unit->data.side) == 1)
+                                p->info[i].em->setKyoukou(kyoukouTime);
+                        }
+                    } else {
+                        if (kyoukouEnemyCk(p->info[i].em->getEmType(), p->unit->data.side) == 1)
+                            p->info[i].em->setKyoukou(kyoukouTime);
+                    }
+                }
+            }
+        }
+    }
+    if (feverTime > 0) {
+        if (feverCount == 0) {
+            feverTime--;
+            EmCtrl.setBukaAtk(50);
+            feverCount = 60;
+        }
+        feverCount--;
+    }
+    for (u32 i = 0; i < unitNum; i++) {
+        if (unitWork[i].kyoukouTime > 0)
+            unitWork[i].kyoukouTime--;
+        if (unitWork[i].naviDisp == 1 && !(unitWork[i].flag & UNIT_DIE_TIMER)) {
+            if (unitWork[i].data.dieTime > 0) {
+                unitWork[i].data.dieTime--;
+                if (unitWork[i].data.dieTime == 2700) {
+                    Game.get_pRoom()->pCockpit->sendMsg(549, msgNo[0] + 550, 0xFFFF);
+                    msgNo[0]++;
+                    if (msgNo[0] >= 3)
+                        msgNo[0] = 0;
+                    pEmGroupInfo->setNaviMapEffect(i, NAVI_EFFECT_SHORT);
+                }
+                if (unitWork[i].data.dieTime == 1200) {
+                    Game.get_pRoom()->pCockpit->sendMsg(559, msgNo[1] + 560, 0xFFFF);
+                    msgNo[1]++;
+                    if (msgNo[1] >= 3)
+                        msgNo[1] = 0;
+                    pEmGroupInfo->setNaviMapEffect(i, NAVI_EFFECT_OFF);
+                }
+                if (unitWork[i].data.dieTime == 0) {
+                    unitWork[i].timeOver = 1;
+                    Game.get_pRoom()->pCockpit->sendMsg(569, msgNo[2] + 570, 0xFFFF);
+                    msgNo[2]++;
+                    if (msgNo[2] >= 3)
+                        msgNo[2] = 0;
+                    pEmGroupInfo->unitDispSet(i, 0);
+                    unitWork[i].data.dieTime = -1;
+                }
+            } else if (unitWork[i].timeOver != -1) {
+                if (Game.get_pRoom()->pCockpit->isMsgPlay(569) || !Game.get_pRoom()->pCockpit->isMsgStacked(569)) {
+                    pEmGroupInfo->unitNaviMapDispSet(i, 0, 1);
+                    setFever();
+                    unitWork[i].timeOver = -1;
+                }
+            }
+        }
+    }
+    move_RootUnitArray();
+}
+
+static inline int isGroupDead(cEmGroupInfo::EM_GROUP_INFO *p)
+{
+    int dead = 1;
+
+    for (u32 i = 0; i < p->infoNum; i++) {
+        if (!(p->info[i].flag & cEmGroupInfo::EM_INFO_DEAD)) {
+            dead = 0;
+            break;
+        }
+    }
+    return dead;
+}
+
+void cEmGroupInfo::move_RootUnitArray()
+{
+    for (u32 i = 0; i < MOVE_UNIT_MAX; i++) {
+        if (moveUnit[i].on == 0)
+            continue;
+        EM_GROUP_INFO *top = NULL;
+        int end = 1;
+        EM_GROUP_INFO **it = moveUnit[i].move->group.begin();
+
+        for (u32 j = 0; j < moveUnit[i].move->group.size(); j++) {
+            EM_GROUP_INFO *p = it[j];
+
+            if (!p)
+                continue;
+            if (j == 0)
+                top = p;
+            if (isGroupDead(p)) {
+                p->rootPosOn = 0;
+                p->rootState = UNIT_STOPPED;
+                continue;
+            }
+            if (p->rootState != UNIT_WALK)
+                continue;
+            int goal = check_RootTarget(p);
+
+            if (p->state == GROUP_DELETED) {
+                if (goal) {
+                    if (p->unit->rootKind & ROOT_LOOP) {
+                        p->rootPosNo = 0;
+                    } else {
+                        p->emflg &= ~EMFLG_EVENT_ROOT;
+                        Set_GoalRoot_ClipOut(p);
+                        p->rootState = UNIT_ARRIVED;
+                        continue;
+                    }
+                }
+                RootMove_ClipOut(p);
+                if (check_ClipIn(p->pos) == 1 && check_MoveArrayIn(p->pos) == 1) {
+                    Set_GoalRoot_ClipOut(p);
+                } else {
+                    if (!(p->unit->rootKind & ROOT_NO_WARP) && p->rootWait == 1)
+                        check_PointRange_Out(p, 200.0f);
+                    if (p->rootWait)
+                        p->rootWait--;
+                }
+            } else {
+                if (goal) {
+                    if (p->unit->rootKind & ROOT_LOOP) {
+                        p->rootPosNo = 0;
+                    } else {
+                        clrEventRoot(p);
+                        Set_GoalRoot_ClipIn(p);
+                        p->rootState = UNIT_ARRIVED;
+                        continue;
+                    }
+                } else if (!(p->unit->rootKind & ROOT_NO_WARP)) {
+                    if (Game.get_pRoom()->get_gameFrameCnt() % MOVE_UNIT_MAX == i) {
+                        check_PointRange_In(p, 150.0f);
+                        if (p == top && top->info[0].em)
+                            copyVec(top->pos, top->info[0].em->getWorldPos());
+                    }
+                }
+                Check_TargetRng(p);
+                if (!check_ClipIn(p->pos) || !check_MoveArrayIn(p->pos)) {
+                    gameWaitDel(p, 0);
+                    p->rootWait = 180;
+                }
+            }
+            end = 0;
+        }
+        if (top) {
+            copyVec(top->unit->pos, top->pos);
+            top->unit->rootState = top->rootState;
+        }
+        if (end)
+            moveUnit[i].on = 0;
+    }
+}
+
+/* Which point of the way is the nearest; 1 when it has none. */
+int cEmGroupInfo::get_EvtRootNearPoint(f32 *pos, UNIT_ROOT_DATA *root, u16 &no)
+{
+    VEC point = { 0.0f, 0.0f, 0.0f, 1.0f };
+    VEC now;
+    int nearNo = -1;
+    f32 dist = 99999.9f;
+
+    copyVec(now, pos);
+    now[1] = 0;
+    for (u16 i = 0; i < root->posNum; i++) {
+        point[0] = root->pos[i].x;
+        point[2] = root->pos[i].z;
+        f32 len = capVu0LengthAB(now, point);
+        if (len < dist) {
+            dist = len;
+            nearNo = i;
+        }
+    }
+    if (nearNo == -1)
+        return 1;
+    no = nearNo;
+    return 0;
+}
+
+/* Sets a group without models to its next point when it is farther away than range. */
+int cEmGroupInfo::check_PointRange_Out(EM_GROUP_INFO *p, f32 range)
+{
+    VEC pos;
+
+    if (cBR.get_RootPoint(&p->unit->root, p->rootPosNo, pos)) {
+        if (capVu0LengthAB(p->pos, pos) < range)
+            return 1;
+        Group_warp_Group(p, pos);
+        return 0;
+    }
+    return 1;
+}
+
+int cEmGroupInfo::check_PointRange_In(EM_GROUP_INFO *p, f32 range)
+{
+    if (capVu0LengthAB(p->pos, p->rootPos) < range)
+        return 1;
+    check_NearPointRootData(p);
+    return 0;
+}
+
+void cEmGroupInfo::check_NearPointRootData(EM_GROUP_INFO *p)
+{
+    u16 no;
+
+    if (!get_EvtRootNearPoint(p->pos, &p->unit->root, no))
+        p->rootPosNo = no;
+    if (cBR.get_RootPoint(&p->unit->root, p->rootPosNo, p->rootPos) == 1) {
+        p->rootPosOn = 1;
+        p->rootPosNo++;
+    } else {
+        p->rootPosOn = 0;
+    }
+}
+
+void cEmGroupInfo::Set_GoalRoot_ClipOut(EM_GROUP_INFO *p)
+{
+    p->flag &= ~GROUP_POS_FREE;
+    p->angle = getWorldDirY2(p->pos, p->rootPos);
+    directGroupSet_Pos(p, p->pos, 1);
+}
+
+void cEmGroupInfo::Set_GoalRoot_ClipIn(EM_GROUP_INFO *p)
+{
+    for (int i = 0; i < p->infoNum; i++) {
+        cEnemyHuman *em = p->info[i].em;
+
+        if (em) {
+            copyVec(em->basePos, p->pos);
+            em->basePos[3] = 1.0f;
+            em->baseBlockNo = EmCtrl.getBlockNo(p->pos);
+        }
+    }
+}
+
+/* Whether the camera sees the place and its square is one of those that are drawn. */
+int cEmGroupInfo::check_ClipIn(f32 *pos)
+{
+    VEC camPos;
+
+    if (!CamWork.CheckViewVolumeXZEm(pos, 1.0f, 0))
+        return 0;
+    copyVec(camPos, CamWork.get_pos());
+    int x = (int)(camPos[0] / 200.0f);
+    int z = (int)(camPos[2] / 200.0f);
+    int blockNo = EmCtrl.getBlockNo(pos);
+    for (int i = 0; i < 27; i++) {
+        if (g_rScr->GetDrawBlockIndexByIndex(i, x, z) == blockNo)
+            return 1;
+    }
+    return 0;
+}
+
+int cEmGroupInfo::check_MoveArrayIn(f32 *pos)
+{
+    VEC camPos;
+    VEC place;
+
+    copyVec(camPos, CamWork.get_pos());
+    camPos[1] = 0;
+    copyVec(place, pos);
+    place[1] = 0;
+    if (capVu0LengthAB(camPos, place) < 500.0f)
+        return 1;
+    return 0;
+}
+
+void cEmGroupInfo::Group_warp_uniq(u32 emId, f32 *pos)
+{
+    Group_warp_Group(getEmGroupInfo_Unique_em_id(emId), pos);
+}
+
+void cEmGroupInfo::Group_warp_Group(EM_GROUP_INFO *p, f32 *pos)
+{
+    if (p) {
+        copyVec(p->pos, pos);
+        p->flag &= ~GROUP_POS_FREE;
+        gameWaitDel(p, 1);
+        for (int i = 0; i < p->infoNum; i++) {
+            cEmBase *em = (cEmBase *)p->info[i].em;
+
+            if (em) {
+                p->info[i].flag &= ~EM_INFO_ACTIVE;
+                if (!(p->info[i].flag & EM_INFO_NO_DEL)) {
+                    em->Release();
+                    em->deleteWepWork();
+                } else if (p->info[i].flag & EM_INFO_PL) {
+                    cPl *pl = (cPl *)em;
+
+                    for (int j = 0; j < 10; j++) {
+                        if (pl->plWep[j])
+                            pl->plWep[j]->Release();
+                    }
+                    pl->Release();
+                    noDelDispOff(&p->info[i]);
+                } else {
+                    noDelDispOff(&p->info[i]);
+                }
+            }
+        }
+        directGroupSet_Pos(p, pos, 0);
+    }
+}
+
+void cEmGroupInfo::Unit_warp_uniq(u32 emId, f32 *pos)
+{
+    EM_GROUP_INFO *p = getEmGroupInfo_Unique_em_id(emId);
+
+    Unit_warp_Unit(p->unitNo, pos);
+}
+
+void cEmGroupInfo::Unit_warp_Unit(u32 unitNo, f32 *pos)
+{
+    if (unitNo < unitNum) {
+        EM_GROUP_INFO **it = unitWork[unitNo].group.begin();
+
+        if (it) {
+            copyVec(unitWork[unitNo].pos, pos);
+            for (u32 i = 0; i < unitWork[unitNo].group.size(); i++) {
+                EM_GROUP_INFO *p = it[i];
+
+                copyVec(p->pos, pos);
+                p->flag &= ~GROUP_POS_FREE;
+                gameWaitDel(p, 1);
+                for (int j = 0; j < p->infoNum; j++) {
+                    cEmBase *em = (cEmBase *)p->info[j].em;
+
+                    if (em) {
+                        p->info[j].flag &= ~EM_INFO_ACTIVE;
+                        if (!(p->info[j].flag & EM_INFO_NO_DEL)) {
+                            em->Release();
+                            em->deleteWepWork();
+                        } else if (p->info[j].flag & EM_INFO_PL) {
+                            cPl *pl = (cPl *)em;
+
+                            for (int k = 0; k < 10; k++) {
+                                if (pl->plWep[k])
+                                    pl->plWep[k]->Release();
+                            }
+                            pl->Release();
+                            noDelDispOff(&p->info[j]);
+                        } else {
+                            noDelDispOff(&p->info[j]);
+                        }
+                    }
+                }
+                directGroupSet_Pos(p, pos, 0);
+            }
+        }
+    }
+}
+
+/* Whether the name is one of a friend's leaders. */
+int cEmGroupInfo::ckMikataBusyou(int nameId)
+{
+    return nameId >= 24 && nameId <= 36;
+}
+
+int cEmGroupInfo::ckTekiBusyou(int nameId)
+{
+    if (nameId != -1 && nameId < 13)
+        return 1;
+    return 0;
+}
+
+int cEmGroupInfo::ckNameTekiBusyou(int nameId)
+{
+    if (nameId != -1 && nameId < 10)
+        return 1;
+    return 0;
+}
+
+/* The place where a unit appears on the map or goes from it. */
+int cEmGroupInfo::Set_MaviUnit(u32 unitNo, u8 on)
+{
+    VEC pos;
+    u32 side;
+
+    if (!getUnitPos_NaviMap(unitNo, pos, side))
+        return 1;
+    PointColor color = side ? (PointColor)1 : (PointColor)2;
+    if (on)
+        Game.get_pRoom()->pCockpit->setMapGenerate(pos, color);
+    else
+        Game.get_pRoom()->pCockpit->setMapDelete(pos, color);
+    return 0;
+}
+
+int cEmGroupInfo::Set_MaviBlink(u32 unitNo, u8 on)
+{
+    VEC pos;
+    u32 side;
+
+    if (unitNo >= 100)
+        return 1;
+    if (on) {
+        if (!getUnitPos_NaviMap(unitNo, pos, side))
+            return 1;
+        PointColor color = side ? (PointColor)1 : (PointColor)2;
+        Game.get_pRoom()->pCockpit->setMapBlink(unitNo, pos, color);
+    } else {
+        Game.get_pRoom()->pCockpit->endMapBlink(unitNo);
+    }
+    return 0;
+}
+
+/* A wall on the map at the place of a model of the stage. */
+int cEmGroupInfo::Set_MaviWall(u32 no, u8 on, bool blink)
+{
+    if (no >= 200)
+        return 1;
+    u32 mapNo = no + 100;
+    if (on) {
+        cScrSetMdl *mdl = pScrSetWork->mdl[no];
+
+        Game.get_pRoom()->pCockpit->setMapWall(mapNo, mdl->pos, mdl->ang[1], blink);
+    } else {
+        Game.get_pRoom()->pCockpit->endMapWall(mapNo, blink);
+    }
+    return 0;
+}
+
+int cEmGroupInfo::Set_MaviWall_Pos(u32 no, u8 on, f32 *pos, f32 angle, bool blink)
+{
+    if (no >= 200)
+        return 1;
+    u32 mapNo = no + 100;
+    if (on)
+        Game.get_pRoom()->pCockpit->setMapWall(mapNo, pos, angle, blink);
+    else
+        Game.get_pRoom()->pCockpit->endMapWall(mapNo, blink);
+    return 0;
+}
+
+int cEmGroupInfo::Set_MaviGoal(u32 no, f32 *pos, u8 on)
+{
+    if (no >= 250)
+        return 1;
+    u32 mapNo = no + 200;
+    if (on)
+        Game.get_pRoom()->pCockpit->setMapGoal(mapNo, pos);
+    else
+        Game.get_pRoom()->pCockpit->endMapGoal(mapNo);
+    return 0;
+}
+
+void cEmGroupInfo::set_EmInfo_KeyFlag(EM_INFO *info, u8 flag, u8 on)
+{
+    if (on)
+        info->noMsg |= flag;
+    else
+        info->noMsg &= ~flag;
+}
+
+void cEmGroupInfo::set_EmInfo_KeyFlag_uniq(u32 emId, u8 flag, u8 on)
+{
+    set_EmInfo_KeyFlag(getEmGroup_Unique_em_id(emId), flag, on);
+}
+
+/* Whether it has the player as its target. */
+int cEmGroupInfo::is_Target_Pl(EM_INFO *info)
+{
+    if (!info->em)
+        return 0;
+    if (info->em->isEmDie())
+        return 0;
+    return *info->em->getEmBaseFlg() & EMBASEFLG_TARGET_PL;
+}
+
+void cEmGroupInfo::change_EmGroupInfoFlag(u32 unitNo, u32 flag)
+{
+    for (EM_GROUP_INFO **it = unitWork[unitNo].group.begin(); it != unitWork[unitNo].group.end(); it++)
+        (*it)->flag |= flag;
+}
+
+int cEmGroupInfo::set_NotCallMsg(u32 emId, u8 on)
+{
+    EM_INFO *info = getEmGroup_Unique_em_id(emId);
+
+    if (!info)
+        return 1;
+    if (on == 1)
+        info->flag |= EM_INFO_NO_LAST_MSG;
+    else
+        info->flag &= ~EM_INFO_NO_LAST_MSG;
+    return 0;
+}
+
+/* Puts a group into its square of the stage. */
+void cEmGroupInfo::setArray(EM_GROUP_INFO *p, int blockNo)
+{
+    block.add(p, blockNo);
+}
+
+void cEmGroupInfo::delArray(EM_GROUP_INFO *p, int blockNo)
+{
+    block.del(p, blockNo);
+}
+
+void cEmGroupInfo::set_NaviDraw_Unit(u32 unitNo, u8 flag, u8 on)
+{
+    if (on)
+        unitWork[unitNo].naviDraw |= flag;
+    else
+        unitWork[unitNo].naviDraw &= ~flag;
+}
+
+int cEmGroupInfo::get_NaviDraw_Unit(u32 unitNo)
+{
+    if (!unitWork)
+        return 0;
+    return unitWork[unitNo].naviDraw;
+}
+
+int cEmGroupInfo::get_UnitPos(u32 unitNo, f32 *pos)
+{
+    copyVec(pos, unitWork[unitNo].pos);
+    return 0;
+}
+
+void cEmGroupInfo::setKyoukouMituhide()
+{
+    kyoukouTime = 900;
+    kyoukouSide = KYOUKOU_BOTH;
+}
+
+/* A unit fights harder for time frames. */
+void cEmGroupInfo::setKyoukou(u32 unitNo, int time)
+{
+    unitWork[unitNo].kyoukouTime = time;
+}
+
+/* All units of a side, or of both. */
+void cEmGroupInfo::setKyoukouAll(s16 side, int time)
+{
+    if (time > 0) {
+        bool both = side != SIDE_ENEMY && side != SIDE_FRIEND;
+
+        for (u32 i = 0; i < unitNum; i++) {
+            if (both || unitWork[i].data.side == side)
+                setKyoukou(i, time);
+        }
+        kyoukouTime = time;
+        kyoukouSide = side;
+    }
+}
+
+void cEmGroupInfo::endKyoukou(u32 unitNo)
+{
+    unitWork[unitNo].kyoukouTime = 1;
+}
+
+void cEmGroupInfo::endKyoukouAll(s16 side)
+{
+    bool both = side != SIDE_ENEMY && side != SIDE_FRIEND;
+
+    for (u32 i = 0; i < unitNum; i++) {
+        if (both || unitWork[i].data.side == side)
+            endKyoukou(i);
+    }
+    kyoukouSide = side;
+    kyoukouTime = 1;
+}
+
+/* UNIT_SIDE of a unit, -1 = no unit. */
+int cEmGroupInfo::getUnit_Teki_or_Mikata(u32 unitNo)
+{
+    if (!unitWork)
+        return -1;
+    if (unitNo == -1)
+        return -1;
+    return unitWork[unitNo].data.side;
+}
+
+int cEmGroupInfo::get_old_NaviDisp(u32 unitNo)
+{
+    return unitWork[unitNo].naviDispOld;
+}
+
+void cEmGroupInfo::set_Die_Time(u32 unitNo, int time)
+{
+    unitWork[unitNo].data.dieTime = time;
+}
+
+/* A message on the screen, and who says it. */
+void cEmGroupInfo::send_Msg_Sp(u16 no, u16 speakerNo)
+{
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_RANDOM_VOICE) == 1)
+        speakerNo = GameRnd() % 10 + 400;
+    if (no == 360)
+        Scenario->set_WinCkMsg(speakerNo);
+    Game.get_pRoom()->pCockpit->sendMsg(no, speakerNo, 0xFFFF);
+}
+
+void cEmGroupInfo::send_Msg_So(u16 no)
+{
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_RANDOM_VOICE) == 1)
+        no = GameRnd() % 10 + 400;
+    Game.get_pRoom()->pCockpit->sendMsg(no, 0xFFFF, 0xFFFF);
+}

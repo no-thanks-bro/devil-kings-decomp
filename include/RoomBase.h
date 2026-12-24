@@ -271,7 +271,7 @@ protected:
         u32 unitNo;                         /* 0x04 */
         u32 rootNo;                         /* 0x08 */
         cEmGroupInfo::EM_GROUP_INFO *group; /* 0x0C */
-        cEmGroupInfo::UNIT_WORK *unit;      /* 0x10 */
+        cEmGroupInfo::EM_UNIT_MOVE *unit;      /* 0x10 */
     };
     struct TIME_EVENT
     {

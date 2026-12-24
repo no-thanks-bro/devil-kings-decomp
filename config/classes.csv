@@ -1,6 +1,6 @@
 class,base,size,sure,users,how
 (anonymous namespace),,,no,2,
-_EM_UNIT_DATA,,0x4c,yes,16,hand: the room it has in cEmGroupInfo::UNIT_WORK
+_EM_UNIT_DATA,,0x4c,yes,16,hand: the room it has in cEmGroupInfo::EM_UNIT_MOVE
 Action3,,0x70,yes,3,hand: three ActionPeace and three times
 ActionPeace,,0x20,yes,6,hand: three in a row in Action3
 ATK_CK_WORK,,0x38,yes,44,hand: the room it has in cEmWep

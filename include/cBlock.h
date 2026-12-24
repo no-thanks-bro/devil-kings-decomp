@@ -56,6 +56,31 @@ public:
             obj->prev = NULL;
         }
     }
+    void del(T *obj, int no)
+    {
+        if (first[no]) {
+            if (obj == first[no]) {
+                first[no] = obj->next;
+                if (first[no]) {
+                    first[no]->prev = NULL;
+                    if (!first[no]->next)
+                        last[no] = first[no];
+                } else {
+                    last[no] = NULL;
+                }
+            } else {
+                T *before = obj->prev;
+
+                before->next = obj->next;
+                if (!before->next)
+                    last[no] = before;
+                else
+                    obj->next->prev = before;
+            }
+            obj->next = NULL;
+            obj->prev = NULL;
+        }
+    }
 
     T **first;                    /* 0x00: the list of each square */
     T **last;                     /* 0x04: and its end */

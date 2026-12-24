@@ -369,7 +369,7 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
         initFirstCreate();
         for (i = 0; i < unitNum; i++) {
             _EM_UNIT_DATA *unit = (_EM_UNIT_DATA *)set;
-            cEmGroupInfo::UNIT_WORK *work = pEmGroupInfo->setUnitWork(unit->unitNo, *unit);
+            cEmGroupInfo::EM_UNIT_MOVE *work = pEmGroupInfo->setUnitWork(unit->unitNo, *unit);
             int bossSet = 0;
             int naviDisp = 1;
             set = (_EM_GROUP_DATA *)(unit + 1);

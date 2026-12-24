@@ -3,8 +3,6 @@
 
 #include "types.h"
 
-struct SET_GENE_DATA;
-
 /* Where groups of enemies come from. */
 struct SET_GENE_DATA
 {
@@ -15,6 +13,13 @@ struct SET_GENE_DATA
     u8 field_0x0a[0x2];
 };
 
+/* The places in one square of the stage. */
+struct SET_GENE_BLOCK
+{
+    u16 num;             /* 0x0 */
+    SET_GENE_DATA *data; /* 0x4 */
+};
+
 class cSetGene
 {
 public:
@@ -22,7 +27,7 @@ public:
     ~cSetGene();
     void Initialize();
     void Release();
-    int Get_SetGeneData(u16);
+    SET_GENE_BLOCK *Get_SetGeneData(u16 blockNo);
     void Get_SetGeneData(f32 *); /* return type ? */
     SET_GENE_DATA *Get_SetGeneData_ID(u8 id);
     int getBlockNo_pos(f32, f32);

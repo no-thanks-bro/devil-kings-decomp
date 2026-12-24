@@ -1296,7 +1296,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         for c in ("Next idea: the value in a variable of its own", "the game stores the kind first, ours after it", "not tried: a loop", "97.3%, order only",
                   "91 %, 116 of 116", "p gets $s2", "the game has 42 instructions here", "the permuter finds nothing", "parked"):
             check("check_rules.py: the comment `%s`" % c, R.PROCESS.search("/* %s */" % c))
-        for c in ("The polygon that was hit the last time is tried first.", "the game has no else here", "50% of the damage", "The game loads the next room.",
+        for c in ("The polygon that was hit the last time is tried first.", "the game has no else here", "50% of the damage", "20%, 40% and 60% of the life", "The game loads the next room.",
                   "in the order of the buttons only", "colours, hours and yours", "FAKE: the compiler makes one address of the three",
                   "the GS register ALPHA for it", "$ in a name"):
             check("check_rules.py: the ordinary comment `%s`" % c, not R.PROCESS.search("/* %s */" % c), R.PROCESS.search("/* %s */" % c))

@@ -27,6 +27,7 @@ enum PL_EQUIP
     PL_EQUIP_PIYO = 27,         /* GUESS: fewer blows make an enemy dizzy */
     PL_EQUIP_OWN_BGM = 32,    /* GUESS: a music of its own, the room does not change it */
     PL_EQUIP_TIME_LIMIT = 44, /* GUESS: a battle against the clock */
+    PL_EQUIP_RANDOM_VOICE = 45, /* GUESS: the messages come from somebody else each time */
     PL_EQUIP_START_MSG = 47,  /* GUESS: a message at the start tells of it */
     PL_EQUIP_CRITICAL = 48,   /* every blow can be a critical one */
     PL_EQUIP_GUARD_BREAK = 49 /* GUESS: the third blow at a guard breaks it */
