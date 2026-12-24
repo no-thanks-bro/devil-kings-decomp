@@ -490,3 +490,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] stores at `0x10(old)` where the original uses the new pointer -> in the inline function `QWORD *next = prim; next += size;`, not `next = prim + size` (cOriginParts::AddPrimObj).
 - [code] `andi v0, v1, 0xFFFF; andi v0, v0, 0xF` for an `s16` counter -> `(u16)timer % 16 == 0`; `& 0xF` loses the first `andi` (cEmBase::em_r1_move_nige).
 - [code] one `addiu` too many in front of a block that two conditions reach -> not `A || B` but `if (A) f(); else if (B) f();`, joined by the compiler (cEmBase::em_r1_move_move).
+- [calls] ours has one `jalr` fewer: two `case`s with the same call were joined, the game keeps both -> another `case` further down falls through into the common statement: `if (!f()) break; /* fall through */ case END: next();` (cPl::eplSubMove).
+- [regs] the operands of the last `addu` are swapped in `return a + b` -> a local that takes one side and adds the other: `u16 base = f(); base += i; return base;` (cPl::getMyIfEnd, change_plEmSeCode).
+- [regs]/[code] `addiu type,3` before the `mult` by the size of a struct -> the index in a variable, the element through a pointer: `T *p = &tbl[type]; p->x` (cPl::plRyuhaGaugeDown).

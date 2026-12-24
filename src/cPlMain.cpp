@@ -1875,7 +1875,7 @@ void cPl::set_SpStatData_1(u32 stat, f32 num)
 
 int cPl::set_lAttack(EMPL_ACTION *, int step)
 {
-    if (!(plFlag & PLFLG_ATK_CANCEL))
+    if (!(plFlag & PLFLG_GROUND))
         return 0;
     if (attackStep <= step) {
         padTrg |= PL_PAD_L_ATTACK;
@@ -1935,7 +1935,7 @@ int cPl::set_lJumpAttack(EMPL_ACTION *)
                 padTrg &= ~PL_PAD_L_ATTACK;
                 return 1;
             }
-            if (plFlag & PLFLG_ATK_CANCEL) {
+            if (plFlag & PLFLG_GROUND) {
                 padTrg &= ~PL_PAD_L_ATTACK;
                 return 1;
             }
@@ -1947,13 +1947,13 @@ int cPl::set_lJumpAttack(EMPL_ACTION *)
             padTrg &= ~PL_PAD_L_ATTACK;
             return 1;
         }
-        if (plFlag & PLFLG_ATK_CANCEL) {
+        if (plFlag & PLFLG_GROUND) {
             padTrg &= ~PL_PAD_L_ATTACK;
             return 1;
         }
         break;
     case 3:
-        if ((plStatusOld & PL_STATUS_JUMP_LAND) || (plFlag & PLFLG_ATK_CANCEL)) {
+        if ((plStatusOld & PL_STATUS_JUMP_LAND) || (plFlag & PLFLG_GROUND)) {
             padTrg &= ~PL_PAD_L_ATTACK;
             return 1;
         }
@@ -1997,13 +1997,13 @@ int cPl::set_hJumpAttack(EMPL_ACTION *)
             padTrg &= ~PL_PAD_L2_ATTACK;
             return 1;
         }
-        if (plFlag & PLFLG_ATK_CANCEL) {
+        if (plFlag & PLFLG_GROUND) {
             padTrg &= ~PL_PAD_L2_ATTACK;
             return 1;
         }
         break;
     case 3:
-        if ((plStatusOld & PL_STATUS_JUMP_LAND) || (plFlag & PLFLG_ATK_CANCEL)) {
+        if ((plStatusOld & PL_STATUS_JUMP_LAND) || (plFlag & PLFLG_GROUND)) {
             padTrg &= ~PL_PAD_L2_ATTACK;
             return 1;
         }
@@ -2340,7 +2340,286 @@ int cPl::getEmplActTblNo()
     return emplActTblNo;
 }
 
-INCLUDE_ASM(eplSubMove__3cPl);
+void cPl::eplSubMove()
+{
+    if (rno1 == PL_RNO1_EVENT) {
+        padOn = 0;
+        return;
+    }
+    if (emflg & EMFLG_DIE_EVENT) {
+        padTrg = 0;
+        padOn = 0;
+        padBit = 0;
+        return;
+    }
+    if (emflg & EMFLG_FRIEND)
+        field_0x6e2 = 0;
+    else
+        field_0x6e2 = 1;
+    int gachaStart = 0;
+    Search_Target();
+    padOn = 0;
+    if (plStatusOld & PL_STATUS_ATK_HIT)
+        atkHitBit |= 1;
+    if (PlCtrl.pPl->dmStatus & 2)
+        atkHitBit |= 2;
+    else
+        atkHitBit &= ~2;
+    if (PlCtrl.pPl->plStatus & PL_STATUS_08)
+        atkHitBit |= 4;
+    else
+        atkHitBit &= ~4;
+    if (!(PlCtrl.pPl->plStatus & PL_STATUS_08) && emplKind > PL_EMPL_ATTACK) {
+        setNowAct(0, atkTbl[atkTblNo]);
+        emplKind = PL_EMPL_ATTACK;
+    }
+    if ((dmStatusOld & 0x81) && emplKind != PL_EMPL_FLY_KAIHI) {
+        emplActWait = 2;
+        emplKind = PL_EMPL_ATTACK;
+        padTrg = 0;
+        padOn = 0;
+        padBit = 0;
+    }
+    if (kaihiTimer > 0)
+        kaihiTimer--;
+    if (emplKind == PL_EMPL_ATTACK && noKaihi == 0) {
+        if (!(plStatusOld & 0x40)) {
+            if (kaihiTimer == 0 && !(plFlag & PLFLG_FEVER) && (emBaseFlg & EMBASEFLG_TARGET_PL)
+                && (PlCtrl.pPl->plStatus & PL_STATUS_08) && targetDist <= 40.0f && PlCtrl.pPl->getId() != 4) {
+                kaihiTimer = kaihiTime;
+                if (!(plFlag & PLFLG_AIR) && nowAct[getEmplActTblNo()].act != EMPL_ACTION::EMPL_ACT_RYUHA0
+                    && nowAct[getEmplActTblNo()].act != EMPL_ACTION::EMPL_ACT_RYUHA1
+                    && nowAct[getEmplActTblNo()].act != EMPL_ACTION::EMPL_ACT_L_JUMP_ATTACK
+                    && nowAct[getEmplActTblNo()].act != EMPL_ACTION::EMPL_ACT_H_JUMP_ATTACK
+                    && nowAct[getEmplActTblNo()].act != EMPL_ACTION::EMPL_ACT_GUARD) {
+                    nowAct = kaihiTbl[atkTblNo][GameRnd() & 7];
+                    emplKind = PL_EMPL_KAIHI;
+                    if (dmStatusOld & 4)
+                        gachaStart = 1;
+                    resetEmplActTblNo();
+                    padTrg = 0;
+                    padOn = 0;
+                    padBit = 0;
+                    kaihiDir = 0;
+                }
+            }
+        } else {
+            u8 warNum = Game.data.player[Game.selectPlayerNo].warNum[Game.mode];
+            if (warNum >= 10)
+                warNum = 8;
+            if (!(dmStatusOld & 0x81)) {
+                if ((u32)Game.get_pRoom()->get_gameNonStopCnt() % kaihi_rate_tbl[warNum] == 0 && id != EM_ID_PL_TOP + 13
+                    && motStopTimer == 0 && dm.atk.type != 13) {
+                    if (GameRnd() > kaihi_rand_tbl[warNum]) {
+                        nowAct = kaihi_tbl[GameRnd() % 5];
+                        emplKind = PL_EMPL_KAIHI;
+                        if (dm.emflg & EMFLG_PL) {
+                            VEC camPos;
+                            VEC camAng;
+                            copyVec(camAng, CamWork.get_ang());
+                            copyVec(camPos, CamWork.get_pos());
+                            f32 dir = Adjust_theta(camAng[1] - ang[1]);
+                            if (dm.atk.type != 13)
+                                setDmCnt(10);
+                            if (dir >= -PI / 4 && dir <= PI / 4)
+                                nowAct = kaihi_tbl[0];
+                            else if (dir >= PI / 4 && dir <= PI * 3 / 4)
+                                nowAct = kaihi_tbl[2];
+                            else if (dir >= -PI * 3 / 4 && dir <= -PI / 4)
+                                nowAct = kaihi_tbl[3];
+                            else if ((dir >= -PI && dir <= -PI * 3 / 4) || (dir >= PI * 3 / 4 && dir <= PI))
+                                nowAct = kaihi_tbl[1];
+                            if (dm.atk.type != 13 && (GameRnd() & 1))
+                                nowAct = kaihi_tbl[GameRnd() % 5];
+                            if ((dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == 4 && dm.atk.type == 0)
+                                nowAct = kaihi_tbl[0];
+                        }
+                        padTrg = 0;
+                        padOn = 0;
+                        padBit = 0;
+                        kaihiDir |= 0x80;
+                        resetEmplActTblNo();
+                    } else {
+                        if (dm.atk.type != 13)
+                            setDmCnt(10);
+                        nowAct = kaihiTbl[atkTblNo][GameRnd() & 7];
+                        emplKind = PL_EMPL_KAIHI;
+                        if (dmStatusOld & 4)
+                            gachaStart = 1;
+                        resetEmplActTblNo();
+                        padTrg = 0;
+                        padOn = 0;
+                        padBit = 0;
+                        kaihiDir = 0;
+                    }
+                }
+            } else if (kaihiTimer == 0 && !(plFlag & PLFLG_FEVER) && motStopTimer == 0 && dm.atk.type != 13
+                       && (u32)Game.get_pRoom()->get_gameNonStopCnt() % fly_kaihi_rate_tbl[warNum] == 0) {
+                nowAct = flyKaihiTbl[atkTblNo][GameRnd() & 7];
+                emplActWait = 0;
+                emplKind = PL_EMPL_FLY_KAIHI;
+                resetEmplActTblNo();
+                padTrg = 0;
+                padOn = 0;
+                padBit = 0;
+            }
+        }
+    }
+    if (emplActWait > 0)
+        emplActWait--;
+    if (emplActWait == 0) {
+        u32 no;
+        switch (nowAct[getEmplActTblNo()].act) {
+        case EMPL_ACTION::EMPL_ACT_L_ATTACK:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case EMPL_ACTION::EMPL_ACT_L_ATTACK_LAST:
+            if (set_lAttack(&nowAct[getEmplActTblNo()], nowAct[getEmplActTblNo()].act))
+                addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_RYUHA0:
+            if (set_RyuhaAttack(&nowAct[getEmplActTblNo()], 0))
+                addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_RYUHA1:
+            if (set_RyuhaAttack(&nowAct[getEmplActTblNo()], 1))
+                addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_L_JUMP_ATTACK:
+            if (set_lJumpAttack(&nowAct[getEmplActTblNo()]))
+                addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_H_JUMP_ATTACK:
+            if (set_hJumpAttack(&nowAct[getEmplActTblNo()]))
+                addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_MOVE:
+            if (set_Move(&nowAct[getEmplActTblNo()]))
+                addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_WAIT:
+            if (set_Wait(&nowAct[getEmplActTblNo()]))
+                addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_GUARD:
+            if (set_Guard(&nowAct[getEmplActTblNo()]))
+                addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_KAIHI_M:
+            if (set_Kaihi_M(&nowAct[getEmplActTblNo()]))
+                addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_KAIHI_B:
+            if (set_Kaihi_B(&nowAct[getEmplActTblNo()]))
+                addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_KAIHI_R:
+            if (set_Kaihi_R(&nowAct[getEmplActTblNo()]))
+                addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_KAIHI_L:
+            if (set_Kaihi_L(&nowAct[getEmplActTblNo()]))
+                addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_UKAGAI:
+            if (set_Ukagai(&nowAct[getEmplActTblNo()]))
+                addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_IF:
+            if (set_IF(&nowAct[getEmplActTblNo()])) {
+                addEmplActTblNo();
+            } else {
+                int next = getMyIfElse(nowAct[getEmplActTblNo()].ifNo);
+                resetEmplActTblNo();
+                emplActTblNo = next;
+            }
+            break;
+        case EMPL_ACTION::EMPL_ACT_ELSE: {
+            int next = getMyIfEnd(nowAct[getEmplActTblNo()].ifNo);
+            resetEmplActTblNo();
+            emplActTblNo = next;
+            break;
+        }
+        case EMPL_ACTION::EMPL_ACT_TAME:
+            if (!set_Tame(&nowAct[getEmplActTblNo()]))
+                break;
+            /* fall through */
+        case EMPL_ACTION::EMPL_ACT_ENDIF:
+            addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_FEVER:
+            plFlag |= PLFLG_FEVER_2;
+            addEmplActTblNo();
+            break;
+        case EMPL_ACTION::EMPL_ACT_NEXT:
+            plFlag &= ~PLFLG_FEVER;
+            no = set_Next_tbl(&nowAct[getEmplActTblNo()]);
+            switch (nowAct[getEmplActTblNo()].num) {
+            case 0:
+                setNowAct(no, atkTbl[atkTblNo]);
+                emplKind = PL_EMPL_ATTACK;
+                break;
+            case 1:
+                setNowAct(no, field_0x1694[atkTblNo]);
+                emplKind = PL_EMPL_ATTACK;
+                break;
+            case 2:
+                setNowAct(no, kaihiTbl[atkTblNo]);
+                emplKind++;
+                break;
+            case 3:
+                setNowAct(no, flyKaihiTbl[atkTblNo]);
+                emplKind++;
+                break;
+            }
+            break;
+        case EMPL_ACTION::EMPL_ACT_END:
+            plFlag &= ~PLFLG_FEVER;
+            setNowAct(0, atkTbl[atkTblNo]);
+            emplKind = PL_EMPL_ATTACK;
+            break;
+        }
+    }
+    if (gachaStart == 1 && !(plFlag & PLFLG_PIYO))
+        checkPadChangeAction(NULL);
+    if (emflg & EMFLG_FRIEND) {
+        if ((!targetOn && !(emBaseFlg & EMBASEFLG_EVENT_ROOT)) || (emBaseFlg & EMBASEFLG_STAY)) {
+            padTrg = 0;
+            padOn = 0;
+            padBit = 0;
+        }
+    } else if ((!targetOn && !(emBaseFlg & EMBASEFLG_EVENT_ROOT)) || (emBaseFlg & EMBASEFLG_STAY)) {
+        if (getId() != EM_ID_PL_TOP + 13 && !(emBaseFlg & EMBASEFLG_STAY)) {
+            padTrg = 0;
+            padOn = 0;
+            padBit = 0;
+        }
+    }
+    if (emflg & EMFLG_EVENT_WAIT) {
+        padTrg = 0;
+        padOn = 0;
+        padBit = 0;
+        plStatus |= 2;
+    }
+    if (targetDist == 0.0f && (emBaseFlg & EMBASEFLG_STAY)) {
+        if (emBaseFlg & EMBASEFLG_CLIP) {
+            padTrg = 0;
+            padOn = 0;
+            padBit = 0;
+            plStatus |= 2;
+        } else if (emflg & EMFLG_ENEMY) {
+            targetDist = get_Vu0LengthAB(getWMat2()[3], PlCtrl.pPl->pos);
+            targetOn = 1;
+            copyVec(movePos, PlCtrl.pPl->pos);
+        }
+    }
+    if (plStatusOld & 0x40)
+        padBit = 0;
+}
 
 /* The file with the lists: two numbers, then for each of the two sides four times a number and so many offsets. */
 INCLUDE_ASM(eplAlgLoad__3cPl);

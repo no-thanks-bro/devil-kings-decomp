@@ -44,7 +44,6 @@ enum PL_STATUS
 enum PL_FLAG
 {
     PLFLG_SP_COMBO = 0x1,  /* GUESS */
-    PLFLG_ATK_CANCEL = 0x2, /* GUESS: the next step of the attack may come */
     PLFLG_GROUND = 0x2,    /* it stands on the ground, or sits on a horse */
     PLFLG_NO_RYUHA = 0x4,
     PLFLG_KYOUKA = 0x40,   /* GUESS: more critical blows */
