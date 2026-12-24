@@ -10,16 +10,14 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 
 | part | state | after | what |
 | --- | --- | --- | --- |
-| F6 | lane 2 | - | all headers from the names; the shared base classes and constants |
-| F7 | open | F6 | pilot: one `cPl` module with its `cEPl` sister |
+| F6 | lane 2 | - | the rest of the headers |
+| F7 | open | B19 | lane 2 | - | the rest of the headers |
 | F11 | lane 1 | - | controller library, sound streams, memory card |
 
-### Part F6: headers and the shared base
-`tools/headers.py`: one header per unit from the names, the virtual tables and `classes.py`. Then by hand what everybody needs first: vector and
-matrix types and their inline functions, the containers (`_STL::vector`), `cParts`, `cObj`, `cObjMove`, `cEnemy`, `cEmBase`, `cPl`, `cMotion`, `cIdObject`; states,
-flags and kinds as `enum`. Start with the shared types by hand (they need no file table); the generated headers follow when part F1 has landed main's table
-(`git -C .lanes/N rebase main` between your landings). Read `process/leads/headers.md`; the classes in `tools/compiler_samples/` are proven pieces
-(matching functions): take their members over, with names. Done: All headers compile; 20 small functions of these classes match.
+### Part F6: the rest of the headers
+The base classes are landed. Left: (1) about 170 generated headers (`headers.py --all`, `--merge`): land them for every unit that has none yet, never over a header that a lane works on
+(the units in the table of phase 2 with a lane); they must all compile, and `check_headers.py` finds no wrong size. (2) `cScrSet` has the wrong size (0x5394, the game 0x53A0). (3) The proof:
+`INCLUDE_DATA` out of `RoomBase.cpp` (0x240 bytes of `.data` missing) and `r012.cpp`; then the same for every other file in `src/` that has no `INCLUDE_ASM` any more.
 
 ### Part F7: pilot of a player
 `cPl00` and `cEPl00` from one source (`src/modules/`), with the base class's header from part F6. Write the pattern into the guide.
@@ -42,12 +40,12 @@ Then `process/playbook.md` §3 and §4.
 | R2 | done | r003, r005 (9.9 KB) | wall |
 | R3 | done | r00a, r009 (10.7 KB) | worker |
 | R4 | done | r006, r011 (9.8 KB) | wall |
-| R5 | lane 3 | r000, r001 | worker |
-| R6 | lane 5 | r002, r004 | worker |
+| R5 | done | r000, r001 | worker |
+| R6 | done | r002, r004 | worker |
 | R7 | lane 7 | r007, r00b | worker |
-| R8 | lane 6 | r008 | worker |
-| R9 | open | r00e (r00d: lane 6 takes it after r008 if it can) | |
-| R10 | open | r010, cBootPadCheck, cLogo | |
+| R8 | done | r008 | worker |
+| R9 | lane 3 | r00e, r010 | worker |
+| R10 | lane 6 | r00d, cBootPadCheck, cLogo | worker |
 
 R1 to R4 are the test of `process/playbook.md` §4: equal parts, two agents of each kind.
 
@@ -60,17 +58,17 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 
 | part | state | units (bytes) |
 | --- | --- | --- |
-| B1 | open | cRoot, cParts, cObj, cObjLoad (17,100) |
+| B1 | lane 8 | cRoot, cParts, cObj, cObjLoad (17,100) |
 | B2 | open | cOriginParts (18,800) |
 | B3 | open | cPartsMangager, cInstanceParts, cYarare, cCloth (19,900) |
-| B4 | open | cMotion2, cSequence, quaternion (15,400) |
-| B5 | open | cIdBase, all cIdPoly..., (11,900) |
+| B4 | lane 11 | cMotion2, cSequence, quaternion (15,400) |
+| B5 | lane 5 | cIdBase, all cIdPoly..., (11,900) |
 | B6 | open | cIdObject, cIdDrawManager (18,700) |
 | B7 | open | cIdStrManager, cMsgManager (23,000) |
-| B8 | open | cEnemy, cEnemyHuman, em_sub (18,100) |
+| B8 | lane 9 | cEnemy, cEnemyHuman, em_sub (18,100) |
 | B9 | open | cPlWep, cPlMain (29,300) |
 | B10 | open | cPlCtrl, cPlSeq, cPlSub (16,900) |
-| B11 | open | cScrSet, cScrSetMdl, objScroll, objEvent (21,300) |
+| B11 | lane 10 | cScrSet, cScrSetMdl, objScroll, objEvent (21,300) |
 | B12 | open | scroll, AtariCtrl (22,800) |
 | B13 | open | cGame, cRoom, main, main_sub, cScenario (26,500) |
 | B14 | open | cEvent (20,600) |

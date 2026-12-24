@@ -1,7 +1,7 @@
 # State
 
-**Where we are: 6.8% (24 December 2026).** Rooms r003, r005, r006, r009, r00a, r00c, r00f, r011, r012 have every function. Lanes: 1 = F11 (`mc`), 2 = F6 (headers),
-4 = F9 (rest of the system files), 3, 5, 6, 7 = rooms (`process/queue.md`). Next: phase 2 of the queue, the shared classes, as soon as F6 has landed; then F7.
+**Where we are: 8.9% (24 December 2026).** All rooms are written or in work (`process/queue.md`, phase 1); phase 2, the shared classes of main, has begun with the base headers landed.
+Lanes: 1 = F11 (`mc`), 2 = F6 (rest of the headers), 3, 6, 7 = rooms, 4 = B16, 5 = B5, 8 = B1, 9 = B8, 10 = B11, 11 = B4. Next: the open B parts in order.
 
 ## What is known (measured during the set-up, 24 December 2026)
 
