@@ -332,21 +332,11 @@ void cWeaponSelect::init()
         Game.weaponData[Game.selectPlayerNo][i].level = level;
     }
     PlCtrl.set_wepBaseData_ID(Game.selectPlayerNo, Game.weaponData[Game.selectPlayerNo]);
-    do {
-    } while (0); /* FAKE: something with an end of a loop stood here, a macro perhaps */
-    i = 0;
-    top = work;
-    /* FAKE: a plain loop over the techniques that the level gives; the game jumps to its test at the bottom */
-    do {
-        msgManager = &this->msgManager;
-        goto check;
-next:
+    /* The techniques that the level gives */
+    for (i = 0; i < Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].ryuhaNum; i++)
         Game.data.player[Game.selectPlayerNo].hasRyuha[i] = 1;
-        i++;
-check:
-        if (i < Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].ryuhaNum)
-            goto next;
-    } while (0);
+    top = work;
+    msgManager = &this->msgManager;
 
     commonInit();
     Sys.work = Sys.workNow;

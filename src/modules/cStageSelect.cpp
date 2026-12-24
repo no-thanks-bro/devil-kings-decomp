@@ -1,8 +1,8 @@
 /* The map of the war: the battles of the other lords, the attacks on the player, and the choice of whom he attacks. */
-#include "cStageSelect.h"
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
+#include "cStageSelect.h"
 #include "cADX.h"
 #include "cEffSys.h"
 #include "emlSe.h"
@@ -25,7 +25,6 @@
 #include "main_sub.h"
 #include "pad.h"
 #include "sub_draw.h"
-#include "include_asm.h"
 
 /* Numbers of files, sounds, effects, lords and stages */
 enum
@@ -590,7 +589,8 @@ void cStageSelect::init()
         break;
     case cGame::START_AFTER_RESULT:
         step = STEP_AFTER_RESULT;
-        for (i = 0, bit = 1; i < COUNTRY_MAX; i++, bit <<= 1) {
+        bit = 1;
+        for (i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
             if (SELECT_PLAYER.countryFlag & bit) {
                 work[WORK_COUNTRY + i].request = 1;
                 work[WORK_COUNTRY + i].action = MAP_RED;
@@ -1774,7 +1774,40 @@ int cStageSelect::CheckODATroops3(u16 no)
     return 0;
 }
 
-INCLUDE_ASM(research_next_country__12cStageSelectUcUc);
+/* Returns a bit for each country that this lord can attack: the neighbours of his own ones, or those of all living lords. */
+int cStageSelect::research_next_country(u8 no, u8 isAnywhere)
+{
+    s16 i;
+    int flag;
+    int next;
+    u32 mask;
+
+    if (SELECT_PLAYER.general[no].isAlive != 1)
+        return 0;
+    next = SELECT_PLAYER.general[no].countryFlag;
+    if (!(next & COUNTRY_ALL))
+        return 0;
+    if (isAnywhere == 1) {
+        for (next = 0, i = 0; i < GENERAL_MAX; i++) {
+            if (SELECT_PLAYER.general[i].isAlive == 1)
+                next |= SELECT_PLAYER.general[i].countryFlag;
+        }
+        int target = next & COUNTRY_ALL;
+        mask = ~SELECT_PLAYER.general[no].countryFlag;
+        return target & mask;
+    } else {
+        flag = next;
+        for (next = 0, mask = 1, i = 0; i < COUNTRY_MAX; i++, mask <<= 1) {
+            COUNTRY_STATUS *country = &SELECT_PLAYER.country[i];
+
+            if (flag & mask)
+                next |= country->neighbourFlag;
+        }
+        int target = next & COUNTRY_ALL;
+        mask = ~SELECT_PLAYER.general[no].countryFlag;
+        return target & mask;
+    }
+}
 
 
 /* Returns the first one of these countries with a stronger lord, who is not an ally, or 0xFF. */
@@ -2749,6 +2782,7 @@ void cStageSelect::ss_w_prog_type05(SSWk *wk)
 /* The panel of a lord: the first one is bright, the others are dark, and they change places. */
 void cStageSelect::ss_w_prog_type06(SSWk *wk)
 {
+    static int texOld; /* GUESS: not used */
     static int texNo;
     VEC xywh; /* not used */
     u8 no;

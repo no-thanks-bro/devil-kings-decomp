@@ -35,9 +35,9 @@
 - What showed there: `if (x == END) end = 1; else end = 0;` gives `xori; movn`, a comparison as a value `sltiu`. An empty `case 0: break;` in front keeps the test `slti 2; bnel` (type04). Two tests of neighbouring bytes: `if` in `if`, as `&&` they become one load of 2 bytes (type03).
   `value = a; value += b;` where the sum stays in the register of the load (type51). A picture chosen by a table: the whole index in both lines, no local (type08).
 - cStageSelect against cWeaponSelect, tried: only `BGmove_XY` is the same. Its types 01, 03, 04, 06 have other sizes and calls (type03 calls move_XY(), type04 FadeOut_Alpha(), type06 SetupDark() six times): read them on their own, do not copy.
-- cStageSelect: all functions in C but `research_next_country` (only registers, `process/parked/cStageSelect/`, its head says what is excluded), and all its own tables: `try.py --all --data` says 42 equal, 0 different.
-  With the last INCLUDE_ASM line out the file is complete; then `tools/verify.sh` says whether the sizes of `.data`, `.rodata` and `.bss` are right (not tested; `.bss` 0x5390C is 8 bytes: the mark of `static u32 stage` in `move` and maybe a gap).
-  `goto end` in SetupNextBattleCountry and `goto map_start` in `init` stay: a counter set to its end, a second test behind the inner loop and a longer condition of the outer one are all far off (64 to 70%).
+- cStageSelect: complete, with its data. `init`: the cases 1, 3, 4, 5 all begin `step = X; bit = 1;`, only the first uses it (FAKE in the others).
+  `goto end` in SetupNextBattleCountry and `goto map_start` in `init` stay: a counter set to its end, a second test behind the inner loop, a longer condition of the outer one (64 to 70%), one body
+  for both cases with an `if` in it, a fall through into an `if` (98.1 to 98.8%) are not it.
 - Forms there: a loop over the countries is `for (bit = 1, i = 0; ...; i++, bit <<= 1)` or `i = 0, bit = 1`: the first load of the two decides. `list[num] = i; num++;` in two statements keeps `num` as a number, `list[num++]` makes a pointer.
   `moveStep++` where it is known to be 0 stores the 1 of the test before it. The request of an effect: `EFFECT_REQUEST()`, the case `SS_ON` first.
 - Showed in cStageSelect, for the sisters: a member `pad` (JOY_WORK) and a `padRepeat` in each screen. The scale of a table goes through a local (`scaleW = *data++; wk->targetW = wk->w * scaleW;`, type09).

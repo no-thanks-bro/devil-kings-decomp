@@ -663,4 +663,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   made again: they stand once, behind a label or the end of an `if` (select_TECH).
 - [code] `ld` of 8 bytes and a mask made with `dsll` for a test of a few bits of a `u16` -> the bits are asked one by one: `(x & A) || (x & B) || ...` (ss_auto_repeat of cWeaponSelect).
 - [code] an index is shifted once and copied (`sll v1; daddu v0,v1`), base and index added in both orders -> the index is written out in one line and an `s8` local in the other (ss_w_prog_type09 of cWeaponSelect).
-- [order] `i = 0` and addresses stand behind a call, ours moves them in front of it -> the end of a loop stood between, `do { } while (0);`, a macro (init of cWeaponSelect, FAKE).
+- [regs] `a & CONST & ~b` at the end: the game makes the `andi` first in a register of its own, ours folds it with the rest or keeps it in the variable -> `int r = a & CONST; mask = ~b; return r & mask;`, with `mask` a variable
+  that is set elsewhere in the function too (here the shifted bit of the loop): what is set twice is not folded, and the added uses give the bit its register (research_next_country).
+- [flow] a loop that jumps to its test at the bottom and loads all its constants anew, with setups between the jump and the loop -> a plain `for`; the assignments that stand in front of it in the game (`top = work;`) stand BEHIND
+  it in the source: they are moved up, and the loop is not turned round (init__13cWeaponSelect; it had been a `goto` into the loop).
