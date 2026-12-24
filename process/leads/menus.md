@@ -28,7 +28,6 @@
 - cWeaponSelect: complete, with its data (the part tables are in cWeaponSelect_data). FAKE places are left: a `goto` in `select_TECH`, `select_WEAPON` and type10 (a group of statements that stands once, in front of the last
   branch or inside another `case`), the index of type09. Tried: the group written twice (87, 77, 61%), as a guard with `return` (84, 76%), all tests in one `&&` (86%), behind the `switch` (86%); type10 with `if (item != EMPTY) { .. } else { off }` is
   nearest (92.1%): the compiler does not join the two. type09: 20 types and orders of the index, one for both lines always lacks one copy (94.4%).
-- `move` of cStageSelect: the `do { } while (0)` must end in front of `if (special != 0xFF)` and begin at `playSE` or earlier. Without it 77%; the stage set in both arms 92.9%; `switch`, `while`, `? :`, other types are not it.
   `routine[]` are the steps of the choice (`routine[0]` = SELECT_..., `[1]` its part), `cursors[]` where each cursor stands, `itemTop` the first of the 12 items on the screen. Work 80 and 81: the pictures of the buttons.
   `move` at its end and in the way back of SELECT_EQUIP draws `msg[0..1]` with `ws_msg_pos_data[posNo]` and `ws_letter_color_data` (the same loop twice).
 - Showed there, good for cStageSelect too: a row of stores: the last store of each value comes out first, then the rest in order. An array index used in two loops of one function: `wk = &work[N + i];` in one, `work[N + i].` in the other
@@ -37,6 +36,7 @@
 - What showed there: `if (x == END) end = 1; else end = 0;` gives `xori; movn`, a comparison as a value `sltiu`. An empty `case 0: break;` in front keeps the test `slti 2; bnel` (type04). Two tests of neighbouring bytes: `if` in `if`, as `&&` they become one load of 2 bytes (type03).
   `value = a; value += b;` where the sum stays in the register of the load (type51). A picture chosen by a table: the whole index in both lines, no local (type08).
 - cStageSelect against cWeaponSelect, tried: only `BGmove_XY` is the same. Its types 01, 03, 04, 06 have other sizes and calls (type03 calls move_XY(), type04 FadeOut_Alpha(), type06 SetupDark() six times): read them on their own, do not copy.
+- `move` of cStageSelect: the `do { } while (0)` must end in front of `if (special != 0xFF)` and begin at `playSE` or earlier. Without it 77%; the stage set in both arms 92.9%; `switch`, `while`, `? :`, other types are not it.
 - cStageSelect: complete, with its data. `init`: the cases 1, 3, 4, 5 all begin `step = X; bit = 1;`, only the first uses it (FAKE in the others).
   `goto end` in SetupNextBattleCountry and `goto map_start` in `init` stay: a counter set to its end, a second test behind the inner loop, a longer condition of the outer one (64 to 70%), one body
   for both cases with an `if` in it, a fall through into an `if` (98.1 to 98.8%) are not it.
