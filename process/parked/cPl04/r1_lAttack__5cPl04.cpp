@@ -1,8 +1,11 @@
-/* r1_lAttack__5cPl04 (1,916 bytes): 98.33%, same operations, 8 registers differ.
-   motionNo gets $v1, needs $v0: in the block of MOT_L_ATTACK_ARM `side` must be in $v1 and the number in $v0; in the block of
-   MOT_L_ATTACK_ARM_BACK the number is worked out in $v1 and cut to 8 bits into $v0.
-   Excluded: a variable for each block or no variable (two `daddu` fewer), `int`, one variable for the legs too.
-   `mot` is needed for `0x130($s2)`. Next: tools/lreg.py; a 5-minute tools/permute.py was cut off without a result. */
+/* r1_lAttack__5cPl04 (1,916 bytes): 99.58%, two registers differ, both in the block of MOT_L_ATTACK_ARM: `side` gets $v0, needs $v1
+   (game: lbu v1; sll v0,v1,1; addu v0,v0,v1; ours: lbu v0; sll v1,v0,1; addu v0,v1,v0). `side + side * 2` is only a stand-in that
+   comes nearer than `side * MOT_L_ATTACK_SIDE_NUM` (98.33%, 8 registers); the block of MOT_L_ATTACK_ARM_BACK is right with the plain form.
+   Excluded: setMotionHalf() as `int` (breaks r1_Attack_ryuha4), one `u32 seq` at the top, an inline function for the number or the call,
+   a variable for each block (two `daddu` fewer), int / u32 / s16 / u8 in between, leg number + 1, the order of legMotNo / armStep /
+   motionNo, `mot` in this block, 5 minutes of tools/permute.py from the plain form. It does not call pl_AttackCk().
+   Next: the local allocator deals out `side` before the sum here; find what makes the sum come first (its dump, not lreg.py:
+   that shows only saved registers), or permute.py from this version. */
 void cPl04::r1_lAttack()
 {
     u8 motionNo;
@@ -86,7 +89,7 @@ void cPl04::r1_lAttack()
                                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP, MOTION_HALF_0);
                 legMotNo = legNo;
                 armStep = ARM_STEP_SHOT;
-                motionNo = MOT_L_ATTACK_ARM + side * MOT_L_ATTACK_SIDE_NUM;
+                motionNo = side + side * 2 + MOT_L_ATTACK_ARM;
                 motion.setMotionHalf(motionPtr, motionNo, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE,
                                      MOTION_HALF_1);
             }
