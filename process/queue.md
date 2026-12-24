@@ -41,12 +41,11 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 
 | part | state | units (bytes) |
 | --- | --- | --- |
-| B2 | lane 8 | cOriginParts (18,800) |
+| B2 | lane 8 | the 18 open functions of cOriginParts (16,032 bytes, parked): eight `CreateDmaPrimData...` are forms of one another; `decomp-wall` |
 | B3 | lane 12 | cPartsMangager, cInstanceParts, cYarare, cCloth (19,900) |
 | B7 | lane 5 | cIdStrManager, cMsgManager (23,000) |
 | B9 | lane 11 | cPlWep, cPlMain (29,300) |
 | B10 | open | cPlCtrl, cPlSeq, cPlSub (16,900); size of cPlCtrl in the header is wrong (0x100, at least 0x104) |
-| B11 | lane 10 | the 12 open functions of cScrSet (13,076 bytes; 11 drafts in `process/parked/cScrSet/`, mostly tried once; `scrSetModel_DataOld` not drafted) |
 | B12 | lane 4 | scroll, AtariCtrl (22,800) |
 | B13 | lane 1 | the rest: cRoom.cpp, cScenario.cpp, 15 functions of `main` (`process/leads/main_system.md`); parked: `get_ryuhaNo__5cGameUc`; wait for the answer about assembly helpers: `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv` |
 | B14 | lane 6 | cEvent (20,600) |
@@ -54,8 +53,8 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B17 | lane 7: the rest of the first half (`move_act_wait` to `move_act`, 9,000 bytes; parked: `setNaviMapEffect`, `move_wait`); open: second half (behind `move_act`) | cEmGroupInfo (31,700), `process/leads/cEmGroupInfo.md` |
 | B18 | lane 2: first half | cCamera (30,300; two parts); size in the header is wrong (0x7E0, at least 0x8C0) |
 | B19 | open | cPl (41,600; two parts), after B9 |
-| B20 | lane 9: first third | cEmBase (65,700; three parts) |
-| B21 | open | cEmCtrl without `CreateEm` (37,000; two parts); `CreateEm` (38,000, one `switch`) alone, `decomp-wall` |
+| B20 | lane 9: rest of the first third (12 drafts in `process/parked/cEmBase/`, `Dm_ck`; 17,500 bytes; `decomp-wall`); then the second third, from `em_r1_move_wait00` on, and the last | cEmBase (65,700), `process/leads/cEmBase.md` |
+| B21 | lane 10: first part | cEmCtrl without `CreateEm` (37,000; two parts); `CreateEm` (38,000, one `switch`) alone, `decomp-wall` |
 
 | B22 | lane 3 | left of the system files: `otw` and `DrawOt`, `MappingT32` (parked), `Trans`, `DebTrans`, `TransId`, `move`; after B13. `process/leads/small_system.md` |
 
