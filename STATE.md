@@ -1,10 +1,19 @@
 # State
 
-**Where we are: 50.4% (24 December 2026, 3:30 pm): 3,629 of 5,540 functions.** Written: rooms, sound library, memory, files, 2D and text classes, movement, scenery, collision,
-game and scenario, camera, all base classes of the enemies, the enemy controller for the most part, half of the enemies, the centre of the effects, most of the battle display.
-In work: `process/queue.md` says which part each of the lanes 1 to 12 has. Left after that: the 21 players with their weapons (18% of the game; lane 11 does the pilot and writes `process/leads/players.md`), menus, results, effects.
-If agents were cut off, their unlanded work is in `.lanes/N` (`tools/lane.sh status`): wake them (playbook section 6), or give the same part to a new agent in the same lane.
-`decomp-wall` does large class functions very well: use it for large functions at once, `decomp-worker` for files of small ones. Functions that stay at 75 to 97% after one agent wait for the end (row B22): a whole session solved 1 of 4.
+**Where we are: 75.5% (24 December 2026, 4:45 pm): 4,774 of 5,540 functions.** Handed over on the user's word; the work stands still until the user says "continue".
+Complete or nearly so: rooms, sound library, memory, files, 2D and text classes, movement, scenery, collision, game and scenario, camera, all enemies and their controller, the battle display,
+the class of the players (`cPl`), saving and loading, 7 of the 21 players. Begun: 7 more players, the menus, the results, effects, things thrown and shot. `process/queue.md` has every open piece.
+
+**Next steps, in this order**
+1. `tools/lane.sh status` (twelve lanes, all clean at the handoff), `tools/lane.sh sync N` for each, `tools/verify.sh`.
+2. Fill the 12 lanes from the top of `process/queue.md`: first the players (7 or 8 lanes), then cRoomResult, cWeaponSelect, cGallery, cTobiBase, cEffPar.
+   Prompt of an agent: its lane with the full folder, the part, "Follow `process/agent_brief.md`", the leads to read, which headers it owns, what the other lanes work on, "work only from
+   what is landed on main", no inline assembly.
+3. The question about assembly helpers is asked and not answered (table below). Do not repeat it in every report; it blocks only section 4 of the queue.
+4. When everything is written: section 5 of the queue with 3 to 5 lanes.
+
+`decomp-wall` does large functions of a class very well, also many of them; `decomp-worker` for files of many small ones. What stays at 75 to 99% after eight forms is parked at once.
+A finished agent can leave searches running in its lane: stop it (`TaskStop`) before the next one starts there. A renamed member is announced to the lanes that use it.
 
 ## What is known (measured during the set-up, 24 December 2026)
 
@@ -18,7 +27,7 @@ If agents were cut off, their unlanded work is in `.lanes/N` (`tools/lane.sh sta
   56 without), C `-O2 -G0` unchanged. Settled, `docs/compiler.md`.
 - The source of *Resident Evil 4* is no starting point (0.4% of the code is alike), only its tools and what it taught about the compiler.
   As a reference: its C sound library and `pen_cloth`.
-- `tools/verify.sh` passes: 78 of 81 files identical, all from assembly. `cPl15`, `cEPl15`, `r00a`: one relocation entry each stands
+- `tools/verify.sh` passes: 78 of 81 files identical. `cPl15`, `cEPl15`, `r00a`: one relocation entry each stands
   in another place; decided: no exception list, looked at again when their function is matched (`process/leads/modules.md`).
 
 ## Decisions
@@ -34,9 +43,10 @@ If agents were cut off, their unlanded work is in `.lanes/N` (`tools/lane.sh sta
 | --- | --- |
 | Compiler builds from the public collection `decompme/compilers` | allowed for *Resident Evil 4*; the same build is already in `tools/compilers/`. Nothing to download |
 | The changed copy of the compiler (`tools/late_loads.py`), said openly in `README.md` | **allowed** (24 December 2026). Do not ask again. Tested: both rules are needed |
-| Small assembly helpers that the original programmers wrote themselves | **ask once**, when the first one is needed (short, without jargon; go on with other parts meanwhile). The user has said they will say yes; after that yes the main session decides every further case and never asks again. Write the yes here |
+| Small assembly helpers that the original programmers wrote themselves (about 40 functions, well under 1%, and a few larger functions that contain one: `process/queue.md` section 4) | **asked on 24 December 2026, not answered yet**: until a yes they stay `INCLUDE_ASM`. The user said during the set-up that they will say yes; after the yes the main session decides every further case and never asks again. Write the yes here |
 | Publishing on GitHub, every landing at once | allowed |
 
 ## Progress log (one line per checkpoint)
 
 - 2026-12-24: set up; foundation; 17.5% at noon. Docker's memory ran full with 10 lanes (class index built per lane): mended. 50.4% at 3:30 pm with 12 lanes (2 hours of standstill between).
+- 2026-12-24, 4:45 pm: 75.5%. 12 lanes; the pilot of the players worked, 7 of 21 complete; every enemy written; handed over.
