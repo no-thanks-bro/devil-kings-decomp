@@ -5,11 +5,8 @@
 #include "cEffEmi.h"
 #include "vec.h"
 
-class EFF_ESP_3D_TAG;
 struct EMI_DATA;
 class cObj;
-
-struct EFF_ESP_3D_TAG;
 
 class cEFF_ESP : public cEFF_ANM
 {
@@ -40,10 +37,10 @@ public:
     int polyline_draw(cEFF_ESP *, u32 *, u32 *);
     int poly2d_blur_draw(cEFF_ESP *, u32 *, u32 *);
     int poly3d_blur_draw(cEFF_ESP *, u32 *, u32 *);
-    inline cEFF_ESP(); /* inline, not written yet */
+    cEFF_ESP() {}
     virtual ~cEFF_ESP() {}
-    void setTagPtr(EFF_ESP_3D_TAG *a) { tagPtr = (void *)a; }
-    void *getTagPtr() { return tagPtr; }
+    void setTagPtr(EFF_ESP_3D_TAG *a) { tagPtr = a; }
+    EFF_ESP_3D_TAG *getTagPtr() { return tagPtr; }
 
     void *field_0x160;     /* 0x160 */
     u8 field_0x164;        /* 0x164 */
@@ -52,8 +49,8 @@ public:
     u8 field_0x167[0x9];   /* 0x167 */
     VEC field_0x170;       /* 0x170 ? */
     MTX field_0x180;       /* 0x180 */
-    void *field_0x1c0;     /* 0x1C0 */
-    cEFF_ESP *field_0x1c4; /* 0x1C4 */
+    cEFF_ESP *prev; /* 0x1C0 */
+    cEFF_ESP *next; /* 0x1C4 */
     int field_0x1c8;       /* 0x1C8 */
     f32 field_0x1cc;       /* 0x1CC */
     f32 field_0x1d0;       /* 0x1D0 */
@@ -65,7 +62,7 @@ public:
     u8 field_0x1e5;        /* 0x1E5 */
     u16 field_0x1e6;       /* 0x1E6 ? */
     f32 field_0x1e8;       /* 0x1E8 */
-    void *tagPtr;          /* 0x1EC */
+    EFF_ESP_3D_TAG *tagPtr; /* 0x1EC */
     /* size 0x1F0 or more */
 };
 

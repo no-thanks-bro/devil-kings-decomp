@@ -27,8 +27,8 @@ public:
     int line_draw(cEFF_LINE *, u32 *, u32 *);
     virtual ~cEFF_LINE() {}
 
-    void *field_0x160;      /* 0x160 */
-    cEFF_LINE *field_0x164; /* 0x164 */
+    cEFF_LINE *prev; /* 0x160 */
+    cEFF_LINE *next; /* 0x164 */
     u8 field_0x168[0x8];    /* 0x168 */
     VEC field_0x170;        /* 0x170 ? */
     VEC field_0x180[3];     /* 0x180 ? */
@@ -39,7 +39,7 @@ public:
     int field_0x1c4;        /* 0x1C4 */
     u8 field_0x1c8;         /* 0x1C8 */
     u8 field_0x1c9[0x3];    /* 0x1C9 */
-    void *field_0x1cc;      /* 0x1CC */
+    EFF_LINE_TAG *tagPtr;   /* 0x1CC */
     /* size 0x1D0 or more */
 };
 

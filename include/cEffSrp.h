@@ -5,39 +5,19 @@
 #include "cEffEmi.h"
 #include "vec.h"
 
-struct EFF_SRP_TAG;
-struct EFF_TND_TAG;
 struct EMI_DATA;
 class cEFF_COM;
 class cObj;
 
-struct EFF_SRP_TAG
-{
-    int field_0x00[2]; /* 0x000 ? */
-    u8 field_0x08[0x58]; /* 0x008 */
-    int field_0x60[2];   /* 0x060 ? */
-    u8 field_0x68[0x18]; /* 0x068 */
-    int field_0x80[2];   /* 0x080 ? */
-    u8 field_0x88[0x8];  /* 0x088 */
-    VEC field_0x90;      /* 0x090 */
-    /* size 0xA0 or more */
-};
-
-struct EFF_TND_TAG
-{
-    int field_0x00[2]; /* 0x000 ? */
-    u8 field_0x08[0x58]; /* 0x008 */
-    int field_0x60[2];   /* 0x060 ? */
-    u8 field_0x68[0x18]; /* 0x068 */
-    int field_0x80[2];   /* 0x080 ? */
-    u8 field_0x88[0x8];  /* 0x088 */
-    VEC field_0x90;      /* 0x090 */
-    /* size 0xA0 or more */
-};
-
 class cEFF_SRP : public cEFF_ANM
 {
 public:
+    enum TAG_KIND
+    {
+        TAG_SRP = 0,
+        TAG_TND = 1
+    };
+
     cEFF_SRP *srpSet(EMI_DATA *, f32 *, f32 *, MTX *, cObj *, u16, u16, u8, f32 *, MTX *);
     void srpInitTagTnd(EFF_TND_TAG *);
     void srpInitTagSrp(EFF_SRP_TAG *);
@@ -145,8 +125,8 @@ public:
     f32 field_0x9e4;       /* 0x9E4 */
     u8 field_0x9e8[0x4];   /* 0x9E8 */
     f32 field_0x9ec;       /* 0x9EC */
-    void *field_0x9f0;     /* 0x9F0 */
-    cEFF_COM *field_0x9f4; /* 0x9F4 ? */
+    cEFF_SRP *prev; /* 0x9F0 */
+    cEFF_SRP *next; /* 0x9F4 */
     int field_0x9f8;       /* 0x9F8 */
     int field_0x9fc;       /* 0x9FC */
     int field_0xa00;       /* 0xA00 */
@@ -157,10 +137,14 @@ public:
     u8 field_0xa0b[0x1];   /* 0xA0B */
     int field_0xa0c;       /* 0xA0C */
     f32 field_0xa10;       /* 0xA10 */
-    u8 field_0xa14;        /* 0xA14 */
-    u8 field_0xa15;        /* 0xA15 */
+    u8 linkMax;            /* 0xA14: GUESS: how many links its packet has room for */
+    u8 tagKind;            /* 0xA15: TAG_KIND */
     u8 field_0xa16[0x2];   /* 0xA16 */
-    int field_0xa18;       /* 0xA18 */
+    union
+    {
+        EFF_SRP_TAG *srpTag;
+        EFF_TND_TAG *tndTag;
+    };                     /* 0xA18 */
     u8 field_0xa1c[0x4];   /* 0xA1C */
     f32 field_0xa20;       /* 0xA20 */
     /* size 0xA30 or more */

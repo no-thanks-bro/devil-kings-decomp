@@ -33,15 +33,15 @@ public:
     void emi_move();
     void emi_ck_set();
     void esp_one_set();
-    inline cEFF_EMI(); /* inline, not written yet */
+    cEFF_EMI() {}
     virtual ~cEFF_EMI() {}
 
     u8 field_0x160[0x10];  /* 0x160 */
-    void *field_0x170;     /* 0x170 */
-    cEFF_EMI *field_0x174; /* 0x174 */
+    cEFF_EMI *prev; /* 0x170 */
+    cEFF_EMI *next; /* 0x174 */
     void *field_0x178;     /* 0x178 */
     EMI_DATA *field_0x17c; /* 0x17C */
-    int field_0x180;       /* 0x180 */
+    u32 otPriID;           /* 0x180: of an effect of the menus */
     int field_0x184;       /* 0x184 */
     int field_0x188;       /* 0x188 */
     int field_0x18c;       /* 0x18C */

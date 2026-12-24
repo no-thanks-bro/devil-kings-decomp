@@ -18,7 +18,12 @@ enum
     FILE_EXTFONT_GERMAN = 903,
     FILE_EXTFONT_ITALIAN = 904,
     FILE_EXTFONT_FRENCH = 905,
-    FILE_EXTFONT_SPANISH = 906
+    FILE_EXTFONT_SPANISH = 906,
+    FILE_EMI_COMMON = 4034, /* emitters of the effects: everywhere, menus, one for each scenery */
+    FILE_EMI_ID = 4035,
+    FILE_EMI_ROOM = 4059,
+    FILE_EFF_CORE_TEX = 5422, /* textures of the effects, and how they are used */
+    FILE_EFF_CORE_ANM = 5423
 };
 
 /* Reads a file into new memory. With a number from the archive on the disc, with a name from the developers' PC;

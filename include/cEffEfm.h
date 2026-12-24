@@ -13,7 +13,7 @@ class cEfm : public cObj
 {
 public:
     virtual void CalcWorldLight();
-    inline cEfm(); /* inline, not written yet */
+    cEfm() { effNo = 0xFFFF; }
     virtual ~cEfm() {}
     virtual void Initialize() {}
     virtual void Main() {}
@@ -21,7 +21,9 @@ public:
     void setEffNo(u16 a) { effNo = a; }
     u16 getEffNo() { return effNo; }
 
-    u8 field_0x340[0x18]; /* 0x340 */
+    u8 field_0x340[0x10]; /* 0x340 */
+    cEfm *prev;           /* 0x350 */
+    cEfm *next;           /* 0x354 */
     u16 effNo;            /* 0x358 */
     u8 field_0x35a[0x6];  /* 0x35A */
     /* size 0x360 */
@@ -47,8 +49,8 @@ public:
     int draw(u32 *, u32 *);
     virtual ~cEFF_EFM() {}
 
-    void *field_0x160;     /* 0x160 */
-    cEFF_EFM *field_0x164; /* 0x164 */
+    cEFF_EFM *prev; /* 0x160 */
+    cEFF_EFM *next; /* 0x164 */
     int field_0x168;       /* 0x168 */
     f32 field_0x16c;       /* 0x16C */
     f32 field_0x170;       /* 0x170 */
@@ -83,8 +85,8 @@ public:
     int draw(u32 *, u32 *);
     virtual ~cEFF_LIGHT() {}
 
-    void *field_0x160;       /* 0x160 */
-    cEFF_LIGHT *field_0x164; /* 0x164 */
+    cEFF_LIGHT *prev; /* 0x160 */
+    cEFF_LIGHT *next; /* 0x164 */
     int field_0x168;         /* 0x168 */
     f32 field_0x16c;         /* 0x16C */
     f32 field_0x170;         /* 0x170 */
@@ -117,8 +119,8 @@ public:
     int draw(u32 *, u32 *);
     virtual ~cEFF_BLUR() {}
 
-    void *field_0x160;      /* 0x160 */
-    cEFF_BLUR *field_0x164; /* 0x164 */
+    cEFF_BLUR *prev; /* 0x160 */
+    cEFF_BLUR *next; /* 0x164 */
     int field_0x168;        /* 0x168 ? */
     u8 field_0x16c[0x1C];   /* 0x16C */
     int field_0x188;        /* 0x188 */

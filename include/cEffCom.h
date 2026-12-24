@@ -2,11 +2,162 @@
 #define CEFFCOM_H
 
 #include "types.h"
+#include "libdma.h"
+#include "libgraph.h"
+#include "libgs.h"
 #include "vec.h"
 
 struct EMI_DATA;
 class cObj;
 class cParts;
+
+/* The packets of the effects for the GS. All but the corners is written once, when the game begins. */
+struct EFF_VERTEX
+{
+    int rgba[4];
+    int pos[4];
+};
+
+struct EFF_VERTEX_TEX
+{
+    VEC uv;
+    int rgba[4];
+    int pos[4];
+};
+
+/* What stands before the corners of a packet with a texture. */
+struct EFF_PACKET_HEAD
+{
+    QWORD dmaTag;         /* 0x00 */
+    u64 regTag[2];        /* 0x10 */
+    sceGifPackAd texclut; /* 0x20 */
+    sceGifPackAd zbuf;    /* 0x30 */
+    sceGifPackAd clamp;   /* 0x40 */
+    sceGifPackAd tex1;    /* 0x50 */
+    sceGifPackAd tex0;    /* 0x60 */
+    sceGifPackAd test;    /* 0x70 */
+    sceGifPackAd alpha;   /* 0x80 */
+    u64 polyTag[2];       /* 0x90 */
+};
+
+struct EFF_PACKET_ESP
+{
+    EFF_PACKET_HEAD head;
+    EFF_VERTEX_TEX vertex[4]; /* 0xA0 */
+    QWORD field_0x160[2];     /* 0x160 */
+};
+
+/* A band with a texture: a long one, and a short one for what needs less. */
+struct EFF_PACKET_SRP
+{
+    EFF_PACKET_HEAD head;
+    EFF_VERTEX_TEX vertex[128]; /* 0xA0 */
+};
+
+struct EFF_PACKET_TND
+{
+    EFF_PACKET_HEAD head;
+    EFF_VERTEX_TEX vertex[64]; /* 0xA0 */
+};
+
+struct EFF_PACKET_LINE
+{
+    QWORD dmaTag;         /* 0x00 */
+    u64 regTag[2];        /* 0x10 */
+    sceGifPackAd zbuf;    /* 0x20 */
+    sceGifPackAd test;    /* 0x30 */
+    sceGifPackAd alpha;   /* 0x40 */
+    u64 polyTag[2];       /* 0x50 */
+    EFF_VERTEX vertex[4]; /* 0x60 */
+};
+
+/* A packet with a texture: a band of triangles, four corners for each step. TEX0 and ALPHA are set with each picture. */
+template <int GOURAUD, class T>
+inline void initEffPacket(T *packet)
+{
+    EFF_PACKET_HEAD *p = &packet->head;
+
+    p->dmaTag.d[0] = DMATAG_END | ((sizeof(packet->head) + sizeof(packet->vertex)) / 16 - 1);
+    p->dmaTag.d[1] = 0;
+    p->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 7);
+    p->regTag[1] = 0xEEEEEEE;
+    p->texclut.DATA = SCE_GS_SET_TEXCLUT(4, 0, 0);
+    p->texclut.ADDR = SCE_GS_TEXCLUT;
+    p->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
+    p->zbuf.ADDR = SCE_GS_ZBUF_1;
+    p->clamp.DATA = SCE_GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
+    p->clamp.ADDR = SCE_GS_CLAMP_1;
+    p->tex1.DATA = SCE_GS_SET_TEX1(0, 0, 1, 5, 1, 0, -200);
+    p->tex1.ADDR = SCE_GS_TEX1_1;
+    p->tex0.DATA = 0;
+    p->tex0.ADDR = SCE_GS_TEX0_1;
+    p->test.DATA = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
+    p->test.ADDR = SCE_GS_TEST_1;
+    p->alpha.DATA = 0;
+    p->alpha.ADDR = SCE_GS_ALPHA_1;
+    p->polyTag[0] = SCE_GIF_SET_TAG(sizeof(packet->vertex) / sizeof(packet->vertex[0]) / 4, 1, 1,
+        SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, GOURAUD, 1, 0, 1, 0, 0, 0, 0), 0, 12);
+    p->polyTag[1] = 0x412412412412L;
+}
+
+/* The packet of a line. */
+inline void initEffPacketLine(EFF_PACKET_LINE *p)
+{
+    p->dmaTag.d[0] = DMATAG_END | (sizeof(*p) / 16 - 1);
+    p->dmaTag.d[1] = 0;
+    p->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 3);
+    p->regTag[1] = 0xEEE;
+    p->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
+    p->zbuf.ADDR = SCE_GS_ZBUF_1;
+    p->test.DATA = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
+    p->test.ADDR = SCE_GS_TEST_1;
+    p->alpha.DATA = 0;
+    p->alpha.ADDR = SCE_GS_ALPHA_1;
+    p->polyTag[0] = SCE_GIF_SET_TAG(4, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_LINESTRIP, 1, 0, 0, 1, 0, 1, 0, 0), 0, 2);
+    p->polyTag[1] = 0x4141;
+}
+
+/* The packets of one effect, one for each picture. Those without a user are in a list of cEFF_SYSTEM. */
+struct EFF_ESP_3D_TAG
+{
+    EFF_PACKET_ESP packet[2];
+    EFF_ESP_3D_TAG *prev; /* 0x300 */
+    EFF_ESP_3D_TAG *next; /* 0x304 */
+    u8 field_0x308[8];
+};
+
+struct EFF_LINE_TAG
+{
+    EFF_PACKET_LINE packet[2];
+    EFF_LINE_TAG *prev; /* 0x1C0 */
+    EFF_LINE_TAG *next; /* 0x1C4 */
+    u8 field_0x1c8[8];
+};
+
+struct EFF_SRP_TAG
+{
+    EFF_PACKET_SRP packet[2];
+    EFF_SRP_TAG *prev; /* 0x3140 */
+    EFF_SRP_TAG *next; /* 0x3144 */
+    u8 field_0x3148[8];
+};
+
+struct EFF_TND_TAG
+{
+    EFF_PACKET_TND packet[2];
+    EFF_TND_TAG *prev; /* 0x1940 */
+    EFF_TND_TAG *next; /* 0x1944 */
+    u8 field_0x1948[8];
+};
+
+/* cEFF_COM::coreFlg */
+enum
+{
+    EFF_CORE_PRIORITY = 0x8, /* when all places are taken, an effect without it ends */
+    EFF_CORE_10 = 0x10,      /* always in the group 2 */
+    EFF_CORE_40 = 0x40,
+    EFF_CORE_ID = 0x80       /* belongs to the menus and displays */
+};
 
 class cEFF_COM
 {
@@ -15,11 +166,11 @@ public:
     void eff_def_init();
     void eff_param_set(EMI_DATA *);
     void eff_rotMatrix(MTX &, MTX &, VEC &);
-    cEFF_COM *getMyMat();
+    MTX *getMyMat();
     int getMyMatUniq();
-    cEFF_COM *getMyMatOld();
+    MTX *getMyMatOld();
     int getMyMatOldPos();
-    inline cEFF_COM(); /* inline, not written yet */
+    cEFF_COM() {}
     virtual ~cEFF_COM() {}
     virtual void eff_common_member_set(u32, u8, cObj *, u16, u16, f32 *, MTX *, f32 *, u8);
     int ckEffBeFlg(u32 a) { return field_0x138 & a; }
@@ -46,10 +197,9 @@ public:
     }
     u16 getCoreFlg() { return coreFlg; }
 
-    int field_0x00[2];     /* 0x000 */
-    int field_0x08;        /* 0x008 */
-    f32 field_0x0c;        /* 0x00C ? */
-    int field_0x10;        /* 0x010 ? */
+    u32 packetSize[2];     /* 0x000: in bytes, one for each picture; 0 = nothing to draw */
+    u32 otPri[2];          /* 0x008: the place in the order of drawing, one for each picture */
+    u32 no;                /* 0x010: cEFF_SYSTEM::emiTbl */
     u8 field_0x14[0x8];    /* 0x014 */
     f32 field_0x1c;        /* 0x01C ? */
     f32 field_0x20;        /* 0x020 */
@@ -77,7 +227,7 @@ public:
     f32 field_0x78;        /* 0x078 */
     f32 field_0x7c;        /* 0x07C */
     VEC field_0x80;        /* 0x080 ? */
-    u8 field_0x90[0x80];   /* 0x090 */
+    MTX mat[2];            /* 0x090: one for each picture */
     VEC field_0x110;       /* 0x110 */
     f32 field_0x120;       /* 0x120 */
     f32 field_0x124;       /* 0x124 */

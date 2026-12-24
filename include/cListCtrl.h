@@ -14,6 +14,7 @@ public:
         last = 0;
         num = 0;
     }
+    T *getFirst() { return first; }
     T *getLast()
     {
         if (!first)

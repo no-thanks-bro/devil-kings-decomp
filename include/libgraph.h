@@ -91,6 +91,7 @@ enum {
 
 /* What is drawn: the field PRIM of the register PRIM. */
 enum {
+    SCE_GS_PRIM_LINESTRIP = 2,
     SCE_GS_PRIM_TRISTRIP = 4,
     SCE_GS_PRIM_TRIFAN = 5
 };
