@@ -49,3 +49,5 @@ main,0x1fd210,__static_initialization_and_destruction_0$pad
 main,0x204fc8,__static_initialization_and_destruction_0$scroll
 main,0x1FA588,OverLay_load__FPvUi
 main,0x11D910,randomize__FP8SE_PARAMP8TSB_DATA
+main,0x10000,_heap_size
+main,0x20000,_stack_size
