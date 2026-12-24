@@ -5,7 +5,7 @@
 #include "cIdBase.h"
 #include "cIdObject.h"
 #include "cIdStrManager.h"
-#include "cMissionAccomplishment.h"
+#include "SSWk.h"
 #include "sub_id.h"
 #include "vec.h"
 
@@ -180,7 +180,7 @@ public:
     u8 field_0x222b[0x3D];            /* 0x222B */
     u8 field_0x2268[896];             /* 0x2268 ?: 4 of 0xe0 bytes, float first in each */
     u8 field_0x25e8[0x98];            /* 0x25E8 */
-    SSWk field_0x2680;                /* 0x2680 */
+    SSWk field_0x2680[10];             /* 0x2680 */
     u8 field_0x2f40[0x1CA];           /* 0x2F40 */
     u8 field_0x310a[448];             /* 0x310A ?: 2 of 0xe0 bytes, u8 first in each */
     u8 field_0x32ca[0xDF];            /* 0x32CA */

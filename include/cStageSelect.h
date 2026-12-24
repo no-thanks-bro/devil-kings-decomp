@@ -5,7 +5,7 @@
 #include "cIdBase.h"
 #include "cIdObject.h"
 #include "cIdStrManager.h"
-#include "cMissionAccomplishment.h"
+#include "SSWk.h"
 #include "sub_id.h"
 #include "sub_mori.h"
 #include "vec.h"
@@ -245,7 +245,7 @@ public:
     u8 field_0x49cb[0x3];              /* 0x49CB */
     u16 field_0x49ce;                  /* 0x49CE ? */
     u8 field_0x49d0[0xD0];             /* 0x49D0 */
-    SSWk field_0x4aa0;                 /* 0x4AA0 */
+    SSWk field_0x4aa0[10];              /* 0x4AA0 */
     u8 field_0x5360[0x54A];            /* 0x5360 */
     u8 field_0x58aa;                   /* 0x58AA ? */
     u8 field_0x58ab[0xDF];             /* 0x58AB */

@@ -3,27 +3,12 @@
 
 #include "types.h"
 #include "cIdBase.h"
+#include "SSWk.h"
 #include "cIdObject.h"
 #include "vec.h"
 
-struct BGWk;
-struct SSWk;
 class cIdPoly4FT;
 class cIdPoly4GT;
-
-struct BGWk
-{
-    u8 field_0x00[0xC]; /* 0x000 */
-    f32 field_0x0c;      /* 0x00C ? */
-    f32 field_0x10;      /* 0x010 ? */
-    u8 field_0x14[0x18]; /* 0x014 */
-    f32 field_0x2c;      /* 0x02C ? */
-    VEC field_0x30;      /* 0x030 ? */
-    u8 field_0x40[0xC];  /* 0x040 */
-    f32 field_0x4c;      /* 0x04C ? */
-    f32 field_0x50;      /* 0x050 ? */
-    /* size 0x60 or more */
-};
 
 /* Saving and loading. */
 class cMemoryCard : public cIdBase

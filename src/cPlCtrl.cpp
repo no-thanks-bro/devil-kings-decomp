@@ -994,7 +994,7 @@ void cPlCtrl::set_plBaseData_ID(u8 id, int *attr, PL_LEVEL_DATA *data)
         data[i].param.life = param->level[i].hp;
         data[i].comboStockMax = param->level[i].comboStockMax;
         data[i].field_0x10 = param->level[i].field_0x0c;
-        data[i].field_0x14 = param->level[i].field_0x08;
+        data[i].exp = param->level[i].field_0x08;
     }
     *attr = param->attr;
     Memory.freeHeap(param, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1603);

@@ -508,7 +508,7 @@ r012,RoomBase,0x460,yes,5,hand: operator new
 RoomBase,,0x290,yes,368,ends with its virtual table
 RTItem,,0xc,no,27,at least
 SET_YARARE,,0x58,yes,8,ends with its virtual table
-SSWk,,0x8c0,yes,156,cleared as a whole
+SSWk,,0xe0,yes,156,hand: the step of the lists of parts in the menus; 0x8C0 is a list of ten
 VRAM_INFO,,0xe0,yes,30,hand: an array of 350 is cleared at once
 Work_Event_BossAppear,Work_EventBase,0x184,no,8,at least
 Work_Event_BossEscape,Work_EventBase,0x1e4,no,5,at least

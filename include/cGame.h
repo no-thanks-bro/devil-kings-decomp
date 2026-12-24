@@ -47,7 +47,7 @@ struct PL_LEVEL_DATA
     PL_PARAM param;    /* 0x00 */
     int comboStockMax; /* 0x0C */
     int field_0x10;
-    int field_0x14;
+    int exp;           /* 0x14: experience for the next level */
 };
 
 struct WEAPON_LEVEL_DATA
@@ -72,6 +72,8 @@ enum
     ENDING_KIND_MAX = 4,
     ENDING_ANY = 0xFF,    /* for CheckEndingData() */
     PLUS_ITEM_MAX = 3,
+    ITEM_MAX = 0x50,      /* GUESS: not all of them are used */
+    BATTLE_MAX = 8,       /* battles of a story */
     DIFFICULTY_EXTRA = 3, /* GUESS: the real one stands in difficultyExtra */
     GALLERY_NONE = 0xFF
 };
@@ -114,35 +116,47 @@ struct COUNTRY_INIT_DATA
     int field_0x04;
 };
 
+/* How a battle of the story mode ended. */
+struct BATTLE_RECORD
+{
+    u32 frame; /* 0x0: how long it took */
+    int KONum; /* 0x4: beaten enemies */
+    u8 no;     /* 0x8: GUESS: cGame::0x713A at its end */
+};
+
 /* What is kept for each character. The pairs are for the two modes, cGame::mode. */
 struct PLAYER_STATUS
 {
-    int field_0x000;
-    int field_0x004;
+    u32 exp;                             /* 0x000 */
+    int countryFlag;                     /* 0x004: a bit for each country that he holds */
     int field_0x008;
     u8 field_0x00c[4];
     u8 level;                            /* 0x010 */
-    u8 field_0x011[2];
+    u8 battleNum[2];                     /* 0x011: rows of battle[] in use, for the two modes */
     u8 warNum[2];                        /* 0x013: GUESS: how often the war was won; the enemies get stronger */
-    u8 field_0x015[0xD];
+    u8 field_0x015[6];
+    u8 weaponLevel[PL_WEAPON_MAX];       /* 0x01B: goes to cGame::weaponData */
+    u8 field_0x021;
     u8 stageRest;                        /* 0x022: GUESS: stages left to win; 1 = the last battle */
     u8 difficulty[2];                    /* 0x023 */
     u8 difficultyExtra[2];               /* 0x025 */
-    u8 field_0x027[7];
+    u8 endingNum;                        /* 0x027: GUESS: how often he won the whole war */
+    u8 field_0x028[6];
     u8 ryuha[RYUHA_USE_MAX];             /* 0x02E: RYUHA_NONE = empty */
     u8 wepNo;                            /* 0x030 */
     u8 wepLevel;                         /* 0x031 */
-    u8 field_0x032[6];
+    u8 item[PLUS_ITEM_MAX];              /* 0x032: 0xFF = none */
+    u8 field_0x035[3];
     GENERAL_STATUS general[GENERAL_MAX]; /* 0x038 */
     COUNTRY_STATUS country[COUNTRY_MAX]; /* 0x134 */
-    u8 field_0x1ac[0x60];
+    BATTLE_RECORD battle[BATTLE_MAX];    /* 0x1AC */
 };
 
 /* Everything that the memory card keeps. */
 struct GAME_SAVE_DATA
 {
     PLAYER_STATUS player[PLAYER_MAX];         /* 0x0000 */
-    u8 field_0x20c0[0x50];
+    u8 itemLevel[ITEM_MAX];                   /* 0x20C0 */
     int field_0x2110;
     u32 clearStage;                           /* 0x2114: a bit for each stage that was won */
     int field_0x2118;
@@ -320,7 +334,7 @@ public:
     int optionMode;                   /* 0x7140: goes to cOption */
     u8 difficulty[PLAYER_MAX];        /* 0x7144 */
     u8 difficultyExtra[PLAYER_MAX];   /* 0x7154 */
-    f32 field_0x7164;
+    f32 expBarW;                      /* 0x7164: how long the bar of the experience is in the menus */
     u8 field_0x7168[0x30];
     int field_0x7198;
     u8 field_0x719c;
