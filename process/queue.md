@@ -46,7 +46,7 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B13 | waits for the answer about assembly helpers | `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv` |
 | B14 | open | the 4 parked functions of cEvent (`evtMove` 97%, `setEvtMot`, `evtSet`, `evtDataLoadInit`; 3,232 bytes); `decomp-wall`, together with other parked ones |
 
-| B22 | at the end | parked: `update_EffectPos` (CockpitParts_Map, 276, 89.9%), `cPartsManager::PrepareTrans` (4,496 bytes, 94.6%, tried little), `SetOT` (1,372, 76%), `cInstanceParts::PrepareTrans` (612, 87.6%), `pkMtnALLOffsetToPhysicalAddress` (cMotion2), `get_ryuhaNo` (cGame), six of cPlMain (`setDamageEff`, `calcAttackPowerSub`, `set_plAtkWork`, `spDownCk` 94 to 96%, `setSpComboLight`, `eplAlgLoad`; 2,320 bytes), `dispBankLoadInfo__6cSndSE` (484 bytes, 84%), `LightLitSet__11cWorldLightUi` (48, 83%), `DBG_floor_tile_disp` (sub_floor, 788 bytes, 99%), `set_motion_frame__7cCameraUs` (cCamera, 552 bytes, 57.9%, 162 forms tried), `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck` (`process/leads/small_system.md`); `decomp-wall`, together with other parked ones |
+| B22 | at the end | parked: `execSave` (cMemoryCard, 288, 95.8%), `update_EffectPos` (CockpitParts_Map, 276, 89.9%), `cPartsManager::PrepareTrans` (4,496 bytes, 94.6%, tried little), `SetOT` (1,372, 76%), `cInstanceParts::PrepareTrans` (612, 87.6%), `pkMtnALLOffsetToPhysicalAddress` (cMotion2), `get_ryuhaNo` (cGame), six of cPlMain (`setDamageEff`, `calcAttackPowerSub`, `set_plAtkWork`, `spDownCk` 94 to 96%, `setSpComboLight`, `eplAlgLoad`; 2,320 bytes), `dispBankLoadInfo__6cSndSE` (484 bytes, 84%), `LightLitSet__11cWorldLightUi` (48, 83%), `DBG_floor_tile_disp` (sub_floor, 788 bytes, 99%), `set_motion_frame__7cCameraUs` (cCamera, 552 bytes, 57.9%, 162 forms tried), `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck` (`process/leads/small_system.md`); `decomp-wall`, together with other parked ones |
 
 What a part leaves behind: the header of each of its classes complete, with real names; its near-copies in other files (`tools/sisters.py`); three lines at most in `process/leads/<unit>.md`.
 ## Phase 3: everything that builds on the shared classes (open; begin when phase 2 has no open part, or a lane would stand still)
@@ -74,12 +74,13 @@ What a part leaves behind: the header of each of its classes complete, with real
 | P12 | cPl06 (12,400) |
 | P13 | cPl12, cPl14 (22,700) |
 | M1 (lane 3, `decomp-wall`: `ss_w_prog_type02` on, then cRoomResult) | cMissionAccomplishment (35 of 56 functions), cRoomResult (29 of 48); parked: `exit__22cMissionAccomplishment` (1,672 bytes, 96.9%) |
-| M4 (lane 1) | cMemoryCard (26,600) |
+| M6 (lane 1) | cGallery (25,200), then M7: cOption (10,900) |
 | M5 (lane 12, `decomp-wall`) | cPlayerSelect (24,300; 6,800 done), drafts in `process/parked/cPlayerSelect/`, `process/leads/menus.md` |
-| M2 | cStageSelect (38,700) · M3: cWeaponSelect (35,800) · M6: cGallery (25,200) · M7: cOption (10,900) |
+| M2 | cStageSelect (38,700) · M3: cWeaponSelect (35,800) |
 | G2 | sub_vram (16,100) |
 | G3 (lane 6) | dbLog, dbTest, cDebug, cDLLManager, cCaptureManager, cComboRewardCtrl, cComboRewardItemBox, Damage, cBlockRoot, _model |
 | G5 | cOba (3,300), cMdb (2,600), then what is still open in cVram, cMemory, libgs, scroll and other nearly finished files that no other row names (`python tools/progress.py --units`) |
+| G6 (when all menu screens are written) | `include/SSWk.h`: the unions with second names for cMemoryCard: probably this screen has its own type of the same name; give it one in its own header if the build allows |
 | G4 (small, at the end) | `include/TxtReader2.h`: the same leftover strings stand in cEmCtrl, main, dbModel, dbEff, TxtReader_x1 to x3; try the header there in place of own strings |
 
 At the very end: the forced places (`FAKE`) and the parked functions once more, `INCLUDE_DATA` out everywhere, one brace style over all files.
