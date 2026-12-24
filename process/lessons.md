@@ -5,8 +5,8 @@ in what other projects publish. Reference, not required reading.
 
 | what happened | what we do here |
 | --- | --- |
-| The second project stood still for 11.2 of 26 hours: limit 4.2 h, changes of chat and a network error 6.6 h. After the limit was over nobody pressed "continue" for 2 h 35 min | Playbook §6; a new chat only when a window is empty |
-| 10 to 16 lanes: the same 10 to 12% per hour. 18 lanes: a landing took 272 s in place of 74 to 99 | At most 12, by the usage window (playbook §3) |
+| The second project stood still for 11.2 of 26 hours: limit 4.2 h, changes of chat and a network error 6.6 h. After the limit was over nobody pressed "continue" for 2 h 35 min | Playbook §6; a new chat only when little is running |
+| 10 to 16 lanes: the same 10 to 12% per hour. 18 lanes: a landing took 272 s in place of 74 to 99 | At most 12 (playbook §3) |
 | 1% of the functions took 27% of all tokens, 10% took 58% | 8 tries, then a fresh agent; hard ones late; `lreg`, `gcse`, `permute` early |
 | The chance of a further try stays near 20% up to the eighth, then 13 to 15% | "Park after four" was too early |
 | Turns with more than 200,000 tokens of context: 43% of turns, half of the cost | Agents stop by context |

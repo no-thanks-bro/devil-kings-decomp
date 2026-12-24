@@ -67,7 +67,7 @@ flags and kinds as `enum`. All headers compile; 20 small functions of these clas
 ## Gate before the mass work
 
 F1 to F7 done, `tools/verify.sh --clean` says 81 of 81, one landing under 60 seconds, four lanes landed at the same time without trouble.
-Then `process/playbook.md` §3 and §4, in a fresh usage window if possible.
+Then `process/playbook.md` §3 and §4.
 
 ## Phase 1 and later
 

@@ -10,8 +10,7 @@ behind this file: `process/lessons.md`. Change it by replacing text, not by addi
 2. `docker info` answers? If not, start Docker Desktop and wait. No image
    `devilkings-decomp-toolchain`: `tools/dk.sh --build`. No `disc/`: `python tools/extract.py`.
    No `tools/compilers/`: `tools/get_compilers.sh` (a download; allowed? `STATE.md`).
-3. Ask the app to keep the PC awake while work runs, if it has a tool for that. Look at the usage
-   (`get_usage`): how full is the window of 5 hours, when does it reset.
+3. Ask the app to keep the PC awake while work runs, if it has a tool for that.
 4. `tools/lane.sh status`. A lane with changed files or commits ahead was cut off: its files are
    usually good. Launch its part again with "Your lane holds unfinished work: look at it first."
 5. New PC or fresh clone: `git config --local user.name / user.email` (public identity, noreply
@@ -35,22 +34,17 @@ foundation, studies and functions that stalled; always `model: "opus"`, in the b
 - No plan display per agent, no message to the user per agent: that was a third of the main session's cost.
 - Queue and state edits go in one commit about every hour: `tools/land.sh --main "<what>" process STATE.md`.
 
-## 3. How many lanes: by the usage window
+## 3. How many lanes: by the stage
 
-Measured: a window of 5 hours holds about 80 units (1 unit = 1 million input tokens' worth), a mass lane burns
-3 an hour. So 5 lanes last a whole window, 12 lanes 2.2 hours, 16 lanes 1.7. More than 12 lanes gave **no** more
-progress per hour, and landing took three times as long.
+More than 12 lanes gave **no** more progress per hour, and landing took three times as long. Usage is not a
+reason for fewer lanes and is not looked at; the user says when it runs short.
 
 | stage | lanes |
 | --- | --- |
 | foundation (phase 0) | 3 to 4 |
 | shared base (phase 1) | 3 to 4 |
-| mass work, fresh window | 10 to 12 |
-| mass work, window half used | 5 |
+| mass work | 10 to 12 |
 | the hard functions (begun while mass work runs) | 3 to 5 |
-
-`get_usage` about every 30 minutes. At 85% launch nothing large any more, let the lanes land. Start mass work
-in a fresh window. These figures come from one project: measure again after the first window and correct them here.
 
 ## 4. Choosing work
 
@@ -78,7 +72,7 @@ better one. Then the same with effort low for stamped copies.
 4. Measure: `python tools/agent_cost.py <folder with this chat's agent transcripts>`. Units per KB (last time 0.11 to 0.19
    in the main program, 0.04 to 0.08 in modules). Change one thing if it got worse. Ask the last lanes which tool they missed.
 5. Prune: `process/idioms.md` (merge duplicates), `STATE.md` under 150 lines. Refill the queue, land, report to the user.
-6. A new chat when this one's context nears 200,000 tokens and the usage window is nearly empty anyway, not before.
+6. A new chat when this one's context nears 200,000 tokens, at a moment when little is running, not before.
 
 ## 6. Nothing stands still
 

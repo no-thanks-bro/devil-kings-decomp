@@ -24,9 +24,10 @@ this folder: at the end the user wants the image, `disc/`, `asm/` and `build/` i
 
 ## 2. Speed
 
-- The user wants this **as fast as possible** and has much usage **until 3 January 2027**.
-  The usage limit is what ends a stretch of work, not the number of agents: plan by
-  `process/playbook.md` §3. After that date: 3 lanes unless the user says otherwise.
+- The user wants this **as fast as possible until 3 January 2027**. After that date: 3 lanes unless
+  the user says otherwise.
+- **Do not watch, plan by or report the usage** (the user, 24 December 2026): the user says when it
+  runs short. The number of lanes follows the stage of the work: `process/playbook.md` §3.
 - **Nothing may stand still.** Standstill was the largest loss last time (11 of 26 hours): after
   a usage limit or a lost connection go on by yourself (`process/playbook.md` §6).
 - Speed never comes from a weaker check. A function counts only when it is compiled from
