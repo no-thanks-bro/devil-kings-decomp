@@ -1,35 +1,56 @@
+#include "cObj.h"
 #include "cPl.h"
+#include "cScrSet.h"
 #include "AtariCtrl.h"
+#include "cEmCtrl.h"
+#include "TxtReader2.h"
+#include "sub_mori.h"
+#include "caplib.h"
+#include "cCamera.h"
 #include "cCloth.h"
+#include "cCockpit.h"
 #include "cComboRewardCtrl.h"
 #include "cEffSys.h"
 #include "cEm35.h"
-#include "cEmCtrl.h"
+#include "cEmGroupInfo.h"
 #include "cGame.h"
+#include "cMemory.h"
 #include "cPlCtrl.h"
+#include "cPlMain.h"
 #include "cPlWep.h"
 #include "cRoom.h"
 #include "cSndSE.h"
 #include "cTobiCtrl.h"
-#include "caplib.h"
+#include "cVoice.h"
 #include "em_sub.h"
 #include "global.h"
-#include "include_asm.h"
+#include "hdd.h"
 #include "main.h"
+#include "pad.h"
 #include "sub_draw.h"
+
+#define SOURCE_FILE "D:/muhon/prog/cPl.cpp"
 
 /* The effects */
 enum
 {
+    EFF_LAND = 0x6,
+    EFF_LAND_2 = 0x32, /* on each kind of ground (floorFlag), and in two sceneries */
     EFF_GUARD = 0x43,
     EFF_GUARD_HAJIKI = 0x46,
     EFF_KABE = 0x5B,
     EFF_STEP_WATER = 0xA7,
+    EFF_LAND_WATER = 0xA8,
+    EFF_LAND_4 = 0xAD,
     EFF_H_ATTACK_JUMP = 0xBE,
+    EFF_LAND_20 = 0x100,
+    EFF_LAND_200 = 0x103,
+    EFF_LAND_SCR12 = 0x116,
     EFF_ATK_HAJIKARE = 0x178,
     EFF_FEVER_2 = 0x19C,
     EFF_KAKKU_LAND_9 = 0x224,
     EFF_UMA_L_ATTACK_7 = 0x237,
+    EFF_LAND_SCR1 = 0x2C4,
     EFF_PIYO = 0x367,
     EFF_TAME_16 = 0x37D,
     EFF_TAME = 0x41F,
@@ -42,12 +63,18 @@ enum
     ATARI_GROUND = 0x100000 /* for cAtariData: only what the player can stand on */
 };
 
-/* Bits of _Motion::seqFlag */
-enum
-{
-    SEQ_CANCEL = 0x3000,       /* GUESS: from here on the next act can begin (two bits) */
-    SEQ_CLOTH_RESET = 0x80000, /* the cloth begins anew */
-    SEQ_EFF = 0x1000000        /* the moment for an effect or a sound of the motion */
+/* The size of each character, and how far it stays away from walls and from others */
+static const f32 scale_tbl[] = {
+    1.0f, 1.0f, 1.0f, 1.05f, 0.95f, 1.2f, 0.95f, 0.89f, 0.89f, 0.98f, 1.05f,
+    1.14f, 1.0f, 1.65f, 0.92f, 0.95f, 1.0f, 0.95f, 0.93f, 1.05f, 1.0f, 1.14f
+};
+static const f32 kabe_r_tbl[] = {
+    12.0f, 12.0f, 12.0f, 12.0f, 12.0f, 11.0f, 12.0f, 12.0f, 12.0f, 12.0f, 12.0f,
+    12.0f, 12.0f, 10.0f, 12.0f, 12.0f, 12.0f, 12.0f, 12.0f, 12.0f, 12.0f, 12.0f
+};
+static const f32 atari_r_tbl[] = {
+    2.0f, 2.0f, 2.0f, 2.2f, 1.7f, 2.1f, 2.0f, 1.8000001f, 2.0f, 2.0f, 2.1f,
+    4.0f, 2.1f, 2.3999999f, 1.8000001f, 1.8000001f, 2.0f, 2.0f, 2.2f, 2.1f, 2.2f, 4.0f
 };
 
 /* Positive for a motion that is played backwards too. */
@@ -118,7 +145,7 @@ void cPl::set_Pl_init()
     for (u16 i = 0; i < RYUHA_MAX; i++)
         ryuhaNo[i] = Game.get_ryuhaNo(i);
     ryuhaNum = 2;
-    field_0xcb2 = 0;
+    ryuhaTime = 0;
 }
 
 void cPl::set_EmPl_init()
@@ -132,7 +159,7 @@ void cPl::set_EmPl_init()
     ryuhaNo[0] = EmPlRyuhaSelTbl[get_PlKind()][0];
     ryuhaNo[1] = EmPlRyuhaSelTbl[get_PlKind()][1];
     ryuhaNum = 2;
-    field_0xcb2 = 0;
+    ryuhaTime = 0;
     atkTblNo = 0;
     emplActWait = 0;
     atkHitBit = 0;
@@ -144,18 +171,6 @@ void cPl::set_EmPl_init()
 
 void cPl::commonInitialize()
 {
-    static const f32 scaleTbl[] = {
-        1.0f, 1.0f, 1.0f, 1.05f, 0.95f, 1.2f, 0.95f, 0.89f, 0.89f, 0.98f, 1.05f,
-        1.14f, 1.0f, 1.65f, 0.92f, 0.95f, 1.0f, 0.95f, 0.93f, 1.05f, 1.0f, 1.14f
-    };
-    static const f32 kabeTbl[] = {
-        12.0f, 12.0f, 12.0f, 12.0f, 12.0f, 11.0f, 12.0f, 12.0f, 12.0f, 12.0f, 12.0f,
-        12.0f, 12.0f, 10.0f, 12.0f, 12.0f, 12.0f, 12.0f, 12.0f, 12.0f, 12.0f, 12.0f
-    };
-    static const f32 atariTbl[] = {
-        2.0f, 2.0f, 2.0f, 2.2f, 1.7f, 2.1f, 2.0f, 1.8000001f, 2.0f, 2.0f, 2.1f,
-        4.0f, 2.1f, 2.3999999f, 1.8000001f, 1.8000001f, 2.0f, 2.0f, 2.2f, 2.1f, 2.2f, 4.0f
-    };
     VEC startPos;
     VEC startAng;
 
@@ -199,7 +214,7 @@ void cPl::commonInitialize()
     plStatusOld = 0;
     SpStat_data_clear();
     tobiNo = TOBI_NONE;
-    criticalRate = field_0x16e4 + 5;
+    criticalRate = criticalAdd + 5;
     int plId = get_PlId();
     if (plId == 21) {
         effect_sys.loadEmiData(0xFD9);
@@ -209,9 +224,9 @@ void cPl::commonInitialize()
     f32 scaleAdd = 0.0f;
     if (check_EmPl() && !(emflg & EMFLG_FRIEND))
         scaleAdd += 0.15f;
-    f32 rate = scaleTbl[plId] + scaleAdd;
-    kabe_r = kabeTbl[plId] * rate;
-    atari_r = atariTbl[plId] * rate;
+    f32 rate = scale_tbl[plId] + scaleAdd;
+    kabe_r = kabe_r_tbl[plId] * rate;
+    atari_r = atari_r_tbl[plId] * rate;
     cParts::scale[0] = rate;
     cParts::scale[1] = rate;
     cParts::scale[2] = rate;
@@ -491,7 +506,7 @@ void cPl::Main()
     u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
     if (clothInfoTbl) {
         for (int i = 0; i < clothNum; i++) {
-            if (!(seq & SEQ_CLOTH_RESET))
+            if (!(seq & PL_SEQ_CLOTH_RESET))
                 PenClothMove3(this, &clothInfoTbl[i], i);
             else
                 PenClothReset(this, &clothInfoTbl[i]);
@@ -566,8 +581,8 @@ void cPl::plDataProc()
     if (!check_EmPl()) {
         preEmDieCounter = emDieCounter;
         emDieCounter += addEmDieCounter;
-        if (emDieCounter > 99999)
-            emDieCounter = 99999;
+        if (emDieCounter > COMBO_MAX)
+            emDieCounter = COMBO_MAX;
         addEmDieCounter = 0;
         if (preEmDieCounter < 1000 && emDieCounter >= 1000)
             ComboRewardCtrl.rareLv = 1;
@@ -835,11 +850,11 @@ void cPl::sub_move()
             padTrg |= PL_PAD_JUMP;
             padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
         }
-        if (padBit & 0x4)
+        if (padBit & PL_PAD_BIT_L1)
             padOn |= PL_PAD_GUARD;
         if (padBitTrg & 0x80) {
             if (!(plFlag & PLFLG_AIR)) {
-                if (padBit & 0x8) {
+                if (padBit & PL_PAD_BIT_R1) {
                     padTrg |= PL_PAD_RYUHA0;
                 } else if (rno1 == PL_RNO1_L_ATTACK || rno1 == PL_RNO1_L2_ATTACK) {
                     if (!(padTrg & (PL_PAD_RYUHA0 | PL_PAD_RYUHA1 | PL_PAD_JUMP | PL_PAD_SP_COMBO)))
@@ -853,7 +868,7 @@ void cPl::sub_move()
         }
         if (padBitTrg & 0x10) {
             if (!(plFlag & PLFLG_AIR)) {
-                if (padBit & 0x8) {
+                if (padBit & PL_PAD_BIT_R1) {
                     padTrg |= PL_PAD_RYUHA1;
                 } else if (rno1 == PL_RNO1_L_ATTACK || rno1 == PL_RNO1_L2_ATTACK) {
                     if (!(padTrg & (PL_PAD_RYUHA0 | PL_PAD_RYUHA1 | PL_PAD_JUMP | PL_PAD_SP_COMBO)))
@@ -949,7 +964,7 @@ void cPl::r1_guardLoop()
             case 11:
             case 28:
             case 29:
-                m->setMotion(motionPtr, PLMOT_GUARD, NULL, 0, sequencePtr, PLMOT_GUARD, 0.0f, 10.0f,
+                m->setMotion(motionPtr, PL_MOT_GUARD, NULL, 0, sequencePtr, PL_MOT_GUARD, 0.0f, 10.0f,
                                  _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
                 timer = -1;
                 break;
@@ -962,7 +977,7 @@ void cPl::r1_guardLoop()
         } else {
             if (plId == 2)
                 timer = 3;
-            motion.setMotion(motionPtr, PLMOT_GUARD, NULL, 0, sequencePtr, PLMOT_GUARD, 0.0f, 10.0f,
+            motion.setMotion(motionPtr, PL_MOT_GUARD, NULL, 0, sequencePtr, PL_MOT_GUARD, 0.0f, 10.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         }
         resetWepMove();
@@ -976,7 +991,7 @@ void cPl::r1_guardLoop()
                 if (!motStopTimer)
                     timer++;
             } else if (timer > 0) {
-                motion.setMotion(motionPtr, PLMOT_GUARD, NULL, 0, sequencePtr, PLMOT_GUARD, 0.0f, 10.0f,
+                motion.setMotion(motionPtr, PL_MOT_GUARD, NULL, 0, sequencePtr, PL_MOT_GUARD, 0.0f, 10.0f,
                                  _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
                 timer = -1;
             }
@@ -1010,7 +1025,7 @@ void cPl::r1_guarding()
     switch (rno2) {
     case 0:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_GUARDING, NULL, 0, sequencePtr, PLMOT_GUARDING, 0.0f, 10.0f,
+        motion.setMotion(motionPtr, PL_MOT_GUARDING, NULL, 0, sequencePtr, PL_MOT_GUARDING, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         resetWepMove();
         resetAttackStep();
@@ -1052,7 +1067,7 @@ void cPl::r1_guard_hajiki()
     switch (rno2) {
     case 0: {
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_GUARD_HAJIKI, NULL, 0, sequencePtr, PLMOT_GUARD_HAJIKI, 0.0f, 10.0f,
+        motion.setMotion(motionPtr, PL_MOT_GUARD_HAJIKI, NULL, 0, sequencePtr, PL_MOT_GUARD_HAJIKI, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         resetWepMove();
         resetAttackStep();
@@ -1076,7 +1091,7 @@ void cPl::r1_guard_hajiki()
         break;
     case 2:
         setAttackType(CPL_ATK_TYPE_L2);
-        motion.setMotion(motionPtr, PLMOT_L2_ATTACK, NULL, 0, sequencePtr, PLMOT_L2_ATTACK, 0.0f, 30.0f,
+        motion.setMotion(motionPtr, PL_MOT_L_ATTACK, NULL, 0, sequencePtr, PL_MOT_L_ATTACK, 0.0f, 30.0f,
                          _Motion::FLAG_ROOT_MOVE);
         resetWepMove();
         attackStep = 1;
@@ -1099,7 +1114,7 @@ void cPl::r1_atk_hajikare()
     switch (rno2) {
     case 0:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_ATK_HAJIKARE, NULL, 0, sequencePtr, PLMOT_ATK_HAJIKARE, 0.0f, 75.0f,
+        motion.setMotion(motionPtr, PL_MOT_ATK_HAJIKARE, NULL, 0, sequencePtr, PL_MOT_ATK_HAJIKARE, 0.0f, 75.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         resetWepMove();
         resetAttackStep();
@@ -1128,8 +1143,8 @@ void cPl::r1_atk_hajikare()
             timer++;
             if (timer % 3 == 0) {
                 VEC effPos;
-                f32 (*mat)[4] = getPartsPtr(jntNo[2])->getWMat2();
-                if (floorFlag & 0x10) {
+                f32 (*mat)[4] = getPartsPtr(jntNo[CPL_JNT_TBL_FOOT_L])->getWMat2();
+                if (floorFlag & FLOOR_WATER) {
                     f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                     effPos[0] = mat[3][0];
                     effPos[1] = y;
@@ -1140,8 +1155,8 @@ void cPl::r1_atk_hajikare()
                     if (no != cEFF_SYSTEM::EFF_NONE)
                         effect_sys.emi_set(no, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 }
-                mat = getPartsPtr(jntNo[3])->getWMat2();
-                if (floorFlag & 0x10) {
+                mat = getPartsPtr(jntNo[CPL_JNT_TBL_FOOT_R])->getWMat2();
+                if (floorFlag & FLOOR_WATER) {
                     f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                     effPos[0] = mat[3][0];
                     effPos[1] = y;
@@ -1180,7 +1195,7 @@ void cPl::r1_atk_hajikare()
 
 void cPl::r1_lDamage()
 {
-    int no = PLMOT_DM_14;
+    int no = PL_MOT_DM_14;
     switch (rno2) {
     case 0:
         resetWepMove();
@@ -1197,27 +1212,27 @@ void cPl::r1_lDamage()
                 break;
             case 1:
                 if (GameRnd() & 1) {
-                    no = PLMOT_DM_12;
+                    no = PL_MOT_DM_12;
                     seNo = (GameRnd() & 3) + 0x34;
                 } else {
-                    no = PLMOT_DM_12;
+                    no = PL_MOT_DM_12;
                     seNo = (GameRnd() & 1) + 0x38;
                 }
                 plSeReq3D(PL_SE_BANK_PL, seNo, pos);
                 break;
             case 2:
                 if (GameRnd() & 1) {
-                    no = PLMOT_DM_13;
+                    no = PL_MOT_DM_13;
                     seNo = (GameRnd() & 3) + 0x34;
                 } else {
-                    no = PLMOT_DM_13;
+                    no = PL_MOT_DM_13;
                     seNo = (GameRnd() & 1) + 0x38;
                 }
                 plSeReq3D(PL_SE_BANK_PL, seNo, pos);
                 break;
             }
         } else {
-            no = GameRnd() % 1 + PLMOT_DM_BACK;
+            no = GameRnd() % 1 + PL_MOT_DM_BACK;
         }
         motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
@@ -1256,7 +1271,7 @@ void cPl::r1_lDamage()
             dmComboAdd = 0;
         }
         plStatus |= PL_STATUS_DM;
-        if (motion.motion[MOTION_HALF_0].motionNo == PLMOT_DM_BACK)
+        if (motion.motion[MOTION_HALF_0].motionNo == PL_MOT_DM_BACK)
             dmStatus |= PL_DMST_L_BACK;
         else
             dmStatus |= PL_DMST_L;
@@ -1285,7 +1300,7 @@ void cPl::r1_Hikiyose()
     switch (rno2) {
     case 0:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_HIKIYOSE, NULL, 0, sequencePtr, PLMOT_HIKIYOSE, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_HIKIYOSE, NULL, 0, sequencePtr, PL_MOT_HIKIYOSE, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         plPadInputClear();
@@ -1331,7 +1346,7 @@ void cPl::r1_Hikiyose()
         }
         break;
     case 2:
-        motion.setMotion(motionPtr, PLMOT_HIKIYOSE_LOOP, NULL, 0, sequencePtr, PLMOT_HIKIYOSE_LOOP, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_HIKIYOSE_LOOP, NULL, 0, sequencePtr, PL_MOT_HIKIYOSE_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         timer2 = 0;
         rno2++;
@@ -1364,7 +1379,7 @@ void cPl::r1_flyDamage()
         plStatus |= PL_STATUS_JUMP_U;
         plFlag |= PLFLG_AIR;
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_FLY, NULL, 0, sequencePtr, PLMOT_FLY, 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_FLY, NULL, 0, sequencePtr, PL_MOT_FLY, 0.0f, 0.0f, 0);
         resetAttackStep();
         plPadInputClear();
         if (plStatusOld & PL_STATUS_08)
@@ -1400,7 +1415,7 @@ void cPl::r1_flyBoundDamage()
     switch (rno2) {
     case 0:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_FLY_BOUND, NULL, 0, sequencePtr, PLMOT_FLY_BOUND, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_FLY_BOUND, NULL, 0, sequencePtr, PL_MOT_FLY_BOUND, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
         resetAttackStep();
         plPadInputClear();
@@ -1427,10 +1442,10 @@ void cPl::r1_huttobiDamage()
         if (GameRnd() & 1)
             timer = 1;
         if (timer == 1) {
-            motion.setMotion(motionPtr, PLMOT_HUTTOBI_B, NULL, 0, sequencePtr, PLMOT_HUTTOBI_B, 0.0f, 0.0f,
+            motion.setMotion(motionPtr, PL_MOT_HUTTOBI_B, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_B, 0.0f, 0.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         } else {
-            motion.setMotion(motionPtr, PLMOT_HUTTOBI, NULL, 0, sequencePtr, PLMOT_HUTTOBI, 0.0f, 0.0f,
+            motion.setMotion(motionPtr, PL_MOT_HUTTOBI, NULL, 0, sequencePtr, PL_MOT_HUTTOBI, 0.0f, 0.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         }
         resetAttackStep();
@@ -1454,10 +1469,10 @@ void cPl::r1_huttobiDamage()
         break;
     case 2:
         if (timer == 1) {
-            motion.setMotion(motionPtr, PLMOT_HUTTOBI_LOOP, NULL, 0, sequencePtr, PLMOT_HUTTOBI_LOOP, 0.0f, 20.0f,
+            motion.setMotion(motionPtr, PL_MOT_HUTTOBI_LOOP, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_LOOP, 0.0f, 20.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         } else {
-            motion.setMotion(motionPtr, PLMOT_HUTTOBI_B_LOOP, NULL, 0, sequencePtr, PLMOT_HUTTOBI_B_LOOP, 0.0f, 0.0f,
+            motion.setMotion(motionPtr, PL_MOT_HUTTOBI_B_LOOP, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_B_LOOP, 0.0f, 0.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         }
         timer2 = 0;
@@ -1486,10 +1501,10 @@ void cPl::r1_huttobiDamage()
         break;
     case 4:
         if (timer == 1) {
-            motion.setMotion(motionPtr, PLMOT_HUTTOBI_LAND, NULL, 0, sequencePtr, PLMOT_HUTTOBI_LAND, 0.0f, 0.0f,
+            motion.setMotion(motionPtr, PL_MOT_HUTTOBI_LAND, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_LAND, 0.0f, 0.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         } else {
-            motion.setMotion(motionPtr, PLMOT_HUTTOBI_B_LAND, NULL, 0, sequencePtr, PLMOT_HUTTOBI_B_LAND, 0.0f, 0.0f,
+            motion.setMotion(motionPtr, PL_MOT_HUTTOBI_B_LAND, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_B_LAND, 0.0f, 0.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         }
         rno2++;
@@ -1509,7 +1524,7 @@ void cPl::r1_huttobiDamage()
         break;
     case 6:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_BOUND, NULL, 0, sequencePtr, PLMOT_BOUND, 0.0f, 10.0f,
+        motion.setMotion(motionPtr, PL_MOT_BOUND, NULL, 0, sequencePtr, PL_MOT_BOUND, 0.0f, 10.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         rno2++;
     case 7:
@@ -1521,7 +1536,7 @@ void cPl::r1_huttobiDamage()
         }
         dmMove[2] *= 0.98f;
         if (Game.get_pRoom()->get_gameFrameCnt() % 3 == 0) {
-            cParts *parts = getPartsPtr(jntNo[4]);
+            cParts *parts = getPartsPtr(jntNo[CPL_JNT_TBL_ROOT]);
             u32 no = effect_sys.plLefEffCall(0, floorFlag);
             if (no != cEFF_SYSTEM::EFF_NONE)
                 effect_sys.emi_set(no, parts->getWMat2()[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -1540,7 +1555,7 @@ void cPl::r1_DownDamage()
     switch (rno2) {
     case 0:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_DOWN, NULL, 0, sequencePtr, PLMOT_DOWN, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_DOWN, NULL, 0, sequencePtr, PL_MOT_DOWN, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         plPadInputClear();
@@ -1619,7 +1634,7 @@ void cPl::r1_UtuDownDamage()
     switch (rno2) {
     case 0:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_UTU_DOWN, NULL, 0, sequencePtr, PLMOT_UTU_DOWN, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_UTU_DOWN, NULL, 0, sequencePtr, PL_MOT_UTU_DOWN, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         plPadInputClear();
@@ -1642,7 +1657,7 @@ void cPl::r1_AoDownDamage()
     switch (rno2) {
     case 0:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_AO_DOWN, NULL, 0, sequencePtr, PLMOT_AO_DOWN, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_AO_DOWN, NULL, 0, sequencePtr, PL_MOT_AO_DOWN, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         plPadInputClear();
@@ -1666,7 +1681,7 @@ void cPl::r1_utu_okiDamage()
     switch (rno2) {
     case 0:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_UTU_OKI, NULL, 0, sequencePtr, PLMOT_UTU_OKI, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_UTU_OKI, NULL, 0, sequencePtr, PL_MOT_UTU_OKI, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         plPadInputClear();
@@ -1692,7 +1707,7 @@ void cPl::r1_bound_Damage()
     switch (rno2) {
     case 0: {
         resetWepMove();
-        int no = PLMOT_BOUND;
+        int no = PL_MOT_BOUND;
         motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
@@ -1733,7 +1748,7 @@ void cPl::r1_ao_okiDamage()
     switch (rno2) {
     case 0:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_AO_OKI, NULL, 0, sequencePtr, PLMOT_AO_OKI, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_AO_OKI, NULL, 0, sequencePtr, PL_MOT_AO_OKI, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         plPadInputClear();
@@ -1758,7 +1773,7 @@ void cPl::r1_piyo_Damage()
     switch (rno2) {
     case 0:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_PIYO, NULL, 0, sequencePtr, PLMOT_PIYO, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_PIYO, NULL, 0, sequencePtr, PL_MOT_PIYO, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         plPadInputClear();
@@ -1784,11 +1799,11 @@ void cPl::r1_piyo_Damage()
             m->moveMotion();
         if (timer <= 0) {
             rno2++;
-            m->setMotion(motionPtr, PLMOT_PIYO_END, NULL, 0, sequencePtr, PLMOT_PIYO_END, 0.0f, 10.0f,
+            m->setMotion(motionPtr, PL_MOT_PIYO_END, NULL, 0, sequencePtr, PL_MOT_PIYO_END, 0.0f, 10.0f,
                              _Motion::FLAG_ROOT_MOVE);
         }
         if (timer & 1)
-            effect_sys.emi_set(EFF_PIYO, NULL, NULL, partsMat(getPartsPtr(jntNo[11])), this, 0,
+            effect_sys.emi_set(EFF_PIYO, NULL, NULL, partsMat(getPartsPtr(jntNo[CPL_JNT_TBL_CHEST])), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         break;
     }
@@ -1833,7 +1848,7 @@ void cPl::r1_kabe_dwon_Damage()
     switch (rno2) {
     case 0:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_DOWN, NULL, 0, sequencePtr, PLMOT_DOWN, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_DOWN, NULL, 0, sequencePtr, PL_MOT_DOWN, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         plPadInputClear();
@@ -1869,7 +1884,7 @@ void cPl::r1_Die()
 {
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, PLMOT_DIE, NULL, 0, sequencePtr, PLMOT_DIE, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        motion.setMotion(motionPtr, PL_MOT_DIE, NULL, 0, sequencePtr, PL_MOT_DIE, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         plPadInputClear();
         if (plStatusOld & PL_STATUS_08)
@@ -1903,7 +1918,7 @@ void cPl::r1_fly_Die()
         plFlag |= PLFLG_AIR;
         plStatus |= PL_STATUS_JUMP_U;
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_FLY, NULL, 0, sequencePtr, PLMOT_FLY, 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_FLY, NULL, 0, sequencePtr, PL_MOT_FLY, 0.0f, 0.0f, 0);
         resetAttackStep();
         plPadInputClear();
         if (plStatusOld & PL_STATUS_08)
@@ -1926,7 +1941,7 @@ void cPl::r1_fly_Die()
     case 2:
         rno2++;
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_BOUND, NULL, 0, sequencePtr, PLMOT_BOUND, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_BOUND, NULL, 0, sequencePtr, PL_MOT_BOUND, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
     case 3:
         plStatus |= PL_STATUS_DM;
@@ -1939,7 +1954,7 @@ void cPl::r1_fly_Die()
     case 4:
         rno2++;
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_AO_DOWN, NULL, 0, sequencePtr, PLMOT_AO_DOWN, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_AO_DOWN, NULL, 0, sequencePtr, PL_MOT_AO_DOWN, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
     case 5:
         if (!motStopTimer) {
@@ -2067,7 +2082,7 @@ void cPl::r1_jumpD()
             r1_jumpLand();
         } else if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                if (motion.motion[MOTION_HALF_0].motionNo != PLMOT_JUMP_D)
+                if (motion.motion[MOTION_HALF_0].motionNo != PL_MOT_JUMP_D)
                     rno2 = 2;
             }
             switch (getPlPadStat(NULL)) {
@@ -2130,7 +2145,7 @@ void cPl::r1_jumpLand()
 
 int cPl::getPl_Keyck_kaihi()
 {
-    int no = PLMOT_KAIHI_M;
+    int no = PL_MOT_KAIHI_M;
     f32 stick = 0.0f;
     if (!check_EmPl()) {
         if (padBitOld & PL_PAD_BIT_MOVE) {
@@ -2138,24 +2153,24 @@ int cPl::getPl_Keyck_kaihi()
             stick = Adjust_theta(Adjust_theta(stickAngle) - angY);
         }
         if (stick >= -PI / 4.0f && stick <= PI / 4.0f)
-            no = PLMOT_KAIHI_M;
+            no = PL_MOT_KAIHI_M;
         else if (stick >= PI / 4.0f && stick <= PI * 3.0f / 4.0f)
-            no = PLMOT_KAIHI_L;
+            no = PL_MOT_KAIHI_L;
         else if (stick >= -PI * 3.0f / 4.0f && stick <= -PI / 4.0f)
-            no = PLMOT_KAIHI_R;
+            no = PL_MOT_KAIHI_R;
         else if ((stick >= -PI && stick <= -PI * 3.0f / 4.0f) || (stick >= PI * 3.0f / 4.0f && stick <= PI))
-            no = PLMOT_KAIHI_B;
+            no = PL_MOT_KAIHI_B;
         return no;
     } else {
-        no = PLMOT_KAIHI_B;
+        no = PL_MOT_KAIHI_B;
         if (kaihiDir & PL_KAIHI_L)
-            no = PLMOT_KAIHI_L;
+            no = PL_MOT_KAIHI_L;
         if (kaihiDir & PL_KAIHI_R)
-            no = PLMOT_KAIHI_R;
+            no = PL_MOT_KAIHI_R;
         if (kaihiDir & PL_KAIHI_M)
-            no = PLMOT_KAIHI_M;
+            no = PL_MOT_KAIHI_M;
         if (kaihiDir & PL_KAIHI_B)
-            no = PLMOT_KAIHI_B;
+            no = PL_MOT_KAIHI_B;
         return no;
     }
 }
@@ -2177,7 +2192,7 @@ void cPl::r1_kaihi()
         resetAttackStep();
         plPadInputClear();
         if (get_PlId() != 21)
-            plSeReq3D(PL_SE_BANK_PL, no == PLMOT_KAIHI_M ? 0x22 : 0x23, pos);
+            plSeReq3D(PL_SE_BANK_PL, no == PL_MOT_KAIHI_M ? 0x22 : 0x23, pos);
         timer = 0;
         rno2++;
         if (check_EmPl())
@@ -2191,15 +2206,15 @@ void cPl::r1_kaihi()
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
             checkPadChangeAction(&seq);
             if (get_PlId() != 21) {
-                if (seq & SEQ_EFF)
+                if (seq & PL_SEQ_EFF)
                     plSeReq3D(PL_SE_BANK_PLCOM, 1, pos);
             } else {
                 switch (motion.motion[MOTION_HALF_0].motionNo) {
-                case PLMOT_KAIHI_M:
+                case PL_MOT_KAIHI_M:
                     if (motFramePassCheck(10.0f))
                         SndSE.seReq3D(plEmBankNo, 0xF, pos, 0, 0, 0, 0);
                     break;
-                case PLMOT_KAIHI_B:
+                case PL_MOT_KAIHI_B:
                     if (motFramePassCheck(11.0f))
                         SndSE.seReq3D(plEmBankNo, 0xF, pos, 0, 0, 0, 0);
                     break;
@@ -2221,7 +2236,7 @@ void cPl::r1_down_kaihi()
     switch (rno2) {
     case 0:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_DOWN_KAIHI, NULL, 0, sequencePtr, PLMOT_DOWN_KAIHI, 0.0f, 5.0f,
+        motion.setMotion(motionPtr, PL_MOT_DOWN_KAIHI, NULL, 0, sequencePtr, PL_MOT_DOWN_KAIHI, 0.0f, 5.0f,
                          _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         plPadInputClear();
@@ -2261,7 +2276,7 @@ void cPl::r1_Tame()
     switch (rno2) {
     case 0:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_TAME, NULL, 0, sequencePtr, PLMOT_TAME, 0.0f, 10.0f, _Motion::FLAG_LOOP);
+        motion.setMotion(motionPtr, PL_MOT_TAME, NULL, 0, sequencePtr, PL_MOT_TAME, 0.0f, 10.0f, _Motion::FLAG_LOOP);
         resetWepMove();
         resetAttackStep();
         rno2 = 1;
@@ -2302,7 +2317,7 @@ void cPl::r1_hAttackJump()
 {
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, PLMOT_H_ATTACK_JUMP, NULL, 0, sequencePtr, PLMOT_H_ATTACK_JUMP, 0.0f, 10.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP, 0.0f, 10.0f, 0);
         resetWepMove();
         setAttackType(CPL_ATK_TYPE_JUMP_H);
         attackStep++;
@@ -2316,7 +2331,7 @@ void cPl::r1_hAttackJump()
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 rno2++;
-                motion.setMotion(motionPtr, PLMOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PLMOT_H_ATTACK_JUMP_LOOP,
+                motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP,
                                  0.0f, 0.0f, _Motion::FLAG_LOOP);
                 plSeReq3D(PL_SE_BANK_PL, 2, pos);
             }
@@ -2331,8 +2346,8 @@ void cPl::r1_hAttackJump()
         if (plFlag & PLFLG_GROUND) {
             rno2++;
             plFlag &= ~PLFLG_AIR;
-            motion.setMotion(motionPtr, PLMOT_H_ATTACK_JUMP_LAND, NULL, 0, sequencePtr, PLMOT_H_ATTACK_JUMP_LAND, 0.0f,
-                             0.0f, _Motion::FLAG_ROOT_MOVE);
+            motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LAND, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LAND,
+                             0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_L);
         break;
@@ -2347,10 +2362,10 @@ void cPl::r1_hAttackJump()
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_L);
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
-        if (seq & SEQ_EFF)
+        if (seq & PL_SEQ_EFF)
             effect_sys.emi_set(EFF_H_ATTACK_JUMP, NULL, NULL, partsMat(plWep[0]->getPartsPtr(0)), plWep[0], 0,
                                cEFF_SYSTEM::EFF_KIND_99, 0, 0);
-        if (seq & SEQ_CANCEL)
+        if (seq & (PL_SEQ_CANCEL_NORM | PL_SEQ_CANCEL_ATK))
             resetAttackStep();
         checkPadChangeAction(&seq);
         break;
@@ -2373,7 +2388,7 @@ void cPl::r1_Kakku()
         plPadInputClear();
         if (plStatusOld & PL_STATUS_KAKKU) {
             rno2 = 2;
-            motion.setMotion(motionPtr, PLMOT_KAKKU, NULL, 0, sequencePtr, PLMOT_KAKKU, 0.0f, 10.0f,
+            motion.setMotion(motionPtr, PL_MOT_KAKKU, NULL, 0, sequencePtr, PL_MOT_KAKKU, 0.0f, 10.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         } else {
             VEC start;
@@ -2394,7 +2409,7 @@ void cPl::r1_Kakku()
             speedY = 0.0f;
             gravity = 0.0f;
             dmMove[3] = dmMove[2] - pos[1];
-            motion.setMotion(motionPtr, PLMOT_KAKKU_U, NULL, 0, sequencePtr, PLMOT_KAKKU_U, 0.0f, 10.0f, 0);
+            motion.setMotion(motionPtr, PL_MOT_KAKKU_U, NULL, 0, sequencePtr, PL_MOT_KAKKU_U, 0.0f, 10.0f, 0);
         }
         copyVec(airMove, unitVec);
         break;
@@ -2410,7 +2425,7 @@ void cPl::r1_Kakku()
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 rno2++;
-                motion.setMotion(motionPtr, PLMOT_KAKKU, NULL, 0, sequencePtr, PLMOT_KAKKU, 0.0f, 10.0f,
+                motion.setMotion(motionPtr, PL_MOT_KAKKU, NULL, 0, sequencePtr, PL_MOT_KAKKU, 0.0f, 10.0f,
                                  _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
                 plPadInputClear();
                 gravity = 0.0f;
@@ -2458,7 +2473,7 @@ void cPl::r1_KakkuLand()
     switch (rno2) {
     case 0:
         resetWepMove();
-        motion.setMotion(motionPtr, PLMOT_KAKKU_LAND, NULL, 0, sequencePtr, PLMOT_KAKKU_LAND, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_KAKKU_LAND, NULL, 0, sequencePtr, PL_MOT_KAKKU_LAND, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         plPadInputClear();
@@ -2595,7 +2610,7 @@ void cPl::r1_umaRide()
         resetWepMove();
         resetAttackStep();
         plPadInputClear();
-        motion.setMotion(motionPtr, PLMOT_UMA_RIDE, NULL, 0, sequencePtr, PLMOT_UMA_RIDE, 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_UMA_RIDE, NULL, 0, sequencePtr, PL_MOT_UMA_RIDE, 0.0f, 0.0f, 0);
         plSeReq3D(PL_SE_BANK_PL, 0x20, pos);
     case 1:
         if (!motStopTimer) {
@@ -2623,7 +2638,7 @@ void cPl::r1_umaGetdown()
         resetWepMove();
         resetAttackStep();
         plPadInputClear();
-        motion.setMotion(motionPtr, PLMOT_UMA_GETDOWN, NULL, 0, sequencePtr, PLMOT_UMA_GETDOWN, 0.0f, 10.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_UMA_GETDOWN, NULL, 0, sequencePtr, PL_MOT_UMA_GETDOWN, 0.0f, 10.0f, 0);
     case 1:
         if (!motStopTimer) {
             if (!(*uma->getUmaState() & cEm35::UMA_STATE_ORI)) {
@@ -2639,7 +2654,8 @@ void cPl::r1_umaGetdown()
     case 2:
         rno2 = 3;
         plFlag |= PLFLG_AIR;
-        motion.setMotion(motionPtr, PLMOT_JUMP_D, NULL, 0, sequencePtr, PLMOT_JUMP_D, 0.0f, 10.0f, _Motion::FLAG_LOOP);
+        motion.setMotion(motionPtr, PL_MOT_JUMP_D, NULL, 0, sequencePtr, PL_MOT_JUMP_D, 0.0f, 10.0f,
+                         _Motion::FLAG_LOOP);
         gravity = gravityDef;
         speedY = -gravityDef * 6.0f;
     case 3:
@@ -2665,7 +2681,7 @@ void cPl::r1_umaWait()
         resetWepMove();
         resetAttackStep();
         plPadInputClear();
-        motion.setMotion(motionPtr, PLMOT_UMA_WAIT, NULL, 0, sequencePtr, PLMOT_UMA_WAIT,
+        motion.setMotion(motionPtr, PL_MOT_UMA_WAIT, NULL, 0, sequencePtr, PL_MOT_UMA_WAIT,
                          0.0f, 10.0f, _Motion::FLAG_LOOP);
     case 1:
         if (!motStopTimer)
@@ -2686,7 +2702,7 @@ void cPl::r1_umaRun()
         resetWepMove();
         resetAttackStep();
         plPadInputClear();
-        motion.setMotion(motionPtr, PLMOT_UMA_RUN, NULL, 0, sequencePtr, PLMOT_UMA_RUN,
+        motion.setMotion(motionPtr, PL_MOT_UMA_RUN, NULL, 0, sequencePtr, PL_MOT_UMA_RUN,
                          uma->motion.motion[MOTION_HALF_0].frame, 10.0f, _Motion::FLAG_LOOP);
     case 1:
         if (!motStopTimer)
@@ -2707,7 +2723,7 @@ void cPl::r1_umaStop()
         resetWepMove();
         resetAttackStep();
         plPadInputClear();
-        motion.setMotion(motionPtr, PLMOT_UMA_STOP, NULL, 0, sequencePtr, PLMOT_UMA_STOP,
+        motion.setMotion(motionPtr, PL_MOT_UMA_STOP, NULL, 0, sequencePtr, PL_MOT_UMA_STOP,
                          uma->motion.motion[MOTION_HALF_0].frame, 10.0f, 0);
     case 1:
         if (!motStopTimer) {
@@ -2731,7 +2747,7 @@ void cPl::r1_umalAttack()
         attackStep = step;
         plPadInputClear();
         setAttackType(CPL_ATK_TYPE_15);
-        motion.setMotion(motionPtr, PLMOT_UMA_L_ATTACK, NULL, 0, sequencePtr, PLMOT_UMA_L_ATTACK, 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_UMA_L_ATTACK, NULL, 0, sequencePtr, PL_MOT_UMA_L_ATTACK, 0.0f, 0.0f, 0);
     }
     case 1:
         plStatus |= PL_STATUS_08;
@@ -2743,7 +2759,7 @@ void cPl::r1_umalAttack()
             } else {
                 int id = get_PlId();
                 u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
-                if (id == 7 && (seq & SEQ_EFF))
+                if (id == 7 && (seq & PL_SEQ_EFF))
                     effect_sys.emi_set(EFF_UMA_L_ATTACK_7, NULL, NULL, partsMat(plWep[0]->getPartsPtr(0)), plWep[0], 0,
                                        cEFF_SYSTEM::EFF_KIND_99, 0, 0);
             }
@@ -2765,7 +2781,7 @@ void cPl::r1_umahAttack()
         setAttackType(CPL_ATK_TYPE_L);
         attackStep++;
         plPadInputClear();
-        motion.setMotion(motionPtr, PLMOT_UMA_H_ATTACK, NULL, 0, sequencePtr, PLMOT_UMA_H_ATTACK, 0.0f, 10.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_UMA_H_ATTACK, NULL, 0, sequencePtr, PL_MOT_UMA_H_ATTACK, 0.0f, 10.0f, 0);
     case 1:
         plStatus |= PL_STATUS_08;
         if (!motStopTimer) {
@@ -2790,7 +2806,7 @@ void cPl::r1_umaDamage()
         resetWepMove();
         resetAttackStep();
         plPadInputClear();
-        motion.setMotion(motionPtr, PLMOT_UMA_DAMAGE, NULL, 0, sequencePtr, PLMOT_UMA_DAMAGE, 0.0f, 10.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_UMA_DAMAGE, NULL, 0, sequencePtr, PL_MOT_UMA_DAMAGE, 0.0f, 10.0f, 0);
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -2815,7 +2831,7 @@ void cPl::r1_umaButtobi()
         plPadInputClear();
         if (plStatusOld & PL_STATUS_08)
             plStatus |= PL_STATUS_NO_CANCEL;
-        motion.setMotion(motionPtr, PLMOT_UMA_BUTTOBI, NULL, 0, sequencePtr, PLMOT_UMA_BUTTOBI, 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_UMA_BUTTOBI, NULL, 0, sequencePtr, PL_MOT_UMA_BUTTOBI, 0.0f, 0.0f, 0);
         dmMove[0] = 0.0f;
         dmMove[1] = 0.0f;
         dmMove[2] = 0.0f;
@@ -2832,7 +2848,7 @@ void cPl::r1_umaButtobi()
                 plFlag &= ~PLFLG_UMA;
                 uma->setUmaKirihanasi();
                 uma = NULL;
-                motion.setMotion(motionPtr, PLMOT_HUTTOBI_LOOP, NULL, 0, sequencePtr, PLMOT_HUTTOBI_LOOP, 0.0f, 20.0f,
+                motion.setMotion(motionPtr, PL_MOT_HUTTOBI_LOOP, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_LOOP, 0.0f, 20.0f,
                                  _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
                 dmMove[0] = 0.0f;
                 dmMove[1] = 0.0f;
@@ -2849,7 +2865,7 @@ void cPl::r1_umaButtobi()
         if (plFlag & PLFLG_GROUND) {
             rno2++;
             plFlag &= ~PLFLG_AIR;
-            motion.setMotion(motionPtr, PLMOT_HUTTOBI_LAND, NULL, 0, sequencePtr, PLMOT_HUTTOBI_LAND, 0.0f, 20.0f,
+            motion.setMotion(motionPtr, PL_MOT_HUTTOBI_LAND, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_LAND, 0.0f, 20.0f,
                              _Motion::FLAG_ROOT_MOVE);
             dmLandEffSet();
         }
@@ -2857,7 +2873,7 @@ void cPl::r1_umaButtobi()
     case 3:
         if (motion.moveMotion() == _Motion::STATE_END) {
             rno2++;
-            motion.setMotion(motionPtr, PLMOT_BOUND, NULL, 0, sequencePtr, PLMOT_BOUND, 0.0f, 10.0f,
+            motion.setMotion(motionPtr, PL_MOT_BOUND, NULL, 0, sequencePtr, PL_MOT_BOUND, 0.0f, 10.0f,
                              _Motion::FLAG_ROOT_MOVE);
         }
         break;
@@ -2969,74 +2985,643 @@ void cPl::plUmaCheck()
     }
 }
 
-INCLUDE_ASM(r1_event__3cPl);
+void cPl::r1_event()
+{
+    plStatus |= PL_STATUS_08;
+    switch (rno2) {
+    case 0: {
+        rno2 = 1;
+        plFlag &= ~PLFLG_AIR;
+        timer = 0;
+        u8 no = evtMotNo[0];
+        motion.setMotion(evtMotion, no, NULL, 0, evtSequence, no, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        motion.moveMotion();
+        PartsInit();
+        break;
+    }
+    case 1:
+        rno2 = 2;
+        Show();
+    case 2: {
+        rno2++;
+        u8 no = evtMotNo[timer];
+        motion.setMotion(evtMotion, no, NULL, 0, evtSequence, no, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        timer2 = evtMotLoopNum[timer];
+        resetWepMove();
+        resetAttackStep();
+    }
+    case 3:
+        plStatus |= PL_STATUS_STAND_UP;
+        if (motion.moveMotion()) {
+            if (--timer2 <= 0) {
+                if (++timer < evtMotNum) {
+                    rno2 = 2;
+                } else {
+                    timer = evtMotNum - 1;
+                    timer2 = evtMotLoopNum[timer];
+                }
+            } else {
+                u8 no = evtMotNo[timer];
+                motion.setMotion(evtMotion, no, NULL, 0, evtSequence, no, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+                if (plEventFileCode == 0x766)
+                    setMotionSpeed(this, 0.5f);
+            }
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(r0_scenario__3cPl);
+void cPl::r0_scenario()
+{
+}
 
-INCLUDE_ASM(WepRelease__3cPl);
+void cPl::WepRelease()
+{
+    int isEmPl = check_EmPl();
+    cMemory::HEAP_KIND kind = isEmPl ? cMemory::HEAP_7 : cMemory::HEAP_6;
+    for (u32 i = 0; i < WEP_MAX; i++) {
+        cObj *wep = plWep[i];
 
-INCLUDE_ASM(SetWepParent__3cPl);
+        if (wep) {
+            wep->Release();
+            Memory.set_heapKindCheckFlag(1);
+            Memory.freeHeapKindCheck(wep, kind, 0, SOURCE_FILE, 6182);
+            Memory.set_heapKindCheckFlag(0);
+            delete wep;
+        }
+    }
+}
 
-INCLUDE_ASM(Settokusyu_trans__3cPlPfT1);
+void cPl::SetWepParent()
+{
+    for (int i = 0; i < WEP_MAX; i++) {
+        if (plWep[i])
+            plWep[i]->set_ParentPl(this);
+    }
+}
 
-INCLUDE_ASM(Settokusyu_flag__3cPlUc);
+void cPl::Settokusyu_trans(f32 *move, f32 *turn)
+{
+    copyVec(tokusyuMove, move);
+    copyVec(tokusyuTurn, turn);
+}
 
-INCLUDE_ASM(setWepParam__3cPl);
+void cPl::Settokusyu_flag(u8 flag)
+{
+    tokusyu_flag = flag;
+}
 
-INCLUDE_ASM(get_CreateWepData__3cPlRUsT1RUc);
+void cPl::setWepParam()
+{
+    u8 pl = plKind;
+    if (pl >= PL_KIND_MAX)
+        pl %= PL_KIND_MAX;
+    u8 kind = wepKind;
+    if (kind >= WEP_KIND_MAX)
+        kind %= WEP_KIND_MAX;
+    u8 level = wepLevel;
+    WEP_PARAM *file = (WEP_PARAM *)FileReadAlloc(FILE_WEP_PARAM + pl, cMemory::HEAP_DEFAULT, NULL);
+    WEP_PARAM param = file[kind];
+    atkWepPower = PlCtrl.get_weplevelAtk(param.atkPower, level, param.atkGrow);
+    defEquipPower = PlCtrl.get_weplevelAtk(param.defPower, level, param.defGrow);
+    wepAttr = param.attr;
+    criticalRate += param.criticalRate;
+    if (criticalRate > 100)
+        criticalRate = 100;
+    Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 6272);
+}
 
-INCLUDE_ASM(plCameraLoad__3cPl);
+void cPl::get_CreateWepData(u16 &no, u16 &no2, u8 &isEmPl)
+{
+    if (check_EmPl()) {
+        u8 pl = plKind;
+        u8 wep = wepKind;
+        no = PlSelWepTbl[pl][wep][0];
+        no2 = PlSelWepTbl[pl][wep][1];
+        isEmPl = 1;
+    } else {
+        no = Game.plWepSet->id[0];
+        no2 = Game.plWepSet->id[1];
+        isEmPl = 0;
+    }
+}
 
-INCLUDE_ASM(plCameraReq__3cPlUiUc);
+void cPl::plCameraLoad()
+{
+    int fileTbl[PL_KIND_MAX] = {
+        0x524, 0x525, 0x526, 0x527, 0x528, 0x529, 0x52A, 0x52B, 0x52C, 0x52D, 0x52E,
+        0x52F, 0x530, 0x531, 0x532, 0x533, 0x524, 0x524, 0x524, 0x524, 0x524, 0x524
+    };
+    u8 kind = plKind;
+    if (kind >= PL_KIND_MAX)
+        kind %= PL_KIND_MAX;
+    plCamera = (PL_CAMERA_FILE *)FileReadAlloc(fileTbl[kind], cMemory::HEAP_6, NULL);
+}
 
-INCLUDE_ASM(plGuardTimerCalc__3cPl);
+void cPl::plCameraReq(u32 no, u8 kind)
+{
+    if (!check_EmPl()) {
+        cCamera *cam = &CamWork; /* FAKE: nothing uses it, but its address is made here */
+        u8 *data = (u8 *)plCamera;
+        u32 *offset = &((PL_CAMERA_FILE *)data)->offset[no];
+        data += *offset;
+        if (kind == 0)
+            CamWork.ReqEventCamera((u8 *)data);
+        else
+            CamWork.ReqEventCameraAtPos((u8 *)data, getWMat2()[3]);
+    }
+}
 
-INCLUDE_ASM(plRyuhaTimeCalc__3cPl);
+void cPl::plGuardTimerCalc()
+{
+    if ((plStatus & (PL_STATUS_KAIHI | PL_STATUS_GUARD | PL_STATUS_GUARD_LOOP))
+        && !(plStatusOld & (PL_STATUS_KAIHI | PL_STATUS_GUARD | PL_STATUS_GUARD_LOOP)) && guardTimer == 0)
+        guardTimer = 10;
+    if (guardTimer != 0) {
+        if (--guardTimer <= 0)
+            guardTimer = 0;
+    }
+}
 
-INCLUDE_ASM(plComboCalc__3cPl);
+void cPl::plRyuhaTimeCalc()
+{
+    ryuhaTime--;
+    ryuhaTime = ryuhaTime < 0 ? 0 : (ryuhaTime > 60 ? 60 : ryuhaTime);
+    if ((plFlag & PLFLG_NO_RYUHA) && ryuhaTime == 0) {
+        plFlag &= ~PLFLG_NO_RYUHA;
+        if (!(plFlag & PLFLG_UMA))
+            padTrg &= ~(PL_PAD_RYUHA0 | PL_PAD_RYUHA1);
+    }
+}
 
-INCLUDE_ASM(plModeCheck__3cPl);
+void cPl::plComboCalc()
+{
+    preComboCounter = comboCounter;
+    if (!(plFlag & PLFLG_SP_COMBO)) {
+        if (addComboNum || addSPComboNum) {
+            u32 add = get_addComboCounter() + addSPComboNum;
+            addComboNum = 0;
+            comboCounter += add;
+            if (comboCounter > COMBO_MAX)
+                comboCounter = COMBO_MAX;
+            plStatus |= PL_STATUS_ATK_HIT;
+            comboTimer = comboTimeAdd + 90;
+            if (preComboCounter <= 500) {
+                if (preComboCounter < 400 && comboCounter >= 400 && !(plFlag & PLFLG_DEVIL))
+                    plFeverStart();
+            } else {
+                u32 next = (preComboCounter / 500 + 1) * 500;
+                if (preComboCounter < next && comboCounter >= next && !(plFlag & PLFLG_DEVIL))
+                    plFeverStart();
+            }
+        } else if (!ck_ComboTimerStop()) {
+            if (--comboTimer < 0) {
+                comboCounter = 0;
+                comboTimer = 0;
+            }
+        }
+    }
+    addSPComboNum = 0;
+}
 
-INCLUDE_ASM(plVitalCalc__3cPl);
+void cPl::plModeCheck()
+{
+    if (!(plFlag & PLFLG_100) || field_0xc55 < 0) {
+        field_0xc55 = 0;
+        plFlag &= ~PLFLG_100;
+    }
+    if (!(plFlag & PLFLG_200) || field_0xc56 <= 0) {
+        field_0xc56 = 0;
+        plFlag &= ~PLFLG_200;
+    }
+}
 
-INCLUDE_ASM(ck_DarkWepHpDown__3cPl);
+void cPl::plVitalCalc()
+{
+    if (emflg & EMFLG_DIE_EVENT)
+        return;
+    int sub = 0;
+    if (spStatFlag & SP_STAT_100)
+        sub = spStat100;
+    sub += equipHpSub;
+    hpSub(sub);
+    hpAdd(equipHpAdd);
+}
 
-INCLUDE_ASM(hpAddDarkWepHit__3cPli);
+int cPl::ck_DarkWepHpDown()
+{
+    int sub = 0;
+    u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+    u32 bitTbl[PL_KIND_MAX] = {0, 0, 0, 0x2000000, 0, 0, 0, 0, 0, 0x20000000, 0x1000000, 0, 0, 0, 0, 0x20000000};
+    if (plAttr != 3)
+        return 0;
+    if (wepAttr != 3)
+        return 0;
+    u32 bit = bitTbl[get_PlId()];
+    if (bit == 0)
+        return 0;
+    if (seq & bit) {
+        if (!darkWepDown) {
+            darkWepDown = 1;
+            sub = 500;
+        }
+    } else if (darkWepDown) {
+        darkWepDown = 0;
+    }
+    return sub;
+}
 
-INCLUDE_ASM(plGaugeCalc__3cPl);
+void cPl::hpAddDarkWepHit(int add)
+{
+    if (isSpCombo() == 1)
+        return;
+    if (plFlag & PLFLG_UMA_SP)
+        return;
+    hpAdd(add);
+}
 
-INCLUDE_ASM(plFeverCalc__3cPl);
+void cPl::plGaugeCalc()
+{
+    if (emflg & EMFLG_DIE_EVENT)
+        return;
+    if (spStatFlag & SP_STAT_200)
+        spSub(spStat200, 0);
+    preSuperComboGaugeStock = superComboGaugeStock;
+    oldSuperComboGauge = superComboGauge;
+    int add = 0;
+    if (!(spStatFlag & SP_STAT_2000))
+        add = addSuperComboGaugeNum;
+    addSuperComboGaugeNum = 0;
+    if (!isSpCombo() && !(plFlag & PLFLG_UMA_SP))
+        spAdd(add);
+    add = 0;
+    if (ck_Moribund()) {
+        if (!(plFlag & PLFLG_UMA))
+            add += 9;
+    }
+    if (!isSpCombo() && !(plFlag & PLFLG_UMA_SP))
+        spAdd(add);
+    spAdd(addItemGauge);
+    addItemGauge = 0;
+}
 
-INCLUDE_ASM(plFeverStart__3cPl);
+void cPl::plFeverCalc()
+{
+    if (plFlag & PLFLG_DEVIL) {
+        if (--devilTime <= 0) {
+            plFlag &= ~PLFLG_DEVIL;
+            emflg &= ~EMFLG_EVENT;
+            devilTime = 0;
+        } else {
+            emflg |= EMFLG_EVENT;
+        }
+    }
+}
 
-INCLUDE_ASM(SpStat_data_clear__3cPl);
+void cPl::plFeverStart()
+{
+    plFlag |= PLFLG_DEVIL;
+    devilTime = 600;
+}
 
-INCLUDE_ASM(plEquipDataSet__3cPl);
+void cPl::SpStat_data_clear()
+{
+    spStat1 = 1.0f;
+    spStat80 = 1.0f;
+    spStatDef = 0.0f;
+    spStatAtk = 0.0f;
+    spStat100 = 0;
+    spStat200 = 0;
+}
 
-INCLUDE_ASM(plMoveJoyCk__3cPl);
+void cPl::plEquipDataSet()
+{
+    eqAddExp = 0;
+    equipSpeedRate = 1.0f;
+    superComboGaugeRate = 1.0f;
+    equipHpAdd = 0;
+    equipHpSub = 0;
+    comboTimeAdd = 0;
+    atkRate = 1.0f;
+    defRate = 1.0f;
+    dmRate = 1.0f;
+    criticalAdd = 0;
+    resurrectNum = 0;
+    itemHpMax = 0;
+    itemHpRate = 0;
+    atkEquipPower = 0.0f;
+    defEquipPower2 = 0.0f;
+    equipFlag = 0;
+    if (check_EmPl())
+        return;
+    itemHpMax = PlCtrl.equipHpAdd;
+    initHp += itemHpMax;
+    hp = initHp;
+    itemHpRate = PlCtrl.equipRecoverAdd;
+    atkEquipPower = PlCtrl.equipAttackAdd;
+    defEquipPower2 = PlCtrl.equipDefenceAdd;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_EXP) == 1)
+        eqAddExp = 10;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_SPEED) == 1)
+        equipSpeedRate *= 1.6f;
+    if (PlCtrl.ckPlEquipBit(20) == 1)
+        equipFlag |= PL_EQUIPFLG_4000;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_NO_FIRE) == 1)
+        equipFlag |= PL_EQUIPFLG_NO_FIRE;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_NO_THUNDER) == 1)
+        equipFlag |= PL_EQUIPFLG_NO_THUNDER;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_NO_ICE) == 1)
+        equipFlag |= PL_EQUIPFLG_NO_ICE;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_NO_DARK) == 1)
+        equipFlag |= PL_EQUIPFLG_NO_DARK;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_GAUGE_RATE) == 1)
+        superComboGaugeRate = 1.1f;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_FREE_GAUGE) == 1)
+        equipFlag |= PL_EQUIPFLG_FREE_GAUGE;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_NO_PIYO) == 1)
+        equipFlag |= PL_EQUIPFLG_NO_PIYO;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_HP_ADD) == 1)
+        equipHpAdd = 2;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_COMBO_TIME) == 1)
+        comboTimeAdd = 30;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_ATK_HP_SUB) == 1) {
+        atkRate = 4.0f;
+        equipHpSub = 10;
+    }
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_ATK_DM) == 1) {
+        dmRate = 2.0f;
+        atkRate = 2.0f;
+    }
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_ATK_NO_HP_ADD) == 1) {
+        atkRate = 2.0f;
+        equipFlag |= PL_EQUIPFLG_NO_HP_ADD;
+    }
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_NO_HP_ADD) == 1)
+        equipFlag |= PL_EQUIPFLG_NO_HP_ADD;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_ATK_NO_GUARD) == 1) {
+        atkRate = 1.5f;
+        equipFlag |= PL_EQUIPFLG_NO_GUARD;
+    }
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_NO_GUARD) == 1)
+        equipFlag |= PL_EQUIPFLG_NO_GUARD;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_RESURRECT) == 1)
+        resurrectNum = 1;
+    if (PlCtrl.ckPlEquipBit(41) == 1 || PlCtrl.ckPlEquipBit(42) == 1)
+        equipFlag |= PL_EQUIPFLG_200;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_HP_GAUGE) == 1)
+        equipFlag |= PL_EQUIPFLG_HP_GAUGE;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_CRITICAL) == 1)
+        criticalAdd = 10;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_START_MSG) == 1)
+        equipFlag |= PL_EQUIPFLG_1000;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_L2_DOUBLE) == 1)
+        equipFlag |= PL_EQUIPFLG_L2_DOUBLE;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_RARE_ITEM) == 1)
+        ComboRewardCtrl.rareLv = 1;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_FULL_GAUGE) == 1) {
+        superComboGaugeStock = maxSuperComboGaugeStock;
+        preSuperComboGaugeStock = superComboGaugeStock;
+        superComboGauge = maxSuperComboGauge;
+        oldSuperComboGauge = superComboGauge;
+    }
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_COMBO_FRIEND) == 1)
+        equipFlag |= PL_EQUIPFLG_FRIEND;
+    if (PlCtrl.ckPlEquipBit(29) == 1)
+        equipFlag |= PL_EQUIPFLG_8000;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_SHINGEN) == 1)
+        equipFlag |= PL_EQUIPFLG_SHINGEN;
+    if (PlCtrl.ckPlEquipBit(22) == 1)
+        equipFlag |= PL_EQUIPFLG_40;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_MITUHIDE) == 1)
+        equipFlag |= PL_EQUIPFLG_MITUHIDE;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_COMBO_DOUBLE) == 1)
+        equipFlag |= PL_EQUIPFLG_COMBO_DOUBLE;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_TIME_LIMIT) == 1) {
+        if (Game.get_pRoom()->get_scr_no() == 16) {
+            PlCtrl.clrPlEquipBit(PL_EQUIP_TIME_LIMIT);
+        } else {
+            equipFlag |= PL_EQUIPFLG_TIME_LIMIT;
+            equipFlag |= PL_EQUIPFLG_TIME_START;
+        }
+    }
+}
 
-INCLUDE_ASM(get_PlId__3cPl);
+void cPl::plMoveJoyCk()
+{
+    if (rno1 == PL_RNO1_EVENT)
+        return;
+    if (check_EmPl()) {
+        if (!(plStatus & PL_STATUS_STAND_UP)) {
+            f32 speed = PI / 180.0f * 10.0f;
+            if (plStatus & PL_STATUS_4)
+                speed = PI / 180.0f * 15.0f;
+            ang[1] = Muki_plus_y(pos, movePos, ang[1], speed);
+        } else if ((plFlag & PLFLG_UMA) && uma) {
+            uma->setUmaMove();
+            if (*uma->getUmaState() & cEm35::UMA_STATE_KEEP_RUN)
+                uma->ang[1] = Muki_plus_y(uma->pos, movePos, uma->ang[1], PI / 180.0f * 10.0f);
+        }
+    } else {
+        if (!(plStatus & PL_STATUS_STAND_UP)) {
+            if (plStatus & PL_STATUS_4) {
+                if (padBit & PL_PAD_BIT_MOVE)
+                    ang[1] = Ang_mult_late(Sys.pad[PAD_1].worldAngle, ang[1], 0.025f);
+            } else {
+                if (padBit & PL_PAD_BIT_MOVE)
+                    ang[1] = Ang_mult_late(Sys.pad[PAD_1].worldAngle, ang[1], 0.3f);
+            }
+        } else if (plFlag & PLFLG_UMA) {
+            if ((padBit & PL_PAD_BIT_MOVE) && uma) {
+                uma->setUmaMove();
+                if (*uma->getUmaState() & cEm35::UMA_STATE_KEEP_RUN)
+                    uma->ang[1] = Ang_mult_late(Sys.pad[PAD_1].worldAngle, uma->ang[1], 0.08f);
+            }
+        }
+        leftX = Sys.pad[PAD_1].leftX;
+        leftY = Sys.pad[PAD_1].leftY;
+        rightX = Sys.pad[PAD_1].rightX;
+        rightY = Sys.pad[PAD_1].rightY;
+    }
+}
 
-INCLUDE_ASM(umaQuickStart__3cPl);
+int cPl::get_PlId()
+{
+    int id = getId();
+    if (check_EmPl())
+        id -= EM_ID_PL_TOP;
+    return id;
+}
 
-INCLUDE_ASM(umaQuickReStart__3cPl);
+void cPl::umaQuickStart()
+{
+    if (uma) {
+        uma->setUmaNoriquick(this);
+        plFlag |= PLFLG_UMA;
+        setRno12(PL_RNO1_UMA_WAIT, 0);
+    }
+}
 
-INCLUDE_ASM(umaQuickEnd__3cPl);
+void cPl::umaQuickReStart()
+{
+    plFlag |= PLFLG_UMA;
+    setRno12(PL_RNO1_UMA_WAIT, 0);
+}
 
-INCLUDE_ASM(setPlPadData__3cPl);
+void cPl::umaQuickEnd()
+{
+    if (uma) {
+        uma->setUmaOriquick();
+        plFlag &= ~PLFLG_UMA;
+        setRno12(PL_RNO1_WAIT, 0);
+        PartsInit();
+    }
+}
 
-INCLUDE_ASM(seqFreeChk__3cPlUi);
+void cPl::setPlPadData()
+{
+    padBitOld = padBit;
+    padBit = 0;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_ATTACK, cPadCheck::TIMING_HOLD))
+        padBit |= PL_PAD_BIT_ATTACK;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_ATTACK_2, cPadCheck::TIMING_HOLD))
+        padBit |= PL_PAD_BIT_ATTACK_2;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_SPECIAL, cPadCheck::TIMING_HOLD))
+        padBit |= PL_PAD_BIT_SPECIAL;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_JUMP, cPadCheck::TIMING_HOLD))
+        padBit |= PL_PAD_BIT_JUMP;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_CAMERA, cPadCheck::TIMING_HOLD))
+        padBit |= PL_PAD_BIT_CAMERA;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_L1, cPadCheck::TIMING_HOLD))
+        padBit |= PL_PAD_BIT_L1;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_R1, cPadCheck::TIMING_HOLD))
+        padBit |= PL_PAD_BIT_R1;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_UP, cPadCheck::TIMING_HOLD))
+        padBit |= PL_PAD_BIT_UP;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_DOWN, cPadCheck::TIMING_HOLD))
+        padBit |= PL_PAD_BIT_DOWN;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_LEFT, cPadCheck::TIMING_HOLD))
+        padBit |= PL_PAD_BIT_LEFT;
+    if (PadCheck.checkPad(cPadCheck::BUTTON_RIGHT, cPadCheck::TIMING_HOLD))
+        padBit |= PL_PAD_BIT_RIGHT;
+    if (Sys.pad[PAD_1].leftY > 100)
+        padBit |= PL_PAD_BIT_UP;
+    else if (Sys.pad[PAD_1].leftY < -100)
+        padBit |= PL_PAD_BIT_DOWN;
+    if (Sys.pad[PAD_1].leftX > 100)
+        padBit |= PL_PAD_BIT_RIGHT;
+    else if (Sys.pad[PAD_1].leftX < -100)
+        padBit |= PL_PAD_BIT_LEFT;
+    u16 change = padBit ^ padBitOld;
+    padBitTrg = change & padBit;
+    padBitRel = change & padBitOld;
+}
 
-INCLUDE_ASM(parts_rot_proc__3cPl);
+void cPl::seqFreeChk(u32)
+{
+}
 
-INCLUDE_ASM(set_eventMotionData__3cPlPvT1PUcT3UcUi);
+void cPl::parts_rot_proc()
+{
+}
 
-INCLUDE_ASM(get_plNullMove__3cPlPfT1);
+void cPl::set_eventMotionData(void *motionData, void *sequence, u8 *no, u8 *loopNum, u8 num, u32 fileCode)
+{
+    for (u16 i = 0; i < EVT_MOT_MAX; i++) {
+        evtMotNo[i] = no[i];
+        evtMotLoopNum[i] = loopNum[i];
+    }
+    evtMotNum = num;
+    evtMotion = motionData;
+    evtSequence = sequence;
+    plEventFileCode = fileCode;
+}
 
-INCLUDE_ASM(dmLandEffSet__3cPl);
+void cPl::get_plNullMove(f32 *move, f32 *turn)
+{
+    u32 id = get_PlId();
+    switch (id) {
+    case 7:
+    case 11:
+    case 21:
+    case EM_ID_PL_TOP + 7:
+    case EM_ID_PL_TOP + 11:
+    case EM_ID_PL_TOP + 21:
+        motion.getNullMove(move, turn, true);
+        break;
+    default:
+        motion.getNullMove(move, turn, false);
+        break;
+    }
+}
 
-INCLUDE_ASM(plEquip_Proc__3cPl);
+void cPl::dmLandEffSet()
+{
+    u8 scrNo = Game.get_pRoom()->get_scr_no();
+    if (scrNo == 12)
+        effect_sys.emi_set(EFF_LAND_SCR12, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    else if (scrNo == 1 && !(floorFlag & 0x28))
+        effect_sys.emi_set(EFF_LAND_SCR1, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    else if (floorFlag & 0x2)
+        effect_sys.emi_set(EFF_LAND_2, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    else if (floorFlag & 0x4)
+        effect_sys.emi_set(EFF_LAND_4, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    else if (floorFlag & FLOOR_WATER)
+        effect_sys.emi_set(EFF_LAND_WATER, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    else if (floorFlag & 0x20)
+        effect_sys.emi_set(EFF_LAND_20, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    else if (floorFlag & 0x200)
+        effect_sys.emi_set(EFF_LAND_200, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    else
+        effect_sys.emi_set(EFF_LAND, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+}
 
-INCLUDE_ASM(plEquip_Shingen__3cPl);
+void cPl::plEquip_Proc()
+{
+    /* The time for the battle against the clock in each scenery, in seconds */
+    static s16 timeTbl[] = {
+        240, 345, 450, 390, 270, 435, 300, 300, 390, 210, 195, 195, 180, 210, 450, 165, -1, 240
+    };
+    if (check_EmPl())
+        return;
+    if (equipFlag & PL_EQUIPFLG_SHINGEN)
+        plEquip_Shingen();
+    if (equipFlag & PL_EQUIPFLG_MITUHIDE) {
+        if (Game.get_pRoom()->get_gameFrameCnt() % 180 == 0)
+            pEmGroupInfo->setKyoukouMituhide();
+    }
+    if (equipFlag & PL_EQUIPFLG_TIME_LIMIT) {
+        if (equipFlag & PL_EQUIPFLG_TIME_START) {
+            equipFlag &= ~PL_EQUIPFLG_TIME_START;
+            cCockpit_ItemTimer *itemTimer = Game.get_pRoom()->get_pCockpit()->get_ItemTimer();
+            itemTimer->setTimer(timeTbl[Game.get_pRoom()->get_scr_no()]);
+        } else if (Game.get_pRoom()->get_pCockpit()->get_ItemTimer()->isEndTimer() == 1) {
+            if (rno1 != PL_RNO1_DIE && rno1 != PL_RNO1_FLY_DIE && !(plStatusOld & PL_STATUS_SP_COMBO)
+                && rno1 != PL_RNO1_EVENT) {
+                hp = -1;
+                if (plFlag & PLFLG_AIR)
+                    setRno12(PL_RNO1_FLY_DIE, 0);
+                else
+                    setRno12(PL_RNO1_DIE, 0);
+            }
+        }
+    }
+}
 
-INCLUDE_ASM(plEventFlagOn__3cPl);
+void cPl::plEquip_Shingen()
+{
+    if (ck_Moribund() && oldHp > 5000)
+        Voice.playVoice(5, 0x86, 1, 100);
+}
+
+void cPl::plEventFlagOn()
+{
+    plFlag |= PLFLG_EVENT;
+}

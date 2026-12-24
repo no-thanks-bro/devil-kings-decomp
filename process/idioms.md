@@ -527,3 +527,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] `daddu s4,s0,zero` for the 0 of a loop's counter, ours `daddu s4,zero,zero` -> both counters of the function are set to 0 at the top, `u32 i = 0; u32 j = 0;`, and again in their loops (attack__10cPlWep0000).
 - [flow] `beql v0,zero` and then `bnel v0,4` to the same place, ours only the second -> `if ((x = f()) && x == 4)`: the assignment inside keeps the two tests apart (r1_lAttackJump__5cPl00).
 - [referent] a float one unit below the usual one (0x3F999999 for 1.2) -> a product or quotient of constants that the compiler works out: `120.0f * 0.01f` (Initialize__5cPl00).
+- [code] `lui s0, %hi(glob)` in front of the branch and `addiu` in both arms, ours a `lui` in each arm -> the address was taken in front of the `if`, in a pointer that the calls do not go through: `cCamera *cam = &CamWork;` and `CamWork.f()` (cPl::plCameraReq).
+- [flow] `if (a || b) return 0;` whose first test jumps over the second `return 0` to the common end -> two statements, `if (a) return 0; if (b) return 0;` (cPl::ck_DarkWepHpDown).
+- [data order] tables of one function stand behind the name of the class in `.rodata`, not between its literals -> `static const` of the file, not of the function (cPl::commonInitialize).

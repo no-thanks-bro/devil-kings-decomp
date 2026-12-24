@@ -278,7 +278,7 @@ public:
     cEnemyHuman *groupManager; /* 0x744: the leader of its group; NULL for the leader */
     cEnemyHuman *groupMember[GROUP_MEMBER_MAX]; /* 0x748 */
     u8 criticalRate;          /* 0x758: how many of 100 blows are critical ones */
-    u8 field_0x759;           /* 0x759 */
+    u8 guardTimer;            /* 0x759: runs down from 10 when it begins to guard or gets out of the way */
     s16 nameId;               /* 0x75A: -1 = a soldier without a name */
     f32 gravityDef;           /* 0x75C: what gravity is on the ground */
     f32 gravity;              /* 0x760: what speedY loses in a frame */

@@ -34,7 +34,7 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
     if (rno1 == 1 || (get_PlId() == 6 && rno1 == 0x16)) {
         if (spStatFlag & SP_STAT_80)
             rate = spStat80;
-        rate *= field_0x16b4;
+        rate *= equipSpeedRate;
         if (rate >= 1.6f)
             rate = 1.6f;
     }

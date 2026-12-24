@@ -12,6 +12,7 @@ class cPl;
 /* What the player wears (cPlCtrl::ckPlEquipBit). */
 enum PL_EQUIP
 {
+    PL_EQUIP_EXP = 0, /* more experience */
     /* more damage to one kind of enemy (cEmBase::Pl_Item_Kouka) */
     PL_EQUIP_ANTI_SOLDIER = 1,
     PL_EQUIP_ANTI_2 = 2,
@@ -22,17 +23,42 @@ enum PL_EQUIP
     PL_EQUIP_ANTI_24 = 7,
     PL_EQUIP_ANTI_NAME = 8,     /* those with a name */
     PL_EQUIP_UMA_SPEED = 9,     /* a horse runs faster */
+    PL_EQUIP_SHINGEN = 10,
+    PL_EQUIP_SPEED = 11, /* it runs faster */
+    PL_EQUIP_NO_FIRE = 12,
+    PL_EQUIP_NO_THUNDER = 13,
+    PL_EQUIP_NO_ICE = 14,
+    PL_EQUIP_NO_DARK = 15,
+    PL_EQUIP_GAUGE_RATE = 16, /* the gauge fills faster */
+    PL_EQUIP_L2_DOUBLE = 17,
+    PL_EQUIP_FREE_GAUGE = 18,
     PL_EQUIP_SHIELD_BREAK = 19, /* a blow breaks a shield at once */
     PL_EQUIP_COMBO_FRIEND = 21, /* GUESS: blows at friends count for the combo too */
     PL_EQUIP_BLOW_AWAY = 23,    /* GUESS: enemies fly three times as far */
     PL_EQUIP_EMPL_POWER = 24,   /* GUESS: characters with a name are weaker, others stronger */
+    PL_EQUIP_NO_PIYO = 25,
+    PL_EQUIP_RARE_ITEM = 26,    /* cComboRewardCtrl::rareLv */
     PL_EQUIP_PIYO = 27,         /* GUESS: fewer blows make an enemy dizzy */
+    PL_EQUIP_HP_ADD = 28,       /* the life comes back slowly */
     PL_EQUIP_OWN_BGM = 32,    /* GUESS: a music of its own, the room does not change it */
+    PL_EQUIP_COMBO_TIME = 33,
+    /* a stronger attack for a price: the life runs out, more damage, no life from items, no guard */
+    PL_EQUIP_ATK_HP_SUB = 34,
+    PL_EQUIP_ATK_DM = 35,
+    PL_EQUIP_ATK_NO_HP_ADD = 36,
+    PL_EQUIP_NO_HP_ADD = 37,
+    PL_EQUIP_ATK_NO_GUARD = 38,
+    PL_EQUIP_NO_GUARD = 39,
+    PL_EQUIP_HP_GAUGE = 43,
     PL_EQUIP_TIME_LIMIT = 44, /* GUESS: a battle against the clock */
     PL_EQUIP_RANDOM_VOICE = 45, /* GUESS: the messages come from somebody else each time */
+    PL_EQUIP_MITUHIDE = 46,
     PL_EQUIP_START_MSG = 47,  /* GUESS: a message at the start tells of it */
     PL_EQUIP_CRITICAL = 48,   /* every blow can be a critical one */
-    PL_EQUIP_GUARD_BREAK = 49 /* GUESS: the third blow at a guard breaks it */
+    PL_EQUIP_GUARD_BREAK = 49, /* GUESS: the third blow at a guard breaks it */
+    PL_EQUIP_RESURRECT = 50,
+    PL_EQUIP_FULL_GAUGE = 51, /* the battle begins with a full gauge */
+    PL_EQUIP_COMBO_DOUBLE = 52
 };
 
 /* The banks of sounds of a character that the computer moves. */

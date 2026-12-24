@@ -13,6 +13,7 @@ enum
 {
     FILE_ID_TEX = 319, /* IDTexTop.dat: behind it are the textures of the menus */
     FILE_ETC_TEST00 = 895,
+    FILE_WEP_PARAM = 1332, /* WEP_PARAM of the weapons, one file for each character */
     FILE_EXTFONT_JAPANESE = 901, /* pictures of the buttons for the texts */
     FILE_EXTFONT_ENGLISH = 902,
     FILE_EXTFONT_GERMAN = 903,

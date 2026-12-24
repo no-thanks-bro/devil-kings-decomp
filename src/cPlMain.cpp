@@ -247,7 +247,7 @@ void cPl::Dm_ck()
         guardCnt++;
         setDmCnt(5);
         if (!check_EmPl()) {
-            if (field_0x759 < guardPower + 6) {
+            if (guardTimer < guardPower + 6) {
                 setDamageParamZmove();
                 setRno12(3, 0);
             } else {
@@ -296,10 +296,10 @@ void cPl::Dm_ck()
     dmComboTime = 0;
     dmComboNum++;
     setDamageParamDmCnt();
-    if (plFlag & 0x200) {
+    if (plFlag & PLFLG_200) {
         nowDamage = -1;
         if (--field_0xc56 <= 0)
-            plFlag &= ~0x200;
+            plFlag &= ~PLFLG_200;
         return;
     }
     if (get_PlId() == 13 && dm.atk.type == 24) {
@@ -332,7 +332,7 @@ void cPl::Dm_ck()
         if (dm.atk.kind == ATK_CK_WORK::ATK_KIND_0)
             dm.atk.kind = ATK_CK_WORK::ATK_KIND_1;
     }
-    if (equipFlag & 0x200) {
+    if (equipFlag & PL_EQUIPFLG_200) {
         damage = 15000;
     } else {
         damage = damage < 0 ? 0 : (damage > 8000 ? 8000 : damage);
@@ -348,7 +348,7 @@ void cPl::Dm_ck()
             rate *= 1.5f;
         if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL)
             rate *= EmCtrl.criticalDmRate;
-        rate *= field_0x16d0;
+        rate *= dmRate;
         damage = (int)(damage * rate);
         if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_17)
             damage = basaraUpTime > 0 ? damage + 500 : damage;
@@ -396,7 +396,7 @@ void cPl::Dm_ck()
     int up = damage / 4;
     if (up < 12)
         up = 1;
-    if (equipFlag & 0x40)
+    if (equipFlag & PL_EQUIPFLG_40)
         up *= 3;
     addSuperComboGaugeNum += up;
     if (plFlag & 8) {

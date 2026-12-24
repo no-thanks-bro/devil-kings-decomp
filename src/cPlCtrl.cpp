@@ -320,7 +320,7 @@ void cPlCtrl::release()
             delete wep;
         }
     }
-    Memory.freeHeap(pPl->field_0x7f4, cMemory::HEAP_6, 0, SOURCE_FILE, 497);
+    Memory.freeHeap(pPl->plCamera, cMemory::HEAP_6, 0, SOURCE_FILE, 497);
     pPl->releaseClothData();
     pPl->Release();
     Memory.set_heapKindCheckFlag(1);
