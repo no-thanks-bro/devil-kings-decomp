@@ -23,15 +23,15 @@ public:
     virtual void r1_l2Attack();
     virtual void r1_l2AttackBack();
     virtual void r1_lAttackJump();
-    virtual void r1_hAttackJump(); /* return type ? */
-    virtual void r1_Attack_ryuha0(); /* return type ? */
+    virtual void r1_hAttackJump();
+    virtual void r1_Attack_ryuha0();
     virtual int cPl11_Keyck_ryuha0_0();
-    virtual void r1_Attack_ryuha1(); /* return type ? */
-    virtual void r1_Attack_ryuha2(); /* return type ? */
-    virtual void r1_Attack_ryuha3(); /* return type ? */
+    virtual void r1_Attack_ryuha1();
+    virtual void r1_Attack_ryuha2();
+    virtual void r1_Attack_ryuha3();
     void rush_hit_set();
-    virtual void r1_Attack_ryuha4(); /* return type ? */
-    virtual void r1_Attack_ryuha5(); /* return type ? */
+    virtual void r1_Attack_ryuha4();
+    virtual void r1_Attack_ryuha5();
     virtual void r1_spCombo();
     void set_jet_eff(u8);
     virtual void parts_rot_proc();

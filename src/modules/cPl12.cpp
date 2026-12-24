@@ -333,7 +333,7 @@ void cPl12::r1_lAttack()
             timer = 0;
         rno2 = 1;
     case 1:
-        plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_08;
+        plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
         if (!timer && (plStatusOld & PL_STATUS_ATK_HIT))
             timer = 1;
         if (!motStopTimer) {
@@ -341,7 +341,7 @@ void cPl12::r1_lAttack()
                 if (attackStep < 8) {
                     setRno12(PL_RNO1_L_ATTACK_BACK, 0);
                 } else {
-                    plStatus |= PL_STATUS_NO_CANCEL;
+                    plStatus |= PL_STATUS_ATTACK_END;
                     pl_to_normal();
                 }
             }
@@ -356,7 +356,7 @@ void cPl12::r1_lAttack()
             if (timer)
                 checkPadChangeAction(&seq);
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         }
         break;
@@ -407,10 +407,10 @@ void cPl12::r1_lAttackJump()
         }
         plSeReq3D(PL_SE_BANK_PL, 44, pos);
     case 1:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
                 u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
                 int stat;
                 if ((stat = getPlPadStat(&seq)) && stat == PL_PAD_STAT_L_ATTACK)
@@ -461,7 +461,7 @@ void cPl12::r1_hAttackJump()
         plSeReq3D(PL_SE_BANK_PL, 45, pos);
         plSeReq3D(PL_SE_BANK_PL, 2, pos);
     case 3:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
             gravity = gravityDef * 2.3f;
         if (!motStopTimer)
@@ -479,10 +479,10 @@ void cPl12::r1_hAttackJump()
         plSeReq3D(PL_SE_BANK_PL, 4, pos);
         copyVec(airMove, unitVec);
     case 5: {
-        plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_08;
+        plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
                 pl_to_normal();
             }
             if (motFramePassCheck(7.0f)) {
@@ -524,7 +524,7 @@ void cPl12::r1_Attack_ryuha0()
         retSpComboLight(1);
     }
     case 1:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 ckPlFlagBits &= ~CK_RYUHA0;
@@ -580,7 +580,7 @@ void cPl12::r1_Attack_ryuha1()
                          _Motion::FLAG_ROOT_MOVE);
         effect_sys.emi_set(EFF_RYUHA1, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
     case 1:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
@@ -612,7 +612,7 @@ void cPl12::r1_Attack_ryuha2()
                          _Motion::FLAG_ROOT_MOVE);
     }
     case 1:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 pl_to_normal();
@@ -649,7 +649,7 @@ void cPl12::r1_Attack_ryuha3()
         timer2 = 0;
     }
     case 1:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 pl_to_normal();
@@ -846,7 +846,7 @@ void cPl12::hadou_shot_eff_set()
 
 void cPl12::r1_spCombo()
 {
-    plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_08;
+    plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
     setAttackType(CPL_ATK_TYPE_SP);
     switch (rno2) {
     case 0: {

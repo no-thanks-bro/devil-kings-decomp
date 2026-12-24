@@ -189,20 +189,20 @@ void cPl00::r1_lAttack()
         rno2 = 1;
         plPadInputClear();
     case 1:
-        plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_08;
+        plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 if (attackStep < 8) {
                     setRno12(PL_RNO1_L_ATTACK_BACK, 0);
                 } else {
-                    plStatus |= PL_STATUS_NO_CANCEL;
+                    plStatus |= PL_STATUS_ATTACK_END;
                     pl_to_normal();
                 }
             }
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
             checkPadChangeAction(&seq);
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
             if (motion.motion[MOTION_HALF_0].motionNo == MOT_L_ATTACK_3 && motFramePassCheck(25.0f) == 1) {
                 if (floorFlag & FLOOR_WATER)
@@ -254,10 +254,10 @@ void cPl00::r1_lAttackJump()
         }
         plSeReq3D(PL_SE_BANK_PL, 44, pos);
     case 1:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
                 u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
                 int stat;
                 if ((stat = getPlPadStat(&seq)) && stat == PL_PAD_STAT_L_ATTACK)
@@ -309,7 +309,7 @@ void cPl00::r1_hAttackJump()
         plSeReq3D(PL_SE_BANK_PL, 45, pos);
         plSeReq3D(PL_SE_BANK_PL, 2, pos);
     case 3:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
             gravity = gravityDef * 2.3f;
         if (!motStopTimer)
@@ -332,10 +332,10 @@ void cPl00::r1_hAttackJump()
         plSeReq3D(PL_SE_BANK_PL, 4, pos);
         copyVec(airMove, unitVec);
     case 5: {
-        plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_08;
+        plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
                 pl_to_normal();
             }
         }
@@ -354,8 +354,8 @@ void cPl00::r1_hAttackJump()
 void cPl00::r1_Attack_ryuha0()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA0);
-    plStatus |= PL_STATUS_RYUHA | PL_STATUS_08;
-    ckPlFlagBits |= 0x1;
+    plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
+    ckPlFlagBits |= PL_CK_RYUHA0;
     switch (rno2) {
     case 0:
         motion.setMotion(motionPtr, MOT_RYUHA0, NULL, 0, sequencePtr, MOT_RYUHA0, 0.0f, 10.0f,
@@ -367,7 +367,7 @@ void cPl00::r1_Attack_ryuha0()
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                ckPlFlagBits &= ~0x1;
+                ckPlFlagBits &= ~PL_CK_RYUHA0;
                 pl_to_normal();
             }
         }
@@ -411,8 +411,8 @@ void cPl00::r1_Attack_ryuha0()
 void cPl00::r1_Attack_ryuha1()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA1);
-    plStatus |= PL_STATUS_RYUHA | PL_STATUS_08;
-    ckPlFlagBits |= 0x2;
+    plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
+    ckPlFlagBits |= PL_CK_RYUHA1;
     switch (rno2) {
     case 0:
         motion.setMotion(motionPtr, MOT_RYUHA1, NULL, 0, sequencePtr, MOT_RYUHA1, 0.0f, 10.0f,
@@ -427,7 +427,7 @@ void cPl00::r1_Attack_ryuha1()
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                ckPlFlagBits &= ~0x2;
+                ckPlFlagBits &= ~PL_CK_RYUHA1;
                 pl_to_normal();
             }
         }
@@ -440,8 +440,8 @@ void cPl00::r1_Attack_ryuha1()
 void cPl00::r1_Attack_ryuha2()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA2);
-    plStatus |= PL_STATUS_RYUHA | PL_STATUS_08;
-    ckPlFlagBits |= 0x4;
+    plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
+    ckPlFlagBits |= PL_CK_RYUHA2;
     switch (rno2) {
     case 0:
         motion.setMotion(motionPtr, MOT_RYUHA2, NULL, 0, sequencePtr, MOT_RYUHA2, 0.0f, 10.0f,
@@ -459,7 +459,7 @@ void cPl00::r1_Attack_ryuha2()
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                ckPlFlagBits &= ~0x4;
+                ckPlFlagBits &= ~PL_CK_RYUHA2;
                 pl_to_normal();
             }
         }
@@ -475,8 +475,8 @@ void cPl00::r1_Attack_ryuha2()
 void cPl00::r1_Attack_ryuha3()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA3);
-    plStatus |= PL_STATUS_RYUHA | PL_STATUS_08;
-    ckPlFlagBits |= 0x8;
+    plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
+    ckPlFlagBits |= PL_CK_RYUHA3;
     switch (rno2) {
     case 0:
         motion.setMotion(motionPtr, MOT_RYUHA3, NULL, 0, sequencePtr, MOT_RYUHA3, 0.0f, 10.0f,
@@ -490,7 +490,7 @@ void cPl00::r1_Attack_ryuha3()
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                ckPlFlagBits &= ~0x8;
+                ckPlFlagBits &= ~PL_CK_RYUHA3;
                 pl_to_normal();
             }
         }
@@ -509,8 +509,8 @@ void cPl00::r1_Attack_ryuha3()
 void cPl00::r1_Attack_ryuha4()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA4);
-    plStatus |= PL_STATUS_RYUHA | PL_STATUS_08;
-    ckPlFlagBits |= 0x16;
+    plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
+    ckPlFlagBits |= 0x16; /* the game has no 0x10 here: three of the bits */
     switch (rno2) {
     case 0:
         motion.setMotion(motionPtr, MOT_RYUHA4, NULL, 0, sequencePtr, MOT_RYUHA4, 0.0f, 10.0f,
@@ -524,7 +524,7 @@ void cPl00::r1_Attack_ryuha4()
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                ckPlFlagBits &= ~0x8;
+                ckPlFlagBits &= ~PL_CK_RYUHA3;
                 pl_to_normal();
             }
         }
@@ -573,7 +573,7 @@ void cPl00::r1_Attack_ryuha4()
 void cPl00::r1_spCombo()
 {
     setAttackType(CPL_ATK_TYPE_SP);
-    plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_08;
+    plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
     switch (rno2) {
     case 0:
         motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f,

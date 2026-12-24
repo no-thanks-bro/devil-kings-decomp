@@ -231,7 +231,7 @@ void cPl15::Initialize()
     attackKind[CPL_ATK_TYPE_L][7] = ATK_CK_WORK::ATK_KIND_2;
     attackKind[CPL_ATK_TYPE_JUMP_L][2] = ATK_CK_WORK::ATK_KIND_2;
     attackKind[CPL_ATK_TYPE_JUMP_H][0] = ATK_CK_WORK::ATK_KIND_2;
-    attackKind[CPL_ATK_TYPE_17][7] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
+    attackKind[CPL_ATK_TYPE_L2][7] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
     attackKind[CPL_ATK_TYPE_RYUHA0][0] = ATK_CK_WORK::ATK_KIND_HIKIYOSE;
     attackKind[CPL_ATK_TYPE_RYUHA3][0] = ATK_CK_WORK::ATK_KIND_2;
     attackKind[CPL_ATK_TYPE_RYUHA4][0] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
@@ -316,7 +316,7 @@ void cPl15::plCk()
             ckPlFlagBits &= ~CK_ARMOR;
         }
         if (ckPlFlagBits & CK_ARMOR)
-            set_SpStatData_1(SP_STAT_2000, 0.0f);
+            set_SpStatData_1(SP_STAT_NO_GAUGE_ADD, 0.0f);
     }
     if (plEventFileCode != 0x7D2 && motion.motion[MOTION_HALF_0].motionNo == PL_MOT_WAIT &&
         motFramePassCheck(146.0f) == 1)
@@ -520,13 +520,13 @@ void cPl15::r1_lAttack()
         rno2 = 1;
         plPadInputClear();
     case 1:
-        plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_08;
+        plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 if (attackStep < 8) {
                     setRno12(PL_RNO1_L_ATTACK_BACK, 0);
                 } else {
-                    plStatus |= PL_STATUS_NO_CANCEL;
+                    plStatus |= PL_STATUS_ATTACK_END;
                     pl_to_normal();
                 }
             }
@@ -575,7 +575,7 @@ void cPl15::r1_lAttack()
             }
             checkPadChangeAction(&seq);
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         }
         break;
@@ -616,7 +616,7 @@ void cPl15::r1_l2Attack()
 
     switch (rno2) {
     case 0:
-        setAttackType(CPL_ATK_TYPE_17);
+        setAttackType(CPL_ATK_TYPE_L2);
         setlAtkStep();
         motNo = MOT_L2_ATTACK + attackStep * 2;
         motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
@@ -625,20 +625,20 @@ void cPl15::r1_l2Attack()
         rno2 = 1;
         plPadInputClear();
     case 1:
-        plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_08;
+        plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 if (attackStep < 8) {
                     setRno12(PL_RNO1_L2_ATTACK_BACK, 0);
                 } else {
-                    plStatus |= PL_STATUS_NO_CANCEL;
+                    plStatus |= PL_STATUS_ATTACK_END;
                     pl_to_normal();
                 }
             }
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
             checkPadChangeAction(&seq);
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
             int motionNo = motion.motion[MOTION_HALF_0].motionNo;
             if (motionNo == MOT_L2_ATTACK && motFramePassCheck(17.0f))
@@ -749,7 +749,7 @@ void cPl15::r1_lAttackJump()
         nextAtkOk = 1;
     }
     case 1:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (attackStep >= 3) {
             zanzouKindSub = 0;
             zanzouKind = 0;
@@ -765,7 +765,7 @@ void cPl15::r1_lAttackJump()
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 plStatusOld |= PL_STATUS_JUMP_D;
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
                 u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
                 int stat;
                 if ((stat = getPlPadStat(&seq)) && stat == PL_PAD_STAT_L_ATTACK)
@@ -784,7 +784,7 @@ void cPl15::r1_lAttackJump()
             if (attackStep < 3 && nextAtkOk && (stat = getPlPadStat(&seq)) && stat == PL_PAD_STAT_L_ATTACK)
                 setRno12(PL_RNO1_L_ATTACK_JUMP, 0);
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_L);
             if (plFlag & PLFLG_GROUND)
                 setRno12(PL_RNO1_JUMP_LAND, 0);
@@ -823,7 +823,7 @@ void cPl15::r1_hAttackJump()
         speedY = -(gravityDef * 10.0f);
         gravity = gravityDef * 3.0f;
     case 3:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer)
             motion.moveMotion();
         if (plFlag & PLFLG_GROUND) {
@@ -845,10 +845,10 @@ void cPl15::r1_hAttackJump()
         plSeReq3D(PL_SE_BANK_PL, 4, pos);
         copyVec(airMove, unitVec);
     case 5: {
-        plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_08;
+        plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
                 pl_to_normal();
             }
         }
@@ -887,7 +887,7 @@ void cPl15::r1_lAttackKakku()
         nextAtkOk = 1;
     }
     case 1:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (attackStep >= 3) {
             zanzouKindSub = 0;
             zanzouKind = 0;
@@ -900,7 +900,7 @@ void cPl15::r1_lAttackKakku()
         }
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
                 u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
                 switch (getPlPadStat(&seq)) {
                 case PL_PAD_STAT_L_ATTACK:
@@ -926,7 +926,7 @@ void cPl15::r1_lAttackKakku()
             if (attackStep < 3 && nextAtkOk && (stat = getPlPadStat(&seq)) && stat == PL_PAD_STAT_L_ATTACK)
                 setRno12(PL_RNO1_L_ATTACK_KAKKU, 0);
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_L);
         }
         break;
@@ -947,7 +947,7 @@ void cPl15::r1_hAttackKakku()
         attackStep++;
         rno2 = 1;
     case 1:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (plFlag & PLFLG_GROUND) {
             plFlag &= ~PLFLG_AIR;
             setRno12(PL_RNO1_KAKKU_LAND, 0);
@@ -956,7 +956,7 @@ void cPl15::r1_hAttackKakku()
         }
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
                 u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
                 switch (getPlPadStat(&seq)) {
                 case PL_PAD_STAT_L_ATTACK:
@@ -1002,7 +1002,7 @@ void cPl15::r1_Attack_ryuha0()
         }
     }
     case 1:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 ckPlFlagBits &= ~CK_RYUHA0;
@@ -1099,7 +1099,7 @@ void cPl15::r1_Attack_ryuha1()
         kageDispSet(1);
         oba.flag &= ~cOba::OBA_OFF;
     case 4:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END ||
                 motion.motion[MOTION_HALF_0].frame >= 110.0f) {
@@ -1181,10 +1181,10 @@ void cPl15::r1_Attack_ryuha3()
         motion.setMotion(motionPtr, PL_MOT_WAIT, NULL, 0, sequencePtr, PL_MOT_WAIT, 0.0f, 60.0f, 0);
         setPlMotionSpeed(this, 0.0f);
         plFlag &= ~PLFLG_PIYO;
-        plStatus |= PL_STATUS_4000;
+        plStatus |= PL_STATUS_NO_MOVE;
         effect_sys.emi_set(EFF_RYUHA3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
     case 1:
-        plStatus |= PL_STATUS_4000 | PL_STATUS_08;
+        plStatus |= PL_STATUS_NO_MOVE | PL_STATUS_ATTACK;
         motion.moveMotion();
         if (alpha > 0x10) {
             alpha -= 0x10;
@@ -1196,7 +1196,7 @@ void cPl15::r1_Attack_ryuha3()
         }
         break;
     case 2:
-        plStatus |= PL_STATUS_4000 | PL_STATUS_08;
+        plStatus |= PL_STATUS_NO_MOVE | PL_STATUS_ATTACK;
         Hide();
         motion.moveMotion();
         if (--timer <= 0) {
@@ -1232,7 +1232,7 @@ void cPl15::r1_Attack_ryuha3()
         effect_sys.emi_set(EFF_RYUHA3_APPEAR, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99,
                            0, 0);
     case 4:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 rno2++;
@@ -1249,7 +1249,7 @@ void cPl15::r1_Attack_ryuha3()
         timer = 0;
         plSeReq3D(PL_SE_BANK_USERYUHA, 2, pos);
     case 6:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             motion.moveMotion();
         }
@@ -1271,7 +1271,7 @@ void cPl15::r1_Attack_ryuha3()
         resetWepMove();
         effect_sys.emi_set(EFF_RYUHA3_LAND, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
     case 8:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
@@ -1365,7 +1365,7 @@ void cPl15::r1_Attack_ryuha5()
 
 void cPl15::r1_spCombo()
 {
-    plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_08;
+    plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
     setAttackType(CPL_ATK_TYPE_SP);
     zanzouKindSub = 0;
     zanzouKind = 0;

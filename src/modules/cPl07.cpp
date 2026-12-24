@@ -361,13 +361,13 @@ void cPl07::r1_lAttack()
         plPadInputClear();
         rno2 = 1;
     case 1:
-        plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_08;
+        plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 if (attackStep < 8) {
                     setRno12(PL_RNO1_L_ATTACK_BACK, 0);
                 } else {
-                    plStatus |= PL_STATUS_NO_CANCEL;
+                    plStatus |= PL_STATUS_ATTACK_END;
                     pl_to_normal();
                 }
             } else if (attackStep >= 8) {
@@ -389,7 +389,7 @@ void cPl07::r1_lAttack()
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
             checkPadChangeAction(&seq);
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
             if (seq & PL_SEQ_EFF) {
                 if (attackStep == 7)
@@ -427,7 +427,7 @@ static inline s16 getTimer(cPl *pl) { return pl->timer; }
 
 void cPl07::r1_l2Attack()
 {
-    setAttackType(CPL_ATK_TYPE_17);
+    setAttackType(CPL_ATK_TYPE_L2);
     switch (rno2) {
     case 0:
         plPadInputClear();
@@ -619,10 +619,10 @@ void cPl07::r1_lAttackJump()
         }
         plSeReq3D(PL_SE_BANK_PL, 44, pos);
     case 1:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
                 u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
                 int stat;
                 if ((stat = getPlPadStat(&seq)) && stat == PL_PAD_STAT_L_ATTACK)
@@ -673,7 +673,7 @@ void cPl07::r1_hAttackJump()
         plSeReq3D(PL_SE_BANK_PL, 45, pos);
         plSeReq3D(PL_SE_BANK_PL, 2, pos);
     case 3:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer)
             motion.moveMotion();
         if (plFlag & PLFLG_GROUND) {
@@ -698,10 +698,10 @@ void cPl07::r1_hAttackJump()
         plSeReq3D(PL_SE_BANK_PL, 4, pos);
         copyVec(airMove, unitVec);
     case 5: {
-        plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_08;
+        plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
                 pl_to_normal();
             }
         }
@@ -924,7 +924,7 @@ void cPl07::r1_Attack_ryuha1()
         plSeReq3D(PL_SE_BANK_USERYUHA, 0, pos);
         timer2 = 0;
     case 1:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 if (timer2 != 0)
@@ -1293,7 +1293,7 @@ int cPl07::cPl07_Keyck_ryuha4_0()
 
 void cPl07::r1_spCombo()
 {
-    plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_08;
+    plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
     setAttackType(CPL_ATK_TYPE_SP);
     switch (rno2) {
     case 0:

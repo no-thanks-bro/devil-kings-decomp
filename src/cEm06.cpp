@@ -757,7 +757,7 @@ void cEm06::em_r1_sub_battle_bk()
                 }
             }
             if ((emBaseFlg & EMBASEFLG_TARGET_PL) && targetTime <= 0) {
-                if ((PlCtrl.pPl->plStatus & PL_STATUS_08) && GameRnd() % 10 < emExt->guardRate)
+                if ((PlCtrl.pPl->plStatus & PL_STATUS_ATTACK) && GameRnd() % 10 < emExt->guardRate)
                     setRno01(R0_MOVE, R1_GUARD);
             }
         }

@@ -52,7 +52,7 @@ void cPlWep0301::r0_init()
 
 void cPlWep0301::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
 {
-    if (attackPosScaleType == 15 && (parentPl->equipFlag & PL_EQUIPFLG_4000)) {
+    if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_L2 && (parentPl->equipFlag & PL_EQUIPFLG_L2_STRONG)) {
         switch (no) {
         case 0:
             pos[2] = 6.0f;

@@ -20,7 +20,7 @@ void cPl::seqFootEffect(u32 seq)
     u8 group;
     cEFF_SYSTEM::EFF_KIND kind;
 
-    if (rno1 == 0x40) {
+    if (rno1 == PL_RNO1_EVENT) {
         group = 1;
         kind = cEFF_SYSTEM::EFF_KIND_5;
     } else {
@@ -74,7 +74,7 @@ void cPl::seqLandEffect(u32 seq)
         } else {
             u32 no;
 
-            switch (field_0x7e0) {
+            switch (footKind) {
             case 0:
             default:
                 no = 2;
@@ -99,7 +99,7 @@ void cPl::seqDownEffect(u32 seq)
         } else {
             u32 no;
 
-            switch (field_0x7e0) {
+            switch (footKind) {
             case 0:
             default:
                 no = 3;
@@ -118,10 +118,10 @@ void cPl::seqDownEffect(u32 seq)
 
 void cPl::seqRotControl(u32 seq)
 {
-    if (seq & PL_SEQ_ROT_2)
-        plStatus |= 0x2;
-    else if (seq & PL_SEQ_ROT_4)
-        plStatus |= 0x4;
+    if (seq & PL_SEQ_NO_TURN)
+        plStatus |= PL_STATUS_NO_TURN;
+    else if (seq & PL_SEQ_TURN_SLOW)
+        plStatus |= PL_STATUS_TURN_SLOW;
 }
 
 void cPl::seqCallCamVibe(u32 seq)
@@ -135,13 +135,13 @@ void cPl::seqCallCamVibe(u32 seq)
 void cPl::seqAtkRBitChk(u32 seq)
 {
     if (seq & PL_SEQ_ATK_R)
-        plStatus |= 0x2000;
+        plStatus |= PL_STATUS_ATK_R;
 }
 
 void cPl::seqAtkLBitChk(u32 seq)
 {
     if (seq & PL_SEQ_ATK_L)
-        plStatus |= 0x100000;
+        plStatus |= PL_STATUS_ATK_L;
 }
 
 int cPl::seqCallAtkREffChk(u32 seq)
@@ -170,25 +170,25 @@ int cPl::seqCallPlAtkVoiceChk(u32 seq)
     if (seq & PL_SEQ_VOICE) {
         if (plStatus & PL_STATUS_RYUHA) {
             if ((u32)get_PlId() < 16) {
-                u32 voice[] = { 0, 0x42, 0, 0x43, 1, 0xB }; /* kind, number */
+                u32 voice[] = { PL_SE_BANK_PL, 0x42, PL_SE_BANK_PL, 0x43, PL_SE_BANK_USERYUHA, 0xB }; /* PL_SE_BANK, number */
                 u8 no = GameRnd() % 3 * 2;
 
                 plSeReq3D(voice[no], voice[no + 1], pos);
             }
-        } else if (nowAttackType == 17) {
-            u32 voice[] = { 0, 0x42, 0, 0x43, 0, 0x5B };
+        } else if (nowAttackType == CPL_ATK_TYPE_L2) {
+            u32 voice[] = { PL_SE_BANK_PL, 0x42, PL_SE_BANK_PL, 0x43, PL_SE_BANK_PL, 0x5B };
             u8 no = GameRnd() % 3 * 2;
 
             plSeReq3D(voice[no], voice[no + 1], pos);
-        } else if (nowAttackType == 0 && (attackStep & 7) == 0) {
-            plSeReq3D(0, GameRnd() % 3 + 0x29, pos);
+        } else if (nowAttackType == CPL_ATK_TYPE_L && (attackStep & 7) == 0) {
+            plSeReq3D(PL_SE_BANK_PL, GameRnd() % 3 + 0x29, pos);
         } else if (GameRnd() & 1) {
             u32 no = GameRnd() % 5 + 0x24;
 
             if (plFlag & PLFLG_UMA)
-                plSeReq3D(0, no, getWMat2()[3]);
+                plSeReq3D(PL_SE_BANK_PL, no, getWMat2()[3]);
             else
-                plSeReq3D(0, no, pos);
+                plSeReq3D(PL_SE_BANK_PL, no, pos);
         }
         return 1;
     }
@@ -228,7 +228,7 @@ void cPl::plFootEffSet(CPL_JNT_TBL jnt, cEFF_SYSTEM::EFF_KIND kind, u8 group)
 {
     MTX *mat = (MTX *)getPartsPtr(jntNo[jnt])->getWMat2();
 
-    if (floorFlag & 0x10) {
+    if (floorFlag & FLOOR_WATER) {
         VEC effPos;
         f32 waterY = Game.get_pRoom()->getWaterY() + 1.5f;
 
@@ -250,7 +250,7 @@ void cPl::plFootSEReq(u32 foot)
     if (get_PlId() == PL_ID_21) {
         SndSE.seReq3D(plEmBankNo, foot + 10, pos, 0, 0, 0, 0);
     } else {
-        switch (field_0x7e0) {
+        switch (footKind) {
         case 0:
             break;
         case 1:
@@ -267,7 +267,7 @@ void cPl::plFootSEReq(u32 foot)
 /* A sound that depends on the ground. */
 void cPl::plSEGroundReq(u32 no)
 {
-    if (floorFlag & 0x10)
+    if (floorFlag & FLOOR_WATER)
         no += 100;
     else if (floorFlag & 0x4)
         no += 80;

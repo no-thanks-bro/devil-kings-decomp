@@ -27,35 +27,36 @@ enum PL_ID
 enum PL_STATUS
 {
     PL_STATUS_RUN = 0x1,
-    PL_STATUS_STAND_UP = 0x2,     /* GUESS */
-    PL_STATUS_4 = 0x4,            /* GUESS: it turns only slowly */
-    PL_STATUS_08 = 0x8,           /* GUESS: it strikes */
+    PL_STATUS_NO_TURN = 0x2,      /* it does not turn to the stick or to its target */
+    PL_STATUS_TURN_SLOW = 0x4,    /* it turns to the stick only slowly */
+    PL_STATUS_ATTACK = 0x8,       /* it strikes; enemies near it raise their guard */
     PL_STATUS_GUARD_LOOP = 0x10,  /* it holds its guard up */
-    PL_STATUS_GUARD = 0x20,       /* GUESS */
+    PL_STATUS_GUARD = 0x20,       /* its guard has just stopped a blow */
     PL_STATUS_DM = 0x40,          /* a blow has it */
-    PL_STATUS_JUMP_U = 0x80,      /* GUESS: on the way up */
-    PL_STATUS_JUMP_D = 0x100,     /* GUESS: on the way down */
-    PL_STATUS_400 = 0x400,        /* the time of the combo stands still */
-    PL_STATUS_NO_CANCEL = 0x1000, /* GUESS */
-    PL_STATUS_L_ATK_SEQ = 0x2000, /* GUESS: the sequence says that the light attack hits now */
-    PL_STATUS_4000 = 0x4000,
+    PL_STATUS_JUMP_U = 0x80,      /* in the air, on the way up */
+    PL_STATUS_JUMP_D = 0x100,     /* on the way down */
+    PL_STATUS_COMBO_TIMER_STOP = 0x400, /* the time of the combo stands still; nothing sets it */
+    PL_STATUS_ATTACK_END = 0x1000, /* the attack is over or may be broken off; only set */
+    PL_STATUS_ATK_R = 0x2000,     /* the sequence says that the right weapon, plWep[0], hits now */
+    PL_STATUS_NO_MOVE = 0x4000,   /* it stays where it is, whatever its motion does */
     PL_STATUS_RYUHA = 0x8000,
-    PL_STATUS_SP_COMBO = 0x10000, /* GUESS */
-    PL_STATUS_NO_FLINCH = 0x20000, /* GUESS: a blow does not stop it, but takes half as much again */
+    PL_STATUS_SP_COMBO = 0x10000, /* its super combo */
+    PL_STATUS_NO_FLINCH = 0x20000, /* a blow does not stop it, but takes half as much again */
+    PL_STATUS_NO_MOVE_Y = 0x40000, /* neither jump nor fall nor ground change its height; nothing sets it */
     PL_STATUS_KAIHI = 0x80000,    /* it gets out of the way */
-    PL_STATUS_R_ATK_SEQ = 0x100000, /* GUESS: the same for the other one */
-    PL_STATUS_200000 = 0x200000,  /* GUESS: a blow pulls it near or lets it fly */
+    PL_STATUS_ATK_L = 0x100000,   /* the same for the left one, plWep[1] */
+    PL_STATUS_DOWN_KAIHI_OK = 0x200000, /* a blow pulls it near or lets it fly: the jump button gets it out of that */
     PL_STATUS_ATK_HIT = 0x400000, /* its blow has hit */
     PL_STATUS_ATK_HAJIKARE = 0x3000000, /* its blow was turned away (two bits) */
     PL_STATUS_KAKKU = 0x800000,   /* it glides */
-    PL_STATUS_H_ATK_LAND = 0x1000000, /* GUESS: the heavy attack in the air has come down */
+    PL_STATUS_H_ATK_LAND = 0x1000000, /* the heavy attack in the air has come down */
     PL_STATUS_FALL = 0x2000000,   /* the ground is gone under it, without a jump */
-    PL_STATUS_JUMP_LAND = 0x4000000, /* GUESS */
-    PL_STATUS_DAMAGE = 0x8000000, /* GUESS: it is hit or lies on the ground */
+    PL_STATUS_JUMP_LAND = 0x4000000, /* it lands after a jump or a flight */
+    PL_STATUS_NO_GUARD = 0x8000000, /* it cannot guard or get out of the way (bare hands, some styles) */
     PL_STATUS_WAIT = 0x10000000,  /* it stands or runs */
-    PL_STATUS_L_ATTACK = 0x20000000, /* GUESS */
-    PL_STATUS_L_ATTACK_BACK = 0x40000000, /* GUESS: the way back from it */
-    PL_STATUS_FREE = 0x80000000   /* GUESS: it can do anything now */
+    PL_STATUS_L_ATTACK = 0x20000000,
+    PL_STATUS_L_ATTACK_BACK = 0x40000000, /* the way back from it */
+    PL_STATUS_FREE = 0x80000000   /* it stands, runs or guards; only set */
 };
 
 /* cPl::dmStatus: what a blow does to it in this frame */
@@ -76,31 +77,31 @@ enum PL_DM_STATUS
 /* cPl::plFlag: what stays */
 enum PL_FLAG
 {
-    PLFLG_SP_COMBO = 0x1,  /* GUESS */
+    PLFLG_SP_COMBO = 0x1,  /* the scene in front of a super combo (cPl05) */
     PLFLG_GROUND = 0x2,    /* it stands on the ground, or sits on a horse */
     PLFLG_NO_RYUHA = 0x4,
     PLFLG_CAMERA = 0x8,    /* a scene of the camera for one of its styles runs */
-    PLFLG_KABE = 0x10,     /* GUESS: a wall is in its way */
+    PLFLG_KABE = 0x10,     /* a wall is in its way */
     PLFLG_OBA_HIT = 0x20,  /* another body pushes it */
-    PLFLG_KYOUKA = 0x40,   /* GUESS: more critical blows */
-    PLFLG_UMA = 0x80,      /* GUESS: sits on a horse */
-    PLFLG_100 = 0x100,
-    PLFLG_200 = 0x200,     /* the pieces of armour of cPl10 and cPl11 protect it (armorNum) */
+    PLFLG_CRITICAL = 0x40, /* this blow is a critical one */
+    PLFLG_UMA = 0x80,      /* it sits on a horse */
+    PLFLG_ATK_UP = 0x100,  /* its blows are stronger, by atkUpLevel (cPl03) */
+    PLFLG_ARMOR = 0x200,   /* the pieces of armour of cPl10 and cPl11 protect it (armorNum) */
     PLFLG_AIR = 0x400,     /* it is in the air */
     PLFLG_PIYO = 0x800,    /* it is dazed */
     PLFLG_UMA_RYUHA = 0x1000, /* its horse runs everything down for a while */
     PLFLG_UMA_SP = 0x2000,    /* the same, stronger and longer */
-    PLFLG_EXP_ADD = 0x4000, /* GUESS: gets more experience */
+    PLFLG_EXP_ADD = 0x4000, /* GUESS: gets more experience; nothing sets it, it only ends with expAddTime */
     PLFLG_COMBO_TIMER_STOP = 0x8000,
     PLFLG_UMA_NORIORI = 0x10000, /* it gets on its horse or off it */
     PLFLG_NO_WEP_ATTR = 0x20000, /* the weapon has no attribute */
-    PLFLG_NO_UMA = 0x40000,      /* GUESS: cannot get on a horse now */
+    PLFLG_NO_UMA = 0x40000,      /* it cannot get on a horse now */
     PLFLG_NO_REEL = 0x80000,     /* a blow does not stop it */
     PLFLG_FEVER = 0x100000,
     PLFLG_FEVER_2 = 0x200000,
     PLFLG_UMA_RIDE = 0x400000,  /* it gets on its horse in this frame */
-    PLFLG_ATK_START = 0x800000, /* GUESS: the next attack is the first one of a combo */
-    PLFLG_DEVIL = 0x1000000, /* GUESS: twice the damage, three times the combo */
+    PLFLG_ATK_START = 0x800000, /* the next attack is the first one of a row */
+    PLFLG_DEVIL = 0x1000000, /* twice the damage, three times the combo */
     PLFLG_EVENT = 0x2000000, /* an event has it (plEventFlagOn) */
     PLFLG_NO_DAMAGE = 0x4000000, /* only a super combo hurts it */
     PLFLG_FPS = 0x8000000    /* the camera looks through its eyes (cPl04) */
@@ -109,18 +110,39 @@ enum PL_FLAG
 /* cPl::spStatFlag: what a style changes for a while (_SPSTAT_DATA) */
 enum SP_STAT
 {
-    SP_STAT_1 = 0x1,
+    SP_STAT_DM = 0x1,       /* the damage it takes, as a rate */
+    SP_STAT_DM_HALF = 0x2,  /* half of it; nothing sets it */
     SP_STAT_NO_DEFENCE = 0x4,
     SP_STAT_DEFENCE = 0x8,
     SP_STAT_ATK_HALF = 0x10,
     SP_STAT_ATK = 0x20,
-    SP_STAT_80 = 0x80,
-    SP_STAT_100 = 0x100,
-    SP_STAT_200 = 0x200,
+    SP_STAT_SPEED = 0x80,   /* how fast it runs, as a rate */
+    SP_STAT_HP_SUB = 0x100, /* its life runs out: so much in each frame */
+    SP_STAT_GAUGE_SUB = 0x200, /* the same for the gauge */
     SP_STAT_NO_HP_ADD = 0x400,
     SP_STAT_NO_JUMP = 0x800,
     SP_STAT_NO_KAIHI = 0x1000,
-    SP_STAT_2000 = 0x2000 /* blows add nothing to the gauge */
+    SP_STAT_NO_GAUGE_ADD = 0x2000 /* blows add nothing to the gauge */
+};
+
+/* cPl::paramSkillFlg: nothing sets them */
+enum PARAM_SKILL
+{
+    PARAM_SKILL_INVINCIBLE = 0x10,
+    PARAM_SKILL_NO_DAMAGE = 0x20,
+    PARAM_SKILL_NO_TARGET = 0x80, /* nobody looks for it */
+    PARAM_SKILL_HUTTOBI = 0x100   /* its blows throw the enemies away */
+};
+
+/* cPl::ckPlFlagBits: the style that runs. Players with bits of their own say so in their headers. */
+enum PL_CK
+{
+    PL_CK_RYUHA0 = 0x1,
+    PL_CK_RYUHA1 = 0x2,
+    PL_CK_RYUHA2 = 0x4,
+    PL_CK_RYUHA3 = 0x8,
+    PL_CK_RYUHA4 = 0x10,
+    PL_CK_SP_COMBO = 0x20 /* cPl03 */
 };
 
 /* cPl::equipFlag: what the player wears */
@@ -132,20 +154,20 @@ enum PL_EQUIP_FLAG
     PL_EQUIPFLG_NO_DARK = 0x8,
     PL_EQUIPFLG_FREE_GAUGE = 0x10,   /* the attacks take nothing from the gauge */
     PL_EQUIPFLG_NO_PIYO = 0x20,
-    PL_EQUIPFLG_40 = 0x40,
+    PL_EQUIPFLG_DM_GAUGE = 0x40,     /* a blow taken fills the gauge three times as much */
     PL_EQUIPFLG_NO_HP_ADD = 0x80,
     PL_EQUIPFLG_NO_GUARD = 0x100,
-    PL_EQUIPFLG_200 = 0x200,
+    PL_EQUIPFLG_ONE_HIT = 0x200,     /* every blow that hits it is deadly */
     PL_EQUIPFLG_HP_GAUGE = 0x400,    /* what the gauge lacks is taken from the life */
     PL_EQUIPFLG_CRITICAL = 0x800,
-    PL_EQUIPFLG_1000 = 0x1000,
-    PL_EQUIPFLG_FRIEND = 0x2000,     /* GUESS: does friends no harm */
-    PL_EQUIPFLG_4000 = 0x4000,
-    PL_EQUIPFLG_8000 = 0x8000,
+    PL_EQUIPFLG_BARE_HAND = 0x1000,  /* cPl08 fights without his weapon */
+    PL_EQUIPFLG_FRIEND = 0x2000,     /* its blows pass friends (ATK_FLAG_NO_FRIEND) */
+    PL_EQUIPFLG_L2_STRONG = 0x4000,  /* the second attack of cPl03 is stronger and reaches further */
+    PL_EQUIPFLG_BIG_FIRE_SHOT = 0x8000, /* cPl13 shoots the big fire */
     PL_EQUIPFLG_SHINGEN = 0x10000,    /* a voice cheers when little life is left (plEquip_Shingen) */
     PL_EQUIPFLG_MITUHIDE = 0x40000,   /* cEmGroupInfo::setKyoukouMituhide() again and again */
     PL_EQUIPFLG_TIME_LIMIT = 0x80000, /* a battle against the clock */
-    PL_EQUIPFLG_L2_DOUBLE = 0x100000, /* the second attack is twice as strong */
+    PL_EQUIPFLG_HAJIKI_DOUBLE = 0x100000, /* CPL_ATK_TYPE_GUARD_HAJIKI is twice as strong */
     PL_EQUIPFLG_COMBO_DOUBLE = 0x200000,
     PL_EQUIPFLG_TIME_START = 0x80000000 /* the clock is still to be set */
 };
@@ -193,10 +215,11 @@ enum PL_SEQ
 {
     PL_SEQ_FOOT_R = 0x1, /* GUESS: which side is which */
     PL_SEQ_FOOT_L = 0x2,
-    PL_SEQ_ROT_4 = 0x4,
-    PL_SEQ_ROT_2 = 0x8,
+    PL_SEQ_TURN_SLOW = 0x4, /* PL_STATUS_TURN_SLOW */
+    PL_SEQ_NO_TURN = 0x8,   /* PL_STATUS_NO_TURN */
     PL_SEQ_ATK_R = 0x10,
     PL_SEQ_ATK_R_EFF = 0x20,
+    PL_SEQ_AIR = 0x80,      /* for a blow that hits it now it is in the air */
     PL_SEQ_ATK_SE = 0x500,
     PL_SEQ_VOICE = 0x200,
     PL_SEQ_SHAKE = 0x800,
@@ -212,7 +235,7 @@ enum PL_SEQ
     PL_SEQ_EFF = 0x1000000, /* the moment for an effect or a sound of the motion */
     PL_SEQ_EFF_2 = 0x2000000, /* more of them */
     PL_SEQ_EFF_3 = 0x4000000,
-    PL_SEQ_WEP_HIDE = 0x8000000 /* GUESS: the weapon is not to be seen */
+    PL_SEQ_WEP_HIDE = 0x8000000 /* the weapon is not to be seen */
 };
 
 /* The motions that all players have. A light attack has two for each step: the blow and the way back. */
@@ -294,7 +317,7 @@ enum PL_PAD_STAT
     PL_PAD_STAT_RYUHA1,
     PL_PAD_STAT_SP_COMBO,
     PL_PAD_STAT_KAIHI,
-    PL_PAD_STAT_KAKKU,
+    PL_PAD_STAT_DOWN_KAIHI, /* out of a throw */
     PL_PAD_STAT_TAME,
     PL_PAD_STAT_L2_ATTACK
 };
@@ -387,8 +410,8 @@ struct _PLAYER_PARAM
     {
         int hp;             /* 0x00 */
         int comboStockMax;  /* 0x04: cPl::maxSuperComboGaugeStock */
-        int field_0x08;
-        int field_0x0c;
+        int exp;            /* 0x08: so much experience brings it to this level */
+        int ryuhaNum;       /* 0x0C: how many styles it has then */
     };
 
     LEVEL level[LEVEL_MAX]; /* 0x000 */
@@ -397,8 +420,8 @@ struct _PLAYER_PARAM
     int defPower;           /* 0x148 */
     int attr;               /* 0x14C */
     int powerType;          /* 0x150 */
-    f32 jumpSpeed;          /* 0x154: GUESS; this and the next two in tenths */
-    f32 jumpAddSpeed;       /* 0x158: GUESS */
+    f32 jumpSpeed;          /* 0x154: this and the next two in tenths */
+    f32 jumpAddSpeed;       /* 0x158: cPl::gravityDef */
     f32 height;             /* 0x15C */
     /* size 0x160 or more */
 };
@@ -429,7 +452,7 @@ struct WEP_PARAM
     int defPower;     /* 0x04 */
     int attr;         /* 0x08 */
     int criticalRate; /* 0x0C */
-    int atkGrow;      /* 0x10: GUESS: how much each level adds */
+    int atkGrow;      /* 0x10: how much each level adds */
     int defGrow;      /* 0x14 */
 }; /* size 0x18 */
 
@@ -444,7 +467,7 @@ struct PL_CAMERA_FILE
 class cPl : public cEnemyHuman
 {
 public:
-    /* Which places of the weapon strike: one row for each CPL_ATK_TYPE. */
+    /* Which places of the weapon strike: 0 to 13 as in CPL_ATK_TYPE. */
     enum ATTACK_POS_SCALE_TYPE
     {
         ATTACK_POS_SCALE_TYPE_L,
@@ -461,7 +484,7 @@ public:
         ATTACK_POS_SCALE_TYPE_RYUHA8,
         ATTACK_POS_SCALE_TYPE_RYUHA9,
         ATTACK_POS_SCALE_TYPE_SP,
-        ATTACK_POS_SCALE_TYPE_L2
+        ATTACK_POS_SCALE_TYPE_L2 = 15 /* only cPl03 */
     };
 
     enum CPL_ATK_TYPE
@@ -480,11 +503,11 @@ public:
         CPL_ATK_TYPE_RYUHA8,
         CPL_ATK_TYPE_RYUHA9,
         CPL_ATK_TYPE_SP,         /* the super combo */
-        CPL_ATK_TYPE_L2,
-        CPL_ATK_TYPE_15,
-        CPL_ATK_TYPE_16,
-        CPL_ATK_TYPE_17,
-        CPL_ATK_TYPE_18,
+        CPL_ATK_TYPE_GUARD_HAJIKI, /* the guard throws a blow back */
+        CPL_ATK_TYPE_UMA,        /* from the back of a horse */
+        CPL_ATK_TYPE_FIRE_SHOT,  /* only cPl13 */
+        CPL_ATK_TYPE_L2,         /* the second attack */
+        CPL_ATK_TYPE_ROKU_RENDA, /* only cPl01: its second attack in the state CK_PLFLG_ROKU */
         CPL_ATK_TYPE_NONE = 19,
         CPL_ATK_TYPE_MAX
     };
@@ -869,59 +892,59 @@ public:
     virtual void setDefaultWepAttack(u8);
     virtual int getPlPadStat(u32 *);
     virtual void parts_rot_proc();
-    virtual void r1_wait(); /* return type ? */
+    virtual void r1_wait();
     virtual void r1_run();
-    virtual void r1_guardLoop(); /* return type ? */
-    virtual void r1_guarding(); /* return type ? */
+    virtual void r1_guardLoop();
+    virtual void r1_guarding();
     virtual void r1_guarding_end_ck();
-    virtual void r1_guard_hajiki(); /* return type ? */
-    virtual void r1_atk_hajikare(); /* return type ? */
-    virtual void r1_jumpReady(); /* return type ? */
+    virtual void r1_guard_hajiki();
+    virtual void r1_atk_hajikare();
+    virtual void r1_jumpReady();
     virtual void r1_jumpU();
-    virtual void r1_jumpD(); /* return type ? */
-    virtual void r1_jumpLand(); /* return type ? */
-    virtual void r1_kaihi(); /* return type ? */
-    virtual void r1_down_kaihi(); /* return type ? */
+    virtual void r1_jumpD();
+    virtual void r1_jumpLand();
+    virtual void r1_kaihi();
+    virtual void r1_down_kaihi();
     virtual void r1_lAttack();
     virtual void r1_lAttackBack();
     virtual void r1_Attack_ryuha_jyunbi();
-    virtual void r1_Attack_ryuha0(); /* return type ? */
-    virtual void r1_Attack_ryuha1(); /* return type ? */
-    virtual void r1_Attack_ryuha2(); /* return type ? */
-    virtual void r1_Attack_ryuha3(); /* return type ? */
-    virtual void r1_Attack_ryuha4(); /* return type ? */
-    virtual void r1_Attack_ryuha5(); /* return type ? */
-    virtual void r1_Attack_ryuha6(); /* return type ? */
-    virtual void r1_Attack_ryuha7(); /* return type ? */
-    virtual void r1_Attack_ryuha8(); /* return type ? */
-    virtual void r1_Attack_ryuha9(); /* return type ? */
+    virtual void r1_Attack_ryuha0();
+    virtual void r1_Attack_ryuha1();
+    virtual void r1_Attack_ryuha2();
+    virtual void r1_Attack_ryuha3();
+    virtual void r1_Attack_ryuha4();
+    virtual void r1_Attack_ryuha5();
+    virtual void r1_Attack_ryuha6();
+    virtual void r1_Attack_ryuha7();
+    virtual void r1_Attack_ryuha8();
+    virtual void r1_Attack_ryuha9();
     virtual void r1_lAttackJump();
-    virtual void r1_hAttackJump(); /* return type ? */
+    virtual void r1_hAttackJump();
     virtual int r1_hAttackJump_sub();
     virtual void r1_lAttackKakku();
     virtual void r1_hAttackKakku();
-    virtual void r1_spPrepare(); /* return type ? */
+    virtual void r1_spPrepare();
     virtual void r1_spCombo();
     virtual void r1_Hikiyose();
-    virtual void r1_lDamage(); /* return type ? */
+    virtual void r1_lDamage();
     virtual void r1_huttobiDamage();
     virtual void r1_DownDamage();
     virtual void r1_UtuDownDamage();
     virtual void r1_AoDownDamage();
-    virtual void r1_utu_okiDamage(); /* return type ? */
-    virtual void r1_ao_okiDamage(); /* return type ? */
-    virtual void r1_piyo_Damage(); /* return type ? */
+    virtual void r1_utu_okiDamage();
+    virtual void r1_ao_okiDamage();
+    virtual void r1_piyo_Damage();
     virtual void r1_uki_ao_start_Damage();
     virtual void r1_uki_ao_loop_Damage();
     virtual void r1_uki_ao_kaiten_Damage();
     virtual void r1_kabe_dwon_Damage();
-    virtual void r1_bound_Damage(); /* return type ? */
-    virtual void r1_flyDamage(); /* return type ? */
+    virtual void r1_bound_Damage();
+    virtual void r1_flyDamage();
     virtual void r1_flyBoundDamage();
-    virtual void r1_sibireDamage(); /* return type ? */
-    virtual void r1_Tame(); /* return type ? */
-    virtual void r1_Die(); /* return type ? */
-    virtual void r1_fly_Die(); /* return type ? */
+    virtual void r1_sibireDamage();
+    virtual void r1_Tame();
+    virtual void r1_Die();
+    virtual void r1_fly_Die();
     virtual void r1_l2Attack();
     virtual void r1_l2AttackBack();
     virtual void seqFreeChk(u32);
@@ -953,8 +976,8 @@ public:
     }
     virtual void CreateWeapon() = 0;
     virtual int plPiyoGachaCk();
-    virtual void plMoveJoyCk(); /* return type ? */
-    virtual void plEquip_Shingen(); /* return type ? */
+    virtual void plMoveJoyCk();
+    virtual void plEquip_Shingen();
     virtual int plRyuhaOkCk(u8);
     virtual int set_lAttack(EMPL_ACTION *, int);
     virtual int set_RyuhaAttack(EMPL_ACTION *, u32);
@@ -989,8 +1012,7 @@ public:
     u32 plBankNo;                        /* 0x7D0 */
     u32 ryuhaBankNo[RYUHA_MAX];          /* 0x7D4: the sounds of the two styles */
     u32 wepBankNo;                       /* 0x7DC */
-    u16 field_0x7e0;                     /* 0x7E0 */
-    u8 field_0x7e2[0x2];                 /* 0x7E2 */
+    u16 footKind;                        /* 0x7E0: which sounds its steps and falls make: 0, 1 or 2 */
     u32 plCoreBankNo;                    /* 0x7E4 */
     u32 plplComBankNo;                   /* 0x7E8 */
     u32 plemComBankNo;                   /* 0x7EC */
@@ -1005,11 +1027,10 @@ public:
     ATK_PARAM *atkParamTbl;              /* 0xC4C */
     s16 *atkParamNoTbl;                  /* 0xC50 */
     u8 tokusyu_flag;                     /* 0xC54 */
-    s8 field_0xc55;                      /* 0xC55 */
+    s8 atkUpLevel;                       /* 0xC55: how much stronger PLFLG_ATK_UP makes it */
     s8 armorNum;                         /* 0xC56: how many pieces of cPlWep1005 or 1107 still protect it */
     u8 wepKind;                          /* 0xC57 */
     u8 wepLevel;                         /* 0xC58 */
-    u8 field_0xc59[0x7];                 /* 0xC59 */
     VEC airMove;                         /* 0xC60: how far it goes in a frame in the air, seen from itself */
     VEC pushMove;                        /* 0xC70: where a blow pushes it in this frame */
     s8 leftX;                            /* 0xC80: the sticks of the pad */
@@ -1020,11 +1041,10 @@ public:
     u8 ryuhaNo[RYUHA_MAX];               /* 0xCAC: the two styles it can use, RYUHA_NONE = none */
     s8 ryuhaSel;                         /* 0xCAE: which of them is chosen */
     u8 ryuhaNum;                         /* 0xCAF */
-    s8 useryuhaIdx;                      /* 0xCB0 ? */
-    u8 field_0xcb1[0x1];                 /* 0xCB1 */
+    s8 useryuhaIdx;                      /* 0xCB0 */
     s16 ryuhaTime;                       /* 0xCB2: frames until it can use a style again */
     s8 preRyuhaIdx;                      /* 0xCB4 */
-    u8 plLevel;                          /* 0xCB5 ? */
+    u8 plLevel;                          /* 0xCB5 */
     u8 plAttr;                           /* 0xCB6 */
     u8 plPowerType;                      /* 0xCB7 */
     int exp;                             /* 0xCB8 */
@@ -1036,8 +1056,8 @@ public:
     u32 padOnAll;                        /* 0xD00: all of padOn since plPadInputClear() */
     u16 padBit;                          /* 0xD04 */
     u16 padBitOld;                       /* 0xD06 */
-    u16 padBitTrg;                       /* 0xD08 ? */
-    u16 padBitRel;                       /* 0xD0A ? */
+    u16 padBitTrg;                       /* 0xD08 */
+    u16 padBitRel;                       /* 0xD0A */
     int attackStep;                      /* 0xD0C */
     int attackStepOld;                   /* 0xD10: the same in the last frame */
     int preAttackType;                   /* 0xD14 */
@@ -1046,7 +1066,7 @@ public:
     HIT_SE ryuhaHitSe[10][8];            /* 0x1218: the sound of a hit, for each step */
     int l2AttackHitSe[10];               /* 0x1498: the same for the second attack */
     DAMAGE_WORK dmLast;                  /* 0x14C0: the last blow that did damage */
-    u8 field_0x1520[0x4];                /* 0x1520 */
+    u8 field_0x1520[0x4];                /* 0x1520: not used */
     u32 comboCounter;                    /* 0x1524 */
     u32 preComboCounter;                 /* 0x1528 */
     int comboTimer;                      /* 0x152C */
@@ -1072,8 +1092,7 @@ public:
     f32 gamanDamage;                     /* 0x157C */
     int gamanTime;                       /* 0x1580 */
     int invincibleTime;                  /* 0x1584 */
-    u8 field_0x1588[0x8];                /* 0x1588 */
-    VEC attackHitEmData;                 /* 0x1590 ? */
+    VEC attackHitEmData;                 /* 0x1590 */
     f32 airSpeed;                        /* 0x15A0: how fast the stick moves it in the air */
     f32 atari_r;                         /* 0x15A4 */
     f32 kabe_r;                          /* 0x15A8 */
@@ -1083,57 +1102,51 @@ public:
     f32 defEquipPower;                   /* 0x15B8 */
     f32 gamanMax;                        /* 0x15BC: so much damage it bears before it reels */
     u32 paramSkillFlg;                   /* 0x15C0 */
-    int paramSkillTime;                  /* 0x15C4: GUESS: frames since a skill has set the rates */
+    int paramSkillTime;                  /* 0x15C4: counts the frames; below 0 the next three go back to 1 */
     f32 runSpeedRate;                    /* 0x15C8 */
     f32 atkBasePowerRate;                /* 0x15CC */
     f32 defBasePowerRate;                /* 0x15D0 */
-    f32 field_0x15d4;                    /* 0x15D4 ? */
-    f32 field_0x15d8;                    /* 0x15D8 ? */
-    f32 field_0x15dc;                    /* 0x15DC ? */
-    f32 field_0x15e0;                    /* 0x15E0 ? */
-    f32 field_0x15e4;                    /* 0x15E4 ? */
+    f32 camParam[5];                     /* 0x15D4: setCamParam(); nothing reads them */
     int zanzouKindSub;                   /* 0x15E8 */
     int zanzouKind;                      /* 0x15EC */
     u8 kakkuOk;                          /* 0x15F0: it can glide */
     u8 kakkuNum;                         /* 0x15F1: how often it can still do so in this jump */
-    u16 plKind;                          /* 0x15F2 ? */
-    u8 field_0x15f4[0xC];                /* 0x15F4 */
-    VEC tokusyuMove;                     /* 0x1600: GUESS: how it moves while tokusyu_flag is set */
-    VEC tokusyuTurn;                     /* 0x1610: GUESS */
+    u16 plKind;                          /* 0x15F2 */
+    VEC tokusyuMove;                     /* 0x1600: how it moves while tokusyu_flag is set */
+    VEC tokusyuTurn;                     /* 0x1610: and turns */
     int tobiNo;                          /* 0x1620: what it has thrown (cTobiCtrl), TOBI_NONE = nothing */
-    s8 wepAttr;                          /* 0x1624 ? */
+    s8 wepAttr;                          /* 0x1624 */
     s8 nowDamage;                        /* 0x1625 */
     s16 umaAtkTime;                      /* 0x1626: frames until the attack of its horse ends */
-    u16 field_0x1628;                    /* 0x1628 ? */
+    u16 field_0x1628;                    /* 0x1628: only set to 0, when it sits on no horse */
     s16 expAddTime;                      /* 0x162A: how long PLFLG_EXP_ADD stays */
     f32 stickAngle;                      /* 0x162C: the stick in the last frame, seen from the camera */
-    f32 spStat1;                         /* 0x1630 */
+    f32 spStatDm;                        /* 0x1630: what SP_STAT_... changes by how much */
     f32 spStatDef;                       /* 0x1634 */
     f32 spStatAtk;                       /* 0x1638 */
-    f32 spStat80;                        /* 0x163C */
-    int spStat100;                       /* 0x1640 */
-    int spStat200;                       /* 0x1644 */
+    f32 spStatSpeed;                     /* 0x163C */
+    int spStatHpSub;                     /* 0x1640 */
+    int spStatGaugeSub;                  /* 0x1644 */
     void *evtMotion;                     /* 0x1648 */
     void *evtSequence;                   /* 0x164C */
     int plEventFileCode;                 /* 0x1650 */
     u8 evtMotNo[EVT_MOT_MAX];            /* 0x1654: the motions of an event, one after the other */
     u8 evtMotLoopNum[EVT_MOT_MAX];       /* 0x165C: how often each one is played */
     u8 evtMotNum;                        /* 0x1664 */
-    u8 field_0x1665[0x3];                /* 0x1665 */
+    u8 field_0x1665[0x3];                /* 0x1665: not used */
     u8 gamanOn;                          /* 0x1668 */
     s8 darkWepDown;                      /* 0x1669: this blow has already taken its life (ck_DarkWepHpDown) */
     s16 moribundSeTime;                  /* 0x166A: frames until the sound of one with little life comes again */
     s16 devilTime;                       /* 0x166C: frames until PLFLG_DEVIL ends */
     u16 blurTime;                        /* 0x166E */
     u8 blurStep;                         /* 0x1670 */
-    u8 blurPower;                        /* 0x1671 ? */
-    u8 field_0x1672[0x2];                /* 0x1672 */
+    u8 blurPower;                        /* 0x1671 */
     int emplActTimer;                    /* 0x1674 */
     u16 emplActTblNo;                    /* 0x1678 */
     u8 emplActStep;                      /* 0x167A */
     u8 kaihiDir;                         /* 0x167B */
-    u16 noKaihi;                         /* 0x167C: GUESS: the computer never gets out of the way */
-    u16 field_0x167e;                    /* 0x167E ? */
+    u16 noKaihi;                         /* 0x167C: the computer never gets out of the way */
+    u16 field_0x167e;                    /* 0x167E: the first number of the file of its lists; nothing reads it */
     s16 kaihiTimer;                      /* 0x1680: frames until it can get out of the way again */
     u16 kaihiTime;                       /* 0x1682: what the timer starts with */
     s16 emplActWait;                     /* 0x1684: frames in which it does nothing */
@@ -1142,7 +1155,7 @@ public:
     u16 atkHitBit;                       /* 0x1688 */
     u16 atkHitBitOld;                    /* 0x168A */
     EMPL_ACTION **atkTbl[2];             /* 0x168C: lists of what the computer does with it */
-    EMPL_ACTION **field_0x1694[2];       /* 0x1694 */
+    EMPL_ACTION **atkTbl2[2];            /* 0x1694: more of them, for EMPL_ACT_NEXT */
     EMPL_ACTION **kaihiTbl[2];           /* 0x169C: how it answers an attack */
     EMPL_ACTION **flyKaihiTbl[2];        /* 0x16A4: the same while it is hit and flies */
     EMPL_ACTION *nowAct;                 /* 0x16AC */
@@ -1160,7 +1173,7 @@ public:
     f32 atkEquipPower;                   /* 0x16DC */
     f32 defEquipPower2;                  /* 0x16E0 */
     u8 criticalAdd;                      /* 0x16E4: of 100 blows so many more are critical ones */
-    u8 guardPower;                       /* 0x16E5: GUESS: its guard holds against more attackers */
+    u8 hajikiTimeSub;                    /* 0x16E5: so many frames less in which a guard throws a blow back; nothing sets it */
     s8 resurrectNum;                     /* 0x16E6: how often it can still come back to life */
     /* size 0x16F0 */
 };

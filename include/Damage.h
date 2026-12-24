@@ -83,7 +83,7 @@ public:
     };
     enum ATK_TYPE
     {
-        ATK_TYPE_17 = 17,
+        ATK_TYPE_L2 = 17,
         ATK_TYPE_THUNDER = 20, /* the thunder that is on another one */
         ATK_TYPE_TAMA = 24, /* GUESS: something that an enemy throws */
         ATK_TYPE_HINOTAMA = 25, /* by one that flies away on fire */

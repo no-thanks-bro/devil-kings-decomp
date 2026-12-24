@@ -1390,7 +1390,7 @@ void cCamera::Check_PlAction()
     }
     if (pPl->plStatus & PL_STATUS_RYUHA) {
         plAction.isRyuha = 1;
-        if (pPl->getId() == 4 && (pPl->ckPlFlagBits & 2))
+        if (pPl->getId() == 4 && (pPl->ckPlFlagBits & PL_CK_RYUHA1))
             reqPlCamera = 1;
     } else {
         plAction.isRyuha = 0;
@@ -1431,7 +1431,7 @@ void cCamera::Check_PlAction()
         plAction.isJumpLand = 1;
     else
         plAction.isJumpLand = 0;
-    if (pPl->plStatus & PL_STATUS_08)
+    if (pPl->plStatus & PL_STATUS_ATTACK)
         plAction.isAttack = 1;
     else
         plAction.isAttack = 0;

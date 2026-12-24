@@ -275,8 +275,8 @@ void cEFF_EFM::common_move2()
 
                 work.no = 1;
                 work.range = 10.0f;
-                if (coreFlg & EFM_ATK_17)
-                    work.type = cPl::CPL_ATK_TYPE_17;
+                if (coreFlg & EFM_ATK_L2)
+                    work.type = cPl::CPL_ATK_TYPE_L2;
                 else
                     work.type = cPl::CPL_ATK_TYPE_SP;
                 work.flag = ATK_CK_WORK::ATK_FLAG_02 | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
@@ -310,8 +310,8 @@ void cEFF_EFM::common_move2()
 
                 work.range = 30.0f;
                 work.no = 1;
-                if (coreFlg & EFM_ATK_17)
-                    work.type = cPl::CPL_ATK_TYPE_17;
+                if (coreFlg & EFM_ATK_L2)
+                    work.type = cPl::CPL_ATK_TYPE_L2;
                 else
                     work.type = cPl::CPL_ATK_TYPE_SP;
                 work.flag = ATK_CK_WORK::ATK_FLAG_02 | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
@@ -370,7 +370,7 @@ void cEFF_EFM::common_move3()
                 work.range = count * 2.0f;
                 if (work.range > 10.0f)
                     work.range = 10.0f;
-                work.type = cPl::CPL_ATK_TYPE_17;
+                work.type = cPl::CPL_ATK_TYPE_L2;
                 work.flag = ATK_CK_WORK::ATK_FLAG_02 | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
                 work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
                 work.se = 3;
@@ -401,8 +401,8 @@ void cEFF_EFM::common_move3()
 
                 work.range = 30.0f;
                 work.no = 1;
-                if (coreFlg & EFM_ATK_17)
-                    work.type = cPl::CPL_ATK_TYPE_17;
+                if (coreFlg & EFM_ATK_L2)
+                    work.type = cPl::CPL_ATK_TYPE_L2;
                 else
                     work.type = cPl::CPL_ATK_TYPE_SP;
                 work.flag = ATK_CK_WORK::ATK_FLAG_02 | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;

@@ -23,17 +23,6 @@ struct WEAPON_FILE
     u32 ryuha; /* 0x4 */
 };
 
-/* How a weapon grows, in its file. */
-struct WEAPON_PARAM
-{
-    int attack;      /* 0x00 */
-    int defence;     /* 0x04 */
-    int field_0x08;  /* 0x08 */
-    u8 field_0x0c[4];
-    int attackStep;  /* 0x10: for each level */
-    int defenceStep; /* 0x14 */
-};
-
 /* The first of the files that belong to the 22 characters. */
 enum
 {
@@ -656,10 +645,10 @@ void cPlCtrl::setPlEquipData()
             equipDefenceAdd = get_PlEquipUpData(PLUS_DEFENCE, equip[i].value);
             break;
         case 4:
-            setPlEquipBit(0);
+            setPlEquipBit(PL_EQUIP_EXP);
             break;
         case 5:
-            setPlEquipBit(51);
+            setPlEquipBit(PL_EQUIP_FULL_GAUGE);
             break;
         case 6:
             setPlEquipBit(PL_EQUIP_ANTI_SOLDIER);
@@ -686,10 +675,10 @@ void cPlCtrl::setPlEquipData()
             setPlEquipBit(PL_EQUIP_ANTI_NAME);
             break;
         case 14:
-            setPlEquipBit(9);
+            setPlEquipBit(PL_EQUIP_UMA_SPEED);
             break;
         case 15:
-            setPlEquipBit(10);
+            setPlEquipBit(PL_EQUIP_SHINGEN);
             break;
         case 16:
             set[0] |= 1;
@@ -701,22 +690,22 @@ void cPlCtrl::setPlEquipData()
             set[0] |= 4;
             break;
         case 19:
-            setPlEquipBit(12);
+            setPlEquipBit(PL_EQUIP_NO_FIRE);
             break;
         case 20:
-            setPlEquipBit(13);
+            setPlEquipBit(PL_EQUIP_NO_THUNDER);
             break;
         case 21:
-            setPlEquipBit(14);
+            setPlEquipBit(PL_EQUIP_NO_ICE);
             break;
         case 22:
-            setPlEquipBit(15);
+            setPlEquipBit(PL_EQUIP_NO_DARK);
             break;
         case 23:
-            setPlEquipBit(16);
+            setPlEquipBit(PL_EQUIP_GAUGE_RATE);
             break;
         case 24:
-            setPlEquipBit(17);
+            setPlEquipBit(PL_EQUIP_HAJIKI_DOUBLE);
             break;
         case 25:
             set[1] |= 1;
@@ -737,37 +726,37 @@ void cPlCtrl::setPlEquipData()
             set[2] |= 4;
             break;
         case 31:
-            setPlEquipBit(19);
+            setPlEquipBit(PL_EQUIP_SHIELD_BREAK);
             break;
         case 32:
-            setPlEquipBit(20);
+            setPlEquipBit(PL_EQUIP_L2_STRONG);
             break;
         case 33:
             setPlEquipBit(PL_EQUIP_COMBO_FRIEND);
             break;
         case 34:
-            setPlEquipBit(22);
+            setPlEquipBit(PL_EQUIP_DM_GAUGE);
             break;
         case 35:
             setPlEquipBit(PL_EQUIP_BLOW_AWAY);
             break;
         case 36:
-            setPlEquipBit(24);
+            setPlEquipBit(PL_EQUIP_EMPL_POWER);
             break;
         case 37:
-            setPlEquipBit(25);
+            setPlEquipBit(PL_EQUIP_NO_PIYO);
             break;
         case 38:
-            setPlEquipBit(26);
+            setPlEquipBit(PL_EQUIP_RARE_ITEM);
             break;
         case 39:
-            setPlEquipBit(27);
+            setPlEquipBit(PL_EQUIP_PIYO);
             break;
         case 40:
-            setPlEquipBit(28);
+            setPlEquipBit(PL_EQUIP_HP_ADD);
             break;
         case 41:
-            setPlEquipBit(29);
+            setPlEquipBit(PL_EQUIP_BIG_FIRE_SHOT);
             break;
         case 42:
         case 43:
@@ -780,7 +769,7 @@ void cPlCtrl::setPlEquipData()
             setPlEquipBit(PL_EQUIP_OWN_BGM);
             break;
         case 47:
-            setPlEquipBit(33);
+            setPlEquipBit(PL_EQUIP_COMBO_TIME);
             break;
         case 48:
             set[3] |= 1;
@@ -858,10 +847,10 @@ void cPlCtrl::setPlEquipData()
             set[10] |= 4;
             break;
         case 73:
-            setPlEquipBit(43);
+            setPlEquipBit(PL_EQUIP_HP_GAUGE);
             break;
         case 74:
-            setPlEquipBit(48);
+            setPlEquipBit(PL_EQUIP_CRITICAL);
             break;
         case 75:
             setPlEquipBit(PL_EQUIP_TIME_LIMIT);
@@ -870,13 +859,13 @@ void cPlCtrl::setPlEquipData()
             setPlEquipBit(PL_EQUIP_GUARD_BREAK);
             break;
         case 77:
-            setPlEquipBit(45);
+            setPlEquipBit(PL_EQUIP_RANDOM_VOICE);
             break;
         case 78:
-            setPlEquipBit(46);
+            setPlEquipBit(PL_EQUIP_MITUHIDE);
             break;
         case 79:
-            setPlEquipBit(PL_EQUIP_START_MSG);
+            setPlEquipBit(PL_EQUIP_BARE_HAND);
             break;
         default:
             equip[i].no = -1;
@@ -887,39 +876,39 @@ void cPlCtrl::setPlEquipData()
         if ((set[i] & 7) == 7) {
             switch (i) {
             case 0:
-                setPlEquipBit(11);
+                setPlEquipBit(PL_EQUIP_SPEED);
                 break;
             case 1:
-                setPlEquipBit(50);
+                setPlEquipBit(PL_EQUIP_RESURRECT);
                 break;
             case 2:
-                setPlEquipBit(52);
+                setPlEquipBit(PL_EQUIP_COMBO_DOUBLE);
                 break;
             case 3:
-                setPlEquipBit(34);
+                setPlEquipBit(PL_EQUIP_ATK_HP_SUB);
                 break;
             case 4:
-                setPlEquipBit(35);
+                setPlEquipBit(PL_EQUIP_ATK_DM);
                 break;
             case 5:
-                setPlEquipBit(36);
+                setPlEquipBit(PL_EQUIP_ATK_NO_HP_ADD);
                 break;
             case 6:
-                setPlEquipBit(37);
+                setPlEquipBit(PL_EQUIP_NO_HP_ADD);
                 eqAddItemRareNum += 3;
                 break;
             case 7:
-                setPlEquipBit(38);
+                setPlEquipBit(PL_EQUIP_ATK_NO_GUARD);
                 break;
             case 8:
-                setPlEquipBit(39);
+                setPlEquipBit(PL_EQUIP_NO_GUARD);
                 eqAddItemNum += 5;
                 break;
             case 9:
-                setPlEquipBit(41);
+                setPlEquipBit(PL_EQUIP_ONE_HIT);
                 break;
             case 10:
-                setPlEquipBit(42);
+                setPlEquipBit(PL_EQUIP_ONE_HIT_2);
                 eqAddItemRareNum += 5;
                 break;
             }
@@ -981,8 +970,8 @@ void cPlCtrl::set_plBaseData_ID(u8 id, int *attr, PL_LEVEL_DATA *data)
         data[i].param.defence = defence;
         data[i].param.life = param->level[i].hp;
         data[i].comboStockMax = param->level[i].comboStockMax;
-        data[i].ryuhaNum = param->level[i].field_0x0c;
-        data[i].exp = param->level[i].field_0x08;
+        data[i].ryuhaNum = param->level[i].ryuhaNum;
+        data[i].exp = param->level[i].exp;
     }
     *attr = param->attr;
     Memory.freeHeap(param, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1603);
@@ -990,12 +979,12 @@ void cPlCtrl::set_plBaseData_ID(u8 id, int *attr, PL_LEVEL_DATA *data)
 
 void cPlCtrl::set_wepBaseData_ID(u8 id, WEAPON_LEVEL_DATA *data)
 {
-    WEAPON_PARAM *param = (WEAPON_PARAM *)FileReadAlloc(id + FILE_WEAPON_PARAM, cMemory::HEAP_DEFAULT, 0);
+    WEP_PARAM *param = (WEP_PARAM *)FileReadAlloc(id + FILE_WEAPON_PARAM, cMemory::HEAP_DEFAULT, 0);
 
     for (u16 i = 0; i < PL_WEAPON_MAX; i++) {
-        data[i].attack = (int)get_weplevelAtk(param[i].attack, data[i].level, param[i].attackStep);
-        data[i].defence = (int)get_weplevelAtk(param[i].defence, data[i].level, param[i].defenceStep);
-        data[i].attribute = param[i].field_0x08;
+        data[i].attack = (int)get_weplevelAtk(param[i].atkPower, data[i].level, param[i].atkGrow);
+        data[i].defence = (int)get_weplevelAtk(param[i].defPower, data[i].level, param[i].defGrow);
+        data[i].attribute = param[i].attr;
     }
     Memory.freeHeap(param, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1634);
 }

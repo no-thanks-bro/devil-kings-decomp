@@ -307,7 +307,7 @@ void cPl11::Initialize()
     defaultWepNum = 2;
     for (u16 i = 0; i < 8; i++) {
         attackFlag[CPL_ATK_TYPE_RYUHA0][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
-        attackFlag[CPL_ATK_TYPE_17][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
+        attackFlag[CPL_ATK_TYPE_L2][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
         attackFlag[CPL_ATK_TYPE_RYUHA1][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
         attackFlag[CPL_ATK_TYPE_RYUHA1][i] |= ATK_CK_WORK::ATK_FLAG_20000;
         attackFlag[CPL_ATK_TYPE_RYUHA3][i] |= ATK_CK_WORK::ATK_FLAG_20000 | ATK_CK_WORK::ATK_FLAG_80;
@@ -315,12 +315,12 @@ void cPl11::Initialize()
         attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_20000 | ATK_CK_WORK::ATK_FLAG_80;
         if (emflg & EMFLG_ENEMY) {
             attackFlag[CPL_ATK_TYPE_RYUHA0][i] |= ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
-            attackFlag[CPL_ATK_TYPE_17][i] |= ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
+            attackFlag[CPL_ATK_TYPE_L2][i] |= ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
             attackFlag[CPL_ATK_TYPE_RYUHA1][i] |= ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
             attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
         } else {
             attackFlag[CPL_ATK_TYPE_RYUHA0][i] |= ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
-            attackFlag[CPL_ATK_TYPE_17][i] |= ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
+            attackFlag[CPL_ATK_TYPE_L2][i] |= ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
             attackFlag[CPL_ATK_TYPE_RYUHA1][i] |= ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
             attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
         }
@@ -330,8 +330,8 @@ void cPl11::Initialize()
     attackKind[CPL_ATK_TYPE_JUMP_H][0] = ATK_CK_WORK::ATK_KIND_2;
     attackKind[CPL_ATK_TYPE_RYUHA0][0] = ATK_CK_WORK::ATK_KIND_0;
     attackKind[CPL_ATK_TYPE_RYUHA0][1] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
-    attackKind[CPL_ATK_TYPE_17][0] = ATK_CK_WORK::ATK_KIND_0;
-    attackKind[CPL_ATK_TYPE_17][1] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
+    attackKind[CPL_ATK_TYPE_L2][0] = ATK_CK_WORK::ATK_KIND_0;
+    attackKind[CPL_ATK_TYPE_L2][1] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
     attackKind[CPL_ATK_TYPE_RYUHA1][0] = ATK_CK_WORK::ATK_KIND_HIZA_TUKI;
     attackKind[CPL_ATK_TYPE_RYUHA2][0] = ATK_CK_WORK::ATK_KIND_0;
     attackKind[CPL_ATK_TYPE_RYUHA2][1] = ATK_CK_WORK::ATK_KIND_2;
@@ -424,13 +424,13 @@ void cPl11::r1_lAttack()
         rno2 = 1;
     }
     case 1:
-        plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_08;
+        plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 if (attackStep < 8) {
                     setRno12(PL_RNO1_L_ATTACK_BACK, 0);
                 } else {
-                    plStatus |= PL_STATUS_NO_CANCEL;
+                    plStatus |= PL_STATUS_ATTACK_END;
                     pl_to_normal();
                 }
             } else {
@@ -483,7 +483,7 @@ void cPl11::r1_lAttack()
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
             checkPadChangeAction(&seq);
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         }
         break;
@@ -513,7 +513,7 @@ void cPl11::r1_lAttackBack()
 
 void cPl11::r1_l2Attack()
 {
-    setAttackType(CPL_ATK_TYPE_17);
+    setAttackType(CPL_ATK_TYPE_L2);
     switch (rno2) {
     case 0:
         rno2++;
@@ -612,10 +612,10 @@ void cPl11::r1_lAttackJump()
         dmMove[3] = 1.0f;
         timer = 0;
     case 1:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
                 u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
                 int stat;
                 if ((stat = getPlPadStat(&seq)) && stat == PL_PAD_STAT_L_ATTACK)
@@ -692,7 +692,7 @@ void cPl11::r1_hAttackJump()
         speedY = -(gravityDef * 10.0f);
         gravity = gravityDef * 3.0f;
     case 3:
-        plStatus |= PL_STATUS_08;
+        plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer)
             motion.moveMotion();
         if (plFlag & PLFLG_GROUND) {
@@ -717,10 +717,10 @@ void cPl11::r1_hAttackJump()
         plSeReq3D(PL_SE_BANK_PL, 4, pos);
         copyVec(airMove, unitVec);
     case 5: {
-        plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_08;
+        plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plStatus |= PL_STATUS_NO_CANCEL;
+                plStatus |= PL_STATUS_ATTACK_END;
                 pl_to_normal();
             } else if (motFramePassCheck(60.0f)) {
                 if (floorFlag & FLOOR_WATER)
@@ -1042,7 +1042,7 @@ void cPl11::r1_Attack_ryuha4()
         attackStep = step;
         plPadInputClear();
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
-        plFlag &= ~PLFLG_200;
+        plFlag &= ~PLFLG_ARMOR;
         armorNum = 0;
         motion.setMotion(motionPtr, MOT_RYUHA4, NULL, 0, sequencePtr, MOT_RYUHA4, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         effect_sys.emi_set(EFF_RYUHA4, NULL, NULL, worldMat, this, 0,
@@ -1056,7 +1056,7 @@ void cPl11::r1_Attack_ryuha4()
                 pl_to_normal();
             } else if (motFramePassCheck(2.0f)) {
                 armorNum = ARMOR_MAX;
-                plFlag |= PLFLG_200;
+                plFlag |= PLFLG_ARMOR;
             }
         }
         break;
@@ -1102,7 +1102,7 @@ void cPl11::r1_Attack_ryuha5()
 
 void cPl11::r1_spCombo()
 {
-    plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_08;
+    plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
     setAttackType(CPL_ATK_TYPE_SP);
     switch (rno2) {
     case 0: {

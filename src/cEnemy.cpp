@@ -259,7 +259,7 @@ void cEnemy::conboCountSet(int kind, u32 num)
 
     if (dm.emflg & EMFLG_PL) {
         if (basaraUpTime > 0)
-            basaraUp = dm.atk.type != ATK_CK_WORK::ATK_TYPE_17;
+            basaraUp = dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2;
         if (!(emflg & EMFLG_FRIEND))
             PlCtrl.pPl->addComboCounter(num, kind, basaraUp);
         else if (PlCtrl.ckPlEquipBit(PL_EQUIP_COMBO_FRIEND) == 1)
@@ -320,11 +320,11 @@ int cEnemy::dmCalc(u32 defence)
         else
             dm.atk.flag &= ~ATK_CK_WORK::ATK_FLAG_CRITICAL;
     }
-    if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_17 && basaraUpTime > 0)
+    if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2 && basaraUpTime > 0)
         damage += 500;
     damage = CLAMP(damage, 0, 8000);
     damage = (s16)(damage - down);
-    if (dm.atk.type == ATK_CK_WORK::ATK_TYPE_17)
+    if (dm.atk.type == ATK_CK_WORK::ATK_TYPE_L2)
         damage = CLAMP(damage, 0, 8000);
     else
         damage = CLAMP(damage, 100, 8000);

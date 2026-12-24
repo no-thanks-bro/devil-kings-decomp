@@ -29,11 +29,11 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
     VEC spd;
     VEC sideDir;
     MTX mat;
-    plFlag &= ~0x10;
+    plFlag &= ~PLFLG_KABE;
     wallFlag = 0;
-    if (rno1 == 1 || (get_PlId() == 6 && rno1 == 0x16)) {
-        if (spStatFlag & SP_STAT_80)
-            rate = spStat80;
+    if (rno1 == PL_RNO1_RUN || (get_PlId() == 6 && rno1 == PL_RNO1_RYUHA3)) {
+        if (spStatFlag & SP_STAT_SPEED)
+            rate = spStatSpeed;
         rate *= equipSpeedRate;
         if (rate >= 1.6f)
             rate = 1.6f;
@@ -76,7 +76,7 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
             poly = cAD.HitCheck(hit, from, to, kind, 0, 0, NULL, NULL);
         }
         if (hit) {
-            plFlag |= 0x10;
+            plFlag |= PLFLG_KABE;
             cAD.getFlag(poly, 0, wallFlag);
             cAD.getKoten(poly, 0, hitPos);
             cAD.getHosen(poly, 0, normal);
@@ -140,7 +140,7 @@ void cPl::moveY()
         emBaseFlg |= EMBASEFLG_GROUND;
         return;
     }
-    if (!(plStatus & 0x40000)) {
+    if (!(plStatus & PL_STATUS_NO_MOVE_Y)) {
         if (plFlag & PLFLG_AIR) {
             if (speedY > 0.0f)
                 plStatus |= PL_STATUS_JUMP_U;
@@ -271,8 +271,8 @@ int cPl::moveY_jumpD_sub()
         groundY = hitPos[1];
         if (pos[1] - hitPos[1] < 0.0f) {
             pos[1] = hitPos[1];
-            if (plStatus & PL_STATUS_08)
-                plStatus |= 0x1000;
+            if (plStatus & PL_STATUS_ATTACK)
+                plStatus |= PL_STATUS_ATTACK_END;
             cAD.getFlag(poly, 0, floorFlag);
             if (floorFlag & GROUND_SLOPE) {
                 moveY_noride_proc(poly);
@@ -282,8 +282,8 @@ int cPl::moveY_jumpD_sub()
             return 0;
         }
     } else {
-        if (plStatus & PL_STATUS_08)
-            plStatus |= 0x1000;
+        if (plStatus & PL_STATUS_ATTACK)
+            plStatus |= PL_STATUS_ATTACK_END;
     }
     plFlag |= PLFLG_GROUND;
     emBaseFlg |= EMBASEFLG_GROUND;
@@ -335,10 +335,10 @@ static inline int isFallAttack(cPl *pl)
 {
     int ret = 0;
 
-    if (pl->plStatus & 0x1000040)
+    if (pl->plStatus & (PL_STATUS_H_ATK_LAND | PL_STATUS_DM))
         ret = 1;
-    else if ((u32)pl->nowAttackType < 14)
-        ret = (u32)pl->nowAttackType >= 3;
+    else if ((u32)pl->nowAttackType <= cPl::CPL_ATK_TYPE_SP)
+        ret = (u32)pl->nowAttackType >= cPl::CPL_ATK_TYPE_RYUHA0;
     return ret;
 }
 

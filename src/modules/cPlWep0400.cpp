@@ -185,7 +185,7 @@ void cPlWep0400::attack()
         if (wepNo == 1)
             r0_ATK2();
     }
-    if (parentPl->get_nowAttackType() == cPl::CPL_ATK_TYPE_17) {
+    if (parentPl->get_nowAttackType() == cPl::CPL_ATK_TYPE_L2) {
         if (wepNo == 0)
             r0_ATK2();
         if (wepNo == 1)

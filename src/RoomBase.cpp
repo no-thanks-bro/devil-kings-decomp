@@ -564,7 +564,7 @@ void RoomBase::move_StartEvt()
         Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEvOFF();
         Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->EvNameOFF();
         Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutOUT(40.0f);
-        if (PlCtrl.ckPlEquipBit(PL_EQUIP_START_MSG) == 1)
+        if (PlCtrl.ckPlEquipBit(PL_EQUIP_BARE_HAND) == 1)
             Game.get_pRoom()->get_pCockpit()->sendMsg(8, 0xffff, 0xffff);
         if (stMsgNum)
             move_StMsg();

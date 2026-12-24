@@ -1029,7 +1029,7 @@ void cEmBase::Dm_ck()
             if (emBaseFlgDm)
                 basaraUpTime = (s16)(dm.atk.gauge * 1.2f);
         }
-        if (dm.atk.type == ATK_CK_WORK::ATK_TYPE_17)
+        if (dm.atk.type == ATK_CK_WORK::ATK_TYPE_L2)
             basaraUpKeizokuTime = 0;
         dmSumTime = 0;
         dmSum += damage;
@@ -1198,7 +1198,7 @@ void cEmBase::Dm_ck()
                     }
                 }
             }
-            if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_17 && basaraUpTime > 0) {
+            if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2 && basaraUpTime > 0) {
                 if (dm.emflg & EMFLG_PL)
                     dmComboAdd = 1;
                 num = 2;
@@ -1218,7 +1218,7 @@ void cEmBase::Dm_ck()
             if (!(emflg & EMFLG_DIE_EVENT))
                 effect_sys.emi_set(EFF_DM_BLOOD, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
-        if (PlCtrl.pPl->paramSkillFlg & 0x100) {
+        if (PlCtrl.pPl->paramSkillFlg & PARAM_SKILL_HUTTOBI) {
             if (GameRnd() & 1)
                 setRno0123(R0_DAMAGE, R1_DM_HUTTOBI, 0, 0);
             else
@@ -2131,7 +2131,7 @@ void cEmBase::hit_se_call()
     if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL) {
         bankNo = EmCtrl.dmSeBankNo;
         no = SE_HIT_CRITICAL;
-    } else if (basaraUpTime != 0 && dm.atk.type != ATK_CK_WORK::ATK_TYPE_17) {
+    } else if (basaraUpTime != 0 && dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2) {
         bankNo = EmCtrl.dmSeBankNo;
         no = SE_HIT_BASARA_UP;
         kind = 1;
@@ -2870,7 +2870,7 @@ void cEmBase::em_r1_sub_battle_bk()
         }
         if ((emBaseFlg & EMBASEFLG_TARGET_PL) && targetTime == 0) {
             int add = devilTimer > 0 ? 3 : 0;
-            if ((PlCtrl.pPl->plStatus & PL_STATUS_08) && (int)(GameRnd() % 10) < emExt->guardRate + add)
+            if ((PlCtrl.pPl->plStatus & PL_STATUS_ATTACK) && (int)(GameRnd() % 10) < emExt->guardRate + add)
                 setRno01(R0_MOVE, R1_GUARD);
         }
         if (Game.GetRealDifficulty() != 2 && nameId != -1 && (emflg & EMFLG_ENEMY) && devilTimer == 0) {
@@ -2916,7 +2916,7 @@ void cEmBase::em_r1_move_guard()
             break;
         if (motion.moveMotion()) {
             if (emBaseFlg & EMBASEFLG_HAJIKI) {
-                if (PlCtrl.pPl->plStatus & PL_STATUS_08) {
+                if (PlCtrl.pPl->plStatus & PL_STATUS_ATTACK) {
                     if (Dest_ck(PlCtrl.pPl->pos, PlCtrl.pPl->ang[1], pos, PI / 6.0f))
                         timer = 2;
                 } else {
@@ -4825,7 +4825,7 @@ void cEmBase::em_r1_dm_noke()
         if (dmCnt == 0 && timer1 == 1 && (emBaseFlg & EMBASEFLG_TARGET_PL) && targetTime == 0
             && (Game.get_pRoom()->gameNonStopCnt & 3) == 0) {
             int add = devilTimer > 0 ? 3 : 0;
-            if ((PlCtrl.pPl->plStatus & PL_STATUS_08) && (int)(GameRnd() % 10) < emExt->dmGuardRate + add)
+            if ((PlCtrl.pPl->plStatus & PL_STATUS_ATTACK) && (int)(GameRnd() % 10) < emExt->dmGuardRate + add)
                 setRno01(R0_MOVE, R1_GUARD);
         }
         if (motion.moveMotion()) {
@@ -4947,7 +4947,7 @@ void cEmBase::em_r1_dm_noke_big()
         if (dmCnt == 0 && timer1 == 1 && busyouCk(0) && (emBaseFlg & EMBASEFLG_TARGET_PL) && targetTime == 0
             && (Game.get_pRoom()->gameNonStopCnt & 3) == 0) {
             int add = devilTimer > 0 ? 3 : 0;
-            if ((PlCtrl.pPl->plStatus & PL_STATUS_08) && (int)(GameRnd() % 10) < emExt->dmGuardRate + add)
+            if ((PlCtrl.pPl->plStatus & PL_STATUS_ATTACK) && (int)(GameRnd() % 10) < emExt->dmGuardRate + add)
                 setRno01(R0_MOVE, R1_GUARD);
         }
         if (motion.moveMotion()) {

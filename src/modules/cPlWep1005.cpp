@@ -80,7 +80,7 @@ void cPlWep1005::r0_move()
     switch (rno1) {
     case 0:
         Hide();
-        if ((parentPl->plFlag & PLFLG_200) && hide < parentPl->armorNum) {
+        if ((parentPl->plFlag & PLFLG_ARMOR) && hide < parentPl->armorNum) {
             rno1++;
             u32 motNo = MOT_ARMOR_START + hide * 2;
             motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f, 0);
@@ -154,7 +154,7 @@ void cPlWep1005::attackPosScale(u32 no, VEC &, ATK_CK_WORK &work)
 
 int cPlWep1005::armor_end_ck()
 {
-    if (!(parentPl->plFlag & PLFLG_200) || parentPl->isEmDie() || hide >= parentPl->armorNum) {
+    if (!(parentPl->plFlag & PLFLG_ARMOR) || parentPl->isEmDie() || hide >= parentPl->armorNum) {
         rno1 = 0;
         Hide();
         if (parentPl->nowDamage) {

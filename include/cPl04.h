@@ -103,11 +103,11 @@ public:
     u8 wepEffTime;      /* 0x16F0: the effect of the weapons comes every five frames */
     u8 work;            /* 0x16F1: a counter or MOVE_DIR, each style uses it in its own way */
     u8 jumpAttackNum;   /* 0x16F2: how many light attacks it has made in this jump */
-    u8 field_0x16f3[0x1];
-    u16 field_0x16f4;   /* 0x16F4 */
+    u8 field_0x16f3[0x1]; /* 0x16F3: not used by any function */
+    u16 field_0x16f4;   /* 0x16F4: only set to 0 */
     s16 nextOn;         /* 0x16F6: the button was hit again: the attack goes on */
     u16 gatlingNum;     /* 0x16F8: how often the motion of the shots has been played */
-    u8 field_0x16fa[0x2];
+    u8 field_0x16fa[0x2]; /* 0x16FA: not used by any function */
     f32 gatlingAng;     /* 0x16FC: where it looked when it began to shoot */
     f32 gatlingTurn;    /* 0x1700: and how far it has turned from there, in degrees */
     u16 shotAng;        /* 0x1704: the stick at the last shot, 0x10000 = once around */
@@ -115,18 +115,18 @@ public:
     u8 turn;            /* 0x1708: TURN */
     u8 legMotNo;        /* 0x1709: the motion of the legs */
     u8 armStep;         /* 0x170A: ARM_STEP */
-    u8 field_0x170b;    /* 0x170B: GUESS: the effect of the long gun is to be taken away */
+    u8 longGunEffOn;     /* 0x170B: the effect of the long gun was begun; it goes when the gun is put away */
     u8 side;            /* 0x170C: with which of the two sides in front it shoots */
-    u8 field_0x170d[0x3];
+    u8 field_0x170d[0x3]; /* 0x170D: not used by any function */
     int isCombo;        /* 0x1710: another light attack came before this one */
     u8 wholeBody;       /* 0x1714: arms and legs play the same motion */
     u8 comboStep;       /* 0x1715: which of the five blows of the row */
     u8 fireEffTime;     /* 0x1716: an effect comes every six frames */
     u8 shotStep;        /* 0x1717: SHOT_STEP */
     u8 wepHide;         /* 0x1718: the two guns stay out of sight */
-    u8 field_0x1719[0x7];
+    u8 field_0x1719[0x7]; /* 0x1719: not used by any function */
     VEC stopMove;       /* 0x1720: for Settokusyu_trans(): it stands still */
-    u8 field_0x1730[0x10];
+    u8 field_0x1730[0x10]; /* 0x1730: not used by any function */
     /* size 0x1740 */
 };
 

@@ -42,7 +42,7 @@ public:
     /* coreFlg */
     enum
     {
-        EFM_ATK_17 = 0x100 /* its blow is CPL_ATK_TYPE_17 of the player, else the super combo */
+        EFM_ATK_L2 = 0x100 /* its blow is CPL_ATK_TYPE_L2 of the player, else the super combo */
     };
     enum
     {

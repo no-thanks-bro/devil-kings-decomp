@@ -75,7 +75,7 @@ void cPlWep1107::r0_move()
     switch (rno1) {
     case RNO1_OFF:
         Hide();
-        if ((parentPl->plFlag & PLFLG_200) && hide < parentPl->armorNum)
+        if ((parentPl->plFlag & PLFLG_ARMOR) && hide < parentPl->armorNum)
             rno1++;
         break;
     case RNO1_START:
@@ -124,7 +124,7 @@ void cPlWep1107::attackPosScale(u32 no, VEC &attackPos, ATK_CK_WORK &work)
 
 int cPlWep1107::armor_end_ck()
 {
-    if (!(parentPl->plFlag & PLFLG_200) || (parentPl->emflg & EMFLG_DIE_EVENT) ||
+    if (!(parentPl->plFlag & PLFLG_ARMOR) || (parentPl->emflg & EMFLG_DIE_EVENT) ||
         hide >= parentPl->armorNum) {
         rno1 = 0;
         Hide();

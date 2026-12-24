@@ -53,7 +53,7 @@ tables of places on the stack, trails by player), `cEPl16.cpp` (the short form; 
 - `r0_init` of 01 to 10, 12, 14, 15 and `Release` of all but 08: from cPl16.
 - `r1_lAttackBack` of 02 03 05 06 07 09 10 11 13 14 15: from cPl16 (with `PL_STATUS_L_ATTACK_BACK`).
 - `r1_lAttackJump` of 06 14: from cPl00. That of 05, 10, 12, 13 is neither the one of 00 nor of 16.
-- `r1_hAttackJump` of 10: from cPl00 with effect 0x405 in place of 0x301 (99.2%, only this number differs). Of 05: from cPl17 (89%) without `plStatus |= PL_STATUS_08` at the top and the
+- `r1_hAttackJump` of 10: from cPl00 with effect 0x405 in place of 0x301 (99.2%, only this number differs). Of 05: from cPl17 (89%) without `plStatus |= PL_STATUS_ATTACK` at the top and the
   `PL_STATUS_SP_COMBO` at the end; `set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_H)` in case 3, `timer++` in case 5.
 - `r1_lAttack` of 13: cPl18 (76%), its effect hangs on `attackStep == 4` and on `FLOOR_WATER`.
 
@@ -67,7 +67,7 @@ a super combo that lasts (`r1_spPrepare`, `plCk`); effects of the weapon that an
 - **Case 0**: `motion.setMotion(motionPtr, NO, NULL, 0, sequencePtr, NO, 0.0f, blend, flag)`, `plPadInputClear()`, `attackStep = 1`, effects, voices.
 - **Case 1**: `if (!motStopTimer) { if (motion.moveMotion() == _Motion::STATE_END) {...; pl_to_normal(); } }`, then what happens at a frame,
   `if (motFramePassCheck(20.0f) == 1)`, and at the end `u32 seq = motion.motion[MOTION_HALF_0].seqFlag; checkPadChangeAction(&seq);`.
-- **A style (`ryuha`)** begins in front of the `switch` with, in this order: `setAttackType(CPL_ATK_TYPE_RYUHAn); plStatus |= PL_STATUS_RYUHA | PL_STATUS_08; ckPlFlagBits |= 1 << n;`
+- **A style (`ryuha`)** begins in front of the `switch` with, in this order: `setAttackType(CPL_ATK_TYPE_RYUHAn); plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK; ckPlFlagBits |= 1 << n;`
   the end takes the bit away again. (Style 4 of cPl00 sets 0x16 and takes 8 away: the game's own slip; do not mend it.) The super combo does the same without `ckPlFlagBits`.
 - **Attacks in the air** end behind the `switch` with `if (plStatus & PL_STATUS_SP_COMBO) setAttackType(CPL_ATK_TYPE_SP);`.
 - Something thrown: `r1_Attack_ryuha0`, `..4` of cPl00 (`TOBI_ATTACK_DATA`, `Tobi_Standby`, `Tobi_Control`, `Tobi_Shot`, `tobiNo = TOBI_NONE`).
@@ -189,7 +189,7 @@ Forms that other players can use:
 - `if (n) { if (n == 1) x = A; }` and `n != 0 && n == 1` are different code (cPlWep0310::plWepCk). `getPartsPtr(no)`: the counter starts at `no - 1` in the game's code.
 - A weapon of cloth with a motion of its own (`seqCallfreeChk(seq, PL_SEQ_EFF)`, `hide` = it has begun, `WEP_FLAG_CLOTH_RESET`): cPlWep0310, 0311; one that strikes with a chain of parts: `attack` of 0312.
 - In its styles `plStatus |= PL_STATUS_RYUHA;` (also `SP_COMBO`) stands before `setAttackType()`. Case 0 with `sb rno2` in the slot of a call: `case 0: { int step = 1; plPadInputClear(); rno2 = step; attackStep = step; ...}`.
-- Its armour: five cPlWep1005 in `plWep[2..6]`, `armorNum` (0xC56), `PLFLG_200`. An index `u16 no = GameRnd() % 3 * 2;` gives `sll 1; addiu 1; sll 2`, with `u32` ours folds it.
+- Its armour: five cPlWep1005 in `plWep[2..6]`, `armorNum` (0xC56), `PLFLG_ARMOR`. An index `u16 no = GameRnd() % 3 * 2;` gives `sll 1; addiu 1; sll 2`, with `u32` ours folds it.
 - `rno1++` in `case 2` for a `sb` of the 3 that the `switch` has just loaded. The speed of a motion in `sub_move`: `setMotionSpeed(this, x)` of `cEmBase.h`.
 
 ## cPl13 (done, with cPlWep1300 and cEPl13)
@@ -207,7 +207,7 @@ Forms that other players can use:
 - `r1_Attack_ryuha0` and `r1_l2Attack` differ in the test of the timer: `if (--timer > 0 && timer2 != 0) timer2 = 0; else rno2++;` against one written out with two `rno2++`.
 - Its styles 1, 2, 4, 5 and the super combo begin with `int step = 1; rno2 = step; attackStep = step; plPadInputClear(); set_wepAtkAdj(..)`. Two ways to the same `rno2++`: `if (--timer > 0) { if (timer2 == 0) rno2++; else timer2 = 0; } else rno2++;`.
 - `VEC v = {0.0f, 15.0f, x, 1.0f}` with a variable in it goes through a copy (`lq`, `sq`); without the copy in the game: four assignments. `f32 frame` between `get_PlId()` and its test stands in the slot of the branch: `int id = get_PlId(); f32 frame = ..; if (id == ..)`.
-- `PLFLG_200` and `armorNum` of cPl: the next blows do nothing; cPl10 and cPl11 set them in style 4. The style cannot be used again while some are left (`plRyuhaOkCk`).
+- `PLFLG_ARMOR` and `armorNum` of cPl: the next blows do nothing; cPl10 and cPl11 set them in style 4. The style cannot be used again while some are left (`plRyuhaOkCk`).
 
 ## cPl08: the last two marks
 

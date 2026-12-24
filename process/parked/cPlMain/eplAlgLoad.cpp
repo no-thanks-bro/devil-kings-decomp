@@ -27,9 +27,9 @@ void cPl::eplAlgLoad()
         for (j = 0; j < atkNum; j++, p++)
             addAddress(((u32 *)atkTbl[i])[j], file);
         u32 num1694 = *p++ * 8;
-        field_0x1694[i] = (EMPL_ACTION **)p;
+        atkTbl2[i] = (EMPL_ACTION **)p;
         for (j = 0; j < num1694; j++, p++)
-            addAddress(((u32 *)field_0x1694[i])[j], file);
+            addAddress(((u32 *)atkTbl2[i])[j], file);
         u32 kaihiNum = *p++ * 8;
         kaihiTbl[i] = (EMPL_ACTION **)p;
         for (j = 0; j < kaihiNum; j++, p++)

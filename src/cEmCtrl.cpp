@@ -4533,7 +4533,7 @@ void cEmCtrl::EmMovePreparation()
     plWaitTime++;
     if (PlCtrl.get_pPl()->plStatusOld & PL_STATUS_ATK_HIT)
         plWaitTime = 0;
-    if (PlCtrl.get_pPl()->plStatus & PL_STATUS_08)
+    if (PlCtrl.get_pPl()->plStatus & PL_STATUS_ATTACK)
         plWaitTime = 0;
     if (PlCtrl.get_pPl()->dmStatus & 2)
         plWaitTime = 0;
@@ -4725,7 +4725,7 @@ cEnemyHuman *cEmCtrl::EmSearchNear(cEnemyHuman &em, u32 side, f32 &dist)
 
     if (&em != PlCtrl.get_pPl()) {
         if (em.emSearchBlockCk(PlCtrl.get_pPl()->getWorldPos(), em.getMoveArea())) {
-            if (PlCtrl.get_pPl()->getHp() >= 0 && (side & EMFLG_FRIEND) && !(PlCtrl.get_pPl()->paramSkillFlg & 0x80))
+            if (PlCtrl.get_pPl()->getHp() >= 0 && (side & EMFLG_FRIEND) && !(PlCtrl.get_pPl()->paramSkillFlg & PARAM_SKILL_NO_TARGET))
                 plDist = getDistSq(em, *PlCtrl.get_pPl());
         }
         if (em.emBaseFlg & EMBASEFLG_1000000)

@@ -663,7 +663,7 @@ cPl *cEm17::em22_getTarget_Pl(cEnemyHuman &em, f32 &dist)
     f32 length = TARGET_FAR;
 
     if (&em != PlCtrl.pPl && em.emSearchBlockCk(PlCtrl.pPl->getWorldPos(), em.moveArea) && PlCtrl.pPl->hp >= 0
-        && !(PlCtrl.pPl->paramSkillFlg & 0x80))
+        && !(PlCtrl.pPl->paramSkillFlg & PARAM_SKILL_NO_TARGET))
         length = capVu0LengthAB(PlCtrl.pPl->getOldWorldPos(), em.getOldWorldPos());
     if (length != TARGET_FAR)
         return PlCtrl.pPl;

@@ -110,7 +110,7 @@ void cPl::checkPadChangeAction(u32 *seq)
         if (rno1 != PL_RNO1_KAIHI)
             setRno12(PL_RNO1_KAIHI, 0);
         break;
-    case PL_PAD_STAT_KAKKU:
+    case PL_PAD_STAT_DOWN_KAIHI:
         if (rno1 != PL_RNO1_DOWN_KAIHI)
             setRno12(PL_RNO1_DOWN_KAIHI, 0);
         break;
@@ -198,20 +198,20 @@ int cPl::getPlPadStat(u32 *seq)
         }
     }
     if (padTrg & PL_PAD_JUMP) {
-        if (!(plFlag & PLFLG_PIYO) && (plStatus & PL_STATUS_200000))
-            return PL_PAD_STAT_KAKKU;
+        if (!(plFlag & PLFLG_PIYO) && (plStatus & PL_STATUS_DOWN_KAIHI_OK))
+            return PL_PAD_STAT_DOWN_KAIHI;
         if (norm && !(spStatFlag & SP_STAT_NO_JUMP))
             return PL_PAD_STAT_JUMP;
     }
     if (padOn & PL_PAD_GUARD) {
         if (!check_EmPl()) {
-            if (!(plStatus & PL_STATUS_DAMAGE) && !(equipFlag & PL_EQUIPFLG_NO_GUARD) && norm) {
+            if (!(plStatus & PL_STATUS_NO_GUARD) && !(equipFlag & PL_EQUIPFLG_NO_GUARD) && norm) {
                 if (!(spStatFlag & SP_STAT_NO_KAIHI) && (padBitTrg & PL_PAD_BIT_MOVE))
                     return PL_PAD_STAT_KAIHI;
                 return PL_PAD_STAT_GUARD;
             }
         } else {
-            if (!(plStatus & PL_STATUS_DAMAGE) && norm) {
+            if (!(plStatus & PL_STATUS_NO_GUARD) && norm) {
                 if (kaihiDir)
                     return PL_PAD_STAT_KAIHI;
                 return PL_PAD_STAT_GUARD;
@@ -258,10 +258,10 @@ void cPl::Dm_ck()
     u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
     if (plFlag & PLFLG_UMA) {
         u32 state = *uma->getUmaState();
-        if (state & 0x100)
-            setRno12(60, 0);
-        else if (state & 0x20)
-            setRno12(59, 0);
+        if (state & cEm35::UMA_STATE_HUTTOBI_BEGIN)
+            setRno12(PL_RNO1_UMA_BUTTOBI, 0);
+        else if (state & cEm35::UMA_STATE_DM_BEGIN)
+            setRno12(PL_RNO1_UMA_DAMAGE, 0);
         return;
     }
     if (++dmComboTime > 80)
@@ -272,9 +272,9 @@ void cPl::Dm_ck()
         return;
     if ((plFlag & PLFLG_SP_COMBO) || (plStatus & PL_STATUS_SP_COMBO))
         return;
-    if (paramSkillFlg & 0x20)
+    if (paramSkillFlg & PARAM_SKILL_NO_DAMAGE)
         return;
-    if ((plFlag & PLFLG_NO_DAMAGE) && dm.atk.type != 13)
+    if ((plFlag & PLFLG_NO_DAMAGE) && dm.atk.type != CPL_ATK_TYPE_SP)
         return;
     if (emflg & EMFLG_DIE_EVENT) {
         dieTime++;
@@ -283,29 +283,29 @@ void cPl::Dm_ck()
     dieTime = 0;
     if (ckInvincible())
         return;
-    if ((plStatus & (PL_STATUS_GUARD | 0x10)) && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL)
+    if ((plStatus & (PL_STATUS_GUARD | PL_STATUS_GUARD_LOOP)) && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL)
         && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_80) && Dest_ck(pos, ang[1], dm.pos, PI * 2 / 3)) {
         guardTime = 0;
         guardCnt++;
         setDmCnt(5);
         if (!check_EmPl()) {
-            if (guardTimer < guardPower + 6) {
+            if (guardTimer < hajikiTimeSub + 6) {
                 setDamageParamZmove();
-                setRno12(3, 0);
+                setRno12(PL_RNO1_GUARDING, 0);
             } else {
-                setRno12(4, 0);
+                setRno12(PL_RNO1_GUARD_HAJIKI, 0);
             }
             return;
         } else {
             if ((dm.emflg & EMFLG_PL) && PlCtrl.ckPlEquipBit(PL_EQUIP_GUARD_BREAK) == 1) {
                 if (guardCnt < 8) {
                     setDamageParamZmove();
-                    setRno12(3, 0);
+                    setRno12(PL_RNO1_GUARDING, 0);
                     return;
                 }
             } else if (guardCnt < 15) {
                 setDamageParamZmove();
-                setRno12(3, 0);
+                setRno12(PL_RNO1_GUARDING, 0);
                 return;
             }
         }
@@ -324,7 +324,7 @@ void cPl::Dm_ck()
         case 23:
         case 24:
         case 25:
-            if (!(dmStatus & 0x80) && (plStatus & 0x40))
+            if (!(dmStatus & PL_DMST_FLY) && (plStatus & PL_STATUS_DM))
                 return;
             break;
         }
@@ -338,13 +338,13 @@ void cPl::Dm_ck()
     dmComboTime = 0;
     dmComboNum++;
     setDamageParamDmCnt();
-    if (plFlag & PLFLG_200) {
+    if (plFlag & PLFLG_ARMOR) {
         nowDamage = -1;
         if (--armorNum <= 0)
-            plFlag &= ~PLFLG_200;
+            plFlag &= ~PLFLG_ARMOR;
         return;
     }
-    if (get_PlId() == 13 && dm.atk.type == 24) {
+    if (get_PlId() == 13 && dm.atk.type == ATK_CK_WORK::ATK_TYPE_TAMA) {
         plSeReq3D(PL_SE_BANK_PLCOM, 3, pos);
         setDamageEff();
         if (!(emflg & EMFLG_DIE_EVENT))
@@ -352,13 +352,13 @@ void cPl::Dm_ck()
     }
     if (dm.atk.kind == ATK_CK_WORK::ATK_KIND_13 && (equipFlag & PL_EQUIPFLG_NO_PIYO))
         return;
-    if (dmStatus & 0x12) {
-        if (dm.atk.type != 13)
+    if (dmStatus & (PL_DMST_DOWN | PL_DMST_OKI)) {
+        if (dm.atk.type != CPL_ATK_TYPE_SP)
             return;
         dm.atk.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
         dm.atk.param.flag &= ~ATK_PARAM::ATK_PARAM_FLY;
     }
-    if ((dmStatus & 0x40) && dm.atk.type == 13) {
+    if ((dmStatus & PL_DMST_FLY_BOUND) && dm.atk.type == CPL_ATK_TYPE_SP) {
         dm.atk.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
         dm.atk.param.flag &= ~ATK_PARAM::ATK_PARAM_FLY;
     }
@@ -369,12 +369,12 @@ void cPl::Dm_ck()
     dmLast = dm;
     f32 defence = calcDefencePower();
     int damage = (int)dm.atk.power;
-    if (plStatus & 0x3000000) {
+    if (plStatus & PL_STATUS_ATK_HAJIKARE) {
         damage = (int)(damage * 1.2f);
         if (dm.atk.kind == ATK_CK_WORK::ATK_KIND_0)
             dm.atk.kind = ATK_CK_WORK::ATK_KIND_1;
     }
-    if (equipFlag & PL_EQUIPFLG_200) {
+    if (equipFlag & PL_EQUIPFLG_ONE_HIT) {
         damage = 15000;
     } else {
         damage = damage < 0 ? 0 : (damage > 8000 ? 8000 : damage);
@@ -382,9 +382,9 @@ void cPl::Dm_ck()
             defence = 0.0f;
         damage -= (int)defence;
         f32 rate = 1.0f;
-        if (spStatFlag & SP_STAT_1)
-            rate = spStat1;
-        if (spStatFlag & 2)
+        if (spStatFlag & SP_STAT_DM)
+            rate = spStatDm;
+        if (spStatFlag & SP_STAT_DM_HALF)
             rate *= 0.5f;
         if (plStatus & PL_STATUS_NO_FLINCH)
             rate *= 1.5f;
@@ -392,7 +392,7 @@ void cPl::Dm_ck()
             rate *= EmCtrl.criticalDmRate;
         rate *= dmRate;
         damage = (int)(damage * rate);
-        if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_17)
+        if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2)
             damage = basaraUpTime > 0 ? damage + 500 : damage;
         damage = damage < 100 ? 100 : (damage > 8000 ? 8000 : damage);
     }
@@ -421,11 +421,11 @@ void cPl::Dm_ck()
             if (plFlag & PLFLG_FEVER_2)
                 basaraUpTime = dm.atk.gauge * 2;
         }
-        if (dm.atk.type == ATK_CK_WORK::ATK_TYPE_17)
+        if (dm.atk.type == ATK_CK_WORK::ATK_TYPE_L2)
             basaraUpKeizokuTime = 0;
     }
     setDamageEff();
-    if (basaraUpTime != 0 && dm.atk.type != ATK_CK_WORK::ATK_TYPE_17) {
+    if (basaraUpTime != 0 && dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2) {
         u32 bank = EmCtrl.dmSeBankNo;
         SndSE.seReq3D(bank, 190, getWMat2()[3], 0, 0, 0, 0);
     }
@@ -438,7 +438,7 @@ void cPl::Dm_ck()
     int up = damage / 4;
     if (up < 12)
         up = 1;
-    if (equipFlag & PL_EQUIPFLG_40)
+    if (equipFlag & PL_EQUIPFLG_DM_GAUGE)
         up *= 3;
     addSuperComboGaugeNum += up;
     if (plFlag & PLFLG_CAMERA) {
@@ -447,7 +447,7 @@ void cPl::Dm_ck()
     }
     if (check_EmPl()) {
         emplKind = PL_EMPL_ATTACK;
-        if (!(emflg & EMFLG_DIE_EVENT) && (dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == 4 && dm.atk.type == 0) {
+        if (!(emflg & EMFLG_DIE_EVENT) && (dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == 4 && dm.atk.type == CPL_ATK_TYPE_L) {
             if (dmComboNum < 3 || (plStatus & PL_STATUS_KAIHI)) {
                 if (plStatus & PL_STATUS_KAIHI)
                     dmComboNum--;
@@ -489,7 +489,7 @@ void cPl::Dm_ck()
                             }
                         }
                     }
-                    if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_17 && basaraUpTime > 0) {
+                    if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2 && basaraUpTime > 0) {
                         dmComboAdd = 1;
                         num = 2;
                     }
@@ -546,7 +546,7 @@ void cPl::Dm_ck()
                         }
                     }
                 }
-                if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_17 && basaraUpTime > 0) {
+                if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2 && basaraUpTime > 0) {
                     if (dm.emflg & EMFLG_PL)
                         dmComboAdd = 1;
                     num = 2;
@@ -575,14 +575,14 @@ void cPl::Dm_ck()
         }
         if (emflg & EMFLG_DIE_EVENT) {
             effect_sys.eff_del(0xFFF, 0x63, NULL, this, 0);
-            if ((plFlag & PLFLG_AIR) || ((seq & 0x80) && !(dmStatus & 0x40))) {
+            if ((plFlag & PLFLG_AIR) || ((seq & PL_SEQ_AIR) && !(dmStatus & PL_DMST_FLY_BOUND))) {
                 padVibReq(2, 40, 0, 192, 0, 0, NULL);
                 fly_dm_moveY_set();
-                setRno12(63, 0);
+                setRno12(PL_RNO1_FLY_DIE, 0);
                 plFlag |= PLFLG_AIR;
             } else {
                 padVibReq(2, 80, 0, 192, 0, 0, NULL);
-                setRno12(62, 0);
+                setRno12(PL_RNO1_DIE, 0);
             }
             return;
         }
@@ -592,7 +592,7 @@ void cPl::Dm_ck()
         padVibReq(0, 15, 0, 0, 0, 0, NULL);
         return;
     }
-    if (get_PlId() == 13 && ((plFlag & PLFLG_AIR) || ((seq & 0x80) && !(dmStatus & 0x40)))) {
+    if (get_PlId() == 13 && ((plFlag & PLFLG_AIR) || ((seq & PL_SEQ_AIR) && !(dmStatus & PL_DMST_FLY_BOUND)))) {
         nowDamage = -1;
         padVibReq(0, 15, 0, 0, 0, 0, NULL);
         return;
@@ -612,7 +612,7 @@ void cPl::Dm_ck()
         gamanOn++;
         gamanTime = 60;
         gamanMax = 1300.0f;
-        if (!(plFlag & PLFLG_PIYO) && !(dmStatus & 8) && gamanDamage < gamanMax && (s8)gamanOn < 2) {
+        if (!(plFlag & PLFLG_PIYO) && !(dmStatus & PL_DMST_PIYO) && gamanDamage < gamanMax && (s8)gamanOn < 2) {
             padVibReq(0, 15, 0, 0, 0, 0, NULL);
             nowDamage = -1;
             return;
@@ -624,7 +624,7 @@ void cPl::Dm_ck()
     }
     padVibReq(1, 30, 0, 128, 0, 0, NULL);
     effect_sys.eff_del(0xFFF, 0x63, NULL, this, 0);
-    if ((plFlag & PLFLG_AIR) || ((seq & 0x80) && !(dmStatus & 0x40))) {
+    if ((plFlag & PLFLG_AIR) || ((seq & PL_SEQ_AIR) && !(dmStatus & PL_DMST_FLY_BOUND))) {
         fly_dm_moveY_set();
         plFlag |= PLFLG_AIR;
         switch (dm.atk.kind) {
@@ -635,21 +635,21 @@ void cPl::Dm_ck()
         case 13:
         case 15:
             plGamanClear();
-            setRno12(37, 0);
+            setRno12(PL_RNO1_FLY_DAMAGE, 0);
             break;
         case 11:
-            setRno12(42, 0);
+            setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
         case 16:
             plGamanClear();
-            setRno12(37, 0);
+            setRno12(PL_RNO1_FLY_DAMAGE, 0);
             break;
         case 12:
-            setRno12(42, 0);
+            setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
         case 2:
         case 7:
-            setRno12(42, 0);
+            setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
         case 1:
         case 3:
@@ -657,16 +657,16 @@ void cPl::Dm_ck()
         case 5:
         case 14:
         case 21:
-            setRno12(37, 0);
+            setRno12(PL_RNO1_FLY_DAMAGE, 0);
             break;
         case 6:
-            setRno12(42, 0);
+            setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
         default:
-            setRno12(37, 0);
+            setRno12(PL_RNO1_FLY_DAMAGE, 0);
             break;
         }
-    } else if (dmStatus & 0x40) {
+    } else if (dmStatus & PL_DMST_FLY_BOUND) {
         speedY = dmFlySpeedY2;
         gravity = dmFlyAddY2;
         if (get_PlId() == 13) {
@@ -689,20 +689,20 @@ void cPl::Dm_ck()
         case 18:
         case 20:
             plGamanClear();
-            setRno12(50, 0);
+            setRno12(PL_RNO1_BOUND_DAMAGE, 0);
             break;
         case 4:
         case 5:
         case 7:
         case 21:
-            setRno12(37, 0);
+            setRno12(PL_RNO1_FLY_DAMAGE, 0);
             break;
         case 2:
         case 6:
-            setRno12(42, 0);
+            setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
         default:
-            setRno12(50, 0);
+            setRno12(PL_RNO1_BOUND_DAMAGE, 0);
             break;
         }
     } else {
@@ -722,34 +722,34 @@ void cPl::Dm_ck()
             break;
         case 10:
             plGamanClear();
-            setRno12(36, 0);
+            setRno12(PL_RNO1_HIKIYOSE, 0);
             break;
         case 8:
-            setRno12(42, 0);
+            setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
         case 2:
-            setRno12(42, 0);
+            setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
         case 3:
-            setRno12(39, 0);
+            setRno12(PL_RNO1_DOWN_DAMAGE, 0);
             break;
         case 4:
         case 5:
         case 21:
-            setRno12(37, 0);
+            setRno12(PL_RNO1_FLY_DAMAGE, 0);
             break;
         case 7:
-            setRno12(42, 0);
+            setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
         case 6:
-            setRno12(42, 0);
+            setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
         case 16:
             plGamanClear();
-            setRno12(37, 0);
+            setRno12(PL_RNO1_FLY_DAMAGE, 0);
             break;
         case 13:
-            setRno12(51, 0);
+            setRno12(PL_RNO1_SIBIRE_DAMAGE, 0);
             break;
         default:
             setRno12(PL_RNO1_L_DAMAGE, 0);
@@ -771,7 +771,7 @@ void cPl::fly_dm_moveY_set()
 
 int cPl::ckInvincible()
 {
-    if (paramSkillFlg & 0x10)
+    if (paramSkillFlg & PARAM_SKILL_INVINCIBLE)
         return 1;
     if (getDmCnt() > 0)
         return 1;
@@ -825,7 +825,7 @@ void cPl::superComboStartCheck()
     if ((emflg & EMFLG_DIE_EVENT) || (plFlag & PLFLG_UMA) || rno1 == PL_RNO1_EVENT)
         return;
     int stat;
-    if (plStatus & (PL_STATUS_RYUHA | PL_STATUS_08))
+    if (plStatus & (PL_STATUS_RYUHA | PL_STATUS_ATTACK))
         stat = getPlPadStat(&seq);
     else
         stat = getPlPadStat(NULL);
@@ -1103,7 +1103,7 @@ void cPl::setWepAtkSe(u32 seq)
     default:
         return;
     }
-    if (seq & 0x500) {
+    if (seq & PL_SEQ_ATK_SE) {
         if (plFlag & PLFLG_UMA)
             SndSE.seReq3D(Game.get_pRoom()->get_plComBankNo(), no, getWMat2()[3], 0, 0, 0, 0);
         else
@@ -1125,11 +1125,11 @@ void cPl::resetEvtCam()
 
 void cPl::setCamParam(f32 a, f32 b, f32 c, f32 d, f32 e)
 {
-    field_0x15d4 = a;
-    field_0x15d8 = b;
-    field_0x15dc = c;
-    field_0x15e0 = d;
-    field_0x15e4 = e;
+    camParam[0] = a;
+    camParam[1] = b;
+    camParam[2] = c;
+    camParam[3] = d;
+    camParam[4] = e;
 }
 
 void cPl::getItem(u8 num)
@@ -1283,7 +1283,7 @@ int cPl::getAtkAttr()
 
 int cPl::getAtkAttrSub(CPL_ATK_TYPE type)
 {
-    if (get_PlId() == 13 && type == CPL_ATK_TYPE_16)
+    if (get_PlId() == 13 && type == CPL_ATK_TYPE_FIRE_SHOT)
         return ATK_CK_WORK::ATK_ATTR_FIRE;
     PL_ATTACK_SKILL *skill = &plSkill->attack[type];
     if (skill->useAttr) {
@@ -1315,8 +1315,8 @@ int cPl::getAtkFlagSub(CPL_ATK_TYPE type, int step)
     case CPL_ATK_TYPE_L:
     case CPL_ATK_TYPE_JUMP_L:
     case CPL_ATK_TYPE_JUMP_H:
-    case CPL_ATK_TYPE_L2:
-        if ((plFlag & PLFLG_KYOUKA) || (equipFlag & PL_EQUIPFLG_CRITICAL)) {
+    case CPL_ATK_TYPE_GUARD_HAJIKI:
+        if ((plFlag & PLFLG_CRITICAL) || (equipFlag & PL_EQUIPFLG_CRITICAL)) {
             if (!check_EmPl())
                 on = ATK_CK_WORK::ATK_FLAG_CRITICAL;
         }
@@ -1341,7 +1341,7 @@ void cPl::calcAttackAttrSub(u8 *attr, CPL_ATK_TYPE type)
 {
     u8 no;
     attr[0] = getAtkAttrSub(type);
-    if (attr[0] == ATK_CK_WORK::ATK_ATTR_NONE && type != CPL_ATK_TYPE_L2) {
+    if (attr[0] == ATK_CK_WORK::ATK_ATTR_NONE && type != CPL_ATK_TYPE_GUARD_HAJIKI) {
         u8 a = ATK_CK_WORK::ATK_ATTR_NONE;
         if (!(plFlag & PLFLG_NO_WEP_ATTR)) {
             switch (wepAttr) {
@@ -1422,7 +1422,7 @@ f32 cPl::calcAttackPower(u8 *attr)
 
 f32 cPl::calcAttackPowerSub(u8 *attr, CPL_ATK_TYPE type, int step)
 {
-    if (type == CPL_ATK_TYPE_17)
+    if (type == CPL_ATK_TYPE_L2)
         return plSkill->attack[type].power[step - 1];
     f32 power = atkBasePower * atkBasePowerRate;
     if (check_EmPl()) {
@@ -1440,13 +1440,13 @@ f32 cPl::calcAttackPowerSub(u8 *attr, CPL_ATK_TYPE type, int step)
         power += spStatAtk;
     if (spStatFlag & SP_STAT_ATK_HALF)
         power *= 0.5f;
-    if (plFlag & PLFLG_100) {
+    if (plFlag & PLFLG_ATK_UP) {
         f32 rate[6] = { 1.0f, 1.1f, 1.2f, 1.4f, 1.6f, 2.0f };
-        if (field_0xc55 >= 0)
-            power *= rate[field_0xc55 % 6];
+        if (atkUpLevel >= 0)
+            power *= rate[atkUpLevel % 6];
     }
     power *= atkRate;
-    if (type == CPL_ATK_TYPE_L2 && (equipFlag & PL_EQUIPFLG_L2_DOUBLE))
+    if (type == CPL_ATK_TYPE_GUARD_HAJIKI && (equipFlag & PL_EQUIPFLG_HAJIKI_DOUBLE))
         power *= 2.0f;
     if (plFlag & PLFLG_DEVIL)
         power *= 2.0f;
@@ -1990,7 +1990,7 @@ void cPl::plResurrect()
 
 void cPl::plPiyoCk()
 {
-    if (dm.atk.flag & 0x40) {
+    if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_PIYO) {
         if (!(equipFlag & PL_EQUIPFLG_NO_PIYO))
             plFlag |= PLFLG_PIYO;
     } else {
@@ -2047,8 +2047,8 @@ void cPl::set_SpStatData(_SPSTAT_DATA *data)
 void cPl::set_SpStatData_1(u32 stat, f32 num)
 {
     switch (stat) {
-    case SP_STAT_1:
-        spStat1 *= num;
+    case SP_STAT_DM:
+        spStatDm *= num;
         break;
     case SP_STAT_DEFENCE:
         spStatDef += num;
@@ -2056,14 +2056,14 @@ void cPl::set_SpStatData_1(u32 stat, f32 num)
     case SP_STAT_ATK:
         spStatAtk += num;
         break;
-    case SP_STAT_80:
-        spStat80 *= num;
+    case SP_STAT_SPEED:
+        spStatSpeed *= num;
         break;
-    case SP_STAT_100:
-        spStat100 += (int)num;
+    case SP_STAT_HP_SUB:
+        spStatHpSub += (int)num;
         break;
-    case SP_STAT_200:
-        spStat200 += (int)num;
+    case SP_STAT_GAUGE_SUB:
+        spStatGaugeSub += (int)num;
         break;
     }
     spStatFlag |= stat;
@@ -2219,7 +2219,7 @@ int cPl::set_Move(EMPL_ACTION *act)
 
 int cPl::set_Guard(EMPL_ACTION *act)
 {
-    if (plStatusOld & PL_STATUS_DAMAGE) {
+    if (plStatusOld & PL_STATUS_NO_GUARD) {
         kaihiDir = 0;
         return 1;
     }
@@ -2304,7 +2304,7 @@ int cPl::set_Ukagai(EMPL_ACTION *)
 
 int cPl::set_Kaihi_L(EMPL_ACTION *)
 {
-    if (plStatusOld & PL_STATUS_DAMAGE) {
+    if (plStatusOld & PL_STATUS_NO_GUARD) {
         kaihiDir = 0;
         return 1;
     }
@@ -2330,7 +2330,7 @@ int cPl::set_Kaihi_L(EMPL_ACTION *)
 
 int cPl::set_Kaihi_R(EMPL_ACTION *)
 {
-    if (plStatusOld & PL_STATUS_DAMAGE) {
+    if (plStatusOld & PL_STATUS_NO_GUARD) {
         kaihiDir = 0;
         return 1;
     }
@@ -2356,7 +2356,7 @@ int cPl::set_Kaihi_R(EMPL_ACTION *)
 
 int cPl::set_Kaihi_M(EMPL_ACTION *)
 {
-    if (plStatusOld & PL_STATUS_DAMAGE) {
+    if (plStatusOld & PL_STATUS_NO_GUARD) {
         kaihiDir = 0;
         return 1;
     }
@@ -2382,7 +2382,7 @@ int cPl::set_Kaihi_M(EMPL_ACTION *)
 
 int cPl::set_Kaihi_B(EMPL_ACTION *)
 {
-    if (plStatusOld & PL_STATUS_DAMAGE) {
+    if (plStatusOld & PL_STATUS_NO_GUARD) {
         kaihiDir = 0;
         return 1;
     }
@@ -2557,19 +2557,19 @@ void cPl::eplSubMove()
     padOn = 0;
     if (plStatusOld & PL_STATUS_ATK_HIT)
         atkHitBit |= 1;
-    if (PlCtrl.pPl->dmStatus & 2)
+    if (PlCtrl.pPl->dmStatus & PL_DMST_DOWN)
         atkHitBit |= 2;
     else
         atkHitBit &= ~2;
-    if (PlCtrl.pPl->plStatus & PL_STATUS_08)
+    if (PlCtrl.pPl->plStatus & PL_STATUS_ATTACK)
         atkHitBit |= 4;
     else
         atkHitBit &= ~4;
-    if (!(PlCtrl.pPl->plStatus & PL_STATUS_08) && emplKind > PL_EMPL_ATTACK) {
+    if (!(PlCtrl.pPl->plStatus & PL_STATUS_ATTACK) && emplKind > PL_EMPL_ATTACK) {
         setNowAct(0, atkTbl[atkTblNo]);
         emplKind = PL_EMPL_ATTACK;
     }
-    if ((dmStatusOld & 0x81) && emplKind != PL_EMPL_FLY_KAIHI) {
+    if ((dmStatusOld & (PL_DMST_FLY | PL_DMST_HUTTOBI)) && emplKind != PL_EMPL_FLY_KAIHI) {
         emplActWait = 2;
         emplKind = PL_EMPL_ATTACK;
         padTrg = 0;
@@ -2579,9 +2579,9 @@ void cPl::eplSubMove()
     if (kaihiTimer > 0)
         kaihiTimer--;
     if (emplKind == PL_EMPL_ATTACK && noKaihi == 0) {
-        if (!(plStatusOld & 0x40)) {
+        if (!(plStatusOld & PL_STATUS_DM)) {
             if (kaihiTimer == 0 && !(plFlag & PLFLG_FEVER) && (emBaseFlg & EMBASEFLG_TARGET_PL)
-                && (PlCtrl.pPl->plStatus & PL_STATUS_08) && targetDist <= 40.0f && PlCtrl.pPl->getId() != 4) {
+                && (PlCtrl.pPl->plStatus & PL_STATUS_ATTACK) && targetDist <= 40.0f && PlCtrl.pPl->getId() != 4) {
                 kaihiTimer = kaihiTime;
                 if (!(plFlag & PLFLG_AIR) && nowAct[getEmplActTblNo()].act != EMPL_ACTION::EMPL_ACT_RYUHA0
                     && nowAct[getEmplActTblNo()].act != EMPL_ACTION::EMPL_ACT_RYUHA1
@@ -2590,7 +2590,7 @@ void cPl::eplSubMove()
                     && nowAct[getEmplActTblNo()].act != EMPL_ACTION::EMPL_ACT_GUARD) {
                     nowAct = kaihiTbl[atkTblNo][GameRnd() & 7];
                     emplKind = PL_EMPL_KAIHI;
-                    if (dmStatusOld & 4)
+                    if (dmStatusOld & PL_DMST_L)
                         gachaStart = 1;
                     resetEmplActTblNo();
                     padTrg = 0;
@@ -2603,9 +2603,9 @@ void cPl::eplSubMove()
             u8 warNum = Game.data.player[Game.selectPlayerNo].warNum[Game.mode];
             if (warNum >= 10)
                 warNum = 8;
-            if (!(dmStatusOld & 0x81)) {
+            if (!(dmStatusOld & (PL_DMST_FLY | PL_DMST_HUTTOBI))) {
                 if ((u32)Game.get_pRoom()->get_gameNonStopCnt() % kaihi_rate_tbl[warNum] == 0 && id != EM_ID_PL_TOP + 13
-                    && motStopTimer == 0 && dm.atk.type != 13) {
+                    && motStopTimer == 0 && dm.atk.type != CPL_ATK_TYPE_SP) {
                     if (GameRnd() > kaihi_rand_tbl[warNum]) {
                         nowAct = kaihi_tbl[GameRnd() % 5];
                         emplKind = PL_EMPL_KAIHI;
@@ -2615,7 +2615,7 @@ void cPl::eplSubMove()
                             copyVec(camAng, CamWork.get_ang());
                             copyVec(camPos, CamWork.get_pos());
                             f32 dir = Adjust_theta(camAng[1] - ang[1]);
-                            if (dm.atk.type != 13)
+                            if (dm.atk.type != CPL_ATK_TYPE_SP)
                                 setDmCnt(10);
                             if (dir >= -PI / 4 && dir <= PI / 4)
                                 nowAct = kaihi_tbl[0];
@@ -2625,9 +2625,9 @@ void cPl::eplSubMove()
                                 nowAct = kaihi_tbl[3];
                             else if ((dir >= -PI && dir <= -PI * 3 / 4) || (dir >= PI * 3 / 4 && dir <= PI))
                                 nowAct = kaihi_tbl[1];
-                            if (dm.atk.type != 13 && (GameRnd() & 1))
+                            if (dm.atk.type != CPL_ATK_TYPE_SP && (GameRnd() & 1))
                                 nowAct = kaihi_tbl[GameRnd() % 5];
-                            if ((dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == 4 && dm.atk.type == 0)
+                            if ((dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == 4 && dm.atk.type == CPL_ATK_TYPE_L)
                                 nowAct = kaihi_tbl[0];
                         }
                         padTrg = 0;
@@ -2636,11 +2636,11 @@ void cPl::eplSubMove()
                         kaihiDir |= 0x80;
                         resetEmplActTblNo();
                     } else {
-                        if (dm.atk.type != 13)
+                        if (dm.atk.type != CPL_ATK_TYPE_SP)
                             setDmCnt(10);
                         nowAct = kaihiTbl[atkTblNo][GameRnd() & 7];
                         emplKind = PL_EMPL_KAIHI;
-                        if (dmStatusOld & 4)
+                        if (dmStatusOld & PL_DMST_L)
                             gachaStart = 1;
                         resetEmplActTblNo();
                         padTrg = 0;
@@ -2649,7 +2649,7 @@ void cPl::eplSubMove()
                         kaihiDir = 0;
                     }
                 }
-            } else if (kaihiTimer == 0 && !(plFlag & PLFLG_FEVER) && motStopTimer == 0 && dm.atk.type != 13
+            } else if (kaihiTimer == 0 && !(plFlag & PLFLG_FEVER) && motStopTimer == 0 && dm.atk.type != CPL_ATK_TYPE_SP
                        && (u32)Game.get_pRoom()->get_gameNonStopCnt() % fly_kaihi_rate_tbl[warNum] == 0) {
                 nowAct = flyKaihiTbl[atkTblNo][GameRnd() & 7];
                 emplActWait = 0;
@@ -2760,7 +2760,7 @@ void cPl::eplSubMove()
                 emplKind = PL_EMPL_ATTACK;
                 break;
             case 1:
-                setNowAct(no, field_0x1694[atkTblNo]);
+                setNowAct(no, atkTbl2[atkTblNo]);
                 emplKind = PL_EMPL_ATTACK;
                 break;
             case 2:
@@ -2799,21 +2799,21 @@ void cPl::eplSubMove()
         padTrg = 0;
         padOn = 0;
         padBit = 0;
-        plStatus |= 2;
+        plStatus |= PL_STATUS_NO_TURN;
     }
     if (targetDist == 0.0f && (emBaseFlg & EMBASEFLG_STAY)) {
         if (emBaseFlg & EMBASEFLG_CLIP) {
             padTrg = 0;
             padOn = 0;
             padBit = 0;
-            plStatus |= 2;
+            plStatus |= PL_STATUS_NO_TURN;
         } else if (emflg & EMFLG_ENEMY) {
             targetDist = get_Vu0LengthAB(getWMat2()[3], PlCtrl.pPl->pos);
             targetOn = 1;
             copyVec(movePos, PlCtrl.pPl->pos);
         }
     }
-    if (plStatusOld & 0x40)
+    if (plStatusOld & PL_STATUS_DM)
         padBit = 0;
 }
 
@@ -2822,9 +2822,9 @@ INCLUDE_ASM(eplAlgLoad__3cPl);
 
 void cPl::moveBasaraUpTimer()
 {
-    if (!(dmStatusOld & 0xE3) && !(plFlag & PLFLG_PIYO) && basaraUpTime > 0)
+    if (!(dmStatusOld & (PL_DMST_FLY | PL_DMST_FLY_BOUND | PL_DMST_FALL | PL_DMST_DOWN | PL_DMST_HUTTOBI)) && !(plFlag & PLFLG_PIYO) && basaraUpTime > 0)
         basaraUpTime--;
-    if (basaraUpTime > 0 && ((dmStatusOld & 0xE1) || (plFlag & PLFLG_PIYO)))
+    if (basaraUpTime > 0 && ((dmStatusOld & (PL_DMST_FLY | PL_DMST_FLY_BOUND | PL_DMST_FALL | PL_DMST_HUTTOBI)) || (plFlag & PLFLG_PIYO)))
         basaraUpKeizokuTime++;
     else
         basaraUpKeizokuTime = 0;
@@ -2905,7 +2905,7 @@ int cPl::get_RyuhaBatton(u8 no)
 
 int cPl::ck_ComboTimerStop()
 {
-    if ((plFlag & (PLFLG_DEVIL | PLFLG_COMBO_TIMER_STOP)) || (plStatus & PL_STATUS_400))
+    if ((plFlag & (PLFLG_DEVIL | PLFLG_COMBO_TIMER_STOP)) || (plStatus & PL_STATUS_COMBO_TIMER_STOP))
         return 1;
     return 0;
 }
