@@ -1,110 +1,860 @@
+#include "cObj.h"
 #include "cCockpit.h"
-#include "include_asm.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEffSys.h"
+#include "cEmGroupInfo.h"
+#include "cGame.h"
+#include "cIdBase.h"
+#include "cIdDrawManager.h"
+#include "cSndSE.h"
+#include "cVoice.h"
+#include "cVram.h"
+#include "global.h"
 
-INCLUDE_ASM(__8cCockpit);
+enum
+{
+    ROOM_NO_MAX = 19,
+    ROOM_FILE_MAX = 18, /* the stages behind it share their files */
+    PLAYER_NO_MAX = 16,
+    TEX_MAX = 40
+};
 
-INCLUDE_ASM(_$_8cCockpit);
+/* Files. */
+enum
+{
+    FILE_COCKPIT_TEX = 47,          /* the textures that are always there */
+    FILE_COCKPIT_TEX_PL = 48,       /* behind it one for each character */
+    FILE_COCKPIT_TEX_ROOM = 64,     /* behind it one for each stage */
+    FILE_COCKPIT_TEX_ROOM16_2 = 83, /* stage 16 for the characters 3, 4 and 7 */
+    FILE_COCKPIT_ID = 284,          /* the looks and the work data of all parts */
+    FILE_PAUSE_ID = 289,
+    FILE_MSG = 907,                 /* the texts, for each character one for each stage */
+    FILE_MSG_OTHER = 1233
+};
 
-INCLUDE_ASM(getMsgDataSet__FUiUi);
+/* The parts in FILE_COCKPIT_ID. */
+enum
+{
+    PARTS_PLAYER_INFO = 0,
+    PARTS_CHARACTOR_MESSAGE = 2,
+    PARTS_ENEMY_INFO = 3,
+    PARTS_KILL_COUNTER = 5,
+    PARTS_COMBO_COUNTER = 6,
+    PARTS_ITEM_COUNTER = 7,
+    PARTS_TACTICS_MESSAGE = 8,
+    PARTS_MAP = 9,
+    PARTS_ENEMY_GAUGE = 10,
+    PARTS_CINEMA_SCOPE = 11,
+    PARTS_MULTI_GAUGE = 12,
+    PARTS_GET_ITEM = 13,
+    PARTS_EVENT_0 = 14,
+    PARTS_EVENT_1 = 15,
+    PARTS_EVENT_2 = 16,
+    PARTS_EVENT_3 = 17,
+    PARTS_ITEM_TIMER = 18,
+    PARTS_EVENT_TIMER = 19,
+    PARTS_MISSION_PANEL = 20,
+    PARTS_DOOR_EVENT = 21,
+    PARTS_STOP = 22,
+    PARTS_EXP_COUNTER = 23,
+    PARTS_PAUSE = 24
+};
 
-INCLUDE_ASM(GetCockpitTex_PL__FP9cLoadPackUi);
+/* Reads the looks and the work data of a part. */
+#define READ_PARTS(no, parts) \
+    IDSave_ReadIDPartsData(file, no, parts.getPolyDataPtr(), parts.getPolyNum(), parts.getWorkDataPtr(), parts.getWorkSize())
 
-INCLUDE_ASM(GetCockpitTex_Room__FP9cLoadPack);
+cCockpit::cCockpit()
+{
+}
 
-INCLUDE_ASM(getRoomBossNum__8cCockpit);
+cCockpit::~cCockpit()
+{
+}
 
-INCLUDE_ASM(setMsgMargin__8cCockpit);
+int getMsgDataSet(u32 plNo, u32 roomNo)
+{
+    if (plNo >= PLAYER_NO_MAX)
+        plNo = 0;
+    if (roomNo < ROOM_NO_MAX)
+        return plNo * ROOM_FILE_MAX + roomNo + FILE_MSG;
+    return FILE_MSG_OTHER;
+}
 
-INCLUDE_ASM(loadFiles__8cCockpit);
+COCKPIT_TEX_PL GetCockpitTex_PL(cLoadPack *pack, u32 bossNo)
+{
+    COCKPIT_TEX_PL tex;
+    void *tex0 = pack->get(0);
+    void *face = pack->get(bossNo + 1);
+    void *tex2 = pack->get(4);
 
-INCLUDE_ASM(initialize__8cCockpit);
+    tex.tex0 = tex0;
+    tex.face = face;
+    tex.tex2 = tex2;
+    return tex;
+}
 
-INCLUDE_ASM(stop__8cCockpit);
+COCKPIT_TEX_ROOM GetCockpitTex_Room(cLoadPack *pack)
+{
+    COCKPIT_TEX_ROOM tex;
+    void *tex0 = pack->get(0);
+    void *tex1 = pack->get(1);
+    void *tex2 = pack->get(2);
+    void *tex3 = pack->get(3);
 
-INCLUDE_ASM(resume__8cCockpit);
+    tex.tex[0] = tex0;
+    tex.tex[1] = tex1;
+    tex.tex[2] = tex2;
+    tex.tex[3] = tex3;
+    return tex;
+}
 
-INCLUDE_ASM(playSE__8cCockpitUii);
+int cCockpit::getRoomBossNum()
+{
+    switch (Game.roomNo) {
+    case 0:
+    case 8:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 17:
+        return 3;
+    case 1:
+    case 2:
+    case 4:
+    case 5:
+    case 10:
+    case 15:
+    case 16:
+        return 1;
+    case 3:
+    case 6:
+    case 7:
+    case 9:
+    case 18:
+        return 2;
+    }
+    return 2;
+}
 
-INCLUDE_ASM(playEffect__8cCockpitUiPfUi);
+void cCockpit::setMsgMargin()
+{
+    ::setMsgMargin(&msgManager, -3.0f, -10.0f);
+}
 
-INCLUDE_ASM(playEffectID__8cCockpitUiPfScUi);
+void cCockpit::loadFiles()
+{
+    texManager.init(TEX_MAX);
+    {
+        cLoadPack pack;
 
-INCLUDE_ASM(hideEffect__8cCockpitUiUi);
+        pack.load(FILE_COCKPIT_TEX, false);
+        texManager.registTexure(pack.get(0), 13, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(1), 0, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(2), 1, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(3), 16, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(4), 17, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(5), 3, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(6), 14, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(7), 18, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(8), 2, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(9), 15, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(10), 4, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(11), 19, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(12), 20, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(13), 21, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(14), 26, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(15), 24, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(16), 25, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(17), 27, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(18), 28, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(19), 29, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(20), 30, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(21), 31, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(22), 22, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(23), 23, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(24), 5, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(25), 6, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(26), 33, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(27), 7, VRAM_COCKPIT);
+        texManager.registTexure(pack.get(28), 34, VRAM_COCKPIT);
+        pack.release();
+    }
 
-INCLUDE_ASM(resumeEffect__8cCockpitUiUi);
+    u32 bossNo = Game.roomNo < ROOM_NO_MAX ? getRoomBossNum() - 1 : 0;
+    u32 plNo;
+    if (Game.get_playerNo() < PLAYER_NO_MAX)
+        plNo = Game.get_playerNo();
+    else
+        plNo = 0;
+    u32 roomNo;
+    if (Game.get_roomNo() < ROOM_FILE_MAX)
+        roomNo = Game.get_roomNo();
+    else
+        roomNo = ROOM_FILE_MAX;
+    {
+        cLoadPack pack;
 
-INCLUDE_ASM(deleteEffect__8cCockpitUiUi);
+        pack.load(FILE_COCKPIT_TEX_PL + plNo, false);
+        COCKPIT_TEX_PL tex = GetCockpitTex_PL(&pack, bossNo);
+        texManager.registTexure(tex.face, 8, VRAM_COCKPIT);
+        texManager.registTexure(tex.tex2, 9, VRAM_COCKPIT);
+        pack.release();
+    }
+    {
+        cLoadPack pack;
 
-INCLUDE_ASM(hideALLCockpitEffect__8cCockpit);
+        if ((plNo == 3 || plNo == 4 || plNo == 7) && roomNo == 16)
+            pack.load(FILE_COCKPIT_TEX_ROOM16_2, false);
+        else
+            pack.load(FILE_COCKPIT_TEX_ROOM + roomNo, false);
+        COCKPIT_TEX_ROOM tex = GetCockpitTex_Room(&pack);
+        texManager.registTexure(tex.tex[0], 10, VRAM_COCKPIT);
+        texManager.registTexure(tex.tex[1], 11, VRAM_COCKPIT);
+        texManager.registTexure(tex.tex[2], 12, VRAM_COCKPIT);
+        texManager.registTexure(tex.tex[3], 32, VRAM_COCKPIT);
+        pack.release();
+    }
+    cMsgManager *msg = &msgManager;
+    msg->init(0);
+    msg->priority = 2;
+    msg->loadMsgPack(getMsgDataSet(Game.get_playerNo(), Game.get_roomNo()));
+    msg->loadExternalFont(LANGUAGE_ENGLISH);
+    setMsgMargin();
+    voiceNo = -1;
+    playerInfo.setPolyDefault();
+    charactorMessage.setPolyDefault();
+    killCounter.setPolyDefault();
+    itemCounter.setPolyDefault();
+    enemyInfo.setPolyDefault();
+    enemyGauge.setPolyDefault();
+    map.setPolyDefault();
+    tacticsMessage.setPolyDefault();
+    cinemaScope.setPolyDefault();
+    comboCounter.setPolyDefault();
+    multiGauge.setPolyDefault();
+    getItem.setPolyDefault();
+    event.setPolyDefault();
+    itemTimer.setPolyDefault();
+    eventTimer.setPolyDefault();
+    missionPanel.setPolyDefault();
+    doorEvent.setPolyDefault();
+    expCounter.setPolyDefault();
+    stopPicture.setPolyDefault();
+    pause.setPolyDefault();
+    comboEffect.setPolyDefault();
+    loadCockpit();
+    loadID.load(FILE_PAUSE_ID);
+}
 
-INCLUDE_ASM(resumeALLCockpitEffect__8cCockpit);
+void cCockpit::initialize()
+{
+    seBankNo = Game.get_pRoom()->get_coreBankNo();
+    grIdDrawManager->Reset();
+    playerInfo.init();
+    charactorMessage.init();
+    killCounter.init();
+    itemCounter.init();
+    enemyInfo.init();
+    enemyGauge.init();
+    map.init();
+    tacticsMessage.init();
+    cinemaScope.init();
+    comboCounter.init();
+    multiGauge.init();
+    getItem.init();
+    event.init();
+    itemTimer.init();
+    eventTimer.init();
+    missionPanel.init();
+    doorEvent.init();
+    expCounter.init();
+    stopPicture.init();
+    comboEffect.init();
+    pause.init(&loadID);
+    loadID.unload();
+    map.setALLUpdate();
+    isStopped = 0;
+    mapHide = 0;
+    setEndMsg(MSG_NONE);
+    finishMsg = MSG_NONE;
+    isFinishMsg = 0;
+    if (Flg_ck(Sys.stopFlag, STOP_COCKPIT_DISP)) {
+        playerInfo.hide();
+        charactorMessage.hide();
+        killCounter.hide();
+        itemCounter.hide();
+        enemyInfo.hide();
+        enemyGauge.hide();
+        map.hide();
+        tacticsMessage.hide();
+        cinemaScope.hide();
+        comboCounter.hide();
+        multiGauge.hide();
+        getItem.hide();
+        event.hide();
+        itemTimer.hide();
+        eventTimer.hide();
+        missionPanel.hide();
+        doorEvent.hide();
+        expCounter.hide();
+        stopPicture.hide();
+        comboEffect.hide();
+        cinemaScope.hide();
+    }
+}
 
-INCLUDE_ASM(hideALLCockpit__8cCockpitb);
+void cCockpit::stop()
+{
+    isStopped = 1;
+}
 
-INCLUDE_ASM(resumeALLCockpit__8cCockpitb);
+void cCockpit::resume()
+{
+    isStopped = 0;
+}
 
-INCLUDE_ASM(setPause__8cCockpit);
+void cCockpit::playSE(u32 no, int kind)
+{
+    SndSE.seReq2D(seBankNo, no, kind);
+}
 
-INCLUDE_ASM(isEndPause__8cCockpit);
+void cCockpit::playEffect(u32 no, f32 *pos, u32 kind)
+{
+    if (Flg_ck(Sys.stopFlag, STOP_COCKPIT))
+        return;
 
-INCLUDE_ASM(isSelectBackTitle__8cCockpit);
+    VEC effectPos;
+    copyVec(effectPos, pos);
+    effectPos[1] *= 0.5f;
+    effectPos[2] = 0.0f;
+    effectPos[3] = 0.0f;
+    effect_sys.emi_set(no, effectPos, NULL, NULL, NULL, 0, (cEFF_SYSTEM::EFF_KIND)kind, 0, 0);
+}
 
-INCLUDE_ASM(isALLEventInitOK__8cCockpit);
+void cCockpit::playEffectID(u32 no, f32 *pos, s8 priority, u32 kind)
+{
+    if (Flg_ck(Sys.stopFlag, STOP_COCKPIT))
+        return;
 
-INCLUDE_ASM(setMapWall__8cCockpitUiPffb);
+    VEC effectPos;
+    copyVec(effectPos, pos);
+    effectPos[1] *= 0.5f;
+    effectPos[2] = 0.0f;
+    effectPos[3] = 0.0f;
+    effect_sys.emi_set_cockpit(no, effectPos, NULL, NULL, NULL, priority, 0, (cEFF_SYSTEM::EFF_KIND)kind, 0, 0);
+}
 
-INCLUDE_ASM(endMapWall__8cCockpitUib);
+void cCockpit::hideEffect(u32 no, u32 kind)
+{
+    effect_sys.eff_disp(0, no, kind, NULL, NULL);
+}
 
-INCLUDE_ASM(setMapBlink__8cCockpitUiPf10PointColor);
+void cCockpit::resumeEffect(u32 no, u32 kind)
+{
+    effect_sys.eff_disp(1, no, kind, NULL, NULL);
+}
 
-INCLUDE_ASM(endMapBlink__8cCockpitUi);
+void cCockpit::deleteEffect(u32 no, u32 kind)
+{
+    effect_sys.eff_del(no, kind, NULL, NULL, 0);
+}
 
-INCLUDE_ASM(setMapBlink2__8cCockpitUiPf10PointColor);
+void cCockpit::hideALLCockpitEffect()
+{
+    hideEffect(EFFECT_ALL, EFFECT_KIND);
+}
 
-INCLUDE_ASM(endMapBlink2__8cCockpitUi);
+void cCockpit::resumeALLCockpitEffect()
+{
+    resumeEffect(EFFECT_ALL, EFFECT_KIND);
+}
 
-INCLUDE_ASM(setMapGoal__8cCockpitUiPf);
+void cCockpit::hideALLCockpit(bool isStopToo)
+{
+    if (isStopToo == true)
+        Flg_on(Sys.stopFlag, STOP_COCKPIT);
+    Flg_on(Sys.stopFlag, STOP_COCKPIT_DISP);
+    Flg_on(Sys.stopFlag, STOP_MESSAGE_2);
+    Flg_on(Sys.stopFlag, STOP_MESSAGE_DISP);
+    hideALLCockpitEffect();
+}
 
-INCLUDE_ASM(endMapGoal__8cCockpitUi);
+void cCockpit::resumeALLCockpit(bool isStopToo)
+{
+    if (isStopToo == true)
+        Flg_off(Sys.stopFlag, STOP_COCKPIT);
+    Flg_off(Sys.stopFlag, STOP_COCKPIT_DISP);
+    Flg_off(Sys.stopFlag, STOP_MESSAGE_2);
+    Flg_off(Sys.stopFlag, STOP_MESSAGE_DISP);
+    resumeALLCockpitEffect();
+}
 
-INCLUDE_ASM(setMapCouple__8cCockpitUiPf);
+void cCockpit::setPause()
+{
+    pause.setPause();
+}
 
-INCLUDE_ASM(endMapCouple__8cCockpitUi);
+int cCockpit::isEndPause()
+{
+    return pause.isEndPause();
+}
 
-INCLUDE_ASM(setMapGenerate__8cCockpitPf10PointColor);
+int cCockpit::isSelectBackTitle()
+{
+    return pause.isSelectBackTitle();
+}
 
-INCLUDE_ASM(setMapDelete__8cCockpitPf10PointColor);
+int cCockpit::isALLEventInitOK()
+{
+    if (cinemaScope.EvName_isInitOK() == 1 && cinemaScope.CinemaScopeEv_isInitOK() == 1 && event.isInitOK() == 1 &&
+        missionPanel.MissionPanel_isInitOK() == 1 && doorEvent.DoorEvent_isInitOK() == 1)
+        return 1;
+    return 0;
+}
 
-INCLUDE_ASM(resetMapPos__8cCockpitUiPfUc);
+void cCockpit::setMapWall(u32 no, f32 *pos, f32 angle, bool isGenerate)
+{
+    if (isGenerate == true)
+        setMapGenerate(pos, POINT_COLOR_WALL);
+    map.setEffect(no, pos, cCockpit_Map::EFFECT_WALL, POINT_COLOR_0, angle);
+}
 
-INCLUDE_ASM(sendMsg__8cCockpitUsUsUs);
+void cCockpit::endMapWall(u32 no, bool isDelete)
+{
+    if (isDelete == true) {
+        VEC pos;
 
-INCLUDE_ASM(executeMsg__8cCockpit);
+        map.getEffectPos3D(no, cCockpit_Map::EFFECT_WALL, pos);
+        setMapDelete(pos, POINT_COLOR_WALL);
+    }
+    map.endEffect(no, cCockpit_Map::EFFECT_WALL);
+}
 
-INCLUDE_ASM(isMsgStacked__8cCockpitUs);
+void cCockpit::setMapBlink(u32 no, f32 *pos, PointColor color)
+{
+    map.setEffect(no, pos, cCockpit_Map::EFFECT_BLINK, color, 0.0f);
+}
 
-INCLUDE_ASM(setStartMsg__8cCockpitUs);
+void cCockpit::endMapBlink(u32 no)
+{
+    map.endEffect(no, cCockpit_Map::EFFECT_BLINK);
+}
 
-INCLUDE_ASM(setEndMsg__8cCockpitUs);
+void cCockpit::setMapBlink2(u32 no, f32 *pos, PointColor color)
+{
+    map.setEffect(no, pos, cCockpit_Map::EFFECT_BLINK2, color, 0.0f);
+}
 
-INCLUDE_ASM(getEndMsgNo__8cCockpit);
+void cCockpit::endMapBlink2(u32 no)
+{
+    map.endEffect(no, cCockpit_Map::EFFECT_BLINK2);
+}
 
-INCLUDE_ASM(clearMsg__8cCockpit);
+void cCockpit::setMapGoal(u32 no, f32 *pos)
+{
+    map.setEffect(no, pos, cCockpit_Map::EFFECT_GOAL, POINT_COLOR_0, 0.0f);
+}
 
-INCLUDE_ASM(setMsgVoice__8cCockpitss);
+void cCockpit::endMapGoal(u32 no)
+{
+    map.endEffect(no, cCockpit_Map::EFFECT_GOAL);
+}
 
-INCLUDE_ASM(playMsgVoice__8cCockpit);
+void cCockpit::setMapCouple(u32 unitNo, f32 *pos)
+{
+    map.setEffect(unitNo, pos, cCockpit_Map::EFFECT_COUPLE, POINT_COLOR_0, 0.0f);
+}
 
-INCLUDE_ASM(setMsgAndUnitEffect__8cCockpitUsUi);
+void cCockpit::endMapCouple(u32 unitNo)
+{
+    map.endEffect(unitNo, cCockpit_Map::EFFECT_COUPLE);
+}
 
-INCLUDE_ASM(main__8cCockpit);
+void cCockpit::setMapGenerate(f32 *pos, PointColor color)
+{
+    map.setEffect(cCockpit_Map::EFFECT_NO_NONE, pos, cCockpit_Map::EFFECT_GENERATE, color, 0.0f);
+}
 
-INCLUDE_ASM(updateEditData__8cCockpit);
+void cCockpit::setMapDelete(f32 *pos, PointColor color)
+{
+    map.setEffect(cCockpit_Map::EFFECT_NO_NONE, pos, cCockpit_Map::EFFECT_DELETE, color, 0.0f);
+}
 
-INCLUDE_ASM(show__8cCockpit);
+void cCockpit::resetMapPos(u32 no, f32 *pos, u8 kind)
+{
+    map.resetEffectPos(no, pos, kind);
+}
 
-INCLUDE_ASM(hide__8cCockpit);
+int cCockpit::sendMsg(u16 no, u16 nextNo, u16 unitNo)
+{
+    if (Flg_ck(Sys.debugFlag, DBG_STOP_MESSAGE))
+        return 1;
+    if (Flg_ck(Sys.stopFlag, STOP_MESSAGE_2))
+        return 1;
+    if (isFinishMsg == 1)
+        return 1;
+    if (no >= msgManager.msgDat.getHeader()->lineNum && nextNo >= msgManager.msgDat.getHeader()->lineNum)
+        return 0;
 
-INCLUDE_ASM(release__8cCockpit);
+    int priority = msgManager.getMsgPriority(no);
+    if (priority < 0 && (msgQue.getRegistNum() > 0 || msgPlay == 1))
+        return 1;
 
-INCLUDE_ASM(loadCockpit__8cCockpit);
+    u16 id;
+    u16 quePriority;
+    u16 behindNo;
+    u16 behindUnitNo;
+    if (no != MSG_NONE) {
+        id = no;
+        quePriority = priority;
+        behindNo = nextNo;
+        behindUnitNo = unitNo;
+    } else {
+        id = nextNo;
+        quePriority = cQue::PRIORITY_TOP;
+        behindNo = MSG_NONE;
+        behindUnitNo = MSG_NONE;
+    }
+    return msgQue.push(id, quePriority, behindNo, behindUnitNo) != 0;
+}
+
+void cCockpit::executeMsg()
+{
+    int isStacked = msgQue.getRegistNum() > 0;
+
+    if (msgPlay == 0 && isStacked) {
+        QUE_ITEM item;
+
+        item = msgQue.pop();
+
+        if (item.id == finishMsg)
+            clearMsg();
+        if (item.param0 != MSG_NONE)
+            sendMsg(MSG_NONE, item.param0, MSG_NONE);
+        if (item.id == finishMsg)
+            isFinishMsg = 1;
+        if (item.param1 != MSG_NONE) {
+            VEC pos;
+            u32 side;
+
+            if (pEmGroupInfo->getUnitPos_NaviMap(item.param1, pos, side)) {
+                PointColor color = POINT_COLOR_1;
+                if (side != 1)
+                    color = side != 0 ? POINT_COLOR_0 : POINT_COLOR_2;
+                map.setEffect(item.param1, pos, cCockpit_Map::EFFECT_BLINK2, color, 0.0f);
+            }
+        }
+
+        MsgType type = msgManager.getMsgType(item.id);
+        switch (type.kind) {
+        case 0:
+            charactorMessage.PopMessage(item.id);
+            setStartMsg(item.id);
+            break;
+        case 1:
+            tacticsMessage.PopMessage(item.id);
+            setStartMsg(item.id);
+            break;
+        case 2:
+            tacticsMessage.PopMessage(item.id);
+            setStartMsg(item.id);
+            break;
+        case 4:
+            setStartMsg(item.id);
+            setMsgVoice(type.type4.param[0], type.type4.param[1]);
+            break;
+        }
+    }
+}
+
+int cCockpit::isMsgStacked(u16 no)
+{
+    if (no == MSG_NONE) {
+        if (msgQue.getRegistNum() > 0)
+            return 1;
+        return msgPlay == 1;
+    }
+    if (msgPlay == 1 && msgNo == no)
+        return 1;
+    for (int i = 0; i < msgQue.getRegistNum(); i++) {
+        QUE_ITEM *item = msgQue.getQueItem(i);
+        if (item->id != MSG_NONE && item->id == no)
+            return 1;
+        if (item->param0 != MSG_NONE && item->param0 == no)
+            return 1;
+    }
+    return 0;
+}
+
+void cCockpit::setStartMsg(u16 no)
+{
+    msgNo = no;
+    msgPlay = 1;
+}
+
+void cCockpit::setEndMsg(u16 no)
+{
+    endMsgNo = no;
+    msgPlay = 0;
+}
+
+int cCockpit::getEndMsgNo()
+{
+    return endMsgNo;
+}
+
+void cCockpit::clearMsg()
+{
+    msgQue.init();
+}
+
+void cCockpit::setMsgVoice(s16 charaNo, s16 no)
+{
+    voiceChara = charaNo;
+    voiceNo = no;
+    Voice.playVoice(charaNo, no, 0, 100);
+}
+
+int cCockpit::playMsgVoice()
+{
+    if (voiceChara != -1) {
+        if (Voice.isPlayingVoice(voiceChara, voiceNo) == COCKPIT_VOICE_END) {
+            setEndMsg(msgNo);
+            voiceChara = -1;
+            voiceNo = -1;
+            return 0;
+        }
+        return 1;
+    }
+    voiceChara = -1;
+    voiceNo = -1;
+    return 0;
+}
+
+int cCockpit::setMsgAndUnitEffect(u16 no, u32 unitNo)
+{
+    return sendMsg(no, MSG_NONE, unitNo);
+}
+
+void cCockpit::main()
+{
+    cCockpit_EnemyGauge *gauge = &enemyGauge;
+    int i;
+
+    msgManager.startMsg();
+    endMsgNo = MSG_NONE;
+    map.initMoveFlag();
+    for (i = gauge->barNum; i < cCockpit_EnemyGauge::EM_BAR_MAX; i++)
+        gauge->getEmBar(i)->drawOff();
+    for (i = gauge->nameNum; i < cCockpit_EnemyGauge::EM_NAME_MAX; i++)
+        gauge->getEmName(i)->drawOff();
+    for (i = gauge->keyNum; i < cCockpit_EnemyGauge::EM_KEY_MAX; i++)
+        gauge->getEmKey(i)->drawOff();
+    enemyGauge.move();
+    if (!Flg_ck(Sys.stopFlag, STOP_MESSAGE_2)) {
+        executeMsg();
+        charactorMessage.move();
+        tacticsMessage.move();
+    }
+    event.move();
+    missionPanel.move();
+    doorEvent.move();
+    if (!Flg_ck(Sys.stopFlag, STOP_CINESCO))
+        cinemaScope.move();
+    cinemaScope.move_BlackOut();
+    if (!Flg_ck(Sys.sysFlag, SYS_PAD_DISCONNECT))
+        pause.move();
+    if (!Flg_ck(Sys.stopFlag, STOP_COCKPIT)) {
+        if (!isStopped) {
+            playerInfo.move();
+            killCounter.move();
+            itemCounter.move();
+            enemyInfo.move();
+            comboCounter.move();
+            multiGauge.move();
+            getItem.move();
+            itemTimer.move();
+            eventTimer.move();
+            expCounter.move();
+            stopPicture.move();
+            comboEffect.move();
+            map.move();
+            playMsgVoice();
+        }
+    } else if (!Flg_ck(Sys.sysFlag, SYS_PAD_DISCONNECT) && Flg_ck(Sys.sysFlag, SYS_PAUSE)) {
+        map.move();
+    }
+
+    if (!Flg_ck(Sys.stopFlag, STOP_COCKPIT_DISP)) {
+        playerInfo.show();
+        charactorMessage.show();
+        killCounter.show();
+        itemCounter.show();
+        enemyInfo.show();
+        enemyGauge.show();
+        tacticsMessage.show();
+        comboCounter.show();
+        multiGauge.show();
+        getItem.show();
+        itemTimer.show();
+        eventTimer.show();
+        expCounter.show();
+        stopPicture.show();
+        comboEffect.show();
+        if (!mapHide)
+            map.show();
+    } else {
+        playerInfo.hide();
+        charactorMessage.hide();
+        killCounter.hide();
+        itemCounter.hide();
+        enemyInfo.hide();
+        enemyGauge.hide();
+        tacticsMessage.hide();
+        comboCounter.hide();
+        multiGauge.hide();
+        getItem.hide();
+        itemTimer.hide();
+        eventTimer.hide();
+        expCounter.hide();
+        stopPicture.hide();
+        comboEffect.hide();
+        if (!Flg_ck(Sys.sysFlag, SYS_PAUSE))
+            map.hide();
+        else if (mapHide == 1)
+            map.hide();
+    }
+    event.show();
+    missionPanel.show();
+    doorEvent.show();
+    if (!Flg_ck(Sys.stopFlag, STOP_CINESCO_DISP))
+        cinemaScope.show();
+    else
+        cinemaScope.hide();
+    if (!Flg_ck(Sys.stopFlag, STOP_MESSAGE_DISP)) {
+        charactorMessage.show();
+        tacticsMessage.show();
+        charactorMessage.setDrawMessage(true);
+        tacticsMessage.setDrawMessage(true);
+    } else {
+        charactorMessage.hide();
+        tacticsMessage.hide();
+        charactorMessage.setDrawMessage(false);
+        tacticsMessage.setDrawMessage(false);
+    }
+}
+
+void cCockpit::updateEditData()
+{
+}
+
+void cCockpit::show()
+{
+    playerInfo.show();
+    charactorMessage.show();
+    killCounter.show();
+    itemCounter.show();
+    enemyInfo.show();
+    enemyGauge.show();
+    map.show();
+    tacticsMessage.show();
+    comboCounter.show();
+    multiGauge.show();
+    getItem.show();
+    itemTimer.show();
+    eventTimer.show();
+    expCounter.show();
+    stopPicture.show();
+    comboEffect.show();
+    event.show();
+    missionPanel.show();
+    cinemaScope.show();
+    cinemaScope.showCurtain();
+}
+
+void cCockpit::hide()
+{
+    playerInfo.hide();
+    charactorMessage.hide();
+    killCounter.hide();
+    itemCounter.hide();
+    enemyInfo.hide();
+    enemyGauge.hide();
+    map.hide();
+    tacticsMessage.hide();
+    comboCounter.hide();
+    multiGauge.hide();
+    getItem.hide();
+    itemTimer.hide();
+    eventTimer.hide();
+    expCounter.hide();
+    stopPicture.hide();
+    comboEffect.hide();
+    event.hide();
+    missionPanel.hide();
+    cinemaScope.hide();
+    cinemaScope.hideCurtain();
+}
+
+void cCockpit::release()
+{
+    playerInfo.release();
+    charactorMessage.release();
+    killCounter.release();
+    itemCounter.release();
+    enemyInfo.release();
+    enemyGauge.release();
+    map.release();
+    tacticsMessage.release();
+    comboCounter.release();
+    multiGauge.release();
+    getItem.release();
+    itemTimer.release();
+    eventTimer.release();
+    expCounter.release();
+    stopPicture.release();
+    comboEffect.release();
+    event.release();
+    missionPanel.release();
+    doorEvent.release();
+    cinemaScope.release();
+    pause.release();
+    msgManager.release();
+}
+
+int cCockpit::loadCockpit()
+{
+    void *file = NULL;
+
+    if (!IDSave_LoadOpen(FILE_COCKPIT_ID, &file))
+        return 0;
+    READ_PARTS(PARTS_PLAYER_INFO, playerInfo);
+    READ_PARTS(PARTS_CHARACTOR_MESSAGE, charactorMessage);
+    READ_PARTS(PARTS_ENEMY_INFO, enemyInfo);
+    READ_PARTS(PARTS_KILL_COUNTER, killCounter);
+    READ_PARTS(PARTS_COMBO_COUNTER, comboCounter);
+    READ_PARTS(PARTS_ITEM_COUNTER, itemCounter);
+    READ_PARTS(PARTS_TACTICS_MESSAGE, tacticsMessage);
+    READ_PARTS(PARTS_MAP, map);
+    READ_PARTS(PARTS_ENEMY_GAUGE, enemyGauge);
+    READ_PARTS(PARTS_CINEMA_SCOPE, cinemaScope);
+    READ_PARTS(PARTS_MULTI_GAUGE, multiGauge);
+    READ_PARTS(PARTS_GET_ITEM, getItem);
+    cCockpit_Event *ev = &event;
+    IDSave_ReadIDPartsData(file, PARTS_EVENT_0, &ev->field_0x120[4], 0, &ev->field_0x120[5], 1);
+    IDSave_ReadIDPartsData(file, PARTS_EVENT_1, &ev->field_0x120[0], 0, &ev->field_0x120[1], 1);
+    IDSave_ReadIDPartsData(file, PARTS_EVENT_2, &ev->field_0x120[2], 0, &ev->field_0x120[3], 1);
+    IDSave_ReadIDPartsData(file, PARTS_EVENT_3, &ev->field_0x120[6], 0, &ev->field_0x120[7], 1);
+    READ_PARTS(PARTS_ITEM_TIMER, itemTimer);
+    READ_PARTS(PARTS_EVENT_TIMER, eventTimer);
+    READ_PARTS(PARTS_MISSION_PANEL, missionPanel);
+    READ_PARTS(PARTS_DOOR_EVENT, doorEvent);
+    READ_PARTS(PARTS_STOP, stopPicture);
+    READ_PARTS(PARTS_EXP_COUNTER, expCounter);
+    READ_PARTS(PARTS_PAUSE, pause);
+    IDSave_LoadClose(&file);
+    return 1;
+}

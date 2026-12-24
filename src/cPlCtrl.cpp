@@ -543,9 +543,9 @@ void cPlCtrl::umaRideCk()
     if (!pPl->uma) {
         if (EmCtrl.ckPlUma(pPl, &kind)) {
             if (kind == 1)
-                Game.get_pRoom()->pCockpit->field_0xb9d0.setPop(1);
+                Game.get_pRoom()->pCockpit->stopPicture.setPop(1);
             else
-                Game.get_pRoom()->pCockpit->field_0xb9d0.setPop(2);
+                Game.get_pRoom()->pCockpit->stopPicture.setPop(2);
         }
     }
 }
