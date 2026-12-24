@@ -157,8 +157,8 @@ struct DAMAGE_WORK
     u16 partsNo;     /* 0x5C: the part that was hit */
 };
 
-/* A blow at a line from start to end by em. */
-void Attack_ck(cEnemy &em, f32 *start, f32 *end, ATK_CK_WORK &work);
+/* A blow at a line from start to end by em; returns whether it hit. */
+int Attack_ck(cEnemy &em, f32 *start, f32 *end, ATK_CK_WORK &work);
 /* A blow at pos that belongs to nobody: a wheel, a cannon. */
 void Attack_ck_no_enemy(f32 *pos, ATK_CK_WORK &work);
 

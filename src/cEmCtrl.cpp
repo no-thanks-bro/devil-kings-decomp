@@ -12,6 +12,7 @@
 #include "cObjLoad.h"
 #include "cPl.h"
 #include "cPlCtrl.h"
+#include "cPlWep.h"
 #include "cPlMain.h"
 #include "cRoom.h"
 #include "cTobiCtrl.h"
@@ -314,7 +315,7 @@ void cEmCtrl::Em_work_relase()
     for (u32 i = 0; i < emPlNum; i++) {
         cPl *pl = emPlPtr[i];
         for (u32 j = 0; j < cPl::WEP_MAX; j++) {
-            cObj *wep = pl->wep[j];
+            cPlWep *wep = pl->plWep[j];
             if (wep) {
                 wep->Release();
                 DELETE_WORK(wep, cMemory::HEAP_7, 1964);

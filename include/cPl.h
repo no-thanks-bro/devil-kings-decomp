@@ -9,6 +9,7 @@
 
 class ATK_CK_WORK;
 struct EMPL_ACTION;
+class cPlWep;
 struct _PLAYER_PARAM;
 class cEnemy;
 class cObj;
@@ -20,20 +21,141 @@ enum PL_ID
     PL_ID_MAX = 16
 };
 
-/* cPl::plStatus */
+/* cPl::plStatus: what it does in this frame */
 enum PL_STATUS
 {
+    PL_STATUS_08 = 0x8,
+    PL_STATUS_GUARD = 0x20,       /* GUESS */
+    PL_STATUS_JUMP_U = 0x80,      /* GUESS: on the way up */
+    PL_STATUS_JUMP_D = 0x100,     /* GUESS: on the way down */
+    PL_STATUS_400 = 0x400,        /* the time of the combo stands still */
     PL_STATUS_RYUHA = 0x8000,
-    PL_STATUS_SP_COMBO = 0x10000 /* GUESS */
+    PL_STATUS_SP_COMBO = 0x10000, /* GUESS */
+    PL_STATUS_KAIHI = 0x80000,    /* it gets out of the way */
+    PL_STATUS_200000 = 0x200000,
+    PL_STATUS_ATK_HIT = 0x400000, /* its blow has hit */
+    PL_STATUS_JUMP_LAND = 0x4000000, /* GUESS */
+    PL_STATUS_DAMAGE = 0x8000000, /* GUESS: it is hit or lies on the ground */
+    PL_STATUS_L_ATTACK = 0x20000000 /* GUESS */
 };
 
-/* cPl::plFlag */
+/* cPl::plFlag: what stays */
 enum PL_FLAG
 {
-    PLFLG_SP_COMBO = 0x1, /* GUESS */
-    PLFLG_UMA = 0x80, /* GUESS: sits on a horse */
+    PLFLG_SP_COMBO = 0x1,  /* GUESS */
+    PLFLG_ATK_CANCEL = 0x2, /* GUESS: the next step of the attack may come */
+    PLFLG_NO_RYUHA = 0x4,
+    PLFLG_KYOUKA = 0x40,   /* GUESS: more critical blows */
+    PLFLG_UMA = 0x80,      /* GUESS: sits on a horse */
+    PLFLG_100 = 0x100,
+    PLFLG_AIR = 0x400,     /* it is in the air */
+    PLFLG_PIYO = 0x800,    /* it is dazed */
     PLFLG_EXP_ADD = 0x4000, /* GUESS: gets more experience */
-    PLFLG_NO_UMA = 0x40000 /* GUESS: cannot get on a horse now */
+    PLFLG_COMBO_TIMER_STOP = 0x8000,
+    PLFLG_NO_WEP_ATTR = 0x20000, /* the weapon has no attribute */
+    PLFLG_NO_UMA = 0x40000,      /* GUESS: cannot get on a horse now */
+    PLFLG_FEVER = 0x100000,
+    PLFLG_FEVER_2 = 0x200000,
+    PLFLG_DEVIL = 0x1000000 /* GUESS: twice the damage, three times the combo */
+};
+
+/* cPl::spStatFlag: what a style changes for a while (_SPSTAT_DATA) */
+enum SP_STAT
+{
+    SP_STAT_1 = 0x1,
+    SP_STAT_NO_DEFENCE = 0x4,
+    SP_STAT_DEFENCE = 0x8,
+    SP_STAT_ATK_HALF = 0x10,
+    SP_STAT_ATK = 0x20,
+    SP_STAT_80 = 0x80,
+    SP_STAT_100 = 0x100,
+    SP_STAT_200 = 0x200,
+    SP_STAT_NO_HP_ADD = 0x400,
+    SP_STAT_NO_JUMP = 0x800,
+    SP_STAT_NO_KAIHI = 0x1000
+};
+
+/* cPl::equipFlag: what the player wears */
+enum PL_EQUIP_FLAG
+{
+    PL_EQUIPFLG_NO_FIRE = 0x1,
+    PL_EQUIPFLG_NO_THUNDER = 0x2,
+    PL_EQUIPFLG_NO_ICE = 0x4,
+    PL_EQUIPFLG_NO_DARK = 0x8,
+    PL_EQUIPFLG_FREE_GAUGE = 0x10,   /* the attacks take nothing from the gauge */
+    PL_EQUIPFLG_NO_PIYO = 0x20,
+    PL_EQUIPFLG_NO_HP_ADD = 0x80,
+    PL_EQUIPFLG_NO_GUARD = 0x100,
+    PL_EQUIPFLG_HP_GAUGE = 0x400,    /* what the gauge lacks is taken from the life */
+    PL_EQUIPFLG_CRITICAL = 0x800,
+    PL_EQUIPFLG_FRIEND = 0x2000,     /* GUESS: does friends no harm */
+    PL_EQUIPFLG_L2_DOUBLE = 0x100000, /* the second attack is twice as strong */
+    PL_EQUIPFLG_COMBO_DOUBLE = 0x200000
+};
+
+/* cPl::padTrg, cPl::padOn: the buttons by what they do */
+enum PL_PAD
+{
+    PL_PAD_RYUHA0 = 0x1,
+    PL_PAD_RYUHA1 = 0x2,
+    PL_PAD_L_ATTACK = 0x4,
+    PL_PAD_GUARD = 0x8,
+    PL_PAD_JUMP = 0x10,
+    PL_PAD_SP_COMBO = 0x20,
+    PL_PAD_TAME = 0x40,
+    PL_PAD_L2_ATTACK = 0x80
+};
+
+enum
+{
+    PL_PAD_BIT_MOVE = 0xF000 /* cPl::padBit: the directions */
+};
+
+/* cPl::kaihiDir: where the computer lets it get out of the way to */
+enum PL_KAIHI_DIR
+{
+    PL_KAIHI_L = 1,
+    PL_KAIHI_R = 2,
+    PL_KAIHI_M = 4,
+    PL_KAIHI_B = 8
+};
+
+/* What the player wants to do (cPl::getPlPadStat). */
+enum PL_PAD_STAT
+{
+    PL_PAD_STAT_NONE,
+    PL_PAD_STAT_RUN,
+    PL_PAD_STAT_JUMP,
+    PL_PAD_STAT_GUARD,
+    PL_PAD_STAT_L_ATTACK,
+    PL_PAD_STAT_RYUHA0,
+    PL_PAD_STAT_RYUHA1,
+    PL_PAD_STAT_SP_COMBO,
+    PL_PAD_STAT_KAIHI,
+    PL_PAD_STAT_KAKKU,
+    PL_PAD_STAT_TAME,
+    PL_PAD_STAT_L2_ATTACK
+};
+
+/* cPl::rno1: the steps of r0_move() */
+enum PL_RNO1
+{
+    PL_RNO1_WAIT = 0,
+    PL_RNO1_RUN = 1,
+    PL_RNO1_GUARD_LOOP = 2,
+    PL_RNO1_JUMP_READY = 6,
+    PL_RNO1_JUMP_D = 8,
+    PL_RNO1_KAIHI = 10,
+    PL_RNO1_DOWN_KAIHI = 11,
+    PL_RNO1_TAME = 14,
+    PL_RNO1_L_ATTACK = 15,
+    PL_RNO1_RYUHA0 = 19,
+    PL_RNO1_L2_ATTACK = 29,
+    PL_RNO1_SP_PREPARE = 31,
+    PL_RNO1_35 = 35,
+    PL_RNO1_PIYO = 45,
+    PL_RNO1_UMA_RIDE = 52,
+    PL_RNO1_EVENT = 64
 };
 
 /* What a player starts with. */
@@ -45,8 +167,8 @@ struct _PLAYER_PARAM
     };
     struct LEVEL
     {
-        int hp;             /* 0x00 */
-        int comboStockMax;  /* 0x04: cPl::maxSuperComboGaugeStock */
+        int hp;            /* 0x00 */
+        int comboStockMax; /* 0x04: cPl::maxSuperComboGaugeStock */
         u8 field_0x08[0x8];
     };
 
@@ -62,26 +184,17 @@ struct _PLAYER_PARAM
     /* size 0x160 or more */
 };
 
+/* One attack of a player: _PLAYER_SKILL[cPl::CPL_ATK_TYPE]. */
 struct _PLAYER_SKILL
 {
-    int field_0x00; /* 0x000 ? */
-    u8 field_0x04[0x1];   /* 0x004 */
-    u8 field_0x05;        /* 0x005 */
-    u8 field_0x06;        /* 0x006 ? */
-    u8 field_0x07[0x1];   /* 0x007 */
-    f32 field_0x08;       /* 0x008 */
-    u8 field_0x0c[0x4];   /* 0x00C */
-    int field_0x10;       /* 0x010 ? */
-    u8 field_0x14[0x4];   /* 0x014 */
-    int field_0x18;       /* 0x018 ? */
-    u8 field_0x1c[0x4];   /* 0x01C */
-    int field_0x20;       /* 0x020 ? */
-    u8 field_0x24[0x4];   /* 0x024 */
-    u8 field_0x28[832];   /* 0x028 ?: 26 of 0x20 bytes, u16 first in each */
-    u8 field_0x368[0x10]; /* 0x368 */
-    f32 field_0x378;      /* 0x378 ? */
-    /* size 0x37C or more */
-};
+    int field_0x00;
+    u8 field_0x04;
+    u8 useGauge;  /* 0x05: how much of the gauge it takes, in percent */
+    u8 useAttr;   /* 0x06: it has the attribute of the player */
+    u8 field_0x07;
+    f32 power[8]; /* 0x08: for each step */
+    s16 gauge[6]; /* 0x28 */
+}; /* size 0x34 */
 
 /* The player. */
 class cPl : public cEnemyHuman
@@ -94,16 +207,43 @@ public:
 
     enum CPL_ATK_TYPE
     {
-        CPL_ATK_TYPE_0,
+        CPL_ATK_TYPE_L,          /* the light attack */
+        CPL_ATK_TYPE_1,
+        CPL_ATK_TYPE_JUMP_H,     /* the heavy one in the air */
+        CPL_ATK_TYPE_RYUHA0,     /* the styles 0 to 9 */
+        CPL_ATK_TYPE_RYUHA9 = CPL_ATK_TYPE_RYUHA0 + 9,
+        CPL_ATK_TYPE_SP,         /* the super combo */
+        CPL_ATK_TYPE_L2,
+        CPL_ATK_TYPE_16 = 16,
+        CPL_ATK_TYPE_17,
         CPL_ATK_TYPE_NONE = 19,
         CPL_ATK_TYPE_MAX
     };
 
     enum
     {
+        WEP_MAX = 10,
         RYUHA_MAX = 2,
-        RYUHA_NONE = 0xFF,
-        WEP_MAX = 10
+        RYUHA_NONE = 0xFF
+    };
+
+    /* A sound of the player. */
+    struct HIT_SE
+    {
+        int bank; /* 0x0: PL_SE_BANK */
+        int no;   /* 0x4 */
+    };
+
+    enum PL_SE_BANK
+    {
+        PL_SE_BANK_PL,       /* the voice */
+        PL_SE_BANK_USERYUHA, /* the style that is in use */
+        PL_SE_BANK_RYUHA0,
+        PL_SE_BANK_RYUHA1,
+        PL_SE_BANK_WEP,
+        PL_SE_BANK_CORE,     /* always in memory */
+        PL_SE_BANK_PLCOM,    /* the same for all players */
+        PL_SE_BANK_PLEMCOM
     };
 
     enum CPL_JNT_TBL
@@ -113,9 +253,8 @@ public:
 
     struct _SPSTAT_DATA
     {
-        int field_0x00; /* 0x000 ? */
-        f32 field_0x04; /* 0x004 ? */
-        /* size 0x8 or more */
+        int stat; /* 0x00: SP_STAT, 0 = the end of the list */
+        f32 num;  /* 0x04: how much */
     };
 
     cPl();
@@ -301,7 +440,7 @@ public:
     virtual void plCk() {}
     int get_jntNo(CPL_JNT_TBL no) { return jntNo[no]; }
     int get_defaultWepNum() { return defaultWepNum; }
-    cObj **get_pPlWep() { return wep; }
+    cPlWep **get_pPlWep() { return plWep; }
     void resetAttackStep()
     {
         attackStep = 0;
@@ -319,8 +458,8 @@ public:
     int get_attackStep() { return attackStep; }
     void plPadInputClear()
     {
-        field_0xcf8 = 0;
-        field_0xcfc = 0;
+        padTrg = 0;
+        padOn = 0;
         field_0xd00 = 0;
     }
     int get_comboTimer() { return comboTimer; }
@@ -331,20 +470,20 @@ public:
     void add_EmDieCounter() { addEmDieCounter++; }
     int get_AddEmDieCounter() { return addEmDieCounter; }
     int get_nowGetItemNum() { return nowGetItemNum; }
-    int get_preGetItemNum() { return field_0x1548; }
-    void add_GetItemNum() { field_0x154c++; }
+    int get_preGetItemNum() { return preGetItemNum; }
+    void add_GetItemNum() { addGetItemNum++; }
     int get_nowGetItemRareNum() { return nowGetItemRareNum; }
-    int get_preGetItemRareNum() { return field_0x1554; }
-    void add_GetItemRareNum() { field_0x1558++; }
+    int get_preGetItemRareNum() { return preGetItemRareNum; }
+    void add_GetItemRareNum() { addGetItemRareNum++; }
     int get_Exp() { return exp; }
-    void addSPComboCounter(u32 a) { field_0x1534 += a; }
-    int get_addSPComboCounter() { return field_0x1534; }
-    void addSuperComboGauge(u32 a) { field_0x155c += a; }
+    void addSPComboCounter(u32 a) { addSPComboNum += a; }
+    int get_addSPComboCounter() { return addSPComboNum; }
+    void addSuperComboGauge(u32 a) { addSuperComboGaugeNum += a; }
     int get_superComboGauge() { return superComboGauge; }
     int get_oldSuperComboGauge() { return oldSuperComboGauge; }
     int get_maxSuperComboGauge() { return maxSuperComboGauge; }
     int get_superComboGaugeStock() { return superComboGaugeStock; }
-    int get_preSuperComboGaugeStock() { return field_0x1578; }
+    int get_preSuperComboGaugeStock() { return preSuperComboGaugeStock; }
     int get_maxSuperComboGaugeStock() { return maxSuperComboGaugeStock; }
     f32 get_atkBasePower() { return atkBasePower; }
     f32 get_atkBasePowerRate() { return atkBasePowerRate; }
@@ -353,7 +492,7 @@ public:
     void set_motStopTimer(u32 a) { motStopTimer = a; }
     f32 getHpRate() { return (f32)hp / (f32)initHp; }
     f32 *get_attackHitEmData() { return attackHitEmData; }
-    int get_paramSkillFlg() { return field_0x15c0; }
+    int get_paramSkillFlg() { return paramSkillFlg; }
     /* The chosen one of the two styles, or the other one. */
     u8 get_ryuhaNo(int now)
     {
@@ -364,8 +503,8 @@ public:
     u8 get_preRyuhaNo() { return ryuhaNo[preRyuhaIdx]; }
     u8 get_ryuhaNoIdx(u8 no) { return ryuhaNo[no]; }
     u8 get_ryuhaNum() { return ryuhaNum; }
-    int isRyuhaNow() { return plStatus & 0x8000; }
-    int isRyuhaPre() { return field_0x7b4 & 0x8000; }
+    int isRyuhaNow() { return plStatus & PL_STATUS_RYUHA; }
+    int isRyuhaPre() { return plStatusOld & PL_STATUS_RYUHA; }
     int isSpCombo()
     {
         if ((plFlag & PLFLG_SP_COMBO) || (plStatus & PL_STATUS_SP_COMBO))
@@ -405,7 +544,7 @@ public:
             return true;
         return false;
     }
-    int get_plEventFileCode() { return field_0x1650; }
+    int get_plEventFileCode() { return plEventFileCode; }
     f32 get_kabe_r() { return kabe_r; }
     f32 get_atari_r() { return atari_r; }
     void set_WepKind(u8 a) { wepKind = a; }
@@ -414,7 +553,7 @@ public:
     u8 get_WepLevel() { return wepLevel; }
     void set_PlKind(u16 a) { plKind = a; }
     u16 get_PlKind() { return plKind; }
-    u8 getPlPowerType() { return field_0xcb7; }
+    u8 getPlPowerType() { return plPowerType; }
     virtual void evtReturn()
     {
         rno0 = 1;
@@ -424,7 +563,7 @@ public:
     virtual void evtStart()
     {
         rno2 = 0;
-        rno1 = 64;
+        rno1 = PL_RNO1_EVENT;
     }
     virtual void seqEffCallAll(u32 seq)
     {
@@ -498,8 +637,8 @@ public:
     virtual void r1_l2Attack();
     virtual void r1_l2AttackBack();
     virtual void seqFreeChk(u32);
-    u8 getPlAttr() { return field_0xcb6; }
-    bool check_nowDamage() { return field_0x1625 != 0; }
+    u8 getPlAttr() { return plAttr; }
+    bool check_nowDamage() { return nowDamage != 0; }
     int get_eqAddExp() { return eqAddExp; }
     void setEmPlAtkTblNo(s8 no)
     {
@@ -551,265 +690,200 @@ public:
     virtual int set_Tame(EMPL_ACTION *);
     virtual void eplSubMove();
 
-    u32 plStatus;                  /* 0x7B0: PL_STATUS */
-    int field_0x7b4;               /* 0x7B4 */
-    u32 plFlag;                    /* 0x7B8 */
-    int field_0x7bc;               /* 0x7BC */
-    int field_0x7c0;               /* 0x7C0 */
-    int field_0x7c4;               /* 0x7C4 */
-    int field_0x7c8;               /* 0x7C8 */
-    u32 field_0x7cc;               /* 0x7CC */
-    u32 plBankNo;                /* 0x7D0 */
-    u32 ryuhaBankNo[RYUHA_MAX];    /* 0x7D4: the sounds of the two styles */
-    u32 wepBankNo;                 /* 0x7DC */
-    u16 field_0x7e0;               /* 0x7E0 */
-    u8 field_0x7e2[0x2];           /* 0x7E2 */
-    u32 plCoreBankNo;              /* 0x7E4 */
-    u32 plplComBankNo;             /* 0x7E8 */
-    u32 plemComBankNo;             /* 0x7EC */
-    u32 plEmBankNo;                /* 0x7F0 */
-    _PLAYER_PARAM *field_0x7f4;    /* 0x7F4 */
-    u16 field_0x7f8;               /* 0x7F8 ? */
-    u16 field_0x7fa;               /* 0x7FA ? */
-    u16 field_0x7fc;               /* 0x7FC ? */
-    u16 field_0x7fe;               /* 0x7FE ? */
-    _PLAYER_SKILL field_0x800;     /* 0x800 */
-    u8 field_0xb7c[0xCC];          /* 0xB7C */
-    _PLAYER_SKILL *plSkill;        /* 0xC48 ? */
-    int field_0xc4c;               /* 0xC4C */
-    int field_0xc50;               /* 0xC50 */
-    u8 tokusyu_flag;               /* 0xC54 */
-    s8 field_0xc55;                /* 0xC55 */
-    s8 field_0xc56;                /* 0xC56 ? */
-    u8 wepKind;                    /* 0xC57 */
-    u8 wepLevel;                   /* 0xC58 */
-    u8 field_0xc59[0x7];           /* 0xC59 */
-    VEC field_0xc60;               /* 0xC60 ? */
-    f32 field_0xc70;               /* 0xC70 */
-    int field_0xc74;               /* 0xC74 ? */
-    f32 field_0xc78;               /* 0xC78 */
-    f32 field_0xc7c;               /* 0xC7C */
-    int field_0xc80;               /* 0xC80 ? */
-    cObj *wep[WEP_MAX];            /* 0xC84: the weapons it holds */
-    u8 ryuhaNo[RYUHA_MAX];         /* 0xCAC: the two styles it can use, RYUHA_NONE = none */
-    s8 ryuhaSel;                   /* 0xCAE: which of them is chosen */
-    u8 ryuhaNum;                   /* 0xCAF */
-    s8 useryuhaIdx;                /* 0xCB0 ? */
-    u8 field_0xcb1[0x1];           /* 0xCB1 */
-    u16 field_0xcb2;               /* 0xCB2 */
-    s8 preRyuhaIdx;                /* 0xCB4 */
-    u8 field_0xcb5;                /* 0xCB5 ? */
-    u8 field_0xcb6;                /* 0xCB6 */
-    u8 field_0xcb7;                /* 0xCB7 */
-    int exp;                       /* 0xCB8 */
-    int defaultWepNum;             /* 0xCBC */
-    int jntNo[13];                 /* 0xCC0: CPL_JNT_TBL: which part is the hand, the foot... */
-    int nowAttackType;             /* 0xCF4 */
-    int field_0xcf8;               /* 0xCF8 */
-    int field_0xcfc;               /* 0xCFC */
-    int field_0xd00;               /* 0xD00 */
-    u16 field_0xd04;               /* 0xD04 */
-    u16 field_0xd06;               /* 0xD06 */
-    u16 field_0xd08;               /* 0xD08 ? */
-    u16 field_0xd0a;               /* 0xD0A ? */
-    int attackStep;                /* 0xD0C */
-    int field_0xd10;               /* 0xD10 ? */
-    int preAttackType;               /* 0xD14 */
+    u32 plStatus;                        /* 0x7B0: PL_STATUS */
+    u32 plStatusOld;                     /* 0x7B4 */
+    u32 plFlag;                          /* 0x7B8 */
+    u32 dmStatus;                        /* 0x7BC */
+    u32 dmStatusOld;                     /* 0x7C0 */
+    u32 spStatFlag;                      /* 0x7C4 */
+    u32 equipFlag;                       /* 0x7C8 */
+    u32 ckPlFlagBits;                    /* 0x7CC */
+    u32 plBankNo;                        /* 0x7D0 */
+    u32 ryuhaBankNo[RYUHA_MAX];          /* 0x7D4: the sounds of the two styles */
+    u32 wepBankNo;                       /* 0x7DC */
+    u16 field_0x7e0;                     /* 0x7E0 */
+    u8 field_0x7e2[0x2];                 /* 0x7E2 */
+    u32 plCoreBankNo;                    /* 0x7E4 */
+    u32 plplComBankNo;                   /* 0x7E8 */
+    u32 plemComBankNo;                   /* 0x7EC */
+    u32 plEmBankNo;                      /* 0x7F0 */
+    _PLAYER_PARAM *field_0x7f4;          /* 0x7F4 */
+    u16 field_0x7f8;                     /* 0x7F8 ? */
+    u16 field_0x7fa;                     /* 0x7FA ? */
+    u16 field_0x7fc;                     /* 0x7FC ? */
+    u16 field_0x7fe;                     /* 0x7FE ? */
+    _PLAYER_SKILL plSkillWork[21];       /* 0x800 */
+    u8 field_0xc44[0x4];
+    _PLAYER_SKILL *plSkill;              /* 0xC48 ? */
+    ATK_PARAM *atkParamTbl;              /* 0xC4C */
+    s16 *atkParamNoTbl;                  /* 0xC50 */
+    u8 tokusyu_flag;                     /* 0xC54 */
+    s8 field_0xc55;                      /* 0xC55 */
+    s8 field_0xc56;                      /* 0xC56 ? */
+    u8 wepKind;                          /* 0xC57 */
+    u8 wepLevel;                         /* 0xC58 */
+    u8 field_0xc59[0x7];                 /* 0xC59 */
+    VEC field_0xc60;                     /* 0xC60 ? */
+    f32 field_0xc70;                     /* 0xC70 */
+    int field_0xc74;                     /* 0xC74 ? */
+    f32 field_0xc78;                     /* 0xC78 */
+    f32 field_0xc7c;                     /* 0xC7C */
+    int field_0xc80;                     /* 0xC80 ? */
+    cPlWep *plWep[WEP_MAX];              /* 0xC84: the weapons, defaultWepNum of them */
+    u8 ryuhaNo[RYUHA_MAX];               /* 0xCAC: the two styles it can use, RYUHA_NONE = none */
+    s8 ryuhaSel;                         /* 0xCAE: which of them is chosen */
+    u8 ryuhaNum;                         /* 0xCAF */
+    s8 useryuhaIdx;                      /* 0xCB0 ? */
+    u8 field_0xcb1[0x1];                 /* 0xCB1 */
+    u16 field_0xcb2;                     /* 0xCB2 */
+    s8 preRyuhaIdx;                      /* 0xCB4 */
+    u8 plLevel;                          /* 0xCB5 ? */
+    u8 plAttr;                           /* 0xCB6 */
+    u8 plPowerType;                      /* 0xCB7 */
+    int exp;                             /* 0xCB8 */
+    int defaultWepNum;                   /* 0xCBC */
+    int jntNo[13];                       /* 0xCC0: CPL_JNT_TBL: which part is the hand, the foot... */
+    int nowAttackType;                   /* 0xCF4 */
+    u32 padTrg;                          /* 0xCF8 */
+    u32 padOn;                           /* 0xCFC */
+    u32 field_0xd00;                     /* 0xD00 */
+    u16 padBit;                          /* 0xD04 */
+    u16 padBitOld;                       /* 0xD06 */
+    u16 padBitTrg;                       /* 0xD08 ? */
+    u16 padBitRel;                       /* 0xD0A ? */
+    int attackStep;                      /* 0xD0C */
+    int field_0xd10;                     /* 0xD10 ? */
+    int preAttackType;                   /* 0xD14 */
     int attackKind[CPL_ATK_TYPE_MAX][8]; /* 0xD18: ATK_CK_WORK::ATK_KIND of each step */
-    int field_0xf98;               /* 0xF98 */
-    int field_0xf9c;               /* 0xF9C ? */
-    int field_0xfa0;               /* 0xFA0 ? */
-    int field_0xfa4;               /* 0xFA4 ? */
-    int field_0xfa8;               /* 0xFA8 ? */
-    int field_0xfac;               /* 0xFAC ? */
-    int field_0xfb0;               /* 0xFB0 ? */
-    int field_0xfb4;               /* 0xFB4 */
-    u8 field_0xfb8[0x40];          /* 0xFB8 */
-    int field_0xff8[8];            /* 0xFF8 */
-    int field_0x1018;              /* 0x1018 */
-    int field_0x101c;              /* 0x101C ? */
-    u8 field_0x1020[0x18];         /* 0x1020 */
-    int field_0x1038;              /* 0x1038 */
-    int field_0x103c[7];           /* 0x103C */
-    int field_0x1058;              /* 0x1058 */
-    int field_0x105c;              /* 0x105C ? */
-    u8 field_0x1060[0x18];         /* 0x1060 */
-    int field_0x1078;              /* 0x1078 */
-    int field_0x107c;              /* 0x107C ? */
-    int field_0x1080;              /* 0x1080 ? */
-    int field_0x1084;              /* 0x1084 ? */
-    int field_0x1088;              /* 0x1088 ? */
-    int field_0x108c;              /* 0x108C ? */
-    int field_0x1090;              /* 0x1090 ? */
-    int field_0x1094;              /* 0x1094 ? */
-    int field_0x1098[40];          /* 0x1098 */
-    int field_0x1138;              /* 0x1138 */
-    int field_0x113c;              /* 0x113C */
-    int field_0x1140;              /* 0x1140 */
-    int field_0x1144;              /* 0x1144 */
-    u8 field_0x1148[0x10];         /* 0x1148 */
-    int field_0x1158[16];          /* 0x1158 ? */
-    int field_0x1198[8];           /* 0x1198 ? */
-    int field_0x11b8[24];          /* 0x11B8 */
-    int field_0x1218;              /* 0x1218 ? */
-    int field_0x121c;              /* 0x121C */
-    int field_0x1220;              /* 0x1220 ? */
-    u8 field_0x1224[48];           /* 0x1224 ?: 6 of 0x8 bytes, int first in each */
-    u8 field_0x1254[0x4];          /* 0x1254 */
-    int field_0x1258;              /* 0x1258 ? */
-    int field_0x125c;              /* 0x125C ? */
-    u8 field_0x1260[0x4];          /* 0x1260 */
-    u8 field_0x1264[56];           /* 0x1264 ?: 7 of 0x8 bytes, int first in each */
-    int field_0x129c;              /* 0x129C ? */
-    u8 field_0x12a0[0x4];          /* 0x12A0 */
-    u8 field_0x12a4[48];           /* 0x12A4 ?: 6 of 0x8 bytes, int first in each */
-    u8 field_0x12d4[0x4];          /* 0x12D4 */
-    int field_0x12d8;              /* 0x12D8 ? */
-    int field_0x12dc;              /* 0x12DC ? */
-    int field_0x12e0;              /* 0x12E0 ? */
-    int field_0x12e4;              /* 0x12E4 ? */
-    u8 field_0x12e8[0x4];          /* 0x12E8 */
-    int field_0x12ec;              /* 0x12EC ? */
-    u8 field_0x12f0[0x4];          /* 0x12F0 */
-    int field_0x12f4;              /* 0x12F4 ? */
-    u8 field_0x12f8[0x20];         /* 0x12F8 */
-    int field_0x1318;              /* 0x1318 ? */
-    int field_0x131c;              /* 0x131C ? */
-    int field_0x1320;              /* 0x1320 ? */
-    int field_0x1324;              /* 0x1324 ? */
-    int field_0x1328;              /* 0x1328 ? */
-    int field_0x132c;              /* 0x132C ? */
-    u8 field_0x1330[0x168];        /* 0x1330 */
-    int field_0x1498;              /* 0x1498 */
-    int field_0x149c;              /* 0x149C ? */
-    int field_0x14a0;              /* 0x14A0 ? */
-    int field_0x14a4;              /* 0x14A4 ? */
-    u8 field_0x14a8[0x18];         /* 0x14A8 */
-    VEC field_0x14c0;              /* 0x14C0 ? */
-    f32 field_0x14d0;              /* 0x14D0 */
-    int field_0x14d4;              /* 0x14D4 ? */
-    u8 field_0x14d8[0x2];          /* 0x14D8 */
-    u16 field_0x14da;              /* 0x14DA ? */
-    int field_0x14dc;              /* 0x14DC ? */
-    u8 field_0x14e0;               /* 0x14E0 ? */
-    u8 field_0x14e1;               /* 0x14E1 ? */
-    u8 field_0x14e2;               /* 0x14E2 ? */
-    u8 field_0x14e3[0x41];         /* 0x14E3 */
-    u32 comboCounter;              /* 0x1524 */
-    int preComboCounter;              /* 0x1528 */
-    int comboTimer;                /* 0x152C */
-    int field_0x1530;              /* 0x1530 */
-    int field_0x1534;              /* 0x1534 */
-    u32 emDieCounter;              /* 0x1538: how many enemies the player has beaten */
-    u32 preEmDieCounter;           /* 0x153C: the same in the last frame */
-    int addEmDieCounter;           /* 0x1540 */
-    int nowGetItemNum;             /* 0x1544 */
-    int field_0x1548;              /* 0x1548 */
-    int field_0x154c;              /* 0x154C */
-    int nowGetItemRareNum;         /* 0x1550 */
-    int field_0x1554;              /* 0x1554 */
-    int field_0x1558;              /* 0x1558 */
-    int field_0x155c;              /* 0x155C */
-    int field_0x1560;              /* 0x1560 */
-    int superComboGauge;           /* 0x1564 */
-    int oldSuperComboGauge;        /* 0x1568 */
-    int maxSuperComboGauge;        /* 0x156C */
-    int maxSuperComboGaugeStock;   /* 0x1570 */
-    int superComboGaugeStock;      /* 0x1574 */
-    int field_0x1578;              /* 0x1578 */
-    f32 field_0x157c;              /* 0x157C */
-    int field_0x1580;              /* 0x1580 */
-    int field_0x1584;              /* 0x1584 */
-    u8 field_0x1588[0x8];          /* 0x1588 */
-    VEC attackHitEmData;           /* 0x1590 ? */
-    f32 field_0x15a0;              /* 0x15A0 */
-    f32 atari_r;                   /* 0x15A4 */
-    f32 kabe_r;                    /* 0x15A8 */
-    f32 atkBasePower;              /* 0x15AC */
-    f32 atkWepPower;               /* 0x15B0 */
-    f32 field_0x15b4;              /* 0x15B4 */
-    f32 field_0x15b8;              /* 0x15B8 */
-    f32 field_0x15bc;              /* 0x15BC ? */
-    int field_0x15c0;              /* 0x15C0 */
-    int field_0x15c4;              /* 0x15C4 */
-    f32 field_0x15c8;              /* 0x15C8 */
-    f32 atkBasePowerRate;          /* 0x15CC */
-    f32 field_0x15d0;              /* 0x15D0 */
-    f32 field_0x15d4;              /* 0x15D4 ? */
-    f32 field_0x15d8;              /* 0x15D8 ? */
-    f32 field_0x15dc;              /* 0x15DC ? */
-    f32 field_0x15e0;              /* 0x15E0 ? */
-    f32 field_0x15e4;              /* 0x15E4 ? */
-    int field_0x15e8;              /* 0x15E8 */
-    int field_0x15ec;              /* 0x15EC */
-    u8 field_0x15f0;               /* 0x15F0 */
-    u8 field_0x15f1;               /* 0x15F1 */
-    u16 plKind;                    /* 0x15F2 ? */
-    u8 field_0x15f4[0xC];          /* 0x15F4 */
-    f32 field_0x1600;              /* 0x1600 */
-    u8 field_0x1604[0xC];          /* 0x1604 */
-    VEC field_0x1610;              /* 0x1610 ? */
-    int field_0x1620;              /* 0x1620 */
-    s8 field_0x1624;               /* 0x1624 ? */
-    s8 field_0x1625;               /* 0x1625 */
-    u16 field_0x1626;              /* 0x1626 ? */
-    u16 field_0x1628;              /* 0x1628 ? */
-    u16 field_0x162a;              /* 0x162A ? */
-    f32 field_0x162c;              /* 0x162C */
-    f32 field_0x1630;              /* 0x1630 */
-    f32 field_0x1634;              /* 0x1634 */
-    f32 field_0x1638;              /* 0x1638 */
-    f32 field_0x163c;              /* 0x163C */
-    int field_0x1640;              /* 0x1640 */
-    int field_0x1644;              /* 0x1644 */
-    int field_0x1648;              /* 0x1648 */
-    int field_0x164c;              /* 0x164C */
-    int field_0x1650;              /* 0x1650 */
-    u8 field_0x1654[8];            /* 0x1654 */
-    u8 field_0x165c[8];            /* 0x165C */
-    u8 field_0x1664;               /* 0x1664 */
-    u8 field_0x1665[0x3];          /* 0x1665 */
-    u8 field_0x1668;               /* 0x1668 */
-    s8 field_0x1669;               /* 0x1669 ? */
-    u16 field_0x166a;              /* 0x166A ? */
-    u16 field_0x166c;              /* 0x166C */
-    u16 field_0x166e;              /* 0x166E */
-    u8 field_0x1670;               /* 0x1670 */
-    u8 field_0x1671;               /* 0x1671 ? */
-    u8 field_0x1672[0x2];          /* 0x1672 */
-    int field_0x1674;              /* 0x1674 */
-    u16 emplActTblNo;              /* 0x1678 */
-    u8 field_0x167a;               /* 0x167A */
-    u8 field_0x167b;               /* 0x167B */
-    u16 field_0x167c;              /* 0x167C */
-    u16 field_0x167e;              /* 0x167E ? */
-    s16 field_0x1680;              /* 0x1680 ? */
-    u16 field_0x1682;              /* 0x1682 */
-    s16 field_0x1684;              /* 0x1684 ? */
-    s8 atkTblNo;                   /* 0x1686: which list of attacks it uses */
-    s8 field_0x1687;               /* 0x1687 ? */
-    u16 field_0x1688;              /* 0x1688 */
-    u16 field_0x168a;              /* 0x168A */
-    EMPL_ACTION **atkTbl[4];       /* 0x168C GUESS: how many there are */
-    EMPL_ACTION **field_0x169c[2]; /* 0x169C ? */
-    EMPL_ACTION **field_0x16a4[2]; /* 0x16A4 ? */
-    EMPL_ACTION *field_0x16ac;     /* 0x16AC */
-    int eqAddExp;                  /* 0x16B0 */
-    f32 field_0x16b4;              /* 0x16B4 */
-    f32 field_0x16b8;              /* 0x16B8 */
-    int field_0x16bc;              /* 0x16BC */
-    int field_0x16c0;              /* 0x16C0 */
-    int field_0x16c4;              /* 0x16C4 */
-    f32 field_0x16c8;              /* 0x16C8 */
-    f32 field_0x16cc;              /* 0x16CC */
-    f32 field_0x16d0;              /* 0x16D0 */
-    int field_0x16d4;              /* 0x16D4 ? */
-    int field_0x16d8;              /* 0x16D8 */
-    f32 field_0x16dc;              /* 0x16DC */
-    f32 field_0x16e0;              /* 0x16E0 */
-    u8 field_0x16e4;               /* 0x16E4 */
-    u8 field_0x16e5;               /* 0x16E5 ? */
-    s8 field_0x16e6;               /* 0x16E6 ? */
+    int attackFlag[CPL_ATK_TYPE_MAX][8]; /* 0xF98: ATK_CK_WORK::ATK_FLAG of each step */
+    HIT_SE ryuhaHitSe[10][8];            /* 0x1218: the sound of a hit, for each step */
+    int l2AttackHitSe[10];               /* 0x1498: the same for the second attack */
+    VEC field_0x14c0;                    /* 0x14C0 ? */
+    f32 field_0x14d0;                    /* 0x14D0 */
+    int field_0x14d4;                    /* 0x14D4 ? */
+    u8 field_0x14d8[0x2];                /* 0x14D8 */
+    u16 field_0x14da;                    /* 0x14DA ? */
+    int field_0x14dc;                    /* 0x14DC ? */
+    u8 field_0x14e0;                     /* 0x14E0 ? */
+    u8 field_0x14e1;                     /* 0x14E1 ? */
+    u8 field_0x14e2;                     /* 0x14E2 ? */
+    u8 field_0x14e3[0x41];               /* 0x14E3 */
+    u32 comboCounter;                    /* 0x1524 */
+    int preComboCounter;                 /* 0x1528 */
+    int comboTimer;                      /* 0x152C */
+    int addComboNum;                     /* 0x1530 */
+    int addSPComboNum;                   /* 0x1534 */
+    u32 emDieCounter;                    /* 0x1538: how many enemies the player has beaten */
+    u32 preEmDieCounter;                 /* 0x153C: the same in the last frame */
+    int addEmDieCounter;                 /* 0x1540 */
+    int nowGetItemNum;                   /* 0x1544 */
+    int preGetItemNum;                   /* 0x1548 */
+    int addGetItemNum;                   /* 0x154C */
+    int nowGetItemRareNum;               /* 0x1550 */
+    int preGetItemRareNum;               /* 0x1554 */
+    int addGetItemRareNum;               /* 0x1558 */
+    int addSuperComboGaugeNum;           /* 0x155C */
+    int addItemGauge;                    /* 0x1560 */
+    int superComboGauge;                 /* 0x1564 */
+    int oldSuperComboGauge;              /* 0x1568 */
+    int maxSuperComboGauge;              /* 0x156C */
+    int maxSuperComboGaugeStock;         /* 0x1570 */
+    int superComboGaugeStock;            /* 0x1574 */
+    int preSuperComboGaugeStock;         /* 0x1578 */
+    f32 gamanDamage;                     /* 0x157C */
+    int gamanTime;                       /* 0x1580 */
+    int invincibleTime;                  /* 0x1584 */
+    u8 field_0x1588[0x8];                /* 0x1588 */
+    VEC attackHitEmData;                 /* 0x1590 ? */
+    f32 field_0x15a0;                    /* 0x15A0 */
+    f32 atari_r;                         /* 0x15A4 */
+    f32 kabe_r;                          /* 0x15A8 */
+    f32 atkBasePower;                    /* 0x15AC */
+    f32 atkWepPower;                     /* 0x15B0 */
+    f32 defBasePower;                    /* 0x15B4 */
+    f32 defEquipPower;                   /* 0x15B8 */
+    f32 field_0x15bc;                    /* 0x15BC ? */
+    u32 paramSkillFlg;                   /* 0x15C0 */
+    int field_0x15c4;                    /* 0x15C4 */
+    f32 field_0x15c8;                    /* 0x15C8 */
+    f32 atkBasePowerRate;                /* 0x15CC */
+    f32 defBasePowerRate;                /* 0x15D0 */
+    f32 field_0x15d4;                    /* 0x15D4 ? */
+    f32 field_0x15d8;                    /* 0x15D8 ? */
+    f32 field_0x15dc;                    /* 0x15DC ? */
+    f32 field_0x15e0;                    /* 0x15E0 ? */
+    f32 field_0x15e4;                    /* 0x15E4 ? */
+    int zanzouKindSub;                   /* 0x15E8 */
+    int zanzouKind;                      /* 0x15EC */
+    u8 field_0x15f0;                     /* 0x15F0 */
+    u8 field_0x15f1;                     /* 0x15F1 */
+    u16 plKind;                          /* 0x15F2 ? */
+    u8 field_0x15f4[0xC];                /* 0x15F4 */
+    f32 field_0x1600;                    /* 0x1600 */
+    u8 field_0x1604[0xC];                /* 0x1604 */
+    VEC field_0x1610;                    /* 0x1610 ? */
+    int field_0x1620;                    /* 0x1620 */
+    s8 wepAttr;                          /* 0x1624 ? */
+    s8 nowDamage;                        /* 0x1625 */
+    u16 field_0x1626;                    /* 0x1626 ? */
+    u16 field_0x1628;                    /* 0x1628 ? */
+    u16 field_0x162a;                    /* 0x162A ? */
+    f32 field_0x162c;                    /* 0x162C */
+    f32 spStat1;                         /* 0x1630 */
+    f32 spStatDef;                       /* 0x1634 */
+    f32 spStatAtk;                       /* 0x1638 */
+    f32 spStat80;                        /* 0x163C */
+    int spStat100;                       /* 0x1640 */
+    int spStat200;                       /* 0x1644 */
+    void *evtMotion;                     /* 0x1648 */
+    void *evtSequence;                   /* 0x164C */
+    int plEventFileCode;                 /* 0x1650 */
+    u8 field_0x1654[8];                  /* 0x1654 */
+    u8 field_0x165c[8];                  /* 0x165C */
+    u8 field_0x1664;                     /* 0x1664 */
+    u8 field_0x1665[0x3];                /* 0x1665 */
+    u8 gamanOn;                          /* 0x1668 */
+    s8 field_0x1669;                     /* 0x1669 ? */
+    u16 field_0x166a;                    /* 0x166A ? */
+    u16 field_0x166c;                    /* 0x166C */
+    u16 blurTime;                        /* 0x166E */
+    u8 blurStep;                         /* 0x1670 */
+    u8 blurPower;                        /* 0x1671 ? */
+    u8 field_0x1672[0x2];                /* 0x1672 */
+    int emplActTimer;                    /* 0x1674 */
+    u16 emplActTblNo;                    /* 0x1678 */
+    u8 emplActStep;                      /* 0x167A */
+    u8 kaihiDir;                         /* 0x167B */
+    u16 field_0x167c;                    /* 0x167C */
+    u16 field_0x167e;                    /* 0x167E ? */
+    s16 field_0x1680;                    /* 0x1680 ? */
+    u16 field_0x1682;                    /* 0x1682 */
+    s16 field_0x1684;                    /* 0x1684 ? */
+    s8 atkTblNo;                         /* 0x1686: which list of attacks it uses */
+    s8 field_0x1687;                     /* 0x1687 ? */
+    u16 atkHitBit;                       /* 0x1688 */
+    u16 atkHitBitOld;                    /* 0x168A */
+    EMPL_ACTION **atkTbl[2];             /* 0x168C: lists of what the computer does with it */
+    EMPL_ACTION **field_0x1694[2];       /* 0x1694 */
+    EMPL_ACTION **field_0x169c[2];       /* 0x169C ? */
+    EMPL_ACTION **field_0x16a4[2];       /* 0x16A4 ? */
+    EMPL_ACTION *nowAct;                 /* 0x16AC */
+    int eqAddExp;                        /* 0x16B0 */
+    f32 field_0x16b4;                    /* 0x16B4 */
+    f32 superComboGaugeRate;             /* 0x16B8 */
+    int field_0x16bc;                    /* 0x16BC */
+    int field_0x16c0;                    /* 0x16C0 */
+    int field_0x16c4;                    /* 0x16C4 */
+    f32 atkRate;                         /* 0x16C8 */
+    f32 defRate;                         /* 0x16CC */
+    f32 field_0x16d0;                    /* 0x16D0 */
+    int field_0x16d4;                    /* 0x16D4 ? */
+    int itemHpRate;                      /* 0x16D8 */
+    f32 atkEquipPower;                   /* 0x16DC */
+    f32 defEquipPower2;                  /* 0x16E0 */
+    u8 field_0x16e4;                     /* 0x16E4 */
+    u8 field_0x16e5;                     /* 0x16E5 ? */
+    s8 field_0x16e6;                     /* 0x16E6 ? */
     /* size 0x16F0 */
 };
 

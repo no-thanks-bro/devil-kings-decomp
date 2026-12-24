@@ -1363,7 +1363,7 @@ void cCamera::Check_PlAction()
     }
     if (pPl->plStatus & PL_STATUS_RYUHA) {
         plAction.isRyuha = 1;
-        if (pPl->getId() == 4 && (pPl->field_0x7cc & 2))
+        if (pPl->getId() == 4 && (pPl->ckPlFlagBits & 2))
             reqPlCamera = 1;
     } else {
         plAction.isRyuha = 0;
@@ -1372,11 +1372,11 @@ void cCamera::Check_PlAction()
         plAction.isSpCombo = 1;
     else
         plAction.isSpCombo = 0;
-    if (pPl->field_0x7bc & 1)
+    if (pPl->dmStatus & 1)
         plAction.field_0x12 = 1;
     else
         plAction.field_0x12 = 0;
-    if (pPl->field_0x7bc & 0x80)
+    if (pPl->dmStatus & 0x80)
         plAction.field_0x13 = 1;
     else
         plAction.field_0x13 = 0;

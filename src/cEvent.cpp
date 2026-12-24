@@ -10,6 +10,7 @@
 #include "cGame.h"
 #include "cMemory.h"
 #include "cPartsMangager.h"
+#include "cPlWep.h"
 #include "cPlCtrl.h"
 #include "cRoom.h"
 #include "cScrSet.h"
@@ -621,7 +622,7 @@ void cEvent::evtObjMdlInit(EVT_WORK *w)
         }
     } else {
         cPl *pl = (cPl *)model[modelNum].em;
-        cObj **wep = pl->get_pPlWep();
+        cPlWep **wep = pl->get_pPlWep();
         pl->Hide();
         pl->Main();
         model[modelNum].em->SetAlpha(0x80);
@@ -788,7 +789,7 @@ void cEvent::evtObjMdlInitDebug(EVT_WORK *w)
         }
     } else {
         cPl *pl = (cPl *)model[modelNum].em;
-        cObj **wep = pl->get_pPlWep();
+        cPlWep **wep = pl->get_pPlWep();
         pl->Main();
         model[modelNum].em->SetAlpha(0x80);
         for (i = 0; i < 10; i++, wep++) {
@@ -870,7 +871,7 @@ int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
             model[no].em->SetAlpha(0x80);
             if (model[no].em->isShow())
                 EmCtrl.emArrayPushBack(model[no].em);
-            cObj **wep = pl->get_pPlWep();
+            cPlWep **wep = pl->get_pPlWep();
             for (u32 i = 0; i < 10; i++) {
                 if (wep[i]) {
                     if (move == 1) {

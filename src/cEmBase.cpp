@@ -1187,7 +1187,7 @@ void cEmBase::Dm_ck()
             if (!(emflg & EMFLG_DIE_EVENT))
                 effect_sys.emi_set(EFF_DM_BLOOD, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
-        if (PlCtrl.pPl->field_0x15c0 & 0x100) {
+        if (PlCtrl.pPl->paramSkillFlg & 0x100) {
             if (GameRnd() & 1)
                 setRno0123(R0_DAMAGE, R1_DM_HUTTOBI, 0, 0);
             else

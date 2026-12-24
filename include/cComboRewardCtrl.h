@@ -34,7 +34,7 @@ public:
     void delete_Matu_Item();
     void move_Matu_Item();
     void set_Bomb_ang();
-    inline int get_ItemData(u8); /* inline, not written yet */
+    s16 get_ItemData(u8 no) { return itemData[no]; }
     u8 get_ItemNum() { return itemNum; }
     inline int isRoulette(); /* inline, not written yet */
     void set_RareLv(u8 a) { rareLv = a; }
@@ -50,8 +50,7 @@ public:
     int field_0xd0[12];               /* 0x0D0 */
     u8 itemNum;                       /* 0x100 */
     u8 field_0x101[0x1];              /* 0x101 */
-    s16 field_0x102;                  /* 0x102 */
-    u16 field_0x104[19];              /* 0x104 ? */
+    s16 itemData[20];                 /* 0x102: the kinds of the items */
     u16 field_0x12a;                  /* 0x12A */
     s16 field_0x12c;                  /* 0x12C ? */
     s16 field_0x12e;                  /* 0x12E ? */

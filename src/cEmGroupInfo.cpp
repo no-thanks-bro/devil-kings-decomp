@@ -9,6 +9,7 @@
 #include "cEmWep.h"
 #include "cGame.h"
 #include "cObjLoad.h"
+#include "cPlWep.h"
 #include "cPl.h"
 #include "cRoom.h"
 #include "cScroll.h"
@@ -828,7 +829,7 @@ nextGroup:
                     pl->Initialize();
                     pl->ShowSignal();
                     for (int j = 0; j < 10; j++) {
-                        cObj *wep = pl->wep[j];
+                        cPlWep *wep = pl->plWep[j];
 
                         if (wep) {
                             wep->Initialize();
@@ -1056,8 +1057,8 @@ void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
                 noDelDispOn(&p->info[i], pos, ang);
                 pl->ShowSignal();
                 for (int j = 0; j < 10; j++) {
-                    if (pl->wep[j])
-                        pl->wep[j]->Initialize();
+                    if (pl->plWep[j])
+                        pl->plWep[j]->Initialize();
                 }
             } else {
                 noDelDispOn(&p->info[i], pos, ang);
@@ -1140,8 +1141,8 @@ void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
 
             pl->Main();
             for (int j = 0; j < 10; j++) {
-                if (pl->wep[j])
-                    pl->wep[j]->Main();
+                if (pl->plWep[j])
+                    pl->plWep[j]->Main();
             }
         }
     }
@@ -1158,8 +1159,8 @@ void cEmGroupInfo::evtEmWorkReset_Unique_em_id(u32 emId)
                 cPl *pl = (cPl *)p->info[i].em;
 
                 for (int j = 0; j < 10; j++) {
-                    if (pl->wep[j])
-                        pl->wep[j]->Release();
+                    if (pl->plWep[j])
+                        pl->plWep[j]->Release();
                 }
                 pl->Release();
                 pl->plEventFlagOn();

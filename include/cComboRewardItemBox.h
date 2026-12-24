@@ -48,6 +48,6 @@ public:
     /* size 0x580 */
 };
 
-extern u8 ItemBaseData_Tbl[0x8]; /* 0x2A8990 ? */
+extern u16 ItemBaseData_Tbl[4]; /* 0x2A8990: how much an item gives: life, life, gauge, gauge */
 
 #endif

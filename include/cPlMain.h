@@ -2,18 +2,33 @@
 #define CPLMAIN_H
 
 #include "types.h"
+#include "cPl.h"
 
+/* One entry of a list of what the computer does with a player. */
 struct EMPL_ACTION
 {
-    int field_0x00; /* 0x000 */
-    int field_0x04;     /* 0x004 */
-    f32 field_0x08;     /* 0x008 */
-    u16 field_0x0c;     /* 0x00C ? */
-    u16 field_0x0e;     /* 0x00E ? */
-    u16 field_0x10;     /* 0x010 */
-    u8 field_0x12[0x2]; /* 0x012 */
-    /* size 0x14 or more */
-};
+    enum EMPL_ACT
+    {
+        EMPL_ACT_ELSE = 0x15,
+        EMPL_ACT_ENDIF = 0x16,
+        EMPL_ACT_END = 0xFF
+    };
+    enum EMPL_IF
+    {
+        EMPL_IF_DIST = 0,
+        EMPL_IF_ANG = 1,
+        EMPL_IF_RND = 2,
+        EMPL_IF_HP_3 = 3,
+        EMPL_IF_HP_4 = 4
+    };
+
+    int act;    /* 0x00: EMPL_ACT */
+    int num;    /* 0x04: frames, percent... */
+    f32 range;  /* 0x08: a distance or an angle in degrees */
+    u16 nextNo; /* 0x0C */
+    u16 ifKind; /* 0x0E: what the condition asks for */
+    u16 ifNo;   /* 0x10: which if, else and endif belong together */
+}; /* size 0x14 */
 
 extern u8 kaihi_act1[0x28]; /* 0x2AD7D8 ? */
 extern u8 kaihi_act2[0x28]; /* 0x2AD800 ? */
@@ -27,9 +42,19 @@ extern u8 fly_kaihi_rate_tbl[0x10]; /* 0x2AD8D8 ? */
 extern u16 PlSelWepTbl[22][6][2]; /* 0x2AD8E8: the files of each weapon of a character: eEmId, 0xFFFF = none */
 
 /* Did an animation that runs backwards pass the frame in this step? */
-template <class T> inline u32 isStepOverRv(T old, T now, T frame) { return now <= frame && frame < old; }
+template <class T> u32 isStepOverRv(T old, T now, T frame)
+{
+    if (now <= frame && frame < old)
+        return 1;
+    return 0;
+}
 
 /* The same for one that runs forwards. */
-template <class T> inline u32 isStepOverFw(T old, T now, T frame) { return old < frame && frame <= now; }
+template <class T> u32 isStepOverFw(T old, T now, T frame)
+{
+    if (old < frame && frame <= now)
+        return 1;
+    return 0;
+}
 
 #endif

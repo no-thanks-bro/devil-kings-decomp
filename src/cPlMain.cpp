@@ -1,228 +1,1938 @@
 #include "cPlMain.h"
+#include "AtariCtrl.h"
+#include "cComboRewardCtrl.h"
+#include "cComboRewardItemBox.h"
+#include "cCockpit.h"
+#include "cEffSys.h"
+#include "cEmCtrl.h"
+#include "cFilter.h"
+#include "cGame.h"
+#include "cPl.h"
+#include "cPlCtrl.h"
+#include "cPlWep.h"
+#include "cRoom.h"
+#include "cSndSE.h"
+#include "cVib.h"
+#include "cWorldLight.h"
+#include "caplib.h"
+#include "global.h"
+#include "hdd.h"
 #include "include_asm.h"
+#include "libgraph.h"
+#include "main.h"
+#include "sub.h"
 
-INCLUDE_ASM(checkPadChangeAction__3cPlPUi);
+/* The effects */
+enum
+{
+    EFF_RESURRECT = 0x4C,
+    EFF_DAMAGE = 0x84,
+    EFF_GET_ITEM = 0xA3,
+    EFF_DAMAGE_24 = 0x199
+};
 
-INCLUDE_ASM(getPlPadStat__3cPlPUi);
+/* The kinds of the items (cComboRewardCtrl::get_ItemData). */
+enum
+{
+    ITEM_LIFE,
+    ITEM_LIFE_BIG,
+    ITEM_GAUGE,
+    ITEM_GAUGE_BIG,
+    ITEM_WEAPON, /* GUESS */
+    ITEM_LIFE_GAUGE,
+    ITEM_EXP_100,
+    ITEM_EXP_10,
+    ITEM_EXP_50,
+    ITEM_EXP_500,
+    ITEM_RARE
+};
 
-INCLUDE_ASM(getPlPadStatUma__3cPlPUi);
+void cPl::checkPadChangeAction(u32 *seq)
+{
+    u8 *no;
+    switch (getPlPadStat(seq)) {
+    case PL_PAD_STAT_L_ATTACK:
+        setRno12(PL_RNO1_L_ATTACK, 0);
+        break;
+    case PL_PAD_STAT_L2_ATTACK:
+        setRno12(PL_RNO1_L2_ATTACK, 0);
+        break;
+    case PL_PAD_STAT_RYUHA0:
+        no = ryuhaNo;
+        if (ryuhaNo[0] != RYUHA_NONE) {
+            useryuhaIdx = 0;
+            plRyuhaGaugeDown(0);
+            setRno12(*(no + useryuhaIdx) + PL_RNO1_RYUHA0, 0);
+        }
+        break;
+    case PL_PAD_STAT_RYUHA1:
+        no = ryuhaNo;
+        if (ryuhaNo[1] != RYUHA_NONE) {
+            useryuhaIdx = 1;
+            plRyuhaGaugeDown(1);
+            setRno12(*(no + useryuhaIdx) + PL_RNO1_RYUHA0, 0);
+        }
+        break;
+    case PL_PAD_STAT_RUN:
+        if (rno1 != PL_RNO1_RUN)
+            setRno12(PL_RNO1_RUN, 0);
+        break;
+    case PL_PAD_STAT_KAIHI:
+        if (rno1 != PL_RNO1_KAIHI)
+            setRno12(PL_RNO1_KAIHI, 0);
+        break;
+    case PL_PAD_STAT_KAKKU:
+        if (rno1 != PL_RNO1_DOWN_KAIHI)
+            setRno12(PL_RNO1_DOWN_KAIHI, 0);
+        break;
+    case PL_PAD_STAT_GUARD:
+        if (rno1 != PL_RNO1_GUARD_LOOP)
+            setRno12(PL_RNO1_GUARD_LOOP, 0);
+        break;
+    case PL_PAD_STAT_JUMP:
+        copyVec(field_0xc60, unitVec);
+        if (rno1 < PL_RNO1_GUARD_LOOP) {
+            u32 near;
+            uma = (cEm35 *)EmCtrl.ckPlUma(this, &near);
+            if (uma) {
+                if (near == 1 && !check_EmPl()) {
+                    setRno12(PL_RNO1_UMA_RIDE, 0);
+                } else {
+                    uma = NULL;
+                    setRno12(PL_RNO1_JUMP_READY, 0);
+                }
+                break;
+            }
+        }
+        setRno12(PL_RNO1_JUMP_READY, 0);
+        break;
+    case PL_PAD_STAT_NONE:
+        if (rno1 == PL_RNO1_GUARD_LOOP)
+            setRno12(PL_RNO1_WAIT, 0);
+        break;
+    case PL_PAD_STAT_TAME:
+        if (rno1 != PL_RNO1_TAME)
+            setRno12(PL_RNO1_TAME, 0);
+        break;
+    }
+}
+
+int cPl::getPlPadStat(u32 *seq)
+{
+    int norm;
+    int atk;
+    int high;
+
+    if (seq == NULL) {
+        norm = 1;
+        atk = 1;
+        high = 1;
+    } else {
+        norm = seqIsMotCancelableByNorm(*seq);
+        atk = seqIsMotCancelableByAtk(*seq);
+        high = seqIsMotHighLankCancel(*seq);
+    }
+    if ((padTrg & PL_PAD_SP_COMBO) && !(plFlag & PLFLG_UMA))
+        return PL_PAD_STAT_SP_COMBO;
+    if ((padTrg & PL_PAD_L_ATTACK) && (norm | atk))
+        return PL_PAD_STAT_L_ATTACK;
+    if ((padTrg & PL_PAD_L2_ATTACK) && (norm | atk))
+        return PL_PAD_STAT_L2_ATTACK;
+    if (padTrg & PL_PAD_RYUHA0) {
+        if (plStatus & PL_STATUS_RYUHA) {
+            if (atk) {
+                if (ck_ryuhaStart(0))
+                    return PL_PAD_STAT_RYUHA0;
+            }
+            padTrg &= ~PL_PAD_RYUHA0;
+        } else if (plFlag & (PLFLG_AIR | PLFLG_NO_RYUHA)) {
+            padTrg &= ~PL_PAD_RYUHA0;
+        } else if (high) {
+            if (ck_ryuhaStart(0))
+                return PL_PAD_STAT_RYUHA0;
+            padTrg &= ~PL_PAD_RYUHA0;
+        }
+    }
+    if (padTrg & PL_PAD_RYUHA1) {
+        if (plStatus & PL_STATUS_RYUHA) {
+            if (atk) {
+                if (ck_ryuhaStart(1))
+                    return PL_PAD_STAT_RYUHA1;
+            }
+            padTrg &= ~PL_PAD_RYUHA1;
+        } else if (plFlag & (PLFLG_AIR | PLFLG_NO_RYUHA)) {
+            padTrg &= ~PL_PAD_RYUHA1;
+        } else if (high) {
+            if (ck_ryuhaStart(1))
+                return PL_PAD_STAT_RYUHA1;
+            padTrg &= ~PL_PAD_RYUHA1;
+        }
+    }
+    if (padTrg & PL_PAD_JUMP) {
+        if (!(plFlag & PLFLG_PIYO) && (plStatus & PL_STATUS_200000))
+            return PL_PAD_STAT_KAKKU;
+        if (norm && !(spStatFlag & SP_STAT_NO_JUMP))
+            return PL_PAD_STAT_JUMP;
+    }
+    if (padOn & PL_PAD_GUARD) {
+        if (!check_EmPl()) {
+            if (!(plStatus & PL_STATUS_DAMAGE) && !(equipFlag & PL_EQUIPFLG_NO_GUARD) && norm) {
+                if (!(spStatFlag & SP_STAT_NO_KAIHI) && (padBitTrg & PL_PAD_BIT_MOVE))
+                    return PL_PAD_STAT_KAIHI;
+                return PL_PAD_STAT_GUARD;
+            }
+        } else {
+            if (!(plStatus & PL_STATUS_DAMAGE) && norm) {
+                if (kaihiDir)
+                    return PL_PAD_STAT_KAIHI;
+                return PL_PAD_STAT_GUARD;
+            }
+        }
+    }
+    if ((padOn & PL_PAD_TAME) && norm)
+        return PL_PAD_STAT_TAME;
+    if ((padBit & PL_PAD_BIT_MOVE) && norm)
+        return PL_PAD_STAT_RUN;
+    return PL_PAD_STAT_NONE;
+}
+
+int cPl::getPlPadStatUma(u32 *seq)
+{
+    int norm;
+    int atk;
+    int high;
+
+    if (seq == NULL) {
+        norm = 1;
+    } else {
+        norm = seqIsMotCancelableByNorm(*seq);
+        atk = seqIsMotCancelableByAtk(*seq);
+        high = seqIsMotHighLankCancel(*seq);
+    }
+    if (padTrg & PL_PAD_SP_COMBO)
+        return PL_PAD_STAT_SP_COMBO;
+    if ((padTrg & PL_PAD_L_ATTACK) && norm)
+        return PL_PAD_STAT_L_ATTACK;
+    if (padTrg & PL_PAD_L2_ATTACK)
+        return PL_PAD_STAT_L2_ATTACK;
+    if ((padTrg & PL_PAD_JUMP) && norm)
+        return PL_PAD_STAT_JUMP;
+    return PL_PAD_STAT_NONE;
+}
 
 INCLUDE_ASM(Dm_ck__3cPl);
 
-INCLUDE_ASM(fly_dm_moveY_set__3cPl);
+void cPl::fly_dm_moveY_set()
+{
+    if (check_EmPl()) {
+        speedY = dmFlySpeedY2;
+        gravity = dmFlyAddY2;
+    } else {
+        speedY = 0.3f;
+        gravity = 0.05f;
+    }
+}
 
-INCLUDE_ASM(ckInvincible__3cPl);
+int cPl::ckInvincible()
+{
+    if (paramSkillFlg & 0x10)
+        return 1;
+    if (getDmCnt() > 0)
+        return 1;
+    return 0;
+}
 
-INCLUDE_ASM(invincibleMove__3cPl);
+void cPl::invincibleMove()
+{
+    if (invincibleTime > 0)
+        invincibleTime--;
+}
 
-INCLUDE_ASM(calcDefencePower__3cPl);
+f32 cPl::calcDefencePower()
+{
+    f32 power = 0.0f;
+    if (!(spStatFlag & SP_STAT_NO_DEFENCE)) {
+        power = defBasePower * defBasePowerRate + defEquipPower;
+        if (spStatFlag & SP_STAT_DEFENCE)
+            power += spStatDef;
+        power += defEquipPower2;
+    }
+    return power * defRate;
+}
 
-INCLUDE_ASM(resetWepMove__3cPl);
+void cPl::resetWepMove()
+{
+    for (u32 i = 0; i < defaultWepNum; i++)
+        plWep[i]->wepFlag |= cPlWep::WEP_FLAG_RESET_MOVE;
+}
 
-INCLUDE_ASM(setDefaultWepAttack__3cPlUc);
+void cPl::setDefaultWepAttack(u8 no)
+{
+    for (u32 i = 0; i < defaultWepNum; i++) {
+        if (plWep[i]->wepNo == no)
+            plWep[i]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
+    }
+}
 
-INCLUDE_ASM(motFramePassCheck__3cPlf);
+int cPl::motFramePassCheck(f32 frame)
+{
+    f32 now = motion.motion[MOTION_HALF_0].frame;
+    f32 old = motion.motion[MOTION_HALF_0].oldFrame;
+    if (motion.motion[MOTION_HALF_0].flag & _Motion::FLAG_REVERSE)
+        return isStepOverRv(old, now, frame);
+    return isStepOverFw(old, now, frame);
+}
 
-INCLUDE_ASM(superComboStartCheck__3cPl);
+void cPl::superComboStartCheck()
+{
+    u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+    if ((emflg & EMFLG_DIE_EVENT) || (plFlag & PLFLG_UMA) || rno1 == PL_RNO1_EVENT)
+        return;
+    int stat;
+    if (plStatus & (PL_STATUS_RYUHA | PL_STATUS_08))
+        stat = getPlPadStat(&seq);
+    else
+        stat = getPlPadStat(NULL);
+    if (stat == PL_PAD_STAT_SP_COMBO) {
+        if (spCheck()) {
+            effect_sys.eff_del(0xFFF, 0x63, NULL, this, 0);
+            setDmCnt(2);
+            plFlag &= ~PLFLG_PIYO;
+            setRno12(PL_RNO1_SP_PREPARE, 0);
+            plPadInputClear();
+            SndSE.seReq2D(plCoreBankNo, 12, 0);
+            set_motStopTimer(0);
+        } else {
+            plPadInputClear();
+        }
+    }
+}
 
-INCLUDE_ASM(spCheck__3cPl);
+int cPl::spCheck()
+{
+    if (!spDownCk(100))
+        return 0;
+    if (plFlag & PLFLG_SP_COMBO)
+        return 0;
+    if (plStatus & PL_STATUS_SP_COMBO)
+        return 0;
+    if (plFlag & PLFLG_AIR)
+        return 0;
+    return 1;
+}
 
-INCLUDE_ASM(spDown__3cPlUi);
+int cPl::spDown(u32 percent)
+{
+    int num;
+    if (equipFlag & PL_EQUIPFLG_FREE_GAUGE)
+        return 1;
+    if (percent >= 100)
+        num = maxSuperComboGauge;
+    else
+        num = maxSuperComboGauge / 100 * percent;
+    spSub(num, 1);
+    return 1;
+}
 
 INCLUDE_ASM(spDownCk__3cPlUi);
 
-INCLUDE_ASM(ck_ryuhaStart__3cPlUc);
+int cPl::ck_ryuhaStart(u8 idx)
+{
+    if (!ck_ryuhaStartSub(idx))
+        return 0;
+    if (!plRyuhaOkCk(ryuhaNo[idx]))
+        return 0;
+    return 1;
+}
 
-INCLUDE_ASM(ck_ryuhaStartSub__3cPlUc);
+int cPl::ck_ryuhaStartSub(u8 idx)
+{
+    if (ryuhaNo[idx] == RYUHA_NONE)
+        return 0;
+    if (!check_EmPl()) {
+        int type = ryuhaNo[idx] + CPL_ATK_TYPE_RYUHA0;
+        _PLAYER_SKILL *skill = &plSkill[type];
+        if (!spDownCk(skill->useGauge))
+            return 0;
+    }
+    if (plFlag & PLFLG_NO_RYUHA)
+        return 0;
+    return 1;
+}
 
-INCLUDE_ASM(plRyuhaOkCk__3cPlUc);
+int cPl::plRyuhaOkCk(u8)
+{
+    return 1;
+}
 
-INCLUDE_ASM(spAdd__3cPli);
+int cPl::spAdd(int num)
+{
+    if (emflg & EMFLG_DIE_EVENT)
+        return 0;
+    if (rno1 == PL_RNO1_EVENT)
+        return 0;
+    if (superComboGaugeStock >= maxSuperComboGaugeStock && superComboGauge >= maxSuperComboGauge) {
+        superComboGaugeStock = maxSuperComboGaugeStock;
+        superComboGauge = maxSuperComboGauge;
+        return 1;
+    }
+    num = (int)((f32)num * superComboGaugeRate);
+    if (num == 0)
+        return 0;
+    superComboGauge += num;
+    if (superComboGauge >= maxSuperComboGauge) {
+        plSeReq2D(PL_SE_BANK_CORE, 10, 0, pos);
+        plSeReq3D(PL_SE_BANK_PL, 30, pos);
+        if (superComboGaugeStock >= maxSuperComboGaugeStock) {
+            superComboGauge = maxSuperComboGauge;
+            return 1;
+        }
+        superComboGaugeStock++;
+        superComboGauge -= maxSuperComboGauge;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(spSub__3cPliUc);
+int cPl::spSub(int num, u8 useHp)
+{
+    if (emflg & EMFLG_DIE_EVENT)
+        return 0;
+    if (rno1 == PL_RNO1_EVENT)
+        return 0;
+    if (equipFlag & PL_EQUIPFLG_FREE_GAUGE)
+        return 0;
+    if (num > maxSuperComboGauge)
+        num = maxSuperComboGauge;
+    if (superComboGaugeStock <= 0 && superComboGauge < num && useHp && (equipFlag & PL_EQUIPFLG_HP_GAUGE)) {
+        hpSub(num - superComboGauge);
+        superComboGauge = num;
+    }
+    if (num == 0)
+        return 0;
+    superComboGauge -= num;
+    if (superComboGauge < 0) {
+        if (superComboGaugeStock > 0) {
+            superComboGaugeStock--;
+            superComboGauge = maxSuperComboGauge + superComboGauge;
+            return 1;
+        }
+        superComboGauge = 0;
+        superComboGaugeStock = 0;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(hpAdd__3cPli);
+void cPl::hpAdd(int num)
+{
+    if ((emflg & EMFLG_DIE_EVENT) || rno1 == PL_RNO1_EVENT || (spStatFlag & SP_STAT_NO_HP_ADD) ||
+        (equipFlag & PL_EQUIPFLG_NO_HP_ADD))
+        return;
+    hp += num;
+    if (hp > initHp)
+        hp = initHp;
+}
 
-INCLUDE_ASM(hpSub__3cPli);
+void cPl::hpSub(int num)
+{
+    if ((emflg & EMFLG_DIE_EVENT) || rno1 == PL_RNO1_EVENT)
+        return;
+    hp -= num;
+    if (hp < 0)
+        hp = 0;
+}
 
-INCLUDE_ASM(setSuperComboEnv__3cPl);
+void cPl::setSuperComboEnv()
+{
+}
 
-INCLUDE_ASM(resetSuperComboEnv__3cPl);
+void cPl::resetSuperComboEnv()
+{
+}
 
-INCLUDE_ASM(setAttackHitEm__3cPlP6cEnemy);
+void cPl::setAttackHitEm(cEnemy *em)
+{
+    copyVec(attackHitEmData, em->getPartsPtr(0)->getWMat2()[3]);
+}
 
 INCLUDE_ASM(setDamageEff__3cPl);
 
-INCLUDE_ASM(setWepZanzouEff__3cPlUc);
+void cPl::setWepZanzouEff(u8 no)
+{
+    int kindEff = rno1 == PL_RNO1_EVENT ? 5 : 0;
+    for (u32 i = 0; i < defaultWepNum; i++) {
+        if (plWep[i]->wepNo == no && plWep[i]->zanzouOn) {
+            u32 kind;
+            if (no != 0)
+                kind = zanzouKindSub;
+            else
+                kind = zanzouKind;
+            for (u32 j = 0; j < plWep[i]->get_zanzouEffCallPartsNum(); j++) {
+                u32 effNo = plWep[i]->getZanzouEffNo(kind, j);
+                int parts = plWep[i]->getZanzouEffCallParts(kind, j);
+                if (effNo != 0xFFFFFFFF)
+                    effect_sys.emi_set(effNo, NULL, NULL, plWep[i]->getPartsPtr(parts)->worldMat, plWep[i], 0,
+                                       (cEFF_SYSTEM::EFF_KIND)kindEff, 2, 2);
+            }
+        }
+    }
+}
 
-INCLUDE_ASM(setWepAtkSe__3cPlUi);
+void cPl::setWepAtkSe(u32 seq)
+{
+    u32 no;
+    switch (wepAttr) {
+    case ATK_CK_WORK::ATK_ATTR_FIRE:
+        no = 0xB6;
+        break;
+    case ATK_CK_WORK::ATK_ATTR_THUNDER:
+        no = 0xB8;
+        break;
+    case ATK_CK_WORK::ATK_ATTR_ICE:
+        no = 0xB7;
+        break;
+    case ATK_CK_WORK::ATK_ATTR_DARK:
+        no = 0xB9;
+        break;
+    case -1:
+    default:
+        return;
+    }
+    if (seq & 0x500) {
+        if (plFlag & PLFLG_UMA)
+            SndSE.seReq3D(Game.get_pRoom()->get_plComBankNo(), no, getWMat2()[3], 0, 0, 0, 0);
+        else
+            SndSE.seReq3D(Game.get_pRoom()->get_plComBankNo(), no, pos, 0, 0, 0, 0);
+    }
+}
 
-INCLUDE_ASM(Ang_mult_late__3cPlfff);
+f32 cPl::Ang_mult_late(f32 to, f32 from, f32 rate)
+{
+    from = Adjust_theta(from);
+    to = Adjust_theta(to);
+    f32 diff = Adjust_theta(to - from);
+    return Adjust_theta(from + diff * rate);
+}
 
-INCLUDE_ASM(resetEvtCam__3cPl);
+void cPl::resetEvtCam()
+{
+}
 
-INCLUDE_ASM(setCamParam__3cPlfffff);
+void cPl::setCamParam(f32 a, f32 b, f32 c, f32 d, f32 e)
+{
+    field_0x15d4 = a;
+    field_0x15d8 = b;
+    field_0x15dc = c;
+    field_0x15e0 = d;
+    field_0x15e4 = e;
+}
 
-INCLUDE_ASM(getItem__3cPlUc);
+void cPl::getItem(u8 num)
+{
+    effect_sys.emi_set(EFF_GET_ITEM, NULL, NULL, getPartsPtr(1)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    for (u8 i = 0; i < num; i++) {
+        s16 kind = ComboRewardCtrl.get_ItemData(i);
+        switch (kind) {
+        case ITEM_LIFE:
+        case ITEM_LIFE_BIG:
+            hpAdd(ItemBaseData_Tbl[kind] + ItemBaseData_Tbl[kind] / 100 * itemHpRate);
+            plSeReq3D(PL_SE_BANK_PL, 62, pos);
+            Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
+            break;
+        case ITEM_GAUGE:
+        case ITEM_GAUGE_BIG:
+            addItemGauge += ItemBaseData_Tbl[kind];
+            plSeReq3D(PL_SE_BANK_PL, 62, pos);
+            Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
+            break;
+        case ITEM_WEAPON:
+            add_GetItemNum();
+            plSeReq3D(PL_SE_BANK_PL, 63, pos);
+            Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
+            break;
+        case ITEM_LIFE_GAUGE:
+            hpAdd(ItemBaseData_Tbl[ITEM_LIFE_BIG]);
+            addItemGauge += ItemBaseData_Tbl[ITEM_GAUGE_BIG];
+            plSeReq3D(PL_SE_BANK_PL, 62, pos);
+            Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
+            break;
+        case ITEM_RARE:
+            add_GetItemRareNum();
+            plSeReq3D(PL_SE_BANK_PL, 63, pos);
+            Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
+            break;
+        case ITEM_EXP_500:
+            PlCtrl.addExpEnemy(500);
+            plSeReq3D(PL_SE_BANK_PL, 62, pos);
+            Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
+            break;
+        case ITEM_EXP_100:
+            PlCtrl.addExpEnemy(100);
+            Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
+            break;
+        case ITEM_EXP_50:
+            PlCtrl.addExpEnemy(50);
+            Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
+            break;
+        case ITEM_EXP_10:
+            PlCtrl.addExpEnemy(10);
+            Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
+            break;
+        }
+    }
+}
 
-INCLUDE_ASM(setWarpPos__3cPlfffPA3_fT4);
+/* out[3] = the place dist in front of from, or in front of the wall that is in the way, on the ground. */
+void cPl::setWarpPos(f32 dist, f32, f32 r, MTX from, MTX out)
+{
+    VEC dir;
+    VEC to;
+    VEC unit;
+    VEC hitPos;
+    VEC start;
+    VEC end;
+    MTX rot;
+    u32 hit;
 
-INCLUDE_ASM(ck_PlFlag__3cPlUi);
+    dir[0] = 0.0f;
+    dir[1] = 0.0f;
+    dir[2] = dist;
+    dir[3] = 1.0f;
+    sceVu0RotMatrixY(rot, unitMat, ang[1]);
+    sceVu0ApplyMatrix(dir, rot[0], dir);
+    capVu0NormalizeW(unit, dir);
+    capVu0AddVectorXYZ(to, from[0], dir);
+    u32 *poly = cAD.HitCheck(hit, from[0], to, 0x1000, 0, 0, NULL, NULL);
+    if (hit) {
+        cAD.getKoten(poly, 0, hitPos);
+        copyVec(to, hitPos);
+    }
+    capVu0ScaleVector(dir, unit, r * 1.415f);
+    capVu0SubVectorXYZ(to, to, dir);
+    copyVec(start, to);
+    copyVec(end, to);
+    start[1] += 50.0f;
+    end[1] -= 10000.0f;
+    poly = cAD.HitCheck(hit, start, end, 0x100000, 0, 0, NULL, NULL);
+    if (hit) {
+        cAD.getKoten(poly, 0, hitPos);
+        to[1] = hitPos[1];
+    } else {
+        to[1] = from[1][0];
+    }
+    copyVec(out[0], to);
+}
+
+int cPl::ck_PlFlag(u32 bit)
+{
+    return (ckPlFlagBits & bit) != 0;
+}
 
 INCLUDE_ASM(set_plAtkWork__3cPlP11ATK_CK_WORKfQ23cPl12CPL_ATK_TYPEiUc);
 
-INCLUDE_ASM(plAtkCk__3cPlP11ATK_CK_WORKPfT2);
+int cPl::plAtkCk(ATK_CK_WORK *work, f32 *start, f32 *end)
+{
+    int hit = Attack_ck(*this, start, end, *work);
+    if (hit) {
+        setAttackHitEm(getAtkHitEmPtr(atkHitEmNum - 1));
+        plStatus |= PL_STATUS_ATK_HIT;
+    }
+    return hit;
+}
 
-INCLUDE_ASM(pl_AttackCk__3cPlP11ATK_CK_WORKfPfT3Q23cPl12CPL_ATK_TYPEiUc);
+void cPl::pl_AttackCk(ATK_CK_WORK *work, f32 range, f32 *start, f32 *end, CPL_ATK_TYPE type, int step, u8 hitNum)
+{
+    set_plAtkWork(work, range, type, step, hitNum);
+    plAtkCk(work, start, end);
+}
 
-INCLUDE_ASM(getAtkKind__3cPl);
+int cPl::getAtkKind()
+{
+    return getAtkKindSub((CPL_ATK_TYPE)nowAttackType, attackStep);
+}
 
-INCLUDE_ASM(getAtkKindSub__3cPlQ23cPl12CPL_ATK_TYPEi);
+int cPl::getAtkKindSub(CPL_ATK_TYPE type, int step)
+{
+    return attackKind[type][step - 1];
+}
 
-INCLUDE_ASM(getAtkAttr__3cPl);
+int cPl::getAtkAttr()
+{
+    return getAtkAttrSub((CPL_ATK_TYPE)nowAttackType);
+}
 
-INCLUDE_ASM(getAtkAttrSub__3cPlQ23cPl12CPL_ATK_TYPE);
+int cPl::getAtkAttrSub(CPL_ATK_TYPE type)
+{
+    if (get_PlId() == 13 && type == CPL_ATK_TYPE_16)
+        return ATK_CK_WORK::ATK_ATTR_FIRE;
+    _PLAYER_SKILL *skill = &plSkill[type];
+    if (skill->useAttr) {
+        switch (plAttr) {
+        case ATK_CK_WORK::ATK_ATTR_FIRE:
+            return ATK_CK_WORK::ATK_ATTR_FIRE;
+        case ATK_CK_WORK::ATK_ATTR_THUNDER:
+            return ATK_CK_WORK::ATK_ATTR_THUNDER;
+        case ATK_CK_WORK::ATK_ATTR_ICE:
+            return ATK_CK_WORK::ATK_ATTR_ICE;
+        case ATK_CK_WORK::ATK_ATTR_DARK:
+            return ATK_CK_WORK::ATK_ATTR_DARK;
+        }
+    }
+    return ATK_CK_WORK::ATK_ATTR_NONE;
+}
 
-INCLUDE_ASM(getAtkFlag__3cPl);
+int cPl::getAtkFlag()
+{
+    return getAtkFlagSub((CPL_ATK_TYPE)nowAttackType, attackStep);
+}
 
-INCLUDE_ASM(getAtkFlagSub__3cPlQ23cPl12CPL_ATK_TYPEi);
+int cPl::getAtkFlagSub(CPL_ATK_TYPE type, int step)
+{
+    int on = 0;
+    int off = 0;
 
-INCLUDE_ASM(calcAttackAttr__3cPlPUc);
+    switch (type) {
+    case CPL_ATK_TYPE_L:
+    case CPL_ATK_TYPE_1:
+    case CPL_ATK_TYPE_JUMP_H:
+    case CPL_ATK_TYPE_L2:
+        if ((plFlag & PLFLG_KYOUKA) || (equipFlag & PL_EQUIPFLG_CRITICAL)) {
+            if (!check_EmPl())
+                on = ATK_CK_WORK::ATK_FLAG_CRITICAL;
+        }
+        break;
+    }
+    if (get_PlId() == 1 && (plStatus & PL_STATUS_SP_COMBO))
+        on |= 0x20000 | ATK_CK_WORK::ATK_FLAG_80;
+    if (equipFlag & PL_EQUIPFLG_FRIEND) {
+        on |= ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
+        off = ATK_CK_WORK::ATK_FLAG_04;
+    }
+    return (attackFlag[type][step - 1] | on) & ~off;
+}
 
-INCLUDE_ASM(calcAttackAttrSub__3cPlPUcQ23cPl12CPL_ATK_TYPE);
+void cPl::calcAttackAttr(u8 *attr)
+{
+    calcAttackAttrSub(attr, (CPL_ATK_TYPE)nowAttackType);
+}
 
-INCLUDE_ASM(calcAttackPower__3cPlPUc);
+/* attr[0] = ATK_ATTR, attr[1] = the sound (ATK_CK_WORK::attr, se) */
+void cPl::calcAttackAttrSub(u8 *attr, CPL_ATK_TYPE type)
+{
+    u8 no;
+    attr[0] = getAtkAttrSub(type);
+    if (attr[0] == ATK_CK_WORK::ATK_ATTR_NONE && type != CPL_ATK_TYPE_L2) {
+        u8 a = ATK_CK_WORK::ATK_ATTR_NONE;
+        if (!(plFlag & PLFLG_NO_WEP_ATTR)) {
+            switch (wepAttr) {
+            case ATK_CK_WORK::ATK_ATTR_FIRE:
+                a = ATK_CK_WORK::ATK_ATTR_FIRE;
+                break;
+            case ATK_CK_WORK::ATK_ATTR_DARK:
+                a = ATK_CK_WORK::ATK_ATTR_DARK;
+                break;
+            case ATK_CK_WORK::ATK_ATTR_THUNDER:
+                a = ATK_CK_WORK::ATK_ATTR_THUNDER;
+                break;
+            case ATK_CK_WORK::ATK_ATTR_ICE:
+                a = ATK_CK_WORK::ATK_ATTR_ICE;
+                break;
+            }
+        }
+        attr[0] = a;
+    }
+    switch (type) {
+    case 2:
+        no = 1;
+        break;
+    case 1:
+        no = 2;
+        break;
+    case 17:
+        no = 3;
+        break;
+    case 13:
+        no = 4;
+        break;
+    case 3:
+        no = 5;
+        break;
+    case 4:
+        no = 6;
+        break;
+    case 5:
+        no = 7;
+        break;
+    case 6:
+        no = 8;
+        break;
+    case 7:
+        no = 9;
+        break;
+    case 8:
+        no = 10;
+        break;
+    case 9:
+        no = 11;
+        break;
+    case 10:
+        no = 12;
+        break;
+    case 11:
+        no = 13;
+        break;
+    case 12:
+        no = 14;
+        break;
+    case 14:
+        no = 15;
+        break;
+    case 0:
+    default:
+        no = 0;
+        break;
+    }
+    attr[1] = no;
+}
+
+f32 cPl::calcAttackPower(u8 *attr)
+{
+    return calcAttackPowerSub(attr, (CPL_ATK_TYPE)nowAttackType, attackStep);
+}
 
 INCLUDE_ASM(calcAttackPowerSub__3cPlPUcQ23cPl12CPL_ATK_TYPEi);
 
 INCLUDE_ASM(plSeReq3D__3cPlUcUiPf);
 
-INCLUDE_ASM(plSeReq2D__3cPlUcUiiPf);
+void cPl::plSeReq2D(u8 bank, u32 no, int kind, f32 *p)
+{
+    int bankNo = get_plSeBankNo(bank);
+    if (check_EmPl()) {
+        no = change_plEmSeCode(bank, no);
+        SndSE.seReq3D(bankNo, no, p, 0, 0, 0, 0);
+    } else {
+        SndSE.seReq2D(bankNo, no, kind);
+    }
+}
 
-INCLUDE_ASM(get_plSeBankNo__3cPlUc);
+int cPl::get_plSeBankNo(u8 bank)
+{
+    u32 no = 0xFFFFFFFF;
+    switch (bank) {
+    case PL_SE_BANK_PL:
+        if (check_EmPl())
+            no = plEmBankNo;
+        else
+            no = plBankNo;
+        break;
+    case PL_SE_BANK_USERYUHA:
+        if (check_EmPl())
+            no = plEmBankNo;
+        else
+            no = get_useryuhaBankNo();
+        break;
+    case PL_SE_BANK_RYUHA0:
+        if (check_EmPl())
+            no = plEmBankNo;
+        else
+            no = ryuhaBankNo[0];
+        break;
+    case PL_SE_BANK_RYUHA1:
+        if (check_EmPl())
+            no = plEmBankNo;
+        else
+            no = ryuhaBankNo[1];
+        break;
+    case PL_SE_BANK_WEP:
+        no = wepBankNo;
+        break;
+    case PL_SE_BANK_CORE:
+        no = plCoreBankNo;
+        break;
+    case PL_SE_BANK_PLCOM:
+        no = plplComBankNo;
+        break;
+    case PL_SE_BANK_PLEMCOM:
+        no = plemComBankNo;
+        break;
+    }
+    return no;
+}
 
-INCLUDE_ASM(change_plEmSeCode__3cPlUcUi);
+int cPl::change_plEmSeCode(u8 bank, u32 no)
+{
+    u32 seNo = no;
+    u8 ryuha = RYUHA_NONE;
+    switch (bank) {
+    case PL_SE_BANK_USERYUHA:
+        ryuha = ryuhaNo[useryuhaIdx];
+        break;
+    case PL_SE_BANK_RYUHA0:
+        ryuha = ryuhaNo[0];
+        break;
+    case PL_SE_BANK_RYUHA1:
+        ryuha = ryuhaNo[1];
+        break;
+    }
+    if (ryuha != RYUHA_NONE) {
+        u32 ofs = ryuha * 20;
+        seNo += 100;
+        seNo = ofs += seNo;
+    }
+    return seNo;
+}
 
-INCLUDE_ASM(seqSEChk__3cPl);
+void cPl::seqSEChk()
+{
+    u32 bank = motion.motion[MOTION_HALF_0].se >> 11;
+    u32 no = motion.motion[MOTION_HALF_0].se & 0x7FF;
+    if (bank == 0x1F || no == 0x7FF)
+        return;
+    u32 seBank;
+    switch (bank) {
+    case 0:
+        seBank = PL_SE_BANK_CORE;
+        break;
+    case 1:
+        seBank = PL_SE_BANK_PLCOM;
+        break;
+    case 2:
+        seBank = PL_SE_BANK_PLEMCOM;
+        break;
+    case 4:
+        seBank = PL_SE_BANK_PL;
+        break;
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12: {
+        u32 idx = 0xFFFFFFFF;
+        for (u16 i = 0; i < RYUHA_MAX; i++) {
+            if (bank - 5 == ryuhaNo[i]) {
+                idx = i;
+                break;
+            }
+        }
+        if (idx == 0xFFFFFFFF)
+            return;
+        seBank = idx + PL_SE_BANK_RYUHA0;
+        break;
+    }
+    case 13:
+        seBank = PL_SE_BANK_WEP;
+        break;
+    default:
+        return;
+    }
+    if (plFlag & PLFLG_UMA)
+        plSeReq3D(seBank, no, getWMat2()[3]);
+    else
+        plSeReq3D(seBank, no, pos);
+}
 
-INCLUDE_ASM(getlAttackHitCode__3cPlScUiUcPUiT4);
+void cPl::getlAttackHitCode(s8 step, u32 rnd, u8 kind, u32 *bank, u32 *no)
+{
+    u32 b;
+    u32 n;
+    int id = get_PlId();
+    if ((id == 8 && kind != 9) || (id == 15 && wepKind == 5)) {
+        b = wepBankNo;
+        n = 8;
+    } else {
+        switch (kind) {
+        case 0:
+            b = plplComBankNo;
+            n = getlAttackHitCodeOffset(step, rnd) + 25;
+            break;
+        case 1:
+            b = plplComBankNo;
+            n = getlAttackHitCodeOffset(step, rnd) + 29;
+            break;
+        case 2:
+            b = plplComBankNo;
+            n = getlAttackHitCodeOffset(step, rnd) + 33;
+            break;
+        case 3:
+            b = plplComBankNo;
+            n = getlAttackHitCodeOffset(step, rnd) + 37;
+            break;
+        case 4:
+            b = plplComBankNo;
+            n = 42;
+            break;
+        case 5:
+            b = plplComBankNo;
+            n = 44;
+            break;
+        case 6:
+            b = plplComBankNo;
+            n = 46;
+            break;
+        case 7:
+            b = plplComBankNo;
+            n = 48;
+            break;
+        case 8:
+            b = plplComBankNo;
+            n = 49;
+            break;
+        case 9:
+        case 10:
+        default:
+            b = plplComBankNo;
+            n = 50;
+            break;
+        }
+    }
+    *bank = b;
+    *no = n;
+}
 
-INCLUDE_ASM(getlAttackHitCodeOffset__3cPlScUi);
+int cPl::getlAttackHitCodeOffset(s8 step, u32 rnd)
+{
+    int ofs;
+    if (step == 4)
+        ofs = 2;
+    else if (step == 8)
+        ofs = 3;
+    else
+        ofs = rnd & 1;
+    return ofs;
+}
 
-INCLUDE_ASM(getl2AttackHitCode__3cPlScPUiT2);
+void cPl::getl2AttackHitCode(s8 step, u32 *bank, u32 *no)
+{
+    *bank = get_plSeBankNo(PL_SE_BANK_PLCOM);
+    *no = l2AttackHitSe[step - 1];
+}
 
-INCLUDE_ASM(getRyuhaHitCode__3cPlUcScPUiT3);
+void cPl::getRyuhaHitCode(u8 ryuha, s8 step, u32 *bank, u32 *no)
+{
+    *bank = get_plSeBankNo(ryuhaHitSe[ryuha][step - 1].bank);
+    *no = ryuhaHitSe[ryuha][step - 1].no;
+    if (get_PlId() == 6 && ryuha == 3 && step == 1)
+        *no += GameRnd() & 1;
+}
 
-INCLUDE_ASM(getSpHitCode__3cPlScPUiT2);
+void cPl::getSpHitCode(s8 step, u32 *bank, u32 *no)
+{
+    u32 b;
+    u32 n;
+    switch (get_PlId()) {
+    case 1:
+        b = plplComBankNo;
+        n = step <= 5 ? 27 : 28;
+        break;
+    case 3:
+        b = plplComBankNo;
+        n = 27;
+        break;
+    case 4:
+    case 5:
+        b = plplComBankNo;
+        n = 44;
+        break;
+    case 8:
+        b = wepBankNo;
+        n = 8;
+        break;
+    case 10:
+        b = plplComBankNo;
+        n = 30;
+        break;
+    default:
+        b = plplComBankNo;
+        n = 50;
+        break;
+    }
+    *bank = b;
+    *no = n;
+}
 
-INCLUDE_ASM(setHitSe__3cPl);
+/* The sound of the blow that has hit it: the attacker knows which one. */
+void cPl::setHitSe()
+{
+    u32 bank;
+    u32 no;
+    cPl *pl = PlCtrl.pPl;
+    u32 rnd = GameRnd() & 7;
 
-INCLUDE_ASM(blur_set_KARI__3cPl);
+    if (dm.emflg & EMFLG_PL) {
+        pl = PlCtrl.pPl;
+    } else if (dm.emflg & (EMFLG_EMPL | EMFLG_EMPL_2)) {
+        pl = NULL;
+        for (u32 i = 0; i < EmCtrl.actGroupNum; i++) {
+            cEmGroupInfo::EM_GROUP_INFO *group = EmCtrl.actGroup[i];
+            for (u32 j = 0; j < group->infoNum; j++) {
+                if (group->info[j].emId == dm.uniqueId) {
+                    if (group->info[j].em)
+                        pl = (cPl *)group->info[j].em;
+                    break;
+                }
+            }
+        }
+        if (pl == NULL) {
+            bank = plplComBankNo;
+            SndSE.seReq3D(bank, 50, pos, 0, 0, 0, 0);
+            return;
+        }
+    }
+    bank = plplComBankNo;
+    switch (dm.atk.se) {
+    case 16:
+        no = (GameRnd() & 1) + 201;
+        break;
+    case 17:
+        no = (GameRnd() & 1) + 204;
+        break;
+    case 18:
+        no = 207;
+        break;
+    case 19:
+        no = 209;
+        break;
+    case 22:
+        no = 216;
+        break;
+    case 21:
+        no = 218;
+        break;
+    case 23:
+        no = 213;
+        break;
+    case 24:
+        bank = Game.get_pRoom()->get_stageBankNo();
+        no = 52;
+        break;
+    case 26:
+        bank = Game.get_pRoom()->get_stageBankNo();
+        no = 53;
+        break;
+    case 20:
+        no = 210;
+        break;
+    case 25:
+        no = 50;
+        break;
+    case 27:
+        no = 4;
+        bank = Game.get_pRoom()->get_stageBankNo();
+        break;
+    case 28:
+        no = Game.get_pRoom()->scrNo == 4 ? 6 : 7;
+        bank = Game.get_pRoom()->get_stageBankNo();
+        break;
+    case 0:
+    case 1:
+    case 2:
+        pl->getlAttackHitCode(dm.atk.no, rnd, dm.atk.hitNum, &bank, &no);
+        break;
+    case 3:
+        pl->getl2AttackHitCode(dm.atk.no, &bank, &no);
+        break;
+    case 4:
+        pl->getSpHitCode(dm.atk.no, &bank, &no);
+        break;
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+        pl->getRyuhaHitCode(dm.atk.se - 5, dm.atk.no, &bank, &no);
+        break;
+    default:
+        return;
+    }
+    SndSE.seReq3D(bank, no, pos, 0, 0, 0, 0);
+}
 
-INCLUDE_ASM(blur_move_KARI__3cPl);
+void cPl::blur_set_KARI()
+{
+    blurTime = 0;
+    blurStep = 1;
+}
 
+void cPl::blur_move_KARI()
+{
+    VEC col;
+    col[0] = 255.0f;
+    col[1] = 255.0f;
+    col[2] = 255.0f;
+    col[3] = 12.0f;
+    switch (blurStep) {
+    case 1:
+        blurTime = 0;
+        blurPower = 80;
+        filter_sys.ReqBlurEffLines(101, 10, 80, 30, 100, 100, 0, 0, 1, 10, 0, 360, col);
+        blurStep++;
+        /* fall through */
+    case 2:
+        blurTime++;
+        if ((s16)blurTime >= 100) {
+            blurPower -= 2;
+            blurPower = blurPower < 1 ? 1 : (blurPower > 80 ? 80 : blurPower);
+            col[3] *= 0.1f;
+            filter_sys.ReqBlurEffLines(2, 10, blurPower, 30, 100, 100, 0, 0, 1, 10, 0, 360, col);
+        }
+        if (blurPower <= 1)
+            blurStep = 0;
+        break;
+    }
+}
+
+/* The light of the stage goes down while a super combo runs. */
 INCLUDE_ASM(setSpComboLight__3cPlUci);
 
-INCLUDE_ASM(retSpComboLight__3cPli);
+void cPl::retSpComboLight(int time)
+{
+    VEC col;
+    u8 r;
+    u8 g;
+    u8 b;
 
-INCLUDE_ASM(padVibReq__3cPlUcUiUiUiUiUiPUc);
+    if (check_EmPl())
+        return;
+    int id = get_PlId();
+    WorldLight.GetInitFog(&r, &g, &b);
+    WorldLight.SetFogCol(r, g, b, time);
+    WorldLight.GetInitAmbScr(col);
+    WorldLight.SetAmbScr(col, time);
+    WorldLight.GetInitAmbChr(col);
+    for (int i = 0; i < 23; i++) {
+        if (i != id)
+            WorldLight.SetAmbChr(col, i, time);
+    }
+}
 
-INCLUDE_ASM(ck_Moribund__3cPl);
+void cPl::padVibReq(u8 kind, u32 time, u32 delay, u32 power, u32 from, u32 to, u8 *data)
+{
+    if (check_EmPl())
+        return;
+    switch (kind) {
+    case 0:
+        Vib.setVib0(time, delay);
+        break;
+    case 1:
+        Vib.setVib1(time, power, delay);
+        break;
+    case 2:
+        Vib.setVib2(time, power, delay);
+        break;
+    case 3:
+        Vib.setVibFade(time, from, to, delay);
+        break;
+    case 4:
+        Vib.setVibData(data);
+        break;
+    case 5:
+        Vib.setVibStop();
+        break;
+    }
+}
 
-INCLUDE_ASM(setlAtkStep__3cPl);
+int cPl::ck_Moribund()
+{
+    return hp <= 5000;
+}
 
-INCLUDE_ASM(pl_to_normal__3cPl);
+void cPl::setlAtkStep()
+{
+    if (plStatusOld & PL_STATUS_L_ATTACK) {
+        if (attackStep >= 8)
+            attackStep = 0;
+    } else {
+        attackStep = 0;
+    }
+}
 
-INCLUDE_ASM(dm_to_normal__3cPl);
+void cPl::pl_to_normal()
+{
+    if (plFlag & PLFLG_AIR)
+        setRno12(PL_RNO1_JUMP_D, 0);
+    else
+        setRno12(PL_RNO1_WAIT, 0);
+}
 
-INCLUDE_ASM(addExp__3cPli);
+void cPl::dm_to_normal()
+{
+    if (plFlag & PLFLG_PIYO)
+        setRno12(PL_RNO1_PIYO, 0);
+    else
+        setRno12(PL_RNO1_WAIT, 0);
+}
 
-INCLUDE_ASM(plResurrect__3cPl);
+void cPl::addExp(int num)
+{
+    exp += num + eqAddExp;
+}
 
-INCLUDE_ASM(plPiyoCk__3cPl);
+void cPl::plResurrect()
+{
+    hp = initHp;
+    emflg &= ~EMFLG_DIE_EVENT;
+    effect_sys.emi_set(EFF_RESURRECT, NULL, NULL, getPartsPtr(1)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    plSeReq3D(PL_SE_BANK_CORE, 12, pos);
+}
 
-INCLUDE_ASM(plDmCancelActionCk__3cPl);
+void cPl::plPiyoCk()
+{
+    if (dm.atk.flag & 0x40) {
+        if (!(equipFlag & PL_EQUIPFLG_NO_PIYO))
+            plFlag |= PLFLG_PIYO;
+    } else {
+        plFlag &= ~PLFLG_PIYO;
+    }
+}
 
-INCLUDE_ASM(addComboCounter__3cPlUiUiUi);
+void cPl::plDmCancelActionCk()
+{
+    if (plFlag & PLFLG_PIYO)
+        return;
+    if (check_EmPl() && rno1 == PL_RNO1_35)
+        return;
+    u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+    checkPadChangeAction(&seq);
+}
 
-INCLUDE_ASM(set_wepAtkAdj__3cPlQ23cPl21ATTACK_POS_SCALE_TYPE);
+void cPl::addComboCounter(u32 num, u32 kind, u32 basaraUp)
+{
+    int comboTbl[8] = { 1, 99, 199, 299, 399, 400, 100000, -1 };
+    f32 rateTbl[8] = { 1.0f, 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 5.0f, -1.0f };
 
-INCLUDE_ASM(set_SpStatData__3cPlPQ23cPl12_SPSTAT_DATA);
+    addComboNum += num;
+    int combo = comboCounter + get_addComboCounter();
+    if (combo > 99999)
+        combo = 99999;
+    if (basaraUp) {
+        int up = 80;
+        f32 rate = 0.0f;
+        for (u16 i = 0; comboTbl[i] > 0; i++) {
+            if (combo <= comboTbl[i]) {
+                rate = rateTbl[i];
+                break;
+            }
+        }
+        if (rate < 0.0f)
+            rate = 0.0f;
+        addSuperComboGaugeNum += (int)(up * rate);
+    }
+}
 
-INCLUDE_ASM(set_SpStatData_1__3cPlUif);
+void cPl::set_wepAtkAdj(ATTACK_POS_SCALE_TYPE type)
+{
+    for (u16 i = 0; i < (u32)defaultWepNum; i++)
+        plWep[i]->set_attackPosScaleType(type);
+}
 
-INCLUDE_ASM(set_lAttack__3cPlP11EMPL_ACTIONi);
+void cPl::set_SpStatData(_SPSTAT_DATA *data)
+{
+    for (u16 i = 0; data[i].stat != 0; i++)
+        set_SpStatData_1(data[i].stat, data[i].num);
+}
 
-INCLUDE_ASM(set_RyuhaAttack__3cPlP11EMPL_ACTIONUi);
+void cPl::set_SpStatData_1(u32 stat, f32 num)
+{
+    switch (stat) {
+    case SP_STAT_1:
+        spStat1 *= num;
+        break;
+    case SP_STAT_DEFENCE:
+        spStatDef += num;
+        break;
+    case SP_STAT_ATK:
+        spStatAtk += num;
+        break;
+    case SP_STAT_80:
+        spStat80 *= num;
+        break;
+    case SP_STAT_100:
+        spStat100 += (int)num;
+        break;
+    case SP_STAT_200:
+        spStat200 += (int)num;
+        break;
+    }
+    spStatFlag |= stat;
+}
 
-INCLUDE_ASM(set_lJumpAttack__3cPlP11EMPL_ACTION);
+int cPl::set_lAttack(EMPL_ACTION *, int step)
+{
+    if (!(plFlag & PLFLG_ATK_CANCEL))
+        return 0;
+    if (attackStep <= step) {
+        padTrg |= PL_PAD_L_ATTACK;
+        return 0;
+    }
+    return 1;
+}
 
-INCLUDE_ASM(set_hJumpAttack__3cPlP11EMPL_ACTION);
+int cPl::set_RyuhaAttack(EMPL_ACTION *, u32 no)
+{
+    if (no >= 3)
+        return 1;
+    if (!ck_ryuhaStart(no))
+        return 1;
+    switch (emplActStep) {
+    case 0:
+        ryuhaSel = no;
+        if (ryuhaSel == 0)
+            padTrg |= PL_PAD_RYUHA0;
+        else
+            padTrg |= PL_PAD_RYUHA1;
+        if (nowAttackType == ryuhaNo[(u8)ryuhaSel] + CPL_ATK_TYPE_RYUHA0)
+            emplActStep++;
+        break;
+    case 1:
+        if (nowAttackType != ryuhaNo[(u8)ryuhaSel] + CPL_ATK_TYPE_RYUHA0)
+            return 1;
+        break;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(set_Move__3cPlP11EMPL_ACTION);
+int cPl::set_lJumpAttack(EMPL_ACTION *)
+{
+    if (spStatFlag & SP_STAT_NO_JUMP)
+        return 0;
+    switch (emplActStep) {
+    case 0:
+        emplActTimer = 0;
+        padTrg |= PL_PAD_JUMP;
+        padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
+        emplActStep++;
+        break;
+    case 1:
+        if (plFlag & PLFLG_AIR) {
+            emplActStep = 2;
+        } else {
+            padTrg |= PL_PAD_JUMP;
+            padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
+        }
+        break;
+    case 2:
+        if (plStatusOld & PL_STATUS_JUMP_D) {
+            padTrg |= PL_PAD_L_ATTACK;
+            padTrg &= ~PL_PAD_JUMP;
+            if (plStatusOld & PL_STATUS_JUMP_LAND) {
+                padTrg &= ~PL_PAD_L_ATTACK;
+                return 1;
+            }
+            if (plFlag & PLFLG_ATK_CANCEL) {
+                padTrg &= ~PL_PAD_L_ATTACK;
+                return 1;
+            }
+        } else {
+            padTrg |= PL_PAD_JUMP;
+            padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
+        }
+        if (plStatusOld & PL_STATUS_JUMP_LAND) {
+            padTrg &= ~PL_PAD_L_ATTACK;
+            return 1;
+        }
+        if (plFlag & PLFLG_ATK_CANCEL) {
+            padTrg &= ~PL_PAD_L_ATTACK;
+            return 1;
+        }
+        break;
+    case 3:
+        if ((plStatusOld & PL_STATUS_JUMP_LAND) || (plFlag & PLFLG_ATK_CANCEL)) {
+            padTrg &= ~PL_PAD_L_ATTACK;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(set_Guard__3cPlP11EMPL_ACTION);
+int cPl::set_hJumpAttack(EMPL_ACTION *)
+{
+    if (spStatFlag & SP_STAT_NO_JUMP)
+        return 0;
+    switch (emplActStep) {
+    case 0:
+        emplActTimer = 0;
+        padTrg |= PL_PAD_JUMP;
+        padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
+        emplActStep++;
+        break;
+    case 1:
+        if (plFlag & PLFLG_AIR) {
+            emplActStep = 2;
+        } else if (!(plStatusOld & PL_STATUS_JUMP_U)) {
+            padTrg |= PL_PAD_JUMP;
+            padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
+        }
+        break;
+    case 2:
+        if (plStatusOld & PL_STATUS_JUMP_D) {
+            padTrg |= PL_PAD_L2_ATTACK;
+            padTrg &= ~PL_PAD_JUMP;
+            if (nowAttackType == CPL_ATK_TYPE_JUMP_H) {
+                padTrg &= ~PL_PAD_L2_ATTACK;
+                emplActStep++;
+            }
+        } else if (!(plStatusOld & PL_STATUS_JUMP_U)) {
+            padTrg |= PL_PAD_JUMP;
+            padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
+        }
+        if (plStatusOld & PL_STATUS_JUMP_LAND) {
+            padTrg &= ~PL_PAD_L2_ATTACK;
+            return 1;
+        }
+        if (plFlag & PLFLG_ATK_CANCEL) {
+            padTrg &= ~PL_PAD_L2_ATTACK;
+            return 1;
+        }
+        break;
+    case 3:
+        if ((plStatusOld & PL_STATUS_JUMP_LAND) || (plFlag & PLFLG_ATK_CANCEL)) {
+            padTrg &= ~PL_PAD_L2_ATTACK;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(set_Wait__3cPlP11EMPL_ACTION);
+int cPl::set_Move(EMPL_ACTION *act)
+{
+    if (targetDist > act->range) {
+        padBit |= PL_PAD_BIT_MOVE;
+        return 0;
+    }
+    return 1;
+}
 
-INCLUDE_ASM(set_Ukagai__3cPlP11EMPL_ACTION);
+int cPl::set_Guard(EMPL_ACTION *act)
+{
+    if (plStatusOld & PL_STATUS_DAMAGE) {
+        kaihiDir = 0;
+        return 1;
+    }
+    if (!(plStatusOld & PL_STATUS_GUARD)) {
+        emplActTimer++;
+        switch (dm.atk.type) {
+        case 0:
+            if ((u8)dm.atk.no >= 8) {
+                kaihiDir = 0;
+                return 1;
+            }
+            break;
+        case 14:
+            return 1;
+        case 1:
+        case 2:
+            kaihiDir = 0;
+            return 1;
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+            if (emplActTimer > 20) {
+                kaihiDir = 0;
+                return 1;
+            }
+            break;
+        case 15:
+            if (emplActTimer > 10) {
+                kaihiDir = 0;
+                return 1;
+            }
+            break;
+        case 15 + 1:
+            if ((u8)dm.atk.no >= 8) {
+                kaihiDir = 0;
+                return 1;
+            }
+            break;
+        default:
+            if ((u8)dm.atk.no >= 8) {
+                kaihiDir = 0;
+                return 1;
+            }
+            break;
+        }
+    } else {
+        emplActTimer = 0;
+    }
+    if (emplActTimer < act->num) {
+        padBit = 0;
+        padTrg = 0;
+        padOn |= PL_PAD_GUARD;
+        return 0;
+    }
+    kaihiDir = 0;
+    return 1;
+}
 
-INCLUDE_ASM(set_Kaihi_L__3cPlP11EMPL_ACTION);
+int cPl::set_Wait(EMPL_ACTION *act)
+{
+    emplActTimer++;
+    if (emplActTimer < act->num) {
+        padTrg = 0;
+        padBit = 0;
+        return 0;
+    }
+    return 1;
+}
 
-INCLUDE_ASM(set_Kaihi_R__3cPlP11EMPL_ACTION);
+int cPl::set_Ukagai(EMPL_ACTION *)
+{
+    return 1;
+}
 
-INCLUDE_ASM(set_Kaihi_M__3cPlP11EMPL_ACTION);
+int cPl::set_Kaihi_L(EMPL_ACTION *)
+{
+    if (plStatusOld & PL_STATUS_DAMAGE) {
+        kaihiDir = 0;
+        return 1;
+    }
+    switch (emplActStep) {
+    case 0:
+        padOn |= PL_PAD_GUARD;
+        kaihiDir |= PL_KAIHI_L;
+        emplActStep++;
+        /* fall through */
+    case 1:
+        padOn |= PL_PAD_GUARD;
+        if (plStatusOld & PL_STATUS_KAIHI)
+            emplActStep++;
+        return 0;
+    case 2:
+        if (plStatusOld & PL_STATUS_KAIHI)
+            return 0;
+        break;
+    }
+    kaihiDir = 0;
+    return 1;
+}
 
-INCLUDE_ASM(set_Kaihi_B__3cPlP11EMPL_ACTION);
+int cPl::set_Kaihi_R(EMPL_ACTION *)
+{
+    if (plStatusOld & PL_STATUS_DAMAGE) {
+        kaihiDir = 0;
+        return 1;
+    }
+    switch (emplActStep) {
+    case 0:
+        padOn |= PL_PAD_GUARD;
+        kaihiDir |= PL_KAIHI_R;
+        emplActStep++;
+        /* fall through */
+    case 1:
+        padOn |= PL_PAD_GUARD;
+        if (plStatusOld & PL_STATUS_KAIHI)
+            emplActStep++;
+        return 0;
+    case 2:
+        if (plStatusOld & PL_STATUS_KAIHI)
+            return 0;
+        break;
+    }
+    kaihiDir = 0;
+    return 1;
+}
 
-INCLUDE_ASM(set_IF__3cPlP11EMPL_ACTION);
+int cPl::set_Kaihi_M(EMPL_ACTION *)
+{
+    if (plStatusOld & PL_STATUS_DAMAGE) {
+        kaihiDir = 0;
+        return 1;
+    }
+    switch (emplActStep) {
+    case 0:
+        padOn |= PL_PAD_GUARD;
+        kaihiDir |= PL_KAIHI_M;
+        emplActStep++;
+        /* fall through */
+    case 1:
+        padOn |= PL_PAD_GUARD;
+        if (plStatusOld & PL_STATUS_KAIHI)
+            emplActStep++;
+        return 0;
+    case 2:
+        if (plStatusOld & PL_STATUS_KAIHI)
+            return 0;
+        break;
+    }
+    kaihiDir = 0;
+    return 1;
+}
 
-INCLUDE_ASM(set_Tame__3cPlP11EMPL_ACTION);
+int cPl::set_Kaihi_B(EMPL_ACTION *)
+{
+    if (plStatusOld & PL_STATUS_DAMAGE) {
+        kaihiDir = 0;
+        return 1;
+    }
+    switch (emplActStep) {
+    case 0:
+        padOn |= PL_PAD_GUARD;
+        kaihiDir |= PL_KAIHI_B;
+        emplActStep++;
+        /* fall through */
+    case 1:
+        padOn |= PL_PAD_GUARD;
+        if (plStatusOld & PL_STATUS_KAIHI)
+            emplActStep++;
+        return 0;
+    case 2:
+        if (plStatusOld & PL_STATUS_KAIHI)
+            return 0;
+        break;
+    }
+    kaihiDir = 0;
+    return 1;
+}
 
-INCLUDE_ASM(set_Rnd_Ck__3cPlP11EMPL_ACTION);
+int cPl::set_IF(EMPL_ACTION *act)
+{
+    switch (act->ifKind) {
+    case EMPL_ACTION::EMPL_IF_DIST:
+        return set_Dist_Ck(act);
+    case EMPL_ACTION::EMPL_IF_ANG:
+        return set_Ang_Ck(act);
+    case EMPL_ACTION::EMPL_IF_RND:
+        return set_Rnd_Ck(act);
+    case EMPL_ACTION::EMPL_IF_HP_3:
+    case EMPL_ACTION::EMPL_IF_HP_4:
+        return set_Hp_Ck(act);
+    }
+    return 1;
+}
 
-INCLUDE_ASM(set_Ang_Ck__3cPlP11EMPL_ACTION);
+int cPl::set_Tame(EMPL_ACTION *act)
+{
+    switch (emplActStep) {
+    case 0:
+        if (!set_Rnd_Ck(act))
+            return 1;
+        emplActStep++;
+        padOn |= PL_PAD_TAME;
+        break;
+    case 1:
+        if (rno1 == PL_RNO1_TAME)
+            return 0;
+        return 1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(set_Dist_Ck__3cPlP11EMPL_ACTION);
+int cPl::set_Rnd_Ck(EMPL_ACTION *act)
+{
+    return (int)GameRnd() < act->num;
+}
 
-INCLUDE_ASM(set_Hp_Ck__3cPlP11EMPL_ACTION);
+int cPl::set_Ang_Ck(EMPL_ACTION *act)
+{
+    return Dest_ck(pos, ang[1], targetPos, act->range * 0.017453292f) != 0;
+}
 
-INCLUDE_ASM(set_AtkHit_Ck__3cPlP11EMPL_ACTION);
+int cPl::set_Dist_Ck(EMPL_ACTION *act)
+{
+    if (targetDist < act->range)
+        return 1;
+    return 0;
+}
 
-INCLUDE_ASM(set_Next_tbl__3cPlP11EMPL_ACTION);
+int cPl::set_Hp_Ck(EMPL_ACTION *act)
+{
+    int num = act->num;
+    return hp * 100 / initHp < num;
+}
 
-INCLUDE_ASM(setNowAct__3cPlUiPP11EMPL_ACTION);
+int cPl::set_AtkHit_Ck(EMPL_ACTION *act)
+{
+    return (atkHitBitOld >> act->num) & 1;
+}
 
-INCLUDE_ASM(resetEmplActTblNo__3cPl);
+int cPl::set_Next_tbl(EMPL_ACTION *act)
+{
+    return act->nextNo;
+}
 
-INCLUDE_ASM(addEmplActTblNo__3cPl);
+/* A new list begins: one of the eight of list no. */
+void cPl::setNowAct(u32 no, EMPL_ACTION **tbl)
+{
+    nowAct = tbl[no * 8 + (GameRnd() & 7)];
+    resetEmplActTblNo();
+}
 
-INCLUDE_ASM(getMyIfEnd__3cPlUs);
+void cPl::resetEmplActTblNo()
+{
+    emplActTblNo = 0;
+    emplActStep = 0;
+    emplActTimer = 0;
+}
 
-INCLUDE_ASM(getMyIfElse__3cPlUs);
+void cPl::addEmplActTblNo()
+{
+    emplActTblNo++;
+    emplActStep = 0;
+    emplActTimer = 0;
+    atkHitBitOld = atkHitBit;
+    atkHitBit = 0;
+}
 
-INCLUDE_ASM(getEmplActTblNo__3cPl);
+int cPl::getMyIfEnd(u16 no)
+{
+    u16 i = 0;
+    while (1) {
+        if (nowAct[getEmplActTblNo() + i].act == EMPL_ACTION::EMPL_ACT_ENDIF &&
+            nowAct[getEmplActTblNo() + i].ifNo == no) {
+            i++;
+            break;
+        }
+        if (nowAct[getEmplActTblNo() + i].act == EMPL_ACTION::EMPL_ACT_END)
+            break;
+        i++;
+    }
+    u16 base = getEmplActTblNo();
+    base += i;
+    return base;
+}
+
+int cPl::getMyIfElse(u16 no)
+{
+    u16 i = 0;
+    while (1) {
+        if (nowAct[getEmplActTblNo() + i].act == EMPL_ACTION::EMPL_ACT_ELSE &&
+            nowAct[getEmplActTblNo() + i].ifNo == no) {
+            i++;
+            break;
+        }
+        if (nowAct[getEmplActTblNo() + i].act == EMPL_ACTION::EMPL_ACT_END)
+            break;
+        i++;
+    }
+    u16 base = getEmplActTblNo();
+    base += i;
+    return base;
+}
+
+int cPl::getEmplActTblNo()
+{
+    return emplActTblNo;
+}
 
 INCLUDE_ASM(eplSubMove__3cPl);
 
+/* The file with the lists: two numbers, then for each of the two sides four times a number and so many offsets. */
 INCLUDE_ASM(eplAlgLoad__3cPl);
 
-INCLUDE_ASM(moveBasaraUpTimer__3cPl);
+void cPl::moveBasaraUpTimer()
+{
+    if (!(dmStatusOld & 0xE3) && !(plFlag & PLFLG_PIYO) && basaraUpTime > 0)
+        basaraUpTime--;
+    if (basaraUpTime > 0 && ((dmStatusOld & 0xE1) || (plFlag & PLFLG_PIYO)))
+        basaraUpKeizokuTime++;
+    else
+        basaraUpKeizokuTime = 0;
+}
 
-INCLUDE_ASM(plRevival__3cPl);
+void cPl::plRevival()
+{
+    plStatus = plStatusOld = 0;
+    dmStatus = dmStatusOld = 0;
+    spStatFlag = 0;
+    SpStat_data_clear();
+    emflg &= ~EMFLG_DIE_EVENT;
+    emflg &= ~EMFLG_DIE;
+    hp = initHp;
+    dm.isHit = 0;
+    setRno12(PL_RNO1_WAIT, 0);
+    ShowSignal();
+    Initialize();
+    for (int i = 0; i < WEP_MAX; i++) {
+        if (plWep[i])
+            plWep[i]->Initialize();
+    }
+}
 
-INCLUDE_ASM(kageDispSet__3cPlUc);
+void cPl::kageDispSet(u8 on)
+{
+    effect_sys.eff_disp(on, 0xA, 0xFFF, NULL, this);
+    effect_sys.eff_disp(on, 0xB, 0xFFF, NULL, this);
+    effect_sys.eff_disp(on, 0xC, 0xFFF, NULL, this);
+    effect_sys.eff_disp(on, 0x4B5, 0xFFF, NULL, this);
+    effect_sys.eff_disp(on, 0x4B6, 0xFFF, NULL, this);
+    effect_sys.eff_disp(on, 0x4B7, 0xFFF, NULL, this);
+}
 
-INCLUDE_ASM(plGamanClear__3cPl);
+void cPl::plGamanClear()
+{
+    gamanDamage = 0.0f;
+    gamanOn = 0;
+    gamanTime = 0;
+}
 
-INCLUDE_ASM(plSpComboEndProc__3cPl);
+void cPl::plSpComboEndProc()
+{
+    setDmCnt(16);
+}
 
-INCLUDE_ASM(plRyuhaGaugeDown__3cPlUc);
+void cPl::plRyuhaGaugeDown(u8 idx)
+{
+    if (ryuhaNo[idx] != RYUHA_NONE) {
+        int type = ryuhaNo[idx] + CPL_ATK_TYPE_RYUHA0;
+        _PLAYER_SKILL *skill = &plSkill[type];
+        spDown(skill->useGauge);
+    }
+}
 
-INCLUDE_ASM(get_ryuhaIdx__3cPlUc);
+int cPl::get_ryuhaIdx(u8 no)
+{
+    int idx = 0xFF;
+    for (u8 i = 0; i < RYUHA_MAX; i++) {
+        if (no == ryuhaNo[i]) {
+            idx = i;
+            break;
+        }
+    }
+    return idx;
+}
 
-INCLUDE_ASM(get_RyuhaBatton__3cPlUc);
+/* The button of the pad for a style. */
+int cPl::get_RyuhaBatton(u8 no)
+{
+    u16 batton = 0;
+    u16 tbl[2] = { 0x80, 0x10 };
+    int idx = get_ryuhaIdx(no);
+    if (idx != 0xFF)
+        batton = tbl[idx];
+    return batton;
+}
 
-INCLUDE_ASM(ck_ComboTimerStop__3cPl);
+int cPl::ck_ComboTimerStop()
+{
+    if ((plFlag & (PLFLG_DEVIL | PLFLG_COMBO_TIMER_STOP)) || (plStatus & PL_STATUS_400))
+        return 1;
+    return 0;
+}
 
-INCLUDE_ASM(get_addComboCounter__3cPl);
+u32 cPl::get_addComboCounter()
+{
+    int num = addComboNum;
+    if (equipFlag & PL_EQUIPFLG_COMBO_DOUBLE)
+        num *= 2;
+    if (plFlag & PLFLG_DEVIL)
+        num *= 3;
+    return num;
+}
+
+
