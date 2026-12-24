@@ -26,10 +26,10 @@ flags and kinds as `enum`. Start with the shared types by hand (they need no fil
 ### Part F7: pilot of a player
 `cPl00` and `cEPl00` from one source (`src/modules/`), with the base class's header from part F6. Write the pattern into the guide.
 
-### Part F9: the small system files of main
-Files that do not need the game's class tree: `eprintf`, `multitask`, `hdd`, `kdebug`, `keybord`, `keybord_sys`, `mouse`, `mouse_sys`, `pad`, `libgs`, `ot`, `otw`, `trans`,
-`move`, `YsClip` (about 27 KB). `tools/compiler_samples/task.cpp` has matching functions of `multitask`: take them over. `scheduler_main` is open (`process/leads/headers.md`).
-Match with `try.py` in `src/`; land as soon as C++ in main's build works (lane 3, part F5). Done: every file landed, functions that do not match parked.
+### Part F9: the rest of the small system files
+Read `process/leads/small_system.md`. First mend `chain` in `tools/cppforms.py` (permute.py stops with `randrange(1, 1)` on `y = a += 8;`) with a check in the self-test. Then
+`pad` (4,660 bytes), the eight functions of `libgs` that are not begun, `YsClip`, `trans` and `move` as soon as the headers they need are in `include/`; last a fresh
+look at the parked ones of `otw` and `libgs` (`process/parked/`). Delete from the leads file what is done.
 
 ### Part F10: the rooms' base
 `r012` (begun, `src/modules/r012.cpp`), then `RoomBase` in main (18,960 bytes, 92 functions): the class every room derives from, with real names for its members, so
