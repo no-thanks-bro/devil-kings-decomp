@@ -1,0 +1,143 @@
+#include "cObj.h"
+#include "cPlWep0907.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEffSys.h"
+#include "cEmCtrl.h"
+
+/* The wings with which the player glides */
+enum
+{
+    MOT_FLY,
+    MOT_FLY_END
+};
+
+enum
+{
+    EFF_WING = 0x15A,
+    EFF_WING_SMOKE = 0x252 /* GUESS */
+};
+
+/* rno1 */
+enum
+{
+    R1_HIDE,
+    R1_READY,
+    R1_FLY_START,
+    R1_FLY,
+    R1_END_START,
+    R1_END
+};
+
+cPlWep0907::cPlWep0907()
+{
+}
+
+cPlWep0907::~cPlWep0907()
+{
+}
+
+void cPlWep0907::Initialize()
+{
+    commonInitialize();
+    cParts::scale[0] = 1.0f;
+    cParts::scale[1] = 1.0f;
+    cParts::scale[2] = 1.0f;
+    attackNum = 2;
+    keep_AttackTbl(2);
+    attackPosScaleType = 0;
+    setAttackTbl(this, 0, 0, 6.0f, 0.0f, 0.0f, 0.0f);
+    setAttackTbl(this, 1, 0, 2.0f, 0.0f, 0.0f, 20.0f);
+    zanzouEffCallPartsNum = 1;
+    wepAtkSeNo[0][0] = 33;
+    wepAtkSeNo[0][1] = 33;
+    wepAtkSeNo[0][2] = 33;
+    wepAtkSeNo[0][3] = 34;
+    wepAtkSeNo[0][4] = 34;
+    wepAtkSeNo[0][5] = 34;
+    wepAtkSeNo[0][6] = 34;
+    wepAtkSeNo[0][7] = 34;
+}
+
+void cPlWep0907::Release()
+{
+    commonRelease();
+}
+
+void cPlWep0907::r0_init()
+{
+    rno0 = 1;
+    Hide();
+}
+
+void cPlWep0907::r0_move()
+{
+    if (parentPl->rno1 == PL_RNO1_EVENT) {
+        Hide();
+        return;
+    }
+    if (rno1 >= R1_READY && rno1 <= R1_FLY && (parentPl->plStatus & PL_STATUS_DM)) {
+        rno1 = R1_HIDE;
+        effect_sys.eff_del(EFF_WING_SMOKE, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(0)->worldMat, this, 0);
+        effect_sys.eff_del(EFF_WING, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(0)->worldMat, this, 0);
+    }
+    switch (rno1) {
+    case R1_HIDE:
+        Hide();
+        if (parentPl->plStatus & PL_STATUS_KAKKU)
+            rno1++;
+        break;
+    case R1_READY:
+        Hide();
+        if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_KAKKU)
+            rno1++;
+        break;
+    case R1_FLY_START:
+        rno1++;
+        Show();
+        motion.setMotion(motionPtr, MOT_FLY, NULL, 0, sequencePtr, MOT_FLY, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE |
+                         _Motion::FLAG_LOOP);
+        effect_sys.emi_set(EFF_WING_SMOKE, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0,
+                           0);
+        effect_sys.emi_set(EFF_WING, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        ownMotion = 0;
+    case R1_FLY:
+        Show();
+        motion.moveMotion();
+        if (!(parentPl->plStatus & PL_STATUS_KAKKU)) {
+            rno1++;
+        } else if (--ownMotion <= 0) {
+            ownMotion = 23;
+            parentPl->plSeReq3D(cPl::PL_SE_BANK_PL, 7, pos);
+        }
+        copyVec(pos, parentPl->pos);
+        copyVec(ang, parentPl->ang);
+        break;
+    case R1_END_START:
+        rno1++;
+        Show();
+        motion.setMotion(motionPtr, MOT_FLY_END, NULL, 0, sequencePtr, MOT_FLY_END, 0.0f, 10.0f,
+                         _Motion::FLAG_ROOT_MOVE);
+        parentPl->plSeReq3D(cPl::PL_SE_BANK_PL, 8, pos);
+    case R1_END:
+        Show();
+        if (parentPl->plStatus & PL_STATUS_KAKKU) {
+            rno1 = R1_READY;
+            Hide();
+            effect_sys.emi_set(EFF_WING_SMOKE, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0,
+                               0, 0);
+            effect_sys.eff_del(EFF_WING, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(0)->worldMat, this, 0);
+        } else if (motion.moveMotion() == _Motion::STATE_END) {
+            rno1 = R1_HIDE;
+            Hide();
+            effect_sys.emi_set(EFF_WING_SMOKE, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0,
+                               0, 0);
+            effect_sys.eff_del(EFF_WING, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(0)->worldMat, this, 0);
+        }
+        break;
+    }
+}
+
+void cPlWep0907::attackPosScale(u32, VEC &, ATK_CK_WORK &)
+{
+}

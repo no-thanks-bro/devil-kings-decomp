@@ -2,6 +2,7 @@
 #define CPLWEP0905_H
 
 #include "types.h"
+#include "cPl09.h"
 #include "cPlWep.h"
 #include "vec.h"
 
@@ -36,33 +37,44 @@ public:
         rno2 = 0;
     }
 
-    u8 field_0xb80;      /* 0xB80 */
-    s8 field_0xb81;      /* 0xB81 ? */
-    u8 field_0xb82[0x2]; /* 0xB82 */
-    int field_0xb84;     /* 0xB84 */
-    u8 field_0xb88;      /* 0xB88 */
-    u8 field_0xb89;      /* 0xB89 */
-    u8 field_0xb8a;      /* 0xB8A */
-    u8 field_0xb8b;      /* 0xB8B ? */
-    int field_0xb8c;     /* 0xB8C ? */
-    int field_0xb90;     /* 0xB90 ? */
-    s8 field_0xb94;      /* 0xB94 ? */
-    u8 field_0xb95;      /* 0xB95 ? */
-    u8 field_0xb96[0xA]; /* 0xB96 */
-    VEC field_0xba0;     /* 0xBA0 ? */
-    f32 field_0xbb0;     /* 0xBB0 */
-    int field_0xbb4;     /* 0xBB4 ? */
-    int field_0xbb8;     /* 0xBB8 ? */
-    u8 field_0xbbc[0x4]; /* 0xBBC */
-    f32 field_0xbc0;     /* 0xBC0 ? */
-    f32 field_0xbc4;     /* 0xBC4 ? */
-    f32 field_0xbc8;     /* 0xBC8 ? */
-    u16 field_0xbcc;     /* 0xBCC ? */
-    u8 field_0xbce;      /* 0xBCE ? */
-    u8 field_0xbcf[0x1]; /* 0xBCF */
-    s16 field_0xbd0;     /* 0xBD0 ? */
-    u8 field_0xbd2[0x2]; /* 0xBD2 */
-    f32 field_0xbd4;     /* 0xBD4 ? */
+    enum
+    {
+        MOT_DATA_MAX = 1,
+        POS_DATA_MAX = 1
+    };
+    /* What the player did a moment ago: a double does it now. */
+    struct MOT_DATA
+    {
+        int motNo; /* 0x0 */
+        int flag;  /* 0x4: _Motion::FLAG_... */
+        s8 timer;  /* 0x8: frames until it begins, 0 = nothing here */
+        u8 field_0x09;
+    };
+    struct POS_DATA
+    {
+        VEC pos;        /* 0x00 */
+        f32 ang;        /* 0x10 */
+        int attackType; /* 0x14 */
+        int attackStep; /* 0x18 */
+    };
+
+    u8 bunshinNo;                   /* 0xB80: which of the three doubles */
+    s8 delay;                       /* 0xB81: how many frames it is behind the player */
+    u8 field_0xb82[0x2];            /* 0xB82 */
+    int preMotNo;                   /* 0xB84: the motion of the player in the last frame */
+    u8 posSetNo;                    /* 0xB88: the place in posData that is written next */
+    u8 posGetNo;                    /* 0xB89: and read next */
+    s8 posSetTimer;                 /* 0xB8A */
+    s8 posGetTimer;                 /* 0xB8B */
+    MOT_DATA motData[MOT_DATA_MAX]; /* 0xB8C */
+    POS_DATA posData[POS_DATA_MAX]; /* 0xBA0 */
+    f32 appX;                       /* 0xBC0: how far from the player it is while it appears */
+    f32 appZ;                       /* 0xBC4 */
+    f32 appSpeed;                   /* 0xBC8 */
+    s16 appTimer;                   /* 0xBCC */
+    u8 appStep;                     /* 0xBCE */
+    s16 spAng;                      /* 0xBD0: its place in the circle of the super combo, in degrees */
+    f32 spDist;                     /* 0xBD4: and how wide the circle is */
     /* size 0xBE0 */
 };
 

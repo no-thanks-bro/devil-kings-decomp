@@ -37,6 +37,8 @@ enum eEmId
     EM_ID_WEP_PL07 = 0x2D0,
     EM_ID_WEP_PL08 = 0x2DB,
     EM_ID_WEP_PL09 = 0x2E6,
+    EM_ID_WEP_PL09_BUNSHIN = 0x2F0, /* cPlWep0905: a double of cPl09 */
+    EM_ID_WEP_PL09_07 = 0x2F2,      /* cPlWep0907 */
     EM_ID_WEP_PL10 = 0x2F5,
     EM_ID_WEP_PL11 = 0x300,
     EM_ID_WEP_PL12 = 0x30B,

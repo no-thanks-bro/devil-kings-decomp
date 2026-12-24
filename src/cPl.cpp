@@ -77,15 +77,6 @@ static const f32 atari_r_tbl[] = {
     4.0f, 2.1f, 2.3999999f, 1.8000001f, 1.8000001f, 2.0f, 2.0f, 2.2f, 2.1f, 2.2f, 4.0f
 };
 
-/* Positive for a motion that is played backwards too. */
-static inline f32 getPlMotionSpeed(cPl *pl)
-{
-    f32 speed = pl->motion.motion[MOTION_HALF_0].speed;
-    if (pl->motion.motion[MOTION_HALF_0].flag & _Motion::FLAG_REVERSE)
-        speed = -speed;
-    return speed;
-}
-
 /* A dead one that has faded away. */
 static inline void vanish(cPl *pl)
 {

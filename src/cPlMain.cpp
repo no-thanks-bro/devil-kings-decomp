@@ -2676,7 +2676,7 @@ void cPl::plRyuhaGaugeDown(u8 idx)
     }
 }
 
-int cPl::get_ryuhaIdx(u8 no)
+u8 cPl::get_ryuhaIdx(u8 no)
 {
     int idx = 0xFF;
     for (u8 i = 0; i < RYUHA_MAX; i++) {

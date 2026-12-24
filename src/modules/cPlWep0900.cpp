@@ -1,0 +1,134 @@
+#include "cObj.h"
+#include "cPlWep0900.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEmCtrl.h"
+
+/* cPl::plEventFileCode: the scenes in which the weapon hangs still */
+enum
+{
+    EVENT_7A2 = 0x7A2,
+    EVENT_7A6 = 0x7A6
+};
+
+enum
+{
+    SEQ_HIDE = 0x40000000 /* a bit of _Motion::seqFlag */
+};
+
+cPlWep0900::cPlWep0900()
+{
+}
+
+cPlWep0900::~cPlWep0900()
+{
+}
+
+void cPlWep0900::Initialize()
+{
+    commonInitialize();
+    cParts::scale[0] = 1.0f;
+    cParts::scale[1] = 1.0f;
+    cParts::scale[2] = 1.0f;
+    if (wepNo != 0)
+        attachParent(parentPl, parentPl->get_jntNo(cPl::CPL_JNT_TBL_HAND_L));
+    else
+        attachParent(parentPl, parentPl->get_jntNo(cPl::CPL_JNT_TBL_HAND_R));
+    attackNum = 1;
+    keep_AttackTbl(1);
+    attackPosScaleType = 0;
+    setAttackTbl(this, 0, 1, 7.0f, 0.0f, 0.0f, 5.0f);
+    zanzouEffCallPartsNum = 1;
+    zanzouEff[0][0].partsNo = 1;
+    zanzouEff[0][0].effNo = 0x160;
+    zanzouEff[1][0].partsNo = 1;
+    zanzouEff[1][0].effNo = 0x9F;
+    zanzouEff[2][0].partsNo = 1;
+    zanzouEff[2][0].effNo = 0x88;
+    zanzouEff[3][0].partsNo = 1;
+    zanzouEff[3][0].effNo = 0x1D3;
+    wepAtkSeNo[0][0] = 0;
+    wepAtkSeNo[0][1] = 1;
+    wepAtkSeNo[0][2] = 2;
+    wepAtkSeNo[0][3] = 3;
+    wepAtkSeNo[0][4] = 4;
+    wepAtkSeNo[0][5] = 5;
+    wepAtkSeNo[0][6] = 6;
+    wepAtkSeNo[0][7] = 7;
+    hitNum = 3;
+}
+
+void cPlWep0900::Release()
+{
+    commonRelease();
+}
+
+void cPlWep0900::r0_init()
+{
+    rno0 = 1;
+}
+
+void cPlWep0900::r0_move()
+{
+    alpha = parentPl->alpha;
+    if (wepFlag & WEP_FLAG_RESET_MOVE)
+        rno1 = 0;
+    if (parentPl->state & OBJ_SHOW)
+        Show();
+    else
+        Hide();
+    if (wepNo != 0 && (parentPl->plStatus & PL_STATUS_KAKKU))
+        Hide();
+    switch (rno1) {
+    case 0: {
+        int motNo;
+        int fileCode = parentPl->plEventFileCode;
+        if (parentPl->rno1 == PL_RNO1_EVENT && (fileCode == EVENT_7A6 || fileCode == EVENT_7A2))
+            motNo = wepNo != 0;
+        else if (parentPl->get_nowAttackType() == cPl::CPL_ATK_TYPE_RYUHA3)
+            motNo = wepNo != 0;
+        else if (wepNo != 0)
+            motNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
+        else
+            motNo = getSetMotNo();
+        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f,
+                         parentPl->motion.motion[MOTION_HALF_0].flag);
+        rno1 = 1;
+    }
+    case 1:
+        motion.moveMotion();
+        if (seqCallfreeChk(parentPl->motion.motion[MOTION_HALF_0].seqFlag, SEQ_HIDE))
+            Hide();
+        break;
+    }
+}
+
+/* The first two motions of the right one have changed places. */
+int cPlWep0900::getSetMotNo()
+{
+    int motNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
+
+    switch (motNo) {
+    case 0:
+        return 1;
+    case 1:
+        return 0;
+    }
+    return motNo;
+}
+
+void cPlWep0900::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
+{
+    switch (attackPosScaleType) {
+    case cPl::ATTACK_POS_SCALE_TYPE_JUMP_L:
+        if (no == 0) {
+            pos[2] = 12.0f;
+            work.range = 9.0f;
+        }
+        break;
+    case cPl::ATTACK_POS_SCALE_TYPE_SP:
+        if (no == 0)
+            work.range = 8.0f;
+        break;
+    }
+}

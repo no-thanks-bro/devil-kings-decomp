@@ -683,7 +683,7 @@ public:
     void plGamanClear();
     void plSpComboEndProc();
     void plRyuhaGaugeDown(u8);
-    int get_ryuhaIdx(u8);
+    u8 get_ryuhaIdx(u8);
     int get_RyuhaBatton(u8);
     int ck_ComboTimerStop();
     u32 get_addComboCounter();
@@ -1158,6 +1158,14 @@ public:
 };
 
 /* Positive for a motion that is played backwards too. */
+static inline f32 getPlMotionSpeed(cPl *pl)
+{
+    f32 speed = pl->motion.motion[MOTION_HALF_0].speed;
+    if (pl->motion.motion[MOTION_HALF_0].flag & _Motion::FLAG_REVERSE)
+        speed = -speed;
+    return speed;
+}
+
 static inline void setPlMotionSpeed(cPl *pl, f32 speed)
 {
     if (pl->motion.motion[MOTION_HALF_0].flag & _Motion::FLAG_REVERSE)

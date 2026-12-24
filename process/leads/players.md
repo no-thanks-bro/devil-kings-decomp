@@ -105,6 +105,11 @@ a super combo that lasts (`r1_spPrepare`, `plCk`); effects of the weapon that an
 In front of the functions: `ATK_PARAM atkParam[]`, then `s16 atkParamNo[CPL_ATK_TYPE_MAX][8]` (row = `CPL_ATK_TYPE`, column = step, value = index into the first); all zero is written `= {0}` and stays in `.data`.
 `Initialize` sets both, `attackKind`, `attackFlag`, the parts (`jntNo`), the sounds of hits. Numbers of motions and effects: an `enum` in the file; shared motions: `PL_MOT` in `cPl.h`.
 
+## cPl09 and cPl15
+
+- Done: cPl09, its weapons 0900, 0905, 0907 and cEPl09, with their data, except `r1_spCombo__5cPl09` and `r1_sp__10cPlWep0905` (registers only, `process/parked/`). Open: these two, then cPl15, cPlWep1500, 1505, 1507, cEPl15: nothing begun; start from the files of cPl09 and `tools/sisters.py`.
+- cPl09 differs from the rules above: `plStatus |= PL_STATUS_RYUHA` stands before `setAttackType` in the ryuha functions; `int step = 1; rno2 = step; attackStep = step;` where `sb rno2` is in the delay slot.
+- A cast to the weapon's class goes into a local first (`bunshin = dynamic_cast<...>(...); bunshin->bunshinNo = 0;`, CreateWeapon); `getPartsPtr(...)` into `parts` in front of each call (setShadowDisp).
 ## cPl04: where it stands (a player with two guns)
 
 `src/modules/cPl04.cpp`: 24 of 27 functions match. The members, motions, effects and `plWep[]` (two guns, gatling, long gun) have names in `cPl04.h` and the file.
