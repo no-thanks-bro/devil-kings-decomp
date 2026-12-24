@@ -545,7 +545,7 @@ void cPl::Dm_ck()
             return;
         }
     }
-    if (plFlag & 0x80000) {
+    if (plFlag & PLFLG_NO_REEL) {
         nowDamage = -1;
         padVibReq(0, 15, 0, 0, 0, 0, NULL);
         return;

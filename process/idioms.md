@@ -568,3 +568,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] an address in the scratchpad (`0x70000010`) stands in a saved register for the calls of one block and is made anew in others, ours makes it anew at each call ->
   one pointer for the whole scratchpad, `VEC *vec = (VEC *)SCRATCHPAD;`, and `vec[1]` in place of a pointer for each place (fire_draw of cEffPar: 56 to 79%).
 - **`lhu v1; addiu v1; sh v1` right behind a call, ours in `$v0`** (`timer++;`, `timer += 2;`): the call returns a value that nobody reads; the function's return type in the header is wrong (`pl_AttackCk` is `int`).
+- [regs] in a row of stores of constants the registers of some are exchanged and one constant (`li`) is made earlier than its store asks for -> that constant stood in an earlier store which the next one overwrites:
+  the store is gone, its `li` keeps the place (`Initialize__10cPlWep0301`; found after 7,000 orders by hand and `permute.py` had failed). A guess about the source: mark it `FAKE`.

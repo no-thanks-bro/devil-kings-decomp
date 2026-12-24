@@ -95,6 +95,7 @@ enum PL_FLAG
     PLFLG_UMA_NORIORI = 0x10000, /* it gets on its horse or off it */
     PLFLG_NO_WEP_ATTR = 0x20000, /* the weapon has no attribute */
     PLFLG_NO_UMA = 0x40000,      /* GUESS: cannot get on a horse now */
+    PLFLG_NO_REEL = 0x80000,     /* a blow does not stop it */
     PLFLG_FEVER = 0x100000,
     PLFLG_FEVER_2 = 0x200000,
     PLFLG_UMA_RIDE = 0x400000,  /* it gets on its horse in this frame */

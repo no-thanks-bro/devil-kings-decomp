@@ -7,6 +7,29 @@
 class cPl03 : public cPl
 {
 public:
+    enum
+    {
+        WEP_NAGINATA = 2, /* GUESS: cPl::plWep: the long weapon as he holds it mostly */
+        WEP_GUARD,        /* the same in a guard */
+        WEP_STYLE,        /* the same in style 1 and in the super combo */
+        WEP_CHAOS,        /* the first of the things that fly around him in style 3 */
+        CHAOS_MAX = 4
+    };
+    /* chaosState */
+    enum
+    {
+        CHAOS_NONE,
+        CHAOS_GATHER, /* each enemy he beats fills one of them */
+        CHAOS_BURST   /* a blow has hit him: the full ones hit back */
+    };
+    /* dreinOn */
+    enum
+    {
+        DREIN_NONE,
+        DREIN_START,
+        DREIN_ON
+    };
+
     cPl03();
     virtual ~cPl03();
     virtual void CreateWeapon();
@@ -34,30 +57,30 @@ public:
     virtual int cPl03_Keyck_ryuha0_0();
     virtual int cPl03_Keyck_ryuha0_1();
     int cPl03_Keyck_ryuha3_0();
-    inline virtual int get_run_motNo(); /* inline, not written yet */
-    inline virtual int get_wait_motNo(); /* inline, not written yet */
+    virtual int get_run_motNo() { return dreinOn ? 172 : 1; }
+    virtual int get_wait_motNo() { return chaosWait ? 162 : 0; }
 
-    u8 field_0x16f0;      /* 0x16F0 ? */
-    u8 field_0x16f1;      /* 0x16F1 ? */
-    u8 field_0x16f2[0x1]; /* 0x16F2 */
-    u8 field_0x16f3;      /* 0x16F3 ? */
-    u8 field_0x16f4;      /* 0x16F4 */
-    u8 field_0x16f5;      /* 0x16F5 */
-    u8 field_0x16f6;      /* 0x16F6 */
-    u8 field_0x16f7;      /* 0x16F7 */
-    int field_0x16f8;     /* 0x16F8 ? */
-    int field_0x16fc;     /* 0x16FC */
-    u8 field_0x1700;      /* 0x1700 ? */
-    u8 field_0x1701;      /* 0x1701 */
-    u8 field_0x1702;      /* 0x1702 */
-    u8 field_0x1703[0x1]; /* 0x1703 */
-    int field_0x1704;     /* 0x1704 */
-    u8 field_0x1708;      /* 0x1708 ? */
-    u8 field_0x1709;      /* 0x1709 ? */
-    u8 field_0x170a;      /* 0x170A ? */
-    u8 field_0x170b[0x1]; /* 0x170B */
-    s16 field_0x170c;     /* 0x170C ? */
-    u8 field_0x170e[0x2]; /* 0x170E */
+    u8 chaosEffTime;  /* 0x16F0: this, wepEffTime, bladeEffTime, dreinEffTime: frames until an effect comes again */
+    u8 wepEffTime;    /* 0x16F1 */
+    u8 field_0x16f2[0x1];
+    u8 bladeEffTime;  /* 0x16F3 */
+    u8 chaosOn;       /* 0x16F4 */
+    u8 chaosNum;      /* 0x16F5: so many of them are full */
+    u8 chaosState;    /* 0x16F6 */
+    u8 chaosWait;     /* 0x16F7: he waits in another way */
+    int chaosDieCounter; /* 0x16F8: emDieCounter when the style began */
+    u32 chaosBit;     /* 0x16FC: which of them are full */
+    u8 dreinEffTime;  /* 0x1700 */
+    u8 dreinOn;       /* 0x1701 */
+    u8 dreinStep;     /* 0x1702: 1 = it lasts, 2 = its time is over */
+    u8 field_0x1703[0x1];
+    int dreinTime;    /* 0x1704: frames until it ends */
+    u8 nextAttack;    /* 0x1708: style 0: the button for the next blow was hit */
+    u8 rowStep;       /* 0x1709: and which blow it is */
+    u8 rowL2;         /* 0x170A: one of the second attack */
+    u8 field_0x170b[0x1];
+    s16 eventTime;    /* 0x170C: frames of the scene EVENT_FILE_END */
+    u8 field_0x170e[0x2];
     /* size 0x1710 */
 };
 

@@ -31,6 +31,10 @@ enum eEmId
     EM_ID_WEP_PL01 = 0x278,
     EM_ID_WEP_PL02 = 0x294,
     EM_ID_WEP_PL03 = 0x2A0,
+    EM_ID_WEP_PL03_CHAOS = 0x2A7, /* cPlWep0307 */
+    EM_ID_WEP_PL03_10 = 0x2AA,
+    EM_ID_WEP_PL03_11,
+    EM_ID_WEP_PL03_12,
     EM_ID_WEP_PL04 = 0x2AD,
     EM_ID_WEP_PL05 = 0x2B8,
     EM_ID_WEP_PL06 = 0x2C3,

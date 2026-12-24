@@ -10,6 +10,15 @@ class ATK_CK_WORK;
 class cPlWep0307 : public cPlWep
 {
 public:
+    /* ownMotion: how far it is; ownMotionTime counts its motions */
+    enum
+    {
+        CHAOS_FULL = 1, /* he has beaten an enemy for it */
+        CHAOS_END = 2,  /* it goes away */
+        CHAOS_HIT = 4,  /* its last motion is over: a full one hits now */
+        CHAOS_DONE = 8
+    };
+
     cPlWep0307();
     virtual ~cPlWep0307();
     virtual void Initialize();
