@@ -11,6 +11,10 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [flow] two tests of the same member behind each other, `if (x == 1) f(); if (x == 1) { .. }`: ours jumps from the first to behind the second, the game tests twice -> a local with a first value stands
+  between them and is set in the second block: `int isOn = 0; if (x == 1) { isOn = g(); if (isOn == 1) ..` (setEvtMot__6cEvent)
+- [regs] a scratch value sits in the argument register of another call than the one it goes to (`lw a1; addiu a2,a1,n`, ours both `a2`) -> one variable for the whole function, `no`, which elsewhere is the argument
+  that goes into `$a1` (evtMove__6cEventUi)
 - [order/regs] one argument copy (`daddu a0,s0`) stands too early in front of a call in a function whose result nobody reads -> it returns the result of its last call, `return DmCtrl.attack_ck();`; change the
   type in the header first: `variants.py` leaves a version that does not compile out without a word (Attack_ck_no_enemy)
 - [regs/code] `1 << n` tested twice, load and `li 1` exchanged -> one `u32 bit` for the whole function and `flag & bit` (ss_w_prog_type06__13cPlayerSelect)

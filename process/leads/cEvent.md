@@ -1,3 +1,3 @@
-- Open: `evtSet`, `evtMove`, `setEvtMot` (`process/parked/cEvent/`, each with what is excluded). `evtMove` is one place away twice.
+- Open: only `evtSet` (`process/parked/cEvent/`, with the numbers of the register allocator). The data of the file goes in with it.
 - `EVT_WORK::partnerNo` is the number of a flag in the commands 4 and 5; `cEvent` has every member with a name, sizes from the code.
 - `CLOTH_INFO` is declared in `cEnemy.h` only; `cCloth.h` includes it.

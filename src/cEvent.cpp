@@ -57,6 +57,11 @@ inline int evtCockpitCinemaScope(int type)
     return 0;
 }
 
+inline void setLightPos(f32 *to, f32 *from)
+{
+    copyVec(to, from);
+}
+
 cEvent Event;
 
 /* How the picture of a door looks, by its number. */
@@ -862,7 +867,215 @@ void cEvent::evtScrMdlInit(EVT_WORK *w)
     modelNum++;
 }
 
-INCLUDE_ASM(evtMove__6cEventUi);
+/* One frame of the scene; nothing moves when move is 0. Gives back 1 when the scene is over. */
+int cEvent::evtMove(u32 move)
+{
+    u32 num;
+    u32 no;
+    u32 *sound;
+
+    if (Flg_ck(Sys.stopFlag, STOP_EVENT))
+        move = 0;
+    if (playing != 1)
+        return 0;
+    switch (moveState) {
+    case MOVE_INIT: {
+        evtStartLight(PlCtrl.pPl->getId());
+        streamWait = 0;
+        if (file[0].sound) {
+            sound = file[0].sound + 1;
+            for (u32 i = 0; i < 3; i++) {
+                num = *sound++;
+                for (u32 j = 0; j < num; j++)
+                    sound++;
+            }
+            num = *sound;
+            no = sound[1];
+            if (num) {
+                channel = cADX::CHANNEL_NUM;
+                channel = Adx.changeStream(cADX::PURPOSE_EVENT, no + STREAM_EVENT, 30, 0, cADX::FLAG_PAUSE, 100, 100.0f, 0.0f);
+            } else {
+                channel = cADX::CHANNEL_NONE;
+            }
+            moveState++;
+        } else {
+            Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutOUT(40.0f);
+            if (!Flg_ck(Sys.debugFlag, DBG_EVCAM_TOOL) && !Flg_ck(Sys.debugFlag, DBG_TXT_EMSET))
+                setEvtMot();
+            if (cameraNo != CAMERA_NONE)
+                evtCamCallAtPos(cameraNo, pos);
+            moveState = MOVE_PLAY;
+        }
+        break;
+    }
+    case MOVE_WAIT_STREAM: {
+        if (channel != cADX::CHANNEL_NONE) {
+            streamWait++;
+            if (streamWait <= STREAM_WAIT_MAX) {
+                if (Adx.getStreamStatus(channel) != cADX::STATUS_PAUSE)
+                    return 0;
+                Adx.pauseStream(channel, 0);
+            }
+        }
+        if (Flg_ck(Sys.debugFlag, DBG_EVCAM_TOOL) || Flg_ck(Sys.debugFlag, DBG_TXT_EMSET))
+            setEvtMotDebug();
+        else
+            setEvtMot();
+        if (file[0].vib)
+            Vib.setVibData(file[0].vib);
+        sound = file[0].sound;
+        sound++;
+        for (u32 i = 0; i < 3; i++) {
+            num = *sound++;
+            for (u32 j = 0; j < num; j++, sound++) {
+                no = *sound;
+                switch (i) {
+                case 0:
+                    effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_5, 0x20, 2);
+                    break;
+                case 1:
+                    if (Game.roomNo != 1)
+                        effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_5, 0x20, 2);
+                    break;
+                case 2:
+                    if (Game.roomNo == 1)
+                        effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_5, 0x20, 2);
+                    break;
+                }
+            }
+        }
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutOUT(40.0f);
+        if (cameraNo != CAMERA_NONE)
+            evtCamCallAtPos(cameraNo, pos);
+        moveState++;
+    }
+    case MOVE_PLAY:
+        if (!ending) {
+            u32 modelNo = 0;
+            VEC lightPos;
+            VEC lightCol;
+            for (EVT_WORK *w = work; w->cmd != EVT_CMD_END; w++) {
+                if (move == 1 && w->startFrame == frame) {
+                    switch (w->cmd) {
+                    case EVT_CMD_MDL:
+                    case EVT_CMD_SCR_MDL:
+                    case EVT_CMD_2:
+                        break;
+                    case EVT_CMD_MSG:
+                        Game.get_pRoom()->get_pCockpit()->sendMsg(w->msgNo, 0xFFFF, 0xFFFF);
+                        break;
+                    case EVT_CMD_FLAG_ON:
+                        Flg_on(Sys.roomFlag, w->partnerNo);
+                        break;
+                    case EVT_CMD_FLAG_OFF:
+                        Flg_off(Sys.roomFlag, w->partnerNo);
+                        break;
+                    case EVT_CMD_SCR_SHOW:
+                        pScrSetWork->mdl[w->no]->forcedHide = 0;
+                        break;
+                    case EVT_CMD_SCR_HIDE:
+                        pScrSetWork->mdl[w->no]->forcedHide = 1;
+                        break;
+                    case EVT_CMD_COCKPIT:
+                        if (!Flg_ck(Sys.sysFlag, SYS_E3_MODE)) {
+                            Game.get_pRoom()->get_pCockpit()->get_Event()->setEvent();
+                            cockpitOn = 1;
+                        }
+                        break;
+                    case EVT_CMD_DOOR:
+                        if (w->kind < 24)
+                            SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                        if (!Flg_ck(Sys.sysFlag, SYS_E3_MODE))
+                            Game.get_pRoom()->get_pCockpit()->get_DoorEvent()->DoorEventON();
+                        break;
+                    case EVT_CMD_END:
+                        break;
+                    }
+                }
+                if (w->startFrame <= frame) {
+                    switch (w->cmd) {
+                    case EVT_CMD_MDL:
+                        evtMdlMove(w, modelNo, move);
+                        modelNo++;
+                        break;
+                    case EVT_CMD_SCR_MDL:
+                        evtScrMdlMove(w, modelNo, move);
+                        modelNo++;
+                        break;
+                    }
+                } else {
+                    switch (w->cmd) {
+                    case EVT_CMD_MDL:
+                        modelNo++;
+                        break;
+                    case EVT_CMD_SCR_MDL:
+                        model[modelNo].scrMdl->PartsWorldCalc();
+                        modelNo++;
+                        break;
+                    }
+                }
+            }
+            if (!Flg_ck(Sys.debugFlag, DBG_SHIMAMORI_MACHINE) && move == 1)
+                frame++;
+            lightCol[0] = 0.1f;
+            lightCol[1] = 0.1f;
+            lightCol[2] = 0.1f;
+            lightCol[3] = 0.1f;
+            setLightPos(lightPos, CamWork.get_pos());
+            WorldLight.SetPointLight(1, lightPos, 80.0f, lightCol, 8.0f);
+        }
+        if (cameraNo == CAMERA_91D && frame == 190)
+            effect_sys.eff_del(646, 0xFFF, NULL, NULL, 0);
+        if (cameraNo == CAMERA_744 && frame == 780) {
+            if (Game.roomNo == 8)
+                effect_sys.eff_del(321, 0xFFF, NULL, NULL, 0);
+            if (Game.roomNo == 1) {
+                effect_sys.eff_del(630, 0xFFF, NULL, NULL, 0);
+                effect_sys.eff_del(629, 0xFFF, NULL, NULL, 0);
+                effect_sys.eff_del(510, 0xFFF, NULL, NULL, 0);
+                effect_sys.eff_del(506, 0xFFF, NULL, NULL, 0);
+                effect_sys.eff_del(509, 0xFFF, NULL, NULL, 0);
+            }
+        }
+        switch (endState) {
+        case 0:
+            if (endFrame == frame + 20 ||
+                (!Flg_ck(Sys.debugFlag, DBG_TXT_EMSET) && PadCheck.checkPad(cPadCheck::BUTTON_SKIP, cPadCheck::TIMING_PUSH))) {
+                Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutIN(20.0f);
+                endState++;
+            }
+            endCnt = 0;
+            break;
+        case 1:
+            endCnt++;
+            if (endCnt >= 25)
+                endState++;
+            break;
+        case 2:
+            ending = 1;
+            endState++;
+            break;
+        case 3:
+            evtExit();
+            endState++;
+            if (cameraNo == CAMERA_91D)
+                effect_sys.eff_del(646, 0xFFF, NULL, NULL, 0);
+        case 4:
+            if (Game.get_pRoom()->get_pCockpit()->isALLEventInitOK() != 1)
+                return 0;
+            if (cinemaTex) {
+                Memory.freeHeap(cinemaTex, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 2665);
+                cinemaTex = NULL;
+            }
+            Flg_off(Sys.sysFlag, SYS_MOT_EVENT);
+            playing = 0;
+            endState = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
 {
@@ -1261,7 +1474,52 @@ void cEvent::evtStartLight(int chrNo)
     }
 }
 
-INCLUDE_ASM(setEvtMot__6cEvent);
+void cEvent::setEvtMot()
+{
+    PlCtrl.pPl->Hide();
+    pEmGroupInfo->allGameWaitDel();
+    modelNum = 0;
+    for (EVT_WORK *w = work; w->cmd != EVT_CMD_END; w++) {
+        switch (w->cmd) {
+        case EVT_CMD_MDL:
+            evtObjMdlInit(w);
+            break;
+        case EVT_CMD_SCR_MDL:
+            evtScrMdlInit(w);
+            break;
+        case EVT_CMD_2:
+        case EVT_CMD_MSG:
+        case EVT_CMD_FLAG_ON:
+        case EVT_CMD_FLAG_OFF:
+        case EVT_CMD_SCR_SHOW:
+        case EVT_CMD_SCR_HIDE:
+        case EVT_CMD_COCKPIT:
+        case EVT_CMD_DOOR:
+        case EVT_CMD_END:
+            break;
+        }
+    }
+    if (useCockpit == 1)
+        grPartsManager->PrepareBGEvent();
+    int isBarOn = 0;
+    if (useCockpit == 1) {
+        isBarOn = evtCockpitCinemaScope(cockpitType);
+        if (isBarOn == 1)
+            Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEvON();
+    } else if (useCinemaScope == 1) {
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEvON();
+    } else {
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeON();
+    }
+    effect_sys.eff_del(0xFFF, 6, NULL, NULL, 0);
+    Flg_on(Sys.sysFlag, SYS_MOT_EVENT);
+    if (plEventCk()) {
+        effect_sys.eff_disp(0, 0xFFF, 180, NULL, NULL);
+        for (int i = 150; i < 180; i++)
+            effect_sys.eff_disp(0, 0xFFF, i, NULL, NULL);
+    }
+    g_rScr->SetClipDistEvent();
+}
 
 /* The same without loading anything before; it waits for the files. */
 void cEvent::setEvtMotDebug()
