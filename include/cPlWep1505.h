@@ -25,8 +25,8 @@ public:
     void set_typhoon_pos(f32, f32);
     void setRno12(u8 a, u8)
     {
-        field_0x555 = a;
-        field_0x556 = 0;
+        rno1 = a;
+        rno2 = 0;
     }
 
     u8 field_0xb80;      /* 0xB80 */

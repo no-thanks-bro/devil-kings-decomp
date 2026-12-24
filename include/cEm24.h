@@ -28,7 +28,7 @@ public:
     int bomb_atk_set();
     int arrow_atk_set();
     virtual void Search_Target();
-    virtual int hit_mark_eff_call();
+    virtual void hit_mark_eff_call();
     virtual void em_base_seq_move(u32); /* return type ? */
     inline cEm24(); /* inline, not written yet */
     virtual ~cEm24() {}

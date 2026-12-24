@@ -50,7 +50,7 @@ WIDTH = {'u8': 1, 's8': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'int': 4, 'f3
 WORDS = set(SCALARS) | set(WIDTH) | {'char', 'void', 'const', 'volatile', 'unsigned', 'signed', 'long', 'short', 'double', 'f64', 'wchar_t'}
 KINDS = {'u8': ('u8', 1), 's8': ('s8', 1), 'u16': ('u16', 2), 's16': ('s16', 2), 'f32': ('float', 4), 'u64': ('64', 8), 's64': ('64', 8)}
 # types that belong elsewhere than the rule says
-HOME = {'Action3': 'sub_mori', 'Hermite3Data': 'sub_mori', 'PolyData': 'cCockpitParts', 'G_MATS': 'cOriginParts', 'QWORD': 'libgs', 'PointColor': 'CockpitParts_Map'}
+HOME = {'Action3': 'sub_mori', 'Hermite3Data': 'sub_mori', 'PolyData': 'cIdObject', 'G_MATS': 'cOriginParts', 'QWORD': 'libgs', 'PointColor': 'CockpitParts_Map'}
 FORMS_FILE = os.path.join(ROOT, 'build', 'forms.json')
 TEMPLATES = {'cListCtrl': 'cListCtrl', 'cBlock': 'cBlock', 'cRingBuffer': 'sub_mori'}     # the headers of the game's own templates
 LIBRARY = re.compile(r'^(_STL|__\w+_type_info|bad_\w+|exception|type_info|\(anon)')

@@ -21,8 +21,8 @@ public:
     virtual void attackPosScale(u32, VEC &, ATK_CK_WORK &);
     void setRno12(u8 a, u8)
     {
-        field_0x555 = a;
-        field_0x556 = 0;
+        rno1 = a;
+        rno2 = 0;
     }
     /* size 0xB80 */
 };

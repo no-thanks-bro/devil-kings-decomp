@@ -1,7 +1,7 @@
 class,base,size,sure,users,how
 (anonymous namespace),,,no,2,
 ATK_CK_WORK,,0x38,yes,44,hand: the room it has in cEmWep
-cActionCtrl,,0x20,no,219,"below 0x20, the first member of a derived class"
+cActionCtrl,,0x14,yes,219,hand: four in a row in cComboEffectItem
 cActSetEffect,,0x40,no,4,at least
 cADX,,0xb8e98,yes,113,ends with its virtual table
 cAsyncLoadRTManager,,0x344,no,26,at least
@@ -25,14 +25,14 @@ cCockpit_Event,cCockpitParts,0x200,no,38,at least
 cCockpit_EventTimer,cCockpitParts,0x3f0,no,23,at least
 cCockpit_ExpCounter,cCockpitParts,0x1280,no,27,at least
 cCockpit_GetItem,cCockpitParts,0x880,no,26,at least
-cCockpit_ItemCounter,cCockpitParts,0x6c0,no,27,at least
+cCockpit_ItemCounter,cCockpitParts,0x6a0,yes,27,hand: the room it has in cCockpit
 cCockpit_ItemTimer,cCockpitParts,0x4a0,no,26,at least
 cCockpit_KillCounter,cCockpitParts,0x880,no,22,at least
 cCockpit_Map,cCockpitParts,0x1a80,no,70,at least
-cCockpit_MissionPanel,cCockpitParts,0x4e0,no,27,at least
+cCockpit_MissionPanel,cCockpitParts,0x460,yes,27,hand: the room it has in cCockpit
 cCockpit_MultiGauge,cCockpitParts,0x700,no,36,at least
 cCockpit_Pause,cCockpitParts,0xf60,no,34,at least
-cCockpit_PlayerInfo,cCockpitParts,0x1f40,no,34,at least
+cCockpit_PlayerInfo,cCockpitParts,0x1e80,yes,34,hand: the room it has in cCockpit
 cCockpit_Stop,cCockpitParts,0x660,no,26,at least
 cCockpit_TacticsMessage,cCockpitParts,0x460,no,21,at least
 cCockpitParts,cActionCtrl,0x120,no,151,"below 0x120, the first member of a derived class"
@@ -281,14 +281,14 @@ cGame,,0x72e4,yes,550,ends with its virtual table
 cIdBase,,0x530,yes,152,ends with its virtual table
 cIdDrawManager,,0x200fc,no,118,at least
 cIdObject,,0xb0,no,372,at least
-cIdPoly3F,cIdObject,0xb0,no,6,at least
-cIdPoly4F,cIdObject,0xb0,no,26,at least
+cIdPoly3F,cIdObject,0xe0,yes,6,hand: the array of them in cIdDrawManager
+cIdPoly4F,cIdObject,0xe0,yes,26,hand: the array of them in cIdDrawManager
 cIdPoly4FT,cIdObject,0x120,no,106,"below 0x120, the first member of a derived class"
 cIdPoly4FTi,cIdObject,0x170,no,21,at least
 cIdPoly4FTM,cIdObject,0x120,no,9,at least
 cIdPoly4G,cIdObject,0x120,no,9,at least
 cIdPoly4GT,cIdObject,0x150,no,33,at least
-cIdPolyChar,cIdPoly4FT,0x130,no,8,at least
+cIdPolyChar,cIdPoly4FT,0x130,yes,8,hand: the array of them in cIdDrawManager
 cIdPolyGroup,,0x54,no,41,at least
 cIdPolyGroup_Confirm,,,no,3,
 cIdPolyGroup_Menu,,0x80,no,5,at least
@@ -306,7 +306,7 @@ classFADE,,0x68,no,8,at least
 classOT_TAG,,0x10,no,3,at least
 classOTW_TAG,,0x89c0,no,24,at least
 classPAD_WORK,,0x4b0,no,15,at least
-classPS2,,0x4c4,yes,4,ends with its virtual table
+classPS2,,0x500,yes,4,hand: filled up to 64 bytes
 classVRAM,,0xc,no,50,at least
 cLight,,0x30,no,1,at least
 cListCtrl<cEFF_BLUR>,,0x10,yes,8,ends with its virtual table
@@ -341,7 +341,7 @@ cMissionAccomplishment,cIdBase,0x10210,yes,57,operator new
 cMotion2,,0x1e0,no,569,at least
 cMouse,,,no,2,
 cMovie,,0xd0,yes,26,ends with its virtual table
-cMsgManager,,0x120,no,121,at least
+cMsgManager,,0x500,yes,121,hand: the room it has in cIdBase
 cMsgTagStack,,0x60,no,32,at least
 cOba,,0x40,yes,73,ends with its virtual table
 cObj,cParts,0x340,no,801,"below 0x340, the first member of a derived class"
@@ -351,7 +351,7 @@ cObjScroll,cObj,0x390,yes,11,operator new
 cOption,cIdBase,0x1840,yes,24,hand: operator new
 cOriginParts,,0x1d0,yes,107,operator new
 cPadCheck,,0x114,yes,32,ends with its virtual table
-cPadWarning_Cockpit,,0x38,no,15,at least
+cPadWarning_Cockpit,,0x34,yes,15,hand: its last member ends there
 cParts,,0x210,yes,968,operator new
 cPartsManager,,0x37b88,no,46,at least
 cPl,cEnemyHuman,0x16f0,no,827,"below 0x16f0, the first member of a derived class"
@@ -475,7 +475,7 @@ cWorldLight,,0x730,no,61,at least
 cYarare,,0x28,yes,84,ends with its virtual table
 dbTest,,,no,2,
 dbVibTool,,,no,1,
-JOY_WORK,,0x10,yes,17,hand: an array
+JOY_WORK,,0x54,yes,17,hand: two in a row in cReplay
 MovePolygon,,0x30,no,7,at least
 MsgInfo,,0x38,no,4,at least
 MsgPageInfo,,0x18,no,5,at least
@@ -506,8 +506,12 @@ RTItem,,0xc,no,27,at least
 SET_YARARE,,0x58,yes,8,ends with its virtual table
 SSWk,,0x8c0,yes,156,cleared as a whole
 VRAM_INFO,,0xe0,yes,30,hand: an array of 350 is cleared at once
-Work_Event_BossAppear,Work_EventBase,0x190,no,8,at least
-Work_Event_BossEscape,Work_EventBase,0x1f0,no,5,at least
+Work_Event_BossAppear,Work_EventBase,0x184,no,8,at least
+Work_Event_BossEscape,Work_EventBase,0x1e4,no,5,at least
 Work_EventBase,,0x8,yes,12,ends with its virtual table
-Work_PlayerLose,Work_EventBase,0x150,no,4,at least
-Work_PlayerWin,Work_EventBase,0x470,no,6,at least
+Work_PlayerLose,Work_EventBase,0x144,no,4,at least
+Work_PlayerWin,Work_EventBase,0x464,no,6,at least
+PolyData,,0x90,yes,,hand: the step through a list of them in IDSave_ReadIDPartsData
+Action3,,0x70,yes,,hand: three ActionPeace and three times
+ActionPeace,,0x20,yes,,hand: three in a row in Action3
+_EM_UNIT_DATA,,0x4c,yes,,hand: the room it has in cEmGroupInfo::UNIT_WORK

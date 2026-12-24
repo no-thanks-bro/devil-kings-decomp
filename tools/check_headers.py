@@ -169,7 +169,7 @@ def check(name):
     try:
         r = cc.compile(cc.rel(src))
     except cc.CompileError as e:
-        errors = [x for x in str(e).split('\n') if re.match(r'\S+:\d+: ', x)]
+        errors = [x for x in str(e).split('\n') if re.match(r'\S+:\d+: (?!warning)', x)]
         return name, ['%s.h does not compile:\n    ' % name + '\n    '.join(errors[:6] or str(e).split('\n')[:9])], [], n
     o = objcmp.Obj(r.obj)
     n['headers'] += 1

@@ -22,8 +22,8 @@ public:
     virtual void attack();
     void setRno12(u8 a, u8)
     {
-        field_0x555 = a;
-        field_0x556 = 0;
+        rno1 = a;
+        rno2 = 0;
     }
 
     f32 field_0xb80;     /* 0xB80 ? */
