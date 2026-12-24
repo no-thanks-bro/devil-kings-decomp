@@ -6,7 +6,7 @@
 - **Proof**: each file's .rodata starts with "bad_alloc" at a multiple of 16; a class's type name stands in its own file's .rodata.
 - **Order in a module**: .text of the files, runtime, inline functions (files in the opposite order); .data of the files, runtime,
   lists of the linker, virtual tables; .rodata of the files, runtime; exception table. In r000, r003, r006, r010 the virtual tables stand
-  behind the exception table and the runtime is an older version.
+  behind the exception table (the build knows both places) and the runtime is an older version.
 - The ordinary code of cPlNN and cPlWepNNNN is the same in the cPl and the cEPl module. Only the inline functions differ: the first file has them.
 - In `ID` five or six files have no function, only literals and (guess) tables: `*_data`. Their border in .data is a guess (`name_from` = guess).
 - **Order of the relocations** (`tools/mkrel.py`, `lo_in_function`): the game's assembler worked section by section and file by file.

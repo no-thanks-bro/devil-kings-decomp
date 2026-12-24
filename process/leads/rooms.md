@@ -10,6 +10,8 @@
 - `RoomBase` is complete, all members in `include/RoomBase.h` have names. The base runs everything: a condition (`set_Chara_range`, `set_Hit_Obj_Event`, `set_Dead_or_Alive`, `Set_TimeEvent`) sets the room flag with the number of
   an event, `check_Event` starts it and `move_Event` calls `Event_Init` (screen black, data loaded) and `Event_End` (back in the battle). For a room only the tables and these two functions are new.
 - Conditions: `check_Generater`, `get_Root_Move_flag`, `isInternalSquare` (min x, max x, min z, max z), `checkSquareSE`. Switching on again: `revive_...`. Texts: `call_Msg`, `call_GateOpMsg`; panel: `setMissionPanel`, `set_PanelAfterMsg`; music: `change_StageBGM`, `fadeout_StageBGM`.
+- "The message is shown now or was already shown" (`isMsgPlay(no) || !isMsgStacked(no)`) is a macro in `r003`; as an inline function it does not match.
+- `EmCtrl.emDrawMax`: how many enemies are drawn; events lower it before a big scene. `cCockpit::setMultiGauge`: the gauge of a room's own count (r005). Its flags for "said once" and "message, then action" are the pattern for a room with a story.
 - `r00c` and `r00f` have every function; only their data waits for the headers. `r00f` is the same battle as `r012`: compare first when a room looks like another one.
 - `r00c` hides its gates without the variable `mdl`: `pScrSetWork->mdl[N]->Forced_Hide_On();`. When only the registers of a gate function differ, try the other form.
 - Steps of a room as member functions: `void (r00c::*panicMove)();`, set with `= &r00c::name`, called with `(this->*panicMove)()`; in the asm an unaligned 8-byte copy from `.rodata`.

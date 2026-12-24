@@ -2,6 +2,7 @@
 #define CCOCKPIT_H
 
 #include "CockpitParts_Event.h"
+#include "CockpitParts_Info.h"
 #include "types.h"
 
 /* What is drawn over the picture of the game: gauges, map, messages. */
@@ -14,6 +15,7 @@ public:
     int sendMsg(u16 no, u16 unitNo, u16 time);
     int isMsgStacked(u16 no);
     cCockpit_CinemaScope *get_CinemaScope() { return &cinemaScope; }
+    cCockpit_MultiGauge *get_MultiGauge() { return &multiGauge; }
     cCockpit_ItemTimer *get_ItemTimer() { return &itemTimer; }
     cCockpit_MissionPanel *get_MissionPanel() { return &missionPanel; }
     /* The message no is the one that is shown now. */
@@ -23,6 +25,8 @@ public:
             return 1;
         return 0;
     }
+    void setMultiGaugeMax(f32 max) { multiGauge.setMultiGaugeMax(max); }
+    void setMultiGauge(f32 value) { multiGauge.setMultiGauge(value); }
 
     u8 field_0x0000[0x8B8];
     u16 msgNo;                          /* 0x08B8 */
@@ -30,7 +34,9 @@ public:
     int msgPlay;                        /* 0x08BC */
     u8 field_0x08c0[0x6D80];
     cCockpit_CinemaScope cinemaScope;   /* 0x7640 */
-    u8 field_0x7dec[0x1814];
+    u8 field_0x7dec[0x694];
+    cCockpit_MultiGauge multiGauge;     /* 0x8480 */
+    u8 field_0x8b80[0xA80];
     cCockpit_ItemTimer itemTimer;       /* 0x9600 */
     u8 field_0x9601[0x88F];
     cCockpit_MissionPanel missionPanel; /* 0x9E90 */

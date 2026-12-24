@@ -227,7 +227,7 @@ extern SYSTEM_WORK Sys;
 /* Flags are counted from the highest bit of the first word. */
 inline void Flg_on(u32 *flag, u32 no) { flag[no >> 5] |= 0x80000000 >> (no & 31); }
 inline void Flg_off(u32 *flag, u32 no) { flag[no >> 5] &= ~(0x80000000 >> (no & 31)); }
-inline u32 Flg_ck(u32 *flag, u32 no) { return flag[no >> 5] & (0x80000000 >> (no & 31)); }
+inline int Flg_ck(u32 *flag, u32 no) { return (flag[no >> 5] & (0x80000000 >> (no & 31))) != 0; }
 
 /* 0, 0, 0, 1 */
 extern VEC unitVec;

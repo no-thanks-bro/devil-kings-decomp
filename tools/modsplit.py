@@ -228,7 +228,8 @@ class Unit:
         self.split = s = Split(module)
         self.m = m = s.m
         us = mb.units(module)
-        self.info = deadstrip.unit_info(m, unit, dict(us)[unit], dict(us).get('vtables', {}).get('.data', (0, 0)),
+        tables = dict(us).get('vtables', {})             # one section, .data or .gcc_except_table
+        self.info = deadstrip.unit_info(m, unit, dict(us)[unit], next(iter(tables.values()), (0, 0)),
                               mb.tail(module, unit), s.names, lambda a: (self.reloc(a) or (0, None))[1])
 
     def weak(self, addr):

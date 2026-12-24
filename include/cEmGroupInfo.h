@@ -66,6 +66,10 @@ public:
     void setNaviMapEffect(u8 unitNo, u8 effect);
     void unitDispSet(u32 unitNo, u32 on);
     void unitNaviMapDispSet(u32 unitNo, u32 on, u8 effect);
+    int getUnitPos_NaviMap(u32 unitNo, f32 *pos, u32 &side);
+    void groupRevival(u32 emId);
+    int setAtkTblNo(u32 emId, s8 tblNo);
+    int set_NotCallMsg(u32 emId, u8 on);
     void Event_RootStart_Unit(u32 unitNo, u32 rootNo, u8 kind, f32 range);
     void Event_RootCancel_Unit(u32 unitNo);
     void Unit_warp_Unit(u32 unitNo, f32 *pos);
