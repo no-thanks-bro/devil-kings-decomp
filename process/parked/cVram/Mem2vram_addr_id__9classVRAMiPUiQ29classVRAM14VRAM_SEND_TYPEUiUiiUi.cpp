@@ -1,6 +1,11 @@
-/* 90.58%, flow: ours 222 instructions, 223 in the game. `this` gets $s4, needs $s3, and `kind` the other way round; an `li $v0, 11` that
-   nothing reads stands around the block of `kind == 6`. Excluded: an empty test or an empty `case` for 11 (the compiler takes it away
-   without a trace), the first test as one `&&`, texNo unsigned, permute.py (1 minute). Next: a test for 11 whose body falls away late. */
+/* 99.10%, regs, 2 places: the 6 of `kind == VRAM_SYSTEM` gets $a1, needs $v0, because the third arm below uses it again.
+   The `li $v0, 11` that nothing reads is `if (kind == VRAM_EM)` with the same statement in both arms: they are merged after the registers are dealt
+   out. With only two arms (`if (kind == VRAM_EM) count++; else count++;`) all 223 instructions are the game's, but `this` gets $s4 and `kind` $s3, the
+   other way round (lreg.py --flags "-O2": kind 236.8, this 224.5): `this` needs one more use that disappears.
+   `addOn == sent` gives the game's `lw` of sent; with `addOn == 1` it is a constant (GUESS: something else keeps sent == 1 known there).
+   Excluded: the rest of the function in both arms (not merged), a third arm on type or map (its test stays), an assignment nobody reads
+   in the arm, an inline function or a reference for the counter, switch.
+   Next idea: another statement with `this` in both arms, or a pair of equal arms elsewhere in the function. */
 /* Loads the textures of a file, if they are not there yet. Returns the first entry in Vinfo. */
 u32 classVRAM::Mem2vram_addr_id(int fileNo, u32 *file, VRAM_SEND_TYPE type, u32 addr, u32 clutNo, int kind, u32 flag)
 {
@@ -65,8 +70,14 @@ u32 classVRAM::Mem2vram_addr_id(int fileNo, u32 *file, VRAM_SEND_TYPE type, u32 
             Vinfo[texNo].fileNo = -1;
             Vinfo[texNo].file = 0;
         }
-        count++;
-        if (addOn == 1) {
+        if (kind == VRAM_EM) {
+            count++;
+        } else if (kind == VRAM_SYSTEM) {
+            count++;
+        } else {
+            count++;
+        }
+        if (addOn == sent) {
             if (type == VRAM_SEND_2) {
                 VinfoSub[kind].texNo += Vinfo[texNo].num;
             } else {

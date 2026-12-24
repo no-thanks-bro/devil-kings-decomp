@@ -1,6 +1,6 @@
 # Memory, loading, movies (part F11)
 
-- Complete: `cMovie`, `cReplay`. Partial: `cMemory` (2 parked), `cVram` (2 parked).
+- Complete: `cMovie`, `cReplay`. Partial: `cMemory` (`initMemory` parked), `cVram` (2 parked).
 - Complete: `cADX`, `caplib`. Partial: `mc` (1 parked).
 - `mc` is a C file (`src/mc.c`, names without a signature). `include/mcapp.h` has what it uses of the menu in the module ID: `appWork`, `menu_cursor`; both are defined there. `MC_access_type` is `cMemoryCard`'s copy of `Game` +0x713C; the meaning of its value 5 is a guess.
 - `ALIGN(x, a)` is `((x) + ((a) - 1)) & ~((a) - 1)`: `& -(a)` gives another order.

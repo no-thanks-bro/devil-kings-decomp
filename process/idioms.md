@@ -24,6 +24,9 @@ Entries that this game proves go under "Devil Kings".
 - [regs/code] `1 << n` tested twice, load and `li 1` exchanged -> one `u32 bit` for the whole function and `flag & bit` (ss_w_prog_type06__13cPlayerSelect)
 - [regs] an unused variable makes registers or places on the stack right (table of `gcse`) -> calculate the window with `gcse.py` (size of the table, shift of the registers), then take the real getters that give it: `setMotion(getMotionPtr(), .., getSequencePtr(), ..)`
   +2 instructions, +4 registers (r1_Attack_ryuha2__5cPl08); a test of a flag through an inline that returns `(flag & x) != 0` +1 instruction each, `return flag & x;` none (setHomingData__5cPl07); `u8`/`u16`/`int` getter +1, +1 to 2; `motion.getX(half)` +0, +10.
+- [code] a constant is loaded (`li $v0, 11`) and nothing reads it -> an `if` on it with the same statement in both arms, `if (kind == 11) n++; else n++;`: merged after the registers are dealt out,
+  so the variables in it also count more uses (Mem2vram_addr_id: 90.6% to 99.1%). An empty arm leaves no trace.
+- [any] a parked draft that missed by a place or two -> compile it again after its headers changed: memorySizeOverCheck matched unchanged once `ftoa` was declared right.
 - [data] a complete file has its global variables at exchanged places in `.bss` though they are defined in the right order -> the order is that of the first `extern`: put the header into the game's order (`*_tick`, main.h).
 - [flow] two arms share only their last `sq`, `b` with the `lq` in its slot, while ours stores in both arms -> the statement behind the outer `if` stands at the end of both of its arms: the inner arms then end in front
   of code, where one equal instruction is enough to join them, in front of a jump it takes two (Oba_set_pos__4cOba)
