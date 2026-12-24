@@ -13,7 +13,7 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 | F6 | lane 2 | - | all headers from the names; the shared base classes and constants |
 | F7 | open | F6 | pilot: one `cPl` module with its `cEPl` sister |
 | F9 | lane 4 | - | the small system files of main |
-| F11 | lane 1 | - | `permute.py`; memory, memory card, files, movies, controller library |
+| F11 | lane 1 | - | controller library, sound streams, memory card |
 
 ### Part F6: headers and the shared base
 `tools/headers.py`: one header per unit from the names, the virtual tables and `classes.py`. Then by hand what everybody needs first: vector and
@@ -30,10 +30,9 @@ Read `process/leads/small_system.md`. First mend `chain` in `tools/cppforms.py` 
 `pad` (4,660 bytes), the eight functions of `libgs` that are not begun, `YsClip`, `trans` and `move` as soon as the headers they need are in `include/`; last a fresh
 look at the parked ones of `otw` and `libgs` (`process/parked/`). Delete from the leads file what is done.
 
-### Part F11: memory, memory card and loading
-First mend `tools/permute.py`: it fails on C files (KeyError 'cc1plus', seen with `src/emlRpcQueue.c`) and with comments inside a function
-("parse error before /", seen with `src/PhdMerge.cpp`); a check for both in `tools/selftest.py`. Then the units `cMemory`, `mc`, `caplib`, `cMovie`, `cReplay`, `cVram`, `cADX` (about
-35 KB), the smallest first. Our *Resident Evil 4* has a `mc.cpp` too; look whether it is near. Done: every file landed, functions that do not match parked.
+### Part F11: controller library, sound streams, memory card
+Read `process/leads/memory_and_files.md`. The units `caplib` (3,252 bytes), `cADX` (6,300), `mc` (15,048), in this order. Our *Resident Evil 4* has a `mc.cpp` too; look whether it
+is near. Done: every file landed, functions that do not match parked.
 
 ## Gate before the mass work
 
