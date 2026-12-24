@@ -1,7 +1,7 @@
 # State
 
-**Where we are: set up, nothing decompiled yet (0%). Next: phase 0 of `process/queue.md`,
-parts F1, F2, F3 and F4 in four lanes.** Nothing is running.
+**Where we are: phase 0 (the foundation) of `process/queue.md` runs; nothing decompiled yet (0%). Parts F1, F2,
+F3 and F4 are at work in lanes 1 to 4** (since 24 December 2026). Next: F5 and F6.
 
 ## What is known (measured during the set-up, 24 December 2026)
 

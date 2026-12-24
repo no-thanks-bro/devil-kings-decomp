@@ -10,10 +10,10 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 
 | part | state | after | what |
 | --- | --- | --- | --- |
-| F1 | open | - | the source files of main and of the modules |
-| F2 | open | - | the last questions about the compiler |
-| F3 | open | - | the 46 modules that are not rebuilt yet |
-| F4 | open | - | landing in the background; self-test; nearest names |
+| F1 | lane 1 | - | the source files of main and of the modules |
+| F2 | lane 2 | - | the last questions about the compiler |
+| F3 | lane 3 | - | the 46 modules that are not rebuilt yet |
+| F4 | lane 4 | - | landing in the background; self-test; nearest names |
 | F5 | open | F1, F2 | C++ in the build, inline functions behind the libraries; pilot of one unit |
 | F6 | open | F1 | all headers from the names; the shared base classes and constants |
 | F7 | open | F5, F6 | pilots: a class with virtual functions, one `cPl` module with its `cEPl` sister |
