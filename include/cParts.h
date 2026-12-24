@@ -4,10 +4,18 @@
 #include "vec.h"
 #include "global.h"
 
-/* A piece of cloth that hangs on a joint. */
+/* The end of a joint that hangs and swings, such as cloth or hair (cCloth.cpp). */
 struct PEN_CLOTH
 {
-    u8 field_0x00[0x90];
+    VEC dir;             /* 0x00: from the joint to its end, seen from the joint */
+    VEC axis;            /* 0x10: the same with the length 1 */
+    f32 nearLength[4];   /* 0x20: half the way to each of the neighbours */
+    VEC speed;           /* 0x30 */
+    VEC pos;             /* 0x40: the end in the world */
+    VEC oldPos;          /* 0x50 */
+    f32 length;          /* 0x60 */
+    u8 field_0x64[0x2C]; /* 0x64 */
+    /* size 0x90 */
 };
 
 /* A joint of a model: a tree of matrices. What is drawn stands twice, for the picture that is made now and for the one

@@ -9,6 +9,7 @@
 #include "AtariCtrl.h"
 #include "cMotion2.h"
 #include "Damage.h"
+#include "cCloth.h"
 #include "cYarare.h"
 #include "vec.h"
 
@@ -162,34 +163,6 @@ enum EM_TYPE
 };
 
 /* cEnemy::attrEff: ATK_CK_WORK::ATK_ATTR of the fire, ice... that is on it, ATK_ATTR_NONE = nothing */
-
-/* A piece of cloth in a file of cloth data; the pointers are offsets until it is loaded. */
-struct CLOTH_INFO
-{
-    enum CLOTH_FLAG
-    {
-        CLOTH_STOP = 0x80000000
-    };
-
-    u8 field_0x00[0x4];
-    u8 *field_0x04;
-    u8 field_0x08[0x10];
-    u8 *field_0x18;
-    u8 *field_0x1c;
-    u8 field_0x20[0x8];
-    u8 *field_0x28;
-    u8 field_0x2c[0x8];
-    u8 *field_0x34;
-    u8 field_0x38[0x24];
-    u32 flag; /* 0x5C: CLOTH_FLAG */
-};
-
-/* The file: the number of pieces, the pieces, their data. */
-struct CLOTH_FILE
-{
-    u32 num;
-    CLOTH_INFO info[1];
-};
 
 class cObjMove : public cObj
 {

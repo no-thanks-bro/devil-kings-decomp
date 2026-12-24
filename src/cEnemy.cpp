@@ -351,11 +351,11 @@ void cEnemy::loadClothData(u32 fileNo)
                 u32 base = 0;
                 for (u32 i = 0; i < clothNum; i++) {
                     base = (u32)file;
-                    info[i].field_0x04 += base;
-                    info[i].field_0x18 += base;
-                    info[i].field_0x1c += base;
-                    info[i].field_0x28 += base;
-                    info[i].field_0x34 += base;
+                    info[i].partsNo += base;
+                    info[i].parentNo += base;
+                    info[i].childNo += base;
+                    info[i].limitAng = (f32 *)((u32)info[i].limitAng + base);
+                    info[i].atari = (CLOTH_ATARI *)((u32)info[i].atari + base);
                 }
                 clothInfoTbl = info;
                 createClothPen();

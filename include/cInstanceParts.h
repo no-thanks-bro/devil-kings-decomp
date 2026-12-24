@@ -1,25 +1,28 @@
 #ifndef CINSTANCEPARTS_H
 #define CINSTANCEPARTS_H
 
-#include "types.h"
 #include "vec.h"
 
 struct G_MATS;
+class cObj;
 class cOriginParts;
 
+/* A piece of a model that is to be drawn: the piece as the file has it, and the model that wears it. */
 class cInstanceParts
 {
 public:
     cInstanceParts();
+    ~cInstanceParts() {}
     void Init();
     int GetClutNo();
-    void PrepareTrans(MTX *, G_MATS *);
+    void PrepareTrans(MTX *boneMat, G_MATS *mats);
 
-    void *field_0x00;         /* 0x000 */
-    cOriginParts *field_0x04; /* 0x004 */
-    /* size 0x8 or more */
+    cObj *obj;                 /* 0x0 */
+    cOriginParts *originParts; /* 0x4 */
+    /* size 0x8 */
 };
 
-extern u8 clutOffset[0x18]; /* 0x2ACC28 ? */
+/* Where a palette lies among 16: in the order in which the drawing hardware counts them. */
+extern s8 clutOffset[16];
 
 #endif

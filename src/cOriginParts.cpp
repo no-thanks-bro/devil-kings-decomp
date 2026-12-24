@@ -170,7 +170,7 @@ void cOriginParts::Init()
     mdb = NULL;
     stripNo = 0;
     env = NULL;
-    field_0x178 = 0;
+    managerNo = 0;
     primSize = 0;
     inDrawList[0] = 0;
     inDrawList[1] = 0;

@@ -21,5 +21,13 @@ extern QWORD Vu1_sc_vc_w2_type0[];
 extern QWORD Vu1_sc_vc_w2_type0_e[];
 extern QWORD Vu1_sc_vc_w2_type1[];
 extern QWORD Vu1_sc_vc_w2_type1_e[];
+extern QWORD Vu1_lateCTM_type0[];
+extern QWORD Vu1_lateCTM_type0_e[];
+extern QWORD Vu1_lateCTM_type1[];
+extern QWORD Vu1_lateCTM_type1_e[];
+extern QWORD Vu1_lateCTMW2_type0[];
+extern QWORD Vu1_lateCTMW2_type0_e[];
+extern QWORD Vu1_lateCTMW2_type1[];
+extern QWORD Vu1_lateCTMW2_type1_e[];
 
 #endif

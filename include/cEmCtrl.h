@@ -236,7 +236,7 @@ public:
     int ck_WepeUse(eEmId, eArmyId, eArmyId);
     f32 getFeverDamageRate();
     void emArrayPushBack(cObj *);
-    int emArrayBegin();
+    cObj **emArrayBegin();
     cEmCtrl *emArrayEnd();
     int emArraySize();
     void emArrayClear();
@@ -247,7 +247,7 @@ public:
     void emArrayMoveClear();
     void emArrayMoveErase(cEnemyHuman *);
     void efmArrayPushBack(cObj *);
-    int efmArrayBegin();
+    cObj **efmArrayBegin();
     cEmCtrl *efmArrayEnd();
     int efmArraySize();
     void efmArrayClear();

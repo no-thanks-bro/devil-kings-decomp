@@ -11,6 +11,9 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [regs] loops behind each other have their values in the same saved registers or stack slots, ours in others -> the variables (`num`, `numInst`, `parts`, `to`, `toCloth`) stand once at the
+  top of the function and all loops fill them (cPartsManager::PrepareTrans, PenClothSet; which ones: try all selections with `--variants`).
+- [flow] `sltu; bnez L; b M; move v0,zero; L: lw v0` for an element of a small list with its number -> an inline getter with `if (no >= num) return NULL; return list[no];`, not `? :` (cOriginParts::GetPartsTag).
 - [regs/code] a loop `li 3` .. `lwc1; swc1; bne -1` copies the four floats of a `VEC` -> a plain array assignment, `start = pos;`: this compiler allows it and copies element by element (moveY_jumpD_sub__7cEmBase)
 - [order/flow] a member such as `child` is loaded before everything else in front of a call, or one label behind a jump is aligned to 8 for no reason (`nop`) ->
   `getPartsPtr(0)` instead of `child`: its loop vanishes, but the mark of the loop stays (em_kage_del, em_base_seq_move, Main of cEmBase)

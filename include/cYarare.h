@@ -1,20 +1,20 @@
 #ifndef CYARARE_H
 #define CYARARE_H
 
-#include "types.h"
 #include "vec.h"
 
 class SET_YARARE;
 class cEnemy;
 
+/* A ball around a joint of a model where a blow can hit it. */
 class cYarare
 {
 public:
-    cYarare(u16, u16, f32, f32, f32, f32);
-    void setYarareToSetYarare(SET_YARARE &);
-    void setYarareToObj(cEnemy &);
-    void setYarareParam(u16, u16, f32, f32 *);
-    void setYarareParam(u16, u16, f32, f32, f32, f32);
+    cYarare(u16 partsNo, u16 kind, f32 radius, f32 x, f32 y, f32 z);
+    void setYarareToSetYarare(SET_YARARE &obj);
+    void setYarareToObj(cEnemy &obj);
+    void setYarareParam(u16 partsNo, u16 kind, f32 radius, f32 *pos);
+    void setYarareParam(u16 partsNo, u16 kind, f32 radius, f32 x, f32 y, f32 z);
     virtual ~cYarare() {}
 
     enum /* flag */
@@ -22,14 +22,14 @@ public:
         YARARE_USED = 1
     };
 
-    VEC pos;        /* 0x000: seen from its part */
-    u32 flag;       /* 0x010 */
-    u16 partsNo;    /* 0x014 */
-    u16 field_0x16; /* 0x016 ? */
-    f32 field_0x18; /* 0x018 */
-    f32 field_0x1c; /* 0x01C */
-    cYarare *next;  /* 0x020: list of its owner */
-    /* 0x024: virtual table */
+    VEC pos;        /* 0x00: seen from the joint */
+    u32 flag;       /* 0x10 */
+    u16 partsNo;    /* 0x14 */
+    u16 kind;       /* 0x16: GUESS */
+    f32 radius;     /* 0x18 */
+    f32 radiusSq;   /* 0x1C */
+    cYarare *next;  /* 0x20: list of its owner */
+    /* 0x24: virtual table */
     /* size 0x30 */
 };
 

@@ -1,0 +1,652 @@
+#include "cObj.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEmCtrl.h"
+#include "cCamera.h"
+#include "cEvent.h"
+#include "cEmBase.h"
+#include "cEmWep.h"
+#include "cFilter.h"
+#include "cWorldLight.h"
+#include "cInstanceParts.h"
+#include "cOriginParts.h"
+#include "cPl.h"
+#include "cPlWep.h"
+#include "cPartsMangager.h"
+#include "eeregs.h"
+#include "eekernel.h"
+#include "global.h"
+#include "hdd.h"
+#include "cObjLoad.h"
+#include "libc.h"
+#include "libdma.h"
+#include "libgraph.h"
+#include "libgs.h"
+#include "otw.h"
+#include "stdio.h"
+#include "vu1_prog.h"
+#include "include_asm.h"
+
+#define SOURCE_FILE "D:/muhon/prog/cPartsMangager.cpp"
+
+#define DMA_ADDR(addr) ((u64)((u32)(addr) & 0x0FFFFFFF) << 32)
+
+enum
+{
+    MATRIX_PACKET_SIZE = 217, /* in units of 16 bytes */
+    PRIM_OBJ_START0 = 0x13F9D, /* from m_pstPrimStart, for each of the two pictures */
+    PRIM_OBJ_START1 = 0x84C0,
+    PRIM_OBJ_MEMORY_MAX = 0xB1190,
+    DRAW_PRIORITY = 39,
+    FILTER_PRIORITY = 6,
+    BG_PRIORITY_OFFSET = -5
+};
+#define ALPHA_BLEND 0x800000002AUL /* the GS register ALPHA */
+
+cOriginParts gOriginParts[cPartsManager::ORIGIN_PARTS_MAX];
+cPartsManager gPartsManager;
+cOriginParts *pgOriginParts = gOriginParts;
+cPartsManager *grPartsManager = &gPartsManager;
+
+/* The names of the files, for the machines of the developers. */
+const char *partsFilePath[cPartsManager::PARTS_KIND_NUM][2] = {
+    { "/muhon/room/Em/Parts/tea/", "/muhon/room/Em/Parts/tea/" },
+    { "/muhon/room/Em/Parts/ude/", "/muhon/room/Em/Parts/ude/" },
+    { "/muhon/room/Em/Parts/kao/", "/muhon/room/Em/Parts/kao/" },
+    { "/muhon/room/Em/Parts/kat/", "/muhon/room/Em/Parts/kat/" },
+    { "/muhon/room/Em/Parts/kot/", "/muhon/room/Em/Parts/kot/" },
+    { "/muhon/room/Em/Parts/mae/", "/muhon/room/Em/Parts/mae/" },
+    { "/muhon/room/Em/Parts/sun/", "/muhon/room/Em/Parts/sun/" },
+    { "/muhon/room/Em/Parts/k01/", "/muhon/room/Em/Parts/k01/" },
+    { "/muhon/room/Em/Parts/k02/", "/muhon/room/Em/Parts/k02/" },
+    { "/muhon/room/Em/Parts/ata/", "/muhon/room/Em/Parts/ata/" },
+    { "/muhon/room/Em/Parts/mom/", "/muhon/room/Em/Parts/mom/" },
+    { "/muhon/room/Em/Parts/dou/", "/muhon/room/Em/Parts/dou/" },
+    { "/muhon/room/Em/Parts/other00/", "/muhon/room/Em/Parts/other00/" },
+    { "/muhon/room/Em/Parts/other01/", "/muhon/room/Em/Parts/other01/" },
+    { "/muhon/room/Em/Parts/other02/", "/muhon/room/Em/Parts/other02/" },
+    { "/muhon/room/Em/Parts/other03/", "/muhon/room/Em/Parts/other03/" },
+    { "/muhon/room/Em/Parts/other04/", "/muhon/room/Em/Parts/other04/" },
+    { "/muhon/room/Em/Parts/other05/", "/muhon/room/Em/Parts/other05/" },
+    { "/muhon/room/Em/Parts/other06/", "/muhon/room/Em/Parts/other06/" },
+    { "/muhon/room/Em/Parts/other07/", "/muhon/room/Em/Parts/other07/" },
+};
+const char *partsFileName[cPartsManager::PARTS_KIND_NUM] = {
+    "tea_",
+    "ude_",
+    "kao_",
+    "kat_",
+    "kot_",
+    "mae_",
+    "sun_",
+    "k01_",
+    "k02_",
+    "ata_",
+    "mom_",
+    "dou_",
+    "other00_",
+    "other01_",
+    "other02_",
+    "other03_",
+    "other04_",
+    "other05_",
+    "other06_",
+    "other07_",
+};
+const char *partsFileMdlExtension[] = { ".pmp" };
+const char *partsFileTexExtension[] = { ".t32" };
+/* The number of the first file of each kind on the disc. */
+int partsFileOfs[cPartsManager::PARTS_KIND_NUM] = {
+    3156, 3166, 3203, 3223, 3246, 3284, 3325, 3364, 3416, 3456, 3515, 3568,
+    3156, 3156, 3156, 3156, 3156, 3156, 3156, 3156
+};
+int partsTexOfs[cPartsManager::PARTS_KIND_NUM] = {
+    4080, 4180, 4280, 4380, 4480, 4580, 4680, 4780, 4880, 4980, 5080, 5180,
+    4080, 4080, 4080, 4080, 4080, 4080, 4080, 4080
+};
+/* By the number of joints of a piece: where in its packet of matrices the part behind the joints begins, and its size. */
+struct PARTS_MATRIX_SIZE
+{
+    int matOfs;
+    int matNum;
+};
+static PARTS_MATRIX_SIZE ctbl[40] = {
+    { 0x20, 0xA8 },
+    { 0x38, 0x93 },
+    { 0x48, 0x7E },
+    { 0x50, 0x69 },
+    { 0x50, 0x54 },
+    { 0x60, 0x54 },
+    { 0x54, 0x3F },
+    { 0x60, 0x3F },
+    { 0x6C, 0x3F },
+    { 0x78, 0x3F },
+    { 0x58, 0x2A },
+    { 0x60, 0x2A },
+    { 0x68, 0x2A },
+    { 0x70, 0x2A },
+    { 0x78, 0x2A },
+    { 0x80, 0x2A },
+    { 0x88, 0x2A },
+    { 0x90, 0x2A },
+    { 0x98, 0x2A },
+    { 0xA0, 0x2A },
+    { 0x54, 0x15 },
+    { 0x58, 0x15 },
+    { 0x5C, 0x15 },
+    { 0x60, 0x15 },
+    { 0x64, 0x15 },
+    { 0x68, 0x15 },
+    { 0x6C, 0x15 },
+    { 0x70, 0x15 },
+    { 0x74, 0x15 },
+    { 0x78, 0x15 },
+    { 0x7C, 0x15 },
+    { 0x80, 0x15 },
+    { 0x84, 0x15 },
+    { 0x88, 0x15 },
+    { 0x8C, 0x15 },
+    { 0x90, 0x15 },
+    { 0x94, 0x15 },
+    { 0x98, 0x15 },
+    { 0x9C, 0x15 },
+    { 0xA0, 0x15 },
+};
+/* By the number of joints: how many models fit into one packet. */
+static int numInstTbl[39] = {
+    8, 7, 6, 5, 4, 4, 3, 3, 3, 3,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+};
+u32 *pPartsMdlTbl[cPartsManager::PARTS_KIND_MAX][cPartsManager::PARTS_FILE_MAX];
+u32 *pPartsTexTbl[cPartsManager::PARTS_KIND_MAX][cPartsManager::PARTS_FILE_MAX];
+
+/* Makes the pieces of all models that are loaded. */
+void cPartsManager::RelateOriginPartsWithMdb()
+{
+    int no = 0;
+
+    for (int i = 0; i < cObjLoad::MDB_LIST_MAX; i++) {
+        u32 data = (u32)ObjLoad.mdbList[i];
+        if (data) {
+            cMdb mdb(data);
+            int num = mdb.getStripNum();
+            for (int j = 0; j < num; j++) {
+                if (mdb.getStripAddr(j)) {
+                    grPartsManager->SetOriginParts(no, &pgOriginParts[no]);
+                    pgOriginParts[no].SetData(j, (u32 *)data, NULL);
+                    if (mdb.IsCombinationModel() == 1) {
+                        pgOriginParts[no].partsKind = mdb.getPartsKindByStripNo(j);
+                        pgOriginParts[no].clutNo = mdb.getClutNo(mdb.getPartsKindByStripNo(j));
+                    }
+                    pgOriginParts[no].PrepareRefBoneNo();
+                    pgOriginParts[no].PrepareRefMesnNo();
+                    pgOriginParts[no].PrepareMdbInfo();
+                    no++;
+                }
+            }
+        }
+    }
+}
+
+void cPartsManager::LoadPartsDataDBM(cObj *obj, cMemory::HEAP_KIND heap, int type)
+{
+    cMdb mdb(obj->mdbData);
+
+    if (mdb.IsCombinationModel()) {
+        for (int i = 0; i < PARTS_KIND_NUM; i++) {
+            char name[256];
+            int no = mdb.getPartsNo(i);
+            if (no >= 0) {
+                sceSnprintf(name, sizeof(name), "%s%s%03d%s", partsFilePath[i][type], partsFileName[i], no, partsFileMdlExtension[0]);
+                if (pPartsMdlTbl[i][no] == NULL)
+                    pPartsMdlTbl[i][no] = (u32 *)FileReadAlloc(name, heap, NULL);
+            }
+        }
+    }
+}
+
+void cPartsManager::LoadPartsData(cObj *obj, cMemory::HEAP_KIND heap, int type)
+{
+    cMdb mdb(obj->mdbData);
+
+    if (mdb.IsCombinationModel()) {
+        for (int i = 0; i < PARTS_KIND_NUM; i++) {
+            int no = mdb.getPartsNo(i);
+            if (no >= 0 && pPartsMdlTbl[i][no] == NULL)
+                pPartsMdlTbl[i][no] = (u32 *)FileReadAlloc(partsFileOfs[i] + no, heap, NULL);
+        }
+    }
+}
+
+void cPartsManager::LoadPartsDataSingle(int kind, cObj *obj, cMemory::HEAP_KIND heap, int type)
+{
+    cMdb mdb(obj->mdbData);
+
+    if (mdb.IsCombinationModel()) {
+        int no = mdb.getPartsNo(kind);
+        if (no < 0)
+            return;
+        if (pPartsMdlTbl[kind][no] == NULL)
+            pPartsMdlTbl[kind][no] = (u32 *)FileReadAlloc(partsFileOfs[kind] + no, heap, NULL);
+    }
+}
+
+void cPartsManager::ReleasePartsData(cObj *obj, cMemory::HEAP_KIND heap)
+{
+    cMdb mdb(obj->mdbData);
+
+    if (mdb.IsCombinationModel()) {
+        for (int i = 0; i < PARTS_KIND_NUM; i++) {
+            int no = mdb.getPartsNo(i);
+            if (no >= 0 && pPartsMdlTbl[i][no]) {
+                Memory.freeHeap(pPartsMdlTbl[i][no], heap, 0, SOURCE_FILE, 585);
+                pPartsMdlTbl[i][no] = NULL;
+            }
+        }
+    }
+}
+
+void cPartsManager::LoadPartsData(u32 *mdbData, cMemory::HEAP_KIND heap, int type)
+{
+    cMdb mdb((u32)mdbData);
+
+    if (mdb.IsCombinationModel()) {
+        for (int i = 0; i < PARTS_KIND_NUM; i++) {
+            int no = mdb.getPartsNo(i);
+            if (no >= 0 && pPartsMdlTbl[i][no] == NULL)
+                pPartsMdlTbl[i][no] = (u32 *)FileReadAlloc(partsFileOfs[i] + no, heap, NULL);
+        }
+    }
+}
+
+void cPartsManager::LoadPartsDataSingle(int kind, u32 *mdbData, cMemory::HEAP_KIND heap, int type)
+{
+    cMdb mdb((u32)mdbData);
+
+    if (mdb.IsCombinationModel()) {
+        int no = mdb.getPartsNo(kind);
+        if (no < 0)
+            return;
+        if (pPartsMdlTbl[kind][no] == NULL)
+            pPartsMdlTbl[kind][no] = (u32 *)FileReadAlloc(partsFileOfs[kind] + no, heap, NULL);
+    }
+}
+
+void cPartsManager::ReleasePartsData(u32 *mdbData, cMemory::HEAP_KIND heap)
+{
+    cMdb mdb((u32)mdbData);
+
+    if (mdb.IsCombinationModel()) {
+        for (int i = 0; i < PARTS_KIND_MAX; i++) {
+            int no = mdb.getPartsNo(i);
+            if (no >= 0 && pPartsMdlTbl[i][no]) {
+                Memory.freeHeap(pPartsMdlTbl[i][no], heap, 0, SOURCE_FILE, 689);
+                pPartsMdlTbl[i][no] = NULL;
+            }
+        }
+    }
+}
+
+void cPartsManager::LoadPartsTextureDBM(u32 *mdbData, cMemory::HEAP_KIND heap, int type)
+{
+    cMdb mdb((u32)mdbData);
+
+    if (mdb.IsCombinationModel()) {
+        for (u32 i = 0; i < PARTS_KIND_NUM; i++) {
+            char name[256];
+            int no = mdb.getPartsNo(i);
+            if (no >= 0) {
+                sceSnprintf(name, sizeof(name), "%s%s%03d%s", partsFilePath[i][type], partsFileName[i], no, partsFileTexExtension[0]);
+                if (pPartsTexTbl[i][no] == NULL)
+                    pPartsTexTbl[i][no] = (u32 *)FileReadAlloc(name, heap, NULL);
+            }
+        }
+    }
+}
+
+/* The file that has the texture of a piece; texNo -1: none. */
+void cPartsManager::GetPartsTexNo(int kind, int no, int *texKind, int *texNo)
+{
+    if (kind >= PARTS_KIND_UNIQ) {
+        *texKind = 0;
+        *texNo = -1;
+        return;
+    }
+    PARTS_TEX_NO *list = (PARTS_TEX_NO *)((u8 *)texUniqList + texUniqList[kind]) + no;
+    *texKind = list->kind;
+    *texNo = list->texNo;
+}
+
+void cPartsManager::LoadPartsTexture(u32 *mdbData, cMemory::HEAP_KIND heap, int type)
+{
+    cMdb mdb((u32)mdbData);
+    int texKind = 0;
+    int texNo = 0;
+
+    if (mdb.IsCombinationModel()) {
+        for (int i = 0; i < PARTS_KIND_NUM; i++) {
+            int no = mdb.getPartsNo(i);
+            if (no >= 0) {
+                GetPartsTexNo(i, no, &texKind, &texNo);
+                if (texNo != -1) {
+                    if (texKind == i && texNo == no) {
+                        if (pPartsTexTbl[i][no] == NULL)
+                            pPartsTexTbl[i][no] = (u32 *)FileReadAlloc(partsTexOfs[i] + no, heap, NULL);
+                    } else {
+                        if (pPartsTexTbl[texKind][texNo] == NULL)
+                            pPartsTexTbl[texKind][texNo] = (u32 *)FileReadAlloc(partsTexOfs[texKind] + texNo, heap, NULL);
+                        pPartsTexTbl[i][no] = pPartsTexTbl[texKind][texNo];
+                    }
+                }
+            }
+        }
+    }
+}
+
+void cPartsManager::ReleasePartsTexure(u32 *mdbData, cMemory::HEAP_KIND heap)
+{
+    cMdb mdb((u32)mdbData);
+
+    if (mdb.IsCombinationModel()) {
+        for (int i = 0; i < PARTS_KIND_MAX; i++) {
+            int no = mdb.getPartsNo(i);
+            if (no >= 0 && pPartsTexTbl[i][no]) {
+                Memory.freeHeap(pPartsTexTbl[i][no], heap, 0, SOURCE_FILE, 968);
+                pPartsTexTbl[i][no] = NULL;
+            }
+        }
+    }
+}
+
+void cPartsManager::RoomInit()
+{
+    sentVramNo = -1;
+    if (Flg_ck(Sys.debugFlag, DBG_EM_PACK_OFF)) {
+        for (int i = 0; i < PARTS_KIND_MAX; i++) {
+            for (int j = 0; j < PARTS_FILE_MAX; j++)
+                pPartsTexTbl[i][j] = NULL;
+        }
+    }
+    realTimeSendFlag = NULL;
+    RelateOriginPartsWithMdb();
+}
+
+void cPartsManager::InitPRTSInfo()
+{
+    memset(prtsInfo, -1, sizeof(prtsInfo));
+    numPrtsInfo = 0;
+}
+
+void cPartsManager::SetPRTSInfo(int partsNo)
+{
+    int vramNo = originParts[partsNo]->vramNo;
+
+    if (numPrtsInfo != 0) {
+        for (int i = 0; i < numPrtsInfo; i++) {
+            if (prtsInfo[i].vramNo == vramNo && prtsInfo[i].partsNo != partsNo)
+                prtsInfo[i].vramNo = -1;
+        }
+        if (prtsInfo[numPrtsInfo].vramNo == -1 && prtsInfo[numPrtsInfo].partsNo == -1) {
+            prtsInfo[numPrtsInfo].partsNo = partsNo;
+            prtsInfo[numPrtsInfo].vramNo = vramNo;
+            numPrtsInfo++;
+        }
+    } else {
+        prtsInfo[0].partsNo = partsNo;
+        prtsInfo[0].vramNo = vramNo;
+        numPrtsInfo = 1;
+    }
+}
+
+int cPartsManager::GetVramNoFromPRTSInfo(int partsNo)
+{
+    int vramNo = -1;
+
+    for (int i = 0; i < numPrtsInfo; i++) {
+        if (prtsInfo[i].partsNo == partsNo) {
+            vramNo = prtsInfo[i].vramNo;
+            break;
+        }
+    }
+    return vramNo;
+}
+
+/* Of several pieces with the same texture only the last one sends it. */
+void cPartsManager::PrepareRealTimeSendFlag()
+{
+    realTimeSendFlag = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 1117) u8[numOriginParts];
+    memset(realTimeSendFlag, 0, numOriginParts);
+    for (int i = 0; i < numOriginParts; i++) {
+        if (originParts[i]->texEachPicture) {
+            for (int j = 0; j < i; j++) {
+                if (originParts[j]->vramNo == originParts[i]->vramNo && originParts[j]->texEachPicture)
+                    realTimeSendFlag[j] = 0;
+            }
+            realTimeSendFlag[i] = 1;
+        } else {
+            realTimeSendFlag[i] = 0;
+        }
+    }
+}
+
+void cPartsManager::LoadTextureUniqList()
+{
+    texUniqList = NULL;
+    texUniqList = (int *)FileReadAlloc(0x1592, cMemory::HEAP_DEFAULT, NULL);
+}
+
+void cPartsManager::Release()
+{
+    Reset();
+}
+
+static int sprMatCt = 0;
+static MTX proxyMat[200] __attribute__((aligned(64)));
+
+enum
+{
+    SPR_MAT_MAX = 250
+};
+
+void ResetSpramMat()
+{
+    sprMatCt = 1;
+}
+
+MTX *GetSpramMat()
+{
+    if (sprMatCt < SPR_MAT_MAX) {
+        sprMatCt++;
+        return (MTX *)(sprMatCt * sizeof(MTX) + SCRATCHPAD - 1);
+    }
+    sprMatCt++;
+    return &proxyMat[sprMatCt - 1 - SPR_MAT_MAX];
+}
+
+MTX *GetSpramMat(int no)
+{
+    if (no < SPR_MAT_MAX)
+        return &((MTX *)SCRATCHPAD)[no];
+    return &proxyMat[no - SPR_MAT_MAX];
+}
+
+/* Gives a model the pieces that were made from its file. */
+void cPartsManager::SetDrawData(cObj *obj)
+{
+    u32 data = obj->mdbData;
+    cMdb mdb(data);
+    u32 num = mdb.getStripNum();
+
+    obj->ClearOriginPartsArray();
+    for (int i = 0; i < numOriginParts; i++) {
+        for (u32 j = 0; j < num; j++) {
+            if ((u32)pgOriginParts[i].mdb == data && pgOriginParts[i].stripNo == (int)j) {
+                obj->SetOriginParts(&pgOriginParts[i]);
+                pgOriginParts[i].managerNo = i;
+            }
+        }
+    }
+}
+
+cPartsManager::cPartsManager()
+{
+}
+
+cPartsManager::~cPartsManager()
+{
+}
+
+void cPartsManager::Init()
+{
+    Reset();
+}
+
+void cPartsManager::Reset()
+{
+    for (int i = 0; i < ORIGIN_PARTS_MAX; i++) {
+        if (originParts[i]) {
+            originParts[i]->Init();
+            originParts[i] = NULL;
+        }
+        numDraw[i] = 0;
+        numDrawAlpha[i] = 0;
+    }
+    numOriginParts = 0;
+    numInstanceParts = 0;
+    if (realTimeSendFlag) {
+        Memory.set_heapKindCheckFlag(0);
+        delete[] realTimeSendFlag;
+        realTimeSendFlag = NULL;
+    }
+    for (int i = 0; i < ORIGIN_PARTS_MAX; i++)
+        pgOriginParts[i].Init();
+    if (Flg_ck(Sys.debugFlag, DBG_EM_PACK_OFF)) {
+        for (int i = 0; i < PARTS_KIND_MAX; i++) {
+            for (int j = 0; j < PARTS_FILE_MAX; j++) {
+                if (pPartsMdlTbl[i][j]) {
+                    Memory.freeHeap(pPartsMdlTbl[i][j], cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1485);
+                    pPartsMdlTbl[i][j] = NULL;
+                }
+            }
+        }
+    }
+    for (int i = 0; i < PARTS_KIND_MAX; i++) {
+        for (int j = 0; j < PARTS_FILE_MAX; j++)
+            pPartsTexTbl[i][j] = NULL;
+    }
+    if (texUniqList) {
+        Memory.freeHeap(texUniqList, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1511);
+        texUniqList = NULL;
+    }
+}
+
+void cPartsManager::SetOriginParts(int no, cOriginParts *parts)
+{
+    if (originParts[no] == NULL) {
+        numOriginParts++;
+        originParts[no] = parts;
+    }
+}
+
+/* The model obj wears the piece no in this picture. */
+void cPartsManager::AddInstanceParts(int no, cObj *obj, int alpha)
+{
+    if (alpha == 0) {
+        if (numDraw[no] == DRAW_MAX - 1)
+            return;
+        drawList[no][numDraw[no]] = &instanceParts[numInstanceParts];
+        numDraw[no]++;
+    } else {
+        if (numDrawAlpha[no] == DRAW_MAX - 1)
+            return;
+        drawListAlpha[no][numDrawAlpha[no]] = &instanceParts[numInstanceParts];
+        numDrawAlpha[no]++;
+    }
+    (instanceParts + numInstanceParts)->obj = obj;
+    (instanceParts + numInstanceParts)->originParts = originParts[no];
+    numInstanceParts++;
+}
+
+/* Two tags of tags lead to the matrices: first the part behind the joints, then the packet from its start. */
+void cPartsManager::SetGlobalMatrix2DMA(u8 refMeshNo, u8 numBone, QWORD *matrix, PARTS_TRANS_TAGS *tags)
+{
+    if (refMeshNo == cOriginParts::NO_REF_MESH)
+        return;
+
+    int matOfs = ctbl[numBone - 1].matOfs;
+    int matNum = ctbl[numBone - 1].matNum;
+    QWORD *mats = &matrix[matOfs] + 2;
+
+    tags->tag[0].d[0] = ((matNum + 1) | DMATAG_REF) | DMA_ADDR(mats);
+    tags->tag[0].w[2] = 0;
+    tags->tag[0].w[3] = 0;
+    mats->w[0] = 0;
+    mats->w[1] = 0;
+    mats->w[2] = VIF_SET_STCYCL(4, 4);
+    mats->w[3] = VIF_SET_UNPACK_V4_32(matOfs + 1, matNum);
+    tags->tag[1].d[0] = ((matOfs + 2) | DMATAG_REF) | DMA_ADDR(matrix);
+    tags->tag[1].w[2] = 0;
+    tags->tag[1].w[3] = 0;
+    matrix->w[0] = 0;
+    matrix->w[1] = 0;
+    matrix->w[2] = VIF_SET_STCYCL(4, 4);
+    matrix->w[3] = VIF_SET_UNPACK_V4_32(0, matOfs + 1);
+}
+
+/* Makes the packets of all models: which piece is drawn how often, and with which matrices. */
+INCLUDE_ASM(PrepareTrans__13cPartsManager);
+
+INCLUDE_ASM(SetOT__13cPartsManager);
+
+/* The models of a scene lie behind everything else, with their weapons. */
+void cPartsManager::PrepareBGEvent()
+{
+    for (u32 i = 0; i < Event.modelNum; i++) {
+        cEnemyHuman *em = Event.model[i].em;
+        if (em) {
+            if (Event.model[i].selfMove) {
+                cPl *pl = (cPl *)em;
+                pl->SetDrawPriorityOffset(BG_PRIORITY_OFFSET);
+                for (int j = 0; j < cPl::WEP_MAX; j++) {
+                    cPlWep *wep = pl->get_pPlWep()[j];
+                    if (wep)
+                        wep->SetDrawPriorityOffset(BG_PRIORITY_OFFSET);
+                }
+            } else {
+                cEmBase *owner = (cEmBase *)em;
+                owner->SetDrawPriorityOffset(BG_PRIORITY_OFFSET);
+                if (owner->wep00Ptr)
+                    owner->wep00Ptr->SetDrawPriorityOffset(BG_PRIORITY_OFFSET);
+                if (owner->wep01Ptr)
+                    owner->wep01Ptr->SetDrawPriorityOffset(BG_PRIORITY_OFFSET);
+            }
+        }
+    }
+}
+
+void cPartsManager::RetBGEvent()
+{
+    for (u32 i = 0; i < Event.modelNum; i++) {
+        cEnemyHuman *em = Event.model[i].em;
+        if (em) {
+            if (Event.model[i].selfMove) {
+                cPl *pl = (cPl *)em;
+                pl->SetDrawPriorityOffset(0);
+                for (int j = 0; j < cPl::WEP_MAX; j++) {
+                    cPlWep *wep = pl->get_pPlWep()[j];
+                    if (wep)
+                        wep->SetDrawPriorityOffset(0);
+                }
+            } else {
+                cEmBase *owner = (cEmBase *)em;
+                owner->SetDrawPriorityOffset(0);
+                if (owner->wep00Ptr)
+                    owner->wep00Ptr->SetDrawPriorityOffset(0);
+                if (owner->wep01Ptr)
+                    owner->wep01Ptr->SetDrawPriorityOffset(0);
+            }
+        }
+    }
+    filter_sys.field_0xb0 = 1;
+}

@@ -16,30 +16,15 @@ struct PARTS_TRANS_TAGS;
 class cObj;
 class cOriginParts;
 
+/* The matrices of a piece of a model, and registers of the drawing hardware, as they lie in the packet. */
 struct G_MATS
 {
-    VEC field_0x00; /* 0x000 ? */
-    VEC field_0x10;     /* 0x010 ? */
-    VEC field_0x20;     /* 0x020 ? */
-    VEC field_0x30;     /* 0x030 ? */
-    VEC field_0x40;     /* 0x040 ? */
-    VEC field_0x50;     /* 0x050 ? */
-    VEC field_0x60;     /* 0x060 ? */
-    VEC field_0x70;     /* 0x070 ? */
-    VEC field_0x80;     /* 0x080 ? */
-    VEC field_0x90;     /* 0x090 ? */
-    VEC field_0xa0;     /* 0x0A0 ? */
-    VEC field_0xb0;     /* 0x0B0 ? */
-    VEC field_0xc0;     /* 0x0C0 ? */
-    VEC field_0xd0;     /* 0x0D0 ? */
-    VEC field_0xe0;     /* 0x0E0 ? */
-    VEC field_0xf0;     /* 0x0F0 ? */
-    int field_0x100[2]; /* 0x100 ? */
-    int field_0x108;    /* 0x108 ? */
-    int field_0x10c;    /* 0x10C ? */
-    VEC field_0x110;    /* 0x110 */
-    QWORD field_0x120;  /* 0x120 */
-    /* size 0x130 or more */
+    MTX worldScreen; /* 0x000 */
+    MTX worldClip;   /* 0x040 */
+    MTX lightDir;    /* 0x080 */
+    MTX lightColor;  /* 0x0C0 */
+    QWORD reg[5];    /* 0x100: a tag, how to blend, what SetClutTag() writes */
+    /* size 0x150 */
 };
 
 /* The matrices of a model of the scenery, as the program of the vector unit reads them. */
@@ -213,6 +198,25 @@ public:
     void PrepareTransScrollBlockST(cObj *, G_MATS_SCROLL *, f32, f32);
     void Set2OTScrollBlock(PARTS_TRANS_TAGS *, int);
 
+    PARTS_TAGS *GetPartsTag(u32 no)
+    {
+        if (no >= numPartsTag)
+            return NULL;
+        return partsTag[no];
+    }
+    PARTS_TAGS *GetPartsTagAlpha(u32 no)
+    {
+        if (no >= numPartsTagAlpha)
+            return NULL;
+        return partsTagAlpha[no];
+    }
+    QWORD *GetPrim(int no)
+    {
+        QWORD *data = NULL;
+        if (no < 2)
+            data = prim[no];
+        return data;
+    }
     /* The place behind the size units that were just filled. */
     static QWORD *AddPrimObj(int size)
     {
@@ -270,7 +274,7 @@ public:
     u32 colorPtr;               /* 0x16C: 0 = one colour */
     int numStrip;               /* 0x170 */
     int numRefBone;             /* 0x174 */
-    int field_0x178;            /* 0x178 */
+    int managerNo;              /* 0x178: its place in cPartsManager::originParts */
     int drawSwitch;             /* 0x17C: GUESS: 1 = it is drawn */
     u8 refMeshNo;               /* 0x180: MDB_MESH_TBL::mesh, NO_REF_MESH */
     u8 inDrawList[2];           /* 0x181: for each of the two pictures */
