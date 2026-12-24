@@ -61,10 +61,10 @@ What a part leaves behind: the header of each of its classes complete, with real
 | P | players, each with his weapons cPlWepNN.. and cEPlNN, both modules identical; `process/leads/players.md`; all `decomp-wall`; next in line for every free lane |
 | P2 (lane 7) | cPl09, then its sister cPl15 (40,500; two agents if needed, one after the other) |
 | P3 (lane 2) | cPl01 (20,600) |
-| P4 (lane 5) | cPl07 (20,100) |
+| P4 (after D7 has the constructor) | cPl07, five parked: `r1_l2Attack` (2,912 bytes, 95.9%), `r1_Attack_ryuha0` (2,916, 96.3%), `r1_Attack_ryuha3` (1,888, 98.5%), `setHomingData` (920, 97.8%), `Initialize__10cPlWep0700` (384, 92.7%); then its data |
 | P5 (lane 10) | cPl04 (18,900) |
 | P6 (lane 9, after D5) | cPl08 (18,000) |
-| P7 | cPl02 (17,100) |
+| P7 (lane 5) | cPl02 (17,100) |
 | P8 | cPl11 (17,100) |
 | P9 | cPl03 (16,400) |
 | P10 | cPl13 (15,200) |
