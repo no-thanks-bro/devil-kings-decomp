@@ -1,6 +1,7 @@
-/* score_move__11cRoomResult, first draft, 86.39%: ours 982, original 992  [calls] -fptoui.
-   Next: the conversions of addExp + 0.1f: one call of fptoui is missing in ours. In case 2/2 the game ends the counting in three places that share one tail. `work[WORK_OMIKUJI]`: request before timer (1 is loaded first). */
-/* The treasures go, the sheet with the score comes and the experience is counted up. */
+/* score_move__11cRoomResult, 90.5%: 982 of 992 instructions; case 0 of the first switch is right.
+   Go through the rows from +0x524 on: targetBarW is stored in front of the reads of barW;
+   one call of fptoui is missing (conversion of addExp + 0.1f); in case 2/2 the counting ends in three places that share one tail. Rules seen in this file: the last store of a row
+   comes out first; `break` in the else and fall through to the next case; `moveSubStep++` where 0 is known gives a 1 of its own. */
 void cRoomResult::score_move()
 {
     VEC rgba;
@@ -41,10 +42,10 @@ void cRoomResult::score_move()
                 work[WORK_SCORE + 1].action = SS_FADE_OUT;
                 work[WORK_SCORE + 1].timer = 0;
                 work[WORK_SCORE + 1].alphaSpeed = 12.8f;
-                work[WORK_LEVEL_BACK].request = 1;
-                work[WORK_LEVEL_BACK].action = SS_FADE_OUT;
-                work[WORK_LEVEL_BACK].timer = 0;
-                work[WORK_LEVEL_BACK].alphaSpeed = 12.8f;
+                work[WORK_TRESURE_BACK].request = 1;
+                work[WORK_TRESURE_BACK].action = SS_FADE_OUT;
+                work[WORK_TRESURE_BACK].timer = 0;
+                work[WORK_TRESURE_BACK].alphaSpeed = 12.8f;
                 letterFade.action = 2;
                 letterFade.isOn = 1;
                 letterFade.alpha = 128.0f;
@@ -53,11 +54,13 @@ void cRoomResult::score_move()
                     work[WORK_WEAPON_ATTR + i].request = 1;
                     work[WORK_WEAPON_ATTR + i].action = SS_OFF;
                 }
-                work[WORK_OMIKUJI].timer = 5;
                 work[WORK_OMIKUJI].request = 1;
                 work[WORK_OMIKUJI].action = SS_OFF;
+                work[WORK_OMIKUJI].timer = 5;
+            } else {
+                break;
             }
-            break;
+            /* fall through */
         case 1:
             if (letterFade.action == 0) {
                 moveSubStep++;
@@ -99,10 +102,10 @@ void cRoomResult::score_move()
                 moveSubStep++;
                 timer = 30;
                 isMsg = 0;
-                letterFade.isOn = 1;
                 letterFade.action = 1;
                 letterFade.alpha = 0.0f;
                 letterFade.isAlpha = 0;
+                letterFade.isOn = 1;
                 for (i = 0; i < 7; i++) {
                     work[WORK_SCORE + i].request = 1;
                     work[WORK_SCORE + i].action = SS_FADE_IN;
@@ -110,12 +113,12 @@ void cRoomResult::score_move()
                     work[WORK_SCORE + i].alphaSpeed = 6.4f;
                     work[WORK_SCORE + i].alphaMax = 128.0f;
                 }
+                countLevel = Game.data.player[Game.selectPlayerNo].level;
                 work[WORK_226].request = 1;
                 work[WORK_226].action = SS_FADE_IN;
                 work[WORK_226].alpha = 0.0f;
                 work[WORK_226].alphaSpeed = 6.4f;
                 work[WORK_226].alphaMax = 128.0f;
-                countLevel = Game.data.player[Game.selectPlayerNo].level;
                 countExp = Game.data.player[Game.selectPlayerNo].exp;
                 barW = Setup1stExpBar(Game.data.player[Game.selectPlayerNo].exp, Game.data.player[Game.selectPlayerNo].level);
                 targetLevel = SearchTargetLevel();

@@ -571,6 +571,9 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [order] the address of the object (`addiu a0,TobiCtrl`) is made behind `x < num ? p : NULL`, ours in front -> the choice goes into a local first, not into the argument (r1_Attack_ryuha3__5cPl07).
 - [regs] a stack place for a spilled address has the number of the one behind it -> places go by the age of the variable: the older variable is reused (`wk = ssWk;` early and again in front of each loop), no second one (init__13cPlayerSelect).
 - [flow] a loop whose test for the end stands once at its top, ours has it doubled at the bottom -> `if (p->use == 1) { ... } else { break; }`, not `if (p->use != 1) break;` (init__13cPlayerSelect).
+- [code] ours has the constant 1 once, the game loads it again for the next store -> the first store is `step++` where the switch has just proved `step == 0` (exit__11cRoomResult).
+- [code] addresses and constants of an inner loop come out in front of the outer one, or a block of the loop stands behind it in the game -> that block is `if (x) { ...; return; }` and comes first, the rest follows without `else`;
+  what stands behind the last pass of an inner loop belongs into it: `while (1) { ...; j++; if (j >= 3) { ...; return; } }` (SetupTresureDetail__11cRoomResultUcUcUc).
 - [code] an address in the scratchpad (`0x70000010`) stands in a saved register for the calls of one block and is made anew in others, ours makes it anew at each call ->
   one pointer for the whole scratchpad, `VEC *vec = (VEC *)SCRATCHPAD;`, and `vec[1]` in place of a pointer for each place (fire_draw of cEffPar: 56 to 79%).
 - **`lhu v1; addiu v1; sh v1` right behind a call, ours in `$v0`** (`timer++;`, `timer += 2;`): the call returns a value that nobody reads; the function's return type in the header is wrong (`pl_AttackCk` is `int`).

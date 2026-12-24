@@ -43,7 +43,7 @@ public:
     {
         WORK_BACK = 2,           /* 4 */
         WORK_WEAPON = 6,         /* the picture of the chosen treasure */
-        WORK_LEVEL_BACK = 8,
+        WORK_TRESURE_BACK = 8,   /* goes away with the treasures */
         WORK_BUTTON = 9,
         WORK_BOX = 10,           /* 30 */
         WORK_BOX_WEAPON = 40,    /* 30: what was in them */
@@ -60,6 +60,7 @@ public:
         WORK_SCORE_TEXT = 117,   /* 38 */
         WORK_TOTAL_PLUS = 148,
         WORK_EQUIP = 155,        /* 3 */
+        WORK_LEVEL_BACK = 158,
         WORK_WINDOW = 159,       /* the window at the end */
         WORK_WINDOW_DARK = 160,
         WORK_WINDOW_TEXT = 161,
@@ -109,7 +110,7 @@ public:
     /* The experience for an item that he wore. */
     struct EQUIP_EXP
     {
-        s8 flag; /* 0x0: PL_EQUIP_WORK::priceFlag */
+        u8 flag; /* 0x0: PL_EQUIP_WORK::priceFlag */
         int exp; /* 0x4 */
     };
 
@@ -267,6 +268,7 @@ public:
     u32 rareBoxNum;                /* 0xF544 */
     u32 allBoxNum;                 /* 0xF548 */
     u8 tresureState[TRESURE_MAX];  /* 0xF54C: TRESURE_STATE */
+    u8 field_0xf56a[2];
     s16 openRest;                  /* 0xF56C: boxes that still have to open */
     s16 openNum;                   /* 0xF56E: boxes on the screen */
     u8 tresureLevel;               /* 0xF570: of the chosen treasure */

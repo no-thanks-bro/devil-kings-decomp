@@ -98,26 +98,21 @@ struct FIGURE_DATA
     int figures;
 };
 
-/* What can be in a box, for one of the chances. */
-struct TRESURE_WEAPON_DATA
+/* The columns of a row of TresureWEAPONData and TresureITEMData: what can be in a box, for one of the chances */
+enum
 {
-    u16 rate;       /* 0x0: up to this number of 0 to 0xFFFF */
-    u16 no;         /* 0x2 */
-    u16 levelMin;   /* 0x4 */
-    u16 levelMax;   /* 0x6 */
-    u16 isHighRare; /* 0x8: a level of 80 and more comes only half as often */
+    TRESURE_RATE = 0,      /* up to this number of 0 to 0xFFFF */
+    TRESURE_NO = 1,
+    TRESURE_LEVEL_MIN = 2,
+    TRESURE_LEVEL_MAX = 3,
+    TRESURE_IS_HIGH_RARE = 4 /* only of weapons: a level of 80 and more comes only half as often */
 };
-struct TRESURE_ITEM_DATA
+
+/* And of ValuableTresureITEMData */
+enum
 {
-    u16 rate;     /* 0x0 */
-    u16 no;       /* 0x2 */
-    u16 levelMin; /* 0x4 */
-    u16 levelMax; /* 0x6 */
-};
-struct VALUABLE_ITEM_DATA
-{
-    u16 no;     /* 0x0 */
-    u16 unlock; /* 0x2: see CheckITEMUnlock() */
+    VALUABLE_NO = 0,
+    VALUABLE_UNLOCK = 1 /* see CheckITEMUnlock() */
 };
 
 extern SSPolyData room_result_poly_data[];
@@ -133,9 +128,9 @@ extern u8 TresureType01Data[2][3][6];
 extern u8 TresureType02Data[2][7][6];
 extern u16 TresureType00Data[][2][3];
 extern u16 TresureDataTypeData[];
-extern TRESURE_WEAPON_DATA TresureWEAPONData[][6];
-extern TRESURE_ITEM_DATA TresureITEMData[][7];
-extern VALUABLE_ITEM_DATA ValuableTresureITEMData[][30];
+extern u16 TresureWEAPONData[][6][5];
+extern u16 TresureITEMData[][7][4];
+extern u16 ValuableTresureITEMData[][30][2];
 extern s16 TC_side_L_data[5];
 extern s16 TC_side_R_data[5];
 extern SSMoveData rr_type03_speed_data[];
@@ -201,7 +196,26 @@ int cRoomResult::execute()
 
 INCLUDE_ASM(init__11cRoomResult);
 
-INCLUDE_ASM(CheckTAKEDA__11cRoomResult);
+/* The countries of this lord fall in two parts: only the one where the winner has a country goes to him. */
+int cRoomResult::CheckTAKEDA()
+{
+    if (Game.data.player[Game.selectPlayerNo].lastLord[Game.mode] != LORD_TAKEDA || !Game.lordDies)
+        return 0;
+
+    int own = Game.data.player[Game.selectPlayerNo].general[Game.selectPlayerNo].countryFlag;
+    int takeda = Game.data.player[Game.selectPlayerNo].general[LORD_TAKEDA].countryFlag;
+
+    if (own & COUNTRY_PART_1) {
+        restCountry = takeda & COUNTRY_PART_2;
+        takenCountry = takeda & COUNTRY_PART_1;
+        return 1;
+    } else if (own & COUNTRY_PART_2) {
+        restCountry = takeda & COUNTRY_PART_1;
+        takenCountry = takeda & COUNTRY_PART_2;
+        return 1;
+    }
+    return 0;
+}
 
 void cRoomResult::main()
 {
@@ -243,7 +257,24 @@ void cRoomResult::LetterAlphaTransaction()
     }
 }
 
-INCLUDE_ASM(Correct_TotalScorePos__11cRoomResult);
+/* The words around the sum make room for its figures. */
+void cRoomResult::Correct_TotalScorePos()
+{
+    s16 figures = 0;
+    u32 value = addExp;
+    f32 w;
+
+    for (s16 i = 0; i < 9; i++) {
+        if (value >= FigureSearchData[i].value) {
+            figures = FigureSearchData[i].figures;
+            break;
+        }
+    }
+    w = figures * (24.0f * 0.6f);
+    work[WORK_TOTAL_PLUS].pos.x -= w;
+    work[WORK_TOTAL].speed.x = -w;
+    work[WORK_TOTAL + 1].speed.x = -(w + 10.0f);
+}
 
 int cRoomResult::SearchTargetLevel()
 {
@@ -288,11 +319,177 @@ void cRoomResult::Setup_Cursor_Pos(u8 no, f32 x, f32 y)
     ss_w_set_XYWH(wk, xywh);
 }
 
-INCLUDE_ASM(exit__11cRoomResult);
+/* What the new level brings, then the end. */
+void cRoomResult::exit()
+{
+    s16 i;
+    s16 j;
+    s16 num;
 
-INCLUDE_ASM(CheckMissionAccomplishment__11cRoomResult);
+    commonMove();
+    switch (moveStep) {
+    case 0:
+        if (pad.trg & SCE_PADRdown) {
+            CheckWeaponLV();
+            if (Game.levelData[Game.selectPlayerNo][oldLevel].param.life
+                < Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].param.life)
+                levelMsg[0][0] = MSG_LIFE_UP;
+            if (Game.levelData[Game.selectPlayerNo][oldLevel].comboStockMax
+                < Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].comboStockMax)
+                levelMsg[1][0] = MSG_COMBO_UP;
+            if (Game.levelData[Game.selectPlayerNo][oldLevel].field_0x10
+                < Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].field_0x10) {
+                j = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].field_0x10
+                    - Game.levelData[Game.selectPlayerNo][oldLevel].field_0x10;
+                for (i = 0; i < j; i++) {
+                    u16 no = Game.levelData[Game.selectPlayerNo][oldLevel].field_0x10 + i;
 
-INCLUDE_ASM(CheckExtraStage__11cRoomResultUs);
+                    levelMsg[2][i] = WS_type07_TechUVConvertData[Game.selectPlayerNo][no] + (Game.selectPlayerNo * 8 + MSG_SKILL);
+                }
+            }
+            work[WORK_WINDOW].request = 1;
+            work[WORK_WINDOW].action = SS_ON;
+            work[WORK_WINDOW].timer = 0;
+            work[WORK_WINDOW_TEXT].request = 1;
+            work[WORK_WINDOW_TEXT].action = SS_ON;
+            work[WORK_WINDOW_TEXT].timer = 0;
+            work[WORK_WINDOW_HELP].request = 1;
+            work[WORK_WINDOW_HELP].action = SS_ON;
+            work[WORK_WINDOW_HELP].timer = 0;
+            work[WORK_WINDOW_HELP].dataNo = MSG_WINDOW_HELP;
+            work[WORK_WINDOW_DARK].request = 1;
+            work[WORK_WINDOW_DARK].action = SS_FADE_IN;
+            work[WORK_WINDOW_DARK].timer = 0;
+            work[WORK_WINDOW_DARK].alpha = 0.0f;
+            work[WORK_WINDOW_DARK].alphaSpeed = 12.8f;
+            work[WORK_WINDOW_DARK].alphaMax = 64.0f;
+            work[WORK_BUTTON].request = 1;
+            work[WORK_BUTTON].action = SS_FADE_IN;
+            work[WORK_BUTTON].timer = 0;
+            for (i = 0; i < 5; i++) {
+                work[WORK_STAGE + i].request = 1;
+                work[WORK_STAGE + i].action = SS_OFF;
+            }
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_WINDOW, 0);
+            Game.expBarW = work[WORK_EXP_BAR].w;
+            if (levelMsg[0][0] == MSG_NONE && levelMsg[1][0] == MSG_NONE && levelMsg[2][0] == MSG_NONE) {
+                moveStep = 2;
+                work[WORK_WINDOW_TEXT].dataNo = MSG_SAVE;
+                break;
+            }
+            moveStep = 1;
+            moveSubStep = 0;
+        } else {
+            break;
+        }
+        /* fall through */
+    case 1:
+        switch (moveSubStep) {
+        case 0:
+            moveSubStep++;
+            for (i = 0, num = 0; i < LEVEL_MSG_KIND_MAX; i++) {
+                for (j = 0; j < PL_WEAPON_MAX; j++) {
+                    if (levelMsg[i][j] != MSG_NONE) {
+                        levelMsgList[num] = levelMsg[i][j];
+                        num++;
+                    }
+                }
+            }
+            levelMsgNo = 0;
+            work[WORK_WINDOW_TEXT].dataNo = levelMsgList[0];
+            break;
+        case 1:
+            if (pad.trg & SCE_PADRdown) {
+                levelMsgNo++;
+                if (levelMsgList[levelMsgNo] == MSG_NONE) {
+                    moveSubStep = 0;
+                    moveStep++;
+                    work[WORK_WINDOW_TEXT].dataNo = MSG_SAVE;
+                    SndSE.seReq2D(Game.get_core0BankNo(), SE_NEXT, 0);
+                } else {
+                    work[WORK_WINDOW_TEXT].dataNo = levelMsgList[levelMsgNo];
+                    SndSE.seReq2D(Game.get_core0BankNo(), SE_PAGE, 0);
+                }
+            }
+            break;
+        }
+        break;
+    case 2:
+        if (pad.trg & SCE_PADRdown) {
+            moveSubStep = 0;
+            moveStep = 3;
+            timer = 20;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_NEXT, 0);
+            Adx.changeStream(cADX::PURPOSE_EVENT, STREAM_VOICE, 0, 0, 0, 100, 100.0f, 0.0f);
+        }
+        break;
+    default:
+        switch (moveSubStep) {
+        case 0:
+            if (--timer < 0) {
+                step = STEP_RELEASE;
+                exitStep = 0;
+                if (Game.gameMode == cGame::GAME_MODE_FREE) {
+                    exitStep = 0;
+                    Game.set_routine_1_next(cGame::R1_MEMORY_CARD);
+                    Game.memoryCardMode = 0;
+                } else if (CheckMissionAccomplishment() == 1) {
+                    Game.set_routine_1_next(cGame::R1_MISSION_ACCOMPLISHMENT);
+                } else {
+                    step = STEP_RELEASE;
+                    exitStep = 0;
+                    Game.set_routine_1_next(cGame::R1_MEMORY_CARD);
+                    Game.memoryCardMode = 0;
+                }
+            }
+            break;
+        }
+        break;
+    }
+    move_ss_work();
+}
+
+/* 1 = all countries are his and no battle comes on top. */
+int cRoomResult::CheckMissionAccomplishment()
+{
+    int bit = 1;
+    s16 num = 0;
+
+    for (s16 i = 0; i < COUNTRY_MAX; i++) {
+        if (Game.data.player[Game.selectPlayerNo].general[Game.selectPlayerNo].countryFlag & bit)
+            num++;
+        bit <<= 1;
+    }
+    if (num >= COUNTRY_MAX) {
+        if (CheckExtraStage(Game.selectPlayerNo))
+            return 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Some characters have to beat one more lord when all is won. */
+int cRoomResult::CheckExtraStage(u16)
+{
+    if (extraLord != LORD_NONE)
+        return 0;
+    if (Game.data.player[Game.selectPlayerNo].progressNo != 4 && Game.data.player[Game.selectPlayerNo].progressNo != 5 &&
+        Game.data.player[Game.selectPlayerNo].progressNo != 9)
+        return 0;
+    switch (Game.selectPlayerNo) {
+    case 10:
+        Game.data.player[Game.selectPlayerNo].extraLord = 8;
+        Game.data.player[Game.selectPlayerNo].general[3].countryFlag = EXTRA_COUNTRY;
+        return 1;
+    case 3:
+    case 4:
+    case 7:
+        Game.data.player[Game.selectPlayerNo].extraLord = 10;
+        Game.data.player[Game.selectPlayerNo].general[10].countryFlag = EXTRA_COUNTRY;
+        return 1;
+    }
+    return 0;
+}
 
 void cRoomResult::release()
 {
@@ -851,7 +1048,92 @@ void cRoomResult::FadeOut_Alpha(SSWk *wk, f32 alpha)
     poly4FT[wk->polyNo]->SetRgba(rgba);
 }
 
-INCLUDE_ASM(ss_w_prog_type02__11cRoomResultP4SSWk);
+/* A picture that gets bright and dark again and again. */
+void cRoomResult::ss_w_prog_type02(SSWk *wk)
+{
+    if (wk->request == 1) {
+        if (wk->action == SS_OFF)
+            wk->step = 1;
+    }
+    switch (wk->step) {
+    case 0:
+        if (wk->request && wk->action != SS_OFF) {
+            if (--wk->timer <= 0) {
+                wk->step++;
+                if (wk->action != SS_FADE_IN)
+                    FadeOut_Alpha(wk, 128.0f);
+            }
+        }
+        break;
+    case 1:
+        switch (wk->action) {
+        case SS_FADE_OUT:
+            wk->step = 2;
+            wk->action = SS_OFF;
+            wk->timer = 0;
+            wk->alpha = 127.0f;
+            wk->alphaSpeed = 1.5875f;
+            wk->alphaMax = 31.75f;
+            FadeOut_Alpha(wk, 127.0f);
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            break;
+        case SS_FADE_IN:
+            wk->step = 3;
+            wk->disp = 1;
+            wk->action = SS_ON;
+            wk->timer = 0;
+            wk->alpha = 31.75f;
+            wk->alphaSpeed = 1.5875f;
+            wk->alphaMax = 127.0f;
+            FadeOut_Alpha(wk, 128.0f);
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            break;
+        case SS_ON:
+            if (wk->disp == 0) {
+                wk->disp = 1;
+                FadeOut_Alpha(wk, 128.0f);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            }
+            break;
+        case SS_OFF:
+            if (wk->disp == 1) {
+                wk->disp = 0;
+                wk->action = SS_OFF;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+            }
+            break;
+        }
+        break;
+    case 2:
+        if (--wk->timer <= 0) {
+            wk->timer = 1;
+            wk->alpha -= wk->alphaSpeed;
+            if (wk->alpha <= wk->alphaMax) {
+                wk->step = 3;
+                wk->alpha = wk->alphaMax;
+                FadeOut_Alpha(wk, wk->alpha);
+                wk->alphaMax = 127.0f;
+            } else {
+                FadeOut_Alpha(wk, wk->alpha);
+            }
+        }
+        break;
+    case 3:
+        if (--wk->timer <= 0) {
+            wk->timer = 1;
+            wk->alpha += wk->alphaSpeed;
+            if (wk->alpha >= wk->alphaMax) {
+                wk->step = 2;
+                wk->alpha = wk->alphaMax;
+                FadeOut_Alpha(wk, wk->alpha);
+                wk->alphaMax = 31.75f;
+            } else {
+                FadeOut_Alpha(wk, wk->alpha);
+            }
+        }
+        break;
+    }
+}
 
 /* A picture that moves to its place. */
 void cRoomResult::ss_w_prog_type03(SSWk *wk)
@@ -894,7 +1176,107 @@ void cRoomResult::ss_w_prog_type03(SSWk *wk)
     }
 }
 
-INCLUDE_ASM(ss_w_prog_type04__11cRoomResultP4SSWk);
+/* A box; when it opens, what is in it takes its place. */
+void cRoomResult::ss_w_prog_type04(SSWk *wk)
+{
+    VEC uv;
+    f32 w, h;
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_ON) {
+            if (pad.on & (SCE_PADstart | SCE_PADRdown))
+                wk->timer = 0;
+            if (--wk->timer < 0) {
+                wk->step++;
+                wk->subStep = 0;
+                openRest--;
+                ss_w_get_UV(wk, uv);
+                h = uv[3] - uv[1];
+                w = uv[2] - uv[0];
+                uv[0] = tresure[wk->kind].isRare * w;
+                uv[1] = h;
+                uv[2] = uv[0] + w;
+                uv[3] = uv[1] + h;
+                ss_w_set_UV(wk, uv);
+                poly4FT[wk->polyNo]->SetVramInfo(4);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+                FadeOut_Alpha(wk, 128.0f);
+            }
+        }
+        break;
+    case 1:
+        switch (wk->action) {
+        case SS_FADE_OUT:
+            wk->step = 2;
+            wk->alpha = 128.0f;
+            break;
+        case SS_ON:
+            if (wk->disp == 0) {
+                wk->disp = 1;
+                FadeOut_Alpha(wk, 128.0f);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            }
+            break;
+        case SS_OFF:
+        case SS_RELEASE:
+            if (wk->disp == 1) {
+                if (wk->subStep == 0 && (pad.trg & (SCE_PADstart | SCE_PADRdown))) {
+                    wk->subStep = 1;
+                    wk->timer /= 2;
+                }
+                if (--wk->timer < 0) {
+                    openRest--;
+                    SetupEffect(wk, EFFECT_BOX_OPEN, 2, 0);
+                    if (wk->kind % TRESURE_LINE == 0)
+                        SndSE.seReq2D(Game.get_core0BankNo(), SE_BOX_OPEN, 0);
+                    switch (tresure[wk->kind].kind) {
+                    case TRESURE_ITEM:
+                        work[WORK_BOX_ITEM + wk->kind].request = 1;
+                        work[WORK_BOX_ITEM + wk->kind].arg = tresure[wk->kind].no;
+                        work[WORK_BOX_ITEM + wk->kind].action = SS_ITEM_SET;
+                        work[WORK_BOX_ITEM + wk->kind].timer = 0;
+                        if (tresureState[wk->kind] == TRESURE_LOWER || tresureState[wk->kind] == TRESURE_SAME)
+                            SetupDark(&work[WORK_BOX_ITEM + wk->kind], 0.5f);
+                        break;
+                    case TRESURE_WEAPON:
+                        work[WORK_BOX_WEAPON + wk->kind].request = 1;
+                        work[WORK_BOX_WEAPON + wk->kind].arg = tresure[wk->kind].no;
+                        work[WORK_BOX_WEAPON + wk->kind].action = SS_WEAPON_SET;
+                        work[WORK_BOX_WEAPON + wk->kind].timer = 0;
+                        if (tresureState[wk->kind] == TRESURE_LOWER || tresureState[wk->kind] == TRESURE_SAME)
+                            SetupDark(&work[WORK_BOX_WEAPON + wk->kind], 0.5f);
+                        break;
+                    case TRESURE_EXP:
+                        work[WORK_BOX_ITEM + wk->kind].request = 1;
+                        work[WORK_BOX_ITEM + wk->kind].arg = tresure[wk->kind].no;
+                        work[WORK_BOX_ITEM + wk->kind].action = SS_ITEM_SET;
+                        work[WORK_BOX_ITEM + wk->kind].timer = 0;
+                        break;
+                    }
+                    wk->use = 0;
+                    ss_w_Release(wk->polyKind, wk->polyNo);
+                    wk->disp = 0;
+                    ss_w_DrawOff(wk->polyKind, wk->polyNo);
+                }
+            }
+            break;
+        }
+        break;
+    case 2:
+        if (--wk->timer <= 0) {
+            FadeOut_Alpha(wk, wk->alpha);
+            wk->timer = 1;
+            wk->alpha -= wk->alphaSpeed;
+            if (wk->alpha <= 0.0f) {
+                wk->step = 0;
+                wk->disp = 0;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+            }
+        }
+        break;
+    }
+}
 
 /* A picture that gets small and large and shakes. */
 void cRoomResult::ss_w_prog_type05(SSWk *wk)
@@ -1079,7 +1461,108 @@ void cRoomResult::ss_w_prog_type07(SSWk *wk)
     }
 }
 
-INCLUDE_ASM(ss_w_prog_type08__11cRoomResultP4SSWk);
+/* The mark on a treasure: it is new or has a higher level. It moves, one picture after the other. */
+void cRoomResult::ss_w_prog_type08(SSWk *wk)
+{
+    VEC uv;
+    f32 w, h;
+    u8 u, v;
+    SSUVData *data;
+
+    if (wk->action == SS_RELEASE) {
+        wk->use = 0;
+        ss_w_Release(wk->polyKind, wk->polyNo);
+        wk->disp = 0;
+        ss_w_DrawOff(wk->polyKind, wk->polyNo);
+        return;
+    }
+    switch (wk->step) {
+    case 0:
+        wk->step = 1;
+        wk->subStep = 0;
+        /* fall through */
+    case 1:
+        if (wk->action == SS_OFF)
+            return;
+        if (wk->subStep == 0 && (pad.trg & (SCE_PADstart | SCE_PADRdown))) {
+            wk->subStep = 1;
+            wk->timer /= 2;
+        }
+        if (--wk->timer <= 0) {
+            wk->step++;
+            wk->disp = 1;
+            wk->request = 0;
+            wk->uvNo = 0;
+            wk->timer = 0;
+            switch (wk->kind) {
+            case 0:
+                SetupEffect(wk, EFFECT_LEVEL_UP, 14, 2);
+                break;
+            case 1:
+                SetupEffect(wk, EFFECT_NEW, 14, 1);
+                break;
+            case 2:
+                break;
+            }
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        }
+        return;
+    case 2:
+        if (wk->request) {
+            switch (wk->action) {
+            case SS_FADE_OUT:
+                wk->step = 3;
+                wk->action = SS_OFF;
+                wk->alpha = 128.0f;
+                wk->alphaSpeed = 6.4f;
+                FadeOut_Alpha(wk, wk->alpha);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+                break;
+            case SS_RELEASE:
+                wk->use = 0;
+                ss_w_Release(wk->polyKind, wk->polyNo);
+                wk->disp = 0;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+                break;
+            }
+        }
+        break;
+    case 3:
+        FadeOut_Alpha(wk, wk->alpha);
+        wk->alpha -= wk->alphaSpeed;
+        if (wk->alpha <= 0.0f) {
+            wk->step = 0;
+            wk->use = 0;
+            ss_w_Release(wk->polyKind, wk->polyNo);
+            wk->disp = 0;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
+        }
+        break;
+    }
+    if (--wk->timer <= 0) {
+        data = &rr_uv_anime_data[wk->kind][wk->uvNo];
+        if (++wk->uvNo > RR_UVanimeMaxData[wk->kind])
+            wk->uvNo = 0;
+        wk->timer = rr_uv_anime_data[wk->kind][wk->uvNo].timer;
+        ss_w_get_UV(wk, uv);
+        h = uv[3] - uv[1];
+        w = uv[2] - uv[0];
+        switch (wk->kind) {
+        case 0:
+        case 1:
+        case 2:
+            u = data->u;
+            v = data->v;
+            break;
+        }
+        uv[0] = u * w;
+        uv[1] = v * h;
+        uv[2] = uv[0] + w;
+        uv[3] = uv[1] + h;
+        ss_w_set_UV(wk, uv);
+        ss_w_update(wk->polyKind, wk->polyNo);
+    }
+}
 
 /* The picture of an item that was found. */
 void cRoomResult::ss_w_prog_type09(SSWk *wk)
@@ -1235,7 +1718,144 @@ void cRoomResult::ss_w_prog_type50(SSWk *wk)
     }
 }
 
-INCLUDE_ASM(ss_w_prog_type51__11cRoomResultP4SSWk);
+/* A number: 0 to 4 and 24 = level of the treasure, 5 to 17 = the parts of the score, 18 to 22 = the sum, 23 = level of the character. */
+void cRoomResult::ss_w_prog_type51(SSWk *wk)
+{
+    VEC rgba;
+    int value;
+    f32 addX = 0.0f;
+    SSNumberData *data = &rr_numerical_pos_data[wk->kind];
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->disp = 1;
+        switch (wk->kind) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+            break;
+        case 19:
+        case 21:
+            wk->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, 2, NULL, NUM_TEX_10);
+            break;
+        default:
+            wk->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
+            break;
+        }
+        /* fall through */
+    case 1:
+        if (wk->request) {
+            switch (wk->action) {
+            case SS_OFF:
+                wk->step = 0;
+                wk->disp = 0;
+                wk->number.drawOff();
+                return;
+            case SS_RELEASE:
+                wk->use = 0;
+                wk->disp = 0;
+                wk->number.drawOff();
+                wk->number.release();
+                return;
+            }
+        }
+        switch (wk->kind) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            value = tresureLevel;
+            rgba = rr_letter_color_data[data->color];
+            if (letterFade.isOn)
+                rgba[3] = letterFade.alpha;
+            msgManager.drawInt(value, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba,
+                               data->isRight, data->digits, data->center);
+            return;
+        case 4:
+            value = tresureLevel;
+            rgba = rr_letter_color_data[data->color];
+            if (letterFade.isOn)
+                rgba[3] = letterFade.alpha;
+            msgManager.drawInt(value, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba,
+                               data->isRight, data->digits, data->center);
+            return;
+        case 5:
+        case 7:
+            value = KONum;
+            break;
+        case 9:
+            value = friendNum;
+            break;
+        case 12:
+            value = expSmallNum;
+            break;
+        case 13:
+            value = expLargeNum;
+            break;
+        case 6:
+            value = KOExp;
+            break;
+        case 8:
+            value = eventExp;
+            break;
+        case 10:
+            value = friendExp;
+            break;
+        case 11:
+            value = specialExp;
+            break;
+        case 14:
+            value = tresureExp;
+            break;
+        case 15:
+        case 16:
+        case 17:
+            value = equipExp[wk->dataNo].exp;
+            break;
+        case 18:
+        case 20:
+            addX = wk->speed.x;
+            value = score;
+            break;
+        case 22:
+            openRest = 1;
+            value = countAddExp + 0.1f;
+            addX = wk->speed.x;
+            break;
+        case 21:
+            addX = wk->speed.x;
+            /* fall through */
+        case 19:
+            rgba = rr_letter_color_data[data->color];
+            if (letterFade.isOn)
+                rgba[3] = letterFade.alpha;
+            wk->number.drawFloat(scoreRate + 0.01f, data->x + addX + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX,
+                                 data->scaleY, rgba, 1, data->pri, data->center, 0x20, 0);
+            return;
+        case 23:
+            value = countLevel + 1;
+            break;
+        case 24:
+            value = tresureLevel;
+            break;
+        default:
+            return;
+        }
+        rgba = rr_letter_color_data[data->color];
+        if (letterFade.isOn)
+            rgba[3] = letterFade.alpha;
+        wk->number.drawInt(value, data->x + addX + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->pri,
+                           data->isRight, data->digits, data->center, NULL, 0);
+        break;
+    }
+}
 
 /* A text; 30 to 35 are the elements of the weapons. */
 void cRoomResult::ss_w_prog_type52(SSWk *wk)
@@ -1566,7 +2186,57 @@ void cRoomResult::SetupMoveBG(u8 kind)
     }
 }
 
-INCLUDE_ASM(Setup_ScoreContents__11cRoomResult);
+/* Takes the results of the battle and works out the score. */
+void cRoomResult::Setup_ScoreContents()
+{
+    s16 i;
+
+    PlCtrl.calcEqExp();
+    boxNum = PlCtrl.get_allGetItemNum();
+    rareBoxNum = PlCtrl.get_allGetItemRareNum();
+    allBoxNum = boxNum + rareBoxNum;
+    for (i = 0; i < boxNum; i++)
+        tresure[i].isRare = 0;
+    for (; i < allBoxNum; i++)
+        tresure[i].isRare = 1;
+    for (i = 0; i < allBoxNum; i++)
+        tresureUse[i] = 1;
+    KONum = PlCtrl.get_KONum();
+    KOExp = PlCtrl.get_ExpEnemy();
+    isSpecial = PlCtrl.get_SpecialFlag();
+    if (isSpecial)
+        specialExp = rr_SpcialBonusData[Game.selectRoom];
+    else
+        specialExp = 0;
+    eventExp = PlCtrl.get_ExpEvent();
+    friendNum = EmCtrl.friendNaviNum;
+    friendExp = friendNum * 100;
+    expSmallNum = 0;
+    expLargeNum = 0;
+    SetupTresure();
+    tresureExp = expSmallNum * 30 + expLargeNum * 100;
+    score = KOExp + eventExp + specialExp + friendExp + tresureExp;
+    for (i = 0; i < PLUS_ITEM_MAX; i++)
+        equipExp[i].flag = PlCtrl.equip[i].priceFlag;
+    isItemSet = CheckSPIetmCombination();
+    if (isItemSet) {
+        for (i = 0; i < PLUS_ITEM_MAX; i++)
+            equipExp[i].exp = 0;
+        equipExp[1].exp = 20000;
+    } else {
+        for (i = 0; i < PLUS_ITEM_MAX; i++) {
+            if (equipExp[i].flag && Game.data.player[Game.selectPlayerNo].item[i] != ITEM_NONE) {
+                equipExp[i].exp = PlCtrl.equip[i].price;
+                score += equipExp[i].exp;
+            } else {
+                equipExp[i].exp = 0;
+            }
+        }
+    }
+    scoreRate = ScoreMultiData[Game.GetRealDifficulty()];
+    addExp = score * scoreRate;
+    countRest = addExp;
+}
 
 /* Does he wear the three items that belong together? */
 int cRoomResult::CheckSPIetmCombination()
@@ -1590,11 +2260,190 @@ int cRoomResult::CheckSPIetmCombination()
     return 1;
 }
 
-INCLUDE_ASM(SetupTresure__11cRoomResult);
+void cRoomResult::SetupTresure()
+{
+    u8 row;
+    s16 i;
+    u8 difficulty;
+    u8 war = Game.data.player[Game.selectPlayerNo].warNum[Game.mode];
 
-INCLUDE_ASM(SetupTresureDetail__11cRoomResultUcUcUc);
+    if (war > 5)
+        war = 5;
+    difficulty = Game.data.player[Game.selectPlayerNo].difficulty[Game.mode];
+    if (difficulty == DIFFICULTY_EXTRA)
+        row = TresureType02Data[0][Game.omikujiType][war];
+    else
+        row = TresureType01Data[0][difficulty][war];
+    for (i = 0; i < boxNum; i++)
+        SetupTresureDetail(0, i, row);
+    difficulty = Game.data.player[Game.selectPlayerNo].difficulty[Game.mode];
+    if (difficulty == DIFFICULTY_EXTRA)
+        row = TresureType02Data[1][Game.omikujiType][war];
+    else
+        row = TresureType01Data[1][difficulty][war];
+    for (; i < boxNum + rareBoxNum; i++)
+        SetupTresureDetail(1, i, row);
+}
 
-INCLUDE_ASM(CheckITEMUnlock__11cRoomResultUc);
+/* Draws what is in the box no; row: of the tables with the chances */
+void cRoomResult::SetupTresureDetail(u8 isRare, u8 no, u8 row)
+{
+    int rnd;
+    u8 level;
+    int range;
+    int add;
+    s16 i;
+    u16 num;
+
+    switch (DecideTresureType00(TresureDataTypeData[Game.selectRoom], isRare)) {
+    case 0:
+        for (i = 0; i < 5; i++) {
+            rnd = Rnd();
+            if ((u16)rnd < TresureWEAPONData[row][i][TRESURE_RATE]) {
+                u8 min = TresureWEAPONData[row][i][TRESURE_LEVEL_MIN];
+                u8 max = TresureWEAPONData[row][i][TRESURE_LEVEL_MAX];
+
+                range = (u8)(max - min);
+                add = rnd % (range + 1);
+                level = min + add;
+                if (level >= 80 && TresureWEAPONData[row][i][TRESURE_IS_HIGH_RARE] == 1) {
+                    rnd = Rnd();
+                    if (rnd & 1) {
+                        min = TresureWEAPONData[row][i][TRESURE_LEVEL_MIN];
+                        max = 79;
+
+                        range = (u8)(max - min);
+                        add = rnd % (range + 1);
+                        level = min + add;
+                    }
+                }
+                tresure[no].kind = TRESURE_WEAPON;
+                tresure[no].no = TresureWEAPONData[row][i][TRESURE_NO];
+                tresure[no].level = level;
+                return;
+            }
+        }
+        break;
+    case 1:
+        rnd = Rnd();
+        for (i = 0; i < 7; i++) {
+            if ((u16)rnd < TresureITEMData[row][i][TRESURE_RATE]) {
+                rnd = Rnd();
+                if (TresureITEMData[row][i][TRESURE_NO] < VALUABLE_ITEM) {
+                    u8 max = TresureITEMData[row][i][TRESURE_LEVEL_MAX];
+                    u8 min = TresureITEMData[row][i][TRESURE_LEVEL_MIN];
+
+                    range = (u8)(max - min);
+                    add = rnd % (range + 1);
+                    level = min + add;
+                    tresure[no].kind = TRESURE_ITEM;
+                    tresure[no].no = TresureITEMData[row][i][TRESURE_NO];
+                    tresure[no].level = level;
+                    return;
+                }
+
+                u16 kind = TresureITEMData[row][i][TRESURE_NO];
+
+                kind -= VALUABLE_ITEM;
+                for (i = 0; i < 80; i++) {
+                    if (ValuableTresureITEMData[kind][i][VALUABLE_NO] == ITEM_NONE) {
+                        num = i;
+                        break;
+                    }
+                }
+
+                s16 j = 0;
+
+                while (1) {
+                    u16 pick = (int)Rnd() % num;
+
+                    tresure[no].kind = TRESURE_ITEM;
+                    tresure[no].no = ValuableTresureITEMData[kind][pick][VALUABLE_NO];
+                    tresure[no].level = 1;
+                    if (CheckITEMUnlock(ValuableTresureITEMData[kind][pick][VALUABLE_UNLOCK]))
+                        return;
+                    j++;
+                    if (j >= 3) {
+                        tresure[no].no = ValuableTresureITEMData[kind][0][VALUABLE_NO];
+                        return;
+                    }
+                }
+            }
+        }
+        break;
+    case 2:
+        tresure[no].kind = TRESURE_EXP;
+        tresure[no].no = ITEM_EXP_SMALL;
+        tresure[no].level = 1;
+        expSmallNum++;
+        tresureState[no] = TRESURE_IS_EXP;
+        break;
+    case 3:
+        tresure[no].kind = TRESURE_EXP;
+        tresure[no].no = ITEM_EXP_LARGE;
+        tresure[no].level = 1;
+        expLargeNum++;
+        tresureState[no] = TRESURE_IS_EXP;
+        break;
+    }
+}
+
+/* Can this item be found already? kind: what has to be done for it */
+int cRoomResult::CheckITEMUnlock(u8 kind)
+{
+    s16 num;
+    s16 i;
+
+    switch (kind) {
+    case 1:
+    case 2:
+    case 3:
+        num = 0;
+        for (i = 0; i < PLAYER_MAX; i++) {
+            if (Game.CheckEndingData(i, ENDING_ANY) == 1)
+                num++;
+        }
+        if (num > 4)
+            return 1;
+        return 0;
+    case 4:
+    case 5:
+    case 6:
+        num = 0;
+        for (i = 0; i < PLAYER_MAX; i++) {
+            if (Game.CheckEndingData(i, ENDING_ANY) == 1)
+                num++;
+        }
+        if (num > 7)
+            return 1;
+        return 0;
+    case 7:
+    case 8:
+    case 9:
+        num = 0;
+        for (i = 0; i < PLAYER_MAX; i++) {
+            if (Game.CheckEndingData(i, ENDING_ANY) == 1)
+                num++;
+        }
+        if (num > 11)
+            return 1;
+        return 0;
+    case 10:
+        return Game.CheckEndingData(3, ENDING_ANY) == 1;
+    case 11:
+        return Game.CheckEndingData(2, ENDING_ANY) == 1;
+    case 12:
+        return Game.CheckEndingData(8, ENDING_ANY) == 1;
+    case 13:
+    case 14:
+        return Game.CheckEndingData(10, ENDING_ANY) == 1;
+    case 15:
+        return Game.CheckEndingData(13, ENDING_ANY) == 1;
+    case 0:
+    default:
+        return 1;
+    }
+}
 
 int cRoomResult::DecideTresureType00(u16 kind, u8 isRare)
 {
@@ -1607,9 +2456,135 @@ int cRoomResult::DecideTresureType00(u16 kind, u8 isRare)
     return 3;
 }
 
-INCLUDE_ASM(SetupItemStatus__11cRoomResult);
+/* Gives him the treasures and finds out what each one is worth. */
+void cRoomResult::SetupItemStatus()
+{
+    u8 itemBox[ITEM_MAX];         /* the box with the best one of this battle */
+    u8 weaponBox[PL_WEAPON_MAX];
+    s16 i;
+    u8 no;
 
-INCLUDE_ASM(move_item_cursor__11cRoomResult);
+    memset(itemBox, 0xFF, sizeof(itemBox));
+    memset(weaponBox, 0xFF, sizeof(weaponBox));
+    for (i = 0; i < ITEM_MAX; i++)
+        oldItemLevel[i] = Game.data.itemLevel[i];
+    for (i = 0; i < PL_WEAPON_MAX; i++)
+        oldWeaponLevel[i] = Game.data.player[Game.selectPlayerNo].weaponLevel[i];
+    for (i = 0; i < allBoxNum; i++) {
+        no = tresure[i].no;
+        switch (tresure[i].kind) {
+        case TRESURE_ITEM:
+            if (Game.data.itemLevel[no] != 0) {
+                if (Game.data.itemLevel[no] < tresure[i].level) {
+                    if (oldItemLevel[no] != 0)
+                        tresureState[i] = TRESURE_LEVEL_UP;
+                    else
+                        tresureState[i] = TRESURE_NEW;
+                    if (itemBox[no] != 0xFF)
+                        tresureState[itemBox[no]] = TRESURE_LOWER;
+                    itemBox[no] = i;
+                    Game.data.itemLevel[no] = tresure[i].level;
+                } else if (Game.data.itemLevel[no] > tresure[i].level) {
+                    tresureState[i] = TRESURE_LOWER;
+                } else if (Game.data.itemLevel[no] == tresure[i].level) {
+                    tresureState[i] = TRESURE_SAME;
+                }
+            } else {
+                Game.data.itemLevel[no] = tresure[i].level;
+                tresureState[i] = TRESURE_NEW;
+                Game.itemNew[no] = 1;
+                if (itemBox[no] != 0xFF)
+                    tresureState[itemBox[no]] = TRESURE_LOWER;
+                itemBox[no] = i;
+                Game.data.itemLevel[no] = tresure[i].level;
+            }
+            break;
+        case TRESURE_WEAPON:
+            if (Game.data.player[Game.selectPlayerNo].weaponLevel[no] != 0) {
+                if (Game.data.player[Game.selectPlayerNo].weaponLevel[no] < tresure[i].level) {
+                    if (oldWeaponLevel[no] != 0)
+                        tresureState[i] = TRESURE_LEVEL_UP;
+                    else
+                        tresureState[i] = TRESURE_NEW;
+                    if (weaponBox[no] != 0xFF)
+                        tresureState[weaponBox[no]] = TRESURE_LOWER;
+                    weaponBox[no] = i;
+                    Game.data.player[Game.selectPlayerNo].weaponLevel[no] = tresure[i].level;
+                } else if (Game.data.player[Game.selectPlayerNo].weaponLevel[no] > tresure[i].level) {
+                    tresureState[i] = TRESURE_LOWER;
+                } else if (Game.data.player[Game.selectPlayerNo].weaponLevel[no] == tresure[i].level) {
+                    tresureState[i] = TRESURE_SAME;
+                }
+            } else {
+                Game.data.player[Game.selectPlayerNo].weaponLevel[no] = tresure[i].level;
+                tresureState[i] = TRESURE_NEW;
+                Game.itemNew[no] = 1;
+                if (weaponBox[no] != 0xFF)
+                    tresureState[weaponBox[no]] = TRESURE_LOWER;
+                weaponBox[no] = i;
+                Game.data.player[Game.selectPlayerNo].weaponLevel[no] = tresure[i].level;
+            }
+            break;
+        case TRESURE_EXP:
+            break;
+        }
+    }
+}
+
+/* Moves the cursor to the next box that is there; 1 = it has moved */
+int cRoomResult::move_item_cursor()
+{
+    int button = PickupPadData();
+    int old;
+    s16 line;
+    s16 i;
+
+    if (button == 0)
+        return 0;
+    old = cursor[0];
+    line = old / TRESURE_LINE;
+    switch (button) {
+    case SCE_PADLup:
+        for (i = 0; i < 5; i++) {
+            cursor[0] -= TRESURE_LINE;
+            if (cursor[0] < 0)
+                cursor[0] += TRESURE_MAX;
+            if (tresureUse[cursor[0]])
+                break;
+        }
+        break;
+    case SCE_PADLdown:
+        for (i = 0; i < 5; i++) {
+            cursor[0] += TRESURE_LINE;
+            if (cursor[0] >= TRESURE_MAX)
+                cursor[0] -= TRESURE_MAX;
+            if (tresureUse[cursor[0]])
+                break;
+        }
+        break;
+    case SCE_PADLleft:
+        for (i = 0; i < 6; i++) {
+            cursor[0]--;
+            if (cursor[0] < TC_side_L_data[line])
+                cursor[0] += TRESURE_LINE;
+            if (tresureUse[cursor[0]])
+                break;
+        }
+        break;
+    case SCE_PADLright:
+        for (i = 0; i < 6; i++) {
+            cursor[0]++;
+            if (cursor[0] > TC_side_R_data[line])
+                cursor[0] -= TRESURE_LINE;
+            if (tresureUse[cursor[0]])
+                break;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return old != cursor[0];
+}
 
 void cRoomResult::BlackOut()
 {
@@ -1767,4 +2742,44 @@ void cRoomResult::CheckItemLV()
     }
 }
 
-INCLUDE_ASM(UpdateClearData__11cRoomResult);
+/* The country is won: what the memory card keeps of it. */
+void cRoomResult::UpdateClearData()
+{
+    s16 i;
+    int bit;
+
+    switch (Game.gameMode) {
+    case cGame::GAME_MODE_STORY:
+        Game.data.player[Game.selectPlayerNo].countryFlag = Game.data.player[Game.selectPlayerNo].general[Game.data.player[Game.selectPlayerNo].lastLord[Game.mode]].countryFlag;
+        if (Game.countryStays == 0) {
+            if (CheckTAKEDA() == 1) {
+                Game.data.player[Game.selectPlayerNo].general[Game.selectPlayerNo].countryFlag |= takenCountry;
+                Game.data.player[Game.selectPlayerNo].general[Game.data.player[Game.selectPlayerNo].lastLord[Game.mode]].countryFlag = restCountry;
+            } else {
+                Game.data.player[Game.selectPlayerNo].general[Game.selectPlayerNo].countryFlag |= Game.data.player[Game.selectPlayerNo].general[Game.data.player[Game.selectPlayerNo].lastLord[Game.mode]].countryFlag;
+                Game.data.player[Game.selectPlayerNo].general[Game.data.player[Game.selectPlayerNo].lastLord[Game.mode]].isAlive = 0;
+                Game.data.player[Game.selectPlayerNo].general[Game.data.player[Game.selectPlayerNo].lastLord[Game.mode]].countryFlag = 0;
+            }
+        }
+        Game.data.player[Game.selectPlayerNo].countryNum = 0;
+        bit = 1;
+        for (i = 0; i < COUNTRY_MAX; i++) {
+            if (Game.data.player[Game.selectPlayerNo].general[Game.selectPlayerNo].countryFlag & bit) {
+                Game.data.player[Game.selectPlayerNo].country[i].owner = Game.selectPlayerNo;
+                Game.data.player[Game.selectPlayerNo].country[i].field_0x02 = 0xFF;
+                Game.data.player[Game.selectPlayerNo].countryNum++;
+            }
+            bit <<= 1;
+        }
+        Game.data.player[Game.selectPlayerNo].beatenLordFlag |= 1 << Game.data.player[Game.selectPlayerNo].lastLord[Game.mode];
+        Game.data.player[Game.selectPlayerNo].battle[Game.data.player[Game.selectPlayerNo].battleNum[Game.mode]].KONum = KONum;
+        Game.data.player[Game.selectPlayerNo].battle[Game.data.player[Game.selectPlayerNo].battleNum[Game.mode]].no = Game.selectRoom;
+        Game.data.player[Game.selectPlayerNo].battle[Game.data.player[Game.selectPlayerNo].battleNum[Game.mode]].frame = Game.battleFrame;
+        Game.data.player[Game.selectPlayerNo].battleNum[Game.mode]++;
+        break;
+    case cGame::GAME_MODE_FREE:
+        Game.freeLevel[Game.selectPlayerNo] = Game.data.player[Game.selectPlayerNo].level;
+        Game.freeExp[Game.selectPlayerNo] = Game.data.player[Game.selectPlayerNo].exp + addExp;
+        break;
+    }
+}
