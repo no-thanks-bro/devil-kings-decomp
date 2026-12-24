@@ -84,6 +84,7 @@ public:
     {
         ATK_TYPE_17 = 17,
         ATK_TYPE_THUNDER = 20, /* the thunder that is on another one */
+        ATK_TYPE_TAMA = 24, /* GUESS: something that an enemy throws */
         ATK_TYPE_HINOTAMA = 25, /* by one that flies away on fire */
         ATK_TYPE_ROOM = 19 /* GUESS: from a machine of the room */
     };

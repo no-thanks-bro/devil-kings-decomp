@@ -7,6 +7,12 @@
 class cEm18 : public cEmBase
 {
 public:
+    enum /* rno1 of r0_move(), besides those of cEmBase */
+    {
+        R1_ATK = R1_B_ATK01,
+        R1_ATK_WAIT = R1_B_ATK02
+    };
+
     virtual void Initialize();
     virtual void r0_init();
     virtual void r0_move();
@@ -14,15 +20,14 @@ public:
     void Em18_r1_move_move();
     void Em18_r1_move_atk();
     void Em18_r1_move_atk_wait();
-    virtual void check_Seq_Original(u32, u32);
+    virtual void check_Seq_Original(u32 seqFlag, u32 group);
     virtual void em_Tobi_Shot();
-    inline cEm18(); /* inline, not written yet */
+    cEm18() {}
     virtual ~cEm18() {}
 
-    int field_0x870;     /* 0x870 */
-    s8 field_0x874;      /* 0x874 ? */
-    u8 field_0x875[0xB]; /* 0x875 */
-    /* size 0x880 or more */
+    int wepEff;    /* 0x870: the weapon that comes back into its hand has an effect */
+    s8 wepEffWait; /* 0x874: frames until the next one */
+    /* size 0x880 */
 };
 
 #endif

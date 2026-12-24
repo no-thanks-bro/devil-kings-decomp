@@ -2,18 +2,18 @@
 #define CTOBICTRL_H
 
 #include "types.h"
+#include "Damage.h"
 #include "cEnemy.h"
 #include "main.h"
 #include "vec.h"
 
-struct TOBI_ATTACK_DATA;
 class cTobiBase;
 
+/* Something that is shot: where it starts, and what it does to the one it hits. */
 struct TOBI_ATTACK_DATA
 {
     MTX mat;         /* 0x00: from where it flies */
     ATK_CK_WORK atk; /* 0x40 */
-    u8 field_0x78[0x8];
 };
 
 enum
@@ -32,8 +32,8 @@ public:
     void Tobi_Cancel(int);
     int Tobi_Standby(eEmId, cEnemy *, u8);
     void Tobi_Control(int, MTX);
-    void Tobi_Shot(u32, TOBI_ATTACK_DATA &, MTX);
-    void Tobi_Shot2(u32, TOBI_ATTACK_DATA &, cEnemy *, u8, MTX);
+    void Tobi_Shot(u32 no, TOBI_ATTACK_DATA &data, VEC *target);
+    void Tobi_Shot2(u32, TOBI_ATTACK_DATA &, cEnemy *, u8, VEC *);
     void Tobi_SetEmArray();
     int Tobi_ChangeData(u32, f32, f32);
     int Tobi_Standby_None(eEmId);

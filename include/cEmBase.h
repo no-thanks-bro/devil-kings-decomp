@@ -284,7 +284,7 @@ public:
     s16 timer;                /* 0x7B0: counts within one step */
     s16 timer1;               /* 0x7B2: more of them */
     s16 timer2;               /* 0x7B4 */
-    s16 field_0x7b6;         /* 0x7B6 ? */
+    s16 atkWait;              /* 0x7B6: GUESS: frames until it may strike */
     f32 ukagaiSpeed;          /* 0x7B8: how fast it walks around its target */
     int voiceNo;              /* 0x7BC: the first one of its voices, VOICE_NO_COMMON = those that all share */
     int voiceOfs;             /* 0x7C0: GUESS: always 0 */
