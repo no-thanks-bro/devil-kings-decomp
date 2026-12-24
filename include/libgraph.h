@@ -14,7 +14,11 @@ enum {
     SCE_GS_PSMT4 = 20,
     SCE_GS_PSMT8H = 27,
     SCE_GS_PSMT4HL = 36,
-    SCE_GS_PSMT4HH = 44
+    SCE_GS_PSMT4HH = 44,
+    SCE_GS_PSMZ32 = 48,
+    SCE_GS_PSMZ24 = 49,
+    SCE_GS_PSMZ16 = 50,
+    SCE_GS_PSMZ16S = 58
 };
 
 /* Numbers of registers, as a GIF packet names them. */

@@ -11,6 +11,9 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [regs] two callee-saved registers of a loop swapped, everything else right; permute.py finds only senseless code with one instruction more -> one statement more that leaves no code:
+  `default: line = 0; return;` in the `switch` in front of the loop (Tim2LoadTexture of libgs).
+- [code] a constant step is copied into a second register in front of the loop (`li v0,1024` .. `daddu s5,v0`) -> the pointer has another unit than the constant: `QWORD *p; p += size / sizeof(QWORD);` (Tim2LoadClut of libgs).
 - [code] `x > 47` as `li 47; slt` instead of `slti; xori`, while `-47` beside it is an immediate -> a local `int limit = 47;` used as `x > limit` and `x < -limit` (convertAnalogStickValue of pad).
 - [data] an empty function with a stack frame, and texts in .rodata that nothing uses -> switched off prints: `return;` with the calls behind it; the frame is the room for their arguments (Pad_mess).
 - [flow] range check of an index: ours `bnez` with the good case last, the game `beqz` with the good case first and the error last ->

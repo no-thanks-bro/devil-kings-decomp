@@ -8,6 +8,8 @@ typedef struct sceDmaChan sceDmaChan; /* the registers of one channel */
 
 /* The first word of a tag in a chain of packets; the upper half of the tag's 64 bits is an address. */
 enum {
+    DMATAG_REFE = 0x00000000,
+    DMATAG_CNT = 0x10000000,
     DMATAG_NEXT = 0x20000000,
     DMATAG_CALL = 0x50000000,
     DMATAG_RET = 0x60000000,

@@ -3,9 +3,7 @@
 - `kdebug`: the code matches, the data needs `cObj.h`, `cScrSet.h`, `AtariCtrl.h`, `cEmCtrl.h` (their strings are in its .rodata).
 - `trans`, `move`: call into cCamera, cWorldLight, cScenario, cEmCtrl, cScroll, cEvent, cPlCtrl, cComboRewardCtrl, cGame, cCockpit,
   cPadWarning_Cockpit, cSetEff, cEFF_SYSTEM, cPartsManager, cFILTER, cIdDrawManager, cIdStrManager: headers first. `SlowStop` and
-  `SlowStopFlagSet` need only `Sys` (pads at 0x58 and 0x68, stopFlag at 0xB68).
+  `SlowStopFlagSet` are done (`src/trans.cpp`); `Trans`, `DebTrans`, `TransId` and `move` are left.
 - `pad`: every function matches; its .rodata waits for the file names in `cObj.h`, `cScrSet.h`, `AtariCtrl.h` (INCLUDE_DATA).
 - `Print_page`, `Sys`, `VinfoSub`: in `eprintf.h`, `global.h`, `libgs.h`. Packets of the drawing chain: `libgs.h`.
-- `libgs`: 35 of 44 functions match. The title of 445b92e ("all but DrawOt") is wrong: besides DrawOt (parked) these eight are not begun:
-  LoadImageTim2, Tim2LoadImage, Tim2LoadClut, Tim2LoadTexture, func_001F78F8, Tim2CalcBufSize, Tim2GetLog2, MappingT32. The jump tables
-  of .rodata 0x3bd960, 0x3bda50, 0x3bdb40 and the pixel formats at 0x3bd940 belong to them.
+- `libgs`: 42 of 44 functions match; `DrawOt` and `MappingT32` are parked (`process/parked/libgs/`).

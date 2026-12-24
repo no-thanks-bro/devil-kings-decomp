@@ -34,9 +34,8 @@ struct VRAM_INFO
     u16 imageNum;           /* 0x24 */
     u16 field_0x26;         /* 0x26 */
     u32 offset;             /* 0x28: of its address in that of the file */
-    u8 field_0x2c[8];       /* 0x2C */
-    u32 field_0x34;         /* 0x34 */
-    u8 field_0x38[8];       /* 0x38 */
+    u32 field_0x2c;         /* 0x2C */
+    QWORD bitblt;           /* 0x30: the register BITBLTBUF as the file has it; the address is counted from the start */
     void *file;             /* 0x40 */
     int fileNo;             /* 0x44 */
     u32 clutTotal;          /* 0x48 */
@@ -45,6 +44,35 @@ struct VRAM_INFO
     u64 tex1;               /* 0x58 */
     QWORD callImage[4];     /* 0x60: for a chain that calls image: a tag that leads there, and the return */
     QWORD callClut[4];      /* 0xA0 */
+};
+
+/* A file with textures as packets (T32). In memory its offsets become addresses, once. */
+struct T32_TEXTURE
+{
+    u32 no;      /* 0x00: place in Vinfo, counted from the first one of the file */
+    u32 size;    /* 0x04: in bytes */
+    u32 clutNum; /* 0x08 */
+    u32 field_0x0c;
+    u64 tex0;    /* 0x10 */
+    u64 tex1;    /* 0x18 */
+};
+
+struct T32_FILE
+{
+    u32 num;                /* 0x00: textures; T32_IS_MAPPED */
+    u32 first;              /* 0x04: the offset of the first packet */
+    u32 image;              /* 0x08: offsets of the tags */
+    u32 clut;               /* 0x0C */
+    u16 imageNum;           /* 0x10 */
+    u16 clutTagNum;         /* 0x12 */
+    u32 field_0x14;         /* 0x14 */
+    T32_TEXTURE texture[1]; /* 0x18: num of them */
+};
+
+enum
+{
+    T32_IS_MAPPED = 0x80000000,
+    T32_NUM = 0x7FFFFFFF
 };
 
 /* Who the textures and palettes belong to. */
@@ -265,6 +293,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
 void OtSetImageT32s(VRAM_OT_SET_TAG *ot, u32 no);
 int RegistClutInfo(int kind, int no, int psm, int num);
 int CalcTotalClut();
+int Tim2GetLog2(int n);
 int Get_clut_addr(int kind, int no);
 int Get_clut_addr16(int kind, u32 no, u32 page);
 void Vram_clr();

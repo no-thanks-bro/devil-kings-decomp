@@ -7,6 +7,7 @@
 #include "libdma.h"
 #include "libgraph.h"
 #include "otw.h"
+#include "tim2.h"
 
 /* The first half of a GIF tag: loops, format, registers in one loop; with it the packet ends. */
 #define GIF_TAG(loops, format, registers) ((u64)(registers) << 60 | (u64)(format) << 58 | 1 << 15 | (loops))
@@ -16,6 +17,13 @@ enum
     GIF_PACKED = 0,
     GIF_REGLIST = 1,
     GIF_IMAGE = 2
+};
+
+/* Commands for the vector unit's interface, in the second half of a DMA tag. */
+enum
+{
+    VIF_FLUSH = 0x11000000,
+    VIF_DIRECT = 0x50000000
 };
 
 /* The parts of the second word of a packet. */
@@ -33,6 +41,12 @@ VRAM_INFO Vinfo[VRAM_INFO_MAX];
 u8 clutInfo[VRAM_KIND_MAX][CLUT_INFO_MAX];
 VRAM_INFO_SUB VinfoSub[VRAM_KIND_MAX];
 QWORD Ndc[3];
+
+u32 Tim2LoadImage(TIM2_PICTUREHEADER *picture, u32 addr);
+u32 Tim2LoadClut(TIM2_PICTUREHEADER *picture, u32 clutNo);
+void Tim2LoadTexture(int psm, u32 addr, int bw, int w, int h, u32 image);
+static int Tim2CalcBufWidth(int psm, int w);
+int Tim2CalcBufSize(int psm, int w, int h);
 
 QWORD *CreatPacketNop(u32 *packet, QWORD *gif);
 QWORD *CreatPacketReg(u32 *packet, QWORD *gif);
@@ -583,19 +597,299 @@ QWORD *CreatPacketNop(u32 *packet, QWORD *gif)
     return gif;
 }
 
-INCLUDE_ASM(LoadImageTim2__FiPvUiUi);
+void LoadImageTim2(int no, void *file, u32 addr, u32 clutNo)
+{
+    TIM2_FILEHEADER *header = (TIM2_FILEHEADER *)file;
+    TIM2_PICTUREHEADER *picture;
+    if (header->FormatId == 0)
+        picture = (TIM2_PICTUREHEADER *)((u8 *)file + 0x10);
+    else
+        picture = (TIM2_PICTUREHEADER *)((u8 *)file + 0x80);
+    for (u32 i = 0; i < header->Pictures; i++, no++) {
+        u32 start = addr;
+        addr = Tim2LoadImage(picture, start);
+        Vinfo[no].clutAddr = clutNo;
+        Vinfo[no].clutTotal = 0;
+        if (picture->ClutColors != 0) {
+            switch (picture->ImageType) {
+            case TIM2_IDTEX4:
+                Vinfo[no].clutTotal = Vinfo[no].clutNum = (picture->ClutColors + 15) / 16;
+                for (u32 j = 0; j < Vinfo[no].clutTotal; j++)
+                    RegistClutInfo(VRAM_SYSTEM, clutNo + j, SCE_GS_PSMT4, 1);
+                break;
+            case TIM2_IDTEX8:
+                Vinfo[no].clutTotal = Vinfo[no].clutNum = (picture->ClutColors + 255) / 256;
+                for (u32 j = 0; j < Vinfo[no].clutTotal; j++)
+                    RegistClutInfo(VRAM_SYSTEM, clutNo + j, SCE_GS_PSMT8, 1);
+                break;
+            }
+        }
+        Tim2LoadClut(picture, clutNo);
+        Vinfo[no].used = 1;
+        Vinfo[no].isT32 = 0;
+        Vinfo[no].clutNum = 0;
+        Vinfo[no].image = picture;
+        Vinfo[no].totalSize = Vinfo[no].size = addr - start;
+        Vinfo[no].num = 1;
+        Vinfo[no].width = picture->ImageWidth;
+        Vinfo[no].height = picture->ImageHeight;
+        Vinfo[no].file = file;
+        Vinfo[no].tex0 = picture->GsTex0;
+        Vinfo[no].tex1 = picture->GsTex1;
+        picture = (TIM2_PICTUREHEADER *)((u8 *)picture + picture->TotalSize);
+    }
+}
 
-INCLUDE_ASM(Tim2LoadImage__FP18TIM2_PICTUREHEADERUi);
+/* Sends a picture and its smaller copies to addr, and returns the address behind them. */
+u32 Tim2LoadImage(TIM2_PICTUREHEADER *picture, u32 addr)
+{
+    if (picture->MipMapTextures > 0) {
+        /* by ImageType */
+        static const int psmTbl[] = { SCE_GS_PSMCT16, SCE_GS_PSMCT24, SCE_GS_PSMCT32, SCE_GS_PSMT4, SCE_GS_PSMT8 };
 
-INCLUDE_ASM(Tim2LoadClut__FP18TIM2_PICTUREHEADERUi);
+        int psm = psmTbl[picture->ImageType - 1];
+        ((sceGsTex0 *)&picture->GsTex0)->PSM = psm;
+        int w = picture->ImageWidth;
+        int h = picture->ImageHeight;
+        u8 *image = (u8 *)picture + picture->HeaderSize;
+        int bw = Tim2CalcBufWidth(psm, w);
+        ((sceGsTex0 *)&picture->GsTex0)->TBP0 = addr;
+        ((sceGsTex0 *)&picture->GsTex0)->TBW = bw;
+        ((sceGsTex0 *)&picture->GsTex0)->TCC = 1;
+        Tim2LoadTexture(psm, addr, bw, w, h, (u32)image);
+        addr += Tim2CalcBufSize(psm, w, h);
+        if (picture->MipMapTextures > 1) {
+            TIM2_MIPMAPHEADER *mipmap = (TIM2_MIPMAPHEADER *)(picture + 1);
+            image = (u8 *)picture + picture->HeaderSize;
+            for (int i = 1; i < picture->MipMapTextures; i++) {
+                w /= 2;
+                h /= 2;
+                image += mipmap->MMImageSize[i - 1];
+                bw = Tim2CalcBufWidth(psm, w);
+                if (i < 4) {
+                    mipmap->GsMiptbp1 |= (u64)addr << (i - 1) * 20;
+                    mipmap->GsMiptbp1 |= (u64)bw << (i - 1) * 20 + 14;
+                } else {
+                    mipmap->GsMiptbp2 |= (u64)addr << (i - 4) * 20;
+                    mipmap->GsMiptbp2 |= (u64)bw << (i - 4) * 20 + 14;
+                }
+                Tim2LoadTexture(psm, addr, bw, w, h, (u32)image);
+                addr += Tim2CalcBufSize(psm, w, h);
+            }
+        }
+    }
+    return addr;
+}
 
-INCLUDE_ASM(Tim2LoadTexture__FiUiiiiUi);
+/* Sends the palettes of a picture to the places from clutNo on, and returns the number behind them. */
+u32 Tim2LoadClut(TIM2_PICTUREHEADER *picture, u32 clutNo)
+{
+    sceGsLoadImage packet;
+    int psm;
 
-INCLUDE_ASM(func_001F78F8);
+    if (picture->ClutType == TIM2_NONE)
+        return clutNo;
+    if ((picture->ClutType & 0x3f) == TIM2_RGB16)
+        psm = SCE_GS_PSMCT16;
+    else if ((picture->ClutType & 0x3f) == TIM2_RGB24)
+        psm = SCE_GS_PSMCT24;
+    else
+        psm = SCE_GS_PSMCT32;
+    ((sceGsTex0 *)&picture->GsTex0)->CPSM = psm;
+    ((sceGsTex0 *)&picture->GsTex0)->CSM = 0;
+    ((sceGsTex0 *)&picture->GsTex0)->CSA = 0;
+    ((sceGsTex0 *)&picture->GsTex0)->CLD = 1;
+    ((sceGsTex0 *)&picture->GsTex0)->CBP = Get_clut_addr(VRAM_SYSTEM, clutNo);
+    QWORD *clut = (QWORD *)((u8 *)picture + picture->HeaderSize + picture->ImageSize);
 
-INCLUDE_ASM(Tim2CalcBufSize__Fiii);
+    switch (picture->ClutType << 8 | picture->ImageType) {
+    case (TIM2_CLUT_COMPOUND | TIM2_RGB16) << 8 | TIM2_IDTEX4:
+    case (TIM2_CLUT_COMPOUND | TIM2_RGB24) << 8 | TIM2_IDTEX4:
+    case (TIM2_CLUT_COMPOUND | TIM2_RGB32) << 8 | TIM2_IDTEX4:
+    case TIM2_RGB16 << 8 | TIM2_IDTEX8:
+    case TIM2_RGB24 << 8 | TIM2_IDTEX8:
+    case TIM2_RGB32 << 8 | TIM2_IDTEX8: {
+        int size;
+        switch (psm) {
+        case SCE_GS_PSMCT32:
+            size = 256 * 4;
+            break;
+        case SCE_GS_PSMCT16:
+        case SCE_GS_PSMCT16S:
+            size = 256 * 2;
+            break;
+        default:
+            return clutNo;
+        }
+        for (int i = 0; i < picture->ClutColors; i += 256) {
+            int h;
+            if (picture->ClutColors - i < 256)
+                h = (picture->ClutColors - i) / 16;
+            else
+                h = 16;
+            sceGsSetDefLoadImage(&packet, Get_clut_addr(VRAM_SYSTEM, clutNo), 1, psm, 0, 0, 16, h);
+            clutNo++;
+            FlushCache(0);
+            sceGsExecLoadImage(&packet, clut);
+            clut += size / sizeof(QWORD);
+            sceGsSyncPath(0, 0);
+        }
+        break;
+    }
+    case TIM2_RGB16 << 8 | TIM2_IDTEX4:
+    case TIM2_RGB24 << 8 | TIM2_IDTEX4:
+    case TIM2_RGB32 << 8 | TIM2_IDTEX4:
+    case (TIM2_CLUT_CSM2 | TIM2_RGB16) << 8 | TIM2_IDTEX4:
+    case (TIM2_CLUT_CSM2 | TIM2_RGB24) << 8 | TIM2_IDTEX4:
+    case (TIM2_CLUT_CSM2 | TIM2_RGB32) << 8 | TIM2_IDTEX4:
+    case (TIM2_CLUT_CSM2 | TIM2_RGB16) << 8 | TIM2_IDTEX8:
+    case (TIM2_CLUT_CSM2 | TIM2_RGB24) << 8 | TIM2_IDTEX8:
+    case (TIM2_CLUT_CSM2 | TIM2_RGB32) << 8 | TIM2_IDTEX8:
+        return clutNo;
+    }
+    return clutNo;
+}
 
-INCLUDE_ASM(Tim2GetLog2__Fi);
+/* Sends a picture in pieces: one transfer has 512 KB at most. */
+void Tim2LoadTexture(int psm, u32 addr, int bw, int w, int h, u32 image)
+{
+    u32 line;
+    switch (psm) {
+    case SCE_GS_PSMCT32:
+    case SCE_GS_PSMCT24:
+    case SCE_GS_PSMZ32:
+    case SCE_GS_PSMZ24:
+        line = w * 4;
+        break;
+    case SCE_GS_PSMCT16:
+    case SCE_GS_PSMCT16S:
+    case SCE_GS_PSMZ16:
+    case SCE_GS_PSMZ16S:
+        line = w * 2;
+        break;
+    case SCE_GS_PSMT8:
+    case SCE_GS_PSMT8H:
+        line = w;
+        break;
+    case SCE_GS_PSMT4:
+    case SCE_GS_PSMT4HL:
+    case SCE_GS_PSMT4HH:
+        line = w / 2;
+        break;
+    default:
+        line = 0;
+        return;
+    }
+
+    u32 rest = line * h;
+    u32 max = (0x80000 - line) / line * line;
+    u32 y = 0;
+    while (rest != 0) {
+        u32 size;
+        u32 lines;
+        sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
+        if (rest < max) {
+            lines = (rest + line - 1) / line;
+            size = rest;
+            rest = 0;
+        } else {
+            lines = (max + line - 1) / line;
+            size = max;
+            rest -= size;
+        }
+        register QWORD *gif = SPR;
+        gif->d[0] = DMATAG_CNT | 6;
+        gif->d[1] = 0;
+        gif = SPR + 1;
+        gif->d[0] = (u64)1 << 60 | 4;
+        gif->d[1] = 0xE;
+        gif = SPR + 2;
+        gif->d[0] = (u64)addr << 32 | (u64)bw << 48 | (u64)psm << 56;
+        gif->d[1] = SCE_GS_BITBLTBUF;
+        gif = SPR + 3;
+        gif->d[0] = (u64)y << 48;
+        gif->d[1] = SCE_GS_TRXPOS;
+        gif = SPR + 4;
+        gif->d[0] = (u64)w | (u64)lines << 32;
+        gif->d[1] = SCE_GS_TRXREG;
+        gif = SPR + 5;
+        gif->d[0] = 0;
+        gif->d[1] = SCE_GS_TRXDIR;
+        gif = SPR + 6;
+        gif->d[0] = (u64)GIF_IMAGE << 58 | (u64)(1 << 15 | (size + 15) / 16);
+        gif->d[1] = 0;
+        gif = SPR + 7;
+        gif->d[0] = (u64)image << 32 | (u64)(DMATAG_REFE | (size + 15) / 16);
+        gif->d[1] = 0;
+        sceDmaSend((sceDmaChan *)D2_CHCR, (void *)(SCRATCHPAD | SCRATCHPAD_DMA));
+        image += size;
+        y += lines;
+    }
+}
+
+/* In units of 64 pixels, as the GS counts it. */
+static int Tim2CalcBufWidth(int psm, int w)
+{
+    switch (psm) {
+    case SCE_GS_PSMCT32:
+    case SCE_GS_PSMCT24:
+    case SCE_GS_PSMCT16:
+    case SCE_GS_PSMCT16S:
+    case SCE_GS_PSMT8H:
+    case SCE_GS_PSMT4HL:
+    case SCE_GS_PSMT4HH:
+    case SCE_GS_PSMZ32:
+    case SCE_GS_PSMZ24:
+    case SCE_GS_PSMZ16:
+    case SCE_GS_PSMZ16S:
+        return (w + 63) / 64;
+    case SCE_GS_PSMT8:
+    case SCE_GS_PSMT4:
+        w = (w + 63) / 64;
+        if (w & 1)
+            w++;
+        return w;
+    }
+    return 0;
+}
+
+/* In units of 256 bytes. */
+int Tim2CalcBufSize(int psm, int w, int h)
+{
+    switch (psm) {
+    case SCE_GS_PSMCT32:
+    case SCE_GS_PSMCT24:
+    case SCE_GS_PSMT8H:
+    case SCE_GS_PSMT4HL:
+    case SCE_GS_PSMT4HH:
+    case SCE_GS_PSMZ32:
+    case SCE_GS_PSMZ24:
+        return w * h / 64;
+    case SCE_GS_PSMCT16:
+    case SCE_GS_PSMCT16S:
+    case SCE_GS_PSMZ16:
+    case SCE_GS_PSMZ16S:
+        return w * h / 128;
+    case SCE_GS_PSMT8:
+        return w * h / 256;
+    case SCE_GS_PSMT4:
+        return w * h / 512;
+    }
+    return 0;
+}
+
+/* The power of two that is not smaller than n. */
+int Tim2GetLog2(int n)
+{
+    int i;
+    for (i = 31; i > 0; i--) {
+        if (n >> i & 1)
+            break;
+    }
+    if (1 << i < n)
+        i++;
+    return i;
+}
 
 void FlushTextureCache()
 {
@@ -688,7 +982,7 @@ void ChangeTbpT32(u32 no, u32 bp)
     }
     SetEndTagVramInfo(last);
     for (u32 i = 0; i < info->imageNum; i++) {
-        ((QWORD *)tag->w[1])[1].w[1] = info->field_0x34 + bp;
+        ((QWORD *)tag->w[1])[1].w[1] = info->bitblt.w[1] + bp;
         tag++;
     }
     FlushCache(0);
@@ -795,6 +1089,8 @@ void Vram_clr()
     sceGsLoadImage image;
     u128 *p = (u128 *)0x1000000;
     u32 i;
+    VRAM_INFO *info;
+    u64 tex0;
     for (i = 0x4000; i != 0; i--)
         *p++ = 0;
     for (i = 0; i < 16; i++) {
