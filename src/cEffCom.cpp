@@ -1,9 +1,10 @@
+#include "cObj.h"
 #include "cEffCom.h"
 #include "cEffSys.h"
 #include "caplib.h"
 #include "global.h"
 #include "main.h"
-#include "include_asm.h"
+#include "vu0.h"
 
 #define LIFE_MAX 999
 
@@ -56,7 +57,38 @@ void cEFF_COM::eff_param_set(EMI_DATA *data)
         fallWait = data->fallWait;
 }
 
-INCLUDE_ASM(eff_common_member_set__8cEFF_COMUiUcP4cObjUsUsPfPA3_A3_fT6Uc);
+void cEFF_COM::eff_common_member_set(u32 anmNo, u8 subGroup, cObj *obj, u16 coreFlg, u16 kind, f32 *effPos, MTX *mat, f32 *effAng, u8 group)
+{
+    MTX m;
+
+    this->group = group;
+    this->anmNo = anmNo;
+    this->subGroup = subGroup;
+    this->obj = obj;
+    beFlg = EFF_BE_USE | EFF_BE_DISP | EFF_BE_ANM;
+    this->kind = kind;
+    this->coreFlg = coreFlg;
+    if ((coreFlg & EFF_CORE_NO_ANG) || effAng == NULL) {
+        setUnitVector(ang);
+    } else {
+        copyVec(ang, effAng);
+        this->coreFlg |= EFF_CORE_ANG;
+    }
+    if (effPos == NULL)
+        setUnitVector(pos);
+    else
+        copyVec(pos, effPos);
+    copyVec(startPos, pos);
+    parentMat = mat;
+    sceVu0UnitMatrix(m);
+    sceVu0TransMatrix(*getMyMat(), m, pos);
+    sceVu0TransMatrix(*getMyMatOld(), m, pos);
+    if (mat)
+        this->coreFlg |= EFF_CORE_PARENT;
+    else
+        this->coreFlg &= ~EFF_CORE_PARENT;
+    dieTime = -1;
+}
 
 void cEFF_COM::eff_rotMatrix(MTX &out, MTX &m, VEC &angle)
 {

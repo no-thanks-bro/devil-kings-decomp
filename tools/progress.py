@@ -2,10 +2,10 @@
 """How much of the game is matching C. Prints two lines:
 
     progress: 22.338% of game code in matching C (494,816 / 2,215,120 bytes; 1489 / 4974 functions)
-    apart: 4 / 12 functions that are as a whole vector unit code (312 / 1,308 bytes), not in the number above
+    apart: 4 / 12 functions that are as a whole assembly (312 / 1,308 bytes), not in the number above
 
-The second one: the functions of config/vector_functions.csv. They stand in the source as one asm block
-(tools/check_rules.py checks the list), so they are not C and count in neither side of the first line.
+The second one: the functions of config/vector_functions.csv and of the list WHOLE in tools/check_rules.py. They stand
+in the source as one asm block (tools/check_rules.py checks both lists), so they are not C and count in neither side of the first line.
 
     tools/dk.sh python3 tools/progress.py [--done | --units]
       --done    the finished functions instead, one image:addr per line (copies too)
@@ -282,19 +282,20 @@ def line(t):
 
 
 def split_vector(rows):
-    """-> (the rows of C functions, the rows of the functions that are as a whole vector unit code)."""
-    if not os.path.exists(VECTOR):
-        return rows, []
-    with open(VECTOR, newline="", encoding="utf-8") as f:
-        v = {ref(r["image"], r["addr"]) for r in csv.DictReader(f)}
+    """-> (the rows of C functions, the rows of the functions that are as a whole assembly)."""
+    import check_rules
+    v = set()
+    if os.path.exists(VECTOR):
+        with open(VECTOR, newline="", encoding="utf-8") as f:
+            v = {ref(r["image"], r["addr"]) for r in csv.DictReader(f)}
     both = [], []
     for r in rows:
-        both[ref(r["image"], r["addr"]) in v].append(r)
+        both[ref(r["image"], r["addr"]) in v or check_rules.is_whole(r)].append(r)
     return both
 
 
 def apart(t):
-    return "apart: %d / %d functions that are as a whole vector unit code (%s / %s bytes), not in the number above" % (
+    return "apart: %d / %d functions that are as a whole assembly (%s / %s bytes), not in the number above" % (
         t[2], t[3], format(t[0], ","), format(t[1], ","))
 
 

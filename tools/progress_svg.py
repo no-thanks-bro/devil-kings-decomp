@@ -6,7 +6,7 @@
 The two lines are what tools/progress.py / tools/verify.sh print:
 
     progress: 22.338% of game code in matching C (494,816 / 2,215,120 bytes; 1489 / 4974 functions)
-    apart: 4 / 13 functions that are as a whole vector unit code (312 / 1,308 bytes), not in the number above
+    apart: 4 / 13 functions that are as a whole assembly (312 / 1,308 bytes), not in the number above
 
 Writes
   - docs/progress-dark.svg and docs/progress-light.svg (README.md picks one by the
@@ -14,7 +14,7 @@ Writes
     background - so that the image stretches to the width of the README's text. One
     block = 2 % of the game's code bytes; the block in progress is drawn half-lit;
   - the sentences between the `progress:begin` / `progress:end` markers of README.md: the progress,
-    and the functions that are vector assembly in the original too and are not part of the number.
+    and the functions that are assembly in the original too and are not part of the number.
 
 The output depends only on the numbers, so running it twice changes nothing.
 Do not edit the two images or that sentence by hand.
@@ -73,8 +73,8 @@ def sentence(nbytes, tbytes, nfuncs, tfuncs):
 
 
 def sentence_apart(nfuncs, tfuncs, nbytes, tbytes):
-    return ("Not part of this number: {:,} functions ({:,} bytes) that are PS2 vector assembly in the original game "
-            "too, not C++. {:,} of them ({:,} bytes) are done.").format(tfuncs, tbytes, nfuncs, nbytes)
+    return ("Not part of this number: {:,} functions ({:,} bytes) that are written in assembly in the original game "
+            "too, for the vector unit of the PS2, not in C++. {:,} of them ({:,} bytes) are done.").format(tfuncs, tbytes, nfuncs, nbytes)
 
 
 def update_readme(line):

@@ -1,3 +1,8 @@
+#include "cObj.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEmCtrl.h"
+#include "TxtReader2.h"
 #include "main.h"
 #include "cADX.h"
 #include "cDLLManager.h"
@@ -23,13 +28,14 @@
 #include "libgraph.h"
 #include "libgs.h"
 #include "main_sub.h"
+#include "include_asm.h"
 #include "multitask.h"
 #include "otw.h"
 #include "pad.h"
 #include "ps2.h"
 #include "stdio.h"
 #include "sub.h"
-#include "include_asm.h"
+#include "eectrl.h"
 
 #define SOURCE_FILE "D:/muhon/prog/main.cpp"
 
@@ -96,7 +102,25 @@ int main()
     }
 }
 
-INCLUDE_ASM(Main_Get_Vsync__Fi);
+INCLUDE_DATA
+
+static void Main_loading_vsync();
+static int Main_Get_Hsync(int cause);
+static volatile int gsCsr;
+
+/* The handler of the vertical blank. */
+int Main_Get_Vsync(int cause)
+{
+    VSync_flg++;
+    Sys.vsyncCount++;
+    Adx.vsyncIntrFunc();
+    gsCsr = *GS_CSR;
+    Sys.oddField = !((gsCsr >> 13) & 1);
+    if (Flg_ck(Sys.sysFlag, SYS_LOADING))
+        Main_loading_vsync();
+    ExitHandler();
+    return 1;
+}
 
 /* While something is loaded the vertical blank itself shows the picture for it. */
 static void Main_loading_vsync()
@@ -119,8 +143,13 @@ static void Main_loading_vsync()
     Sys.bufferNo = 0;
 }
 
-INCLUDE_ASM(func_001F8E18);
-extern "C" int func_001F8E18(int cause);
+/* The handler of the timer that counts one line of the picture. */
+static int Main_Get_Hsync(int cause)
+{
+    HSyncFlag = 1;
+    ExitHandler();
+    return 0;
+}
 
 static void Main_init(SYSTEM_WORK *sys)
 {
@@ -283,7 +312,7 @@ void MainGsSwapDBuffDc(capGsDBuffDc *dbuff, int no)
         ((tT_MODE *)T0_MODE)->ZRET = 1;
         ((tT_MODE *)T0_MODE)->CMPE = 1;
         ((tT_MODE *)T0_MODE)->CUE = 0;
-        int id = AddIntcHandler(INTC_TIM0, func_001F8E18, 0);
+        int id = AddIntcHandler(INTC_TIM0, Main_Get_Hsync, 0);
         EnableIntc(INTC_TIM0);
         u64 start = GetTimerSystemTime();
         ((tT_MODE *)T0_MODE)->CUE = 1;

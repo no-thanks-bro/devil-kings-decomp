@@ -15,7 +15,10 @@ FAIL (nothing lands):
       the statement listed there, operands included. No others;
       in a function of config/vector_functions.csv: a function that is as a whole one block of vector
       code. It has one asm statement and no control flow, and in the game at least 85% of its
-      instructions are vector or 128-bit ones. tools/progress.py reports these functions apart.
+      instructions are vector or 128-bit ones. tools/progress.py reports these functions apart;
+      in a function of WHOLE below: as a whole one block too, written by hand in the game, but with fewer vector
+      instructions than that. Each by its name, in its file, with exactly the statement whose hash is listed
+      there; one asm statement and no control flow. No others. Reported apart in the same way.
     Everywhere only instructions of the vector unit and the 128-bit ones, which the compiler cannot
     produce, with the moves to and from them (lq, sq, mfc1, mtc1) and a pointer moved on by quadwords; in the functions of the list also the
     few of a loop (LOOP). No addresses, symbols, directives or .word / .byte / .incbin;
@@ -41,6 +44,7 @@ them are left out, and a line says so.
 """
 import collections
 import csv
+import hashlib
 import importlib
 import os
 import re
@@ -61,9 +65,43 @@ OPERAND = re.compile(r"(?:%\d|-?(?:0x[0-9a-fA-F]+|\d+)|\$?(?:vf|vi)\d+[xyzw]*|\$
                      r"|(?:-?(?:0x[0-9a-fA-F]+|\d+))?\((?:%\d|\$\d+)\))$")
 CONTROL_FILE = "include/eectrl.h"
 CONTROL = {
+    "ExitHandler": "sync; ei",
+    "breakpoint": "break 0",
 }
 # name: (file, the whole statement; every string is one line)
 ORDINARY = {
+    # the stack pointer itself is changed: the compiler never moves it but at the start and the end of a function
+    "changeStack": ("include/eectrl.h", '__asm__ volatile("move $8, %0\\n"\n"sw $29, 0($8)\\n"\n"move $29, %1" : : "r"(save), "r"(stack) : "$8")'),
+    "restoreStack": ("include/eectrl.h", '__asm__ volatile("move $29, %0" : : "r"(stack))'),
+}
+# name: (file, SHA-1 of the whole statement without white space and comments: statement_hash())
+WHOLE = {
+    # the float goes in and out through ordinary registers ($8 or $2 by number), a large part of so short a function
+    "capVu0Sqrt": ("src/caplib.cpp", "4ecc98ca6b7e40fb1249f1de6fe63db4dc2d976d"),
+    # as capVu0Sqrt
+    "capVu0ScaleVector": ("src/caplib.cpp", "e5f23f3dcc686963630b7c9a1c09588d3da9eca3"),
+    # as capVu0Sqrt
+    "capVu0ScaleVectorXYZ2": ("src/caplib.cpp", "31f1edd7133cf6815b9a7b87498c05356349a222"),
+    # as capVu0Sqrt
+    "Seed_set": ("src/caplib.cpp", "7a91a5a615574f098517169334d107f651a8465e"),
+    # as capVu0Sqrt
+    "Rand_set0_1": ("src/caplib.cpp", "21aef5c85775bf67a9dd8f521d92717d0383c455"),
+    # tests the sign of a float in $8 and counts in the integer registers of the vector unit
+    "Adjust_theta": ("src/caplib.cpp", "0a63be899e12a6a76fba7be6e7cbe61a894a522d"),
+    # clears the register of its result, which is also that of y, before it reads y; literal registers and empty delay slots all through
+    "capVu0Atan2": ("src/caplib.cpp", "854d7ecbec98b05e9e3258ddd979ae882b09f7bd"),
+    # a j to a label inside, empty delay slots, and the sine calculated in literal vector registers
+    "capVu0Sin": ("src/caplib.cpp", "b4d5c963de19facb42c02ab4c4f381517896005c"),
+    # as capVu0Sin
+    "capVu0Cos": ("src/caplib.cpp", "b99f5180acd4af2071ad3e6454a32f5833c1a096"),
+    # as capVu0Sin
+    "capVu0SinCos": ("src/caplib.cpp", "a152165a7d4fed7d65a179d5fc89266b124d510b"),
+    # the same j; calls capVu0ecossin with $ra kept in $6 and takes the result from vector registers
+    "capVu0UnitRotMatrixZ": ("src/caplib.cpp", "f0abc83a1c1b6435167a2756ec98fef6fd36b8c7"),
+    # as capVu0UnitRotMatrixZ
+    "capVu0UnitRotMatrixX": ("src/caplib.cpp", "47bccdd353a146b17426f3831a85ad1793e28e07"),
+    # as capVu0UnitRotMatrixZ
+    "capVu0UnitRotMatrixY": ("src/caplib.cpp", "0b1ad2d6fbe452955a61898c152909f44f284c4c"),
 }
 PROCESS = re.compile(r"\b(sub-?agents?|batch(es)? ?\d+|lane[ /]?\d+|parked|mis-?match(es)?|"
                      r"claude|opus|best \d+(\.\d+)?%|\d+(\.\d+)?% match|"
@@ -150,6 +188,19 @@ def ordinary_bad(text, code, m, name):
     return "" if re.sub(r"\s+", "", got) == re.sub(r"\s+", "", ORDINARY[name][1]) else "%s has another text than its entry in ORDINARY" % name
 
 
+def statement_hash(text, code, m):
+    """SHA-1 of the asm statement at m: with its operands and clobbers, without white space and comments ('' = none)."""
+    k = code.find("(", m.end())
+    if k < 0:
+        return ""
+    return hashlib.sha1(re.sub(r"\s+", "", blank(text[m.start():closing(code, k) + 1], False)).encode()).hexdigest()
+
+
+def whole_bad(text, code, m, name):
+    """The same for a function of WHOLE: the statement must have the hash of the list."""
+    return "" if statement_hash(text, code, m) == WHOLE[name][1] else "%s has another text than its entry in WHOLE" % name
+
+
 def control_bad(text, code, m, name):
     """The same for include/eectrl.h: the text must be the one of the list."""
     k = code.find("(", m.end())
@@ -232,6 +283,20 @@ def check_list(rows):
             yield n + "is ordinary code with vector parts: only %d%%" % (100 * vector_part(img, f))
 
 
+def is_whole(row):
+    """Is this row of config/functions.csv a function of WHOLE?"""
+    name = row["name"].split("__")[0]
+    return row["image"] == "main" and name in WHOLE and WHOLE[name][0] == "src/%s.cpp" % row["unit"]
+
+
+def check_whole(rows):
+    """The list WHOLE against config/functions.csv: each name is one function of the game in its file."""
+    n = collections.Counter(r["name"].split("__")[0] for r in rows if is_whole(r) and r["kind"] == "game")
+    for name in WHOLE:
+        if n[name] != 1:
+            yield "tools/check_rules.py: %s of WHOLE is %d functions of %s in the game, not one" % (name, n[name], WHOLE[name][0])
+
+
 def check_asm(rel, text, listed):
     """Rules for asm in one file -> texts."""
     code = blank(text)
@@ -263,17 +328,18 @@ def check_asm(rel, text, listed):
             if w:
                 yield at + w
             continue
+        whole = f[0] in WHOLE and WHOLE[f[0]][0] == rel
         if HELPERS.match(rel):
             if not re.search(r"\binline\b", code[f[1]:f[2]]):
                 yield at + "asm in %s, which is not an inline function" % f[0]
-        elif (unit, f[0]) not in listed:
+        elif not whole and (unit, f[0]) not in listed:
             yield at + "asm in %s: put it into a small named inline function in include/vu0*.h" % f[0]
             continue
         else:
             seen[f] = seen.get(f, 0) + 1
             if seen[f] == 2 or re.search(r"\b(if|for|while|do|switch|goto)\b|\?", code[f[2]:f[3]]):
                 yield at + "%s is not as a whole one asm block" % f[0]
-        w = asm_bad(text, code, m, not HELPERS.match(rel))
+        w = whole_bad(text, code, m, f[0]) if whole else asm_bad(text, code, m, not HELPERS.match(rel))
         if w:
             yield at + w
 
@@ -363,6 +429,8 @@ def main():
     rows = vector_list()
     listed = {(r["unit"], r["name"]) for r in rows}
     bad += check_list(rows)
+    with open(os.path.join(ROOT, "config", "functions.csv"), newline="", encoding="utf-8") as f:
+        bad += check_whole(list(csv.DictReader(f)))
     for top in ("src", "include"):
         for d, _, inside in os.walk(os.path.join(ROOT, top)):
             for f in sorted(inside):

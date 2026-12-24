@@ -5,7 +5,8 @@
 #include "libc.h"
 #include "libgraph.h"
 #include "libgs.h"
-#include "include_asm.h"
+#include "eectrl.h"
+#include "eeregs.h"
 
 #define SOURCE_FILE "D:/muhon/prog/main_sub.cpp"
 
@@ -15,9 +16,19 @@ enum
     NLOOP_CLEAR = 22
 };
 
-INCLUDE_ASM(SetSpadStack__Fv);
+void *pStack_bak;
 
-INCLUDE_ASM(ResetSpadStack__Fv);
+void SetSpadStack()
+{
+    Flg_on(Sys.sysFlag, SYS_SCRATCH);
+    changeStack(&pStack_bak, (void *)(SCRATCHPAD + 0x3FF0));
+}
+
+void ResetSpadStack()
+{
+    Flg_off(Sys.sysFlag, SYS_SCRATCH);
+    restoreStack(pStack_bak);
+}
 
 void Set_bg_mode(u32 on, u8 r, u8 g, u8 b)
 {

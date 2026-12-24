@@ -24,6 +24,7 @@
 #include "stdio.h"
 #include "sub_debug.h"
 #include "vec.h"
+#include "eectrl.h"
 #include "include_asm.h"
 
 #define SOURCE_FILE "D:/muhon/prog/cDebug.cpp"
@@ -55,7 +56,13 @@ cDebug::~cDebug()
 {
 }
 
-INCLUDE_ASM(debugBreak__6cDebugPCc);
+void cDebug::debugBreak(const char *message)
+{
+    hddLogging((char *)message);
+    if (Flg_ck(Sys.debugFlag, DBG_AUTO_LOOP))
+        autoLoopLog((char *)message);
+    breakpoint();
+}
 
 INCLUDE_ASM(ftoa__6cDebugfPcii);
 

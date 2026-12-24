@@ -251,6 +251,7 @@ public:
     {
         EMI_SET_CTRL = 0x1, /* GUESS: moves others, without a place in emiTbl */
         EMI_SET_KEEP = 0x2, /* EFF_KEEP */
+        EMI_SET_PARTS = 0x4, /* goes with the joint EMI_HEAD::partsNo of obj */
         EMI_SET_TND = 0x8,
         EMI_SET_20 = 0x20
     };

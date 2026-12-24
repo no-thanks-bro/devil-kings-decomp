@@ -47,6 +47,7 @@ R = {0: 'R_MIPS_LO16', 1: 'R_MIPS_HI16', 2: 'R_MIPS_26', 3: 'R_MIPS_32', 7: 'R_M
 ELF_R = {2: 3, 4: 2, 5: 1, 6: 0}          # ELF reloc number -> the 2-bit type of the local stream
 KIND = {0: 'none', 1: 'import', 2: 'global', 3: 'weak', 4: 'abs'}
 JR_RA = 0x03E00008
+CAPLIB = (0x129CE8, 0x12AB00)     # the vector library of the game in main (config/units.csv): written in assembly to a large part
 LOADS = {26, 27, 30, 32, 33, 34, 35, 36, 37, 38, 39, 49, 54, 55}
 STORES = {31, 40, 41, 42, 43, 44, 45, 46, 57, 62, 63}
 MEM = LOADS | STORES
@@ -586,6 +587,10 @@ class Image:
             e += 4
         return e, 'limit', out
 
+    def _inner_j(self, t):
+        """Is t a label inside of a function of caplib? Its assembly jumps with j there; the code in front of such a label runs into it."""
+        return self.name == 'main' and CAPLIB[0] <= t < CAPLIB[1] and self.word(t - 8) != JR_RA and self.word(t - 4) != 0
+
     def _find_funcs(self):
         main = self.name == 'main'
         self.tables = {}
@@ -602,8 +607,8 @@ class Image:
             if s.kind in ('global', 'weak') and lo <= s.addr < (hi if main else last + 4) and s.addr % 4 == 0:
                 how[s.addr] = 'sym'
         for a, r in self.reloc_at.items():
-            # every forward j is a tail call too: GCC uses b inside a function (checked on all of main)
-            if r[0] == 2 and isinstance(r[1], int) and lo <= r[1] < hi and (self.word(a) >> 26 == 3 or r[1] > a):
+            # every forward j is a tail call too: GCC uses b inside a function (checked on all of main; caplib: _inner_j)
+            if r[0] == 2 and isinstance(r[1], int) and lo <= r[1] < hi and (self.word(a) >> 26 == 3 or r[1] > a and not self._inner_j(r[1])):
                 how.setdefault(r[1], 'jal')
         if not main:
             how.setdefault(self.header['prologue'], 'ptr')

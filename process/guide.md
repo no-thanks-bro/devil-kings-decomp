@@ -106,8 +106,10 @@ The sound library (CSE) and the memory card library (C) are Capcom's and count.
 
 ## Vector unit code
 
-38 functions, 7 KB. A block of vector instructions belongs in a small named `inline` function in `include/vu0*.h`, one `asm` statement, C++ operands.
-A function that is as a whole one block: `config/vector_functions.csv`. `tools/check_rules.py` refuses every other `asm`.
+A block of vector instructions belongs in a small named `inline` function in `include/vu0*.h`, one `asm` statement, C++ operands.
+What there is: `include/vu0.h` (`setUnitVector`, `addScalarXYZ`), `include/eectrl.h` (interrupts, stack, break: entries in CONTROL and ORDINARY).
+A function that is as a whole one block: `config/vector_functions.csv`, or by name and hash in WHOLE of `tools/check_rules.py`; all in caplib.
+`tools/check_rules.py` refuses every other `asm`. A new helper needs a yes of the main session and a line in the table of `README.md`.
 
 ## Compiler habits
 

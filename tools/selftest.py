@@ -1200,6 +1200,45 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
             check("check_rules.py: a helper with %s for %s" % (b or "nothing", a), a in text and len(got) == 1 and "another text" in got[0], got)
         R.ORDINARY = real
 
+    def whole(self, R, listed):
+        """The functions of WHOLE: by name, in their file, with exactly the text of the source. Every one of them, as it stands in src/."""
+        for name, (rel, _) in sorted(R.WHOLE.items()):
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                t = f.read()
+            _, a, _, e = next(d for d in R.functions(R.blank(t)) if d[0] == name)
+            text = t[a:e + 1].lstrip()
+            k = text.index("__asm__")
+            stmt = text[k:text.index(");", k) + 2]
+            for what, r, x, want in (
+                    ("the text of the source", rel, text, ""),
+                    ("other white space", rel, text.replace("\n    ", "\n\t"), ""),
+                    ("one changed register", rel, re.sub(r"\$vf5\b", "$vf9", text, count=1), "another text"),
+                    ("one more instruction", rel, text.replace('__asm__ volatile("', '__asm__ volatile("addu $2, $3, $4\\n"\n"', 1), "another text"),
+                    ("one instruction less", rel, re.sub(r'(volatile\()"[^"]*"\s*', r"\1", text, count=1), "another text"),
+                    ("another clobber", rel, text.replace(");", ', "memory");', 1), "another text"),
+                    ("without volatile", rel, text.replace(" volatile", "", 1), "another text"),
+                    ("a name that is not listed", rel, text.replace(name + "(", "Another("), "include/vu0"),
+                    ("another file", "src/u.cpp", text, "include/vu0"),
+                    ("a file of the modules with the same name", rel.replace("src/", "src/modules/"), text, "include/vu0"),
+                    ("a header", "include/x.h", text, "include/vu0"),
+                    ("a second statement", rel, text.replace(stmt, stmt + "\n    " + stmt), "one asm block"),
+                    ("control flow around it", rel, text.replace("__asm__", "if (gX) __asm__", 1), "one asm block")):
+                got = list(R.check_asm(r, x, listed))
+                ok = not got if not want else len(got) >= 1 and any(want in g for g in got)
+                check("check_rules.py: %s of WHOLE, %s" % (name, what), ok and (what.startswith("the text") or x != text or r != rel), got)
+        with open(os.path.join(ROOT, "config", "functions.csv"), newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        got = list(R.check_whole(rows))
+        check("check_rules.py: WHOLE is in the game", not got, got)
+        real, R.WHOLE = R.WHOLE, {**R.WHOLE, "Nothing": ("src/caplib.cpp", ""), "capVu0Acos": ("src/main.cpp", "")}
+        got = list(R.check_whole(rows))
+        R.WHOLE = real
+        check("check_rules.py: a name of WHOLE that the game does not have, or not in that file", len(got) == 2 and "Nothing" in got[0] and "capVu0Acos" in got[1], got)
+        import progress as P
+        c, v = P.split_vector(rows)
+        check("progress.py: each function of the two lists counts apart, once", len(v) == len(R.vector_list()) + len(R.WHOLE) and len(c) + len(v) == len(rows)
+              and not any(R.is_whole(r) for r in c) and all(r["kind"] == "game" and not r["dup_of"] for r in v), (len(c), [r["name"] for r in v]))
+
     def made(self):
         """classes.py: the size of an object whose constructor stands in the code of the function that makes it."""
         import classes
@@ -1284,6 +1323,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
             check("check_rules.py: " + what, (not got) if not want else (len(got) >= 1 and any(want in g for g in got)), got)
         R.CONTROL = real
         self.ordinary(R, listed)
+        self.whole(R, listed)
         both = "#define M(x) y(x)\n" + inl % good
         got = list(R.check_asm("include/vu0x.h", both, listed)) + list(R.check_asm("include/vu0x.h", both.replace("inline ", ""), listed))
         check("check_rules.py: a macro in front of a helper", len(got) == 1 and "asm in F, which is not" in got[0], got)

@@ -240,7 +240,7 @@ public:
     virtual void eff_common_member_set(u32, u8, cObj *, u16, u16, f32 *, MTX *, f32 *, u8);
     int ckEffBeFlg(u32 a) { return beFlg & a; }
     void onEffBeFlg(u32 a) { beFlg |= a; }
-    inline void offEffBeFlg(u32); /* inline, not written yet */
+    void offEffBeFlg(u32 a) { beFlg &= ~a; }
     void setRno01(u8 a, u8 b)
     {
         rno0 = a;
@@ -291,7 +291,7 @@ public:
     u8 rno2;              /* 0x140 ? */
     u8 rno3;              /* 0x141 ? */
     u8 field_0x142[0x1];   /* 0x142 */
-    u8 field_0x143;        /* 0x143 */
+    u8 group;              /* 0x143: the list of cEFF_SYSTEM it is in */
     u8 fadeInTime;         /* 0x144 */
     u8 fallWait;           /* 0x145: frames until it begins to fall */
     s16 count;             /* 0x146: frames, or the number of its block (cEFF_ESP::esp_move04) */
@@ -303,7 +303,7 @@ public:
     cObj *obj;             /* 0x150 */
     MTX *parentMat;        /* 0x154: the effect goes with it */
     u8 tagReady;           /* 0x158: one bit for each picture: its packet is prepared */
-    u8 group;              /* 0x159 */
+    u8 subGroup;           /* 0x159, GUESS: always 0 */
     s16 life;              /* 0x15A: in frames, 0 to 999; 0 = without an end */
     /* 0x15C: virtual table */
     /* size 0x160 */

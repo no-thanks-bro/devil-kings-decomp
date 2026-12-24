@@ -12,6 +12,7 @@
 #include "libgraph.h"
 #include "sub.h"
 #include "sub_draw.h"
+#include "vu0.h"
 #include "include_asm.h"
 
 /* The picture lies around 2048 in the coordinates of the GS. An effect whose middle is farther out than this is not drawn. */
@@ -395,7 +396,128 @@ void cEFF_ESP::esp_move04()
 
 INCLUDE_ASM(esp_move05__8cEFF_ESP);
 
-INCLUDE_ASM(calc_pos__8cEFF_ESP);
+void cEFF_ESP::calc_pos()
+{
+    VEC rot;
+    VEC way;
+    VEC dir;
+
+    sceVu0MulVector(spd, spd, data->spdMul);
+    if (fallWait == 0)
+        fallSpd += data->gravity;
+    else
+        fallWait--;
+    pos[1] += fallSpd;
+    if (drawType == EFF_DRAW_POLY2D) {
+        size[2] += rotSpd;
+        size[2] = Adjust_theta(size[2]);
+    } else if (drawType == EFF_DRAW_POLY3D || drawType == EFF_DRAW_POLY3D_DIV) {
+        if (followTime != 0 && (coreFlg & EFF_CORE_PARENT))
+            copyVec(rot, ang);
+        else
+            copyVec(rot, size);
+        switch (turnAxis) {
+            case 4:
+                addScalarXYZ(rot, rot, rotSpd);
+                rot[0] = Adjust_theta(rot[0]);
+                rot[1] = Adjust_theta(rot[1]);
+                rot[2] = Adjust_theta(rot[2]);
+                break;
+            case 1:
+                rot[0] += rotSpd;
+                rot[0] = Adjust_theta(rot[0]);
+                break;
+            case 2:
+                rot[1] += rotSpd;
+                rot[1] = Adjust_theta(rot[1]);
+                break;
+            case 3:
+                rot[2] += rotSpd;
+                rot[2] = Adjust_theta(rot[2]);
+                break;
+        }
+        if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+            copyVec(ang, rot);
+            sceVu0UnitMatrix(*getMyMat());
+            sceVu0RotMatrix(*getMyMat(), *getMyMat(), ang);
+            capVu0MulMatrix2(*getMyMat(), parentMat[Sys.bufferNo], *getMyMat());
+        } else {
+            copyVec(size, rot);
+            sceVu0UnitMatrix(*getMyMat());
+            sceVu0RotMatrix(*getMyMat(), *getMyMat(), size);
+            if ((coreFlg & EFF_CORE_PARENT) && !(coreFlg & EFF_CORE_10))
+                capVu0MulMatrix2(*getMyMat(), lastMat, *getMyMat());
+        }
+    }
+    if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
+        capVu0AddVectorXYZ(startPos, startPos, spd);
+        startPos[3] = 1.0f;
+        if (followTime != FOLLOW_ALWAYS)
+            followTime--;
+        if (followTime == 0) {
+            if (moveType != MOVE_GATHER) {
+                capVu0ApplyMatrixXYZ(spd, parentMat[Sys.bufferNo], spd);
+                spd[3] = 1.0f;
+            }
+            if (!(coreFlg & EFF_CORE_10)) {
+                copyMtx(lastMat, parentMat[Sys.bufferNo]);
+                lastMat[3][0] = 0.0f;
+                lastMat[3][1] = 0.0f;
+                lastMat[3][2] = 0.0f;
+                lastMat[3][3] = 1.0f;
+            }
+        }
+        sceVu0ApplyMatrix(pos, parentMat[Sys.bufferNo][0], startPos);
+    } else {
+        capVu0AddVectorXYZ(pos, pos, spd);
+        pos[3] = 1.0f;
+    }
+    copyVec((*getMyMat())[3], pos);
+    if (drawType == EFF_DRAW_LINE) {
+        way[0] = 0.0f;
+        way[1] = 0.0f;
+        way[2] = width;
+        way[3] = 1.0f;
+        if (coreFlg & EFF_CORE_PARENT) {
+            if (followTime == 0) {
+                capVu0SubVectorXYZ(dir, size, pos);
+                ang[1] = atan2f(dir[0], dir[2]);
+                ang[0] = -atan2f(dir[1], capVu0Sqrt(dir[0] * dir[0] + dir[2] * dir[2]));
+                ang[2] = 0.0f;
+                ang[3] = 1.0f;
+                if (ang[0] > PI / 2)
+                    ang[0] = PI - ang[0];
+                else if (ang[0] < -PI / 2)
+                    ang[0] = -PI - ang[0];
+            } else {
+                capVu0ApplyMatrixXYZ(way, parentMat[Sys.bufferNo], way);
+                way[3] = 1.0f;
+            }
+        }
+        switch (turnAxis) {
+            case 4:
+                addScalarXYZ(ang, ang, rotSpd);
+                ang[0] = Adjust_theta(ang[0]);
+                ang[1] = Adjust_theta(ang[1]);
+                ang[2] = Adjust_theta(ang[2]);
+                break;
+            case 1:
+                ang[0] += rotSpd;
+                ang[0] = Adjust_theta(ang[0]);
+                break;
+            case 2:
+                ang[1] += rotSpd;
+                ang[1] = Adjust_theta(ang[1]);
+                break;
+            case 3:
+                ang[2] += rotSpd;
+                ang[2] = Adjust_theta(ang[2]);
+                break;
+        }
+        My_rot_dir(ang, way, size);
+        capVu0AddVectorXYZ(size, size, pos);
+    }
+}
 
 void cEFF_ESP::animation()
 {
@@ -452,7 +574,68 @@ void cEFF_ESP::com_init()
     init_common();
 }
 
-INCLUDE_ASM(init_spd__8cEFF_ESP);
+void cEFF_ESP::init_spd()
+{
+    VEC effPos;
+    VEC way;
+
+    sceVu0UnitMatrix(*getMyMat());
+    spd[0] += data->spdRand[0] * Rand_set_sp1_1();
+    spd[1] += data->spdRand[1] * Rand_set_sp1_1();
+    spd[2] += data->spdRand[2] * Rand_set_sp1_1();
+    if (coreFlg & EFF_CORE_PARENT) {
+        sceVu0ApplyMatrix(effPos, parentMat[Sys.bufferNo][0], startPos);
+        if (coreFlg & EFF_CORE_ANG) {
+            My_rot_dir(ang, spd, spd);
+        } else if (followTime == 0 && moveType != MOVE_GATHER) {
+            capVu0ApplyMatrixXYZ(spd, parentMat[Sys.bufferNo], spd);
+            spd[3] = 1.0f;
+        }
+        copyVec(pos, effPos);
+        pos[3] = 1.0f;
+    } else if (coreFlg & EFF_CORE_ANG) {
+        My_rot_dir(ang, spd, spd);
+    }
+    if (drawType == EFF_DRAW_LINE) {
+        setUnitVector(way);
+        way[2] = width;
+        if (!(coreFlg & EFF_CORE_ANG))
+            copyVec(ang, size);
+        if (coreFlg & EFF_CORE_PARENT) {
+            capVu0ApplyMatrixXYZ(way, parentMat[Sys.bufferNo], way);
+            way[3] = 1.0f;
+        }
+        My_rot_dir(ang, way, size);
+        capVu0AddVectorXYZ(size, size, pos);
+        size[3] = 1.0f;
+    } else if (drawType == EFF_DRAW_POLY3D || drawType == EFF_DRAW_POLY3D_DIV) {
+        if (coreFlg & EFF_CORE_PARENT) {
+            if (coreFlg & EFF_CORE_ANG) {
+                ang[0] = Adjust_theta(ang[0] + size[0]);
+                ang[1] = Adjust_theta(ang[1] + size[1]);
+                ang[2] = Adjust_theta(ang[2] + size[2]);
+            } else {
+                copyVec(ang, size);
+            }
+            sceVu0RotMatrix(*getMyMat(), *getMyMat(), ang);
+            capVu0MulMatrix2(*getMyMat(), parentMat[Sys.bufferNo], *getMyMat());
+            if (followTime == 0 && !(coreFlg & EFF_CORE_10)) {
+                copyMtx(lastMat, parentMat[Sys.bufferNo]);
+                lastMat[3][0] = 0.0f;
+                lastMat[3][1] = 0.0f;
+                lastMat[3][2] = 0.0f;
+                lastMat[3][3] = 1.0f;
+            }
+        } else {
+            if (coreFlg & EFF_CORE_ANG) {
+                size[0] = Adjust_theta(ang[0] + size[0]);
+                size[1] = Adjust_theta(ang[1] + size[1]);
+                size[2] = Adjust_theta(ang[2] + size[2]);
+            }
+            sceVu0RotMatrix(*getMyMat(), *getMyMat(), size);
+        }
+    }
+}
 
 void cEFF_ESP::init_common()
 {

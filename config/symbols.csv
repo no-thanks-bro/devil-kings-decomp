@@ -107,3 +107,5 @@ ID,0xe630,__static_initialization_and_destruction_0$cMemoryCard
 main,0x113D38,getMapArea__FUi
 main,0x103440,isComboFlash__FUiUi
 main,0x105c00,isTimerStop__Fv
+main,0x2a8090,sinTbl
+main,0x1f8e18,Main_Get_Hsync__Fi
