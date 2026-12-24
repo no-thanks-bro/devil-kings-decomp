@@ -27,7 +27,15 @@ enum SS_ACTION
     SS_OFF = 0,
     SS_ON = 1,
     SS_FADE_OUT = 2,
-    SS_FADE_IN = 3
+    SS_FADE_IN = 3,
+    SS_RELEASE = 4 /* it is not needed any more */
+};
+
+/* The same of a picture of an item or a weapon */
+enum SS_ITEM_ACTION
+{
+    SS_ITEM_SET = 2,  /* show the item SSWk::arg */
+    SS_WEAPON_SET = 3 /* and the weapon */
 };
 
 /* SSWk::flag */
@@ -125,6 +133,56 @@ struct BGWk
     /* size 0x5C */
 };
 
+/* A place or a speed, copied as one. */
+struct SS_XY
+{
+    f32 x;
+    f32 y;
+};
+
+/* How a part or a sheet moves to its place. */
+struct SSMoveData
+{
+    f32 targetX; /* 0x00 */
+    f32 targetY; /* 0x04 */
+    f32 speedX;  /* 0x08 */
+    f32 addX;    /* 0x0C */
+    f32 speedY;  /* 0x10 */
+    f32 addY;    /* 0x14 */
+};
+
+/* Where a text stands. */
+struct SSLetterData
+{
+    f32 x;      /* 0x00 */
+    f32 y;      /* 0x04 */
+    f32 scaleX; /* 0x08 */
+    f32 scaleY; /* 0x0C */
+    u8 color;   /* 0x10: its row in the table with the colours */
+};
+
+/* Where a number stands. */
+struct SSNumberData
+{
+    f32 x;       /* 0x00 */
+    f32 y;       /* 0x04 */
+    f32 scaleX;  /* 0x08 */
+    f32 scaleY;  /* 0x0C */
+    u8 color;    /* 0x10: its row in the table with the colours */
+    bool isRight; /* 0x14: it ends at x */
+    int digits;  /* 0x18: filled up with 0 to so many */
+    u32 center;  /* 0x1C */
+    int pri;     /* 0x20 */
+    u16 polyNum; /* 0x24: pictures it can take */
+};
+
+/* A bar in one colour. */
+struct SSBarData
+{
+    f32 field_0x0[3];
+    u32 color; /* 0xC */
+};
+
 /* The whole screen gets dark at its end and bright at its start, the music with it. */
 struct SSBlackOut
 {
@@ -133,7 +191,8 @@ struct SSBlackOut
         STEP_NONE = 0,
         STEP_INIT = 1,
         STEP_FADE = 2,
-        STEP_WAIT = 3
+        STEP_WAIT = 3,
+        STEP_END = 99
     };
     enum
     {
@@ -165,7 +224,8 @@ enum SS_PAUSE_ACTION
     SS_PAUSE_DARK = 1,
     SS_PAUSE_BRIGHT = 2,
     SS_PAUSE_BRIGHT_PICTURE = 4, /* GUESS: the texts stay away */
-    SS_PAUSE_BRIGHT_NO_PAD = 8   /* and the buttons do nothing */
+    SS_PAUSE_BRIGHT_NO_PAD = 8,  /* and the buttons do nothing */
+    SS_PAUSE_STAY = 0x80         /* it is dark and stays so */
 };
 
 /* The texts of a screen appear and go together. */

@@ -526,6 +526,11 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] an inline function ends with the block for "found" first in its callers, but with the other one first in its own copy -> two `return`s: `if (hit) { ...; return y; } return NONE;` (cEnemyHuman::getPosY).
 - [order] `daddu s1,zero` in the delay slot of a call, ours in front of the arguments -> the assignment stands behind the call in the source: `f(); wing = 0;` (cEm06::Fly_move).
 - [code] a struct with a constructor inside of another one takes a pointer register for it, the game goes through `$sp` -> two locals, one behind the other (cEm06::em06_r1_move_fly_atk).
+- [order] in a loop over an array the pointer counts on (`addiu a1,4`) right behind its load, ours at the end of the body; and `daddu t5,a1` in front -> a pointer that walks: `end = data[1].rgba; for (...) { value = *end++; ... }` (FlashColorProcessing).
+- [regs] `w = a * *p++; h = b * *p++;`: the game loads every factor into $f0, ours takes $f0 and $f1 by turns -> the factor goes through one local: `rate = *p++; w = a * rate;` (ss_w_prog_type08).
+- [code] two pointers walk over a local `f32 pos[4][4]` (`sp`, `sp + 4`), the game has one -> `VEC pos[4]` (ss_w_prog_type49).
+- [flow] `bnel v0,zero; li v0,X; jr ra; nop` at the end where ours makes `movz` -> the `return 0` at the end is missing in the source (PickupPadData).
+- [code] `ldl/ldr/sdl/sdr` for two floats of a struct aligned to 16 -> a struct of two floats is copied, not `memcpy` (it gives `ld/sd`).
 - [code] the address of a global (`CamWork.worldScreen`) is made anew at every use, ours keeps it in a saved register -> a local pointer for the whole function: it finds no
   register and is made again each time. Constants of the scratchpad on the stack (`lui; sw; lw; ori; sw`) are such locals too; their order decides (srp_3d_draw of cEffSrp).
 - [code] a member pointer is loaded again at the top of a loop though the bottom has just loaded it, ours keeps it in a register -> the loop reads it through its getter, `get_Group()->info[i]`, not `group->info[i]` (cEm35::setUmaKirihanasi).

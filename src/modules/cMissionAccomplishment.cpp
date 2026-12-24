@@ -20,6 +20,7 @@
 #include "global.h"
 #include "libpad.h"
 #include "main_sub.h"
+#include "sub_draw.h"
 #include "include_asm.h"
 
 /* Numbers of files, sounds and effects */
@@ -39,17 +40,32 @@ enum
     STREAM_ENDING = 0xB1,
     SE_LETTER = 12,
     SE_MAP = 50,
-    EFFECT_TITLE = 0x4AE
+    SE_SCORE = 28,
+    TEX_NUMBER = 0x15,
+    EFFECT_TITLE = 0x4AE,
+    EFFECT_AURA = 0x4E6
 };
 
 enum
 {
     EXIT_END = 99,       /* exitStep */
-    COUNTRY_FLASH = 7,     /* actions of a country on the map */
-    COUNTRY_HELD = 8,      /* in the colour of the lord who had it */
+    COUNTRY_OWNER = 3,     /* actions of a country on the map; here it takes the colour of the lord who has it */
+    COUNTRY_FLASH_ON = 4,
+    COUNTRY_FLASH_LATER = 6,
+    COUNTRY_FLASH = 7,
+    COUNTRY_HELD = 8,      /* GUESS: in the colour of the lord who had it */
     COUNTRY_FLASH_ALL = 9,
+    COUNTRY_STEP_OFF = 0,  /* and its steps */
+    COUNTRY_STEP_HIDDEN = 1,
+    COUNTRY_STEP_ON_LATER = 2,
+    COUNTRY_STEP_FLASH_LATER = 3,
+    COUNTRY_STEP_FLASH = 4,
+    COUNTRY_STEP_FLASH_ALL = 5,
+    COUNTRY_STEP_STAY = 99,
     FLASH_START = 6,       /* action of flash[] */
     FLASH_END = 2,         /* flashState[] */
+    FLASH_FOREVER = 0x7FFF, /* flashCount[] */
+    PAD_ARROWS = SCE_PADLup | SCE_PADLright | SCE_PADLdown | SCE_PADLleft,
     FRAME_SEC = 60,
     FRAME_MIN = 60 * FRAME_SEC,
     FRAME_HOUR = 60 * FRAME_MIN
@@ -59,6 +75,36 @@ extern SSPolyData mission_accomplishment_poly_data[];
 extern s16 uso_eff_time_data[2]; /* what the timer shows when the effect and the voice begin */
 extern u32 WinVoiceData[PLAYER_MAX];
 extern u32 EndingMovieData[PLAYER_MAX];
+
+/* One of the two ends that a colour goes to and fro between. */
+struct FLASH_COLOR
+{
+    f32 rgba[4]; /* 0x00 */
+    f32 speed;   /* 0x10: from here to the other one */
+    f32 add;     /* 0x14 */
+    s16 timer;   /* 0x18 */
+    s16 count;   /* 0x1A: of the second one: how often it flashes */
+};
+
+extern f32 stage_map_color_data[][3];
+extern FLASH_COLOR FlashColorData[][2];
+extern f32 MapPointPosData[COUNTRY_MAX][2];
+extern SSMoveData ma_type03_speed_data[];
+extern SSMoveData ma_BG_speed_data[];
+extern SSLetterData ma_letter_pos_data[];
+extern SSNumberData ma_numerical_pos_data[];
+extern f32 ma_letter_color_data[][4];
+extern SSBarData MA_BarData[];
+extern u32 ma_ItemTexData[];
+extern u8 MA_type07_FaceUVData[PLAYER_MAX][2];
+extern u8 MA_type07_TechUVData[7][2];
+extern f32 ma_type08_data[4][8];
+extern ShakeParam MA_ShakeData[2];
+extern u8 MA_type10_ItemUVData[4][2];
+extern u8 MA_type10_WeaponUVData[][2];
+extern s16 MA_MoveBGTimeData[2][9];
+extern f32 ma_eff_correct_data[5][2];
+extern f32 MAAuraEffCorrectData[4];
 
 cMissionAccomplishment::cMissionAccomplishment() : step(STEP_INIT)
 {
@@ -1187,66 +1233,1323 @@ void cMissionAccomplishment::FadeOut_Alpha(SSWk *wk, f32 alpha)
     poly4FT[wk->polyNo]->SetRgba(rgba);
 }
 
-INCLUDE_ASM(ss_w_prog_type02__22cMissionAccomplishmentP4SSWk);
+/* A country on the map. */
+void cMissionAccomplishment::ss_w_prog_type02(SSWk *wk)
+{
+    if (wk->request) {
+        switch (wk->action) {
+        case SS_OFF:
+            wk->step = COUNTRY_STEP_OFF;
+            wk->timer = 0;
+            break;
+        case SS_ON:
+            wk->step = COUNTRY_STEP_STAY;
+            setup_MAP_color(wk, 1, Game.selectPlayerNo, wk->rgba);
+            poly4FT[wk->polyNo]->SetRgba(wk->rgba);
+            wk->disp = 1;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            break;
+        case COUNTRY_HELD:
+            wk->step = COUNTRY_STEP_STAY;
+            setup_MAP_color(wk, 1, Game.data.player[Game.selectPlayerNo].lastLord[Game.mode], wk->rgba);
+            poly4FT[wk->polyNo]->SetRgba(wk->rgba);
+            wk->disp = 1;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            break;
+        case COUNTRY_FLASH_LATER:
+            wk->step = COUNTRY_STEP_FLASH_LATER;
+            wk->disp = 1;
+            wk->timer = 0;
+            wk->arg = 0;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            break;
+        case COUNTRY_FLASH_ALL:
+            wk->timer = 0;
+            wk->step = COUNTRY_STEP_FLASH_ALL;
+            wk->disp = 1;
+            wk->arg = 4;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            break;
+        case COUNTRY_FLASH:
+            wk->step = COUNTRY_STEP_FLASH;
+            wk->disp = 1;
+            wk->arg = 2;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            break;
+        case COUNTRY_OWNER: {
+            VEC rgba;
 
-INCLUDE_ASM(setup_MAP_color__22cMissionAccomplishmentP4SSWkUcUsRA3_f);
+            wk->step = COUNTRY_STEP_FLASH_LATER;
+            wk->disp = 1;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            setup_MAP_color(wk, 0, Game.data.player[Game.selectPlayerNo].country[wk->kind].field_0x01, rgba);
+            poly4FT[wk->polyNo]->SetRgba(rgba);
+            break;
+        }
+        case COUNTRY_FLASH_ON:
+            wk->step = COUNTRY_STEP_FLASH;
+            break;
+        }
+        wk->request = 0;
+        wk->subStep = 0;
+    }
+    switch (wk->step) {
+    case COUNTRY_STEP_OFF:
+        if (--wk->timer <= 0) {
+            wk->step = COUNTRY_STEP_HIDDEN;
+            wk->disp = 0;
+            wk->action = SS_OFF;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
+        }
+        break;
+    case COUNTRY_STEP_HIDDEN:
+        break;
+    case COUNTRY_STEP_ON_LATER:
+        if (--wk->timer <= 0) {
+            wk->step = COUNTRY_STEP_STAY;
+            setup_MAP_color(wk, 1, Game.selectPlayerNo, wk->rgba);
+            poly4FT[wk->polyNo]->SetRgba(wk->rgba);
+            wk->disp = 1;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        }
+        break;
+    case COUNTRY_STEP_FLASH_LATER:
+        switch (wk->subStep) {
+        case 0:
+            if (--wk->timer <= 0) {
+                wk->subStep++;
+                flash[wk->arg].action = FLASH_START;
+                flash[wk->arg].timer = 0;
+            }
+            break;
+        case 1:
+            poly4FT[wk->polyNo]->SetRgba(flash[wk->arg].rgba);
+            break;
+        }
+        break;
+    case COUNTRY_STEP_FLASH:
+        switch (wk->subStep) {
+        case 0:
+            if (flashState[2] == 0)
+                poly4FT[wk->polyNo]->SetRgba(flash[0].rgba);
+            else
+                poly4FT[wk->polyNo]->SetRgba(flash[2].rgba);
+            break;
+        }
+        break;
+    case COUNTRY_STEP_FLASH_ALL:
+        poly4FT[wk->polyNo]->SetRgba(flash[wk->arg].rgba);
+        break;
+    case COUNTRY_STEP_STAY:
+        break;
+    }
+}
 
-INCLUDE_ASM(ss_w_prog_type03__22cMissionAccomplishmentP4SSWk);
+/* The colour of the lord no. */
+void cMissionAccomplishment::setup_MAP_color(SSWk *wk, u8 kind, u16 no, VEC &rgba)
+{
+    for (s16 i = 0; i < 3; i++)
+        rgba[i] = stage_map_color_data[no][i];
+    rgba[3] = 127.0f;
+}
 
-INCLUDE_ASM(ss_w_prog_type04__22cMissionAccomplishmentP4SSWk);
+/* A picture that moves to its place. */
+void cMissionAccomplishment::ss_w_prog_type03(SSWk *wk)
+{
+    VEC xywh[2]; /* not used */
 
-INCLUDE_ASM(ss_w_prog_type05__22cMissionAccomplishmentP4SSWk);
+    switch (wk->step) {
+    case 0:
+        if (wk->action != SS_OFF) {
+            wk->step = 1;
+            wk->disp = 1;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        }
+        break;
+    case 1:
+        if (wk->request) {
+            if (--wk->timer <= 0) {
+                wk->step++;
+                wk->targetX = ma_type03_speed_data[wk->kind].targetX;
+                wk->targetY = ma_type03_speed_data[wk->kind].targetY;
+                wk->speedX = ma_type03_speed_data[wk->kind].speedX;
+                wk->speedY = ma_type03_speed_data[wk->kind].speedY;
+                wk->addX = ma_type03_speed_data[wk->kind].addX;
+                wk->addY = ma_type03_speed_data[wk->kind].addY;
+            }
+        }
+        break;
+    case 2:
+        if (move_XY(wk) == 0)
+            wk->step++;
+        break;
+    default:
+        if (wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+            wk->action = SS_OFF;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(ss_w_prog_type06__22cMissionAccomplishmentP4SSWk);
+void cMissionAccomplishment::ss_w_prog_type04(SSWk *wk)
+{
+}
 
-INCLUDE_ASM(ss_w_prog_type07__22cMissionAccomplishmentP4SSWk);
+void cMissionAccomplishment::ss_w_prog_type05(SSWk *wk)
+{
+}
 
-INCLUDE_ASM(ss_w_prog_type08__22cMissionAccomplishmentP4SSWk);
+/* A weapon of the character; it is dark when he does not have it. */
+void cMissionAccomplishment::ss_w_prog_type06(SSWk *wk)
+{
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_ON) {
+            if (--wk->timer <= 0) {
+                wk->step++;
+                if (Game.data.player[Game.selectPlayerNo].weaponLevel[wk->kind] == 0)
+                    SetupDark(wk, 0.2f);
+            }
+        }
+        break;
+    case 1:
+        if (wk->action == SS_ON) {
+            if (wk->disp == 0) {
+                wk->disp = 1;
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            }
+        } else {
+            if (wk->disp == 1) {
+                wk->disp = 0;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+            }
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(move_widthXY__22cMissionAccomplishmentP4SSWk);
+/* The face of the character and his skills. */
+void cMissionAccomplishment::ss_w_prog_type07(SSWk *wk)
+{
+    VEC uv;
+    f32 w, h;
+    u8 u, v;
+    s8 no;
 
-INCLUDE_ASM(ss_w_prog_type09__22cMissionAccomplishmentP4SSWk);
+    switch (wk->step) {
+    case 0:
+        if (wk->action != SS_OFF) {
+            if (--wk->timer <= 0) {
+                wk->step++;
+                wk->disp = 1;
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            }
+        }
+        break;
+    case 1:
+        ss_w_get_UV(wk, uv);
+        h = uv[3] - uv[1];
+        w = uv[2] - uv[0];
+        switch (wk->kind) {
+        case 8:
+            wk->step = 99;
+            no = Game.selectPlayerNo;
+            u = MA_type07_FaceUVData[no][0];
+            v = MA_type07_FaceUVData[no][1];
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            wk->step = 99;
+            if (Game.data.player[Game.selectPlayerNo].field_0x015[wk->kind])
+                no = wk->kind;
+            else
+                no = 6;
+            u = MA_type07_TechUVData[no][0];
+            v = MA_type07_TechUVData[no][1];
+            break;
+        }
+        uv[0] = u * w;
+        uv[1] = v * h;
+        uv[2] = uv[0] + w;
+        uv[3] = uv[1] + h;
+        ss_w_set_UV(wk, uv);
+        ss_w_update(wk->polyKind, wk->polyNo);
+        break;
+    }
+}
+
+/* A picture that flies in, gets small and large and shakes. */
+void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
+{
+    VEC xywh[2]; /* not used */
+    VEC move;
+    f32 *data;
+    f32 rate;
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            return;
+        wk->step++;
+        wk->subStep = 0;
+        wk->disp = 1;
+        ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        break;
+    case 1:
+        if (wk->request) {
+            if (--wk->timer <= 0) {
+                wk->step++;
+                wk->targetX = ma_type03_speed_data[wk->kind].targetX;
+                wk->targetY = ma_type03_speed_data[wk->kind].targetY;
+                wk->speedX = ma_type03_speed_data[wk->kind].speedX;
+                wk->speedY = ma_type03_speed_data[wk->kind].speedY;
+                wk->addX = ma_type03_speed_data[wk->kind].addX;
+                wk->addY = ma_type03_speed_data[wk->kind].addY;
+            }
+        }
+        break;
+    case 2:
+        if (move_XY(wk) == 0) {
+            wk->step++;
+            wk->subStep = 0;
+            wk->animeNo = 0;
+            wk->animeCount = 0;
+            *(SS_XY *)&wk->speedX = *(SS_XY *)&wk->x; /* the place that it shakes around */
+            shakeParam = MA_ShakeData[wk->kind];
+            shakeParam = MA_ShakeData[0];
+            shake[wk->kind].init(&shakeParam, 2);
+        }
+        break;
+    case 3:
+        if (--wk->timer <= 0) {
+            wk->step++;
+            wk->request = 0;
+            wk->addX = wk->w;
+            wk->addY = wk->h;
+            data = ma_type08_data[0];
+            rate = *data++;
+            wk->w = wk->addX * rate;
+            rate = *data++;
+            wk->h = wk->addY * rate;
+            rate = *data++;
+            wk->targetW = wk->addX * rate;
+            rate = *data++;
+            wk->targetH = wk->addY * rate;
+            wk->speedW = *data++;
+            wk->speedH = *data++;
+            wk->addW = *data++;
+            wk->addH = *data++;
+        }
+        break;
+    case 4:
+        if (move_widthXY(wk) == 0) {
+            wk->step++;
+            wk->subStep = 1;
+            wk->timer = 0;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_SCORE, 0);
+        }
+        break;
+    case 5:
+        if (--wk->timer <= 0) {
+            wk->timer = 60;
+            wk->step++;
+        }
+        break;
+    case 6:
+        shake[wk->kind].shake(move, false);
+        wk->x = wk->speedX + move[0];
+        wk->y = wk->speedY + move[1];
+        if (--wk->timer <= 0)
+            wk->step++;
+        break;
+    case 7:
+        if (wk->action == SS_OFF) {
+            wk->step = 99;
+            wk->disp = 0;
+            wk->action = SS_OFF;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
+        }
+        break;
+    }
+    switch (wk->subStep) {
+    case 0:
+        break;
+    case 1:
+        if (move_widthXY(wk) == 0) {
+            if (++wk->animeNo >= 4) {
+                data = ma_type08_data[wk->animeNo];
+                rate = *data++;
+                wk->w = wk->addX * rate;
+                rate = *data++;
+                wk->h = wk->addY * rate;
+                rate = *data++;
+                wk->targetW = wk->addX * rate;
+                rate = *data++;
+                wk->targetH = wk->addY * rate;
+                wk->speedW = *data++;
+                wk->speedH = *data++;
+                wk->addW = *data++;
+                wk->addH = *data++;
+            } else {
+                wk->subStep = 99;
+            }
+        }
+        break;
+    }
+    switch (wk->animeCount) {
+    case 0:
+        break;
+    case 1:
+        if (--wk->arg == 0)
+            wk->animeCount++;
+        break;
+    }
+}
+
+/* Returns 0 when both sides have their length. */
+int cMissionAccomplishment::move_widthXY(SSWk *wk)
+{
+    u8 rest = 2;
+
+    if (wk->targetW == wk->w) {
+        rest--;
+    } else {
+        wk->w += wk->speedW;
+        if (wk->speedW > 0.0f) {
+            if (wk->w >= wk->targetW)
+                wk->w = wk->targetW;
+        } else {
+            if (wk->w <= wk->targetW)
+                wk->w = wk->targetW;
+        }
+    }
+    if (wk->targetH == wk->h) {
+        rest--;
+    } else {
+        wk->h += wk->speedH;
+        if (wk->speedH > 0.0f) {
+            if (wk->h >= wk->targetH)
+                wk->h = wk->targetH;
+        } else {
+            if (wk->h <= wk->targetH)
+                wk->h = wk->targetH;
+        }
+    }
+    wk->speedW += wk->addW;
+    wk->speedH += wk->addH;
+    return rest;
+}
+
+/* The place of a battle. */
+void cMissionAccomplishment::ss_w_prog_type09(SSWk *wk)
+{
+    static u32 texNo;
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        wk->step = 1;
+        /* fall through */
+    case 1:
+        if (wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
+        } else {
+            if (--wk->timer < 0) {
+                wk->disp = 1;
+                wk->step++;
+                texNo = Game.data.player[Game.selectPlayerNo].battle[wk->kind].no + 3;
+                poly4FT[wk->polyNo]->SetVramInfo(texNo);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM(ss_w_prog_type10__22cMissionAccomplishmentP4SSWk);
 
-INCLUDE_ASM(Setup_ItemUV__22cMissionAccomplishmentUsUc);
+/* Gives a part the picture of an item. */
+void cMissionAccomplishment::Setup_ItemUV(u16 no, u8 item)
+{
+    static u32 texNo;
+    VEC uv;
+    f32 w, h;
+    SSWk *wk = &work[no];
 
-INCLUDE_ASM(ss_w_prog_type11__22cMissionAccomplishmentP4SSWk);
+    texNo = ma_ItemTexData[item / 4];
+    item %= 4;
+    ss_w_get_UV(wk, uv);
+    h = uv[3] - uv[1];
+    w = uv[2] - uv[0];
+    uv[0] = MA_type10_ItemUVData[item][0] * w;
+    uv[1] = MA_type10_ItemUVData[item][1] * h;
+    uv[2] = uv[0] + w;
+    uv[3] = uv[1] + h;
+    ss_w_set_UV(wk, uv);
+    poly4FT[wk->polyNo]->SetVramInfo(texNo);
+}
 
-INCLUDE_ASM(ss_w_prog_type49__22cMissionAccomplishmentP4SSWk);
+/* The mark on the bar beside a list. */
+void cMissionAccomplishment::ss_w_prog_type11(SSWk *wk)
+{
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->disp = 1;
+        wk->request = 0;
+        wk->action = SS_OFF;
+        /* fall through */
+    case 1:
+        if (wk->request && wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+            wk->action = SS_OFF;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
+        } else {
+            wk->y = field_0xfca0 * 2.9264705f + 123.0f;
+            wk->x = 546.0f;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(ss_w_prog_type50__22cMissionAccomplishmentP4SSWk);
+/* A bar. */
+void cMissionAccomplishment::ss_w_prog_type49(SSWk *wk)
+{
+    VEC pos[4];
 
-INCLUDE_ASM(ss_w_prog_type51__22cMissionAccomplishmentP4SSWk);
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->disp = 1;
+        /* fall through */
+    case 1:
+        if (wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+        } else {
+            pos = barPos[wk->kind];
+            for (s16 i = 0; i < 4; i++) {
+                pos[i][0] = barPos[wk->kind][i][0] + bg[wk->bgNo].oldXY[0][0];
+                pos[i][1] = barPos[wk->kind][i][1] + bg[wk->bgNo].oldXY[0][1] * 0.5f;
+            }
+            Draw_Poly_2d(pos, MA_BarData[wk->kind].color);
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(ss_w_prog_type52__22cMissionAccomplishmentP4SSWk);
+/* A text that can fade. */
+void cMissionAccomplishment::ss_w_prog_type50(SSWk *wk)
+{
+    VEC rgba;
+    SSLetterData *data = &ma_letter_pos_data[wk->kind];
 
-INCLUDE_ASM(move_XY__22cMissionAccomplishmentP4SSWk);
+    switch (wk->step) {
+    case 0:
+        if (wk->action != SS_OFF) {
+            if (--wk->timer <= 0) {
+                wk->step++;
+                wk->disp = 1;
+            }
+        }
+        break;
+    case 1:
+        if (wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+        } else {
+            rgba = ma_letter_color_data[data->color];
+            if (letterFade.isOn)
+                rgba[3] = letterFade.alpha;
+            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, 0x20, 0,
+                                 cMsgManager::LINE_ALL);
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(ss_auto_repeat__22cMissionAccomplishment);
+/* A number: 0 to 31 = time and beaten enemies of each battle, 32 to 35 = the sum, 36 to 41 = level and strength of the character. */
+void cMissionAccomplishment::ss_w_prog_type51(SSWk *wk)
+{
+    VEC rgba;
+    int value;
+    SSNumberData *data = &ma_numerical_pos_data[wk->kind];
+    u32 no;
+    cMsgManager *msg;
 
-INCLUDE_ASM(Substitution_Tex__22cMissionAccomplishmentUcUiUi);
+    switch (wk->step) {
+    case 0:
+        switch (wk->action) {
+        case SS_OFF:
+        case SS_RELEASE:
+            return;
+        case SS_ON:
+        default:
+            break;
+        }
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->disp = 1;
+        switch (wk->kind) {
+        case 0:
+        case 4:
+        case 8:
+        case 12:
+        case 16:
+        case 20:
+        case 24:
+        case 28:
+        case 32:
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_LETTER, 0);
+            break;
+        case 36:
+        case 37:
+        case 38:
+        case 39:
+        case 40:
+        case 41:
+            wk->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
+            break;
+        }
+        /* fall through */
+    case 1:
+        if (wk->request) {
+            switch (wk->action) {
+            case SS_OFF:
+                wk->step = 0;
+                wk->disp = 0;
+                wk->number.drawOff();
+                return;
+            case SS_RELEASE:
+                wk->use = 0;
+                wk->disp = 0;
+                wk->number.drawOff();
+                wk->number.release();
+                return;
+            }
+        }
+        no = wk->kind / 4;
+        switch (wk->kind) {
+        case 0:
+        case 4:
+        case 8:
+        case 12:
+        case 16:
+        case 20:
+        case 24:
+        case 28:
+            value = battleTime[no].hour;
+            break;
+        case 1:
+        case 5:
+        case 9:
+        case 13:
+        case 17:
+        case 21:
+        case 25:
+        case 29:
+            value = battleTime[no].min;
+            break;
+        case 2:
+        case 6:
+        case 10:
+        case 14:
+        case 18:
+        case 22:
+        case 26:
+        case 30:
+            value = battleTime[no].sec;
+            break;
+        case 3:
+        case 7:
+        case 11:
+        case 15:
+        case 19:
+        case 23:
+        case 27:
+        case 31:
+            value = Game.data.player[Game.selectPlayerNo].battle[no].KONum;
+            break;
+        case 32:
+            value = totalTime.hour;
+            break;
+        case 33:
+            value = totalTime.min;
+            break;
+        case 34:
+            value = totalTime.sec;
+            break;
+        case 35:
+            value = totalKO;
+            break;
+        case 36:
+        case 41:
+            value = Game.data.player[Game.selectPlayerNo].level + 1;
+            break;
+        case 37:
+            value = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].comboStockMax;
+            value++;
+            break;
+        case 38:
+            value = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].param.life;
+            value += Game.plusTotal.life;
+            break;
+        case 39:
+            value = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].param.attack;
+            value += Game.plusTotal.attack;
+            break;
+        case 40:
+            value = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].param.defence;
+            value += Game.plusTotal.defence;
+            break;
+        }
+        rgba = ma_letter_color_data[data->color];
+        if (letterFade.isOn)
+            rgba[3] = letterFade.alpha;
+        switch (wk->kind) {
+        case 36:
+        case 37:
+        case 38:
+        case 39:
+        case 40:
+        case 41:
+            wk->number.drawInt(value, data->x + 0.0f + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->pri,
+                               data->isRight, data->digits, data->center, NULL, 0);
+            break;
+        default:
+            msg = &msgManager;
+            msg->marginX = 0.5f;
+            msg->marginY = -2.0f;
+            msg->drawInt(value, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->isRight,
+                         data->digits, data->center);
+            msg->marginX = -2.0f;
+            msg->marginY = -2.0f;
+            break;
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(SetupDark__22cMissionAccomplishmentP4SSWkf);
+/* A text. */
+void cMissionAccomplishment::ss_w_prog_type52(SSWk *wk)
+{
+    VEC rgba;
+    SSLetterData *data = &ma_letter_pos_data[wk->kind];
 
-INCLUDE_ASM(PickupPadData__22cMissionAccomplishment);
+    switch (wk->step) {
+    case 0:
+        if (wk->action != SS_OFF) {
+            if (--wk->timer <= 0) {
+                wk->step++;
+                wk->disp = 1;
+            }
+        }
+        break;
+    case 1:
+        if (wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+        } else {
+            rgba = ma_letter_color_data[0];
+            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, 0x20, 0,
+                                 cMsgManager::LINE_ALL);
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(BG_Control__22cMissionAccomplishment);
+/* Returns 0 when the part is at its place. */
+int cMissionAccomplishment::move_XY(SSWk *wk)
+{
+    u8 rest = 2;
 
-INCLUDE_ASM(BGmove_XY__22cMissionAccomplishmentP4BGWk);
+    wk->x += wk->speedX;
+    wk->y += wk->speedY;
+    wk->speedX += wk->addX;
+    wk->speedY += wk->addY;
+    if (wk->speedX > 0.0f) {
+        if (wk->x >= wk->targetX) {
+            wk->x = wk->targetX;
+            rest--;
+        }
+    } else {
+        if (wk->x <= wk->targetX) {
+            wk->x = wk->targetX;
+            rest--;
+        }
+    }
+    if (wk->speedY > 0.0f) {
+        if (wk->targetY <= wk->y) {
+            wk->y = wk->targetY;
+            rest--;
+        }
+    } else {
+        if (wk->targetY >= wk->y) {
+            wk->y = wk->targetY;
+            rest--;
+        }
+    }
+    return rest;
+}
 
-INCLUDE_ASM(SetupMoveBG__22cMissionAccomplishmentUc);
+/* The buttons of this frame; the arrows, also those of the stick, come again and again while they are held. */
+void cMissionAccomplishment::ss_auto_repeat()
+{
+    u16 hold = 0;
+    u16 stick = 0;
 
-INCLUDE_ASM(BlackOut__22cMissionAccomplishment);
+    pad = Sys.pad[0];
+    switch (pauseAction) {
+    case SS_PAUSE_BRIGHT_NO_PAD:
+        pad.trg = 0;
+        pad.on = 0;
+        padRepeat = 0;
+        break;
+    default:
+        pad.on &= SCE_PADRright;
+        pad.trg &= SCE_PADRright;
+        padRepeat = pad.trg;
+        break;
+    case SS_PAUSE_NONE:
+        if (Sys.pad[0].leftY > 100) {
+            stick = SCE_PADLup;
+            hold = SCE_PADLup;
+        } else if (Sys.pad[0].leftY < -100) {
+            stick = SCE_PADLdown;
+            hold = SCE_PADLdown;
+        }
+        if (Sys.pad[0].leftX > 100) {
+            stick = SCE_PADLright;
+            hold = SCE_PADLright;
+        } else if (Sys.pad[0].leftX < -100) {
+            stick = SCE_PADLleft;
+            hold = SCE_PADLleft;
+        }
+        hold |= pad.on & PAD_ARROWS;
+        if ((hold & PAD_ARROWS) == 0) {
+            padRepeat = pad.trg;
+            padRepeatTimer = 0;
+            padRepeatStep = 0;
+        } else {
+            switch (padRepeatStep) {
+            case 0:
+                padRepeatStep++;
+                padRepeatTimer = 40;
+                padRepeat = hold;
+                break;
+            case 1:
+                if (--padRepeatTimer <= 0) {
+                    padRepeatTimer = 8;
+                    padRepeat = pad.on | stick;
+                } else {
+                    padRepeat = pad.trg;
+                }
+                break;
+            }
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(FlashColorProcessing__22cMissionAccomplishment);
+/* Loads another texture for a part. */
+int cMissionAccomplishment::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
+{
+    SSWk *wk = &work[no];
 
-INCLUDE_ASM(SetupEffect__22cMissionAccomplishmentP4SSWkUiScUc);
+    if (!wk->use)
+        return 0;
+    loadId.loadReplaceTexture(fileNo, newFileNo, &texManager);
+    ss_w_SetTex(wk);
+    ss_w_Poly(loadId, wk);
+    ss_w_update(wk->polyKind, wk->polyNo);
+    return 1;
+}
 
-INCLUDE_ASM(UpdateEndingData__22cMissionAccomplishment);
+/* rate: 1 = as bright as it is */
+void cMissionAccomplishment::SetupDark(SSWk *wk, f32 rate)
+{
+    VEC rgba;
 
-INCLUDE_ASM(CheckDifficultyMax__22cMissionAccomplishment);
+    for (int i = 0; i < 3; i++)
+        rgba[i] = rate * 128.0f;
+    rgba[3] = 128.0f;
+    poly4FT[wk->polyNo]->SetRgba(rgba);
+}
 
-INCLUDE_ASM(SetupAuraEffect__22cMissionAccomplishmentUiUsSc);
+/* The arrow button that counts. */
+int cMissionAccomplishment::PickupPadData()
+{
+    if (padRepeat & SCE_PADLup)
+        return SCE_PADLup;
+    if (padRepeat & SCE_PADLdown)
+        return SCE_PADLdown;
+    if (padRepeat & SCE_PADLleft)
+        return SCE_PADLleft;
+    if (padRepeat & SCE_PADLright)
+        return SCE_PADLright;
+}
 
-INCLUDE_ASM(TimingPrpcessing__22cMissionAccomplishment);
+/* The dark of a pause and the moving of the sheets. */
+void cMissionAccomplishment::BG_Control()
+{
+    s16 i;
+    s16 j;
+    BGWk *wk;
+    SS_XY *xy; /* the place now, behind it those of the last three frames */
+
+    switch (pauseAction) {
+    case SS_PAUSE_DARK:
+        switch (pauseStep) {
+        case 0:
+            pauseStep = 1;
+            pauseAlpha = 128.0f;
+            /* fall through */
+        case 1:
+            pauseAlpha -= 12.8f;
+            if (pauseAlpha <= 0.0f) {
+                pauseAlpha = 0.0f;
+                pauseStep = 2;
+            }
+            break;
+        case 2:
+            pauseAction = SS_PAUSE_STAY;
+            break;
+        }
+        break;
+    case SS_PAUSE_BRIGHT:
+    case SS_PAUSE_BRIGHT_PICTURE:
+    case SS_PAUSE_BRIGHT_NO_PAD:
+        switch (pauseStep) {
+        case 0:
+            pauseStep = 1;
+            break;
+        case 1:
+            pauseAction = SS_PAUSE_NONE;
+            break;
+        }
+        break;
+    case SS_PAUSE_STAY:
+        break;
+    }
+    for (i = 0; i < BG_MAX; i++) {
+        wk = &bg[i];
+        wk->isMoving = 0;
+        xy = (SS_XY *)&wk->x;
+        for (j = 3; j > 0; j--)
+            xy[j] = xy[j - 1];
+        if (wk->request) {
+            if (--wk->timer > 0)
+                return;
+            wk->request = 0;
+            if (wk->action == 1) {
+                wk->step = 2;
+                wk->targetX = ma_BG_speed_data[wk->kind].targetX;
+                wk->targetY = ma_BG_speed_data[wk->kind].targetY;
+                wk->speedX = ma_BG_speed_data[wk->kind].speedX;
+                wk->speedY = ma_BG_speed_data[wk->kind].speedY;
+                wk->addX = ma_BG_speed_data[wk->kind].addX;
+                wk->addY = ma_BG_speed_data[wk->kind].addY;
+            }
+        }
+        switch (wk->step) {
+        case 1:
+            break;
+        case 2:
+            if (BGmove_XY(wk) == 0)
+                wk->step = 1;
+            else
+                wk->isMoving = 1;
+            break;
+        case 99:
+            wk->speedX = 0.0f;
+            wk->speedY = 0.0f;
+            if (pad.on & SCE_PADLleft) {
+                wk->x -= 4.0f;
+                wk->speedX -= 4.0f;
+            }
+            if (pad.on & SCE_PADLright) {
+                wk->x += 4.0f;
+                wk->speedX += 4.0f;
+            }
+            if (pad.on & SCE_PADLup) {
+                wk->y -= 2.0f;
+                wk->speedY -= 2.0f;
+            }
+            if (pad.on & SCE_PADLdown) {
+                wk->y += 2.0f;
+                wk->speedY += 2.0f;
+            }
+            break;
+        }
+    }
+}
+
+/* Returns 0 when the sheet is at its place. */
+int cMissionAccomplishment::BGmove_XY(BGWk *wk)
+{
+    u8 rest = 2;
+
+    wk->x += wk->speedX;
+    wk->y += wk->speedY;
+    wk->speedX += wk->addX;
+    wk->speedY += wk->addY;
+    if (wk->speedX > 0.0f) {
+        if (wk->x >= wk->targetX) {
+            wk->x = wk->targetX;
+            rest--;
+        }
+    } else {
+        if (wk->x <= wk->targetX) {
+            wk->x = wk->targetX;
+            rest--;
+        }
+    }
+    if (wk->speedY > 0.0f) {
+        if (wk->targetY <= wk->y) {
+            wk->y = wk->targetY;
+            rest--;
+        }
+    } else {
+        if (wk->targetY >= wk->y) {
+            wk->y = wk->targetY;
+            rest--;
+        }
+    }
+    return rest;
+}
+
+/* Sheets 5 to 9 move in (0) or out (1). GUESS: which is which */
+void cMissionAccomplishment::SetupMoveBG(u8 kind)
+{
+    s16 i;
+
+    switch (kind) {
+    case 0:
+        for (i = 5; i < 10; i++) {
+            bg[i].request = 1;
+            bg[i].action = 1;
+            bg[i].kind = 2;
+            bg[i].timer = MA_MoveBGTimeData[0][i];
+        }
+        bg[9].kind = 4;
+        break;
+    case 1:
+        for (i = 5; i < 10; i++) {
+            bg[i].request = 1;
+            bg[i].action = 1;
+            bg[i].kind = 3;
+            bg[i].timer = MA_MoveBGTimeData[1][i];
+        }
+        bg[9].kind = 5;
+        break;
+    }
+}
+
+void cMissionAccomplishment::BlackOut()
+{
+    f32 pos[4][4];
+
+    blackOut.isBusy = 1;
+    switch (blackOut.step) {
+    case SSBlackOut::STEP_NONE:
+        blackOut.isBusy = 0;
+        return;
+    case SSBlackOut::STEP_INIT:
+        blackOut.step = SSBlackOut::STEP_FADE;
+        if (blackOut.kind == SSBlackOut::KIND_DARK) {
+            blackOut.timer = 0;
+            blackOut.alpha = 0;
+            blackOut.speed = 16;
+            if (Adx.getChannelByPurpose(cADX::PURPOSE_BGM) != cADX::CHANNEL_NONE) {
+                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, 40, -1.0f);
+                blackOut.musicTimer = 45;
+            }
+            if (isAborted) {
+                if (Adx.getChannelByPurpose(cADX::PURPOSE_EVENT) != cADX::CHANNEL_NONE) {
+                    Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_EVENT), cADX::FADE_OUT, 40, -1.0f);
+                    blackOut.musicTimer = 45;
+                }
+            }
+        } else {
+            blackOut.timer = 0;
+            blackOut.alpha = 127;
+            blackOut.speed = -4;
+        }
+        break;
+    case SSBlackOut::STEP_FADE:
+        blackOut.musicTimer--;
+        switch (blackOut.kind) {
+        case SSBlackOut::KIND_DARK:
+            if (--blackOut.timer <= 0) {
+                blackOut.timer = 1;
+                blackOut.alpha += blackOut.speed;
+                if (blackOut.alpha >= 127) {
+                    blackOut.step++;
+                    blackOut.timer = 15;
+                    blackOut.alpha = 127;
+                }
+            }
+            break;
+        case SSBlackOut::KIND_BRIGHT:
+            if (blackOut.state == SSBlackOut::STATE_START) {
+                if (--blackOut.timer <= 0) {
+                    blackOut.timer = 1;
+                    blackOut.alpha += blackOut.speed;
+                    if (blackOut.alpha <= 0) {
+                        blackOut.timer = 0;
+                        blackOut.step++;
+                        blackOut.alpha = 0;
+                        blackOut.state = SSBlackOut::STATE_WAIT;
+                    }
+                }
+            }
+            break;
+        }
+        break;
+    case SSBlackOut::STEP_WAIT:
+        blackOut.musicTimer--;
+        blackOut.timer--;
+        if (blackOut.timer <= 0 && blackOut.musicTimer <= 0) {
+            blackOut.state = SSBlackOut::STATE_END;
+            blackOut.step = SSBlackOut::STEP_END;
+        }
+        break;
+    case SSBlackOut::STEP_END:
+        blackOut.isBusy = 0;
+        break;
+    }
+    pos[0][0] = -10.0f;
+    pos[0][1] = -10.0f;
+    pos[0][2] = 65535.0f;
+    pos[0][3] = 1.0f;
+    pos[1][0] = 522.0f;
+    pos[1][1] = -10.0f;
+    pos[1][2] = 65535.0f;
+    pos[1][3] = 1.0f;
+    pos[2][0] = -10.0f;
+    pos[2][1] = 234.0f;
+    pos[2][2] = 65535.0f;
+    pos[2][3] = 1.0f;
+    pos[3][0] = 522.0f;
+    pos[3][1] = 234.0f;
+    pos[3][2] = 65535.0f;
+    pos[3][3] = 1.0f;
+    Draw_Poly_2d(pos, blackOut.alpha << 24);
+}
+
+/* The colours that flash go from one to the other and back. */
+void cMissionAccomplishment::FlashColorProcessing()
+{
+    s16 i;
+    s16 j;
+    s16 rest;
+    SSWk *fl;
+    FLASH_COLOR *data;
+    f32 *end;
+    f32 value;
+
+    for (i = 0; i < FLASH_MAX; i++) {
+        fl = &flash[i];
+        data = FlashColorData[fl->kind];
+        flashState[i] = 0;
+        if (fl->action == FLASH_START) {
+            if (--fl->timer > 0)
+                return;
+            fl->step = 0;
+            fl->action = SS_OFF;
+        }
+        flashState[i] = 1;
+        switch (fl->step) {
+        case 0:
+            fl->step = 1;
+            end = data[0].rgba;
+            for (j = 0; j < 4; j++)
+                fl->rgba[j] = *end++;
+            fl->speedX = data[0].speed;
+            fl->addX = data[0].add;
+            fl->timer = data[0].timer;
+            flashCount[i] = data[1].count;
+            break;
+        case 1:
+            if (--fl->timer <= 0) {
+                fl->timer = 0;
+                end = data[1].rgba;
+                rest = 3;
+                for (j = 0; j < 3; j++) {
+                    fl->rgba[j] += fl->speedX;
+                    value = *end++;
+                    if (fl->speedX < 0.0f) {
+                        if (fl->rgba[j] <= value) {
+                            fl->rgba[j] = value;
+                            rest--;
+                        }
+                    } else {
+                        if (fl->rgba[j] >= value) {
+                            fl->rgba[j] = value;
+                            rest--;
+                        }
+                    }
+                }
+                fl->speedX += fl->addX;
+                if (rest == 0) {
+                    if (flashCount[i] != FLASH_FOREVER) {
+                        if (--flashCount[i] <= 0) {
+                            fl->step = 99;
+                            flashCount[i] = 0;
+                            break;
+                        }
+                    }
+                    fl->step = 2;
+                    end = data[1].rgba;
+                    for (j = 0; j < 4; j++)
+                        fl->rgba[j] = *end++;
+                    fl->speedX = data[1].speed;
+                    fl->addX = data[1].add;
+                    fl->timer = data[1].timer;
+                }
+            }
+            break;
+        case 2:
+            if (--fl->timer <= 0) {
+                fl->timer = 0;
+                end = data[0].rgba;
+                rest = 3;
+                for (j = 0; j < 3; j++) {
+                    fl->rgba[j] += fl->speedX;
+                    value = *end++;
+                    if (fl->speedX < 0.0f) {
+                        if (fl->rgba[j] <= value) {
+                            fl->rgba[j] = value;
+                            rest--;
+                        }
+                    } else {
+                        if (fl->rgba[j] >= value) {
+                            fl->rgba[j] = value;
+                            rest--;
+                        }
+                    }
+                }
+                fl->speedX += fl->addX;
+                if (rest == 0) {
+                    if (flashCount[i] != FLASH_FOREVER) {
+                        if (--flashCount[i] <= 0) {
+                            fl->step = 99;
+                            flashCount[i] = 0;
+                            break;
+                        }
+                    }
+                    fl->step = 1;
+                    end = data[0].rgba;
+                    for (j = 0; j < 4; j++)
+                        fl->rgba[j] = *end++;
+                    fl->speedX = data[0].speed;
+                    fl->addX = data[0].add;
+                    fl->timer = data[0].timer;
+                }
+            }
+            break;
+        case 99:
+            flashState[i] = FLASH_END;
+            break;
+        }
+    }
+}
+
+/* correct: a row of the table with the distances from the part, 0 = in the middle of the screen */
+void cMissionAccomplishment::SetupEffect(SSWk *wk, u32 no, s8 priority, u8 correct)
+{
+    VEC pos;
+
+    if (correct == 0) {
+        pos[0] = 0.0f;
+        pos[1] = 0.0f;
+        pos[2] = 0.0f;
+        pos[3] = 0.0f;
+    } else {
+        pos[0] = wk->x + ma_eff_correct_data[correct][0];
+        pos[1] = wk->y + ma_eff_correct_data[correct][1];
+        pos[2] = 0.0f;
+        pos[3] = 0.0f;
+    }
+    playEffectID(no, pos, priority, 0);
+}
+
+/* One more end of the story that was seen; the stages that were won count for ever. */
+void cMissionAccomplishment::UpdateEndingData()
+{
+    if (Game.data.ending[Game.data.player[Game.selectPlayerNo].difficulty[Game.mode]][Game.selectPlayerNo] < 0xFF)
+        Game.data.ending[Game.data.player[Game.selectPlayerNo].difficulty[Game.mode]][Game.selectPlayerNo]++;
+    Game.data.clearStageEver |= Game.data.clearStage;
+}
+
+void cMissionAccomplishment::CheckDifficultyMax()
+{
+}
+
+/* An effect on a country of the map. */
+void cMissionAccomplishment::SetupAuraEffect(u32 no, u16 country, s8 priority)
+{
+    VEC pos;
+
+    pos[0] = MapPointPosData[country][0] + MAAuraEffCorrectData[0];
+    pos[1] = MapPointPosData[country][1] + MAAuraEffCorrectData[1];
+    pos[2] = 0.0f;
+    pos[3] = 0.0f;
+    playEffectID(no, pos, priority, 0);
+}
+
+void cMissionAccomplishment::TimingPrpcessing()
+{
+    s16 i;
+    s16 j;
+    SSWk *wk;
+
+    for (i = 0; i < TIMING_MAX; i++) {
+        wk = &timing[i];
+        switch (wk->step) {
+        case 0:
+            break;
+        case 1:
+            if (--wk->timer < 0) {
+                switch (wk->kind) {
+                case 0:
+                    wk->step = 0;
+                    for (j = 0; j < COUNTRY_MAX; j++)
+                        SetupAuraEffect(EFFECT_AURA, j, 1);
+                    timing[1].step = 1;
+                    timing[1].timer = 35;
+                    break;
+                case 1:
+                    wk->step = 0;
+                    bg[2].request = 1;
+                    bg[2].action = 1;
+                    bg[2].kind = 0;
+                    bg[2].timer = 0;
+                    break;
+                }
+            }
+            break;
+        }
+    }
+}

@@ -130,7 +130,8 @@ struct PLAYER_STATUS
     u32 exp;                             /* 0x000 */
     int countryFlag;                     /* 0x004: a bit for each country that he holds */
     int field_0x008;
-    u8 field_0x00c[4];
+    u8 lastLord[2];                      /* 0x00C: GUESS: who had the countries, for the two modes */
+    u8 field_0x00e[2];
     u8 level;                            /* 0x010 */
     u8 battleNum[2];                     /* 0x011: rows of battle[] in use, for the two modes */
     u8 warNum[2];                        /* 0x013: GUESS: how often the war was won; the enemies get stronger */

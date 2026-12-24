@@ -34,7 +34,8 @@ public:
         TIMING_MAX = 8,
         TIME_MAX = 8, /* battles of a story */
         ORDER_NONE = 0xFF, /* ends orderNow */
-        SHAKE_MAX = 5
+        SHAKE_MAX = 5,
+        BAR_MAX = 6
     };
     /* The places in work[] */
     enum WORK_NO
@@ -148,7 +149,7 @@ public:
     BGWk bg[BG_MAX];                         /* 0xE2A0 */
     SSWk flash[FLASH_MAX];                   /* 0xE6F0: the colours that flash, see FlashColorProcessing() */
     SSWk timing[TIMING_MAX];                 /* 0xEB50: what happens later, see TimingPrpcessing() */
-    u8 field_0xf250[0xA];
+    s16 flashCount[FLASH_MAX];               /* 0xF250: how often it still flashes */
     u8 flashState[FLASH_MAX];                /* 0xF25A */
     cIdPoly4F *poly4F[1];                    /* 0xF260: the pictures of work[], for each SS_POLY_KIND */
     cIdPoly4G *poly4G[1];                    /* 0xF264 */
@@ -161,7 +162,7 @@ public:
     u8 *orderNextPos;                        /* 0xF854 */
     cLoadID loadId;                          /* 0xF858 */
     u16 padRepeat;                           /* 0xF9FC: as JOY_WORK::repeat, with the stick */
-    u8 padRepeatStep;                        /* 0xF9FE */
+    s8 padRepeatStep;                        /* 0xF9FE */
     s8 padRepeatTimer;                       /* 0xF9FF */
     int field_0xfa00[8];                     /* 0xFA00 */
     u8 field_0xfa20[0x12];
@@ -172,17 +173,13 @@ public:
     f32 expBarScale;                         /* 0xFAEC: width of the bar for one point of experience */
     SSBlackOut blackOut;                     /* 0xFAF0 */
     u8 field_0xfb04[0xC];
-    f32 field_0xfb10;              /* 0xFB10 ? */
-    f32 field_0xfb14;              /* 0xFB14 ? */
-    u8 field_0xfb18[0x8];          /* 0xFB18 */
-    f32 field_0xfb20;              /* 0xFB20 ? */
-    u8 field_0xfb24[352];          /* 0xFB24 ?: 22 of 0x10 bytes, float first in each */
-    u8 field_0xfc84[0xE];          /* 0xFC84 */
+    f32 barPos[BAR_MAX][4][4];               /* 0xFB10: the corners of the bars, see ss_w_prog_type49() */
+    u8 field_0xfc90[2];
     u8 pauseAction;                          /* 0xFC92: SS_PAUSE_ACTION */
     u8 pauseStep;                            /* 0xFC93 */
     f32 pauseAlpha;                          /* 0xFC94 */
     u8 field_0xfc98[8];
-    f32 field_0xfca0;                        /* 0xFCA0: GUESS: the line of a list that is chosen */
+    int field_0xfca0;                        /* 0xFCA0: GUESS: the line of a list that is chosen */
     u8 field_0xfca4[8];
     JOY_WORK pad;                            /* 0xFCAC: the first controller */
     u8 field_0xfd00;
