@@ -76,6 +76,11 @@ public:
     cIdPoly4FT *getPoly(u32 no);
     void addCalibrate(u32 no, f32 *xywh, f32 *rgba);
     void addCalibrateALL(f32 *xywh, f32 *rgba);
+    void setSpace(f32 space_) { space = space_; }
+    void setBlendType(int blendType_) { blendType = blendType_; }
+    u32 getWidth() { return width; }
+    u32 getHeight() { return height; }
+    u32 getDrawNum() { return drawNum; }
 
     cIdPoly4FT *poly[POLY_MAX]; /* 0x00 */
     cTexManager *texManager;    /* 0x30 */

@@ -7,6 +7,22 @@ class cComboRewardItemBox;
 class cEnemy;
 class cObj;
 
+/* The kinds of the items (cComboRewardCtrl::get_ItemData). */
+enum
+{
+    ITEM_LIFE,
+    ITEM_LIFE_BIG,
+    ITEM_GAUGE,
+    ITEM_GAUGE_BIG,
+    ITEM_WEAPON, /* GUESS */
+    ITEM_LIFE_GAUGE,
+    ITEM_EXP_100,
+    ITEM_EXP_10,
+    ITEM_EXP_50,
+    ITEM_EXP_500,
+    ITEM_RARE
+};
+
 /* The items that lie on the ground after many blows in a row. */
 class cComboRewardCtrl
 {

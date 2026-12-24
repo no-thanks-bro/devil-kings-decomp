@@ -5,6 +5,7 @@
 #include "cCockpitParts.h"
 #include "cEnemyHuman.h"
 #include "cIdObject.h"
+#include "cPl.h"
 #include "sub_id.h"
 #include "sub_mori.h"
 #include "vec.h"
@@ -21,6 +22,7 @@ struct BlurWork
     /* size 0x20 */
 };
 
+/* How many blows the player has landed one after the other. */
 class cCockpit_ComboCounter : public cCockpitParts
 {
 public:
@@ -46,58 +48,61 @@ public:
     virtual int getPolyNum() { return 2; }
     virtual int getWorkSize() { return 656; }
 
-    u8 field_0x120[0x80];    /* 0x120 */
-    PolyData field_0x1a0;    /* 0x1A0 */
-    VEC field_0x230;         /* 0x230 ? */
-    u8 field_0x240[0x10];    /* 0x240 */
-    int field_0x250;         /* 0x250 ? */
-    u8 field_0x254[0xC];     /* 0x254 */
-    f32 field_0x260;         /* 0x260 */
-    u8 field_0x264[0x5C];    /* 0x264 */
-    f32 workDataPtr;         /* 0x2C0 ? */
-    f32 field_0x2c4;         /* 0x2C4 ? */
-    f32 field_0x2c8;         /* 0x2C8 ? */
-    f32 field_0x2cc;         /* 0x2CC ? */
-    int field_0x2d0;         /* 0x2D0 ? */
-    u8 field_0x2d4[0xC];     /* 0x2D4 */
-    Action3 field_0x2e0;     /* 0x2E0 */
-    Action3 field_0x350;     /* 0x350 */
-    Action3 field_0x3c0;     /* 0x3C0 */
-    Action3 field_0x430;     /* 0x430 */
-    f32 field_0x4a0;         /* 0x4A0 */
-    u8 field_0x4a4[0xC];     /* 0x4A4 */
-    f32 field_0x4b0;         /* 0x4B0 */
-    u8 field_0x4b4[0xC];     /* 0x4B4 */
-    f32 field_0x4c0;         /* 0x4C0 */
-    f32 field_0x4c4;         /* 0x4C4 */
-    f32 field_0x4c8;         /* 0x4C8 ? */
-    f32 field_0x4cc;         /* 0x4CC ? */
-    f32 field_0x4d0;         /* 0x4D0 ? */
-    u8 field_0x4d4[0xC];     /* 0x4D4 */
-    Action3 field_0x4e0;     /* 0x4E0 */
-    int field_0x550;         /* 0x550 */
-    int field_0x554;         /* 0x554 */
-    int field_0x558;         /* 0x558 ? */
-    int field_0x55c;         /* 0x55C ? */
-    int field_0x560;         /* 0x560 ? */
-    u8 field_0x564[0x14];    /* 0x564 */
-    f32 field_0x578;         /* 0x578 */
-    f32 field_0x57c;         /* 0x57C */
-    f32 field_0x580;         /* 0x580 */
-    u8 field_0x584[0xC];     /* 0x584 */
-    int field_0x590;         /* 0x590 ? */
-    f32 field_0x594;         /* 0x594 */
-    f32 field_0x598;         /* 0x598 */
-    u8 field_0x59c[0x4];     /* 0x59C */
-    f32 field_0x5a0;         /* 0x5A0 */
-    u8 field_0x5a4[0xC];     /* 0x5A4 */
-    int field_0x5b0;         /* 0x5B0 */
-    cDrawNumber field_0x5b4; /* 0x5B4 */
-    cDrawNumber field_0x60c; /* 0x60C */
-    cIdPoly4FT *field_0x664; /* 0x664 */
-    /* size 0x670 or more */
+    /* What the counter does, cActionCtrl::action. */
+    enum
+    {
+        ACTION_FRAME_IN = 7,
+        ACTION_FRAME_OUT = 8
+    };
+    enum
+    {
+        EFFECT_500 = 4, /* index of isEffectCalled; below it 100, 200, 300 and 400 blows */
+        EFFECT_MAX = 10,
+        COMBO_MAX = 99999
+    };
+    enum
+    {
+        POLY_BASE = 0,
+        POLY_LABEL = 1, /* what stands beside the number */
+        POLY_MAX = 2
+    };
+
+    cActionCtrl frameInAction;   /* 0x120 */
+    cActionCtrl frameOutAction;  /* 0x134 */
+    cActionCtrl flipAction;      /* 0x148: the number changes */
+    cActionCtrl flipLabelAction; /* 0x15C */
+    cActionCtrl flashAction;     /* 0x170: a second number in front of the first at 100, 200 ... */
+    cActionCtrl effectAction;    /* 0x184 */
+    PolyData poly[POLY_MAX];     /* 0x1A0 */
+    TEX numberTex;               /* 0x2C0: from here on the work data, getWorkSize() bytes */
+    Action3 frameIn;             /* 0x2E0 */
+    Action3 frameOut;            /* 0x350 */
+    Action3 flip;                /* 0x3C0: width and height in percent */
+    Action3 flipLabel;           /* 0x430 */
+    VEC numberColor;             /* 0x4A0 */
+    VEC labelColor;              /* 0x4B0 */
+    f32 numberScaleX;            /* 0x4C0 */
+    f32 numberScaleY;            /* 0x4C4 */
+    f32 numberX;                 /* 0x4C8 */
+    f32 numberY;                 /* 0x4CC */
+    f32 numberSpace;             /* 0x4D0 */
+    Action3 flash;               /* 0x4E0 */
+    int isEffectCalled[EFFECT_MAX]; /* 0x550 */
+    f32 scaleX;                  /* 0x578: of the number in this frame */
+    f32 scaleY;                  /* 0x57C */
+    VEC color;                   /* 0x580 */
+    u32 lastCombo;               /* 0x590: is shown while the counter goes */
+    f32 flashScaleX;             /* 0x594 */
+    f32 flashScaleY;             /* 0x598 */
+    VEC flashColor;              /* 0x5A0 */
+    u32 flashCombo;              /* 0x5B0 */
+    cDrawNumber number;          /* 0x5B4 */
+    cDrawNumber flashNumber;     /* 0x60C */
+    cIdPoly4FT *labelPoly;       /* 0x664 */
+    /* size 0x670 */
 };
 
+/* How many enemies the player has beaten. */
 class cCockpit_KillCounter : public cCockpitParts
 {
 public:
@@ -118,49 +123,54 @@ public:
     virtual int getPolyNum() { return 2; }
     virtual int getWorkSize() { return 608; }
 
-    u8 field_0x120[0x28];    /* 0x120 */
-    Action3 *field_0x148;    /* 0x148 */
-    Action3 *field_0x14c;    /* 0x14C */
-    int field_0x150;         /* 0x150 */
-    u8 field_0x154[0xC];     /* 0x154 */
-    PolyData field_0x160;    /* 0x160 */
-    PolyData field_0x1f0;    /* 0x1F0 */
-    f32 workDataPtr;         /* 0x280 ? */
-    f32 field_0x284;         /* 0x284 ? */
-    f32 field_0x288;         /* 0x288 ? */
-    f32 field_0x28c;         /* 0x28C ? */
-    int field_0x290;         /* 0x290 ? */
-    u8 field_0x294[0x1CC];   /* 0x294 */
-    f32 field_0x460;         /* 0x460 */
-    u8 field_0x464[0xC];     /* 0x464 */
-    f32 field_0x470;         /* 0x470 */
-    u8 field_0x474[0xC];     /* 0x474 */
-    f32 field_0x480;         /* 0x480 */
-    f32 field_0x484;         /* 0x484 */
-    f32 field_0x488;         /* 0x488 ? */
-    f32 field_0x48c;         /* 0x48C ? */
-    f32 field_0x490;         /* 0x490 ? */
-    f32 field_0x494;         /* 0x494 ? */
-    u8 field_0x498[0x8];     /* 0x498 */
-    ShakeParam field_0x4a0;  /* 0x4A0 */
-    f32 field_0x4e0;         /* 0x4E0 */
-    f32 field_0x4e4;         /* 0x4E4 */
-    u8 field_0x4e8[0x8];     /* 0x4E8 */
-    f32 field_0x4f0;         /* 0x4F0 */
-    u8 field_0x4f4[0xC];     /* 0x4F4 */
-    int field_0x500;         /* 0x500 */
-    cDrawNumber field_0x504; /* 0x504 */
-    cIdPoly4FT *field_0x55c; /* 0x55C */
-    cShake field_0x560;      /* 0x560 */
-    cShake field_0x5e0[4];   /* 0x5E0 */
-    cShake field_0x7e0;      /* 0x7E0 */
-    int field_0x860;         /* 0x860 */
-    int field_0x864[4];      /* 0x864 ? */
-    int field_0x874;         /* 0x874 */
-    u8 field_0x878[0x8];     /* 0x878 */
-    /* size 0x880 or more */
+    enum
+    {
+        NUMBER_POLY_MAX = 5,
+        NUMBER_PRIORITY = 10,
+        KILL_MAX = 99999,
+        EFFECT_FLIP = 976
+    };
+    enum
+    {
+        POLY_BASE = 0,
+        POLY_LABEL = 1, /* what stands beside the number */
+        POLY_MAX = 2
+    };
+
+    cActionCtrl flipAction;      /* 0x120: the number changes */
+    cActionCtrl flipLabelAction; /* 0x134 */
+    Action3 *nowFlip;            /* 0x148: flip or flip100 */
+    Action3 *nowFlipLabel;       /* 0x14C */
+    int isFlip100;               /* 0x150: shows kill100 */
+    PolyData poly[POLY_MAX];     /* 0x160 */
+    TEX numberTex;               /* 0x280: from here on the work data, getWorkSize() bytes */
+    Action3 flip;                /* 0x2A0: width and height in percent */
+    Action3 flipLabel;           /* 0x310 */
+    Action3 flip100;             /* 0x380: when another hundred is full */
+    Action3 flipLabel100;        /* 0x3F0 */
+    VEC numberColor;             /* 0x460 */
+    VEC labelColor;              /* 0x470 */
+    f32 numberScaleX;            /* 0x480 */
+    f32 numberScaleY;            /* 0x484 */
+    f32 numberX;                 /* 0x488 */
+    f32 numberY;                 /* 0x48C */
+    f32 numberSpace;             /* 0x490 */
+    f32 oddOffsetY;              /* 0x494: every second digit stands lower */
+    ShakeParam shakeParam;       /* 0x4A0 */
+    f32 scaleX;                  /* 0x4E0: of the number in this frame */
+    f32 scaleY;                  /* 0x4E4 */
+    VEC color;                   /* 0x4F0 */
+    u32 kill100;                 /* 0x500: the full hundreds */
+    cDrawNumber number;          /* 0x504 */
+    cIdPoly4FT *labelPoly;       /* 0x55C */
+    cShake shake[NUMBER_POLY_MAX]; /* 0x560 */
+    cShake labelShake;           /* 0x7E0 */
+    int isShake[NUMBER_POLY_MAX]; /* 0x860 */
+    int isLabelShake;            /* 0x874 */
+    /* size 0x880 */
 };
 
+/* How many items the player has found; appears with the picture of the item where the player stands. */
 class cCockpit_ItemCounter : public cCockpitParts
 {
 public:
@@ -170,7 +180,7 @@ public:
     virtual void setPolyDefault();
     void init();
     void act_NumberUVUpdate();
-    void showNumbers(int);
+    void showNumbers(int count);
     void hideNumbers();
     void release();
     virtual void move();
@@ -180,39 +190,73 @@ public:
     virtual void show();
     virtual void hide();
     virtual void update();
-    virtual void *getPolyDataPtr() { return (void *)&field_0x150; }
-    virtual void *getWorkDataPtr() { return (void *)&workDataPtr; }
+    virtual void *getPolyDataPtr() { return poly; }
+    virtual void *getWorkDataPtr() { return &tex0; }
     virtual int getPolyNum() { return 6; }
     virtual int getWorkSize() { return 416; }
-    inline int getItemCount_now(); /* inline, not written yet */
-    inline int getItemCount_pre(); /* inline, not written yet */
+    int getItemCount_now() { return pPl->nowGetItemNum + pPl->nowGetItemRareNum; }
+    int getItemCount_pre() { return pPl->preGetItemNum + pPl->preGetItemRareNum; }
 
-    u8 field_0x120[0x14];    /* 0x120 */
-    cIdPoly4FT *field_0x134; /* 0x134 */
-    cIdPoly4FT *field_0x138; /* 0x138 */
-    cIdPoly4FT *field_0x13c; /* 0x13C */
-    cIdPoly4FT *field_0x140; /* 0x140 */
-    cIdPoly4FT *field_0x144; /* 0x144 */
-    u8 field_0x148[0x8];     /* 0x148 */
-    PolyData field_0x150;    /* 0x150 */
-    PolyData field_0x1e0;    /* 0x1E0 */
-    PolyData field_0x270;    /* 0x270 */
-    PolyData field_0x300;    /* 0x300 */
-    PolyData field_0x390;    /* 0x390 */
-    PolyData field_0x420;    /* 0x420 */
-    TEX workDataPtr;         /* 0x4B0: the start of the work data, getWorkSize() bytes */
-    u8 field_0x4d0[0x180];   /* 0x4D0 */
-    f32 field_0x650;         /* 0x650 */
-    u8 field_0x654[0xC];     /* 0x654 */
-    f32 field_0x660;         /* 0x660 */
-    u8 field_0x664[0xC];     /* 0x664 */
-    VEC field_0x670;         /* 0x670 ? */
-    VEC field_0x680;         /* 0x680 ? */
-    int field_0x690;         /* 0x690 */
-    int field_0x694;         /* 0x694 */
-    /* size 0x6A0 or more */
+    /* What the item does, cActionCtrl::action; the number has numberAction. */
+    enum
+    {
+        ACTION_ITEM_START = 7,
+        ACTION_ITEM_FLASH = 8,
+        ACTION_ITEM_WAIT = 9,
+        ACTION_ITEM_OUT = 10
+    };
+    enum
+    {
+        EFFECT_ITEM = 262
+    };
+    enum
+    {
+        POLY_BASE = 0,
+        POLY_ITEM = 1,
+        POLY_ITEM_SUB = 2, /* hangs on the item */
+        POLY_NUMBER10 = 3,
+        POLY_NUMBER1 = 4,
+        POLY_LABEL = 5, /* GUESS: what stands beside the number */
+        POLY_MAX = 6
+    };
+    /* How the number changes: it goes down to rect1 and back to rect0. */
+    struct FLIP
+    {
+        f32 inTime;   /* 0x00 */
+        f32 waitTime; /* 0x04 */
+        f32 outTime;  /* 0x08 */
+        VEC rect0;    /* 0x10 */
+        VEC rect1;    /* 0x20 */
+        VEC rgba0;    /* 0x30 */
+        VEC rgba1;    /* 0x40 */
+    };
+
+    cActionCtrl numberAction;   /* 0x120 */
+    cIdPoly4FT *itemPoly;       /* 0x134 */
+    cIdPoly4FT *itemSubPoly;    /* 0x138 */
+    cIdPoly4FT *number10Poly;   /* 0x13C */
+    cIdPoly4FT *number1Poly;    /* 0x140 */
+    cIdPoly4FT *labelPoly;      /* 0x144 */
+    PolyData poly[POLY_MAX];    /* 0x150 */
+    TEX tex0;                   /* 0x4B0: from here on the work data, getWorkSize() bytes; the digits 0 to 4 */
+    TEX tex5;                   /* 0x4D0: 5 to 9 */
+    f32 flipHeight;             /* 0x4F0: is added to a digit that changes */
+    u8 field_0x4f4[0xFC];       /* 0x4F4 */
+    u8 flashInTime;             /* 0x5F0 */
+    u8 flashOutTime;            /* 0x5F1 */
+    f32 numberStep;             /* 0x5F4: from one digit to the next */
+    f32 numberStepFlip;         /* 0x5F8: the same with rect1 */
+    FLIP flip;                  /* 0x600 */
+    VEC itemColor;              /* 0x650: as poly has them at the beginning */
+    VEC itemSubColor;           /* 0x660 */
+    VEC number10Rect;           /* 0x670 */
+    VEC number1Rect;            /* 0x680 */
+    int itemCount;              /* 0x690 */
+    int preItemCount;           /* 0x694 */
+    /* size 0x6A0 */
 };
 
+/* What the player has just picked up. */
 class cCockpit_GetItem : public cCockpitParts
 {
 public:
@@ -225,8 +269,9 @@ public:
     virtual void move();
     void act_GetItem();
     virtual void idle();
-    void setPop(s16);
-    int setItemResouce(s16, TEX **, TEX **, Action3 **, Action3 **, f32 *, f32 *);
+    void setPop(s16 no);
+    /* What item no looks like. 0: there is no such item. */
+    int setItemResouce(s16 no, TEX **icon, TEX **text, Action3 **iconAct, Action3 **textAct, f32 *iconRot, f32 *textRot);
     virtual void show();
     virtual void hide();
     virtual void *getPolyDataPtr();
@@ -235,30 +280,172 @@ public:
     virtual int getPolyNum() { return 3; }
     virtual int getWorkSize() { return 1360; }
 
-    u8 field_0x120[0x30];    /* 0x120 */
-    PolyData field_0x150;    /* 0x150 */
-    PolyData field_0x1e0;    /* 0x1E0 */
-    PolyData field_0x270;    /* 0x270 */
-    u8 field_0x300[0x520];   /* 0x300 */
-    f32 field_0x820;         /* 0x820 ? */
-    f32 field_0x824;         /* 0x824 ? */
-    f32 field_0x828;         /* 0x828 ? */
-    f32 field_0x82c;         /* 0x82C ? */
-    f32 field_0x830;         /* 0x830 ? */
-    f32 field_0x834;         /* 0x834 ? */
-    f32 field_0x838;         /* 0x838 ? */
-    f32 field_0x83c;         /* 0x83C ? */
-    u8 field_0x840[0x10];    /* 0x840 */
-    cIdPoly4FT *field_0x850; /* 0x850 */
-    cIdPoly4FT *field_0x854; /* 0x854 */
-    s16 field_0x858;         /* 0x858 */
-    u8 field_0x85a[0x6];     /* 0x85A */
-    f32 field_0x860;         /* 0x860 */
-    f32 field_0x864;         /* 0x864 ? */
-    u8 field_0x868[0x8];     /* 0x868 */
-    int field_0x870;         /* 0x870 */
-    u8 field_0x874[0xC];     /* 0x874 */
-    /* size 0x880 or more */
+    enum
+    {
+        POLY_BASE = 0,
+        POLY_ICON = 1, /* GUESS: a picture for the kind and one for the size */
+        POLY_TEXT = 2,
+        POLY_MAX = 3
+    };
+    enum
+    {
+        ICON_MAX = 3,
+        TEXT_MAX = 2
+    };
+    struct ITEM_ACTION
+    {
+        Action3 icon;
+        Action3 text[TEXT_MAX];
+    };
+    struct ITEM_ROT
+    {
+        f32 icon;
+        f32 text[TEXT_MAX];
+    };
+
+    cActionCtrl iconAction;       /* 0x120 */
+    cActionCtrl textAction;       /* 0x134 */
+    PolyData poly[POLY_MAX];      /* 0x150 */
+    TEX iconTex[ICON_MAX];        /* 0x300: from here on the work data, getWorkSize() bytes */
+    TEX field_0x360;              /* 0x360 */
+    TEX textTex[TEXT_MAX];        /* 0x380 */
+    ITEM_ACTION itemAction[ICON_MAX]; /* 0x3C0 */
+    Action3 field_0x7b0;          /* 0x7B0 */
+    ITEM_ROT itemRot[ICON_MAX];   /* 0x820 */
+    u8 field_0x844[0xC];          /* 0x844 */
+    cIdPoly4FT *iconPoly;         /* 0x850 */
+    cIdPoly4FT *textPoly;         /* 0x854 */
+    s16 itemNo;                   /* 0x858 */
+    VEC pos;                      /* 0x860: of the player on the display */
+    int isPop;                    /* 0x870 */
+    /* size 0x880 */
+};
+
+/* The clock for the effect of an item; in the last half minute it blinks and ticks. */
+class cCockpit_ItemTimer : public cCockpitParts
+{
+public:
+    cCockpit_ItemTimer();
+    virtual ~cCockpit_ItemTimer();
+    void init();
+    virtual void setPolyDefault();
+    virtual void setUpdateFlag();
+    void release();
+    virtual void move();
+    virtual void idle();
+    void setTimer(f32 seconds);
+    int isSetTimer();
+    int isEndTimer();
+    virtual void show();
+    virtual void hide();
+    virtual void *getPolyDataPtr();
+    virtual void *getWorkDataPtr();
+    virtual void update();
+    virtual int getPolyNum() { return 3; }
+    virtual int getWorkSize() { return 160; }
+
+    enum
+    {
+        SE_TICK = 35,
+        NUMBER_TEX = 6,
+        NUMBER_WIDTH = 20,
+        NUMBER_HEIGHT = 32,
+        NUMBER_PRIORITY = 10
+    };
+    enum
+    {
+        POLY_BASE = 0,
+        POLY_MARK0 = 1, /* GUESS: between the numbers */
+        POLY_MARK1 = 2,
+        POLY_MAX = 3
+    };
+
+    PolyData poly[POLY_MAX];       /* 0x120 */
+    VEC waitRect;                  /* 0x2D0: from here on the work data, getWorkSize() bytes */
+    VEC waitColor;                 /* 0x2E0 */
+    ActionPeace hurryStart;        /* 0x2F0 */
+    ActionPeace hurryWait;         /* 0x310 */
+    ActionPeace hurryEnd;          /* 0x330 */
+    f32 hurryStartTime;            /* 0x350 */
+    f32 hurryWaitTime;             /* 0x354 */
+    f32 hurryEndTime;              /* 0x358 */
+    f32 field_0x35c;               /* 0x35C */
+    f32 minuteX;                   /* 0x360 */
+    f32 secondX;                   /* 0x364 */
+    f32 centisecondX;              /* 0x368 */
+    f32 numberSpace;               /* 0x36C */
+    cActionCtrl hurryAction;       /* 0x370 */
+    int isSet;                     /* 0x384 */
+    f32 time;                      /* 0x388: seconds */
+    u32 startFrame;                /* 0x38C: counted by the room */
+    cIdPoly4FT *mark0Poly;         /* 0x390 */
+    cIdPoly4FT *mark1Poly;         /* 0x394 */
+    cDrawNumber minuteNumber;      /* 0x398 */
+    cDrawNumber secondNumber;      /* 0x3F0 */
+    cDrawNumber centisecondNumber; /* 0x448 */
+    /* size 0x4A0 */
+};
+
+/* The seconds that a room shows when the player must hold out or hurry. */
+class cCockpit_EventTimer : public cCockpitParts
+{
+public:
+    cCockpit_EventTimer();
+    virtual ~cCockpit_EventTimer();
+    void init();
+    virtual void setPolyDefault();
+    virtual void setUpdateFlag();
+    void release();
+    virtual void move();
+    virtual void idle();
+    void setTimer(f32 seconds);
+    void endTimer();
+    int isSetTimer();
+    int isEndTimer();
+    virtual void show();
+    virtual void hide();
+    virtual void *getPolyDataPtr();
+    virtual void *getWorkDataPtr();
+    virtual void update();
+    virtual int getPolyNum() { return 1; }
+    virtual int getWorkSize() { return 272; }
+
+    enum
+    {
+        SE_TICK = 35,
+        NUMBER_TEX = 6,
+        NUMBER_PRIORITY = 10
+    };
+
+    PolyData polyData;        /* 0x120 */
+    ActionPeace field_0x1b0;  /* 0x1B0: from here on the work data, getWorkSize() bytes */
+    ActionPeace hurryStart;   /* 0x1D0: the colour, in the last minute */
+    ActionPeace hurryWait;    /* 0x1F0 */
+    ActionPeace hurryEnd;     /* 0x210 */
+    f32 hurryStartTime;       /* 0x230 */
+    f32 hurryWaitTime;        /* 0x234 */
+    f32 hurryEndTime;         /* 0x238 */
+    f32 field_0x23c;          /* 0x23C */
+    ActionPeace flipStart;    /* 0x240: the size, at every second */
+    ActionPeace flipWait;     /* 0x260 */
+    ActionPeace flipEnd;      /* 0x280 */
+    f32 flipStartTime;        /* 0x2A0 */
+    f32 flipWaitTime;         /* 0x2A4 */
+    f32 flipEndTime;          /* 0x2A8 */
+    f32 field_0x2ac;          /* 0x2AC */
+    f32 numberWidth;          /* 0x2B0 */
+    f32 numberHeight;         /* 0x2B4 */
+    u8 field_0x2b8[0x8];      /* 0x2B8 */
+    int isSet;                /* 0x2C0 */
+    f32 time;                 /* 0x2C4: seconds */
+    u32 startFrame;           /* 0x2C8: counted by the room */
+    cDrawNumber number10;     /* 0x2CC */
+    cDrawNumber number1;      /* 0x324 */
+    cActionCtrl hurryAction;  /* 0x37C */
+    cActionCtrl flipAction;   /* 0x390 */
+    ActionPeace flipAct;      /* 0x3B0 */
+    ActionPeace hurryAct;     /* 0x3D0 */
+    /* size 0x3F0 */
 };
 
 class cExpPacket

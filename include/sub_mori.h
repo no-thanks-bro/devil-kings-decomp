@@ -266,6 +266,7 @@ public:
     };
 
     cShake();
+    ~cShake() {}
     void init(f32 *power, f32 *damping, int *interval, f32 scale, u32 axisNum);
     void init(ShakeParam *param, u32 axisNum);
     f32 *shake(f32 *out, bool stop);

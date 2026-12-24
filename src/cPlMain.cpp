@@ -34,22 +34,6 @@ enum
     EFF_DAMAGE_24 = 0x199
 };
 
-/* The kinds of the items (cComboRewardCtrl::get_ItemData). */
-enum
-{
-    ITEM_LIFE,
-    ITEM_LIFE_BIG,
-    ITEM_GAUGE,
-    ITEM_GAUGE_BIG,
-    ITEM_WEAPON, /* GUESS */
-    ITEM_LIFE_GAUGE,
-    ITEM_EXP_100,
-    ITEM_EXP_10,
-    ITEM_EXP_50,
-    ITEM_EXP_500,
-    ITEM_RARE
-};
-
 void cPl::checkPadChangeAction(u32 *seq)
 {
     u8 *no;
