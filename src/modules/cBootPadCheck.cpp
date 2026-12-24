@@ -170,7 +170,7 @@ void cBootPadCheck::move_StartFade()
         copyVec(rgba, g_MsgPos_pad_boot[i].rgba);
         rgba[3] = msgAlpha;
         pMsgManager->drawMsgID(g_MsgPos_pad_boot[i].msgNo, g_MsgPos_pad_boot[i].x, g_MsgPos_pad_boot[i].y, g_MsgPos_pad_boot[i].width,
-                               g_MsgPos_pad_boot[i].height, rgba, 16, 0, cMsgManager::CHAR_ALL);
+                               g_MsgPos_pad_boot[i].height, rgba, 16, 0, cMsgManager::LINE_ALL);
     }
     if (action.getAction() > bgFade.time)
         action.setAction(ACTION_PAD_CHECK);
@@ -196,7 +196,7 @@ void cBootPadCheck::move_EndFade()
         copyVec(rgba, g_MsgPos_pad_boot[i].rgba);
         rgba[3] = msgAlpha;
         pMsgManager->drawMsgID(g_MsgPos_pad_boot[i].msgNo, g_MsgPos_pad_boot[i].x, g_MsgPos_pad_boot[i].y, g_MsgPos_pad_boot[i].width,
-                               g_MsgPos_pad_boot[i].height, rgba, 16, 0, cMsgManager::CHAR_ALL);
+                               g_MsgPos_pad_boot[i].height, rgba, 16, 0, cMsgManager::LINE_ALL);
     }
     if (action.getAction() > bgFade.time)
         action.setAction(ACTION_RELEASE);
@@ -207,7 +207,7 @@ void cBootPadCheck::move_PadCheck()
     setMsgMargin(pMsgManager, g_MsgMargin_Pad[0] - 2.0f, g_MsgMargin_Pad[1] - 2.0f);
     for (u32 i = 0; i < PAD_MSG_NUM; i++)
         pMsgManager->drawMsgID(g_MsgPos_pad_boot[i].msgNo, g_MsgPos_pad_boot[i].x, g_MsgPos_pad_boot[i].y, g_MsgPos_pad_boot[i].width,
-                               g_MsgPos_pad_boot[i].height, g_MsgPos_pad_boot[i].rgba, 16, 0, cMsgManager::CHAR_ALL);
+                               g_MsgPos_pad_boot[i].height, g_MsgPos_pad_boot[i].rgba, 16, 0, cMsgManager::LINE_ALL);
     if (PadCheck.isAlive(PAD_1) && (Sys.pad[PAD_1].trg & SCE_PADstart)) {
         bgFade = g_BGFade_Pad_end;
         msgFade = g_MsgFade_Pad_end;

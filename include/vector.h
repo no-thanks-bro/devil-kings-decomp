@@ -127,6 +127,12 @@ template <class T> inline T *uninitialized_fill_n(T *first, u32 n, const T &valu
     return cur;
 }
 
+inline void __stl_throw_out_of_range(const char *name)
+{
+    puts(name);
+    abort();
+}
+
 template <class T, class Alloc> class _Vector_base
 {
 public:
@@ -176,6 +182,11 @@ public:
     bool empty() const { return begin() == end(); }
     T &operator[](size_type n) { return *(begin() + n); }
     const T &operator[](size_type n) const { return *(begin() + n); }
+    T &at(size_type n)
+    {
+        _M_range_check(n);
+        return (*this)[n];
+    }
     T &front() { return *begin(); }
     T &back() { return *(end() - 1); }
 
@@ -211,16 +222,22 @@ public:
         _M_finish = i;
         return first;
     }
-    void resize(size_type n, T x = T())
+    void resize(size_type n, T x)
     {
         if (n < size())
             erase(begin() + n, end());
         else
             _M_fill_insert(end(), n - size(), x);
     }
+    void resize(size_type n) { resize(n, T()); }
     void clear() { erase(begin(), end()); }
 
 protected:
+    void _M_range_check(size_type n) const
+    {
+        if (n >= size())
+            __stl_throw_out_of_range("vector");
+    }
     T *_M_allocate_and_copy(size_type n, const T *first, const T *last)
     {
         T *result = _M_end_of_storage.allocate(n);

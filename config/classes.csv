@@ -4,7 +4,7 @@ ATK_CK_WORK,,0x38,yes,44,hand: the room it has in cEmWep
 cActionCtrl,,0x14,yes,219,hand: four in a row in cComboEffectItem
 cActSetEffect,,0x40,no,4,at least
 cADX,,0xb8e98,yes,113,ends with its virtual table
-cAsyncLoadRTManager,,0x344,no,26,at least
+cAsyncLoadRTManager,,0x348,yes,26,hand: 30 of 0x1C bytes in its destructor
 cAtariData,,0x870,no,105,at least
 cBlock<cEmGroupInfo::EM_GROUP_INFO>,,0x20,yes,7,ends with its virtual table
 cBlock<cScrSetMdl>,,0x20,yes,13,ends with its virtual table
@@ -477,8 +477,8 @@ dbTest,,,no,2,
 dbVibTool,,,no,1,
 JOY_WORK,,0x54,yes,17,hand: two in a row in cReplay
 MovePolygon,,0x30,no,7,at least
-MsgInfo,,0x38,no,4,at least
-MsgPageInfo,,0x18,no,5,at least
+MsgInfo,,0x1c,yes,4,hand: the step of vector<MsgInfo>
+MsgPageInfo,,0x18,yes,5,hand: the step of vector<MsgPageInfo>
 objEvent,cObj,0x340,no,2,at least
 PRIM_MEMORY_INFO,,0x58,no,6,at least
 QWORD,,0x10,yes,22,hand: 16 bytes by its name and by its use in libgs

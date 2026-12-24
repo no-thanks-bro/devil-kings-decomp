@@ -27,6 +27,7 @@ typedef int IVEC[4] __attribute__((aligned(16)));
 
 /* Sony's library for the vector unit */
 extern "C" {
+void sceVu0ITOF0Vector(f32 *out, int *v);
 void sceVu0AddVector(f32 *out, f32 *a, f32 *b);
 void sceVu0ApplyMatrix(f32 *out, f32 *m, f32 *v);
 void sceVu0InterVector(f32 *out, f32 *a, f32 *b, f32 rate); /* a * rate + b * (1 - rate) */
