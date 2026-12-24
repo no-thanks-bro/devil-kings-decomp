@@ -11,6 +11,9 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [regs/order] one block wrong by two registers, or an `andi` one place too late in front of a call, all else right: the local allocator deals out a value that in the game had a variable of the WHOLE function -> two small variables that change
+  roles between two blocks: `case A: b = arg; a = tbl[b % 4]; case B: a = arg; b = tbl[a];` (ss_w_prog_type10 of the results), or an `int no;` set in both (r1_lAttack__5cPl04). A variable that crosses a call in one block no longer holds
+  its reads in front of the calls of the other. Test: list each value of the block as such a variable, times each place elsewhere it could also stand in.
 - [regs] constants or addresses taken out of a loop have each other's saved registers, or one too many or too few is taken out -> the number of instructions in the loop decides: `loops.py`. One more or less that leaves
   no code: `eventPoint[i].` for a running pointer, `u32 kind` for `u8 kind`, a value in a local (`f32 size = ...`), a member for its getter (update_EffectPos__12cCockpit_Map, dispBankLoadInfo__6cSndSE)
 - [regs] addresses of the elements of a local array (`corner[1..3]`) in each other's registers or stack place -> the size of the table in `gcse.py`; one instruction less by `u32 objFlag = flag & kind; hit = objFlag != 0;`

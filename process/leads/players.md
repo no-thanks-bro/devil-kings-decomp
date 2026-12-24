@@ -111,8 +111,7 @@ In front of the functions: `ATK_PARAM atkParam[]`, then `s16 atkParamNo[CPL_ATK_
 - A cast to the weapon's class goes into a local first (`bunshin = dynamic_cast<...>(...); bunshin->bunshinNo = 0;`, CreateWeapon); `getPartsPtr(...)` into `parts` in front of each call (setShadowDisp).
 ## cPl04: where it stands (a player with two guns)
 
-`src/modules/cPl04.cpp`: 26 of 27 functions match. The members, motions, effects and `plWep[]` (two guns, gatling, long gun) have names in `cPl04.h` and the file.
-Done: everything but `r1_lAttack` (99.58%, two registers, `process/parked/cPl04/`); the weapons 0400, 0405, 0406, cEPl04 and all data are equal.
+`src/modules/cPl04.cpp`: complete, with all weapons, cEPl04 and data. The members, motions, effects and `plWep[]` (two guns, gatling, long gun) have names in `cPl04.h` and the file.
 - A test that is always true (`li v0,1; beqz v0`): a flag first, `int f = x->alpha + 8 >= 0; if (f)` (`r1_Attack_ryuha2`).
 - `0.19999999f` is `20.0f * 0.01f`. `lwc1 $f20` of a member of a vector just set to 0: a local `f32 blend = 0.0f;` behind the initialiser. The places on the stack
   follow the order of the declarations: `VEC`s that lie in front of `ATK_CK_WORK` stand at the top of the function.
