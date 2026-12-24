@@ -93,7 +93,7 @@ void cPl::checkPadChangeAction(u32 *seq)
             setRno12(PL_RNO1_GUARD_LOOP, 0);
         break;
     case PL_PAD_STAT_JUMP:
-        copyVec(field_0xc60, unitVec);
+        copyVec(airMove, unitVec);
         if (rno1 < PL_RNO1_GUARD_LOOP) {
             u32 near;
             uma = (cEm35 *)EmCtrl.ckPlUma(this, &near);
@@ -644,7 +644,7 @@ void cPl::Dm_ck()
         speedY = dmFlySpeedY2;
         gravity = dmFlyAddY2;
         if (get_PlId() == 13) {
-            setRno12(PL_RNO1_35, 0);
+            setRno12(PL_RNO1_L_DAMAGE, 0);
             plFlag &= ~PLFLG_PIYO;
             return;
         }
@@ -683,7 +683,7 @@ void cPl::Dm_ck()
         speedY = dmFlySpeedY;
         gravity = dmFlyAddY;
         if (get_PlId() == 13) {
-            setRno12(PL_RNO1_35, 0);
+            setRno12(PL_RNO1_L_DAMAGE, 0);
             plFlag &= ~PLFLG_PIYO;
             return;
         }
@@ -692,7 +692,7 @@ void cPl::Dm_ck()
         case 9:
         case 15:
             plGamanClear();
-            setRno12(PL_RNO1_35, 0);
+            setRno12(PL_RNO1_L_DAMAGE, 0);
             break;
         case 10:
             plGamanClear();
@@ -726,7 +726,7 @@ void cPl::Dm_ck()
             setRno12(51, 0);
             break;
         default:
-            setRno12(PL_RNO1_35, 0);
+            setRno12(PL_RNO1_L_DAMAGE, 0);
             break;
         }
     }
@@ -1814,7 +1814,7 @@ void cPl::plDmCancelActionCk()
 {
     if (plFlag & PLFLG_PIYO)
         return;
-    if (check_EmPl() && rno1 == PL_RNO1_35)
+    if (check_EmPl() && rno1 == PL_RNO1_L_DAMAGE)
         return;
     u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
     checkPadChangeAction(&seq);

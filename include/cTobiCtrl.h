@@ -15,6 +15,11 @@ struct TOBI_ATTACK_DATA
     /* size 0x80 or more */
 };
 
+enum
+{
+    TOBI_NONE = 0x7FFFFFFF /* in place of the number of something thrown */
+};
+
 class cTobiCtrl
 {
 public:

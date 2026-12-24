@@ -501,6 +501,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [calls] ours has one `jalr` fewer: two `case`s with the same call were joined, the game keeps both -> another `case` further down falls through into the common statement: `if (!f()) break; /* fall through */ case END: next();` (cPl::eplSubMove).
 - [regs] the operands of the last `addu` are swapped in `return a + b` -> a local that takes one side and adds the other: `u16 base = f(); base += i; return base;` (cPl::getMyIfEnd, change_plEmSeCode).
 - [regs]/[code] `addiu type,3` before the `mult` by the size of a struct -> the index in a variable, the element through a pointer: `T *p = &tbl[type]; p->x` (cPl::plRyuhaGaugeDown).
+- [flow] a test jumps straight into a block that two conditions reach (`bnel` past the second test), ours goes through a `bool` -> no variable: the block stood twice, once in each branch, as an inline function; the compiler joins the two (cPl::Main, `vanish`).
+- [code] `li a1,-1; ... addiu a0,-1; bne a0,a1` around `lwc1`/`swc1`: four floats copied one after the other -> plain assignment of the arrays, `VEC a; a = pos;` (cPl::commonInitialize).
 - [regs] `x == 1` in a loop: value and address of the load in swapped scratch registers, the `li 1` right -> the constant is a `u16` variable set in front of the loop, which found no register (cEFF_SYSTEM::efmTexFree).
 - [.rodata] the name of a base class (`8cEFF_ANM`) stands behind the template classes, in the game before them -> the header with the lists comes after the headers of the classes (cEffSys).
 - [flow] the pointer of a list counts on in the slots of all branches to the end of the loop, and the loop's test reads through it (`bnel; lw`) -> `p++;` stands in both arms of the

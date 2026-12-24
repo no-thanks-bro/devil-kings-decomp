@@ -33,10 +33,7 @@ public:
     void *field_0x0c;         /* 0x0C */
     void *field_0x10;         /* 0x10 */
     u8 field_0x14[0xC];
-    f32 field_0x20;           /* 0x20 */
-    int field_0x24;           /* 0x24 */
-    int field_0x28;           /* 0x28 */
-    u8 field_0x2c[0x4];
+    VEC push;                 /* 0x20: where the others push it */
     u8 field_0x30;            /* 0x30 */
     u8 field_0x31;            /* 0x31 */
     u8 hitNum;                /* 0x32: how many bodies it touches */

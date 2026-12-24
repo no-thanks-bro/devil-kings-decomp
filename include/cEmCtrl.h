@@ -117,8 +117,8 @@ struct EM_DIFFICULTY_RATE
     f32 hp[LEVEL_NUM];         /* 0x00: by PLAYER_STATUS::level */
     f32 atkPower[LEVEL_NUM];   /* 0x24 */
     f32 atkFreq[LEVEL_NUM];    /* 0x48 */
-    f32 field_0x6c[LEVEL_NUM]; /* 0x6C */
-    f32 field_0x90[LEVEL_NUM]; /* 0x90 */
+    f32 emplHp[LEVEL_NUM];     /* 0x6C: the same for the characters that a player can be too */
+    f32 emplAtkPower[LEVEL_NUM]; /* 0x90 */
 };
 
 struct EM_PARAM_FILE
