@@ -83,7 +83,7 @@ cIdPoly4FTM,,,0x361890,,,
 cIdPoly4G,,,0x361900,,,
 cIdPoly4GT,,,0x361970,,,
 cIdPolyChar,,,0x3619e0,,,
-cIdStrManager,,,0x361a60,,,0x583e00
+cIdStrManager,,0x2acc24,0x361a60,,,0x583e00
 cInstanceParts,,0x2acc28,0x361ae0,,,
 cLight,,,0x361b60,,,
 cMdb,,,0x361b70,,,

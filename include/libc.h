@@ -19,6 +19,7 @@ u32 strlen(const char* s);
 char* strcpy(char* to, const char* from);
 char* strcat(char* to, const char* from);
 char* strrchr(const char* s, int c);
+void* bsearch(const void* key, const void* base, u32 num, u32 size, int (*compare)(const void*, const void*));
 
 f32 tanf(f32 angle);
 f32 atan2f(f32 y, f32 x);

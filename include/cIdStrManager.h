@@ -8,6 +8,8 @@ class cIdStrManager
 {
 public:
     void ReleaseTextureALL();
+    void Trans(u32 *packet, u32 *end);
+    void SetOT();
 };
 
 extern cIdStrManager *grIdStrManager;

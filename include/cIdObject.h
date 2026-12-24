@@ -50,6 +50,18 @@ struct PolyData
     /* size 0x90 */
 };
 
+/* The first values: 50 x 50 at the upper left, white, in front of all others; all of the texture 0. */
+void initPolyF(PolyData *data);
+void initPolyFT(PolyData *data);
+void initPolyG(PolyData *data);
+void initPolyGT(PolyData *data);
+
+/* center: cIdObject::CENTER. They return out. */
+f32 *RectToXYWH(f32 *out, const f32 *rect, u32 center);
+f32 *XYWHToRect(f32 *out, const f32 *xywh, u32 center);
+/* Moves xywh away from the edge to which it is fixed, and returns it. */
+f32 *addXYWH_XY_dir(f32 *xywh, f32 *add, u32 center);
+
 /* A picture of the menus and of the displays during the fight. */
 class cIdObject
 {
@@ -206,6 +218,17 @@ public:
 class RTItem
 {
 public:
+    RTItem()
+    {
+        vinfoNo = VINFO_NO_NONE;
+        file = NULL;
+        isShared = 0;
+    }
+    ~RTItem()
+    {
+        unloadTex();
+        isShared = 0;
+    }
     int loadTex(const char *name);
     int loadTex(int fileNo);
     int loadTex(void *file);
@@ -213,7 +236,7 @@ public:
 
     u32 vinfoNo;  /* 0x0: VINFO_NO_NONE */
     void *file;   /* 0x4 */
-    int isShared; /* 0x8: GUESS: file belongs to someone else, unloadTex() leaves it alone */
+    int isShared; /* 0x8: file belongs to someone else, unloadTex() leaves it alone */
 };
 
 /* The textures of one screen. The pictures know them by a number that counts from 0; here is their place in Vinfo. */
@@ -244,6 +267,93 @@ public:
     int realTimeNo;  /* 0x08: the number of realTimeTex, -1 = none */
     RTItem realTimeTex; /* 0x0C */
     /* size 0x18 */
+};
+
+/* The file of a screen (.id): its pictures and a list of its textures. The textures themselves are in the .pack behind it. */
+struct ID_FILE
+{
+    u8 field_0x00[8];
+    u32 texHeader;  /* 0x08: offsets of the four parts */
+    u32 texData;    /* 0x0C */
+    u32 polyHeader; /* 0x10 */
+    u32 polyData;   /* 0x14 */
+};
+
+struct ID_TEX_HEADER
+{
+    u32 num;
+};
+
+struct ID_TEX_DATA
+{
+    u32 fileNo;   /* 0x00: counted from FILE_ID_TEX */
+    int vramKind; /* 0x04 */
+    u32 field_0x08[2];
+    /* size 0x10 */
+};
+
+struct ID_POLY_HEADER
+{
+    u32 num;
+};
+
+/* Sorted by id. */
+struct ID_POLY_DATA
+{
+    u16 id;        /* 0x00 */
+    PolyData poly; /* 0x10 */
+    /* size 0xA0 */
+};
+
+/* A file of a screen in the memory. */
+class cLoadID
+{
+public:
+    enum
+    {
+        NO_LOAD_MAX = 16
+    };
+
+    /* A texture that settingTexManager() leaves out: the screen puts another one into its place. */
+    struct NO_LOAD_TEX
+    {
+        NO_LOAD_TEX() { vinfoNo = VINFO_NO_NONE; }
+
+        ID_TEX_DATA data; /* 0x00 */
+        u32 texNo;        /* 0x10 */
+        u32 vinfoNo;      /* 0x14: GUESS: only the constructor sets it */
+        /* size 0x18 */
+    };
+
+    cLoadID();
+    ~cLoadID();
+    void set(void *file);
+    int load(u32 fileNo);
+    void unload();
+    ID_FILE *getHeader() const;
+    ID_TEX_HEADER *getTexHeader() const;
+    ID_POLY_HEADER *getPolyHeader() const;
+    ID_TEX_DATA *getTexData(u32 no) const;
+    int setNoLoadTexture(u32 fileNo);
+    /* Loads newFileNo in place of fileNo. */
+    int loadReplaceTexture(u32 fileNo, u32 newFileNo, cTexManager *texManager);
+    NO_LOAD_TEX *searchNoLoadFilecode(u32 fileNo);
+    /* Loads the textures. toRoomHeap: as cLoadPack::load() */
+    void settingTexManager(cTexManager *texManager, bool toRoomHeap);
+    ID_POLY_DATA *getPolyData(u32 no) const;
+    ID_POLY_DATA *getPolyDataID(u32 id) const;
+
+    NO_LOAD_TEX noLoad[NO_LOAD_MAX]; /* 0x000 */
+    u32 noLoadNum;                   /* 0x180 */
+    int isLoaded;                    /* 0x184: 1 = file is to be freed */
+    void *file;                      /* 0x188 */
+    ID_FILE *header;                 /* 0x18C */
+    ID_TEX_HEADER *texHeader;        /* 0x190 */
+    ID_TEX_DATA *texData;            /* 0x194 */
+    ID_POLY_HEADER *polyHeader;      /* 0x198 */
+    ID_POLY_DATA *polyData;          /* 0x19C */
+    u32 packNo;                      /* 0x1A0: the file with the textures */
+    /* size 0x1A4 */
 };
 
 #endif
