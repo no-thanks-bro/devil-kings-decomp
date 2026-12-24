@@ -169,6 +169,9 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
   call and set a second time later, even if nothing reads it: `f32 length = 0.0f; ... length = capVu0LengthAB(a, b);` (cCamera::Set_ViewPosition, CheckViewVolumeXZ).
 
 ## regs
+- [regs] in one block all scratch registers are shifted, as if one more value lived in it that leaves no code, or a `daddu` copy is missing (`p` in a loop over parts) -> the variable has a first value that is never read:
+  `cParts *parts = NULL;` in front of the loop, `parts = getPartsPtr(..);` in it. Without it cse uses the result of the inline function itself; with it the variable's copy stays to the end and is its own value of that block
+  (cInstanceParts::PrepareTrans; cse.c, make_regs_eqv: the first mention lies in front of the block). 2,600 orders of the statements had not found it.
 - [regs] a scratch value has the register of a call's argument (`$f12`) though nothing copies it there, ours the first free one -> preferences pass over in `a = b + c` between `a` and an operand that dies there,
   only when `a` is a variable of its own: `f32 number = value + half;` and `number` from there on, not `value += half;` (ftoa of cDebug; global.c, expand_preferences).
 - [data] the string of behind a loop stands in front of the one inside -> the end stands in the loop: `while (1) { x = f(); if (x <= 0) { log("end"); break; } log("found"); }` (fopenTest__6cDebug)
