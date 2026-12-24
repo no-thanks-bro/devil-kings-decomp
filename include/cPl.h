@@ -30,46 +30,35 @@ enum PL_STATUS
 /* cPl::plFlag */
 enum PL_FLAG
 {
-    PLFLG_UMA = 0x80 /* GUESS: sits on a horse */
+    PLFLG_SP_COMBO = 0x1, /* GUESS */
+    PLFLG_UMA = 0x80, /* GUESS: sits on a horse */
+    PLFLG_EXP_ADD = 0x4000 /* GUESS: gets more experience */
 };
 
+/* What a player starts with. */
 struct _PLAYER_PARAM
 {
-    int field_0x00; /* 0x000 ? */
-    int field_0x04;            /* 0x004 ? */
-    _PLAYER_PARAM *field_0x08; /* 0x008 ? */
-    int field_0x0c;            /* 0x00C ? */
-    int field_0x10;            /* 0x010 ? */
-    _EM_UNIT_DATA field_0x14;  /* 0x014 */
-    _EM_UNIT_DATA field_0x60;  /* 0x060 */
-    u8 field_0xac[0x2C];       /* 0x0AC */
-    s16 field_0xd8;            /* 0x0D8 ? */
-    u8 field_0xda[16];         /* 0x0DA ?: 4 of 0x4 bytes, u16 first in each */
-    u8 field_0xea[0x2];        /* 0x0EA */
-    u8 field_0xec[84];         /* 0x0EC ?: 21 of 0x4 bytes, u16 first in each */
-    int field_0x140;           /* 0x140 ? */
-    int field_0x144;           /* 0x144 ? */
-    int field_0x148;           /* 0x148 ? */
-    int field_0x14c;           /* 0x14C ? */
-    u8 field_0x150;            /* 0x150 ? */
-    u8 field_0x151[0x3];       /* 0x151 */
-    f32 field_0x154;           /* 0x154 ? */
-    f32 field_0x158;           /* 0x158 ? */
-    f32 field_0x15c;           /* 0x15C ? */
-    u8 field_0x160[0x728];     /* 0x160 */
-    int field_0x888[2];        /* 0x888 ? */
-    int field_0x890[2];        /* 0x890 ? */
-    int field_0x898[2];        /* 0x898 ? */
-    u8 field_0x8a0[10592];     /* 0x8A0 ?: 331 of 0x20 bytes, long first in each */
-    int field_0x3200[2];       /* 0x3200 ? */
-    int field_0x3208[2];       /* 0x3208 ? */
-    int field_0x3210[2];       /* 0x3210 ? */
-    int field_0x3218[2];       /* 0x3218 ? */
-    int field_0x3220[2];       /* 0x3220 ? */
-    int field_0x3228[2];       /* 0x3228 ? */
-    int field_0x3230[2];       /* 0x3230 ? */
-    int field_0x3238[2];       /* 0x3238 ? */
-    /* size 0x3240 or more */
+    enum
+    {
+        LEVEL_MAX = 20
+    };
+    struct LEVEL
+    {
+        int hp;             /* 0x00 */
+        int comboStockMax;  /* 0x04: cPl::maxSuperComboGaugeStock */
+        u8 field_0x08[0x8];
+    };
+
+    LEVEL level[LEVEL_MAX]; /* 0x000 */
+    int superComboGaugeMax; /* 0x140 */
+    int atkPower;           /* 0x144 */
+    int defPower;           /* 0x148 */
+    int attr;               /* 0x14C */
+    int powerType;          /* 0x150 */
+    f32 jumpSpeed;          /* 0x154: GUESS; this and the next two in tenths */
+    f32 jumpAddSpeed;       /* 0x158: GUESS */
+    f32 height;             /* 0x15C */
+    /* size 0x160 or more */
 };
 
 struct _PLAYER_SKILL
@@ -104,7 +93,15 @@ public:
 
     enum CPL_ATK_TYPE
     {
-        CPL_ATK_TYPE_0
+        CPL_ATK_TYPE_0,
+        CPL_ATK_TYPE_NONE = 19,
+        CPL_ATK_TYPE_MAX
+    };
+
+    enum
+    {
+        RYUHA_MAX = 2,
+        RYUHA_NONE = 0xFF
     };
 
     enum CPL_JNT_TBL
@@ -300,14 +297,14 @@ public:
     void moveY_noride_proc(u32 *);
     void setJump();
     virtual void plCk() {}
-    inline int get_jntNo(CPL_JNT_TBL); /* inline, not written yet */
+    int get_jntNo(CPL_JNT_TBL no) { return jntNo[no]; }
     int get_defaultWepNum() { return defaultWepNum; }
     cObj **get_pPlWep() { return &field_0xc84; }
     void resetAttackStep()
     {
         attackStep = 0;
-        nowAttackType = 19;
-        preAttackType = 19;
+        nowAttackType = CPL_ATK_TYPE_NONE;
+        preAttackType = CPL_ATK_TYPE_NONE;
     }
     void setAttackType(CPL_ATK_TYPE attackType)
     {
@@ -316,7 +313,7 @@ public:
     }
     int get_nowAttackType() { return nowAttackType; }
     int get_preAttackType() { return preAttackType; }
-    inline int getAttackKind(CPL_ATK_TYPE, u32); /* inline, not written yet */
+    int getAttackKind(CPL_ATK_TYPE type, u32 step) { return attackKind[type][step]; }
     int get_attackStep() { return attackStep; }
     void plPadInputClear()
     {
@@ -352,41 +349,59 @@ public:
     f32 get_atkWepPower() { return atkWepPower; }
     u16 get_motStopTimer() { return motStopTimer; }
     void set_motStopTimer(u32 a) { motStopTimer = a; }
-    inline f32 getHpRate(); /* inline, not written yet */
+    f32 getHpRate() { return (f32)hp / (f32)initHp; }
     f32 *get_attackHitEmData() { return attackHitEmData; }
     int get_paramSkillFlg() { return field_0x15c0; }
-    inline int get_ryuhaNo(int); /* inline, not written yet */
-    inline int get_preRyuhaNo(); /* inline, not written yet */
-    inline int get_ryuhaNoIdx(u8); /* inline, not written yet */
+    /* The chosen one of the two styles, or the other one. */
+    u8 get_ryuhaNo(int now)
+    {
+        if (now == 1)
+            return ryuhaNo[ryuhaSel];
+        return ryuhaNo[(s8)(ryuhaSel ^ 1)];
+    }
+    u8 get_preRyuhaNo() { return ryuhaNo[preRyuhaIdx]; }
+    u8 get_ryuhaNoIdx(u8 no) { return ryuhaNo[no]; }
     u8 get_ryuhaNum() { return ryuhaNum; }
     int isRyuhaNow() { return plStatus & 0x8000; }
     int isRyuhaPre() { return field_0x7b4 & 0x8000; }
-    inline int isSpCombo(); /* inline, not written yet */
-    inline int get_useryuhaIdx(); /* inline, not written yet */
-    inline int get_lastRyuhaNo(); /* inline, not written yet */
-    void set_plBankNo(u32 a) { plBankNo = (cObj *)a; }
-    void set_ryuha0BankNo(u32 a) { ryuha0BankNo = a; }
-    void set_ryuha1BankNo(u32 a) { ryuha1BankNo = a; }
+    int isSpCombo()
+    {
+        if ((plFlag & PLFLG_SP_COMBO) || (plStatus & PL_STATUS_SP_COMBO))
+            return 1;
+        return 0;
+    }
+    u8 get_useryuhaIdx() { return useryuhaIdx; }
+    u8 get_lastRyuhaNo() { return ryuhaNo[useryuhaIdx]; }
+    void set_plBankNo(u32 a) { plBankNo = a; }
+    void set_ryuha0BankNo(u32 a) { ryuhaBankNo[0] = a; }
+    void set_ryuha1BankNo(u32 a) { ryuhaBankNo[1] = a; }
     void set_wepBankNo(u32 a) { wepBankNo = a; }
     void set_plEmBankNo(u32 a) { plEmBankNo = a; }
     void set_plCoreBankNo(u32 a) { plCoreBankNo = a; }
     void set_plplComBankNo(u32 a) { plplComBankNo = a; }
     void set_plemComBankNo(u32 a) { plemComBankNo = a; }
-    cObj *get_plBankNo() { return plBankNo; }
-    u32 get_ryuha0BankNo() { return ryuha0BankNo; }
-    u32 get_ryuha1BankNo() { return ryuha1BankNo; }
+    u32 get_plBankNo() { return plBankNo; }
+    u32 get_ryuha0BankNo() { return ryuhaBankNo[0]; }
+    u32 get_ryuha1BankNo() { return ryuhaBankNo[1]; }
     u32 get_wepBankNo() { return wepBankNo; }
     u32 get_plEmBankNo() { return plEmBankNo; }
-    inline int get_useryuhaBankNo(); /* inline, not written yet */
+    u32 get_useryuhaBankNo() { return ryuhaBankNo[useryuhaIdx]; }
     u32 get_plCoreBankNo() { return plCoreBankNo; }
     u32 get_plplComBankNo() { return plplComBankNo; }
     u32 get_plemComBankNo() { return plemComBankNo; }
-    inline int get_ryuhaBankNo2(u8); /* inline, not written yet */
-    int ck_StatExpAdd()
+    u32 get_ryuhaBankNo2(u8 no)
     {
-        if (plFlag & 0x4000)
-            return 1;
-        return 0;
+        for (u16 i = 0; i < RYUHA_MAX; i++) {
+            if (no == ryuhaNo[i])
+                return ryuhaBankNo[i];
+        }
+        return 0xFFFFFFFF;
+    }
+    bool ck_StatExpAdd()
+    {
+        if (plFlag & PLFLG_EXP_ADD)
+            return true;
+        return false;
     }
     int get_plEventFileCode() { return field_0x1650; }
     f32 get_kabe_r() { return kabe_r; }
@@ -409,7 +424,12 @@ public:
         rno2 = 0;
         rno1 = 64;
     }
-    inline virtual void seqEffCallAll(u32); /* inline, not written yet, return type ? */
+    virtual void seqEffCallAll(u32 seq)
+    {
+        seqFootEffect(seq);
+        seqLandEffect(seq);
+        seqDownEffect(seq);
+    }
     virtual int Pl_Keyck_run();
     virtual int Pl_Keyck_jumpU();
     virtual int Pl_Keyck_jumpD();
@@ -479,14 +499,24 @@ public:
     u8 getPlAttr() { return field_0xcb6; }
     bool check_nowDamage() { return field_0x1625 != 0; }
     int get_eqAddExp() { return eqAddExp; }
-    inline void setEmPlAtkTblNo(s8); /* inline, not written yet */
+    void setEmPlAtkTblNo(s8 no)
+    {
+        atkTblNo = no;
+        setNowAct(0, atkTbl[no]);
+    }
     virtual int get_wait_motNo() { return 0; }
     virtual int get_run_motNo() { return 1; }
     virtual int get_jumpU_motNo() { return 2; }
     virtual int get_jumpD_motNo() { return 3; }
     virtual int get_jumpLand_motNo() { return 4; }
     virtual int get_jumpU0_motNo() { return 5; }
-    inline virtual int plJumpMotCk(); /* inline, not written yet */
+    virtual int plJumpMotCk()
+    {
+        int ret = 1;
+        if (motion.motion[MOTION_HALF_0].motionNo == 2 || motion.motion[MOTION_HALF_0].motionNo == 3)
+            ret = 0;
+        return ret;
+    }
     virtual void jumpRateSet()
     {
         field_0x760[2] = field_0x760[1];
@@ -527,9 +557,8 @@ public:
     int field_0x7c4;               /* 0x7C4 */
     int field_0x7c8;               /* 0x7C8 */
     void *field_0x7cc;             /* 0x7CC */
-    cObj *plBankNo;                /* 0x7D0 */
-    u32 ryuha0BankNo;              /* 0x7D4 */
-    u32 ryuha1BankNo;              /* 0x7D8 */
+    u32 plBankNo;                /* 0x7D0 */
+    u32 ryuhaBankNo[RYUHA_MAX];    /* 0x7D4: the sounds of the two styles */
     u32 wepBankNo;                 /* 0x7DC */
     u16 field_0x7e0;               /* 0x7E0 */
     u8 field_0x7e2[0x2];           /* 0x7E2 */
@@ -569,32 +598,19 @@ public:
     cObj *field_0xca0;             /* 0xCA0 */
     cObj *field_0xca4;             /* 0xCA4 */
     void *field_0xca8;             /* 0xCA8 ? */
-    u8 field_0xcac;                /* 0xCAC */
-    u8 field_0xcad;                /* 0xCAD */
-    u8 field_0xcae;                /* 0xCAE ? */
+    u8 ryuhaNo[RYUHA_MAX];         /* 0xCAC: the two styles it can use, RYUHA_NONE = none */
+    s8 ryuhaSel;                   /* 0xCAE: which of them is chosen */
     u8 ryuhaNum;                   /* 0xCAF */
     s8 useryuhaIdx;                /* 0xCB0 ? */
     u8 field_0xcb1[0x1];           /* 0xCB1 */
     u16 field_0xcb2;               /* 0xCB2 */
-    s8 field_0xcb4;                /* 0xCB4 ? */
+    s8 preRyuhaIdx;                /* 0xCB4 */
     u8 field_0xcb5;                /* 0xCB5 ? */
     u8 field_0xcb6;                /* 0xCB6 */
     u8 field_0xcb7;                /* 0xCB7 */
     int exp;                       /* 0xCB8 */
     int defaultWepNum;             /* 0xCBC */
-    int field_0xcc0;               /* 0xCC0 ? */
-    int field_0xcc4;               /* 0xCC4 ? */
-    int field_0xcc8;               /* 0xCC8 */
-    int field_0xccc;               /* 0xCCC */
-    int field_0xcd0;               /* 0xCD0 */
-    int field_0xcd4;               /* 0xCD4 */
-    int field_0xcd8;               /* 0xCD8 */
-    int field_0xcdc;               /* 0xCDC */
-    int field_0xce0;               /* 0xCE0 ? */
-    int field_0xce4;               /* 0xCE4 */
-    int field_0xce8;               /* 0xCE8 ? */
-    int field_0xcec;               /* 0xCEC */
-    int field_0xcf0;               /* 0xCF0 ? */
+    int jntNo[13];                 /* 0xCC0: CPL_JNT_TBL: which part is the hand, the foot... */
     int nowAttackType;             /* 0xCF4 */
     int field_0xcf8;               /* 0xCF8 */
     int field_0xcfc;               /* 0xCFC */
@@ -606,74 +622,7 @@ public:
     int attackStep;                /* 0xD0C */
     int field_0xd10;               /* 0xD10 ? */
     int preAttackType;               /* 0xD14 */
-    int field_0xd18;               /* 0xD18 */
-    int field_0xd1c;               /* 0xD1C ? */
-    int field_0xd20;               /* 0xD20 ? */
-    int field_0xd24;               /* 0xD24 ? */
-    int field_0xd28;               /* 0xD28 ? */
-    int field_0xd2c;               /* 0xD2C ? */
-    int field_0xd30;               /* 0xD30 ? */
-    int field_0xd34;               /* 0xD34 ? */
-    int field_0xd38;               /* 0xD38 ? */
-    int field_0xd3c;               /* 0xD3C ? */
-    int field_0xd40;               /* 0xD40 ? */
-    u8 field_0xd44[0x14];          /* 0xD44 */
-    int field_0xd58;               /* 0xD58 ? */
-    int field_0xd5c[7];            /* 0xD5C ? */
-    int field_0xd78;               /* 0xD78 ? */
-    int field_0xd7c;               /* 0xD7C ? */
-    int field_0xd80;               /* 0xD80 ? */
-    int field_0xd84;               /* 0xD84 ? */
-    int field_0xd88;               /* 0xD88 ? */
-    int field_0xd8c;               /* 0xD8C ? */
-    int field_0xd90;               /* 0xD90 ? */
-    int field_0xd94;               /* 0xD94 ? */
-    int field_0xd98;               /* 0xD98 ? */
-    int field_0xd9c;               /* 0xD9C ? */
-    int field_0xda0;               /* 0xDA0 ? */
-    int field_0xda4;               /* 0xDA4 ? */
-    u8 field_0xda8[0x10];          /* 0xDA8 */
-    int field_0xdb8;               /* 0xDB8 ? */
-    int field_0xdbc;               /* 0xDBC ? */
-    int field_0xdc0;               /* 0xDC0 ? */
-    int field_0xdc4;               /* 0xDC4 ? */
-    int field_0xdc8;               /* 0xDC8 ? */
-    int field_0xdcc;               /* 0xDCC ? */
-    int field_0xdd0;               /* 0xDD0 ? */
-    int field_0xdd4;               /* 0xDD4 ? */
-    int field_0xdd8;               /* 0xDD8 ? */
-    int field_0xddc;               /* 0xDDC ? */
-    int field_0xde0;               /* 0xDE0 ? */
-    int field_0xde4;               /* 0xDE4 ? */
-    int field_0xde8;               /* 0xDE8 ? */
-    int field_0xdec;               /* 0xDEC ? */
-    int field_0xdf0;               /* 0xDF0 ? */
-    int field_0xdf4;               /* 0xDF4 ? */
-    int field_0xdf8;               /* 0xDF8 ? */
-    int field_0xdfc;               /* 0xDFC ? */
-    int field_0xe00;               /* 0xE00 ? */
-    u8 field_0xe04[0x14];          /* 0xE04 */
-    int field_0xe18;               /* 0xE18 ? */
-    int field_0xe1c;               /* 0xE1C ? */
-    u8 field_0xe20[0x98];          /* 0xE20 */
-    int field_0xeb8;               /* 0xEB8 ? */
-    int field_0xebc;               /* 0xEBC ? */
-    int field_0xec0;               /* 0xEC0 ? */
-    int field_0xec4;               /* 0xEC4 ? */
-    u8 field_0xec8[0x10];          /* 0xEC8 */
-    int field_0xed8;               /* 0xED8 ? */
-    int field_0xedc[7];            /* 0xEDC ? */
-    int field_0xef8;               /* 0xEF8 ? */
-    u8 field_0xefc[0x3C];          /* 0xEFC */
-    int field_0xf38;               /* 0xF38 ? */
-    int field_0xf3c;               /* 0xF3C ? */
-    int field_0xf40;               /* 0xF40 ? */
-    int field_0xf44;               /* 0xF44 ? */
-    int field_0xf48;               /* 0xF48 ? */
-    int field_0xf4c;               /* 0xF4C ? */
-    int field_0xf50;               /* 0xF50 ? */
-    int field_0xf54;               /* 0xF54 ? */
-    u8 field_0xf58[0x40];          /* 0xF58 */
+    int attackKind[CPL_ATK_TYPE_MAX][8]; /* 0xD18: ATK_CK_WORK::ATK_KIND of each step */
     int field_0xf98;               /* 0xF98 */
     int field_0xf9c;               /* 0xF9C ? */
     int field_0xfa0;               /* 0xFA0 ? */
@@ -868,7 +817,7 @@ public:
     u8 field_0x16e4;               /* 0x16E4 */
     u8 field_0x16e5;               /* 0x16E5 ? */
     s8 field_0x16e6;               /* 0x16E6 ? */
-    /* size 0x16F0 or more */
+    /* size 0x16F0 */
 };
 
 #endif
