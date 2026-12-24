@@ -43,7 +43,7 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B2 | open | parked: `CreateDmaPrimData` (1,172 bytes, 72.9%), `PreparePrimMemory` (612, 96.1%), `CalcUsePrimMemorySizeTest` (260; matches only with `size++; size--;`) of cOriginParts; `decomp-wall`, together with other parked ones |
 | B10 | open | parked: `addExpEnemy`, `addExpEvent` (cPlCtrl, 108 bytes each, the same register swap), `seqCallPlAtkVoiceChk` (cPlSeq, 500 bytes, 96.8%); `decomp-wall`, together with other parked ones |
 | B12 | open | parked: `HitCheckBlock_Poly` (AtariCtrl, 900 bytes, 97.3%), `Initialize` (cScroll, 1,804 bytes, 99.1%; its twin `InitializeTest` matches); `decomp-wall`, together with other parked ones |
-| B13 | waits for the answer about assembly helpers | `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv` |
+| B13 | waits for the answer about assembly helpers | `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv`; `calc_pos` (1,644) and `init_spd` (972) of cEffEsp |
 | B14 | open | the 4 parked functions of cEvent (`evtMove` 97%, `setEvtMot`, `evtSet`, `evtDataLoadInit`; 3,232 bytes); `decomp-wall`, together with other parked ones |
 
 | B22 | at the end | parked: `execSave` (cMemoryCard, 288, 95.8%), `update_EffectPos` (CockpitParts_Map, 276, 89.9%), `cPartsManager::PrepareTrans` (4,496 bytes, 94.6%, tried little), `SetOT` (1,372, 76%), `cInstanceParts::PrepareTrans` (612, 87.6%), `pkMtnALLOffsetToPhysicalAddress` (cMotion2), `get_ryuhaNo` (cGame), six of cPlMain (`setDamageEff`, `calcAttackPowerSub`, `set_plAtkWork`, `spDownCk` 94 to 96%, `setSpComboLight`, `eplAlgLoad`; 2,320 bytes), `dispBankLoadInfo__6cSndSE` (484 bytes, 84%), `LightLitSet__11cWorldLightUi` (48, 83%), `DBG_floor_tile_disp` (sub_floor, 788 bytes, 99%), `set_motion_frame__7cCameraUs` (cCamera, 552 bytes, 57.9%, 162 forms tried), `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck` (`process/leads/small_system.md`); `decomp-wall`, together with other parked ones |
@@ -53,9 +53,8 @@ What a part leaves behind: the header of each of its classes complete, with real
 
 | part | units (bytes) |
 | --- | --- |
-| C2 (lane 4) | cEffSrp: `srp_polyline_draw`, `srp_polyline_draw_tnd` (6,900), parked `srp_3d_draw_tnd` (3,044 bytes, 99.6%), the data; `process/leads/cEffSrp.md` |
-| C3 (lane 4, after C2) | cEffEsp (17,500) |
-| C4 | cEffPar, cEffCom, cEffEmi, cEffLine (17,600) |
+| C2 | the data of cEffSrp and cEffEsp (after the effects agent of lane 4); parked: `srp_3d_draw_tnd` (3,044 bytes, 99.6%), `srp_polyline_draw` (3,440), `srp_polyline_draw_tnd` (3,460), both about 99%, one register pair; `esp_move05` (272, 97.1%); `process/leads/cEffSrp.md` |
+| C4 (lane 4) | cEffPar, cEffCom, cEffEmi, cEffLine (17,600) |
 | C5 | cEffEfm, cFilter (22,400) |
 | D5 (lane 9) | cEm26 (8,500) |
 | D7 (lane 8) | cTobiBase from `Denjin_move` on, `Init`, `ShotInitSub` (19,200), the data of cTobiBase and cTobiCtrl; parked: `Iwa_move`, `Pl07_lightning_move`, `Taiho_move`, `tbMove`, `Tobi_Standby`, `Tobi_SetEmArray`, `Tobi_ChangeData` (4,100); the constructor of `TOBI_ATTACK_DATA`: `bomb_atk_set__5cEm24` (1,788 bytes, 75.6%) and the FAKE in `em06_r1_move_fly_atk` hang on it |
