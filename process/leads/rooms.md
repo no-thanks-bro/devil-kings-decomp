@@ -32,3 +32,5 @@
 - `memset` and single `sh`/`sb` for each element of a `..ONLY` list, then a copy of the whole: its initialiser takes values from another local table (`hitMdl` in `r008`).
 - A last frame that is stored on every path (`seFrame = frame;`): an early `return` with its own copy of the stores changes the registers (`r_NotStopPause_Move` of `r001`).
 - An inline `if (p == NULL) return 0; if (flag) return 1; return 0;` has two `jr $ra` when it stands alone, and `li 1; movz` where it is used (`die_check` of `r001`).
+- `r00d` has every function. A table of pairs read as `(i * 4) | 2` in the asm: a flat array with `tbl[i * 2]` and `tbl[i * 2 + 1]`, not a struct or `[][2]` (`disp_control`). A walk over `list[i]` that copies the pointer (`daddu`): a local for the list, then an index (`dispAllArea`).
+- `cScrSet::mdlNum` (0x7B8): how many models the room has. Asking for another room from an event: `dynamic_cast<r00d *>(Scenario)->BgmReq(...)`.

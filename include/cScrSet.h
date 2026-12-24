@@ -68,7 +68,12 @@ public:
     int field_0x154[167];            /* 0x154 */
     int field_0x3f0[31];             /* 0x3F0 ? */
     int field_0x46c;                 /* 0x46C ? */
-    cScrSetMdl *mdl[412];            /* 0x470 */
+    cScrSetMdl *mdl[207];            /* 0x470 */
+    int field_0x7ac;                 /* 0x7AC */
+    int field_0x7b0;                 /* 0x7B0 */
+    int field_0x7b4;                 /* 0x7B4 */
+    u32 mdlNum;                      /* 0x7B8: how many of mdl[] the room has */
+    int field_0x7bc[201];            /* 0x7BC */
     f32 field_0xae0;                 /* 0xAE0 */
     f32 field_0xae4;                 /* 0xAE4 */
     int field_0xae8;                 /* 0xAE8 ? */

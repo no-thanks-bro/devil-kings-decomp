@@ -1,0 +1,230 @@
+#ifndef R00D_H
+#define R00D_H
+
+#include "RoomBase.h"
+
+/* The three gates open. */
+class cEv00D_000 : public cREvt
+{
+public:
+    cEv00D_000() {}
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+class cEv00D_001 : public cREvt
+{
+public:
+    cEv00D_001() {}
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+class cEv00D_002 : public cREvt
+{
+public:
+    cEv00D_002() {}
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+/* Toshiie and Matsu set out to meet each other. */
+class cEv00D_003 : public cREvt
+{
+public:
+    cEv00D_003() {}
+    virtual void Event_End();
+};
+
+/* They are still on their way. */
+class cEv00D_004 : public cREvt
+{
+public:
+    cEv00D_004() {}
+    virtual void Event_End();
+};
+
+class cEv00D_005 : public cREvt
+{
+public:
+    cEv00D_005() {}
+    virtual void Event_End();
+};
+
+/* They have met. */
+class cEv00D_006 : public cREvt
+{
+public:
+    cEv00D_006() {}
+    virtual void Event_End();
+};
+
+/* Toshiie and Matsu fight side by side. */
+class cEv00D_007 : public cREvt
+{
+public:
+    cEv00D_007() {}
+    virtual void Event_Init();
+    virtual void Event_End();
+};
+
+/* The player reaches Toshiie after Matsu was beaten. */
+class cEv00D_008 : public cREvt
+{
+public:
+    cEv00D_008() {}
+    virtual void Event_Init();
+    virtual void Event_End();
+};
+
+/* The player reaches Toshiie. */
+class cEv00D_009 : public cREvt
+{
+public:
+    cEv00D_009() {}
+    virtual void Event_Init();
+    virtual void Event_End();
+};
+
+/* The player reaches Matsu. */
+class cEv00D_00A : public cREvt
+{
+public:
+    cEv00D_00A() {}
+    virtual void Event_Init();
+    virtual void Event_End();
+};
+
+/* The player reaches the enemy who waits behind the last gate. */
+class cEv00D_00B : public cREvt
+{
+public:
+    cEv00D_00B() {}
+    virtual void Event_Init();
+    virtual void Event_End();
+};
+
+/* Matsu is beaten. */
+class cEv00D_00C : public cREvt
+{
+public:
+    cEv00D_00C() {}
+    virtual void Event_End();
+};
+
+/* Toshiie is beaten: the battle is won. */
+class cEv00D_00D : public cREvt
+{
+public:
+    cEv00D_00D() {}
+    virtual void Event_End();
+};
+
+/* The battle in the snow against Toshiie and Matsu. */
+class r00d : public RoomBase
+{
+public:
+    r00d();
+    virtual ~r00d();
+    virtual void r_Initialize();
+    virtual void r_Release();
+    virtual void r_Move();
+    virtual void r_NotStopEvent_Move();
+    virtual void r_NotStopPause_Move();
+    virtual void StartEvt_Init();
+    virtual void StartEvt_End();
+    virtual void BgmReq(u16 no, u32 fadeOutTime, u32 fadeInTime);
+    void disp_control();
+    void dispAllArea();
+    void resetDispAllArea();
+    void MsgCtrl();
+    void SEMove();
+    void checkRescue();
+
+    /* The numbers of the events, and the states of the battle behind them (SYSTEM_WORK::roomFlag). */
+    enum FLAG
+    {
+        FLAG_GATE_0 = 0,
+        FLAG_GATE_1 = 1,
+        FLAG_GATE_2 = 2,
+        FLAG_COUPLE_START = 3,
+        FLAG_COUPLE_WAY_0 = 4,
+        FLAG_COUPLE_WAY_1 = 5,
+        FLAG_COUPLE_MEET = 6,
+        FLAG_APPR_COUPLE = 7,
+        FLAG_APPR_TOSHIIE_ALONE = 8,
+        FLAG_APPR_TOSHIIE = 9,
+        FLAG_APPR_MATSU = 10,
+        FLAG_APPR_LAST = 11,
+        FLAG_DISA_MATSU = 12,
+        FLAG_DISA_TOSHIIE = 13,
+        FLAG_START_MSG = 32,         /* the messages of the start are shown */
+        FLAG_COUPLE_MSG = 33,        /* those of FLAG_COUPLE_START; the panel comes after them */
+        FLAG_UNIT_MOVE = 34,         /* UNIT_MOVE has set out */
+        FLAG_NEAR_TOSHIIE = 35,
+        FLAG_NEAR_MATSU = 36,
+        FLAG_GATE_OPEN = 37,         /* gate 0 or 1 is open */
+        FLAG_MATSU_DIE = 38,
+        FLAG_MET = 39,
+        FLAG_MEET_MSG = 40,          /* the message of FLAG_COUPLE_MEET is shown */
+        FLAG_TOSHIIE_DONE = 41,      /* the scene with him was shown or is no longer needed */
+        FLAG_MATSU_DONE = 42,
+        FLAG_TOSHIIE_ARRIVED = 43,
+        FLAG_MATSU_ARRIVED = 44,
+        FLAG_AREA_SW = 45,           /* the player goes from one area into the other, one for each of areaSw[] */
+        FLAG_DIE_0 = 55,             /* a commander is beaten: friends may come */
+        FLAG_DIE_1 = 56,
+        FLAG_DIE_2 = 57,
+        FLAG_RESCUE_0_WAIT = 58,     /* they come after the message */
+        FLAG_RESCUE_1_WAIT = 59,
+        FLAG_RESCUE_2_WAIT = 60,
+        FLAG_RESCUE_0 = 61,
+        FLAG_RESCUE_1 = 62,
+        FLAG_RESCUE_2 = 63,
+        FLAG_AREA_ALL = 64,          /* all areas are shown, for a scene */
+        FLAG_AREA_ALL_REQ = 65,
+        FLAG_AREA_RESET_REQ = 66,
+        FLAG_MEET_CANCEL = 67        /* the player has reached one of the two first */
+    };
+    enum
+    {
+        AREA_NUM = 2,
+        SQUARE_NUM = 8
+    };
+    /* The models of the room (cScrSet::mdl). MDL_GATE_.. have the same number as their wall for the enemies (Set_MaviWall). */
+    enum MDL
+    {
+        MDL_GATE_0_CLOSED = 15,
+        MDL_GATE_0 = 16,
+        MDL_GATE_0_OPEN = 17,
+        MDL_GATE_1_CLOSED = 18,
+        MDL_GATE_1 = 19,
+        MDL_GATE_1_OPEN = 20,
+        MDL_GATE_2_CLOSED = 21,
+        MDL_GATE_2 = 22,
+        MDL_GATE_2_OPEN = 23
+    };
+
+    static VEC m_squarePosTbl[SQUARE_NUM];
+
+private:
+    u16 bgmNo;          /* 0x290: the music that BgmReq() asked for last */
+    cEv00D_000 ev000; /* 0x2A0 */
+    cEv00D_001 ev001; /* 0x2D0 */
+    cEv00D_002 ev002; /* 0x300 */
+    cEv00D_003 ev003; /* 0x330 */
+    cEv00D_004 ev004; /* 0x360 */
+    cEv00D_005 ev005; /* 0x390 */
+    cEv00D_006 ev006; /* 0x3C0 */
+    cEv00D_007 ev007; /* 0x3F0 */
+    cEv00D_008 ev008; /* 0x420 */
+    cEv00D_009 ev009; /* 0x450 */
+    cEv00D_00A ev00A; /* 0x480 */
+    cEv00D_00B ev00B; /* 0x4B0 */
+    cEv00D_00C ev00C; /* 0x4E0 */
+    cEv00D_00D ev00D; /* 0x510 */
+    u8 areaDisp[AREA_NUM]; /* 0x540: this area is shown */
+    u32 seTimer;        /* 0x544 */
+};
+
+#endif

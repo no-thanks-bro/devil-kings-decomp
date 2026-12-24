@@ -14,6 +14,8 @@ public:
     int isALLEventInitOK();
     int sendMsg(u16 no, u16 unitNo, u16 time);
     int isMsgStacked(u16 no);
+    void setMapCouple(u32 unitNo, f32 *pos);
+    void endMapCouple(u32 unitNo);
     cCockpit_CinemaScope *get_CinemaScope() { return &cinemaScope; }
     cCockpit_MultiGauge *get_MultiGauge() { return &multiGauge; }
     cCockpit_ItemTimer *get_ItemTimer() { return &itemTimer; }
