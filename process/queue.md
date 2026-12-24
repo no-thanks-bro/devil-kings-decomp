@@ -11,10 +11,9 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 | part | state | after | what |
 | --- | --- | --- | --- |
 | F1 | lane 1 | - | the source files of main and of the modules |
-| F2 | lane 2 | - | the last questions about the compiler |
 | F4 | lane 4 | - | landing in the background; self-test; nearest names |
 | F5 | lane 3 | - | C++ in the build, inline functions behind the libraries; pilot of one unit |
-| F6 | open | F1 | all headers from the names; the shared base classes and constants |
+| F6 | lane 2 | - | all headers from the names; the shared base classes and constants |
 | F7 | open | F5, F6 | pilots: a class with virtual functions, one `cPl` module with its `cEPl` sister |
 
 ### Part F1: the source files
@@ -24,13 +23,6 @@ Which inline functions behind the libraries belong to which file: they are group
 (`config/module_units.csv`, `module_sections.csv`; one file per module now, more in `ID` and the rooms). `.data`, `.rodata`, `.bss` of each unit in
 `config/sections.csv` (49 of 401 functions have literals out of order: find out why). `units.py` and `modunits.py` print no contradiction.
 Done: verify passes with the real units; notes: list of units with size, classes with their owner, the biggest sister groups.
-
-### Part F2: the compiler
-Samples in `process/notes/samples/` (make them samples for `tools/bakeoff.py`, in `tools/compiler_samples/`, more of them, 40 to 60 functions of
-different files and modules). Decide with them: `-O2` or `-O3`; `-fno-exceptions`; the second rule of `tools/late_loads.py`
-(one constant of two widths): is it needed here? Read `DabDavis/eqoa-decomp`, notes on the alias rule (same compiler, no Capcom game): is
-there a natural form of the source that gives late loads with the unchanged compiler? If yes, that is better than a changed compiler.
-The user has allowed the changed copy (`STATE.md`) and it is the default; a rule that is not needed here is switched on again, and `README.md` says what is left. Done: `config/compiler.json` final, the guide's "(open)" marks gone, `docs/compiler.md`.
 
 ### Part F4: tools
 (1) `tools/land.sh`: the check runs on a snapshot, so that the agent can go on editing its lane while the landing runs (last time 18 lane-hours
@@ -51,7 +43,9 @@ Done: both are in the build, verify passes, one landing takes under 60 seconds, 
 ### Part F6: headers and the shared base
 `tools/headers.py`: one header per unit from the names, the virtual tables and `classes.py`. Then by hand what everybody needs first: vector and
 matrix types and their inline functions, the containers (`_STL::vector`), `cParts`, `cObj`, `cObjMove`, `cEnemy`, `cEmBase`, `cPl`, `cMotion`, `cIdObject`; states,
-flags and kinds as `enum`. All headers compile; 20 small functions of these classes match.
+flags and kinds as `enum`. Start with the shared types by hand (they need no file table); the generated headers follow when part F1 has landed main's table
+(`git -C .lanes/N rebase main` between your landings). Read `process/leads/headers.md`; the classes in `tools/compiler_samples/` are proven pieces
+(matching functions): take their members over, with names. Done: All headers compile; 20 small functions of these classes match.
 
 ### Part F7: pilots
 (a) A unit with a class, virtual functions, a static object and floats. (b) `cPl00` and `cEPl00` from one source. Write the pattern into the guide.
