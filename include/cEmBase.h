@@ -100,6 +100,7 @@ public:
         DMFLG_AIR_UTU = 0x80000,     /* in the air face down */
         DMFLG_HOLD = 0x100000,       /* GUESS: something holds it, only few blows work */
         DMFLG_PIYO = 0x400000,       /* GUESS: it is dizzy */
+        DMFLG_HUTTOBI = 0x1000000,   /* it flies away */
         DMFLG_AIR_AO = 0x2000000,    /* in the air face up */
         DMFLG_AIR = 0x2080000,       /* GUESS: it flies */
         DMFLG_DOWN_UTU = 0x10000000, /* it lies face down */
@@ -273,8 +274,8 @@ public:
     virtual void em_r1_move_jump_atk_ground() { setRno01(1, 1); }
 
     s16 timer;                /* 0x7B0: counts within one step */
-    s16 timerMax;             /* 0x7B2: up to where timer counts */
-    s16 timer2;               /* 0x7B4: a second one */
+    s16 timer1;               /* 0x7B2: more of them */
+    s16 timer2;               /* 0x7B4 */
     s16 field_0x7b6;         /* 0x7B6 ? */
     f32 field_0x7b8;         /* 0x7B8 */
     int voiceNo;              /* 0x7BC: the first one of its voices, VOICE_NO_COMMON = those that all share */

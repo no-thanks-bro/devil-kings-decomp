@@ -38,9 +38,12 @@ enum
     EFF_WEP005 = 0x22,
     EFF_KAGE_SHINOBI = 0x27,
     EFF_KAGE = 0x28,
+    EFF_DM_KAITEN = 0x5A,  /* GUESS */
+    EFF_DM_HUTTOBI = 0x85, /* a blow without fire, ice... that makes it fly */
     EFF_STEP_WATER = 0xA7,
     EFF_FALL_WATER = 0xA8,
     EFF_WEP015 = 0x12D,
+    EFF_DM_BOUND = 0x138,
     EFF_WEP009 = 0x181,
     EFF_HINOTAMA = 0x18E, /* it flies on fire */
     EFF_HUTTOBI = 0x19D,  /* what it leaves behind when it flies away */
@@ -101,7 +104,13 @@ enum
 /* The motions that all have. */
 enum
 {
+    MOT_DM_HUTTOBI_START = 0x7C,
+    MOT_DM_HUTTOBI_LOOP = 0x7D,
+    MOT_DM_HUTTOBI_END = 0x7E,
     MOT_DM_BOUND_AO = 0x7F, /* GUESS: it bounces once more on its back */
+    MOT_DM_KAITEN_START = 0x83,
+    MOT_DM_KAITEN_LOOP = 0x84,
+    MOT_DM_KAITEN_END = 0x85,
     MOT_DM_UKI_AO_START = 0x86,
     MOT_DM_UKI_AO_LOOP = 0x87,
     MOT_DM_UKI_AO_END = 0x88,
@@ -109,6 +118,7 @@ enum
     MOT_DM_UKI_UTU_LOOP = 0x8A,
     MOT_DM_UKI_UTU_END = 0x8B,
     MOT_DM_UKI_AO_KAITEN = 0x8C,
+    MOT_DM_FLY = 0x8E, /* GUESS: stiff through the air */
     MOT_DM_PIYO = 0x92,
     MOT_DM_PIYO_END = 0x93,
     MOT_SHINOBI_WAIT = 0xBF,
@@ -2983,7 +2993,7 @@ void cEmBase::em_r1_move_nige()
         motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         timer = 0;
-        timerMax = GameRnd() % 130 + 20;
+        timer1 = GameRnd() % 130 + 20;
         setMotionSpeed(this, walkSpeed + 0.0f);
         u32 rate = 5;
         if (nameId != -1)
@@ -3021,8 +3031,8 @@ void cEmBase::em_r1_move_nige()
             if (GameRnd() & 4)
                 setRno01(R0_DAMAGE, R1_DM_HIZA_TUKI_START);
         }
-        if (timer > timerMax) {
-            timerMax = GameRnd() % 130 + 20;
+        if (timer > timer1) {
+            timer1 = GameRnd() % 130 + 20;
             dmZmove = 0.0f;
             dmKind = 0;
             gravity = 0.0f;
@@ -3893,11 +3903,324 @@ void cEmBase::em_r1_dm_hinotama_eff_ctrl()
     }
 }
 
-INCLUDE_ASM(em_r1_dm_huttobi__7cEmBase);
+void cEmBase::em_r1_dm_huttobi()
+{
+    VEC slide;
+    VEC move;
+    VEC turn;
+    MTX mat;
 
-INCLUDE_ASM(em_r1_dm_huttobi_s__7cEmBase);
+    switch (rno2) {
+    case 0:
+        timer = 0;
+        timer1 = 0;
+        if (GameRnd() & 1)
+            timer = 1;
+        if (timer == 1)
+            motion.setMotion(motionPtr, MOT_DM_FLY, NULL, 0, sequencePtr, MOT_DM_FLY, 0.0f, 0.0f,
+                             defMotFlg | MOT_FLG_DEFAULT);
+        else
+            motion.setMotion(motionPtr, MOT_DM_HUTTOBI_START, NULL, 0, sequencePtr, MOT_DM_HUTTOBI_START, 0.0f, 0.0f,
+                             defMotFlg | MOT_FLG_DEFAULT);
+        dmMove[0] = 0.0f;
+        dmMove[1] = 0.0f;
+        dmMove[2] = dmZmove;
+        dmMove[3] = 1.0f;
+        if (!Dest_ck(pos, ang[1], dm.pos, PI / 6.0f))
+            ang[1] = dm.ang;
+        else
+            ang[1] = Muki_plus_y(pos, dm.pos, 0.0f, PI);
+        if (!(emBaseFlg & EMBASEFLG_NO_PUSH)) {
+            if (dieTime == 0 && dm.atk.attr == ATK_CK_WORK::ATK_ATTR_NONE)
+                effect_sys.emi_set(EFF_DM_HUTTOBI, NULL, NULL, partsMat(getPartsPtr(PARTS_BODY)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            if (GameRnd() & 0x40)
+                effect_sys.emi_set(EFF_DM_UKI, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        }
+        rno2++;
+    case 1:
+        setDmCnt(2);
+        em_r1_dm_hinotama_eff_ctrl();
+        emBaseFlgDm |= DMFLG_HUTTOBI;
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            rno2++;
+        sceVu0UnitMatrix(mat);
+        sceVu0RotMatrixY(mat, mat, dmAngY);
+        capVu0ApplyMatrixXYZ(slide, mat, dmMove);
+        capVu0AddVectorXYZ(pos, pos, slide);
+        if (emflg & EMFLG_DIE_EVENT)
+            dmMove[2] *= 0.97f;
+        else
+            dmMove[2] *= 0.95f;
+        break;
+    case 2:
+        if (timer == 1)
+            motion.setMotion(motionPtr, MOT_DM_FLY, NULL, 0, sequencePtr, MOT_DM_FLY, 0.0f, 20.0f,
+                             defMotFlg | MOT_FLG_DEFAULT);
+        else
+            motion.setMotion(motionPtr, MOT_DM_HUTTOBI_LOOP, NULL, 0, sequencePtr, MOT_DM_HUTTOBI_LOOP, 0.0f, 0.0f,
+                             defMotFlg | MOT_FLG_DEFAULT);
+        rno2++;
+    case 3:
+        setDmCnt(5);
+        emBaseFlgDm |= DMFLG_HUTTOBI;
+        if (get_motStopTimer())
+            break;
+        motion.moveMotion();
+        if (speedY < 0.0f) {
+            f32 limit = 1.5f;
+            if (!(emflg & EMFLG_DIE_EVENT))
+                limit = 0.8f;
+            if ((emBaseFlg & EMBASEFLG_GROUND) && fabsf(dmMove[2]) < limit) {
+                emBaseFlg &= ~EMBASEFLG_NO_PUSH;
+                if (timer == 1)
+                    rno2 = 6;
+                else
+                    rno2++;
+            }
+        }
+        sceVu0UnitMatrix(mat);
+        sceVu0RotMatrixY(mat, mat, dmAngY);
+        capVu0ApplyMatrixXYZ(slide, mat, dmMove);
+        capVu0AddVectorXYZ(pos, pos, slide);
+        if (emflg & EMFLG_DIE_EVENT)
+            dmMove[2] *= 0.95f;
+        else
+            dmMove[2] *= 0.93f;
+        break;
+    case 4:
+        emBaseFlg &= ~EMBASEFLG_NO_PUSH;
+        motion.setMotion(motionPtr, MOT_DM_HUTTOBI_END, NULL, 0, sequencePtr, MOT_DM_HUTTOBI_END, 0.0f, 0.0f,
+                         defMotFlg | MOT_FLG_DEFAULT);
+        rno2++;
+    case 5:
+        if (dm.atk.type != 13)
+            setDmCnt(2);
+        emBaseFlgDm |= DMFLG_DOWN_AO;
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            rno2++;
+        sceVu0UnitMatrix(mat);
+        sceVu0RotMatrixY(mat, mat, dmAngY);
+        capVu0ApplyMatrixXYZ(slide, mat, dmMove);
+        capVu0AddVectorXYZ(pos, pos, slide);
+        break;
+    case 6:
+        motion.setMotion(motionPtr, MOT_DM_BOUND_AO, NULL, 0, sequencePtr, MOT_DM_BOUND_AO, 0.0f, 0.0f,
+                         defMotFlg | MOT_FLG_DEFAULT);
+        rno2++;
+    case 7:
+        if (dm.atk.type != 13)
+            setDmCnt(2);
+        emBaseFlgDm |= DMFLG_DOWN_AO;
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            setRno01(R0_DAMAGE, R1_DM_DOWN_AO);
+        sceVu0UnitMatrix(mat);
+        sceVu0RotMatrixY(mat, mat, dmAngY);
+        capVu0ApplyMatrixXYZ(slide, mat, dmMove);
+        capVu0AddVectorXYZ(pos, pos, slide);
+        if (emflg & EMFLG_DIE_EVENT)
+            dmMove[2] *= 0.98f;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    timer1++;
+    if ((emBaseFlgDm & DMFLG_HUTTOBI) && (emBaseFlg & EMBASEFLG_WALL_HIT) && timer1 > 10) {
+        emBaseFlgDm &= ~DMFLG_HUTTOBI;
+        setRno01(R0_DAMAGE, R1_DM_KABE_DOWN);
+    }
+}
 
-INCLUDE_ASM(em_r1_dm_kaiten_huttobi__7cEmBase);
+void cEmBase::em_r1_dm_huttobi_s()
+{
+    VEC slide;
+    VEC move;
+    VEC turn;
+    MTX mat;
+
+    switch (rno2) {
+    case 0:
+        rno2++;
+    case 1:
+        rno2++;
+    case 2:
+        timer1 = 0;
+        emBaseFlg &= ~EMBASEFLG_NO_PUSH;
+        motion.setMotion(motionPtr, MOT_DM_HUTTOBI_END, NULL, 0, sequencePtr, MOT_DM_HUTTOBI_END, 0.0f, 0.0f,
+                         defMotFlg | MOT_FLG_DEFAULT);
+        dmMove[0] = 0.0f;
+        dmMove[1] = 0.0f;
+        dmMove[2] = dmZmove;
+        dmMove[3] = 1.0f;
+        ang[1] = Muki_plus_y(pos, dm.pos, 0.0f, PI);
+        rno2++;
+    case 3:
+        if (dm.atk.type != 13)
+            setDmCnt(2);
+        emBaseFlgDm |= DMFLG_DOWN_AO;
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            rno2++;
+        sceVu0UnitMatrix(mat);
+        sceVu0RotMatrixY(mat, mat, dmAngY);
+        capVu0ApplyMatrixXYZ(slide, mat, dmMove);
+        capVu0AddVectorXYZ(pos, pos, slide);
+        dmMove[2] *= 0.9f;
+        break;
+    case 4:
+        motion.setMotion(motionPtr, MOT_DM_BOUND_AO, NULL, 0, sequencePtr, MOT_DM_BOUND_AO, 0.0f, 0.0f,
+                         defMotFlg | MOT_FLG_DEFAULT);
+        effect_sys.emi_set(EFF_DM_BOUND, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                           cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        rno2++;
+    case 5:
+        if (dm.atk.type != 13)
+            setDmCnt(2);
+        emBaseFlgDm |= DMFLG_DOWN_AO;
+        if (get_motStopTimer())
+            break;
+        motion.moveMotion();
+        if ((emBaseFlg & EMBASEFLG_GROUND) && fabsf(dmMove[2]) < 1.5f)
+            setRno01(R0_DAMAGE, R1_DM_DOWN_AO);
+        sceVu0UnitMatrix(mat);
+        sceVu0RotMatrixY(mat, mat, dmAngY);
+        capVu0ApplyMatrixXYZ(slide, mat, dmMove);
+        capVu0AddVectorXYZ(pos, pos, slide);
+        dmMove[2] *= 0.98f;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    timer1++;
+    if ((emBaseFlgDm & DMFLG_HUTTOBI) && (emBaseFlg & EMBASEFLG_WALL_HIT) && timer1 > 10) {
+        emBaseFlgDm &= ~DMFLG_HUTTOBI;
+        setRno01(R0_DAMAGE, R1_DM_KABE_DOWN);
+    }
+}
+
+void cEmBase::em_r1_dm_kaiten_huttobi()
+{
+    VEC slide;
+    VEC move;
+    VEC turn;
+    MTX mat;
+
+    switch (rno2) {
+    case 0:
+        timer1 = 0;
+        motion.setMotion(motionPtr, MOT_DM_KAITEN_START, NULL, 0, sequencePtr, MOT_DM_KAITEN_START, 0.0f, 0.0f,
+                         defMotFlg | MOT_FLG_DEFAULT);
+        dmMove[0] = 0.0f;
+        dmMove[1] = 0.0f;
+        dmMove[2] = dmZmove;
+        dmMove[3] = 1.0f;
+        if (!(emBaseFlg & EMBASEFLG_NO_PUSH)) {
+            if (dieTime == 0 && dm.atk.attr == ATK_CK_WORK::ATK_ATTR_NONE)
+                effect_sys.emi_set(EFF_DM_HUTTOBI, NULL, NULL, partsMat(getPartsPtr(PARTS_BODY)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            if (GameRnd() & 0x40)
+                effect_sys.emi_set(EFF_DM_UKI, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        }
+        rno2++;
+    case 1:
+        setDmCnt(2);
+        em_r1_dm_hinotama_eff_ctrl();
+        emBaseFlgDm |= DMFLG_HUTTOBI;
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            rno2++;
+        sceVu0UnitMatrix(mat);
+        sceVu0RotMatrixY(mat, mat, dmAngY);
+        capVu0ApplyMatrixXYZ(slide, mat, dmMove);
+        capVu0AddVectorXYZ(pos, pos, slide);
+        if (emflg & EMFLG_DIE_EVENT)
+            dmMove[2] *= 0.97f;
+        else
+            dmMove[2] *= 0.95f;
+        break;
+    case 2:
+        motion.setMotion(motionPtr, MOT_DM_KAITEN_LOOP, NULL, 0, sequencePtr, MOT_DM_KAITEN_LOOP, 0.0f, 0.0f,
+                         defMotFlg | MOT_FLG_DEFAULT);
+        rno2++;
+    case 3:
+        setDmCnt(5);
+        emBaseFlgDm |= DMFLG_HUTTOBI;
+        if (get_motStopTimer())
+            break;
+        motion.moveMotion();
+        if (speedY < 0.0f) {
+            f32 limit = 1.5f;
+            if (!(emflg & EMFLG_DIE_EVENT))
+                limit = 0.8f;
+            if ((emBaseFlg & EMBASEFLG_GROUND) && fabsf(dmMove[2]) < limit)
+                rno2++;
+        }
+        sceVu0UnitMatrix(mat);
+        sceVu0RotMatrixY(mat, mat, dmAngY);
+        capVu0ApplyMatrixXYZ(slide, mat, dmMove);
+        capVu0AddVectorXYZ(pos, pos, slide);
+        if (emflg & EMFLG_DIE_EVENT)
+            dmMove[2] *= 0.97f;
+        else
+            dmMove[2] *= 0.93f;
+        break;
+    case 4:
+        emBaseFlg &= ~EMBASEFLG_NO_PUSH;
+        motion.setMotion(motionPtr, MOT_DM_KAITEN_END, NULL, 0, sequencePtr, MOT_DM_KAITEN_END, 0.0f, 0.0f,
+                         defMotFlg | MOT_FLG_DEFAULT);
+        rno2++;
+    case 5:
+        if (dm.atk.type != 13)
+            setDmCnt(2);
+        emBaseFlgDm |= DMFLG_DOWN_AO;
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            rno2++;
+        sceVu0UnitMatrix(mat);
+        sceVu0RotMatrixY(mat, mat, dmAngY);
+        capVu0ApplyMatrixXYZ(slide, mat, dmMove);
+        capVu0AddVectorXYZ(pos, pos, slide);
+        break;
+    case 6:
+        effect_sys.eff_del(EFF_DM_KAITEN, 0, partsMat(getPartsPtr(PARTS_HEAD)), this, 0);
+        motion.setMotion(motionPtr, MOT_DM_BOUND_AO, NULL, 0, sequencePtr, MOT_DM_BOUND_AO, 0.0f, 0.0f,
+                         defMotFlg | MOT_FLG_DEFAULT);
+        rno2++;
+    case 7:
+        if (dm.atk.type != 13)
+            setDmCnt(2);
+        emBaseFlgDm |= DMFLG_DOWN_AO;
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            setRno01(R0_DAMAGE, R1_DM_DOWN_AO);
+        sceVu0UnitMatrix(mat);
+        sceVu0RotMatrixY(mat, mat, dmAngY);
+        capVu0ApplyMatrixXYZ(slide, mat, dmMove);
+        capVu0AddVectorXYZ(pos, pos, slide);
+        if (emflg & EMFLG_DIE_EVENT)
+            dmMove[2] *= 0.98f;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+    timer1++;
+    if ((emBaseFlgDm & DMFLG_HUTTOBI) && (emBaseFlg & EMBASEFLG_WALL_HIT) && timer1 > 10) {
+        emBaseFlgDm &= ~DMFLG_HUTTOBI;
+        setRno01(R0_DAMAGE, R1_DM_KABE_DOWN);
+    }
+}
 
 INCLUDE_ASM(em_r1_dm_kabe_down__7cEmBase);
 
