@@ -1,14 +1,16 @@
-/* 16.67%, flow: the game computes &Vinfo[i] anew in each round and has the first test of the loop in front of it. With a pointer
-   `info = &Vinfo[i]` in the body the score is 41.30% (46 instructions, 42 in the game). Excluded: 24 forms of `for` with `continue`,
-   nested tests and `return`, permute.py. Next: a small inline "is this entry free", or `while` with the test inside. */
+/* 45.65%, flow: ours 46 instructions, 42 in the game. The loop is right now (&Vinfo[i] anew in each round, two additions for &VinfoSub[kind]).
+   Stuck: how much of the body the compiler copies in front of the loop: the game up to the test of callImage, ours up to that of image. It
+   goes by the number of instructions of its first form: `info = Vinfo; info += i;` ends the copy even before the first test, Vinfo[i] in all tests at `i < end`.
+   Also the game loads texMax before texStart. Excluded: && / continue / nested / inline tests, Vinfo[i] and info mixed, u32, casts, info outside.
+   Next: something small between the tests of callImage and image that disappears later. */
 int classVRAM::GetUsefulVramInfoNo(int kind)
 {
-    int start = VinfoSub[kind].texStart;
-    int end = start + VinfoSub[kind].texMax;
+    int end = VinfoSub[kind].texMax + VinfoSub[kind].texStart;
     int no = -1;
 
-    for (int i = start; i < end; i++) {
-        if (Vinfo[i].callImage[0].w[0] == 0 && Vinfo[i].image == 0 && Vinfo[i].clut == 0) {
+    for (int i = VinfoSub[kind].texStart; i < end; i++) {
+        VRAM_INFO *info = &Vinfo[i];
+        if (info->callImage[0].w[0] == 0 && info->image == 0 && info->clut == 0) {
             no = i;
             break;
         }

@@ -1,8 +1,8 @@
 /* 94.12%, order only, 4 places: the game loads the address of the request (lui, addiu) before the test of `no` and copies `buf`
-   in the delay slot of its branch; ours copies first and has the addiu in the slot. With `p = buf` behind the test the
-   order is right, but `no` stays in $a0. Excluded: every place of `p = buf` and of the loads of `req` and `data`, the
-   parameter itself as the pointer that walks, permute.py from this form (6,237
-   versions) and for 6 minutes from the other. Next: another type of the parameters. */
+   in the delay slot of its branch; ours copies first and has the addiu in the slot. With `p = buf` directly behind the test the
+   slot is right, but `no` stays in $a0 (49 instructions, the copy to $t1 is missing), and i does not get $a0.
+   Excluded: every place of `p = buf`, of `data = buf` and of the loads of `req` (272 versions), a copy of `no`, req->data[i], while, permute.py.
+   A hint: with `req->file = no;` moved up behind the test, `no` does get $t1 (80.39%). Next: what else keeps `no` out of $a0. */
 int mcSetFileWorkArea(u32 no, u8* buf) {
     MC_REQUEST* req = &mcWork.req;
     MC_FILE* file;
