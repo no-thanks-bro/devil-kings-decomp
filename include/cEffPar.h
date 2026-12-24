@@ -10,6 +10,17 @@ struct EMI_DATA;
 struct EMI_HEAD;
 class cObj;
 
+/* The head of a packet without a texture. */
+struct PAR_POINT_HEAD
+{
+    QWORD dmaTag;       /* 0x00 */
+    u64 regTag[2];      /* 0x10 */
+    sceGifPackAd zbuf;  /* 0x20 */
+    sceGifPackAd test;  /* 0x30 */
+    sceGifPackAd alpha; /* 0x40 */
+    u64 polyTag[2];     /* 0x50 */
+};
+
 /* The head of a packet with a texture. Not EFF_PACKET_HEAD: TEST stands in front of TEX0. */
 struct PAR_PACKET_HEAD
 {

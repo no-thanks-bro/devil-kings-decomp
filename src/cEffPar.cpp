@@ -312,8 +312,6 @@ int cEFF_PAR::draw(u32 *buf, u32 *end)
     }
 }
 
-INCLUDE_ASM(fire_draw__8cEFF_PARPUiT1);
-
 /* The picture lies around 2048 in the coordinates of the GS. */
 #define LEFT (2048.0f - 456.0f)
 #define RIGHT (2048.0f + 456.0f)
@@ -323,6 +321,88 @@ INCLUDE_ASM(fire_draw__8cEFF_PARPUiT1);
 /* The picture of the GS against the 640 by 480 dots of the television. */
 #define SCREEN_X (512.0f / 640.0f)
 #define SCREEN_Y (224.0f / 480.0f)
+
+int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
+{
+    int i;
+
+    if ((parFlag & PAR_READY) == 0)
+        return 0;
+
+    VEC *vec = (VEC *)SCRATCHPAD;
+    f32 *pointColor = vec[3];
+    if (buf + (groupNum * pieceNum * layerNum * 6 + 5) * 8 >= end)
+        return 0;
+
+    otPri[Sys.bufferNo] = 0;
+    PAR_POINT_HEAD *head = (PAR_POINT_HEAD *)buf;
+    head->dmaTag.d[0] = DMATAG_END | (groupNum * pieceNum * layerNum * 2 + 5);
+    head->dmaTag.d[1] = 0;
+    head->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 3);
+    head->regTag[1] = 0xEEE;
+    head->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
+    head->zbuf.ADDR = SCE_GS_ZBUF_1;
+    head->test.DATA = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
+    head->test.ADDR = SCE_GS_TEST_1;
+    head->alpha.DATA = alpha;
+    head->alpha.ADDR = SCE_GS_ALPHA_1;
+    head->polyTag[0] = SCE_GIF_SET_TAG(groupNum * pieceNum * layerNum, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_POINT, 1, 0, 0, 1, 0, 1, 0, 0), 0, 2);
+    head->polyTag[1] = 0x41;
+    u32 *vif = buf + 2;
+    u64 *p = (u64 *)(head + 1);
+    copyVec(pointColor, color);
+    f32 (*worldScreen)[4] = CamWork.worldScreen;
+
+    for (i = layerNum - 1; i >= 0; i--) {
+        for (int j = 0; j < groupNum; j++) {
+            for (int k = 0; k < pieceNum; k++) {
+                vec[1][0] = wk.fire[j][k][i].pos[0];
+                vec[1][1] = wk.fire[j][k][i].pos[1];
+                vec[1][2] = wk.fire[j][k][i].pos[2];
+                vec[1][3] = 1.0f;
+                if (withCamera == 1) {
+                    sceVu0ApplyMatrix(vec[1], camMat[0], vec[1]);
+                    sceVu0ApplyMatrix(vec[3], worldScreen[0], vec[1]);
+                } else {
+                    sceVu0ApplyMatrix(vec[3], worldScreen[0], vec[1]);
+                }
+                int noDraw = 0;
+                f32 w = vec[3][3];
+                sceVu0DivVector(vec[3], vec[3], w);
+                vec[3][3] = 1.0f;
+                if (w <= NEAR_CLIP || w > effect_sys.farClip)
+                    noDraw = 1;
+                if (vec[3][0] <= LEFT || vec[3][0] >= RIGHT)
+                    noDraw = 1;
+                if (vec[3][1] <= TOP || vec[3][1] >= BOTTOM)
+                    noDraw = 1;
+                if (noDraw) {
+                    if (parFlag & PAR_ONCE)
+                        wk.fire[j][k][i].flag &= ~PIECE_SHOW;
+                    else
+                        wk.fire[j][k][i].flag |= PIECE_SHOW;
+                }
+                if ((wk.fire[j][k][i].flag & PIECE_SHOW) == 0)
+                    noDraw = 1;
+                if (noDraw)
+                    wk.fire[j][k][i].flag &= ~PIECE_USE;
+                sceVu0FTOI0Vector((int *)p, wk.fire[j][k][i].color);
+                p += 2;
+                sceVu0FTOI4Vector((int *)p, vec[3]);
+                p++;
+                u64 z = *p;
+                if (noDraw)
+                    z |= EFF_NO_DRAW;
+                *p++ = z;
+            }
+        }
+    }
+    int size = (u8 *)p - (u8 *)buf;
+    packetSize[Sys.bufferNo] = size;
+    vif[0] = 0;
+    vif[1] = VIF_DIRECT | ((size - 16) / 16);
+    return size;
+}
 
 /* With the bit EFF_NO_DRAW a corner does not start the drawing of its picture. */
 inline void setNoDraw(u64 *corner, int noDraw)

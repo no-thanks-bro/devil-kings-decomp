@@ -679,3 +679,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   that is set elsewhere in the function too (here the shifted bit of the loop): what is set twice is not folded, and the added uses give the bit its register (research_next_country).
 - [flow] a loop that jumps to its test at the bottom and loads all its constants anew, with setups between the jump and the loop -> a plain `for`; the assignments that stand in front of it in the game (`top = work;`) stand BEHIND
   it in the source: they are moved up, and the loop is not turned round (init__13cWeaponSelect; it had been a `goto` into the loop).
+- **[regs] every scratch register of a block is one too low, in the right order (`$a0` is free where the game has `$a1`), and behind it `lui a1; addiu a1,a1` stands at a call where ours has `lui v0; addiu a1,v0`** -> an address
+  in a local in front of the loops, `f32 (*worldScreen)[4] = CamWork.worldScreen;`. It finds no saved register and is made anew at each use; its first `lui` is deleted only after the registers of the block are dealt out,
+  so nothing of it is seen there. Its two instructions also turn the order of `gcse`'s places on the stack (fire_draw__8cEFF_PARPUiT1: 80% to MATCH; a `volatile` on another variable had given the same registers by chance).
