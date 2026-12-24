@@ -12,7 +12,6 @@
 #include "caplib.h"
 #include "global.h"
 #include "main.h"
-#include "include_asm.h"
 
 /* The motions of this player (the common ones: PL_MOT) */
 enum
@@ -631,7 +630,85 @@ void cPl10::drain_eff_set()
     timer2++;
 }
 
-INCLUDE_ASM(r1_Attack_ryuha2__5cPl10);
+void cPl10::r1_Attack_ryuha2()
+{
+    plStatus |= PL_STATUS_RYUHA;
+    setAttackType(CPL_ATK_TYPE_RYUHA2);
+    switch (rno2) {
+    case 0:
+        rno2++;
+        plPadInputClear();
+        attackStep = 1;
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
+        motion.setMotion(motionPtr, MOT_RYUHA2, NULL, 0, sequencePtr, MOT_RYUHA2, 0.0f, 10.0f,
+                         _Motion::FLAG_ROOT_MOVE);
+        timer = 0;
+    case 1:
+        plStatus |= PL_STATUS_08;
+        if (!timer) {
+            if (cPl10_Keyck_ryuha2_0() == 1)
+                timer = 1;
+        }
+        if (!get_motStopTimer()) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                if (timer)
+                    rno2++;
+                else
+                    rno2 = 4;
+            }
+            f32 frame = motion.getFrame(MOTION_HALF_0);
+            if (frame >= 33.0f && frame <= 37.0f) {
+                TOBI_ATTACK_DATA data;
+
+                data.mat = plWep[0]->getPartsPtr(0)->worldMat[0];
+                set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)get_nowAttackType(), 2, 7);
+                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_SENBON, this, 0);
+                if (tobiNo >= 0 && tobiNo != TOBI_NONE) {
+                    TobiCtrl.Tobi_Control(tobiNo, plWep[0]->getPartsPtr(0)->worldMat[0]);
+                    TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, 0, NULL);
+                }
+                tobiNo = TOBI_NONE;
+            }
+        }
+        break;
+    case 2:
+        rno2++;
+        motion.setMotion(motionPtr, MOT_RYUHA2_2, NULL, 0, sequencePtr, MOT_RYUHA2_2, 0.0f, 0.0f,
+                         _Motion::FLAG_ROOT_MOVE);
+    case 3:
+        plStatus |= PL_STATUS_08;
+        if (!get_motStopTimer()) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                pl_to_normal();
+            f32 frame = motion.getFrame(MOTION_HALF_0);
+            if (frame >= 27.0f && frame <= 31.0f) {
+                TOBI_ATTACK_DATA data;
+
+                data.mat = plWep[1]->getPartsPtr(0)->worldMat[0];
+                set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)get_nowAttackType(), 2, 7);
+                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_SENBON, this, 0);
+                if (tobiNo >= 0 && tobiNo != TOBI_NONE) {
+                    TobiCtrl.Tobi_Control(tobiNo, plWep[1]->getPartsPtr(0)->worldMat[0]);
+                    TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, 1, NULL);
+                }
+                tobiNo = TOBI_NONE;
+            }
+        }
+        break;
+    case 4:
+        rno2++;
+        motion.setMotion(motionPtr, MOT_RYUHA2_END, NULL, 0, sequencePtr, MOT_RYUHA2_END, 0.0f, 0.0f,
+                         _Motion::FLAG_ROOT_MOVE);
+    case 5:
+        if (!get_motStopTimer()) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                pl_to_normal();
+        }
+        break;
+    }
+    u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+    checkPadChangeAction(&seq);
+}
 
 int cPl10::cPl10_Keyck_ryuha2_0()
 {
@@ -640,7 +717,74 @@ int cPl10::cPl10_Keyck_ryuha2_0()
     return 0;
 }
 
-INCLUDE_ASM(r1_Attack_ryuha3__5cPl10);
+void cPl10::r1_Attack_ryuha3()
+{
+    plStatus |= PL_STATUS_RYUHA;
+    setAttackType(CPL_ATK_TYPE_RYUHA3);
+    switch (rno2) {
+    case 0:
+        rno2++;
+        plPadInputClear();
+        attackStep = 1;
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
+        timer3 = 0;
+    case 1: {
+        rno2++;
+        timer2 = 0;
+        u32 motNo = MOT_RYUHA3 + timer3;
+        f32 blend = 10.0f;
+        if (timer3)
+            blend = 0.0f;
+        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, blend,
+                         _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
+    }
+    case 2:
+        plStatus |= PL_STATUS_08;
+        if (!motStopTimer) {
+            if (cPl10_Keyck_ryuha3_0() == 1)
+                timer2++;
+            if (motion.moveMotion() == _Motion::STATE_LOOP) {
+                if (timer2 >= 2) {
+                    rno2 = 1;
+                    timer3++;
+                    if (timer3 >= 4)
+                        timer3 -= 2;
+                } else {
+                    rno2++;
+                }
+            }
+            hyaku_eff_set();
+        }
+        break;
+    case 3: {
+        u32 motNo;
+
+        rno2++;
+        switch (timer3) {
+        case 0:
+            motNo = MOT_RYUHA3_END;
+            break;
+        case 2:
+            motNo = MOT_RYUHA3_END_3;
+            break;
+        case 1:
+        case 3:
+            motNo = MOT_RYUHA3_END_2;
+            break;
+        }
+        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+    }
+    case 4:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                pl_to_normal();
+            hyaku_eff_set();
+        }
+        break;
+    }
+    u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+    checkPadChangeAction(&seq);
+}
 
 int cPl10::cPl10_Keyck_ryuha3_0()
 {

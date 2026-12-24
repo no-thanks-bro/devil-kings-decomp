@@ -2,6 +2,7 @@
 #include "cPl11.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
+#include "cCockpit.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
 #include "cGame.h"
@@ -14,7 +15,6 @@
 #include "caplib.h"
 #include "global.h"
 #include "sub.h"
-#include "include_asm.h"
 
 /* The motions of this player (the common ones: PL_MOT) */
 enum
@@ -744,7 +744,76 @@ void cPl11::r1_hAttackJump()
     }
 }
 
-INCLUDE_ASM(r1_Attack_ryuha0__5cPl11);
+void cPl11::r1_Attack_ryuha0()
+{
+    plStatus |= PL_STATUS_RYUHA;
+    setAttackType(CPL_ATK_TYPE_RYUHA0);
+    switch (rno2) {
+    case 0:
+        rno2++;
+        attackStep = 1;
+        plPadInputClear();
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
+        motion.setMotion(motionPtr, MOT_SHOT, NULL, 0, sequencePtr, MOT_SHOT, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+    case 1:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                rno2++;
+        }
+        break;
+    case 2:
+        rno2++;
+        motion.setMotion(motionPtr, MOT_SHOT_LOOP, NULL, 0, sequencePtr, MOT_SHOT_LOOP, 0.0f, 10.0f,
+                         _Motion::FLAG_LOOP);
+        timer = SHOT_NUM;
+        timer2 = 0;
+    case 3:
+        if (cPl11_Keyck_ryuha0_0() == 1)
+            timer2 = 1;
+        if (!motStopTimer) {
+            if (motion.moveMotion() == 1) {
+                if (--timer > 0 && timer2 != 0)
+                    timer2 = 0;
+                else
+                    rno2++;
+            } else {
+                if (motFramePassCheck(1.0f)) {
+                    effect_sys.emi_set(EFF_SHOT, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
+                                       cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                    effect_sys.emi_set(EFF_SHOT, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, plWep[1], 0,
+                                       cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                }
+                if (motFramePassCheck(6.0f)) {
+                    int partsNo[2] = {8, 13};
+                    for (u16 i = 0; i < 2; i++) {
+                        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL11, this, partsNo[i]);
+                        if (tobiNo >= 0) {
+                            TOBI_ATTACK_DATA data;
+                            data.mat = getPartsPtr(partsNo[i])->worldMat[0];
+                            set_plAtkWork(&data.atk, 2.0f, (CPL_ATK_TYPE)nowAttackType, 1, 6);
+                            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(8)->worldMat[0]);
+                            TobiCtrl.Tobi_Shot(tobiNo, data, NULL);
+                            tobiNo = TOBI_NONE;
+                        }
+                    }
+                }
+            }
+        }
+        break;
+    case 4:
+        rno2++;
+        motion.setMotion(motionPtr, MOT_SHOT_END, NULL, 0, sequencePtr, MOT_SHOT_END, 0.0f, 10.0f,
+                         _Motion::FLAG_ROOT_MOVE);
+    case 5:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                pl_to_normal();
+        }
+        break;
+    }
+    u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+    checkPadChangeAction(&seq);
+}
 
 int cPl11::cPl11_Keyck_ryuha0_0()
 {

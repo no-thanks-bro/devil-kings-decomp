@@ -11,6 +11,8 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [flow] the address of a local (`addiu s2, sp, n`) is set once more in a block that ours enters with the register already right -> in the game two jumps go to that block, in ours one: one body for both tests, `if (a && b) x; else y;`, not `y` written twice (r1_Attack_ryuha0__5cPl11)
+- [order] a sum for a call and a store in front of the same branch, only these two exchanged -> the variable of the sum is local to its `case`, not shared with a later one (r1_Attack_ryuha3__5cPl10)
 - [regs] a variable set in each `case` of a `switch` has a saved register too early or too late (`lreg.py`; before 24 December it calculated for `-O1`, its older numbers are wrong) -> cases with the same value as blocks of
   their own, in the order of the numbers: `case 0: no = A; break; case 1: no = A; break;`. The copies are joined after the registers are given, but each equal first value doubles the length once more, and another
   value between ends the doubling. Sign: the block of `case 0` stands behind that of a later case (Item_mdbPtrSet, Item_t32Load__16cComboRewardCtrl)
@@ -20,7 +22,7 @@ Entries that this game proves go under "Devil Kings".
   anew in the loop: the load is dead, the multiplication stays (cPartsManager::PrepareTrans)
 - [flow] `beq 5; beq 6; bne 7` to one body, ours makes a range test or, with `else if`, a `movz` -> the member through its getter in each test: `if (get_attackStep() == 5 || get_attackStep() == 6 || ...)` (r1_lAttackBack__5cPl08)
 - [regs] two loops that copy a matrix, or two places on the stack, only their registers or offsets differ: `gcse` orders by register number and by size of its table (`gcse.py` prints both).
-  A value read and not used in front of it moves them (`motion.getMotionNo(MOTION_HALF_0)` = 10 numbers); compute how many are missing, do not guess (r1_l2Attack__5cPl08, setHomingData); an inline getter in place of the member (`get_motStopTimer()`, 1 instruction each) turns the size of the table (r1_Attack_ryuha4__5cPl12).
+  A value read and not used in front of it moves them (`motion.getMotionNo(MOTION_HALF_0)` = 10 numbers); compute how many are missing, do not guess (r1_l2Attack__5cPl08, setHomingData); an inline getter in place of the member (`get_motStopTimer()`, 1 instruction each) turns the size of the table (r1_Attack_ryuha4__5cPl12); so do `getFrame()` into a local (10 numbers each) and `get_nowAttackType()` (r1_Attack_ryuha2__5cPl10).
 - [code] `bnez; andi v0,v1,3` with the member still in its register behind an `if`, ours loads it again -> the `if` ends with an inner `if`: any statement behind that one is enough (r1_Attack_ryuha5__5cPl08)
 - [order]/[regs] constants (4, 2, ..) loaded earlier or in another order than they are stored, ours by first use -> a counter that the compiler works out leaves them behind:
   `int no = 0; setAttackTbl(this, no++, ..); setAttackTbl(this, no++, ..);` instead of the numbers 0, 1, 2 (Initialize__10cPlWep0700, 0100, 0301, 1300)

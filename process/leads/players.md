@@ -142,7 +142,9 @@ What helped here, for other players:
 - A number of a motion over 127 (`200 + attackStep * 2`): through a local `u32` (`addiu 0xC8`), else ours has `-0x38`. `(x & 1) == 0`, not `!(x & 1)`, for the timers of effects.
   Two `case`s with `seq`: one `u32 seq;` at the top of the function when both lie at one place of the stack.
 ## cPl06 (done, with cPlWep0600, 0601, 0602, 0607 and cEPl06)
-## cPl10 (open: `r1_Attack_ryuha2`, `r1_Attack_ryuha3`, `process/parked/cPl10/`; the rest with its weapons, cEPl10 and the data is done)
+## cPl10 (done, with its weapons, cEPl10 and the data)
+
+- `ryuha2`: `motion.getFrame()` into a local, `get_motStopTimer()`, `get_nowAttackType()`: plain getters that turn the size of the table of `gcse` (its numbers were calculated first). `ryuha3`: a `u32 motNo` of its own in each `case`, not one at the top.
 ## cPl06 (begun: 14 of 22 functions, the data, cPlWep0601, 0602, 0607 and cEPl06 complete)
 
 - `plWep[]`: 0 and 2 come from its equipment, 1 is always `EM_ID_WEP_3`. cPlWep0607 (only in cPl06) takes its player from `PlCtrl.get_pPl()`.
@@ -201,9 +203,9 @@ Forms that other players can use:
 - `swc1` of a 0.0 register to three members: `v[0] = v[1] = v[2] = 0.0f;`, not an initialiser. `u32 endMotNo = motNo[no];` in front of `setMotion`.
 - The rows of `setAttackTbl` in `Initialize` are counted, `setAttackTbl(this, no++, ..)`: proved for 0100, 0301, 0700, 1300; the other weapons with several rows match with it and with plain numbers.
 
-## cPl11 (all but `r1_Attack_ryuha0`, with cPlWep1100, 1107, cEPl11 and the data)
+## cPl11 (done, with cPlWep1100, 1107, cEPl11 and the data)
 
-- `process/parked/cPl11/r1_Attack_ryuha0.cpp` (98.3%) is the text of `r1_l2Attack`, which matches; its head says what is stuck. With it both modules are identical.
+- `r1_Attack_ryuha0` and `r1_l2Attack` differ in the test of the timer: `if (--timer > 0 && timer2 != 0) timer2 = 0; else rno2++;` against one written out with two `rno2++`.
 - Its styles 1, 2, 4, 5 and the super combo begin with `int step = 1; rno2 = step; attackStep = step; plPadInputClear(); set_wepAtkAdj(..)`. Two ways to the same `rno2++`: `if (--timer > 0) { if (timer2 == 0) rno2++; else timer2 = 0; } else rno2++;`.
 - `VEC v = {0.0f, 15.0f, x, 1.0f}` with a variable in it goes through a copy (`lq`, `sq`); without the copy in the game: four assignments. `f32 frame` between `get_PlId()` and its test stands in the slot of the branch: `int id = get_PlId(); f32 frame = ..; if (id == ..)`.
 - `PLFLG_200` and `armorNum` of cPl: the next blows do nothing; cPl10 and cPl11 set them in style 4. The style cannot be used again while some are left (`plRyuhaOkCk`).
