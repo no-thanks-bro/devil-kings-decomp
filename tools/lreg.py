@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Why the compiler gave a variable its saved register: the numbers of its register allocator.
 
-  lreg.py SRC FUNC [--flags "-O1 ..."]     FUNC = the beginning of its declaration, "u32 EmFarDelete("
+  lreg.py SRC FUNC [--flags "-O2 ..."]     FUNC = the beginning of its declaration, "u32 EmFarDelete("
 
 Prints the variables (pseudo registers) that got a saved register, in the order in which they were dealt out:
 priority = floor(log2(refs)) * refs / length. refs: uses, each counted by its loop depth (1 outside of loops);
@@ -31,7 +31,7 @@ def part(path, func):
     return t[i:j if j > 0 else None]
 
 
-def main(src, func, flags='-O1'):
+def main(src, func, flags='-O2'):
     with tempfile.TemporaryDirectory() as d:
         text = subprocess.run([sys.executable, 'tools/cc.py', src, '-E'], cwd=ROOT, capture_output=True).stdout
         with open(os.path.join(d, 'x.i'), 'wb') as f:
@@ -53,7 +53,7 @@ def main(src, func, flags='-O1'):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    fl = a[a.index('--flags') + 1] if '--flags' in a else '-O1'
+    fl = a[a.index('--flags') + 1] if '--flags' in a else '-O2'
     if '--flags' in a:
         i = a.index('--flags')
         del a[i:i + 2]

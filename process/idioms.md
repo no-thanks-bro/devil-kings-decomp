@@ -11,6 +11,9 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [regs] a variable set in each `case` of a `switch` has a saved register too early or too late (`lreg.py`; before 24 December it calculated for `-O1`, its older numbers are wrong) -> cases with the same value as blocks of
+  their own, in the order of the numbers: `case 0: no = A; break; case 1: no = A; break;`. The copies are joined after the registers are given, but each equal first value doubles the length once more, and another
+  value between ends the doubling. Sign: the block of `case 0` stands behind that of a later case (Item_mdbPtrSet, Item_t32Load__16cComboRewardCtrl)
 - [code] `loop.c` leaves a constant in the loop that the game takes out, or the other way round; only senseless `size++; size--;` pairs help -> a counter is raised by an inline with a
   reference, `static inline void AddPrimSize(int &size, int num) { size += num; }`: each call is three instructions until combine joins them (CalcUsePrimMemorySizeTest__12cOriginParts, CreateDmaPrimData: `SetDmaTag()`)
 - [regs/order] several values computed too early or late in front of a loop, `i * size` stands there though only the loop uses it -> a pointer variable got its first value there, `parts = list[i][0];`, and is set
