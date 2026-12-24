@@ -26,7 +26,7 @@
 #include "sub_draw.h"
 #include "include_asm.h"
 
-/* Numbers of sounds, effects and lords */
+/* Numbers of sounds, effects, lords and stages */
 enum
 {
     SE_MSG = 2,
@@ -40,19 +40,23 @@ enum
     MSG_DEFENCE_1 = 0x208, /* GUESS */
     MSG_DEFENCE_2 = 0x209,
     LORD_TOSHIIE = 0,
+    LORD_YUKIMURA = 2,
     LORD_NOBUNAGA = 3,
     LORD_NOUHIME = 4,
     LORD_SHINGEN = 5,
     LORD_KENSHIN = 6,
     LORD_RANMARU = 7,
     LORD_ITSUKI = 8,
+    LORD_SASUKE = 9,
     LORD_MITSUHIDE = 10,
     LORD_MATSU = 14,
-    LORD_HOUJO = 16
+    LORD_HOUJO = 16,
+    STAGE_KENSHIN_SPECIAL = 17
 };
 
+#define COUNTRY_ALL ((1 << COUNTRY_MAX) - 1) /* a bit for each country */
+
 /* What the player has, in the war that is chosen */
-#define COUNTRY_ALL ((1 << COUNTRY_MAX) - 1)
 #define SELECT_PLAYER Game.data.player[Game.selectPlayerNo]
 
 /* An effect begins or ends when it was asked for. */
@@ -1197,9 +1201,47 @@ void cStageSelect::ss_w_Poly(cLoadID &file, SSWk *wk)
     }
 }
 
-INCLUDE_ASM(ss_w_SetTex__12cStageSelectP4SSWk);
+void cStageSelect::ss_w_SetTex(SSWk *wk)
+{
+    switch (wk->polyKind) {
+    case SS_POLY_4FT:
+        poly4FT[wk->polyNo]->SetTexManager(&texManager);
+        break;
+    case SS_POLY_4GT:
+        poly4GT[wk->polyNo]->SetTexManager(&texManager);
+        break;
+    }
+}
 
-INCLUDE_ASM(ss_w_prog_type00__12cStageSelectP4SSWk);
+/* Is there from the start, or shown and hidden. */
+void cStageSelect::ss_w_prog_type00(SSWk *wk)
+{
+    switch (wk->step) {
+    case 0:
+        wk->timer--;
+        if (wk->timer < 0) {
+            wk->step++;
+            wk->disp = 1;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        }
+        break;
+    default:
+        if (wk->request) {
+            wk->request = 0;
+            switch (wk->action) {
+            case SS_OFF:
+                wk->disp = 0;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+                break;
+            case SS_ON:
+                wk->disp = 1;
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+                break;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM(ss_w_prog_type01__12cStageSelectP4SSWk);
 
@@ -1228,7 +1270,28 @@ INCLUDE_ASM(ss_w_prog_type05__12cStageSelectP4SSWk);
 
 INCLUDE_ASM(ss_w_prog_type06__12cStageSelectP4SSWk);
 
-INCLUDE_ASM(SelectSHINGENStage__12cStageSelect);
+/* Shingen has two countries: chooses the one that is nearer to the player, and returns it. */
+int cStageSelect::SelectSHINGENStage()
+{
+    int flag = SELECT_PLAYER.general[LORD_SHINGEN].countryFlag;
+
+    if ((flag & 0x30) == 0x30) {
+        int own = SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag;
+
+        if (own & 0x5F) {
+            selectCountryFlag = 1 << 4;
+            return 4;
+        } else if (own & 0x7FA0) {
+            selectCountryFlag = 1 << 5;
+            return 5;
+        }
+    } else if (!(flag & (1 << 4))) {
+        selectCountryFlag = 1 << 5;
+        return 5;
+    }
+    selectCountryFlag = 1 << 4;
+    return 4;
+}
 
 INCLUDE_ASM(SetupStagePanelNextPos__12cStageSelectP4SSWk);
 
@@ -1242,7 +1305,11 @@ void cStageSelect::SetupDark(SSWk *wk, f32 rate)
     poly4FT[wk->polyNo]->SetRgba(rgba);
 }
 
-INCLUDE_ASM(setup_DISP_OFF_type_06__12cStageSelectP4SSWk);
+void cStageSelect::setup_DISP_OFF_type_06(SSWk *wk)
+{
+    wk->disp = 0;
+    ss_w_DrawOff(wk->polyKind, wk->polyNo);
+}
 
 INCLUDE_ASM(ss_w_prog_type07__12cStageSelectP4SSWk);
 
@@ -1331,9 +1398,48 @@ INCLUDE_ASM(ss_auto_repeat__12cStageSelect);
 
 INCLUDE_ASM(select_EM__12cStageSelect);
 
-INCLUDE_ASM(SetupStageName__12cStageSelect);
+/* Shows the name of the stage of the lord who is chosen. */
+void cStageSelect::SetupStageName()
+{
+    s16 i;
+    int isSpecial = 0;
 
-INCLUDE_ASM(Setup_SpecialCombination__12cStageSelect);
+    for (i = 0; i < 17; i++)
+        work[WORK_STAGE_NAME + i].action = SS_OFF;
+    if (selectLord == LORD_KENSHIN) {
+        if (Game.selectPlayerNo == LORD_SHINGEN || Game.selectPlayerNo == LORD_YUKIMURA || Game.selectPlayerNo == LORD_SASUKE) {
+            work[WORK_STAGE_NAME + 15].action = SS_ON;
+            isSpecial = 1;
+        }
+    }
+    if (!isSpecial) {
+        if (selectLord != LORD_SHINGEN) {
+            work[WORK_STAGE_NAME + convert_stage_name_data[selectLord]].action = SS_ON;
+        } else {
+            switch (selectCountryFlag) {
+            case 1 << 5:
+                work[WORK_STAGE_NAME + 5].action = SS_ON;
+                break;
+            case 1 << 4:
+            default:
+                work[WORK_STAGE_NAME + 4].action = SS_ON;
+                break;
+            }
+        }
+    }
+}
+
+/* Returns the stage when a character has one of his own against this lord, 0xFF = none. */
+int cStageSelect::Setup_SpecialCombination()
+{
+    int stage = 0xFF;
+
+    if (selectLord == LORD_KENSHIN) {
+        if (Game.selectPlayerNo == LORD_SHINGEN || Game.selectPlayerNo == LORD_YUKIMURA || Game.selectPlayerNo == LORD_SASUKE)
+            stage = STAGE_KENSHIN_SPECIAL;
+    }
+    return stage;
+}
 
 int cStageSelect::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
 {

@@ -59,6 +59,7 @@ public:
         WORK_COUNTRY = 59,     /* 15 */
         WORK_TITLE = 78,       /* GUESS: what is written over the map at the end */
         WORK_TITLE_LETTER = 79, /* GUESS */
+        WORK_STAGE_NAME = 80,  /* 17 */
         WORK_98 = 98,
         WORK_118 = 118,
         WORK_GAUGE = 137,      /* 3: life, attack, defence with weapon and items */

@@ -14,7 +14,7 @@
 - cStageSelect and cWeaponSelect are in the build, with the members of cRoomResult (`work`, `bg`, `flash`, `poly4F..4GT`, `orderNow/Next`, `loadId`, `blackOut`, `isStopEvent`);
   their `work[]` begins at 0x580 and 0x540. cGallery and cOption have no `SSWk` and no `ss_w_...()`: nothing here fits them.
   `sisters.py` needs over a minute for each function: copy the texts of a class into the file, rename the class, and compile once with `try.py --all`.
-- Same name, other code: `ss_w_SetTex` (cStageSelect, 77%), `move_ss_work` (cWeaponSelect, 96% with the text of cRoomResult), type00 and type01 of cStageSelect, type01 of cWeaponSelect. `move_XY` there has no `ss_w_update` at its end.
+- Same name, other code: `ss_w_SetTex` (cStageSelect: only the two kinds with a texture), `move_ss_work` (cWeaponSelect, 96% with the text of cRoomResult), type00 and type01 of cStageSelect, type01 of cWeaponSelect. `move_XY` there has no `ss_w_update` at its end.
 - `BlackOut` matches in all three; cWeaponSelect sets `isBusy`, cStageSelect always stops the stream of the events.
 - Two registers for the same 1 (`step` and `disp`): `int next = 1; wk->step = next; wk->disp = 1;` (type09). `int bit = 1; bit <<= f();` keeps the 1 over the call (type02).
   `no = a.x = table[i];` in one statement gives the extra copy (SetupCPURanking). A function whose last `if` has no `return 0` behind it: PickupPadData.
@@ -35,10 +35,10 @@
 - What showed there: `if (x == END) end = 1; else end = 0;` gives `xori; movn`, a comparison as a value `sltiu`. An empty `case 0: break;` in front keeps the test `slti 2; bnel` (type04). Two tests of neighbouring bytes: `if` in `if`, as `&&` they become one load of 2 bytes (type03).
   `value = a; value += b;` where the sum stays in the register of the load (type51). A picture chosen by a table: the whole index in both lines, no local (type08).
 - cStageSelect against cWeaponSelect, tried: only `BGmove_XY` is the same. Its types 01, 03, 04, 06 have other sizes and calls (type03 calls move_XY(), type04 FadeOut_Alpha(), type06 SetupDark() six times): read them on their own, do not copy.
-- cStageSelect, the war of the lords: 58 of 89 done, the header has the names (`step` = `STEP`, `moveStep`, `subStep`, `selectLord`, `cpuNo` against `cpuTargetNo`, `panel...`, `nextLord`, `msg[]`, `generalBackup`, `countryBackup`;
+- cStageSelect, the war of the lords: 58 of 89 done (28 INCLUDE_ASM lines are left), the header has the names (`step` = `STEP`, `moveStep`, `subStep`, `selectLord`, `cpuNo` against `cpuTargetNo`, `panel...`, `nextLord`, `msg[]`, `generalBackup`, `countryBackup`;
   `loadWk`, `fireWk`, `auraWk`, `conquestWk`, `selectWk`, `decideWk`, `warning` use only the steps of an `SSWk`). Parked: `move` (92.9%), `research_next_country` (only registers).
-  Go on in this order: `Setup_SpecialCombination`, `SetupStageName`, `SelectSHINGENStage`, `setup_DISP_OFF_type_06`, `ss_w_SetTex`, `ss_w_prog_type00`, `01`, `setup_MAP_flash_color` (all small, not read yet); `ControlAsyncLoad`, `ss_auto_repeat`, `BG_Control`
-  (compare with cPlayerSelect); `cpu_battle_main`, `defence_main`, `after_result_main`, `honnouji_main` (built like `after_defence_main`), `init`, `select_EM`, `move_ss_work`; `FlashColorProcessing`, types 02 to 10, 50, 51, `SetupStagePanelNextPos`; last the data.
+  Go on in this order: `ss_w_prog_type01`, `03`, `50`, `setup_MAP_flash_color` (small, not read yet); `ControlAsyncLoad`, `ss_auto_repeat`, `BG_Control`
+  (compare with cPlayerSelect); `cpu_battle_main`, `defence_main`, `after_result_main`, `honnouji_main` (built like `after_defence_main`), `init`, `select_EM`, `move_ss_work`; `FlashColorProcessing`, types 02, 04 to 10, 51, `SetupStagePanelNextPos`; last the data.
   Its own tables: `AuraEffCorrectData`, `FireEffCorrectData`, `exit_title_time_data`, `ss_type05_data`, `StagePanelNextPosTimeDataR/L`, `ss_type08_data`, `SS_ShakeData`, `ss_cursor_...`, `SS_typ10FlashData`, `SS_load_tex_data`, `SS_MoveBGTimeData`;
   the first two and the third are `extern` at the top of the file until then, as `next_c` and `battle_c` (.bss).
 - Forms there: a loop over the countries is `for (bit = 1, i = 0; ...; i++, bit <<= 1)` or `i = 0, bit = 1`: the first load of the two decides. `list[num] = i; num++;` in two statements keeps `num` as a number, `list[num++]` makes a pointer.
