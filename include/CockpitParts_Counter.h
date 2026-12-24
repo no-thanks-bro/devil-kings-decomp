@@ -201,7 +201,7 @@ public:
     PolyData field_0x390;    /* 0x390 */
     PolyData field_0x420;    /* 0x420 */
     TEX workDataPtr;         /* 0x4B0: the start of the work data, getWorkSize() bytes */
-    u8 field_0x4c4[0x18C];   /* 0x4C4 */
+    u8 field_0x4d0[0x180];   /* 0x4D0 */
     f32 field_0x650;         /* 0x650 */
     u8 field_0x654[0xC];     /* 0x654 */
     f32 field_0x660;         /* 0x660 */

@@ -5,11 +5,10 @@
 #include "cCockpitParts.h"
 #include "cIdObject.h"
 #include "cIdPoly4F.h"
+#include "cMsgManager.h"
 #include "sub_mori.h"
 #include "vec.h"
 
-class MsgPageInfo;
-struct TEX;
 class cIdPoly4FT;
 
 class cCockpit_CharactorMessage : public cCockpitParts
@@ -21,11 +20,11 @@ public:
     virtual void setPolyDefault();
     virtual void setUpdateFlag();
     void release();
-    int getFaceTex(u32, TEX *);
-    void PopMessage(u32);
-    int isUseVoiceEffect(const MsgPageInfo *);
-    int playTalkVoice(const MsgPageInfo *);
-    int isPlayingTalkVoice(s16, s16, bool);
+    int getFaceTex(u32 no, TEX *tex);
+    void PopMessage(u32 no);
+    bool isUseVoiceEffect(const MsgPageInfo *page);
+    int playTalkVoice(const MsgPageInfo *page);
+    int isPlayingTalkVoice(s16 charaNo, s16 no, bool isEffect);
     void act_PopMessage();
     virtual void move();
     virtual void idle();
@@ -38,48 +37,82 @@ public:
     virtual int getWorkSize() { return 2224; }
     void setDrawMessage(bool a) { drawMessage = a; }
 
-    u8 field_0x120[0xF0];    /* 0x120 */
-    PolyData field_0x210;    /* 0x210 */
-    PolyData field_0x2a0;    /* 0x2A0 */
-    PolyData field_0x330;    /* 0x330 */
-    PolyData field_0x3c0;    /* 0x3C0 */
-    PolyData field_0x450;    /* 0x450 */
-    PolyData field_0x4e0;    /* 0x4E0 */
-    PolyData field_0x570;    /* 0x570 */
-    VEC workDataPtr;         /* 0x600 ? */
-    u8 field_0x610[0x10];    /* 0x610 */
-    VEC field_0x620;         /* 0x620 ? */
-    u8 field_0x630[0x100];   /* 0x630 */
-    Action3 field_0x730;     /* 0x730 */
-    u8 field_0x7a0[0x70];    /* 0x7A0 */
-    Action3 field_0x810;     /* 0x810 */
-    Action3 field_0x880;     /* 0x880 */
-    Action3 field_0x8f0;     /* 0x8F0 */
-    u8 field_0x960[0x250];   /* 0x960 */
-    u8 field_0xbb0[768];     /* 0xBB0 ?: 48 of 0x10 bytes, float first in each */
-    cIdPoly4F field_0xeb0;   /* 0xEB0 */
-    cIdPoly4FT *field_0xf90; /* 0xF90 */
-    cIdPoly4FT *field_0xf94; /* 0xF94 */
-    cIdPoly4FT *field_0xf98; /* 0xF98 */
-    u8 field_0xf9c[0x4];     /* 0xF9C */
-    VEC field_0xfa0;         /* 0xFA0 ? */
-    VEC field_0xfb0;         /* 0xFB0 ? */
-    VEC field_0xfc0[5];      /* 0xFC0 ? */
-    VEC field_0x1010;        /* 0x1010 ? */
-    VEC field_0x1020;        /* 0x1020 ? */
-    u8 field_0x1030[0x50];   /* 0x1030 */
-    void *field_0x1080;      /* 0x1080 */
-    u8 field_0x1084[0x4];    /* 0x1084 */
-    s16 field_0x1088;        /* 0x1088 */
-    u16 field_0x108a;        /* 0x108A ? */
-    s16 field_0x108c;        /* 0x108C ? */
-    s16 field_0x108e;        /* 0x108E ? */
-    s16 field_0x1090;        /* 0x1090 ? */
-    u8 field_0x1092[0x2];    /* 0x1092 */
-    int field_0x1094;        /* 0x1094 ? */
-    int drawMessage;         /* 0x1098 */
-    f32 field_0x109c;        /* 0x109C ? */
-    /* size 0x10A0 or more */
+    /* What it does, cActionCtrl::action. */
+    enum
+    {
+        ACTION_FACE_IN = 7,
+        ACTION_WINDOW_IN = 8,
+        ACTION_TEXT = 9,
+        ACTION_TEXT_END = 10
+    };
+    enum
+    {
+        POLY_BASE = 0,
+        POLY_FACE_BASE = 1,
+        POLY_FACE = 2,
+        POLY_NAME = 3,
+        POLY_4 = 4, /* belongs to no picture, like the next one */
+        POLY_5 = 5,
+        POLY_WINDOW = 6,
+        POLY_MAX = 7
+    };
+    enum
+    {
+        FACE_ENEMY_TOP = 10,  /* the numbers of faces: from here on those of the stage, before it those of the player */
+        VOICE_TIME_MAX = 1200 /* a voice that does not end does not hold up the text for longer */
+    };
+    /* GUESS: the faces of the player and of the stage as they are in the textures; only getFaceTex() reads them, which nobody calls. */
+    struct FACE_TEX
+    {
+        TEX tex;   /* 0x00 */
+        VEC uv[5]; /* 0x20 */
+        /* size 0x70 */
+    };
+
+    cActionCtrl action120;     /* 0x120: not used, like the others with a number */
+    cActionCtrl faceAction;    /* 0x134 */
+    cActionCtrl moveAction;    /* 0x148 */
+    cActionCtrl action15C;     /* 0x15C */
+    cActionCtrl action170;     /* 0x170 */
+    cActionCtrl textAction;    /* 0x184 */
+    cActionCtrl action198;     /* 0x198 */
+    cActionCtrl action1AC;     /* 0x1AC */
+    cActionCtrl action1C0;     /* 0x1C0 */
+    cActionCtrl windowAction;  /* 0x1D4 */
+    cActionCtrl action1E8;     /* 0x1E8 */
+    cActionCtrl action1FC;     /* 0x1FC */
+    PolyData poly[POLY_MAX];   /* 0x210 */
+    VEC faceRect;              /* 0x600: from here on the work data, getWorkSize() bytes */
+    u8 field_0x610[0x10];      /* 0x610 */
+    VEC nameRect;              /* 0x620 */
+    u8 field_0x630[0x20];      /* 0x630 */
+    TEX plFaceTex[7];          /* 0x650 */
+    Action3 faceIn;            /* 0x730 */
+    Action3 field_0x7a0;       /* 0x7A0 */
+    Action3 windowIn;          /* 0x810 */
+    Action3 textIn;            /* 0x880 */
+    Action3 faceMove;          /* 0x8F0 */
+    u8 field_0x960[0x250];     /* 0x960 */
+    VEC plColor;               /* 0xBB0: of the window when someone of the player's side speaks */
+    VEC emColor;               /* 0xBC0 */
+    TEX emFaceTex[6];          /* 0xBD0 */
+    TEX plNameTex[6];          /* 0xC90 */
+    TEX emNameTex[11];         /* 0xD50 */
+    cIdPoly4F faceBase;        /* 0xEB0 */
+    cIdPoly4FT *facePoly;      /* 0xF90 */
+    cIdPoly4FT *namePoly;      /* 0xF94 */
+    cIdPoly4FT *windowPoly;    /* 0xF98 */
+    FACE_TEX faceTex[2];       /* 0xFA0 */
+    MsgInfo *msgInfo;          /* 0x1080: 0 = no message */
+    MsgType0 speaker;          /* 0x1084: of the page, or the last one that had any */
+    s16 msgNo;                 /* 0x108A */
+    s16 pageNo;                /* 0x108C */
+    s16 voiceChara;            /* 0x108E: the voice that is to end before the next page, -1 = none */
+    s16 voiceNo;               /* 0x1090 */
+    bool voiceEffect;          /* 0x1094 */
+    int drawMessage;           /* 0x1098 */
+    f32 pageTime;              /* 0x109C: frames since the page began */
+    /* size 0x10A0 */
 };
 
 class cCockpit_TacticsMessage : public cCockpitParts
@@ -91,7 +124,7 @@ public:
     virtual void setPolyDefault();
     virtual void setUpdateFlag();
     void release();
-    void PopMessage(u32);
+    void PopMessage(u32 no);
     void act_PopMessage();
     virtual void move();
     virtual void idle();
@@ -104,50 +137,67 @@ public:
     virtual int getWorkSize() { return 304; }
     void setDrawMessage(bool a) { drawMessage = a; }
 
-    u8 field_0x120[0x40];    /* 0x120 */
-    PolyData field_0x160;    /* 0x160 */
-    VEC field_0x1f0;         /* 0x1F0 ? */
-    u8 field_0x200[0x20];    /* 0x200 */
-    f32 field_0x220;         /* 0x220 */
-    u8 field_0x224[0x5C];    /* 0x224 */
-    VEC field_0x280;         /* 0x280 ? */
-    u8 field_0x290[0x20];    /* 0x290 */
-    f32 field_0x2b0;         /* 0x2B0 */
-    u8 field_0x2b4[0x5C];    /* 0x2B4 */
-    Action3 workDataPtr;     /* 0x310 */
-    Action3 field_0x380;     /* 0x380 */
-    f32 field_0x3f0;         /* 0x3F0 ? */
-    f32 field_0x3f4;         /* 0x3F4 ? */
-    u8 field_0x3f8[0x8];     /* 0x3F8 */
-    f32 field_0x400;         /* 0x400 */
-    u8 field_0x404[0xC];     /* 0x404 */
-    u8 field_0x410[48];      /* 0x410 ?: 3 of 0x10 bytes, float first in each */
-    cIdPoly4FT *field_0x440; /* 0x440 */
-    cIdPoly4FT *field_0x444; /* 0x444 */
-    void *field_0x448;       /* 0x448 */
-    u16 field_0x44c;         /* 0x44C ? */
-    s16 field_0x44e;         /* 0x44E */
-    f32 field_0x450;         /* 0x450 ? */
-    int drawMessage;         /* 0x454 ? */
-    /* size 0x460 or more */
+    /* What it does, cActionCtrl::action of action. */
+    enum
+    {
+        ACTION_TEXT = 7
+    };
+    enum
+    {
+        POLY_BASE = 0,
+        POLY_BACK = 1,
+        POLY_FRAME = 2,
+        POLY_MAX = 3
+    };
+    /* MsgType::type1 */
+    enum KIND
+    {
+        KIND_0 = 0,
+        KIND_1 = 1,
+        KIND_2 = 2
+    };
+
+    cActionCtrl popAction;   /* 0x120 */
+    cActionCtrl inAction;    /* 0x134 */
+    cActionCtrl outAction;   /* 0x148 */
+    PolyData poly[POLY_MAX]; /* 0x160 */
+    Action3 in;              /* 0x310: from here on the work data, getWorkSize() bytes */
+    Action3 out;             /* 0x380 */
+    f32 textX;               /* 0x3F0: added to the middle of the picture */
+    f32 textY;               /* 0x3F4 */
+    VEC backColor;           /* 0x400 */
+    VEC color2;              /* 0x410: of the frame, for KIND_2 */
+    VEC color0;              /* 0x420 */
+    VEC color1;              /* 0x430 */
+    cIdPoly4FT *backPoly;    /* 0x440 */
+    cIdPoly4FT *framePoly;   /* 0x444 */
+    MsgInfo *msgInfo;        /* 0x448: 0 = no message */
+    s16 msgNo;               /* 0x44C */
+    s16 pageNo;              /* 0x44E */
+    f32 textWidth;           /* 0x450 */
+    int drawMessage;         /* 0x454 */
+    /* size 0x460 */
 };
 
+/* An effect of the display that is started again every few frames. */
 class cActSetEffect
 {
 public:
-    void move(); /* return type ? */
-    void setEffect(u32, f32 *, u8);
-    void resetEffect(u32, f32 *, u8);
+    enum
+    {
+        REPEAT_TIME = 6
+    };
+
+    void move();
+    void setEffect(u32 no, f32 *pos, u8 priority);
+    void resetEffect(u32 no, f32 *pos, u8 priority);
     void endEffect();
 
-    cActionCtrl field_0x00; /* 0x000 */
-    int field_0x14;         /* 0x014 */
-    u8 field_0x18[0x8];     /* 0x018 */
-    f32 field_0x20;         /* 0x020 */
-    u8 field_0x24[0xC];     /* 0x024 */
-    s8 field_0x30;          /* 0x030 */
-    u8 field_0x31[0xF];     /* 0x031 */
-    /* size 0x40 or more */
+    cActionCtrl action; /* 0x00 */
+    u32 effectNo;       /* 0x14 */
+    VEC pos;            /* 0x20: on the display */
+    s8 priority;        /* 0x30 */
+    /* size 0x40 */
 };
 
 #endif

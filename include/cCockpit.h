@@ -21,6 +21,12 @@ public:
     cCockpit();
     virtual ~cCockpit();
     int getRoomBossNum();
+    enum
+    {
+        EFFECT_KIND = 300, /* cEFF_SYSTEM: the effects of the display */
+        EFFECT_ALL = 0xFFF
+    };
+
     void setMsgMargin();
     void loadFiles();
     void initialize();
