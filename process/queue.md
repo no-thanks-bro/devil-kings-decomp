@@ -12,7 +12,6 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 | --- | --- | --- | --- |
 | F6 | lane 2 | - | all headers from the names; the shared base classes and constants |
 | F7 | open | F6 | pilot: one `cPl` module with its `cEPl` sister |
-| F9 | lane 4 | - | the small system files of main |
 | F11 | lane 1 | - | controller library, sound streams, memory card |
 
 ### Part F6: headers and the shared base
@@ -24,11 +23,6 @@ flags and kinds as `enum`. Start with the shared types by hand (they need no fil
 
 ### Part F7: pilot of a player
 `cPl00` and `cEPl00` from one source (`src/modules/`), with the base class's header from part F6. Write the pattern into the guide.
-
-### Part F9: the rest of the small system files
-Read `process/leads/small_system.md`. First mend `chain` in `tools/cppforms.py` (permute.py stops with `randrange(1, 1)` on `y = a += 8;`) with a check in the self-test. Then
-`pad` (4,660 bytes), the eight functions of `libgs` that are not begun, `YsClip`, `trans` and `move` as soon as the headers they need are in `include/`; last a fresh
-look at the parked ones of `otw` and `libgs` (`process/parked/`). Delete from the leads file what is done.
 
 ### Part F11: controller library, sound streams, memory card
 Read `process/leads/memory_and_files.md`. The units `caplib` (3,252 bytes), `cADX` (6,300), `mc` (15,048), in this order. Our *Resident Evil 4* has a `mc.cpp` too; look whether it
@@ -81,12 +75,17 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B13 | open | cGame, cRoom, main, main_sub, cScenario (26,500) |
 | B14 | open | cEvent (20,600) |
 | B15 | open | cSoundManager, cSndSE, cVoice, cSetEff, cSetGene, cWorldLight, cLight (15,400) |
-| B16 | open | sub_mori, sub_id, sub_debug, fade (16,800) |
+| B16 | lane 4 | first `try.py` (below); sub_mori, sub_id, sub_debug, fade (16,800) |
 | B17 | open | cEmGroupInfo (31,700; two parts) |
 | B18 | open | cCamera (30,300; two parts) |
 | B19 | open | cPl (41,600; two parts), after B9 |
 | B20 | open | cEmBase (65,700; three parts), after B8 |
 | B21 | open | cEmCtrl without `CreateEm` (37,000; two parts); `CreateEm` (38,000, one `switch`) alone, `decomp-wall` |
+
+| B22 | open | left of the system files: `otw` and `DrawOt`, `MappingT32` (parked), `Trans`, `DebTrans`, `TransId`, `move`; after B13. `process/leads/small_system.md` |
+
+`try.py` (part B16): `--all` said "23 of 23 functions match" although one function with a name it did not know was not compared and did not match (seen with `pad`; the build
+caught it). Such a function counts as a miss and is named; a check in the self-test; `progress.py` and `store.py` looked through for the same gap.
 
 What a part leaves behind: the header of each of its classes complete, with real names; its near-copies in other files (`tools/sisters.py`); three lines at most in `process/leads/<unit>.md`.
 After them: effects (cEff...), cockpit, enemies (cEmNN), players (cPlNN, cPlWepNNNN), menus and results, drawing (sub_draw, sub_vram, libgs), the rest.
