@@ -10,7 +10,9 @@
 #include "cIdPoly4FT.h"
 #include "cIdPoly4G.h"
 #include "cIdPoly4GT.h"
+#include "cMovie.h"
 #include "cPlCtrl.h"
+#include "cPlMain.h"
 #include "cSndSE.h"
 #include "cTitle.h"
 #include "cVoice.h"
@@ -26,20 +28,75 @@
 #include "libc.h"
 #include "include_asm.h"
 
+/* Numbers of texts */
+enum
+{
+    MSG_NO_ITEM = 0x14,
+    MSG_NO_TECH = 0x1E,
+    MSG_ITEM_NAME = 0x64,
+    MSG_TECH_NAME = 0x190,
+    MSG_ITEM_EXPLAIN = 0x320,
+    MSG_TECH_EXPLAIN = 0x384
+};
+
+/* The movies in front of a battle, numbers of files */
+enum
+{
+    MOVIE_ANIME_1 = 0x17,
+    MOVIE_ANIME_2,
+    MOVIE_ANIME_3,
+    MOVIE_ANIME_4,
+    MOVIE_ANIME_5,
+    MOVIE_ANIME_6,
+    MOVIE_ANIME_7
+};
+
 /* Numbers of sounds, streams and effects */
 enum
 {
     SE_CURSOR = 0,
+    SE_CANCEL = 2,
+    SE_OK = 4,
+    SE_NG = 10,
+    SE_EQUIP = 22,
     TEX_NUMBER = 15,
     STREAM_WEAPON_SELECT = 2,
+    STREAM_START = 0x35,
     EFFECT_CURSOR = 0x4B8 /* GUESS */
 };
 
 enum
 {
     ITEM_EMPTY = 0xFF,
+    ITEM_1ST_MAX = 4, /* the first items */
     ROOM_NO_LORD = 16 /* a stage without a lord of a country */
 };
+
+/* Numbers of files */
+enum
+{
+    FILE_TECH_MOVIE = 0x20, /* the first one: six for each character */
+    FILE_WEAPON_SELECT_ID = 0x129,
+    TEX_PL = 0x1EA,      /* the first one: one for each character */
+    TEX_PL_NAME = 0x1FA,
+    TEX_LORD = 0x209,    /* GUESS: one for each stage */
+    TEX_LORD_17 = 0x21D,
+    TEX_STAGE = 0x24D,
+    FILE_MSG = 0x4B5,
+    FILE_MSG_TEX = 0x4B9
+};
+
+enum
+{
+    MOVIE_TEXTURE_ADDR = 0x3F00 /* its place in the memory of the GS */
+};
+
+/* The picture with the movie */
+extern cIdPoly4FTM *pId4FTM;
+extern f32 moviePolyX;
+extern f32 moviePolyY;
+extern f32 moviePolyW;
+extern f32 moviePolyH;
 
 cWeaponSelect::cWeaponSelect() : step(STEP_INIT)
 {
@@ -56,8 +113,8 @@ int cWeaponSelect::execute()
 
     Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
     ss_auto_repeat();
-    field_0xefa8 = 0;
-    field_0xfc78 = 0;
+    result = RESULT_NONE;
+    infoRequest = INFO_NONE;
     Game.SetupPlusParameterW(Game.selectPlayerNo, Game.data.player[Game.selectPlayerNo].wepNo);
     for (i = 0; i < PLUS_ITEM_MAX; i++)
         Game.SetupPlusParameterI(Game.data.player[Game.selectPlayerNo].item[i], Game.data.itemLevel[Game.data.player[Game.selectPlayerNo].item[i]], i);
@@ -105,9 +162,100 @@ INCLUDE_ASM(init__13cWeaponSelect);
 
 INCLUDE_ASM(move__13cWeaponSelect);
 
-INCLUDE_ASM(main__13cWeaponSelect);
+void cWeaponSelect::main()
+{
+    s16 i;
+    SSWk *wk;
 
-INCLUDE_ASM(select_MENU__13cWeaponSelect);
+    isInfoNG = 1;
+    commonMove();
+    move();
+    if (!isInfoNG) {
+        if (pad.trg & SCE_PADRright) {
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            if (pauseAction == SS_PAUSE_STAY) {
+                infoRequest = INFO_CLOSE;
+            } else {
+                msg[0].use = 0;
+                infoRequest = INFO_OPEN;
+            }
+        }
+    }
+    switch (infoRequest) {
+    case INFO_NONE:
+        break;
+    case INFO_OPEN:
+        pauseAction = SS_PAUSE_DARK;
+        pauseStep = 0;
+        for (i = 0; i < 13; i++) {
+            if (ws_PLMemberData[Game.selectPlayerNo][i] == 0xFFFF)
+                break;
+            wk = &work[WORK_PL_MEMBER + i];
+            wk->request = 1;
+            wk->action = SS_ON;
+            wk->timer = 5;
+            wk->dataNo = ws_PLMemberData[Game.selectPlayerNo][i];
+        }
+        for (i = 1; i < 10; i++) {
+            if (ws_EMMemberData[Game.selectRoom][i] == 0)
+                break;
+            wk = &work[WORK_EM_MEMBER + i];
+            wk->request = 1;
+            wk->action = SS_ON;
+            wk->timer = 5;
+            wk->dataNo = ws_EMMemberData[Game.selectRoom][i];
+        }
+        SetupEffectAllOff();
+        break;
+    case INFO_CLOSE:
+        msg[0].use = 1;
+        pauseAction = SS_PAUSE_BRIGHT_NO_PAD;
+        pauseStep = 0;
+        msg[0].fade.isOn = 0;
+        for (i = 0; i < 13; i++) {
+            if (ws_PLMemberData[Game.selectPlayerNo][i] == 0xFFFF)
+                break;
+            work[WORK_PL_MEMBER + i].request = 1;
+            work[WORK_PL_MEMBER + i].action = SS_OFF;
+            work[WORK_PL_MEMBER + i].timer = 0;
+        }
+        for (i = 0; i < 10; i++) {
+            if (ws_EMMemberData[i] == 0)
+                break;
+            work[WORK_EM_MEMBER + i].request = 1;
+            work[WORK_EM_MEMBER + i].action = SS_OFF;
+            work[WORK_EM_MEMBER + i].timer = 0;
+        }
+        resumeEffectID(EFFECT_CURSOR, cursorEffectNo);
+        break;
+    }
+}
+
+void cWeaponSelect::select_MENU()
+{
+    s16 i;
+
+    if (pad.trg & SCE_PADRdown) {
+        result = RESULT_OK;
+    } else if (padRepeat & (SCE_PADLup | SCE_PADLdown)) {
+        menuCursor ^= 1;
+        SetupEffectAllOff();
+        resumeEffectID(EFFECT_CURSOR, menuCursor);
+        cursorEffectNo = menuCursor;
+        for (i = 0; i < MENU_MAX; i++)
+            work[WORK_MENU_ON + i].action = SS_OFF;
+        for (i = 0; i < MENU_MAX; i++)
+            work[WORK_MENU_TEXT + i].action = SS_OFF;
+        work[WORK_MENU_ON + menuCursor].action = SS_ON;
+        work[WORK_MENU_ON + menuCursor].timer = 0;
+        work[WORK_MENU_TEXT + menuCursor].action = SS_ON;
+        work[WORK_MENU_TEXT + menuCursor].timer = 0;
+        msg[0].msgNo = WS_MenuLetterData00[menuCursor];
+        msg[0].posNo = 0;
+        msg[0].timer = 0;
+        SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+    }
+}
 
 INCLUDE_ASM(select_MENU3__13cWeaponSelect);
 
@@ -128,9 +276,58 @@ int cWeaponSelect::CheckSameITEM()
     return 1;
 }
 
-INCLUDE_ASM(DispITEM1stExplan__13cWeaponSelect);
+/* What the item is that the cursor stands on. */
+void cWeaponSelect::DispITEM1stExplan()
+{
+    s16 i;
+    u8 item;
 
-INCLUDE_ASM(select_YES_or_NO__13cWeaponSelect);
+    for (i = 0; i < ITEM_1ST_MAX; i++)
+        work[WORK_ITEM_1ST + i].action = SS_OFF;
+    work[WORK_ITEM_PICTURE].action = SS_OFF;
+    if (Game.data.player[Game.selectPlayerNo].item[itemSlot] != ITEM_EMPTY) {
+        item = Game.data.player[Game.selectPlayerNo].item[itemSlot];
+        msg[0].msgNo = MSG_ITEM_NAME + item;
+        msg[0].posNo = 2;
+        msg[0].timer = 0;
+        msg[1].use = 1;
+        msg[1].msgNo = MSG_ITEM_EXPLAIN + item;
+        msg[1].posNo = 7;
+        msg[1].timer = 0;
+        if (item < ITEM_1ST_MAX) {
+            work[WORK_ITEM_1ST + item].request = 1;
+            work[WORK_ITEM_1ST + item].action = SS_ON;
+            work[WORK_ITEM_1ST + item].timer = 0;
+            work[WORK_ITEM_PICTURE].request = 1;
+            work[WORK_ITEM_PICTURE].action = SS_ON;
+            work[WORK_ITEM_PICTURE].timer = 0;
+            work[WORK_ITEM_PICTURE].kind = item + 20;
+        }
+    } else {
+        msg[0].msgNo = MSG_NO_ITEM;
+        msg[0].posNo = 0;
+        msg[0].timer = 0;
+        msg[1].use = 0;
+    }
+}
+
+void cWeaponSelect::select_YES_or_NO()
+{
+    if (pad.trg & SCE_PADRdown) {
+        if (yesNoCursor == 0)
+            result = RESULT_OK;
+        else
+            result = RESULT_CANCEL;
+    } else if (pad.trg & SCE_PADRup) {
+        result = RESULT_CANCEL;
+        SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+    } else if (padRepeat & (SCE_PADLleft | SCE_PADLright)) {
+        yesNoCursor ^= 1;
+        work[WORK_YES_NO_CURSOR].pos.x = WS_Menu1CursorData[yesNoCursor].x;
+        work[WORK_YES_NO_CURSOR].pos.y = WS_Menu1CursorData[yesNoCursor].y;
+        SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+    }
+}
 
 void cWeaponSelect::Setup_Cursor_Pos(u8 no, f32 x, f32 y)
 {
@@ -143,13 +340,291 @@ void cWeaponSelect::Setup_Cursor_Pos(u8 no, f32 x, f32 y)
     ss_w_set_XYWH(wk, xywh);
 }
 
-INCLUDE_ASM(exit__13cWeaponSelect);
+void cWeaponSelect::exit()
+{
+    s16 i;
+    u16 itemNo[PLUS_ITEM_MAX];
+
+    if (routine[0] == 0) {
+        routine[0] = 1;
+        field_0xefa2 = 0;
+        Game.set_ryuhaNo(0, Game.data.player[Game.selectPlayerNo].ryuha[0]);
+        Game.set_ryuhaNo(1, Game.data.player[Game.selectPlayerNo].ryuha[1]);
+        PlCtrl.set_PlLevel(Game.data.player[Game.selectPlayerNo].level);
+        for (i = 0; i < PLUS_ITEM_MAX; i++) {
+            if (Game.data.player[Game.selectPlayerNo].item[i] != ITEM_EMPTY)
+                itemNo[i] = convert_item_no[Game.data.player[Game.selectPlayerNo].item[i]];
+            else
+                itemNo[i] = ITEM_EMPTY;
+        }
+        for (i = 0; i < PLUS_ITEM_MAX; i++) {
+            PlCtrl.equip[i].no = itemNo[i];
+            PlCtrl.equip[i].value = Game.data.itemLevel[Game.data.player[Game.selectPlayerNo].item[i]];
+        }
+        Game.set_plWepSet((PL_DEF_WEP_SET *)PlSelWepTbl[Game.playerNo][Game.get_plWepNo()]);
+        Adx.changeStream(cADX::PURPOSE_EVENT, STREAM_START, 0, 0, 0, 100, 100.0f, 0.0f);
+    } else {
+        Game.set_routine_1_next(cGame::R1_ROOM_MAIN);
+        step = STEP_RELEASE;
+        releaseStep = cGame::R1_ROOM_MAIN;
+        moveStep = 0;
+    }
+    Game.SetupPlusParameter(Game.selectPlayerNo);
+    for (i = 0; i < 3; i++)
+        work[WORK_GAUGE + i].w = (&Game.gaugeLife)[i];
+    move_ss_work();
+}
 
 INCLUDE_ASM(CheckMoviePlay__13cWeaponSelect);
 
-INCLUDE_ASM(CheckAnimePlay__13cWeaponSelect);
+/* The movie for a character on the stage that belongs to him, 0 = none. */
+int cWeaponSelect::CheckAnimePlay()
+{
+    switch (Game.selectPlayerNo) {
+    case 1:
+        if (Game.selectRoom == 8)
+            return MOVIE_ANIME_1;
+        break;
+    case 2:
+    case 5:
+    case 9:
+        switch (Game.selectRoom) {
+        case 6:
+            return MOVIE_ANIME_2;
+        case 17:
+            return MOVIE_ANIME_3;
+        }
+        break;
+    case 3:
+    case 4:
+    case 7:
+        switch (Game.selectRoom) {
+        case 10:
+            return MOVIE_ANIME_4;
+        case 11:
+            return MOVIE_ANIME_5;
+        }
+        break;
+    case 6:
+    case 15:
+        if (Game.selectRoom == 0)
+            return MOVIE_ANIME_3;
+        break;
+    case 8:
+        if (Game.selectRoom == 14)
+            return MOVIE_ANIME_6;
+        break;
+    case 11:
+        if (Game.selectRoom == 1)
+            return MOVIE_ANIME_6;
+        break;
+    case 10:
+        if (Game.selectRoom == 8)
+            return MOVIE_ANIME_4;
+        break;
+    case 12:
+        if (Game.selectRoom == 6)
+            return MOVIE_ANIME_7;
+        break;
+    case 13:
+        if (Game.selectRoom == 5)
+            return MOVIE_ANIME_7;
+        break;
+    case 0:
+        break;
+    case 14:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    default:
+        return 0;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(release__13cWeaponSelect);
+void cWeaponSelect::release()
+{
+    s16 i;
+    int status;
+
+    Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
+    switch (moveStep) {
+    case 0:
+        moveStep++;
+        blackOut.step = SSBlackOut::STEP_INIT;
+        blackOut.kind = SSBlackOut::KIND_DARK;
+        blackOut.state = SSBlackOut::STATE_WAIT;
+        blackOut.isMovie = 1;
+        Game.musicGalleryNew[0] = 0;
+        Game.musicGalleryNew[1] = 0;
+        Game.difficulty[Game.selectPlayerNo] = Game.data.player[Game.selectPlayerNo].difficulty[Game.mode];
+        if (++(&Game.field_0x719e)[Game.mode] == 0)
+            (&Game.field_0x719e)[Game.mode] = 0xFF;
+        break;
+    case 1:
+        if (blackOut.state) {
+            moveStep++;
+            if (isStopEvent)
+                Game.ResetIDWork();
+            for (i = 0; i < 31; i++) {
+                work[156 + i].request = 1;
+                work[156 + i].action = SS_OFF;
+            }
+        }
+        break;
+    case 2:
+        if (releaseStep != cGame::R1_ROOM_MAIN || !CheckMoviePlay()) {
+            moveStep = RELEASE_END;
+        } else {
+            moveStep++;
+            if (Adx.getChannelByPurpose(cADX::PURPOSE_EVENT) != cADX::CHANNEL_NONE)
+                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_EVENT), cADX::FADE_OUT, 50, -1.0f);
+        }
+        for (i = 0; i < WORK_MAX; i++) {
+            if (work[i].use == 1) {
+                switch (work[i].polyKind) {
+                case SS_POLY_4F:
+                    grIdDrawManager->ReturnIdObject(poly4F[work[i].polyNo]);
+                    break;
+                case SS_POLY_4FT:
+                    grIdDrawManager->ReturnIdObject(poly4FT[work[i].polyNo]);
+                    break;
+                case SS_POLY_4G:
+                    grIdDrawManager->ReturnIdObject(poly4G[work[i].polyNo]);
+                    break;
+                case SS_POLY_4GT:
+                    grIdDrawManager->ReturnIdObject(poly4GT[work[i].polyNo]);
+                    break;
+                }
+            }
+        }
+        msgManager.release();
+        commonRelease();
+        effect_sys.eff_del(EFFECT_CURSOR, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
+        movieWk.request = 1;
+        movieWk.action = MOVIE_RELEASE;
+        return;
+    case 3:
+        moveStep++;
+        Movie.reqFullScreenTextureMovie(movieFileNo, 0);
+        return;
+    case 5:
+        switch (releaseStep) {
+        case 0:
+            if ((pad.trg & SCE_PADstart) && blackOut.isBusy == 0) {
+                releaseStep = 10;
+                blackOut.state = SSBlackOut::STATE_START;
+                blackOut.isMovie = 0;
+                blackOut.step = SSBlackOut::STEP_INIT;
+                blackOut.kind = SSBlackOut::KIND_DARK;
+                break;
+            }
+            status = Movie.getStatus();
+            if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP) {
+                if (blackOut.isBusy == 0) {
+                    releaseStep = 2;
+                    blackOut.state = SSBlackOut::STATE_START;
+                    blackOut.isMovie = 0;
+                    blackOut.step = SSBlackOut::STEP_INIT;
+                    blackOut.kind = SSBlackOut::KIND_DARK;
+                } else {
+                    releaseStep = 1;
+                }
+            }
+            break;
+        case 1:
+            if (blackOut.isBusy == 0) {
+                releaseStep++;
+                blackOut.state = SSBlackOut::STATE_START;
+                blackOut.isMovie = 0;
+                blackOut.step = SSBlackOut::STEP_INIT;
+                blackOut.kind = SSBlackOut::KIND_DARK;
+            }
+            break;
+        case 2:
+            if (blackOut.state == SSBlackOut::STATE_END) {
+                releaseStep++;
+                if (movieFileNo2 == 0) {
+                    moveStep = RELEASE_END;
+                } else {
+                    releaseStep = 0;
+                    moveStep++;
+                }
+            }
+            break;
+        case 10:
+            if (blackOut.state == SSBlackOut::STATE_END) {
+                releaseStep++;
+                Movie.stopMovie();
+            }
+            break;
+        case 11:
+            status = Movie.getStatus();
+            if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP) {
+                if (movieFileNo2 == 0) {
+                    moveStep = RELEASE_END;
+                } else {
+                    releaseStep = 0;
+                    moveStep++;
+                }
+            }
+            break;
+        }
+        return;
+    case 6:
+        moveStep++;
+        Movie.reqFullScreenTextureMovie(movieFileNo2, 0);
+        return;
+    case 4:
+    case 7:
+        if (Movie.getStatus() == cMovie::STATUS_PLAYING) {
+            releaseStep = 0;
+            moveStep++;
+            blackOut.step = SSBlackOut::STEP_INIT;
+            blackOut.kind = SSBlackOut::KIND_BRIGHT;
+            blackOut.state = SSBlackOut::STATE_START;
+            blackOut.isMovie = 0;
+        }
+        return;
+    case 8:
+        switch (releaseStep) {
+        case 0:
+            if ((pad.trg & SCE_PADstart) && blackOut.isBusy == 0) {
+                releaseStep = 1;
+                blackOut.state = SSBlackOut::STATE_START;
+                blackOut.isMovie = 0;
+                blackOut.step = SSBlackOut::STEP_INIT;
+                blackOut.kind = SSBlackOut::KIND_DARK;
+                break;
+            }
+            status = Movie.getStatus();
+            if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP) {
+                moveStep = RELEASE_END;
+            }
+            break;
+        case 1:
+            if (blackOut.state == SSBlackOut::STATE_END) {
+                releaseStep = 2;
+                Movie.stopMovie();
+            }
+            break;
+        case 2:
+            status = Movie.getStatus();
+            if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP)
+                moveStep = RELEASE_END;
+            break;
+        }
+        return;
+    case RELEASE_END:
+        return;
+    }
+    Game.SetupPlusParameter(Game.selectPlayerNo);
+    for (i = 0; i < 3; i++)
+        work[WORK_GAUGE + i].w = (&Game.gaugeLife)[i];
+    move_ss_work();
+}
 
 void cWeaponSelect::move_ss_work()
 {
@@ -1205,8 +1680,8 @@ void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
             break;
         case 30:
             value = Game.data.player[Game.selectPlayerNo].weaponLevel[weaponCursor];
-            if ((wk->flag & SS_FLAG_DARK) && letterFade.isOn)
-                rgba[3] = letterFade.alpha;
+            if ((wk->flag & SS_FLAG_DARK) && msg[0].fade.isOn)
+                rgba[3] = msg[0].fade.alpha;
             msgManager.drawInt(value, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->isRight,
                                data->digits, data->center);
             return;
@@ -1241,8 +1716,8 @@ void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
         case 29:
             value = Game.data.itemLevel[wk->dataNo];
             rgba = ws_letter_color_data[data->color];
-            if ((wk->flag & SS_FLAG_DARK) && letterFade.isOn)
-                rgba[3] = letterFade.alpha;
+            if ((wk->flag & SS_FLAG_DARK) && msg[0].fade.isOn)
+                rgba[3] = msg[0].fade.alpha;
             msgManager.drawInt(value, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->isRight,
                                data->digits, data->center);
             return;
@@ -1250,8 +1725,8 @@ void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
             return;
         }
         rgba = ws_letter_color_data[data->color];
-        if ((wk->flag & SS_FLAG_DARK) && letterFade.isOn)
-            rgba[3] = letterFade.alpha;
+        if ((wk->flag & SS_FLAG_DARK) && msg[0].fade.isOn)
+            rgba[3] = msg[0].fade.alpha;
         wk->number.drawInt(value, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->pri, data->isRight,
                            data->digits, data->center, NULL, 0);
         break;
@@ -1391,8 +1866,8 @@ void cWeaponSelect::BG_Control()
         case 0:
             pauseStep = 1;
             pauseAlpha = 128.0f;
-            letterFade.isOn = 1;
-            letterFade.alpha = 128.0f;
+            msg[0].fade.isOn = 1;
+            msg[0].fade.alpha = 128.0f;
             /* fall through */
         case 1:
             pauseAlpha -= 12.8f;
@@ -1421,7 +1896,7 @@ void cWeaponSelect::BG_Control()
     case SS_PAUSE_STAY:
         break;
     }
-    letterFade.alpha = pauseAlpha;
+    msg[0].fade.alpha = pauseAlpha;
     for (i = 0; i < BG_MAX; i++) {
         wk = &bg[i];
         wk->isMoving = 0;
@@ -1537,7 +2012,74 @@ void cWeaponSelect::SetupMoveBG(u8 kind)
     }
 }
 
-INCLUDE_ASM(MovieControl__13cWeaponSelect);
+/* The movie runs in a texture; its picture lies behind the screen until it plays. */
+void cWeaponSelect::MovieControl()
+{
+    SSWk *wk = &movieWk;
+    VEC rgba;
+    int i;
+
+    switch (wk->step) {
+    case 0:
+        wk->step = 1;
+        for (i = 0; i < 4; i++)
+            rgba[i] = 128.0f;
+        pId4FTM = grIdDrawManager->ReqIdPoly4FTM();
+        pId4FTM->SetPriority(31);
+        pId4FTM->SetSquareRect(moviePolyX, moviePolyY, moviePolyX + moviePolyW, moviePolyY + moviePolyH);
+        pId4FTM->SetRgba(rgba);
+        pId4FTM->SetUV(0.0f, 0.0f, 1.0f, 0.75f);
+        pId4FTM->DrawOn();
+        pId4FTM->SetTexInfo(MOVIE_TEXTURE_ADDR, 128, SCE_GS_PSMCT32, 7, 7);
+        break;
+    case 1:
+        if (wk->request) {
+            wk->request = 0;
+            switch (wk->action) {
+            case MOVIE_PLAY_2:
+            case MOVIE_PLAY:
+                switch (wk->subStep) {
+                case 0:
+                    Movie.reqTextureMovie(wk->dataNo, MOVIE_TEXTURE_ADDR, cMovie::FLAG_LOOP);
+                    if (isMovieShown == 0) {
+                        wk->request = 1;
+                        wk->subStep++;
+                    } else {
+                        pId4FTM->SetPriority(1);
+                        isMovieShown++;
+                    }
+                    break;
+                case 1:
+                    if (Movie.getStatus() == cMovie::STATUS_PLAYING) {
+                        pId4FTM->SetPriority(1);
+                        isMovieShown++;
+                    } else {
+                        wk->request = 1;
+                    }
+                    break;
+                }
+                break;
+            case MOVIE_STOP:
+                pId4FTM->SetPriority(31);
+                isMovieShown = 0;
+                Movie.stopMovie();
+                break;
+            case MOVIE_MOVE:
+                pId4FTM->SetPriority(31);
+                isMovieShown = 0;
+                pId4FTM->SetSquareRect(moviePolyX + 200.0f, moviePolyY, moviePolyX + 0.0f, moviePolyY + 0.0f);
+                break;
+            case MOVIE_RELEASE:
+                wk->step = 2;
+                grIdDrawManager->ReturnIdObject(pId4FTM);
+                break;
+            }
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 void cWeaponSelect::BlackOut()
 {

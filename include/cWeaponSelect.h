@@ -14,6 +14,16 @@ class cIdPoly4FT;
 class cIdPoly4G;
 class cIdPoly4GT;
 
+/* A text at the bottom of the screen. */
+struct SSMsg
+{
+    u8 use;            /* 0x0 */
+    s16 timer;         /* 0x2: frames until it appears */
+    u32 msgNo;         /* 0x4 */
+    int posNo;         /* 0x8: its row in ws_msg_pos_data */
+    SSLetterFade fade; /* 0xC */
+};
+
 /* The choice of weapon and items before a battle. */
 class cWeaponSelect : public cIdBase
 {
@@ -40,14 +50,76 @@ public:
         WORK_MAX = 253,
         BG_MAX = 12,
         LIST_ROW_MAX = 12, /* items on the screen at once */
-        NUMBER_MAX = 30
+        NUMBER_MAX = 30,
+        MSG_MAX = 2
+    };
+    /* routine[0]: which part of the choice runs */
+    enum
+    {
+        SELECT_MENU = 0,
+        SELECT_EQUIP = 1,
+        SELECT_YES_NO = 2,
+        SELECT_TECH = 3,
+        SELECT_WEAPON = 4,
+        SELECT_ITEM = 5
+    };
+    enum MENU
+    {
+        MENU_EQUIP = 0,
+        MENU_START = 1,
+        MENU_MAX = 2
+    };
+    enum EQUIP
+    {
+        EQUIP_TECH = 0,
+        EQUIP_WEAPON = 1,
+        EQUIP_ITEM = 2,
+        EQUIP_MAX = 3
+    };
+    enum RESULT
+    {
+        RESULT_NONE = 0,
+        RESULT_OK = 1,
+        RESULT_CANCEL = 2,
+        RESULT_TECH_OFF = 3 /* GUESS: a technique was taken back */
+    };
+    /* movieWk.action */
+    enum
+    {
+        MOVIE_PLAY_2 = 0,
+        MOVIE_PLAY = 1,
+        MOVIE_STOP = 2,
+        MOVIE_MOVE = 3,
+        MOVIE_RELEASE = 4
+    };
+    enum INFO
+    {
+        INFO_NONE = 0,
+        INFO_OPEN = 1,
+        INFO_CLOSE = 2
     };
     /* places in work[] */
     enum WORK_NO
     {
         WORK_BUTTON_1 = 80, /* GUESS: what the buttons do */
         WORK_BUTTON_2 = 81,
-        PART_NO_ALPHA = 123 /* its brightness stays as it is */
+        WORK_EQUIP_ON = 8,        /* the chosen one of the menu with the equipment */
+        WORK_TECH = 13,
+        WORK_WEAPON = 41,         /* one for each weapon */
+        WORK_EQUIP_TEXT = 82,
+        WORK_TECH_SLOT_CURSOR = 85,
+        WORK_YES_NO_CURSOR = 88,
+        WORK_TECH_CURSOR = 90,
+        WORK_MENU_ON = 92,        /* the chosen one of the first menu */
+        WORK_MENU_TEXT = 95,
+        PART_NO_ALPHA = 123,      /* its brightness stays as it is */
+        WORK_LEVEL_GAUGE = 128,   /* life, attack and defence of the level */
+        WORK_GAUGE = 131,         /* and with the weapon and the items */
+        WORK_TECH_NAME = 134,
+        WORK_ITEM_PICTURE = 149,
+        WORK_ITEM_1ST = 182,      /* the items that everyone has: more about them */
+        WORK_PL_MEMBER = 187,     /* the names of the own side */
+        WORK_EM_MEMBER = 200      /* and of the enemies */
     };
 
     cWeaponSelect();
@@ -66,7 +138,7 @@ public:
     void select_YES_or_NO();
     void Setup_Cursor_Pos(u8, f32, f32); /* return type ? */
     void exit();
-    int CheckMoviePlay();
+    u8 CheckMoviePlay();
     int CheckAnimePlay();
     virtual void release();
     void move_ss_work();
@@ -120,18 +192,18 @@ public:
     {
         step = STEP_RELEASE;
         moveStep = 0;
-        field_0x535 = 0;
+        releaseStep = 0;
         isStopEvent = 1;
     }
 
     int step;                                /* 0x530: STEP */
     u8 moveStep;                             /* 0x534 */
-    u8 field_0x535;                          /* 0x535 */
+    u8 releaseStep;                          /* 0x535: GUESS: first what comes next (cGame::GAME_R1), then the step of the movie */
     u8 routine[4];                           /* 0x536 */
     u8 field_0x53a[0x6];                     /* 0x53A */
     SSWk work[WORK_MAX];                     /* 0x540 */
     BGWk bg[BG_MAX];                         /* 0xE2A0 */
-    SSWk field_0xe6f0;                       /* 0xE6F0 */
+    SSWk movieWk;                            /* 0xE6F0: the movie, a part outside of the list */
     cIdPoly4F *poly4F[1];                    /* 0xE7D0: the pictures of work[], for each SS_POLY_KIND */
     cIdPoly4G *poly4G[1];                    /* 0xE7D4 */
     cIdPoly4FT *poly4FT[250];                /* 0xE7D8 */
@@ -145,21 +217,28 @@ public:
     u16 padRepeat;                           /* 0xEF6C: as JOY_WORK::repeat, with the stick */
     s8 padRepeatStep;                        /* 0xEF6E */
     s8 padRepeatTimer;                       /* 0xEF6F */
-    int field_0xef70;              /* 0xEF70 ? */
-    int field_0xef74;              /* 0xEF74 ? */
-    int field_0xef78;              /* 0xEF78 */
-    int field_0xef7c;              /* 0xEF7C */
-    int field_0xef80;              /* 0xEF80 ? */
-    int weaponCursor;                        /* 0xEF84 */
-    int field_0xef88;              /* 0xEF88 */
-    int field_0xef8c;              /* 0xEF8C ? */
-    u8 field_0xef90[0xC];          /* 0xEF90 */
+    union
+    {
+        struct
+        {
+            int menuCursor;                          /* 0xEF70: MENU */
+            int equipCursor;                         /* 0xEF74: EQUIP */
+            int yesNoCursor;                         /* 0xEF78: 0 = yes */
+            int techCursor;                          /* 0xEF7C: which of the two techniques */
+            int techNo;                              /* 0xEF80: where the cursor stands in the list of them */
+            int weaponCursor;                        /* 0xEF84 */
+            int itemSlot;                            /* 0xEF88: which of the items that he has with him */
+            int field_0xef8c;              /* 0xEF8C ? */
+        };
+        int cursors[8];                      /* 0xEF70: all of them */
+    };
+    u8 field_0xef90[0xC];
     int itemCursor;                          /* 0xEF9C: the item that the cursor stands on */
     u8 field_0xefa0[0x2];          /* 0xEFA0 */
     u16 field_0xefa2;              /* 0xEFA2 ? */
-    u8 field_0xefa4;               /* 0xEFA4 */
+    u8 isMovieShown;                         /* 0xEFA4 */
     u8 field_0xefa5[0x3];          /* 0xEFA5 */
-    int field_0xefa8;              /* 0xEFA8 */
+    int result;                              /* 0xEFA8: RESULT: what the part of the choice returned */
     cDrawNumber number[NUMBER_MAX];          /* 0xEFAC */
     cDrawNumber field_0xf9fc;                /* 0xF9FC */
     cDrawNumber field_0xfa54;                /* 0xFA54 */
@@ -171,29 +250,16 @@ public:
     f32 pauseAlpha;                          /* 0xFC64 */
     u8 field_0xfc68[0x8];          /* 0xFC68 */
     int itemTop;                             /* 0xFC70: the first item of the list on the screen */
-    u8 field_0xfc74;               /* 0xFC74 */
+    u8 isInfoNG;                             /* 0xFC74: the window with the names of the two sides cannot be opened now */
     u8 field_0xfc75;               /* 0xFC75 */
     u8 field_0xfc76[0x2];          /* 0xFC76 */
-    int field_0xfc78;              /* 0xFC78 */
-    int field_0xfc7c;              /* 0xFC7C */
-    int field_0xfc80;              /* 0xFC80 */
-    u8 field_0xfc84;               /* 0xFC84 */
+    int infoRequest;                         /* 0xFC78: INFO: open or close that window */
+    int movieFileNo;                         /* 0xFC7C: the movie in front of the battle, 0 = none */
+    int movieFileNo2;                        /* 0xFC80: and the one behind it */
+    u8 cursorEffectNo;                       /* 0xFC84: the light round the cursor that is on */
     u8 field_0xfc85[0x3];          /* 0xFC85 */
     JOY_WORK pad;                            /* 0xFC88 */
-    u8 field_0xfcdc;               /* 0xFCDC */
-    u8 field_0xfcdd[0x1];          /* 0xFCDD */
-    u16 field_0xfcde;              /* 0xFCDE */
-    int field_0xfce0;              /* 0xFCE0 */
-    int field_0xfce4;              /* 0xFCE4 ? */
-    SSLetterFade letterFade;                 /* 0xFCE8 */
-    u8 field_0xfcf0;               /* 0xFCF0 */
-    u8 field_0xfcf1[0x1];          /* 0xFCF1 */
-    u16 field_0xfcf2;              /* 0xFCF2 ? */
-    int field_0xfcf4;              /* 0xFCF4 ? */
-    int field_0xfcf8;              /* 0xFCF8 ? */
-    u8 field_0xfcfc[0x1];          /* 0xFCFC */
-    u8 field_0xfcfd;               /* 0xFCFD ? */
-    u8 field_0xfcfe[0x6];          /* 0xFCFE */
+    SSMsg msg[MSG_MAX];                      /* 0xFCDC */
     u8 isStopEvent;                /* 0xFD04: 1 = the end stops a stream of the events too */
     /* size 0xFD10 */
 };
@@ -215,6 +281,16 @@ extern SSNumberData ws_numerical_pos_data[];
 extern f32 ws_letter_color_data[][4];
 extern f32 ws_eff_correct_data[][2];
 extern u32 ws_ItemTexData[];
+extern SSLetterData ws_msg_pos_data[];
+extern u16 ws_PLMemberData[][13];      /* the names of the own side, for each character */
+extern u16 ws_EMMemberData[][10];      /* and of the enemies, for each stage */
+extern SS_XY WS_Menu1CursorData[];
+extern SS_XY WS_Menu2CursorData[];
+extern s8 WS_SelectTechCursorData[];   /* the technique beside each one */
+extern u32 WS_MenuLetterData00[];      /* what the menus say about their rows */
+extern u32 WS_MenuLetterData01[];
+extern u32 ws_opening_movie_data[];
+extern u16 convert_item_no[];          /* the number of an item in a battle */
 extern SS_XY ITEM_EquipmentIcon_PosData[];
 extern SS_XY EquipmentIcon_PosData[];
 extern SS_XY TECH_EquipmentIcon_PosData[];

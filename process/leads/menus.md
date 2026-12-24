@@ -25,9 +25,13 @@
   the parts end with `if (use == 1) { ... } else { break; }`; the search for the next character is `if (!found) { next } else { ...; break; }`; two equal calls stay apart when what follows both stands once behind the `if`
   (`moveStep`, then `diffStep`). `ControlAsyncLoad` goes through `SSWk *load = &loadWk;`. type51 uses `wk->number.` everywhere, no pointer. type07 reads column and row into two `u8` first.
   In a row of stores the last store of each value (0 or 1) comes out first: turn the row round.
-- cWeaponSelect: 47 of 66 done, the header has the members, the tables and `WORK_NO`. Go on in this order: `CheckMoviePlay`, `CheckAnimePlay`, `DispITEM1stExplan`, `select_YES_or_NO`, `select_MENU`, `select_MENU3` (all small, no draft yet), then `MovieControl`, `exit`, `main`,
-  `release`, `init` (0.58 like cMissionAccomplishment), then `select_WEAPON`, `select_TECH`, `select_ITEM`, `move`; the four parked ones (`process/parked/cWeaponSelect/`, each head: what is stuck); last the data.
-  `routine[]` are the steps of the choice (`routine[0]` the menu, `[1]` its part), `weaponCursor` and `itemCursor` where the cursor stands, `itemTop` the first of the 12 items on the screen. Work 80 and 81: the pictures of the buttons.
+- cWeaponSelect: 55 of 66 done. Go on in this order: parked `select_TECH` (76%, tried twice only: write the way back once), `select_WEAPON`, `select_ITEM`, `move` (no draft; same shapes as select_TECH,
+  all names and tables they need are in the header, `move` is the `switch (routine[0])` over SELECT_...); `init` (97.7%), `select_MENU3`, `CheckMoviePlay`, the four older parked ones (each head: what is stuck); last the data.
+  `routine[]` are the steps of the choice (`routine[0]` = SELECT_..., `[1]` its part), `cursors[]` where each cursor stands, `itemTop` the first of the 12 items on the screen. Work 80 and 81: the pictures of the buttons.
+  `move` at its end and in the way back of SELECT_EQUIP draws `msg[0..1]` with `ws_msg_pos_data[posNo]` and `ws_letter_color_data` (the same loop twice).
+- Showed there, good for cStageSelect too: a row of stores: the last store of each value comes out first, then the rest in order. An array index used in two loops of one function: `wk = &work[N + i];` in one, `work[N + i].` in the other
+  (the store offsets tell: `0x9` against `0x549`). A value tested and then used: test the member itself, then copy it (`if (item[slot] != EMPTY) { item = item[slot]; ...`). `getStatus() < 2` with `sltiu`: `status == STATUS_NONE || status == STATUS_STOP`.
+  A loop that starts with 0x20000 in the counter begins at 1. A `beql` to the other arm: turn `if (x == NONE)` round.
 - What showed there: `if (x == END) end = 1; else end = 0;` gives `xori; movn`, a comparison as a value `sltiu`. An empty `case 0: break;` in front keeps the test `slti 2; bnel` (type04). Two tests of neighbouring bytes: `if` in `if`, as `&&` they become one load of 2 bytes (type03).
   `value = a; value += b;` where the sum stays in the register of the load (type51). A picture chosen by a table: the whole index in both lines, no local (type08).
 - cStageSelect against cWeaponSelect, tried: only `BGmove_XY` is the same. Its types 01, 03, 04, 06 have other sizes and calls (type03 calls move_XY(), type04 FadeOut_Alpha(), type06 SetupDark() six times): read them on their own, do not copy.
