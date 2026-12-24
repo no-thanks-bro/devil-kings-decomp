@@ -47,7 +47,10 @@ One agent can take P3, P4 and P6 together (written functions near the end; the s
 | G3 | open (`decomp-worker`) | cComboRewardCtrl (7,100), cComboRewardItemBox (4,300), notes in `process/leads/cComboRewardCtrl.md`; `attack_ck__7cDamage` (2,020, early draft with 32%), `Attack_ck_no_enemy` (72, 94.4%); of cDebug `ftoa` (1,000, 87.4%), `autoLoopStageProc` (116), `autoLoopStageExitProc` (388, 97.9%); the data of Damage and cDebug |
 | G5 | open (`decomp-worker`) | cOba (3,300), cMdb (2,600), then what is still open in cVram, cMemory, libgs, scroll and other nearly finished files that no other row names (`python tools/progress.py --units`) |
 
-## 4. Waits for the user's answer about small assembly helpers (B13)
+## 4. Small assembly helpers (B13; open, allowed since 24 December 2026, limits in `STATE.md` "Approvals")
+
+One `decomp-wall` agent. Read `process/guide.md` (vector helpers in `include/vu0*.h`, `config/vector_functions.csv`) and the head of `tools/check_rules.py` first. Sort the functions: whole assembly
+(counted apart) or C++ with one helper. If C++ can produce it after all, it is written in C++. `README.md` gets the list of every one, in few words; the check may be made stricter, never weaker.
 
 `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv`; `calc_pos` (1,644) and `init_spd` (972) of cEffEsp; `eff_common_member_set` of cEffCom (272) and
 of cEffEmi (272), `emiSet` of cEffEmi (648), with them the data of both files; `debugBreak__6cDebugPCc` (90); the group of caplib (2,600) and other small ones, about 40 functions.

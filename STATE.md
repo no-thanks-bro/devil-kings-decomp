@@ -8,8 +8,8 @@ the class of the players (`cPl`), saving and loading, 7 of the 21 players. Begun
 1. `tools/lane.sh status` (twelve lanes, all clean at the handoff), `tools/lane.sh sync N` for each, `tools/verify.sh`.
 2. Fill the 12 lanes from the top of `process/queue.md`: first the players (7 or 8 lanes), then cRoomResult, cWeaponSelect, cGallery, cTobiBase, cEffPar.
    Prompt of an agent: its lane with the full folder, the part, "Follow `process/agent_brief.md`", the leads to read, which headers it owns, what the other lanes work on, "work only from
-   what is landed on main", no inline assembly.
-3. The question about assembly helpers is asked and not answered (table below). Do not repeat it in every report; it blocks only section 4 of the queue.
+   what is landed on main", assembly only by the rule in the table below: a function that needs a helper is named in the report, and the main session says yes or no.
+3. Assembly helpers are allowed since the handoff (table below): give section 4 of the queue to one `decomp-wall` agent early, because the data of effect files waits for it.
 4. When everything is written: section 5 of the queue with 3 to 5 lanes.
 
 `decomp-wall` does large functions of a class very well, also many of them; `decomp-worker` for files of many small ones. What stays at 75 to 99% after eight forms is parked at once.
@@ -43,7 +43,7 @@ A finished agent can leave searches running in its lane: stop it (`TaskStop`) be
 | --- | --- |
 | Compiler builds from the public collection `decompme/compilers` | allowed for *Resident Evil 4*; the same build is already in `tools/compilers/`. Nothing to download |
 | The changed copy of the compiler (`tools/late_loads.py`), said openly in `README.md` | **allowed** (24 December 2026). Do not ask again. Tested: both rules are needed |
-| Small assembly helpers that the original programmers wrote themselves (about 40 functions, well under 1%, and a few larger functions that contain one: `process/queue.md` section 4) | **asked on 24 December 2026, not answered yet**: until a yes they stay `INCLUDE_ASM`. The user said during the set-up that they will say yes; after the yes the main session decides every further case and never asks again. Write the yes here |
+| Small assembly helpers that the original programmers wrote themselves | **allowed** (24 December 2026). Do not ask again; the main session decides every further case within these limits: (1) only where the game's code shows that C++ cannot produce it, never as a shortcut for a function that is hard to match; (2) a function that is assembly as a whole counts apart, not in the C++ number; (3) in a larger function only the few special instructions are assembly, the rest is C++: it counts as C++ and is listed too; (4) `README.md` names every one of them |
 | Publishing on GitHub, every landing at once | allowed |
 
 ## Progress log (one line per checkpoint)
