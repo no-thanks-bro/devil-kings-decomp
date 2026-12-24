@@ -24,9 +24,10 @@ Build instructions follow once the first source files are in.
 
 The compiler is SN Systems' GCC 2.95.3, build 1.36, the closest one publicly available, with a change: for the C++
 code the build makes a copy of it in which two optimisation rules are switched off (five bytes together, see
-`tools/late_loads.py`). With the first rule the compiler reads a global variable before a store through a pointer; the
-original code reads it after the store in the places tested so far, so the game was probably built with a slightly
-different version. Whether the second rule has to be off for this game is still being tested.
+`tools/late_loads.py`). With the first rule the compiler reads a global variable before a store through a pointer, where the
+original code reads it after the store; with the second it keeps one constant of two widths in one register, where the original has
+two. The game was probably built with a slightly different version. Of 67 functions compared, 56 match without the change and all 67 with it;
+[docs/compiler.md](docs/compiler.md) names them.
 
 ## How it is made
 

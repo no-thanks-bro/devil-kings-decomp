@@ -44,7 +44,7 @@
       "tested": true,
       "path": "ee-gcc2.95.3-136",
       "cppflags": "-undef -nostdinc -I include -D__GNUC__=2 -D__GNUG__=2 -D__cplusplus -D__GNUC_MINOR__=95 -Dmips -DR5900 -D__mips__ -D__R5900__ -D__mips=3 -D__mips64 -D__mips_eabi -D__OPTIMIZE__ -D__LANGUAGE_C -D__SIZE_TYPE__=unsigned -D__PTRDIFF_TYPE__=int",
-      "cflags": "-O2 -G0",
+      "cflags": "-O2 -G0 -fno-exceptions",
       "asflags": "-O2 -mabi=eabi -G0",
       "steps": [
         {
@@ -92,7 +92,7 @@
       "tested": true,
       "path": "ee-gcc2.95.3-136",
       "cppflags": "-undef -nostdinc -I include -D__GNUC__=2 -D__GNUG__=2 -D__cplusplus -D__GNUC_MINOR__=95 -Dmips -DR5900 -D__mips__ -D__R5900__ -D__mips=3 -D__mips64 -D__mips_eabi -D__OPTIMIZE__ -D__LANGUAGE_C -D__SIZE_TYPE__=unsigned -D__PTRDIFF_TYPE__=int",
-      "cflags": "-O2 -G0",
+      "cflags": "-O2 -G0 -fno-exceptions",
       "asflags": "-O2 -mabi=eabi -G0",
       "steps": [
         {

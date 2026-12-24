@@ -7,11 +7,10 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 
 - One program and 80 loadable modules, C++ with a little C. Source paths `D:/muhon/prog/*.cpp`. GCC 2.9x name mangling
   (`getBlockNo__7cEmCtrlPf`), virtual tables, SN Systems loadable modules (`SNR2`).
-- **Compiler: SN GCC 2.95.3 build 1.36, `-O2 -G0`**, one setting for all files, C included. No `-g`, rtti on, no gp-relative access.
-  29 of 33 samples written by hand matched (`process/notes/samples/`). (open) `-O2` against `-O3`, `-fno-exceptions`.
-- "Late loads": the game loads a global **after** a store through a pointer, build 1.36 before it. Profile `ee-gcc2.95.3-136-late-loads`
-  (a copy of the compiler with that rule off, `tools/late_loads.py`) gives the game's instructions (`Task_chain`, `Task_exit`,
-  `Task_sleep`, `SetClipDistEvent`; no sample gets worse). The user has allowed it and it is the default. (open) its second rule: part F2.
+- **Compiler: SN GCC 2.95.3 build 1.36, `-O2 -G0 -fno-exceptions`**, one setting for all files (C: `-O2 -G0`). No `-g`, rtti on, no gp-relative access,
+  strict aliasing off. 67 of 67 samples match (`tools/compiler_samples/`, real functions: take them over into `src/`). Proof: `docs/compiler.md`.
+- The default profile is a copy of the compiler with two rules off (`tools/late_loads.py`): the game loads a global **after** a store through a
+  pointer, and has two registers for one constant of two widths in a loop. Both are needed; do not look for a form of the source for them.
 - Short loops are filled to 6 instructions: `tools/ps2as.py` does it, nothing to do in the source.
 - **Nothing was removed by the linker**: 1,021 functions without a user are still there. Every function that the source writes must be in
   the game, and the other way round. There are no leftovers.
