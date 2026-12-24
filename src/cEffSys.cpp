@@ -151,7 +151,44 @@ void cEFF_SYSTEM::initGame()
         farClip = 450.0f;
 }
 
-INCLUDE_ASM(initIdEffect__11cEFF_SYSTEM);
+void cEFF_SYSTEM::initIdEffect()
+{
+    emiFileNum = 0;
+    for (int i = 0; i < EMI_FILE_MAX; i++) {
+        emiFile[i].data = NULL;
+        emiFile[i].fileNo = EMI_FILE_NONE;
+    }
+
+    esp = (new (cMemory::HEAP_EFFECT, 0, SOURCE_FILE, 663) EFF_WORK<cEFF_ESP, ESP_MAX>)->work;
+    srp = (new (cMemory::HEAP_EFFECT, 0, SOURCE_FILE, 664) EFF_WORK<cEFF_SRP, SRP_MAX>)->work;
+    line = (new (cMemory::HEAP_EFFECT, 0, SOURCE_FILE, 665) EFF_WORK<cEFF_LINE, LINE_MAX>)->work;
+    emi = (new (cMemory::HEAP_EFFECT, 0, SOURCE_FILE, 666) EFF_WORK<cEFF_EMI, EMI_MAX>)->work;
+    par = (new (cMemory::HEAP_EFFECT, 0, SOURCE_FILE, 667) EFF_WORK<cEFF_PAR, PAR_MAX>)->work;
+    efm = (new (cMemory::HEAP_EFFECT, 0, SOURCE_FILE, 668) EFF_WORK<cEFF_EFM, EFM_MAX>)->work;
+    light = (new (cMemory::HEAP_EFFECT, 0, SOURCE_FILE, 669) EFF_WORK<cEFF_LIGHT, LIGHT_MAX>)->work;
+    blur = (new (cMemory::HEAP_EFFECT, 0, SOURCE_FILE, 670) EFF_WORK<cEFF_BLUR, BLUR_MAX>)->work;
+    anmTbl = (new (cMemory::HEAP_EFFECT, 0, SOURCE_FILE, 673) EFF_WORK<ANM_TBL, ANM_MAX>)->work;
+    emiTbl = (new (cMemory::HEAP_EFFECT, 0, SOURCE_FILE, 674) EFF_WORK<EMI_TBL, EMI_TBL_MAX>)->work;
+    init_room_jump();
+
+    texNo = VinfoSub[VRAM_EFF].texNo;
+    clutNo = VinfoSub[VRAM_EFF].loadClutNo;
+    texAddr = VinfoSub[VRAM_EFF].texAddr;
+    texFile = (u8 *)FileReadAlloc(FILE_EFF_CORE_TEX, cMemory::HEAP_DEFAULT, NULL);
+    if (texFile)
+        vram_set(FILE_EFF_CORE_TEX, texFile, 0);
+    effect_sys.effCoreTexFree();
+    anmFile = (u8 *)FileReadAlloc(FILE_EFF_CORE_ANM, cMemory::HEAP_EFFECT, NULL);
+    if (anmFile)
+        anm_set(anmFile, 0);
+
+    emiFile[emiFileNum].data = (u8 *)FileReadAlloc(FILE_EMI_ID, cMemory::HEAP_EFFECT, NULL);
+    emiFile[emiFileNum].fileNo = FILE_EMI_ID;
+    if (emiFile[emiFileNum].data) {
+        emitter_set(emiFile[emiFileNum].data, 0);
+        emiFileNum++;
+    }
+}
 
 void cEFF_SYSTEM::loadEmiData(u32 fileNo)
 {
@@ -221,7 +258,69 @@ void cEFF_SYSTEM::vram_set(int fileNo, u8 *file, u32 flag)
     }
 }
 
-INCLUDE_ASM(anm_set__11cEFF_SYSTEMPUcUi);
+void cEFF_SYSTEM::anm_set(u8 *file, u32)
+{
+    u8 *top = file;
+    u32 num = ((ANM_FILE *)file)->num;
+    file += sizeof(u16) * 2;
+    u8 oldTexNo = 0;
+    u32 page = 0;
+    u8 no = texNo;
+
+    ANM_TBL *anm;
+    for (u32 i = 0; i < num; i++, file += sizeof(ANM_FILE_ENTRY)) {
+        u16 anmNo = ((ANM_FILE_ENTRY *)file)->no;
+        anm = &anmTbl[anmNo];
+        ANM_HEAD *head = (ANM_HEAD *)((((ANM_FILE_ENTRY *)file)->ofsLow | ((ANM_FILE_ENTRY *)file)->ofsHigh << 16) + (u32)top);
+
+        anm->use = 1;
+        anm->no = anmNo;
+        anm->pat = (ANM_PAT *)(head + 1);
+        anm->head = head;
+        if (oldTexNo != head->texNo) {
+            oldTexNo = head->texNo;
+            if (page != 0) {
+                page = 0;
+                clutNo++;
+            }
+        }
+        no = texNo + anm->head->texNo;
+        anm->texNo = no;
+        anm->clutNo = clutNo;
+        anm->texAddr = ((sceGsTex0 *)&Vinfo[anm->texNo].tex0)->TBP0;
+        if (anm->head->flag & ANM_CLUT_256) {
+            anm->clutAddr = Get_clut_addr(VRAM_EFF, anm->clutNo);
+            clutNo += anm->head->clutNum;
+        } else {
+            anm->clutPage = page;
+            anm->clutAddr = Get_clut_addr16(VRAM_EFF, anm->clutNo, anm->clutPage);
+            page += anm->head->clutNum;
+            if (page >> 2) {
+                page -= 4;
+                clutNo++;
+            }
+        }
+    }
+    texNo = no;
+
+    /* The last entry has no file: one picture, nearly the whole texture. */
+    static ANM_HEAD dummyHead;
+    static ANM_PAT dummyPat;
+    dummyHead.flag = 1;
+    dummyHead.patNum = 1;
+    dummyHead.width = 1.0f;
+    dummyHead.height = 1.0f;
+    dummyPat.uv[0] = 0.05f;
+    dummyPat.uv[1] = 0.05f;
+    dummyPat.uv[2] = 0.95f;
+    dummyPat.uv[3] = 0.95f;
+    anm = &anmTbl[ANM_NONE];
+    anm->no = ANM_NONE;
+    anm->use = 1;
+    anm->head = &dummyHead;
+    anm->pat = &dummyPat;
+    anmTbl[ANM_NONE - 1].use = 1;
+}
 
 void cEFF_SYSTEM::emitter_set(u8 *file, u32)
 {
@@ -240,9 +339,140 @@ void cEFF_SYSTEM::emitter_set(u8 *file, u32)
     }
 }
 
-INCLUDE_ASM(eff_trans__11cEFF_SYSTEM);
+void cEFF_SYSTEM::eff_trans()
+{
+    u32 i;
+    u8 *parPkt = parPacket[(u8)Sys.bufferNo];
 
-INCLUDE_ASM(eff_tag_set__11cEFF_SYSTEM);
+    for (i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_LINE *p = lineList[i].getFirst(); p; p = p->next) {
+            if (p->packetSize[Sys.bufferNo]) {
+                if (effect_sys.emiTbl[p->no].data->flag & EMI_FILTER)
+                    cOtw_tag.set_fil_ot((u32 *)&p->tagPtr->packet[Sys.bufferNo], (u32 *)&p->tagPtr->packet[Sys.bufferNo], OT_FILTER_NUM - 1);
+                else
+                    cOtw_tag.set_ot0((u32 *)&p->tagPtr->packet[Sys.bufferNo], (u32 *)&p->tagPtr->packet[Sys.bufferNo], p->otPri[Sys.bufferNo] + 1);
+            }
+        }
+    }
+    for (i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_SRP *p = srpList[i].getFirst(); p; p = p->next) {
+            if (p->packetSize[Sys.bufferNo]) {
+                EMI_HEAD *head = effect_sys.emiTbl[p->no].data;
+
+                switch (p->tagKind) {
+                case cEFF_SRP::TAG_SRP:
+                    if (head->flag & EMI_FILTER)
+                        cOtw_tag.set_fil_ot((u32 *)&p->srpTag->packet[Sys.bufferNo], (u32 *)&p->srpTag->packet[Sys.bufferNo], OT_FILTER_NUM - 1);
+                    else
+                        cOtw_tag.set_ot0((u32 *)&p->srpTag->packet[Sys.bufferNo], (u32 *)&p->srpTag->packet[Sys.bufferNo], p->otPri[Sys.bufferNo] + 1);
+                    break;
+                case cEFF_SRP::TAG_TND: {
+                    EFF_TND_TAG *tag = p->tndTag;
+
+                    if (head->flag & EMI_FILTER)
+                        cOtw_tag.set_fil_ot((u32 *)&tag->packet[Sys.bufferNo], (u32 *)&tag->packet[Sys.bufferNo], OT_FILTER_NUM - 1);
+                    else
+                        cOtw_tag.set_ot0((u32 *)&tag->packet[Sys.bufferNo], (u32 *)&tag->packet[Sys.bufferNo], p->otPri[Sys.bufferNo] + 1);
+                    break;
+                }
+                }
+            }
+        }
+    }
+    for (i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_ESP *p = espList[i].getFirst(); p; p = p->next) {
+            if (p->packetSize[Sys.bufferNo]) {
+                EMI_HEAD *head = effect_sys.emiTbl[p->no].data;
+
+                if (p->getCoreFlg() & EFF_CORE_ID)
+                    cOtw_tag.set_ot_id((u32 *)&p->getTagPtr()->packet[Sys.bufferNo], (u32 *)&p->getTagPtr()->packet[Sys.bufferNo], p->otPri[Sys.bufferNo]);
+                else if (head->flag & EMI_FILTER)
+                    cOtw_tag.set_fil_ot((u32 *)&p->getTagPtr()->packet[Sys.bufferNo], (u32 *)&p->getTagPtr()->packet[Sys.bufferNo], OT_FILTER_NUM - 1);
+                else
+                    cOtw_tag.set_ot0((u32 *)&p->getTagPtr()->packet[Sys.bufferNo], (u32 *)&p->getTagPtr()->packet[Sys.bufferNo], p->otPri[Sys.bufferNo] + 1);
+            }
+        }
+    }
+    for (i = 0; i < GROUP_MAX; i++) {
+        for (cEFF_PAR *p = parList[i].getFirst(); p; p = p->next) {
+            if (p->packetSize[Sys.bufferNo]) {
+                if (effect_sys.emiTbl[p->no].data->flag & EMI_FILTER)
+                    cOtw_tag.set_fil_ot((u32 *)parPkt, (u32 *)parPkt, OT_FILTER_NUM - 1);
+                else
+                    cOtw_tag.set_ot0((u32 *)parPkt, (u32 *)parPkt, p->otPri[Sys.bufferNo] + 1);
+                parPkt += p->packetSize[Sys.bufferNo];
+            }
+        }
+    }
+}
+
+void cEFF_SYSTEM::eff_tag_set()
+{
+    u32 i;
+    u8 *packet = parPacket[(u8)Sys.bufferNo];
+    u8 *end = packet + PAR_PACKET_SIZE - 4;
+
+    for (i = 0; i < GROUP_MAX; i++) {
+        cEFF_LINE *p = lineList[i].getFirst();
+
+        if (!Flg_ck(Sys.stopFlag, i + STOP_EFF00_DISP)) {
+            for (; p; p = p->next) {
+                p->packetSize[Sys.bufferNo] = 0;
+                p->draw((u32 *)packet, (u32 *)end);
+            }
+        } else {
+            for (; p; p = p->next)
+                p->packetSize[Sys.bufferNo] = 0;
+        }
+    }
+    for (i = 0; i < GROUP_MAX; i++) {
+        cEFF_SRP *p = srpList[i].getFirst();
+
+        if (!Flg_ck(Sys.stopFlag, i + STOP_EFF00_DISP)) {
+            for (; p; p = p->next) {
+                p->packetSize[Sys.bufferNo] = 0;
+                p->draw((u32 *)packet, (u32 *)end);
+            }
+        } else {
+            for (; p; p = p->next)
+                p->packetSize[Sys.bufferNo] = 0;
+        }
+    }
+    for (i = 0; i < GROUP_MAX; i++) {
+        cEFF_ESP *p = espList[i].getFirst();
+
+        if (!Flg_ck(Sys.stopFlag, i + STOP_EFF00_DISP)) {
+            for (; p; p = p->next) {
+                p->packetSize[Sys.bufferNo] = 0;
+                p->draw((u32 *)packet, (u32 *)end);
+            }
+        } else {
+            for (; p; p = p->next)
+                p->packetSize[Sys.bufferNo] = 0;
+        }
+    }
+    for (i = 0; i < GROUP_MAX; i++) {
+        cEFF_PAR *p = parList[i].getFirst();
+
+        if (!Flg_ck(Sys.stopFlag, i + STOP_EFF00_DISP)) {
+            for (; p; p = p->next) {
+                p->packetSize[Sys.bufferNo] = 0;
+                packet += p->draw((u32 *)packet, (u32 *)end);
+            }
+        } else {
+            for (; p; p = p->next)
+                p->packetSize[Sys.bufferNo] = 0;
+        }
+    }
+    for (i = 0; i < GROUP_MAX; i++) {
+        cEFF_EFM *p = efmList[i].getFirst();
+
+        if (!Flg_ck(Sys.stopFlag, i + STOP_EFF00_DISP)) {
+            for (; p; p = p->next)
+                p->draw((u32 *)packet, (u32 *)end);
+        }
+    }
+}
 
 cEFF_ESP *cEFF_SYSTEM::getEspWork()
 {
@@ -446,9 +676,104 @@ void cEFF_SYSTEM::emi_move()
     }
 }
 
-INCLUDE_ASM(emi_set__11cEFF_SYSTEMUiPfT2PA3_A3_fP4cObjUsQ211cEFF_SYSTEM8EFF_KINDUsUc);
+/* Puts an emitter into the list of its group. */
+inline void addEmiWork(cEFF_SYSTEM *sys, cEFF_EMI *p, u8 group, u16 isCtrl)
+{
+    if (isCtrl == 0)
+        sys->addEmiDatWorkSub(p, group);
+    else
+        sys->addEmiCtrlWorkSub(p, group);
+}
 
-INCLUDE_ASM(emi_set_tnd__11cEFF_SYSTEMUiPfT2PA3_A3_fT2T4P4cObjUsQ211cEFF_SYSTEM8EFF_KINDUsUc);
+cEFF_EMI *cEFF_SYSTEM::emi_set(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, EFF_KIND kind, u16 flag, u8 group)
+{
+    if (coreFlg & EFF_CORE_10)
+        group = 2;
+    if (flag & EMI_SET_20)
+        coreFlg |= EFF_CORE_40;
+    if (Flg_ck(Sys.stopFlag, group + STOP_EFF00))
+        return NULL;
+
+    if ((flag & EMI_SET_CTRL) == 0) {
+        if (!emiTbl[no].use)
+            return NULL;
+    }
+    if (flag & EMI_SET_KEEP) {
+        for (u32 i = 0; i < KEEP_MAX; i++) {
+            if (keep[i].no != KEEP_FREE && keep[i].no == no && keep[i].mat == mat && keep[i].obj == obj && keep[i].kind == kind) {
+                keep[i].use = 1;
+                return NULL;
+            }
+        }
+        for (u32 i = 0; i < KEEP_MAX; i++) {
+            if (keep[i].no == KEEP_FREE) {
+                keep[i].no = no;
+                keep[i].mat = mat;
+                keep[i].obj = obj;
+                keep[i].kind = kind;
+                keep[i].use = 1;
+                break;
+            }
+        }
+    }
+    if (coreFlg & (EFF_CORE_ID | EFF_CORE_40 | EFF_CORE_10 | EFF_CORE_PRIORITY))
+        coreFlg |= EFF_CORE_PRIORITY;
+    if (kind == EFF_KIND_99)
+        coreFlg |= EFF_CORE_PRIORITY;
+
+    cEFF_EMI *p = getEmiWork();
+    if (!p) {
+        if (!(coreFlg & EFF_CORE_PRIORITY))
+            return NULL;
+        emi_pri_kill();
+        p = getEmiWork();
+        if (!p)
+            return NULL;
+    }
+
+    addEmiWork(this, p, group, flag & EMI_SET_CTRL);
+    cEFF_EMI *prev = p->prev;
+    cEFF_EMI *next = p->next;
+    p->eff_def_init();
+    p->prev = prev;
+    p->next = next;
+    p->emiSet(no, pos, ang, mat, obj, coreFlg, kind, flag, group, NULL, NULL);
+    return p;
+}
+
+cEFF_EMI *cEFF_SYSTEM::emi_set_tnd(u32 no, f32 *pos, f32 *ang, MTX *mat, f32 *pos2, MTX *mat2, cObj *obj, u16 coreFlg, EFF_KIND kind, u16 flag, u8 group)
+{
+    if (flag & EMI_SET_20)
+        coreFlg |= EFF_CORE_40;
+    if ((flag & EMI_SET_CTRL) == 0) {
+        if (!emiTbl[no].use)
+            return NULL;
+    }
+    if (coreFlg & (EFF_CORE_ID | EFF_CORE_40 | EFF_CORE_10 | EFF_CORE_PRIORITY))
+        coreFlg |= EFF_CORE_PRIORITY;
+    if (kind == EFF_KIND_99)
+        coreFlg |= EFF_CORE_PRIORITY;
+
+    cEFF_EMI *p = getEmiWork();
+    if (!p) {
+        if (!(coreFlg & EFF_CORE_PRIORITY))
+            return NULL;
+        emi_pri_kill();
+        p = getEmiWork();
+        if (!p)
+            return NULL;
+    }
+
+    addEmiWork(this, p, group, flag & EMI_SET_CTRL);
+    cEFF_EMI *prev = p->prev;
+    cEFF_EMI *next = p->next;
+    p->eff_def_init();
+    p->prev = prev;
+    p->next = next;
+    flag |= EMI_SET_TND;
+    p->emiSet(no, pos, ang, mat, obj, coreFlg, kind, flag, group, pos2, mat2);
+    return p;
+}
 
 cEFF_EMI *cEFF_SYSTEM::emi_set_cockpit(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u32 priority, u16 coreFlg, EFF_KIND kind, u16 flag, u8 group)
 {
@@ -489,7 +814,45 @@ cEFF_EMI *cEFF_SYSTEM::emi_set_cockpit(u32 no, f32 *pos, f32 *ang, MTX *mat, cOb
     return p;
 }
 
-INCLUDE_ASM(srp_move__11cEFF_SYSTEM);
+void cEFF_SYSTEM::srp_move()
+{
+    for (u32 i = 0; i < GROUP_MAX; i++) {
+        if (!Flg_ck(Sys.stopFlag, i + STOP_EFF00)) {
+            cEFF_SRP *p = srpList[i].getFirst();
+
+            while (p) {
+                p->dieCk();
+                if (!p->move()) {
+                    switch (p->getTagKind()) {
+                    case cEFF_SRP::TAG_SRP: {
+                        EFF_SRP_TAG *tag = p->getSrpTag();
+
+                        srpTagFree.add(tag);
+                        p->clearTag();
+                        break;
+                    }
+                    case cEFF_SRP::TAG_TND: {
+                        EFF_TND_TAG *tag = p->getTndTag();
+
+                        tndTagFree.add(tag);
+                        p->clearTag();
+                        break;
+                    }
+                    default:
+                        p->clearTag();
+                        break;
+                    }
+                    p = delSrpWorkSub(p, i);
+                } else {
+                    p = p->next;
+                }
+            }
+        } else {
+            for (cEFF_SRP *p = srpList[i].getFirst(); p; p = p->next)
+                copyMtx(*p->getMyMat(), *p->getMyMatOld());
+        }
+    }
+}
 
 cEFF_SRP *cEFF_SYSTEM::srp_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u16 group, f32 *pos2, MTX *mat2)
 {

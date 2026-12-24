@@ -66,6 +66,10 @@ public:
     void srpli00_end20(cEFF_SRP *);
     void srpli_move_00_trace(cEFF_SRP *);
     virtual ~cEFF_SRP() {}
+    u8 getTagKind() { return tagKind; }
+    EFF_SRP_TAG *getSrpTag() { return srpTag; }
+    EFF_TND_TAG *getTndTag() { return tndTag; }
+    void clearTag() { srpTag = NULL; }
 
     void *field_0x160;     /* 0x160 */
     u8 field_0x164;        /* 0x164 */

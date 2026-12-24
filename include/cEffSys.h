@@ -146,16 +146,18 @@ struct ANM_TBL
 };
 
 /* A file with such textures. */
+struct ANM_FILE_ENTRY
+{
+    u16 ofsLow;
+    u16 ofsHigh;
+    u16 no; /* place in cEFF_SYSTEM::anmTbl */
+};
+
 struct ANM_FILE
 {
     u16 num;
     u16 field_0x02;
-    struct
-    {
-        u16 ofsLow;
-        u16 ofsHigh;
-        u16 no; /* place in cEFF_SYSTEM::anmTbl */
-    } data[1]; /* num of them */
+    ANM_FILE_ENTRY entry[1]; /* num of them */
 };
 
 /* A model that effects use. */
