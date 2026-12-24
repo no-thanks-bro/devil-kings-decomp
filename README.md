@@ -12,7 +12,7 @@ C and C++ source that compiles to a byte-identical copy of the original code. Wo
 </picture>
 
 <!-- progress:begin -->
-**88.21%** of the game's code is matching C: 5,140 of 5,507 functions, 1,575,760 of 1,786,288 bytes.
+**88.26%** of the game's code is matching C: 5,141 of 5,507 functions, 1,576,572 of 1,786,288 bytes.
 
 Not part of this number: 32 functions (2,884 bytes) that are written in assembly in the original game too, for the vector unit of the PS2, not in C++. 32 of them (2,884 bytes) are done.
 <!-- progress:end -->
@@ -41,7 +41,7 @@ Small helpers. The functions that use them are C++ in everything else and count 
 | helper | what it does | used in |
 | --- | --- | --- |
 | `setUnitVector` (`include/vu0.h`) | writes the vector 0, 0, 0, 1, a constant of the vector unit | `cEFF_COM::eff_common_member_set`, `cEFF_EMI::eff_common_member_set`, `cEFF_EMI::emiSet`, `cEFF_ESP::init_spd` |
-| `addScalarXYZ` (`include/vu0.h`) | adds one number to x, y and z in the vector unit | `cEFF_ESP::calc_pos` |
+| `addScalarXYZ` (`include/vu0.h`) | adds one number to x, y and z in the vector unit | `cEFF_ESP::calc_pos`, `cEFF_EFM::calc_pos` |
 | `ExitHandler` (`include/eectrl.h`) | allows interrupts again at the end of an interrupt handler | `Main_Get_Vsync`, `Main_Get_Hsync` |
 | `changeStack` (`include/eectrl.h`) | keeps the stack pointer and moves the stack to other memory | `SetSpadStack` |
 | `restoreStack` (`include/eectrl.h`) | sets the stack pointer back | `ResetSpadStack` |
