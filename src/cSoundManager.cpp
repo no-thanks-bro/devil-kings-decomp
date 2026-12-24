@@ -1,18 +1,47 @@
 #include "cSoundManager.h"
-#include "include_asm.h"
+#include "cADX.h"
+#include "cSndSE.h"
 
-INCLUDE_ASM(__13cSoundManager);
+cSoundManager SoundManager;
 
-INCLUDE_ASM(_$_13cSoundManager);
+cSoundManager::cSoundManager()
+{
+}
 
-INCLUDE_ASM(init__13cSoundManager);
+cSoundManager::~cSoundManager()
+{
+}
 
-INCLUDE_ASM(setOutputType__13cSoundManagerQ213cSoundManager11OUTPUT_TYPE);
+void cSoundManager::init()
+{
+    setOutputType(OUTPUT_STEREO);
+}
 
-INCLUDE_ASM(getOutputType__13cSoundManager);
+void cSoundManager::setOutputType(OUTPUT_TYPE type)
+{
+    outputType = type;
+    switch (type) {
+    case OUTPUT_MONO:
+        SndSE.setSoundMode(CSE_SD_MONO);
+        Adx.setADXOutputMono(1);
+        break;
+    case OUTPUT_STEREO:
+        SndSE.setSoundMode(CSE_SD_STEREO);
+        Adx.setADXOutputMono(0);
+        break;
+    case OUTPUT_DPL2:
+        SndSE.setSoundMode(CSE_SD_SURROUND);
+        Adx.setADXOutputMono(0);
+        break;
+    }
+    for (u32 i = 0; i < cADX::CHANNEL_NUM; i++) {
+        if (Adx.isAlive((cADX::ADXT_CHANNEL)i))
+            Adx.stream[i].defaultVolumeRate = Adx.getStreamFileDefaultVolumeRate(Adx.stream[i].fileNo, 0);
+    }
+    Adx.updateVolumeStream();
+}
 
-INCLUDE_ASM(__static_initialization_and_destruction_0$cSoundManager);
-
-INCLUDE_ASM(_GLOBAL_$I$D__muhon_prog_cSoundManager.cpp2rbaaa);
-
-INCLUDE_ASM(_GLOBAL_$D$D__muhon_prog_cSoundManager.cppUJcaaa);
+int cSoundManager::getOutputType()
+{
+    return outputType;
+}
