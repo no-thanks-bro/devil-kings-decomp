@@ -1,6 +1,6 @@
-# Files of config/checksums.sha1 that the build does not produce yet (shell patterns).
-# tools/check_files.py names them at every check. A file that is rebuilt must leave this list,
-# and a listed file is never counted as correct.
+# Modules that the build produces with one relocation in another place of the order; all else is equal.
+# tools/check_files.py proves exactly that at every check and names them. A module that becomes identical must
+# leave this list, and a listed one is never counted as identical.
 modules/cEPl15.rel
 modules/cPl15.rel
 modules/r00a.rel

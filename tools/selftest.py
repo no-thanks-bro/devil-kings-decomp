@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -559,6 +560,102 @@ def build():
     sh("ninja")
     e, o = sh("python3", "tools/check_files.py")
     check("build: a missing output is made again", e == 0, o)
+    one_moved_entry(root, sh)
+
+
+def one_moved_entry(root, sh):
+    """check_files.py with a module of config/not_rebuilt.txt: one relocation stands in another place. Nothing more may differ."""
+    with open(os.path.join(root, "config/not_rebuilt.txt")) as f:
+        listed = [x.strip() for x in f if x.startswith("modules/")]
+    if not listed:
+        return
+    for name in listed:
+        one_moved_entry_of(root, sh, name, len(listed))
+
+
+def one_moved_entry_of(root, sh, name, number):
+    import image
+    import mkrel
+    path = os.path.join(root, "build/out", name)
+    with open(path, "rb") as f:
+        good = f.read()
+    e, o = sh("python3", "tools/check_files.py")
+    check("check_files.py: %s is named and not counted" % name, e == 0 and re.search(
+        r"files: (\d+) of (\d+) identical, %d with one relocation entry in another place \(.*%s" % (number, re.escape(name)), o), o)
+    w = struct.unpack_from("<15I", good)
+    end, = struct.unpack_from("<I", good, w[3])
+    kind = {v: k for k, v in mkrel.STEP_TYPE.items()}
+    own = [(a, kind[t], 0) for a, t in image.decode_local(good, w[13])[0]]
+    with open(os.path.join(root, "disc", name), "rb") as f:
+        game = [(a, kind[t], 0) for a, t in image.decode_local(f.read(), w[13])[0]]
+
+    def flip(at):
+        d = bytearray(good)
+        d[at] ^= 1
+        return bytes(d)
+
+    def with_own(rel, d=good):
+        d = bytearray(d[:w[13]] + mkrel.steps(rel))
+        struct.pack_into("<I", d, 44, len(d))
+        return bytes(d)
+
+    def without_symbol():                       # the last symbol is not in the table; everything behind it moves up
+        d = bytearray(good[:w[13] - 12] + good[w[13]:])
+        for i, v in ((4, w[4] - 1), (8, w[8] - 12), (11, len(d)), (13, w[13] - 12), (14, w[14] - 12)):
+            struct.pack_into("<I", d, 4 * i, v)
+        return bytes(d)
+    far = next(i for i in range(len(own) - 9) if own[i:i + 9] == game[i:i + 9])       # a place that is right
+    second = own[:far] + own[far + 1:far + 9] + [own[far]] + own[far + 9:]
+    imports = [good[a:a + 12] for a in range(w[1], w[3], 12)]
+    with open(os.path.join(root, "disc", name), "rb") as f:
+        d = f.read()
+    game_imports = [d[a:a + 12] for a in range(w[1], w[3], 12)]
+    k = next(i for i in range(len(imports) - 9) if imports[i:i + 9] == game_imports[i:i + 9])
+
+    def with_imports(x, d=good):
+        return d[:w[1]] + b"".join(x) + d[w[3]:]
+    text = next(r[0] for r in own if r[1] == mkrel.LO16) + 4
+    for what, d, why in (
+            ("a changed byte of code", flip(text), "the image differs"),
+            ("a changed byte of a variable", flip(end - 1), "the image differs"),
+            ("a changed name", flip(end + 1), "the names differ"),
+            ("a changed relocation of an imported symbol", flip(w[1]), "not the same ones"),
+            ("a changed symbol", flip(w[3] + 16), "the symbols differ"),
+            ("a missing symbol", without_symbol(), "the header differs"),
+            ("a changed word of the header", flip(24), "the header differs"),
+            ("a second moved entry", with_own(second), "more than one relocation"),
+            ("a second moved entry among the imported ones", with_imports(imports[:k] + imports[k + 1:k + 9] + [imports[k]] + imports[k + 9:]), "more than one relocation"),
+            ("a missing relocation", with_own(own[:far] + own[far + 1:]), "not the same ones"),
+            ("a relocation of another type", with_own(own[:far] + [(own[far][0], mkrel.R32 if own[far][1] != mkrel.R32 else mkrel.R26, 0)] + own[far + 1:]),
+             "not the same ones"),
+            ("a wrong size in the header", flip(44), "the size in the header"),
+            ("a byte behind the end", with_own(own) + b"\0", "the size in the header"),
+            ("the game's own order", with_own(game, with_imports(game_imports)), "is identical now, take it out")):
+        with open(path, "wb") as f:
+            f.write(d)
+        e, o = sh("python3", "tools/check_files.py")
+        line = next((x for x in o.split("\n") if name in x and not x.startswith(("files:", " "))), "")
+        check("check_files.py: %s with %s" % (name, what), e == 1 and why in line, o)
+    os.remove(path)
+    e, o = sh("python3", "tools/check_files.py")
+    check("check_files.py: %s is missing" % name, e == 1 and "MISSING " + name in o, o)
+    with open(path, "wb") as f:
+        f.write(good)
+    os.utime(path)
+    e, o = sh("python3", "tools/check_files.py")
+    check("check_files.py: %s as before" % name, e == 0, o)
+    # a module of the list that cannot be linked: the whole build fails
+    script = os.path.join(root, "build/modules", os.path.basename(name)[:-4] + ".ld")
+    with open(script) as f:
+        text = f.read()
+    with open(script, "w") as f:
+        f.write(text + "}\n")
+    e, o = sh("ninja")
+    check("build: %s cannot be linked" % name, e != 0, o)
+    with open(script, "w") as f:
+        f.write(text)
+    e, o = sh("ninja")
+    check("build: %s can be linked again" % name, e == 0, o)
 
 
 class Functions:

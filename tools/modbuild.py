@@ -79,12 +79,6 @@ def tables(_memo={}):
     return _memo
 
 
-def not_rebuilt():
-    """The modules in config/not_rebuilt.txt: their files are still wrong, so the build does not deliver them."""
-    with open(os.path.join(ROOT, 'config', 'not_rebuilt.txt'), encoding='utf-8') as f:
-        return {x.strip()[8:-4] for x in f if x.startswith('modules/')}
-
-
 def places(rows, end):
     out = [(r['unit'], {}) for r in rows]
     for s in reversed(SECTIONS):
@@ -198,9 +192,6 @@ def ninja(write, manifest):
                      m, ' '.join(['asm/modules/%s/names.ld' % m] + scripts), m, m))
         n.append('build build/modules/%s.rel: mkrel build/modules/%s.elf asm/modules/%s/symbols.txt build/modules/%s.units | '
                  'tools/mkrel.py tools/image.py' % (m, m, m, m))
-        if m in not_rebuilt():                  # built and linked like the others, but not delivered
-            n.append('default build/modules/%s.rel' % m)
-            continue
         n.append('build build/out/modules/%s.rel: install build/modules/%s.rel' % (m, m))
         n.append('default build/out/modules/%s.rel' % m)
     for how, (i, m) in at.items():

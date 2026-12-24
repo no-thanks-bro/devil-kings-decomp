@@ -45,4 +45,3 @@
   (`vector<cIdObject *>`; include `cIdDrawManager.h`). Seen in `InitContainer()` (main.cpp), not written yet: the same in `cScroll.h` (`g_rScr`, 0x3874: clear, then `reserve(0x1324)` of `cObjScroll *`).
 - The modules in `config/not_rebuilt.txt` are built and linked by every check, so a missing inline function (`r00a` lacked `cCockpit.h`) fails it.
 - `room_TimeEffect` of `r007` is the code of `r009` (`gameFrame` at 0x294): `time = 230; time += gameFrame;` matches there; copy it, its parked draft is stuck on just this.
-- A module in `config/not_rebuilt.txt` is not linked by the check: `r00a` lacked the header with its last inline function (`cCockpit.h`) and nobody saw it. Try `ninja build/modules/<module>.rel` in `build/tree`.

@@ -6,7 +6,7 @@
 #                              nothing comes from the store of finished results (tools/store.py)
 #
 # Prints "progress: ..." (from the build), "store: ..." (how many results were taken from it) and, last, "VERIFY PASS - files: <n> of 81 identical, ..."
-# (which says what is not rebuilt yet) or "VERIFY FAIL - <why>".
+# (which names the files of config/not_rebuilt.txt) or "VERIFY FAIL - <why>".
 # The whole check runs in build/tree/, a copy of this checkout made at the start (tools/tree.py: every file
 # compared by content), so an edit during the check does not mix two states. tools/land.sh checks its snapshot of the
 # lane in the same way, in a checkout of its own (build/land/).
@@ -48,8 +48,9 @@ lap configure
 ninja -j 8 -k 20 >build/ninja.log 2>&1 || { grep -v '^\[' build/ninja.log | tail -60; fail "the build"; }
 tail -1 build/ninja.log
 lap build
-# build/out/ mirrors disc/: every file listed in config/checksums.sha1 is hashed; the ones that cannot be
-# rebuilt yet are in config/not_rebuilt.txt and are named on the last line, never passed over silently.
+# build/out/ mirrors disc/: every file listed in config/checksums.sha1 is built and hashed. The ones of
+# config/not_rebuilt.txt are compared part by part; only the place of one relocation entry may differ. They are not
+# counted as identical and are named on the last line.
 files="$(python3 tools/check_files.py)" || { echo "$files"; fail "a rebuilt file differs from the game's or is missing"; }
 files="$(echo "$files" | tail -1)"
 lap hashes
