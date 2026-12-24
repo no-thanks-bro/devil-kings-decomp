@@ -45,6 +45,9 @@ enum eEmId
     EM_ID_WEP_PL09_07 = 0x2F2,      /* cPlWep0907 */
     EM_ID_WEP_PL10 = 0x2F5,
     EM_ID_WEP_PL11 = 0x300,
+    EM_ID_WEP_PL11_ARMOR = 0x307, /* the five pieces of armour */
+    EM_ID_WEP_PL11_RYUHA1 = 0x308,
+    EM_ID_WEP_PL11_SP = 0x309,
     EM_ID_WEP_PL12 = 0x30B,
     EM_ID_WEP_PL13 = 0x316,
     EM_ID_WEP_PL14 = 0x321,
@@ -125,6 +128,9 @@ enum eEmId
     EM_ID_WEP064,
     EM_ID_WEP065,
     EM_ID_TAMA_TOP = 0x3BA,    /* what is shot and thrown, and the like: cTobiBase::Init() says how it flies */
+    EM_ID_TAMA_PL11 = 0x3C0,
+    EM_ID_TAMA_PL11_RYUHA2 = 0x3C1,
+    EM_ID_TAMA_PL11_SP = 0x3CF,
     EM_ID_EVENT_ARROW = 0x3BA, /* the arrow over the place where the event is */
     EM_ID_TAMA_YUMI = 0x3BA,
     EM_ID_TAMA_TEPPOU,

@@ -70,8 +70,11 @@ public:
     u8 hide;                                 /* 0x64D */
     u8 hitNum;                               /* 0x64E */
     u8 field_0x64f[0x1];                     /* 0x64F */
-    s16 ownMotion;                           /* 0x650: it moves by itself (a chain, a cloth), not with the player.
-                                                cPl04: its bullets go for friends too */
+    union {
+        s16 ownMotion; /* 0x650: it moves by itself (a chain, a cloth), not with the player.
+                          cPl04: its bullets go for friends too */
+        s16 effWait;   /* cPlWep1107: frames until its effect comes again */
+    };
     s16 ownMotionTime;                       /* 0x652: for how many frames */
     s16 eventEffOn;                          /* 0x654: the weapon has its effect in a scene (cPlWep0100) */
     s16 seReq;                               /* 0x656: GUESS: the player makes its sound */

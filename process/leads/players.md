@@ -179,3 +179,10 @@ Forms that other players can use:
 - Its armour: five cPlWep1005 in `plWep[2..6]`, `armorNum` (0xC56), `PLFLG_200`. An index `u16 no = GameRnd() % 3 * 2;` gives `sll 1; addiu 1; sll 2`, with `u32` ours folds it.
 - `rno1++` in `case 2` for a `sb` of the 3 that the `switch` has just loaded. The speed of a motion in `sub_move`: `setMotionSpeed(this, x)` of `cEmBase.h`.
 - Next: cPl13 (P10), nothing begun.
+
+## cPl11 (all but `r1_Attack_ryuha0`, with cPlWep1100, 1107, cEPl11 and the data)
+
+- `process/parked/cPl11/r1_Attack_ryuha0.cpp` (98.3%) is the text of `r1_l2Attack`, which matches; its head says what is stuck. With it both modules are identical.
+- Its styles 1, 2, 4, 5 and the super combo begin with `int step = 1; rno2 = step; attackStep = step; plPadInputClear(); set_wepAtkAdj(..)`. Two ways to the same `rno2++`: `if (--timer > 0) { if (timer2 == 0) rno2++; else timer2 = 0; } else rno2++;`.
+- `VEC v = {0.0f, 15.0f, x, 1.0f}` with a variable in it goes through a copy (`lq`, `sq`); without the copy in the game: four assignments. `f32 frame` between `get_PlId()` and its test stands in the slot of the branch: `int id = get_PlId(); f32 frame = ..; if (id == ..)`.
+- `PLFLG_200` and `armorNum` of cPl: the next blows do nothing; cPl10 and cPl11 set them in style 4. The style cannot be used again while some are left (`plRyuhaOkCk`).

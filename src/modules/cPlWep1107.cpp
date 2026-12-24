@@ -1,0 +1,146 @@
+#include "cObj.h"
+#include "cPlWep1107.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEffSys.h"
+#include "cEmCtrl.h"
+#include "cPl11.h"
+#include "caplib.h"
+#include "global.h"
+
+/* cPlWep1107::rno1 */
+enum
+{
+    RNO1_OFF,
+    RNO1_START,
+    RNO1_STARTING,
+    RNO1_LOOP,
+    RNO1_LOOPING
+};
+
+enum
+{
+    MOT_START = 5, /* one for each piece, and so for the loop from 0 on */
+    EFF_ARMOR = 0x282,
+    EFF_ARMOR_BREAK = 0x283
+};
+
+cPlWep1107::cPlWep1107()
+{
+}
+
+cPlWep1107::~cPlWep1107()
+{
+}
+
+void cPlWep1107::Initialize()
+{
+    commonInitialize();
+    cParts::scale[0] = 1.0f;
+    cParts::scale[1] = 1.0f;
+    cParts::scale[2] = 1.0f;
+    attackNum = 0;
+    zanzouEffCallPartsNum = 1;
+    zanzouEff[0][0].partsNo = 0;
+    zanzouEff[0][0].effNo = 0xC5;
+    zanzouEff[1][0].partsNo = 0;
+    zanzouEff[1][0].effNo = 0xC5;
+    wepAtkSeNo[0][0] = 33;
+    wepAtkSeNo[0][1] = 33;
+    wepAtkSeNo[0][2] = 33;
+    wepAtkSeNo[0][3] = 34;
+    wepAtkSeNo[0][4] = 34;
+    wepAtkSeNo[0][5] = 34;
+    wepAtkSeNo[0][6] = 34;
+    wepAtkSeNo[0][7] = 34;
+    hitNum = 9;
+}
+
+void cPlWep1107::Release()
+{
+    commonRelease();
+}
+
+void cPlWep1107::r0_init()
+{
+    rno0 = 1;
+}
+
+void cPlWep1107::r0_move()
+{
+    if (parentPl->rno1 == PL_RNO1_EVENT) {
+        Hide();
+        return;
+    }
+    switch (rno1) {
+    case RNO1_OFF:
+        Hide();
+        if ((parentPl->plFlag & PLFLG_200) && hide < parentPl->armorNum)
+            rno1++;
+        break;
+    case RNO1_START:
+        rno1++;
+        motion.setMotion(motionPtr, MOT_START + hide, NULL, 0, sequencePtr, MOT_START + hide, 0.0f, 0.0f,
+                         _Motion::FLAG_ROOT_MOVE);
+        effWait = 0;
+    case RNO1_STARTING:
+        Show();
+        if (armor_end_ck() == 1)
+            return;
+        if (motion.moveMotion() == _Motion::STATE_END)
+            rno1++;
+        eff_call_ck();
+        break;
+    case RNO1_LOOP:
+        rno1++;
+        motion.setMotion(motionPtr, hide, NULL, 0, sequencePtr, hide, 0.0f, 10.0f,
+                         _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
+    case RNO1_LOOPING:
+        Show();
+        if (armor_end_ck() == 1)
+            return;
+        motion.moveMotion();
+        eff_call_ck();
+        break;
+    }
+    copyVec(pos, parentPl->getWMat2()[3]);
+}
+
+void cPlWep1107::attackPosScale(u32 no, VEC &attackPos, ATK_CK_WORK &work)
+{
+    if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_JUMP_L) {
+        switch (no) {
+        case 0:
+            attackPos[2] = 17.0f;
+            work.range = 4.0f;
+            break;
+        case 1:
+            attackPos[2] = 27.0f;
+            work.range = 2.0f;
+            break;
+        }
+    }
+}
+
+int cPlWep1107::armor_end_ck()
+{
+    if (!(parentPl->plFlag & PLFLG_200) || (parentPl->emflg & EMFLG_DIE_EVENT) ||
+        hide >= parentPl->armorNum) {
+        rno1 = 0;
+        Hide();
+        if (parentPl->nowDamage)
+            effect_sys.emi_set(EFF_ARMOR_BREAK, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        return 1;
+    }
+    return 0;
+}
+
+void cPlWep1107::eff_call_ck()
+{
+    effWait %= 3;
+    if (effWait == 0)
+        effect_sys.emi_set(EFF_ARMOR, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                           cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+    effWait++;
+}

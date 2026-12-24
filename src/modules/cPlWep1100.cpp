@@ -1,0 +1,177 @@
+#include "cObj.h"
+#include "cPlWep1100.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEffSys.h"
+#include "cEmCtrl.h"
+#include "cPl11.h"
+#include "caplib.h"
+#include "global.h"
+
+/* cPlWep1100::hide: which one of its weapons */
+enum
+{
+    WEP_HAND,
+    WEP_RYUHA1, /* only seen in style 1 */
+    WEP_SP      /* only seen in the super combo */
+};
+
+enum
+{
+    MOT_RYUHA1 = 140,       /* of the player */
+    EFF_WEP_SP = 0x24A,
+    SEQ_WEP_HIDE = 0x40000000
+};
+
+cPlWep1100::cPlWep1100()
+{
+}
+
+cPlWep1100::~cPlWep1100()
+{
+}
+
+void cPlWep1100::Initialize()
+{
+    int partsNo[2] = {8, 13};
+
+    commonInitialize();
+    cParts::scale[0] = 1.0f;
+    cParts::scale[1] = 1.0f;
+    cParts::scale[2] = 1.0f;
+    if (hide == WEP_HAND)
+        attachParent(parentPl, partsNo[wepNo]);
+    else if (hide == WEP_RYUHA1)
+        attachParent(parentPl, parentPl->get_jntNo(cPl::CPL_JNT_TBL_HAND_R));
+    switch (hide) {
+    case WEP_HAND:
+    case WEP_RYUHA1:
+        attackNum = 2;
+        keep_AttackTbl(2);
+        attackPosScaleType = 0;
+        setAttackTbl(this, 0, 0, 4.0f, 0.0f, -3.0f, 3.0f);
+        setAttackTbl(this, 1, 0, 4.0f, 0.0f, -3.0f, -3.0f);
+        break;
+    case WEP_SP:
+        attackNum = 1;
+        keep_AttackTbl(1);
+        attackPosScaleType = 0;
+        setAttackTbl(this, 0, 1, 10.0f, 0.0f, 0.0f, 0.0f);
+        break;
+    }
+    zanzouEffCallPartsNum = 1;
+    zanzouEff[0][0].partsNo = 0;
+    zanzouEff[0][0].effNo = 0xC5;
+    zanzouEff[1][0].partsNo = 0;
+    zanzouEff[1][0].effNo = 0xC5;
+    wepAtkSeNo[0][0] = 33;
+    wepAtkSeNo[0][1] = 33;
+    wepAtkSeNo[0][2] = 33;
+    wepAtkSeNo[0][3] = 34;
+    wepAtkSeNo[0][4] = 34;
+    wepAtkSeNo[0][5] = 34;
+    wepAtkSeNo[0][6] = 34;
+    wepAtkSeNo[0][7] = 34;
+    hitNum = 2;
+}
+
+void cPlWep1100::Release()
+{
+    commonRelease();
+}
+
+void cPlWep1100::r0_init()
+{
+    rno0 = 1;
+}
+
+void cPlWep1100::r0_move()
+{
+    switch (hide) {
+    case WEP_HAND:
+        Show();
+        if (parentPl->get_nowAttackType() == cPl::CPL_ATK_TYPE_SP ||
+            parentPl->get_nowAttackType() == cPl::CPL_ATK_TYPE_RYUHA1)
+            Hide();
+        r0_move0();
+        break;
+    case WEP_RYUHA1:
+        Hide();
+        if (parentPl->motion.motion[MOTION_HALF_0].motionNo == MOT_RYUHA1)
+            Show();
+        r0_move0();
+        break;
+    case WEP_SP:
+        r0_move1();
+        break;
+    }
+}
+
+void cPlWep1100::r0_move0()
+{
+    if (wepFlag & WEP_FLAG_RESET_MOVE)
+        rno1 = 0;
+    switch (rno1) {
+    case 0:
+        motion.setMotion(motionPtr, parentPl->motion.motion[MOTION_HALF_0].motionNo, NULL, 0, sequencePtr,
+                         parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f,
+                         parentPl->motion.motion[MOTION_HALF_0].flag);
+        rno1 = 1;
+    case 1:
+        motion.moveMotion();
+        if (hide == WEP_HAND) {
+            if (seqCallfreeChk(parentPl->motion.motion[MOTION_HALF_0].seqFlag, SEQ_WEP_HIDE))
+                Hide();
+        }
+        break;
+    }
+}
+
+void cPlWep1100::r0_move1()
+{
+    switch (rno1) {
+    case 0:
+        Hide();
+        if (parentPl->get_nowAttackType() != cPl::CPL_ATK_TYPE_SP)
+            break;
+        rno1++;
+    case 1:
+        rno1++;
+        Show();
+        motion.setMotion(motionPtr, parentPl->motion.motion[MOTION_HALF_0].motionNo, NULL, 0, sequencePtr,
+                         parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f,
+                         parentPl->motion.motion[MOTION_HALF_0].flag);
+        effect_sys.emi_set(EFF_WEP_SP, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                           cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+    case 2: {
+        if (parentPl->get_nowAttackType() != cPl::CPL_ATK_TYPE_SP) {
+            rno1 = 0;
+            break;
+        }
+        motion.moveMotion();
+        f32 frame = motion.motion[MOTION_HALF_0].frame;
+        if ((frame >= 0.0f && frame <= 61.0f) || frame >= 259.0f)
+            wepFlag |= WEP_FLAG_ATTACK;
+        break;
+    }
+    }
+    copyVec(pos, parentPl->pos);
+    copyVec(ang, parentPl->ang);
+    copyVec(cParts::scale, parentPl->cParts::scale);
+}
+
+void cPlWep1100::attackPosScale(u32 no, VEC &attackPos, ATK_CK_WORK &work)
+{
+    if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_JUMP_L) {
+        switch (no) {
+        case 0:
+            attackPos[2] = 17.0f;
+            work.range = 4.0f;
+            break;
+        case 1:
+            attackPos[2] = 27.0f;
+            work.range = 2.0f;
+            break;
+        }
+    }
+}

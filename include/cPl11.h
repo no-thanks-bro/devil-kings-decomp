@@ -37,8 +37,8 @@ public:
     virtual void parts_rot_proc();
     virtual int plRyuhaOkCk(u8);
 
-    f32 field_0x16f0;     /* 0x16F0 */
-    u16 field_0x16f4;     /* 0x16F4 */
+    f32 partsAng;         /* 0x16F0: how far its two wheels have turned */
+    s16 mechaTimer;       /* 0x16F4: frames until the next spark while it breaks down */
     u8 field_0x16f6[0xA]; /* 0x16F6 */
     /* size 0x1700 */
 };
