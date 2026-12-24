@@ -89,10 +89,10 @@ public:
     }
     void detachParent() { field_0x214 &= ~0x1; }
     inline cEnemy *get_pParentObj(cObj *); /* inline, not written yet */
-    void setMotionPtr(void *a) { motionPtr = (int)a; }
-    void setSequencePtr(void *a) { sequencePtr = (int)a; }
-    int getMotionPtr() { return motionPtr; }
-    int getSequencePtr() { return sequencePtr; }
+    void setMotionPtr(void *a) { motionPtr = a; }
+    void setSequencePtr(void *a) { sequencePtr = a; }
+    void *getMotionPtr() { return motionPtr; }
+    void *getSequencePtr() { return sequencePtr; }
     virtual void CameraHitAlphaReset() {}
     virtual void CameraHitAlphaFadeOut() { field_0x260 = 2; }
     virtual void CameraHitAlphaFadeIn() { field_0x260 = 3; }
@@ -139,8 +139,8 @@ public:
     cObj *field_0x268;          /* 0x268 */
     u8 field_0x26c;             /* 0x26C */
     u8 field_0x26d[0x3];        /* 0x26D */
-    int motionPtr;              /* 0x270 */
-    int sequencePtr;            /* 0x274 */
+    void *motionPtr;            /* 0x270 */
+    void *sequencePtr;          /* 0x274 */
     int objId;                  /* 0x278 */
     PARTS_TAGS *field_0x27c[3]; /* 0x27C */
     int hit;                    /* 0x288 */

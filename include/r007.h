@@ -1,0 +1,221 @@
+#ifndef R007_H
+#define R007_H
+
+#include "RoomBase.h"
+#include "cScrSetMdl.h"
+
+class cR007_EV0704 : public cREvt
+{
+public:
+    cR007_EV0704() {}
+    virtual void Event_Init();
+    virtual void Event_End();
+};
+
+class cR007_EV0710 : public cREvt
+{
+public:
+    cR007_EV0710() {}
+    virtual void Event_End();
+};
+
+class cR007_ATAT_SET : public cREvt
+{
+public:
+    cR007_ATAT_SET() {}
+    virtual void Event_Init();
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+class cR007_ATAT_DIE : public cREvt
+{
+public:
+    cR007_ATAT_DIE() {}
+    virtual void Event_End();
+};
+
+class cR007_BOSS_SET : public cREvt
+{
+public:
+    cR007_BOSS_SET() {}
+    virtual void Event_Init();
+    virtual void Event_End();
+};
+
+class cR007_BOSS_DIE : public cREvt
+{
+public:
+    cR007_BOSS_DIE() {}
+    virtual void Event_End();
+};
+
+/* The room with the battery: six guns that shell the way of the player. */
+class r007 : public RoomBase
+{
+public:
+    /* One gun of the battery. */
+    struct BATTERY_MDL
+    {
+        u8 state;            /* 0x00: BATTERY_MDL_STATE */
+        u8 fire;             /* 0x01: smoke and noise are still to come */
+        u16 field_0x02;      /* 0x02: only set to 0 */
+        int wait;            /* 0x04: frames until the next shot */
+        cScrSetMdlWait *mdl; /* 0x08 */
+    };
+    enum BATTERY_MDL_STATE
+    {
+        BATTERY_MDL_WAIT = 0,
+        BATTERY_MDL_FIRE = 1
+    };
+    /* All guns together (batteryState). */
+    enum BATTERY_STATE
+    {
+        BATTERY_OFF = 0,
+        BATTERY_ON = 1,
+        BATTERY_STOP = 2 /* each gun ends its shot, no new one */
+    };
+    /* A volley of shells; the last one of a list has no wait. */
+    struct FIRE_TBL
+    {
+        u8 num;   /* 0x00 */
+        u16 wait; /* 0x02: frames until the next volley */
+    };
+    /* The shells that come down. */
+    struct FIRE_CTRL_W
+    {
+        u8 step;       /* 0x00: FIRE_STEP */
+        u8 fireStep;   /* 0x01: FIRE_VOLLEY */
+        u8 missNum;    /* 0x02: how many lists went by without an aimed shell */
+        u8 side;       /* 0x03: PL_SIDE */
+        s16 wait;      /* 0x04 */
+        u16 field_0x06; /* 0x06: only set to 0 */
+        VEC pos;       /* 0x10: where the shell comes down */
+        FIRE_TBL *tbl; /* 0x20 */
+        u8 num;        /* 0x24: shells left in this volley */
+        int hit;       /* 0x28: an aimed shell came down */
+        int aim;       /* 0x2C: the next shell is aimed at the player */
+    };
+    enum FIRE_STEP
+    {
+        FIRE_WAIT = 0,
+        FIRE_ACT = 1,
+        FIRE_END = 2
+    };
+    enum FIRE_VOLLEY
+    {
+        FIRE_VOLLEY_INIT = 0,
+        FIRE_VOLLEY_AIM = 1,
+        FIRE_VOLLEY_WAIT = 2,
+        FIRE_VOLLEY_SHOT = 3
+    };
+    /* Where the player is, seen from the field that is shelled (check_player_side). */
+    enum PL_SIDE
+    {
+        PL_SIDE_IN = 0,
+        PL_SIDE_FRONT = 1,
+        PL_SIDE_BACK = 2
+    };
+    enum
+    {
+        BATTERY_NUM = 6,
+        FIRE_CTRL_NUM = 2,
+        EM_INFO_NUM = 19,
+        EM_INFO_LAST = 18
+    };
+    /* States of the battle in SYSTEM_WORK::roomFlag, behind the numbers of the events. */
+    enum FLAG
+    {
+        FLAG_BATTERY = 6,          /* the battery has begun to fire */
+        FLAG_BATTERY_END = 7,
+        FLAG_START_MSG_END = 9,    /* the messages at the start are over */
+        FLAG_LAST_DEAD_MSG = 28,   /* the message about the last one of emuid_tbl was shown */
+        FLAG_DEAD_A = 37,          /* 37 to 41: a leader is beaten, friends may come */
+        FLAG_DEAD_B = 38,
+        FLAG_DEAD_C = 39,
+        FLAG_DEAD_D = 40,
+        FLAG_DEAD_E = 41,
+        FLAG_RESCUE_A_WAIT = 42,   /* the friends come after their message */
+        FLAG_RESCUE_B_WAIT = 43,
+        FLAG_RESCUE_C_WAIT = 44,
+        FLAG_RESCUE_D_WAIT = 45,
+        FLAG_RESCUE_E_WAIT = 46,
+        FLAG_RESCUE_A = 47,
+        FLAG_RESCUE_B = 48,
+        FLAG_RESCUE_C = 49,
+        FLAG_RESCUE_D = 50,
+        FLAG_RESCUE_E = 51,
+        FLAG_BOSS_NAVI = 52,       /* the map shows where the lord is */
+        FLAG_ATAT_NAVI = 53,
+        FLAG_GATE_MSG = 54,        /* the message in front of the last part of the way was shown */
+        FLAG_BGM_WAIT = 55,        /* the music changes after a message */
+        FLAG_BGM = 56,
+        FLAG_SHELL_SE = 57,        /* a shell is heard near the player */
+        FLAG_ATAT = 58             /* the event with the ATAT has begun */
+    };
+
+    r007();
+    virtual ~r007();
+    virtual void r_Initialize();
+    virtual void r_Release();
+    virtual void r_Move();
+    virtual void r_NotStopPause_Move();
+    virtual int room_TimeEffect(u32 no, u32 &frame);
+    virtual void StartEvt_End();
+    void SEMove();
+    void fire_ctrl_init();
+    void fire_ctrl_move();
+    int check_player_side();
+    void fire_mekura(FIRE_CTRL_W *w);
+    void set_Battery();
+    void ctrl_Battery();
+    void move_Battery(BATTERY_MDL *battery);
+    int check_Plmove();
+    void set_BatteryAtk(f32 *pos, f32 height);
+    void checkMsgNaviMapEffect();
+    void checkRescue();
+    void start_Battery() { batteryState = BATTERY_ON; }
+    void stop_Battery() { batteryState = BATTERY_STOP; }
+    int die_check(u32 no)
+    {
+        if (emInfo[no] == NULL)
+            return 0;
+        if (emInfo[no]->flag & cEmGroupInfo::EM_INFO_DEAD)
+            return 1;
+        return 0;
+    }
+    /* Turns v around the upright axis. */
+    void rotVector(f32 *out, f32 *v, f32 angle)
+    {
+        MTX rot;
+
+        sceVu0UnitMatrix(rot);
+        while (angle >= 3.1415927f)
+            angle -= 3.1415927f;
+        while (angle <= -3.1415927f)
+            angle += 3.1415927f;
+        sceVu0RotMatrixY(rot, rot, angle);
+        sceVu0ApplyMatrix(out, rot[0], v);
+    }
+
+private:
+    u8 batteryState;                /* 0x290: BATTERY_STATE */
+    int gameFrame;                  /* 0x294 */
+    cR007_ATAT_SET evAtatSet;       /* 0x2A0 */
+    cR007_ATAT_DIE evAtatDie;       /* 0x2D0 */
+    cR007_BOSS_SET evBossSet;       /* 0x300 */
+    cR007_BOSS_DIE evBossDie;       /* 0x330 */
+    cR007_EV0704 ev0704;            /* 0x360 */
+    cR007_EV0710 ev0710;            /* 0x390 */
+    BATTERY_MDL battery[BATTERY_NUM]; /* 0x3C0 */
+    VEC oldPlPos;                   /* 0x410: the player in the last frame */
+    FIRE_CTRL_W fireCtrl[FIRE_CTRL_NUM]; /* 0x420 */
+    int field_0x480;                /* 0x480: only set to 0 */
+    u32 seFrame;                    /* 0x484: SEMove: the place in the cycle */
+    u32 seCycle;                    /* 0x488: frames from one distant shot to the next */
+    u8 seNo;                        /* 0x48C: two sounds by turns */
+    u8 field_0x48d;                 /* 0x48D: only set to 0 */
+    cEmGroupInfo::EM_INFO *emInfo[EM_INFO_NUM]; /* 0x490: those of emuid_tbl */
+};
+
+#endif

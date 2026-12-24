@@ -440,3 +440,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] `addiu -0x10; subu; srl 4` -> a variable for the last address and an unsigned size; in one expression the terms are joined anew (DmaSendPacket).
 - [code] a constant such as 8 stands in a saved register, though each use could have it as a number, and the division by it checks a second 8 -> two locals of the same value, `int height = 8; int width = 8;` (eprintf).
 - [flow] `a < N && (a != 0 && t[a])`: the parentheses keep the two tests of `a` from becoming one range test (multitask).
+- [regs] the same small constant stands in two registers: one is the result of `w->step++`, not `w->step = 2` (fire_mekura of r007).
+- [regs] `begin`/`end` of one list in other registers than the game -> the order in the source: first `list = p->begin;`, then `size = p->end - p->begin;` (down_ArmyGauge of r00b: 98% by the order alone).

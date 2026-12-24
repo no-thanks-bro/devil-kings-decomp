@@ -1,0 +1,645 @@
+#include "r00b.h"
+#include "cEffSys.h"
+#include "cEmGroupInfo.h"
+#include "cGame.h"
+#include "cScrSet.h"
+#include "cSndSE.h"
+#include "global.h"
+#include "include_asm.h"
+
+/* Lists and buffers of the scenery, the effects and the cockpit are still missing from the headers. */
+INCLUDE_DATA
+
+enum
+{
+    EM_YUKIMURA = 191,
+    EM_SASUKE = 202,
+    EM_SHINGEN = 209,
+    UNIT_KIBA_A = 27, /* 27 to 31 and 32 to 36: the two halves of the cavalry */
+    UNIT_KIBA_B = 32,
+    UNIT_END = 12,    /* 12 to 19: come when the cavalry is beaten */
+    UNIT_END_NUM = 8,
+    UNIT_MARCH_A = 39,
+    UNIT_MARCH_B = 40,
+    UNIT_MARCH_C = 41,
+    MSG_START_LAST = 201,
+    MSG_KIBA_END_UNIT = 225,
+    MSG_SASUKE_DEAD = 231,
+    MSG_SASUKE_ESCAPE = 235,
+    MSG_SHINGEN_DEAD = 234,
+    MSG_NONE = 0xfff,
+    BEACON_EFF_NUM = 11,
+    BEACON_EFF_KIND = 200
+};
+
+/* The fires of the beacons. */
+struct BEACON
+{
+    u32 eventNo; /* 0x00: r00b::FLAG_BEACON_HIT of its beacon */
+    u32 effNo;   /* 0x04 */
+    VEC pos;     /* 0x10 */
+};
+
+BEACON beacon[BEACON_EFF_NUM] = {
+    { 13, 448, { 4991.0f, 225.8f, 713.3f, 1.0f } },
+    { 13, 449, { 5069.0f, 227.7f, 1338.4f, 1.0f } },
+    { 14, 448, { 3916.5f, 210.4f, 1534.2f, 1.0f } },
+    { 14, 450, { 4595.1f, 217.4f, 1314.3f, 1.0f } },
+    { 14, 448, { 4623.1f, 223.4f, 1287.3f, 1.0f } },
+    { 14, 449, { 3996.2f, 222.6f, 1548.3f, 1.0f } },
+    { 15, 449, { 5260.2f, 267.9f, 1089.4f, 1.0f } },
+    { 16, 449, { 4084.8f, 209.6f, 1531.8f, 1.0f } },
+    { 17, 450, { 4255.8f, 211.2f, 1377.1f, 1.0f } },
+    { 17, 448, { 4869.2f, 248.5f, 1185.9f, 1.0f } },
+    { 17, 448, { 4423.0f, 227.7f, 1338.4f, 1.0f } }
+};
+
+/* The lords of this battle die (they were beaten before); else they escape. */
+u8 Gr0b_Dead_or_Escape;
+/* r00b::GLOBAL_FLAG */
+u8 Global_r00b_flag;
+/* The message that Sasuke's end waits for. */
+u16 gl_ck_msg;
+/* The gauge still goes down, its messages come. */
+s8 gl_GaugeCk;
+
+#define sendMessage(no) Game.get_pRoom()->get_pCockpit()->sendMsg(no, 0xffff, 0xffff)
+
+void cEv00b_Kiba_appear::Event_Init()
+{
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 0);
+}
+
+void cEv00b_Kiba_appear::Event_End()
+{
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+}
+
+void cEv00b_Kiba_appear::Event_FinalEnd()
+{
+    Flg_on(Sys.roomFlag, r00b::FLAG_KIBA_PANEL);
+}
+
+void cEv00b_GT_OP_00::Event_End()
+{
+    cScrSetMdl *mdl;
+
+    mdl = pScrSetWork->mdl[r00b::MDL_GATE];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[r00b::MDL_GATE_OPEN];
+    mdl->Forced_Hide_Off();
+    Scenario->call_GateOpMsg(0);
+}
+
+void cEv00b_GT_OP_00::Event_FinalEnd()
+{
+    pEmGroupInfo->Set_MaviWall(r00b::WALL_GATE, 0, true);
+}
+
+void cEv00b_GT_OP_01::Event_End()
+{
+    cScrSetMdl *mdl;
+
+    mdl = pScrSetWork->mdl[r00b::MDL_GATE + 1];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[r00b::MDL_GATE_OPEN + 2];
+    mdl->Forced_Hide_Off();
+    Scenario->call_GateOpMsg(1);
+}
+
+void cEv00b_GT_OP_01::Event_FinalEnd()
+{
+    pEmGroupInfo->Set_MaviWall(r00b::WALL_GATE + 1, 0, true);
+}
+
+void cEv00b_GT_OP_02::Event_End()
+{
+    cScrSetMdl *mdl;
+
+    mdl = pScrSetWork->mdl[r00b::MDL_GATE + 2];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[r00b::MDL_GATE_OPEN + 4];
+    mdl->Forced_Hide_Off();
+    Scenario->call_GateOpMsg(2);
+}
+
+void cEv00b_GT_OP_02::Event_FinalEnd()
+{
+    pEmGroupInfo->Set_MaviWall(r00b::WALL_GATE + 2, 0, true);
+}
+
+void cEv00b_GT_OP_03::Event_End()
+{
+    cScrSetMdl *mdl;
+
+    mdl = pScrSetWork->mdl[r00b::MDL_GATE + 3];
+    mdl->Forced_Hide_On();
+    mdl = pScrSetWork->mdl[r00b::MDL_GATE_OPEN + 6];
+    mdl->Forced_Hide_Off();
+    Scenario->call_GateOpMsg(3);
+}
+
+void cEv00b_GT_OP_03::Event_FinalEnd()
+{
+    pEmGroupInfo->Set_MaviWall(r00b::WALL_GATE + 3, 0, true);
+}
+
+void cEv00b_ApprYukimura::Event_End()
+{
+    if (Gr0b_Dead_or_Escape == 1)
+        pEmGroupInfo->set_NotCallMsg(EM_YUKIMURA, 1);
+}
+
+void cEv00b_ApprSasuke::Event_End()
+{
+    if (Gr0b_Dead_or_Escape == 1)
+        pEmGroupInfo->set_NotCallMsg(EM_SASUKE, 1);
+}
+
+void cEv00b_ApprShingen::Event_Init()
+{
+    Scenario->change_StageBGM(40, 100, 270, 1);
+}
+
+void cEv00b_ApprShingen::Event_End()
+{
+    if (Gr0b_Dead_or_Escape == 1)
+        pEmGroupInfo->set_NotCallMsg(EM_SHINGEN, 1);
+    Global_r00b_flag |= r00b::GLOBAL_SHINGEN;
+}
+
+void cEv00b_DisaYukimura::Event_End()
+{
+    if (Gr0b_Dead_or_Escape == 1)
+        sendMessage(216);
+    sendMessage(217);
+    Global_r00b_flag |= r00b::GLOBAL_YUKIMURA_OUT;
+    Flg_on(Sys.roomFlag, r00b::FLAG_KIBA_END_MSG);
+}
+
+void cEv00b_DisaSasuke::Event_End()
+{
+    if (Gr0b_Dead_or_Escape == 1) {
+        sendMessage(MSG_SASUKE_DEAD);
+        gl_ck_msg = MSG_SASUKE_DEAD;
+    } else {
+        Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_SASUKE_ESCAPE, MSG_SASUKE_ESCAPE + 1, 0xffff);
+        gl_ck_msg = MSG_SASUKE_ESCAPE + 1;
+    }
+    Global_r00b_flag |= r00b::GLOBAL_SASUKE_OUT;
+    Flg_on(Sys.roomFlag, r00b::FLAG_SASUKE_MSG);
+}
+
+void cEv00b_DisaShingen::Event_End()
+{
+    if (Gr0b_Dead_or_Escape == 1) {
+        sendMessage(MSG_SHINGEN_DEAD);
+        Scenario->set_WinCkMsg(MSG_SHINGEN_DEAD);
+    }
+    Flg_on(Sys.roomFlag, ROOM_FLAG_WIN);
+}
+
+void cEv00b_Honjin::Event_End()
+{
+    Flg_on(Sys.roomFlag, ROOM_FLAG_LOSE);
+}
+
+r00b::r00b()
+{
+}
+
+r00b::~r00b()
+{
+}
+
+void r00b::r_Initialize()
+{
+    u32 disaYukimura;
+    u32 disaSasuke;
+    u32 disaShingen;
+    u32 disaYukimuraCam;
+    u32 disaSasukeCam;
+    u32 disaShingenCam;
+
+    if (Game.lordDies)
+        Gr0b_Dead_or_Escape = 1;
+    else
+        Gr0b_Dead_or_Escape = 0;
+    set_StMsg(200, -1);
+    set_StMsg(MSG_START_LAST, -1);
+    if (Gr0b_Dead_or_Escape == 1) {
+        disaYukimura = 2128;
+        disaSasuke = 2132;
+        disaShingen = 2136;
+        disaYukimuraCam = 2369;
+        disaSasukeCam = 2371;
+        disaShingenCam = 2373;
+    } else {
+        disaYukimura = 0xffffffff;
+        disaSasuke = 0xffffffff;
+        disaShingen = 0xffffffff;
+        disaYukimuraCam = 0xffffffff;
+        disaSasukeCam = 0xffffffff;
+        disaShingenCam = 0xffffffff;
+    }
+    set_All_Event_Num(12);
+    set_Event(0, &evKibaAppear, 2138, 2374, NULL);
+    set_Event(1, &evApprYukimura, 2126, 2368, NULL);
+    set_Event(2, &evApprSasuke, 2130, 2370, NULL);
+    set_Event(3, &evApprShingen, 2134, 2372, NULL);
+    set_Event(4, &evDisaYukimura, disaYukimura, disaYukimuraCam, NULL);
+    set_Event(5, &evDisaSasuke, disaSasuke, disaSasukeCam, NULL);
+    set_Event(6, &evDisaShingen, disaShingen, disaShingenCam, NULL);
+    set_Event(7, &evGateOpen0, 2224, 2314, NULL);
+    set_Event(8, &evGateOpen1, 2226, 2315, NULL);
+    set_Event(9, &evGateOpen2, 2228, 2316, NULL);
+    set_Event(10, &evGateOpen3, 2230, 2317, NULL);
+    set_Event(FLAG_KIBA_BEATEN, &evHonjin, 2140, 2375, NULL);
+    set_Evt_Spflag(6, 1, 1);
+
+    CHRCHCKSETONLY deadOrAlive[6] = { { 82, 7, 3 }, { 108, 8, 3 }, { 134, 9, 3 }, { EM_YUKIMURA, 4, 1 }, { EM_SASUKE, 5, 3 }, { EM_SHINGEN, 6, 1 } };
+    set_Dead_or_Alive(6, deadOrAlive);
+
+    CHRCHCKSETONLY charaRange[3] = { { EM_YUKIMURA, 1, 1 }, { EM_SASUKE, 2, 1 }, { EM_SHINGEN, 3, 1 } };
+    set_Chara_range(3, charaRange);
+
+    HOESETONLY hitObj[16] = { { 12, 12, 3 }, { 13, 13, 3 }, { 13, 14, 3 }, { 12, 15, 3 }, { 12, 16, 3 }, { 14, 17, 3 }, { 14, 18, 3 }, { 15, 19, 3 },
+                              { 15, 20, 3 }, { 12, 21, 3 }, { 12, 22, 3 }, { 16, 23, 3 }, { 16, 24, 3 }, { 17, 25, 3 }, { 17, 26, 3 }, { 12, 27, 3 } };
+    set_Hit_Obj_Event(16, hitObj);
+
+    GENESETONLY gene[3] = { { 340, 1 }, { 355, 2 }, { 370, 3 } };
+    set_Generater(3, gene);
+
+    ROOTMOVEONLY rootMoveSet[KIBA_NUM] = { { 27, 1, 0 }, { 28, 1, 0 }, { 29, 1, 0 }, { 30, 1, 0 }, { 31, 1, 0 }, { 32, 2, 0 }, { 33, 2, 0 }, { 34, 2, 0 }, { 35, 2, 0 }, { 36, 2, 0 } };
+    set_Root_Move(KIBA_NUM, rootMoveSet);
+
+    for (int i = 0; i < GATE_NUM; i++) {
+        cScrSetMdl *mdl;
+
+        mdl = pScrSetWork->mdl[MDL_GATE_OPEN + i * 2];
+        mdl->Forced_Hide_On();
+        mdl = pScrSetWork->mdl[MDL_GATE + i];
+        mdl->Forced_Hide_On();
+        pEmGroupInfo->Set_MaviWall(WALL_GATE + i, 1, false);
+    }
+    gauge = GAUGE_MAX;
+    oldGauge = GAUGE_MAX;
+    kibaStart = 0;
+    gl_GaugeCk = 1;
+    for (int i = 0; i < KIBA_NUM; i++)
+        kibaArrived[i] = 0;
+    Global_r00b_flag = 0;
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(489, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(490, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(497, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(498, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(503, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(504, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(509, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(510, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(515, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(516, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(521, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(522, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(526, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(527, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(531, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(532, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(536, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(537, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(541, 8, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(542, 8, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(27, 4, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(28, 4, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(29, 4, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(30, 4, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(31, 4, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(32, 4, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(33, 4, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(34, 4, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(35, 4, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(36, 4, 1);
+    stageSeFrame = Sys.vsyncCount;
+    kibaOn = 1;
+    gl_ck_msg = MSG_NONE;
+    yukimura = pEmGroupInfo->getEmGroup_Unique_em_id(EM_YUKIMURA);
+}
+
+void r00b::r_Release()
+{
+}
+
+void r00b::r_Move()
+{
+    if (startWait == 1 && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_START_LAST)) {
+        Flg_on(Sys.roomFlag, FLAG_KIBA_APPEAR);
+        startWait = 0;
+    }
+    if (kibaOn)
+        down_ArmyGauge();
+    if (kibaStart) {
+        if (gl_GaugeCk)
+            check_YukiDie();
+        move_KibaTai();
+        if (gl_GaugeCk)
+            check_ArmyGauge();
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_SASUKE_MSG) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(gl_ck_msg)) {
+        Flg_on(Sys.roomFlag, 10);
+        Flg_off(Sys.roomFlag, FLAG_SASUKE_MSG);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA_PANEL)) {
+        setMissionPanel(6, 0);
+        Flg_on(Sys.roomFlag, FLAG_KIBA_PANEL_WAIT);
+        Flg_off(Sys.roomFlag, FLAG_KIBA_PANEL);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA_PANEL_WAIT) && !isMissionPanelMode()) {
+        sendMessage(205);
+        sendMessage(203);
+        sendMessage(204);
+        sendMessage(206);
+        sendMessage(207);
+        Scenario->Set_TimeEvent(FLAG_KIBA, 720);
+        kibaStart = 1;
+        Flg_off(Sys.roomFlag, FLAG_KIBA_PANEL_WAIT);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA_END)) {
+        sendMessage(224);
+        sendMessage(MSG_KIBA_END_UNIT);
+        sendMessage(226);
+        sendMessage(227);
+        sendMessage(228);
+        Flg_on(Sys.roomFlag, FLAG_KIBA_END_UNIT);
+        if (!(Global_r00b_flag & GLOBAL_SHINGEN))
+            Scenario->change_StageBGM(30, 90, 140, 1);
+        Flg_off(Sys.roomFlag, FLAG_KIBA_END);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA_END_MSG)) {
+        if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(217) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(218) &&
+            !Game.get_pRoom()->get_pCockpit()->isMsgStacked(219) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(220) &&
+            !Game.get_pRoom()->get_pCockpit()->isMsgStacked(221) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(222)) {
+            Flg_on(Sys.roomFlag, FLAG_KIBA_END_PANEL);
+            Flg_off(Sys.roomFlag, FLAG_KIBA_END_MSG);
+        }
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA_END_PANEL)) {
+        if (!(Global_r00b_flag & GLOBAL_END_PANEL)) {
+            setMissionPanel(7, 0);
+            Global_r00b_flag |= GLOBAL_END_PANEL;
+            Flg_on(Sys.roomFlag, FLAG_KIBA_END_PANEL_WAIT);
+        }
+        Flg_off(Sys.roomFlag, FLAG_KIBA_END_PANEL);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA_END_PANEL_WAIT) && !isMissionPanelMode()) {
+        kibaStart = 0;
+        Flg_on(Sys.roomFlag, FLAG_KIBA_END);
+        Flg_off(Sys.roomFlag, FLAG_KIBA_END_PANEL_WAIT);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA_END_UNIT) && MSG_BEGUN(MSG_KIBA_END_UNIT)) {
+        for (u32 i = 0; i < UNIT_END_NUM; i++) {
+            pEmGroupInfo->unitDispSet(UNIT_END + i, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_END + i, 1, 1);
+        }
+        pEmGroupInfo->unitDispSet(UNIT_MARCH_A, 1);
+        pEmGroupInfo->unitDispSet(UNIT_MARCH_B, 1);
+        pEmGroupInfo->unitDispSet(UNIT_MARCH_C, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_MARCH_A, 1, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_MARCH_B, 1, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_MARCH_C, 1, 1);
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_MARCH_A, 3, 0, 10000.0f);
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_MARCH_B, 4, 0, 10000.0f);
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_MARCH_C, 5, 0, 10000.0f);
+        Flg_off(Sys.roomFlag, FLAG_KIBA_END_UNIT);
+    }
+    beacon_eff_set_move();
+}
+
+void r00b::r_NotStopPause_Move()
+{
+    if (kibaStart)
+        Game.get_pRoom()->get_pCockpit()->setMultiGauge(gauge);
+    if (!Flg_ck(Sys.sysFlag, SYS_EVENT_PLAY) && !Flg_ck(Sys.roomFlag, ROOM_FLAG_END))
+        set_StageSE();
+}
+
+void r00b::set_StageSE()
+{
+    u32 frame = Sys.vsyncCount;
+
+    if (frame >= stageSeFrame + 57) {
+        /* min x, max x, min z, max z */
+        VEC farSquare[2] = { { 2550.0f, 2620.0f, 400.0f, 1700.0f }, { 2850.0f, 3000.0f, 400.0f, 1700.0f } };
+        VEC nearSquare = { 2620.0f, 2850.0f, 400.0f, 1700.0f };
+
+        if (isInternalSquare(nearSquare)) {
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 33, 0);
+            stageSeFrame = frame;
+        } else if (isInternalSquare(farSquare[0]) || isInternalSquare(farSquare[1])) {
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 32, 0);
+            stageSeFrame = frame;
+        }
+    }
+}
+
+void r00b::start_Kiba(u32 unitNo, u32 rootNo)
+{
+    pEmGroupInfo->unitDispSet(unitNo, 1);
+    pEmGroupInfo->unitNaviMapDispSet(unitNo, 1, 1);
+    pEmGroupInfo->Event_RootStart_Unit(unitNo, rootNo, 0, 1.0f);
+    pEmGroupInfo->setOkRange(unitNo, 40.0f);
+    pEmGroupInfo->setNaviMapEffect(unitNo, 0);
+}
+
+void r00b::move_KibaTai()
+{
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA)) {
+        sendMessage(210);
+        start_Kiba(UNIT_KIBA_A, 1);
+        Set_TimeEvent(FLAG_KIBA + 1, 1200);
+        Flg_off(Sys.roomFlag, FLAG_KIBA);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA + 1)) {
+        start_Kiba(UNIT_KIBA_B, 2);
+        Set_TimeEvent(FLAG_KIBA + 2, 1200);
+        Flg_off(Sys.roomFlag, FLAG_KIBA + 1);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA + 2)) {
+        sendMessage(211);
+        start_Kiba(UNIT_KIBA_A + 1, 1);
+        Set_TimeEvent(FLAG_KIBA + 3, 1200);
+        Flg_off(Sys.roomFlag, FLAG_KIBA + 2);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA + 3)) {
+        start_Kiba(UNIT_KIBA_B + 1, 2);
+        Set_TimeEvent(FLAG_KIBA + 4, 1800);
+        Flg_off(Sys.roomFlag, FLAG_KIBA + 3);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA + 4)) {
+        sendMessage(212);
+        start_Kiba(UNIT_KIBA_A + 2, 1);
+        Set_TimeEvent(FLAG_KIBA + 5, 1800);
+        Flg_off(Sys.roomFlag, FLAG_KIBA + 4);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA + 5)) {
+        start_Kiba(UNIT_KIBA_B + 2, 2);
+        Set_TimeEvent(FLAG_KIBA + 6, 1800);
+        Flg_off(Sys.roomFlag, FLAG_KIBA + 5);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA + 6)) {
+        sendMessage(213);
+        sendMessage(223);
+        start_Kiba(UNIT_KIBA_A + 3, 1);
+        Set_TimeEvent(FLAG_KIBA + 7, 1800);
+        Flg_off(Sys.roomFlag, FLAG_KIBA + 6);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA + 7)) {
+        start_Kiba(UNIT_KIBA_B + 3, 2);
+        Set_TimeEvent(FLAG_KIBA + 8, 1800);
+        Flg_off(Sys.roomFlag, FLAG_KIBA + 7);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA + 8)) {
+        sendMessage(214);
+        start_Kiba(UNIT_KIBA_A + 4, 1);
+        Set_TimeEvent(FLAG_KIBA + 9, 1800);
+        Flg_off(Sys.roomFlag, FLAG_KIBA + 8);
+    }
+    if (Flg_ck(Sys.roomFlag, FLAG_KIBA + 9)) {
+        start_Kiba(UNIT_KIBA_B + 4, 2);
+        Flg_off(Sys.roomFlag, FLAG_KIBA + 9);
+    }
+}
+
+void r00b::down_ArmyGauge()
+{
+    if (!rootMove)
+        return;
+
+    /* The bit of a group, and all of them for a unit of so many groups. */
+    u16 groupBit[KIBA_GROUP_MAX] = { 0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200 };
+    u16 allGroups[KIBA_GROUP_MAX] = { 0x1, 0x3, 0x7, 0xf, 0x1f, 0x3f, 0x7f, 0xff, 0x1ff, 0x3ff };
+    int end = 1;
+    u8 num = 0;
+    cEmGroupInfo::EM_GROUP_INFO **list;
+    cEmGroupInfo::EM_GROUP_INFO *group;
+    u32 size;
+    u32 j;
+
+    for (u32 i = 0; i < rootMoveNum; i++) {
+        if (rootMove[i].unitNo >= UNIT_KIBA_A && rootMove[i].unitNo < UNIT_KIBA_A + KIBA_NUM && rootMove[i].unit) {
+            if (rootMove[i].groupFlag != allGroups[rootMove[i].unit->groupNum - 1]) {
+                end = 0;
+                if (rootMove[i].state != cEmGroupInfo::UNIT_ARRIVED) {
+                    if (rootMove[i].group->flag & cEmGroupInfo::GROUP_BEATEN) {
+                        pEmGroupInfo->setNaviMapEffect(rootMove[i].unitNo, 0xff);
+                        list = rootMove[i].unit->begin;
+                        size = rootMove[i].unit->end - rootMove[i].unit->begin;
+                        for (j = 0; j < size; j++) {
+                            group = list[j];
+                            if (!(group->flag & cEmGroupInfo::GROUP_BEATEN))
+                                group->flag |= cEmGroupInfo::GROUP_BEATEN;
+                        }
+                        rootMove[i].groupFlag = allGroups[rootMove[i].unit->groupNum - 1];
+                    }
+                } else {
+                    if (!kibaArrived[i]) {
+                        pEmGroupInfo->Set_MaviBlink(rootMove[i].unitNo, 0);
+                        pEmGroupInfo->unitNaviMapDispSet(rootMove[i].unitNo, 0, 1);
+                        kibaArrived[i] = 1;
+                    }
+                    list = rootMove[i].unit->begin;
+                    size = rootMove[i].unit->end - rootMove[i].unit->begin;
+                    for (j = 0; j < size; j++) {
+                        if (!(rootMove[i].groupFlag & groupBit[j])) {
+                            group = list[j];
+                            if (group->flag & cEmGroupInfo::GROUP_BEATEN) {
+                                rootMove[i].groupFlag |= groupBit[j];
+                            } else if (group->rootState == cEmGroupInfo::UNIT_ARRIVED) {
+                                group->flag |= cEmGroupInfo::GROUP_LEFT | cEmGroupInfo::GROUP_BEATEN;
+                                num += group->infoNum;
+                                rootMove[i].groupFlag |= groupBit[j];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (gl_GaugeCk && num) {
+        gauge -= num * GAUGE_DOWN;
+        if (gauge < 0)
+            gauge = 0;
+    }
+    if (end) {
+        Set_TimeEvent(FLAG_KIBA_END_MSG, 180);
+        gl_GaugeCk = 0;
+        kibaOn = 0;
+    }
+}
+
+void r00b::check_ArmyGauge()
+{
+    if (gauge <= 0 && oldGauge > 0) {
+        Scenario->Set_TimeEvent(FLAG_KIBA_BEATEN, 60);
+    } else if (gauge <= 10 && oldGauge > 10) {
+        sendMessage(222);
+    } else if (gauge <= 25 && oldGauge > 25) {
+        sendMessage(221);
+    } else if (gauge <= 50 && oldGauge > 50) {
+        sendMessage(219);
+        sendMessage(220);
+    } else if (gauge <= 75 && oldGauge > 75) {
+        sendMessage(218);
+    }
+    if (gauge <= 50 && oldGauge > 50 && !(Global_r00b_flag & GLOBAL_SHINGEN))
+        Scenario->change_StageBGM(27, 170, 30, 1);
+    oldGauge = gauge;
+}
+
+void r00b::beacon_eff_set_move()
+{
+    for (int i = 0; i < BEACON_NUM; i++) {
+        if (!Flg_ck(Sys.roomFlag, FLAG_BEACON + i) && Flg_ck(Sys.roomFlag, FLAG_BEACON_HIT + i)) {
+            Flg_on(Sys.roomFlag, FLAG_BEACON + i);
+            Flg_off(Sys.roomFlag, FLAG_BEACON_HIT + i);
+            for (int j = 0; j < BEACON_NUM; j++) {
+                if (i != j) {
+                    Flg_off(Sys.roomFlag, FLAG_BEACON + j);
+                    revive_Hit_Obj_Event(FLAG_BEACON_HIT + j, 1);
+                } else {
+                    revive_Hit_Obj_Event(FLAG_BEACON_HIT + i, 0);
+                }
+            }
+            for (int j = 0; j < BEACON_EFF_NUM; j++) {
+                if (FLAG_BEACON_HIT + i == beacon[j].eventNo)
+                    effect_sys.emi_set(beacon[j].effNo, beacon[j].pos, NULL, NULL, NULL, 0, (cEFF_SYSTEM::EFF_KIND)(BEACON_EFF_KIND + j), 0, 2);
+                else
+                    effect_sys.eff_del(beacon[j].effNo, BEACON_EFF_KIND + j, NULL, NULL, 0);
+            }
+        }
+    }
+}
+
+void r00b::StartEvt_End()
+{
+    Game.get_pRoom()->get_pCockpit()->setMultiGaugeMax(gauge);
+    startWait = 1;
+}
+
+void r00b::check_YukiDie()
+{
+    if (yukimura->flag & cEmGroupInfo::EM_INFO_DEAD) {
+        for (u32 i = 0; i < KIBA_NUM; i++) {
+            Scenario->Cancel_TimeEvent(FLAG_KIBA + i);
+            Flg_off(Sys.roomFlag, FLAG_KIBA + i);
+        }
+        gl_GaugeCk = 0;
+    }
+}
+
+void r00b::Clear_End()
+{
+    if ((Global_r00b_flag & (GLOBAL_YUKIMURA_OUT | GLOBAL_SASUKE_OUT)) == (GLOBAL_YUKIMURA_OUT | GLOBAL_SASUKE_OUT) ||
+        ((pEmGroupInfo->getEmGroupInfo_Unique_em_id(EM_YUKIMURA)->info[0].flag & cEmGroupInfo::EM_INFO_DEAD) &&
+         (pEmGroupInfo->getEmGroupInfo_Unique_em_id(EM_SASUKE)->info[0].flag & cEmGroupInfo::EM_INFO_DEAD)))
+        Scenario->set_SpecialMission(1);
+}

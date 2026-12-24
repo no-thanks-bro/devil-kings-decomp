@@ -2,7 +2,6 @@
 #define CPARTS_H
 
 #include "vec.h"
-#include "cYarare.h"
 
 /* A piece of cloth that hangs on a joint. */
 struct PEN_CLOTH
@@ -18,7 +17,7 @@ public:
     virtual ~cParts();
     void Init();
     inline int getGMat2(); /* inline, not written yet */
-    cYarare *getWMatUniq() { return &field_0x00; }
+    f32 (*getWMatUniq())[4] { return world; }
     void setParent(cParts *a) { parent = a; }
     cParts *getParent() const { return parent; }
     void setBlendSwitch(u16 a) { blendSwitch = a; }
@@ -28,13 +27,7 @@ public:
     inline f32 (*get_oldLMat())[4]; /* inline, not written yet */
     inline f32 (*get_oldWMat())[4]; /* inline, not written yet */
 
-    cYarare field_0x00;   /* 0x000 */
-    f32 field_0x28;       /* 0x028 */
-    u8 field_0x2c[0x4];   /* 0x02C */
-    f32 field_0x30;       /* 0x030 */
-    f32 field_0x34;       /* 0x034 */
-    f32 field_0x38;       /* 0x038 */
-    f32 field_0x3c;       /* 0x03C */
+    MTX world;            /* 0x000: its place in the world */
     u8 field_0x40[0xC0];  /* 0x040 */
     VEC pos;              /* 0x100 */
     VEC ang;              /* 0x110 */

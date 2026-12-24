@@ -32,6 +32,9 @@
 - `memset` and single `sh`/`sb` for each element of a `..ONLY` list, then a copy of the whole: its initialiser takes values from another local table (`hitMdl` in `r008`).
 - A last frame that is stored on every path (`seFrame = frame;`): an early `return` with its own copy of the stores changes the registers (`r_NotStopPause_Move` of `r001`).
 - An inline `if (p == NULL) return 0; if (flag) return 1; return 0;` has two `jr $ra` when it stands alone, and `li 1; movz` where it is used (`die_check` of `r001`).
+- Everything but two functions of `r007` (parked: `set_BatteryAtk`, `room_TimeEffect`; `SEMove`: the first test is `ROOM_FLAG_END`) and `r00b` are written. A gauge of a unit's losses: `down_ArmyGauge` / `check_ArmyGauge` of `r00b`; a model with a motion of its own: `cScrSetMdlWait` (`move_Battery` of `r007`).
+- A pointer behind members (`rootMove[i].unit->begin` / `->end`): written out each time matches (`down_ArmyGauge`), a local `unit` gives other registers.
+- `CamWork.get_dir()` for the direction of the camera, not `CamWork.dir`.
 - `r00d` has every function. A table of pairs read as `(i * 4) | 2` in the asm: a flat array with `tbl[i * 2]` and `tbl[i * 2 + 1]`, not a struct or `[][2]` (`disp_control`). A walk over `list[i]` that copies the pointer (`daddu`): a local for the list, then an index (`dispAllArea`).
 - `cScrSet::mdlNum` (0x7B8): how many models the room has. Asking for another room from an event: `dynamic_cast<r00d *>(Scenario)->BgmReq(...)`.
 - `r00e` has every function: the cogwheels of `r004` (`getPartsPtr(j + 1)`, never `j`), the sounds of `r00a`. `i * 6` and `(i * 2 + i + 1) * 2` side by side = a flat table `tbl[i * 3 + 1]`, not `tbl[i][1]`.

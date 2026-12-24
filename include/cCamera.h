@@ -12,6 +12,7 @@ public:
     void InterpolationDefaultCamera(int time);
     void ResetCameraPosByFastForwarding(int time);
     f32 *get_pos() { return pos; }
+    f32 *get_dir() { return dir; }
 
     u8 field_0x000[0x130];
     MTX worldScreen;     /* 0x130: from the world to the screen */
@@ -21,6 +22,8 @@ public:
     VEC pos;             /* 0x640 */
     u8 field_0x650[0x84];
     f32 stickAngle;      /* 0x6D4: GUESS: taken from the direction of the stick */
+    u8 field_0x6d8[0xC8];
+    VEC dir;             /* 0x7A0: GUESS: the direction in which it looks */
 };
 
 extern cCamera CamWork;

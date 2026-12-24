@@ -299,7 +299,7 @@ public:
     void *field_0xf88;                   /* 0xF88 */
     int field_0xf8c;                     /* 0xF8C */
     u32 seBankNo;                        /* 0xF90 */
-    int field_0xf94;                     /* 0xF94 */
+    u32 seBankNo2;                       /* 0xF94 */
     s8 field_0xf98;                      /* 0xF98 ? */
     s8 field_0xf99;                      /* 0xF99 ? */
     s8 field_0xf9a;                      /* 0xF9A ? */

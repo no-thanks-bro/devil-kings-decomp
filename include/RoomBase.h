@@ -265,6 +265,7 @@ protected:
     {
         u8 state;                           /* 0x00: cEmGroupInfo::UNIT_STATE */
         u8 kind;                            /* 0x01 */
+        u16 groupFlag;                      /* 0x02: a bit for each group that is dealt with (r00b) */
         u32 unitNo;                         /* 0x04 */
         u32 rootNo;                         /* 0x08 */
         cEmGroupInfo::EM_GROUP_INFO *group; /* 0x0C */

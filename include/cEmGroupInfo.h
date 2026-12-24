@@ -50,7 +50,9 @@ public:
         u8 field_0x00[0x10];
         u8 rootState;          /* 0x10: UNIT_STATE */
         u8 field_0x11;         /* 0x11 */
-        u8 field_0x12[0x72];
+        u8 field_0x12[0x2C];
+        u16 groupNum;          /* 0x3E */
+        u8 field_0x40[0x44];
         EM_GROUP_INFO **begin; /* 0x84 */
         EM_GROUP_INFO **end;   /* 0x88 */
         u8 field_0x8c[0x14];
@@ -72,7 +74,9 @@ public:
         f32 angle;             /* 0x28 */
         u8 field_0x2c[4];
         UNIT_WORK *unit;       /* 0x30 */
-        u8 field_0x34[0x2C];
+        u8 field_0x34[0x1C];
+        u8 rootState;          /* 0x50: UNIT_STATE */
+        u8 field_0x51[0xF];
         EM_INFO info[5];       /* 0x60: its members, the leader first */
     };
 
@@ -108,6 +112,7 @@ public:
     void setOkRange(u32 unitNo, f32 range);
     int Set_MaviWall(u32 no, u8 on, bool blink);
     int Set_MaviWall_Pos(u32 no, u8 on, f32 *pos, f32 angle, bool blink);
+    int Set_MaviBlink(u32 unitNo, u8 on);
     int Set_MaviGoal(u32 no, f32 *pos, u8 on);
 
     u8 field_0x000[0x50];
