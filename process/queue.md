@@ -52,17 +52,16 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B15 | lane 1 | the rest: cSndSE, cSetEff, cSetGene, cWorldLight (14,504), `process/leads/cSndSE.md` |
 | B17 | lane 7: second half, behind `move_act` (`decomp-wall`) | cEmGroupInfo (31,700; the first half is complete), `process/leads/cEmGroupInfo.md` |
 | B19 | lane 2: first half (`decomp-wall`) | cPl (41,600; two parts), after B9 |
-| B20 | lane 9: last third, from `em_r1_dm_kabe_down` on (`decomp-wall`) | cEmBase (65,700; two thirds are complete), `process/leads/cEmBase.md` |
 | B21 | lane 10: first part of cEmCtrl without `CreateEm` (37,000; two parts); lane 8: `CreateEm` alone (38,000, one `switch`; `decomp-wall`) | cEmCtrl |
 
-| B22 | open | parked: `set_motion_frame__7cCameraUs` (cCamera, 552 bytes, 57.9%, 162 forms tried), `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck` (`process/leads/small_system.md`); `decomp-wall`, together with other parked ones |
+| B22 | open | parked: `DBG_floor_tile_disp` (sub_floor, 788 bytes, 99%), `set_motion_frame__7cCameraUs` (cCamera, 552 bytes, 57.9%, 162 forms tried), `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck` (`process/leads/small_system.md`); `decomp-wall`, together with other parked ones |
 
 What a part leaves behind: the header of each of its classes complete, with real names; its near-copies in other files (`tools/sisters.py`); three lines at most in `process/leads/<unit>.md`.
 ## Phase 3: everything that builds on the shared classes (open; begin when phase 2 has no open part, or a lane would stand still)
 
 | part | units (bytes) |
 | --- | --- |
-| C1 (lane 4: first half) | cEffSys (31,200; two parts) |
+| C1 (lane 4: second half, from `addEspWorkSub` on) | cEffSys (31,200; the first half is done; parked: `efmTexFree`, 1,276 bytes, 98.8%), `process/leads/cEffSys.md` |
 | C2 | cEffSrp (27,900; two parts) |
 | C3 | cEffEsp (17,500) |
 | C4 | cEffPar, cEffCom, cEffEmi, cEffLine (17,600) |
@@ -71,13 +70,13 @@ What a part leaves behind: the header of each of its classes complete, with real
 | C8 (lane 6) | CockpitParts_Event (18,900) |
 | C9 (lane 5) | CockpitParts_Info (17,800) |
 | C10 | CockpitParts_Map, CockpitParts_Pause (25,400) |
-| D1 | cEmWep, all cEmWepNNN, cEm25, cEm02 (16,300), after B20 |
+| D1 (lane 9) | cEmWep, all cEmWepNNN, cEm25, cEm02 (16,300) |
 | D2 | cEm06, cEm18 (19,900) · D3: cEm08, cEm20 (20,600) · D4: cEm17, cEm16 (18,600) · D5: cEm24 (15,400) · D6: cEm35, cEm26 (22,500) |
 | D7 | cTobiBase, cTobiCtrl (36,400; two parts) |
 | P1 | the pilot F7 (cPl00, cEPl00), then one player with his weapons and his cEPl module per part, sisters one after the other: 16 17 19 20; 09 15; 05; 10 18 13; the others |
-| M1 | cMissionAccomplishment, then cRoomResult (sisters; 57,000; four parts) |
+| M1 (lane 3: first half of cMissionAccomplishment) | cMissionAccomplishment, then cRoomResult (sisters; 57,000; four parts) |
 | M2 | cStageSelect (38,700) · M3: cWeaponSelect (35,800) · M4: cMemoryCard (26,600) · M5: cPlayerSelect (24,300) · M6: cGallery (25,200) · M7: cOption (10,900) |
-| G1 (lane 3) | sub, sub_draw, sub_floor (20,600) · G2: sub_vram (16,100) · G3: dbLog, dbTest, cDebug, cDLLManager, cCaptureManager, cComboRewardCtrl, cComboRewardItemBox, Damage, cBlockRoot, _model |
+| G2 | sub_vram (16,100) · G3: dbLog, dbTest, cDebug, cDLLManager, cCaptureManager, cComboRewardCtrl, cComboRewardItemBox, Damage, cBlockRoot, _model |
 
 At the very end: the forced places (`FAKE`) and the parked functions once more, `INCLUDE_DATA` out everywhere, one brace style over all files.
 
