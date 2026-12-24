@@ -8,7 +8,9 @@
   lists of the linker, virtual tables; .rodata of the files, runtime; exception table. In r000, r003, r006, r010 the virtual tables stand
   behind the exception table (the build knows both places) and the runtime is an older version.
 - The ordinary code of cPlNN and cPlWepNNNN is the same in the cPl and the cEPl module. Only the inline functions differ: the first file has them.
-- In `ID` five or six files have no function, only literals and (guess) tables: `*_data`. Their border in .data is a guess (`name_from` = guess).
+- In `ID` six files have no function, only literals and tables: `*_data`, `cTitle_sub`; all are in the source, with the borders of `config/module_sections.csv`.
+- The 18 modules `db*` are built from source: the headers in the order of their strings, `cIdDrawManager.h`, `CockpitParts_Counter.h`, `cScroll.h` in the opposite order of the inline functions.
+  Headers of which only the name is left (`dbEvCamera.h`, `dbLight.h`, ...) have one GUESS function that names them, as in `cScrSet.h`.
 - **Order of the relocations** (`tools/mkrel.py`, `lo_in_function`): the game's assembler worked section by section and file by file.
   Each %hi, from the first to the last, goes in front of the next %lo of its symbol in its function that no %hi has taken; if there is
   none, in front of the first %lo of that symbol in the file. Its function is the first in the symbol table (order of first mention)

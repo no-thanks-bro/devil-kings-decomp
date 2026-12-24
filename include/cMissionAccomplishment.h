@@ -200,4 +200,14 @@ public:
     /* size 0x10210 */
 };
 
+/* The tables of cMissionAccomplishment_data */
+extern SSPolyData mission_accomplishment_poly_data[];
+extern SSMoveData ma_type03_speed_data[];
+extern SSMoveData ma_BG_speed_data[];
+extern SSLetterData ma_letter_pos_data[];
+extern SSNumberData ma_numerical_pos_data[];
+extern f32 ma_letter_color_data[][4];
+extern SSBarData MA_BarData[];
+extern u32 ma_ItemTexData[];
+
 #endif

@@ -38,6 +38,7 @@ f32 powf(f32 base, f32 exponent);
 int abs(int value);
 int puts(const char* s);
 void abort(void);
+void exit(int status);
 f32 tanf(f32 angle);
 f32 atan2f(f32 y, f32 x);
 

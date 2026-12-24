@@ -134,6 +134,7 @@ enum
 extern VRAM_INFO Vinfo[VRAM_INFO_MAX];
 extern u8 clutInfo[VRAM_KIND_MAX][CLUT_INFO_MAX]; /* the size of each palette, in units of 256 bytes */
 extern VRAM_INFO_SUB VinfoSub[VRAM_KIND_MAX];
+extern QWORD Ndc[3]; /* the packet of FlushTextureCache() */
 
 /* The packets of the chain. Each begins with the address of the next one, and with a word made of the GS register
    PRIM (11 bits), the size (15 bits) and the kind (6 bits). */

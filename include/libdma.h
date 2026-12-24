@@ -33,6 +33,7 @@ enum {
 #ifdef __cplusplus
 extern "C" {
 #endif
+int sceDmaReset(int mode);
 void sceDmaSend(sceDmaChan* channel, void* tag);
 int sceDmaSync(sceDmaChan* channel, int mode, int timeout);
 #ifdef __cplusplus

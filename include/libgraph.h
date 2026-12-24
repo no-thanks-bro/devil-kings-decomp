@@ -21,6 +21,20 @@ enum {
     SCE_GS_PSMZ16S = 58
 };
 
+/* What sceGsResetGraph() switches the picture to. */
+enum {
+    SCE_GS_NOINTERLACE = 0,
+    SCE_GS_INTERLACE = 1
+};
+enum {
+    SCE_GS_NTSC = 2,
+    SCE_GS_PAL = 3
+};
+enum {
+    SCE_GS_FIELD = 0,
+    SCE_GS_FRAME = 1
+};
+
 /* Numbers of registers, as a GIF packet names them. */
 enum {
     SCE_GS_PRIM = 0x00,
@@ -333,6 +347,9 @@ int sceGsExecLoadImage(sceGsLoadImage* image, void* from);
 int sceGsSetDefStoreImage(sceGsStoreImage* image, short sbp, short sbw, short spsm, short x, short y, short w, short h);
 int sceGsExecStoreImage(sceGsStoreImage* image, void* to);
 int sceGsSyncV(int mode);
+int* sceGsSyncVCallback(int (*handler)(int));
+void sceGsResetPath(void);
+void sceGsResetGraph(short mode, short interlace, short format, short ffmode);
 void sceGsSetDefDBuffDc(sceGsDBuffDc* dbuff, short psm, short w, short h, short ztest, short zpsm, short clear);
 void sceGsSetHalfOffset(sceGsDrawEnv1* draw, short x, short y, short half);
 void sceGsSetHalfOffset2(sceGsDrawEnv2* draw, short x, short y, short half);

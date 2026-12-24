@@ -40,6 +40,11 @@ int sceDopen(const char* name);
 int sceDclose(int fd);
 int sceDread(int fd, struct sceIoDirent* entry);
 int sceStdioConvertError(int kind, int error);
+int sceSifInitIopHeap(void);
+int sceSifRebootIop(const char* image);
+int sceSifSyncIop(void);
+int sceFsReset(void);
+int sceSifLoadModule(const char* name, int args, const char* argp);
 int sceSifStopModule(int id, int args, const char* argp, int* result);
 int sceSifUnloadModule(int id);
 #ifdef __cplusplus

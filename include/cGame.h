@@ -1,6 +1,7 @@
 #ifndef CGAME_H
 #define CGAME_H
 
+#include "PlayerFixData.h"
 #include "cPlCtrl.h"
 #include "cRoom.h"
 
@@ -104,17 +105,17 @@ struct COUNTRY_STATUS
 /* The beginning of GENERAL_STATUS and COUNTRY_STATUS. */
 struct GENERAL_INIT_DATA
 {
-    u8 isAlive;
-    u8 master;
-    u8 battleRate;
-    int countryFlag;
+    u8 isAlive;      /* 0x00 */
+    u8 master;       /* 0x01 */
+    u8 battleRate;   /* 0x02 */
+    int countryFlag; /* 0x04 */
 };
 
 struct COUNTRY_INIT_DATA
 {
-    u8 owner;
-    u8 field_0x01; /* 0xFF in each row; for COUNTRY_STATUS::field_0x02 */
-    int neighbourFlag;
+    u8 owner;          /* 0x00 */
+    u8 field_0x01;     /* 0x01: 0xFF in each row; for COUNTRY_STATUS::field_0x02 */
+    int neighbourFlag; /* 0x04 */
 };
 
 /* How a battle of the story mode ended. */
@@ -422,11 +423,8 @@ void GameTask();
 
 extern cGame Game;
 
-extern int PlayerArmyTbl[];    /* eArmyId of each character */
-extern u32 PlayerDLLFilecodeTbl[];   /* the module of each character */
-extern u32 EmPlayerDLLFilecodeTbl[]; /* and the one with him as an enemy */
 /* In a module: how a war begins. */
 extern COUNTRY_INIT_DATA country_init_data[COUNTRY_MAX];
-extern GENERAL_INIT_DATA general_init_data[PLAYER_MAX][GENERAL_MAX];
+extern GENERAL_INIT_DATA general_init_data[][GENERAL_MAX];
 
 #endif

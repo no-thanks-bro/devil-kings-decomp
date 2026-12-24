@@ -287,4 +287,25 @@ public:
     /* size 0xF620 */
 };
 
+/* The tables of cRoomResult_data */
+extern SSPolyData room_result_poly_data[];
+extern SSMoveData rr_type03_speed_data[];
+extern SSMoveData rr_BG_speed_data[];
+extern SSLetterData rr_letter_pos_data[];
+extern SSLetterData rr_msg_pos_data[];
+extern SSNumberData rr_numerical_pos_data[];
+extern f32 rr_letter_color_data[][4];
+extern SSBarData RR_BarData[];
+extern u32 rr_ItemTexData[];
+extern int rr_SpcialBonusData[];
+extern SSUVData rr_uv_anime_data[][4];
+extern u16 TresureType00Data[][2][3];
+extern u16 TresureDataTypeData[];
+extern u8 TresureType01Data[2][3][6];
+extern u8 TresureType02Data[2][7][6];
+extern u16 TresureITEMOmikujiData[][2]; /* how often a lot is drawn (of 0x100, all rows up to this one), and which one */
+extern u16 TresureITEMData[][7][4];
+extern u16 TresureWEAPONData[][6][5];
+extern u16 ValuableTresureITEMData[][30][2];
+
 #endif

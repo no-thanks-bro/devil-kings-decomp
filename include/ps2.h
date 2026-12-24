@@ -9,6 +9,7 @@ public:
     virtual ~classPS2() {}
     void initialize();
     void execute();
+    void terminate();
 
     classPAD_WORK pad; /* 0x000 */
 };

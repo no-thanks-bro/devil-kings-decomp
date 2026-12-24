@@ -16,6 +16,7 @@
 #include "cMovie.h"
 #include "cPlCtrl.h"
 #include "cSndSE.h"
+#include "cStageSelect.h"
 #include "cVram.h"
 #include "global.h"
 #include "libpad.h"
@@ -71,31 +72,10 @@ enum
     FRAME_HOUR = 60 * FRAME_MIN
 };
 
-extern SSPolyData mission_accomplishment_poly_data[];
 extern s16 uso_eff_time_data[2]; /* what the timer shows when the effect and the voice begin */
 extern u32 WinVoiceData[PLAYER_MAX];
 extern u32 EndingMovieData[PLAYER_MAX];
 
-/* One of the two ends that a colour goes to and fro between. */
-struct FLASH_COLOR
-{
-    f32 rgba[4]; /* 0x00 */
-    f32 speed;   /* 0x10: from here to the other one */
-    f32 add;     /* 0x14 */
-    s16 timer;   /* 0x18 */
-    s16 count;   /* 0x1A: of the second one: how often it flashes */
-};
-
-extern f32 stage_map_color_data[][3];
-extern FLASH_COLOR FlashColorData[][2];
-extern f32 MapPointPosData[COUNTRY_MAX][2];
-extern SSMoveData ma_type03_speed_data[];
-extern SSMoveData ma_BG_speed_data[];
-extern SSLetterData ma_letter_pos_data[];
-extern SSNumberData ma_numerical_pos_data[];
-extern f32 ma_letter_color_data[][4];
-extern SSBarData MA_BarData[];
-extern u32 ma_ItemTexData[];
 extern u8 MA_type07_FaceUVData[PLAYER_MAX][2];
 extern u8 MA_type07_TechUVData[7][2];
 extern f32 ma_type08_data[4][8];
@@ -2365,13 +2345,13 @@ void cMissionAccomplishment::FlashColorProcessing()
     s16 j;
     s16 rest;
     SSWk *fl;
-    FLASH_COLOR *data;
+    SSFlashColor *data;
     f32 *end;
     f32 value;
 
     for (i = 0; i < FLASH_MAX; i++) {
         fl = &flash[i];
-        data = FlashColorData[fl->kind];
+        data = FlashColorData[fl->kind].to;
         flashState[i] = 0;
         if (fl->action == FLASH_START) {
             if (--fl->timer > 0)

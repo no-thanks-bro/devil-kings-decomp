@@ -42,6 +42,8 @@ void Main_malloc();
 void InitContainer();
 void DispBuildType();
 
+int Main_Get_Vsync(int cause);
+
 extern char Serial_no[]; /* when this version was built */
 extern MEM_WORK Mem;
 extern int Disp_ctr;     /* frames until the picture is switched on */

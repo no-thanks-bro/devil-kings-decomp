@@ -17,17 +17,20 @@ class cIdPoly4FT;
 class cIdPoly4G;
 class cIdPoly4GT;
 
+/* One of the two ends that a colour goes to and fro between. */
+struct SSFlashColor
+{
+    f32 rgba[4]; /* 0x00: where it begins */
+    f32 speed;   /* 0x10: from here to the other one */
+    f32 add;     /* 0x14: to the speed in each frame */
+    s16 timer;   /* 0x18: frames until it begins */
+    s16 count;   /* 0x1A: of the second: how often, cStageSelect::FLASH_ENDLESS */
+};
+
 /* A colour that flashes: from the first of the two to the second one, and back again. */
 struct SSFlashData
 {
-    struct
-    {
-        f32 rgba[4]; /* 0x00: where it begins */
-        f32 speed;   /* 0x10 */
-        f32 add;     /* 0x14: to the speed in each frame */
-        s16 timer;   /* 0x18: frames until it begins */
-        s16 count;   /* 0x1A: of the second: how often, cStageSelect::FLASH_ENDLESS */
-    } to[2];
+    SSFlashColor to[2];
 };
 
 /* One colour of a country that changes hands. */
@@ -341,6 +344,31 @@ public:
     /* size 0x11170 */
 };
 
+/* The tables of cStageSelect_data */
 extern SSPolyData stage_select_poly_data[]; /* the table of its parts */
+extern u8 convert_stage_photo_data[];
+extern u8 convert_stage_name_data[];
+extern int convert_stage_number_data[]; /* the stage of each lord */
+extern int convert_stage_to_stage_data[];
+extern int convert_stage_to_stage_data2[];
+extern u8 convert_EMID_to_name_data[];
+extern u8 convert_after_result_msg_data[];
+extern f32 stage_map_color_data[][3];
+extern SSMapFlashData map_flash_color_data[];
+extern u8 CPU_battle_judge_data[][BATTLE_MAX]; /* how many lords are left when the CPU stops its battles */
+extern u8 CPUProgressData[][4];
+extern u8 CPU_battle_defence_data[];             /* the battle in which the player is attacked */
+extern u8 CPU_power_rank_data[][GENERAL_MAX];
+extern SSMoveData ss_type03_speed_data[];
+extern SSLetterData ss_letter_pos_data[];
+extern f32 ss_letter_color_data[][4];
+extern SSNumberData ss_numerical_pos_data[];
+extern SSLetterData ss_msg_pos_data[];
+extern SSPanelMoveData photo_panel_Rdata[][cStageSelect::PANEL_MAX];
+extern SSPanelMoveData photo_panel_Ldata[][cStageSelect::PANEL_MAX];
+extern SSMoveData ss_BG_speed_data[];
+extern SSFlashData FlashColorData[];
+extern u8 CPU_power_rank_data2[][GENERAL_MAX];
+extern f32 MapPointPosData[COUNTRY_MAX][2];
 
 #endif

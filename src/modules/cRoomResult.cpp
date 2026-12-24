@@ -115,31 +115,13 @@ enum
     VALUABLE_UNLOCK = 1 /* see CheckITEMUnlock() */
 };
 
-extern SSPolyData room_result_poly_data[];
 extern u32 OmikujiTexData[6];
-extern SSLetterData rr_msg_pos_data[];
 extern FIGURE_DATA FigureSearchData[9];
 extern u8 WS_type07_TechUVConvertData[PLAYER_MAX][6];
-extern SSUVData rr_uv_anime_data[][4];
 extern u8 RR_UVanimeMaxData[];
-extern int rr_SpcialBonusData[];
 extern f32 ScoreMultiData[];
-extern u8 TresureType01Data[2][3][6];
-extern u8 TresureType02Data[2][7][6];
-extern u16 TresureType00Data[][2][3];
-extern u16 TresureDataTypeData[];
-extern u16 TresureWEAPONData[][6][5];
-extern u16 TresureITEMData[][7][4];
-extern u16 ValuableTresureITEMData[][30][2];
 extern s16 TC_side_L_data[5];
 extern s16 TC_side_R_data[5];
-extern SSMoveData rr_type03_speed_data[];
-extern SSMoveData rr_BG_speed_data[];
-extern SSLetterData rr_letter_pos_data[];
-extern SSNumberData rr_numerical_pos_data[];
-extern f32 rr_letter_color_data[][4];
-extern SSBarData RR_BarData[];
-extern u32 rr_ItemTexData[];
 extern u8 RR_type07_FaceUVData[PLAYER_MAX][2];
 extern u8 RR_type07_TechUVData[7][2];
 extern u8 RR_type10_ItemUVData[4][2];

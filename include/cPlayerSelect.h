@@ -244,16 +244,8 @@ extern SSMoveData ps_type03_speed_data[]; /* GUESS: for ss_w_prog_type03(), noth
 extern SSLetterData ps_letter_pos_data[];
 extern SSNumberData ps_numerical_pos_data[];
 extern f32 ps_letter_color_data[][4];
-/* and those it shares with the choice of a stage */
-extern int convert_stage_to_stage_data[];
-extern int convert_stage_to_stage_data2[];
 extern int convert_stage_to_EMID_data[];
 extern int FreeModeMaskStageData[]; /* the stages of a character that are free from the start */
-extern u8 CPU_power_rank_data[][GENERAL_MAX];
-extern u8 CPU_power_rank_data2[][GENERAL_MAX];
-extern u8 CPU_battle_defence_data[];
-extern u8 CPUProgressData[][4];
 extern u8 FirstCountryNum[];
-extern u16 TresureITEMOmikujiData[][2]; /* GUESS: how often a lot is drawn (of 0x10000, all rows up to this one), and which one */
 
 #endif

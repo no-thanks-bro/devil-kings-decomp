@@ -33,7 +33,6 @@ typedef QWORD *(*CREAT_PACKET)(u32 *packet, QWORD *gif);
 VRAM_INFO Vinfo[VRAM_INFO_MAX];
 u8 clutInfo[VRAM_KIND_MAX][CLUT_INFO_MAX];
 VRAM_INFO_SUB VinfoSub[VRAM_KIND_MAX];
-QWORD Ndc[3];
 
 void Tim2LoadTexture(int psm, u32 addr, int bw, int w, int h, u32 image);
 static int Tim2CalcBufWidth(int psm, int w);

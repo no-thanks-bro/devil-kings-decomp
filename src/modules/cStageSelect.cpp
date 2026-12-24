@@ -14,6 +14,7 @@
 #include "cIdPoly4G.h"
 #include "cIdPoly4GT.h"
 #include "cPlCtrl.h"
+#include "cRoomResult.h"
 #include "cSndSE.h"
 #include "cTitle.h"
 #include "cVoice.h"
@@ -109,30 +110,8 @@ enum
         } \
     }
 
-/* Tables of other files */
-extern f32 MapPointPosData[COUNTRY_MAX][2];
-extern int convert_stage_number_data[]; /* the stage of each lord */
-extern u8 convert_stage_name_data[];
-extern u8 convert_EMID_to_name_data[];
-extern u8 CPU_battle_judge_data[][BATTLE_MAX]; /* how many lords are left when the CPU stops its battles */
-extern u8 CPU_battle_defence_data[];             /* the battle in which the player is attacked */
-extern u8 convert_after_result_msg_data[];
-extern u16 TresureITEMOmikujiData[][2];
+/* A table of cPlayerSelect */
 extern u8 OmikujiDiffData[7];
-extern SSLetterData ss_msg_pos_data[];
-extern VEC ss_letter_color_data[];
-
-extern f32 stage_map_color_data[][3];
-extern SSMapFlashData map_flash_color_data[];
-extern SSFlashData FlashColorData[];
-extern u8 convert_stage_photo_data[];
-extern SSPanelMoveData photo_panel_Rdata[][cStageSelect::PANEL_MAX];
-extern SSPanelMoveData photo_panel_Ldata[][cStageSelect::PANEL_MAX];
-extern SSLetterData ss_letter_pos_data[];
-extern SSNumberData ss_numerical_pos_data[];
-extern SSMoveData ss_BG_speed_data[];
-extern SSMoveData ss_type03_speed_data[];
-
 
 cStageSelect::cStageSelect() : step(STEP_INIT)
 {
