@@ -1,9 +1,11 @@
 /* PrepareTrans__14cInstancePartsPA3_A3_fP6G_MATS, 612 bytes, 87.6%: the same instructions, other registers at 19 places, all in the loop.
-   Stuck: the game has the index of boneMat in $a1, the number of the joint in $a2, the part in $a0; here $a0, $a1, $a2.
-   The part comes first in the game, as if it had more uses.
-   Excluded: 30 forms of the loop (variables at the top or inside, the walk along child written out, obj in a local, pointer
-   to boneMat); permute.py (5 minutes) finds nothing. A local for parts->skinMat gives 91.6% with one addiu too many.
-   Next idea: an inline function that copies the matrix of a part (cParts), in place of copyMtx(). */
+   Stuck in the last block of the loop: its values get $v0 $v0 $v1 $v0 for the four rows, $a0 for the address boneMat[i] and $a1 for the test of the loop;
+   the game has $v1 $v0 $v1 $v0, $a1 and $a2, and $a0 for the part. The part and the number of the joint live over several blocks and get what is left,
+   so it is the order inside of this block that is wrong: as if one more value lived in it that leaves no code.
+   Excluded: 30 forms of the loop; 300 forms of the copy (macro, inline functions with every kind of parameter, getters of the matrix, structs, memcpy, volatile),
+   260 with pointers that are counted up, 1,900 with locals in every order: only three results. boneMat[i] worked out before getPartsPtr() gives $v1 $v0 $v1 $v0,
+   but then the addition stands at the top of the loop. permute.py --odd (18,800 forms) finds nothing.
+   Next idea: a branch behind getPartsPtr() that vanished, as in PenClothMove3 of cCloth. */
 /* Fills the matrices of the packet: those of the joints that the piece hangs on, and those of the model. */
 void cInstanceParts::PrepareTrans(MTX *boneMat, G_MATS *mats)
 {

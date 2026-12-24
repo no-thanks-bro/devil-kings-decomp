@@ -1,9 +1,15 @@
 /* SetOT__13cPartsManager, 1,372 bytes, 76.4%: 341 instructions of 343, the same work in the same order.
-   Stuck: in the first loop the game keeps i on the stack and bufferNo * 0x60 in $s7; here i gets a register and the product goes to
-   the stack. In both loops tags has $s1 and the index of the list $s2 or $s0, here the other way round.
-   Excluded: which variables the two loops share (48 forms), i and j at the top, a pointer to trans[bufferNo], Sys without the
-   pointer; permute.py: a `u16 i` pushes i to the stack (81.6%), but adds instructions.
-   Next idea: fewer uses of i in the first loop: a pointer to drawList[i] or to the entry of originParts. */
+   Stuck, two decisions of the register allocator:
+   1. In the first loop i lies on the stack. Its priority must be below 0.227 (that of bufferNo * 0x60), here it is 0.325 (13 uses, length 120).
+      It is so when the i of the first loop is still alive behind the loop: with `int i` at the top for the first loop only, and a probe
+      `numPrtsInfo = i;` at the end of the function, 89.6% match (the probe itself is 4 instructions too many). What used i there is not known.
+   2. tags has $s1 in both loops, j $s2 in the first and $s0 in the second. Priorities here: first loop j 1.26, the pointer into drawList 0.79,
+      tags 0.68; second loop 1.36, 0.80, 0.75. Either tags wants $s1 (a copy to or from a value in $s1), or j has fewer uses.
+   Excluded: which variables the two loops share (48 forms), i and j at the top, a pointer to trans[bufferNo], Sys without the pointer, the body of
+   the inner loops in both arms of an `if` on GetUseMaterialNo() (the calls are not joined), counting and comparing through references and small inline
+   functions (140 forms), tags through a second variable or a wrapper (68 forms); permute.py: a `u16 i` pushes i to the stack (81.6%), but adds instructions.
+   In the first loop fogA is stored before fogB (with the probe above; without it the score is a little lower).
+   Next idea: what reads i behind the first loop or in the second one. */
 void cPartsManager::SetOT()
 {
     SYSTEM_WORK *sys = &Sys;
