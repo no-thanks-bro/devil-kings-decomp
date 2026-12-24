@@ -134,6 +134,8 @@ public:
     int CheckViewVolumeXZEm(f32 *pos, f32 size, u8 kind);
     virtual ~cCamera() {}
     f32 *get_pos() { return pos; }
+    f32 *get_target() { return target; }
+    f32 *get_ang() { return ang; }
     f32 (*get_worldScreen())[4] { return worldScreen; }
     f32 *get_dir() { return dir; }
     static f32 ofs_cam_data[28];
@@ -243,10 +245,7 @@ public:
     VEC pos;                            /* 0x640 */
     f32 field_0x650;                    /* 0x650 */
     u8 field_0x654[0xC];                /* 0x654 */
-    f32 field_0x660;                    /* 0x660 */
-    f32 field_0x664;                    /* 0x664 */
-    f32 field_0x668;                    /* 0x668 */
-    f32 field_0x66c;                    /* 0x66C */
+    VEC ang;                            /* 0x660: GUESS */
     f32 field_0x670;                    /* 0x670 */
     u8 field_0x674[0xC];                /* 0x674 */
     f32 field_0x680;                    /* 0x680 */

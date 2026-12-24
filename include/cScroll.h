@@ -5,9 +5,45 @@
 #include "cOriginParts.h"
 #include "vector.h"
 
+struct PARTS_TAGS;
+struct PARTS_TRANS_TAGS;
 union QWORD;
 class cObj;
 class cObjScroll;
+class cOriginParts;
+
+/* The file with the ground of a room. */
+struct SCR_FILE
+{
+    u8 field_0x00[0xC];
+    int modelNum;  /* 0x0C */
+    u8 field_0x10[4];
+    u32 modelOfs;  /* 0x14: of SCR_FILE_GROUND [modelNum], from the start of the file */
+};
+
+struct SCR_FILE_GROUND
+{
+    f32 pos[3];  /* 0x00 */
+    f32 ang[3];  /* 0x0C */
+    f32 scale;   /* 0x18 */
+    u8 field_0x1c[0x2C];
+    u32 mdbOfs;  /* 0x48: from the start of the file */
+    u8 field_0x4c[4];
+    /* size 0x50 */
+};
+
+/* Squares that an event leaves out. */
+struct CLIP_DATA
+{
+    int x;
+    int z;
+};
+
+struct CLIP_TABLE
+{
+    int num;
+    CLIP_DATA data[1]; /* num of them */
+};
 
 /* The ground of a room, in blocks that are drawn near the camera. */
 class cScroll
@@ -15,34 +51,38 @@ class cScroll
 public:
     enum
     {
+        BLOCK_NUM_X = 60,
+        BLOCK_NUM_Z = 60,
+        DRAW_BLOCK_NUM = 27, /* so many squares are drawn */
+        CLIP_TABLE_MAX = 8,
         OBJ_MAX = 0x1324
     };
 
+    char *GetClipBlockBitsPointer(int dir, int side, int no);
     cScroll();
     ~cScroll();
-    int GetClipBlockBitsPointer(int, int, int);
     void InitScrArray();
     void ClearScrArray();
     void Release();
-    void SetDMATagsScroll(PARTS_TAGS *, cOriginParts *);
-    void PrepareTrans(cObj *, cOriginParts *, PARTS_TAGS *);
-    void SetOT(cOriginParts *, PARTS_TAGS *);
-    void SetGlobalMatrix2DMA(QWORD *, PARTS_TRANS_TAGS *);
-    int Initialize(u32, u32, int);
-    int InitializeTest(u32, u32, int);
+    void SetDMATagsScroll(PARTS_TAGS *tags, cOriginParts *parts);
+    void PrepareTrans(cObj *obj, cOriginParts *parts, PARTS_TAGS *tags);
+    void SetOT(cOriginParts *parts, PARTS_TAGS *tags);
+    void SetGlobalMatrix2DMA(QWORD *packet, PARTS_TRANS_TAGS *tags);
+    int Initialize(u32 scrFile, u32 texFile, int texNo);
+    int InitializeTest(u32 scrFile, u32 texFile, int texNo);
     void SetClipDistGame();
     void SetClipDistEvent();
-    void MoveOld(); /* return type ? */
+    void MoveOld();
     void Move();
     void CalcDrawObject();
     void MoveTest();
-    int CheckClipData(int, int);
+    int CheckClipData(int x, int z);
     void SetEvClip(int no);
     int GetDrawBlockIndexByIndex(int no, int x, int z);
-    cOriginParts *TransOld();
+    void TransOld();
     void Trans();
     void TransTest();
-    int IsDrawPosition(f32 *);
+    int IsDrawPosition(f32 *pos);
     void db_ScrTrans();
     /* Empties the list and gives it room for all models. */
     void InitVector()
@@ -51,33 +91,28 @@ public:
         objList.reserve(OBJ_MAX);
     }
 
-    u8 field_0x00[0x1C];               /* 0x000 */
-    int clipGame;                      /* 0x01C: 0 while an event has its own distance of view */
-    f32 fogOfs;                        /* 0x020 GUESS: is added to the fog of the ground */
-    f32 field_0x24;                    /* 0x024: two of the distances of the room (AFG) */
-    f32 field_0x28;                    /* 0x028 */
-    f32 field_0x02c;                   /* 0x02C: how far the models of the scenery are seen */
-    f32 field_0x030;                   /* 0x030: the same for those whose texture moves */
-    u8 field_0x34[0x19C];              /* 0x034 */
-    u8 field_0x1d0[0x3624];            /* 0x1D0 */
-    int field_0x37f4[12];              /* 0x37F4 ? */
-    int field_0x3824[19];              /* 0x3824 ? */
-    int field_0x3870;                  /* 0x3870 ? */
-    vector<cObjScroll *> objList;      /* 0x3874 */
-    void *clipData[8];                 /* 0x3884: the parts CLP of the room's file */
-    int evClip;                        /* 0x38A4 */
-    /* size 0x38A8 or more */
+    int drawDir;  /* 0x00: which eighth of the circle the camera looks into */
+    int drawSide; /* 0x04: the quarter of its square in which the camera stands */
+    int field_0x08;
+    int field_0x0c;
+    int field_0x10;
+    int field_0x14;
+    int field_0x18;
+    int clipGame;  /* 0x1C: 0 while an event has its own distance of view */
+    f32 fogOfs;    /* 0x20: GUESS: is added to the fog of the ground */
+    f32 fogDist;   /* 0x24: GUESS: where it begins; it goes to the vector unit with fogOfs */
+    f32 fogRate;   /* 0x28: GUESS */
+    f32 clipDist;  /* 0x2C: how far the models of the scenery are seen */
+    f32 clipDistST; /* 0x30: the same for those whose texture moves */
+    cObjScroll *block[BLOCK_NUM_Z * BLOCK_NUM_X]; /* 0x34: the ground of each square */
+    vector<cObjScroll *> objList;                 /* 0x3874 */
+    CLIP_TABLE *clipTable[CLIP_TABLE_MAX];        /* 0x3884 */
+    int clipNo;                                   /* 0x38A4: the one that holds now, -1 = none */
+    /* size 0x38A8 */
 };
 
 extern cScroll *g_rScr;
 
-extern u8 scrClipTblBit[0x4]; /* 0x2BA3C4 ? */
-extern int pgScrOriginParts; /* 0x2BA3C8 ? */
-extern int pgScrPartsTags; /* 0x2BA3CC ? */
-extern u8 g_scrObjClipDist[0x98]; /* 0x2BA3D0 ? */
-extern u8 scrClipTblOfs[0x1B88]; /* 0x2BA468 ? */
-extern cScroll g_Scroll; /* 0x64D180 */
-extern cOriginParts gScrOriginParts[600]; /* 0x650A28 */
-extern u8 gScrPartsTags[0x1E780]; /* 0x694A00 ? */
+extern cScroll g_Scroll;
 
 #endif

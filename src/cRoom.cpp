@@ -758,14 +758,14 @@ void cRoom::roomDataSet()
     afg = (f32 *)getDataExt("AFG", 0);
     cScroll *scroll = g_rScr;
     if (!afg) {
-        scroll->field_0x24 = 250.0f;
-        scroll->field_0x28 = 1.4f;
+        scroll->fogDist = 250.0f;
+        scroll->fogRate = 1.4f;
     } else {
-        scroll->field_0x24 = afg[0];
-        scroll->field_0x28 = afg[1];
+        scroll->fogDist = afg[0];
+        scroll->fogRate = afg[1];
     }
     for (int i = 0; i < 8; i++)
-        g_rScr->clipData[i] = (void *)getDataExt("CLP", i);
+        g_rScr->clipTable[i] = (CLIP_TABLE *)getDataExt("CLP", i);
     pScrSetWork->scrModelSet_Data(scrNo);
     afg = (f32 *)getDataExt("AFG", 0);
     cScrSet *scrSet = pScrSetWork;

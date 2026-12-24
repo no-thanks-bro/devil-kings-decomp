@@ -71,12 +71,12 @@ void cScrSetMdl::PartsWorldCalcCore()
 
 int cScrSetMdl::CheckClipViewVolume(f32 *center, f32 radius)
 {
-    return CamWork.CheckViewVolumeXZ(center, radius, g_rScr->field_0x02c, 10.0f);
+    return CamWork.CheckViewVolumeXZ(center, radius, g_rScr->clipDist, 10.0f);
 }
 
 int cScrSetMdlST::CheckClipViewVolume(f32 *center, f32 radius)
 {
-    return CamWork.CheckViewVolumeXZ(center, radius, g_rScr->field_0x030, 30.0f);
+    return CamWork.CheckViewVolumeXZ(center, radius, g_rScr->clipDistST, 30.0f);
 }
 
 void cScrSetMdlST::CalcOtZ()

@@ -41,6 +41,7 @@ public:
     u32 numScrollPartsTag;                            /* 0x348 */
     vector<cOriginParts *> scrollParts;               /* 0x34C: GUESS: the type of its elements */
     PARTS_TAGS *scrollPartsTag[SCROLL_PARTS_TAG_MAX]; /* 0x35C */
+    int inBlock;                                      /* 0x384: it is the one that cScroll draws for its square */
     /* size 0x390 */
 };
 
