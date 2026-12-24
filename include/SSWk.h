@@ -118,7 +118,7 @@ struct SSWk
     };
     f32 w;              /* 0x48 */
     f32 h;              /* 0x4C */
-    int field_0x50;
+    int priority;       /* 0x50: of the picture, when it is at its new place */
     u8 field_0x54[0xC];
     VEC rgba;           /* 0x60 */
     f32 alphaSpeed;     /* 0x70 */

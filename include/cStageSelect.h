@@ -6,6 +6,7 @@
 #include "cIdBase.h"
 #include "cIdObject.h"
 #include "cIdStrManager.h"
+#include "global.h"
 #include "SSWk.h"
 #include "sub_id.h"
 #include "sub_mori.h"
@@ -15,6 +16,45 @@ class cIdPoly4F;
 class cIdPoly4FT;
 class cIdPoly4G;
 class cIdPoly4GT;
+
+/* A colour that flashes: from the first of the two to the second one, and back again. */
+struct SSFlashData
+{
+    struct
+    {
+        f32 rgba[4]; /* 0x00: where it begins */
+        f32 speed;   /* 0x10 */
+        f32 add;     /* 0x14: to the speed in each frame */
+        s16 timer;   /* 0x18: frames until it begins */
+        s16 count;   /* 0x1A: of the second: how often, cStageSelect::FLASH_ENDLESS */
+    } to[2];
+};
+
+/* One colour of a country that changes hands. */
+struct SSMapFlashData
+{
+    enum
+    {
+        LORD = 888, /* rgba[0]: the colour of the lord who had it */
+        END = 999
+    };
+    f32 rgba[4]; /* 0x00 */
+    u8 timer;    /* 0x10 */
+};
+
+/* How the panel of a lord moves to the place next to it. */
+struct SSPanelMoveData
+{
+    f32 speedX;   /* 0x00 */
+    f32 speedY;   /* 0x04 */
+    f32 addX;     /* 0x08 */
+    f32 addY;     /* 0x0C */
+    f32 speedW;   /* 0x10 */
+    f32 speedH;   /* 0x14 */
+    f32 addW;     /* 0x18 */
+    f32 addH;     /* 0x1C */
+    int priority; /* 0x20 */
+};
 
 /* The map with the countries. */
 class cStageSelect : public cIdBase
@@ -55,15 +95,31 @@ public:
     {
         WORK_NAME = 3,         /* 14: the names of the lords' countries */
         WORK_PANEL = 18,       /* 5: the lords to choose from */
+        WORK_ARROW_RIGHT = 25,
+        WORK_ARROW_LEFT = 26,
         WORK_NAME_2 = 43,      /* 14: the same names once more */
         WORK_COUNTRY = 59,     /* 15 */
         WORK_TITLE = 78,       /* GUESS: what is written over the map at the end */
         WORK_TITLE_LETTER = 79, /* GUESS */
         WORK_STAGE_NAME = 80,  /* 17 */
         WORK_98 = 98,
+        WORK_PLAYER_PLACE = 102, /* 15: GUESS: a place on each country */
         WORK_118 = 118,
+        WORK_WARNING = 119,    /* GUESS: the screen gets red when the player is attacked */
+        WORK_MARK = 122,       /* 15: GUESS: a mark on each country that is attacked */
         WORK_GAUGE = 137,      /* 3: life, attack, defence with weapon and items */
         WORK_FILE = 155        /* 5: GUESS: the pictures with a file of their own */
+    };
+    /* The colours that flash */
+    enum FLASH_STATE
+    {
+        FLASH_WAIT = 0,
+        FLASH_RUN = 1,
+        FLASH_END = 2
+    };
+    enum
+    {
+        FLASH_ENDLESS = 0x7FFF
     };
     /* A text on the map. */
     struct MSG
@@ -183,9 +239,9 @@ public:
 
     int step;                                /* 0x530: STEP */
     s16 timer;                               /* 0x534 */
-    u16 field_0x536;                         /* 0x536 */
-    s8 field_0x538;                          /* 0x538 ? */
-    u8 field_0x539;                          /* 0x539 ? */
+    u16 padRepeat;                           /* 0x536: as JOY_WORK::repeat, with the stick */
+    s8 repeatStep;                           /* 0x538 */
+    s8 repeatTimer;                          /* 0x539 */
     u8 cpuCountry[COUNTRY_MAX];              /* 0x53A: the countries of cpuNo, 0xFF = no more */
     u8 cpuTargetCountry[COUNTRY_MAX];        /* 0x549: and those of cpuTargetNo */
     u16 countryOwnerOld[COUNTRY_MAX];        /* 0x558: before the battle of the CPU */
@@ -206,10 +262,9 @@ public:
     u8 *orderNowPos;                         /* 0xF420 */
     u8 *orderNextPos;                        /* 0xF424 */
     cLoadID loadId;                          /* 0xF428 */
-    u8 field_0xf5cc;                         /* 0xF5CC ? */
-    u8 field_0xf5cd;                         /* 0xF5CD ? */
-    u8 field_0xf5ce[0x2];                    /* 0xF5CE */
-    f32 field_0xf5d0;                        /* 0xF5D0 ? */
+    u8 pauseAction;                          /* 0xF5CC: SS_PAUSE_ACTION */
+    u8 pauseStep;                            /* 0xF5CD */
+    f32 pauseAlpha;                          /* 0xF5D0 */
     int conquestFlag;                        /* 0xF5D4: a bit for each country that was won just now */
     int countryFlagOld[GENERAL_MAX];         /* 0xF5D8: GENERAL_STATUS::countryFlag of each lord */
     SSBlackOut blackOut;                     /* 0xF62C */
@@ -220,27 +275,22 @@ public:
     u8 nextLordNum;                          /* 0xF660 */
     u8 judgeLordNum;                         /* 0xF661: the same, counted in judge_CPU_battle() */
     u8 panelNum;                             /* 0xF662 */
-    u8 panelCursor;                          /* 0xF663 */
+    s8 panelCursor;                          /* 0xF663 */
     int selectLord;                          /* 0xF664: the one that is attacked */
     u8 field_0xf668[0x2];                    /* 0xF668 */
-    u16 field_0xf66a;                        /* 0xF66A */
+    u16 panelPad;                            /* 0xF66A: which way the panels move, SCE_PADLright or SCE_PADLleft; the other way than the button */
     u8 lordCountryNum[GENERAL_MAX];          /* 0xF66C: how many countries each lord has */
-    u8 field_0xf681;                         /* 0xF681 ? */
+    s8 panelMoveNum;                         /* 0xF681: so many panels move at the moment */
     u8 titleNo;                              /* 0xF682: GUESS: which part of the title comes next */
     u8 isTitleEnd;                           /* 0xF683: the last one is there */
     u8 cpuOrder;                             /* 0xF684: the place in cGame::generalState where the search for an attacker goes on */
     u8 field_0xf685[0x3];                    /* 0xF685 */
     int nextR1;                              /* 0xF688: cGame::GAME_R1 */
-    u16 field_0xf68c;                        /* 0xF68C */
-    u8 field_0xf68e[0x2];                    /* 0xF68E */
-    u16 repeatPad;                           /* 0xF690: pressed, and again and again while it is held */
-    u8 field_0xf692[0x2A];                   /* 0xF692 */
-    int field_0xf6bc;                        /* 0xF6BC ? */
-    u8 field_0xf6c0[0x20];                   /* 0xF6C0 */
+    JOY_WORK pad;                            /* 0xF68C: the first controller */
     MSG msg[MSG_MAX];                        /* 0xF6E0 */
     PANEL_POS panelPos[PANEL_MAX];           /* 0xF708 */
-    s16 field_0xf758;                        /* 0xF758 ? */
-    s16 field_0xf75a;                        /* 0xF75A ? */
+    s16 loadNo;                              /* 0xF758: in SS_load_tex_data */
+    s16 loadTexNo;                           /* 0xF75A: the place of the texture */
     u8 field_0xf75c[0x4];                    /* 0xF75C */
     /* Of these only the steps are used. */
     SSWk loadWk;                             /* 0xF760 */
@@ -251,27 +301,22 @@ public:
     SSWk decideWk;                           /* 0x109C0: see DecideProcessing() */
     cAsyncLoadRTManager asyncLoad;           /* 0x10AA0 */
     u8 field_0x10de8[0x98];                  /* 0x10DE8 */
-    u8 field_0x10e80;                        /* 0x10E80 */
-    u8 field_0x10e81;                        /* 0x10E81 */
+    u8 isTitleReady;                         /* 0x10E80: the title has come so far that its picture may appear */
+    u8 isTitleLoaded;                        /* 0x10E81 */
     u8 isCountryStay;                        /* 0x10E82: GUESS: goes to cGame::countryStays */
     u8 field_0x10e83[0x1];                   /* 0x10E83 */
-    s16 field_0x10e84[7];                    /* 0x10E84 ? */
-    u8 field_0x10e92[2];                     /* 0x10E92 */
-    u8 loadStep;                             /* 0x10E94: GUESS: 2 = the picture is there */
-    u8 field_0x10e95[0x1];                   /* 0x10E95 */
-    u8 field_0x10e96;                        /* 0x10E96 ? */
-    u8 field_0x10e97;                        /* 0x10E97 ? */
-    u8 field_0x10e98[0x8];                   /* 0x10E98 */
-    cShake field_0x10ea0;                    /* 0x10EA0 */
+    s16 flashCount[FLASH_MAX];               /* 0x10E84: how often flash[] gets bright and dark again, FLASH_ENDLESS */
+    u8 flashState[FLASH_MAX];                /* 0x10E92: FLASH_STATE */
+    cShake shake;                            /* 0x10EA0: of the title */
     cShake field_0x10f20;                    /* 0x10F20 */
-    ShakeParam field_0x10fa0;                /* 0x10FA0 */
+    ShakeParam shakeParam;                   /* 0x10FA0 */
     GENERAL_STATUS generalBackup[GENERAL_MAX]; /* 0x10FE0: before the battle of the CPU */
     COUNTRY_STATUS countryBackup[COUNTRY_MAX]; /* 0x110DC */
     int selectCountryFlag;                   /* 0x11154: GUESS: a bit for the country that is attacked */
-    u8 field_0x11158;                        /* 0x11158 ? */
+    s8 seTimer;                              /* 0x11158: until the sound of the won countries comes again */
     u8 isStopEvent;                          /* 0x11159: 1 = the end stops a stream of the events too */
     u8 field_0x1115a[0x2];                   /* 0x1115A */
-    int field_0x1115c;                       /* 0x1115C ? */
+    int msgKind;                             /* 0x1115C: added to the texts of a battle of the CPU, 0 or MSG_CPU_BATTLE_RARE */
     u8 isCpuAnywhere;                        /* 0x11160: the lords of the CPU may attack countries that are not next to theirs */
     /* size 0x11170 */
 };
