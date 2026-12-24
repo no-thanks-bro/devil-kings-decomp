@@ -48,6 +48,7 @@ cPlWep1600 is the weapon of 16 to 20: one file for ten modules.
 **Player 08**: cPlWep0800, cPlWep0806, cEPl08 and the data of cPl08 match. Open in `src/modules/cPl08.cpp`: nine functions, all written, 91% to 99.7%, in `process/parked/cPl08/`
 (each head says what is stuck and what to try). Order: `r1_Attack_ryuha1`, `r1_hAttackJump` (order of a few stores), `r1_lAttackBack` then `r1_lAttack` (one place, the same in both),
 `r1_l2Attack` then `r1_Attack_ryuha2` (copy of the matrix), `r1_lAttackJump`, `r1_Attack_ryuha5`, `plCk`. `bareHand` (0x16F3): it fights without the hammer for a while.
+**Done: 00, 02, 05, 06, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change).
 **Done: 00, 02, 03, 05, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change).
 A second pattern: `cPl16.cpp` (attacks by the number of the motion, a table of frames in the function), `cPlWep1600.cpp` (one weapon for several players:
 tables of places on the stack, trails by player), `cEPl16.cpp` (the short form; it needs `cIdDrawManager.h` and `cScroll.h`).
@@ -143,13 +144,13 @@ What helped here, for other players:
 - `r1_l2AttackBack` of 01 and 15, `r1_hAttackJump` with water at frame 5: copy from here.
 - A number of a motion over 127 (`200 + attackStep * 2`): through a local `u32` (`addiu 0xC8`), else ours has `-0x38`. `(x & 1) == 0`, not `!(x & 1)`, for the timers of effects.
   Two `case`s with `seq`: one `u32 seq;` at the top of the function when both lie at one place of the stack.
+## cPl06 (done, with cPlWep0600, 0601, 0602, 0607 and cEPl06)
 ## cPl10 (open: `r1_Attack_ryuha2`, `r1_Attack_ryuha3`, `process/parked/cPl10/`; the rest with its weapons, cEPl10 and the data is done)
 ## cPl06 (begun: 14 of 22 functions, the data, cPlWep0601, 0602, 0607 and cEPl06 complete)
 
-- Open in `cPl06.cpp`, nothing written yet: `r1_l2Attack` (1,264), `r1_hAttackJump` (1,008), `r1_Attack_ryuha0` to `3` (764, 1,060, 1,224, 1,932), `r1_spCombo` (1,764), `plCk` (1,756).
-  Open in `cPlWep0600.cpp`: `attackPosScale` (708), `plWepCk` (1,008), `attack` (952; near cPlWep0000 and 1400). The members 0x16F0 to 0x16FC of `cPl06.h` have no names yet.
-- `plWep[]`: 0 and 2 come from its equipment, 1 is always `EM_ID_WEP_3`. A key test that is `andi; sltu` : `if (x & BIT) return 1; return 0;`.
-- cPlWep0607 (only in cPl06, not in cEPl06) takes its player from `PlCtrl.get_pPl()`.
+- `plWep[]`: 0 and 2 come from its equipment, 1 is always `EM_ID_WEP_3`. cPlWep0607 (only in cPl06) takes its player from `PlCtrl.get_pPl()`.
+- One register for `attackStep = 1` (int) and `rno2 = 1` or another `u8`: the `int` is set first, else there are two. Stores of a block keep the order `plPadInputClear(); attackStep = 1; rno2 = 1;`.
+- A mask that is `lui $a2, 0x4000` is 0x40000000. `seq` of two `case`s in one `$s` register: one variable at the top of the function; the one given to `checkPadChangeAction(&seq)` is another.
 
 ## Next: cPl10 (read, nothing written yet)
 

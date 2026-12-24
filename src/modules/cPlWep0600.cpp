@@ -3,7 +3,12 @@
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cEmCtrl.h"
-#include "include_asm.h"
+
+/* The motions of the player */
+enum
+{
+    MOT_L_ATTACK_JUMP = 73
+};
 
 cPlWep0600::cPlWep0600()
 {
@@ -50,8 +55,139 @@ void cPlWep0600::r0_init()
     rno0 = 1;
 }
 
-INCLUDE_ASM(attackPosScale__10cPlWep0600UiRA3_fR11ATK_CK_WORK);
+void cPlWep0600::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
+{
+    switch (attackPosScaleType) {
+    case cPl::ATTACK_POS_SCALE_TYPE_JUMP_L:
+        setAttackTbl(this, 0, 0, 10.0f, 0.0f, 5.0f, 10.0f);
+        break;
+    case cPl::ATTACK_POS_SCALE_TYPE_JUMP_H:
+        setAttackTbl(this, 0, 0, 10.0f, 0.0f, 15.0f, 10.0f);
+        break;
+    case cPl::ATTACK_POS_SCALE_TYPE_RYUHA0:
+        setAttackPos(this, 0, 14.0f, 0.0f, 10.0f, 5.0f);
+        break;
+    case cPl::ATTACK_POS_SCALE_TYPE_RYUHA1:
+        switch (parentPl->get_attackStep()) {
+        case 0:
+        case 1:
+            setAttackPos(this, 0, 15.0f, 0.0f, 10.0f, 15.0f);
+            break;
+        case 2:
+            setAttackPos(this, 0, 14.0f, 0.0f, 10.0f, 5.0f);
+            break;
+        }
+        break;
+    case cPl::ATTACK_POS_SCALE_TYPE_RYUHA2:
+        setAttackTbl(this, 0, 0, 20.0f, 0.0f, 0.0f, 33.0f);
+        setAttackTbl(this, 1, 0, 20.0f, 30.0f, 0.0f, 24.0f);
+        setAttackTbl(this, 2, 0, 20.0f, -30.0f, 0.0f, 24.0f);
+        break;
+    case cPl::ATTACK_POS_SCALE_TYPE_RYUHA3:
+        setAttackTbl(this, 0, 0, 10.0f, 0.0f, 8.0f, 10.0f);
+        break;
+    case cPl::ATTACK_POS_SCALE_TYPE_SP:
+        switch (hide) { /* how far the shot of the super combo reaches */
+        case 0:
+            setAttackTbl(this, 0, 0, 40.0f, 0.0f, 0.0f, 0.0f);
+            break;
+        case 1:
+            setAttackTbl(this, 0, 0, 80.0f, 0.0f, 0.0f, 0.0f);
+            break;
+        case 2:
+            setAttackTbl(this, 0, 0, 60.0f, 0.0f, 0.0f, 0.0f);
+            break;
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(plWepCk__10cPlWep0600);
+void cPlWep0600::plWepCk()
+{
+    attackNum = 1;
+    if (parentPl->get_nowAttackType() == cPl::CPL_ATK_TYPE_RYUHA2)
+        attackNum = 3;
+    if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_L)
+        setAttackTbl(this, 0, 0, 10.0f, 0.0f, 8.0f, 10.0f);
+    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == MOT_L_ATTACK_JUMP)
+        setAttackTbl(this, 0, 0, 10.0f, 0.0f, 5.0f, 10.0f);
+    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_H_ATTACK_JUMP_LOOP)
+        setAttackTbl(this, 0, 0, 10.0f, 0.0f, 15.0f, 10.0f);
+    if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_RYUHA0)
+        setAttackTbl(this, 0, 0, 14.0f, 0.0f, 10.0f, 5.0f);
+    if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_RYUHA1) {
+        switch (parentPl->get_attackStep()) {
+        case 0:
+        case 1:
+            setAttackTbl(this, 0, 0, 15.0f, 0.0f, 10.0f, 15.0f);
+            break;
+        case 2:
+            setAttackTbl(this, 0, 0, 14.0f, 0.0f, 10.0f, 5.0f);
+            break;
+        }
+    }
+    if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_RYUHA2) {
+        setAttackTbl(this, 0, 0, 20.0f, 0.0f, 0.0f, 33.0f);
+        setAttackTbl(this, 1, 0, 20.0f, 30.0f, 0.0f, 24.0f);
+        setAttackTbl(this, 2, 0, 20.0f, -30.0f, 0.0f, 24.0f);
+    }
+    if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_RYUHA3)
+        setAttackTbl(this, 0, 0, 10.0f, 0.0f, 8.0f, 10.0f);
+    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_UMA_L_ATTACK)
+        setAttackTbl(this, 0, 0, 8.0f, 0.0f, 0.0f, -15.0f);
+}
 
-INCLUDE_ASM(attack__10cPlWep0600);
+void cPlWep0600::attack()
+{
+    VEC pos;
+    VEC oldPos;
+    u32 i = 0;
+    u32 j = 0;
+
+    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_UMA_L_ATTACK) {
+        if (!(wepFlag & WEP_FLAG_ATTACK))
+            return;
+        for (j = 0; j < attackNum; j++) {
+            ATK_CK_WORK work;
+            VEC oldPos;
+            VEC pos;
+            int type;
+            int step;
+
+            if (wepStatus & WEP_STATUS_OWN_ATTACK) {
+                type = ownAttackType;
+                step = ownAttackStep;
+            } else {
+                type = parentPl->get_nowAttackType();
+                step = parentPl->get_attackStep();
+            }
+            parentPl->set_plAtkWork(&work, attackRange[j], (cPl::CPL_ATK_TYPE)type, step, hitNum);
+            cParts *parts = getPartsPtr(attackPartsNo[j]);
+            copyVec(pos, attackPos[j]);
+            if (attackPosScaleType)
+                attackPosScale(j, pos, work);
+            sceVu0ApplyMatrix(oldPos, parts->get_oldLMat()[0], pos);
+            sceVu0ApplyMatrix(pos, parts->getWMat2()[0], pos);
+            if (Attack_ck(*this, pos, oldPos, work))
+                parentPl->setAttackHitEm(getAtkHitEmPtr(atkHitEmNum - 1));
+        }
+    } else {
+        if (!(wepFlag & WEP_FLAG_ATTACK))
+            return;
+        for (i = 0; i < attackNum; i++) {
+            ATK_CK_WORK work;
+
+            parentPl->set_plAtkWork(&work, attackRange[i], (cPl::CPL_ATK_TYPE)parentPl->get_nowAttackType(),
+                                    parentPl->get_attackStep(), hitNum);
+            oldPos = parentPl->pos;
+            pos = parentPl->pos;
+            copyVec(pos, attackPos[i]);
+            if (attackPosScaleType)
+                attackPosScale(i, pos, work);
+            sceVu0ApplyMatrix(oldPos, parentPl->get_oldWMat()[0], pos);
+            sceVu0ApplyMatrix(pos, parentPl->getWMat2()[0], pos);
+            if (Attack_ck(*this, pos, oldPos, work))
+                parentPl->setAttackHitEm(getAtkHitEmPtr(atkHitEmNum - 1));
+        }
+    }
+}

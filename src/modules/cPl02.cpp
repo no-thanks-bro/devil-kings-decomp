@@ -798,7 +798,9 @@ void cPl02::r1_Attack_ryuha2()
         break;
     }
     ryuhaEffStep++;
-    u8 rest = ryuhaEffStep % 11; /* GUESS: not used, the game's own slip */
+    if (ryuhaEffStep % 11 == 0) {
+        /* GUESS: an effect that was taken out again; the game still does the division */
+    }
     if (timer != 0) {
         timer2 %= 10;
         if (timer2 == 0) {
