@@ -57,6 +57,8 @@ extern SSLetterPosData mc_letter_pos_data[];
 extern SSNumericalPosData mc_numerical_pos_data[];
 extern f32 mc_letter_color_data[][4];
 
+extern u8 FirstCountryNum[]; /* the country in which each character begins */
+
 /* Saving and loading. */
 class cMemoryCard : public cIdBase
 {

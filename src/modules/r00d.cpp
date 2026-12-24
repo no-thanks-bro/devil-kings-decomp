@@ -7,6 +7,7 @@
 #include "cScrSet.h"
 #include "cSndSE.h"
 #include "global.h"
+#include "main.h"
 #include "sub.h"
 
 /* The units and enemies that the events move. */

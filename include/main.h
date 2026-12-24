@@ -5,6 +5,9 @@
 
 /* A number from 0 to 255. */
 u32 GameRnd();
+/* Random numbers for the course of the game, from 0 to 1 and from -1 to 1. */
+f32 GameRand_set_sp0_1();
+f32 GameRand_set_sp1_1();
 
 /* The memory of the packets that ClearOt() and AddPrim() chain. */
 struct MEM_WORK
@@ -65,5 +68,10 @@ extern int After_tick;
 extern int Move_tick;
 extern int saveOtDraw_tick;
 extern int saveMove_tick;
+
+/* What the checks of cAtariData in one frame had to do. */
+extern int hit_check_num; /* 0x6444EC */
+extern int g_haiti_num;   /* 0x6444F0: objects */
+extern int g_poly_num;    /* 0x6444F4: polygons */
 
 #endif

@@ -8,6 +8,7 @@
 #include "cSndSE.h"
 #include "cVoice.h"
 #include "global.h"
+#include "main.h"
 #include "sub.h"
 
 /* The units that the events move. */

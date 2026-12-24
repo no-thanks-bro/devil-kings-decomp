@@ -8,6 +8,7 @@
 #include "cPlCtrl.h"
 #include "cWorldLight.h"
 #include "global.h"
+#include "main.h"
 #include "sub.h"
 #include "sub_draw.h"
 

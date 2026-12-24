@@ -149,9 +149,4 @@ public:
 
 extern cAtariData cAD; /* 0x3CDC80 */
 
-/* What the checks of one frame had to do. */
-extern int hit_check_num; /* 0x6444EC */
-extern int g_haiti_num;   /* 0x6444F0: objects */
-extern int g_poly_num;    /* 0x6444F4: polygons */
-
 #endif

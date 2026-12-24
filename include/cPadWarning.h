@@ -61,8 +61,6 @@ private:
     PAD_FADE msgFade;         /* 0x28 */
 };
 
-extern cPadWarning_Cockpit *grPadWarning_Cockpit;
-
 /* Shared with the same message at the start of the game (cBootPadCheck). */
 extern PAD_FADE g_BGFade_Pad_start;
 extern PAD_FADE g_BGFade_Pad_end;

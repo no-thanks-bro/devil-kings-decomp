@@ -11,6 +11,7 @@
 #include "cIdPoly4FT.h"
 #include "cIdPoly4G.h"
 #include "cIdPoly4GT.h"
+#include "cMemoryCard.h"
 #include "cPlCtrl.h"
 #include "cRoomResult.h"
 #include "cSndSE.h"

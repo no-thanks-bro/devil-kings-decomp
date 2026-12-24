@@ -14,6 +14,7 @@
 #include "cTobiCtrl.h"
 #include "global.h"
 #include "libc.h"
+#include "main.h"
 #include "sub.h"
 #include "sub_draw.h"
 #include "YsClip.h"

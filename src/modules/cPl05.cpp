@@ -13,6 +13,7 @@
 #include "caplib.h"
 #include "em_sub.h"
 #include "global.h"
+#include "main.h"
 #include "pad.h"
 #include "sub.h"
 

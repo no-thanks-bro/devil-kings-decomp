@@ -6,12 +6,10 @@
 #include "emlTsb.h"
 #include "libc.h"
 #include "vec.h"
+#include "caplib.h"
+#include "main.h"
 
 #define SOURCE_FILE "D:/muhon/prog/CSE/CseDmc.cpp"
-
-f32 capVu0LengthAB(f32 *a, f32 *b);
-u8 Rnd();
-extern "C" f32 acosf(f32 x);
 
 /* How the volume (in percent) falls with the distance */
 struct ATT_POINT
@@ -74,7 +72,7 @@ static void randomize(SE_PARAM *se, TSB_DATA *data)
             range = 0;
         if (range > 0x2000)
             range = 0x2000;
-        se->pitchbend += (Rnd() << 5) % (range * 2) - range;
+        se->pitchbend += ((int)Rnd() << 5) % (range * 2) - range;
     }
     if (data->param.se.vol_random != 0) {
         int range = data->param.se.vol_random;
@@ -82,7 +80,7 @@ static void randomize(SE_PARAM *se, TSB_DATA *data)
             range = 0;
         if (range > 0x7F)
             range = 0x7F;
-        se->vol += Rnd() % (range * 2) - range;
+        se->vol += (int)Rnd() % (range * 2) - range;
         if (se->vol < 0)
             se->vol = 0;
         if (se->vol > 0x7F)

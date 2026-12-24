@@ -246,6 +246,5 @@ extern SSNumberData ps_numerical_pos_data[];
 extern f32 ps_letter_color_data[][4];
 extern int convert_stage_to_EMID_data[];
 extern int FreeModeMaskStageData[]; /* the stages of a character that are free from the start */
-extern u8 FirstCountryNum[];
 
 #endif

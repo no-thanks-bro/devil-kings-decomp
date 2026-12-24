@@ -25,16 +25,12 @@ f32 Rand_set_sp0_1();
 f32 capVu0Sqrt(f32 value);
 f32 capVu0Length(f32 *v);
 /* 0, 0, 0, 1 */
-void capVu0UnitVector(f32 *v);
+void capVu0UnitVector(f32 *out);
 void capVu0NormalizeW(f32 *out, f32 *v);
-void capVu0ScaleVector(f32 *out, f32 *v, f32 scale);
-void capVu0AddVectorXYZ(f32 *out, f32 *a, f32 *b);
 /* The square of the length. */
 f32 capVu0SquareMag(f32 *v);
 /* The distance of two points. */
 f32 capVu0LengthAB(f32 *a, f32 *b);
-/* 0, 0, 0, 1 */
-void capVu0UnitVector(f32 *out);
 /* These leave the fourth value alone. */
 void capVu0AddVectorXYZ(f32 *out, f32 *a, f32 *b);
 void capVu0SubVectorXYZ(f32 *out, f32 *a, f32 *b);
@@ -48,8 +44,6 @@ void capVu0SinCos(f32 *out, f32 angle);
 f32 capVu0Acos(f32 c);
 f32 capVu0Atan2(f32 y, f32 x);
 void capVu0MakeRotMatrix(f32 (*out)[4], f32 *angle, ROT_ORDER order);
-/* 0, 0, 0, 1 */
-void capVu0UnitVector(f32 *out);
 void capVu0MakeTransMatrix(f32 (*out)[4], f32 *trans);
 void capVu0MakeScaleMatrix(f32 (*out)[4], f32 *scale);
 

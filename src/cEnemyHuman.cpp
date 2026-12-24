@@ -12,6 +12,7 @@
 #include "cSndSE.h"
 #include "global.h"
 #include "libc.h"
+#include "main.h"
 #include "sub.h"
 
 enum

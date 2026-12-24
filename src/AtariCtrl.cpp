@@ -6,6 +6,7 @@
 #include "caplib.h"
 #include "include_asm.h"
 #include "libc.h"
+#include "main.h"
 #include "stdio.h"
 
 #define SOURCE_FILE "D:/muhon/prog/AtariCtrl.cpp"

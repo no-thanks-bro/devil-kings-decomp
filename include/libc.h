@@ -7,7 +7,6 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-float atan2f(float y, float x);
 void* memset(void* p, int value, u32 size);
 void* memcpy(void* to, const void* from, u32 size);
 void* memmove(void* to, const void* from, u32 size);
@@ -39,8 +38,6 @@ int abs(int value);
 int puts(const char* s);
 void abort(void);
 void exit(int status);
-f32 tanf(f32 angle);
-f32 atan2f(f32 y, f32 x);
 
 void __assert(const char* file, int line, const char* expression);
 #ifdef __cplusplus
