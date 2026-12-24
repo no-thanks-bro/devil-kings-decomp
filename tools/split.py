@@ -15,10 +15,10 @@ at the places of the units, so that a corrected place takes a second and not a n
   - the section table of the ELF,
   - config/units.csv: the source files and where the code of each one starts,
   - config/sections.csv: where each one starts in the other sections (empty or no line = it has nothing
-    there; it ends where the next one starts), and three pieces of library code: crt0, lib_cri_adx, lib.
-    The starts come from the unique users of every variable (.data: 1,285 of 1,301 are in this order;
-    .bss: 610 of 868, because variables shared by files are laid out apart) and from the blocks of
-    literals of tools/units.py. A start can be some variables off: move it when a unit shows it,
+    there; it ends where the next one starts), and two pieces of library code: crt0, lib.
+    `lib` has the linker's lists and the vector unit programs too, `inline` the virtual tables. The starts come
+    from the blocks of literals (tools/units.py) and from the users of every variable. A start in .data or .bss can
+    be some shared variables off: move it when a unit shows it,
   - the names and function boundaries of tools/image.py. The names in config/symbols.csv are not used here:
     they are second names for the addresses (configure.py), so that a new name does not split everything anew.
 
