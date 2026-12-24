@@ -33,7 +33,7 @@ Samples in `process/notes/samples/` (make them samples for `tools/bakeoff.py`, i
 different files and modules). Decide with them: `-O2` or `-O3`; `-fno-exceptions`; the second rule of `tools/late_loads.py`
 (one constant of two widths): is it needed here? Read `DabDavis/eqoa-decomp`, notes on the alias rule (same compiler, no Capcom game): is
 there a natural form of the source that gives late loads with the unchanged compiler? If yes, that is better than a changed compiler.
-The user's decision on a changed compiler is in `STATE.md`. Done: `config/compiler.json` final, the guide's "(open)" marks gone, `docs/compiler.md`.
+The user has allowed the changed copy (`STATE.md`) and it is the default; a rule that is not needed here is switched on again, and `README.md` says what is left. Done: `config/compiler.json` final, the guide's "(open)" marks gone, `docs/compiler.md`.
 
 ### Part F3: the modules
 `config/not_rebuilt.txt` names 46. In 44 the image is right and only the order of the relocation entries differs in places

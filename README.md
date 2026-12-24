@@ -20,6 +20,14 @@ C and C++ source that compiles to a byte-identical copy of the original code. Wo
 This repository contains no game data. To build it you need your own copy of the game.
 Build instructions follow once the first source files are in.
 
+## The compiler
+
+The compiler is SN Systems' GCC 2.95.3, build 1.36, the closest one publicly available, with a change: for the C++
+code the build makes a copy of it in which two optimisation rules are switched off (five bytes together, see
+`tools/late_loads.py`). With the first rule the compiler reads a global variable before a store through a pointer; the
+original code reads it after the store in the places tested so far, so the game was probably built with a slightly
+different version. Whether the second rule has to be off for this game is still being tested.
+
 ## How it is made
 
 The work is done by AI coding agents (Claude) under human direction. A function only counts as

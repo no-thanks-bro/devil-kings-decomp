@@ -26,7 +26,7 @@ parts F1, F2, F3 and F4 in four lanes.** Nothing is running.
 | what | state |
 | --- | --- |
 | Compiler builds from the public collection `decompme/compilers` | allowed for *Resident Evil 4*; the same build is already in `tools/compilers/`. Nothing to download |
-| The changed copy of the compiler (`tools/late_loads.py`), said openly in `README.md` | **not answered yet**: until then the default profile is the unchanged compiler |
+| The changed copy of the compiler (`tools/late_loads.py`), said openly in `README.md` | **allowed** (24 December 2026): it is the default profile. Do not ask again. Part F2 tests both of its rules on more functions and keeps only what this game needs; if none is needed, back to the unchanged compiler |
 | Small assembly helpers that the original programmers wrote themselves | **ask once**, when the first one is needed (short, without jargon; go on with other parts meanwhile). The user has said they will say yes; after that yes the main session decides every further case and never asks again. Write the yes here |
 | Publishing on GitHub, every landing at once | allowed |
 

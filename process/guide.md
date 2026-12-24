@@ -10,8 +10,8 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 - **Compiler: SN GCC 2.95.3 build 1.36, `-O2 -G0`**, one setting for all files, C included. No `-g`, rtti on, no gp-relative access.
   29 of 33 samples written by hand matched (`process/notes/samples/`). (open) `-O2` against `-O3`, `-fno-exceptions`.
 - "Late loads": the game loads a global **after** a store through a pointer, build 1.36 before it. Profile `ee-gcc2.95.3-136-late-loads`
-  (a copy of the compiler with that rule off, `tools/late_loads.py`) gives the game's code (`Task_chain`, `Task_exit`, `Task_sleep`). Its use is
-  the user's decision: "Approvals" in `STATE.md`.
+  (a copy of the compiler with that rule off, `tools/late_loads.py`) gives the game's instructions (`Task_chain`, `Task_exit`,
+  `Task_sleep`, `SetClipDistEvent`; no sample gets worse). The user has allowed it and it is the default. (open) its second rule: part F2.
 - Short loops are filled to 6 instructions: `tools/ps2as.py` does it, nothing to do in the source.
 - **Nothing was removed by the linker**: 1,021 functions without a user are still there. Every function that the source writes must be in
   the game, and the other way round. There are no leftovers.
