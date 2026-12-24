@@ -16,6 +16,7 @@ int strncasecmp(const char* a, const char* b, u32 size);
 int strncmp(const char* a, const char* b, u32 size);
 int strcmp(const char* a, const char* b);
 u32 strlen(const char* s);
+char* strlwr(char* s);
 char* strcpy(char* to, const char* from);
 char* strcat(char* to, const char* from);
 char* strrchr(const char* s, int c);

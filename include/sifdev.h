@@ -4,7 +4,7 @@
 
 #include "types.h"
 
-enum { SCE_RDONLY = 1 };
+enum { SCE_RDONLY = 1, SCE_WRONLY = 2, SCE_CREAT = 0x200 };
 enum { SCE_SEEK_SET = 0, SCE_SEEK_CUR = 1, SCE_SEEK_END = 2 };
 
 #ifdef __cplusplus
