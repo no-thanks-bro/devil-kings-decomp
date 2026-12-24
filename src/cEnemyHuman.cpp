@@ -697,7 +697,7 @@ void cEnemyHuman::zokusei_mark_eff_move()
             setDmCnt(0);
         }
         if (!(emBaseFlg & EMBASEFLG_CLIP) && isShow()) {
-            if ((Game.get_pRoom()->frameCnt & 7) == 0)
+            if ((Game.get_pRoom()->gameNonStopCnt & 7) == 0)
                 effect_sys.emi_set(EFF_FIRE, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_3, 0, 0);
         }
         break;

@@ -2,6 +2,7 @@
 #ifndef GLOBAL_H
 #define GLOBAL_H
 
+#include "libgraph.h"
 #include "vec.h"
 
 /* The flags that the program sets for itself, by the names of its flag editor. */
@@ -203,6 +204,20 @@ struct JOY_WORK
     f32 worldAngle;                  /* 0x50: the same, seen from the camera */
 };
 
+/* The registers of the GS for the two pictures (Sony's sceGsDBuffDc, changed by Capcom). */
+struct capGsDBuffDc
+{
+    u8 field_0x000[0x70];
+    sceGifTag giftag0;  /* 0x070: a packet for each picture; it ends before the clearing or behind it */
+    u8 field_0x080[0x120];
+    sceGsRgbaq clear0;  /* 0x1A0: the colour that the picture is cleared with */
+    u8 field_0x1a8[0x38];
+    sceGifTag giftag1;  /* 0x1E0 */
+    u8 field_0x1f0[0x120];
+    sceGsRgbaq clear1;  /* 0x310 */
+    u8 field_0x318[0x258];
+};
+
 struct SYSTEM_WORK
 {
     JOY_WORK pad[2];         /* 0x000 */
@@ -211,14 +226,19 @@ struct SYSTEM_WORK
     u32 nextBufferNo;        /* 0x0B0: the one that the vertical blank shows while something is loaded */
     u32 oddField;            /* 0x0B4: which half of the picture the screen shows */
     u32 vsyncCount;          /* 0x0B8: Main_Get_Vsync() counts it, also in a pause */
-    u8 field_0x0BC[0x574];
+    u8 field_0x0BC[4];
+    capGsDBuffDc dbuff;      /* 0x0C0 */
     void *work;              /* 0x630: memory of the packets, from the default heap */
     void *workNow;           /* 0x634 */
     u16 startRoomNo;         /* 0x638: GUESS: where the game begins; the developers could set it */
     u16 startPlayerNo;       /* 0x63A */
     u8 field_0x63C[8];
     u16 scratchNo;           /* 0x644: the half of the scratchpad that DrawOt fills next */
-    u8 field_0x646[6];
+    u8 bgMode;               /* 0x646: 1 = the picture is cleared with a colour; Set_bg_mode() */
+    u8 bgModeOld;            /* 0x647: for Reset_bg_mode() */
+    u8 bgROld;               /* 0x648 */
+    u8 bgGOld;               /* 0x649 */
+    u8 bgBOld;               /* 0x64A */
     u32 ot[0x100];           /* 0x64C: chains of the packets, cleared by Main_draw_clear() */
     u32 otFront[0x20];       /* 0xA4C */
     u32 otBack[0x20];        /* 0xACC: GUESS: these two lie before and behind the picture */

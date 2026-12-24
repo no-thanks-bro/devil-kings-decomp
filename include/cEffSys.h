@@ -16,6 +16,10 @@ public:
         EFF_KIND_6 = 6, /* GUESS: the same, once */
         EFF_KIND_180 = 180
     };
+    void initIdEffect();
+    void clear_data_id();
+    void eff_move();
+    void eff_trans();
     int getWorkSize();
     int emi_set(u32 no, f32 *pos, f32 *ang, f32 (*mat)[4][4], cObj *obj, u16 partsNo, EFF_KIND kind, u16 flag, u8 group);
     /* The same for an effect of the menus and displays; pos is on the screen. */

@@ -7,6 +7,7 @@
 class cIdStrManager
 {
 public:
+    void Initialize(int mode);
     void ReleaseTextureALL();
     void Trans(u32 *packet, u32 *end);
     void SetOT();

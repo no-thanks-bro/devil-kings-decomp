@@ -1,13 +1,64 @@
 #include "cGame.h"
 #include "cADX.h"
+#include "cBootPadCheck.h"
 #include "cCamera.h"
+#include "cCaptureManager.h"
+#include "cDLLManager.h"
+#include "cEffSys.h"
+#include "cFilter.h"
+#include "cGallery.h"
+#include "cIdDrawManager.h"
+#include "cIdStrManager.h"
+#include "cLogo.h"
+#include "cMemory.h"
+#include "cMemoryCard.h"
+#include "cMissionAccomplishment.h"
+#include "cOption.h"
 #include "cPlCtrl.h"
+#include "cPlayerSelect.h"
+#include "cReplay.h"
+#include "cRoomResult.h"
 #include "cSndSE.h"
 #include "cSoundManager.h"
+#include "cStageSelect.h"
+#include "cTitle.h"
 #include "cVib.h"
+#include "cVram.h"
+#include "cWeaponSelect.h"
+#include "eprintf.h"
 #include "global.h"
-#include "include_asm.h"
+#include "libc.h"
+#include "main_sub.h"
+#include "multitask.h"
+#include "otw.h"
 #include "pad.h"
+#include "eekernel.h"
+#include "eeregs.h"
+#include "cMovie.h"
+#include "cVoice.h"
+#include "libdma.h"
+#include "libgraph.h"
+#include "libpad.h"
+#include "main.h"
+#include "mc.h"
+#include "trans.h"
+#include "include_asm.h"
+
+#define SOURCE_FILE "D:/muhon/prog/cGame.cpp"
+
+/* Ends the part of the game that ran. */
+#define DELETE_ID_BASE(line)                                                                \
+    Memory.set_heapKindCheckFlag(1);                                                        \
+    Memory.freeHeapKindCheck(idBase, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, line);          \
+    Memory.set_heapKindCheckFlag(0);                                                        \
+    delete idBase;                                                                          \
+    idBase = NULL
+
+enum
+{
+    FILE_LOADING_PICTURE = 2505,
+    FILE_ID_MODULE = 6545 /* the module with the menus */
+};
 
 /* Which place in the gallery a piece of music has. */
 struct MUSIC_GALLERY_CONVERT
@@ -28,7 +79,26 @@ extern s8 PlusParmeterData[];
 extern u16 ConvertPLIData[];
 extern u16 ConvertPLIData2[];
 
-INCLUDE_ASM(GameTask__Fv);
+cGame Game;
+
+void GameTask()
+{
+    Flg_on(Sys.sysFlag, SYS_GAME);
+    while (Flg_ck(Sys.sysFlag, SYS_GAME)) {
+        switch (Game.routine_0) {
+        case cGame::R0_INIT:
+            Game.init();
+            break;
+        case cGame::R0_MAIN:
+            Game.main();
+            break;
+        }
+        if (Flg_ck(Sys.debugFlag, DBG_CAPTURE_MODE))
+            CaptureManager.capture();
+        Task_sleep(1);
+    }
+    Task_exit();
+}
 
 cGame::cGame()
 {
@@ -41,33 +111,289 @@ cGame::~cGame()
 {
 }
 
-INCLUDE_ASM(init__5cGame);
+void cGame::init()
+{
+    routine_0 = R0_MAIN;
+    routine_1 = R1_BOOT_PAD_CHECK;
+    Print_page = 1;
+    Sys.workNow = Sys.work;
+    playerNo = Sys.startPlayerNo;
+    roomNo = Sys.startRoomNo;
+    cOtw_tag.initializeGame();
+    texManager = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 207) cTexManager;
+    texManager->init(1);
+    texManager->registTexure(FILE_LOADING_PICTURE, 0, VRAM_SYSTEM);
+    grIdDrawManager->Initialize(40, 70, 20, 320, 20, 300);
+    grIdStrManager->Initialize(0);
+    systemChangeToID();
+    setDefaultOption(true);
+    SetBlackFrameBuffer();
+    Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
+    isSoftReset = 0;
+}
 
-INCLUDE_ASM(main__5cGame);
+void cGame::main()
+{
+    Replay.Main();
+    OtDraw_tick = *T0_COUNT;
+    Move_tick = *T0_COUNT;
+    cOtw_tag.draw_ot();
+    cOtw_tag.initialize();
+    Game_tick = *T0_COUNT;
+    if (!Flg_ck(Sys.sysFlag, SYS_SOFT_RESET_NG) && (Sys.pad[0].on & SCE_PADselect) && (Sys.pad[0].on & SCE_PADstart)
+        && idBase != NULL)
+        Flg_on(Sys.sysFlag, SYS_SOFT_RESET);
+    if (Flg_ck(Sys.sysFlag, SYS_SOFT_RESET))
+        softReset();
+    switch (routine_1) {
+    case R1_BOOT_PAD_CHECK:
+        gameR1BootPadCheck();
+        idBase->trans();
+        break;
+    case R1_LOGO:
+        gameR1Logo();
+        idBase->trans();
+        break;
+    case R1_TITLE:
+        gameR1Title();
+        effect_sys.eff_move();
+        idBase->trans();
+        break;
+    case R1_PLAYER_SELECT:
+        gameR1PlayerSelect();
+        effect_sys.eff_move();
+        idBase->trans();
+        break;
+    case R1_STAGE_SELECT:
+        gameR1StageSelect();
+        effect_sys.eff_move();
+        idBase->trans();
+        break;
+    case R1_WEAPON_SELECT:
+        gameR1WeaponSelect();
+        effect_sys.eff_move();
+        idBase->trans();
+        break;
+    case R1_ROOM_MAIN:
+        filter_sys.init_loop();
+        gameR1RoomMain();
+        if (gameFlag & GAME_FLAG_DRAW) {
+            Objtrans_tick = *T0_COUNT;
+            Trans();
+            Objtrans_tick -= *T0_COUNT;
+            sceDmaSync((sceDmaChan *)D1_CHCR, 0, 0);
+            sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
+            FlushCache(0);
+            sceGsSyncPath(0, 0);
+            cOtw_tag.draw_otID();
+        }
+        break;
+    case R1_ROOM_RESULT:
+        gameR1RoomResult();
+        effect_sys.eff_move();
+        idBase->trans();
+        break;
+    case R1_MISSION_ACCOMPLISHMENT:
+        gameR1MissionAccomplishment();
+        effect_sys.eff_move();
+        idBase->trans();
+        break;
+    case R1_MEMORY_CARD:
+        gameR1MemoryCard();
+        effect_sys.eff_move();
+        idBase->trans();
+        break;
+    case R1_GALLERY:
+        gameR1Gallery();
+        effect_sys.eff_move();
+        idBase->trans();
+        break;
+    case R1_OPTION:
+        gameR1_Option();
+        effect_sys.eff_move();
+        idBase->trans();
+        break;
+    case R1_11:
+        effect_sys.eff_move();
+        idBase->trans();
+        break;
+    }
+    Adx.main();
+    Voice.main();
+    SndSE.main();
+    Movie.main();
+    mcExecute();
+    Move_tick -= *T0_COUNT;
+    sceGsSyncPath(0, 0xFFFF);
+    OtDraw_tick -= *T0_COUNT;
+    After_tick = *T0_COUNT;
+    switch (routine_1) {
+    case R1_BOOT_PAD_CHECK:
+    case R1_1:
+    case R1_2:
+    case R1_LOGO:
+    case R1_TITLE:
+    case R1_PLAYER_SELECT:
+    case R1_STAGE_SELECT:
+    case R1_WEAPON_SELECT:
+    case R1_ROOM_RESULT:
+    case R1_MISSION_ACCOMPLISHMENT:
+    case R1_11:
+    case R1_MEMORY_CARD:
+    case R1_GALLERY:
+    case R1_OPTION:
+        cOtw_tag.initializeID();
+        effect_sys.eff_trans();
+        grIdDrawManager->SetOT();
+        cOtw_tag.draw_otID();
+        break;
+    case R1_ROOM_MAIN:
+        if (gameFlag & GAME_FLAG_DRAW) {
+            Fil_tick = *T0_COUNT;
+            filter_sys.main();
+            Fil_tick -= *T0_COUNT;
+        }
+        break;
+    }
+    Game_tick -= *T0_COUNT;
+    After_tick -= *T0_COUNT;
+    saveOtDraw_tick = OtDraw_tick;
+    saveMove_tick = Move_tick;
+}
 
-INCLUDE_ASM(gameR1BootPadCheck__5cGame);
+void cGame::gameR1BootPadCheck()
+{
+    routine_1_next = R1_MEMORY_CARD;
+    field_0x713c = 5;
+    if (idBase == NULL) {
+        if (PadCheck.isAlive(PAD_1))
+            routine_1 = routine_1_next;
+        else
+            idBase = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 653) cBootPadCheck;
+    }
+    if (idBase != NULL && idBase->execute() == 1) {
+        DELETE_ID_BASE(663);
+        routine_1 = routine_1_next;
+    }
+}
 
-INCLUDE_ASM(gameR1Logo__5cGame);
+void cGame::gameR1Logo()
+{
+    if (idBase == NULL)
+        idBase = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 758) cLogo;
+    if (idBase->execute() == 1) {
+        DELETE_ID_BASE(765);
+        routine_1 = routine_1_next;
+    }
+}
 
-INCLUDE_ASM(gameR1Title__5cGame);
+void cGame::gameR1Title()
+{
+    if (idBase == NULL)
+        idBase = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 807) cTitle;
+    if (idBase->execute() == 1) {
+        DELETE_ID_BASE(820);
+        routine_1 = routine_1_next;
+    }
+}
 
-INCLUDE_ASM(gameR1PlayerSelect__5cGame);
+void cGame::gameR1PlayerSelect()
+{
+    if (idBase == NULL)
+        idBase = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 845) cPlayerSelect;
+    if (idBase->execute() == 1) {
+        DELETE_ID_BASE(852);
+        routine_1 = routine_1_next;
+    }
+}
 
-INCLUDE_ASM(gameR1WeaponSelect__5cGame);
+void cGame::gameR1WeaponSelect()
+{
+    if (idBase == NULL)
+        idBase = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 877) cWeaponSelect;
+    if (idBase->execute() == 1) {
+        DELETE_ID_BASE(884);
+        routine_1 = routine_1_next;
+    }
+}
 
-INCLUDE_ASM(gameR1StageSelect__5cGame);
+void cGame::gameR1StageSelect()
+{
+    if (idBase == NULL)
+        idBase = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 909) cStageSelect;
+    if (idBase->execute() == 1) {
+        DELETE_ID_BASE(916);
+        routine_1 = routine_1_next;
+    }
+}
 
-INCLUDE_ASM(gameR1RoomMain__5cGame);
+void cGame::gameR1RoomMain()
+{
+    if (idBase == NULL) {
+        Game.systemChangeToStage();
+        idBase = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 943) cRoom;
+    }
+    if (idBase->execute() == 1) {
+        DELETE_ID_BASE(950);
+        Game.systemChangeToID();
+        routine_1 = routine_1_next;
+    }
+}
 
-INCLUDE_ASM(gameR1RoomResult__5cGame);
+void cGame::gameR1RoomResult()
+{
+    if (idBase == NULL)
+        idBase = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 977) cRoomResult;
+    if (idBase->execute() == 1) {
+        DELETE_ID_BASE(984);
+        routine_1 = routine_1_next;
+    }
+}
 
-INCLUDE_ASM(gameR1MemoryCard__5cGame);
+void cGame::gameR1MemoryCard()
+{
+    if (idBase == NULL)
+        idBase = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1009) cMemoryCard;
+    if (idBase->execute() == 1) {
+        DELETE_ID_BASE(1016);
+        routine_1 = routine_1_next;
+    }
+}
 
-INCLUDE_ASM(gameR1MissionAccomplishment__5cGame);
+void cGame::gameR1MissionAccomplishment()
+{
+    if (idBase == NULL)
+        idBase = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1041) cMissionAccomplishment;
+    if (idBase->execute() == 1) {
+        DELETE_ID_BASE(1048);
+        routine_1 = routine_1_next;
+    }
+}
 
-INCLUDE_ASM(gameR1Gallery__5cGame);
+void cGame::gameR1Gallery()
+{
+    if (idBase == NULL)
+        idBase = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1073) cGallery;
+    if (idBase->execute() == 1) {
+        DELETE_ID_BASE(1080);
+        routine_1 = routine_1_next;
+    }
+}
 
-INCLUDE_ASM(gameR1_Option__5cGame);
+void cGame::gameR1_Option()
+{
+    if (idBase == NULL) {
+        cOption *option = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1105) cOption;
+
+        idBase = option;
+        option->mode = optionMode;
+    }
+    if (idBase->execute() == 1) {
+        DELETE_ID_BASE(1115);
+        routine_1 = routine_1_next;
+    }
+    routine_1 = routine_1_next;
+}
 
 cRoom *cGame::get_pRoom()
 {
@@ -85,17 +411,91 @@ int cGame::isRainyStage(u16 no)
     return rainy;
 }
 
-INCLUDE_ASM(softReset__5cGame);
+/* Back to the title. */
+void cGame::softReset()
+{
+    idBase->toRelease();
+    Flg_off(Sys.sysFlag, SYS_SOFT_RESET);
+    Game.set_routine_1_next(R1_TITLE);
+    Game.setTitleR1(6);
+    Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
+    isSoftReset = 1;
+}
 
-INCLUDE_ASM(loadingDispInit__5cGame);
+void cGame::loadingDispInit()
+{
+    loadingObj = grIdDrawManager->ReqIdPoly4FTI();
+    set_loadingXywh(304, 328, 192, 96);
+    set_loadingColor(0, 0, 0, 128);
+    set_loadingUv(0, 0, 256, 128);
+    loadingObj->set_XYWHi(loadingXywh, loadingColor, 2, 0, 0);
+    loadingObj->SetTexManager(texManager);
+    loadingObj->SetVramInfo((u32)0);
+    loadingObj->SetUVi(loadingUv);
+    loadingObj->DrawOn();
+    loadingObj->update();
+    loadingFade = LOADING_BRIGHTER;
+    Sys.nextBufferNo = Sys.bufferNo;
+    Flg_on(Sys.sysFlag, SYS_LOADING);
+    Flg_on(Sys.stopFlag, STOP_COCKPIT_DISP);
+}
 
-INCLUDE_ASM(loadingDispMove__5cGame);
+/* The picture becomes brighter and darker. */
+void cGame::loadingDispMove()
+{
+    if (loadingFade == LOADING_BRIGHTER) {
+        loadingColor[0]++;
+        loadingColor[1]++;
+        loadingColor[2]++;
+        if (loadingColor[0] > 128)
+            loadingFade = LOADING_DARKER;
+    } else {
+        loadingColor[0]--;
+        loadingColor[1]--;
+        loadingColor[2]--;
+        if (loadingColor[0] <= 0)
+            loadingFade = LOADING_BRIGHTER;
+    }
+    loadingObj->set_XYWHi(loadingXywh, loadingColor, 2, 0, 0);
+}
 
-INCLUDE_ASM(loadingDispRelease__5cGame);
+void cGame::loadingDispRelease()
+{
+    Flg_off(Sys.sysFlag, SYS_LOADING);
+    Flg_off(Sys.stopFlag, STOP_COCKPIT_DISP);
+    grIdDrawManager->ReturnIdObject(loadingObj);
+}
 
-INCLUDE_ASM(systemChangeToID__5cGame);
+/* The memory, the textures and the sounds for the menus. */
+void cGame::systemChangeToID()
+{
+    grIdDrawManager->SetWriteBuffToID();
+    Memory.setupIdHeap();
+    cVram_work.InitClutInfo();
+    cVram_work.initIDMap();
+    DLLManager.loadDLL(FILE_ID_MODULE);
+    effect_sys.initIdEffect();
+    SndSE.resetBankLoadRequest();
+    core0BankNo = SndSE.bankLoadRequest(0x97E, 0x7FFFFFFF, 0x7FFFFFFE);
+    while (SndSE.loadSoundData() != 1) {
+    }
+    memset(Sys.stopFlag, 0, sizeof(Sys.stopFlag));
+    Set_bg_mode(1, 0, 0, 0);
+}
 
-INCLUDE_ASM(systemChangeToStage__5cGame);
+/* The same for a battle. */
+void cGame::systemChangeToStage()
+{
+    grIdDrawManager->SetWriteBuffToGame();
+    DLLManager.unloadDLL(FILE_ID_MODULE);
+    Memory.setupRoomHeap(Game.roomNo);
+    grIdDrawManager->Reset();
+    cVram_work.InitClutInfo();
+    cVram_work.initStageMap();
+    effect_sys.clear_data_id();
+    memset(Sys.stopFlag, 0, sizeof(Sys.stopFlag));
+    Set_bg_mode(1, 0, 0, 0);
+}
 
 int cGame::get_playerArmy(u32 no)
 {
@@ -404,9 +804,3 @@ u16 cGame::ConvertPLID2(u16 no)
 }
 
 INCLUDE_ASM(get_ryuhaNo__5cGameUc);
-
-INCLUDE_ASM(__static_initialization_and_destruction_0$cGame);
-
-INCLUDE_ASM(_GLOBAL_$I$D__muhon_prog_cGame.cppPOaaaa);
-
-INCLUDE_ASM(_GLOBAL_$D$D__muhon_prog_cGame.cpputbaaa);

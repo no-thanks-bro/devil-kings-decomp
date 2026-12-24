@@ -112,6 +112,26 @@ enum {
 #define SCE_GS_SET_TEXCLUT(cbw, cou, cov) ((u64)(cbw) | ((u64)(cou) << 6) | ((u64)(cov) << 12))
 #define SCE_GS_SET_ZBUF(zbp, psm, zmsk) ((u64)(zbp) | ((u64)(psm) << 24) | ((u64)(zmsk) << 32))
 
+typedef struct sceGifTag {
+    u64 NLOOP : 15;
+    u64 EOP : 1;
+    u64 pad16 : 16;
+    u64 id : 14;
+    u64 PRE : 1;
+    u64 PRIM : 11;
+    u64 FLG : 2;
+    u64 NREG : 4;
+    u64 REGS;
+} sceGifTag;
+
+typedef struct sceGsRgbaq {
+    u8 R;
+    u8 G;
+    u8 B;
+    u8 A;
+    f32 Q;
+} sceGsRgbaq;
+
 /* Packets that move a picture to the GS and back. */
 typedef struct sceGsLoadImage {
     u32 packet[24];

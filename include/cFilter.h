@@ -5,6 +5,8 @@
 class cFILTER
 {
 public:
+    void init_loop();
+    void main();
     void BlurEffEnd();
 };
 

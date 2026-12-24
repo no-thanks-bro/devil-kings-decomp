@@ -1,19 +1,58 @@
 #include "main.h"
+#include "cGame.h"
+#include "cIdDrawManager.h"
+#include "eekernel.h"
+#include "eprintf.h"
+#include "global.h"
+#include "libgraph.h"
+#include "libgs.h"
+#include "otw.h"
 #include "include_asm.h"
 
 INCLUDE_ASM(main);
 
 INCLUDE_ASM(Main_Get_Vsync__Fi);
 
-INCLUDE_ASM(func_001F8D40);
+/* While something is loaded the vertical blank itself shows the picture for it. */
+static void Main_loading_vsync()
+{
+    VSync_flg = 0;
+    Sys.bufferNo = Sys.nextBufferNo;
+    MainGsSwapDBuffDc(&Sys.dbuff, Sys.bufferNo);
+    Sys.bufferNo ^= 1;
+    Sys.frame++;
+    cOtw_tag.draw_otID2();
+    cOtw_tag.initializeID();
+    Game.loadingDispMove();
+    iFlushCache(0);
+    sceGsSyncPath(0, 0);
+    grIdDrawManager->Trans();
+    grIdDrawManager->SetOT();
+    iFlushCache(0);
+    sceGsSyncPath(0, 0);
+    Sys.nextBufferNo = Sys.bufferNo;
+    Sys.bufferNo = 0;
+}
 
 INCLUDE_ASM(func_001F8E18);
 
 INCLUDE_ASM(func_001F8E38);
 
-INCLUDE_ASM(Main_draw_clear__Fv);
+void Main_draw_clear()
+{
+    SYSTEM_WORK *sys = &Sys;
 
-INCLUDE_ASM(Main_draw_test__Fv);
+    Mem.packetNow = Mem.packet;
+    ClearOt(sys->ot, 0x100);
+    ClearOt(sys->mojiOt, 2);
+    ClearOt(sys->otFront, 0x20);
+    ClearOt(sys->otBack, 0x20);
+    Moji_sys_init();
+}
+
+void Main_draw_test()
+{
+}
 
 INCLUDE_ASM(Main_draw_ot__Fv);
 

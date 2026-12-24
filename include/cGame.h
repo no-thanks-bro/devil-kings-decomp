@@ -149,6 +149,8 @@ public:
     enum GAME_R1
     {
         R1_BOOT_PAD_CHECK = 0,
+        R1_1 = 1,
+        R1_2 = 2,
         R1_LOGO = 3,
         R1_TITLE = 4,
         R1_PLAYER_SELECT = 5,
@@ -162,6 +164,11 @@ public:
         R1_GALLERY = 13,
         R1_OPTION = 14,
         R1_MAX = 15
+    };
+    /* gameFlag */
+    enum
+    {
+        GAME_FLAG_DRAW = 1 << 0 /* the battle is drawn */
     };
     /* routine_0 */
     enum

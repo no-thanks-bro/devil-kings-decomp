@@ -7,6 +7,7 @@
 #include "cListCtrl.h"
 #include "cObj.h"
 #include "cRoot.h"
+#include "eArmyId.h"
 #include "main.h"
 #include "types.h"
 #include "vec.h"
@@ -20,11 +21,6 @@ class cEmOrigin;
 class cEnemyHuman;
 class cPl;
 class cYarare;
-
-enum eArmyId
-{
-    eArmyId_0
-};
 
 struct OBA_SUB
 {
