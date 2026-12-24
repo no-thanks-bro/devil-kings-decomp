@@ -507,3 +507,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [.rodata] the name of a base class (`8cEFF_ANM`) stands behind the template classes, in the game before them -> the header with the lists comes after the headers of the classes (cEffSys).
 - [flow] the pointer of a list counts on in the slots of all branches to the end of the loop, and the loop's test reads through it (`bnel; lw`) -> `p++;` stands in both arms of the
   `if`, not once behind it (setEffMove__7cSetEff).
+- [order] a sum of squares in the middle of a division that is stored: the statement of the sum stands in front of the one with the division, and the sum goes into the variable
+  that gets the result, `rate = x * x + ..; m[3][i] = p / (r * r); rate = 1.0f - rate / (r * r);` (LightMatSet__11cWorldLight).

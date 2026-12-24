@@ -52,6 +52,9 @@ void sceVu0RotMatrix(f32 (*out)[4], f32 (*m)[4], f32 *angle);
 void sceVu0RotMatrixX(f32 (*out)[4], f32 (*m)[4], f32 angle);
 void sceVu0RotMatrixY(f32 (*out)[4], f32 (*m)[4], f32 angle);
 void sceVu0RotMatrixZ(f32 (*out)[4], f32 (*m)[4], f32 angle);
+/* The matrices of three lights: their directions, their colours with the ambient colour in the last row. */
+void sceVu0NormalLightMatrix(f32 (*out)[4], f32 *dir0, f32 *dir1, f32 *dir2);
+void sceVu0LightColorMatrix(f32 (*out)[4], f32 *color0, f32 *color1, f32 *color2, f32 *ambient);
 /* From the world to a camera at pos that looks along view. */
 void sceVu0CameraMatrix(f32 (*out)[4], f32 *pos, f32 *view, f32 *up);
 /* From the camera to the screen: its distance, the scale and the centre in both directions, the depths and the distances they stand for. */

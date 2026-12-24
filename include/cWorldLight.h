@@ -4,28 +4,86 @@
 #include "types.h"
 #include "vec.h"
 
+/* One light of a file */
+struct LIGHT_DATA
+{
+    enum
+    {
+        KIND_POINT = 0 /* gets weaker with the distance */
+    };
+
+    VEC pos;     /* 0x00 */
+    VEC color;   /* 0x10 */
+    u8 field_0x20[4];
+    int kind;    /* 0x24 */
+    f32 range;   /* 0x28 */
+    f32 power;   /* 0x2C */
+}; /* size 0x30 */
+
+/* The light of a scene; three LIGHT_DATA follow it. */
+struct LIGHT_CUT
+{
+    u8 field_0x00[0xC];
+    u8 bgColor[4];  /* 0x0C */
+    VEC ambient;    /* 0x10 */
+    u8 fogMax;      /* 0x20 GUESS */
+    u8 field_0x21[3];
+    u8 fogColor[4]; /* 0x24 */
+    f32 fogNear;    /* 0x28 */
+    f32 fogFar;     /* 0x2C */
+    u8 field_0x30[4];
+    u8 field_0x34[4];
+    f32 field_0x38;
+    f32 field_0x3c;
+}; /* size 0x40 */
+
+/* The file of the lights of a room */
+struct LIGHT_FILE
+{
+    u8 field_0x00[0x10];
+    u32 cutOffset[1]; /* 0x10: of each LIGHT_CUT, from the start of the file */
+};
+
+/* The light of the scenery and the characters, and the fog. */
 class cWorldLight
 {
 public:
+    enum
+    {
+        CHR_MAX = 23,        /* characters with a light and an ambient colour of their own */
+        CHR_ITEM = 10,       /* GUESS: LightMatSetItem() uses its light */
+        POINT_LIGHT_MAX = 2, /* SetPointLight() */
+        LIGHT_NUM = 3
+    };
+
+    /* a light of SetPointLight(); it lies in the first ones of the cut */
+    struct POINT_LIGHT_SLOT
+    {
+        int isUse;    /* 0x0: GUESS: nothing sets it */
+        int priority; /* 0x4 */
+    };
+
     cWorldLight();
     ~cWorldLight();
     void Reset();
     void CalcFog();
     void initGameBgColor();
     void Move();
-    int SetPointLight(int no, f32 *pos, f32 range, f32 *color, f32 power);
+    /* Gives the number of the light. */
+    int SetPointLight(int priority, f32 *pos, f32 range, f32 *color, f32 power);
     void KillPointLight(int no);
-    void LightMatSet(MTX dir, MTX color, MTX world, f32 *pos, f32 *ambient);
+    void LightMatSet(MTX light, MTX color, MTX world, f32 *pos, f32 *ambient);
     /* GUESS: the light and colour matrices of a model at pos. */
     void LightMatSetPL(MTX light, MTX color, MTX world, f32 *pos, f32 *ambient, int no);
-    void LightMatSetItem(MTX, MTX, MTX, f32 *, f32 *, int);
-    void LightMatSetScrOld(MTX, MTX, MTX, f32 *, f32 *);
+    /* For an item; no: 0 to 127, the light goes round it. */
+    void LightMatSetItem(MTX light, MTX color, MTX world, f32 *pos, f32 *ambient, int no);
+    void LightMatSetScrOld(MTX light, MTX color, MTX world, f32 *pos, f32 *ambient);
     void PrepareWorldLightScr();
     /* The same for the scenery. */
     void LightMatSetScr(f32 (*dir)[4], f32 (*color)[4], f32 (*world)[4], f32 *pos);
-    int LightLitSet(u32);
+    int LightLitSet(u32 adr);
     int LightLitSetDB();
-    int LightLitSetPL(u32, int);
+    int LightLitSetPL(u32 adr, int no);
     void ResetToInitAmb();
     void ResetToInitAmbScr();
     void ResetToInitAmbChr();
@@ -35,8 +93,8 @@ public:
     void GetInitAmbChr(f32 *color);
     void GetAmbScrNow(f32 *color);
     void GetAmbChrNow(f32 *color, int no);
-    void SetAmbScr(f32 *);
-    void SetAmbChr(f32 *, int);
+    void SetAmbScr(f32 *color);
+    void SetAmbChr(f32 *color, int no);
     void SetAmbScr(f32 *color, int time);
     void SetAmbChr(f32 *color, int no, int time);
     void SetFogCol(u8 r, u8 g, u8 b, int time);
@@ -45,89 +103,50 @@ public:
     void ResetToInitFog();
     void GetInitFog(u8 *r, u8 *g, u8 *b);
     void GetFogNow(u8 *r, u8 *g, u8 *b);
-    void LightCutSet(int);
+    void LightCutSet(int no);
 
-    int field_0x00;      /* 0x000 */
-    void *field_0x04;    /* 0x004 */
-    void *field_0x08;    /* 0x008 */
-    u8 field_0x0c[0x70]; /* 0x00C */
-    int field_0x7c[5];   /* 0x07C ? */
-    int field_0x90;      /* 0x090 */
-    int field_0x94;      /* 0x094 */
-    int field_0x98;      /* 0x098 ? */
-    int field_0x9c;      /* 0x09C ? */
-    void *field_0xa0;    /* 0x0A0 */
-    int field_0xa4[9];   /* 0x0A4 */
-    void *field_0xc8;    /* 0x0C8 ? */
-    u8 field_0xcc[0x2C]; /* 0x0CC */
-    int field_0xf8;      /* 0x0F8 ? */
-    int field_0xfc;      /* 0x0FC */
-    int field_0x100;     /* 0x100 */
-    int field_0x104;     /* 0x104 */
-    u8 field_0x108;      /* 0x108 */
-    u8 field_0x109;      /* 0x109 */
-    u8 field_0x10a;      /* 0x10A */
-    u8 field_0x10b;      /* 0x10B ? */
-    u8 field_0x10c;      /* 0x10C */
-    u8 field_0x10d;      /* 0x10D */
-    u8 field_0x10e;      /* 0x10E */
-    u8 field_0x10f;      /* 0x10F ? */
-    u8 fogColor[3];      /* 0x110: red, green, blue */
-    u8 field_0x113;      /* 0x113 ? */
-    u8 field_0x114[0xC]; /* 0x114 */
-    f32 field_0x120;     /* 0x120 */
-    f32 field_0x124;     /* 0x124 ? */
-    f32 field_0x128;     /* 0x128 ? */
-    f32 field_0x12c;     /* 0x12C ? */
-    f32 field_0x130;     /* 0x130 */
-    f32 field_0x134;     /* 0x134 ? */
-    f32 field_0x138;     /* 0x138 ? */
-    u8 field_0x13c[352]; /* 0x13C ?: 22 of 0x10 bytes, float first in each */
-    u8 field_0x29c[0x4]; /* 0x29C */
-    f32 field_0x2a0;     /* 0x2A0 */
-    f32 field_0x2a4;     /* 0x2A4 ? */
-    f32 field_0x2a8;     /* 0x2A8 ? */
-    f32 field_0x2ac;     /* 0x2AC ? */
-    f32 field_0x2b0;     /* 0x2B0 */
-    f32 field_0x2b4;     /* 0x2B4 ? */
-    f32 field_0x2b8;     /* 0x2B8 ? */
-    u8 field_0x2bc[352]; /* 0x2BC ?: 22 of 0x10 bytes, float first in each */
-    u8 field_0x41c[0x4]; /* 0x41C */
-    f32 field_0x420;     /* 0x420 */
-    f32 field_0x424;     /* 0x424 ? */
-    f32 field_0x428;     /* 0x428 ? */
-    f32 field_0x42c;     /* 0x42C ? */
-    f32 field_0x430;     /* 0x430 */
-    f32 field_0x434;     /* 0x434 ? */
-    f32 field_0x438;     /* 0x438 ? */
-    f32 field_0x43c;     /* 0x43C ? */
-    VEC field_0x440[22]; /* 0x440 ? */
-    int field_0x5a0;     /* 0x5A0 */
-    int field_0x5a4;     /* 0x5A4 */
-    int field_0x5a8[22]; /* 0x5A8 ? */
-    int field_0x600;     /* 0x600 */
-    f32 field_0x604[23]; /* 0x604 ? */
-    int field_0x660;     /* 0x660 */
-    f32 field_0x664[23]; /* 0x664 ? */
-    int field_0x6c0;     /* 0x6C0 */
-    f32 field_0x6c4;     /* 0x6C4 */
-    f32 field_0x6c8;     /* 0x6C8 */
-    f32 field_0x6cc;     /* 0x6CC */
-    int field_0x6d0;     /* 0x6D0 */
-    int field_0x6d4;     /* 0x6D4 */
-    int field_0x6d8;     /* 0x6D8 ? */
-    f32 fogA;            /* 0x6DC: GUESS: the vector unit makes the fog of a vertex from the two */
-    f32 fogB;            /* 0x6E0: GUESS */
-    u8 field_0x6e4[0xC]; /* 0x6E4 */
-    VEC field_0x6f0;     /* 0x6F0 ? */
-    VEC field_0x700;     /* 0x700 ? */
-    VEC field_0x710;     /* 0x710 ? */
-    VEC field_0x720;     /* 0x720 ? */
-    /* size 0x730 or more */
-};
+    LIGHT_FILE *file;                            /* 0x000 */
+    LIGHT_CUT *cut;                              /* 0x004: the one in use */
+    LIGHT_DATA *light;                           /* 0x008 */
+    u8 initFile[0x10];                           /* 0x00C: these three are used as long as there is no file */
+    LIGHT_CUT initCut;                           /* 0x020 */
+    LIGHT_DATA initLight;                        /* 0x060 */
+    POINT_LIGHT_SLOT pointLight[POINT_LIGHT_MAX]; /* 0x090 */
+    LIGHT_DATA *chrLight[CHR_MAX];               /* 0x0A0 */
+    /* The colour of the fog goes from start to target in time frames. */
+    int fogColorTime;                            /* 0x0FC */
+    int isFogColorMove;                          /* 0x100 */
+    int fogColorCount;                           /* 0x104 */
+    u8 fogColorTarget[4];                        /* 0x108 */
+    u8 fogColorStart[4];                         /* 0x10C */
+    u8 fogColor[4];                              /* 0x110: red, green, blue */
+    VEC ambScrTarget;                            /* 0x120: the ambient colours, in the same way */
+    VEC ambChrTarget[CHR_MAX];                   /* 0x130 */
+    VEC ambScrStart;                             /* 0x2A0 */
+    VEC ambChrStart[CHR_MAX];                    /* 0x2B0 */
+    VEC ambScr;                                  /* 0x420 */
+    VEC ambChr[CHR_MAX];                         /* 0x430 */
+    int isAmbScrMove;                            /* 0x5A0 */
+    int isAmbChrMove[CHR_MAX];                   /* 0x5A4 */
+    int ambScrTime;                              /* 0x600 */
+    int ambChrTime[CHR_MAX];                     /* 0x604 */
+    int ambScrCount;                             /* 0x660 */
+    int ambChrCount[CHR_MAX];                    /* 0x664 */
+    int isFogOfsMove;                            /* 0x6C0 */
+    f32 fogOfs;                                  /* 0x6C4: the near end of the fog moves by it */
+    f32 fogOfsStart;                             /* 0x6C8 */
+    f32 fogOfsTarget;                            /* 0x6CC */
+    int fogOfsTime;                              /* 0x6D0 */
+    int fogOfsCount;                             /* 0x6D4 */
+    int field_0x6d8;                             /* 0x6D8 */
+    f32 fogA;                                    /* 0x6DC: GUESS: the vector unit makes the fog of a vertex from the two */
+    f32 fogB;                                    /* 0x6E0: GUESS */
+    MTX scrColor;                                /* 0x6F0: of the scenery, PrepareWorldLightScr() makes it */
+}; /* size 0x730 */
 
 extern cWorldLight WorldLight;
 
-extern u8 pos_tbl[0x400]; /* 0x2AE1F0 ? */
+/* A circle with the radius 50 */
+extern f32 pos_tbl[128][2];
 
 #endif
