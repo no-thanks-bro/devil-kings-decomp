@@ -3,8 +3,6 @@
 
 #include "types.h"
 
-struct _PLAYER_PARAM;
-
 /* A point of a way through the stage. */
 struct UNIT_ROOT_POS
 {
@@ -21,6 +19,21 @@ struct UNIT_ROOT_DATA
     UNIT_ROOT_POS *pos; /* 0x8 */
 };
 
+/* The file with the ways of a stage: this, one entry for each way, the points. */
+struct UNIT_ROOT_FILE
+{
+    u16 num;              /* 0x00: how many ways */
+    u8 field_0x02[0xE];   /* 0x02 */
+};
+
+struct UNIT_ROOT_INFO
+{
+    u8 no;         /* 0x0 */
+    u16 posNum;    /* 0x2 */
+    u32 posOffset; /* 0x4: from the start of the file */
+};
+
+/* The ways of the units through the stage. */
 class cBlockRoot
 {
 public:
@@ -28,18 +41,22 @@ public:
     ~cBlockRoot();
     void Initialize();
     void Release();
+    /* Returns 1 if the stage has no file. */
     int FileRead_URoot();
-    int get_RootPoint_Base(UNIT_ROOT_POS *, u16, u16, f32 *);
-    int get_RootPoint(UNIT_ROOT_DATA *, u16, f32 *);
-    int get_NearRootPoint(UNIT_ROOT_DATA *, f32 *, u16 &);
-    int CheckHit(f32 &, f32 *);
-    int SetBase_RootData(UNIT_ROOT_DATA *, u8);
+    /* The point no of num, on the ground; returns 0 if there is none. */
+    int get_RootPoint_Base(UNIT_ROOT_POS *pos, u16 no, u16 num, f32 *out);
+    int get_RootPoint(UNIT_ROOT_DATA *root, u16 no, f32 *out);
+    /* The number of the point that is nearest to pos; returns 1 if there is no way. */
+    int get_NearRootPoint(UNIT_ROOT_DATA *root, f32 *pos, u16 &no);
+    /* The height of the ground at pos; returns 0 if there is no ground. */
+    int CheckHit(f32 &y, f32 *pos);
+    /* Looks for the way no; returns 1 if there is none. */
+    int SetBase_RootData(UNIT_ROOT_DATA *root, u8 no);
 
-    _PLAYER_PARAM *field_0x00; /* 0x000 ? */
-    void *field_0x04;          /* 0x004 ? */
-    void *field_0x08;          /* 0x008 ? */
-    _PLAYER_PARAM *field_0x0c; /* 0x00C ? */
-    /* size 0x10 or more */
+    void *data;           /* 0x0: the memory of the file */
+    UNIT_ROOT_FILE *file; /* 0x4: the same */
+    UNIT_ROOT_INFO *info; /* 0x8 */
+    UNIT_ROOT_POS *pos;   /* 0xC: the points of all ways; nothing reads it */
 };
 
 extern cBlockRoot cBR; /* 0x4883B0 */

@@ -24,7 +24,7 @@ struct MDB_HEADER
 struct MDB_PARTS
 {
     f32 pos[3];
-    int parentNo; /* 0x0C: counted from 1; below 0 = the model itself. GUESS */
+    int parentNo; /* 0x0C: counted from 0; below 0 = the model itself */
 };
 
 /* A strip of triangles. Its offsets are counted from its own start. */

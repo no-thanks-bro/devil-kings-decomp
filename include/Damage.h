@@ -164,11 +164,44 @@ struct DAMAGE_WORK
     u16 partsNo;     /* 0x5C: the part that was hit */
 };
 
+class cYarare;
+
+/* Looks whom a blow hits. */
+class cDamage
+{
+public:
+    enum
+    {
+        ATK_HIT_MAX = 8 /* so many are remembered for the attacker */
+    };
+
+    virtual ~cDamage() {}
+    /* The blow of em from start to end (NULL: at one place); parent = what em hangs on, it is not hit either. */
+    void init_atk(cEnemy *em, f32 *start, f32 *end, ATK_CK_WORK *atk, cEnemy *parent);
+    void hit_param_set(cEnemy *em, cYarare *yarare);
+    int attack_ck();
+
+    VEC start;        /* 0x00 */
+    VEC end;          /* 0x10 */
+    f32 *pStart;      /* 0x20 */
+    f32 *pEnd;        /* 0x24: NULL without an end */
+    cEnemy *em;       /* 0x28: the attacker, NULL = none */
+    cEnemy *parent;   /* 0x2C */
+    ATK_CK_WORK *atk; /* 0x30 */
+    u32 emflg;        /* 0x34: cEnemy::emflg for a blow without an attacker; nothing sets it */
+    /* 0x38: virtual table */
+    /* size 0x40 */
+};
+
+extern cDamage DmCtrl; /* 0x619390 */
+
 /* A blow at a line from start to end by em; returns whether it hit. */
 int Attack_ck(cEnemy &em, f32 *start, f32 *end, ATK_CK_WORK &work);
-/* The same for something that owner has shot. */
-int Attack_ck_tama(cEnemy &em, cEnemy *owner, f32 *start, f32 *end, ATK_CK_WORK &work);
+/* A blow of something that em has shot; em itself is not hit. */
+int Attack_ck_tama(cEnemy &tama, cEnemy *em, f32 *start, f32 *end, ATK_CK_WORK &work);
 /* A blow at pos that belongs to nobody: a wheel, a cannon. */
 void Attack_ck_no_enemy(f32 *pos, ATK_CK_WORK &work);
+/* Whether two balls touch. */
+int Ball_at_ck(VEC &a, f32 radiusA, VEC &b, f32 radiusB);
 
 #endif

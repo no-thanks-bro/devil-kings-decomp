@@ -3,23 +3,31 @@
 
 #include "types.h"
 
-struct _PLAYER_PARAM;
-
+/* The loadable modules that are in memory: rooms, menus, players, weapons. */
 class cDLLManager
 {
 public:
+    enum
+    {
+        DLL_MAX = 20
+    };
+
+    struct DLL
+    {
+        void *data; /* 0x0: NULL = a free place */
+        u32 fileNo; /* 0x4 */
+    };
+
     cDLLManager();
     virtual ~cDLLManager();
     void init();
-    void loadDLL(u32);
-    void unloadDLL(u32);
+    /* Loads the module fileNo if it is not there yet. */
+    void loadDLL(u32 fileNo);
+    void unloadDLL(u32 fileNo);
 
-    int field_0x00;            /* 0x000 */
-    _PLAYER_PARAM *field_0x04; /* 0x004 ? */
-    int field_0x08;            /* 0x008 */
-    int field_0x0c;            /* 0x00C */
-    u8 field_0x10[0x94];       /* 0x010 */
-    /* 0x0A4: virtual table */
+    int num;          /* 0x00: how many are loaded */
+    DLL dll[DLL_MAX]; /* 0x04 */
+    /* 0xA4: virtual table */
     /* size 0xA8 */
 };
 

@@ -3,56 +3,83 @@
 
 #include "types.h"
 
+/* A line of the log. */
 class cLogWork
 {
 public:
-    void print(int, int);
+    enum
+    {
+        TEXT_MAX = 64
+    };
+
+    void print(int x, int y);
     void clear();
 
-    u8 field_0x00;      /* 0x000 ? */
-    u8 field_0x01;      /* 0x001 ? */
-    u8 field_0x02[0x2]; /* 0x002 */
-    u8 field_0x04;      /* 0x004 */
-    u8 field_0x05[0x1]; /* 0x005 */
-    u8 field_0x06;      /* 0x006 */
-    u8 field_0x07;      /* 0x007 */
-    char field_0x08;    /* 0x008 */
-    u8 field_0x09;      /* 0x009 */
-    s16 field_0x0a;     /* 0x00A */
-    /* size 0xC or more */
+    u32 kind;            /* 0x00: GUESS: which part of the program it came from; only stored */
+    u8 color;            /* 0x04: of eprintf() */
+    u8 field_0x05[0x3];  /* 0x05 */
+    char text[TEXT_MAX]; /* 0x08 */
+    u32 field_0x48;      /* 0x48 */
+    /* size 0x4C */
 };
 
+/* Messages of the program for the developers: the last lines are shown on the screen for a while. */
 class cLog
 {
 public:
+    enum
+    {
+        LINE_MAX = 100
+    };
+    enum LOG_FLAG
+    {
+        LOG_REPEATED = 1 /* the last line came again */
+    };
+    /* How a message is added (mode). */
+    enum LOG_MODE
+    {
+        LOG_NO_DISP = 1,        /* does not bring the log onto the screen */
+        LOG_REPEAT_NO_DISP = 2, /* not when it is the same as the last one */
+        LOG_NO_PRINT = 4        /* does not go to the developers' PC */
+    };
+    enum
+    {
+        LOG_ALWAYS = 0xFF, /* dispTime: it stays on the screen */
+        LOG_COLOR_WARN = 0,
+        LOG_COLOR_ERR = 6
+    };
+
     void init();
-    void mes(u32, u8, const char *, ...);
-    void err(u32, u32, const char *, ...);
-    void warn(u32, u32, const char *, ...);
-    void vmes(u32, u8, const char *, char *);
-    void verr(u32, u32, const char *, char *);
-    void vwarn(u32, u32, const char *, char *);
+    void mes(u32 mode, u8 color, const char *format, ...);
+    void err(u32 mode, u32 kind, const char *format, ...);
+    void warn(u32 mode, u32 kind, const char *format, ...);
+    void vmes(u32 mode, u8 color, const char *format, char *args);
+    void verr(u32 mode, u32 kind, const char *format, char *args);
+    void vwarn(u32 mode, u32 kind, const char *format, char *args);
     void clear();
     int modeReset();
-    int modeSet(s16, s16, u8, u8);
+    int modeSet(s16 x, s16 y, u8 time, u8 lineNum);
     void disp();
-    int dispLineNum(s16, s16);
-    int on(u8);
-    int scrSet(s8);
-    cLog *add(u32, u32, const char *, char *);
+    int dispLineNum(s16 x, s16 y);
+    int on(u8 time);
+    /* Goes back to older lines (step above 0) or forward again. */
+    int scrSet(s8 step);
+    cLogWork *add(u32 mode, u32 kind, const char *format, char *args);
 
-    cLogWork field_0x00; /* 0x000 */
-    s16 field_0x0c;      /* 0x00C */
-    u8 field_0x0e;       /* 0x00E */
-    u8 field_0x0f[0x1];  /* 0x00F */
-    cLogWork field_0x10; /* 0x010 */
-    u8 field_0x1c[0x2B]; /* 0x01C */
-    u8 field_0x47;       /* 0x047 ? */
-    u8 field_0x48[0x14]; /* 0x048 */
-    cLogWork field_0x5c; /* 0x05C */
-    /* size 0x68 or more */
+    u8 flag;                 /* 0x00: LOG_FLAG */
+    u8 markX;                /* 0x01: a mark that moves when the last line came again */
+    u8 field_0x02[0x4];      /* 0x02 */
+    u8 dispTime;             /* 0x06: frames until the log goes from the screen */
+    u8 now;                  /* 0x07: the last line */
+    u8 time;                 /* 0x08: how long a message stays on the screen */
+    u8 lineNum;              /* 0x09: how many lines are shown */
+    s16 x;                   /* 0x0A */
+    s16 y;                   /* 0x0C */
+    u8 scroll;               /* 0x0E: so many lines back */
+    cLogWork line[LINE_MAX]; /* 0x10 */
+    /* size 0x1DC0 */
 };
 
-extern u8 Log[0x1DC0]; /* 0x6193D0 ? */
+extern cLog Log; /* 0x6193D0 */
 
 #endif

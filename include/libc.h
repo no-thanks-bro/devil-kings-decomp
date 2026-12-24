@@ -14,6 +14,7 @@ void* memmove(void* to, const void* from, u32 size);
 int memcmp(const void* a, const void* b, u32 size);
 int strncasecmp(const char* a, const char* b, u32 size);
 int strncmp(const char* a, const char* b, u32 size);
+char* strncpy(char* to, const char* from, u32 size);
 int strcmp(const char* a, const char* b);
 u32 strlen(const char* s);
 char* strcpy(char* to, const char* from);
