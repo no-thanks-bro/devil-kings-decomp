@@ -24,8 +24,8 @@ Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE
 | part | state | what (bytes) |
 | --- | --- | --- |
 | M1 | lane 3, second agent | cRoomResult (71 of 75): `init` (99.1%), `move` (97.1%), `score_move` (90.5%), `ss_w_prog_type10` (99.4%, the same one instruction as its twin in cMissionAccomplishment); `exit__22cMissionAccomplishment` (1,672, 96.9%); then the data of both files; then cEvent (section 5) |
-| M2 | lane 6, first agent | cStageSelect (38,700; 22 of 89 done; the types differ from those of cWeaponSelect): two agents, one after the other |
-| M3 | lane 10, second agent | cWeaponSelect (47 of 66 done; the order of the rest in `menus.md`), then M5 |
+| M2 | lane 6, second agent | cStageSelect (58 of 89; 28 open; the order in `menus.md`), parked `move` (92.9%), `research_next_country` (registers); then the data |
+| M3 | lane 10, third agent | cWeaponSelect (55 of 66): `select_WEAPON`, `select_ITEM`, `move` not drafted; `select_TECH` (76.5%, tried twice); then the seven other parked ones, the data; the order in `menus.md` |
 | M5 | open, nearly done | cPlayerSelect: `ss_w_prog_type06` (444, 95.5%) and the data; `PS_LETTER_DATA`, `PS_NUMERICAL_DATA` are `SSLetterData`, `SSNumberData` of `SSWk.h`. With M3 |
 | M6 | lane 5 | cGallery: `Gallery_Profile` (4,864, no draft), five parked (`process/leads/cGallery.md`), the data; then M7: cOption (10,900, not begun). Neither has `SSWk` |
 | G6 | when all menus are written | `include/SSWk.h`: the unions with second names for cMemoryCard: probably this screen has its own type of the same name; give it one in its own header if the build allows |
@@ -34,9 +34,8 @@ Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE
 
 | part | state | what (bytes) |
 | --- | --- | --- |
-| D7 | lane 11, begun | cTobiBase: `Init`, `ShotInitSub`, all from `Denjin_move` on (19,200), the static objects and the data of cTobiBase and cTobiCtrl; seven parked (4,100): `Iwa_move`, `Pl07_lightning_move`, `Taiho_move`, `tbMove`, `Tobi_Standby`, `Tobi_SetEmArray`, `Tobi_ChangeData`; `process/leads/cTobiBase.md`. The constructor of `TOBI_ATTACK_DATA` is solved |
-| C4 | open, begun | cEffPar: `fire_init` (456, 95%), `fire_draw` (1,264, 79%), `fire_draw_sprite` (1,916, 68%), `ame_draw` (2,000, 79%); one open point in all three draws: the registers in the head of the packet; then the data; `process/leads/cEffPar.md` |
-| C5 | lane 4 | cEffEfm, cFilter (22,400); then the data of cEffSrp and cEffEsp; `process/leads/cEffEmi.md`, `cEffSrp.md` |
+| C4 | lane 11, with the three of cEffSrp in section 5 | cEffPar: `fire_init` (456, 95%), `fire_draw` (1,264, 79%), `fire_draw_sprite` (1,916, 68%), `ame_draw` (2,000, 79%); one open point in all three draws: the registers in the head of the packet; then the data; `process/leads/cEffPar.md` |
+| C5 | lane 4, second agent | cFilter: `init_game`, `blur`, `glare`, `MoveLinesBlur` (4,660, not drafted), `make_clut` (88.5%), the data; cEffEfm: `init_spd` (99%), the data; `process/leads/cFilter.md`. Then the cPlMain group of section 5 |
 | G2 | lane 8 (`decomp-worker`) | sub_vram (16,100) |
 | G3 | cComboReward..: lane 1; Damage and cDebug: lane 12, after B13 | cComboRewardCtrl (7,100), cComboRewardItemBox (4,300), notes in `process/leads/cComboRewardCtrl.md`; `attack_ck__7cDamage` (2,020, early draft with 32%), `Attack_ck_no_enemy` (72, 94.4%); of cDebug `ftoa` (1,000, 87.4%), `autoLoopStageProc` (116), `autoLoopStageExitProc` (388, 97.9%); the data of Damage and cDebug |
 | G5 | open (`decomp-worker`) | cOba (3,300), cMdb (2,600), then what is still open in cVram, cMemory, libgs, scroll and other nearly finished files that no other row names (`python tools/progress.py --units`) |
