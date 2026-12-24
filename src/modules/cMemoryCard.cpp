@@ -1,5 +1,6 @@
 /* The screen that saves and loads. */
 #include "cMemoryCard.h"
+#include "SSWkMemoryCard.h"
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"

@@ -888,7 +888,7 @@ void cEnemyHuman::hit_mark_eff_call()
             if (basaraUpTime != 0 && dm.atk.type != ATK_CK_WORK::ATK_TYPE_17) {
                 effect_sys.emi_set(EFF_HIT_BASARA_UP, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
                 if (check_EmPl() && basaraUpTime) {
-                    /* switched off: the game has the question, but nothing that is done then */
+                    /* FAKE: an empty condition; the game asks this, but nothing is done then */
                 }
             } else {
                 effect_sys.emi_set(EFF_HIT, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);

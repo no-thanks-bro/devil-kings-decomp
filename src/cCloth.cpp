@@ -153,7 +153,7 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
     f32 limit;
 
     counter = (counter + 1) & 7;
-    parts = em->getPartsPtr(0); /* not used */
+    parts = em->getPartsPtr(0); /* GUESS: not used; the game does not show what this call was for */
     cObj *parentObj = cObj::get_pParentObj(em);
     if (parentObj) {
         mat = parentObj->getWMat2();

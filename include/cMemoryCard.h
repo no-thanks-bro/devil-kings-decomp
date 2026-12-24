@@ -3,7 +3,7 @@
 
 #include "types.h"
 #include "cIdBase.h"
-#include "SSWk.h"
+#include "SSCommon.h"
 #include "cIdObject.h"
 #include "vec.h"
 
