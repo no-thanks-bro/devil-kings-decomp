@@ -3,6 +3,7 @@
 
 #include <new>
 #include "types.h"
+#include "vec.h"
 
 /* An event of a room: a short scene with its own camera. Every room derives its own ones. */
 class cREvt
@@ -20,7 +21,7 @@ private:
     u8 spFlag;        /* 0x00 */
     int eventNo;      /* 0x04 */
     int cameraNo;     /* 0x08 */
-    f32 pos[4] __attribute__((aligned(16))); /* 0x10 */
+    VEC pos;          /* 0x10 */
     int field_0x20;   /* 0x20 */
 };
 

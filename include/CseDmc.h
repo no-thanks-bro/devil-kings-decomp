@@ -41,23 +41,23 @@ struct SELOOPREQ
 /* Where the sounds are heard */
 struct LISTENER
 {
-    VECTOR pos;      /* 0x00 */
-    VECTOR front;    /* 0x10 */
-    VECTOR velocity; /* 0x20 GUESS: always 0 */
-    VECTOR up;       /* 0x30 */
+    VEC pos;      /* 0x00 */
+    VEC front;    /* 0x10 */
+    VEC velocity; /* 0x20 GUESS: always 0 */
+    VEC up;       /* 0x30 */
 
-    void clear(const VECTOR &zero)
+    void clear(const VEC &zero)
     {
-        pos = zero;
-        front = zero;
-        velocity = zero;
+        copyVec(pos, zero);
+        copyVec(front, zero);
+        copyVec(velocity, zero);
     }
-    void set(const VECTOR &p, const VECTOR &f, const VECTOR &u, const VECTOR &v)
+    void set(const VEC &p, const VEC &f, const VEC &u, const VEC &v)
     {
-        pos = p;
-        front = f;
-        up = u;
-        velocity = v;
+        copyVec(pos, p);
+        copyVec(front, f);
+        copyVec(up, u);
+        copyVec(velocity, v);
     }
 };
 
@@ -108,7 +108,7 @@ public:
 private:
     SELOOPREQ loop_req[SELOOPREQ_MAX]; /* 0x010 */
     LISTENER listener;                 /* 0x190: only written, SeReq3D() takes the matrix */
-    VECTOR listener_matrix[4];         /* 0x1D0: from the world to the listener */
+    MTX listener_matrix;               /* 0x1D0: from the world to the listener */
     const void *spu_map;               /* 0x210 */
     const void *tsb[BANK_NUM];         /* 0x214 */
     const void *phd[BANK_NUM];         /* 0x254 */

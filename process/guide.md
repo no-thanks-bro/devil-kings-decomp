@@ -80,6 +80,10 @@ The sound library (CSE) and the memory card library (C) are Capcom's and count.
 - A complete file must fill its place: ".rodata has 0x20 bytes, 0x30 in the game" = an include is missing (every file with the C++ library begins with "bad_alloc" of `<new>`).
 - A file that main and the modules share: `src/x.cpp`, and `src/modules/x.cpp` with `#include "../x.cpp"` (`newDelete`).
 - A static function without a name in the game: give it one and add `main,0xADDR,name` to `config/symbols.csv`.
+- One vector type: `VEC` (`f32[4]`) and `MTX` in `vec.h`, as the mangled names show it (`RA3_f` = `VEC &`, `Pf` = `f32 *`, `PA3_f` = one `MTX`); all four at once
+  (`lq`/`sq`) = `copyVec(to, from)`, a macro, because an inline function gives other addresses. `VECTOR` and `MATRIX` are the game's own types of `RotMatrix`.
+- `vector<T>` of the C++ library is in `vector.h` and matches (`reserve`, `insert`, `=`, `push_back`).
+- After a change in a header: `check_headers.py NAME` (sizes, places, virtual tables, inline functions against the game; seconds).
 - A class: size and members from `classes.py`; the order of the class definitions is the order of their inline functions and virtual tables.
   An implicit destructor or constructor comes from the class, not by hand.
 - Members in order with their offset: `u16 parent; /* 0x88 */`, unknown stretches `u8 field_0x0c[0x58]; /* 0x0C */`, one per line.

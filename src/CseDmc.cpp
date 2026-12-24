@@ -106,7 +106,7 @@ CCseDmc::~CCseDmc()
 void CCseDmc::Init()
 {
     Cse.Init();
-    VECTOR zero = { 0.0f, 0.0f, 0.0f, 0.0f };
+    VEC zero = { 0.0f, 0.0f, 0.0f, 0.0f };
     listener.clear(zero);
     CseDmc.RegistExtraFunc((void *)randomize);
     SetMMIX(0, 0xFC0);
@@ -164,19 +164,19 @@ int CCseDmc::PhdMerge(void *out, void **phd, u32 num)
 
 void CCseDmc::SetListener(f32 *pos, f32 *front, f32 *up)
 {
-    VECTOR velocity = { 0.0f, 0.0f, 0.0f, 1.0f };
+    VEC velocity = { 0.0f, 0.0f, 0.0f, 1.0f };
 
     sceVu0Normalize(front, front);
     sceVu0Normalize(up, up);
-    listener.set(*(VECTOR *)pos, *(VECTOR *)front, *(VECTOR *)up, velocity);
+    listener.set(*(VEC *)pos, *(VEC *)front, *(VEC *)up, velocity);
 }
 
 void CCseDmc::SetListener(f32 (*matrix)[4])
 {
-    listener_matrix[0] = *(VECTOR *)matrix[0];
-    listener_matrix[1] = *(VECTOR *)matrix[1];
-    listener_matrix[2] = *(VECTOR *)matrix[2];
-    listener_matrix[3] = *(VECTOR *)matrix[3];
+    copyVec(listener_matrix[0], *(VEC *)matrix[0]);
+    copyVec(listener_matrix[1], *(VEC *)matrix[1]);
+    copyVec(listener_matrix[2], *(VEC *)matrix[2]);
+    copyVec(listener_matrix[3], *(VEC *)matrix[3]);
 }
 
 /* pan: -256 (left) to 256 (right) */
@@ -196,35 +196,36 @@ void CCseDmc::SeReq3D(u32 bank, u32 no, f32 *pos, u32 prog, u32 id1, u32 id2, bo
     if (data == NULL)
         return;
 
-    VECTOR origin = { 0.0f, 0.0f, 0.0f, 0.0f };
-    VECTOR axis;
-    VECTOR rel = *(VECTOR *)pos;
-    axis.x = 0.0f;
-    axis.y = 0.0f;
-    axis.z = 1.0f;
-    axis.w = 1.0f;
-    rel.w = 1.0f;
-    sceVu0ApplyMatrix(&rel.x, &listener_matrix[0].x, &rel.x);
-    f32 vol = CalcAtt(capVu0LengthAB(&origin.x, &rel.x), data->param.se.att_no);
+    VEC origin = { 0.0f, 0.0f, 0.0f, 0.0f };
+    VEC axis;
+    VEC rel;
+    copyVec(rel, *(VEC *)pos);
+    axis[0] = 0.0f;
+    axis[1] = 0.0f;
+    axis[2] = 1.0f;
+    axis[3] = 1.0f;
+    rel[3] = 1.0f;
+    sceVu0ApplyMatrix(rel, listener_matrix[0], rel);
+    f32 vol = CalcAtt(capVu0LengthAB(origin, rel), data->param.se.att_no);
     if (vol < 1.0f)
         return;
 
-    VECTOR dir;
-    VECTOR cross;
-    sceVu0SubVector(&dir.x, &rel.x, &origin.x);
-    sceVu0Normalize(&dir.x, &dir.x);
-    dir.y = 0.0f;
-    f32 dot = sceVu0InnerProduct(&axis.x, &dir.x);
-    sceVu0OuterProduct(&cross.x, &axis.x, &dir.x);
+    VEC dir;
+    VEC cross;
+    sceVu0SubVector(dir, rel, origin);
+    sceVu0Normalize(dir, dir);
+    dir[1] = 0.0f;
+    f32 dot = sceVu0InnerProduct(axis, dir);
+    sceVu0OuterProduct(cross, axis, dir);
     f32 angle = acosf(dot) * (180.0f / 3.1415927f);
     f32 side;
     if (angle < 90.0f)
         side = (s16)angle;
     else
         side = 90.0f - (angle - 90.0f);
-    s16 pan = (s16)(cross.y < 0.0f ? -(side / 90.0f * 64.0f) : side / 90.0f * 64.0f);
+    s16 pan = (s16)(cross[1] < 0.0f ? -(side / 90.0f * 64.0f) : side / 90.0f * 64.0f);
     u8 attr = 0;
-    attr |= cross.y < 0.0f ? SE_ATTR_FRONT : SE_ATTR_RIGHT;
+    attr |= cross[1] < 0.0f ? SE_ATTR_FRONT : SE_ATTR_RIGHT;
     switch (sound_mode) {
     case CSE_SD_MONO:
     case CSE_SD_STEREO:
@@ -323,7 +324,7 @@ int CCseDmc::SeLoopReq3D(s16 interval, s16 count, u32 bank, u32 no, f32 *pos, u3
     req->prog = prog;
     req->id1 = id1;
     req->id2 = id2;
-    *(VECTOR *)req->pos = *(VECTOR *)pos;
+    copyVec(*(VEC *)req->pos, *(VEC *)pos);
     SeReq3D(bank, no, pos, prog, id1, id2, false);
     return (s8)id;
 }

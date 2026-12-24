@@ -749,11 +749,13 @@ def header(t, unit):
         if x in t.value and t.owner[x] != unit:
             include.add(t.owner[x])
     guard = re.sub(r'\W', '_', unit).upper().lstrip('_') + '_H'
+    texts = [class_text(t, c) for c in order]
+    if re.search(r'\b(VEC|MTX)\b', '\n'.join(texts + var + [l for _, l, _ in cpp + plain_c])):
+        include.add('vec')
     w = ['#ifndef ' + guard, '#define ' + guard, '', '#include "types.h"'] + ['#include "%s.h"' % x for x in sorted(include)] + ['']
     if ahead:
         w += ['%s %s;' % ('class' if x not in t.c or t.c[x]['methods'] or t.c[x]['slots'] or t.c[x]['bases'] else 'struct', x) for x in sorted(ahead)] + ['']
-    for c in order:
-        w.append(class_text(t, c))
+    w += texts
     if var:
         w += var + ['']
     cx = not unit_is_c(unit)
