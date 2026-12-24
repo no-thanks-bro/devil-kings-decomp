@@ -1,5 +1,6 @@
 # cCamera
 
-- Done up to `Check_PlAction` (`set_motion_frame` see `process/parked/cCamera/`); the second half begins at `Set_SCD_FirstContact`. Members with a name in `cCamera.h` come from the first half, `field_0x6f0` to `field_0x754` belong to `move_expl`.
-- What matched here: of plain stores in a row the last statement of the source comes out first; `OFS_CAM_DATA *ofs = &ofs_cam_data;` at the top where the address is made before the first branch; `VEC &` helper (`setVec`) for the loops that copy four floats; a constant 0 kept in `$f21` is a variable.
-- `isFixed` is set through `CamWork` inside of the class too; `ofs_cam_data` is the one static member (still without a definition, the file is not complete).
+- Every function matches but `set_motion_frame` (`process/parked/cCamera/`); with it the file is complete: `try.py --data` finds no difference in the data.
+- What matched here: of plain stores in a row the last statement of the source comes out first; `OFS_CAM_DATA *ofs = &ofs_cam_data;` at the top where the address is made before the first branch; `VEC &` helper (`setVec`) for the loops that copy four floats.
+- A zero kept in `$f20` / `$f21` is a variable set to 0.0f before a call and set again later (`f32 length = 0.0f;`), the compiler then takes it for other zeros too.
+- `isFixed` is set through `CamWork` inside of the class too.

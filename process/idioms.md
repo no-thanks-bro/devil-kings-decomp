@@ -111,6 +111,9 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 
 - [code] a dead `sll x, 24` (or another test's first half) in front of a calculation, and an `andi` behind it that ours has merged -> an `if` whose two arms give the same code: `if (v < 0x80) v = 0x7F - v; else v = -(v - 0x7F);` (convertStick in ps2pad)
 
+- [code] `mtc1 $zero, $f20` behind a call and used for comparisons, stores or arguments, ours makes a new zero at each place -> a local set to 0.0f before that
+  call and set a second time later, even if nothing reads it: `f32 length = 0.0f; ... length = capVu0LengthAB(a, b);` (cCamera::Set_ViewPosition, CheckViewVolumeXZ).
+
 ## regs
 - [regs] `addu a1, index, base` where ours has `base, index` -> a pointer variable: `u8* from = x.offset % 2048 + x.buffer;` (DVDReadExec)
 - [order] `lui` of a flag's constant before the `lw` of the flag word, ours after it -> an inline with a reference, `check(volatile u32& flag, u32 bit)` (DVDReadAsyncPrio)

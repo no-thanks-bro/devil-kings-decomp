@@ -4,6 +4,8 @@
    scheduled before the first `sw` into track[] in the game. The registers (file in $a3, no in $t0) follow from it.
    Excluded: inline functions with a pointer or reference (144 instructions), order of the eight statements track[i] / p<i>,
    pointers made just before their use, the padding in a local, types of num, permute.py for 6 minutes (65%, unnatural).
+   Also excluded (162 forms): one cursor for all lists, cursors in an array, num as u16 / int, value as f32 *, the cursor walking by itself, offsets in locals,
+   early return, `no` scaled by hand. One cursor gives 57.9% (two instructions more). The rest of cCamera.cpp matches, its data too.
    Next idea: another shape of the test in front (the first block), so that the reads begin one earlier; set_motion() has the same four track[]. */
 #define DEGREE (180.0f / PI)
 
