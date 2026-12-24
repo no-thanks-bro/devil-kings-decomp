@@ -475,7 +475,7 @@ cVib,,0x4,no,21,at least
 cVoice,,0x18,yes,44,ends with its virtual table
 cWeaponSelect,cIdBase,0xfd10,yes,58,hand: operator new
 cWorldLight,,0x730,no,61,at least
-cYarare,,0x28,yes,84,ends with its virtual table
+cYarare,,0x30,yes,84,hand: the steps of Em_release from one to the next
 dbTest,,,no,2,
 dbVibTool,,,no,1,
 JOY_WORK,,0x54,yes,29,hand: two in a row in cReplay

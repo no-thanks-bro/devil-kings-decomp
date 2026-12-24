@@ -496,6 +496,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] stores at `0x10(old)` where the original uses the new pointer -> in the inline function `QWORD *next = prim; next += size;`, not `next = prim + size` (cOriginParts::AddPrimObj).
 - [code] `andi v0, v1, 0xFFFF; andi v0, v0, 0xF` for an `s16` counter -> `(u16)timer % 16 == 0`; `& 0xF` loses the first `andi` (cEmBase::em_r1_move_nige).
 - [code] one `addiu` too many in front of a block that two conditions reach -> not `A || B` but `if (A) f(); else if (B) f();`, joined by the compiler (cEmBase::em_r1_move_move).
+- [regs] `only stack offsets differ` at `-O2`, and an address (`parts->modelMat`) has the last place though it is set first in the loop -> it is no variable but an expression that `gcse` keeps, written out at each use. That it is
+  calculated early, at the end of a block, says that a branch which vanished stood behind it and used it: `setFlag(flag, false); if (flag) X(parts->getGMat2());`, FAKE. The branch also makes the hash table larger (PenClothMove3).
 - [regs] `effect_sys` and a local matrix pointer have changed `$s0` and `$s1`; the same block stands twice -> one pointer for both, declared in front of them, not one in each block (cEmBase::em_r1_dm_noke_big).
 - [regs] two constants of a small vector in `$f0` and `$f1` the other way round, whatever the order of the assignments -> the vector has an initialiser, `VEC jump = {0.0f, 0.0f, 30.0f, 1.0f};` (cEmBase::em_r1_dm_hajikare).
 - [calls] ours has one `jalr` fewer: two `case`s with the same call were joined, the game keeps both -> another `case` further down falls through into the common statement: `if (!f()) break; /* fall through */ case END: next();` (cPl::eplSubMove).
