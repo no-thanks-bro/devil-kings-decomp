@@ -11,6 +11,7 @@ public:
     void ReqEventCamera(u8 *data);
     void InterpolationDefaultCamera(int time);
     void ResetCameraPosByFastForwarding(int time);
+    f32 *get_pos() { return pos; }
 
     u8 field_0x000[0x130];
     MTX worldScreen;     /* 0x130: from the world to the screen */

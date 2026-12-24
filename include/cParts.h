@@ -14,7 +14,8 @@ public:
 
     u8 field_0x000[0x100];
     VEC pos;        /* 0x100 */
-    u8 field_0x110[0xE4];
+    VEC ang;        /* 0x110 */
+    u8 field_0x120[0xD4];
     cParts *child;  /* 0x1F4 */
     void *field_0x1f8;
     cParts *parent; /* 0x1FC */

@@ -1,0 +1,176 @@
+#ifndef R006_H
+#define R006_H
+
+#include "RoomBase.h"
+
+class cEv006_EVT_00 : public cREvt
+{
+public:
+    cEv006_EVT_00();
+    virtual void Event_Init();
+    virtual void Event_End();
+};
+
+class cEv006_TADAKATU02 : public cREvt
+{
+public:
+    cEv006_TADAKATU02();
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+class cEv006_TADAKATU_MOVE_0C : public cREvt
+{
+public:
+    cEv006_TADAKATU_MOVE_0C();
+    virtual void Event_End();
+};
+
+class cEv006_TADAKATU_MOVE_0D : public cREvt
+{
+public:
+    cEv006_TADAKATU_MOVE_0D();
+    virtual void Event_End();
+};
+
+class cEv006_EVT_01 : public cREvt
+{
+public:
+    cEv006_EVT_01();
+};
+
+class cEv006_IEYASU : public cREvt
+{
+public:
+    cEv006_IEYASU();
+    virtual void Event_Init();
+};
+
+class cEv006_IEYASU_DIE : public cREvt
+{
+public:
+    cEv006_IEYASU_DIE();
+    virtual void Event_Init();
+};
+
+class cEv006_TADAKATU_DIE : public cREvt
+{
+public:
+    cEv006_TADAKATU_DIE();
+    virtual void Event_End();
+};
+
+class cEv006_WIN : public cREvt
+{
+public:
+    cEv006_WIN();
+    virtual void Event_End();
+};
+
+class cEv006_GT_OP_00 : public cREvt
+{
+public:
+    cEv006_GT_OP_00();
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+class cEv006_GT_OP_01 : public cREvt
+{
+public:
+    cEv006_GT_OP_01();
+    virtual void Event_End();
+};
+
+class cEv006_GT_OP_02 : public cREvt
+{
+public:
+    cEv006_GT_OP_02();
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+class cEv006_GT_OP_03 : public cREvt
+{
+public:
+    cEv006_GT_OP_03();
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+class cEv006_GT_OP_04 : public cREvt
+{
+public:
+    cEv006_GT_OP_04();
+    virtual void Event_End();
+    virtual void Event_FinalEnd();
+};
+
+class r006 : public RoomBase
+{
+public:
+    r006();
+    virtual ~r006();
+    virtual void r_Initialize();
+    virtual void r_Release();
+    virtual void r_Move();
+    virtual void StartEvt_Init();
+    virtual void StartEvt_End();
+    virtual void Clear_End();
+    void door_init();
+
+    /* The gates of the room (cScrSet::mdl). MDL_GATE_.. is there while the gate opens, MDL_GATE_OPEN_.. from then on. */
+    enum MDL
+    {
+        MDL_GATE_OPEN_3 = 6,
+        MDL_GATE_OPEN_2 = 7,
+        MDL_GATE_OPEN_0 = 8,
+        MDL_GATE_OPEN_4 = 9,
+        MDL_GATE_3 = 11,
+        MDL_GATE_2 = 12,
+        MDL_GATE_0 = 13,
+        MDL_GATE_4 = 14
+    };
+    /* The walls that the gates are on the map (cEmGroupInfo::Set_MaviWall). */
+    enum WALL
+    {
+        WALL_GATE_3 = 11,
+        WALL_GATE_2 = 12,
+        WALL_GATE_0 = 13,
+        WALL_GATE_4 = 14
+    };
+    /* States of the battle in SYSTEM_WORK::roomFlag, behind the numbers of the events. */
+    enum FLAG
+    {
+        FLAG_TADAKATU_RAGE = 15,   /* Tadakatu is at large, messages tell of him */
+        FLAG_TADAKATU_DEAD = 16,
+        FLAG_ENGUN = 19,           /* the reinforcements come after their message */
+        FLAG_GATE_2_OPEN = 20,
+        FLAG_GATE_3_OPEN = 21,
+        FLAG_TADAKATU_APPEAR = 22, /* Tadakatu's next event starts */
+        FLAG_GATE_0_MSG = 23,      /* the messages about the first gate wait for the panel to close */
+        FLAG_GATE_0_MSG_END = 24   /* ... are being shown */
+    };
+
+private:
+    int rageTime;      /* 0x290: how long Tadakatu is at large */
+    int talkWait;      /* 0x294: frames until the next line of the talk */
+    u32 talkNo;        /* 0x298: the next line of the talk */
+    int talkCount;     /* 0x29C: how many times the whole talk was shown */
+    cEv006_GT_OP_00 evGateOpen0;             /* 0x2A0 */
+    cEv006_GT_OP_01 evGateOpen1;             /* 0x2D0 */
+    cEv006_GT_OP_02 evGateOpen2;             /* 0x300 */
+    cEv006_GT_OP_03 evGateOpen3;             /* 0x330 */
+    cEv006_GT_OP_04 evGateOpen4;             /* 0x360 */
+    cEv006_EVT_00 evEvt00;                   /* 0x390 */
+    cEv006_TADAKATU02 evTadakatu02;          /* 0x3C0 */
+    cEv006_TADAKATU_MOVE_0C evTadakatuMove0C; /* 0x3F0 */
+    cEv006_TADAKATU_MOVE_0D evTadakatuMove0D; /* 0x420 */
+    cEv006_EVT_01 evEvt01;                   /* 0x450 */
+    cEv006_IEYASU evIeyasu;                  /* 0x480 */
+    cEv006_IEYASU_DIE evIeyasuDie;           /* 0x4B0 */
+    cEv006_TADAKATU_DIE evTadakatuDie;       /* 0x4E0 */
+    cEv006_WIN evWin;                        /* 0x510 */
+};
+
+#endif

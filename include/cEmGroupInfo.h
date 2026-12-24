@@ -23,7 +23,11 @@ public:
         u8 field_0x10[4];
         u16 flag;              /* 0x14: EM_INFO_FLAG */
         s16 field_0x16;        /* 0x16 */
-        u8 field_0x18[0x28];
+        u8 field_0x18[0xB];
+        s8 atkTblNo;           /* 0x23: which list of attacks it uses */
+        u8 field_0x24[0xC];
+        u32 emId;              /* 0x30: its own number in the room */
+        u8 field_0x34[0xC];
         cEnemyHuman *em;       /* 0x40: NULL when it has no model */
     };
     enum UNIT_STATE
@@ -31,6 +35,11 @@ public:
         UNIT_WALK = 1,
         UNIT_ARRIVED = 2,
         UNIT_STOPPED = 3 /* GUESS */
+    };
+    enum GROUP_STATE
+    {
+        GROUP_ACT = 2, /* its models are in memory */
+        GROUP_DIE = 4
     };
     struct EM_GROUP_INFO;
     struct UNIT_WORK
@@ -46,10 +55,17 @@ public:
     struct EM_GROUP_INFO
     {
         VEC pos;               /* 0x00 */
-        u8 field_0x10[8];
+        u8 infoNum;            /* 0x10 */
+        u8 field_0x11[2];
+        s8 state;              /* 0x13: GROUP_STATE */
+        u8 field_0x14[4];
         u16 flag;              /* 0x18: 1 = beaten */
-        u8 field_0x1a[0x16];
+        u8 field_0x1a[0xE];
+        f32 angle;             /* 0x28 */
+        u8 field_0x2c[4];
         UNIT_WORK *unit;       /* 0x30 */
+        u8 field_0x34[0x2C];
+        EM_INFO info[5];       /* 0x60: its members, the leader first */
     };
 
     int getBsyouLive(u32 no);
@@ -59,6 +75,8 @@ public:
     void allGameWaitDel();
     void unitNaviMatpMove();
     void set_EmInfo_KeyFlag(EM_INFO *info, u8 flag, u8 on);
+    void set_EmInfo_KeyFlag_uniq(u32 emId, u8 flag, u8 on);
+    void set_Die_Time(u32 unitNo, int time);
     void setKyoukouAll(s16 kind, int time);
     void endKyoukouAll(s16 kind);
     void send_Msg_Sp(u16 no, u16 speakerNo);
