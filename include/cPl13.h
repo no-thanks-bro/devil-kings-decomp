@@ -68,7 +68,7 @@ public:
     s8 mountainWepEffTimer;  /* 0x16F5 */
     s8 windSeTimer;          /* 0x16F6: frames until the sound comes again, while it runs */
     s8 runSeTimer;           /* 0x16F7 */
-    u8 field_0x16f8[0x8];    /* 0x16F8 */
+    u8 field_0x16f8[0x8];    /* 0x16F8: not used by any function */
     /* size 0x1700 */
 };
 

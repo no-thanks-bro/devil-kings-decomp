@@ -143,7 +143,7 @@ struct EFF_ESP_3D_TAG
     EFF_PACKET_ESP packet[2];
     EFF_ESP_3D_TAG *prev; /* 0x300 */
     EFF_ESP_3D_TAG *next; /* 0x304 */
-    u8 field_0x308[8];
+    u8 field_0x308[8];    /* 0x308: not used by any function */
 };
 
 struct EFF_LINE_TAG
@@ -151,7 +151,7 @@ struct EFF_LINE_TAG
     EFF_PACKET_LINE packet[2];
     EFF_LINE_TAG *prev; /* 0x1C0 */
     EFF_LINE_TAG *next; /* 0x1C4 */
-    u8 field_0x1c8[8];
+    u8 field_0x1c8[8];  /* 0x1C8: not used by any function */
 };
 
 struct EFF_SRP_TAG
@@ -159,7 +159,7 @@ struct EFF_SRP_TAG
     EFF_PACKET_SRP packet[2];
     EFF_SRP_TAG *prev; /* 0x3140 */
     EFF_SRP_TAG *next; /* 0x3144 */
-    u8 field_0x3148[8];
+    u8 field_0x3148[8]; /* 0x3148: not used by any function */
 };
 
 struct EFF_TND_TAG
@@ -167,7 +167,7 @@ struct EFF_TND_TAG
     EFF_PACKET_TND packet[2];
     EFF_TND_TAG *prev; /* 0x1940 */
     EFF_TND_TAG *next; /* 0x1944 */
-    u8 field_0x1948[8];
+    u8 field_0x1948[8]; /* 0x1948: not used by any function */
 };
 
 /* cEFF_COM::beFlg */
@@ -265,8 +265,8 @@ public:
     u32 packetSize[2];     /* 0x000: in bytes, one for each picture; 0 = nothing to draw */
     u32 otPri[2];          /* 0x008: the place in the order of drawing, one for each picture */
     u32 no;                /* 0x010: cEFF_SYSTEM::emiTbl */
-    u8 field_0x14[0x8];    /* 0x014 */
-    f32 field_0x1c;        /* 0x01C ? */
+    u8 field_0x14[0x8];    /* 0x014: not used by any function */
+    f32 field_0x1c;        /* 0x01C: not used by any function */
     VEC ang;               /* 0x020: zero when none is given */
     VEC startPos;          /* 0x030: pos when the effect begins */
     VEC spd;               /* 0x040 */
@@ -290,7 +290,7 @@ public:
     u8 rno1;              /* 0x13F ? */
     u8 rno2;              /* 0x140 ? */
     u8 rno3;              /* 0x141 ? */
-    u8 field_0x142[0x1];   /* 0x142 */
+    u8 field_0x142[0x1];   /* 0x142: not used by any function */
     u8 group;              /* 0x143: the list of cEFF_SYSTEM it is in */
     u8 fadeInTime;         /* 0x144 */
     u8 fallWait;           /* 0x145: frames until it begins to fall */

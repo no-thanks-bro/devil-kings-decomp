@@ -37,7 +37,7 @@ public:
     cEFF_EMI() {}
     virtual ~cEFF_EMI() {}
 
-    u8 field_0x160[0x10];  /* 0x160 */
+    u8 field_0x160[0x10];  /* 0x160: not used by any function */
     cEFF_EMI *prev; /* 0x170 */
     cEFF_EMI *next; /* 0x174 */
     EMI_HEAD *head;        /* 0x178 */
@@ -47,7 +47,6 @@ public:
     u32 curNo;             /* 0x188 */
     int flag;              /* 0x18C: cEFF_SYSTEM::EMI_SET_CTRL and others */
     MTX *farMat;           /* 0x190: the far end of a band goes with it */
-    u8 field_0x194[0xC];   /* 0x194 */
     VEC farPos;            /* 0x1A0 */
     /* size 0x1B0 */
 };

@@ -37,11 +37,11 @@ struct cAtmPoly
 /* The file of a stage: this, then for each square the polygons that stand in it. */
 struct ATARI_FILE
 {
-    u16 field_0x00;
+    u16 field_0x00; /* 0x00: not used by any function */
     u16 blockNum;  /* 0x02 */
     u16 blockNumX; /* 0x04 */
     u16 blockNumZ; /* 0x06 */
-    u8 field_0x08[8];
+    u8 field_0x08[8]; /* 0x08: not used by any function */
     /* size 0x10 */
 };
 
@@ -54,9 +54,9 @@ struct ATARI_FILE_BLOCK
 /* The same for one object, around its own origin. */
 struct ATARI_OBJ
 {
-    u16 field_0x00;
+    u16 field_0x00;   /* 0x00: not used by any function */
     u16 polyNum; /* 0x02 */
-    u8 field_0x04[8];
+    u8 field_0x04[8]; /* 0x04: not used by any function */
     f32 radius;       /* 0x0C: of a circle around everything */
     cAtmPoly poly[1]; /* 0x10: polyNum of them */
 };

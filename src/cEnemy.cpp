@@ -209,7 +209,7 @@ void cEnemy::setDamageParamZmove()
         dmZmove = 2.0f;
         break;
     default:
-        if (dm.atk.field_0x11 == 2)
+        if (dm.atk.powerType == ATK_CK_WORK::POWER_HEAVY)
             dmZmove = dm.atk.power * 0.003f + 1.5f + GameRand_set_sp0_1() * 0.5f;
         else
             dmZmove = dm.atk.power * 0.003f + 1.0f + GameRand_set_sp0_1() * 0.5f;

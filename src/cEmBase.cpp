@@ -787,7 +787,7 @@ int cEmBase::guard_move()
             guardCnt++;
             guardTime = 0;
             emBaseFlg &= ~EMBASEFLG_GUARD;
-            if (dm.atk.field_0x11 == 2) {
+            if (dm.atk.powerType == ATK_CK_WORK::POWER_HEAVY) {
                 if (busyouCk(1)) {
                     int breakRate;
                     int rate;
@@ -1440,7 +1440,7 @@ void cEmBase::Dm_ck()
             case ATK_CK_WORK::ATK_KIND_13:
             case ATK_CK_WORK::ATK_KIND_22:
                 if (Dest_ck(pos, ang[1], dm.pos, PI / 180.0f * 120.0f)) {
-                    if (dm.atk.field_0x11 == 2) {
+                    if (dm.atk.powerType == ATK_CK_WORK::POWER_HEAVY) {
                         if (GameRnd() & 1)
                             setRno0123(R0_DAMAGE, R1_DM_NOKE_BIG, 0, 0);
                         else

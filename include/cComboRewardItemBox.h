@@ -39,7 +39,7 @@ public:
     u8 isChange;        /* 0x545: it has moved in this frame */
     s16 getTime;        /* 0x546: so many frames it has been flying to him */
     f32 getSpeed;       /* 0x548: how fast */
-    int field_0x54c;    /* 0x54C ? */
+    int field_0x54c;    /* 0x54C: only set to 0 */
     int drawflag;       /* 0x550 */
     u8 itemId;          /* 0x554: ITEM_LIFE ... */
     u8 isMove;          /* 0x555: it was thrown and still jumps */
@@ -50,7 +50,6 @@ public:
     f32 kage_y;         /* 0x564: the height of the ground, for the shadow */
     u16 waitTime;       /* 0x568: frames before it begins to move */
     s16 effTime;        /* 0x56A: frames until it sparkles again */
-    u8 field_0x56c[0x4]; /* 0x56C */
     VEC spd;            /* 0x570 */
     /* size 0x580 */
 };

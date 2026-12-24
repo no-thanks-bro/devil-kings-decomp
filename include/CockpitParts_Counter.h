@@ -241,7 +241,7 @@ public:
     TEX tex0;                   /* 0x4B0: from here on the work data, getWorkSize() bytes; the digits 0 to 4 */
     TEX tex5;                   /* 0x4D0: 5 to 9 */
     f32 flipHeight;             /* 0x4F0: is added to a digit that changes */
-    u8 field_0x4f4[0xFC];       /* 0x4F4 */
+    u8 field_0x4f4[0xFC];       /* 0x4F4: not used by any function */
     u8 flashInTime;             /* 0x5F0 */
     u8 flashOutTime;            /* 0x5F1 */
     f32 numberStep;             /* 0x5F4: from one digit to the next */
@@ -307,12 +307,12 @@ public:
     cActionCtrl textAction;       /* 0x134 */
     PolyData poly[POLY_MAX];      /* 0x150 */
     TEX iconTex[ICON_MAX];        /* 0x300: from here on the work data, getWorkSize() bytes */
-    TEX field_0x360;              /* 0x360 */
+    TEX field_0x360;              /* 0x360: not used by any function */
     TEX textTex[TEXT_MAX];        /* 0x380 */
     ITEM_ACTION itemAction[ICON_MAX]; /* 0x3C0 */
-    Action3 field_0x7b0;          /* 0x7B0 */
+    Action3 field_0x7b0;          /* 0x7B0: not used by any function */
     ITEM_ROT itemRot[ICON_MAX];   /* 0x820 */
-    u8 field_0x844[0xC];          /* 0x844 */
+    u8 field_0x844[0xC];          /* 0x844: not used by any function */
     cIdPoly4FT *iconPoly;         /* 0x850 */
     cIdPoly4FT *textPoly;         /* 0x854 */
     s16 itemNo;                   /* 0x858 */
@@ -369,7 +369,7 @@ public:
     f32 hurryStartTime;            /* 0x350 */
     f32 hurryWaitTime;             /* 0x354 */
     f32 hurryEndTime;              /* 0x358 */
-    f32 field_0x35c;               /* 0x35C */
+    f32 field_0x35c;               /* 0x35C: not used by any function */
     f32 minuteX;                   /* 0x360 */
     f32 secondX;                   /* 0x364 */
     f32 centisecondX;              /* 0x368 */
@@ -418,24 +418,24 @@ public:
     };
 
     PolyData polyData;        /* 0x120 */
-    ActionPeace field_0x1b0;  /* 0x1B0: from here on the work data, getWorkSize() bytes */
+    ActionPeace waitAct;      /* 0x1B0: GUESS: as in cCockpit_ItemTimer; no function uses it. From here on the work data, getWorkSize() bytes */
     ActionPeace hurryStart;   /* 0x1D0: the colour, in the last minute */
     ActionPeace hurryWait;    /* 0x1F0 */
     ActionPeace hurryEnd;     /* 0x210 */
     f32 hurryStartTime;       /* 0x230 */
     f32 hurryWaitTime;        /* 0x234 */
     f32 hurryEndTime;         /* 0x238 */
-    f32 field_0x23c;          /* 0x23C */
+    f32 field_0x23c;          /* 0x23C: not used by any function */
     ActionPeace flipStart;    /* 0x240: the size, at every second */
     ActionPeace flipWait;     /* 0x260 */
     ActionPeace flipEnd;      /* 0x280 */
     f32 flipStartTime;        /* 0x2A0 */
     f32 flipWaitTime;         /* 0x2A4 */
     f32 flipEndTime;          /* 0x2A8 */
-    f32 field_0x2ac;          /* 0x2AC */
+    f32 field_0x2ac;          /* 0x2AC: not used by any function */
     f32 numberWidth;          /* 0x2B0 */
     f32 numberHeight;         /* 0x2B4 */
-    u8 field_0x2b8[0x8];      /* 0x2B8 */
+    u8 field_0x2b8[0x8];      /* 0x2B8: not used by any function */
     int isSet;                /* 0x2C0 */
     f32 time;                 /* 0x2C4: seconds */
     u32 startFrame;           /* 0x2C8: counted by the room */
@@ -507,14 +507,14 @@ public:
     cActionCtrl flipAction;     /* 0x120: the number changes */
     PolyData poly[POLY_MAX];    /* 0x140 */
     TEX numberTex;              /* 0x410: from here on the work data, getWorkSize() bytes */
-    u8 field_0x430[0x150];      /* 0x430 */
+    u8 field_0x430[0x150];      /* 0x430: not used by any function */
     Action3 flip;               /* 0x580: width and height in percent */
-    u8 field_0x5f0[0xE0];       /* 0x5F0 */
+    u8 field_0x5f0[0xE0];       /* 0x5F0: not used by any function */
     VEC numberColor;            /* 0x6D0 */
-    u8 field_0x6e0[0x10];       /* 0x6E0 */
+    u8 field_0x6e0[0x10];       /* 0x6E0: not used by any function */
     f32 numberScaleX;           /* 0x6F0 */
     f32 numberScaleY;           /* 0x6F4 */
-    u8 field_0x6f8[0x10C];      /* 0x6F8 */
+    u8 field_0x6f8[0x10C];      /* 0x6F8: not used by any function */
     f32 packetInterval;         /* 0x804: frames from one packet to the next */
     f32 packet100Interval;      /* 0x808 */
     int packetPriority;         /* 0x80C */

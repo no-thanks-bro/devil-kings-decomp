@@ -13,7 +13,7 @@ struct FILTER_PARAM
     u8 blurAlpha;         /* 0x00: how much of the last picture stays; 0 = no blur */
     u8 blurType;          /* 0x01 */
     u8 glareType;         /* 0x02: 1 = dark */
-    u8 field_0x03;        /* 0x03 */
+    u8 field_0x03;        /* 0x03: not used by any function */
     u8 glareR;            /* 0x04: the glare around what is bright */
     u8 glareG;            /* 0x05 */
     u8 glareB;            /* 0x06 */
@@ -21,10 +21,10 @@ struct FILTER_PARAM
     u8 glareStart;        /* 0x08: what is darker than this gets none */
     u8 glareEnd;          /* 0x09: from here on all get the same */
     u8 behindOt;          /* 0x0A: 1 = in front of all others in the order of drawing: end_set() */
-    u8 field_0x0b[0x15];  /* 0x0B */
+    u8 field_0x0b[0x15];  /* 0x0B: not used by any function */
     u8 fogColor[4];       /* 0x20: the colour in the middle of clut_fog */
     u8 zmapOn;            /* 0x24 */
-    u8 field_0x25[0x3];   /* 0x25 */
+    u8 field_0x25[0x3];   /* 0x25: not used by any function */
     /* size 0x28 */
 };
 
@@ -105,10 +105,10 @@ public:
     int dirY1;                      /* 0x038 */
     int dirX2;                      /* 0x03C */
     int dirY2;                      /* 0x040 */
-    int field_0x44;                 /* 0x044: always 0 */
-    int field_0x48;                 /* 0x048: always 0 */
-    int field_0x4c;                 /* 0x04C: always 0 */
-    int field_0x50;                 /* 0x050: always 0 */
+    int uvOfsX1;                    /* 0x044: blur(): by so much the part of the last picture that is taken is moved; always 0 */
+    int uvOfsY1;                    /* 0x048: always 0 */
+    int uvOfsX2;                    /* 0x04C: always 0 */
+    int uvOfsY2;                    /* 0x050: always 0 */
     int blurAlpha;                  /* 0x054: SetBlurParamCommon() */
     int blurSize;                   /* 0x058 */
     int blurTime;                   /* 0x05C: in frames, -1 = without an end */
@@ -127,7 +127,7 @@ public:
     int linesMove;                  /* 0x09C: 1 = they are set anew in each frame */
     vector<cIdObject *> lines;      /* 0x0A0 */
     int on;                         /* 0x0B0: 0 = main() makes nothing */
-    u8 field_0xb4[0x4C];            /* 0x0B4 */
+    u8 field_0xb4[0x4C];            /* 0x0B4: not used by any function */
     u8 packet[0x10000];             /* 0x100 */
     u32 *packetTop;                 /* 0x10100: the first word of the packet that is built */
     u64 *packetPos;                 /* 0x10104: where it goes on */

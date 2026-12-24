@@ -475,7 +475,7 @@ void cScrSet::scrMdlSysInit()
     uvU = 0.0f;
     uvV = 0.0f;
     farMdlDisp = 1;
-    field_0xaf8 = 1.4f;
+    fogRate = 1.4f;
     clipDist = 350.0f;
 }
 
@@ -616,7 +616,7 @@ void cScrSet::scrMdlTagSetMdl(cScrSetMdl *mdl, int no, u64 attr)
                 mats->wind[0] = windDir[0];
                 mats->wind[1] = windDir[1];
                 mats->wind[2] = windDir[2];
-                mats->field_0x154 = field_0xaf8;
+                mats->fogRate = fogRate;
                 mats->clipDist = clipDist;
             } else {
                 parts->SetPartsTagScrollObj(tags, 23);
@@ -636,7 +636,7 @@ void cScrSet::scrMdlTagSetMdl(cScrSetMdl *mdl, int no, u64 attr)
                 else
                     parts->InitDMATag(tags, Vu1_sc_type0, Vu1_sc_type0_e, Vu1_sc_type1, Vu1_sc_type1_e, 0);
                 mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
-                mats->field_0x154 = field_0xaf8;
+                mats->fogRate = fogRate;
                 mats->clipDist = clipDist;
             }
             parts->PrepareTransScrollObj(mdl, mats);
@@ -689,7 +689,7 @@ void cScrSet::scrMdlTagSetMdlTest(cScrSetMdl *mdl, int no, u64 attr)
             mats->wind[0] = windDir[0];
             mats->wind[1] = windDir[1];
             mats->wind[2] = windDir[2];
-            mats->field_0x154 = field_0xaf8;
+            mats->fogRate = fogRate;
             mats->clipDist = clipDist;
         } else {
             parts->SetPartsTagScrollObj(tags, 23);
@@ -707,7 +707,7 @@ void cScrSet::scrMdlTagSetMdlTest(cScrSetMdl *mdl, int no, u64 attr)
             else
                 parts->InitDMATag(tags, Vu1_sc_type0, Vu1_sc_type0_e, Vu1_sc_type1, Vu1_sc_type1_e, 0);
             mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
-            mats->field_0x154 = field_0xaf8;
+            mats->fogRate = fogRate;
             mats->clipDist = clipDist;
         }
         parts->PrepareTransScrollObj(mdl, mats);
@@ -751,10 +751,10 @@ void cScrSet::scrMdlTagSetMdlST(cScrSetMdl *mdl, int no, u64 attr, f32 u, f32 v)
                 parts->InitDMATag(tags, Vu1_sc_vc_type0, Vu1_sc_vc_type0_e, Vu1_sc_vc_type1, Vu1_sc_vc_type1_e, 0);
             mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
             if (g_rScr->clipGame) {
-                mats->field_0x154 = field_0xaf8;
+                mats->fogRate = fogRate;
                 mats->clipDist = clipDist;
             } else {
-                mats->field_0x154 = 0.0f;
+                mats->fogRate = 0.0f;
                 mats->clipDist = 100000.0f;
             }
             PrepareTransST(mdl, parts, tags, u, v);
@@ -796,10 +796,10 @@ void cScrSet::scrMdlTagSetMdlSTTest(cScrSetMdl *mdl, int no, u64 attr, f32 u, f3
             parts->InitDMATag(tags, Vu1_sc_vc_type0, Vu1_sc_vc_type0_e, Vu1_sc_vc_type1, Vu1_sc_vc_type1_e, 0);
         mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
         if (g_rScr->clipGame) {
-            mats->field_0x154 = field_0xaf8;
+            mats->fogRate = fogRate;
             mats->clipDist = clipDist;
         } else {
-            mats->field_0x154 = 0.0f;
+            mats->fogRate = 0.0f;
             mats->clipDist = 100000.0f;
         }
         PrepareTransST(mdl, parts, tags, u, v);

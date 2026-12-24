@@ -10,7 +10,6 @@ struct SEF_EFF_DATA
     u32 emiNo;   /* 0x00: cEFF_SYSTEM::emi_set() */
     u32 flag;    /* 0x04: SEF_FLAG */
     u16 blockNo; /* 0x08 */
-    u8 field_0x0a[0x2];
     u32 frame;   /* 0x0C: RoomBase::room_TimeEffect() counts with it */
     VEC pos;     /* 0x10 */
     VEC ang;     /* 0x20 */
@@ -27,7 +26,7 @@ struct SEF_BLOCK_DATA
 struct SEF_FILE
 {
     u16 num; /* 0x00: of the effects, in the order of their blocks */
-    u8 field_0x02[0xE];
+    u8 field_0x02[0xE]; /* 0x02: not used by any function */
 }; /* size 0x10 */
 
 /* The effects that stand in the scenery, such as fires. Those of a block run while the block is near the camera. */
@@ -73,10 +72,10 @@ public:
     void reset_SetEffect();
     void reset_setBlockNo();
 
-    u8 field_0x00[0xB0];
+    u8 field_0x00[0xB0];                     /* 0x00: not used by any function */
     u16 effNum;                              /* 0x0B0 */
-    int field_0xb4[9];                       /* 0x0B4 GUESS: numbers of blocks, only set to -1 */
-    int field_0xd8[9];                       /* 0x0D8 */
+    int field_0xb4[9];                       /* 0x0B4: GUESS: numbers of blocks; only set to -1 */
+    int field_0xd8[9];                       /* 0x0D8: the same */
     SEF_BLOCK_DATA *blockData;               /* 0x0FC: of each block */
     SEF_EFF_DATA *effData;                   /* 0x100 */
     SEF_EFF_DATA *timerEff[TIMER_MAX];       /* 0x104 */

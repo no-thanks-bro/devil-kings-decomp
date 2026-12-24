@@ -39,7 +39,7 @@ public:
 
     f32 partsAng;         /* 0x16F0: how far its two wheels have turned */
     s16 mechaTimer;       /* 0x16F4: frames until the next spark while it breaks down */
-    u8 field_0x16f6[0xA]; /* 0x16F6 */
+    u8 field_0x16f6[0xA]; /* 0x16F6: not used by any function */
     /* size 0x1700 */
 };
 

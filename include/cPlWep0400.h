@@ -24,7 +24,7 @@ public:
 
     cEnemy *hitEm;             /* 0xB80: the one that the last bullet hit */
     f32 attackPlPartsNo[4];    /* 0xB84: the parts of the player that strike (r0_ATK2) */
-    u8 field_0xb94[0xC];       /* 0xB94 */
+    u8 field_0xb94[0xC];       /* 0xB94: not used by any function */
     /* size 0xBA0 */
 };
 

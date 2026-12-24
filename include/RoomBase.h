@@ -254,7 +254,7 @@ protected:
         u8 on;                       /* 0x00 */
         u32 eventNo;                 /* 0x04 */
         cEmGroupInfo::EM_INFO *info; /* 0x08 */
-        int field_0x0c;
+        int field_0x0c;              /* 0x0C: not used by any function */
     };
     struct HIT_OBJ_EVENT
     {
@@ -292,7 +292,7 @@ public:
 protected:
     s8 timeEventOn;                      /* 0x001 */
     u8 specialMission;                   /* 0x002 */
-    u8 field_0x003[2];
+    u8 field_0x003[2];                   /* 0x003: not used by any function */
     u8 eventStep;                        /* 0x005 */
     u8 bgmBack;                          /* 0x006: the old music comes back after the event */
     u8 bossDieCam;                       /* 0x007 */
@@ -315,7 +315,7 @@ protected:
     u32 charaRangeNum;                   /* 0x060 */
     u32 deadOrAliveNum;                  /* 0x064 */
     u32 hitObjEventNum;                  /* 0x068 */
-    int field_0x06c;                     /* 0x06C */
+    int field_0x06c;                     /* 0x06C: not used by any function */
     u32 rootMoveNum;                     /* 0x070 */
     u32 timer;                           /* 0x074 */
     u8 *bossDieCamData;                  /* 0x078 */
@@ -330,7 +330,7 @@ protected:
     CHARA_RANGE *charaRange;             /* 0x0C8 */
     DEAD_OR_ALIVE *deadOrAlive;          /* 0x0CC */
     HIT_OBJ_EVENT *hitObjEvent;          /* 0x0D0 */
-    int field_0x0d4;                     /* 0x0D4 */
+    int field_0x0d4;                     /* 0x0D4: not used by any function */
     ROOT_MOVE *rootMove;                 /* 0x0D8 */
     cPl *pPl;                            /* 0x0DC */
     cEnemy *evtArrow;                    /* 0x0E0 */

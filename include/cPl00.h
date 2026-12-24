@@ -34,7 +34,7 @@ public:
     u16 shotFlag;         /* 0x16F2 */
     s8 wepEffOn;          /* 0x16F4: the effect of the weapon is that of the game, not that of a scene */
     s8 wepEffReq;         /* 0x16F5: it has to begin anew */
-    u8 field_0x16f6[0xA]; /* 0x16F6 */
+    u8 field_0x16f6[0xA]; /* 0x16F6: not used by any function */
     /* size 0x1700 */
 };
 

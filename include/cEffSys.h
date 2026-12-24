@@ -35,7 +35,6 @@ struct EMI_DATA
     f32 sizeSpd;        /* 0x064: it grows by so much in each frame */
     f32 sizeSpdMul;     /* 0x068: the speeds of growing are multiplied by it in each frame */
     u16 life;           /* 0x06C: in frames */
-    u8 field_0x6e[0x2]; /* 0x06E */
     f32 shake;          /* 0x070: of a band: how far its links tremble, or half its width; else the scale */
     f32 shakeRand;      /* 0x074 */
     f32 width;          /* 0x078 */
@@ -64,7 +63,7 @@ struct EMI_DATA
     u8 interval;        /* 0x0AC: it makes new effects each time so many frames are over */
     u8 setNum;          /* 0x0AD: so many at once */
     u8 emitTime;        /* 0x0AE: and lasts so many frames, with emitTimeAdd; 0 = without an end */
-    u8 field_0xaf;      /* 0x0AF ? */
+    u8 mdlNo;           /* 0x0AF: of an effect that is a model: cEFF_SYSTEM::efmMdlTbl */
     f32 alphaMulIn;     /* 0x0B0: colorMul for the alpha while the effect fades in */
     f32 widthSpd;       /* 0x0B4 */
     f32 heightSpd;      /* 0x0B8 */
@@ -78,7 +77,7 @@ struct EMI_DATA
     u16 lifeRand;       /* 0x0D6: life is longer by less than this */
     f32 alphaMulRand;   /* 0x0D8 */
     u16 emitTimeAdd;    /* 0x0DC */
-    u8 field_0xde[0x12]; /* 0x0DE */
+    u8 field_0xde[0x12]; /* 0x0DE: not used by any function */
     /* size 0xF0 */
 };
 
@@ -96,10 +95,10 @@ struct EMI_HEAD
     u16 flag; /* 0x02 */
     u8 partsNo;  /* 0x04: the joint of obj that it goes with, EMI_PARTS_NONE */
     u8 num;      /* 0x05: of data */
-    u8 field_0x06[0x4];
+    u8 field_0x06[0x4]; /* 0x06: not used by any function */
     s8 mdlNo;    /* 0x0A: of a scene: the model it goes with */
     s8 mdlSubNo; /* 0x0B */
-    u8 field_0x0c[0x4];
+    u8 field_0x0c[0x4]; /* 0x0C: not used by any function */
     EMI_DATA data[1]; /* 0x10 */
 };
 
@@ -120,7 +119,7 @@ struct EMI_TBL
 struct EMI_FILE
 {
     u32 num;
-    u8 field_0x04[0xC];
+    u8 field_0x04[0xC]; /* 0x04: not used by any function */
     u32 ofs[1]; /* 0x10: num of them */
 };
 
@@ -131,7 +130,6 @@ struct ANM_HEAD
     u8 clutNum;      /* 0x02 */
     u8 patNum;       /* 0x03 */
     u8 texNo;        /* 0x04: counted from the first texture of the effects */
-    u8 field_0x05[3];
     f32 centerX;     /* 0x08: the place that lies at pos: 1 = the middle, 0 = the left edge */
     f32 centerY;     /* 0x0C */
 };
@@ -172,7 +170,7 @@ struct ANM_FILE_ENTRY
 struct ANM_FILE
 {
     u16 num;
-    u16 field_0x02;
+    u16 field_0x02;          /* 0x02: not used by any function */
     ANM_FILE_ENTRY entry[1]; /* num of them */
 };
 
@@ -181,7 +179,7 @@ struct EFM_MDL_TBL
 {
     u16 mdbNo; /* 0x0 */
     u16 t32No; /* 0x2 */
-    u16 field_0x04;
+    u16 field_0x04; /* 0x04: not used by any function */
 };
 
 /* The effects of a step, a fall and a third one on one kind of ground. */

@@ -10,7 +10,7 @@ struct SET_GENE_DATA
     f32 z; /* 0x04 */
     u8 id;      /* 0x08: Get_SetGeneData_ID() */
     u8 groupId; /* 0x09: which soldiers come (Group_id_tbl) */
-    u8 field_0x0a[0x2];
+    u8 field_0x0a[0x2]; /* 0x0A: not used by any function */
 };
 
 /* The places in one square of the stage. */
@@ -24,7 +24,7 @@ struct SET_GENE_BLOCK
 struct SET_GENE_FILE
 {
     u16 num; /* 0x00: of the places, in the order of their squares */
-    u8 field_0x02[0xE];
+    u8 field_0x02[0xE]; /* 0x02: not used by any function */
 }; /* size 0x10 */
 
 class cSetGene

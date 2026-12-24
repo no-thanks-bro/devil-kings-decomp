@@ -44,7 +44,7 @@ public:
     struct ITEM_FILE
     {
         void *data;
-        int field_0x04;
+        int field_0x04; /* 0x04: not used by any function */
     };
 
     cComboRewardCtrl();
@@ -85,7 +85,6 @@ public:
     ITEM_FILE t32File[ITEM_KIND_MAX];  /* 0x070 */
     u32 t32No[ITEM_KIND_MAX];          /* 0x0D0: the numbers of these files */
     u8 itemNum;                        /* 0x100: so many were picked up in this frame */
-    u8 field_0x101[0x1];               /* 0x101 */
     s16 itemData[ITEM_MAX];            /* 0x102: their kinds */
     u16 seWait;                        /* 0x12A: frames until the sound of ITEM_EXP_10 may be heard again */
     s16 rouletteTime;                  /* 0x12C: -1 = there is no roulette */
@@ -100,7 +99,6 @@ public:
     cEnemy *matuEnemy;                 /* 0x144: over whom it hangs */
     u8 difficulty;                     /* 0x148: the column of RARE_TABLE */
     u8 rareLv;                         /* 0x149: the row of it */
-    u8 field_0x14a[0x2];               /* 0x14A */
     f32 getRange;                      /* 0x14C: half the distance from which the player gets an item, -1 = not known yet */
     /* 0x150: virtual table */
     /* size 0x154 */

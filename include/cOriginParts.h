@@ -36,8 +36,8 @@ struct G_MATS_SCROLL
     MTX lightColor;  /* 0x0C0: GUESS */
     MTX clipScreen;  /* 0x100: from the box that is cut to the screen */
     VEC wind;        /* 0x140: seen from the model */
-    f32 field_0x150; /* 0x150 */
-    f32 field_0x154; /* 0x154: cScrSet::field_0xaf8 */
+    f32 field_0x150; /* 0x150: never set; goes to the vector unit */
+    f32 fogRate;     /* 0x154: GUESS: the one of cScroll or of cScrSet */
     f32 clipDist;    /* 0x158 */
     /* size 0x160 or more */
 };
@@ -91,9 +91,9 @@ struct PARTS_TAGS
 struct PARTS_PRIM_HEAD
 {
     QWORD dmaTag;      /* 0x00 */
-    int field_0x10;    /* 0x10: always 1 */
+    int field_0x10;    /* 0x10: always 1; goes to the vector unit */
     int id;            /* 0x14: counts the parts */
-    int field_0x18[2]; /* 0x18 */
+    int field_0x18[2]; /* 0x18: never set; goes to the vector unit */
     VEC fogA;          /* 0x20: only the last one is set: cWorldLight::fogA */
     VEC fogB;          /* 0x30: the same */
     /* size 0x40 */
@@ -275,7 +275,6 @@ public:
     u32 *texFile;               /* 0x00C */
     u32 vramNo;                 /* 0x010: what cVram gave for the texture */
     u8 textureNo;               /* 0x014: counted from vramNo */
-    u8 field_0x15[0x3];         /* 0x015 */
     int texFileNo;              /* 0x018: number of the texture file on the disc */
     QWORD *env;                 /* 0x01C: PARTS_ENV_TAGS or PARTS_ENV_NC_TAGS */
     QWORD *prim[2];             /* 0x020: the strips, for each of the two pictures */
@@ -299,16 +298,13 @@ public:
     u8 refBoneNo[33];           /* 0x183: the joints that move it. GUESS: how many there can be */
     int isWeighted;             /* 0x1A4 */
     u8 numRefWeight;            /* 0x1A8: how many joints can move a vertex */
-    u8 field_0x1a9[0x3];        /* 0x1A9 */
     PRIM_MEMORY_INFO *primInfo; /* 0x1AC */
     int primSize;               /* 0x1B0: of all its strips, in units of 16 bytes */
     int texEachPicture;         /* 0x1B4: the texture is loaded for each picture anew */
-    int field_0x1b8;            /* 0x1B8 */
+    int field_0x1b8;            /* 0x1B8: only set, to the fourth argument of CreateDmaData() */
     u8 clutNo;                  /* 0x1BC */
-    u8 field_0x1bd[0x3];        /* 0x1BD */
     int drawPriorityOffset;     /* 0x1C0 */
     s8 partsKind;               /* 0x1C4: which part of a combined model it is */
-    u8 field_0x1c5[0x3];        /* 0x1C5 */
     cOriginParts *next[2];      /* 0x1C8: in the list of what is drawn, for each of the two pictures */
     /* size 0x1D0 */
 };

@@ -769,10 +769,10 @@ void cRoom::roomDataSet()
     cScrSet *scrSet = pScrSetWork;
     if (!afg) {
         scrSet->clipDist = 350.0f;
-        scrSet->field_0xaf8 = 1.4f;
+        scrSet->fogRate = 1.4f;
     } else {
         scrSet->clipDist = afg[2];
-        scrSet->field_0xaf8 = afg[3];
+        scrSet->fogRate = afg[3];
     }
     cAD.cAtari_Init((u8 *)getDataExt("ATM", 0));
     filter_sys.init_game(getDataExt("FL", 0));

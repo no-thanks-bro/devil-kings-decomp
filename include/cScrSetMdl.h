@@ -112,7 +112,7 @@ public:
     u32 flag;         /* 0x340 */
     u16 blockNo;      /* 0x344: its place in the list of its square */
     u16 modelNo;      /* 0x346: cScrSet::modelTbl */
-    int field_0x348;  /* 0x348 */
+    int field_0x348;  /* 0x348: only set to 0 */
     int inSight;      /* 0x34C: the camera sees it */
     int alphaFog;     /* 0x350 */
     cScrSetMdl *next; /* 0x354: in the same square */

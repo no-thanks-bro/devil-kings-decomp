@@ -93,7 +93,7 @@ void cObjLoad::Initialize()
     for (int i = 0; i < 2; i++)
         pksFlag[i] = 0;
     for (int i = 0; i < 10; i++)
-        field_0x6c[i] = 0;
+        t32EmPlFlag[i] = 0;
 }
 
 void cObjLoad::Release()

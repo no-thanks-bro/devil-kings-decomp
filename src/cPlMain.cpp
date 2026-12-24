@@ -1243,7 +1243,7 @@ void cPl::set_plAtkWork(ATK_CK_WORK *work, f32 range, CPL_ATK_TYPE type, int ste
     work->power = calcAttackPowerSub(&work->attr, type, step);
     work->gauge = plSkill->attack[type].gauge[step - 1];
     work->kind = getAtkKindSub(type, step);
-    work->field_0x11 = plPowerType;
+    work->powerType = plPowerType;
     work->hitNum = hitNum;
     int no = atkParamNoTbl[type * 8 + step - 1];
     if (no != 0)

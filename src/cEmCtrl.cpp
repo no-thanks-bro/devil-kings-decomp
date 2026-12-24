@@ -5195,35 +5195,35 @@ void cEmCtrl::EmDataSetup(cEnemy *em)
                 kind = SETUP_PL;
             } else {
                 ObjLoad.t32Load(em->t32No, cMemory::HEAP_TEXTURE);
-                Flg_on(ObjLoad.field_0x6c, em->t32No - FILE_T32_TOP);
+                Flg_on(ObjLoad.t32EmPlFlag, em->t32No - FILE_T32_TOP);
             }
         } else {
             if (epTexDataNum >= epTexNoFreeNum) {
                 if (epTexDataNum < EP_TEX_MAX) {
                     if (ObjLoad.t32Load(em->t32No, cMemory::HEAP_DEFAULT) != 1) {
-                        if (!Flg_ck(ObjLoad.field_0x6c, em->t32No - FILE_T32_TOP))
+                        if (!Flg_ck(ObjLoad.t32EmPlFlag, em->t32No - FILE_T32_TOP))
                             kind = SETUP_PL_WEP;
                     } else {
                         epTexData[epTexDataNum - epTexNoFreeNum] = ObjLoad.getT32Ptr(em->t32No);
                         epTexDataNum++;
-                        Flg_on(ObjLoad.field_0x6c, em->t32No - FILE_T32_TOP);
+                        Flg_on(ObjLoad.t32EmPlFlag, em->t32No - FILE_T32_TOP);
                     }
                 } else {
                     if (ObjLoad.t32Load(em->t32No, cMemory::HEAP_TEXTURE) != 1) {
-                        if (!Flg_ck(ObjLoad.field_0x6c, em->t32No - FILE_T32_TOP))
+                        if (!Flg_ck(ObjLoad.t32EmPlFlag, em->t32No - FILE_T32_TOP))
                             kind = SETUP_PL_WEP;
                     } else {
                         epTexDataNum++;
-                        Flg_on(ObjLoad.field_0x6c, em->t32No - FILE_T32_TOP);
+                        Flg_on(ObjLoad.t32EmPlFlag, em->t32No - FILE_T32_TOP);
                     }
                 }
             } else {
                 if (ObjLoad.t32Load(em->t32No, cMemory::HEAP_TEXTURE) != 1) {
-                    if (!Flg_ck(ObjLoad.field_0x6c, em->t32No - FILE_T32_TOP))
+                    if (!Flg_ck(ObjLoad.t32EmPlFlag, em->t32No - FILE_T32_TOP))
                         kind = SETUP_PL_WEP;
                 } else {
                     epTexDataNum++;
-                    Flg_on(ObjLoad.field_0x6c, em->t32No - FILE_T32_TOP);
+                    Flg_on(ObjLoad.t32EmPlFlag, em->t32No - FILE_T32_TOP);
                 }
             }
         }

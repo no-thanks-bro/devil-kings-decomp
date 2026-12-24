@@ -169,7 +169,7 @@ void cTobiBase::Init(cEnemy *em, u8 no)
         syosoku = 1.5f;
         atkRange = 10.0f;
         moveKind = MOVE_PL14_HAWK_2;
-        field_0x66b = 0;
+        hawkEffNo = 0;
         motion.init(this, motionPtr);
         break;
     case EM_ID_TAMA_TAIHO:
@@ -307,7 +307,7 @@ void cTobiBase::Init(cEnemy *em, u8 no)
         syosoku = 1.5f;
         atkRange = 10.0f;
         moveKind = MOVE_PL14_HAWK_2;
-        field_0x66b = 1;
+        hawkEffNo = 1;
         motion.init(this, motionPtr);
         break;
     case EM_ID_TAMA_SENBON:
@@ -2025,7 +2025,7 @@ int cTobiBase::Pl08_snowball_move()
     case 0:
         effTimer = 1;
         speedY = 4.0f;
-        field_0x66b = 0;
+        isHitNow = 0;
         moveStep++;
         cParts::scale[0] = 0.1f;
         cParts::scale[1] = 0.1f;
@@ -2040,7 +2040,7 @@ int cTobiBase::Pl08_snowball_move()
         sceVu0ApplyMatrix(move, rot[0], step);
         capVu0AddVectorXYZ(pos, pos, move);
         if (Pl08_snowball_move_sub(old)) {
-            field_0x66b = 0;
+            isHitNow = 0;
             moveStep = 3;
             break;
         }
@@ -2070,14 +2070,14 @@ int cTobiBase::Pl08_snowball_move()
             effect_sys.emi_set(EFF_SNOWBALL, ground, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         atk.range = atkRange = cParts::scale[0] * 10.0f;
         if (Tobi_AtkCk()) {
-            field_0x66b = 1;
+            isHitNow = 1;
             cPl *pl = dynamic_cast<cPl *>(owner);
             int bank = pl->get_plSeBankNo(6);
             int se = pl->change_plEmSeCode(6, 0x32);
             SndSE.seReq3D(bank, se, pos, 0, 0, 0, 0);
         }
         if (timer++ >= 10) {
-            field_0x66b = 0;
+            isHitNow = 0;
             moveStep++;
             atk.range = atkRange = 10.0f;
         }
@@ -2091,7 +2091,7 @@ int cTobiBase::Pl08_snowball_move()
         sceVu0ApplyMatrix(move, rot[0], step);
         capVu0AddVectorXYZ(pos, pos, move);
         if (Pl08_snowball_move_sub(old)) {
-            field_0x66b = 0;
+            isHitNow = 0;
             moveStep++;
             break;
         }
@@ -2114,7 +2114,7 @@ int cTobiBase::Pl08_snowball_move()
         PartsWorldCalc();
         syosoku -= syosoku / 64.0f;
         if (Tobi_AtkCk()) {
-            field_0x66b = 1;
+            isHitNow = 1;
             for (int i = 0; i < atkHitEmNum; i++) {
                 /* nothing is done with them */
             }
@@ -2126,12 +2126,12 @@ int cTobiBase::Pl08_snowball_move()
         if (timer % 6 == 0)
             effect_sys.emi_set(EFF_SNOWBALL, ground, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         if (timer++ >= 50) {
-            field_0x66b = 0;
+            isHitNow = 0;
             moveStep++;
         }
         break;
     case 3: {
-        field_0x66b = 0;
+        isHitNow = 0;
         cPl *pl = dynamic_cast<cPl *>(owner);
         int bank = pl->get_plSeBankNo(0);
         int se = pl->change_plEmSeCode(0, 6);
@@ -2368,7 +2368,7 @@ int cTobiBase::Pl14_hawk_move()
         /* fall through */
     case 1:
         if (ryuhaIdx % 6 == 0) {
-            if (field_0x66b == 0)
+            if (hawkEffNo == 0)
                 effect_sys.emi_set(EFF_HAWK, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             else
@@ -2418,7 +2418,7 @@ int cTobiBase::Pl14_hawk_move()
             timer = 0;
             ang[0] = -PI / 4;
             moveStep = 7;
-            if (field_0x66b == 0)
+            if (hawkEffNo == 0)
                 effect_sys.emi_set(EFF_HAWK_HIT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             else
@@ -2442,7 +2442,7 @@ int cTobiBase::Pl14_hawk_move()
         /* fall through */
     case 4:
         if (ryuhaIdx % 6 == 0) {
-            if (field_0x66b == 0)
+            if (hawkEffNo == 0)
                 effect_sys.emi_set(EFF_HAWK, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             else
@@ -2471,7 +2471,7 @@ int cTobiBase::Pl14_hawk_move()
         if (timer++ >= 50) {
             timer = 0;
             ang[0] = -PI / 4;
-            if (field_0x66b == 0)
+            if (hawkEffNo == 0)
                 effect_sys.emi_set(EFF_HAWK_HIT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             else
@@ -2490,7 +2490,7 @@ int cTobiBase::Pl14_hawk_move()
             timer = 0;
             ang[0] = -PI / 4;
             moveStep = 7;
-            if (field_0x66b == 0)
+            if (hawkEffNo == 0)
                 effect_sys.emi_set(EFF_HAWK_HIT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             else

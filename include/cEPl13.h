@@ -21,7 +21,7 @@ public:
     int rageTime;         /* 0x1700: so many frames after a blow of the player it is far stronger */
     u32 rageActNo;        /* 0x1704: how many blows it has got: which list of actions follows */
     int rageAct;          /* 0x1708: this blow has already been counted */
-    u8 field_0x170c[0x4]; /* 0x170C */
+    u8 field_0x170c[0x4]; /* 0x170C: not used by any function */
     /* size 0x1710 */
 };
 

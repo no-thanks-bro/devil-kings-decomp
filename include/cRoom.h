@@ -92,14 +92,13 @@ public:
 
     int state;                  /* 0x530: STATE */
     int step;                   /* 0x534: in the state */
-    int field_0x538;            /* 0x538 */
+    int field_0x538;            /* 0x538: only set to 0 */
     u32 *scrTex[2];             /* 0x53C: textures of the stage */
     int resultFrameCnt;         /* 0x544 */
     int gameFrameCnt;           /* 0x548 */
     int gameTimerCnt;           /* 0x54C */
     int gameNonStopCnt;         /* 0x550: counts also while the game stands still */
     int *roomData;              /* 0x554: the number of parts, the place of each in the file, their names */
-    u8 field_0x558[0x8];        /* 0x558 */
     VEC startPlPos;             /* 0x560 */
     VEC startPlAng;             /* 0x570 */
     cCockpit *pCockpit;         /* 0x580 */
@@ -117,7 +116,6 @@ public:
     u8 scrNo;                   /* 0x764: which scenery */
     u8 event_no;                /* 0x765 */
     u8 released;                /* 0x766 */
-    u8 field_0x767[0x1];        /* 0x767 */
     int stpData;                /* 0x768 */
     /* size 0x770 */
 };

@@ -129,7 +129,11 @@ public:
     u8 wallKind;             /* 0x668: WALL */
     u8 hitWall;              /* 0x669 */
     u8 hasTarget;            /* 0x66A: targetPos counts */
-    u8 field_0x66b;          /* 0x66B: a hawk: which of two sets of effects; a snowball: it hit somebody in this frame */
+    union                    /* 0x66B */
+    {
+        u8 hawkEffNo;        /* a hawk: which of two sets of effects */
+        u8 isHitNow;         /* a snowball: it hit somebody in this frame; only set */
+    };
     u32 hitFlag;             /* 0x66C: of the wall that it hit */
     f32 syosoku;             /* 0x670: how far it flies in a frame */
     f32 atkRange;            /* 0x674 */
@@ -142,14 +146,13 @@ public:
     s16 count;               /* 0x68C: frames, for a second purpose of the way it moves */
     s16 ryuhaIdx;            /* 0x68E: cPl::useryuhaIdx of its owner */
     ATK_CK_WORK atk;         /* 0x690 */
-    u8 field_0x6c8[0x8];     /* 0x6C8 */
     VEC move;                /* 0x6D0: for each frame, of one that flies in a curve */
     VEC targetPos;           /* 0x6E0 */
     u8 moveStep;             /* 0x6F0: the step of its ..._move() */
     u8 isHoming;             /* 0x6F1: it follows target, else it goes to targetPos */
     u8 moveKind;             /* 0x6F2: MOVE */
     u8 shotKind;             /* 0x6F3: GUESS: which effect it has */
-    u8 field_0x6f4[0xC];     /* 0x6F4 */
+    u8 field_0x6f4[0xC];     /* 0x6F4: not used by any function */
     /* size 0x700 */
 };
 

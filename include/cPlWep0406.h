@@ -25,7 +25,7 @@ public:
     }
 
     cEnemy *hitEm;       /* 0xB80: the one that it hit last */
-    u8 field_0xb84[0xC]; /* 0xB84 */
+    u8 field_0xb84[0xC]; /* 0xB84: not used by any function */
     /* size 0xB90 */
 };
 

@@ -55,7 +55,7 @@ public:
 
     u32 mdbFlag[17];                     /* 0x0000: asked for; Flg_on(), counted from FILE_MDB_TOP */
     u32 t32Flag[10];                     /* 0x0044: loaded */
-    u32 field_0x6c[10];                  /* 0x006C */
+    u32 t32EmPlFlag[10];                 /* 0x006C: of a character who is there as an enemy, loaded by cEmCtrl::EmDataSetup() */
     u32 pkmFlag[3];                      /* 0x0094 */
     u32 pksFlag[2];                      /* 0x00A0 */
     void *mdb[MDB_NUM + MDB_EXTRA_NUM];  /* 0x00A8 */

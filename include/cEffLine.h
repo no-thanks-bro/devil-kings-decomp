@@ -42,7 +42,6 @@ public:
 
     cEFF_LINE *prev;        /* 0x160 */
     cEFF_LINE *next;        /* 0x164 */
-    u8 field_0x168[0x8];    /* 0x168 */
     VEC trail[TRAIL_MAX];   /* 0x170: where it was in the last frames, trailNo is the newest */
     VEC basePos;            /* 0x1B0: where its emitter is */
     u8 trailNo;             /* 0x1C0 */
@@ -50,7 +49,6 @@ public:
     u16 boundNum;           /* 0x1C2: how often it has touched the ground */
     int flag;               /* 0x1C4: EFF_ON_SCREEN */
     u8 followTime;          /* 0x1C8: so many frames it goes with parentMat, FOLLOW_ALWAYS */
-    u8 field_0x1c9[0x3];    /* 0x1C9 */
     EFF_LINE_TAG *tagPtr;   /* 0x1CC */
     /* size 0x1D0 */
 };

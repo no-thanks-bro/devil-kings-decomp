@@ -27,7 +27,7 @@ public:
     }
 
     f32 partsScale;      /* 0xB80: how large it is now */
-    u8 field_0xb84[0xC]; /* 0xB84 */
+    u8 field_0xb84[0xC]; /* 0xB84: not used by any function */
     /* size 0xB90 */
 };
 

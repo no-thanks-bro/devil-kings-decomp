@@ -42,12 +42,11 @@ public:
     /* Hands the looks to the pictures. */
     virtual void update() = 0;
 
-    u8 field_0x14[0xC];  /* 0x014 */
+    u8 field_0x14[0xC];  /* 0x014: not used by any function */
     cPl *pPl;            /* 0x020: the player's character */
-    u8 field_0x24[0xC];  /* 0x024 */
     cIdPoly4F base;      /* 0x030: is not seen, the parent of the others */
     cCockpit *pCockpit;  /* 0x110 */
-    int field_0x114;     /* 0x114 */
+    int field_0x114;     /* 0x114: only set to 0 */
     /* 0x118: virtual table */
     /* size 0x120 */
 };

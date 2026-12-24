@@ -17,7 +17,7 @@ public:
     int time;                           /* 0x1708: always 0: it looks for the partner in each frame */
     int itemPartner;                    /* 0x170C: the next item is for the partner */
     int itemTimer;                      /* 0x1710: for how many frames it has asked for one */
-    u8 field_0x1714[0xC];               /* 0x1714 */
+    u8 field_0x1714[0xC];               /* 0x1714: not used by any function */
     /* size 0x1720 */
 };
 

@@ -90,7 +90,7 @@ public:
     cIdPoly4FT *poly[POLY_NUM]; /* 0x660: POLY */
     cIdPoly4F *white;           /* 0x6BC: over the whole screen */
     cIdPoly4F *black;           /* 0x6C0: over the whole screen */
-    int field_0x6c4;
+    int field_0x6c4;            /* 0x6C4: only set to 0 */
     f32 startSpeed;             /* 0x6C8: "press start" gets brighter and darker */
     VEC startRgba;              /* 0x6D0 */
     f32 whiteSpeed;             /* 0x6E0 */

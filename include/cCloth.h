@@ -11,7 +11,7 @@ struct CLOTH_ATARI
     f32 radius;           /* 0x00 */
     f32 pos[3];           /* 0x04: seen from the joint */
     u8 partsNo;           /* 0x10: from CLOTH_ATARI_PARENT on: the joint of the model that this one hangs on */
-    u8 field_0x11[0x3];   /* 0x11 */
+    u8 field_0x11[0x3];   /* 0x11: not used by any function */
     /* size 0x14 */
 };
 
@@ -44,9 +44,9 @@ struct CLOTH_INFO
     u8 *right2;          /* 0x14 */
     u8 *parentNo;        /* 0x18: what each hangs on */
     u8 *childNo;         /* 0x1C: what hangs on it */
-    u8 field_0x20[0x8];  /* 0x20 */
+    u8 field_0x20[0x8];  /* 0x20: not used by any function */
     f32 *limitAng;       /* 0x28: how far each may turn, NULL = no limit */
-    u8 field_0x2c[0x8];  /* 0x2C */
+    u8 field_0x2c[0x8];  /* 0x2C: not used by any function */
     CLOTH_ATARI *atari;  /* 0x34: what it can not go through */
     u32 numAtari;        /* 0x38 */
     f32 gravity;         /* 0x3C */
@@ -55,7 +55,7 @@ struct CLOTH_INFO
     f32 windPower;       /* 0x48 */
     f32 spring;          /* 0x4C */
     f32 moveRate;        /* 0x50: how much it stays behind when the model moves */
-    u8 field_0x54[0x8];  /* 0x54 */
+    u8 field_0x54[0x8];  /* 0x54: not used by any function */
     u32 flag;            /* 0x5C: CLOTH_FLAG */
     /* size 0x60 */
 };

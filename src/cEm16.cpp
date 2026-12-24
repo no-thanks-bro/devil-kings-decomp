@@ -437,14 +437,14 @@ int cEm16::Guard_ck()
             } else if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_20000) {
                 shieldLife = SHIELD_NONE;
             } else {
-                switch (dm.atk.field_0x11) {
-                case 0:
+                switch (dm.atk.powerType) {
+                case ATK_CK_WORK::POWER_LIGHT:
                     shieldLife -= 3;
                     break;
-                case 1:
+                case ATK_CK_WORK::POWER_NORMAL:
                     shieldLife -= 4;
                     break;
-                case 2:
+                case ATK_CK_WORK::POWER_HEAVY:
                     shieldLife -= 6;
                     break;
                 }

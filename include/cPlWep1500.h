@@ -28,7 +28,7 @@ public:
     }
 
     u8 armorNo;          /* 0xB80: which of the four pieces */
-    u8 field_0xb81[0xF]; /* 0xB81 */
+    u8 field_0xb81[0xF]; /* 0xB81: not used by any function */
     /* size 0xB90 */
 };
 

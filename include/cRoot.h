@@ -19,14 +19,14 @@ struct RootPoint
     u16 x;            /* 0x00 */
     u16 z;            /* 0x02 */
     u8 linkNum;       /* 0x04 */
-    u8 field_0x05;    /* 0x05 */
+    u8 field_0x05;    /* 0x05: only set to 0 */
     u16 linkTop;      /* 0x06: number of its first link */
 };
 
 struct RootLink
 {
     u8 pointNo;       /* 0x00: where it leads */
-    u8 field_0x01;    /* 0x01 */
+    u8 field_0x01;    /* 0x01: only set to 0 */
     u16 distance;     /* 0x02 */
 };
 
@@ -47,14 +47,14 @@ struct RootPack
 {
     char id[4];          /* 0x00: "pkrt" */
     u8 num;              /* 0x04 */
-    u8 field_0x05[3];    /* 0x05 */
+    u8 field_0x05[3];    /* 0x05: not used by any function */
     RootHeader *data[1]; /* 0x08: offsets in the file */
 };
 
 struct RootWork
 {
-    u32 field_0x00;    /* 0x00 */
-    u32 field_0x04[8]; /* 0x04 */
+    u32 field_0x00;    /* 0x00: only set to 0xFFFFFFFF */
+    u32 field_0x04[8]; /* 0x04: only set to 0xFFFFFFFF */
 };
 
 struct Dijkstra_Node
@@ -123,7 +123,7 @@ public:
     BlockJump *blockJump; /* 0x004 */
     RootPoint *point;     /* 0x008 */
     RootLink *link;       /* 0x00C */
-    f32 field_0x10;       /* 0x010 */
+    f32 field_0x10;       /* 0x010: not used by any function */
     Dijkstra_Work work;   /* 0x014 */
     u8 startNo;           /* 0x020 */
     u8 endNo;             /* 0x021 */

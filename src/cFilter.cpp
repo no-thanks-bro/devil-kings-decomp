@@ -103,10 +103,10 @@ void cFILTER::init_game(u32 data)
     dirY1 = 0;
     dirX2 = 0;
     dirY2 = 0;
-    field_0x44 = 0;
-    field_0x48 = 0;
-    field_0x4c = 0;
-    field_0x50 = 0;
+    uvOfsX1 = 0;
+    uvOfsY1 = 0;
+    uvOfsX2 = 0;
+    uvOfsY2 = 0;
     blurTime = 0;
     linesReady = 0;
     lineNum = 0;
@@ -399,40 +399,40 @@ void cFILTER::SetBlurDirType(int dir)
             dirY1 = blurSize;
             dirX2 = -(blurSize * 2);
             dirY2 = -blurSize;
-            field_0x44 = 0;
-            field_0x48 = 0;
-            field_0x4c = 0;
-            field_0x50 = 0;
+            uvOfsX1 = 0;
+            uvOfsY1 = 0;
+            uvOfsX2 = 0;
+            uvOfsY2 = 0;
             break;
         case BLUR_DIR_SPREAD:
             dirX1 = -(blurSize * 2);
             dirY1 = -blurSize;
             dirX2 = blurSize * 2;
             dirY2 = blurSize;
-            field_0x44 = 0;
-            field_0x48 = 0;
-            field_0x4c = 0;
-            field_0x50 = 0;
+            uvOfsX1 = 0;
+            uvOfsY1 = 0;
+            uvOfsX2 = 0;
+            uvOfsY2 = 0;
             break;
         case BLUR_DIR_RIGHT:
             dirX1 = blurSize * 2;
             dirY1 = 0;
             dirX2 = blurSize;
             dirY2 = 0;
-            field_0x44 = 0;
-            field_0x48 = 0;
-            field_0x4c = 0;
-            field_0x50 = 0;
+            uvOfsX1 = 0;
+            uvOfsY1 = 0;
+            uvOfsX2 = 0;
+            uvOfsY2 = 0;
             break;
         case BLUR_DIR_LEFT:
             dirX1 = -(blurSize * 2);
             dirY1 = 0;
             dirX2 = -blurSize;
             dirY2 = 0;
-            field_0x44 = 0;
-            field_0x48 = 0;
-            field_0x4c = 0;
-            field_0x50 = 0;
+            uvOfsX1 = 0;
+            uvOfsY1 = 0;
+            uvOfsX2 = 0;
+            uvOfsY2 = 0;
             break;
         case BLUR_DIR_NONE:
         case BLUR_DIR_ROLING:
@@ -440,10 +440,10 @@ void cFILTER::SetBlurDirType(int dir)
             dirY1 = 0;
             dirX2 = 0;
             dirY2 = 0;
-            field_0x44 = 0;
-            field_0x48 = 0;
-            field_0x4c = 0;
-            field_0x50 = 0;
+            uvOfsX1 = 0;
+            uvOfsY1 = 0;
+            uvOfsX2 = 0;
+            uvOfsY2 = 0;
             break;
     }
 }
@@ -720,9 +720,9 @@ void cFILTER::blur(u32 frame, u64 blend, u8 alpha)
     pack(SCE_GS_PRIM, SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 1, 0, 1, 0, 1, 1, 0));
     for (u32 i = 0; i < 8; i++) {
         pack(SCE_GS_SCISSOR_2, SCE_GS_SET_SCISSOR(i * 64, i * 64 + 63, 0, 223));
-        pack(SCE_GS_UV, SCE_GS_SET_UV(field_0x44, field_0x48));
+        pack(SCE_GS_UV, SCE_GS_SET_UV(uvOfsX1, uvOfsY1));
         pack(SCE_GS_XYZ3, SCE_GS_SET_XYZ(OFS_X + dirX1 * 16, OFS_Y + dirY1 * 16, 0xFFFF));
-        pack(SCE_GS_UV, SCE_GS_SET_UV((512 - field_0x4c) / 2 * 16, 128 * 16 + field_0x50 * 16));
+        pack(SCE_GS_UV, SCE_GS_SET_UV((512 - uvOfsX2) / 2 * 16, 128 * 16 + uvOfsY2 * 16));
         pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ((dirX2 + 2304) * 16, (dirY2 + 2160) * 16, 0xFFFF));
     }
 }

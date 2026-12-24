@@ -48,14 +48,14 @@ struct PAD_DATA
     u16 button;        /* 0x02: high byte second */
     u32 stick;         /* 0x04: right x, right y, left x, left y */
     u8 press[12];      /* 0x08 */
-    u8 field_0x14[12]; /* 0x14 */
+    u8 field_0x14[12]; /* 0x14: not used by any function */
 };
 
 struct PAD_PORT
 {
     u16 step;            /* 0x00: PAD_STEP */
     u16 id;              /* 0x02 */
-    u8 field_0x04[8];    /* 0x04 */
+    u8 field_0x04[8];    /* 0x04: not used by any function */
     int flag;            /* 0x0C: PAD_FLAG */
     u8 actAlign[6];      /* 0x10: which byte of actDirect moves which motor */
 };
@@ -69,10 +69,10 @@ struct PAD_ACT
     u8 to;       /* 0x03 */
     u16 delay;   /* 0x04: frames until it begins */
     u16 time;    /* 0x06: frames */
-    u8 field_0x08[2];
+    u8 field_0x08[2]; /* 0x08: not used by any function */
     s16 speed;   /* 0x0A: change of the power in a frame, in 1/16 */
     s16 change;  /* 0x0C: of the power up to now */
-    u8 field_0x0e[2];
+    u8 field_0x0e[2]; /* 0x0E: not used by any function */
 };
 
 enum

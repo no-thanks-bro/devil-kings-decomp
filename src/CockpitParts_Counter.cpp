@@ -69,10 +69,10 @@ static struct COMBO_WORK
     u32 slashStart;        /* 0x3D0: frames */
     u32 comboStart;        /* 0x3D4 */
     u32 effectStart;       /* 0x3D8 */
-    u32 field_0x3dc;       /* 0x3DC */
+    u32 field_0x3dc;       /* 0x3DC: only set to 25 */
     u32 combo1End;         /* 0x3E0 */
     f32 combo2Rot;         /* 0x3E4: in each frame */
-    int field_0x3e8;       /* 0x3E8 */
+    int field_0x3e8;       /* 0x3E8: only set to 3 */
 } ComboWork;
 
 cCockpit_ComboCounter::cCockpit_ComboCounter()
@@ -1400,7 +1400,7 @@ void cCockpit_ItemTimer::update()
 cCockpit_EventTimer::cCockpit_EventTimer()
 {
     memset(&polyData, 0, sizeof(polyData));
-    memset(&field_0x1b0, 0, getWorkSize());
+    memset(&waitAct, 0, getWorkSize());
 }
 
 cCockpit_EventTimer::~cCockpit_EventTimer()
@@ -1564,7 +1564,7 @@ void *cCockpit_EventTimer::getPolyDataPtr()
 
 void *cCockpit_EventTimer::getWorkDataPtr()
 {
-    return &field_0x1b0;
+    return &waitAct;
 }
 
 void cCockpit_EventTimer::update()

@@ -60,7 +60,6 @@ public:
     u8 patNo;              /* 0x164: which picture of anm */
     u8 patTimer;           /* 0x165: until the next one */
     u8 patTime;            /* 0x166 */
-    u8 field_0x167[0x9];   /* 0x167 */
     VEC basePos;           /* 0x170: where its emitter is */
     MTX lastMat;           /* 0x180: the directions of parentMat when followTime was over */
     cEFF_ESP *prev; /* 0x1C0 */

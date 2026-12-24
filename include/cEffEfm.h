@@ -25,7 +25,7 @@ public:
     cEfm *prev;           /* 0x350 */
     cEfm *next;           /* 0x354 */
     u16 effNo;            /* 0x358: the effect it is used by, cEFF_SYSTEM::emiTbl */
-    u8 field_0x35a[0x6];  /* 0x35A */
+    u8 field_0x35a[0x6];  /* 0x35A: not used by any function */
     /* size 0x360 */
 };
 
@@ -82,7 +82,7 @@ public:
     f32 scale;             /* 0x188 */
     cEfm *model;           /* 0x18C */
     int parentPartsNo;     /* 0x190: the joint of obj that parentMat belongs to, -1 = none */
-    u8 field_0x194[0xC];   /* 0x194 */
+    u8 field_0x194[0xC];   /* 0x194: not used by any function */
     /* size 0x1A0 */
 };
 
@@ -110,13 +110,12 @@ public:
     f32 sizeSpd;             /* 0x16C: power, width and height grow by it in each frame */
     f32 widthSpd;            /* 0x170 */
     f32 heightSpd;           /* 0x174 */
-    u8 field_0x178[0x4];     /* 0x178 */
+    u8 field_0x178[0x4];     /* 0x178: not used by any function */
     f32 width;               /* 0x17C */
     f32 height;              /* 0x180 */
     f32 range;               /* 0x184: how far it reaches */
     u8 growWait;             /* 0x188: frames until it begins to grow */
     u8 followTime;           /* 0x189: so many frames it goes with parentMat, FOLLOW_ALWAYS */
-    u8 field_0x18a[0x2];     /* 0x18A */
     f32 power;               /* 0x18C */
     /* size 0x190 */
 };
@@ -142,7 +141,7 @@ public:
     cEFF_BLUR *prev; /* 0x160 */
     cEFF_BLUR *next; /* 0x164 */
     int flag;               /* 0x168: EFF_FADED_IN */
-    u8 field_0x16c[0x1C];   /* 0x16C */
+    u8 field_0x16c[0x1C];   /* 0x16C: not used by any function */
     int blurSize;           /* 0x188: from here on what cFILTER::ReqBlurEffLines() takes */
     int blurAlpha;          /* 0x18C */
     int lineNum;            /* 0x190 */
@@ -154,7 +153,6 @@ public:
     int lineWidthRand;      /* 0x1A8 */
     int startAngle;         /* 0x1AC */
     int angleRange;         /* 0x1B0 */
-    u8 field_0x1b4[0xC];    /* 0x1B4 */
     VEC spdMul;             /* 0x1C0: spd is multiplied by it in each frame; spd[0] is the alpha of the blur */
     /* size 0x1D0 */
 };

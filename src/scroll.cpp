@@ -632,7 +632,7 @@ void cScroll::MoveOld()
                 parts->CreateDmaDataScrollBlock(1, 1);
                 SetDMATagsScroll(tags, parts);
                 G_MATS_SCROLL *mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
-                mats->field_0x154 = fogRate;
+                mats->fogRate = fogRate;
                 mats->clipDist = fogDist;
                 PrepareTrans(obj, parts, tags);
                 cOriginParts::SetDrawListScrBlk(parts, sys->bufferNo);
@@ -767,7 +767,7 @@ void cScroll::MoveTest()
             parts->CreateDmaDataScrollBlockTest(1, 1);
             SetDMATagsScroll(tags, parts);
             G_MATS_SCROLL *mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
-            mats->field_0x154 = fogRate;
+            mats->fogRate = fogRate;
             mats->clipDist = fogDist + fogOfs;
             PrepareTrans(obj, parts, tags);
             cOriginParts::SetDrawListScrBlk(parts, sys->bufferNo);

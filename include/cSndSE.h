@@ -35,7 +35,7 @@ public:
     {
         char magic[8];          /* 0x00: "SPUMAPDT" */
         u32 pageNum;            /* 0x08 GUESS */
-        int field_0x0c;         /* 0x0C */
+        int field_0x0c;         /* 0x0C: only set to 0 */
         u32 bankSize[BANK_NUM]; /* 0x10: of the BD file, 0 = nothing there */
     };
 

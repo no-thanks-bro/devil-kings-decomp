@@ -129,9 +129,9 @@ struct MC_MENU_WORK
     };
 
     u8 step;     /* 0x00 */
-    u8 field_0x01;
-    u8 field_0x02;
-    u8 field_0x03;
+    u8 field_0x01; /* only set to 0 */
+    u8 field_0x02; /* only set to 1 */
+    u8 field_0x03; /* not used by any function */
     u8 request;  /* 0x04: 1 = nextStep is new */
     u8 nextStep; /* 0x05 */
     u8 isQuiet;  /* 0x06: 1 = the text stays as it is */
@@ -140,8 +140,8 @@ struct MC_MENU_WORK
     u8 field_0x0d[3];
     u8 isPulled; /* 0x10: the card was taken out */
     u8 field_0x11[3];
-    u8 field_0x14;
-    u8 field_0x15;
+    u8 field_0x14; /* only set to 1 */
+    u8 field_0x15; /* only set to 1 */
     u8 field_0x16[0xA];
     /* size 0x20 */
 };

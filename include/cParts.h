@@ -14,7 +14,7 @@ struct PEN_CLOTH
     VEC pos;             /* 0x40: the end in the world */
     VEC oldPos;          /* 0x50 */
     f32 length;          /* 0x60 */
-    u8 field_0x64[0x2C]; /* 0x64 */
+    u8 field_0x64[0x2C]; /* 0x64: not used by any function */
     /* size 0x90 */
 };
 
@@ -63,7 +63,7 @@ public:
     MTX modelMat;         /* 0x130: from this joint to the model */
     MTX bindMat;          /* 0x170: undoes the pose in which the model was built */
     MTX skinMat;          /* 0x1B0: modelMat with bindMat, for the vertices */
-    u8 field_0x1f0[0x2];  /* 0x1F0 */
+    u8 field_0x1f0[0x2];  /* 0x1F0: not used by any function */
     u16 blendSwitch;      /* 0x1F2 */
     cParts *child;        /* 0x1F4: the next joint in the list of the model */
     PEN_CLOTH *cloth;     /* 0x1F8 */

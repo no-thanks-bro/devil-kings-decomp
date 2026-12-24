@@ -884,7 +884,7 @@ void cPl05::r1_Attack_ryuha3()
                     work.se = ATK_CK_WORK::ATK_SE_NONE;
                     work.kind = getAtkKind();
                     work.power = calcAttackPower(&work.attr);
-                    work.field_0x11 = getPlPowerType();
+                    work.powerType = getPlPowerType();
                     work.gauge = 0;
                     Attack_ck(*this, hitPos, hitPos, work);
                     if (timer2 == 1)

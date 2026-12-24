@@ -117,10 +117,17 @@ public:
         ATK_SE_GEAR = 0x1C,
         ATK_SE_NONE = 0x1D
     };
+    /* How heavy the weapon is. GUESS: the names */
+    enum POWER_TYPE
+    {
+        POWER_LIGHT = 0,
+        POWER_NORMAL = 1,
+        POWER_HEAVY = 2 /* breaks a guard sooner, throws farther back */
+    };
     /* A blow that does nothing. */
     void init()
     {
-        field_0x11 = 1;
+        powerType = POWER_NORMAL;
         hitNum = 0;
         memset(&param, 0, sizeof(param));
         flag = 0;
@@ -139,7 +146,7 @@ public:
     s16 gauge;       /* 0x0A: GUESS */
     u32 flag;        /* 0x0C: ATK_FLAG */
     u8 kind;         /* 0x10: ATK_KIND */
-    u8 field_0x11;
+    u8 powerType;    /* 0x11: POWER_TYPE */
     u8 hitNum;       /* 0x12: GUESS */
     ATK_PARAM param; /* 0x14 */
     u8 attr;         /* 0x34: ATK_ATTR */
@@ -155,7 +162,7 @@ struct DAMAGE_WORK
     f32 effAng;      /* 0x4C: the direction of the spark */
     u32 emflg;       /* 0x50: cEnemy::emflg of the attacker */
     u32 uniqueId;    /* 0x54: its number */
-    u16 field_0x58;  /* 0x58 */
+    u16 field_0x58;  /* 0x58: only set to 0 */
     u16 isHit;       /* 0x5A */
     u16 partsNo;     /* 0x5C: the part that was hit */
 };

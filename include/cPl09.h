@@ -60,12 +60,12 @@ public:
         CHAIN_BOTH
     };
 
-    f32 field_0x16f0;     /* 0x16F0 ? */
+    f32 field_0x16f0;     /* 0x16F0: only set to 4 */
     s16 ryuha5Time;       /* 0x16F4: frames until the fifth style ends */
     u8 nextAtkOk;         /* 0x16F6: the next light attack in the air can follow */
     s8 hitRyuha3Time;     /* 0x16F7: frames after a blow in which it can vanish */
     int chainMotNo;       /* 0x16F8: the motion that the chains belong to */
-    u8 field_0x16fc[0x4]; /* 0x16FC */
+    u8 field_0x16fc[0x4]; /* 0x16FC: not used by any function */
     /* size 0x1700 */
 };
 

@@ -48,7 +48,7 @@ public:
         int motNo; /* 0x0 */
         int flag;  /* 0x4: _Motion::FLAG_... */
         s8 timer;  /* 0x8: frames until it begins, 0 = nothing here */
-        u8 field_0x09;
+        u8 field_0x09; /* 0x09: only set to 0 */
     };
     struct POS_DATA
     {
@@ -60,7 +60,6 @@ public:
 
     u8 bunshinNo;                   /* 0xB80: which of the three doubles */
     s8 delay;                       /* 0xB81: how many frames it is behind the player */
-    u8 field_0xb82[0x2];            /* 0xB82 */
     int preMotNo;                   /* 0xB84: the motion of the player in the last frame */
     u8 posSetNo;                    /* 0xB88: the place in posData that is written next */
     u8 posGetNo;                    /* 0xB89: and read next */

@@ -7,10 +7,10 @@
 /* The file system on the disc */
 struct ADXPS2_SPRM_DVD {
     const char* rtdir;
-    int field_0x04;
-    int field_0x08;
-    int field_0x0c;
-    int field_0x10;
+    int field_0x04; /* 0x04: only set to 0 */
+    int field_0x08; /* 0x08: only set to 0 */
+    int field_0x0c; /* 0x0C: only set to 0 */
+    int field_0x10; /* 0x10: only set to 0 */
 };
 
 /* The cache of the list of files */

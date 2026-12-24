@@ -61,7 +61,7 @@ cEFF_EFM *cEFF_EFM::efmSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
     VEC effPos;
 
     this->data = data;
-    mdlNo = data->field_0xaf;
+    mdlNo = data->mdlNo;
     model = effect_sys.efmObjFree.getLast();
     if (!model)
         return NULL;
@@ -286,12 +286,12 @@ void cEFF_EFM::common_move2()
                 work.power = pl->calcAttackPower(&work.attr);
                 PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
                 work.gauge = skill->gauge[0];
-                work.field_0x11 = pl->getPlPowerType();
+                work.powerType = pl->getPlPowerType();
                 if (pl->getId() == EFM_PL_ID) {
                     work.power = pl->calcAttackPower(&work.attr);
-                    work.field_0x11 = pl->getPlPowerType();
+                    work.powerType = pl->getPlPowerType();
                 } else {
-                    work.field_0x11 = 0;
+                    work.powerType = ATK_CK_WORK::POWER_LIGHT;
                     work.power = EFM_POWER;
                 }
                 Attack_ck(*pl, pos, pos, work);
@@ -321,12 +321,12 @@ void cEFF_EFM::common_move2()
                 work.power = pl->calcAttackPower(&work.attr);
                 PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
                 work.gauge = skill->gauge[0];
-                work.field_0x11 = pl->getPlPowerType();
+                work.powerType = pl->getPlPowerType();
                 if (pl->getId() == EFM_PL_ID) {
                     work.power = pl->calcAttackPower(&work.attr);
-                    work.field_0x11 = pl->getPlPowerType();
+                    work.powerType = pl->getPlPowerType();
                 } else {
-                    work.field_0x11 = 0;
+                    work.powerType = ATK_CK_WORK::POWER_LIGHT;
                     work.power = EFM_POWER;
                 }
                 Attack_ck(*pl, pos, pos, work);
@@ -378,12 +378,12 @@ void cEFF_EFM::common_move3()
                 work.power = pl->calcAttackPower(&work.attr);
                 PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
                 work.gauge = skill->gauge[0];
-                work.field_0x11 = pl->getPlPowerType();
+                work.powerType = pl->getPlPowerType();
                 if (pl->getId() == EFM_PL_ID) {
                     work.power = pl->calcAttackPower(&work.attr);
-                    work.field_0x11 = pl->getPlPowerType();
+                    work.powerType = pl->getPlPowerType();
                 } else {
-                    work.field_0x11 = 0;
+                    work.powerType = ATK_CK_WORK::POWER_LIGHT;
                     work.power = EFM_POWER;
                 }
                 Attack_ck(*pl, pos, pos, work);
@@ -412,12 +412,12 @@ void cEFF_EFM::common_move3()
                 work.power = pl->calcAttackPower(&work.attr);
                 PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
                 work.gauge = skill->gauge[0];
-                work.field_0x11 = pl->getPlPowerType();
+                work.powerType = pl->getPlPowerType();
                 if (pl->getId() == EFM_PL_ID) {
                     work.power = pl->calcAttackPower(&work.attr);
-                    work.field_0x11 = pl->getPlPowerType();
+                    work.powerType = pl->getPlPowerType();
                 } else {
-                    work.field_0x11 = 0;
+                    work.powerType = ATK_CK_WORK::POWER_LIGHT;
                     work.power = EFM_POWER;
                 }
                 Attack_ck(*pl, pos, pos, work);

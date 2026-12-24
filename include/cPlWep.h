@@ -69,7 +69,7 @@ public:
     u8 zanzouOn;                             /* 0x64C: it leaves a trail */
     u8 hide;                                 /* 0x64D */
     u8 hitNum;                               /* 0x64E */
-    u8 field_0x64f[0x1];                     /* 0x64F */
+    u8 field_0x64f[0x1];                     /* 0x64F: not used by any function */
     union {
         s16 ownMotion; /* 0x650: it moves by itself (a chain, a cloth), not with the player.
                           cPl04: its bullets go for friends too */
@@ -88,7 +88,7 @@ public:
     int attackPosScaleType;                  /* 0x6D0 */
     int zanzouEffCallPartsNum;               /* 0x6D4 */
     ZANZOU_EFF zanzouEff[ZANZOU_EFF_MAX][6]; /* 0x6D8 */
-    u8 field_0x8b8[0x40];                    /* 0x8B8 */
+    u8 field_0x8b8[0x40];                    /* 0x8B8: not used by any function */
     u32 wepAtkSeNo[20][8];                   /* 0x8F8: the sound of each step of each attack, 0xFFFFFFFF = none */
     int ownAttackType;                       /* 0xB78 */
     int ownAttackStep;                       /* 0xB7C */

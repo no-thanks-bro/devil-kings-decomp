@@ -80,12 +80,12 @@ public:
     u8 throwSeCnt;        /* 0x16F2: every third ball makes a sound */
     u8 bareHand;          /* 0x16F3: BARE_HAND_... */
     int bareHandCount;    /* 0x16F4: frames until it takes the weapon again */
-    u8 field_0x16f8[0x4]; /* 0x16F8 */
+    u8 field_0x16f8[0x4]; /* 0x16F8: not used by any function */
     int wepEffStep;       /* 0x16FC: WEP_EFF_... */
     u8 wep1On;            /* 0x1700: the second weapon is seen */
     u8 wep0Off;           /* 0x1701: it is putting the first weapon away */
     u8 runSeOn;           /* 0x1702: the sound at the start of a run was made */
-    u8 field_0x1703[0xD]; /* 0x1703 */
+    u8 field_0x1703[0xD]; /* 0x1703: not used by any function */
     /* size 0x1710 */
 };
 

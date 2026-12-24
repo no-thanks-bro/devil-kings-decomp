@@ -62,13 +62,13 @@ public:
     void subArmorOnNum() { armorOnNum--; }
     void addArmorOnNum() { armorOnNum++; }
 
-    u8 field_0x16f0[0x4]; /* 0x16F0 */
+    u8 field_0x16f0[0x4]; /* 0x16F0: not used by any function */
     s16 armorTime;        /* 0x16F4: frames until the armor is gone */
     u8 nextAtkOk;         /* 0x16F6: the next light attack in the air can follow */
     s8 hitRyuha3Time;     /* 0x16F7: frames after a blow in which it can vanish */
     s8 armorOnNum;        /* 0x16F8: how many of them are drawn */
     s8 armorNum;          /* 0x16F9: pieces of armor that it still has */
-    u8 field_0x16fa[0x6]; /* 0x16FA */
+    u8 field_0x16fa[0x6]; /* 0x16FA: not used by any function */
     /* size 0x1700 */
 };
 

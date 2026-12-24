@@ -46,14 +46,13 @@ public:
     s8 mode;             /* 0xB82: 0 = none, 1 to 4 = wind, forest, fire, mountain */
     s8 modeOld;          /* 0xB83 */
     s8 offence;          /* 0xB84: the player runs or gets out of the way: the fire is held in another way */
-    u8 field_0xb85[0x3]; /* 0xB85 */
     f32 spScale;         /* 0xB88 */
     int eventMotionNo;   /* 0xB8C: where it goes on after a scene */
     f32 eventFrame;      /* 0xB90 */
     int eventMotionFlag; /* 0xB94 */
     u8 eventRno1;        /* 0xB98 */
     u8 eventRno2;        /* 0xB99 */
-    u8 field_0xb9a[0x6]; /* 0xB9A */
+    u8 field_0xb9a[0x6]; /* 0xB9A: not used by any function */
     /* size 0xBA0 */
 };
 

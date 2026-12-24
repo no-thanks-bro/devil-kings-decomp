@@ -5,11 +5,9 @@
 #include "cInstanceParts.h"
 #include "cPartsMangager.h"
 
-#define HEADER ((MDB_HEADER *)field_0x00)
-
 cMdb::cMdb(u32 mdb)
 {
-    field_0x00 = (void *)mdb;
+    header = (MDB_HEADER *)mdb;
 }
 
 cMdb::~cMdb()
@@ -18,68 +16,68 @@ cMdb::~cMdb()
 
 int cMdb::getPartsNum() const
 {
-    return HEADER->partsNum;
+    return header->partsNum;
 }
 
 MDB_PARTS cMdb::getPartsOffset(int no) const
 {
-    return ((MDB_PARTS *)(HEADER->parts + (u32)field_0x00))[no];
+    return ((MDB_PARTS *)(header->parts + (u32)header))[no];
 }
 
 int cMdb::getStripNum() const
 {
-    return HEADER->stripNum;
+    return header->stripNum;
 }
 
 int cMdb::IsCombinationModel()
 {
     isExistModel_b();
-    return HEADER->combination != 0;
+    return header->combination != 0;
 }
 
 void cMdb::setPartsNo(int kind, s8 no)
 {
-    if (HEADER->combination)
-        getCombination(HEADER)->partsNo[kind] = no;
+    if (header->combination)
+        getCombination(header)->partsNo[kind] = no;
 }
 
 int cMdb::getPartsNo(int kind) const
 {
-    if (HEADER->combination == 0)
+    if (header->combination == 0)
         return 0;
-    return getCombination(HEADER)->partsNo[kind];
+    return getCombination(header)->partsNo[kind];
 }
 
 void cMdb::setClutNo(s8 kind, s8 no)
 {
-    if (HEADER->combination)
-        getCombination(HEADER)->clutNo[kind] = no;
+    if (header->combination)
+        getCombination(header)->clutNo[kind] = no;
 }
 
 int cMdb::getClutNo(int kind) const
 {
-    if (HEADER->combination == 0)
+    if (header->combination == 0)
         return 0;
-    return clutOffset[getCombination(HEADER)->clutNo[kind]];
+    return clutOffset[getCombination(header)->clutNo[kind]];
 }
 
 int cMdb::getClutNo_Direct(int kind) const
 {
-    if (HEADER->combination == 0)
+    if (header->combination == 0)
         return 0;
-    return getCombination(HEADER)->clutNo[kind];
+    return getCombination(header)->clutNo[kind];
 }
 
 void cMdb::setClutNo_Direct(s8 kind, s8 no)
 {
-    if (HEADER->combination)
-        getCombination(HEADER)->clutNo[kind] = no;
+    if (header->combination)
+        getCombination(header)->clutNo[kind] = no;
 }
 
 void cMdb::setTransOffset(int kind, _VECTOR3 *offset)
 {
-    if (HEADER->combination) {
-        MDB_COMBINATION *combination = getCombination(HEADER);
+    if (header->combination) {
+        MDB_COMBINATION *combination = getCombination(header);
         combination->transOffset[kind].x = offset->x;
         combination->transOffset[kind].y = offset->y;
         combination->transOffset[kind].z = offset->z;
@@ -88,15 +86,15 @@ void cMdb::setTransOffset(int kind, _VECTOR3 *offset)
 
 int cMdb::getTransOffset(int kind) const
 {
-    if (HEADER->combination == 0)
+    if (header->combination == 0)
         return 0;
-    return (int)&getCombination(HEADER)->transOffset[kind];
+    return (int)&getCombination(header)->transOffset[kind];
 }
 
 void cMdb::setRotFactor(int kind, _VECTOR3 *factor)
 {
-    if (HEADER->combination) {
-        MDB_COMBINATION *combination = getCombination(HEADER);
+    if (header->combination) {
+        MDB_COMBINATION *combination = getCombination(header);
         combination->rotFactor[kind].x = factor->x;
         combination->rotFactor[kind].y = factor->y;
         combination->rotFactor[kind].z = factor->z;
@@ -105,9 +103,9 @@ void cMdb::setRotFactor(int kind, _VECTOR3 *factor)
 
 int cMdb::getRotFactor(int kind) const
 {
-    if (HEADER->combination == 0)
+    if (header->combination == 0)
         return 0;
-    return (int)&getCombination(HEADER)->rotFactor[kind];
+    return (int)&getCombination(header)->rotFactor[kind];
 }
 
 /* Counts the strips of all pieces anew. */
@@ -115,7 +113,7 @@ int cMdb::RecalcNumStrip()
 {
     u16 num = 0;
 
-    if (HEADER->combination) {
+    if (header->combination) {
         for (int kind = 0; kind < MDB_COMBINATION::KIND_MAX; kind++) {
             int no = getPartsNo(kind);
             if (no == MDB_COMBINATION::PARTS_NONE)
@@ -125,14 +123,14 @@ int cMdb::RecalcNumStrip()
                 continue;
             num += parts->stripNum;
         }
-        HEADER->stripNum = num;
+        header->stripNum = num;
     }
     return num;
 }
 
 int cMdb::getTexOffset(int stripNo)
 {
-    if (HEADER->combination == 0)
+    if (header->combination == 0)
         return 0;
     cMdbStrip strip((MDB_STRIP *)getStripPtr(stripNo));
     return strip.getTextureNo();
@@ -142,10 +140,10 @@ int cMdb::getTexOffset(int stripNo)
 int cMdb::getPartsKindByStripNo(int stripNo) const
 {
     int num = 0;
-    cMdbStrip strip((MDB_STRIP *)field_0x00);
+    cMdbStrip strip((MDB_STRIP *)header);
     s8 kind = 0;
 
-    if (HEADER->combination) {
+    if (header->combination) {
         for (kind = 0; kind < MDB_COMBINATION::KIND_MAX; kind++) {
             int no = getPartsNo(kind);
             if (no == MDB_COMBINATION::PARTS_NONE)
@@ -169,9 +167,9 @@ end:
 int cMdb::getStripPtr(int stripNo) const
 {
     int num = 0;
-    cMdbStrip strip((MDB_STRIP *)field_0x00);
+    cMdbStrip strip((MDB_STRIP *)header);
 
-    if (HEADER->combination) {
+    if (header->combination) {
         for (int kind = 0; kind < MDB_COMBINATION::KIND_MAX; kind++) {
             int no = getPartsNo(kind);
             if (no == MDB_COMBINATION::PARTS_NONE)
@@ -188,7 +186,7 @@ int cMdb::getStripPtr(int stripNo) const
             }
         }
     } else {
-        strip.strip = (MDB_STRIP *)(HEADER->strip[stripNo] + (u32)field_0x00);
+        strip.strip = (MDB_STRIP *)(header->strip[stripNo] + (u32)header);
     }
 end:
     return (int)strip.strip;
@@ -200,7 +198,7 @@ int cMdb::getStripAddr(int stripNo)
     int num = 0;
     u32 addr = 0;
 
-    if (HEADER->combination) {
+    if (header->combination) {
         for (int kind = 0; kind < MDB_COMBINATION::KIND_MAX; kind++) {
             int no = getPartsNo(kind);
             if (no == MDB_COMBINATION::PARTS_NONE)
@@ -217,7 +215,7 @@ int cMdb::getStripAddr(int stripNo)
             }
         }
     } else {
-        addr = HEADER->strip[stripNo] + (u32)field_0x00;
+        addr = header->strip[stripNo] + (u32)header;
     }
 end:
     return addr;
@@ -225,24 +223,24 @@ end:
 
 int cMdb::getMirrorTblPtr() const
 {
-    if (HEADER->mirrorTbl == 0)
+    if (header->mirrorTbl == 0)
         return 0;
-    return HEADER->mirrorTbl + (u32)field_0x00;
+    return header->mirrorTbl + (u32)header;
 }
 
 int cMdb::getMirrorPartsNo(int no) const
 {
-    return *(int *)(HEADER->mirrorTbl + (u32)field_0x00 + no);
+    return *(int *)(header->mirrorTbl + (u32)header + no);
 }
 
 int cMdb::getMeshTblPtr() const
 {
-    return HEADER->meshTbl ? HEADER->meshTbl + (u32)field_0x00 : 0;
+    return header->meshTbl ? header->meshTbl + (u32)header : 0;
 }
 
 int cMdb::isExistMeshTbl() const
 {
-    return HEADER->meshTbl != 0;
+    return header->meshTbl != 0;
 }
 
 /* The piece that has the strip. */
@@ -251,9 +249,9 @@ PMDL_HEADER *cMdb::getPMdlHeaderPointerbyStripNo(int stripNo) const
     PMDL_HEADER *parts = NULL;
     int num = 0;
     s8 kind = 0;
-    cMdbStrip strip((MDB_STRIP *)field_0x00);
+    cMdbStrip strip((MDB_STRIP *)header);
 
-    if (HEADER->combination) {
+    if (header->combination) {
         for (kind = 0; kind < MDB_COMBINATION::KIND_MAX; kind++) {
             int no = getPartsNo(kind);
             if (no == MDB_COMBINATION::PARTS_NONE)

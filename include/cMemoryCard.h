@@ -32,7 +32,7 @@ struct SSLetterPosData
     f32 scaleX;  /* 0x08 */
     f32 scaleY;  /* 0x0C */
     u8 color;    /* 0x10: in mc_letter_color_data */
-    u8 field_0x11[3];
+    u8 field_0x11[3]; /* 0x11: not used by any function */
 };
 
 /* Where a number stands. */
@@ -43,13 +43,13 @@ struct SSNumericalPosData
     f32 scaleX;  /* 0x08 */
     f32 scaleY;  /* 0x0C */
     u8 color;    /* 0x10 */
-    u8 field_0x11[3];
+    u8 field_0x11[3]; /* 0x11: not used by any function */
     bool right;  /* 0x14: it ends at x */
     int digits;  /* 0x18 */
     u32 center;  /* 0x1C */
-    int field_0x20;
+    int field_0x20; /* 0x20: not used by any function */
     u16 polyNum; /* 0x24 */
-    u8 field_0x26[2];
+    u8 field_0x26[2]; /* 0x26: not used by any function */
 };
 
 extern SSPolyData memory_card_poly_data[];
@@ -221,7 +221,7 @@ public:
     cLoadID loadId;               /* 0xF98 */
     s8 repeatStep;                /* 0x113C */
     s8 repeatTimer;               /* 0x113D */
-    u8 field_0x113e[2];
+    u8 field_0x113e[2];           /* 0x113E: not used by any function */
     s16 unlockTimer;              /* 0x1140: frames until a button is taken */
     u8 answer;                    /* 0x1142: ANSWER */
     u8 pauseAction;               /* 0x1143: SS_PAUSE_ACTION, PAUSE_FULL */
@@ -230,11 +230,11 @@ public:
     int unlockMsg[UNLOCK_MAX];    /* 0x114C: the texts for new characters, -1 = none */
     SSBlackOut blackOut;          /* 0x1158 */
     u8 existStep;                 /* 0x116C: MCExistCheck() */
-    u8 field_0x116d;
-    u8 field_0x116e;
+    u8 field_0x116d;              /* 0x116D: only set to 0 */
+    u8 field_0x116e;              /* 0x116E: not used by any function */
     u8 isNoSave;                  /* 0x116F: 1 = the player does not want to save or load */
     int cardState;                /* 0x1170: 0 = there is none, 1 = there is one, 2 = not known yet */
-    u8 field_0x1174[3];
+    u8 field_0x1174[3];           /* 0x1174: not used by any function */
     u8 isReset;                   /* 0x1177: the data goes back to what was saved */
     /* size 0x1180 */
 };

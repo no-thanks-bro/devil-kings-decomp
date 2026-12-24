@@ -8,11 +8,11 @@ struct MWPLY_OBJ;
 typedef MWPLY_OBJ* MWPLY;
 
 struct MWPLY_VTBL {
-    u8 field_0x00[0x14];
+    u8 field_0x00[0x14];        /* 0x00: functions that the game does not call */
     void (*Destroy)(MWPLY ply); /* 0x14 */
-    u8 field_0x18[0x8];
+    u8 field_0x18[0x8];         /* 0x18: functions that the game does not call */
     int (*GetStat)(MWPLY ply); /* 0x20 */
-    u8 field_0x24[0x4];
+    u8 field_0x24[0x4];                   /* 0x24: functions that the game does not call */
     void (*Pause)(MWPLY ply, int sw);     /* 0x28 */
     void (*SetOutVol)(MWPLY ply, int vol); /* 0x2C */
 };
@@ -73,11 +73,11 @@ struct MwsfdFrmObj {
     int fmt;
     int width;  /* 0x8 */
     int height; /* 0xC */
-    int field_0x10[4];
+    int field_0x10[4]; /* 0x10: not used by any function */
     int frmno;  /* 0x20 */
-    int field_0x24;
+    int field_0x24; /* 0x24: not used by any function */
     long time;  /* 0x28 */
-    long field_0x30[11];
+    long field_0x30[11]; /* 0x30: not used by any function */
 };
 
 extern "C" {

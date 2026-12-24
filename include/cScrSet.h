@@ -20,17 +20,17 @@ struct SCR_MODEL
     u32 mdb;       /* 0x00 */
     u32 atari;     /* 0x04: its polygons for cAtariData, 0 = none */
     u32 motion;    /* 0x08 */
-    u32 field_0x0c;
+    u32 field_0x0c; /* 0x0C: not used by any function */
     u8 hasJoints;  /* 0x10 */
     u8 useCommonMotion; /* 0x11: cScrSet::motionFile instead of motion */
-    u8 field_0x12[0xA];
+    u8 field_0x12[0xA]; /* 0x12: not used by any function */
     int mdbPtr;    /* 0x1C: what cObjLoad knows it by */
 };
 
 struct SCR_MODEL_FILE
 {
     u32 num;
-    u32 field_0x04[3];
+    u32 field_0x04[3];  /* 0x04: not used by any function */
     SCR_MODEL model[1]; /* 0x10: num of them */
 };
 
@@ -43,7 +43,7 @@ struct SCR_SET_DATA
     f32 ang[3];   /* 0x14 */
     u16 uvMdlNo;  /* 0x20: cScrSet::uvMdl, SCR_NO_NUMBER */
     u16 mdlNo;    /* 0x22: cScrSet::mdl, SCR_NO_NUMBER */
-    u8 field_0x24[0x10];
+    u8 field_0x24[0x10]; /* 0x24: not used by any function */
 };
 
 struct SCR_SET_FILE
@@ -51,7 +51,7 @@ struct SCR_SET_FILE
     u32 num;
     u32 uvMdlNum;
     u32 mdlNum;
-    u32 field_0x0c[4];
+    u32 field_0x0c[4];    /* 0x0C: not used by any function */
     SCR_SET_DATA data[1]; /* 0x1C: num of them */
 };
 
@@ -104,13 +104,13 @@ struct SCR_WIND
     VEC now;         /* 0x10 */
     VEC base;        /* 0x20: from which a gust swings */
     int state;       /* 0x30 */
-    u8 field_0x34[0x4];
+    u8 field_0x34[0x4]; /* 0x34: not used by any function */
     f32 power;       /* 0x38 */
     int speed;       /* 0x3C */
     f32 step;        /* 0x40: degrees for each unit of phase */
     int phase;       /* 0x44 */
     int count;       /* 0x48: swings of the gust */
-    f32 field_0x4c;  /* 0x4C */
+    f32 field_0x4c;  /* 0x4C: only set to 3.5, when a gust begins */
     f32 stagePower;  /* 0x50: windState */
     f32 stageSpeed;  /* 0x54 */
     /* size 0x60 */
@@ -188,21 +188,21 @@ public:
     cScrSetMdl *mdl[MDL_MAX];                /* 0x470: the models that the room moves or hides, by their number */
     vector<cScrSetMdl *> waitMdl;            /* 0x790: the ones with joints */
     SCR_MODEL *modelTbl;                     /* 0x7A0 */
-    u8 field_0x7a4[0x4];                     /* 0x7A4 */
+    u8 field_0x7a4[0x4];                     /* 0x7A4: not used by any function */
     int texture;                             /* 0x7A8: GUESS: the textures of the stage */
     u32 modelNum;                            /* 0x7AC: of modelTbl */
     SCR_MODEL_FILE *modelFile;               /* 0x7B0 */
     u32 uvMdlNum;                            /* 0x7B4: how many of uvMdl[] the room has */
     u32 mdlNum;                              /* 0x7B8: how many of mdl[] the room has */
     SCR_UV_SCROLL_TBL uvScroll;              /* 0x7BC */
-    u8 field_0xadc[0x4];                     /* 0xADC */
+    u8 field_0xadc[0x4];                     /* 0xADC: not used by any function */
     f32 uvU;                                 /* 0xAE0 */
     f32 uvV;                                 /* 0xAE4 */
-    int field_0xae8;                         /* 0xAE8 */
-    int field_0xaec;                         /* 0xAEC */
-    int field_0xaf0;                         /* 0xAF0 */
+    int field_0xae8;                         /* 0xAE8: only set to 0 */
+    int field_0xaec;                         /* 0xAEC: only set to 0 */
+    int field_0xaf0;                         /* 0xAF0: only set to 0 */
     void *motionFile;                        /* 0xAF4: the motions that all rooms share */
-    f32 field_0xaf8;                         /* 0xAF8 */
+    f32 fogRate;                             /* 0xAF8: GUESS: like cScroll::fogRate, from the same file "AFG" */
     f32 clipDist;                            /* 0xAFC */
     cScrSetMdl *farMdl[FAR_MDL_MAX];         /* 0xB00: FAR_MDL */
     cOriginParts *originParts[ORIGIN_PARTS_MAX]; /* 0xB28 */
