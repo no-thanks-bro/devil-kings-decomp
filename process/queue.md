@@ -8,22 +8,19 @@ directly, which is faster for players); three lines at most in `process/leads/<u
 
 ## 1. Players (`process/leads/players.md`: the order of work, what is shared, where each begun one stands)
 
-Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE_` line left. Complete: 00 to 03, 05 to 09, 12 to 14, 16 to 20; 15 but for F8.
+Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE_` line left. Complete: 00 to 03, 05 to 14, 16 to 20; 15 but for F8.
 
 | part | state | what (bytes) |
 | --- | --- | --- |
-| P5 | at the end | cPl04: `r1_lAttack` (1,916, 99.6%, two registers; two agents, 20 forms); all else done |
-| P11 | lane 7, with P8 and the doubled stores in `Initialize` of the weapons (FAKE) | cPl10: `r1_Attack_ryuha2` (98.1%), `r1_Attack_ryuha3` (98.7%), 1,888 together; 24 more forms without gain |
-| P8 | lane 7 | cPl11: `r1_Attack_ryuha0` (1,188, 98.3%: address of `seq` set once less); all else with data done |
+| P5 | lane 7 | cPl04: `r1_lAttack` (1,916, 99.6%, two registers; two agents, 20 forms); all else done |
 
 
 ## 2. Menus and results (`process/leads/menus.md`, `cMissionAccomplishment.md`)
 
 | part | state | what (bytes) |
 | --- | --- | --- |
-| M1 | open | cRoomResult: `move` (97.1%, one place), cMissionAccomplishment: `exit` (97.9%, case 0 only), `ss_w_prog_type10` of both (99.4%, one instruction; three agents); then the data of both files, which waits for them |
-| M2 | lane 6, second agent | cStageSelect (58 of 89; 28 open; the order in `menus.md`), parked `move` (92.9%), `research_next_country` (registers); then the data |
-| M3 | lane 10, third agent | cWeaponSelect (55 of 66): `select_WEAPON`, `select_ITEM`, `move` not drafted; `select_TECH` (76.5%, tried twice); then the seven other parked ones, the data; the order in `menus.md` |
+| M1 | lane 7, after P5 | cRoomResult: `move` (97.1%, one place), cMissionAccomplishment: `exit` (97.9%, case 0 only), `ss_w_prog_type10` of both (99.4%, one instruction; three agents); then the data of both files, which waits for them |
+| M2 | lane 6 | cStageSelect: `research_next_country` (50.6%, registers only); the forced places of cStageSelect and cWeaponSelect |
 | M5 | lane 2 | cPlayerSelect: `ss_w_prog_type06` (444, 95.5%) and the data; `PS_LETTER_DATA`, `PS_NUMERICAL_DATA` are `SSLetterData`, `SSNumberData` of `SSWk.h`. With M3 |
 | G6 | when all menus are written | `include/SSWk.h`: the unions with second names for cMemoryCard: probably this screen has its own type of the same name; give it one in its own header if the build allows |
 
@@ -31,21 +28,20 @@ Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE
 
 | part | state | what (bytes) |
 | --- | --- | --- |
-| C4 | lane 11, with the three of cEffSrp in section 5 | cEffPar: `fire_init` (456, 95%), `fire_draw` (1,264, 79%), `fire_draw_sprite` (1,916, 68%), `ame_draw` (2,000, 79%); one open point in all three draws: the registers in the head of the packet; then the data; `process/leads/cEffPar.md` |
-| C5 | lane 4, second agent | cFilter: `init_game`, `blur`, `glare`, `MoveLinesBlur` (4,660, not drafted), `make_clut` (88.5%), the data; cEffEfm: `init_spd` (99%), the data; `process/leads/cFilter.md`. Then the cPlMain group of section 5 |
+| C4 | lane 11, second agent | cEffPar: `fire_init` (456, 95%), `fire_draw` (1,264, 79%), `fire_draw_sprite` (1,916, 68%), `ame_draw` (2,000, 79%); one open point in all three draws: the registers in the head of the packet; then the data; `process/leads/cEffPar.md` |
 | G3 | lane 1 | cComboRewardCtrl: `Item_mdbPtrSet`, `Item_t32Load`; cOba: `Oba_free`, `Oba_set_pos`; cEvent: `evtMove`, `setEvtMot`, `evtSet` (61.5%); the data of the three |
 | G5 | lane 12 | cVram (13 of 15), cMemory (11 of 13), otw (4 of 7), mc (1 open), scroll (`Initialize`), with their data; `process/leads/small_system.md` |
+| N1 | lane 10 | files that have no source yet: `ps2` (2 functions, 788), `dbVibTool` (1, 68), the debug modules `db...`, `cTitle_sub`, the `..._data` files of the menus in `ID` (part tables, literals): `config/module_units.csv` |
 
 ## 5. At the end
 
 - **Parked functions** (`process/parked/`; three to five agents, at most ten forms each). A whole session solved one of four, so not before everything else is written. First try the forms found
   late on all of them: `v[0] = v[2] = 0.0f;` as one statement; a `memset` written directly instead of an inline function; `do { isNext = 0; switch ... } while (isNext);`; the rest of `process/idioms.md`.
-  - cPlCtrl: `addExpEnemy`, `addExpEvent` (108 each, the same register swap); cPlSeq: `seqCallPlAtkVoiceChk` (500, 96.8%)
+  - lane 4: cPlCtrl: `addExpEnemy`, `addExpEvent` (108 each, the same register swap, 88.9%); cPlMain: `eplAlgLoad` (90.4%), `setSpComboLight` (87.9%), `spDownCk` (93.8%): over 20 forms each, but `lreg.py` used the wrong flags until then
   - AtariCtrl: `HitCheckBlock_Poly` (900, 97.3%); cScroll: `Initialize` (1,804, 99.1%; its twin `InitializeTest` matches)
   - cEffSrp: `srp_3d_draw_tnd` (3,044, 99.6%), `srp_polyline_draw` (3,440), `srp_polyline_draw_tnd` (3,460), both about 99%, one register pair; cEffEsp: `esp_move05` (272, 97.1%)
   - lane 8: `MappingT32` (libgs, 1,716, 57%), `Color_edit_cursol_disp` (sub_vram, 376, 95.7%, one register copy; the data waits for it), and:
   - `cPartsManager::PrepareTrans` (4,496, 99.1%, one register pair; the draft needs a guessed getter), `SetOT` (1,372, 76.7%, probably the same fault), `cInstanceParts::PrepareTrans` (612, 87.6%, tried little)
-  - cPlMain (2,320 together): `setDamageEff`, `calcAttackPowerSub`, `set_plAtkWork`, `spDownCk` (94 to 96%), `setSpComboLight`, `eplAlgLoad`
   - H2, lane 9 (this row and `HitCheckBlock_Poly`): `execSave` (cMemoryCard, 288, 95.8%), `update_EffectPos` (CockpitParts_Map, 276, 89.9%), `dispBankLoadInfo__6cSndSE` (484, 84%), `LightLitSet__11cWorldLightUi` (48, 83%),
     `DBG_floor_tile_disp` (sub_floor, 788, 99%), `set_motion_frame__7cCameraUs` (552, 57.9%, 162 forms tried), `pkMtnALLOffsetToPhysicalAddress` (cMotion2), `get_ryuhaNo` (cGame),
     `checkRescue` (r000), `set_BatteryAtk`, `room_TimeEffect` (r007)
