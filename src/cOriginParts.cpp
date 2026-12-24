@@ -7,7 +7,6 @@
 #include "cCamera.h"
 #include "cWorldLight.h"
 #include "caplib.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "libdma.h"
 
@@ -377,7 +376,52 @@ void cOriginParts::ReleasePrimMemoryInfo()
     memset(gPrimMemoryInfoSBlk, 0, sizeof(gPrimMemoryInfoSBlk));
 }
 
-INCLUDE_ASM(PreparePrimMemory__12cOriginPartsPv);
+/* Divides mem: the scenery without joints for the second picture, for the first one, then the one with joints. */
+void cOriginParts::PreparePrimMemory(void *mem)
+{
+    int i;
+
+    ResetStatics();
+    m_pstPrim = (QWORD *)mem;
+    m_pstPrimStart = (QWORD *)mem;
+    m_pstPrimEnd = (QWORD *)mem;
+
+    ResetPrimMemory(gPrimMemoryInfoSObj, &m_numUseSObjPrimInfo, SOBJ_PRIM_SIZE, SOBJ_PRIM_MAX);
+    m_pstPrimScrollObjStart = m_pstPrimStart + SBLK_PRIM_MAX * SBLK_PRIM_SIZE * 2 + SOBJ_PRIM_MAX * SOBJ_PRIM_SIZE;
+    m_pstPrimScrollObj = m_pstPrimStart + SBLK_PRIM_MAX * SBLK_PRIM_SIZE * 2 + SOBJ_PRIM_MAX * SOBJ_PRIM_SIZE;
+    m_pstPrimScrollObjEnd = m_pstPrimStart + SBLK_PRIM_MAX * SBLK_PRIM_SIZE * 2 + SOBJ_PRIM_MAX * SOBJ_PRIM_SIZE;
+    m_usePrimScrollObjMemorySize = 0;
+    for (i = 0; i < SOBJ_PRIM_MAX; i++) {
+        gPrimMemoryInfoSObj[i].primStart[0] = m_pstPrimScrollObj;
+        AddPrimScrollObj(SOBJ_PRIM_SIZE);
+    }
+    m_pstPrimScrollObj = m_pstPrimStart + SBLK_PRIM_MAX * SBLK_PRIM_SIZE * 2;
+    m_pstPrimScrollObjStart = m_pstPrimStart + SBLK_PRIM_MAX * SBLK_PRIM_SIZE * 2;
+    m_pstPrimScrollObjEnd = m_pstPrimStart + SBLK_PRIM_MAX * SBLK_PRIM_SIZE * 2;
+    m_usePrimScrollObjMemorySize = 0;
+    for (i = 0; i < SOBJ_PRIM_MAX; i++) {
+        gPrimMemoryInfoSObj[i].primStart[1] = m_pstPrimScrollObj;
+        AddPrimScrollObj(SOBJ_PRIM_SIZE);
+    }
+
+    ResetPrimMemory(gPrimMemoryInfoSBlk, &m_numUseSBlkPrimInfo, SBLK_PRIM_SIZE, SBLK_PRIM_MAX);
+    m_pstPrimScrollStart = m_pstPrimStart + SBLK_PRIM_MAX * SBLK_PRIM_SIZE;
+    m_pstPrimScroll = m_pstPrimStart + SBLK_PRIM_MAX * SBLK_PRIM_SIZE;
+    m_pstPrimScrollEnd = m_pstPrimStart + SBLK_PRIM_MAX * SBLK_PRIM_SIZE;
+    m_usePrimScrollMemorySize = 0;
+    for (i = 0; i < SBLK_PRIM_MAX; i++) {
+        gPrimMemoryInfoSBlk[i].primStart[0] = m_pstPrimScroll;
+        AddPrimScroll(SBLK_PRIM_SIZE);
+    }
+    m_pstPrimScroll = m_pstPrimStart;
+    m_pstPrimScrollStart = m_pstPrimStart;
+    m_pstPrimScrollEnd = m_pstPrimStart;
+    m_usePrimScrollMemorySize = 0;
+    for (i = 0; i < SBLK_PRIM_MAX; i++) {
+        gPrimMemoryInfoSBlk[i].primStart[1] = m_pstPrimScroll;
+        AddPrimScroll(SBLK_PRIM_SIZE);
+    }
+}
 
 void cOriginParts::ResetPrimMemory(PRIM_MEMORY_INFO *info, int *numUse, int size, int num)
 {
@@ -404,7 +448,34 @@ void cOriginParts::CalcUsePrimMemorySize()
     primSize = data.getPacketSize() * (data.getVertexNum() / step + 1) + 14;
 }
 
-INCLUDE_ASM(CalcUsePrimMemorySizeTest__12cOriginParts);
+/* Room for num packets more. */
+static inline void AddPrimSize(int &size, int num)
+{
+    size += num;
+}
+
+/* Room for all strips of the model, each with its own registers. */
+void cOriginParts::CalcUsePrimMemorySizeTest()
+{
+    int size = sizeof(PARTS_PRIM_HEAD) / 16;
+    cMdb file((u32)mdb);
+    for (u32 i = 0; i < file.getStripNum(); i++) {
+        int step = VERTEX_STEP_SCR;
+        cMdbStrip data(strip[i]);
+        /* GUESS: the single numbers. The game shows only that there are eight of them, 12 together. */
+        AddPrimSize(size, 1);
+        AddPrimSize(size, 1);
+        AddPrimSize(size, 1);
+        AddPrimSize(size, 1);
+        AddPrimSize(size, 2);
+        AddPrimSize(size, 2);
+        AddPrimSize(size, 2);
+        AddPrimSize(size, 2);
+        AddPrimSize(size, data.getPacketSize() * (data.getVertexNum() / step + 1));
+        AddPrimSize(size, 1);
+    }
+    primSize = size;
+}
 
 cOriginParts::cOriginParts()
 {
@@ -614,7 +685,98 @@ void cOriginParts::InitDMATag(PARTS_TAGS *tags, QWORD *prog0, QWORD *prog0End, Q
     trans->tag[5].w[3] = VIF_FLUSH;
 }
 
-INCLUDE_ASM(CreateDmaPrimData__12cOriginPartsiii);
+/* A tag of the drawing chain with the two commands for the vector unit behind it. */
+static inline void SetDmaTag(QWORD *p, u64 tag, u32 vif0, u32 vif1)
+{
+    p->d[0] = tag;
+    p->w[2] = vif0;
+    p->w[3] = vif1;
+}
+
+/* The strips of a part, VERTEX_MAX vertices at once, from the memory of the model straight to the vector unit. */
+QWORD *cOriginParts::CreateDmaPrimData(int, int abe, int fge)
+{
+    PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)m_pstPrimObj;
+    QWORD *p;
+
+    head->dmaTag.d[0] = DMATAG_CNT | 3;
+    head->dmaTag.w[2] = VIF_SET_STCYCL(4, 4);
+    head->dmaTag.w[3] = VIF_SET_UNPACK_V4_32(VU1_ADDR_HEAD, 3);
+    head->field_0x10 = 1;
+    head->id = Obj_id;
+    Obj_id++;
+    p = AddPrimObj(sizeof(*head) / 16);
+
+    int num = vertexNum;
+    u32 vertex = vertexPtr;
+    u32 normal = normalPtr;
+    u32 st = stPtr;
+    u32 weight = weightPtr;
+    u32 color = colorPtr;
+
+    do {
+        u32 n;
+        if (num >= VERTEX_MAX)
+            n = VERTEX_MAX;
+        else
+            n = num;
+        SetDmaTag(p, DMATAG_CNT | 2, VIF_SET_STCYCL(4, 4), VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS, 2));
+        p = AddPrimObj(1);
+        p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+        p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+        p->w[3] = 0;
+        p = AddPrimObj(1);
+        p->d[0] = SCE_GIF_SET_TAG(n, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+        p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+        p->w[3] = 0;
+        p = AddPrimObj(1);
+
+        int pitch = color ? 6 : 5;
+        int no = 0;
+        p->d[0] = DMA_REF(vertex, n);
+        p->w[2] = VIF_SET_STCYCL(1, pitch);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | (no++ + 2), n);
+        p = AddPrimObj(1);
+        p->d[0] = DMA_REF(normal, n);
+        p->w[2] = VIF_SET_STCYCL(1, pitch);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | (no++ + 2), n);
+        p = AddPrimObj(1);
+        if (color) {
+            p->d[0] = DMA_REF(color, n);
+            p->w[2] = VIF_SET_STCYCL(1, pitch);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | (no++ + 2), n);
+            p = AddPrimObj(1);
+        }
+        p->d[0] = DMA_REF(st, n);
+        p->w[2] = VIF_SET_STCYCL(1, pitch);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | (no++ + 2), n);
+        p = AddPrimObj(1);
+        p->d[0] = DMA_REF(weight, n * 2);
+        p->w[2] = VIF_SET_STCYCL(2, pitch);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | (no++ + 2), n * 2);
+        p = AddPrimObj(1);
+
+        num -= VERTEX_STEP;
+        vertex += VERTEX_STEP * sizeof(VEC);
+        normal += VERTEX_STEP * sizeof(VEC);
+        st += VERTEX_STEP * sizeof(VEC);
+        weight += VERTEX_STEP * 2 * sizeof(VEC);
+        if (color)
+            color += VERTEX_STEP * sizeof(VEC);
+
+        p->d[0] = DMATAG_REF;
+        p->w[2] = VIF_MSCNT;
+        p->w[3] = VIF_SET_STCYCL(4, 4);
+        p = AddPrimObj(1);
+    } while (num > 0);
+
+    clearQword(p);
+    p->d[0] = DMATAG_END;
+    p->w[2] = 0;
+    p->w[3] = 0;
+    p = AddPrimObj(1);
+    return p;
+}
 
 /* Makes the two entries that a texture with 16 colours needs: first all its palettes are loaded, then one is chosen. */
 QWORD *cOriginParts::SetClutTag(QWORD *p, int no)

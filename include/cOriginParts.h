@@ -227,6 +227,24 @@ public:
         m_pstPrimObjEnd = next;
         return next;
     }
+    static QWORD *AddPrimScroll(int size)
+    {
+        QWORD *next = m_pstPrimScroll;
+        next += size;
+        m_usePrimScrollMemorySize += size;
+        m_pstPrimScroll = next;
+        m_pstPrimScrollEnd = next;
+        return next;
+    }
+    static QWORD *AddPrimScrollObj(int size)
+    {
+        QWORD *next = m_pstPrimScrollObj;
+        next += size;
+        m_usePrimScrollObjMemorySize += size;
+        m_pstPrimScrollObj = next;
+        m_pstPrimScrollObjEnd = next;
+        return next;
+    }
 
     static QWORD *m_pstPrim;
     static QWORD *m_pstPrimStart;

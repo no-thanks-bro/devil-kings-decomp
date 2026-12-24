@@ -11,6 +11,10 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [code] `loop.c` leaves a constant in the loop that the game takes out, or the other way round; only senseless `size++; size--;` pairs help -> a counter is raised by an inline with a
+  reference, `static inline void AddPrimSize(int &size, int num) { size += num; }`: each call is three instructions until combine joins them (CalcUsePrimMemorySizeTest__12cOriginParts, CreateDmaPrimData: `SetDmaTag()`)
+- [regs/order] several values computed too early or late in front of a loop, `i * size` stands there though only the loop uses it -> a pointer variable got its first value there, `parts = list[i][0];`, and is set
+  anew in the loop: the load is dead, the multiplication stays (cPartsManager::PrepareTrans)
 - [flow] `beq 5; beq 6; bne 7` to one body, ours makes a range test or, with `else if`, a `movz` -> the member through its getter in each test: `if (get_attackStep() == 5 || get_attackStep() == 6 || ...)` (r1_lAttackBack__5cPl08)
 - [regs] two loops that copy a matrix, or two places on the stack, only their registers or offsets differ: `gcse` orders by register number and by size of its table (`gcse.py` prints both).
   A value read and not used in front of it moves them (`motion.getMotionNo(MOTION_HALF_0)` = 10 numbers); compute how many are missing, do not guess (r1_l2Attack__5cPl08, setHomingData); an inline getter in place of the member (`get_motStopTimer()`, 1 instruction each) turns the size of the table (r1_Attack_ryuha4__5cPl12).

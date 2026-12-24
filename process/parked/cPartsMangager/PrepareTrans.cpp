@@ -1,9 +1,22 @@
-/* PrepareTrans__13cPartsManager, 4,496 bytes, 94.6%: 1,124 instructions as in the game; everything up to the third loop over the parts matches.
-   Stuck: in the two last loops the game works on with $v0 after getNumRefBone() (numBone - 1); here originParts[i] is loaded
-   into $v0 before that and numBone comes back from the stack. i and the address of numDraw[i] have $s2 and $s1 swapped.
-   Excluded: the order of the four statements behind the call, numBone as int, s8 or u32, numBone - 1 in a variable, every
-   selection of the variables that both loops share (256 forms), permute.py (6 minutes).
-   Next idea: an inline function that gives matOfs and numInst for a number of joints. */
+/* PrepareTrans__13cPartsManager, 4,496 bytes, 99.11%: one pair of registers in the third loop over the parts is left.
+   Put GetRefMeshNo() into cOriginParts (cOriginParts.h): u8 GetRefMeshNo() { return refMeshNo; }
+   Stuck: in the loop "if (numDraw[i] && originParts[i]->drawSwitch)" the game gives $s1 to the address of numDraw[i] and $s2 to i, here it is the other
+   way round (in the fourth loop, the transparent ones, it is right). Priorities here (lreg.py --flags -O2): i 0.825 (11 uses, length 40), the address 0.500 (6, 24).
+   It turns when i has two uses less (7: 0.350) or the address one or two more. The i of the first loop of SetOT has the same fault: it also needs two uses less (13 to 9).
+   So look for one cause in both functions: something in the loop over the parts that are not transparent.
+   What is known: inst = drawList[i][0] in front of the loop is real (i * 0x78 is worked out there). The table of gcse must have 545 to 551 places (1,083 to 1,098
+   instructions): SetMatrixPointers() with a reference gives 17 of them, a u8 getter 4 (GetRefMeshNo, one for numRefWeight does the same); both are guesses of that size.
+   Excluded: which variables of the two last loops are shared (256 forms: all shared is best), the order of the statements behind getNumRefBone() (numInst first is right),
+   i alive behind the loop (asm probes: 88 to 98%), i shared with one of the loops in front, helpers with a reference for tagNo, num, no, rest, count, the head of the packet. */
+/* The places of a model's four matrices. */
+static inline void SetMatrixPointers(cObj *obj, int &matNo)
+{
+    obj->worldScreenMat = GetSpramMat(matNo++);
+    obj->worldClipMat = GetSpramMat(matNo++);
+    obj->lightColorMat = GetSpramMat(matNo++);
+    obj->lightDirMat = GetSpramMat(matNo++);
+}
+
 void cPartsManager::PrepareTrans()
 {
     int bufferNo = Sys.bufferNo;
@@ -30,10 +43,7 @@ void cPartsManager::PrepareTrans()
     for (u32 i = 0; i < EmCtrl.emArraySize(); i++) {
         cObj *obj = EmCtrl.emArrayBegin()[i];
         obj->CameraHitAlphaMove();
-        obj->worldScreenMat = GetSpramMat(matNo++);
-        obj->worldClipMat = GetSpramMat(matNo++);
-        obj->lightColorMat = GetSpramMat(matNo++);
-        obj->lightDirMat = GetSpramMat(matNo++);
+        SetMatrixPointers(obj, matNo);
         obj->CalcEtcMat(*GetSpramMat(0));
         obj->CalcWorldLight();
         int num = obj->GetNumOriginParts();
@@ -50,10 +60,7 @@ void cPartsManager::PrepareTrans()
     for (u32 i = 0; i < EmCtrl.efmArraySize(); i++) {
         g_numDrawEfm++;
         cObj *obj = EmCtrl.efmArrayBegin()[i];
-        obj->worldScreenMat = GetSpramMat(matNo++);
-        obj->worldClipMat = GetSpramMat(matNo++);
-        obj->lightColorMat = GetSpramMat(matNo++);
-        obj->lightDirMat = GetSpramMat(matNo++);
+        SetMatrixPointers(obj, matNo);
         obj->CalcEtcMat(*GetSpramMat(0));
         obj->CalcWorldLight();
         int num = obj->GetNumOriginParts();
@@ -79,7 +86,7 @@ void cPartsManager::PrepareTrans()
             originParts[i]->drawSwitch = 1;
             if (originParts[i]->texEachPicture)
                 SetPRTSInfo(i);
-            refMeshNo = originParts[i]->refMeshNo;
+            refMeshNo = originParts[i]->GetRefMeshNo();
             numBone = originParts[i]->getNumRefBone();
             numInst = numInstTbl[numBone - 1];
             num = numDraw[i];
@@ -115,7 +122,7 @@ void cPartsManager::PrepareTrans()
             originParts[i]->drawSwitch = 1;
             if (originParts[i]->texEachPicture)
                 SetPRTSInfo(i);
-            u8 refMeshNo = originParts[i]->refMeshNo;
+            u8 refMeshNo = originParts[i]->GetRefMeshNo();
             u8 numBone = originParts[i]->getNumRefBone();
             numInst = numInstTbl[numBone - 1];
             num = numDrawAlpha[i];
@@ -168,9 +175,10 @@ void cPartsManager::PrepareTrans()
         if (numDraw[i] && originParts[i]->drawSwitch) {
             no = 0;
             numBone = originParts[i]->getNumRefBone();
-            matOfs = ctbl[numBone - 1].matOfs;
             numInst = numInstTbl[numBone - 1];
+            matOfs = ctbl[numBone - 1].matOfs;
             numTag = originParts[i]->numPartsTag;
+            cInstanceParts *inst = drawList[i][0];
             u8 rest = numDraw[i];
 
             for (int j = 0; j < numTag; j++) {
@@ -189,7 +197,7 @@ void cPartsManager::PrepareTrans()
                 boneMat = (MTX *)&packet[2];
                 G_MATS *mats = (G_MATS *)(&packet[matOfs] + 3);
                 for (; no < numDraw[i]; no++) {
-                    drawList[i][no]->PrepareTrans(boneMat, mats);
+                    inst = drawList[i][no]; inst->PrepareTrans(boneMat, mats);
                     boneMat += numBone;
                     mats++;
                     rest--;
@@ -206,9 +214,10 @@ void cPartsManager::PrepareTrans()
         if (numDrawAlpha[i] && originParts[i]->drawSwitch) {
             no = 0;
             numBone = originParts[i]->getNumRefBone();
-            matOfs = ctbl[numBone - 1].matOfs;
             numInst = numInstTbl[numBone - 1];
+            matOfs = ctbl[numBone - 1].matOfs;
             numTag = originParts[i]->numPartsTagAlpha;
+            cInstanceParts *inst = drawListAlpha[i][0];
             u8 rest = numDrawAlpha[i];
 
             for (int j = 0; j < numTag; j++) {
@@ -227,7 +236,7 @@ void cPartsManager::PrepareTrans()
                 boneMat = (MTX *)&packet[2];
                 G_MATS *mats = (G_MATS *)(&packet[matOfs] + 3);
                 for (; no < numDrawAlpha[i]; no++) {
-                    drawListAlpha[i][no]->PrepareTrans(boneMat, mats);
+                    inst = drawListAlpha[i][no]; inst->PrepareTrans(boneMat, mats);
                     boneMat += numBone;
                     mats++;
                     rest--;

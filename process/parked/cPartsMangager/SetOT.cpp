@@ -9,7 +9,9 @@
    the inner loops in both arms of an `if` on GetUseMaterialNo() (the calls are not joined), counting and comparing through references and small inline
    functions (140 forms), tags through a second variable or a wrapper (68 forms); permute.py: a `u16 i` pushes i to the stack (81.6%), but adds instructions.
    In the first loop fogA is stored before fogB (with the probe above; without it the score is a little lower).
-   Next idea: what reads i behind the first loop or in the second one. */
+   The same fault stands in the third loop of PrepareTrans, where i behind the loop is excluded. So i has two uses less there (9 in place of 13: 0.225), or the loop is longer
+   while the registers are given: look for one cause in both. i = 0 at the top of the function changes nothing (6 forms).
+   Excluded as well: helpers (by value and by reference) for the fog, the priority, the next element of drawList, the calls of set_ot0() (20 forms). */
 void cPartsManager::SetOT()
 {
     SYSTEM_WORK *sys = &Sys;
