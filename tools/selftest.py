@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks the tools that decide what counts, and those around them: cc.py, try.py, wall.py, variants.py, sisters.py, nearest.py, bakeoff.py,
-progress.py, check_rules.py, deadstrip.py, tree.py, store.py, split.py. About ten real functions are turned back into assembly
+progress.py, check_rules.py, deadstrip.py, tree.py, store.py, split.py, permute.py. About ten real functions are turned back into assembly
 source, go through the `selftest` profile and must match; then each is broken on purpose and the class must be right.
 
     tools/dk.sh python3 tools/selftest.py [-v]          ends with SELFTEST OK (about 30 s)
@@ -130,6 +130,7 @@ def main():
     sharing()
     compiler_copy()
     assembler_threads()
+    permuting()
     saving()
     splitting()
     build()
@@ -199,6 +200,20 @@ def copy_of_the_source():
         check("tree.py: a wrong file of the disc is an error", False)
     except SystemExit as e:
         check("tree.py: a wrong file of the disc is an error", "disc/G" in str(e), e)
+
+
+def permuting():
+    """tools/permute.py reads C as well as C++, and comments inside a function."""
+    env = {k: v for k, v in os.environ.items() if k not in ("CC_CONFIG", "CC_CACHE", "RESULT_STORE")}
+    for what, src, func in (("a C file", "src/emlRpcQueue.c", "mlRpcQueueSend"),
+                            ("comments inside a function", "src/PhdMerge.cpp", "PhdMerge__FPvPPvi")):
+        p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "permute.py"), src, "-f", func, "--print"], cwd=ROOT, env=env,
+                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300)
+        last = (p.stdout.strip().split("\n") or [""])[-1]
+        check("permute.py: " + what, p.returncode == 0 and "100.00% in the whole file, 100.00% here, cost 0" in last, p.stdout[-400:])
+    import permute
+    got = permute.uncommented('a /* x\ny */ = "/* no */"; // z\nb')
+    check("permute.py: comments go, literals and lines stay", got == 'a  \n = "/* no */";  \nb', repr(got))
 
 
 def saving():

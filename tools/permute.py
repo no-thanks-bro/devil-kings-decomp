@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Searches the source form of a C++ function that nearly matches.
+"""Searches the source form of a C++ or C function that nearly matches.
 
     tools/dk.sh python3 tools/permute.py src/x.cpp -f FUNC                       the function as it stands in the file
     tools/dk.sh python3 tools/permute.py src/x.cpp -f FUNC --from scratch/f.cpp  a version from another file
@@ -81,6 +81,12 @@ def without_bodies(t):
     return "\n".join(out)
 
 
+def uncommented(t):
+    """The text without its comments; the lines stay."""
+    return re.sub(r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'",
+                  lambda m: m[0] if m[0][0] in "\"'" else " " + "\n" * m[0].count("\n"), t, flags=re.S)
+
+
 class Bench:
     """Everything that stays the same while the versions of one function change."""
 
@@ -98,6 +104,8 @@ class Bench:
         self.prefix = prefix
         _, self.prof, self.fl = cc.settings(src, None, None, image)
         self.steps = {s["name"]: s for s in self.prof["steps"]}
+        self.compiler = self.steps.get("cc1plus") or self.steps["cc1"]          # C++ or C
+        self.ext = os.path.splitext(src)[1]
         self.tmp = tempfile.mkdtemp(prefix="permute_", dir="/dev/shm" if os.path.isdir("/dev/shm") else None)
         atexit.register(lambda own=os.getpid(): os.getpid() == own and shutil.rmtree(self.tmp, True))
         text = T.substitute(self.file, self.name, prefix + "\n" + CUT % 0 + "\n")
@@ -112,7 +120,7 @@ class Bench:
 
     def cpp(self, text, more=()):
         d = tempfile.mkdtemp(dir=self.tmp)
-        p, q = os.path.join(d, self.stem + ".cpp"), os.path.join(d, self.stem + ".ii")
+        p, q = os.path.join(d, self.stem + self.ext), os.path.join(d, self.stem + ".ii")
         with open(p, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
         fl = dict(self.fl, cppflags=list(more) + self.fl["cppflags"] + ["-I" + os.path.dirname(self.src)])
@@ -125,7 +133,8 @@ class Bench:
         return re.sub(r"\n{2,}", "\n", cc.MARK.sub("", t)) if not more else t
 
     def expand(self, texts):
-        """The versions as the compiler sees them."""
+        """The versions as the compiler sees them: without comments, which it does not know."""
+        texts = [uncommented(t) for t in texts]
         if not any(x in self.names for t in texts for x in set(re.findall(r"[A-Za-z_]\w*", T.mask(t)))):
             return [t.encode("utf-8").decode("latin-1") for t in texts]
         t = self.cpp(self.macros + "\n" + "\n".join(CUT % k + "\n" + x for k, x in enumerate(texts)) + "\n" + CUT % len(texts))
@@ -141,7 +150,7 @@ class Bench:
             f.write(whole)
         if os.path.exists(q):
             os.unlink(q)
-        s = self.steps["cc1plus"]
+        s = self.compiler
         d = os.path.join(ROOT, "tools", "compilers", self.prof["path"])
         cmd = ["wibo"] if s["run"] == "wibo" else []
         for a in s["cmd"]:
