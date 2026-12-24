@@ -11,7 +11,7 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 | part | state | after | what |
 | --- | --- | --- | --- |
 | F6 | lane 2 | - | the rest of the headers |
-| F7 | open | B19 | lane 2 | - | the rest of the headers |
+| F7 | open | B19 | pilot: one `cPl` module with its `cEPl` sister |
 
 ### Part F6: the rest of the headers
 The base classes are landed. Left: (1) about 170 generated headers (`headers.py --all`, `--merge`): land them for every unit that has none yet, never over a header that a lane works on
@@ -42,22 +42,20 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 
 | part | state | units (bytes) |
 | --- | --- | --- |
-| B1 | lane 8 | cRoot, cParts, cObj, cObjLoad (17,100) |
-| B2 | open | cOriginParts (18,800) |
-| B3 | open | cPartsMangager, cInstanceParts, cYarare, cCloth (19,900) |
+| B2 | lane 8 | cOriginParts (18,800) |
+| B3 | lane 12 | cPartsMangager, cInstanceParts, cYarare, cCloth (19,900) |
 | B7 | lane 5 | cIdStrManager, cMsgManager (23,000) |
-| B8 | lane 9 | cEnemy, cEnemyHuman, em_sub (18,100) |
 | B9 | lane 11 | cPlWep, cPlMain (29,300) |
 | B10 | open | cPlCtrl, cPlSeq, cPlSub (16,900) |
 | B11 | lane 10 | the 12 open functions of cScrSet (13,076 bytes; 11 drafts in `process/parked/cScrSet/`, mostly tried once; `scrSetModel_DataOld` not drafted) |
 | B12 | lane 4 | scroll, AtariCtrl (22,800) |
-| B13 | lane 1 | cGame, cRoom, main, main_sub, cScenario (26,500) |
+| B13 | lane 1 | the rest: cRoom.cpp, cScenario.cpp, 15 functions of `main` (`process/leads/main_system.md`); parked: `get_ryuhaNo__5cGameUc`; wait for the answer about assembly helpers: `Main_Get_Vsync__Fi`, `func_001F8E18`, `SetSpadStack__Fv`, `ResetSpadStack__Fv` |
 | B14 | open | cEvent (20,600) |
 | B15 | open | cSoundManager, cSndSE, cVoice, cSetEff, cSetGene, cWorldLight, cLight (15,400) |
 | B17 | lane 7: the rest of the first half (`move_act_wait` to `move_act`, 9,000 bytes; parked: `setNaviMapEffect`, `move_wait`); open: second half (behind `move_act`) | cEmGroupInfo (31,700), `process/leads/cEmGroupInfo.md` |
 | B18 | open | cCamera (30,300; two parts) |
 | B19 | open | cPl (41,600; two parts), after B9 |
-| B20 | open | cEmBase (65,700; three parts), after B8 |
+| B20 | lane 9: first third | cEmBase (65,700; three parts) |
 | B21 | open | cEmCtrl without `CreateEm` (37,000; two parts); `CreateEm` (38,000, one `switch`) alone, `decomp-wall` |
 
 | B22 | open | left of the system files: `otw` and `DrawOt`, `MappingT32` (parked), `Trans`, `DebTrans`, `TransId`, `move`; after B13. `process/leads/small_system.md` |
