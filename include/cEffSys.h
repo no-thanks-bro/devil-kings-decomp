@@ -60,10 +60,10 @@ struct EMI_DATA
     u8 sizeRandAxis;    /* 0x0A7: 1 = x, 2 = y, 3 = z, 4 = all */
     s8 screenShift;     /* 0x0A8: EFF_DRAW_POLY2D_SCREEN: so many hundredths the picture behind it is pulled together */
     u8 patTime;         /* 0x0A9: frames for each picture */
-    u16 field_0xaa;     /* 0x0AA ? */
-    u8 field_0xac;      /* 0x0AC ? */
-    u8 field_0xad;      /* 0x0AD ? */
-    u8 field_0xae;      /* 0x0AE */
+    u16 startTime;      /* 0x0AA: of an emitter: frames until it begins */
+    u8 interval;        /* 0x0AC: it makes new effects each time so many frames are over */
+    u8 setNum;          /* 0x0AD: so many at once */
+    u8 emitTime;        /* 0x0AE: and lasts so many frames, with emitTimeAdd; 0 = without an end */
     u8 field_0xaf;      /* 0x0AF ? */
     f32 alphaMulIn;     /* 0x0B0: colorMul for the alpha while the effect fades in */
     f32 widthSpd;       /* 0x0B4 */
@@ -77,8 +77,9 @@ struct EMI_DATA
     u16 fallWait;       /* 0x0D4: frames until it begins to fall */
     u16 lifeRand;       /* 0x0D6: life is longer by less than this */
     f32 alphaMulRand;   /* 0x0D8 */
-    u16 field_0xdc;     /* 0x0DC */
-    /* size 0xE0 or more */
+    u16 emitTimeAdd;    /* 0x0DC */
+    u8 field_0xde[0x12]; /* 0x0DE */
+    /* size 0xF0 */
 };
 
 /* EMI_DATA::flag */
@@ -93,11 +94,19 @@ struct EMI_HEAD
 {
     u16 no;   /* 0x00: place in cEFF_SYSTEM::emiTbl */
     u16 flag; /* 0x02 */
+    u8 partsNo;  /* 0x04: the joint of obj that it goes with, EMI_PARTS_NONE */
+    u8 num;      /* 0x05: of data */
+    u8 field_0x06[0x4];
+    s8 mdlNo;    /* 0x0A: of a scene: the model it goes with */
+    s8 mdlSubNo; /* 0x0B */
+    u8 field_0x0c[0x4];
+    EMI_DATA data[1]; /* 0x10 */
 };
 
 enum
 {
-    EMI_FILTER = 0x2 /* EMI_HEAD::flag: drawn over the picture */
+    EMI_FILTER = 0x2, /* EMI_HEAD::flag: drawn over the picture */
+    EMI_PARTS_NONE = 0xFF
 };
 
 struct EMI_TBL

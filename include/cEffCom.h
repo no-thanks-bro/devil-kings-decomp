@@ -205,7 +205,11 @@ enum
     EFF_DRAW_BAND = 4,
     EFF_DRAW_LINE_BAND = 5,         /* a band along one line, always turned to the camera */
     EFF_DRAW_6 = 6,
+    EFF_DRAW_MODEL = 10,           /* cEFF_EFM */
+    EFF_DRAW_THIN_LINE = 11,       /* cEFF_LINE */
     EFF_DRAW_POLY3D_DIV = 12,      /* GUESS: in many parts; draws nothing */
+    EFF_DRAW_LIGHT = 13,           /* cEFF_LIGHT */
+    EFF_DRAW_BLUR = 14,            /* cEFF_BLUR */
     EFF_DRAW_POLY2D_SCREEN = 17,   /* the same as 1 and 2 with the picture itself as the texture */
     EFF_DRAW_POLY3D_SCREEN = 18,
     EFF_DRAW_BAND_SCREEN = 20,      /* the same with the picture itself as the texture */
@@ -230,7 +234,7 @@ public:
     MTX *getMyMat();
     MTX *getMyMatUniq();
     MTX *getMyMatOld();
-    int getMyMatOldPos();
+    f32 *getMyMatOldPos();
     cEFF_COM() {}
     virtual ~cEFF_COM() {}
     virtual void eff_common_member_set(u32, u8, cObj *, u16, u16, f32 *, MTX *, f32 *, u8);

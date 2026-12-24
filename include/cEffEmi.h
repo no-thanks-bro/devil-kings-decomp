@@ -6,6 +6,7 @@
 #include "vec.h"
 
 struct EMI_DATA;
+struct EMI_HEAD;
 class cObj;
 
 class cEFF_ANM : public cEFF_COM
@@ -39,16 +40,15 @@ public:
     u8 field_0x160[0x10];  /* 0x160 */
     cEFF_EMI *prev; /* 0x170 */
     cEFF_EMI *next; /* 0x174 */
-    void *field_0x178;     /* 0x178 */
-    EMI_DATA *field_0x17c; /* 0x17C */
+    EMI_HEAD *head;        /* 0x178 */
+    EMI_DATA *cur;         /* 0x17C: the one of head that is next, or its only one */
     u32 otPriID;           /* 0x180: of an effect of the menus */
-    int field_0x184;       /* 0x184 */
-    int field_0x188;       /* 0x188 */
-    int field_0x18c;       /* 0x18C */
-    int field_0x190;       /* 0x190 */
+    int timer;             /* 0x184 */
+    u32 curNo;             /* 0x188 */
+    int flag;              /* 0x18C: cEFF_SYSTEM::EMI_SET_CTRL and others */
+    MTX *farMat;           /* 0x190: the far end of a band goes with it */
     u8 field_0x194[0xC];   /* 0x194 */
-    f32 field_0x1a0;       /* 0x1A0 */
-    u8 field_0x1a4[0xC];   /* 0x1A4 */
+    VEC farPos;            /* 0x1A0 */
     /* size 0x1B0 */
 };
 
