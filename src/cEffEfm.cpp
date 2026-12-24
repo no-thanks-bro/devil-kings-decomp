@@ -284,7 +284,7 @@ void cEFF_EFM::common_move2()
                 work.se = 4;
                 work.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
                 work.power = pl->calcAttackPower(&work.attr);
-                _PLAYER_SKILL *skill = &pl->plSkill[work.type];
+                PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
                 work.gauge = skill->gauge[0];
                 work.field_0x11 = pl->getPlPowerType();
                 if (pl->getId() == EFM_PL_ID) {
@@ -319,7 +319,7 @@ void cEFF_EFM::common_move2()
                 work.se = 4;
                 work.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
                 work.power = pl->calcAttackPower(&work.attr);
-                _PLAYER_SKILL *skill = &pl->plSkill[work.type];
+                PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
                 work.gauge = skill->gauge[0];
                 work.field_0x11 = pl->getPlPowerType();
                 if (pl->getId() == EFM_PL_ID) {
@@ -376,7 +376,7 @@ void cEFF_EFM::common_move3()
                 work.se = 3;
                 work.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
                 work.power = pl->calcAttackPower(&work.attr);
-                _PLAYER_SKILL *skill = &pl->plSkill[work.type];
+                PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
                 work.gauge = skill->gauge[0];
                 work.field_0x11 = pl->getPlPowerType();
                 if (pl->getId() == EFM_PL_ID) {
@@ -410,7 +410,7 @@ void cEFF_EFM::common_move3()
                 work.se = 3;
                 work.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
                 work.power = pl->calcAttackPower(&work.attr);
-                _PLAYER_SKILL *skill = &pl->plSkill[work.type];
+                PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
                 work.gauge = skill->gauge[0];
                 work.field_0x11 = pl->getPlPowerType();
                 if (pl->getId() == EFM_PL_ID) {

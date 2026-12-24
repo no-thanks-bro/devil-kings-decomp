@@ -845,7 +845,7 @@ int cPl::ck_ryuhaStartSub(u8 idx)
         return 0;
     if (!check_EmPl()) {
         int type = ryuhaNo[idx] + CPL_ATK_TYPE_RYUHA0;
-        _PLAYER_SKILL *skill = &plSkill[type];
+        PL_ATTACK_SKILL *skill = &plSkill->attack[type];
         if (!spDownCk(skill->useGauge))
             return 0;
     }
@@ -948,7 +948,49 @@ void cPl::setAttackHitEm(cEnemy *em)
     copyVec(attackHitEmData, em->getPartsPtr(0)->getWMat2()[3]);
 }
 
-INCLUDE_ASM(setDamageEff__3cPl);
+void cPl::setDamageEff()
+{
+    if (check_EmPl()) {
+        hit_mark_eff_call();
+    } else {
+        VEC ang = {0.0f, dm.effAng, 0.0f, 1.0f}; /* not used */
+        u32 effNo;
+
+        ang[0] = GameRand_set_sp1_1() * 1.5707964f;
+        switch (dm.atk.type) {
+        case 24:
+            effNo = EFF_DAMAGE_24;
+            break;
+        case 19:
+        case 21:
+            effNo = EFF_DAMAGE;
+            break;
+        case 20:
+        default:
+            effNo = EFF_DAMAGE;
+            break;
+        }
+        if (dm.atk.attr == ATK_CK_WORK::ATK_ATTR_NONE)
+            effect_sys.emi_set(effNo, NULL, NULL, getPartsPtr(1)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    }
+    u32 guard = 0;
+    switch (dm.atk.attr) {
+    case ATK_CK_WORK::ATK_ATTR_FIRE:
+        guard = PL_EQUIPFLG_NO_FIRE;
+        break;
+    case ATK_CK_WORK::ATK_ATTR_DARK:
+        guard = PL_EQUIPFLG_NO_DARK;
+        break;
+    case ATK_CK_WORK::ATK_ATTR_THUNDER:
+        guard = PL_EQUIPFLG_NO_THUNDER;
+        break;
+    case ATK_CK_WORK::ATK_ATTR_ICE:
+        guard = PL_EQUIPFLG_NO_ICE;
+        break;
+    }
+    if (!(equipFlag & guard))
+        zokusei_mark_eff_call();
+}
 
 void cPl::setWepZanzouEff(u8 no)
 {
@@ -1121,7 +1163,22 @@ int cPl::ck_PlFlag(u32 bit)
     return (ckPlFlagBits & bit) != 0;
 }
 
-INCLUDE_ASM(set_plAtkWork__3cPlP11ATK_CK_WORKfQ23cPl12CPL_ATK_TYPEiUc);
+void cPl::set_plAtkWork(ATK_CK_WORK *work, f32 range, CPL_ATK_TYPE type, int step, u8 hitNum)
+{
+    work->type = type;
+    work->no = step;
+    work->range = range;
+    work->flag = getAtkFlagSub(type, step);
+    calcAttackAttrSub(&work->attr, type);
+    work->power = calcAttackPowerSub(&work->attr, type, step);
+    work->gauge = plSkill->attack[type].gauge[step - 1];
+    work->kind = getAtkKindSub(type, step);
+    work->field_0x11 = plPowerType;
+    work->hitNum = hitNum;
+    int no = atkParamNoTbl[type * 8 + step - 1];
+    if (no != 0)
+        work->param = atkParamTbl[no];
+}
 
 int cPl::plAtkCk(ATK_CK_WORK *work, f32 *start, f32 *end)
 {
@@ -1158,7 +1215,7 @@ int cPl::getAtkAttrSub(CPL_ATK_TYPE type)
 {
     if (get_PlId() == 13 && type == CPL_ATK_TYPE_16)
         return ATK_CK_WORK::ATK_ATTR_FIRE;
-    _PLAYER_SKILL *skill = &plSkill[type];
+    PL_ATTACK_SKILL *skill = &plSkill->attack[type];
     if (skill->useAttr) {
         switch (plAttr) {
         case ATK_CK_WORK::ATK_ATTR_FIRE:
@@ -1293,7 +1350,42 @@ f32 cPl::calcAttackPower(u8 *attr)
     return calcAttackPowerSub(attr, (CPL_ATK_TYPE)nowAttackType, attackStep);
 }
 
-INCLUDE_ASM(calcAttackPowerSub__3cPlPUcQ23cPl12CPL_ATK_TYPEi);
+f32 cPl::calcAttackPowerSub(u8 *attr, CPL_ATK_TYPE type, int step)
+{
+    if (type == CPL_ATK_TYPE_17)
+        return plSkill->attack[type].power[step - 1];
+    f32 power = atkBasePower * atkBasePowerRate;
+    if (check_EmPl()) {
+        if (PlCtrl.ckPlEquipBit(PL_EQUIP_EMPL_POWER) == 1) {
+            if (nameId != -1)
+                power *= 0.95f;
+            else
+                power *= 1.1f;
+        }
+    }
+    power += atkWepPower;
+    power += plSkill->attack[type].power[step - 1];
+    power += atkEquipPower;
+    if (spStatFlag & SP_STAT_ATK)
+        power += spStatAtk;
+    if (spStatFlag & SP_STAT_ATK_HALF)
+        power *= 0.5f;
+    if (plFlag & PLFLG_100) {
+        f32 rate[6] = { 1.0f, 1.1f, 1.2f, 1.4f, 1.6f, 2.0f };
+        if (field_0xc55 >= 0)
+            power *= rate[field_0xc55 % 6];
+    }
+    power *= atkRate;
+    if (type == CPL_ATK_TYPE_L2 && (equipFlag & PL_EQUIPFLG_L2_DOUBLE))
+        power *= 2.0f;
+    if (plFlag & PLFLG_DEVIL)
+        power *= 2.0f;
+    if (plFlag & PLFLG_FEVER)
+        power *= EmCtrl.getFeverDamageRate();
+    if (plFlag & PLFLG_FEVER_2)
+        power *= EmCtrl.getFeverDamageRate();
+    return power;
+}
 
 void cPl::plSeReq3D(u8 bank, u32 no, f32 *p)
 {
@@ -2671,7 +2763,7 @@ void cPl::plRyuhaGaugeDown(u8 idx)
 {
     if (ryuhaNo[idx] != RYUHA_NONE) {
         int type = ryuhaNo[idx] + CPL_ATK_TYPE_RYUHA0;
-        _PLAYER_SKILL *skill = &plSkill[type];
+        PL_ATTACK_SKILL *skill = &plSkill->attack[type];
         spDown(skill->useGauge);
     }
 }

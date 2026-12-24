@@ -7,7 +7,6 @@
 #include "cPlCtrl.h"
 #include "cRoom.h"
 #include "cSndSE.h"
-#include "include_asm.h"
 #include "main.h"
 
 enum
@@ -166,7 +165,35 @@ int cPl::seqCallWepAtkSeChk(u32 seq)
     return 0;
 }
 
-INCLUDE_ASM(seqCallPlAtkVoiceChk__3cPlUi);
+int cPl::seqCallPlAtkVoiceChk(u32 seq)
+{
+    if (seq & PL_SEQ_VOICE) {
+        if (plStatus & PL_STATUS_RYUHA) {
+            if ((u32)get_PlId() < 16) {
+                u32 voice[] = { 0, 0x42, 0, 0x43, 1, 0xB }; /* kind, number */
+                u8 no = GameRnd() % 3 * 2;
+
+                plSeReq3D(voice[no], voice[no + 1], pos);
+            }
+        } else if (nowAttackType == 17) {
+            u32 voice[] = { 0, 0x42, 0, 0x43, 0, 0x5B };
+            u8 no = GameRnd() % 3 * 2;
+
+            plSeReq3D(voice[no], voice[no + 1], pos);
+        } else if (nowAttackType == 0 && (attackStep & 7) == 0) {
+            plSeReq3D(0, GameRnd() % 3 + 0x29, pos);
+        } else if (GameRnd() & 1) {
+            u32 no = GameRnd() % 5 + 0x24;
+
+            if (plFlag & PLFLG_UMA)
+                plSeReq3D(0, no, getWMat2()[3]);
+            else
+                plSeReq3D(0, no, pos);
+        }
+        return 1;
+    }
+    return 0;
+}
 
 int cPl::seqIsMotCancelableByAtk(u32 seq)
 {

@@ -21,13 +21,6 @@ struct WEAPON_FILE
     u32 ryuha; /* 0x4 */
 };
 
-/* The file of the skills of a character. */
-struct PLAYER_SKILL_FILE
-{
-    _PLAYER_SKILL skill[21]; /* 0x000 */
-    u8 field_0x444[4];
-}; /* size 0x448 */
-
 /* How a weapon grows, in its file. */
 struct WEAPON_PARAM
 {
@@ -173,7 +166,7 @@ void cPlCtrl::init()
 void cPlCtrl::plaeyr_param_load(cPl *pl)
 {
     _PLAYER_PARAM *param = (_PLAYER_PARAM *)FileReadAlloc(pl->plKind + FILE_PL_PARAM, cMemory::HEAP_DEFAULT, 0);
-    PLAYER_SKILL_FILE *skill = (PLAYER_SKILL_FILE *)FileReadAlloc(pl->plKind + FILE_PL_SKILL, cMemory::HEAP_DEFAULT, 0);
+    _PLAYER_SKILL *skill = (_PLAYER_SKILL *)FileReadAlloc(pl->plKind + FILE_PL_SKILL, cMemory::HEAP_DEFAULT, 0);
 
     if (pl->check_EmPl()) {
         u32 level = _PLAYER_PARAM::LEVEL_MAX - 1;
@@ -196,8 +189,8 @@ void cPlCtrl::plaeyr_param_load(cPl *pl)
     } else {
         pl->setPlParam(plLevel, *param);
     }
-    *(PLAYER_SKILL_FILE *)pl->plSkillWork = *skill;
-    pl->setPlSkill(pl->plSkillWork);
+    pl->plSkillWork = *skill;
+    pl->setPlSkill(&pl->plSkillWork);
     Memory.freeHeap(param, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 141);
     Memory.freeHeap(skill, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 142);
 }

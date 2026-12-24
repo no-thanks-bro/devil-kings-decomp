@@ -403,8 +403,8 @@ struct _PLAYER_PARAM
     /* size 0x160 or more */
 };
 
-/* One attack of a player: _PLAYER_SKILL[cPl::CPL_ATK_TYPE]. */
-struct _PLAYER_SKILL
+/* One attack of a player. */
+struct PL_ATTACK_SKILL
 {
     int field_0x00;
     u8 field_0x04;
@@ -414,6 +414,13 @@ struct _PLAYER_SKILL
     f32 power[8]; /* 0x08: for each step */
     s16 gauge[6]; /* 0x28 */
 }; /* size 0x34 */
+
+/* The file of the skills of a character. */
+struct _PLAYER_SKILL
+{
+    PL_ATTACK_SKILL attack[21]; /* 0x000: by cPl::CPL_ATK_TYPE */
+    u8 field_0x444[4];          /* 0x444 */
+}; /* size 0x448 */
 
 /* What a weapon adds; a file has one for each kind (cPl::setWepParam). */
 struct WEP_PARAM
@@ -993,9 +1000,8 @@ public:
     s16 timer2;                          /* 0x7FA */
     s16 timer3;                          /* 0x7FC: in the damage steps: frames until a repeated blow hits again */
     s16 timer4;                          /* 0x7FE: mostly frames until a sound comes again */
-    _PLAYER_SKILL plSkillWork[21];       /* 0x800 */
-    u8 field_0xc44[0x4];
-    _PLAYER_SKILL *plSkill;              /* 0xC48 ? */
+    _PLAYER_SKILL plSkillWork;           /* 0x800 */
+    _PLAYER_SKILL *plSkill;              /* 0xC48 */
     ATK_PARAM *atkParamTbl;              /* 0xC4C */
     s16 *atkParamNoTbl;                  /* 0xC50 */
     u8 tokusyu_flag;                     /* 0xC54 */
