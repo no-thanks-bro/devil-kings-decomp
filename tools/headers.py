@@ -1,339 +1,807 @@
 #!/usr/bin/env python3
-"""First version of the headers, from the names in main: include/<unit>.h for every source file.
+"""First version of the headers: include/<unit>.h for the source files of main and of the modules.
 
     tools/dk.sh python3 tools/headers.py UNIT...         write include/<unit>.h where there is none
     tools/dk.sh python3 tools/headers.py --all           ... for every unit that has something to declare
-    tools/dk.sh python3 tools/headers.py --print X       show it: X = a unit or a class (also `cManager<cEm>`)
-    tools/dk.sh python3 tools/headers.py --owner X...    the header where a type belongs
+    tools/dk.sh python3 tools/headers.py --print X       show it: X = a unit or a class
+    tools/dk.sh python3 tools/headers.py --owner X...    the header where a type or a variable belongs
+    --out DIR ...                                        in front of the others: write to DIR instead of include/
+    tools/dk.sh python3 tools/headers.py --includes UNIT the includes that a source file needs, in the order of its literals
 
-From the symbol table: member functions, their parameters, `const`, `static`. From the virtual tables: what is
-virtual, and the order. From the type_info functions: the base classes. Bodies of inline functions only when
-they are empty or return a constant. From the code (tools/abi.py): whether something is returned.
-Not known here: what an `int` that is returned really is (a pointer, a bool, ...), data members, variables.
+An existing header is never changed: after the first version it is written by hand, and tools/check_headers.py
+compares it with the game.
 
-A class belongs to the unit of its first ordinary member function, or of its first inline one; a type
-without functions to the unit with the most functions that use it. HOME below has the exceptions.
+Where it comes from: the methods from the mangled names; which are virtual, and their order, from the virtual
+tables; the order of the inline ones from their places behind the libraries (in a class with virtual functions the compiler writes all
+of them, in the order of the class); their bodies from the code (tools/inlines.py); base classes, sizes and data
+members from tools/classes.py; the name of a member from its getter or setter, else field_0x..; what is returned
+from the code (tools/abi.py).
+A comment `?` marks what is not certain: the type of a member that is seen in one place only, a return type.
+
+A class belongs to the unit of its first ordinary member function, or of its inline ones; a type without functions to the
+unit with the most functions that name it. HOME below has the exceptions.
 """
 import collections
+import csv
+import multiprocessing
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import abi  # noqa: E402
+import classes as C  # noqa: E402
 import demangle as D  # noqa: E402
 import image as im  # noqa: E402
-import split  # noqa: E402
+import inlines as I  # noqa: E402
 
 ROOT = im.ROOT
-TYPES = [('unsigned char', 'u8'), ('signed char', 's8'), ('unsigned short', 'u16'),
-         ('unsigned int', 'u32'), ('unsigned long', 'u64')]
-WORDS = {'char', 'short', 'int', 'long', 'float', 'double', 'void', 'bool', 'const', 'volatile', 'unsigned', 'signed',
-         'u8', 's8', 'u16', 'u32', 'u64', 'wchar_t', '__complex__'}
-# types that many units share get a header of their own
-HOME = {'tagVec': 'vec', 'tagVEC': 'vec', 'cUnit': 'unit', 'cCoord': 'coord', '_GXColor': 'gx', '_GXTexObj': 'gx',
-        '_GXTlutObj': 'gx', '_GXFogType': 'gx', 'OSFontHeader': 'gx', 'OSModuleHeader': 'gx'}
-# by value in a parameter list stands an enumeration, but these are structures
-STRUCTS = {'tagVec', '_GXColor'}
-# what the virtual functions of cManager<T> return, for its derived classes (include/manager.h)
-MANAGER = {'memAlloc': 'void* ', 'memFree': 'void ', 'memClear': 'void ', 'log': 'void ', 'destroy': 'void ', 'construct': 'int '}
-LIBRARY = re.compile(r'^(_STL|__\w+_type_info|bad_\w+|exception|type_info|cAllocator)')
+INCLUDE = os.path.join(ROOT, 'include')
+SCALARS = {'unsigned char': 'u8', 'signed char': 's8', 'unsigned short': 'u16', 'short': 's16', 'unsigned int': 'u32', 'int': 'int',
+           'unsigned long': 'u64', 'long': 's64', 'float': 'f32', 'double': 'f64'}
+WIDTH = {'u8': 1, 's8': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'int': 4, 'f32': 4, 'u64': 8, 's64': 8, 'VEC': 16, 'MTX': 64, 'bool': 4, 'char': 1}
+WORDS = set(SCALARS) | set(WIDTH) | {'char', 'void', 'const', 'volatile', 'unsigned', 'signed', 'long', 'short', 'double', 'f64', 'wchar_t'}
+KINDS = {'u8': ('u8', 1), 's8': ('s8', 1), 'u16': ('u16', 2), 's16': ('s16', 2), 'f32': ('float', 4), 'u64': ('64', 8), 's64': ('64', 8)}
+# types that belong elsewhere than the rule says
+HOME = {}
+LIBRARY = re.compile(r'^(_STL|__\w+_type_info|bad_\w+|exception|type_info|\(anon)')
 
 
 def spell(t):
-    for a, b in TYPES:
-        t = re.sub(r'\b%s\b' % a, b, t)
-    return t
+    """A type of a mangled name as it is written here."""
+    t = re.sub(r'_STL::vector<(.*?), _STL::allocator<.*?> >', r'vector<\1>', t)
+    t = re.sub(r'^float \(\(\*\)\[4\]\)\[4\]$', 'MTX *', t)
+    t = re.sub(r'^float \(\(&\)\[4\]\)\[4\]$', 'MTX &', t)
+    t = re.sub(r'^(const )?float \(&\)\[4\]$', r'\1VEC &', t)
+    t = re.sub(r'^float \(\*\)\[4\]$', 'MTX', t)
+    for a, b in SCALARS.items():
+        if ' ' in a or a in ('float', 'double'):
+            t = re.sub(r'\b%s\b' % a, b, t)
+    t = re.sub(r'\bshort\b', 's16', re.sub(r'\blong\b(?! long)', 's64', t))
+    return re.sub(r'(\w|>)([*&]+)', r'\1 \2', t).replace('* *', '**')
 
 
 def names_in(t):
     """Class names in a type: [(name, True when used by value)]"""
-    out = []
-    for m in re.finditer(r'[A-Za-z_]\w*(?:::\w+)*', re.sub(r'<[^<>]*>', '', spell(t))):
-        if m[0] not in WORDS:
-            out.append((m[0], re.fullmatch(r'(const )?%s( const)?' % re.escape(m[0]), spell(t).strip()) is not None))
+    out, t = [], spell(t)
+    for m in re.finditer(r'[A-Za-z_]\w*(?:::\w+)*', t):
+        if m[0] not in WORDS and m[0] != 'vector':
+            out.append((m[0], re.fullmatch(r'(const )?%s( const)?' % re.escape(m[0]), t.strip()) is not None))
     return out
+
+
+def lower(n):
+    """GetClutNo -> clutNo, get_KONum -> KONum"""
+    n = n.lstrip('_')
+    return n if len(n) > 1 and n[1].isupper() or not n else n[0].lower() + n[1:]
 
 
 class Tables:
     def __init__(self):
-        self.m = m = im.load('main')
-        self.units = [(u, d['.text']) for u, d in split.units() if '.text' in d]
-        self.funcs = {f.addr: f for f in m.funcs}
-        self.weak = {s.addr for s in m.symbols if s.kind == 'weak'}
-        self.cls = collections.defaultdict(list)        # class -> [(address, Name)]
-        self.free = collections.defaultdict(list)       # unit -> [(address, Name)]
-        self.static, self.vt, self.tf = collections.defaultdict(list), {}, {}
+        self.d = C.data()
+        self.c = self.d['classes']
+        self.unit_of, self.rows = {}, collections.defaultdict(list)
+        with open(os.path.join(ROOT, 'config', 'functions.csv'), newline='') as f:
+            for r in csv.DictReader(f):
+                if r['kind'] == 'game' and r['unit']:
+                    self.unit_of[r['image'], int(r['addr'], 16)] = r['unit']
+                    self.rows[r['unit']].append(r)
+        self.weak = {(s.addr) for s in im.load('main').symbols if s.kind == 'weak'}
         self.uses, self.value = collections.defaultdict(collections.Counter), set()
-        for s in m.symbols:
-            if s.kind not in ('global', 'weak'):
-                continue
-            n = D.parse(s.name)
-            if n is None:
-                if m.section(s.addr) == '.text' and self.unit(s.addr) and re.fullmatch(r'[A-Za-z]\w*', s.name):
-                    self.free[self.unit(s.addr)].append((s.addr, s.name))
-                continue
-            if n.kind == 'vtable':
-                self.vt[n.cls] = s.addr
-            elif n.kind == 'typeinfo_func':
-                self.tf[n.cls] = s.addr
-            elif n.kind == 'static':
-                self.static[n.cls].append((s.addr, n.base))
-            elif n.kind in ('func', 'ctor', 'dtor', 'oper') and self.unit(s.addr):
-                (self.cls[n.cls] if n.cls else self.free[self.unit(s.addr)]).append((s.addr, n))
+        self.owner, self.of = {}, collections.defaultdict(list)
+        seen = set()
+        for u, rs in self.rows.items():
+            for r in rs:
+                n = D.parse(r['name'])
+                if not n or r['name'] in seen:
+                    continue
+                seen.add(r['name'])
                 for t in n.args or []:
                     for x, v in names_in(t):
-                        self.uses[x][self.unit(s.addr)] += 1
-                        if v and x not in STRUCTS:
+                        self.uses[x][u] += 1
+                        if v and x not in self.c:
                             self.value.add(x)
-        for v in list(self.cls.values()) + list(self.free.values()):
-            v.sort(key=lambda x: x[0])
-        self.owner, self.of = {}, collections.defaultdict(list)
-        known = [c for c in set(self.cls) | set(self.vt) | set(self.uses) if '<' not in c and '::' not in c and not LIBRARY.match(c)]
-        for c in sorted(known):
-            fs = self.cls.get(c, [])
-            at = [a for a, _ in fs if a not in self.weak] or [a for a, _ in fs]
+        for c in set(self.c) | set(self.uses):
+            if '<' in c or '::' in c or LIBRARY.match(c):
+                continue
+            fs = self.c[c]['methods'] if c in self.c else []
+            at = sorted((f[5], f[0] != 'main', f[1], f[0]) for f in fs if f[4] != 'static' and (f[0], f[1]) in self.unit_of)
             if c in HOME:
                 u = HOME[c]
-            elif [a for a, _ in fs if a not in self.weak] or (at and c not in self.vt):
-                u = self.unit(min(at))
-            elif c in self.vt:
-                u = next(u for u, d in split.units() if '.rodata' in d and d['.rodata'][0] <= self.vt[c] < d['.rodata'][1])
-            elif c in self.uses:
+            elif at:
+                u = self.unit_of[at[0][3], at[0][2]]
+            elif self.uses[c]:
                 u = max(sorted(self.uses[c]), key=lambda x: self.uses[c][x])
             else:
-                continue
-            self.owner[c] = u
-            self.of[u].append(c)
+                u = self.by_table(c)
+            if u:
+                self.owner[c] = u
+                self.of[u].append(c)
+        self.fields_of, self.done = {}, {}
+        self.vars = self.variables()
+        self.named = self.member_names()
 
-    def unit(self, a):
-        return next((u for u, (x, y) in self.units if x <= a < y and not u.startswith(('crt0', 'lib_', 'lib'))), None) \
-            if a < self.units[-1][1][1] else None
-
-    def named(self, c):
-        """The classes that the type_info function of c names: all those above it, or the nearest of them."""
-        f = self.funcs.get(self.tf.get(c))
-        out, hi = set(), {}
-        for i in range(f.size // 4 if f else 0):
-            w = self.m.word(f.addr + 4 * i)
-            op, rs, rt = w >> 26, w >> 21 & 31, w >> 16 & 31
-            a = None
-            if op == 3:
-                a = (w & 0x3FFFFFF) << 2
-            elif op == 15:
-                hi[rt] = (w & 0xFFFF) << 16
-            elif rs in hi and (op == 9 or op >= 32):
-                a = hi[rs] + (w & 0xFFFF) - ((w & 0x8000) << 1)
-            n = D.parse(self.m.sym_at(a) or '') if a else None
-            if n and n.kind in ('typeinfo', 'typeinfo_func') and n.cls != c:
-                out.add(n.cls)
-        return out
-
-    def above(self, c):
-        out = self.named(c)
-        for b in list(out):
-            out |= self.above(b)
-        return out
+    def by_table(self, c):
+        """The unit of a class that has nothing but a type name."""
+        import classes
+        for nm in ('main',) + tuple(im.names()[1:]):
+            f = im.load(nm)._fn.get('__tf%d%s' % (len(c), c))
+            if f and (nm, f.addr) in self.unit_of:
+                return self.unit_of[nm, f.addr]
+        return None
 
     def bases(self, c):
-        """The direct ones: named, and not above another one that is named."""
-        n = self.named(c)
-        return sorted(b for b in n if not any(b in self.above(x) for x in n if x != b))
+        return self.c[c]['bases'] if c in self.c else []
 
-    def table(self, c):
-        """[address of the function] of the virtual table, without the type_info entry."""
-        a, out = self.vt.get(c), []
-        while a:
-            a += 8
-            w = self.m.word(a + 4)
-            if not w or w not in self.funcs:
-                break
-            out.append(w)
+    def chain(self, c):
+        return C.chain(c, self.d)
+
+    def size(self, c):
+        s = self.c[c]['size'] if c in self.c else None
+        return s[0] if s else 0
+
+    # ---- the names of members ----
+    def member_names(self):
+        """{class: {offset: (name, type of the parameter or None)}} from getters and setters."""
+        votes = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
+        types = collections.defaultdict(dict)
+        for c, v in self.c.items():
+            for f in v['methods']:
+                n = D.parse(f[2])
+                if f[4] != 'func' or not f[6] or f[6] > 32:
+                    continue
+                g = im.load(f[0])
+                r = I.read(g, g.func(f[1]), n, f[9])
+                if not r:
+                    continue
+                m = re.match(r'(?:get|Get|GET|is|Is)_?(\w+)$', n.base)
+                own = lambda a: a[0] == '+' and a[1] == ('p', 0) and a[2] or (0 if a == ('p', 0) else None)     # noqa: E731
+                e = r['f0'] if r['f0'] and r['f0'][0] == 'l' else r['v0']
+                if m and not r['stores'] and not f[10] and e and not n.base.lower().startswith(('getp', 'get_p')) | False:
+                    a = own(e[3]) if e[0] == 'l' else own(e) if e[0] == '+' else None
+                    if a:
+                        votes[self.home(c, a)][a][lower(m[1])] += 2
+                m = re.match(r'(?:set|Set|SET)_?(\w+)$', n.base)
+                if m and len(r['stores']) == 1 and r['stores'][0][3] == ('p', 1) and len(f[10]) == 1:
+                    a = own(r['stores'][0][0])
+                    if a:
+                        votes[self.home(c, a)][a][lower(m[1])] += 1
+                        t = spell(f[10][0])
+                        if WIDTH.get(t, 4) == r['stores'][0][1] or t[-1] == '*' and r['stores'][0][1] == 4:
+                            types[self.home(c, a)][a] = t
+        out = {}
+        for c, v in votes.items():
+            taken = {f[11] for k in self.c if c in self.chain(k) or k in self.chain(c) for f in self.c[k]['methods']}
+            used, o = set(), {}
+            for a, k in sorted(v.items()):
+                for n in sorted(k, key=lambda x: (-k[x], x)):
+                    if n not in taken and n not in used and n not in WORDS and re.match(r'[A-Za-z_]', n):
+                        used.add(n)
+                        o[a] = n
+                        break
+            out[c] = o
+        self.setters = types
         return out
 
-    def body(self, a):
-        f = self.funcs[a]
-        w = [self.m.word(a + 4 * i) for i in range(f.size // 4)]
-        if len(w) == 2 and w[0] == 0x03E00008:
-            if w[1] == 0:
-                return ' {}'
-            if w[1] == 0x0000102D or w[1] == 0x00001021:
-                return ' { return 0; }'
-            if w[1] >> 16 == 0x2402:
-                return ' { return %d; }' % (w[1] & 0x7FFF)
+    def home(self, c, off):
+        """The class in the chain of c that has the member at off."""
+        for b in reversed(self.chain(c)):
+            if off < self.size(b):
+                return b
+        return c
+
+    # ---- data members ----
+    def fields(self, c):
+        """[(offset, name, type, count, bytes of one, note)]"""
+        if c in self.fields_of:
+            return self.fields_of[c]
+        self.fields_of[c] = []
+        names = self.named.get(c, {}) if hasattr(self, 'named') else {}
+        _, used, _ = C.fields(c, self.d, nested=True)
+        out = []
+        for off, n, t, count, note in used:
+            t = {'s32': 'int', 'float': 'f32', 'Vec': 'VEC', 'Mtx': 'MTX', 'Mtx*': 'MTX *', 'long': 'u64', 'float*': 'f32 *'}.get(t, t)
+            t = spell(t)
+            if t.endswith('*') and '::' in t and not self.nested_ok(c, t):
+                t = 'void *'
+            st = self.setters.get(c, {}).get(off) if hasattr(self, 'setters') else None
+            if st and not count and (note or t in ('int', 'void *')) and (WIDTH.get(st) == WIDTH.get(t, 4)) and st != 'bool':
+                t = st
+            pad = n.endswith(' pad')
+            n = names.get(off) if off in names and not pad else re.sub('0x([0-9a-f]+)', lambda m: '0x%s' % m[1], n.replace(' pad', ''))
+            out.append((off, n, t, count, note, pad))
+        self.fields_of[c] = out
+        return out
+
+    def nested_ok(self, c, t):
+        o = t.split('::')[0].replace('const ', '')
+        return o == c.split('::')[0]
+
+    # ---- variables ----
+    def variables(self):
+        """{unit: [(address, name, bytes to the next one)]} of main, and the owner of each."""
+        out = collections.defaultdict(list)
+        import split
+        m = im.load('main')
+        lib = {'lib', 'crt0'}
+        at = collections.defaultdict(list)
+        for u, d in split.units():
+            for s, r in d.items():
+                at[s].append((r[0], r[1], u))
+        ss = sorted({s.addr: s for s in m.symbols if s.kind in ('global', 'weak') and m.section(s.addr) not in (None, '.text')}.values(), key=lambda s: s.addr)
+        for i, s in enumerate(ss):
+            n = D.parse(s.name)
+            if n and n.kind in ('vtable', 'typeinfo', 'typeinfo_func', 'static') or not re.fullmatch(r'[A-Za-z_]\w*', s.name) or s.name.startswith(('_vt', '__ti')):
+                continue
+            u = next((u for a, e, u in at[m.section(s.addr)] if a <= s.addr < e), None)
+            if not u or u in lib or u.startswith('lib_'):
+                continue
+            nxt = ss[i + 1].addr if i + 1 < len(ss) else s.addr
+            out[u].append((s.addr, s.name, nxt - s.addr))
+            self.owner.setdefault(s.name, u)
+        return out
+
+
+# ---- text ----
+def width(t, x):
+    if x.endswith('*'):
+        return 4
+    return WIDTH.get(x) or t.size(x) or 4
+
+
+class Place:
+    """Turns an address into the text of a member: for the bodies of inline functions."""
+
+    def __init__(self, t, c, types, names):
+        self.t, self.c, self.types, self.names, self.used = t, c, types, names, set()
+
+    def __call__(self, a, w, kind):
+        t = self.t
+        if a[0] == 'g':
+            if a[1][0] == '@' or not re.fullmatch(r'\w+', a[1]):
+                raise I.No()
+            self.used.add(a[1])
+            v = [x for x in VARS(t).get(a[1], [])]
+            if a[2] == 0 and v and (not w or WIDTH.get(v[0]) == w or v[0].endswith('*')):
+                return ('&' if not w else '') + a[1], v[0]
+            raise I.No()
+        base, off = (a[1], a[2]) if a[0] == '+' else (a, 0)
+        if base == ('p', 0) and self.types[0] is not None:
+            pre, cls = '', self.c
+        elif base[0] == 'p':
+            ty = self.types[base[1]]
+            m = re.fullmatch(r'(const )?([\w:]+) [*&]', ty or '')
+            if not m or m[2] not in t.c:
+                if m and m[2] in WIDTH and WIDTH[m[2]] == w and off % w == 0 and ty.endswith('*'):
+                    i = off // w
+                    return ('%s[%d]' % (self.names[base[1]], i) if i else '*' + self.names[base[1]]), m[2]
+                raise I.No()
+            pre, cls = self.names[base[1]] + ('->' if ty.endswith('*') else '.'), m[2]
+        elif base[0] == 'l' and base[1] == 'int':
+            s, ty = self(base[3], base[2], base[1])
+            m = re.fullmatch(r'([\w:]+) \*', ty or '')
+            if not m:
+                raise I.No()
+            if m[1] in WIDTH and WIDTH[m[1]] == w and off % w == 0:
+                return ('%s[%d]' % (s, off // w) if off else '*' + s), m[1]
+            if m[1] not in t.c:
+                raise I.No()
+            pre, cls = s + '->', m[1]
+        else:
+            raise I.No()
+        s, ty = self.member(cls, off, w, kind)
+        if not w:
+            return ('' if ty in ('VEC', 'MTX') or ty.endswith(']') else '&') + pre + s, ty
+        return pre + s, ty
+
+    def member(self, c, off, w, kind):
+        t = self.t
+        for b in t.chain(c):
+            for o, n, ty, count, note, pad in t.fields(b):
+                if pad or not o <= off:
+                    continue
+                one = width(t, ty)
+                k = count or 1
+                if off >= o + one * k:
+                    continue
+                i, r = divmod(off - o, one)
+                s = n + ('[%d]' % i if count else '')
+                if not w and r == 0:
+                    if count and i == 0:
+                        return n, ty + ' [%d]' % count
+                    return s, ty
+                if ty == 'VEC' and w == 4 and kind == 'float' and r % 4 == 0:
+                    return '%s[%d]' % (s, r // 4), 'f32'
+                if ty == 'MTX' and w == 4 and kind == 'float' and r % 4 == 0:
+                    return '%s[%d][%d]' % (s, r // 16, r % 16 // 4), 'f32'
+                if ty in t.c and not ty.endswith('*') and one > 4:
+                    x, y = self.member(ty, r, w, kind)
+                    return s + '.' + x, y
+                if r == 0 and one == w and ((ty == 'f32') == (kind == 'float')):
+                    if ty in ('u8', 'u16', 's8', 's16') and kind in ('u8', 's8', 'u16', 's16') and kind != ty:
+                        raise I.No()
+                    return s, ty
+                raise I.No()
+        raise I.No()
+
+
+def VARS(t, _memo={}):
+    """{variable: [type, note]} for the variables whose type is known from the code."""
+    if not _memo:
+        import pickle
+        globs = t.d.get('globs') or {}
+        for u, vs in t.vars.items():
+            for a, n, size in vs:
+                _memo[n] = guess_variable(t, a, n, size, globs)
+    return _memo
+
+
+def guess_variable(t, a, n, size, globs):
+    g = globs.get(n)
+    if g and g[0] == 'is':
+        c = 'MTX' if g[1] == 'float[4]' else spell(g[1])
+        z = width(t, c)
+        return [c, '', size // z if c in t.c and 2 * z <= size and t.c[c]['size'][2] == '!' else 0]
+    g = globs.get((n, 0))
+    if g and g[0] == 'ptr' and '::' not in g[1]:
+        return [spell(g[1] + '*') if ' ' in spell(g[1] + '*') else g[1] + ' *', '', size // 4 if size >= 16 else 0]
+    k = accesses(t).get(a)
+    if k:
+        (kind, w), _ = k.most_common(1)[0]
+        ty = {'s8': 's8', 'u8': 'u8', '8': 'u8', 's16': 's16', 'u16': 'u16', '16': 'u16', 'float': 'f32', 'int': 'int', '64': 'u64', '128': 'VEC', 'vec': 'VEC'}.get(kind)
+        if ty and size < 2 * max(w, 8) and size // w >= 1:
+            return [ty, '?' if kind in ('int', '8', '16') else '', 0]
+        if ty:
+            return [ty, '?', size // w]
+    return ['u8', '?', size]
+
+
+def accesses(t, _memo={}):
+    """{address: Counter of (kind, width)} of the loads and stores of main with a fixed address."""
+    if not _memo:
+        import classflow as cf
+        m = im.load('main')
+        for a, (ty, x, _) in m.reloc_at.items():
+            if ty == 0 and isinstance(x, int):
+                op = m.word(a) >> 26
+                k = cf.LOAD.get(op) or cf.STORE.get(op)
+                if k:
+                    _memo.setdefault(x, collections.Counter())[k] += 1
+    return _memo
+
+
+def returned(t, c, f):
+    """What a method returns, as text, and whether that is a guess."""
+    nm, a, name, text, kind, weak, sz, ret, ptr, static, args, base = f[:12]
+    if kind in ('ctor', 'dtor'):
+        return '', False
+    if base in ('operator new', 'operator new[]', 'operator new []'):
+        return 'void *', False
+    for b in t.chain(c)[1:]:                               # an overriding function returns what the first one does
+        for g in t.c[b]['methods']:
+            if g[11] == base and g[10] == args and g[4] == 'func' and g[2] in {s[0] for s in t.c[b]['slots']}:
+                return returned(t, b, g)
+    if ptr and ret != 'void':
+        return ('MTX *' if ptr == 'float[4]' else spell(ptr + '*')) if '::' not in ptr or t.nested_ok(c, ptr) else 'void *', False
+    return {'int': ('int ', False), 'float': ('f32 ', False), 'void': ('void ', False)}.get(ret, ('void ', True))
+
+
+NAMES = [(r'cObj \*', 'obj'), (r'(cEnemy|cEmBase|cEnemyHuman) [*&]', 'em'), (r'cPl \*', 'pl'), (r'VEC &', 'pos'), (r'MTX( [*&])?', 'mtx'), (r'const char \*', 'name')]
+
+
+def parameter_names(args, base, taken=()):
+    out = []
+    for i, x in enumerate(args):
+        t = spell(x)
+        n = next((n for p, n in NAMES if re.fullmatch(p, t)), None)
+        m = re.match(r'(?:set|Set|SET)_?(\w+)$', base)
+        if m and len(args) == 1 and re.match('[A-Za-z]', m[1]):
+            n = lower(m[1])
+        if not n or n in out or n in WORDS or n in taken:
+            n = 'abcdefghijklmnopqrstuvw'[i]
+        out.append(n)
+    return out
+
+
+def declare(t, n):
+    """A parameter: type and name together."""
+    return t + n if t[-1] in '*&' else t.replace('(*)', '(*%s)' % n) if '(*)' in t else t.replace('(&)', '(&%s)' % n) if '(&)' in t else t + ' ' + n
+
+
+FORMS = {}                                                 # {mangled name: number of the form to write}, from tools/check_headers.py
+
+
+def body(t, c, f):
+    """The text of an inline function: ('type ', [lines], parameter names) or None. Several forms: FORMS chooses."""
+    import itertools
+    img = im.load(f[0])
+    n = D.parse(f[2])
+    fn = img.func(f[1])
+    if fn is None or f[4] == 'dtor':
+        return None
+    r = I.read(img, fn, n, f[9])
+    if r is None:
+        return None
+    static = f[9]
+    fnames = {x[1] for b in t.chain(c) for x in t.fields(b)}
+    pn = parameter_names(f[10], f[11], fnames)
+    types = [spell(x) for x in f[10]]
+    if not static:
+        pn, types = ['this'] + pn, [c + ' *'] + types
+    else:
+        types = types or [None]
+    p = Place(t, c, types if not static else types, pn)
+    w = I.Writer(pn, p)
+    if static:
+        p.types = [None] + types if False else types
+    try:
+        ret, guess = returned(t, c, f)
+        lines = [w.store(s) for s in r['stores']]
+        forms = [lines]
+        if len(lines) > 1:
+            forms += [[w.store(s) for s in q] for q in (sorted(r['stores'], key=str_key),)]
+            if len(lines) <= 4:
+                forms += [list(q) for q in itertools.permutations(lines)]
+        e = r['f0'] if ret == 'f32 ' else r['v0']
+        out = []
+        val = None
+        if ret not in ('void ', '') and e:
+            val = w.text(e, True)
+            if e[0] == 'l':
+                ty = p(e[3], e[2], e[1])[1]
+                if ret in ('int ', 'void *') and ty and ty != 'int':
+                    ret = ty + ('' if ty.endswith('*') else ' ')
+            elif e[0] in ('+', 'g'):
+                ty = p(e, 0, 'address')[1]
+                if ret in ('int ', 'void *', 'void '):
+                    arr = re.fullmatch(r'(.*) \[\d+\]', ty)
+                    ty = arr[1] if arr else ty
+                    ret = 'f32 *' if ty == 'VEC' else 'MTX_PTR' if ty == 'MTX' else ty + '*' if ty.endswith('*') else ty + ' *'
+            elif ' != 0' in val or ' == 0' in val:
+                ret = 'bool '
+        if ret == 'MTX_PTR':
+            return None
+        for x in forms:
+            out.append(x + (['return %s;' % val] if val else []))
+            if val and x:
+                out.append(x)
+        if ret not in ('void ', '') and not e:
+            return None
+        k = FORMS.get(f[2], 0)
+        if k >= len(out):
+            return None
+        ls = out[k]
+        if ret not in ('void ', '') and not any(x.startswith('return') for x in ls):
+            ret = 'void '
+        return ret, ls, pn if static else pn[1:]
+    except I.No:
         return None
 
 
-def returned(t, c, a, n):
-    """An overriding function returns what the function in the topmost class returns."""
-    if n.kind == 'func' and c:
-        for b in t.bases(c):
-            if b.startswith('cManager<') and n.base in MANAGER:
-                return MANAGER[n.base]
-            for x in t.table(b):
-                m = D.parse(t.funcs[x].name)
-                if m and m.kind == 'func' and m.base == n.base and params(m) == params(n):
-                    return returned(t, m.cls, x, m)
-    body = t.body(a) if a in t.weak else None
-    if body and 'return' in body:
-        return 'int '
-    return {'int': 'int ', 'float': 'float '}.get(abi.settled(t.m, t.funcs[a])[0], 'void ')
+def str_key(s):
+    a = s[0]
+    return (str(a[1]), a[2]) if a[0] == '+' else (str(a), 0)
 
 
-def params(n):
-    return '(' + (', '.join(spell(x) for x in n.args or []) or '') + ')'
-
-
-def declaration(t, c, a, n, virtual):
+def method_text(t, c, f, virtual, implicit=False):
+    """Lines of one member function."""
+    nm, a, name, text, kind, weak, sz, ret, ptr, static, args, base, const = f[:13]
     short = c.split('::')[-1].split('<')[0]
-    body = t.body(a) if a in t.weak else None
-    ret = returned(t, c, a, n) if n.kind == 'func' else 'void '
-    base = n.base
-    if n.kind == 'ctor':
-        ret, base = '', short
-    elif n.kind == 'dtor':
-        ret, base = '', '~' + short
-    elif base in ('operator new', 'operator new []', 'operator new[]'):
-        ret = 'void* '
-    args = re.sub(r'\b%s::(?=\w)' % re.escape(c), '', params(n)) if c else params(n)
-    s = '%s%s%s%s%s' % ('static ' if n.static and not base.startswith('operator') else '', 'virtual ' if virtual else '', ret, base, args)
-    s += (' const' if n.const else '') + (body if body else ';')
-    if a in t.weak and not body:
-        s += '    // inline'
-    return s
+    b = body(t, c, f) if weak and kind != 'dtor' else None
+    r, guess = returned(t, c, f)
+    if kind == 'ctor':
+        base = short
+    elif kind == 'dtor':
+        base = '~' + short
+    types = [spell(x) for x in args]
+    pre = 'static ' if static and not base.startswith('operator') else 'virtual ' if virtual else ''
+    if weak and b is None and kind != 'dtor':              # still to be written
+        return ['%s%s%s(%s)%s; /* inline, not written yet */' % ('inline ' + pre if not static else pre, r, base, ', '.join(types), ' const' if const else '')]
+    if b:
+        r, lines, pn = b
+        used = ' '.join(lines)
+        ps = ', '.join(declare(x, y) if re.search(r'\b%s\b' % y, used) else x for x, y in zip(types, pn))
+    else:
+        ps, lines = ', '.join(types), None
+    head = '%s%s%s(%s)%s' % (pre, r, base, ps, ' const' if const else '')
+    if kind == 'dtor' and weak:
+        return [head + ' {}']
+    if lines is None:
+        return [head + ';' + (' /* return type ? */' if guess else '')]
+    if not lines:
+        return [head + ' {}']
+    if len(lines) == 1 and len(head) + len(lines[0]) < 128:
+        return [head + ' { %s }' % lines[0]]
+    return [head, '{'] + ['    ' + x for x in lines] + ['}']
+
+
+def own_methods(t, c):
+    """The member functions in the order in which the class must declare them, and which are virtual: [(row, virtual)]"""
+    v = t.c[c]
+    slots = [s[0] for s in v['slots']]
+    new = [s[0] for s in v['slots'] if s[1] == 'new']
+    ms = {f[2]: f for f in v['methods'] if f[4] != 'static'}
+    drop = {k for k, f in ms.items() if f[4] == 'dtor' and f[5] and (v['bases'] or k not in slots)}   # made by the compiler
+    pure = [i for i, s in enumerate(v['slots']) if s[0] == '__pure_virtual' and s[1] == 'new']
+    ms = {k: f for k, f in ms.items() if k not in drop}
+    A = [s for s in new if s in ms]
+    B = sorted((k for k, f in ms.items() if f[5]), key=lambda k: (ms[k][0] != 'main', ms[k][0], ms[k][1]))
+    after = collections.defaultdict(set)
+    for l in (A, B):
+        for x, y in zip(l, l[1:]):
+            after[y].add(x)
+    first = {k: (0 if f[4] in ('ctor', 'dtor') and not f[5] else 1, f[0] != 'main', f[0], f[1]) for k, f in ms.items()}
+    left, out, done = dict(ms), [], set()
+    while left:
+        ready = [k for k in left if not after[k] - done] or list(left)      # a contradiction: the place in the game decides
+        k = min(ready, key=lambda k: (first[k], k))
+        out.append((left.pop(k), k in slots))
+        done.add(k)
+    return out, pure
+
+
+def nested_types(t, c):
+    out = {x for x in list(t.c) + list(t.uses) if x.startswith(c + '::') and '<' not in x and x.count('::') == c.count('::') + 1}
+    return sorted(out)
 
 
 def class_text(t, c, pad=''):
+    v = t.c.get(c)
     short = c.split('::')[-1]
-    bases = t.bases(c)
-    table = t.table(c)
-    over = {}
-    for b in bases:
-        for a in t.table(b):
-            n = D.parse(t.funcs[a].name)
-            if n:
-                over['~' if n.kind == 'dtor' else n.base + params(n)] = a
-    mine, seen = dict(t.cls.get(c, [])), set()
-    key = lambda n: '~' if n.kind == 'dtor' else n.base + params(n)     # noqa: E731
-    virt = [(a, mine[a]) for a in table if a in mine]
+    if v is None:
+        if c in t.value:
+            return pad + 'enum %s\n%s{\n%s    %s_0\n%s};\n' % (short, pad, pad, short, pad)
+        return pad + 'struct %s;\n' % short
     rows = []
-    nested = sorted({x for a, n in t.cls.get(c, []) for y in n.args or [] for x, _ in names_in(y) if x.startswith(c + '::')} |
-                    {x for x in list(t.cls) + list(t.uses) if x.startswith(c + '::') and '<' not in x})
-    for x in nested:
-        if x in t.value and x not in t.cls:
-            rows.append('enum %s { %s_0 };' % (x.split('::')[-1], x.split('::')[-1]))
-        elif x in t.cls:
-            rows += class_text(t, x).split('\n')[:-1]
-        else:
-            rows.append('struct %s;' % x.split('::')[-1])
-    if rows and rows[-1]:
-        rows.append('')
-    first = [(a, n) for a, n in mine.items() if n.kind == 'ctor' and a not in t.weak]
-    rows += [declaration(t, c, a, n, False) for a, n in first]
-    for a, n in virt:
-        seen.add(a)
-        if n.kind == 'dtor' and a in t.weak and bases:      # made by the compiler, unless its body shows more
-            continue
-        rows.append(declaration(t, c, a, n, True))
-    rest = [declaration(t, c, a, n, key(n) in over) for a, n in mine.items()
-            if a not in seen and n.kind != 'ctor' and not (n.kind == 'dtor' and a in t.weak and bases)]
-    rows += ([''] if rest and rows and rows[-1] else []) + rest
-    if t.static.get(c):
-        rows += [''] + ['// static variable: ' + n for _, n in sorted(t.static[c])]
-    fields = ['public:'] + ['    ' + r if r else '' for r in rows]
-    out = 'class %s%s {\n%s\n};\n' % (short, ' : ' + ', '.join('public ' + b for b in bases) if bases else '', '\n'.join(fields))
+    for x in nested_types(t, c):
+        rows += [y for y in class_text(t, x).rstrip('\n').split('\n')] + ['']
+    ms, pure = own_methods(t, c)
+    names = {i: s for i, s in enumerate(v['slots'])}
+    todo = [i for i in pure]
+    lines = []
+    slot = {s[0]: i for i, s in enumerate(v['slots'])}
+    for f, virt in ms:
+        if virt and f[2] in slot and names[slot[f[2]]][1] == 'new':
+            while todo and todo[0] < slot[f[2]]:
+                lines += pure_line(t, c, todo.pop(0))
+        lines += method_text(t, c, f, virt)
+    for i in todo:
+        lines += pure_line(t, c, i)
+    rows += lines
+    st = sorted(f for f in v['methods'] if f[4] == 'static')
+    if st:
+        rows += ([''] if lines else []) + ['static %s;' % static_member(t, c, f) for f in st]
+    fs = t.fields(c)
+    if fs:
+        rows += [''] if rows and rows[-1] else []
+        for off, n, ty, count, note, _ in fs:
+            rows.append('%s; /* 0x%03X%s */' % (declare(ty, n) + ('[0x%X]' % count if count and ty == 'u8' and _ else '[%d]' % count if count else ''), off, note))
+    if v['vptr'] is not None and v['vptr'] >= sum(t.size(b) for b in v['bases'][:1]):
+        rows.append('/* 0x%03X: virtual table */' % v['vptr'])
+    if v['size']:
+        rows.append('/* size 0x%X%s */' % (v['size'][0], '' if v['size'][2] == '!' else ' or more'))
+    plain = not v['methods'] and not v['slots'] and not v['bases']
+    if plain:
+        body_ = ['    ' + r if r else '' for r in rows]
+        out = 'struct %s\n{\n%s\n};\n' % (short, '\n'.join(body_))
+    else:
+        body_ = ['public:'] + ['    ' + r if r else '' for r in rows]
+        out = 'class %s%s\n{\n%s\n};\n' % (short, ' : ' + ', '.join('public ' + b for b in v['bases']) if v['bases'] else '', '\n'.join(body_))
     return '\n'.join(pad + x if x else x for x in out.split('\n'))
+
+
+def static_member(t, c, f):
+    n = '_%d%s$%s' % (len(c), c, f[11])
+    g = guess_variable(t, f[1], n, next_symbol(f[0], f[1]) - f[1], t.d.get('globs') or {})
+    return declare(g[0], f[11]) + ('[%d]' % g[2] if g[2] else '')
+
+
+def next_symbol(nm, a, _memo={}):
+    if nm not in _memo:
+        _memo[nm] = sorted({s.addr for s in im.load(nm).symbols if s.kind in ('global', 'weak')})
+    import bisect
+    i = bisect.bisect_right(_memo[nm], a)
+    return _memo[nm][i] if i < len(_memo[nm]) else a + 4
+
+
+def pure_line(t, c, i):
+    """A pure virtual function has no name in the game: take it from a derived class that defines it."""
+    for k in sorted(t.c, key=lambda k: (len(t.chain(k)), k)):
+        if c in t.chain(k)[1:] and i < len(t.c[k]['slots']):
+            n = t.c[k]['slots'][i][0]
+            p = D.parse(n)
+            if p and p.kind == 'func':
+                f = next((f for b in t.chain(k) for f in t.c[b]['methods'] if f[2] == n), None)
+                r = returned_plain(t, k, f) if f else 'void '
+                return ['virtual %s%s(%s)%s = 0;' % (r, p.base, ', '.join(spell(x) for x in p.args or []), ' const' if p.const else '')]
+    return ['virtual void pure_%d() = 0;' % i]
+
+
+def returned_plain(t, c, f):
+    ret, ptr = f[7], f[8]
+    if ptr and ret != 'void' and '::' not in ptr:
+        return spell(ptr + '*')
+    return {'int': 'int ', 'float': 'f32 '}.get(ret, 'void ')
+
+
+def used_types(t, c):
+    """(complete types that the class needs, others that it names): names of outer classes."""
+    v = t.c.get(c)
+    whole, ahead = set(), set()
+    if v is None:
+        return whole, ahead
+    whole |= set(v['bases'])
+
+    def name(x, by_value):
+        o = x.split('::')[0]
+        if '<' in x or o == c.split('::')[0]:
+            return
+        if '::' in x or by_value:
+            whole.add(o)
+        else:
+            ahead.add(o)
+    text = class_text(t, c)
+    for x in list(t.owner) and []:
+        pass
+    code = re.sub(r'/\*.*?\*/', '', text)
+    for ln in code.split('\n'):
+        for m in re.finditer(r'[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*', re.sub(r'"[^"]*"', '', ln)):
+            x = m[0]
+            o = x.split('::')[0]
+            if o in t.owner and (o in t.c or o in t.uses) and o != c.split('::')[0]:
+                rest = ln[m.end():].lstrip()
+                name(x, not rest.startswith(('*', '&', '>')))
+            elif o in t.owner and x in VARS(t):
+                whole.add('$' + x)
+        if 'vector<' in ln:
+            whole.add('vector')
+    if re.search(r'->|\w\.\w', re.sub(r'\d\.\d', '', code)):      # a body that looks into another class
+        for m in re.finditer(r'(\w+) \*\w+;|(\w+) \*\w+[,)]', code):
+            o = m[1] or m[2]
+            if o in t.owner and o in t.c and o != c:
+                whole.add(o)
+    return whole, ahead
+
+
+def free_functions(t, unit):
+    """Lines for the functions outside of classes: C++ ones, C ones."""
+    cpp, c = [], []
+    for r in t.rows.get(unit, []):
+        a = int(r['addr'], 16)
+        if not re.fullmatch(r'[A-Za-z_][\w$.]*', r['name']) or r['name'].startswith(('func_', '_GLOBAL_', '__tf')):
+            continue
+        img = im.load(r['image'])
+        f = img.func(a)
+        n = D.parse(r['name'])
+        ret = {'int': 'int ', 'float': 'f32 '}.get(abi.settled(img, f)[0], 'void ')
+        if n and n.kind in ('func', 'oper') and not n.cls:
+            if n.base.startswith('operator new'):
+                ret = 'void *'
+            cpp.append((a, '%s%s(%s);' % (ret, n.base.replace(' []', '[]'), ', '.join(spell(x) for x in n.args or [])), n))
+        elif n is None and '$' not in r['name']:
+            try:
+                k = abi.takes(img, f)
+                args = ['int'] * (k.ints if k.fixed is None else k.fixed) + ['f32'] * k.floats + ['...'] * (k.fixed is not None)
+            except Exception:                              # noqa: BLE001
+                args = []
+            if r['name'] != 'main':
+                c.append((a, '%s%s(%s);' % (ret, r['name'], ', '.join(args) or ('void' if unit_is_c(unit) else '')), None))
+    return cpp, c
+
+
+def unit_is_c(unit):
+    return unit in ('cse_', 'eflSifRpc', 'eflSpuMap', 'mlMemMap', 'mlPhd', 'mlRpcQueue', 'mlSys', 'mlSe', 'mlTsb', 'PhdMerge', 'mc')
 
 
 def header(t, unit):
     """The text of include/<unit>.h, or None when there is nothing to declare."""
-    classes = list(t.of.get(unit, []))
-    free = [(a, n) for a, n in t.free.get(unit, []) if a not in t.weak]
-    if not classes and not free:
+    cs = list(t.of.get(unit, []))
+    cpp, plain_c = free_functions(t, unit)
+    vs = [(a, n, z) for a, n, z in t.vars.get(unit, [])]
+    if not cs and not cpp and not plain_c and not vs:
         return None
-    done, order = set(), []
+    order, done = [], set()
+    first = {c: min([(f[5], f[0] != 'main', f[1]) for f in t.c[c]['methods'] if f[4] != 'static'] or [(-1, 0, 0)]) if c in t.c else (-2, 0, 0) for c in cs}
+    need = {c: used_types(t, c) for c in cs}
 
-    def place(c):                                           # a base class comes first
+    def place(c):
         if c in done:
             return
         done.add(c)
-        inside = [x.split('::')[0] for _, n in t.cls.get(c, []) for y in n.args or [] for x, _ in names_in(y) if '::' in x]
-        for b in t.bases(c) + inside:                       # a nested type needs its class before it, too
-            if b in classes:
+        for b in sorted(need[c][0], key=str):
+            if b in cs:
                 place(b)
         order.append(c)
-    enums = [c for c in classes if c in t.value and c not in t.cls and c not in t.vt]
-    plain = [c for c in classes if c not in t.cls and c not in t.vt and c not in enums]
-    real = sorted([c for c in classes if c in t.cls or c in t.vt], key=lambda c: min([a for a, _ in t.cls.get(c, [])] or [0]))
-    for c in real:
+    inline = lambda c: min([f[1] for f in t.c[c]['methods'] if f[5]] or [1 << 40]) if c in t.c else -1        # noqa: E731
+    for c in sorted(cs, key=lambda c: (first[c][0] if first[c][0] < 0 else 0, inline(c), first[c], c)):
         place(c)
-    include, ahead = {'types'}, set()
-
-    def need(c, whole=False):
-        whole = whole or '::' in c
-        c = c.split('::')[0]
-        if '<' in c:
-            include.add('manager')
-        elif c in t.owner:
-            if t.owner[c] == unit and (c in enums):
-                return
-            if t.owner[c] != unit and (whole or (c in t.value and c not in t.cls and c not in t.vt)):
-                include.add(t.owner[c])
-            elif t.owner[c] != unit or c in classes:
-                ahead.add(c)
+    include, ahead = set(), set()
     for c in order:
-        for b in t.bases(c):
-            need(b, True)
-        for _, n in t.cls.get(c, []) + [y for x in t.cls if x.startswith(c + '::') for y in t.cls[x]]:
-            for y in n.args or []:
-                for x, _ in names_in(y):
-                    if x.split('::')[0] != c:
-                        need(x)
-    for _, n in free:
-        for y in (n.args or []) if not isinstance(n, str) else []:
-            for x, _ in names_in(y):
-                need(x)
-    guard = re.sub(r'\W', '_', unit).upper() + '_H'
-    w = ['#ifndef ' + guard, '#define ' + guard, ''] + ['#include "%s.h"' % x for x in sorted(include, key=lambda x: (x != 'types', x))] + ['']
-    ahead -= set(plain)
+        w, a = need[c]
+        for x in w:
+            y = x.lstrip('$')
+            if x == 'vector':
+                include.add('vector')
+            elif t.owner.get(y) and t.owner[y] != unit:
+                include.add(t.owner[y])
+        ahead |= {x for x in a if x not in w}
+    extra = []
+    for _, line, n in cpp + plain_c:
+        for m in re.finditer(r'[A-Za-z_]\w*(?:::\w+)*', line.split('(', 1)[1]):
+            o = m[0].split('::')[0]
+            if o in t.owner and (o in t.c or o in t.uses) and o not in order:
+                (include.add(t.owner[o]) if '::' in m[0] or o in t.value or not re.match(r'\s*[*&]', line.split('(', 1)[1][m.end():]) else ahead.add(o))
+    var = []
+    for a, n, z in vs:
+        ty, note, count = (VARS(t)[n] + [0])[:3]
+        o = ty.replace(' *', '').split('::')[0]
+        if o in t.owner and o not in order:
+            (include.add(t.owner[o]) if not ty.endswith('*') else ahead.add(o))
+        var.append('extern %s%s; /* 0x%X%s */' % (declare(ty, n), '[%s]' % ('0x%X' % count if ty == 'u8' else count) if count else '', a, ' ?' if note else ''))
+    include.discard(unit)
+    ahead = {x for x in ahead if t.owner.get(x) not in include and x not in t.value} | {x for x in ahead if x in cs and x not in t.value}
+    for x in list(ahead):
+        if t.owner.get(x) in include and x not in cs:
+            ahead.discard(x)
+    for c in list(order) + [x for _, l, _ in cpp for x in ()]:
+        pass
+    for x in {x for c in order for x in need[c][1]} | set():
+        if x in t.value and t.owner[x] != unit:
+            include.add(t.owner[x])
+    guard = re.sub(r'\W', '_', unit).upper().lstrip('_') + '_H'
+    w = ['#ifndef ' + guard, '#define ' + guard, '', '#include "types.h"'] + ['#include "%s.h"' % x for x in sorted(include)] + ['']
     if ahead:
-        w += ['%s %s;' % ('class' if x in t.cls or x in t.vt else 'struct', x) for x in sorted(ahead)] + ['']
-    for c in enums:
-        w += ['enum %s { %s_0 };' % (c, c), '']
-    for c in plain:
-        w += ['struct %s {' % c, '};', '']
+        w += ['%s %s;' % ('class' if x not in t.c or t.c[x]['methods'] or t.c[x]['slots'] or t.c[x]['bases'] else 'struct', x) for x in sorted(ahead)] + ['']
     for c in order:
-        w += [class_text(t, c)]
-    c_names = [n for _, n in free if isinstance(n, str)]
-    if free:
-        w += [declaration(t, '', a, n, False) for a, n in free if not isinstance(n, str)]
-        if c_names:
-            w += ['', 'extern "C" {'] + ['void %s();' % n for n in c_names] + ['}']
-        w += ['']
+        w.append(class_text(t, c))
+    if var:
+        w += var + ['']
+    cx = not unit_is_c(unit)
+    if cpp:
+        w += [l for _, l, _ in cpp] + ['']
+    if plain_c:
+        w += (['extern "C" {'] if cx else []) + [l for _, l, _ in plain_c] + (['}'] if cx else []) + ['']
     return '\n'.join(w + ['#endif', ''])
 
 
+TABLES = None
+
+
+def one(u):
+    return header(TABLES, u)
+
+
 def main(a):
+    out = INCLUDE
+    if a[:1] == ['--out']:
+        out = a[1]
+        os.makedirs(out, exist_ok=True)
+        a = a[2:]
     if not a or a[0] in ('-h', '--help'):
         print(__doc__)
         return 0
     t = Tables()
     if a[0] == '--owner':
         for c in a[1:]:
-            print('%s: include/%s.h' % (c, t.owner.get(c, '? (in no name of main)')))
+            print('%s: include/%s.h' % (c, t.owner.get(c.split('::')[0], '? (in no name of the game)')))
         return 0
     if a[0] == '--print':
         for x in a[1:]:
-            print(class_text(t, x) if x in t.cls or x in t.vt else header(t, x) or 'nothing to declare')
+            print(class_text(t, x) if x in t.c and x not in t.rows else header(t, x) or 'nothing to declare')
         return 0
     made = 0
-    for u in (sorted(set(t.of) | set(t.free)) if a[0] == '--all' else a):
-        p, h = os.path.join(ROOT, 'include', u + '.h'), header(t, u)
-        if h and not os.path.exists(p):
+    us = [u for u in (sorted(set(t.of) | set(t.rows)) if a[0] == '--all' else a) if not os.path.exists(os.path.join(INCLUDE, u + '.h'))]
+    global TABLES
+    TABLES = t
+    with multiprocessing.get_context('fork').Pool(min(16, os.cpu_count() or 4)) as pool:
+        texts = pool.map(one, us, chunksize=2)
+    for u, s in zip(us, texts):
+        if s:
+            p = os.path.join(out, u + '.h')
             with open(p, 'w', encoding='utf-8', newline='\n') as f:
-                f.write(h)
+                f.write(s)
             made += 1
-    print('headers: %d written' % made)
+    print('%d headers written' % made)
     return 0
 
 

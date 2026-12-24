@@ -38,6 +38,8 @@ ROUNDS = 4
 SIZES = {'tagVec': 16, 'float': 4, 'int': 4, 'unsigned int': 4, 'short': 2, 'unsigned short': 2, 'char': 1, 'signed char': 1,
          'unsigned char': 1, 'float[4]': 64}
 
+TEMPLATES = {'cListCtrl': 0xC, 'cBlock': 0x1C, 'cRingBuffer': 0xC}         # where the pointer to the virtual table stands
+
 
 # ---- reading the files ----
 def hierarchy(im, dm):
@@ -121,6 +123,22 @@ def types_only(c, hows=None):
     return o
 
 
+def parts(facts, K, dm):
+    """Objects with a virtual table inside others: their constructor is inline, so the place where it stores the pointer tells it."""
+    at = {}
+    for c, v in facts['vptr'].items():
+        for off, vt in v:
+            m = dm.parse(vt)
+            t = m.cls if m else None
+            if t and t not in K.chain(c) and c not in K.chain(t) and K.vtable_at(t) is not None and off >= K.vtable_at(t):
+                k = (c, off - K.vtable_at(t))
+                if k not in at or at[k] in K.chain(t):
+                    at[k] = t
+    for (c, off), t in at.items():
+        if off or not K.chain(t)[1:]:
+            facts['embed'].setdefault((c, off, 0), collections.Counter())[t, 'ctor'] += 20
+
+
 def solve(facts, K, void, cf, dm, im):
     """The classes of members, globals, parameters and return values, for the next round."""
     for c in facts['vptr'].values():
@@ -128,6 +146,10 @@ def solve(facts, K, void, cf, dm, im):
             m = dm.parse(vt)
             if m:
                 K.vptr[m.cls] = min(off, K.vptr.get(m.cls, 1 << 20))
+    for c in K.vptr:                                       # the instances of a template are only seen inside other objects
+        if '<' in c:
+            K.vptr[c] = TEMPLATES.get(c.split('<')[0], K.vptr[c])
+    parts(facts, K, dm)
     K.members, K.globs, K.params = {}, {}, {}
     K.weak = set()
     vals, sure, reads = {}, {}, collections.Counter()
@@ -307,6 +329,16 @@ def sizes(facts, K, hand):
     for c, r in hand.items():
         if r['size']:
             out[c] = (int(r['size'], 0), r['how'], '!')
+    for c in K.vptr:                                       # a class without a base ends with the pointer to its virtual table
+        at = K.vtable_at(c)
+        if c not in K.base and c not in out and at is not None:
+            z = max([4] + [w for (k, off, w) in facts['own'] if k == c and off < at] +
+                    [16 for (k, off, st), v in facts['embed'].items() if k == c and off < at and off % 16 == 0 and
+                     types_only(v, ('ctor', 'this', 'arg')).get('float[4]')])
+            exact = [int(r['size'], 0) for k, r in hand.items() if r['size'] and c in K.chain(k)[1:]]
+            if len(exact) > 2 and not any(n % 16 for n in exact):
+                z = 16
+            out[c] = ((at + 4 + z - 1) // z * z, 'ends with its virtual table', '!')
     for c in sorted(set(low) | set(K.base) | set(K.base.values()), key=lambda c: -len(K.chain(c))):
         if c in out:
             continue
@@ -431,7 +463,7 @@ def assemble(facts, K, bases, methods, ret, owner, names, sure, hand, special, c
             fs.append((nm, a, name, str(n), n.kind, weak, sz, ret.get(name), K.rets.get(name), name in K.statics, n.args or [], n.base, n.const))
         out[c] = dict(bases=bases.get(c, [K.base[c]] if c in K.base else []), rtti=c in bases, size=size.get(c), vptr=K.vtable_at(c), loose=c in loose,
                       members=ms, slots=sl, methods=fs, users=len(users[c]), kids=sorted(k for k, b in K.base.items() if b == c))
-    d = dict(classes=out, names=names, base=K.base)
+    d = dict(classes=out, names=names, base=K.base, globs=dict(K.globs))
     for _ in range(3):                                     # an embedded object can reach beyond the last access
         for k, c in out.items():
             ms = [(m[0] + width(m[1], d), m[1]) for m in flat(c, d)]
@@ -469,7 +501,7 @@ NAMES = {('float', 4): 'float', ('s8', 1): 's8', ('u8', 1): 'u8', ('s16', 2): 's
 def member_type(m):
     """(type, array stride or 0, proven) of a member."""
     off, kinds, st, fs, ptr, emb = m
-    if ptr:
+    if ptr and not (emb and '<' in emb[0]):
         return ptr[0] + '*', 0 if st < 4 else st, ptr[1] and len(fs) > 1
     if emb:
         return emb[0], emb[1], emb[2]
@@ -625,9 +657,10 @@ def cpp(t):
     return t
 
 
-def fields(name, d, names=None, types=None):
+def fields(name, d, names=None, types=None, nested=False):
     """The data members as lines for a header, without the members of the base: [text], [(offset, field name, type)].
-    names: {offset: a better name than field_0x..}, types: {offset: (type, bytes)} where they are known better."""
+    names: {offset: a better name than field_0x..}, types: {offset: (type, bytes)} where they are known better.
+    nested: for tools/headers.py: the list is (offset, field name, type, count or 0, note), types inside other classes with their names."""
     c = d['classes'][name]
     base = chain(name, d)[1:2]
     pos = d['classes'][base[0]]['size'][0] if base and d['classes'][base[0]].get('size') else 0
@@ -643,9 +676,10 @@ def fields(name, d, names=None, types=None):
         tail, end = end, c['vptr']
 
     def line(t, n, off, count='', note=''):
-        n = (names or {}).get(off, n) if not n.endswith(' pad') else n[:-4]
+        pad = n.endswith(' pad')
+        n = (names or {}).get(off, n) if not pad else n[:-4]
         out.append('    %-32s /* 0x%02X%s */' % ('%s %s%s;' % (t, n, count), off, note))
-        used.append((off, n, t))
+        used.append((off, n, t) if not nested else (off, n + (' pad' if pad else ''), t, int(re.match(r'\[(\w+)\]', count)[1], 0) if count else 0, note))
     for i, (off, t, st, ok, fs, r, w) in enumerate(ms):
         if off < pos:
             continue
@@ -655,11 +689,15 @@ def fields(name, d, names=None, types=None):
         nxt = next((m[0] for m in ms[i + 1:] if m[0] >= off + wd), min(end, off + wd))
         n = (nxt - off) // st if st >= wd else 1
         nm, note = 'field_0x%02x' % off, '' if ok else ' ?'
+        if st > wd and n > 1 and nested:
+            line('u8', nm, off, '[0x%x]' % (n * st), ' ?: %d of 0x%x bytes, %s first in each' % (n, st, cpp(t)))
+            pos = off + n * st
+            continue
         if st > wd and n > 1:
             line('u8', nm, off, '[%d][0x%x]' % (n, st), ' ?: %s first in each' % cpp(t))
             pos = off + n * st
             continue
-        if '::' in t:                                      # a type inside another class: see its header
+        if '::' in t and not nested:                                      # a type inside another class: see its header
             t, count = ('void*', '') if t[-1] == '*' else ('u8', '[0x%x]' % wd)
             line(t, nm, off, count, note)
             pos = off + wd

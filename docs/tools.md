@@ -48,6 +48,8 @@ or at the top of its file. FUNC is a mangled or demangled name, an address of th
 
 ## First versions from the assembly
 
-`newunit.py` makes a source file with one `INCLUDE_ASM` line per function, `headers.py` makes headers from the symbol table.
+`newunit.py` makes a source file with one `INCLUDE_ASM` line per function, `headers.py` makes the first version of a header from the symbol table and the
+code (`inlines.py` writes the bodies of small inline functions); `check_headers.py` compares all headers with the game: sizes, places of the
+members, virtual tables, inline functions and their order.
 
 `cap.py` keeps the output of these tools short: what is left out is in `build/last/<tool>.txt`.
