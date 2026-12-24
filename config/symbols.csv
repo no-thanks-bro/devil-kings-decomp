@@ -1,1 +1,5 @@
 image,addr,name
+main,0x11FC08,sendKeyOn
+main,0x11FD98,checkParam
+main,0x11FE18,sendCommand
+main,0x120288,requestKeyOn

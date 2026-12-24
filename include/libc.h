@@ -1,0 +1,19 @@
+/* Functions of the C library that the game calls. */
+#ifndef LIBC_H
+#define LIBC_H
+
+#include "types.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void* memset(void* p, int value, u32 size);
+void* memcpy(void* to, const void* from, u32 size);
+int strncmp(const char* a, const char* b, u32 size);
+
+void __assert(const char* file, int line, const char* expression);
+#ifdef __cplusplus
+}
+#endif
+
+#endif
