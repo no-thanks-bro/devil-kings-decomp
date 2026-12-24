@@ -41,6 +41,7 @@ for `grep` when something does not match: never read it through.
 7. **Names at once**: a member, constant, flag or state gets a meaningful name when you read its use
    (constants as `enum` in the header of the class that owns them). One declaration per type and global,
    in the header of its owner. No pointer arithmetic with offsets.
+   Style: 4 spaces, an opening brace on the same line except at a function (as in `src/cString.cpp`).
 8. Marks: `/* FAKE: why */` for a form nobody would write (first look for the missing helper, class or
    type; a `goto` is such a form). `/* GUESS: ... */` for what the game does not prove.
 

@@ -1,7 +1,8 @@
 # State
 
-**Where we are: 8.9% (24 December 2026).** All rooms are written or in work (`process/queue.md`, phase 1); phase 2, the shared classes of main, has begun with the base headers landed.
-Lanes: 1 = F11 (`mc`), 2 = F6 (rest of the headers), 3, 6, 7 = rooms, 4 = B16, 5 = B5, 8 = B1, 9 = B8, 10 = B11, 11 = B4. Next: the open B parts in order.
+**Where we are: 17.5% (24 December 2026, noon): 1,648 of 5,540 functions.** All 19 rooms, the sound library, memory, files, 2D classes, movement, the scenery's
+and the enemies' base are written. Phase 2 of `process/queue.md` (shared classes of main) is in work in lanes 1 to 11, the table there says which part; phase 3 is planned there.
+Lane 3 mends tools (memory limit of the containers); lane 2 finishes headers and data (`INCLUDE_DATA`).
 
 ## What is known (measured during the set-up, 24 December 2026)
 
@@ -35,4 +36,4 @@ Lanes: 1 = F11 (`mc`), 2 = F6 (rest of the headers), 3, 6, 7 = rooms, 4 = B16, 5
 
 ## Progress log (one line per checkpoint)
 
-- 2026-12-24: set up.
+- 2026-12-24: set up; foundation; 17.5%, 17 forced places, 91 guesses. Docker's memory ran full with 10 lanes (class index built per lane): mended.

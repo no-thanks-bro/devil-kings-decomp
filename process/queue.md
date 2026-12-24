@@ -31,18 +31,7 @@ Then `process/playbook.md` §3 and §4.
 
 | part | state | what | agent |
 | --- | --- | --- | --- |
-| R1 | done | r00c, r00f (10.1 KB) | worker |
-| R2 | done | r003, r005 (9.9 KB) | wall |
-| R3 | done | r00a, r009 (10.7 KB) | worker |
-| R4 | done | r006, r011 (9.8 KB) | wall |
-| R5 | done | r000, r001 | worker |
-| R6 | done | r002, r004 | worker |
-| R7 | done | r007, r00b | worker |
-| R8 | done | r008 | worker |
-| R9 | done | r00e, r010 | worker |
 | R10 | lane 6 | cPadWarning (5 functions wait in `process/parked/cPadWarning/all.cpp`, two not written), cBootPadCheck (`process/leads/cBootPadCheck.md`), cLogo | worker |
-
-R1 to R4 are the test of `process/playbook.md` §4: equal parts, two agents of each kind.
 
 ### Rooms: how
 Read `process/leads/rooms.md`; `src/modules/r012.cpp` is the pattern, `src/RoomBase.cpp` the base. A room is complete with its data as soon as every inline function of its headers is
@@ -56,20 +45,16 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B1 | lane 8 | cRoot, cParts, cObj, cObjLoad (17,100) |
 | B2 | open | cOriginParts (18,800) |
 | B3 | open | cPartsMangager, cInstanceParts, cYarare, cCloth (19,900) |
-| B4 | lane 11 | cMotion2, cSequence, quaternion (15,400) |
-| B5 | done | cIdBase, all cIdPoly..., (11,900) |
-| B6 | lane 5 | cIdObject, cIdDrawManager (18,700) |
-| B7 | open | cIdStrManager, cMsgManager (23,000) |
+| B7 | lane 5 | cIdStrManager, cMsgManager (23,000) |
 | B8 | lane 9 | cEnemy, cEnemyHuman, em_sub (18,100) |
-| B9 | open | cPlWep, cPlMain (29,300) |
+| B9 | lane 11 | cPlWep, cPlMain (29,300) |
 | B10 | open | cPlCtrl, cPlSeq, cPlSub (16,900) |
-| B11 | lane 10 | cScrSet, cScrSetMdl, objScroll, objEvent (21,300) |
+| B11 | lane 10 | the 12 open functions of cScrSet (13,076 bytes; 11 drafts in `process/parked/cScrSet/`, mostly tried once; `scrSetModel_DataOld` not drafted) |
 | B12 | lane 4 | scroll, AtariCtrl (22,800) |
 | B13 | lane 1 | cGame, cRoom, main, main_sub, cScenario (26,500) |
 | B14 | open | cEvent (20,600) |
 | B15 | open | cSoundManager, cSndSE, cVoice, cSetEff, cSetGene, cWorldLight, cLight (15,400) |
-| B16 | done | sub_mori, sub_id, sub_debug, fade (16,800) |
-| B17 | lane 7: first half | cEmGroupInfo (31,700; two parts) |
+| B17 | lane 7: the rest of the first half (`move_act_wait` to `move_act`, 9,000 bytes; parked: `setNaviMapEffect`, `move_wait`); open: second half (behind `move_act`) | cEmGroupInfo (31,700), `process/leads/cEmGroupInfo.md` |
 | B18 | open | cCamera (30,300; two parts) |
 | B19 | open | cPl (41,600; two parts), after B9 |
 | B20 | open | cEmBase (65,700; three parts), after B8 |
@@ -77,11 +62,30 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 
 | B22 | open | left of the system files: `otw` and `DrawOt`, `MappingT32` (parked), `Trans`, `DebTrans`, `TransId`, `move`; after B13. `process/leads/small_system.md` |
 
-`try.py` (part B16): `--all` said "23 of 23 functions match" although one function with a name it did not know was not compared and did not match (seen with `pad`; the build
-caught it). Such a function counts as a miss and is named; a check in the self-test; `progress.py` and `store.py` looked through for the same gap.
-
 What a part leaves behind: the header of each of its classes complete, with real names; its near-copies in other files (`tools/sisters.py`); three lines at most in `process/leads/<unit>.md`.
-After them: effects (cEff...), cockpit, enemies (cEmNN), players (cPlNN, cPlWepNNNN), menus and results, drawing (sub_draw, sub_vram, libgs), the rest.
+## Phase 3: everything that builds on the shared classes (open; begin when phase 2 has no open part, or a lane would stand still)
+
+| part | units (bytes) |
+| --- | --- |
+| C1 | cEffSys (31,200; two parts) |
+| C2 | cEffSrp (27,900; two parts) |
+| C3 | cEffEsp (17,500) |
+| C4 | cEffPar, cEffCom, cEffEmi, cEffLine (17,600) |
+| C5 | cEffEfm, cFilter (22,400) |
+| C6 | cCockpit, cCockpitParts, CockpitParts_Message (17,200) |
+| C7 | CockpitParts_Counter (31,100; two parts) |
+| C8 | CockpitParts_Event (18,900) |
+| C9 | CockpitParts_Info (17,800) |
+| C10 | CockpitParts_Map, CockpitParts_Pause (25,400) |
+| D1 | cEmWep, all cEmWepNNN, cEm25, cEm02 (16,300), after B20 |
+| D2 | cEm06, cEm18 (19,900) · D3: cEm08, cEm20 (20,600) · D4: cEm17, cEm16 (18,600) · D5: cEm24 (15,400) · D6: cEm35, cEm26 (22,500) |
+| D7 | cTobiBase, cTobiCtrl (36,400; two parts) |
+| P1 | the pilot F7 (cPl00, cEPl00), then one player with his weapons and his cEPl module per part, sisters one after the other: 16 17 19 20; 09 15; 05; 10 18 13; the others |
+| M1 | cMissionAccomplishment, then cRoomResult (sisters; 57,000; four parts) |
+| M2 | cStageSelect (38,700) · M3: cWeaponSelect (35,800) · M4: cMemoryCard (26,600) · M5: cPlayerSelect (24,300) · M6: cGallery (25,200) · M7: cOption, cTitle (19,100) |
+| G1 | sub, sub_draw, sub_floor (20,600) · G2: sub_vram (16,100) · G3: dbLog, dbTest, cDebug, cDLLManager, cCaptureManager, cComboRewardCtrl, cComboRewardItemBox, Damage, cBlockRoot, _model |
+
+At the very end: the forced places (`FAKE`) and the parked functions once more, `INCLUDE_DATA` out everywhere, one brace style over all files.
 
 ## Later phases
 
