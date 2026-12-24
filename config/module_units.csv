@@ -1,81 +1,138 @@
 unit,name_from,start_from,bytes,like,modules
-ID,guess,range,0,,ID
-cEPl00,guess,range,0,,cEPl00
-cEPl01,guess,range,0,,cEPl01
-cEPl02,guess,range,0,,cEPl02
-cEPl03,guess,range,0,,cEPl03
-cEPl04,guess,range,0,,cEPl04
-cEPl05,guess,range,0,,cEPl05
-cEPl06,guess,range,0,,cEPl06
-cEPl07,guess,range,0,,cEPl07
-cEPl08,guess,range,0,,cEPl08
-cEPl09,guess,range,0,,cEPl09
-cEPl10,guess,range,0,,cEPl10
-cEPl11,guess,range,0,,cEPl11
-cEPl12,guess,range,0,,cEPl12
-cEPl13,guess,range,0,,cEPl13
-cEPl14,guess,range,0,,cEPl14
-cEPl15,guess,range,0,,cEPl15
-cEPl16,guess,range,0,,cEPl16
-cEPl17,guess,range,0,,cEPl17
-cEPl18,guess,range,0,,cEPl18
-cEPl19,guess,range,0,,cEPl19
-cEPl20,guess,range,0,,cEPl20
-cPl00,guess,range,0,,cPl00
-cPl01,guess,range,0,,cPl01
-cPl02,guess,range,0,,cPl02
-cPl03,guess,range,0,,cPl03
-cPl04,guess,range,0,,cPl04
-cPl05,guess,range,0,,cPl05
-cPl06,guess,range,0,,cPl06
-cPl07,guess,range,0,,cPl07
-cPl08,guess,range,0,,cPl08
-cPl09,guess,range,0,,cPl09
-cPl10,guess,range,0,,cPl10
-cPl11,guess,range,0,,cPl11
-cPl12,guess,range,0,,cPl12
-cPl13,guess,range,0,,cPl13
-cPl14,guess,range,0,,cPl14
-cPl15,guess,range,0,,cPl15
-cPl16,guess,range,0,,cPl16
-cPl17,guess,range,0,,cPl17
-cPl18,guess,range,0,,cPl18
-cPl19,guess,range,0,,cPl19
-cPl20,guess,range,0,,cPl20
-dbBGMTest,guess,range,0,,dbBGMTest
-dbBlockRoot,guess,range,0,,dbBlockRoot
-dbEff,guess,range,0,,dbEff
-dbEvCam,guess,range,0,,dbEvCam
-dbEvent,guess,range,0,,dbEvent
-dbFilter,guess,range,0,,dbFilter
-dbID,guess,range,0,,dbID
-dbID2,guess,range,0,,dbID2
-dbLight,guess,range,0,,dbLight
-dbModel,guess,range,0,,dbModel
-dbMovieTest,guess,range,0,,dbMovieTest
-dbPlLight,guess,range,0,,dbPlLight
-dbRoot,guess,range,0,,dbRoot
-dbSETest,guess,range,0,,dbSETest
-dbScrSet,guess,range,0,,dbScrSet
-dbSetEff,guess,range,0,,dbSetEff
-dbSetGene,guess,range,0,,dbSetGene
-dbVibTool,guess,range,0,,dbVibTool
-r000,guess,range,0,,r000
-r001,guess,range,0,,r001
-r002,guess,range,0,,r002
-r003,guess,range,0,,r003
-r004,guess,range,0,,r004
-r005,guess,range,0,,r005
-r006,guess,range,0,,r006
-r007,guess,range,0,,r007
-r008,guess,range,0,,r008
-r009,guess,range,0,,r009
-r00a,guess,range,0,,r00a
-r00b,guess,range,0,,r00b
-r00c,guess,range,0,,r00c
-r00d,guess,range,0,,r00d
-r00e,guess,range,0,,r00e
-r00f,guess,range,0,,r00f
-r010,guess,range,0,,r010
-r011,guess,range,0,,r011
-r012,guess,range,0,,r012
+cBootPadCheck,class,block,3080,,ID
+cEPl00,class,block,1156,cEPl14 66%,cEPl00
+cEPl01,class,block,980,cEPl02 77%,cEPl01
+cEPl02,class,block,800,cEPl06 100%,cEPl02
+cEPl03,class,block,1072,cEPl01 70%,cEPl03
+cEPl04,class,block,880,cEPl02 86%,cEPl04
+cEPl05,class,block,1036,cEPl02 77%,cEPl05
+cEPl06,class,block,800,cEPl02 100%,cEPl06
+cEPl07,class,block,800,cEPl02 100%,cEPl07
+cEPl08,class,block,892,cEPl02 85%,cEPl08
+cEPl09,class,block,800,cEPl02 100%,cEPl09
+cEPl10,class,block,980,cEPl01 77%,cEPl10
+cEPl11,class,block,800,cEPl02 100%,cEPl11
+cEPl12,class,block,800,cEPl02 100%,cEPl12
+cEPl13,class,block,1372,cEPl00 55%,cEPl13
+cEPl14,class,block,1264,cEPl00 66%,cEPl14
+cEPl15,class,block,800,cEPl02 100%,cEPl15
+cEPl16,class,block,800,cEPl02 100%,cEPl16
+cEPl17,class,block,800,cEPl02 100%,cEPl17
+cEPl18,class,block,800,cEPl02 100%,cEPl18
+cEPl19,class,block,800,cEPl02 100%,cEPl19
+cEPl20,class,block,800,cEPl02 100%,cEPl20
+cGallery,class,block,25652,,ID
+cLogo,class,block,2120,,ID
+cMemoryCard,class,block,27980,,ID
+cMemoryCard_data,guess,none,0,,ID
+cMissionAccomplishment,class,block,26884,,ID
+cMissionAccomplishment_data,guess,none,0,,ID
+cOption,class,block,11392,,ID
+cPl00,class,block,9132,,cEPl00 cPl00
+cPl01,class,block,21788,,cEPl01 cPl01
+cPl02,class,block,18644,,cEPl02 cPl02
+cPl03,class,block,17884,,cEPl03 cPl03
+cPl04,class,block,20164,,cEPl04 cPl04
+cPl05,class,block,13376,,cEPl05 cPl05
+cPl06,class,block,14320,,cEPl06 cPl06
+cPl07,class,block,21720,,cEPl07 cPl07
+cPl08,class,block,19204,,cEPl08 cPl08
+cPl09,class,block,22452,,cEPl09 cPl09
+cPl10,class,block,12612,,cEPl10 cPl10
+cPl11,class,block,17696,,cEPl11 cPl11
+cPl12,class,block,11812,,cEPl12 cPl12
+cPl13,class,block,16144,,cEPl13 cPl13
+cPl14,class,block,14048,,cEPl14 cPl14
+cPl15,class,block,21416,,cEPl15 cPl15
+cPl16,class,block,5384,cPl18 42%,cEPl16 cPl16
+cPl17,class,block,4716,cPl20 47%,cEPl17 cPl17
+cPl18,class,block,5356,cPl19 47%,cEPl18 cPl18
+cPl19,class,block,5348,cPl18 47%,cEPl19 cPl19
+cPl20,class,block,5320,cPl17 47%,cEPl20 cPl20
+cPlayerSelect,class,block,24936,,ID
+cPlayerSelect_data,guess,none,0,,ID
+cPlWep0000,class,block,3376,,cEPl00 cPl00
+cPlWep0100,class,block,3324,,cEPl01 cPl01
+cPlWep0105,class,block,728,cPlWep0601 30%,cEPl01 cPl01
+cPlWep0200,class,block,3120,,cEPl02 cPl02
+cPlWep0300,class,block,1392,,cEPl03 cPl03
+cPlWep0301,class,block,724,cPlWep0601 29%,cEPl03 cPl03
+cPlWep0307,class,block,920,cPlWep0601 23%,cPl03
+cPlWep0310,class,block,1116,,cEPl03 cPl03
+cPlWep0311,class,block,1096,cPlWep0601 20%,cEPl03 cPl03
+cPlWep0312,class,block,1804,,cEPl03 cPl03
+cPlWep0400,class,block,4320,,cEPl04 cPl04
+cPlWep0405,class,block,1860,,cEPl04 cPl04
+cPlWep0406,class,block,1028,cPlWep0601 22%,cPl04
+cPlWep0500,class,block,1592,,cEPl05 cPl05
+cPlWep0600,class,block,3152,cPlWep1400 36%,cEPl06 cPl06
+cPlWep0601,class,block,352,cPlWep0602 100%,cEPl06 cPl06
+cPlWep0602,class,block,352,cPlWep0601 100%,cEPl06 cPl06
+cPlWep0607,class,block,584,cPlWep0601 39%,cPl06
+cPlWep0700,class,block,1200,cPlWep1200 33%,cEPl07 cPl07
+cPlWep0800,class,block,3788,,cEPl08 cPl08
+cPlWep0806,class,block,596,cPlWep0601 37%,cEPl08 cPl08
+cPlWep0900,class,block,1104,cPlWep0105 20%,cEPl09 cPl09
+cPlWep0905,class,block,7476,,cEPl09 cPl09
+cPlWep0907,class,block,1560,cPlWep1507 33%,cEPl09 cPl09
+cPlWep1000,class,block,1380,,cEPl10 cPl10
+cPlWep1005,class,block,1596,,cEPl10 cPl10
+cPlWep1100,class,block,1712,,cEPl11 cPl11
+cPlWep1107,class,block,1240,cPlWep0105 25%,cPl11
+cPlWep1200,class,block,1288,cPlWep0700 33%,cEPl12 cPl12
+cPlWep1300,class,block,5484,,cEPl13 cPl13
+cPlWep1400,class,block,2484,cPlWep0600 36%,cEPl14 cPl14
+cPlWep1401,class,block,384,cPlWep1402 100%,cEPl14 cPl14
+cPlWep1402,class,block,384,cPlWep1401 100%,cEPl14 cPl14
+cPlWep1500,class,block,2376,,cEPl15 cPl15
+cPlWep1505,class,block,4144,,cEPl15 cPl15
+cPlWep1507,class,block,1528,cPlWep0907 33%,cEPl15 cPl15
+cPlWep1600,class,block,1328,cPlWep0105 24%,cEPl16 cEPl17 cEPl18 cEPl19 cEPl20 cPl16 cPl17 cPl18 cPl19 cPl20
+cRoomResult,class,block,36144,,ID
+cRoomResult_data,guess,none,0,,ID
+cStageSelect,class,block,40360,,ID
+cStageSelect_data,guess,none,0,,ID
+cTitle,class,block,8548,,ID
+cTitle_sub,guess,none,0,,ID
+cWeaponSelect,class,block,37040,,ID
+cWeaponSelect_data,guess,none,0,,ID
+dbBGMTest,module,none,0,,dbBGMTest
+dbBlockRoot,module,none,604,dbEvCam 100%,dbBlockRoot
+dbEff,module,none,264,dbModel 100%,dbEff
+dbEff_a,guess,none,0,,dbEff
+dbEvCam,module,none,604,dbBlockRoot 100%,dbEvCam
+dbEvent,module,none,604,dbBlockRoot 100%,dbEvent
+dbFilter,module,none,528,dbLight 100%,dbFilter
+dbID,module,none,604,dbBlockRoot 100%,dbID
+dbID2,module,none,604,dbBlockRoot 100%,dbID2
+dbLight,module,none,528,dbFilter 100%,dbLight
+dbModel,module,none,264,dbEff 100%,dbModel
+dbMovieTest,module,none,264,dbEff 100%,dbMovieTest
+dbPlLight,module,none,0,,dbPlLight
+dbRoot,module,none,528,dbFilter 100%,dbRoot
+dbScrSet,module,none,604,dbBlockRoot 100%,dbScrSet
+dbSetEff,module,none,604,dbBlockRoot 100%,dbSetEff
+dbSETest,module,none,0,,dbSETest
+dbSetGene,module,none,604,dbBlockRoot 100%,dbSetGene
+dbVibTool,module,names,68,,dbVibTool
+MovePolygon,guess,names,524,,ID
+newDelete,path,block,368,,ID cEPl00 cEPl01 cEPl02 cEPl03 cEPl04 cEPl05 cEPl06 cEPl07 cEPl08 cEPl09 cEPl10 cEPl11 cEPl12 cEPl13 cEPl14 cEPl15 cEPl16 cEPl17 cEPl18 cEPl19 cEPl20 cPl00 cPl01 cPl02 cPl03 cPl04 cPl05 cPl06 cPl07 cPl08 cPl09 cPl10 cPl11 cPl12 cPl13 cPl14 cPl15 cPl16 cPl17 cPl18 cPl19 cPl20 dbBGMTest dbBlockRoot dbEff dbEvCam dbEvent dbFilter dbID dbID2 dbLight dbModel dbMovieTest dbPlLight dbRoot dbSETest dbScrSet dbSetEff dbSetGene dbVibTool r000 r001 r002 r003 r004 r005 r006 r007 r008 r009 r00a r00b r00c r00d r00e r00f r010 r011 r012
+r000,module,block,10724,r009 24%,r000
+r001,module,block,8740,,r001
+r002,module,block,10212,r006 24%,r002
+r003,module,block,7588,r011 31%,r003
+r004,module,block,11344,r00e 20%,r004
+r005,module,block,6584,r012 26%,r005
+r006,module,block,8764,r009 32%,r006
+r007,module,block,10360,,r007
+r008,module,block,15020,,r008
+r009,module,block,8740,r006 32%,r009
+r00a,module,block,7212,r012 28%,r00a
+r00b,module,block,11224,r000 21%,r00b
+r00c,module,block,7156,r00f 21%,r00c
+r00d,module,block,11532,r011 24%,r00d
+r00e,module,block,10876,r011 23%,r00e
+r00f,module,block,7288,r012 31%,r00f
+r010,module,block,7632,,r010
+r011,module,block,6556,r003 31%,r011
+r012,module,block,5516,r00f 31%,r012
