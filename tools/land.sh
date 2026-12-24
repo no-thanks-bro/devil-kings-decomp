@@ -35,10 +35,10 @@ trap 'rm -f "$LAND_COPY"' EXIT
 cd "$LAND_ROOT" || exit 1
 ROOT="$(pwd -P)"; MAIN="$(cd "$(git rev-parse --git-common-dir)/.." && pwd -P)"
 unset LAND_ROOT; export -n LAND_COPY
-LOCK="$MAIN/.git/land.lock"; HELD=0; MINE=""; TMP=""
+LOCK="$MAIN/.git/land.lock"; HELD=0; MINE=""; WORKDIR=""
 PROTECTED='^(CLAUDE\.md|\.claude/|config/(checksums\.sha1|not_rebuilt\.txt)|tools/(verify|land|lane|push|check_personal)\.sh|tools/(check_rules|check_files|objcmp|progress|selftest|tree)\.py|docker/)'
 release() { [ $HELD = 1 ] && rm -rf "$LOCK"; HELD=0; }
-finish() { release; [ -z "$MINE" ] || rm -rf "$MINE"; [ -z "$TMP" ] || rm -rf "$TMP"; rm -f "$LAND_COPY"; }
+finish() { release; [ -z "$MINE" ] || rm -rf "$MINE"; [ -z "$WORKDIR" ] || rm -rf "$WORKDIR"; rm -f "$LAND_COPY"; }
 trap finish EXIT
 no() { echo "RESULT: NOT LANDED - $*"; exit 1; }
 dead() {   # dead LOCK MINUTES: its owner is gone, or it does not name one and is older than that
@@ -141,15 +141,15 @@ display() {
     local f mode id; LAND="$1"
     prog="$(echo "$out" | grep '^progress:' | tail -1)"; apart="$(echo "$out" | grep '^apart:' | tail -1)"
     case "$prog" in *functions*) ;; *) return 0 ;; esac
-    TMP="$(mktemp -d)"
+    WORKDIR="$(mktemp -d)"
     tools/dk.sh sh -c 'cd build/land && python3 tools/progress_svg.py "$1" "$2" >&2 && tar cf - README.md docs/progress-dark.svg docs/progress-light.svg' \
-        - "$prog" "$apart" 2>/dev/null | tar xf - -C "$TMP" || return 1
+        - "$prog" "$apart" 2>/dev/null | tar xmf - -C "$WORKDIR" || return 1
     rm -f "$INDEX"; GIT_INDEX_FILE="$INDEX" git read-tree "$1" || return 1
     for f in README.md docs/progress-dark.svg docs/progress-light.svg; do
-        [ -s "$TMP/$f" ] && id="$(git hash-object -w --no-filters "$TMP/$f")" || return 1
+        [ -s "$WORKDIR/$f" ] && id="$(git hash-object -w --no-filters "$WORKDIR/$f")" || return 1
         GIT_INDEX_FILE="$INDEX" git update-index --add --cacheinfo "100644,$id,$f" || return 1
     done
-    rm -rf "$TMP"; TMP=""
+    rm -rf "$WORKDIR"; WORKDIR=""
     LAND="$(commit "$(GIT_INDEX_FILE="$INDEX" git write-tree)" -p "$1^" "${ARGS[@]}")" && [ -n "$LAND" ]
 }
 

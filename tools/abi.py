@@ -458,7 +458,8 @@ def main(a):
     for x in a:
         f = im.find(x)
         if not f:
-            sys.exit('abi.py: no function ' + x)
+            import nearest
+            sys.exit('abi.py: no function ' + x + nearest.hint(x))
         img = im.load(f.image)
         print('%s %s\n  by name: %s\n  by code: %s\n  returns: %s' % (f.ref, f.demangled, given(f), takes(img, f), returns(img, f)))
 

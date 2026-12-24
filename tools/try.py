@@ -26,6 +26,8 @@ image:address, or OURS@image:address for a function that has another name in the
 The object is the one that the build links. A function still included as assembly is only a mark in it
 (tools/deadstrip.py puts the game's code there) and is left out here, so it can never count as a match.
 
+A function, member or constant that does not exist: the three nearest real names are printed (tools/nearest.py).
+
 `unnamed: x = main:0x...` under a MATCH: the original has no name for that address and neither do
 our tables; the name was accepted. Put it into config/symbols.csv, the link needs it.
 
@@ -47,6 +49,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import cc  # noqa: E402
 import deadstrip  # noqa: E402
+import nearest  # noqa: E402
 import objcmp  # noqa: E402
 import store  # noqa: E402
 
@@ -245,7 +248,7 @@ def pick(obj, org, spec, at={}):
             raise LookupError("%s: %d functions are called that: %s" % (
                 rest, len(same) + 1, " ".join([f.name] + [g.name for g in same[:5]])))
     if not f:
-        raise LookupError("%s: no such function in %s" % (rest, org.name))
+        raise LookupError("%s: no such function in %s%s" % (rest, org.name, nearest.hint(rest, org.name)))
     if ours:
         cand = [ours]
     else:
@@ -254,8 +257,10 @@ def pick(obj, org, spec, at={}):
         if n in obj.funcs:
             return n, f
     have = sorted(obj.funcs)
+    near = nearest.function(cand[0], among=set(have)) if len(have) > 6 else []
     raise LookupError("%s is not in the object (it has: %s%s)" % (
-        cand[0], " ".join(have[:6]) or "no function", " ..." if len(have) > 6 else ""))
+        cand[0], " ".join([g[0] for g in near] or have[:6]) or "no function",
+        " and %d others" % (len(have) - (len(near) or 6)) if len(have) > 6 else ""))
 
 
 def originals(obj, org, src):
@@ -516,6 +521,8 @@ def run_variants(a, image):
             print("... %d more (--top N)" % (len(good) - a.top))
         for n, e in out["errors"].items():
             print("%-16s ERROR %s" % (n, " / ".join(l for l in e.strip().split("\n")[:3])))
+        for x in nearest.explain("\n".join(out["errors"].values())):
+            print("  " + x)
         if good:
             print("best: %s" % good[0][0])
             report(good[0][1], image, note, stalled, a.mode)
@@ -558,6 +565,8 @@ def main():
         except cc.CompileError as e:
             lines = str(e).split("\n")
             print("COMPILE ERROR %s: %s" % (a.src, "\n".join(lines[:25] + (["..."] if len(lines) > 25 else []))))
+            for x in nearest.explain(str(e)):
+                print("  " + x)
             return 2
         if len(images) > 1 and not a.json:
             print("== %s" % im)

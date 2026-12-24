@@ -205,7 +205,8 @@ def main(a):
             print('%s:%d-%d  %s  %s%s%s' % (x.path, x.first, x.last, x.kind, x.scope + '::' if x.scope else '', x.name,
                                             '(%s)' % ', '.join(x.params) if x.params is not None else ''))
         if not hit:
-            print(n + ': not found')
+            import nearest
+            print(n + ': not in the source' + nearest.hint(n))
 
 
 if __name__ == '__main__':

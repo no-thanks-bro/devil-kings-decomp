@@ -252,7 +252,8 @@ def main(a):
         return
     f = im.find(a[0])
     if not f:
-        sys.exit('no function ' + a[0])
+        import nearest
+        sys.exit('no function ' + a[0] + nearest.hint(a[0]))
     ref = first_copy(f)
     i = pos.get(ref)
     if i is None:

@@ -38,6 +38,7 @@ import demangle as dm  # noqa: E402
 import funcasm  # noqa: E402
 import image as im  # noqa: E402
 import inventory  # noqa: E402
+import nearest  # noqa: E402
 import refs  # noqa: E402
 import similar  # noqa: E402
 
@@ -416,7 +417,7 @@ def asm_part(img, f):
 def card(x, parts, room, fresh=False):
     f = im.find(x)
     if not f:
-        sys.exit('card.py: no function ' + x)
+        sys.exit('card.py: no function ' + x + nearest.hint(x))
     img, tab, d = im.load(f.image), table(), similar.index()
     d['copies'] = refs.index()['copies']
     ref = similar.first_copy(f)

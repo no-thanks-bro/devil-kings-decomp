@@ -132,7 +132,8 @@ def users(x):
             print('%s: not in main; imported by' % x)
             return print_users([(n, a, READ.get(im.load(n).word(a) >> 26, 'pointer'), 0) for n, a in d['missing'][x]], d['copies'])
         if not f and not s:
-            sys.exit('refs.py: nothing called ' + x)
+            import nearest
+            sys.exit('refs.py: nothing called ' + x + nearest.hint(x))
         addr = f.addr if f else s.addr
     end, named = addr + 1, img.sym_at(addr)
     if named and not img.func(addr):                      # a data object: up to the next symbol
@@ -155,7 +156,8 @@ def users(x):
 def uses(x):
     f = im.find(x)
     if not f:
-        sys.exit('refs.py: no function ' + x)
+        import nearest
+        sys.exit('refs.py: no function ' + x + nearest.hint(x))
     img = im.load(f.image)
     print('%s %s, %d bytes' % (f.ref, f.demangled, f.size))
     seen = collections.OrderedDict()

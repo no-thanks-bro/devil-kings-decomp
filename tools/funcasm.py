@@ -206,7 +206,8 @@ def main(a):
     x = next(y for y in a if not y.startswith('--'))
     f = im.find(x)
     if not f:
-        sys.exit('funcasm.py: no function ' + x)
+        import nearest
+        sys.exit('funcasm.py: no function ' + x + nearest.hint(x))
     img = im.load(f.image)
     if '--draft' in a:
         text, bad = draft_end(img, f, draft_start(img, f, extra=extra))
