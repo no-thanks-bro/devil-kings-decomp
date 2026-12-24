@@ -1,3 +1,4 @@
+#include "cObj.h"
 #include "RoomBase.h"
 #include "cCamera.h"
 #include "cEffSys.h"
@@ -16,12 +17,8 @@
 #include "em_sub.h"
 #include "global.h"
 #include "hdd.h"
-#include "include_asm.h"
 #include "main.h"
 #include "pad.h"
-
-/* 0x240 bytes of .data are not written yet. */
-INCLUDE_DATA
 
 #define SOURCE_FILE "D:/muhon/prog/RoomBase.cpp"
 
@@ -69,6 +66,36 @@ VEC yuki_win_pos_tbl[48] = {
     { 1000.0f, 135.0f, 1100.0f, 1.0f },
     { 1300.0f, 0.0f, 1097.0f, 1.0f },
     { 2516.0f, 375.0f, 1425.0f, 1.0f },
+};
+
+/* The pictures of the mission panel that a room uses. */
+struct PANEL_WORK
+{
+    int num;   /* GUESS: nothing in the game reads the table */
+    int no[2];
+};
+
+/* One entry for each room. */
+PANEL_WORK Paneru_work[48] = {
+    { 1, { 0, 0 } },
+    { 0, { 0, 0 } },
+    { 1, { 1, 0 } },
+    { 0, { 0, 0 } },
+    { 1, { 2, 0 } },
+    { 1, { 3, 0 } },
+    { 1, { 4, 0 } },
+    { 0, { 0, 0 } },
+    { 0, { 0, 0 } },
+    { 1, { 5, 0 } },
+    { 0, { 0, 0 } },
+    { 2, { 6, 7 } },
+    { 0, { 0, 0 } },
+    { 1, { 8, 0 } },
+    { 0, { 0, 0 } },
+    { 1, { 9, 0 } },
+    { 1, { 10, 0 } },
+    { 0, { 0, 0 } },
+    { 1, { 11, 0 } },
 };
 
 int cREvt::Event_Load()

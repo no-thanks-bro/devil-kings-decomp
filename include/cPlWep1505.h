@@ -1,0 +1,40 @@
+#ifndef CPLWEP1505_H
+#define CPLWEP1505_H
+
+#include "types.h"
+#include "cPlWep.h"
+#include "vec.h"
+
+class ATK_CK_WORK;
+
+class cPlWep1505 : public cPlWep
+{
+public:
+    cPlWep1505();
+    virtual ~cPlWep1505();
+    virtual void Initialize();
+    virtual void Release();
+    virtual void r0_init();
+    virtual void r0_move();
+    void r1_sp();
+    void sp_eff_set();
+    void r1_typhoon();
+    virtual void attackPosScale(u32, VEC &, ATK_CK_WORK &);
+    void set_sp_kage_pos(s16, f32);
+    int typhoon_end_ck();
+    void set_typhoon_pos(f32, f32);
+    void setRno12(u8 a, u8)
+    {
+        field_0x555 = a;
+        field_0x556 = 0;
+    }
+
+    u8 field_0xb80;      /* 0xB80 */
+    u8 field_0xb81[0x1]; /* 0xB81 */
+    s16 field_0xb82;     /* 0xB82 ? */
+    f32 field_0xb84;     /* 0xB84 ? */
+    u8 field_0xb88[0x8]; /* 0xB88 */
+    /* size 0xB90 */
+};
+
+#endif

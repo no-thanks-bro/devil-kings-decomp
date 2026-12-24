@@ -1,6 +1,7 @@
 #ifndef CROOT_H
 #define CROOT_H
 
+#include "libc.h"
 #include "types.h"
 
 struct BlockJump;
@@ -137,5 +138,8 @@ void RootOffsetToPhysicalAddress(void *);
 void pkRootOffsetToPhysicalAddress(void *);
 int GetRootInfoFromPackage(void *);
 int GetRootDataFromPackage(void *, u32);
+
+/* GUESS: nothing calls it, but its text stands in every file that includes this header. */
+inline int isRootPackMark(const char *mark) { return strncmp(mark, "pkrt", 4) == 0; }
 
 #endif

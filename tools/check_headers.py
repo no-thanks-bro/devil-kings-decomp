@@ -110,8 +110,8 @@ def test_file(name, classes):
     """The text of the file that is compiled for a header."""
     w = ['#define private public', '#define protected public', '#include "%s.h"' % name, '']
     for i, c in enumerate(classes):
-        w.append('extern "C" { extern u32 S%d[]; u32 S%d[] = {sizeof(%s), %s}; }' % (
-            i, i, c.name, ', '.join('(u32)&((%s *)0)->%s' % (c.name, m) for m, _, _ in c.members) or '0'))
+        w.append('extern "C" { extern unsigned S%d[]; unsigned S%d[] = {sizeof(%s), %s}; }' % (
+            i, i, c.name, ', '.join('(unsigned)&((%s *)0)->%s' % (c.name, m) for m, _, _ in c.members) or '0'))
     for i, c in enumerate(classes):
         if len(c.name.split('::')) > 1 and not c.virtuals:
             continue
@@ -229,7 +229,7 @@ def check(name):
         k = next((k for k in range(1, len(l)) if l[k][0] < l[k - 1][0]), None)
         if k:
             bad.append('%s: %s stands behind %s, in the game before it' % (c, D.demangle(l[k][1]), D.demangle(l[k - 1][1])))
-    for m in re.finditer(r'^\s*(inline .*?); /\* inline, not written yet \*/', text, re.M):
+    for m in re.finditer(r'^\s*(inline .*?); /\* inline, not written yet(?:, return type \?)? \*/', text, re.M):
         n['inline functions without a body'] += 1
         todo.append('%s: %s' % (name, m[1]))
     return name, bad, todo, n

@@ -27,6 +27,11 @@ enum PL_FLAG
 class cPl : public cEnemyHuman
 {
 public:
+    enum ATTACK_POS_SCALE_TYPE
+    {
+        ATTACK_POS_SCALE_TYPE_0
+    };
+
     void plCameraReq(u32 no, u8 kind);
 
     u32 plStatus;       /* 0x7B0: PL_STATUS */

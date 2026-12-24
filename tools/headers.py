@@ -676,7 +676,8 @@ def method_text(t, c, f, virtual, implicit=False):
     types = [spell(x) for x in args]
     pre = 'static ' if static and not base.startswith('operator') else 'virtual ' if virtual else ''
     if weak and b is None and kind != 'dtor':              # still to be written
-        return ['%s%s%s(%s)%s; /* inline, not written yet */' % ('inline ' + pre if not static else pre, r, base, ', '.join(types), ' const' if const else '')]
+        guess = ', return type ?' if guess or kind not in ('ctor', 'dtor') and r == 'void ' and re.match('get|Get', base) else ''
+        return ['%s%s%s(%s)%s; /* inline, not written yet%s */' % ('inline ' + pre if not static else pre, r, base, ', '.join(types), ' const' if const else '', guess)]
     if b:
         r, lines, pn = b
         used = ' '.join(lines)
@@ -943,16 +944,18 @@ def free_functions(t, unit):
         a = int(r['addr'], 16)
         if t.elsewhere(re.split(r'__(?=[FQ\d])', r['name'])[0], unit) or (unit, re.split(r'__(?=[FQ\d])', r['name'])[0]) in t.declared:
             continue
-        if not re.fullmatch(r'[A-Za-z_][\w$.]*', r['name']) or r['name'].startswith(('func_', '_GLOBAL_', '__tf')):
+        if not re.fullmatch(r'[A-Za-z_][\w$.]*', r['name']) or r['name'].startswith(('func_', '_GLOBAL_', '__tf', '__builtin_')):
             continue
         img = im.load(r['image'])
         f = img.func(a)
         n = D.parse(r['name'])
-        ret = {'int': 'int ', 'float': 'f32 '}.get(abi.settled(img, f)[0], 'void ')
+        what = abi.settled(img, f)[0]
+        ret = {'int': 'int ', 'float': 'f32 '}.get(what, 'void ')
+        note = '' if what in ('int', 'float', 'void') else ' /* return type ? */'
         if n and n.kind in ('func', 'oper') and not n.cls:
             if n.base.startswith('operator new'):
-                ret = 'void *'
-            cpp.append((a, '%s%s(%s);' % (ret, n.base.replace(' []', '[]'), ', '.join(spell(x) for x in n.args or [])), n))
+                ret, note = 'void *', ''
+            cpp.append((a, '%s%s(%s);%s' % (ret, n.base.replace(' []', '[]'), ', '.join(spell(x) for x in n.args or []), note), n))
         elif n is None and '$' not in r['name']:
             try:
                 k = abi.takes(img, f)
@@ -960,7 +963,7 @@ def free_functions(t, unit):
             except Exception:                              # noqa: BLE001
                 args = []
             if r['name'] != 'main':
-                c.append((a, '%s%s(%s);' % (ret, r['name'], ', '.join(args) or ('void' if unit_is_c(unit) else '')), None))
+                c.append((a, '%s%s(%s);' % (ret, r['name'], ', '.join(args) or ('void' if unit_is_c(unit) else '')) + ' /* parameters and return type ? */', None))
     return cpp, c
 
 
