@@ -145,9 +145,9 @@ void cEmBase::sub_main()
 {
     if (emType == EM_TYPE_16) {
         if (emBaseFlgDm == 0)
-            oba.field_0x04 |= 4;
+            oba.flag |= cOba::OBA_HEAVY;
         else
-            oba.field_0x04 &= ~4;
+            oba.flag &= ~cOba::OBA_HEAVY;
     }
 }
 
@@ -930,7 +930,7 @@ void cEmBase::Dm_ck()
         dieTime = 0;
     }
     if (dieTime > 90) {
-        oba.field_0x04 |= 2;
+        oba.flag |= cOba::OBA_OFF;
         return;
     }
     if (!isDamaged())

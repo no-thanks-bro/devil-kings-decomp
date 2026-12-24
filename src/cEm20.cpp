@@ -478,7 +478,7 @@ void cEm20::r0_init_em21()
     turnStep = PI / 180.0f * 3.0f;
     emflg |= EMFLG_NO_PIYO;
     setRno01(R0_MOVE, R1_WAIT00);
-    oba.field_0x04 |= 4;
+    oba.flag |= cOba::OBA_HEAVY;
 }
 
 void cEm20::em_r1_move_wait00_em21()
@@ -823,7 +823,7 @@ void cEm20::r0_init_em18()
     }
     setRno01(R0_MOVE, R1_WAIT00);
     em_base_wep_init();
-    oba.field_0x04 |= 4;
+    oba.flag |= cOba::OBA_HEAVY;
     smokeWait = 0;
     emBaseFlg |= EMBASEFLG_GAMAN;
 }

@@ -143,7 +143,7 @@ void cEm24::Initialize()
     oba.Oba_init_mat(this, 10.0f, 20.0f, partsMat(getPartsPtr(PARTS_ASHI_2)), 0.0f, -10.0f, 0.0f, 0);
     oba.Oba_init_mat(this, 10.0f, 20.0f, partsMat(getPartsPtr(PARTS_ASHI_3)), 0.0f, -10.0f, 0.0f, 0);
     oba.Oba_init_mat(this, 10.0f, 20.0f, partsMat(getPartsPtr(PARTS_ASHI_4)), 0.0f, -10.0f, 0.0f, 0);
-    oba.field_0x04 |= 4;
+    oba.flag |= cOba::OBA_HEAVY;
     emBaseFlg |= EMBASEFLG_GAMAN;
 }
 

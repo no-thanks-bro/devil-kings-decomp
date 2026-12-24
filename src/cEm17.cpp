@@ -160,7 +160,7 @@ void cEm17::em17_r0_init()
     if (field_0x238 == 1) {
         if (wep00Ptr)
             wep00Ptr->Hide();
-        oba.field_0x04 |= 2;
+        oba.flag |= cOba::OBA_OFF;
     }
     em_base_wep_init();
 }

@@ -12,7 +12,7 @@ class cEnemyHuman;
 class cOba
 {
 public:
-    enum /* field_0x04 */
+    enum /* cOba::flag */
     {
         OBA_HIT = 1 << 0,   /* it touched another one in this frame */
         OBA_OFF = 1 << 1,
@@ -44,7 +44,7 @@ public:
     virtual ~cOba() {}
 
     OBA_SUB *sub;             /* 0x00 */
-    u16 field_0x04;           /* 0x04: OBA_HIT ... */
+    u16 flag;                 /* 0x04: OBA_HIT ... */
     u8 field_0x06[0x2];
     cEnemy *em;               /* 0x08 */
     f32 *emPos;               /* 0x0C: cEnemy::pos */

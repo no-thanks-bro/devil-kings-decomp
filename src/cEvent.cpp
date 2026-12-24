@@ -570,10 +570,10 @@ void cEvent::evtObjMdlInit(EVT_WORK *w)
     model[modelNum].em->SetAlpha(0x80);
     copyVec(model[modelNum].posOld, model[modelNum].em->pos);
     copyVec(model[modelNum].angOld, model[modelNum].em->ang);
-    model[modelNum].humanFlagOld = model[modelNum].em->oba.field_0x04;
+    model[modelNum].humanFlagOld = model[modelNum].em->oba.flag;
     model[modelNum].umaOld = model[modelNum].em->uma;
     model[modelNum].em->detachParent();
-    model[modelNum].em->oba.field_0x04 |= 2;
+    model[modelNum].em->oba.flag |= cOba::OBA_OFF;
     if (!(w->flag & EVT_WORK::FLAG_NO_PLACE)) {
         if (w->kind == EVT_WORK::PARTNER_ENEMY) {
             cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(w->partnerNo);
@@ -594,7 +594,7 @@ void cEvent::evtObjMdlInit(EVT_WORK *w)
             model[modelNum].em->pos[2] = 1.0f;
             model[modelNum].em->ang[1] = 0.0f;
             model[modelNum].partner->motion.setMotion(model[modelNum].partner->motionPtr, 3, NULL, 0, model[modelNum].partner->sequencePtr, 3, 0.0f, 0.0f, model[modelNum].partner->defMotFlg | 5);
-            model[modelNum].em->oba.field_0x04 |= 2;
+            model[modelNum].em->oba.flag |= cOba::OBA_OFF;
             capVu0AddVectorXYZ(model[modelNum].partner->pos, model[modelNum].partner->pos, pos);
             model[modelNum].partner->PartsWorldCalc();
             model[modelNum].em->PartsWorldCalc();
@@ -606,7 +606,7 @@ void cEvent::evtObjMdlInit(EVT_WORK *w)
             f32 y = GetPosY(model[modelNum].em->pos, 0xFFFF);
             if (y != POS_Y_NONE)
                 model[modelNum].em->pos[1] = y;
-            model[modelNum].em->oba.field_0x04 |= 2;
+            model[modelNum].em->oba.flag |= cOba::OBA_OFF;
             capVu0AddVectorXYZ(model[modelNum].em->pos, model[modelNum].em->pos, pos);
             model[modelNum].em->PartsWorldCalc();
         }
@@ -736,11 +736,11 @@ void cEvent::evtObjMdlInitDebug(EVT_WORK *w)
     }
     copyVec(model[modelNum].posOld, model[modelNum].em->pos);
     copyVec(model[modelNum].angOld, model[modelNum].em->ang);
-    model[modelNum].humanFlagOld = model[modelNum].em->oba.field_0x04;
+    model[modelNum].humanFlagOld = model[modelNum].em->oba.flag;
     model[modelNum].umaOld = model[modelNum].em->uma;
     model[modelNum].em->detachParent();
     model[modelNum].em->SetAlpha(0x80);
-    model[modelNum].em->oba.field_0x04 |= 2;
+    model[modelNum].em->oba.flag |= cOba::OBA_OFF;
     if (!(w->flag & EVT_WORK::FLAG_NO_PLACE)) {
         if (w->kind == EVT_WORK::PARTNER_ENEMY) {
             cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(w->partnerNo);
@@ -761,7 +761,7 @@ void cEvent::evtObjMdlInitDebug(EVT_WORK *w)
             model[modelNum].em->pos[2] = 1.0f;
             model[modelNum].em->ang[1] = 0.0f;
             model[modelNum].partner->motion.setMotion(model[modelNum].partner->motionPtr, 3, NULL, 0, model[modelNum].partner->sequencePtr, 3, 0.0f, 0.0f, model[modelNum].partner->defMotFlg | 5);
-            model[modelNum].em->oba.field_0x04 |= 2;
+            model[modelNum].em->oba.flag |= cOba::OBA_OFF;
             capVu0AddVectorXYZ(model[modelNum].partner->pos, model[modelNum].partner->pos, pos);
             model[modelNum].em->PartsWorldCalc();
             model[modelNum].partner->PartsWorldCalc();
@@ -773,7 +773,7 @@ void cEvent::evtObjMdlInitDebug(EVT_WORK *w)
             f32 y = GetPosY(model[modelNum].em->pos, 0xFFFF);
             if (y != POS_Y_NONE)
                 model[modelNum].em->pos[1] = y;
-            model[modelNum].em->oba.field_0x04 |= 2;
+            model[modelNum].em->oba.flag |= cOba::OBA_OFF;
             capVu0AddVectorXYZ(model[modelNum].em->pos, model[modelNum].em->pos, pos);
             model[modelNum].em->PartsWorldCalc();
         }
@@ -1054,7 +1054,7 @@ void cEvent::evtExit()
                 model[no].em->evtReturn();
                 copyVec(model[no].em->pos, model[no].posOld);
                 copyVec(model[no].em->ang, model[no].angOld);
-                model[no].em->oba.field_0x04 = model[no].humanFlagOld;
+                model[no].em->oba.flag = model[no].humanFlagOld;
                 model[no].em->uma = model[no].umaOld;
                 if (model[no].em->uma)
                     model[no].em->attachParent(model[no].em->uma, 18);

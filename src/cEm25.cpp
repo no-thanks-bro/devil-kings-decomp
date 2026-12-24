@@ -21,7 +21,7 @@ void cEm25::Initialize()
     em_base_initialize();
     setRno01(R0_INIT, 0);
     oba.Oba_init_mat(this, 9.0f, 17.0f, partsMat(this), 0.0f, 0.0f, 0.0f, 0);
-    oba.field_0x04 |= 4;
+    oba.flag |= cOba::OBA_HEAVY;
 }
 
 void cEm25::r0_init()
@@ -36,7 +36,7 @@ void cEm25::r0_init()
 
 void cEm25::r0_move()
 {
-    oba.field_0x04 |= 4;
+    oba.flag |= cOba::OBA_HEAVY;
     em_kage_set();
 }
 

@@ -125,7 +125,7 @@ void cEm35::Initialize()
     scrSetTimeMax = 1;
     oba.Oba_init_mat(this, 5.0f, 17.0f, partsMat(this), 0.0f, 0.0f, -4.0f, 0);
     oba.Oba_init_mat(this, 5.0f, 17.0f, partsMat(this), 0.0f, 0.0f, 4.0f, 0);
-    oba.field_0x04 |= 4;
+    oba.flag |= cOba::OBA_HEAVY;
     motion.init(this, motionPtr);
     EmCtrl.EnemyInit(this, 0);
     createYarareAtWork(0, 0, scale * 15.0f, 0.0f, 0.0f, 0.0f);
@@ -236,7 +236,7 @@ void cEm35::setUmaKirihanasi()
     rider->ang[0] = ang[0];
     rider->ang[1] = ang[1];
     rider->ang[2] = ang[2];
-    rider->oba.field_0x04 &= ~2;
+    rider->oba.flag &= ~cOba::OBA_OFF;
     rider->PartsInit();
     rider->uma = NULL;
     rider = NULL;
@@ -310,7 +310,7 @@ void cEm35::setUmaOriquick()
         rider->ang[0] = ang[0];
         rider->ang[1] = ang[1];
         rider->ang[2] = ang[2];
-        rider->oba.field_0x04 &= ~2;
+        rider->oba.flag &= ~cOba::OBA_OFF;
         rider = NULL;
         getting = 0;
         emflg |= EMFLG_EVENT;
@@ -513,7 +513,7 @@ void cEm35::Main()
     }
     em_base_seq_move(0);
     if (rider)
-        rider->oba.field_0x04 |= 2;
+        rider->oba.flag |= cOba::OBA_OFF;
     nextAlpha = alpha;
     if (emflg & EMFLG_DIE) {
         if (emBaseFlg & EMBASEFLG_DIE_SOON)
@@ -538,8 +538,8 @@ void cEm35::Main()
 
 void cEm35::r0_move()
 {
-    oba.field_0x04 |= 4;
-    oba.field_0x04 &= ~8;
+    oba.flag |= cOba::OBA_HEAVY;
+    oba.flag &= ~cOba::OBA_ALONE;
     switch (rno1) {
     case R1_UMA_WAIT:
         em35_r1_move_wait();
@@ -741,7 +741,7 @@ void cEm35::em35_r1_move_ori()
                 rider->ang[0] = ang[0];
                 rider->ang[1] = ang[1];
                 rider->ang[2] = ang[2];
-                rider->oba.field_0x04 &= ~2;
+                rider->oba.flag &= ~cOba::OBA_OFF;
                 rider->PartsInit();
                 rider = NULL;
                 getting = 0;
@@ -786,7 +786,7 @@ void cEm35::em35_r1_move_move()
             if (PlCtrl.ckPlEquipBit(PL_EQUIP_UMA_SPEED) == 1)
                 speed = 0.21f;
         } else {
-            oba.field_0x04 |= 8;
+            oba.flag |= cOba::OBA_ALONE;
         }
         speed += runSpeed;
         if (speed > 1.5f)

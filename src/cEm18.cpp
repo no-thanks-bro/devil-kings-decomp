@@ -43,7 +43,7 @@ void cEm18::r0_init()
     setRno01(R0_MOVE, R1_WAIT00);
     em_base_wep_init();
     wepEffWait = 0;
-    oba.field_0x04 |= 4;
+    oba.flag |= cOba::OBA_HEAVY;
     emBaseFlg |= EMBASEFLG_GAMAN;
 }
 

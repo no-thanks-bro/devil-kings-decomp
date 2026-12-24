@@ -11,6 +11,9 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [flow] two arms share only their last `sq`, `b` with the `lq` in its slot, while ours stores in both arms -> the statement behind the outer `if` stands at the end of both of its arms: the inner arms then end in front
+  of code, where one equal instruction is enough to join them, in front of a jump it takes two (Oba_set_pos__4cOba)
+- [order] a row of `x = 0;` in the middle of a function's end, two of them exchanged -> try each statement as the last one: the store that comes first in the game was the last in the source (Oba_free__4cOba)
 - [flow] the address of a local (`addiu s2, sp, n`) is set once more in a block that ours enters with the register already right -> in the game two jumps go to that block, in ours one: one body for both tests, `if (a && b) x; else y;`, not `y` written twice (r1_Attack_ryuha0__5cPl11)
 - [order] a sum for a call and a store in front of the same branch, only these two exchanged -> the variable of the sum is local to its `case`, not shared with a later one (r1_Attack_ryuha3__5cPl10)
 - [regs] a variable set in each `case` of a `switch` has a saved register too early or too late (`lreg.py`; before 24 December it calculated for `-O1`, its older numbers are wrong) -> cases with the same value as blocks of

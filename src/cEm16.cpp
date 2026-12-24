@@ -87,7 +87,7 @@ void cEm16::r0_init()
                 shieldLife = SHIELD_LIFE_CONV;
             else
                 shieldLife = SHIELD_LIFE;
-            oba.field_0x04 |= 4;
+            oba.flag |= cOba::OBA_HEAVY;
         }
         break;
     default:
@@ -454,7 +454,7 @@ int cEm16::Guard_ck()
                 setRno0123(R0_MOVE, R1_GUARD, 0, 0);
             } else {
                 setRno01(R0_MOVE, R1_MOVE2);
-                oba.field_0x04 &= ~4;
+                oba.flag &= ~cOba::OBA_HEAVY;
             }
             return 1;
         }

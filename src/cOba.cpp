@@ -90,9 +90,69 @@ void cOba::Oba_init_mat(cEnemy *owner, f32 radius, f32 height, f32 (*mat)[4][4],
     }
 }
 
-INCLUDE_ASM(Oba_free__4cOba);
+void cOba::Oba_free()
+{
+    OBA_SUB *p = sub;
 
-INCLUDE_ASM(Oba_set_pos__4cOba);
+    while (p) {
+        OBA_SUB *work = p;
+        p = p->next;
+        work->mat = NULL;
+        work->next = NULL;
+        EmCtrl.freeObaSubWork(work);
+    }
+    sub = NULL;
+    isInit = 0;
+    em = NULL;
+    emPos = NULL;
+    emAng = NULL;
+    hitNum = 0;
+    field_0x31 = 0;
+    flag = 0;
+}
+
+/* A row of the matrix of the last frame. */
+inline f32 *lastRow(MTX *mat, int row, u32 bufferNo)
+{
+    if (bufferNo == 0)
+        return mat[1][row];
+    return mat[0][row];
+}
+
+/* The joints of the player are already in their new place, those of the others still in the old one. */
+void cOba::Oba_set_pos()
+{
+    f32 (*mat)[4] = SPR_MAT;
+
+    for (OBA_SUB *p = sub; p; p = p->next) {
+        copyVec(p->oldPos, p->pos);
+        if (p->mat) {
+            if (em != PlCtrl.get_pPl()) {
+                copyVec(p->pos, p->mat[Sys.bufferNo][3]);
+                u32 no = Sys.bufferNo;
+                copyMtx(mat, p->mat[no]);
+            } else {
+                copyVec(p->pos, lastRow(p->mat, 3, Sys.bufferNo));
+                u32 no = Sys.bufferNo;
+                copyVec(mat[0], lastRow(p->mat, 0, no));
+                copyVec(mat[1], lastRow(p->mat, 1, no));
+                copyVec(mat[2], lastRow(p->mat, 2, no));
+                copyVec(mat[3], lastRow(p->mat, 3, no));
+            }
+            *(u128 *)mat[3] = 0;
+        } else {
+            sceVu0UnitMatrix(SPR_MAT);
+            copyVec(p->pos, emPos);
+            sceVu0RotMatrixX(SPR_MAT, SPR_MAT, emAng[0]);
+            sceVu0RotMatrixY(SPR_MAT, SPR_MAT, emAng[1]);
+            sceVu0RotMatrixZ(SPR_MAT, SPR_MAT, emAng[2]);
+            *(u128 *)mat[3] = 0;
+        }
+        capVu0ApplyMatrixXYZ(SPR_VEC, SPR_MAT, p->ofs);
+        capVu0AddVectorXYZ(p->pos, SPR_VEC, p->pos);
+        p->pos[3] = 1.0f;
+    }
+}
 
 void cOba::Oba_sub_flag_OR(u32 no, u16 flag)
 {
@@ -147,8 +207,8 @@ int cOba::Oba_ck_hit(u32 noMove)
 {
     if (Flg_ck(Sys.sysFlag, SYS_MOT_EVENT))
         return 0;
-    field_0x04 &= ~OBA_HIT;
-    if (field_0x04 & OBA_OFF)
+    flag &= ~OBA_HIT;
+    if (flag & OBA_OFF)
         return 0;
     if (em == NULL)
         return 0;
@@ -160,13 +220,13 @@ int cOba::Oba_ck_hit(u32 noMove)
     isHitPl = 0;
     if (em != PlCtrl.get_pPl()) {
         cPl *pl = PlCtrl.get_pPl();
-        if (!(pl->oba.field_0x04 & OBA_OFF) && !(field_0x04 & OBA_HEAVY)) {
+        if (!(pl->oba.flag & OBA_OFF) && !(flag & OBA_HEAVY)) {
             if (Oba_ck_hit_sub(&pl->oba, push))
                 isHitPl = 1;
         }
         int blockNo = BLOCK_NO(em);
-        if (!(field_0x04 & OBA_ALONE)) {
-            if (field_0x04 & OBA_HEAVY) {
+        if (!(flag & OBA_ALONE)) {
+            if (flag & OBA_HEAVY) {
                 for (cEnemyHuman *p = EmCtrl.emArrayMoveBegin(); p; p = p->next) {
                     if (!(p->emflgOld & EMFLG_ON_MAT_KEEP))
                         continue;
@@ -176,7 +236,7 @@ int cOba::Oba_ck_hit(u32 noMove)
                         continue;
                     if (p == em)
                         continue;
-                    if ((p->oba.field_0x04 & OBA_OFF) || !(p->oba.field_0x04 & OBA_HEAVY))
+                    if ((p->oba.flag & OBA_OFF) || !(p->oba.flag & OBA_HEAVY))
                         continue;
                     if (Oba_ck_hit_sub(&p->oba, push) && hitNum < HIT_EM_MAX) {
                         hitEm[hitNum] = p;
@@ -193,7 +253,7 @@ int cOba::Oba_ck_hit(u32 noMove)
                         continue;
                     if (p == em)
                         continue;
-                    if (p->oba.field_0x04 & OBA_OFF)
+                    if (p->oba.flag & OBA_OFF)
                         continue;
                     if (Oba_ck_hit_sub(&p->oba, push) && hitNum < HIT_EM_MAX) {
                         hitEm[hitNum] = p;
@@ -213,7 +273,7 @@ int cOba::Oba_ck_hit(u32 noMove)
                 continue;
             if (p == em)
                 continue;
-            if ((p->oba.field_0x04 & OBA_OFF) || !(p->oba.field_0x04 & OBA_HEAVY))
+            if ((p->oba.flag & OBA_OFF) || !(p->oba.flag & OBA_HEAVY))
                 continue;
             Oba_ck_hit_sub(&p->oba, push);
         }
@@ -222,7 +282,7 @@ int cOba::Oba_ck_hit(u32 noMove)
         capVu0AddVectorXYZ(emPos, emPos, push);
     for (OBA_SUB *p = sub; p; p = p->next)
         capVu0AddVectorXYZ(p->pos, p->pos, push);
-    return field_0x04 & OBA_HIT;
+    return flag & OBA_HIT;
 }
 
 /* Is other in the square blockNo or next to it? */
@@ -269,8 +329,8 @@ int cOba::Oba_ck_hit_sub(cOba *oba, f32 *move)
             SPR_PUSH[1] = 0.0f;
             capVu0AddVectorXYZ(move, move, SPR_PUSH);
             if (!(other->flag & OBA_SUB_NO_HIT))
-                field_0x04 |= OBA_HIT;
+                flag |= OBA_HIT;
         }
     }
-    return field_0x04 & OBA_HIT;
+    return flag & OBA_HIT;
 }

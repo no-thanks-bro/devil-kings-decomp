@@ -73,7 +73,7 @@ void cEm26::Initialize()
     setRno0123(R0_INIT, 0, 0, 0);
     moveArea = 60;
     oba.Oba_init_mat(this, 8.0f, 17.0f, partsMat(this), 0.0f, 0.0f, 0.0f, 0);
-    oba.field_0x04 |= 4;
+    oba.flag |= cOba::OBA_HEAVY;
 }
 
 void cEm26::r0_init()

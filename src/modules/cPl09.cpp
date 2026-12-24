@@ -348,7 +348,7 @@ void cPl09::plCk()
 void cPl09::seqFreeChk(u32 seq)
 {
     if (!(plStatus & PL_STATUS_RYUHA) || nowAttackType != CPL_ATK_TYPE_RYUHA1)
-        oba.field_0x04 &= ~0x2;
+        oba.flag &= ~cOba::OBA_OFF;
     if (check_EmPl() && (emflg & EMFLG_DIE_EVENT)) {
         if (ckPlFlagBits & CK_WEP_EFF_L)
             AttrWepEffDel(CK_WEP_EFF_L);
@@ -1012,7 +1012,7 @@ void cPl09::r1_Attack_ryuha1()
                 timer = 30;
                 setPlMotionSpeed(this, 0.0f);
                 Hide();
-                oba.field_0x04 |= 0x2;
+                oba.flag |= cOba::OBA_OFF;
             }
         }
         break;
@@ -1044,7 +1044,7 @@ void cPl09::r1_Attack_ryuha1()
         effect_sys.emi_set(EFF_RYUHA1_JUMP, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
         effect_sys.emi_set(EFF_RYUHA1_JUMP_2, NULL, NULL, getPartsPtr(13)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99,
                            0, 0);
-        oba.field_0x04 &= ~0x2;
+        oba.flag &= ~cOba::OBA_OFF;
     case 4:
         plStatus |= PL_STATUS_08;
         if (!motStopTimer) {

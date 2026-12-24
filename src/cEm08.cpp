@@ -94,7 +94,7 @@ void cEm08::r0_init()
         ((cEmWep *)wep01Ptr)->setOyaPtr(this);
     }
     em_base_wep_init();
-    oba.field_0x04 &= ~4;
+    oba.flag &= ~cOba::OBA_HEAVY;
 }
 
 void cEm08::em_r1_move_b_atk01()

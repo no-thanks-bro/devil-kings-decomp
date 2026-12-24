@@ -336,7 +336,7 @@ void cPl15::seqFreeChk(u32 seq)
     cEFF_SYSTEM::EFF_KIND kind;
 
     if (!(plStatus & PL_STATUS_RYUHA) || nowAttackType != CPL_ATK_TYPE_RYUHA1)
-        oba.field_0x04 &= ~0x2;
+        oba.flag &= ~cOba::OBA_OFF;
     if (rno1 == PL_RNO1_EVENT) {
         group = 1;
         kind = cEFF_SYSTEM::EFF_KIND_5;
@@ -1061,7 +1061,7 @@ void cPl15::r1_Attack_ryuha1()
                 timer = 30;
                 setPlMotionSpeed(this, 0.0f);
                 Hide();
-                oba.field_0x04 |= 0x2;
+                oba.flag |= cOba::OBA_OFF;
             } else {
                 if (motFramePassCheck(10.0f))
                     timer2 = 0;
@@ -1097,7 +1097,7 @@ void cPl15::r1_Attack_ryuha1()
                          _Motion::FLAG_ROOT_MOVE);
         effect_sys.emi_set(EFF_RYUHA1_JUMP, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
         kageDispSet(1);
-        oba.field_0x04 &= ~0x2;
+        oba.flag &= ~cOba::OBA_OFF;
     case 4:
         plStatus |= PL_STATUS_08;
         if (!motStopTimer) {
