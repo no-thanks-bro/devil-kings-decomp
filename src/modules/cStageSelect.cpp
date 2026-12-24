@@ -404,7 +404,10 @@ INCLUDE_ASM(ss_w_prog_type09__12cStageSelectP4SSWk);
 
 INCLUDE_ASM(ss_w_prog_type10__12cStageSelectP4SSWk);
 
-INCLUDE_ASM(ss_w_prog_type11__12cStageSelectP4SSWk);
+void cStageSelect::ss_w_prog_type11(SSWk *)
+{
+    VEC xywh; /* not used */
+}
 
 INCLUDE_ASM(ss_w_prog_type50__12cStageSelectP4SSWk);
 
@@ -503,9 +506,42 @@ INCLUDE_ASM(ControlAsyncLoad__12cStageSelect);
 
 INCLUDE_ASM(BG_Control__12cStageSelect);
 
-INCLUDE_ASM(BGmove_XY__12cStageSelectP4BGWk);
+int cStageSelect::BGmove_XY(BGWk *wk)
+{
+    u8 rest = 2;
 
-INCLUDE_ASM(SetupMoveBG__12cStageSelectUc);
+    wk->x += wk->speedX;
+    wk->y += wk->speedY;
+    wk->speedX += wk->addX;
+    wk->speedY += wk->addY;
+    if (wk->speedX > 0.0f) {
+        if (wk->x >= wk->targetX) {
+            wk->x = wk->targetX;
+            rest--;
+        }
+    } else {
+        if (wk->x <= wk->targetX) {
+            wk->x = wk->targetX;
+            rest--;
+        }
+    }
+    if (wk->speedY > 0.0f) {
+        if (wk->targetY <= wk->y) {
+            wk->y = wk->targetY;
+            rest--;
+        }
+    } else {
+        if (wk->targetY >= wk->y) {
+            wk->y = wk->targetY;
+            rest--;
+        }
+    }
+    return rest;
+}
+
+void cStageSelect::SetupMoveBG(u8)
+{
+}
 
 void cStageSelect::BlackOut()
 {

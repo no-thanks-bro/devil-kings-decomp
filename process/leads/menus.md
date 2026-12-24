@@ -30,3 +30,4 @@
   `routine[]` are the steps of the choice (`routine[0]` the menu, `[1]` its part), `weaponCursor` and `itemCursor` where the cursor stands, `itemTop` the first of the 12 items on the screen. Work 80 and 81: the pictures of the buttons.
 - What showed there: `if (x == END) end = 1; else end = 0;` gives `xori; movn`, a comparison as a value `sltiu`. An empty `case 0: break;` in front keeps the test `slti 2; bnel` (type04). Two tests of neighbouring bytes: `if` in `if`, as `&&` they become one load of 2 bytes (type03).
   `value = a; value += b;` where the sum stays in the register of the load (type51). A picture chosen by a table: the whole index in both lines, no local (type08).
+- cStageSelect against cWeaponSelect, tried: only `BGmove_XY` is the same. Its types 01, 03, 04, 06 have other sizes and calls (type03 calls move_XY(), type04 FadeOut_Alpha(), type06 SetupDark() six times): read them on their own, do not copy.
