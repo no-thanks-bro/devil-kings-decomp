@@ -1,9 +1,10 @@
-/* CreateDmaPrimData__12cOriginPartsiii: 13.99%.
-   Stuck: which pseudo gets the pointers and constants of the loop. The original keeps the zero-extended num | REF once, computes all
-   addresses and unpack words before the first store, and has n|0x8000 before the two gif tags.
-   Next idea: locals for the unpack words / addresses in the order of the assembly; pitch and the running number as in the draft.
-   Shared findings: AddPrim() must compute the new place first, then add to useSize, then store it (its result is a copy of the
-   stored value). The two empty words behind a tag are written w[2], then w[3].
+/* CreateDmaPrimData__12cOriginPartsiii: 72.88%. The seven other forms match: write it like CreateDmaPrimDataW2().
+   Stuck: the original takes the UNPACK word of the first tag (0x6C028000) out of the loop; ours does it only with the word in a
+   variable (cycle, unpack: GUESS). What is left: prim is loaded from the stack twice and the address of m_pstPrimObjEnd once more (2 too many).
+   The second GIF tag has no EOP here, the variables are read behind AddPrimObj().
+   Excluded: place of n, pitch, the tags in variables, cycle / unpack in front of the loop, order of the three words.
+   Hint: the permuter reaches 90.10% when the first tag does not use the register of STCYCL(4, 4) (its form is wrong code).
+   Next idea: the number of instructions in the loop decides what goes out of it (see CalcUsePrimMemorySizeTest).
 */
 /* The strips of a part, VERTEX_MAX vertices at once, from the memory of the model straight to the vector unit. */
 QWORD *cOriginParts::CreateDmaPrimData(int, int abe, int fge)
@@ -19,21 +20,26 @@ QWORD *cOriginParts::CreateDmaPrimData(int, int abe, int fge)
     Obj_id++;
     p = AddPrimObj(sizeof(*head) / 16);
 
+    int num = vertexNum;
     u32 vertex = vertexPtr;
     u32 normal = normalPtr;
     u32 st = stPtr;
     u32 weight = weightPtr;
     u32 color = colorPtr;
-    int num = vertexNum;
 
     do {
-        int n = num < VERTEX_MAX ? num : VERTEX_MAX;
-
+        u32 cycle = VIF_SET_STCYCL(4, 4);
+        u32 unpack = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS, 2);        u32 n;
+        if (num >= VERTEX_MAX)
+            n = VERTEX_MAX;
+        else
+            n = num;
+        int pitch = color ? 6 : 5;
         p->d[0] = DMATAG_CNT | 2;
-        p->w[2] = VIF_SET_STCYCL(4, 4);
-        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS, 2);
+        p->w[2] = cycle;
+        p->w[3] = unpack;
         p = AddPrimObj(1);
-        p->d[0] = SCE_GIF_SET_TAG(n, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+        p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
         p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
         p->w[3] = 0;
         p = AddPrimObj(1);
@@ -42,7 +48,6 @@ QWORD *cOriginParts::CreateDmaPrimData(int, int abe, int fge)
         p->w[3] = 0;
         p = AddPrimObj(1);
 
-        int pitch = color ? 6 : 5;
         int no = 0;
         p->d[0] = DMA_REF(vertex, n);
         p->w[2] = VIF_SET_STCYCL(1, pitch);
@@ -85,5 +90,6 @@ QWORD *cOriginParts::CreateDmaPrimData(int, int abe, int fge)
     p->d[0] = DMATAG_END;
     p->w[2] = 0;
     p->w[3] = 0;
-    return AddPrimObj(1);
+    p = AddPrimObj(1);
+    return p;
 }

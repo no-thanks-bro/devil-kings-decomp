@@ -485,5 +485,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs]/[order] a value is loaded once in front of a `switch`, used for the first store of each case and loaded again for the second -> something in front of the `switch` read it: `if (unitWork) { }`, marked FAKE (cEmGroupInfo::setNaviMapEffect).
 - [flow] `bnez ok; b next` with `move p,next` in the slot of the `b`, and `next` tested at the end -> `while (p) { ... p = next; continue; }` with `p = next` written at each exit, no `for` (cEmGroupInfo::move_wait).
 - [order] a constant is spilled into another scratch register after a call -> it was not taken out of the loop, which had one instruction more: `no > -1` for `no >= 0` (cEmGroupInfo::move_wait).
+- [regs/code] a copy of a pointer (`daddu t2,v1`) that ours does not have, or the store goes through the new value and not the pointer -> one variable `p` for the whole function, first set early
+  (also in the branch that returns) and used last: `p = AddPrim(1); return p;`, not `return AddPrim(1);` (CreateDmaPrimDataW2, CreateDmaDataScrollBlock).
+- [code] stores at `0x10(old)` where the original uses the new pointer -> in the inline function `QWORD *next = prim; next += size;`, not `next = prim + size` (cOriginParts::AddPrimObj).
 - [code] `andi v0, v1, 0xFFFF; andi v0, v0, 0xF` for an `s16` counter -> `(u16)timer % 16 == 0`; `& 0xF` loses the first `andi` (cEmBase::em_r1_move_nige).
 - [code] one `addiu` too many in front of a block that two conditions reach -> not `A || B` but `if (A) f(); else if (B) f();`, joined by the compiler (cEmBase::em_r1_move_move).
