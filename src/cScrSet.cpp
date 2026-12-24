@@ -141,7 +141,126 @@ void cScrSet::SetBGFog(int on)
         farMdl[FAR_MDL_SKY]->SetFogUse(on);
 }
 
-INCLUDE_ASM(scrSetModel_DataTest__7cScrSetUs);
+int cScrSet::scrSetModel_DataTest(u16 roomNo)
+{
+    SCR_SET_FILE *file;
+
+    for (int k = 0; k < MDL_MAX; k++)
+        uvMdl[k] = NULL;
+    for (int k = 0; k < MDL_MAX; k++)
+        this->mdl[k] = NULL;
+    file = (SCR_SET_FILE *)FileReadAlloc(SCR_FILE_SET + roomNo, cMemory::HEAP_DEFAULT, NULL);
+    if (file == NULL || modelTbl == NULL)
+        return 0;
+    u32 num = file->num;
+    SCR_SET_DATA *data = file->data;
+    uvMdlNum = file->uvMdlNum;
+    mdlNum = file->mdlNum;
+    u32 partsNo = 0;
+    for (u32 i = 0; i < modelNum; i++) {
+        originPartsListTbl[i].clear();
+        if (modelTbl[i].hasJoints) {
+            modelTbl[i].mdbPtr = ObjLoad.mdbPtrSet(modelTbl[i].mdb);
+            if (modelTbl[i].motion)
+                pkMtnALLOffsetToPhysicalAddress((void *)modelTbl[i].motion);
+        } else {
+            originPartsListTbl[i].push_back(originParts[partsNo]);
+            partsNo++;
+        }
+    }
+    u32 tagNo = 0;
+    for (u32 i = 0; i < num; i++, data++) {
+        cScrSetMdl *mdl;
+        if (modelTbl[data->modelNo].hasJoints) {
+            mdl = createScrSetWait();
+            waitMdl.push_back(mdl);
+            mdl->flag |= cScrSetMdl::FLAG_JOINTS;
+            void *motion;
+            if (modelTbl[data->modelNo].useCommonMotion == 1)
+                motion = motionFile;
+            else
+                motion = (void *)modelTbl[data->modelNo].motion;
+            if (motion)
+                mdl->setMotionPtr(motion);
+        } else if (data->flag & cScrSetMdl::FLAG_UV_SCROLL) {
+            mdl = createScrSetSt();
+        } else {
+            mdl = createScrSet();
+        }
+        mdl->flag |= data->flag;
+        mdl->state |= cObj::OBJ_ACTIVE | cObj::OBJ_SHOW;
+        if (mdl->flag & cScrSetMdl::FLAG_NO_FOG)
+            mdl->SetFogUse(0);
+        else
+            mdl->SetFogUse(1);
+        if (mdl->flag & cScrSetMdl::FLAG_ALPHA_SUB)
+            mdl->SetAlphaType(1);
+        else
+            mdl->SetAlphaType(0);
+        mdl->pos[0] = data->pos[0];
+        mdl->pos[1] = data->pos[1];
+        mdl->pos[2] = data->pos[2];
+        mdl->pos[3] = 1.0f;
+        mdl->ang[0] = Adjust_theta(data->ang[0]);
+        mdl->ang[1] = Adjust_theta(data->ang[1]);
+        mdl->ang[2] = Adjust_theta(data->ang[2]);
+        mdl->ang[3] = 1.0f;
+        if (mdl->flag & (cScrSetMdl::FLAG_SKY | cScrSetMdl::FLAG_FAR_VIEW)) {
+            if (mdl->flag & cScrSetMdl::FLAG_SKY) {
+                farMdl[FAR_MDL_SKY] = mdl;
+                mdl->AlphaFogOFF();
+            }
+            if (mdl->flag & cScrSetMdl::FLAG_FAR_VIEW) {
+                farMdl[FAR_MDL_VIEW] = mdl;
+                mdl->AlphaFogOFF();
+            }
+        } else if ((mdl->flag & cScrSetMdl::FLAG_UV_SCROLL) || (mdl->flag & cScrSetMdl::FLAG_NUMBERED)) {
+            if ((mdl->flag & cScrSetMdl::FLAG_UV_SCROLL) && data->uvMdlNo != SCR_NO_NUMBER) {
+                if (uvMdl[data->uvMdlNo] == NULL)
+                    uvMdl[data->uvMdlNo] = mdl;
+            }
+            if ((mdl->flag & cScrSetMdl::FLAG_NUMBERED) && data->mdlNo != SCR_NO_NUMBER) {
+                if (this->mdl[data->mdlNo] == NULL)
+                    this->mdl[data->mdlNo] = mdl;
+            }
+            setArray(mdl);
+        } else {
+            setArray(mdl);
+        }
+        mdl->modelNo = data->modelNo;
+        mdl->field_0x244 = modelTbl[data->modelNo].sequence;
+        if (!modelTbl[data->modelNo].hasJoints) {
+            for (u32 j = 0; j < originPartsListTbl[data->modelNo].size(); j++) {
+                originPartsListTbl[data->modelNo][j]->SetData(j, (u32 *)modelTbl[data->modelNo].mdb, 0);
+                mdl->SetOriginParts(originPartsListTbl[data->modelNo][j]);
+                mdl->cObj::SetPartsTag(partsTags[tagNo++]);
+                originPartsListTbl[data->modelNo][j]->CalcUsePrimMemorySizeTest();
+            }
+        }
+        if (!modelTbl[data->modelNo].hasJoints) {
+            mdl->setupModel_MdbT(modelTbl[data->modelNo].mdb, 0);
+            mdl->setupModel_T32TScroll(SCR_FILE_TEXTURE + Game.get_pRoom()->get_scr_no(), modelTbl[data->modelNo].mdb, texture,
+                VinfoSub[VRAM_SCR].texAddr, VinfoSub[VRAM_SCR].loadClutNo, VRAM_SCR);
+            mdl->PartsWorldCalc();
+            mdl->Hide();
+            cMdb mdb(modelTbl[data->modelNo].mdb);
+            if (!mdb.isWeightedModel() || !mdb.isVertexColorModel())
+                mdl->SetScrMdlType(cScrSetMdl::TYPE_NORMAL);
+            else
+                mdl->SetScrMdlType(cScrSetMdl::TYPE_W2);
+        } else {
+            mdl->SetScrMdlType(cScrSetMdl::TYPE_JOINTS);
+        }
+    }
+    for (u32 i = 0; i < block.getNum(); i++) {
+        int no = 0;
+        for (cScrSetMdl *mdl = block.first[i]; mdl; mdl = mdl->next)
+            mdl->blockNo = no++;
+    }
+    Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1021);
+    SetBGFog(0);
+    return 1;
+}
 
 INCLUDE_ASM(scrSetModel_DataOld__7cScrSetUs);
 
@@ -330,13 +449,241 @@ void cScrSet::MoveWind()
     }
 }
 
-INCLUDE_ASM(scrMdlTagSetMdl__7cScrSetP10cScrSetMdliUl);
+void cScrSet::scrMdlTagSetMdl(cScrSetMdl *mdl, int no, u64 attr)
+{
+    SYSTEM_WORK *sys = &Sys;
+    u32 bufferNo = sys->bufferNo;
+    SCR_WIND *w = &wind;
+    cMdb mdb(mdl->mdbData);
+    cOriginParts *parts;
+    PARTS_TAGS *tags;
+    G_MATS_SCROLL *mats;
+    MTX mat;
+    VEC windDir;
+    int num = mdl->GetNumOriginParts();
 
-INCLUDE_ASM(scrMdlTagSetMdlTest__7cScrSetP10cScrSetMdliUl);
+    for (int i = 0; i < num; i++) {
+        parts = mdl->GetOriginPartsPointer(i);
+        tags = mdl->cObj::GetPartsTagPointer(i);
+        if (cOriginParts::GetSObjPrimMemory(parts, &gPrimMemoryInfoSObj, (int *)&cOriginParts::m_numUseSObjPrimInfo, 20, 440) == 1) {
+            if (mdb.isWeightedModel() == 1 && mdb.isVertexColorModel() == 1) {
+                parts->SetPartsTagScrollObj(tags, 23);
+                switch (mdl->GetAlphaType()) {
+                case 0:
+                    parts->CreateDmaDataScrObjW2(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
+                    break;
+                case 1:
+                    parts->CreateDmaDataScrObjW2(SCR_ALPHA_SUB, &envTags[bufferNo][envNo], mdl->fogUse, 1);
+                    break;
+                }
+                SetGlobalMatrix2DMA(tags->matrix[bufferNo], &tags->trans[bufferNo]);
+                if (Flg_ck(Sys.stopFlag, STOP_ALPHA_FOG) || mdl->IsAlphaFog())
+                    parts->InitDMATag(tags, Vu1_sc_vc_w2_type0, Vu1_sc_vc_w2_type0_e, Vu1_sc_vc_w2_type1, Vu1_sc_vc_w2_type1_e, 0);
+                else
+                    parts->InitDMATag(tags, Vu1_sc_vc_w2_type0, Vu1_sc_vc_w2_type0_e, Vu1_sc_vc_w2_type1, Vu1_sc_vc_w2_type1_e, 0);
+                mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
+                f32 rot = PI - mdl->ang[1];
+                sceVu0UnitMatrix(mat);
+                sceVu0RotMatrixY(mat, mat, Adjust_theta(rot));
+                sceVu0ApplyMatrix(windDir, mat[0], w->now);
+                mats->wind[0] = windDir[0];
+                mats->wind[1] = windDir[1];
+                mats->wind[2] = windDir[2];
+                mats->field_0x154 = field_0xaf8;
+                mats->clipDist = clipDist;
+            } else {
+                parts->SetPartsTagScrollObj(tags, 23);
+                switch (mdl->GetAlphaType()) {
+                case 0:
+                    parts->CreateDmaDataScrObj(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
+                    break;
+                case 1:
+                    parts->CreateDmaDataScrObj(SCR_ALPHA_SUB, &envTags[bufferNo][envNo], mdl->fogUse, 1);
+                    break;
+                }
+                SetGlobalMatrix2DMA(tags->matrix[bufferNo], &tags->trans[bufferNo]);
+                if (Flg_ck(Sys.stopFlag, STOP_ALPHA_FOG))
+                    parts->InitDMATag(tags, Vu1_sc_type0, Vu1_sc_type0_e, Vu1_sc_type1, Vu1_sc_type1_e, 0);
+                else if (mdl->IsAlphaFog())
+                    parts->InitDMATag(tags, Vu1_sc_alpha_type0, Vu1_sc_alpha_type0_e, Vu1_sc_alpha_type1, Vu1_sc_alpha_type1_e, 0);
+                else
+                    parts->InitDMATag(tags, Vu1_sc_type0, Vu1_sc_type0_e, Vu1_sc_type1, Vu1_sc_type1_e, 0);
+                mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
+                mats->field_0x154 = field_0xaf8;
+                mats->clipDist = clipDist;
+            }
+            parts->PrepareTransScrollObj(mdl, mats);
+            cOriginParts::SetDrawListScrObj(parts, sys->bufferNo);
+            parts->Set2OTScrollBlock(&tags->trans[sys->bufferNo], 0);
+            parts->field_0x17c = 1;
+            envNo++;
+        } else {
+            parts->field_0x17c = 0;
+        }
+    }
+    mdl->Show();
+}
 
-INCLUDE_ASM(scrMdlTagSetMdlST__7cScrSetP10cScrSetMdliUlff);
+void cScrSet::scrMdlTagSetMdlTest(cScrSetMdl *mdl, int no, u64 attr)
+{
+    SCR_WIND *w = &wind;
+    SYSTEM_WORK *sys = &Sys;
+    u32 bufferNo = sys->bufferNo;
+    cMdb mdb(mdl->mdbData);
+    cOriginParts *parts;
+    PARTS_TAGS *tags;
+    G_MATS_SCROLL *mats;
+    MTX mat;
+    VEC windDir;
 
-INCLUDE_ASM(scrMdlTagSetMdlSTTest__7cScrSetP10cScrSetMdliUlff);
+    parts = mdl->GetOriginPartsPointer(0);
+    tags = mdl->cObj::GetPartsTagPointer(0);
+    if (cOriginParts::GetSObjPrimMemory(parts, &gPrimMemoryInfoSObj, (int *)&cOriginParts::m_numUseSObjPrimInfo, 20, 440) == 1) {
+        if (mdb.isWeightedModel() == 1 && mdb.isVertexColorModel() == 1) {
+            parts->SetPartsTagScrollObj(tags, 23);
+            switch (mdl->GetAlphaType()) {
+            case 0:
+                parts->CreateDmaDataScrObjW2Test(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
+                break;
+            case 1:
+                parts->CreateDmaDataScrObjW2Test(SCR_ALPHA_SUB, &envTags[bufferNo][envNo], mdl->fogUse, 1);
+                break;
+            }
+            SetGlobalMatrix2DMA(tags->matrix[bufferNo], &tags->trans[bufferNo]);
+            if (mdl->IsAlphaFog())
+                parts->InitDMATag(tags, Vu1_sc_vc_w2_type0, Vu1_sc_vc_w2_type0_e, Vu1_sc_vc_w2_type1, Vu1_sc_vc_w2_type1_e, 0);
+            else
+                parts->InitDMATag(tags, Vu1_sc_vc_w2_type0, Vu1_sc_vc_w2_type0_e, Vu1_sc_vc_w2_type1, Vu1_sc_vc_w2_type1_e, 0);
+            mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
+            f32 rot = PI - mdl->ang[1];
+            sceVu0UnitMatrix(mat);
+            sceVu0RotMatrixY(mat, mat, Adjust_theta(rot));
+            sceVu0ApplyMatrix(windDir, mat[0], w->now);
+            mats->wind[0] = windDir[0];
+            mats->wind[1] = windDir[1];
+            mats->wind[2] = windDir[2];
+            mats->field_0x154 = field_0xaf8;
+            mats->clipDist = clipDist;
+        } else {
+            parts->SetPartsTagScrollObj(tags, 23);
+            switch (mdl->GetAlphaType()) {
+            case 0:
+                parts->CreateDmaDataScrObjTest(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
+                break;
+            case 1:
+                parts->CreateDmaDataScrObjTest(SCR_ALPHA_SUB, &envTags[bufferNo][envNo], mdl->fogUse, 1);
+                break;
+            }
+            SetGlobalMatrix2DMA(tags->matrix[bufferNo], &tags->trans[bufferNo]);
+            if (mdl->IsAlphaFog())
+                parts->InitDMATag(tags, Vu1_sc_alpha_type0, Vu1_sc_alpha_type0_e, Vu1_sc_alpha_type1, Vu1_sc_alpha_type1_e, 0);
+            else
+                parts->InitDMATag(tags, Vu1_sc_type0, Vu1_sc_type0_e, Vu1_sc_type1, Vu1_sc_type1_e, 0);
+            mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
+            mats->field_0x154 = field_0xaf8;
+            mats->clipDist = clipDist;
+        }
+        parts->PrepareTransScrollObj(mdl, mats);
+        cOriginParts::SetDrawListScrObj(parts, sys->bufferNo);
+        parts->Set2OTScrollBlock(&tags->trans[sys->bufferNo], 0);
+        parts->field_0x17c = 1;
+        envNo++;
+    } else {
+        parts->field_0x17c = 0;
+    }
+    mdl->Show();
+}
+
+void cScrSet::scrMdlTagSetMdlST(cScrSetMdl *mdl, int no, u64 attr, f32 u, f32 v)
+{
+    int num = mdl->GetNumOriginParts();
+    SYSTEM_WORK *sys = &Sys;
+    u32 bufferNo = sys->bufferNo;
+    cOriginParts *parts;
+    PARTS_TAGS *tags;
+    G_MATS_SCROLL *mats;
+
+    for (int i = 0; i < num; i++) {
+        parts = mdl->GetOriginPartsPointer(i);
+        tags = mdl->cObj::GetPartsTagPointer(i);
+        if (cOriginParts::GetSObjPrimMemory(parts, &gPrimMemoryInfoSObj, (int *)&cOriginParts::m_numUseSObjPrimInfo, 20, 440) == 1) {
+            parts->SetPartsTagScrollObj(tags, 23);
+            switch (mdl->GetAlphaType()) {
+            case 0:
+                parts->CreateDmaDataScrObj(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
+                break;
+            case 1:
+                parts->CreateDmaDataScrObj(SCR_ALPHA_SUB, &envTags[bufferNo][envNo], mdl->fogUse, 1);
+                break;
+            }
+            envNo++;
+            SetGlobalMatrix2DMA(tags->matrix[bufferNo], &tags->trans[bufferNo]);
+            if (Flg_ck(Sys.stopFlag, STOP_ALPHA_FOG))
+                parts->InitDMATag(tags, Vu1_sc_vc_type0, Vu1_sc_vc_type0_e, Vu1_sc_vc_type1, Vu1_sc_vc_type1_e, 0);
+            else
+                parts->InitDMATag(tags, Vu1_sc_vc_type0, Vu1_sc_vc_type0_e, Vu1_sc_vc_type1, Vu1_sc_vc_type1_e, 0);
+            mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
+            if (g_rScr->clipGame) {
+                mats->field_0x154 = field_0xaf8;
+                mats->clipDist = clipDist;
+            } else {
+                mats->field_0x154 = 0.0f;
+                mats->clipDist = 100000.0f;
+            }
+            PrepareTransST(mdl, parts, tags, u, v);
+            cOriginParts::SetDrawListScrObj(parts, sys->bufferNo);
+            parts->Set2OTScrollBlock(&tags->trans[sys->bufferNo], 0);
+            parts->field_0x17c = 1;
+        } else {
+            parts->field_0x17c = 0;
+        }
+    }
+    mdl->Show();
+}
+
+void cScrSet::scrMdlTagSetMdlSTTest(cScrSetMdl *mdl, int no, u64 attr, f32 u, f32 v)
+{
+    SYSTEM_WORK *sys = &Sys;
+    u32 bufferNo = sys->bufferNo;
+    cOriginParts *parts;
+    PARTS_TAGS *tags;
+    G_MATS_SCROLL *mats;
+
+    parts = mdl->GetOriginPartsPointer(0);
+    tags = mdl->cObj::GetPartsTagPointer(0);
+    if (cOriginParts::GetSObjPrimMemory(parts, &gPrimMemoryInfoSObj, (int *)&cOriginParts::m_numUseSObjPrimInfo, 20, 440) == 1) {
+        parts->SetPartsTagScrollObj(tags, 23);
+        switch (mdl->GetAlphaType()) {
+        case 0:
+            parts->CreateDmaDataScrObjTest(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
+            break;
+        case 1:
+            parts->CreateDmaDataScrObjTest(SCR_ALPHA_SUB, &envTags[bufferNo][envNo], mdl->fogUse, 1);
+            break;
+        }
+        envNo++;
+        SetGlobalMatrix2DMA(tags->matrix[bufferNo], &tags->trans[bufferNo]);
+        if (Flg_ck(Sys.stopFlag, STOP_ALPHA_FOG))
+            parts->InitDMATag(tags, Vu1_sc_vc_type0, Vu1_sc_vc_type0_e, Vu1_sc_vc_type1, Vu1_sc_vc_type1_e, 0);
+        else
+            parts->InitDMATag(tags, Vu1_sc_vc_type0, Vu1_sc_vc_type0_e, Vu1_sc_vc_type1, Vu1_sc_vc_type1_e, 0);
+        mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
+        if (g_rScr->clipGame) {
+            mats->field_0x154 = field_0xaf8;
+            mats->clipDist = clipDist;
+        } else {
+            mats->field_0x154 = 0.0f;
+            mats->clipDist = 100000.0f;
+        }
+        PrepareTransST(mdl, parts, tags, u, v);
+        cOriginParts::SetDrawListScrObj(parts, sys->bufferNo);
+        parts->Set2OTScrollBlock(&tags->trans[sys->bufferNo], 0);
+        parts->field_0x17c = 1;
+    } else {
+        parts->field_0x17c = 0;
+    }
+    mdl->Show();
+}
 
 void cScrSet::scrMdlTransMdl(cScrSetMdl *mdl)
 {
@@ -370,7 +717,100 @@ void cScrSet::scrMdlTransMdlTest(cScrSetMdl *mdl)
     }
 }
 
-INCLUDE_ASM(scrMdlTagSet__7cScrSet);
+void cScrSet::scrMdlTagSet()
+{
+    VEC pos;
+    cScrSetMdl *mdl;
+    int x;
+    int z;
+    f32 rotSpeed;
+
+    if (!Flg_ck(Sys.stopFlag, STOP_BG))
+        MoveWind();
+    copyVec(pos, CamWork.get_pos());
+    x = (int)(pos[0] / 200.0f);
+    z = (int)(pos[2] / 200.0f);
+    CalcUvScroll();
+    envNo = 0;
+    for (int i = 0; i < DRAW_BLOCK_MAX; i++) {
+        int no = g_rScr->GetDrawBlockIndexByIndex(i, x, z);
+        if (no >= 0) {
+            for (mdl = block.first[no]; mdl; mdl = mdl->next) {
+                if (!mdl->forcedHide) {
+                    if (mdl->CheckClipViewVolume(mdl->pos, 20.0f))
+                        mdl->inSight = 1;
+                    else
+                        mdl->inSight = 0;
+                } else {
+                    mdl->inSight = 0;
+                }
+                if (mdl->inSight) {
+                    if (mdl->flag & cScrSetMdl::FLAG_JOINTS) {
+                        if (!Flg_ck(Sys.stopFlag, STOP_SCENARIO)) {
+                            if (mdl->state & cObj::OBJ_SIGNAL)
+                                mdl->PartsWorldCalc();
+                        } else {
+                            if (mdl->state & cObj::OBJ_SIGNAL)
+                                mdl->PauseProcessing();
+                        }
+                        mdl->CameraHitAlphaMove();
+                        EmCtrl.emArrayPushBack(mdl);
+                    } else {
+                        mdl->CameraHitAlphaMove();
+                        mdl->scrMdlTagSetMdl(this, mdl, 1, uvU, uvV);
+                        mdl->CalcOtZ();
+                    }
+                } else {
+                    mdl->Hide();
+                    mdl->CameraHitAlphaReset();
+                }
+            }
+        }
+    }
+
+    /* how fast the sky turns in each stage */
+    f32 skySpeed[20] = {
+        0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f,
+        0.0003f, 0.0003f, 0.0003f, 0.00015f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f,
+    };
+    if (Game.get_pRoom()->get_scr_no() >= 20)
+        rotSpeed = 0.0003f;
+    else
+        rotSpeed = skySpeed[Game.get_pRoom()->get_scr_no()];
+    mdl = farMdl[FAR_MDL_VIEW];
+    if (mdl) {
+        if (!Flg_ck(Sys.stopFlag, STOP_BG)) {
+            mdl->pos[0] = pos[0];
+            mdl->pos[2] = pos[2];
+            mdl->pos[3] = pos[3];
+            f32 (*mat)[4] = mdl->getWMat2();
+            mat[3][0] = pos[0];
+            mat[3][2] = pos[2];
+            mat[3][3] = pos[3];
+        }
+        mdl->CalcOtZ();
+        mdl->scrMdlTagSetMdl(this, mdl, 0, 0.0f, 0.0f);
+    }
+    mdl = farMdl[FAR_MDL_SKY];
+    if (mdl) {
+        if (!Flg_ck(Sys.stopFlag, STOP_BG)) {
+            mdl->pos[0] = pos[0];
+            mdl->pos[2] = pos[2];
+            mdl->pos[3] = pos[3];
+            f32 (*mat)[4] = mdl->getWMat2();
+            mat[3][0] = pos[0];
+            mat[3][2] = pos[2];
+            mat[3][3] = pos[3];
+            mdl->ang[1] += rotSpeed;
+            mdl->ang[1] = Adjust_theta(mdl->ang[1]);
+            if (mdl->ang[1] >= PI * 2.0f)
+                mdl->ang[1] = 0.0f;
+        }
+        mdl->PartsWorldCalc();
+        mdl->CalcOtZ();
+        mdl->scrMdlTagSetMdl(this, mdl, 0, 0.0f, 0.0f);
+    }
+}
 
 void cScrSet::scrMdlTagSetTest()
 {

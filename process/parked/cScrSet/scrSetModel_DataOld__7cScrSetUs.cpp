@@ -1,52 +1,48 @@
-/* 62.24%, first draft: ours has 43 instructions more, 107 blocks for 93. Not tried further. Look at the first loop first (push_back on
-   originPartsListTbl[i], its address made from i twice), then at the loop condition of the models (the next entry is in $fp from the start).
-   scrSetModel_DataOld is nearly the same function: it asks cMdb::getStripNum() for the number of the parts. */
-int cScrSet::scrSetModel_DataTest(u16 roomNo)
+/* 98.10%: only three stack places (0x40, 0x44, 0x48) are exchanged: &block, i + 1 of the first and of the second loop, in the order of the hash table of
+   gcse. It needs a table of 343 (677 to 680 instructions in front of the pass; here 673, gcse.py): 4 more that vanish later. Next: permute.py. */
+int cScrSet::scrSetModel_DataOld(u16 roomNo)
 {
     SCR_SET_FILE *file;
-    SCR_SET_DATA *data;
-    cScrSetMdl *mdl;
-    u32 num;
-    u32 i;
-    u32 j;
-    u32 partsNo = 0;
-    u32 tagNo;
 
-    for (int k = 0; k < MDL_MAX; k++)
-        uvMdl[k] = NULL;
-    for (int k = 0; k < MDL_MAX; k++)
-        this->mdl[k] = NULL;
     file = (SCR_SET_FILE *)FileReadAlloc(SCR_FILE_SET + roomNo, cMemory::HEAP_DEFAULT, NULL);
-    if (file == NULL || modelTbl == NULL)
+    if (file == NULL)
         return 0;
-    num = file->num;
-    data = file->data;
+    if (modelTbl == NULL)
+        return 0;
+    u32 num = file->num;
+    SCR_SET_DATA *data = file->data;
     uvMdlNum = file->uvMdlNum;
     mdlNum = file->mdlNum;
-    for (i = 0; i < modelNum; i++) {
+    u32 partsNo = 0;
+    for (u32 i = 0; i < modelNum; i++) {
         originPartsListTbl[i].clear();
         if (modelTbl[i].hasJoints) {
             modelTbl[i].mdbPtr = ObjLoad.mdbPtrSet(modelTbl[i].mdb);
             if (modelTbl[i].motion)
                 pkMtnALLOffsetToPhysicalAddress((void *)modelTbl[i].motion);
         } else {
-            originPartsListTbl[i].push_back(originParts[partsNo]);
-            partsNo++;
+            cMdb mdb(modelTbl[i].mdb);
+            int stripNum = mdb.getStripNum();
+            for (int j = 0; j < stripNum; j++) {
+                originPartsListTbl[i].push_back(originParts[partsNo]);
+                partsNo++;
+            }
         }
     }
-    tagNo = 0;
-    for (i = 0; i < num; i++, data++) {
+    u32 tagNo = 0;
+    for (u32 i = 0; i < num; i++, data++) {
+        cScrSetMdl *mdl;
         if (modelTbl[data->modelNo].hasJoints) {
             mdl = createScrSetWait();
             waitMdl.push_back(mdl);
             mdl->flag |= cScrSetMdl::FLAG_JOINTS;
-            void *motion;
-            if (modelTbl[data->modelNo].useCommonMotion == 1)
-                motion = motionFile;
-            else
-                motion = (void *)modelTbl[data->modelNo].motion;
-            if (motion)
-                mdl->setMotionPtr(motion);
+            if (modelTbl[data->modelNo].useCommonMotion == 1) {
+                if (motionFile)
+                    mdl->setMotionPtr(motionFile);
+            } else {
+                if (modelTbl[data->modelNo].motion)
+                    mdl->setMotionPtr((void *)modelTbl[data->modelNo].motion);
+            }
         } else if (data->flag & cScrSetMdl::FLAG_UV_SCROLL) {
             mdl = createScrSetSt();
         } else {
@@ -95,21 +91,23 @@ int cScrSet::scrSetModel_DataTest(u16 roomNo)
         mdl->modelNo = data->modelNo;
         mdl->field_0x244 = modelTbl[data->modelNo].sequence;
         if (!modelTbl[data->modelNo].hasJoints) {
-            for (j = 0; j < originPartsListTbl[data->modelNo].size(); j++) {
+            for (u32 j = 0; j < originPartsListTbl[data->modelNo].size(); j++) {
                 originPartsListTbl[data->modelNo][j]->SetData(j, (u32 *)modelTbl[data->modelNo].mdb, 0);
                 mdl->SetOriginParts(originPartsListTbl[data->modelNo][j]);
                 mdl->cObj::SetPartsTag(partsTags[tagNo++]);
-                originPartsListTbl[data->modelNo][j]->CalcUsePrimMemorySizeTest();
+                originPartsListTbl[data->modelNo][j]->CalcUsePrimMemorySize();
             }
         }
         if (!modelTbl[data->modelNo].hasJoints) {
             mdl->setupModel_MdbT(modelTbl[data->modelNo].mdb, 0);
-            mdl->setupModel_T32TScroll(SCR_FILE_TEXTURE + Game.get_pRoom()->get_scr_no(), modelTbl[data->modelNo].mdb, texture,
+            mdl->setupModel_T32T(SCR_FILE_TEXTURE + Game.get_pRoom()->get_scr_no(), modelTbl[data->modelNo].mdb, texture,
                 VinfoSub[VRAM_SCR].texAddr, VinfoSub[VRAM_SCR].loadClutNo, VRAM_SCR);
             mdl->PartsWorldCalc();
             mdl->Hide();
             cMdb mdb(modelTbl[data->modelNo].mdb);
-            if (!mdb.isWeightedModel() || !mdb.isVertexColorModel())
+            if (!mdb.isWeightedModel())
+                mdl->SetScrMdlType(cScrSetMdl::TYPE_NORMAL);
+            else if (!mdb.isVertexColorModel())
                 mdl->SetScrMdlType(cScrSetMdl::TYPE_NORMAL);
             else
                 mdl->SetScrMdlType(cScrSetMdl::TYPE_W2);
@@ -117,12 +115,12 @@ int cScrSet::scrSetModel_DataTest(u16 roomNo)
             mdl->SetScrMdlType(cScrSetMdl::TYPE_JOINTS);
         }
     }
-    for (i = 0; i < block.num; i++) {
+    for (u32 i = 0; i < block.getNum(); i++) {
         int no = 0;
-        for (mdl = block.first[i]; mdl; mdl = mdl->next)
+        for (cScrSetMdl *mdl = block.first[i]; mdl; mdl = mdl->next)
             mdl->blockNo = no++;
     }
-    Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1021);
+    Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1507);
     SetBGFog(0);
     return 1;
 }
