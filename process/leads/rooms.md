@@ -15,7 +15,7 @@
 - Local tables of `VEC` are copied with `lq`/`sq`, those of the `..ONLY` structures with `ldl`/`ld`. File tables end with 0xff and are walked with a `u8` index.
 - "The message is shown now or was already shown" (`isMsgPlay(no) || !isMsgStacked(no)`) is a macro in `r003`; as an inline function it does not match.
 - `EmCtrl.emDrawMax`: how many enemies are drawn; events lower it before a big scene. `cCockpit::setMultiGauge`: the gauge of a room's own count (r005). Its flags for "said once" and "message, then action" are the pattern for a room with a story.
-- Every room but `r007` is complete with its data. Strings in front: `cScrSet.h` before the room's own header in `r00f` and `r012`; type names stand in the order of the classes. `r00f` is the same battle as `r012`: compare first when a room looks like another one.
+- Every room is complete with its data. Strings in front: `cScrSet.h` before the room's own header in `r00f` and `r012`; type names stand in the order of the classes. `r00f` is the same battle as `r012`: compare first when a room looks like another one.
 - `r00c` hides its gates without the variable `mdl`: `pScrSetWork->mdl[N]->Forced_Hide_On();`. When only the registers of a gate function differ, try the other form.
 - Steps of a room as member functions: `void (r00c::*panicMove)();`, set with `= &r00c::name`, called with `(this->*panicMove)()`; in the asm an unaligned 8-byte copy from `.rodata`.
 - `Set_TimeEvent(n, frames)` also sets flags that belong to no event: name them in an `enum FLAG` of the room.
@@ -32,7 +32,7 @@
 - `memset` and single `sh`/`sb` for each element of a `..ONLY` list, then a copy of the whole: its initialiser takes values from another local table (`hitMdl` in `r008`).
 - A last frame that is stored on every path (`seFrame = frame;`): an early `return` with its own copy of the stores changes the registers (`r_NotStopPause_Move` of `r001`).
 - An inline `if (p == NULL) return 0; if (flag) return 1; return 0;` has two `jr $ra` when it stands alone, and `li 1; movz` where it is used (`die_check` of `r001`).
-- Everything but `set_BatteryAtk` of `r007` (parked; `SEMove`: the first test is `ROOM_FLAG_END`) and `r00b` are written. A gauge of a unit's losses: `down_ArmyGauge` / `check_ArmyGauge` of `r00b`; a model with a motion of its own: `cScrSetMdlWait` (`move_Battery` of `r007`).
+- `SEMove` of `r007`: the first test is `ROOM_FLAG_END`. A gauge of a unit's losses: `down_ArmyGauge` / `check_ArmyGauge` of `r00b`; a model with a motion of its own: `cScrSetMdlWait` (`move_Battery` of `r007`).
 - A pointer behind members (`rootMove[i].unit->begin` / `->end`): written out each time matches (`down_ArmyGauge`), a local `unit` gives other registers.
 - `CamWork.get_dir()` for the direction of the camera, not `CamWork.dir`.
 - `r00d` has every function. A table of pairs read as `(i * 4) | 2` in the asm: a flat array with `tbl[i * 2]` and `tbl[i * 2 + 1]`, not a struct or `[][2]` (`disp_control`). A walk over `list[i]` that copies the pointer (`daddu`): a local for the list, then an index (`dispAllArea`).

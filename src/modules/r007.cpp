@@ -7,17 +7,14 @@
 #include "cCockpit.h"
 #include "cGame.h"
 #include "cScrSet.h"
+#include "cScroll.h"
 #include "cSndSE.h"
 #include "caplib.h"
 #include "em_sub.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "main.h"
 #include "sub.h"
-
-/* Lists and buffers of the scenery, the effects and the cockpit are still missing from the headers. */
-INCLUDE_DATA
 
 enum
 {
@@ -56,7 +53,7 @@ static f32 firePosFront[] = { 2202.0f, 2362.0f, 1913.0f, 2441.0f, 1764.0f, 2277.
 static f32 firePosBack[] = { 2451.0f, 5547.0f, 2256.0f, 5348.0f, 1983.0f, 5284.0f, 1859.0f, 5525.0f, 1510.0f, 5590.0f,
                              1224.0f, 5544.0f, 1136.0f, 5261.0f, 811.0f, 5589.0f, 789.0f, 5352.0f, 890.0f, 5266.0f };
 /* The chance of an aimed shell in percent, by the number of lists without one. */
-static f32 aimRate[] = { 0.0f, 20.0f, 35.0f, 45.0f, 50.0f, 100.0f };
+static f32 aimRate[] = { 0.0f, 20.0f, 35.0f, 45.0f, 50.0f, 100.0f, -1.0f };
 
 void cR007_EV0704::Event_Init()
 {
@@ -514,7 +511,20 @@ int r007::check_Plmove()
     return 0;
 }
 
-INCLUDE_ASM(set_BatteryAtk__4r007Pff);
+void r007::set_BatteryAtk(f32 *pos, f32 height)
+{
+    ATK_CK_WORK atk;
+
+    atk.power = height;
+    atk.kind = ATK_CK_WORK::ATK_KIND_2;
+    atk.flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
+    atk.range = 30.0f;
+    atk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+    atk.no = 0;
+    atk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+    atk.se = ATK_CK_WORK::ATK_SE_NONE;
+    Attack_ck_no_enemy(pos, atk);
+}
 
 void r007::checkMsgNaviMapEffect()
 {
