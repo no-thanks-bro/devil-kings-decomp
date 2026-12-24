@@ -6,7 +6,6 @@
 #include "cEmCtrl.h"
 #include "cCamera.h"
 #include "eeregs.h"
-#include "include_asm.h"
 #include "libdma.h"
 #include "libgraph.h"
 #include "libgs.h"

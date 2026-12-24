@@ -238,5 +238,4 @@ public:
 
 extern cEvent Event;
 
-
 #endif

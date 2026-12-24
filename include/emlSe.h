@@ -5,7 +5,8 @@
 
 /* A sound: what to play, or which ones are meant and what to change. `flag` says what is given;
    the functions mlAdd...Req() set a value together with its flag. */
-enum {
+enum
+{
     SE_FLAG_PRIORITY = 0x1,
     SE_FLAG_GLOBAL = 0x2,   /* one of: all banks, */
     SE_FLAG_PHYSICAL = 0x4, /* the bank with this number in the memory map, */
@@ -25,13 +26,15 @@ enum {
 };
 
 /* `attr` of a sound. GUESS: a sound on the left has SE_ATTR_FRONT alone, one behind the listener lacks it. */
-enum {
+enum
+{
     SE_ATTR_FRONT = 0x1,
     SE_ATTR_RIGHT = 0x40,
     SE_ATTR_REAR = 0x80
 };
 
-typedef struct SE_PARAM {
+typedef struct SE_PARAM
+{
     u16 flag;       /* 0x00 */
     u8 attr;        /* 0x02 */
     u8 priority;    /* 0x03 */
@@ -49,45 +52,46 @@ typedef struct SE_PARAM {
 } SE_PARAM;
 
 /* What belongs to a request of mlSeSetCondition(); nobody calls it. */
-typedef struct SE_CONDITION {
+typedef struct SE_CONDITION
+{
     s16 field_0x0[3]; /* 0x0: not used by any function */
 } SE_CONDITION;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-int mlSeSetLfo(SE_PARAM* se, u16 a, u16 b, u16 c, u16 d);
-int mlSeStop(SE_PARAM* se);
-int mlSeKeyoff(SE_PARAM* se);
+int mlSeSetLfo(SE_PARAM *se, u16 a, u16 b, u16 c, u16 d);
+int mlSeStop(SE_PARAM *se);
+int mlSeKeyoff(SE_PARAM *se);
 int mlSeStopAll();
 int mlSeKeyoffAll();
 int mlSeStopBankAll(int bank);
 int mlSeKeyoffBankAll(int bank);
 int mlSeStopGlobalAll();
 int mlSeKeyoffGlobalAll();
-int mlSeSetRealTimeParam(SE_PARAM* se);
-int mlSeSetCondition(SE_PARAM* se, SE_CONDITION* condition);
+int mlSeSetRealTimeParam(SE_PARAM *se);
+int mlSeSetCondition(SE_PARAM *se, SE_CONDITION *condition);
 int mlSeSetEffect(int core, int mode, s16 depth, u8 delay, u8 feedback);
-int mlSeSendBd2Spu(const void* bd, u32 addr, u32 size);
-int mlSeGetUsedVoiceNumOnReq(SE_PARAM* se);
-int PlaySe(SE_PARAM* se, u16 bank, u16 prog);
+int mlSeSendBd2Spu(const void *bd, u32 addr, u32 size);
+int mlSeGetUsedVoiceNumOnReq(SE_PARAM *se);
+int PlaySe(SE_PARAM *se, u16 bank, u16 prog);
 
-int mlAddPrioReq(SE_PARAM* se, u32 priority);
-int mlAddGlobalBankReq(SE_PARAM* se);
-int mlAddPhysBankReq(SE_PARAM* se, int bank);
-int mlAddBankReq(SE_PARAM* se, int bank);
-int mlAddId1Req(SE_PARAM* se, int id1);
-int mlAddId2Req(SE_PARAM* se, int id2);
-int mlAddNoteReq(SE_PARAM* se, int note);
-int mlAddGuidReq(SE_PARAM* se, u32 guid);
-int mlAddVolAbsReq(SE_PARAM* se, int vol);
-int mlAddVolRelReq(SE_PARAM* se, int vol);
-int mlAddVolPecReq(SE_PARAM* se, int percent);
-int mlAddPanAbsReq(SE_PARAM* se, int pan);
-int mlAddPanRelReq(SE_PARAM* se, int pan);
-int mlAddPitchAbsReq(SE_PARAM* se, int pitch);
-int mlAddPitchRelReq(SE_PARAM* se, int pitch);
-int mlAddPitchbendReq(SE_PARAM* se, int pitchbend);
+int mlAddPrioReq(SE_PARAM *se, u32 priority);
+int mlAddGlobalBankReq(SE_PARAM *se);
+int mlAddPhysBankReq(SE_PARAM *se, int bank);
+int mlAddBankReq(SE_PARAM *se, int bank);
+int mlAddId1Req(SE_PARAM *se, int id1);
+int mlAddId2Req(SE_PARAM *se, int id2);
+int mlAddNoteReq(SE_PARAM *se, int note);
+int mlAddGuidReq(SE_PARAM *se, u32 guid);
+int mlAddVolAbsReq(SE_PARAM *se, int vol);
+int mlAddVolRelReq(SE_PARAM *se, int vol);
+int mlAddVolPecReq(SE_PARAM *se, int percent);
+int mlAddPanAbsReq(SE_PARAM *se, int pan);
+int mlAddPanRelReq(SE_PARAM *se, int pan);
+int mlAddPitchAbsReq(SE_PARAM *se, int pitch);
+int mlAddPitchRelReq(SE_PARAM *se, int pitch);
+int mlAddPitchbendReq(SE_PARAM *se, int pitchbend);
 
 int mlSeSetMMIX(int core, u16 mix);
 #ifdef __cplusplus

@@ -260,8 +260,7 @@ public:
     virtual ~cEmCtrl() {}
     void freeRootFile()
     {
-        if (rootFile)
-        {
+        if (rootFile) {
             Memory.freeHeap(rootFile, cMemory::HEAP_DEFAULT, 0, "D:/muhon/prog/cEmCtrl.h", 352);
             rootFile = NULL;
         }

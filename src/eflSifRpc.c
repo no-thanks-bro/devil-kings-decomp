@@ -10,7 +10,8 @@
 #define ALIGN64 __attribute__((aligned(64)))
 
 /* The programs on the I/O processor that take the requests */
-enum {
+enum
+{
     COMMAND_SERVER = 0x01234567,
     STATUS_SERVER = 0x09876543,
     THREAD_SERVER = 0x77755500
@@ -20,12 +21,14 @@ static sceSifClientData command_client;
 static sceSifClientData status_client;
 static sceSifClientData thread_client;
 
-static struct {
+static struct
+{
     u8 send[0x40];
     u8 receive[0x40];
 } command_buffer ALIGN64;
 
-static struct {
+static struct
+{
     u8 send[0x20];
     u8 receive[0x20];
 } status_buffer ALIGN64;
@@ -34,15 +37,16 @@ static u8 thread_send[0x10] ALIGN64;
 static u8 thread_receive[0x400] ALIGN64;
 
 /* The current request */
-static sceSifClientData* client;
-static u8* send_buffer;
-static u8* receive_buffer;
+static sceSifClientData *client;
+static u8 *send_buffer;
+static u8 *receive_buffer;
 static u32 send_size;
 static u32 receive_size;
 
 static int rpc_sema; /* made, but never waited for */
 
-int flSifRpcInit() {
+int flSifRpcInit()
+{
     SemaParam sema;
 
     sema.initCount = 1;
@@ -78,7 +82,8 @@ int flSifRpcInit() {
 }
 
 /* Sends a request and waits for the reply */
-void* flSifRpcSend(u32 kind, void* data, u32 size) {
+void *flSifRpcSend(u32 kind, void *data, u32 size)
+{
     int result;
 
     switch (kind) {

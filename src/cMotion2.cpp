@@ -4,7 +4,6 @@
 #include "AtariCtrl.h"
 #include "caplib.h"
 #include "quaternion.h"
-#include "include_asm.h"
 
 static cQUATERNION Quaternion;
 
@@ -95,15 +94,12 @@ void cMotion2::initWorks_normal(f32 frame, MOTION_HALF half, bool setParts)
     m->oldFrame = m->frame - m->speed;
     if (setParts == true)
         m->partsBit = getPartsBitTable(m);
-    if (half == MOTION_HALF_0)
-    {
+    if (half == MOTION_HALF_0) {
         rootPosKey = 0;
         rootAngKey = 0;
     }
-    for (int i = 0; i < partsNum; i++)
-    {
-        if (m->isMoveParts(i) == true)
-        {
+    for (int i = 0; i < partsNum; i++) {
+        if (m->isMoveParts(i) == true) {
             posKey[i] = 0;
             angKey[i] = 0;
         }
@@ -114,56 +110,41 @@ void cMotion2::initWorks_reverse(f32 frame, MOTION_HALF half, bool setParts)
 {
     _Motion *m = &motion[half];
 
-    if (m->body.data != NULL)
-    {
+    if (m->body.data != NULL) {
         m->frame = getFrameNum(half);
         m->oldFrame = m->frame - m->speed;
-    }
-    else
-    {
+    } else {
         m->frame = 0.0f;
         m->oldFrame = 0.0f;
     }
     if (setParts == true)
         m->partsBit = getPartsBitTable(m);
 
-    if (m->body.data != NULL)
-    {
+    if (m->body.data != NULL) {
         MtnJoint *root = *m->body.rootJoint;
-        if (half == MOTION_HALF_0)
-        {
+        if (half == MOTION_HALF_0) {
             rootPosKey = root->posNum - 1;
             rootAngKey = root->angNum - 1;
         }
-        for (int i = 0; i < partsNum; i++)
-        {
-            if (m->isMoveParts(i) == true)
-            {
+        for (int i = 0; i < partsNum; i++) {
+            if (m->isMoveParts(i) == true) {
                 MtnJoint *joint = m->body.getJoint(i);
-                if (joint != NULL)
-                {
+                if (joint != NULL) {
                     posKey[i] = joint->posNum - 1;
                     angKey[i] = joint->angNum - 1;
-                }
-                else
-                {
+                } else {
                     posKey[i] = 0;
                     angKey[i] = 0;
                 }
             }
         }
-    }
-    else
-    {
-        if (half == MOTION_HALF_0)
-        {
+    } else {
+        if (half == MOTION_HALF_0) {
             rootPosKey = 0;
             rootAngKey = 0;
         }
-        for (int i = 0; i < partsNum; i++)
-        {
-            if (m->isMoveParts(i) == true)
-            {
+        for (int i = 0; i < partsNum; i++) {
+            if (m->isMoveParts(i) == true) {
                 posKey[i] = 0;
                 angKey[i] = 0;
             }
@@ -206,8 +187,7 @@ void cMotion2::initMoveWorks_normal(f32 frame, bool isStart)
     SetNoMove(rootPos);
     capVu0UnitVector(rootAng);
     SetNoMove(lastMove);
-    if (motion[MOTION_HALF_0].body.data != NULL && frame > 0.0f)
-    {
+    if (motion[MOTION_HALF_0].body.data != NULL && frame > 0.0f) {
         _getNullMove(frame, motion[MOTION_HALF_0].flag, move, turn);
         copyVec(lastMove, move);
     }
@@ -221,8 +201,7 @@ void cMotion2::initMoveWorks_reverse(f32 frame, bool isStart)
     SetNoMove(rootPos);
     capVu0UnitVector(rootAng);
     SetNoMove(lastMove);
-    if (motion[MOTION_HALF_0].body.data != NULL)
-    {
+    if (motion[MOTION_HALF_0].body.data != NULL) {
         _getNullMove(frame, motion[MOTION_HALF_0].flag, move, turn);
         copyVec(lastMove, move);
     }
@@ -271,10 +250,8 @@ void cMotion2::setNotMatrixBlend(int no)
 {
     cParts *parts = topParts;
 
-    for (u32 i = 0; i < obj->mdb.getPartsNum(); i++)
-    {
-        if (i == no)
-        {
+    for (u32 i = 0; i < obj->mdb.getPartsNum(); i++) {
+        if (i == no) {
             parts->setBlendSwitch(0);
             return;
         }
@@ -287,8 +264,7 @@ void cMotion2::setNoMotionParts()
 {
     cParts *parts = restParts;
 
-    for (u32 i = 0; i < restPartsNum; i++)
-    {
+    for (u32 i = 0; i < restPartsNum; i++) {
         f32 (*m)[4] = parts->getLMat2();
         sceVu0UnitMatrix(m);
         sceVu0RotMatrixX(m, m, parts->ang[0]);
@@ -303,8 +279,7 @@ void cMotion2::initPartsBlendSwitch()
 {
     cParts *parts = topParts;
 
-    for (u32 i = 0; i < obj->mdb.getPartsNum(); i++)
-    {
+    for (u32 i = 0; i < obj->mdb.getPartsNum(); i++) {
         parts->setBlendSwitch(1);
         parts = parts->child;
     }
@@ -316,8 +291,7 @@ void cMotion2::init(cObj *model, void *data)
     partsNum = model->numParts;
     rootParts = model;
     topParts = model->child;
-    for (u32 i = 0; i < MOTION_HALF_MAX; i++)
-    {
+    for (u32 i = 0; i < MOTION_HALF_MAX; i++) {
         motion[i].body.data = NULL;
         motion[i].body.header = NULL;
         motion[i].body.jointNum = 0;
@@ -345,8 +319,7 @@ void *cMotion2::getPackedMotion(void *pack, u8 no, u8 *realNo)
     if (no >= package->num)
         return package->motion[0];
     MtnHeader **motion = package->motion;
-    if (motion[no] != NULL)
-    {
+    if (motion[no] != NULL) {
         if (realNo != NULL)
             *realNo = no;
         return motion[no];
@@ -373,10 +346,8 @@ u32 cMotion2::getPartsBitTable(_Motion *m)
 {
     u32 bits = 0;
 
-    if (m->body.data != NULL)
-    {
-        for (u32 i = 1; i < m->body.header->jointNum; i++)
-        {
+    if (m->body.data != NULL) {
+        for (u32 i = 1; i < m->body.header->jointNum; i++) {
             MtnJoint *joint = m->body.getJoint(i - 1);
             if (joint != NULL && (joint->pos != NULL || joint->ang != NULL))
                 bits |= 1 << (i - 1);
@@ -406,18 +377,14 @@ u16 cMotion2::liner_normal(MtnPartsFrameData *data, u16 *time, u16 num, u16 key,
 
     if (num == 0)
         return key;
-    if (num == 1)
-    {
+    if (num == 1) {
         CopyFrameData(out, data);
         return key;
     }
 
-    if (time[key + 1] < frame)
-    {
-        for (int i = key + 1; i < num; i++)
-        {
-            if (time[i] >= frame)
-            {
+    if (time[key + 1] < frame) {
+        for (int i = key + 1; i < num; i++) {
+            if (time[i] >= frame) {
                 from = &data[i - 1];
                 to = &data[i];
                 fromTime = time[i - 1];
@@ -426,16 +393,12 @@ u16 cMotion2::liner_normal(MtnPartsFrameData *data, u16 *time, u16 num, u16 key,
                 break;
             }
         }
-    }
-    else if (time[key + 1] >= frame)
-    {
+    } else if (time[key + 1] >= frame) {
         from = &data[key];
         to = &data[key + 1];
         fromTime = time[key];
         toTime = time[key + 1];
-    }
-    else if (time[num - 1] <= frame)
-    {
+    } else if (time[num - 1] <= frame) {
         from = &data[num - 2];
         to = &data[num - 1];
         fromTime = time[num - 2];
@@ -464,33 +427,25 @@ u16 cMotion2::liner_reverse(MtnPartsFrameData *data, u16 *time, u16 num, u16 key
 
     if (num == 0)
         return key;
-    if (num == 1)
-    {
+    if (num == 1) {
         CopyFrameData(out, data);
         return key;
     }
 
-    if (time[0] >= frame)
-    {
+    if (time[0] >= frame) {
         from = &data[1];
         to = &data[0];
         fromTime = time[1];
         toTime = time[0];
         key = 1;
-    }
-    else if (time[key - 1] <= frame)
-    {
+    } else if (time[key - 1] <= frame) {
         from = &data[key];
         to = &data[key - 1];
         fromTime = time[key];
         toTime = time[key - 1];
-    }
-    else if (time[key - 1] > frame)
-    {
-        for (int i = key - 1; i > -1; i--)
-        {
-            if (time[i] <= frame)
-            {
+    } else if (time[key - 1] > frame) {
+        for (int i = key - 1; i > -1; i--) {
+            if (time[i] <= frame) {
                 from = &data[i + 1];
                 to = &data[i];
                 fromTime = time[i + 1];
@@ -529,14 +484,11 @@ int cMotion2::liner2(s8 no, f32 frame, _Motion *m, u32 flag, f32 *pos, f32 *ang)
     u16 *pPosKey;
     u16 *pAngKey;
 
-    if (no == -1)
-    {
+    if (no == -1) {
         joint = *m->body.rootJoint;
         pPosKey = &rootPosKey;
         pAngKey = &rootAngKey;
-    }
-    else
-    {
+    } else {
         joint = m->body.getJoint(no);
         pPosKey = &posKey[no];
         pAngKey = &angKey[no];
@@ -548,14 +500,12 @@ int cMotion2::liner2(s8 no, f32 frame, _Motion *m, u32 flag, f32 *pos, f32 *ang)
     u16 *posTime = joint->posTime;
     MtnPartsFrameData *angData = joint->ang;
     u16 *angTime = joint->angTime;
-    if (posData != NULL)
-    {
+    if (posData != NULL) {
         *pPosKey = liner(posData, posTime, joint->posNum, *pPosKey, frame, flag, pos);
         pos[3] = 1.0f;
         ret |= 1;
     }
-    if (angData != NULL)
-    {
+    if (angData != NULL) {
         *pAngKey = liner(angData, angTime, joint->angNum, *pAngKey, frame, flag, ang);
         ang[3] = 0.0f;
         ret |= 2;
@@ -571,15 +521,13 @@ int cMotion2::GetPartsMotion(cParts *parts, int no, f32 frame, f32 *pos, f32 *an
 
     copyVec(pos, parts->pos);
     capVu0UnitVector(ang);
-    if ((m->flag & _Motion::FLAG_MIRROR) && mirrorTbl != NULL)
-    {
+    if ((m->flag & _Motion::FLAG_MIRROR) && mirrorTbl != NULL) {
         no = mirrorTbl[no];
         isMirror = 1;
     }
     if (no < getJointNum() - 1)
         ret = liner2(no, frame, m, m->flag, pos, ang);
-    if (isMirror == 1)
-    {
+    if (isMirror == 1) {
         ang[1] = -ang[1];
         ang[2] = -ang[2];
     }
@@ -595,10 +543,8 @@ void cMotion2::updateLocalMatrix(f32 frame, u16 flag, MOTION_HALF half)
     cParts *waist = obj->child;
     cParts *parts = waist->child;
 
-    for (int i = 1; i < getJointNum() - 1; i++)
-    {
-        if (m->isMoveParts(i) == true)
-        {
+    for (int i = 1; i < getJointNum() - 1; i++) {
+        if (m->isMoveParts(i) == true) {
             int ret = GetPartsMotion(parts, i, frame, pos, ang, half);
             if (half == MOTION_HALF_0 && (ret & 1) && (i == 9 || i == 14))
                 copyVec(waistPos, pos);
@@ -627,8 +573,7 @@ void cMotion2::_getNullMove(f32 frame, u16 flag, f32 *outMove, f32 *outTurn)
     _Motion *m = &motion[MOTION_HALF_0];
     liner2(-1, frame, m, m->flag, pos, ang);
     capVu0SubVectorXYZ(turn, ang, rootAng);
-    if (flag & _Motion::FLAG_ROOT_MOVE)
-    {
+    if (flag & _Motion::FLAG_ROOT_MOVE) {
         capVu0SubVectorXYZ(move, pos, rootPos);
         if (flag & _Motion::FLAG_MIRROR)
             move[0] = -move[0];
@@ -639,9 +584,7 @@ void cMotion2::_getNullMove(f32 frame, u16 flag, f32 *outMove, f32 *outTurn)
         sceVu0RotMatrixY(rot, rot, rotAng[1]);
         sceVu0RotMatrixZ(rot, rot, rotAng[2]);
         sceVu0ApplyMatrix(move, rot[0], move);
-    }
-    else
-    {
+    } else {
         SetNoMove(move);
     }
     copyVec(rootAng, ang);
@@ -699,8 +642,7 @@ int cMotion2::blendQ(MOTION_HALF half)
 
     f32 rate = m->frame / (m->blendFrame + m->startFrame);
     cParts *parts = topParts;
-    for (int i = 0; i < partsNum; i++)
-    {
+    for (int i = 0; i < partsNum; i++) {
         f32 (*now)[4] = parts->getLMat2();
         f32 (*old)[4] = parts->get_oldLMat();
         if (parts->getBlendSwitch() == 1)
@@ -712,8 +654,7 @@ int cMotion2::blendQ(MOTION_HALF half)
 
 void cMotion2::saveLocalMatrix()
 {
-    for (int i = 0; i < partsNum; i++)
-    {
+    for (int i = 0; i < partsNum; i++) {
     }
 }
 
@@ -759,8 +700,7 @@ void cMotion2::setMotion2_normal(void *data, void *unused, void *seq, f32 frame,
     m->body.data = NULL;
     restPartsNum = 0;
     restParts = topParts;
-    if (data == NULL)
-    {
+    if (data == NULL) {
         initWorks(start, half, true);
         if (half == MOTION_HALF_0)
             initMoveWorks0();
@@ -783,8 +723,7 @@ void cMotion2::setMotion2_normal(void *data, void *unused, void *seq, f32 frame,
     sequence[half].set(seq, (flag >> 1) & 1);
     if (flag & _Motion::FLAG_STOP)
         m->speed = 0.0f;
-    else
-    {
+    else {
         SeqInfo *info = sequence[half].info;
         m->speed = info != NULL ? info->interval : 1.0f;
     }
@@ -809,8 +748,7 @@ void cMotion2::setMotion2_reverse(void *data, void *unused, void *seq, f32 frame
     m->body.data = NULL;
     restPartsNum = 0;
     restParts = topParts;
-    if (data == NULL)
-    {
+    if (data == NULL) {
         initWorks(start, half, true);
         if (half == MOTION_HALF_0)
             initMoveWorks0();
@@ -833,8 +771,7 @@ void cMotion2::setMotion2_reverse(void *data, void *unused, void *seq, f32 frame
     sequence[half].set(seq, (flag >> 1) & 1);
     if (flag & _Motion::FLAG_STOP)
         m->speed = 0.0f;
-    else
-    {
+    else {
         SeqInfo *info = sequence[half].info;
         m->speed = info != NULL ? info->interval : 1.0f;
     }
@@ -863,15 +800,13 @@ int cMotion2::moveMotion_normal(MOTION_HALF half)
 {
     _Motion *m = &motion[half];
 
-    if (m->body.data == NULL)
-    {
+    if (m->body.data == NULL) {
         initSequenceWork_Loop(half);
         m->state = _Motion::STATE_PLAY;
         return 0;
     }
 
-    switch (m->state)
-    {
+    switch (m->state) {
     case _Motion::STATE_PLAY:
         m->oldFrame = m->frame;
         m->frame += m->speed;
@@ -887,8 +822,7 @@ int cMotion2::moveMotion_normal(MOTION_HALF half)
         m->frame = 0.0f;
         m->oldFrame = 0.0f - m->speed;
         m->loopNum++;
-        if (half == MOTION_HALF_0)
-        {
+        if (half == MOTION_HALF_0) {
             VEC move;
             copyVec(move, lastMove);
             initMoveWorks(0.0f, false);
@@ -898,8 +832,7 @@ int cMotion2::moveMotion_normal(MOTION_HALF half)
         break;
     }
 
-    if (half == MOTION_HALF_0)
-    {
+    if (half == MOTION_HALF_0) {
         _getNullMove(m->frame, m->flag, rootMove, rootTurn);
         if (m->loopNum != 0 && m->state == _Motion::STATE_LOOP)
             capVu0AddVectorXYZ(rootMove, rootMove, lastMove);
@@ -912,8 +845,7 @@ int cMotion2::moveMotion_normal(MOTION_HALF half)
     m->seqFlag = sequence[half].getFlag(m->oldFrame, m->frame, m->seqNo, &seqNo, &m->se);
     m->seqNo = seqNo;
     m->state = _Motion::STATE_PLAY;
-    if (m->frame >= getFrameNum(half))
-    {
+    if (m->frame >= getFrameNum(half)) {
         if (m->flag & _Motion::FLAG_LOOP)
             m->state = _Motion::STATE_LOOP;
         else
@@ -926,15 +858,13 @@ int cMotion2::moveMotion_reverse(MOTION_HALF half)
 {
     _Motion *m = &motion[half];
 
-    if (m->body.data == NULL)
-    {
+    if (m->body.data == NULL) {
         initSequenceWork_Loop(half);
         m->state = _Motion::STATE_PLAY;
         return 0;
     }
 
-    switch (m->state)
-    {
+    switch (m->state) {
     case _Motion::STATE_PLAY:
         m->oldFrame = m->frame;
         m->frame += m->speed;
@@ -950,8 +880,7 @@ int cMotion2::moveMotion_reverse(MOTION_HALF half)
         m->frame = getFrameNum(half);
         m->oldFrame = m->frame - m->speed;
         m->loopNum++;
-        if (half == MOTION_HALF_0)
-        {
+        if (half == MOTION_HALF_0) {
             VEC move;
             copyVec(move, lastMove);
             initMoveWorks(getFrameNum(MOTION_HALF_0), false);
@@ -961,8 +890,7 @@ int cMotion2::moveMotion_reverse(MOTION_HALF half)
         break;
     }
 
-    if (half == MOTION_HALF_0)
-    {
+    if (half == MOTION_HALF_0) {
         _getNullMove(m->frame, m->flag, rootMove, rootTurn);
         if (m->loopNum != 0 && m->state == _Motion::STATE_LOOP_REVERSE)
             capVu0AddVectorXYZ(rootMove, rootMove, lastMove);
@@ -975,8 +903,7 @@ int cMotion2::moveMotion_reverse(MOTION_HALF half)
     m->seqFlag = sequence[half].getFlag_Rev(m->oldFrame, m->frame, m->seqNo, &seqNo, &m->se);
     m->seqNo = seqNo;
     m->state = _Motion::STATE_PLAY;
-    if (m->frame <= 0.0f)
-    {
+    if (m->frame <= 0.0f) {
         if (m->flag & _Motion::FLAG_LOOP)
             m->state = _Motion::STATE_LOOP_REVERSE;
         else
@@ -1006,8 +933,7 @@ int cMotion2::stopMoveMotion()
     _Motion *m0 = &motion[MOTION_HALF_0];
     _Motion *m1 = &motion[MOTION_HALF_1];
 
-    if (m0->body.data != NULL)
-    {
+    if (m0->body.data != NULL) {
         u32 seqNo;
         m0->frame = MaxF(m0->frame, 0.0f);
         m0->frame = MinF(m0->frame, m0->body.header->frameNum);
@@ -1018,8 +944,7 @@ int cMotion2::stopMoveMotion()
         m0->se = SeqKey::NO_SE;
         m0->seqNo = seqNo;
     }
-    if (m1->body.data != NULL)
-    {
+    if (m1->body.data != NULL) {
         u32 seqNo;
         m1->frame = MaxF(m1->frame, 0.0f);
         m1->frame = MinF(m1->frame, m1->body.header->frameNum);
@@ -1035,8 +960,7 @@ int cMotion2::stopMoveMotion()
 
 void cMotion2::blendMotion()
 {
-    if (isBlend == 1)
-    {
+    if (isBlend == 1) {
         blendQ(MOTION_HALF_0);
         blendQ(MOTION_HALF_1);
         saveLocalMatrix();
@@ -1083,13 +1007,11 @@ void pkMtnALLOffsetToPhysicalAddress(void *data)
     MtnHeader **motion = package->motion;
     do { /* FAKE: an empty loop, such as a switched off macro for the developers leaves it */
     } while (0);
-    for (int i = 0; i < package->num; i++)
-    {
+    for (int i = 0; i < package->num; i++) {
         if (motion[i] != NULL)
             motion[i] = (MtnHeader *)((u32)motion[i] + (u32)package);
     }
-    for (int i = 0; i < package->num; i++)
-    {
+    for (int i = 0; i < package->num; i++) {
         if (motion[i] != NULL)
             MtnOffsetToPhysicalAddress(motion[i]);
     }

@@ -26,7 +26,6 @@
 #include "libgraph.h"
 #include "libgs.h"
 #include "main_sub.h"
-#include "include_asm.h"
 #include "multitask.h"
 #include "otw.h"
 #include "pad.h"

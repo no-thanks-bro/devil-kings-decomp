@@ -46,12 +46,10 @@ cIdObject::cIdObject(f32 left, f32 top, f32 right, f32 bottom, f32 *rgba, f32 *u
 void cIdObject::SetPriority(int priority_)
 {
     priority = priority_;
-    if (priority <= 0)
-    {
+    if (priority <= 0) {
         priority = 1;
     }
-    if (priority >= 32)
-    {
+    if (priority >= 32) {
         priority = 31;
     }
 }
@@ -238,8 +236,7 @@ void cIdObject::SetRotation(f32 *rot)
 {
     f32 sum = rot[0] + rot[1] + rot[2];
     bool isRotated = sum * sum > 0.001f;
-    if (isRotated)
-    {
+    if (isRotated) {
         MTX mat;
         VEC v;
         sceVu0UnitMatrix(mat);
@@ -248,8 +245,7 @@ void cIdObject::SetRotation(f32 *rot)
         sceVu0RotMatrixZ(mat, mat, rot[2]);
         f32 centerX = pos[LEFT_TOP][0] + (pos[RIGHT_BOTTOM][0] - pos[LEFT_TOP][0]) * 0.5f;
         f32 centerY = pos[LEFT_TOP][1] + (pos[RIGHT_BOTTOM][1] - pos[LEFT_TOP][1]) * 0.5f;
-        for (u32 i = 0; i < 4; i++)
-        {
+        for (u32 i = 0; i < 4; i++) {
             v[0] = pos[i][0] - centerX;
             v[1] = pos[i][1] - centerY;
             v[2] = 0.0f;
@@ -308,8 +304,7 @@ f32 cIdObject::GetAlpha()
 void cIdObject::SetBlendType(int blendType_)
 {
     blendType = blendType_;
-    switch (blendType_)
-    {
+    switch (blendType_) {
     case BLEND_ALPHA:
         alpha = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0);
         break;
@@ -332,16 +327,13 @@ void cIdObject::set(const f32 *rect, const f32 *rgba_, const f32 *rot_, int prio
     SetCenterXYWH(center_);
     SetPriority(priority_);
     SetBlendType(blendType_);
-    if (isUpdate_XYWH() && rect)
-    {
+    if (isUpdate_XYWH() && rect) {
         SetSquareRect(rect);
     }
-    if (isUpdate_RGBA() && rgba_)
-    {
+    if (isUpdate_RGBA() && rgba_) {
         SetRgba((f32 *)rgba_);
     }
-    if (isUpdate_ROT() && rot_)
-    {
+    if (isUpdate_ROT() && rot_) {
         SetRotation((f32 *)rot_);
     }
 }
@@ -349,28 +341,22 @@ void cIdObject::set(const f32 *rect, const f32 *rgba_, const f32 *rot_, int prio
 /* 0 or -1 leaves the value as it is */
 void cIdObject::set_XYWH(const f32 *xywh, const f32 *rgba_, const f32 *rot_, int priority_, u32 center_, int blendType_)
 {
-    if (center_ != 0xFFFFFFFF)
-    {
+    if (center_ != 0xFFFFFFFF) {
         SetCenterXYWH(center_);
     }
-    if (priority_ != -1)
-    {
+    if (priority_ != -1) {
         SetPriority(priority_);
     }
-    if (blendType_ != -1)
-    {
+    if (blendType_ != -1) {
         SetBlendType(blendType_);
     }
-    if (isUpdate_XYWH() && xywh)
-    {
+    if (isUpdate_XYWH() && xywh) {
         SetSquareXYWH(xywh);
     }
-    if (isUpdate_RGBA() && rgba_)
-    {
+    if (isUpdate_RGBA() && rgba_) {
         SetRgba((f32 *)rgba_);
     }
-    if (isUpdate_ROT() && rot_)
-    {
+    if (isUpdate_ROT() && rot_) {
         SetRotation((f32 *)rot_);
     }
 }
@@ -380,16 +366,13 @@ void cIdObject::set_XYWH_rapid(const f32 *xywh, const f32 *rgba_, const f32 *rot
     SetCenterXYWH(center_);
     SetPriority(priority_);
     SetBlendType(blendType_);
-    if (isUpdate_XYWH())
-    {
+    if (isUpdate_XYWH()) {
         SetSquareXYWH(xywh);
     }
-    if (isUpdate_RGBA())
-    {
+    if (isUpdate_RGBA()) {
         SetRgba((f32 *)rgba_);
     }
-    if (isUpdate_ROT())
-    {
+    if (isUpdate_ROT()) {
         SetRotation((f32 *)rot_);
     }
 }
@@ -397,11 +380,9 @@ void cIdObject::set_XYWH_rapid(const f32 *xywh, const f32 *rgba_, const f32 *rot
 /* All of them: a pointer can be 0, blendType is not given back. */
 void cIdObject::get(f32 *rect, f32 *rgba_, f32 *rot_, int *priority_, u32 *center_, int *blendType_) const
 {
-    if (rect)
-    {
+    if (rect) {
         SetRectFromVertexs(rect, pos[LEFT_TOP], pos[RIGHT_TOP], pos[LEFT_BOTTOM], pos[RIGHT_BOTTOM]);
-        if (parent)
-        {
+        if (parent) {
             VEC parentRect;
             parent->get_global(parentRect, NULL, NULL, NULL, NULL, NULL);
             rect[0] -= parentRect[0];
@@ -410,28 +391,21 @@ void cIdObject::get(f32 *rect, f32 *rgba_, f32 *rot_, int *priority_, u32 *cente
             rect[3] -= parentRect[1];
         }
     }
-    if (rgba_)
-    {
+    if (rgba_) {
         copyVec(rgba_, rgba);
     }
-    if (priority_)
-    {
+    if (priority_) {
         *priority_ = priority;
     }
-    if (center_)
-    {
+    if (center_) {
         *center_ = center;
     }
-    if (rot_)
-    {
-        if (parent)
-        {
+    if (rot_) {
+        if (parent) {
             VEC parentRot;
             parent->get_global(NULL, NULL, parentRot, NULL, NULL, NULL);
             capVu0SubVectorXYZ(rot_, (f32 *)rot, parentRot);
-        }
-        else
-        {
+        } else {
             copyVec(rot_, rot);
         }
     }
@@ -439,41 +413,32 @@ void cIdObject::get(f32 *rect, f32 *rgba_, f32 *rot_, int *priority_, u32 *cente
 
 void cIdObject::get_XYWH(f32 *xywh, f32 *rgba_, f32 *rot_, int *priority_, u32 *center_, int *blendType_) const
 {
-    if (xywh)
-    {
+    if (xywh) {
         VEC rect;
         SetRectFromVertexs(rect, pos[LEFT_TOP], pos[RIGHT_TOP], pos[LEFT_BOTTOM], pos[RIGHT_BOTTOM]);
         RectToXYWH(xywh, rect, center);
-        if (parent)
-        {
+        if (parent) {
             VEC parentXywh;
             parent->get_XYWH_global(parentXywh, NULL, NULL, NULL, NULL, NULL);
             xywh[0] -= parentXywh[0];
             xywh[1] -= parentXywh[1];
         }
     }
-    if (rgba_)
-    {
+    if (rgba_) {
         copyVec(rgba_, rgba);
     }
-    if (priority_)
-    {
+    if (priority_) {
         *priority_ = priority;
     }
-    if (center_)
-    {
+    if (center_) {
         *center_ = center;
     }
-    if (rot_)
-    {
-        if (parent)
-        {
+    if (rot_) {
+        if (parent) {
             VEC parentRot;
             parent->get_global(NULL, NULL, parentRot, NULL, NULL, NULL);
             capVu0SubVectorXYZ(rot_, (f32 *)rot, parentRot);
-        }
-        else
-        {
+        } else {
             copyVec(rot_, rot);
         }
     }
@@ -482,50 +447,40 @@ void cIdObject::get_XYWH(f32 *xywh, f32 *rgba_, f32 *rot_, int *priority_, u32 *
 /* The same as they are on the screen, not seen from the parent. */
 void cIdObject::get_global(f32 *rect, f32 *rgba_, f32 *rot_, int *priority_, u32 *center_, int *blendType_) const
 {
-    if (rect)
-    {
+    if (rect) {
         SetRectFromVertexs(rect, pos[LEFT_TOP], pos[RIGHT_TOP], pos[LEFT_BOTTOM], pos[RIGHT_BOTTOM]);
     }
-    if (rgba_)
-    {
+    if (rgba_) {
         copyVec(rgba_, rgba);
     }
-    if (priority_)
-    {
+    if (priority_) {
         *priority_ = priority;
     }
-    if (center_)
-    {
+    if (center_) {
         *center_ = center;
     }
-    if (rot_)
-    {
+    if (rot_) {
         copyVec(rot_, rot);
     }
 }
 
 void cIdObject::get_XYWH_global(f32 *xywh, f32 *rgba_, f32 *rot_, int *priority_, u32 *center_, int *blendType_) const
 {
-    if (xywh)
-    {
+    if (xywh) {
         VEC rect;
         SetRectFromVertexs(rect, pos[LEFT_TOP], pos[RIGHT_TOP], pos[LEFT_BOTTOM], pos[RIGHT_BOTTOM]);
         RectToXYWH(xywh, rect, center);
     }
-    if (rgba_)
-    {
+    if (rgba_) {
         copyVec(rgba_, rgba);
     }
-    if (priority_)
-    {
+    if (priority_) {
         *priority_ = priority;
     }
-    if (center_)
-    {
+    if (center_) {
         *center_ = center;
     }
-    if (rot_)
-    {
+    if (rot_) {
         copyVec(rot_, rot);
     }
 }
@@ -543,8 +498,7 @@ void cIdObject::getParent(cIdObject **parent_)
 /* Moves it from its place seen from the parent to the one on the screen. */
 void cIdObject::update()
 {
-    if (parent && isUpdate_XYWH())
-    {
+    if (parent && isUpdate_XYWH()) {
         VEC parentRect;
         parent->get_global(parentRect, NULL, NULL, NULL, NULL, NULL);
         SetTrans(parentRect);
@@ -626,28 +580,18 @@ f32 *RectToXYWH(f32 *out, const f32 *rect, u32 center)
     out[2] = w;
     f32 h = rect[3] - rect[1];
     out[3] = h;
-    if (center & cIdObject::CENTER_X)
-    {
+    if (center & cIdObject::CENTER_X) {
         x = w * 0.5f;
-    }
-    else if (center & cIdObject::CENTER_RIGHT)
-    {
+    } else if (center & cIdObject::CENTER_RIGHT) {
         x = w;
-    }
-    else
-    {
+    } else {
         x = 0.0f;
     }
-    if (center & cIdObject::CENTER_Y)
-    {
+    if (center & cIdObject::CENTER_Y) {
         y = h * 0.5f;
-    }
-    else if (center & cIdObject::CENTER_BOTTOM)
-    {
+    } else if (center & cIdObject::CENTER_BOTTOM) {
         y = h;
-    }
-    else
-    {
+    } else {
         y = 0.0f;
     }
     out[0] = rect[0] + x;
@@ -659,33 +603,23 @@ f32 *XYWHToRect(f32 *out, const f32 *xywh, u32 center)
 {
     f32 w = xywh[2];
     f32 h = xywh[3];
-    if (center & cIdObject::CENTER_X)
-    {
+    if (center & cIdObject::CENTER_X) {
         out[0] = xywh[0] - w * 0.5f;
         out[2] = xywh[0] + w * 0.5f;
-    }
-    else if (center & cIdObject::CENTER_RIGHT)
-    {
+    } else if (center & cIdObject::CENTER_RIGHT) {
         out[0] = xywh[0] - w;
         out[2] = xywh[0];
-    }
-    else
-    {
+    } else {
         out[0] = xywh[0];
         out[2] = xywh[0] + w;
     }
-    if (center & cIdObject::CENTER_Y)
-    {
+    if (center & cIdObject::CENTER_Y) {
         out[1] = xywh[1] - h * 0.5f;
         out[3] = xywh[1] + h * 0.5f;
-    }
-    else if (center & cIdObject::CENTER_BOTTOM)
-    {
+    } else if (center & cIdObject::CENTER_BOTTOM) {
         out[1] = xywh[1] - h;
         out[3] = xywh[1];
-    }
-    else
-    {
+    } else {
         out[1] = xywh[1];
         out[3] = xywh[1] + h;
     }
@@ -694,20 +628,14 @@ f32 *XYWHToRect(f32 *out, const f32 *xywh, u32 center)
 
 f32 *addXYWH_XY_dir(f32 *xywh, f32 *add, u32 center)
 {
-    if (center & cIdObject::CENTER_X)
-    {
+    if (center & cIdObject::CENTER_X) {
         xywh[0] += add[0];
-    }
-    else if (center & cIdObject::CENTER_RIGHT)
-    {
+    } else if (center & cIdObject::CENTER_RIGHT) {
         xywh[0] -= add[0];
     }
-    if (center & cIdObject::CENTER_Y)
-    {
+    if (center & cIdObject::CENTER_Y) {
         xywh[1] += add[1];
-    }
-    else if (center & cIdObject::CENTER_BOTTOM)
-    {
+    } else if (center & cIdObject::CENTER_BOTTOM) {
         xywh[1] -= add[1];
     }
     return xywh;
@@ -744,8 +672,7 @@ int cLoadID::load(u32 fileNo)
 {
     unload();
     file = FileReadAlloc(fileNo, cMemory::HEAP_DEFAULT, NULL);
-    if (!file)
-    {
+    if (!file) {
         return 0;
     }
     set(file);
@@ -756,8 +683,7 @@ int cLoadID::load(u32 fileNo)
 
 void cLoadID::unload()
 {
-    if (isLoaded == 1)
-    {
+    if (isLoaded == 1) {
         Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1044);
         file = NULL;
         isLoaded = 0;
@@ -781,8 +707,7 @@ ID_POLY_HEADER *cLoadID::getPolyHeader() const
 
 ID_TEX_DATA *cLoadID::getTexData(u32 no) const
 {
-    if (no >= texHeader->num)
-    {
+    if (no >= texHeader->num) {
         return NULL;
     }
     return &texData[no];
@@ -790,15 +715,12 @@ ID_TEX_DATA *cLoadID::getTexData(u32 no) const
 
 int cLoadID::setNoLoadTexture(u32 fileNo)
 {
-    if (noLoadNum >= NO_LOAD_MAX)
-    {
+    if (noLoadNum >= NO_LOAD_MAX) {
         return 0;
     }
-    for (u32 i = 0; i < texHeader->num; i++)
-    {
+    for (u32 i = 0; i < texHeader->num; i++) {
         ID_TEX_DATA *data = getTexData(i);
-        if (data->fileNo == fileNo - FILE_ID_TEX)
-        {
+        if (data->fileNo == fileNo - FILE_ID_TEX) {
             noLoad[noLoadNum].data = *data;
             noLoad[noLoadNum].texNo = i;
             noLoadNum++;
@@ -811,8 +733,7 @@ int cLoadID::setNoLoadTexture(u32 fileNo)
 int cLoadID::loadReplaceTexture(u32 fileNo, u32 newFileNo, cTexManager *texManager)
 {
     NO_LOAD_TEX *tex = searchNoLoadFilecode(fileNo - FILE_ID_TEX);
-    if (tex)
-    {
+    if (tex) {
         texManager->registTexure((int)newFileNo, tex->texNo, tex->data.vramKind);
         return 1;
     }
@@ -821,10 +742,8 @@ int cLoadID::loadReplaceTexture(u32 fileNo, u32 newFileNo, cTexManager *texManag
 
 cLoadID::NO_LOAD_TEX *cLoadID::searchNoLoadFilecode(u32 fileNo)
 {
-    for (u32 i = 0; i < noLoadNum; i++)
-    {
-        if (noLoad[i].data.fileNo == fileNo)
-        {
+    for (u32 i = 0; i < noLoadNum; i++) {
+        if (noLoad[i].data.fileNo == fileNo) {
             return &noLoad[i];
         }
     }
@@ -835,17 +754,12 @@ void cLoadID::settingTexManager(cTexManager *texManager, bool toRoomHeap)
 {
     cLoadPack pack;
     pack.load(packNo, toRoomHeap);
-    for (u32 i = 0; i < texHeader->num; i++)
-    {
+    for (u32 i = 0; i < texHeader->num; i++) {
         ID_TEX_DATA *tex = getTexData(i);
-        if (!searchNoLoadFilecode(tex->fileNo))
-        {
-            if (pack.data == NULL)
-            {
+        if (!searchNoLoadFilecode(tex->fileNo)) {
+            if (pack.data == NULL) {
                 texManager->registTexure((int)(tex->fileNo + FILE_ID_TEX), i, tex->vramKind);
-            }
-            else
-            {
+            } else {
                 texManager->registTexure(pack.get(i), i, tex->vramKind);
             }
         }
@@ -855,8 +769,7 @@ void cLoadID::settingTexManager(cTexManager *texManager, bool toRoomHeap)
 
 ID_POLY_DATA *cLoadID::getPolyData(u32 no) const
 {
-    if (no >= polyHeader->num)
-    {
+    if (no >= polyHeader->num) {
         return NULL;
     }
     return &polyData[no];
@@ -866,16 +779,11 @@ int cmpIDPoly(const void *a, const void *b)
 {
     const ID_POLY_DATA *polyA = (const ID_POLY_DATA *)a;
     const ID_POLY_DATA *polyB = (const ID_POLY_DATA *)b;
-    if (polyA->id == polyB->id)
-    {
+    if (polyA->id == polyB->id) {
         return 0;
-    }
-    else if (polyA->id < polyB->id)
-    {
+    } else if (polyA->id < polyB->id) {
         return -1;
-    }
-    else
-    {
+    } else {
         return 1;
     }
 }
@@ -911,13 +819,11 @@ int RTItem::loadTex(void *file_)
 
 void RTItem::unloadTex()
 {
-    if (isShared == 1)
-    {
+    if (isShared == 1) {
         file = NULL;
         isShared = 0;
     }
-    if (file)
-    {
+    if (file) {
         Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1321);
     }
     file = NULL;
@@ -940,8 +846,7 @@ void cTexManager::init(u16 max_)
 {
     release();
     max = max_;
-    if (max != 0)
-    {
+    if (max != 0) {
         vinfoNo = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 1360) u32[max];
     }
     clear();
@@ -951,8 +856,7 @@ void cTexManager::init(u16 max_)
 void cTexManager::release()
 {
     clear();
-    if (vinfoNo)
-    {
+    if (vinfoNo) {
         Memory.set_heapKindCheckFlag(0);
         delete[] vinfoNo;
     }
@@ -969,8 +873,7 @@ void cTexManager::releaseRTTex()
 
 void cTexManager::clear()
 {
-    for (int i = 0; i < max; i++)
-    {
+    for (int i = 0; i < max; i++) {
         vinfoNo[i] = VINFO_NO_NONE;
     }
     registNum = 0;
@@ -979,17 +882,14 @@ void cTexManager::clear()
 
 int cTexManager::registTexure(const char *name, u32 texNo, int vramKind)
 {
-    if (vinfoNo[texNo] == VINFO_NO_NONE)
-    {
-        if (max <= registNum)
-        {
+    if (vinfoNo[texNo] == VINFO_NO_NONE) {
+        if (max <= registNum) {
             return 0;
         }
         registNum++;
     }
     void *file = FileReadAlloc(name, cMemory::HEAP_DEFAULT, NULL);
-    if (!file)
-    {
+    if (!file) {
         return 0;
     }
     vinfoNo[texNo] = cVram_work.Mem2vram_addr_id(-1, (u32 *)file, classVRAM::VRAM_SEND_1, VinfoSub[vramKind].texAddr, VinfoSub[vramKind].loadClutNo, vramKind, classVRAM::SEND_AGAIN);
@@ -1000,17 +900,14 @@ int cTexManager::registTexure(const char *name, u32 texNo, int vramKind)
 
 int cTexManager::registTexureTM2(const char *name, u32 texNo, int vramKind)
 {
-    if (vinfoNo[texNo] == VINFO_NO_NONE)
-    {
-        if (max <= registNum)
-        {
+    if (vinfoNo[texNo] == VINFO_NO_NONE) {
+        if (max <= registNum) {
             return 0;
         }
         registNum++;
     }
     void *file = FileReadAlloc(name, cMemory::HEAP_DEFAULT, NULL);
-    if (!file)
-    {
+    if (!file) {
         return 0;
     }
     vinfoNo[texNo] = cVram_work.Mem2vram_addr_id(-1, (u32 *)file, classVRAM::VRAM_SEND_0, VinfoSub[vramKind].texAddr, VinfoSub[vramKind].loadClutNo, vramKind, 0);
@@ -1021,17 +918,14 @@ int cTexManager::registTexureTM2(const char *name, u32 texNo, int vramKind)
 
 int cTexManager::registTexureT32(const char *name, u32 texNo, int vramKind, bool sendAgain)
 {
-    if (vinfoNo[texNo] == VINFO_NO_NONE)
-    {
-        if (max <= registNum)
-        {
+    if (vinfoNo[texNo] == VINFO_NO_NONE) {
+        if (max <= registNum) {
             return 0;
         }
         registNum++;
     }
     void *file = FileReadAlloc(name, cMemory::HEAP_DEFAULT, NULL);
-    if (!file)
-    {
+    if (!file) {
         return 0;
     }
     vinfoNo[texNo] = cVram_work.Mem2vram_addr_id(-1, (u32 *)file, classVRAM::VRAM_SEND_1, VinfoSub[vramKind].texAddr, VinfoSub[vramKind].loadClutNo, vramKind, sendAgain == true ? classVRAM::SEND_AGAIN : 0);
@@ -1042,17 +936,14 @@ int cTexManager::registTexureT32(const char *name, u32 texNo, int vramKind, bool
 
 int cTexManager::registTexure(int fileNo, u32 texNo, int vramKind)
 {
-    if (vinfoNo[texNo] == VINFO_NO_NONE)
-    {
-        if (max <= registNum)
-        {
+    if (vinfoNo[texNo] == VINFO_NO_NONE) {
+        if (max <= registNum) {
             return 0;
         }
         registNum++;
     }
     void *file = FileReadAlloc(fileNo, cMemory::HEAP_DEFAULT, NULL);
-    if (!file)
-    {
+    if (!file) {
         return 0;
     }
     vinfoNo[texNo] = cVram_work.Mem2vram_addr_id(fileNo, (u32 *)file, classVRAM::VRAM_SEND_1, VinfoSub[vramKind].texAddr, VinfoSub[vramKind].loadClutNo, vramKind, classVRAM::SEND_AGAIN);
@@ -1063,10 +954,8 @@ int cTexManager::registTexure(int fileNo, u32 texNo, int vramKind)
 
 int cTexManager::registTexure(void *file, u32 texNo, int vramKind)
 {
-    if (vinfoNo[texNo] == VINFO_NO_NONE)
-    {
-        if (max <= registNum)
-        {
+    if (vinfoNo[texNo] == VINFO_NO_NONE) {
+        if (max <= registNum) {
             return 0;
         }
         registNum++;
@@ -1078,8 +967,7 @@ int cTexManager::registTexure(void *file, u32 texNo, int vramKind)
 
 int cTexManager::registTexureRealTimeSend(const char *name, int vramKind)
 {
-    if (!realTimeTex.loadTex(name))
-    {
+    if (!realTimeTex.loadTex(name)) {
         return 0;
     }
     realTimeTex.vinfoNo = cVram_work.Mem2vram_addr_id(-1, (u32 *)realTimeTex.file, classVRAM::VRAM_SEND_2, VinfoSub[vramKind].texAddr, VinfoSub[vramKind].loadClutNo, vramKind, classVRAM::SEND_AGAIN);
@@ -1089,8 +977,7 @@ int cTexManager::registTexureRealTimeSend(const char *name, int vramKind)
 
 int cTexManager::registTexureRealTimeSend(int fileNo, int vramKind)
 {
-    if (!realTimeTex.loadTex(fileNo))
-    {
+    if (!realTimeTex.loadTex(fileNo)) {
         return 0;
     }
     realTimeTex.vinfoNo = cVram_work.Mem2vram_addr_id(fileNo, (u32 *)realTimeTex.file, classVRAM::VRAM_SEND_2, VinfoSub[vramKind].texAddr, VinfoSub[vramKind].loadClutNo, vramKind, classVRAM::SEND_AGAIN);
@@ -1100,8 +987,7 @@ int cTexManager::registTexureRealTimeSend(int fileNo, int vramKind)
 
 int cTexManager::registTexureRealTimeSend(void *file, u32 texNo, int vramKind)
 {
-    if (!realTimeTex.loadTex(file))
-    {
+    if (!realTimeTex.loadTex(file)) {
         return 0;
     }
     realTimeTex.vinfoNo = cVram_work.Mem2vram_addr_id(texNo, (u32 *)realTimeTex.file, classVRAM::VRAM_SEND_2, VinfoSub[vramKind].texAddr, VinfoSub[vramKind].loadClutNo, vramKind, classVRAM::SEND_AGAIN);
@@ -1111,8 +997,7 @@ int cTexManager::registTexureRealTimeSend(void *file, u32 texNo, int vramKind)
 
 u32 cTexManager::getVinfoNo(u32 texNo)
 {
-    if (max < texNo)
-    {
+    if (max < texNo) {
         return 0;
     }
     return vinfoNo[texNo];
@@ -1122,20 +1007,15 @@ u32 cTexManager::getVinfoNo(u32 texNo)
 u32 cTexManager::getVinfoNoExist(u32 no, u32 *texNo)
 {
     u32 count = 0;
-    if (getRegistNum() < no || no == 0)
-    {
+    if (getRegistNum() < no || no == 0) {
         return 0;
     }
-    for (u32 i = 0; i < getRegistNum(); i++)
-    {
-        if (getVinfoNo(i) != VINFO_NO_NONE)
-        {
+    for (u32 i = 0; i < getRegistNum(); i++) {
+        if (getVinfoNo(i) != VINFO_NO_NONE) {
             count++;
         }
-        if (no == count)
-        {
-            if (texNo)
-            {
+        if (no == count) {
+            if (texNo) {
                 *texNo = i;
             }
             return getVinfoNo(i);

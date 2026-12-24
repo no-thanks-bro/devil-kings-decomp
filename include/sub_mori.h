@@ -50,8 +50,7 @@ void cRingBuffer<T>::init(u32 n)
 template <class T>
 void cRingBuffer<T>::release()
 {
-    if (buffer)
-    {
+    if (buffer) {
         Memory.set_heapKindCheckFlag(0);
         delete[] buffer;
     }

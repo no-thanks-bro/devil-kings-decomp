@@ -41,8 +41,7 @@ int cIdPoly4G::Trans(u32 *packet_, u32 *end)
 {
     ID_PACKET<4> *p = (ID_PACKET<4> *)packet_;
     ID_PACKET<4> *next = p + 1;
-    if ((u32 *)next >= end)
-    {
+    if ((u32 *)next >= end) {
         return 0;
     }
 
@@ -99,14 +98,10 @@ int cIdPoly4G::Trans(u32 *packet_, u32 *end)
 
 int cIdPoly4G::SetOT()
 {
-    if (packet)
-    {
-        if (otType == OT_TYPE_ID)
-        {
+    if (packet) {
+        if (otType == OT_TYPE_ID) {
             cOtw_tag.set_ot_id(packet, packet, priority);
-        }
-        else
-        {
+        } else {
             cOtw_tag.set_ot0(packet, packet, priority);
         }
     }
@@ -124,8 +119,7 @@ void cIdPoly4G::getPoly(PolyData *data) const
 void cIdPoly4G::setPoly(const PolyData *data)
 {
     set_XYWH_rapid(data->xywh, data->rgba, data->rot, data->priority, data->center, data->blendType);
-    if (getUpdateFlag() & UPDATE_RGBA_EX)
-    {
+    if (getUpdateFlag() & UPDATE_RGBA_EX) {
         SetRgba1(data->g.rgba1);
         SetRgba2(data->g.rgba2);
         SetRgba3(data->g.rgba3);

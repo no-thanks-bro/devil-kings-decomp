@@ -23,23 +23,19 @@ cIdStrManager::~cIdStrManager()
 
 void cIdStrManager::Initialize(int unused)
 {
-    if (texture)
-    {
+    if (texture) {
         Memory.set_heapKindCheckFlag(0);
         delete[] texture;
         texture = NULL;
     }
     texture = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 51) TEXTURE[TEXTURE_MAX];
-    if (texture)
-    {
-        for (int i = 0; i < TEXTURE_MAX; i++)
-        {
+    if (texture) {
+        for (int i = 0; i < TEXTURE_MAX; i++) {
             texture[i].polyNum = 0;
             texture[i].isUsed = 0;
         }
     }
-    for (int i = 0; i < TEXTURE_MAX; i++)
-    {
+    for (int i = 0; i < TEXTURE_MAX; i++) {
         texture[i].texManager.init(1);
     }
     textureNum = 0;
@@ -48,21 +44,17 @@ void cIdStrManager::Initialize(int unused)
 
 void cIdStrManager::ReleaseTexture(u32 no)
 {
-    if (no > TEXTURE_MAX)
-    {
+    if (no > TEXTURE_MAX) {
         return;
     }
-    if (!texture[no].isUsed)
-    {
+    if (!texture[no].isUsed) {
         return;
     }
     cVram_work.ResetVramInfo(VRAM_RTRANS0, texture[no].texManager.realTimeNo);
     texture[no].texManager.clear();
     texture[no].texManager.releaseRTTex();
-    if (texture[no].polyNum != 0)
-    {
-        for (int i = 0; i < texture[no].polyNum; i++)
-        {
+    if (texture[no].polyNum != 0) {
+        for (int i = 0; i < texture[no].polyNum; i++) {
             grIdDrawManager->ReturnIdObject(texture[no].poly[i]);
         }
     }
@@ -73,27 +65,23 @@ void cIdStrManager::ReleaseTexture(u32 no)
 
 void cIdStrManager::ReleaseTextureALL()
 {
-    for (int i = 0; i < TEXTURE_MAX; i++)
-    {
+    for (int i = 0; i < TEXTURE_MAX; i++) {
         ReleaseTexture(i);
     }
 }
 
 void cIdStrManager::Release()
 {
-    if (!texture)
-    {
+    if (!texture) {
         return;
     }
-    for (int i = 0; i < TEXTURE_MAX; i++)
-    {
+    for (int i = 0; i < TEXTURE_MAX; i++) {
         texture[i].texManager.clear();
         texture[i].texManager.release();
         texture[i].isUsed = 0;
     }
     InitFrame();
-    if (texture)
-    {
+    if (texture) {
         Memory.set_heapKindCheckFlag(0);
         delete[] texture;
         texture = NULL;
@@ -102,14 +90,10 @@ void cIdStrManager::Release()
 
 void cIdStrManager::InitFrame()
 {
-    if (texture)
-    {
-        for (int i = 0; i < TEXTURE_MAX; i++)
-        {
-            if (texture[i].polyNum != 0)
-            {
-                for (int j = 0; j < texture[i].polyNum; j++)
-                {
+    if (texture) {
+        for (int i = 0; i < TEXTURE_MAX; i++) {
+            if (texture[i].polyNum != 0) {
+                for (int j = 0; j < texture[i].polyNum; j++) {
                     grIdDrawManager->ReturnIdObject(texture[i].poly[j]);
                 }
             }
@@ -121,12 +105,10 @@ void cIdStrManager::InitFrame()
 
 int cIdStrManager::RegistTexture(int fileNo, u32 no, int vramKind, int priority)
 {
-    if (textureNum == TEXTURE_MAX)
-    {
+    if (textureNum == TEXTURE_MAX) {
         return 0;
     }
-    if (texture[no].isUsed == 1)
-    {
+    if (texture[no].isUsed == 1) {
         return 0;
     }
     texture[no].texManager.registTexureRealTimeSend(fileNo, vramKind);
@@ -138,12 +120,10 @@ int cIdStrManager::RegistTexture(int fileNo, u32 no, int vramKind, int priority)
 
 int cIdStrManager::RegistTexture(const char *name, u32 no, int vramKind, int priority)
 {
-    if (textureNum == TEXTURE_MAX)
-    {
+    if (textureNum == TEXTURE_MAX) {
         return 0;
     }
-    if (texture[no].isUsed == 1)
-    {
+    if (texture[no].isUsed == 1) {
         return 0;
     }
     texture[no].texManager.registTexureRealTimeSend(name, vramKind);
@@ -155,12 +135,10 @@ int cIdStrManager::RegistTexture(const char *name, u32 no, int vramKind, int pri
 
 int cIdStrManager::RegistTexture(void *file, u32 fileNo, u32 no, int vramKind, int priority)
 {
-    if (textureNum == TEXTURE_MAX)
-    {
+    if (textureNum == TEXTURE_MAX) {
         return 0;
     }
-    if (texture[no].isUsed == 1)
-    {
+    if (texture[no].isUsed == 1) {
         return 0;
     }
     texture[no].texManager.registTexureRealTimeSend(file, fileNo, vramKind);
@@ -172,25 +150,19 @@ int cIdStrManager::RegistTexture(void *file, u32 fileNo, u32 no, int vramKind, i
 
 int cIdStrManager::RegistCharacter(f32 *xywh, f32 *uv, f32 *rgba, int no, int clutNo, u32 center, u32 blendType)
 {
-    if (polyNum == grIdDrawManager->maxChar)
-    {
+    if (polyNum == grIdDrawManager->maxChar) {
         return 0;
     }
     cIdPolyChar *poly;
-    if (no < TEXTURE_MAX)
-    {
-        if (!texture[no].isUsed)
-        {
+    if (no < TEXTURE_MAX) {
+        if (!texture[no].isUsed) {
             return 0;
         }
         poly = grIdDrawManager->ReqIdPolyChar();
-        if (!poly)
-        {
+        if (!poly) {
             return 0;
         }
-    }
-    else
-    {
+    } else {
         return 0;
     }
     poly->DrawZOff();
@@ -216,25 +188,19 @@ int cIdStrManager::RegistCharacter(PolyData *data, int no, int clutNo)
 
 int cIdStrManager::RegistEventBG(f32 *xywh, f32 *uv, f32 *rgba, int no, int clutNo, u32 center)
 {
-    if (polyNum == grIdDrawManager->maxChar)
-    {
+    if (polyNum == grIdDrawManager->maxChar) {
         return 0;
     }
     cIdPolyChar *poly;
-    if (no < TEXTURE_MAX)
-    {
-        if (!texture[no].isUsed)
-        {
+    if (no < TEXTURE_MAX) {
+        if (!texture[no].isUsed) {
             return 0;
         }
         poly = grIdDrawManager->ReqIdPolyChar();
-        if (!poly)
-        {
+        if (!poly) {
             return 0;
         }
-    }
-    else
-    {
+    } else {
         return 0;
     }
     poly->DrawZOn(0.0f);
@@ -260,22 +226,15 @@ int cIdStrManager::RegistEventBG(PolyData *data, int no, int clutNo)
 
 int cIdStrManager::Trans(u32 *packet, u32 *end)
 {
-    for (int i = 0; i < TEXTURE_MAX; i++)
-    {
-        if (texture[i].polyNum != 0)
-        {
-            for (int j = 0; j < texture[i].polyNum; j++)
-            {
+    for (int i = 0; i < TEXTURE_MAX; i++) {
+        if (texture[i].polyNum != 0) {
+            for (int j = 0; j < texture[i].polyNum; j++) {
                 cIdPolyChar *poly = texture[i].poly[j];
-                if (poly->IsUnderUse() && poly->IsDraw())
-                {
+                if (poly->IsUnderUse() && poly->IsDraw()) {
                     int size = poly->Trans(packet, end);
-                    if (size == 0)
-                    {
+                    if (size == 0) {
                         poly->DmaMemoryNone();
-                    }
-                    else
-                    {
+                    } else {
                         poly->DmaMemoryOK();
                     }
                     packet = (u32 *)((u8 *)packet + size);
@@ -288,19 +247,14 @@ int cIdStrManager::Trans(u32 *packet, u32 *end)
 
 void cIdStrManager::SetOT()
 {
-    for (int i = 0; i < TEXTURE_MAX; i++)
-    {
-        if (texture[i].polyNum != 0)
-        {
+    for (int i = 0; i < TEXTURE_MAX; i++) {
+        if (texture[i].polyNum != 0) {
             VRAM_INFO *vramInfo = &Vinfo[texture[i].texManager.realTimeTex.vinfoNo];
-            if (vramInfo->callImage[0].w[0] && !texture[i].poly[0]->GetOTType())
-            {
+            if (vramInfo->callImage[0].w[0] && !texture[i].poly[0]->GetOTType()) {
                 ChangeTbpT32(texture[i].texManager.realTimeTex.vinfoNo, VinfoSub[VRAM_RTRANS0].addr);
-                for (int j = 0; j < texture[i].polyNum; j++)
-                {
+                for (int j = 0; j < texture[i].polyNum; j++) {
                     cIdPolyChar *poly = texture[i].poly[j];
-                    if (poly->IsUnderUse() && poly->IsDraw() && poly->IsDmaMemory())
-                    {
+                    if (poly->IsUnderUse() && poly->IsDraw() && poly->IsDmaMemory()) {
                         poly->SetOT();
                     }
                 }
@@ -313,19 +267,14 @@ void cIdStrManager::SetOT()
 
 void cIdStrManager::SetOTUnderFilter()
 {
-    for (int i = 0; i < TEXTURE_MAX; i++)
-    {
-        if (texture[i].polyNum != 0)
-        {
+    for (int i = 0; i < TEXTURE_MAX; i++) {
+        if (texture[i].polyNum != 0) {
             VRAM_INFO *vramInfo = &Vinfo[texture[i].texManager.realTimeTex.vinfoNo];
-            if (vramInfo->callImage[0].w[0] && texture[i].poly[0]->GetOTType())
-            {
+            if (vramInfo->callImage[0].w[0] && texture[i].poly[0]->GetOTType()) {
                 ChangeTbpT32(texture[i].texManager.realTimeTex.vinfoNo, VinfoSub[VRAM_RTRANS0].addr);
-                for (int j = 0; j < texture[i].polyNum; j++)
-                {
+                for (int j = 0; j < texture[i].polyNum; j++) {
                     cIdPolyChar *poly = texture[i].poly[j];
-                    if (poly->IsUnderUse() && poly->IsDraw() && poly->IsDmaMemory())
-                    {
+                    if (poly->IsUnderUse() && poly->IsDraw() && poly->IsDmaMemory()) {
                         poly->SetOT();
                     }
                 }
@@ -352,16 +301,13 @@ void cAsyncLoadRTManager::init()
 
 int cAsyncLoadRTManager::release()
 {
-    for (u32 i = 0; i < cIdStrManager::TEXTURE_MAX; i++)
-    {
-        if (isLoadStart(i) == 1 && !isLoadEnd(i))
-        {
+    for (u32 i = 0; i < cIdStrManager::TEXTURE_MAX; i++) {
+        if (isLoadStart(i) == 1 && !isLoadEnd(i)) {
             loading();
             return 0;
         }
     }
-    for (u32 i = 0; i < cIdStrManager::TEXTURE_MAX; i++)
-    {
+    for (u32 i = 0; i < cIdStrManager::TEXTURE_MAX; i++) {
         releaseTexture(i);
     }
     return 1;
@@ -376,8 +322,7 @@ int cAsyncLoadRTManager::registTexture(u32 fileNo, u32 no, int priority)
 
 void cAsyncLoadRTManager::releaseTexture(u32 no)
 {
-    if (load[no].file.isEndLoad() == 1)
-    {
+    if (load[no].file.isEndLoad() == 1) {
         load[no].file.unload();
         grIdStrManager->ReleaseTexture(no);
     }
@@ -395,10 +340,8 @@ int cAsyncLoadRTManager::isLoadEnd(u32 no)
 
 void cAsyncLoadRTManager::loading()
 {
-    for (u32 i = 0; i < cIdStrManager::TEXTURE_MAX; i++)
-    {
-        if (load[i].file.isEndLoad() != 1 && load[i].file.isStartLoad() && load[i].file.loading() == 1)
-        {
+    for (u32 i = 0; i < cIdStrManager::TEXTURE_MAX; i++) {
+        if (load[i].file.isEndLoad() != 1 && load[i].file.isStartLoad() && load[i].file.loading() == 1) {
             void *data = load[i].file.getDataPtr();
             int fileNo = load[i].file.getFilecode();
             grIdStrManager->RegistTexture(data, fileNo, i, VRAM_RTRANS0, load[i].priority);
@@ -408,8 +351,7 @@ void cAsyncLoadRTManager::loading()
 
 int cAsyncLoadRTManager::RegistPoly(int no, f32 *xywh, f32 *uv, f32 *rgba, u32 center)
 {
-    if (!load[no].file.isEndLoad())
-    {
+    if (!load[no].file.isEndLoad()) {
         return 0;
     }
     return grIdStrManager->RegistCharacter(xywh, uv, rgba, no, 0, center, cIdObject::BLEND_ALPHA);
@@ -417,8 +359,7 @@ int cAsyncLoadRTManager::RegistPoly(int no, f32 *xywh, f32 *uv, f32 *rgba, u32 c
 
 int cAsyncLoadRTManager::RegistPoly(int no, PolyData *data)
 {
-    if (!load[no].file.isEndLoad())
-    {
+    if (!load[no].file.isEndLoad()) {
         return 0;
     }
     return grIdStrManager->RegistCharacter(data, no, 0);
@@ -426,8 +367,7 @@ int cAsyncLoadRTManager::RegistPoly(int no, PolyData *data)
 
 int cAsyncLoadRTManager::RegistPolyEv(int no, f32 *xywh, f32 *uv, f32 *rgba, u32 center)
 {
-    if (!load[no].file.isEndLoad())
-    {
+    if (!load[no].file.isEndLoad()) {
         return 0;
     }
     return grIdStrManager->RegistEventBG(xywh, uv, rgba, no, 0, center);
@@ -435,8 +375,7 @@ int cAsyncLoadRTManager::RegistPolyEv(int no, f32 *xywh, f32 *uv, f32 *rgba, u32
 
 int cAsyncLoadRTManager::RegistPolyEv(int no, PolyData *data)
 {
-    if (!load[no].file.isEndLoad())
-    {
+    if (!load[no].file.isEndLoad()) {
         return 0;
     }
     return grIdStrManager->RegistEventBG(data, no, 0);

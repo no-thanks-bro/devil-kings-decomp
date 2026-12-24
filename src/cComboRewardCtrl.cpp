@@ -19,7 +19,6 @@
 #include "libgs.h"
 #include "main.h"
 #include "sub.h"
-#include "include_asm.h"
 
 #define SOURCE_FILE "D:/muhon/prog/cComboRewardCtrl.cpp"
 

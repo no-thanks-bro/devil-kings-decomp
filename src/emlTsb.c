@@ -3,10 +3,11 @@
 #include "emlSe.h"
 #include "libc.h"
 
-static const TSB_HEAD* tsb_addr[BANK_MAX];
+static const TSB_HEAD *tsb_addr[BANK_MAX];
 static TSB_EXTRA_FUNC extra_func;
 
-int mlTsbInit() {
+int mlTsbInit()
+{
     u32 i;
 
     for (i = 0; i < BANK_MAX; i++) {
@@ -16,43 +17,51 @@ int mlTsbInit() {
     return 0;
 }
 
-int mlTsbExecServer() {
+int mlTsbExecServer()
+{
     return 0;
 }
 
-int mlTsbStopAll() {
+int mlTsbStopAll()
+{
     return 0;
 }
 
-int mlTsbRegistExtraFunc(TSB_EXTRA_FUNC func) {
+int mlTsbRegistExtraFunc(TSB_EXTRA_FUNC func)
+{
     extra_func = func;
     return 0;
 }
 
-int mlTsbSetBankAddr(int bank, const void* tsb) {
+int mlTsbSetBankAddr(int bank, const void *tsb)
+{
     tsb_addr[bank] = tsb;
     return 0;
 }
 
-const void* mlTsbGetBankAddr(int bank) {
+const void *mlTsbGetBankAddr(int bank)
+{
     return tsb_addr[bank];
 }
 
-TSB_DATA* mlTsbGetDataAddr(u32 bank, u32 no) {
+TSB_DATA *mlTsbGetDataAddr(u32 bank, u32 no)
+{
     if (tsb_addr[bank] == NULL) {
         return NULL;
     }
-    return no < tsb_addr[bank]->num ? (TSB_DATA*)&tsb_addr[bank]->data[no] : NULL;
+    return no < tsb_addr[bank]->num ? (TSB_DATA *)&tsb_addr[bank]->data[no] : NULL;
 }
 
-int mlTsbGetCommand(u16 bank, u16 no) {
+int mlTsbGetCommand(u16 bank, u16 no)
+{
     if (tsb_addr[bank] == NULL) {
         return TSB_NONE;
     }
     return mlTsbGetDataAddr(bank, no)->kind;
 }
 
-static int requestKeyOn(TSB_DATA* data, SE_PARAM* se, int bank, int prog) {
+static int requestKeyOn(TSB_DATA *data, SE_PARAM *se, int bank, int prog)
+{
     if (data->flag & SE_FLAG_GLOBAL) {
         se->flag = data->flag & ~SE_FLAG_BANK;
     } else {
@@ -66,9 +75,10 @@ static int requestKeyOn(TSB_DATA* data, SE_PARAM* se, int bank, int prog) {
 }
 
 /* Does what the table says for a sound and for those that follow it */
-int mlTsbRequest(u16 bank, u16 no, TSB_REQUEST* request) {
+int mlTsbRequest(u16 bank, u16 no, TSB_REQUEST *request)
+{
     SE_PARAM se;
-    TSB_DATA* data;
+    TSB_DATA *data;
 
     memset(&se, 0, sizeof(se));
     while (1) {

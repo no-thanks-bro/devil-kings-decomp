@@ -4,7 +4,6 @@
 #include "AtariCtrl.h"
 #include "caplib.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "main_sub.h"
 

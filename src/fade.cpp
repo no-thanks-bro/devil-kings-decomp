@@ -28,8 +28,7 @@ void classFADE::start(u32 pri, u32 flag, u32 kind, u32 from, u32 to, u32 time)
     rect.y = DISPLAY_Y << 4;
     rect.w = DISPLAY_WIDTH << 4;
     rect.h = DISPLAY_HEIGHT << 4;
-    switch (kind)
-    {
+    switch (kind) {
     case KIND_NORMAL:
         alpha.data = (u64)0x80 << 32 | 0x44;
         break;
@@ -54,12 +53,10 @@ void classFADE::trans()
 {
     ClearOt(Fade_ot, 1);
     bool off = !(flag & FLAG_ACTIVE);
-    if (!off)
-    {
+    if (!off) {
         u8 r, g, b, a;
 
-        if (time == count)
-        {
+        if (time == count) {
             if (!(flag & FLAG_KEEP))
                 flag = 0;
             else
@@ -68,9 +65,7 @@ void classFADE::trans()
             g = toRgba[1];
             b = toRgba[2];
             a = toRgba[3];
-        }
-        else
-        {
+        } else {
             int diff;
 
             count++;

@@ -97,22 +97,19 @@ void IDSave_LoadClose(void **file)
 int IDSave_ReadIDPartsData(void *file, u8 no, void *poly, u8 polyNum, void *work, int workSize)
 {
     IDPARTS_HEADER *header = (IDPARTS_HEADER *)file;
-    if (!file)
-    {
+    if (!file) {
         return 0;
     }
 
     IDPARTS_ENTRY *table = (IDPARTS_ENTRY *)GetPtrAddOffset(file, sizeof(IDPARTS_HEADER));
-    if (no >= header->num)
-    {
+    if (no >= header->num) {
         return 0;
     }
 
     u32 num = polyNum < table[no].polyNum ? polyNum : table[no].polyNum;
     memcpy(poly, GetPtrAddOffset(file, table[no].polyOffset), num * sizeof(PolyData));
 
-    if (workSize >= table[no].workSize)
-    {
+    if (workSize >= table[no].workSize) {
         workSize = table[no].workSize;
     }
     memcpy(work, GetPtrAddOffset(file, table[no].workOffset), workSize);

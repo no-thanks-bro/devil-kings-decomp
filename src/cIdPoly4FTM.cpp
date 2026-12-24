@@ -53,23 +53,15 @@ void cIdPoly4FTM::Reset()
 void cIdPoly4FTM::SetVramInfo(u32 texNo_)
 {
     texNo = texNo_;
-    if (realTimeFlag != 1)
-    {
-        if (texManager->getVinfoNo(texNo) != VINFO_NO_NONE)
-        {
+    if (realTimeFlag != 1) {
+        if (texManager->getVinfoNo(texNo) != VINFO_NO_NONE) {
             vramInfo = &Vinfo[texManager->getVinfoNo(texNo)];
-        }
-        else
-        {
+        } else {
             vramInfo = &Vinfo[texManager->getVinfoNo(0)];
         }
-    }
-    else if (texManager->realTimeTex.vinfoNo != VINFO_NO_NONE)
-    {
+    } else if (texManager->realTimeTex.vinfoNo != VINFO_NO_NONE) {
         vramInfo = &Vinfo[texManager->realTimeTex.vinfoNo];
-    }
-    else
-    {
+    } else {
         vramInfo = &Vinfo[texManager->getVinfoNo(0)];
     }
 }
@@ -88,8 +80,7 @@ int cIdPoly4FTM::Trans(u32 *packet_, u32 *end)
 {
     ID_PACKET_TEX *p = (ID_PACKET_TEX *)packet_;
     ID_PACKET_TEX *next = p + 1;
-    if ((u32 *)next >= end)
-    {
+    if ((u32 *)next >= end) {
         return 0;
     }
 
@@ -178,14 +169,10 @@ int cIdPoly4FTM::Trans(u32 *packet_, u32 *end)
 
 int cIdPoly4FTM::SetOT()
 {
-    if (packet)
-    {
-        if (otType == OT_TYPE_ID)
-        {
+    if (packet) {
+        if (otType == OT_TYPE_ID) {
             cOtw_tag.set_ot_id(packet, packet, priority);
-        }
-        else
-        {
+        } else {
             cOtw_tag.set_ot0(packet, packet, priority);
         }
     }

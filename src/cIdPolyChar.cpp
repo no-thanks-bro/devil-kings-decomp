@@ -38,8 +38,7 @@ enum
 
 int cIdPolyChar::Trans(u32 *packet_, u32 *end)
 {
-    if (packet_ + CHAR_PACKET_SIZE * 4 >= end)
-    {
+    if (packet_ + CHAR_PACKET_SIZE * 4 >= end) {
         return 0;
     }
 
@@ -50,15 +49,12 @@ int cIdPolyChar::Trans(u32 *packet_, u32 *end)
     u64 *p = (u64 *)packet_;
     u32 *vifTag = packet_ + 2;
     sceGsTex0 tex0 = vramInfo->tex0Field;
-    if (tex0.PSM == SCE_GS_PSMT4)
-    {
+    if (tex0.PSM == SCE_GS_PSMT4) {
         *p++ = DMATAG_END | (CHAR_PACKET_SIZE - 1);
         *p++ = 0;
         *p++ = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 8);
         *p++ = 0xEEEEEEEE;
-    }
-    else
-    {
+    } else {
         *p++ = DMATAG_END | (CHAR_PACKET_SIZE - 2);
         *p++ = 0;
         *p++ = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 7);
@@ -72,8 +68,7 @@ int cIdPolyChar::Trans(u32 *packet_, u32 *end)
     *p++ = SCE_GS_CLAMP_1;
     *p++ = SCE_GS_SET_TEX1(0, 0, 1, 5, 1, 0, -200);
     *p++ = SCE_GS_TEX1_1;
-    if (tex0.PSM == SCE_GS_PSMT4)
-    {
+    if (tex0.PSM == SCE_GS_PSMT4) {
         /* loads all palettes at once, as if it were one with 256 colours */
         tex0.PSM = SCE_GS_PSMT8;
         tex0.CSA = 0;
@@ -86,9 +81,7 @@ int cIdPolyChar::Trans(u32 *packet_, u32 *end)
         *p++ = vramInfo->tex0;
         *p++ = SCE_GS_TEX0_1;
         vramInfo->tex0Field.CSA = 0;
-    }
-    else
-    {
+    } else {
         *p++ = vramInfo->tex0;
         *p++ = SCE_GS_TEX0_1;
     }
@@ -169,14 +162,10 @@ int cIdPolyChar::Trans(u32 *packet_, u32 *end)
 
 int cIdPolyChar::SetOT()
 {
-    if (packet)
-    {
-        if (otType == OT_TYPE_ID)
-        {
+    if (packet) {
+        if (otType == OT_TYPE_ID) {
             cOtw_tag.set_ot_id(packet, packet, priority);
-        }
-        else
-        {
+        } else {
             cOtw_tag.set_ot0(packet, packet, priority);
         }
     }

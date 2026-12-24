@@ -8,7 +8,6 @@
 #include "cPlCtrl.h"
 #include "eeregs.h"
 #include "global.h"
-#include "include_asm.h"
 
 /* The stage in squares: only bodies in the same or a neighbouring one are looked at. */
 #define BLOCK_SIZE 12.5f

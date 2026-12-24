@@ -4,13 +4,15 @@
 #include "types.h"
 
 /* The first two words of everything that is sent to the I/O processor */
-typedef struct RPC_HEAD {
+typedef struct RPC_HEAD
+{
     u32 command;
     u32 guid;
 } RPC_HEAD;
 
 /* The kinds of requests */
-enum {
+enum
+{
     RPC_COMMAND = 1,
     RPC_STATUS = 2,
     RPC_TRANSFER = 3,
@@ -22,7 +24,7 @@ enum {
 extern "C" {
 #endif
 int flSifRpcInit();
-void* flSifRpcSend(u32 kind, void* data, u32 size);
+void *flSifRpcSend(u32 kind, void *data, u32 size);
 #ifdef __cplusplus
 }
 #endif

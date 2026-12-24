@@ -5,9 +5,10 @@
 #include "types.h"
 
 struct MWPLY_OBJ;
-typedef MWPLY_OBJ* MWPLY;
+typedef MWPLY_OBJ *MWPLY;
 
-struct MWPLY_VTBL {
+struct MWPLY_VTBL
+{
     u8 field_0x00[0x14];        /* 0x00: functions that the game does not call */
     void (*Destroy)(MWPLY ply); /* 0x14 */
     u8 field_0x18[0x8];         /* 0x18: functions that the game does not call */
@@ -17,12 +18,14 @@ struct MWPLY_VTBL {
     void (*SetOutVol)(MWPLY ply, int vol); /* 0x2C */
 };
 
-struct MWPLY_OBJ {
-    MWPLY_VTBL* vtbl;
+struct MWPLY_OBJ
+{
+    MWPLY_VTBL *vtbl;
 };
 
 /* What GetStat() returns */
-enum {
+enum
+{
     MWE_PLY_STAT_STOP,
     MWE_PLY_STAT_PREP,
     MWE_PLY_STAT_PLAYING,
@@ -36,7 +39,8 @@ enum {
 #define mwPlySetOutVol(ply, vol) ((ply)->vtbl->SetOutVol((ply), (vol)))
 
 /* The set-up of the library */
-struct MwsfdInitPrm {
+struct MwsfdInitPrm
+{
     float vhz;       /* pictures of the screen in a second */
     int disp_cycle;  /* 0x4 */
     int disp_latency; /* 0x8 */
@@ -45,21 +49,23 @@ struct MwsfdInitPrm {
 };
 
 /* A player */
-struct MwsfdCrePrm {
+struct MwsfdCrePrm
+{
     int ftype;
     int max_bps;    /* 0x4 */
     int max_width;  /* 0x8 */
     int max_height; /* 0xC */
     int nfrm_pool_wk; /* 0x10 */
     int max_stm;    /* 0x14 */
-    void* work;     /* 0x18 */
+    void *work;     /* 0x18 */
     int wksize;     /* 0x1C */
     int compo_mode; /* 0x20 */
     int rsv[3];
 };
 
 /* The start of a movie file */
-struct MwsfdHdrInf {
+struct MwsfdHdrInf
+{
     int playable;
     int ftype;
     int width;  /* 0x8 */
@@ -68,8 +74,9 @@ struct MwsfdHdrInf {
 };
 
 /* A picture */
-struct MwsfdFrmObj {
-    void* bufadr;
+struct MwsfdFrmObj
+{
+    void *bufadr;
     int fmt;
     int width;  /* 0x8 */
     int height; /* 0xC */
@@ -82,11 +89,11 @@ struct MwsfdFrmObj {
 
 extern "C" {
 void mwPlySwitchToIdle();
-void mwPlyInitSfdFx(MwsfdInitPrm* prm);
-int mwPlyCalcWorkCprmSfd(MwsfdCrePrm* prm);
-MWPLY mwPlyCreateSofdec(MwsfdCrePrm* prm);
-void mwPlyGetHdrInf(void* buf, int size, MwsfdHdrInf* info);
-void mwPlyGetCurFrm(MWPLY ply, MwsfdFrmObj* frame);
+void mwPlyInitSfdFx(MwsfdInitPrm *prm);
+int mwPlyCalcWorkCprmSfd(MwsfdCrePrm *prm);
+MWPLY mwPlyCreateSofdec(MwsfdCrePrm *prm);
+void mwPlyGetHdrInf(void *buf, int size, MwsfdHdrInf *info);
+void mwPlyGetCurFrm(MWPLY ply, MwsfdFrmObj *frame);
 void mwPlyRelCurFrm(MWPLY ply);
 int mwPlyGetTotalFrmNum(MWPLY ply);
 void mwPlyStartAfs(MWPLY ply, int partition, int file);
@@ -97,9 +104,9 @@ void mwPlyEntryAfs(MWPLY ply, int partition, int file);
 void mwPlyStartSeamless(MWPLY ply);
 void mwPlyReleaseSeamless(MWPLY ply);
 /* the stream that the player reads from */
-void* MWSFD_GetStmHn(MWPLY ply);
-int MWSTM_GetReadFlg(void* stream);
-void MWSTM_ReqStop(void* stream);
+void *MWSFD_GetStmHn(MWPLY ply);
+int MWSTM_GetReadFlg(void *stream);
+void MWSTM_ReqStop(void *stream);
 }
 
 #endif

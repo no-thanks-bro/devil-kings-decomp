@@ -64,12 +64,9 @@ void cIdPoly4GT::SetVramInfo(VRAM_INFO *vramInfo_)
 void cIdPoly4GT::SetVramInfo(u32 texNo_)
 {
     texNo = texNo_;
-    if (texManager->getVinfoNo(texNo) != VINFO_NO_NONE)
-    {
+    if (texManager->getVinfoNo(texNo) != VINFO_NO_NONE) {
         vramInfo = &Vinfo[texManager->getVinfoNo(texNo)];
-    }
-    else
-    {
+    } else {
         vramInfo = &Vinfo[texManager->getVinfoNo(0)];
     }
 }
@@ -78,8 +75,7 @@ int cIdPoly4GT::Trans(u32 *packet_, u32 *end)
 {
     ID_PACKET_TEX *p = (ID_PACKET_TEX *)packet_;
     ID_PACKET_TEX *next = p + 1;
-    if ((u32 *)next >= end)
-    {
+    if ((u32 *)next >= end) {
         return 0;
     }
 
@@ -161,14 +157,10 @@ int cIdPoly4GT::Trans(u32 *packet_, u32 *end)
 
 int cIdPoly4GT::SetOT()
 {
-    if (packet)
-    {
-        if (otType == OT_TYPE_ID)
-        {
+    if (packet) {
+        if (otType == OT_TYPE_ID) {
             cOtw_tag.set_ot_id(packet, packet, priority);
-        }
-        else
-        {
+        } else {
             cOtw_tag.set_ot0(packet, packet, priority);
         }
     }
@@ -196,13 +188,11 @@ void cIdPoly4GT::getPoly(PolyData *data) const
 void cIdPoly4GT::setPoly(const PolyData *data)
 {
     set_XYWH_rapid(data->xywh, data->rgba, data->rot, data->priority, data->center, data->blendType);
-    if (getUpdateFlag() & UPDATE_UV)
-    {
+    if (getUpdateFlag() & UPDATE_UV) {
         SetUV((f32 *)data->g.tex.uv);
         SetVramInfo(data->g.tex.texNo);
     }
-    if (getUpdateFlag() & UPDATE_RGBA_EX)
-    {
+    if (getUpdateFlag() & UPDATE_RGBA_EX) {
         SetRgba1(data->g.rgba1);
         SetRgba2(data->g.rgba2);
         SetRgba3(data->g.rgba3);

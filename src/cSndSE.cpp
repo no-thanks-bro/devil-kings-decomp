@@ -17,7 +17,6 @@ const char *SndFxTypeNameTbl[cSndSE::SND_TYPE_NUM] = {
 #include "emlSystem.h"
 #include "global.h"
 #include "hdd.h"
-#include "include_asm.h"
 #include "quaternion.h"
 #include "stdio.h"
 

@@ -33,8 +33,7 @@ static cMsgManager::EXTERNAL_CHAR externalCharTable[] = {
 
 bool isMsgChar(s16 code)
 {
-    if (code >= 0)
-    {
+    if (code >= 0) {
         return true;
     }
     return false;
@@ -42,8 +41,7 @@ bool isMsgChar(s16 code)
 
 bool isMsgCode(s16 code)
 {
-    if (code < 0)
-    {
+    if (code < 0) {
         return true;
     }
     return false;
@@ -56,8 +54,7 @@ bool isMsgReplaceCode(s16 code)
 
 bool isCharDecorateMsgCode(s16 code)
 {
-    switch (code)
-    {
+    switch (code) {
     case MSG_TAG_COLOR:
     case MSG_TAG_COLOR_END:
     case MSG_TAG_SCALE:
@@ -73,8 +70,7 @@ bool isCharDecorateMsgCode(s16 code)
 
 bool isMsgCloseCode(s16 code)
 {
-    switch (code)
-    {
+    switch (code) {
     case MSG_TAG_COLOR_END:
     case MSG_TAG_SCALE_END:
     case MSG_TAG_SCALE_X_END:
@@ -86,8 +82,7 @@ bool isMsgCloseCode(s16 code)
 
 int getMsgCodeParamNum(s16 code)
 {
-    switch (code)
-    {
+    switch (code) {
     case 4:
     case 5:
     case MSG_TAG_TIME:
@@ -123,8 +118,7 @@ cLoadFontCode::~cLoadFontCode()
 int cLoadFontCode::load(void *file_)
 {
     file = file_;
-    if (!file)
-    {
+    if (!file) {
         return 0;
     }
     header = (HEADER *)file;
@@ -136,8 +130,7 @@ int cLoadFontCode::load(void *file_)
 int cLoadFontCode::load(u32 fileNo)
 {
     file = FileReadAlloc(fileNo, cMemory::HEAP_DEFAULT, NULL);
-    if (!file)
-    {
+    if (!file) {
         return 0;
     }
     header = (HEADER *)file;
@@ -148,10 +141,8 @@ int cLoadFontCode::load(u32 fileNo)
 
 void cLoadFontCode::unload()
 {
-    if (!isShared)
-    {
-        if (file)
-        {
+    if (!isShared) {
+        if (file) {
             Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 292);
         }
     }
@@ -167,12 +158,10 @@ cLoadFontCode::HEADER *cLoadFontCode::getHeader()
 
 FontCode *cLoadFontCode::getFontCode(u16 no)
 {
-    if (!header)
-    {
+    if (!header) {
         return NULL;
     }
-    if (no >= header->num)
-    {
+    if (no >= header->num) {
         return NULL;
     }
     return &code[no];
@@ -193,8 +182,7 @@ cLoadAsciiTable::~cLoadAsciiTable()
 int cLoadAsciiTable::load(void *file_)
 {
     file = file_;
-    if (!file)
-    {
+    if (!file) {
         return 0;
     }
     header = (HEADER *)file;
@@ -206,8 +194,7 @@ int cLoadAsciiTable::load(void *file_)
 int cLoadAsciiTable::load(u32 fileNo)
 {
     file = FileReadAlloc(fileNo, cMemory::HEAP_DEFAULT, NULL);
-    if (!file)
-    {
+    if (!file) {
         return 0;
     }
     header = (HEADER *)file;
@@ -218,10 +205,8 @@ int cLoadAsciiTable::load(u32 fileNo)
 
 void cLoadAsciiTable::unload()
 {
-    if (!isShared)
-    {
-        if (file)
-        {
+    if (!isShared) {
+        if (file) {
             Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 402);
         }
     }
@@ -237,8 +222,7 @@ cLoadAsciiTable::HEADER *cLoadAsciiTable::getHeader()
 
 s16 *cLoadAsciiTable::getAscii(u16 ascii)
 {
-    if (!code)
-    {
+    if (!code) {
         return NULL;
     }
     return &code[ascii];
@@ -260,8 +244,7 @@ cLoadMsgDat::~cLoadMsgDat()
 int cLoadMsgDat::load(void *file_)
 {
     file = file_;
-    if (!file)
-    {
+    if (!file) {
         return 0;
     }
     header = (HEADER *)file;
@@ -274,8 +257,7 @@ int cLoadMsgDat::load(void *file_)
 int cLoadMsgDat::load(u32 fileNo)
 {
     file = FileReadAlloc(fileNo, cMemory::HEAP_DEFAULT, NULL);
-    if (!file)
-    {
+    if (!file) {
         return 0;
     }
     header = (HEADER *)file;
@@ -287,10 +269,8 @@ int cLoadMsgDat::load(u32 fileNo)
 
 void cLoadMsgDat::unload()
 {
-    if (!isShared)
-    {
-        if (file)
-        {
+    if (!isShared) {
+        if (file) {
             Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 514);
         }
     }
@@ -307,12 +287,10 @@ cLoadMsgDat::HEADER *cLoadMsgDat::getHeader()
 
 cLoadMsgDat::OFFSET_INFO *cLoadMsgDat::getOffsetInfo(u16 line)
 {
-    if (!header)
-    {
+    if (!header) {
         return NULL;
     }
-    if (line >= header->lineNum)
-    {
+    if (line >= header->lineNum) {
         return NULL;
     }
     return &offsetInfo[line];
@@ -320,12 +298,10 @@ cLoadMsgDat::OFFSET_INFO *cLoadMsgDat::getOffsetInfo(u16 line)
 
 s16 cLoadMsgDat::getMsg(u16 no)
 {
-    if (!header)
-    {
+    if (!header) {
         return -1;
     }
-    if (no >= header->msgNum)
-    {
+    if (no >= header->msgNum) {
         return -1;
     }
     return msg[no];
@@ -333,12 +309,10 @@ s16 cLoadMsgDat::getMsg(u16 no)
 
 s16 *cLoadMsgDat::getMsgLine(u16 line, u32 *length)
 {
-    if (!header || line >= header->lineNum)
-    {
+    if (!header || line >= header->lineNum) {
         return NULL;
     }
-    if (length)
-    {
+    if (length) {
         *length = getOffsetInfo(line)->length;
     }
     return &msg[getOffsetInfo(line)->offset];
@@ -366,16 +340,12 @@ void cMsgTagStack::init()
 
 int cMsgTagStack::pop(s16 code)
 {
-    if (num <= 0)
-    {
+    if (num <= 0) {
         return 0;
     }
-    for (int i = num - 1; i >= 0; i--)
-    {
-        if (tag[i].code == code)
-        {
-            for (int j = i; j < num - 1; j++)
-            {
+    for (int i = num - 1; i >= 0; i--) {
+        if (tag[i].code == code) {
+            for (int j = i; j < num - 1; j++) {
                 tag[j] = tag[j + 1];
             }
             num--;
@@ -390,18 +360,15 @@ int cMsgTagStack::push(s16 *msg, u32 no)
 {
     s16 code = -msg[no];
     u32 paramNum = getMsgCodeParamNum(code);
-    if (!isCharDecorateMsgCode(code))
-    {
+    if (!isCharDecorateMsgCode(code)) {
         return paramNum + 1;
     }
-    if (isMsgCloseCode(code))
-    {
+    if (isMsgCloseCode(code)) {
         pop(code - 1);
         return paramNum + 1;
     }
     tag[num].code = code;
-    for (u32 i = 0; i < paramNum; i++)
-    {
+    for (u32 i = 0; i < paramNum; i++) {
         TAG &t = tag[num];
         t.param[i] = msg[no + i + 1];
     }
@@ -423,11 +390,9 @@ cMsgTagStack::EFFECT *cMsgTagStack::update()
     effect.rgba[1] = 128.0f;
     effect.rgba[2] = 128.0f;
     effect.rgba[3] = 128.0f;
-    for (int i = 0; i < num; i++)
-    {
+    for (int i = 0; i < num; i++) {
         TAG &t = tag[i];
-        switch (t.code)
-        {
+        switch (t.code) {
         case MSG_TAG_COLOR:
             copyVec(effect.rgba, f_vColorTable[t.param[0]]);
             break;
@@ -470,8 +435,7 @@ void cMsgManager::init(u32 texNo_)
 
 void cMsgManager::initExternalChar()
 {
-    for (u32 i = 0; i < sizeof(externalCharTable) / sizeof(externalCharTable[0]); i++)
-    {
+    for (u32 i = 0; i < sizeof(externalCharTable) / sizeof(externalCharTable[0]); i++) {
         setExternalChar(i, externalCharTable[i].uv, externalCharTable[i].rgba);
     }
 }
@@ -484,8 +448,7 @@ void cMsgManager::release()
     replaceDat.unload();
     asciiTable.unload();
     grIdStrManager->ReleaseTexture(texNo);
-    for (u32 i = 0; i < texNum; i++)
-    {
+    for (u32 i = 0; i < texNum; i++) {
         grIdStrManager->ReleaseTexture(texNo + i + 1);
     }
     texNum = 0;
@@ -496,54 +459,44 @@ void cMsgManager::release()
 
 int cMsgManager::loadTex(u32 file0, u32 file1, u32 file2, u32 file3, u32 file4, u32 file5, u32 file6, u32 file7, u32 file8, u32 file9)
 {
-    if (file0 != FILE_NONE)
-    {
+    if (file0 != FILE_NONE) {
         grIdStrManager->RegistTexture(file0, texNo + 1, VRAM_RTRANS0, priority);
         texNum = 1;
     }
     /* file0 in all the others too: a mistake of the game */
-    if (file1 != FILE_NONE)
-    {
+    if (file1 != FILE_NONE) {
         grIdStrManager->RegistTexture(file0, texNo + 2, VRAM_RTRANS0, priority);
         texNum = 2;
     }
-    if (file2 != FILE_NONE)
-    {
+    if (file2 != FILE_NONE) {
         grIdStrManager->RegistTexture(file0, texNo + 3, VRAM_RTRANS0, priority);
         texNum = 3;
     }
-    if (file3 != FILE_NONE)
-    {
+    if (file3 != FILE_NONE) {
         grIdStrManager->RegistTexture(file0, texNo + 4, VRAM_RTRANS0, priority);
         texNum = 4;
     }
-    if (file4 != FILE_NONE)
-    {
+    if (file4 != FILE_NONE) {
         grIdStrManager->RegistTexture(file0, texNo + 5, VRAM_RTRANS0, priority);
         texNum = 5;
     }
-    if (file5 != FILE_NONE)
-    {
+    if (file5 != FILE_NONE) {
         grIdStrManager->RegistTexture(file0, texNo + 6, VRAM_RTRANS0, priority);
         texNum = 6;
     }
-    if (file6 != FILE_NONE)
-    {
+    if (file6 != FILE_NONE) {
         grIdStrManager->RegistTexture(file0, texNo + 7, VRAM_RTRANS0, priority);
         texNum = 7;
     }
-    if (file7 != FILE_NONE)
-    {
+    if (file7 != FILE_NONE) {
         grIdStrManager->RegistTexture(file0, texNo + 8, VRAM_RTRANS0, priority);
         texNum = 8;
     }
-    if (file8 != FILE_NONE)
-    {
+    if (file8 != FILE_NONE) {
         grIdStrManager->RegistTexture(file0, texNo + 9, VRAM_RTRANS0, priority);
         texNum = 9;
     }
-    if (file9 != FILE_NONE)
-    {
+    if (file9 != FILE_NONE) {
         grIdStrManager->RegistTexture(file0, texNo + 10, VRAM_RTRANS0, priority);
         texNum = 10;
     }
@@ -552,22 +505,17 @@ int cMsgManager::loadTex(u32 file0, u32 file1, u32 file2, u32 file3, u32 file4, 
 
 int cMsgManager::loadMsgData(u32 msgFile, u32 replaceFile, u32 fontFile, u32 asciiFile)
 {
-    if (!fontCode.load(fontFile))
-    {
+    if (!fontCode.load(fontFile)) {
         return 0;
     }
-    if (!msgDat.load(msgFile))
-    {
+    if (!msgDat.load(msgFile)) {
         return 0;
     }
-    if (!replaceDat.load(replaceFile))
-    {
+    if (!replaceDat.load(replaceFile)) {
         return 0;
     }
-    if (asciiFile != FILE_NONE)
-    {
-        if (!asciiTable.load(asciiFile))
-        {
+    if (asciiFile != FILE_NONE) {
+        if (!asciiTable.load(asciiFile)) {
             return 0;
         }
     }
@@ -578,8 +526,7 @@ int cMsgManager::loadMsgData(u32 msgFile, u32 replaceFile, u32 fontFile, u32 asc
 void cMsgManager::loadExternalFont(LanguageFlag language)
 {
     int fileNo;
-    switch (language)
-    {
+    switch (language) {
     case LANGUAGE_JAPANESE:
         fileNo = FILE_EXTFONT_JAPANESE;
         break;
@@ -607,23 +554,19 @@ void cMsgManager::loadExternalFont(LanguageFlag language)
 
 int cMsgManager::loadMsgPack(u32 fileNo)
 {
-    if (!pack.load(fileNo, false))
-    {
+    if (!pack.load(fileNo, false)) {
         return 0;
     }
     isPack = 1;
-    if ((u32)pack.getPackDataNum() <= PACK_TEX_TOP)
-    {
+    if ((u32)pack.getPackDataNum() <= PACK_TEX_TOP) {
         return 0;
     }
-    if (!fontCode.load(pack.get(2)) || !msgDat.load(pack.get(0)) || !replaceDat.load(pack.get(1)) || !asciiTable.load(pack.get(3)))
-    {
+    if (!fontCode.load(pack.get(2)) || !msgDat.load(pack.get(0)) || !replaceDat.load(pack.get(1)) || !asciiTable.load(pack.get(3))) {
         return 0;
     }
     setupMsgInfo();
     int num = pack.getPackDataNum() - PACK_TEX_TOP;
-    for (int i = 0; i < num; i++)
-    {
+    for (int i = 0; i < num; i++) {
         grIdStrManager->RegistTexture(pack.get(i + PACK_TEX_TOP), cLoadPack::FILE_NONE, texNo + i + 1, VRAM_RTRANS0, priority);
     }
     texNum = num;
@@ -634,25 +577,18 @@ int cMsgManager::countMsgPageChar(s16 *msg, u32 *charNum, u32 *length)
 {
     u32 num = 0;
     u32 i = 0;
-    while (msg[i] != MSG_NEW_PAGE && msg[i] != MSG_END)
-    {
-        if (isMsgChar(msg[i]))
-        {
+    while (msg[i] != MSG_NEW_PAGE && msg[i] != MSG_END) {
+        if (isMsgChar(msg[i])) {
             num++;
-        }
-        else if (isMsgReplaceCode(msg[i]))
-        {
+        } else if (isMsgReplaceCode(msg[i])) {
             countMsgPageChar(replaceDat.getMsgLine(-msg[i] + MSG_REPLACE_TOP, NULL), &num, NULL);
-        }
-        else
-        {
+        } else {
             i += getMsgCodeParamNum(-msg[i]);
         }
         i++;
     }
     *charNum = num;
-    if (length)
-    {
+    if (length) {
         *length = i + 1;
     }
     return msg[i] != MSG_END;
@@ -662,23 +598,19 @@ void cMsgManager::setupMsgInfo()
 {
     msgInfo.reserve(msgDat.getHeader()->lineNum);
     msgInfo.resize(msgDat.getHeader()->lineNum);
-    for (u32 i = 0; i < msgDat.getHeader()->lineNum; i++)
-    {
+    for (u32 i = 0; i < msgDat.getHeader()->lineNum; i++) {
         getMsgInfo0(i, &msgInfo.at(i), false);
         MsgInfo &info = msgInfo.at(i);
-        if (info.type.kind == 0)
-        {
+        if (info.type.kind == 0) {
             info.page.at(0).type0 = info.type.type0;
         }
     }
     replaceInfo.reserve(replaceDat.getHeader()->lineNum);
     replaceInfo.resize(replaceDat.getHeader()->lineNum);
-    for (u32 i = 0; i < replaceDat.getHeader()->lineNum; i++)
-    {
+    for (u32 i = 0; i < replaceDat.getHeader()->lineNum; i++) {
         getMsgInfo0(i, &replaceInfo.at(i), true);
         MsgInfo &info = replaceInfo.at(i);
-        if (info.type.kind == 0)
-        {
+        if (info.type.kind == 0) {
             info.page.at(0).type0 = info.type.type0;
         }
     }
@@ -694,12 +626,10 @@ MsgType cMsgManager::getMsgType(u32 no)
     MsgType type;
     s16 *msg = msgDat.getMsgLine(no, NULL);
     cLoadMsgDat::OFFSET_INFO *info = msgDat.getOffsetInfo(no);
-    if (!msg || !info || info->length == 0)
-    {
+    if (!msg || !info || info->length == 0) {
         return type;
     }
-        switch (-msg[0])
-        {
+        switch (-msg[0]) {
         case MSG_TAG_TYPE_0:
             type.kind = 0;
             type.type0.param[0] = msg[1];
@@ -732,15 +662,12 @@ int cMsgManager::getMsgPriority(u32 no)
 {
     s16 *msg = msgDat.getMsgLine(no, NULL);
     cLoadMsgDat::OFFSET_INFO *info = msgDat.getOffsetInfo(no);
-    if (!msg || !info || info->length == 0)
-    {
+    if (!msg || !info || info->length == 0) {
         return 0;
     }
     s8 result = 0;
-    for (u32 i = 0; i < MSG_PRIORITY_SEARCH; i++)
-    {
-        if (msg[i] == MSG_PRIORITY)
-        {
+    for (u32 i = 0; i < MSG_PRIORITY_SEARCH; i++) {
+        if (msg[i] == MSG_PRIORITY) {
             result = msg[i + 1];
             break;
         }
@@ -750,12 +677,9 @@ int cMsgManager::getMsgPriority(u32 no)
 
 int cMsgManager::getPageInfo(s16 *msg, MsgPageInfo *page, s16 *pos)
 {
-    while (msg[*pos] != MSG_NEW_PAGE && msg[*pos] != MSG_END)
-    {
-        if (isMsgCode(msg[*pos]))
-        {
-            switch (-msg[*pos])
-            {
+    while (msg[*pos] != MSG_NEW_PAGE && msg[*pos] != MSG_END) {
+        if (isMsgCode(msg[*pos])) {
+            switch (-msg[*pos]) {
             case MSG_TAG_NEW_LINE:
                 page->lineNum++;
                 break;
@@ -773,15 +697,12 @@ int cMsgManager::getPageInfo(s16 *msg, MsgPageInfo *page, s16 *pos)
                 break;
             }
             *pos += getMsgCodeParamNum(-msg[*pos]);
-        }
-        else
-        {
+        } else {
             page->charNum++;
         }
         (*pos)++;
     }
-    if (msg[*pos] == MSG_END)
-    {
+    if (msg[*pos] == MSG_END) {
         (*pos)++;
         return 1;
     }
@@ -792,28 +713,23 @@ int cMsgManager::getPageInfo(s16 *msg, MsgPageInfo *page, s16 *pos)
 int cMsgManager::getMsgInfo0(u32 no, MsgInfo *info, bool isReplace)
 {
     cLoadMsgDat *dat;
-    if (!isReplace)
-    {
+    if (!isReplace) {
         dat = &msgDat;
         info->type = getMsgType(no);
         info->priority = getMsgPriority(no);
-    }
-    else
-    {
+    } else {
         dat = &replaceDat;
     }
     s16 *msg = dat->getMsgLine(no, NULL);
     cLoadMsgDat::OFFSET_INFO *offsetInfo = dat->getOffsetInfo(no);
-    if (!msg || !offsetInfo)
-    {
+    if (!msg || !offsetInfo) {
         return 0;
     }
     s16 pos = 0;
     s16 start = 0;
     MsgPageInfo page;
     MsgPageInfo last;
-    while (!getPageInfo(msg, &page, &pos))
-    {
+    while (!getPageInfo(msg, &page, &pos)) {
         page.start = start;
         info->page.push_back(page);
         info->pageNum++;
@@ -821,11 +737,9 @@ int cMsgManager::getMsgInfo0(u32 no, MsgInfo *info, bool isReplace)
         last = page;
         page.init();
     }
-    if (start < pos)
-    {
+    if (start < pos) {
         page.start = start;
-        if (msg[start] != MSG_END && msg[start] != MSG_NEW_PAGE)
-        {
+        if (msg[start] != MSG_END && msg[start] != MSG_NEW_PAGE) {
             info->page.push_back(page);
             info->pageNum++;
         }
@@ -834,24 +748,17 @@ int cMsgManager::getMsgInfo0(u32 no, MsgInfo *info, bool isReplace)
     /* A page without a time takes that of the page before it and some more. */
     s16 time = 0;
     int isTimeSet = 0;
-    for (s16 i = 0; i < info->pageNum; i++)
-    {
-        if (info->page.at(i).time < 0)
-        {
-            if (isTimeSet == 1)
-            {
+    for (s16 i = 0; i < info->pageNum; i++) {
+        if (info->page.at(i).time < 0) {
+            if (isTimeSet == 1) {
                 time += MsgPageInfo::TIME_DEFAULT;
-            }
-            else
-            {
+            } else {
                 time = MsgPageInfo::TIME_DEFAULT;
             }
             info->page.at(i).time = time;
             info->page.at(i).isTimeSet = 0;
             isTimeSet = 0;
-        }
-        else
-        {
+        } else {
             info->page.at(i).isTimeSet = 1;
             time = info->page.at(i).time;
             isTimeSet = 1;
@@ -864,18 +771,14 @@ MsgInfo *cMsgManager::getMsgInfo(u32 no, bool isReplace)
 {
     vector<MsgInfo> *info;
     cLoadMsgDat *dat;
-    if (!isReplace)
-    {
+    if (!isReplace) {
         dat = &msgDat;
         info = &msgInfo;
-    }
-    else
-    {
+    } else {
         dat = &replaceDat;
         info = &replaceInfo;
     }
-    if (no < dat->getHeader()->lineNum)
-    {
+    if (no < dat->getHeader()->lineNum) {
         return &info->at(no);
     }
     return NULL;
@@ -884,8 +787,7 @@ MsgInfo *cMsgManager::getMsgInfo(u32 no, bool isReplace)
 int cMsgManager::getMsgLineNum(u32 no)
 {
     MsgInfo *info = getMsgInfo(no, false);
-    if (info && info->pageNum > 0)
-    {
+    if (info && info->pageNum > 0) {
         return info->page[0].lineNum;
     }
     return -1;
@@ -897,14 +799,12 @@ cMsgManager::SIZE cMsgManager::_getMsgDrawSize(u32 no, u32 pageNo, f32 scaleX, f
     SIZE line;
     s16 *msg = dat->getMsgLine(no, NULL);
     cLoadMsgDat::OFFSET_INFO *offsetInfo = dat->getOffsetInfo(no);
-    if (!msg)
-    {
+    if (!msg) {
         return size;
     }
     MsgInfo *info = getMsgInfo(no, isReplace);
     MsgPageInfo *page = &info->page[pageNo];
-    if (info->pageNum <= 0)
-    {
+    if (info->pageNum <= 0) {
         return size;
     }
     int height = fontCode.getHeader()->height;
@@ -912,34 +812,26 @@ cMsgManager::SIZE cMsgManager::_getMsgDrawSize(u32 no, u32 pageNo, f32 scaleX, f
     size.h = 0.0f;
     line.w = 0.0f;
     line.h = 0.0f;
-    for (int i = page->start; i < offsetInfo->length; i++)
-    {
+    for (int i = page->start; i < offsetInfo->length; i++) {
         cMsgTagStack::EFFECT *effect = tagStack.getEffect();
-        if (isMsgChar(msg[i]))
-        {
+        if (isMsgChar(msg[i])) {
             FontCode *code = fontCode.getFontCode(msg[i]);
             VEC xywh;
             xywh[0] = size.w;
             xywh[1] = size.h;
             xywh[2] = code->width * effect->scaleX * scaleX;
             xywh[3] = height * effect->scaleY * scaleY;
-            if (!isProportional)
-            {
+            if (!isProportional) {
                 xywh[0] += (fontCode.getHeader()->width + marginX - xywh[2]) * 0.5f * scaleX;
                 size.w += (fontCode.getHeader()->width + marginX - xywh[2]) * scaleX;
             }
             line.w += xywh[2] + marginX;
-        }
-        else if (isMsgReplaceCode(msg[i]))
-        {
+        } else if (isMsgReplaceCode(msg[i])) {
             SIZE replace = _getMsgDrawSize(-msg[i] + MSG_REPLACE_TOP, 0, scaleX, scaleY, &replaceDat, true);
             line.w += replace.w;
             size.h += replace.h;
-        }
-        else if (isMsgCode(msg[i]))
-        {
-            switch (-msg[i])
-            {
+        } else if (isMsgCode(msg[i])) {
+            switch (-msg[i]) {
             case MSG_TAG_NEW_LINE:
                 size.w = line.w < size.w ? size.w : line.w;
                 size.h += fontCode.getHeader()->height + marginY;
@@ -957,8 +849,7 @@ cMsgManager::SIZE cMsgManager::_getMsgDrawSize(u32 no, u32 pageNo, f32 scaleX, f
         }
     }
 end:
-    if (size.w > 0.0f)
-    {
+    if (size.w > 0.0f) {
         size.h += fontCode.getHeader()->height;
     }
     return size;
@@ -976,14 +867,12 @@ cMsgManager::POS cMsgManager::_drawMsg(u32 no, u32 pageNo, u32 lineTop, u32 line
     POS pos;
     s16 *msg = dat->getMsgLine(no, NULL);
     cLoadMsgDat::OFFSET_INFO *offsetInfo = dat->getOffsetInfo(no);
-    if (!msg)
-    {
+    if (!msg) {
         return pos;
     }
     MsgInfo *info = getMsgInfo(no, isReplace);
     MsgPageInfo *page = &info->page[pageNo];
-    if (info->pageNum <= 0)
-    {
+    if (info->pageNum <= 0) {
         return pos;
     }
     s16 space = *asciiTable.getAscii(' ');
@@ -992,26 +881,21 @@ cMsgManager::POS cMsgManager::_drawMsg(u32 no, u32 pageNo, u32 lineTop, u32 line
     int height = fontCode.getHeader()->height;
     pos.x = x;
     pos.y = y;
-    for (int i = page->start; i < offsetInfo->length; i++)
-    {
+    for (int i = page->start; i < offsetInfo->length; i++) {
         cMsgTagStack::EFFECT *effect = tagStack.getEffect();
-        if (isMsgChar(msg[i]))
-        {
-            if (line >= lineTop && line <= lineEnd)
-            {
+        if (isMsgChar(msg[i])) {
+            if (line >= lineTop && line <= lineEnd) {
                 FontCode *code = fontCode.getFontCode(msg[i]);
                 VEC xywh;
                 xywh[0] = pos.x;
                 xywh[1] = pos.y;
                 xywh[2] = code->width * effect->scaleX * scaleX;
                 xywh[3] = height * effect->scaleY * scaleY * rate;
-                if (!isProportional)
-                {
+                if (!isProportional) {
                     xywh[0] += (width + marginX - xywh[2]) * 0.5f * scaleX;
                     pos.x += (width + marginX - xywh[2]) * scaleX;
                 }
-                if (msg[i] != space)
-                {
+                if (msg[i] != space) {
                     VEC uv;
                     {
                         int uvPixel[4] __attribute__((aligned(16)));
@@ -1025,17 +909,13 @@ cMsgManager::POS cMsgManager::_drawMsg(u32 no, u32 pageNo, u32 lineTop, u32 line
                     sceVu0AddVector(uv, uv, fontUvAdd);
                     uv[3] = uv[1] + (uv[3] - uv[1]) * rate;
                     VEC color;
-                    if (!rgba)
-                    {
+                    if (!rgba) {
                         copyVec(color, effect->rgba);
-                    }
-                    else
-                    {
+                    } else {
                         sceVu0MulVector(color, rgba, effect->rgba);
                         sceVu0DivVector(color, color, 128.0f);
                     }
-                    if (alpha >= 0.0f)
-                    {
+                    if (alpha >= 0.0f) {
                         color[3] = alpha;
                     }
                     grIdStrManager->RegistCharacter(xywh, uv, color, texNo + (code->texNo >> 9) + 1, (code->texNo >> 8) & 1, center,
@@ -1043,24 +923,17 @@ cMsgManager::POS cMsgManager::_drawMsg(u32 no, u32 pageNo, u32 lineTop, u32 line
                 }
                 pos.x += xywh[2] + marginX;
             }
-        }
-        else if (isMsgReplaceCode(msg[i]))
-        {
-            if (line >= lineTop && line <= lineEnd)
-            {
+        } else if (isMsgReplaceCode(msg[i])) {
+            if (line >= lineTop && line <= lineEnd) {
                 POS next = _drawMsg(-msg[i] + MSG_REPLACE_TOP, 0, 0, LINE_ALL, pos.x, pos.y, unused, scaleX, scaleY, rgba, alpha, rate,
                                     &replaceDat, center, true);
                 pos.x = next.x;
                 pos.y = next.y;
             }
-        }
-        else if (isMsgCode(msg[i]))
-        {
-            switch (-msg[i])
-            {
+        } else if (isMsgCode(msg[i])) {
+            switch (-msg[i]) {
             case MSG_TAG_NEW_LINE:
-                if (line >= lineTop && line <= lineEnd)
-                {
+                if (line >= lineTop && line <= lineEnd) {
                     pos.x = x;
                     pos.y += fontCode.getHeader()->height + marginY;
                 }
@@ -1070,31 +943,25 @@ cMsgManager::POS cMsgManager::_drawMsg(u32 no, u32 pageNo, u32 lineTop, u32 line
             case MSG_TAG_NEW_PAGE:
                 return pos;
             case MSG_TAG_EXTERNAL_CHAR:
-                if (msg[i + 1] < EXTERNAL_CHAR_MAX)
-                {
+                if (msg[i + 1] < EXTERNAL_CHAR_MAX) {
                     VEC xywh;
                     xywh[0] = pos.x;
                     xywh[1] = pos.y;
                     xywh[2] = width * effect->scaleX * scaleX;
                     xywh[3] = height * effect->scaleY * scaleY * rate;
-                    if (!isProportional)
-                    {
+                    if (!isProportional) {
                         xywh[0] += (width + marginX - xywh[2]) * 0.5f * scaleX;
                         pos.x += (width + marginX - xywh[2]) * scaleX;
                     }
                     EXTERNAL_CHAR *external = &externalChar[msg[i + 1]];
                     VEC color;
-                    if (!rgba)
-                    {
+                    if (!rgba) {
                         copyVec(color, effect->rgba);
-                    }
-                    else
-                    {
+                    } else {
                         sceVu0MulVector(color, rgba, effect->rgba);
                         sceVu0DivVector(color, color, 128.0f);
                     }
-                    if (alpha >= 0.0f)
-                    {
+                    if (alpha >= 0.0f) {
                         color[3] = alpha;
                     }
                     grIdStrManager->RegistCharacter(xywh, external->uv, color, 0, 0, center, cIdObject::BLEND_ALPHA);
@@ -1152,12 +1019,9 @@ f32 cMsgManager::drawChar(FontCode *code, f32 x, f32 y, f32 scaleX, f32 scaleY, 
     white[3] = 128.0f;
     int no = texNo + (code->texNo >> 9) + 1;
     int clutNo = (code->texNo >> 8) & 1;
-    if (rgba)
-    {
+    if (rgba) {
         grIdStrManager->RegistCharacter(xywh, uv, rgba, no, clutNo, center, cIdObject::BLEND_ALPHA);
-    }
-    else
-    {
+    } else {
         grIdStrManager->RegistCharacter(xywh, uv, white, no, clutNo, center, cIdObject::BLEND_ALPHA);
     }
     return xywh[2];
@@ -1166,8 +1030,7 @@ f32 cMsgManager::drawChar(FontCode *code, f32 x, f32 y, f32 scaleX, f32 scaleY, 
 f32 cMsgManager::drawChar(char c, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *rgba, u32 center)
 {
     FontCode *code = fontCode.getFontCode(*asciiTable.getAscii(c));
-    if (!code)
-    {
+    if (!code) {
         return 0.0f;
     }
     return drawChar(code, x, y, scaleX, scaleY, rgba, center);
@@ -1179,28 +1042,24 @@ f32 cMsgManager::drawChar(char c, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *rgb
 f32 cMsgManager::getValueW_int(int value, f32 scale, int digits)
 {
     f32 w = 0.0f;
-    if (value < 0)
-    {
+    if (value < 0) {
         w += fontCode.getFontCode(*asciiTable.getAscii('-'))->width * scale;
         w += marginX;
     }
     int limit = abs(value);
-    if (limit > INT_TOP_MAX)
-    {
+    if (limit > INT_TOP_MAX) {
         limit = INT_TOP_MAX;
     }
     int top = 1;
     int num = 1;
-    while (limit >= top * 10)
-    {
+    while (limit >= top * 10) {
         top *= 10;
         num++;
     }
     FontCode *zero = fontCode.getFontCode(*asciiTable.getAscii('0'));
     w += zero->width * scale * (digits - num < 0 ? 0 : digits - num);
     w += marginX * (digits - num < 0 ? 0 : digits - num);
-    while (top > 0)
-    {
+    while (top > 0) {
         FontCode *code = fontCode.getFontCode(*asciiTable.getAscii(abs(value) / top % 10 + '0'));
         w += code->width * scale;
         w += marginX;
@@ -1225,35 +1084,29 @@ f32 cMsgManager::getValueW_float(f32 value, f32 scale, u32 digits)
 f32 cMsgManager::drawInt(int value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *rgba, bool isRight, int digits, u32 center)
 {
     f32 w = 0.0f;
-    if (isRight == true)
-    {
+    if (isRight == true) {
         x -= getValueW_int(value, scaleX, digits);
     }
-    if (value < 0)
-    {
+    if (value < 0) {
         w += drawChar(fontCode.getFontCode(*asciiTable.getAscii('-')), x + w, y, scaleX, scaleY, rgba, center);
         w += marginX;
     }
     int limit = abs(value);
-    if (limit > INT_TOP_MAX)
-    {
+    if (limit > INT_TOP_MAX) {
         limit = INT_TOP_MAX;
     }
     int top = 1;
     int num = 1;
-    while (limit >= top * 10)
-    {
+    while (limit >= top * 10) {
         top *= 10;
         num++;
     }
     FontCode *zero = fontCode.getFontCode(*asciiTable.getAscii('0'));
-    for (int i = 0; i < digits - num; i++)
-    {
+    for (int i = 0; i < digits - num; i++) {
         w += drawChar(zero, x + w, y, scaleX, scaleY, rgba, center);
         w += marginX;
     }
-    while (top > 0)
-    {
+    while (top > 0) {
         FontCode *code = fontCode.getFontCode(*asciiTable.getAscii(abs(value) / top % 10 + '0'));
         w += drawChar(code, x + w, y, scaleX, scaleY, rgba, center);
         w += marginX;
@@ -1265,15 +1118,13 @@ f32 cMsgManager::drawInt(int value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *r
 f32 cMsgManager::drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *rgba, u32 digits, bool isRight, u32 center)
 {
     f32 w = 0.0f;
-    if (isRight == true)
-    {
+    if (isRight == true) {
         x -= getValueW_float(value, scaleX, 0);
     }
     int whole = (int)value;
     w += drawInt(whole, x + w, y, scaleX, scaleY, rgba, false, 0, center);
     w += marginX;
-    if (digits != 0)
-    {
+    if (digits != 0) {
         w += drawChar(fontCode.getFontCode(*asciiTable.getAscii('.')), x + w, y, scaleX, scaleY, rgba, center);
         w += marginX;
         int part = (int)((value - whole) * powf(10.0f, digits));
@@ -1286,8 +1137,7 @@ f32 cMsgManager::drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 
 
 int cMsgManager::setExternalChar(u32 no, f32 *uv, f32 *rgba)
 {
-    if (no >= EXTERNAL_CHAR_MAX)
-    {
+    if (no >= EXTERNAL_CHAR_MAX) {
         return 0;
     }
     copyVec(externalChar[no].uv, uv);
@@ -1297,12 +1147,10 @@ int cMsgManager::setExternalChar(u32 no, f32 *uv, f32 *rgba)
 
 int cMsgManager::isLoadComplete()
 {
-    if (!msgDat.getHeader())
-    {
+    if (!msgDat.getHeader()) {
         return 0;
     }
-    if (!replaceDat.getHeader())
-    {
+    if (!replaceDat.getHeader()) {
         return 0;
     }
     return fontCode.getHeader() != NULL;

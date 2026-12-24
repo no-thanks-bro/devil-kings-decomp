@@ -1809,7 +1809,6 @@ int cStageSelect::research_next_country(u8 no, u8 isAnywhere)
     }
 }
 
-
 /* Returns the first one of these countries with a stronger lord, who is not an ally, or 0xFF. */
 int cStageSelect::research_battle_country(u8 rank, u32 countryFlag, u8 isAnywhere)
 {

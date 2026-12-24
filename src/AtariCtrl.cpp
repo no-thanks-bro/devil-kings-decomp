@@ -4,7 +4,6 @@
 #include "cScrSetMdl.h"
 #include "cScroll.h"
 #include "caplib.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "main.h"
 #include "stdio.h"

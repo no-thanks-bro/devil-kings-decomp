@@ -39,7 +39,6 @@ static u8 RoomFaceKindTbl[28] = {
 };
 static f32 NameY = 52.0f;
 
-
 /* Does the same one go on? */
 static inline int isSameSpeaker(const MsgPageInfo *next, const MsgPageInfo *prev)
 {

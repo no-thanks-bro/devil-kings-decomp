@@ -97,33 +97,23 @@ public:
     {
         int w = xywh[2];
         int h = xywh[3];
-        if (center & CENTER_X)
-        {
+        if (center & CENTER_X) {
             rect[0] = xywh[0] - w / 2;
             rect[2] = xywh[0] + w / 2;
-        }
-        else if (center & CENTER_RIGHT)
-        {
+        } else if (center & CENTER_RIGHT) {
             rect[0] = xywh[0] - w;
             rect[2] = xywh[0];
-        }
-        else
-        {
+        } else {
             rect[0] = xywh[0];
             rect[2] = xywh[0] + w;
         }
-        if (center & CENTER_Y)
-        {
+        if (center & CENTER_Y) {
             rect[1] = xywh[1] - h / 2;
             rect[3] = xywh[1] + h / 2;
-        }
-        else if (center & CENTER_BOTTOM)
-        {
+        } else if (center & CENTER_BOTTOM) {
             rect[1] = xywh[1] - h;
             rect[3] = xywh[1];
-        }
-        else
-        {
+        } else {
             rect[1] = xywh[1];
             rect[3] = xywh[1] + h;
         }
@@ -131,24 +121,19 @@ public:
     /* 0 or -1 leaves the value as it is */
     void set_XYWHi(const int *xywh, const int *rgba, int priority, u32 center, int blendType)
     {
-        if (center != 0xFFFFFFFF)
-        {
+        if (center != 0xFFFFFFFF) {
             SetCenterXYWH(center);
         }
-        if (priority != -1)
-        {
+        if (priority != -1) {
             SetPriority(priority);
         }
-        if (blendType != -1)
-        {
+        if (blendType != -1) {
             SetBlendType(blendType);
         }
-        if (xywh)
-        {
+        if (xywh) {
             SetSquareXYWHi(xywh);
         }
-        if (rgba)
-        {
+        if (rgba) {
             SetRgbai((int *)rgba);
         }
     }

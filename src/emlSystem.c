@@ -7,7 +7,8 @@
 enum { BANK_ALL = 0xFF };
 
 /* What the I/O processor is asked to do */
-enum {
+enum
+{
     SYS_MONO = 0x10000009,
     SYS_VOLUME = 0x1000000A,
     SYS_FADE = 0x1000000B,
@@ -15,38 +16,44 @@ enum {
 };
 
 /* The requests */
-typedef struct INIT_REQUEST {
+typedef struct INIT_REQUEST
+{
     RPC_HEAD head;
     int mode; /* 0x8 */
 } INIT_REQUEST;
 
-typedef struct MONO_REQUEST {
+typedef struct MONO_REQUEST
+{
     RPC_HEAD head;
     u8 mono; /* 0x8 */
     u8 field_0x9[3];
 } MONO_REQUEST;
 
-typedef struct VOLUME_REQUEST {
+typedef struct VOLUME_REQUEST
+{
     RPC_HEAD head;
     u8 bank;   /* 0x8 */
     u8 volume; /* 0x9 */
     u8 field_0xa[2];
 } VOLUME_REQUEST;
 
-typedef struct FADE_REQUEST {
+typedef struct FADE_REQUEST
+{
     RPC_HEAD head;
     u8 bank;   /* 0x08 */
     int time;  /* 0x0C */
     u8 volume; /* 0x10 */
 } FADE_REQUEST;
 
-typedef struct RESET_REQUEST {
+typedef struct RESET_REQUEST
+{
     RPC_HEAD head;
     u8 bank; /* 0x8 */
     u8 field_0x9[3];
 } RESET_REQUEST;
 
-int mlSysInitSoundEngine(int mode) {
+int mlSysInitSoundEngine(int mode)
+{
     INIT_REQUEST request;
 
     memset(&request, 0, sizeof(request));
@@ -55,7 +62,8 @@ int mlSysInitSoundEngine(int mode) {
     return 0;
 }
 
-int mlSysSetMono(int mono) {
+int mlSysSetMono(int mono)
+{
     MONO_REQUEST request;
 
     memset(&request, 0, sizeof(request));
@@ -65,11 +73,13 @@ int mlSysSetMono(int mono) {
     return 0;
 }
 
-int mlSysSetMasterVolume(int volume) {
+int mlSysSetMasterVolume(int volume)
+{
     return mlSysSetBankVolume(BANK_ALL, volume);
 }
 
-int mlSysSetBankVolume(int bank, int volume) {
+int mlSysSetBankVolume(int bank, int volume)
+{
     VOLUME_REQUEST request;
 
     memset(&request, 0, sizeof(request));
@@ -84,11 +94,13 @@ int mlSysSetBankVolume(int bank, int volume) {
     return 0;
 }
 
-int mlSysSetMasterFade(int volume, int time) {
+int mlSysSetMasterFade(int volume, int time)
+{
     return mlSysSetBankFade(BANK_ALL, volume, time);
 }
 
-int mlSysSetBankFade(int bank, int volume, int time) {
+int mlSysSetBankFade(int bank, int volume, int time)
+{
     FADE_REQUEST request;
 
     memset(&request, 0, sizeof(request));
@@ -104,11 +116,13 @@ int mlSysSetBankFade(int bank, int volume, int time) {
     return 0;
 }
 
-int mlSysResetMasterFade() {
+int mlSysResetMasterFade()
+{
     return mlSysResetBankFade(BANK_ALL);
 }
 
-int mlSysResetBankFade(int bank) {
+int mlSysResetBankFade(int bank)
+{
     RESET_REQUEST request;
 
     memset(&request, 0, sizeof(request));

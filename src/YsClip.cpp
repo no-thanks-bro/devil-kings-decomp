@@ -2,7 +2,6 @@
 #include "YsClip.h"
 #include "cCamera.h"
 #include "caplib.h"
-#include "include_asm.h"
 #include "libc.h"
 
 /* The part of the GS's drawing area that is on the screen: 512 x 224 around 2048, 2048. */

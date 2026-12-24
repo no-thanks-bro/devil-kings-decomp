@@ -11,7 +11,6 @@
 #include "cSndSE.h"
 #include "cTobiCtrl.h"
 #include "cVib.h"
-#include "include_asm.h"
 #include "main.h"
 #include "sub.h"
 #include "sub_draw.h"

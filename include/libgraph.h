@@ -5,7 +5,8 @@
 #include "types.h"
 
 /* Formats of pixels. */
-enum {
+enum
+{
     SCE_GS_PSMCT32 = 0,
     SCE_GS_PSMCT24 = 1,
     SCE_GS_PSMCT16 = 2,
@@ -22,21 +23,25 @@ enum {
 };
 
 /* What sceGsResetGraph() switches the picture to. */
-enum {
+enum
+{
     SCE_GS_NOINTERLACE = 0,
     SCE_GS_INTERLACE = 1
 };
-enum {
+enum
+{
     SCE_GS_NTSC = 2,
     SCE_GS_PAL = 3
 };
-enum {
+enum
+{
     SCE_GS_FIELD = 0,
     SCE_GS_FRAME = 1
 };
 
 /* Numbers of registers, as a GIF packet names them. */
-enum {
+enum
+{
     SCE_GS_PRIM = 0x00,
     SCE_GS_RGBAQ = 0x01,
     SCE_GS_UV = 0x03,
@@ -69,7 +74,8 @@ enum {
 };
 
 /* The GS registers TEX0 and TEX1. */
-typedef struct sceGsTex0 {
+typedef struct sceGsTex0
+{
     u64 TBP0 : 14;
     u64 TBW : 6;
     u64 PSM : 6;
@@ -84,7 +90,8 @@ typedef struct sceGsTex0 {
     u64 CLD : 3;
 } sceGsTex0;
 
-typedef struct sceGsTex1 {
+typedef struct sceGsTex1
+{
     u64 LCM : 1;
     u64 pad01 : 1;
     u64 MXL : 3;
@@ -99,13 +106,15 @@ typedef struct sceGsTex1 {
 } sceGsTex1;
 
 /* A register and its value in a GIF packet (address + data). */
-typedef struct sceGifPackAd {
+typedef struct sceGifPackAd
+{
     u64 DATA;
     u64 ADDR;
 } sceGifPackAd;
 
 /* The registers that a GIF tag names, one digit for each; the first one is the lowest. */
-enum {
+enum
+{
     SCE_GIF_REG_RGBAQ = 0x1,
     SCE_GIF_REG_ST = 0x2,
     SCE_GIF_REG_UV = 0x3,
@@ -114,7 +123,8 @@ enum {
 };
 
 /* What is drawn: the field PRIM of the register PRIM. */
-enum {
+enum
+{
     SCE_GS_PRIM_POINT = 0,
     SCE_GS_PRIM_LINE = 1,
     SCE_GS_PRIM_LINESTRIP = 2,
@@ -166,7 +176,8 @@ enum {
     ((u64)(ssax) | ((u64)(ssay) << 16) | ((u64)(dsax) << 32) | ((u64)(dsay) << 48) | ((u64)(dir) << 59))
 #define SCE_GS_SET_ZBUF(zbp, psm, zmsk) ((u64)(zbp) | ((u64)(psm) << 24) | ((u64)(zmsk) << 32))
 
-typedef struct sceGifTag {
+typedef struct sceGifTag
+{
     u64 NLOOP : 15;
     u64 EOP : 1;
     u64 pad16 : 16;
@@ -178,7 +189,8 @@ typedef struct sceGifTag {
     u64 REGS;
 } __attribute__((aligned(16))) sceGifTag;
 
-typedef struct sceGsRgbaq {
+typedef struct sceGsRgbaq
+{
     u8 R;
     u8 G;
     u8 B;
@@ -187,7 +199,8 @@ typedef struct sceGsRgbaq {
 } sceGsRgbaq;
 
 /* What the screen shows, and how. */
-typedef struct sceGsPmode {
+typedef struct sceGsPmode
+{
     u64 EN1 : 1;
     u64 EN2 : 1;
     u64 CRTMD : 3;
@@ -198,14 +211,16 @@ typedef struct sceGsPmode {
     u64 pad16 : 48;
 } sceGsPmode;
 
-typedef struct sceGsSmode2 {
+typedef struct sceGsSmode2
+{
     u64 INT : 1;
     u64 FFMD : 1;
     u64 DPMS : 2;
     u64 pad04 : 60;
 } sceGsSmode2;
 
-typedef struct sceGsDispfb {
+typedef struct sceGsDispfb
+{
     u64 FBP : 9;
     u64 FBW : 6;
     u64 PSM : 5;
@@ -215,7 +230,8 @@ typedef struct sceGsDispfb {
     u64 pad54 : 10;
 } sceGsDispfb;
 
-typedef struct sceGsDisplay {
+typedef struct sceGsDisplay
+{
     u64 DX : 12;
     u64 DY : 11;
     u64 MAGH : 4;
@@ -226,14 +242,16 @@ typedef struct sceGsDisplay {
     u64 pad55 : 9;
 } sceGsDisplay;
 
-typedef struct sceGsBgcolor {
+typedef struct sceGsBgcolor
+{
     u64 R : 8;
     u64 G : 8;
     u64 B : 8;
     u64 pad24 : 40;
 } sceGsBgcolor;
 
-typedef struct sceGsDispEnv {
+typedef struct sceGsDispEnv
+{
     sceGsPmode pmode;     /* 0x00 */
     sceGsSmode2 smode2;   /* 0x08 */
     sceGsDispfb dispfb;   /* 0x10 */
@@ -242,7 +260,8 @@ typedef struct sceGsDispEnv {
 } sceGsDispEnv;
 
 /* Where the GS draws: registers with their numbers, as a packet has them. */
-typedef struct sceGsFrame {
+typedef struct sceGsFrame
+{
     u64 FBP : 9;
     u64 pad09 : 7;
     u64 FBW : 6;
@@ -252,7 +271,8 @@ typedef struct sceGsFrame {
     u64 FBMSK : 32;
 } sceGsFrame;
 
-typedef struct sceGsZbuf {
+typedef struct sceGsZbuf
+{
     u64 ZBP : 9;
     u64 pad09 : 15;
     u64 PSM : 4;
@@ -261,7 +281,8 @@ typedef struct sceGsZbuf {
     u64 pad33 : 31;
 } sceGsZbuf;
 
-typedef struct sceGsDrawEnv1 {
+typedef struct sceGsDrawEnv1
+{
     sceGsFrame frame1; /* 0x00 */
     u64 frame1addr;    /* 0x08 */
     sceGsZbuf zbuf1;   /* 0x10 */
@@ -281,7 +302,8 @@ typedef struct sceGsDrawEnv1 {
 } __attribute__((aligned(16))) sceGsDrawEnv1;
 
 /* The same for the second set of registers. */
-typedef struct sceGsDrawEnv2 {
+typedef struct sceGsDrawEnv2
+{
     sceGsFrame frame2; /* 0x00 */
     u64 frame2addr;    /* 0x08 */
     sceGsZbuf zbuf2;   /* 0x10 */
@@ -301,7 +323,8 @@ typedef struct sceGsDrawEnv2 {
 } __attribute__((aligned(16))) sceGsDrawEnv2;
 
 /* Clears the picture: a rectangle over all of it. */
-typedef struct sceGsClear {
+typedef struct sceGsClear
+{
     u64 testa;        /* 0x00 */
     u64 testaaddr;    /* 0x08 */
     u64 prim;         /* 0x10 */
@@ -317,7 +340,8 @@ typedef struct sceGsClear {
 } __attribute__((aligned(16))) sceGsClear;
 
 /* Two pictures, one is drawn while the other is shown. */
-typedef struct sceGsDBuffDc {
+typedef struct sceGsDBuffDc
+{
     sceGsDispEnv disp[2]; /* 0x000 */
     sceGifTag giftag0;    /* 0x050 */
     sceGsDrawEnv1 draw01; /* 0x060 */
@@ -330,11 +354,13 @@ typedef struct sceGsDBuffDc {
 } __attribute__((aligned(16))) sceGsDBuffDc;
 
 /* Packets that move a picture to the GS and back. */
-typedef struct sceGsLoadImage {
+typedef struct sceGsLoadImage
+{
     u32 packet[24];
 } __attribute__((aligned(16))) sceGsLoadImage;
 
-typedef struct sceGsStoreImage {
+typedef struct sceGsStoreImage
+{
     u32 packet[28];
 } __attribute__((aligned(16))) sceGsStoreImage;
 
@@ -342,17 +368,17 @@ typedef struct sceGsStoreImage {
 extern "C" {
 #endif
 int sceGsSyncPath(int mode, u32 timeout);
-int sceGsSetDefLoadImage(sceGsLoadImage* image, short dbp, short dbw, short dpsm, short x, short y, short w, short h);
-int sceGsExecLoadImage(sceGsLoadImage* image, void* from);
-int sceGsSetDefStoreImage(sceGsStoreImage* image, short sbp, short sbw, short spsm, short x, short y, short w, short h);
-int sceGsExecStoreImage(sceGsStoreImage* image, void* to);
+int sceGsSetDefLoadImage(sceGsLoadImage *image, short dbp, short dbw, short dpsm, short x, short y, short w, short h);
+int sceGsExecLoadImage(sceGsLoadImage *image, void *from);
+int sceGsSetDefStoreImage(sceGsStoreImage *image, short sbp, short sbw, short spsm, short x, short y, short w, short h);
+int sceGsExecStoreImage(sceGsStoreImage *image, void *to);
 int sceGsSyncV(int mode);
-int* sceGsSyncVCallback(int (*handler)(int));
+int *sceGsSyncVCallback(int (*handler)(int));
 void sceGsResetPath(void);
 void sceGsResetGraph(short mode, short interlace, short format, short ffmode);
-void sceGsSetDefDBuffDc(sceGsDBuffDc* dbuff, short psm, short w, short h, short ztest, short zpsm, short clear);
-void sceGsSetHalfOffset(sceGsDrawEnv1* draw, short x, short y, short half);
-void sceGsSetHalfOffset2(sceGsDrawEnv2* draw, short x, short y, short half);
+void sceGsSetDefDBuffDc(sceGsDBuffDc *dbuff, short psm, short w, short h, short ztest, short zpsm, short clear);
+void sceGsSetHalfOffset(sceGsDrawEnv1 *draw, short x, short y, short half);
+void sceGsSetHalfOffset2(sceGsDrawEnv2 *draw, short x, short y, short half);
 #ifdef __cplusplus
 }
 #endif

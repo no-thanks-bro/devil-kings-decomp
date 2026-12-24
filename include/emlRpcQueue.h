@@ -9,7 +9,7 @@
 extern "C" {
 #endif
 int mlRpcQueueInit();
-int mlRpcQueueSetData(u32 kind, void* data, u32 size);
+int mlRpcQueueSetData(u32 kind, void *data, u32 size);
 int mlRpcQueueSend();
 int mlRpcQueueGetNumVtransReq();
 #ifdef __cplusplus

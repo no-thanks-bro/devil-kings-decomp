@@ -5,7 +5,8 @@
 
 enum { QUEUE_MAX = 32 };
 
-typedef struct REQUEST {
+typedef struct REQUEST
+{
     u32 kind;
     u32 data[16];
     u32 size;
@@ -17,7 +18,8 @@ static u32 read_pos;
 static u32 queue_num;
 static u32 transfer_num; /* requests of the kind RPC_TRANSFER */
 
-int mlRpcQueueInit() {
+int mlRpcQueueInit()
+{
     write_pos = 0;
     read_pos = 0;
     queue_num = 0;
@@ -26,7 +28,8 @@ int mlRpcQueueInit() {
 }
 
 /* Puts a request into the queue; returns how many are in it, -1 = no room */
-int mlRpcQueueSetData(u32 kind, void* data, u32 size) {
+int mlRpcQueueSetData(u32 kind, void *data, u32 size)
+{
     if (queue_num == QUEUE_MAX) {
         scePrintf("mlRpcQueueSetData : Queue is full!\n");
         return -1;
@@ -44,8 +47,9 @@ int mlRpcQueueSetData(u32 kind, void* data, u32 size) {
 }
 
 /* Sends what is in the queue. A request that the I/O processor refuses goes to the end of the queue. */
-int mlRpcQueueSend() {
-    int* reply;
+int mlRpcQueueSend()
+{
+    int *reply;
     u32 i;
 
     for (i = queue_num; i != 0; i--) {
@@ -68,6 +72,7 @@ int mlRpcQueueSend() {
     return queue_num;
 }
 
-int mlRpcQueueGetNumVtransReq() {
+int mlRpcQueueGetNumVtransReq()
+{
     return transfer_num;
 }

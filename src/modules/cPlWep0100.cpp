@@ -5,7 +5,6 @@
 #include "cEffSys.h"
 #include "cEmCtrl.h"
 #include "cPl01.h"
-#include "include_asm.h"
 
 /* The effects */
 enum

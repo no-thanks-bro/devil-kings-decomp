@@ -5,7 +5,8 @@
 #include "types.h"
 
 /* All numbers in BCD */
-typedef struct {
+typedef struct
+{
     u8 stat;
     u8 second;
     u8 minute;
@@ -27,7 +28,7 @@ extern "C" {
 int sceCdInit(int mode);
 int sceCdMmode(int media);
 int sceCdDiskReady(int mode);
-int sceCdReadClock(sceCdCLOCK* clock);
+int sceCdReadClock(sceCdCLOCK *clock);
 #ifdef __cplusplus
 }
 #endif

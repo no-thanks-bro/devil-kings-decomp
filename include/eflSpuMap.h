@@ -8,7 +8,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-int flSpuMapInit(const void* map);
+int flSpuMapInit(const void *map);
 int flSpuMapChgPage(u32 page);
 u32 flSpuMapGetCurrPage();
 u32 flSpuMapGetBankAddr(u32 bank);

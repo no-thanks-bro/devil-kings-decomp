@@ -7,10 +7,10 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-void sceHiMemInit(void* start, u32 size);
-void* sceHiMemAlign(u32 align, u32 size);
-void sceHiMemFree(void* ptr);
-void sceHiMemGetNousedSize(u32* size);
+void sceHiMemInit(void *start, u32 size);
+void *sceHiMemAlign(u32 align, u32 size);
+void sceHiMemFree(void *ptr);
+void sceHiMemGetNousedSize(u32 *size);
 #ifdef __cplusplus
 }
 #endif

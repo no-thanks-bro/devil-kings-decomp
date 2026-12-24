@@ -5,7 +5,8 @@
 #include "types.h"
 
 /* A date of the memory card */
-typedef struct sceMcStDateTime {
+typedef struct sceMcStDateTime
+{
     u8 Resv2;
     u8 Sec;
     u8 Min;
@@ -16,7 +17,8 @@ typedef struct sceMcStDateTime {
 } sceMcStDateTime;
 
 /* An entry of a directory */
-typedef struct sceMcTblGetDir {
+typedef struct sceMcTblGetDir
+{
     sceMcStDateTime _Create;
     sceMcStDateTime _Modify; /* 0x8 */
     u32 FileSizeByte;        /* 0x10 */
@@ -40,20 +42,19 @@ typedef struct sceMcTblGetDir {
 
 #define sceMcTypePS2 2
 
-
 #ifdef __cplusplus
 extern "C" {
 #endif
 int sceMcInit(void);
-int sceMcSync(int mode, int* cmd, int* result);
-int sceMcGetInfo(int port, int slot, int* type, int* free, int* format);
-int sceMcGetDir(int port, int slot, const char* name, u32 mode, int maxent, sceMcTblGetDir* table);
-int sceMcOpen(int port, int slot, const char* name, int mode);
+int sceMcSync(int mode, int *cmd, int *result);
+int sceMcGetInfo(int port, int slot, int *type, int *free, int *format);
+int sceMcGetDir(int port, int slot, const char *name, u32 mode, int maxent, sceMcTblGetDir *table);
+int sceMcOpen(int port, int slot, const char *name, int mode);
 int sceMcClose(int fd);
 int sceMcSeek(int fd, int offset, int mode);
-int sceMcRead(int fd, void* buf, int size);
-int sceMcWrite(int fd, const void* buf, int size);
-int sceMcMkdir(int port, int slot, const char* name);
+int sceMcRead(int fd, void *buf, int size);
+int sceMcWrite(int fd, const void *buf, int size);
+int sceMcMkdir(int port, int slot, const char *name);
 int sceMcFormat(int port, int slot);
 #ifdef __cplusplus
 }

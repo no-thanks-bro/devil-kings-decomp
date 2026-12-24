@@ -3,7 +3,6 @@
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cEmCtrl.h"
-#include "include_asm.h"
 
 enum
 {

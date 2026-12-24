@@ -26,8 +26,7 @@ int cIdPoly4F::Trans(u32 *packet_, u32 *end)
 {
     ID_PACKET<4> *p = (ID_PACKET<4> *)packet_;
     ID_PACKET<4> *next = p + 1;
-    if ((u32 *)next >= end)
-    {
+    if ((u32 *)next >= end) {
         return 0;
     }
 
@@ -84,14 +83,10 @@ int cIdPoly4F::Trans(u32 *packet_, u32 *end)
 
 int cIdPoly4F::SetOT()
 {
-    if (packet)
-    {
-        if (otType == OT_TYPE_ID)
-        {
+    if (packet) {
+        if (otType == OT_TYPE_ID) {
             cOtw_tag.set_ot_id(packet, packet, priority);
-        }
-        else
-        {
+        } else {
             cOtw_tag.set_ot0(packet, packet, priority);
         }
     }

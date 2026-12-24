@@ -34,10 +34,8 @@ int cIdPolyGroup::set(cIdObject *object)
 
 void cIdPolyGroup::release()
 {
-    for (int i = 0; i < POLY_MAX; i++)
-    {
-        if (poly[i])
-        {
+    for (int i = 0; i < POLY_MAX; i++) {
+        if (poly[i]) {
             grIdDrawManager->ReturnIdObject(poly[i]);
             poly[i] = 0;
         }
@@ -47,8 +45,7 @@ void cIdPolyGroup::release()
 
 void cIdPolyGroup::drawOn()
 {
-    for (int i = 0; i < POLY_MAX; i++)
-    {
+    for (int i = 0; i < POLY_MAX; i++) {
         if (poly[i])
             poly[i]->DrawOn();
     }
@@ -56,8 +53,7 @@ void cIdPolyGroup::drawOn()
 
 void cIdPolyGroup::drawOff()
 {
-    for (int i = 0; i < POLY_MAX; i++)
-    {
+    for (int i = 0; i < POLY_MAX; i++) {
         if (poly[i])
             poly[i]->DrawOff();
     }
@@ -65,8 +61,7 @@ void cIdPolyGroup::drawOff()
 
 void cIdPolyGroup::hide()
 {
-    for (int i = 0; i < POLY_MAX; i++)
-    {
+    for (int i = 0; i < POLY_MAX; i++) {
         if (poly[i])
             poly[i]->hide();
     }
@@ -74,8 +69,7 @@ void cIdPolyGroup::hide()
 
 void cIdPolyGroup::resume()
 {
-    for (int i = 0; i < POLY_MAX; i++)
-    {
+    for (int i = 0; i < POLY_MAX; i++) {
         if (poly[i])
             poly[i]->resume();
     }
@@ -83,8 +77,7 @@ void cIdPolyGroup::resume()
 
 void cIdPolyGroup::setParent(cIdObject *parent)
 {
-    for (int i = 0; i < POLY_MAX; i++)
-    {
+    for (int i = 0; i < POLY_MAX; i++) {
         if (poly[i])
             poly[i]->setParent(parent);
     }
@@ -92,8 +85,7 @@ void cIdPolyGroup::setParent(cIdObject *parent)
 
 void cIdPolyGroup::setUpdateFlag(u16 flag)
 {
-    for (int i = 0; i < POLY_MAX; i++)
-    {
+    for (int i = 0; i < POLY_MAX; i++) {
         if (poly[i])
             poly[i]->setUpdateFlag(flag);
     }
@@ -101,8 +93,7 @@ void cIdPolyGroup::setUpdateFlag(u16 flag)
 
 void cIdPolyGroup::update()
 {
-    for (int i = 0; i < POLY_MAX; i++)
-    {
+    for (int i = 0; i < POLY_MAX; i++) {
         if (poly[i])
             poly[i]->update();
     }
@@ -110,12 +101,9 @@ void cIdPolyGroup::update()
 
 void cIdPolyGroup::setTexManager(cTexManager *texManager)
 {
-    for (int i = 0; i < POLY_MAX; i++)
-    {
-        if (poly[i])
-        {
-            switch (poly[i]->GetKind())
-            {
+    for (int i = 0; i < POLY_MAX; i++) {
+        if (poly[i]) {
+            switch (poly[i]->GetKind()) {
             case cIdObject::KIND_4FT:
                 ((cIdPoly4FT *)poly[i])->SetTexManager(texManager);
                 break;
@@ -158,8 +146,7 @@ int cDrawNumber::init(cTexManager *texManager, u32 texNo, u32 polyNum, u32 width
         this->polyNum++;
     if (this->flag & FLAG_FLOAT)
         this->polyNum++;
-    for (u32 i = 0; i < this->polyNum; i++)
-    {
+    for (u32 i = 0; i < this->polyNum; i++) {
         poly[i] = grIdDrawManager->ReqIdPoly4FT();
         poly[i]->setParent(parent);
         poly[i]->SetTexManager(this->texManager);
@@ -172,8 +159,7 @@ int cDrawNumber::init(cTexManager *texManager, u32 texNo, u32 polyNum, u32 width
 
 void cDrawNumber::release()
 {
-    for (u32 i = 0; i < POLY_MAX; i++)
-    {
+    for (u32 i = 0; i < POLY_MAX; i++) {
         if (poly[i])
             grIdDrawManager->ReturnIdObject(poly[i]);
         poly[i] = 0;
@@ -217,16 +203,14 @@ int cDrawNumber::getCharUV_type0(char c, f32 *uv)
     VRAM_INFO *info = &Vinfo[texManager->getVinfoNo(texNo)];
     f32 w = (f32)width / info->width;
     f32 h = (f32)height / info->height;
-    if (c >= '0' && c <= '9')
-    {
+    if (c >= '0' && c <= '9') {
         uv[0] = w * (c - '0');
         uv[1] = h * 0.0f;
         uv[2] = uv[0] + w;
         uv[3] = uv[1] + h;
         return 1;
     }
-    switch (c)
-    {
+    switch (c) {
     case ',':
         uv[0] = w * 0.0f;
         uv[1] = h;
@@ -284,8 +268,7 @@ int cDrawNumber::getCharUV_type1(char c, f32 *uv)
     VRAM_INFO *info = &Vinfo[texManager->getVinfoNo(texNo)];
     f32 w = (f32)width / info->width;
     f32 h = (f32)height / info->height;
-    if (c >= '0' && c <= '9')
-    {
+    if (c >= '0' && c <= '9') {
         int no = c - '0';
         uv[0] = w * (no % 5);
         uv[1] = h * (no / 5);
@@ -304,8 +287,7 @@ f32 cDrawNumber::getValueW_int(int value, f32 scale, int digits)
     rest = MIN(rest, VALUE_MAX);
     int unit = 1;
     int num = 1;
-    while (rest >= unit * 10)
-    {
+    while (rest >= unit * 10) {
         unit *= 10;
         num++;
     }
@@ -314,8 +296,7 @@ f32 cDrawNumber::getValueW_int(int value, f32 scale, int digits)
     int zero = digits - num;
     zero = MAX(zero, 0);
     w += step * zero;
-    while (unit > 0)
-    {
+    while (unit > 0) {
         w += step;
         unit /= 10;
     }
@@ -346,8 +327,7 @@ f32 cDrawNumber::drawChar(char c, u32 no, f32 x, f32 y, f32 scaleX, f32 scaleY, 
     xywh[1] = y;
     xywh[2] = width * scaleX;
     xywh[3] = height * scaleY;
-    switch (texType)
-    {
+    switch (texType) {
     case NUM_TEX_10:
         getCharUV_type0(c, uv);
         break;
@@ -372,8 +352,7 @@ f32 cDrawNumber::drawInt(int value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *r
     u32 index = no;
     if (right == true)
         x -= getValueW_int(value, scaleX, digits);
-    if (value < 0 && (flag & FLAG_MINUS))
-    {
+    if (value < 0 && (flag & FLAG_MINUS)) {
         w += drawChar('-', index, x + w, y, scaleX, scaleY, rgba, pri, center);
         index++;
         w += space * scaleX;
@@ -382,20 +361,17 @@ f32 cDrawNumber::drawInt(int value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *r
     int unit = 1;
     int num = 1;
     int rest = number;
-    while (number >= unit * 10)
-    {
+    while (number >= unit * 10) {
         unit *= 10;
         num++;
     }
     int zero = digits - num;
-    for (int i = 0; i < zero; i++)
-    {
+    for (int i = 0; i < zero; i++) {
         w += drawChar('0', index, x + w, y, scaleX, scaleY, rgba, pri, center);
         index++;
         w += space * scaleX;
     }
-    while (unit > 0)
-    {
+    while (unit > 0) {
         number = rest / unit % 10;
         w += drawChar(number + '0', index++, x + w, y, scaleX, scaleY, rgba, pri, center);
         w += space * scaleX;
@@ -419,8 +395,7 @@ f32 cDrawNumber::drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 
     int number = (int)value;
     u32 first = next;
     w += drawInt(number, x + w, y, scaleX, scaleY, rgba, pri, false, 0, center, &next, first);
-    if (decimals)
-    {
+    if (decimals) {
         w += drawChar('.', next, x + w, y, scaleX * 0.5f, scaleY, rgba, pri, center);
         next++;
         first = next;
@@ -442,10 +417,8 @@ cIdPoly4FT *cDrawNumber::getPoly(u32 no)
 void cDrawNumber::addCalibrate(u32 no, f32 *xywh, f32 *rgba)
 {
     cIdPoly4FT *p = getPoly(no);
-    if (p)
-    {
-        if (xywh)
-        {
+    if (p) {
+        if (xywh) {
             VEC now;
             p->get_XYWH(now, 0, 0, 0, 0, 0);
             now[0] += xywh[0];
@@ -474,15 +447,13 @@ void UpdateNumbers(PolyData *poly100, PolyData *poly10, PolyData *poly1, int val
 
     getNumUV_2(&poly1->ft, getDecimal(value, 0), tex0, tex5);
     copyVec(poly1->rgba, rgba);
-    if (IsOverGrade(value, 1) == 1 && poly10)
-    {
+    if (IsOverGrade(value, 1) == 1 && poly10) {
         num = 1;
         getNumUV_2(&poly10->ft, getDecimal(value, 1), tex0, tex5);
         xywh10 = poly10->xywh;
         copyVec(poly10->rgba, rgba);
     }
-    if (IsOverGrade(value, 2) == 1 && poly100)
-    {
+    if (IsOverGrade(value, 2) == 1 && poly100) {
         num = 2;
         getNumUV_2(&poly100->ft, getDecimal(value, 2), tex0, tex5);
         xywh100 = poly100->xywh;
@@ -505,8 +476,7 @@ f32 *getNumUV(f32 *out, const f32 *uv, int no)
 void getNumUV_2(TEX *out, u8 no, TEX *tex0, TEX *tex5)
 {
     f32 w, h;
-    if (no < 5)
-    {
+    if (no < 5) {
         w = (tex0->uv[2] - tex0->uv[0]) * 0.2f;
         h = tex0->uv[3] - tex0->uv[1];
         out->uv[0] = tex0->uv[0] + w * no;
@@ -514,9 +484,7 @@ void getNumUV_2(TEX *out, u8 no, TEX *tex0, TEX *tex5)
         out->uv[2] = out->uv[0] + w;
         out->uv[3] = out->uv[1] + h;
         out->texNo = tex0->texNo;
-    }
-    else
-    {
+    } else {
         w = (tex5->uv[2] - tex5->uv[0]) * 0.2f;
         h = tex5->uv[3] - tex5->uv[1];
         out->uv[0] = tex5->uv[0] + w * (no - 5);

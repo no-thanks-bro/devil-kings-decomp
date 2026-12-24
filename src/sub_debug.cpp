@@ -24,15 +24,12 @@ int Load_file(const char *name, u8 *data)
     convDVDName(path);
     FlushCache(0);
     int fd = sceOpen(path, SCE_RDONLY);
-    if (fd >= 0)
-    {
+    if (fd >= 0) {
         size = sceLseek(fd, 0, SCE_SEEK_END);
         sceLseek(fd, 0, SCE_SEEK_SET);
         sceRead(fd, data, size);
         sceClose(fd);
-    }
-    else
-    {
+    } else {
         size = -1;
     }
     return size;
@@ -47,14 +44,11 @@ int Check_file_size(const char *name)
     convDVDName(path);
     FlushCache(0);
     int fd = sceOpen(path, SCE_RDONLY);
-    if (fd >= 0)
-    {
+    if (fd >= 0) {
         size = sceLseek(fd, 0, SCE_SEEK_END);
         sceClose(fd);
         size = (size + SECTOR_SIZE - 1) / SECTOR_SIZE * SECTOR_SIZE;
-    }
-    else
-    {
+    } else {
         size = -1;
     }
     return size;
@@ -68,13 +62,10 @@ int Save_file(const char *name, u8 *data, u32 size)
     sceSnprintf(path, NAME_SIZE, "host0:%s", name);
     FlushCache(0);
     int fd = sceOpen(path, SCE_WRONLY | SCE_CREAT | SCE_TRUNC);
-    if (fd >= 0)
-    {
+    if (fd >= 0) {
         written = sceWrite(fd, data, size);
         sceClose(fd);
-    }
-    else
-    {
+    } else {
         written = -1;
     }
     return written;
@@ -97,8 +88,7 @@ bool Check_file_exist(const char *name)
     convDVDName(path);
     FlushCache(0);
     int fd = sceOpen(path, SCE_RDONLY);
-    if (fd >= 0)
-    {
+    if (fd >= 0) {
         sceClose(fd);
         return true;
     }
@@ -118,8 +108,7 @@ void Disp_keypad(u32 x, u32 y)
 
 void Disp_mem(u32 *data, u32 lines)
 {
-    for (u32 i = 0; i < lines; i++)
-    {
+    for (u32 i = 0; i < lines; i++) {
         scePrintf("%08x ", data);
         scePrintf("%08x %08x %08x %08x\n", data[0], data[1], data[2], data[3]);
         data += 4;

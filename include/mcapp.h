@@ -5,11 +5,13 @@
 #include "types.h"
 
 /* Why the menu is open (MC_access_type), see cMemoryCard::MODE */
-enum {
+enum
+{
     MC_ACCESS_AUTO_LOAD = 5 /* when the game is started */
 };
 
-typedef struct APP_WORK {
+typedef struct APP_WORK
+{
     void (*exec)(void); /* 0x00: runs in each frame, 0 = nothing */
     void *buf;          /* 0x04: memory for the save file */
     int field_0x08;

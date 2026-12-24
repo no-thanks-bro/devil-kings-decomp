@@ -5,8 +5,9 @@
 #include "types.h"
 
 /* The file system on the disc */
-struct ADXPS2_SPRM_DVD {
-    const char* rtdir;
+struct ADXPS2_SPRM_DVD
+{
+    const char *rtdir;
     int field_0x04; /* 0x04: only set to 0 */
     int field_0x08; /* 0x08: only set to 0 */
     int field_0x0c; /* 0x0C: only set to 0 */
@@ -14,21 +15,23 @@ struct ADXPS2_SPRM_DVD {
 };
 
 /* The cache of the list of files */
-struct ADXPS2_FCACHE {
-    const char* fname;
+struct ADXPS2_FCACHE
+{
+    const char *fname;
     int maxfile; /* 0x4 */
-    void* work;  /* 0x8 */
+    void *work;  /* 0x8 */
     int size;    /* 0xC */
 };
 
 /* An open file */
-typedef void* ADXF;
+typedef void *ADXF;
 
 /* A stream */
-typedef void* ADXT;
+typedef void *ADXT;
 
 /* What ADXF_GetStat() and ADXF_GetPtStat() return */
-enum {
+enum
+{
     ADXF_STAT_STOP = 1,
     ADXF_STAT_READING = 2,
     ADXF_STAT_READEND = 3,
@@ -36,7 +39,8 @@ enum {
 };
 
 /* What ADXT_GetStat() returns */
-enum {
+enum
+{
     ADXT_STAT_STOP,
     ADXT_STAT_DECINFO,
     ADXT_STAT_PREP,
@@ -52,25 +56,25 @@ enum {
 #define ADXF_CALC_PTINFO_LONG_SIZE(num) ((num) * 4 + 0x120)
 
 extern "C" {
-void ADXPS2_SetupDvdFs(ADXPS2_SPRM_DVD* param);
-int ADXPS2_LoadFcacheDvd(ADXPS2_FCACHE* cache);
+void ADXPS2_SetupDvdFs(ADXPS2_SPRM_DVD *param);
+int ADXPS2_LoadFcacheDvd(ADXPS2_FCACHE *cache);
 void ADXPS2_SetupVoice(int, int);
-void ADXM_SetupThrd(void* param);
+void ADXM_SetupThrd(void *param);
 void ADXM_ShutdownThrd();
 void ADXM_ExecMain();
 int ADXM_WaitVsync();
 void ADXM_ExecVint(int);
-int ADXF_LoadPartitionFmgLongNw(int partition, const char* name, void* dir, void* info);
+int ADXF_LoadPartitionFmgLongNw(int partition, const char *name, void *dir, void *info);
 int ADXF_GetPtStat(int partition);
 ADXF ADXF_OpenAfs(int partition, int file);
 void ADXF_Close(ADXF adxf);
-int ADXF_ReadNw(ADXF adxf, int sectors, void* buf);
+int ADXF_ReadNw(ADXF adxf, int sectors, void *buf);
 int ADXF_GetStat(ADXF adxf);
 int ADXF_GetFsizeSct(ADXF adxf);
 void ADXT_Init();
 void ADXT_Finish();
 void ADXT_SetNumRetry(int num);
-ADXT ADXT_Create(int max_nch, void* work, int size);
+ADXT ADXT_Create(int max_nch, void *work, int size);
 void ADXT_StartAfs(ADXT adxt, int partition, int file);
 void ADXT_Stop(ADXT adxt);
 void ADXT_Pause(ADXT adxt, int sw);

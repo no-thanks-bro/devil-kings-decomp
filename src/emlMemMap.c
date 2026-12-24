@@ -3,9 +3,10 @@
 #include "cselib.h"
 #include "eflSpuMap.h"
 
-static const void* phd_addr[BANK_MAX];
+static const void *phd_addr[BANK_MAX];
 
-int mlMemMapInit(const void* map) {
+int mlMemMapInit(const void *map)
+{
     int i;
     int result;
 
@@ -19,7 +20,8 @@ int mlMemMapInit(const void* map) {
     return 0;
 }
 
-int mlMemMapChgPage(u32 page) {
+int mlMemMapChgPage(u32 page)
+{
     int result = flSpuMapChgPage(page);
 
     if (result < 0) {
@@ -28,19 +30,23 @@ int mlMemMapChgPage(u32 page) {
     return 0;
 }
 
-u32 mlMemMapGetCurrPage() {
+u32 mlMemMapGetCurrPage()
+{
     return flSpuMapGetCurrPage();
 }
 
-u32 mlMemMapGetBankAddr(u32 bank) {
+u32 mlMemMapGetBankAddr(u32 bank)
+{
     return flSpuMapGetBankAddr(bank);
 }
 
-u32 mlMemMapGetBankSize(u32 bank) {
+u32 mlMemMapGetBankSize(u32 bank)
+{
     return flSpuMapGetBankSize(bank);
 }
 
-int mlMemMapSetPhdAddr(u32 bank, const void* phd) {
+int mlMemMapSetPhdAddr(u32 bank, const void *phd)
+{
     if (bank >= BANK_MAX) {
         return -1;
     }
@@ -48,7 +54,8 @@ int mlMemMapSetPhdAddr(u32 bank, const void* phd) {
     return 0;
 }
 
-const void* mlMemMapGetPhdAddr(u32 bank) {
+const void *mlMemMapGetPhdAddr(u32 bank)
+{
     if (bank >= BANK_MAX) {
         return NULL;
     }

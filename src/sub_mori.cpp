@@ -39,8 +39,7 @@ void cActionCtrl::setAction(u32 no)
     prevAction = action;
     action = no;
     frame = 0.0f;
-    switch (no)
-    {
+    switch (no) {
     case ACTION_START:
     case ACTION_END:
         frameEnable = 0.0f;
@@ -70,8 +69,7 @@ f32 cActionCtrl::getFrameEnable()
 
 f32 cActionCtrl::addFrame()
 {
-    if (!pause)
-    {
+    if (!pause) {
         frame += 1.0f;
         frameEnable += 1.0f;
     }
@@ -111,8 +109,7 @@ int cLoadPack::load(u32 no, bool toRoomHeap)
     fileNo = no;
     header = (FILE_HEADER *)data;
     entry = (FILE_ENTRY *)((u8 *)header + header->entry);
-    if (strncmp(header->mark, "#fpk", 4))
-    {
+    if (strncmp(header->mark, "#fpk", 4)) {
         release();
         return 0;
     }
@@ -121,13 +118,10 @@ int cLoadPack::load(u32 no, bool toRoomHeap)
 
 void cLoadPack::release()
 {
-    if (roomHeap == true)
-    {
+    if (roomHeap == true) {
         if (data)
             Memory.resetUserHeap(cMemory::HEAP_ROOM, 1);
-    }
-    else if (data)
-    {
+    } else if (data) {
         Memory.freeHeap(data, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 236);
     }
     fileNo = FILE_NONE;
@@ -202,8 +196,7 @@ int cSelect::getSwitch()
 
 int cSelect::add()
 {
-    if (kind == KIND_INT)
-    {
+    if (kind == KIND_INT) {
         int old = value;
         value = old + step;
         if (loop == true && max < value)
@@ -222,8 +215,7 @@ int cSelect::add()
 
 int cSelect::sub()
 {
-    if (kind == KIND_INT)
-    {
+    if (kind == KIND_INT) {
         int old = value;
         value = old - step;
         if (loop == true && value < min)
@@ -250,8 +242,7 @@ int cSelect::switching()
 
 void cSelect::reset()
 {
-    switch (kind)
-    {
+    switch (kind) {
     case KIND_INT:
         value = defaultValue;
         break;
@@ -317,16 +308,12 @@ int cSelectList::nextItem()
 {
     int old = now;
     now = old + 1;
-    if (loop != true)
-    {
-        if (old >= num - 1)
-        {
+    if (loop != true) {
+        if (old >= num - 1) {
             now = old;
             return 0;
         }
-    }
-    else if (now > num - 1)
-    {
+    } else if (now > num - 1) {
         now = 0;
     }
     return 1;
@@ -336,16 +323,12 @@ int cSelectList::prevItem()
 {
     int old = now;
     now = old - 1;
-    if (loop != true)
-    {
-        if (old <= 0)
-        {
+    if (loop != true) {
+        if (old <= 0) {
             now = old;
             return 0;
         }
-    }
-    else if (now < 0)
-    {
+    } else if (now < 0) {
         now = num - 1;
     }
     return 1;
@@ -425,12 +408,9 @@ void cShake::init(ShakeParam *param, u32 axisNum)
 
 f32 *cShake::shake(f32 *out, bool stop)
 {
-    if (!stop)
-    {
-        for (u32 i = 0; i < axisNum; i++)
-        {
-            if (time[i] == interval[i])
-            {
+    if (!stop) {
+        for (u32 i = 0; i < axisNum; i++) {
+            if (time[i] == interval[i]) {
                 power[i] *= damping[i];
                 time[i] = 0;
                 minus[i] ^= 1;
@@ -469,8 +449,7 @@ int cLoadAsync::load(u32 no)
 {
     unload();
     asyncId = Adx.asyncReadAlloc(no, cMemory::HEAP_DEFAULT);
-    if (asyncId < 0)
-    {
+    if (asyncId < 0) {
         asyncId = -1;
         fileNo = FILE_NONE;
         return 0;
@@ -554,10 +533,8 @@ int cQue::push(u16 id, s8 priority, u16 param0, u16 param1)
         return 0;
 
     u8 no = ITEM_NONE;
-    for (int i = 0; i < ITEM_MAX; i++)
-    {
-        if (item[i].code[0] == QUE_ITEM::CODE_FREE)
-        {
+    for (int i = 0; i < ITEM_MAX; i++) {
+        if (item[i].code[0] == QUE_ITEM::CODE_FREE) {
             item[i].id = id;
             item[i].priority = priority;
             item[i].next = ITEM_NONE;
@@ -570,43 +547,31 @@ int cQue::push(u16 id, s8 priority, u16 param0, u16 param1)
 
     u8 now = first;
     u8 prev = ITEM_NONE;
-    if (registNum > 0)
-    {
+    if (registNum > 0) {
         /* FAKE: jumps over the search into the block of the if behind it */
         if (item[no].priority == PRIORITY_TOP)
             goto top;
-        for (int i = 0; i < registNum; i++)
-        {
+        for (int i = 0; i < registNum; i++) {
             if (item[now].priority < item[no].priority)
                 break;
             prev = now;
             now = item[now].next;
         }
-        if (now == first)
-        {
+        if (now == first) {
         top:
-            if (item[first].priority == item[no].priority)
-            {
+            if (item[first].priority == item[no].priority) {
                 item[first].next = no;
-            }
-            else
-            {
+            } else {
                 item[no].next = first;
                 first = no;
             }
-        }
-        else if (now == ITEM_NONE)
-        {
+        } else if (now == ITEM_NONE) {
             item[prev].next = no;
-        }
-        else
-        {
+        } else {
             item[prev].next = no;
             item[no].next = now;
         }
-    }
-    else
-    {
+    } else {
         first = no;
     }
     registNum++;
@@ -615,8 +580,7 @@ int cQue::push(u16 id, s8 priority, u16 param0, u16 param1)
 
 QUE_ITEM cQue::pop()
 {
-    if (registNum <= 0)
-    {
+    if (registNum <= 0) {
         QUE_ITEM none;
         none.clear();
         return none;
@@ -642,8 +606,7 @@ QUE_ITEM *cQue::getQueItem(u16 no)
 
 int cQue::isStackData(u16 id)
 {
-    for (int i = 0; i < ITEM_MAX; i++)
-    {
+    for (int i = 0; i < ITEM_MAX; i++) {
         if (item[i].code[0] != QUE_ITEM::CODE_FREE && item[i].id == id)
             return 1;
     }
@@ -756,11 +719,9 @@ void ScreenToDisplay(f32 *screen, f32 *display)
 
 int ScreenToDisplay2(f32 *screen, f32 *display)
 {
-    if (screen[2] > 0.0f)
-    {
+    if (screen[2] > 0.0f) {
         ScreenToDisplay(screen, display);
-        if (IS_IN(display[0], 0.0f, DISPLAY_WIDTH) && IS_IN(display[1], 0.0f, DISPLAY_HEIGHT))
-        {
+        if (IS_IN(display[0], 0.0f, DISPLAY_WIDTH) && IS_IN(display[1], 0.0f, DISPLAY_HEIGHT)) {
             display[3] = 1.0f;
             return 1;
         }
@@ -773,11 +734,9 @@ int WorldToDisplay(f32 *world, f32 *display)
     int pos[4] __attribute__((aligned(16)));
     int screen[4] __attribute__((aligned(16)));
     WorldToScreen(world, screen);
-    if ((screen[2] >> 4) > 0)
-    {
+    if ((screen[2] >> 4) > 0) {
         ScreenToDisplay(screen, pos);
-        if (IS_IN(pos[0] >> 4, 0, DISPLAY_WIDTH) && IS_IN(pos[1] >> 4, 0, DISPLAY_HEIGHT))
-        {
+        if (IS_IN(pos[0] >> 4, 0, DISPLAY_WIDTH) && IS_IN(pos[1] >> 4, 0, DISPLAY_HEIGHT)) {
             sceVu0ITOF4Vector(display, pos);
             display[3] = 1.0f;
             return 1;
@@ -789,8 +748,7 @@ int WorldToDisplay(f32 *world, f32 *display)
 int IsScreenInDisplay(int *screen)
 {
     int pos[4] __attribute__((aligned(16)));
-    if ((screen[2] >> 4) > 0)
-    {
+    if ((screen[2] >> 4) > 0) {
         ScreenToDisplay(screen, pos);
         if (IS_IN(pos[0] >> 4, 0, DISPLAY_WIDTH) && IS_IN(pos[1] >> 4, 0, DISPLAY_HEIGHT))
             return 1;
@@ -801,8 +759,7 @@ int IsScreenInDisplay(int *screen)
 int IsScreenInDisplay(f32 *screen)
 {
     VEC pos;
-    if (screen[2] > 0.0f)
-    {
+    if (screen[2] > 0.0f) {
         ScreenToDisplay(screen, pos);
         if (IS_IN(pos[0], 0.0f, DISPLAY_WIDTH) && IS_IN(pos[1], 0.0f, DISPLAY_HEIGHT))
             return 1;
@@ -834,8 +791,7 @@ int EmBasePosToDisplay(cEnemyHuman *em, int partsNo, f32 offsetX, f32 offsetY, f
     pos[0] += offsetX;
     pos[1] = y + offsetY;
     pos[3] = 1.0f;
-    if (WorldToDisplay(pos, display))
-    {
+    if (WorldToDisplay(pos, display)) {
         display[1] *= 2.0f;
         return 1;
     }
@@ -876,8 +832,7 @@ void SetLayoutString(f32 **rect, u32 num, f32 x, f32 y, f32 stepX, f32 stepY, f3
 {
     f32 total = num * stepX;
     f32 offset = 0.0f;
-    switch (type)
-    {
+    switch (type) {
     case LAYOUT_LEFT:
         offset = stepX * 0.5f + offset;
         break;
@@ -888,8 +843,7 @@ void SetLayoutString(f32 **rect, u32 num, f32 x, f32 y, f32 stepX, f32 stepY, f3
         offset = -total + stepX * 0.5f;
         break;
     }
-    for (u32 i = 0; i < num; i++)
-    {
+    for (u32 i = 0; i < num; i++) {
         rect[i][0] = x + offset + stepX * i;
         rect[i][1] = y;
         rect[i][2] = width;
@@ -901,29 +855,22 @@ int Layout3Number(f32 *rect0, f32 *rect1, f32 *rect2, f32 x, f32 y, f32 stepX, f
 {
     f32 *rect[3];
     int num = 0;
-    if (rect0)
-    {
+    if (rect0) {
         rect[0] = rect0;
         rect[1] = rect1;
         rect[2] = rect2;
         num = 3;
-    }
-    else if (rect1)
-    {
+    } else if (rect1) {
         rect[0] = rect1;
         rect[1] = rect2;
         rect[2] = 0;
         num = 2;
-    }
-    else if (rect2)
-    {
+    } else if (rect2) {
         rect[0] = rect2;
         rect[1] = 0;
         rect[2] = 0;
         num = 1;
-    }
-    else
-    {
+    } else {
         rect[0] = 0;
         rect[1] = 0;
         rect[2] = 0;
@@ -1018,8 +965,7 @@ f32 GetMapPosY(f32 *pos)
     top[1] = 100000.0f;
     bottom[1] = -100000.0f;
     u32 *poly = cAD.HitCheck(hit, top, bottom, 0x200000, 0, 0, 0, 0);
-    if (hit)
-    {
+    if (hit) {
         cAD.getKoten(poly, 0, top);
         return top[1];
     }
@@ -1030,8 +976,7 @@ u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, f32 startTime, Action
 {
     f32 time;
     f32 rate;
-    switch (ctrl->getAction())
-    {
+    switch (ctrl->getAction()) {
     case cActionCtrl::ACTION_START:
         *out = *start;
         ctrl->setAction(cActionCtrl::ACTION_IN);
@@ -1041,20 +986,16 @@ u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, f32 startTime, Action
         rate = ctrl->getFrame() / time;
         rate = MAX(0.0f, rate);
         rate = MIN(rate, 1.0f);
-        if (ctrl->getAction() == cActionCtrl::ACTION_IN)
-        {
+        if (ctrl->getAction() == cActionCtrl::ACTION_IN) {
             VectorBlend(out->rect, wait->rect, start->rect, rate);
             VectorBlend(out->rgba, wait->rgba, start->rgba, rate);
-        }
-        else
-        {
+        } else {
             VectorBlend(out->rect, end->rect, wait->rect, rate);
             VectorBlend(out->rgba, end->rgba, wait->rgba, rate);
         }
         if (!stop)
             ctrl->addFrame();
-        if (ctrl->getFrame() > time)
-        {
+        if (ctrl->getFrame() > time) {
             if (ctrl->getAction() == cActionCtrl::ACTION_IN)
                 ctrl->setAction(cActionCtrl::ACTION_WAIT);
             else if (ctrl->getAction() == cActionCtrl::ACTION_OUT)
@@ -1070,8 +1011,7 @@ u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, f32 startTime, Action
         break;
     case cActionCtrl::ACTION_STOP:
         ctrl->setAction(cActionCtrl::ACTION_END);
-        if (loop == true)
-        {
+        if (loop == true) {
             *out = *end;
             break;
         }
@@ -1090,8 +1030,7 @@ u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, Action3 *action, bool
 u32 SetAction_Loop(cActionCtrl *ctrl, ActionPeace *out, f32 time, ActionPeace *a, ActionPeace *b)
 {
     f32 rate;
-    switch (ctrl->getAction())
-    {
+    switch (ctrl->getAction()) {
     case cActionCtrl::ACTION_START:
     case cActionCtrl::ACTION_LOOP_START:
         *out = *a;
@@ -1105,15 +1044,12 @@ u32 SetAction_Loop(cActionCtrl *ctrl, ActionPeace *out, f32 time, ActionPeace *a
         rate = ctrl->getFrame() / time;
         VectorBlend(out->rect, b->rect, a->rect, rate);
         VectorBlend(out->rgba, b->rgba, a->rgba, rate);
-        if (ctrl->getFrame() >= time)
-        {
+        if (ctrl->getFrame() >= time) {
             if (ctrl->getAction() == cActionCtrl::ACTION_LOOP)
                 ctrl->setAction(cActionCtrl::ACTION_LOOP_START);
             else
                 ctrl->setAction(cActionCtrl::ACTION_STOP);
-        }
-        else
-        {
+        } else {
             ctrl->addFrame();
         }
         break;

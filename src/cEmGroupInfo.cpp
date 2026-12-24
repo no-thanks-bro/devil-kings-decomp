@@ -1,5 +1,4 @@
 #include "cEmGroupInfo.h"
-#include "include_asm.h"
 
 #include "caplib.h"
 #include "cCamera.h"

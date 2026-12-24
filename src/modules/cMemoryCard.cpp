@@ -28,7 +28,6 @@
 #include "stdio.h"
 #include "sub_draw.h"
 #include "sub_id.h"
-#include "include_asm.h"
 
 #define SOURCE_FILE "D:/muhon/prog/cMemoryCard.cpp"
 

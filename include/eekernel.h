@@ -4,7 +4,8 @@
 
 #include "types.h"
 
-typedef struct SemaParam {
+typedef struct SemaParam
+{
     int currentCount;
     int maxCount;
     int initCount;
@@ -13,12 +14,13 @@ typedef struct SemaParam {
     u32 option;
 } SemaParam;
 
-typedef struct ThreadParam {
+typedef struct ThreadParam
+{
     int status;
-    void* entry;
-    void* stack;
+    void *entry;
+    void *stack;
     int stackSize;
-    void* gpReg;
+    void *gpReg;
     int initPriority;
     int currentPriority;
     u32 attr;
@@ -29,7 +31,8 @@ typedef struct ThreadParam {
 } ThreadParam;
 
 /* Causes of interrupts. */
-enum {
+enum
+{
     INTC_TIM0 = 9
 };
 
@@ -43,12 +46,12 @@ int DisableIntc(int cause);
 int AddIntcHandler(int cause, int (*handler)(int), int next);
 int RemoveIntcHandler(int cause, int id);
 u64 GetTimerSystemTime(void);
-int CreateSema(SemaParam* param);
+int CreateSema(SemaParam *param);
 int SignalSema(int sema);
 int WaitSema(int sema);
-int CreateThread(ThreadParam* param);
+int CreateThread(ThreadParam *param);
 int DeleteThread(int thread);
-int StartThread(int thread, void* arg);
+int StartThread(int thread, void *arg);
 int TerminateThread(int thread);
 int ExitDeleteThread(void);
 int SleepThread(void);

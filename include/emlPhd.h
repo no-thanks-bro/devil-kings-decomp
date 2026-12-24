@@ -5,14 +5,16 @@
 
 /* The header of a sound bank (PHD): programs -> splits (ranges of notes) -> samples -> sound data.
    The sound data (BD) itself is a file of its own. */
-enum {
+enum
+{
     PHD_ID_HEAD = 0x64616548, /* "Head" */
     PHD_ID_PROG = 0x676F7250, /* "Prog" */
     PHD_ID_SMPL = 0x6C706D53, /* "Smpl" */
     PHD_ID_VAGI = 0x69676156  /* "Vagi" */
 };
 
-typedef struct PHD_HEAD {
+typedef struct PHD_HEAD
+{
     u32 id;          /* PHD_ID_HEAD */
     u32 size;        /* 0x04: of this chunk */
     u32 version;     /* 0x08 */
@@ -23,7 +25,8 @@ typedef struct PHD_HEAD {
     u32 vagi_offset; /* 0x1C */
 } PHD_HEAD;
 
-typedef struct PHD_SPLIT {
+typedef struct PHD_SPLIT
+{
     u8 field_0x0; /* not used by any function */
     u8 field_0x1; /* not used by any function */
     u8 note_low;  /* 0x2 */
@@ -37,7 +40,8 @@ typedef struct PHD_SPLIT {
     u16 smpl;     /* 0xC */
 } PHD_SPLIT;
 
-typedef struct PHD_PROG {
+typedef struct PHD_PROG
+{
     u8 split_num; /* 0x0 */
     u8 field_0x1; /* not used by any function */
     u8 vol;      /* 0x2 */
@@ -49,7 +53,8 @@ typedef struct PHD_PROG {
 } PHD_PROG;
 
 /* In the following chunks `max` is the number of the last entry. */
-typedef struct PHD_PROG_CHUNK {
+typedef struct PHD_PROG_CHUNK
+{
     u32 id;         /* PHD_ID_PROG */
     u32 size;       /* 0x04 */
     u32 max;        /* 0x08 */
@@ -57,7 +62,8 @@ typedef struct PHD_PROG_CHUNK {
     u32 offset[0];  /* 0x10: 0xFFFFFFFF = none */
 } PHD_PROG_CHUNK;
 
-typedef struct PHD_SMPL {
+typedef struct PHD_SMPL
+{
     u16 adsr1; /* 0x0 */
     u16 adsr2; /* 0x2 */
     u8 field_0x4; /* not used by any function */
@@ -69,7 +75,8 @@ typedef struct PHD_SMPL {
     u16 vagi;    /* 0xA */
 } PHD_SMPL;
 
-typedef struct PHD_SMPL_CHUNK {
+typedef struct PHD_SMPL_CHUNK
+{
     u32 id;         /* PHD_ID_SMPL */
     u32 size;       /* 0x04 */
     u32 max;        /* 0x08 */
@@ -77,13 +84,15 @@ typedef struct PHD_SMPL_CHUNK {
     PHD_SMPL smpl[0]; /* 0x10 */
 } PHD_SMPL_CHUNK;
 
-typedef struct PHD_VAGI {
+typedef struct PHD_VAGI
+{
     u32 offset; /* 0x0 */
     u8 field_0x4[8]; /* not used by any function */
     u32 rate; /* 0xC */
 } PHD_VAGI;
 
-typedef struct PHD_VAGI_CHUNK {
+typedef struct PHD_VAGI_CHUNK
+{
     u32 id;         /* PHD_ID_VAGI */
     u32 size;       /* 0x04 */
     u32 max;        /* 0x08 */
@@ -92,15 +101,17 @@ typedef struct PHD_VAGI_CHUNK {
 } PHD_VAGI_CHUNK;
 
 /* What belongs to one split */
-typedef struct PHD_PARAM {
-    PHD_PROG* prog;
-    PHD_SPLIT* split;
-    PHD_SMPL* smpl;
-    PHD_VAGI* vagi;
+typedef struct PHD_PARAM
+{
+    PHD_PROG *prog;
+    PHD_SPLIT *split;
+    PHD_SMPL *smpl;
+    PHD_VAGI *vagi;
 } PHD_PARAM;
 
 /* What the I/O processor needs of it to start a voice */
-typedef struct PHD_VOICE {
+typedef struct PHD_VOICE
+{
     u8 vol;      /* 0x00 */
     u8 pan;      /* 0x01 */
     s16 pitch;   /* 0x02: 100 = a semitone */
@@ -110,7 +121,8 @@ typedef struct PHD_VOICE {
 } PHD_VOICE;
 
 /* What the functions return */
-enum {
+enum
+{
     PHD_ERR_NOTE = -1, /* the note does not belong to the split */
     PHD_ERR_HEAD = -1, /* chunks */
     PHD_ERR_PROG = -2,
@@ -122,14 +134,14 @@ enum {
 #ifdef __cplusplus
 extern "C" {
 #endif
-int IsSafeHeadChunk(const void* chunk);
-int IsSafeProgChunk(const void* chunk);
-int IsSafeSmplChunk(const void* chunk);
-int IsSafeVagiChunk(const void* chunk);
-int GetNumSplit(const void* phd, u8 prog);
-int GetPhdParam(PHD_PARAM* param, const void* phd, u8 prog, u8 note, u8 split);
-int CalcPhdParam(PHD_VOICE* voice, PHD_PARAM* param, u8 note, u32 addr);
-int GetBdSize(const void* phd);
+int IsSafeHeadChunk(const void *chunk);
+int IsSafeProgChunk(const void *chunk);
+int IsSafeSmplChunk(const void *chunk);
+int IsSafeVagiChunk(const void *chunk);
+int GetNumSplit(const void *phd, u8 prog);
+int GetPhdParam(PHD_PARAM *param, const void *phd, u8 prog, u8 note, u8 split);
+int CalcPhdParam(PHD_VOICE *voice, PHD_PARAM *param, u8 note, u32 addr);
+int GetBdSize(const void *phd);
 #ifdef __cplusplus
 }
 #endif

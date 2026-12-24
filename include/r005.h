@@ -74,7 +74,7 @@ public:
     void UnitCtrl();
     void UnitSet(u32 no);
     void RemainCtrl();
-    int unit_die_check(u32 no) 
+    int unit_die_check(u32 no)
     {
         if (unitInfo[no]->flag & cEmGroupInfo::EM_INFO_DEAD)
             return 1;

@@ -49,8 +49,8 @@
 static sceMcTblGetDir dirTable[7];
 MC_WORK mcWork;
 
-static void clearCard(u32* card);
-static void clearFile(MC_FILE* file);
+static void clearCard(u32 *card);
+static void clearFile(MC_FILE *file);
 static void clearRequest(void);
 static void startExec(void (*exec)(void));
 static void endExec(void);
@@ -58,8 +58,8 @@ static int checkFolderName(void);
 static int checkFileInfo(int no);
 static int checkAllFileInfo(void);
 static void clearSelect(void);
-static void setSum(u8* data, int size);
-static int checkSum(u8* data, int size);
+static void setSum(u8 *data, int size);
+static int checkSum(u8 *data, int size);
 static void clearData(void);
 static void judgeFirstCheck(void);
 static void execFirstCheck(void);
@@ -68,33 +68,37 @@ static void execLoad(void);
 static void startOp(void);
 static void endOp(int result);
 static void setError(int ret);
-static int opRead(int port, int no, u8* buf, int offset, int size);
-static int opWrite(int port, int no, u8* buf, int offset, int size);
+static int opRead(int port, int no, u8 *buf, int offset, int size);
+static int opWrite(int port, int no, u8 *buf, int offset, int size);
 static int opMakeFolder(int port);
 static int opCreateFile(int port, int no);
 static int opCreateSaveFile(int port, int no);
 static int opFormat(int port);
 
-void mcInitialize(void) {
+void mcInitialize(void)
+{
     scePrintf("CAPCOM RD3 Memory Card System Ver.%s-%d\n", "1.11", 1);
     sceMcInit();
     memset(&mcWork, 0, sizeof(mcWork));
 }
 
-void mcExecute(void) {
+void mcExecute(void)
+{
     if (mcWork.exec != NULL) {
         mcWork.exec();
     }
 }
 
-int mcGetStatus(void) {
+int mcGetStatus(void)
+{
     if (mcWork.exec != NULL) {
         return mcWork.status;
     }
     return MC_IDLE;
 }
 
-int mcGetAccessErrorRslt(void) {
+int mcGetAccessErrorRslt(void)
+{
     if (!(mcGetStatus() & MC_ACCESS_ERROR)) {
         return MC_ACCESS_OK;
     }
@@ -102,9 +106,10 @@ int mcGetAccessErrorRslt(void) {
 }
 
 /* How many clusters of 1024 bytes the folder takes */
-int mcGetFolderCluster(void) {
+int mcGetFolderCluster(void)
+{
     int num;
-    MC_FILE* file;
+    MC_FILE *file;
 
     if (checkAllFileInfo() < 0) {
         return MC_ERROR_NO_FILE_INFO;
@@ -118,23 +123,26 @@ int mcGetFolderCluster(void) {
     return num + 3;
 }
 
-int mcGetTargetPortNo(void) {
+int mcGetTargetPortNo(void)
+{
     if ((u32)mcGetStatus() <= MC_START) {
         return MC_ERROR_NO_TARGET;
     }
     return mcWork.port;
 }
 
-int mcGetTargetFileId(void) {
+int mcGetTargetFileId(void)
+{
     if ((u32)mcGetStatus() <= MC_START) {
         return MC_ERROR_NO_TARGET;
     }
     return mcWork.file_no;
 }
 
-u8* mcGetPtrSysCfg(u32 no) {
-    MC_REQUEST* req = &mcWork.req;
-    MC_FILE* file;
+u8 *mcGetPtrSysCfg(u32 no)
+{
+    MC_REQUEST *req = &mcWork.req;
+    MC_FILE *file;
 
     if (no >= MC_FILE_NUM || (file = &mcWork.file[no])->type != MC_FILE_SAVE || file->sys_size == 0) {
         return NULL;
@@ -145,10 +153,11 @@ u8* mcGetPtrSysCfg(u32 no) {
     return req->sys;
 }
 
-u8* mcGetPtrDataHeader(u32 no, int data_no) {
-    MC_REQUEST* req = &mcWork.req;
-    MC_DATA* data;
-    MC_FILE* file;
+u8 *mcGetPtrDataHeader(u32 no, int data_no)
+{
+    MC_REQUEST *req = &mcWork.req;
+    MC_DATA *data;
+    MC_FILE *file;
 
     if (no >= MC_FILE_NUM || (file = &mcWork.file[no])->type != MC_FILE_SAVE || req->file != no || file->data_num <= 0) {
         return NULL;
@@ -160,9 +169,10 @@ u8* mcGetPtrDataHeader(u32 no, int data_no) {
     return data->header;
 }
 
-u8* mcGetPtrDataBody(u32 no) {
-    MC_REQUEST* req = &mcWork.req;
-    MC_FILE* file;
+u8 *mcGetPtrDataBody(u32 no)
+{
+    MC_REQUEST *req = &mcWork.req;
+    MC_FILE *file;
 
     if (no >= MC_FILE_NUM || (file = &mcWork.file[no])->type != MC_FILE_SAVE || req->file != no || file->data_num <= 0) {
         return NULL;
@@ -173,7 +183,8 @@ u8* mcGetPtrDataBody(u32 no) {
     return req->body;
 }
 
-void mcInitSystem(void) {
+void mcInitSystem(void)
+{
     int i;
 
     for (i = 0; i < MC_CARD_NUM; i++) {
@@ -185,12 +196,14 @@ void mcInitSystem(void) {
     clearRequest();
 }
 
-void mcSetCurrentFolder(const char* name) {
+void mcSetCurrentFolder(const char *name)
+{
     strcpy(mcWork.folder, name);
 }
 
-int mcSetFileInfo(u32 no, char* name, int size, int type) {
-    MC_FILE* file;
+int mcSetFileInfo(u32 no, char *name, int size, int type)
+{
+    MC_FILE *file;
 
     if (no >= MC_FILE_NUM) {
         return MC_ERROR_FILE_NO;
@@ -209,8 +222,9 @@ int mcSetFileInfo(u32 no, char* name, int size, int type) {
     return MC_OK;
 }
 
-int mcSetSaveFileInfo(u32 no, const char* name, int data_num, u32 sys_size, u32 header_size, u32 body_size) {
-    MC_FILE* file;
+int mcSetSaveFileInfo(u32 no, const char *name, int data_num, u32 sys_size, u32 header_size, u32 body_size)
+{
+    MC_FILE *file;
     int size;
 
     if (no != 0) {
@@ -233,8 +247,9 @@ int mcSetSaveFileInfo(u32 no, const char* name, int data_num, u32 sys_size, u32 
     return MC_OK;
 }
 
-int mcSetFileCreateData(u32 no, u8* data) {
-    MC_FILE* file;
+int mcSetFileCreateData(u32 no, u8 *data)
+{
+    MC_FILE *file;
 
     if (no >= MC_FILE_NUM) {
         return MC_ERROR_FILE_NO;
@@ -250,8 +265,9 @@ int mcSetFileCreateData(u32 no, u8* data) {
     return MC_OK;
 }
 
-int mcGetFileWorkSize(u32 no) {
-    MC_FILE* file;
+int mcGetFileWorkSize(u32 no)
+{
+    MC_FILE *file;
     int size;
 
     if (no >= MC_FILE_NUM) {
@@ -273,7 +289,8 @@ int mcGetFileWorkSize(u32 no) {
 
 INCLUDE_ASM(mcSetFileWorkArea);
 
-int mcFreeFileWorkArea(void) {
+int mcFreeFileWorkArea(void)
+{
     if (mcWork.req.file == -1) {
         return MC_ERROR_NO_WORK;
     }
@@ -281,14 +298,16 @@ int mcFreeFileWorkArea(void) {
     return MC_OK;
 }
 
-int mcIsExistCard(int port) {
-    u32* card = &mcWork.card[port];
+int mcIsExistCard(int port)
+{
+    u32 *card = &mcWork.card[port];
 
     return *card & CARD_EXIST;
 }
 
-int mcIsExistFreeSpace(int port) {
-    u32* card = &mcWork.card[port];
+int mcIsExistFreeSpace(int port)
+{
+    u32 *card = &mcWork.card[port];
 
     if (*card & CARD_FREE_SPACE) {
         return 1;
@@ -296,8 +315,9 @@ int mcIsExistFreeSpace(int port) {
     return 0;
 }
 
-int mcIsExistSaveFile(int port) {
-    u32* card = &mcWork.card[port];
+int mcIsExistSaveFile(int port)
+{
+    u32 *card = &mcWork.card[port];
 
     if (*card & CARD_SAVE_FILE) {
         return 1;
@@ -305,8 +325,9 @@ int mcIsExistSaveFile(int port) {
     return 0;
 }
 
-int mcIsInvalidSaveData(int port) {
-    u32* card = &mcWork.card[port];
+int mcIsInvalidSaveData(int port)
+{
+    u32 *card = &mcWork.card[port];
 
     if (*card & CARD_INVALID_DATA) {
         return 1;
@@ -314,8 +335,9 @@ int mcIsInvalidSaveData(int port) {
     return 0;
 }
 
-int mcIsNewCard(int port) {
-    u32* card = &mcWork.card[port];
+int mcIsNewCard(int port)
+{
+    u32 *card = &mcWork.card[port];
 
     if (*card & CARD_NEW) {
         return 1;
@@ -323,8 +345,9 @@ int mcIsNewCard(int port) {
     return 0;
 }
 
-int mcIsFormat(int port) {
-    u32* card = &mcWork.card[port];
+int mcIsFormat(int port)
+{
+    u32 *card = &mcWork.card[port];
 
     if (*card & CARD_FORMAT) {
         return 1;
@@ -332,14 +355,16 @@ int mcIsFormat(int port) {
     return 0;
 }
 
-int mcIsExistFile(int no) {
-    MC_FILE* file = &mcWork.file[no];
+int mcIsExistFile(int no)
+{
+    MC_FILE *file = &mcWork.file[no];
 
     return file->flag & FILE_EXIST;
 }
 
-int mcIsInvalidFile(int no) {
-    MC_FILE* file = &mcWork.file[no];
+int mcIsInvalidFile(int no)
+{
+    MC_FILE *file = &mcWork.file[no];
 
     if (file->flag & (FILE_TOO_LARGE | FILE_TOO_SMALL)) {
         return 1;
@@ -347,14 +372,16 @@ int mcIsInvalidFile(int no) {
     return 0;
 }
 
-int mcIsExistData(int data_no) {
-    MC_DATA* data = &mcWork.req.data[data_no];
+int mcIsExistData(int data_no)
+{
+    MC_DATA *data = &mcWork.req.data[data_no];
 
     return data->flag & DATA_EXIST;
 }
 
-int mcIsInvalidData(int data_no) {
-    MC_DATA* data = &mcWork.req.data[data_no];
+int mcIsInvalidData(int data_no)
+{
+    MC_DATA *data = &mcWork.req.data[data_no];
 
     if (data->flag & DATA_INVALID) {
         return 1;
@@ -362,7 +389,8 @@ int mcIsInvalidData(int data_no) {
     return 0;
 }
 
-int mcInputYesNo(u32 no) {
+int mcInputYesNo(u32 no)
+{
     if (mcWork.select != SELECT_NONE) {
         return MC_ERROR_NOT_ASKED;
     }
@@ -376,7 +404,8 @@ int mcInputYesNo(u32 no) {
     return MC_OK;
 }
 
-int mcInputCheck(void) {
+int mcInputCheck(void)
+{
     if (mcWork.select != SELECT_NONE) {
         return MC_ERROR_NOT_ASKED;
     }
@@ -387,7 +416,8 @@ int mcInputCheck(void) {
     return MC_OK;
 }
 
-int mcInputPortNo(int port) {
+int mcInputPortNo(int port)
+{
     if (mcWork.select != SELECT_NONE) {
         return MC_ERROR_NOT_ASKED;
     }
@@ -401,7 +431,8 @@ int mcInputPortNo(int port) {
     return MC_OK;
 }
 
-int mcInputDataNo(int data_no) {
+int mcInputDataNo(int data_no)
+{
     if (mcWork.select != SELECT_NONE) {
         return MC_ERROR_NOT_ASKED;
     }
@@ -415,7 +446,8 @@ int mcInputDataNo(int data_no) {
     return MC_OK;
 }
 
-int mcRequestFirstCheck(void) {
+int mcRequestFirstCheck(void)
+{
     if (mcGetStatus() != MC_IDLE) {
         return MC_ERROR_BUSY;
     }
@@ -429,7 +461,8 @@ int mcRequestFirstCheck(void) {
     return MC_OK;
 }
 
-int mcRequestFirstCheckSysLoad(u32 no, u8* buf) {
+int mcRequestFirstCheckSysLoad(u32 no, u8 *buf)
+{
     if (mcGetStatus() != MC_IDLE) {
         return MC_ERROR_BUSY;
     }
@@ -451,7 +484,8 @@ int mcRequestFirstCheckSysLoad(u32 no, u8* buf) {
     return MC_OK;
 }
 
-int mcRequestSave(u32 no, u8* buf) {
+int mcRequestSave(u32 no, u8 *buf)
+{
     if (mcGetStatus() != MC_IDLE) {
         return MC_ERROR_BUSY;
     }
@@ -473,7 +507,8 @@ int mcRequestSave(u32 no, u8* buf) {
     return MC_OK;
 }
 
-int mcRequestLoad(u32 no, u8* buf) {
+int mcRequestLoad(u32 no, u8 *buf)
+{
     if (mcGetStatus() != MC_IDLE) {
         return MC_ERROR_BUSY;
     }
@@ -495,18 +530,21 @@ int mcRequestLoad(u32 no, u8* buf) {
     return MC_OK;
 }
 
-static void clearCard(u32* card) {
+static void clearCard(u32 *card)
+{
     *card = 0;
 }
 
-static void clearFile(MC_FILE* file) {
+static void clearFile(MC_FILE *file)
+{
     file->flag = 0;
     file->type = MC_FILE_NONE;
     file->create_data = NULL;
 }
 
-static void clearRequest(void) {
-    MC_REQUEST* req = &mcWork.req;
+static void clearRequest(void)
+{
+    MC_REQUEST *req = &mcWork.req;
 
     req->file = -1;
     req->sys = NULL;
@@ -516,25 +554,29 @@ static void clearRequest(void) {
     req->body_trailer = NULL;
 }
 
-static void startExec(void (*exec)(void)) {
+static void startExec(void (*exec)(void))
+{
     mcWork.exec = exec;
     mcWork.step = 0;
     mcWork.status = MC_START;
 }
 
-static void endExec(void) {
+static void endExec(void)
+{
     mcWork.exec = NULL;
 }
 
-static int checkFolderName(void) {
+static int checkFolderName(void)
+{
     if (mcWork.folder[0] == '\0') {
         return -1;
     }
     return 1;
 }
 
-static int checkFileInfo(int no) {
-    MC_FILE* file = &mcWork.file[no];
+static int checkFileInfo(int no)
+{
+    MC_FILE *file = &mcWork.file[no];
 
     if (file->type == MC_FILE_NONE) {
         return -1;
@@ -542,7 +584,8 @@ static int checkFileInfo(int no) {
     return 1;
 }
 
-static int checkAllFileInfo(void) {
+static int checkAllFileInfo(void)
+{
     int i;
 
     for (i = 0; i < MC_FILE_NUM; i++) {
@@ -553,14 +596,16 @@ static int checkAllFileInfo(void) {
     return 1;
 }
 
-static void clearSelect(void) {
+static void clearSelect(void)
+{
     mcWork.select = SELECT_NONE;
 }
 
 /* The checksum of the data and of the state in the trailer behind it: the one of the internet protocol */
-static void setSum(u8* data, int size) {
-    MC_TRAILER* trailer = (MC_TRAILER*)(data + size);
-    u16* p = (u16*)data;
+static void setSum(u8 *data, int size)
+{
+    MC_TRAILER *trailer = (MC_TRAILER *)(data + size);
+    u16 *p = (u16 *)data;
     u32 sum = 0;
 
     trailer->sum = 0;
@@ -576,8 +621,9 @@ static void setSum(u8* data, int size) {
     trailer->sum = ~((sum >> 16) + sum);
 }
 
-static int checkSum(u8* data, int size) {
-    u16* p = (u16*)data;
+static int checkSum(u8 *data, int size)
+{
+    u16 *p = (u16 *)data;
     u32 sum = 0;
 
     size += sizeof(MC_TRAILER);
@@ -592,10 +638,11 @@ static int checkSum(u8* data, int size) {
     return (u16)((sum >> 16) + sum) == 0xFFFF;
 }
 
-static void clearData(void) {
-    MC_REQUEST* req = &mcWork.req;
-    MC_FILE* file = &mcWork.file[mcWork.file_no];
-    MC_DATA* data = mcWork.req.data;
+static void clearData(void)
+{
+    MC_REQUEST *req = &mcWork.req;
+    MC_FILE *file = &mcWork.file[mcWork.file_no];
+    MC_DATA *data = mcWork.req.data;
     int i;
 
     for (i = 0; i < file->data_num; i++) {
@@ -608,7 +655,8 @@ static void clearData(void) {
 }
 
 /* Which card is used, and the status that the first check ends with */
-static void judgeFirstCheck(void) {
+static void judgeFirstCheck(void)
+{
     int state[2];
     int i;
 
@@ -666,7 +714,8 @@ static void judgeFirstCheck(void) {
     }
 }
 
-static void execFirstCheck(void) {
+static void execFirstCheck(void)
+{
     switch (mcWork.step) {
     case 0:
         mcWork.port = 0;
@@ -790,10 +839,11 @@ static void execFirstCheck(void) {
     }
 }
 
-static void execSave(void) {
-    MC_REQUEST* req = &mcWork.req;
-    MC_FILE* file;
-    MC_DATA* data;
+static void execSave(void)
+{
+    MC_REQUEST *req = &mcWork.req;
+    MC_FILE *file;
+    MC_DATA *data;
     int i;
 
     switch (mcWork.step) {
@@ -1182,9 +1232,10 @@ static void execSave(void) {
     }
 }
 
-static void execLoad(void) {
-    MC_FILE* file;
-    MC_DATA* data;
+static void execLoad(void)
+{
+    MC_FILE *file;
+    MC_DATA *data;
     int i;
 
     switch (mcWork.step) {
@@ -1405,17 +1456,20 @@ static void execLoad(void) {
     }
 }
 
-static void startOp(void) {
+static void startOp(void)
+{
     mcWork.result = RESULT_BUSY;
     mcWork.op_step = 0;
 }
 
-static void endOp(int result) {
+static void endOp(int result)
+{
     mcWork.result = result;
     mcWork.op_step = -1;
 }
 
-static void setError(int ret) {
+static void setError(int ret)
+{
     if (ret >= 0) {
         mcWork.error = MC_ACCESS_OK;
         return;
@@ -1440,10 +1494,11 @@ static void setError(int ret) {
 }
 
 /* Looks at the card and at all files of the folder */
-int checkCardStatus(int port) {
+int checkCardStatus(int port)
+{
     char path[32];
-    u32* card = &mcWork.card[port];
-    MC_FILE* file;
+    u32 *card = &mcWork.card[port];
+    MC_FILE *file;
     int i;
 
     switch (mcWork.op_step) {
@@ -1515,7 +1570,7 @@ int checkCardStatus(int port) {
             file = &mcWork.file[0];
             do {
                 for (i = 0; i < mcWork.ret; i++) {
-                    if (strcmp(file->name, (char*)dirTable[i].EntryName) == 0) {
+                    if (strcmp(file->name, (char *)dirTable[i].EntryName) == 0) {
                         file->flag |= FILE_EXIST;
                         if (dirTable[i].FileSizeByte > file->size) {
                             file->flag |= FILE_TOO_LARGE;
@@ -1544,7 +1599,8 @@ int checkCardStatus(int port) {
 }
 
 /* Has the card been changed or removed? */
-int watchCardStatus(int port) {
+int watchCardStatus(int port)
+{
     switch (mcWork.op_step) {
     case 0:
         if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
@@ -1579,9 +1635,10 @@ int watchCardStatus(int port) {
     return mcWork.result;
 }
 
-static int opRead(int port, int no, u8* buf, int offset, int size) {
+static int opRead(int port, int no, u8 *buf, int offset, int size)
+{
     char path[64];
-    MC_FILE* file = &mcWork.file[no];
+    MC_FILE *file = &mcWork.file[no];
 
     switch (mcWork.op_step) {
     case 0:
@@ -1707,9 +1764,10 @@ static int opRead(int port, int no, u8* buf, int offset, int size) {
     return mcWork.result;
 }
 
-static int opWrite(int port, int no, u8* buf, int offset, int size) {
+static int opWrite(int port, int no, u8 *buf, int offset, int size)
+{
     char path[64];
-    MC_FILE* file = &mcWork.file[no];
+    MC_FILE *file = &mcWork.file[no];
 
     switch (mcWork.op_step) {
     case 0:
@@ -1823,7 +1881,8 @@ static int opWrite(int port, int no, u8* buf, int offset, int size) {
     return mcWork.result;
 }
 
-static int opMakeFolder(int port) {
+static int opMakeFolder(int port)
+{
     char path[32];
 
     switch (mcWork.op_step) {
@@ -1866,9 +1925,10 @@ static int opMakeFolder(int port) {
     return mcWork.result;
 }
 
-static int opCreateFile(int port, int no) {
+static int opCreateFile(int port, int no)
+{
     char path[64];
-    MC_FILE* file = &mcWork.file[no];
+    MC_FILE *file = &mcWork.file[no];
 
     switch (mcWork.op_step) {
     case 0:
@@ -1960,11 +2020,12 @@ static int opCreateFile(int port, int no) {
     return mcWork.result;
 }
 
-static int opCreateSaveFile(int port, int no) {
+static int opCreateSaveFile(int port, int no)
+{
     char path[64];
-    MC_FILE* file = &mcWork.file[no];
-    MC_REQUEST* req = &mcWork.req;
-    MC_DATA* data;
+    MC_FILE *file = &mcWork.file[no];
+    MC_REQUEST *req = &mcWork.req;
+    MC_DATA *data;
     int i;
 
     switch (mcWork.op_step) {
@@ -2090,8 +2151,9 @@ static int opCreateSaveFile(int port, int no) {
     return mcWork.result;
 }
 
-static int opFormat(int port) {
-    u32* card = &mcWork.card[port];
+static int opFormat(int port)
+{
+    u32 *card = &mcWork.card[port];
 
     switch (mcWork.op_step) {
     case 0:

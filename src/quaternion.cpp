@@ -41,16 +41,13 @@ void cQUATERNION::m2q(f32 (*m)[4])
     f32 trace = m[0][0] + m[1][1] + m[2][2] + m[3][3];
     f32 s;
 
-    if (trace >= 1.0f)
-    {
+    if (trace >= 1.0f) {
         s = 0.5f / sqrtf(trace);
         q[0] = (m[1][2] - m[2][1]) * s;
         q[1] = (m[2][0] - m[0][2]) * s;
         q[2] = (m[0][1] - m[1][0]) * s;
         q[3] = 0.25f / s;
-    }
-    else
-    {
+    } else {
         /* the largest element of the diagonal first */
         u32 i = m[0][0] > m[1][1] ? 0 : 1;
         if (m[i][i] < m[2][2])
@@ -157,8 +154,7 @@ void cQUATERNION::Slerp_q(cQUATERNION from, cQUATERNION to, f32 rate)
     f32 c = to.q[0] * from.q[0] + to.q[1] * from.q[1] + to.q[2] * from.q[2] + to.q[3] * from.q[3];
     copyVec(a.q, from.q);
     copyVec(b.q, to.q);
-    if (c < 0.0f)
-    {
+    if (c < 0.0f) {
         c = -c;
         a.q[0] = -a.q[0];
         a.q[1] = -a.q[1];
@@ -166,24 +162,18 @@ void cQUATERNION::Slerp_q(cQUATERNION from, cQUATERNION to, f32 rate)
         a.q[3] = -a.q[3];
     }
 
-    if (c + 1.0f > 0.05f)
-    {
-        if (1.0f - c < 0.05f)
-        {
+    if (c + 1.0f > 0.05f) {
+        if (1.0f - c < 0.05f) {
             rateA = 1.0f - rate;
             rateB = rate;
             isNear = true;
-        }
-        else
-        {
+        } else {
             f32 angle = acosf(c);
             f32 s = sinf(angle);
             rateA = sinf(angle * (1.0f - rate)) / s;
             rateB = sinf(angle * rate) / s;
         }
-    }
-    else
-    {
+    } else {
         b.q[0] = -a.q[1];
         b.q[1] = a.q[0];
         b.q[2] = -a.q[3];
