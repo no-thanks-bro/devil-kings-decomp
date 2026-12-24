@@ -30,7 +30,7 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
     VEC sideDir;
     MTX mat;
     plFlag &= ~0x10;
-    field_0x78c = 0;
+    wallFlag = 0;
     if (rno1 == 1 || (get_PlId() == 6 && rno1 == 0x16)) {
         if (spStatFlag & SP_STAT_80)
             rate = spStat80;
@@ -77,7 +77,7 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
         }
         if (hit) {
             plFlag |= 0x10;
-            cAD.getFlag(poly, 0, field_0x78c);
+            cAD.getFlag(poly, 0, wallFlag);
             cAD.getKoten(poly, 0, hitPos);
             cAD.getHosen(poly, 0, normal);
             capVu0NormalizeW(along, dir);
@@ -119,7 +119,7 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
     if (!check_EmPl()) {
         u32 stop = 0;
 
-        if (field_0x78c & 0x400)
+        if (wallFlag & 0x400)
             stop = 4;
         Game.get_pRoom()->pCockpit->stopPicture.setPop(stop);
     }

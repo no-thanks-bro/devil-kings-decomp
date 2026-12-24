@@ -299,10 +299,10 @@ public:
     int voiceOfs;             /* 0x7C0: GUESS: always 0 */
     u8 shinobi_type;         /* 0x7C4 */
     u8 em2_flag;             /* 0x7C5 */
-    u8 field_0x7c6[0x2];     /* 0x7C6 */
+    u8 field_0x7c6[0x2];     /* 0x7C6: never used */
     u8 act_flag;             /* 0x7C8 */
     u8 demonType;            /* 0x7C9 */
-    u8 field_0x7ca[0x2];     /* 0x7CA */
+    u8 field_0x7ca[0x2];     /* 0x7CA: never used */
     cEmWep *wep00Ptr;        /* 0x7CC */
     cEnemy *wep01Ptr;        /* 0x7D0 */
     s16 dmSum;                /* 0x7D4: the damage of the blows that it took one soon after the other */
@@ -315,23 +315,23 @@ public:
     f32 atkPowerAdd;          /* 0x7E8: GUESS: what devil mode adds */
     f32 defence;              /* 0x7EC */
     s16 noGroundTime;         /* 0x7F0: frames without ground under it */
-    u8 field_0x7f2[0x2];     /* 0x7F2 */
+    u8 field_0x7f2[0x2];     /* 0x7F2: never used */
     int tobiNo;               /* 0x7F4: what it is about to throw (cTobiCtrl), -1 = nothing */
     s16 scrSetTime;          /* 0x7F8 ? */
     s16 scrSetTimeMax;       /* 0x7FA ? */
     f32 turnStep;             /* 0x7FC: GUESS: how far it turns in a frame */
     ATK_CK_WORK atk;          /* 0x800: its blow */
-    int field_0x838;         /* 0x838 ? */
+    int field_0x838;         /* 0x838: only set to 0 */
     f32 nigeAng;              /* 0x83C: where one that runs away turns to */
     f32 walkSpeed;            /* 0x840: how fast the motion for walking runs */
     u8 nextAlpha;             /* 0x844: how transparent it is drawn */
     u8 wallKind;              /* 0x845: GUESS: 0 = the walls for everybody */
     u8 dmKind;                /* 0x846: ATK_CK_WORK::ATK_KIND of the blow it took, as it works on this one */
     u8 jumpDown;              /* 0x847: it is past the top of its jump */
-    u8 field_0x848[0x8];     /* 0x848 */
+    u8 field_0x848[0x8];     /* 0x848: never used */
     VEC jumpMove;             /* 0x850: how far it jumps in a frame */
     int shieldLife;           /* 0x860: what the shield of a cEm16 still holds, -1 = it has none */
-    u8 field_0x864[0xC];     /* 0x864 */
+    u8 field_0x864[0xC];     /* 0x864: never used */
     /* size 0x870 or more */
 };
 

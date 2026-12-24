@@ -27,6 +27,8 @@
   pairs lie across it; blocks of 1,000 to 20,000 bytes with 0 to 120 more for each `.align`: at least 61 wrong); sums of seven counts (%hi, %lo, calls, branches, own ones, functions, `.align`; weights 0 to 2) with a
   modulus of 8 or more, as far as the others are enough to tell it from chance; an index that slips when an earlier %hi moves across this one (both are crossed, 465 others too, and stand right).
   In our compiler's text every %hi has a %lo with the same symbol and addend in its file. Next idea: another version of the assembler (not in `tools/compilers`).
+- Compared part by part: in `r00a` the moved entry is one of its *own* relocations (0x12c0, entry 62, in the game 55); in `cPl15` (0x50fc) and `cEPl15` (0x5184) it is one of the *imported* ones
+  (`hitEffTbl`, entry 449, in the game 66): their own relocations are identical there, and the set of the imported ones is the same.
 - A %hi/%lo pair that means the middle of another function is a table in .data with an index that does not start at 0 (r002 `&tbl[i - 5]`).
 - Solved: a %hi that the assembler puts in front of a %lo of another function lost its addend in a file with `INCLUDE_ASM` / `INCLUDE_DATA` ("imported relocations", image right).
   `tools/deadstrip.py` (`code_of`) now pairs them inside each function again.

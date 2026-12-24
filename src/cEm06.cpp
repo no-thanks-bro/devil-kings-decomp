@@ -82,10 +82,10 @@ void cEm06::r0_init()
             else
                 spType = 1;
         }
-        if (spType != 0 && field_0x238 == 1) {
+        if (spType != 0 && variant == 1) {
             shinobi_type = SHINOBI_TYPE_FLY;
             emBaseFlg |= EMBASEFLG_NO_FALL;
-        } else if (field_0x238 == 2) {
+        } else if (variant == 2) {
             shinobi_type = 2;
             emBaseFlg &= ~EMBASEFLG_NO_FALL;
         } else {

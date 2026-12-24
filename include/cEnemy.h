@@ -245,7 +245,7 @@ public:
 
     cMotion2 motion;  /* 0x340 */
     VEC oldPos;       /* 0x520: the place in the last frame */
-    VEC field_0x530;  /* 0x530 ? */
+    VEC oldAng;       /* 0x530: its angles then */
     /* size 0x540 or more */
 };
 
@@ -389,7 +389,7 @@ public:
     u8 rno1;                  /* 0x555 */
     u8 rno2;                  /* 0x556 */
     u8 rno3;                  /* 0x557 */
-    u8 field_0x558[0x8];      /* 0x558 */
+    u8 field_0x558[0x8];      /* 0x558: never used */
     DAMAGE_WORK dm;           /* 0x560: the last blow it took */
     u32 defMotFlg;            /* 0x5C0: the flags that its motions start with */
     u32 emflg;                /* 0x5C4: EM_FLAG */
@@ -397,11 +397,11 @@ public:
     int hp;                   /* 0x5CC */
     int oldHp;                /* 0x5D0 */
     int initHp;               /* 0x5D4: the full life */
-    f32 field_0x5d8;          /* 0x5D8 */
+    f32 oldAngY;              /* 0x5D8: ang[1] at the start of the frame; never read */
     s16 blockNo;              /* 0x5DC */
     s16 blockNoOld;           /* 0x5DE */
     f32 scale;                /* 0x5E0 */
-    u8 field_0x5e4[0x1];      /* 0x5E4 */
+    u8 field_0x5e4[0x1];      /* 0x5E4: never used */
     s8 fireKill;              /* 0x5E5: the fire on it can take its last life */
     s16 basaraUpTime;         /* 0x5E6 */
     f32 kageY;                /* 0x5E8: the height of its shadow */

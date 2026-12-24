@@ -1090,7 +1090,7 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
                     int id = getEmSetEmId(group->info[k].nameId, set->groupId, unit->side, k);
                     group->info[k].id = EmCtrl.getEmId(id, unit->side);
                     group->info[k].itemTblNo = set->itemTblNo[k];
-                    group->info[k].priority = set->priority[k];
+                    group->info[k].variant = set->variant[k];
                     group->info[k].emId = set->emId[k];
                     if (group->info[k].nameId != -1)
                         rate = 1.5f;
@@ -1295,7 +1295,7 @@ void cEmCtrl::Em_initialize()
         criticalRate = 100;
     else
         criticalRate = 50;
-    field_0x1069 = 0;
+    friendAtkNum = 0;
     criticalDmRate = 3.0f;
     moveFirstCreate();
     ComboRewardCtrl.itemFirstCreate();
@@ -1382,7 +1382,7 @@ void cEmCtrl::Em_initialize()
     for (s8 i = 0; i < SET_YARARE_MAX; i++)
         setYarare[i].on = 0;
     searchTurn = 0;
-    field_0xd6c.clear();
+    umaList.clear();
     umaWorkNum = 0;
     comboItemNum = 0;
     basaraUpNum = 0;
@@ -4366,7 +4366,7 @@ int cEmCtrl::EmMoveCore(cEnemyHuman *em)
         if (em->emBaseFlg & EMBASEFLG_YARARE) {
             copyVec(em->oldPos, em->pos);
             em->emBaseFlg &= ~EMBASEFLG_YARARE;
-            copyVec(em->field_0x530, em->ang);
+            copyVec(em->oldAng, em->ang);
         }
         if (em->getEmType() == EM_TYPE_24)
             em->emBaseFlg &= ~EMBASEFLG_CLIP;
@@ -4444,7 +4444,7 @@ static inline u32 getComboNum(cPl *pl)
 /* What happens in a frame before the enemies move. */
 void cEmCtrl::EmMovePreparation()
 {
-    field_0xd6c.clear();
+    umaList.clear();
     umaWorkNum = 0;
     if (Flg_ck(Sys.sysFlag, SYS_MOT_EVENT))
         return;
@@ -4460,7 +4460,7 @@ void cEmCtrl::EmMovePreparation()
     EmCtrl.friendEmPlNum = 0;
     EmCtrl.tekiEmPlNum = 0;
     emCamSort();
-    field_0x1069 = 0;
+    friendAtkNum = 0;
     for (cEnemyHuman *em = EmCtrl.emArrayMoveBegin(); em; em = em->next) {
         em->canBattle = 0;
         em->emflgOld = em->emflg;
@@ -4472,9 +4472,9 @@ void cEmCtrl::EmMovePreparation()
                 em->setBattleDist(ext->battleDist + Rand_set_sp0_1() * 10.0f);
             else
                 em->setBattleDist(30.0f);
-            field_0x1069++;
-            if (field_0x1069 > 20)
-                field_0x1069 = 20;
+            friendAtkNum++;
+            if (friendAtkNum > 20)
+                friendAtkNum = 20;
         }
         if (em->emBaseFlg & EMBASEFLG_PL_OKKAKE) {
             em->plFirst = 1;

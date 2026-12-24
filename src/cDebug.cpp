@@ -273,7 +273,7 @@ void cDebug::autoLoopStageInitProc()
     Game.data.player[Game.selectPlayerNo].difficulty[Game.mode] = difficulty;
 
     /* The two special moves with the largest files of sounds */
-    u32 num = Game.levelData[Game.playerNo][PL_LEVEL_MAX - 1].field_0x10;
+    u32 num = Game.levelData[Game.playerNo][PL_LEVEL_MAX - 1].ryuhaNum;
     for (i = 0; i < num; i++) {
         sceSnprintf(message, DEBUG_TEXT_SIZE - 1, "d:/muhon/data/se/sp%02d%d.bd", Game.playerNo, i);
         int size = Check_file_size(message);

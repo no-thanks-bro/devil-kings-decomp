@@ -19,13 +19,13 @@ extern f32 EmGroupSetType[4][5][2]; /* x and z */
 struct _EM_UNIT_DATA
 {
     int unitNo;            /* 0x00 */
-    u8 field_0x04[0x2];
+    u8 field_0x04[0x2]; /* nothing reads it */
     u16 groupNum;          /* 0x06: how many groups it has */
     s16 side;              /* 0x08: UNIT_SIDE */
     s16 noDisp;            /* 0x0A: it comes up later */
     u8 turnUnit[4];        /* 0x0C: units + 1 that can come over to the other side when its leader is beaten */
     int dieTime;           /* 0x10: seconds in the file, then frames; -1 = no limit */
-    u8 field_0x14[0x38];
+    u8 field_0x14[0x38]; /* nothing reads it */
 };
 
 /* A group in this file; the groups of a unit follow it. */
@@ -40,9 +40,9 @@ struct _EM_GROUP_DATA
     u16 emflg;             /* 0x24: EM_FLAG of its members */
     u32 emId[5];           /* 0x28: their own numbers in the room */
     u8 itemTblNo[5];       /* 0x3C */
-    u8 priority[5];        /* 0x41 */
+    u8 variant[5];         /* 0x41: cObj::variant */
     u32 umaEmId[5];        /* 0x48: emId of the horse */
-    u8 field_0x5c[0xC];
+    u8 field_0x5c[0xC]; /* nothing reads it */
 };
 
 /* The file itself, up to its first unit. */
@@ -80,10 +80,10 @@ public:
         u16 flag;              /* 0x14: EM_INFO_FLAG */
         s16 nameId;            /* 0x16: -1 = a soldier without a name */
         u8 itemTblNo;          /* 0x18 */
-        u8 field_0x19;
+        u8 field_0x19; /* never used */
         s16 basaraUpTime;      /* 0x1A */
-        u8 field_0x1c;
-        u8 priority;           /* 0x1D */
+        u8 field_0x1c; /* never used */
+        u8 variant;            /* 0x1D: cObj::variant */
         u8 spType;             /* 0x1E: for cEnemyHuman, the next one too */
         u8 spStart;            /* 0x1F */
         u8 unitBoss;           /* 0x20: the unit is beaten with it */
@@ -91,7 +91,7 @@ public:
         u8 talkNo;             /* 0x22: which of its ten lines comes next */
         s8 atkTblNo;           /* 0x23: which list of attacks it uses */
         u8 talkCount;          /* 0x24: how often it has said all of them */
-        u8 field_0x25[3];
+        u8 field_0x25[3]; /* never used */
         int initHp;            /* 0x28 */
         int hp;                /* 0x2C */
         u32 emId;              /* 0x30: its own number in the room */
@@ -162,12 +162,12 @@ public:
         u8 rootState;          /* 0x10: UNIT_STATE */
         u8 naviDisp;           /* 0x11: it is on the map */
         u8 naviDispOld;        /* 0x12 */
-        u8 field_0x13;         /* 0x13 */
+        u8 field_0x13;         /* 0x13: only set to 1 */
         u16 flag;              /* 0x14: UNIT_FLAG */
         u8 bossDead;           /* 0x16 */
         u8 naviDraw;           /* 0x17: GUESS: bits of set_NaviDraw_Unit */
         s16 timeOver;          /* 0x18: 1 = dieTime is over, its message is still to come; -1 = no */
-        u8 field_0x1a[0x2];
+        u8 field_0x1a[0x2]; /* never used */
         u8 naviEffect;         /* 0x1C: NAVI_EFFECT */
         u8 naviEffectOld;      /* 0x1D */
         u8 rootKind;           /* 0x1E: ROOT_KIND */
@@ -205,7 +205,7 @@ public:
         u8 groupId;            /* 0x14: which soldiers it has (Group_id_tbl) */
         u8 firstTalk;          /* 0x15: how many of the two first lines its leader has said */
         s8 timer;              /* 0x16: so long its models stay in any case */
-        u8 field_0x17;
+        u8 field_0x17; /* never used */
         u16 flag;              /* 0x18: GROUP_FLAG */
         s16 formation;         /* 0x1A: EmGroupSetType */
         u32 emflg;             /* 0x1C: EM_FLAG of its members */
@@ -216,13 +216,13 @@ public:
         EM_UNIT_MOVE *unit;       /* 0x30 */
         EM_GROUP_INFO *next;   /* 0x34 */
         EM_GROUP_INFO *prev;   /* 0x38 */
-        u8 field_0x3c[0x4];
+        u8 field_0x3c[0x4]; /* never used */
         VEC rootPos;           /* 0x40: where it goes next */
         u8 rootState;          /* 0x50: UNIT_STATE */
         u8 rootPosOn;          /* 0x51: it is on its way to rootPos */
         u16 rootPosNo;         /* 0x52: the point of the way */
         u16 rootWait;          /* 0x54: frames without a model until it may be set to its point */
-        u8 field_0x56[0xA];
+        u8 field_0x56[0xA]; /* never used */
         EM_INFO info[5];       /* 0x60: its members, the leader first */
     };
 
@@ -237,7 +237,7 @@ public:
     {
         f32 dist; /* 0x00 */
         int no;   /* 0x04 */
-        int field_0x08;
+        int field_0x08; /* never used */
     };
     /* A unit on its way. */
     struct MOVE_UNIT
@@ -388,7 +388,7 @@ public:
     EM_GROUP_INFO *dieFirst;     /* 0x890 */
     EM_GROUP_INFO *dieLast;      /* 0x894 */
     EM_UNIT_MOVE *unitWork; /* 0x898 */
-    u8 field_0x89c[0x4];
+    u8 field_0x89c[0x4]; /* never used */
     EM_UNIT_MOVE geneUnit;  /* 0x8A0: of the groups that belong to no unit */
     u32 soldierMsgNo;    /* 0x940: 0 to 7: who says that a leader was beaten */
     int emNum;           /* 0x944: how many have a model or will get one */

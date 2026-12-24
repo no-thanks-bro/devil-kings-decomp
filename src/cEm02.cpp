@@ -46,7 +46,7 @@ void cEm02::r0_init()
         }
         em_base_wep_init();
         em02Flag = 0;
-        fire = field_0x238 & 1;
+        fire = variant & 1;
         if (fire == 1) {
             if (getEmType() == EM_TYPE_TEPPOU)
                 em02Flag = EM02_FLAG_SUWARI;
@@ -55,9 +55,9 @@ void cEm02::r0_init()
         }
         if (spStart == 1)
             spType = 1;
-        if (spType == 1 && (u32)field_0x238 >> 1 == 1)
+        if (spType == 1 && (u32)variant >> 1 == 1)
             em02Flag |= EM02_FLAG_FIX;
-        if ((u32)field_0x238 >> 1 == 2)
+        if ((u32)variant >> 1 == 2)
             em02Flag |= EM02_FLAG_FIX | EM02_FLAG_NO_NIGE;
         shotNum = 0;
         setRno01(R0_MOVE, R1_WAIT00);

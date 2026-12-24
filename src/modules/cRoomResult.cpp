@@ -224,7 +224,7 @@ void cRoomResult::init()
     memset(levelMsg[1], 0xFFFF, sizeof(levelMsg[1]));
     memset(levelMsg[2], 0xFFFF, sizeof(levelMsg[2]));
     memset(levelMsgList, 0xFFFF, sizeof(levelMsgList));
-    Game.data.player[Game.selectPlayerNo].field_0x00e[Game.mode] = Game.data.player[Game.selectPlayerNo].lastLord[Game.mode];
+    Game.data.player[Game.selectPlayerNo].resultLord[Game.mode] = Game.data.player[Game.selectPlayerNo].lastLord[Game.mode];
     commonInit();
     Sys.work = Sys.workNow;
     Set_bg_mode(1, 0, 0, 0);
@@ -791,12 +791,12 @@ void cRoomResult::exit()
             if (Game.levelData[Game.selectPlayerNo][oldLevel].comboStockMax
                 < Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].comboStockMax)
                 levelMsg[1][0] = MSG_COMBO_UP;
-            if (Game.levelData[Game.selectPlayerNo][oldLevel].field_0x10
-                < Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].field_0x10) {
-                j = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].field_0x10
-                    - Game.levelData[Game.selectPlayerNo][oldLevel].field_0x10;
+            if (Game.levelData[Game.selectPlayerNo][oldLevel].ryuhaNum
+                < Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].ryuhaNum) {
+                j = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].ryuhaNum
+                    - Game.levelData[Game.selectPlayerNo][oldLevel].ryuhaNum;
                 for (i = 0; i < j; i++) {
-                    u16 no = Game.levelData[Game.selectPlayerNo][oldLevel].field_0x10 + i;
+                    u16 no = Game.levelData[Game.selectPlayerNo][oldLevel].ryuhaNum + i;
 
                     levelMsg[2][i] = WS_type07_TechUVConvertData[Game.selectPlayerNo][no] + (Game.selectPlayerNo * 8 + MSG_SKILL);
                 }
@@ -1897,7 +1897,7 @@ void cRoomResult::ss_w_prog_type07(SSWk *wk)
         case 4:
         case 5:
             wk->step = 99;
-            if (Game.data.player[Game.selectPlayerNo].field_0x015[wk->kind])
+            if (Game.data.player[Game.selectPlayerNo].hasRyuha[wk->kind])
                 no = wk->kind;
             else
                 no = 6;

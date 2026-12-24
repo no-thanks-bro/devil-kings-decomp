@@ -41,7 +41,7 @@ int cScroll::Initialize(u32 scrFile, u32 texFile, int texNo)
 
         SCR_FILE_GROUND *ground = (SCR_FILE_GROUND *)(file->modelOfs + scrFile) + i;
         u32 mdbFile = ground->mdbOfs + scrFile;
-        obj->field_0x238 = i;
+        obj->variant = i;
         obj->mdbData = mdbFile;
         obj->scale[0] = ground->scale;
         obj->scale[1] = ground->scale;

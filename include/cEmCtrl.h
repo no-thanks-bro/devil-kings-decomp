@@ -45,7 +45,7 @@ struct OBA_SUB
     f32 radius;          /* 0x038 */
     f32 height;          /* 0x03C */
     OBA_SUB *next;       /* 0x040 */
-    u8 field_0x44[0xC];  /* 0x044 */
+    u8 field_0x44[0xC];  /* 0x044: never used */
     /* size 0x50 */
 };
 
@@ -70,7 +70,7 @@ public:
     int pkmNo;           /* 0x348 */
     int pksNo;           /* 0x34C */
     int id;              /* 0x350 */
-    u8 field_0x354[0xC]; /* 0x354 */
+    u8 field_0x354[0xC]; /* 0x354: never used */
     /* size 0x360 or more */
 };
 
@@ -277,26 +277,26 @@ public:
     EM_DIFFICULTY_RATE difficultyRate[4]; /* 0x9C4: by cGame::GetRealDifficulty() */
     u8 footSeNum;             /* 0xC94: how many steps were heard in this frame */
     u8 comboItemOn;                      /* 0xC95: an item for a combo was given in this frame */
-    u8 field_0xc96[0x2];                 /* 0xC96 */
+    u8 field_0xc96[0x2];                 /* 0xC96: never used */
     cPl *emPlPtr[EM_PL_MAX];             /* 0xC98: the characters of emPl */
     u32 emPlNum;                         /* 0xCC0 */
     cEmGroupInfo::EM_GROUP_INFO *actGroup[10]; /* 0xCC4: the groups whose models are in memory */
     u32 actGroupNum;                     /* 0xCEC */
     EM_PL_WORK emPl[EM_PL_MAX];          /* 0xCF0 */
     int searchTurn;                      /* 0xD68: 0 to 7: whose turn it is to look for a target */
-    cListCtrl<EM_MOVEING> field_0xd6c;   /* 0xD6C: the horse that the player sits on */
+    cListCtrl<EM_MOVEING> umaList;       /* 0xD6C: the horses and objects of this frame, for the camera */
     int attackWait;                      /* 0xD7C: GUESS: frames until the next enemy may attack */
     u32 basaraUpNum;                     /* 0xD80: how many enemies that are drawn get stronger (cEnemyHuman::basaraUpKeizokuTime) */
     u32 comboRank;                       /* 0xD84: the combo of the player: 1 = 100 blows, 2 = 200 ... 4 */
     u32 comboRankOld;                    /* 0xD88: the same in the last frame */
-    int field_0xd8c;                     /* 0xD8C ? */
-    int field_0xd90;                     /* 0xD90 ? */
+    int field_0xd8c;                     /* 0xD8C: only set to 0 */
+    int field_0xd90;                     /* 0xD90: only set to 0 */
     u32 devilModeNum;         /* 0xD94: how many enemies are in devil mode */
     int devilModeWait;        /* 0xD98: frames until the next one may */
     int nameTekiNum;                     /* 0xD9C: leaders of units among the enemies that count for the result */
     int nameEmDieNum;                    /* 0xDA0: how many enemies with a name are beaten */
     int friendNaviNum;                   /* 0xDA4: GUESS: units of the own side with a mark on the map that are done */
-    int field_0xda8;                     /* 0xDA8 ? */
+    int field_0xda8;                     /* 0xDA8: only set to 0 */
     int tekiBossNum;                     /* 0xDAC: units of the enemy whose leader has a name */
     u32 bossDieNum;                      /* 0xDB0: how many leaders of the enemies are beaten */
     u32 battleNumMax;                    /* 0xDB4: so many enemies attack at once */
@@ -305,7 +305,7 @@ public:
     u16 friendEmPlNum;                   /* 0xDC0: friends that the player can be too, in memory */
     u16 tekiEmPlNum;                     /* 0xDC2: the same for enemies */
     s16 dmEmTime;                        /* 0xDC4: GUESS: so long dmEmId is remembered */
-    u8 field_0xdc6[0x2];                 /* 0xDC6 */
+    u8 field_0xdc6[0x2];                 /* 0xDC6: never used */
     u32 dmEmId;                          /* 0xDC8: GUESS: the EM_INFO::emId of the enemy that was hit last, -1 = none */
     f32 camFadeDist;          /* 0xDCC: nearer to the camera enemies become transparent */
     u32 emTypeConv;                      /* 0xDD0: what convEmType() does */
@@ -317,7 +317,7 @@ public:
     s8 dmSeWait;                         /* 0xF9B: the same for call_DmCheck_SE() */
     s8 guardSeWait;                      /* 0xF9C: and for call_Guard_SE() */
     u8 attackRate;                       /* 0xF9D: GUESS: how readily enemies attack */
-    u8 field_0xf9e[0x2];                 /* 0xF9E */
+    u8 field_0xf9e[0x2];                 /* 0xF9E: never used */
     int plWaitTime;                      /* 0xFA0: frames in which the player has not fought */
     u8 *firstZakoOn;                     /* 0xFA4: only while the battle is loaded: which soldiers it has */
     cEmOrigin *zakoOrigin;               /* 0xFA8: the soldiers of this battle, to be copied */
@@ -325,7 +325,7 @@ public:
     cEmOrigin *wepOrigin;                /* 0xFB0: their weapons */
     u32 wepOriginNum;                    /* 0xFB4 */
     u16 firstTamaNum;                    /* 0xFB8 */
-    u8 field_0xfba[0x2];                 /* 0xFBA */
+    u8 field_0xfba[0x2];                 /* 0xFBA: never used */
     int *firstTama;                      /* 0xFBC: only while the battle is loaded: eEmId of the shots of the player */
     UMA_SET uma[UMA_MAX];                /* 0xFC0 */
     u32 umaNum;                          /* 0x104C */
@@ -334,14 +334,14 @@ public:
     u32 emDrawNum;                       /* 0x1058: how many were drawn in this frame */
     int emDrawMaxAdd;                    /* 0x105C: for emDrawMax, 0 or less: friends take some of the places */
     u32 emDrawNumOld;                    /* 0x1060: and in the last one */
-    u8 field_0x1064[0x4];                /* 0x1064 */
+    u8 field_0x1064[0x4];                /* 0x1064: never used */
     u8 criticalRate;                     /* 0x1068: in percent */
-    s8 field_0x1069;                     /* 0x1069 */
+    s8 friendAtkNum;                     /* 0x1069: friends with EMBASEFLG_TARGET_PL that strike, at most 20; never read */
     s8 bukaAtkOn;                        /* 0x106A: a general has given the sign for his men to attack together */
     u8 bukaAtkStart;                     /* 0x106B: GUESS: for one frame, when bukaAtkTime is over */
     s16 bukaAtkTime;                     /* 0x106C: frames until they do */
     s8 bukaAtkKind;                      /* 0x106E: 0 or 1 */
-    u8 field_0x106f[0x1];                /* 0x106F */
+    u8 field_0x106f[0x1];                /* 0x106F: never used */
     int epTexDataNum;                    /* 0x1070 */
     void *epTexData[EP_TEX_MAX];                 /* 0x1074: GUESS: files of the characters of emPl */
     f32 criticalDmRate;                  /* 0x10EC */
@@ -354,7 +354,7 @@ public:
     EM_MOVEING moveWork[MOVE_MAX];       /* 0x12EC */
     u32 moveWorkNum;                     /* 0x15B0 */
     cListCtrl<EM_MOVEING> moveList;      /* 0x15B4: the same in the order of emCamSort() */
-    EM_MOVEING umaWork[50];              /* 0x15C4: for field_0xd6c */
+    EM_MOVEING umaWork[50];              /* 0x15C4: for umaList */
     int umaWorkNum;                      /* 0x181C */
     /* 0x1820: virtual table */
     /* size 0x1824 or more */
@@ -388,7 +388,7 @@ inline u16 isFever(cEmCtrl *ctrl)
 /* A weapon of a character. */
 struct PL_WEP_DATA
 {
-    u32 field_0x00;
+    u32 id;      /* 0x00: eEmId */
     u32 mdbNo;   /* 0x04: the numbers of its files, FILE_NONE = it has none */
     u32 t32No;   /* 0x08 */
     u32 pkmNo;   /* 0x0C */
@@ -410,7 +410,7 @@ struct PLAYER_FIX_DATA
     u32 t32No; /* 0x04 */
     u32 pkmNo; /* 0x08 */
     u32 pksNo; /* 0x0C */
-    u32 field_0x10;
+    u32 field_0x10; /* 0x10: nothing reads it */
 };
 
 /* The files of one character. */
@@ -424,8 +424,8 @@ struct EM_LOAD_DATA
 /* The soldiers of a group. */
 struct GROUP_ID_TBL
 {
-    u8 field_0x00;
-    u8 emNum;   /* 0x01 */
+    u8 no;       /* 0x00: its place in the table */
+    u8 emNum;    /* 0x01 */
     u16 emId[5]; /* 0x02: eEmId, or a soldier's kind for getEmId() */
 };
 

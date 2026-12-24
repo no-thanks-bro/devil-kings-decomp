@@ -160,7 +160,7 @@ static inline int isFaded(u8 alpha)
 void cEmBase::Main()
 {
     Dm_ck();
-    field_0x5d8 = ang[1];
+    oldAngY = ang[1];
     if (devilTimer > 0) {
         devilTimer--;
         if (devilTimer == 0) {

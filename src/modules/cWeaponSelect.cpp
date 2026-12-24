@@ -341,10 +341,10 @@ void cWeaponSelect::init()
         msgManager = &this->msgManager;
         goto check;
 next:
-        Game.data.player[Game.selectPlayerNo].field_0x015[i] = 1;
+        Game.data.player[Game.selectPlayerNo].hasRyuha[i] = 1;
         i++;
 check:
-        if (i < Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].field_0x10)
+        if (i < Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].ryuhaNum)
             goto next;
     } while (0);
 
@@ -469,7 +469,7 @@ check:
     }
     work[94].action = SS_ON;
     work[94].timer = 0;
-    for (i = 0; i < Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10; i++) {
+    for (i = 0; i < Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].ryuhaNum; i++) {
         work[67 + i].action = SS_ON;
         work[67 + i].timer = 0;
     }
@@ -648,7 +648,7 @@ void cWeaponSelect::move()
             switch (equipCursor) {
             case EQUIP_TECH:
                 routine[0] = SELECT_TECH;
-                for (i = 0; i < Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10; i++) {
+                for (i = 0; i < Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].ryuhaNum; i++) {
                     work[WORK_TECH_LIST + i].request = 1;
                     work[WORK_TECH_LIST + i].action = SS_ON;
                     work[WORK_TECH_LIST + i].timer = 0;
@@ -1049,7 +1049,7 @@ void cWeaponSelect::select_TECH()
         break;
     case 2:
         if (pad.trg & SCE_PADRright) {
-            if (Game.data.player[Game.selectPlayerNo].field_0x015[techNo]) {
+            if (Game.data.player[Game.selectPlayerNo].hasRyuha[techNo]) {
                 movieWk.request = 1;
                 movieWk.action = MOVIE_PLAY;
                 movieWk.subStep = 0;
@@ -1059,7 +1059,7 @@ void cWeaponSelect::select_TECH()
             }
             return;
         } else if (pad.trg & SCE_PADRdown) {
-            if (Game.data.player[Game.selectPlayerNo].field_0x015[techNo]) {
+            if (Game.data.player[Game.selectPlayerNo].hasRyuha[techNo]) {
                 if (Game.data.player[Game.selectPlayerNo].ryuha[0] != techNo) {
                     if (Game.data.player[Game.selectPlayerNo].ryuha[1] != techNo) {
                         result = RESULT_OK;
@@ -1101,15 +1101,15 @@ back:
                 techNo -= 2;
                 if (techNo < 0) {
                     if (techNo & 1) {
-                        if ((Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10 - 1) & 1)
-                            techNo = Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10 - 1;
+                        if ((Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].ryuhaNum - 1) & 1)
+                            techNo = Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].ryuhaNum - 1;
                         else
-                            techNo = Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10 - 2;
+                            techNo = Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].ryuhaNum - 2;
                     } else {
-                        if ((Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10 - 1) & 1)
-                            techNo = Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10 - 2;
+                        if ((Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].ryuhaNum - 1) & 1)
+                            techNo = Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].ryuhaNum - 2;
                         else
-                            techNo = Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10 - 1;
+                            techNo = Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].ryuhaNum - 1;
                     }
                 }
                 movieWk.request = 1;
@@ -1118,7 +1118,7 @@ back:
                 break;
             case SCE_PADLdown:
                 techNo += 2;
-                if (techNo > Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10 - 1) {
+                if (techNo > Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].ryuhaNum - 1) {
                     if (techNo & 1)
                         techNo = 1;
                     else
@@ -1131,7 +1131,7 @@ back:
             case SCE_PADLleft:
             case SCE_PADLright:
                 next = WS_SelectTechCursorData[techNo];
-                if (next < Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].field_0x10) {
+                if (next < Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].ryuhaNum) {
                     techNo = next;
                     movieWk.request = 1;
                     movieWk.action = MOVIE_STOP;
@@ -1148,7 +1148,7 @@ back:
     }
     work[WORK_TECH_CURSOR].pos.x = ws_type04_speed_data[techNo + 18].targetX;
     work[WORK_TECH_CURSOR].pos.y = ws_type04_speed_data[techNo + 18].targetY;
-    if (Game.data.player[Game.selectPlayerNo].field_0x015[techNo]) {
+    if (Game.data.player[Game.selectPlayerNo].hasRyuha[techNo]) {
         msg[1].use = 1;
         msg[1].msgNo = (Game.selectPlayerNo * 8 + MSG_TECH_EXPLAIN) + WS_type07_TechUVConvertData[Game.selectPlayerNo][techNo];
         msg[1].posNo = 7;
@@ -1774,8 +1774,8 @@ void cWeaponSelect::release()
         Game.musicGalleryNew[0] = 0;
         Game.musicGalleryNew[1] = 0;
         Game.difficulty[Game.selectPlayerNo] = Game.data.player[Game.selectPlayerNo].difficulty[Game.mode];
-        if (++(&Game.field_0x719e)[Game.mode] == 0)
-            (&Game.field_0x719e)[Game.mode] = 0xFF;
+        if (++Game.battleStartNum[Game.mode] == 0)
+            Game.battleStartNum[Game.mode] = 0xFF;
         break;
     case 1:
         if (blackOut.state) {
@@ -2766,7 +2766,7 @@ void cWeaponSelect::ss_w_prog_type07(SSWk *wk)
         case 4:
         case 5:
             wk->step = 99;
-            if (Game.data.player[Game.selectPlayerNo].field_0x015[wk->kind])
+            if (Game.data.player[Game.selectPlayerNo].hasRyuha[wk->kind])
                 no = WS_type07_TechUVConvertData[Game.selectPlayerNo][wk->kind];
             else
                 no = 6;
@@ -2832,7 +2832,7 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
                 case 3:
                 case 4:
                 case 5:
-                    no = Game.weaponData[Game.selectPlayerNo][wk->kind].field_0x0c;
+                    no = Game.weaponData[Game.selectPlayerNo][wk->kind].attribute;
                     if (no == -1) {
                         wk->step = 0;
                         wk->disp = 0;
@@ -2843,7 +2843,7 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
                     v = WS_type08_AttributeUVData[no][1];
                     break;
                 case 6:
-                    no = Game.weaponData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].wepNo].field_0x0c;
+                    no = Game.weaponData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].wepNo].attribute;
                     if (no == -1) {
                         wk->step = 0;
                         wk->disp = 0;
@@ -3778,10 +3778,10 @@ void cWeaponSelect::Setup_1stTech(u16)
 
     Game.data.player[Game.selectPlayerNo].ryuha[0] = Tech1stData[Game.selectPlayerNo][0];
     Game.data.player[Game.selectPlayerNo].ryuha[1] = Tech1stData[Game.selectPlayerNo][1];
-    Game.data.player[Game.selectPlayerNo].field_0x015[0] = 1;
-    Game.data.player[Game.selectPlayerNo].field_0x015[1] = 1;
+    Game.data.player[Game.selectPlayerNo].hasRyuha[0] = 1;
+    Game.data.player[Game.selectPlayerNo].hasRyuha[1] = 1;
     for (i = 2; i < 6; i++)
-        Game.data.player[Game.selectPlayerNo].field_0x015[i] = 0;
+        Game.data.player[Game.selectPlayerNo].hasRyuha[i] = 0;
 }
 
 /* Shows what the two buttons below do at the moment. */

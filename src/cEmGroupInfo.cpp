@@ -952,7 +952,7 @@ nextGroup:
                 em->SetAlpha(1);
             em->setItemTblNo(p->info[i].itemTblNo);
             em->setNameId(p->info[i].nameId);
-            em->field_0x238 = p->info[i].priority;
+            em->variant = p->info[i].variant;
             em->spType = p->info[i].spType;
             if (p->info[i].offFrame + 180 > Game.get_pRoom()->get_gameTimerCnt()) {
                 em->settBasaraUpTime(p->info[i].basaraUpTime);
@@ -1125,7 +1125,7 @@ void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
         else
             em->setGroupManagerPtr_2(p->info[p->leaderNo].em);
         em->SetAlpha(0x80);
-        em->field_0x238 = p->info[i].priority;
+        em->variant = p->info[i].variant;
         p->info[i].em = em;
         em->setHp(p->info[i].initHp);
         p->info[i].em->setHpNoInit(p->info[i].hp);
@@ -1787,7 +1787,7 @@ void cEmGroupInfo::enemyDraw(EM_INFO *info)
             work->em = info->em;
             work->prev = NULL;
             work->next = NULL;
-            EmCtrl.field_0xd6c.add(work);
+            EmCtrl.umaList.add(work);
         }
         info->em->em_Hide_OldSet();
         if (!info->em->check_em_Hide()) {

@@ -295,7 +295,7 @@ void cStageSelect::AuraProcessing()
                     break;
                 case 1:
                     for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
-                        if (SELECT_PLAYER.field_0x00e[Game.mode] == LORD_HOUJO) {
+                        if (SELECT_PLAYER.resultLord[Game.mode] == LORD_HOUJO) {
                             if (conquestFlag & bit)
                                 SetupAuraEffect(EFFECT_AURA_HOUJO, i, 23);
                         } else {
@@ -306,7 +306,7 @@ void cStageSelect::AuraProcessing()
                     break;
                 case 2:
                     for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
-                        if (SELECT_PLAYER.field_0x00e[Game.mode] == LORD_NOBUNAGA) {
+                        if (SELECT_PLAYER.resultLord[Game.mode] == LORD_NOBUNAGA) {
                             if (conquestFlag & bit)
                                 SetupAuraEffect(EFFECT_AURA_ODA, i, 23);
                             if (SELECT_PLAYER.general[0].countryFlag & bit)
@@ -491,7 +491,7 @@ void cStageSelect::init()
         PlCtrl.set_wepBaseData_ID(j, Game.weaponData[j]);
     }
     isCpuAnywhere = 0;
-    Game.field_0x711e[Game.selectPlayerNo] = 0;
+    Game.isWarResetUnsaved[Game.selectPlayerNo] = 0;
     commonInit();
     Sys.work = Sys.workNow;
     Set_bg_mode(1, 0, 0, 0);
@@ -587,12 +587,12 @@ void cStageSelect::init()
     subStep = 0;
     cpuOrder = 0;
     conquestFlag = SELECT_PLAYER.countryFlag;
-    switch (Game.field_0x7198) {
-    case 0:
+    switch (Game.stageSelectStart) {
+    case cGame::START_MAP:
         step = STEP_MAIN;
         conquestFlag = 0;
         goto map_start; /* FAKE: two cases with the same end */
-    case 2:
+    case cGame::START_AFTER_RESULT_2:
         step = STEP_AFTER_RESULT_2;
     map_start:
         for (i = 1; i < 3; i++) {
@@ -609,7 +609,7 @@ void cStageSelect::init()
             }
         }
         break;
-    case 1:
+    case cGame::START_AFTER_RESULT:
         step = STEP_AFTER_RESULT;
         for (i = 0, bit = 1; i < COUNTRY_MAX; i++, bit <<= 1) {
             if (SELECT_PLAYER.countryFlag & bit) {
@@ -622,7 +622,7 @@ void cStageSelect::init()
         work[WORK_118].action = SS_ON;
         work[WORK_118].timer = 0;
         break;
-    case 3:
+    case cGame::START_AFTER_DEFENCE:
         step = STEP_AFTER_DEFENCE;
         bit = 1; /* FAKE: not used */
         conquestFlag = 0;
@@ -630,7 +630,7 @@ void cStageSelect::init()
         work[WORK_118].action = SS_ON;
         work[WORK_118].timer = 0;
         break;
-    case 4:
+    case cGame::START_HONNOUJI:
         step = STEP_HONNOUJI;
         bit = 1; /* FAKE: not used */
         work[WORK_118].request = 1;
@@ -641,7 +641,7 @@ void cStageSelect::init()
         work[WORK_PANEL].action = SS_ON;
         work[WORK_PANEL].timer = 0;
         break;
-    case 5:
+    case cGame::START_HONNOUJI_2:
         step = STEP_HONNOUJI_2;
         bit = 1; /* FAKE: not used */
         work[WORK_118].request = 1;
@@ -656,7 +656,7 @@ void cStageSelect::init()
     blackOut.state = SSBlackOut::STATE_START;
     if (SELECT_PLAYER.extraLord == LORD_NONE)
         Adx.changeStream(cADX::PURPOSE_BGM, STREAM_STAGE_SELECT, 0, 0, 0, 100, 100.0f, 0.0f);
-    if (Game.field_0x7198 != 5) {
+    if (Game.stageSelectStart != cGame::START_HONNOUJI_2) {
         for (i = 0; i < 2; i++) {
             auraWk[i].kind = i;
             auraWk[i].request = 1;
@@ -713,8 +713,8 @@ void cStageSelect::after_result_main()
                 msg[0].timer = 0;
                 msg[0].posNo = 0;
                 msg[0].fade.isOn = 0;
-                msg[0].no = convert_after_result_msg_data[SELECT_PLAYER.field_0x00e[Game.mode]] + MSG_AFTER_RESULT_1;
-                if (SELECT_PLAYER.field_0x00e[Game.mode] == LORD_SHINGEN && SELECT_PLAYER.general[LORD_SHINGEN].isAlive == 1)
+                msg[0].no = convert_after_result_msg_data[SELECT_PLAYER.resultLord[Game.mode]] + MSG_AFTER_RESULT_1;
+                if (SELECT_PLAYER.resultLord[Game.mode] == LORD_SHINGEN && SELECT_PLAYER.general[LORD_SHINGEN].isAlive == 1)
                     msg[0].no = MSG_SHINGEN_1;
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_MSG, 0);
             }
@@ -788,8 +788,8 @@ void cStageSelect::after_result_main()
                 subStep++;
                 timer = 120;
                 msg[0].timer = 0;
-                msg[0].no = convert_after_result_msg_data[SELECT_PLAYER.field_0x00e[Game.mode]] + MSG_AFTER_RESULT_2;
-                if (SELECT_PLAYER.field_0x00e[Game.mode] == LORD_SHINGEN && SELECT_PLAYER.general[LORD_SHINGEN].isAlive == 1)
+                msg[0].no = convert_after_result_msg_data[SELECT_PLAYER.resultLord[Game.mode]] + MSG_AFTER_RESULT_2;
+                if (SELECT_PLAYER.resultLord[Game.mode] == LORD_SHINGEN && SELECT_PLAYER.general[LORD_SHINGEN].isAlive == 1)
                     msg[0].no = MSG_SHINGEN_2;
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_MSG_2, 0);
             }

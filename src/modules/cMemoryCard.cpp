@@ -812,17 +812,17 @@ void cMemoryCard::AfterResult()
         } else if (Game.memoryCardMode == MODE_RESULT) {
             Game.routine_1_next = cGame::R1_STAGE_SELECT;
             if (Game.countryStays == 1) {
-                Game.field_0x7198 = 3;
+                Game.stageSelectStart = cGame::START_AFTER_DEFENCE;
             } else {
                 switch (Game.data.player[Game.selectPlayerNo].extraLord) {
                 case 8:
-                    Game.field_0x7198 = 4;
+                    Game.stageSelectStart = cGame::START_HONNOUJI;
                     break;
                 case 10:
-                    Game.field_0x7198 = 5;
+                    Game.stageSelectStart = cGame::START_HONNOUJI_2;
                     break;
                 default:
-                    Game.field_0x7198 = 1;
+                    Game.stageSelectStart = cGame::START_AFTER_RESULT;
                     break;
                 }
             }
@@ -864,7 +864,7 @@ void cMemoryCard::AfterEnding()
             case 1:
                 modeStep = MODE_STEP_END;
                 isNoSave = 1;
-                Game.field_0x711e[Game.selectPlayerNo] = 1;
+                Game.isWarResetUnsaved[Game.selectPlayerNo] = 1;
                 SetupMCMessage(MESSAGE_CURSOR_OFF);
                 break;
             }
@@ -2730,7 +2730,7 @@ static void execLoad()
             Game.data = Game.save;
             Game.setOptionConfig(&Game.save.option);
             for (int i = 0; i < PLAYER_MAX; i++)
-                Game.field_0x711e[i] = 0;
+                Game.isWarResetUnsaved[i] = 0;
         }
         mcFreeFileWorkArea();
         Memory.freeHeap(appWork.buf, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 4726);
@@ -3193,8 +3193,8 @@ void cMemoryCard::SetupDefaultData()
     Game.save.option = Game.data.option;
     for (i = 0; i < PLAYER_MAX; i++)
         Game.freeLevel[i] = 0xFF;
-    Game.field_0x719e = 0;
-    Game.field_0x719f = 0;
+    Game.battleStartNum[0] = 0;
+    Game.battleStartNum[1] = 0;
 }
 
 void cMemoryCard::Setup1stMusicGalleryData()
@@ -3230,14 +3230,14 @@ void cMemoryCard::Setup1stPLData()
         Game.data.player[i].wepLevel = 1;
         for (j = 0; j < PLUS_ITEM_MAX; j++)
             Game.data.player[i].item[j] = 0xFF;
-        Game.data.player[i].field_0x015[0] = 0;
-        Game.data.player[i].field_0x015[1] = 0;
+        Game.data.player[i].hasRyuha[0] = 0;
+        Game.data.player[i].hasRyuha[1] = 0;
         Game.data.player[i].ryuha[0] = RYUHA_NONE;
         Game.data.player[i].ryuha[1] = RYUHA_NONE;
         Game.data.player[i].difficulty[0] = 0xFF;
         Game.data.player[i].difficulty[1] = 0xFF;
-        Game.data.player[Game.selectPlayerNo].field_0x00e[0] = 0xFF;
-        Game.data.player[Game.selectPlayerNo].field_0x00e[1] = 0xFF;
+        Game.data.player[Game.selectPlayerNo].resultLord[0] = 0xFF;
+        Game.data.player[Game.selectPlayerNo].resultLord[1] = 0xFF;
         Game.init_country_status(i);
         Game.init_general_status(i);
     }
@@ -3247,7 +3247,7 @@ void cMemoryCard::Setup1stPLData()
     for (j = 0; j < 0x50; j++)
         Game.data.itemLevel[j] = 0;
     Game.playerId[0] = Game.playerId[1] = Game.ConvertPLID(0);
-    Game.field_0x71f8 = Game.freeCursor = 0;
+    Game.storyCursor = Game.freeCursor = 0;
     for (j = 0; j < PLAYER_MAX; j++)
         Game.field_0x712e[0] = 0;
 }
@@ -3263,7 +3263,7 @@ static void resetPlayerData(u16)
     Game.data.player[Game.selectPlayerNo].difficulty[Game.mode] = 0xFF;
     Game.difficulty[Game.selectPlayerNo] = 0xFF;
     Game.data.player[Game.selectPlayerNo].extraLord = 0xFF;
-    Game.data.player[Game.selectPlayerNo].field_0x00e[Game.mode] = 0xFF;
+    Game.data.player[Game.selectPlayerNo].resultLord[Game.mode] = 0xFF;
     Game.init_country_status(Game.selectPlayerNo);
     Game.init_general_status(Game.selectPlayerNo);
 }

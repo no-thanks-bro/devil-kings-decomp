@@ -157,7 +157,7 @@ void cEm17::em17_r0_init()
     }
     setRno01(R0_MOVE, R1_WAIT00);
     hornTime = 0;
-    if (field_0x238 == 1) {
+    if (variant == 1) {
         if (wep00Ptr)
             wep00Ptr->Hide();
         oba.flag |= cOba::OBA_OFF;
@@ -190,7 +190,7 @@ void cEm17::em17_r0_move()
         em17_r1_move_wait();
         break;
     case R1_MOVE:
-        if (field_0x238 == 0)
+        if (variant == 0)
             em17_r1_move_move();
         else
             em17_r1_move_Denrei_move();
@@ -250,7 +250,7 @@ void cEm17::em17_r1_move_wait()
             if (timer < 10)
                 timer++;
             if (!(emBaseFlg & EMBASEFLG_STAY)) {
-                if (field_0x238 == 0) {
+                if (variant == 0) {
                     if (targetDist < searchDist) {
                         if ((emBaseFlg & EMBASEFLG_TARGET_PL) && GameRnd() % 10 < 8)
                             setRno01(R0_MOVE, R1_B_ATK01);
@@ -534,11 +534,11 @@ void cEm17::em22_r0_init()
     bombState = BOMB_OFF;
     fuseCnt = 0;
     turnRate = 1.0f;
-    if (field_0x238 == 3) {
+    if (variant == 3) {
         bombKind = BOMB_DOKU_STAND;
-    } else if (field_0x238 == 2) {
+    } else if (variant == 2) {
         bombKind = BOMB_DOKU_PL;
-    } else if (field_0x238 == 1) {
+    } else if (variant == 1) {
         if (Game.GetRealDifficulty() == 2)
             bombKind = BOMB_DOKU_FAST;
         else

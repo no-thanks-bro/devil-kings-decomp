@@ -1325,7 +1325,7 @@ void cCamera::Set_Obj_Translucent()
     hitObjNumOld = hitObjNum;
     hitObjOld = hitObj;
 
-    cListCtrl<EM_MOVEING> *list = &EmCtrl.field_0xd6c;
+    cListCtrl<EM_MOVEING> *list = &EmCtrl.umaList;
     EM_MOVEING *moving = list->first;
     f32 yellow[4];
     f32 gray[4];

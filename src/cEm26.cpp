@@ -86,7 +86,7 @@ void cEm26::r0_init()
         wep00Ptr->defMotFlg = 0;
     }
     setRno01(R0_MOVE, R1_WAIT00);
-    if (field_0x238 == SP_TYPE_FOLLOW) {
+    if (variant == SP_TYPE_FOLLOW) {
         cEnemyHuman *leader = groupManager;
         follow = 1;
         emBaseFlg |= EMBASEFLG_GAMAN;

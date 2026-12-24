@@ -1467,7 +1467,7 @@ void cMissionAccomplishment::ss_w_prog_type07(SSWk *wk)
         case 4:
         case 5:
             wk->step = 99;
-            if (Game.data.player[Game.selectPlayerNo].field_0x015[wk->kind])
+            if (Game.data.player[Game.selectPlayerNo].hasRyuha[wk->kind])
                 no = wk->kind;
             else
                 no = 6;

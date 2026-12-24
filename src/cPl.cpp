@@ -125,7 +125,7 @@ void cPl::set_Pl_init()
     copyVec(pos, Game.get_pRoom()->startPlPos);
     copyVec(oldPos, pos);
     copyVec(ang, Game.get_pRoom()->startPlAng);
-    copyVec(field_0x530, ang);
+    copyVec(oldAng, ang);
     for (u16 i = 0; i < RYUHA_MAX; i++)
         ryuhaNo[i] = Game.get_ryuhaNo(i);
     ryuhaNum = 2;
@@ -344,7 +344,7 @@ void cPl::Main()
 
     copyVec(oldPos, pos);
     oldHp = hp;
-    copyVec(field_0x530, ang);
+    copyVec(oldAng, ang);
     ckBlockNoTblMake();
     for (u32 i = 0; i < defaultWepNum; i++)
         plWep[i]->Show();

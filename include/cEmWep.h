@@ -37,19 +37,19 @@ public:
     cEmBase *getOyaPtr() { return oyaPtr; }
     void setOyaPtr(cEmBase *a) { oyaPtr = a; }
 
-    u8 field_0x640[0x4];
+    u8 field_0x640[0x4]; /* never used */
     s16 timer;           /* 0x644 */
-    u8 field_0x646[0x2];
+    u8 field_0x646[0x2]; /* never used */
     cEmWep *next;        /* 0x648: list of cEmGroupInfo::stockWep */
     cEmWep *prev;        /* 0x64C */
     cEmBase *oyaPtr;     /* 0x650: the enemy that has it */
-    u8 field_0x654[0xC];
+    u8 field_0x654[0xC]; /* never used */
     VEC atkPos[ATK_POS_MAX]; /* 0x660: the places that hit, seen from the first part */
     u32 atkPosNum;       /* 0x680 */
     int motNo;           /* 0x684: its motion, the same number as that of the enemy */
     f32 atkRange;        /* 0x688 */
     f32 fallSpeed;       /* 0x68C: how far it falls in a frame */
-    u8 field_0x690[0x4];
+    u8 field_0x690[0x4]; /* never used */
     int atkOn;           /* 0x694: it strikes in this frame */
     ATK_CK_WORK atk;     /* 0x698 */
     /* size 0x6D0 */

@@ -198,7 +198,8 @@ def ninja(write, manifest):
                      m, ' '.join(['asm/modules/%s/names.ld' % m] + scripts), m, m))
         n.append('build build/modules/%s.rel: mkrel build/modules/%s.elf asm/modules/%s/symbols.txt build/modules/%s.units | '
                  'tools/mkrel.py tools/image.py' % (m, m, m, m))
-        if m in not_rebuilt():                  # only on request: ninja build/modules/<module>.rel
+        if m in not_rebuilt():                  # built and linked like the others, but not delivered
+            n.append('default build/modules/%s.rel' % m)
             continue
         n.append('build build/out/modules/%s.rel: install build/modules/%s.rel' % (m, m))
         n.append('default build/out/modules/%s.rel' % m)

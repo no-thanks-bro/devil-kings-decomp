@@ -217,8 +217,8 @@ void cPlayerSelect::init()
             PlCtrl.set_wepBaseData_ID(j, Game.weaponData[j]);
         }
         for (i = 0; i < PLAYER_MAX; i++) {
-            Game.field_0x7168[i] = Game.data.player[i].warNum[Game.mode];
-            Game.field_0x7178[i] = Game.data.player[i].extraLord;
+            Game.warNum[i] = Game.data.player[i].warNum[Game.mode];
+            Game.extraLord[i] = Game.data.player[i].extraLord;
             Game.countryNum[i] = Game.data.player[i].countryNum;
         }
         commonInit();
@@ -726,18 +726,18 @@ void cPlayerSelect::select_DIFFICULTY()
                 diffStep = DIFF_CONTINUE_END;
                 switch (SELECT_PLAYER.extraLord) {
                 case 8:
-                    Game.field_0x7198 = 4;
+                    Game.stageSelectStart = cGame::START_HONNOUJI;
                     break;
                 case 10:
-                    Game.field_0x7198 = 5;
+                    Game.stageSelectStart = cGame::START_HONNOUJI_2;
                     break;
                 default:
                     if (CPU_battle_defence_data[SELECT_PLAYER.progressNo] == SELECT_PLAYER.battleNum[Game.mode] - 1)
-                        Game.field_0x7198 = 3;
+                        Game.stageSelectStart = cGame::START_AFTER_DEFENCE;
                     else if (SELECT_PLAYER.battleNum[Game.mode] == 0)
-                        Game.field_0x7198 = 0;
+                        Game.stageSelectStart = cGame::START_MAP;
                     else
-                        Game.field_0x7198 = 1;
+                        Game.stageSelectStart = cGame::START_AFTER_RESULT;
                     break;
                 }
             } else {
@@ -750,7 +750,7 @@ void cPlayerSelect::select_DIFFICULTY()
                 ssWk[55].request = 1;
                 ssWk[55].action = SS_OFF;
                 SetupDiffParts(Game.data.difficultyNum);
-                Game.field_0x7198 = 0;
+                Game.stageSelectStart = cGame::START_MAP;
             }
         } else if (isCancel == 1) {
             EraseDiffObject();
@@ -765,7 +765,7 @@ void cPlayerSelect::select_DIFFICULTY()
             diffStep = DIFF_NEW_END;
             SELECT_PLAYER.difficulty[Game.mode] = difficulty;
         } else if (isCancel == 1) {
-            if (Game.field_0x711e[Game.selectPlayerNo] != 1) {
+            if (Game.isWarResetUnsaved[Game.selectPlayerNo] != 1) {
                 if (Game.save.player[plNo].difficulty[Game.mode] != DIFFICULTY_NONE) {
                     diffStep = DIFF_CONTINUE;
                     difficulty = 1;
@@ -800,7 +800,7 @@ void cPlayerSelect::select_DIFFICULTY()
             Game.set_routine_1_next(cGame::R1_STAGE_SELECT);
         RenewalPLDataPS();
         SELECT_PLAYER.difficulty[Game.mode] = difficulty;
-        Game.field_0x7198 = 0;
+        Game.stageSelectStart = cGame::START_MAP;
         break;
     }
     move_ss_work();
@@ -1968,7 +1968,7 @@ void cPlayerSelect::ss_w_prog_type50(SSWk *wk)
         } else {
             switch (wk->kind) {
             case 0:
-                if (Game.save.player[plNo].difficulty[Game.mode] == DIFFICULTY_NONE || Game.field_0x711e[Game.selectPlayerNo] == 1)
+                if (Game.save.player[plNo].difficulty[Game.mode] == DIFFICULTY_NONE || Game.isWarResetUnsaved[Game.selectPlayerNo] == 1)
                     wk->dataNo = MSG_DIFFICULTY_NONE;
                 else
                     wk->dataNo = Game.data.player[plNo].difficulty[Game.mode] + MSG_DIFFICULTY;

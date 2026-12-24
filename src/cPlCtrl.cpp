@@ -265,7 +265,7 @@ void cPlCtrl::move()
             work->em = (cEnemyHuman *)pPl->uma;
             work->prev = 0;
             work->next = 0;
-            EmCtrl.field_0xd6c.add(work);
+            EmCtrl.umaList.add(work);
             EmCtrl.emArrayPushBack((cObj *)pPl->uma);
         }
         moveCount++;
@@ -981,7 +981,7 @@ void cPlCtrl::set_plBaseData_ID(u8 id, int *attr, PL_LEVEL_DATA *data)
         data[i].param.defence = defence;
         data[i].param.life = param->level[i].hp;
         data[i].comboStockMax = param->level[i].comboStockMax;
-        data[i].field_0x10 = param->level[i].field_0x0c;
+        data[i].ryuhaNum = param->level[i].field_0x0c;
         data[i].exp = param->level[i].field_0x08;
     }
     *attr = param->attr;
@@ -995,7 +995,7 @@ void cPlCtrl::set_wepBaseData_ID(u8 id, WEAPON_LEVEL_DATA *data)
     for (u16 i = 0; i < PL_WEAPON_MAX; i++) {
         data[i].attack = (int)get_weplevelAtk(param[i].attack, data[i].level, param[i].attackStep);
         data[i].defence = (int)get_weplevelAtk(param[i].defence, data[i].level, param[i].defenceStep);
-        data[i].field_0x0c = param[i].field_0x08;
+        data[i].attribute = param[i].field_0x08;
     }
     Memory.freeHeap(param, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1634);
 }

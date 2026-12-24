@@ -10,7 +10,7 @@
 class cEm26 : public cEmBase
 {
 public:
-    enum /* field_0x238, its kind */
+    enum /* variant, its kind */
     {
         SP_TYPE_FOLLOW = 1 /* it rides next to the leader of its group and does what he does */
     };

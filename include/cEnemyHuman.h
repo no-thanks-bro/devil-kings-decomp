@@ -71,9 +71,9 @@ enum EMBASE_FLG2
 struct EM_EXT
 {
     int hp;         /* 0x00 */
-    u8 field_0x04[0x4];
+    u8 field_0x04[0x4]; /* nothing reads it */
     f32 atkPower;   /* 0x08 */
-    u8 field_0x0c[0x4];
+    u8 field_0x0c[0x4]; /* nothing reads it */
     f32 spAtkPower; /* 0x10: GUESS: of the blow with which it spins through the air */
     f32 defence;    /* 0x14 */
     f32 searchDist; /* 0x18: how far it sees */
@@ -84,7 +84,7 @@ struct EM_EXT
     u8 atkUpRate;   /* 0x26: how often it gathers its strength */
     u8 bukaAtkRate; /* 0x27: how often it sends its men forward */
     u8 dmGuardRate; /* 0x28: how often it guards while it still reels from a blow */
-    u8 field_0x29[0x7];
+    u8 field_0x29[0x7]; /* nothing reads it */
     int exp;        /* 0x30: what the player learns when he beats it */
 };
 
@@ -237,11 +237,11 @@ public:
     u32 emBaseFlg2;           /* 0x6D8 */
     u32 emBaseFlg2Old;        /* 0x6DC */
     u8 rootBlockNo;           /* 0x6E0: in which block it is on its way */
-    u8 field_0x6e1;           /* 0x6E1 */
+    u8 field_0x6e1;           /* 0x6E1: only set to 0 */
     u8 plFirst;               /* 0x6E2: it goes for the player, even when another one is nearer (cEmCtrl::EmSearchNear) */
     u8 targetOn;              /* 0x6E3: it has a target */
     s16 targetTime;           /* 0x6E4: GUESS: how long it still thinks of a target that was not the player */
-    u8 field_0x6e6[0x2];
+    u8 field_0x6e6[0x2]; /* never used */
     EM_EXT *emExt;            /* 0x6E8 */
     f32 battleDist;           /* 0x6EC */
     f32 searchDist;           /* 0x6F0 */
@@ -254,9 +254,9 @@ public:
     cEnemyHuman *next;        /* 0x700: list of cEmCtrl::emArrayMovePushBack */
     cEnemyHuman *prev;        /* 0x704 */
     cAtmPoly *hitPoly[2];     /* 0x708: where the ground was found last */
-    u8 field_0x710[0xC];
+    u8 field_0x710[0xC]; /* never used */
     s16 devilTimer;           /* 0x71C */
-    u8 field_0x71e[0x2];
+    u8 field_0x71e[0x2]; /* never used */
     u32 vsyncCount;           /* 0x720: when it made its last sound */
     f32 gamanAng;             /* 0x724: how far a part still swings after a blow that it bears */
     u8 gamanPartsNo;          /* 0x728 */
@@ -268,7 +268,7 @@ public:
     u8 onMatPartsNo;          /* 0x734 */
     u8 moveArea;              /* 0x735: where it may walk */
     u8 getting;               /* 0x736: somebody gets on it */
-    u8 field_0x737[0x1];
+    u8 field_0x737[0x1]; /* never used */
     s16 wallHitTime;          /* 0x738: frames that it has walked against a wall */
     s16 wallTurnWait;         /* 0x73A: frames until it may turn back from a wall again */
     s16 attrEffTime;          /* 0x73C: how long the fire, ice... stays */
@@ -285,22 +285,22 @@ public:
     f32 gravity;              /* 0x760: what speedY loses in a frame */
     f32 jumpSpeed;            /* 0x764: speedY at the start of a jump */
     f32 speedY;               /* 0x768 */
-    f32 field_0x76c;          /* 0x76C */
+    f32 field_0x76c;          /* 0x76C: never used */
     VEC dmMove;               /* 0x770: where a blow pushes it, seen from itself */
     f32 groundY;              /* 0x780: the ground under one that jumps */
     f32 height;               /* 0x784 */
     u32 floorFlag;            /* 0x788: what kind of ground it stands on */
-    u32 field_0x78c;          /* 0x78C */
-    u8 field_0x790[0x2];
+    u32 wallFlag;             /* 0x78C: what kind of wall the player walks against, 0 = none */
+    u8 field_0x790[0x2]; /* never used */
     s16 dieTime;              /* 0x792: frames since it has no life left */
     s16 dmComboNum;           /* 0x794: how many blows it took one soon after the other */
     s16 dmComboTime;          /* 0x796: frames since the last one */
     s16 guardCnt;             /* 0x798: how many blows it has guarded */
     s16 guardTime;            /* 0x79A: GUESS: frames since the last one */
     s8 dmComboAdd;            /* 0x79C: GUESS: the kind of the blow counts for the combo too */
-    u8 field_0x79d[0x3];
+    u8 field_0x79d[0x3]; /* never used */
     cEmGroupInfo::EM_GROUP_INFO *group; /* 0x7A0 */
-    u8 field_0x7a4[0xC];
+    u8 field_0x7a4[0xC]; /* never used */
 };
 
 #endif

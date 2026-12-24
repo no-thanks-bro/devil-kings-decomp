@@ -393,7 +393,7 @@ void cEm35::Main()
         state &= ~OBJ_SHOW;
     }
     Dm_ck();
-    field_0x5d8 = ang[1];
+    oldAngY = ang[1];
     if (ryuhaAttackOn) {
         if (!(umaState & UMA_STATE_RYUHA_ATTACK)) {
             effect_sys.emi_set(EFF_RYUHA_ATTACK_START, NULL, NULL, partsMat(getPartsPtr(UMA_PARTS_ROOT)), this, 0,
