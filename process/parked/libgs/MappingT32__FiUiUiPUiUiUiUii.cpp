@@ -3,7 +3,12 @@
    the value that lives over the calls is the copy; ours keeps the first one, which then takes s2 and moves all registers.
    Excluded: signed and unsigned locals, one or three variables, sceGsTex0 bit fields in a local (no copies, 419 instructions),
    inline functions that take TEX0 by value or by reference.
-   Next idea: what keeps gcse.c from replacing the copy: the first variable is set anew before the first use of the copy. */
+   The code is much closer than 57%: the operations are the game's, everything else follows from the two copies. In the game `org` (t1) is used at every place behind the first
+   switch, also in front of the new value of tex0, and `old` (s4) at every place behind the inner loop: neither copy is replaced by its source.
+   Excluded as well (16 forms): the member read again in place of `org`, the shift written out again behind the calls or as an inline function (437 to 441 instructions),
+   `org` loaded first, chained copies, do { } while (0) around the copies, tex0 changed in two steps, `load` in front of `old`.
+   Next idea: a copy that appears only after gcse: a value worked out twice, once in another width (as `s16 row` in Color_edit_cursol_disp of sub_vram).
+   Older idea: what keeps gcse.c from replacing the copy: the first variable is set anew before the first use of the copy. */
 /* Registers the textures of a file from Vinfo[no] on and makes a chain of its packets that the drawing chain can call.
    mode: 1 = a texture loads its palette when it is used; flag 1 = make the chain again. */
 void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u32 mode, int flag)

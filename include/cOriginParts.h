@@ -173,6 +173,7 @@ public:
     int getRefBoneNo(int);
     u8 getNumRefBone(int);
     u8 getNumRefBone();
+    u8 GetRefMeshNo() { return refMeshNo; } /* GUESS: a getter of this name */
     void PrepareRefBoneNo();
     void InitDMATag(PARTS_TAGS *, QWORD *, QWORD *, QWORD *, QWORD *, int);
     QWORD *CreateDmaPrimData(int, int, int);

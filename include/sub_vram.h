@@ -115,16 +115,6 @@ extern int pix_ofs[VRAMVIEW_CONTROL::LEVEL_MAX][2];
 /* Where their scroll bars stand: the upright one, then the other. */
 extern int scrlbar_ofs[VRAMVIEW_CONTROL::LEVEL_MAX][4];
 
-/* The part of the texture that is shown, and its place in the window. */
-extern u32 U0;
-extern u32 V0;
-extern u32 U1;
-extern u32 V1;
-extern u32 X0;
-extern u32 Y0;
-extern u32 X1;
-extern u32 Y1;
-
 void Mem_win_disp(VRAMVIEW2 *);
 void Mem_win_ctrl(VRAMVIEW_CONTROL *);
 void Vramview2();

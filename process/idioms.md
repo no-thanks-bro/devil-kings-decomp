@@ -663,6 +663,12 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   made again: they stand once, behind a label or the end of an `if` (select_TECH).
 - [code] `ld` of 8 bytes and a mask made with `dsll` for a test of a few bits of a `u16` -> the bits are asked one by one: `(x & A) || (x & B) || ...` (ss_auto_repeat of cWeaponSelect).
 - [code] an index is shifted once and copied (`sll v1; daddu v0,v1`), base and index added in both orders -> the index is written out in one line and an `s8` local in the other (ss_w_prog_type09 of cWeaponSelect).
+- [order] `i = 0` and addresses stand behind a call, ours moves them in front of it -> the end of a loop stood between, `do { } while (0);`, a macro (init of cWeaponSelect, FAKE).
+- **[regs] `-O2`: the counter of a loop needs half the priority it has in `lreg.py`** (it lies on the stack or two registers further back; the twin loop is right) -> another variable is set to 0 in front of it in the same stretch: `int no = 0;` before the loop,
+  `no = 0;` before the inner one. The test in front of the loop then uses that zero, `i = 0` stays whole and its life counts double (cPartsManager::PrepareTrans, SetOT; 700 forms had failed). It must be a variable that is also read somewhere, else it is deleted too early.
+- [regs/order] a copy of another function's loop with a call whose result is not used: take over the whole head of that loop, also what is no longer needed (`numBone = ..; numInst = numInstTbl[numBone - 1];`): it is gone in the code, but counts in the table of `gcse` and for `loop.c` (SetOT, FAKE).
+- [code] a sum or product is copied (`sll a1,a0,3; daddu a0,a1,zero`) and the copy goes into the next calculation, ours uses the first one -> the same product stands twice, once in a local of 16 bits:
+  `s16 row = colorY * 8; y = colorY * 8 + 258; no = colorX + row;` (Color_edit_cursol_disp; `int`, `u16`, `s8` do not do it).
 - [regs] `a & CONST & ~b` at the end: the game makes the `andi` first in a register of its own, ours folds it with the rest or keeps it in the variable -> `int r = a & CONST; mask = ~b; return r & mask;`, with `mask` a variable
   that is set elsewhere in the function too (here the shifted bit of the loop): what is set twice is not folded, and the added uses give the bit its register (research_next_country).
 - [flow] a loop that jumps to its test at the bottom and loads all its constants anew, with setups between the jump and the loop -> a plain `for`; the assignments that stand in front of it in the game (`top = work;`) stand BEHIND

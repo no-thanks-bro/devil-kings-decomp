@@ -25,7 +25,6 @@
 #include "otw.h"
 #include "stdio.h"
 #include "vu1_prog.h"
-#include "include_asm.h"
 
 #define SOURCE_FILE "D:/muhon/prog/cPartsMangager.cpp"
 
@@ -110,7 +109,7 @@ struct PARTS_MATRIX_SIZE
     int matOfs;
     int matNum;
 };
-static PARTS_MATRIX_SIZE ctbl[40] = {
+PARTS_MATRIX_SIZE ctbl[40] = {
     { 0x20, 0xA8 },
     { 0x38, 0x93 },
     { 0x48, 0x7E },
@@ -153,12 +152,12 @@ static PARTS_MATRIX_SIZE ctbl[40] = {
     { 0xA0, 0x15 },
 };
 /* By the number of joints: how many models fit into one packet. */
-static int numInstTbl[39] = {
+int numInstTbl[39] = {
     8, 7, 6, 5, 4, 4, 3, 3, 3, 3,
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 };
-u32 *pPartsMdlTbl[cPartsManager::PARTS_KIND_MAX][cPartsManager::PARTS_FILE_MAX];
+u32 *pPartsMdlTbl[cPartsManager::PARTS_KIND_MAX][cPartsManager::PARTS_FILE_MAX] __attribute__((aligned(128)));
 u32 *pPartsTexTbl[cPartsManager::PARTS_KIND_MAX][cPartsManager::PARTS_FILE_MAX];
 
 /* Makes the pieces of all models that are loaded. */
@@ -441,8 +440,8 @@ void cPartsManager::Release()
     Reset();
 }
 
-static int sprMatCt = 0;
-static MTX proxyMat[200] __attribute__((aligned(64)));
+int sprMatCt = 0;
+MTX proxyMat[200] __attribute__((aligned(64)));
 
 enum
 {
@@ -594,10 +593,337 @@ void cPartsManager::SetGlobalMatrix2DMA(u8 refMeshNo, u8 numBone, QWORD *matrix,
     matrix->w[3] = VIF_SET_UNPACK_V4_32(0, matOfs + 1);
 }
 
-/* Makes the packets of all models: which piece is drawn how often, and with which matrices. */
-INCLUDE_ASM(PrepareTrans__13cPartsManager);
+/* How many models are drawn in this picture, and how many of them are effects. */
+int g_numDrawCObj = 0;
+int g_numDrawEfm = 0;
+PARTS_TRANS_TAGS testTag; /* not used. GUESS: the type */
 
-INCLUDE_ASM(SetOT__13cPartsManager);
+/* GUESS: the places of a model's four matrices, as a function of its own. */
+static inline void SetMatrixPointers(cObj *obj, int &matNo)
+{
+    obj->worldScreenMat = GetSpramMat(matNo++);
+    obj->worldClipMat = GetSpramMat(matNo++);
+    obj->lightColorMat = GetSpramMat(matNo++);
+    obj->lightDirMat = GetSpramMat(matNo++);
+}
+
+/* Makes the packets of all models: which piece is drawn how often, and with which matrices. */
+void cPartsManager::PrepareTrans()
+{
+    int bufferNo = Sys.bufferNo;
+    int num;
+    int matOfs;
+    u8 numTag;
+    u8 count;
+    MTX *boneMat;
+    u8 numInst;
+    u8 refMeshNo;
+    u8 numBone;
+    int tagNo = 0;
+    cOriginParts *parts;
+
+    numInstanceParts = 0;
+    for (int i = 0; i < ORIGIN_PARTS_MAX; i++) {
+        numDraw[i] = 0;
+        numDrawAlpha[i] = 0;
+    }
+    copyMtx(*GetSpramMat(0), CamWork.worldScreen);
+    ResetSpramMat();
+    int matNo = 1;
+    for (u32 i = 0; i < EmCtrl.emArraySize(); i++) {
+        cObj *obj = EmCtrl.emArrayBegin()[i];
+        obj->CameraHitAlphaMove();
+        SetMatrixPointers(obj, matNo);
+        obj->CalcEtcMat(*GetSpramMat(0));
+        obj->CalcWorldLight();
+        int num = obj->GetNumOriginParts();
+        for (int j = 0; j < num; j++) {
+            parts = obj->GetOriginPartsPointer(j);
+            parts->drawSwitch = 0;
+            if (obj->GetAlphaState() == 1)
+                AddInstanceParts(parts->managerNo, obj, 0);
+            else
+                AddInstanceParts(parts->managerNo, obj, 1);
+        }
+        g_numDrawCObj++;
+    }
+    for (u32 i = 0; i < EmCtrl.efmArraySize(); i++) {
+        g_numDrawEfm++;
+        cObj *obj = EmCtrl.efmArrayBegin()[i];
+        SetMatrixPointers(obj, matNo);
+        obj->CalcEtcMat(*GetSpramMat(0));
+        obj->CalcWorldLight();
+        int num = obj->GetNumOriginParts();
+        for (int j = 0; j < num; j++) {
+            parts = obj->GetOriginPartsPointer(j);
+            parts->drawSwitch = 0;
+            AddInstanceParts(parts->managerNo, obj, 1);
+        }
+        g_numDrawCObj++;
+    }
+
+    InitPRTSInfo();
+    if (bufferNo)
+        cOriginParts::m_pstPrimObjStart = cOriginParts::m_pstPrimStart + PRIM_OBJ_START1;
+    else
+        cOriginParts::m_pstPrimObjStart = cOriginParts::m_pstPrimStart + PRIM_OBJ_START0;
+    cOriginParts::m_pstPrimObjEnd = cOriginParts::m_pstPrimObj = cOriginParts::m_pstPrimObjStart;
+    cOriginParts::m_usePrimObjMemorySize = 0;
+
+    for (int i = 0; i < numOriginParts; i++) {
+        originParts[i]->ClearPartsTag();
+        if (numDraw[i] && !(cOriginParts::m_usePrimObjMemorySize * (int)sizeof(QWORD) > PRIM_OBJ_MEMORY_MAX)) {
+            originParts[i]->drawSwitch = 1;
+            if (originParts[i]->texEachPicture)
+                SetPRTSInfo(i);
+            refMeshNo = originParts[i]->GetRefMeshNo();
+            numBone = originParts[i]->getNumRefBone();
+            numInst = numInstTbl[numBone - 1];
+            num = numDraw[i];
+            originParts[i]->SetPartsTag(&partsTag[tagNo], MATRIX_PACKET_SIZE);
+            SetGlobalMatrix2DMA(refMeshNo, numBone, partsTag[tagNo].matrix[bufferNo], &partsTag[tagNo].trans[bufferNo]);
+            if (originParts[i]->isWeighted) {
+                switch (originParts[i]->numRefWeight) {
+                case 2:
+                    originParts[i]->CreateDmaDataW2(ALPHA_BLEND, 0, Sys.bufferNo, 0, 1, 1);
+                    originParts[i]->InitDMATag(&partsTag[tagNo], Vu1_lateCTMW2_type0, Vu1_lateCTMW2_type0_e, Vu1_lateCTMW2_type1, Vu1_lateCTMW2_type1_e, 0);
+                    break;
+                case 3:
+                    originParts[i]->CreateDmaData(ALPHA_BLEND, 0, Sys.bufferNo, 1, 1, 1);
+                    originParts[i]->InitDMATag(&partsTag[tagNo], Vu1_lateCTM_type0, Vu1_lateCTM_type0_e, Vu1_lateCTM_type1, Vu1_lateCTM_type1_e, 0);
+                    break;
+                }
+            }
+            num -= numInst;
+            tagNo++;
+            while (num > 0) {
+                num -= numInst;
+                partsTag[tagNo].trans[bufferNo] = partsTag[tagNo - 1].trans[bufferNo];
+                partsTag[tagNo].matrix[bufferNo] = partsTag[tagNo - 1].matrix[bufferNo];
+                originParts[i]->SetPartsTag(&partsTag[tagNo], MATRIX_PACKET_SIZE);
+                SetGlobalMatrix2DMA(refMeshNo, numBone, partsTag[tagNo].matrix[bufferNo], &partsTag[tagNo].trans[bufferNo]);
+                tagNo++;
+            }
+        }
+    }
+    for (int i = 0; i < numOriginParts; i++) {
+        originParts[i]->ClearPartsTagAlpha();
+        if (numDrawAlpha[i] && !(cOriginParts::m_usePrimObjMemorySize * (int)sizeof(QWORD) > PRIM_OBJ_MEMORY_MAX)) {
+            originParts[i]->drawSwitch = 1;
+            if (originParts[i]->texEachPicture)
+                SetPRTSInfo(i);
+            u8 refMeshNo = originParts[i]->GetRefMeshNo();
+            u8 numBone = originParts[i]->getNumRefBone();
+            numInst = numInstTbl[numBone - 1];
+            num = numDrawAlpha[i];
+            if (numDraw[i] == 0) {
+                originParts[i]->SetPartsTagAlpha(&partsTag[tagNo], MATRIX_PACKET_SIZE);
+                SetGlobalMatrix2DMA(refMeshNo, numBone, partsTag[tagNo].matrix[bufferNo], &partsTag[tagNo].trans[bufferNo]);
+                if (originParts[i]->isWeighted) {
+                    switch (originParts[i]->numRefWeight) {
+                    case 2:
+                        originParts[i]->CreateDmaDataW2(ALPHA_BLEND, 0, Sys.bufferNo, 0, 1, 1);
+                        originParts[i]->InitDMATag(&partsTag[tagNo], Vu1_lateCTMW2_type0, Vu1_lateCTMW2_type0_e, Vu1_lateCTMW2_type1, Vu1_lateCTMW2_type1_e, 0);
+                        break;
+                    case 3:
+                        originParts[i]->CreateDmaData(ALPHA_BLEND, 0, Sys.bufferNo, 1, 1, 1);
+                        originParts[i]->InitDMATag(&partsTag[tagNo], Vu1_lateCTM_type0, Vu1_lateCTM_type0_e, Vu1_lateCTM_type1, Vu1_lateCTM_type1_e, 0);
+                        break;
+                    }
+                }
+                num -= numInst;
+                tagNo++;
+                while (num > 0) {
+                    num -= numInst;
+                    partsTag[tagNo].trans[bufferNo] = partsTag[tagNo - 1].trans[bufferNo];
+                    partsTag[tagNo].matrix[bufferNo] = partsTag[tagNo - 1].matrix[bufferNo];
+                    originParts[i]->SetPartsTagAlpha(&partsTag[tagNo], MATRIX_PACKET_SIZE);
+                    SetGlobalMatrix2DMA(refMeshNo, numBone, partsTag[tagNo].matrix[bufferNo], &partsTag[tagNo].trans[bufferNo]);
+                    tagNo++;
+                }
+            } else {
+                PARTS_TAGS *from = originParts[i]->GetPartsTag(0);
+                num -= numInst;
+                partsTag[tagNo].trans[bufferNo] = from->trans[bufferNo];
+                partsTag[tagNo].matrix[bufferNo] = originParts[i]->GetPartsTag(0)->matrix[bufferNo];
+                originParts[i]->SetPartsTagAlpha(&partsTag[tagNo], MATRIX_PACKET_SIZE);
+                SetGlobalMatrix2DMA(refMeshNo, numBone, partsTag[tagNo].matrix[bufferNo], &partsTag[tagNo].trans[bufferNo]);
+                tagNo++;
+                while (num > 0) {
+                    PARTS_TAGS *from = originParts[i]->GetPartsTag(0);
+                    num -= numInst;
+                    partsTag[tagNo].trans[bufferNo] = from->trans[bufferNo];
+                    partsTag[tagNo].matrix[bufferNo] = originParts[i]->GetPartsTag(0)->matrix[bufferNo];
+                    originParts[i]->SetPartsTagAlpha(&partsTag[tagNo], MATRIX_PACKET_SIZE);
+                    SetGlobalMatrix2DMA(refMeshNo, numBone, partsTag[tagNo].matrix[bufferNo], &partsTag[tagNo].trans[bufferNo]);
+                    tagNo++;
+                }
+            }
+        }
+    }
+    int no = 0;
+    for (int i = 0; i < numOriginParts; i++) {
+        if (numDraw[i] && originParts[i]->drawSwitch) {
+            no = 0;
+            numBone = originParts[i]->getNumRefBone();
+            numInst = numInstTbl[numBone - 1];
+            matOfs = ctbl[numBone - 1].matOfs;
+            numTag = originParts[i]->numPartsTag;
+            cInstanceParts *inst = drawList[i][0];
+            u8 rest = numDraw[i];
+
+            for (int j = 0; j < numTag; j++) {
+                PARTS_TAGS *tags = originParts[i]->GetPartsTag(j);
+                QWORD *packet = tags->matrix[bufferNo];
+                if (rest <= numInst) {
+                    packet[1].w[0] = rest;
+                    count = rest;
+                } else {
+                    packet[1].w[0] = numInst;
+                    count = numInst;
+                }
+                packet[1].w[1] = numBone * 4;
+                packet[1].w[2] = matOfs + 1;
+                packet[1].w[3] = 0x80;
+                boneMat = (MTX *)&packet[2];
+                G_MATS *mats = (G_MATS *)(&packet[matOfs] + 3);
+                for (; no < numDraw[i]; no++) {
+                    inst = drawList[i][no];
+                    inst->PrepareTrans(boneMat, mats);
+                    boneMat += numBone;
+                    mats++;
+                    rest--;
+                    count--;
+                    if (count == 0) {
+                        no++;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    for (int i = 0; i < numOriginParts; i++) {
+        if (numDrawAlpha[i] && originParts[i]->drawSwitch) {
+            no = 0;
+            numBone = originParts[i]->getNumRefBone();
+            numInst = numInstTbl[numBone - 1];
+            matOfs = ctbl[numBone - 1].matOfs;
+            numTag = originParts[i]->numPartsTagAlpha;
+            cInstanceParts *inst = drawListAlpha[i][0];
+            u8 rest = numDrawAlpha[i];
+
+            for (int j = 0; j < numTag; j++) {
+                PARTS_TAGS *tags = originParts[i]->GetPartsTagAlpha(j);
+                QWORD *packet = tags->matrix[bufferNo];
+                if (rest <= numInst) {
+                    packet[1].w[0] = rest;
+                    count = rest;
+                } else {
+                    packet[1].w[0] = numInst;
+                    count = numInst;
+                }
+                packet[1].w[1] = numBone * 4;
+                packet[1].w[2] = matOfs + 1;
+                packet[1].w[3] = 0x80;
+                boneMat = (MTX *)&packet[2];
+                G_MATS *mats = (G_MATS *)(&packet[matOfs] + 3);
+                for (; no < numDrawAlpha[i]; no++) {
+                    inst = drawListAlpha[i][no];
+                    inst->PrepareTrans(boneMat, mats);
+                    boneMat += numBone;
+                    mats++;
+                    rest--;
+                    count--;
+                    if (count == 0) {
+                        no++;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* Puts the packets into the drawing chain, and the textures that are sent anew for each picture. */
+void cPartsManager::SetOT()
+{
+    SYSTEM_WORK *sys = &Sys;
+    PARTS_PRIM_HEAD *head;
+    PARTS_TAGS *tags;
+    cInstanceParts *parts;
+    u8 numTag;
+    u8 numBone;
+    u8 numInst; /* FAKE: worked out as in PrepareTrans(), but not used */
+    int bufferNo = sys->bufferNo;
+
+    sceDmaSync((sceDmaChan *)D1_CHCR, 0, 0);
+    sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
+    FlushCache(0);
+    sceGsSyncPath(1, 0);
+    f32 fogA = WorldLight.fogA;
+    f32 fogB = WorldLight.fogB;
+    sentVramNo = -1;
+    int no = 0;
+    for (int i = 0; i < numOriginParts; i++) {
+        if (numDraw[i] && originParts[i]->drawSwitch) {
+            no = 0;
+            numBone = originParts[i]->getNumRefBone();
+            numInst = numInstTbl[numBone - 1];
+            numTag = originParts[i]->numPartsTag;
+            parts = drawList[i][0];
+            for (int j = 0; j < numTag; j++, parts = drawList[i][no]) {
+                tags = originParts[i]->GetPartsTag(j);
+                parts->obj->GetUseMaterialNo();
+                head = (PARTS_PRIM_HEAD *)originParts[i]->GetPrim(sys->bufferNo);
+                head->fogA[3] = fogA;
+                head->fogB[3] = fogB;
+                cOtw_tag.set_ot0(tags->trans[bufferNo].tag[0].w, tags->trans[bufferNo].tag[5].w, originParts[i]->drawPriorityOffset + DRAW_PRIORITY);
+                no++;
+            }
+            if (realTimeSendFlag && originParts[i]->texEachPicture) {
+                int vramNo = GetVramNoFromPRTSInfo(i);
+                if (vramNo >= 0) {
+                    VRAM_INFO *info = &Vinfo[vramNo];
+                    if (info->callImage[0].w[0]) {
+                        ChangeTbpT32(vramNo, VinfoSub[VRAM_RTRANS0].addr);
+                        cOtw_tag.set_ot0(info->callImage[0].w, info->callImage[1].w, originParts[i]->drawPriorityOffset + DRAW_PRIORITY);
+                        cOtw_tag.set_ot0(info->callClut[0].w, info->callClut[1].w, originParts[i]->drawPriorityOffset + DRAW_PRIORITY);
+                        sentVramNo = vramNo;
+                    }
+                }
+            }
+        }
+    }
+    for (int i = 0; i < numOriginParts; i++) {
+        if (numDrawAlpha[i] && originParts[i]->drawSwitch) {
+            no = 0;
+            numBone = originParts[i]->getNumRefBone();
+            numInst = numInstTbl[numBone - 1];
+            numTag = originParts[i]->numPartsTagAlpha;
+            parts = drawListAlpha[i][0];
+            for (int j = 0; j < numTag; j++, parts = drawListAlpha[i][no]) {
+                tags = originParts[i]->GetPartsTagAlpha(j);
+                parts->obj->GetUseMaterialNo();
+                head = (PARTS_PRIM_HEAD *)originParts[i]->GetPrim(sys->bufferNo);
+                head->fogA[3] = fogA;
+                head->fogB[3] = fogB;
+                cOtw_tag.set_fil_ot(tags->trans[bufferNo].tag[0].w, tags->trans[bufferNo].tag[5].w, FILTER_PRIORITY);
+                no++;
+            }
+            if (realTimeSendFlag && realTimeSendFlag[i] && originParts[i]->numPartsTag == 0 && originParts[i]->numPartsTagAlpha != 0) {
+                int vramNo = GetVramNoFromPRTSInfo(i);
+                if (vramNo > 0) {
+                    VRAM_INFO *info = &Vinfo[vramNo];
+                    if (info->callImage[0].w[0]) {
+                        ChangeTbpT32(vramNo, VinfoSub[VRAM_RTRANS0].addr);
+                        cOtw_tag.set_fil_ot(info->callImage[0].w, info->callImage[1].w, FILTER_PRIORITY);
+                        cOtw_tag.set_fil_ot(info->callClut[0].w, info->callClut[1].w, FILTER_PRIORITY);
+                    }
+                }
+            }
+        }
+    }
+}
 
 /* The models of a scene lie behind everything else, with their weapons. */
 void cPartsManager::PrepareBGEvent()

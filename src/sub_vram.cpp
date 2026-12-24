@@ -2,7 +2,6 @@
 #include "eekernel.h"
 #include "eprintf.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libpad.h"
 #include "main_sub.h"
 #include "multitask.h"
@@ -37,6 +36,7 @@ static u32 clutBuffer[CLUT_WIDTH * CLUT_LINES] __attribute__((aligned(64)));
 static VRAM_INFO colorTex;
 static PACKET_SPRT_UV colorSprite;
 static VRAMVIEW2 Vview;
+/* The part of the texture that is shown, and its place in the window. */
 u32 U0;
 u32 V0;
 u32 U1;
@@ -926,7 +926,49 @@ void Color_edit_disp(VRAMVIEW2 *view)
     sceGsSyncPath(0, 0);
 }
 
-INCLUDE_ASM(Color_edit_cursol_disp__FP9VRAMVIEW2);
+/* The frames around the chosen colour and around the chosen part of it. */
+void Color_edit_cursol_disp(VRAMVIEW2 *view)
+{
+    VRAMVIEW_CONTROL *ctrl = &view->ctrl;
+    VRAMVIEW_DISPLAY *disp = &view->disp;
+    int x;
+    int y;
+
+    if (ctrl->is8bit) {
+        s16 row = ctrl->colorY * 16; /* its first colour */
+        x = ctrl->colorX * 8 + 208;
+        y = ctrl->colorY * 8 + 258;
+        ctrl->colorNo = ctrl->colorX + row;
+    } else {
+        s16 row = ctrl->colorY * 8; /* its first colour */
+        x = ctrl->colorX * 8 + 208;
+        y = ctrl->colorY * 8 + 258;
+        ctrl->colorNo = ctrl->colorX + row;
+    }
+    disp->colorCursor.pos[0].xy = SCREEN_XY(x - 1, y - 2);
+    disp->colorCursor.pos[0].z = 0xFFFC;
+    disp->colorCursor.pos[1].xy = SCREEN_XY(x + 8, y - 2);
+    disp->colorCursor.pos[1].z = 0xFFFC;
+    disp->colorCursor.pos[2].xy = SCREEN_XY(x + 8, y + 8);
+    disp->colorCursor.pos[2].z = 0xFFFC;
+    disp->colorCursor.pos[3].xy = SCREEN_XY(x - 1, y + 8);
+    disp->colorCursor.pos[3].z = 0xFFFC;
+    disp->colorCursor.pos[4].xy = SCREEN_XY(x - 1, y - 2);
+    disp->colorCursor.pos[4].z = 0xFFFC;
+    int rgbaY = (ctrl->rgbaNo * 2 + 10) * 8;
+    disp->rgbaCursor.pos[0].xy = SCREEN_XY(343, rgbaY + 244);
+    disp->rgbaCursor.pos[0].z = 0xFFFC;
+    disp->rgbaCursor.pos[1].xy = SCREEN_XY(384, rgbaY + 244);
+    disp->rgbaCursor.pos[1].z = 0xFFFC;
+    disp->rgbaCursor.pos[2].xy = SCREEN_XY(384, rgbaY + 254);
+    disp->rgbaCursor.pos[2].z = 0xFFFC;
+    disp->rgbaCursor.pos[3].xy = SCREEN_XY(343, rgbaY + 254);
+    disp->rgbaCursor.pos[3].z = 0xFFFC;
+    disp->rgbaCursor.pos[4].xy = SCREEN_XY(343, rgbaY + 244);
+    disp->rgbaCursor.pos[4].z = 0xFFFC;
+    AddPrim(Sys.ot, &disp->colorCursor.tag);
+    AddPrim(Sys.ot, &disp->rgbaCursor.tag);
+}
 
 /* A colour in the memory of the GS. */
 struct COLOR16
