@@ -551,6 +551,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] `li v0,4; slt v0,v0,x` for `x > 4` -> the 4 is in a local of the type of x (call_DmCheck_SE__7cEmCtrl).
 - [code] `mult` of 0 with a size in front of a loop -> the counter is set to 0 above an earlier loop, not at this one (moveFirstCreate__7cEmCtrl).
 - [.text] an object with a constructor calls `__7cX` instead of writing it out -> the class needs its own `cX() {}` (cEmCtrl).
+- [flow] A state machine that starts over (`goto top`) -> `do { isNext = 0; switch (...) { ... isNext = 1; } } while (isNext);` (cCockpit_Pause::move). Not where the game keeps constants in the body: six loop forms take them out, 35 to 73% (act_EvName, act_CinemaScopeEv, act_MissionPanel, act_DoorEvent).
 - [code] a zero in a float register that is stored with `swc1` at two places of a vector (`mtc1 $zero, $f20` when a loop is around it), ours `sw $zero` twice -> one statement, `v[0] = v[2] = 0.0f;`; not inside of an inline function, there it becomes `sw $zero` again (cTobiBase::Tobi_UpDown_AtkCk, Homing_move).
 - [data] a table of `f32[4]` stands on an address that ends in 8, ours moves it to the next 16 -> it is a plain `f32 tbl[][4]`, not `VEC tbl[]` (mc_letter_color_data).
 - [calls] the same call in each arm of an `if` chain is kept apart in the game, ours joins them -> the assignment behind it stands once, after the chain: `if (a) f(1, x); else if (b) f(2, y); text = T; break;` (checkSave).

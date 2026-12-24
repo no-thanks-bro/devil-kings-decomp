@@ -25,23 +25,28 @@ public:
     virtual void r1_l2Attack();
     virtual void r1_l2AttackBack();
     virtual void r1_lAttackJump();
-    virtual void r1_hAttackJump(); /* return type ? */
-    virtual void r1_Attack_ryuha0(); /* return type ? */
+    virtual void r1_hAttackJump();
+    virtual void r1_Attack_ryuha0();
     virtual int cPl07_Keyck_ryuha0_0();
     virtual int cPl07_Keyck_ryuha0_1();
-    virtual void r1_Attack_ryuha1(); /* return type ? */
+    virtual void r1_Attack_ryuha1();
     virtual int cPl07_Keyck_ryuha1_0();
-    virtual void r1_Attack_ryuha2(); /* return type ? */
-    virtual void r1_Attack_ryuha3(); /* return type ? */
-    virtual void r1_Attack_ryuha4(); /* return type ? */
+    virtual void r1_Attack_ryuha2();
+    virtual void r1_Attack_ryuha3();
+    virtual void r1_Attack_ryuha4();
     virtual int cPl07_Keyck_ryuha4_0();
     virtual void r1_spCombo();
     int setHomingData(cEnemy **, MTX, u16);
 
-    int field_0x16f0;     /* 0x16F0 ? */
-    u16 field_0x16f4;     /* 0x16F4 ? */
-    s8 field_0x16f6;      /* 0x16F6 */
-    s8 field_0x16f7;      /* 0x16F7 */
+    enum
+    {
+        CHARGE_LEVEL_MAX = 3
+    };
+
+    int chargeMotNo;      /* 0x16F0: the motion with which it begins to draw the bow */
+    s16 chargeTime;       /* 0x16F4: how long the button is held */
+    s8 chargeEnd;         /* 0x16F6: it was let go */
+    s8 chargeLevel;       /* 0x16F7: from 0 to 2 */
     u8 field_0x16f8[0x8]; /* 0x16F8 */
     /* size 0x1700 */
 };

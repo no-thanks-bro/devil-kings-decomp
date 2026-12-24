@@ -88,3 +88,9 @@ tables of places on the stack, trails by player), `cEPl16.cpp` (the short form; 
 
 In front of the functions: `ATK_PARAM atkParam[]`, then `s16 atkParamNo[CPL_ATK_TYPE_MAX][8]` (row = `CPL_ATK_TYPE`, column = step, value = index into the first); all zero is written `= {0}` and stays in `.data`.
 `Initialize` sets both, `attackKind`, `attackFlag`, the parts (`jntNo`), the sounds of hits. Numbers of motions and effects: an `enum` in the file; shared motions: `PL_MOT` in `cPl.h`.
+
+## cPl07 (open: 5 functions, `process/parked/cPl07/`, `cPlWep0700/`)
+
+- In its styles `plStatus |= PL_STATUS_RYUHA;` (or `SP_COMBO`) stands before `setAttackType()`, and so do `rno2 = 1;` before `attackStep = 1;` (styles 2, 3). `timer <= 0 || timer2 <= 0` first, the loop again in the `else`.
+- A key test `sltu v0,zero,v0` is `if (padBit & X) return 1; return 0;`, not `!= 0`.
+- `r1_l2AttackBack` is only `pl_to_normal();`. The number 0x7FC (`dmComboTimer`) and 0x7FE (`tameSeTime`) count the effects of its bow here.

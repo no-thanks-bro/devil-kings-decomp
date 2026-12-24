@@ -1,0 +1,104 @@
+#include "cObj.h"
+#include "cPlWep0700.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEmCtrl.h"
+#include "include_asm.h"
+
+enum
+{
+    EVT_FILE_WEP = 0x78E /* cPl::plEventFileCode: the scene in which the second bow is seen */
+};
+
+cPlWep0700::cPlWep0700()
+{
+}
+
+cPlWep0700::~cPlWep0700()
+{
+}
+
+INCLUDE_ASM(Initialize__10cPlWep0700);
+
+void cPlWep0700::Release()
+{
+    commonRelease();
+}
+
+void cPlWep0700::r0_init()
+{
+    rno0 = 1;
+}
+
+void cPlWep0700::r0_move()
+{
+    switch (hide) {
+    case 0:
+        r0_move0();
+        break;
+    case 1:
+        r0_move1();
+        break;
+    }
+}
+
+void cPlWep0700::r0_move0()
+{
+    if (wepFlag & WEP_FLAG_RESET_MOVE)
+        rno1 = 0;
+    switch (rno1) {
+    case 0:
+        motion.setMotion(motionPtr, parentPl->motion.motion[MOTION_HALF_0].motionNo, NULL, 0, sequencePtr,
+                         parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f,
+                         parentPl->motion.motion[MOTION_HALF_0].flag);
+        rno1 = 1;
+    case 1:
+        motion.moveMotion();
+        break;
+    }
+}
+
+void cPlWep0700::r0_move1()
+{
+    switch (rno1) {
+    case 0:
+        Hide();
+        if (parentPl->rno1 != PL_RNO1_EVENT || parentPl->get_plEventFileCode() != EVT_FILE_WEP)
+            break;
+        rno1++;
+    case 1:
+        rno1++;
+        motion.setMotion(motionPtr, parentPl->motion.motion[MOTION_HALF_0].motionNo, NULL, 0, sequencePtr,
+                         parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f,
+                         parentPl->motion.motion[MOTION_HALF_0].flag);
+    case 2:
+        Show();
+        if (parentPl->rno1 != PL_RNO1_EVENT) {
+            rno1 = 0;
+            Hide();
+        }
+        break;
+    }
+}
+
+void cPlWep0700::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
+{
+    switch (attackPosScaleType) {
+    case cPl::ATTACK_POS_SCALE_TYPE_JUMP_L:
+        switch (no) {
+        case 0:
+            pos[2] = 6.0f;
+            work.range = 6.0f;
+            break;
+        case 1:
+            pos[2] = 6.0f;
+            work.range = 6.0f;
+            break;
+        case 2:
+            pos[2] = 12.0f;
+            work.range = 7.0f;
+            break;
+        }
+        break;
+    }
+}
