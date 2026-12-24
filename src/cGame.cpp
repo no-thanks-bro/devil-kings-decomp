@@ -386,7 +386,7 @@ void cGame::gameR1_Option()
         cOption *option = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1105) cOption;
 
         idBase = option;
-        option->mode = optionMode;
+        option->startLine = optionLine;
     }
     if (idBase->execute() == 1) {
         DELETE_ID_BASE(1115);

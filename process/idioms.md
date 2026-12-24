@@ -579,6 +579,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - **`lhu v1; addiu v1; sh v1` right behind a call, ours in `$v0`** (`timer++;`, `timer += 2;`): the call returns a value that nobody reads; the function's return type in the header is wrong (`pl_AttackCk` is `int`).
 - [regs] in a row of stores of constants the registers of some are exchanged and one constant (`li`) is made earlier than its store asks for -> that constant stood in an earlier store which the next one overwrites:
   the store is gone, its `li` keeps the place (`Initialize__10cPlWep0301`; found after 7,000 orders by hand and `permute.py` had failed). A guess about the source: mark it `FAKE`.
+- **`addiu s3, this, N` at the very start of a function, though the member's address is used only once at the end or in one arm** (ours computes it in place): a local pointer
+  at the top, `cActionCtrl *ctrl = &action;`; other places of the same function still write `action.` directly (cOption: move_Confirm, move_Option, execute).
 - [code/flow] a row of `if (x) break;` where ours fills the slot of one branch from its target (a doubled `andi`) and the game does not, though both align the label behind it to 8, and two values swap
   `$a0`/`$a1` -> an empty `do { } while (0)` further up among the tests (try each place, FAKE); all `continue`s of a list written `p = p->next; continue;` when one jump has its own `lw s0, next(fp)` (cDamage::attack_ck).
 - [code/order] the address of a global (`lui s0`) is made before a call whose result goes into it, `x = Rnd();` -> the two types differ (`int x`, the function returns `u32`): the conversion changes the order (autoLoopStageProc).

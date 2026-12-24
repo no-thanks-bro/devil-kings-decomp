@@ -367,11 +367,11 @@ int cAsyncLoadRTManager::release()
     return 1;
 }
 
-void cAsyncLoadRTManager::registTexture(u32 fileNo, u32 no, int priority)
+int cAsyncLoadRTManager::registTexture(u32 fileNo, u32 no, int priority)
 {
     load[no].file.unload();
     load[no].priority = priority;
-    load[no].file.load(fileNo);
+    return load[no].file.load(fileNo);
 }
 
 void cAsyncLoadRTManager::releaseTexture(u32 no)

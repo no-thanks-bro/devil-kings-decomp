@@ -572,7 +572,7 @@ void cTitle::move()
                 case ITEM_OPTION:
                     Game.gameMode = cGame::GAME_MODE_NONE;
                     Game.set_routine_1_next(cGame::R1_OPTION);
-                    Game.optionMode = 0;
+                    Game.optionLine = 0;
                     end = 1;
                     SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
                     moveStep = MOVE_END;

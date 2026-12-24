@@ -366,6 +366,7 @@ public:
     f32 drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *rgba, u32 digits, bool isRight, u32 center);
     int setExternalChar(u32 no, f32 *uv, f32 *rgba);
     int isLoadComplete();
+    cLoadMsgDat *getMsgDat() { return &msgDat; } /* GUESS */
 
     cMsgTagStack tagStack;       /* 0x000 */
     cLoadFontCode fontCode;      /* 0x060 */

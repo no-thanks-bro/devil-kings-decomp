@@ -252,7 +252,7 @@ public:
     void resetALL();
     void setLoop(u32 no, bool on);
     void setListLoop(bool on);
-    int getSelectItem() { return now; }
+    u32 getSelectItem() { return now; }
 
     cSelect select[SELECT_MAX]; /* 0x000 */
     int num;                    /* 0x280 */

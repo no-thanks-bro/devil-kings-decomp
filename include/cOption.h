@@ -6,26 +6,161 @@
 #include "cIdBase.h"
 #include "cIdObject.h"
 #include "cIdPoly4F.h"
+#include "cIdPoly4FT.h"
 #include "pad.h"
 #include "sub_id.h"
 #include "sub_mori.h"
 #include "vec.h"
 
-class cIdPoly4FT;
+/* The pictures of the options; those without a name of their own have the number that they have in its file. */
+class cIdPolyOption_Common : public cIdPolyGroup
+{
+public:
+    enum
+    {
+        PART_MAX = 16
+    };
 
-/* The options. */
+    cIdPolyOption_Common();
+    ~cIdPolyOption_Common();
+    void init();
+
+    cIdPoly4FT *partPoly[PART_MAX]; /* 0x54 */
+    /* size 0x94 */
+};
+
+/* The light behind the chosen line, one picture for each place. */
+class cIdPolyOption_Select : public cIdPolyGroup
+{
+public:
+    enum
+    {
+        PART_MAX = 12
+    };
+
+    cIdPolyOption_Select();
+    ~cIdPolyOption_Select();
+    void init();
+
+    cIdPoly4FT *partPoly[PART_MAX]; /* 0x54 */
+    /* size 0x84 */
+};
+
+class cIdPolyOption_Option : public cIdPolyGroup
+{
+public:
+    cIdPolyOption_Option();
+    ~cIdPolyOption_Option();
+    void init();
+
+    cIdPoly4FT *poly51; /* 0x54 */
+    cIdPoly4FT *poly28; /* 0x58 */
+    cIdPoly4FT *poly29; /* 0x5C */
+    cIdPoly4FT *poly30; /* 0x60 */
+    /* size 0x64 */
+};
+
+class cIdPolyOption_KeyConfig : public cIdPolyGroup
+{
+public:
+    enum
+    {
+        BUTTON_MAX = 8
+    };
+
+    cIdPolyOption_KeyConfig();
+    ~cIdPolyOption_KeyConfig();
+    void init();
+
+    cIdPoly4FT *poly52;                 /* 0x54 */
+    cIdPoly4FT *buttonPoly[BUTTON_MAX]; /* 0x58: the button of each line */
+    cIdPoly4FT *poly71;                 /* 0x78 */
+    /* size 0x7C */
+};
+
+class cIdPolyOption_Confirm : public cIdPolyGroup
+{
+public:
+    cIdPolyOption_Confirm();
+    ~cIdPolyOption_Confirm();
+    void init();
+
+    cIdPoly4FT *fadePoly;   /* 0x54: makes the screen dark, also when the options begin and end */
+    cIdPoly4FT *poly72;     /* 0x58 */
+    cIdPoly4FT *cursorPoly; /* 0x5C */
+    /* size 0x60 */
+};
+
+/* The options: the settings, the buttons, and the question whether all is to be as at the beginning. */
 class cOption : public cIdBase
 {
 public:
+    enum
+    {
+        ACTION_FADE = 7,
+        ACTION_OPTION_INIT = 8,
+        ACTION_OPTION = 9,
+        ACTION_KEY_CONFIG_INIT = 10,
+        ACTION_KEY_CONFIG = 11,
+        ACTION_CONFIRM_INIT = 12,
+        ACTION_CONFIRM = 13,
+        ACTION_FADE_END = 14,
+        ACTION_RELEASE = 15
+    };
+    /* The lines of the three lists. */
+    enum
+    {
+        OPTION_KEY_CONFIG = 0,
+        OPTION_VIBRATION = 1,
+        OPTION_SOUND = 2,
+        OPTION_BGM = 3,
+        OPTION_SE = 4,
+        OPTION_VOICE = 5,
+        OPTION_LIFE_BAR = 6,
+        OPTION_CAMERA = 7,
+        OPTION_SAVE = 8,
+        OPTION_LOAD = 9,
+        OPTION_DEFAULT = 10,
+        OPTION_MAX = 11
+    };
+    enum
+    {
+        KEY_DEFAULT = 8, /* in front of it the buttons */
+        KEY_MAX = 9
+    };
+    enum
+    {
+        CONFIRM_DEFAULT = 0,
+        CONFIRM_MAX = 1
+    };
+    /* The pictures of the buttons */
+    enum
+    {
+        BUTTON_UV_SQUARE = 0,
+        BUTTON_UV_TRIANGLE = 1,
+        BUTTON_UV_CROSS = 2,
+        BUTTON_UV_CIRCLE = 3,
+        BUTTON_UV_R1 = 4,
+        BUTTON_UV_R2 = 5,
+        BUTTON_UV_L1 = 6,
+        BUTTON_UV_L2 = 7,
+        BUTTON_UV_MAX = 8
+    };
+
     cOption();
     virtual ~cOption();
-    cOption *getButtonUV(u32, f32 *);
     virtual int execute();
+    virtual void toRelease() { action.setAction(ACTION_RELEASE); }
     virtual void init();
-    void setIDPoly();
+    virtual void main() {}
     virtual void release();
+    /* uv: gets a copy, may be 0. */
+    f32 *getButtonUV(u32 no, f32 *uv);
+    void setIDPoly();
+    /* The move functions return 1 when another action begins. */
     int move_Fade();
     int move_Fade_end();
+    /* The lines from what is set now. */
     void update_Option();
     void init_Option();
     void _draw_Option();
@@ -37,118 +172,48 @@ public:
     void init_Confirm();
     void _draw_Confirm();
     int move_Confirm();
+    /* The cursor blinks. */
     void move_Cursor();
     void update();
-    virtual void main() {}
-    inline virtual void toRelease(); /* inline, not written yet */
 
-    cActionCtrl field_0x530;   /* 0x530 */
-    int mode;           /* 0x544: GUESS: cGame::optionMode, from where it was called */
-    u8 field_0x548[0x8];       /* 0x548 */
-    cIdPoly4F field_0x550;     /* 0x550 */
-    cIdPolyGroup field_0x630;  /* 0x630 ? */
-    void *field_0x684;         /* 0x684 ? */
-    void *field_0x688[15];     /* 0x688 ? */
-    cIdPolyGroup field_0x6c4;  /* 0x6C4 ? */
-    cIdObject *field_0x718;    /* 0x718 */
-    void *field_0x71c[11];     /* 0x71C ? */
-    cIdPolyGroup field_0x748;  /* 0x748 ? */
-    void *field_0x79c;         /* 0x79C ? */
-    void *field_0x7a0;         /* 0x7A0 ? */
-    void *field_0x7a4;         /* 0x7A4 ? */
-    void *field_0x7a8;         /* 0x7A8 ? */
-    cIdPolyGroup field_0x7ac;  /* 0x7AC ? */
-    void *field_0x800;         /* 0x800 ? */
-    cIdPoly4FT *field_0x804;   /* 0x804 */
-    void *field_0x808[7];      /* 0x808 ? */
-    void *field_0x824;         /* 0x824 ? */
-    cIdPolyGroup field_0x828;  /* 0x828 ? */
-    cIdObject *field_0x87c;    /* 0x87C */
-    void *field_0x880;         /* 0x880 ? */
-    cIdObject *field_0x884;    /* 0x884 */
-    cSelectList field_0x888;   /* 0x888 */
-    cSelectList field_0xb18;   /* 0xB18 */
-    cSelectList field_0xda8;   /* 0xDA8 */
-    cSelectList *field_0x1038; /* 0x1038 */
-    u8 field_0x103c[0x4];      /* 0x103C */
-    cBlockBar field_0x1040;    /* 0x1040 ? */
-    cBlockBar field_0x1220;    /* 0x1220 ? */
-    cBlockBar field_0x1400;    /* 0x1400 ? */
-    cLoadID field_0x15e0;      /* 0x15E0 */
-    f32 field_0x1784;          /* 0x1784 */
-    f32 field_0x1788;          /* 0x1788 */
-    u8 field_0x178c;           /* 0x178C */
-    u8 field_0x178d[0x3];      /* 0x178D */
-    void *field_0x1790;        /* 0x1790 */
-    int field_0x1794;          /* 0x1794 */
-    f32 field_0x1798;          /* 0x1798 */
-    f32 field_0x179c;          /* 0x179C */
-    int field_0x17a0;          /* 0x17A0 */
-    int field_0x17a4;          /* 0x17A4 */
-    int field_0x17a8;          /* 0x17A8 */
-    u8 field_0x17ac[0x4];      /* 0x17AC */
-    VEC field_0x17b0;          /* 0x17B0 ? */
-    VEC field_0x17c0[7];       /* 0x17C0 ? */
-    int field_0x1830;          /* 0x1830 */
+    cActionCtrl action;                    /* 0x530 */
+    int startLine;                         /* 0x544: of the options: where the cursor stands when they appear */
+    cIdPoly4F base;                        /* 0x550: the parent of all pictures */
+    cIdPolyOption_Common commonPoly;       /* 0x630 */
+    cIdPolyOption_Select selectPoly;       /* 0x6C4 */
+    cIdPolyOption_Option optionPoly;       /* 0x748 */
+    cIdPolyOption_KeyConfig keyConfigPoly; /* 0x7AC */
+    cIdPolyOption_Confirm confirmPoly;     /* 0x828 */
+    cSelectList optionList;                /* 0x888 */
+    cSelectList keyConfigList;             /* 0xB18 */
+    cSelectList confirmList;               /* 0xDA8 */
+    cSelectList *nowList;                  /* 0x1038 */
+    cBlockBar bgmBar;                      /* 0x1040 */
+    cBlockBar seBar;                       /* 0x1220 */
+    cBlockBar voiceBar;                    /* 0x1400 */
+    cLoadID loadID;                        /* 0x15E0 */
+    f32 fadeAlpha;                         /* 0x1784: of fadePoly when all is dark */
+    f32 confirmAlpha;                      /* 0x1788: of fadePoly behind the question */
+    u8 fadePriority;                       /* 0x178C: of fadePoly behind the question */
+    const f32 *cursorPos;                  /* 0x1790: 0 = there is none */
+    int selectNo;                          /* 0x1794: in selectPoly */
+    f32 cursorAlpha;                       /* 0x1798 */
+    f32 cursorAlphaAdd;                    /* 0x179C */
+    u32 confirmReturn;                     /* 0x17A0: the action behind the question */
+    int confirmMsg;                        /* 0x17A4: the text of the question, a place in f_ConfirmMsg */
+    int confirmAll;                        /* 0x17A8: 1 = the question is about all options, 0 = only about the buttons */
+    VEC buttonUV[BUTTON_UV_MAX];           /* 0x17B0 */
+    int fadeEndAction;                     /* 0x1830: what was there before ACTION_FADE_END */
     /* size 0x1840 */
 };
 
-class cIdPolyOption_Common
-{
-public:
-    cIdPolyOption_Common();
-    ~cIdPolyOption_Common();
-    void init();
+/* Gives a button to a line; the line that had it gets the old one. */
+void SetKeyConfig(cPadCheck::PAD_BUTTON_MEANING meaning, u32 no, u32 button);
 
-    cIdPolyGroup field_0x00; /* 0x000 */
-    cIdPoly4FT *field_0x54;  /* 0x054 ? */
-    cIdPoly4FT *field_0x58;  /* 0x058 ? */
-    /* size 0x5C or more */
-};
-
-class cIdPolyOption_Select
-{
-public:
-    cIdPolyOption_Select();
-    ~cIdPolyOption_Select();
-    void init();
-
-    cIdPolyGroup field_0x00; /* 0x000 */
-    cIdPoly4FT *field_0x54;  /* 0x054 ? */
-    cIdPoly4FT *field_0x58;  /* 0x058 ? */
-    /* size 0x5C or more */
-};
-
-class cIdPolyOption_Option
-{
-public:
-    cIdPolyOption_Option();
-    ~cIdPolyOption_Option();
-    void init();
-
-    cIdPolyGroup field_0x00; /* 0x000 */
-    cIdObject *field_0x54;   /* 0x054 */
-    cIdObject *field_0x58;   /* 0x058 */
-    cIdObject *field_0x5c;   /* 0x05C */
-    cIdObject *field_0x60;   /* 0x060 */
-    /* size 0x64 or more */
-};
-
-class cIdPolyOption_KeyConfig
-{
-public:
-    cIdPolyOption_KeyConfig();
-    ~cIdPolyOption_KeyConfig();
-    void init();
-
-    cIdPolyGroup field_0x00;   /* 0x000 */
-    cIdObject *field_0x54;     /* 0x054 */
-    cIdPoly4FT *field_0x58;    /* 0x058 ? */
-    cIdPoly4FT *field_0x5c[7]; /* 0x05C ? */
-    cIdObject *field_0x78;     /* 0x078 */
-    /* size 0x7C or more */
-};
-
-void SetKeyConfig(cPadCheck::PAD_BUTTON_MEANING, u32, u32);
+/* The picture of cIdPolyOption_Select for each line. */
+extern int f_SelectPosTable2_option[cOption::OPTION_MAX];
+extern int f_SelectPosTable2_keyconfig[cOption::KEY_MAX];
+/* Where the cursor stands: x, y, width. */
+extern VEC f_SelectPos2_Confirm[2];
 
 #endif

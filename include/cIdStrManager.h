@@ -86,7 +86,7 @@ public:
     void init();
     /* Returns 0 when a file is still on its way. */
     int release();
-    void registTexture(u32 fileNo, u32 no, int priority);
+    int registTexture(u32 fileNo, u32 no, int priority);
     void releaseTexture(u32 no);
     int isLoadStart(u32 no);
     int isLoadEnd(u32 no);

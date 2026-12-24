@@ -339,7 +339,7 @@ public:
     u8 selectRoom;                    /* 0x713A: the stage itself */
     u8 field_0x713b;
     int memoryCardMode;               /* 0x713C: cMemoryCard::MODE, why its screen is open */
-    int optionMode;                   /* 0x7140: goes to cOption */
+    int optionLine;                   /* 0x7140: cOption::startLine */
     u8 difficulty[PLAYER_MAX];        /* 0x7144 */
     u8 difficultyExtra[PLAYER_MAX];   /* 0x7154 */
     f32 expBarW;                      /* 0x7164: how long the bar of the experience is in the menus */

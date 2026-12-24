@@ -827,7 +827,7 @@ void cMemoryCard::AfterResult()
             }
         } else {
             Game.routine_1_next = cGame::R1_OPTION;
-            Game.optionMode = 8;
+            Game.optionLine = 8; /* cOption::OPTION_SAVE */
         }
         break;
     }
@@ -1177,7 +1177,7 @@ void cMemoryCard::OptionLoad()
         break;
     case MODE_STEP_END:
         Game.routine_1_next = cGame::R1_OPTION;
-        Game.optionMode = 9;
+        Game.optionLine = 9; /* cOption::OPTION_LOAD */
         for (i = 0; i < PLAYER_MAX; i++) {
             Game.difficulty[i] = Game.save.player[i].difficulty[0];
             Game.difficultyExtra[i] = Game.save.player[i].difficultyExtra[0];

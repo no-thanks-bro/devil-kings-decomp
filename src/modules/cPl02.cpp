@@ -799,7 +799,7 @@ void cPl02::r1_Attack_ryuha2()
     }
     ryuhaEffStep++;
     if (ryuhaEffStep % 11 == 0) {
-        /* GUESS: an effect that was taken out again; the game still does the division */
+        /* FAKE: an empty condition; the game does the division and uses the remainder for nothing */
     }
     if (timer != 0) {
         timer2 %= 10;

@@ -3,6 +3,7 @@
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
+#include "CockpitParts_Counter.h"
 #include "MovePolygon.h"
 #include "cADX.h"
 #include "cGame.h"
@@ -11,13 +12,13 @@
 #include "cIdPoly4FT.h"
 #include "cMovie.h"
 #include "cSndSE.h"
+#include "cTitle.h"
 #include "cVoice.h"
 #include "cVram.h"
 #include "global.h"
 #include "libpad.h"
 #include "main_sub.h"
 #include "pad.h"
-#include "include_asm.h"
 
 /* Numbers of files, sounds and textures */
 enum
@@ -388,6 +389,8 @@ STAGE_MSG_DATA stage_bun_tbl[STAGE_MAX] = {
         cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } }
 };
 
+static f32 stage_unused = -1.0f; /* GUESS: the name; not used */
+
 static s8 faceNum; /* load_RealTimeTexture_2(): how many are loaded */
 MovePolygon MPoly;
 
@@ -455,7 +458,74 @@ void cGallery::main()
     move();
 }
 
-INCLUDE_ASM(release__8cGallery);
+void cGallery::release()
+{
+    int isStopped;
+
+    grIdStrManager->InitFrame();
+    switch (routine_2) {
+    case RELEASE_INIT:
+        if (routine_1_old == R1_MOVIE) {
+            if (Movie.isAlive())
+                Movie.stopMovie();
+        }
+        MPoly.end_Poly();
+        routine_2 = RELEASE_FADE_OUT;
+    case RELEASE_FADE_OUT:
+        isStopped = 1;
+        if (routine_1_old == R1_PROFILE) {
+            if (isMsgLoaded == 1 && msgManager.getMsgDat())
+                Draw_Infomation();
+        } else if (routine_1_old == R1_MOVIE) {
+            if (Movie.isAlive())
+                isStopped = 0;
+        } else if (routine_1_old == R1_STAGE) {
+            if (isMsgLoaded == 1 && msgManager.getMsgDat()) {
+                loadManager.RegistPoly(TEXTURE_STAGE, &stagePoly);
+                msgManager.drawMsgID(0, 40.0f, 150.0f, 0.9f, 0.9f, NULL, 0, page * PAGE_LINES, page * PAGE_LINES + PAGE_LINES - 1);
+            }
+        }
+        if (move_BlackOut() == 1 && isStopped) {
+            timer = 5;
+            routine_2 = RELEASE_TEXTURE;
+        }
+        break;
+    case RELEASE_TEXTURE:
+        if (timer == 0) {
+            if (loadManager.release()) {
+                timer = 5;
+                routine_2 = RELEASE_FILE;
+            }
+        } else {
+            timer--;
+        }
+        break;
+    case RELEASE_FILE:
+        if (timer) {
+            timer--;
+        } else {
+            Adx.stopAllStream();
+            msgManager.release();
+            loadId.unload();
+            routine_2 = RELEASE_END;
+        }
+        break;
+    case RELEASE_END:
+        commonRelease();
+        for (u32 i = 0; i < POLY_MAX; i++) {
+            if (poly[i]) {
+                grIdDrawManager->ReturnIdObject(poly[i]);
+                poly[i] = NULL;
+            }
+        }
+        if (fadePoly) {
+            grIdDrawManager->ReturnIdObject(fadePoly);
+            fadePoly = NULL;
+        }
+        isEnd = 1;
+        break;
+    }
+}
 
 void cGallery::toRelease()
 {
@@ -491,7 +561,7 @@ void cGallery::move()
     case R1_EXIT:
         routine_0 = R0_RELEASE;
         Game.set_routine_1_next(cGame::R1_TITLE);
-        Game.setTitleR1(10);
+        Game.setTitleR1(cTitle::MOVE_MENU_INIT);
         break;
     }
 }
@@ -648,7 +718,471 @@ void cGallery::Gallery_Default()
         poly[i]->update();
 }
 
-INCLUDE_ASM(Gallery_Profile__8cGallery);
+void cGallery::Gallery_Profile()
+{
+    grIdStrManager->InitFrame();
+    switch (routine_2) {
+    case PROFILE_INIT:
+        cursor = 0;
+        isBackFromIllust = 0;
+        routine_2 = PROFILE_LOAD;
+    case PROFILE_LOAD:
+        cVram_work.initIDMap();
+        texManager.clear();
+        if (loadId.load(FILE_PROFILE_ID)) {
+            loadId.setNoLoadTexture(TEX_FACE_FIRST);
+            loadId.setNoLoadTexture(TEX_FACE_LAST);
+            texManager.init(loadId.getTexHeader()->num);
+            loadId.settingTexManager(&texManager, true);
+            for (u32 i = 0; i < PROFILE_POLY_MAX; i++) {
+                poly[i]->setParent(NULL);
+                poly[i]->SetTexManager(&texManager);
+                poly[i]->setPoly(&loadId.getPolyDataID(i)->poly);
+                poly[i]->DrawOff();
+            }
+        }
+        msgManager.init(0);
+        isMsgLoaded = 1;
+        Msg_Init_Chara();
+        isExtra = 0;
+        for (u32 i = 0; i < PROFILE_POLY_NORMAL; i++) {
+            if (i != LIST_POLY_UP && i != LIST_POLY_DOWN && i != PROFILE_POLY_ILLUST_0 && i != PROFILE_POLY_ILLUST_1
+                && i != PROFILE_POLY_VOICE_LEFT && i != PROFILE_POLY_VOICE_RIGHT)
+                poly[i]->DrawOn();
+        }
+        arrowTimer = -1;
+        barStep = 280.0f / (CHARA_MAX - 1);
+        change_Draw_Profile();
+        loadStep = 0;
+        timer = 20;
+        set_BlackIn();
+        routine_2 = PROFILE_LOAD_WAIT;
+    case PROFILE_LOAD_WAIT:
+        if (timer) {
+            load_RealTimeTexture_2();
+            timer--;
+        } else {
+            Draw_RealTimeTexture(cursor);
+            routine_2 = PROFILE_START;
+        }
+        break;
+    case PROFILE_START:
+        if (isBackFromIllust != 1)
+            partNo = 0;
+        voiceNo = 0;
+        voiceKind = 0;
+        voiceCharaNo = 0;
+        voiceFileNo = 0;
+        set_Prof_Voice();
+        alphaSpeed = 1.0f;
+        poly[PROFILE_POLY_CURSOR]->DrawOn();
+        if (isBackFromIllust == 1) {
+            if (cursor == CHARA_EXTRA) {
+                if (partNo >= ILLUST_MAX)
+                    partNo = 0;
+                poly[partNo + PROFILE_POLY_EXTRA_FRAME]->DrawOn();
+                alphaSpeed = 1.0f;
+            } else {
+                if (partNo >= PART_ILLUST_MAX)
+                    partNo = 0;
+                if (chara_Illust_tbl[get_CharaId(cursor)].num == 1)
+                    poly[PROFILE_POLY_ONE_FRAME]->DrawOn();
+                else
+                    poly[partNo + PROFILE_POLY_ILLUST_0]->DrawOn();
+                alphaSpeed = 1.0f;
+            }
+            poly[PROFILE_POLY_CURSOR]->DrawOff();
+        }
+        routine_2 = PROFILE_FADE_IN;
+    case PROFILE_FADE_IN:
+        load_RealTimeTexture_2();
+        Draw_Infomation();
+        if (move_BlackIn()) {
+            routine_2 = PROFILE_MAIN;
+            repeatNum = 0;
+            cursorTimer = 0;
+            if (isBackFromIllust == 1) {
+                if (cursor == CHARA_EXTRA)
+                    routine_2 = PROFILE_EXTRA;
+                else
+                    routine_2 = PROFILE_CHARA;
+                isBackFromIllust = 0;
+            }
+        }
+        break;
+    case PROFILE_MAIN: {
+        load_RealTimeTexture_2();
+        Draw_Infomation();
+        if (arrowTimer >= 0) {
+            if (arrowTimer == 0) {
+                if (poly[LIST_POLY_UP]->IsDraw())
+                    poly[LIST_POLY_UP]->DrawOff();
+                if (poly[LIST_POLY_DOWN]->IsDraw())
+                    poly[LIST_POLY_DOWN]->DrawOff();
+                if (poly[PROFILE_POLY_VOICE_LEFT]->IsDraw())
+                    poly[PROFILE_POLY_VOICE_LEFT]->DrawOff();
+                if (poly[PROFILE_POLY_VOICE_RIGHT]->IsDraw())
+                    poly[PROFILE_POLY_VOICE_RIGHT]->DrawOff();
+            }
+            arrowTimer--;
+        }
+        int isMoved = 0;
+        if (check_Joy(JOY_UP)) {
+            if (check_CursolStop(0)) {
+                cursor--;
+                if (cursor < 0)
+                    cursor = CHARA_MAX - 1;
+                Ya_On(LIST_POLY_UP);
+                isMoved = 1;
+            }
+        } else if (check_Joy(JOY_DOWN)) {
+            if (check_CursolStop(CHARA_MAX - 1)) {
+                cursor++;
+                if (cursor >= CHARA_MAX)
+                    cursor = 0;
+                Ya_On(LIST_POLY_DOWN);
+                isMoved = 1;
+            }
+        }
+        if (isMoved) {
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+            change_Draw_Profile();
+        } else if (check_Joy(JOY_OK)) {
+            if (check_LockProfile(get_CharaId(cursor))) {
+                if (cursor == CHARA_EXTRA) {
+                    routine_2 = PROFILE_EXTRA;
+                    poly[PROFILE_POLY_EXTRA_FRAME]->DrawOn();
+                    alphaSpeed = 1.0f;
+                } else {
+                    routine_2 = PROFILE_CHARA;
+                    if (chara_Illust_tbl[get_CharaId(cursor)].num == 1)
+                        poly[PROFILE_POLY_ONE_FRAME]->DrawOn();
+                    else
+                        poly[PROFILE_POLY_ILLUST_0]->DrawOn();
+                    alphaSpeed = 1.0f;
+                }
+                poly[PROFILE_POLY_CURSOR]->DrawOff();
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+            } else {
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
+            }
+            set_JoyTime();
+        } else if (check_Joy(JOY_CANCEL)) {
+            set_BlackOut();
+            routine_2 = PROFILE_EXIT;
+            poly[PROFILE_POLY_CURSOR]->DrawOff();
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            set_JoyTime();
+        }
+        move_alpha(poly[PROFILE_POLY_CURSOR], alphaSpeed);
+        break;
+    }
+    case PROFILE_CHARA: {
+        if (arrowTimer >= 0) {
+            if (arrowTimer == 0) {
+                if (poly[LIST_POLY_UP]->IsDraw())
+                    poly[LIST_POLY_UP]->DrawOff();
+                if (poly[LIST_POLY_DOWN]->IsDraw())
+                    poly[LIST_POLY_DOWN]->DrawOff();
+                if (poly[PROFILE_POLY_VOICE_LEFT]->IsDraw())
+                    poly[PROFILE_POLY_VOICE_LEFT]->DrawOff();
+                if (poly[PROFILE_POLY_VOICE_RIGHT]->IsDraw())
+                    poly[PROFILE_POLY_VOICE_RIGHT]->DrawOff();
+            }
+            arrowTimer--;
+        }
+        load_RealTimeTexture_2();
+        Draw_Infomation();
+        if (move_PolyAlpha(PROFILE_POLY_VOICE_FRAME))
+            break;
+        int isMoved = 0;
+        int isVoiceMoved = 0;
+        if (check_Joy(JOY_UP) || check_Joy(JOY_DOWN)) {
+            if (partNo < PART_ILLUST_MAX)
+                partNo += 2;
+            else
+                partNo -= 2;
+            isMoved = 1;
+        }
+        if (partNo < PART_ILLUST_MAX) {
+            if (chara_Illust_tbl[get_CharaId(cursor)].num != 1) {
+                if (check_Joy(JOY_LEFT) || check_Joy(JOY_RIGHT)) {
+                    if (partNo & 1)
+                        partNo--;
+                    else
+                        partNo++;
+                    isMoved = 1;
+                }
+            }
+        } else {
+            if (check_Joy(JOY_LEFT)) {
+                voiceNo--;
+                if (voiceNo < 0)
+                    voiceNo = chara_VoiceNum_tbl[get_CharaId(cursor)] - 1;
+                Ya_On(PROFILE_POLY_VOICE_LEFT);
+                isVoiceMoved = 1;
+            } else if (check_Joy(JOY_RIGHT)) {
+                voiceNo++;
+                if (voiceNo >= chara_VoiceNum_tbl[get_CharaId(cursor)])
+                    voiceNo = 0;
+                Ya_On(PROFILE_POLY_VOICE_RIGHT);
+                isVoiceMoved = 1;
+            }
+        }
+        if (isMoved) {
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+            set_Prof_Waku();
+        }
+        if (isVoiceMoved) {
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+            set_Prof_Voice();
+        }
+        if (!isMoved && !isVoiceMoved) {
+            if (check_Joy(JOY_OK)) {
+                if (partNo < PART_ILLUST_MAX) {
+                    if (partNo < chara_Illust_tbl[get_CharaId(cursor)].num) {
+                        set_BlackOut();
+                        routine_2 = PROFILE_TO_ILLUST;
+                        SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+                    } else {
+                        SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
+                    }
+                } else {
+                    if (ck_PlayingVoice())
+                        stop_Voice();
+                    int no = get_CharaId(cursor);
+                    voiceKind = chara_Voice_No[no][voiceNo].kind;
+                    voiceCharaNo = get_VoiceId(no);
+                    voiceFileNo = chara_Voice_No[no][voiceNo].no;
+                    if (voiceKind == 0)
+                        Voice.playVoice(voiceCharaNo, voiceFileNo, 0, 100);
+                    else
+                        Voice.playVoiceID(voiceCharaNo, voiceFileNo, 0, 100);
+                    set_PolyAlpha();
+                }
+                set_JoyTime();
+            } else if (check_Joy(JOY_CANCEL)) {
+                if (ck_PlayingVoice())
+                    fadeout_Voice();
+                poly[PROFILE_POLY_ONE_FRAME]->DrawOff();
+                poly[PROFILE_POLY_ILLUST_0]->DrawOff();
+                poly[PROFILE_POLY_ILLUST_1]->DrawOff();
+                poly[PROFILE_POLY_VOICE_FRAME]->DrawOff();
+                voiceNo = 0;
+                routine_2 = PROFILE_START;
+                set_Prof_Voice();
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+                set_JoyTime();
+            }
+        }
+        int frame;
+        switch (partNo) {
+        case 0:
+            if (chara_Illust_tbl[get_CharaId(cursor)].num == 1)
+                frame = PROFILE_POLY_ONE_FRAME;
+            else
+                frame = PROFILE_POLY_ILLUST_0;
+            break;
+        case 1:
+            frame = PROFILE_POLY_ILLUST_1;
+            break;
+        case 2:
+        case 3:
+            frame = PROFILE_POLY_VOICE_FRAME;
+            break;
+        }
+        move_alpha(poly[frame], alphaSpeed);
+        break;
+    }
+    case PROFILE_EXTRA: {
+        load_RealTimeTexture_2();
+        Draw_RealTimeTexture(cursor);
+        int isMoved = 0;
+        if (check_Joy(JOY_UP) || check_Joy(JOY_DOWN)) {
+            if (partNo < 2)
+                partNo += 2;
+            else
+                partNo -= 2;
+            isMoved = 1;
+        }
+        if (check_Joy(JOY_LEFT) || check_Joy(JOY_RIGHT)) {
+            if (partNo & 1)
+                partNo--;
+            else
+                partNo++;
+            isMoved = 1;
+        }
+        if (isMoved) {
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+            set_Prof_Waku_2();
+        } else if (check_Joy(JOY_OK)) {
+            set_BlackOut();
+            routine_2 = PROFILE_TO_ILLUST;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+            set_JoyTime();
+        } else if (check_Joy(JOY_CANCEL)) {
+            poly[PROFILE_POLY_EXTRA_FRAME + 0]->DrawOff();
+            poly[PROFILE_POLY_EXTRA_FRAME + 1]->DrawOff();
+            poly[PROFILE_POLY_EXTRA_FRAME + 2]->DrawOff();
+            poly[PROFILE_POLY_EXTRA_FRAME + 3]->DrawOff();
+            routine_2 = PROFILE_START;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            set_JoyTime();
+        }
+        move_alpha(poly[partNo + PROFILE_POLY_EXTRA_FRAME], alphaSpeed);
+        break;
+    }
+    case PROFILE_TO_ILLUST:
+        Draw_Infomation();
+        if (move_BlackOut()) {
+            for (u32 i = 0; i < PROFILE_POLY_MAX; i++)
+                poly[i]->DrawOff();
+            routine_2 = PROFILE_UNLOAD;
+            count = 2;
+        }
+        break;
+    case PROFILE_UNLOAD:
+        if (count) {
+            count--;
+        } else if (loadManager.release()) {
+            msgManager.release();
+            loadId.unload();
+            isMsgLoaded = 0;
+            Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
+            routine_2 = PROFILE_ILLUST_INIT;
+        }
+        break;
+    case PROFILE_ILLUST_INIT: {
+        {
+            cLoadID illustId;
+            cVram_work.initIDMap();
+            texManager.clear();
+            if (illustId.load(FILE_ILLUST_ID)) {
+                illustId.setNoLoadTexture(TEX_ILLUST_0);
+                illustId.setNoLoadTexture(TEX_ILLUST_1);
+                illustId.setNoLoadTexture(TEX_ILLUST_2);
+                illustId.setNoLoadTexture(TEX_ILLUST_3);
+                texManager.init(illustId.getTexHeader()->num);
+                illustId.settingTexManager(&texManager, true);
+                illustId.loadReplaceTexture(TEX_ILLUST_0, chara_Illust_tbl[get_CharaId(cursor)].illust[0].tex, &texManager);
+                illustId.loadReplaceTexture(TEX_ILLUST_1, chara_Illust_tbl[get_CharaId(cursor)].illust[1].tex, &texManager);
+                illustId.loadReplaceTexture(TEX_ILLUST_2, chara_Illust_tbl[get_CharaId(cursor)].illust[2].tex, &texManager);
+                illustId.loadReplaceTexture(TEX_ILLUST_3, chara_Illust_tbl[get_CharaId(cursor)].illust[3].tex, &texManager);
+                for (u32 i = 0; i < ILLUST_POLY_MAX; i++) {
+                    poly[i]->setParent(NULL);
+                    poly[i]->SetTexManager(&texManager);
+                    poly[i]->setPoly(&illustId.getPolyDataID(i)->poly);
+                    poly[i]->DrawOff();
+                }
+            }
+            illustId.unload();
+        }
+        set_Illust();
+        poly[0]->DrawOn();
+        poly[1]->DrawOn();
+        poly[ILLUST_POLY_NUM_BACK]->DrawOn();
+        poly[ILLUST_POLY_NUM]->DrawOn();
+        poly[ILLUST_POLY_NO]->DrawOn();
+        if (illustNum >= 2) {
+            poly[2]->DrawOn();
+            poly[3]->DrawOn();
+        }
+        if (cursor == CHARA_EXTRA) {
+            poly[illust[2].right]->SetVramInfo(4);
+            poly[illust[3].right]->SetVramInfo(5);
+        }
+        VEC uv;
+        uv[0] = (illustNum - 1) * 0.078125f + 0.6875f;
+        uv[1] = 0.0f;
+        uv[2] = uv[0] + 0.078125f;
+        uv[3] = 0.25f;
+        poly[ILLUST_POLY_NUM]->SetUV(uv);
+        Draw_Illust(partNo);
+        routine_2 = PROFILE_ILLUST_FADE_IN;
+    }
+    case PROFILE_ILLUST_FADE_IN:
+        if (move_BlackIn())
+            routine_2 = PROFILE_ILLUST;
+        break;
+    case PROFILE_ILLUST: {
+        if (arrowTimer >= 0) {
+            if (arrowTimer == 0) {
+                if (poly[ILLUST_POLY_LEFT]->IsDraw())
+                    poly[ILLUST_POLY_LEFT]->DrawOff();
+                if (poly[ILLUST_POLY_RIGHT]->IsDraw())
+                    poly[ILLUST_POLY_RIGHT]->DrawOff();
+            }
+            arrowTimer--;
+        }
+        int isMoved = 0;
+        if (illustNum >= 2) {
+            if (isIllustMove == 0) {
+                if (check_Joy(JOY_LEFT)) {
+                    partNoOld = partNo;
+                    partNo--;
+                    if (partNo < 0)
+                        partNo = illustNum - 1;
+                    Ya_On(ILLUST_POLY_LEFT);
+                    isMoved = 1;
+                    set_moveIllust(partNo, 1);
+                } else if (check_Joy(JOY_RIGHT)) {
+                    partNoOld = partNo;
+                    partNo++;
+                    if (partNo >= illustNum)
+                        partNo = 0;
+                    Ya_On(ILLUST_POLY_RIGHT);
+                    isMoved = 1;
+                    set_moveIllust(partNo, 0);
+                }
+            }
+            if (isMoved)
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+        }
+        move_Illust();
+        if (!isMoved && check_Joy(JOY_CANCEL)) {
+            set_BlackOut();
+            poly[PROFILE_POLY_EXTRA_FRAME + 0]->DrawOff();
+            poly[PROFILE_POLY_EXTRA_FRAME + 1]->DrawOff();
+            poly[PROFILE_POLY_EXTRA_FRAME + 2]->DrawOff();
+            poly[PROFILE_POLY_EXTRA_FRAME + 3]->DrawOff();
+            routine_2 = PROFILE_ILLUST_END;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            set_JoyTime();
+        }
+        break;
+    }
+    case PROFILE_ILLUST_END:
+        if (move_BlackOut()) {
+            for (u32 i = 0; i < ILLUST_POLY_MAX; i++)
+                poly[i]->DrawOff();
+            isBackFromIllust = 1;
+            routine_2 = PROFILE_LOAD;
+        }
+        break;
+    case PROFILE_EXIT:
+        Draw_Infomation();
+        if (move_BlackOut()) {
+            for (u32 i = 0; i < PROFILE_POLY_MAX; i++)
+                poly[i]->DrawOff();
+            routine_2 = PROFILE_RELEASE;
+            count = 2;
+        }
+        break;
+    case PROFILE_RELEASE:
+        if (count) {
+            count--;
+        } else if (loadManager.release()) {
+            msgManager.release();
+            isMsgLoaded = 0;
+            Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
+            loadId.unload();
+            change_routine_1(R1_DEFAULT);
+        }
+        break;
+    }
+    for (u32 i = 0; i < PROFILE_POLY_MAX; i++)
+        poly[i]->update();
+}
 
 void cGallery::Draw_Infomation()
 {
@@ -686,7 +1220,33 @@ void cGallery::Draw_RealTimeTexture(u32 row)
     }
 }
 
-INCLUDE_ASM(load_RealTimeTexture_2__8cGallery);
+void cGallery::load_RealTimeTexture_2()
+{
+    switch (loadStep) {
+    case 0:
+        Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
+        get_Realtime_TexNumber(loadOrder);
+        faceNum = 0;
+        loadManager.init();
+        loadStep++;
+    case 1:
+        loadNo = loadOrder[faceNum];
+        loadManager.registTexture(RealTime_Tex_tbl[loadNo], loadNo + TEXTURE_FACE, 5);
+        loadStep++;
+    case 2:
+        loadManager.loading();
+        if (loadManager.isLoadEnd(loadNo + TEXTURE_FACE) == 1) {
+            faceNum++;
+            if (faceNum < CHARA_MAX) {
+                loadStep = 1;
+            } else {
+                loadStep++;
+                Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
+            }
+        }
+        break;
+    }
+}
 
 /* The faces near the cursor come first. */
 void cGallery::get_Realtime_TexNumber(s8 *order)
@@ -1308,7 +1868,24 @@ void cGallery::Gallery_Stage()
 }
 
 /* Loads the picture of a stage; returns 1 when it is there and stagePoly shows it. */
-INCLUDE_ASM(load_RealTimeTexture__8cGalleryUiUiUii);
+int cGallery::load_RealTimeTexture(u32 fileNo, u32 polyId, u32 no, int priority)
+{
+    switch (loadStep) {
+    case 0:
+        loadManager.init();
+        loadManager.registTexture(fileNo, no, priority);
+        loadStep++;
+    case 1:
+        loadManager.loading();
+        if (loadManager.isLoadEnd(no) == 1) {
+            stagePoly = loadId.getPolyDataID(polyId)->poly;
+            loadStep = 0;
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
 
 void cGallery::Ya_On(u32 no)
 {
@@ -1316,7 +1893,23 @@ void cGallery::Ya_On(u32 no)
     arrowTimer = 9;
 }
 
-INCLUDE_ASM(set_Prof_Voice__8cGallery);
+void cGallery::set_Prof_Voice()
+{
+    VEC uv10;
+    VEC uv1;
+    s8 ten = (voiceNo + 1) / 10;
+    s8 one = (voiceNo + 1) % 10;
+    uv10[0] = (ten / 8) * 0.0625f + 0.8671875f;
+    uv10[1] = (ten % 8) * 0.125f + 0.0f;
+    uv10[2] = uv10[0] + 0.0625f;
+    uv10[3] = uv10[1] + 0.125f;
+    uv1[0] = (one / 8) * 0.0625f + 0.8671875f;
+    uv1[1] = (one % 8) * 0.125f + 0.0f;
+    uv1[2] = uv1[0] + 0.0625f;
+    uv1[3] = uv1[1] + 0.125f;
+    poly[PROFILE_POLY_VOICE_NO_10]->SetUV(uv10);
+    poly[PROFILE_POLY_VOICE_NO_1]->SetUV(uv1);
+}
 
 void cGallery::set_Prof_Waku_2()
 {
@@ -1928,7 +2521,57 @@ int cGallery::move_PolyAlpha2(u32 no)
 }
 
 /* Returns 1 when the profile may be seen. */
-INCLUDE_ASM(check_LockProfile__8cGallerySc);
+int cGallery::check_LockProfile(s8 no)
+{
+    int stage;
+
+    switch (no) {
+    case 21:
+        return CheckClearEveryone();
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 10:
+    case 12:
+    case 14:
+        return CheckClearPL(get_VoiceId(no));
+    case 11:
+        stage = 5;
+        break;
+    case 13:
+    case 15:
+        stage = 13;
+        break;
+    case 16:
+        stage = 2;
+        break;
+    case 17:
+        stage = 4;
+        break;
+    case 18:
+        stage = 6;
+        break;
+    case 19:
+        stage = 7;
+        break;
+    case 20:
+        stage = 12;
+        break;
+    case 9:
+        if (Gallery_CheckClearStage(15))
+            return 1;
+        return Gallery_CheckClearStage(10) != 0;
+    default:
+        return 0;
+    }
+    return Gallery_CheckClearStage(stage);
+}
 
 /* While a button is held, the cursor waits at the last row of a list. Returns 1 when it may move. */
 int cGallery::check_CursolStop(s8 last)
