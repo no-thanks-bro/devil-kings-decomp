@@ -207,27 +207,27 @@ struct JOY_WORK
 /* What the screen shows of the memory of the GS, as its registers want it. */
 struct capGsDispEnv
 {
-    u64 pmode;    /* 0x00 */
-    u64 smode2;   /* 0x08 */
-    u64 dispfb2;  /* 0x10 */
-    u64 display2; /* 0x18 */
-    u64 bgcolor;  /* 0x20 */
-    u64 dispfb1;  /* 0x28: a second circuit, see MainSetRect() */
-    u64 display1; /* 0x30 */
+    sceGsDispEnv env; /* 0x00: the circuit that shows the picture */
+    u64 dispfb1;      /* 0x28: a second circuit, see MainSetRect() */
+    u64 display1;     /* 0x30 */
 };
 
 /* The registers of the GS for the two pictures (Sony's sceGsDBuffDc, changed by Capcom). */
 struct capGsDBuffDc
 {
     capGsDispEnv disp[2]; /* 0x000 */
-    sceGifTag giftag0;  /* 0x070: a packet for each picture; it ends before the clearing or behind it */
-    u8 field_0x080[0x120];
-    sceGsRgbaq clear0;  /* 0x1A0: the colour that the picture is cleared with */
-    u8 field_0x1a8[0x38];
-    sceGifTag giftag1;  /* 0x1E0 */
-    u8 field_0x1f0[0x120];
-    sceGsRgbaq clear1;  /* 0x310 */
-    u8 field_0x318[0x258];
+    sceGifTag giftag0;    /* 0x070: a packet for each picture; it ends before the clearing or behind it */
+    sceGsDrawEnv1 draw01; /* 0x080 */
+    sceGsDrawEnv2 draw02; /* 0x100 */
+    sceGsClear clear0;    /* 0x180: the colour that the picture is cleared with */
+    sceGifTag giftag1;    /* 0x1E0 */
+    sceGsDrawEnv1 draw11; /* 0x1F0 */
+    sceGsDrawEnv2 draw12; /* 0x270 */
+    sceGsClear clear1;    /* 0x2F0 */
+    sceGifTag giftag2;    /* 0x350: the second place, see MainSetRect(); without a depth */
+    sceGsDrawEnv1 draw21; /* 0x360 */
+    sceGsDrawEnv2 draw22; /* 0x3E0 */
+    sceGsClear clear2;    /* 0x460 */
 };
 
 struct SYSTEM_WORK
@@ -240,6 +240,11 @@ struct SYSTEM_WORK
     u32 vsyncCount;          /* 0x0B8: Main_Get_Vsync() counts it, also in a pause */
     u8 field_0x0BC[4];
     capGsDBuffDc dbuff;      /* 0x0C0 */
+    sceGsDispEnv plainDisp[4]; /* 0x580: GUESS: nothing reads them; each half of a picture alone: the first place, the second */
+    u8 field_0x620[4];
+    capGsDispEnv *dispNow;   /* 0x624: of the picture that is drawn now */
+    sceGsDrawEnv1 *draw1Now; /* 0x628 */
+    sceGsDrawEnv2 *draw2Now; /* 0x62C */
     void *work;              /* 0x630: memory of the packets, from the default heap */
     void *workNow;           /* 0x634 */
     u16 startRoomNo;         /* 0x638: GUESS: where the game begins; the developers could set it */

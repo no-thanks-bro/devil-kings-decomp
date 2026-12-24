@@ -28,11 +28,21 @@ typedef struct ThreadParam {
     int wakeupCount;
 } ThreadParam;
 
+/* Causes of interrupts. */
+enum {
+    INTC_TIM0 = 9
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 int EnableDmac(int channel);
 int DisableDmac(int channel);
+int EnableIntc(int cause);
+int DisableIntc(int cause);
+int AddIntcHandler(int cause, int (*handler)(int), int next);
+int RemoveIntcHandler(int cause, int id);
+u64 GetTimerSystemTime(void);
 int CreateSema(SemaParam* param);
 int SignalSema(int sema);
 int WaitSema(int sema);

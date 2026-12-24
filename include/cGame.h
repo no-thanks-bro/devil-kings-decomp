@@ -374,6 +374,9 @@ public:
     /* size 0x72E4 */
 };
 
+/* The first task: the game itself. */
+void GameTask();
+
 extern cGame Game;
 
 extern int PlayerArmyTbl[];    /* eArmyId of each character */

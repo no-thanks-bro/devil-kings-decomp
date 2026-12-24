@@ -7,6 +7,8 @@ class classPS2
 {
 public:
     virtual ~classPS2() {}
+    void initialize();
+    void execute();
 
     classPAD_WORK pad; /* 0x000 */
 };

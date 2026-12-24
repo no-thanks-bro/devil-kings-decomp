@@ -28,6 +28,9 @@ extern MAIN_WORK Main;
 
 struct capGsDBuffDc;
 void MainGsSwapDBuffDc(capGsDBuffDc *dbuff, int no);
+void MainGsSetDefDBuffDc(capGsDBuffDc *dbuff, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm, s16 clear, u32 rect, u32 frame);
+void Vram_info_init();
+void Main_draw_ot();
 void Main_draw_clear();
 void Main_draw_test();
 /* Shows a part of the picture from the second place, and ends that. */
@@ -40,7 +43,10 @@ void InitContainer();
 void DispBuildType();
 
 extern MEM_WORK Mem;
-extern u32 VSync_flg; /* vertical blanks since the last frame */
+extern int Disp_ctr;     /* frames until the picture is switched on */
+extern volatile int HSyncFlag;    /* the timer has seen the next line */
+extern int ProcOverFlag; /* the last frame took too long */
+extern volatile u32 VSync_flg; /* vertical blanks since the last frame */
 
 /* How long the parts of a frame take, for the developers. The timer counts up: the start minus the end, below zero. */
 extern int All_tick;

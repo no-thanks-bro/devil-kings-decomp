@@ -155,7 +155,7 @@ public:
 
     cOriginParts();
     ~cOriginParts();
-    void InitVector();
+    static void InitVector();
     void Init();
     static int GetSObjPrimMemory(cOriginParts *, PRIM_MEMORY_INFO *, int *, int, int);
     static void SetDrawListScrBlk(cOriginParts *, int);

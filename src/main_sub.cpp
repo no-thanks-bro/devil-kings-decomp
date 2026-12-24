@@ -22,9 +22,9 @@ INCLUDE_ASM(ResetSpadStack__Fv);
 void Set_bg_mode(u32 on, u8 r, u8 g, u8 b)
 {
     Sys.bgModeOld = Sys.bgMode;
-    Sys.bgROld = Sys.dbuff.clear0.R;
-    Sys.bgGOld = Sys.dbuff.clear0.G;
-    Sys.bgBOld = Sys.dbuff.clear0.B;
+    Sys.bgROld = Sys.dbuff.clear0.rgbaq.R;
+    Sys.bgGOld = Sys.dbuff.clear0.rgbaq.G;
+    Sys.bgBOld = Sys.dbuff.clear0.rgbaq.B;
     Sys.bgMode = on;
     switch (on) {
     case 0:
@@ -34,12 +34,12 @@ void Set_bg_mode(u32 on, u8 r, u8 g, u8 b)
     case 1:
         Sys.dbuff.giftag1.NLOOP = NLOOP_CLEAR;
         Sys.dbuff.giftag0.NLOOP = NLOOP_CLEAR;
-        Sys.dbuff.clear1.R = r;
-        Sys.dbuff.clear1.G = g;
-        Sys.dbuff.clear1.B = b;
-        Sys.dbuff.clear0.R = r;
-        Sys.dbuff.clear0.G = g;
-        Sys.dbuff.clear0.B = b;
+        Sys.dbuff.clear1.rgbaq.R = r;
+        Sys.dbuff.clear1.rgbaq.G = g;
+        Sys.dbuff.clear1.rgbaq.B = b;
+        Sys.dbuff.clear0.rgbaq.R = r;
+        Sys.dbuff.clear0.rgbaq.G = g;
+        Sys.dbuff.clear0.rgbaq.B = b;
         break;
     }
 }
@@ -47,12 +47,12 @@ void Set_bg_mode(u32 on, u8 r, u8 g, u8 b)
 void Reset_bg_mode()
 {
     Sys.bgMode = Sys.bgModeOld;
-    Sys.dbuff.clear1.R = Sys.bgROld;
-    Sys.dbuff.clear1.G = Sys.bgGOld;
-    Sys.dbuff.clear1.B = Sys.bgBOld;
-    Sys.dbuff.clear0.R = Sys.bgROld;
-    Sys.dbuff.clear0.G = Sys.bgGOld;
-    Sys.dbuff.clear0.B = Sys.bgBOld;
+    Sys.dbuff.clear1.rgbaq.R = Sys.bgROld;
+    Sys.dbuff.clear1.rgbaq.G = Sys.bgGOld;
+    Sys.dbuff.clear1.rgbaq.B = Sys.bgBOld;
+    Sys.dbuff.clear0.rgbaq.R = Sys.bgROld;
+    Sys.dbuff.clear0.rgbaq.G = Sys.bgGOld;
+    Sys.dbuff.clear0.rgbaq.B = Sys.bgBOld;
     switch (Sys.bgMode) {
     case 0:
         Sys.dbuff.giftag1.NLOOP = NLOOP_NO_CLEAR;

@@ -58,6 +58,7 @@ void ADXPS2_SetupVoice(int, int);
 void ADXM_SetupThrd(void* param);
 void ADXM_ShutdownThrd();
 void ADXM_ExecMain();
+int ADXM_WaitVsync();
 void ADXM_ExecVint(int);
 int ADXF_LoadPartitionFmgLongNw(int partition, const char* name, void* dir, void* info);
 int ADXF_GetPtStat(int partition);

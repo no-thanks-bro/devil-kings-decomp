@@ -13,6 +13,12 @@ class cObj;
 class cPartsManager
 {
 public:
+    enum
+    {
+        ORIGIN_MAX = 384,
+        INSTANCE_MAX = 30
+    };
+
     cPartsManager();
     ~cPartsManager();
     void RelateOriginPartsWithMdb();
@@ -42,6 +48,18 @@ public:
     void SetGlobalMatrix2DMA(u8, u8, QWORD *, PARTS_TRANS_TAGS *);
     void PrepareTrans();
     void SetOT();
+    /* Forgets who shows the parts. */
+    void InitVector()
+    {
+        for (int i = 0; i < ORIGIN_MAX; i++) {
+            for (int j = 0; j < INSTANCE_MAX; j++)
+                instance[i][j] = NULL;
+            instanceNum[i] = 0;
+            for (int j = 0; j < INSTANCE_MAX; j++)
+                instance2[i][j] = NULL;
+            instance2Num[i] = 0;
+        }
+    }
     void PrepareBGEvent();
     void RetBGEvent();
 
@@ -59,19 +77,10 @@ public:
     cObj *field_0x1a600;                /* 0x1A600 ? */
     cOriginParts *field_0x1a604;        /* 0x1A604 ? */
     cInstanceParts field_0x1a608[3101]; /* 0x1A608 */
-    cInstanceParts *field_0x206f0;      /* 0x206F0 ? */
-    u8 field_0x206f4[0x70];             /* 0x206F4 */
-    u8 field_0x20764[45960];            /* 0x20764 ?: 383 of 0x78 bytes, int first in each */
-    u8 field_0x2baec[0x4];              /* 0x2BAEC */
-    int field_0x2baf0;                  /* 0x2BAF0 ? */
-    int field_0x2baf4[381];             /* 0x2BAF4 ? */
-    int field_0x2c0e8[2];               /* 0x2C0E8 ? */
-    cInstanceParts *field_0x2c0f0;      /* 0x2C0F0 ? */
-    u8 field_0x2c0f4[0x70];             /* 0x2C0F4 */
-    u8 field_0x2c164[45960];            /* 0x2C164 ?: 383 of 0x78 bytes, int first in each */
-    u8 field_0x374ec[0x4];              /* 0x374EC */
-    int field_0x374f0;                  /* 0x374F0 ? */
-    int field_0x374f4[383];             /* 0x374F4 ? */
+    cInstanceParts *instance[ORIGIN_MAX][INSTANCE_MAX];  /* 0x206F0: who shows each part */
+    int instanceNum[ORIGIN_MAX];                         /* 0x2BAF0 */
+    cInstanceParts *instance2[ORIGIN_MAX][INSTANCE_MAX]; /* 0x2C0F0: the same for the last argument of AddInstanceParts() */
+    int instance2Num[ORIGIN_MAX];                        /* 0x374F0 */
     int field_0x37af0;                  /* 0x37AF0 */
     int field_0x37af4;                  /* 0x37AF4 */
     u8 field_0x37af8[0x4];              /* 0x37AF8 */

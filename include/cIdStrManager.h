@@ -40,6 +40,16 @@ public:
     void ReleaseTextureALL();
     void Release();
     void InitFrame();
+    /* Nothing uses a texture any more. */
+    void InitVector()
+    {
+        if (texture) {
+            for (int i = 0; i < TEXTURE_MAX; i++) {
+                texture[i].polyNum = 0;
+                texture[i].isUsed = 0;
+            }
+        }
+    }
     /* no: the place in texture. They return 0 when it is taken. */
     int RegistTexture(int fileNo, u32 no, int vramKind, int priority);
     int RegistTexture(const char *name, u32 no, int vramKind, int priority);

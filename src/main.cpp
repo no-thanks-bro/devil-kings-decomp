@@ -1,18 +1,100 @@
 #include "main.h"
+#include "cADX.h"
+#include "cDLLManager.h"
+#include "cEmCtrl.h"
+#include "cFilter.h"
 #include "cGame.h"
-#include "caplib.h"
 #include "cIdDrawManager.h"
+#include "cIdStrManager.h"
+#include "cMemory.h"
+#include "cOriginParts.h"
+#include "cPartsMangager.h"
+#include "cScrSet.h"
+#include "cScroll.h"
+#include "caplib.h"
+#include "cri_adx.h"
 #include "eekernel.h"
+#include "eeregs.h"
 #include "eprintf.h"
+#include "fade.h"
 #include "global.h"
+#include "libc.h"
+#include "libdma.h"
 #include "libgraph.h"
 #include "libgs.h"
+#include "main_sub.h"
+#include "multitask.h"
 #include "otw.h"
+#include "pad.h"
+#include "ps2.h"
 #include "stdio.h"
 #include "sub.h"
 #include "include_asm.h"
 
-INCLUDE_ASM(main);
+#define SOURCE_FILE "D:/muhon/prog/main.cpp"
+
+#define SPR ((QWORD *)SCRATCHPAD)
+
+classPS2 c_ps2;
+cMemory Memory;
+
+/* The state of everything when the program begins. */
+static void Main_init(SYSTEM_WORK *sys);
+
+int main()
+{
+    SYSTEM_WORK *sys = &Sys;
+
+    DLLManager.init();
+    Main_init(sys);
+    Main_draw_clear();
+    Main.vsyncNum = 1;
+    *GS_CSR |= 8;
+    *T0_MODE = TIMER_COUNT | TIMER_GATE_VBLANK | TIMER_CLOCK_HBLANK;
+    while (1) {
+        capGsDBuffDc *dbuff;
+
+        if (Flg_ck(Sys.sysFlag, SYS_STAGE)) {
+            dbuff = &sys->dbuff;
+            while (VSync_flg < Main.vsyncNum)
+                sys->oddField = sceGsSyncV(0) == 0;
+        } else {
+            dbuff = &sys->dbuff;
+            ADXM_WaitVsync();
+        }
+        *T0_COUNT = 0;
+        All_tick = *T0_COUNT;
+        AllDraw_tick = *T0_COUNT;
+        Debug_tick = *T0_COUNT;
+        if (Disp_ctr != 0) {
+            if (--Disp_ctr == 0) {
+                sys->dbuff.disp[1].env.pmode.EN2 = 1;
+                sys->dbuff.disp[0].env.pmode.EN2 = 1;
+            }
+        }
+        if (Flg_ck(Sys.sysFlag, SYS_RECT_OUT)) {
+            MoveImage2(VinfoSub[VRAM_COCKPIT].addr, Main.rectW >> 6, SCE_GS_PSMCT32, 0, 0, VinfoSub[VRAM_STENCIL].addr, 8,
+                       SCE_GS_PSMCT32, Main.rectX, Main.rectY, Main.rectW, Main.rectH);
+        }
+        ProcOverFlag = 0;
+        if (VSync_flg > Main.vsyncNum)
+            ProcOverFlag = 1;
+        VSync_flg = 0;
+        MainGsSwapDBuffDc(dbuff, sys->bufferNo);
+        sys->bufferNo ^= 1;
+        sys->frame++;
+        c_ps2.execute();
+        Sys.sysFlagOld[0] = Sys.sysFlag[0];
+        Sys.stopFlagOld[0] = Sys.stopFlag[0];
+        Sys.stopFlagOld[1] = Sys.stopFlag[1];
+        scheduler_main();
+        All_tick -= *T0_COUNT;
+        Main_draw_ot();
+        AllDraw_tick -= *T0_COUNT;
+        Main_draw_clear();
+        Debug_tick -= *T0_COUNT;
+    }
+}
 
 INCLUDE_ASM(Main_Get_Vsync__Fi);
 
@@ -38,8 +120,39 @@ static void Main_loading_vsync()
 }
 
 INCLUDE_ASM(func_001F8E18);
+extern "C" int func_001F8E18(int cause);
 
-INCLUDE_ASM(func_001F8E38);
+static void Main_init(SYSTEM_WORK *sys)
+{
+    memset(sys, 0, sizeof(SYSTEM_WORK));
+    Set_bg_mode(1, 0, 0, 0);
+    c_ps2.initialize();
+    Sys.work = Memory.allocHeap(0x207000, cMemory::HEAP_FIXED, 0, 0x80, SOURCE_FILE, 896);
+    Mem.packet = Memory.allocHeap(0x40000, cMemory::HEAP_FIXED, 0, 0x80, SOURCE_FILE, 897);
+    Mem.field_0x00 = Memory.allocHeap(0x10000, cMemory::HEAP_FIXED, 0, 0x80, SOURCE_FILE, 898);
+    InitContainer();
+    MainGsSetDefDBuffDc(&sys->dbuff, SCE_GS_PSMCT32, 512, 224, 2, SCE_GS_PSMZ16S, 1, 1, 0);
+    *(u64 *)&sys->dbuff.clear0.rgbaq = SCE_GS_SET_RGBAQ(0x20, 0x20, 0x20, 0, 0x3F800000);
+    *(u64 *)&sys->dbuff.clear1.rgbaq = SCE_GS_SET_RGBAQ(0x20, 0x20, 0x20, 0, 0x3F800000);
+    sys->plainDisp[0].dispfb.FBP = VinfoSub[VRAM_FRAME0].addr >> 5;
+    sys->plainDisp[1].dispfb.FBP = (VinfoSub[VRAM_FRAME0].addr >> 5) + 0x40;
+    sys->plainDisp[2].dispfb.FBP = VinfoSub[VRAM_STENCIL].addr >> 5;
+    sys->plainDisp[3].dispfb.FBP = (VinfoSub[VRAM_STENCIL].addr >> 5) + 0x40;
+    sys->plainDisp[3].smode2.FFMD = 1;
+    sys->plainDisp[2].smode2.FFMD = 1;
+    sys->plainDisp[1].smode2.FFMD = 1;
+    sys->plainDisp[0].smode2.FFMD = 1;
+    MainResetRect();
+    scheduler_init();
+    Adx.initStream();
+    Vram_info_init();
+    Vram_clr();
+    Moji_init();
+    Fade.init();
+    Seed_set(0.298f);
+    PadCheck.setAnalog2Digital(1);
+    Task_execute(0, (void *)GameTask);
+}
 
 void Main_draw_clear()
 {
@@ -57,24 +170,289 @@ void Main_draw_test()
 {
 }
 
-INCLUDE_ASM(Main_draw_ot__Fv);
+/* The picture that is drawn now, as a texture. */
+inline VRAM_INFO *getFrameInfo(u32 no)
+{
+    if (no)
+        return &Vinfo[1];
+    return &Vinfo[0];
+}
 
-INCLUDE_ASM(MainGsSwapDBuffDc__FP12capGsDBuffDci);
+void Main_draw_ot()
+{
+    SYSTEM_WORK *sys = &Sys;
 
-INCLUDE_ASM(MainGsSetDefDBuffDc__FP12capGsDBuffDcssssssUiUi);
+    sceDmaSync((sceDmaChan *)D1_CHCR, 0, 0);
+    sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
+    sceDmaSync((sceDmaChan *)D1_CHCR, 0, 0);
+    sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
+    register QWORD *gif = SPR + 2;
+    gif->d[0] = 0;
+    gif->d[1] = SCE_GS_TEX1_2;
+    gif = SPR + 3;
+    gif->d[0] = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0);
+    gif->d[1] = SCE_GS_ALPHA_2;
+    gif = SPR + 4;
+    gif->d[0] = 5;
+    gif->d[1] = SCE_GS_CLAMP_2;
+    gif = SPR + 5;
+    gif->d[0] = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, 10, 0);
+    gif->d[1] = SCE_GS_ZBUF_2;
+    gif = SPR;
+    gif->d[0] = DMATAG_END | 5;
+    gif->d[1] = 0;
+    gif = SPR + 1;
+    gif->d[0] = SCE_GIF_SET_TAG(4, 1, 0, 0, 0, 1);
+    gif->d[1] = SCE_GIF_REG_AD;
+    sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
+    sceDmaSend((sceDmaChan *)D2_CHCR, (void *)(SCRATCHPAD | SCRATCHPAD_DMA));
+    DrawOt(&sys->ot[0xFF]);
+    Moji_env_set();
+    DrawOt(&sys->mojiOt[1]);
+    Fade.trans();
+    if (Flg_ck(sys->sysFlag, SYS_RECT_OUT)) {
+        QWORD tag;
 
-INCLUDE_ASM(MainSetRect__FUiUiUiUi);
+        gif = (QWORD *)((u32)&tag | UNCACHED);
+        gif->w[0] = (*(u64 *)&sys->dbuff.giftag2 & 0x7FFF) + 1;
+        gif->w[1] = (u32)&sys->dbuff.giftag2;
+        gif->w[2] = 0;
+        gif->w[3] = 0;
+        sceDmaSend((sceDmaChan *)D2_CHCR, &tag);
+        VRAM_INFO *info = getFrameInfo(sys->bufferNo);
+        MoveImage(VinfoSub[VRAM_STENCIL].addr, info->tex0Field.TBP0, info->tex0Field.TBW, info->tex0Field.PSM, Main.rectX,
+                  Main.rectY, Main.rectW, Main.rectH);
+        LoadImageT32s(12);
+        DrawOt(&sys->otFront[0x1F]);
+        sceDmaSync((sceDmaChan *)D1_CHCR, 0, 0);
+        sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
+    }
+}
+
+/* Shows a picture. */
+inline void putDispEnv(capGsDBuffDc *dbuff, int no)
+{
+    *GS_PMODE = *(u64 *)&dbuff->disp[no].env.pmode;
+    *GS_SMODE2 = *(u64 *)&dbuff->disp[no].env.smode2;
+    *GS_DISPFB2 = *(u64 *)&dbuff->disp[no].env.dispfb;
+    *GS_DISPLAY2 = *(u64 *)&dbuff->disp[no].env.display;
+    *GS_BGCOLOR = *(u64 *)&dbuff->disp[no].env.bgcolor;
+    if (dbuff->disp[no].env.pmode.EN1) {
+        *GS_DISPFB1 = dbuff->disp[no].dispfb1;
+        *GS_DISPLAY1 = dbuff->disp[no].display1;
+    }
+}
+
+void MainGsSwapDBuffDc(capGsDBuffDc *dbuff, int no)
+{
+    SYSTEM_WORK *sys = &Sys;
+    u32 uncached = UNCACHED;
+
+    if (dbuff->disp[0].env.smode2.FFMD) {
+        int half = sys->oddField;
+
+        if (no) {
+            sceGsSetHalfOffset((sceGsDrawEnv1 *)((u32)&dbuff->draw11 | uncached), 0x800, 0x800, half);
+            sceGsSetHalfOffset2((sceGsDrawEnv2 *)((u32)&dbuff->draw12 | uncached), 0x800, 0x800, half);
+        } else {
+            sceGsSetHalfOffset((sceGsDrawEnv1 *)((u32)&dbuff->draw01 | uncached), 0x800, 0x800, half);
+            sceGsSetHalfOffset2((sceGsDrawEnv2 *)((u32)&dbuff->draw02 | uncached), 0x800, 0x800, half);
+        }
+        sceGsSetHalfOffset((sceGsDrawEnv1 *)(uncached | (u32)&dbuff->draw21), 0x800, 0x800, half);
+        sceGsSetHalfOffset2((sceGsDrawEnv2 *)(uncached | (u32)&dbuff->draw22), 0x800, 0x800, half);
+    }
+    QWORD *tag = SPR;
+    sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
+    if (no) {
+        putDispEnv(dbuff, 1);
+        tag->w[0] = (*(u64 *)&dbuff->giftag1 & 0x7FFF) + 1;
+        tag->w[1] = (u32)&dbuff->giftag1;
+    } else {
+        putDispEnv(dbuff, 0);
+        tag->w[0] = (*(u64 *)&dbuff->giftag0 & 0x7FFF) + 1;
+        tag->w[1] = (u32)&dbuff->giftag0;
+    }
+    tag->w[2] = 0;
+    tag->w[3] = 0;
+    if (!Flg_ck(Sys.sysFlag, SYS_LOADING)) {
+        HSyncFlag = 0;
+        u32 count = *T0_COUNT;
+        *T0_COUNT = 0;
+        *T0_COMP = 1;
+        ((tT_MODE *)T0_MODE)->CLKS = TIMER_CLOCK_HBLANK;
+        ((tT_MODE *)T0_MODE)->ZRET = 1;
+        ((tT_MODE *)T0_MODE)->CMPE = 1;
+        ((tT_MODE *)T0_MODE)->CUE = 0;
+        int id = AddIntcHandler(INTC_TIM0, func_001F8E18, 0);
+        EnableIntc(INTC_TIM0);
+        u64 start = GetTimerSystemTime();
+        ((tT_MODE *)T0_MODE)->CUE = 1;
+        while (HSyncFlag == 0) {
+            if (GetTimerSystemTime() - start >= 28141) { /* the line took too long: once more */
+                start = GetTimerSystemTime();
+                *T0_COUNT = 0;
+            }
+        }
+        DisableIntc(INTC_TIM0);
+        RemoveIntcHandler(INTC_TIM0, id);
+        *T0_MODE = TIMER_COUNT | TIMER_GATE_VBLANK | TIMER_CLOCK_HBLANK;
+        *T0_COUNT = count;
+    }
+    sceDmaSend((sceDmaChan *)D2_CHCR, (void *)(SCRATCHPAD | SCRATCHPAD_DMA));
+    if (no) {
+        sys->dispNow = &dbuff->disp[1];
+        sys->draw1Now = &dbuff->draw11;
+        sys->draw2Now = &dbuff->draw12;
+    } else {
+        sys->dispNow = &dbuff->disp[0];
+        sys->draw1Now = &dbuff->draw01;
+        sys->draw2Now = &dbuff->draw02;
+    }
+}
+
+/* rect: the second circuit is on; frame: whole pictures in place of halves. */
+void MainGsSetDefDBuffDc(capGsDBuffDc *dbuff, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm, s16 clear, u32 rect, u32 frame)
+{
+    sceGsDBuffDc org;
+
+    sceGsSetDefDBuffDc(&org, psm, w, h, ztest, zpsm, clear);
+    org.disp[1].dispfb.FBP = 0x40;
+    org.draw01.frame1.FBP = 0x40;
+    org.draw02.frame2.FBP = 0x40;
+    org.draw01.zbuf1.ZBP = VinfoSub[VRAM_ZBUFF].addr >> 5;
+    org.draw02.zbuf2.ZBP = VinfoSub[VRAM_ZBUFF].addr >> 5;
+    org.draw11.zbuf1.ZBP = VinfoSub[VRAM_ZBUFF].addr >> 5;
+    org.draw12.zbuf2.ZBP = VinfoSub[VRAM_ZBUFF].addr >> 5;
+    memcpy(dbuff, &org, sizeof(sceGsDispEnv));
+    dbuff->disp[1].env = org.disp[1];
+    if (rect) {
+        dbuff->disp[0].env.pmode.EN1 = 1;
+        dbuff->disp[1].env.pmode.EN1 = 1;
+        dbuff->disp[0].env.pmode.MMOD = 1;
+        dbuff->disp[1].env.pmode.MMOD = 1;
+        dbuff->disp[1].env.pmode.ALP = 0xFF;
+        int alp = 0xFF; /* FAKE: the game has this value in two registers */
+        dbuff->disp[0].env.pmode.ALP = alp;
+    }
+    dbuff->disp[0].dispfb1 = dbuff->disp[1].dispfb1 = SCE_GS_SET_DISPFB(VinfoSub[VRAM_COCKPIT].addr >> 5, 8, SCE_GS_PSMCT32, 0, 0);
+    dbuff->disp[0].display1 = dbuff->disp[1].display1 = SCE_GS_SET_DISPLAY(636, 50, 4, 0, 2559, 63);
+    if (frame) {
+        dbuff->disp[1].env.smode2.FFMD = 0;
+        dbuff->disp[0].env.smode2.FFMD = 0;
+        dbuff->disp[1].env.display.DH = 447;
+        dbuff->disp[0].env.display.DH = 447;
+    }
+    dbuff->giftag0 = org.giftag0;
+    dbuff->draw01 = org.draw01;
+    dbuff->draw02 = org.draw02;
+    dbuff->clear0 = org.clear0;
+    dbuff->giftag1 = org.giftag1;
+    dbuff->draw11 = org.draw11;
+    dbuff->draw12 = org.draw12;
+    dbuff->clear1 = org.clear1;
+    dbuff->giftag2 = org.giftag1;
+    dbuff->draw21 = org.draw11;
+    dbuff->draw22 = org.draw12;
+    dbuff->clear2 = org.clear1;
+    *(u64 *)&dbuff->draw21.frame1 = *(u64 *)&dbuff->draw22.frame2 =
+        SCE_GS_SET_FRAME(VinfoSub[VRAM_STENCIL].addr >> 5, 8, SCE_GS_PSMCT32, 0);
+    dbuff->draw22.zbuf2.ZMSK = 1;
+    dbuff->draw21.zbuf1.ZMSK = 1;
+}
+
+void MainSetRect(u32 x, u32 y, u32 w, u32 h)
+{
+    capGsDBuffDc *dbuff = &Sys.dbuff;
+
+    Flg_on(Sys.sysFlag, SYS_RECT_OUT);
+    dbuff->disp[0].env.pmode.EN1 = 1;
+    dbuff->disp[1].env.pmode.EN1 = 1;
+    Main.rectX = x;
+    Main.rectY = y;
+    Main.rectW = w;
+    Main.rectH = h;
+    dbuff->disp[1].dispfb1 = SCE_GS_SET_DISPFB(VinfoSub[VRAM_COCKPIT].addr >> 5, w >> 6, SCE_GS_PSMCT32, 0, 0);
+    dbuff->disp[0].dispfb1 = SCE_GS_SET_DISPFB(VinfoSub[VRAM_COCKPIT].addr >> 5, w >> 6, SCE_GS_PSMCT32, 0, 0);
+    dbuff->disp[1].display1 = SCE_GS_SET_DISPLAY(636 + x * 5, 50 + y * 2, 4, 0, w * 5 - 1, h * 2 - 1);
+    dbuff->disp[0].display1 = SCE_GS_SET_DISPLAY(636 + x * 5, 50 + y * 2, 4, 0, w * 5 - 1, h * 2 - 1);
+}
 
 void MainResetRect()
 {
     capGsDBuffDc *dbuff = &Sys.dbuff;
 
-    dbuff->disp[0].pmode &= ~1;
+    dbuff->disp[0].env.pmode.EN1 = 0;
     Flg_off(Sys.sysFlag, SYS_RECT_OUT);
-    dbuff->disp[1].pmode &= ~1;
+    dbuff->disp[1].env.pmode.EN1 = 0;
 }
 
-INCLUDE_ASM(Vram_info_init__Fv);
+/* The register TEX0 for a picture without a palette. */
+#define VRAM_TEX0(addr, width, format, log2w, log2h) SCE_GS_SET_TEX0(addr, width, format, log2w, log2h, 1, 0, 0, 0, 0, 0, 0)
+
+/* The pictures that the GS itself draws, as textures. */
+void Vram_info_init()
+{
+    VRAM_INFO *info = Vinfo;
+
+    info->used = 1;
+    info->isT32 = 0xFF;
+    info->clutNum = 0;
+    info->width = 512;
+    info->height = 224;
+    info->image = NULL;
+    info->tex0 = VRAM_TEX0(VinfoSub[VRAM_FRAME0].addr, 8, SCE_GS_PSMCT32, Tim2GetLog2(512), 8);
+    info->tex1 = 0;
+    info++;
+    info->used = 1;
+    info->isT32 = 0xFF;
+    info->clutNum = 0;
+    info->width = 512;
+    info->height = 224;
+    info->image = NULL;
+    info->tex0 = VRAM_TEX0(VinfoSub[VRAM_FRAME1].addr, 8, SCE_GS_PSMCT32, Tim2GetLog2(512), 8);
+    info->tex1 = 0;
+    info++;
+    info->used = 1;
+    info->isT32 = 0xFF;
+    info->clutNum = 0;
+    info->width = 512;
+    info->height = 224;
+    info->image = NULL;
+    info->tex0 = VRAM_TEX0(VinfoSub[VRAM_ZBUFF].addr, 8, SCE_GS_PSMCT16S, Tim2GetLog2(512), 4);
+    info->tex1 = 0;
+    info++;
+    info->used = 1;
+    info->isT32 = 0xFF;
+    info->clutNum = 0;
+    info->width = 512;
+    info->height = 224;
+    info->image = NULL;
+    info->tex0 = VRAM_TEX0(VinfoSub[VRAM_STENCIL].addr, 8, SCE_GS_PSMCT32, Tim2GetLog2(512), 8);
+    info->tex1 = 0;
+    info++;
+
+    u32 addr = VinfoSub[VRAM_STENCIL].addr;
+    for (u32 i = 0; i < 4; i++) {
+        info->used = 1;
+        info->isT32 = 0xFF;
+        info->clutNum = 0;
+        info->width = 256;
+        info->height = 112;
+        info->image = NULL;
+        info->tex0 = VRAM_TEX0(addr, 4, SCE_GS_PSMCT32, 8, 7);
+        info->tex1 = 0;
+        info++;
+        addr += 0x200;
+    }
+    info->used = 1;
+    info->isT32 = 0xFF;
+    info->clutNum = 0;
+    info->width = 256;
+    info->height = 112;
+    info->image = NULL;
+    info->tex0 = VRAM_TEX0(VinfoSub[VRAM_BLUR].texAddr, 4, SCE_GS_PSMCT32, 8, 7);
+    info->tex1 = 0;
+}
 
 void Main_malloc()
 {
@@ -105,7 +483,19 @@ f32 GameRand_set_sp0_1()
     return Rand_set_sp0_1();
 }
 
-INCLUDE_ASM(InitContainer__Fv);
+/* Room for everything whose number changes, before the game begins. */
+void InitContainer()
+{
+    EmCtrl.emArrayInit();
+    EmCtrl.emArrayMoveClear();
+    g_rScr->InitVector();
+    pScrSetWork->InitVector();
+    grIdDrawManager->InitVector();
+    grPartsManager->InitVector();
+    cOriginParts::InitVector();
+    grIdStrManager->InitVector();
+    filter_sys.InitContener();
+}
 
 void DispBuildType()
 {
@@ -113,9 +503,3 @@ void DispBuildType()
     scePrintf("RELEASE BUILD.\n");
     scePrintf("<><><><><><><><><><><><><><><><><><><><>\n");
 }
-
-INCLUDE_ASM(__static_initialization_and_destruction_0$main);
-
-INCLUDE_ASM(_GLOBAL_$I$D__muhon_prog_main.cppC0aaaa);
-
-INCLUDE_ASM(_GLOBAL_$D$D__muhon_prog_main.cpp4Qbaaa);
