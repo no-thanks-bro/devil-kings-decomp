@@ -164,12 +164,20 @@ struct JOY_WORK
     u8 field_0x04[0xC];    /* 0x04 */
 };
 
+/* The two controllers as the game sees them. */
+struct PAD_STATE
+{
+    u32 field_0x00[21];
+};
+
 struct SYSTEM_WORK
 {
-    u8 field_0x000[0xA8];
+    PAD_STATE pad[2];        /* 0x000 */
     u32 frame;               /* 0x0A8: counts on */
     u32 bufferNo;            /* 0x0AC: the picture that is drawn now, 0 or 1 */
-    u8 field_0x0B0[0x594];
+    u8 field_0x0B0[4];
+    u32 oddField;            /* 0x0B4: which half of the picture the screen shows */
+    u8 field_0x0B8[0x58C];
     u16 scratchNo;           /* 0x644: the half of the scratchpad that DrawOt fills next */
     u8 field_0x646[0x50E];
     u32 sysFlag[2];          /* 0xB54: SYS_FLAG */

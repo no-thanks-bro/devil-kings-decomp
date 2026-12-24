@@ -1,0 +1,16 @@
+#ifndef CIDDRAWMANAGER_H
+#define CIDDRAWMANAGER_H
+
+#include "cIdPoly4FTM.h"
+
+/* Lends the pictures of the menus out and draws them. */
+class cIdDrawManager
+{
+public:
+    cIdPoly4FTM *ReqIdPoly4FTM();
+    void ReturnIdObject(cIdObject *object);
+};
+
+extern cIdDrawManager *grIdDrawManager;
+
+#endif

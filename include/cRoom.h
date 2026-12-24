@@ -9,7 +9,9 @@ class cRoom
 public:
     cCockpit *get_pCockpit() { return pCockpit; }
 
-    u8 field_0x000[0x580];
+    u8 field_0x000[0x548];
+    int gameFrameCnt; /* 0x548 */
+    u8 field_0x54c[0x34];
     cCockpit *pCockpit; /* 0x580 */
 };
 

@@ -19,12 +19,46 @@ enum {
 
 /* Numbers of registers, as a GIF packet names them. */
 enum {
+    SCE_GS_TEX0_2 = 0x07,
+    SCE_GS_TEX1_2 = 0x15,
     SCE_GS_TEXFLUSH = 0x3F,
+    SCE_GS_ALPHA_2 = 0x43,
+    SCE_GS_TEST_2 = 0x48,
     SCE_GS_BITBLTBUF = 0x50,
     SCE_GS_TRXPOS = 0x51,
     SCE_GS_TRXREG = 0x52,
     SCE_GS_TRXDIR = 0x53
 };
+
+/* The GS registers TEX0 and TEX1. */
+typedef struct sceGsTex0 {
+    u64 TBP0 : 14;
+    u64 TBW : 6;
+    u64 PSM : 6;
+    u64 TW : 4;
+    u64 TH : 4;
+    u64 TCC : 1;
+    u64 TFX : 2;
+    u64 CBP : 14;
+    u64 CPSM : 4;
+    u64 CSM : 1;
+    u64 CSA : 5;
+    u64 CLD : 3;
+} sceGsTex0;
+
+typedef struct sceGsTex1 {
+    u64 LCM : 1;
+    u64 pad01 : 1;
+    u64 MXL : 3;
+    u64 MMAG : 1;
+    u64 MMIN : 3;
+    u64 MTBA : 1;
+    u64 pad10 : 9;
+    u64 L : 2;
+    u64 pad21 : 11;
+    u64 K : 12;
+    u64 pad44 : 20;
+} sceGsTex1;
 
 /* Packets that move a picture to the GS and back. */
 typedef struct sceGsLoadImage {
@@ -43,6 +77,7 @@ int sceGsSetDefLoadImage(sceGsLoadImage* image, short dbp, short dbw, short dpsm
 int sceGsExecLoadImage(sceGsLoadImage* image, void* from);
 int sceGsSetDefStoreImage(sceGsStoreImage* image, short sbp, short sbw, short spsm, short x, short y, short w, short h);
 int sceGsExecStoreImage(sceGsStoreImage* image, void* to);
+int sceGsSyncV(int mode);
 #ifdef __cplusplus
 }
 #endif

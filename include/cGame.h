@@ -8,6 +8,7 @@ class cGame
 {
 public:
     cRoom *get_pRoom();
+    void RecordMovieGalleryData(u32 fileNo);
 };
 
 extern cGame Game;
