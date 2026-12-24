@@ -170,6 +170,9 @@ public:
     int stopMoveMotion();
     void blendMotion();
 
+    int getMotionNo(MOTION_HALF half) { return motion[half].motionNo; }
+    u32 getState(MOTION_HALF half) { return motion[half].state; }
+    u32 getSeqFlag(MOTION_HALF half) { return motion[half].seqFlag; }
     /* The number of the last frame. */
     u32 getFrameNum(MOTION_HALF half) { return motion[half].body.header->frameNum; }
     /* The number of parts, with the root, of the longer one of both motions. */

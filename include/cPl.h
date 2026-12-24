@@ -100,7 +100,8 @@ enum PL_FLAG
     PLFLG_UMA_RIDE = 0x400000,  /* it gets on its horse in this frame */
     PLFLG_ATK_START = 0x800000, /* GUESS: the next attack is the first one of a combo */
     PLFLG_DEVIL = 0x1000000, /* GUESS: twice the damage, three times the combo */
-    PLFLG_EVENT = 0x2000000  /* an event has it (plEventFlagOn) */
+    PLFLG_EVENT = 0x2000000, /* an event has it (plEventFlagOn) */
+    PLFLG_FPS = 0x8000000    /* the camera looks through its eyes (cPl04) */
 };
 
 /* cPl::spStatFlag: what a style changes for a while (_SPSTAT_DATA) */
@@ -1153,5 +1154,13 @@ public:
     s8 resurrectNum;                     /* 0x16E6: how often it can still come back to life */
     /* size 0x16F0 */
 };
+
+/* Positive for a motion that is played backwards too. */
+static inline void setPlMotionSpeed(cPl *pl, f32 speed)
+{
+    if (pl->motion.motion[MOTION_HALF_0].flag & _Motion::FLAG_REVERSE)
+        speed = -speed;
+    pl->motion.motion[MOTION_HALF_0].speed = speed;
+}
 
 #endif

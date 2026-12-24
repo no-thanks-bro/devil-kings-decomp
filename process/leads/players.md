@@ -100,6 +100,21 @@ a super combo that lasts (`r1_spPrepare`, `plCk`); effects of the weapon that an
 In front of the functions: `ATK_PARAM atkParam[]`, then `s16 atkParamNo[CPL_ATK_TYPE_MAX][8]` (row = `CPL_ATK_TYPE`, column = step, value = index into the first); all zero is written `= {0}` and stays in `.data`.
 `Initialize` sets both, `attackKind`, `attackFlag`, the parts (`jntNo`), the sounds of hits. Numbers of motions and effects: an `enum` in the file; shared motions: `PL_MOT` in `cPl.h`.
 
+## cPl04: where it stands (a player with two guns)
+
+`src/modules/cPl04.cpp`: 24 of 27 functions match. The members, motions, effects and `plWep[]` (two guns, gatling, long gun) have names in `cPl04.h` and the file.
+To go on, in this order:
+1. `r1_spCombo` matches, but needs `cGame.h` without `cCockpit.h` (`fill` of BlurWork): the change of `cRoom.h` is described in `process/parked/cPl04/`. Every other player that asks for the height of the water needs it too.
+2. `r1_lAttack` (98.3%, registers) and `r1_Attack_ryuha2` (96.7%, one test): `process/parked/cPl04/`.
+3. Not begun: `cPlWep0400`, `cPlWep0405`, `cPlWep0406`, `cEPl04` (`newunit.py`), then the data. `atkParam` and `atkParamNo` are written from the game's bytes, not compared with `--data` yet.
+`wepFlag |= 0x4` has no name yet: nothing written so far reads it, look in the weapons.
+
+What helped here, for other players:
+- A sum of 16 bits compared as `((a + 0x2000) & 0xFFFF)` (`slt`), not `(u16)(a + 0x2000)` (`sltu`).
+- `lw 0x130($s2)` for a member of `motion`: `cMotion2 *mot = &motion;` in that block. `addiu a0,s0,0x340` early, or a range of `motionNo` tested one number after the other: the getters `motion.getSeqFlag()`, `getMotionNo()`.
+- One 0.0f kept in `$f21` over several `case`s and set again in some of them: a local `f32 blend` that is set to 0 again before the call.
+- `lbu; dsrl 7`: `if (padBitTrg & PL_PAD_BIT_ATTACK) return 1; return 0;`, not `!= 0`.
+- `plStatus |= ..` stands in front of `setAttackType()` in the styles here. `setPlMotionSpeed()` is in `cPl.h`.
 ## cPl07 (open: 5 functions, `process/parked/cPl07/`, `cPlWep0700/`)
 
 - In its styles `plStatus |= PL_STATUS_RYUHA;` (or `SP_COMBO`) stands before `setAttackType()`, and so do `rno2 = 1;` before `attackStep = 1;` (styles 2, 3). `timer <= 0 || timer2 <= 0` first, the loop again in the `else`.

@@ -1156,7 +1156,7 @@ void cCamera::move()
         return;
     cPl *player = PlCtrl.pPl;
     if (PadCheck.checkPad(cPadCheck::BUTTON_CAMERA, cPadCheck::TIMING_PUSH)) {
-        if (player->plFlag & 0x8000000)
+        if (player->plFlag & PLFLG_FPS)
             isBackRot = 0;
         else
             isBackRot = 1;

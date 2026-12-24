@@ -86,13 +86,6 @@ static inline f32 getPlMotionSpeed(cPl *pl)
     return speed;
 }
 
-static inline void setPlMotionSpeed(cPl *pl, f32 speed)
-{
-    if (pl->motion.motion[MOTION_HALF_0].flag & _Motion::FLAG_REVERSE)
-        speed = -speed;
-    pl->motion.motion[MOTION_HALF_0].speed = speed;
-}
-
 /* A dead one that has faded away. */
 static inline void vanish(cPl *pl)
 {
