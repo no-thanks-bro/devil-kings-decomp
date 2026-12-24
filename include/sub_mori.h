@@ -6,11 +6,7 @@
 #include "types.h"
 #include "vec.h"
 
-class Hermite3Data;
-struct ShakeParam;
-struct _PLAYER_PARAM;
 class cEnemyHuman;
-class cIdObject;
 
 /* The last n things that were put in: a new one takes the place of the oldest. */
 template <class T>
@@ -82,252 +78,340 @@ void cRingBuffer<T>::fill(T &x)
         buffer[i] = x;
 }
 
+/* How a row of pictures stands to its point. */
 enum LayoutType
 {
-    LayoutType_0
+    LAYOUT_LEFT = 0,
+    LAYOUT_CENTER = 1,
+    LAYOUT_RIGHT = 2
 };
 
+/* One state of a picture that moves. */
 struct ActionPeace
 {
-    VEC field_0x00; /* 0x000 ? */
-    f32 field_0x10; /* 0x010 */
-    /* size 0x20 or more */
+    VEC rect; /* 0x00: x, y, width, height */
+    VEC rgba; /* 0x10 */
 };
 
+/* A picture comes in, stays and goes: the three states and the frames for each. */
 struct Action3
 {
-    ActionPeace field_0x00; /* 0x000 */
-    ActionPeace field_0x20; /* 0x020 */
-    ActionPeace field_0x40; /* 0x040 */
-    VEC field_0x60;         /* 0x060 ? */
-    int field_0x70;         /* 0x070 ? */
-    u8 field_0x74[0x3C];    /* 0x074 */
-    f32 field_0xb0;         /* 0x0B0 ? */
-    u8 field_0xb4[0x7C];    /* 0x0B4 */
-    /* size 0x130 or more */
+    ActionPeace start; /* 0x00 */
+    ActionPeace wait;  /* 0x20 */
+    ActionPeace end;   /* 0x40 */
+    f32 startTime;     /* 0x60 */
+    f32 waitTime;      /* 0x64 */
+    f32 endTime;       /* 0x68 */
 };
 
 struct ShakeParam
 {
-    VEC field_0x00; /* 0x000 ? */
-    f32 field_0x10;     /* 0x010 */
-    u8 field_0x14[0xC]; /* 0x014 */
-    int field_0x20;     /* 0x020 */
-    u8 field_0x24[0xC]; /* 0x024 */
-    f32 field_0x30;     /* 0x030 */
-    /* size 0x40 or more */
+    VEC power;    /* 0x00: how far, on each axis */
+    VEC damping;  /* 0x10: the power is multiplied with it at every turn */
+    int interval[4] __attribute__((aligned(16))); /* 0x20: frames from one turn to the next */
+    f32 scale;    /* 0x30 */
 };
 
+struct Hermite3Data
+{
+    VEC start;        /* 0x00 */
+    VEC end;          /* 0x10 */
+    VEC startTangent; /* 0x20 */
+    VEC endTangent;   /* 0x30 */
+};
+
+/* Which movement a picture of the display makes, and for how long already. */
+class cActionCtrl
+{
+public:
+    enum ACTION
+    {
+        ACTION_STOP = 0,     /* the next step is ACTION_END */
+        ACTION_START = 1,
+        ACTION_IN = 2,
+        ACTION_WAIT = 3,
+        ACTION_OUT = 4,
+        ACTION_LOOP_START = 5,
+        ACTION_LOOP = 6,
+        ACTION_END = 99
+    };
+
+    cActionCtrl();
+    ~cActionCtrl();
+    void setAction(u32 no);
+    u32 getAction();
+    u32 getPrevAction();
+    f32 getFrame();
+    f32 getFrameEnable();
+    f32 addFrame();
+    void clearFrame();
+
+    u32 action;      /* 0x00 */
+    u32 prevAction;  /* 0x04 */
+    f32 frame;       /* 0x08: since the action began */
+    f32 frameEnable; /* 0x0C: since the picture appeared or went */
+    int pause;       /* 0x10: the frames do not count on */
+};
+
+/* A file with several files in it. */
+class cLoadPack
+{
+public:
+    enum
+    {
+        FILE_NONE = 0xFFFFFFFF
+    };
+    struct FILE_ENTRY
+    {
+        u32 offset; /* 0x0 */
+        u32 size;   /* 0x4 */
+    };
+    struct FILE_HEADER
+    {
+        char mark[4]; /* 0x0: "#fpk" */
+        u32 num;      /* 0x4 */
+        u32 entry;    /* 0x8: where the list of the entries begins */
+    };
+
+    cLoadPack();
+    ~cLoadPack();
+    int load(u32 no, bool toRoomHeap);
+    void release();
+    void *get(u32 no);
+    int getFileSize(u32 no);
+    int getPackDataNum();
+
+    u32 fileNo;          /* 0x00 */
+    bool roomHeap;       /* 0x04: it is in the heap that is emptied as a whole */
+    u8 *data;            /* 0x08 */
+    FILE_HEADER *header; /* 0x0C */
+    FILE_ENTRY *entry;   /* 0x10 */
+};
+
+/* One line of a menu: a number or a switch. */
 class cSelect
 {
 public:
+    enum KIND
+    {
+        KIND_INT = 0,
+        KIND_SWITCH = 1
+    };
+
     cSelect();
     virtual ~cSelect();
-    void init(int, int, int, int);
-    void init(bool);
+    void init(int min, int max, int step, int value);
+    void init(bool on);
     int getInt();
     int getSwitch();
     int add();
     int sub();
     int switching();
     void reset();
-    void setLoop(bool);
+    void setLoop(bool on);
 
-    int field_0x00; /* 0x000 */
-    int field_0x04; /* 0x004 */
-    int field_0x08; /* 0x008 */
-    int field_0x0c; /* 0x00C */
-    int field_0x10; /* 0x010 */
-    int field_0x14; /* 0x014 */
-    int loop;       /* 0x018 */
-    /* 0x01C: virtual table */
-    /* size 0x20 */
+    int kind;         /* 0x00: KIND */
+    int value;        /* 0x04 */
+    int min;          /* 0x08: of a switch: its value at the beginning */
+    int max;          /* 0x0C */
+    int step;         /* 0x10 */
+    int defaultValue; /* 0x14 */
+    bool loop;        /* 0x18: after the last value comes the first one */
+    /* 0x1C: virtual table */
 };
 
+/* The lines of a menu. */
 class cSelectList
 {
 public:
+    enum
+    {
+        SELECT_NOW = 0xFFFF, /* for no: the line where the cursor stands */
+        SELECT_MAX = 20
+    };
+
     cSelectList();
     virtual ~cSelectList();
-    void init(u32, u32);
-    void initSelect_Int(u32, int, int, int, int);
-    void initSelect_Switch(u32, bool);
-    int getInt(u32);
-    int getSwitch(u32);
-    int selectItem(int);
+    void init(u32 num, u32 now);
+    void initSelect_Int(u32 no, int min, int max, int step, int value);
+    void initSelect_Switch(u32 no, bool on);
+    int getInt(u32 no);
+    int getSwitch(u32 no);
+    int selectItem(int no);
     int nextItem();
     int prevItem();
-    int add(u32);
-    int sub(u32);
-    void switching(u32); /* return type ? */
-    void reset(u32);
+    int add(u32 no);
+    int sub(u32 no);
+    int switching(u32 no);
+    void reset(u32 no);
     void resetALL();
-    void setLoop(u32, bool);
-    void setListLoop(bool);
-    int getSelectItem() { return field_0x284; }
+    void setLoop(u32 no, bool on);
+    void setListLoop(bool on);
+    int getSelectItem() { return now; }
 
-    cSelect field_0x00;     /* 0x000 */
-    cSelect field_0x20[18]; /* 0x020 */
-    u8 field_0x260[0x1C];   /* 0x260 */
-    void *field_0x27c;      /* 0x27C ? */
-    int field_0x280;        /* 0x280 */
-    int field_0x284;        /* 0x284 */
-    int listLoop;           /* 0x288 */
+    cSelect select[SELECT_MAX]; /* 0x000 */
+    int num;                    /* 0x280 */
+    int now;                    /* 0x284 */
+    bool loop;                  /* 0x288: after the last line comes the first one */
     /* 0x28C: virtual table */
-    /* size 0x290 */
 };
 
-class cActionCtrl
-{
-public:
-    cActionCtrl();
-    ~cActionCtrl();
-    void setAction(u32);
-    int getAction();
-    int getPrevAction();
-    f32 getFrame();
-    f32 getFrameEnable();
-    f32 addFrame();
-    void clearFrame();
-
-    cIdObject *field_0x00; /* 0x000 */
-    cIdObject *field_0x04; /* 0x004 */
-    f32 frame;             /* 0x008 */
-    f32 frameEnable;       /* 0x00C */
-    int field_0x10;        /* 0x010 */
-    int field_0x14;        /* 0x014 */
-    int field_0x18;        /* 0x018 */
-    f32 field_0x1c;        /* 0x01C ? */
-    /* size 0x20 or more */
-};
-
-class cLoadPack
-{
-public:
-    cLoadPack();
-    ~cLoadPack();
-    int load(u32, bool);
-    void release();
-    _PLAYER_PARAM *get(u32);
-    int getFileSize(u32);
-    int getPackDataNum();
-
-    int field_0x00;            /* 0x000 ? */
-    int field_0x04;            /* 0x004 */
-    _PLAYER_PARAM *field_0x08; /* 0x008 */
-    void *field_0x0c;          /* 0x00C */
-    _PLAYER_PARAM *field_0x10; /* 0x010 ? */
-    /* size 0x14 or more */
-};
-
+/* Shakes a picture. */
 class cShake
 {
 public:
-    cShake();
-    void init(f32 *, f32 *, int *, f32, u32);
-    void init(ShakeParam *, u32);
-    cShake *shake(f32 *, bool);
+    enum
+    {
+        AXIS_MAX = 4
+    };
 
-    VEC field_0x00;    /* 0x000 ? */
-    f32 field_0x10;    /* 0x010 */
-    int field_0x14[3]; /* 0x014 ? */
-    f32 field_0x20[4]; /* 0x020 */
-    int field_0x30;    /* 0x030 ? */
-    int field_0x34[3]; /* 0x034 ? */
-    int field_0x40;    /* 0x040 */
-    int field_0x44;    /* 0x044 ? */
-    int field_0x48;    /* 0x048 ? */
-    int field_0x4c;    /* 0x04C ? */
-    f32 field_0x50[4]; /* 0x050 */
-    int field_0x60;    /* 0x060 */
-    int field_0x64[3]; /* 0x064 ? */
-    f32 field_0x70;    /* 0x070 */
-    int field_0x74;    /* 0x074 */
-    /* size 0x80 or more */
+    cShake();
+    void init(f32 *power, f32 *damping, int *interval, f32 scale, u32 axisNum);
+    void init(ShakeParam *param, u32 axisNum);
+    f32 *shake(f32 *out, bool stop);
+
+    VEC pos;                /* 0x00 */
+    VEC dir;                /* 0x10: pos without the scale */
+    VEC power;              /* 0x20 */
+    int time[AXIS_MAX];     /* 0x30 */
+    int minus[AXIS_MAX];    /* 0x40: which side it is on */
+    VEC damping;            /* 0x50 */
+    int interval[AXIS_MAX]; /* 0x60 */
+    f32 scale;              /* 0x70 */
+    u32 axisNum;            /* 0x74 */
 };
 
+/* Loads a file while the game goes on. */
 class cLoadAsync
 {
 public:
+    enum
+    {
+        FILE_NONE = 0xFFFFFFFF
+    };
+
     cLoadAsync();
     ~cLoadAsync();
-    int load(u32);
+    int load(u32 no);
     int loading();
     int isEndLoad();
     int isStartLoad();
     void unload();
-    int getDataPtr();
+    void *getDataPtr();
     int getDataSize();
     int getFilecode();
 
-    int field_0x00; /* 0x000 ? */
-    int field_0x04; /* 0x004 */
-    void *dataPtr;  /* 0x008 */
-    u32 dataSize;   /* 0x00C */
-    int startLoad;  /* 0x010 */
-    int endLoad;    /* 0x014 */
-    /* size 0x18 or more */
+    u32 fileNo;    /* 0x00 */
+    int asyncId;   /* 0x04: of cADX, -1 = none */
+    void *dataPtr; /* 0x08 */
+    u32 dataSize;  /* 0x0C */
+    int startLoad; /* 0x10 */
+    int endLoad;   /* 0x14 */
 };
 
+/* A message, and the number of the next one. */
+union QUE_ITEM
+{
+    enum
+    {
+        CODE_FREE = 0xFFFFFFFF
+    };
+
+    void clear()
+    {
+        code[0] = CODE_FREE;
+        code[1] = CODE_FREE;
+    }
+
+    struct
+    {
+        u16 id;      /* 0x0 */
+        s8 priority; /* 0x2 */
+        u8 next;     /* 0x3 */
+        u16 param0;  /* 0x4 */
+        u16 param1;  /* 0x6 */
+    };
+    u32 code[2];
+};
+
+/* Messages that wait, the one with the highest priority in front. */
 class cQue
 {
 public:
+    enum
+    {
+        ITEM_MAX = 64,
+        ITEM_NONE = 0xFF,
+        PRIORITY_TOP = 127
+    };
+
     cQue();
     ~cQue();
     void init();
-    int push(u16, s8, u16, u16);
-    int pop();
-    cQue *getQueItem(u16);
-    int isStackData(u16);
+    int push(u16 id, s8 priority, u16 param0, u16 param1);
+    QUE_ITEM pop();
+    QUE_ITEM *getQueItem(u16 no);
+    int isStackData(u16 id);
     int getRegistNum();
 
-    int field_0x00;      /* 0x000 ? */
-    u16 field_0x04;      /* 0x004 ? */
-    u16 field_0x06;      /* 0x006 ? */
-    int field_0x08;      /* 0x008 */
-    u8 field_0x0c[496];  /* 0x00C ?: 62 of 0x8 bytes, int first in each */
-    u8 field_0x1fc[0x4]; /* 0x1FC */
-    u8 field_0x200;      /* 0x200 */
-    u8 field_0x201[0x3]; /* 0x201 */
-    int registNum;       /* 0x204 */
-    /* size 0x208 or more */
+    QUE_ITEM item[ITEM_MAX]; /* 0x000 */
+    u8 first;                /* 0x200 */
+    int registNum;           /* 0x204 */
 };
 
-int Hermite3(f32 *, Hermite3Data *, f32);
-int getTime(f32);
-int IsArea(f32, f32, f32);
-int getDecimal(int, int);
-int IsChangeNumber(int, int, u8);
-void WorldToScreen(f32 *, int *);
-void WorldToScreen(f32 *, f32 *);
-void ScreenToWorld(int *, f32 *);
-void DisplayToScreen(int *, int *);
-void DisplayToScreen(f32 *, f32 *);
-void ScreenToDisplay(int *, int *);
-void ScreenToDisplay(f32 *, f32 *);
-int ScreenToDisplay2(f32 *, f32 *);
-int WorldToDisplay(f32 *, f32 *);
-int IsScreenInDisplay(int *);
-int IsScreenInDisplay(f32 *);
-f32 GetEmPartsOffsetY(cEnemyHuman *, int);
-int EmBasePosToDisplay(cEnemyHuman *, int, f32, f32, f32 *);
-void vRGBAtoU32RGBA(u32 *, f32 *);
-void U32RGBAtovRGBA(f32 *, u32);
-f32 StickValueToFactor(s8);
-int IsOverGrade(int, int);
-void SetLayoutString(f32 **, u32, f32, f32, f32, f32, f32, f32, LayoutType);
-int Layout3Number(f32 *, f32 *, f32 *, f32, f32, f32, f32, f32);
-void LimitRect(f32 *, f32 *);
-int SetRectFVEC(f32 *, f32 *);
-int SetSizeFVEC(f32 *, f32 *);
-int VectorBlend(f32 *, f32 *, f32 *, f32);
-int VectorBlend2(f32 *, f32 *, f32 *, f32 *);
-f32 FloatBlend(f32, f32, f32);
-int ColorBlend(f32 *, f32 *, f32 *);
+struct TIME
+{
+    s8 minute;
+    s8 second;
+    s8 centisecond;
+    s8 field_0x3;
+};
+
+f32 *Hermite3(f32 *out, Hermite3Data *data, f32 rate);
+TIME getTime(f32 frame);
+int IsArea(f32 x, f32 min, f32 max);
+/* The digit of a number, 0 = the last one. */
+int getDecimal(int number, int digit);
+/* Is that digit another one? */
+int IsChangeNumber(int a, int b, u8 digit);
+/* Screen: as the drawing hardware counts; display: from the upper left corner of the picture. */
+void WorldToScreen(f32 *world, int *screen);
+void WorldToScreen(f32 *world, f32 *screen);
+void ScreenToWorld(int *screen, f32 *world);
+void DisplayToScreen(int *display, int *screen);
+void DisplayToScreen(f32 *display, f32 *screen);
+void ScreenToDisplay(int *screen, int *display);
+void ScreenToDisplay(f32 *screen, f32 *display);
+/* 1 = it is in the picture */
+int ScreenToDisplay2(f32 *screen, f32 *display);
+int WorldToDisplay(f32 *world, f32 *display);
+int IsScreenInDisplay(int *screen);
+int IsScreenInDisplay(f32 *screen);
+/* How high the joint partsNo stands above the enemy's own place. */
+f32 GetEmPartsOffsetY(cEnemyHuman *em, int partsNo);
+int EmBasePosToDisplay(cEnemyHuman *em, int partsNo, f32 offsetX, f32 offsetY, f32 *display);
+void vRGBAtoU32RGBA(u32 *out, f32 *rgba);
+void U32RGBAtovRGBA(f32 *out, u32 rgba);
+/* From -1 to 1. */
+f32 StickValueToFactor(s8 value);
+int IsOverGrade(int number, int digit);
+/* Puts num pictures of the same size side by side. */
+void SetLayoutString(f32 **rect, u32 num, f32 x, f32 y, f32 stepX, f32 stepY, f32 width, f32 height, LayoutType type);
+int Layout3Number(f32 *rect0, f32 *rect1, f32 *rect2, f32 x, f32 y, f32 stepX, f32 width, f32 height);
+f32 *LimitRect(f32 *rect, f32 *limit);
+/* From x, y, width, height to left, top, right, bottom, and back. */
+f32 *SetRectFVEC(f32 *out, f32 *size);
+f32 *SetSizeFVEC(f32 *out, f32 *rect);
+/* rate = 1: all of a */
+f32 *VectorBlend(f32 *out, f32 *a, f32 *b, f32 rate);
+f32 *VectorBlend2(f32 *out, f32 *a, f32 *b, f32 *rate);
+f32 FloatBlend(f32 a, f32 b, f32 rate);
+f32 *ColorBlend(f32 *out, f32 *a, f32 *b);
 void *GetPtrAddOffset(void *ptr, u32 offset);
-f32 GetMapPosY(f32 *);
-int SetAction_Reverse(cActionCtrl *, ActionPeace *, f32, ActionPeace *, f32, ActionPeace *, f32, ActionPeace *, bool, bool);
-int SetAction_Reverse(cActionCtrl *, ActionPeace *, Action3 *, bool, bool);
-void SetAction_Loop(cActionCtrl *, ActionPeace *, f32, ActionPeace *, ActionPeace *);
+/* The height of the ground. */
+f32 GetMapPosY(f32 *pos);
+u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, f32 startTime, ActionPeace *start, f32 waitTime, ActionPeace *wait, f32 endTime, ActionPeace *end, bool loop, bool stop);
+u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, Action3 *action, bool loop, bool stop);
+u32 SetAction_Loop(cActionCtrl *ctrl, ActionPeace *out, f32 time, ActionPeace *a, ActionPeace *b);
 
 #endif

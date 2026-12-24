@@ -28,6 +28,10 @@ extern "C" {
 void sceVu0AddVector(f32 *out, f32 *a, f32 *b);
 void sceVu0ApplyMatrix(f32 *out, f32 *m, f32 *v);
 void sceVu0DivVector(f32 *out, f32 *v, f32 div);
+void sceVu0DivVectorXYZ(f32 *out, f32 *v, f32 div);
+void sceVu0ScaleVector(f32 *out, f32 *v, f32 scale);
+void sceVu0MulVector(f32 *out, f32 *a, f32 *b);
+void sceVu0ITOF4Vector(f32 *out, int *v);
 void sceVu0Normalize(f32 *out, f32 *v);
 void sceVu0SubVector(f32 *out, f32 *a, f32 *b);
 void sceVu0OuterProduct(f32 *out, f32 *a, f32 *b);

@@ -35,6 +35,7 @@ enum {
     SCE_GS_TEXFLUSH = 0x3F,
     SCE_GS_ALPHA_2 = 0x43,
     SCE_GS_TEST_2 = 0x48,
+    SCE_GS_ZBUF_2 = 0x4F,
     SCE_GS_BITBLTBUF = 0x50,
     SCE_GS_TRXPOS = 0x51,
     SCE_GS_TRXREG = 0x52,

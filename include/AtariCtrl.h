@@ -64,7 +64,7 @@ public:
     int SortSub(MTX, cHitPoly *, f32 *, u16, u16, f32);
     void QuickSort(MTX, cHitPoly *, f32 *, u16, u16);
     void SortData(f32 *);
-    cAtariData *HitCheck(u32 &, f32 *, f32 *, u32, u32, u32, int *, cObj **);
+    u32 *HitCheck(u32 &, f32 *, f32 *, u32, u32, u32, int *, cObj **);
     cAtariData *HitCheckPointerSave(u32 &, f32 *, f32 *, u32, u32, cAtmPoly **, u32, int *, cObj **);
     int HitCheckBlock_Poly_One(f32 *, f32 *, u32, u8 *, f32 *, f32 *);
     int HitCheckBlock_Obj2_One(f32 *, f32 *, u32, u16);

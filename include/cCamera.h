@@ -12,6 +12,7 @@ public:
     void InterpolationDefaultCamera(int time);
     void ResetCameraPosByFastForwarding(int time);
     f32 *get_pos() { return pos; }
+    f32 (*get_worldScreen())[4] { return worldScreen; }
     f32 *get_dir() { return dir; }
 
     u8 field_0x000[0x130];

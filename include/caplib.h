@@ -31,7 +31,14 @@ f32 capVu0Cos(f32 angle);
 void capVu0SinCos(f32 *out, f32 angle);
 f32 capVu0Acos(f32 c);
 void capVu0MakeRotMatrix(f32 (*out)[4], f32 *angle, ROT_ORDER order);
+/* 0, 0, 0, 1 */
+void capVu0UnitVector(f32 *out);
 void capVu0MakeTransMatrix(f32 (*out)[4], f32 *trans);
 void capVu0MakeScaleMatrix(f32 (*out)[4], f32 *scale);
+
+/* Random numbers from 0 to 1. */
+f32 Rand_set0_1();
+/* From the world to the screen, in the integers of the drawing hardware. */
+void RotTransPers(int *screen, f32 *world);
 
 #endif
