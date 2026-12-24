@@ -828,7 +828,35 @@ int cPl::spDown(u32 percent)
     return 1;
 }
 
-INCLUDE_ASM(spDownCk__3cPlUi);
+/* The special gauge that can be used at once: with the right equipment the life fills up what is missing. */
+static inline int getUsableGauge(cPl *pl)
+{
+    int max = pl->maxSuperComboGauge;
+
+    if (pl->superComboGaugeStock != 0)
+        return max;
+    int have = pl->superComboGauge;
+    if (have >= max)
+        return max;
+    if (pl->equipFlag & PL_EQUIPFLG_HP_GAUGE) {
+        int rest = max - have;
+        if (pl->hp >= rest)
+            return max;
+        return have + pl->hp;
+    }
+    return have;
+}
+
+int cPl::spDownCk(u32 percent)
+{
+    int need;
+
+    if (percent >= 100)
+        need = maxSuperComboGauge;
+    else
+        need = maxSuperComboGauge / 100 * percent;
+    return getUsableGauge(this) >= need;
+}
 
 int cPl::ck_ryuhaStart(u8 idx)
 {
