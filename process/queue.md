@@ -12,7 +12,6 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 | --- | --- | --- | --- |
 | F6 | lane 2 | - | the rest of the headers |
 | F7 | open | B19 | lane 2 | - | the rest of the headers |
-| F11 | lane 1 | - | controller library, sound streams, memory card |
 
 ### Part F6: the rest of the headers
 The base classes are landed. Left: (1) about 170 generated headers (`headers.py --all`, `--merge`): land them for every unit that has none yet, never over a header that a lane works on
@@ -21,10 +20,6 @@ The base classes are landed. Left: (1) about 170 generated headers (`headers.py 
 
 ### Part F7: pilot of a player
 `cPl00` and `cEPl00` from one source (`src/modules/`), with the base class's header from part F6. Write the pattern into the guide.
-
-### Part F11: controller library, sound streams, memory card
-Read `process/leads/memory_and_files.md`. The units `caplib` (3,252 bytes), `cADX` (6,300), `mc` (15,048), in this order. Our *Resident Evil 4* has a `mc.cpp` too; look whether it
-is near. Done: every file landed, functions that do not match parked.
 
 ## Gate before the mass work
 
@@ -44,7 +39,7 @@ Then `process/playbook.md` §3 and §4.
 | R6 | done | r002, r004 | worker |
 | R7 | lane 7 | r007, r00b | worker |
 | R8 | done | r008 | worker |
-| R9 | lane 3 | r00e, r010 | worker |
+| R9 | done | r00e, r010 | worker |
 | R10 | lane 6 | r00d, cBootPadCheck, cLogo | worker |
 
 R1 to R4 are the test of `process/playbook.md` §4: equal parts, two agents of each kind.
@@ -70,7 +65,7 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B10 | open | cPlCtrl, cPlSeq, cPlSub (16,900) |
 | B11 | lane 10 | cScrSet, cScrSetMdl, objScroll, objEvent (21,300) |
 | B12 | open | scroll, AtariCtrl (22,800) |
-| B13 | open | cGame, cRoom, main, main_sub, cScenario (26,500) |
+| B13 | lane 1 | cGame, cRoom, main, main_sub, cScenario (26,500) |
 | B14 | open | cEvent (20,600) |
 | B15 | open | cSoundManager, cSndSE, cVoice, cSetEff, cSetGene, cWorldLight, cLight (15,400) |
 | B16 | lane 4 | first `try.py` (below); sub_mori, sub_id, sub_debug, fade (16,800) |
