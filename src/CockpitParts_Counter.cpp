@@ -2164,7 +2164,7 @@ int cComboEffectItem::move_Inmortal_end()
     inmortalData.xywh[2] = inmortalDefault->xywh[2] * act.rect[2];
     inmortalData.xywh[3] = inmortalDefault->xywh[3] * act.rect[3];
     copyVec(inmortalData.rgba, act.rgba);
-    /* the same in both arms: the test decides nothing */
+    /* FAKE: the same in both arms; the game has a test here that decides nothing, which one is not known */
     if (now == cActionCtrl::ACTION_OUT)
         inmortalData.blendType = cIdObject::BLEND_ADD;
     else

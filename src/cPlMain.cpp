@@ -1884,7 +1884,7 @@ void cPl::setSpComboLight(u8 dark, int time)
         add[2] = 0.25f;
         add[3] = 0.0f;
         WorldLight.GetInitAmbScr(init);
-        /* the players of the switch above; here none of them has a value of its own */
+        /* FAKE: an empty switch; the game tests the player here and does nothing, which ones is not known */
         switch (id) {
         case 0:
         case 10:
