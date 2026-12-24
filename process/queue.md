@@ -74,8 +74,9 @@ What a part leaves behind: the header of each of its classes complete, with real
 | P13 | cPl12, cPl14 (22,700) |
 | M1 (lane 3) | cRoomResult (52 of 75 functions, the open ones are listed in `process/leads/cMissionAccomplishment.md`), then the data of cRoomResult and cMissionAccomplishment; parked: `exit__22cMissionAccomplishment` (1,672 bytes, 96.9%), `ss_w_prog_type10__22cMissionAccomplishment` (688, 99.4%) |
 | M6 (lane 1) | cGallery (25,200), then M7: cOption (10,900) |
-| M5 (lane 12, `decomp-wall`) | cPlayerSelect (24,300; 6,800 done), drafts in `process/parked/cPlayerSelect/`, `process/leads/menus.md` |
-| M2 | cStageSelect (38,700) · M3: cWeaponSelect (35,800) |
+| M5 (lane 12) | cPlayerSelect: the last 12 functions (10,800; drafts in `process/parked/cPlayerSelect/`) and its data; then M3 |
+| M2 | cStageSelect (38,700; 19 of 89 functions done; two parts), `process/leads/menus.md` |
+| M3 (lane 12, after M5) | cWeaponSelect (35,800; 21 of 66 done; two parts) |
 | G2 | sub_vram (16,100) |
 | G3 (lane 6) | dbLog, dbTest, cDebug, cDLLManager, cCaptureManager, cComboRewardCtrl, cComboRewardItemBox, Damage, cBlockRoot, _model |
 | G5 | cOba (3,300), cMdb (2,600), then what is still open in cVram, cMemory, libgs, scroll and other nearly finished files that no other row names (`python tools/progress.py --units`) |
