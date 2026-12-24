@@ -44,11 +44,14 @@ enum
     EFF_ARROWRAIN_UP = 0x145,
     EFF_ARROW_TAME = 0x14C,
     EFF_LIGHTNING = 0x14F,
+    EFF_LIGHTNING_HIT = 0x151,
     EFF_BIGARROW = 0x155,
+    EFF_BIGARROW_HIT = 0x156,
     EFF_BIGARROW_TAME = 0x157,
     EFF_SENKO = 0x16D,
     EFF_IWA_BROKEN = 0x17C,
     EFF_PL07_RYUHA4 = 0x182,
+    EFF_KANTSU_HIT = 0x183,
     EFF_ARROW_FULL = 0x18A,
     EFF_IWA_GROUND = 0x192,
     EFF_IWA_WATER = 0x1AA, /* GUESS */
@@ -58,6 +61,7 @@ enum
     EFF_TAIKI = 0x24B,
     EFF_FIRE_ARROW_DARK = 0x285,
     EFF_FIRE_ARROW = 0x287,
+    EFF_XAVI = 0x2BD,
     EFF_SENKO_2 = 0x2CF,
     EFF_HADOUKEN = 0x336,
     EFF_SNOWBALL_BROKEN = 0x33C,
@@ -1352,7 +1356,7 @@ int cTobiBase::Pl07_bigarrow_move()
                 sceVu0RotMatrixY(rot, unitMat, ang[1]);
                 sceVu0ApplyMatrix(effPos, rot[0], effPos);
                 capVu0AddVectorXYZ(effPos, pos, effPos);
-                effect_sys.emi_set(0x156, effPos, effAng, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_BIGARROW_HIT, effPos, effAng, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             }
             SndSE.seReq3D(EmCtrl.dmSeBankNo, 0x36, pos, 0, 0, 0, 0);
         }
@@ -1405,7 +1409,7 @@ int cTobiBase::Pl07_lightning_move()
             } else {
                 pos[1] = pl->pos[1];
             }
-            effect_sys.emi_set(0x151, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+            effect_sys.emi_set(EFF_LIGHTNING_HIT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             int bank = pl->get_plSeBankNo(1);
             SndSE.seReq3D(bank, 1, pos, 0, 0, 0, 0);
@@ -1491,7 +1495,7 @@ int cTobiBase::Kantsu_move()
                     effPos[0] += (int)(GameRnd() % 50 - 25) / 10.0f * 10.0f;
                     effPos[2] += (int)(GameRnd() % 50 - 25) / 10.0f * 10.0f;
                 }
-                effect_sys.emi_set(0x183, effPos, effAng, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_KANTSU_HIT, effPos, effAng, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             }
         }
         TB_del_eff();
@@ -1601,7 +1605,7 @@ int cTobiBase::NinBomb_move()
         count++;
         break;
     case 3:
-        Bomb_atk(pos, atk.power, 20.0f, ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_HINOTAMA);
+        Bomb_atk(pos, atk.power, 20.0f, EFF_BAKUHATU_GROUND);
         return 1;
     }
     return 0;
@@ -1723,7 +1727,7 @@ int cTobiBase::Xavi_move()
         }
         effTimer %= 6;
         if (effTimer == 0)
-            effect_sys.emi_set(0x2BD, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+            effect_sys.emi_set(EFF_XAVI, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         effTimer++;
         break;

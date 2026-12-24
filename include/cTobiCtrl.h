@@ -48,6 +48,8 @@ public:
         cTobiBase *tobi;      /* 0x4 */
     };
 
+    cTobiCtrl() {}
+    ~cTobiCtrl() {}
     void Initialize();
     void Main();
     void Release();

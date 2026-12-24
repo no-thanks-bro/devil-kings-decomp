@@ -1,3 +1,4 @@
+#include "cObj.h"
 #include "cTobiCtrl.h"
 #include "caplib.h"
 #include "cEffSys.h"
@@ -6,7 +7,6 @@
 #include "cGame.h"
 #include "cTobiBase.h"
 #include "global.h"
-#include "include_asm.h"
 
 enum
 {
@@ -14,6 +14,8 @@ enum
     ROOM_NO_DARK_ARROW = 10, /* here the burning arrows are dark */
     TOBI_NO_CHANGE = 0
 };
+
+cTobiCtrl TobiCtrl;
 
 void cTobiCtrl::Initialize()
 {
@@ -102,7 +104,59 @@ void cTobiCtrl::Tobi_Cancel(int no)
     work[no].state = STATE_FREE;
 }
 
-INCLUDE_ASM(Tobi_Standby__9cTobiCtrl5eEmIdP6cEnemyUc);
+int cTobiCtrl::Tobi_Standby(eEmId id, cEnemy *em, u8 partsNo)
+{
+    int i;
+    int top = 0;
+    int end = 0;
+
+    if (em->emflg & EMFLG_PL) {
+        top = TOBI_PL_TOP;
+        end = TOBI_ENEMY_TOP;
+    } else if (em->emflg & EMFLG_TEKI) {
+        top = TOBI_ENEMY_TOP;
+        end = TOBI_FRIEND_TOP;
+    } else if (em->emflg & EMFLG_FRIEND) {
+        top = TOBI_FRIEND_TOP;
+        end = TOBI_MAX;
+    } else {
+        return -1;
+    }
+    for (i = top; i < end; i++) {
+        if (work[i].state == STATE_FREE) {
+            EmCtrl.EmWepWorkFree();
+            work[i].tobi = dynamic_cast<cTobiBase *>(EmCtrl.CreateEmWepE(id));
+            if (!work[i].tobi)
+                return -1;
+            work[i].tobi->Init(em, partsNo);
+            work[i].isMove = 0;
+            work[i].state = STATE_STANDBY;
+            return i;
+        }
+    }
+    if (top != TOBI_PL_TOP)
+        return -1;
+
+    /* No place is free for the player: the shot that has flown the farthest makes room */
+    f32 maxDist = -1000.0f;
+    int far = -1;
+
+    for (i = 0; i < end; i++) {
+        f32 dist = capVu0LengthAB(work[i].tobi->pos, work[i].tobi->startPos);
+        if (maxDist < dist) {
+            maxDist = dist;
+            far = i;
+        }
+    }
+    if (far == -1)
+        return -1;
+    Tobi_Cancel(far);
+    EmCtrl.EmWepWorkFree();
+    work[far].tobi = dynamic_cast<cTobiBase *>(EmCtrl.CreateEmWepE(id));
+    work[far].tobi->Init(em, partsNo);
+    work[far].state = STATE_STANDBY;
+    return far;
+}
 
 void cTobiCtrl::Tobi_Control(int no, MTX mat)
 {
@@ -177,9 +231,3 @@ int cTobiCtrl::Tobi_Standby_None(eEmId id)
     }
     return -1;
 }
-
-INCLUDE_ASM(__static_initialization_and_destruction_0$cTobiCtrl);
-
-INCLUDE_ASM(_GLOBAL_$I$D__muhon_prog_cTobiCtrl.cppBibaaa);
-
-INCLUDE_ASM(_GLOBAL_$D$D__muhon_prog_cTobiCtrl.cpp2qcaaa);
