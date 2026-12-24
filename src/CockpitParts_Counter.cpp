@@ -1,5 +1,5 @@
-#include "CockpitParts_Counter.h"
 #include "cObj.h"
+#include "CockpitParts_Counter.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "RoomBase.h"
@@ -20,6 +20,20 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
+enum
+{
+    COMBO_UPDATE_ALL = cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT | cIdObject::UPDATE_UV
+                       | cIdObject::UPDATE_RGBA_EX
+};
+
+static inline void setVec(f32 *v, f32 x, f32 y, f32 z, f32 w)
+{
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+    v[3] = w;
+}
+
 /* How long the number of the beaten enemies stays, in frames. */
 static f32 KillShowTime = 180.0f;
 /* Left, top, right, bottom: here a found item can appear. */
@@ -27,8 +41,39 @@ static VEC ItemLimit = { 52.0f, 52.0f, 460.0f, 396.0f };
 static u32 ItemFlashTime = 40;
 static VEC ItemFlashColor = { 255.0f, 255.0f, 255.0f, 127.0f };
 static VEC GetItemLimit = { 80.0f, 80.0f, 432.0f, 368.0f };
+/* Between the digits of the experience. */
+static f32 ExpNumberSpace = -2.0f;
+/* Frames from one place of the trail to the next. */
+static u32 BlurInterval = 1;
 
 static VEC ItemSubFlashColor;
+/* The looks of the pictures for the combos. */
+static struct COMBO_POLY
+{
+    PolyData base;
+    PolyData slash;
+    PolyData combo[cComboEffectItem::RANK_MAX];
+    PolyData inmortal;
+} ComboPoly;
+/* Their movements, and when they begin. */
+static struct COMBO_WORK
+{
+    Action3 slash;         /* 0x000 */
+    COMBO_ACTION combo;    /* 0x070 */
+    Action3 effect;        /* 0x130 */
+    Action3 hitEffect;     /* 0x1A0 */
+    Action3 inmortalStart; /* 0x210 */
+    Action3 inmortalEnd;   /* 0x280 */
+    Action3 inmortalEff;   /* 0x2F0 */
+    Action3 inmortalMove;  /* 0x360 */
+    u32 slashStart;        /* 0x3D0: frames */
+    u32 comboStart;        /* 0x3D4 */
+    u32 effectStart;       /* 0x3D8 */
+    u32 field_0x3dc;       /* 0x3DC */
+    u32 combo1End;         /* 0x3E0 */
+    f32 combo2Rot;         /* 0x3E4: in each frame */
+    int field_0x3e8;       /* 0x3E8 */
+} ComboWork;
 
 cCockpit_ComboCounter::cCockpit_ComboCounter()
 {
@@ -1528,120 +1573,1123 @@ void cCockpit_EventTimer::update()
     base.update();
 }
 
-INCLUDE_ASM(__19cCockpit_ExpCounter);
+cCockpit_ExpCounter::cCockpit_ExpCounter()
+{
+    labelPoly = NULL;
+    memset(poly, 0, sizeof(poly));
+    memset(&numberTex, 0, getWorkSize());
+}
 
-INCLUDE_ASM(_$_19cCockpit_ExpCounter);
+cCockpit_ExpCounter::~cCockpit_ExpCounter()
+{
+    release();
+}
 
-INCLUDE_ASM(setExp__19cCockpit_ExpCounterUi);
+void cCockpit_ExpCounter::setExp(u32 exp)
+{
+    if (exp < 100)
+        packetQue.push(exp, 0, 0xFFFF, 0xFFFF);
+    else
+        packet100Que.push(exp, 0, 0xFFFF, 0xFFFF);
+}
 
-INCLUDE_ASM(init__19cCockpit_ExpCounter);
+void cCockpit_ExpCounter::init()
+{
+    commonInit();
+    release();
+    labelPoly = grIdDrawManager->ReqIdPoly4FT();
+    labelPoly->setParent(&base);
+    labelPoly->SetTexManager(pCockpit->getTexManager());
 
-INCLUDE_ASM(setPolyDefault__19cCockpit_ExpCounter);
+    cTexManager *texManager = pCockpit->getTexManager();
+    VRAM_INFO *vramInfo = &Vinfo[texManager->vinfoNo[numberTex.texNo]];
+    f32 width = vramInfo->width;
+    f32 height = vramInfo->height;
+    width *= numberTex.uv[2] - numberTex.uv[0];
+    height *= numberTex.uv[3] - numberTex.uv[1];
+    number.init(texManager, numberTex.texNo, 6, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
+    labelPoly->DrawOff();
+    exp = PlCtrl.get_ExpEnemy() + PlCtrl.get_ExpEvent();
+    packetQue.init();
+    packet100Que.init();
+    for (int i = 0; i < PACKET_MAX; i++)
+        packet[i].init(pCockpit->getTexManager(), numberTex.texNo, 2, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
+    for (int i = 0; i < PACKET100_MAX; i++)
+        packet100[i].init(pCockpit->getTexManager(), numberTex.texNo, 4, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
+    update();
+    setUpdateFlag();
+    hide();
+}
 
-INCLUDE_ASM(setUpdateFlag__19cCockpit_ExpCounter);
+void cCockpit_ExpCounter::setPolyDefault()
+{
+    initPolyF(&poly[POLY_BASE]);
+    initPolyFT(&poly[POLY_LABEL]);
+}
 
-INCLUDE_ASM(release__19cCockpit_ExpCounter);
+void cCockpit_ExpCounter::setUpdateFlag()
+{
+    labelPoly->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT);
+}
 
-INCLUDE_ASM(move_main__19cCockpit_ExpCounter);
+void cCockpit_ExpCounter::release()
+{
+    if (labelPoly)
+        grIdDrawManager->ReturnIdObject(labelPoly);
+    for (u32 i = 0; i < PACKET_MAX; i++)
+        packet[i].release();
+    for (u32 i = 0; i < PACKET100_MAX; i++)
+        packet100[i].release();
+    number.release();
+    labelPoly = NULL;
+    field_0x114 = 0;
+}
 
-INCLUDE_ASM(move__19cCockpit_ExpCounter);
+void cCockpit_ExpCounter::move_main()
+{
+    int isNext;
 
-INCLUDE_ASM(act_Flip__19cCockpit_ExpCounter);
+    do {
+        isNext = 0;
+        switch (getAction()) {
+        case ACTION_START:
+            setAction(ACTION_END);
+            isNext = 1;
+            break;
+        case ACTION_END:
+            if (isPacketSet)
+                flipAction.setAction(ACTION_START);
+            break;
+        }
+    } while (isNext);
+}
 
-INCLUDE_ASM(act_ExpPacket__19cCockpit_ExpCounter);
+void cCockpit_ExpCounter::move()
+{
+    idle();
+    move_main();
+    act_ExpPacket();
+    copyVec(baseColor, numberColor);
+    act_Flip();
+    number.initFrame();
+    if (PlCtrl.get_ExpEnemy() + PlCtrl.get_ExpEvent() > 0) {
+        number.setSpace(ExpNumberSpace);
+        number.drawInt(exp > EXP_MAX ? EXP_MAX : exp, 0.0f, 0.0f, scaleX, scaleY, color, NUMBER_PRIORITY, true, 0, cIdObject::CENTER_Y,
+                       NULL, 0);
+        labelPoly->DrawOn();
+    } else {
+        labelPoly->DrawOff();
+    }
+    addFrame();
+    update();
+}
 
-INCLUDE_ASM(idle__19cCockpit_ExpCounter);
+void cCockpit_ExpCounter::act_Flip()
+{
+    cActionCtrl *ctrl = &flipAction;
+    ActionPeace act;
 
-INCLUDE_ASM(show__19cCockpit_ExpCounter);
+    SetAction_Reverse(ctrl, &act, &flip, false, false);
+    if (ctrl->getAction() != ACTION_END) {
+        scaleX = numberScaleX * (act.rect[2] / 100.0f);
+        scaleY = numberScaleY * (act.rect[3] / 100.0f);
+        ColorBlend(color, baseColor, act.rgba);
+    }
+}
 
-INCLUDE_ASM(hide__19cCockpit_ExpCounter);
+void cCockpit_ExpCounter::act_ExpPacket()
+{
+    int isSet = 0;
 
-INCLUDE_ASM(getPolyDataPtr__19cCockpit_ExpCounter);
+    isPacketSet = 0;
+    if (packetInterval <= packetTime && packetQue.getRegistNum() > 0) {
+        for (int i = 0; i < PACKET_MAX; i++) {
+            if (!packet[i].getUse()) {
+                QUE_ITEM item = packetQue.pop();
+                packet[i].set(item.id, packetPriority, &packetAct);
+                packetTime = 0.0f;
+                isSet = 1;
+                break;
+            }
+        }
+    }
+    if (packet100Interval <= packet100Time && packet100Que.getRegistNum() > 0) {
+        for (int i = 0; i < PACKET100_MAX; i++) {
+            if (!packet100[i].getUse()) {
+                QUE_ITEM item = packet100Que.pop();
+                packet100[i].set(item.id, packetPriority, &packet100Act);
+                packet100Time = 0.0f;
+                isSet = 1;
+                break;
+            }
+        }
+    }
+    for (int i = 0; i < PACKET_MAX; i++)
+        exp += packet[i].move();
+    for (int i = 0; i < PACKET100_MAX; i++)
+        exp += packet100[i].move();
+    packetTime += 1.0f;
+    packet100Time += 1.0f;
+    if (!isSet) {
+        if (getAction() == ACTION_END)
+            exp = PlCtrl.get_ExpEnemy() + PlCtrl.get_ExpEvent();
+    } else {
+        isPacketSet = 1;
+    }
+}
 
-INCLUDE_ASM(getWorkDataPtr__19cCockpit_ExpCounter);
+void cCockpit_ExpCounter::idle()
+{
+}
 
-INCLUDE_ASM(update__19cCockpit_ExpCounter);
+void cCockpit_ExpCounter::show()
+{
+    labelPoly->resume();
+    number.resume();
+    for (int i = 0; i < PACKET_MAX; i++)
+        packet[i].resume();
+    for (int i = 0; i < PACKET100_MAX; i++)
+        packet100[i].resume();
+}
 
-INCLUDE_ASM(__10cExpPacket);
+void cCockpit_ExpCounter::hide()
+{
+    labelPoly->hide();
+    number.hide();
+    for (int i = 0; i < PACKET_MAX; i++)
+        packet[i].hide();
+    for (int i = 0; i < PACKET100_MAX; i++)
+        packet100[i].hide();
+}
 
-INCLUDE_ASM(_$_10cExpPacket);
+void *cCockpit_ExpCounter::getPolyDataPtr()
+{
+    return poly;
+}
 
-INCLUDE_ASM(set__10cExpPacketsiP7Action3);
+void *cCockpit_ExpCounter::getWorkDataPtr()
+{
+    return &numberTex;
+}
 
-INCLUDE_ASM(move__10cExpPacket);
+void cCockpit_ExpCounter::update()
+{
+    base.setPoly(&poly[POLY_BASE]);
+    labelPoly->setPoly(&poly[POLY_LABEL]);
+    base.update();
+    labelPoly->update();
+}
 
-INCLUDE_ASM(__16cComboEffectItem);
+cExpPacket::cExpPacket()
+{
+    exp = 0;
+    priority = 31;
+    packetAct = NULL;
+    isUse = 0;
+}
 
-INCLUDE_ASM(_$_16cComboEffectItem);
+cExpPacket::~cExpPacket()
+{
+    release();
+}
 
-INCLUDE_ASM(init__16cComboEffectItemP9cIdObjectP8cCockpitP11cTexManager);
+void cExpPacket::set(s16 exp_, int priority_, Action3 *action_)
+{
+    exp = exp_;
+    priority = priority_;
+    packetAct = action_;
+    isUse = 1;
+    setAction(ACTION_START);
+}
 
-INCLUDE_ASM(release__16cComboEffectItem);
+int cExpPacket::move()
+{
+    int gotExp = 0;
 
-INCLUDE_ASM(start__16cComboEffectItemUi);
+    if (!isUse)
+        return 0;
 
-INCLUDE_ASM(move__16cComboEffectItem);
+    ActionPeace act;
 
-INCLUDE_ASM(move_SlashLine__16cComboEffectItem);
+    switch (SetAction_Reverse(this, &act, packetAct, true, false)) {
+    case ACTION_START:
+        drawOn();
+        break;
+    case ACTION_IN:
+    case ACTION_WAIT:
+    case ACTION_OUT:
+        initFrame();
+        drawInt(exp, act.rect[0], act.rect[1], act.rect[2] * 0.01f, act.rect[3] * 0.01f, act.rgba, priority, true, 0,
+                cIdObject::CENTER_X | cIdObject::CENTER_Y, NULL, 0);
+        break;
+    case ACTION_STOP:
+        drawOff();
+        isUse = 0;
+        gotExp = exp;
+        break;
+    }
+    return gotExp;
+}
 
-INCLUDE_ASM(move_Combo1__16cComboEffectItem);
+cComboEffectItem::cComboEffectItem()
+{
+    release();
+}
 
-INCLUDE_ASM(move_ComboEffect__16cComboEffectItem);
+cComboEffectItem::~cComboEffectItem()
+{
+    release();
+}
 
-INCLUDE_ASM(move_ComboHitEffect__16cComboEffectItem);
+void cComboEffectItem::init(cIdObject *parent_, cCockpit *pCockpit_, cTexManager *texManager_)
+{
+    release();
+    parent = parent_;
+    pCockpit = pCockpit_;
+    texManager = texManager_;
+    slashPoly = grIdDrawManager->ReqIdPoly4FT();
+    comboPoly = grIdDrawManager->ReqIdPoly4FT();
+    effectPoly = grIdDrawManager->ReqIdPoly4FT();
+    inmortalPoly = grIdDrawManager->ReqIdPoly4FT();
+    slashPoly->setParent(parent);
+    comboPoly->setParent(parent);
+    effectPoly->setParent(parent);
+    inmortalPoly->setParent(parent);
+    slashPoly->SetTexManager(texManager);
+    comboPoly->SetTexManager(texManager);
+    effectPoly->SetTexManager(texManager);
+    inmortalPoly->SetTexManager(texManager);
+    slashPoly->DrawOff();
+    comboPoly->DrawOff();
+    effectPoly->DrawOff();
+    inmortalPoly->DrawOff();
+    for (u32 i = 0; i < TRAIL_MAX; i++) {
+        trailPoly[i] = grIdDrawManager->ReqIdPoly4FT();
+        trailPoly[i]->setParent(parent);
+        trailPoly[i]->SetTexManager(texManager);
+        trailPoly[i]->DrawOff();
+    }
+    inmortalState = INMORTAL_NONE;
+    blur.init(4);
+    hide();
+}
 
-INCLUDE_ASM(move_Inmortal_start__16cComboEffectItem);
+void cComboEffectItem::release()
+{
+    if (slashPoly)
+        grIdDrawManager->ReturnIdObject(slashPoly);
+    if (comboPoly)
+        grIdDrawManager->ReturnIdObject(comboPoly);
+    if (effectPoly)
+        grIdDrawManager->ReturnIdObject(effectPoly);
+    if (inmortalPoly)
+        grIdDrawManager->ReturnIdObject(inmortalPoly);
+    slashPoly = NULL;
+    comboPoly = NULL;
+    effectPoly = NULL;
+    inmortalPoly = NULL;
+    for (u32 i = 0; i < TRAIL_MAX; i++) {
+        if (trailPoly[i])
+            grIdDrawManager->ReturnIdObject(trailPoly[i]);
+        trailPoly[i] = NULL;
+    }
+    action.setAction(cActionCtrl::ACTION_END);
+    slashAction.setAction(cActionCtrl::ACTION_END);
+    comboAction.setAction(cActionCtrl::ACTION_END);
+    effectAction.setAction(cActionCtrl::ACTION_END);
+    inmortalAction.setAction(cActionCtrl::ACTION_END);
+    blurTime = 0;
+}
 
-INCLUDE_ASM(move_Inmortal_end__16cComboEffectItem);
+void cComboEffectItem::start(u32 rank_)
+{
+    rank = rank_;
+    slashDefault = &ComboPoly.slash;
+    inmortalDefault = &ComboPoly.inmortal;
+    switch (rank) {
+    case 1:
+        comboDefault = &ComboPoly.combo[0];
+        break;
+    case 2:
+        comboDefault = &ComboPoly.combo[1];
+        break;
+    case 3:
+        comboDefault = &ComboPoly.combo[2];
+        break;
+    case 4:
+        comboDefault = &ComboPoly.combo[3];
+        break;
+    default:
+        return;
+    }
+    slashData = *slashDefault;
+    comboData = *comboDefault;
+    inmortalData = *inmortalDefault;
+    effectData = comboData;
+    effectData.blendType = cIdObject::BLEND_ADD;
+    effectData.priority--;
+    slashPoly->setUpdateFlag(COMBO_UPDATE_ALL);
+    comboPoly->setUpdateFlag(COMBO_UPDATE_ALL);
+    effectPoly->setUpdateFlag(COMBO_UPDATE_ALL);
+    inmortalPoly->setUpdateFlag(COMBO_UPDATE_ALL);
+    update();
+    setUpdateFlag();
+    slashAct = &ComboWork.slash;
+    comboAct = &ComboWork.combo;
+    effectAct = &ComboWork.effect;
+    hitEffectAct = &ComboWork.hitEffect;
+    inmortalStartAct = &ComboWork.inmortalStart;
+    inmortalEndAct = &ComboWork.inmortalEnd;
+    inmortalEffAct = &ComboWork.inmortalEff;
+    inmortalMoveAct = &ComboWork.inmortalMove;
+    action.setAction(cActionCtrl::ACTION_START);
+    slashAction.setAction(cActionCtrl::ACTION_END);
+    comboAction.setAction(cActionCtrl::ACTION_END);
+    effectAction.setAction(cActionCtrl::ACTION_END);
+    inmortalAction.setAction(cActionCtrl::ACTION_END);
+    blurTime = 0;
+    inmortalState = INMORTAL_NONE;
+    drawOff();
+}
 
-INCLUDE_ASM(move_Inmortal_move__16cComboEffectItem);
+void cComboEffectItem::move()
+{
+    cActionCtrl *ctrl = &action;
+    int isNext;
 
-INCLUDE_ASM(move_Inmortal_eff__16cComboEffectItem);
+    do {
+        isNext = 0;
+        switch (ctrl->getAction()) {
+        case cActionCtrl::ACTION_START:
+            drawOff();
+            ctrl->setAction(ACTION_COMBO1);
+            slashPoly->DrawOn();
+            isNext = 1;
+            break;
+        case ACTION_COMBO1:
+            if (ComboWork.slashStart <= ctrl->getFrame() && ctrl->getFrame() < ComboWork.slashStart + 1
+                && slashAction.getAction() == cActionCtrl::ACTION_END) {
+                slashAction.setAction(cActionCtrl::ACTION_START);
+                slashPoly->DrawOn();
+            }
+            if (ComboWork.comboStart <= ctrl->getFrame() && ctrl->getFrame() < ComboWork.comboStart + 1
+                && comboAction.getAction() == cActionCtrl::ACTION_END) {
+                comboAction.setAction(cActionCtrl::ACTION_START);
+                comboPoly->DrawOn();
+                resetBlur(comboData.xywh, comboData.rot[2], BlurInterval);
+            }
+            if (ComboWork.effectStart <= ctrl->getFrame() && ctrl->getFrame() < ComboWork.effectStart + 1
+                && effectAction.getAction() == cActionCtrl::ACTION_END) {
+                effectAction.setAction(cActionCtrl::ACTION_START);
+                effectPoly->DrawOn();
+            }
+            move_SlashLine();
+            move_Combo1();
+            move_ComboEffect();
+            if (ComboWork.combo1End < ctrl->getFrame()) {
+                ctrl->setAction(ACTION_COMBO_HIT);
+                comboAction.setAction(cActionCtrl::ACTION_IN);
+            }
+            break;
+        case ACTION_COMBO_HIT:
+            if (move_ComboHitEffect() == 0) {
+                ctrl->setAction(ACTION_COMBO2);
+                comboAction.setAction(cActionCtrl::ACTION_IN);
+                resetBlur(comboData.xywh, comboData.rot[2], BlurInterval);
+            }
+            break;
+        case ACTION_COMBO2:
+            if (move_Combo2() == 0) {
+                comboAction.setAction(cActionCtrl::ACTION_END);
+                end();
+            }
+            break;
+        case cActionCtrl::ACTION_STOP:
+            hide();
+            drawOff();
+            ctrl->setAction(cActionCtrl::ACTION_END);
+            isNext = 1;
+            break;
+        }
+    } while (isNext);
 
-INCLUDE_ASM(move_Inmortal__16cComboEffectItem);
+    if (rank == RANK_MAX && inmortalState == INMORTAL_NONE && (PlCtrl.pPl->plFlag & PLFLG_DEVIL)) {
+        inmortalState = INMORTAL_START;
+        inmortalAction.setAction(cActionCtrl::ACTION_START);
+        inmortalPoly->DrawOn();
+        resetBlur(inmortalData.xywh, inmortalData.rot[2], BlurInterval);
+        if (PlCtrl.pPl->comboCounter > 400)
+            pCockpit->playSE(SE_INMORTAL, 0);
+    }
+    move_Inmortal();
+    ctrl->addFrame();
+    slashAction.addFrame();
+    comboAction.addFrame();
+    effectAction.addFrame();
+    inmortalAction.addFrame();
+}
 
-INCLUDE_ASM(move_Combo2__16cComboEffectItem);
+int cComboEffectItem::move_SlashLine()
+{
+    cActionCtrl *ctrl = &slashAction;
 
-INCLUDE_ASM(end__16cComboEffectItem);
+    if (ctrl->getAction() == cActionCtrl::ACTION_END)
+        return 0;
+    if (ctrl->getAction() == cActionCtrl::ACTION_STOP)
+        slashPoly->DrawOff();
 
-INCLUDE_ASM(update__16cComboEffectItem);
+    ActionPeace act;
+    u32 now = SetAction_Reverse(ctrl, &act, slashAct, true, false);
 
-INCLUDE_ASM(setUpdateFlag__16cComboEffectItem);
+    copyVec(slashData.xywh, act.rect);
+    copyVec(slashData.rgba, act.rgba);
+    return now != cActionCtrl::ACTION_END;
+}
 
-INCLUDE_ASM(show__16cComboEffectItem);
+int cComboEffectItem::move_Combo1()
+{
+    cActionCtrl *ctrl = &comboAction;
 
-INCLUDE_ASM(hide__16cComboEffectItem);
+    if (ctrl->getAction() == cActionCtrl::ACTION_END)
+        return 0;
 
-INCLUDE_ASM(drawOn__16cComboEffectItem);
+    ActionPeace act;
+    u32 now = SetAction_Reverse(ctrl, &act, &comboAct->in, true, false);
 
-INCLUDE_ASM(drawOff__16cComboEffectItem);
+    comboData.xywh[0] = act.rect[0];
+    comboData.xywh[1] = act.rect[1];
+    comboData.xywh[2] = comboDefault->xywh[2] * act.rect[2];
+    comboData.xywh[3] = comboDefault->xywh[3] * act.rect[3];
+    copyVec(comboData.rgba, act.rgba);
+    if (now == cActionCtrl::ACTION_STOP) {
+        switch (rank) {
+        case 1:
+            pCockpit->playSE(SE_COMBO100, 0);
+            break;
+        case 2:
+            pCockpit->playSE(SE_COMBO200, 0);
+            break;
+        case 3:
+            pCockpit->playSE(SE_COMBO300, 0);
+            break;
+        case 4:
+            pCockpit->playSE(SE_COMBO400, 0);
+            break;
+        }
+    }
+    return now != cActionCtrl::ACTION_END;
+}
 
-INCLUDE_ASM(__20cCockpit_ComboEffect);
+int cComboEffectItem::move_ComboEffect()
+{
+    cActionCtrl *ctrl = &effectAction;
 
-INCLUDE_ASM(_$_20cCockpit_ComboEffect);
+    if (ctrl->getAction() == cActionCtrl::ACTION_END)
+        return 0;
+    if (ctrl->getAction() == cActionCtrl::ACTION_STOP)
+        effectPoly->DrawOff();
 
-INCLUDE_ASM(init__20cCockpit_ComboEffect);
+    ActionPeace act;
+    u32 now;
 
-INCLUDE_ASM(setUpdateFlag__20cCockpit_ComboEffect);
+    if (action.getAction() != ACTION_COMBO_HIT)
+        now = SetAction_Reverse(ctrl, &act, effectAct, true, false);
+    else
+        now = SetAction_Reverse(ctrl, &act, hitEffectAct, true, false);
+    effectData.xywh[0] = act.rect[0];
+    effectData.xywh[1] = act.rect[1];
+    effectData.xywh[2] = comboDefault->xywh[2] * act.rect[2];
+    effectData.xywh[3] = comboDefault->xywh[3] * act.rect[3];
+    copyVec(effectData.rgba, act.rgba);
+    return now != cActionCtrl::ACTION_END;
+}
 
-INCLUDE_ASM(setPolyDefault__20cCockpit_ComboEffect);
+int cComboEffectItem::move_ComboHitEffect()
+{
+    cActionCtrl *ctrl = &effectAction;
 
-INCLUDE_ASM(setActionDefault__20cCockpit_ComboEffect);
+    if (PlCtrl.pPl->preComboCounter < PlCtrl.pPl->comboCounter) {
+        ctrl->setAction(cActionCtrl::ACTION_START);
+        effectPoly->DrawOn();
+        action.clearFrame();
+    }
+    move_ComboEffect();
+    if (EmCtrl.comboRank != rank) {
+        effectPoly->DrawOff();
+        return 0;
+    }
+    return 1;
+}
 
-INCLUDE_ASM(release__20cCockpit_ComboEffect);
+int cComboEffectItem::move_Inmortal_start()
+{
+    cActionCtrl *ctrl = &inmortalAction;
 
-INCLUDE_ASM(move__20cCockpit_ComboEffect);
+    if (rank != RANK_MAX) {
+        inmortalPoly->DrawOff();
+        return 0;
+    }
 
-INCLUDE_ASM(idle__20cCockpit_ComboEffect);
+    ActionPeace act;
+    u32 now = SetAction_Reverse(ctrl, &act, inmortalStartAct, true, false);
 
-INCLUDE_ASM(startComboEffect__20cCockpit_ComboEffectUi);
+    inmortalData.xywh[0] = act.rect[0];
+    inmortalData.xywh[1] = act.rect[1];
+    inmortalData.xywh[2] = inmortalDefault->xywh[2] * act.rect[2];
+    inmortalData.xywh[3] = inmortalDefault->xywh[3] * act.rect[3];
+    copyVec(inmortalData.rgba, act.rgba);
+    inmortalData.blendType = cIdObject::BLEND_ALPHA;
+    return now != cActionCtrl::ACTION_STOP;
+}
 
-INCLUDE_ASM(show__20cCockpit_ComboEffect);
+int cComboEffectItem::move_Inmortal_end()
+{
+    if (rank != RANK_MAX) {
+        inmortalPoly->DrawOff();
+        return 0;
+    }
 
-INCLUDE_ASM(hide__20cCockpit_ComboEffect);
+    cActionCtrl *ctrl = &inmortalAction;
 
-INCLUDE_ASM(getPolyDataPtr__20cCockpit_ComboEffect);
+    if (ctrl->getAction() == cActionCtrl::ACTION_STOP)
+        inmortalPoly->DrawOff();
 
-INCLUDE_ASM(getWorkDataPtr__20cCockpit_ComboEffect);
+    ActionPeace act;
+    u32 now = SetAction_Reverse(ctrl, &act, inmortalEndAct, true, false);
 
-INCLUDE_ASM(update__20cCockpit_ComboEffect);
+    inmortalData.xywh[0] = act.rect[0];
+    inmortalData.xywh[1] = act.rect[1];
+    inmortalData.xywh[2] = inmortalDefault->xywh[2] * act.rect[2];
+    inmortalData.xywh[3] = inmortalDefault->xywh[3] * act.rect[3];
+    copyVec(inmortalData.rgba, act.rgba);
+    /* FAKE: the same in both arms; the game has a test here that decides nothing */
+    if (now == cActionCtrl::ACTION_OUT)
+        inmortalData.blendType = cIdObject::BLEND_ADD;
+    else
+        inmortalData.blendType = cIdObject::BLEND_ADD;
+    return now != cActionCtrl::ACTION_STOP;
+}
+
+int cComboEffectItem::move_Inmortal_move()
+{
+    cActionCtrl *ctrl = &inmortalAction;
+
+    if (rank != RANK_MAX) {
+        inmortalPoly->DrawOff();
+        return 0;
+    }
+
+    ActionPeace act;
+    u32 now = SetAction_Reverse(ctrl, &act, inmortalMoveAct, true, false);
+
+    inmortalData.xywh[0] = act.rect[0];
+    inmortalData.xywh[1] = act.rect[1];
+    inmortalData.xywh[2] = inmortalDefault->xywh[2] * act.rect[2];
+    inmortalData.xywh[3] = inmortalDefault->xywh[3] * act.rect[3];
+    copyVec(inmortalData.rgba, act.rgba);
+    inmortalData.blendType = cIdObject::BLEND_ALPHA;
+    return now != cActionCtrl::ACTION_STOP;
+}
+
+int cComboEffectItem::move_Inmortal_eff()
+{
+    if (rank != RANK_MAX) {
+        inmortalPoly->DrawOff();
+        return 0;
+    }
+
+    cActionCtrl *ctrl = &inmortalAction;
+
+    if ((PlCtrl.pPl->plFlag & PLFLG_DEVIL) && ctrl->getAction() == cActionCtrl::ACTION_END)
+        ctrl->setAction(cActionCtrl::ACTION_START);
+
+    ActionPeace act;
+
+    SetAction_Reverse(ctrl, &act, inmortalEffAct, true, false);
+    inmortalData.xywh[0] = act.rect[0];
+    inmortalData.xywh[1] = act.rect[1];
+    inmortalData.xywh[2] = inmortalDefault->xywh[2] * act.rect[2];
+    inmortalData.xywh[3] = inmortalDefault->xywh[3] * act.rect[3];
+    copyVec(inmortalData.rgba, act.rgba);
+    inmortalData.blendType = cIdObject::BLEND_ADD;
+    if (!(PlCtrl.pPl->plFlag & PLFLG_DEVIL) && ctrl->getAction() == cActionCtrl::ACTION_END)
+        return 0;
+    return 1;
+}
+
+int cComboEffectItem::move_Inmortal()
+{
+    if (rank != RANK_MAX) {
+        inmortalPoly->DrawOff();
+        return 1;
+    }
+    switch (inmortalState) {
+    case INMORTAL_START:
+        if (move_Inmortal_start() == 0) {
+            inmortalState = INMORTAL_MOVE;
+            inmortalAction.setAction(cActionCtrl::ACTION_START);
+        }
+        break;
+    case INMORTAL_MOVE:
+        if (move_Inmortal_move() == 0) {
+            inmortalState = INMORTAL_EFF;
+            inmortalAction.setAction(cActionCtrl::ACTION_START);
+        }
+        break;
+    case INMORTAL_EFF:
+        if (move_Inmortal_eff() == 0) {
+            inmortalState = INMORTAL_END;
+            inmortalAction.setAction(cActionCtrl::ACTION_START);
+        }
+        break;
+    case INMORTAL_END:
+        if (move_Inmortal_end() == 0) {
+            inmortalState = INMORTAL_NONE;
+            inmortalAction.setAction(cActionCtrl::ACTION_END);
+        }
+        break;
+    default:
+        inmortalPoly->DrawOff();
+        inmortalState = INMORTAL_NONE;
+        break;
+    }
+    return 1;
+}
+
+int cComboEffectItem::move_Combo2()
+{
+    cActionCtrl *ctrl = &comboAction;
+
+    if (ctrl->getAction() == cActionCtrl::ACTION_END)
+        return 0;
+
+    f32 rate = ctrl->getFrame() / comboAct->curveTime;
+    VEC rect;
+
+    Hermite3(rect, &comboAct->curve, rate);
+    comboData.xywh[0] = rect[0];
+    comboData.xywh[1] = rect[1];
+    comboData.xywh[2] = comboDefault->xywh[2] * rect[2];
+    comboData.xywh[3] = comboDefault->xywh[3] * rect[3];
+    comboData.rot[2] = Adjust_theta(comboData.rot[2] + ComboWork.combo2Rot);
+    if (ctrl->getFrame() < comboAct->curveTime)
+        return 1;
+    comboPoly->DrawOff();
+    return 0;
+}
+
+void cComboEffectItem::end()
+{
+    action.setAction(cActionCtrl::ACTION_STOP);
+    slashAction.setAction(cActionCtrl::ACTION_STOP);
+    comboAction.setAction(cActionCtrl::ACTION_STOP);
+    effectAction.setAction(cActionCtrl::ACTION_STOP);
+    inmortalAction.setAction(cActionCtrl::ACTION_STOP);
+}
+
+void cComboEffectItem::update()
+{
+    int isTrail = 0;
+
+    slashPoly->setPoly(&slashData);
+    comboPoly->setPoly(&comboData);
+    effectPoly->setPoly(&effectData);
+    inmortalPoly->setPoly(&inmortalData);
+    slashPoly->update();
+    comboPoly->update();
+    effectPoly->update();
+    inmortalPoly->update();
+    if (comboAction.getAction() != cActionCtrl::ACTION_END
+        && (action.getAction() == ACTION_COMBO_HIT || action.getAction() == ACTION_COMBO2) && action.getFrame() > 1.0f)
+        isTrail = 1;
+
+    PolyData data;
+    PolyData *now;
+    int num = 0;
+
+    if (inmortalState != INMORTAL_END && inmortalState != INMORTAL_NONE) {
+        now = &inmortalData;
+        data = *now;
+        switch (inmortalState) {
+        case INMORTAL_START:
+            break;
+        case INMORTAL_EFF:
+            num = TRAIL_MAX;
+            break;
+        default:
+            num = MIN((int)(inmortalAction.getFrame() - 1.0f), TRAIL_MAX);
+            num = num >= 0 ? num : 0;
+            break;
+        }
+    } else {
+        now = &comboData;
+        data = *now;
+        if (action.getAction() != ACTION_COMBO1 || comboAction.getAction() == cActionCtrl::ACTION_END) {
+            num = MIN((u32)(comboAction.getFrameEnable() - 1.0f), TRAIL_MAX);
+            num = num >= 0 ? num : 0;
+        }
+    }
+    if (isTrail == 1) {
+        for (int i = 0; i < num; i++) {
+            f32 rate = 1.0f - (i + 1.0f) / 5.0f;
+            BlurWork work = *blur.get(i);
+
+            copyVec(data.xywh, work.xywh);
+            data.rot[2] = work.rot;
+            data.rgba[3] = FloatBlend(now->rgba[3] * 0.5f, 0.0f, rate);
+            data.priority -= i;
+            trailPoly[i]->setPoly(&data);
+            trailPoly[i]->update();
+            trailPoly[i]->DrawOn();
+        }
+        for (int i = num; i < TRAIL_MAX; i++)
+            trailPoly[i]->DrawOff();
+    } else {
+        for (u32 i = 0; i < TRAIL_MAX; i++)
+            trailPoly[i]->DrawOff();
+    }
+    if (blurTime % BlurInterval == 0) {
+        BlurWork work;
+
+        copyVec(work.xywh, now->xywh);
+        work.rot = now->rot[2];
+        blur.set(work);
+    }
+    blurTime++;
+}
+
+void cComboEffectItem::setUpdateFlag()
+{
+    slashPoly->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT);
+    comboPoly->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT);
+    effectPoly->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT);
+    inmortalPoly->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT);
+    for (u32 i = 0; i < TRAIL_MAX; i++)
+        trailPoly[i]->setUpdateFlag(COMBO_UPDATE_ALL);
+}
+
+void cComboEffectItem::show()
+{
+    slashPoly->resume();
+    comboPoly->resume();
+    effectPoly->resume();
+    inmortalPoly->resume();
+    for (u32 i = 0; i < TRAIL_MAX; i++)
+        trailPoly[i]->resume();
+}
+
+void cComboEffectItem::hide()
+{
+    slashPoly->hide();
+    comboPoly->hide();
+    effectPoly->hide();
+    inmortalPoly->hide();
+    for (u32 i = 0; i < TRAIL_MAX; i++)
+        trailPoly[i]->hide();
+}
+
+void cComboEffectItem::drawOn()
+{
+    slashPoly->DrawOn();
+    comboPoly->DrawOn();
+    effectPoly->DrawOn();
+    inmortalPoly->DrawOn();
+    for (u32 i = 0; i < TRAIL_MAX; i++)
+        trailPoly[i]->DrawOn();
+}
+
+void cComboEffectItem::drawOff()
+{
+    slashPoly->DrawOff();
+    comboPoly->DrawOff();
+    effectPoly->DrawOff();
+    inmortalPoly->DrawOff();
+    for (u32 i = 0; i < TRAIL_MAX; i++)
+        trailPoly[i]->DrawOff();
+}
+
+cCockpit_ComboEffect::cCockpit_ComboEffect()
+{
+    memset(&polyData, 0, sizeof(polyData));
+    memset(&workData, 0, getWorkSize());
+}
+
+cCockpit_ComboEffect::~cCockpit_ComboEffect()
+{
+    release();
+}
+
+void cCockpit_ComboEffect::init()
+{
+    commonInit();
+    release();
+    for (u32 i = 0; i < cComboEffectItem::RANK_MAX; i++)
+        item[i].init(&base, pCockpit, pCockpit->getTexManager());
+    for (u32 i = 0; i < cComboEffectItem::RANK_MAX; i++)
+        item[i].drawOff();
+    update();
+    setUpdateFlag();
+    hide();
+}
+
+void cCockpit_ComboEffect::setUpdateFlag()
+{
+}
+
+void cCockpit_ComboEffect::setPolyDefault()
+{
+    initPolyF(&ComboPoly.base);
+    ComboPoly.base.xywh[0] = 110.0f;
+    ComboPoly.base.xywh[1] = 224.0f;
+
+    PolyData *data = &ComboPoly.slash;
+    initPolyFT(data);
+    setVec(data->xywh, 0.0f, 0.0f, 128.0f, 16.0f);
+    setVec(data->rot, 0.0f, 0.0f, -0.3f, 0.0f);
+    setVec(data->rgba, 128.0f, 128.0f, 128.0f, 128.0f);
+    setVec(data->ft.uv, 0.27f, 0.44f, 1.0f, 0.63f);
+    data->ft.texNo = 14;
+    data->center = cIdObject::CENTER_Y;
+    data->blendType = cIdObject::BLEND_ALPHA;
+    data->priority = 13;
+
+    data = &ComboPoly.combo[0];
+    initPolyFT(data);
+    setVec(data->xywh, 0.0f, 0.0f, 128.0f, 128.0f);
+    setVec(data->rot, 0.0f, 0.0f, -0.3f, 0.0f);
+    setVec(data->rgba, 128.0f, 128.0f, 128.0f, 128.0f);
+    setVec(data->ft.uv, 0.0f, 0.0f, 1.0f, 1.0f);
+    data->ft.texNo = 7;
+    data->center = cIdObject::CENTER_X | cIdObject::CENTER_Y;
+    data->blendType = cIdObject::BLEND_ALPHA;
+    data->priority = ComboPoly.slash.priority - 1;
+
+    data = &ComboPoly.combo[1];
+    initPolyFT(data);
+    setVec(data->xywh, 0.0f, 0.0f, 128.0f, 128.0f);
+    setVec(data->rot, 0.0f, 0.0f, -0.3f, 0.0f);
+    setVec(data->rgba, 128.0f, 128.0f, 128.0f, 128.0f);
+    setVec(data->ft.uv, 0.0f, 0.0f, 1.0f, 1.0f);
+    data->ft.texNo = 3;
+    data->center = cIdObject::CENTER_X | cIdObject::CENTER_Y;
+    data->blendType = cIdObject::BLEND_ALPHA;
+    data->priority = ComboPoly.combo[0].priority;
+
+    data = &ComboPoly.combo[2];
+    initPolyFT(data);
+    setVec(data->xywh, 0.0f, 0.0f, 180.0f, 210.0f);
+    setVec(data->rot, 0.0f, 0.0f, -0.3f, 0.0f);
+    setVec(data->rgba, 128.0f, 128.0f, 128.0f, 128.0f);
+    setVec(data->ft.uv, 0.0f, 0.0f, 1.0f, 1.0f);
+    data->ft.texNo = 15;
+    data->center = cIdObject::CENTER_X | cIdObject::CENTER_Y;
+    data->blendType = cIdObject::BLEND_ALPHA;
+    data->priority = ComboPoly.combo[0].priority;
+
+    data = &ComboPoly.combo[3];
+    initPolyFT(data);
+    setVec(data->xywh, 0.0f, 0.0f, 200.0f, 90.0f);
+    setVec(data->rot, 0.0f, 0.0f, -0.3f, 0.0f);
+    setVec(data->rgba, 128.0f, 128.0f, 128.0f, 128.0f);
+    setVec(data->ft.uv, 0.0f, 0.615f, 1.0f, 1.0f);
+    data->ft.texNo = 34;
+    data->center = cIdObject::CENTER_X | cIdObject::CENTER_Y;
+    data->blendType = cIdObject::BLEND_ALPHA;
+    data->priority = ComboPoly.combo[0].priority;
+
+    data = &ComboPoly.inmortal;
+    initPolyFT(data);
+    setVec(data->xywh, 0.0f, 0.0f, 200.0f, 110.0f);
+    setVec(data->rot, 0.0f, 0.0f, -0.15f, 0.0f);
+    setVec(data->rgba, 128.0f, 128.0f, 128.0f, 128.0f);
+    setVec(data->ft.uv, 0.0f, 0.0f, 1.0f, 0.61f);
+    data->ft.texNo = 34;
+    data->center = cIdObject::CENTER_X | cIdObject::CENTER_Y;
+    data->blendType = cIdObject::BLEND_ALPHA;
+    data->priority = ComboPoly.combo[0].priority - 2;
+
+    setActionDefault();
+}
+
+void cCockpit_ComboEffect::setActionDefault()
+{
+    Action3 *action;
+
+    action = &ComboWork.slash;
+    setVec(action->start.rect, -160.0f, 32.0f, 0.0f, 4.0f);
+    setVec(action->wait.rect, -160.0f, -16.0f, 320.0f, 12.0f);
+    setVec(action->end.rect, -160.0f, -16.0f, 320.0f, 0.0f);
+    setVec(action->start.rgba, 128.0f, 128.0f, 160.0f, 32.0f);
+    setVec(action->wait.rgba, 255.0f, 255.0f, 255.0f, 64.0f);
+    setVec(action->end.rgba, 192.0f, 192.0f, 192.0f, 0.0f);
+    action->startTime = 10.0f;
+    action->waitTime = 10.0f;
+    action->endTime = 15.0f;
+
+    action = &ComboWork.combo.in;
+    setVec(action->start.rect, -160.0f, 24.0f, 1.0f, 1.0f);
+    setVec(action->wait.rect, 3.0f, -33.5f, 1.0f, 1.0f);
+    setVec(action->end.rect, 3.0f, -33.5f, 1.0f, 1.0f);
+    setVec(action->start.rgba, 64.0f, 64.0f, 64.0f, 128.0f);
+    setVec(action->wait.rgba, 192.0f, 192.0f, 192.0f, 128.0f);
+    setVec(action->end.rgba, 128.0f, 128.0f, 128.0f, 128.0f);
+    action->startTime = 12.0f;
+    action->waitTime = 10.0f;
+    action->endTime = 0.0f;
+
+    copyVec(ComboWork.combo.curve.start, action->end.rect);
+    copyVec(ComboWork.combo.curve.end, action->end.rect);
+    ComboWork.combo.curve.end[2] = 3.0f;
+    ComboWork.combo.curve.end[3] = 0.0f;
+    setVec(ComboWork.combo.curve.startTangent, 0.0f, 0.0f, 0.0f, 2.0f);
+    setVec(ComboWork.combo.curve.endTangent, 0.0f, 0.0f, 8.0f, 0.0f);
+    ComboWork.combo.curveTime = 10.0f;
+
+    action = &ComboWork.effect;
+    setVec(action->start.rect, 4.0f, -34.0f, 4.0f, 4.0f);
+    setVec(action->wait.rect, 4.0f, -34.0f, 1.125f, 1.125f);
+    setVec(action->end.rect, 4.0f, -34.0f, 1.0f, 1.0f);
+    setVec(action->start.rgba, 64.0f, 64.0f, 64.0f, 128.0f);
+    setVec(action->wait.rgba, 255.0f, 255.0f, 255.0f, 128.0f);
+    setVec(action->end.rgba, 0.0f, 0.0f, 0.0f, 128.0f);
+    action->startTime = 8.0f;
+    action->waitTime = 3.0f;
+    action->endTime = 30.0f;
+
+    action = &ComboWork.hitEffect;
+    setVec(action->start.rect, 4.0f, -34.0f, 2.0f, 3.0f);
+    setVec(action->wait.rect, 4.0f, -34.0f, 1.125f, 1.125f);
+    setVec(action->end.rect, 4.0f, -34.0f, 1.0f, 1.0f);
+    setVec(action->start.rgba, 64.0f, 64.0f, 64.0f, 128.0f);
+    setVec(action->wait.rgba, 196.0f, 196.0f, 196.0f, 128.0f);
+    setVec(action->end.rgba, 0.0f, 0.0f, 0.0f, 128.0f);
+    action->startTime = 8.0f;
+    action->waitTime = 3.0f;
+    action->endTime = 30.0f;
+
+    action = &ComboWork.inmortalStart;
+    setVec(action->start.rect, 0.0f, -55.0f, 4.0f, 4.0f);
+    setVec(action->wait.rect, 0.0f, -55.0f, 1.0f, 1.0f);
+    setVec(action->end.rect, 0.0f, -55.0f, 1.0f, 1.0f);
+    setVec(action->start.rgba, 128.0f, 128.0f, 128.0f, 128.0f);
+    setVec(action->wait.rgba, 255.0f, 255.0f, 255.0f, 128.0f);
+    setVec(action->end.rgba, 128.0f, 128.0f, 128.0f, 128.0f);
+    action->startTime = 30.0f;
+    action->waitTime = 5.0f;
+    action->endTime = 120.0f;
+
+    action = &ComboWork.inmortalMove;
+    copyVec(action->start.rect, ComboWork.inmortalStart.end.rect);
+    action->start.rect[2] = 1.0f;
+    action->start.rect[3] = 1.0f;
+    setVec(action->wait.rect, -10.0f, 175.0f, 0.9f, 0.9f);
+    copyVec(action->end.rect, action->wait.rect);
+    setVec(action->start.rgba, 128.0f, 128.0f, 128.0f, 128.0f);
+    setVec(action->wait.rgba, 128.0f, 128.0f, 128.0f, 128.0f);
+    setVec(action->end.rgba, 128.0f, 128.0f, 128.0f, 128.0f);
+    action->startTime = 20.0f;
+    action->waitTime = 0.0f;
+    action->endTime = 0.0f;
+
+    action = &ComboWork.inmortalEff;
+    copyVec(action->start.rect, ComboWork.inmortalMove.end.rect);
+    action->start.rect[2] = 0.9f;
+    action->start.rect[3] = 0.9f;
+    copyVec(action->wait.rect, ComboWork.inmortalMove.end.rect);
+    action->wait.rect[2] = 1.0f;
+    action->wait.rect[3] = 1.0f;
+    copyVec(action->end.rect, ComboWork.inmortalMove.end.rect);
+    action->end.rect[2] = 0.9f;
+    action->end.rect[3] = 0.9f;
+    setVec(action->start.rgba, 64.0f, 64.0f, 64.0f, 128.0f);
+    setVec(action->wait.rgba, 160.0f, 160.0f, 160.0f, 128.0f);
+    setVec(action->end.rgba, 64.0f, 64.0f, 64.0f, 128.0f);
+    action->startTime = 8.0f;
+    action->waitTime = 2.0f;
+    action->endTime = 20.0f;
+
+    action = &ComboWork.inmortalEnd;
+    copyVec(action->start.rect, ComboWork.inmortalEff.end.rect);
+    action->start.rect[2] = 0.8f;
+    action->start.rect[3] = 0.8f;
+    action->wait.rect[0] = 150.0f;
+    action->wait.rect[1] = -100.0f;
+    action->wait.rect[2] = 4.0f;
+    action->wait.rect[3] = 4.0f;
+    copyVec(action->end.rect, ComboWork.inmortalEff.end.rect);
+    action->end.rect[2] = 0.0f;
+    action->end.rect[3] = 0.0f;
+    setVec(action->start.rgba, 128.0f, 128.0f, 128.0f, 128.0f);
+    setVec(action->wait.rgba, 0.0f, 0.0f, 0.0f, 128.0f);
+    setVec(action->end.rgba, 0.0f, 0.0f, 0.0f, 128.0f);
+    action->startTime = 20.0f;
+    action->waitTime = 0.0f;
+    action->endTime = 0.0f;
+
+    ComboWork.slashStart = 0;
+    ComboWork.comboStart = 8;
+    ComboWork.effectStart = 16;
+    ComboWork.field_0x3dc = 25;
+    ComboWork.combo1End = 40;
+    ComboWork.combo2Rot = 0.0f;
+    ComboWork.field_0x3e8 = 3;
+}
+
+void cCockpit_ComboEffect::release()
+{
+    for (u32 i = 0; i < cComboEffectItem::RANK_MAX; i++)
+        item[i].release();
+    field_0x114 = 0;
+}
+
+void cCockpit_ComboEffect::move()
+{
+    idle();
+    for (u32 i = 0; i < cComboEffectItem::RANK_MAX; i++)
+        item[i].move();
+    addFrame();
+    update();
+}
+
+void cCockpit_ComboEffect::idle()
+{
+    if (EmCtrl.comboRank != EmCtrl.comboRankOld && EmCtrl.comboRank != 0)
+        startComboEffect(EmCtrl.comboRank);
+}
+
+void cCockpit_ComboEffect::startComboEffect(u32 rank)
+{
+    item[rank - 1].start(rank);
+}
+
+void cCockpit_ComboEffect::show()
+{
+    for (u32 i = 0; i < cComboEffectItem::RANK_MAX; i++)
+        item[i].show();
+}
+
+void cCockpit_ComboEffect::hide()
+{
+    for (u32 i = 0; i < cComboEffectItem::RANK_MAX; i++)
+        item[i].hide();
+}
+
+void *cCockpit_ComboEffect::getPolyDataPtr()
+{
+    return &polyData;
+}
+
+void *cCockpit_ComboEffect::getWorkDataPtr()
+{
+    return &workData;
+}
+
+void cCockpit_ComboEffect::update()
+{
+    base.setPoly(&ComboPoly.base);
+    base.update();
+    for (u32 i = 0; i < cComboEffectItem::RANK_MAX; i++) {
+        if (item[i].isMoving())
+            item[i].update();
+    }
+}

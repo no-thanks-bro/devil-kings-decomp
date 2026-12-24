@@ -13,7 +13,7 @@ template <class T>
 class cRingBuffer
 {
 public:
-    cRingBuffer() : buffer(0), num(0), pos(0) {}
+    cRingBuffer();
     virtual ~cRingBuffer();
     void init(u32 n);
     void release();
@@ -26,6 +26,11 @@ public:
     int pos;   /* 0x8 */
     /* 0xC: virtual table */
 };
+
+template <class T>
+cRingBuffer<T>::cRingBuffer() : buffer(0), num(0), pos(0)
+{
+}
 
 template <class T>
 cRingBuffer<T>::~cRingBuffer()

@@ -18,7 +18,7 @@ class cIdPoly4FT;
 struct BlurWork
 {
     VEC xywh; /* 0x00: as in PolyData */
-    VEC rot;  /* 0x10: only z is set */
+    f32 rot;  /* 0x10: around z */
     /* size 0x20 */
 };
 
@@ -448,30 +448,31 @@ public:
     /* size 0x3F0 */
 };
 
-class cExpPacket
+/* Experience that has just been won: a number that flies to the sum. */
+class cExpPacket : public cActionCtrl, public cDrawNumber
 {
 public:
     cExpPacket();
     ~cExpPacket();
-    void set(s16, int, Action3 *);
+    void set(s16 exp, int priority, Action3 *action);
+    /* Returns the experience when the number has arrived, else 0. */
     int move();
+    int getUse() { return isUse; }
 
-    cActionCtrl field_0x00; /* 0x000 */
-    cDrawNumber field_0x14; /* 0x014 */
-    int field_0x6c;         /* 0x06C */
-    s16 field_0x70;         /* 0x070 */
-    u8 field_0x72[0x2];     /* 0x072 */
-    int field_0x74;         /* 0x074 */
-    Action3 *field_0x78;    /* 0x078 */
-    /* size 0x7C or more */
+    int isUse;          /* 0x6C */
+    s16 exp;            /* 0x70 */
+    int priority;       /* 0x74 */
+    Action3 *packetAct; /* 0x78 */
+    /* size 0x7C */
 };
 
+/* The experience the player has won in this battle. */
 class cCockpit_ExpCounter : public cCockpitParts
 {
 public:
     cCockpit_ExpCounter();
     virtual ~cCockpit_ExpCounter();
-    void setExp(u32);
+    void setExp(u32 exp);
     void init();
     virtual void setPolyDefault();
     virtual void setUpdateFlag();
@@ -489,62 +490,72 @@ public:
     virtual int getPolyNum() { return 5; }
     virtual int getWorkSize() { return 1248; }
 
-    u8 field_0x120[0x20];       /* 0x120 */
-    PolyData field_0x140;       /* 0x140 */
-    PolyData field_0x1d0;       /* 0x1D0 */
-    u8 field_0x260[0x94];       /* 0x260 */
-    cExpPacket field_0x2f4[2];  /* 0x2F4 */
-    u8 field_0x3ec[0x24];       /* 0x3EC */
-    f32 workDataPtr;            /* 0x410 ? */
-    f32 field_0x414;            /* 0x414 ? */
-    f32 field_0x418;            /* 0x418 ? */
-    f32 field_0x41c;            /* 0x41C ? */
-    int field_0x420;            /* 0x420 ? */
-    u8 field_0x424[0x15C];      /* 0x424 */
-    Action3 field_0x580;        /* 0x580 */
+    enum
+    {
+        PACKET_MAX = 6,
+        PACKET100_MAX = 4,
+        NUMBER_PRIORITY = 10,
+        EXP_MAX = 999999
+    };
+    enum
+    {
+        POLY_BASE = 0,
+        POLY_LABEL = 1, /* what stands beside the number */
+        POLY_MAX = 5
+    };
+
+    cActionCtrl flipAction;     /* 0x120: the number changes */
+    PolyData poly[POLY_MAX];    /* 0x140 */
+    TEX numberTex;              /* 0x410: from here on the work data, getWorkSize() bytes */
+    u8 field_0x430[0x150];      /* 0x430 */
+    Action3 flip;               /* 0x580: width and height in percent */
     u8 field_0x5f0[0xE0];       /* 0x5F0 */
-    VEC field_0x6d0;            /* 0x6D0 ? */
+    VEC numberColor;            /* 0x6D0 */
     u8 field_0x6e0[0x10];       /* 0x6E0 */
-    f32 field_0x6f0;            /* 0x6F0 ? */
-    f32 field_0x6f4;            /* 0x6F4 ? */
+    f32 numberScaleX;           /* 0x6F0 */
+    f32 numberScaleY;           /* 0x6F4 */
     u8 field_0x6f8[0x10C];      /* 0x6F8 */
-    f32 field_0x804;            /* 0x804 ? */
-    f32 field_0x808;            /* 0x808 ? */
-    int field_0x80c;            /* 0x80C ? */
-    Action3 field_0x810;        /* 0x810 */
-    Action3 field_0x880;        /* 0x880 */
-    f32 field_0x8f0;            /* 0x8F0 */
-    f32 field_0x8f4;            /* 0x8F4 */
-    u8 field_0x8f8[0x8];        /* 0x8F8 */
-    f32 field_0x900;            /* 0x900 */
-    u8 field_0x904[0xC];        /* 0x904 */
-    f32 field_0x910;            /* 0x910 */
-    u8 field_0x914[0xC];        /* 0x914 */
-    int field_0x920;            /* 0x920 */
-    int field_0x924;            /* 0x924 */
-    cDrawNumber field_0x928;    /* 0x928 */
-    cIdPoly4FT *field_0x980;    /* 0x980 */
-    f32 field_0x984;            /* 0x984 ? */
-    f32 field_0x988;            /* 0x988 ? */
-    cQue field_0x98c;           /* 0x98C */
-    cQue field_0xb94;           /* 0xB94 */
-    cExpPacket field_0xd9c;     /* 0xD9C */
-    cExpPacket field_0xe18[4];  /* 0xE18 */
-    cExpPacket field_0x1008;    /* 0x1008 */
-    cExpPacket field_0x1084;    /* 0x1084 */
-    cExpPacket field_0x1100[2]; /* 0x1100 */
-    cExpPacket field_0x11f8;    /* 0x11F8 */
-    /* size 0x1280 or more */
+    f32 packetInterval;         /* 0x804: frames from one packet to the next */
+    f32 packet100Interval;      /* 0x808 */
+    int packetPriority;         /* 0x80C */
+    Action3 packetAct;          /* 0x810 */
+    Action3 packet100Act;       /* 0x880 */
+    f32 scaleX;                 /* 0x8F0: of the number in this frame */
+    f32 scaleY;                 /* 0x8F4 */
+    VEC baseColor;              /* 0x900 */
+    VEC color;                  /* 0x910 */
+    u32 exp;                    /* 0x920: as it is shown */
+    int isPacketSet;            /* 0x924: in this frame */
+    cDrawNumber number;         /* 0x928 */
+    cIdPoly4FT *labelPoly;      /* 0x980 */
+    f32 packetTime;             /* 0x984: since the last packet */
+    f32 packet100Time;          /* 0x988 */
+    cQue packetQue;             /* 0x98C */
+    cQue packet100Que;          /* 0xB94: experience of 100 and more */
+    cExpPacket packet[PACKET_MAX];       /* 0xD9C */
+    cExpPacket packet100[PACKET100_MAX]; /* 0x1084 */
+    /* size 0x1280 */
 };
 
+/* A picture comes in, and later goes on a curve. */
+struct COMBO_ACTION
+{
+    Action3 in;         /* 0x00 */
+    Hermite3Data curve; /* 0x70 */
+    f32 curveTime;      /* 0xB0 */
+    /* size 0xC0 */
+};
+
+/* The picture that praises a combo of 100, 200, 300 or 400 blows. */
 class cComboEffectItem
 {
 public:
     cComboEffectItem();
     ~cComboEffectItem();
-    void init(cIdObject *, cCockpit *, cTexManager *);
+    void init(cIdObject *parent, cCockpit *pCockpit, cTexManager *texManager);
     void release();
-    void start(u32);
+    void start(u32 rank);
+    /* The moves return 0 when they have come to their end. */
     void move();
     int move_SlashLine();
     int move_Combo1();
@@ -563,54 +574,83 @@ public:
     void hide();
     void drawOn();
     void drawOff();
-    /* GUESS: the whole trail begins where the number is now. */
-    void resetBlur(int time)
+    /* The whole trail begins where the picture is now. */
+    void resetBlur(f32 *xywh, f32 rot, u32 time)
     {
         BlurWork work;
 
         blurTime = time;
-        copyVec(work.xywh, field_0x110.xywh);
-        work.rot[2] = field_0x110.rot[2];
+        copyVec(work.xywh, xywh);
+        work.rot = rot;
         blur.fill(work);
     }
+    int isMoving() { return action.getAction() != cActionCtrl::ACTION_END; }
 
-    cIdObject *field_0x00;             /* 0x000 */
-    cCockpit *field_0x04;              /* 0x004 */
-    cTexManager *field_0x08;           /* 0x008 ? */
-    int field_0x0c;                    /* 0x00C */
-    cActionCtrl field_0x10;            /* 0x010 */
-    cActionCtrl field_0x24;            /* 0x024 */
-    cActionCtrl field_0x38;            /* 0x038 */
-    cActionCtrl field_0x4c;            /* 0x04C */
-    cActionCtrl field_0x60;            /* 0x060 */
-    void *field_0x74;                  /* 0x074 ? */
-    void *field_0x78;                  /* 0x078 */
-    void *field_0x7c;                  /* 0x07C */
-    PolyData field_0x80;               /* 0x080 */
-    PolyData field_0x110;              /* 0x110 */
-    PolyData field_0x1a0;              /* 0x1A0 */
-    PolyData field_0x230;              /* 0x230 */
-    Action3 *field_0x2c0;              /* 0x2C0 */
-    Action3 *field_0x2c4;              /* 0x2C4 */
-    Action3 *field_0x2c8;              /* 0x2C8 */
-    Action3 *field_0x2cc;              /* 0x2CC */
-    Action3 *field_0x2d0;              /* 0x2D0 */
-    Action3 *field_0x2d4;              /* 0x2D4 */
-    Action3 *field_0x2d8;              /* 0x2D8 */
-    Action3 *field_0x2dc;              /* 0x2DC */
-    cIdPoly4FT *field_0x2e0;           /* 0x2E0 */
-    cIdPoly4FT *field_0x2e4;           /* 0x2E4 */
-    cIdPoly4FT *field_0x2e8;           /* 0x2E8 */
-    cIdPoly4FT *field_0x2ec;           /* 0x2EC */
-    cIdPoly4FT *field_0x2f0[2];        /* 0x2F0 */
-    cIdPoly4FT *field_0x2f8;           /* 0x2F8 */
+    enum
+    {
+        RANK_MAX = 4,
+        TRAIL_MAX = 3
+    };
+    /* What it does, cActionCtrl::action. */
+    enum
+    {
+        ACTION_COMBO1 = 8,     /* the picture comes */
+        ACTION_COMBO_HIT = 9,  /* flashes at every blow until the next rank */
+        ACTION_COMBO2 = 10     /* goes */
+    };
+    enum INMORTAL
+    {
+        INMORTAL_START = 11,
+        INMORTAL_MOVE = 12,
+        INMORTAL_EFF = 13, /* flashes */
+        INMORTAL_END = 14,
+        INMORTAL_NONE = 15
+    };
+    enum
+    {
+        SE_COMBO100 = 40,
+        SE_COMBO200 = 42,
+        SE_COMBO300 = 44,
+        SE_COMBO400 = 46,
+        SE_INMORTAL = 48
+    };
+
+    cIdObject *parent;                 /* 0x000 */
+    cCockpit *pCockpit;                /* 0x004 */
+    cTexManager *texManager;           /* 0x008 */
+    u32 rank;                          /* 0x00C: cEmCtrl::comboRank */
+    cActionCtrl action;                /* 0x010 */
+    cActionCtrl slashAction;           /* 0x024 */
+    cActionCtrl comboAction;           /* 0x038 */
+    cActionCtrl effectAction;          /* 0x04C */
+    cActionCtrl inmortalAction;        /* 0x060 */
+    PolyData *slashDefault;            /* 0x074 */
+    PolyData *comboDefault;            /* 0x078 */
+    PolyData *inmortalDefault;         /* 0x07C */
+    PolyData slashData;                /* 0x080: a line behind the picture */
+    PolyData comboData;                /* 0x110 */
+    PolyData effectData;               /* 0x1A0: the picture once more, bright */
+    PolyData inmortalData;             /* 0x230: with 400 blows, while the player has PLFLG_DEVIL */
+    Action3 *slashAct;                 /* 0x2C0 */
+    COMBO_ACTION *comboAct;            /* 0x2C4 */
+    Action3 *effectAct;                /* 0x2C8 */
+    Action3 *hitEffectAct;             /* 0x2CC */
+    Action3 *inmortalStartAct;         /* 0x2D0 */
+    Action3 *inmortalEndAct;           /* 0x2D4 */
+    Action3 *inmortalEffAct;           /* 0x2D8 */
+    Action3 *inmortalMoveAct;          /* 0x2DC */
+    cIdPoly4FT *slashPoly;             /* 0x2E0 */
+    cIdPoly4FT *comboPoly;             /* 0x2E4 */
+    cIdPoly4FT *effectPoly;            /* 0x2E8 */
+    cIdPoly4FT *trailPoly[TRAIL_MAX];  /* 0x2EC */
+    cIdPoly4FT *inmortalPoly;          /* 0x2F8 */
     cRingBuffer<BlurWork> blur;        /* 0x2FC */
-    int blurTime;                      /* 0x30C */
-    int field_0x310;                   /* 0x310 */
-    u8 field_0x314[0xC];               /* 0x314 */
-    /* size 0x320 or more */
+    u32 blurTime;                      /* 0x30C */
+    u32 inmortalState;                 /* 0x310: INMORTAL */
+    /* size 0x320 */
 };
 
+/* The pictures for 100, 200, 300 and 400 blows. */
 class cCockpit_ComboEffect : public cCockpitParts
 {
 public:
@@ -623,7 +663,7 @@ public:
     void release();
     virtual void move();
     virtual void idle();
-    void startComboEffect(u32);
+    void startComboEffect(u32 rank);
     virtual void show();
     virtual void hide();
     virtual void *getPolyDataPtr();
@@ -632,11 +672,10 @@ public:
     virtual int getPolyNum() { return 0; }
     virtual int getWorkSize() { return 1; }
 
-    u8 field_0x120[0x10];            /* 0x120 */
-    cComboEffectItem field_0x130;    /* 0x130 */
-    cComboEffectItem field_0x450[2]; /* 0x450 */
-    cComboEffectItem field_0xa90;    /* 0xA90 */
-    /* size 0xDB0 or more */
+    u8 polyData;                                   /* 0x120: not used, nothing is read from the file */
+    u8 workData;                                   /* 0x121 */
+    cComboEffectItem item[cComboEffectItem::RANK_MAX]; /* 0x130 */
+    /* size 0xDB0 */
 };
 
 #endif
