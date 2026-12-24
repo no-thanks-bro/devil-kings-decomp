@@ -15,9 +15,9 @@ public:
     {
         num = z * x;
         size = blockSize;
-        heapKind = kind;
         numX = x;
         numZ = z;
+        heapKind = kind;
         first = new (kind, 1, "D:/muhon/prog/cBlock.h", 44) T *[num];
         last = new (kind, 1, "D:/muhon/prog/cBlock.h", 45) T *[num];
     }
@@ -38,6 +38,7 @@ public:
         num = 0;
         size = 0;
     }
+    u32 getNum() { return num; }
     /* Puts an object at the end of the list of a square. */
     void add(T *obj, int no)
     {

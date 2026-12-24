@@ -93,7 +93,22 @@ cScrSet::cScrSet()
         partsTags[i] = NULL;
 }
 
-INCLUDE_ASM(scrModelSet_Data__7cScrSetUs);
+int cScrSet::scrModelSet_Data(u16 roomNo)
+{
+    memset(&wind, 0, sizeof(wind));
+    wind.state = SCR_WIND::STATE_NORMAL;
+    wind.stagePower = 10.0f;
+    wind.stageSpeed = 1.0f;
+    scrMdlSysInit();
+    block.init(cMemory::HEAP_DEFAULT, BLOCK_NUM, BLOCK_NUM, 200.0f);
+    for (int i = 0; i < FAR_MDL_MAX; i++)
+        farMdl[i] = NULL;
+    scrSetModelLoad(roomNo);
+    if (!scrSetModel_Data(roomNo))
+        return 0;
+    scrMdlSysInitStage();
+    return 1;
+}
 
 int cScrSet::scrSetModelLoad(u16 roomNo)
 {
@@ -154,9 +169,69 @@ void cScrSet::scrWaitMdlInit()
     }
 }
 
-INCLUDE_ASM(scrMdlSysInitStage__7cScrSet);
+void cScrSet::scrMdlSysInitStage()
+{
+    VEC dir = { 0.0f, 0.0f, 0.0f, 0.0f };
+    MTX mat;
+    SCR_UV_SCROLL_TBL *file;
 
-INCLUDE_ASM(scrMdlSysInit__7cScrSet);
+    if (uvMdlNum != 0 && uvsLoadTbl[Game.get_pRoom()->get_scr_no()] != -1) {
+        memset(&uvScroll, 0, sizeof(uvScroll));
+        file = (SCR_UV_SCROLL_TBL *)FileReadAlloc(uvsLoadTbl[Game.get_pRoom()->get_scr_no()], cMemory::HEAP_ROOM, NULL);
+        if (file) {
+            uvScroll = *file;
+            for (int i = 0; i < SCR_UV_SCROLL_TBL::UV_SCROLL_MAX; i++) {
+                SCR_UV_SCROLL *uv = &uvScroll.data[i];
+                dir[0] = 1.0f;
+                dir[1] = 0.0f;
+                dir[2] = 0.0f;
+                dir[3] = 0.0f;
+                sceVu0UnitMatrix(mat);
+                sceVu0RotMatrixY(mat, mat, RAD(uv->angle));
+                sceVu0ApplyMatrix(dir, mat[0], dir);
+                if (i == 0) {
+                    if (uv->last < uv->first)
+                        break;
+                    for (int j = uv->first; j <= uv->last; j++) {
+                        if (uvMdl[j])
+                            uvMdl[j]->SetScrollUVParam(dir[0] * uv->speed, dir[2] * uv->speed);
+                    }
+                } else {
+                    if (uv->first == 0 && uv->last == 0)
+                        break;
+                    if (uv->last < uv->first)
+                        break;
+                    for (int j = uv->first; j <= uv->last; j++) {
+                        if (uvMdl[j])
+                            uvMdl[j]->SetScrollUVParam(dir[0] * uv->speed, dir[2] * uv->speed);
+                    }
+                }
+            }
+        }
+    }
+    wind.stagePower = windState[Game.get_pRoom()->get_scr_no()][0];
+    wind.stageSpeed = windState[Game.get_pRoom()->get_scr_no()][1];
+}
+
+void cScrSet::scrMdlSysInit()
+{
+    for (int i = 0; i < ORIGIN_PARTS_MAX; i++) {
+        originParts[i] = new (cMemory::HEAP_ROOM, 0, SOURCE_FILE, 1660) cOriginParts;
+        memset(originParts[i], 0, sizeof(cOriginParts));
+    }
+    for (int i = 0; i < PARTS_TAGS_MAX; i++) {
+        partsTags[i] = new (cMemory::HEAP_ROOM, 0, SOURCE_FILE, 1667) PARTS_TAGS;
+        memset(partsTags[i], 0, sizeof(PARTS_TAGS));
+    }
+    field_0xaf0 = 0;
+    field_0xae8 = 0;
+    field_0xaec = 0;
+    uvU = 0.0f;
+    uvV = 0.0f;
+    farMdlDisp = 1;
+    field_0xaf8 = 1.4f;
+    clipDist = 350.0f;
+}
 
 void cScrSet::scrMdlSysRelease()
 {
@@ -199,7 +274,61 @@ void cScrSet::ReqWind()
     w->dir[3] = 1.0f;
 }
 
-INCLUDE_ASM(MoveWind__7cScrSet);
+void cScrSet::MoveWind()
+{
+    SCR_WIND *w = &wind;
+    f32 angle = w->step * w->phase;
+
+    switch (w->state) {
+    case SCR_WIND::STATE_START:
+        w->now[0] = 0.0f;
+    case SCR_WIND::STATE_NORMAL:
+        w->power = wind.stagePower * 1.6f * 0.125f;
+        w->speed = (int)((int)(wind.stageSpeed * 4.0f) * 0.75f);
+        w->step = 1.0f;
+        w->dir[0] = 1.0f;
+        w->dir[1] = 0.0f;
+        w->dir[2] = 0.0f;
+        w->dir[3] = 1.0f;
+        w->now[0] = w->dir[0] * w->power * sinf(RAD(angle));
+        w->phase += w->speed;
+        if (angle > 360.0f)
+            w->phase = 0;
+        break;
+    case SCR_WIND::STATE_GUST_START:
+        w->now[0] = w->dir[0] * (w->power * sinf(RAD(angle)));
+        w->phase += w->speed;
+        if (angle >= 90.0f) {
+            w->base[0] = w->now[0];
+            w->phase = 180;
+            w->power = wind.stagePower * 1.6f * 0.125f;
+            w->speed = (int)(wind.stageSpeed * 4.0f) * 4;
+            w->state = SCR_WIND::STATE_GUST;
+        }
+        break;
+    case SCR_WIND::STATE_GUST:
+        w->now[0] = w->dir[0] * w->power * sinf(RAD(angle)) + w->base[0];
+        w->phase += w->speed;
+        if (angle > 360.0f) {
+            w->power *= 0.8f;
+            w->phase = 0;
+            w->count++;
+            if (w->count == 5) {
+                w->phase = 90;
+                w->power = wind.stagePower * 1.6f;
+                w->speed = (int)((int)(wind.stageSpeed * 4.0f) * 0.25f);
+                w->state = SCR_WIND::STATE_GUST_END;
+            }
+        }
+        break;
+    case SCR_WIND::STATE_GUST_END:
+        w->now[0] = w->dir[0] * (w->power * sinf(RAD(angle)));
+        w->phase += w->speed;
+        if (angle > 180.0f)
+            w->state = SCR_WIND::STATE_NORMAL;
+        break;
+    }
+}
 
 INCLUDE_ASM(scrMdlTagSetMdl__7cScrSetP10cScrSetMdliUl);
 
@@ -426,7 +555,22 @@ void cScrSet::scrMdlWorkRelease(u32 no)
     }
 }
 
-INCLUDE_ASM(scrMdlTagRelease__7cScrSet);
+void cScrSet::scrMdlTagRelease()
+{
+    for (u32 i = 0; i < block.getNum(); i++)
+        scrMdlWorkRelease(i);
+    for (u32 i = 0; i < FAR_MDL_MAX; i++) {
+        if (farMdl[i]) {
+            DELETE_CHECKED(farMdl[i], cMemory::HEAP_ROOM, 3025);
+        }
+        farMdl[i] = NULL;
+    }
+    Memory.freeHeap(modelFile, cMemory::HEAP_ROOM, 0, SOURCE_FILE, 3031);
+    if (motionFile)
+        Memory.freeHeap(motionFile, cMemory::HEAP_ROOM, 0, SOURCE_FILE, 3033);
+    block.release();
+    scrMdlSysRelease();
+}
 
 void cScrSet::SetDMATags(PARTS_TAGS *tags, cOriginParts *parts)
 {
