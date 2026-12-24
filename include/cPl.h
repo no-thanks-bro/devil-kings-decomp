@@ -1,0 +1,26 @@
+#ifndef CPL_H
+#define CPL_H
+
+#include "cEnemyHuman.h"
+
+/* The numbers of the players that the rooms ask for. */
+enum PL_ID
+{
+    PL_ID_SNOW = 2, /* GUESS: has places of its own in the snow */
+    PL_ID_MAX = 16
+};
+
+/* The player. */
+class cPl : public cEnemyHuman
+{
+public:
+    void plCameraReq(u32 no, u8 kind);
+
+    u8 field_0x7b0[0x8];
+    u32 plFlag;         /* 0x7B8 */
+    u8 field_0x7bc[0xD7C];
+    u32 emDieCounter;   /* 0x1538: how many enemies the player has beaten */
+    u32 preEmDieCounter; /* 0x153C: the same in the last frame */
+};
+
+#endif

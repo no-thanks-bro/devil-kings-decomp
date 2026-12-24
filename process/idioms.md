@@ -425,6 +425,10 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   The widening counts for the life and is gone in the finished code; `int`, `u16` or a cast do nothing (bridgeTask of r209, found by `permute.py`; before, a macro with a block of its own had to do it).
 - [regs/code] ours keeps an address (or a constant) over a loop, the game loads it at each use, and the loop needs 5 to 20 instructions more that leave no code -> first the getters of two levels (the entry above): MercSysMoveStart matches
   with `s16 MessageControl::getLineSpace(int no)` and `s16 getFontHeight(int no)` over the `s8` getters of `Message`. A result that nobody reads (`u8 cnt = 0; if (a) { cnt++; }`) has the same effect and only hides such a helper.
+- [regs/flow] `x = p ? &p[n] : 0;` where the game works out the whole value before it loads the address of `x` (`beqz` + `b`, no `beql`) -> the value comes from an inline function: `x = get_UnitWork(p, n);`. A local with `? :` or `if` gives `beql`. If the class
+  has no such member in the game, it is a `static inline` beside the class (set_Root_Move of RoomBase).
+- [code] in a loop over `p[i]` two registers hold the same `i * size`, one for the first half of the body and one for the second -> a local declared in the middle of the body: `INFO *info = p[i].info;` (set_Dead_or_Alive of RoomBase).
+- [order] several bits set in one array of flags: the order of the `or`s is the order of the source, though the constants of one word are joined. Try the places of the bit of the OTHER word first (move_StartEvt of RoomBase).
 - [regs/code] registers of the hardware or the scratchpad: `*(volatile u32*)0x10009020` loads the address into a register; a struct pointer cast to the block, with members, gives `$at` (wrong).
 - [order] one register is loaded anew with each scratchpad address and the stores keep their order -> one `register QWORD *gif`, set again for each block; without `register` the constant spreads (MoveImage).
 - [code] `and; sltu` for one bit, ours `sra; andi` -> `bool b = false; if (x & BIT) b = true;` (StoreImage).

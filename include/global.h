@@ -19,7 +19,10 @@ enum SYS_FLAG
     SYS_LOADING = 9,
     SYS_MOT_EVENT = 10,
     SYS_STAGE = 11,
+    SYS_EVENT_WAIT = 12, /* GUESS: an event begins or ends; 12, 13 and 15 have no name in the editor */
+    SYS_EVENT_PLAY = 13, /* GUESS: a scene runs */
     SYS_PAD_DISCONNECT = 14,
+    SYS_EVENT = 15,      /* GUESS: an event of the room holds its turn */
     SYS_SOFT_RESET_NG = 16,
     SYS_PAL = 17
 };
@@ -153,7 +156,8 @@ enum STOP_FLAG
     STOP_STAGE = 32,
     STOP_EVENT_DISP = 33,
     STOP_SCROLL_DISP = 34,
-    STOP_TIMER = 35
+    STOP_TIMER = 35,
+    STOP_36 = 36 /* has no name in the editor; always set with STOP_TIMER */
 };
 
 /* One controller as the game reads it. */

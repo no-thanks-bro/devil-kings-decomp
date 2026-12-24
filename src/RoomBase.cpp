@@ -1,164 +1,1709 @@
 #include "RoomBase.h"
+#include "cCamera.h"
+#include "cEffSys.h"
+#include "cEmCtrl.h"
+#include "cEvent.h"
+#include "cFilter.h"
+#include "cGame.h"
+#include "cMemory.h"
+#include "cPlCtrl.h"
+#include "cScrSet.h"
+#include "cScroll.h"
+#include "cSetGene.h"
+#include "cSndSE.h"
+#include "cWorldLight.h"
+#include "caplib.h"
+#include "em_sub.h"
+#include "global.h"
+#include "hdd.h"
 #include "include_asm.h"
-
-INCLUDE_ASM(Event_Load__5cREvt);
-
-INCLUDE_ASM(Event_Move__5cREvt);
-
-INCLUDE_ASM(Event_Init__14cEv_StageClear);
-
-INCLUDE_ASM(Event_End__14cEv_StageClear);
-
-INCLUDE_ASM(Event_Init__11cEv_Pl_Dead);
-
-INCLUDE_ASM(Event_End__11cEv_Pl_Dead);
-
-INCLUDE_ASM(__8RoomBase);
-
-INCLUDE_ASM(_$_8RoomBase);
-
-INCLUDE_ASM(RoomBase_init__8RoomBase);
-
-INCLUDE_ASM(RoomBase_init_startEvt__8RoomBase);
-
-INCLUDE_ASM(RoomBase_Release__8RoomBase);
-
-INCLUDE_ASM(move_BossDieEvt__8RoomBase);
-
-INCLUDE_ASM(move_MissionPanel__8RoomBase);
-
-INCLUDE_ASM(move_StartEvt__8RoomBase);
-
-INCLUDE_ASM(RoomBase_move__8RoomBase);
-
-INCLUDE_ASM(move_SpecialFlag__8RoomBase);
-
-INCLUDE_ASM(killMsgCall__8RoomBaseUiUi);
-
-INCLUDE_ASM(get_killMsg__8RoomBaseUiUi);
-
-INCLUDE_ASM(plDieCntMatagiCk__8RoomBaseUi);
-
-INCLUDE_ASM(StopCharactor__8RoomBase);
-
-INCLUDE_ASM(HideCharactor__8RoomBase);
-
-INCLUDE_ASM(StartCharactor__8RoomBase);
-
-INCLUDE_ASM(ShowCharactor__8RoomBase);
-
-INCLUDE_ASM(set_Generater__8RoomBaseUiPQ28RoomBase11GENESETONLY);
-
-INCLUDE_ASM(ch_GeneDie__8RoomBase);
-
-INCLUDE_ASM(Move_Generater__8RoomBaseUi);
-
-INCLUDE_ASM(Output_BaseGene__8RoomBaseUi);
-
-INCLUDE_ASM(check_Generater__8RoomBase);
-
-INCLUDE_ASM(check_EmDeadorAlive__8RoomBasePQ212cEmGroupInfo7EM_INFO);
-
-INCLUDE_ASM(check_Dead_or_Alive__8RoomBase);
-
-INCLUDE_ASM(set_Dead_or_Alive__8RoomBaseUiPQ28RoomBase14CHRCHCKSETONLY);
-
-INCLUDE_ASM(revive_Dead_or_Alive__8RoomBaseUiUc);
-
-INCLUDE_ASM(revive_Hit_Obj_Event__8RoomBaseUiUc);
-
-INCLUDE_ASM(check_Hit_Obj_Event__8RoomBase);
-
-INCLUDE_ASM(set_Hit_Obj_Event__8RoomBaseUiPQ28RoomBase10HOESETONLY);
-
-INCLUDE_ASM(set_Chara_range__8RoomBaseUiPQ28RoomBase14CHRCHCKSETONLY);
-
-INCLUDE_ASM(check_Chara_range__8RoomBaseUi);
-
-INCLUDE_ASM(flagoff_Chara_range__8RoomBaseUi);
-
-INCLUDE_ASM(revive_Chara_range__8RoomBaseUiUc);
-
-INCLUDE_ASM(check_Pl_to_Chara__8RoomBasePQ212cEmGroupInfo7EM_INFO);
-
-INCLUDE_ASM(check_Pl_to_Group__8RoomBasePQ212cEmGroupInfo13EM_GROUP_INFO);
-
-INCLUDE_ASM(set_All_Event_Num__8RoomBaseUi);
-
-INCLUDE_ASM(set_Event__8RoomBaseUiP5cREvtUiUiPf);
-
-INCLUDE_ASM(set_Evt_Spflag__8RoomBaseUiUcUc);
-
-INCLUDE_ASM(check_Event__8RoomBase);
-
-INCLUDE_ASM(move_Event__8RoomBaseP5cREvtUc);
-
-INCLUDE_ASM(Set_TimeEvent__8RoomBaseUiUi);
-
-INCLUDE_ASM(Cancel_TimeEvent__8RoomBaseUi);
-
-INCLUDE_ASM(CountDown_TimeEvent__8RoomBase);
-
-INCLUDE_ASM(set_Root_Move__8RoomBaseUiPQ28RoomBase12ROOTMOVEONLY);
-
-INCLUDE_ASM(check_Root_Move__8RoomBase);
-
-INCLUDE_ASM(get_Root_Move_flag__8RoomBaseUi);
-
-INCLUDE_ASM(call_GateOpMsg__8RoomBaseUi);
-
-INCLUDE_ASM(call_EngunToutyaku__8RoomBase);
-
-INCLUDE_ASM(call_SingunKaisi__8RoomBase);
-
-INCLUDE_ASM(call_Msg__8RoomBaseUiUi);
-
-INCLUDE_ASM(check_Player__8RoomBase);
-
-INCLUDE_ASM(set_StMsg__8RoomBaseUii);
-
-INCLUDE_ASM(move_StMsg__8RoomBase);
-
-INCLUDE_ASM(check_StMsgEff__8RoomBase);
-
-INCLUDE_ASM(eventLoad__8RoomBaseUi);
-
-INCLUDE_ASM(eventCall__8RoomBaseUiUiPf);
-
-INCLUDE_ASM(eventCamLoad__8RoomBaseUi);
-
-INCLUDE_ASM(eventCamLoadBlock__8RoomBaseUi);
-
-INCLUDE_ASM(eventCamCall__8RoomBaseUiPf);
-
-INCLUDE_ASM(resetCamera__8RoomBase);
-
-INCLUDE_ASM(setMissionPanel__8RoomBaseUii);
-
-INCLUDE_ASM(isMissionPanelMode__8RoomBase);
-
-INCLUDE_ASM(change_StageBGM__8RoomBaseUiUiUiUc);
-
-INCLUDE_ASM(fadeout_StageBGM__8RoomBaseUi);
-
-INCLUDE_ASM(check_StageBGM__8RoomBase);
-
-INCLUDE_ASM(create_EvtArrow__8RoomBase);
-
-INCLUDE_ASM(delete_EvtArrow__8RoomBase);
-
-INCLUDE_ASM(set_Common_Flag__8RoomBaseUcUc);
-
-INCLUDE_ASM(set_PanelAfterMsg__8RoomBaseUiUi);
-
-INCLUDE_ASM(check_PanelAfterMsg__8RoomBase);
-
-INCLUDE_ASM(loadMissonPanel__8RoomBaseUi);
-
-INCLUDE_ASM(isInternalCameraSquare__8RoomBasePf);
-
-INCLUDE_ASM(isInternalSquare__8RoomBasePf);
-
-INCLUDE_ASM(checkSquareSE__8RoomBasePfT1);
-
-INCLUDE_ASM(BossDie_Second__8RoomBase);
+#include "main.h"
+#include "pad.h"
+
+/* The file names in the inline functions of cObj.h, cScrSet.h, AtariCtrl.h and cEmCtrl.h are still missing from the headers. */
+INCLUDE_DATA
+
+#define SOURCE_FILE "D:/muhon/prog/RoomBase.cpp"
+
+/* Where the player stands after a victory, one place for each room. */
+VEC win_pos_tbl[48] = {
+    { 2070.0f, 2.7f, 481.0f, 1.0f },
+    { 4100.0f, 95.0f, 2950.0f, 1.0f },
+    { 1854.0f, 270.0f, 2200.0f, 1.0f },
+    { 1904.0f, 674.0f, 576.0f, 1.0f },
+    { 1954.0f, 0.92f, 2110.0f, 1.0f },
+    { 893.46f, 459.0f, 792.0f, 1.0f },
+    { 1290.0f, 116.0f, 1218.0f, 1.0f },
+    { 784.0f, 0.0f, 5666.0f, 1.0f },
+    { 1963.0f, 0.0f, 2136.0f, 1.0f },
+    { 5739.0f, 260.0f, 2965.0f, 1.0f },
+    { 1614.0f, 0.0f, 4230.0f, 1.0f },
+    { 5977.0f, 250.0f, 780.0f, 1.0f },
+    { 1967.0f, 97.0f, 4116.0f, 1.0f },
+    { 1273.0f, 198.21f, 2121.27f, 1.0f },
+    { 2400.0f, 500.0f, 1700.0f, 1.0f },
+    { 3650.0f, 400.0f, 1550.0f, 1.0f },
+    { 1000.0f, 135.0f, 1235.0f, 1.0f },
+    { 1300.0f, 0.0f, 1097.0f, 1.0f },
+    { 2516.0f, 375.0f, 1425.0f, 1.0f },
+};
+
+/* The same for the player from the snow. */
+VEC yuki_win_pos_tbl[48] = {
+    { 2070.0f, 2.7f, 481.0f, 1.0f },
+    { 4100.0f, 95.0f, 2950.0f, 1.0f },
+    { 1945.0f, 270.0f, 1955.0f, 1.0f },
+    { 1904.0f, 674.0f, 576.0f, 1.0f },
+    { 1954.0f, 0.92f, 2110.0f, 1.0f },
+    { 893.46f, 459.0f, 792.0f, 1.0f },
+    { 1130.0f, 116.0f, 1113.0f, 1.0f },
+    { 784.0f, 0.0f, 5666.0f, 1.0f },
+    { 1963.0f, 0.0f, 2136.0f, 1.0f },
+    { 5739.0f, 260.0f, 2965.0f, 1.0f },
+    { 1614.0f, 0.0f, 4230.0f, 1.0f },
+    { 5977.0f, 250.0f, 780.0f, 1.0f },
+    { 1990.0f, 97.0f, 4066.0f, 1.0f },
+    { 1273.0f, 198.21f, 2121.27f, 1.0f },
+    { 2400.0f, 500.0f, 1700.0f, 1.0f },
+    { 3650.0f, 400.0f, 1550.0f, 1.0f },
+    { 1000.0f, 135.0f, 1100.0f, 1.0f },
+    { 1300.0f, 0.0f, 1097.0f, 1.0f },
+    { 2516.0f, 375.0f, 1425.0f, 1.0f },
+};
+
+int cREvt::Event_Load()
+{
+    switch (loadStep) {
+    case 0:
+        Event.evtDataLoadInit();
+        if (eventNo == 0xffffffff) {
+            loadStep += 2;
+            break;
+        }
+        loadStep++;
+    case 1:
+        if (Scenario->eventLoad(eventNo))
+            loadStep++;
+        break;
+    case 2:
+        if (cameraNo == 0xffffffff) {
+            loadStep += 2;
+            break;
+        }
+        loadStep++;
+    case 3:
+        if (Scenario->eventCamLoad(cameraNo))
+            loadStep++;
+        break;
+    case 4:
+        loadStep = 0;
+        return 1;
+    }
+    return 0;
+}
+
+int cREvt::Event_Move()
+{
+    if (eventNo != 0xffffffff)
+        Scenario->eventCall(eventNo, cameraNo, pos);
+    return 1;
+}
+
+void cEv_StageClear::Event_Init()
+{
+    cADX::ADXT_CHANNEL channel = Adx.getChannelByPurpose(cADX::PURPOSE_BGM);
+    if (channel != cADX::CHANNEL_NONE)
+        Adx.fadeSetStream(channel, cADX::FADE_OUT, 10, -1.0f);
+}
+
+void cEv_StageClear::Event_End()
+{
+    Scenario->Clear_End();
+    u32 stage = 1 << Game.roomNo;
+    Game.clearStage[0] |= stage;
+    Game.clearStage[25] |= stage;
+}
+
+void cEv_Pl_Dead::Event_Init()
+{
+    VEC place;
+    copyVec(place, PlCtrl.pPl->pos);
+    f32 y = GetPosY(place, 0x100000);
+    if (y != POS_Y_NONE)
+        place[1] = y;
+    cADX::ADXT_CHANNEL channel = Adx.getChannelByPurpose(cADX::PURPOSE_BGM);
+    if (channel != cADX::CHANNEL_NONE) {
+        Adx.fadeSetStream(channel, cADX::FADE_OUT, 10, -1.0f);
+        set_EvtPos(place);
+    } else {
+        /* FAKE: the same call in both branches; one call after them loads a register earlier */
+        set_EvtPos(place);
+    }
+}
+
+void cEv_Pl_Dead::Event_End()
+{
+}
+
+RoomBase::RoomBase()
+{
+}
+
+RoomBase::~RoomBase()
+{
+}
+
+void RoomBase::RoomBase_init()
+{
+    Flg_off(Sys.sysFlag, SYS_EVENT_PLAY);
+    Flg_off(Sys.sysFlag, SYS_EVENT);
+    timer = 0;
+    eventStep = 0;
+    frame = 0;
+    pPl = PlCtrl.pPl;
+    flagObj.num = 0;
+    generaterNum = 0;
+    charaRangeNum = 0;
+    deadOrAliveNum = 0;
+    hitObjEventNum = 0;
+    allEventNum = 0;
+    allEvent = NULL;
+    eventNow = 0;
+    stMsgNum = 0;
+    stMsgEffNum = 0;
+    for (u32 i = 0; i < 10; i++)
+        stMsgEff[i].on = 0;
+    if (pPl->getId() < PL_ID_MAX) {
+        int id = pPl->getId();
+        u32 no = Game.roomNo;
+        evStageClear.set_Evt_ang_Cam(id * 2 + 1793, id + 1857);
+        if (id == PL_ID_SNOW)
+            evStageClear.set_EvtPos(yuki_win_pos_tbl[no]);
+        else
+            evStageClear.set_EvtPos(win_pos_tbl[no]);
+        evPlDead.set_Evt_ang_Cam(1827, 1873);
+    }
+    startEvtStep = 1;
+    lifeMsgWait = 0;
+    lifeMsgNo = 0;
+    lifeMsgOn = 0;
+    commonFlag = 0;
+    bossDieStep = 0;
+    for (int i = 0; i < 12; i++)
+        missionPanelTex[i] = NULL;
+    evNameTex = NULL;
+    u32 roomNo = Game.roomNo;
+    if (roomNo < 19) {
+        Scenario->eventCamLoadBlock(roomNo + 2264);
+        evNameTex = FileReadAlloc(roomNo + 194, cMemory::HEAP_DEFAULT, NULL);
+        stageCSTex = FileReadAlloc(282, cMemory::HEAP_DEFAULT, NULL);
+        Flg_on(Sys.sysFlag, SYS_EVENT_WAIT);
+    }
+    if (startEvtStep == 1) {
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->EvName_init(evNameTex, roomNo + 194);
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEv2_init(stageCSTex, 282);
+    }
+    bossDieCam = 1;
+    bgmBack = 0;
+    oldBgmChannel = cADX::CHANNEL_NONE;
+    bgmChannel = cADX::CHANNEL_NONE;
+    bossDieCamData = (u8 *)FileReadAlloc(2390, cMemory::HEAP_DEFAULT, NULL);
+    panelAfterMsg = 0;
+    specialMission = 0;
+    plKillMsgNo = Sys.frame % 10;
+    emDieMsgNo = Sys.frame % 5;
+    engunMsgNo = Sys.frame % 3;
+    killMsgNo = Sys.frame % 8;
+    killMsgKind = Sys.frame % 2;
+    stopped = 0;
+}
+
+void RoomBase::RoomBase_init_startEvt()
+{
+    u32 roomNo = Game.roomNo;
+    startEvtChannel = cADX::CHANNEL_NONE;
+    if (startEvtStep == 1) {
+        switch (roomNo) {
+        case 8:
+            startEvtChannel = Adx.changeStream(cADX::PURPOSE_EVENT, 166, 30, 0, 1, 100, 100.0f, 0.0f);
+            break;
+        case 10:
+            startEvtChannel = Adx.changeStream(cADX::PURPOSE_EVENT, 168, 30, 0, 1, 100, 100.0f, 0.0f);
+            break;
+        default:
+            startEvtChannel = cADX::CHANNEL_NONE;
+            break;
+        }
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->blackOut->DrawOn();
+    }
+}
+
+void RoomBase::RoomBase_Release()
+{
+    if (bossDieCamData) {
+        Memory.set_heapKindCheckFlag(1);
+        Memory.freeHeapKindCheck(bossDieCamData, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 556);
+        Memory.set_heapKindCheckFlag(0);
+        delete bossDieCamData;
+        bossDieCamData = NULL;
+    }
+    if (deadOrAlive) {
+        Memory.set_heapKindCheckFlag(0);
+        delete[] deadOrAlive;
+        deadOrAlive = NULL;
+    }
+    if (generater) {
+        Memory.set_heapKindCheckFlag(0);
+        delete[] generater;
+        generater = NULL;
+    }
+    if (charaRange) {
+        Memory.set_heapKindCheckFlag(0);
+        delete[] charaRange;
+        charaRange = NULL;
+    }
+    if (hitObjEvent) {
+        Memory.set_heapKindCheckFlag(0);
+        delete[] hitObjEvent;
+        hitObjEvent = NULL;
+    }
+    if (rootMove) {
+        Memory.set_heapKindCheckFlag(0);
+        delete[] rootMove;
+        rootMove = NULL;
+    }
+    if (allEvent) {
+        Memory.set_heapKindCheckFlag(0);
+        delete[] allEvent;
+        allEvent = NULL;
+    }
+    for (int i = 0; i < 12; i++) {
+        if (missionPanelTex[i])
+            Memory.freeHeap(missionPanelTex[i], cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 598);
+    }
+}
+
+void RoomBase::move_BossDieEvt()
+{
+    switch (bossDieStep) {
+    case 0:
+        break;
+    case 1:
+        stopped = 0;
+        if (Flg_ck(Sys.stopFlag, STOP_ENEMY))
+            stopped = 1;
+        Flg_on(Sys.stopFlag, STOP_PLAYER);
+        Flg_on(Sys.stopFlag, STOP_ENEMY);
+        Flg_on(Sys.stopFlag, STOP_EFF00);
+        Flg_on(Sys.stopFlag, STOP_EFF01);
+        Flg_on(Sys.stopFlag, STOP_EFF02);
+        Flg_on(Sys.stopFlag, STOP_EFF03);
+        Flg_on(Sys.stopFlag, STOP_STAGE);
+        Flg_on(Sys.stopFlag, STOP_TIMER);
+        Flg_on(Sys.stopFlag, STOP_36);
+        bossDieStep++;
+        if (bossDieCamData)
+            CamWork.ReqEventCamera(bossDieCamData);
+        else
+            pPl->plCameraReq(10, 1);
+        pPl->emflg |= EMFLG_EVENT;
+        Game.get_pRoom()->get_pCockpit()->hideALLCockpit(true);
+    case 2:
+        if (!CamWork.IsEvCamPlaying())
+            bossDieStep++;
+        break;
+    case 3:
+        CamWork.InterpolationDefaultCamera(60);
+        Game.get_pRoom()->get_pCockpit()->resumeALLCockpit(true);
+        Flg_off(Sys.stopFlag, STOP_PLAYER);
+        Flg_off(Sys.stopFlag, STOP_ENEMY);
+        Flg_off(Sys.stopFlag, STOP_EFF00);
+        Flg_off(Sys.stopFlag, STOP_EFF01);
+        Flg_off(Sys.stopFlag, STOP_EFF02);
+        Flg_off(Sys.stopFlag, STOP_EFF03);
+        Flg_off(Sys.stopFlag, STOP_STAGE);
+        Flg_off(Sys.stopFlag, STOP_TIMER);
+        Flg_off(Sys.stopFlag, STOP_36);
+        if (stopped)
+            Flg_on(Sys.stopFlag, STOP_ENEMY);
+        stopped = 1;
+        bossDieStep = 0;
+        break;
+    }
+}
+
+void RoomBase::move_MissionPanel()
+{
+    switch (missionPanelStep) {
+    case 0:
+        missionPanelWait = 0;
+        break;
+    case 1:
+        if (missionPanelWait) {
+            if (--missionPanelWait < 0)
+                missionPanelStep++;
+            break;
+        }
+        missionPanelStep++;
+    case 2:
+        Flg_on(Sys.stopFlag, STOP_SCENARIO);
+        Flg_on(Sys.sysFlag, SYS_EVENT_WAIT);
+        if (Game.get_pRoom()->get_pCockpit()->isALLEventInitOK() == 1)
+            missionPanelStep++;
+        break;
+    case 3:
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutIN(10.0f);
+        missionPanelLoadStep = 0;
+        missionPanelLoadId = 0;
+        missionPanelStep++;
+    case 4:
+        if (loadMissonPanel(missionPanelNo))
+            missionPanelStep++;
+        break;
+    case 5:
+        stopped = 0;
+        if (Flg_ck(Sys.stopFlag, STOP_ENEMY))
+            stopped = 1;
+        Flg_on(Sys.stopFlag, STOP_CAMERA);
+        Flg_on(Sys.stopFlag, STOP_PLAYER);
+        Flg_on(Sys.stopFlag, STOP_ENEMY);
+        Flg_on(Sys.stopFlag, STOP_EFF00);
+        Flg_on(Sys.stopFlag, STOP_EFF01);
+        Flg_on(Sys.stopFlag, STOP_EFF02);
+        Flg_on(Sys.stopFlag, STOP_EFF03);
+        Flg_on(Sys.stopFlag, STOP_COCKPIT);
+        Flg_on(Sys.stopFlag, STOP_MESSAGE_2);
+        Flg_on(Sys.stopFlag, STOP_MESSAGE_DISP);
+        Flg_on(Sys.stopFlag, STOP_STAGE);
+        Flg_on(Sys.stopFlag, STOP_TIMER);
+        Flg_on(Sys.stopFlag, STOP_36);
+        if (!missionPanelTex[missionPanelNo]) {
+            missionPanelStep = 9;
+            break;
+        }
+        Game.get_pRoom()->get_pCockpit()->get_MissionPanel()->MissionPanel_init(missionPanelTex[missionPanelNo], missionPanelNo + 262);
+        timer = 0;
+        missionPanelStep++;
+    case 6:
+        if (++timer > 20) {
+            Flg_on(Sys.stopFlag, STOP_PL_DISP);
+            Flg_on(Sys.stopFlag, STOP_EM_DISP);
+            Flg_on(Sys.stopFlag, STOP_COCKPIT);
+            Flg_on(Sys.stopFlag, STOP_COCKPIT_DISP);
+            Flg_on(Sys.stopFlag, STOP_EFF00_DISP);
+            Flg_on(Sys.stopFlag, STOP_EFF01_DISP);
+            Flg_on(Sys.stopFlag, STOP_EFF02_DISP);
+            Flg_on(Sys.stopFlag, STOP_EFF03_DISP);
+            Game.get_pRoom()->get_pCockpit()->get_MissionPanel()->MissionPanelON();
+            Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutOUT(10.0f);
+            timer = 0;
+            missionPanelStep++;
+        }
+        break;
+    case 7:
+        if (++timer > 5) {
+            timer = 0;
+            missionPanelStep++;
+        }
+        break;
+    case 8:
+        if (Flg_ck(Sys.debugFlag, DBG_AUTO_LOOP)) {
+            if (++timer > 10) {
+                Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutIN(10.0f);
+                timer = 0;
+                missionPanelStep++;
+            }
+        } else if (PadCheck.checkPad(cPadCheck::BUTTON_SKIP, cPadCheck::TIMING_PUSH)) {
+            Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutIN(10.0f);
+            timer = 0;
+            missionPanelStep++;
+        }
+        break;
+    case 9:
+        if (++timer > 20) {
+            Game.get_pRoom()->get_pCockpit()->get_MissionPanel()->MissionPanelOFF();
+            Flg_off(Sys.stopFlag, STOP_CAMERA);
+            Flg_off(Sys.stopFlag, STOP_PLAYER);
+            Flg_off(Sys.stopFlag, STOP_ENEMY);
+            Flg_off(Sys.stopFlag, STOP_EFF00);
+            Flg_off(Sys.stopFlag, STOP_EFF01);
+            Flg_off(Sys.stopFlag, STOP_EFF02);
+            Flg_off(Sys.stopFlag, STOP_EFF03);
+            Flg_off(Sys.stopFlag, STOP_COCKPIT);
+            Flg_off(Sys.stopFlag, STOP_MESSAGE_2);
+            Flg_off(Sys.stopFlag, STOP_MESSAGE_DISP);
+            Flg_off(Sys.stopFlag, STOP_STAGE);
+            Flg_off(Sys.stopFlag, STOP_TIMER);
+            Flg_off(Sys.stopFlag, STOP_36);
+            Flg_off(Sys.stopFlag, STOP_PL_DISP);
+            Flg_off(Sys.stopFlag, STOP_EM_DISP);
+            Flg_off(Sys.stopFlag, STOP_COCKPIT);
+            Flg_off(Sys.stopFlag, STOP_COCKPIT_DISP);
+            Flg_off(Sys.stopFlag, STOP_EFF00_DISP);
+            Flg_off(Sys.stopFlag, STOP_EFF01_DISP);
+            Flg_off(Sys.stopFlag, STOP_EFF02_DISP);
+            Flg_off(Sys.stopFlag, STOP_EFF03_DISP);
+            if (stopped)
+                Flg_on(Sys.stopFlag, STOP_ENEMY);
+            stopped = 0;
+            Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutOUT(10.0f);
+            timer = 0;
+            missionPanelStep++;
+        }
+        break;
+    case 10:
+        if (++timer > 2) {
+            Memory.freeHeap(missionPanelTex[missionPanelNo], cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 875);
+            missionPanelTex[missionPanelNo] = NULL;
+            timer = 0;
+            missionPanelStep++;
+        }
+        break;
+    case 11:
+        if (++timer > 3) {
+            Flg_off(Sys.stopFlag, STOP_SCENARIO);
+            Flg_off(Sys.sysFlag, SYS_EVENT_WAIT);
+            missionPanelStep = 0;
+        }
+        break;
+    }
+}
+
+void RoomBase::move_StartEvt()
+{
+    switch (startEvtStep) {
+    case 1:
+        Flg_on(Sys.stopFlag, STOP_PLAYER);
+        Flg_on(Sys.stopFlag, STOP_ENEMY);
+        Flg_on(Sys.stopFlag, STOP_STAGE);
+        Flg_on(Sys.stopFlag, STOP_MESSAGE_2);
+        Flg_on(Sys.stopFlag, STOP_PL_DISP);
+        Flg_on(Sys.stopFlag, STOP_COCKPIT_DISP);
+        Flg_on(Sys.stopFlag, STOP_MESSAGE_DISP);
+        Flg_on(Sys.stopFlag, STOP_TIMER);
+        Flg_on(Sys.sysFlag, SYS_EVENT_WAIT);
+        if (startEvtChannel != cADX::CHANNEL_NONE) {
+            if (Adx.getStreamStatus(startEvtChannel) != cADX::STATUS_READY)
+                break;
+            Adx.pauseStream(startEvtChannel, 0);
+        }
+        startEvtStep = 2;
+    case 2:
+        Flg_off(Sys.stopFlag, STOP_ENEMY);
+        Flg_on(Sys.sysFlag, SYS_EVENT_PLAY);
+        g_rScr->SetClipDistEvent();
+        StartEvt_Init();
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEvON();
+        Game.get_pRoom()->set_StartEvtFlag(true);
+        {
+            VEC pos = { 0.0f, 0.0f, 0.0f, 1.0f };
+            Scenario->eventCamCall(Game.roomNo + 2264, pos);
+        }
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->EvNameON();
+        timer = 0;
+        startEvtStep = 3;
+        break;
+    case 3:
+        if (++timer > 1) {
+            Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->blackOut->DrawOff();
+            startEvtStep = 4;
+        }
+        break;
+    case 4:
+        if (!CamWork.IsEvCamPlaying() || PadCheck.checkPad(cPadCheck::BUTTON_SKIP, cPadCheck::TIMING_PUSH)) {
+            startEvtStep = 5;
+            Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutIN(20.0f);
+            timer = 0;
+        }
+        break;
+    case 5:
+        if (++timer > 20)
+            startEvtStep = 6;
+        break;
+    case 6:
+        Event.evtCamFree();
+        g_rScr->clipGame = 1;
+        g_rScr->SetClipDistGame();
+        resetCamera();
+        Flg_off(Sys.stopFlag, STOP_PLAYER);
+        Flg_off(Sys.stopFlag, STOP_ENEMY);
+        Flg_off(Sys.stopFlag, STOP_MESSAGE_2);
+        Flg_off(Sys.stopFlag, STOP_PL_DISP);
+        Flg_off(Sys.stopFlag, STOP_COCKPIT_DISP);
+        Flg_off(Sys.stopFlag, STOP_MESSAGE_DISP);
+        Flg_off(Sys.stopFlag, STOP_STAGE);
+        Flg_off(Sys.stopFlag, STOP_TIMER);
+        pEmGroupInfo->allGameWaitDel();
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEvOFF();
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->EvNameOFF();
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutOUT(40.0f);
+        if (PlCtrl.ckPlEquipBit(PL_EQUIP_START_MSG) == 1)
+            Game.get_pRoom()->get_pCockpit()->sendMsg(8, 0xffff, 0xffff);
+        if (stMsgNum)
+            move_StMsg();
+        StartEvt_End();
+        Game.get_pRoom()->set_StartEvtFlag(false);
+        startEvtStep = 7;
+        pEmGroupInfo->gameStart = 1;
+        timer = 0;
+        break;
+    case 7:
+        if (++timer == 2) {
+            Memory.freeHeap(evNameTex, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1067);
+            evNameTex = NULL;
+            if (stageCSTex) {
+                Memory.freeHeap(stageCSTex, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1070);
+                stageCSTex = NULL;
+            }
+        }
+        if (Game.get_pRoom()->get_pCockpit()->isALLEventInitOK() == 1) {
+            Flg_off(Sys.sysFlag, SYS_EVENT_PLAY);
+            startEvtStep = 0;
+            Flg_off(Sys.sysFlag, SYS_EVENT_WAIT);
+        }
+        break;
+    }
+}
+
+void RoomBase::RoomBase_move()
+{
+    u32 now = frame++;
+    pEmGroupInfo->unitNaviMatpMove();
+    if (Flg_ck(Sys.roomFlag, ROOM_FLAG_BOSS_DIE))
+        pPl->plFlag |= 0x8000;
+    if (bossDieStep) {
+        move_BossDieEvt();
+        return;
+    }
+    if (startEvtStep) {
+        move_StartEvt();
+        return;
+    }
+    if (stMsgEffNum)
+        check_StMsgEff();
+    check_Hit_Obj_Event();
+    if (charaRangeNum)
+        check_Chara_range(now % charaRangeNum);
+    if (deadOrAliveNum)
+        check_Dead_or_Alive();
+    if (!Flg_ck(Sys.stopFlag, STOP_STAGE)) {
+        if (rootMoveNum)
+            check_Root_Move();
+        if (timeEventOn)
+            CountDown_TimeEvent();
+        ch_GeneDie();
+        u32 geneNo = now % 120;
+        if (geneNo < generaterNum)
+            Move_Generater(geneNo);
+        check_PanelAfterMsg();
+        check_Player();
+    }
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_TIME_LIMIT) == 1) {
+        if (Game.get_pRoom()->get_pCockpit()->get_ItemTimer()->isEndTimer() == 1)
+            Flg_on(Sys.roomFlag, ROOM_FLAG_LOSE);
+    }
+    if (bossDieStep)
+        return;
+    if (!Flg_ck(Sys.stopFlag, STOP_STAGE)) {
+        if (Flg_ck(Sys.roomFlag, ROOM_FLAG_WIN)) {
+            Flg_on(Sys.roomFlag, ROOM_FLAG_WIN_MSG);
+            pEmGroupInfo->setKyoukouAll(0, 3600);
+            set_Common_Flag(COMMON_NO_EVENT, 1);
+            pPl->emflg |= EMFLG_EVENT;
+            Flg_off(Sys.roomFlag, ROOM_FLAG_WIN);
+        } else if (Flg_ck(Sys.roomFlag, ROOM_FLAG_LOSE)) {
+            if (!Flg_ck(Sys.roomFlag, ROOM_FLAG_WIN_MSG) && !Flg_ck(Sys.roomFlag, ROOM_FLAG_CLEAR_EVT)) {
+                Flg_on(Sys.roomFlag, ROOM_FLAG_DEAD_EVT);
+                Flg_on(Sys.roomFlag, ROOM_FLAG_END);
+            }
+            Flg_off(Sys.roomFlag, ROOM_FLAG_LOSE);
+        }
+    }
+    if (Flg_ck(Sys.roomFlag, ROOM_FLAG_WIN_MSG) && !Flg_ck(Sys.roomFlag, ROOM_FLAG_CLEAR_EVT)) {
+        if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(winCkMsg)) {
+            Flg_on(Sys.roomFlag, ROOM_FLAG_CLEAR_EVT);
+            Flg_on(Sys.roomFlag, ROOM_FLAG_END);
+        }
+    }
+    check_Event();
+    if (Flg_ck(Sys.roomFlag, ROOM_FLAG_BOSS_DIE)) {
+        pPl->emflg |= EMFLG_EVENT;
+        Flg_on(Sys.stopFlag, STOP_TIMER);
+    }
+    if (!Flg_ck(Sys.stopFlag, STOP_STAGE)) {
+        if (PlCtrl.pPl->emDieCounter != PlCtrl.pPl->preEmDieCounter) {
+            int special = 0;
+            if (PlCtrl.pPl->emDieCounter < 500) {
+                if (plDieCntMatagiCk(50)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(880, (GameRnd() & 3) + 60);
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(100)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(881, get_killMsg(110, 2));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(150)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(882, get_killMsg(110, 2));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(200)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(883, get_killMsg(110, 2));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(250)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(884, get_killMsg(110, 2));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(300)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(885, get_killMsg(110, 2));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(350)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(886, get_killMsg(110, 2));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(400)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(887, get_killMsg(110, 2));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(450)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(888, get_killMsg(110, 2));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+            } else if (PlCtrl.pPl->emDieCounter < 1000) {
+                if (plDieCntMatagiCk(500)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(889, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(600)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(890, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(700)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(891, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(800)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(892, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(900)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(893, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+            } else if (PlCtrl.pPl->emDieCounter < 10000) {
+                if (plDieCntMatagiCk(1000)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(894, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(2000)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(895, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(3000)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(896, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(4000)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(897, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(5000)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(898, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(6000)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(899, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(7000)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(900, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(8000)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(901, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+                if (plDieCntMatagiCk(9000)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(902, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+            } else {
+                if (plDieCntMatagiCk(10000)) {
+                    special = 1;
+                    pEmGroupInfo->send_Msg_Sp(903, get_killMsg(130, 1));
+                    SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                }
+            }
+            if (special == 1) {
+                if (GameRnd() < 64)
+                    SndSE.seReq2D(EmCtrl.seBankNo, 32, 0);
+            } else if (PlCtrl.pPl->emDieCounter % 25 <= PlCtrl.pPl->preEmDieCounter % 25) {
+                Game.get_pRoom()->get_pCockpit()->sendMsg(plKillMsgNo + 850, 0xffff, 0xffff);
+                if (++plKillMsgNo >= 10)
+                    plKillMsgNo = 0;
+            }
+        }
+        lifeMsgWait--;
+        lifeMsgWait = lifeMsgWait < 0 ? 0 : lifeMsgWait > 3600 ? 3600 : lifeMsgWait;
+        if (lifeMsgWait <= 0) {
+            if (PlCtrl.pPl->getHp() < PlCtrl.pPl->getInitHp() * 0.2f) {
+                if (!lifeMsgOn) {
+                    lifeMsgOn = 1;
+                    lifeMsgWait = 3600;
+                    call_Msg(lifeMsgNo + 2, 1);
+                    lifeMsgNo++;
+                    lifeMsgNo = lifeMsgNo < 0 ? 3 : lifeMsgNo > 3 ? 0 : lifeMsgNo;
+                }
+            } else {
+                lifeMsgOn = 0;
+            }
+        }
+    }
+}
+
+void RoomBase::move_SpecialFlag()
+{
+    if (Flg_ck(Sys.roomFlag, ROOM_FLAG_SPECIAL))
+        Flg_off(Sys.roomFlag, ROOM_FLAG_SPECIAL);
+}
+
+void RoomBase::killMsgCall(u32 no, u32 num)
+{
+    u32 speaker = GameRnd() % 8;
+    switch (speaker) {
+    case 5:
+        if (!pEmGroupInfo->getBsyouLive(1))
+            Scenario->call_Msg(no + 5, num);
+        else
+            Scenario->call_Msg(no + 4, 1);
+        break;
+    case 6:
+        if (!pEmGroupInfo->getBsyouLive(2))
+            Scenario->call_Msg(no + 6, num);
+        else
+            Scenario->call_Msg(no + 4, 1);
+        break;
+    default:
+        Scenario->call_Msg(no + speaker, num);
+        break;
+    }
+}
+
+int RoomBase::get_killMsg(u32 no, u32 num)
+{
+    killMsgNo++;
+    if (killMsgNo == 5 && pEmGroupInfo->getBsyouLive(1))
+        killMsgNo++;
+    if (killMsgNo == 6 && pEmGroupInfo->getBsyouLive(2))
+        killMsgNo++;
+    if (killMsgNo >= 8) {
+        killMsgNo = 0;
+        killMsgKind++;
+        if (killMsgKind >= 2)
+            killMsgKind = 0;
+    }
+    return killMsgNo * num + no + killMsgKind % num;
+}
+
+int RoomBase::plDieCntMatagiCk(u32 count)
+{
+    if (PlCtrl.pPl->emDieCounter >= count && PlCtrl.pPl->preEmDieCounter < count)
+        return 1;
+    return 0;
+}
+
+void RoomBase::StopCharactor()
+{
+    stopped = 0;
+    if (Flg_ck(Sys.stopFlag, STOP_ENEMY))
+        stopped = 1;
+    Flg_on(Sys.stopFlag, STOP_PLAYER);
+    Flg_on(Sys.stopFlag, STOP_SUB_CHAR);
+    Flg_on(Sys.stopFlag, STOP_ENEMY);
+    Flg_on(Sys.stopFlag, STOP_EFF00);
+    Flg_on(Sys.stopFlag, STOP_MESSAGE_2);
+    Flg_on(Sys.stopFlag, STOP_STAGE);
+    Flg_on(Sys.stopFlag, STOP_TIMER);
+    filter_sys.BlurEffEnd();
+    WorldLight.KillPointLight(1);
+}
+
+void RoomBase::HideCharactor()
+{
+    Flg_on(Sys.stopFlag, STOP_PL_DISP);
+    Flg_on(Sys.stopFlag, STOP_EM_DISP);
+    Flg_on(Sys.stopFlag, STOP_COCKPIT_DISP);
+    Flg_on(Sys.stopFlag, STOP_MESSAGE_DISP);
+    Flg_on(Sys.stopFlag, STOP_EFF00_DISP);
+}
+
+void RoomBase::StartCharactor()
+{
+    Flg_off(Sys.stopFlag, STOP_PLAYER);
+    Flg_off(Sys.stopFlag, STOP_SUB_CHAR);
+    Flg_off(Sys.stopFlag, STOP_ENEMY);
+    Flg_off(Sys.stopFlag, STOP_MESSAGE_2);
+    Flg_off(Sys.stopFlag, STOP_EFF00);
+    Flg_off(Sys.stopFlag, STOP_STAGE);
+    Flg_off(Sys.stopFlag, STOP_TIMER);
+    if (stopped)
+        Flg_on(Sys.stopFlag, STOP_ENEMY);
+    stopped = 0;
+}
+
+void RoomBase::ShowCharactor()
+{
+    Flg_off(Sys.stopFlag, STOP_PL_DISP);
+    Flg_off(Sys.stopFlag, STOP_EM_DISP);
+    Flg_off(Sys.stopFlag, STOP_COCKPIT_DISP);
+    Flg_off(Sys.stopFlag, STOP_MESSAGE_DISP);
+    Flg_off(Sys.stopFlag, STOP_EFF00_DISP);
+}
+
+void RoomBase::set_Generater(u32 num, GENESETONLY *data)
+{
+    generaterNum = num;
+    generater = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 1919) GENERATER[num];
+    for (u32 i = 0; i < generaterNum; i++) {
+        generater[i].on = 1;
+        generater[i].geneNo = data[i].geneNo;
+        generater[i].emId = data[i].emId;
+        generater[i].num = 250;
+        generater[i].gene = cSetG.Get_SetGeneData_ID(generater[i].geneNo);
+        generater[i].info = pEmGroupInfo->getEmGroup_Unique_em_id(generater[i].emId);
+        generater[i].group = pEmGroupInfo->getEmGroupInfo_Unique_em_id(generater[i].emId);
+        if (!generater[i].gene || !generater[i].info)
+            generater[i].on = 0;
+    }
+}
+
+void RoomBase::ch_GeneDie()
+{
+    if (!generater)
+        return;
+    for (u32 i = 0; i < generaterNum; i++) {
+        if (generater[i].on && !check_EmDeadorAlive(generater[i].info)) {
+            generater[i].on = 0;
+            PlCtrl.addExpEvent(300);
+        }
+    }
+}
+
+void RoomBase::Move_Generater(u32 no)
+{
+    if (generater[no].on && !Flg_ck(Sys.roomFlag, ROOM_FLAG_WIN_MSG))
+        Output_BaseGene(no);
+}
+
+int RoomBase::Output_BaseGene(u32 no)
+{
+    if (!&generater[no] || !generater[no].gene || !pPl)
+        return 0;
+    if (!generater[no].on)
+        return 0;
+    if (!generater[no].group->unit->field_0x11)
+        return 0;
+    if (!generater[no].num)
+        return 0;
+    VEC genePos = { 0.0f, 0.0f, 0.0f, 1.0f };
+    genePos[0] = generater[no].gene->x;
+    genePos[2] = generater[no].gene->z;
+    VEC plPos;
+    copyVec(plPos, pPl->pos);
+    plPos[1] = 0.0f;
+    if (capVu0LengthAB(plPos, genePos) < 300.0f) {
+        if (pEmGroupInfo->setGroup(generater[no].gene, generater[no].emId))
+            return 1;
+        generater[no].num--;
+    }
+    return 1;
+}
+
+int RoomBase::check_Generater()
+{
+    for (u32 i = 0; i < generaterNum; i++) {
+        if (generater[i].on == 1)
+            return 0;
+    }
+    return 1;
+}
+
+int RoomBase::check_EmDeadorAlive(cEmGroupInfo::EM_INFO *info)
+{
+    if (!info)
+        return 0;
+    if (info->flag & cEmGroupInfo::EM_INFO_DEAD) {
+        if (emDieMsgNo == 2 && pEmGroupInfo->getBsyouLive(1))
+            emDieMsgNo++;
+        if (emDieMsgNo == 3 && pEmGroupInfo->getBsyouLive(2))
+            emDieMsgNo++;
+        pEmGroupInfo->send_Msg_Sp(69, emDieMsgNo + 70);
+        emDieMsgNo++;
+        if (emDieMsgNo >= 5)
+            emDieMsgNo = 0;
+        return 0;
+    }
+    return 1;
+}
+
+void RoomBase::check_Dead_or_Alive()
+{
+    for (u32 i = 0; i < deadOrAliveNum; i++) {
+        if (deadOrAlive[i].on && deadOrAlive[i].info) {
+            if (deadOrAlive[i].on != 0xff && deadOrAlive[i].info->flag & cEmGroupInfo::EM_INFO_DEAD) {
+                deadOrAlive[i].on = 0xff;
+                if (bossDieCam == 1 && deadOrAlive[i].info->field_0x16 == 0) {
+                    BossDie_Second();
+                    bossDieStep = 1;
+                }
+            }
+            if (deadOrAlive[i].info->flag & cEmGroupInfo::EM_INFO_GONE) {
+                Flg_on(Sys.roomFlag, deadOrAlive[i].eventNo);
+                deadOrAlive[i].on = 0;
+            }
+        }
+    }
+}
+
+void RoomBase::set_Dead_or_Alive(u32 num, CHRCHCKSETONLY *data)
+{
+    deadOrAliveNum = num;
+    deadOrAlive = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 2288) DEAD_OR_ALIVE[num];
+    for (u32 i = 0; i < deadOrAliveNum; i++) {
+        if (data[i].flag & 1)
+            deadOrAlive[i].on = 1;
+        else
+            deadOrAlive[i].on = 0;
+        deadOrAlive[i].info = pEmGroupInfo->getEmGroup_Unique_em_id(data[i].emId);
+        cEmGroupInfo::EM_INFO *info = deadOrAlive[i].info;
+        if (data[i].flag & 2)
+            pEmGroupInfo->set_EmInfo_KeyFlag(info, 1, 1);
+        deadOrAlive[i].eventNo = data[i].eventNo;
+        if (!deadOrAlive[i].info)
+            deadOrAlive[i].on = 0;
+    }
+}
+
+int RoomBase::revive_Dead_or_Alive(u32 eventNo, u8 on)
+{
+    if (!deadOrAlive)
+        return 0;
+    int found = 0;
+    for (u32 i = 0; i < deadOrAliveNum; i++) {
+        if (deadOrAlive[i].eventNo == eventNo && deadOrAlive[i].info && !(deadOrAlive[i].info->flag & cEmGroupInfo::EM_INFO_DEAD)) {
+            if (on & 1)
+                deadOrAlive[i].on = 1;
+            else
+                deadOrAlive[i].on = 0;
+            if (!found)
+                found = 1;
+        }
+    }
+    return found;
+}
+
+int RoomBase::revive_Hit_Obj_Event(u32 eventNo, u8 on)
+{
+    if (!hitObjEvent)
+        return 0;
+    int found = 0;
+    for (u32 i = 0; i < hitObjEventNum; i++) {
+        if (hitObjEvent[i].kind != 1 && hitObjEvent[i].eventNo == eventNo) {
+            hitObjEvent[i].on = on;
+            found = 1;
+        }
+    }
+    return found;
+}
+
+void RoomBase::check_Hit_Obj_Event()
+{
+    if (!get_FlagObj())
+        return;
+    if (hitObjEvent) {
+        for (int i = 0; i < flagObj.num; i++) {
+            for (u32 j = 0; j < hitObjEventNum; j++) {
+                if (hitObjEvent[j].on && flagObj.mdl[i] == hitObjEvent[j].mdl) {
+                    Flg_on(Sys.roomFlag, hitObjEvent[j].eventNo);
+                    if (hitObjEvent[j].kind != 2)
+                        hitObjEvent[j].on = 0;
+                    break;
+                }
+            }
+        }
+    }
+    flagObj.num = 0;
+}
+
+void RoomBase::set_Hit_Obj_Event(u32 num, HOESETONLY *data)
+{
+    hitObjEventNum = num;
+    hitObjEvent = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 2596) HIT_OBJ_EVENT[num];
+    for (u32 i = 0; i < hitObjEventNum; i++) {
+        hitObjEvent[i].on = 1;
+        hitObjEvent[i].kind = data[i].kind;
+        hitObjEvent[i].eventNo = data[i].eventNo;
+        hitObjEvent[i].mdl = pScrSetWork->mdl[data[i].mdlNo];
+    }
+}
+
+void RoomBase::set_Chara_range(u32 num, CHRCHCKSETONLY *data)
+{
+    charaRangeNum = num;
+    charaRange = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 2616) CHARA_RANGE[num];
+    for (u32 i = 0; i < charaRangeNum; i++) {
+        charaRange[i].flag = 0;
+        if (data[i].flag & 4)
+            charaRange[i].flag |= 1;
+        charaRange[i].emId = data[i].emId;
+        charaRange[i].info = pEmGroupInfo->getEmGroup_Unique_em_id(data[i].emId);
+        charaRange[i].group = pEmGroupInfo->getEmGroupInfo_Unique_em_id(data[i].emId);
+        charaRange[i].eventNo = data[i].eventNo;
+        if (data[i].flag & 1) {
+            charaRange[i].on = 1;
+            if (!(data[i].flag & 8)) {
+                charaRange[i].info->flag |= cEmGroupInfo::EM_INFO_EVENT;
+                charaRange[i].info->flag |= cEmGroupInfo::EM_INFO_EVENT_WAIT;
+                if (charaRange[i].info->em) {
+                    charaRange[i].info->em->emflg |= EMFLG_EVENT;
+                    charaRange[i].info->em->emflg |= EMFLG_EVENT_WAIT;
+                }
+            }
+        } else {
+            charaRange[i].on = 0;
+        }
+        if (!charaRange[i].info)
+            charaRange[i].on = 0;
+    }
+}
+
+void RoomBase::check_Chara_range(u32 no)
+{
+    if (!charaRange[no].on || !charaRange[no].info)
+        return;
+    int near;
+    if (charaRange[no].flag & 1)
+        near = check_Pl_to_Group(charaRange[no].group);
+    else
+        near = check_Pl_to_Chara(charaRange[no].info);
+    if (near == 1) {
+        Flg_on(Sys.roomFlag, charaRange[no].eventNo);
+        charaRange[no].on = 0;
+        if (charaRange[no].eventNo >= allEventNum) {
+            charaRange[no].info->flag &= ~cEmGroupInfo::EM_INFO_EVENT;
+            charaRange[no].info->flag &= ~cEmGroupInfo::EM_INFO_EVENT_WAIT;
+            if (charaRange[no].info->em) {
+                charaRange[no].info->em->emflg &= ~EMFLG_EVENT;
+                charaRange[no].info->em->emflg &= ~EMFLG_EVENT_WAIT;
+            }
+        }
+    }
+}
+
+void RoomBase::flagoff_Chara_range(u32 eventNo)
+{
+    for (u32 i = 0; i < charaRangeNum; i++) {
+        if (charaRange[i].eventNo == eventNo && charaRange[i].info) {
+            charaRange[i].info->flag &= ~cEmGroupInfo::EM_INFO_EVENT;
+            charaRange[i].info->flag &= ~cEmGroupInfo::EM_INFO_EVENT_WAIT;
+            if (charaRange[i].info->em) {
+                charaRange[i].info->em->emflg &= ~EMFLG_EVENT;
+                charaRange[i].info->em->emflg &= ~EMFLG_EVENT_WAIT;
+            }
+        }
+    }
+}
+
+int RoomBase::revive_Chara_range(u32 eventNo, u8 on)
+{
+    if (!charaRange)
+        return 0;
+    for (u32 i = 0; i < charaRangeNum; i++) {
+        if (charaRange[i].eventNo == eventNo && charaRange[i].info) {
+            if (charaRange[i].info->flag & cEmGroupInfo::EM_INFO_DEAD)
+                return 0;
+            if (on & 1) {
+                charaRange[i].on = 1;
+                if (!(on & 8)) {
+                    charaRange[i].info->flag |= cEmGroupInfo::EM_INFO_EVENT;
+                    charaRange[i].info->flag |= cEmGroupInfo::EM_INFO_EVENT_WAIT;
+                    if (charaRange[i].info->em) {
+                        charaRange[i].info->em->emflg |= EMFLG_EVENT;
+                        charaRange[i].info->em->emflg |= EMFLG_EVENT_WAIT;
+                    }
+                }
+            } else {
+                charaRange[i].on = 0;
+                charaRange[i].info->flag &= ~cEmGroupInfo::EM_INFO_EVENT;
+                charaRange[i].info->flag &= ~cEmGroupInfo::EM_INFO_EVENT_WAIT;
+                if (charaRange[i].info->em) {
+                    charaRange[i].info->em->emflg &= ~EMFLG_EVENT;
+                    charaRange[i].info->em->emflg &= ~EMFLG_EVENT_WAIT;
+                }
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int RoomBase::check_Pl_to_Chara(cEmGroupInfo::EM_INFO *info)
+{
+    if (!info)
+        return 0;
+    cEnemyHuman *em = info->em;
+    if (!em)
+        return 0;
+    if (!(info->flag & cEmGroupInfo::EM_INFO_ACTIVE))
+        return 0;
+    if (info->flag & cEmGroupInfo::EM_INFO_DEAD)
+        return 0;
+    if (capVu0LengthAB(em->pos, pPl->getWMat2()[3]) < 100.0f)
+        return 1;
+    return 0;
+}
+
+int RoomBase::check_Pl_to_Group(cEmGroupInfo::EM_GROUP_INFO *group)
+{
+    if (group->flag & 1)
+        return 0;
+    if (capVu0LengthAB(group->pos, pPl->getWMat2()[3]) < 100.0f)
+        return 1;
+    return 0;
+}
+
+void RoomBase::set_All_Event_Num(u32 num)
+{
+    allEventNum = num;
+    allEvent = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 2975) cREvt *[num];
+}
+
+void RoomBase::set_Event(u32 eventNo, cREvt *evt, u32 sceneNo, u32 cameraNo, f32 *pos)
+{
+    allEvent[eventNo] = evt;
+    if (evt) {
+        allEvent[eventNo]->set_Evt_ang_Cam(sceneNo, cameraNo);
+        if (pos)
+            allEvent[eventNo]->set_EvtPos(pos);
+        allEvent[eventNo]->clear_Spflag();
+    }
+}
+
+void RoomBase::set_Evt_Spflag(u32 eventNo, u8 flag, u8 on)
+{
+    if (allEvent[eventNo])
+        allEvent[eventNo]->set_Spflag(flag, on);
+}
+
+void RoomBase::check_Event()
+{
+    if (!Flg_ck(Sys.sysFlag, SYS_EVENT)) {
+        if (Flg_ck(Sys.roomFlag, ROOM_FLAG_CLEAR_EVT)) {
+            if (!move_Event(&evStageClear, 1)) {
+                PlCtrl.specialMission = specialMission;
+                Flg_off(Sys.roomFlag, ROOM_FLAG_CLEAR_EVT);
+                if (Game.get_pRoom())
+                    Game.get_pRoom()->exitRoom(1);
+            }
+            return;
+        }
+        if (Flg_ck(Sys.roomFlag, ROOM_FLAG_DEAD_EVT)) {
+            if (!move_Event(&evPlDead, 1)) {
+                Flg_off(Sys.roomFlag, ROOM_FLAG_DEAD_EVT);
+                if (Game.get_pRoom()) {
+                    Game.ResetIDWork();
+                    Game.get_pRoom()->exitRoom(0);
+                }
+            }
+            return;
+        }
+        if (ck_Common_Flag(COMMON_NO_EVENT))
+            return;
+    }
+    if (!allEvent)
+        return;
+    int run = 0;
+    if (Flg_ck(Sys.roomFlag, eventNow)) {
+        int start = 1;
+        if (!Flg_ck(Sys.sysFlag, SYS_EVENT) && ck_Common_Flag(COMMON_LAST_EVENT))
+            if (!allEvent[eventNow]->ck_Spflag(1))
+                start = 0;
+        if (start) {
+            if (!Flg_ck(Sys.sysFlag, SYS_EVENT))
+                Flg_on(Sys.sysFlag, SYS_EVENT);
+            run = move_Event(allEvent[eventNow], 0);
+            if (!run) {
+                flagoff_Chara_range(eventNow);
+                Flg_off(Sys.roomFlag, eventNow);
+                Flg_off(Sys.sysFlag, SYS_EVENT);
+            }
+        }
+    }
+    if (!run) {
+        eventNow++;
+        if (eventNow >= allEventNum)
+            eventNow %= allEventNum;
+    }
+}
+
+int RoomBase::move_Event(cREvt *evt, u8 last)
+{
+    if (!evt)
+        return 0;
+    if (evt->get_Event_No() == 0xffffffff && evt->get_Camera_No() == 0xffffffff) {
+        evt->Event_Init();
+        evt->Event_End();
+        evt->Event_FinalEnd();
+        return 0;
+    }
+    switch (eventStep) {
+    case 0:
+        Flg_on(Sys.sysFlag, SYS_EVENT_WAIT);
+        Flg_on(Sys.sysFlag, SYS_EVENT_PLAY);
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutIN(20.0f);
+        StopCharactor();
+        timer = 0;
+        eventStep++;
+    case 1:
+        if (evt->Event_Load())
+            eventStep++;
+        timer++;
+        break;
+    case 2:
+        if (timer > 20) {
+            HideCharactor();
+            evt->Event_Init();
+            timer = 0;
+            eventStep++;
+        } else {
+            timer++;
+        }
+        break;
+    case 3:
+        if (evt->Event_Move()) {
+            effect_sys.emi_set(1012, NULL, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 2);
+            if (evt->get_Event_No() == 0xffffffff)
+                Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeON();
+            eventStep++;
+        }
+        break;
+    case 4: {
+        int playing;
+        if (evt->get_Event_No() != 0xffffffff)
+            playing = Event.playing;
+        else if (evt->get_Camera_No() != 0xffffffff)
+            playing = CamWork.IsEvCamPlaying();
+        else
+            playing = 0;
+        if (!playing) {
+            timer = 0;
+            eventStep++;
+        }
+        break;
+    }
+    case 5:
+        effect_sys.eff_del(1012, 0, NULL, NULL, 0);
+        check_StageBGM();
+        if (last != 1) {
+            StartCharactor();
+            ShowCharactor();
+        }
+        resetCamera();
+        evt->Event_End();
+        Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutOUT(40.0f);
+        if (evt->get_Event_No() == 0xffffffff)
+            Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeOFF();
+        Flg_off(Sys.sysFlag, SYS_EVENT_PLAY);
+        Flg_off(Sys.sysFlag, SYS_EVENT_WAIT);
+        if (last != 1) {
+            timer = 35;
+            eventStep++;
+            break;
+        }
+        evt->Event_FinalEnd();
+        eventStep = 0;
+        return 0;
+    case 6:
+        if (timer) {
+            timer--;
+            break;
+        }
+        evt->Event_FinalEnd();
+        eventStep = 0;
+        return 0;
+    }
+    return 1;
+}
+
+int RoomBase::Set_TimeEvent(u32 eventNo, u32 time)
+{
+    for (int i = 0; i < 10; i++) {
+        if (!timeEvent[i].on) {
+            timeEvent[i].time = time;
+            timeEvent[i].eventNo = eventNo;
+            timeEvent[i].on = 1;
+            timeEventOn = 1;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+int RoomBase::Cancel_TimeEvent(u32 eventNo)
+{
+    for (int i = 0; i < 10; i++) {
+        if (timeEvent[i].on && timeEvent[i].eventNo == eventNo) {
+            timeEvent[i].on = 0;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void RoomBase::CountDown_TimeEvent()
+{
+    int found = 0;
+    for (int i = 0; i < 10; i++) {
+        if (timeEvent[i].on) {
+            if (timeEvent[i].time == 0) {
+                Flg_on(Sys.roomFlag, timeEvent[i].eventNo);
+                timeEvent[i].on = 0;
+            } else {
+                timeEvent[i].time--;
+            }
+            found = 1;
+        }
+    }
+    if (!found)
+        timeEventOn = 0;
+}
+
+void RoomBase::set_Root_Move(u32 num, ROOTMOVEONLY *data)
+{
+    rootMoveNum = num;
+    rootMove = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 3386) ROOT_MOVE[num];
+    for (u32 i = 0; i < rootMoveNum; i++) {
+        rootMove[i].unitNo = data[i].unitNo;
+        rootMove[i].state = 0;
+        rootMove[i].unit = get_UnitWork(pEmGroupInfo, data[i].unitNo);
+        rootMove[i].group = *rootMove[i].unit->begin;
+        rootMove[i].rootNo = data[i].rootNo;
+        rootMove[i].kind = data[i].kind;
+    }
+}
+
+void RoomBase::check_Root_Move()
+{
+    if (!rootMove)
+        return;
+    for (u32 i = 0; i < rootMoveNum; i++) {
+        if (rootMove[i].state != cEmGroupInfo::UNIT_ARRIVED && rootMove[i].unit) {
+            u8 state = rootMove[i].unit->rootState;
+            if (state == cEmGroupInfo::UNIT_WALK)
+                rootMove[i].state = state;
+            else if (state == cEmGroupInfo::UNIT_ARRIVED)
+                rootMove[i].state = state;
+            else if (state == cEmGroupInfo::UNIT_STOPPED)
+                rootMove[i].state = state;
+        }
+    }
+}
+
+int RoomBase::get_Root_Move_flag(u32 unitNo)
+{
+    if (!rootMove)
+        return 4;
+    for (u32 i = 0; i < rootMoveNum; i++) {
+        if (rootMove[i].unitNo == unitNo)
+            return rootMove[i].state;
+    }
+    return 4;
+}
+
+void RoomBase::call_GateOpMsg(u32 no)
+{
+    pEmGroupInfo->send_Msg_So(no + 50);
+    PlCtrl.addExpEvent(300);
+}
+
+void RoomBase::call_EngunToutyaku()
+{
+    Game.get_pRoom()->get_pCockpit()->sendMsg(499, engunMsgNo + 500, 0xffff);
+    engunMsgNo++;
+    if (engunMsgNo >= 3)
+        engunMsgNo = 0;
+}
+
+void RoomBase::call_SingunKaisi()
+{
+    Game.get_pRoom()->get_pCockpit()->sendMsg(510, 0xffff, 0xffff);
+}
+
+void RoomBase::call_Msg(u32 no, u32 num)
+{
+    if (num == 0)
+        Game.get_pRoom()->get_pCockpit()->sendMsg(no, 0xffff, 0xffff);
+    else
+        Game.get_pRoom()->get_pCockpit()->sendMsg(no + GameRnd() % num, 0xffff, 0xffff);
+}
+
+void RoomBase::check_Player()
+{
+    if (!pPl)
+        return;
+    if (pPl->emflg & EMFLG_DIE_EVENT)
+        set_Common_Flag(COMMON_NO_EVENT, 1);
+    if (pPl->emflg & EMFLG_DIE) {
+        for (u32 i = 0; i < allEventNum; i++) {
+            if (Flg_ck(Sys.roomFlag, i))
+                Flg_off(Sys.roomFlag, i);
+        }
+        Flg_on(Sys.roomFlag, ROOM_FLAG_LOSE);
+    }
+}
+
+void RoomBase::set_StMsg(u32 no, int unitNo)
+{
+    if (unitNo != -1) {
+        stMsgEff[stMsgEffNum].on = 1;
+        stMsgEff[stMsgEffNum].msgNo = no;
+        stMsgEff[stMsgEffNum].unitNo = unitNo;
+        stMsgEffNum++;
+    }
+    stMsg[stMsgNum] = no;
+    stMsgNum++;
+}
+
+void RoomBase::move_StMsg()
+{
+    for (u32 i = 0; i < stMsgNum; i++)
+        Game.get_pRoom()->get_pCockpit()->sendMsg(stMsg[i], 0xffff, 0xffff);
+    end_StMsg();
+    stMsgNum = 0;
+}
+
+void RoomBase::check_StMsgEff()
+{
+    int found = 0;
+    for (u32 i = 0; i < stMsgEffNum; i++) {
+        if (stMsgEff[i].on == 1) {
+            if (Game.get_pRoom()->get_pCockpit()->isMsgPlay(stMsgEff[i].msgNo)) {
+                pEmGroupInfo->setNaviMapEffect(stMsgEff[i].unitNo, 5);
+                stMsgEff[i].on = 0;
+            }
+            found = 1;
+        }
+    }
+    if (!found)
+        stMsgEffNum = 0;
+}
+
+int RoomBase::eventLoad(u32 no)
+{
+    return Event.evtDataLoad(no);
+}
+
+void RoomBase::eventCall(u32 no, u32 cameraNo, f32 *pos)
+{
+    Event.evtCallAtPos(no, cameraNo, pos);
+}
+
+int RoomBase::eventCamLoad(u32 no)
+{
+    return Event.evtCamDataLoad(no);
+}
+
+void RoomBase::eventCamLoadBlock(u32 no)
+{
+    Event.evtCamDataLoadBlock(no);
+}
+
+void RoomBase::eventCamCall(u32 no, f32 *pos)
+{
+    Event.evtCamCallAtPos(no, pos);
+}
+
+void RoomBase::resetCamera()
+{
+    CamWork.ResetCameraPosByFastForwarding(30);
+}
+
+void RoomBase::setMissionPanel(u32 no, int time)
+{
+    missionPanelStep = 1;
+    missionPanelNo = no;
+    missionPanelWait = time;
+}
+
+int RoomBase::isMissionPanelMode()
+{
+    return missionPanelStep;
+}
+
+void RoomBase::change_StageBGM(u32 no, u32 fadeTime, u32 volume, u8 back)
+{
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_OWN_BGM) == 1)
+        return;
+    oldBgmChannel = Adx.getChannelByPurpose(cADX::PURPOSE_BGM);
+    bgmChannel = Adx.changeStream(cADX::PURPOSE_BGM, no, fadeTime, volume, 0, 100, 100.0f, 0.0f);
+    bgmBack = back;
+}
+
+void RoomBase::fadeout_StageBGM(u32 fadeTime)
+{
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_OWN_BGM) == 1)
+        return;
+    bgmChannel = cADX::CHANNEL_NONE;
+    oldBgmChannel = Adx.getChannelByPurpose(cADX::PURPOSE_BGM);
+    if (oldBgmChannel != cADX::CHANNEL_NONE) {
+        Adx.fadeSetStream(oldBgmChannel, cADX::FADE_OUT, fadeTime, Adx.getFadeVolumeRate(oldBgmChannel));
+        bgmBack = 1;
+    }
+}
+
+void RoomBase::check_StageBGM()
+{
+    if (!bgmBack)
+        return;
+    if (PlCtrl.ckPlEquipBit(PL_EQUIP_OWN_BGM) == 1)
+        return;
+    if (oldBgmChannel != cADX::CHANNEL_NONE && Adx.getPurposeByChannel(oldBgmChannel) == cADX::PURPOSE_OLD_BGM)
+        Adx.fadeSetStream(oldBgmChannel, cADX::FADE_OUT, 10, Adx.getFadeVolumeRate(oldBgmChannel));
+    if (bgmChannel != cADX::CHANNEL_NONE && Adx.getPurposeByChannel(bgmChannel) == cADX::PURPOSE_BGM) {
+        f32 rate = Adx.getFadeVolumeRate(bgmChannel);
+        if (rate != -1.0f && rate < 100.0f)
+            Adx.fadeSetStream(bgmChannel, cADX::FADE_IN, 10, rate);
+    }
+    bgmBack = 0;
+}
+
+void RoomBase::create_EvtArrow()
+{
+    evtArrow = EmCtrl.CreateEmWepE(EM_ID_EVENT_ARROW);
+}
+
+void RoomBase::delete_EvtArrow()
+{
+    if (evtArrow) {
+        EmCtrl.EmWepWorkDel(evtArrow);
+        evtArrow = NULL;
+    }
+}
+
+void RoomBase::set_Common_Flag(u8 flag, u8 on)
+{
+    if (on == 1)
+        commonFlag |= flag;
+    else
+        commonFlag &= ~flag;
+}
+
+int RoomBase::set_PanelAfterMsg(u32 no, u32 msgNo)
+{
+    if (panelAfterMsg == 1)
+        return 1;
+    panelAfterMsgNo = no;
+    panelAfterMsgMsgNo = msgNo;
+    panelAfterMsg = 1;
+    return 0;
+}
+
+void RoomBase::check_PanelAfterMsg()
+{
+    if (panelAfterMsg && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(panelAfterMsgMsgNo)) {
+        setMissionPanel(panelAfterMsgNo, 0);
+        panelAfterMsg = 0;
+    }
+}
+
+int RoomBase::loadMissonPanel(u32 no)
+{
+    u32 size;
+
+    switch (missionPanelLoadStep) {
+    case 0:
+        missionPanelLoadId = Adx.asyncReadAlloc(no + 262, cMemory::HEAP_DEFAULT);
+        if (missionPanelLoadId < -1)
+            return 0;
+        missionPanelLoadStep++;
+    case 1:
+        if (Adx.isAsyncReadAllocEnd(missionPanelLoadId, &missionPanelTex[no], &size) == 1) {
+            missionPanelLoadStep = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+int RoomBase::isInternalCameraSquare(f32 *pos)
+{
+    VEC plPos;
+    copyVec(plPos, pPl->getWMat2()[3]);
+    if (pos[0] < plPos[0] - 200.0f)
+        return 0;
+    if (plPos[0] + 200.0f < pos[0])
+        return 0;
+    if (pos[2] < plPos[2] - 200.0f)
+        return 0;
+    if (plPos[2] + 200.0f < pos[2])
+        return 0;
+    return 1;
+}
+
+int RoomBase::isInternalSquare(f32 *square)
+{
+    VEC plPos;
+    copyVec(plPos, pPl->getWMat2()[3]);
+    if (plPos[0] < square[0])
+        return 0;
+    if (square[1] < plPos[0])
+        return 0;
+    if (plPos[2] < square[2])
+        return 0;
+    if (square[3] < plPos[2])
+        return 0;
+    return 1;
+}
+
+int RoomBase::checkSquareSE(f32 *outer, f32 *inner)
+{
+    if (isInternalSquare(inner))
+        return 2;
+    if (isInternalSquare(outer))
+        return 1;
+    return 0;
+}
+
+void RoomBase::BossDie_Second()
+{
+    set_Common_Flag(COMMON_LAST_EVENT, 1);
+    pPl->emflg |= EMFLG_EVENT;
+    pPl->plFlag |= 0x8000;
+    Flg_on(Sys.stopFlag, STOP_TIMER);
+    Flg_on(Sys.roomFlag, ROOM_FLAG_BOSS_DIE);
+}

@@ -7,3 +7,6 @@
 - Models of the scenery go through one variable for the whole function: `mdl = pScrSetWork->mdl[N]; mdl->Forced_Hide_On();`. Without it the registers differ.
 - Events and states are flags: `Flg_on(Sys.roomFlag, n)`; 1 to 223 are the event numbers, from 224 on the state of the battle (`ROOM_FLAG`).
 - Every compiled inline member of the header must exist in the game: `classes.py CLASS` lists them ("inline").
+- `RoomBase` is complete, all members in `include/RoomBase.h` have names. The base runs everything: a condition (`set_Chara_range`, `set_Hit_Obj_Event`, `set_Dead_or_Alive`, `Set_TimeEvent`) sets the room flag with the number of
+  an event, `check_Event` starts it and `move_Event` calls `Event_Init` (screen black, data loaded) and `Event_End` (back in the battle). For a room only the tables and these two functions are new.
+- Conditions: `check_Generater`, `get_Root_Move_flag`, `isInternalSquare` (min x, max x, min z, max z), `checkSquareSE`. Switching on again: `revive_...`. Texts: `call_Msg`, `call_GateOpMsg`; panel: `setMissionPanel`, `set_PanelAfterMsg`; music: `change_StageBGM`, `fadeout_StageBGM`.

@@ -1,0 +1,29 @@
+#ifndef CPLCTRL_H
+#define CPLCTRL_H
+
+#include "cPl.h"
+
+/* What the player wears (cPlCtrl::ckPlEquipBit). */
+enum PL_EQUIP
+{
+    PL_EQUIP_OWN_BGM = 32,    /* GUESS: a music of its own, the room does not change it */
+    PL_EQUIP_TIME_LIMIT = 44, /* GUESS: a battle against the clock */
+    PL_EQUIP_START_MSG = 47   /* GUESS: a message at the start tells of it */
+};
+
+/* The player of this battle, with weapon, items and experience. */
+class cPlCtrl
+{
+public:
+    void addExpEvent(int exp);
+    int ckPlEquipBit(u32 no);
+
+    u8 field_0x00[0xB8];
+    int specialMission; /* 0xB8 */
+    u8 field_0xbc[0x40];
+    cPl *pPl;           /* 0xFC */
+};
+
+extern cPlCtrl PlCtrl;
+
+#endif

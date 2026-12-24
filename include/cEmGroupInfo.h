@@ -1,12 +1,67 @@
 #ifndef CEMGROUPINFO_H
 #define CEMGROUPINFO_H
 
-#include "types.h"
+#include "cEnemyHuman.h"
+#include "cSetGene.h"
 
 /* All groups of enemies and friends of a room, and the units (armies) they belong to. */
 class cEmGroupInfo
 {
 public:
+    enum EM_INFO_FLAG
+    {
+        EM_INFO_ACTIVE = 1,
+        EM_INFO_DEAD = 2,
+        EM_INFO_GONE = 0x100,      /* dead, and no longer drawn */
+        EM_INFO_EVENT = 0x400,     /* GUESS: an event waits for it */
+        EM_INFO_EVENT_WAIT = 0x800 /* GUESS */
+    };
+    /* One enemy or friend; it stays when its model is not in memory. */
+    struct EM_INFO
+    {
+        VEC pos;               /* 0x00 */
+        u8 field_0x10[4];
+        u16 flag;              /* 0x14: EM_INFO_FLAG */
+        s16 field_0x16;        /* 0x16 */
+        u8 field_0x18[0x28];
+        cEnemyHuman *em;       /* 0x40: NULL when it has no model */
+    };
+    enum UNIT_STATE
+    {
+        UNIT_WALK = 1,
+        UNIT_ARRIVED = 2,
+        UNIT_STOPPED = 3 /* GUESS */
+    };
+    struct EM_GROUP_INFO;
+    struct UNIT_WORK
+    {
+        u8 field_0x00[0x10];
+        u8 rootState;          /* 0x10: UNIT_STATE */
+        u8 field_0x11;         /* 0x11 */
+        u8 field_0x12[0x72];
+        EM_GROUP_INFO **begin; /* 0x84 */
+        EM_GROUP_INFO **end;   /* 0x88 */
+        u8 field_0x8c[0x14];
+    };
+    struct EM_GROUP_INFO
+    {
+        VEC pos;               /* 0x00 */
+        u8 field_0x10[8];
+        u16 flag;              /* 0x18: 1 = beaten */
+        u8 field_0x1a[0x16];
+        UNIT_WORK *unit;       /* 0x30 */
+    };
+
+    int getBsyouLive(u32 no);
+    EM_INFO *getEmGroup_Unique_em_id(u32 emId);
+    EM_GROUP_INFO *getEmGroupInfo_Unique_em_id(u32 emId);
+    int setGroup(SET_GENE_DATA *data, u32 emId);
+    void allGameWaitDel();
+    void unitNaviMatpMove();
+    void set_EmInfo_KeyFlag(EM_INFO *info, u8 flag, u8 on);
+    void setKyoukouAll(s16 kind, int time);
+    void send_Msg_Sp(u16 no, u16 speakerNo);
+    void send_Msg_So(u16 no);
     void setNaviMapEffect(u8 unitNo, u8 effect);
     void unitDispSet(u32 unitNo, u32 on);
     void unitNaviMapDispSet(u32 unitNo, u32 on, u8 effect);
@@ -16,8 +71,19 @@ public:
     int Set_MaviWall(u32 no, u8 on, bool blink);
     int Set_MaviWall_Pos(u32 no, u8 on, f32 *pos, f32 angle, bool blink);
     int Set_MaviGoal(u32 no, f32 *pos, u8 on);
+
+    u8 field_0x000[0x50];
+    int gameStart;       /* 0x050 */
+    u8 field_0x054[0x844];
+    UNIT_WORK *unitWork; /* 0x898 */
 };
 
 extern cEmGroupInfo *pEmGroupInfo;
+
+/* A unit by its number; NULL before the units are created. */
+static inline cEmGroupInfo::UNIT_WORK *get_UnitWork(cEmGroupInfo *info, u32 no)
+{
+    return info->unitWork ? &info->unitWork[no] : NULL;
+}
 
 #endif
