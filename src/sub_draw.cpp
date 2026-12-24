@@ -6,7 +6,6 @@
 #include "cCamera.h"
 #include "caplib.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "libgraph.h"
 #include "libgs.h"
@@ -31,7 +30,8 @@ enum
 };
 
 static VEC front = { 0.0f, 0.0f, 1.0f, 1.0f };
-static f32 circle[2] = { -3.14f, 3.14f };
+static f32 circleStart = -3.14f;
+static f32 circleEnd = 3.14f;
 static VEC circleX[32];
 static VEC circleY[32];
 static VEC circleZ[32];
@@ -64,13 +64,38 @@ static inline f32 turnAngle(f32 angle, f32 now, f32 range)
     if (diff < -PI)
         diff += 2.0f * PI;
     f32 way = diff > 0.0f ? 1.0f : -1.0f;
-    f32 step = MIN(range, ABS(diff));
-    return Adjust_theta(step * way + now);
+    diff = MIN(range, ABS(diff));
+    diff *= way;
+    diff += now;
+    return Adjust_theta(diff);
 }
 
-INCLUDE_ASM(Muki_plus_y__FPfT0ff);
+f32 Muki_plus_y(f32 *pos, f32 *target, f32 now, f32 range)
+{
+    VEC dir;
 
-INCLUDE_ASM(Muki_plus_xy__FRA3_fffT0ffPfT6);
+    capVu0SubVectorXYZ(dir, target, pos);
+    return turnAngle(atan2f(dir[0], dir[2]), now, range);
+}
+
+void Muki_plus_xy(VEC &pos, f32 nowY, f32 nowX, VEC &target, f32 rangeY, f32 rangeX, f32 *outY, f32 *outX)
+{
+    VEC dir;
+
+    capVu0SubVectorXYZ(dir, target, pos);
+    f32 posY = pos[1];
+    f32 targetY = target[1];
+    pos[1] = 0.0f;
+    target[1] = 0.0f;
+    f32 dist = capVu0LengthAB(pos, target);
+    pos[1] = posY;
+    target[1] = targetY;
+    *outY = turnAngle(atan2f(dir[0], dir[2]), nowY, rangeY);
+    f32 angle = atan2f(fabsf(dir[1]), dist);
+    if (target[1] > pos[1])
+        angle = -angle;
+    *outX = turnAngle(angle, nowX, rangeX);
+}
 
 void My_rot_dir(f32 *angle, f32 *dir, f32 *out)
 {
@@ -84,7 +109,18 @@ void My_rot_dir(f32 *angle, f32 *dir, f32 *out)
     out[3] = 1.0f;
 }
 
-INCLUDE_ASM(Vec_round_off__FPfT0);
+static inline int roundOff(int value, int unit)
+{
+    return value - value % unit;
+}
+
+void Vec_round_off(f32 *out, f32 *v)
+{
+    out[0] = roundOff((int)v[0], 10);
+    out[1] = roundOff((int)v[1], 10);
+    out[2] = roundOff((int)v[2], 10);
+    out[3] = 1.0f;
+}
 
 f32 Keep_round_pi(f32 angle)
 {
@@ -110,24 +146,92 @@ void Draw_Line(u16 x0, u16 y0, u16 x1, u16 y1, u32 color)
     Mem.packetNow = p;
 }
 
-INCLUDE_ASM(Draw_Line2__FPA3_fUiUi);
-
-INCLUDE_ASM(Draw_Line3__FPA3_fUiUii);
-
-/* The place of a point of the world on the screen. 0 if it is outside or behind the camera. */
-static inline int worldToScreen(int *point, f32 *pos)
+void Draw_Line2(f32 (*pos)[4], u32 num, u32 color)
 {
     VEC v;
+    IVEC point;
 
-    sceVu0ApplyMatrix(v, CamWork.worldScreen[0], pos);
-    if (v[3] < 2.0f)
-        return 0;
-    sceVu0DivVector(v, v, v[3]);
-    if (v[0] < 0.0f || v[0] > 4095.9f || v[1] < 0.0f || v[1] > 4095.9f)
-        return 0;
-    sceVu0FTOI4Vector(point, v);
-    return 1;
+    if (!Flg_ck(Sys.debugFlag, DBG_NO_DEBUG_DISP)) {
+        PACKET_LINE_FN *p = (PACKET_LINE_FN *)Mem.packetNow;
+        u32 *out;
+        u32 skipOld;
+        u32 i;
+
+        num++;
+        p->tag = OT_IS_PACKET;
+        p->code = (num + 3) << 11 | PRIM_LINE_FN;
+        p->rgba = color;
+        p->pos = (u32 *)(p + 1);
+        out = p->pos;
+        skipOld = 0;
+        f32 (*worldScreen)[4] = CamWork.worldScreen;
+        for (i = 0; i < num; i++) {
+            u32 skip = 0;
+            sceVu0ApplyMatrix(v, worldScreen[0], pos[i]);
+            if (v[3] < 2.0f)
+                skip = LINE_SKIP;
+            sceVu0DivVector(v, v, v[3]);
+            if (v[0] < 0.0f || v[0] > 4095.9f || v[1] < 0.0f || v[1] > 4095.9f)
+                skip = LINE_SKIP;
+            sceVu0FTOI4Vector(point, v);
+            *out++ = point[0] | point[1] << 16;
+            *out++ = (u32)point[2] >> 4 | (skip | skipOld) << 24;
+            skipOld = skip;
+        }
+        Mem.packetNow = out;
+        AddPrim(Sys.ot, &p->tag);
+    }
 }
+
+void Draw_Line3(f32 (*pos)[4], u32 num, u32 color, int z)
+{
+    VEC v;
+    IVEC point;
+
+    if (!Flg_ck(Sys.debugFlag, DBG_NO_DEBUG_DISP)) {
+        PACKET_LINE_FN *p = (PACKET_LINE_FN *)Mem.packetNow;
+        u32 *out;
+        u32 skipOld;
+        u32 i;
+
+        num++;
+        p->tag = OT_IS_PACKET;
+        p->code = (num + 3) << 11 | PRIM_LINE_FN;
+        p->rgba = color;
+        p->pos = (u32 *)(p + 1);
+        out = p->pos;
+        skipOld = 0;
+        f32 (*worldScreen)[4] = CamWork.worldScreen;
+        for (i = 0; i < num; i++) {
+            u32 skip = 0;
+            sceVu0ApplyMatrix(v, worldScreen[0], pos[i]);
+            if (v[3] < 2.0f)
+                skip = LINE_SKIP;
+            sceVu0DivVector(v, v, v[3]);
+            if (v[0] < 0.0f || v[0] > 4095.9f || v[1] < 0.0f || v[1] > 4095.9f)
+                skip = LINE_SKIP;
+            sceVu0FTOI4Vector(point, v);
+            *out++ = point[0] | point[1] << 16;
+            if (z < 0)
+                *out++ = (u32)point[2] >> 4 | (skip | skipOld) << 24;
+            else
+                *out++ = z | (skip | skipOld) << 24;
+            skipOld = skip;
+        }
+        Mem.packetNow = out;
+        AddPrim(Sys.ot, &p->tag);
+    }
+}
+
+/* The place of a point of the world on the screen. Ends the function if it is outside or behind the camera. */
+#define WORLD_TO_SCREEN(point, v, m, pos)                                              \
+    sceVu0ApplyMatrix(v, (m)[0], pos);                                                 \
+    if (v[3] < 2.0f)                                                                   \
+        return;                                                                        \
+    sceVu0DivVector(v, v, v[3]);                                                       \
+    if (v[0] < 0.0f || v[0] > 4095.9f || v[1] < 0.0f || v[1] > 4095.9f)                \
+        return;                                                                        \
+    sceVu0FTOI4Vector(point, v)
 
 static inline void setVertex(GS_VERTEX *vtx, int *point)
 {
@@ -135,11 +239,82 @@ static inline void setVertex(GS_VERTEX *vtx, int *point)
     vtx->z = point[2] >> 4;
 }
 
-INCLUDE_ASM(Draw_Poly__FPA3_fUi);
+void Draw_Poly(f32 (*pos)[4], u32 color)
+{
+    VEC v;
+    IVEC point;
+    f32 (*worldScreen)[4] = CamWork.worldScreen;
+    PACKET_POLY_F4 *p = (PACKET_POLY_F4 *)Mem.packetNow;
 
-INCLUDE_ASM(Draw_GPoly__FPA3_fPUi);
+    p->tag = OT_IS_PACKET;
+    p->code = PRIM_POLY_F4;
+    p->rgba = color;
+    WORLD_TO_SCREEN(point, v, worldScreen, pos[0]);
+    setVertex(&p->pos[0], point);
+    WORLD_TO_SCREEN(point, v, worldScreen, pos[1]);
+    setVertex(&p->pos[1], point);
+    WORLD_TO_SCREEN(point, v, worldScreen, pos[2]);
+    setVertex(&p->pos[2], point);
+    WORLD_TO_SCREEN(point, v, worldScreen, pos[3]);
+    setVertex(&p->pos[3], point);
+    AddPrim(Sys.ot, &p->tag);
+    p++;
+    Mem.packetNow = p;
+}
 
-INCLUDE_ASM(Draw_TexPoly__FPA3_fUiT0);
+void Draw_GPoly(f32 (*pos)[4], u32 *color)
+{
+    VEC v;
+    IVEC point;
+    f32 (*worldScreen)[4] = CamWork.worldScreen;
+    PACKET_POLY_G4 *p = (PACKET_POLY_G4 *)Mem.packetNow;
+
+    p->tag = OT_IS_PACKET;
+    p->code = PRIM_POLY_G4;
+    p->vtx[0].rgba = color[0];
+    p->vtx[1].rgba = color[1];
+    p->vtx[2].rgba = color[2];
+    p->vtx[3].rgba = color[3];
+    WORLD_TO_SCREEN(point, v, worldScreen, pos[0]);
+    setVertex(&p->vtx[0].pos, point);
+    WORLD_TO_SCREEN(point, v, worldScreen, pos[1]);
+    setVertex(&p->vtx[1].pos, point);
+    WORLD_TO_SCREEN(point, v, worldScreen, pos[2]);
+    setVertex(&p->vtx[2].pos, point);
+    WORLD_TO_SCREEN(point, v, worldScreen, pos[3]);
+    setVertex(&p->vtx[3].pos, point);
+    AddPrim(Sys.ot, &p->tag);
+    p++;
+    Mem.packetNow = p;
+}
+
+void Draw_TexPoly(f32 (*pos)[4], u32 color, f32 (*st)[4])
+{
+    VEC v;
+    IVEC point;
+    f32 (*worldScreen)[4] = CamWork.worldScreen;
+    PACKET_POLY_FT4_UV *p = (PACKET_POLY_FT4_UV *)Mem.packetNow;
+
+    p->tag = OT_IS_PACKET;
+    p->code = PRIM_POLY_FT4_UV;
+    p->rgba = color;
+    p->vtx[0].uv = (u32)st[0][0] << 4 | (u32)st[0][1] << 4 << 16;
+    p->vtx[1].uv = (u32)st[1][0] << 4 | (u32)st[1][1] << 4 << 16;
+    p->vtx[2].uv = (u32)st[2][0] << 4 | (u32)st[2][1] << 4 << 16;
+    p->vtx[3].uv = (u32)st[3][0] << 4 | (u32)st[3][1] << 4 << 16;
+    p->tex = &Vinfo[POLY_TEX_NO];
+    WORLD_TO_SCREEN(point, v, worldScreen, pos[0]);
+    setVertex(&p->vtx[0].pos, point);
+    WORLD_TO_SCREEN(point, v, worldScreen, pos[1]);
+    setVertex(&p->vtx[1].pos, point);
+    WORLD_TO_SCREEN(point, v, worldScreen, pos[2]);
+    setVertex(&p->vtx[2].pos, point);
+    WORLD_TO_SCREEN(point, v, worldScreen, pos[3]);
+    setVertex(&p->vtx[3].pos, point);
+    AddPrim(Sys.ot, &p->tag);
+    p++;
+    Mem.packetNow = p;
+}
 
 void Draw_Poly_2d(f32 (*pos)[4], u32 color)
 {
@@ -214,7 +389,43 @@ void Area_Write(f32 (*pos)[4], int height, u32 color, int z)
     Draw_Line3(line, 1, color, z);
 }
 
-INCLUDE_ASM(Cylinder_write__FPfffUi);
+void Cylinder_write(f32 *pos, f32 radius, f32 height, u32 color)
+{
+    VEC side[4];
+    VEC first[2];
+    MTX m;
+    int isNext = 0;
+    f32 angle = -PI;
+
+    for (u32 i = 0; i < 16; i++) {
+        side[0][0] = 0.0f;
+        side[0][1] = 0.0f;
+        side[0][2] = radius;
+        side[0][3] = 1.0f;
+        sceVu0UnitMatrix(m);
+        sceVu0RotMatrixY(m, m, angle);
+        sceVu0ApplyMatrix(side[0], m[0], side[0]);
+        sceVu0AddVector(side[0], pos, side[0]);
+        copyVec(side[1], side[0]);
+        side[0][3] = 1.0f;
+        side[1][3] = 1.0f;
+        side[1][1] += height;
+        Draw_Line3(side, 1, color, -1);
+        if (isNext) {
+            Draw_Poly(side, color);
+        } else {
+            copyVec(first[0], side[0]);
+            copyVec(first[1], side[1]);
+        }
+        copyVec(side[2], side[0]);
+        copyVec(side[3], side[1]);
+        isNext = 1;
+        angle += PI / 8.0f;
+    }
+    copyVec(side[0], first[0]);
+    copyVec(side[1], first[1]);
+    Draw_Poly(side, color);
+}
 
 void Alpha_Box_Display(f32 (*pos)[4], u32 height, u32 color)
 {
@@ -282,9 +493,169 @@ void Alpha_Box_Display(f32 (*pos)[4], u32 height, u32 color)
     Mem.packetNow = p;
 }
 
-INCLUDE_ASM(Cross_cursor_disp__FPfUifUii);
+void Cross_cursor_disp(f32 *pos, u32 color, f32 size, u32 frame, int z)
+{
+    VEC line[11];
+    f32 w = pos[3];
+    f32 end;
 
-INCLUDE_ASM(Cross_disp__FPCff);
+    pos[3] = 1.0f;
+    copyVec(line[0], pos);
+    copyVec(line[1], pos);
+    copyVec(line[2], pos);
+    copyVec(line[3], pos);
+    copyVec(line[4], pos);
+    copyVec(line[5], pos);
+    copyVec(line[6], pos);
+    copyVec(line[7], pos);
+    copyVec(line[8], pos);
+    copyVec(line[9], pos);
+    copyVec(line[10], pos);
+    end = line[0][0] + size;
+    line[0][0] = end;
+    line[1][0] = end - size * 1.0f * 2.0f / 10.0f;
+    line[2][0] = end - size * 2.0f * 2.0f / 10.0f;
+    line[3][0] = end - size * 3.0f * 2.0f / 10.0f;
+    line[4][0] = end - size * 4.0f * 2.0f / 10.0f;
+    line[5][0] = end - size * 5.0f * 2.0f / 10.0f;
+    line[6][0] = end - size * 6.0f * 2.0f / 10.0f;
+    line[7][0] = end - size * 7.0f * 2.0f / 10.0f;
+    line[8][0] = end - size * 8.0f * 2.0f / 10.0f;
+    line[9][0] = end - size * 9.0f * 2.0f / 10.0f;
+    line[10][0] = end - size * 10.0f * 2.0f / 10.0f;
+    Draw_Line3(line, 10, color, z);
+    copyVec(line[0], pos);
+    copyVec(line[1], pos);
+    copyVec(line[2], pos);
+    copyVec(line[3], pos);
+    copyVec(line[4], pos);
+    copyVec(line[5], pos);
+    copyVec(line[6], pos);
+    copyVec(line[7], pos);
+    copyVec(line[8], pos);
+    copyVec(line[9], pos);
+    copyVec(line[10], pos);
+    end = line[0][1] + size;
+    line[0][1] = end;
+    line[1][1] = end - size * 1.0f * 2.0f / 10.0f;
+    line[2][1] = end - size * 2.0f * 2.0f / 10.0f;
+    line[3][1] = end - size * 3.0f * 2.0f / 10.0f;
+    line[4][1] = end - size * 4.0f * 2.0f / 10.0f;
+    line[5][1] = end - size * 5.0f * 2.0f / 10.0f;
+    line[6][1] = end - size * 6.0f * 2.0f / 10.0f;
+    line[7][1] = end - size * 7.0f * 2.0f / 10.0f;
+    line[8][1] = end - size * 8.0f * 2.0f / 10.0f;
+    line[9][1] = end - size * 9.0f * 2.0f / 10.0f;
+    line[10][1] = end - size * 10.0f * 2.0f / 10.0f;
+    Draw_Line3(line, 10, color, z);
+    copyVec(line[0], pos);
+    copyVec(line[1], pos);
+    copyVec(line[2], pos);
+    copyVec(line[3], pos);
+    copyVec(line[4], pos);
+    copyVec(line[5], pos);
+    copyVec(line[6], pos);
+    copyVec(line[7], pos);
+    copyVec(line[8], pos);
+    copyVec(line[9], pos);
+    copyVec(line[10], pos);
+    end = line[0][2] + size;
+    line[0][2] = end;
+    line[1][2] = end - size * 1.0f * 2.0f / 10.0f;
+    line[2][2] = end - size * 2.0f * 2.0f / 10.0f;
+    line[3][2] = end - size * 3.0f * 2.0f / 10.0f;
+    line[4][2] = end - size * 4.0f * 2.0f / 10.0f;
+    line[5][2] = end - size * 5.0f * 2.0f / 10.0f;
+    line[6][2] = end - size * 6.0f * 2.0f / 10.0f;
+    line[7][2] = end - size * 7.0f * 2.0f / 10.0f;
+    line[8][2] = end - size * 8.0f * 2.0f / 10.0f;
+    line[9][2] = end - size * 9.0f * 2.0f / 10.0f;
+    line[10][2] = end - size * 10.0f * 2.0f / 10.0f;
+    Draw_Line3(line, 10, color, z);
+    if (frame) {
+        copyVec(line[0], pos);
+        copyVec(line[1], pos);
+        line[0][0] += size;
+        line[1][1] += size;
+        Draw_Line3(line, 1, color, z);
+        copyVec(line[0], pos);
+        copyVec(line[1], pos);
+        line[0][0] += size;
+        line[1][1] -= size;
+        Draw_Line3(line, 1, color, z);
+        copyVec(line[0], pos);
+        copyVec(line[1], pos);
+        line[0][0] -= size;
+        line[1][1] += size;
+        Draw_Line3(line, 1, color, z);
+        copyVec(line[0], pos);
+        copyVec(line[1], pos);
+        line[0][0] -= size;
+        line[1][1] -= size;
+        Draw_Line3(line, 1, color, z);
+        copyVec(line[0], pos);
+        copyVec(line[1], pos);
+        line[0][0] += size;
+        line[1][2] += size;
+        Draw_Line3(line, 1, color, z);
+        copyVec(line[0], pos);
+        copyVec(line[1], pos);
+        line[0][0] += size;
+        line[1][2] -= size;
+        Draw_Line3(line, 1, color, z);
+        copyVec(line[0], pos);
+        copyVec(line[1], pos);
+        line[0][0] -= size;
+        line[1][2] += size;
+        Draw_Line3(line, 1, color, z);
+        copyVec(line[0], pos);
+        copyVec(line[1], pos);
+        line[0][0] -= size;
+        line[1][2] -= size;
+        copyVec(line[0], pos);
+        copyVec(line[1], pos);
+        line[0][1] += size;
+        line[1][2] += size;
+        Draw_Line3(line, 1, color, z);
+        copyVec(line[0], pos);
+        copyVec(line[1], pos);
+        line[0][1] += size;
+        line[1][2] -= size;
+        Draw_Line3(line, 1, color, z);
+        copyVec(line[0], pos);
+        copyVec(line[1], pos);
+        line[0][1] -= size;
+        line[1][2] += size;
+        Draw_Line3(line, 1, color, z);
+        copyVec(line[0], pos);
+        copyVec(line[1], pos);
+        line[0][1] -= size;
+        line[1][2] -= size;
+        Draw_Line3(line, 1, color, z);
+    }
+    pos[3] = w;
+}
+
+void Cross_disp(const f32 *pos, f32 size)
+{
+    VEC line[6];
+
+    copyVec(line[0], pos);
+    copyVec(line[1], pos);
+    copyVec(line[2], pos);
+    copyVec(line[3], pos);
+    copyVec(line[4], pos);
+    copyVec(line[5], pos);
+    line[0][1] += size;
+    line[1][1] -= size;
+    line[2][0] += size;
+    line[3][0] -= size;
+    line[4][2] += size;
+    line[5][2] -= size;
+    Draw_Line2(&line[0], 1, 0x80000080);
+    Draw_Line2(&line[2], 1, 0x80008000);
+    Draw_Line2(&line[4], 1, 0x80800000);
+}
 
 void Cross_disp(f32 (*m)[4], f32 size)
 {
@@ -337,7 +708,78 @@ void Cross_disp(f32 (*m)[4], f32 size)
     Draw_Line2(&line[4], 1, 0x80800000);
 }
 
-INCLUDE_ASM(Disp_sphere__FPfT0f);
+void Disp_sphere(f32 *pos, f32 *color, f32 radius)
+{
+    VEC center;
+    VEC zero = { 0.0f, 0.0f, 0.0f, 1.0f };
+    MTX unit;
+    MTX m;
+    int i;
+
+    memset(unit, 0, sizeof(unit));
+    unit[0][0] = 1.0f;
+    unit[1][1] = 1.0f;
+    unit[2][2] = 1.0f;
+    memset(m, 0, sizeof(m));
+    m[0][0] = 1.0f;
+    m[1][1] = 1.0f;
+    m[2][2] = 1.0f;
+
+    copyVec(center, pos);
+    center[3] = 1.0f;
+    u32 rgba = 0x80000000 | (int)color[2] << 16 | (int)color[1] << 8 | (int)color[0];
+    for (i = 23; i >= 0; i--)
+        copyVec(axis[i], zero);
+    for (i = 0; i < 16; i++) {
+        copyVec(circleX[i], zero);
+        copyVec(circleY[i], zero);
+        copyVec(circleZ[i], zero);
+    }
+    for (i = 0; i < 16; i++) {
+        circleX[i][0] += radius;
+        circleY[i][1] += radius;
+        circleZ[i][2] += radius;
+    }
+    f32 step = (circleEnd - circleStart) / 15.0f;
+    f32 angle = circleStart;
+    for (i = 0; i < 16; i++) {
+        sceVu0RotMatrixY(m, unit, angle);
+        sceVu0ApplyMatrix(circleX[i], m[0], circleX[i]);
+        sceVu0RotMatrixZ(m, unit, angle);
+        sceVu0ApplyMatrix(circleY[i], m[0], circleY[i]);
+        sceVu0RotMatrixX(m, unit, angle);
+        sceVu0ApplyMatrix(circleZ[i], m[0], circleZ[i]);
+        angle += step;
+    }
+    for (i = 0; i < 16; i++) {
+        sceVu0AddVector(circleX[i], circleX[i], center);
+        sceVu0AddVector(circleY[i], circleY[i], center);
+        sceVu0AddVector(circleZ[i], circleZ[i], center);
+        circleX[i][3] = 1.0f;
+        circleY[i][3] = 1.0f;
+        circleZ[i][3] = 1.0f;
+    }
+    for (i = 0; i < 16; i++) {
+        Draw_Line2(&circleX[i], 1, rgba);
+        Draw_Line2(&circleY[i], 1, rgba);
+        Draw_Line2(&circleZ[i], 1, rgba);
+    }
+    /* the three axes, eight points each */
+    for (i = 1; i < 8; i++) {
+        axis[i][0] += radius / 7.0f * i;
+        axis[8 + i][1] += radius / 7.0f * i;
+        axis[16 + i][2] += radius / 7.0f * i;
+    }
+    for (i = 0; i < 24; i++) {
+        sceVu0AddVector(axis[i], axis[i], center);
+        axis[i][3] = 1.0f;
+    }
+    for (i = 0; i < 7; i++) {
+        Draw_Line2(&axis[i], 1, 0x800000FF);
+        Draw_Line2(&axis[8 + i], 1, 0x8000FF00);
+        Draw_Line2(&axis[16 + i], 1, 0x80FF0000);
+    }
+}
 
 void Floor_line_disp(const f32 *pos, f32 size)
 {
