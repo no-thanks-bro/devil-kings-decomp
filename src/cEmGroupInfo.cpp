@@ -1780,7 +1780,7 @@ void cEmGroupInfo::enemyDraw(EM_INFO *info)
     if (Flg_ck(Sys.stopFlag, STOP_EM_DISP))
         return;
     if (info->flag & EM_INFO_ACTIVE) {
-        if (*info->em->getEmflg() & (EMFLG_UMA | 0x20000)) {
+        if (*info->em->getEmflg() & (EMFLG_UMA | EMFLG_OBJECT)) {
             EM_MOVEING *work = getUmaWork(&EmCtrl);
 
             work->em = info->em;

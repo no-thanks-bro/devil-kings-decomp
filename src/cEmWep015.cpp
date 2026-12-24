@@ -1,0 +1,232 @@
+#include "cEmWep015.h"
+#include "cEmCtrl.h"
+#include "cCamera.h"
+#include "cEffSys.h"
+#include "cEmBase.h"
+
+enum
+{
+    ATARI_GROUND = 0x200000, /* for cAtariData: only what one can stand on */
+    EFF_WEP_BOUND = 0x138    /* it hits the ground */
+};
+
+/* rno1 */
+enum
+{
+    R1_MOVE = 0,
+    R1_PIYO = 1
+};
+
+void cEmWep015::ofs_pos_set()
+{
+    atkPos[0][0] = 0.0f;
+    atkPos[0][1] = 0.0f;
+    atkPos[0][2] = 26.0f;
+    atkPos[0][3] = 1.0f;
+    atkRange = 3.0f;
+    atkPosNum = 1;
+    if (oyaPtr) {
+        if (oyaPtr->emType == EM_TYPE_19) {
+            atkPos[0][0] = 0.0f;
+            atkPos[0][1] = 0.0f;
+            atkPos[0][2] = 35.0f;
+            atkRange = 25.0f;
+        }
+        if (oyaPtr->emType == EM_TYPE_20) {
+            atkPos[0][0] = 0.0f;
+            atkPos[0][1] = 0.0f;
+            atkPos[0][2] = 4.0f;
+            atkPos[0][3] = 1.0f;
+            atkPosNum = 1;
+            atkRange = 16.0f;
+        }
+    }
+}
+
+void cEmWep015::move()
+{
+    switch (rno0) {
+    case R0_INIT:
+        r0_init();
+        break;
+    case R0_MOVE:
+        emWepR0_move();
+        break;
+    case R0_DIE:
+        emWepR0_die();
+        break;
+    }
+}
+
+void cEmWep015::emWepR0_move()
+{
+    switch (rno1) {
+    case R1_MOVE:
+        emWepR1_move();
+        break;
+    case R1_PIYO:
+        emWepR1_piyo();
+        break;
+    }
+}
+
+/* It plays the same motion as its enemy. */
+void cEmWep015::emWepR1_move()
+{
+    VEC move;
+    VEC turn;
+
+    switch (rno2) {
+    case 0:
+        if (oyaPtr)
+            motNo = oyaPtr->motion.motion[MOTION_HALF_0].motionNo;
+        else
+            motNo = 0;
+        if (!motion.isExistMotion(motionPtr, motNo))
+            motNo = 0;
+        motion.setMotion(motionPtr, motNo, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
+        rno2++;
+        /* fall through */
+    case 1:
+        if (oyaPtr) {
+            if (oyaPtr->get_motStopTimer() == 0) {
+                motion.moveMotion();
+                motion.getNullMove(move, turn, false);
+                motion.addNullMove(move, turn);
+            }
+        } else {
+            motion.moveMotion();
+            motion.getNullMove(move, turn, false);
+            motion.addNullMove(move, turn);
+        }
+        if (oyaPtr) {
+            if (oyaPtr->isEmDie())
+                setRno01(R0_DIE, 0);
+            else if (motNo != oyaPtr->motion.motion[MOTION_HALF_0].motionNo)
+                rno2--;
+        }
+        break;
+    case 2:
+        if (oyaPtr) {
+            if (oyaPtr->get_motStopTimer() == 0) {
+                motion.moveMotion();
+                motion.getNullMove(move, turn, false);
+                motion.addNullMove(move, turn);
+            }
+        } else {
+            motion.moveMotion();
+            motion.getNullMove(move, turn, false);
+            motion.addNullMove(move, turn);
+        }
+        break;
+    }
+}
+
+/* Its enemy is dizzy and has let it fall. */
+void cEmWep015::emWepR1_piyo()
+{
+    VEC move;
+    VEC turn;
+    f32 y;
+    f32 (*mat)[4] = getWMat2();
+
+    switch (rno2) {
+    case 0:
+        copyVec(pos, mat[3]);
+        if (oyaPtr)
+            copyVec(ang, oyaPtr->ang);
+        fallSpeed = -0.1f;
+        detachParent();
+        motion.setMotion(motionPtr, MOT_NO_DIE, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
+        rno2++;
+        /* fall through */
+    case 1:
+        if (oyaPtr) {
+            if (oyaPtr->get_motStopTimer() == 0) {
+                motion.moveMotion();
+                motion.getNullMove(move, turn, false);
+                motion.addNullMove(move, turn);
+            }
+        } else {
+            motion.moveMotion();
+            motion.getNullMove(move, turn, false);
+            motion.addNullMove(move, turn);
+        }
+        pos[1] -= fallSpeed;
+        fallSpeed += 4.9f / 60.0f;
+        y = GetPosY(pos, ATARI_GROUND);
+        if (pos[1] < y) {
+            pos[1] = y;
+            move[0] = 0.0f;
+            move[1] = 0.0f;
+            move[2] = 26.0f;
+            move[3] = 1.0f;
+            sceVu0ApplyMatrix(move, getPartsPtr(PARTS_ROOT)->getWMat2()[0], move);
+            effect_sys.emi_set(EFF_WEP_BOUND, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            rno2++;
+        }
+        break;
+    case 2:
+        break;
+    }
+    if (oyaPtr && !(oyaPtr->emBaseFlgDm & cEmBase::DMFLG_PIYO)) {
+        setRno01(R0_MOVE, R1_MOVE);
+        pos[0] = 0.0f;
+        pos[1] = 0.0f;
+        pos[2] = 0.0f;
+        if (oyaPtr->defMotFlg & _Motion::FLAG_MIRROR) {
+            attachParent(oyaPtr, PARTS_HAND_R);
+            defMotFlg |= _Motion::FLAG_MIRROR;
+        } else {
+            attachParent(oyaPtr, PARTS_HAND);
+        }
+    }
+}
+
+void cEmWep015::emWepR0_die()
+{
+    VEC move;
+    VEC turn;
+    VEC effPos;
+    VEC effEnd;
+    u32 attr;
+    f32 y;
+    f32 (*mat)[4] = getWMat2();
+
+    switch (rno2) {
+    case 0:
+        copyVec(pos, mat[3]);
+        if (oyaPtr)
+            copyVec(ang, oyaPtr->ang);
+        fallSpeed = -0.1f;
+        detachParent();
+        motion.setMotion(motionPtr, MOT_NO_DIE, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
+        rno2++;
+        /* fall through */
+    case 1:
+        motion.moveMotion();
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        pos[1] -= fallSpeed;
+        fallSpeed += 4.9f / 60.0f;
+        y = GetPosY(pos, ATARI_GROUND);
+        if (pos[1] < y) {
+            pos[1] = y;
+            effPos[0] = 0.0f;
+            effPos[1] = 0.0f;
+            effPos[2] = 26.0f;
+            effPos[3] = 1.0f;
+            sceVu0ApplyMatrix(effPos, getPartsPtr(PARTS_ROOT)->getWMat2()[0], effPos);
+            copyVec(effEnd, effPos);
+            effPos[1] += 20.0f;
+            effEnd[1] -= 20.0f;
+            effPos[1] = GetPosYStEdAttr(effPos, effEnd, ATARI_GROUND, attr);
+            effect_sys.emi_set(EFF_WEP_BOUND, effPos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            CamWork.Start_Shake_Camera();
+            rno2++;
+        }
+        break;
+    case 2:
+        break;
+    }
+}

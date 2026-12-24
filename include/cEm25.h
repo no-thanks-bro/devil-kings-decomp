@@ -15,7 +15,7 @@ public:
     virtual void em_kage_del();
     cEm25() {}
     virtual ~cEm25() {}
-    inline virtual void em_Yarare_set(); /* inline, not written yet, return type ? */
+    virtual void em_Yarare_set() { createYarareAtWork(0, 0, scale * 20.0f, 0.0f, 6.0f, 0.0f); }
     /* size 0x870 */
 };
 

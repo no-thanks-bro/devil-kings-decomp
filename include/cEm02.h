@@ -7,6 +7,14 @@
 class cEm02 : public cEm16
 {
 public:
+    enum EM02_FLAG
+    {
+        EM02_FLAG_SUWARI = 0x1, /* it shoots sitting */
+        EM02_FLAG_FIX = 0x2,    /* it stays where it is and shoots straight ahead */
+        EM02_FLAG_FIRE = 0x4,   /* its arrows burn */
+        EM02_FLAG_NO_NIGE = 0x8 /* it does not go back when its target comes near */
+    };
+
     virtual void Initialize();
     virtual void r0_init();
     virtual void r0_move();
@@ -20,9 +28,9 @@ public:
     cEm02() {}
     virtual ~cEm02() {}
 
-    u8 field_0x8a0;      /* 0x8A0 */
-    u8 field_0x8a1;      /* 0x8A1 */
-    u8 field_0x8a2[0xE]; /* 0x8A2 */
+    u8 em02Flag;         /* 0x8A0: EM02_FLAG */
+    u8 shotNum;          /* 0x8A1: so many shots follow at once */
+    u8 field_0x8a2[0xE];
     /* size 0x8B0 or more */
 };
 

@@ -11,6 +11,18 @@ class cEmBase;
 class cEmWep : public cEnemy
 {
 public:
+    enum /* rno0 */
+    {
+        R0_INIT = 0,
+        R0_MOVE = 1,
+        R0_DIE = 3 /* its enemy is dead */
+    };
+    enum
+    {
+        ATK_POS_MAX = 2,
+        MOT_NO_DIE = 0xFE /* its motion when it falls down */
+    };
+
     virtual void Initialize();
     virtual void r0_init();
     virtual void move() = 0;
@@ -22,31 +34,24 @@ public:
     virtual ~cEmWep() {}
     virtual void Dm_ck() {}
     virtual void sp_init() {}
-    cEnemy *getOyaPtr() { return oyaPtr; }
-    void setOyaPtr(cEmBase *a) { oyaPtr = (cEnemy *)a; }
+    cEmBase *getOyaPtr() { return oyaPtr; }
+    void setOyaPtr(cEmBase *a) { oyaPtr = a; }
 
-    u8 field_0x640[0x4];     /* 0x640 */
-    s16 field_0x644;         /* 0x644 ? */
-    u8 field_0x646[0x2];     /* 0x646 */
-    cEmWep *next;            /* 0x648: list of cEmGroupInfo::stockWep */
-    cEmWep *prev;            /* 0x64C */
-    cEnemy *oyaPtr;          /* 0x650 */
-    u8 field_0x654[0xC];     /* 0x654 */
-    int field_0x660;         /* 0x660 ? */
-    int field_0x664;         /* 0x664 ? */
-    f32 field_0x668;         /* 0x668 */
-    f32 field_0x66c;         /* 0x66C */
-    int field_0x670;         /* 0x670 ? */
-    int field_0x674;         /* 0x674 ? */
-    f32 field_0x678;         /* 0x678 ? */
-    f32 field_0x67c;         /* 0x67C ? */
-    int field_0x680;         /* 0x680 */
-    int field_0x684;         /* 0x684 ? */
-    f32 field_0x688;         /* 0x688 */
-    f32 field_0x68c;         /* 0x68C */
-    u8 field_0x690[0x4];     /* 0x690 */
-    int field_0x694;         /* 0x694 */
-    ATK_CK_WORK field_0x698; /* 0x698 */
+    u8 field_0x640[0x4];
+    s16 timer;           /* 0x644 */
+    u8 field_0x646[0x2];
+    cEmWep *next;        /* 0x648: list of cEmGroupInfo::stockWep */
+    cEmWep *prev;        /* 0x64C */
+    cEmBase *oyaPtr;     /* 0x650: the enemy that has it */
+    u8 field_0x654[0xC];
+    VEC atkPos[ATK_POS_MAX]; /* 0x660: the places that hit, seen from the first part */
+    u32 atkPosNum;       /* 0x680 */
+    int motNo;           /* 0x684: its motion, the same number as that of the enemy */
+    f32 atkRange;        /* 0x688 */
+    f32 fallSpeed;       /* 0x68C: how far it falls in a frame */
+    u8 field_0x690[0x4];
+    int atkOn;           /* 0x694: it strikes in this frame */
+    ATK_CK_WORK atk;     /* 0x698 */
     /* size 0x6D0 */
 };
 

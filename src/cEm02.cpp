@@ -1,0 +1,472 @@
+#include "cEm02.h"
+#include "caplib.h"
+#include "cEmCtrl.h"
+#include "cEmWep.h"
+#include "cGame.h"
+#include "cTobiCtrl.h"
+#include "sub_draw.h"
+
+/* The archers and the soldiers with a gun; the other types are a cEm16. */
+enum
+{
+    EM_ID_TAMA_ARROW = 0x3BA,
+    EM_ID_TAMA_GUN = 0x3BB,
+    EM_ID_TAMA_FIRE_ARROW = 0x3D0,
+    ROOM_NO_DARK_ARROW = 10, /* here the burning arrows are dark */
+    RNO2_NO_TAMA = 0x80      /* all things that fly are in use: it waits */
+};
+
+void cEm02::Initialize()
+{
+    switch (emType) {
+    case EM_TYPE_YUMI:
+    case EM_TYPE_YUMI_RENSYA:
+    case EM_TYPE_TEPPOU:
+        scale = 1.0f;
+        em_base_initialize();
+        setRno01(R0_INIT, 0);
+        oba.Oba_init_mat(this, 4.0f, 17.0f, partsMat(this), 0.0f, 0.0f, 0.0f, 0);
+        break;
+    default:
+        cEm16::Initialize();
+        break;
+    }
+}
+
+void cEm02::r0_init()
+{
+    int fire;
+
+    switch (emType) {
+    case EM_TYPE_YUMI:
+    case EM_TYPE_YUMI_RENSYA:
+    case EM_TYPE_TEPPOU:
+        EmCtrl.EnemyInit(this, 0);
+        em_base_init();
+        if (wep00Ptr) {
+            wep00Ptr->attachParent(this, PARTS_HAND_R);
+            wep00Ptr->setOyaPtr(this);
+        }
+        em_base_wep_init();
+        em02Flag = 0;
+        fire = field_0x238 & 1;
+        if (fire == 1) {
+            if (getEmType() == EM_TYPE_TEPPOU)
+                em02Flag = EM02_FLAG_SUWARI;
+            else if (getEmType() == EM_TYPE_YUMI || getEmType() == EM_TYPE_YUMI_RENSYA)
+                em02Flag = EM02_FLAG_FIRE;
+        }
+        if (field_0x6f6 == 1)
+            field_0x6f7 = 1;
+        if (field_0x6f7 == 1 && (u32)field_0x238 >> 1 == 1)
+            em02Flag |= EM02_FLAG_FIX;
+        if ((u32)field_0x238 >> 1 == 2)
+            em02Flag |= EM02_FLAG_FIX | EM02_FLAG_NO_NIGE;
+        shotNum = 0;
+        setRno01(R0_MOVE, R1_WAIT00);
+        PartsWorldCalc();
+        break;
+    default:
+        cEm16::r0_init();
+        break;
+    }
+}
+
+void cEm02::r0_move()
+{
+    switch (emType) {
+    case EM_TYPE_YUMI:
+    case EM_TYPE_YUMI_RENSYA:
+    case EM_TYPE_TEPPOU:
+        em_kage_set();
+        switch (rno1) {
+        default:
+            setRno01(R0_MOVE, R1_WAIT00);
+            /* fall through */
+        case R1_WAIT00:
+            em02_r1_move_wait();
+            break;
+        case R1_WAIT01:
+        case R1_MOVE:
+        case R1_ATK_DASH:
+            em02_r1_move_atk_wait();
+            break;
+        case R1_MOVE2:
+            em02_r1_move_go_home();
+            break;
+        case R1_UKAGAI_L:
+            em02_r1_move_move();
+            break;
+        case R1_UKAGAI_R:
+            em02_r1_move_target();
+            break;
+        case R1_B_ATK01:
+        case R1_B_ATK02:
+        case R1_B_ATK03:
+        case R1_B_ATK04:
+        case R1_S_ATK01:
+        case R1_S_ATK02:
+        case R1_S_ATK03:
+        case R1_S_ATK04:
+            em02_r1_move_atk();
+            break;
+        case R1_NIGE:
+            em_r1_move_nige();
+            break;
+        }
+        break;
+    default:
+        cEm16::r0_move();
+        break;
+    }
+}
+
+void cEm02::em02_r1_move_wait()
+{
+    VEC move;
+    VEC turn;
+
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, mot_no_ret_wait00(), NULL, 0, sequencePtr, mot_no_ret_wait00(), 0.0f, 60.0f, MOT_FLG_DEFAULT);
+        if (tobiNo != -1) {
+            TobiCtrl.Tobi_Cancel(tobiNo);
+            tobiNo = -1;
+        }
+        rno2++;
+        /* fall through */
+    case 1:
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion()) {
+            if (!(emBaseFlg & EMBASEFLG_STAY) && !(emBaseFlg & EMBASEFLG_EVENT_ROOT)) {
+                if (targetDist < battleDist)
+                    setRno01(R0_MOVE, R1_WAIT01);
+                else if (emBaseFlg & EMBASEFLG_GENE)
+                    setRno01(R0_MOVE, R1_UKAGAI_R);
+            } else if (targetDist >= 10.0f) {
+                setRno01(R0_MOVE, R1_MOVE2);
+            }
+        }
+        if (em02Flag & EM02_FLAG_FIX)
+            setRno01(R0_MOVE, R1_WAIT01);
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        setKyoukouRtn();
+        break;
+    }
+}
+
+/* It holds what it shoots with and waits for its chance. */
+void cEm02::em02_r1_move_atk_wait()
+{
+    VEC move;
+    VEC turn;
+
+    switch (rno2) {
+    case 0:
+        if (tobiNo == -1) {
+            switch (emType) {
+            case EM_TYPE_YUMI:
+            case EM_TYPE_YUMI_RENSYA:
+                if (em02Flag & EM02_FLAG_FIRE)
+                    tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_TAMA_FIRE_ARROW, this, PARTS_HAND);
+                else
+                    tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_TAMA_ARROW, this, PARTS_HAND);
+                break;
+            case EM_TYPE_TEPPOU:
+                tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_TAMA_GUN, this, PARTS_HAND);
+                break;
+            }
+            if (tobiNo == -1) {
+                motion.setMotion(motionPtr, mot_no_ret_wait00(), NULL, 0, sequencePtr, mot_no_ret_wait00(), 0.0f, 60.0f, MOT_FLG_DEFAULT);
+                motion.moveMotion();
+                rno2 = RNO2_NO_TAMA;
+                break;
+            }
+        }
+        motion.setMotion(motionPtr, mot_no_ret_atk_end(), NULL, 0, sequencePtr, mot_no_ret_atk_end(), 0.0f, 60.0f, MOT_FLG_DEFAULT);
+        if (emType == EM_TYPE_YUMI_RENSYA)
+            setMotionSpeed(this, 4.0f);
+        rno2++;
+        /* fall through */
+    case 1:
+        if (get_motStopTimer())
+            break;
+        if (!(em02Flag & EM02_FLAG_FIX))
+            ang[1] = Muki_plus_y(pos, targetPos, ang[1], PI / 180.0f * 5.0f);
+        if (motion.moveMotion())
+            rno2++;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    case 2:
+        u8 no;
+        if (em02Flag & EM02_FLAG_SUWARI) {
+            no = mot_no_ret_suwari_atk_wait();
+            timer2 = 60;
+        } else {
+            no = mot_no_ret_atk_wait();
+            if (emType == EM_TYPE_YUMI_RENSYA)
+                timer2 = 20;
+            else
+                timer2 = 0;
+        }
+        motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 60.0f, MOT_FLG_DEFAULT);
+        if (emType == EM_TYPE_YUMI_RENSYA)
+            setMotionSpeed(this, 4.0f);
+        field_0x838 = 0;
+        rno2++;
+        /* fall through */
+    case 3:
+        if (get_motStopTimer())
+            break;
+        if (!(em02Flag & EM02_FLAG_FIX) && ((emBaseFlg & EMBASEFLG_STAY) || (emBaseFlg & EMBASEFLG_EVENT_ROOT))) {
+            if (targetDist >= 10.0f)
+                setRno01(R0_MOVE, R1_MOVE2);
+            else
+                setRno01(R0_MOVE, R1_WAIT00);
+        }
+        motion.moveMotion();
+        if (timer2 == 0) {
+            u8 rate = 255;
+            if (!(emBaseFlg & EMBASEFLG_1000000))
+                rate = emExt->atkFreq + EmCtrl.attackRate;
+            if (GameRnd() % 10 < rate || shotNum) {
+                if (emType == EM_TYPE_YUMI_RENSYA) {
+                    if (shotNum)
+                        shotNum--;
+                    else
+                        shotNum = GameRnd() % 3 + 3;
+                }
+                setRno01(R0_MOVE, R1_B_ATK01);
+            }
+            if (!(em02Flag & EM02_FLAG_FIX) && targetDist > searchDist) {
+                if (tobiNo != -1) {
+                    TobiCtrl.Tobi_Cancel(tobiNo);
+                    tobiNo = -1;
+                }
+                setRno01(R0_MOVE, R1_WAIT00);
+            }
+            if (!(emBaseFlg & EMBASEFLG_1000000) && !(em02Flag & EM02_FLAG_NO_NIGE) &&
+                !(emBaseFlg & EMBASEFLG_STAY) && targetDist < emExt->fleeDist && shotNum == 0) {
+                if (tobiNo != -1) {
+                    TobiCtrl.Tobi_Cancel(tobiNo);
+                    tobiNo = -1;
+                }
+                setRno01(R0_MOVE, R1_UKAGAI_L);
+                if (em02Flag & EM02_FLAG_FIX) {
+                    field_0x6f7 = 0;
+                    em02Flag &= ~EM02_FLAG_FIX;
+                }
+            }
+        } else {
+            timer2--;
+        }
+        if (!(em02Flag & EM02_FLAG_FIX))
+            ang[1] = Muki_plus_y(pos, targetPos, ang[1], PI / 180.0f * 5.0f);
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    case RNO2_NO_TAMA:
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            rno2 = 0;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+}
+
+/* It runs away from its target. */
+void cEm02::em02_r1_move_move()
+{
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f, MOT_FLG_DEFAULT);
+        timer = 0;
+        timer1 = 0;
+        rno2++;
+        nigeAng = Muki_plus_y(pos, targetPos, ang[1], PI);
+        nigeAng = Adjust_theta(nigeAng + PI);
+        /* fall through */
+    case 1:
+        if (get_motStopTimer())
+            break;
+        ang[1] = Rot_theta_AB(nigeAng, ang[1], PI / 6.0f);
+        if (motion.moveMotion()) {
+            timer++;
+            if (timer >= 3)
+                setRno01(R0_MOVE, R1_WAIT01);
+        }
+        timer1++;
+        if (timer1 % 10 == 0) {
+            MTX rot;
+            VEC to = {0.0f, 0.0f, 0.0f, 1.0f};
+            f32 wallAng;
+
+            to[2] = 20.0f;
+            sceVu0UnitMatrix(rot);
+            sceVu0RotMatrixY(rot, rot, ang[1]);
+            sceVu0ApplyMatrix(to, rot[0], to);
+            capVu0AddVectorXYZ(to, pos, to);
+            if (atari_Check(pos, to, wallAng))
+                nigeAng = wallAng;
+        }
+        VEC move;
+        VEC turn;
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+}
+
+void cEm02::em02_r1_move_atk()
+{
+    VEC move;
+    VEC turn;
+
+    switch (rno2) {
+    case 0:
+        u8 no;
+        if (em02Flag & EM02_FLAG_SUWARI)
+            no = mot_no_ret_b_atk_3();
+        else
+            no = mot_no_ret_b_atk_1();
+        motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 30.0f, MOT_FLG_DEFAULT);
+        if (emType == EM_TYPE_YUMI_RENSYA)
+            setMotionSpeed(this, 4.0f);
+        rno2++;
+        /* fall through */
+    case 1:
+        if (get_motStopTimer())
+            break;
+        if (motion.moveMotion())
+            setRno01(R0_MOVE, R1_WAIT01);
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+}
+
+/* It goes to its target. */
+void cEm02::em02_r1_move_target()
+{
+    VEC move;
+    VEC turn;
+
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f, MOT_FLG_DEFAULT);
+        rno2++;
+        /* fall through */
+    case 1:
+        if ((emBaseFlg & EMBASEFLG_GENE) && targetDist > searchDist)
+            setMotionSpeed(this, 3.0f);
+        else
+            setMotionSpeed(this, 1.0f);
+        if (get_motStopTimer())
+            break;
+        ang[1] = Muki_plus_y(pos, movePos, ang[1], PI / 6.0f);
+        motion.moveMotion();
+        if (battleDist > targetDist)
+            setRno01(R0_MOVE, R1_WAIT00);
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+}
+
+/* It goes to the place that it guards. */
+void cEm02::em02_r1_move_go_home()
+{
+    VEC move;
+    VEC turn;
+
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f, MOT_FLG_DEFAULT);
+        timer = 0;
+        rno2++;
+        /* fall through */
+    case 1:
+        if (get_motStopTimer())
+            break;
+        ang[1] = Muki_plus_y(pos, movePos, ang[1], PI / 6.0f);
+        motion.moveMotion();
+        if (!(emBaseFlg & EMBASEFLG_STAY) || targetDist < 10.0f)
+            setRno01(R0_MOVE, R1_WAIT00);
+        motion.getNullMove(move, turn, false);
+        motion.addNullMove(move, turn);
+        break;
+    }
+}
+
+void cEm02::em_Tobi_Shot()
+{
+    TOBI_ATTACK_DATA data;
+
+    switch (emType) {
+    case EM_TYPE_YUMI:
+        copyMtx(data.mat, getPartsPtr(PARTS_HAND)->getWMat2());
+        break;
+    case EM_TYPE_YUMI_RENSYA:
+        copyMtx(data.mat, getPartsPtr(PARTS_HAND)->getWMat2());
+        break;
+    case EM_TYPE_TEPPOU:
+        if (wep00Ptr == NULL) {
+            copyMtx(data.mat, getPartsPtr(PARTS_HAND)->getWMat2());
+        } else {
+            copyMtx(data.mat, wep00Ptr->getPartsPtr(PARTS_ROOT)->getWMat2());
+        }
+        break;
+    }
+    data.atk.range = 0.01f;
+    data.atk.power = atkPower + atkPowerAdd;
+    data.atk.type = 24;
+    data.atk.gauge = 0;
+    data.atk.no = 1;
+    data.atk.kind = ATK_CK_WORK::ATK_KIND_1;
+    if (em02Flag & EM02_FLAG_FIRE) {
+        if (Game.get_roomNo() == ROOM_NO_DARK_ARROW)
+            data.atk.attr = ATK_CK_WORK::ATK_ATTR_DARK;
+        else
+            data.atk.attr = ATK_CK_WORK::ATK_ATTR_FIRE;
+    } else {
+        data.atk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
+    }
+    data.atk.se = em_check_WepType_SE();
+    if (emflg & EMFLG_FRIEND)
+        data.atk.flag = ATK_CK_WORK::ATK_FLAG_02 | ATK_CK_WORK::ATK_FLAG_04 | ATK_CK_WORK::ATK_FLAG_08;
+    else
+        data.atk.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_08;
+    if (em02Flag & EM02_FLAG_FIX) {
+        if (getEmType() == EM_TYPE_YUMI || getEmType() == EM_TYPE_YUMI_RENSYA) {
+            VEC to;
+            MTX rot;
+
+            to[0] = 0.0f;
+            to[1] = 10.0f;
+            to[2] = 205.0f;
+            to[3] = 1.0f;
+            sceVu0UnitMatrix(rot);
+            sceVu0RotMatrixY(rot, rot, ang[1]);
+            sceVu0ApplyMatrix(to, rot[0], to);
+            capVu0AddVectorXYZ(to, getWMat2()[3], to);
+            TobiCtrl.Tobi_Shot(tobiNo, data, &to);
+        } else {
+            TobiCtrl.Tobi_Shot(tobiNo, data, NULL);
+        }
+    } else {
+        VEC to;
+
+        to[0] = 0.0f;
+        to[1] = 10.0f;
+        to[2] = 0.0f;
+        to[3] = 1.0f;
+        capVu0AddVectorXYZ(to, targetPos, to);
+        TobiCtrl.Tobi_Shot(tobiNo, data, &to);
+    }
+    tobiNo = -1;
+}

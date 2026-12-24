@@ -11,8 +11,9 @@ class cTobiBase;
 
 struct TOBI_ATTACK_DATA
 {
-    u8 field_0x00[0x80]; /* 0x000 */
-    /* size 0x80 or more */
+    MTX mat;         /* 0x00: from where it flies */
+    ATK_CK_WORK atk; /* 0x40 */
+    u8 field_0x78[0x8];
 };
 
 enum

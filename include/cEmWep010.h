@@ -4,7 +4,7 @@
 #include "types.h"
 #include "cEmWep.h"
 
-class cEnemy;
+class cEm17;
 
 class cEmWep010 : public cEmWep
 {
@@ -13,14 +13,14 @@ public:
     void initialize_wep10();
     void emWepR0_move();
     void EmWep_moveLine();
-    void EmWep_MoveAng(); /* return type ? */
+    void EmWep_MoveAng();
     void emWepR0_die();
     void set_Blink();
     cEmWep010() {}
     virtual ~cEmWep010() {}
 
-    cEnemy *field_0x6d0; /* 0x6D0 ? */
-    u8 field_0x6d4[0xC]; /* 0x6D4 */
+    cEm17 *owner;        /* 0x6D0 */
+    u8 field_0x6d4[0xC];
     /* size 0x6E0 */
 };
 

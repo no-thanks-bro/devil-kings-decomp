@@ -399,6 +399,7 @@ enum
     MOT_DM_SIRI_MOTI_END = 0xD2
 };
 
+/* The place of a part as the effects want it. */
 inline f32 (*partsMat(cParts *parts))[4][4]
 {
     return (f32 (*)[4][4])parts->getWMatUniq();

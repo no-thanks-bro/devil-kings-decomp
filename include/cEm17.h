@@ -48,9 +48,9 @@ public:
     cEm17() { setWorkType(0); }
     virtual ~cEm17() {}
 
-    int field_0x8c0;     /* 0x8C0 */
-    int field_0x8c4;     /* 0x8C4 ? */
-    u8 field_0x8c8;      /* 0x8C8 */
+    int blink;           /* 0x8C0: its bomb is drawn in the other colour */
+    int bombFall;        /* 0x8C4: the bomb falls down */
+    u8 bombState;        /* 0x8C8: GUESS: 0 = the bomb does not burn */
     u8 field_0x8c9[0x1]; /* 0x8C9 */
     s16 field_0x8ca;     /* 0x8CA ? */
     int field_0x8cc;     /* 0x8CC */

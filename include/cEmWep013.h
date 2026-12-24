@@ -5,11 +5,17 @@
 #include "cEmWep.h"
 #include "vec.h"
 
-class cEnemy;
-
 class cEmWep013 : public cEmWep
 {
 public:
+    enum /* wingKind */
+    {
+        WING_KIND_KAWARIMI = 0, /* GUESS: it takes the place of an enemy that has vanished */
+        WING_KIND_HOU = 1,
+        WING_KIND_AKE = 2,
+        WING_KIND_HATA = 3      /* a flag */
+    };
+
     virtual void move();
     void emWepR0_move();
     void emWepR0_die();
@@ -21,16 +27,13 @@ public:
     f32 get_WingAccl() { return wingAccl; }
     f32 get_WingPlus() { return wingPlus; }
 
-    cEnemy *field_0x6d0; /* 0x6D0 ? */
-    u8 field_0x6d4[0xC]; /* 0x6D4 */
-    int field_0x6e0;     /* 0x6E0 ? */
-    f32 field_0x6e4;     /* 0x6E4 ? */
-    f32 field_0x6e8;     /* 0x6E8 ? */
-    f32 field_0x6ec;     /* 0x6EC ? */
-    VEC field_0x6f0;     /* 0x6F0 ? */
-    f32 wingPlus;        /* 0x700 */
-    f32 wingAccl;        /* 0x704 */
-    u8 field_0x708;      /* 0x708 */
+    cEmBase *owner;      /* 0x6D0: only for WING_KIND_KAWARIMI and WING_KIND_HOU */
+    u8 field_0x6d4[0xC];
+    VEC flyMove;         /* 0x6E0: how far it flies in a frame when its enemy is dead */
+    VEC wingPos;         /* 0x6F0: where its second part is without the beating */
+    f32 wingPlus;        /* 0x700: how far the part is from there */
+    f32 wingAccl;        /* 0x704: what wingPlus gains in a frame */
+    u8 wingKind;         /* 0x708 */
     /* size 0x710 */
 };
 

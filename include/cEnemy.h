@@ -138,22 +138,29 @@ enum EM_FLAG
     EMFLG_NO_DEVIL = 0x4000,       /* GUESS: cannot go into devil mode */
     EMFLG_ON_MAT_KEEP = 0x8000,    /* what it sticks to still holds it in this frame */
     EMFLG_ON_MAT = 0x10000,        /* it sticks to something (cEnemyHuman::setOnMat) */
+    EMFLG_OBJECT = 0x20000,        /* GUESS: a thing, no soldier (cEm25) */
     EMFLG_EMPL = 0x40000,          /* one of the characters that the player can be too */
     EMFLG_EMPL_2 = 0x80000,        /* GUESS: the same on the other side */
     EMFLG_UMA = 0x100000,          /* a horse (cEm35) */
     EMFLG_DROP_ITEM = 0x200000,    /* it leaves an item when it dies */
     EMFLG_NO_PIYO = 0x400000,      /* GUESS: cannot get dizzy */
     EMFLG_EVENT_WAIT = 0x1000000,  /* GUESS: its event is still to come */
+    EMFLG_2000000 = 0x2000000,     /* only cEm25 has it */
     EMFLG_CAMERA_ALPHA_OUT = 0x4000000 /* it fades away in front of the camera */
 };
 
 /* cEnemy::emType */
 enum EM_TYPE
 {
+    EM_TYPE_YUMI = 2,        /* an archer */
+    EM_TYPE_YUMI_RENSYA = 3, /* an archer who shoots several times in a row */
+    EM_TYPE_TEPPOU = 4,      /* GUESS: a soldier with a gun */
     EM_TYPE_5 = 5,
     EM_TYPE_BUSYOU = 8,     /* generals: 8 to 15 */
     EM_TYPE_BUSYOU_14 = 14, /* the last two of them count only sometimes (cEmBase::busyouCk) */
+    EM_TYPE_BUSYOU_15 = 15,
     EM_TYPE_16 = 16,
+    EM_TYPE_17 = 17,
     EM_TYPE_18 = 18,
     EM_TYPE_19 = 19,
     EM_TYPE_20 = 20,

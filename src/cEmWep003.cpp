@@ -1,0 +1,98 @@
+#include "cEmWep003.h"
+#include "cEmCtrl.h"
+#include "cEffSys.h"
+#include "cEmBase.h"
+
+enum
+{
+    EFF_WEP003_DIE = 0x17C
+};
+
+void cEmWep003::move()
+{
+    switch (rno0) {
+    case R0_INIT:
+        r0_init();
+        break;
+    case R0_MOVE:
+        emWepR0_move();
+        break;
+    case R0_DIE:
+        emWepR0_die();
+        break;
+    }
+}
+
+/* It opens and closes with the blows of its enemy. */
+void cEmWep003::emWepR0_move()
+{
+    VEC move;
+    VEC turn;
+
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, 0, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
+        rno2++;
+        /* fall through */
+    case 1:
+        if (get_motStopTimer() == 0)
+            motion.moveMotion();
+        if (oyaPtr->rno1 == cEmBase::R1_MOVE)
+            rno2 = 6;
+        if (oyaPtr->rno1 == cEmBase::R1_B_ATK01)
+            rno2++;
+        break;
+    case 2:
+        motion.setMotion(motionPtr, 1, NULL, 0, NULL, 1, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
+        setMotionSpeed(this, 1.5f);
+        rno2++;
+        /* fall through */
+    case 3:
+        if (get_motStopTimer() == 0)
+            motion.moveMotion();
+        if (oyaPtr->rno1 == cEmBase::R1_S_ATK01)
+            rno2++;
+        break;
+    case 4:
+        motion.setMotion(motionPtr, 2, NULL, 0, NULL, 2, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
+        setMotionSpeed(this, 1.5f);
+        rno2++;
+        /* fall through */
+    case 5:
+        if (get_motStopTimer() == 0)
+            motion.moveMotion();
+        if (oyaPtr->rno1 == cEmBase::R1_WAIT00)
+            rno2 = 0;
+        break;
+    case 6:
+        motion.setMotion(motionPtr, 3, NULL, 0, NULL, 3, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
+        rno2++;
+        /* fall through */
+    case 7:
+        if (get_motStopTimer() == 0)
+            motion.moveMotion();
+        if (oyaPtr->rno1 == cEmBase::R1_WAIT00)
+            rno2 = 0;
+        break;
+    }
+    motion.getNullMove(move, turn, false);
+    motion.addNullMove(move, turn);
+    if (oyaPtr && oyaPtr->isEmDie())
+        setRno01(R0_DIE, 0);
+}
+
+void cEmWep003::emWepR0_die()
+{
+    MTX mat;
+    VEC effPos;
+
+    if (rno2 == 0) {
+        if (isShow() == 1) {
+            Hide();
+            copyMtx(mat, oyaPtr->getPartsPtr(PARTS_HAND)->getWMat2());
+            copyVec(effPos, mat[3]);
+            effect_sys.emi_set(EFF_WEP003_DIE, effPos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        }
+        rno2++;
+    }
+}

@@ -19,18 +19,18 @@ public:
     virtual void em_r1_move_move();
     virtual void em_r1_sub_battle_bk();
     virtual void Dm_ck();
-    virtual void em06_r1_move_move2(); /* return type ? */
+    virtual void em06_r1_move_move2();
     virtual void em06_r1_move_jump_atk_up();
-    virtual void em06_r1_move_jump_atk_down(); /* return type ? */
-    virtual void em06_r1_move_jump_atk_ground(); /* return type ? */
+    virtual void em06_r1_move_jump_atk_down();
+    virtual void em06_r1_move_jump_atk_ground();
     virtual void em06_r1_move_em_original();
-    virtual void em06_r1_move_fly_atk(); /* return type ? */
+    virtual void em06_r1_move_fly_atk();
     virtual void em_r1_dm_hajiki_l();
     virtual void em_r1_dm_hajiki_r();
     virtual void em_original();
     void check_Kawarimi();
     virtual void em_r1_move_nige();
-    virtual void em06_r1_move_nige(); /* return type ? */
+    virtual void em06_r1_move_nige();
     void em06_SpecialWait();
     void em06_SpecialMove();
     void em06_r1_move_jump_up();

@@ -69,7 +69,7 @@ struct EM_EXT
     f32 defence;    /* 0x14 */
     f32 searchDist; /* 0x18: how far it sees */
     f32 battleDist; /* 0x1C: how near it goes in battle */
-    u8 field_0x20[0x4];
+    f32 fleeDist;   /* 0x20: one that shoots goes back when its target is nearer */
     u8 atkFreq;     /* 0x24: how often it strikes, up to 10 */
     u8 guardRate;   /* 0x25: how often it guards when the player strikes */
     u8 atkUpRate;   /* 0x26: how often it gathers its strength */
