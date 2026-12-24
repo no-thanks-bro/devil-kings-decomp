@@ -11,7 +11,7 @@
   A frame 0x10 too large = a `VEC` that nothing uses (type10). `ldl/ldr` copies `x` and `y` of a part as one struct of two floats (type03): `wk->pos = ...`; `pos`, `speed`, `add` of `SSWk` are such an `SS_XY` (all three are copied whole somewhere), `BGWk::pos[4]` too.
 - `static` in a function (`control_battle_counter` + 1 and + 2 are the `no` of `move` and `move_free_PL`): the tables behind them are defined behind these functions.
 - Not all tables of a screen are in its own file: `..._data` files in `ID` hold the part tables, `ps_letter_...`, `CPU_...`.
-- cStageSelect (71 open) and cWeaponSelect (45 open) are in the build, with the members of cRoomResult (`work`, `bg`, `flash`, `poly4F..4GT`, `orderNow/Next`, `loadId`, `blackOut`, `isStopEvent`);
+- cStageSelect (71 open) and cWeaponSelect are in the build, with the members of cRoomResult (`work`, `bg`, `flash`, `poly4F..4GT`, `orderNow/Next`, `loadId`, `blackOut`, `isStopEvent`);
   their `work[]` begins at 0x580 and 0x540. cGallery and cOption have no `SSWk` and no `ss_w_...()`: nothing here fits them.
   `sisters.py` needs over a minute for each function: copy the texts of a class into the file, rename the class, and compile once with `try.py --all`.
 - Same name, other code: `ss_w_SetTex` (cStageSelect, 77%), `move_ss_work` (cWeaponSelect, 96% with the text of cRoomResult), type00 and type01 of cStageSelect, type01 of cWeaponSelect. `move_XY` there has no `ss_w_update` at its end.
@@ -25,3 +25,8 @@
   the parts end with `if (use == 1) { ... } else { break; }`; the search for the next character is `if (!found) { next } else { ...; break; }`; two equal calls stay apart when what follows both stands once behind the `if`
   (`moveStep`, then `diffStep`). `ControlAsyncLoad` goes through `SSWk *load = &loadWk;`. type51 uses `wk->number.` everywhere, no pointer. type07 reads column and row into two `u8` first.
   In a row of stores the last store of each value (0 or 1) comes out first: turn the row round.
+- cWeaponSelect: 50 of 66 done, the header has the members, the tables and `WORK_NO`. Go on in this order: `CheckMoviePlay`, `CheckAnimePlay`, `DispITEM1stExplan`, `select_YES_or_NO`, `select_MENU`, `select_MENU3` (all small, no draft yet), then `MovieControl`, `exit`, `main`,
+  `release`, `init` (0.58 like cMissionAccomplishment), then `select_WEAPON`, `select_TECH`, `select_ITEM`, `move`; the four parked ones (`process/parked/cWeaponSelect/`, each head: what is stuck); last the data.
+  `routine[]` are the steps of the choice (`routine[0]` the menu, `[1]` its part), `weaponCursor` and `itemCursor` where the cursor stands, `itemTop` the first of the 12 items on the screen. Work 80 and 81: the pictures of the buttons.
+- What showed there: `if (x == END) end = 1; else end = 0;` gives `xori; movn`, a comparison as a value `sltiu`. An empty `case 0: break;` in front keeps the test `slti 2; bnel` (type04). Two tests of neighbouring bytes: `if` in `if`, as `&&` they become one load of 2 bytes (type03).
+  `value = a; value += b;` where the sum stays in the register of the load (type51). A picture chosen by a table: the whole index in both lines, no local (type08).

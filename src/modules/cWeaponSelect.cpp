@@ -21,13 +21,85 @@
 #include "main_sub.h"
 #include "pad.h"
 #include "sub_draw.h"
+#include "cMsgManager.h"
+#include "cIdStrManager.h"
+#include "libc.h"
 #include "include_asm.h"
 
-INCLUDE_ASM(__13cWeaponSelect);
+/* Numbers of sounds, streams and effects */
+enum
+{
+    SE_CURSOR = 0,
+    TEX_NUMBER = 15,
+    STREAM_WEAPON_SELECT = 2,
+    EFFECT_CURSOR = 0x4B8 /* GUESS */
+};
 
-INCLUDE_ASM(_$_13cWeaponSelect);
+enum
+{
+    ITEM_EMPTY = 0xFF,
+    ROOM_NO_LORD = 16 /* a stage without a lord of a country */
+};
 
-INCLUDE_ASM(execute__13cWeaponSelect);
+cWeaponSelect::cWeaponSelect() : step(STEP_INIT)
+{
+}
+
+cWeaponSelect::~cWeaponSelect()
+{
+}
+
+int cWeaponSelect::execute()
+{
+    int end = 0;
+    s16 i;
+
+    Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
+    ss_auto_repeat();
+    field_0xefa8 = 0;
+    field_0xfc78 = 0;
+    Game.SetupPlusParameterW(Game.selectPlayerNo, Game.data.player[Game.selectPlayerNo].wepNo);
+    for (i = 0; i < PLUS_ITEM_MAX; i++)
+        Game.SetupPlusParameterI(Game.data.player[Game.selectPlayerNo].item[i], Game.data.itemLevel[Game.data.player[Game.selectPlayerNo].item[i]], i);
+    if (step != STEP_INIT) {
+        msgManager.startMsg();
+        grIdStrManager->InitFrame();
+        setMsgMargin(&msgManager, -2.0f, -10.0f);
+    }
+    BG_Control();
+    switch (step) {
+    case STEP_INIT:
+        switch (routine[1]) {
+        case 0:
+            init();
+            routine[1] = 1;
+            break;
+        case 1:
+            step = STEP_MAIN;
+            for (int j = 0; j < 4; j++)
+                routine[j] = 0;
+            Adx.changeStream(cADX::PURPOSE_BGM, STREAM_WEAPON_SELECT, 0, 0, 0, 100, 100.0f, 0.0f);
+            break;
+        }
+        break;
+    case STEP_MAIN:
+        main();
+        break;
+    case STEP_EXIT:
+        exit();
+        break;
+    case STEP_RELEASE:
+        release();
+        if (moveStep == RELEASE_END)
+            end = 1;
+        else
+            end = 0;
+        break;
+    }
+    MovieControl();
+    BlackOut();
+    return end;
+}
 
 INCLUDE_ASM(init__13cWeaponSelect);
 
@@ -45,7 +117,16 @@ INCLUDE_ASM(select_WEAPON__13cWeaponSelect);
 
 INCLUDE_ASM(select_ITEM__13cWeaponSelect);
 
-INCLUDE_ASM(CheckSameITEM__13cWeaponSelect);
+int cWeaponSelect::CheckSameITEM()
+{
+    s16 i;
+
+    for (i = 0; i < PLUS_ITEM_MAX; i++) {
+        if (itemCursor == Game.data.player[Game.selectPlayerNo].item[i])
+            return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM(DispITEM1stExplan__13cWeaponSelect);
 
@@ -70,7 +151,73 @@ INCLUDE_ASM(CheckAnimePlay__13cWeaponSelect);
 
 INCLUDE_ASM(release__13cWeaponSelect);
 
-INCLUDE_ASM(move_ss_work__13cWeaponSelect);
+void cWeaponSelect::move_ss_work()
+{
+    VEC xywh;
+    SSWk *wk;
+    u8 no;
+
+    orderNextPos = orderNext;
+    for (no = 0; no < WORK_MAX; no++) {
+        orderNow[no] = orderNext[no];
+        orderNext[no] = ORDER_NONE;
+    }
+    orderNowPos = orderNow;
+    for (;;) {
+        no = *orderNowPos;
+        if (no == ORDER_NONE)
+            return;
+        wk = &work[no];
+        ss_w_transcation(wk);
+        switch (wk->polyKind) {
+        case SS_POLY_MSG:
+        case SS_POLY_MSG_2:
+        case SS_POLY_MSG_3:
+            switch (pauseAction) {
+            case SS_PAUSE_DARK:
+                if ((wk->flag & SS_FLAG_DARK) && wk->disp == 1)
+                    wk->arg = 1;
+                break;
+            case SS_PAUSE_BRIGHT:
+            case SS_PAUSE_BRIGHT_NO_PAD:
+                if (wk->arg == 1) {
+                    wk->action = SS_ON;
+                    wk->timer = 0;
+                    wk->arg = 0;
+                }
+                break;
+            case SS_PAUSE_BRIGHT_PICTURE:
+                break;
+            }
+            break;
+        default:
+            ss_w_get_XYWH(wk, xywh);
+            xywh[0] = wk->pos.x + bg[wk->bgNo].x;
+            xywh[1] = wk->pos.y + bg[wk->bgNo].y;
+            xywh[2] = wk->w;
+            xywh[3] = wk->h;
+            ss_w_set_XYWH(wk, xywh);
+            switch (pauseAction) {
+            case SS_PAUSE_DARK:
+                if ((wk->flag & SS_FLAG_DARK) && wk->disp == 1)
+                    FadeOut_Alpha(wk, pauseAlpha);
+                break;
+            case SS_PAUSE_BRIGHT:
+            case SS_PAUSE_BRIGHT_PICTURE:
+            case SS_PAUSE_BRIGHT_NO_PAD:
+                if ((wk->flag & SS_FLAG_BRIGHT) && wk->disp == 1)
+                    FadeOut_Alpha(wk, 128.0f);
+                break;
+            }
+            break;
+        }
+        if (wk->use == 1) {
+            *orderNextPos = no;
+            orderNextPos++;
+        }
+        orderNowPos++;
+    }
+}
 
 void cWeaponSelect::ss_w_setup_init_data()
 {
@@ -341,7 +488,79 @@ void cWeaponSelect::ss_w_prog_type00(SSWk *wk)
     }
 }
 
-INCLUDE_ASM(ss_w_prog_type01__13cWeaponSelectP4SSWk);
+/* A picture that comes and goes. */
+void cWeaponSelect::ss_w_prog_type01(SSWk *wk)
+{
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        if (wk->no != PART_NO_ALPHA)
+            FadeOut_Alpha(wk, 128.0f);
+        /* fall through */
+    case 1:
+        switch (wk->action) {
+        case SS_FADE_OUT:
+            wk->disp = 1;
+            wk->alpha = 128.0f;
+            wk->step = 2;
+            wk->timer = 0;
+            break;
+        case SS_FADE_IN:
+            wk->step = 3;
+            wk->disp = 1;
+            wk->action = SS_ON;
+            wk->timer = 0;
+            wk->alpha = 0.0f;
+            FadeOut_Alpha(wk, wk->alpha);
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            break;
+        case SS_ON:
+            if (wk->disp == 0) {
+                wk->disp = 1;
+                if (wk->no != PART_NO_ALPHA)
+                    FadeOut_Alpha(wk, 128.0f);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            }
+            break;
+        case SS_OFF:
+            if (wk->disp) {
+                wk->disp = 0;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+            }
+            break;
+        }
+        break;
+    case 2:
+        if (--wk->timer <= 0) {
+            FadeOut_Alpha(wk, wk->alpha);
+            wk->timer = 1;
+            wk->alpha -= wk->alphaSpeed;
+            if (wk->alpha <= 0.0f) {
+                wk->step = 0;
+                wk->action = SS_OFF;
+                wk->disp = 0;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+            }
+        }
+        break;
+    case 3:
+        if (--wk->timer <= 0) {
+            wk->timer = 1;
+            wk->alpha += wk->alphaSpeed;
+            if (wk->alphaMax >= wk->alphaSpeed) {
+                wk->step = 1;
+                FadeOut_Alpha(wk, wk->alphaMax);
+            } else {
+                FadeOut_Alpha(wk, wk->alpha);
+            }
+        }
+        break;
+    }
+}
 
 void cWeaponSelect::FadeOut_Alpha(SSWk *wk, f32 alpha)
 {
@@ -352,7 +571,75 @@ void cWeaponSelect::FadeOut_Alpha(SSWk *wk, f32 alpha)
     poly4FT[wk->polyNo]->SetRgba(rgba);
 }
 
-INCLUDE_ASM(ss_w_prog_type02__13cWeaponSelectP4SSWk);
+/* A light round the cursor: it grows and fades, again and again. */
+void cWeaponSelect::ss_w_prog_type02(SSWk *wk)
+{
+    VEC xywh[2]; /* not used */
+    VEC rgba;
+    f32 *data;
+    s16 i;
+
+    switch (wk->step) {
+    case 0:
+        if (work[ws_cursor_parent_data[wk->kind]].disp != 1)
+            return;
+        if (--wk->timer > 0)
+            return;
+        wk->step++;
+        data = ws_cursor_effect_data[wk->kind];
+        wk->speedW = *data++;
+        wk->speedH = *data++;
+        wk->addW = *data++;
+        wk->addH = *data++;
+        wk->targetW = *data++;
+        wk->targetH = *data++;
+        wk->w = *data++;
+        wk->h = *data++;
+        break;
+    case 1:
+        wk->step = 2;
+        wk->disp = 1;
+        wk->pos = work[ws_cursor_parent_data[wk->kind]].pos;
+        wk->pos.x += ws_cursor_correct_data[wk->kind].x;
+        wk->pos.y += ws_cursor_correct_data[wk->kind].y;
+        ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        break;
+    case 2:
+        if (work[ws_cursor_parent_data[wk->kind]].disp != 1 || wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
+            return;
+        }
+        wk->pos = work[ws_cursor_parent_data[wk->kind]].pos;
+        wk->pos.x += ws_cursor_correct_data[wk->kind].x;
+        wk->pos.y += ws_cursor_correct_data[wk->kind].y;
+        poly4FT[wk->polyNo]->GetRgba(rgba);
+        for (i = 0; i < 3; i++)
+            rgba[i] += ws_cursor_effect_data2[wk->kind];
+        for (i = 0; i < 3; i++) {
+            if (rgba[i] > 128.0f)
+                rgba[i] = 0.0f;
+        }
+        poly4FT[wk->polyNo]->SetRgba(rgba);
+        break;
+    }
+    if (move_widthXY(wk) == 0) {
+        data = ws_cursor_effect_data[wk->kind];
+        wk->speedW = *data++;
+        wk->speedH = *data++;
+        wk->addW = *data++;
+        wk->addH = *data++;
+        wk->targetW = *data++;
+        wk->targetH = *data++;
+        wk->w = *data++;
+        wk->h = *data++;
+        poly4FT[wk->polyNo]->GetRgba(rgba);
+        for (int j = 0; j < 3; j++)
+            rgba[j] = 0.0f;
+        poly4FT[wk->polyNo]->SetRgba(rgba);
+    }
+}
 
 int cWeaponSelect::move_widthXY(SSWk *wk)
 {
@@ -387,33 +674,639 @@ int cWeaponSelect::move_widthXY(SSWk *wk)
     return rest;
 }
 
-INCLUDE_ASM(ss_w_prog_type03__13cWeaponSelectP4SSWk);
+/* A picture that gets dark and bright, again and again. */
+void cWeaponSelect::ss_w_prog_type03(SSWk *wk)
+{
+    if (wk->request == 1) {
+        if (wk->action == SS_OFF) {
+            wk->step = 1;
+            wk->request = 0;
+        }
+    }
+    switch (wk->step) {
+    case 0:
+        if (wk->request && wk->action != SS_OFF) {
+            if (--wk->timer <= 0) {
+                wk->request = 0;
+                wk->step++;
+                if (wk->action != SS_FADE_IN)
+                    FadeOut_Alpha(wk, 128.0f);
+            }
+        }
+        break;
+    case 1:
+        switch (wk->action) {
+        case SS_FADE_OUT:
+            wk->request = 0;
+            wk->step = 2;
+            wk->disp = 1;
+            wk->action = SS_OFF;
+            wk->timer = 0;
+            wk->alphaSpeed = 1.6f;
+            wk->alphaMax = 32.0f;
+            wk->alpha = 128.0f;
+            FadeOut_Alpha(wk, wk->alpha);
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            break;
+        case SS_FADE_IN:
+            wk->request = 0;
+            wk->step = 3;
+            wk->disp = 1;
+            wk->action = SS_ON;
+            wk->timer = 0;
+            wk->alpha = 32.0f;
+            wk->alphaSpeed = 1.6f;
+            wk->alphaMax = 128.0f;
+            FadeOut_Alpha(wk, wk->alphaMax);
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            break;
+        case SS_ON:
+            wk->request = 0;
+            if (wk->disp == 0) {
+                wk->disp = 1;
+                FadeOut_Alpha(wk, 128.0f);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+                if (wk->kind == 99)
+                    SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+            }
+            break;
+        case SS_OFF:
+            wk->request = 0;
+            if (wk->disp == 1) {
+                wk->step = 0;
+                wk->disp = 0;
+                wk->action = SS_OFF;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+            }
+            break;
+        }
+        break;
+    case 2:
+        if (--wk->timer <= 0) {
+            wk->timer = 1;
+            wk->alpha -= wk->alphaSpeed;
+            if (wk->alpha <= wk->alphaMax) {
+                wk->step = 3;
+                wk->alpha = wk->alphaMax;
+                FadeOut_Alpha(wk, wk->alpha);
+                wk->alphaMax = 128.0f;
+            } else {
+                FadeOut_Alpha(wk, wk->alpha);
+            }
+        }
+        break;
+    case 3:
+        if (--wk->timer <= 0) {
+            wk->timer = 1;
+            wk->alpha += wk->alphaSpeed;
+            if (wk->alpha >= wk->alphaMax) {
+                wk->step = 2;
+                wk->alpha = wk->alphaMax;
+                FadeOut_Alpha(wk, wk->alpha);
+                wk->alphaMax = 32.0f;
+            } else {
+                FadeOut_Alpha(wk, wk->alpha);
+            }
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(ss_w_prog_type04__13cWeaponSelectP4SSWk);
+/* A picture that comes in from the right and leaves to it. */
+void cWeaponSelect::ss_w_prog_type04(SSWk *wk)
+{
+    VEC xywh[2]; /* not used */
 
-INCLUDE_ASM(ss_w_prog_type05__13cWeaponSelectP4SSWk);
+    if (wk->request) {
+        switch (wk->action) {
+        case SS_OFF:
+            wk->request = 0;
+            wk->step = 1;
+            wk->subStep = 0;
+            break;
+        case SS_ON:
+            wk->request = 0;
+            wk->step = 2;
+            wk->subStep = 0;
+            break;
+        }
+    }
+    switch (wk->step) {
+    case 0:
+        break;
+    case 1:
+        switch (wk->subStep) {
+        case 0:
+            if (--wk->timer <= 0)
+                wk->subStep++;
+            break;
+        case 1:
+            if (--wk->timer) {
+                wk->subStep++;
+                wk->targetX = ws_type04_speed_data[wk->kind].targetX + 300.0f;
+                wk->targetY = ws_type04_speed_data[wk->kind].targetY;
+                wk->speed.x = -ws_type04_speed_data[wk->kind].speedX;
+                wk->speed.y = -ws_type04_speed_data[wk->kind].speedY;
+                wk->add.x = -ws_type04_speed_data[wk->kind].addX;
+                wk->add.y = -ws_type04_speed_data[wk->kind].addY;
+            }
+            break;
+        case 2:
+            if (move_XY(wk) == 0) {
+                wk->step = 0;
+                wk->disp = 0;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (wk->subStep) {
+        case 0:
+            if (--wk->timer <= 0)
+                wk->subStep++;
+            break;
+        case 1:
+            if (--wk->timer) {
+                wk->subStep++;
+                wk->disp = 1;
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+                wk->targetX = ws_type04_speed_data[wk->kind].targetX;
+                wk->targetY = ws_type04_speed_data[wk->kind].targetY;
+                wk->speed.x = ws_type04_speed_data[wk->kind].speedX;
+                wk->speed.y = ws_type04_speed_data[wk->kind].speedY;
+                wk->add.x = ws_type04_speed_data[wk->kind].addX;
+                wk->add.y = ws_type04_speed_data[wk->kind].addY;
+            }
+            break;
+        case 2:
+            if (move_XY(wk) == 0)
+                wk->step = 99;
+            break;
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(ss_w_prog_type06__13cWeaponSelectP4SSWk);
+/* The mark at the items, the weapon and the techniques that the character has on. */
+void cWeaponSelect::ss_w_prog_type05(SSWk *wk)
+{
+    int item;
 
-INCLUDE_ASM(ss_w_prog_type07__13cWeaponSelectP4SSWk);
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_ON) {
+            if (--wk->timer <= 0)
+                wk->step++;
+        }
+        break;
+    case 1:
+        if (wk->action == SS_ON) {
+            if (wk->disp == 0) {
+                wk->disp = 1;
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            }
+            switch (wk->kind) {
+            case 0:
+            case 1:
+            case 2:
+                item = Game.data.player[Game.selectPlayerNo].item[wk->kind];
+                if (item != ITEM_EMPTY && item >= itemTop && item < itemTop + LIST_ROW_MAX) {
+                    wk->pos.x = ITEM_EquipmentIcon_PosData[item - itemTop].x;
+                    wk->pos.y = ITEM_EquipmentIcon_PosData[item - itemTop].y;
+                    wk->disp = 1;
+                    ss_w_DrawOn(wk->polyKind, wk->polyNo);
+                } else {
+                    wk->disp = 0;
+                    ss_w_DrawOff(wk->polyKind, wk->polyNo);
+                }
+                break;
+            case 3:
+                wk->pos.x = EquipmentIcon_PosData[Game.data.player[Game.selectPlayerNo].wepNo].x;
+                wk->pos.y = EquipmentIcon_PosData[Game.data.player[Game.selectPlayerNo].wepNo].y;
+                break;
+            case 4:
+                wk->pos.x = TECH_EquipmentIcon_PosData[Game.data.player[Game.selectPlayerNo].ryuha[0]].x;
+                wk->pos.y = TECH_EquipmentIcon_PosData[Game.data.player[Game.selectPlayerNo].ryuha[0]].y;
+                break;
+            case 5:
+                wk->pos.x = TECH_EquipmentIcon_PosData[Game.data.player[Game.selectPlayerNo].ryuha[1]].x;
+                wk->pos.y = TECH_EquipmentIcon_PosData[Game.data.player[Game.selectPlayerNo].ryuha[1]].y;
+                break;
+            }
+        } else if (wk->disp == 1) {
+            wk->disp = 0;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(ss_w_prog_type08__13cWeaponSelectP4SSWk);
+/* A picture that is there or not. */
+void cWeaponSelect::ss_w_prog_type06(SSWk *wk)
+{
+    VEC xywh; /* not used */
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_ON) {
+            if (--wk->timer <= 0)
+                wk->step++;
+        }
+        break;
+    case 1:
+        if (wk->action == SS_ON) {
+            if (wk->disp == 0) {
+                wk->disp = 1;
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+            }
+        } else if (wk->disp == 1) {
+            wk->disp = 0;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
+        }
+        break;
+    }
+}
+
+/* The faces of the two lords and the names of the techniques. */
+void cWeaponSelect::ss_w_prog_type07(SSWk *wk)
+{
+    VEC uv;
+    f32 w, h;
+    u8 u, v;
+    s8 no;
+
+    switch (wk->step) {
+    case 0:
+        if (wk->kind == 7) {
+            if (Game.countryStays == 1 || Game.selectRoom == ROOM_NO_LORD) {
+                wk->step = 99;
+                break;
+            }
+        }
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->disp = 1;
+        ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        break;
+    case 1:
+        ss_w_get_UV(wk, uv);
+        h = uv[3] - uv[1];
+        w = uv[2] - uv[0];
+        switch (wk->kind) {
+        case 8:
+        case 9:
+            wk->step = 99;
+            no = Game.selectPlayerNo;
+            u = WS_type07_FaceUVData[no][0];
+            v = WS_type07_FaceUVData[no][1];
+            break;
+        case 10:
+            wk->step = 99;
+            no = Game.data.player[Game.selectPlayerNo].lastLord[Game.mode];
+            u = WS_type07_FaceUVData[no][0];
+            v = WS_type07_FaceUVData[no][1];
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            wk->step = 99;
+            if (Game.data.player[Game.selectPlayerNo].field_0x015[wk->kind])
+                no = WS_type07_TechUVConvertData[Game.selectPlayerNo][wk->kind];
+            else
+                no = 6;
+            u = WS_type07_TechUVData[no][0];
+            v = WS_type07_TechUVData[no][1];
+            break;
+        }
+        uv[0] = u * w;
+        uv[1] = v * h;
+        uv[2] = uv[0] + w;
+        uv[3] = uv[1] + h;
+        ss_w_set_UV(wk, uv);
+        ss_w_update(wk->polyKind, wk->polyNo);
+        break;
+    }
+}
+
+/* The signs of the weapons, their names and what is chosen. */
+void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
+{
+    VEC uv;
+    f32 w, h;
+    u8 u, v;
+    int no;
+
+    switch (wk->step) {
+    case 0:
+        if (wk->kind == 10) {
+            if (Game.countryStays == 1 || Game.selectRoom == ROOM_NO_LORD) {
+                wk->step = 99;
+                break;
+            }
+        }
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->request = 1;
+        wk->disp = 1;
+        wk->action = SS_ITEM_SET;
+        /* fall through */
+    case 1:
+        if (wk->request) {
+            switch (wk->action) {
+            case SS_ON:
+                break;
+            case SS_OFF:
+                wk->request = 0;
+                wk->step = 0;
+                wk->disp = 0;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+                return;
+            case SS_ITEM_SET:
+                wk->request = 0;
+                ss_w_get_UV(wk, uv);
+                h = uv[3] - uv[1];
+                w = uv[2] - uv[0];
+                switch (wk->kind) {
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                    no = Game.weaponData[Game.selectPlayerNo][wk->kind].field_0x0c;
+                    if (no == -1) {
+                        wk->step = 0;
+                        wk->disp = 0;
+                        ss_w_DrawOff(wk->polyKind, wk->polyNo);
+                        return;
+                    }
+                    u = WS_type08_AttributeUVData[no][0];
+                    v = WS_type08_AttributeUVData[no][1];
+                    break;
+                case 6:
+                    no = Game.weaponData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].wepNo].field_0x0c;
+                    if (no == -1) {
+                        wk->step = 0;
+                        wk->disp = 0;
+                        ss_w_DrawOff(wk->polyKind, wk->polyNo);
+                        return;
+                    }
+                    u = WS_type08_AttributeUVData[no][0];
+                    v = WS_type08_AttributeUVData[no][1];
+                    break;
+                case 7:
+                    no = Game.plAttr[Game.selectPlayerNo];
+                    if (no == -1) {
+                        wk->step = 0;
+                        wk->disp = 0;
+                        return;
+                    }
+                    u = WS_type08_AttributeUVData[no][0];
+                    v = WS_type08_AttributeUVData[no][1];
+                    break;
+                case 9:
+                    u = WS_type08_WeaponUVData[Game.data.player[Game.selectPlayerNo].wepNo][0];
+                    v = WS_type08_WeaponUVData[Game.data.player[Game.selectPlayerNo].wepNo][1];
+                    break;
+                case 10:
+                    u = WS_type08_EMNameUVData[Game.data.player[Game.selectPlayerNo].lastLord[Game.mode]][0];
+                    v = WS_type08_EMNameUVData[Game.data.player[Game.selectPlayerNo].lastLord[Game.mode]][1];
+                    break;
+                case 11:
+                    no = WS_type07_TechUVConvertData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].ryuha[0]];
+                    u = WS_type07_TechUVData[no][0];
+                    v = WS_type07_TechUVData[no][1];
+                    break;
+                case 12:
+                    no = WS_type07_TechUVConvertData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].ryuha[1]];
+                    u = WS_type07_TechUVData[no][0];
+                    v = WS_type07_TechUVData[no][1];
+                    break;
+                }
+                uv[0] = u * w;
+                uv[1] = v * h;
+                uv[2] = uv[0] + w;
+                uv[3] = uv[1] + h;
+                ss_w_set_UV(wk, uv);
+                ss_w_update(wk->polyKind, wk->polyNo);
+                break;
+            }
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM(ss_w_prog_type09__13cWeaponSelectP4SSWk);
 
 INCLUDE_ASM(ss_w_prog_type10__13cWeaponSelectP4SSWk);
 
-INCLUDE_ASM(ss_w_prog_type11__13cWeaponSelectP4SSWk);
+/* The mark on the bar beside the list of the items. */
+void cWeaponSelect::ss_w_prog_type11(SSWk *wk)
+{
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->disp = 1;
+        wk->request = 0;
+        wk->action = SS_OFF;
+        /* fall through */
+    case 1:
+        if (wk->request && wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+            wk->action = SS_OFF;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
+        } else {
+            wk->pos.y = itemTop * 2.6323529f + 143.0f;
+            wk->pos.x = 554.0f;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(ss_w_prog_type49__13cWeaponSelectP4SSWk);
+void cWeaponSelect::ss_w_prog_type49(SSWk *)
+{
+}
 
-INCLUDE_ASM(ss_w_prog_type50__13cWeaponSelectP4SSWk);
+void cWeaponSelect::ss_w_prog_type50(SSWk *)
+{
+}
 
-INCLUDE_ASM(ss_w_prog_type51__13cWeaponSelectP4SSWk);
+/* A number. */
+void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
+{
+    VEC rgba;
+    int value;
+    SSNumberData *data;
+
+    wk->number.initFrame();
+    data = &ws_numerical_pos_data[wk->kind];
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->disp = 1;
+        wk->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
+        /* fall through */
+    case 1:
+        if (wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+            wk->number.drawOff();
+            wk->number.release();
+            break;
+        }
+        switch (wk->kind) {
+        case 0:
+            value = Game.data.player[Game.selectPlayerNo].level + 1;
+            break;
+        case 1:
+            value = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].comboStockMax;
+            value++;
+            break;
+        case 2:
+            value = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].param.life;
+            value += Game.plusTotal.life;
+            break;
+        case 3:
+            value = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].param.attack;
+            value += Game.plusTotal.attack;
+            break;
+        case 4:
+            value = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].param.defence;
+            value += Game.plusTotal.defence;
+            break;
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+            value = Game.data.player[Game.selectPlayerNo].weaponLevel[wk->dataNo];
+            break;
+        case 30:
+            value = Game.data.player[Game.selectPlayerNo].weaponLevel[weaponCursor];
+            if ((wk->flag & SS_FLAG_DARK) && letterFade.isOn)
+                rgba[3] = letterFade.alpha;
+            msgManager.drawInt(value, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->isRight,
+                               data->digits, data->center);
+            return;
+        case 11:
+            value = Game.weaponData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].wepNo].attack;
+            break;
+        case 12:
+            value = Game.weaponData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].wepNo].defence;
+            break;
+        case 13:
+            value = Game.data.player[Game.selectPlayerNo].wepLevel;
+            break;
+        case 14:
+        case 16:
+        case 18:
+        case 20:
+        case 22:
+        case 24:
+            value = Game.weaponData[Game.selectPlayerNo][wk->dataNo].attack;
+            break;
+        case 15:
+        case 17:
+        case 19:
+        case 21:
+        case 23:
+        case 25:
+            value = Game.weaponData[Game.selectPlayerNo][wk->dataNo].defence;
+            break;
+        case 26:
+        case 27:
+        case 28:
+        case 29:
+            value = Game.data.itemLevel[wk->dataNo];
+            rgba = ws_letter_color_data[data->color];
+            if ((wk->flag & SS_FLAG_DARK) && letterFade.isOn)
+                rgba[3] = letterFade.alpha;
+            msgManager.drawInt(value, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->isRight,
+                               data->digits, data->center);
+            return;
+        default:
+            return;
+        }
+        rgba = ws_letter_color_data[data->color];
+        if ((wk->flag & SS_FLAG_DARK) && letterFade.isOn)
+            rgba[3] = letterFade.alpha;
+        wk->number.drawInt(value, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->pri, data->isRight,
+                           data->digits, data->center, NULL, 0);
+        break;
+    }
+}
 
 INCLUDE_ASM(ss_w_prog_type52__13cWeaponSelectP4SSWk);
 
-INCLUDE_ASM(ss_w_prog_type53__13cWeaponSelectP4SSWk);
+/* A name that gets bright. */
+void cWeaponSelect::ss_w_prog_type53(SSWk *wk)
+{
+    VEC rgba;
+    SSLetterData *data = &ws_name_pos_data[wk->kind];
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->disp = 1;
+        wk->timer = 0;
+        wk->alpha = 0.0f;
+        wk->alphaMax = 128.0f;
+        wk->alphaSpeed = 12.8f;
+        break;
+    case 1:
+        if (wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+            break;
+        }
+        if (--wk->timer <= 0) {
+            wk->timer = 1;
+            wk->alpha += wk->alphaSpeed;
+            if (wk->alpha >= wk->alphaMax) {
+                wk->alpha = wk->alphaMax;
+                wk->step++;
+            }
+        }
+        /* fall through */
+    case 2:
+        if (wk->action == SS_OFF) {
+            wk->step = 0;
+            wk->disp = 0;
+            break;
+        }
+        rgba = ws_letter_color_data[data->color];
+        rgba[3] = wk->alpha;
+        msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, 0x20, 0,
+                             cMsgManager::LINE_ALL);
+        break;
+    }
+}
 
 int cWeaponSelect::move_XY(SSWk *wk)
 {
@@ -485,13 +1378,164 @@ int cWeaponSelect::PickupPadData()
         return SCE_PADLright;
 }
 
-INCLUDE_ASM(BG_Control__13cWeaponSelect);
+void cWeaponSelect::BG_Control()
+{
+    s16 i;
+    s16 j;
+    BGWk *wk;
+    SS_XY *xy; /* the place now, behind it those of the last three frames */
 
-INCLUDE_ASM(BGmove_XY__13cWeaponSelectP4BGWk);
+    switch (pauseAction) {
+    case SS_PAUSE_DARK:
+        switch (pauseStep) {
+        case 0:
+            pauseStep = 1;
+            pauseAlpha = 128.0f;
+            letterFade.isOn = 1;
+            letterFade.alpha = 128.0f;
+            /* fall through */
+        case 1:
+            pauseAlpha -= 12.8f;
+            if (pauseAlpha <= 0.0f) {
+                pauseAlpha = 0.0f;
+                pauseStep = 2;
+            }
+            break;
+        case 2:
+            pauseAction = SS_PAUSE_STAY;
+            break;
+        }
+        break;
+    case SS_PAUSE_BRIGHT:
+    case SS_PAUSE_BRIGHT_PICTURE:
+    case SS_PAUSE_BRIGHT_NO_PAD:
+        switch (pauseStep) {
+        case 0:
+            pauseStep = 1;
+            break;
+        case 1:
+            pauseAction = SS_PAUSE_NONE;
+            break;
+        }
+        break;
+    case SS_PAUSE_STAY:
+        break;
+    }
+    letterFade.alpha = pauseAlpha;
+    for (i = 0; i < BG_MAX; i++) {
+        wk = &bg[i];
+        wk->isMoving = 0;
+        xy = wk->pos;
+        for (j = 3; j > 0; j--)
+            xy[j] = xy[j - 1];
+        if (wk->request) {
+            if (--wk->timer > 0)
+                return;
+            wk->request = 0;
+            if (wk->action == 1) {
+                wk->step = 2;
+                wk->targetX = ws_BG_speed_data[wk->kind].targetX;
+                wk->targetY = ws_BG_speed_data[wk->kind].targetY;
+                wk->speedX = ws_BG_speed_data[wk->kind].speedX;
+                wk->speedY = ws_BG_speed_data[wk->kind].speedY;
+                wk->addX = ws_BG_speed_data[wk->kind].addX;
+                wk->addY = ws_BG_speed_data[wk->kind].addY;
+            }
+        }
+        switch (wk->step) {
+        case 1:
+            break;
+        case 2:
+            if (BGmove_XY(wk) == 0)
+                wk->step = 1;
+            else
+                wk->isMoving = 1;
+            break;
+        case 99:
+            wk->speedX = 0.0f;
+            wk->speedY = 0.0f;
+            if (pad.on & SCE_PADLleft) {
+                wk->x -= 4.0f;
+                wk->speedX -= 4.0f;
+            }
+            if (pad.on & SCE_PADLright) {
+                wk->x += 4.0f;
+                wk->speedX += 4.0f;
+            }
+            if (pad.on & SCE_PADLup) {
+                wk->y -= 2.0f;
+                wk->speedY -= 2.0f;
+            }
+            if (pad.on & SCE_PADLdown) {
+                wk->y += 2.0f;
+                wk->speedY += 2.0f;
+            }
+            break;
+        }
+    }
+}
 
-INCLUDE_ASM(UpdateBarStatus__13cWeaponSelectUcUc);
+int cWeaponSelect::BGmove_XY(BGWk *wk)
+{
+    u8 rest = 2;
 
-INCLUDE_ASM(SetupMoveBG__13cWeaponSelectUc);
+    wk->x += wk->speedX;
+    wk->y += wk->speedY;
+    wk->speedX += wk->addX;
+    wk->speedY += wk->addY;
+    if (wk->speedX > 0.0f) {
+        if (wk->x >= wk->targetX) {
+            wk->x = wk->targetX;
+            rest--;
+        }
+    } else {
+        if (wk->x <= wk->targetX) {
+            wk->x = wk->targetX;
+            rest--;
+        }
+    }
+    if (wk->speedY > 0.0f) {
+        if (wk->targetY <= wk->y) {
+            wk->y = wk->targetY;
+            rest--;
+        }
+    } else {
+        if (wk->targetY >= wk->y) {
+            wk->y = wk->targetY;
+            rest--;
+        }
+    }
+    return rest;
+}
+
+void cWeaponSelect::UpdateBarStatus(u8, u8)
+{
+}
+
+/* Lets the sheets move, all but the first four one after the other. */
+void cWeaponSelect::SetupMoveBG(u8 kind)
+{
+    s16 i;
+
+    switch (kind) {
+    case 0:
+        for (i = 4; i < 8; i++) {
+            bg[i].request = 1;
+            bg[i].action = 1;
+            bg[i].kind = 2;
+            bg[i].timer = MoveBGTimeData[0][i];
+        }
+        break;
+    case 1:
+        for (i = 4; i < 8; i++) {
+            bg[i].request = 1;
+            bg[i].action = 1;
+            bg[i].kind = 3;
+            bg[i].timer = MoveBGTimeData[1][i];
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM(MovieControl__13cWeaponSelect);
 
@@ -595,10 +1639,66 @@ void cWeaponSelect::BlackOut()
     Draw_Poly_2d(pos, blackOut.alpha << 24);
 }
 
-INCLUDE_ASM(SetupEffect__13cWeaponSelectP4SSWkUiScUc);
+void cWeaponSelect::SetupEffect(SSWk *wk, u32 no, s8 priority, u8 kind)
+{
+    VEC pos;
 
-INCLUDE_ASM(SetupEffectAllOff__13cWeaponSelect);
+    pos[0] = ws_eff_correct_data[kind][0];
+    pos[1] = ws_eff_correct_data[kind][1];
+    pos[2] = 0.0f;
+    pos[3] = 0.0f;
+    playEffectID(no, pos, priority, kind);
+}
 
-INCLUDE_ASM(Setup_1stTech__13cWeaponSelectUs);
+void cWeaponSelect::SetupEffectAllOff()
+{
+    s16 i;
 
-INCLUDE_ASM(SetupDCButton__13cWeaponSelect);
+    for (i = 0; i < 5; i++)
+        hideEffectID(EFFECT_CURSOR, i);
+}
+
+/* The two techniques that a character has from the start. */
+void cWeaponSelect::Setup_1stTech(u16)
+{
+    s16 i;
+
+    Game.data.player[Game.selectPlayerNo].ryuha[0] = Tech1stData[Game.selectPlayerNo][0];
+    Game.data.player[Game.selectPlayerNo].ryuha[1] = Tech1stData[Game.selectPlayerNo][1];
+    Game.data.player[Game.selectPlayerNo].field_0x015[0] = 1;
+    Game.data.player[Game.selectPlayerNo].field_0x015[1] = 1;
+    for (i = 2; i < 6; i++)
+        Game.data.player[Game.selectPlayerNo].field_0x015[i] = 0;
+}
+
+/* Shows what the two buttons below do at the moment. */
+void cWeaponSelect::SetupDCButton()
+{
+    if (pauseAction & SS_PAUSE_STAY) {
+        work[WORK_BUTTON_1].request = 1;
+        work[WORK_BUTTON_1].action = SS_OFF;
+        work[WORK_BUTTON_1].timer = 0;
+        work[WORK_BUTTON_2].request = 1;
+        work[WORK_BUTTON_2].action = SS_ON;
+        work[WORK_BUTTON_2].timer = 0;
+    } else {
+        switch (routine[0]) {
+        case 0:
+            work[WORK_BUTTON_1].request = 1;
+            work[WORK_BUTTON_1].action = SS_ON;
+            work[WORK_BUTTON_1].timer = 0;
+            work[WORK_BUTTON_2].request = 1;
+            work[WORK_BUTTON_2].action = SS_OFF;
+            work[WORK_BUTTON_2].timer = 0;
+            break;
+        case 1:
+            work[WORK_BUTTON_1].request = 1;
+            work[WORK_BUTTON_1].action = SS_ON;
+            work[WORK_BUTTON_1].timer = 0;
+            work[WORK_BUTTON_2].request = 1;
+            work[WORK_BUTTON_2].action = SS_ON;
+            work[WORK_BUTTON_2].timer = 0;
+            break;
+        }
+    }
+}
