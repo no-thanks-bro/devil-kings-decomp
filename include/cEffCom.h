@@ -143,7 +143,6 @@ struct EFF_ESP_3D_TAG
     EFF_PACKET_ESP packet[2];
     EFF_ESP_3D_TAG *prev; /* 0x300 */
     EFF_ESP_3D_TAG *next; /* 0x304 */
-    u8 field_0x308[8];    /* 0x308: not used by any function */
 };
 
 struct EFF_LINE_TAG
@@ -159,7 +158,6 @@ struct EFF_SRP_TAG
     EFF_PACKET_SRP packet[2];
     EFF_SRP_TAG *prev; /* 0x3140 */
     EFF_SRP_TAG *next; /* 0x3144 */
-    u8 field_0x3148[8]; /* 0x3148: not used by any function */
 };
 
 struct EFF_TND_TAG
@@ -167,7 +165,6 @@ struct EFF_TND_TAG
     EFF_PACKET_TND packet[2];
     EFF_TND_TAG *prev; /* 0x1940 */
     EFF_TND_TAG *next; /* 0x1944 */
-    u8 field_0x1948[8]; /* 0x1948: not used by any function */
 };
 
 /* cEFF_COM::beFlg */

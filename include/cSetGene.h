@@ -10,7 +10,6 @@ struct SET_GENE_DATA
     f32 z; /* 0x04 */
     u8 id;      /* 0x08: Get_SetGeneData_ID() */
     u8 groupId; /* 0x09: which soldiers come (Group_id_tbl) */
-    u8 field_0x0a[0x2]; /* 0x0A: not used by any function */
 };
 
 /* The places in one square of the stage. */

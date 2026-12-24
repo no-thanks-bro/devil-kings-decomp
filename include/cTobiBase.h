@@ -152,7 +152,6 @@ public:
     u8 isHoming;             /* 0x6F1: it follows target, else it goes to targetPos */
     u8 moveKind;             /* 0x6F2: MOVE */
     u8 shotKind;             /* 0x6F3: GUESS: which effect it has */
-    u8 field_0x6f4[0xC];     /* 0x6F4: not used by any function */
     /* size 0x700 */
 };
 

@@ -40,7 +40,6 @@ public:
     u8 shotMotionNo;      /* 0x16F9: style 3: the motion of this shot */
     s16 aimTime;          /* 0x16FA: style 3: frames until it ends by itself */
     s16 wepEffTimer;      /* 0x16FC: counts to 100: the effects of the weapons 2 and 5 */
-    u8 field_0x16fe[0x2]; /* 0x16FE: not used by any function */
     /* size 0x1700 */
 };
 

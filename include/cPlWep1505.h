@@ -32,7 +32,6 @@ public:
     u8 kageNo;           /* 0xB80: which of the three doubles */
     s16 spAng;           /* 0xB82: its place in the circle of the super combo, in degrees */
     f32 spDist;          /* 0xB84: and how wide the circle is */
-    u8 field_0xb88[0x8]; /* 0xB88: not used by any function */
     /* size 0xB90 */
 };
 

@@ -52,7 +52,6 @@ public:
     int eventMotionFlag; /* 0xB94 */
     u8 eventRno1;        /* 0xB98 */
     u8 eventRno2;        /* 0xB99 */
-    u8 field_0xb9a[0x6]; /* 0xB9A: not used by any function */
     /* size 0xBA0 */
 };
 

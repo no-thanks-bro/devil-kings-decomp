@@ -85,7 +85,6 @@ public:
     u8 wep1On;            /* 0x1700: the second weapon is seen */
     u8 wep0Off;           /* 0x1701: it is putting the first weapon away */
     u8 runSeOn;           /* 0x1702: the sound at the start of a run was made */
-    u8 field_0x1703[0xD]; /* 0x1703: not used by any function */
     /* size 0x1710 */
 };
 

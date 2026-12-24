@@ -68,7 +68,6 @@ public:
     s8 hitRyuha3Time;     /* 0x16F7: frames after a blow in which it can vanish */
     s8 armorOnNum;        /* 0x16F8: how many of them are drawn */
     s8 armorNum;          /* 0x16F9: pieces of armor that it still has */
-    u8 field_0x16fa[0x6]; /* 0x16FA: not used by any function */
     /* size 0x1700 */
 };
 

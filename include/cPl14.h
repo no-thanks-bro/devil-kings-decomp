@@ -45,7 +45,6 @@ public:
     s16 effTimer;         /* 0x16F8 */
     u16 effFlag;          /* 0x16FA */
     s16 wepEffTimer;      /* 0x16FC */
-    u8 field_0x16fe[0x2]; /* 0x16FE: not used by any function */
     /* size 0x1700 */
 };
 

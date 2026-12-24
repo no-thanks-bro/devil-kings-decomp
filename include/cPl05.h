@@ -45,7 +45,6 @@ public:
     f32 spLightPower;     /* 0x16FC: the light around him while it lasts */
     u32 shotNum;          /* 0x1700: GUESS: how many shots of the second attack are asked for */
     f32 shotAng;          /* 0x1704: GUESS; nothing reads it */
-    u8 field_0x1708[0x8]; /* 0x1708: not used by any function */
     /* size 0x1710 */
 };
 

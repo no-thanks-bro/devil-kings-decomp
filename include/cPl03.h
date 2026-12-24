@@ -78,7 +78,6 @@ public:
     u8 rowStep;       /* 0x1709: and which blow it is */
     u8 rowL2;         /* 0x170A: one of the second attack */
     s16 eventTime;    /* 0x170C: frames of the scene EVENT_FILE_END */
-    u8 field_0x170e[0x2]; /* 0x170E: not used by any function */
     /* size 0x1710 */
 };
 

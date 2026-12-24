@@ -11,7 +11,6 @@ struct CLOTH_ATARI
     f32 radius;           /* 0x00 */
     f32 pos[3];           /* 0x04: seen from the joint */
     u8 partsNo;           /* 0x10: from CLOTH_ATARI_PARENT on: the joint of the model that this one hangs on */
-    u8 field_0x11[0x3];   /* 0x11: not used by any function */
     /* size 0x14 */
 };
 

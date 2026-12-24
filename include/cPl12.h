@@ -41,7 +41,6 @@ public:
 
     s16 tameTime;         /* 0x16F0: how long the button of style 4 has been held */
     s8 tameLevel;         /* 0x16F2: how strong the shot has become by that, 0 to 2 */
-    u8 field_0x16f3[0xD]; /* 0x16F3: not used by any function */
     /* size 0x1700 */
 };
 

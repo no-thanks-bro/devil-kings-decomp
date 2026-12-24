@@ -25,7 +25,6 @@ public:
     cEfm *prev;           /* 0x350 */
     cEfm *next;           /* 0x354 */
     u16 effNo;            /* 0x358: the effect it is used by, cEFF_SYSTEM::emiTbl */
-    u8 field_0x35a[0x6];  /* 0x35A: not used by any function */
     /* size 0x360 */
 };
 
@@ -82,7 +81,6 @@ public:
     f32 scale;             /* 0x188 */
     cEfm *model;           /* 0x18C */
     int parentPartsNo;     /* 0x190: the joint of obj that parentMat belongs to, -1 = none */
-    u8 field_0x194[0xC];   /* 0x194: not used by any function */
     /* size 0x1A0 */
 };
 

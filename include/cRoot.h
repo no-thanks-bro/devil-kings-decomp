@@ -47,7 +47,6 @@ struct RootPack
 {
     char id[4];          /* 0x00: "pkrt" */
     u8 num;              /* 0x04 */
-    u8 field_0x05[3];    /* 0x05: not used by any function */
     RootHeader *data[1]; /* 0x08: offsets in the file */
 };
 

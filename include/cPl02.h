@@ -50,7 +50,6 @@ public:
     u8 shingenOn;         /* 0x1700: it is cheered on (plEquip_Shingen) */
     s16 shingenTimer;     /* 0x1702: frames until the next voice */
     u8 jumpAttackHit;     /* 0x1704: the light attack in the air has hit, the next one can follow */
-    u8 field_0x1705[0xB]; /* 0x1705: not used by any function */
     /* size 0x1710 */
 };
 

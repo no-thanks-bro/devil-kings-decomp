@@ -49,7 +49,6 @@ public:
     u8 *get_sui_end_flag() { return &sui_end_flag; }
 
     u8 sui_end_flag;      /* 0x16F0: 1 = it still sucks the life out of its enemy */
-    u8 field_0x16f1[0xF]; /* 0x16F1: not used by any function */
     /* size 0x1700 */
 };
 

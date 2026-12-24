@@ -34,7 +34,6 @@ public:
     }
 
     u8 rokuNo;           /* 0xB80: which one of the six swords it is, 0 = the one of every day */
-    u8 field_0xb81[0xF]; /* 0xB81: not used by any function */
     /* size 0xB90 */
 };
 

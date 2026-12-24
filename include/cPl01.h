@@ -106,7 +106,6 @@ public:
     s16 rokuEffTime;      /* 0x16FC: the same for the effect of its body */
     f32 beamLength;       /* 0x1700: to the first wall */
     u8 jumpHit;           /* 0x1704: its blow in the air has hit: it can strike once more */
-    u8 field_0x1705[0xB]; /* 0x1705: not used by any function */
     /* size 0x1710 */
 };
 

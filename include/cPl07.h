@@ -47,7 +47,6 @@ public:
     s16 chargeTime;       /* 0x16F4: how long the button is held */
     s8 chargeEnd;         /* 0x16F6: it was let go */
     s8 chargeLevel;       /* 0x16F7: from 0 to 2 */
-    u8 field_0x16f8[0x8]; /* 0x16F8: not used by any function */
     /* size 0x1700 */
 };
 
