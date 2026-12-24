@@ -133,7 +133,7 @@ public:
 
     f32 range;       /* 0x00: how far it reaches */
     f32 power;       /* 0x04: the damage */
-    s8 no;           /* 0x08: which one of a row of blows */
+    u8 no;           /* 0x08: which one of a row of blows */
     u8 type;         /* 0x09: cPl::CPL_ATK_TYPE */
     s16 gauge;       /* 0x0A: GUESS */
     u32 flag;        /* 0x0C: ATK_FLAG */

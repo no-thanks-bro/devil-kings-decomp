@@ -91,14 +91,15 @@ public:
     enum /* emBaseFlgDm: what R0_damage_base() does with it, for one frame */
     {
         DMFLG_KNEEL = 0x2000,        /* GUESS: it goes down on its knees */
-        DMFLG_4000 = 0x4000,
-        DMFLG_KNEEL_END = 0x8000,    /* GUESS */
-        DMFLG_SIT_END = 0x10000,     /* GUESS */
+        DMFLG_KUSI = 0x4000,         /* it is run through */
+        DMFLG_LIE_UTU = 0x8000,      /* it has come to rest face down */
+        DMFLG_LIE_AO = 0x10000,      /* it has come to rest face up */
         DMFLG_SIT = 0x1000,          /* GUESS: it falls on its seat */
         DMFLG_SIT_2 = 0x20000,       /* GUESS */
         DMFLG_KNEEL_2 = 0x40000,     /* GUESS */
         DMFLG_AIR_UTU = 0x80000,     /* in the air face down */
-        DMFLG_HOLD = 0x100000,       /* GUESS: something holds it, only few blows work */
+        DMFLG_LIE = 0x100000,        /* it lies still after its fall, only few blows work */
+        DMFLG_OKI = 0x200000,        /* it gets up from the ground */
         DMFLG_PIYO = 0x400000,       /* GUESS: it is dizzy */
         DMFLG_HUTTOBI = 0x1000000,   /* it flies away */
         DMFLG_AIR_AO = 0x2000000,    /* in the air face up */
@@ -106,8 +107,11 @@ public:
         DMFLG_DOWN_UTU = 0x10000000, /* it lies face down */
         DMFLG_DOWN_AO = 0x20000000,  /* it lies face up */
         DMFLG_DOWN = 0x30000000,     /* it lies on the ground */
+        DMFLG_COLLAPSE = 0x40000000, /* it sinks down where it stands */
         DMFLG_LOW = 0x80000000,      /* GUESS: on its knees or its seat, until it stands again */
-        DMFLG_NO_STAND = 0x32180000  /* one of these: it does not stand on its feet */
+        DMFLG_NO_STAND = 0x32180000, /* one of these: it does not stand on its feet */
+        DMFLG_BASARA_UP_STOP = 0x325E0000,   /* one of these: basaraUpTime waits */
+        DMFLG_BASARA_UP_KEIZOKU = 0x33480000 /* one of these: basaraUpKeizokuTime goes on */
     };
     enum
     {
@@ -319,7 +323,7 @@ public:
 };
 
 /* How large each EM_TYPE is. */
-extern f32 em_scale_tbl[28];
+extern f32 em_scale_tbl[27];
 /* The ATK_CK_WORK::ATK_KIND of each blow of a row, by EM_ATK_TYPE. */
 extern u8 em_atk_kind_tbl[][cEmBase::EM_ATK_NO_MAX];
 

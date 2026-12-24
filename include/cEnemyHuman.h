@@ -73,7 +73,8 @@ struct EM_EXT
     u8 guardRate;   /* 0x25: how often it guards when the player strikes */
     u8 atkUpRate;   /* 0x26: how often it gathers its strength */
     u8 bukaAtkRate; /* 0x27: how often it sends its men forward */
-    u8 field_0x28[0x8];
+    u8 dmGuardRate; /* 0x28: how often it guards while it still reels from a blow */
+    u8 field_0x29[0x7];
     int exp;        /* 0x30: what the player learns when he beats it */
 };
 
