@@ -2,7 +2,7 @@
 
 **Where we are: 75.5% (24 December 2026, 4:45 pm): 4,774 of 5,540 functions.** Handed over on the user's word; the work stands still until the user says "continue".
 Complete or nearly so: rooms, sound library, memory, files, 2D and text classes, movement, scenery, collision, game and scenario, camera, all enemies and their controller, the battle display,
-the class of the players (`cPl`), saving and loading, 7 of the 21 players. Begun: 7 more players, the menus, the results, effects, things thrown and shot. `process/queue.md` has every open piece.
+the class of the players (`cPl`), saving and loading, 7 of the 21 players. Begun: 6 more players, the menus, the results, effects, things thrown and shot. `process/queue.md` has every open piece.
 
 **Next steps, in this order**
 1. `tools/lane.sh status` (twelve lanes, all clean at the handoff), `tools/lane.sh sync N` for each, `tools/verify.sh`.
