@@ -47,11 +47,26 @@ struct EFF_PACKET_HEAD
     u64 polyTag[2];       /* 0x90 */
 };
 
+/* A fan of triangles around a middle. All corners but the first have the colour of the first. */
+struct EFF_FAN
+{
+    EFF_VERTEX_TEX center;
+    EFF_VERTEX_TEX first; /* 0x30 */
+    struct
+    {
+        VEC uv;
+        int pos[4];
+    } edge[4];            /* 0x60: the last one closes it */
+};
+
 struct EFF_PACKET_ESP
 {
     EFF_PACKET_HEAD head;
-    EFF_VERTEX_TEX vertex[4]; /* 0xA0 */
-    QWORD field_0x160[2];     /* 0x160 */
+    union
+    {
+        EFF_VERTEX_TEX vertex[4];
+        EFF_FAN fan;    /* EFF_DRAW_POLY2D_SCREEN */
+    };                  /* 0xA0 */
 };
 
 /* A band with a texture: a long one, and a short one for what needs less. */
@@ -159,6 +174,7 @@ struct EFF_TND_TAG
 enum
 {
     EFF_BE_USE = 0x1,
+    EFF_BE_MOVE = 0x2,
     EFF_BE_DRAW = 0x4,
     EFF_BE_ANM = 0x8, /* the colour and the pictures move */
     EFF_BE_END = 0x10, /* it ends in the next frame */
@@ -182,9 +198,16 @@ enum
 /* cEFF_COM::drawType */
 enum
 {
+    EFF_DRAW_SPRITE = 0,           /* flat on the screen, not turned */
+    EFF_DRAW_POLY2D = 1,           /* flat on the screen */
+    EFF_DRAW_POLY3D = 2,           /* has a direction of its own */
+    EFF_DRAW_LINE = 3,             /* long, from pos to size, always turned to the camera */
     EFF_DRAW_BAND = 4,
     EFF_DRAW_LINE_BAND = 5,         /* a band along one line, always turned to the camera */
     EFF_DRAW_6 = 6,
+    EFF_DRAW_POLY3D_DIV = 12,      /* GUESS: in many parts; draws nothing */
+    EFF_DRAW_POLY2D_SCREEN = 17,   /* the same as 1 and 2 with the picture itself as the texture */
+    EFF_DRAW_POLY3D_SCREEN = 18,
     EFF_DRAW_BAND_SCREEN = 20,      /* the same with the picture itself as the texture */
     EFF_DRAW_LINE_BAND_SCREEN = 21
 };
@@ -205,7 +228,7 @@ public:
     void eff_param_set(EMI_DATA *);
     void eff_rotMatrix(MTX &, MTX &, VEC &);
     MTX *getMyMat();
-    int getMyMatUniq();
+    MTX *getMyMatUniq();
     MTX *getMyMatOld();
     int getMyMatOldPos();
     cEFF_COM() {}
@@ -267,12 +290,12 @@ public:
     u8 field_0x143;        /* 0x143 */
     u8 fadeInTime;         /* 0x144 */
     u8 fallWait;           /* 0x145: frames until it begins to fall */
-    s16 field_0x146;       /* 0x146 ? */
+    s16 count;             /* 0x146: frames, or the number of its block (cEFF_ESP::esp_move04) */
     EMI_DATA *data;        /* 0x148 */
     u8 moveType;           /* 0x14C */
     s8 dieTime;            /* 0x14D: the effect ends after so many frames, -1 = not asked for */
     u8 drawType;           /* 0x14E: EFF_DRAW_BAND ... */
-    u8 field_0x14f;        /* 0x14F */
+    u8 turnAxis;           /* 0x14F: 1 = x, 2 = y, 3 = z, 4 = all; of a flat one: which sides of the picture are changed over, 0 to 3 */
     cObj *obj;             /* 0x150 */
     MTX *parentMat;        /* 0x154: the effect goes with it */
     u8 tagReady;           /* 0x158: one bit for each picture: its packet is prepared */

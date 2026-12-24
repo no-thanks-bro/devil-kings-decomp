@@ -120,7 +120,7 @@ public:
     u8 linkMask;           /* 0xA0A: linkNo begins anew after it */
     u8 field_0xa0b[0x1];   /* 0xA0B */
     MTX *farMat;           /* 0xA0C: farStartPos goes with it, or NULL */
-    f32 shakeSize;         /* 0xA10 */
+    f32 shakeSize;         /* 0xA10: how far it trembles; EFF_DRAW_LINE_BAND: half its width */
     u8 linkMax;            /* 0xA14: how many links its packet has room for */
     u8 tagKind;            /* 0xA15: TAG_KIND */
     u8 field_0xa16[0x2];   /* 0xA16 */

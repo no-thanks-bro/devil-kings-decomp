@@ -93,7 +93,8 @@ enum {
 enum {
     SCE_GS_PRIM_LINESTRIP = 2,
     SCE_GS_PRIM_TRISTRIP = 4,
-    SCE_GS_PRIM_TRIFAN = 5
+    SCE_GS_PRIM_TRIFAN = 5,
+    SCE_GS_PRIM_SPRITE = 6
 };
 
 /* Values of the registers. */

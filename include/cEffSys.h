@@ -32,19 +32,19 @@ struct EMI_DATA
     u8 g;               /* 0x061 */
     u8 b;               /* 0x062 */
     u8 a;               /* 0x063 */
-    f32 field_0x64;     /* 0x064 */
-    f32 field_0x68;     /* 0x068 */
+    f32 sizeSpd;        /* 0x064: it grows by so much in each frame */
+    f32 sizeSpdMul;     /* 0x068: the speeds of growing are multiplied by it in each frame */
     u16 life;           /* 0x06C: in frames */
     u8 field_0x6e[0x2]; /* 0x06E */
-    f32 shake;          /* 0x070: of a band: how far its links tremble */
+    f32 shake;          /* 0x070: of a band: how far its links tremble, or half its width; else the scale */
     f32 shakeRand;      /* 0x074 */
-    f32 field_0x78;     /* 0x078 */
-    f32 field_0x7c;     /* 0x07C */
-    f32 rotSpd;         /* 0x080: of a band that turns around its centre */
+    f32 width;          /* 0x078 */
+    f32 height;         /* 0x07C */
+    f32 rotSpd;         /* 0x080 */
     f32 sizeRand;       /* 0x084 */
     f32 gravity;        /* 0x088: added to the speed of the fall in each frame */
     int flag;           /* 0x08C: EFF_ON_SCREEN */
-    u8 field_0x90;      /* 0x090 */
+    u8 growWait;        /* 0x090: frames until it begins to grow */
     u8 followTime;      /* 0x091: so many frames with its parent, 255 = always */
     u8 fadeInTime;      /* 0x092 */
     s8 depthOfs;        /* 0x093 */
@@ -58,7 +58,7 @@ struct EMI_DATA
     u8 alphaNo;         /* 0x0A5: alpha_tbl */
     u8 linkNum;         /* 0x0A6: of a band: the length in links, times 8; the low bits are the palette */
     u8 sizeRandAxis;    /* 0x0A7: 1 = x, 2 = y, 3 = z, 4 = all */
-    s8 field_0xa8;      /* 0x0A8 */
+    s8 screenShift;     /* 0x0A8: EFF_DRAW_POLY2D_SCREEN: so many hundredths the picture behind it is pulled together */
     u8 patTime;         /* 0x0A9: frames for each picture */
     u16 field_0xaa;     /* 0x0AA ? */
     u8 field_0xac;      /* 0x0AC ? */
@@ -66,8 +66,8 @@ struct EMI_DATA
     u8 field_0xae;      /* 0x0AE */
     u8 field_0xaf;      /* 0x0AF ? */
     f32 alphaMulIn;     /* 0x0B0: colorMul for the alpha while the effect fades in */
-    f32 field_0xb4;     /* 0x0B4 */
-    f32 field_0xb8;     /* 0x0B8 */
+    f32 widthSpd;       /* 0x0B4 */
+    f32 heightSpd;      /* 0x0B8 */
     f32 farX;           /* 0x0BC: the far end of a band */
     f32 farY;           /* 0x0C0 */
     f32 farZ;           /* 0x0C4 */
@@ -123,8 +123,8 @@ struct ANM_HEAD
     u8 patNum;       /* 0x03 */
     u8 texNo;        /* 0x04: counted from the first texture of the effects */
     u8 field_0x05[3];
-    f32 width;       /* 0x08: GUESS */
-    f32 height;      /* 0x0C: GUESS */
+    f32 centerX;     /* 0x08: the place that lies at pos: 1 = the middle, 0 = the left edge */
+    f32 centerY;     /* 0x0C */
 };
 
 enum

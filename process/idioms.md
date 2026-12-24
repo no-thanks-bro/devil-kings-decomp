@@ -538,6 +538,9 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] `daddu s4,s0,zero` for the 0 of a loop's counter, ours `daddu s4,zero,zero` -> both counters of the function are set to 0 at the top, `u32 i = 0; u32 j = 0;`, and again in their loops (attack__10cPlWep0000).
 - [flow] `beql v0,zero` and then `bnel v0,4` to the same place, ours only the second -> `if ((x = f()) && x == 4)`: the assignment inside keeps the two tests apart (r1_lAttackJump__5cPl00).
 - [referent] a float one unit below the usual one (0x3F999999 for 1.2) -> a product or quotient of constants that the compiler works out: `120.0f * 0.01f` (Initialize__5cPl00).
+- [flow] `xori v0,v0,1; andi; beqz` for bit 0 of a flag, or the other way round a plain `bnez` -> `!(flag & 1)` gives the `xori`, `(flag & 1) == 0` the plain branch (cEFF_ESP::sprite_draw).
+- [regs] `mul.s f4,f0,f4` with the constant's register as the result -> the variable starts as the constant: `f32 x = SCREEN_X; x *= a * b;` (cEFF_ESP::sprite_draw).
+- [referent] `lui s6,%hi(X)` kept over calls and `addiu v0,s6,%lo(X)` at each use, ours `lui; lwc1 %lo` -> one of the uses reads the member into a local first, `f32 farClip = effect_sys.farClip;` (cEFF_ESP::polyline_draw).
 - [code] `lui s0, %hi(glob)` in front of the branch and `addiu` in both arms, ours a `lui` in each arm -> the address was taken in front of the `if`, in a pointer that the calls do not go through: `cCamera *cam = &CamWork;` and `CamWork.f()` (cPl::plCameraReq).
 - [flow] `if (a || b) return 0;` whose first test jumps over the second `return 0` to the common end -> two statements, `if (a) return 0; if (b) return 0;` (cPl::ck_DarkWepHpDown).
 - [data order] tables of one function stand behind the name of the class in `.rodata`, not between its literals -> `static const` of the file, not of the function (cPl::commonInitialize).

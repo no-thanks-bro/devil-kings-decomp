@@ -294,7 +294,7 @@ void cEFF_SRP::srpDisp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
             if (this->obj == obj || obj == NULL) {
                 if (parentMat == mat || mat == NULL) {
                     if (!on) {
-                        beFlg &= ~0x2;
+                        beFlg &= ~EFF_BE_MOVE;
                         beFlg &= ~EFF_BE_DRAW;
                     } else {
                         beFlg |= EFF_BE_DISP;

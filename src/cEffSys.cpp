@@ -494,8 +494,8 @@ void cEFF_SYSTEM::anm_set(u8 *file, u32)
     static ANM_PAT dummyPat;
     dummyHead.flag = 1;
     dummyHead.patNum = 1;
-    dummyHead.width = 1.0f;
-    dummyHead.height = 1.0f;
+    dummyHead.centerX = 1.0f;
+    dummyHead.centerY = 1.0f;
     dummyPat.uv[0] = 0.05f;
     dummyPat.uv[1] = 0.05f;
     dummyPat.uv[2] = 0.95f;

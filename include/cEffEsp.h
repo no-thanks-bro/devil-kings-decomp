@@ -5,12 +5,26 @@
 #include "cEffEmi.h"
 #include "vec.h"
 
+struct ANM_TBL;
 struct EMI_DATA;
 class cObj;
 
 class cEFF_ESP : public cEFF_ANM
 {
 public:
+    /* moveType */
+    enum
+    {
+        MOVE_COMMON = 0,
+        MOVE_SHADOW = 1,      /* lies under obj */
+        MOVE_TURN = 2,        /* turns around its emitter */
+        MOVE_GATHER = 3,      /* goes to its emitter */
+        MOVE_BLOCK = 4,       /* is there while the player is in the same block */
+        MOVE_BOUND = 5,       /* jumps up from the ground */
+        MOVE_HOMING = 6,      /* flies to obj */
+        MOVE_SHADOW_HIT = 7   /* GUESS: lies under the place obj was hit from */
+    };
+
     cEFF_ESP *espSet(EMI_DATA *, f32 *, f32 *, MTX *, cObj *, u16, u16, u8);
     void espDel(u32, u32, MTX *, cObj *, s8);
     void espDisp(u8, u32, u32, MTX *, cObj *);
@@ -42,26 +56,26 @@ public:
     void setTagPtr(EFF_ESP_3D_TAG *a) { tagPtr = a; }
     EFF_ESP_3D_TAG *getTagPtr() { return tagPtr; }
 
-    void *field_0x160;     /* 0x160 */
-    u8 field_0x164;        /* 0x164 */
-    u8 field_0x165;        /* 0x165 */
-    u8 field_0x166;        /* 0x166 */
+    ANM_TBL *anm;          /* 0x160 */
+    u8 patNo;              /* 0x164: which picture of anm */
+    u8 patTimer;           /* 0x165: until the next one */
+    u8 patTime;            /* 0x166 */
     u8 field_0x167[0x9];   /* 0x167 */
-    VEC field_0x170;       /* 0x170 ? */
-    MTX field_0x180;       /* 0x180 */
+    VEC basePos;           /* 0x170: where its emitter is */
+    MTX lastMat;           /* 0x180: the directions of parentMat when followTime was over */
     cEFF_ESP *prev; /* 0x1C0 */
     cEFF_ESP *next; /* 0x1C4 */
-    int field_0x1c8;       /* 0x1C8 */
-    f32 field_0x1cc;       /* 0x1CC */
-    f32 field_0x1d0;       /* 0x1D0 */
-    f32 field_0x1d4;       /* 0x1D4 */
-    f32 field_0x1d8;       /* 0x1D8 */
-    f32 field_0x1dc;       /* 0x1DC */
-    f32 field_0x1e0;       /* 0x1E0 */
-    u8 field_0x1e4;        /* 0x1E4 */
-    u8 field_0x1e5;        /* 0x1E5 */
-    u16 field_0x1e6;       /* 0x1E6 ? */
-    f32 field_0x1e8;       /* 0x1E8 */
+    int flag;              /* 0x1C8: EFF_ON_SCREEN, EFF_FADED_IN */
+    f32 sizeSpd;           /* 0x1CC: width and height grow by it in each frame */
+    f32 widthSpd;          /* 0x1D0: the width alone */
+    f32 heightSpd;         /* 0x1D4: the height alone */
+    f32 rotSpd;            /* 0x1D8: it turns by so much in each frame, around turnAxis */
+    f32 width;             /* 0x1DC */
+    f32 height;            /* 0x1E0 */
+    u8 growWait;           /* 0x1E4: frames until it begins to grow */
+    u8 followTime;         /* 0x1E5: so many frames it goes with parentMat, FOLLOW_ALWAYS */
+    u16 boundNum;          /* 0x1E6: how often it has touched the ground */
+    f32 scale;             /* 0x1E8 */
     EFF_ESP_3D_TAG *tagPtr; /* 0x1EC */
     /* size 0x1F0 or more */
 };

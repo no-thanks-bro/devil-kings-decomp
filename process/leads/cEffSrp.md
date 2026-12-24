@@ -1,7 +1,7 @@
 # cEffSrp
 
-- All but the drawing of three kinds: `srp_3d_draw_tnd` (parked, 3 registers), `srp_polyline_draw`, `srp_polyline_draw_tnd` (3,440 and 3,460 bytes, not begun).
-- `srp_3d_draw` is the model for them: the places in the scratchpad (`pos`, `w`, `clip`), then four corners for each link, each written out. The band of the polylines
+- Left: `srp_3d_draw_tnd`, `srp_polyline_draw`, `srp_polyline_draw_tnd` (9,944 bytes together), all parked at 99%: a pair of scratch registers ($v1, $a0) changed in or behind the block of `otPri`, probably one cause for all three. Then the data of the file.
+- `srp_3d_draw` was the model for them: the places in the scratchpad (`pos`, `w`, `clip`), then four corners for each link, each written out. The band of the polylines
   runs along `trace.line`; the texture and the corners are the same.
 - What decided it: the pointers `pos`, `w`, `clip` and `worldScreen` are locals of the whole function, assigned in this order behind the declarations (`worldScreen` last);
   the counters `i` and `link` are declared in front of them. The bit of a corner: `x = clip[n] ? x | EFF_NO_DRAW : x`.
