@@ -4,9 +4,32 @@
 #include "types.h"
 #include "cPl.h"
 
+/* The bit of a sequence that shows or hides the swords and their sheaths */
+enum
+{
+    SEQ_WEP_CHANGE = 0x80000000
+};
+
+/* The one with six swords: usually it fights with one of them, for a while with all six ("roku"). */
 class cPl01 : public cPl
 {
 public:
+    enum /* ckPlFlagBits */
+    {
+        CK_PLFLG_BEAM = 0x2,         /* it gathers strength for its beam, or shoots it */
+        CK_PLFLG_ROKU = 0x4,         /* it has all six swords in its hands */
+        CK_PLFLG_WEP_EFF = 0x8,      /* the effect of the weapon is there */
+        CK_PLFLG_WEP1_EFF = 0x10,    /* the same for each of the six swords of the weapon 1, six bits */
+        CK_PLFLG_WEP_EFF_EVT = 0x1000 /* the effect of the weapon in a scene */
+    };
+    enum
+    {
+        /* plWep: the swords of the right hand are the even ones */
+        ROKU_WEP_NUM = 6,
+        WEP_SAYA = 6, /* GUESS: the sheaths, four */
+        SAYA_NUM = 4
+    };
+
     cPl01();
     virtual ~cPl01();
     virtual void CreateWeapon();
@@ -24,13 +47,13 @@ public:
     virtual void r1_l2Attack();
     virtual void r1_l2AttackBack();
     virtual void r1_lAttackJump();
-    virtual void r1_hAttackJump(); /* return type ? */
-    virtual void r1_Attack_ryuha0(); /* return type ? */
-    virtual void r1_Attack_ryuha1(); /* return type ? */
-    virtual void r1_Attack_ryuha2(); /* return type ? */
-    virtual void r1_Attack_ryuha3(); /* return type ? */
-    virtual void r1_Attack_ryuha4(); /* return type ? */
-    virtual void r1_Attack_ryuha9(); /* return type ? */
+    virtual void r1_hAttackJump();
+    virtual void r1_Attack_ryuha0();
+    virtual void r1_Attack_ryuha1();
+    virtual void r1_Attack_ryuha2();
+    virtual void r1_Attack_ryuha3();
+    virtual void r1_Attack_ryuha4();
+    virtual void r1_Attack_ryuha9();
     virtual void r1_spCombo();
     void spEnd();
     virtual void setDefaultWepAttack(u8);
@@ -42,26 +65,48 @@ public:
     virtual int cPl01_Keyck_ryuha1_3();
     virtual int cPl01_Keyck_ryuha3_0();
     virtual int cPl01_Keyck_ryuha4_0();
-    inline virtual void jumpRateSet(); /* inline, not written yet */
-    inline virtual int plJumpMotCk(); /* inline, not written yet */
-    inline virtual int get_jumpLand_motNo(); /* inline, not written yet */
-    inline virtual int get_jumpD_motNo(); /* inline, not written yet */
-    inline virtual int get_jumpU_motNo(); /* inline, not written yet */
-    inline virtual int get_jumpU0_motNo(); /* inline, not written yet */
-    inline virtual int get_run_motNo(); /* inline, not written yet */
-    inline virtual int get_wait_motNo(); /* inline, not written yet */
+    virtual void jumpRateSet()
+    {
+        if (ck_PlFlag(CK_PLFLG_ROKU) == 1) {
+            speedY = 3.0f;
+            gravity = 0.14f;
+        } else {
+            speedY = jumpSpeed;
+            gravity = gravityDef;
+        }
+    }
+    virtual int plJumpMotCk()
+    {
+        int motNo = motion.motion[MOTION_HALF_0].motionNo;
+        if (ck_PlFlag(CK_PLFLG_ROKU) == 1) {
+            if (motNo != 154 && motNo != 155)
+                return 1;
+            return 0;
+        } else {
+            if (motNo != 2 && motNo != 3)
+                return 1;
+            return 0;
+        }
 
-    u16 field_0x16f0;     /* 0x16F0 */
-    s16 field_0x16f2;     /* 0x16F2 ? */
-    s8 field_0x16f4;      /* 0x16F4 */
-    s8 field_0x16f5;      /* 0x16F5 ? */
-    s16 field_0x16f6;     /* 0x16F6 ? */
-    u16 field_0x16f8;     /* 0x16F8 ? */
-    u16 field_0x16fa;     /* 0x16FA */
-    u16 field_0x16fc;     /* 0x16FC */
+    }
+    virtual int get_jumpLand_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? 156 : 4; }
+    virtual int get_jumpD_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? 155 : 3; }
+    virtual int get_jumpU_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? 154 : 2; }
+    virtual int get_jumpU0_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? 153 : 5; }
+    virtual int get_run_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? 152 : 1; }
+    virtual int get_wait_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? 151 : 0; }
+
+    s16 rokuTime;         /* 0x16F0: frames until it puts five of the six swords away again */
+    s16 tameTime;         /* 0x16F2: for how many frames the button of the style 4 was held */
+    s8 keyOff;            /* 0x16F4: the button of the style is let go */
+    s8 tameLevel;         /* 0x16F5: how strong the beam gets, 0 to 2 */
+    s16 rendaNum;         /* 0x16F6: how often the button was pressed in this blow */
+    s16 rendaCount;       /* 0x16F8: the blows with six swords that came one after the other */
+    s16 rokuWaitEffTime;  /* 0x16FA: frames until the next effects of the hands and feet while it stands */
+    s16 rokuEffTime;      /* 0x16FC: the same for the effect of its body */
     u8 field_0x16fe[0x2]; /* 0x16FE */
-    f32 field_0x1700;     /* 0x1700 ? */
-    u8 field_0x1704;      /* 0x1704 ? */
+    f32 beamLength;       /* 0x1700: to the first wall */
+    u8 jumpHit;           /* 0x1704: its blow in the air has hit: it can strike once more */
     u8 field_0x1705[0xB]; /* 0x1705 */
     /* size 0x1710 */
 };

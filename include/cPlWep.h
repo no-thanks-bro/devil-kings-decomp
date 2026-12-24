@@ -71,7 +71,7 @@ public:
     u8 field_0x64f[0x1];                     /* 0x64F */
     s16 ownMotion;                           /* 0x650: it moves by itself (a chain, a cloth), not with the player */
     s16 ownMotionTime;                       /* 0x652: for how many frames */
-    s16 field_0x654;                         /* 0x654 */
+    s16 eventEffOn;                          /* 0x654: the weapon has its effect in a scene (cPlWep0100) */
     s16 seReq;                               /* 0x656: GUESS: the player makes its sound */
     int noAttack;                            /* 0x658 */
     cPl *parentPl;                           /* 0x65C */

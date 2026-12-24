@@ -232,7 +232,7 @@ void cPl::Dm_ck()
         return;
     if (paramSkillFlg & 0x20)
         return;
-    if ((plFlag & 0x4000000) && dm.atk.type != 13)
+    if ((plFlag & PLFLG_NO_DAMAGE) && dm.atk.type != 13)
         return;
     if (emflg & EMFLG_DIE_EVENT) {
         dieTime++;

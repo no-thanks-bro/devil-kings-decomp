@@ -101,6 +101,7 @@ enum PL_FLAG
     PLFLG_ATK_START = 0x800000, /* GUESS: the next attack is the first one of a combo */
     PLFLG_DEVIL = 0x1000000, /* GUESS: twice the damage, three times the combo */
     PLFLG_EVENT = 0x2000000, /* an event has it (plEventFlagOn) */
+    PLFLG_NO_DAMAGE = 0x4000000, /* only a super combo hurts it */
     PLFLG_FPS = 0x8000000    /* the camera looks through its eyes (cPl04) */
 };
 
@@ -474,6 +475,7 @@ public:
         CPL_ATK_TYPE_15,
         CPL_ATK_TYPE_16,
         CPL_ATK_TYPE_17,
+        CPL_ATK_TYPE_18,
         CPL_ATK_TYPE_NONE = 19,
         CPL_ATK_TYPE_MAX
     };

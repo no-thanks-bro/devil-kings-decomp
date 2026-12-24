@@ -44,6 +44,7 @@ Pattern, complete with data: `src/modules/cPl00.cpp`, `cPlWep0000.cpp`, `cEPl00.
 cPlWep1600 is the weapon of 16 to 20: one file for ten modules.
 
 **Done: 00, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change).
+01 but for two functions (`process/leads/cPl01.md`).
 **Player 08**: cPlWep0800, cPlWep0806, cEPl08 and the data of cPl08 match. Open in `src/modules/cPl08.cpp`: nine functions, all written, 91% to 99.7%, in `process/parked/cPl08/`
 (each head says what is stuck and what to try). Order: `r1_Attack_ryuha1`, `r1_hAttackJump` (order of a few stores), `r1_lAttackBack` then `r1_lAttack` (one place, the same in both),
 `r1_l2Attack` then `r1_Attack_ryuha2` (copy of the matrix), `r1_lAttackJump`, `r1_Attack_ryuha5`, `plCk`. `bareHand` (0x16F3): it fights without the hammer for a while.

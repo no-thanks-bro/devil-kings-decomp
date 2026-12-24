@@ -1,0 +1,90 @@
+#include "cObj.h"
+#include "cPlWep0105.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEmCtrl.h"
+#include "cPl01.h"
+
+cPlWep0105::cPlWep0105()
+{
+}
+
+cPlWep0105::~cPlWep0105()
+{
+}
+
+void cPlWep0105::Initialize()
+{
+    /* The parts of the player that the sheaths hang on */
+    int partsNo[2] = {25, 26};
+
+    commonInitialize();
+    cParts::scale[0] = 1.0f;
+    cParts::scale[1] = 1.0f;
+    cParts::scale[2] = 1.0f;
+    attachParent(parentPl, partsNo[wepNo]);
+    attackNum = 0;
+    zanzouEffCallPartsNum = 1;
+    wepAtkSeNo[0][0] = 33;
+    wepAtkSeNo[0][1] = 33;
+    wepAtkSeNo[0][2] = 33;
+    wepAtkSeNo[0][3] = 34;
+    wepAtkSeNo[0][4] = 34;
+    wepAtkSeNo[0][5] = 34;
+    wepAtkSeNo[0][6] = 34;
+    wepAtkSeNo[0][7] = 34;
+}
+
+void cPlWep0105::Release()
+{
+    commonRelease();
+}
+
+void cPlWep0105::r0_init()
+{
+    rno0 = 1;
+}
+
+void cPlWep0105::r0_move()
+{
+    if (wepFlag & WEP_FLAG_RESET_MOVE)
+        rno1 = 0;
+    switch (rno1) {
+    case 0:
+        motion.setMotion(motionPtr, parentPl->motion.motion[MOTION_HALF_0].motionNo, NULL, 0, sequencePtr,
+                         parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f, parentPl->motion.motion[MOTION_HALF_0].flag);
+        rno1 = 1;
+    case 1:
+        if (seqCallfreeChk(parentPl->motion.motion[MOTION_HALF_0].seqFlag, SEQ_WEP_CHANGE)) {
+            if (!hide)
+                Hide();
+            else
+                Show();
+        } else {
+            if (!hide)
+                Show();
+            else
+                Hide();
+        }
+        motion.moveMotion();
+        break;
+    }
+}
+
+void cPlWep0105::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
+{
+    switch (attackPosScaleType) {
+    case cPl::ATTACK_POS_SCALE_TYPE_JUMP_L:
+        switch (no) {
+        case 0:
+            pos[2] = 17.0f;
+            work.range = 4.0f;
+            break;
+        case 1:
+            pos[2] = 27.0f;
+            work.range = 2.0f;
+            break;
+        }
+        break;
+    }
+}

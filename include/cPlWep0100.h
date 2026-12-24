@@ -10,6 +10,11 @@ class ATK_CK_WORK;
 class cPlWep0100 : public cPlWep
 {
 public:
+    enum
+    {
+        ROKU_WEP_NUM = 6
+    };
+
     cPlWep0100();
     virtual ~cPlWep0100();
     virtual void Initialize();
@@ -28,7 +33,7 @@ public:
         rno2 = 0;
     }
 
-    u8 field_0xb80;      /* 0xB80 */
+    u8 rokuNo;           /* 0xB80: which one of the six swords it is, 0 = the one of every day */
     u8 field_0xb81[0xF]; /* 0xB81 */
     /* size 0xB90 */
 };
