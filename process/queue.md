@@ -10,19 +10,11 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 
 | part | state | after | what |
 | --- | --- | --- | --- |
-| F1 | lane 1 | - | the source files of main and of the modules |
 | F4 | lane 4 | - | landing in the background; self-test; nearest names |
 | F5 | lane 3 | - | C++ in the build, inline functions behind the libraries; pilot of one unit |
 | F6 | lane 2 | - | all headers from the names; the shared base classes and constants |
 | F7 | open | F5, F6 | pilots: a class with virtual functions, one `cPl` module with its `cEPl` sister |
-
-### Part F1: the source files
-Now `config/units.csv` has two placeholders (`main_game`, `main_inline`). Write the real table: 65 file names are known (paths in strings, names of
-static constructors), about 130 to 150 files in alphabetical order; 112 to 116 blocks in `.rodata` begin with the string of `AtariCtrl.h`.
-Which inline functions behind the libraries belong to which file: they are grouped in the same order. The same for the modules
-(`config/module_units.csv`, `module_sections.csv`; one file per module now, more in `ID` and the rooms). `.data`, `.rodata`, `.bss` of each unit in
-`config/sections.csv` (49 of 401 functions have literals out of order: find out why). `units.py` and `modunits.py` print no contradiction.
-Done: verify passes with the real units; notes: list of units with size, classes with their owner, the biggest sister groups.
+| F8 | lane 1 | - | the sound library in C: the first files of main |
 
 ### Part F4: tools
 (1) `tools/land.sh`: the check runs on a snapshot, so that the agent can go on editing its lane while the landing runs (last time 18 lane-hours
@@ -49,6 +41,12 @@ flags and kinds as `enum`. Start with the shared types by hand (they need no fil
 
 ### Part F7: pilots
 (a) A unit with a class, virtual functions, a static object and floats. (b) `cPl00` and `cEPl00` from one source. Write the pattern into the guide.
+
+### Part F8: the sound library in C
+`cse_`, `CseDmc`, `eflSifRpc`, `eflSpuMap`, `mlMemMap`, `mlPhd`, `mlRpcQueue`, `mlSys`, `mlSe`, `mlTsb`, `PhdMerge` (about 13 KB), then `Cse` (C++). Our
+*Resident Evil 4* (`../archive/resident-evil-4`, read only) has a near version of this library: take its source as the draft, the
+game's code decides. The borders between these files are partly guesses (`process/notes/units.md`): correct them in `config/units.csv` where the code shows better.
+Done: the files are complete in the build, with their data; what was missing for a C file in main is told to lane 3 or mended.
 
 ## Gate before the mass work
 

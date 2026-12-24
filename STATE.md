@@ -1,7 +1,7 @@
 # State
 
-**Where we are: phase 0 (the foundation) of `process/queue.md` runs; nothing decompiled yet (0%). F2 and F3 are
-done; F1, F6, F5 and F4 are at work in lanes 1 to 4** (24 December 2026). Next: F7, then the gate.
+**Where we are: phase 0 (the foundation) of `process/queue.md` runs; nothing decompiled yet (0%). F1, F2 and F3
+are done; F8, F6, F5 and F4 are at work in lanes 1 to 4** (24 December 2026). Next: F7, then the gate.
 
 ## What is known (measured during the set-up, 24 December 2026)
 
@@ -9,6 +9,7 @@ done; F1, F6, F5 and F4 are at work in lanes 1 to 4** (24 December 2026). Next: 
   Sony and CRI and the compiler's runtime stay assembly and do not count. About 37% of the size of our *Resident Evil 4*.
 - Main program `SLUS_212.97` (2,956,308 bytes) and 80 modules from `LINKDATA/LINKDATA.AFS`; hashes in `config/checksums.sha1`.
 - 98.2% (main) and 99.6% (modules) of the game functions have their real name, class and parameter types.
+- Source files: main 167, modules 137 (`process/notes/units.md`: sizes, owners of the classes, sisters, how sure the borders are).
 - 516 groups of near-copies hold 2,322 functions. `cPlNN` and `cEPlNN` are one source for two modules.
 - Compiler: SN GCC 2.95.3 build 1.36; C++ `-O2 -G0 -fno-exceptions` with the changed copy (both rules needed: 67 of 67 sample functions,
   56 without), C `-O2 -G0` unchanged. Settled, `docs/compiler.md`.
