@@ -58,6 +58,14 @@ The sound library (CSE) and the memory card library (C) are Capcom's and count.
 
 - One source file per original source file: `src/<unit>.cpp`, unit = name in `config/units.csv` (a module's file: `src/modules/`).
   Function order in the file = address order.
+- Start a unit with `newunit.py UNIT`, then replace one `INCLUDE_ASM(name);` after the other by its function. As long as one is left,
+  the file's `.data`, `.rodata` and `.bss` come from the game's file.
+- C files (`.c`, only the sound library so far) use the unchanged compiler: no `inline` but `__inline__`, declarations at the start of a block, comments `/* */`.
+  A C function has its plain name in the game; one of a C file called from C++ needs `extern "C"` in the header.
+- Data comes from the source as soon as no `INCLUDE_ASM` is left. `static` variables: `.bss` in the order of their definition; `= 0` or `= { 0 }` puts
+  one into `.data`. A gap before the next file's `.bss` can come from an `aligned(64)` in this one: the section is filled up to its alignment.
+- Japanese strings are written in UTF-8, the build turns them into Shift-JIS. An assertion: `SOURCE_FILE` = the game's path, and its line number as a number.
+- A unit's real name differs from the one in `config/units.csv`: change it in `units.csv`, `sections.csv` and `functions.csv`.
 - **Put a unit into the build**: `newunit.py UNIT` (a module's file: `newunit.py modules/UNIT`), then replace one `INCLUDE_ASM(name);`
   after the other by its function, `tools/verify.sh`, land. Nothing else is needed, in main and in the modules. As long as one line is
   left, the file's `.data`, `.rodata` and `.bss` come from the game's file. `INCLUDE_DATA` keeps a file open when only data or inline functions are missing.

@@ -11,7 +11,15 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
-(none yet)
+- [flow] range check of an index: ours `bnez` with the good case last, the game `beqz` with the good case first and the error last ->
+  `if (no >= MAX) { return -1; } ...; return 0;` in the source: the error test first (flSpuMapGetBankSize, mlMemMapSetPhdAddr)
+- [referent] one or two constants in other callee-saved registers, another one loaded anew in the loop -> a block stands twice in the source,
+  `if (a) { X } else if (b) { X } else { Y }`; the compiler joins the copies late, their uses count for the registers (mlRpcQueueSend)
+- [regs] `p->next` tested and then assigned, value in the wrong register -> no local, write `p->next` three times; `break` out of the
+  `while (1)` with one `return` behind it gives `bnez`, a `return` inside gives `bnel` (mlTsbRequest)
+- [regs] `x[i] += v` on a struct cast to `int*` has its address in one register less -> the object is an array, or has a pointer to the element (cseTsbRequest)
+- [calls] a memset of a small struct is there as a call, ours clears it with `por`/`sq` -> a small inline function with a pointer: `memset(p, 0, sizeof(*p))` (PlaySe)
+- [regs] two stores to a local struct in swapped order -> swap the two statements; the scheduler turns two equal ones round (flSifRpcInit)
 
 ## referent
 
