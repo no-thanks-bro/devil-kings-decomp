@@ -179,7 +179,8 @@ struct SYSTEM_WORK
     u32 oddField;            /* 0x0B4: which half of the picture the screen shows */
     u8 field_0x0B8[0x58C];
     u16 scratchNo;           /* 0x644: the half of the scratchpad that DrawOt fills next */
-    u8 field_0x646[0x50E];
+    u8 field_0x646[0x506];
+    u32 mojiOt[2];           /* 0xB4C: the chains of the text for the developers, 1 is in front */
     u32 sysFlag[2];          /* 0xB54: SYS_FLAG */
     u32 debugFlag[3];        /* 0xB5C: DEBUG_FLAG */
     u32 stopFlag[6];         /* 0xB68: STOP_FLAG */

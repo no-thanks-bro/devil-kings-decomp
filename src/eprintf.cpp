@@ -1,0 +1,260 @@
+#include "eprintf.h"
+#include "cMemory.h"
+#include "cVram.h"
+#include "global.h"
+#include "hdd.h"
+#include "libgraph.h"
+#include "libgs.h"
+#include "stdarg.h"
+#include "stdio.h"
+
+enum
+{
+    MOJI_NUM = 0x700,
+    MOJI_WIDTH = 8,
+    MOJI_HEIGHT = 8,
+    MOJI_BEHIND = 8, /* bit of the colour */
+    PRIM_SPRT = 0x64002B16,
+    PRIM_SPRT_ALPHA = 0x64002B56,
+    SCREEN_WIDTH = 512,
+    SCREEN_HEIGHT = 464,
+    FILE_MOJI = 0x9CC
+};
+
+/* The letters of a picture, and where the next one goes. */
+struct MOJI_WORK
+{
+    PACKET_REG tex0[3];
+    PACKET_REG tex1[2];
+    PACKET_REG test[2];
+    PACKET_REG alpha[2];
+    PACKET_SPRT_UV prim[MOJI_NUM]; /* 0x90 */
+    PACKET_SPRT_UV *next;          /* 0x13490 */
+    u16 field_0x13494;
+    u8 width;                      /* 0x13496 */
+    u8 height;                     /* 0x13497 */
+    u16 x;                         /* 0x13498 */
+    u16 y;                         /* 0x1349A */
+    u16 startX;                    /* 0x1349C */
+};
+
+const char *pPrintPageName[PAGE_MAX] = {
+    "PAGE_COMMON",
+    "PAGE_SYS",
+    "PAGE_VVIEW",
+    "PAGE_EFF",
+    "PAGE_DAT_EFF",
+    "PAGE_MEMORY",
+    "PAGE_SAITOU",
+    "PAGE_SHIMAMORI",
+    "PAGE_KITAMURA",
+    "PAGE_TANABE",
+    "PAGE_MORI",
+    "PAGE_CAMERA",
+    "PAGE_SE",
+    "PAGE_ADX",
+    "PAGE_NONE",
+};
+
+static u32 moji_color[8] = {0x80808080, 0x80800000, 0x80000080, 0x80800080, 0x80008000, 0x80808000, 0x80008080, 0x80404040};
+
+MOJI_WORK Moji;
+static int moji_tex;
+static char moji_buf[SCREEN_WIDTH];
+
+static void moji_print(const char *text, int x, int y, u32 color, int depth);
+static int moji_code(char c);
+
+void eprintf(int x, int y, int color, int page, int depth, const char *format, ...)
+{
+    int height = MOJI_HEIGHT;
+    int width = MOJI_WIDTH;
+    if (y < -height || y > SCREEN_HEIGHT - height || x >= SCREEN_WIDTH)
+        return;
+    va_list args;
+    va_start(args, format);
+    int length = vsprintf(moji_buf, format, args);
+    va_end(args);
+    if (length + 1 >= (int)sizeof(moji_buf))
+        *(int *)0 = 0;
+    int rest = SCREEN_WIDTH - x;
+    if (length * width > rest)
+        moji_buf[rest / width] = 0;
+    moji_print(moji_buf, x, y, color, depth);
+}
+
+void eprintf(int x, int y, int color, int page, const char *format, ...)
+{
+    if (Print_page == PAGE_NONE)
+        return;
+    int height = MOJI_HEIGHT;
+    int width = MOJI_WIDTH;
+    if (y < -height || y > SCREEN_HEIGHT - height || x >= SCREEN_WIDTH)
+        return;
+    if (Print_page != page && page != PAGE_COMMON)
+        return;
+    va_list args;
+    va_start(args, format);
+    int length = vsprintf(moji_buf, format, args);
+    va_end(args);
+    if (length + 1 >= (int)sizeof(moji_buf))
+        *(int *)0 = 0;
+    int rest = SCREEN_WIDTH - x;
+    if (length * width > rest)
+        moji_buf[rest / width] = 0;
+    moji_print(moji_buf, x, y, color, 0);
+}
+
+static void moji_print(const char *text, int x, int y, u32 color, int depth)
+{
+    int width = Moji.width;
+    int height = Moji.height;
+    VRAM_INFO *tex = &Vinfo[moji_tex];
+    int alpha;
+    u32 *ot;
+    if (color & MOJI_BEHIND) {
+        ot = &Sys.mojiOt[0];
+        alpha = 0;
+    } else {
+        ot = &Sys.mojiOt[1];
+        alpha = 1;
+    }
+    int colorNo = color & 7;
+    int z = 0xFFFF - depth;
+    PACKET_SPRT_UV *p = Moji.next;
+    for (; *text != 0; text++) {
+        if (p >= &Moji.prim[MOJI_NUM])
+            break;
+        if (*text == '\n') {
+            x = Moji.x = Moji.startX;
+            y = Moji.y += 8;
+        } else {
+            if (*text != ' ') {
+                p->tag = OT_IS_PACKET;
+                p->code = PRIM_SPRT;
+                p->clut = 0;
+                if (alpha)
+                    p->code = PRIM_SPRT_ALPHA;
+                p->rgba = moji_color[colorNo];
+                u32 code = moji_code(*text) - ' ';
+                u32 u = (code & 0x1F) * 8;
+                u32 v = (code & 0xE0) >> 2;
+                p->vtx[0].pos.z = z;
+                p->vtx[1].pos.z = z;
+                p->tex = tex;
+                p->clut = 0;
+                p->vtx[0].uv = u << 4 | v << 20;
+                int x0 = x + 0x700;
+                int y0 = y + 0x790;
+                p->vtx[1].uv = (u + 8) << 4 | (v + 8) << 20;
+                p->vtx[0].pos.xy = (x0 << 4 & 0xFFFF) | y0 << 20;
+                p->vtx[1].pos.xy = ((x0 + width) << 4 & 0xFFFF) | (y0 + height) << 20;
+                AddPrim(ot, &p->tag);
+                p++;
+            }
+            x += Moji.width;
+        }
+    }
+    Moji.x = x;
+    Moji.next = p;
+}
+
+/* The arrows are letters of the font. */
+static int moji_code(char c)
+{
+    switch (c) {
+    case 1:
+        return '}';
+    case 2:
+        return '`';
+    case 3:
+        return '|';
+    case 4:
+        return '{';
+    }
+    return c;
+}
+
+#define PACKET_REG_CODE(reg) (1 << 26 | 2 << 11 | (reg))
+
+/* How the letters are drawn. */
+void Moji_env_set()
+{
+    sceGsTex0 *tex0 = (sceGsTex0 *)&Vinfo[VinfoSub[VRAM_SYSTEM].texNo].tex0;
+    PACKET_REG *p = &Moji.tex0[0];
+    p->tag = OT_IS_PACKET;
+    p->code = PACKET_REG_CODE(SCE_GS_TEX0_2);
+    tex0->CSA = 0;
+    tex0->PSM = SCE_GS_PSMT8;
+    tex0->CLD = 2;
+    tex0->TCC = 1;
+    tex0->TFX = 0;
+    p->data = *(u64 *)tex0;
+    AddPrim(&Sys.mojiOt[1], &p->tag);
+    tex0->PSM = SCE_GS_PSMT4;
+    tex0->CLD = 0;
+
+    p = &Moji.test[0];
+    p->tag = OT_IS_PACKET;
+    p->code = PACKET_REG_CODE(SCE_GS_TEST_2);
+    p->data = 0x5080B;
+    AddPrim(&Sys.mojiOt[0], &p->tag);
+    p = &Moji.alpha[0];
+    p->tag = OT_IS_PACKET;
+    p->code = PACKET_REG_CODE(SCE_GS_ALPHA_2);
+    p->data = (u64)0x80 << 32 | 0x44;
+    AddPrim(&Sys.mojiOt[0], &p->tag);
+
+    p = &Moji.tex1[0];
+    sceGsTex1 *tex1 = (sceGsTex1 *)&Vinfo[VinfoSub[VRAM_SYSTEM].texNo].tex1;
+    p->tag = OT_IS_PACKET;
+    p->code = PACKET_REG_CODE(SCE_GS_TEX1_2);
+    tex1->LCM = 0;
+    tex1->MMAG = 0;
+    tex1->MMIN = 0;
+    p->data = *(u64 *)tex1;
+    AddPrim(&Sys.mojiOt[0], &p->tag);
+
+    p = &Moji.test[1];
+    p->tag = OT_IS_PACKET;
+    p->code = PACKET_REG_CODE(SCE_GS_TEST_2);
+    p->data = 0x5080A;
+    AddPrim(&Sys.mojiOt[1], &p->tag);
+    p = &Moji.alpha[1];
+    p->tag = OT_IS_PACKET;
+    p->code = PACKET_REG_CODE(SCE_GS_ALPHA_2);
+    p->data = (u64)0x80 << 32 | 0x44;
+    AddPrim(&Sys.mojiOt[1], &p->tag);
+}
+
+void Moji_init()
+{
+    Moji_prim_init();
+    Moji_sys_init();
+    u32 *file = (u32 *)FileReadAlloc(FILE_MOJI, cMemory::HEAP_DEFAULT, 0);
+    moji_tex = cVram_work.Mem2vram_addr_id(FILE_MOJI, file, classVRAM::VRAM_SEND_1, VinfoSub[VRAM_SYSTEM].texAddr,
+                                           VinfoSub[VRAM_SYSTEM].loadClutNo, VRAM_SYSTEM, 0);
+    Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, "D:/muhon/prog/eprintf.cpp", 316);
+}
+
+void Moji_prim_init()
+{
+    PACKET_SPRT_UV *p = Moji.prim;
+    for (u32 i = MOJI_NUM; i != 0; i--) {
+        p->tag = OT_IS_PACKET;
+        p->code = PRIM_SPRT;
+        p->clut = 0;
+        p++;
+    }
+}
+
+void Moji_sys_init()
+{
+    Moji.width = MOJI_WIDTH;
+    Moji.height = MOJI_HEIGHT;
+    Moji.next = Moji.prim;
+}
+
+void Disp_err_mess(char *message, u32 *ot)
+{
+}

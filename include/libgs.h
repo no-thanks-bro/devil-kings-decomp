@@ -61,10 +61,10 @@ struct VRAM_INFO_SUB
     u32 texNo;     /* 0x08: its first entry in Vinfo */
     u32 addr;      /* 0x0C: its place in the memory of the GS */
     u32 field_0x10;
-    u32 field_0x14;
+    u32 texAddr;   /* 0x14 */
     s32 clutNo;    /* 0x18: its first palette */
     u32 field_0x1c;
-    u32 field_0x20;
+    u32 loadClutNo; /* 0x20 */
 };
 
 /* Four tags of the drawing chain that call image and clut. */
@@ -102,6 +102,13 @@ struct GS_ST
 {
     f32 s;
     f32 t;
+};
+
+/* The parts of an entry of the chain. */
+enum
+{
+    OT_ADDRESS = 0x7FFFFFFF,
+    OT_IS_PACKET = 0x80000000
 };
 
 struct PACKET

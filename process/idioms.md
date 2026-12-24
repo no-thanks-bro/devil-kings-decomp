@@ -425,3 +425,9 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   The widening counts for the life and is gone in the finished code; `int`, `u16` or a cast do nothing (bridgeTask of r209, found by `permute.py`; before, a macro with a block of its own had to do it).
 - [regs/code] ours keeps an address (or a constant) over a loop, the game loads it at each use, and the loop needs 5 to 20 instructions more that leave no code -> first the getters of two levels (the entry above): MercSysMoveStart matches
   with `s16 MessageControl::getLineSpace(int no)` and `s16 getFontHeight(int no)` over the `s8` getters of `Message`. A result that nobody reads (`u8 cnt = 0; if (a) { cnt++; }`) has the same effect and only hides such a helper.
+- [regs/code] registers of the hardware or the scratchpad: `*(volatile u32*)0x10009020` loads the address into a register; a struct pointer cast to the block, with members, gives `$at` (wrong).
+- [order] one register is loaded anew with each scratchpad address and the stores keep their order -> one `register QWORD *gif`, set again for each block; without `register` the constant spreads (MoveImage).
+- [code] `and; sltu` for one bit, ours `sra; andi` -> `bool b = false; if (x & BIT) b = true;` (StoreImage).
+- [code] `addiu -0x10; subu; srl 4` -> a variable for the last address and an unsigned size; in one expression the terms are joined anew (DmaSendPacket).
+- [code] a constant such as 8 stands in a saved register, though each use could have it as a number, and the division by it checks a second 8 -> two locals of the same value, `int height = 8; int width = 8;` (eprintf).
+- [flow] `a < N && (a != 0 && t[a])`: the parentheses keep the two tests of `a` from becoming one range test (multitask).
