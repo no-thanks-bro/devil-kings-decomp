@@ -27,7 +27,7 @@ public:
         rno2 = 0;
     }
 
-    u8 field_0xb80;      /* 0xB80 ? */
+    u8 armorNo;          /* 0xB80: which of the four pieces */
     u8 field_0xb81[0xF]; /* 0xB81 */
     /* size 0xB90 */
 };

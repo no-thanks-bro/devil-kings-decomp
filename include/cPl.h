@@ -631,7 +631,7 @@ public:
     int ck_PlFlag(u32);
     void set_plAtkWork(ATK_CK_WORK *, f32, CPL_ATK_TYPE, int, u8);
     int plAtkCk(ATK_CK_WORK *, f32 *, f32 *);
-    void pl_AttackCk(ATK_CK_WORK *, f32, f32 *, f32 *, CPL_ATK_TYPE, int, u8);
+    int pl_AttackCk(ATK_CK_WORK *, f32, f32 *, f32 *, CPL_ATK_TYPE, int, u8);
     int getAtkKind();
     int getAtkKindSub(CPL_ATK_TYPE, int);
     int getAtkAttr();

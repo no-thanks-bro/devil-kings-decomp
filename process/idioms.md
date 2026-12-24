@@ -565,3 +565,4 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [order] the address of the object (`addiu a0,TobiCtrl`) is made behind `x < num ? p : NULL`, ours in front -> the choice goes into a local first, not into the argument (r1_Attack_ryuha3__5cPl07).
 - [regs] a stack place for a spilled address has the number of the one behind it -> places go by the age of the variable: the older variable is reused (`wk = ssWk;` early and again in front of each loop), no second one (init__13cPlayerSelect).
 - [flow] a loop whose test for the end stands once at its top, ours has it doubled at the bottom -> `if (p->use == 1) { ... } else { break; }`, not `if (p->use != 1) break;` (init__13cPlayerSelect).
+- **`lhu v1; addiu v1; sh v1` right behind a call, ours in `$v0`** (`timer++;`, `timer += 2;`): the call returns a value that nobody reads; the function's return type in the header is wrong (`pl_AttackCk` is `int`).

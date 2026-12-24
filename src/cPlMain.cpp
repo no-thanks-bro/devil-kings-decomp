@@ -1133,10 +1133,10 @@ int cPl::plAtkCk(ATK_CK_WORK *work, f32 *start, f32 *end)
     return hit;
 }
 
-void cPl::pl_AttackCk(ATK_CK_WORK *work, f32 range, f32 *start, f32 *end, CPL_ATK_TYPE type, int step, u8 hitNum)
+int cPl::pl_AttackCk(ATK_CK_WORK *work, f32 range, f32 *start, f32 *end, CPL_ATK_TYPE type, int step, u8 hitNum)
 {
     set_plAtkWork(work, range, type, step, hitNum);
-    plAtkCk(work, start, end);
+    return plAtkCk(work, start, end);
 }
 
 int cPl::getAtkKind()

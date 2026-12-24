@@ -45,6 +45,9 @@ enum eEmId
     EM_ID_WEP_PL13 = 0x316,
     EM_ID_WEP_PL14 = 0x321,
     EM_ID_WEP_PL15 = 0x32E,
+    EM_ID_WEP_PL15_KAGE = 0x338,  /* cPlWep1505: a double of cPl15 */
+    EM_ID_WEP_PL15_ARMOR = 0x339, /* cPlWep1500: a piece of its armor */
+    EM_ID_WEP_PL15_07 = 0x33A,    /* cPlWep1507 */
     EM_ID_WEP_PL16 = 0x33D,
     EM_ID_WEP_PL17 = 0x348,
     EM_ID_WEP_PL18 = 0x355,

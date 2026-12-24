@@ -1,0 +1,1535 @@
+#include "cObj.h"
+#include "cPl15.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEffSys.h"
+#include "cEmCtrl.h"
+#include "cIdDrawManager.h"
+#include "cPlWep.h"
+#include "cPlWep1500.h"
+#include "cPlWep1505.h"
+#include "cTobiCtrl.h"
+#include "cVoice.h"
+#include "caplib.h"
+#include "global.h"
+#include "main.h"
+
+/* The motions of this player (the common ones: PL_MOT) */
+enum
+{
+    MOT_L_ATTACK_KAKKU = 53, /* three of them */
+    MOT_H_ATTACK_KAKKU = 56,
+    MOT_L_ATTACK_JUMP = 60, /* three of them */
+    MOT_H_ATTACK_JUMP = 71,
+    MOT_H_ATTACK_JUMP_LOOP = 72,
+    MOT_H_ATTACK_JUMP_LAND = 74,
+    MOT_SP_COMBO = 110,
+    MOT_SP_COMBO_LOOP = 111,
+    MOT_SP_COMBO_END = 112,
+    MOT_RYUHA0 = 130,
+    MOT_RYUHA1 = 140,
+    MOT_RYUHA1_JUMP = 141,
+    MOT_RYUHA2 = 150,
+    MOT_RYUHA3 = 160,
+    MOT_RYUHA3_FALL = 161,
+    MOT_RYUHA3_LAND = 162,
+    MOT_RYUHA4 = 170,
+    MOT_RYUHA5 = 180,
+    MOT_L2_ATTACK_BACK = 199, /* behind each of the eight below */
+    MOT_L2_ATTACK = 200 /* eight of them, every second number */
+};
+
+/* The effects */
+enum
+{
+    EFF_H_ATTACK_JUMP = 0xBE,
+    EFF_SP_COMBO_LOOP = 0x190,
+    EFF_SP_COMBO = 0x1F7,
+    EFF_SP_COMBO_BODY = 0x21D,
+    EFF_RYUHA1 = 0x2CA,
+    EFF_RYUHA1_MOGURI = 0x2CB, /* the ground above it while it digs */
+    EFF_RYUHA1_MOGURI_2 = 0x2CC,
+    EFF_RYUHA1_JUMP = 0x2CD,
+    EFF_RYUHA2 = 0x2D0,
+    EFF_RYUHA3 = 0x2D2,
+    EFF_RYUHA3_APPEAR = 0x2D3,
+    EFF_RYUHA3_FALL = 0x2D4,
+    EFF_RYUHA3_LAND = 0x2D5,
+    EFF_NO_RYUHA3 = 0x2D6, /* it wanted to vanish and could not */
+    EFF_CHAIN = 0x2D7,     /* between the hand and the weapon */
+    EFF_TRACK = 0x2D8,     /* what the weapon leaves behind */
+    EFF_RYUHA0_WEP = 0x2D9,
+    EFF_RYUHA0 = 0x2DA,
+    EFF_RYUHA0_LOOP = 0x2DB,
+    EFF_RYUHA0_END = 0x2DC,
+    EFF_RYUHA4 = 0x33E,
+    EFF_RYUHA4_HAND = 0x33F,
+    EFF_SP_COMBO_2 = 0x341,
+    EFF_SP_COMBO_LOOP_2 = 0x342,
+    EFF_SP_COMBO_END_3 = 0x343,
+    EFF_SP_COMBO_END = 0x344,
+    EFF_GROUND_HIT = 0x34C,
+    EFF_GROUND_HIT_WATER = 0x34D,
+    EFF_L_ATTACK_KICK = 0x34E,
+    EFF_L_ATTACK_KICK_2 = 0x34F,
+    EFF_WEP2 = 0x370,
+    EFF_RYUHA5_HAND = 0x3A3,
+    EFF_RYUHA5 = 0x3A4,
+    EFF_RYUHA5_END = 0x3A5,
+    EFF_SP_COMBO_END_2 = 0x3A7,
+    EFF_L_ATTACK_JUMP_3 = 0x3A8,
+    EFF_RYUHA5_2 = 0x3B0,
+    EFF_WEP4 = 0x3E9,
+    EFF_WEP5 = 0x3FE,
+    EFF_L2_ATTACK_8 = 0x4E9,
+    EFF_L2_ATTACK_7 = 0x4EA,
+    EFF_L2_ATTACK_6 = 0x4EB,
+    EFF_L2_ATTACK_5 = 0x4EC,
+    EFF_L2_ATTACK_4 = 0x4ED,
+    EFF_L2_ATTACK_2 = 0x4EE, /* and of the third */
+    EFF_L2_ATTACK_1 = 0x4EF
+};
+
+/* Bits of _Motion::seqFlag */
+enum
+{
+    SEQ_EFF = 0x1000000, /* the moment for an effect or a blow of the motion */
+    SEQ_TRACK_R = 0x2000000,
+    SEQ_TRACK_L = 0x4000000,
+    SEQ_CHAIN_R = 0x8000000,
+    SEQ_CHAIN_L = 0x10000000,
+    SEQ_NO_WEP_EFF = 0x40000000
+};
+
+enum
+{
+    ATARI_GROUND = 0x100000, /* for cAtariData: only what the player can stand on */
+    RYUHA3 = 3,              /* the style in which it vanishes */
+    RYUHA5 = 5,              /* the style that gives it armor */
+    ARMOR_TIME = 900,        /* how many frames the armor lasts */
+    SP_COMBO_TIME = 210,
+    HIT_RYUHA3_TIME = 10
+};
+
+
+static ATK_PARAM atkParam[] = {
+    {0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0},
+    {ATK_PARAM::ATK_PARAM_FLY | ATK_PARAM::ATK_PARAM_ZMOVE | ATK_PARAM::ATK_PARAM_DM_CNT, 0.0f, 0.0f, 110.0f * 0.01f,
+     10.0f * 0.01f, 0.0f, 0.0f, 0, 8},
+    {ATK_PARAM::ATK_PARAM_FLY | ATK_PARAM::ATK_PARAM_ZMOVE | ATK_PARAM::ATK_PARAM_DM_CNT, 0.0f, 0.0f, 120.0f * 0.01f,
+     10.0f * 0.01f, 0.0f, 0.0f, 0, 8},
+    {ATK_PARAM::ATK_PARAM_ZMOVE, 0.0f, 0.0f, 0.0f, 0.0f, 10.0f, 0.0f, 0, 0},
+    {ATK_PARAM::ATK_PARAM_ZMOVE | ATK_PARAM::ATK_PARAM_DM_CNT, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 24},
+    {ATK_PARAM::ATK_PARAM_FLY | ATK_PARAM::ATK_PARAM_ZMOVE, 3.1f, 0.14f, 0.0f, 0.0f, 4.7f, 0.0f, 0, 0},
+    {ATK_PARAM::ATK_PARAM_ZMOVE | ATK_PARAM::ATK_PARAM_DM_CNT, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 10}
+};
+
+static s16 atkParamNo[cPl::CPL_ATK_TYPE_MAX][8] = {
+    {0, 0, 0, 0, 0, 0, 5, 0},
+    {1, 2, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {3, 3, 0, 0, 0, 0, 0, 0},
+    {4, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {6, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0}
+};
+
+
+cPl15::cPl15()
+{
+}
+
+cPl15::~cPl15()
+{
+}
+
+void cPl15::CreateWeapon()
+{
+    u16 id0;
+    u16 id1;
+    u8 level;
+    cPlWep1505 *kage;
+
+    get_CreateWepData(id0, id1, level);
+    if (id0 != WEP_NONE) {
+        get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
+        plWep[0]->zanzouOn = 1;
+        plWep[0]->wepNo = 0;
+        plWep[0]->hide = 0;
+    }
+    if (id1 != WEP_NONE) {
+        get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
+        plWep[1]->zanzouOn = 1;
+        plWep[1]->wepNo = 1;
+        plWep[1]->hide = 0;
+    }
+    get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, level));
+    plWep[2]->zanzouOn = 0;
+    plWep[2]->wepNo = 0;
+    kage = dynamic_cast<cPlWep1505 *>(get_pPlWep()[2]);
+    kage->kageNo = 0;
+    get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, level));
+    plWep[3]->zanzouOn = 0;
+    plWep[3]->wepNo = 1;
+    kage = dynamic_cast<cPlWep1505 *>(get_pPlWep()[3]);
+    kage->kageNo = 1;
+    get_pPlWep()[4] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, level));
+    plWep[4]->zanzouOn = 0;
+    plWep[4]->wepNo = 1;
+    kage = dynamic_cast<cPlWep1505 *>(get_pPlWep()[4]);
+    kage->kageNo = 2;
+    get_pPlWep()[5] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_07, level));
+    plWep[5]->zanzouOn = 0;
+    plWep[5]->wepNo = 0;
+    for (u16 i = 0; i < 2; i++) {
+        if (ryuhaNo[i] == RYUHA5) {
+            for (u16 j = 0; j < ARMOR_MAX; j++) {
+                get_pPlWep()[WEP_NO_ARMOR + j] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_ARMOR, level));
+                plWep[WEP_NO_ARMOR + j]->zanzouOn = 0;
+                plWep[WEP_NO_ARMOR + j]->hide = 1;
+                cPlWep1500 *armor = dynamic_cast<cPlWep1500 *>(plWep[WEP_NO_ARMOR + j]);
+                armor->armorNo = j;
+            }
+        }
+    }
+}
+
+void cPl15::Initialize()
+{
+    field_0x23c = 0;
+    oba.Oba_init_mat(this, 4.0f, 17.0f, worldMat, 0.0f, 0.0f, 0.0f, 0);
+    defaultWepNum = 2;
+    airSpeed = PL_AIR_SPEED;
+    for (u16 i = 0; i < 8; i++) {
+        attackFlag[CPL_ATK_TYPE_RYUHA0][i] |= ATK_CK_WORK::ATK_FLAG_20000;
+        attackFlag[CPL_ATK_TYPE_RYUHA1][i] |= ATK_CK_WORK::ATK_FLAG_20000;
+        attackFlag[CPL_ATK_TYPE_RYUHA2][0] |= ATK_CK_WORK::ATK_FLAG_PIYO;
+        attackFlag[CPL_ATK_TYPE_RYUHA2][i] |= ATK_CK_WORK::ATK_FLAG_80;
+        attackFlag[CPL_ATK_TYPE_RYUHA3][0] |= ATK_CK_WORK::ATK_FLAG_PIYO;
+        attackFlag[CPL_ATK_TYPE_RYUHA4][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
+        attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_80;
+        if (emflg & EMFLG_ENEMY)
+            attackFlag[CPL_ATK_TYPE_RYUHA4][i] |= ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
+        else
+            attackFlag[CPL_ATK_TYPE_RYUHA4][i] |= ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
+    }
+    attackKind[CPL_ATK_TYPE_L][2] = ATK_CK_WORK::ATK_KIND_0;
+    attackKind[CPL_ATK_TYPE_L][6] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
+    attackKind[CPL_ATK_TYPE_L][7] = ATK_CK_WORK::ATK_KIND_2;
+    attackKind[CPL_ATK_TYPE_JUMP_L][2] = ATK_CK_WORK::ATK_KIND_2;
+    attackKind[CPL_ATK_TYPE_JUMP_H][0] = ATK_CK_WORK::ATK_KIND_2;
+    attackKind[CPL_ATK_TYPE_17][7] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
+    attackKind[CPL_ATK_TYPE_RYUHA0][0] = ATK_CK_WORK::ATK_KIND_HIKIYOSE;
+    attackKind[CPL_ATK_TYPE_RYUHA3][0] = ATK_CK_WORK::ATK_KIND_2;
+    attackKind[CPL_ATK_TYPE_RYUHA4][0] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
+    attackKind[CPL_ATK_TYPE_RYUHA5][0] = ATK_CK_WORK::ATK_KIND_2;
+    attackKind[CPL_ATK_TYPE_SP][1] = ATK_CK_WORK::ATK_KIND_2;
+    u32 i;
+    for (i = 0; i < 8; i++)
+        attackKind[CPL_ATK_TYPE_RYUHA1][i] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
+    zanzouKindSub = 0;
+    zanzouKind = 0;
+    jntNo[CPL_JNT_TBL_HAND_R] = 8;
+    jntNo[CPL_JNT_TBL_HAND_L] = 13;
+    jntNo[CPL_JNT_TBL_FOOT_L] = 20;
+    jntNo[CPL_JNT_TBL_FOOT_R] = 17;
+    jntNo[CPL_JNT_TBL_ROOT] = 0;
+    jntNo[CPL_JNT_TBL_SHIN_L] = 19;
+    jntNo[CPL_JNT_TBL_SHIN_R] = 16;
+    jntNo[CPL_JNT_TBL_ARM_L] = 11;
+    jntNo[CPL_JNT_TBL_ARM_R] = 6;
+    jntNo[CPL_JNT_TBL_FOREARM_L] = 12;
+    jntNo[CPL_JNT_TBL_FOREARM_R] = 7;
+    jntNo[CPL_JNT_TBL_CHEST] = 3;
+    jntNo[CPL_JNT_TBL_WAIST] = 1;
+    for (i = 0; i < 8; i++) {
+        ryuhaHitSe[0][i].no = 40;
+        ryuhaHitSe[1][i].no = 40;
+        ryuhaHitSe[4][i].no = 50;
+    }
+    createYarareAtWork(1, 0, 10.0f, 0.0f, 0.0f, 0.0f);
+    kakkuOk = 1;
+    atkParamTbl = atkParam;
+    atkParamNoTbl = atkParamNo[0];
+    rno0 = 0;
+}
+
+void cPl15::Release()
+{
+    commonRelease();
+}
+
+void cPl15::plCk()
+{
+    if (ck_PlFlag(CK_RYUHA0) == 1 && !((plStatusOld & PL_STATUS_RYUHA) && nowAttackType == CPL_ATK_TYPE_RYUHA0)) {
+        ckPlFlagBits &= ~CK_RYUHA0;
+        effect_sys.eff_del(EFF_RYUHA0_WEP, cEFF_SYSTEM::EFF_KIND_99, plWep[0]->getPartsPtr(1)->worldMat, plWep[0], 0);
+        effect_sys.eff_del(EFF_RYUHA0_END, cEFF_SYSTEM::EFF_KIND_99, getPartsPtr(8)->worldMat, this, 0);
+        effect_sys.eff_del(EFF_RYUHA0, cEFF_SYSTEM::EFF_KIND_99, getPartsPtr(8)->worldMat, this, 0);
+        effect_sys.eff_del(EFF_RYUHA0_LOOP, cEFF_SYSTEM::EFF_KIND_99, getPartsPtr(8)->worldMat, this, 0);
+    }
+    if (ck_PlFlag(CK_COMBO_TIMER_STOP) &&
+        (nowDamage > 0 || rno1 == PL_RNO1_SP_PREPARE || rno1 == PL_RNO1_SP_COMBO)) {
+        ckPlFlagBits &= ~CK_COMBO_TIMER_STOP;
+        plFlag &= ~PLFLG_COMBO_TIMER_STOP;
+    }
+    if (!(emflg & EMFLG_DIE) && !((plStatusOld & PL_STATUS_RYUHA) && nowAttackType == CPL_ATK_TYPE_RYUHA3))
+        alpha = 0x80;
+    if (nowDamage)
+        hitRyuha3Time = HIT_RYUHA3_TIME;
+    else if (hitRyuha3Time > 0)
+        hitRyuha3Time--;
+    if (rno1 != PL_RNO1_EVENT && cPl15_Keyck_ryuha3_0() == 1) {
+        u8 idx = get_ryuhaIdx(RYUHA3);
+        if (!((plStatusOld & PL_STATUS_RYUHA) && nowAttackType == CPL_ATK_TYPE_RYUHA3) &&
+            !(plStatusOld & PL_STATUS_SP_COMBO) && hp > 0 && ck_ryuhaStartSub(idx) && hitRyuha3Time > 0) {
+            useryuhaIdx = idx;
+            hitRyuha3Time = 0;
+            setRno12(PL_RNO1_RYUHA3, 0);
+        } else if (!(plFlag & PLFLG_AIR) && !(plFlag & PLFLG_UMA) && !(emflg & EMFLG_DIE_EVENT) &&
+                   rno1 != PL_RNO1_HUTTOBI_DAMAGE && rno1 != PL_RNO1_UTU_OKI_DAMAGE &&
+                   rno1 != PL_RNO1_AO_OKI_DAMAGE && rno1 != PL_RNO1_DOWN_DAMAGE &&
+                   rno1 != PL_RNO1_UTU_DOWN_DAMAGE && rno1 != PL_RNO1_AO_DOWN_DAMAGE &&
+                   rno1 != PL_RNO1_FLY_BOUND_DAMAGE && rno1 != PL_RNO1_KABE_DWON_DAMAGE &&
+                   rno1 != PL_RNO1_FLY_DAMAGE && rno1 != PL_RNO1_BOUND_DAMAGE &&
+                   !(plStatusOld & (PL_STATUS_RYUHA | PL_STATUS_SP_COMBO))) {
+            effect_sys.emi_set(EFF_NO_RYUHA3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            plSeReq3D(idx + PL_SE_BANK_RYUHA0, 0, pos);
+        }
+    }
+    if (ckPlFlagBits & CK_ARMOR) {
+        if (!((plStatusOld & PL_STATUS_RYUHA) && nowAttackType == CPL_ATK_TYPE_RYUHA5) && --armorTime <= 0) {
+            armorNum = 0;
+            ckPlFlagBits &= ~CK_ARMOR;
+        }
+        if (ckPlFlagBits & CK_ARMOR)
+            set_SpStatData_1(SP_STAT_2000, 0.0f);
+    }
+    if (plEventFileCode != 0x7D2 && motion.motion[MOTION_HALF_0].motionNo == PL_MOT_WAIT &&
+        motFramePassCheck(146.0f) == 1)
+        plSeReq3D(PL_SE_BANK_PL, 5, pos);
+    if (rno1 == PL_RNO1_WAIT || (plFlag & PLFLG_UMA)) {
+        zanzouKindSub = 0;
+        zanzouKind = 0;
+    } else {
+        zanzouKindSub = 0;
+        zanzouKind = 0;
+    }
+}
+
+void cPl15::seqFreeChk(u32 seq)
+{
+    u8 group;
+    cEFF_SYSTEM::EFF_KIND kind;
+
+    if (!(plStatus & PL_STATUS_RYUHA) || nowAttackType != CPL_ATK_TYPE_RYUHA1)
+        oba.field_0x04 &= ~0x2;
+    if (rno1 == PL_RNO1_EVENT) {
+        group = 1;
+        kind = cEFF_SYSTEM::EFF_KIND_5;
+    } else {
+        group = 0;
+        kind = cEFF_SYSTEM::EFF_KIND_0;
+    }
+    if (seq & SEQ_TRACK_R)
+        effect_sys.emi_set(EFF_TRACK, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, kind, 0, group);
+    if (seq & SEQ_TRACK_L)
+        effect_sys.emi_set(EFF_TRACK, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, plWep[1], 0, kind, 0, group);
+    if (seq & SEQ_CHAIN_R) {
+        if (!(ckPlFlagBits & CK_CHAIN_R)) {
+            effect_sys.emi_set_tnd(EFF_CHAIN, NULL, NULL, getPartsPtr(8)->worldMat, NULL,
+                                   plWep[0]->getPartsPtr(0)->worldMat, this, 0, kind, 0, group);
+            ckPlFlagBits |= CK_CHAIN_R;
+        }
+    } else if (ckPlFlagBits & CK_CHAIN_R) {
+        ckPlFlagBits &= ~CK_CHAIN_R;
+        effect_sys.eff_del(EFF_CHAIN, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(8)->worldMat, this, 0);
+    }
+    if (seq & SEQ_CHAIN_L) {
+        if (!(ckPlFlagBits & CK_CHAIN_L)) {
+            effect_sys.emi_set_tnd(EFF_CHAIN, NULL, NULL, getPartsPtr(13)->worldMat, NULL,
+                                   plWep[1]->getPartsPtr(0)->worldMat, this, 0, kind, 0, group);
+            ckPlFlagBits |= CK_CHAIN_L;
+        }
+    } else if (ckPlFlagBits & CK_CHAIN_L) {
+        ckPlFlagBits &= ~CK_CHAIN_L;
+        effect_sys.eff_del(EFF_CHAIN, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(13)->worldMat, this, 0);
+    }
+    if (check_EmPl()) {
+        if ((emflg & EMFLG_DIE_EVENT) && (ckPlFlagBits & CK_WEP_EFF_L))
+            AttrWepEffDel(CK_WEP_EFF_L);
+        if ((emflg & EMFLG_DIE_EVENT) && (ckPlFlagBits & CK_WEP_EFF_R))
+            AttrWepEffDel(CK_WEP_EFF_R);
+    }
+    if (!(emflg & EMFLG_DIE_EVENT)) {
+        if (!(state & OBJ_SHOW)) {
+            if (ckPlFlagBits & CK_WEP_EFF_L)
+                AttrWepEffDel(CK_WEP_EFF_L);
+            if (ckPlFlagBits & CK_WEP_EFF_R)
+                AttrWepEffDel(CK_WEP_EFF_R);
+        } else {
+            if (plStatus & PL_STATUS_KAKKU) {
+                if (ckPlFlagBits & CK_WEP_EFF_L)
+                    AttrWepEffDel(CK_WEP_EFF_L);
+                if (!(ckPlFlagBits & CK_WEP_EFF_R))
+                    AttrWepEffSet(CK_WEP_EFF_R);
+            } else {
+                if (!(ckPlFlagBits & CK_WEP_EFF_L))
+                    AttrWepEffSet(CK_WEP_EFF_L);
+                if (!(ckPlFlagBits & CK_WEP_EFF_R))
+                    AttrWepEffSet(CK_WEP_EFF_R);
+            }
+        }
+    }
+    if (rno1 == PL_RNO1_EVENT) {
+        if (!(seq & SEQ_NO_WEP_EFF) && (state & OBJ_SHOW)) {
+            if (!(ckPlFlagBits & CK_WEP_EFF_EVENT_L))
+                AttrWepEffSet(CK_WEP_EFF_EVENT_L);
+            if (!(ckPlFlagBits & CK_WEP_EFF_EVENT_R))
+                AttrWepEffSet(CK_WEP_EFF_EVENT_R);
+        } else {
+            if (ckPlFlagBits & CK_WEP_EFF_EVENT_L)
+                AttrWepEffDel(CK_WEP_EFF_EVENT_L);
+            if (ckPlFlagBits & CK_WEP_EFF_EVENT_R)
+                AttrWepEffDel(CK_WEP_EFF_EVENT_R);
+        }
+    } else {
+        if (ckPlFlagBits & CK_WEP_EFF_EVENT_L)
+            AttrWepEffDel(CK_WEP_EFF_EVENT_L);
+        if (ckPlFlagBits & CK_WEP_EFF_EVENT_R)
+            AttrWepEffDel(CK_WEP_EFF_EVENT_R);
+    }
+}
+
+void cPl15::AttrWepEffSet(u32 flag)
+{
+    u32 effNo;
+    cEFF_SYSTEM::EFF_KIND kind;
+    u8 group;
+    int on;
+
+    if (flag & (CK_WEP_EFF_EVENT_L | CK_WEP_EFF_EVENT_R)) {
+        group = 1;
+        kind = cEFF_SYSTEM::EFF_KIND_5;
+    } else {
+        group = 0;
+        kind = cEFF_SYSTEM::EFF_KIND_0;
+    }
+    on = 0;
+    switch (wepKind) {
+    case 2:
+        effNo = EFF_WEP2;
+        on = 1;
+        break;
+    case 4:
+        effNo = EFF_WEP4;
+        on = 1;
+        break;
+    case 5:
+        effNo = EFF_WEP5;
+        on = 1;
+        break;
+    }
+    if (on) {
+        u32 no;
+        if (flag & (CK_WEP_EFF_L | CK_WEP_EFF_EVENT_L))
+            no = 1;
+        else
+            no = 0;
+        effect_sys.emi_set(effNo, NULL, NULL, plWep[no]->getPartsPtr(1)->worldMat, plWep[no], 8,
+                           kind, 0, group);
+        ckPlFlagBits |= flag;
+    }
+}
+
+void cPl15::AttrWepEffDel(u32 flag)
+{
+    u32 effNo;
+    int kind = cEFF_SYSTEM::EFF_KIND_0;
+
+    ckPlFlagBits &= ~flag;
+    if (flag & (CK_WEP_EFF_EVENT_L | CK_WEP_EFF_EVENT_R))
+        kind = cEFF_SYSTEM::EFF_KIND_5;
+    switch (wepKind) {
+    case 2:
+        effNo = EFF_WEP2;
+        break;
+    case 4:
+        effNo = EFF_WEP4;
+        break;
+    default:
+        effNo = EFF_WEP5;
+        break;
+    }
+    u32 no;
+    if (flag & (CK_WEP_EFF_L | CK_WEP_EFF_EVENT_L))
+        no = 1;
+    else
+        no = 0;
+    effect_sys.eff_del(effNo, kind, plWep[no]->getPartsPtr(1)->worldMat, plWep[no], 0);
+}
+
+void cPl15::r0_init()
+{
+    motion.setMotion(motionPtr, 0, NULL, 0, sequencePtr, 0, 0.0f, 0.0f, _Motion::FLAG_LOOP);
+    rno0 = 1;
+    effect_sys.emi_set(10, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, 0x10,
+                       cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(12, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, 0x10,
+                       cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, 0x10,
+                       cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ARM_L])->worldMat, this, 0x10,
+                       cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOREARM_L])->worldMat, this, 0x10,
+                       cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_R])->worldMat, this, 0x10,
+                       cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOOT_R])->worldMat, this, 0x10,
+                       cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, 0x10,
+                       cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    VEC effPos = {0.0f, -2.4f, 0.0f, 1.0f};
+    effect_sys.emi_set(11, effPos, NULL, getPartsPtr(19)->worldMat, this, 0x10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(11, effPos, NULL, getPartsPtr(16)->worldMat, this, 0x10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+}
+
+void cPl15::r1_lAttack()
+{
+    switch (rno2) {
+    case 0:
+        setAttackType(CPL_ATK_TYPE_L);
+        setlAtkStep();
+        motion.setMotion(motionPtr, PL_MOT_L_ATTACK + attackStep * 2, NULL, 0, sequencePtr,
+                         PL_MOT_L_ATTACK + attackStep * 2, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        resetWepMove();
+        attackStep++;
+        rno2 = 1;
+        plPadInputClear();
+    case 1:
+        plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_08;
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                if (attackStep < 8) {
+                    setRno12(PL_RNO1_L_ATTACK_BACK, 0);
+                } else {
+                    plStatus |= PL_STATUS_NO_CANCEL;
+                    pl_to_normal();
+                }
+            }
+            u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+            f32 frame = motion.motion[MOTION_HALF_0].frame;
+            switch (attackStep) {
+            case 4:
+                if (frame >= 17.0f && frame <= 22.0f) {
+                    ATK_CK_WORK work;
+                    VEC from = {0.0f, 0.0f, 0.0f, 1.0f};
+                    VEC to;
+                    sceVu0ApplyMatrix(to, getPartsPtr(17)->get_oldLMat()[0], from);
+                    sceVu0ApplyMatrix(from, getPartsPtr(17)->getWMat2()[0], from);
+                    pl_AttackCk(&work, 8.0f, from, to, CPL_ATK_TYPE_L, attackStep, 10);
+                }
+                if (motFramePassCheck(16.0f))
+                    effect_sys.emi_set(EFF_L_ATTACK_KICK, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                                       cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                break;
+            case 5:
+                if (frame >= 5.0f && frame <= 16.0f) {
+                    ATK_CK_WORK work;
+                    VEC from = {0.0f, 0.0f, 0.0f, 1.0f};
+                    VEC to;
+                    sceVu0ApplyMatrix(to, getPartsPtr(17)->get_oldLMat()[0], from);
+                    sceVu0ApplyMatrix(from, getPartsPtr(17)->getWMat2()[0], from);
+                    pl_AttackCk(&work, 8.0f, from, to, CPL_ATK_TYPE_L, attackStep, 10);
+                }
+                if (motFramePassCheck(6.0f))
+                    effect_sys.emi_set(EFF_L_ATTACK_KICK_2, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                                       cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                break;
+            case 6:
+                if (frame >= 23.0f && frame <= 35.0f) {
+                    ATK_CK_WORK work;
+                    VEC from = {0.0f, 10.0f, 0.0f, 1.0f};
+                    VEC to;
+                    sceVu0ApplyMatrix(to, get_oldLMat()[0], from);
+                    sceVu0ApplyMatrix(from, getWMat2()[0], from);
+                    pl_AttackCk(&work, 8.0f, from, to, CPL_ATK_TYPE_L, attackStep, 10);
+                }
+                if (motFramePassCheck(23.0f))
+                    effect_sys.emi_set(EFF_L_ATTACK_KICK, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                                       cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                break;
+            }
+            checkPadChangeAction(&seq);
+            if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
+                plStatus |= PL_STATUS_NO_CANCEL;
+            set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
+        }
+        break;
+    }
+}
+
+void cPl15::r1_lAttackBack()
+{
+    switch (rno2) {
+    case 0:
+        resetWepMove();
+        motion.setMotion(motionPtr, PL_MOT_L_ATTACK_BACK + (attackStep - 1) * 2, NULL, 0, sequencePtr,
+                         PL_MOT_L_ATTACK_BACK + (attackStep - 1) * 2, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        resetAttackStep();
+        rno2 = 1;
+    case 1:
+        plStatus |= PL_STATUS_L_ATTACK_BACK;
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                pl_to_normal();
+            u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+            checkPadChangeAction(&seq);
+        }
+        break;
+    }
+}
+
+/* When and from which part of it the shots of the second light attack start */
+struct L2_SHOT
+{
+    f32 frame;  /* 0x0: negative behind the last one */
+    u8 partsNo; /* 0x4 */
+};
+
+void cPl15::r1_l2Attack()
+{
+    u32 motNo;
+
+    switch (rno2) {
+    case 0:
+        setAttackType(CPL_ATK_TYPE_17);
+        setlAtkStep();
+        motNo = MOT_L2_ATTACK + attackStep * 2;
+        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        resetWepMove();
+        attackStep++;
+        rno2 = 1;
+        plPadInputClear();
+    case 1:
+        plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_08;
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                if (attackStep < 8) {
+                    setRno12(PL_RNO1_L2_ATTACK_BACK, 0);
+                } else {
+                    plStatus |= PL_STATUS_NO_CANCEL;
+                    pl_to_normal();
+                }
+            }
+            u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+            checkPadChangeAction(&seq);
+            if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
+                plStatus |= PL_STATUS_NO_CANCEL;
+            set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
+            int motionNo = motion.motion[MOTION_HALF_0].motionNo;
+            if (motionNo == MOT_L2_ATTACK && motFramePassCheck(17.0f))
+                effect_sys.emi_set(EFF_L2_ATTACK_1, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            if ((motionNo == MOT_L2_ATTACK + 2 && motFramePassCheck(20.0f)) ||
+                (motionNo == MOT_L2_ATTACK + 4 && motFramePassCheck(25.0f)))
+                effect_sys.emi_set(EFF_L2_ATTACK_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            if (motionNo == MOT_L2_ATTACK + 6 && motFramePassCheck(30.0f))
+                effect_sys.emi_set(EFF_L2_ATTACK_4, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            if (motionNo == MOT_L2_ATTACK + 8 && motFramePassCheck(18.0f))
+                effect_sys.emi_set(EFF_L2_ATTACK_5, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            if (motionNo == MOT_L2_ATTACK + 10 && motFramePassCheck(13.0f))
+                effect_sys.emi_set(EFF_L2_ATTACK_6, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            if (motionNo == MOT_L2_ATTACK + 12 && motFramePassCheck(10.0f))
+                effect_sys.emi_set(EFF_L2_ATTACK_7, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            if (motionNo == MOT_L2_ATTACK + 14 && motFramePassCheck(20.0f))
+                effect_sys.emi_set(EFF_L2_ATTACK_8, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            L2_SHOT shot1[] = {{16.0f, 12}, {18.0f, 7}, {-1.0f, 0}};
+            L2_SHOT shot2[] = {{20.0f, 7}, {20.0f, 12}, {-1.0f, 0}};
+            L2_SHOT shot3[] = {{27.0f, 7}, {28.0f, 7}, {29.0f, 7}, {-1.0f, 0}};
+            L2_SHOT shot4[] = {{30.0f, 12}, {31.0f, 12}, {32.0f, 12}, {-1.0f, 0}};
+            L2_SHOT shot5[] = {{20.0f, 7}, {20.0f, 12}, {-1.0f, 0}};
+            L2_SHOT shot6[] = {{15.0f, 7}, {15.0f, 12}, {15.0f, 12}, {-1.0f, 0}};
+            L2_SHOT shot7[] = {{9.0f, 7}, {9.0f, 12}, {9.0f, 12}, {-1.0f, 0}};
+            L2_SHOT shot8[] = {{26.0f, 12}, {26.0f, 12}, {27.0f, 12}, {28.0f, 12}, {29.0f, 12},
+                               {30.0f, 12}, {31.0f, 12}, {31.0f, 12}, {-1.0f, 0}};
+            L2_SHOT *shotTbl[] = {shot1, shot2, shot3, shot4, shot5, shot6, shot7, shot8};
+            for (u16 i = 0; i < 8; i++) {
+                L2_SHOT *shot = shotTbl[attackStep - 1];
+                f32 frame = shot[i].frame;
+                if (frame < 0.0f)
+                    break;
+                if (motFramePassCheck(frame)) {
+                    TOBI_ATTACK_DATA data;
+                    data.mat = getPartsPtr(shot[i].partsNo)->worldMat[0];
+                    set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, attackStep, 3);
+                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_STRAIGHT, this, shot[i].partsNo);
+                    if (tobiNo >= 0 && tobiNo != TOBI_NONE) {
+                        TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(shot[i].partsNo)->worldMat[0]);
+                        TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, i, NULL);
+                    }
+                    tobiNo = TOBI_NONE;
+                }
+            }
+        }
+        break;
+    }
+}
+
+void cPl15::r1_l2AttackBack()
+{
+    u32 motNo;
+
+    switch (rno2) {
+    case 0:
+        resetWepMove();
+        motNo = MOT_L2_ATTACK_BACK + attackStep * 2;
+        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        resetAttackStep();
+        rno2 = 1;
+    case 1:
+        plStatus |= PL_STATUS_L_ATTACK_BACK;
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                pl_to_normal();
+            u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+            checkPadChangeAction(&seq);
+        }
+        break;
+    }
+}
+
+void cPl15::r1_lAttackJump()
+{
+    int motNo[] = {MOT_L_ATTACK_JUMP, MOT_L_ATTACK_JUMP + 1, MOT_L_ATTACK_JUMP + 2};
+
+    switch (rno2) {
+    case 0: {
+        int no = motNo[attackStep];
+        if (attackStep <= 0)
+            motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, 0);
+        else
+            motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, 0);
+        resetWepMove();
+        plPadInputClear();
+        setAttackType(CPL_ATK_TYPE_JUMP_L);
+        attackStep++;
+        rno2 = 1;
+        if (attackStep >= 3) {
+            speedY = jumpSpeed / 1.5f;
+            gravity = gravityDef / 1.2f;
+            plStatus |= PL_STATUS_JUMP_U;
+        } else {
+            if (plStatusOld & PL_STATUS_JUMP_D) {
+                speedY = 60.0f * 0.01f;
+                plStatus |= PL_STATUS_JUMP_U;
+            }
+            gravity = gravityDef;
+        }
+        u32 seNo = 44;
+        if (attackStep >= 3)
+            seNo = GameRnd() % 3 + 41;
+        plSeReq3D(PL_SE_BANK_PL, seNo, pos);
+        if (attackStep >= 3)
+            effect_sys.emi_set(EFF_L_ATTACK_JUMP_3, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                               cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        nextAtkOk = 1;
+    }
+    case 1:
+        plStatus |= PL_STATUS_08;
+        if (attackStep >= 3) {
+            zanzouKindSub = 0;
+            zanzouKind = 0;
+        }
+        if (plStatusOld & PL_STATUS_ATK_HIT) {
+            speedY = 40.0f * 0.01f;
+            gravity = 0.108f;
+            plStatus &= ~PL_STATUS_JUMP_D;
+            plStatus |= PL_STATUS_JUMP_U;
+            kakkuNum = 1;
+            nextAtkOk = 1;
+        }
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                plStatusOld |= PL_STATUS_JUMP_D;
+                plStatus |= PL_STATUS_NO_CANCEL;
+                u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+                int stat;
+                if ((stat = getPlPadStat(&seq)) && stat == PL_PAD_STAT_L_ATTACK)
+                    setRno12(PL_RNO1_L_ATTACK_JUMP, 0);
+                else
+                    setRno12(PL_RNO1_JUMP_D, 0);
+            }
+            if (attackStep > 3)
+                attackStep = 3;
+            if (attackStep == 3) {
+                if (motFramePassCheck(5.0f)) {
+                }
+            }
+            u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+            int stat;
+            if (attackStep < 3 && nextAtkOk && (stat = getPlPadStat(&seq)) && stat == PL_PAD_STAT_L_ATTACK)
+                setRno12(PL_RNO1_L_ATTACK_JUMP, 0);
+            if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
+                plStatus |= PL_STATUS_NO_CANCEL;
+            set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_L);
+            if (plFlag & PLFLG_GROUND)
+                setRno12(PL_RNO1_JUMP_LAND, 0);
+            copyVec(airMove, unitVec);
+            if (Pl_Keyck_jumpD())
+                airMove[2] = airSpeed;
+        }
+        break;
+    }
+}
+
+void cPl15::r1_hAttackJump()
+{
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, MOT_H_ATTACK_JUMP, NULL, 0, sequencePtr, MOT_H_ATTACK_JUMP, 0.0f, 10.0f, 0);
+        resetWepMove();
+        plPadInputClear();
+        setAttackType(CPL_ATK_TYPE_JUMP_H);
+        attackStep++;
+        rno2 = 1;
+        speedY = 0.0f;
+        gravity = 0.0f;
+    case 1:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                rno2++;
+        }
+        break;
+    case 2:
+        rno2++;
+        motion.setMotion(motionPtr, MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, MOT_H_ATTACK_JUMP_LOOP, 0.0f, 10.0f,
+                         _Motion::FLAG_LOOP);
+        plSeReq3D(PL_SE_BANK_PL, 45, pos);
+        plSeReq3D(PL_SE_BANK_PL, 2, pos);
+        speedY = -(gravityDef * 10.0f);
+        gravity = gravityDef * 3.0f;
+    case 3:
+        plStatus |= PL_STATUS_08;
+        if (!motStopTimer)
+            motion.moveMotion();
+        if (plFlag & PLFLG_GROUND) {
+            rno2++;
+            plFlag &= ~PLFLG_AIR;
+        }
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_H);
+        copyVec(airMove, unitVec);
+        airMove[2] = 2.5f;
+        break;
+    case 4:
+        rno2++;
+        motion.setMotion(motionPtr, MOT_H_ATTACK_JUMP_LAND, NULL, 0, sequencePtr, MOT_H_ATTACK_JUMP_LAND, 0.0f, 10.0f,
+                         _Motion::FLAG_ROOT_MOVE);
+        if (floorFlag & FLOOR_WATER)
+            effect_sys.emi_set(EFF_GROUND_HIT_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        else
+            effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        plSeReq3D(PL_SE_BANK_PL, 4, pos);
+        copyVec(airMove, unitVec);
+    case 5: {
+        plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_08;
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                plStatus |= PL_STATUS_NO_CANCEL;
+                pl_to_normal();
+            }
+        }
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_H);
+        u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+        if (seq & SEQ_EFF)
+            effect_sys.emi_set(EFF_H_ATTACK_JUMP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
+                               cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        if (seq & (PL_SEQ_CANCEL_NORM | PL_SEQ_CANCEL_ATK))
+            resetAttackStep();
+        checkPadChangeAction(&seq);
+        break;
+    }
+    }
+}
+
+void cPl15::r1_lAttackKakku()
+{
+    int motNo[] = {MOT_L_ATTACK_KAKKU, MOT_L_ATTACK_KAKKU + 1, MOT_L_ATTACK_KAKKU + 2};
+
+    plStatus |= PL_STATUS_KAKKU;
+    switch (rno2) {
+    case 0: {
+        motion.setMotion(motionPtr, motNo[attackStep], NULL, 0, sequencePtr, motNo[attackStep], 0.0f, 0.0f, 0);
+        resetWepMove();
+        plPadInputClear();
+        setAttackType(CPL_ATK_TYPE_JUMP_L);
+        attackStep++;
+        rno2 = 1;
+        u32 seNo;
+        if (attackStep < 3)
+            seNo = 44;
+        else
+            seNo = GameRnd() % 3 + 41;
+        plSeReq3D(PL_SE_BANK_PL, seNo, pos);
+        nextAtkOk = 1;
+    }
+    case 1:
+        plStatus |= PL_STATUS_08;
+        if (attackStep >= 3) {
+            zanzouKindSub = 0;
+            zanzouKind = 0;
+        }
+        if (plFlag & PLFLG_GROUND) {
+            plFlag &= ~PLFLG_AIR;
+            setRno12(PL_RNO1_KAKKU_LAND, 0);
+            r1_KakkuLand();
+            return;
+        }
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                plStatus |= PL_STATUS_NO_CANCEL;
+                u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+                switch (getPlPadStat(&seq)) {
+                case PL_PAD_STAT_L_ATTACK:
+                    setRno12(PL_RNO1_L_ATTACK_KAKKU, 0);
+                    break;
+                case PL_PAD_STAT_L2_ATTACK:
+                    setRno12(PL_RNO1_H_ATTACK_KAKKU, 0);
+                    break;
+                case PL_PAD_STAT_NONE:
+                default:
+                    setRno12(PL_RNO1_KAKKU, 0);
+                    break;
+                }
+            }
+            if (attackStep > 3)
+                attackStep = 3;
+            u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+            if (attackStep == 3) {
+                if (motFramePassCheck(8.0f)) {
+                }
+            }
+            int stat;
+            if (attackStep < 3 && nextAtkOk && (stat = getPlPadStat(&seq)) && stat == PL_PAD_STAT_L_ATTACK)
+                setRno12(PL_RNO1_L_ATTACK_KAKKU, 0);
+            if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
+                plStatus |= PL_STATUS_NO_CANCEL;
+            set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_L);
+        }
+        break;
+    }
+}
+
+void cPl15::r1_hAttackKakku()
+{
+    zanzouKindSub = 0;
+    zanzouKind = 0;
+    plStatus |= PL_STATUS_KAKKU;
+    switch (rno2) {
+    case 0:
+        motion.setMotion(motionPtr, MOT_H_ATTACK_KAKKU, NULL, 0, sequencePtr, MOT_H_ATTACK_KAKKU, 0.0f, 10.0f, 0);
+        resetWepMove();
+        plPadInputClear();
+        setAttackType(CPL_ATK_TYPE_JUMP_L);
+        attackStep++;
+        rno2 = 1;
+    case 1:
+        plStatus |= PL_STATUS_08;
+        if (plFlag & PLFLG_GROUND) {
+            plFlag &= ~PLFLG_AIR;
+            setRno12(PL_RNO1_KAKKU_LAND, 0);
+            r1_KakkuLand();
+            return;
+        }
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                plStatus |= PL_STATUS_NO_CANCEL;
+                u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+                switch (getPlPadStat(&seq)) {
+                case PL_PAD_STAT_L_ATTACK:
+                    setRno12(PL_RNO1_L_ATTACK_KAKKU, 0);
+                    break;
+                case PL_PAD_STAT_L2_ATTACK:
+                    setRno12(PL_RNO1_H_ATTACK_KAKKU, 0);
+                    break;
+                case PL_PAD_STAT_NONE:
+                default:
+                    setRno12(PL_RNO1_KAKKU, 0);
+                    break;
+                }
+            }
+            set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_H);
+            if (motFramePassCheck(12.0f)) {
+            }
+        }
+        break;
+    }
+}
+
+void cPl15::r1_Attack_ryuha0()
+{
+    plStatus |= PL_STATUS_RYUHA;
+    setAttackType(CPL_ATK_TYPE_RYUHA0);
+    zanzouKindSub = 0;
+    zanzouKind = 0;
+    switch (rno2) {
+    case 0: {
+        int step = 1;
+        plPadInputClear();
+        rno2 = step;
+        attackStep = step;
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
+        resetWepMove();
+        motion.setMotion(motionPtr, MOT_RYUHA0, NULL, 0, sequencePtr, MOT_RYUHA0, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+        ckPlFlagBits |= CK_RYUHA0;
+        timer = 0;
+        if (!check_EmPl()) {
+            ckPlFlagBits |= CK_COMBO_TIMER_STOP;
+            plFlag |= PLFLG_COMBO_TIMER_STOP;
+        }
+    }
+    case 1:
+        plStatus |= PL_STATUS_08;
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                ckPlFlagBits &= ~CK_RYUHA0;
+                pl_to_normal();
+            } else {
+                if (motFramePassCheck(30.0f) == 1) {
+                    effect_sys.emi_set(EFF_RYUHA0_WEP, NULL, NULL, plWep[0]->getPartsPtr(1)->worldMat, plWep[0], 0,
+                                       cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                    if (!check_EmPl()) {
+                        ckPlFlagBits &= ~CK_COMBO_TIMER_STOP;
+                        plFlag &= ~PLFLG_COMBO_TIMER_STOP;
+                    }
+                }
+                if (motFramePassCheck(80.0f))
+                    effect_sys.emi_set(EFF_RYUHA0_END, NULL, NULL, getPartsPtr(8)->worldMat, this, 0,
+                                       cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                f32 frame = motion.motion[MOTION_HALF_0].frame;
+                if (frame <= 20.0f)
+                    effect_sys.emi_set(EFF_RYUHA0, NULL, NULL, getPartsPtr(8)->worldMat, this, 0,
+                                       cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                if (frame >= 30.0f && frame <= 80.0f) {
+                    timer %= 2;
+                    if (timer == 0)
+                        effect_sys.emi_set(EFF_RYUHA0_LOOP, NULL, NULL, getPartsPtr(8)->worldMat, this, 0,
+                                           cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                    timer++;
+                }
+            }
+        }
+        break;
+    }
+    u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+    checkPadChangeAction(&seq);
+}
+
+void cPl15::r1_Attack_ryuha1()
+{
+    plStatus |= PL_STATUS_RYUHA;
+    setAttackType(CPL_ATK_TYPE_RYUHA1);
+    switch (rno2) {
+    case 0:
+        attackStep = 1;
+        plPadInputClear();
+        rno2++;
+        resetWepMove();
+        motion.setMotion(motionPtr, MOT_RYUHA1, NULL, 0, sequencePtr, MOT_RYUHA1, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+        kakkuNum = 1;
+        effect_sys.emi_set(EFF_RYUHA1, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        kageDispSet(0);
+        timer2 = -1;
+    case 1:
+        setDmCnt(2);
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                rno2++;
+                timer = 30;
+                setPlMotionSpeed(this, 0.0f);
+                Hide();
+                oba.field_0x04 |= 0x2;
+            } else {
+                if (motFramePassCheck(10.0f))
+                    timer2 = 0;
+                moguri_eff_set();
+            }
+        }
+        break;
+    case 2: {
+        setDmCnt(2);
+        Hide();
+        motion.moveMotion();
+        if (--timer <= 0)
+            rno2++;
+        MTX mat;
+        pushMove[0] = 0.0f;
+        pushMove[1] = 0.0f;
+        pushMove[2] = 1.0f;
+        pushMove[3] = 1.0f;
+        sceVu0RotMatrixY(mat, unitMat, ang[1]);
+        sceVu0ApplyMatrix(pushMove, mat[0], pushMove);
+        moguri_eff_set();
+        break;
+    }
+    case 3:
+        rno2++;
+        Show();
+        copyVec(airMove, unitVec);
+        plFlag |= PLFLG_AIR;
+        plStatus |= PL_STATUS_JUMP_U;
+        speedY = 1.1f;
+        gravity = 2.5f * 0.01f;
+        motion.setMotion(motionPtr, MOT_RYUHA1_JUMP, NULL, 0, sequencePtr, MOT_RYUHA1_JUMP, 0.0f, 10.0f,
+                         _Motion::FLAG_ROOT_MOVE);
+        effect_sys.emi_set(EFF_RYUHA1_JUMP, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        kageDispSet(1);
+        oba.field_0x04 &= ~0x2;
+    case 4:
+        plStatus |= PL_STATUS_08;
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END ||
+                motion.motion[MOTION_HALF_0].frame >= 110.0f) {
+                setRno12(PL_RNO1_JUMP_D, 0);
+                plPadInputClear();
+                gravity = gravityDef;
+            }
+        }
+        break;
+    }
+}
+
+void cPl15::moguri_eff_set()
+{
+    if (timer2 >= 0) {
+        timer2 %= 12;
+        if (timer2 == 0)
+            effect_sys.emi_set(EFF_RYUHA1_MOGURI, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        effect_sys.emi_set(EFF_RYUHA1_MOGURI_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        timer2++;
+    }
+}
+
+void cPl15::r1_Attack_ryuha2()
+{
+    plStatus |= PL_STATUS_RYUHA;
+    setAttackType(CPL_ATK_TYPE_RYUHA2);
+    switch (rno2) {
+    case 0: {
+        int step = 1;
+        plPadInputClear();
+        rno2 = step;
+        attackStep = step;
+        resetWepMove();
+        motion.setMotion(motionPtr, MOT_RYUHA2, NULL, 0, sequencePtr, MOT_RYUHA2, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+        effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, getPartsPtr(7)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+    }
+    case 1:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                pl_to_normal();
+            } else {
+                if (motFramePassCheck(30.0f) == 1) {
+                    VEC target;
+                    setWarpPos(30.0f, ang[1], 10.0f * 0.01f, &pos, &target);
+                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_SENKO_2, this, 0);
+                    if (tobiNo >= 0) {
+                        TOBI_ATTACK_DATA data;
+                        MTX mat;
+                        sceVu0RotMatrixY(mat, unitMat, ang[1]);
+                        sceVu0TransMatrix(mat, mat, target);
+                        data.mat = mat;
+                        set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, 1, 3);
+                        TobiCtrl.Tobi_Control(tobiNo, mat);
+                        TobiCtrl.Tobi_Shot(tobiNo, data, NULL);
+                        tobiNo = TOBI_NONE;
+                    }
+                }
+            }
+        }
+        break;
+    }
+    u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+    checkPadChangeAction(&seq);
+}
+
+void cPl15::r1_Attack_ryuha3()
+{
+    plStatus |= PL_STATUS_RYUHA;
+    setAttackType(CPL_ATK_TYPE_RYUHA3);
+    setDmCnt(2);
+    switch (rno2) {
+    case 0:
+        plPadInputClear();
+        alpha = 0x80;
+        rno2++;
+        attackStep = 1;
+        resetWepMove();
+        motion.setMotion(motionPtr, PL_MOT_WAIT, NULL, 0, sequencePtr, PL_MOT_WAIT, 0.0f, 60.0f, 0);
+        setPlMotionSpeed(this, 0.0f);
+        plFlag &= ~PLFLG_PIYO;
+        plStatus |= PL_STATUS_4000;
+        effect_sys.emi_set(EFF_RYUHA3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+    case 1:
+        plStatus |= PL_STATUS_4000 | PL_STATUS_08;
+        motion.moveMotion();
+        if (alpha > 0x10) {
+            alpha -= 0x10;
+        } else {
+            rno2++;
+            timer = 20;
+            alpha = 0;
+            Hide();
+        }
+        break;
+    case 2:
+        plStatus |= PL_STATUS_4000 | PL_STATUS_08;
+        Hide();
+        motion.moveMotion();
+        if (--timer <= 0) {
+            VEC start;
+            VEC end;
+            VEC koten;
+            u32 hit;
+            rno2++;
+            hp = hp + 1000 > initHp ? initHp : hp + 1000;
+            pos[1] += 10.0f;
+            start = pos;
+            end = pos;
+            start[1] = pos[1] + 5.0f;
+            end[1] -= 10000.0f;
+            u32 *poly = cAD.HitCheck(hit, start, end, ATARI_GROUND, 0, 0, NULL, NULL);
+            if (hit) {
+                cAD.getKoten(poly, 0, koten);
+                pos[1] = koten[1] + 30.0f;
+            }
+            plFlag |= PLFLG_AIR;
+            plStatus |= PL_STATUS_JUMP_U;
+            plStatus &= ~PL_STATUS_JUMP_D;
+            speedY = 0.0f;
+            gravity = 0.0f;
+        }
+        break;
+    case 3:
+        rno2++;
+        motion.setMotion(motionPtr, MOT_RYUHA3, NULL, 0, sequencePtr, MOT_RYUHA3, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        alpha = 0x80;
+        Show();
+        copyVec(airMove, unitVec);
+        effect_sys.emi_set(EFF_RYUHA3_APPEAR, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99,
+                           0, 0);
+    case 4:
+        plStatus |= PL_STATUS_08;
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                rno2++;
+        }
+        break;
+    case 5:
+        rno2++;
+        motion.setMotion(motionPtr, MOT_RYUHA3_FALL, NULL, 0, sequencePtr, MOT_RYUHA3_FALL, 0.0f, 0.0f,
+                         _Motion::FLAG_LOOP);
+        speedY = -gravityDef * 10.0f;
+        gravity = gravityDef;
+        alpha = 0x80;
+        Show();
+        timer = 0;
+        plSeReq3D(PL_SE_BANK_USERYUHA, 2, pos);
+    case 6:
+        plStatus |= PL_STATUS_08;
+        if (!motStopTimer) {
+            motion.moveMotion();
+        }
+        if (plFlag & PLFLG_GROUND) {
+            rno2++;
+            plFlag &= ~PLFLG_AIR;
+        } else {
+            timer %= 6;
+            if (timer == 0)
+                effect_sys.emi_set(EFF_RYUHA3_FALL, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            timer++;
+        }
+        break;
+    case 7:
+        rno2++;
+        motion.setMotion(motionPtr, MOT_RYUHA3_LAND, NULL, 0, sequencePtr, MOT_RYUHA3_LAND, 0.0f, 0.0f,
+                         _Motion::FLAG_ROOT_MOVE);
+        resetWepMove();
+        effect_sys.emi_set(EFF_RYUHA3_LAND, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+    case 8:
+        plStatus |= PL_STATUS_08;
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                pl_to_normal();
+        }
+        break;
+    }
+    u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+    checkPadChangeAction(&seq);
+}
+
+void cPl15::r1_Attack_ryuha4()
+{
+    plStatus |= PL_STATUS_RYUHA;
+    setAttackType(CPL_ATK_TYPE_RYUHA4);
+    switch (rno2) {
+    case 0: {
+        int step = 1;
+        plPadInputClear();
+        rno2 = step;
+        attackStep = step;
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
+        resetWepMove();
+        motion.setMotion(motionPtr, MOT_RYUHA4, NULL, 0, sequencePtr, MOT_RYUHA4, 0.0f, 10.0f, 0);
+        effect_sys.emi_set(EFF_RYUHA4_HAND, NULL, NULL, getPartsPtr(7)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0,
+                           0);
+        effect_sys.emi_set(EFF_RYUHA4_HAND, NULL, NULL, getPartsPtr(12)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0,
+                           0);
+        ckPlFlagBits |= CK_RYUHA4;
+    }
+    case 1:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                pl_to_normal();
+            }
+            if (motFramePassCheck(45.0f))
+                effect_sys.emi_set(EFF_RYUHA4, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        }
+        break;
+    }
+    u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+    checkPadChangeAction(&seq);
+}
+
+void cPl15::r1_Attack_ryuha5()
+{
+    plStatus |= PL_STATUS_RYUHA;
+    setAttackType(CPL_ATK_TYPE_RYUHA5);
+    setDmCnt(2);
+    switch (rno2) {
+    case 0: {
+        int step = 1;
+        plPadInputClear();
+        rno2 = step;
+        attackStep = step;
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
+        resetWepMove();
+        ckPlFlagBits &= ~CK_ARMOR;
+        armorNum = 0;
+        motion.setMotion(motionPtr, MOT_RYUHA5, NULL, 0, sequencePtr, MOT_RYUHA5, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+    }
+    case 1:
+        rno2++;
+    case 2:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END)
+                pl_to_normal();
+            if (motFramePassCheck(2.0f)) {
+                armorNum = ARMOR_MAX;
+                armorTime = ARMOR_TIME;
+                ckPlFlagBits |= CK_ARMOR;
+            }
+            if (motFramePassCheck(43.0f)) {
+                effect_sys.emi_set(EFF_RYUHA5_HAND, NULL, NULL, getPartsPtr(7)->worldMat, this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA5_HAND, NULL, NULL, getPartsPtr(12)->worldMat, this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            }
+            if (motFramePassCheck(70.0f)) {
+                effect_sys.emi_set(EFF_RYUHA5, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99,
+                                   0, 0);
+                effect_sys.emi_set(EFF_RYUHA5_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            }
+            if (motFramePassCheck(110.0f))
+                effect_sys.emi_set(EFF_RYUHA5_END, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        }
+        break;
+    }
+    u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+    checkPadChangeAction(&seq);
+}
+
+void cPl15::r1_spCombo()
+{
+    plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_08;
+    setAttackType(CPL_ATK_TYPE_SP);
+    zanzouKindSub = 0;
+    zanzouKind = 0;
+    switch (rno2) {
+    case 0:
+        plPadInputClear();
+        rno2++;
+        attackStep = 1;
+        set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_SP);
+        plWep[2]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
+        plWep[3]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
+        plWep[4]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
+        resetWepMove();
+        Show();
+        motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f,
+                         _Motion::FLAG_ROOT_MOVE);
+        effect_sys.emi_set(EFF_SP_COMBO_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        effect_sys.emi_set(EFF_SP_COMBO_BODY, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99,
+                           0, 0);
+        plFlag |= PLFLG_COMBO_TIMER_STOP;
+        Voice.playVoice(get_PlId(), 3, 1, 100);
+        Flg_on(Sys.stopFlag, STOP_ENEMY);
+    case 1:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                rno2++;
+            } else {
+                if (motFramePassCheck(45.0f))
+                    plFlag &= ~PLFLG_COMBO_TIMER_STOP;
+                if (motFramePassCheck(30.0f))
+                    Flg_off(Sys.stopFlag, STOP_ENEMY);
+            }
+        }
+        break;
+    case 2:
+        rno2++;
+        timer = SP_COMBO_TIME;
+        timer2 = 0;
+        timer3 = 0;
+        resetWepMove();
+        motion.setMotion(motionPtr, MOT_SP_COMBO_LOOP, NULL, 0, sequencePtr, MOT_SP_COMBO_LOOP, 0.0f, 10.0f,
+                         _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
+        effect_sys.emi_set(EFF_SP_COMBO_LOOP, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99,
+                           0, 0);
+        effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_99, getPartsPtr(0)->worldMat, this, 0);
+    case 3:
+        if (!motStopTimer) {
+            motion.moveMotion();
+            timer2 %= 3;
+            if (timer2 == 0)
+                effect_sys.emi_set(EFF_SP_COMBO_LOOP_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            timer2++;
+            if (--timer3 <= 0) {
+                timer3 = 20;
+                plSeReq2D(PL_SE_BANK_PL, 11, 0, pos);
+            }
+        }
+        if (padBit & PL_PAD_BIT_MOVE) {
+            VEC move;
+            MTX mat;
+            move[0] = 0.0f;
+            move[1] = 0.0f;
+            move[2] = 1.0f;
+            move[3] = 1.0f;
+            f32 dir = Ang_mult_late(Sys.pad[0].worldAngle, ang[1], 1.0f);
+            sceVu0RotMatrixY(mat, unitMat, dir);
+            sceVu0ApplyMatrix(move, mat[0], move);
+            pushMove[0] += move[0];
+            pushMove[2] += move[2];
+        }
+        if (--timer <= 0)
+            rno2++;
+        break;
+    case 4:
+        rno2++;
+        resetWepMove();
+        motion.setMotion(motionPtr, MOT_SP_COMBO_END, NULL, 0, sequencePtr, MOT_SP_COMBO_END, 0.0f, 10.0f,
+                         _Motion::FLAG_ROOT_MOVE);
+        effect_sys.emi_set(EFF_SP_COMBO_END, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        effect_sys.emi_set(EFF_SP_COMBO_END_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        timer = 10;
+        attackStep++;
+    case 5:
+        if (!motStopTimer) {
+            if (motion.moveMotion() == _Motion::STATE_END) {
+                sp_end();
+                pl_to_normal();
+            }
+            if (motFramePassCheck(10.0f) == 1)
+                Voice.playVoice(get_PlId(), 4, 1, 100);
+            if (motFramePassCheck(102.0f))
+                effect_sys.emi_set(EFF_SP_COMBO_END_3, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            f32 frame = motion.motion[MOTION_HALF_0].frame;
+            if (frame >= 0.0f && frame <= 12.0f) {
+                ATK_CK_WORK work;
+                VEC center;
+                VEC to; /* not used */
+                center[0] = 0.0f;
+                center[1] = 10.0f;
+                center[2] = 0.0f;
+                center[3] = 1.0f;
+                sceVu0ApplyMatrix(center, getWMat2()[0], center);
+                pl_AttackCk(&work, timer / 10.0f * 10.0f, center, center, CPL_ATK_TYPE_SP, 2, 10);
+                timer += 2;
+            }
+        }
+        if (motFramePassCheck(10.0f) == 1)
+            Flg_on(Sys.stopFlag, STOP_ENEMY);
+        if (motFramePassCheck(102.0f) == 1)
+            Flg_off(Sys.stopFlag, STOP_ENEMY);
+        break;
+    }
+}
+
+void cPl15::sp_end()
+{
+    set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
+    plWep[2]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
+    plWep[3]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
+    plWep[4]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
+    effect_sys.eff_del(EFF_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_99, getPartsPtr(0)->worldMat, this, 0);
+    effect_sys.eff_del(EFF_SP_COMBO_BODY, cEFF_SYSTEM::EFF_KIND_99, getPartsPtr(0)->worldMat, this, 0);
+    resetEvtCam();
+    plSpComboEndProc();
+}
+
+void cPl15::setDefaultWepAttack(u8 no)
+{
+    switch (nowAttackType) {
+    case CPL_ATK_TYPE_RYUHA4:
+        plWep[1]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
+        break;
+    case CPL_ATK_TYPE_L:
+    default:
+        for (u16 i = 0; i < (u32)defaultWepNum; i++) {
+            if (plWep[i]->wepNo == no)
+                plWep[i]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
+        }
+        break;
+    }
+}
+
+int cPl15::cPl15_Keyck_ryuha3_0()
+{
+    if ((padBitTrg & get_RyuhaBatton(RYUHA3)) && (padBit & PL_PAD_BIT_R1))
+        return 1;
+    return 0;
+}
+
+int cPl15::plRyuhaOkCk(u8 no)
+{
+    switch (no) {
+    case 4:
+        if (ck_PlFlag(CK_RYUHA4))
+            return 0;
+        break;
+    case RYUHA3:
+        return 0;
+    case RYUHA5:
+        if (armorNum)
+            return 0;
+        break;
+    }
+    return 1;
+}

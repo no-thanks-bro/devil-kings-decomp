@@ -29,7 +29,7 @@ public:
         rno2 = 0;
     }
 
-    u8 field_0xb80;      /* 0xB80 */
+    u8 kageNo;           /* 0xB80: which of the three doubles */
     u8 field_0xb81[0x1]; /* 0xB81 */
     s16 field_0xb82;     /* 0xB82 ? */
     f32 field_0xb84;     /* 0xB84 ? */
