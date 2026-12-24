@@ -2,14 +2,61 @@
 #define CFILTER_H
 
 #include "types.h"
+#include "vec.h"
 #include "vector.h"
 
 class cIdObject;
+
+/* What a room says of its picture: the file "FL". */
+struct FILTER_PARAM
+{
+    u8 blurAlpha;         /* 0x00: how much of the last picture stays; 0 = no blur */
+    u8 blurType;          /* 0x01 */
+    u8 glareType;         /* 0x02: 1 = dark */
+    u8 field_0x03;        /* 0x03 */
+    u8 glareR;            /* 0x04: the glare around what is bright */
+    u8 glareG;            /* 0x05 */
+    u8 glareB;            /* 0x06 */
+    u8 glareA;            /* 0x07: 0 = no glare */
+    u8 glareStart;        /* 0x08: what is darker than this gets none */
+    u8 glareEnd;          /* 0x09: from here on all get the same */
+    u8 behindOt;          /* 0x0A: 1 = in front of all others in the order of drawing: end_set() */
+    u8 field_0x0b[0x15];  /* 0x0B */
+    u8 fogColor[4];       /* 0x20: the colour in the middle of clut_fog */
+    u8 zmapOn;            /* 0x24 */
+    u8 field_0x25[0x3];   /* 0x25 */
+    /* size 0x28 */
+};
 
 /* Effects over the whole picture. */
 class cFILTER
 {
 public:
+    enum BLUR_KIND
+    {
+        BLUR_KIND_NONE,
+        BLUR_KIND_LINES,
+        BLUR_KIND_SPREAD,
+        BLUR_KIND_REV_SPREAD,
+        BLUR_KIND_RIGHT,
+        BLUR_KIND_LEFT,
+        BLUR_KIND_ROLING,
+        BLUR_KIND_7
+    };
+    enum BLUR_DIR
+    {
+        BLUR_DIR_NONE,
+        BLUR_DIR_REV_SPREAD,
+        BLUR_DIR_SPREAD,
+        BLUR_DIR_RIGHT,
+        BLUR_DIR_LEFT,
+        BLUR_DIR_ROLING
+    };
+    enum
+    {
+        LINE_MAX = 31
+    };
+
     void init_game(u32);
     void InitContener();
     void init_loop();
@@ -50,71 +97,50 @@ public:
     void make_clut(u32, u32 *);
     virtual ~cFILTER() {}
 
-    u8 field_0x00;                  /* 0x000 */
-    u8 field_0x01;                  /* 0x001 */
-    u8 field_0x02;                  /* 0x002 ? */
-    u8 field_0x03[0x1];             /* 0x003 */
-    u8 field_0x04;                  /* 0x004 ? */
-    u8 field_0x05;                  /* 0x005 ? */
-    u8 field_0x06;                  /* 0x006 ? */
-    u8 field_0x07;                  /* 0x007 */
-    u8 field_0x08;                  /* 0x008 */
-    u8 field_0x09;                  /* 0x009 */
-    u8 field_0x0a;                  /* 0x00A ? */
-    u8 field_0x0b[0x15];            /* 0x00B */
-    u8 field_0x20;                  /* 0x020 ? */
-    u8 field_0x21;                  /* 0x021 ? */
-    u8 field_0x22;                  /* 0x022 ? */
-    u8 field_0x23;                  /* 0x023 ? */
-    u8 field_0x24;                  /* 0x024 ? */
-    u8 field_0x25[0x3];             /* 0x025 */
-    int field_0x28;                 /* 0x028 */
-    int field_0x2c;                 /* 0x02C */
-    int field_0x30;                 /* 0x030 ? */
-    int field_0x34;                 /* 0x034 */
-    int field_0x38;                 /* 0x038 */
-    int field_0x3c;                 /* 0x03C */
-    int field_0x40;                 /* 0x040 */
-    int field_0x44;                 /* 0x044 */
-    int field_0x48;                 /* 0x048 */
-    int field_0x4c;                 /* 0x04C */
-    int field_0x50;                 /* 0x050 */
-    int field_0x54;                 /* 0x054 */
-    int field_0x58;                 /* 0x058 */
-    int field_0x5c;                 /* 0x05C */
-    int field_0x60;                 /* 0x060 */
-    int field_0x64;                 /* 0x064 */
-    f32 field_0x68;                 /* 0x068 ? */
-    f32 field_0x6c;                 /* 0x06C ? */
-    f32 field_0x70;                 /* 0x070 ? */
-    f32 field_0x74;                 /* 0x074 ? */
-    int field_0x78;                 /* 0x078 */
-    int field_0x7c;                 /* 0x07C */
-    f32 field_0x80;                 /* 0x080 */
-    f32 field_0x84;                 /* 0x084 ? */
-    f32 field_0x88;                 /* 0x088 ? */
-    f32 field_0x8c;                 /* 0x08C ? */
-    f32 field_0x90;                 /* 0x090 ? */
-    int field_0x94;                 /* 0x094 */
-    int field_0x98;                 /* 0x098 */
-    int field_0x9c;                 /* 0x09C */
-    vector<cIdObject *> field_0xa0; /* 0x0A0 */
-    int field_0xb0;                 /* 0x0B0 */
-    u8 field_0xb4[0x1004C];         /* 0x0B4 */
-    int field_0x10100;              /* 0x10100 */
-    void *field_0x10104;            /* 0x10104 */
-    void *field_0x10108;            /* 0x10108 */
-    int field_0x1010c;              /* 0x1010C ? */
-    u16 field_0x10110;              /* 0x10110 */
-    u8 field_0x10112[0x6];          /* 0x10112 */
-    int field_0x10118;              /* 0x10118 ? */
-    u8 field_0x1011c[0x4];          /* 0x1011C */
+    FILTER_PARAM param;             /* 0x000 */
+    int blurOn;                     /* 0x028: an effect with a blur runs */
+    int blurKind;                   /* 0x02C: BLUR_KIND */
+    int blurDir;                    /* 0x030: BLUR_DIR: how the last picture is moved when it is laid over the new one */
+    int dirX1;                      /* 0x034: SetBlurDirType(): by so much each of its edges is moved */
+    int dirY1;                      /* 0x038 */
+    int dirX2;                      /* 0x03C */
+    int dirY2;                      /* 0x040 */
+    int field_0x44;                 /* 0x044: always 0 */
+    int field_0x48;                 /* 0x048: always 0 */
+    int field_0x4c;                 /* 0x04C: always 0 */
+    int field_0x50;                 /* 0x050: always 0 */
+    int blurAlpha;                  /* 0x054: SetBlurParamCommon() */
+    int blurSize;                   /* 0x058 */
+    int blurTime;                   /* 0x05C: in frames, -1 = without an end */
+    int linesReady;                 /* 0x060: the lines have been made */
+    int lineNum;                    /* 0x064 */
+    int radiusX;                    /* 0x068: the lines end so far from the middle */
+    int radiusY;                    /* 0x06C */
+    int ofsX;                       /* 0x070: the middle is so far beside the target of the camera */
+    int ofsY;                       /* 0x074 */
+    int lineWidth;                  /* 0x078 */
+    int lineWidthRand;              /* 0x07C */
+    VEC lineColor;                  /* 0x080 */
+    int startAngle;                 /* 0x090: the part of the circle where the lines are, in degrees */
+    int angleRange;                 /* 0x094 */
+    int linesDisp;                  /* 0x098: 1 = they are drawn */
+    int linesMove;                  /* 0x09C: 1 = they are set anew in each frame */
+    vector<cIdObject *> lines;      /* 0x0A0 */
+    int on;                         /* 0x0B0: 0 = main() makes nothing */
+    u8 field_0xb4[0x4C];            /* 0x0B4 */
+    u8 packet[0x10000];             /* 0x100 */
+    u32 *packetTop;                 /* 0x10100: the first word of the packet that is built */
+    u64 *packetPos;                 /* 0x10104: where it goes on */
+    u64 *gifTag;                    /* 0x10108: gif_tag_start() */
+    u32 gifNum;                     /* 0x1010C: registers since then */
+    u16 gifEop;                     /* 0x10110 */
+    u64 gifReg;                     /* 0x10118 */
     /* 0x10120: virtual table */
     /* size 0x10124 or more */
 };
 
 extern cFILTER filter_sys;
 
-extern u8 clut_fog[0x400]; /* 0x55C600 ? */
+extern u32 clut_fog[256]; /* 0x55C600 */
 
 #endif

@@ -648,5 +648,5 @@ void cPartsManager::RetBGEvent()
             }
         }
     }
-    filter_sys.field_0xb0 = 1;
+    filter_sys.on = 1;
 }

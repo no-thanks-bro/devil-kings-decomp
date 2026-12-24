@@ -23,6 +23,16 @@ enum {
 
 /* Numbers of registers, as a GIF packet names them. */
 enum {
+    SCE_GS_PRIM = 0x00,
+    SCE_GS_RGBAQ = 0x01,
+    SCE_GS_UV = 0x03,
+    SCE_GS_XYZ2 = 0x05,  /* a corner that ends a figure */
+    SCE_GS_XYZ3 = 0x0D,  /* one that does not */
+    SCE_GS_XYOFFSET_2 = 0x19,
+    SCE_GS_TEXA = 0x3B,
+    SCE_GS_SCISSOR_2 = 0x41,
+    SCE_GS_COLCLAMP = 0x46,
+    SCE_GS_FRAME_2 = 0x4D,
     SCE_GS_CLAMP_1 = 0x08,
     SCE_GS_CLAMP_2 = 0x09,
     SCE_GS_TEX0_1 = 0x06,
@@ -130,6 +140,16 @@ enum {
     ((u64)(fbp) | ((u64)(fbw) << 9) | ((u64)(psm) << 15) | ((u64)(dbx) << 32) | ((u64)(dby) << 43))
 #define SCE_GS_SET_DISPLAY(dx, dy, magh, magv, dw, dh) \
     ((u64)(dx) | ((u64)(dy) << 12) | ((u64)(magh) << 23) | ((u64)(magv) << 27) | ((u64)(dw) << 32) | ((u64)(dh) << 44))
+#define SCE_GS_SET_XYZ(x, y, z) ((u64)(x) | ((u64)(y) << 16) | ((u64)(z) << 32))
+#define SCE_GS_SET_UV(u, v) ((u64)(u) | ((u64)(v) << 16))
+#define SCE_GS_SET_XYOFFSET(ofx, ofy) ((u64)(ofx) | ((u64)(ofy) << 32))
+#define SCE_GS_SET_SCISSOR(x0, x1, y0, y1) ((u64)(x0) | ((u64)(x1) << 16) | ((u64)(y0) << 32) | ((u64)(y1) << 48))
+#define SCE_GS_SET_TEXA(ta0, aem, ta1) ((u64)(ta0) | ((u64)(aem) << 15) | ((u64)(ta1) << 32))
+#define SCE_GS_SET_BITBLTBUF(sbp, sbw, spsm, dbp, dbw, dpsm) \
+    ((u64)(sbp) | ((u64)(sbw) << 16) | ((u64)(spsm) << 24) | ((u64)(dbp) << 32) | ((u64)(dbw) << 48) | ((u64)(dpsm) << 56))
+#define SCE_GS_SET_TRXREG(rrw, rrh) ((u64)(rrw) | ((u64)(rrh) << 32))
+#define SCE_GS_SET_TRXPOS(ssax, ssay, dsax, dsay, dir) \
+    ((u64)(ssax) | ((u64)(ssay) << 16) | ((u64)(dsax) << 32) | ((u64)(dsay) << 48) | ((u64)(dir) << 59))
 #define SCE_GS_SET_ZBUF(zbp, psm, zmsk) ((u64)(zbp) | ((u64)(psm) << 24) | ((u64)(zmsk) << 32))
 
 typedef struct sceGifTag {

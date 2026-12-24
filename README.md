@@ -12,7 +12,7 @@ C and C++ source that compiles to a byte-identical copy of the original code. Wo
 </picture>
 
 <!-- progress:begin -->
-**87.80%** of the game's code is matching C: 5,112 of 5,507 functions, 1,568,408 of 1,786,288 bytes.
+**88.21%** of the game's code is matching C: 5,140 of 5,507 functions, 1,575,760 of 1,786,288 bytes.
 
 Not part of this number: 32 functions (2,884 bytes) that are written in assembly in the original game too, for the vector unit of the PS2, not in C++. 32 of them (2,884 bytes) are done.
 <!-- progress:end -->
