@@ -1,8 +1,20 @@
+#include "cObj.h"
 #include "cEPl15.h"
-#include "include_asm.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEmCtrl.h"
+#include "cIdDrawManager.h"
+#include "cScroll.h"
 
-INCLUDE_ASM(__6cEPl15);
+cEPl15::cEPl15()
+{
+}
 
-INCLUDE_ASM(_$_6cEPl15);
+cEPl15::~cEPl15()
+{
+}
 
-INCLUDE_ASM(sub_move__6cEPl15);
+void cEPl15::sub_move()
+{
+    eplSubMove();
+}

@@ -107,7 +107,10 @@ In front of the functions: `ATK_PARAM atkParam[]`, then `s16 atkParamNo[CPL_ATK_
 
 ## cPl09 and cPl15
 
-- Done: cPl09, its weapons 0900, 0905, 0907 and cEPl09, with their data, except `r1_spCombo__5cPl09` and `r1_sp__10cPlWep0905` (registers only, `process/parked/`). Open: these two, then cPl15, cPlWep1500, 1505, 1507, cEPl15: nothing begun; start from the files of cPl09 and `tools/sisters.py`.
+- Done, both with all weapons, cEPl files and data: every function matches; no module is open but for F8 (one relocation in `r1_spCombo__5cPl15`).
+- cPl15 (a double jump attack, armor, a second row of light attacks): the table of shots by step in `r1_l2Attack` (frame, part; negative = end): the frame goes into a local before the test.
+- A test of `seqFlag` that stands in several `case`s and has one register wrong: one `u32 seq;` at the top of the function, set in each `case` (`r1_sp` of 0905 and 1505).
+- `if (motFramePassCheck(5.0f)) { }` with an empty body is in the game (jump and glide attacks of cPl15).
 - cPl09 differs from the rules above: `plStatus |= PL_STATUS_RYUHA` stands before `setAttackType` in the ryuha functions; `int step = 1; rno2 = step; attackStep = step;` where `sb rno2` is in the delay slot.
 - A cast to the weapon's class goes into a local first (`bunshin = dynamic_cast<...>(...); bunshin->bunshinNo = 0;`, CreateWeapon); `getPartsPtr(...)` into `parts` in front of each call (setShadowDisp).
 ## cPl04: where it stands (a player with two guns)

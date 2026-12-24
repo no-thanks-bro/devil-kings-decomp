@@ -17,6 +17,8 @@
 - **Open: two places** that the rule does not explain: `r1_spCombo__5cPl15` + 0x57c (`cPl15` and `cEPl15` hold the same object) and `eff_move__4r00a` + 0x168.
   A free %lo follows in the same function, yet the %hi went to the first %lo of the file. `r00a` differs in nothing else: image, symbols and imports are the same, and the same
   1,076 own relocations are there; the 4 bytes are one long step more. So neither the source nor `mkrel.py`'s input is the reason, only the order. Every other compiled module is not touched by it.
+  Looked at again with the matching source of `r1_spCombo__5cPl15`: the compiler's text is ordinary (`lui $16,%hi(Voice)` in the slot of a `bne`, `%lo` in the slot of the next `jal`), the image and symbols
+  are the game's; still only the order of this one entry differs. The source is finished, what is left is the rule.
   The rule is that of the game's assembler: the one we have (1.9.25, 0x417a10 in `Ps2EeAs.exe`) goes over the %hi twice from the first on, takes the first %lo in the *section* that has
   no %hi in front, and else the first at all; it does not look at functions, and leaves this %hi at 0x12c0 at its own %lo.
   Excluded: branches, loops, labels, delay slots, distance, registers; place in the section, number of entries, of %hi, %lo, calls or branches before it, in the file and in the function
