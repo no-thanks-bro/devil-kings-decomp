@@ -47,7 +47,7 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B14 | open | the 4 parked functions of cEvent (`evtMove` 97%, `setEvtMot`, `evtSet`, `evtDataLoadInit`; 3,232 bytes); `decomp-wall`, together with other parked ones |
 | B21 | lane 10: second half of cEmCtrl, from `EmMoveCore` on (`decomp-wall`) | cEmCtrl; parked: `em_param_load` (96.4%), `emCamSort` (76.7%); `process/leads/cEmCtrl.md` |
 
-| B22 | at the end | parked: `cPartsManager::PrepareTrans` (4,496 bytes, 94.6%, tried little), `SetOT` (1,372, 76%), `cInstanceParts::PrepareTrans` (612, 87.6%), `pkMtnALLOffsetToPhysicalAddress` (cMotion2), `get_ryuhaNo` (cGame), six of cPlMain (`setDamageEff`, `calcAttackPowerSub`, `set_plAtkWork`, `spDownCk` 94 to 96%, `setSpComboLight`, `eplAlgLoad`; 2,320 bytes), `dispBankLoadInfo__6cSndSE` (484 bytes, 84%), `LightLitSet__11cWorldLightUi` (48, 83%), `DBG_floor_tile_disp` (sub_floor, 788 bytes, 99%), `set_motion_frame__7cCameraUs` (cCamera, 552 bytes, 57.9%, 162 forms tried), `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck` (`process/leads/small_system.md`); `decomp-wall`, together with other parked ones |
+| B22 | at the end | parked: `update_EffectPos` (CockpitParts_Map, 276, 89.9%), `cPartsManager::PrepareTrans` (4,496 bytes, 94.6%, tried little), `SetOT` (1,372, 76%), `cInstanceParts::PrepareTrans` (612, 87.6%), `pkMtnALLOffsetToPhysicalAddress` (cMotion2), `get_ryuhaNo` (cGame), six of cPlMain (`setDamageEff`, `calcAttackPowerSub`, `set_plAtkWork`, `spDownCk` 94 to 96%, `setSpComboLight`, `eplAlgLoad`; 2,320 bytes), `dispBankLoadInfo__6cSndSE` (484 bytes, 84%), `LightLitSet__11cWorldLightUi` (48, 83%), `DBG_floor_tile_disp` (sub_floor, 788 bytes, 99%), `set_motion_frame__7cCameraUs` (cCamera, 552 bytes, 57.9%, 162 forms tried), `initialize` of `otw` (3 forms), `GetUsefulVramInfoNo`, `Mem2vram_addr_id`, `mcSetFileWorkArea`, `MappingT32`, `initMemory`, `memorySizeOverCheck` (`process/leads/small_system.md`); `decomp-wall`, together with other parked ones |
 
 What a part leaves behind: the header of each of its classes complete, with real names; its near-copies in other files (`tools/sisters.py`); three lines at most in `process/leads/<unit>.md`.
 ## Phase 3: everything that builds on the shared classes (open; begin when phase 2 has no open part, or a lane would stand still)
@@ -58,7 +58,6 @@ What a part leaves behind: the header of each of its classes complete, with real
 | C3 (lane 4, after C2) | cEffEsp (17,500) |
 | C4 | cEffPar, cEffCom, cEffEmi, cEffLine (17,600) |
 | C5 | cEffEfm, cFilter (22,400) |
-| C10 (lane 5) | CockpitParts_Map, CockpitParts_Pause (25,400) |
 | D3 (lane 9) | cEm20, cEm17 (23,000) |
 | D5 (lane 9, after D3) | cEm26 (8,500) |
 | D7 (lane 8) | cTobiBase, then cTobiCtrl (36,400; two parts); with it the constructor of `TOBI_ATTACK_DATA`: parked `bomb_atk_set__5cEm24` (1,788 bytes, 75.6%) and the FAKE in `em06_r1_move_fly_atk` hang on it |
@@ -66,7 +65,7 @@ What a part leaves behind: the header of each of its classes complete, with real
 | P1 (lane 11) | cPl16, 20, 19, 17, 18 (near-copies; cPlWep1600 is one file for ten modules) |
 | P2 (lane 7) | cPl09, then its sister cPl15 (40,500; two agents if needed, one after the other) |
 | P3 (lane 2) | cPl01 (20,600) |
-| P4 | cPl07 (20,100) |
+| P4 (lane 5) | cPl07 (20,100) |
 | P5 | cPl04 (18,900) |
 | P6 | cPl08 (18,000) |
 | P7 | cPl02 (17,100) |
@@ -82,6 +81,7 @@ What a part leaves behind: the header of each of its classes complete, with real
 | M2 | cStageSelect (38,700) · M3: cWeaponSelect (35,800) · M6: cGallery (25,200) · M7: cOption (10,900) |
 | G2 | sub_vram (16,100) |
 | G3 (lane 6) | dbLog, dbTest, cDebug, cDLLManager, cCaptureManager, cComboRewardCtrl, cComboRewardItemBox, Damage, cBlockRoot, _model |
+| G5 | cOba (3,300), cMdb (2,600), then what is still open in cVram, cMemory, libgs, scroll and other nearly finished files that no other row names (`python tools/progress.py --units`) |
 | G4 (small, at the end) | `include/TxtReader2.h`: the same leftover strings stand in cEmCtrl, main, dbModel, dbEff, TxtReader_x1 to x3; try the header there in place of own strings |
 
 At the very end: the forced places (`FAKE`) and the parked functions once more, `INCLUDE_DATA` out everywhere, one brace style over all files.
