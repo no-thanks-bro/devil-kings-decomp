@@ -43,13 +43,8 @@ Pattern, complete with data: `src/modules/cPl00.cpp`, `cPlWep0000.cpp`, `cEPl00.
 
 cPlWep1600 is the weapon of 16 to 20: one file for ten modules.
 
-**Done: 00, 02, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change).
-01 but for two functions (`process/leads/cPl01.md`).
-**Player 08**: cPlWep0800, cPlWep0806, cEPl08 and the data of cPl08 match. Open in `src/modules/cPl08.cpp`: nine functions, all written, 91% to 99.7%, in `process/parked/cPl08/`
-(each head says what is stuck and what to try). Order: `r1_Attack_ryuha1`, `r1_hAttackJump` (order of a few stores), `r1_lAttackBack` then `r1_lAttack` (one place, the same in both),
-`r1_l2Attack` then `r1_Attack_ryuha2` (copy of the matrix), `r1_lAttackJump`, `r1_Attack_ryuha5`, `plCk`. `bareHand` (0x16F3): it fights without the hammer for a while.
-**Done: 00, 02, 05, 06, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change).
-**Done: 00, 02, 03, 05, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change).
+**Done: 00 to 03, 05 to 08, 16 to 20** with their weapons and cEPl modules, all identical, data too (the place of the table of `cEPlNN` is right without a change;
+`cEPl01.cpp` and `cEPl13.cpp` have data of their own, `sp_act`, which stands in front of that of `cPlNN`).
 A second pattern: `cPl16.cpp` (attacks by the number of the motion, a table of frames in the function), `cPlWep1600.cpp` (one weapon for several players:
 tables of places on the stack, trails by player), `cEPl16.cpp` (the short form; it needs `cIdDrawManager.h` and `cScroll.h`).
 
@@ -128,10 +123,12 @@ What helped here, for other players:
 - One 0.0f kept in `$f21` over several `case`s and set again in some of them: a local `f32 blend` that is set to 0 again before the call.
 - `lbu; dsrl 7`: `if (padBitTrg & PL_PAD_BIT_ATTACK) return 1; return 0;`, not `!= 0`.
 - `plStatus |= ..` stands in front of `setAttackType()` in the styles here. `setPlMotionSpeed()` is in `cPl.h`.
-## cPl07 (open: 5 functions, `process/parked/cPl07/`, `cPlWep0700/`)
+## cPl07 (done, with cPlWep0700 and cEPl07)
 
 - In its styles `plStatus |= PL_STATUS_RYUHA;` (or `SP_COMBO`) stands before `setAttackType()`, and so do `rno2 = 1;` before `attackStep = 1;` (styles 2, 3). `timer <= 0 || timer2 <= 0` first, the loop again in the `else`.
 - A key test `sltu v0,zero,v0` is `if (padBit & X) return 1; return 0;`, not `!= 0`.
+- What solved the last ones of 01, 07, 08: `get_attackStep() == 5 || get_attackStep() == 6 || ...` (three compares and one body); `get_WepKind()`, `motion.getMotionNo(MOTION_HALF_0)` for the same reason;
+  a counter that both arms of an `if` add to stands in both (`timer3++`: then the calls in front of it are joined); a member tested twice: the second time through an inline function.
 - `r1_l2AttackBack` is only `pl_to_normal();`. The number 0x7FC (`dmComboTimer`) and 0x7FE (`tameSeTime`) count the effects of its bow here.
 
 ## cPl02 (done, with cPlWep0200 and cEPl02)

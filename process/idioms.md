@@ -11,6 +11,11 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [flow] `beq 5; beq 6; bne 7` to one body, ours makes a range test or, with `else if`, a `movz` -> the member through its getter in each test: `if (get_attackStep() == 5 || get_attackStep() == 6 || ...)` (r1_lAttackBack__5cPl08)
+- [regs] two loops that copy a matrix, or two places on the stack, only their registers or offsets differ: `gcse` orders by register number and by size of its table (`gcse.py` prints both).
+  A value read and not used in front of it moves them (`motion.getMotionNo(MOTION_HALF_0)` = 10 numbers); compute how many are missing, do not guess (r1_l2Attack__5cPl08, setHomingData).
+- [code] `bnez; andi v0,v1,3` with the member still in its register behind an `if`, ours loads it again -> the `if` ends with an inner `if`: any statement behind that one is enough (r1_Attack_ryuha5__5cPl08)
+- [order] constants loaded in another order than they are stored -> the early one is set once more further up (Initialize__10cPlWep0700, 0100)
 - [regs] loops behind each other have their values in the same saved registers or stack slots, ours in others -> the variables (`num`, `numInst`, `parts`, `to`, `toCloth`) stand once at the
   top of the function and all loops fill them (cPartsManager::PrepareTrans, PenClothSet; which ones: try all selections with `--variants`).
 - [flow] `sltu; bnez L; b M; move v0,zero; L: lw v0` for an element of a small list with its number -> an inline getter with `if (no >= num) return NULL; return list[no];`, not `? :` (cOriginParts::GetPartsTag).

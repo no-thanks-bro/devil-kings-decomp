@@ -102,14 +102,6 @@ enum
     EFF_WEP3_L = 0x4CC
 };
 
-/* What it throws (eEmId) */
-enum
-{
-    EM_ID_SNOW = 0x3BE,     /* GUESS: the many small ones of style 5 */
-    EM_ID_SNOWMAN = 0x3D1,  /* GUESS */
-    EM_ID_SNOWBALL = 0x3D5  /* GUESS: from the air, without the weapon */
-};
-
 /* What its motions start (_Motion::seqFlag) */
 enum
 {
@@ -456,7 +448,7 @@ void cPl08::r1_l2Attack()
             TOBI_ATTACK_DATA data;
             MTX mat;
 
-            tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_SNOWMAN, this, 8);
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_SNOWBALL, this, 8);
             if (tobiNo >= 0) {
                 mat = getPartsPtr(13)->worldMat[0];
                 data.mat = mat;
@@ -519,7 +511,7 @@ void cPl08::r1_lAttackJump()
                     target[0] = pos[0] + target[0];
                     target[1] = pos[1] + target[1] - 20.0f;
                     target[2] = pos[2] + target[2];
-                    tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_SNOWBALL, this, 13);
+                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_JSB, this, 13);
                     mat = getPartsPtr(13)->worldMat[0];
                     data.mat = mat;
                     set_plAtkWork(&data.atk, 10.0f, (CPL_ATK_TYPE)nowAttackType, 1, 9);
@@ -533,7 +525,7 @@ void cPl08::r1_lAttackJump()
                     target[0] = pos[0] + target[0];
                     target[1] = pos[1] + target[1] - 20.0f;
                     target[2] = pos[2] + target[2];
-                    tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_SNOWBALL, this, 8);
+                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_JSB, this, 8);
                     mat = getPartsPtr(8)->worldMat[0];
                     data.mat = mat;
                     set_plAtkWork(&data.atk, 10.0f, (CPL_ATK_TYPE)nowAttackType, 1, 9);
@@ -839,7 +831,7 @@ void cPl08::r1_Attack_ryuha2()
         motion.setMotion(motionPtr, MOT_RYUHA2, NULL, 0, sequencePtr, MOT_RYUHA2, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         attackStep = 1;
-        tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_SNOWMAN, this, 8);
+        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_SNOWBALL, this, 8);
         effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, getPartsPtr(12)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
         rno2++;
     case 1:
@@ -1039,7 +1031,7 @@ void cPl08::r1_Attack_ryuha5()
             target[0] = pos[0] + target[0];
             target[1] = pos[1] + target[1];
             target[2] = pos[2] + target[2];
-            tobiNo = TobiCtrl.Tobi_Standby((eEmId)EM_ID_SNOW, this, 2);
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_SNOWMAN, this, 2);
             mat = worldMat[0];
             mat[3][1] += 40.0f;
             data.mat = mat;

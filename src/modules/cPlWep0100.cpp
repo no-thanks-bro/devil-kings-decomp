@@ -44,7 +44,45 @@ cPlWep0100::~cPlWep0100()
 {
 }
 
-INCLUDE_ASM(Initialize__10cPlWep0100);
+void cPlWep0100::Initialize()
+{
+    /* The part of the player that each of the six hangs on */
+    int partsNo[ROKU_WEP_NUM] = {8, 13, 21, 23, 22, 24};
+
+    commonInitialize();
+    cParts::scale[0] = 1.0f;
+    cParts::scale[1] = 1.0f;
+    cParts::scale[2] = 1.0f;
+    attachParent(parentPl, partsNo[rokuNo]);
+    attackNum = 2;
+    keep_AttackTbl(2);
+    attackPosScaleType = 0;
+    setAttackTbl(this, 0, 0, 6.0f, 0.0f, 0.0f, 5.0f);
+    setAttackTbl(this, 1, 0, 6.0f, 0.0f, 0.0f, 10.0f);
+    zanzouEffCallPartsNum = 1;
+    zanzouEff[1][0].partsNo = 0;
+    zanzouEff[1][0].effNo = 0xD7;
+    zanzouEff[2][0].partsNo = 0;
+    zanzouEff[2][0].effNo = 0xDA;
+    zanzouEff[3][0].partsNo = 0;
+    zanzouEff[3][0].effNo = 0xDB;
+    zanzouEff[4][0].partsNo = 0;
+    zanzouEff[4][0].effNo = 0xDC;
+    wepAtkSeNo[0][4] = 4; /* FAKE: stands here twice for the order in which the numbers are loaded */
+    zanzouEff[5][0].partsNo = 0;
+    zanzouEff[5][0].effNo = 0xE9;
+    zanzouEff[6][0].partsNo = 0;
+    zanzouEff[6][0].effNo = 0xEF;
+    wepAtkSeNo[0][0] = 0;
+    wepAtkSeNo[0][1] = 1;
+    wepAtkSeNo[0][2] = 2;
+    wepAtkSeNo[0][3] = 3;
+    wepAtkSeNo[0][4] = 4;
+    wepAtkSeNo[0][5] = 5;
+    wepAtkSeNo[0][6] = 6;
+    wepAtkSeNo[0][7] = 7;
+    hitNum = 0;
+}
 
 void cPlWep0100::Release()
 {
