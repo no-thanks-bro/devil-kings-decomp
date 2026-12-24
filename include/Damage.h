@@ -165,6 +165,8 @@ struct DAMAGE_WORK
 
 /* A blow at a line from start to end by em; returns whether it hit. */
 int Attack_ck(cEnemy &em, f32 *start, f32 *end, ATK_CK_WORK &work);
+/* The same for something that owner has shot. */
+int Attack_ck_tama(cEnemy &em, cEnemy *owner, f32 *start, f32 *end, ATK_CK_WORK &work);
 /* A blow at pos that belongs to nobody: a wheel, a cannon. */
 void Attack_ck_no_enemy(f32 *pos, ATK_CK_WORK &work);
 

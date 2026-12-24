@@ -9,9 +9,54 @@
 
 struct TOBI_ATTACK_DATA;
 
+/* Something that is shot or thrown. */
 class cTobiBase : public cEnemy
 {
 public:
+    enum STATE
+    {
+        STATE_STANDBY, /* its owner holds it */
+        STATE_SHOT,    /* it has been let go in this frame */
+        STATE_FLY
+    };
+    /* moveKind */
+    enum MOVE
+    {
+        MOVE_PARABOLA,
+        MOVE_STRAIGHT,
+        MOVE_TAIKI,
+        MOVE_PL07_BIGARROW,
+        MOVE_PL07_LIGHTNING,
+        MOVE_IWA,
+        MOVE_HOMING,
+        MOVE_KANTSU,
+        MOVE_DROP,
+        MOVE_TAIHO,
+        MOVE_XAVI,
+        MOVE_DENJIN,
+        MOVE_BOMB_DROP,
+        MOVE_SENKO,
+        MOVE_ARROWRAIN,
+        MOVE_NINBOMB,
+        MOVE_PL08_SNOWBALL,
+        MOVE_HADOUKEN,
+        MOVE_OFFENCE,
+        MOVE_PL08_JSB,
+        MOVE_PL08_SNOWMAN,
+        MOVE_PL14_HAWK,
+        MOVE_PL14_HAWK_2,
+        MOVE_SENBON,
+        MOVE_PL01_L2ATK
+    };
+    /* wallKind: what stops it */
+    enum WALL
+    {
+        WALL_0,
+        WALL_1,
+        WALL_2,
+        WALL_NONE
+    };
+
     virtual void Initialize();
     virtual void Main();
     virtual void Release();
@@ -76,40 +121,33 @@ public:
     void set_Syosoku(f32 a) { syosoku = a; }
     void set_Gravity(f32 a) { gravity = a; }
 
-    cEnemy *field_0x640;     /* 0x640 */
-    u8 field_0x644[0xC];     /* 0x644 */
-    f32 field_0x650;         /* 0x650 */
-    u8 field_0x654[0xC];     /* 0x654 */
-    int field_0x660;         /* 0x660 */
-    cEnemy *field_0x664;     /* 0x664 */
-    u8 field_0x668;          /* 0x668 */
-    u8 field_0x669;          /* 0x669 */
-    u8 field_0x66a;          /* 0x66A */
+    cEnemy *owner;           /* 0x640: who shoots it, NULL = nobody */
+    VEC startPos;            /* 0x650 */
+    u32 state;               /* 0x660: STATE */
+    cEnemy *target;          /* 0x664: the one it is aimed at */
+    u8 wallKind;             /* 0x668: WALL */
+    u8 hitWall;              /* 0x669 */
+    u8 hasTarget;            /* 0x66A: targetPos counts */
     u8 field_0x66b;          /* 0x66B */
-    u32 field_0x66c;         /* 0x66C */
-    f32 syosoku;             /* 0x670 */
-    f32 field_0x674;         /* 0x674 */
-    f32 field_0x678;         /* 0x678 */
-    f32 field_0x67c;         /* 0x67C */
+    u32 hitFlag;             /* 0x66C: of the wall that it hit */
+    f32 syosoku;             /* 0x670: how far it flies in a frame */
+    f32 atkRange;            /* 0x674 */
+    f32 speedY;              /* 0x678: for one that flies in a curve */
+    f32 speedXZ;             /* 0x67C */
     f32 gravity;             /* 0x680 */
-    f32 field_0x684;         /* 0x684 */
-    u16 field_0x688;         /* 0x688 ? */
-    s16 field_0x68a;         /* 0x68A ? */
+    f32 maxDist;             /* 0x684: how far it gets */
+    s16 timer;               /* 0x688 */
+    s16 effTimer;            /* 0x68A */
     s16 field_0x68c;         /* 0x68C ? */
     u16 field_0x68e;         /* 0x68E ? */
-    ATK_CK_WORK field_0x690; /* 0x690 */
+    ATK_CK_WORK atk;         /* 0x690 */
     u8 field_0x6c8[0x8];     /* 0x6C8 */
-    f32 field_0x6d0;         /* 0x6D0 */
-    u8 field_0x6d4[0x4];     /* 0x6D4 */
-    f32 field_0x6d8;         /* 0x6D8 ? */
-    u8 field_0x6dc[0x4];     /* 0x6DC */
-    f32 field_0x6e0;         /* 0x6E0 */
-    f32 field_0x6e4;         /* 0x6E4 */
-    u8 field_0x6e8[0x8];     /* 0x6E8 */
+    VEC field_0x6d0;         /* 0x6D0 */
+    VEC targetPos;           /* 0x6E0 */
     u8 field_0x6f0;          /* 0x6F0 */
     u8 field_0x6f1;          /* 0x6F1 */
-    u8 field_0x6f2;          /* 0x6F2 */
-    u8 field_0x6f3;          /* 0x6F3 */
+    u8 moveKind;             /* 0x6F2: MOVE */
+    u8 shotKind;             /* 0x6F3: GUESS: which effect it has */
     u8 field_0x6f4[0xC];     /* 0x6F4 */
     /* size 0x700 */
 };
