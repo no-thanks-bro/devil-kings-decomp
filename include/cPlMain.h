@@ -48,16 +48,16 @@ struct EMPL_ACTION
     u16 ifNo;   /* 0x10: which if, else and endif belong together */
 }; /* size 0x14 */
 
-extern u8 kaihi_act1[0x28]; /* 0x2AD7D8 ? */
-extern u8 kaihi_act2[0x28]; /* 0x2AD800 ? */
-extern u8 kaihi_act3[0x28]; /* 0x2AD828 ? */
-extern u8 kaihi_act4[0x28]; /* 0x2AD850 ? */
-extern u8 kaihi_act5[0x28]; /* 0x2AD878 ? */
-extern EMPL_ACTION *kaihi_tbl[6]; /* 0x2AD8A0 ? */
-extern u8 kaihi_rand_tbl[0x10]; /* 0x2AD8B8 ? */
-extern u8 kaihi_rate_tbl[0x10]; /* 0x2AD8C8 ? */
-extern u8 fly_kaihi_rate_tbl[0x10]; /* 0x2AD8D8 ? */
-extern u16 PlSelWepTbl[22][6][2]; /* 0x2AD8E8: the files of each weapon of a character: eEmId, 0xFFFF = none */
+extern EMPL_ACTION kaihi_act1[2];
+extern EMPL_ACTION kaihi_act2[2];
+extern EMPL_ACTION kaihi_act3[2];
+extern EMPL_ACTION kaihi_act4[2];
+extern EMPL_ACTION kaihi_act5[2];
+extern EMPL_ACTION *kaihi_tbl[6];
+extern u8 kaihi_rand_tbl[13];
+extern u8 kaihi_rate_tbl[13];
+extern u8 fly_kaihi_rate_tbl[13];
+extern u16 PlSelWepTbl[22][6][2]; /* the files of each weapon of a character: eEmId, 0xFFFF = none */
 
 /* Did an animation that runs backwards pass the frame in this step? */
 template <class T> u32 isStepOverRv(T old, T now, T frame)
