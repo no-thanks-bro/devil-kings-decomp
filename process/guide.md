@@ -74,6 +74,9 @@ The sound library (CSE) and the memory card library (C) are Capcom's and count.
   not have (wrong header), a table with another entry, a complete file without one of its inline functions.
 - A static object with a constructor (`cVib Vib;`, see `src/cVib.cpp`) makes the compiler write `__static_initialization_and_destruction_0$<unit>`, `_GLOBAL_$I$...` and
   `_GLOBAL_$D$...`: take their three `INCLUDE_ASM` lines out when the definition goes in.
+- Strings such as "D:/muhon/prog/cObj.h" in a file's `.rodata` come from inline functions of the shared headers. Until those headers are in `include/`, the file keeps
+  `INCLUDE_DATA` and is partial, even with all functions written. `src/cString.cpp` is a complete file without them.
+- What main uses of a module (`country_init_data`, `cLogo::cLogo()`) is declared and used like anything else; it is compared by name.
 - A complete file must fill its place: ".rodata has 0x20 bytes, 0x30 in the game" = an include is missing (every file with the C++ library begins with "bad_alloc" of `<new>`).
 - A file that main and the modules share: `src/x.cpp`, and `src/modules/x.cpp` with `#include "../x.cpp"` (`newDelete`).
 - A static function without a name in the game: give it one and add `main,0xADDR,name` to `config/symbols.csv`.

@@ -19,8 +19,8 @@ Library:
 
 Addresses: main uses run-time addresses, a module the offset in its file image.
 Relocations: a module stores every relocated field (see decode_local),
-so its targets are exact; pairing a %hi with its %lo follows the registers. main is linked: its
-targets are recovered from jal/j, lui+addiu/load/store and gp-relative accesses, and are a guess where
+so its targets are exact; pairing a %hi with its %lo follows the registers. main is linked: only
+what refers to a module is stored, with its name; its other targets are recovered from jal/j, lui+addiu/load/store and gp-relative accesses, and are a guess where
 a constant happens to look like an address. relocs(func) gives (offset, 'R_MIPS_26|HI16|LO16|GPREL16|32',
 name or address, addend). A target inside the image without a name is given as a number.
 Parsed images are cached in build/image_cache (keyed by the contents of the file and of this script).
@@ -511,6 +511,10 @@ class Image:
                 v = self.word(x)
                 if 0x100000 <= v < img_hi and self.section(v) and (v >= hi or v % 4 == 0):
                     rel[x] = (3, v, 0)
+        # what refers to a module is 0 in the file; the loader fills it in from this table
+        tab, n = self.word(hdr + 4), self.word(hdr + 8)
+        for x in range(tab, tab + 12 * n, 12):
+            rel[self.word(x)] = (ELF_R[self.word(x + 4) & 255], self.symbols[self.word(x + 4) >> 8].name, self.word(x + 8))
 
     # ---- function boundaries
     def _jump_table(self, a, lo, hi):
