@@ -7,6 +7,7 @@
 #include "cGame.h"
 #include "cRoom.h"
 #include "caplib.h"
+#include "eeregs.h"
 #include "em_sub.h"
 #include "global.h"
 #include "libgs.h"

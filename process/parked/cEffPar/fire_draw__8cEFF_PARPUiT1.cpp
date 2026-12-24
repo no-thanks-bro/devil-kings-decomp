@@ -1,4 +1,5 @@
-/* About 80%, all 316 operations are the game's. The loop is right; the head of the packet is not: the constants of the packet lie one register
+/* 79.1%, 312 instructions against 316: the game loads buf four times more in the head. With `*p++` for the head (vif set behind the first one) 80.4%
+   and all 316 operations, but i, vif and the others lie on other places of the stack; here the places are right. The loop is right; the head of the packet is not: the constants of the packet lie one register
    lower than in the game ($a2, $a3, $t0 ... against $a3, $t0, $t1 ... $s0), pointColor gets $s0, needs $s1.
    Proven: `vec` as one pointer to the scratchpad with vec[1], vec[3] (own pointers for them give other calls); two tests with a `return 0` each,
    the pointers between them; `i`, `j`, `k` at the top; no packetSize = 0.
