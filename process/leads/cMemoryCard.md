@@ -1,0 +1,3 @@
+- Other screens have the same functions: BG_Control, BGmove_XY, SetupMoveBG, BlackOut, SetupDark, move_ss_work, ss_auto_repeat, PickupPadData (without a button it returns nothing) match here; take them from `src/modules/cMemoryCard.cpp`. Its fades use other members of SSWk (fadeAlpha, pictureW) than the other screens.
+- Loops with an s16 counter: one counter for several loops, also for the inner ones (init, Setup1stPLData); `return` in BG_Control, not `continue`. A case that does nothing still changes the comparisons of a switch.
+- Open: execSave (`process/parked/cMemoryCard/`). `cMemoryCard_data` shows what a `_data` file is: the headers of its screen, then the tables; the others can be made the same way.

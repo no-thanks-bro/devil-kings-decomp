@@ -7,13 +7,123 @@
 #include "cIdObject.h"
 #include "vec.h"
 
+class cIdPoly4F;
+class cIdPoly4G;
 class cIdPoly4FT;
 class cIdPoly4GT;
+
+/* The tables of the screen (cMemoryCard_data) */
+
+struct SSBgSpeedData
+{
+    f32 targetX; /* 0x00 */
+    f32 targetY; /* 0x04 */
+    f32 speedX;  /* 0x08 */
+    f32 addX;    /* 0x0C */
+    f32 speedY;  /* 0x10 */
+    f32 addY;    /* 0x14 */
+};
+
+/* Where a text stands. */
+struct SSLetterPosData
+{
+    f32 x;       /* 0x00 */
+    f32 y;       /* 0x04 */
+    f32 scaleX;  /* 0x08 */
+    f32 scaleY;  /* 0x0C */
+    u8 color;    /* 0x10: in mc_letter_color_data */
+    u8 field_0x11[3];
+};
+
+/* Where a number stands. */
+struct SSNumericalPosData
+{
+    f32 x;       /* 0x00 */
+    f32 y;       /* 0x04 */
+    f32 scaleX;  /* 0x08 */
+    f32 scaleY;  /* 0x0C */
+    u8 color;    /* 0x10 */
+    u8 field_0x11[3];
+    bool right;  /* 0x14: it ends at x */
+    int digits;  /* 0x18 */
+    u32 center;  /* 0x1C */
+    int field_0x20;
+    u16 polyNum; /* 0x24 */
+    u8 field_0x26[2];
+};
+
+extern SSPolyData memory_card_poly_data[];
+extern SSBgSpeedData mc_type03_speed_data[]; /* GUESS: for ss_w_prog_type03(), nothing uses it */
+extern SSBgSpeedData mc_BG_speed_data[];
+extern SSLetterPosData mc_letter_pos_data[];
+extern SSNumericalPosData mc_numerical_pos_data[];
+extern f32 mc_letter_color_data[][4];
 
 /* Saving and loading. */
 class cMemoryCard : public cIdBase
 {
 public:
+    enum STEP
+    {
+        STEP_INIT = 0,
+        STEP_MAIN = 1,
+        STEP_EXIT = 2,
+        STEP_RELEASE = 3
+    };
+    /* Why the screen is open, cGame::memoryCardMode */
+    enum MODE
+    {
+        MODE_RESULT = 0,      /* saves behind a battle */
+        MODE_UNLOCK = 1,      /* says which characters can be chosen now, then as MODE_ENDING */
+        MODE_ENDING = 2,      /* saves that the game was won */
+        MODE_OPTION_LOAD = 3, /* from the menu of the options */
+        MODE_OPTION_SAVE = 4,
+        MODE_AUTO_LOAD = 5    /* when the game is started */
+    };
+    /* SetupMCMessage() */
+    enum MESSAGE
+    {
+        MESSAGE_CURSOR_ON = 1, /* "Yes No" with the cursor */
+        MESSAGE_CURSOR_OFF = 2,
+        MESSAGE_ALL_OFF = 3,
+        MESSAGE_QUIT_SAVE = 4,
+        MESSAGE_OVERWRITE = 6,
+        MESSAGE_NOT_SAVED = 7,
+        MESSAGE_CLEAR_NOT_SAVED = 8,
+        MESSAGE_NO_DATA_START = 9,
+        MESSAGE_NO_CARD_START = 10,
+        MESSAGE_LOAD = 11,
+        MESSAGE_NO_CARD = 12,
+        MESSAGE_NEXT_ON = 13, /* "Next" with its cursor */
+        MESSAGE_NEXT_OFF = 14,
+        MESSAGE_SAVE_CLEAR = 15,
+        MESSAGE_CLEAR_NOT_SAVED_2 = 16,
+        MESSAGE_NO_CARD_2 = 17,
+        MESSAGE_SAVE = 18,
+        MESSAGE_NO_DATA = 19,
+        MESSAGE_SAVE_GAME = 20,
+        MESSAGE_LOAD_FAILED = 21,
+        MESSAGE_AUTO_LOAD_FAILED = 22
+    };
+    enum
+    {
+        BG_MAX = 12,
+        WORK_MAX = 253,
+        WORK_NONE = 0xFF,
+        UNLOCK_MAX = 3
+    };
+    enum ANSWER
+    {
+        ANSWER_NONE = 0,
+        ANSWER_YES = 1,
+        ANSWER_NO = 2
+    };
+    enum
+    {
+        PAUSE_FULL = 0x80,   /* pauseAction: it is dark now, else SS_PAUSE_ACTION */
+        BLACK_STEP_END = 0x63 /* SSBlackOut::step */
+    };
+
     cMemoryCard();
     virtual ~cMemoryCard();
     virtual int execute();
@@ -47,7 +157,7 @@ public:
     void ss_w_DrawOff(u8, u16);
     void ss_w_DrawOn(u8, u16);
     void ss_w_update(u8, u16);
-    void ss_w_Release(u8, u16); /* return type ? */
+    void ss_w_Release(u8, u16);
     void ss_w_Poly(cLoadID &, SSWk *);
     void ss_w_SetTex(SSWk *);
     void ss_w_prog_type00(SSWk *);
@@ -85,89 +195,50 @@ public:
     int CheckEndingData(u16, u8);
     virtual void toRelease()
     {
-        field_0x530 = 3;
-        field_0x1177 = 1;
-        field_0x534 = 0;
+        step = STEP_RELEASE;
+        isReset = 1;
+        releaseStep = 0;
     }
 
-    int field_0x530;              /* 0x530 */
-    u8 field_0x534;               /* 0x534 */
-    u8 field_0x535;               /* 0x535 */
-    u8 field_0x536;               /* 0x536 */
-    u8 field_0x537;               /* 0x537 */
-    u8 field_0x538;               /* 0x538 ? */
-    u8 field_0x539[0xF];          /* 0x539 */
-    f32 field_0x548;              /* 0x548 ? */
-    f32 field_0x54c;              /* 0x54C ? */
-    f32 field_0x550;              /* 0x550 */
-    u8 field_0x554[368];          /* 0x554 ?: 4 of 0x5c bytes, float first in each */
-    u8 field_0x6c4[0x47];         /* 0x6C4 */
-    u8 field_0x70b;               /* 0x70B ? */
-    u8 field_0x70c;               /* 0x70C ? */
-    u8 field_0x70d;               /* 0x70D ? */
-    u8 field_0x70e[0x2];          /* 0x70E */
-    u16 field_0x710;              /* 0x710 ? */
-    u8 field_0x712[0x55];         /* 0x712 */
-    u8 field_0x767;               /* 0x767 ? */
-    u8 field_0x768;               /* 0x768 ? */
-    u8 field_0x769;               /* 0x769 ? */
-    u8 field_0x76a[0x2];          /* 0x76A */
-    u8 field_0x76c[184];          /* 0x76C ?: 2 of 0x5c bytes, u16 first in each */
-    u8 field_0x824[0x57];         /* 0x824 */
-    u8 field_0x87b;               /* 0x87B ? */
-    u8 field_0x87c[0x110];        /* 0x87C */
-    cIdObject *field_0x98c;       /* 0x98C */
-    cIdObject *field_0x990;       /* 0x990 */
-    cIdPoly4FT *field_0x994[250]; /* 0x994 */
-    cIdPoly4GT *field_0xd7c[4];   /* 0xD7C */
-    u8 field_0xd8c[0x1];          /* 0xD8C */
-    s8 field_0xd8d;               /* 0xD8D */
-    u8 field_0xd8e[0x2];          /* 0xD8E */
-    f32 field_0xd90;              /* 0xD90 */
-    u8 field_0xd94;               /* 0xD94 ? */
-    u8 field_0xd95[9];            /* 0xD95 ? */
-    u8 field_0xd9e;               /* 0xD9E ? */
-    u8 field_0xd9f[0xF3];         /* 0xD9F */
-    u8 field_0xe92[254];          /* 0xE92 ? */
-    void *field_0xf90;            /* 0xF90 ? */
-    void *field_0xf94;            /* 0xF94 */
-    cLoadID field_0xf98;          /* 0xF98 */
-    s8 field_0x113c;              /* 0x113C ? */
-    u8 field_0x113d;              /* 0x113D ? */
-    u8 field_0x113e[0x2];         /* 0x113E */
-    u16 field_0x1140;             /* 0x1140 ? */
-    u8 field_0x1142;              /* 0x1142 */
-    u8 field_0x1143;              /* 0x1143 */
-    u8 field_0x1144;              /* 0x1144 ? */
-    u8 field_0x1145[0x3];         /* 0x1145 */
-    f32 field_0x1148;             /* 0x1148 */
-    int field_0x114c;             /* 0x114C ? */
-    int field_0x1150;             /* 0x1150 ? */
-    int field_0x1154;             /* 0x1154 ? */
-    u8 field_0x1158;              /* 0x1158 */
-    u8 field_0x1159;              /* 0x1159 */
-    u8 field_0x115a;              /* 0x115A */
-    u8 field_0x115b[0x3];         /* 0x115B */
-    u16 field_0x115e;             /* 0x115E ? */
-    u16 field_0x1160;             /* 0x1160 ? */
-    u8 field_0x1162[0x2];         /* 0x1162 */
-    int field_0x1164;             /* 0x1164 ? */
-    int field_0x1168;             /* 0x1168 ? */
-    u8 field_0x116c;              /* 0x116C */
-    u8 field_0x116d;              /* 0x116D ? */
-    u8 field_0x116e[0x1];         /* 0x116E */
-    u8 field_0x116f;              /* 0x116F */
-    int field_0x1170;             /* 0x1170 ? */
-    u8 field_0x1174[0x3];         /* 0x1174 */
-    u8 field_0x1177;              /* 0x1177 */
-    u8 field_0x1178[0x8];         /* 0x1178 */
+    int step;                     /* 0x530: STEP */
+    u8 releaseStep;               /* 0x534 */
+    u8 mode;                      /* 0x535: MODE */
+    u8 modeStep;                  /* 0x536 */
+    u8 subStep;                   /* 0x537 */
+    u8 subStep2;                  /* 0x538: GUESS: only ever set to 0 */
+    BGWk bg[BG_MAX];              /* 0x53C */
+    /* The pictures of the parts, one list for each kind */
+    cIdPoly4F *poly4F[1];         /* 0x98C */
+    cIdPoly4G *poly4G[1];         /* 0x990 */
+    cIdPoly4FT *poly4FT[250];     /* 0x994 */
+    cIdPoly4GT *poly4GT[4];       /* 0xD7C */
+    SSLetterFade letterFade;      /* 0xD8C */
+    u8 workNum;                   /* 0xD94 */
+    u8 activeNo[WORK_MAX];        /* 0xD95: the parts that are in use, WORK_NONE behind the last */
+    u8 activeNoOld[WORK_MAX];     /* 0xE92: the same at the start of the frame */
+    u8 *activeOldNow;             /* 0xF90: in activeNoOld */
+    u8 *activeNow;                /* 0xF94: in activeNo */
+    cLoadID loadId;               /* 0xF98 */
+    s8 repeatStep;                /* 0x113C */
+    s8 repeatTimer;               /* 0x113D */
+    u8 field_0x113e[2];
+    s16 unlockTimer;              /* 0x1140: frames until a button is taken */
+    u8 answer;                    /* 0x1142: ANSWER */
+    u8 pauseAction;               /* 0x1143: SS_PAUSE_ACTION, PAUSE_FULL */
+    u8 pauseStep;                 /* 0x1144 */
+    f32 pauseAlpha;               /* 0x1148 */
+    int unlockMsg[UNLOCK_MAX];    /* 0x114C: the texts for new characters, -1 = none */
+    SSBlackOut blackOut;          /* 0x1158 */
+    u8 existStep;                 /* 0x116C: MCExistCheck() */
+    u8 field_0x116d;
+    u8 field_0x116e;
+    u8 isNoSave;                  /* 0x116F: 1 = the player does not want to save or load */
+    int cardState;                /* 0x1170: 0 = there is none, 1 = there is one, 2 = not known yet */
+    u8 field_0x1174[3];
+    u8 isReset;                   /* 0x1177: the data goes back to what was saved */
     /* size 0x1180 */
 };
 
 int firstCheckSub();
-
-extern "C" {
-void appInitialize(); /* parameters and return type ? */
-}
 
 #endif

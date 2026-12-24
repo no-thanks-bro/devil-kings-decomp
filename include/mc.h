@@ -85,9 +85,78 @@ enum {
     MC_FILE_SAVE = 0
 };
 
+enum { MC_CARD_NUM = 1, MC_FILE_NUM = 5 };
+
+/* Behind each part of the save file */
+typedef struct MC_TRAILER {
+    u16 state; /* TRAILER_... */
+    u16 sum;
+} MC_TRAILER;
+
+/* A place for data in the save file */
+typedef struct MC_DATA {
+    u32 flag;       /* 0x0 */
+    u8* header;     /* 0x4 */
+    MC_TRAILER* trailer; /* 0x8: of the header */
+} MC_DATA;
+
+typedef struct MC_FILE {
+    u32 flag;        /* 0x00 */
+    char name[32];   /* 0x04 */
+    int size;        /* 0x24 */
+    int type;        /* 0x28: MC_FILE_... */
+    int data_num;    /* 0x2C: from here on for the save file */
+    int sys_size;    /* 0x30 */
+    int header_size; /* 0x34 */
+    int body_size;   /* 0x38 */
+    u8* create_data; /* 0x3C: the contents of another file */
+} MC_FILE;
+
+/* The save file in memory: all of it but the bodies, of which there is one */
+typedef struct MC_REQUEST {
+    int file;                 /* 0x00 */
+    u8* buf;                  /* 0x04 */
+    u8* sys;                  /* 0x08 */
+    MC_TRAILER* sys_trailer;  /* 0x0C */
+    MC_DATA* data;            /* 0x10 */
+    u8* body;                 /* 0x14 */
+    MC_TRAILER* body_trailer; /* 0x18 */
+} MC_REQUEST;
+
+typedef struct MC_WORK {
+    void (*exec)(void);     /* 0x000: the running request */
+    char folder[32];        /* 0x004 */
+    u32 card[MC_CARD_NUM];     /* 0x024 */
+    MC_FILE file[MC_FILE_NUM]; /* 0x028 */
+    MC_REQUEST req;         /* 0x168 */
+    int status;             /* 0x184 */
+    int step;               /* 0x188: of the request */
+    int error;              /* 0x18C */
+    int result;             /* 0x190: of the operation */
+    int op_step;            /* 0x194 */
+    int broken;             /* 0x198: not all was read or written */
+    int retry;              /* 0x19C */
+    int fd;                 /* 0x1A0 */
+    int port;               /* 0x1A4 */
+    int file_no;            /* 0x1A8 */
+    int data_no;            /* 0x1AC */
+    int offset;             /* 0x1B0 */
+    int size;               /* 0x1B4 */
+    u8* buf;                /* 0x1B8 */
+    int req_file;           /* 0x1BC */
+    int watch_port;         /* 0x1C0 */
+    int select;             /* 0x1C4 */
+    int cmd;                /* 0x1C8 */
+    int ret;                /* 0x1CC: what the library reports */
+    int type;               /* 0x1D0 */
+    int free;               /* 0x1D4 */
+    int format;             /* 0x1D8 */
+} MC_WORK;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
+extern MC_WORK mcWork;
 void mcInitialize(void);
 void mcExecute(void);
 int mcGetStatus(void);

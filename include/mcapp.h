@@ -4,23 +4,32 @@
 
 #include "types.h"
 
-/* Why the menu is open (MC_access_type) */
+/* Why the menu is open (MC_access_type), see cMemoryCard::MODE */
 enum {
-    MC_ACCESS_OPTION_LOAD = 5 /* GUESS: the load of the options menu */
+    MC_ACCESS_AUTO_LOAD = 5 /* when the game is started */
 };
 
 typedef struct APP_WORK {
-    void (*exec)(void); /* 0x00 */
-    u8 field_0x04[0xC];
-    int cursor; /* 0x10: of a question: 0 = yes, 1 = no */
+    void (*exec)(void); /* 0x00: runs in each frame, 0 = nothing */
+    void *buf;          /* 0x04: memory for the save file */
+    int field_0x08;
+    int step;           /* 0x0C: of exec */
+    int cursor;         /* 0x10: of a question: 0 = yes, 1 = no */
+    int port;           /* 0x14 */
+    int data_no;        /* 0x18 */
+    int status;         /* 0x1C: mcGetStatus() */
+    int status_old;     /* 0x20: in the last frame */
+    int field_0x24;
 } APP_WORK;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 extern APP_WORK appWork;
-extern int menu_cursor; /* the same as it is shown */
+extern int menu_cursor[2]; /* the same: now, and as it is shown */
 extern int MC_access_type;
+void appInitialize(void);
+void appExecute(void);
 #ifdef __cplusplus
 }
 #endif

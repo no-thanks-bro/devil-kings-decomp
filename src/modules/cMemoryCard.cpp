@@ -1,0 +1,3268 @@
+/* The screen that saves and loads. */
+#include "cMemoryCard.h"
+#include "cObj.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cADX.h"
+#include "cGame.h"
+#include "cIdDrawManager.h"
+#include "cIdPoly4F.h"
+#include "cIdPoly4FT.h"
+#include "cIdPoly4G.h"
+#include "cIdPoly4GT.h"
+#include "cIdStrManager.h"
+#include "cMemory.h"
+#include "cPlCtrl.h"
+#include "cSndSE.h"
+#include "cVram.h"
+#include "global.h"
+#include "libc.h"
+#include "libcdvd.h"
+#include "libpad.h"
+#include "main_sub.h"
+#include "mc.h"
+#include "mcapp.h"
+#include "pad.h"
+#include "sifdev.h"
+#include "stdio.h"
+#include "sub_draw.h"
+#include "sub_id.h"
+#include "include_asm.h"
+
+#define SOURCE_FILE "D:/muhon/prog/cMemoryCard.cpp"
+
+/* Numbers of files and sounds */
+enum
+{
+    FILE_MEMORY_CARD_ID = 0x12D,
+    FILE_MEMORY_CARD_MSG = 0x4C6,
+    FILE_MEMORY_CARD_REPLACE = 0x4C7,
+    FILE_MEMORY_CARD_FONT = 0x4C8,
+    FILE_MEMORY_CARD_ASCII = 0x4C9,
+    FILE_MEMORY_CARD_TEX = 0x4CA,
+    TEX_NUMBER = 0x23,
+    SE_CURSOR = 0,
+    SE_CANCEL = 2,
+    SE_OK = 34
+};
+
+/* The texts of the file */
+enum TEXT
+{
+    TEXT_CHECKING = 0x00,
+    TEXT_NO_CARD_START = 0x01,
+    TEXT_NO_DATA_START = 0x02,
+    TEXT_NO_SPACE_START = 0x03,
+    TEXT_LOAD_FAILED_START = 0x04,
+    TEXT_SAVE = 0x0A,
+    TEXT_OVERWRITE = 0x0B,
+    TEXT_SAVING = 0x0C,
+    TEXT_SAVE_OK = 0x0D,
+    TEXT_SAVE_FAILED = 0x0E,
+    TEXT_NO_CARD = 0x0F,
+    TEXT_NO_SPACE = 0x11,
+    TEXT_BROKEN = 0x12,
+    TEXT_CREATE = 0x13,
+    TEXT_NO_FORMAT = 0x14,
+    TEXT_FORMATTING = 0x15,
+    TEXT_FORMAT_FAILED = 0x17,
+    TEXT_QUIT_SAVE = 0x18,
+    TEXT_SAVE_CLEAR = 0x19,
+    TEXT_CLEAR_NOT_SAVED = 0x1A,
+    TEXT_SAVE_GAME = 0x1B,
+    TEXT_NOT_SAVED = 0x1D,
+    TEXT_LOAD = 0x1E,
+    TEXT_LOADING = 0x1F,
+    TEXT_LOAD_OK = 0x20,
+    TEXT_LOAD_FAILED = 0x22,
+    TEXT_NO_DATA = 0x23,
+    TEXT_LOAD_FAILED_BROKEN = 0x24,
+    TEXT_AUTO_LOAD_FAILED = 0x25,
+    TEXT_NEXT = 0x26,
+    TEXT_YES_NO = 0x29,
+    TEXT_UNLOCK_HORNET = 0x32,
+    TEXT_UNLOCK_PUFF = 0x33,
+    TEXT_UNLOCK_TALON = 0x34,
+    TEXT_UNLOCK_IRON_OX = 0x36,
+    TEXT_UNLOCK_Q_BALL = 0x3B,
+    TEXT_UNLOCK_FROST = 0x3E
+};
+
+/* SSWk::step of the parts that fade, and some values of this screen */
+enum
+{
+    FADE_STEP_WAIT = 0,
+    FADE_STEP_MAIN = 1,
+    FADE_STEP_OUT = 2,
+    FADE_STEP_IN = 3,
+    ACTION_DELETE = 4, /* SSWk::action, only a number */
+    KIND_SOUND = 0x63  /* SSWk::kind: a sound is heard when it appears */
+};
+/* BGWk::step */
+enum
+{
+    BG_STEP_STOP = 1,
+    BG_STEP_MOVE = 2,
+    BG_STEP_PAD = 0x63 /* GUESS: moved with the arrow buttons, for the developers */
+};
+
+/* The rows of memory_card_poly_data */
+enum PART
+{
+    PART_CURSOR = 0,
+    PART_NEXT_CURSOR = 1,
+    PART_BACK = 2, /* GUESS */
+    PART_MESSAGE = 3,
+    PART_YES_NO = 4,
+    PART_NEXT = 5,
+    PART_MAX = 10
+};
+
+/* What the menu knows of the card. */
+struct MC_MENU_WORK
+{
+    enum MENU_STEP
+    {
+        MENU_MAIN = 0,
+        MENU_WAIT_CARD = 1,
+        MENU_QUIT = 2
+    };
+
+    u8 step;     /* 0x00 */
+    u8 field_0x01;
+    u8 field_0x02;
+    u8 field_0x03;
+    u8 request;  /* 0x04: 1 = nextStep is new */
+    u8 nextStep; /* 0x05 */
+    u8 isQuiet;  /* 0x06: 1 = the text stays as it is */
+    u32 status;  /* 0x08: mcGetStatus(), of the check of the card */
+    u8 menuStep; /* 0x0C: MENU_STEP */
+    u8 field_0x0d[3];
+    u8 isPulled; /* 0x10: the card was taken out */
+    u8 field_0x11[3];
+    u8 field_0x14;
+    u8 field_0x15;
+    u8 field_0x16[0xA];
+    /* size 0x20 */
+};
+
+/* exit_status: how saving and loading ended */
+enum EXIT_STATUS
+{
+    EXIT_OK = 1,
+    EXIT_ERROR = 2,
+    EXIT_LOAD_ERROR = 3,
+    EXIT_CANCEL = 4,
+    EXIT_NO_CARD = 6,
+    EXIT_NO_DATA_START = 7,
+    EXIT_NO_DATA = 8,
+    EXIT_OTHER = 9,
+    EXIT_NO_SPACE = 0x63
+};
+
+/* save_status, load_status */
+enum
+{
+    RESULT_NONE = 0,
+    RESULT_OK = 1,
+    RESULT_ERROR = 2
+};
+
+/* The last value of modeStep */
+enum { MODE_STEP_END = 0x63 };
+
+enum { ICON_SIZE = 0x1D258, ICON_SYS_SIZE = 0x3C4 };
+
+/* The files on the card */
+enum
+{
+    CARD_FILE_SAVE = 0,
+    CARD_FILE_ICON_0 = 1,
+    CARD_FILE_ICON_1 = 2,
+    CARD_FILE_ICON_2 = 3,
+    CARD_FILE_ICON_SYS = 4
+};
+
+enum { AUTO_LOAD_WAIT = 180 };
+
+#define PAD_ARROW (SCE_PADLup | SCE_PADLright | SCE_PADLdown | SCE_PADLleft)
+
+static u8 *icon0 = NULL;
+static u8 *icon1 = NULL;
+static u8 *icon2 = NULL;
+
+/* When the sheets begin to move: in, out */
+u16 MC_MoveBGTimeData[2][9] = { 0 };
+
+/* Where the cursor stands: at "Yes", "No" and "Next" */
+f32 MC_Menu1CursorData[3][2] = {
+    { 208.0f, 294.0f },
+    { 296.0f, 294.0f },
+    { 388.0f, 360.0f }
+};
+
+/* PLAYER_STATUS::field_0x008 at the start */
+int HistoryMaskData[PLAYER_MAX] = {
+    0x4499, 0x0002, 0x0224, 0x4499, 0x4499, 0x0224, 0x8040, 0x4499,
+    0x0100, 0x0224, 0x4499, 0x0800, 0x1000, 0x22000, 0x4499, 0x8040
+};
+
+/* The country in which each character begins */
+u8 FirstCountryNum[PLAYER_MAX] = { 3, 1, 2, 3, 3, 2, 1, 3, 1, 2, 3, 1, 1, 1, 3, 1 };
+
+SSWk ss_w[PART_MAX];
+JOY_WORK my_joy;
+static u8 iconSys[ICON_SYS_SIZE] __attribute__((aligned(64)));
+u8 exit_status;
+u8 disp_next; /* 1 = "Next" is shown */
+u8 mc_system_processing; /* 1 = saving or loading is over */
+int menu_cursor[2];
+u8 cursor_move;
+u8 load_status;
+u8 save_status;
+MC_MENU_WORK mcwk;
+u16 m_ss_key_buff; /* the buttons of this frame, the arrow buttons again and again while they are held */
+u8 mc_auto_rno;
+u8 mc_auto_GO; /* 1 = goes on without a button */
+s16 mc_auto_timer;
+u8 SE_request;
+u32 SE_code;
+APP_WORK appWork;
+
+static void setupFiles();
+static void setExec(void (*exec)(void));
+static void execFirstCheck();
+static void execWaitCard();
+static void readIconSys();
+static void readIcons();
+static void setupSaveData(int dataNo);
+void execSave();
+static void execLoad();
+static void inputYesNo();
+static int checkLoad();
+static int checkSave();
+static void dispYesNo();
+static void resetPlayerData(u16);
+
+cMemoryCard::cMemoryCard() : step(STEP_INIT)
+{
+}
+
+cMemoryCard::~cMemoryCard()
+{
+}
+
+int cMemoryCard::execute()
+{
+    int end = 0;
+
+    Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
+    ss_auto_repeat();
+    answer = ANSWER_NONE;
+    if (step != STEP_INIT) {
+        msgManager.startMsg();
+        grIdStrManager->InitFrame();
+        setMsgMargin(&msgManager, -2.0f, 2.0f);
+    }
+    BG_Control();
+    switch (step) {
+    case STEP_INIT:
+        init();
+        break;
+    case STEP_MAIN:
+        main();
+        break;
+    case STEP_EXIT:
+        exit();
+        break;
+    case STEP_RELEASE:
+        release();
+        if (blackOut.state == SSBlackOut::STATE_END)
+            end = 1;
+        else
+            end = 0;
+        break;
+    }
+    if (SE_request == 1)
+        SndSE.seReq2D(Game.get_core0BankNo(), SE_code, 0);
+    SE_request = 0;
+    appExecute();
+    BlackOut();
+    menu_cursor[1] = menu_cursor[0];
+    return end;
+}
+
+void cMemoryCard::init()
+{
+    VEC xywh;
+    s16 i;
+    SSWk *work;
+    cMsgManager *msg;
+
+    blackOut.step = SSBlackOut::STEP_INIT;
+    blackOut.kind = SSBlackOut::KIND_BRIGHT;
+    blackOut.state = SSBlackOut::STATE_WAIT;
+    disp_next = 0;
+    mode = Game.memoryCardMode;
+    MC_access_type = Game.memoryCardMode;
+    icon0 = (u8 *)Memory.allocHeap(ICON_SIZE, cMemory::HEAP_DEFAULT, 0, 0x80, SOURCE_FILE, 418);
+    icon1 = (u8 *)Memory.allocHeap(ICON_SIZE, cMemory::HEAP_DEFAULT, 0, 0x80, SOURCE_FILE, 419);
+    icon2 = (u8 *)Memory.allocHeap(ICON_SIZE, cMemory::HEAP_DEFAULT, 0, 0x80, SOURCE_FILE, 420);
+    appInitialize();
+    commonInit();
+    Sys.work = Sys.workNow;
+    Set_bg_mode(1, 0, 0, 0);
+    Sys.work = Sys.workNow;
+    memset(&mcwk, 0, sizeof(mcwk));
+    isNoSave = 1;
+    existStep = 0;
+    field_0x116d = 0;
+    ss_w_setup_init_data();
+    step = STEP_MAIN;
+    cVram_work.initIDMap();
+    texManager.clear();
+    for (i = 0; i < PART_MAX; i++) {
+        if (ss_w[i].use == 1) {
+            switch (ss_w[i].polyKind) {
+            case SS_POLY_4F:
+                poly4F[ss_w[i].polyNo] = grIdDrawManager->ReqIdPoly4F();
+                break;
+            case SS_POLY_4FT:
+                poly4FT[ss_w[i].polyNo] = grIdDrawManager->ReqIdPoly4FT();
+                break;
+            case SS_POLY_4G:
+                poly4G[ss_w[i].polyNo] = grIdDrawManager->ReqIdPoly4G();
+                break;
+            case SS_POLY_4GT:
+                poly4GT[ss_w[i].polyNo] = grIdDrawManager->ReqIdPoly4GT();
+                break;
+            }
+        } else {
+            break;
+        }
+    }
+    loadId.load(FILE_MEMORY_CARD_ID);
+    texManager.init(loadId.getTexHeader()->num);
+    loadId.settingTexManager(&texManager, true);
+    work = ss_w;
+    for (i = 0; i < PART_MAX; i++) {
+        if (work->use == 1) {
+            switch (work->polyKind) {
+            case SS_POLY_MSG:
+            case SS_POLY_MSG_2:
+            case SS_POLY_MSG_3:
+                break;
+            default:
+                ss_w_SetTex(work);
+                ss_w_Poly(loadId, work);
+                ss_w_update(work->polyKind, work->polyNo);
+                ss_w_DrawOff(work->polyKind, work->polyNo);
+                ss_w_get_XYWH(work, xywh);
+                work->x = xywh[0];
+                work->y = xywh[1];
+                work->pictureW = xywh[2];
+                work->pictureH = xywh[3];
+                break;
+            }
+        } else {
+            break;
+        }
+        work++;
+    }
+    msg = &msgManager;
+    msg->init(0);
+    msg->priority = 1;
+    msg->loadTex(FILE_MEMORY_CARD_TEX, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE,
+                 cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE);
+    msg->loadExternalFont(LANGUAGE_ENGLISH);
+    msg->loadMsgData(FILE_MEMORY_CARD_MSG, FILE_MEMORY_CARD_REPLACE, FILE_MEMORY_CARD_FONT, FILE_MEMORY_CARD_ASCII);
+    for (i = 0; i < 2; i++)
+        menu_cursor[i] = 0;
+    blackOut.state = SSBlackOut::STATE_START;
+}
+
+void cMemoryCard::main()
+{
+    commonMove();
+    move();
+}
+
+void cMemoryCard::move()
+{
+    switch (mode) {
+    case MODE_RESULT:
+    case MODE_OPTION_SAVE:
+        switch (mcwk.menuStep) {
+        case MC_MENU_WORK::MENU_MAIN:
+            AfterResult();
+            if (isNoSave == 0) {
+                switch (mcwk.status) {
+                case MC_NO_CARD_ASK:
+                    mcwk.menuStep = MC_MENU_WORK::MENU_WAIT_CARD;
+                    modeStep = 0;
+                    subStep = 0;
+                    mcwk.isQuiet = 1;
+                    setExec(execFirstCheck);
+                    break;
+                case MC_NO_SPACE_ASK:
+                case MC_CARD_OK:
+                case MC_NO_SAVE_FILE_ASK:
+                case MC_BROKEN_SYSTEM_ASK:
+                    break;
+                }
+            }
+            break;
+        case MC_MENU_WORK::MENU_WAIT_CARD:
+            if (WaitSlotCard()) {
+                mcwk.menuStep = MC_MENU_WORK::MENU_MAIN;
+                modeStep = 0;
+                subStep = 0;
+                appWork.exec = NULL;
+            }
+            break;
+        case MC_MENU_WORK::MENU_QUIT:
+            if (AskExitMC()) {
+                step = STEP_EXIT;
+                mode = MODE_RESULT;
+                modeStep = 0;
+                subStep = 0;
+                appWork.exec = NULL;
+            }
+            break;
+        }
+        CheckDispNext();
+        break;
+    case MODE_UNLOCK:
+        if (UnlockPlayer()) {
+            Game.memoryCardMode = MODE_ENDING;
+            mode = MODE_ENDING;
+            modeStep = 0;
+            subStep = 0;
+        }
+        break;
+    case MODE_ENDING:
+        switch (mcwk.menuStep) {
+        case MC_MENU_WORK::MENU_MAIN:
+            AfterEnding();
+            if (isNoSave == 0) {
+                switch (mcwk.status) {
+                case MC_NO_CARD_ASK:
+                    mcwk.menuStep = MC_MENU_WORK::MENU_WAIT_CARD;
+                    modeStep = 0;
+                    subStep = 0;
+                    mcwk.isQuiet = 1;
+                    setExec(execFirstCheck);
+                    break;
+                case MC_NO_SPACE_ASK:
+                case MC_CARD_OK:
+                case MC_NO_SAVE_FILE_ASK:
+                case MC_BROKEN_SYSTEM_ASK:
+                    break;
+                }
+            }
+            break;
+        case MC_MENU_WORK::MENU_WAIT_CARD:
+            if (WaitSlotCard()) {
+                mcwk.menuStep = MC_MENU_WORK::MENU_MAIN;
+                modeStep = 0;
+                subStep = 0;
+                appWork.exec = NULL;
+            }
+            break;
+        case MC_MENU_WORK::MENU_QUIT:
+            if (AskExitMC()) {
+                step = STEP_EXIT;
+                mode = MODE_RESULT;
+                modeStep = 0;
+                subStep = 0;
+                appWork.exec = NULL;
+            }
+            break;
+        }
+        CheckDispNext();
+        break;
+    case MODE_OPTION_LOAD:
+        OptionLoad();
+        CheckDispNext();
+        break;
+    case MODE_AUTO_LOAD:
+        AutoLoad();
+        CheckDispNext();
+        break;
+    }
+    move_ss_work();
+    if (appWork.status & MC_WAIT_YES_NO) {
+        DispYESorNO();
+        SetupMCMessage(MESSAGE_NEXT_OFF);
+    }
+    disp_next = 0;
+}
+
+void cMemoryCard::CheckDispNext()
+{
+    if (disp_next == 1)
+        SetupMCMessage(MESSAGE_NEXT_ON);
+    else
+        SetupMCMessage(MESSAGE_NEXT_OFF);
+}
+
+/* The bits of GAME_SAVE_DATA::usablePlayer. GUESS: whose bit it is comes from the text. */
+enum
+{
+    USABLE_START = 0x3F,
+    USABLE_FROST = 1 << 6,
+    USABLE_TALON = 1 << 7,
+    USABLE_HORNET = 1 << 8,
+    USABLE_PUFF = 1 << 9,
+    USABLE_Q_BALL = 1 << 10,
+    USABLE_IRON_OX = 1 << 11,
+    USABLE_13 = 1 << 13
+};
+
+/* 1 = all texts were shown. */
+int cMemoryCard::UnlockPlayer()
+{
+    switch (modeStep) {
+    case 0:
+        modeStep++;
+        unlockMsg[0] = -1;
+        unlockMsg[1] = -1;
+        unlockMsg[2] = -1;
+        switch (Game.selectPlayerNo) {
+        case 1:
+            if (!(Game.data.usablePlayer & USABLE_PUFF)) {
+                Game.data.usablePlayer |= USABLE_PUFF;
+                unlockMsg[0] = TEXT_UNLOCK_PUFF;
+            }
+            break;
+        case 2:
+            if (!(Game.data.usablePlayer & USABLE_IRON_OX)) {
+                Game.data.usablePlayer |= USABLE_IRON_OX;
+                unlockMsg[0] = TEXT_UNLOCK_IRON_OX;
+            }
+            break;
+        case 3:
+            if (!(Game.data.usablePlayer & USABLE_HORNET)) {
+                Game.data.usablePlayer |= USABLE_HORNET;
+                unlockMsg[0] = TEXT_UNLOCK_HORNET;
+            }
+            break;
+        case 5:
+            if (!(Game.data.usablePlayer & USABLE_TALON)) {
+                Game.data.usablePlayer |= USABLE_TALON;
+                unlockMsg[0] = TEXT_UNLOCK_TALON;
+            }
+            break;
+        case 4:
+            if (!(Game.data.usablePlayer & USABLE_Q_BALL)) {
+                Game.data.usablePlayer |= USABLE_Q_BALL;
+                unlockMsg[0] = TEXT_UNLOCK_Q_BALL;
+            }
+            break;
+        case 15:
+            if (!(Game.data.usablePlayer & USABLE_FROST)) {
+                Game.data.usablePlayer |= USABLE_FROST;
+                unlockMsg[0] = TEXT_UNLOCK_FROST;
+            }
+            break;
+        case 20: /* GUESS: the game has room for numbers up to this one */
+            break;
+        }
+    case 1:
+        if (unlockMsg[0] == -1)
+            return 1;
+        unlockTimer = 30;
+        modeStep++;
+        ss_w[PART_MESSAGE].action = SS_ON;
+        ss_w[PART_MESSAGE].dataNo = unlockMsg[0];
+        SetupMCMessage(MESSAGE_NEXT_ON);
+        break;
+    case 2:
+        if (--unlockTimer <= 0) {
+            unlockTimer = 0;
+            if (my_joy.trg & SCE_PADRdown) {
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+                if (unlockMsg[1] == -1)
+                    return 1;
+                unlockTimer = 30;
+                modeStep++;
+                ss_w[PART_MESSAGE].action = SS_ON;
+                ss_w[PART_MESSAGE].dataNo = unlockMsg[1];
+            }
+        }
+        break;
+    case 3:
+        if (--unlockTimer <= 0) {
+            unlockTimer = 0;
+            if (my_joy.trg & SCE_PADRdown) {
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+                if (unlockMsg[2] == -1)
+                    return 1;
+                unlockTimer = 30;
+                modeStep++;
+                ss_w[PART_MESSAGE].action = SS_ON;
+                ss_w[PART_MESSAGE].dataNo = unlockMsg[2];
+            }
+        }
+        break;
+    case 4:
+        if (--unlockTimer <= 0) {
+            unlockTimer = 0;
+            if (my_joy.trg & SCE_PADRdown) {
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+                return 1;
+            }
+        }
+        break;
+    }
+    return 0;
+}
+
+/* 1 = every character but number 13 has won the war, for the first time. */
+int cMemoryCard::CheckAllClear()
+{
+    if (Game.data.usablePlayer & USABLE_13)
+        return 0;
+    for (s16 i = 0; i < PLAYER_MAX; i++) {
+        if (i != 13 && !Game.CheckEndingData(i, ENDING_ANY))
+            return 0;
+    }
+    return 1;
+}
+
+int cMemoryCard::AskExitMC()
+{
+    switch (modeStep) {
+    case 0:
+        modeStep++;
+        answer = ANSWER_NONE;
+        menu_cursor[0] = 1;
+        SetupMCMessage(MESSAGE_QUIT_SAVE);
+        break;
+    case 1:
+        select_YES_or_NO();
+        if (answer == ANSWER_YES)
+            return 1;
+        break;
+    }
+    return 0;
+}
+
+int cMemoryCard::WaitSlotCard()
+{
+    switch (modeStep) {
+    case 0:
+        switch (mcwk.status) {
+        case MC_IDLE:
+            modeStep = 1;
+            mcwk.isQuiet = 0;
+            setExec(execWaitCard);
+            break;
+        case MC_NO_CARD_ASK:
+            if (my_joy.trg & SCE_PADRdown) {
+                mcwk.menuStep = MC_MENU_WORK::MENU_QUIT;
+                modeStep = 0;
+                subStep = 0;
+                subStep2 = 0;
+                appWork.exec = NULL;
+            }
+            break;
+        }
+        break;
+    case 1:
+        if (mcwk.status == MC_IDLE)
+            return 1;
+        break;
+    }
+    return 0;
+}
+
+void cMemoryCard::AfterResult()
+{
+    Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
+    switch (modeStep) {
+    case 0:
+        modeStep = 1;
+        subStep = 0;
+        subStep2 = 0;
+        answer = ANSWER_NONE;
+        menu_cursor[0] = 1;
+        SetupMCMessage(MESSAGE_SAVE_GAME);
+        SetupMCMessage(MESSAGE_CURSOR_ON);
+        break;
+    case 1:
+        select_YES_or_NO();
+        switch (answer) {
+        case ANSWER_YES:
+            switch (subStep) {
+            case 0:
+                modeStep++;
+                subStep = 0;
+                subStep2 = 0;
+                isNoSave = 0;
+                mcwk.isQuiet = 0;
+                SetupMCMessage(MESSAGE_CURSOR_OFF);
+                break;
+            case 1:
+                modeStep = MODE_STEP_END;
+                isNoSave = 1;
+                SetupMCMessage(MESSAGE_CURSOR_OFF);
+                break;
+            }
+            break;
+        case ANSWER_NO:
+            switch (subStep) {
+            case 0:
+                subStep = 1;
+                subStep2 = 0;
+                answer = ANSWER_NONE;
+                menu_cursor[0] = 1;
+                SetupMCMessage(MESSAGE_QUIT_SAVE);
+                SetupMCMessage(MESSAGE_CURSOR_ON);
+                break;
+            case 1:
+                modeStep = 0;
+                subStep = 0;
+                subStep2 = 0;
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (subStep) {
+        case 0:
+            subStep++;
+        case 1:
+            if (mcwk.status == MC_IDLE) {
+                subStep++;
+                mcwk.isQuiet = 1;
+            }
+            break;
+        case 2:
+            subStep++;
+            mcwk.isQuiet = 0;
+            answer = ANSWER_NONE;
+            menu_cursor[0] = 1;
+            mc_system_processing = 0;
+            setExec(execSave);
+            break;
+        case 3:
+            if (mc_system_processing == 1) {
+                switch (exit_status) {
+                case EXIT_CANCEL:
+                    subStep++;
+                    answer = ANSWER_NONE;
+                    menu_cursor[1] = 1;
+                    menu_cursor[0] = 1;
+                    SetupMCMessage(MESSAGE_QUIT_SAVE);
+                    break;
+                case EXIT_ERROR:
+                    subStep = 5;
+                    SetupMCMessage(MESSAGE_NEXT_ON);
+                    break;
+                default:
+                    modeStep = MODE_STEP_END;
+                    break;
+                }
+            }
+            break;
+        case 4:
+            select_YES_or_NO();
+            switch (answer) {
+            case ANSWER_YES:
+                modeStep = MODE_STEP_END;
+                break;
+            case ANSWER_NO:
+                modeStep = 0;
+                subStep = 0;
+                subStep2 = 0;
+                break;
+            }
+            break;
+        case 5:
+            disp_next = 1;
+            SetupMCMessage(MESSAGE_NEXT_ON);
+            if (my_joy.trg & SCE_PADRdown) {
+                answer = ANSWER_YES;
+                subStep = 4;
+                SetupMCMessage(MESSAGE_NEXT_OFF);
+                disp_next = 0;
+                answer = ANSWER_NONE;
+                menu_cursor[0] = 1;
+                menu_cursor[1] = 1;
+                SetupMCMessage(MESSAGE_QUIT_SAVE);
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+            }
+            break;
+        }
+        break;
+    case MODE_STEP_END:
+        step = STEP_EXIT;
+        mode = MODE_RESULT;
+        modeStep = 0;
+        subStep = 0;
+        if (Game.gameMode == cGame::GAME_MODE_FREE) {
+            Game.routine_1_next = cGame::R1_PLAYER_SELECT;
+            Game.freeLevel[Game.selectPlayerNo] = Game.data.player[Game.selectPlayerNo].level;
+            Game.freeExp[Game.selectPlayerNo] = Game.data.player[Game.selectPlayerNo].exp;
+            if (save_status == RESULT_OK)
+                Game.freeLevel[Game.selectPlayerNo] = 0xFF;
+        } else if (Game.memoryCardMode == MODE_RESULT) {
+            Game.routine_1_next = cGame::R1_STAGE_SELECT;
+            if (Game.field_0x719c == 1) {
+                Game.field_0x7198 = 3;
+            } else {
+                switch (Game.data.player[Game.selectPlayerNo].field_0x028) {
+                case 8:
+                    Game.field_0x7198 = 4;
+                    break;
+                case 10:
+                    Game.field_0x7198 = 5;
+                    break;
+                default:
+                    Game.field_0x7198 = 1;
+                    break;
+                }
+            }
+        } else {
+            Game.routine_1_next = cGame::R1_OPTION;
+            Game.optionMode = 8;
+        }
+        break;
+    }
+}
+
+void cMemoryCard::AfterEnding()
+{
+    Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
+    switch (modeStep) {
+    case 0:
+        modeStep = 1;
+        subStep = 0;
+        subStep2 = 0;
+        answer = ANSWER_NONE;
+        menu_cursor[0] = 0;
+        SetupMCMessage(MESSAGE_SAVE_CLEAR);
+        SetupMCMessage(MESSAGE_CURSOR_ON);
+        resetPlayerData(Game.selectPlayerNo);
+        break;
+    case 1:
+        select_YES_or_NO();
+        switch (answer) {
+        case ANSWER_YES:
+            switch (subStep) {
+            case 0:
+                modeStep++;
+                subStep = 0;
+                subStep2 = 0;
+                isNoSave = 0;
+                mcwk.isQuiet = 0;
+                SetupMCMessage(MESSAGE_CURSOR_OFF);
+                break;
+            case 1:
+                modeStep = MODE_STEP_END;
+                isNoSave = 1;
+                Game.field_0x711e[Game.selectPlayerNo] = 1;
+                SetupMCMessage(MESSAGE_CURSOR_OFF);
+                break;
+            }
+            break;
+        case ANSWER_NO:
+            switch (subStep) {
+            case 0:
+                subStep = 1;
+                subStep2 = 0;
+                answer = ANSWER_NONE;
+                menu_cursor[0] = 1;
+                SetupMCMessage(MESSAGE_QUIT_SAVE);
+                SetupMCMessage(MESSAGE_CURSOR_ON);
+                break;
+            case 1:
+                modeStep = 0;
+                subStep = 0;
+                subStep2 = 0;
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (subStep) {
+        case 0:
+            subStep++;
+        case 1:
+            if (mcwk.status == MC_IDLE) {
+                subStep++;
+                mcwk.isQuiet = 1;
+            }
+            break;
+        case 2:
+            subStep++;
+            mcwk.isQuiet = 0;
+            answer = ANSWER_NONE;
+            menu_cursor[0] = 1;
+            mc_system_processing = 0;
+            setExec(execSave);
+            break;
+        case 3:
+            if (mc_system_processing == 1) {
+                switch (exit_status) {
+                case EXIT_CANCEL:
+                    subStep++;
+                    answer = ANSWER_NONE;
+                    menu_cursor[1] = 1;
+                    menu_cursor[0] = 1;
+                    SetupMCMessage(MESSAGE_QUIT_SAVE);
+                    break;
+                case EXIT_ERROR:
+                    subStep = 5;
+                    SetupMCMessage(MESSAGE_NEXT_ON);
+                    break;
+                default:
+                    modeStep = MODE_STEP_END;
+                    break;
+                }
+            }
+            break;
+        case 4:
+            select_YES_or_NO();
+            switch (answer) {
+            case ANSWER_YES:
+                modeStep = MODE_STEP_END;
+                break;
+            case ANSWER_NO:
+                modeStep = 0;
+                subStep = 0;
+                subStep2 = 0;
+                break;
+            }
+            break;
+        case 5:
+            disp_next = 1;
+            SetupMCMessage(MESSAGE_NEXT_ON);
+            if (my_joy.trg & SCE_PADRdown) {
+                answer = ANSWER_YES;
+                subStep = 4;
+                SetupMCMessage(MESSAGE_NEXT_OFF);
+                disp_next = 0;
+                answer = ANSWER_NONE;
+                menu_cursor[0] = 1;
+                SetupMCMessage(MESSAGE_QUIT_SAVE);
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+            }
+            break;
+        }
+        break;
+    case MODE_STEP_END:
+        Game.routine_1_next = cGame::R1_TITLE;
+        Game.setTitleR1(6);
+        step = STEP_EXIT;
+        mode = MODE_RESULT;
+        modeStep = 0;
+        subStep = 0;
+        break;
+    }
+}
+
+void cMemoryCard::AutoLoad()
+{
+    s16 i;
+
+    switch (modeStep) {
+    case 0:
+        modeStep++;
+        SetupDefaultData();
+    case 1:
+        modeStep++;
+        subStep = 0;
+        subStep2 = 0;
+        mcwk.isQuiet = 0;
+        mc_system_processing = 0;
+        answer = ANSWER_NONE;
+        menu_cursor[0] = 1;
+        setExec(execLoad);
+        break;
+    case 2:
+        if (mc_system_processing == 1) {
+            switch (exit_status) {
+            case EXIT_NO_CARD:
+                modeStep = 3;
+                answer = ANSWER_NONE;
+                menu_cursor[0] = 1;
+                SetupMCMessage(MESSAGE_NO_CARD_START);
+                SetupMCMessage(MESSAGE_CURSOR_ON);
+                break;
+            case EXIT_NO_DATA_START:
+                modeStep = 3;
+                answer = ANSWER_NONE;
+                menu_cursor[0] = 1;
+                SetupMCMessage(MESSAGE_NO_DATA_START);
+                SetupMCMessage(MESSAGE_CURSOR_ON);
+                break;
+            case EXIT_LOAD_ERROR:
+                modeStep = 3;
+                answer = ANSWER_NONE;
+                menu_cursor[0] = 1;
+                SetupMCMessage(MESSAGE_AUTO_LOAD_FAILED);
+                SetupMCMessage(MESSAGE_CURSOR_ON);
+                break;
+            case EXIT_OTHER:
+                modeStep = 3;
+                answer = ANSWER_NONE;
+                menu_cursor[0] = 1;
+                SetupMCMessage(MESSAGE_LOAD_FAILED);
+                SetupMCMessage(MESSAGE_CURSOR_ON);
+                break;
+            default:
+                modeStep = MODE_STEP_END;
+                break;
+            }
+        }
+        break;
+    case 3:
+        select_YES_or_NO();
+        switch (answer) {
+        case ANSWER_YES:
+            modeStep = MODE_STEP_END;
+            mcWork.exec = NULL;
+            break;
+        case ANSWER_NO:
+            modeStep = 1;
+            break;
+        }
+        break;
+    case 5:
+        disp_next = 1;
+        SetupMCMessage(MESSAGE_NEXT_ON);
+        if (my_joy.trg & SCE_PADRdown) {
+            answer = ANSWER_YES;
+            modeStep = MODE_STEP_END;
+            SetupMCMessage(MESSAGE_NEXT_OFF);
+            disp_next = 0;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+        }
+        break;
+    case MODE_STEP_END:
+        Game.routine_1_next = cGame::R1_LOGO;
+        for (i = 0; i < PLAYER_MAX; i++) {
+            Game.difficulty[i] = Game.save.player[i].difficulty[0];
+            Game.difficultyExtra[i] = Game.save.player[i].difficultyExtra[0];
+        }
+        step = STEP_EXIT;
+        mode = MODE_RESULT;
+        modeStep = 0;
+        subStep = 0;
+        break;
+    }
+}
+
+void cMemoryCard::OptionLoad()
+{
+    s16 i;
+
+    Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
+    switch (modeStep) {
+    case 0:
+        modeStep = 1;
+        subStep = 0;
+        subStep2 = 0;
+        answer = ANSWER_NONE;
+        menu_cursor[0] = 1;
+        SetupMCMessage(MESSAGE_LOAD);
+        SetupMCMessage(MESSAGE_CURSOR_ON);
+        break;
+    case 1:
+        select_YES_or_NO();
+        switch (answer) {
+        case ANSWER_YES:
+            switch (subStep) {
+            case 0:
+                modeStep++;
+                subStep = 0;
+                subStep2 = 0;
+                isNoSave = 0;
+                mcwk.isQuiet = 0;
+                SetupMCMessage(MESSAGE_CURSOR_OFF);
+                break;
+            }
+            break;
+        case ANSWER_NO:
+            switch (subStep) {
+            case 0:
+                modeStep = MODE_STEP_END;
+                isNoSave = 1;
+                SetupMCMessage(MESSAGE_CURSOR_OFF);
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        modeStep++;
+        mc_system_processing = 0;
+        answer = ANSWER_NONE;
+        menu_cursor[0] = 1;
+        setExec(execLoad);
+        break;
+    case 3:
+        if (mc_system_processing == 1) {
+            switch (exit_status) {
+            case EXIT_NO_CARD:
+                modeStep++;
+                answer = ANSWER_NONE;
+                menu_cursor[0] = 1;
+                SetupMCMessage(MESSAGE_NO_CARD);
+                SetupMCMessage(MESSAGE_CURSOR_ON);
+                mcwk.isQuiet = 1;
+                setExec(execFirstCheck);
+                break;
+            case EXIT_NO_DATA_START:
+                modeStep++;
+                answer = ANSWER_NONE;
+                menu_cursor[0] = 1;
+                SetupMCMessage(MESSAGE_NO_DATA_START);
+                SetupMCMessage(MESSAGE_CURSOR_ON);
+                mcwk.isQuiet = 1;
+                break;
+            case EXIT_NO_DATA:
+                modeStep = 5;
+                SetupMCMessage(MESSAGE_NO_DATA);
+                disp_next = 1;
+                SetupMCMessage(MESSAGE_NEXT_ON);
+                break;
+            case EXIT_ERROR:
+                modeStep = 5;
+                SetupMCMessage(MESSAGE_NO_CARD);
+                break;
+            case EXIT_LOAD_ERROR:
+            case EXIT_OTHER:
+                modeStep = 5;
+                break;
+            default:
+                modeStep = MODE_STEP_END;
+                break;
+            }
+        }
+        break;
+    case 4:
+        if (mcwk.status == MC_NO_CARD_ASK) {
+            modeStep = 5;
+            SetupMCMessage(MESSAGE_NO_CARD_2);
+            disp_next = 1;
+            SetupMCMessage(MESSAGE_NEXT_ON);
+        } else {
+            select_YES_or_NO();
+            switch (answer) {
+            case ANSWER_YES:
+                modeStep = MODE_STEP_END;
+                mcWork.exec = NULL;
+                break;
+            case ANSWER_NO:
+                modeStep = 0;
+                break;
+            }
+        }
+        break;
+    case 5:
+        disp_next = 1;
+        SetupMCMessage(MESSAGE_NEXT_ON);
+        if (my_joy.trg & SCE_PADRdown) {
+            answer = ANSWER_YES;
+            modeStep = MODE_STEP_END;
+            SetupMCMessage(MESSAGE_NEXT_OFF);
+            disp_next = 0;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+        }
+        break;
+    case MODE_STEP_END:
+        Game.routine_1_next = cGame::R1_OPTION;
+        Game.optionMode = 9;
+        for (i = 0; i < PLAYER_MAX; i++) {
+            Game.difficulty[i] = Game.save.player[i].difficulty[0];
+            Game.difficultyExtra[i] = Game.save.player[i].difficultyExtra[0];
+        }
+        step = STEP_EXIT;
+        mode = MODE_RESULT;
+        modeStep = 0;
+        subStep = 0;
+        break;
+    }
+}
+
+void cMemoryCard::SetupMCMessage(u8 message)
+{
+    ss_w[PART_MESSAGE].action = SS_ON;
+    ss_w[PART_MESSAGE].timer = 0;
+    switch (message) {
+    case MESSAGE_AUTO_LOAD_FAILED:
+        ss_w[PART_MESSAGE].dataNo = TEXT_AUTO_LOAD_FAILED;
+        break;
+    case MESSAGE_LOAD_FAILED:
+        ss_w[PART_MESSAGE].dataNo = TEXT_LOAD_FAILED_START;
+        break;
+    case MESSAGE_SAVE:
+        ss_w[PART_MESSAGE].dataNo = TEXT_SAVE;
+        break;
+    case MESSAGE_SAVE_GAME:
+        ss_w[PART_MESSAGE].dataNo = TEXT_SAVE_GAME;
+        break;
+    case MESSAGE_NOT_SAVED:
+        ss_w[PART_MESSAGE].dataNo = TEXT_NOT_SAVED;
+        break;
+    case MESSAGE_CLEAR_NOT_SAVED:
+    case MESSAGE_CLEAR_NOT_SAVED_2:
+        ss_w[PART_MESSAGE].dataNo = TEXT_CLEAR_NOT_SAVED;
+        break;
+    case MESSAGE_NO_CARD_START:
+        ss_w[PART_MESSAGE].dataNo = TEXT_NO_CARD_START;
+        break;
+    case MESSAGE_NO_CARD:
+    case MESSAGE_NO_CARD_2:
+        ss_w[PART_MESSAGE].dataNo = TEXT_NO_CARD;
+        break;
+    case MESSAGE_NO_DATA:
+        ss_w[PART_MESSAGE].dataNo = TEXT_NO_DATA;
+        break;
+    case MESSAGE_NO_DATA_START:
+        ss_w[PART_MESSAGE].dataNo = TEXT_NO_DATA_START;
+        break;
+    case MESSAGE_LOAD:
+        ss_w[PART_MESSAGE].dataNo = TEXT_LOAD;
+        break;
+    case MESSAGE_SAVE_CLEAR:
+        ss_w[PART_MESSAGE].dataNo = TEXT_SAVE_CLEAR;
+        break;
+    case MESSAGE_QUIT_SAVE:
+        ss_w[PART_MESSAGE].dataNo = TEXT_QUIT_SAVE;
+    case MESSAGE_CURSOR_ON:
+        ss_w[PART_YES_NO].action = SS_ON;
+        ss_w[PART_YES_NO].dataNo = TEXT_YES_NO;
+        ss_w[PART_CURSOR].request = 1;
+        ss_w[PART_CURSOR].action = SS_FADE_IN;
+        ss_w[PART_CURSOR].timer = 0;
+        ss_w[PART_CURSOR].x = MC_Menu1CursorData[menu_cursor[1]][0];
+        ss_w[PART_CURSOR].y = MC_Menu1CursorData[menu_cursor[1]][1];
+        break;
+    case MESSAGE_ALL_OFF:
+        ss_w[PART_MESSAGE].action = SS_OFF;
+        ss_w[PART_MESSAGE].timer = 0;
+        ss_w[PART_NEXT].action = SS_OFF;
+        ss_w[PART_NEXT].timer = 0;
+    case MESSAGE_CURSOR_OFF:
+        ss_w[PART_CURSOR].action = SS_OFF;
+        ss_w[PART_YES_NO].action = SS_OFF;
+        break;
+    case MESSAGE_OVERWRITE:
+        ss_w[PART_MESSAGE].dataNo = TEXT_OVERWRITE;
+        break;
+    case MESSAGE_NEXT_ON:
+        ss_w[PART_NEXT].action = SS_ON;
+        ss_w[PART_NEXT].dataNo = TEXT_NEXT;
+        ss_w[PART_NEXT_CURSOR].request = 1;
+        ss_w[PART_NEXT_CURSOR].action = SS_FADE_IN;
+        ss_w[PART_NEXT_CURSOR].timer = 0;
+        ss_w[PART_NEXT_CURSOR].x = MC_Menu1CursorData[2][0];
+        ss_w[PART_NEXT_CURSOR].y = MC_Menu1CursorData[2][1];
+        break;
+    case MESSAGE_NEXT_OFF:
+        ss_w[PART_NEXT_CURSOR].action = SS_OFF;
+        ss_w[PART_NEXT].action = SS_OFF;
+        break;
+    }
+}
+
+void cMemoryCard::MCProcess()
+{
+    if (mcwk.request == 1) {
+        mcWork.step = 0;
+        mcwk.request = 0;
+        mcwk.field_0x02 = 1;
+        mcwk.field_0x01 = 0;
+        if (mcwk.nextStep == 1)
+            mcwk.step = mcwk.nextStep;
+    }
+    switch (mcwk.step) {
+    case 0:
+        break;
+    case 1:
+        MC1stCheck();
+        break;
+    }
+}
+
+void cMemoryCard::MCPullCard()
+{
+    if (mcwk.isPulled == 0)
+        mcwk.isPulled = 1;
+}
+
+void cMemoryCard::MCExistCheck()
+{
+    if (isNoSave == 1)
+        return;
+    switch (existStep) {
+    case 0:
+        mcWork.port = 0;
+        existStep++;
+    case 1:
+        initSubFunction();
+        mcWork.status = MC_CHECK_CARD;
+        cardState = 2;
+        existStep++;
+    case 2:
+        if (checkCardStatus(mcWork.port) != -1) {
+            mcWork.op_step = 0;
+            if (mcIsExistCard(mcWork.port) == 0) {
+                cardState = 0;
+                mcWork.status = MC_NO_CARD;
+                mcwk.field_0x14 = 1;
+                mcwk.field_0x15 = 1;
+            } else {
+                cardState = 1;
+                mcWork.status = MC_IDLE;
+            }
+        }
+        break;
+    }
+}
+
+void cMemoryCard::MC1stCheck()
+{
+}
+
+void cMemoryCard::exit()
+{
+    commonMove();
+    if (mode == MODE_RESULT) {
+        releaseStep = 0;
+        step = STEP_RELEASE;
+    }
+    move_ss_work();
+}
+
+void cMemoryCard::release()
+{
+    s16 i;
+
+    switch (releaseStep) {
+    case 0:
+        releaseStep = 1;
+        blackOut.step = SSBlackOut::STEP_INIT;
+        blackOut.kind = SSBlackOut::KIND_DARK;
+        blackOut.state = SSBlackOut::STATE_WAIT;
+        break;
+    case 1:
+        if (blackOut.state != SSBlackOut::STATE_END)
+            return;
+        releaseStep = 0x63;
+        if (isReset != 0)
+            Game.ResetIDWork();
+        for (i = 0; i < PART_MAX; i++) {
+            SSWk *work = &ss_w[i];
+            if (work->use == 1) {
+                switch (work->polyKind) {
+                case SS_POLY_4F:
+                    grIdDrawManager->ReturnIdObject(poly4F[work->polyNo]);
+                    break;
+                case SS_POLY_4FT:
+                    grIdDrawManager->ReturnIdObject(poly4FT[work->polyNo]);
+                    break;
+                case SS_POLY_4G:
+                    grIdDrawManager->ReturnIdObject(poly4G[work->polyNo]);
+                    break;
+                case SS_POLY_4GT:
+                    grIdDrawManager->ReturnIdObject(poly4GT[work->polyNo]);
+                    break;
+                }
+            }
+        }
+        msgManager.release();
+        commonRelease();
+        return;
+    case 0x63:
+        return;
+    }
+    move_ss_work();
+    if (icon0 != NULL)
+        Memory.freeHeap(icon0, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 2446);
+    if (icon1 != NULL)
+        Memory.freeHeap(icon1, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 2450);
+    if (icon2 != NULL)
+        Memory.freeHeap(icon2, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 2454);
+}
+
+void cMemoryCard::move_ss_work()
+{
+    VEC xywh;
+    u8 no;
+
+    activeNow = activeNo;
+    for (no = 0; no < PART_MAX; no++) {
+        activeNoOld[no] = activeNo[no];
+        activeNo[no] = WORK_NONE;
+    }
+    activeOldNow = activeNoOld;
+    while (1) {
+        no = *activeOldNow;
+        if (no == WORK_NONE)
+            return;
+        SSWk *work = &ss_w[no];
+        ss_w_transcation(work);
+        switch (work->polyKind) {
+        case SS_POLY_MSG:
+        case SS_POLY_MSG_2:
+        case SS_POLY_MSG_3:
+            switch (pauseAction) {
+            case SS_PAUSE_DARK:
+                if (work->disp == 1) {
+                    work->action = SS_OFF;
+                    work->arg = 1;
+                }
+                break;
+            case SS_PAUSE_BRIGHT:
+            case SS_PAUSE_BRIGHT_NO_PAD:
+                if (work->arg == 1) {
+                    work->action = SS_ON;
+                    work->timer = 0;
+                    work->arg = 0;
+                }
+                break;
+            case SS_PAUSE_BRIGHT_PICTURE:
+                break;
+            }
+            break;
+        default:
+            ss_w_get_XYWH(work, xywh);
+            xywh[0] = work->x + bg[work->bgNo].pos[0].x;
+            xywh[1] = work->y + bg[work->bgNo].pos[0].y;
+            xywh[2] = work->pictureW;
+            xywh[3] = work->pictureH;
+            ss_w_set_XYWH(work, xywh);
+            switch (pauseAction) {
+            case SS_PAUSE_DARK:
+                if ((work->flag & SS_FLAG_DARK) && work->disp == 1)
+                    FadeOut_Alpha(work, pauseAlpha);
+                break;
+            case SS_PAUSE_BRIGHT:
+            case SS_PAUSE_BRIGHT_PICTURE:
+            case SS_PAUSE_BRIGHT_NO_PAD:
+                if ((work->flag & SS_FLAG_BRIGHT) && work->disp == 1)
+                    FadeOut_Alpha(work, 128.0f);
+                break;
+            }
+            break;
+        }
+        if (work->use == 1) {
+            *activeNow = no;
+            activeNow++;
+        }
+        activeOldNow++;
+    }
+}
+
+void cMemoryCard::ss_w_setup_init_data()
+{
+    s16 polyNum[100];
+    s16 i;
+
+    memset(ss_w, 0, sizeof(ss_w));
+    for (int j = 0; j < 100; j++)
+        polyNum[j] = 0;
+    for (int j = 0; j < PART_MAX; j++)
+        activeNo[j] = WORK_NONE;
+    activeNow = activeNo;
+    for (i = 0;; i++) {
+        SSPolyData *data = &memory_card_poly_data[i];
+        SSWk *work = &ss_w[i];
+        if (data->polyKind == SS_POLY_END)
+            return;
+        work->use = 1;
+        work->no = i;
+        work->polyKind = data->polyKind;
+        work->type = data->type;
+        work->kind = data->kind;
+        work->timer = data->timer;
+        work->polyNo = polyNum[data->polyKind];
+        work->dataNo = data->dataNo;
+        work->bgNo = data->bgNo;
+        work->flag = data->flag;
+        *activeNow = i;
+        activeNow++;
+        workNum++;
+        polyNum[data->polyKind]++;
+    }
+}
+
+void cMemoryCard::ss_w_transcation(SSWk *work)
+{
+    switch (work->type) {
+    case 0:
+        ss_w_prog_type00(work);
+        break;
+    case 1:
+        ss_w_prog_type01(work);
+        break;
+    case 2:
+        ss_w_prog_type02(work);
+        break;
+    case 3:
+        ss_w_prog_type03(work);
+        break;
+    case 4:
+        ss_w_prog_type04(work);
+        break;
+    case 5:
+        ss_w_prog_type05(work);
+        break;
+    case 6:
+        ss_w_prog_type06(work);
+        break;
+    case 7:
+        ss_w_prog_type07(work);
+        break;
+    case 8:
+        ss_w_prog_type08(work);
+        break;
+    case 9:
+        ss_w_prog_type09(work);
+        break;
+    case 10:
+        ss_w_prog_type10(work);
+        break;
+    case 11:
+        ss_w_prog_type11(work);
+        break;
+    case 49:
+        ss_w_prog_type49(work);
+        break;
+    case 50:
+        ss_w_prog_type50(work);
+        break;
+    case 51:
+        ss_w_prog_type51(work);
+        break;
+    case 52:
+        ss_w_prog_type52(work);
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_SetCenter(SSWk *work)
+{
+    switch (work->polyKind) {
+    case SS_POLY_4F:
+        poly4F[work->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
+        break;
+    case SS_POLY_4FT:
+        poly4FT[work->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
+        break;
+    case SS_POLY_4G:
+        poly4G[work->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
+        break;
+    case SS_POLY_4GT:
+        poly4GT[work->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_get_UV(SSWk *work, VEC &uv)
+{
+    switch (work->polyKind) {
+    case SS_POLY_4FT:
+        poly4FT[work->polyNo]->GetUV(uv);
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_set_UV(SSWk *work, VEC &uv)
+{
+    switch (work->polyKind) {
+    case SS_POLY_4F:
+        break;
+    case SS_POLY_4FT:
+        poly4FT[work->polyNo]->SetUV(uv);
+        break;
+    case SS_POLY_4G:
+        break;
+    case SS_POLY_4GT:
+        poly4GT[work->polyNo]->SetUV(uv);
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_get_XYWH(SSWk *work, VEC &xywh)
+{
+    switch (work->polyKind) {
+    case SS_POLY_4F:
+        poly4F[work->polyNo]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+        break;
+    case SS_POLY_4FT:
+        poly4FT[work->polyNo]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+        break;
+    case SS_POLY_4G:
+        poly4G[work->polyNo]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+        break;
+    case SS_POLY_4GT:
+        poly4GT[work->polyNo]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_set_XYWH(SSWk *work, VEC &xywh)
+{
+    switch (work->polyKind) {
+    case SS_POLY_4F:
+        break;
+    case SS_POLY_4FT:
+        poly4FT[work->polyNo]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
+        break;
+    case SS_POLY_4G:
+        break;
+    case SS_POLY_4GT:
+        poly4GT[work->polyNo]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_DrawOff(u8 polyKind, u16 polyNo)
+{
+    switch (polyKind) {
+    case SS_POLY_4F:
+        poly4F[polyNo]->DrawOff();
+        break;
+    case SS_POLY_4FT:
+        poly4FT[polyNo]->DrawOff();
+        break;
+    case SS_POLY_4G:
+        poly4G[polyNo]->DrawOff();
+        break;
+    case SS_POLY_4GT:
+        poly4GT[polyNo]->DrawOff();
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_DrawOn(u8 polyKind, u16 polyNo)
+{
+    switch (polyKind) {
+    case SS_POLY_4F:
+        poly4F[polyNo]->DrawOn();
+        break;
+    case SS_POLY_4FT:
+        poly4FT[polyNo]->DrawOn();
+        break;
+    case SS_POLY_4G:
+        poly4G[polyNo]->DrawOn();
+        break;
+    case SS_POLY_4GT:
+        poly4GT[polyNo]->DrawOn();
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_update(u8 polyKind, u16 polyNo)
+{
+    switch (polyKind) {
+    case SS_POLY_4F:
+        poly4F[polyNo]->update();
+        break;
+    case SS_POLY_4FT:
+        poly4FT[polyNo]->update();
+        break;
+    case SS_POLY_4G:
+        poly4G[polyNo]->update();
+        break;
+    case SS_POLY_4GT:
+        poly4GT[polyNo]->update();
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_Release(u8 polyKind, u16 no)
+{
+    switch (polyKind) {
+    case SS_POLY_4F:
+        grIdDrawManager->ReturnIdObject(poly4F[ss_w[no].polyNo]);
+        break;
+    case SS_POLY_4FT:
+        grIdDrawManager->ReturnIdObject(poly4FT[ss_w[no].polyNo]);
+        break;
+    case SS_POLY_4G:
+        grIdDrawManager->ReturnIdObject(poly4G[ss_w[no].polyNo]);
+        break;
+    case SS_POLY_4GT:
+        grIdDrawManager->ReturnIdObject(poly4GT[ss_w[no].polyNo]);
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_Poly(cLoadID &loadId, SSWk *work)
+{
+    switch (work->polyKind) {
+    case SS_POLY_4F:
+        poly4F[work->polyNo]->setPoly(&loadId.getPolyDataID(work->dataNo)->poly);
+        break;
+    case SS_POLY_4FT:
+        poly4FT[work->polyNo]->setPoly(&loadId.getPolyDataID(work->dataNo)->poly);
+        break;
+    case SS_POLY_4G:
+        poly4G[work->polyNo]->setPoly(&loadId.getPolyDataID(work->dataNo)->poly);
+        break;
+    case SS_POLY_4GT:
+        poly4GT[work->polyNo]->setPoly(&loadId.getPolyDataID(work->dataNo)->poly);
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_SetTex(SSWk *work)
+{
+    switch (work->polyKind) {
+    case SS_POLY_4F:
+        break;
+    case SS_POLY_4FT:
+        poly4FT[work->polyNo]->SetTexManager(&texManager);
+        break;
+    case SS_POLY_4G:
+        break;
+    case SS_POLY_4GT:
+        poly4GT[work->polyNo]->SetTexManager(&texManager);
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_prog_type00(SSWk *work)
+{
+    switch (work->step) {
+    case FADE_STEP_WAIT:
+        if (--work->timer < 0) {
+            work->step++;
+            work->disp = 1;
+            work->action = SS_OFF;
+            ss_w_DrawOn(work->polyKind, work->polyNo);
+        }
+        break;
+    case FADE_STEP_MAIN:
+        if (work->request != 0) {
+            work->request = 0;
+            switch (work->action) {
+            case SS_FADE_OUT:
+                work->step = FADE_STEP_OUT;
+                work->action = SS_OFF;
+                work->fadeAlpha = 128.0f;
+                FadeOut_Alpha(work, work->fadeAlpha);
+                ss_w_DrawOn(work->polyKind, work->polyNo);
+                break;
+            case SS_FADE_IN:
+                work->step = FADE_STEP_IN;
+                work->action = SS_OFF;
+                work->fadeAlpha = 0.0f;
+                FadeOut_Alpha(work, work->fadeAlpha);
+                ss_w_DrawOn(work->polyKind, work->polyNo);
+                break;
+            case SS_ON:
+                if (work->disp == 0) {
+                    work->disp = 1;
+                    FadeOut_Alpha(work, 128.0f);
+                    ss_w_DrawOn(work->polyKind, work->polyNo);
+                }
+                break;
+            case SS_OFF:
+                if (work->disp == 1) {
+                    work->disp = 0;
+                    work->action = SS_OFF;
+                    ss_w_DrawOff(work->polyKind, work->polyNo);
+                }
+                break;
+            }
+        }
+        break;
+    case FADE_STEP_OUT:
+        if (--work->timer <= 0) {
+            work->timer = 1;
+            work->fadeAlpha -= work->fadeSpeed;
+            if (work->fadeAlpha <= 0.0f) {
+                work->step = FADE_STEP_WAIT;
+                work->disp = 0;
+                ss_w_DrawOff(work->polyKind, work->polyNo);
+            } else {
+                FadeOut_Alpha(work, work->fadeAlpha);
+            }
+        }
+        break;
+    case FADE_STEP_IN:
+        if (--work->timer <= 0) {
+            work->timer = 1;
+            work->fadeAlpha += work->fadeSpeed;
+            if (work->fadeAlpha >= 128.0f) {
+                work->step = FADE_STEP_MAIN;
+                FadeOut_Alpha(work, 128.0f);
+            } else {
+                FadeOut_Alpha(work, work->fadeAlpha);
+            }
+        }
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_prog_type01(SSWk *work)
+{
+    switch (work->step) {
+    case FADE_STEP_WAIT:
+        if (work->request != 0 && work->action != SS_OFF && --work->timer <= 0) {
+            work->step++;
+            if (work->action != SS_FADE_IN)
+                FadeOut_Alpha(work, 128.0f);
+        }
+        break;
+    case FADE_STEP_MAIN:
+        switch (work->action) {
+        case SS_FADE_OUT:
+            work->step = FADE_STEP_OUT;
+            work->action = SS_OFF;
+            work->timer = 0;
+            work->fadeAlpha = 128.0f;
+            FadeOut_Alpha(work, work->fadeAlpha);
+            ss_w_DrawOn(work->polyKind, work->polyNo);
+            break;
+        case SS_FADE_IN:
+            work->step = FADE_STEP_IN;
+            work->disp = 1;
+            work->action = SS_ON;
+            work->timer = 0;
+            work->fadeAlpha = 0.0f;
+            FadeOut_Alpha(work, work->fadeAlpha);
+            ss_w_DrawOn(work->polyKind, work->polyNo);
+            break;
+        case SS_ON:
+            if (work->disp == 0) {
+                work->disp = 1;
+                FadeOut_Alpha(work, 128.0f);
+                ss_w_DrawOn(work->polyKind, work->polyNo);
+                if (work->kind == KIND_SOUND)
+                    SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+            }
+            break;
+        case SS_OFF:
+            if (work->disp == 1) {
+                work->disp = 0;
+                work->action = SS_OFF;
+                ss_w_DrawOff(work->polyKind, work->polyNo);
+            }
+            break;
+        }
+        break;
+    case FADE_STEP_OUT:
+        if (--work->timer <= 0) {
+            work->timer = 1;
+            work->fadeAlpha -= work->fadeSpeed;
+            if (work->fadeAlpha <= 0.0f) {
+                work->step = FADE_STEP_WAIT;
+                work->disp = 0;
+                ss_w_DrawOff(work->polyKind, work->polyNo);
+            } else {
+                FadeOut_Alpha(work, work->fadeAlpha);
+            }
+        }
+        break;
+    case FADE_STEP_IN:
+        if (--work->timer <= 0) {
+            work->timer = 1;
+            work->fadeAlpha += work->fadeSpeed;
+            if (work->fadeAlpha >= work->fadeEnd) {
+                work->step = FADE_STEP_MAIN;
+                FadeOut_Alpha(work, work->fadeEnd);
+            } else {
+                FadeOut_Alpha(work, work->fadeAlpha);
+            }
+        }
+        break;
+    }
+}
+
+void cMemoryCard::FadeOut_Alpha(SSWk *work, f32 alpha)
+{
+    VEC rgba;
+
+    poly4FT[work->polyNo]->GetRgba(rgba);
+    rgba[3] = alpha;
+    poly4FT[work->polyNo]->SetRgba(rgba);
+}
+
+void cMemoryCard::ss_w_prog_type02(SSWk *work)
+{
+    switch (work->step) {
+    case FADE_STEP_WAIT:
+        if (work->request != 0 && work->action != SS_OFF && --work->timer <= 0) {
+            work->step++;
+            if (work->action != SS_FADE_IN)
+                FadeOut_Alpha(work, 128.0f);
+        }
+        break;
+    case FADE_STEP_MAIN:
+        switch (work->action) {
+        case SS_FADE_OUT:
+            work->step = FADE_STEP_OUT;
+            work->action = SS_OFF;
+            work->timer = 0;
+            work->fadeAlpha = 128.0f;
+            FadeOut_Alpha(work, work->fadeAlpha);
+            ss_w_DrawOn(work->polyKind, work->polyNo);
+            break;
+        case SS_FADE_IN:
+            work->step = FADE_STEP_IN;
+            work->disp = 1;
+            work->action = SS_ON;
+            work->timer = 0;
+            work->fadeAlpha = 0.0f;
+            FadeOut_Alpha(work, work->fadeAlpha);
+            ss_w_DrawOn(work->polyKind, work->polyNo);
+            break;
+        case SS_ON:
+            if (work->disp == 0) {
+                work->disp = 1;
+                FadeOut_Alpha(work, 128.0f);
+                ss_w_DrawOn(work->polyKind, work->polyNo);
+                if (work->kind == KIND_SOUND)
+                    SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+            }
+            break;
+        case SS_OFF:
+            if (work->disp == 1) {
+                work->disp = 0;
+                work->action = SS_OFF;
+                ss_w_DrawOff(work->polyKind, work->polyNo);
+            }
+            break;
+        }
+        break;
+    case FADE_STEP_OUT:
+        if (--work->timer <= 0) {
+            work->timer = 1;
+            work->fadeAlpha -= work->fadeSpeed;
+            if (work->fadeAlpha <= 0.0f) {
+                work->step = FADE_STEP_WAIT;
+                work->disp = 0;
+                ss_w_DrawOff(work->polyKind, work->polyNo);
+            } else {
+                FadeOut_Alpha(work, work->fadeAlpha);
+            }
+        }
+        break;
+    case FADE_STEP_IN:
+        if (--work->timer <= 0) {
+            work->timer = 1;
+            work->fadeAlpha += work->fadeSpeed;
+            if (work->fadeAlpha >= work->fadeEnd) {
+                work->step = FADE_STEP_MAIN;
+                FadeOut_Alpha(work, work->fadeEnd);
+            } else {
+                FadeOut_Alpha(work, work->fadeAlpha);
+            }
+        }
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_prog_type03(SSWk *work)
+{
+    if (work->request == 1) {
+        if (work->action == SS_OFF) {
+            work->step = FADE_STEP_MAIN;
+            work->request = 0;
+        }
+    }
+    switch (work->step) {
+    case FADE_STEP_WAIT:
+        if (work->request != 0 && work->action != SS_OFF && --work->timer <= 0) {
+            work->step++;
+            if (work->action != SS_FADE_IN)
+                FadeOut_Alpha(work, 128.0f);
+        }
+        break;
+    case FADE_STEP_MAIN:
+        switch (work->action) {
+        case SS_FADE_OUT:
+            work->step = FADE_STEP_OUT;
+            work->action = SS_OFF;
+            work->timer = 0;
+            work->fadeAlpha = 128.0f;
+            work->fadeSpeed = 1.6f;
+            work->fadeEnd = 32.0f;
+            FadeOut_Alpha(work, work->fadeAlpha);
+            ss_w_DrawOn(work->polyKind, work->polyNo);
+            break;
+        case SS_FADE_IN:
+            work->step = FADE_STEP_IN;
+            work->disp = 1;
+            work->action = SS_ON;
+            work->timer = 0;
+            work->fadeAlpha = 32.0f;
+            work->fadeSpeed = 1.6f;
+            work->fadeEnd = 128.0f;
+            FadeOut_Alpha(work, work->fadeAlpha);
+            ss_w_DrawOn(work->polyKind, work->polyNo);
+            break;
+        case SS_ON:
+            if (work->disp == 0) {
+                work->disp = 1;
+                FadeOut_Alpha(work, 128.0f);
+                ss_w_DrawOn(work->polyKind, work->polyNo);
+                if (work->kind == KIND_SOUND)
+                    SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+            }
+            break;
+        case SS_OFF:
+            if (work->disp == 1) {
+                work->disp = 0;
+                work->action = SS_OFF;
+                ss_w_DrawOff(work->polyKind, work->polyNo);
+            }
+            break;
+        }
+        break;
+    case FADE_STEP_OUT:
+        if (work->action != SS_OFF) {
+            if (--work->timer <= 0) {
+                work->timer = 1;
+                work->fadeAlpha -= work->fadeSpeed;
+                if (work->fadeAlpha <= work->fadeEnd) {
+                    work->step = FADE_STEP_IN;
+                    work->fadeAlpha = work->fadeEnd;
+                    FadeOut_Alpha(work, work->fadeAlpha);
+                    work->fadeEnd = 128.0f;
+                } else {
+                    FadeOut_Alpha(work, work->fadeAlpha);
+                }
+            }
+        } else {
+            work->step = FADE_STEP_WAIT;
+            work->disp = 0;
+            work->request = 0;
+            work->action = SS_OFF;
+            ss_w_DrawOff(work->polyKind, work->polyNo);
+        }
+        break;
+    case FADE_STEP_IN:
+        if (work->action == SS_OFF) {
+            work->step = FADE_STEP_WAIT;
+            work->disp = 0;
+            work->request = 0;
+            work->action = SS_OFF;
+            ss_w_DrawOff(work->polyKind, work->polyNo);
+        } else {
+            if (--work->timer <= 0) {
+                work->timer = 1;
+                work->fadeAlpha += work->fadeSpeed;
+                if (work->fadeAlpha >= work->fadeEnd) {
+                    work->step = FADE_STEP_OUT;
+                    work->fadeAlpha = work->fadeEnd;
+                    FadeOut_Alpha(work, work->fadeAlpha);
+                    work->fadeEnd = 32.0f;
+                } else {
+                    FadeOut_Alpha(work, work->fadeAlpha);
+                }
+            }
+        }
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_prog_type04(SSWk *)
+{
+}
+
+void cMemoryCard::ss_w_prog_type05(SSWk *)
+{
+}
+
+void cMemoryCard::ss_w_prog_type06(SSWk *)
+{
+}
+
+void cMemoryCard::ss_w_prog_type07(SSWk *)
+{
+}
+
+void cMemoryCard::ss_w_prog_type08(SSWk *)
+{
+}
+
+void cMemoryCard::ss_w_prog_type09(SSWk *)
+{
+}
+
+void cMemoryCard::ss_w_prog_type10(SSWk *)
+{
+}
+
+void cMemoryCard::ss_w_prog_type11(SSWk *)
+{
+}
+
+void cMemoryCard::ss_w_prog_type49(SSWk *)
+{
+}
+
+/* A text that can take letterAlpha. */
+void cMemoryCard::ss_w_prog_type50(SSWk *work)
+{
+    SSLetterPosData *data = &mc_letter_pos_data[work->kind];
+    VEC rgba;
+
+    switch (work->step) {
+    case 0:
+        if (work->action != SS_OFF && --work->timer <= 0) {
+            work->step++;
+            work->disp = 1;
+        }
+        break;
+    case 1:
+        if (work->action == SS_OFF) {
+            work->step = 0;
+            work->disp = 0;
+        } else {
+            rgba = mc_letter_color_data[data->color];
+            if (letterFade.isOn != 0)
+                rgba[3] = letterFade.alpha;
+            msgManager.drawMsgID(work->dataNo, data->x + bg[work->bgNo].pos[1].x, data->y + bg[work->bgNo].pos[1].y, data->scaleX, data->scaleY,
+                                 rgba, cIdObject::CENTER_BOTTOM, 0, cMsgManager::LINE_ALL);
+        }
+        break;
+    }
+}
+
+/* A number. */
+void cMemoryCard::ss_w_prog_type51(SSWk *work)
+{
+    SSNumericalPosData *data = &mc_numerical_pos_data[work->kind];
+    VEC rgba;
+    int value;
+    f32 addX = 0.0f;
+
+    switch (work->step) {
+    case 0:
+        if (work->action == SS_OFF || --work->timer > 0)
+            break;
+        work->step++;
+        work->disp = 1;
+        switch (work->kind) {
+        case 19:
+        case 21:
+            work->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, cDrawNumber::FLAG_FLOAT, NULL, NUM_TEX_10);
+            break;
+        default:
+            work->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
+            break;
+        }
+    case 1:
+        if (work->request != 0) {
+            switch (work->action) {
+            case SS_OFF:
+                work->step = 0;
+                work->disp = 0;
+                work->number.drawOff();
+                return;
+            case ACTION_DELETE:
+                work->use = 0;
+                work->disp = 0;
+                work->number.drawOff();
+                work->number.release();
+                return;
+            }
+        }
+        rgba = mc_letter_color_data[data->color];
+        if (letterFade.isOn != 0)
+            rgba[3] = letterFade.alpha;
+        work->number.drawInt(value, data->x + addX + bg[work->bgNo].pos[1].x, data->y + bg[work->bgNo].pos[1].y - 8.0f, data->scaleX, data->scaleY,
+                             rgba, 10, data->right, data->digits, data->center, NULL, 0);
+        break;
+    }
+}
+
+/* A text. */
+void cMemoryCard::ss_w_prog_type52(SSWk *work)
+{
+    SSLetterPosData *data = &mc_letter_pos_data[work->kind];
+    VEC rgba;
+
+    switch (work->step) {
+    case 0:
+        if (work->action != SS_OFF && --work->timer <= 0) {
+            work->step++;
+            work->disp = 1;
+        }
+        break;
+    case 1:
+        if (work->action == SS_OFF) {
+            work->step = 0;
+            work->disp = 0;
+        } else {
+            rgba = mc_letter_color_data[data->color];
+            msgManager.drawMsgID(work->dataNo, data->x + bg[work->bgNo].pos[1].x, data->y + bg[work->bgNo].pos[1].y, data->scaleX, data->scaleY,
+                                 rgba, cIdObject::CENTER_BOTTOM, 0, cMsgManager::LINE_ALL);
+        }
+        break;
+    }
+}
+
+/* Fills in my_joy and m_ss_key_buff. */
+void cMemoryCard::ss_auto_repeat()
+{
+    u16 key = 0;
+    u16 stick = 0;
+
+    my_joy = Sys.pad[PAD_1];
+    if (pauseAction != SS_PAUSE_NONE) {
+        if (pauseAction == SS_PAUSE_BRIGHT_NO_PAD) {
+            my_joy.trg = 0;
+            my_joy.on = 0;
+            m_ss_key_buff = 0;
+        } else {
+            my_joy.on &= SCE_PADRright;
+            my_joy.trg &= SCE_PADRright;
+            m_ss_key_buff = my_joy.trg;
+        }
+        return;
+    }
+    if (Sys.pad[PAD_1].leftY > 100) {
+        stick = SCE_PADLup;
+        key = SCE_PADLup;
+    } else if (Sys.pad[PAD_1].leftY < -100) {
+        stick = SCE_PADLdown;
+        key = SCE_PADLdown;
+    }
+    if (Sys.pad[PAD_1].leftX > 100) {
+        stick = SCE_PADLright;
+        key = SCE_PADLright;
+    } else if (Sys.pad[PAD_1].leftX < -100) {
+        stick = SCE_PADLleft;
+        key = SCE_PADLleft;
+    }
+    key |= my_joy.on & PAD_ARROW;
+    if (!(key & PAD_ARROW)) {
+        repeatStep = 0;
+        repeatTimer = 0;
+        m_ss_key_buff = my_joy.trg;
+        return;
+    }
+    switch (repeatStep) {
+    case 0:
+        repeatStep++;
+        repeatTimer = 40;
+        m_ss_key_buff = key;
+        break;
+    case 1:
+        if (--repeatTimer <= 0) {
+            repeatTimer = 8;
+            m_ss_key_buff = stick | my_joy.on;
+        } else {
+            m_ss_key_buff = my_joy.trg;
+        }
+        break;
+    }
+}
+
+void cMemoryCard::SetupDark(SSWk *work, f32 rate)
+{
+    VEC rgba;
+
+    for (int i = 0; i < 3; i++)
+        rgba[i] = rate * 128.0f;
+    rgba[3] = 128.0f;
+    poly4FT[work->polyNo]->SetRgba(rgba);
+}
+
+int cMemoryCard::PickupPadData()
+{
+    if (m_ss_key_buff & SCE_PADLup)
+        return SCE_PADLup;
+    if (m_ss_key_buff & SCE_PADLdown)
+        return SCE_PADLdown;
+    if (m_ss_key_buff & SCE_PADLleft)
+        return SCE_PADLleft;
+    if (m_ss_key_buff & SCE_PADLright)
+        return SCE_PADLright;
+    /* without one of them nothing is returned */
+}
+
+void cMemoryCard::BG_Control()
+{
+    s16 i;
+    s16 j;
+
+    switch (pauseAction) {
+    case SS_PAUSE_DARK:
+        switch (pauseStep) {
+        case 0:
+            pauseStep = 1;
+            pauseAlpha = 128.0f;
+        case 1:
+            pauseAlpha -= 12.8f;
+            if (pauseAlpha <= 0.0f) {
+                pauseAlpha = 0.0f;
+                pauseStep = 2;
+            }
+            break;
+        case 2:
+            pauseAction = PAUSE_FULL;
+            break;
+        }
+        break;
+    case PAUSE_FULL:
+        break;
+    case SS_PAUSE_BRIGHT:
+    case SS_PAUSE_BRIGHT_PICTURE:
+    case SS_PAUSE_BRIGHT_NO_PAD:
+        switch (pauseStep) {
+        case 0:
+            pauseStep = 1;
+            break;
+        case 1:
+            pauseAction = SS_PAUSE_NONE;
+            break;
+        }
+        break;
+    }
+    for (i = 0; i < BG_MAX; i++) {
+        BGWk *work = &bg[i];
+        work->isMoving = 0;
+        for (j = 3; j > 0; j--)
+            work->pos[j] = work->pos[j - 1];
+        if (work->request != 0) {
+            if (--work->timer > 0)
+                return;
+            work->request = 0;
+            if (work->action == 1) {
+                work->step = BG_STEP_MOVE;
+                work->targetX = mc_BG_speed_data[work->kind].targetX;
+                work->targetY = mc_BG_speed_data[work->kind].targetY;
+                work->speedX = mc_BG_speed_data[work->kind].speedX;
+                work->speedY = mc_BG_speed_data[work->kind].speedY;
+                work->addX = mc_BG_speed_data[work->kind].addX;
+                work->addY = mc_BG_speed_data[work->kind].addY;
+            }
+        }
+        switch (work->step) {
+        case BG_STEP_MOVE:
+            if (!BGmove_XY(work))
+                work->step = BG_STEP_STOP;
+            else
+                work->isMoving = 1;
+            break;
+        case 0:
+            break;
+        case BG_STEP_PAD:
+            work->speedX = 0.0f;
+            work->speedY = 0.0f;
+            if (my_joy.on & SCE_PADLleft) {
+                work->pos[0].x -= 4.0f;
+                work->speedX -= 4.0f;
+            }
+            if (my_joy.on & SCE_PADLright) {
+                work->pos[0].x += 4.0f;
+                work->speedX += 4.0f;
+            }
+            if (my_joy.on & SCE_PADLup) {
+                work->pos[0].y -= 2.0f;
+                work->speedY -= 2.0f;
+            }
+            if (my_joy.on & SCE_PADLdown) {
+                work->pos[0].y += 2.0f;
+                work->speedY += 2.0f;
+            }
+            break;
+        }
+    }
+}
+
+/* Returns how many directions still move. */
+int cMemoryCard::BGmove_XY(BGWk *work)
+{
+    u8 rest = 2;
+
+    work->pos[0].x += work->speedX;
+    work->speedX += work->addX;
+    work->pos[0].y += work->speedY;
+    work->speedY += work->addY;
+    if (work->speedX > 0.0f) {
+        if (work->pos[0].x >= work->targetX) {
+            work->pos[0].x = work->targetX;
+            rest--;
+        }
+    } else {
+        if (work->pos[0].x <= work->targetX) {
+            work->pos[0].x = work->targetX;
+            rest--;
+        }
+    }
+    if (work->speedY > 0.0f) {
+        if (work->pos[0].y >= work->targetY) {
+            work->pos[0].y = work->targetY;
+            rest--;
+        }
+    } else {
+        if (work->targetY >= work->pos[0].y) {
+            work->pos[0].y = work->targetY;
+            rest--;
+        }
+    }
+    return rest;
+}
+
+void cMemoryCard::SetupMoveBG(u8 kind)
+{
+    s16 i;
+
+    switch (kind) {
+    case 0:
+        for (i = 5; i < 10; i++) {
+            bg[i].request = 1;
+            bg[i].action = 1;
+            bg[i].kind = 2;
+            bg[i].timer = MC_MoveBGTimeData[0][i];
+        }
+        bg[9].kind = 4;
+        break;
+    case 1:
+        for (i = 5; i < 10; i++) {
+            bg[i].request = 1;
+            bg[i].action = 1;
+            bg[i].kind = 3;
+            bg[i].timer = MC_MoveBGTimeData[1][i];
+        }
+        bg[9].kind = 5;
+        break;
+    }
+}
+
+void cMemoryCard::select_YES_or_NO()
+{
+    disp_next = 0;
+    SetupMCMessage(MESSAGE_NEXT_OFF);
+    if (my_joy.trg & SCE_PADRdown) {
+        if (menu_cursor[0] == 0) {
+            answer = ANSWER_YES;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+        } else {
+            answer = ANSWER_NO;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+        }
+    } else if (my_joy.trg & SCE_PADRup) {
+        answer = ANSWER_NO;
+        SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+    } else {
+        if (m_ss_key_buff & (SCE_PADLleft | SCE_PADLright)) {
+            menu_cursor[0] ^= 1;
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+        }
+        ss_w[PART_CURSOR].x = MC_Menu1CursorData[menu_cursor[0]][0];
+        ss_w[PART_CURSOR].y = MC_Menu1CursorData[menu_cursor[0]][1];
+    }
+}
+
+void cMemoryCard::DispYESorNO()
+{
+    if (cursor_move == 1) {
+        cursor_move = 0;
+        SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
+    }
+    ss_w[PART_CURSOR].x = MC_Menu1CursorData[menu_cursor[1]][0];
+    ss_w[PART_CURSOR].y = MC_Menu1CursorData[menu_cursor[1]][1];
+}
+
+void cMemoryCard::initSubFunction()
+{
+    mcWork.result = -1;
+    mcWork.op_step = 0;
+}
+
+#define CARD_NAME "BASLUS-21297XXX"
+#define ICON_NAME_0 "basara00.ico"
+#define ICON_NAME_1 "basara01.ico"
+#define ICON_NAME_2 "basara02.ico"
+#define ICON_SYS_NAME "icon.sys"
+#define ICON_FOLDER "cdrom0:\\LINKDATA\\ICON\\"
+
+static void setupFiles()
+{
+    mcInitSystem();
+    mcSetCurrentFolder(CARD_NAME);
+    mcSetSaveFileInfo(CARD_FILE_SAVE, CARD_NAME, 1, 0x200, 0x80, sizeof(GAME_SAVE_DATA));
+    mcSetFileInfo(CARD_FILE_ICON_0, ICON_NAME_0, ICON_SIZE, 1);
+    mcSetFileInfo(CARD_FILE_ICON_1, ICON_NAME_1, ICON_SIZE, 1);
+    mcSetFileInfo(CARD_FILE_ICON_2, ICON_NAME_2, ICON_SIZE, 1);
+    mcSetFileInfo(CARD_FILE_ICON_SYS, ICON_SYS_NAME, ICON_SYS_SIZE, 2);
+}
+
+static void setExec(void (*exec)(void))
+{
+    appWork.exec = exec;
+    appWork.step = 0;
+}
+
+void appExecute(void)
+{
+    if (appWork.exec != NULL)
+        appWork.exec();
+}
+
+void appInitialize(void)
+{
+    setupFiles();
+    readIconSys();
+    readIcons();
+    appWork.exec = NULL;
+    appWork.field_0x08 = 0;
+    appWork.buf = NULL;
+    appWork.port = 0;
+    appWork.data_no = 0;
+}
+
+static void execNone()
+{
+}
+
+static void execFirstCheck()
+{
+    switch (appWork.step) {
+    case 0:
+        mcRequestFirstCheck();
+        appWork.step++;
+    case 1:
+        if (firstCheckSub() == 1)
+            appWork.step--;
+        break;
+    default:
+        mc_system_processing = 1;
+        break;
+    }
+}
+
+static void execWaitCard()
+{
+    switch (appWork.step) {
+    case 0:
+        mcRequestFirstCheck();
+        appWork.step++;
+    case 1:
+        if (firstCheckSub() == 1)
+            appWork.step++;
+        break;
+    default:
+        appWork.exec = NULL;
+        break;
+    }
+}
+
+static void execFirstCheckSysLoad()
+{
+    int size;
+
+    switch (appWork.step) {
+    case 0:
+        size = mcGetFileWorkSize(CARD_FILE_SAVE);
+        appWork.buf = Memory.allocHeap(size, cMemory::HEAP_DEFAULT, 0, 0x80, SOURCE_FILE, 4386);
+        mcRequestFirstCheckSysLoad(CARD_FILE_SAVE, (u8 *)appWork.buf);
+        appWork.step++;
+    case 1:
+        if (firstCheckSub() == 1)
+            appWork.step++;
+        break;
+    default:
+        mcFreeFileWorkArea();
+        Memory.freeHeap(appWork.buf, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 4407);
+        appWork.buf = NULL;
+        mc_system_processing = 1;
+        break;
+    }
+}
+
+static void readIconSys()
+{
+    char path[128];
+    char name[256];
+    int fd;
+
+    sceSnprintf(name, 255, "%s", strupr(ICON_SYS_NAME));
+    sceSnprintf(path, sizeof(path), "%s%s;1", ICON_FOLDER, name);
+    fd = sceOpen(path, SCE_RDONLY);
+    if (fd >= 0) {
+        sceRead(fd, iconSys, ICON_SYS_SIZE);
+        sceClose(fd);
+    } else {
+        scePrintf("file load error\n path=%s\n", path);
+        while (1)
+            ;
+    }
+}
+
+static void readIcons()
+{
+    char path0[128];
+    char path1[128];
+    char path2[128];
+    char name[256];
+    int fd;
+
+    sceSnprintf(name, 255, "%s", strupr(ICON_NAME_0));
+    sceSnprintf(path0, sizeof(path0), "%s%s;1", ICON_FOLDER, name);
+    sceSnprintf(name, 255, "%s", strupr(ICON_NAME_1));
+    sceSnprintf(path1, sizeof(path1), "%s%s;1", ICON_FOLDER, name);
+    sceSnprintf(name, 255, "%s", strupr(ICON_NAME_2));
+    sceSnprintf(path2, sizeof(path2), "%s%s;1", ICON_FOLDER, name);
+    fd = sceOpen(path0, SCE_RDONLY);
+    if (fd >= 0) {
+        sceRead(fd, icon0, ICON_SIZE);
+        sceClose(fd);
+    } else {
+        scePrintf("file load error\n path=%s\n", path0);
+        while (1)
+            ;
+    }
+    fd = sceOpen(path1, SCE_RDONLY);
+    if (fd >= 0) {
+        sceRead(fd, icon1, ICON_SIZE);
+        sceClose(fd);
+    } else {
+        scePrintf("file load error\n path=%s\n", path1);
+        while (1)
+            ;
+    }
+    fd = sceOpen(path2, SCE_RDONLY);
+    if (fd >= 0) {
+        sceRead(fd, icon2, ICON_SIZE);
+        sceClose(fd);
+    } else {
+        scePrintf("file load error\n path=%s\n", path2);
+        while (1)
+            ;
+    }
+}
+
+/* In front of each save in the file */
+struct SAVE_HEADER
+{
+    u8 year; /* BCD */
+    u8 month;
+    u8 day;
+    u8 hour;
+    u8 minute;
+    u8 second;
+};
+
+static void setupSaveData(int dataNo)
+{
+    sceCdCLOCK clock;
+    s16 no[4];
+    SAVE_HEADER *header;
+    u8 *body;
+
+    mcGetPtrSysCfg(CARD_FILE_SAVE);
+    header = (SAVE_HEADER *)mcGetPtrDataHeader(CARD_FILE_SAVE, dataNo);
+    if (sceCdReadClock(&clock) == 1) {
+        header->year = clock.year;
+        header->month = clock.month;
+        header->day = clock.day;
+        header->hour = clock.hour;
+        header->minute = clock.minute;
+        header->second = clock.second;
+    }
+    body = mcGetPtrDataBody(CARD_FILE_SAVE);
+    if (Game.memoryCardMode == cMemoryCard::MODE_ENDING)
+        resetPlayerData(Game.playerNo);
+    Game.SetupSaveDataPack();
+    memcpy(body, (u8 *)&Game.save, sizeof(GAME_SAVE_DATA));
+    for (int i = 0; i < 4; i++)
+        no[i] = i;
+}
+
+INCLUDE_ASM(execSave__Fv);
+
+static void execLoad()
+{
+    int size;
+
+    Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
+    switch (appWork.step) {
+    case 0:
+        size = mcGetFileWorkSize(CARD_FILE_SAVE);
+        appWork.buf = Memory.allocHeap(size, cMemory::HEAP_DEFAULT, 0, 0x80, SOURCE_FILE, 4684);
+        mcRequestLoad(CARD_FILE_SAVE, (u8 *)appWork.buf);
+        appWork.step++;
+        mc_auto_rno = 0;
+        load_status = RESULT_NONE;
+        mc_auto_GO = 0;
+        mc_auto_timer = AUTO_LOAD_WAIT;
+    case 1:
+        if (checkLoad() == 1)
+            appWork.step++;
+        break;
+    default:
+        if (load_status == RESULT_OK) {
+            Game.save = *(GAME_SAVE_DATA *)mcWork.buf;
+            Game.data = Game.save;
+            Game.setOptionConfig(&Game.save.option);
+            for (int i = 0; i < PLAYER_MAX; i++)
+                Game.field_0x711e[i] = 0;
+        }
+        mcFreeFileWorkArea();
+        Memory.freeHeap(appWork.buf, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 4726);
+        appWork.exec = NULL;
+        mc_system_processing = 1;
+        appWork.buf = NULL;
+        mcWork.status = MC_IDLE;
+        break;
+    }
+    switch (mc_auto_rno) {
+    case 0:
+        break;
+    case 1:
+        if (--mc_auto_timer <= 0)
+            mc_auto_GO = 1;
+        break;
+    }
+}
+
+static void inputYesNo()
+{
+    if (my_joy.trg & SCE_PADRdown) {
+        if (appWork.cursor == 0) {
+            SE_request = 1;
+            SE_code = SE_OK;
+            mcInputYesNo(0);
+        } else {
+            SE_request = 1;
+            SE_code = SE_OK;
+            mcInputYesNo(1);
+        }
+    } else if (my_joy.trg & SCE_PADRup) {
+        SE_request = 1;
+        SE_code = SE_CANCEL;
+        appWork.cursor = 1;
+        mcInputYesNo(1);
+    } else if (m_ss_key_buff & (SCE_PADLleft | SCE_PADLright)) {
+        menu_cursor[0] = appWork.cursor ^= 1;
+        cursor_move = 1;
+    }
+}
+
+/* Asks the library how the loading goes on and shows it: 1 = it is over, 2 = and its text is still shown. */
+static int checkLoad()
+{
+    int text = -1;
+    int result = 0;
+
+    appWork.status_old = appWork.status;
+    appWork.status = mcGetStatus();
+    appWork.port = 0;
+    appWork.data_no = 0;
+    if (appWork.status & MC_WAIT_YES_NO)
+        inputYesNo();
+    else
+        appWork.cursor = 0;
+    if (!(appWork.status & MC_ACCESS_ERROR)) {
+        appWork.field_0x24 = 0;
+        if (appWork.status & MC_WAIT_CHECK) {
+            if ((my_joy.trg & SCE_PADRdown) || mc_auto_GO == 1) {
+                if (Game.memoryCardMode != cMemoryCard::MODE_AUTO_LOAD || appWork.status != MC_LOAD_END) {
+                    SE_request = 1;
+                    SE_code = SE_OK;
+                }
+                mcInputCheck();
+            }
+        }
+    }
+    if (appWork.status & MC_WAIT_PORT)
+        mcInputPortNo(appWork.port);
+    else
+        appWork.port = 0;
+    if (appWork.status & MC_WAIT_DATA)
+        mcInputDataNo(appWork.data_no);
+    else
+        appWork.data_no = 0;
+    ss_w[PART_YES_NO].action = SS_OFF;
+    ss_w[PART_CURSOR].action = SS_OFF;
+    ss_w[PART_CURSOR].timer = 0;
+    switch (appWork.status) {
+    case MC_IDLE:
+        result = 1;
+        break;
+    case MC_START:
+        text = TEXT_CHECKING;
+        break;
+    case MC_CHECK_CARD:
+        text = TEXT_CHECKING;
+        break;
+    case MC_LOAD_HEADER:
+    case 0x09 | MC_WAIT_PORT:
+        text = TEXT_CHECKING;
+        break;
+    case MC_NO_CARD:
+        if (Game.memoryCardMode == cMemoryCard::MODE_AUTO_LOAD) {
+            exit_status = EXIT_NO_CARD;
+        } else {
+            exit_status = EXIT_ERROR;
+            disp_next = 1;
+        }
+        result = 1;
+        break;
+    case MC_NO_SAVE_FILE:
+        if (Game.memoryCardMode == cMemoryCard::MODE_AUTO_LOAD)
+            exit_status = EXIT_NO_DATA_START;
+        else
+            exit_status = EXIT_NO_DATA;
+        load_status = RESULT_ERROR;
+        result = 1;
+        break;
+    case MC_LOAD_HEADER_ERROR:
+    case MC_LOAD_ERROR:
+        text = Game.memoryCardMode == cMemoryCard::MODE_AUTO_LOAD ? TEXT_AUTO_LOAD_FAILED : TEXT_LOAD_FAILED;
+        load_status = RESULT_ERROR;
+        exit_status = EXIT_LOAD_ERROR;
+        disp_next = 1;
+        result = 2;
+        break;
+    case MC_INVALID_FILE:
+    case MC_INVALID_DATA:
+        text = TEXT_LOAD_FAILED_BROKEN;
+        load_status = RESULT_ERROR;
+        exit_status = EXIT_OTHER;
+        result = 1;
+        break;
+    case 0x1E | MC_WAIT_YES_NO:
+        text = TEXT_LOAD;
+        dispYesNo();
+        break;
+    case MC_LOAD_END:
+        text = TEXT_LOAD_OK;
+        exit_status = EXIT_OK;
+        load_status = RESULT_OK;
+        result = 2;
+        if (Game.memoryCardMode == cMemoryCard::MODE_AUTO_LOAD)
+            mc_auto_rno = 1;
+        else
+            disp_next = 1;
+        break;
+    case MC_LOAD:
+        text = TEXT_LOADING;
+        break;
+    case MC_NO_SPACE_ASK:
+    case MC_NO_SPACE:
+        text = TEXT_NO_SPACE_START;
+        dispYesNo();
+        exit_status = EXIT_NO_SPACE;
+        break;
+    }
+    if (text != -1) {
+        if (text == TEXT_NO_CARD) {
+            ss_w[PART_MESSAGE].action = SS_ON;
+            ss_w[PART_MESSAGE].timer = 0;
+            ss_w[PART_MESSAGE].dataNo = text;
+            ss_w[PART_CURSOR].action = SS_OFF;
+            ss_w[PART_YES_NO].action = SS_OFF;
+        } else if (mcwk.isQuiet != 1) {
+            ss_w[PART_MESSAGE].action = SS_ON;
+            ss_w[PART_MESSAGE].timer = 0;
+            ss_w[PART_MESSAGE].dataNo = text;
+        }
+    }
+    return result;
+}
+
+/* The same for saving. */
+static int checkSave()
+{
+    int text = -1;
+    int result = 0;
+    int id;
+
+    appWork.status_old = appWork.status;
+    appWork.status = mcGetStatus();
+    appWork.port = 0;
+    appWork.data_no = 0;
+    cursor_move = 0;
+    if (appWork.status & MC_WAIT_YES_NO)
+        inputYesNo();
+    else
+        appWork.cursor = 0;
+    menu_cursor[0] = appWork.cursor;
+    if (!(appWork.status & MC_ACCESS_ERROR)) {
+        appWork.field_0x24 = 0;
+        if (appWork.status & MC_WAIT_CHECK) {
+            if (my_joy.trg & SCE_PADRdown) {
+                SE_request = 1;
+                SE_code = SE_OK;
+                mcInputCheck();
+            }
+        }
+    }
+    if (appWork.status & MC_WAIT_DATA) {
+        mcWork.select = appWork.data_no;
+        setupSaveData(appWork.data_no);
+    } else {
+        appWork.data_no = 0;
+    }
+    ss_w[PART_YES_NO].action = SS_OFF;
+    ss_w[PART_CURSOR].action = SS_OFF;
+    ss_w[PART_CURSOR].timer = 0;
+    switch (appWork.status) {
+    case MC_IDLE:
+        result = 1;
+        break;
+    case MC_START:
+        break;
+    case MC_CHECK_CARD:
+    case MC_LOAD_HEADER:
+    case 0x09 | MC_WAIT_PORT:
+        text = TEXT_CHECKING;
+        break;
+    case MC_NO_CARD:
+        text = TEXT_NO_CARD;
+        disp_next = 1;
+        exit_status = EXIT_CANCEL;
+        break;
+    case MC_FORMAT_ASK:
+        text = TEXT_NO_FORMAT;
+        dispYesNo();
+        exit_status = EXIT_CANCEL;
+        break;
+    case MC_FORMAT:
+        text = TEXT_FORMATTING;
+        break;
+    case MC_FORMAT_ERROR:
+        text = TEXT_FORMAT_FAILED;
+        disp_next = 1;
+        result = 2;
+        break;
+    case MC_CREATE_ASK:
+        text = TEXT_CREATE;
+        dispYesNo();
+        exit_status = EXIT_CANCEL;
+        break;
+    case MC_CREATE:
+        text = TEXT_SAVING;
+        break;
+    case MC_WAIT_CREATE_DATA:
+        id = mcGetTargetFileId();
+        if (id == CARD_FILE_ICON_SYS) {
+            mcSetFileCreateData(CARD_FILE_ICON_SYS, iconSys);
+        } else if (id == CARD_FILE_ICON_0) {
+            mcSetFileCreateData(CARD_FILE_ICON_0, icon0);
+        } else if (id == CARD_FILE_ICON_1) {
+            mcSetFileCreateData(CARD_FILE_ICON_1, icon1);
+        } else if (id != CARD_FILE_ICON_2) {
+            scePrintf("create id error. id=%d\n", id);
+            break;
+        } else {
+            mcSetFileCreateData(CARD_FILE_ICON_2, icon2);
+        }
+        text = TEXT_SAVING;
+        break;
+    case MC_SAVE:
+        text = TEXT_SAVING;
+        break;
+    case MC_CREATE_ERROR:
+    case MC_SAVE_ERROR:
+        text = TEXT_SAVE_FAILED;
+        disp_next = 1;
+        exit_status = EXIT_ERROR;
+        mcWork.exec = NULL;
+        result = 1;
+        break;
+    case MC_LOAD_HEADER_ERROR:
+        text = TEXT_NO_CARD;
+        disp_next = 1;
+        exit_status = EXIT_ERROR;
+        result = 1;
+        break;
+    case 0x15 | MC_WAIT_YES_NO:
+        text = TEXT_OVERWRITE;
+        dispYesNo();
+        break;
+    case MC_OVERWRITE_ASK:
+        text = TEXT_OVERWRITE;
+        dispYesNo();
+        exit_status = EXIT_CANCEL;
+        break;
+    case MC_SAVE_END:
+        text = TEXT_SAVE_OK;
+        save_status = RESULT_OK;
+        disp_next = 1;
+        exit_status = EXIT_OK;
+        break;
+    case MC_NO_SPACE:
+        text = TEXT_NO_SPACE;
+        disp_next = 1;
+        exit_status = EXIT_CANCEL;
+        break;
+    case MC_INVALID_FILE:
+        text = TEXT_BROKEN;
+        disp_next = 1;
+        exit_status = EXIT_CANCEL;
+        break;
+    }
+    if (text != -1) {
+        if (text == TEXT_NO_CARD) {
+            ss_w[PART_MESSAGE].action = SS_ON;
+            ss_w[PART_MESSAGE].timer = 0;
+            ss_w[PART_MESSAGE].dataNo = text;
+            ss_w[PART_CURSOR].action = SS_OFF;
+            ss_w[PART_YES_NO].action = SS_OFF;
+        } else if (mcwk.isQuiet != 1) {
+            ss_w[PART_MESSAGE].action = SS_ON;
+            ss_w[PART_MESSAGE].timer = 0;
+            ss_w[PART_MESSAGE].dataNo = text;
+        }
+    }
+    return result;
+}
+
+static void dispYesNo()
+{
+    ss_w[PART_YES_NO].action = SS_ON;
+    ss_w[PART_YES_NO].dataNo = TEXT_YES_NO;
+    ss_w[PART_CURSOR].request = 1;
+    ss_w[PART_CURSOR].action = SS_FADE_IN;
+    ss_w[PART_CURSOR].timer = 0;
+    ss_w[PART_CURSOR].x = MC_Menu1CursorData[menu_cursor[0]][0];
+    ss_w[PART_CURSOR].y = MC_Menu1CursorData[menu_cursor[0]][1];
+}
+
+int firstCheckSub()
+{
+    int text = -1;
+    int result = 0;
+
+    mcwk.status = mcGetStatus();
+    switch (mcwk.status) {
+    case MC_IDLE:
+        result = 1;
+        break;
+    case MC_START:
+    case MC_CHECK_CARD:
+    case MC_LOAD_SYSTEM:
+    case MC_LOAD_SYSTEM_END:
+        break;
+    case MC_NO_CARD_ASK:
+        text = TEXT_NO_CARD;
+        break;
+    case MC_NO_SPACE_ASK:
+    case MC_CARD_OK:
+    case MC_NO_SAVE_FILE_ASK:
+    case MC_BROKEN_SYSTEM_ASK:
+        break;
+    }
+    if (text != -1) {
+        if (text == TEXT_NO_CARD) {
+            ss_w[PART_MESSAGE].action = SS_ON;
+            disp_next = 1;
+            ss_w[PART_MESSAGE].timer = 0;
+            ss_w[PART_MESSAGE].dataNo = text;
+            ss_w[PART_CURSOR].action = SS_OFF;
+            ss_w[PART_YES_NO].action = SS_OFF;
+        }
+    }
+    return result;
+}
+
+void cMemoryCard::BlackOut()
+{
+    VEC pos[4];
+
+    switch (blackOut.step) {
+    case SSBlackOut::STEP_NONE:
+        return;
+    case SSBlackOut::STEP_INIT:
+        blackOut.step = SSBlackOut::STEP_FADE;
+        if (blackOut.kind == SSBlackOut::KIND_DARK) {
+            blackOut.timer = 0;
+            blackOut.alpha = 0;
+            blackOut.speed = 16;
+            if (Adx.getChannelByPurpose(cADX::PURPOSE_BGM) != cADX::CHANNEL_NONE) {
+                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, 40, -1.0f);
+                blackOut.musicTimer = 45;
+            }
+        } else {
+            blackOut.timer = 0;
+            blackOut.alpha = 127;
+            blackOut.speed = -4;
+        }
+        break;
+    case SSBlackOut::STEP_FADE:
+        blackOut.musicTimer--;
+        switch (blackOut.kind) {
+        case SSBlackOut::KIND_DARK:
+            if (--blackOut.timer <= 0) {
+                blackOut.timer = 1;
+                blackOut.alpha += blackOut.speed;
+                if (blackOut.alpha >= 127) {
+                    blackOut.timer = 15;
+                    blackOut.alpha = 127;
+                    blackOut.step++;
+                }
+            }
+            break;
+        case SSBlackOut::KIND_BRIGHT:
+            if (blackOut.state == SSBlackOut::STATE_START) {
+                if (--blackOut.timer <= 0) {
+                    blackOut.timer = 1;
+                    blackOut.alpha += blackOut.speed;
+                    if (blackOut.alpha <= 0) {
+                        blackOut.timer = 0;
+                        blackOut.alpha = 0;
+                        blackOut.step++;
+                        blackOut.state = SSBlackOut::STATE_WAIT;
+                    }
+                }
+            }
+            break;
+        }
+        break;
+    case SSBlackOut::STEP_WAIT:
+        blackOut.musicTimer--;
+        blackOut.timer--;
+        if (blackOut.timer <= 0 && blackOut.musicTimer <= 0) {
+            blackOut.step = BLACK_STEP_END;
+            blackOut.state = SSBlackOut::STATE_END;
+        }
+        break;
+    case BLACK_STEP_END:
+        break;
+    }
+    pos[0][0] = -10.0f;
+    pos[0][1] = -10.0f;
+    pos[0][2] = 65535.0f;
+    pos[0][3] = 1.0f;
+    pos[1][0] = 522.0f;
+    pos[1][1] = -10.0f;
+    pos[1][2] = 65535.0f;
+    pos[1][3] = 1.0f;
+    pos[2][0] = -10.0f;
+    pos[2][1] = 234.0f;
+    pos[2][2] = 65535.0f;
+    pos[2][3] = 1.0f;
+    pos[3][0] = 522.0f;
+    pos[3][1] = 234.0f;
+    pos[3][2] = 65535.0f;
+    pos[3][3] = 1.0f;
+    Draw_Poly_2d(pos, blackOut.alpha << 24);
+}
+
+/* The data of a player who has none yet. */
+void cMemoryCard::SetupDefaultData()
+{
+    s16 i;
+
+    memset(&Game.data.player[Game.selectPlayerNo], 0, sizeof(Game.data.player));
+    memset(Game.data.itemLevel, 0, 0xB8);
+    for (i = 0; i < PLAYER_MAX; i++)
+        PlCtrl.set_plBaseData_ID(i, &Game.plAttr[i], Game.levelData[i]);
+    Setup1stPLData();
+    Setup1stGameData();
+    Setup1stMusicGalleryData();
+    Setup1stMovieGalleryData();
+    Game.setDefaultOption(true);
+    Game.getOptionConfig(&Game.data.option);
+    Game.save.option = Game.data.option;
+    for (i = 0; i < PLAYER_MAX; i++)
+        Game.freeLevel[i] = 0xFF;
+    Game.field_0x719e = 0;
+    Game.field_0x719f = 0;
+}
+
+void cMemoryCard::Setup1stMusicGalleryData()
+{
+    Game.save.musicGallery[0] = Game.data.musicGallery[0] = 0xF;
+    Game.save.musicGallery[1] = Game.data.musicGallery[1] = 0;
+}
+
+void cMemoryCard::Setup1stMovieGalleryData()
+{
+    Game.save.movieGallery[0] = Game.data.movieGallery[0] = 0x10000001;
+    Game.save.movieGallery[1] = Game.data.movieGallery[1] = 0;
+}
+
+void cMemoryCard::Setup1stPLData()
+{
+    s16 i;
+    s16 j;
+
+    for (i = 0; i < PLAYER_MAX; i++) {
+        Game.data.player[i].level = 0;
+        Game.data.player[i].exp = 0;
+        Game.data.player[i].battleNum[0] = 0;
+        Game.data.player[i].battleNum[1] = 0;
+        Game.data.player[i].warNum[0] = 0;
+        Game.data.player[i].warNum[1] = 0;
+        for (j = 1; j < PL_WEAPON_MAX; j++)
+            Game.data.player[i].weaponLevel[j] = 0;
+        Game.data.player[i].field_0x028 = 0xFF;
+        Game.data.player[i].weaponLevel[0] = 1;
+        Game.data.player[i].wepNo = 0;
+        Game.data.player[i].countryNum = FirstCountryNum[i];
+        Game.data.player[i].wepLevel = 1;
+        for (j = 0; j < PLUS_ITEM_MAX; j++)
+            Game.data.player[i].item[j] = 0xFF;
+        Game.data.player[i].field_0x015[0] = 0;
+        Game.data.player[i].field_0x015[1] = 0;
+        Game.data.player[i].ryuha[0] = RYUHA_NONE;
+        Game.data.player[i].ryuha[1] = RYUHA_NONE;
+        Game.data.player[i].difficulty[0] = 0xFF;
+        Game.data.player[i].difficulty[1] = 0xFF;
+        Game.data.player[Game.selectPlayerNo].field_0x00e[0] = 0xFF;
+        Game.data.player[Game.selectPlayerNo].field_0x00e[1] = 0xFF;
+        Game.init_country_status(i);
+        Game.init_general_status(i);
+    }
+    for (j = 0; j < PLAYER_MAX; j++)
+        Game.data.player[j].field_0x008 = HistoryMaskData[j];
+    Game.save = Game.data;
+    for (j = 0; j < 0x50; j++)
+        Game.data.itemLevel[j] = 0;
+    Game.playerId[0] = Game.playerId[1] = Game.ConvertPLID(0);
+    Game.field_0x71f8 = Game.freeCursor = 0;
+    for (j = 0; j < PLAYER_MAX; j++)
+        Game.field_0x712e[0] = 0;
+}
+
+/* The war begins anew for the character that has won it. */
+static void resetPlayerData(u16)
+{
+    Game.data.player[Game.selectPlayerNo].battleNum[0] = 0;
+    Game.data.player[Game.selectPlayerNo].battleNum[1] = 0;
+    Game.data.player[Game.selectPlayerNo].warNum[0] = 0;
+    Game.data.player[Game.selectPlayerNo].warNum[1] = 0;
+    Game.data.player[Game.selectPlayerNo].countryNum = FirstCountryNum[Game.selectPlayerNo];
+    Game.data.player[Game.selectPlayerNo].difficulty[Game.mode] = 0xFF;
+    Game.difficulty[Game.selectPlayerNo] = 0xFF;
+    Game.data.player[Game.selectPlayerNo].field_0x028 = 0xFF;
+    Game.data.player[Game.selectPlayerNo].field_0x00e[Game.mode] = 0xFF;
+    Game.init_country_status(Game.selectPlayerNo);
+    Game.init_general_status(Game.selectPlayerNo);
+}
+
+void cMemoryCard::Setup1stGameData()
+{
+    Game.save.usablePlayer = Game.data.usablePlayer = USABLE_START;
+    Game.data.difficultyNum = Game.save.difficultyNum = 3;
+}
+
+int cMemoryCard::CheckEndingData(u16 no, u8 kind)
+{
+    switch (kind) {
+    case ENDING_ANY:
+        for (s16 i = 0; i < ENDING_KIND_MAX; i++) {
+            if (Game.data.ending[i][no] != 0)
+                return 1;
+        }
+        return 0;
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        return Game.data.ending[kind][no] != 0;
+    default:
+        return 0;
+    }
+}

@@ -79,9 +79,21 @@ struct SSWk
     s16 timer;          /* 0x0E: frames until the action begins */
     f32 x;              /* 0x10 */
     f32 y;              /* 0x14 */
-    f32 speedX;         /* 0x18 */
-    f32 speedY;         /* 0x1C */
-    f32 addX;           /* 0x20: to the speed in each frame */
+    union
+    {
+        f32 speedX;     /* 0x18 */
+        f32 fadeAlpha;  /* 0x18: in cMemoryCard, which has the alpha here */
+    };
+    union
+    {
+        f32 speedY;     /* 0x1C */
+        f32 fadeEnd;    /* 0x1C: in cMemoryCard: where the fade ends */
+    };
+    union
+    {
+        f32 addX;       /* 0x20: to the speed in each frame */
+        f32 fadeSpeed;  /* 0x20: in cMemoryCard */
+    };
     f32 addY;           /* 0x24 */
     f32 speedW;         /* 0x28 */
     f32 speedH;         /* 0x2C */
@@ -89,8 +101,16 @@ struct SSWk
     f32 addH;           /* 0x34 */
     f32 targetX;        /* 0x38 */
     f32 targetY;        /* 0x3C */
-    f32 targetW;        /* 0x40 */
-    f32 targetH;        /* 0x44 */
+    union
+    {
+        f32 targetW;    /* 0x40 */
+        f32 pictureW;   /* 0x40: in cMemoryCard: its size */
+    };
+    union
+    {
+        f32 targetH;    /* 0x44 */
+        f32 pictureH;   /* 0x44 */
+    };
     f32 w;              /* 0x48 */
     f32 h;              /* 0x4C */
     int field_0x50;
@@ -108,6 +128,12 @@ struct SSWk
     /* size 0xE0 */
 };
 
+struct BGPos
+{
+    f32 x;
+    f32 y;
+};
+
 /* A sheet that the parts of a screen lie on and move with. */
 struct BGWk
 {
@@ -119,9 +145,16 @@ struct BGWk
     u8 action;          /* 0x05: 1 = move */
     u8 field_0x06[2];
     s16 timer;          /* 0x08: frames until it begins */
-    f32 x;              /* 0x0C */
-    f32 y;              /* 0x10 */
-    f32 oldXY[3][2];    /* 0x14: in the last three frames, the newest first */
+    union
+    {
+        struct
+        {
+            f32 x;           /* 0x0C */
+            f32 y;           /* 0x10 */
+            f32 oldXY[3][2]; /* 0x14: in the last three frames, the newest first */
+        };
+        BGPos pos[4];        /* 0x0C: the same as one list */
+    };
     f32 speedX;         /* 0x2C */
     f32 speedY;         /* 0x30 */
     f32 addX;           /* 0x34 */

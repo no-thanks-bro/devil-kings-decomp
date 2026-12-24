@@ -49,13 +49,6 @@ enum
     PL_KIND_MAX = 22
 };
 
-/* cSndSE::bankLoadRequest: GUESS: not at a certain place */
-enum
-{
-    BANK_ANY_PLACE = 0x7FFFFFFF,
-    BANK_ANY_SIZE = 0x7FFFFFFE
-};
-
 static int moveCount = 0;
 
 static WEAPON_FILE WeaponFileNone[] = {
@@ -552,13 +545,13 @@ void cPlCtrl::umaRideCk()
 
 static inline u32 loadBank(u32 fileNo)
 {
-    return SndSE.bankLoadRequest(fileNo, BANK_ANY_PLACE, BANK_ANY_SIZE);
+    return SndSE.bankLoadRequest(fileNo, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT);
 }
 
 /* Each skill has three files of sounds. */
 static inline u32 loadRyuhaBank(u32 topFileNo, u32 ryuha)
 {
-    return SndSE.bankLoadRequest(topFileNo + ryuha * 3, BANK_ANY_PLACE, BANK_ANY_SIZE);
+    return SndSE.bankLoadRequest(topFileNo + ryuha * 3, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT);
 }
 
 /* The sounds of the player and of the characters that the computer moves. */

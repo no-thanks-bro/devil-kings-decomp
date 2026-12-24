@@ -131,7 +131,7 @@ struct PLAYER_STATUS
     int countryFlag;                     /* 0x004: a bit for each country that he holds */
     int field_0x008;
     u8 lastLord[2];                      /* 0x00C: GUESS: who had the countries, for the two modes */
-    u8 field_0x00e[2];
+    u8 field_0x00e[2];                   /* 0x00E: 0xFF at the start */
     u8 level;                            /* 0x010 */
     u8 battleNum[2];                     /* 0x011: rows of battle[] in use, for the two modes */
     u8 warNum[2];                        /* 0x013: GUESS: how often the war was won; the enemies get stronger */
@@ -324,8 +324,7 @@ public:
     int mode;                         /* 0x0004: which one of the pairs in PLAYER_STATUS, 0 or 1 */
     u8 generalState[GENERAL_MAX];     /* 0x0008: GUESS: 0xFF at the start of a war */
     u8 field_0x001d[3];
-    int field_0x0020;
-    int field_0x0024[15];
+    int plAttr[PLAYER_MAX];           /* 0x0020 */
     GAME_SAVE_DATA save;              /* 0x0060: as it goes to the memory card */
     GAME_SAVE_DATA data;              /* 0x25D4: as it is now */
     PL_LEVEL_DATA levelData[PLAYER_MAX][PL_LEVEL_MAX];    /* 0x4B48 */
@@ -338,7 +337,7 @@ public:
     u8 selectStage;                   /* 0x7139: the place of the stage in the free mode */
     u8 selectRoom;                    /* 0x713A: the stage itself */
     u8 field_0x713b;
-    int field_0x713c;
+    int memoryCardMode;               /* 0x713C: cMemoryCard::MODE, why its screen is open */
     int optionMode;                   /* 0x7140: goes to cOption */
     u8 difficulty[PLAYER_MAX];        /* 0x7144 */
     u8 difficultyExtra[PLAYER_MAX];   /* 0x7154 */

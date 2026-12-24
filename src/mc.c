@@ -6,9 +6,6 @@
 #include "sifdev.h"
 #include "stdio.h"
 
-#define CARD_NUM 1
-#define FILE_NUM 5
-
 /* The state of a card */
 #define CARD_EXIST 0x1
 #define CARD_FREE_SPACE 0x2
@@ -41,75 +38,10 @@
 #define RESULT_CHANGED 3
 #define RESULT_NO_TARGET 4
 
-/* Behind each part of the save file */
-typedef struct MC_TRAILER {
-    u16 state; /* TRAILER_... */
-    u16 sum;
-} MC_TRAILER;
-
+/* MC_TRAILER.state */
 #define TRAILER_EMPTY 0
 #define TRAILER_USED 1
 #define TRAILER_INVALID 2
-
-/* A place for data in the save file */
-typedef struct MC_DATA {
-    u32 flag;       /* 0x0 */
-    u8* header;     /* 0x4 */
-    MC_TRAILER* trailer; /* 0x8: of the header */
-} MC_DATA;
-
-typedef struct MC_FILE {
-    u32 flag;        /* 0x00 */
-    char name[32];   /* 0x04 */
-    int size;        /* 0x24 */
-    int type;        /* 0x28: MC_FILE_... */
-    int data_num;    /* 0x2C: from here on for the save file */
-    int sys_size;    /* 0x30 */
-    int header_size; /* 0x34 */
-    int body_size;   /* 0x38 */
-    u8* create_data; /* 0x3C: the contents of another file */
-} MC_FILE;
-
-/* The save file in memory: all of it but the bodies, of which there is one */
-typedef struct MC_REQUEST {
-    int file;                 /* 0x00 */
-    u8* buf;                  /* 0x04 */
-    u8* sys;                  /* 0x08 */
-    MC_TRAILER* sys_trailer;  /* 0x0C */
-    MC_DATA* data;            /* 0x10 */
-    u8* body;                 /* 0x14 */
-    MC_TRAILER* body_trailer; /* 0x18 */
-} MC_REQUEST;
-
-typedef struct MC_WORK {
-    void (*exec)(void);     /* 0x000: the running request */
-    char folder[32];        /* 0x004 */
-    u32 card[CARD_NUM];     /* 0x024 */
-    MC_FILE file[FILE_NUM]; /* 0x028 */
-    MC_REQUEST req;         /* 0x168 */
-    int status;             /* 0x184 */
-    int step;               /* 0x188: of the request */
-    int error;              /* 0x18C */
-    int result;             /* 0x190: of the operation */
-    int op_step;            /* 0x194 */
-    int broken;             /* 0x198: not all was read or written */
-    int retry;              /* 0x19C */
-    int fd;                 /* 0x1A0 */
-    int port;               /* 0x1A4 */
-    int file_no;            /* 0x1A8 */
-    int data_no;            /* 0x1AC */
-    int offset;             /* 0x1B0 */
-    int size;               /* 0x1B4 */
-    u8* buf;                /* 0x1B8 */
-    int req_file;           /* 0x1BC */
-    int watch_port;         /* 0x1C0 */
-    int select;             /* 0x1C4 */
-    int cmd;                /* 0x1C8 */
-    int ret;                /* 0x1CC: what the library reports */
-    int type;               /* 0x1D0 */
-    int free;               /* 0x1D4 */
-    int format;             /* 0x1D8 */
-} MC_WORK;
 
 /* A size with its trailer */
 #define FULL_SIZE(size) ((size) + (int)sizeof(MC_TRAILER))
@@ -182,7 +114,7 @@ int mcGetFolderCluster(void) {
     do {
         num += (file->size + 1023) / 1024;
         file++;
-    } while (file < &mcWork.file[FILE_NUM]);
+    } while (file < &mcWork.file[MC_FILE_NUM]);
     return num + 3;
 }
 
@@ -204,7 +136,7 @@ u8* mcGetPtrSysCfg(u32 no) {
     MC_REQUEST* req = &mcWork.req;
     MC_FILE* file;
 
-    if (no >= FILE_NUM || (file = &mcWork.file[no])->type != MC_FILE_SAVE || file->sys_size == 0) {
+    if (no >= MC_FILE_NUM || (file = &mcWork.file[no])->type != MC_FILE_SAVE || file->sys_size == 0) {
         return NULL;
     }
     if (req->file != no) {
@@ -218,7 +150,7 @@ u8* mcGetPtrDataHeader(u32 no, int data_no) {
     MC_DATA* data;
     MC_FILE* file;
 
-    if (no >= FILE_NUM || (file = &mcWork.file[no])->type != MC_FILE_SAVE || req->file != no || file->data_num <= 0) {
+    if (no >= MC_FILE_NUM || (file = &mcWork.file[no])->type != MC_FILE_SAVE || req->file != no || file->data_num <= 0) {
         return NULL;
     }
     if (file->header_size <= 0) {
@@ -232,7 +164,7 @@ u8* mcGetPtrDataBody(u32 no) {
     MC_REQUEST* req = &mcWork.req;
     MC_FILE* file;
 
-    if (no >= FILE_NUM || (file = &mcWork.file[no])->type != MC_FILE_SAVE || req->file != no || file->data_num <= 0) {
+    if (no >= MC_FILE_NUM || (file = &mcWork.file[no])->type != MC_FILE_SAVE || req->file != no || file->data_num <= 0) {
         return NULL;
     }
     if (file->body_size <= 0) {
@@ -244,10 +176,10 @@ u8* mcGetPtrDataBody(u32 no) {
 void mcInitSystem(void) {
     int i;
 
-    for (i = 0; i < CARD_NUM; i++) {
+    for (i = 0; i < MC_CARD_NUM; i++) {
         clearCard(&mcWork.card[i]);
     }
-    for (i = 0; i < FILE_NUM; i++) {
+    for (i = 0; i < MC_FILE_NUM; i++) {
         clearFile(&mcWork.file[i]);
     }
     clearRequest();
@@ -260,7 +192,7 @@ void mcSetCurrentFolder(const char* name) {
 int mcSetFileInfo(u32 no, char* name, int size, int type) {
     MC_FILE* file;
 
-    if (no >= FILE_NUM) {
+    if (no >= MC_FILE_NUM) {
         return MC_ERROR_FILE_NO;
     }
     file = &mcWork.file[no];
@@ -304,7 +236,7 @@ int mcSetSaveFileInfo(u32 no, const char* name, int data_num, u32 sys_size, u32 
 int mcSetFileCreateData(u32 no, u8* data) {
     MC_FILE* file;
 
-    if (no >= FILE_NUM) {
+    if (no >= MC_FILE_NUM) {
         return MC_ERROR_FILE_NO;
     }
     file = &mcWork.file[no];
@@ -322,7 +254,7 @@ int mcGetFileWorkSize(u32 no) {
     MC_FILE* file;
     int size;
 
-    if (no >= FILE_NUM) {
+    if (no >= MC_FILE_NUM) {
         return MC_ERROR_FILE_NO;
     }
     file = &mcWork.file[no];
@@ -459,7 +391,7 @@ int mcInputPortNo(int port) {
     if (mcWork.select != SELECT_NONE) {
         return MC_ERROR_NOT_ASKED;
     }
-    if (port >= CARD_NUM || (port < 0 && port != MC_INPUT_CANCEL)) {
+    if (port >= MC_CARD_NUM || (port < 0 && port != MC_INPUT_CANCEL)) {
         return MC_ERROR_INPUT;
     }
     if (!(mcGetStatus() & MC_WAIT_PORT)) {
@@ -507,7 +439,7 @@ int mcRequestFirstCheckSysLoad(u32 no, u8* buf) {
     if (checkAllFileInfo() < 0) {
         return MC_ERROR_NO_FILE_INFO;
     }
-    if (no >= FILE_NUM) {
+    if (no >= MC_FILE_NUM) {
         return MC_ERROR_FILE_NO;
     }
     if (mcWork.file[no].type != MC_FILE_SAVE) {
@@ -529,7 +461,7 @@ int mcRequestSave(u32 no, u8* buf) {
     if (checkAllFileInfo() < 0) {
         return MC_ERROR_NO_FILE_INFO;
     }
-    if (no >= FILE_NUM) {
+    if (no >= MC_FILE_NUM) {
         return MC_ERROR_FILE_NO;
     }
     if (mcWork.file[no].type != MC_FILE_SAVE) {
@@ -551,7 +483,7 @@ int mcRequestLoad(u32 no, u8* buf) {
     if (checkAllFileInfo() < 0) {
         return MC_ERROR_NO_FILE_INFO;
     }
-    if (no >= FILE_NUM) {
+    if (no >= MC_FILE_NUM) {
         return MC_ERROR_FILE_NO;
     }
     if (mcWork.file[no].type != MC_FILE_SAVE) {
@@ -613,7 +545,7 @@ static int checkFileInfo(int no) {
 static int checkAllFileInfo(void) {
     int i;
 
-    for (i = 0; i < FILE_NUM; i++) {
+    for (i = 0; i < MC_FILE_NUM; i++) {
         if (checkFileInfo(i) == -1) {
             return -1;
         }
@@ -681,7 +613,7 @@ static void judgeFirstCheck(void) {
     int i;
 
     state[0] = state[1] = -1;
-    for (i = 0; i < CARD_NUM; i++) {
+    for (i = 0; i < MC_CARD_NUM; i++) {
         if (!mcIsExistCard(i)) {
             if (mcIsInvalidSaveData(i)) {
                 state[i] = MC_BROKEN_SYSTEM_ASK;
@@ -813,7 +745,7 @@ static void execFirstCheck(void) {
         }
     case 10:
         mcWork.port++;
-        if (mcWork.port < CARD_NUM) {
+        if (mcWork.port < MC_CARD_NUM) {
             mcWork.step = 1;
         } else {
             judgeFirstCheck();
@@ -837,7 +769,7 @@ static void execFirstCheck(void) {
                 mcWork.status = MC_START;
             } else {
                 mcWork.watch_port++;
-                if (mcWork.watch_port >= CARD_NUM) {
+                if (mcWork.watch_port >= MC_CARD_NUM) {
                     mcWork.watch_port = 0;
                 }
                 startOp();
@@ -916,7 +848,7 @@ static void execSave(void) {
         mcWork.status = MC_CREATE_ASK;
         clearSelect();
         startOp();
-        menu_cursor = 1;
+        menu_cursor[0] = 1;
         appWork.cursor = 1;
         mcWork.step++;
     case 4:
@@ -998,7 +930,7 @@ static void execSave(void) {
             if (mcIsExistData(mcWork.data_no)) {
                 mcWork.status = MC_OVERWRITE_ASK;
                 clearSelect();
-                menu_cursor = 1;
+                menu_cursor[0] = 1;
                 appWork.cursor = 1;
             } else {
                 if (!mcIsFormat(mcWork.port)) {
@@ -1044,7 +976,7 @@ static void execSave(void) {
         break;
     case 30:
         mcWork.status = MC_FORMAT_ASK;
-        menu_cursor = 1;
+        menu_cursor[0] = 1;
         appWork.cursor = 1;
         clearSelect();
         startOp();
@@ -1154,7 +1086,7 @@ static void execSave(void) {
         if (mcWork.result == RESULT_OK) {
             file->flag = FILE_EXIST;
             mcWork.file_no++;
-            if (mcWork.file_no < FILE_NUM) {
+            if (mcWork.file_no < MC_FILE_NUM) {
                 startOp();
                 mcWork.step = 42;
             } else {
@@ -1288,14 +1220,14 @@ static void execLoad(void) {
             mcWork.step = 100;
             mcWork.op_step = 0;
         } else if (!mcIsExistSaveFile(mcWork.port)) {
-            if (MC_access_type == MC_ACCESS_OPTION_LOAD) {
+            if (MC_access_type == MC_ACCESS_AUTO_LOAD) {
                 if (!mcIsExistFreeSpace(mcWork.port)) {
                     mcWork.status = MC_NO_SPACE_ASK;
                     clearSelect();
                     startOp();
                     mcWork.op_step = 0;
                     mcWork.step = 300;
-                    menu_cursor = 1;
+                    menu_cursor[0] = 1;
                     appWork.cursor = 1;
                 } else {
                     mcWork.status = MC_NO_SAVE_FILE;
@@ -1346,7 +1278,7 @@ static void execLoad(void) {
                 }
                 data++;
             }
-            if (MC_access_type == MC_ACCESS_OPTION_LOAD) {
+            if (MC_access_type == MC_ACCESS_AUTO_LOAD) {
                 mcWork.step = 30;
             } else {
                 mcWork.step = 20;
@@ -1525,7 +1457,7 @@ int checkCardStatus(int port) {
         do {
             file->flag = 0;
             file++;
-        } while (file < &mcWork.file[FILE_NUM]);
+        } while (file < &mcWork.file[MC_FILE_NUM]);
         mcWork.op_step++;
     case 1:
         if (sceMcGetInfo(port, 0, &mcWork.type, &mcWork.free, &mcWork.format) != 0) {
@@ -1600,7 +1532,7 @@ int checkCardStatus(int port) {
                     *card |= CARD_INVALID_DATA;
                 }
                 file++;
-            } while (file < &mcWork.file[FILE_NUM]);
+            } while (file < &mcWork.file[MC_FILE_NUM]);
         } else if (mcWork.ret == sceMcResNoFormat || mcWork.ret < -10) {
             mcWork.op_step = 0;
             break;

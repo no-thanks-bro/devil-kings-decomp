@@ -264,7 +264,7 @@ void cGame::main()
 void cGame::gameR1BootPadCheck()
 {
     routine_1_next = R1_MEMORY_CARD;
-    field_0x713c = 5;
+    memoryCardMode = cMemoryCard::MODE_AUTO_LOAD;
     if (idBase == NULL) {
         if (PadCheck.isAlive(PAD_1))
             routine_1 = routine_1_next;

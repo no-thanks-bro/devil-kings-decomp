@@ -19,6 +19,7 @@ u32 strlen(const char* s);
 char* strcpy(char* to, const char* from);
 char* strcat(char* to, const char* from);
 char* strrchr(const char* s, int c);
+char* strupr(const char* s);
 long strtol(const char* s, char** end, int base);
 int sscanf(const char* s, const char* format, ...);
 void* bsearch(const void* key, const void* base, u32 num, u32 size, int (*compare)(const void*, const void*));
