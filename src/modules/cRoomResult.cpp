@@ -2042,7 +2042,82 @@ void cRoomResult::ss_w_prog_type09(SSWk *wk)
     }
 }
 
-INCLUDE_ASM(ss_w_prog_type10__11cRoomResultP4SSWk);
+/* The picture of an item or a weapon. */
+void cRoomResult::ss_w_prog_type10(SSWk *wk)
+{
+    static u32 texNo;
+    VEC uv;
+    f32 w, h;
+    u8 tmp0, tmp1; /* the number and the column of the picture; an item has them the other way round */
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action != SS_OFF) {
+            if (--wk->timer <= 0) {
+                wk->step++;
+                wk->request = 1;
+                wk->disp = 1;
+            }
+        }
+        break;
+    case 1:
+        if (wk->request) {
+            wk->request = 0;
+            switch (wk->action) {
+            case SS_ON:
+                break;
+            case SS_OFF:
+                wk->step = 0;
+                wk->disp = 0;
+                wk->action = SS_OFF;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+                break;
+            case SS_ITEM_SET: {
+                u8 col;
+
+                wk->action = SS_OFF;
+                tmp1 = wk->arg;
+                texNo = rr_ItemTexData[tmp1 / 4];
+                col = tmp1 % 4;
+                ss_w_get_UV(wk, uv);
+                h = uv[3] - uv[1];
+                w = uv[2] - uv[0];
+                tmp0 = RR_type10_ItemUVData[col][0];
+                uv[0] = tmp0 * w;
+                uv[1] = RR_type10_ItemUVData[col][1] * h;
+                uv[2] = uv[0] + w;
+                uv[3] = uv[1] + h;
+                ss_w_set_UV(wk, uv);
+                poly4FT[wk->polyNo]->SetVramInfo(texNo);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+                break;
+            }
+            case SS_WEAPON_SET:
+                wk->action = SS_OFF;
+                tmp0 = wk->arg;
+                ss_w_get_UV(wk, uv);
+                h = uv[3] - uv[1];
+                w = uv[2] - uv[0];
+                tmp1 = RR_type10_WeaponUVData[tmp0][0];
+                uv[0] = tmp1 * w;
+                uv[1] = RR_type10_WeaponUVData[tmp0][1] * h;
+                uv[2] = uv[0] + w;
+                uv[3] = uv[1] + h;
+                ss_w_set_UV(wk, uv);
+                ss_w_update(wk->polyKind, wk->polyNo);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+                break;
+            case SS_RELEASE:
+                wk->use = 0;
+                ss_w_Release(wk->polyKind, wk->polyNo);
+                wk->disp = 0;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+                break;
+            }
+        }
+        break;
+    }
+}
 
 /* Gives a part the picture of an item. */
 void cRoomResult::Setup_ItemUV(u16 no, u8 item)
