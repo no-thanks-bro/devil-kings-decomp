@@ -2,6 +2,7 @@
 #define CEMCTRL_H
 
 #include "cEnemy.h"
+#include "cEnemyHuman.h"
 #include "cEmGroupInfo.h"
 #include "cMemory.h"
 #include "cListCtrl.h"
@@ -203,32 +204,8 @@ public:
     int field_0x0c;                      /* 0x00C */
     cRoot root;                          /* 0x010 */
     void *rootFile;                      /* 0x138: the paths of the stage */
-    f32 field_0x13c;                     /* 0x13C ? */
-    u8 field_0x140[0x4];                 /* 0x140 */
-    f32 field_0x144;                     /* 0x144 ? */
-    u8 field_0x148[0x4];                 /* 0x148 */
-    int field_0x14c;                     /* 0x14C ? */
-    u8 field_0x150[0x4];                 /* 0x150 */
-    int field_0x154;                     /* 0x154 ? */
-    u8 field_0x158[0x4];                 /* 0x158 */
-    int field_0x15c;                     /* 0x15C ? */
-    u8 field_0x160;                      /* 0x160 ? */
-    u8 field_0x161[0x3];                 /* 0x161 */
-    int field_0x164;                     /* 0x164 ? */
-    u8 field_0x168[0x4];                 /* 0x168 */
-    int field_0x16c;                     /* 0x16C ? */
-    f32 field_0x170;                     /* 0x170 ? */
-    int field_0x174;                     /* 0x174 ? */
-    f32 field_0x178;                     /* 0x178 ? */
-    u8 field_0x17c[0x18];                /* 0x17C */
-    u8 field_0x194[728];                 /* 0x194 ?: 14 of 0x34 bytes, u8 first in each */
-    u8 field_0x46c[0x20];                /* 0x46C */
-    int field_0x48c;                     /* 0x48C ? */
-    u8 field_0x490[0x50];                /* 0x490 */
-    u8 field_0x4e0[264];                 /* 0x4E0 ?: 3 of 0x58 bytes, void* first in each */
-    u8 field_0x5e8[0x34];                /* 0x5E8 */
-    f32 field_0x61c;                     /* 0x61C ? */
-    u8 field_0x620[0x238];               /* 0x620 */
+    EM_EXT emExt[28];                    /* 0x13C: by EM_TYPE */
+    u8 field_0x6ec[0x16C];               /* 0x6EC */
     int field_0x858;                     /* 0x858 ? */
     u8 field_0x85c[0x30];                /* 0x85C */
     int field_0x88c;                     /* 0x88C ? */
@@ -247,7 +224,7 @@ public:
     u8 field_0xa58[0x190];               /* 0xA58 */
     u8 field_0xbe8[168];                 /* 0xBE8 ?: 14 of 0xc bytes, int first in each */
     u8 field_0xc90[0x4];                 /* 0xC90 */
-    u8 field_0xc94;                      /* 0xC94 */
+    u8 footSeNum;             /* 0xC94: how many steps were heard in this frame */
     u8 comboItemOn;                      /* 0xC95: an item for a combo was given in this frame */
     u8 field_0xc96[0x2];                 /* 0xC96 */
     cPl *field_0xc98[10];                /* 0xC98 ? */
@@ -270,8 +247,8 @@ public:
     int field_0xd88;                     /* 0xD88 */
     int field_0xd8c;                     /* 0xD8C ? */
     int field_0xd90;                     /* 0xD90 ? */
-    int field_0xd94;                     /* 0xD94 */
-    int field_0xd98;                     /* 0xD98 */
+    u32 devilModeNum;         /* 0xD94: how many enemies are in devil mode */
+    int devilModeWait;        /* 0xD98: frames until the next one may */
     int field_0xd9c;                     /* 0xD9C */
     int field_0xda0;                     /* 0xDA0 */
     int field_0xda4;                     /* 0xDA4 */
@@ -286,7 +263,7 @@ public:
     s16 field_0xdc4;                     /* 0xDC4 ? */
     u8 field_0xdc6[0x2];                 /* 0xDC6 */
     int field_0xdc8;                     /* 0xDC8 */
-    f32 field_0xdcc;                     /* 0xDCC */
+    f32 camFadeDist;          /* 0xDCC: nearer to the camera enemies become transparent */
     int field_0xdd0;                     /* 0xDD0 */
     SET_YARARE field_0xdd4;              /* 0xDD4 */
     SET_YARARE field_0xe2c[3];           /* 0xE2C */

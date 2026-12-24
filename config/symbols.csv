@@ -82,3 +82,4 @@ main,0x1f78f8,Tim2CalcBufWidth__Fii
 main,0x1f8d40,Main_loading_vsync__Fv
 main,0x2acb58,MovieGalleryCode
 r002,0x1800,call_Engun__FUif
+main,0x2A9010,em_atk_kind_tbl

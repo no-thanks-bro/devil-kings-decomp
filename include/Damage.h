@@ -80,6 +80,15 @@ public:
     enum ATK_SE
     {
         ATK_SE_THUNDER = 0x10,
+        /* The weapons of the soldiers (cEmBase::em_check_WepType_SE) */
+        ATK_SE_SWORD = 0x10, /* GUESS */
+        ATK_SE_SPEAR = 0x11, /* GUESS */
+        ATK_SE_WEP002 = 0x12,
+        ATK_SE_WEP005 = 0x13,
+        ATK_SE_WEP010 = 0x14,
+        ATK_SE_WEP009 = 0x15,
+        ATK_SE_WEP015 = 0x16,
+        ATK_SE_WEP003 = 0x17,
         ATK_SE_SMALL_GEAR = 0x1B,
         ATK_SE_GEAR = 0x1C,
         ATK_SE_NONE = 0x1D

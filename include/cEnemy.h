@@ -16,6 +16,73 @@ class cEnemyHuman;
 
 enum eEmId
 {
+    /* The weapons of the enemies, cEmWep000 and so on */
+    EM_ID_WEP000 = 0x378,
+    EM_ID_WEP001,
+    EM_ID_WEP002,
+    EM_ID_WEP003,
+    EM_ID_WEP004,
+    EM_ID_WEP005,
+    EM_ID_WEP006,
+    EM_ID_WEP007,
+    EM_ID_WEP008,
+    EM_ID_WEP009,
+    EM_ID_WEP010,
+    EM_ID_WEP011,
+    EM_ID_WEP012,
+    EM_ID_WEP013,
+    EM_ID_WEP014,
+    EM_ID_WEP015,
+    EM_ID_WEP016,
+    EM_ID_WEP017,
+    EM_ID_WEP018,
+    EM_ID_WEP019,
+    EM_ID_WEP020,
+    EM_ID_WEP021,
+    EM_ID_WEP022,
+    EM_ID_WEP023,
+    EM_ID_WEP024,
+    EM_ID_WEP025,
+    EM_ID_WEP026,
+    EM_ID_WEP027,
+    EM_ID_WEP028,
+    EM_ID_WEP029,
+    EM_ID_WEP030,
+    EM_ID_WEP031,
+    EM_ID_WEP032,
+    EM_ID_WEP033,
+    EM_ID_WEP034,
+    EM_ID_WEP035,
+    EM_ID_WEP036,
+    EM_ID_WEP037,
+    EM_ID_WEP038,
+    EM_ID_WEP039,
+    EM_ID_WEP040,
+    EM_ID_WEP041,
+    EM_ID_WEP042,
+    EM_ID_WEP043,
+    EM_ID_WEP044,
+    EM_ID_WEP045,
+    EM_ID_WEP046,
+    EM_ID_WEP047,
+    EM_ID_WEP048,
+    EM_ID_WEP049,
+    EM_ID_WEP050,
+    EM_ID_WEP051,
+    EM_ID_WEP052,
+    EM_ID_WEP053,
+    EM_ID_WEP054,
+    EM_ID_WEP055,
+    EM_ID_WEP056,
+    EM_ID_WEP057,
+    EM_ID_WEP058,
+    EM_ID_WEP059,
+    EM_ID_WEP060,
+    EM_ID_WEP061,
+    EM_ID_WEP062,
+    EM_ID_WEP063,
+    EM_ID_WEP064,
+    EM_ID_WEP065,
     EM_ID_EVENT_ARROW = 0x3BA, /* the arrow over the place where the event is */
     EM_ID_MAX = 0x7fffffff
 };
@@ -30,11 +97,14 @@ enum EM_FLAG
     EMFLG_HAJIKI = 0x40,           /* its blow was turned away */
     EMFLG_EVENT = 0x80,            /* GUESS: an event has it, it takes no damage */
     EMFLG_DIE_EVENT = 0x100,       /* it has no life left (setEmDie) */
+    EMFLG_KAGE = 0x1000,           /* it has a shadow */
     EMFLG_DIE = 0x2000,
+    EMFLG_NO_DEVIL = 0x4000,       /* GUESS: cannot go into devil mode */
     EMFLG_ON_MAT_KEEP = 0x8000,    /* what it sticks to still holds it in this frame */
     EMFLG_ON_MAT = 0x10000,        /* it sticks to something (cEnemyHuman::setOnMat) */
     EMFLG_EMPL = 0x40000,          /* one of the characters that the player can be too */
     EMFLG_EMPL_2 = 0x80000,        /* GUESS: the same on the other side */
+    EMFLG_DROP_ITEM = 0x200000,    /* it leaves an item when it dies */
     EMFLG_EVENT_WAIT = 0x1000000,  /* GUESS: its event is still to come */
     EMFLG_CAMERA_ALPHA_OUT = 0x4000000 /* it fades away in front of the camera */
 };
@@ -42,6 +112,16 @@ enum EM_FLAG
 /* cEnemy::emType */
 enum EM_TYPE
 {
+    EM_TYPE_5 = 5,
+    EM_TYPE_BUSYOU = 8,     /* generals: 8 to 15 */
+    EM_TYPE_BUSYOU_14 = 14, /* the last two of them count only sometimes (cEmBase::busyouCk) */
+    EM_TYPE_16 = 16,
+    EM_TYPE_18 = 18,
+    EM_TYPE_19 = 19,
+    EM_TYPE_20 = 20,
+    EM_TYPE_21 = 21,
+    EM_TYPE_22 = 22,
+    EM_TYPE_26 = 26,
     EM_TYPE_24 = 24 /* GUESS: so large that an effect goes to the part that was hit */
 };
 

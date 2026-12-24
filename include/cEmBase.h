@@ -12,6 +12,87 @@ class cEnemy;
 class cEmBase : public cEnemyHuman
 {
 public:
+    enum /* rno0 */
+    {
+        R0_INIT = 0,
+        R0_MOVE = 1,
+        R0_DAMAGE = 3
+    };
+    enum /* rno1 of r0_move() */
+    {
+        R1_WAIT00,
+        R1_WAIT01,
+        R1_MOVE,
+        R1_MOVE2,
+        R1_UKAGAI_L,
+        R1_UKAGAI_R,
+        R1_B_ATK01,
+        R1_B_ATK02,
+        R1_B_ATK03,
+        R1_B_ATK04,
+        R1_S_ATK01,
+        R1_S_ATK02,
+        R1_S_ATK03,
+        R1_S_ATK04,
+        R1_ATK_DASH,
+        R1_JUMP_UP,
+        R1_JUMP_TOP,
+        R1_JUMP_DOWN,
+        R1_JUMP_GROUND,
+        R1_JUMP_ATK_UP,
+        R1_JUMP_ATK_DOWN,
+        R1_JUMP_ATK_GROUND,
+        R1_GUARD = 23,
+        R1_NIGE = 25
+    };
+    enum /* rno1 of R0_damage_base() */
+    {
+        R1_DM_BACK,
+        R1_DM_HIKIYOSE,
+        R1_DM_NOKE,
+        R1_DM_NOKE_BIG,
+        R1_DM_NOKE_BIG_YOROKE,
+        R1_DM_DOWN,
+        R1_DM_DOWN_UTU,
+        R1_DM_DOWN_AO,
+        R1_DM_HUTTOBI,
+        R1_DM_KAITEN_HUTTOBI,
+        R1_DM_HUTTOBI_S,
+        R1_DM_DOWN_UTU_OKI = 12,
+        R1_DM_DOWN_AO_OKI,
+        R1_DM_PIYO,
+        R1_DM_TATAKITUKE,
+        R1_DM_KABE_DOWN,
+        R1_DM_HAJIKI_L,
+        R1_DM_HAJIKI_R,
+        R1_DM_HAJIKARE,
+        R1_DM_UKI_UTU_START,
+        R1_DM_UKI_AO_START,
+        R1_DM_UKI_AO_LOOP,
+        R1_DM_UKI_UTU_LOOP,
+        R1_DM_UKI_AO_LOOP_KAITEN,
+        R1_DM_HIZA_TUKI_START,
+        R1_DM_HIZA_TUKI_END,
+        R1_DM_SIRI_MOTI_START,
+        R1_DM_SIRI_MOTI_END,
+        R1_DM_MEGUMI,
+        R1_DM_KUSI,
+        R1_DM_YUKIDAMA,
+        R1_DM_SUITORI,
+        R1_DM_HIKIYOSE2
+    };
+    enum EM_ATK_TYPE
+    {
+        EM_ATK_TYPE_B = 19, /* the weak blows */
+        EM_ATK_TYPE_S = 20, /* GUESS: the strong ones */
+        EM_ATK_TYPE_DASH = 21, /* GUESS */
+        EM_ATK_NO_MAX = 4 /* the blows of a row */
+    };
+    enum /* em2_flag */
+    {
+        EM2_FLAG_NORIDE = 0x1 /* it slides down a slope */
+    };
+
     virtual void Main();
     virtual void Release();
     void em_base_initialize();
@@ -39,42 +120,42 @@ public:
     int atari_Check(f32 *, f32 *, f32 &);
     void em_r1_dm_hinotama_eff_ctrl();
     void deleteWepWork();
-    int mot_no_ret_wait00();
-    int mot_no_ret_wait01();
-    int mot_no_ret_move();
-    int mot_no_ret_ukagai_l();
-    int mot_no_ret_ukagai_r();
-    int mot_no_ret_g_wait();
-    int mot_no_ret_g_hajiki_r();
-    int mot_no_ret_g_hajiki_l();
-    int mot_no_ret_g_hajikare();
-    int mot_no_ret_atk_wait();
-    int mot_no_ret_suwari_atk_wait();
-    int mot_no_ret_atk_end();
-    int mot_no_ret_dash_atk();
-    int mot_no_ret_b_atk_1();
-    int mot_no_ret_b_atk_2();
-    int mot_no_ret_b_atk_3();
-    int mot_no_ret_b_atk_4();
-    int mot_no_ret_s_atk_1();
-    int mot_no_ret_s_atk_2();
-    int mot_no_ret_s_atk_3();
-    int mot_no_ret_s_atk_4();
+    u8 mot_no_ret_wait00();
+    u8 mot_no_ret_wait01();
+    u8 mot_no_ret_move();
+    u8 mot_no_ret_ukagai_l();
+    u8 mot_no_ret_ukagai_r();
+    u8 mot_no_ret_g_wait();
+    u8 mot_no_ret_g_hajiki_r();
+    u8 mot_no_ret_g_hajiki_l();
+    u8 mot_no_ret_g_hajikare();
+    u8 mot_no_ret_atk_wait();
+    u8 mot_no_ret_suwari_atk_wait();
+    u8 mot_no_ret_atk_end();
+    u8 mot_no_ret_dash_atk();
+    u8 mot_no_ret_b_atk_1();
+    u8 mot_no_ret_b_atk_2();
+    u8 mot_no_ret_b_atk_3();
+    u8 mot_no_ret_b_atk_4();
+    u8 mot_no_ret_s_atk_1();
+    u8 mot_no_ret_s_atk_2();
+    u8 mot_no_ret_s_atk_3();
+    u8 mot_no_ret_s_atk_4();
     f32 capVu0LengthABnotY(f32 *, f32 *);
     void call_GuardSE();
     void call_GuardVoice();
     void setKakare();
     virtual void motStopTimerMove();
     virtual void moveBasaraUpTimer();
-    inline cEmBase(); /* inline, not written yet */
+    cEmBase() : wep00Ptr(NULL), wep01Ptr(NULL), tobiNo(-1) {}
     virtual ~cEmBase() {}
     virtual void Initialize() = 0;
     virtual void r0_init() = 0;
     virtual void R0_die() {}
     virtual void R0_scenario() {}
-    virtual void Guard_ck(); /* return type ? */
+    virtual int Guard_ck();
     virtual void sub_main();
-    virtual void em_base_seq_move(u32); /* return type ? */
+    virtual void em_base_seq_move(u32);
     virtual void evtReturn() { setRno01(1, 0); }
     virtual void check_Seq_Original(u32, u32) {}
     virtual void em_original() {}
@@ -92,60 +173,64 @@ public:
     virtual void em_oba_hit_ck();
     virtual void em_hit_ck();
     virtual void em_r1_sub_battle_bk();
-    inline void setKyoukouRtn(); /* inline, not written yet */
+    void setKyoukouRtn()
+    {
+        if (ckKyoukou())
+            setRno01(R0_MOVE, R1_NIGE);
+    }
     virtual void setScrSetTimeMax(s16 a) { scrSetTimeMax = a; }
     s16 getScrSetTime() { return scrSetTime; }
     u8 get_shinobi_type() { return shinobi_type; }
     void set_em2_flag_On(u8 em2_flag_On) { em2_flag |= em2_flag_On; }
-    inline void set_em2_flag_Off(u8); /* inline, not written yet */
+    void set_em2_flag_Off(u8 a) { em2_flag &= ~a; }
     u8 get_em2_flag() { return em2_flag; }
     u8 get_DemonType() { return demonType; }
     void set_DemonType(u8 a) { demonType = a; }
-    inline virtual void em_Yarare_set(); /* inline, not written yet, return type ? */
+    virtual void em_Yarare_set() { createYarareAtWork(0, 0, scale * 15.0f, 0.0f, 0.0f, 0.0f); }
     virtual void em_r1_move_wait00();
     virtual void em_r1_move_wait01();
     virtual void em_r1_move_move();
     virtual void em_r1_move_move2();
     virtual void em_r1_move_ukagai_l();
     virtual void em_r1_move_ukagai_r();
-    virtual void em_r1_move_guard(); /* return type ? */
+    virtual void em_r1_move_guard();
     virtual void em_r1_move_nige();
     virtual void em_r1_move_side_step_l() { setRno01(1, 1); }
     virtual void em_atk_set(u16, u8, u8, u16, u16, u16);
-    virtual void R0_damage_base(); /* return type ? */
-    virtual void em_r1_dm_back(); /* return type ? */
-    virtual void em_r1_dm_hikiyose(); /* return type ? */
-    virtual void em_r1_dm_megumi(); /* return type ? */
-    virtual void em_r1_dm_kusi(); /* return type ? */
-    virtual void em_r1_dm_suitori(); /* return type ? */
-    virtual void em_r1_dm_hikiyose2(); /* return type ? */
+    virtual void R0_damage_base();
+    virtual void em_r1_dm_back();
+    virtual void em_r1_dm_hikiyose();
+    virtual void em_r1_dm_megumi();
+    virtual void em_r1_dm_kusi();
+    virtual void em_r1_dm_suitori();
+    virtual void em_r1_dm_hikiyose2();
     virtual void em_r1_dm_yukidama();
-    virtual void em_r1_dm_noke(); /* return type ? */
-    virtual void em_r1_dm_noke_big(); /* return type ? */
-    virtual void em_r1_dm_noke_big_yoroke(); /* return type ? */
-    virtual void em_r1_dm_down(); /* return type ? */
-    virtual void em_r1_dm_down_utu(); /* return type ? */
-    virtual void em_r1_dm_down_utu_oki(); /* return type ? */
-    virtual void em_r1_dm_down_ao(); /* return type ? */
-    virtual void em_r1_dm_down_ao_oki(); /* return type ? */
+    virtual void em_r1_dm_noke();
+    virtual void em_r1_dm_noke_big();
+    virtual void em_r1_dm_noke_big_yoroke();
+    virtual void em_r1_dm_down();
+    virtual void em_r1_dm_down_utu();
+    virtual void em_r1_dm_down_utu_oki();
+    virtual void em_r1_dm_down_ao();
+    virtual void em_r1_dm_down_ao_oki();
     virtual void em_r1_dm_huttobi();
     virtual void em_r1_dm_huttobi_s();
     virtual void em_r1_dm_kaiten_huttobi();
-    virtual void em_r1_dm_piyo(); /* return type ? */
-    virtual void em_r1_dm_tatakituke(); /* return type ? */
-    virtual void em_r1_dm_kabe_down(); /* return type ? */
+    virtual void em_r1_dm_piyo();
+    virtual void em_r1_dm_tatakituke();
+    virtual void em_r1_dm_kabe_down();
     virtual void em_r1_dm_hajiki_l();
     virtual void em_r1_dm_hajiki_r();
-    virtual void em_r1_dm_hajikare(); /* return type ? */
-    virtual void em_r1_dm_uki_utu_start(); /* return type ? */
-    virtual void em_r1_dm_uki_ao_start(); /* return type ? */
-    virtual void em_r1_dm_uki_ao_loop(); /* return type ? */
-    virtual void em_r1_dm_uki_utu_loop(); /* return type ? */
-    virtual void em_r1_dm_uki_ao_loop_kaiten(); /* return type ? */
-    virtual void em_r1_dm_hiza_tuki_start(); /* return type ? */
-    virtual void em_r1_dm_hiza_tuki_end(); /* return type ? */
-    virtual void em_r1_dm_siri_moti_start(); /* return type ? */
-    virtual void em_r1_dm_siri_moti_end(); /* return type ? */
+    virtual void em_r1_dm_hajikare();
+    virtual void em_r1_dm_uki_utu_start();
+    virtual void em_r1_dm_uki_ao_start();
+    virtual void em_r1_dm_uki_ao_loop();
+    virtual void em_r1_dm_uki_utu_loop();
+    virtual void em_r1_dm_uki_ao_loop_kaiten();
+    virtual void em_r1_dm_hiza_tuki_start();
+    virtual void em_r1_dm_hiza_tuki_end();
+    virtual void em_r1_dm_siri_moti_start();
+    virtual void em_r1_dm_siri_moti_end();
     virtual void em_r1_move_b_atk01() { setRno01(1, 1); }
     virtual void em_r1_move_b_atk02() { setRno01(1, 1); }
     virtual void em_r1_move_b_atk03() { setRno01(1, 1); }
@@ -157,8 +242,8 @@ public:
     virtual void em_r1_move_atk_dash() { setRno01(1, 1); }
     virtual void em_r1_move_jump_up();
     virtual void em_r1_move_jump_top();
-    virtual void em_r1_move_jump_down(); /* return type ? */
-    virtual void em_r1_move_jump_ground(); /* return type ? */
+    virtual void em_r1_move_jump_down();
+    virtual void em_r1_move_jump_ground();
     virtual void em_r1_move_jump_atk_up() { setRno01(1, 1); }
     virtual void em_r1_move_jump_atk_down() { setRno01(1, 1); }
     virtual void em_r1_move_jump_atk_ground() { setRno01(1, 1); }
@@ -180,35 +265,37 @@ public:
     cEnemy *wep01Ptr;        /* 0x7D0 */
     u16 field_0x7d4;         /* 0x7D4 ? */
     u16 field_0x7d6;         /* 0x7D6 */
-    u16 field_0x7d8;         /* 0x7D8 */
-    s16 field_0x7da;         /* 0x7DA ? */
+    u16 atkType;              /* 0x7D8: EM_ATK_TYPE: with what it strikes now */
+    s16 atkUpTime;            /* 0x7DA: GUESS: frames in which its blows are harder */
     int emBaseFlgDm;         /* 0x7DC */
     int emBaseFlgDmOld;      /* 0x7E0 */
-    f32 field_0x7e4;         /* 0x7E4 */
-    f32 field_0x7e8;         /* 0x7E8 */
+    f32 atkPower;             /* 0x7E4 */
+    f32 atkPowerAdd;          /* 0x7E8: GUESS: what devil mode adds */
     f32 field_0x7ec;         /* 0x7EC */
-    u16 field_0x7f0;         /* 0x7F0 ? */
+    s16 noGroundTime;         /* 0x7F0: frames without ground under it */
     u8 field_0x7f2[0x2];     /* 0x7F2 */
-    int field_0x7f4;         /* 0x7F4 */
+    int tobiNo;               /* 0x7F4: what it is about to throw (cTobiCtrl), -1 = nothing */
     s16 scrSetTime;          /* 0x7F8 ? */
     s16 scrSetTimeMax;       /* 0x7FA ? */
-    f32 field_0x7fc;         /* 0x7FC */
-    ATK_CK_WORK field_0x800; /* 0x800 */
+    f32 turnStep;             /* 0x7FC: GUESS: how far it turns in a frame */
+    ATK_CK_WORK atk;          /* 0x800: its blow */
     int field_0x838;         /* 0x838 ? */
     f32 field_0x83c;         /* 0x83C */
     f32 field_0x840;         /* 0x840 */
-    u8 field_0x844;          /* 0x844 */
-    u8 field_0x845;          /* 0x845 */
+    u8 nextAlpha;             /* 0x844: how transparent it is drawn */
+    u8 wallKind;              /* 0x845: GUESS: 0 = the walls for everybody */
     u8 field_0x846;          /* 0x846 */
-    u8 field_0x847;          /* 0x847 */
+    u8 jumpDown;              /* 0x847: it is past the top of its jump */
     u8 field_0x848[0x8];     /* 0x848 */
-    f32 field_0x850;         /* 0x850 */
-    u8 field_0x854[0xC];     /* 0x854 */
+    VEC jumpMove;             /* 0x850: how far it jumps in a frame */
     int field_0x860;         /* 0x860 */
     u8 field_0x864[0xC];     /* 0x864 */
     /* size 0x870 or more */
 };
 
-extern u8 em_scale_tbl[0x90]; /* 0x2A8FA0 ? */
+/* How large each EM_TYPE is. */
+extern f32 em_scale_tbl[28];
+/* The ATK_CK_WORK::ATK_KIND of each blow of a row, by EM_ATK_TYPE. */
+extern u8 em_atk_kind_tbl[][cEmBase::EM_ATK_NO_MAX];
 
 #endif

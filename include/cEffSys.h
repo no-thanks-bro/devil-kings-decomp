@@ -12,6 +12,7 @@ public:
     enum EFF_KIND
     {
         EFF_KIND_0 = 0,
+        EFF_KIND_2 = 2, /* the shadow of obj */
         EFF_KIND_3 = 3, /* goes with a part of obj */
         EFF_KIND_6 = 6, /* GUESS: the same, once */
         EFF_KIND_180 = 180
@@ -21,6 +22,8 @@ public:
     void eff_move();
     void eff_trans();
     int getWorkSize();
+    /* The effect of a step (part 0) or a fall (1) on this kind of ground, EFF_ALL = none. */
+    u32 emLefEffCall(u32 part, u32 floorFlag);
     int emi_set(u32 no, f32 *pos, f32 *ang, f32 (*mat)[4][4], cObj *obj, u16 partsNo, EFF_KIND kind, u16 flag, u8 group);
     /* The same for an effect of the menus and displays; pos is on the screen. */
     int emi_set_cockpit(u32 no, f32 *pos, f32 *ang, f32 (*mat)[4][4], cObj *obj, u32 priority /* GUESS */, u16 partsNo, EFF_KIND kind,

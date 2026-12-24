@@ -13,24 +13,51 @@ class cEm35;
 enum EMBASE_FLG
 {
     EMBASEFLG_TARGET_PL = 0x1,      /* its target is the player */
+    EMBASEFLG_DM_PUSHED = 0x2,      /* one that was hit has fallen against it */
+    EMBASEFLG_PIYO = 0x4,           /* it is dizzy */
+    EMBASEFLG_HIT_SE = 0x8,         /* the sound and the spark of a blow are still to come */
+    EMBASEFLG_10 = 0x10,            /* GUESS: it lies on the ground */
     EMBASEFLG_ATTR_EFF = 0x20,      /* fire, ice... is on it (attrEff) */
+    EMBASEFLG_WALL_HIT = 0x40,      /* it has walked against a wall */
+    EMBASEFLG_OBA_HIT = 0x80,       /* another body has pushed it */
     EMBASEFLG_ON_MAT_100 = 0x100,   /* GUESS: it cannot move, something holds it */
-    EMBASEFLG_800 = 0x800,          /* GUESS: ice stops it */
+    EMBASEFLG_GUARD = 0x200,        /* it guards in this frame */
+    EMBASEFLG_HAJIKI = 0x400,       /* GUESS: it turns the blow away */
+    EMBASEFLG_GROUND = 0x800,       /* it stands on the ground */
+    EMBASEFLG_NO_PUSH = 0x1000,     /* GUESS: it does not push others when it is hit */
     EMBASEFLG_PL_OKKAKE = 0x4000,   /* it runs after the player, however far away */
+    EMBASEFLG_YARARE = 0x8000,      /* GUESS: it was set up, blows can hit it */
     EMBASEFLG_STAY = 0x10000,       /* GUESS: it does not go for a target, but to its own place */
     EMBASEFLG_ROOT = 0x20000,       /* on the way along the points of the stage */
+    EMBASEFLG_RELEASED = 0x80000,
     EMBASEFLG_EVENT_ROOT = 0x100000, /* it follows the way of its unit */
+    EMBASEFLG_DIE_SOON = 0x200000,  /* when it dies it is gone at once */
+    EMBASEFLG_FEVER = 0x400000,     /* the damage rate of cEmCtrl::getFeverDamageRate() */
+    EMBASEFLG_1000000 = 0x1000000,  /* GUESS: from cEmCtrl for all enemies */
     EMBASEFLG_CLIP = 0x4000000,     /* the camera does not see it */
+    EMBASEFLG_NO_FADE = 0x8000000,  /* it stays visible close to the camera */
     EMBASEFLG_YUKIDAMA = 0x10000000, /* it sticks to a snowball */
     EMBASEFLG_SUITORI = 0x20000000, /* it is held by one that sucks its life out */
-    EMBASEFLG_ON_MAT = 0x40000000   /* one of the two */
+    EMBASEFLG_ON_MAT = 0x40000000,  /* one of the two */
+    EMBASEFLG_NO_FALL = 0x80000000  /* its height stays as it is */
+};
+
+/* cEnemyHuman::emBaseFlg2: only for one frame */
+enum EMBASE_FLG2
+{
+    EMBASEFLG2_JUMP = 0x20,         /* it is in the air by itself */
+    EMBASEFLG2_NO_POS_Y = 0x40,     /* its height stays as it is */
+    EMBASEFLG2_ATTACK = 0x80,       /* it strikes */
+    EMBASEFLG2_DEVIL_EFF = 0x200,   /* the effect of one in devil mode */
+    EMBASEFLG2_NO_OBA = 0x800,      /* other bodies do not push it */
+    EMBASEFLG2_NO_PUSHED = 0x1000   /* GUESS: one that falls against it does nothing */
 };
 
 /* What the file of the enemies says about each kind. */
 struct EM_EXT
 {
     u8 field_0x00[0x8];
-    f32 field_0x08; /* 0x08 */
+    f32 atkPower;   /* 0x08 */
     u8 field_0x0c[0x8];
     f32 field_0x14; /* 0x14 */
     f32 searchDist; /* 0x18: how far it sees */
@@ -222,8 +249,8 @@ public:
     u8 moveArea;              /* 0x735: where it may walk */
     u8 getting;               /* 0x736: somebody gets on it */
     u8 field_0x737[0x1];
-    u16 field_0x738;          /* 0x738 */
-    s16 field_0x73a;          /* 0x73A */
+    s16 wallHitTime;          /* 0x738: frames that it has walked against a wall */
+    s16 wallTurnWait;         /* 0x73A: frames until it may turn back from a wall again */
     s16 attrEffTime;          /* 0x73C: how long the fire, ice... stays */
     u8 lifeBarType;           /* 0x73E */
     u8 kyoukou;               /* 0x73F: it fights harder */
@@ -234,13 +261,16 @@ public:
     u8 field_0x758;           /* 0x758 */
     u8 field_0x759;           /* 0x759 */
     s16 nameId;               /* 0x75A: -1 = a soldier without a name */
-    f32 field_0x75c;          /* 0x75C */
-    VEC field_0x760;          /* 0x760 */
+    f32 gravityDef;           /* 0x75C: what gravity is on the ground */
+    f32 gravity;              /* 0x760: what speedY loses in a frame */
+    f32 jumpSpeed;            /* 0x764: speedY at the start of a jump */
+    f32 speedY;               /* 0x768 */
+    f32 field_0x76c;          /* 0x76C */
     f32 field_0x770;          /* 0x770 */
     f32 field_0x774;          /* 0x774 */
     f32 field_0x778;          /* 0x778 */
     f32 field_0x77c;          /* 0x77C */
-    f32 field_0x780;          /* 0x780 */
+    f32 groundY;              /* 0x780: the ground under one that jumps */
     f32 height;               /* 0x784 */
     u32 floorFlag;            /* 0x788: what kind of ground it stands on */
     u32 field_0x78c;          /* 0x78C */
@@ -248,8 +278,8 @@ public:
     s16 dieTime;              /* 0x792: frames since it has no life left */
     s16 field_0x794;          /* 0x794 */
     u16 field_0x796;          /* 0x796 */
-    s16 field_0x798;          /* 0x798 */
-    u16 field_0x79a;          /* 0x79A */
+    s16 guardCnt;             /* 0x798: how many blows it has guarded */
+    u16 guardTime;            /* 0x79A: GUESS: frames since the last one */
     s8 field_0x79c;           /* 0x79C */
     u8 field_0x79d[0x3];
     cEmGroupInfo::EM_GROUP_INFO *group; /* 0x7A0 */

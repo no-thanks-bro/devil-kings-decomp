@@ -519,8 +519,8 @@ public:
     }
     virtual void jumpRateSet()
     {
-        field_0x760[2] = field_0x760[1];
-        field_0x760[0] = field_0x75c;
+        speedY = jumpSpeed;
+        gravity = gravityDef;
     }
     virtual void CreateWeapon() = 0;
     virtual int plPiyoGachaCk();

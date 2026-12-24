@@ -21,6 +21,8 @@ f32 capVu0Sqrt(f32 value);
 f32 capVu0Length(f32 *v);
 /* 0, 0, 0, 1 */
 void capVu0UnitVector(f32 *v);
+void capVu0NormalizeW(f32 *out, f32 *v);
+void capVu0ScaleVector(f32 *out, f32 *v, f32 scale);
 void capVu0AddVectorXYZ(f32 *out, f32 *a, f32 *b);
 /* The square of the length. */
 f32 capVu0SquareMag(f32 *v);

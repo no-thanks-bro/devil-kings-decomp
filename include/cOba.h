@@ -39,10 +39,9 @@ public:
     u8 field_0x2c[0x4];
     u8 field_0x30;            /* 0x30 */
     u8 field_0x31;            /* 0x31 */
-    u8 field_0x32;            /* 0x32 */
+    u8 hitNum;                /* 0x32: how many bodies it touches */
     u8 field_0x33;            /* 0x33 */
-    cEnemyHuman *hitEm;       /* 0x34: GUESS */
-    int field_0x38;           /* 0x38 */
+    cEnemyHuman *hitEm[2];    /* 0x34 */
     /* 0x3C: virtual table */
 };
 

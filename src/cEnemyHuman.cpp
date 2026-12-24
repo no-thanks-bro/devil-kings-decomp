@@ -155,7 +155,7 @@ int cEnemyHuman::SetTarget_Member(f32 *out, f32 *to)
     MTX rot;
     cEnemyHuman *leader = groupManager;
 
-    if (field_0x73a == 0) {
+    if (wallTurnWait == 0) {
         sceVu0UnitMatrix(rot);
         sceVu0RotMatrixY(rot, rot, leader->ang[1]);
         sceVu0ApplyMatrix(place, rot[0], groupOfs);
@@ -498,7 +498,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
             emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
         } else {
             attrEff = ATK_CK_WORK::ATK_ATTR_ICE;
-            if (!(*getEmBaseFlg() & 0x10) && (*getEmBaseFlg() & EMBASEFLG_800)) {
+            if (!(*getEmBaseFlg() & 0x10) && (*getEmBaseFlg() & EMBASEFLG_GROUND)) {
                 if (dm.atk.param.flag & ATK_PARAM::ATK_PARAM_BLOCK_TIME) {
                     attrEffTime = dm.atk.param.blockTime;
                     set_motStopTimer(dm.atk.param.blockTime);
