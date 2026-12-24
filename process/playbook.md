@@ -79,6 +79,8 @@ ones. Not tested yet: effort low for stamped copies.
 - **Usage limit:** agents stop with an error that names the reset time. Note it in `STATE.md`. If a tool for a wake-up exists
   (a scheduled prompt in this session), set one for 3 minutes after the reset: "continue". Then wake the cut-off agents with
   `SendMessage`, lane by lane; do not start new ones over them.
+- **Docker answers 500 or 502, calls hang:** the Docker machine (15.5 GB, shared with other programs of the user) is full. `docker stats --no-stream`; stop leftover
+  calls in our own `devilkings-` containers only, start no new lane until it is under 10 GB.
 - **Lost connection, HTTP 403 or 5xx:** the same with 5, 10, 20 minutes. More than an hour: tell the user in one line that it may be the
   network or a VPN.
 - If nothing of that works, say so plainly at the end of the turn: "the work stands still until you write continue".

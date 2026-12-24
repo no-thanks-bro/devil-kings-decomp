@@ -40,7 +40,7 @@ Then `process/playbook.md` §3 and §4.
 | R7 | lane 7 | r007, r00b | worker |
 | R8 | done | r008 | worker |
 | R9 | done | r00e, r010 | worker |
-| R10 | lane 6 | r00d, cBootPadCheck, cLogo | worker |
+| R10 | open | after B5: cPadWarning (5 functions wait in `process/parked/cPadWarning/all.cpp`, two not written), cBootPadCheck (`process/leads/cBootPadCheck.md`), cLogo | worker |
 
 R1 to R4 are the test of `process/playbook.md` §4: equal parts, two agents of each kind.
 
