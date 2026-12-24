@@ -37,10 +37,10 @@ Then `process/playbook.md` §3 and §4.
 | R4 | done | r006, r011 (9.8 KB) | wall |
 | R5 | done | r000, r001 | worker |
 | R6 | done | r002, r004 | worker |
-| R7 | lane 7 | r007, r00b | worker |
+| R7 | done | r007, r00b | worker |
 | R8 | done | r008 | worker |
 | R9 | done | r00e, r010 | worker |
-| R10 | open | after B5: cPadWarning (5 functions wait in `process/parked/cPadWarning/all.cpp`, two not written), cBootPadCheck (`process/leads/cBootPadCheck.md`), cLogo | worker |
+| R10 | lane 6 | cPadWarning (5 functions wait in `process/parked/cPadWarning/all.cpp`, two not written), cBootPadCheck (`process/leads/cBootPadCheck.md`), cLogo | worker |
 
 R1 to R4 are the test of `process/playbook.md` §4: equal parts, two agents of each kind.
 
@@ -57,19 +57,19 @@ same ones). What the next room should know: `process/leads/rooms.md`, short. `r0
 | B2 | open | cOriginParts (18,800) |
 | B3 | open | cPartsMangager, cInstanceParts, cYarare, cCloth (19,900) |
 | B4 | lane 11 | cMotion2, cSequence, quaternion (15,400) |
-| B5 | lane 5 | cIdBase, all cIdPoly..., (11,900) |
-| B6 | open | cIdObject, cIdDrawManager (18,700) |
+| B5 | done | cIdBase, all cIdPoly..., (11,900) |
+| B6 | lane 5 | cIdObject, cIdDrawManager (18,700) |
 | B7 | open | cIdStrManager, cMsgManager (23,000) |
 | B8 | lane 9 | cEnemy, cEnemyHuman, em_sub (18,100) |
 | B9 | open | cPlWep, cPlMain (29,300) |
 | B10 | open | cPlCtrl, cPlSeq, cPlSub (16,900) |
 | B11 | lane 10 | cScrSet, cScrSetMdl, objScroll, objEvent (21,300) |
-| B12 | open | scroll, AtariCtrl (22,800) |
+| B12 | lane 4 | scroll, AtariCtrl (22,800) |
 | B13 | lane 1 | cGame, cRoom, main, main_sub, cScenario (26,500) |
 | B14 | open | cEvent (20,600) |
 | B15 | open | cSoundManager, cSndSE, cVoice, cSetEff, cSetGene, cWorldLight, cLight (15,400) |
-| B16 | lane 4 | first `try.py` (below); sub_mori, sub_id, sub_debug, fade (16,800) |
-| B17 | open | cEmGroupInfo (31,700; two parts) |
+| B16 | done | sub_mori, sub_id, sub_debug, fade (16,800) |
+| B17 | lane 7: first half | cEmGroupInfo (31,700; two parts) |
 | B18 | open | cCamera (30,300; two parts) |
 | B19 | open | cPl (41,600; two parts), after B9 |
 | B20 | open | cEmBase (65,700; three parts), after B8 |
