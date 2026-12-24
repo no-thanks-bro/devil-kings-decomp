@@ -614,3 +614,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] `sll a, 1; addiu b, a, 1; sll a, 2; sll b, 2` for `tbl[no * 2]`, `tbl[no * 2 + 1]`, ours `sll 3; ori 4` -> the whole index is a `u8` (or `u16`, `s8`): `u8 idx = GameRnd() % 3 * 2;`; the `andi` goes, what it stopped stays (seqCallPlAtkVoiceChk__3cPlUi).
 - [code] a copy of a pointer in front of each inner loop (`daddu t1, t3`), used only in it, that no local gives -> an inline function takes the variable by reference, `add(u32 &adr, u32 *&file)`: the address is resolved only after the first cse (eplAlgLoad__3cPl).
 - [regs] a vector is filled in the wrong order and then copied -> `VEC v = {0.0f, ang, 0.0f, 1.0f};`: with a value that is no constant it is built aside and copied (setDamageEff__3cPl).
+- [flow] a base (`this + 0x8000`) made again behind the place where two branches meet though ours keeps it, or kept there though ours makes it again -> kept: the first statements behind the place stand in both branches (select_MENU3 of cWeaponSelect);
+  made again: they stand once, behind a label or the end of an `if` (select_TECH).
+- [code] `ld` of 8 bytes and a mask made with `dsll` for a test of a few bits of a `u16` -> the bits are asked one by one: `(x & A) || (x & B) || ...` (ss_auto_repeat of cWeaponSelect).
+- [code] an index is shifted once and copied (`sll v1; daddu v0,v1`), base and index added in both orders -> the index is written out in one line and an `s8` local in the other (ss_w_prog_type09 of cWeaponSelect).
+- [order] `i = 0` and addresses stand behind a call, ours moves them in front of it -> the end of a loop stood between, `do { } while (0);`, a macro (init of cWeaponSelect, FAKE).

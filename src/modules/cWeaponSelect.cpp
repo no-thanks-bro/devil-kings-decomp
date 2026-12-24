@@ -105,11 +105,155 @@ enum
 };
 
 /* The picture with the movie */
-extern cIdPoly4FTM *pId4FTM;
-extern f32 moviePolyX;
-extern f32 moviePolyY;
-extern f32 moviePolyW;
-extern f32 moviePolyH;
+cIdPoly4FTM *pId4FTM = NULL;
+f32 moviePolyX = 314.0f;
+f32 moviePolyY = 238.0f;
+f32 moviePolyW = 116.0f;
+f32 moviePolyH = 101.5f;
+
+int CHECK_BG = 11; /* not used */
+
+/* The tables of the screen that are not in cWeaponSelect_data */
+int weapon_dummy_data[6][5] = { /* not used */
+    { 0, 300, 100, 0, 0 },
+    { 0, 100, 50, 1, 0 },
+    { 0, 100, 500, 2, 0 },
+    { 0, 500, 350, 3, 0 },
+    { 0, 600, 500, -1, 0 },
+    { 0, 50, 400, -1, 0 },
+};
+
+int weapon_dummy_data2[6] = { 1, 2, 1, 1, 3, 4 }; /* not used */
+
+u32 WS_MenuLetterData00[] = { MSG_MENU_EQUIP, 0 };
+
+u32 WS_MenuLetterData01[] = { MSG_EQUIP_TECH, MSG_EQUIP_WEAPON, MSG_EQUIP_ITEM };
+
+s8 WS_SelectTechCursorData[] = { 1, 0, 3, 2, 5, 4, 7, 6 };
+
+SS_XY WS_Menu2CursorData[] = {
+    { 168.0f, 144.0f }, { 168.0f, 170.0f },
+};
+
+u32 WS_MenuLetterData03[] = { 0, 1, 2, 3 }; /* not used */
+
+s8 WS_SelectWeaponCursorData[] = { 1, 0, 3, 2, 5, 4 };
+
+s8 WS_SelectItemCursorData[][16] = {
+    { 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14 },
+    { 1, 2, 3, 0, 5, 6, 7, 4, 9, 10, 11, 8, 13, 14, 15, 12 },
+};
+
+SS_XY WS_Menu3CursorData[] = {
+    { 114.0f, 276.0f }, { 178.0f, 276.0f }, { 244.0f, 276.0f },
+};
+
+SS_XY WS_Menu1CursorData[] = {
+    { 173.0f, 238.0f }, { 249.0f, 238.0f },
+};
+
+u32 ws_opening_movie_data[] = { 5, 5, 6, 4, 4, 6, 7, 4, 8, 6, 5, 9, 5, 10, 5, 7, 5, 5, 5, 5, 5 };
+
+f32 ws_cursor_effect_data[][8] = {
+    { 0.25f, 0.25f, 0.0f, 0.0f, 143.0f, 46.2f, 130.0f, 42.0f },
+    { 0.25f, 0.25f, 0.0f, 0.0f, 133.1f, 35.2f, 121.0f, 32.0f },
+    { 0.25f, 0.25f, 0.0f, 0.0f, 59.4f, 63.800003f, 54.0f, 58.0f },
+    { 0.25f, 0.25f, 0.0f, 0.0f, 70.4f, 81.4f, 64.0f, 74.0f },
+    { 0.25f, 0.25f, 0.0f, 0.0f, 133.1f, 80.3f, 121.0f, 73.0f },
+};
+
+f32 ws_cursor_effect_data2[] = { 5.0f, 5.0f, 5.0f, 5.0f, 5.0f };
+
+SS_XY ws_cursor_correct_data[] = {
+    { 65.0f, 21.0f }, { 60.5f, 16.0f }, { 27.0f, 29.0f }, { 32.0f, 37.0f }, { 60.5f, 36.5f },
+};
+
+u16 ws_cursor_parent_data[] = { cWeaponSelect::WORK_TECH_CURSOR, cWeaponSelect::WORK_TECH_SLOT_CURSOR, cWeaponSelect::WORK_ITEM_SLOT_CURSOR,
+                                cWeaponSelect::WORK_ITEM_CURSOR, cWeaponSelect::WORK_WEAPON_CURSOR };
+
+u8 WS_type07_FaceUVData[][2] = {
+    { 0, 0 }, { 1, 0 }, { 2, 0 },
+    { 0, 1 }, { 1, 1 }, { 2, 1 },
+    { 0, 2 }, { 1, 2 }, { 2, 2 },
+    { 0, 3 }, { 1, 3 }, { 2, 3 },
+    { 0, 4 }, { 1, 4 }, { 2, 4 },
+    { 0, 5 }, { 1, 5 }, { 2, 5 },
+    { 0, 6 }, { 1, 6 }, { 2, 6 },
+};
+
+u8 WS_type07_TechUVData[][2] = {
+    { 0, 0 }, { 1, 0 },
+    { 0, 1 }, { 1, 1 },
+    { 0, 2 }, { 1, 2 },
+    { 0, 3 },
+};
+
+u8 WS_type07_TechUVConvertData[][6] = {
+    { 0, 0, 0, 0, 0, 0 },
+    { 0, 1, 2, 4, 0, 0 },
+    { 0, 1, 2, 3, 0, 0 },
+    { 1, 2, 3, 5, 0, 0 },
+    { 0, 1, 2, 4, 5, 0 },
+    { 2, 1, 3, 0, 0, 0 },
+    { 0, 1, 3, 0, 0, 0 },
+    { 1, 2, 3, 4, 0, 0 },
+    { 0, 1, 3, 4, 5, 0 },
+    { 1, 2, 3, 4, 5, 0 },
+    { 0, 0, 0, 0, 0, 0 },
+    { 1, 2, 3, 4, 5, 0 },
+    { 0, 0, 0, 0, 0, 0 },
+    { 0, 1, 2, 3, 0, 0 },
+    { 0, 0, 0, 0, 0, 0 },
+    { 0, 1, 2, 3, 4, 5 },
+    { 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0 },
+};
+
+u8 WS_type08_WeaponUVData[][2] = {
+    { 0, 0 }, { 1, 0 },
+    { 0, 1 }, { 1, 1 },
+    { 0, 2 }, { 1, 2 },
+};
+
+u8 WS_type08_AttributeUVData[][2] = {
+    { 0, 0 }, { 1, 0 },
+    { 0, 1 }, { 1, 1 },
+};
+
+u8 WS_type08_EMNameUVData[][2] = {
+    { 0, 0 }, { 1, 0 }, { 2, 0 },
+    { 0, 1 }, { 1, 1 }, { 2, 1 },
+    { 0, 2 }, { 1, 2 }, { 2, 2 },
+    { 0, 3 }, { 1, 3 }, { 2, 3 },
+    { 0, 4 }, { 1, 4 }, { 2, 4 },
+    { 0, 5 }, { 1, 5 }, { 2, 5 },
+    { 0, 6 }, { 1, 6 }, { 2, 6 },
+};
+
+u8 WS_type09_ItemUVData[][2] = {
+    { 0, 0 }, { 1, 0 },
+    { 0, 1 }, { 1, 1 },
+};
+
+u8 WS_type10_ItemUVData[][2] = {
+    { 0, 0 }, { 1, 0 },
+    { 0, 1 }, { 1, 1 },
+};
+
+s16 MoveBGTimeData[2][9] = { 0 };
+
+f32 ws_eff_correct_data[][2] = {
+    { 18.0f, 126.0f }, { 19.0f, 356.0f }, { 26.0f, 170.0f }, { 26.0f, 234.0f }, { 26.0f, 302.0f },
+};
+
+u8 Tech1stData[][2] = {
+    { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 },
+    { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 },
+    { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 },
+};
 
 cWeaponSelect::cWeaponSelect() : step(STEP_INIT)
 {
@@ -2752,7 +2896,72 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
     }
 }
 
-INCLUDE_ASM(ss_w_prog_type09__13cWeaponSelectP4SSWk);
+/* A picture in the list of the items, dark for one that the player does not have. */
+void cWeaponSelect::ss_w_prog_type09(SSWk *wk)
+{
+    static u32 texNo;
+    VEC uv;
+    VEC rgba;
+    f32 w, h;
+    s16 no;
+    int i;
+    s8 cell;
+
+    switch (wk->step) {
+    case 0:
+        if (wk->action == SS_OFF)
+            break;
+        if (--wk->timer > 0)
+            break;
+        wk->step++;
+        wk->request = 1;
+        wk->disp = 1;
+        wk->action = SS_ITEM_SET;
+        /* fall through */
+    case 1:
+        if (wk->request) {
+            wk->request = 0;
+            ss_w_get_UV(wk, uv);
+            h = uv[3] - uv[1];
+            w = uv[2] - uv[0];
+            switch (wk->action) {
+            case SS_ON:
+                break;
+            case SS_OFF:
+                wk->step = 0;
+                wk->disp = 0;
+                wk->action = SS_OFF;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+                break;
+            case SS_ITEM_SET:
+                wk->action = SS_OFF;
+                no = wk->kind + itemTop;
+                i = no / 4;
+                texNo = ws_ItemTexData[i];
+                poly4FT[wk->polyNo]->SetVramInfo(texNo);
+                cell = wk->kind % 4;
+                /* FAKE: cell only in the second line */
+                uv[0] = WS_type09_ItemUVData[wk->kind % 4][0] * w;
+                uv[1] = WS_type09_ItemUVData[cell][1] * h;
+                uv[2] = uv[0] + w;
+                uv[3] = uv[1] + h;
+                ss_w_set_UV(wk, uv);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+                if (Game.data.itemLevel[no] == 0) {
+                    rgba = wk->rgba;
+                    for (i = 0; i < 3; i++)
+                        rgba[i] = 0.0f;
+                    rgba[3] = 32.0f;
+                    poly4FT[wk->polyNo]->SetRgba(rgba);
+                } else {
+                    poly4FT[wk->polyNo]->SetRgba(wk->rgba);
+                }
+                break;
+            }
+        }
+        break;
+    }
+}
 
 /* One of the items that the character has on. */
 void cWeaponSelect::ss_w_prog_type10(SSWk *wk)
@@ -3606,3 +3815,8 @@ void cWeaponSelect::SetupDCButton()
         }
     }
 }
+
+/* not used */
+VEC stock_cursor_col;
+int keep_message_id;
+int keep_message_pos_ix;

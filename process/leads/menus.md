@@ -25,8 +25,8 @@
   the parts end with `if (use == 1) { ... } else { break; }`; the search for the next character is `if (!found) { next } else { ...; break; }`; two equal calls stay apart when what follows both stands once behind the `if`
   (`moveStep`, then `diffStep`). `ControlAsyncLoad` goes through `SSWk *load = &loadWk;`. type51 uses `wk->number.` everywhere, no pointer. type07 reads column and row into two `u8` first.
   In a row of stores the last store of each value (0 or 1) comes out first: turn the row round.
-- cWeaponSelect: 55 of 66 done. Go on in this order: parked `select_TECH` (76%, tried twice only: write the way back once), `select_WEAPON`, `select_ITEM`, `move` (no draft; same shapes as select_TECH,
-  all names and tables they need are in the header, `move` is the `switch (routine[0])` over SELECT_...); `init` (97.7%), `select_MENU3`, `CheckMoviePlay`, the four older parked ones (each head: what is stuck); last the data.
+- cWeaponSelect: complete, with its data (the part tables are in cWeaponSelect_data, not begun). FAKE places are left: `init` (a jump to the test of the loop), a `goto` in `select_TECH`,
+  `select_WEAPON` and type10 (a group of statements that stands once, in front of the last branch or inside another `case`).
   `routine[]` are the steps of the choice (`routine[0]` = SELECT_..., `[1]` its part), `cursors[]` where each cursor stands, `itemTop` the first of the 12 items on the screen. Work 80 and 81: the pictures of the buttons.
   `move` at its end and in the way back of SELECT_EQUIP draws `msg[0..1]` with `ws_msg_pos_data[posNo]` and `ws_letter_color_data` (the same loop twice).
 - Showed there, good for cStageSelect too: a row of stores: the last store of each value comes out first, then the rest in order. An array index used in two loops of one function: `wk = &work[N + i];` in one, `work[N + i].` in the other
@@ -43,3 +43,7 @@
   the first two and the third are `extern` at the top of the file until then, as `next_c` and `battle_c` (.bss).
 - Forms there: a loop over the countries is `for (bit = 1, i = 0; ...; i++, bit <<= 1)` or `i = 0, bit = 1`: the first load of the two decides. `list[num] = i; num++;` in two statements keeps `num` as a number, `list[num++]` makes a pointer.
   `moveStep++` where it is known to be 0 stores the 1 of the test before it. The request of an effect: `EFFECT_REQUEST()`, the case `SS_ON` first.
+- What the last functions of cWeaponSelect showed, good for the sisters: `no * 6 + MSG_X + n` gives `n + MSG_X` first and then the sum (`MSG_X + n + no * 6` does not). A row `request = 1; action = 1; kind = 0; timer = 0;` of a `BGWk`.
+  `if (a) { if (b) { ... } else { NG } } else { NG }`: write the sound in every `else`, the compiler joins them. `Setup...()` or the three zeros of `plusWeapon` stand written out at each exit of `select_WEAPON`.
+  A wrong button is asked with four tests and `||` (`ld` and a mask shifted by 24). `(u8)(wk->kind - 24)` straight in the index keeps the value of the `switch` in its register (type52).
+  Two registers for 2: `int select = 2; routine[1] = select; ... wk->disp = 2;`. An early function-wide `VEC` that is not used explains a frame 0x10 too large.
