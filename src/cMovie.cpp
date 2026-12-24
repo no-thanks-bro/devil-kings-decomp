@@ -1,17 +1,16 @@
 /* The movies. */
 #include "cMovie.h"
+#include "cObj.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
 #include "cGame.h"
 #include "cIdDrawManager.h"
 #include "cMemory.h"
 #include "eekernel.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "libgraph.h"
 #include "libgs.h"
-
-/* The strings of the headers of the scenery are still missing. */
-INCLUDE_DATA
 
 #define SOURCE_FILE "D:/muhon/prog/cMovie.cpp"
 #define NO_PLAYER ((MWPLY)0xFFFFFFFF)

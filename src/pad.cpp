@@ -1,10 +1,12 @@
 /* The controllers: finding them, reading them, their motors, and the buttons by meaning. */
 #include "pad.h"
-#include "cCamera.h"
+#include "cObj.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
 #include "caplib.h"
+#include "cCamera.h"
 #include "eprintf.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "ps2.h"
 #include "stdio.h"
@@ -31,9 +33,6 @@ enum
     REPEAT_SLOW_FIRST = 20,
     REPEAT_SLOW_NEXT = 4
 };
-
-/* The file names in the inline functions of cObj.h, cScrSet.h and AtariCtrl.h are still missing from the headers. */
-INCLUDE_DATA
 
 cPadCheck PadCheck;
 

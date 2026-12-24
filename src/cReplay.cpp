@@ -1,15 +1,15 @@
 /* The recording of a battle. */
 #include "cReplay.h"
+#include "cObj.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEmCtrl.h"
 #include "cGame.h"
 #include "eprintf.h"
-#include "include_asm.h"
 #include "stdio.h"
 #include "sub_debug.h"
 
-/* The strings of the headers of the scenery are still missing. */
-INCLUDE_DATA
-
-static const char *pRepModeStr[] = {"NONE", "REC", "PLAY"};
+const char *pRepModeStr[] = {"NONE", "REC", "PLAY"};
 
 cReplay Replay;
 

@@ -1,10 +1,12 @@
 /* The files of the disc and the sound streams, with CRI's library. */
 #include "cADX.h"
+#include "cObj.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
 #include "cGame.h"
 #include "cSoundManager.h"
 #include "global.h"
 #include "hdd.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "sifdev.h"
 
@@ -606,5 +608,3 @@ f32 cADX::getFadeVolumeRate(ADXT_CHANNEL channel)
 void cADX::dispDebugInfo()
 {
 }
-
-INCLUDE_DATA
