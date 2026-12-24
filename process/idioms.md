@@ -622,6 +622,10 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] `sll a, 1; addiu b, a, 1; sll a, 2; sll b, 2` for `tbl[no * 2]`, `tbl[no * 2 + 1]`, ours `sll 3; ori 4` -> the whole index is a `u8` (or `u16`, `s8`): `u8 idx = GameRnd() % 3 * 2;`; the `andi` goes, what it stopped stays (seqCallPlAtkVoiceChk__3cPlUi).
 - [code] a copy of a pointer in front of each inner loop (`daddu t1, t3`), used only in it, that no local gives -> an inline function takes the variable by reference, `add(u32 &adr, u32 *&file)`: the address is resolved only after the first cse (eplAlgLoad__3cPl).
 - [regs] a vector is filled in the wrong order and then copied -> `VEC v = {0.0f, ang, 0.0f, 1.0f};`: with a value that is no constant it is built aside and copied (setDamageEff__3cPl).
+- [flow/code] behind an `if` the game holds an address a second time (`move a2,s1`), uses the copy in the first `case` and the old register in the next one; ours has one register for all -> a loop ends in front of the `if`: the block before it stands in
+  `do { ... } while (0)` (cStageSelect::move; where the loop begins matters: a call's arguments must be inside. Mark it FAKE).
+- [flow] the game tests the cases 0 to 7 one by one, ours makes a jump table -> an empty `case 99: break;` far away makes the range too wide for a table (cStageSelect::ss_w_prog_type02).
+- [regs] in some cases of a `switch` the constant 1 sits in the register of another variable of the function -> that variable is set to 1 there (`bit = 1;`), the constants take its register (cStageSelect::init). A variable that is set first and then a `u8` member: the same.
 - [flow] a base (`this + 0x8000`) made again behind the place where two branches meet though ours keeps it, or kept there though ours makes it again -> kept: the first statements behind the place stand in both branches (select_MENU3 of cWeaponSelect);
   made again: they stand once, behind a label or the end of an `if` (select_TECH).
 - [code] `ld` of 8 bytes and a mask made with `dsll` for a test of a few bits of a `u16` -> the bits are asked one by one: `(x & A) || (x & B) || ...` (ss_auto_repeat of cWeaponSelect).

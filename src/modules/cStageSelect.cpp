@@ -26,9 +26,15 @@
 #include "sub_draw.h"
 #include "include_asm.h"
 
-/* Numbers of sounds, effects, lords and stages */
+/* Numbers of files, sounds, effects, lords and stages */
 enum
 {
+    FILE_STAGE_SELECT_ID = 0x123,
+    FILE_PL_PICTURE = 0x153, /* the first one */
+    FILE_TITLE = 0x24D,      /* GUESS: ControlAsyncLoad() loads the right one */
+    FILE_MSG_TOP = 0x4AB,
+    FILE_MSG_FONT = 0x4AF,
+    STREAM_STAGE_SELECT = 6,
     SE_MSG = 2,
     SE_TITLE = 0x26,
     SE_WARNING = 0x28,
@@ -70,9 +76,16 @@ enum
     LORD_MITSUHIDE = 10,
     LORD_MATSU = 14,
     LORD_HOUJO = 16,
+    STAGE_SHINGEN_2 = 11, /* in the second one of his countries */
     STAGE_DEFENCE = 16, /* the player's own ground */
     STAGE_KENSHIN_SPECIAL = 17
 };
+
+#define PL_LEVEL_PARAM Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param
+#define GAUGE_W 130.0f
+#define GAUGE_LIFE_MAX 80000.0f
+#define GAUGE_ATTACK_MAX 3000.0f
+#define GAUGE_DEFENCE_MAX 3000.0f
 
 #define COUNTRY_ALL ((1 << COUNTRY_MAX) - 1) /* a bit for each country */
 
@@ -119,21 +132,7 @@ extern SSLetterData ss_letter_pos_data[];
 extern SSNumberData ss_numerical_pos_data[];
 extern SSMoveData ss_BG_speed_data[];
 extern SSMoveData ss_type03_speed_data[];
-extern s16 SS_typ10FlashData[][12]; /* frames, -1 = the end */
 
-extern f32 ss_type05_data[][8];
-extern u16 StagePanelNextPosTimeDataR[];
-extern u16 StagePanelNextPosTimeDataL[][cStageSelect::PANEL_MAX];
-extern f32 ss_type08_data[][8];
-extern ShakeParam SS_ShakeData;
-extern f32 ss_cursor_effect_data[];
-extern u32 SS_load_tex_data[];
-
-extern f32 AuraEffCorrectData[4];
-extern f32 FireEffCorrectData[4];
-extern u16 exit_title_time_data[];
-extern u32 next_c;  /* what the last search of an attack of the CPU found */
-extern u32 battle_c;
 
 cStageSelect::cStageSelect() : step(STEP_INIT)
 {
@@ -331,6 +330,9 @@ void cStageSelect::AuraProcessing()
     }
 }
 
+/* The effect lies so far from the point of its country */
+f32 AuraEffCorrectData[2] = { 6.0f, 6.0f };
+
 void cStageSelect::SetupAuraEffect(u32 no, u16 country, s8 priority)
 {
     VEC pos;
@@ -438,7 +440,243 @@ void cStageSelect::DecideProcessing()
     }
 }
 
-INCLUDE_ASM(init__12cStageSelect);
+#define GAUGE_SET(gauge) \
+    gauge[0] = PL_LEVEL_PARAM.life / GAUGE_LIFE_MAX * GAUGE_W; \
+    gauge[1] = PL_LEVEL_PARAM.attack / GAUGE_ATTACK_MAX * GAUGE_W; \
+    gauge[2] = PL_LEVEL_PARAM.defence / GAUGE_DEFENCE_MAX * GAUGE_W; \
+    for (i = 0; i < 3; i++) { \
+        work[WORK_GAUGE_LEVEL + i].action = SS_ON; \
+        work[WORK_GAUGE_LEVEL + i].w = gauge[i]; \
+    }
+
+#define POLY_REQUEST() \
+    for (i = 0; i < WORK_MAX; i++) { \
+        if (work[i].use == 1) { \
+            switch (work[i].polyKind) { \
+            case SS_POLY_4F: \
+                poly4F[work[i].polyNo] = grIdDrawManager->ReqIdPoly4F(); \
+                break; \
+            case SS_POLY_4FT: \
+                poly4FT[work[i].polyNo] = grIdDrawManager->ReqIdPoly4FT(); \
+                break; \
+            case SS_POLY_4G: \
+                poly4G[work[i].polyNo] = grIdDrawManager->ReqIdPoly4G(); \
+                break; \
+            case SS_POLY_4GT: \
+                poly4GT[work[i].polyNo] = grIdDrawManager->ReqIdPoly4GT(); \
+                break; \
+            } \
+        } else { \
+            break; \
+        } \
+    }
+
+void cStageSelect::init()
+{
+    VEC xywh;
+    s16 i;
+    s16 j;
+    u32 bit;
+    SSWk *wk;
+
+    wk = work;
+    isCountryStay = 0;
+    selectCountryFlag = 0;
+    blackOut.step = SSBlackOut::STEP_INIT;
+    blackOut.kind = SSBlackOut::KIND_BRIGHT;
+    blackOut.state = SSBlackOut::STATE_WAIT;
+    for (j = 0; j < PLAYER_MAX; j++) {
+        for (i = 0; i < PL_WEAPON_MAX; i++)
+            Game.weaponData[j][i].level = Game.data.player[j].weaponLevel[i];
+        PlCtrl.set_wepBaseData_ID(j, Game.weaponData[j]);
+    }
+    isCpuAnywhere = 0;
+    Game.field_0x711e[Game.selectPlayerNo] = 0;
+    commonInit();
+    Sys.work = Sys.workNow;
+    Set_bg_mode(1, 0, 0, 0);
+    ss_w_setup_init_data();
+    cVram_work.initIDMap();
+    texManager.clear();
+    POLY_REQUEST();
+    if (loadId.load(FILE_STAGE_SELECT_ID)) {
+        texManager.init(loadId.getTexHeader()->num);
+        if (Game.selectPlayerNo != 1) {
+            loadId.setNoLoadTexture(FILE_PL_PICTURE);
+            loadId.loadReplaceTexture(FILE_PL_PICTURE, FILE_PL_PICTURE - 1 + Game.selectPlayerNo, &texManager);
+        }
+    }
+    loadId.setNoLoadTexture(FILE_TITLE);
+    loadId.settingTexManager(&texManager, true);
+    wk = work;
+    for (i = 0; i < WORK_MAX; i++, wk++) {
+        if (wk->use == 1) {
+            switch (wk->polyKind) {
+            default:
+                ss_w_SetTex(wk);
+                ss_w_Poly(loadId, wk);
+                ss_w_update(wk->polyKind, wk->polyNo);
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+                ss_w_get_XYWH(wk, xywh);
+                wk->pos.x = xywh[0];
+                wk->pos.y = xywh[1];
+                wk->w = xywh[2];
+                wk->h = xywh[3];
+                poly4FT[wk->polyNo]->GetRgba(wk->rgba);
+                break;
+            case SS_POLY_MSG:
+            case SS_POLY_MSG_2:
+            case SS_POLY_MSG_3:
+                break;
+            }
+        } else {
+            break;
+        }
+    }
+    cMsgManager *msgMan = &msgManager;
+    msgMan->init(0);
+    msgMan->priority = 1;
+    msgMan->loadTex(FILE_MSG_FONT, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
+    msgMan->loadExternalFont(LANGUAGE_ENGLISH);
+    msgMan->loadMsgData(FILE_MSG_TOP, FILE_MSG_TOP + 1, FILE_MSG_TOP + 2, FILE_MSG_TOP + 3);
+    if (SELECT_PLAYER.battleNum[Game.mode] == 0)
+        CheckODATroops(Game.selectPlayerNo);
+    if (SELECT_PLAYER.extraLord == LORD_NONE) {
+        SetupNextBattleCountry();
+        SetupNextEMList();
+    } else {
+        panelNum = 1;
+    }
+    work[WORK_PL + Game.selectPlayerNo].action = SS_ON;
+    GAUGE_SET(xywh);
+    for (j = 0; j < panelNum; j++) {
+        work[WORK_PANEL + j].request = 1;
+        work[WORK_PANEL + j].action = SS_ON;
+        panelPos[j].x = work[WORK_PANEL + j].pos.x;
+        panelPos[j].y = work[WORK_PANEL + j].pos.y;
+        panelPos[j].w = work[WORK_PANEL + j].w;
+        panelPos[j].h = work[WORK_PANEL + j].h;
+    }
+    work[117].request = 1;
+    work[117].action = SS_ON;
+    for (i = 0; i < 5; i++) {
+        work[WORK_FILE + i].action = SS_ON;
+        work[WORK_FILE + i].timer = 0;
+    }
+    for (i = 0; i < COUNTRY_MAX; i++) {
+        work[140 + i].request = 1;
+        work[140 + i].action = SS_ON;
+        work[140 + i].timer = 0;
+    }
+    for (i = 0; i < 1; i++) {
+        msg[i].use = 0;
+        msg[i].timer = 0;
+        msg[i].no = 0;
+        msg[i].posNo = 0;
+        msg[i].fade.isOn = 0;
+    }
+    msg[1].use = 0;
+    for (i = 0; i < COUNTRY_MAX; i++)
+        work[WORK_MARK + i].add = work[WORK_MARK + i].pos;
+    for (i = 0; i < COUNTRY_MAX; i++) {
+        work[WORK_COUNTRY + i].request = 1;
+        work[WORK_COUNTRY + i].action = MAP_LORD;
+        work[WORK_COUNTRY + i].timer = 0;
+    }
+    moveStep = 0;
+    subStep = 0;
+    cpuOrder = 0;
+    conquestFlag = SELECT_PLAYER.countryFlag;
+    switch (Game.field_0x7198) {
+    case 0:
+        step = STEP_MAIN;
+        conquestFlag = 0;
+        goto map_start; /* FAKE: two cases with the same end */
+    case 2:
+        step = STEP_AFTER_RESULT_2;
+    map_start:
+        for (i = 1; i < 3; i++) {
+            bg[i].request = 1;
+            bg[i].action = 1;
+            bg[i].kind = 0;
+            bg[i].timer = 0;
+        }
+        for (i = 0, bit = 1; i < COUNTRY_MAX; i++, bit <<= 1) {
+            if (SELECT_PLAYER.general[selectLord].countryFlag & bit) {
+                work[WORK_COUNTRY + i].request = 1;
+                work[WORK_COUNTRY + i].action = MAP_SELECT;
+                work[WORK_COUNTRY + i].timer = 0;
+            }
+        }
+        break;
+    case 1:
+        step = STEP_AFTER_RESULT;
+        for (i = 0, bit = 1; i < COUNTRY_MAX; i++, bit <<= 1) {
+            if (SELECT_PLAYER.countryFlag & bit) {
+                work[WORK_COUNTRY + i].request = 1;
+                work[WORK_COUNTRY + i].action = MAP_RED;
+                work[WORK_COUNTRY + i].timer = 0;
+            }
+        }
+        work[WORK_118].request = 1;
+        work[WORK_118].action = SS_ON;
+        work[WORK_118].timer = 0;
+        break;
+    case 3:
+        step = STEP_AFTER_DEFENCE;
+        bit = 1; /* FAKE: not used */
+        conquestFlag = 0;
+        work[WORK_118].request = 1;
+        work[WORK_118].action = SS_ON;
+        work[WORK_118].timer = 0;
+        break;
+    case 4:
+        step = STEP_HONNOUJI;
+        bit = 1; /* FAKE: not used */
+        work[WORK_118].request = 1;
+        work[WORK_118].action = SS_ON;
+        work[WORK_118].timer = 0;
+        panelLord[0] = 21;
+        work[WORK_PANEL].request = 1;
+        work[WORK_PANEL].action = SS_ON;
+        work[WORK_PANEL].timer = 0;
+        break;
+    case 5:
+        step = STEP_HONNOUJI_2;
+        bit = 1; /* FAKE: not used */
+        work[WORK_118].request = 1;
+        work[WORK_118].action = SS_ON;
+        work[WORK_118].timer = 0;
+        panelLord[0] = 22;
+        work[WORK_PANEL].request = 1;
+        work[WORK_PANEL].action = SS_ON;
+        work[WORK_PANEL].timer = 0;
+        break;
+    }
+    blackOut.state = SSBlackOut::STATE_START;
+    if (SELECT_PLAYER.extraLord == LORD_NONE)
+        Adx.changeStream(cADX::PURPOSE_BGM, STREAM_STAGE_SELECT, 0, 0, 0, 100, 100.0f, 0.0f);
+    if (Game.field_0x7198 != 5) {
+        for (i = 0; i < 2; i++) {
+            auraWk[i].kind = i;
+            auraWk[i].request = 1;
+            auraWk[i].action = SS_ON;
+        }
+        if (!CheckODATroops3(Game.selectPlayerNo)) {
+            auraWk[2].request = 1;
+            auraWk[2].action = SS_ON;
+            auraWk[2].kind = 2;
+        }
+    }
+    for (i = 0; i < FLASH_MAX; i++) {
+        wk = &flash[i];
+        wk->no = i;
+        wk->kind = i;
+        flashState[i] = FLASH_WAIT;
+    }
+    flash[4].kind = Game.selectPlayerNo + 4;
+    move_ss_work();
+}
 
 void cStageSelect::main()
 {
@@ -499,9 +737,9 @@ void cStageSelect::after_result_main()
                 for (i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
                     if (SELECT_PLAYER.countryFlag & bit) {
                         work[WORK_COUNTRY + i].request = 1;
-                        work[WORK_COUNTRY + i].action = 7;
+                        work[WORK_COUNTRY + i].action = MAP_ATTACK;
                         work[WORK_COUNTRY + i].timer = 0;
-                        flash[2].action = 6;
+                        flash[2].action = FLASH_START;
                         flash[2].timer = 0;
                         conquestWk[i].kind = i;
                         conquestWk[i].request = 1;
@@ -517,7 +755,7 @@ void cStageSelect::after_result_main()
                 for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
                     if (SELECT_PLAYER.countryFlag & bit) {
                         work[WORK_COUNTRY + i].request = 1;
-                        work[WORK_COUNTRY + i].action = 1;
+                        work[WORK_COUNTRY + i].action = MAP_LORD;
                         work[WORK_COUNTRY + i].timer = 0;
                     }
                 }
@@ -536,11 +774,11 @@ void cStageSelect::after_result_main()
                 for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
                     if (SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag & bit) {
                         work[WORK_COUNTRY + i].request = 1;
-                        work[WORK_COUNTRY + i].action = 9;
+                        work[WORK_COUNTRY + i].action = MAP_OWN;
                         work[WORK_COUNTRY + i].timer = 0;
                     }
                 }
-                flash[4].action = 6;
+                flash[4].action = FLASH_START;
                 flash[4].timer = 0;
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_CONQUEST_END, 0);
             }
@@ -795,7 +1033,7 @@ void cStageSelect::defence_main()
             for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
                 if (SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag & bit) {
                     work[WORK_COUNTRY + i].request = 1;
-                    work[WORK_COUNTRY + i].action = 6;
+                    work[WORK_COUNTRY + i].action = MAP_SELECT;
                     work[WORK_COUNTRY + i].timer = 0;
                 }
             }
@@ -831,6 +1069,8 @@ void cStageSelect::defence_main()
     }
     move_ss_work();
 }
+
+f32 FireEffCorrectData[2] = { 12.0f, 12.0f };
 
 void cStageSelect::SetupFireEffect(u32 no, u16 country, s8 priority)
 {
@@ -1094,20 +1334,20 @@ void cStageSelect::cpu_battle_main()
             for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
                 if (SELECT_PLAYER.general[cpuNo].countryFlag & bit) {
                     work[WORK_COUNTRY + i].request = 1;
-                    work[WORK_COUNTRY + i].action = 11;
+                    work[WORK_COUNTRY + i].action = MAP_WIN;
                     work[WORK_COUNTRY + i].timer = 0;
                 }
                 if (SELECT_PLAYER.general[cpuTargetNo].countryFlag & bit) {
                     work[WORK_COUNTRY + i].request = 1;
-                    work[WORK_COUNTRY + i].action = 10;
+                    work[WORK_COUNTRY + i].action = MAP_LOSE;
                     work[WORK_COUNTRY + i].timer = 0;
                 }
             }
             flash[6].kind = cpuNo + 4;
-            flash[6].action = 6;
+            flash[6].action = FLASH_START;
             flash[6].timer = 0;
             flash[5].kind = cpuTargetNo + 4;
-            flash[5].action = 6;
+            flash[5].action = FLASH_START;
             flash[5].timer = 0;
         }
         bg[3].request = 1;
@@ -1195,7 +1435,7 @@ void cStageSelect::before_main()
             for (i = 0, bit = 1; i < COUNTRY_MAX; i++, bit <<= 1) {
                 if (SELECT_PLAYER.general[selectLord].countryFlag & bit) {
                     work[WORK_COUNTRY + i].request = 1;
-                    work[WORK_COUNTRY + i].action = 6;
+                    work[WORK_COUNTRY + i].action = MAP_SELECT;
                     work[WORK_COUNTRY + i].timer = 0;
                 }
             }
@@ -1213,7 +1453,59 @@ void cStageSelect::before_main()
     move_ss_work();
 }
 
-INCLUDE_ASM(move__12cStageSelect);
+/* The player has chosen: his voice, the stage of the lord, and the stream ends; or the cursor moves. */
+void cStageSelect::move()
+{
+    /* not used: the place of each stage in the free mode */
+    u8 convert[19][2] = {
+        { 0, 0 }, { 1, 1 }, { 2, 2 }, { 3, 3 }, { 4, 4 }, { 5, 5 }, { 6, 6 }, { 7, 7 }, { 8, 8 }, { 9, 9 },
+        { 10, 10 }, { 11, 11 }, { 12, 12 }, { 13, 13 }, { 14, 14 }, { 15, 15 }, { 16, 16 }, { 0, 17 }, { 18, 18 }
+    };
+    static u32 stage = Sys.startRoomNo;
+    u32 no;
+    int special;
+
+    if (pad.trg & SCE_PADRdown) {
+        do { /* FAKE: runs only once */
+            no = Rnd() % 3 + 1;
+            if (Game.selectPlayerNo == LORD_NOUHIME && no == 3)
+                no = 2;
+            Voice.playVoiceID(Game.selectPlayerNo, no, 0, 100);
+            playSE(4, 0);
+            stage = convert_stage_number_data[selectLord];
+            if (selectLord == LORD_SHINGEN && selectCountryFlag == 1 << 5)
+                stage = STAGE_SHINGEN_2;
+            Game.selectRoom = stage;
+            Game.selectStage = convert_stage_name_data[selectLord];
+            special = Setup_SpecialCombination();
+        } while (0);
+        if (special != 0xFF) {
+            stage = special;
+            Game.selectRoom = special;
+        }
+        Game.set_roomNo(stage);
+        switch (SELECT_PLAYER.extraLord) {
+        case LORD_ITSUKI:
+            SELECT_PLAYER.lastLord[Game.mode] = LORD_NOBUNAGA;
+            break;
+        case LORD_MITSUHIDE:
+            SELECT_PLAYER.lastLord[Game.mode] = LORD_MITSUHIDE;
+            break;
+        default:
+            SELECT_PLAYER.lastLord[Game.mode] = selectLord;
+            break;
+        }
+        step = STEP_EXIT;
+        moveStep = 0;
+        move_ss_work();
+        loadWk.request = 1;
+        Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, 150, -1.0f);
+        blackOut.musicTimer = 45;
+    } else {
+        select_EM();
+        move_ss_work();
+    }
+}
 
 void cStageSelect::LetterAlphaTransaction()
 {
@@ -1238,6 +1530,9 @@ void cStageSelect::LetterAlphaTransaction()
         break;
     }
 }
+
+/* Frames until the parts of the title appear */
+u16 exit_title_time_data[8] = { 20, 15, 0, 0, 0, 0, 0, 0 };
 
 /* The title of the battle is written, then the screen of the weapons comes. */
 void cStageSelect::exit()
@@ -1270,13 +1565,13 @@ void cStageSelect::exit()
             work[WORK_98].request = 1;
             work[WORK_98].action = 7;
             work[WORK_98].timer = 0;
-            flash[2].action = 6;
+            flash[2].action = FLASH_START;
             flash[2].timer = 0;
             if (SELECT_PLAYER.extraLord == LORD_NONE) {
                 for (i = 0, bit = 1; i < COUNTRY_MAX; i++, bit <<= 1) {
                     if (SELECT_PLAYER.general[selectLord].countryFlag & bit) {
                         work[WORK_COUNTRY + i].request = 1;
-                        work[WORK_COUNTRY + i].action = 7;
+                        work[WORK_COUNTRY + i].action = MAP_ATTACK;
                     }
                 }
             }
@@ -1502,6 +1797,7 @@ int cStageSelect::CheckODATroops3(u16 no)
 
 INCLUDE_ASM(research_next_country__12cStageSelectUcUc);
 
+
 /* Returns the first one of these countries with a stronger lord, who is not an ally, or 0xFF. */
 int cStageSelect::research_battle_country(u8 rank, u32 countryFlag, u8 isAnywhere)
 {
@@ -1527,6 +1823,10 @@ int cStageSelect::research_battle_country(u8 rank, u32 countryFlag, u8 isAnywher
     }
     return 0xFF;
 }
+
+/* What the last search for an attack of the CPU found */
+u32 next_c;
+u32 battle_c;
 
 /* Looks for a lord who attacks another one, and gives him the countries. Returns 0 when there is no battle. */
 int cStageSelect::setup_CPU_battle()
@@ -1974,37 +2274,37 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
 {
     if (wk->request) {
         switch (wk->action) {
-        case 0:
+        case MAP_OFF:
             wk->step = 0;
             wk->timer = 0;
             break;
-        case 1:
+        case MAP_LORD:
             wk->step = 2;
             wk->timer = 0;
             setup_MAP_color(wk, 1, SELECT_PLAYER.country[wk->kind].owner, wk->rgba);
             poly4FT[wk->polyNo]->SetRgba(wk->rgba);
             break;
-        case 6:
+        case MAP_SELECT:
             wk->step = 3;
             wk->timer = 0;
             wk->disp = 1;
             wk->arg = 0;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
-        case 7:
+        case MAP_ATTACK:
             wk->step = 4;
             wk->disp = 1;
             wk->arg = 2;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
-        case 8:
+        case MAP_LAST_LORD:
             wk->step = 99;
             setup_MAP_color(wk, 1, SELECT_PLAYER.lastLord[Game.mode], wk->rgba);
             poly4FT[wk->polyNo]->SetRgba(wk->rgba);
             wk->disp = 1;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
-        case 12: {
+        case MAP_RED: {
             VEC rgba;
 
             wk->step = 99;
@@ -2017,7 +2317,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         }
-        case 9:
+        case MAP_OWN:
             wk->step = 5;
             wk->timer = 2;
             wk->subStep = 0;
@@ -2025,7 +2325,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
             wk->arg = 4;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
-        case 11:
+        case MAP_WIN:
             wk->step = 6;
             wk->timer = 2;
             wk->subStep = 0;
@@ -2033,14 +2333,14 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
             wk->arg = 6;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
-        case 10:
+        case MAP_LOSE:
             wk->step = 7;
             wk->timer = 0;
             wk->disp = 1;
             wk->arg = 5;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
-        case 4:
+        case MAP_FLASH:
             wk->step = 4;
             break;
         }
@@ -2073,7 +2373,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
             wk->timer--;
             if (wk->timer <= 0) {
                 wk->subStep++;
-                flash[wk->arg].action = 6;
+                flash[wk->arg].action = FLASH_START;
                 flash[wk->arg].timer = 0;
             }
             break;
@@ -2135,7 +2435,7 @@ void cStageSelect::FlashColorProcessing()
         SSFlashData *data = &FlashColorData[wk->kind];
 
         flashState[i] = FLASH_WAIT;
-        if (wk->action == 6) {
+        if (wk->action == FLASH_START) {
             wk->timer--;
             if (wk->timer > 0)
                 continue;
@@ -2416,6 +2716,11 @@ void cStageSelect::FadeOut_Alpha(SSWk *wk, f32 alpha)
     poly4FT[wk->polyNo]->SetRgba(rgba);
 }
 
+/* w, h, targetW, targetH, speedW, speedH, addW, addH */
+f32 ss_type05_data[][8] = {
+    { 512.0f, 1.0f, 512.0f, 512.0f, 0.0f, 20.0f, 0.0f, 10.0f },
+};
+
 /* Opens: grows to its size. */
 void cStageSelect::ss_w_prog_type05(SSWk *wk)
 {
@@ -2618,6 +2923,16 @@ int cStageSelect::SelectSHINGENStage()
     return 4;
 }
 
+/* Frames until each panel moves; to the left they depend on the number of the panels. */
+u16 StagePanelNextPosTimeDataR[cStageSelect::PANEL_MAX] = { 0, 0, 0, 0, 0 };
+u16 StagePanelNextPosTimeDataL[cStageSelect::PANEL_MAX][cStageSelect::PANEL_MAX] = {
+    { 0, 0, 0, 0, 0 },
+    { 0, 3, 4, 0, 0 },
+    { 0, 2, 3, 4, 0 },
+    { 0, 1, 2, 3, 4 },
+    { 0, 1, 2, 3, 4 },
+};
+
 /* The panel moves to the place next to it. */
 void cStageSelect::SetupStagePanelNextPos(SSWk *wk)
 {
@@ -2730,6 +3045,16 @@ void cStageSelect::ss_w_prog_type07(SSWk *wk)
     (wk)->addW = *data++; \
     (wk)->addH = *data
 
+/* w, h, targetW, targetH, speedW, speedH, addW, addH: it comes from the front, then it gets larger and smaller once more */
+f32 ss_type08_data[][8] = {
+    { 927.0f, 579.0f, 309.0f, 193.0f, -30.0f, -15.0f, -9.0f, -6.0f },
+    { 309.0f, 193.0f, 339.9f, 212.3f, 100.0f, 100.0f, 0.0f, 0.0f },
+    { 339.9f, 212.3f, 278.1f, 173.7f, -100.0f, -100.0f, 0.0f, 0.0f },
+    { 278.1f, 173.7f, 309.0f, 193.0f, 100.0f, 100.0f, 0.0f, 0.0f },
+};
+
+ShakeParam SS_ShakeData = { { 15.0f, 15.0f, 0.0f, 0.0f }, { 0.75f, 0.8f, 0.0f, 0.0f }, { 1, 1, 0, 0 }, 0.4f };
+
 /* The title: a letter falls on the map, which shakes. */
 void cStageSelect::ss_w_prog_type08(SSWk *wk)
 {
@@ -2809,7 +3134,7 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
 }
 
 #define CURSOR_EFFECT_START(wk, w, h) \
-    data = ss_cursor_effect_data; \
+    data = ss_cursor_effect_data[0]; \
     (wk)->speedW = *data++; \
     (wk)->speedH = *data++; \
     (wk)->addW = *data++; \
@@ -2818,6 +3143,18 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
     (wk)->targetW = (w) * scaleW; \
     scaleH = *data; \
     (wk)->targetH = (h) * scaleH
+
+/* speedW, speedH, addW, addH, and the size at the end against the one at the start; only the first row is used */
+f32 ss_cursor_effect_data[][6] = {
+    { 0.4f, 0.4f, 0.0f, 0.0f, 1.7f, 1.7f },
+    { 0.25f, 0.25f, 0.0f, 0.0f, 1.1f, 1.1f },
+    { 0.25f, 0.25f, 0.0f, 0.0f, 1.1f, 1.1f },
+    { 0.25f, 0.25f, 0.0f, 0.0f, 1.1f, 1.1f },
+    { 0.25f, 0.25f, 0.0f, 0.0f, 1.1f, 1.1f },
+};
+/* not used */
+f32 ss_cursor_effect_data2[5] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.5f };
+f32 ss_cursor_correct_data[5][6] = { { 0.0f } };
 
 /* A copy of the cursor that grows out of it, again and again. */
 void cStageSelect::ss_w_prog_type09(SSWk *wk)
@@ -2861,6 +3198,12 @@ void cStageSelect::ss_w_prog_type09(SSWk *wk)
         wk->h = wk->speed.y;
     }
 }
+
+/* Frames for which it is there and away in turn, -1 = the end */
+s16 SS_typ10FlashData[][12] = {
+    { 20, 5, 20, 5, 20, 5, 20, -1, 0, 0, 0, 0 },
+    { 20, 5, 20, 5, 20, 5, 20, -1, 0, 0, 0, 0 },
+};
 
 /* Flashes: is at its place and away from the screen in turn. */
 void cStageSelect::ss_w_prog_type10(SSWk *wk)
@@ -3198,10 +3541,10 @@ void cStageSelect::select_EM()
     for (i = 0, bit = 1; i < COUNTRY_MAX; i++, bit <<= 1) {
         if (SELECT_PLAYER.general[selectLord].countryFlag & bit) {
             work[WORK_COUNTRY + i].request = 1;
-            work[WORK_COUNTRY + i].action = 6;
+            work[WORK_COUNTRY + i].action = MAP_SELECT;
         } else {
             work[WORK_COUNTRY + i].request = 1;
-            work[WORK_COUNTRY + i].action = 1;
+            work[WORK_COUNTRY + i].action = MAP_LORD;
         }
     }
 }
@@ -3303,6 +3646,12 @@ int cStageSelect::judge_CPU_battle()
         return 1;
     return lordNum > restNum;
 }
+
+/* The file with the picture of the title for each stage */
+u32 SS_load_tex_data[] = {
+    0x2B6, 0x2B7, 0x2B8, 0x2B9, 0x2BA, 0x2BB, 0x2BC, 0x2BD, 0x2BE,
+    0x2BF, 0x2C0, 0x2C1, 0x2C2, 0x2C3, 0x2C4, 0x2C5, 0x2C6, 0x2C7,
+};
 
 /* Loads the picture of the title, the name of the battle, while the map is shown. */
 void cStageSelect::ControlAsyncLoad()
@@ -3472,6 +3821,8 @@ int cStageSelect::BGmove_XY(BGWk *wk)
     }
     return rest;
 }
+
+f32 SS_MoveBGTimeData[12] = { 0.0f }; /* not used */
 
 void cStageSelect::SetupMoveBG(u8)
 {

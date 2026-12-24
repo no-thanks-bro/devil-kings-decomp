@@ -97,8 +97,10 @@ public:
         WORK_PANEL = 18,       /* 5: the lords to choose from */
         WORK_ARROW_RIGHT = 25,
         WORK_ARROW_LEFT = 26,
+        WORK_PL = 27,          /* 16: GUESS: the picture of the player's character */
         WORK_NAME_2 = 43,      /* 14: the same names once more */
         WORK_COUNTRY = 59,     /* 15 */
+        WORK_GAUGE_LEVEL = 74, /* 3: life, attack, defence of the character alone */
         WORK_TITLE = 78,       /* GUESS: what is written over the map at the end */
         WORK_TITLE_LETTER = 79, /* GUESS */
         WORK_STAGE_NAME = 80,  /* 17 */
@@ -110,7 +112,25 @@ public:
         WORK_GAUGE = 137,      /* 3: life, attack, defence with weapon and items */
         WORK_FILE = 155        /* 5: GUESS: the pictures with a file of their own */
     };
+    /* What a country on the map does, SSWk::action of work[WORK_COUNTRY..] */
+    enum MAP_ACTION
+    {
+        MAP_OFF = 0,
+        MAP_LORD = 1,       /* the colour of its lord */
+        MAP_FLASH = 4,
+        MAP_SELECT = 6,     /* flashes: the lord is chosen, */
+        MAP_ATTACK = 7,     /* he is attacked, */
+        MAP_LAST_LORD = 8,  /* the colour of the lord who had it before */
+        MAP_OWN = 9,        /* flashes: it belongs to the player now, */
+        MAP_LOSE = 10,      /* it is lost, */
+        MAP_WIN = 11,       /* its lord has won */
+        MAP_RED = 12
+    };
     /* The colours that flash */
+    enum
+    {
+        FLASH_START = 6 /* SSWk::action of flash[] */
+    };
     enum FLASH_STATE
     {
         FLASH_WAIT = 0,
