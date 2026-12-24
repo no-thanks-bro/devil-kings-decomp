@@ -169,7 +169,8 @@ def check(name):
     try:
         r = cc.compile(cc.rel(src))
     except cc.CompileError as e:
-        return name, ['does not compile: ' + '\n    '.join(str(e).split('\n')[:9])], [], n
+        errors = [x for x in str(e).split('\n') if re.match(r'\S+:\d+: ', x)]
+        return name, ['%s.h does not compile:\n    ' % name + '\n    '.join(errors[:6] or str(e).split('\n')[:9])], [], n
     o = objcmp.Obj(r.obj)
     n['headers'] += 1
     for i, c in enumerate(cs):
@@ -187,7 +188,7 @@ def check(name):
             todo.append('%s: no members yet' % c.name)
         elif want and (v[0] != want[0] if want[1] else v[0] < want[0]):
             bad.append('%s: size 0x%X, in the game %s0x%X' % (c.name, v[0], '' if want[1] else 'at least ', want[0]))
-        if c.size and v[0] != c.size[0]:
+        if c.size and (v[0] < c.size[0] if c.size[1] else v[0] != c.size[0]):
             bad.append('%s: size 0x%X, its comment says 0x%X' % (c.name, v[0], c.size[0]))
         n['sizes proven' if want and want[1] else 'sizes not proven'] += 1
     order = {}
@@ -220,6 +221,7 @@ def check(name):
             kind = 'type names' if p_ and p_.kind == 'typeinfo_func' else 'inline functions'
             n[kind + (' that match' if res.match else ' that do not match')] += 1
             if not res.match:
+                n['=' + sym] += 1
                 bad.append('%s: %.1f%% [%s] %s' % (D.demangle(sym) or sym, res.score, res.cls, res.detail))
             if p_ and p_.cls and at[0][0] == 'main':
                 order.setdefault(p_.cls, []).append((at[0][1], sym))
@@ -252,7 +254,9 @@ def main():
             if a.v:
                 for x in todo:
                     print('open: ' + x)
-    print(', '.join('%d %s' % (v, k) for k, v in total.items()))
+    with open(os.path.join(OUT, 'wrong.txt'), 'w') as f:   # for tools/headers.py --forms
+        f.write(''.join(k[1:] + '\n' for k in total if k[0] == '='))
+    print(', '.join('%d %s' % (v, k) for k, v in total.items() if k[0] != '='))
     print('check_headers: %s' % ('OK' if not wrong else '%d contradictions' % wrong))
     return 1 if wrong else 0
 

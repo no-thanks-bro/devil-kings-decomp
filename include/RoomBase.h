@@ -48,6 +48,7 @@ class cEv_StageClear : public cREvt
 {
 public:
     cEv_StageClear() {}
+    virtual ~cEv_StageClear() {}
     virtual void Event_Init();
     virtual void Event_End();
 };
@@ -57,6 +58,7 @@ class cEv_Pl_Dead : public cREvt
 {
 public:
     cEv_Pl_Dead() {}
+    virtual ~cEv_Pl_Dead() {}
     virtual void Event_Init();
     virtual void Event_End();
 };
@@ -133,10 +135,22 @@ public:
     virtual void r_NotStopPause_Move() {}
     virtual int room_TimeEffect(u32 no, u32 &frame) { return 1; }
     virtual int room_EventEffect(u32 no) { return 1; }
+    FLAG_OBJ *get_FlagObj() { return &flagObj; }
+    void set_BaseGeneNum(u32 num) { generaterNum = num; }
+    u32 get_BaseGeneNum() { return generaterNum; }
     virtual void end_StMsg() {}
     virtual void StartEvt_Init() {}
     virtual void StartEvt_End() {}
+    cEnemy *get_EvtArrow() { return evtArrow; }
+    void set_BossDieCam(u8 on) { bossDieCam = on; }
+    void *getStageCSTex() { return stageCSTex; }
+    int ck_Common_Flag(u8 flag) { return (commonFlag & flag) != 0; }
+    void set_SpecialMission(u8 on) { specialMission = on; }
+    u8 get_SpecialMission() { return specialMission; }
+    void set_WinCkMsg(u16 no) { winCkMsg = no; }
+    u32 get_EventNum() { return allEventNum; }
     virtual void Clear_End() {}
+    u8 get_BossDieEvtFlag() { return bossDieStep; }
 
     void RoomBase_init();
     void RoomBase_init_startEvt();
@@ -211,19 +225,6 @@ public:
     int isInternalSquare(f32 *square);
     int checkSquareSE(f32 *outer, f32 *inner);
     void BossDie_Second();
-
-    FLAG_OBJ *get_FlagObj() { return &flagObj; }
-    void set_BaseGeneNum(u32 num) { generaterNum = num; }
-    u32 get_BaseGeneNum() { return generaterNum; }
-    cEnemy *get_EvtArrow() { return evtArrow; }
-    void set_BossDieCam(u8 on) { bossDieCam = on; }
-    void *getStageCSTex() { return stageCSTex; }
-    int ck_Common_Flag(u8 flag) { return (commonFlag & flag) != 0; }
-    void set_SpecialMission(u8 on) { specialMission = on; }
-    u8 get_SpecialMission() { return specialMission; }
-    void set_WinCkMsg(u16 no) { winCkMsg = no; }
-    u32 get_EventNum() { return allEventNum; }
-    u8 get_BossDieEvtFlag() { return bossDieStep; }
 
 protected:
     /* All of these follow the lists that a room gives in r_Initialize. */

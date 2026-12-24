@@ -329,25 +329,36 @@ def sizes(facts, K, hand):
     for c, r in hand.items():
         if r['size']:
             out[c] = (int(r['size'], 0), r['how'], '!')
+    aligned = set()                                        # trees whose proven sizes are all multiples of 16: a base has a vector
+    for c in set(K.base.values()):
+        exact = [int(r['size'], 0) for k, r in hand.items() if r['size'] and c in K.chain(k)]
+        if len(exact) > 2 and not any(n % 16 for n in exact):
+            aligned.add(c)
+    caps = collections.defaultdict(list)                   # a base class is not larger than the smallest that derives from it
+    for k in list(out):
+        for b in K.chain(k)[1:]:
+            caps[b].append(out[k][0])
     for c in K.vptr:                                       # a class without a base ends with the pointer to its virtual table
         at = K.vtable_at(c)
         if c not in K.base and c not in out and at is not None:
             z = max([4] + [w for (k, off, w) in facts['own'] if k == c and off < at] +
                     [16 for (k, off, st), v in facts['embed'].items() if k == c and off < at and off % 16 == 0 and
                      types_only(v, ('ctor', 'this', 'arg')).get('float[4]')])
-            exact = [int(r['size'], 0) for k, r in hand.items() if r['size'] and c in K.chain(k)[1:]]
-            if len(exact) > 2 and not any(n % 16 for n in exact):
+            if c in aligned:
                 z = 16
-            out[c] = ((at + 4 + z - 1) // z * z, 'ends with its virtual table', '!')
+            if z > 4 and c not in aligned:                 # a copy of 8 or 16 bytes does not prove how it is aligned
+                out[c] = (at + 4, 'at least', '?')
+            else:
+                out[c] = ((at + 4 + z - 1) // z * z, 'ends with its virtual table', '!')
     for c in sorted(set(low) | set(K.base) | set(K.base.values()), key=lambda c: -len(K.chain(c))):
         if c in out:
             continue
         b = K.base.get(c)
         up = [o for k in kids[c] for o in seen[k] if o >= low[c]]
         lo = max(low[c], out[b][0] if b in out else 0, low[b] if b else 0)
-        z = align[c] = max([align[c]] + [align[b] for b in K.chain(c)])
+        z = align[c] = max([align[c]] + [align[b] for b in K.chain(c)] + [16 for b in K.chain(c) if b in aligned])
         lo = (lo + z - 1) // z * z
-        up = [o for o in up if o >= lo]
+        up = [o // z * z for o in up + caps[c] if o // z * z >= lo]
         out[c] = ((min(up) if up else lo), 'below 0x%x, the first member of a derived class' % min(up) if up else 'at least', '?')
     return out
 
@@ -376,6 +387,9 @@ def assemble(facts, K, bases, methods, ret, owner, names, sure, hand, special, c
             t, ok = named.most_common(1)[0][0], len(named) == 1
         if t and (off or t in size) and c not in K.chain(t) and t not in K.chain(c) and not (c in size and size[c][2] == '!' and off >= size[c][0]):
             z = SIZES.get(t) or (size[t][0] if t in size else 0)
+            v_ = K.vtable_at(c)
+            if v_ is not None and off < v_ < off + z:      # the pointer to the virtual table stands there
+                continue
             how = 3 if types_only(v, ('ctor', 'dtor')) else 2 if types_only(v, ('this',)) else 1
             inner.setdefault(c, []).append((-how, -sum(named.values()), off, off + z, t, st, ok))
     for c, l in inner.items():                             # where two overlap, the better proven one stays

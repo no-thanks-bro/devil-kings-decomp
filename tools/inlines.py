@@ -219,7 +219,7 @@ class Writer:
     """names: the parameters' names (0: `this`); place(address, width, kind) -> (text, type) of the member there."""
 
     def __init__(self, names, place):
-        self.names, self.place = names, place
+        self.names, self.place, self.types = names, place, None
 
     def text(self, e, top=False):
         k = e[0]
@@ -285,7 +285,13 @@ class Writer:
             return '%s = %s;' % (dst, floating(struct.unpack('<f', struct.pack('<i', v[1]))[0]))
         if v[0] == 'c' and t and t.endswith('*') and v[1] == 0:
             return '%s = 0;' % dst
-        return '%s = %s;' % (dst, self.text(v, True))
+        if v[0] == 'c' and t in ('u8', 'u16') and v[1] < 0:
+            return '%s = 0x%X;' % (dst, v[1] & (0xFF if t == 'u8' else 0xFFFF))
+        x = self.text(v, True)
+        have = self.types[v[1]] if v[0] == 'p' and self.types else None
+        if t and have and have != t and '*' in t + have and '[' not in t + have:
+            x = '(%s)%s' % (t, x)                          # a number kept as a pointer, or an object seen as another class
+        return '%s = %s;' % (dst, x)
 
 
 def main(a):

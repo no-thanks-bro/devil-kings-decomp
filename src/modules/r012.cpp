@@ -8,7 +8,7 @@
 #include "include_asm.h"
 #include "sub.h"
 
-/* Lists and buffers of the scenery, the effects and the cockpit are still missing from the headers. */
+/* reserve() of the lists of cObjScroll and cIdObject and fill() of the ring of BlurWork: the inline functions that call them are still missing from the headers. */
 INCLUDE_DATA
 
 /* The units that the events move. */

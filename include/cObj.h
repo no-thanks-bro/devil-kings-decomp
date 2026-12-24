@@ -1,9 +1,21 @@
 #ifndef COBJ_H
 #define COBJ_H
 
+#include "cMemory.h"
 #include "cParts.h"
+#include "cMdb.h"
+#include "main.h"
+#include "types.h"
+#include "vec.h"
 
 struct PARTS_TAGS;
+class cEnemy;
+class cOriginParts;
+
+/* The name under which the inline functions know this file: cEnemy.h asks for it as "cobj.h". */
+#ifndef COBJ_H_NAME
+#define COBJ_H_NAME "D:/muhon/prog/cObj.h"
+#endif
 
 enum eObjId
 {
@@ -16,18 +28,24 @@ class cObj : public cParts
 public:
     cObj();
     virtual ~cObj();
-    virtual void SetFogUse(int on);
+    void SetOriginParts(cOriginParts *);
+    void l_mat_blend(f32);
+    void matrix_blend(const f32 (*)[4], f32, const f32 (*)[4], f32, MTX);
+    u8 IsAlphaSort() { return alphaSort; }
+    void AlphaSortON() { alphaSort = 1; }
+    void AlphaSortOFF() { alphaSort = 0; }
+    virtual void SetFogUse(int on) { fogUse = on; }
     virtual void Initialize() = 0;
     virtual void Main() = 0;
     virtual void Release() = 0;
-    virtual void Show();
-    virtual void Hide();
-    virtual void Signal();
-    virtual void Suspend();
-    virtual void ShowSignal();
-    virtual void HideSuspend();
-    virtual int isSuspend();
-    virtual int isShow();
+    virtual void Show() { field_0x234 |= 0x4; }
+    virtual void Hide() { field_0x234 &= ~0x4; }
+    virtual void Signal() { field_0x234 |= 0x2; }
+    virtual void Suspend() { field_0x234 &= ~0x2; }
+    virtual void ShowSignal() { field_0x234 |= 0x6; }
+    virtual void HideSuspend() { field_0x234 &= ~0x6; }
+    virtual bool isSuspend() { return (field_0x234 & 0x2) == 0; }
+    virtual bool isShow() { return (field_0x234 & 0x4) != 0; }
     virtual void SetDrawPriorityOffset(int offset);
     virtual void setupModel_MdbT(u32 data, int kind);
     virtual void setupModel_MdbTCopy(cObj *from, int kind);
@@ -36,31 +54,6 @@ public:
     virtual void setupModel_T32TScroll(int no, u32 data, u32 a, u32 b, u32 c, int kind);
     virtual void setupModel_T32T_NoLoad(int no, u32 data, u32 a, u32 b, u32 c, int kind);
     virtual int GetAlphaState();
-    virtual void SetAlphaType(int type);
-    virtual int GetAlphaType();
-    virtual void SetAlpha(u8 alpha);
-    virtual int GetAlpha();
-    virtual void SetClutNo(int no);
-    virtual int GetClutNo();
-    virtual int IsClutChange();
-    virtual void SetUseMaterialNo(int no);
-    virtual int GetUseMaterialNo();
-    virtual void setObjId(eObjId id);
-    virtual int getObjId() const;
-    virtual void PartsInit();
-    virtual void PauseProcessing();
-    virtual void PartsWorldCalc();
-    virtual void PartsWorldCalcCore();
-    virtual void NullWorldCalc();
-    virtual void CalcWorldLight();
-    virtual void CameraHitAlphaMove();
-    virtual void CameraHitAlphaReset();
-    virtual void CameraHitAlphaFadeOut();
-    virtual void CameraHitAlphaFadeIn();
-    virtual void CalcEtcMat(f32 (*mat)[4]);
-    virtual void CalcOtZ();
-    virtual void CalcOtZPartsModel();
-
     /* The part no, counted from the first one. */
     cParts *getPartsPtr(int no)
     {
@@ -69,12 +62,101 @@ public:
             parts = parts->child;
         return parts;
     }
+    inline int getPartsPtr(int) const; /* inline, not written yet */
+    virtual void SetAlphaType(int type) { alphaType = type; }
+    virtual int GetAlphaType() { return alphaType; }
+    inline virtual void SetAlpha(u8); /* inline, not written yet */
+    virtual u8 GetAlpha() { return priority; }
+    inline virtual void SetClutNo(int); /* inline, not written yet */
+    virtual int GetClutNo() { return clutNo; }
+    virtual bool IsClutChange() { return field_0x250 != 0; }
+    virtual void SetUseMaterialNo(int no) { useMaterialNo = no; }
+    virtual int GetUseMaterialNo() { return useMaterialNo; }
+    virtual void setObjId(eObjId id) { objId = id; }
+    virtual int getObjId() const { return objId; }
+    virtual void PartsInit();
+    virtual void PauseProcessing();
+    virtual void PartsWorldCalc();
+    virtual void PartsWorldCalcCore();
+    virtual void NullWorldCalc();
+    virtual void CalcWorldLight();
+    virtual void CameraHitAlphaMove();
+    void attachParent(cObj *obj, u8 b)
+    {
+        field_0x268 = obj;
+        field_0x26c = b;
+        field_0x214 |= 0x1;
+    }
+    void detachParent() { field_0x214 &= ~0x1; }
+    inline cEnemy *get_pParentObj(cObj *); /* inline, not written yet */
+    void setMotionPtr(void *a) { motionPtr = (int)a; }
+    void setSequencePtr(void *a) { sequencePtr = (int)a; }
+    int getMotionPtr() { return motionPtr; }
+    int getSequencePtr() { return sequencePtr; }
+    virtual void CameraHitAlphaReset() {}
+    virtual void CameraHitAlphaFadeOut() { field_0x260 = 2; }
+    virtual void CameraHitAlphaFadeIn() { field_0x260 = 3; }
+    virtual void CalcEtcMat(MTX mat);
+    virtual void CalcOtZ();
+    virtual void CalcOtZPartsModel();
+    void createClothPen()
+    {
+        for (cParts *parts = child; parts; parts = parts->child)
+            parts->cloth = new (cMemory::HEAP_DEFAULT, 0, COBJ_H_NAME, 361) PEN_CLOTH;
+    }
+    void setUniqueId(u32 a) { uniqueId = a; }
+    u32 getUniqueId() const { return uniqueId; }
+    inline cOriginParts *GetOriginPartsPointer(u32); /* inline, not written yet */
+    int GetNumOriginParts() { return numOriginParts; }
+    void ClearOriginPartsArray() { numOriginParts = 0; }
+    inline void CopyModelData(cObj *); /* inline, not written yet */
+    inline void SetPartsTag(PARTS_TAGS *); /* inline, not written yet */
+    inline PARTS_TAGS *GetPartsTagPointer(u32); /* inline, not written yet */
 
-    u8 field_0x210[0x54];
-    u8 priority; /* 0x264 */
-    u8 field_0x265[0x23];
-    int hit;     /* 0x288 */
-    u8 field_0x28c[0xB4];
+    int field_0x210;            /* 0x210 ? */
+    int field_0x214;            /* 0x214 */
+    MTX *field_0x218;           /* 0x218 */
+    MTX *field_0x21c;           /* 0x21C */
+    MTX *field_0x220;           /* 0x220 ? */
+    MTX *field_0x224;           /* 0x224 ? */
+    cMdb field_0x228;           /* 0x228 */
+    int field_0x230;            /* 0x230 */
+    int field_0x234;            /* 0x234 */
+    int field_0x238;            /* 0x238 */
+    int field_0x23c;            /* 0x23C ? */
+    u8 field_0x240[0x4];        /* 0x240 */
+    int field_0x244;            /* 0x244 ? */
+    int field_0x248;            /* 0x248 ? */
+    int clutNo;                 /* 0x24C */
+    int field_0x250;            /* 0x250 */
+    int useMaterialNo;          /* 0x254 */
+    int fogUse;                 /* 0x258 */
+    int alphaType;              /* 0x25C */
+    int field_0x260;            /* 0x260 */
+    u8 priority;                /* 0x264 */
+    u8 alphaSort;               /* 0x265 */
+    u8 field_0x266[0x2];        /* 0x266 */
+    cObj *field_0x268;          /* 0x268 */
+    u8 field_0x26c;             /* 0x26C */
+    u8 field_0x26d[0x3];        /* 0x26D */
+    int motionPtr;              /* 0x270 */
+    int sequencePtr;            /* 0x274 */
+    int objId;                  /* 0x278 */
+    PARTS_TAGS *field_0x27c[3]; /* 0x27C */
+    int hit;                    /* 0x288 */
+    cOriginParts *field_0x28c;  /* 0x28C */
+    int field_0x290[29];        /* 0x290 */
+    int field_0x304[10];        /* 0x304 ? */
+    int numOriginParts;         /* 0x32C */
+    u32 uniqueId;               /* 0x330 */
+    int field_0x334;            /* 0x334 */
+    u8 field_0x338[0x8];        /* 0x338 */
+    /* size 0x340 or more */
 };
+
+extern MTX T_Wc; /* 0x583F10 */
+extern f32 T_Iwc[16]; /* 0x583F50 ? */
+
+void Trans_Clipmatrix_set();
 
 #endif

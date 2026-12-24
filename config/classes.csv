@@ -1,15 +1,18 @@
 class,base,size,sure,users,how
 (anonymous namespace),,,no,2,
-cActionCtrl,,0x20,no,218,"below 0x20, the first member of a derived class"
+ATK_CK_WORK,,0x38,yes,44,hand: the room it has in cEmWep
+cActionCtrl,,0x20,no,219,"below 0x20, the first member of a derived class"
 cActSetEffect,,0x40,no,4,at least
-cADX,,0xb8e98,no,113,at least
+cADX,,0xb8e98,yes,113,ends with its virtual table
 cAsyncLoadRTManager,,0x344,no,26,at least
 cAtariData,,0x870,no,105,at least
+cBlock<cEmGroupInfo::EM_GROUP_INFO>,,0x20,yes,7,ends with its virtual table
+cBlock<cScrSetMdl>,,0x20,yes,13,ends with its virtual table
 cBlockBar,,0x1e0,no,19,at least
 cBlockRoot,,0x10,no,14,at least
-cBootPadCheck,cIdBase,0x570,yes,12,hand: operator new
+cBootPadCheck,cIdBase,0x570,yes,13,hand: operator new
 cCamera,,0x8c0,no,156,at least
-cCaptureManager,,0x10,no,10,at least
+cCaptureManager,,0x10,yes,10,ends with its virtual table
 cCockpit,,0xded0,yes,213,operator new
 cCockpit_CharactorMessage,cCockpitParts,0x10a0,no,27,at least
 cCockpit_CinemaScope,cCockpitParts,0x7d0,no,69,at least
@@ -34,26 +37,26 @@ cCockpit_Stop,cCockpitParts,0x660,no,26,at least
 cCockpit_TacticsMessage,cCockpitParts,0x460,no,21,at least
 cCockpitParts,cActionCtrl,0x120,no,151,"below 0x120, the first member of a derived class"
 cComboEffectItem,,0x320,no,28,at least
-cComboRewardCtrl,,0x154,no,39,at least
+cComboRewardCtrl,,0x154,yes,39,ends with its virtual table
 cComboRewardItemBox,cObjMove,0x580,yes,24,operator new
 CCse,,0x4,no,31,at least
 CCseDmc,,0x260,no,30,at least
 cDamage,,0x40,no,7,at least
-cDebug,,0x5c,no,23,at least
-cDLLManager,,0xa8,no,10,at least
-cDrawNumber,,0x58,no,146,at least
-cEFF_BLUR,cEFF_COM,0x1d0,yes,7,hand: operator new of 2
-cEFF_COM,,0x168,no,153,"below 0x168, the first member of a derived class"
-cEFF_EFM,cEFF_COM,0x1a0,yes,20,hand: operator new of 35
+cDebug,,0x5c,yes,23,ends with its virtual table
+cDLLManager,,0xa8,yes,10,ends with its virtual table
+cDrawNumber,,0x58,no,74,at least
+cEFF_BLUR,cEFF_COM,0x1d0,yes,10,hand: operator new of 2
+cEFF_COM,,0x160,yes,136,ends with its virtual table
+cEFF_EFM,cEFF_COM,0x1a0,yes,23,hand: operator new of 35
 cEFF_EMI,cEFF_ANM,0x1b0,yes,21,hand: operator new of 80
-cEFF_ESP,cEFF_ANM,0x1f4,no,36,"below 0x1f4, the first member of a derived class"
-cEFF_LIGHT,cEFF_COM,0x190,yes,9,hand: operator new of 15
-cEFF_LINE,cEFF_COM,0x1d0,no,14,at least
+cEFF_ESP,cEFF_ANM,0x1f0,no,38,"below 0x1f0, the first member of a derived class"
+cEFF_LIGHT,cEFF_COM,0x190,yes,12,hand: operator new of 15
+cEFF_LINE,cEFF_COM,0x1d0,no,17,at least
 cEFF_PAR,cEFF_ESP,0x30c0,yes,23,hand: operator new of 4
 cEFF_SRP,cEFF_ANM,0xa30,no,39,at least
-cEFF_SYSTEM,,0xc10c0,no,566,at least
+cEFF_SYSTEM,,0xc10bc,no,566,at least
 cEfm,cObj,0x360,yes,5,hand: operator new
-cEm02,cEm16,0x8b4,no,13,"below 0x8b4, the first member of a derived class"
+cEm02,cEm16,0x8b0,no,13,"below 0x8b0, the first member of a derived class"
 cEm06,cEm08,0x890,no,33,"below 0x890, the first member of a derived class"
 cEm08,cEmBase,0x880,no,29,"below 0x880, the first member of a derived class"
 cEm16,cEm06,0x8a0,no,15,"below 0x8a0, the first member of a derived class"
@@ -66,12 +69,12 @@ cEm26,cEmBase,0x890,yes,17,hand: operator new
 cEm35,cEmBase,0x8a0,yes,45,hand: operator new
 cEmBar,,0x8,no,20,at least
 cEmBase,cEnemyHuman,0x870,no,283,"below 0x870, the first member of a derived class"
-cEmCtrl,,0x1828,no,267,at least
-cEmGroupInfo,,0x99c,no,352,at least
+cEmCtrl,,0x1824,no,267,at least
+cEmGroupInfo,,0x99c,yes,352,ends with its virtual table
 cEmKey,,,no,7,
 cEmName,,0x4,no,11,at least
-cEmOrigin,cObj,0x358,no,4,at least
-cEmWep,cEnemy,0x6e0,no,48,"below 0x6e0, the first member of a derived class"
+cEmOrigin,cObj,0x360,no,4,at least
+cEmWep,cEnemy,0x6d0,yes,46,hand: four that derive from it are not larger
 cEmWep000,cEmWep,0x710,yes,5,hand: operator new
 cEmWep003,cEmWep,0x6d0,yes,3,hand: operator new
 cEmWep007,cEmWep,0x6d0,yes,2,hand: operator new
@@ -79,18 +82,29 @@ cEmWep010,cEmWep,0x6e0,yes,6,hand: operator new
 cEmWep011,cEmWep,0x6d0,yes,2,hand: operator new
 cEmWep013,cEmWep,0x710,yes,7,hand: operator new
 cEmWep015,cEmWep,0x6d0,yes,5,hand: operator new
-cEnemy,cObjMove,0x640,no,955,"below 0x640, the first member of a derived class"
+cEnemy,cObjMove,0x640,no,956,"below 0x640, the first member of a derived class"
 cEnemyHuman,cEnemy,0x7b0,no,450,"below 0x7b0, the first member of a derived class"
-cEPl00,cPl00,0x1710,yes,2,hand: operator new
-cEPl01,cPl01,0x1710,yes,1,hand: operator new
-cEPl02,cPl02,0x1710,yes,1,hand: operator new
-cEPl03,cPl03,0x1710,yes,1,hand: operator new
-cEPl04,cPl04,0x1740,yes,1,hand: operator new
-cEPl05,cPl05,0x1720,yes,1,hand: operator new
-cEPl08,cPl08,0x1710,yes,1,hand: operator new
-cEPl10,cPl10,0x1700,yes,1,hand: operator new
-cEPl13,cPl13,0x1710,yes,2,hand: operator new
-cEPl14,cPl14,0x1720,yes,2,hand: operator new
+cEPl00,cPl00,0x1710,yes,3,hand: operator new
+cEPl01,cPl01,0x1710,yes,2,hand: operator new
+cEPl02,cPl02,0x1710,yes,2,hand: operator new
+cEPl03,cPl03,0x1710,yes,2,hand: operator new
+cEPl04,cPl04,0x1740,yes,2,hand: operator new
+cEPl05,cPl05,0x1720,yes,2,hand: operator new
+cEPl06,cPl06,0x1700,yes,1,operator new
+cEPl07,cPl07,0x1700,yes,1,operator new
+cEPl08,cPl08,0x1710,yes,2,hand: operator new
+cEPl09,cPl09,0x1700,yes,1,operator new
+cEPl10,cPl10,0x1700,yes,2,hand: operator new
+cEPl11,cPl11,0x1700,yes,1,operator new
+cEPl12,cPl12,0x1700,yes,1,operator new
+cEPl13,cPl13,0x1710,yes,3,hand: operator new
+cEPl14,cPl14,0x1720,yes,3,hand: operator new
+cEPl15,cPl15,0x1700,yes,1,operator new
+cEPl16,cPl16,0x16f0,yes,1,operator new
+cEPl17,cPl17,0x16f0,yes,1,operator new
+cEPl18,cPl18,0x16f0,yes,1,operator new
+cEPl19,cPl19,0x16f0,yes,1,operator new
+cEPl20,cPl20,0x16f0,yes,1,operator new
 cEv000_ApprEnemy,cREvt,0x30,no,2,at least
 cEv000_ApprSasuke,cREvt,0x30,no,1,at least
 cEv000_ApprShingen_0,cREvt,0x30,no,2,at least
@@ -260,13 +274,13 @@ cEv_Pl_Dead,cREvt,0x30,no,1,at least
 cEv_StageClear,cREvt,0x30,no,2,at least
 cEvent,,0xb90,no,39,at least
 cEventPoint,,0x80,no,24,at least
-cExpPacket,,0x7c,no,132,at least
-cFILTER,,0x10130,no,44,at least
-cGallery,cIdBase,0xc80,yes,65,hand: operator new
-cGame,,0x72e4,no,550,at least
-cIdBase,,0x530,no,152,"below 0x530, the first member of a derived class"
+cExpPacket,,0x7c,no,7,at least
+cFILTER,,0x10124,no,44,at least
+cGallery,cIdBase,0xc80,yes,66,hand: operator new
+cGame,,0x72e4,yes,550,ends with its virtual table
+cIdBase,,0x530,yes,152,ends with its virtual table
 cIdDrawManager,,0x200fc,no,118,at least
-cIdObject,,0xf0,no,372,"below 0xf0, the first member of a derived class"
+cIdObject,,0xb0,no,372,at least
 cIdPoly3F,cIdObject,0xb0,no,6,at least
 cIdPoly4F,cIdObject,0xb0,no,26,at least
 cIdPoly4FT,cIdObject,0x120,no,106,"below 0x120, the first member of a derived class"
@@ -292,9 +306,25 @@ classFADE,,0x68,no,8,at least
 classOT_TAG,,0x10,no,3,at least
 classOTW_TAG,,0x89c0,no,24,at least
 classPAD_WORK,,0x4b0,no,15,at least
-classPS2,,0x4c4,no,4,at least
+classPS2,,0x4c4,yes,4,ends with its virtual table
 classVRAM,,0xc,no,50,at least
 cLight,,0x30,no,1,at least
+cListCtrl<cEFF_BLUR>,,0x10,yes,8,ends with its virtual table
+cListCtrl<cEFF_EFM>,,0x10,yes,11,ends with its virtual table
+cListCtrl<cEFF_EMI>,,0x10,yes,12,ends with its virtual table
+cListCtrl<cEFF_ESP>,,0x10,yes,12,ends with its virtual table
+cListCtrl<cEFF_LIGHT>,,0x10,yes,8,ends with its virtual table
+cListCtrl<cEFF_LINE>,,0x10,yes,12,ends with its virtual table
+cListCtrl<cEFF_PAR>,,0x10,yes,11,ends with its virtual table
+cListCtrl<cEFF_SRP>,,0x10,yes,12,ends with its virtual table
+cListCtrl<cEfm>,,0x10,yes,4,ends with its virtual table
+cListCtrl<cEmWep>,,0x10,yes,5,ends with its virtual table
+cListCtrl<cEnemyHuman>,,0x10,yes,8,ends with its virtual table
+cListCtrl<EFF_ESP_3D_TAG>,,0x10,yes,6,ends with its virtual table
+cListCtrl<EFF_LINE_TAG>,,0x10,yes,6,ends with its virtual table
+cListCtrl<EFF_SRP_TAG>,,0x10,yes,6,ends with its virtual table
+cListCtrl<EFF_TND_TAG>,,0x10,yes,6,ends with its virtual table
+cListCtrl<EM_MOVEING>,,0x10,yes,9,ends with its virtual table
 cLoadAsciiTable,,0x10,no,15,at least
 cLoadAsync,,0x18,no,31,at least
 cLoadFontCode,,0x10,no,26,at least
@@ -302,89 +332,91 @@ cLoadID,,0x1a4,no,64,at least
 cLoadMsgDat,,0x14,no,22,at least
 cLoadPack,,0x14,no,14,at least
 cLog,,0x68,no,13,at least
-cLogo,cIdBase,0x570,yes,5,hand: operator new
+cLogo,cIdBase,0x570,yes,6,hand: operator new
 cLogWork,,0xc,no,13,at least
-cMdb,,0x18,no,153,at least
-cMemory,,0x8a0,no,131,at least
-cMemoryCard,cIdBase,0x1180,yes,55,hand: operator new
-cMissionAccomplishment,cIdBase,0x10210,no,56,at least
+cMdb,,0x8,no,84,at least
+cMemory,,0x8a0,yes,131,ends with its virtual table
+cMemoryCard,cIdBase,0x1180,yes,56,hand: operator new
+cMissionAccomplishment,cIdBase,0x10210,yes,57,operator new
 cMotion2,,0x1e0,no,569,at least
 cMouse,,,no,2,
-cMovie,,0xd0,no,26,at least
+cMovie,,0xd0,yes,26,ends with its virtual table
 cMsgManager,,0x120,no,121,at least
 cMsgTagStack,,0x60,no,32,at least
-cOba,,0x40,no,73,at least
+cOba,,0x40,yes,73,ends with its virtual table
 cObj,cParts,0x340,no,801,"below 0x340, the first member of a derived class"
-cObjLoad,,0x12a8,no,33,at least
+cObjLoad,,0x12a8,yes,33,ends with its virtual table
 cObjMove,cObj,0x540,no,376,"below 0x540, the first member of a derived class"
 cObjScroll,cObj,0x390,yes,11,operator new
-cOption,cIdBase,0x1840,yes,23,hand: operator new
+cOption,cIdBase,0x1840,yes,24,hand: operator new
 cOriginParts,,0x1d0,yes,107,operator new
-cPadCheck,,0x114,no,32,at least
+cPadCheck,,0x114,yes,32,ends with its virtual table
 cPadWarning_Cockpit,,0x38,no,15,at least
 cParts,,0x210,yes,968,operator new
 cPartsManager,,0x37b88,no,46,at least
 cPl,cEnemyHuman,0x16f0,no,827,"below 0x16f0, the first member of a derived class"
-cPl00,cPl,0x1700,yes,15,hand: operator new
-cPl01,cPl,0x1710,yes,36,hand: operator new
-cPl02,cPl,0x1710,yes,23,hand: operator new
-cPl03,cPl,0x1710,yes,22,hand: operator new
-cPl04,cPl,0x1740,yes,18,hand: operator new
-cPl05,cPl,0x1710,yes,17,hand: operator new
-cPl06,cPl,0x1700,yes,13,hand: operator new
-cPl07,cPl,0x1700,yes,17,hand: operator new
-cPl08,cPl,0x1710,yes,25,hand: operator new
-cPl09,cPl,0x1700,yes,26,hand: operator new
-cPl10,cPl,0x1700,yes,21,hand: operator new
-cPl11,cPl,0x1700,yes,22,hand: operator new
-cPl12,cPl,0x1700,yes,19,hand: operator new
-cPl13,cPl,0x1700,yes,19,hand: operator new
-cPl14,cPl,0x1700,yes,11,hand: operator new
-cPl15,cPl,0x1700,yes,26,hand: operator new
-cPl16,cPl,0x16f0,yes,6,hand: operator new
-cPl17,cPl,0x16f0,yes,4,hand: operator new
-cPl18,cPl,0x16f0,yes,3,hand: operator new
-cPl19,cPl,0x16f0,yes,4,hand: operator new
-cPl20,cPl,0x16f0,yes,4,hand: operator new
-cPlayerSelect,cIdBase,0xf440,yes,65,hand: operator new
-cPlCtrl,,0x108,no,138,at least
+cPl00,cPl,0x1700,yes,16,hand: operator new
+cPl01,cPl,0x1710,yes,37,hand: operator new
+cPl02,cPl,0x1710,yes,24,hand: operator new
+cPl03,cPl,0x1710,yes,23,hand: operator new
+cPl04,cPl,0x1740,yes,19,hand: operator new
+cPl05,cPl,0x1710,yes,18,hand: operator new
+cPl06,cPl,0x1700,yes,14,hand: operator new
+cPl07,cPl,0x1700,yes,18,hand: operator new
+cPl08,cPl,0x1710,yes,26,hand: operator new
+cPl09,cPl,0x1700,yes,27,hand: operator new
+cPl10,cPl,0x1700,yes,22,hand: operator new
+cPl11,cPl,0x1700,yes,23,hand: operator new
+cPl12,cPl,0x1700,yes,20,hand: operator new
+cPl13,cPl,0x1700,yes,20,hand: operator new
+cPl14,cPl,0x1700,yes,12,hand: operator new
+cPl15,cPl,0x1700,yes,27,hand: operator new
+cPl16,cPl,0x16f0,yes,7,hand: operator new
+cPl17,cPl,0x16f0,yes,5,hand: operator new
+cPl18,cPl,0x16f0,yes,4,hand: operator new
+cPl19,cPl,0x16f0,yes,5,hand: operator new
+cPl20,cPl,0x16f0,yes,5,hand: operator new
+cPlayerSelect,cIdBase,0xf440,yes,66,hand: operator new
+cPlCtrl,,0x104,no,138,at least
 cPlWep,cEnemy,0xb80,no,157,"below 0xb80, the first member of a derived class"
-cPlWep0000,cPlWep,0xb80,yes,6,hand: operator new
-cPlWep0100,cPlWep,0xb90,yes,9,hand: operator new
-cPlWep0105,cPlWep,0xb80,yes,3,hand: operator new
-cPlWep0200,cPlWep,0xba0,yes,6,hand: operator new
-cPlWep0300,cPlWep,0xb80,yes,3,hand: operator new
-cPlWep0301,cPlWep,0xb80,yes,2,hand: operator new
-cPlWep0307,cPlWep,0xb80,yes,3,hand: operator new
-cPlWep0310,cPlWep,0xb80,yes,2,hand: operator new
-cPlWep0311,cPlWep,0xb80,yes,2,hand: operator new
-cPlWep0312,cPlWep,0xb80,yes,4,hand: operator new
-cPlWep0400,cPlWep,0xba0,yes,7,hand: operator new
-cPlWep0405,cPlWep,0xb80,yes,2,hand: operator new
-cPlWep0406,cPlWep,0xb90,yes,3,hand: operator new
-cPlWep0500,cPlWep,0xb90,yes,3,hand: operator new
-cPlWep0600,cPlWep,0xb80,yes,4,hand: operator new
-cPlWep0601,cPlWep,0xb80,yes,1,hand: operator new
+cPlWep0000,cPlWep,0xb80,yes,7,hand: operator new
+cPlWep0100,cPlWep,0xb90,yes,10,hand: operator new
+cPlWep0105,cPlWep,0xb80,yes,4,hand: operator new
+cPlWep0200,cPlWep,0xba0,yes,7,hand: operator new
+cPlWep0300,cPlWep,0xb80,yes,4,hand: operator new
+cPlWep0301,cPlWep,0xb80,yes,3,hand: operator new
+cPlWep0307,cPlWep,0xb80,yes,4,hand: operator new
+cPlWep0310,cPlWep,0xb80,yes,3,hand: operator new
+cPlWep0311,cPlWep,0xb80,yes,3,hand: operator new
+cPlWep0312,cPlWep,0xb80,yes,5,hand: operator new
+cPlWep0400,cPlWep,0xba0,yes,8,hand: operator new
+cPlWep0405,cPlWep,0xb80,yes,3,hand: operator new
+cPlWep0406,cPlWep,0xb90,yes,4,hand: operator new
+cPlWep0500,cPlWep,0xb90,yes,4,hand: operator new
+cPlWep0600,cPlWep,0xb80,yes,5,hand: operator new
+cPlWep0601,cPlWep,0xb80,yes,2,hand: operator new
+cPlWep0602,cPlWep,0xb80,yes,1,operator new
 cPlWep0607,cPlWep,0xb80,no,2,at least
-cPlWep0700,cPlWep,0xb80,yes,5,hand: operator new
-cPlWep0800,cPlWep,0xb90,yes,6,hand: operator new
-cPlWep0806,cPlWep,0xb80,yes,3,hand: operator new
-cPlWep0900,cPlWep,0xb80,yes,4,hand: operator new
-cPlWep0905,cPlWep,0xbe0,yes,17,hand: operator new
-cPlWep0907,cPlWep,0xb80,yes,3,hand: operator new
-cPlWep1000,cPlWep,0xb80,yes,3,hand: operator new
-cPlWep1005,cPlWep,0xb90,yes,5,hand: operator new
-cPlWep1100,cPlWep,0xb80,yes,4,hand: operator new
-cPlWep1107,cPlWep,0xb80,yes,4,hand: operator new
-cPlWep1200,cPlWep,0xb80,yes,3,hand: operator new
-cPlWep1300,cPlWep,0xba0,yes,15,hand: operator new
-cPlWep1400,cPlWep,0xb80,yes,3,hand: operator new
-cPlWep1401,cPlWep,0xb80,yes,1,hand: operator new
-cPlWep1500,cPlWep,0xb90,yes,4,hand: operator new
-cPlWep1505,cPlWep,0xb90,yes,5,hand: operator new
-cPlWep1507,cPlWep,0xb80,yes,1,hand: operator new
-cPlWep1600,cPlWep,0xb80,yes,2,hand: operator new
-cQUATERNION,,0x20,no,19,at least
+cPlWep0700,cPlWep,0xb80,yes,6,hand: operator new
+cPlWep0800,cPlWep,0xb90,yes,7,hand: operator new
+cPlWep0806,cPlWep,0xb80,yes,4,hand: operator new
+cPlWep0900,cPlWep,0xb80,yes,5,hand: operator new
+cPlWep0905,cPlWep,0xbe0,yes,18,hand: operator new
+cPlWep0907,cPlWep,0xb80,yes,4,hand: operator new
+cPlWep1000,cPlWep,0xb80,yes,4,hand: operator new
+cPlWep1005,cPlWep,0xb90,yes,6,hand: operator new
+cPlWep1100,cPlWep,0xb80,yes,5,hand: operator new
+cPlWep1107,cPlWep,0xb80,yes,5,hand: operator new
+cPlWep1200,cPlWep,0xb80,yes,4,hand: operator new
+cPlWep1300,cPlWep,0xba0,yes,16,hand: operator new
+cPlWep1400,cPlWep,0xb80,yes,4,hand: operator new
+cPlWep1401,cPlWep,0xb80,yes,2,hand: operator new
+cPlWep1402,cPlWep,0xb80,yes,1,operator new
+cPlWep1500,cPlWep,0xb90,yes,5,hand: operator new
+cPlWep1505,cPlWep,0xb90,yes,6,hand: operator new
+cPlWep1507,cPlWep,0xb80,yes,2,hand: operator new
+cPlWep1600,cPlWep,0xb80,yes,3,hand: operator new
+cQUATERNION,,0x20,yes,19,hand: its first 16 bytes are copied at once and it is passed by value
 cQue,,0x208,no,19,at least
 cR001_Ev09_DOOR,cREvt,0x30,no,2,at least
 cR001_Ev10_DOOR,cREvt,0x30,no,2,at least
@@ -408,11 +440,11 @@ cR007_ATAT_SET,cREvt,0x30,no,3,at least
 cR007_BOSS_SET,cREvt,0x30,no,1,at least
 cR007_EV0704,cREvt,0x30,no,1,at least
 cR007_EV0710,cREvt,0x30,no,1,at least
-cReplay,,0x18,no,9,at least
-cREvt,,0x30,no,41,at least
-cRingBuffer<BlurWork>,,0x10,no,12,at least
+cReplay,,0x18,yes,9,ends with its virtual table
+cREvt,,0x28,no,41,at least
+cRingBuffer<BlurWork>,,0x10,yes,12,ends with its virtual table
 cRoom,cIdBase,0x770,yes,307,operator new
-cRoomResult,cIdBase,0xf620,yes,48,hand: operator new
+cRoomResult,cIdBase,0xf620,yes,49,hand: operator new
 cRoot,,0x128,no,35,at least
 cScenario,,0x4,no,199,at least
 cScroll,,0x38a8,no,62,at least
@@ -420,60 +452,62 @@ cScrSet,,0x53a0,yes,150,operator new
 cScrSetMdl,cObj,0x370,yes,25,hand: operator new
 cScrSetMdlST,cScrSetMdl,0x380,yes,7,hand: operator new
 cScrSetMdlWait,cScrSetMdl,0x550,yes,3,hand: operator new
-cSelect,,0x20,no,17,at least
-cSelectList,,0x290,no,33,at least
+cSelect,,0x20,yes,17,ends with its virtual table
+cSelectList,,0x290,yes,33,ends with its virtual table
 cSequence,,0x18,no,34,at least
 cSetEff,,0x174,no,17,at least
 cSetGene,,0xc,no,16,at least
 cShake,,0x80,no,19,at least
-cSndSE,,0x180,no,239,at least
-cSoundManager,,0x8,no,9,at least
-cStageSelect,cIdBase,0x11170,no,79,at least
+cSndSE,,0x180,yes,239,ends with its virtual table
+cSoundManager,,0x8,yes,9,ends with its virtual table
+cStageSelect,cIdBase,0x11170,yes,80,operator new
 cString,,0x8,no,17,at least
 cSysKeyBord,,0x1c4,no,2,at least
 cSysMouse,,0x104,no,1,at least
 cTexManager,,0x18,yes,104,operator new
-cTitle,cIdBase,0x770,yes,5,hand: operator new
+cTitle,cIdBase,0x770,yes,6,hand: operator new
 cTobiBase,cEnemy,0x700,yes,64,hand: operator new
 cTobiCtrl,,0x6c,no,63,at least
 cVib,,0x4,no,21,at least
-cVoice,,0x18,no,44,at least
-cWeaponSelect,cIdBase,0xfd10,yes,57,hand: operator new
+cVoice,,0x18,yes,44,ends with its virtual table
+cWeaponSelect,cIdBase,0xfd10,yes,58,hand: operator new
 cWorldLight,,0x730,no,61,at least
-cYarare,,0x28,no,84,at least
+cYarare,,0x28,yes,84,ends with its virtual table
 dbTest,,,no,2,
 dbVibTool,,,no,1,
-JOY_WORK,,0xbb0,yes,384,cleared as a whole
+JOY_WORK,,0x10,yes,17,hand: an array
 MovePolygon,,0x30,no,7,at least
 MsgInfo,,0x38,no,4,at least
 MsgPageInfo,,0x18,no,5,at least
-objEvent,cObj,0x338,no,2,at least
+objEvent,cObj,0x340,no,2,at least
 PRIM_MEMORY_INFO,,0x58,no,6,at least
-r000,RoomBase,0x540,yes,8,hand: operator new
-r001,RoomBase,0x430,yes,16,hand: operator new
-r002,RoomBase,0x540,yes,13,hand: operator new
-r003,RoomBase,0x500,yes,6,hand: operator new
-r004,RoomBase,0x1030,yes,12,hand: operator new
-r005,RoomBase,0x450,yes,10,hand: operator new
-r006,RoomBase,0x540,yes,7,hand: operator new
-r007,RoomBase,0x4e0,yes,26,hand: operator new
-r008,RoomBase,0x5d0,yes,9,hand: operator new
-r009,RoomBase,0x540,yes,4,hand: operator new
-r00a,RoomBase,0x450,yes,12,hand: operator new
-r00b,RoomBase,0x4f0,yes,14,hand: operator new
-r00c,RoomBase,0x3f0,yes,12,hand: operator new
-r00d,RoomBase,0x550,yes,12,hand: operator new
-r00e,RoomBase,0xf50,yes,10,hand: operator new
-r00f,RoomBase,0x5b0,yes,10,hand: operator new
-r010,RoomBase,0x300,yes,9,hand: operator new
-r011,RoomBase,0x540,yes,3,hand: operator new
-r012,RoomBase,0x460,yes,4,hand: operator new
-RoomBase,,0x290,no,368,"below 0x290, the first member of a derived class"
+QWORD,,0x10,yes,22,hand: 16 bytes by its name and by its use in libgs
+r000,RoomBase,0x540,yes,9,hand: operator new
+r001,RoomBase,0x430,yes,17,hand: operator new
+r002,RoomBase,0x540,yes,14,hand: operator new
+r003,RoomBase,0x500,yes,7,hand: operator new
+r004,RoomBase,0x1030,yes,13,hand: operator new
+r005,RoomBase,0x450,yes,11,hand: operator new
+r006,RoomBase,0x540,yes,8,hand: operator new
+r007,RoomBase,0x4e0,yes,27,hand: operator new
+r008,RoomBase,0x5d0,yes,10,hand: operator new
+r009,RoomBase,0x540,yes,5,hand: operator new
+r00a,RoomBase,0x450,yes,13,hand: operator new
+r00b,RoomBase,0x4f0,yes,15,hand: operator new
+r00c,RoomBase,0x3f0,yes,13,hand: operator new
+r00d,RoomBase,0x550,yes,13,hand: operator new
+r00e,RoomBase,0xf50,yes,11,hand: operator new
+r00f,RoomBase,0x5b0,yes,11,hand: operator new
+r010,RoomBase,0x300,yes,10,hand: operator new
+r011,RoomBase,0x540,yes,4,hand: operator new
+r012,RoomBase,0x460,yes,5,hand: operator new
+RoomBase,,0x290,yes,368,ends with its virtual table
 RTItem,,0xc,no,27,at least
-SET_YARARE,,0x58,no,8,at least
+SET_YARARE,,0x58,yes,8,ends with its virtual table
 SSWk,,0x8c0,yes,156,cleared as a whole
-VRAM_INFO,,0x13240,yes,30,cleared as a whole
+VRAM_INFO,,0xe0,yes,30,hand: an array of 350 is cleared at once
 Work_Event_BossAppear,Work_EventBase,0x190,no,8,at least
-Work_Event_BossEscape,Work_EventBase,0x1f0,no,6,at least
-Work_PlayerLose,Work_EventBase,0x150,no,5,at least
-Work_PlayerWin,Work_EventBase,0x470,no,7,at least
+Work_Event_BossEscape,Work_EventBase,0x1f0,no,5,at least
+Work_EventBase,,0x8,yes,12,ends with its virtual table
+Work_PlayerLose,Work_EventBase,0x150,no,4,at least
+Work_PlayerWin,Work_EventBase,0x470,no,6,at least

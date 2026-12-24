@@ -20,7 +20,7 @@
 #include "main.h"
 #include "pad.h"
 
-/* The file names in the inline functions of cObj.h, cScrSet.h, AtariCtrl.h and cEmCtrl.h are still missing from the headers. */
+/* 0x240 bytes of .data are not written yet. */
 INCLUDE_DATA
 
 #define SOURCE_FILE "D:/muhon/prog/RoomBase.cpp"
