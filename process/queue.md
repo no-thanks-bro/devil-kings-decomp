@@ -8,26 +8,22 @@ directly, which is faster for players); three lines at most in `process/leads/<u
 
 ## 1. Players (`process/leads/players.md`: the order of work, what is shared, where each begun one stands)
 
-Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE_` line left. Complete: 00, 02, 03, 05, 06, 09, 16 to 20; 15 but for F8.
+Each with his weapons cPlWepNN.. and cEPlNN, both modules identical, no `INCLUDE_` line left. Complete: 00 to 03, 05 to 09, 14, 16 to 20; 15 but for F8.
 
 | part | state | what (bytes) |
 | --- | --- | --- |
 | P5 | open, nearly done | cPl04: `r1_lAttack` (1,916, 99.6%, two registers); all else with data done |
-| P6 | lane 2, begun | cPl08: nine written functions of 91% to 99.7% in `process/parked/cPl08/`; all else done |
-| P4 | lane 2, begun | cPl07: `r1_l2Attack` (2,912, 98.2%), `r1_Attack_ryuha0` (2,916, 98.0%; both: the joined `emi_set` calls), `setHomingData` (920, 97.8%), `Initialize__10cPlWep0700` (384, 92.7%); then the data; its own list of shot numbers -> `eEmId` of `cEnemy.h` |
-| P3 | lane 2, nearly done | cPl01: `r1_l2Attack` (3,096, 95.6%), `Initialize__10cPlWep0100` (448, 83.9%); `process/leads/cPl01.md` |
 | P11 | at the end | cPl10: `r1_Attack_ryuha2` (98.1%), `r1_Attack_ryuha3` (98.7%), 1,888 together; 24 more forms without gain |
 | P10 | lane 7 | cPl13 (15,200) |
 | P8 | at the end | cPl11: `r1_Attack_ryuha0` (1,188, 98.3%: address of `seq` set once less); all else with data done |
-| P13 | cPl14: lane 1; cPl12: lane 9 | 22,700 together |
+| P13 | lane 9 | cPl12 (10,600) |
 
-One agent can take P3, P4 and P6 together (written functions near the end; the same kind of misses).
 
 ## 2. Menus and results (`process/leads/menus.md`, `cMissionAccomplishment.md`)
 
 | part | state | what (bytes) |
 | --- | --- | --- |
-| M1 | lane 3, begun | cRoomResult (56 of 75): **first** the header: `openRest` comes out at 0xF56A, its comment says 0xF56C (`check_headers.py`), so 2 bytes are missing in front of it (`tresureState`?), and the drafts that use it or what follows can miss for that reason; then 18 first drafts and `CheckMissionAccomplishment` (94%) in `process/parked/cRoomResult/`, compiled once or twice only, not hard; `ss_w_prog_type10`; then the data of cRoomResult and cMissionAccomplishment. Parked: `exit__22cMissionAccomplishment` (1,672, 96.9%), `ss_w_prog_type10__22cMissionAccomplishment` (688, 99.4%) |
+| M1 | lane 3, second agent | cRoomResult (71 of 75): `init` (99.1%), `move` (97.1%), `score_move` (90.5%), `ss_w_prog_type10` (99.4%, the same one instruction as its twin in cMissionAccomplishment); `exit__22cMissionAccomplishment` (1,672, 96.9%); then the data of both files; then cEvent (section 5) |
 | M2 | lane 6, first agent | cStageSelect (38,700; 22 of 89 done; the types differ from those of cWeaponSelect): two agents, one after the other |
 | M3 | lane 10, second agent | cWeaponSelect (47 of 66 done; the order of the rest in `menus.md`), then M5 |
 | M5 | open, nearly done | cPlayerSelect: `ss_w_prog_type06` (444, 95.5%) and the data; `PS_LETTER_DATA`, `PS_NUMERICAL_DATA` are `SSLetterData`, `SSNumberData` of `SSWk.h`. With M3 |
@@ -42,7 +38,7 @@ One agent can take P3, P4 and P6 together (written functions near the end; the s
 | C4 | open, begun | cEffPar: `fire_init` (456, 95%), `fire_draw` (1,264, 79%), `fire_draw_sprite` (1,916, 68%), `ame_draw` (2,000, 79%); one open point in all three draws: the registers in the head of the packet; then the data; `process/leads/cEffPar.md` |
 | C5 | lane 4 | cEffEfm, cFilter (22,400); then the data of cEffSrp and cEffEsp; `process/leads/cEffEmi.md`, `cEffSrp.md` |
 | G2 | lane 8 (`decomp-worker`) | sub_vram (16,100) |
-| G3 | lane 12, after B13 | cComboRewardCtrl (7,100), cComboRewardItemBox (4,300), notes in `process/leads/cComboRewardCtrl.md`; `attack_ck__7cDamage` (2,020, early draft with 32%), `Attack_ck_no_enemy` (72, 94.4%); of cDebug `ftoa` (1,000, 87.4%), `autoLoopStageProc` (116), `autoLoopStageExitProc` (388, 97.9%); the data of Damage and cDebug |
+| G3 | cComboReward..: lane 1; Damage and cDebug: lane 12, after B13 | cComboRewardCtrl (7,100), cComboRewardItemBox (4,300), notes in `process/leads/cComboRewardCtrl.md`; `attack_ck__7cDamage` (2,020, early draft with 32%), `Attack_ck_no_enemy` (72, 94.4%); of cDebug `ftoa` (1,000, 87.4%), `autoLoopStageProc` (116), `autoLoopStageExitProc` (388, 97.9%); the data of Damage and cDebug |
 | G5 | open (`decomp-worker`) | cOba (3,300), cMdb (2,600), then what is still open in cVram, cMemory, libgs, scroll and other nearly finished files that no other row names (`python tools/progress.py --units`) |
 
 ## 4. Small assembly helpers (B13; lane 12, allowed since 24 December 2026, limits in `STATE.md` "Approvals")
@@ -57,7 +53,7 @@ of cEffEmi (272), `emiSet` of cEffEmi (648), with them the data of both files; `
 
 - **Parked functions** (`process/parked/`; three to five agents, at most ten forms each). A whole session solved one of four, so not before everything else is written. First try the forms found
   late on all of them: `v[0] = v[2] = 0.0f;` as one statement; a `memset` written directly instead of an inline function; `do { isNext = 0; switch ... } while (isNext);`; the rest of `process/idioms.md`.
-  - cOriginParts: `CreateDmaPrimData` (1,172, 72.9%), `PreparePrimMemory` (612, 96.1%), `CalcUsePrimMemorySizeTest` (260; matches only with `size++; size--;`)
+  - H1, lane 2 (with `cPartsManager`, `cInstanceParts` below and MovePolygon): cOriginParts: `CreateDmaPrimData` (1,172, 72.9%), `PreparePrimMemory` (612, 96.1%), `CalcUsePrimMemorySizeTest` (260; matches only with `size++; size--;`)
   - cPlCtrl: `addExpEnemy`, `addExpEvent` (108 each, the same register swap); cPlSeq: `seqCallPlAtkVoiceChk` (500, 96.8%)
   - AtariCtrl: `HitCheckBlock_Poly` (900, 97.3%); cScroll: `Initialize` (1,804, 99.1%; its twin `InitializeTest` matches)
   - cEvent: `evtMove` (97%), `setEvtMot`, `evtSet`, `evtDataLoadInit` (3,232 together)
