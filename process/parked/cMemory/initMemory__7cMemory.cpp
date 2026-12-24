@@ -1,6 +1,7 @@
 /* 95.35%, order only: `ori $a1, 0xE000` (the size for sceHiMemInit) stands one place before `sw 0x7AC`, ours has it
    after. Excluded: every order of the three statements before the call with every form of the double assignment (108
-   versions), the search of permute.py (45,000). Next: another type or helper for the start of a heap. */
+   versions), the search of permute.py (45,000). Also excluded: inline functions for the heap, the list,
+   the start or the call, start and size set inside of the call, locals for both (about 200 forms). Next: another type or helper for the start of a heap. */
 void cMemory::initMemory()
 {
     work[HEAP_DEFAULT].now = work[HEAP_DEFAULT].start = (u8 *)(DEFAULT_HEAP_END - stack_size);

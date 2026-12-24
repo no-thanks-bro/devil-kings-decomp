@@ -2,7 +2,8 @@
    Stuck: the game keeps the copy `carrier = owner` behind the loop (`daddu v1,a0`) and reads pos through it, ours reads through owner and drops the copy.
    Excluded: the loop as an inline function (five forms, returning the object, its pos or its height), while / for / do, carrier used again
    for `pos[1] =` (then the loop itself changes), permute.py (9,500 versions).
-   Next idea: something behind the loop that keeps carrier alive over the `if` without a trace. */
+   Also excluded: a second variable for the ground, carrier read twice, early returns, both declared outside (45 forms): each second read of
+   `->pos[1]` behind the `if` takes the `b` out of the loop. Next idea: something behind the loop that keeps carrier alive over the `if` without a trace. */
 /* The ground is where obj stands, or what carries it over all steps. */
 void cEFF_ESP::esp_move05()
 {

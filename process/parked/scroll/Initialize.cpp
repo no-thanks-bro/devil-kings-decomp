@@ -3,7 +3,8 @@
    InitializeTest, the same text without the loop over the strips, matches.
    Excluded: every way to share the loop variables, pointers to block or clipTable, the strip count without a variable
    of its own, other places of partsNo.
-   Next idea: small inline functions that clear block and clipTable (also used by the constructor and ClearScrArray). */
+   Also excluded: small inline functions or a template that clear block and clipTable.
+   Next idea: a getter or one more instruction in front of the first loop changes the order of the table of gcse (tools/gcse.py). */
 int cScroll::Initialize(u32 scrFile, u32 texFile, int texNo)
 {
     SYSTEM_WORK *sys = &Sys;

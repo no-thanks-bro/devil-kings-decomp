@@ -2,7 +2,8 @@
    in the delay slot of its branch; ours copies first and has the addiu in the slot. With `p = buf` directly behind the test the
    slot is right, but `no` stays in $a0 (49 instructions, the copy to $t1 is missing), and i does not get $a0.
    Excluded: every place of `p = buf`, of `data = buf` and of the loads of `req` (272 versions), a copy of `no`, req->data[i], while, permute.py.
-   A hint: with `req->file = no;` moved up behind the test, `no` does get $t1 (80.39%). Next: what else keeps `no` out of $a0. */
+   A hint: with `req->file = no;` moved up behind the test, `no` does get $t1 (80.39%). Also excluded: buf as MC_DATA* or void*, no as int, file or req set
+   at other places. Next: what else keeps `no` out of $a0. */
 int mcSetFileWorkArea(u32 no, u8* buf) {
     MC_REQUEST* req = &mcWork.req;
     MC_FILE* file;
