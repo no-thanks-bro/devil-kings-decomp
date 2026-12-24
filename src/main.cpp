@@ -41,8 +41,31 @@
 
 #define SPR ((QWORD *)SCRATCHPAD)
 
+char Serial_no[] = "CAPCOM-Aug 23 2005-17:25:33-CAPCOM";
+int Disp_ctr = 0;
+
 classPS2 c_ps2;
 cMemory Memory;
+MAIN_WORK Main;
+volatile u32 VSync_flg;
+volatile int HSyncFlag;
+int ProcOverFlag;
+int All_tick;
+int Debug_tick;
+int Game_tick;
+int Objmove_tick;
+int Espmove_tick;
+int Objtrans_tick;
+int Fil_tick;
+int AllDraw_tick;
+int OtDraw_tick;
+int After_tick;
+int Move_tick;
+int saveOtDraw_tick;
+int saveMove_tick;
+int hit_check_num;
+int g_haiti_num;
+int g_poly_num;
 
 /* The state of everything when the program begins. */
 static void Main_init(SYSTEM_WORK *sys);
@@ -101,8 +124,6 @@ int main()
         Debug_tick -= *T0_COUNT;
     }
 }
-
-INCLUDE_DATA
 
 static void Main_loading_vsync();
 static int Main_Get_Hsync(int cause);

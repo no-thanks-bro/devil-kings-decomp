@@ -4,8 +4,14 @@
    Excluded: an inline function with its own locals, other loops, end as filter[8] or ot[..] or by a pointer, 2D, flat and
    separate arrays, end set earlier, the order of tag and pad, permute.py 6 minutes (92.63% only with senseless code).
    Also excluded: next / cur as variables of their own, for, do, while (56 versions).
-   Where filter comes from: loop.c writes the last value of p behind each loop as filter + 0x70, and cse2 then makes &end from it. In the game it
-   does so behind every loop but the last one of the function. Next idea: a form in which p is not used behind the last loop. */
+   It is not "the last loop": it happens for every end whose offset in cOtw_tag is 0x8000 or more, in all three functions. cse2 takes the oldest
+   related address that is in a register: with filter in one it is filter + 0x80; with only cOtw_tag in one the distance is too large
+   and the address is loaded whole, as in the game. So filter must not be a known constant behind the second loop.
+   Best form: for the filter loop `p = getWork(1)->filter` with `static inline OT_WORK *getWork(int no) { return &cOtw_tag.work[no]; }` (work must be
+   reachable): initialize then has all 95 instructions of the game, the half of work[0] matches, only the order of 17 at the end of work[1] differs.
+   The same getter for workID changes nothing (offset 0x8120 + 0x400). Also excluded: end written before p->tag, nested assignments, p + 1, a local
+   pointer to cOtw_tag, inline functions for the tag or for the end (about 120 forms).
+   Next idea: one form of the start of the filter loop that gives no constant for work and workID alike. */
 void classOTW_TAG::initializeID()
 {
     tagVec *p;

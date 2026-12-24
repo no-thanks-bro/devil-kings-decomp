@@ -42,24 +42,25 @@ void Main_malloc();
 void InitContainer();
 void DispBuildType();
 
+extern char Serial_no[]; /* when this version was built */
 extern MEM_WORK Mem;
 extern int Disp_ctr;     /* frames until the picture is switched on */
+extern volatile u32 VSync_flg;    /* vertical blanks since the last frame */
 extern volatile int HSyncFlag;    /* the timer has seen the next line */
-extern int ProcOverFlag; /* the last frame took too long */
-extern volatile u32 VSync_flg; /* vertical blanks since the last frame */
+extern int ProcOverFlag;          /* the last frame took too long */
 
 /* How long the parts of a frame take, for the developers. The timer counts up: the start minus the end, below zero. */
 extern int All_tick;
-extern int AllDraw_tick;
 extern int Debug_tick;
-extern int OtDraw_tick;
-extern int Move_tick;
 extern int Game_tick;
 extern int Objmove_tick;
 extern int Espmove_tick; /* the displays */
 extern int Objtrans_tick;
-extern int After_tick;
 extern int Fil_tick;
+extern int AllDraw_tick;
+extern int OtDraw_tick;
+extern int After_tick;
+extern int Move_tick;
 extern int saveOtDraw_tick;
 extern int saveMove_tick;
 

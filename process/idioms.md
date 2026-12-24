@@ -11,6 +11,7 @@ Entries that this game proves go under "Devil Kings".
 
 ## Devil Kings
 
+- [data] a complete file has its global variables at exchanged places in `.bss` though they are defined in the right order -> the order is that of the first `extern`: put the header into the game's order (`*_tick`, main.h).
 - [flow] two arms share only their last `sq`, `b` with the `lq` in its slot, while ours stores in both arms -> the statement behind the outer `if` stands at the end of both of its arms: the inner arms then end in front
   of code, where one equal instruction is enough to join them, in front of a jump it takes two (Oba_set_pos__4cOba)
 - [order] a row of `x = 0;` in the middle of a function's end, two of them exchanged -> try each statement as the last one: the store that comes first in the game was the last in the source (Oba_free__4cOba)
