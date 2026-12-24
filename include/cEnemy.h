@@ -49,6 +49,7 @@ enum eEmId
     EM_ID_WEP_PL11_RYUHA1 = 0x308,
     EM_ID_WEP_PL11_SP = 0x309,
     EM_ID_WEP_PL12 = 0x30B,
+    EM_ID_WEP_PL12_HAND = 0x311, /* GUESS: what cPl12 has in the other hand at times */
     EM_ID_WEP_PL13 = 0x316,
     EM_ID_WEP_PL14 = 0x321,
     EM_ID_WEP_PL15 = 0x32E,

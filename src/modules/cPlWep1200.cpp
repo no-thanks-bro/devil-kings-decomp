@@ -1,0 +1,154 @@
+#include "cObj.h"
+#include "cPlWep1200.h"
+#include "cScrSet.h"
+#include "AtariCtrl.h"
+#include "cEmCtrl.h"
+
+/* rno1 of the second weapon */
+enum
+{
+    R1_HIDE,
+    R1_START,
+    R1_SHOW
+};
+
+cPlWep1200::cPlWep1200()
+{
+}
+
+cPlWep1200::~cPlWep1200()
+{
+}
+
+void cPlWep1200::Initialize()
+{
+    commonInitialize();
+    cParts::scale[0] = 1.0f;
+    cParts::scale[1] = 1.0f;
+    cParts::scale[2] = 1.0f;
+    if (hide == 1)
+        attachParent(parentPl, parentPl->get_jntNo(cPl::CPL_JNT_TBL_HAND_L));
+    else if (wepNo != 0)
+        attachParent(parentPl, parentPl->get_jntNo(cPl::CPL_JNT_TBL_HAND_L));
+    else
+        attachParent(parentPl, parentPl->get_jntNo(cPl::CPL_JNT_TBL_HAND_R));
+    attackNum = 2;
+    keep_AttackTbl(2);
+    attackPosScaleType = 0;
+    setAttackTbl(this, 0, 0, 8.0f, 0.0f, 0.0f, 6.0f);
+    setAttackTbl(this, 1, 0, 8.0f, 0.0f, 0.0f, 16.0f);
+    zanzouEffCallPartsNum = 1;
+    zanzouEff[0][0].partsNo = 0;
+    zanzouEff[0][0].effNo = 0x284;
+    zanzouEff[1][0].partsNo = 0;
+    zanzouEff[1][0].effNo = 0x2EA;
+    wepAtkSeNo[0][0] = 0;
+    wepAtkSeNo[0][1] = 1;
+    wepAtkSeNo[0][2] = 2;
+    wepAtkSeNo[0][3] = 3;
+    wepAtkSeNo[0][4] = 4;
+    wepAtkSeNo[0][5] = 5;
+    wepAtkSeNo[0][6] = 6;
+    wepAtkSeNo[0][7] = 7;
+    hitNum = 0;
+}
+
+void cPlWep1200::Release()
+{
+    commonRelease();
+}
+
+void cPlWep1200::r0_init()
+{
+    rno0 = 1;
+}
+
+void cPlWep1200::r0_move()
+{
+    switch (hide) {
+    case 0:
+        r0_move0();
+        break;
+    case 1:
+        r0_move1();
+        break;
+    }
+}
+
+void cPlWep1200::r0_move0()
+{
+    if (wepFlag & WEP_FLAG_RESET_MOVE)
+        rno1 = 0;
+    switch (rno1) {
+    case 0:
+        motion.setMotion(motionPtr, parentPl->motion.motion[MOTION_HALF_0].motionNo, NULL, 0, sequencePtr,
+                         parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f,
+                         parentPl->motion.motion[MOTION_HALF_0].flag);
+        rno1 = 1;
+    case 1:
+        motion.moveMotion();
+        break;
+    }
+}
+
+/* The second one is only there while the sequence of the player says so. */
+void cPlWep1200::r0_move1()
+{
+    u32 seq;
+
+    switch (rno1) {
+    case R1_HIDE:
+        Hide();
+        seq = parentPl->motion.motion[MOTION_HALF_0].seqFlag;
+        if (!(seq & PL_SEQ_EFF))
+            break;
+        rno1++;
+    case R1_START:
+        rno1++;
+        motion.setMotion(motionPtr, parentPl->motion.motion[MOTION_HALF_0].motionNo, NULL, 0, sequencePtr,
+                         parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f,
+                         parentPl->motion.motion[MOTION_HALF_0].flag);
+    case R1_SHOW:
+        Show();
+        seq = parentPl->motion.motion[MOTION_HALF_0].seqFlag;
+        if (seq & PL_SEQ_EFF)
+            break;
+        rno1 = R1_HIDE;
+        Hide();
+        break;
+    }
+}
+
+void cPlWep1200::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
+{
+    switch (attackPosScaleType) {
+    case cPl::ATTACK_POS_SCALE_TYPE_L:
+        if (parentPl->plFlag & PLFLG_UMA)
+            break;
+        if (work.no == 1) {
+            switch (no) {
+            case 0:
+                pos[2] = 4.0f;
+                work.range = 12.0f;
+                break;
+            case 1:
+                pos[2] = 14.0f;
+                work.range = 12.0f;
+                break;
+            }
+        }
+        break;
+    case cPl::ATTACK_POS_SCALE_TYPE_JUMP_L:
+        switch (no) {
+        case 0:
+            pos[2] = 8.0f;
+            work.range = 9.0f;
+            break;
+        case 1:
+            pos[2] = 20.0f;
+            work.range = 9.0f;
+            break;
+        }
+        break;
+    }
+}
