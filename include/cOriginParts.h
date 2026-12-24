@@ -125,10 +125,11 @@ public:
     /* The place behind the size units that were just filled. */
     QWORD *AddPrim(int size)
     {
-        QWORD *next = prim + size;
+        QWORD *next = prim;
+        next += size;
         useSize[Sys.bufferNo] += size;
         prim = next;
-        return prim;
+        return next;
     }
 
     QWORD *primStart[2]; /* 0x00: one for each of the two pictures */
@@ -215,10 +216,12 @@ public:
     /* The place behind the size units that were just filled. */
     static QWORD *AddPrimObj(int size)
     {
-        m_pstPrimObj += size;
-        m_pstPrimObjEnd = m_pstPrimObj;
+        QWORD *next = m_pstPrimObj;
+        next += size;
         m_usePrimObjMemorySize += size;
-        return m_pstPrimObj;
+        m_pstPrimObj = next;
+        m_pstPrimObjEnd = next;
+        return next;
     }
 
     static QWORD *m_pstPrim;

@@ -65,8 +65,11 @@ enum
     VU1_ADDR_HEAD_SCR = 0x18
 };
 
+/* The last packet of a chain that goes to the GIF: in the number of vertices. */
+enum { SCE_GIF_EOP = 0x8000 };
+
 #define DMA_ADDR(addr) ((u64)((u32)(addr) & 0x0FFFFFFF) << 32)
-#define DMA_REF(addr, num) (DMA_ADDR(addr) | (u32)((num) | DMATAG_REF))
+#define DMA_REF(addr, num) ((u32)((num) | DMATAG_REF) | DMA_ADDR(addr))
 /* The GS registers of a texture. */
 #define VRAM_TEX0(no) (*(u64 *)&Vinfo[no].tex0Field)
 #define VRAM_MXL(no) ((*(u32 *)&Vinfo[no].tex1 & 0x1C) >> 2)
@@ -585,7 +588,28 @@ QWORD *cOriginParts::SetClutTag(QWORD *p, int no)
     return p + 1;
 }
 
-INCLUDE_ASM(SetClutData__12cOriginPartsP14PARTS_ENV_TAGSi);
+void cOriginParts::SetClutData(PARTS_ENV_TAGS *env, int no)
+{
+    int texNo = vramNo + textureNo;
+
+    if (Vinfo[texNo].tex0Field.PSM == SCE_GS_PSMT8) {
+        env->tex0Load.DATA = VRAM_TEX0(texNo);
+        env->tex0Load.ADDR = SCE_GS_TEX0_1;
+        env->tex0.DATA = VRAM_TEX0(texNo);
+        env->tex0.ADDR = SCE_GS_TEX0_1;
+    } else if (Vinfo[texNo].tex0Field.PSM == SCE_GS_PSMT4) {
+        Vinfo[texNo].tex0Field.PSM = SCE_GS_PSMT8;
+        Vinfo[texNo].tex0Field.CSA = 0;
+        Vinfo[texNo].tex0Field.CLD = 1;
+        env->tex0Load.DATA = VRAM_TEX0(texNo);
+        env->tex0Load.ADDR = SCE_GS_TEX0_1;
+        Vinfo[texNo].tex0Field.PSM = SCE_GS_PSMT4;
+        Vinfo[texNo].tex0Field.CSA = no;
+        Vinfo[texNo].tex0Field.CLD = 4;
+        env->tex0.DATA = VRAM_TEX0(texNo);
+        env->tex0.ADDR = SCE_GS_TEX0_1;
+    }
+}
 
 void cOriginParts::CreateDmaData(u64 alpha, int, int no, int a, int abe, int fge)
 {
@@ -629,7 +653,88 @@ void cOriginParts::CreateDmaData(u64 alpha, int, int no, int a, int abe, int fge
     p[-1].w[3] = 0;
 }
 
-INCLUDE_ASM(CreateDmaPrimDataW2__12cOriginPartsiii);
+QWORD *cOriginParts::CreateDmaPrimDataW2(int, int fge, int abe)
+{
+    PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)m_pstPrimObj;
+    QWORD *p;
+
+    head->dmaTag.d[0] = DMATAG_CNT | 3;
+    head->dmaTag.w[2] = VIF_SET_STCYCL(4, 4);
+    head->dmaTag.w[3] = VIF_SET_UNPACK_V4_32(VU1_ADDR_HEAD, 3);
+    head->field_0x10 = 1;
+    head->id = Obj_id;
+    Obj_id++;
+    p = AddPrimObj(sizeof(*head) / 16);
+
+    int num = vertexNum;
+    u32 vertex = vertexPtr;
+    u32 normal = normalPtr;
+    u32 st = stPtr;
+    u32 weight = weightPtr;
+    u32 color = colorPtr;
+
+    do {
+        u32 n;
+        if (num >= VERTEX_MAX_W2)
+            n = VERTEX_MAX_W2;
+        else
+            n = num;
+
+        p->d[0] = DMATAG_CNT | 1;
+        p->w[2] = VIF_SET_STCYCL(4, 4);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS, 1);
+        p = AddPrimObj(1);
+        p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+        p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+        p->w[3] = 0;
+        p = AddPrimObj(1);
+
+        int pitch = color ? 5 : 4;
+        int no = 0;
+        p->d[0] = DMA_REF(vertex, n);
+        p->w[2] = VIF_SET_STCYCL(1, pitch);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | (no++ + 6), n);
+        p = AddPrimObj(1);
+        p->d[0] = DMA_REF(normal, n);
+        p->w[2] = VIF_SET_STCYCL(1, pitch);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | (no++ + 6), n);
+        p = AddPrimObj(1);
+        if (color) {
+            p->d[0] = DMA_REF(color, n);
+            p->w[2] = VIF_SET_STCYCL(1, pitch);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | (no++ + 6), n);
+            p = AddPrimObj(1);
+        }
+        p->d[0] = DMA_REF(st, n);
+        p->w[2] = VIF_SET_STCYCL(1, pitch);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | (no++ + 6), n);
+        p = AddPrimObj(1);
+        p->d[0] = DMA_REF(weight, n);
+        p->w[2] = VIF_SET_STCYCL(1, pitch);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | (no++ + 6), n);
+        p = AddPrimObj(1);
+
+        num -= VERTEX_STEP_W2;
+        vertex += VERTEX_STEP_W2 * sizeof(VEC);
+        normal += VERTEX_STEP_W2 * sizeof(VEC);
+        st += VERTEX_STEP_W2 * sizeof(VEC);
+        weight += VERTEX_STEP_W2 * sizeof(VEC);
+        if (color)
+            color += VERTEX_STEP_W2 * sizeof(VEC);
+
+        p->d[0] = DMATAG_REF;
+        p->w[2] = VIF_MSCNT;
+        p->w[3] = VIF_SET_STCYCL(4, 4);
+        p = AddPrimObj(1);
+    } while (num > 0);
+
+    clearQword(p);
+    p->d[0] = DMATAG_END;
+    p->w[2] = 0;
+    p->w[3] = 0;
+    p = AddPrimObj(1);
+    return p;
+}
 
 void cOriginParts::CreateDmaDataW2(u64 alpha, int clut, int no, int a, int fge, int abe)
 {
@@ -676,29 +781,559 @@ void cOriginParts::CreateDmaDataW2(u64 alpha, int clut, int no, int a, int fge, 
     p[-1].w[3] = 0;
 }
 
-INCLUDE_ASM(CreateDmaPrimDataScrollBlock__12cOriginPartsiii);
+QWORD *cOriginParts::CreateDmaPrimDataScrollBlock(int, int fge, int abe)
+{
+    PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)primInfo->prim;
+    QWORD *p;
+
+    head->dmaTag.d[0] = DMATAG_CNT | 3;
+    head->dmaTag.w[2] = VIF_SET_STCYCL(4, 4);
+    head->dmaTag.w[3] = VIF_SET_UNPACK_V4_32(VU1_ADDR_HEAD_SCR, 3);
+    head->field_0x10 = 1;
+    head->id = Test_id_;
+    Test_id_++;
+    int num = vertexNum;
+    u32 vertex = vertexPtr;
+    u32 normal = normalPtr;
+    u32 st = stPtr;
+    u32 color = colorPtr;
+    p = primInfo->AddPrim(sizeof(*head) / 16);
+
+    do {
+        u32 n;
+        if (num >= VERTEX_MAX_SCR)
+            n = VERTEX_MAX_SCR;
+        else
+            n = num;
+
+        p->d[0] = DMATAG_CNT | 2;
+        p->w[2] = VIF_SET_STCYCL(4, 4);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS, 2);
+        p = primInfo->AddPrim(1);
+        p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+        p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+        p->w[3] = 0;
+        p = primInfo->AddPrim(1);
+        p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRIFAN, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+        p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+        p->w[3] = 0;
+        p = primInfo->AddPrim(1);
+
+        p->d[0] = DMA_REF(vertex, n);
+        p->w[2] = VIF_SET_STCYCL(1, 4);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 2, n);
+        p = primInfo->AddPrim(1);
+        p->d[0] = DMA_REF(normal, n);
+        p->w[2] = VIF_SET_STCYCL(1, 4);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 3, n);
+        p = primInfo->AddPrim(1);
+        p->d[0] = DMA_REF(color, n);
+        p->w[2] = VIF_SET_STCYCL(1, 4);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 4, n);
+        p = primInfo->AddPrim(1);
+        p->d[0] = DMA_REF(st, n);
+        p->w[2] = VIF_SET_STCYCL(1, 4);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 5, n);
+        p = primInfo->AddPrim(1);
+
+        num -= VERTEX_STEP_SCR;
+        vertex += VERTEX_STEP_SCR * sizeof(VEC);
+        normal += VERTEX_STEP_SCR * sizeof(VEC);
+        st += VERTEX_STEP_SCR * sizeof(VEC);
+        color += VERTEX_STEP_SCR * sizeof(VEC);
+
+        p->d[0] = DMATAG_REF;
+        p->w[2] = VIF_MSCNT;
+        p->w[3] = VIF_SET_STCYCL(4, 4);
+        p = primInfo->AddPrim(1);
+    } while (num > 0);
+
+    clearQword(p);
+    p->d[0] = DMATAG_END;
+    p->w[2] = 0;
+    p->w[3] = 0;
+    p = primInfo->AddPrim(1);
+    return p;
+}
 
 INCLUDE_ASM(CreateDmaDataScrollBlock__12cOriginPartsii);
 
-INCLUDE_ASM(CreateDmaPrimDataScrollBlockTest__12cOriginPartsiii);
+QWORD *cOriginParts::CreateDmaPrimDataScrollBlockTest(int, int fge, int abe)
+{
+    cMdb file((u32)mdb);
+    PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)primInfo->prim;
+    QWORD *p;
+    int num;
+    u32 vertex;
+    u32 normal;
+    u32 st;
+    u32 color;
+
+    head->dmaTag.d[0] = DMATAG_CNT | 3;
+    head->dmaTag.w[2] = VIF_SET_STCYCL(4, 4);
+    head->dmaTag.w[3] = VIF_SET_UNPACK_V4_32(VU1_ADDR_HEAD_SCR, 3);
+    p = primInfo->AddPrim(sizeof(*head) / 16);
+
+    for (u32 i = 0; i < file.getStripNum(); i++) {
+        cMdbStrip data(strip[i]);
+        int texNo = vramNo + data.getTextureNo();
+
+        p->d[0] = DMATAG_CNT | 3;
+        p->w[2] = VIF_FLUSH;
+        p->w[3] = VIF_DIRECT | 3;
+        p = primInfo->AddPrim(1);
+        p->d[0] = SCE_GIF_SET_TAG(2, 1, 0, 0, 0, 1);
+        p->w[2] = SCE_GIF_REG_AD | SCE_GIF_REG_AD << 4;
+        p->w[3] = 0;
+        p = primInfo->AddPrim(1);
+        p->d[0] = VRAM_TEX0(texNo);
+        p->d[1] = SCE_GS_TEX0_1;
+        p = primInfo->AddPrim(1);
+        u32 mxl = VRAM_MXL(texNo);
+        p->d[0] = SCE_GS_SET_TEX1(0, mxl, 1, 4, 1, 0, -110);
+        p->d[1] = SCE_GS_TEX1_1;
+        p = primInfo->AddPrim(1);
+
+        num = data.getVertexNum();
+        vertex = data.getVertexPtr();
+        normal = data.getNormalPtr();
+        color = data.getColorPtr();
+        st = data.getStPtr();
+
+        do {
+            u32 n;
+            if (num >= VERTEX_MAX_SCR)
+                n = VERTEX_MAX_SCR;
+            else
+                n = num;
+
+            p->d[0] = DMATAG_CNT | 2;
+            p->w[2] = VIF_SET_STCYCL(4, 4);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS, 2);
+            p = primInfo->AddPrim(1);
+            p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+            p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+            p->w[3] = 0;
+            p = primInfo->AddPrim(1);
+            p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRIFAN, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+            p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+            p->w[3] = 0;
+            p = primInfo->AddPrim(1);
+
+            p->d[0] = DMA_REF(vertex, n);
+            p->w[2] = VIF_SET_STCYCL(1, 4);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 2, n);
+            p = primInfo->AddPrim(1);
+            p->d[0] = DMA_REF(normal, n);
+            p->w[2] = VIF_SET_STCYCL(1, 4);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 3, n);
+            p = primInfo->AddPrim(1);
+            p->d[0] = DMA_REF(color, n);
+            p->w[2] = VIF_SET_STCYCL(1, 4);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 4, n);
+            p = primInfo->AddPrim(1);
+            p->d[0] = DMA_REF(st, n);
+            p->w[2] = VIF_SET_STCYCL(1, 4);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 5, n);
+            p = primInfo->AddPrim(1);
+
+            num -= VERTEX_STEP_SCR;
+            vertex += VERTEX_STEP_SCR * sizeof(VEC);
+            normal += VERTEX_STEP_SCR * sizeof(VEC);
+            st += VERTEX_STEP_SCR * sizeof(VEC);
+            color += VERTEX_STEP_SCR * sizeof(VEC);
+
+            p->d[0] = DMATAG_REF;
+            p->w[2] = VIF_MSCNT;
+            p->w[3] = VIF_SET_STCYCL(4, 4);
+            p = primInfo->AddPrim(1);
+        } while (num > 0);
+    }
+
+    clearQword(p);
+    p->d[0] = DMATAG_END;
+    p->w[2] = 0;
+    p->w[3] = 0;
+    p = primInfo->AddPrim(1);
+    return p;
+}
 
 INCLUDE_ASM(CreateDmaDataScrollBlockTest__12cOriginPartsii);
 
 INCLUDE_ASM(CreateDmaDataScrObj__12cOriginPartsUlP17PARTS_ENV_NC_TAGSii);
 
-INCLUDE_ASM(CreateDmaPrimDataScrObj__12cOriginPartsiii);
+QWORD *cOriginParts::CreateDmaPrimDataScrObj(int, int fge, int abe)
+{
+    PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)primInfo->prim;
+    QWORD *p;
+
+    head->dmaTag.d[0] = DMATAG_CNT | 3;
+    head->dmaTag.w[2] = VIF_SET_STCYCL(4, 4);
+    head->dmaTag.w[3] = VIF_SET_UNPACK_V4_32(VU1_ADDR_HEAD_SCR, 3);
+    head->field_0x10 = 1;
+    head->id = Test_id_;
+    Test_id_++;
+    int num = vertexNum;
+    u32 vertex = vertexPtr;
+    u32 normal = normalPtr;
+    u32 st = stPtr;
+    u32 color = colorPtr;
+    p = primInfo->AddPrim(sizeof(*head) / 16);
+
+    do {
+        u32 n;
+        if (num >= VERTEX_MAX_SCR)
+            n = VERTEX_MAX_SCR;
+        else
+            n = num;
+
+        p->d[0] = DMATAG_CNT | 2;
+        p->w[2] = VIF_SET_STCYCL(4, 4);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS, 2);
+        p = primInfo->AddPrim(1);
+        p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+        p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+        p->w[3] = 0;
+        p = primInfo->AddPrim(1);
+        p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRIFAN, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+        p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+        p->w[3] = 0;
+        p = primInfo->AddPrim(1);
+
+        p->d[0] = DMA_REF(vertex, n);
+        p->w[2] = VIF_SET_STCYCL(1, 4);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 2, n);
+        p = primInfo->AddPrim(1);
+        p->d[0] = DMA_REF(normal, n);
+        p->w[2] = VIF_SET_STCYCL(1, 4);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 3, n);
+        p = primInfo->AddPrim(1);
+        p->d[0] = DMA_REF(color, n);
+        p->w[2] = VIF_SET_STCYCL(1, 4);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 4, n);
+        p = primInfo->AddPrim(1);
+        p->d[0] = DMA_REF(st, n);
+        p->w[2] = VIF_SET_STCYCL(1, 4);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 5, n);
+        p = primInfo->AddPrim(1);
+
+        num -= VERTEX_STEP_SCR;
+        vertex += VERTEX_STEP_SCR * sizeof(VEC);
+        normal += VERTEX_STEP_SCR * sizeof(VEC);
+        st += VERTEX_STEP_SCR * sizeof(VEC);
+        color += VERTEX_STEP_SCR * sizeof(VEC);
+
+        p->d[0] = DMATAG_REF;
+        p->w[2] = VIF_MSCNT;
+        p->w[3] = VIF_SET_STCYCL(4, 4);
+        p = primInfo->AddPrim(1);
+    } while (num > 0);
+
+    clearQword(p);
+    p->d[0] = DMATAG_END;
+    p->w[2] = 0;
+    p->w[3] = 0;
+    p = primInfo->AddPrim(1);
+    return p;
+}
 
 INCLUDE_ASM(CreateDmaDataScrObjTest__12cOriginPartsUlP17PARTS_ENV_NC_TAGSii);
 
-INCLUDE_ASM(CreateDmaPrimDataScrObjTest__12cOriginPartsiii);
+QWORD *cOriginParts::CreateDmaPrimDataScrObjTest(int, int fge, int abe)
+{
+    cMdb file((u32)mdb);
+    PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)primInfo->prim;
+    QWORD *p;
+    int num;
+    u32 vertex;
+    u32 normal;
+    u32 st;
+    u32 color;
+
+    head->dmaTag.d[0] = DMATAG_CNT | 3;
+    head->dmaTag.w[2] = VIF_SET_STCYCL(4, 4);
+    head->dmaTag.w[3] = VIF_SET_UNPACK_V4_32(VU1_ADDR_HEAD_SCR, 3);
+    p = primInfo->AddPrim(sizeof(*head) / 16);
+
+    for (u32 i = file.getStripNum() - 1; i != (u32)-1; i--) {
+        cMdbStrip data(strip[i]);
+        int texNo = vramNo + data.getTextureNo();
+
+        p->d[0] = DMATAG_CNT | 3;
+        p->w[2] = VIF_FLUSH;
+        p->w[3] = VIF_DIRECT | 3;
+        p = primInfo->AddPrim(1);
+        p->d[0] = SCE_GIF_SET_TAG(2, 1, 0, 0, 0, 1);
+        p->w[2] = SCE_GIF_REG_AD | SCE_GIF_REG_AD << 4;
+        p->w[3] = 0;
+        p = primInfo->AddPrim(1);
+        p->d[0] = VRAM_TEX0(texNo);
+        p->d[1] = SCE_GS_TEX0_1;
+        p = primInfo->AddPrim(1);
+        u32 mxl = VRAM_MXL(texNo);
+        p->d[0] = SCE_GS_SET_TEX1(0, mxl, 1, 4, 1, 0, -110);
+        p->d[1] = SCE_GS_TEX1_1;
+        p = primInfo->AddPrim(1);
+
+        num = data.getVertexNum();
+        vertex = data.getVertexPtr();
+        normal = data.getNormalPtr();
+        color = data.getColorPtr();
+        st = data.getStPtr();
+
+        do {
+            u32 n;
+            if (num >= VERTEX_MAX_SCR)
+                n = VERTEX_MAX_SCR;
+            else
+                n = num;
+
+            p->d[0] = DMATAG_CNT | 2;
+            p->w[2] = VIF_SET_STCYCL(4, 4);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS, 2);
+            p = primInfo->AddPrim(1);
+            p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+            p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+            p->w[3] = 0;
+            p = primInfo->AddPrim(1);
+            p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRIFAN, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+            p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+            p->w[3] = 0;
+            p = primInfo->AddPrim(1);
+
+            p->d[0] = DMA_REF(vertex, n);
+            p->w[2] = VIF_SET_STCYCL(1, 4);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 2, n);
+            p = primInfo->AddPrim(1);
+            p->d[0] = DMA_REF(normal, n);
+            p->w[2] = VIF_SET_STCYCL(1, 4);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 3, n);
+            p = primInfo->AddPrim(1);
+            p->d[0] = DMA_REF(color, n);
+            p->w[2] = VIF_SET_STCYCL(1, 4);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 4, n);
+            p = primInfo->AddPrim(1);
+            p->d[0] = DMA_REF(st, n);
+            p->w[2] = VIF_SET_STCYCL(1, 4);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 5, n);
+            p = primInfo->AddPrim(1);
+
+            num -= VERTEX_STEP_SCR;
+            vertex += VERTEX_STEP_SCR * sizeof(VEC);
+            normal += VERTEX_STEP_SCR * sizeof(VEC);
+            st += VERTEX_STEP_SCR * sizeof(VEC);
+            color += VERTEX_STEP_SCR * sizeof(VEC);
+
+            p->d[0] = DMATAG_REF;
+            p->w[2] = VIF_MSCNT;
+            p->w[3] = VIF_SET_STCYCL(4, 4);
+            p = primInfo->AddPrim(1);
+        } while (num > 0);
+        if (i == 0)
+            break;
+    }
+
+    clearQword(p);
+    p->d[0] = DMATAG_END;
+    p->w[2] = 0;
+    p->w[3] = 0;
+    p = primInfo->AddPrim(1);
+    return p;
+}
 
 INCLUDE_ASM(CreateDmaDataScrObjW2__12cOriginPartsUlP17PARTS_ENV_NC_TAGSii);
 
-INCLUDE_ASM(CreateDmaPrimDataScrObjW2__12cOriginPartsiii);
+QWORD *cOriginParts::CreateDmaPrimDataScrObjW2(int, int fge, int abe)
+{
+    PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)primInfo->prim;
+    QWORD *p;
+
+    head->dmaTag.d[0] = DMATAG_CNT | 3;
+    head->dmaTag.w[2] = VIF_SET_STCYCL(4, 4);
+    head->dmaTag.w[3] = VIF_SET_UNPACK_V4_32(VU1_ADDR_HEAD_SCR, 3);
+    head->field_0x10 = 1;
+    head->id = Test_id_;
+    Test_id_++;
+    int num = vertexNum;
+    u32 vertex = vertexPtr;
+    u32 normal = normalPtr;
+    u32 st = stPtr;
+    u32 weight = weightPtr;
+    u32 color = colorPtr;
+    p = primInfo->AddPrim(sizeof(*head) / 16);
+
+    do {
+        u32 n;
+        if (num >= VERTEX_MAX_SCR)
+            n = VERTEX_MAX_SCR;
+        else
+            n = num;
+
+        p->d[0] = DMATAG_CNT | 2;
+        p->w[2] = VIF_SET_STCYCL(4, 4);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS, 2);
+        p = primInfo->AddPrim(1);
+        p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+        p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+        p->w[3] = 0;
+        p = primInfo->AddPrim(1);
+        p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRIFAN, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+        p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+        p->w[3] = 0;
+        p = primInfo->AddPrim(1);
+
+        p->d[0] = DMA_REF(vertex, n);
+        p->w[2] = VIF_SET_STCYCL(1, 5);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 2, n);
+        p = primInfo->AddPrim(1);
+        p->d[0] = DMA_REF(normal, n);
+        p->w[2] = VIF_SET_STCYCL(1, 5);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 3, n);
+        p = primInfo->AddPrim(1);
+        p->d[0] = DMA_REF(color, n);
+        p->w[2] = VIF_SET_STCYCL(1, 5);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 4, n);
+        p = primInfo->AddPrim(1);
+        p->d[0] = DMA_REF(st, n);
+        p->w[2] = VIF_SET_STCYCL(1, 5);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 5, n);
+        p = primInfo->AddPrim(1);
+        p->d[0] = DMA_REF(weight, n);
+        p->w[2] = VIF_SET_STCYCL(1, 5);
+        p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 6, n);
+        p = primInfo->AddPrim(1);
+
+        num -= VERTEX_STEP_SCR;
+        vertex += VERTEX_STEP_SCR * sizeof(VEC);
+        normal += VERTEX_STEP_SCR * sizeof(VEC);
+        st += VERTEX_STEP_SCR * sizeof(VEC);
+        color += VERTEX_STEP_SCR * sizeof(VEC);
+        weight += VERTEX_STEP_SCR * sizeof(VEC);
+
+        p->d[0] = DMATAG_REF;
+        p->w[2] = VIF_MSCNT;
+        p->w[3] = VIF_SET_STCYCL(4, 4);
+        p = primInfo->AddPrim(1);
+    } while (num > 0);
+
+    clearQword(p);
+    p->d[0] = DMATAG_END;
+    p->w[2] = 0;
+    p->w[3] = 0;
+    p = primInfo->AddPrim(1);
+    return p;
+}
 
 INCLUDE_ASM(CreateDmaDataScrObjW2Test__12cOriginPartsUlP17PARTS_ENV_NC_TAGSii);
 
-INCLUDE_ASM(CreateDmaPrimDataScrObjW2Test__12cOriginPartsiii);
+QWORD *cOriginParts::CreateDmaPrimDataScrObjW2Test(int, int fge, int abe)
+{
+    cMdb file((u32)mdb);
+    PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)primInfo->prim;
+    QWORD *p;
+    u32 vertex;
+    u32 normal;
+    u32 st;
+    u32 color;
+    u32 weight;
+    int num;
+
+    head->dmaTag.d[0] = DMATAG_CNT | 3;
+    head->dmaTag.w[2] = VIF_SET_STCYCL(4, 4);
+    head->dmaTag.w[3] = VIF_SET_UNPACK_V4_32(VU1_ADDR_HEAD_SCR, 3);
+    p = primInfo->AddPrim(sizeof(*head) / 16);
+
+    for (u32 i = file.getStripNum() - 1; i != (u32)-1; i--) {
+        cMdbStrip data(strip[i]);
+        int texNo = vramNo + data.getTextureNo();
+
+        p->d[0] = DMATAG_CNT | 3;
+        p->w[2] = VIF_FLUSH;
+        p->w[3] = VIF_DIRECT | 3;
+        p = primInfo->AddPrim(1);
+        p->d[0] = SCE_GIF_SET_TAG(2, 1, 0, 0, 0, 1);
+        p->w[2] = SCE_GIF_REG_AD;
+        p->w[3] = 0;
+        p = primInfo->AddPrim(1);
+        p->d[0] = VRAM_TEX0(texNo);
+        p->d[1] = SCE_GS_TEX0_1;
+        p = primInfo->AddPrim(1);
+        u32 mxl = VRAM_MXL(texNo);
+        p->d[0] = SCE_GS_SET_TEX1(0, mxl, 1, 4, 1, 0, -110);
+        p->d[1] = SCE_GS_TEX1_1;
+        p = primInfo->AddPrim(1);
+
+        num = data.getVertexNum();
+        vertex = data.getVertexPtr();
+        normal = data.getNormalPtr();
+        color = data.getColorPtr();
+        weight = data.getWeightPtr();
+        st = data.getStPtr();
+
+        do {
+            u32 n;
+            if (num >= VERTEX_MAX_SCR)
+                n = VERTEX_MAX_SCR;
+            else
+                n = num;
+
+            p->d[0] = DMATAG_CNT | 2;
+            p->w[2] = VIF_SET_STCYCL(4, 4);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS, 2);
+            p = primInfo->AddPrim(1);
+            p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+            p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+            p->w[3] = 0;
+            p = primInfo->AddPrim(1);
+            p->d[0] = SCE_GIF_SET_TAG(n | SCE_GIF_EOP, 0, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRIFAN, 1, 1, fge, abe, 0, 0, 0, 0), 0, 3);
+            p->w[2] = SCE_GIF_REG_ST | SCE_GIF_REG_RGBAQ << 4 | SCE_GIF_REG_XYZF2 << 8;
+            p->w[3] = 0;
+            p = primInfo->AddPrim(1);
+
+            p->d[0] = DMA_REF(vertex, n);
+            p->w[2] = VIF_SET_STCYCL(1, 5);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 2, n);
+            p = primInfo->AddPrim(1);
+            p->d[0] = DMA_REF(normal, n);
+            p->w[2] = VIF_SET_STCYCL(1, 5);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 3, n);
+            p = primInfo->AddPrim(1);
+            p->d[0] = DMA_REF(color, n);
+            p->w[2] = VIF_SET_STCYCL(1, 5);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 4, n);
+            p = primInfo->AddPrim(1);
+            p->d[0] = DMA_REF(st, n);
+            p->w[2] = VIF_SET_STCYCL(1, 5);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 5, n);
+            p = primInfo->AddPrim(1);
+            p->d[0] = DMA_REF(weight, n);
+            p->w[2] = VIF_SET_STCYCL(1, 5);
+            p->w[3] = VIF_SET_UNPACK_V4_32(VIF_UNPACK_TOPS | 6, n);
+            p = primInfo->AddPrim(1);
+
+            num -= VERTEX_STEP_SCR;
+            vertex += VERTEX_STEP_SCR * sizeof(VEC);
+            normal += VERTEX_STEP_SCR * sizeof(VEC);
+            st += VERTEX_STEP_SCR * sizeof(VEC);
+            color += VERTEX_STEP_SCR * sizeof(VEC);
+            weight += VERTEX_STEP_SCR * sizeof(VEC);
+
+            p->d[0] = DMATAG_REF;
+            p->w[2] = VIF_MSCNT;
+            p->w[3] = VIF_SET_STCYCL(4, 4);
+            p = primInfo->AddPrim(1);
+        } while (num > 0);
+        if (i == 0)
+            break;
+    }
+
+    clearQword(p);
+    p->d[0] = DMATAG_END;
+    p->w[2] = 0;
+    p->w[3] = 0;
+    p = primInfo->AddPrim(1);
+    return p;
+}
 
 void cOriginParts::PrepareTransScrollBlock(cObj *obj, G_MATS_SCROLL *mats)
 {
