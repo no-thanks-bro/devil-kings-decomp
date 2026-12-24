@@ -317,6 +317,10 @@ def code_of(e, f, read, module):
             struct.pack_into('<I', body, off - f.lo, w)
         if info is not None:
             rel.append([off - f.lo, info])
+    if module and any(info & 255 == HI16 for _, info in rel):
+        import mkrel                                    # the assembler may have put a %hi in front of a %lo of another function
+        key = {o: module.reloc(f.at + o)[1:] for o, _ in rel}
+        rel = [[o, s << 8 | ty] for o, ty, s in mkrel.first_free_lo(sorted((o, i & 255, i >> 8) for o, i in rel), key)]
     return bytes(body), rel
 
 

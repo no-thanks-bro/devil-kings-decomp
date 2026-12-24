@@ -24,5 +24,7 @@
 - A list of models: `for (i = MDL_A; i < MDL_A_END; i++) pScrSetWork->mdl[i]->...`; when only `$v0`/`$v1` are exchanged in the loop, take `mdl = pScrSetWork->mdl[i];` first (`disp_ctrl` of `r00a`).
 - One value read once in the asm but in two registers (`lw a0; daddu a2, a0`): two variables that both read the same global (`SEMove` of `r00a`).
 - An inline getter in the class `rNNN` itself is always compiled: do not add one that the game does not have.
+- `r008` has every function: the same castle as `r00a` (models, sounds, `SEMove`). Two loops over models in one function: when their registers differ, give each loop its own `int i` (`cEv008_WIN::Event_End`).
+- `memset` and single `sh`/`sb` for each element of a `..ONLY` list, then a copy of the whole: its initialiser takes values from another local table (`hitMdl` in `r008`).
 - A last frame that is stored on every path (`seFrame = frame;`): an early `return` with its own copy of the stores changes the registers (`r_NotStopPause_Move` of `r001`).
 - An inline `if (p == NULL) return 0; if (flag) return 1; return 0;` has two `jr $ra` when it stands alone, and `li 1; movz` where it is used (`die_check` of `r001`).

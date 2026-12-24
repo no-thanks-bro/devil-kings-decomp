@@ -106,7 +106,9 @@ public:
 
     u8 field_0x000[0x50];
     int gameStart;       /* 0x050 */
-    u8 field_0x054[0x844];
+    u8 field_0x054[0x814];
+    int enemyRndSetOn;   /* 0x868: move_act calls enemyRndSet from time to time */
+    u8 field_0x86c[0x2C];
     UNIT_WORK *unitWork; /* 0x898 */
 };
 

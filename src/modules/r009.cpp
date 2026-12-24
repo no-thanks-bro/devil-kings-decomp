@@ -448,6 +448,7 @@ int r009::room_TimeEffect(u32 no, u32 &frame)
 {
     u32 time = gameFrame;
 
+    /* FAKE: in one expression (gameFrame + 230) the compiler makes a conditional move of it, the game has a branch */
     if (no & 0x200) {
         time = 230;
         time += gameFrame;

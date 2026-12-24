@@ -21,3 +21,5 @@
   game's (48,913 / 48,917), from 0xB97D on, inside the list of the module's own relocations. Not decoded which entry. Next idea: the order that the assembler itself wrote into the
   object of `r00a.cpp`, before `mkrel.py` puts it in order. By hand: `ninja build/modules/r00a.rel` in build/tree (a file of `not_rebuilt.txt` is not built by itself).
 - A %hi/%lo pair that means the middle of another function is a table in .data with an index that does not start at 0 (r002 `&tbl[i - 5]`).
+- Solved: a %hi that the assembler puts in front of a %lo of another function lost its addend in a file with `INCLUDE_ASM` / `INCLUDE_DATA` ("imported relocations", image right).
+  `tools/deadstrip.py` (`code_of`) now pairs them inside each function again.
