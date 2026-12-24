@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Compile a source file and compare its functions with the original's.
 
-    tools/dk.sh python3 tools/try.py src/em10.cpp -f setFindPL__5cEm10     # one line + the first misses
-    tools/dk.sh python3 tools/try.py src/em10.cpp --all --data             # every function, and the data
-    tools/dk.sh python3 tools/try.py src/em10.cpp -f X --variants scratch/v.cpp
+    tools/dk.sh python3 tools/try.py src/modules/cPl00.cpp -f isExistPoint__5cRootUc     # one line + the first misses
+    tools/dk.sh python3 tools/try.py src/modules/cPl00.cpp --all --data             # every function, and the data
+    tools/dk.sh python3 tools/try.py src/modules/cPl00.cpp -f X --variants scratch/v.cpp
 
 FUNC (-f, repeatable) is a mangled name, an unmangled name if only one function has it,
 image:address, or OURS@image:address for a function that has another name in the source.
@@ -15,7 +15,7 @@ image:address, or OURS@image:address for a function that has another name in the
   --all         every function of the object that has an original in the image
   --data        also strings, constants, jump tables, tables, virtual tables against the original
   --image X     compare with that image, compiled with the unit's flags for it (config/compiler.json
-                units.<src>.images): near-copies built from one source. em10,em11 = both.
+                units.<src>.images): near-copies built from one source. cPl00,cEPl00 = both.
   --variants F  versions separated by `//== NAME` lines; the text before the first one goes in
                 front of each. A version replaces the function in SRC (or its INCLUDE_ASM line; at the
                 end when SRC has neither); without SRC, head + version is the whole file. All are

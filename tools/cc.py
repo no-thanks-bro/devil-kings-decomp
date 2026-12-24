@@ -3,7 +3,7 @@
 tools/bakeoff.py all go through compile() below, so the harness sees exactly the build's object.
 
     tools/dk.sh python3 tools/cc.py src/x.cpp -o build/src/x.o --dep build/src/x.o.d
-    tools/dk.sh python3 tools/cc.py src/x.cpp --image em11 -o ...    # the unit's flags for em11
+    tools/dk.sh python3 tools/cc.py src/x.cpp --image cEPl00 -o ...    # the unit's flags for cEPl00
     tools/dk.sh python3 tools/cc.py src/x.cpp -E                     # the preprocessed text
     options: --profile ID, --flags "..." (replaces the profile's cflags), --add "..." (appended to
              all flags), --no-cache, --list (the profiles and whether they can run here)
@@ -24,7 +24,7 @@ config/compiler.json:
               the depfile comes from them. The last one writes the object.
      tested   false = written from memory, no such compiler has run here yet }}
   units     {"src/x.cpp": {"profile": id, "cflags": replaces, "add": appended,
-             "images": {"em10": "-DEM=10", "em11": "-DEM=11"}}}   (appended for that image)
+             "images": {"cPl00": "-DEM=10", "cEPl00": "-DEM=11"}}}   (appended for that image)
   -O level of a file in src/: "opt" {module: level} for the module it is compiled for (--image), or when the
   module is a directory or the name in its path,
   else the column opt of config/units.csv (units of main), else what cflags says. "cflags" of a unit replaces all.

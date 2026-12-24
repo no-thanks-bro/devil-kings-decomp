@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Who calls, reads or points to a function or a data address, over every image.
 
-  refs.py X                 users of X: a mangled or demangled name, an address of main (0x...), em10:0x...
+  refs.py X                 users of X: a mangled or demangled name, an address of main (0x...), cPl00:0x...
   refs.py X --from          the other direction: what the function X calls and reads
-  refs.py --strings [RE] [--image em10]   strings with their users (main by default)
-  refs.py --ctors [--image em10|all]      static constructors and destructors in the order of the lists
+  refs.py --strings [RE] [--image cPl00]   strings with their users (main by default)
+  refs.py --ctors [--image cPl00|all]      static constructors and destructors in the order of the lists
 
 Users in modules are given for the first copy of a function only; '(+N copies)' counts the modules that
 hold the same code. Users of main addresses inside a named object are found by address: 0x3ca1e8 is

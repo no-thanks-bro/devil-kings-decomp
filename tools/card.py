@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Everything about one function in one call, to start writing it.
 
-    tools/dk.sh python3 tools/card.py FUNC      mangled or demangled name, address of main, r001:0x100, em10:NAME
+    tools/dk.sh python3 tools/card.py FUNC      mangled or demangled name, address of main, r001:0x100, cPl00:NAME
 
   --skip asm,draft,...   leave parts out        --only asm,...   only these (the head line always comes)
   --lines N              length of the whole card (default 390)
@@ -10,7 +10,7 @@
 
 Parts, in this order:
   head      size, unit and neighbours in it, state in the source, arguments and return value (tools/abi.py),
-            copies, siblings, the same function in a module built without optimisation (-O0)
+            copies, siblings
   parked    head comment of a saved version, and what the leads file says about the function or its unit
   near      the three nearest finished functions with their source, also those that match in another working copy
   class     the declaration of its class, its size, bases and most used members as the code shows them (tools/classes.py)
@@ -41,12 +41,12 @@ import inventory  # noqa: E402
 import nearest  # noqa: E402
 import refs  # noqa: E402
 import similar  # noqa: E402
+import store  # noqa: E402
 
 PARTS = 'parked near class calls data callers draft asm'.split()
 WIDTH = {32: 's8', 33: 's16', 34: 's32', 35: 's32', 36: 'u8', 37: 'u16', 38: 's32', 39: 'u32', 49: 'f32', 55: 's64', 26: 's64', 27: 's64',
          30: '128 bit', 54: 'vector', 40: 's8', 41: 's16', 42: 's32', 43: 's32', 46: 's32', 57: 'f32', 63: 's64', 44: 's64', 45: 's64',
          31: '128 bit', 62: 'vector', 9: 'address', 8: 'address'}
-O0 = ['em40', 'em41', 'em42', 'em43', 'em44', 'em45', 'em4e']
 CMD = 'tools/dk.sh python3 tools/'
 
 
@@ -97,38 +97,6 @@ def short(s, n):
     return s if len(s) <= n else s[:n - 3] + '...'
 
 
-def counterpart(img, f):
-    """The same function in a module that was built without optimisation: by name, else by its place between two
-    functions that both modules name; the second only when the names it uses agree too."""
-    if img.name == 'main' or img.name in O0 or inventory.kinds(img)[f.addr] == 'lib':
-        return None
-    uses = lambda i, g: collections.Counter(r[1] for a, r in ((a, i.reloc_at.get(a)) for a in range(g.addr, g.addr + g.size, 4))  # noqa: E731
-                                            if r and isinstance(r[1], str))
-    order = sorted((n for n in O0 if n in im.names()), key=lambda n: (n[-1] != img.name[-1], n))
-    for n in order:
-        o = im.load(n)
-        if f.named and not f.name.startswith('_GLOBAL_'):
-            g = o._fn.get(f.name)
-            if g and g.named:
-                return g, 'same name'
-            continue
-        i = next(i for i, x in enumerate(img.funcs) if x.addr == f.addr)
-        lo = next((k for k in range(i - 1, -1, -1) if img.funcs[k].named and img.funcs[k].name in o._fn), None)
-        hi = next((k for k in range(i + 1, len(img.funcs)) if img.funcs[k].named and img.funcs[k].name in o._fn), None)
-        if lo is None and hi is None:
-            continue
-        p = [o._fa.index(o._fn[img.funcs[k].name].addr) if k is not None else None for k in (lo, hi)]
-        if p[0] is None:
-            lo, p[0] = -1, -1
-        if hi is None or p[1] - p[0] != hi - lo:
-            continue
-        g = o.funcs[p[0] + i - lo]
-        a, b = uses(img, f), uses(o, g)
-        if a and sum((a & b).values()) >= 0.8 * sum(a.values()):
-            return g, 'same place in the file, uses the same names'
-    return None
-
-
 def head(img, f, row, ref, names, fin, d):
     m = dm.parse(f.name)
     unit = (row or {}).get('unit', '')
@@ -160,13 +128,7 @@ def head(img, f, row, ref, names, fin, d):
     text = '%d integer/pointer, %d float%s' % (t.ints, t.floats, ', then variable ones' if t.fixed is not None else '')
     if g and '...' not in (m.args or []) and (t.ints > g.ints or t.floats > g.floats):
         text += ' (MORE than its name says: a class returned by value takes a0, or a variable is used without a value)'
-    o = counterpart(img, f)
-    if not o and ref != f.ref and ref[:4] != 'main':
-        q = im.find(ref)
-        o = counterpart(im.load(q.image), q)
     r, n, k = abi.settled(img, f)
-    if r == 'maybe' and o:
-        r = abi.settled(im.load(o[0].image), o[0])[0]
     own = abi.returns(img, f)
     why = {'int': 'v0 is set for the caller', 'float': 'f0 is set for the caller', 'void': 'neither v0 nor f0 is set for a caller',
            'maybe': 'its own code leaves it open (v0 holds the result of the last call or of a branch slot)'}[own]
@@ -181,9 +143,6 @@ def head(img, f, row, ref, names, fin, d):
         c += ['%s:0x%x' % (n, a) for a in same] if n == f.image else [n] * bool(same)
     if c:
         out.append('   copies in: ' + short(' '.join(c), 200))
-    if o:
-        out.append('   NOT OPTIMISED (-O0) in %s (%s), %d instructions: every variable and inline function shows; %sfuncasm.py %s --draft' % (
-            o[0].ref, o[1], o[0].size // 4, CMD, o[0].ref))
     return out, unit, r
 
 
@@ -475,16 +434,16 @@ def selftest():
     top = os.path.join(im.ROOT, 'build', 'card_test')
     shutil.rmtree(top, ignore_errors=True)
     files = {
-        'include/em_wep.h': 'class cModel;\n// A weapon in the hand of an enemy.\nclass cEmWep : public cEm {\npublic:\n    void setYarareCube(float x, float y, float z, tagVec *pos);\n'
-                            '    int id() const { return m_id; }\n    int m_id;\n};\nvoid YarareInitCube(cEm *em, float x, float y, float z, float w, float h, float d, s16 parts, u16 flag);\n'
-                            'extern cCamCtrl CamCtrl;\n',
-        'src/em_wep.cpp': '#include "em_wep.h"\n\nstatic const char *text = "} { ;";\n\n/* Sets the hit box. */\nvoid cEmWep::setYarareCube(float x, float y, float z, tagVec *pos)\n{\n'
-                          '    if (pos != NULL) { // a brace }\n        YarareInitCube(this, pos->x, pos->y, pos->z, x, y, z, 0, 1);\n    }\n}\n\n'
-                          'INCLUDE_ASM("asm/em_wep", move__6cEmWep);\n',
-        'process/parked/em_wep/move__6cEmWep.cpp': '/* best 71, class regs.\n   next: the loop counter as short */\nvoid cEmWep::move() {}\n',
-        'process/leads/em_wep.md': '# Leads\n- the flags are a bit field\n', 'process/leads/other.md': '- nothing\n',
-        'build/manifest.json': json.dumps({'units': [{'src': 'src/em_wep.cpp', 'images': ['main']}]}),
-        'build/progress_cache.json': json.dumps({'k main v 0': [[['main:0x116c28', True, '']], []]})}
+        'include/filter.h': 'class cModel;\n// The filters over the finished picture.\nclass cFILTER : public cBase {\npublic:\n    void ReqBlurEffSpread(int time, int alpha, int size);\n'
+                            '    int isOn() const { return blurOn; }\n    int blurOn;\n    void SetBlurParamCommon(int time, int alpha, int size);\n};\n'
+                            'extern cFILTER Filter;\n',
+        'src/filter.cpp': '#include "filter.h"\n\nstatic const char *text = "} { ;";\n\n/* Blurs away from the middle. */\nvoid cFILTER::ReqBlurEffSpread(int time, int alpha, int size)\n{\n'
+                          '    if (time != 0) { // a brace }\n        SetBlurParamCommon(time, alpha, size);\n    }\n}\n\n'
+                          'INCLUDE_ASM("asm/filter", SetBlurDirType__7cFILTERi);\n',
+        'process/parked/filter/SetBlurDirType__7cFILTERi.cpp': '/* best 71, class regs.\n   next: the loop counter as short */\nvoid cFILTER::SetBlurDirType(int type) {}\n',
+        'process/leads/filter.md': '# Leads\n- SetBlurDirType__7cFILTERi: the flags are a bit field\n- cFILTER::ReqBlurEffSpread: seen from the menu\n', 'process/leads/other.md': '- nothing\n',
+        'build/manifest.json': json.dumps({'units': [{'src': 'src/filter.cpp', 'images': ['main']}]}),
+        'build/progress_cache.json': json.dumps({'k main v 0': [[['main:0x1a33e8', True, '']], []]})}
     for p, t in files.items():
         os.makedirs(os.path.dirname(os.path.join(top, p)), exist_ok=True)
         with open(os.path.join(top, p), 'w', encoding='utf-8') as h:
@@ -498,15 +457,16 @@ def selftest():
             if w not in text:
                 bad += 1
                 print('MISSING in %s: %r' % (name, w))
-    a = '\n'.join(card('cEmWep::setYarareCube', parts, 390))
-    expect('finished function', a, 'C in src/em_wep.cpp:5-11, finished', 'class cEmWep : public cEm {', 'int m_id;',
-           'void YarareInitCube(cEm *em, float x', 'include/em_wep.h:9', 'lead: - em_wep: the flags')
-    b = '\n'.join(card('move__6cEmWep', parts, 390))
-    expect('unfinished member', b, 'still assembly, src/em_wep.cpp:13', 'saved version: process/parked/em_wep/move__6cEmWep.cpp', 'next: the loop counter',
-           '-- main:0x116c28', 'same class', '/* Sets the hit box. */', 'YarareInitCube(this, pos->x')
-    fake = im.load('main').func(0x1dec98)
-    c = '\n'.join(card(fake.ref, parts, 390))
-    expect('sibling', c, 'nearest finished functions', 'of the opcodes)  src/em_wep.cpp:5')
+    os.environ['RESULT_STORE'] = 'off'                      # nothing of the other working copies
+    store.home.cache_clear()
+    a = '\n'.join(card('cFILTER::ReqBlurEffSpread', parts, 390))
+    expect('finished function', a, 'C in src/filter.cpp:5-11, finished', 'class cFILTER : public cBase {', 'int blurOn;',
+           'void SetBlurParamCommon(int time, int alpha', 'include/filter.h:8', 'seen from the menu')
+    b = '\n'.join(card('SetBlurDirType__7cFILTERi', parts, 390))
+    expect('unfinished member', b, 'still assembly, src/filter.cpp:13', 'saved version: process/parked/filter/SetBlurDirType__7cFILTERi.cpp', 'next: the loop counter',
+           '-- main:0x1a33e8', 'same class', '/* Blurs away from the middle. */', 'SetBlurParamCommon(time, alpha')
+    c = '\n'.join(card('cFILTER::ReqBlurEffLeft', parts, 390))
+    expect('sibling', c, 'nearest finished functions', '(1.00 of the opcodes)  src/filter.cpp:5')
     shutil.rmtree(top, ignore_errors=True)
     print('CARD SELFTEST ' + ('FAILED' if bad else 'OK'))
     return 1 if bad else 0

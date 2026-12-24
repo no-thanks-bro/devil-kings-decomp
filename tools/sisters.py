@@ -128,6 +128,18 @@ def data_members(cls):
     return list(dict.fromkeys(out))
 
 
+def classes_with(used, first):
+    """The class first, then every other one that has a data member with one of these names."""
+    out = [first]
+    for p in FILES:
+        for x in cppscan.items(p):
+            if x.kind == 'class' and used & set(nearest.WORD.findall(x.text)):
+                c = '::'.join(y for y in (x.scope, x.name) if y)
+                if c not in out and used & set(data_members(c)):
+                    out.append(c)
+    return out[:20]
+
+
 def enums():
     """[[names of one enum]]"""
     out = []
@@ -254,7 +266,8 @@ def candidates(text, oa, a, ob, b, name, head, how):
     # members: the offset in the near-copy, and who is there
     used = {m.group() for m in TOKEN.finditer(text)}
     for ka, kb in dict.fromkeys([(ca, cb)] + [(u, v) for u, v in zip(*([w for w in nearest.WORD.findall(' '.join(map(str, n.args or [])))
-                                                                       if w not in nearest.KEYWORDS] for n in (pa, pb)))]) if pa and pb else ():
+                                                                       if w not in nearest.KEYWORDS] for n in (pa, pb)))]
+                              + [(c, c) for c in classes_with(used, ca) if c != ca]) if pa and pb else ():
         if not ka or not kb:
             continue
         at, to = offsets(ka, head, how), offsets(kb, head, how)
@@ -315,7 +328,32 @@ def candidates(text, oa, a, ob, b, name, head, how):
         new = TOKEN.sub(one, text)
         if new not in out:
             out.append(new)
-    return out
+    # a word or number of which only one place is another one: each place alone, the rest as in the first text
+    several = [(k, o, [x for x in dict.fromkeys(new) if x != o]) for k, r in (('w', words), ('n', nums)) for o, new in r.to.items()
+               if len(set(new)) > 1]
+    plain = {k: r.table(False) for k, r in (('w', words), ('n', nums))}
+    for k, old, others in several[:6]:
+        spots = [m for m in TOKEN.finditer(text) if (m.group() == old if k == 'w' else number(m.group()) == old)]
+        for spot in spots[:8] if len(spots) > 1 else ():
+            for other in others[:2]:
+                def single(m, k=k, old=old, spot=spot, other=other):
+                    t = m.group()
+                    if m.start() == spot.start():
+                        return other if k == 'w' else as_float(other[1]) if other[0] == 'float' else \
+                            '0x%X' % other[1] if t[:2].lower() == '0x' else str(objcmp.s16(other[1]) if other[1] >> 31 else other[1])
+                    if t[:2] in ('/*', '//') or t[0] == '"':
+                        return '"%s"' % s1[t[1:-1]][0] if t[0] == '"' and t[1:-1] in s1 else t
+                    key = t if t[0].isalpha() or t[0] == '_' else number(t)
+                    table = plain['w'] if isinstance(key, str) else plain['n']
+                    if key == old or key not in table:
+                        return t
+                    v = table[key][0]
+                    return v if isinstance(v, str) else as_float(v[1]) if v[0] == 'float' else '0x%X' % v[1] if t[:2].lower() == '0x' or v[1] >> 31 else str(v[1])
+                s1 = strs.table(False)
+                new = TOKEN.sub(single, text)
+                if new not in out:
+                    out.append(new)
+    return out[:40]
 
 
 # ------------------------------------------------------------------ the file around it
@@ -355,7 +393,10 @@ def include(text, paths):
 
 
 def place(whole, a_name, b_name, new):
-    """The source file with new in the place of a's definition and without an INCLUDE_ASM line for b."""
+    """The source file with new in the place of a's definition, and without b's own or its INCLUDE_ASM line."""
+    s = T.spans(whole, b_name)
+    if len(s) == 1:
+        whole = whole[:s[0][0]] + whole[s[0][1]:]
     s = T.spans(whole, a_name)
     whole = whole[:s[0][0]] + new + whole[s[0][1]:] if len(s) == 1 else whole + '\n' + new
     return re.sub(r'^[ \t]*INCLUDE_ASM\(%s\)[ \t]*;?[ \t]*\n' % re.escape(b_name), '', whole, flags=re.M)
@@ -369,7 +410,8 @@ def attempt(job):
         with open(p, 'w', encoding='utf-8', newline='\n') as f:
             f.write(whole)
         try:
-            _, res, _, errs = T.evaluate(p, ['%s@%s' % (b.name, b.ref)] if b.named else [b.ref], b.image, flags=how[0], add=how[1])
+            ours = b.name if b.named else b.name + how[2]                       # a static one has no name in the game
+            _, res, _, errs = T.evaluate(p, ['%s@%s' % (ours, b.ref)], b.image, flags=how[0], add=how[1])
         except cc.CompileError as e:
             return -1, False, None, text, str(e).replace(cc.rel(d) + '/', '')
     if not res:
@@ -424,7 +466,8 @@ def main(argv):
     src, name, text = source_of(f, ref, a.src)
     FILES[:] = cppscan.headers() + [src] * bool(src)
     whole = open(os.path.join(ROOT, src), encoding='utf-8').read() if src else text
-    how = ' '.join(cc.settings(src or 'src/x.cpp', None, None, f.image)[2]['cflags']), '-I' + (os.path.dirname(src) if src else '.')
+    how = ' '.join(cc.settings(src or 'src/x.cpp', None, None, f.image)[2]['cflags']), '-I' + (os.path.dirname(src) if src else '.'), \
+        name[name.index('__', 1):] if '__' in name[1:] else ''
     org = {}
     of = lambda n: org.setdefault(n, None) or org.__setitem__(n, objcmp.Original(n)) or org[n]          # noqa: E731
     base = os.path.basename(src or 'sister.cpp')

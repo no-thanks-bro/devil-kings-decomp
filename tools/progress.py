@@ -16,9 +16,9 @@ and no dup_of, each once (the first image that has the function). It is done whe
 compiles it from C for that image and tools/try.py's comparison says MATCH.
 
 What is C comes from build/manifest.json, written by configure.py:
-    {"units": [{"src": "src/em10.cpp",            only units that are linked into the build
-                "images": ["em10", "em11"],       every image this source is built for
-                "functions": {"init_10": "em10:0x1f2b8"}}]}   optional: functions that no table
+    {"units": [{"src": "src/modules/cPl00.cpp",            only units that are linked into the build
+                "images": ["cPl00", "cEPl00"],       every image this source is built for
+                "functions": {"init_10": "cPl00:0x1f2b8"}}]}   optional: functions that no table
                                                   names under the name used in the source
 Every function of such a unit's object counts, except those still included as assembly (tools/try.py
 leaves them out), and except copies of inline functions whose place in

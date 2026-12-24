@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """The game's code images: the main program and the 80 SNDLL modules, one interface for both.
 
-  image.py em10 --info      sections, counts, how the function boundaries were found, checks
-  image.py em10 --funcs     address, size, evidence, name of every function
-  image.py em10 --syms      the symbol table        image.py em10 --imports   imported names
+  image.py cPl00 --info      sections, counts, how the function boundaries were found, checks
+  image.py cPl00 --funcs     address, size, evidence, name of every function
+  image.py cPl00 --syms      the symbol table        image.py cPl00 --imports   imported names
   image.py --check          the boundary checks over every image, one line for each doubtful one
 
 Library:
-  load(name) -> Image       'main' or a module's base name ('em10'); names() -> every image name
+  load(name) -> Image       'main' or a module's base name ('cPl00'); names() -> every image name
   Image: .name .sections {name: (start, end)} .read(addr, n) .word(addr) .funcs .func(name_or_addr)
          .sym_at(addr) .symbols .relocs(func) .masked(func) .vtable(addr) .cstring(addr) .in_func(addr)
          .reloc_at {addr: (type, target, addend)} .bounds (doubtful boundaries)
          .residue (main only: addresses of 8-byte leftovers {last instruction, 0} of functions that the linker
          removed; it cuts a dead function in units of 8 bytes, so one with an odd number of instructions
          leaves its last one, mostly the delay slot of its jr ra)
-  Func:  image addr size name demangled, plus .how (evidence for its start) and .ref ('em10:0x100')
+  Func:  image addr size name demangled, plus .how (evidence for its start) and .ref ('cPl00:0x100')
          how = sym (symbol table), jal (called or jumped to), ptr (address taken), scan (code after a finished function)
 
 Addresses: main uses run-time addresses, a module the offset in its file image.
@@ -779,7 +779,7 @@ def load(name):
 
 
 def find(ref):
-    """'em10:0x100', 'em10:name', a name or an address of main -> Func (main first, then the modules)."""
+    """'cPl00:0x100', 'cPl00:name', a name or an address of main -> Func (main first, then the modules)."""
     if ':' in ref and '::' not in ref.split(':', 1)[0] + ':' and ref.split(':', 1)[0] in names():
         img, x = ref.split(':', 1)
         f = load(img).func(x)

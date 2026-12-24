@@ -2,7 +2,7 @@
 """The real names nearest to one that does not exist.
 
   nearest.py NAME...              functions, variables, classes, members and constants, of the game and of the source
-  nearest.py --in em10 NAME       functions of one image only
+  nearest.py --in cPl00 NAME       functions of one image only
 
 Library, used by the tools that look something up:
   hint(x, image=None)   " - did you mean: ..." for a function that image.find() does not know ('' when nothing is near)
@@ -206,7 +206,7 @@ def word(x, scope='', n=3):
 
 
 def explain(text, src=None, most=6):
-    """One line for each unknown name; the name itself stands there when it exists and only its header is not included.
+    """One line for each unknown name; a name that exists and is only not declared or included is said to.
     src: the file that was compiled."""
     bad = set(re.findall(r"`(\w+)' undeclared", text))
     EXTRA[:] = [src] if src and os.path.isfile(os.path.join(cppscan.ROOT, src)) else []
@@ -231,7 +231,9 @@ def explain(text, src=None, most=6):
         got = [g for g in word(x, scope) if g[0] not in bad]
         if scope:                                            # a function of the game that the class does not declare yet
             got += [g for g in function(scope + '::' + x) if split(g[0])[0] and split(g[0])[1] not in [w for w, _ in got]]
-        if got:
+        if got and got[0][0] == x:
+            out.append('%s is not declared: %s' % (x, got[0][1]))
+        elif got:
             out.append('%s%s: did you mean %s' % (scope + '::' if scope else '', x, ', '.join('%s (%s)' % g for g in got[:3])))
     return out[:most]
 

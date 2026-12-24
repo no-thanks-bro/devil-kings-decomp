@@ -145,8 +145,8 @@ class Original:
     """One image with the names known for its addresses: its own symbols, its functions, and the
     names the project gave (config/functions.csv and, if there, config/symbols.csv: image,addr,name).
     several: the static functions of different files that have the same name, name -> addresses.
-    auto=False: names like func_0001F2B8 are not read as addresses (a source written for em10
-    compared with its near-copy em11)."""
+    auto=False: names like func_0001F2B8 are not read as addresses (a source written for cPl00
+    compared with its near-copy cEPl00)."""
 
     def __init__(self, name, auto=True):
         import image

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Checks tools/cc.py, try.py, wall.py, variants.py, bakeoff.py, progress.py, check_rules.py, deadstrip.py and tree.py without a game
-compiler: about ten real functions are turned back into assembly source, go through the
-`selftest` profile and must match; then each is broken on purpose and the class must be right.
+"""Checks the tools that decide what counts, and those around them: cc.py, try.py, wall.py, variants.py, sisters.py, nearest.py, bakeoff.py,
+progress.py, check_rules.py, deadstrip.py, tree.py, store.py, split.py. About ten real functions are turned back into assembly
+source, go through the `selftest` profile and must match; then each is broken on purpose and the class must be right.
 
-    tools/dk.sh python3 tools/selftest.py [-v]          ends with SELFTEST OK (under 30 s)
+    tools/dk.sh python3 tools/selftest.py [-v]          ends with SELFTEST OK (about 30 s)
 
 Everything it writes is under build/selftest/ (never tracked: it holds game code).
 """
+import csv
 import hashlib
 import importlib
 import json
@@ -26,6 +27,7 @@ os.environ["RESULT_STORE"] = os.path.join(WORK, "store")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 VERBOSE = "-v" in sys.argv
 COUNT = [0, 0]
+MODULE, SISTER = "cPl00", "cEPl00"        # two modules with functions in common
 REAL = {}         # config/compiler.json as it is
 
 
@@ -101,7 +103,7 @@ def main():
     with open(os.path.join(ROOT, "config", "compiler.json")) as f:
         cfg = json.load(f)
     REAL.update(json.loads(json.dumps(cfg)))
-    cfg["units"] = {"build/selftest/pair.s": {"images": {"em10": "-DEM=10", "em11": "-DEM=11"}}}
+    cfg["units"] = {"build/selftest/pair.s": {"images": {MODULE: "-DEM=10", SISTER: "-DEM=11"}}}
     # a stand-in compiler with three steps, so that C++ sources, units and a compiler directory are tested
     os.makedirs(os.path.join(WORK, "fakecc"))
     with open(os.path.join(WORK, "fakecc", "cc1plus"), "w") as f:
@@ -283,7 +285,13 @@ def keys():
     for n in ("config", "tools", "src", "include"):
         shutil.copytree(os.path.join(ROOT, n), os.path.join(root, n), ignore=shutil.ignore_patterns("compilers", "__pycache__"))
     os.symlink(os.path.join(ROOT, "disc"), os.path.join(root, "disc"))
-    jobs = [("src/light08.cpp", "main"), ("src/modules/em10.cpp", "em10"), ("src/modules/em10.cpp", "em40")]
+    with open(os.path.join(ROOT, "config", "module_sections.csv"), newline="") as f:
+        rows = [x["image"] + " " + x["unit"] for x in csv.DictReader(f)]
+    a, unit = rows[0].split()
+    b, other = next((x.split() for x in rows if x.split()[1] == unit and x.split()[0] != a), rows[-1].split())     # one file in two modules
+    jobs = [("src/x.cpp", "main"), ("src/modules/%s.cpp" % unit, a), ("src/modules/%s.cpp" % other, b)]
+    for n, _ in jobs:
+        put(root, n, "int x;\n")
 
     def key():
         code = "import sys, json; sys.path.insert(0, 'tools'); import progress as P; print(json.dumps([P.inputs(*x) for x in json.loads(sys.argv[1])]))"
@@ -294,9 +302,9 @@ def keys():
     check("keys: one for each source and image", len(set(first)) == 3 and key() == first, first)
     for what, f, old, new, want in (
             ("a new name in main", "config/symbols.csv", None, "main,0x100000,new_name", [0]),
-            ("a new name in a module", "config/symbols.csv", None, "em10,0x100,new_name", [1]),
-            ("a place in a module", "config/module_sections.csv", "\nem40,em10,", "\nem40,em10,0x4", [2]),
-            ("the modules of a source", "config/module_units.csv", "\nem10,", "\nem10,x", [1, 2]),
+            ("a new name in a module", "config/symbols.csv", None, a + ",0x100,new_name", [1]),
+            ("a place in a module", "config/module_sections.csv", "\n%s,%s," % (b, other), "\n%s,%s,0x4" % (b, other), [2]),
+            ("the modules of a source", "config/module_units.csv", "\n%s," % unit, "\n%s,x" % unit, [1, 2] if unit == other else [1]),
             ("the comparing script", "tools/objcmp.py", "", "\n", [0, 1, 2]),
             ("a script it needs", "tools/wall.py", "", "\n", [0, 1, 2]),
             ("a script it does not need", "tools/card.py", "", "\n", []),
@@ -473,8 +481,9 @@ def build():
     check("build: nothing to do", "no work to do" in sh("ninja", "-n")[1])
     with open(os.path.join(root, "build/manifest.json")) as f:
         jobs = sum(len(u["images"]) for u in json.load(f)["units"])
+    rels = sorted(os.listdir(os.path.join(root, "build/out/modules")))
     for n, least in (("tools/cc.py", jobs), ("tools/ps2as.py", jobs), ("config/compiler.json", jobs), ("tools/deadstrip.py", jobs),
-                     ("tools/mkrel.py", 135), ("include/include_asm.h", 1), ("tools/image.py", 1), ("config/functions.csv", jobs),
+                     ("tools/mkrel.py", len(rels)), ("include/include_asm.h", 1), ("tools/image.py", 1), ("config/functions.csv", jobs),
                      (tree.listing(root, "tools/compilers")[0], jobs), (late_loads.COPY, jobs)):
         p = os.path.join(root, n)
         st = os.stat(p)
@@ -483,9 +492,7 @@ def build():
         os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
         check("build: a change of %s is seen" % n, got >= least, "%d steps, expected %d" % (got, least))
     check("build: as before", "no work to do" in sh("ninja", "-n")[1])
-    e, o = sh("python3", "tools/cc.py", "src/modules/em10.cpp", "--image", "em10", "--same", "em11 em40", "-o", "build/selftest/refused.o")
-    check("build: one object for two modules with other settings is refused", e == 1 and not os.path.exists(os.path.join(root, "build/selftest/refused.o")), o)
-    for n in ("build/out/modules/em10.rel", "build/out/SLUS_212.97"):
+    for n in ("build/out/modules/" + rels[0], "build/out/SLUS_212.97"):
         p = os.path.join(root, n)
         with open(p, "r+b") as f:
             f.seek(0x1000)
@@ -505,7 +512,7 @@ def build():
 class Functions:
     def __init__(self, image, objcmp, wall):
         self.image, self.objcmp, self.wall = image, objcmp, wall
-        self.org = {n: objcmp.Original(n) for n in ("main", "em10")}
+        self.org = {n: objcmp.Original(n) for n in ("main", MODULE)}
 
     def sym(self, org):
         def one(r, at):
@@ -521,7 +528,7 @@ class Functions:
     def choose(self, org, n):
         """n functions with calls, globals and branches, 0x60 to 0x180 bytes, spread over the image."""
         img, out = org.img, []
-        for f in img.funcs[::7]:
+        for f in img.funcs[::7 if img.name == "main" else 1]:
             if not 0x60 <= f.size <= 0x180:
                 continue
             ws = org.words(f)
@@ -554,6 +561,7 @@ class Functions:
         self.rules()
         self.deadstrip()
         self.module_stubs()
+        self.names_and_sisters()
 
     # ---- one deliberate mistake each
     def judge(self, what, name, lines, want, text=""):
@@ -573,7 +581,7 @@ class Functions:
             t = list(s)
             t[calls[0]] = "    jal " + other
             self.judge("another callee", name, t, "referent", other)
-            los = body(r"    \w+ .*%lo\([A-Za-z_]\w*\)")
+            los = body(r"    \w+ .*%lo\((?!D_)[A-Za-z_]\w*\)")
             if los:
                 g = re.search(r"%lo\((\w+)\)", s[los[0]])[1]
                 self.judge("another global", name, [re.sub(r"\(%s([)+])" % g, r"(errno\1", l) for l in s], "referent", g)
@@ -686,8 +694,8 @@ class Functions:
 
     # ---- one source for two modules
     def near_copies(self):
-        T, a = self.T, self.org["em10"]
-        b = self.objcmp.Original("em11")
+        T, a = self.T, self.org[MODULE]
+        b = self.objcmp.Original(SISTER)
         both = [(f, b.func(f.name)) for f in a.img.funcs if f.named and 0x40 < f.size < 0x200 and f.name in b.addr]
         f, g = next((f, g) for f, g in both if g and a.img.masked(f) == b.img.masked(g) and a.img.relocs(f))
         s = disassemble(a.img, f, self.sym(a))
@@ -695,9 +703,12 @@ class Functions:
         alt = re.sub(r"\$\d+,", "$1,", s[k], count=1)
         p = write("pair.s", HEAD + s[:k] + ["#if EM == 11 && defined(BAD)", alt, "#else", s[k], "#endif",
                                             "#ifndef EM", "#error no flags", "#endif"] + s[k + 1:])
-        for im, add, good in (("em10", "", 1), ("em11", "", 1), ("em10", "-DBAD", 1), ("em11", "-DBAD", 0)):
+        for im, add, good in ((MODULE, "", 1), (SISTER, "", 1), (MODULE, "-DBAD", 1), (SISTER, "-DBAD", 0)):
             _, res, _, errs = T.evaluate(p, [f.name], im, add=add)
-            check("one source for em10 and em11: %s %s" % (im, add), res and res[0].match == bool(good), T.head(res[0]) if res else errs)
+            check("one source for two modules: %s %s" % (im, add), res and res[0].match == bool(good), T.head(res[0]) if res else errs)
+        o = os.path.join(WORK, "refused.o")
+        e, out = self.cli("build/selftest/pair.s", "--image", MODULE, "--same", SISTER, "-o", o, tool="cc.py")
+        check("one object for two modules with other settings is refused", e == 1 and not os.path.exists(o) and "Error" not in out, out)
 
     # ---- the command line, the attempt log, STALLED
     def cli(self, *args, tool="try.py"):
@@ -706,8 +717,8 @@ class Functions:
         return p.returncode, p.stdout + p.stderr
 
     def log_and_cli(self):
-        name, (org, f, s) = next((n, x) for n, x in self.src.items() if x[0].name == "em10")
-        p, ref = os.path.join(WORK, "log.s"), "em10:0x%x" % f.addr
+        name, (org, f, s) = next((n, x) for n, x in self.src.items() if x[0].name == MODULE)
+        p, ref = os.path.join(WORK, "log.s"), f.ref
         k = max(i for i, l in enumerate(s) if l.startswith("    jal "))
         def go(n, *args):
             write("log.s", HEAD + s[:k] + ["    andi $4,$4,%d" % (i + n) for i in range(1 + (n > 1))] + s[k:])
@@ -728,7 +739,7 @@ class Functions:
         check("try.py --json", c == 0 and json.loads(o)[0]["match"], o)
         c, o = self.cli(p, "-f", ref, "--diff", "--no-log")
         check("try.py --diff", c == 0 and len(o.split("\n")) > f.size // 4, o)
-        c, o = self.cli(os.path.join(WORK, "same_em10.s"), "--all", "--image", "em10", "--data", "--no-log")
+        c, o = self.cli(os.path.join(WORK, "same_%s.s" % MODULE), "--all", "--image", MODULE, "--data", "--no-log")
         check("try.py --all --data", c == 0 and "5 of 5 functions match" in o, o)
         x = next(g for g in org.img.funcs if g.named and "(" in g.demangled)
         T = self.T
@@ -812,9 +823,9 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
 
         # a unit with one function in C++ and one still in assembly, through the three-step profile
         main = [(n, x[1], x[2]) for n, x in self.src.items() if x[0].name == "main"]
-        name, f, s = next(x for x in main if "__13CameraControl" in x[0])
+        name, f, s = next(x for x in main if re.fullmatch(r"\w+::[a-z]\w*\([\w ,*]*\)", x[1].demangled))
         other = next(x[0] for x in main if x[0] != name)
-        d = f.demangled.replace("Vec *", "tagVec *")
+        d = f.demangled
         cpp = lambda ops: "%s %s\n{\n    __fn(\"%s\");\n%s\n}\n" % ("void", d, name, "\n".join('    __op("%s");' % o.strip() for o in ops))
         ops = [l for l in s if l.startswith((" ", ".L"))]
         top = ("#define INCLUDE_ASM(d, f) { __fn(#f); __op(\".word 0x00DEC0DE\"); __op(\".word 0\"); }\n"
@@ -833,119 +844,66 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         done, bad, lost = P.collect({"units": [{"src": "build/selftest/unit.cpp", "images": ["main"]}]}, False, os.path.join(WORK, "p2.json"))
         check("C++ unit: progress counts it", list(done) == ["main:0x%x" % f.addr] and not bad and not lost, (done, bad, lost))
 
-    # ---- the linker's removal of unused functions
+    # ---- INCLUDE_ASM in a file of main, and functions that the game does not have
+    @staticmethod
+    def assemble(name, lines):
+        p, o = write(name + ".s", lines), os.path.join(WORK, name + ".o")
+        subprocess.run(["mips-linux-gnu-as", "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-no-pad-sections", "-I", "include", "-o", o, p],
+                       cwd=ROOT, check=True)
+        with open(o, "rb") as f:
+            return f.read()
+
+    @staticmethod
+    def stub(n):
+        return ".align 3\n.globl %s\n.type %s, @function\n%s:\n    .word 0x00DEC0DE\n    .word 0\n.size %s, 8" % (n, n, n, n)
+
     def deadstrip(self):
-        """A unit without its leftovers, but with functions that main does not have, must become the unit as it is."""
+        """Four functions of main in a row: as INCLUDE_ASM they become the game's code; one that is written must be the game's."""
         import deadstrip as D
         import split
         split.split()
-        with open(os.path.join(ROOT, "asm", "light08.s"), encoding="utf-8") as f:
-            whole = f.read()
         with open(D.UNITS, encoding="utf-8") as f:
-            unit = json.load(f)["light08"]
-        table = "\n.section .rodata\n    .word .L002278AC, _$_8cLight08\n"
-        block = r"\n(?:\.align 3\n)?(?:nonmatching leftover_\w+, 0x8\n\n)?glabel (leftover_\w+)\n.*?endlabel \1\n"
-        bare = re.sub(block, "\n", whole, flags=re.S)
-        n = [0]
+            whole = max(json.load(f).values(), key=lambda u: len(u["functions"]))
+        org = self.org["main"]
+        img, fs = org.img, whole["functions"]
 
-        def dead(odd, last, static=False, call="ext"):
-            n[0] += 1
-            return "\n.align 3\n%s .type gone%d, @function\ngone%d:\n    jal %s\n    nop\n%s    jr $ra\n    %s\n.size gone%d, . - gone%d\n.align 3\n" % (
-                "" if static else ".globl gone%d\n" % n[0], n[0], n[0], call, "    nop\n" if odd else "", last, n[0], n[0])
-        sp = "addiu $sp, $sp, 0x10"
-
-        def after(t, name, new):
-            k = t.index("endlabel %s\n" % name) + len("endlabel %s\n" % name)
-            return t[:k] + new + t[k:]
-        more = after(bare, "__8cLight08", dead(0, "nop") + dead(1, sp) + dead(0, sp))
-        more = after(more, "Light08_Move__FP6cLight", dead(1, sp, True) + dead(0, "nop", call="gone4"))
-        more = after(more, "__tf8cLight08", dead(1, sp) + dead(1, sp, call="gone1") + dead(0, sp))
-        objs = []
-        for name, t in (("whole", whole), ("more", more)):
-            write("ds_%s.s" % name, [t + table])
-            o = os.path.join(WORK, "ds_%s.o" % name)
-            subprocess.run(["mips-linux-gnu-as", "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-no-pad-sections", "-I", "include",
-                            "-o", o, os.path.join(WORK, "ds_%s.s" % name)], cwd=ROOT, check=True)
-            with open(o, "rb") as f:
-                objs.append(f.read())
-        notes = []
-
-        def view(data):
-            e = D.Elf(data)
-            r = {e.name[k]: sorted((o, i & 255, e.sym_name(e.syms[i >> 8])) for o, i in x) for k, x in e.rels.items()}
-            return bytes(e.body[e.name.index(".text")]).rstrip(b"\0"), bytes(e.body[e.name.index(".rodata")]), r
-        a, b = view(objs[0]), view(D.strip(objs[1], unit, notes.append))
-        check("deadstrip.py: the test removes something", len(view(objs[1])[0]) > len(a[0]) + 100 and whole.count("glabel leftover_") == 4)
-        check("deadstrip.py: code and leftovers", a[0] == b[0], (a[0].hex(), b[0].hex()))
-        check("deadstrip.py: a table into the moved code", a[1] == b[1], (a[1], b[1]))
-        check("deadstrip.py: relocations", a[2] == b[2], (a[2], b[2]))
-        check("deadstrip.py: the source gives every leftover", not notes, notes)
-        D.strip(objs[1].replace(b"\x10\x00\xbd\x27", b"\x20\x00\xbd\x27"), unit, notes.append)
-        check("deadstrip.py: a wrong removed function is reported", len([t for t in notes if t.startswith("WRONG")]) == 3, notes)
-        try:
-            D.strip(objs[1].replace(b"_$_8cLight08", b"_$_8cLight09"), unit)
-            check("deadstrip.py: a missing function is an error", False)
-        except D.Error as x:
-            check("deadstrip.py: a missing function is an error", "function 3 of the unit is _$_8cLight08" in str(x), x)
-        # a static variable that only a removed function uses keeps its address unfilled
-        user = "\n.align 3\n.globl user\n.type user, @function\nuser:\n    lui $v0, %hi(lone)\n    lw $v0, %lo(lone)($v0)\n    jr $ra\n    nop\n.size user, . - user\n.align 3\n"
-        var = "\n.globl {0}\n".format
-        data = ("\n.data\nlone:\n    .word _$_8cLight08\n    .size lone, 4\n" + var("open") + "open:\n    .word inner\n    .size open, 4\ninner:\n    .word _$_8cLight08\n    .size inner, 4\n")
-        write("ds_data.s", [after(whole, "__tf8cLight08", user) + table + "".join(".type %s, @object\n" % n for n in ("lone", "open", "inner")) + data])
-        o = os.path.join(WORK, "ds_data.o")
-        subprocess.run(["mips-linux-gnu-as", "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-no-pad-sections", "-I", "include",
-                        "-o", o, os.path.join(WORK, "ds_data.s")], cwd=ROOT, check=True)
-        with open(o, "rb") as f:
-            z = D.Elf(D.strip(f.read(), unit))
-        got = [off for off, _ in z.rels[z.name.index(".data")]]
-        check("deadstrip.py: an address in a variable that nothing uses", got == [4, 8], got)
-        # a unit that is not complete: one function is an INCLUDE_ASM, and the data comes from the game's file
-        import image
-        m = image.load("main")
-        disc = lambda a, n: m.data[a - m.bias:a - m.bias + n]
-        name, _, at, size = unit["functions"][1]
-        a = bare.index("nonmatching %s," % name)
-        e = bare.index("endlabel %s\n" % name) + len("endlabel %s\n" % name)
-        stub = "glabel %s\n    .word 0x00DEC0DE\n    .word 0\nendlabel %s\n" % (name, name)
-        part = []
-        for n, t in (("part", bare[:a] + stub + bare[e:]), ("wrong", (bare[:a] + stub + bare[e:]).replace("0x10($sp)", "0x18($sp)", 1).replace("$sp, -0x10", "$sp, -0x20", 1))):
-            t = t.replace("D_003BE068", "local") + '\n.section .rodata\n    .word 0\nlocal:\n    .asciz "8cLight08"\n'
-            write("ds_%s.s" % n, [t])
-            o = os.path.join(WORK, "ds_%s.o" % n)
-            subprocess.run(["mips-linux-gnu-as", "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-no-pad-sections", "-I", "include",
-                            "-o", o, os.path.join(WORK, "ds_%s.s" % n)], cwd=ROOT, check=True)
-            with open(o, "rb") as f:
-                part.append(f.read())
-        z = D.Elf(D.strip(part[0], unit, notes.append, disc))
-        code, rel = bytes(z.body[z.name.index(".text")]), {o: z.sym_name(z.syms[i >> 8]) for o, i in z.rels[z.name.index(".text")]}
-        lo = unit["functions"][0][2]
-        off = [i for i in range(0, len(code) & ~3, 4) if i not in rel and code[i:i + 4] != disc(lo + i, 4)]
-        check("deadstrip.py --partial: the game's code, literals at the game's address", not off and code[at - lo:at - lo + size] == disc(at, size), off)
-        check("deadstrip.py --partial: names stay for the linker", rel and all(x and x != "local" for x in rel.values()), rel)
-        check("deadstrip.py --partial: the object keeps no data", not any(z.body[i] for i, h in enumerate(z.sh) if h[2] & 2 and z.name[i] == ".rodata"))
-        for d, f, want in ((part[0], None, "INCLUDE_ASM in a unit"), (part[1], disc, "differs from the game")):
+        def plain(f):                               # with calls, and without addresses that have no name
+            rel = [org.target(a) for a in range(f[2], f[2] + f[3], 4) if img.reloc_at.get(a)]
+            return f[3] < 0x200 and len(rel) > 1 and all(t and t[0] == "a" and org.at.get(t[1]) for t in rel)
+        k = next(k for k in range(1, len(fs)) if plain(fs[k]) and all(img.func(f[2]).named for f in fs[k - 1:k + 3]))
+        unit = dict(whole, head=[], functions=[[f[0], [], f[2], f[3]] for f in fs[k - 1:k + 3]])
+        four, disc = unit["functions"], lambda a, n: img.read(a, n)
+        lo, text = four[0][2], disassemble(img, img.func(four[1][2]), self.sym(org))
+        stubs = [self.stub(f[0]) for f in four]
+        i = next(i for i, l in enumerate(text) if re.match(r"    (addiu|daddu|lw|sw|sd) ", l))
+        wrong = text[:i] + ["    addiu $2,$2,77"] + text[i + 1:]
+        for what, body in (("INCLUDE_ASM alone", stubs), ("one written function", stubs[:1] + [".align 3"] + text + stubs[2:])):
+            z = D.Elf(D.strip(self.assemble("ds_part", HEAD + body), unit, disc=disc))
+            at = z.name.index(".text")
+            code, rel = bytes(z.body[at]), {o: z.sym_name(z.syms[x >> 8]) for o, x in z.rels.get(at, [])}
+            off = [hex(lo + o) for f in four for o in range(f[2] - lo, f[2] - lo + f[3], 4) if o not in rel and code[o:o + 4] != disc(lo + o, 4)]
+            check("deadstrip.py --partial: the game's code, %s" % what, not off and len(code) >= four[-1][2] + four[-1][3] - lo, off)
+            check("deadstrip.py --partial: names stay for the linker, %s" % what, all(rel.values()) and bool(rel) == (body is not stubs), rel)
+        for what, body, f, want in (("a wrong function", stubs[:1] + [".align 3"] + wrong + stubs[2:], disc, "differs from the game"),
+                                    ("a missing function", stubs[:2] + stubs[3:], disc, "function 3 of the unit is"),
+                                    ("a file that should be complete", stubs, None, "INCLUDE_ASM in a unit")):
             try:
-                D.strip(d, unit, notes.append, f)
-                check("deadstrip.py --partial: " + want, False)
+                D.strip(self.assemble("ds_bad", HEAD + body), unit, disc=f)
+                check("deadstrip.py: %s is an error" % what, False)
             except D.Error as x:
-                check("deadstrip.py --partial: " + want, want in str(x), x)
+                check("deadstrip.py: %s is an error" % what, want in str(x), x)
 
     # ---- INCLUDE_ASM in a module: the code with the relocations of the module's table
     def module_stubs(self):
         import deadstrip as D
         import modsplit
-        u = modsplit.Unit("st3_1", "r312")
+        import modbuild
+        u = next(u for n in self.image.names()[1:] for u in (modsplit.Unit(n, x) for x, _ in modbuild.units(n))
+                 if 4 <= len(u.info["functions"]) <= 20 and not u.info["functions"][0][0].startswith("func_")
+                 and sum(bool(u.reloc(a)) for f in u.info["functions"] for a in range(f[2], f[2] + f[3], 4)) > 8)
         fs = u.info["functions"]
         names = [f[0] if not f[0].startswith("func_") else "static%d" % k for k, f in enumerate(fs)]
-
-        def build(names):
-            write("ms.s", [".text"] + [".align 3\n.globl %s\n.type %s, @function\n%s:\n    .word 0x00DEC0DE\n    .word 0\n.size %s, 8" % (
-                n, n, n, n) for n in names])
-            o = os.path.join(WORK, "ms.o")
-            subprocess.run(["mips-linux-gnu-as", "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-no-pad-sections", "-o", o,
-                            os.path.join(WORK, "ms.s")], cwd=ROOT, check=True)
-            with open(o, "rb") as f:
-                return f.read()
+        build = lambda names: self.assemble("ms", [".text"] + [self.stub(n) for n in names])        # noqa: E731
         disc = lambda a, n: u.m.data[a:a + n]
         z = D.Elf(D.strip(build(names), u.info, disc=disc, module=u))
         code, lo = bytes(z.body[z.name.index(".text")]), fs[0][2]
@@ -954,12 +912,66 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         off = [a for f in fs for a in range(f[2], f[2] + f[3], 4) if a not in want and code[a - lo:a - lo + 4] != disc(a, 4)]
         check("deadstrip.py --module: the module's code", not off, off)
         check("deadstrip.py --module: its relocations", len(want) > 8 and rel == want, (rel, want))
-        for bad, text in ((names[:-1], "function 4 of the unit"), (["R313Init__Fv"] + names[1:], "function 1 of the unit is R312Init__Fv")):
+        for bad, text in ((names[:-1], "function %d of the unit" % len(names)), (["other__Fv"] + names[1:], "function 1 of the unit is " + names[0])):
             try:
                 D.strip(build(bad), u.info, disc=disc, module=u)
                 check("deadstrip.py --module: a wrong function is an error", False)
             except D.Error as x:
                 check("deadstrip.py --module: a wrong function is an error", text in str(x), x)
+
+    # ---- names that do not exist, and near-copies written from a function that matches
+    def names_and_sisters(self):
+        import nearest as N
+        import similar
+        import store
+        import types
+        org = self.org["main"]
+        one = next(f for f in org.img.funcs[300:] if f.named and re.fullmatch(r"\w+::[a-z]\w{8,}\(\)", f.demangled)
+                   and sum(g.demangled.lower() == f.demangled.lower() for g in org.img.funcs) == 1)
+        short = one.demangled[:-2]
+        near = lambda x, **k: [g[0] for g in N.function(x, **k)]                   # noqa: E731
+        for what, x in (("a letter left out", short[:-3] + short[-2:]), ("two letters exchanged", short[:-4] + short[-3] + short[-4] + short[-2:]),
+                        ("another case", short.split("::")[0] + "::" + short.split("::")[1].upper())):
+            check("nearest.py: %s: %s" % (what, x), one.name in near(x), near(x))
+        x = "main:0x%x" % (one.addr + 4)
+        check("nearest.py: an address inside a function", N.function(x)[0][0] == one.ref, N.function(x))
+        e, o = self.cli("main:" + short[:-1], tool="card.py")
+        check("card.py: an unknown function: three real names", e == 1 and "did you mean" in o and one.name in o and o.count("\n") == 4, o)
+        put(ROOT, "build/selftest/unit.h", "enum { STATE_WALK, STATE_RUN };\nclass cBase {\n    int m_life;\n};\nclass cOne : public cBase {\n    int m_state;\n};\n")
+        text = ("x.cpp:5: `struct cOne' has no member named `m_stat'\nx.cpp:6: `STATE_WLK' undeclared (first use this function)\n"
+                "x.cpp:7: `struct cOne' has no member named `m_lif'\n")
+        got = N.explain(text, "build/selftest/unit.h")
+        check("nearest.py: members, those of the base too, and constants in the errors of the compiler",
+              [g.split("did you mean ")[1].split()[0] for g in got] == ["m_state", "STATE_WALK", "m_life"], got)
+        # a match of one working copy is seen in the others
+        res = types.SimpleNamespace(match=True, name=one.name, addr=one.addr)
+        body = "void %s()\n{\n    done();\n}\n" % short
+        self.T.share("src/x.cpp", "int a;\n\n" + body + "int b;\n", res, "main")
+        self.T.share("src/x.cpp", body, types.SimpleNamespace(match=False, name="other", addr=1), "main")
+        store.matches.cache_clear()
+        far = similar.shared()
+        check("try.py, similar.py: the text of a match is shared, that of a miss is not", [d["text"] for d in far.values()] == [body]
+              and list(far) == [similar.first_copy(one)] and not similar.shared(set(far)), far)
+        import sisters as S
+        org = types.SimpleNamespace(img=None)
+        facts, S.facts = S.facts, lambda o, f: f.facts
+        ops, similar.opstring = similar.opstring, lambda i, f: "x" * len(f.facts)
+        S.FILES[:] = []
+        try:
+            a, b = (types.SimpleNamespace(name=n, facts=f) for n, f in (
+                ("open__5cDoori", [{"int": 3}, {"name": "play__4cSndi"}, {"int": 7}, {"int": 7}, {"float": 0x3F800000}, {"string": "door"}]),
+                ("shut__5cGatei", [{"int": 3}, {"name": "stop__4cSndi"}, {"int": 8}, {"int": 9}, {"float": 0x40200000}, {"string": "gate"}])))
+            t = 'void cDoor::open(int a) { /* 7 door */ snd.play(3); f(7, 1.0f); g(0x7, "door"); }'
+            got = S.candidates(t, org, a, org, b, a.name, "", ("", ""))
+        finally:
+            S.facts, similar.opstring = facts, ops
+        check("sisters.py: names, numbers one after the other, floats and strings",
+              got[0] == 'void cGate::shut(int a) { /* 7 door */ snd.stop(3); f(8, 2.5f); g(0x9, "gate"); }', got)
+        # and with the real compiler: one sample gives the others, by a number, by members, by another class of parameter
+        env = {k: v for k, v in os.environ.items() if k not in ("CC_CONFIG", "CC_CACHE")}
+        for f, src, want in (("cFILTER::ReqBlurEffRevSpread", "cFILTER", 3), ("cRoot::getPoint", "cRoot", 1), ("cRoot::isExistPoint", "cRoot", 1)):
+            r = subprocess.run([sys.executable, "tools/sisters.py", f, "--src", "tools/compiler_samples/%s.cpp" % src], cwd=ROOT, env=env, capture_output=True, text=True)
+            check("sisters.py: %s gives %d others" % (f, want), r.stdout.count("\nMATCH ") + r.stdout.startswith("MATCH ") == want, r.stdout + r.stderr)
 
     # ---- the compiler search
     def bakeoff(self):
@@ -979,13 +991,13 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
     # ---- the count
     def progress(self):
         import progress as P
-        main, em = ([(n, x[1]) for n, x in self.src.items() if x[0].name == i] for i in ("main", "em10"))
+        main, em = ([(n, x[1]) for n, x in self.src.items() if x[0].name == i] for i in ("main", MODULE))
         rows = [dict(image=i, addr="0x%x" % f.addr, size=str(f.size), name=n, unit="u", kind="game", dup_of="")
-                for i, fs in (("main", main), ("em10", em)) for n, f in fs]
+                for i, fs in (("main", main), (MODULE, em)) for n, f in fs]
         rows += [dict(rows[0], addr="0x1", dup_of="main:" + rows[0]["addr"]), dict(rows[1], addr="0x2", kind="lib"),
                  dict(rows[1], addr="0x3")]
         man = {"units": [{"src": "build/selftest/same_main.s", "images": ["main"]},
-                         {"src": "build/selftest/same_em10.s", "images": ["em10"]}]}
+                         {"src": "build/selftest/same_%s.s" % MODULE, "images": [MODULE]}]}
         memo = os.path.join(WORK, "progress.json")
         for again in (0, 1):
             done, bad, lost = P.collect(man, True, memo)
@@ -1077,21 +1089,69 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         got = names_for(["a", "s1", "s2", "s4", "asm", "z"], ("s1", "s2", "s4"))
         check("progress.py: static functions that cannot be told apart", len(got) == 3 and all("one of these" in g and "s1 s2 s4" in g for g in got), got)
 
+    def ordinary(self, R, listed):
+        """The helpers with ordinary instructions: exactly the text of the list, in its file. Tested with one that is made up here,
+        and with every one that the list has."""
+        sample = {"HALF": ("include/vu0x.h", 'asm("lwc1 $f4, 0(%1)\\n"\n "mul.s $f4, $f4, $f4\\n"\n "swc1 $f4, 4(%0)" : : "r"(a), "r"(b) : "$f4", "memory")')}
+        real, R.ORDINARY = R.ORDINARY, {**sample, **R.ORDINARY}
+        for name, (rel, stmt) in sorted(R.ORDINARY.items()):
+            made = "#define %s(x) %s\n" if name == "MAKE_ABS" else "inline void %s(int p)\n{\n    %s;\n}\n"
+            text = made % (name, stmt)
+            other = "include/vu0y.h"
+            cases = [("the text of the list", rel, text, ""),
+                     ("one changed operand", rel, re.sub(r'(%\d|\$f?\d+), ', "$2, ", text, count=1), "another text"),
+                     ("one more instruction", rel, text.replace('" :', '\\naddu $2, $3, $4" :', 1), "another text"),
+                     ("other constraints", rel, text.replace(' : "', ' : "m"(q), "', 1), "another text"),
+                     ("another name", rel, text.replace(name, "Another"), ""),
+                     ("another header", other, text, ""),
+                     ("a source file", "src/u.cpp", text, "")]
+            if name != "MAKE_ABS":
+                cases += [("not inline", rel, text.replace("inline ", ""), "not an inline"),
+                          ("a second statement", rel, text.replace(";\n}", ";\n    %s;\n}" % stmt), "a second asm")]
+            else:
+                cases += [("a macro with more", rel, text.replace("(x) asm", "(x) y; asm"), "outside"),
+                          ("a macro with more behind", rel, text.replace("\n", "; y\n"), "outside")]
+            if name in real:
+                with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                    t = f.read()
+                i = t.index("#define %s(" % name if name == "MAKE_ABS" else " %s(" % name)
+                cases.append(("the header's text", rel, t[t.rindex("\n", 0, i) + 1:t.index("\n" if name == "MAKE_ABS" else "\n}\n", i) + 3], ""))
+            for what, r, t, want in cases:
+                got = list(R.check_asm(r, t, listed))
+                ok = not got if what.startswith("the ") else len(got) >= 1 and any(want in g for g in got)
+                check("check_rules.py: %s, %s" % (name, what), ok, got)
+        rel, stmt = sample["HALF"]
+        text = "inline void HALF(int p)\n{\n    %s;\n}\n" % stmt
+        for a, b in ((' : "$f4", "memory"', ' : "memory"'), (', "memory"', ""), ("asm(", "asm volatile("), ("4(%0)", "8(%0)"),
+                     ('"r"(a), "r"(b)', '"r"(b), "r"(a)'), ("mul.s", "add.s")):
+            got = list(R.check_asm(rel, text.replace(a, b, 1), listed))
+            check("check_rules.py: a helper with %s for %s" % (b or "nothing", a), a in text and len(got) == 1 and "another text" in got[0], got)
+        R.ORDINARY = real
+
     def unused_static(self):
-        """check_rules.in_game() with the real compiler: r503 has a static function that nothing uses."""
-        rel, name = "src/modules/r503.cpp", "eventTask"
-        with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
-            text = f.read()
-        k = text.index("static void %s()" % name)
-        wrong = os.path.join(WORK, "r503_wrong.cpp")
-        with open(wrong, "w", encoding="utf-8") as f:
-            f.write(text[:k] + text[k:].replace("SceSleep(10)", "SceSleep(11)", 1) + "\nstatic void more()\n{\n    SceExit();\n}\n")
-        code = "import sys; sys.path.insert(0, 'tools'); import check_rules as R; print([R.in_game(*x) for x in %r])" % [
-            (rel, name), (rel, name, wrong), (rel, "more", wrong), (rel, "seAreaTask"), (rel, "nothing")]
-        env = {k: v for k, v in os.environ.items() if k not in ("CC_CONFIG", "CC_CACHE", "RESULT_STORE")}
-        r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, env=env, capture_output=True, text=True)
-        check("check_rules.py: a static function without a user, compared at its address: right, wrong, one too many, one with a user, none",
-              r.stdout.strip().split("\n")[-1] == "[True, False, False, True, False]", r.stdout + r.stderr)
+        """check_rules.in_game(): a static function without a user is right only when the comparison finds it at its own place,
+        in every module that has the file."""
+        import types
+        import check_rules as R
+        T = self.T
+        old = {n: getattr(T, n) for n in ("module_file", "build", "places", "evaluate")}
+        at = {"task__Fv": 0x100, "other__Fi": 0x140}
+        result = lambda **k: types.SimpleNamespace(**{**dict(match=True, addr=0x100), **k})
+        for what, name, images, where, res, want in (
+                ("right", "task", ["a", "b"], at, {}, True), ("a wrong one", "task", ["a"], at, {"a": result(match=False)}, False),
+                ("wrong in the second module", "task", ["a", "b"], at, {"b": result(match=False)}, False),
+                ("at another place", "task", ["a"], at, {"a": result(addr=0x140)}, False), ("one too many in the file", "task", ["a"], {}, {}, False),
+                ("a name that is not there", "nothing", ["a"], at, {}, False), ("a file of no module", "task", [], at, {}, False)):
+            T.module_file = lambda p, images=images: images
+            T.build = lambda *k: (None, None)
+            T.places = lambda *k, where=where, **kk: where
+            T.evaluate = lambda p, ours, im, home=None, res=res: (None, [res.get(im, result())], [], [])
+            try:
+                got = R.in_game("src/modules/x.cpp", name)
+            finally:
+                for n, f in old.items():
+                    setattr(T, n, f)
+            check("check_rules.py: a static function without a user, compared: " + what, got is want, got)
 
     # ---- where asm may stand
     def rules(self):
@@ -1120,6 +1180,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
                 ("comment and string", "src/u.cpp", '/* asm("x") */ const char *s = "asm(1)";\n', "")):
             got = list(R.check_asm(rel, text, listed))
             check("check_rules.py: " + what, (not got) if not want else (len(got) >= 1 and any(want in g for g in got)), got)
+        real, R.CONTROL = R.CONTROL, {"WaitDma": "bc0t 1f; 0:; nop; nop; nop; nop; bc0f 0b; nop; 1:"}
         dma = "inline void WaitDma()\n{\n    asm volatile(\"bc0t 1f\\n\"\n \"0:\\nnop\\nnop\\nnop\\nnop\\nbc0f 0b\\nnop\\n1:\");\n}\n"
         for what, rel, text, want in (
                 ("control function", "include/eectrl.h", dma, ""),
@@ -1134,61 +1195,8 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
                 ("vector block in the control header", "include/eectrl.h", inl % good, "not one of")):
             got = list(R.check_asm(rel, text, listed))
             check("check_rules.py: " + what, (not got) if not want else (len(got) >= 1 and any(want in g for g in got)), got)
-        # the sixteen helpers with ordinary instructions: as they stand in the headers, and changed in any way
-        check("check_rules.py: sixteen ordinary helpers, two in two forms", len(R.ORDINARY) == 18, sorted(R.ORDINARY))
-        for name, (rel, stmt) in sorted(R.ORDINARY.items()):
-            made = "#define %s(x) %s\n" if name == "MAKE_ABS" else "inline void %s(int p)\n{\n    %s;\n}\n"
-            text = made % (name, stmt)
-            with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
-                real = f.read()
-            i = real.index("#define %s(" % name if name == "MAKE_ABS" else " %s(" % name)
-            real = real[real.rindex("\n", 0, i) + 1:real.index("\n" if name == "MAKE_ABS" else "\n}\n", i) + 3]
-            op = re.search(r'"([a-z][\w.]*) ', stmt).group(1)
-            other = "include/vu0x.h"
-            cases = [("the header's text", rel, real, ""),
-                     ("the text of the list", rel, text, ""),
-                     ("one changed instruction", rel, text.replace('"%s ' % op, '"neg.s ', 1), "another text"),
-                     ("one changed operand", rel, re.sub(r'(%\d|\$\d+), ', "$2, ", text, count=1), "another text"),
-                     ("one more instruction", rel, text.replace('" :', '\\naddu $2, $3, $4" :', 1), "another text"),
-                     ("other constraints", rel, text.replace(' : "', ' : "m"(q), "', 1), "another text"),
-                     ("another name", rel, text.replace(name, "Another"), ""),
-                     ("another header", other, text, ""),
-                     ("a source file", "src/u.cpp", text, "")]
-            if name != "MAKE_ABS":
-                cases += [("not inline", rel, text.replace("inline ", ""), "not an inline"),
-                          ("a second statement", rel, text.replace(";\n}", ";\n    %s;\n}" % stmt), "a second asm")]
-            else:
-                cases += [("a macro with more", rel, text.replace("(x) asm", "(x) y; asm"), "outside"),
-                          ("a macro with more behind", rel, text.replace("\n", "; y\n"), "outside")]
-            for what, r, t, want in cases:
-                got = list(R.check_asm(r, t, listed))
-                ok = not got if what.startswith("the ") else len(got) >= 1 and any(want in g for g in got)
-                check("check_rules.py: %s, %s" % (name, what), ok, got)
-        # texts that look right and give other code: a register that is not named, a barrier too much or too little
-        for name, a, b in (("LIMIT_ANGLE", '"$f4", ', ""), ("ABSF", ' : "memory"', ""), ("ABSF", "asm(", "asm volatile("),
-                           ("AddST", '"$8", "$9", "memory"', '"memory"'), ("AddST", "4(%0)", "12(%0)"),
-                           ("AppendST", "4(%0)", "12(%0)"), ("AddST", '"r"(reg)', '"r"(p)'),
-                           ("AddST", '"r"(&s), "r"(&t), "r"(reg)', '"r"(reg), "r"(&s), "r"(&t)'),
-                           ("AppendST", '"r"(&s), "r"(&t), "r"(reg)', '"r"(reg), "r"(&s), "r"(&t)'),
-                           ("PutClt", '"$13", "memory"', '"$13"'), ("PutClt", "=&r", "=r"), ("PutClt", "sq $11, 112(%0)", "sq $11, 96(%0)"),
-                           ("PutClt", '"r"(cbp), "r"(adr)', '"r"(adr), "r"(cbp)'),
-                           ("PutMatrix", '"$11", ', ""), ("PutMatrix", "0x30(%0)", "0x40(%0)"), ("PutMatrix", "%0, 64", "%0, 80"),
-                           ("SavePoseM", '"m"(p->pos)', '"m"(p->ang)'), ("SavePoseM", '"$10")', '"$10", "memory")'),
-                           ("ClearPose", '"=m"(p->sca)', '"=m"(p->pos)'), ("AppendST", "(otw->vif1_ptr) : \"0\"", "(p) : \"0\""),
-                           ("ReadKeys", "lwr $8, 0(%0)", "lwr $8, 4(%0)"), ("ReadKeys", "sw $9, 4(%2)", "sw $10, 4(%2)"),
-                           ("ReadKeys", '"$11", "memory"', '"$11"'), ("ReadKeys", '"r"(a), "r"(b)', '"r"(b), "r"(a)'),
-                           ("SetLength2", "sw $8, %0", "sw $8, 4(%0)"), ("SetLength2", "=m", "=&m"), ("ScreenPoints", "0x3F", "0x3E"),
-                           ("ScreenPoints", "bnez $10, 0b", "bnez $10, 1b"), ("ScreenPointsST", '"$10", "memory"', '"$10"'),
-                           ("ScreenPointsST", "sqc2 vf29, 0(%2)", "sqc2 vf29, 0(%3)")):
-            rel, stmt = R.ORDINARY[name]
-            text = "inline void %s(int p)\n{\n    %s;\n}\n" % (name, stmt.replace(a, b, 1))
-            got = list(R.check_asm(rel, text, listed))
-            check("check_rules.py: %s with %s for %s" % (name, b or "nothing", a), a in stmt and len(got) == 1 and "another text" in got[0], got)
-        old = 'inline f32 ABSF(register f32 x)\n{\n    asm volatile("abs.s %0, %1" : "=&f"(x) : "f"(x));\n    return x;\n}\n'
-        got = list(R.check_asm("include/vu0math.h", old, listed))
-        check("check_rules.py: the former text of ABSF", len(got) == 1 and "another text" in got[0], got)
-        got = list(R.check_asm("include/vu0math.h", "#define NEG(x) asm(\"neg.s %0, %0\" : \"=f\"(x) : \"0\"(x))\n", listed))
-        check("check_rules.py: another, as a macro", len(got) == 1 and "outside" in got[0], got)
+        R.CONTROL = real
+        self.ordinary(R, listed)
         both = "#define M(x) y(x)\n" + inl % good
         got = list(R.check_asm("include/vu0x.h", both, listed)) + list(R.check_asm("include/vu0x.h", both.replace("inline ", ""), listed))
         check("check_rules.py: a macro in front of a helper", len(got) == 1 and "asm in F, which is not" in got[0], got)
