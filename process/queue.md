@@ -11,7 +11,6 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 | part | state | after | what |
 | --- | --- | --- | --- |
 | F8 | at the very end | - | order of the relocations in `r00a`, `cPl15`, `cEPl15`: two places that the rule of `mkrel.py` does not explain (`process/leads/modules.md`). It was tested on all 80 modules built from the game's own code: no other file is touched |
-| F7 | lane 11 (`decomp-wall`) | - | pilot: one `cPl` module with its `cEPl` sister |
 
 ### Part F6: the rest of the headers
 The base classes are landed. Left: (1) about 170 generated headers (`headers.py --all`, `--merge`): land them for every unit that has none yet, never over a header that a lane works on
@@ -67,7 +66,20 @@ What a part leaves behind: the header of each of its classes complete, with real
 | D4 (lane 8) | cEm18, cEm24 (18,500; from cEmBase alone) |
 | D5 (lane 8, after D4) | cEm26 (8,500) |
 | D7 | cTobiBase, cTobiCtrl (36,400; two parts) |
-| P1 | the pilot F7 (cPl00, cEPl00), then one player with his weapons and his cEPl module per part, sisters one after the other: 16 17 19 20; 09 15; 05; 10 18 13; the others |
+| P | players, each with his weapons cPlWepNN.. and cEPlNN, both modules identical; `process/leads/players.md`; all `decomp-wall`; next in line for every free lane |
+| P1 (lane 11) | cPl16, 20, 19, 17, 18 (near-copies; cPlWep1600 is one file for ten modules) |
+| P2 | cPl09, then its sister cPl15 (40,500; two agents if needed, one after the other) |
+| P3 | cPl01 (20,600) |
+| P4 | cPl07 (20,100) |
+| P5 | cPl04 (18,900) |
+| P6 | cPl08 (18,000) |
+| P7 | cPl02 (17,100) |
+| P8 | cPl11 (17,100) |
+| P9 | cPl03 (16,400) |
+| P10 | cPl13 (15,200) |
+| P11 | cPl05, cPl10 (22,300) |
+| P12 | cPl06 (12,400) |
+| P13 | cPl12, cPl14 (22,700) |
 | M1 (lane 3, `decomp-wall`: `ss_w_prog_type02` on, then cRoomResult) | cMissionAccomplishment (35 of 56 functions), cRoomResult (29 of 48); parked: `exit__22cMissionAccomplishment` (1,672 bytes, 96.9%) |
 | M4 (lane 1) | cMemoryCard (26,600) |
 | M5 (lane 12, `decomp-wall`) | cPlayerSelect (24,300; 6,800 done), drafts in `process/parked/cPlayerSelect/`, `process/leads/menus.md` |
