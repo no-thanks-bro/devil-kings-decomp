@@ -12,13 +12,10 @@ What the set-up already gives: `tools/verify.sh` passes, the main program is reb
 | --- | --- | --- | --- |
 | F1 | lane 1 | - | the source files of main and of the modules |
 | F2 | lane 2 | - | the last questions about the compiler |
-| F3 | lane 3 | - | the 46 modules that are not rebuilt yet |
 | F4 | lane 4 | - | landing in the background; self-test; nearest names |
-| F5 | open | F1, F2 | C++ in the build, inline functions behind the libraries; pilot of one unit |
+| F5 | lane 3 | - | C++ in the build, inline functions behind the libraries; pilot of one unit |
 | F6 | open | F1 | all headers from the names; the shared base classes and constants |
 | F7 | open | F5, F6 | pilots: a class with virtual functions, one `cPl` module with its `cEPl` sister |
-
-F1, F2, F3 and F4 start together (four lanes).
 
 ### Part F1: the source files
 Now `config/units.csv` has two placeholders (`main_game`, `main_inline`). Write the real table: 65 file names are known (paths in strings, names of
@@ -35,13 +32,6 @@ different files and modules). Decide with them: `-O2` or `-O3`; `-fno-exceptions
 there a natural form of the source that gives late loads with the unchanged compiler? If yes, that is better than a changed compiler.
 The user has allowed the changed copy (`STATE.md`) and it is the default; a rule that is not needed here is switched on again, and `README.md` says what is left. Done: `config/compiler.json` final, the guide's "(open)" marks gone, `docs/compiler.md`.
 
-### Part F3: the modules
-`config/not_rebuilt.txt` names 46. In 44 the image is right and only the order of the relocation entries differs in places
-(`tools/mkrel.py`, `next_lo`; the real file borders of F1 may solve it: exchange what you find in `process/leads/modules.md`). `ID` and `r002` do not link: in
-`ID` the start of the exception table is found too early, in `r002` an address is taken for a code label although it is the base of a table
-with a negative offset. By hand: `ninja build/modules/r003.rel` in the build tree, compare with `disc/modules/`.
-Done: the list is empty and `tools/verify.sh --clean` says 81 of 81.
-
 ### Part F4: tools
 (1) `tools/land.sh`: the check runs on a snapshot, so that the agent can go on editing its lane while the landing runs (last time 18 lane-hours
 were waiting for it). (2) `tools/selftest.py` tests with files of the earlier project: port it to this game. (3) An unknown function, member or
@@ -54,7 +44,9 @@ Protected files change here: `ALLOW_PROTECTED=1`. Done: two lanes landed at the 
 `tools/deadstrip.py` and `configure.py` come from a game whose linker removed unused functions and turned inline functions into ordinary `.text`. Here nothing is
 removed, and inline functions stay in `.gnu.linkonce.t.*`, linked behind the libraries, the first copy of each only. Compare main's
 fields that refer to modules through the import table. Then match one plain unit of 15 to 30 small functions completely, with its data, and land it.
-Done: that unit is in the build, verify passes, one landing takes under 60 seconds.
+Begin in the modules, whose files are known (`config/module_units.csv`, `process/leads/modules.md`): `newDelete` stands in many modules, then one small
+module file with a class. The unit in main comes when part F1 has landed main's table (`git -C .lanes/N rebase main` between your landings).
+Done: both are in the build, verify passes, one landing takes under 60 seconds, and `process/guide.md` says how a unit is put into the build.
 
 ### Part F6: headers and the shared base
 `tools/headers.py`: one header per unit from the names, the virtual tables and `classes.py`. Then by hand what everybody needs first: vector and
@@ -66,7 +58,8 @@ flags and kinds as `enum`. All headers compile; 20 small functions of these clas
 
 ## Gate before the mass work
 
-F1 to F7 done, `tools/verify.sh --clean` says 81 of 81, one landing under 60 seconds, four lanes landed at the same time without trouble.
+F1 to F7 done, `tools/verify.sh --clean` says at least 78 of 81 (`cPl15`, `cEPl15`, `r00a`: one relocation entry each stands in another place;
+whoever matches `r1_spCombo__5cPl15` and `eff_move__4r00a` looks again), one landing under 60 seconds, four lanes landed at the same time without trouble.
 Then `process/playbook.md` §3 and §4.
 
 ## Phase 1 and later

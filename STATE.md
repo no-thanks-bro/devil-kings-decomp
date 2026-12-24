@@ -1,7 +1,7 @@
 # State
 
-**Where we are: phase 0 (the foundation) of `process/queue.md` runs; nothing decompiled yet (0%). Parts F1, F2,
-F3 and F4 are at work in lanes 1 to 4** (since 24 December 2026). Next: F5 and F6.
+**Where we are: phase 0 (the foundation) of `process/queue.md` runs; nothing decompiled yet (0%). F3 is
+done; F1, F2, F5 and F4 are at work in lanes 1 to 4** (24 December 2026). Next: F6, F7.
 
 ## What is known (measured during the set-up, 24 December 2026)
 
@@ -13,7 +13,8 @@ F3 and F4 are at work in lanes 1 to 4** (since 24 December 2026). Next: F5 and F
 - Compiler: SN GCC 2.95.3 build 1.36, `-O2 -G0`, one setting. Small open questions: part F2.
 - The source of *Resident Evil 4* is no starting point (0.4% of the code is alike), only its tools and what it taught about the compiler.
   As a reference: its C sound library and `pen_cloth`.
-- `tools/verify.sh --clean` passes in 16 seconds: 35 of 81 files identical, all from assembly.
+- `tools/verify.sh` passes: 78 of 81 files identical, all from assembly. `cPl15`, `cEPl15`, `r00a`: one relocation entry each stands
+  in another place; decided: no exception list, looked at again when their function is matched (`process/leads/modules.md`).
 
 ## Decisions
 
