@@ -401,8 +401,6 @@ void cEmBase::Initialize()
     cObj::scale[2] = cObj::scale[1] = cObj::scale[0] = scale;
 }
 
-/* 91 %, 116 of 116, order only: the game stores attrEff before the division of workId,
-                                                                                                                                               ours after it. Next idea: scrSetTime through getWorkId(), or the statement in another place. */
 void cEmBase::em_base_init()
 {
     atkPower = emExt->atkPower;
