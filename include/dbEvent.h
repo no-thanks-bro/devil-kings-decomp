@@ -3,7 +3,7 @@
 
 #include "cMemory.h"
 
-/* The developers' menu for the events. */
+/* To judge by its name, the developers' menu for the events. The game has none of its code. */
 class dbEvent
 {
 public:

@@ -106,12 +106,12 @@ public:
     u8 field_0x16fa[0x2]; /* 0x16FA: padding */
     f32 gatlingAng;     /* 0x16FC: her direction when she started to shoot */
     f32 gatlingTurn;    /* 0x1700: how far she has turned from there, in degrees */
-    u16 shotAng;        /* 0x1704: direction of the stick at the last attack, 0x10000 = once around */
-    u16 stickAng;       /* 0x1706: direction of the stick now */
+    u16 shotAng;        /* 0x1704: direction of the stick at the last light attack in which she did not turn, 0x10000 = once around */
+    u16 stickAng;       /* 0x1706: direction of the stick or the direction buttons at the start of the light attack */
     u8 turn;            /* 0x1708: TURN */
-    u8 legMotNo;        /* 0x1709: the motion of the legs */
+    u8 legMotNo;        /* 0x1709: light attack: the motion of the legs, 0 = none yet */
     u8 armStep;         /* 0x170A: ARM_STEP */
-    u8 longGunEffOn;     /* 0x170B: the effect of the long gun was started; it ends when the gun is put away */
+    u8 longGunEffOn;     /* 0x170B: the effect of the long gun was started, so it is ended whenever the gun is hidden; nothing sets it back */
     u8 side;            /* 0x170C: the gun that shoots first: 0 = the right one, 1 = the left one */
     u8 field_0x170d[0x3]; /* 0x170D: padding */
     int isCombo;        /* 0x1710: another light attack came before this one */

@@ -44,7 +44,7 @@ public:
     };
 
     int chargeMotNo;      /* 0x16F0: the motion with which he starts to draw the bow */
-    s16 chargeTime;       /* 0x16F4: how long the button has been held */
+    s16 chargeTime;       /* 0x16F4: for how many frames the bow has been drawn; the second attack starts at 60 */
     s8 chargeEnd;         /* 0x16F6: the button was let go */
     s8 chargeLevel;       /* 0x16F7: 0 to 2 */
     /* size 0x1700 */

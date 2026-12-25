@@ -3,7 +3,7 @@
 
 #include "cMemory.h"
 
-/* The developers' tool that places the models of a stage. */
+/* To judge by its name, the developers' tool that places the models of a stage. The game has none of its code. */
 class dbScrSet
 {
 public:

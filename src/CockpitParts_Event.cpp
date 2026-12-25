@@ -80,10 +80,10 @@ cCockpit_CinemaScope::cCockpit_CinemaScope()
     topPoly = NULL;
     bottomPoly = NULL;
     curtainPoly = NULL;
-    edgePoly0 = NULL;
-    edgePoly1 = NULL;
-    edgePoly2 = NULL;
-    edgePoly3 = NULL;
+    edgeLPoly = NULL;
+    edgeL2Poly = NULL;
+    edgeRPoly = NULL;
+    edgeR2Poly = NULL;
     blackCurtain = NULL;
     memset(poly, 0, sizeof(poly));
     memset(&blackOutIn, 0, getWorkSize());
@@ -101,23 +101,23 @@ void cCockpit_CinemaScope::init()
     topPoly = grIdDrawManager->ReqIdPoly4F();
     bottomPoly = grIdDrawManager->ReqIdPoly4F();
     curtainPoly = grIdDrawManager->ReqIdPoly4F();
-    edgePoly0 = grIdDrawManager->ReqIdPoly4FT();
-    edgePoly1 = grIdDrawManager->ReqIdPoly4FT();
-    edgePoly2 = grIdDrawManager->ReqIdPoly4FT();
-    edgePoly3 = grIdDrawManager->ReqIdPoly4FT();
+    edgeLPoly = grIdDrawManager->ReqIdPoly4FT();
+    edgeL2Poly = grIdDrawManager->ReqIdPoly4FT();
+    edgeRPoly = grIdDrawManager->ReqIdPoly4FT();
+    edgeR2Poly = grIdDrawManager->ReqIdPoly4FT();
     blackCurtain = grIdDrawManager->ReqIdPoly4FT();
     topPoly->setParent(&base);
     bottomPoly->setParent(&base);
     curtainPoly->setParent(&base);
-    edgePoly0->setParent(curtainPoly);
-    edgePoly1->setParent(curtainPoly);
-    edgePoly2->setParent(curtainPoly);
-    edgePoly3->setParent(curtainPoly);
+    edgeLPoly->setParent(curtainPoly);
+    edgeL2Poly->setParent(curtainPoly);
+    edgeRPoly->setParent(curtainPoly);
+    edgeR2Poly->setParent(curtainPoly);
     blackCurtain->setParent(&base);
-    edgePoly0->SetTexManager(pCockpit->getTexManager());
-    edgePoly1->SetTexManager(pCockpit->getTexManager());
-    edgePoly2->SetTexManager(pCockpit->getTexManager());
-    edgePoly3->SetTexManager(pCockpit->getTexManager());
+    edgeLPoly->SetTexManager(pCockpit->getTexManager());
+    edgeL2Poly->SetTexManager(pCockpit->getTexManager());
+    edgeRPoly->SetTexManager(pCockpit->getTexManager());
+    edgeR2Poly->SetTexManager(pCockpit->getTexManager());
     blackCurtain->SetTexManager(pCockpit->getTexManager());
     update();
     update_BlackOut();
@@ -132,10 +132,10 @@ void cCockpit_CinemaScope::setPolyDefault()
     initPolyF(&poly[POLY_TOP]);
     initPolyF(&poly[POLY_BOTTOM]);
     initPolyF(&poly[POLY_CURTAIN]);
-    initPolyFT(&poly[POLY_EDGE0]);
-    initPolyFT(&poly[POLY_EDGE1]);
-    initPolyFT(&poly[POLY_EDGE2]);
-    initPolyFT(&poly[POLY_EDGE3]);
+    initPolyFT(&poly[POLY_EDGE_L]);
+    initPolyFT(&poly[POLY_EDGE_L2]);
+    initPolyFT(&poly[POLY_EDGE_R]);
+    initPolyFT(&poly[POLY_EDGE_R2]);
 }
 
 void cCockpit_CinemaScope::setUpdateFlag()
@@ -144,10 +144,10 @@ void cCockpit_CinemaScope::setUpdateFlag()
     topPoly->setUpdateFlag(cIdObject::UPDATE_XYWH);
     bottomPoly->setUpdateFlag(cIdObject::UPDATE_XYWH);
     curtainPoly->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA);
-    edgePoly0->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT);
-    edgePoly1->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT);
-    edgePoly2->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT);
-    edgePoly3->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT);
+    edgeLPoly->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT);
+    edgeL2Poly->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT);
+    edgeRPoly->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT);
+    edgeR2Poly->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT);
 }
 
 void cCockpit_CinemaScope::release()
@@ -158,23 +158,23 @@ void cCockpit_CinemaScope::release()
         grIdDrawManager->ReturnIdObject(bottomPoly);
     if (curtainPoly)
         grIdDrawManager->ReturnIdObject(curtainPoly);
-    if (edgePoly0)
-        grIdDrawManager->ReturnIdObject(edgePoly0);
-    if (edgePoly1)
-        grIdDrawManager->ReturnIdObject(edgePoly1);
-    if (edgePoly2)
-        grIdDrawManager->ReturnIdObject(edgePoly2);
-    if (edgePoly3)
-        grIdDrawManager->ReturnIdObject(edgePoly3);
+    if (edgeLPoly)
+        grIdDrawManager->ReturnIdObject(edgeLPoly);
+    if (edgeL2Poly)
+        grIdDrawManager->ReturnIdObject(edgeL2Poly);
+    if (edgeRPoly)
+        grIdDrawManager->ReturnIdObject(edgeRPoly);
+    if (edgeR2Poly)
+        grIdDrawManager->ReturnIdObject(edgeR2Poly);
     if (blackCurtain)
         grIdDrawManager->ReturnIdObject(blackCurtain);
     topPoly = NULL;
     bottomPoly = NULL;
     curtainPoly = NULL;
-    edgePoly0 = NULL;
-    edgePoly1 = NULL;
-    edgePoly2 = NULL;
-    edgePoly3 = NULL;
+    edgeLPoly = NULL;
+    edgeL2Poly = NULL;
+    edgeRPoly = NULL;
+    edgeR2Poly = NULL;
     blackCurtain = NULL;
     field_0x114 = 0;
 }
@@ -353,10 +353,10 @@ void cCockpit_CinemaScope::act_BlackOut()
         SetAction_Reverse(ctrl, &act, 1.0f, &blackOut->start, 1.0f, &blackOut->wait, blackOutTime, &blackOut->end, false, false);
         copyVec(poly[POLY_CURTAIN].xywh, act.rect);
         copyVec(poly[POLY_CURTAIN].rgba, act.rgba);
-        copyVec(poly[POLY_EDGE0].rgba, act.rgba);
-        copyVec(poly[POLY_EDGE1].rgba, act.rgba);
-        copyVec(poly[POLY_EDGE2].rgba, act.rgba);
-        copyVec(poly[POLY_EDGE3].rgba, act.rgba);
+        copyVec(poly[POLY_EDGE_L].rgba, act.rgba);
+        copyVec(poly[POLY_EDGE_L2].rgba, act.rgba);
+        copyVec(poly[POLY_EDGE_R].rgba, act.rgba);
+        copyVec(poly[POLY_EDGE_R2].rgba, act.rgba);
     }
 }
 
@@ -375,21 +375,21 @@ void cCockpit_CinemaScope::move_BlackOut()
     act_BlackOut();
     update_BlackOut();
     curtainPoly->DrawOn();
-    edgePoly0->DrawOn();
-    edgePoly1->DrawOn();
-    edgePoly2->DrawOn();
-    edgePoly3->DrawOn();
+    edgeLPoly->DrawOn();
+    edgeL2Poly->DrawOn();
+    edgeRPoly->DrawOn();
+    edgeR2Poly->DrawOn();
     poly[POLY_CURTAIN].rgba[3] = 128.0f;
-    poly[POLY_EDGE0].rgba[3] = 128.0f;
-    poly[POLY_EDGE1].rgba[3] = 128.0f;
-    poly[POLY_EDGE2].rgba[3] = 128.0f;
-    poly[POLY_EDGE3].rgba[3] = 128.0f;
+    poly[POLY_EDGE_L].rgba[3] = 128.0f;
+    poly[POLY_EDGE_L2].rgba[3] = 128.0f;
+    poly[POLY_EDGE_R].rgba[3] = 128.0f;
+    poly[POLY_EDGE_R2].rgba[3] = 128.0f;
     if (isBlackOutEnd == 1 && blackOutAction.getAction() == ACTION_END) {
         curtainPoly->DrawOff();
-        edgePoly0->DrawOff();
-        edgePoly1->DrawOff();
-        edgePoly2->DrawOff();
-        edgePoly3->DrawOff();
+        edgeLPoly->DrawOff();
+        edgeL2Poly->DrawOff();
+        edgeRPoly->DrawOff();
+        edgeR2Poly->DrawOff();
     }
 }
 
@@ -518,10 +518,10 @@ void cCockpit_CinemaScope::BlackOutIN(f32 time)
     blackOutTime = time;
     isBlackOutEnd = 0;
     curtainPoly->DrawOn();
-    edgePoly0->DrawOn();
-    edgePoly1->DrawOn();
-    edgePoly2->DrawOn();
-    edgePoly3->DrawOn();
+    edgeLPoly->DrawOn();
+    edgeL2Poly->DrawOn();
+    edgeRPoly->DrawOn();
+    edgeR2Poly->DrawOn();
 }
 
 void cCockpit_CinemaScope::BlackOutOUT(f32 time)
@@ -554,19 +554,19 @@ void cCockpit_CinemaScope::WhiteOutOUT(f32 time)
 void cCockpit_CinemaScope::setPriority_BlackOut(u8 priority)
 {
     poly[POLY_CURTAIN].priority = priority;
-    poly[POLY_EDGE0].priority = priority;
-    poly[POLY_EDGE1].priority = priority;
-    poly[POLY_EDGE2].priority = priority;
-    poly[POLY_EDGE3].priority = priority;
+    poly[POLY_EDGE_L].priority = priority;
+    poly[POLY_EDGE_L2].priority = priority;
+    poly[POLY_EDGE_R].priority = priority;
+    poly[POLY_EDGE_R2].priority = priority;
 }
 
 void cCockpit_CinemaScope::resumePriority_BlackOut()
 {
     poly[POLY_CURTAIN].priority = PRIORITY_BLACK_OUT;
-    poly[POLY_EDGE0].priority = PRIORITY_BLACK_OUT;
-    poly[POLY_EDGE1].priority = PRIORITY_BLACK_OUT;
-    poly[POLY_EDGE2].priority = PRIORITY_BLACK_OUT;
-    poly[POLY_EDGE3].priority = PRIORITY_BLACK_OUT;
+    poly[POLY_EDGE_L].priority = PRIORITY_BLACK_OUT;
+    poly[POLY_EDGE_L2].priority = PRIORITY_BLACK_OUT;
+    poly[POLY_EDGE_R].priority = PRIORITY_BLACK_OUT;
+    poly[POLY_EDGE_R2].priority = PRIORITY_BLACK_OUT;
 }
 
 void cCockpit_CinemaScope::idle()
@@ -588,19 +588,19 @@ void cCockpit_CinemaScope::hide()
 void cCockpit_CinemaScope::showCurtain()
 {
     curtainPoly->resume();
-    edgePoly0->resume();
-    edgePoly1->resume();
-    edgePoly2->resume();
-    edgePoly3->resume();
+    edgeLPoly->resume();
+    edgeL2Poly->resume();
+    edgeRPoly->resume();
+    edgeR2Poly->resume();
 }
 
 void cCockpit_CinemaScope::hideCurtain()
 {
     curtainPoly->hide();
-    edgePoly0->hide();
-    edgePoly1->hide();
-    edgePoly2->hide();
-    edgePoly3->hide();
+    edgeLPoly->hide();
+    edgeL2Poly->hide();
+    edgeRPoly->hide();
+    edgeR2Poly->hide();
 }
 
 void *cCockpit_CinemaScope::getPolyDataPtr()
@@ -629,15 +629,15 @@ void cCockpit_CinemaScope::update()
 void cCockpit_CinemaScope::update_BlackOut()
 {
     curtainPoly->setPoly(&poly[POLY_CURTAIN]);
-    edgePoly0->setPoly(&poly[POLY_EDGE0]);
-    edgePoly1->setPoly(&poly[POLY_EDGE1]);
-    edgePoly2->setPoly(&poly[POLY_EDGE2]);
-    edgePoly3->setPoly(&poly[POLY_EDGE3]);
+    edgeLPoly->setPoly(&poly[POLY_EDGE_L]);
+    edgeL2Poly->setPoly(&poly[POLY_EDGE_L2]);
+    edgeRPoly->setPoly(&poly[POLY_EDGE_R]);
+    edgeR2Poly->setPoly(&poly[POLY_EDGE_R2]);
     curtainPoly->update();
-    edgePoly0->update();
-    edgePoly1->update();
-    edgePoly2->update();
-    edgePoly3->update();
+    edgeLPoly->update();
+    edgeL2Poly->update();
+    edgeRPoly->update();
+    edgeR2Poly->update();
 }
 
 /* Fills the tables of the event images: the part of the texture, position, colour and times of each one. */

@@ -4,7 +4,7 @@
 #include "cMemory.h"
 #include "types.h"
 
-/* The developers' tool for the motors of the controller. */
+/* To judge by its name, the developers' tool for the motors of the controller. The game has only line() of it. */
 class dbVibTool
 {
 public:

@@ -3,7 +3,7 @@
 
 #include "cMemory.h"
 
-/* The developers' menu that plays the music. */
+/* To judge by its name, the developers' menu that plays the music. The game has none of its code. */
 class dbBGMTest
 {
 public:

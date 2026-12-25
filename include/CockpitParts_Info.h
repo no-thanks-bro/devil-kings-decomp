@@ -114,7 +114,7 @@ public:
         POLY_SKILL_FLASH_R = 28,
         POLY_SKILL_FLASH_C = 29,
         POLY_SKILL_SLIDER = 30,
-        POLY_31 = 31,         /* of poly178 */
+        POLY_NO_DATA = 31, /* of noDataPoly */
         POLY_LIFE_IMPACT_L = 32,
         POLY_LIFE_IMPACT_C = 33,
         POLY_LIFE_IMPACT_R = 34,
@@ -190,46 +190,46 @@ public:
         /* size 0x4A0 */
     };
 
-    cIdPoly4FT *stockPoly;           /* 0x120: number of full gauges in reserve */
-    cIdPoly4GT *lifeBarLPoly;        /* 0x124 */
-    cIdPoly4GT *lifeBarRPoly;        /* 0x128 */
-    cIdPoly4GT *lifeBarC1Poly;       /* 0x12C */
-    cIdPoly4GT *lifeBarC2Poly;       /* 0x130 */
-    cIdPoly4GT *skillBarLPoly;       /* 0x134 */
-    cIdPoly4GT *skillBarRPoly;       /* 0x138 */
-    cIdPoly4GT *skillBarC1Poly;      /* 0x13C */
-    cIdPoly4GT *skillBarC2Poly;      /* 0x140 */
-    cIdPoly4FT *lifeFrameLPoly;      /* 0x144 */
-    cIdPoly4FT *lifeFrameRPoly;      /* 0x148 */
-    cIdPoly4FT *lifeFrameCPoly;      /* 0x14C */
-    cIdPoly4FT *skillFrameLPoly;     /* 0x150 */
-    cIdPoly4FT *skillFrameRPoly;     /* 0x154 */
-    cIdPoly4FT *skillFrameCPoly;     /* 0x158 */
-    cIdPoly4FT *lifeFlashLPoly;      /* 0x15C: when the health is full again */
-    cIdPoly4FT *lifeFlashRPoly;      /* 0x160 */
-    cIdPoly4FT *lifeFlashCPoly;      /* 0x164 */
-    cIdPoly4FT *skillFlashLPoly;     /* 0x168 */
-    cIdPoly4FT *skillFlashRPoly;     /* 0x16C */
-    cIdPoly4FT *skillFlashCPoly;     /* 0x170 */
-    cIdPoly4GT *skillSliderPoly;     /* 0x174: moves over the gauge while it is not full */
-    cIdPoly4FT *poly178;             /* 0x178: shown and hidden with the others, but POLY_31 has no data */
-    cIdPoly4FT *lifeImpactLPoly;     /* 0x17C: the health that was just lost */
-    cIdPoly4FT *lifeImpactCPoly;     /* 0x180 */
-    cIdPoly4FT *lifeImpactRPoly;     /* 0x184 */
-    cIdPoly4FT *skillImpactLPoly;    /* 0x188 */
-    cIdPoly4FT *skillImpactCPoly;    /* 0x18C */
-    cIdPoly4FT *skillImpactRPoly;    /* 0x190 */
-    cIdPoly4FT *stockBarLPoly;       /* 0x194 */
-    cIdPoly4FT *stockBarRPoly;       /* 0x198 */
-    cIdPoly4FT *stockBarCPoly;       /* 0x19C */
-    BAR_FLASH lifeFlash;             /* 0x1A0 */
-    BAR_FLASH skillFlash;            /* 0x200 */
-    BAR_IMPACT lifeImpact;           /* 0x260 */
-    BAR_IMPACT skillImpact;          /* 0x280 */
-    BAR_SLIDER skillSlider;          /* 0x2A0 */
-    cActionCtrl moribundAction;      /* 0x2B8 */
-    PolyData poly[POLY_MAX];         /* 0x2D0 */
-    WORK data;                       /* 0x19E0: start of the work data, getWorkSize() bytes */
+    cIdPoly4FT *stockPoly;        /* 0x120: number of full gauges in reserve */
+    cIdPoly4GT *lifeBarLPoly;     /* 0x124 */
+    cIdPoly4GT *lifeBarRPoly;     /* 0x128 */
+    cIdPoly4GT *lifeBarC1Poly;    /* 0x12C */
+    cIdPoly4GT *lifeBarC2Poly;    /* 0x130 */
+    cIdPoly4GT *skillBarLPoly;    /* 0x134 */
+    cIdPoly4GT *skillBarRPoly;    /* 0x138 */
+    cIdPoly4GT *skillBarC1Poly;   /* 0x13C */
+    cIdPoly4GT *skillBarC2Poly;   /* 0x140 */
+    cIdPoly4FT *lifeFrameLPoly;   /* 0x144 */
+    cIdPoly4FT *lifeFrameRPoly;   /* 0x148 */
+    cIdPoly4FT *lifeFrameCPoly;   /* 0x14C */
+    cIdPoly4FT *skillFrameLPoly;  /* 0x150 */
+    cIdPoly4FT *skillFrameRPoly;  /* 0x154 */
+    cIdPoly4FT *skillFrameCPoly;  /* 0x158 */
+    cIdPoly4FT *lifeFlashLPoly;   /* 0x15C: when the health is full again */
+    cIdPoly4FT *lifeFlashRPoly;   /* 0x160 */
+    cIdPoly4FT *lifeFlashCPoly;   /* 0x164 */
+    cIdPoly4FT *skillFlashLPoly;  /* 0x168 */
+    cIdPoly4FT *skillFlashRPoly;  /* 0x16C */
+    cIdPoly4FT *skillFlashCPoly;  /* 0x170 */
+    cIdPoly4GT *skillSliderPoly;  /* 0x174: moves over the gauge while it is not full */
+    cIdPoly4FT *noDataPoly;       /* 0x178: shown and hidden with the others, but POLY_NO_DATA has no data */
+    cIdPoly4FT *lifeImpactLPoly;  /* 0x17C: the health that was just lost */
+    cIdPoly4FT *lifeImpactCPoly;  /* 0x180 */
+    cIdPoly4FT *lifeImpactRPoly;  /* 0x184 */
+    cIdPoly4FT *skillImpactLPoly; /* 0x188 */
+    cIdPoly4FT *skillImpactCPoly; /* 0x18C */
+    cIdPoly4FT *skillImpactRPoly; /* 0x190 */
+    cIdPoly4FT *stockBarLPoly;    /* 0x194 */
+    cIdPoly4FT *stockBarRPoly;    /* 0x198 */
+    cIdPoly4FT *stockBarCPoly;    /* 0x19C */
+    BAR_FLASH lifeFlash;          /* 0x1A0 */
+    BAR_FLASH skillFlash;         /* 0x200 */
+    BAR_IMPACT lifeImpact;        /* 0x260 */
+    BAR_IMPACT skillImpact;       /* 0x280 */
+    BAR_SLIDER skillSlider;       /* 0x2A0 */
+    cActionCtrl moribundAction;   /* 0x2B8 */
+    PolyData poly[POLY_MAX];      /* 0x2D0 */
+    WORK data;                    /* 0x19E0: start of the work data, getWorkSize() bytes */
     /* size 0x1E80 */
 };
 

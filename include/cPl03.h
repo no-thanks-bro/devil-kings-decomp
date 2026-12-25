@@ -35,7 +35,7 @@ public:
     {
         WEP_CLOAK = 2,    /* cPl::plWep: the cloak as it hangs most of the time */
         WEP_CLOAK_GUARD,  /* the cloak while he guards or dodges */
-        WEP_CLOAK_STYLE,  /* the longer cloak of the special attacks 1 and 4 and of the super combo, which hits */
+        WEP_CLOAK_STYLE,  /* the longer cloak, which hits: shown in special attack 1 and the super combo, hidden in special attack 4 */
         WEP_CHAOS,        /* the first of the objects that fly around him in special attack 3 */
         CHAOS_MAX = 4
     };
@@ -84,7 +84,7 @@ public:
     virtual int get_run_motNo() { return dreinOn ? MOT_RYUHA4_RUN : PL_MOT_RUN; }
     virtual int get_wait_motNo() { return chaosWait ? MOT_RYUHA3_WAIT : PL_MOT_WAIT; }
 
-    u8 chaosEffTimer; /* 0x16F0: this, wepEffTimer, bladeEffTimer, dreinEffTimer: frames until an effect appears again */
+    u8 chaosEffTimer; /* 0x16F0: this, wepEffTimer, bladeEffTimer, dreinEffTimer: count up and start again at 0; an effect appears every few frames */
     u8 wepEffTimer;   /* 0x16F1 */
     u8 field_0x16f2[0x1]; /* 0x16F2: not used */
     u8 bladeEffTimer; /* 0x16F3 */

@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* The base class of the developers' menus. */
+/* The background and the frame for the texts of the developers' menus, to judge by the names; nothing calls them. */
 class dbTest
 {
 public:

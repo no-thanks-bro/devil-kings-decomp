@@ -44,7 +44,7 @@ cCockpit_PlayerInfo::cCockpit_PlayerInfo()
     skillFlashRPoly = NULL;
     skillFlashCPoly = NULL;
     skillSliderPoly = NULL;
-    poly178 = NULL;
+    noDataPoly = NULL;
     lifeImpactLPoly = NULL;
     lifeImpactCPoly = NULL;
     lifeImpactRPoly = NULL;
@@ -244,7 +244,7 @@ void cCockpit_PlayerInfo::setPolyDefault()
     initPolyFT(&poly[POLY_SKILL_FLASH_R]);
     initPolyFT(&poly[POLY_SKILL_FLASH_C]);
     initPolyGT(&poly[POLY_SKILL_SLIDER]);
-    initPolyFT(&poly[POLY_31]);
+    initPolyFT(&poly[POLY_NO_DATA]);
     initPolyFT(&poly[POLY_LIFE_IMPACT_L]);
     initPolyFT(&poly[POLY_LIFE_IMPACT_C]);
     initPolyFT(&poly[POLY_LIFE_IMPACT_R]);
@@ -318,7 +318,7 @@ void cCockpit_PlayerInfo::init()
     skillFlashRPoly = grIdDrawManager->ReqIdPoly4FT();
     skillFlashCPoly = grIdDrawManager->ReqIdPoly4FT();
     skillSliderPoly = grIdDrawManager->ReqIdPoly4GT();
-    poly178 = grIdDrawManager->ReqIdPoly4FT();
+    noDataPoly = grIdDrawManager->ReqIdPoly4FT();
     lifeImpactLPoly = grIdDrawManager->ReqIdPoly4FT();
     lifeImpactCPoly = grIdDrawManager->ReqIdPoly4FT();
     lifeImpactRPoly = grIdDrawManager->ReqIdPoly4FT();
@@ -350,7 +350,7 @@ void cCockpit_PlayerInfo::init()
     skillFlashRPoly->SetTexManager(pCockpit->getTexManager());
     skillFlashCPoly->SetTexManager(pCockpit->getTexManager());
     skillSliderPoly->SetTexManager(pCockpit->getTexManager());
-    poly178->SetTexManager(pCockpit->getTexManager());
+    noDataPoly->SetTexManager(pCockpit->getTexManager());
     lifeImpactLPoly->SetTexManager(pCockpit->getTexManager());
     lifeImpactCPoly->SetTexManager(pCockpit->getTexManager());
     lifeImpactRPoly->SetTexManager(pCockpit->getTexManager());
@@ -382,7 +382,7 @@ void cCockpit_PlayerInfo::init()
     skillFlashRPoly->setParent(&base);
     skillFlashCPoly->setParent(&base);
     skillSliderPoly->setParent(&base);
-    poly178->setParent(&base);
+    noDataPoly->setParent(&base);
     lifeImpactLPoly->setParent(&base);
     lifeImpactCPoly->setParent(&base);
     lifeImpactRPoly->setParent(&base);
@@ -448,8 +448,8 @@ void cCockpit_PlayerInfo::release()
         grIdDrawManager->ReturnIdObject(skillFlashCPoly);
     if (skillSliderPoly)
         grIdDrawManager->ReturnIdObject(skillSliderPoly);
-    if (poly178)
-        grIdDrawManager->ReturnIdObject(poly178);
+    if (noDataPoly)
+        grIdDrawManager->ReturnIdObject(noDataPoly);
     if (lifeImpactLPoly)
         grIdDrawManager->ReturnIdObject(lifeImpactLPoly);
     if (lifeImpactCPoly)
@@ -490,7 +490,7 @@ void cCockpit_PlayerInfo::release()
     skillFlashRPoly = NULL;
     skillFlashCPoly = NULL;
     skillSliderPoly = NULL;
-    poly178 = NULL;
+    noDataPoly = NULL;
     lifeImpactLPoly = NULL;
     lifeImpactCPoly = NULL;
     lifeImpactRPoly = NULL;
@@ -1169,7 +1169,7 @@ void cCockpit_PlayerInfo::show()
     skillFlashRPoly->resume();
     skillFlashCPoly->resume();
     skillSliderPoly->resume();
-    poly178->resume();
+    noDataPoly->resume();
     lifeImpactLPoly->resume();
     lifeImpactCPoly->resume();
     lifeImpactRPoly->resume();
@@ -1205,7 +1205,7 @@ void cCockpit_PlayerInfo::hide()
     skillFlashRPoly->hide();
     skillFlashCPoly->hide();
     skillSliderPoly->hide();
-    poly178->hide();
+    noDataPoly->hide();
     lifeImpactLPoly->hide();
     lifeImpactCPoly->hide();
     lifeImpactRPoly->hide();
@@ -1252,7 +1252,7 @@ void cCockpit_PlayerInfo::update()
     skillFlashRPoly->setPoly(&poly[POLY_SKILL_FLASH_R]);
     skillFlashCPoly->setPoly(&poly[POLY_SKILL_FLASH_C]);
     skillSliderPoly->setPoly(&poly[POLY_SKILL_SLIDER]);
-    poly178->setPoly(&poly[POLY_31]);
+    noDataPoly->setPoly(&poly[POLY_NO_DATA]);
     lifeImpactLPoly->setPoly(&poly[POLY_LIFE_IMPACT_L]);
     lifeImpactCPoly->setPoly(&poly[POLY_LIFE_IMPACT_C]);
     lifeImpactRPoly->setPoly(&poly[POLY_LIFE_IMPACT_R]);
@@ -1285,7 +1285,7 @@ void cCockpit_PlayerInfo::update()
     skillFlashRPoly->update();
     skillFlashCPoly->update();
     skillSliderPoly->update();
-    poly178->update();
+    noDataPoly->update();
     lifeImpactLPoly->update();
     lifeImpactCPoly->update();
     lifeImpactRPoly->update();

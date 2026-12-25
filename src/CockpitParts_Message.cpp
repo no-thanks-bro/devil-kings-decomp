@@ -564,14 +564,14 @@ void cCockpit_TacticsMessage::act_PopMessage()
     if (msgInfo) {
         color = backColor;
         switch (msgInfo->type.type1) {
-        case KIND_0:
-            frameColor = color0;
+        case KIND_BLUE:
+            frameColor = frameColorBlue;
             break;
-        case KIND_1:
-            frameColor = color1;
+        case KIND_RED:
+            frameColor = frameColorRed;
             break;
-        case KIND_2:
-            frameColor = color2;
+        case KIND_GREY:
+            frameColor = frameColorGrey;
             break;
         }
     }
@@ -598,13 +598,13 @@ void cCockpit_TacticsMessage::act_PopMessage()
         ColorBlend(poly[POLY_FRAME].rgba, frameColor, act.rgba);
         if (inAction.getAction() == ACTION_END) {
             switch (msgInfo->type.type1) {
-            case KIND_0:
+            case KIND_BLUE:
                 pCockpit->playSE(cCockpit::SE_TACTICS_0, 0);
                 break;
-            case KIND_1:
+            case KIND_RED:
                 pCockpit->playSE(cCockpit::SE_TACTICS_1, 0);
                 break;
-            case KIND_2:
+            case KIND_GREY:
                 pCockpit->playSE(cCockpit::SE_TACTICS_2, 0);
                 break;
             }

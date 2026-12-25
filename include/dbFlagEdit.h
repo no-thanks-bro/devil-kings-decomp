@@ -3,7 +3,8 @@
 
 #include "cMemory.h"
 
-/* The developers' menu that shows and changes the flags of SYSTEM_WORK. */
+/* To judge by its name, the developers' menu that shows and changes the flags of SYSTEM_WORK. The game has only the names
+   of the flags (dbFlagEdit.cpp), none of its code. */
 class dbFlagEdit
 {
 public:

@@ -24,14 +24,14 @@ public:
         MOT_RYUHA4_SHOT = 142,
         MOT_RYUHA4_BEAM = 143,
         MOT_RYUHA4_END = 144,
-        MOT_ROKU = 150, /* draws all six swords; his motion and sequence files do not have it */
+        MOT_ROKU = 150, /* draws all six swords or puts them away; his motion and sequence files do not have it */
         MOT_ROKU_WAIT = 151,
         MOT_ROKU_RUN = 152,
         MOT_ROKU_JUMP_U0 = 153,
         MOT_ROKU_JUMP_U = 154,
         MOT_ROKU_JUMP_D = 155,
         MOT_ROKU_JUMP_LAND = 156,
-        MOT_ROKU_RENDA = 157,   /* the combo with six swords */
+        MOT_ROKU_RENDA = 157,   /* the combo with six swords: its start; then the attacks, each with its way back */
         MOT_ROKU_RENDA_R = 158,
         MOT_ROKU_RENDA_R_END = 159,
         MOT_ROKU_RENDA_L = 160,
@@ -140,14 +140,14 @@ public:
 
     s16 rokuTime;         /* 0x16F0: frames until he puts five of the six swords away again */
     s16 tameTime;         /* 0x16F2: for how many frames the button of special attack 4 was held */
-    s8 keyOff;            /* 0x16F4: the button of the special attack was let go */
+    s8 keyOff;            /* 0x16F4: the button of special attack 1 or 4 was let go, or 4 is fully charged */
     s8 tameLevel;         /* 0x16F5: strength of the beam, 0 to 2 */
     s16 rendaNum;         /* 0x16F6: how often the button was pressed during this attack */
     s16 rendaCount;       /* 0x16F8: number of attacks in the combo with six swords, minus 1 */
     s16 rokuWaitEffTimer;  /* 0x16FA: frames until the next effects at the six swords while he waits */
     s16 rokuEffTimer;      /* 0x16FC: frames until the next effect at his body while he has all six swords */
-    f32 beamLength;       /* 0x1700: distance to the first wall */
-    u8 jumpHit;           /* 0x1704: an attack in the air has hit: the next one can follow at once; nothing sets it back */
+    f32 beamLength;       /* 0x1700: special attack 4: distance to the first wall, from 10 to 320 */
+    u8 jumpHit;           /* 0x1704: a light attack in the air has hit: the next one can follow at once; nothing sets it back */
     /* size 0x1710 */
 };
 

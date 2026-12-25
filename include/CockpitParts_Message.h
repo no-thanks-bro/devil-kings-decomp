@@ -70,18 +70,18 @@ public:
         /* size 0x70 */
     };
 
-    cActionCtrl action120;     /* 0x120: not used, like the others with a number */
+    cActionCtrl actionUnused0; /* 0x120: not used, like the others of this name */
     cActionCtrl faceAction;    /* 0x134 */
     cActionCtrl moveAction;    /* 0x148 */
-    cActionCtrl action15C;     /* 0x15C */
-    cActionCtrl action170;     /* 0x170 */
+    cActionCtrl actionUnused1; /* 0x15C */
+    cActionCtrl actionUnused2; /* 0x170 */
     cActionCtrl textAction;    /* 0x184 */
-    cActionCtrl action198;     /* 0x198 */
-    cActionCtrl action1AC;     /* 0x1AC */
-    cActionCtrl action1C0;     /* 0x1C0 */
+    cActionCtrl actionUnused3; /* 0x198 */
+    cActionCtrl actionUnused4; /* 0x1AC */
+    cActionCtrl actionUnused5; /* 0x1C0 */
     cActionCtrl windowAction;  /* 0x1D4 */
-    cActionCtrl action1E8;     /* 0x1E8 */
-    cActionCtrl action1FC;     /* 0x1FC */
+    cActionCtrl actionUnused6; /* 0x1E8 */
+    cActionCtrl actionUnused7; /* 0x1FC */
     PolyData poly[POLY_MAX];   /* 0x210 */
     VEC faceRect;              /* 0x600: start of the work data, getWorkSize() bytes */
     u8 field_0x610[0x10];      /* 0x610: not used */
@@ -150,12 +150,12 @@ public:
         POLY_FRAME = 2,
         POLY_MAX = 3
     };
-    /* MsgType::type1 */
+    /* MsgType::type1, by the color of the frame */
     enum KIND
     {
-        KIND_0 = 0,
-        KIND_1 = 1,
-        KIND_2 = 2
+        KIND_BLUE = 0,
+        KIND_RED = 1,
+        KIND_GREY = 2
     };
 
     cActionCtrl popAction;   /* 0x120 */
@@ -167,9 +167,9 @@ public:
     f32 textX;               /* 0x3F0: offset from the centre of the image */
     f32 textY;               /* 0x3F4 */
     VEC backColor;           /* 0x400 */
-    VEC color2;              /* 0x410: of the frame, for KIND_2 */
-    VEC color0;              /* 0x420 */
-    VEC color1;              /* 0x430 */
+    VEC frameColorGrey;      /* 0x410: the frame of each KIND */
+    VEC frameColorBlue;      /* 0x420 */
+    VEC frameColorRed;       /* 0x430 */
     cIdPoly4FT *backPoly;    /* 0x440 */
     cIdPoly4FT *framePoly;   /* 0x444 */
     MsgInfo *msgInfo;        /* 0x448: 0 = no message */

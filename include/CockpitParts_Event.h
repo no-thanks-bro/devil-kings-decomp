@@ -136,45 +136,45 @@ public:
         POLY_TOP = 1, /* the black bars */
         POLY_BOTTOM = 2,
         POLY_CURTAIN = 3, /* covers the screen */
-        POLY_EDGE0 = 4,   /* the edges of the curtain, a strip that fades out; 1 and 3 have no width in the file */
-        POLY_EDGE1 = 5,
-        POLY_EDGE2 = 6,
-        POLY_EDGE3 = 7,
+        POLY_EDGE_L = 4,  /* the edges of the curtain, a strip that fades out; L2 and R2 have no width in the file */
+        POLY_EDGE_L2 = 5,
+        POLY_EDGE_R = 6,
+        POLY_EDGE_R2 = 7,
         POLY_MAX = 8
     };
 
-    cActionTex scopeAction;       /* 0x120 */
-    cActionTex evAction;          /* 0x13C: the image in the bars */
-    cActionTex evNameAction;      /* 0x158 */
-    cActionCtrl blackOutAction;   /* 0x174 */
-    PolyData poly[POLY_MAX];      /* 0x190 */
-    Action3 blackOutIn;           /* 0x610: start of the work data, getWorkSize() bytes */
-    Action3 blackOutOut;          /* 0x680 */
-    u8 field_0x6f0[0x10];         /* 0x6F0: not used */
-    VEC evNameRect[2];            /* 0x700: the two lines */
-    u8 field_0x720[0x20];         /* 0x720: not used */
-    cIdPoly4F *topPoly;           /* 0x740 */
-    cIdPoly4F *bottomPoly;        /* 0x744 */
-    cLoadAsync evLoad;            /* 0x748: no longer loads anything, like evNameLoad */
-    void *evTex;                  /* 0x760 */
-    u32 evTexFileNo;              /* 0x764 */
-    int flgUseOtherTex;           /* 0x768 */
-    cLoadAsync evNameLoad;        /* 0x76C */
-    void *evNameTex;              /* 0x784 */
-    u32 evNameTexFileNo;          /* 0x788 */
-    int isEvNameDrawn;            /* 0x78C */
-    cIdPoly4F *curtainPoly;       /* 0x790 */
-    cIdPoly4FT *edgePoly0;        /* 0x794 */
-    cIdPoly4FT *edgePoly1;        /* 0x798 */
-    cIdPoly4FT *edgePoly2;        /* 0x79C */
-    cIdPoly4FT *edgePoly3;        /* 0x7A0 */
-    Action3 *blackOut;            /* 0x7A4: blackOutIn or blackOutOut */
-    cIdPoly4FT *blackCurtain;     /* 0x7A8: a second curtain, in front of the bars */
-    f32 blackOutTime;             /* 0x7AC */
-    VEC whiteOutColor;            /* 0x7B0 */
-    int isBlackOutEnd;            /* 0x7C0: 1 = the curtain is hidden when the action has ended */
-    u16 msgNo;                    /* 0x7C4 */
-    int isMsg;                    /* 0x7C8 */
+    cActionTex scopeAction;     /* 0x120 */
+    cActionTex evAction;        /* 0x13C: the image in the bars */
+    cActionTex evNameAction;    /* 0x158 */
+    cActionCtrl blackOutAction; /* 0x174 */
+    PolyData poly[POLY_MAX];    /* 0x190 */
+    Action3 blackOutIn;         /* 0x610: start of the work data, getWorkSize() bytes */
+    Action3 blackOutOut;        /* 0x680 */
+    u8 field_0x6f0[0x10];       /* 0x6F0: not used */
+    VEC evNameRect[2];          /* 0x700: the two lines */
+    u8 field_0x720[0x20];       /* 0x720: not used */
+    cIdPoly4F *topPoly;         /* 0x740 */
+    cIdPoly4F *bottomPoly;      /* 0x744 */
+    cLoadAsync evLoad;          /* 0x748: no longer loads anything, like evNameLoad */
+    void *evTex;                /* 0x760 */
+    u32 evTexFileNo;            /* 0x764 */
+    int flgUseOtherTex;         /* 0x768 */
+    cLoadAsync evNameLoad;      /* 0x76C */
+    void *evNameTex;            /* 0x784 */
+    u32 evNameTexFileNo;        /* 0x788 */
+    int isEvNameDrawn;          /* 0x78C */
+    cIdPoly4F *curtainPoly;     /* 0x790 */
+    cIdPoly4FT *edgeLPoly;      /* 0x794 */
+    cIdPoly4FT *edgeL2Poly;     /* 0x798 */
+    cIdPoly4FT *edgeRPoly;      /* 0x79C */
+    cIdPoly4FT *edgeR2Poly;     /* 0x7A0 */
+    Action3 *blackOut;          /* 0x7A4: blackOutIn or blackOutOut */
+    cIdPoly4FT *blackCurtain;   /* 0x7A8: a second curtain, in front of the bars */
+    f32 blackOutTime;           /* 0x7AC */
+    VEC whiteOutColor;          /* 0x7B0 */
+    int isBlackOutEnd;          /* 0x7C0: 1 = the curtain is hidden when the action has ended */
+    u16 msgNo;                  /* 0x7C4 */
+    int isMsg;                  /* 0x7C8 */
     /* size 0x7D0 */
 };
 

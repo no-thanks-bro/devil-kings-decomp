@@ -3,7 +3,7 @@
 
 #include "cMemory.h"
 
-/* The developers' tool that places the points where enemies appear. */
+/* To judge by its name, the developers' tool that places the points where enemies appear. The game has none of its code. */
 class dbSetGene
 {
 public:

@@ -3,7 +3,7 @@
 
 #include "cMemory.h"
 
-/* The developers' tool for the lights. */
+/* To judge by its name, the developers' tool for the lights. The game has none of its code. */
 class dbLight
 {
 public:

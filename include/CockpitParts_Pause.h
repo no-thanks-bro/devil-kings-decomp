@@ -40,7 +40,7 @@ public:
     /* size 0x1E0 */
 };
 
-/* The images of the pause menu; those without a name of their own have their number in the file. */
+/* The images that all pages of the pause menu share. */
 class cIdPolyGroupe_Common : public cIdPolyGroup
 {
 public:
@@ -48,9 +48,9 @@ public:
     ~cIdPolyGroupe_Common();
     void init();
 
-    cIdPoly4F *backPoly;    /* 0x54: darkens the battle */
-    cIdPoly4FT *poly1;      /* 0x58 */
-    cIdPoly4FT *cursorPoly; /* 0x5C */
+    cIdPoly4F *backPoly;       /* 0x54: darkens the battle */
+    cIdPoly4FT *buttonBarPoly; /* 0x58: the strip behind the buttons at the bottom */
+    cIdPoly4FT *cursorPoly;    /* 0x5C */
     /* size 0x60 */
 };
 
@@ -61,17 +61,17 @@ public:
     ~cIdPolyGroup_Menu();
     void init();
 
-    cIdPoly4FT *poly10;  /* 0x54 */
-    cIdPoly4FT *poly11;  /* 0x58 */
-    cIdPoly4FT *poly12;  /* 0x5C */
-    cIdPoly4FT *plFacePoly; /* 0x60 */
-    cIdPoly4FT *plNamePoly; /* 0x64 */
-    cIdPoly4FT *emFacePoly; /* 0x68: opposite the player; in STAGE_DEFENCE it has another position */
-    cIdPoly4FT *emNamePoly; /* 0x6C */
-    cIdPoly4FT *poly15;  /* 0x70 */
-    cIdPoly4FT *poly16;  /* 0x74 */
-    cIdPoly4FT *poly17;  /* 0x78 */
-    cIdPoly4FT *poly18;  /* 0x7C */
+    cIdPoly4FT *stageNamePoly;    /* 0x54: the name of the stage */
+    cIdPoly4FT *winIconPoly;      /* 0x58: a crown, above the condition for winning */
+    cIdPoly4FT *loseIconPoly;     /* 0x5C: a skull, above the condition for losing */
+    cIdPoly4FT *plFacePoly;       /* 0x60 */
+    cIdPoly4FT *plNamePoly;       /* 0x64 */
+    cIdPoly4FT *emFacePoly;       /* 0x68: opposite the player; in STAGE_DEFENCE it has another position */
+    cIdPoly4FT *emNamePoly;       /* 0x6C */
+    cIdPoly4FT *vsPoly;           /* 0x70: "VS" between the two faces */
+    cIdPoly4FT *selectButtonPoly; /* 0x74: the buttons, each before its text: the direction buttons */
+    cIdPoly4FT *okButtonPoly;     /* 0x78: cross */
+    cIdPoly4FT *startButtonPoly;  /* 0x7C: START */
     /* size 0x80 */
 };
 
@@ -82,11 +82,11 @@ public:
     ~cIdPolyGroup_Option();
     void init();
 
-    cIdPoly4FT *poly3;  /* 0x54 */
-    cIdPoly4FT *poly20; /* 0x58 */
-    cIdPoly4FT *poly23; /* 0x5C */
-    cIdPoly4FT *poly24; /* 0x60 */
-    cIdPoly4FT *poly25; /* 0x64 */
+    cIdPoly4FT *buttonBar2Poly;    /* 0x54: a second strip above the one of cIdPolyGroupe_Common */
+    cIdPoly4FT *titlePoly;         /* 0x58: "Options" */
+    cIdPoly4FT *selectButtonPoly;  /* 0x5C: the direction buttons */
+    cIdPoly4FT *defaultButtonPoly; /* 0x60: square: restores the defaults */
+    cIdPoly4FT *cancelButtonPoly;  /* 0x64: triangle */
     /* size 0x68 */
 };
 
@@ -97,9 +97,9 @@ public:
     ~cIdPolyGroup_Confirm();
     void init();
 
-    cIdPoly4FT *poly50; /* 0x54 */
-    cIdPoly4FT *poly51; /* 0x58 */
-    cIdPoly4FT *poly52; /* 0x5C */
+    cIdPoly4FT *selectButtonPoly; /* 0x54: the direction buttons */
+    cIdPoly4FT *okButtonPoly;     /* 0x58: cross */
+    cIdPoly4FT *cancelButtonPoly; /* 0x5C: triangle */
     /* size 0x60 */
 };
 

@@ -15,7 +15,7 @@ public:
     };
     enum /* cPl::ckPlFlagBits */
     {
-        CK_SP_COMBO = 0x40 /* the super combo is running; only set */
+        CK_SP_COMBO = 0x40 /* the super combo is running; nothing asks for it */
     };
     enum /* wepEffStep: which effect of the sequence is active on the weapon */
     {

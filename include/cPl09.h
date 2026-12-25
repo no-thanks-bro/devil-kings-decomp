@@ -55,7 +55,7 @@ public:
     };
     enum /* plWep */
     {
-        WEP_BUNSHIN = 2 /* his three doubles (cPlWep0905); an enemy has none */
+        WEP_BUNSHIN = 2 /* his three doubles (cPlWep0905); one that the AI plays has none */
     };
     enum /* chain_eff_set() */
     {

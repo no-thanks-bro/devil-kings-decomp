@@ -29,7 +29,7 @@ public:
     enum /* plWep */
     {
         WEP_MODE = 2,   /* changes its shape with the mode */
-        WEP_SP = 3,     /* for the super combo; the enemy version has none */
+        WEP_SP = 3,     /* for the super combo; one that the AI plays has none */
         WEP_SHIELD = 4, /* the shields of the forest */
         SHIELD_MAX = 4
     };
@@ -61,7 +61,7 @@ public:
     virtual int plRyuhaOkCk(u8 no);
     u8 get_mode_step() { return mode_step; }
 
-    u8 mode_step;            /* 0x16F0: 0 to 2: the level of the mode */
+    u8 mode_step;            /* 0x16F0: level of the mode: 2 in the wind and the forest, 0 in the others and without a mode */
     s8 windEffTimer;         /* 0x16F1 */
     s16 modeTime;            /* 0x16F2: frames until the mode ends */
     s8 mountainEffTimer;     /* 0x16F4 */

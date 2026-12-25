@@ -269,52 +269,52 @@ void cCockpit_Pause::setPolyDefault()
 void cCockpit_Pause::setUpdateFlag()
 {
     commonPoly.backPoly->setUpdateFlag(cIdObject::UPDATE_RGBA);
-    commonPoly.poly1->setUpdateFlag(0);
+    commonPoly.buttonBarPoly->setUpdateFlag(0);
     commonPoly.cursorPoly->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA);
-    menuPoly.poly10->setUpdateFlag(0);
-    menuPoly.poly11->setUpdateFlag(0);
-    menuPoly.poly12->setUpdateFlag(0);
+    menuPoly.stageNamePoly->setUpdateFlag(0);
+    menuPoly.winIconPoly->setUpdateFlag(0);
+    menuPoly.loseIconPoly->setUpdateFlag(0);
     menuPoly.plFacePoly->setUpdateFlag(0);
     menuPoly.plNamePoly->setUpdateFlag(0);
     menuPoly.emFacePoly->setUpdateFlag(cIdObject::UPDATE_XYWH);
     menuPoly.emNamePoly->setUpdateFlag(0);
-    menuPoly.poly15->setUpdateFlag(0);
-    menuPoly.poly16->setUpdateFlag(0);
-    menuPoly.poly17->setUpdateFlag(0);
-    menuPoly.poly18->setUpdateFlag(0);
-    optionPoly.poly20->setUpdateFlag(0);
-    optionPoly.poly23->setUpdateFlag(0);
-    optionPoly.poly24->setUpdateFlag(0);
-    optionPoly.poly25->setUpdateFlag(0);
-    confirmPoly.poly50->setUpdateFlag(0);
-    confirmPoly.poly51->setUpdateFlag(0);
-    confirmPoly.poly52->setUpdateFlag(0);
+    menuPoly.vsPoly->setUpdateFlag(0);
+    menuPoly.selectButtonPoly->setUpdateFlag(0);
+    menuPoly.okButtonPoly->setUpdateFlag(0);
+    menuPoly.startButtonPoly->setUpdateFlag(0);
+    optionPoly.titlePoly->setUpdateFlag(0);
+    optionPoly.selectButtonPoly->setUpdateFlag(0);
+    optionPoly.defaultButtonPoly->setUpdateFlag(0);
+    optionPoly.cancelButtonPoly->setUpdateFlag(0);
+    confirmPoly.selectButtonPoly->setUpdateFlag(0);
+    confirmPoly.okButtonPoly->setUpdateFlag(0);
+    confirmPoly.cancelButtonPoly->setUpdateFlag(0);
 }
 
 void cCockpit_Pause::setIDPoly(cLoadID *loadID)
 {
     commonPoly.backPoly->setPoly(&loadID->getPolyDataID(0)->poly);
-    commonPoly.poly1->setPoly(&loadID->getPolyDataID(1)->poly);
+    commonPoly.buttonBarPoly->setPoly(&loadID->getPolyDataID(1)->poly);
     commonPoly.cursorPoly->setPoly(&loadID->getPolyDataID(2)->poly);
-    menuPoly.poly10->setPoly(&loadID->getPolyDataID(10)->poly);
-    menuPoly.poly11->setPoly(&loadID->getPolyDataID(11)->poly);
-    menuPoly.poly12->setPoly(&loadID->getPolyDataID(12)->poly);
+    menuPoly.stageNamePoly->setPoly(&loadID->getPolyDataID(10)->poly);
+    menuPoly.winIconPoly->setPoly(&loadID->getPolyDataID(11)->poly);
+    menuPoly.loseIconPoly->setPoly(&loadID->getPolyDataID(12)->poly);
     menuPoly.plFacePoly->setPoly(&loadID->getPolyDataID(13)->poly);
     menuPoly.plNamePoly->setPoly(&loadID->getPolyDataID(40)->poly);
     menuPoly.emFacePoly->setPoly(&loadID->getPolyDataID(14)->poly);
     menuPoly.emNamePoly->setPoly(&loadID->getPolyDataID(41)->poly);
-    menuPoly.poly15->setPoly(&loadID->getPolyDataID(15)->poly);
-    menuPoly.poly16->setPoly(&loadID->getPolyDataID(16)->poly);
-    menuPoly.poly17->setPoly(&loadID->getPolyDataID(17)->poly);
-    menuPoly.poly18->setPoly(&loadID->getPolyDataID(18)->poly);
-    optionPoly.poly3->setPoly(&loadID->getPolyDataID(3)->poly);
-    optionPoly.poly20->setPoly(&loadID->getPolyDataID(20)->poly);
-    optionPoly.poly23->setPoly(&loadID->getPolyDataID(23)->poly);
-    optionPoly.poly24->setPoly(&loadID->getPolyDataID(24)->poly);
-    optionPoly.poly25->setPoly(&loadID->getPolyDataID(25)->poly);
-    confirmPoly.poly50->setPoly(&loadID->getPolyDataID(50)->poly);
-    confirmPoly.poly51->setPoly(&loadID->getPolyDataID(51)->poly);
-    confirmPoly.poly52->setPoly(&loadID->getPolyDataID(52)->poly);
+    menuPoly.vsPoly->setPoly(&loadID->getPolyDataID(15)->poly);
+    menuPoly.selectButtonPoly->setPoly(&loadID->getPolyDataID(16)->poly);
+    menuPoly.okButtonPoly->setPoly(&loadID->getPolyDataID(17)->poly);
+    menuPoly.startButtonPoly->setPoly(&loadID->getPolyDataID(18)->poly);
+    optionPoly.buttonBar2Poly->setPoly(&loadID->getPolyDataID(3)->poly);
+    optionPoly.titlePoly->setPoly(&loadID->getPolyDataID(20)->poly);
+    optionPoly.selectButtonPoly->setPoly(&loadID->getPolyDataID(23)->poly);
+    optionPoly.defaultButtonPoly->setPoly(&loadID->getPolyDataID(24)->poly);
+    optionPoly.cancelButtonPoly->setPoly(&loadID->getPolyDataID(25)->poly);
+    confirmPoly.selectButtonPoly->setPoly(&loadID->getPolyDataID(50)->poly);
+    confirmPoly.okButtonPoly->setPoly(&loadID->getPolyDataID(51)->poly);
+    confirmPoly.cancelButtonPoly->setPoly(&loadID->getPolyDataID(52)->poly);
     bgmBar.setPolyTemplete(&loadID->getPolyDataID(21)->poly, &loadID->getPolyDataID(22)->poly);
     seBar.setPolyTemplete(&loadID->getPolyDataID(21)->poly, &loadID->getPolyDataID(22)->poly);
     voiceBar.setPolyTemplete(&loadID->getPolyDataID(21)->poly, &loadID->getPolyDataID(22)->poly);
@@ -906,7 +906,7 @@ void cBlockBar::setBlock(int num)
 cIdPolyGroupe_Common::cIdPolyGroupe_Common()
 {
     backPoly = NULL;
-    poly1 = NULL;
+    buttonBarPoly = NULL;
     cursorPoly = NULL;
 }
 
@@ -919,26 +919,26 @@ void cIdPolyGroupe_Common::init()
 {
     release();
     backPoly = grIdDrawManager->ReqIdPoly4F();
-    poly1 = grIdDrawManager->ReqIdPoly4FT();
+    buttonBarPoly = grIdDrawManager->ReqIdPoly4FT();
     cursorPoly = grIdDrawManager->ReqIdPoly4FT();
     set(backPoly);
-    set(poly1);
+    set(buttonBarPoly);
     set(cursorPoly);
 }
 
 cIdPolyGroup_Menu::cIdPolyGroup_Menu()
 {
-    poly10 = NULL;
-    poly11 = NULL;
-    poly12 = NULL;
+    stageNamePoly = NULL;
+    winIconPoly = NULL;
+    loseIconPoly = NULL;
     plFacePoly = NULL;
     plNamePoly = NULL;
     emFacePoly = NULL;
     emNamePoly = NULL;
-    poly15 = NULL;
-    poly16 = NULL;
-    poly17 = NULL;
-    poly18 = NULL;
+    vsPoly = NULL;
+    selectButtonPoly = NULL;
+    okButtonPoly = NULL;
+    startButtonPoly = NULL;
 }
 
 cIdPolyGroup_Menu::~cIdPolyGroup_Menu()
@@ -949,37 +949,37 @@ cIdPolyGroup_Menu::~cIdPolyGroup_Menu()
 void cIdPolyGroup_Menu::init()
 {
     release();
-    poly10 = grIdDrawManager->ReqIdPoly4FT();
-    poly11 = grIdDrawManager->ReqIdPoly4FT();
-    poly12 = grIdDrawManager->ReqIdPoly4FT();
+    stageNamePoly = grIdDrawManager->ReqIdPoly4FT();
+    winIconPoly = grIdDrawManager->ReqIdPoly4FT();
+    loseIconPoly = grIdDrawManager->ReqIdPoly4FT();
     plFacePoly = grIdDrawManager->ReqIdPoly4FT();
     plNamePoly = grIdDrawManager->ReqIdPoly4FT();
     emFacePoly = grIdDrawManager->ReqIdPoly4FT();
     emNamePoly = grIdDrawManager->ReqIdPoly4FT();
-    poly15 = grIdDrawManager->ReqIdPoly4FT();
-    poly16 = grIdDrawManager->ReqIdPoly4FT();
-    poly17 = grIdDrawManager->ReqIdPoly4FT();
-    poly18 = grIdDrawManager->ReqIdPoly4FT();
-    set(poly10);
-    set(poly11);
-    set(poly12);
+    vsPoly = grIdDrawManager->ReqIdPoly4FT();
+    selectButtonPoly = grIdDrawManager->ReqIdPoly4FT();
+    okButtonPoly = grIdDrawManager->ReqIdPoly4FT();
+    startButtonPoly = grIdDrawManager->ReqIdPoly4FT();
+    set(stageNamePoly);
+    set(winIconPoly);
+    set(loseIconPoly);
     set(plFacePoly);
     set(plNamePoly);
     set(emFacePoly);
     set(emNamePoly);
-    set(poly15);
-    set(poly16);
-    set(poly17);
-    set(poly18);
+    set(vsPoly);
+    set(selectButtonPoly);
+    set(okButtonPoly);
+    set(startButtonPoly);
 }
 
 cIdPolyGroup_Option::cIdPolyGroup_Option()
 {
-    poly3 = NULL;
-    poly20 = NULL;
-    poly23 = NULL;
-    poly24 = NULL;
-    poly25 = NULL;
+    buttonBar2Poly = NULL;
+    titlePoly = NULL;
+    selectButtonPoly = NULL;
+    defaultButtonPoly = NULL;
+    cancelButtonPoly = NULL;
 }
 
 cIdPolyGroup_Option::~cIdPolyGroup_Option()
@@ -990,23 +990,23 @@ cIdPolyGroup_Option::~cIdPolyGroup_Option()
 void cIdPolyGroup_Option::init()
 {
     release();
-    poly3 = grIdDrawManager->ReqIdPoly4FT();
-    poly20 = grIdDrawManager->ReqIdPoly4FT();
-    poly23 = grIdDrawManager->ReqIdPoly4FT();
-    poly24 = grIdDrawManager->ReqIdPoly4FT();
-    poly25 = grIdDrawManager->ReqIdPoly4FT();
-    set(poly3);
-    set(poly20);
-    set(poly23);
-    set(poly24);
-    set(poly25);
+    buttonBar2Poly = grIdDrawManager->ReqIdPoly4FT();
+    titlePoly = grIdDrawManager->ReqIdPoly4FT();
+    selectButtonPoly = grIdDrawManager->ReqIdPoly4FT();
+    defaultButtonPoly = grIdDrawManager->ReqIdPoly4FT();
+    cancelButtonPoly = grIdDrawManager->ReqIdPoly4FT();
+    set(buttonBar2Poly);
+    set(titlePoly);
+    set(selectButtonPoly);
+    set(defaultButtonPoly);
+    set(cancelButtonPoly);
 }
 
 cIdPolyGroup_Confirm::cIdPolyGroup_Confirm()
 {
-    poly50 = NULL;
-    poly51 = NULL;
-    poly52 = NULL;
+    selectButtonPoly = NULL;
+    okButtonPoly = NULL;
+    cancelButtonPoly = NULL;
 }
 
 cIdPolyGroup_Confirm::~cIdPolyGroup_Confirm()
@@ -1017,10 +1017,10 @@ cIdPolyGroup_Confirm::~cIdPolyGroup_Confirm()
 void cIdPolyGroup_Confirm::init()
 {
     release();
-    poly50 = grIdDrawManager->ReqIdPoly4FT();
-    poly51 = grIdDrawManager->ReqIdPoly4FT();
-    poly52 = grIdDrawManager->ReqIdPoly4FT();
-    set(poly50);
-    set(poly51);
-    set(poly52);
+    selectButtonPoly = grIdDrawManager->ReqIdPoly4FT();
+    okButtonPoly = grIdDrawManager->ReqIdPoly4FT();
+    cancelButtonPoly = grIdDrawManager->ReqIdPoly4FT();
+    set(selectButtonPoly);
+    set(okButtonPoly);
+    set(cancelButtonPoly);
 }

@@ -188,8 +188,8 @@ public:
     VEC mapXYWH;                 /* 0x870: start of the work data, getWorkSize() bytes */
     f32 mapScale[20];            /* 0x880: for each stage */
     Action3 blinkAction;         /* 0x8D0 */
-    Action3 action1;             /* 0x940: not used, like the next one */
-    Action3 action2;             /* 0x9B0 */
+    Action3 actionUnused;        /* 0x940: not used, like the next one */
+    Action3 actionUnused2;       /* 0x9B0 */
     Action3 goalAction;          /* 0xA20 */
     Action3 bossAction;          /* 0xA90 */
     VEC colorNone;              /* 0xB00 */

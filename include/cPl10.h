@@ -48,7 +48,7 @@ public:
     virtual int plRyuhaOkCk(u8 no);
     u8 *get_sui_end_flag() { return &sui_end_flag; }
 
-    u8 sui_end_flag;      /* 0x16F0: 1 = he still drains the health of the enemy */
+    u8 sui_end_flag;      /* 0x16F0: special attack 1: 1 from its start until the draining ends; at 0 the enemy is let go */
     /* size 0x1700 */
 };
 

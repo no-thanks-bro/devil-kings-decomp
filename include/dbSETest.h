@@ -3,7 +3,7 @@
 
 #include "cMemory.h"
 
-/* The developers' menu that plays the sound effects. */
+/* To judge by its name, the developers' menu that plays the sound effects. The game has none of its code. */
 class dbSETest
 {
 public:

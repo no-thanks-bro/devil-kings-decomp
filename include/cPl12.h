@@ -38,7 +38,7 @@ public:
     void hadou_shot_eff_set();
     virtual void r1_spCombo();
 
-    s16 tameTime;         /* 0x16F0: how long the button of special attack 4 has been held */
+    s16 tameTime;         /* 0x16F0: for how many frames special attack 4 has been charged up */
     s8 tameLevel;         /* 0x16F2: how far the shot is charged, 0 to 2 */
     /* size 0x1700 */
 };

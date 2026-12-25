@@ -4,7 +4,7 @@
 #include "types.h"
 #include "cPl.h"
 
-/* The character with the quickest attacks. */
+/* Kenshin: has a long sword that he keeps in its sheath. */
 class cPl06 : public cPl
 {
 public:
