@@ -70,8 +70,8 @@ enum
 
 enum
 {
-    WEP_ARMOR = 2,   /* plWep: the first piece of armor */
-    RYUHA_ARMOR = 4, /* the special attack with the pieces of armor */
+    WEP_ARMOR = 2,   /* plWep: the first piece of armour */
+    RYUHA_ARMOR = 4, /* the special attack with the pieces of armour */
     SEQ_NO_WEP_EFF = 0x40000000
 };
 
@@ -862,7 +862,7 @@ void cPl10::hyaku_eff_set()
     }
 }
 
-/* Five pieces of armor protect him until hits have broken them (cPlWep1005). */
+/* Five pieces of armour protect him until hits have broken them (cPlWep1005). */
 void cPl10::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1048,7 +1048,7 @@ void cPl10::r1_spCombo()
     }
 }
 
-/* No new armor as long as a piece of the old one is left. */
+/* No new armour as long as a piece of the old one is left. */
 int cPl10::plRyuhaOkCk(u8 no)
 {
     if (no == RYUHA_ARMOR) {

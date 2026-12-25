@@ -48,18 +48,18 @@ public:
         CK_WEP_EFF_L = 0x20,
         CK_WEP_EFF_EVENT_R = 0x40, /* the same in a cutscene */
         CK_WEP_EFF_EVENT_L = 0x80,
-        CK_ARMOR = 0x100, /* the pieces of armor of special attack 5 exist */
+        CK_ARMOR = 0x100, /* the pieces of armour of special attack 5 exist */
         CK_COMBO_TIMER_STOP = 0x200 /* special attack 0 has stopped the combo timer */
     };
     enum
     {
-        ARMOR_MAX = 4 /* pieces of armor */
+        ARMOR_MAX = 4 /* pieces of armour */
     };
     enum /* plWep */
     {
         WEP_KAGE = 2, /* the player's three doubles (cPlWep1505) */
         WEP_WING = 5, /* the bird that carries the player while gliding (cPlWep1507) */
-        WEP_ARMOR = 6 /* the pieces of armor (cPlWep1500) */
+        WEP_ARMOR = 6 /* the pieces of armour (cPlWep1500) */
     };
 
     s8 get_ArmorNum() { return armorNum; }
@@ -68,7 +68,7 @@ public:
     void addArmorOnNum() { armorOnNum++; }
 
     u8 field_0x16f0[0x4]; /* 0x16F0: not used */
-    s16 armorTime;        /* 0x16F4: frames until the armor is gone */
+    s16 armorTime;        /* 0x16F4: frames until the armour is gone */
     u8 nextAtkOk;         /* 0x16F6: the next light attack in the air can follow; nothing sets it back */
     s8 hitRyuha3Time;     /* 0x16F7: frames after a hit in which the player can vanish */
     s8 armorOnNum;        /* 0x16F8: number of pieces that are drawn */

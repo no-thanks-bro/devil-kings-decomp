@@ -1042,7 +1042,7 @@ void cPl05::r1_spCombo()
 }
 
 /* The super combo, for SP_TIME frames: he is free to fight, his attacks are stronger, a light goes with him, and
-   every 30 frames a ball of fire falls from above. Then the sound of the weapon 3, and whether the weapon is shown. */
+   every 30 frames a burning rock falls from above. Then the sound of the weapon 3, and whether the weapon is shown. */
 void cPl05::plCk()
 {
     VEC effPos = {0.0f, 0.0f, 10.0f, 1.0f};

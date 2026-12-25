@@ -89,7 +89,7 @@ enum
 {
     WEP_SP = 2,     /* for the super combo; one that the AI plays has none */
     WEP_RYUHA1 = 3, /* only used in special attack 1 */
-    WEP_ARMOR = 4   /* the pieces of armor of special attack 4 */
+    WEP_ARMOR = 4   /* the pieces of armour of special attack 4 */
 };
 
 /* cPl::ckPlFlagBits: what is active now */
@@ -105,7 +105,7 @@ enum
 enum
 {
     SEQ_NO_WEP_EFF = 0x40000000, /* in a cutscene: the weapons without their effect */
-    ARMOR_MAX = 5,               /* the pieces of armor of special attack 4 */
+    ARMOR_MAX = 5,               /* the pieces of armour of special attack 4 */
     PARTS_WHEEL = 29, /* the machine: this joint and the next one turn */
     SHOT_NUM = 3                 /* how many shots at most while the button is pressed again and again */
 };
@@ -1076,7 +1076,7 @@ void cPl11::rush_hit_set()
     pl_AttackCk(&work, 12.0f, hitPos, oldHitPos, CPL_ATK_TYPE_RYUHA3, 1, 9);
 }
 
-/* Five pieces of armor protect him until hits have broken them (cPlWep1107). */
+/* Five pieces of armour protect him until hits have broken them (cPlWep1107). */
 void cPl11::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1099,7 +1099,7 @@ void cPl11::r1_Attack_ryuha4()
     case 1: /* only reached from case 0 */
         rno2++;
         /* fall through */
-    case 2: /* at frame 2 he gets the armor */
+    case 2: /* at frame 2 he gets the armour */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 pl_to_normal();
@@ -1348,7 +1348,7 @@ void cPl11::parts_rot_proc()
     }
 }
 
-/* No new armor as long as a piece of the old one is left. */
+/* No new armour as long as a piece of the old one is left. */
 int cPl11::plRyuhaOkCk(u8 no)
 {
     if (no == 4 && armorNum)

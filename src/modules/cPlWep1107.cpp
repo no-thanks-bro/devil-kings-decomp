@@ -73,7 +73,7 @@ void cPlWep1107::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
-/* A piece of the armor: hidden until the player has the armor and at least subKind + 1 pieces are left, then it appears
+/* A piece of the armour: hidden until the player has the armour and at least subKind + 1 pieces are left, then it appears
    and stays around him. */
 void cPlWep1107::r0_move()
 {

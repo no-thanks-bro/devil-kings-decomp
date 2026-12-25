@@ -107,7 +107,7 @@ enum
 {
     RYUHA3 = 3,              /* the special attack in which the player vanishes */
     RYUHA4 = 4,              /* the whirlwind */
-    RYUHA5 = 5,              /* the pieces of armor */
+    RYUHA5 = 5,              /* the pieces of armour */
     ARMOR_TIME = 900,        /* duration in frames */
     SP_COMBO_TIME = 210,
     HIT_RYUHA3_TIME = 10,
@@ -157,7 +157,7 @@ cPl15::~cPl15()
 {
 }
 
-/* Besides the two shurikens: the three doubles (WEP_KAGE), the bird (WEP_WING), and pieces of armor if special attack 5
+/* Besides the two shurikens: the three doubles (WEP_KAGE), the bird (WEP_WING), and pieces of armour if special attack 5
    is equipped. */
 void cPl15::CreateWeapon()
 {
@@ -277,7 +277,7 @@ void cPl15::Release()
     commonRelease();
 }
 
-/* Every frame: the end of special attack 0 and of the pieces of armor, and special attack 3, which only starts here. */
+/* Every frame: the end of special attack 0 and of the pieces of armour, and special attack 3, which only starts here. */
 void cPl15::plCk()
 {
     if (ck_PlFlag(CK_RYUHA0) == 1 && !((plStatusOld & PL_STATUS_RYUHA) && nowAttackType == CPL_ATK_TYPE_RYUHA0)) {
@@ -1358,7 +1358,7 @@ void cPl15::r1_Attack_ryuha4()
     checkPadChangeAction(&seq);
 }
 
-/* For a while pieces of armor move with the player and hurt the enemies they touch (cPlWep1500). */
+/* For a while pieces of armour move with the player and hurt the enemies they touch (cPlWep1500). */
 void cPl15::r1_Attack_ryuha5()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1380,7 +1380,7 @@ void cPl15::r1_Attack_ryuha5()
     case 1: /* only right after case 0 */
         rno2++;
         /* fall through */
-    case 2: /* at frame 2 the player gets the armor */
+    case 2: /* at frame 2 the player gets the armour */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();

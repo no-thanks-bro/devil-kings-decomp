@@ -50,7 +50,7 @@ public:
     s16 wepEffTimer;      /* 0x16FA: counts to 100: the effects of the weapons 4 and 5 */
     f32 motSpeed;         /* 0x16FC: special attack 4: speed of its motion */
     u8 shingenOn;         /* 0x1700: LORD_SHINGEN helps him (plEquip_Shingen) */
-    s16 shingenTimer;     /* 0x1702: counts to 120: the voice and the ball of fire */
+    s16 shingenTimer;     /* 0x1702: counts to 120: the voice and the burning rock */
     u8 jumpHit;           /* 0x1704: a light attack in the air has hit: the next one can follow at once; nothing sets it back */
     /* size 0x1710 */
 };
