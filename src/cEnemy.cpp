@@ -17,7 +17,7 @@
 
 void cEnemy::CalcWorldLight()
 {
-    int no = 15;
+    int no = cWorldLight::CHR_MODEL;
     VEC ambient = {1.0f, 1.0f, 1.0f, 1.0f};
 
     if ((u32)(id - 1) <= 20)

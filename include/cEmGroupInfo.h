@@ -72,6 +72,14 @@ public:
         EM_INFO_4000 = 0x4000,       /* on horses; nothing reads it */
         EM_INFO_NO_DIE_MSG = 0x2000 /* nothing is said when this friend is beaten */
     };
+    enum KEY_FLAG /* the sign over the head of one that matters for the battle */
+    {
+        KEY_BUSYOU = 0x1, /* a commander; without it nothing is said when he is beaten */
+        KEY_BOMB = 0x2,   /* the bomb of r002 */
+        KEY_GATE = 0x4,   /* those that come out of the gate of r000 */
+        KEY_KIBA = 0x8,   /* the cavalry of r00b */
+        KEY_ATAT = 0x10   /* the war machine of r007 */
+    };
     /* One enemy or friend; it stays when its model is not in memory. */
     struct EM_INFO
     {
@@ -87,7 +95,7 @@ public:
         u8 spType;             /* 0x1E: for cEnemyHuman, the next one too */
         u8 firstSet;           /* 0x1F: its model has not been made yet */
         u8 unitBoss;           /* 0x20: the unit is beaten with it */
-        u8 noMsg;              /* 0x21: bit 0: it says nothing (set_NotCallMsg) */
+        u8 keyFlag;            /* 0x21: KEY_FLAG */
         u8 talkNo;             /* 0x22: which of its ten lines comes next */
         s8 atkTblNo;           /* 0x23: which list of attacks it uses */
         u8 talkCount;          /* 0x24: how often it has said all of them */

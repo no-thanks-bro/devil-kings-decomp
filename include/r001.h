@@ -105,7 +105,7 @@ public:
         VEC pos = { 4247.0f, 0.0f, 3008.0f };
         pEmGroupInfo->Unit_warp_Unit(UNIT_ITSUKI, pos);
         pEmGroupInfo->groupRevival(EM_ITSUKI);
-        pEmGroupInfo->set_EmInfo_KeyFlag_uniq(EM_ITSUKI, 1, 0);
+        pEmGroupInfo->set_EmInfo_KeyFlag_uniq(EM_ITSUKI, cEmGroupInfo::KEY_BUSYOU, 0);
         Scenario->revive_Chara_range(4, 1);
         pEmGroupInfo->set_NotCallMsg(EM_ITSUKI, 0);
         Scenario->set_BossDieCam(1);

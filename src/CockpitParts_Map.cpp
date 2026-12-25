@@ -1185,7 +1185,7 @@ void cCockpit_EnemyGauge::SetEnemyName(cEnemyHuman *em)
         nameNum++;
     }
 
-    u8 flag = em->group->info[0].noMsg;
+    u8 flag = em->group->info[0].keyFlag;
     if (!flag)
         return;
     if (keyNum >= EM_KEY_MAX)
@@ -1193,15 +1193,15 @@ void cCockpit_EnemyGauge::SetEnemyName(cEnemyHuman *em)
 
     cEmKey *key = &emKey[keyNum];
     PolyData *data = NULL;
-    if (flag & 0x01) {
+    if (flag & cEmGroupInfo::KEY_BUSYOU) {
         data = &poly[POLY_KEY_0];
-    } else if (flag & 0x02) {
+    } else if (flag & cEmGroupInfo::KEY_BOMB) {
         data = &poly[POLY_KEY_1];
-    } else if (flag & 0x10) {
+    } else if (flag & cEmGroupInfo::KEY_ATAT) {
         data = &poly[POLY_KEY_4];
-    } else if (flag & 0x08) {
+    } else if (flag & cEmGroupInfo::KEY_KIBA) {
         data = &poly[POLY_KEY_3];
-    } else if (flag & 0x04) {
+    } else if (flag & cEmGroupInfo::KEY_GATE) {
         data = &poly[POLY_KEY_2];
         poly[POLY_KEY_2].rot[2] = PI / 2.0f;
     }

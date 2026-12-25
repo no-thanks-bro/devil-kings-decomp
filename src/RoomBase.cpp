@@ -1032,7 +1032,7 @@ void RoomBase::set_Dead_or_Alive(u32 num, CHRCHCKSETONLY *data)
         deadOrAlive[i].info = pEmGroupInfo->getEmGroup_Unique_em_id(data[i].emId);
         cEmGroupInfo::EM_INFO *info = deadOrAlive[i].info;
         if (data[i].flag & 2)
-            pEmGroupInfo->set_EmInfo_KeyFlag(info, 1, 1);
+            pEmGroupInfo->set_EmInfo_KeyFlag(info, cEmGroupInfo::KEY_BUSYOU, 1);
         deadOrAlive[i].eventNo = data[i].eventNo;
         if (!deadOrAlive[i].info)
             deadOrAlive[i].on = 0;

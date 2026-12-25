@@ -232,7 +232,7 @@ void cEv009_DOOR::Event_End()
     pEmGroupInfo->unitDispSet(11, 1);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_MASAMUNE, 1, 1, 2.0f);
     pEmGroupInfo->setOkRange(UNIT_MASAMUNE, 30.0f);
-    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(EM_MASAMUNE, 1, 0);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(EM_MASAMUNE, cEmGroupInfo::KEY_BUSYOU, 0);
     pScrSetWork->mdl[r009::MDL_DOOR]->Forced_Hide_On();
     pScrSetWork->mdl[r009::MDL_DOOR_WALL]->Forced_Hide_On();
     pScrSetWork->mdl[r009::MDL_DOOR_OPEN]->Forced_Hide_Off();

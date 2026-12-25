@@ -316,7 +316,7 @@ public:
         POLY_FRAME = 1,
         POLY_BAR = 2,
         POLY_NAME = 3,
-        POLY_KEY_0 = 4, /* the signs: one for each bit of EM_INFO::noMsg */
+        POLY_KEY_0 = 4, /* the signs: one for each bit of EM_INFO::keyFlag */
         POLY_KEY_1 = 5,
         POLY_KEY_4 = 6,
         POLY_KEY_3 = 7,

@@ -54,7 +54,7 @@ void cEv011_00D::Event_End()
     mdl = pScrSetWork->mdl[r011::MDL_GATE_OPEN];
     mdl->Forced_Hide_Off();
     pEmGroupInfo->Set_MaviWall(2, 0, true);
-    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(160, 1, 0);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(160, cEmGroupInfo::KEY_BUSYOU, 0);
     Scenario->revive_Dead_or_Alive(1, 0);
 }
 

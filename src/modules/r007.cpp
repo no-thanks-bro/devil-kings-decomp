@@ -189,7 +189,7 @@ void r007::r_Initialize()
     set_Battery();
     copyVec(oldPlPos, pPl->getWMat2()[3]);
     fire_ctrl_init();
-    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(528, 16, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(528, cEmGroupInfo::KEY_ATAT, 1);
     pEmGroupInfo->set_NaviDraw_Unit(UNIT_ATAT, cEmGroupInfo::NAVI_DRAW_ATAT, 1);
     for (int i = 0; i < EM_INFO_NUM; i++)
         emInfo[i] = pEmGroupInfo->getEmGroup_Unique_em_id(emuid_tbl[i]);

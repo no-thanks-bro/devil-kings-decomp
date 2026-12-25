@@ -1290,7 +1290,7 @@ void cEmGroupInfo::move_act()
                                 if (soldierMsgNo >= 8)
                                     soldierMsgNo = 0;
                             }
-                            if (!(p->info[i].noMsg & 1)) {
+                            if (!(p->info[i].keyFlag & KEY_BUSYOU)) {
                                 if (ckSouDaiSyou(p->unitNo)) {
                                     Game.get_pRoom()->pCockpit->clearMsg();
                                     Game.get_pRoom()->pCockpit->setFinishMsg(p->info[i].nameId + 360);
@@ -1308,7 +1308,7 @@ void cEmGroupInfo::move_act()
                             }
                         }
                     } else if (ckMikataBusyou(p->info[i].nameId)) {
-                        if (!(p->info[i].noMsg & 1) && !(p->info[i].flag & EM_INFO_NO_DIE_MSG)) {
+                        if (!(p->info[i].keyFlag & KEY_BUSYOU) && !(p->info[i].flag & EM_INFO_NO_DIE_MSG)) {
                             Game.get_pRoom()->pCockpit->sendMsg(569, msgNo[2] + 570, 0xFFFF);
                             msgNo[2]++;
                             if (msgNo[2] >= 3)
@@ -2651,9 +2651,9 @@ int cEmGroupInfo::Set_MaviGoal(u32 no, f32 *pos, u8 on)
 void cEmGroupInfo::set_EmInfo_KeyFlag(EM_INFO *info, u8 flag, u8 on)
 {
     if (on)
-        info->noMsg |= flag;
+        info->keyFlag |= flag;
     else
-        info->noMsg &= ~flag;
+        info->keyFlag &= ~flag;
 }
 
 void cEmGroupInfo::set_EmInfo_KeyFlag_uniq(u32 emId, u8 flag, u8 on)
