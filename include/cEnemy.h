@@ -261,7 +261,7 @@ enum EM_TYPE
     EM_TYPE_MACHINE = 24,    /* the war machine on four legs (cEm24) */
     EM_TYPE_OBJECT = 25,     /* a breakable object (cEm25) */
     EM_TYPE_KIBA = 26,       /* a soldier on a horse (cEm26) */
-    EM_TYPE_DEMOLITION = 27, /* only in the tables of the armies: the demolition man of r002 and his men, an EM_TYPE_BOMB, */
+    EM_TYPE_DEMOLITION = 27, /* only in the tables of the armies: the demolition man of r002 and three allies there, an EM_TYPE_BOMB, */
     EM_TYPE_DENREI = 28,     /* and the three messengers of r000, an EM_TYPE_HORN */
     EM_TYPE_UMA = 35,        /* the horses */
     EM_TYPE_EMPL = 36,       /* playable characters controlled by the AI, and their weapons */

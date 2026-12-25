@@ -131,7 +131,7 @@ public:
     enum MDL
     {
         MDL_GATE = 0,
-        MDL_GATE_WALL = 1, /* always hidden: the position of the wall on the map */
+        MDL_GATE_WALL = 1, /* the gate that the cutscene shows while it opens; its position is that of the wall on the map */
         MDL_GATE_OPEN = 2,
         /* the player passes them */
         MDL_HIT = 6, /* 6 to 17: FLAG_HIT */

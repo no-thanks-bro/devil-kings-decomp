@@ -62,7 +62,7 @@ public:
     virtual void Event_End();
 };
 
-/* A captain is defeated: the allies should start to march. */
+/* A captain is defeated: an allied unit should start to march. */
 class cEv012_Mikata_Move : public cREvt
 {
 public:
@@ -109,7 +109,8 @@ public:
     void setStageBankNo(u32 no) { stageBankNo = no; }
     int getStageBankNo() { return stageBankNo; }
 
-    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when the bridge or the gate has opened; .._WALL are always hidden. */
+    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when the bridge or the gate has opened;
+       .._WALL are shown only by the cutscenes in which they open. */
     enum MDL
     {
         MDL_BRIDGE_WALL_0 = 0,

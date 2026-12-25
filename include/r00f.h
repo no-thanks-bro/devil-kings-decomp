@@ -64,7 +64,7 @@ public:
     virtual void Event_End();
 };
 
-/* A captain is defeated: allies start to march. */
+/* A captain is defeated: an allied unit starts to march. */
 class cEv00f_Mikata_Move : public cREvt
 {
 public:
@@ -112,7 +112,8 @@ public:
         sceVu0ApplyMatrix(out, rot[0], v);
     }
 
-    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when the bridge or the gate has opened; .._WALL are always hidden. */
+    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when the bridge or the gate has opened;
+       .._WALL are shown only by the cutscenes in which they open. */
     enum MDL
     {
         MDL_BRIDGE_WALL_0 = 0,

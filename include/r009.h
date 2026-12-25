@@ -58,7 +58,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* Masamune is defeated for the first time: he flees on his horse, the gate opens and his army comes. */
+/* Masamune is defeated for the first time: he flees on his horse and the gate opens; his army and two allied units come. */
 class cEv009_DOOR : public cREvt
 {
 public:
@@ -164,7 +164,7 @@ public:
     {
         MDL_DOOR = 0,
         MDL_DOOR_OPEN = 1,
-        MDL_DOOR_WALL = 2, /* always hidden: the position of the wall on the map */
+        MDL_DOOR_WALL = 2, /* the gate that the cutscene shows while it opens; its position is that of the wall on the map */
         /* the player passes them, cEv009_PANE and cEv009_EVT_CK start */
         MDL_HIT_PANE = 3,
         MDL_HIT_EVT_CK = 4

@@ -55,7 +55,7 @@ enum
 /* The water wheels turn by half a degree every frame. */
 #define SUISYA_SPEED 0.008726646f
 
-/* Akechi is still on his way. */
+/* Akechi has not reached his destination yet. */
 int Akechi_root;
 /* Only set to 0. */
 int Panel_flag;
@@ -282,7 +282,8 @@ void r00f::r_Release()
 {
 }
 
-/* The arrival of Akechi, of the units UNIT_ARRIVE and UNIT_ARRIVE_2 and of the allies, the last two as soon as their message is shown. */
+/* The arrival of Akechi, of the units UNIT_ARRIVE and UNIT_ARRIVE_2 and of the allies, the march of UNIT_MIKATA; all
+   but the first as soon as their message is shown. */
 void r00f::r_Move()
 {
     if (Akechi_root && get_Root_Move_flag(UNIT_AKECHI) == cEmGroupInfo::UNIT_ARRIVED)

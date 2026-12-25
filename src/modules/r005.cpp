@@ -132,8 +132,8 @@ r005::~r005()
 {
 }
 
-/* When the player comes near a unit, FLAG_UNIT makes the ambush that belongs to it appear. Shimadsu is hidden until his
-   event. */
+/* When the player comes near one of three units, FLAG_UNIT makes the units that belong to it appear; the other six
+   ambushes appear when he comes near their place. Shimadsu is hidden until his event. */
 void r005::r_Initialize()
 {
     set_All_Event_Num(7);

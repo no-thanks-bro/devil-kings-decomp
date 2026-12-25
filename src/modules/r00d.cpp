@@ -19,7 +19,7 @@ enum
     UNIT_RESCUE_0 = 14, /* allies, see checkRescue() */
     UNIT_RESCUE_1 = 15,
     UNIT_RESCUE_2 = 16,
-    UNIT_MACHINE = 25, /* the war machine; it starts to patrol when a gate is open */
+    UNIT_MACHINE = 25, /* the war machine; it starts to patrol when gate 0 or 1 is open */
     EM_GATE_0 = 0,
     EM_GATE_1 = 84,
     EM_GATE_2 = 85,
@@ -441,10 +441,10 @@ void r00d::StartEvt_End()
     Flg_on(Sys.roomFlag, FLAG_START_MSG);
 }
 
-/* Matsu and Toshiie walk towards each other. If they come closer than 50 before the player has reached one of them, they
-   meet (FLAG_MET). Otherwise the player gets the cutscene of the one he reaches; Toshiie has another one if Matsu is
-   already defeated. ...DONE: the cutscene was shown or is no longer needed. The function also makes it snow where x is
-   below SNOW_POS_X and starts the war machine once a gate is open. */
+/* Matsu and Toshiie walk towards each other. If they come closer than 50 before the player has reached one of them,
+   they meet (FLAG_MET). Otherwise the player gets the cutscene of the one he reaches; Toshiie has another one if Matsu
+   is already defeated. ...DONE: the cutscene was shown or is no longer needed. The function also makes it snow where x
+   is below SNOW_POS_X and starts the war machine once gate 0 or 1 is open. */
 void r00d::r_Move()
 {
     MsgCtrl();

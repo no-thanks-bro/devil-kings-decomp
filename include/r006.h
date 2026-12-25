@@ -3,7 +3,7 @@
 
 #include "RoomBase.h"
 
-/* The player comes to the first gate; the message for it has no text. */
+/* The player comes to the first gate, or to a point behind the last one; the message has no text. */
 class cEv006_EVT_00 : public cREvt
 {
 public:
@@ -74,7 +74,7 @@ public:
     virtual void Event_End();
 };
 
-/* The first gate opens, and Tadakatu wipes out the allies behind it. */
+/* The first gate opens, and Tadakatu wipes out the allies in front of it. */
 class cEv006_GT_OP_00 : public cREvt
 {
 public:

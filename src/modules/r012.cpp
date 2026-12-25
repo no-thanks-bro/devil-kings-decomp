@@ -46,7 +46,7 @@ enum
 /* The water wheels turn by half a degree every frame. */
 #define SUISYA_SPEED 0.008726646f
 
-/* Akechi is still on his way. */
+/* Akechi has not reached his destination yet. */
 int Akechi_root;
 /* Only set to 0. */
 int Panel_flag;

@@ -148,7 +148,7 @@ public:
         FLAG_EVT_FOG_OUT = 11,
         FLAG_MIKATA_START_0 = 13, /* an allied unit starts to march */
         FLAG_MIKATA_START_1 = 14,
-        FLAG_ENEMY_DIE_0 = 15,    /* the leaders of the three units of messengers, on their way to Shingen, are defeated */
+        FLAG_ENEMY_DIE_0 = 15,    /* the three messengers on their way to Shingen are defeated */
         FLAG_ENEMY_DIE_1 = 16,
         FLAG_ENEMY_DIE_2 = 17,
         FLAG_ENEMY_PANEL = 18,    /* the panel about the messengers is shown */

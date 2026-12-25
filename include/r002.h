@@ -152,20 +152,21 @@ public:
         EM_ENGUN_0 = 108,
         EM_ENGUN_1 = 186
     };
-    /* The models of the room (cScrSet::mdl); the wall of a gate on the map has the number of its .._NONE. */
+    /* The models of the room (cScrSet::mdl); .._EVT is the gate that the cutscene shows while it opens, its number is
+       also that of the wall on the map. */
     enum MDL
     {
         MDL_BIG_GATE = 0,
         MDL_BIG_GATE_OPEN = 1,
         MDL_GATE_1 = 2,
         MDL_GATE_1_OPEN = 3,
-        MDL_GATE_1_NONE = 4, /* never shown */
+        MDL_GATE_1_EVT = 4,
         MDL_GATE_3 = 5,
         MDL_GATE_3_OPEN = 6,
-        MDL_GATE_3_NONE = 7,
+        MDL_GATE_3_EVT = 7,
         MDL_GATE_2 = 8,
         MDL_GATE_2_OPEN = 9,
-        MDL_GATE_2_NONE = 10
+        MDL_GATE_2_EVT = 10
     };
     /* The state of the battle in SYSTEM_WORK::roomFlag. */
     enum FLAG
@@ -188,7 +189,7 @@ public:
         FLAG_BOMB_ARRIVED = 17,
         FLAG_ENGUN_0 = 18,        /* the captain is defeated, and it was decided at random whether allies come */
         FLAG_ENGUN_1 = 19,
-        FLAG_BOSS_UNIT = 22,      /* Ujimasa's unit is there: one of gates 2 and 3 is open */
+        FLAG_BOSS_UNIT = 22,      /* one of gates 2 and 3 is open (Ujimasa's unit is switched on, but it is there from the start) */
         FLAG_BIG_GATE_MSG = 32,   /* the next event follows as soon as the message has been shown */
         FLAG_BOMB_DIE_MSG = 33,
         FLAG_AREA_SW = 40,        /* 40 to 51: the player went through a passage, so other areas are drawn */

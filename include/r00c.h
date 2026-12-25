@@ -54,8 +54,8 @@ public:
     virtual void Event_End();
 };
 
-/* The surprise attack on Imagawa's castle in a thunderstorm: again and again his men panic for half a minute, until
-   the last gate is open. */
+/* The surprise attack on Imagawa's army in a thunderstorm: again and again his men panic for half a minute, until the
+   last gate is open. */
 class r00c : public RoomBase
 {
 public:
@@ -89,8 +89,9 @@ public:
         sceVu0ApplyMatrix(out, rot[0], v);
     }
 
-    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when the gate has opened; .._WALL are always
-       hidden: the positions of the walls on the map. There is no gate 3. */
+    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when the gate has opened; .._WALL are the
+       gates that the cutscenes show while they open, their positions are those of the walls on the map. There is no gate
+       3. */
     enum MDL
     {
         MDL_GATE_1 = 1,

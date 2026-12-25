@@ -18,8 +18,8 @@ enum
     /* they land when their gate is open */
     UNIT_DOOR_1 = 5,
     UNIT_DOOR_0 = 6,
-    UNIT_DOOR_2A = 7,
-    UNIT_DOOR_2B = 8,
+    UNIT_DOOR_2B = 7,
+    UNIT_DOOR_2A = 8,
     UNIT_MOURI = 9,
     /* the allies at the gates */
     UNIT_DOOR_2A_FRIEND = 13,
@@ -86,6 +86,7 @@ u32 evflag_tbl[r004::EM_NUM] = {
 
 int r004::m_bigGearEvtNoTbl[BIG_GEAR_NUM] = { 0, 1, 2, 3, 4, 5, 7, 8 };
 
+/* The fifth and the seventh are 100 and 200 beside their wheel (a slip). */
 VEC r004::m_bigGearPosTbl[] = {
     { 1200.0f, 16.0f, 1450.0f },
     { 1849.0f, 4.0f, 1750.0f },
@@ -216,8 +217,8 @@ void cR004_DOOR2::Event_End()
     pScrSetWork->mdl[r004::MDL_DOOR_2B_OPEN]->Forced_Hide_Off();
     pEmGroupInfo->set_Die_Time(UNIT_DOOR_2A_FRIEND, DIE_TIME);
     pEmGroupInfo->set_Die_Time(UNIT_DOOR_2B_FRIEND, DIE_TIME);
-    pEmGroupInfo->unitDispSet(UNIT_DOOR_2A, 1);
     pEmGroupInfo->unitDispSet(UNIT_DOOR_2B, 1);
+    pEmGroupInfo->unitDispSet(UNIT_DOOR_2A, 1);
 }
 
 void cR004_DOOR_NAVI::Event_End()
@@ -249,8 +250,8 @@ void cR004_DOOR_NAVI::Event_End()
         pEmGroupInfo->Set_MaviWall(r004::MDL_DOOR_2B, 0, true);
         Flg_on(Sys.roomFlag, r004::FLAG_DOOR_2_UNIT);
         if (!Flg_ck(Sys.roomFlag, r004::FLAG_EM_DIE_ENOUGH)) {
-            pEmGroupInfo->setNaviMapEffect(UNIT_DOOR_2A, cEmGroupInfo::NAVI_EFFECT_BLINK);
             pEmGroupInfo->setNaviMapEffect(UNIT_DOOR_2B, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->setNaviMapEffect(UNIT_DOOR_2A, cEmGroupInfo::NAVI_EFFECT_BLINK);
             Scenario->call_Msg(MSG_DOOR_2_UNIT, 0);
             Scenario->call_Msg(MSG_DOOR_2_BROKEN, 0);
             Scenario->call_Msg(MSG_DOOR_2_ATTACK, 0);
@@ -460,7 +461,7 @@ void r004::StartEvt_End()
     Flg_on(Sys.roomFlag, FLAG_START_MSG);
 }
 
-/* The mission panel and the gauge at the start; the messages of the three doors and the units behind them; the way to the boss. */
+/* The mission panel and the gauge at the start; the messages of the three doors and the units behind them; the landing of Mouri. */
 void r004::r_Move()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_START_MSG) && Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_START) != 1) {
@@ -520,8 +521,8 @@ void r004::r_Move()
         Flg_off(Sys.roomFlag, FLAG_DOOR_1_UNIT);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_DOOR_2_UNIT) && MSG_BEGUN(MSG_DOOR_2_UNIT)) {
-        pEmGroupInfo->unitNaviMapDispSet(UNIT_DOOR_2A, 1, 1);
         pEmGroupInfo->unitNaviMapDispSet(UNIT_DOOR_2B, 1, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_DOOR_2A, 1, 1);
         Flg_off(Sys.roomFlag, FLAG_DOOR_2_UNIT);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_BOSS_UNIT) && MSG_BEGUN(MSG_MOURI)) {
@@ -555,8 +556,9 @@ void r004::r_NotStopPause_Move()
     stageSeTimer = count;
 }
 
-/* Turns the cogwheels; their speed rises and falls between two limits. Each frame one large and one small one can hit, in turn.
-   The sound starts when the large ones speed up. */
+/* Turns the cogwheels. The speed of the large ones goes up and down between -0.5 and 0.5, so they turn one way, then
+   the other; the small ones keep their speed. Each frame one large and one small one can hit, in turn. The sound starts
+   when the large ones speed up. */
 void r004::HagurumaMove()
 {
     int frame = Game.get_pRoom()->gameFrameCnt;

@@ -152,8 +152,8 @@ public:
         EFF_NUM = 2,
         DISP_NUM = 6
     };
-    /* The models of the room (cScrSet::mdl): a closed gate, the same gate open, and a third model that is never
-       shown; the number of the third is also the number of the wall for the enemies (Set_MaviWall). */
+    /* The models of the room (cScrSet::mdl): a closed gate, the same gate open, and .._WALL, the gate that the
+       cutscene shows while it opens or closes; its number is also that of the wall on the map (Set_MaviWall). */
     enum MDL
     {
         MDL_GATE_0 = 0,

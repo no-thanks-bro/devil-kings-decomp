@@ -98,7 +98,8 @@ public:
         FLAG_BOSS_DIE = 4,
         FLAG_WIN = 5,
         FLAG_BOSS_APPROACH = 6,
-        FLAG_UNIT = 16,           /* 16 to 24: the player came near a unit, so the next ones appear */
+        FLAG_UNIT = 16,           /* 16 to 24: the player came near one of three units, or the place of one of six
+                                     ambushes: the units that belong to it appear */
         FLAG_UNIT_END = 25,
         FLAG_TIME_OVER = 32,      /* Shimadsu waits no longer: all remaining units attack */
         FLAG_START_MSG = 33,      /* the panel follows as soon as the message at the start has been shown */

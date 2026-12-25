@@ -115,7 +115,7 @@ public:
     virtual void Event_End();
 };
 
-/* The battle against Kenshin. The one in front is a decoy; when it is defeated the real one attacks the headquarters,
+/* The battle against Kenshin. The first one is a decoy; when it is defeated the real one attacks the headquarters,
    whose defenders fall one after another. */
 class r011 : public RoomBase
 {
@@ -135,7 +135,7 @@ public:
     {
         MDL_GATE = 0,
         MDL_GATE_OPEN = 1,
-        MDL_GATE_WALL = 2,    /* always hidden: the position of the wall on the map */
+        MDL_GATE_WALL = 2,    /* the gate that the cutscene shows while it opens; its position is that of the wall on the map */
         MDL_HIT_GATE_PASS = 8 /* the player passes it: evGatePass */
     };
     /* The events and states of the room (SYSTEM_WORK::roomFlag). */

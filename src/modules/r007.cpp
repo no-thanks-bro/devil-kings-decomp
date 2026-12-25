@@ -598,7 +598,7 @@ void r007::checkMsgNaviMapEffect()
     }
 }
 
-/* Reinforcements: after each of the five deaths FLAG_DEAD_A to _E they come with a chance of 75%, as soon as their message is shown. */
+/* Reinforcements: after each of the five defeats FLAG_DEAD_A to _E they come with a chance of 75%, as soon as their message is shown. */
 void r007::checkRescue()
 {
     int engun = 0;

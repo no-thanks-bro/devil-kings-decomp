@@ -83,7 +83,7 @@ enum
 /* Global_EventFlag */
 enum
 {
-    EVT_ENEMY = 1, /* the messengers are on their way */
+    EVT_ENEMY = 1, /* the messengers have set out */
     EVT_FOG_OUT = 2,
     EVT_DENREI = 4, /* a messenger has reached Shingen */
     EVT_SHINGEN = 8, /* Shingen has been met */
@@ -358,8 +358,8 @@ r000::~r000()
 {
 }
 
-/* The events in which Yukimura, Sasuke and Shingen are defeated have a cutscene only if the enemy lord escapes from this
-   battle (Game.lordEscapes). The units around Shingen and the allies are hidden until their event. */
+/* The events in which Yukimura, Sasuke and Shingen are defeated have a cutscene only if the enemy lord escapes from
+   this battle (Game.lordEscapes). The allied units UNIT_RESCUE are hidden until their event. */
 void r000::r_Initialize()
 {
     u32 evtYukimura;
@@ -481,8 +481,8 @@ void r000::r_Release()
 {
 }
 
-/* The fog, which gets thicker in three steps as the player nears fogPos; the attack of the units UNIT_ENEMY_0 to _2; the marches
-   of the allies; the events that wait for the end of a message. */
+/* The fog, which gets thicker in three steps as the player nears fogPos; the messengers (UNIT_ENEMY_0 to _2): one has
+   reached Shingen, or all are defeated; the marches of the allies; the events that wait for the end of a message. */
 void r000::r_Move()
 {
     if (Fog_flag == 1) {

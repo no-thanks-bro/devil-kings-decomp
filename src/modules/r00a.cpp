@@ -352,7 +352,7 @@ void r00a::StartEvt_End()
 
 void r00a::Clear_End()
 {
-    /* No enemy generator is left. */
+    /* No spawn point of enemies is left. */
     if (check_Generater())
         set_SpecialMission(1);
 }

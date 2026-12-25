@@ -127,23 +127,24 @@ public:
     {
         GATE_NUM = 7
     };
-    /* The models of the room (cScrSet::mdl), three numbers for each gate; its wall has the number of the closed gate. */
+    /* The models of the room (cScrSet::mdl). MDL_GATE_n_EVT is the gate that the cutscene shows while it opens, its
+       number is also that of the wall on the map. For gate 5 it is MDL_GATE_5, the closed gate. */
     enum MDL
     {
-        MDL_GATE_0 = 1,
+        MDL_GATE_0_EVT = 1,
         MDL_GATE_0_OPEN = 2,
-        MDL_GATE_1 = 4,
+        MDL_GATE_1_EVT = 4,
         MDL_GATE_1_OPEN = 5,
-        MDL_GATE_2 = 7,
+        MDL_GATE_2_EVT = 7,
         MDL_GATE_2_OPEN = 8,
-        MDL_GATE_3 = 10,
+        MDL_GATE_3_EVT = 10,
         MDL_GATE_3_OPEN = 11,
-        MDL_GATE_4 = 13,
+        MDL_GATE_4_EVT = 13,
         MDL_GATE_4_OPEN = 14,
         MDL_GATE_5_OPEN = 15, /* gate 5 is open until the second fight with Kasuga */
         MDL_GATE_5_NONE = 16,
         MDL_GATE_5 = 17,
-        MDL_GATE_6 = 19,
+        MDL_GATE_6_EVT = 19,
         MDL_GATE_6_OPEN = 20
     };
     /* The state of the battle in SYSTEM_WORK::roomFlag. */

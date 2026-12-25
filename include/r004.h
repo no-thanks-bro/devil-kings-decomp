@@ -133,7 +133,7 @@ public:
     /* The models of the room (cScrSet::mdl); the wall of a gate has the number of the closed gate. */
     enum MDL
     {
-        MDL_GEAR_NONE = 6, /* a great wheel that is never shown */
+        MDL_GEAR_NONE = 6, /* the room has no model of this number */
         MDL_DOOR_2A = 27,
         MDL_DOOR_2A_OPEN = 28,
         MDL_DOOR_2B = 30,
@@ -239,7 +239,7 @@ private:
     cR004_DOOR_NAVI evDoorNavi;                /* 0xF40 */
     ATK_CK_WORK bigGearAtk;                    /* 0xF70 */
     ATK_CK_WORK smallGearAtk;                  /* 0xFA8 */
-    f32 bigGearSpeedMax;                       /* 0xFE0: the speed oscillates between two values */
+    f32 bigGearSpeedMax;                       /* 0xFE0: the speed goes up and down between two values */
     f32 smallGearSpeedMax;                     /* 0xFE4 */
     f32 bigGearSpeedMin;                       /* 0xFE8 */
     f32 smallGearSpeedMin;                     /* 0xFEC */

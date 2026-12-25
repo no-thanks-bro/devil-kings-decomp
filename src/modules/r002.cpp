@@ -231,7 +231,7 @@ void cEv002_OpenGate01::Event_End()
     EmCtrl.emDrawMax = 15;
     mdl = pScrSetWork->mdl[r002::MDL_GATE_1];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[r002::MDL_GATE_1_NONE];
+    mdl = pScrSetWork->mdl[r002::MDL_GATE_1_EVT];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r002::MDL_GATE_1_OPEN];
     mdl->Forced_Hide_Off();
@@ -246,7 +246,7 @@ void cEv002_OpenGate01::Event_End()
 
 void cEv002_OpenGate01::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r002::MDL_GATE_1_NONE, 0, true);
+    pEmGroupInfo->Set_MaviWall(r002::MDL_GATE_1_EVT, 0, true);
 }
 
 void cEv002_OpenGate02::Event_Init()
@@ -261,7 +261,7 @@ void cEv002_OpenGate02::Event_End()
     Flg_on(Sys.roomFlag, r002::FLAG_AREA_RESET_REQ);
     mdl = pScrSetWork->mdl[r002::MDL_GATE_2];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[r002::MDL_GATE_2_NONE];
+    mdl = pScrSetWork->mdl[r002::MDL_GATE_2_EVT];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r002::MDL_GATE_2_OPEN];
     mdl->Forced_Hide_Off();
@@ -275,7 +275,7 @@ void cEv002_OpenGate02::Event_End()
 void cEv002_OpenGate02::Event_FinalEnd()
 {
     call_Engun(ENGUN_GATE_2, 75.0f);
-    pEmGroupInfo->Set_MaviWall(r002::MDL_GATE_2_NONE, 0, true);
+    pEmGroupInfo->Set_MaviWall(r002::MDL_GATE_2_EVT, 0, true);
 }
 
 void cEv002_OpenGate03::Event_Init()
@@ -290,7 +290,7 @@ void cEv002_OpenGate03::Event_End()
     Flg_on(Sys.roomFlag, r002::FLAG_AREA_RESET_REQ);
     mdl = pScrSetWork->mdl[r002::MDL_GATE_3];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[r002::MDL_GATE_3_NONE];
+    mdl = pScrSetWork->mdl[r002::MDL_GATE_3_EVT];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r002::MDL_GATE_3_OPEN];
     mdl->Forced_Hide_Off();
@@ -304,7 +304,7 @@ void cEv002_OpenGate03::Event_End()
 void cEv002_OpenGate03::Event_FinalEnd()
 {
     call_Engun(ENGUN_GATE_3, 75.0f);
-    pEmGroupInfo->Set_MaviWall(r002::MDL_GATE_3_NONE, 0, true);
+    pEmGroupInfo->Set_MaviWall(r002::MDL_GATE_3_EVT, 0, true);
 }
 
 void cEv002_BossAppear::Event_Init()
@@ -411,19 +411,19 @@ void r002::r_Initialize()
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[MDL_GATE_1_OPEN];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[MDL_GATE_1_NONE];
+    mdl = pScrSetWork->mdl[MDL_GATE_1_EVT];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[MDL_GATE_2_OPEN];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[MDL_GATE_2_NONE];
+    mdl = pScrSetWork->mdl[MDL_GATE_2_EVT];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[MDL_GATE_3_OPEN];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[MDL_GATE_3_NONE];
+    mdl = pScrSetWork->mdl[MDL_GATE_3_EVT];
     mdl->Forced_Hide_On();
-    pEmGroupInfo->Set_MaviWall(MDL_GATE_1_NONE, 1, false);
-    pEmGroupInfo->Set_MaviWall(MDL_GATE_2_NONE, 1, false);
-    pEmGroupInfo->Set_MaviWall(MDL_GATE_3_NONE, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_1_EVT, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_2_EVT, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_3_EVT, 1, false);
     pEmGroupInfo->Set_MaviWall(MDL_BIG_GATE, 1, false);
     VEC wallPos = { 374.0f, 0.0f, 2960.0f, 1.0f };
     pEmGroupInfo->Set_MaviWall_Pos(MDL_BIG_GATE, 1, wallPos, 0.0f, false);
@@ -481,8 +481,8 @@ void r002::StartEvt_End()
     Flg_on(Sys.roomFlag, FLAG_AREA_HIDE + 3);
 }
 
-/* Starts what cannot be a condition in the lists: the bomb has reached the great gate, two enemies whose defeat calls
-   allies, and the steps around the bomb that wait for a message or a panel to end. */
+/* Starts what cannot be a condition in the lists: the bomb has reached the great gate, two enemies whose defeat can
+   bring allies, and the steps around the bomb that wait for a message or a panel to end. */
 void r002::r_Move()
 {
     if (bomb_arrive_check() == 1) {

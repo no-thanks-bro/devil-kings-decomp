@@ -14,7 +14,7 @@
 enum
 {
     UNIT_NOBUNAGA = 9,
-    UNIT_MARCH = 10, /* allies: they march when the first gate is open */
+    UNIT_MARCH = 10, /* an allied unit: it marches when the first gate is open */
     EM_NOBUNAGA = 488,
     EM_RANMARU = 219,
     EM_NOUHIME = 816
@@ -29,7 +29,7 @@ enum
     MSG_START_3 = 203,
     MSG_EVT00_0 = 206, /* Nobunaga: how well it burns */
     MSG_EVT00_1 = 207, /* no text */
-    MSG_FIRE = 220     /* he orders Ranmaru to set the fire */
+    MSG_FIRE = 220     /* Nobunaga orders Ranmaru to set the fire */
 };
 
 /* The sounds of the room. */
@@ -268,7 +268,7 @@ void cEv008_WIN::Event_End()
     for (int i = r008::MDL_OUTER; i < r008::MDL_OUTER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_Off();
     g_rScr->SetEvClip(-1);
-    /* No enemy generator is left. */
+    /* No spawn point of enemies is left. */
     if (Scenario->check_Generater() == 1)
         Scenario->set_SpecialMission(1);
     Flg_on(Sys.roomFlag, ROOM_FLAG_WIN);
@@ -280,7 +280,7 @@ cEv008_GT_OP_00::cEv008_GT_OP_00()
 
 void cEv008_GT_OP_00::Event_End()
 {
-    pScrSetWork->mdl[r008::MDL_GATE_0]->Forced_Hide_On();
+    pScrSetWork->mdl[r008::MDL_GATE_0_EVT]->Forced_Hide_On();
     pScrSetWork->mdl[r008::MDL_GATE_0_OPEN]->Forced_Hide_Off();
     Scenario->call_GateOpMsg(0);
     pEmGroupInfo->unitDispSet(20, 1);
@@ -304,7 +304,7 @@ void cEv008_GT_OP_00::Event_End()
 
 void cEv008_GT_OP_00::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r008::MDL_GATE_0, 0, true);
+    pEmGroupInfo->Set_MaviWall(r008::MDL_GATE_0_EVT, 0, true);
 }
 
 cEv008_GT_OP_01::cEv008_GT_OP_01()
@@ -349,7 +349,7 @@ void cEv008_GT_OP_01::Event_End()
 
 void cEv008_GT_OP_01::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r008::MDL_GATE_1, 0, true);
+    pEmGroupInfo->Set_MaviWall(r008::MDL_GATE_1_EVT, 0, true);
 }
 
 cEv008_GT_OP_02::cEv008_GT_OP_02()
@@ -384,7 +384,7 @@ void cEv008_GT_OP_02::Event_End()
             Flg_on(Sys.roomFlag, r008::FLAG_HIT + i);
         }
     }
-    pScrSetWork->mdl[r008::MDL_GATE_2]->Forced_Hide_On();
+    pScrSetWork->mdl[r008::MDL_GATE_2_EVT]->Forced_Hide_On();
     pScrSetWork->mdl[r008::MDL_GATE_2_OPEN]->Forced_Hide_Off();
     Scenario->call_GateOpMsg(2);
     pEmGroupInfo->unitDispSet(9, 1);
@@ -398,7 +398,7 @@ void cEv008_GT_OP_02::Event_End()
 
 void cEv008_GT_OP_02::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r008::MDL_GATE_2, 0, true);
+    pEmGroupInfo->Set_MaviWall(r008::MDL_GATE_2_EVT, 0, true);
 }
 
 void cEv008_ENGUN_00::Event_Init()
@@ -607,14 +607,14 @@ void r008::r_NotStopPause_Move()
 
 void r008::door_init()
 {
-    pScrSetWork->mdl[MDL_GATE_0]->Forced_Hide_On();
+    pScrSetWork->mdl[MDL_GATE_0_EVT]->Forced_Hide_On();
     pScrSetWork->mdl[MDL_GATE_0_OPEN]->Forced_Hide_On();
-    pEmGroupInfo->Set_MaviWall(MDL_GATE_0, 1, false);
-    pScrSetWork->mdl[MDL_GATE_1]->Forced_Hide_On();
-    pEmGroupInfo->Set_MaviWall_Pos(MDL_GATE_1, 1, pScrSetWork->mdl[MDL_GATE_1]->pos, PI / 2.0f, false);
-    pScrSetWork->mdl[MDL_GATE_2]->Forced_Hide_On();
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_0_EVT, 1, false);
+    pScrSetWork->mdl[MDL_GATE_1_EVT]->Forced_Hide_On();
+    pEmGroupInfo->Set_MaviWall_Pos(MDL_GATE_1_EVT, 1, pScrSetWork->mdl[MDL_GATE_1_EVT]->pos, PI / 2.0f, false);
+    pScrSetWork->mdl[MDL_GATE_2_EVT]->Forced_Hide_On();
     pScrSetWork->mdl[MDL_GATE_2_OPEN]->Forced_Hide_On();
-    pEmGroupInfo->Set_MaviWall(MDL_GATE_2, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_2_EVT, 1, false);
     pScrSetWork->mdl[MDL_BOSS_WALL]->Forced_Hide_On();
 }
 

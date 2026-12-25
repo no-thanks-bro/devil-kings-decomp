@@ -43,7 +43,7 @@ void cEv003_GT_OP_00::Event_End()
 {
     cScrSetMdl *mdl;
 
-    mdl = pScrSetWork->mdl[r003::MDL_GATE_0];
+    mdl = pScrSetWork->mdl[r003::MDL_GATE_0_EVT];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r003::MDL_GATE_0_OPEN];
     mdl->Forced_Hide_Off();
@@ -58,7 +58,7 @@ void cEv003_GT_OP_00::Event_End()
 
 void cEv003_GT_OP_00::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r003::MDL_GATE_0, 0, true);
+    pEmGroupInfo->Set_MaviWall(r003::MDL_GATE_0_EVT, 0, true);
     Flg_on(Sys.roomFlag, r003::FLAG_GATE_0_OPENED);
 }
 
@@ -66,7 +66,7 @@ void cEv003_GT_OP_01::Event_End()
 {
     cScrSetMdl *mdl;
 
-    mdl = pScrSetWork->mdl[r003::MDL_GATE_1];
+    mdl = pScrSetWork->mdl[r003::MDL_GATE_1_EVT];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r003::MDL_GATE_1_OPEN];
     mdl->Forced_Hide_Off();
@@ -75,14 +75,14 @@ void cEv003_GT_OP_01::Event_End()
 
 void cEv003_GT_OP_01::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r003::MDL_GATE_1, 0, true);
+    pEmGroupInfo->Set_MaviWall(r003::MDL_GATE_1_EVT, 0, true);
 }
 
 void cEv003_GT_OP_02::Event_End()
 {
     cScrSetMdl *mdl;
 
-    mdl = pScrSetWork->mdl[r003::MDL_GATE_2];
+    mdl = pScrSetWork->mdl[r003::MDL_GATE_2_EVT];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r003::MDL_GATE_2_OPEN];
     mdl->Forced_Hide_Off();
@@ -91,7 +91,7 @@ void cEv003_GT_OP_02::Event_End()
 
 void cEv003_GT_OP_02::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r003::MDL_GATE_2, 0, true);
+    pEmGroupInfo->Set_MaviWall(r003::MDL_GATE_2_EVT, 0, true);
     Flg_on(Sys.roomFlag, r003::FLAG_GATE_2_OPENED);
 }
 
@@ -105,7 +105,7 @@ void cEv003_GT_OP_03::Event_End()
     cScrSetMdl *mdl;
 
     Scenario->change_StageBGM(28, 1, 20, 0);
-    mdl = pScrSetWork->mdl[r003::MDL_GATE_3];
+    mdl = pScrSetWork->mdl[r003::MDL_GATE_3_EVT];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r003::MDL_GATE_3_OPEN];
     mdl->Forced_Hide_Off();
@@ -117,7 +117,7 @@ void cEv003_GT_OP_03::Event_End()
 
 void cEv003_GT_OP_03::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r003::MDL_GATE_3, 0, true);
+    pEmGroupInfo->Set_MaviWall(r003::MDL_GATE_3_EVT, 0, true);
     Flg_on(Sys.roomFlag, r003::FLAG_GATE_3_OPENED);
 }
 
@@ -125,7 +125,7 @@ void cEv003_GT_OP_04::Event_End()
 {
     cScrSetMdl *mdl;
 
-    mdl = pScrSetWork->mdl[r003::MDL_GATE_4];
+    mdl = pScrSetWork->mdl[r003::MDL_GATE_4_EVT];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r003::MDL_GATE_4_OPEN];
     mdl->Forced_Hide_Off();
@@ -135,7 +135,7 @@ void cEv003_GT_OP_04::Event_End()
 
 void cEv003_GT_OP_04::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r003::MDL_GATE_4, 0, true);
+    pEmGroupInfo->Set_MaviWall(r003::MDL_GATE_4_EVT, 0, true);
 }
 
 void cEv003_GT_OP_06::Event_End()
@@ -143,7 +143,7 @@ void cEv003_GT_OP_06::Event_End()
     cScrSetMdl *mdl;
 
     Scenario->call_GateOpMsg(6);
-    mdl = pScrSetWork->mdl[r003::MDL_GATE_6];
+    mdl = pScrSetWork->mdl[r003::MDL_GATE_6_EVT];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r003::MDL_GATE_6_OPEN];
     mdl->Forced_Hide_Off();
@@ -158,7 +158,7 @@ void cEv003_GT_OP_06::Event_End()
 
 void cEv003_GT_OP_06::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r003::MDL_GATE_6, 0, true);
+    pEmGroupInfo->Set_MaviWall(r003::MDL_GATE_6_EVT, 0, true);
     pEmGroupInfo->Set_MaviWall(r003::MDL_GATE_5, 0, true);
 }
 
@@ -328,7 +328,7 @@ void r003::r_Initialize()
     set_Generater(6, gene);
 
     for (u32 i = 0; i < GATE_NUM; i++) {
-        u32 no = i * 3 + MDL_GATE_0;
+        u32 no = i * 3 + MDL_GATE_0_EVT;
         cScrSetMdl *mdl;
         if (no != MDL_GATE_5_NONE) {
             mdl = pScrSetWork->mdl[no];

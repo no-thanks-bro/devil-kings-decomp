@@ -176,7 +176,7 @@ public:
         FLAG_WIN = 14,
         FLAG_ENGUN_00 = 15,
         FLAG_ENGUN_01 = 16,
-        FLAG_HIT = 18,         /* the player reaches a point where another fire starts, one for each of fire[] */
+        FLAG_HIT = 18,         /* the player reaches a point where another fire starts, one for each of fire[]; at the last one all fires go out */
         FLAG_FIRE = 24,        /* this fire burns, one for each of fire[] */
         FLAG_PASS_MSG = 30,    /* Nobunaga's order to set the fire was given */
         FLAG_NOUHIME_DIE_ENGUN = 31,  /* these wait for the message that allies have come, then their units appear */
@@ -184,20 +184,21 @@ public:
         FLAG_GT_OP_02_ENGUN = 33,
         FLAG_ENGUN_00_WAIT = 34,
         FLAG_ENGUN_01_WAIT = 35,
-        FLAG_SINGUN_WAIT = 36  /* the allies start to march after the message */
+        FLAG_SINGUN_WAIT = 36  /* UNIT_MARCH starts to march after the message */
     };
     enum
     {
         FIRE_NUM = 6
     };
-    /* The models of the room (cScrSet::mdl). A gate has the same number as its wall for the enemies (Set_MaviWall). */
+    /* The models of the room (cScrSet::mdl). MDL_GATE_n_EVT is the gate that the cutscene shows while it
+       opens, its number is also that of the wall on the map (Set_MaviWall). Gate 1 has no open model. */
     enum MDL
     {
-        MDL_GATE_0 = 1,
+        MDL_GATE_0_EVT = 1,
         MDL_GATE_0_OPEN = 2,
-        MDL_GATE_2 = 4,
+        MDL_GATE_2_EVT = 4,
         MDL_GATE_2_OPEN = 5,
-        MDL_GATE_1 = 7,
+        MDL_GATE_1_EVT = 7,
         MDL_INSIDE = 20,       /* hidden during the fight against Nobunaga; some places are empty */
         MDL_INSIDE_END = 42,
         MDL_BOSS_WALL = 45,    /* closes off the area of the last fight */

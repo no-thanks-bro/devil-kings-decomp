@@ -31,7 +31,7 @@ enum
     SE_STORM = 33
 };
 
-/* The leader of each enemy unit, and the number of the unit. */
+/* The leader of each enemy unit, and the number of the unit. A slip: 117 is a soldier of unit 3, the leader of unit 4 is 119. */
 u32 emuid_tbl[r001::EM_NUM] = {
     0, 20, 46, 78, 117, 145, 176, 202, 233, 259,
     406, 427, 443, 469, 495, 522, 548, 574, 590, 606,
@@ -98,9 +98,9 @@ r001::~r001()
 {
 }
 
-/* Itsuki can be defeated twice; the conditions for her second appearance and defeat are off until the first have
-   happened. As her first defeat is not the end of the battle, it gets neither the message nor the camera of a defeated
-   lord. */
+/* Itsuki can be defeated twice; the conditions for the two ambushes, her second appearance and her second defeat are
+   off until what comes before them has happened. As her first defeat is not the end of the battle, it gets neither the
+   message nor the camera of a defeated lord. */
 void r001::r_Initialize()
 {
     cScrSetMdl *mdl;
@@ -214,7 +214,7 @@ void r001::r_NotStopPause_Move()
 }
 
 /* The first ambush: at one of the hit objects the snowstorm starts, 120 frames later the units appear, after 600 the
-   storm is over. Two other units march off as soon as the message MSG_SINGUN_KAISI is shown. */
+   storm is over. Two allied units march off as soon as the message MSG_SINGUN_KAISI is shown. */
 void r001::r001_check_eventA()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_HIT_A_0) || Flg_ck(Sys.roomFlag, FLAG_HIT_A_1)) {

@@ -131,7 +131,7 @@ VEC r00e::m_squarePosTbl[3] = {
     { 1800.0f, 2100.0f, 1970.0f, 2400.0f }
 };
 
-/* The units that are hidden at the start. */
+/* The units that are hidden at the start, besides Xavier, the machine and the two guards. */
 u8 unit_disp_id[] = { 13, 14, 15, 16, 17, 18, 27, 28, 29, 30, UNIT_END };
 /* Those of the trap (evTrap), with the four captains. */
 u8 engun_id_tbl[] = { 13, 14, 15, 16, UNIT_END };
@@ -345,8 +345,8 @@ r00e::~r00e()
 {
 }
 
-/* Xavier, the machine, the two guards and the units of the trap are hidden until their events. Also the start of the
-   cogwheels, whose joints are kept here at angle 0, and of the effects. */
+/* Xavier, the machine, the two guards and the units of the trap and of the later fights are hidden until their
+   events. Also the start of the cogwheels, whose joints are kept here at angle 0, and of the effects. */
 void r00e::r_Initialize()
 {
     u8 i;
@@ -620,7 +620,7 @@ void r00e::HagurumaInit()
     slowGearSpeed = 0.015f;
 }
 
-/* Turns the cogwheels; the speed of each kind rises and falls between two limits. */
+/* Turns the cogwheels, each kind at its own speed. The speed could rise and fall between two limits, but its acceleration is 0. */
 void r00e::HagurumaMove()
 {
     int frame = Game.get_pRoom()->gameFrameCnt;

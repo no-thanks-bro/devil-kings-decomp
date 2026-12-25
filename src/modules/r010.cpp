@@ -277,8 +277,9 @@ void r010::door_break_ck()
     }
 }
 
-/* The clock of the battle (Stage_timer, 60 per second): eight waves of enemies, the first after 20 seconds, the last after 190.
-   A wave comes when its message is shown. The player wins when the four minutes are over. */
+/* The clock of the battle (Stage_timer, 60 per second): after the two units of the start eight waves of enemies come,
+   the first after 20 seconds, the last after 190. A wave comes when its message is shown. The player wins when the four
+   minutes are over. */
 void r010::r_Move()
 {
     if (!Flg_ck(Sys.roomFlag, FLAG_BGM) && Flg_ck(Sys.roomFlag, FLAG_DOOR_BROKEN) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_DOOR_HIT_1)) {

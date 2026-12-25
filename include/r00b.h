@@ -122,7 +122,7 @@ public:
     enum MDL
     {
         MDL_GATE_OPEN = 1, /* the open gates, + 2, + 4, + 6 */
-        MDL_GATE_WALL = 8, /* 8 to 11, always hidden: the positions of the walls on the map */
+        MDL_GATE_WALL = 8, /* 8 to 11: the gates that the cutscenes show while they open; their positions are those of the walls on the map */
         MDL_HIT = 12       /* 12 to 27: the player passes them, FLAG_BEACON_HIT follows */
     };
     /* The events and states of the room (SYSTEM_WORK::roomFlag). */
