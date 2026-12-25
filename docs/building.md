@@ -50,7 +50,7 @@ the game's, and the 81 files (the main executable and the modules) are the game'
 one entry of the relocation table stands in another place of the order. The entry itself is right, and the code, the data, the names and the symbols are equal;
 `tools/check_files.py` checks exactly that. Everything else is an error and ends with `VERIFY FAIL` and the reason.
 
-The line `progress:` above it says how much of the game's code is C or C++. The rest is taken from your copy of the game while it is built.
+The line `progress:` above it says how much of the game's code is C or C++. The libraries do not count; the build takes them from your copy of the game.
 
 The files are in `build/out/`. `build/` and `asm/` are Docker volumes, so they are seen only from inside the container. To look into them or to copy the
 result to the folder `scratch/`, which Git ignores:

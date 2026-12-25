@@ -41,7 +41,7 @@ A plain global variable (a number or a pointer) that is read after a store throu
 reads it earlier or keeps the value it has. The game reads it after the store.
 
 - `Task_chain`, `Task_sleep`, `Task_exit`: `pCTask->status = 2; pCTask->param.entry = func; SignalSema(RotateSignal);` reads `pCTask` twice
-- `cScroll::SetClipDistGame`, `cScroll::SetClipDistEvent`: `pScrSetWork` is read behind the stores to `this`
+- `cScroll::SetClipDistGame`, `cScroll::SetClipDistEvent`: `pScrSetWork` is read after the stores to `this`
 - `cOriginParts::SetPartsTag`, `SetPartsTagAlpha`, `SetPartsTagScroll`: static members, read again after a store through the parameter
 - `RoomBase::set_Hit_Obj_Event`: `pScrSetWork` is read again in every round of a loop, build 1.36 moves it in front of the loop
 
@@ -66,5 +66,5 @@ Both were tried in eight other forms (inline setters and getters with other type
 
 ## C
 
-The C files (sound and memory card library) need no change in the functions compared so far. None of them has a place where the changes would show, so whether the C compiler of
+The C files match with the compiler as it is. None of them has a place where the changes would show, so whether the C compiler of
 the game had the same differences is not known.
