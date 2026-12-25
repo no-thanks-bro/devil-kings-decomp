@@ -819,7 +819,7 @@ void cMissionAccomplishment::exit()
         Game.set_routine_1_next(cGame::R1_MEMORY_CARD);
         Game.memoryCardMode = cMemoryCard::MODE_UNLOCK;
         SELECT_PLAYER.endingNum++;
-        SELECT_PLAYER.endingNum = SELECT_PLAYER.endingNum; /* FAKE: leaves nothing in the code; without it other registers are used above */
+        SELECT_PLAYER.endingNum = SELECT_PLAYER.endingNum; /* FAKE: the registers above prove a step here that changes nothing, but not which one */
         break;
     case 1: /* until the screen is dark */
         if (blackOut.state != SSBlackOut::STATE_WAIT) {

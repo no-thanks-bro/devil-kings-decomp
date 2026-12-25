@@ -10,15 +10,8 @@
 #include "libgs.h"
 #include "libgraph.h"
 
-/* The picture lies around 2048 in the coordinates of the GS. A corner farther out than this is not drawn. */
-#define LEFT (2048.0f - 456.0f)
-#define RIGHT (2048.0f + 456.0f)
-#define TOP (2048.0f - 312.0f)
-#define BOTTOM (2048.0f + 312.0f)
-#define NEAR_CLIP 2.0f
-
-/* A band of triangles: the trace of something that moves, or a flash between two places. NULL if its texture is not loaded
-   or it would be shorter than two links. */
+/* A ribbon of triangles: the trail of something that moves, or a flash between two points. NULL if its texture is not
+   loaded or it would be shorter than two links. */
 cEFF_SRP *cEFF_SRP::srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group, f32 *farPos, MTX *farMat)
 {
     VEC effPos;
@@ -69,7 +62,7 @@ cEFF_SRP *cEFF_SRP::srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
             size[2] += data->sizeRand * Rand_set_sp1_1();
             break;
     }
-    /* drawType is set only below: here and at the far end it is still that of the band that was in this place of the list before. */
+    /* A slip: drawType is set only below; here and at the far end it is still that of the ribbon that used this slot before. */
     switch (drawType) {
         case EFF_DRAW_BAND:
         case EFF_DRAW_6:
@@ -88,7 +81,7 @@ cEFF_SRP *cEFF_SRP::srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
             }
             break;
     }
-    /* Once more: a band that trembles (size is halved, pos moved back) reaches only from the one edge to the middle. */
+    /* Set again: a shaking ribbon (size is halved, pos moved back) reaches only from one edge to the middle. */
     capVu0AddVectorXYZ(startPos2, this->pos, size);
 
     farStartPos[0] = this->data->farX + this->data->farRandX * Rand_set_sp1_1();
@@ -200,7 +193,7 @@ cEFF_SRP *cEFF_SRP::srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
     return this;
 }
 
-/* What a packet needs beside its corners. */
+/* Fills the header of a packet. */
 void cEFF_SRP::srpInitTagTnd(EFF_TND_TAG *tag)
 {
     switch (drawType) {
@@ -307,7 +300,7 @@ void cEFF_SRP::srpDisp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
     }
 }
 
-/* 0 = it has ended. */
+/* 0 = finished. */
 int cEFF_SRP::move()
 {
     if (!ckEffBeFlg(EFF_BE_USE))
@@ -383,7 +376,8 @@ void cEFF_SRP::end()
 {
 }
 
-/* The picture is stretched over the links that exist already (step of them come in each frame), or stands on each link anew. */
+/* The texture is stretched over the links that exist already (step new ones per frame), or each link shows a whole
+   frame of the animation, the next link the next one. */
 void cEFF_SRP::srp_texture_up(cEFF_SRP *p, u32 step)
 {
     if (p->drawType == EFF_DRAW_6)
@@ -492,7 +486,7 @@ void cEFF_SRP::animation()
     patTimer--;
 }
 
-/* Counts the time with the parent. At its end the places go over from the parent's directions to the world's. */
+/* Counts down followTime. At its end the positions and the speed are converted from the parent's space to the world's. */
 void cEFF_SRP::move_pos()
 {
     if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
@@ -509,8 +503,8 @@ void cEFF_SRP::move_pos()
     }
 }
 
-/* The speed gets its share of chance. A band that does not go with its parent takes over the place and the directions of the
-   parent here, once. */
+/* Adds the random part of the speed. A ribbon that does not follow its parent is placed by the parent's matrix here,
+   once. */
 void cEFF_SRP::init_position()
 {
     sceVu0UnitMatrix(*getMyMat());
@@ -535,7 +529,7 @@ void cEFF_SRP::init_position()
     }
 }
 
-/* The same for a band whose far end has a matrix of its own. */
+/* The same for a ribbon whose far end has a matrix of its own. */
 void cEFF_SRP::init_position2()
 {
     sceVu0UnitMatrix(*getMyMat());
@@ -558,7 +552,7 @@ void cEFF_SRP::init_position2()
     }
 }
 
-/* Fading in: it begins with nearly no colour. */
+/* The fade-in starts almost transparent. */
 void cEFF_SRP::init_common()
 {
     if (fadeInTime != 0) {
@@ -613,16 +607,17 @@ int cEFF_SRP::draw(u32 *a, u32 *b)
     return 0;
 }
 
-/* Writes the packet of the band and returns its size. First every place goes to the screen, in the scratchpad: pos, its distance w and
-   whether it lies outside (clip), two for each link. Then come four corners for each link, those of the next one twice. Their texture is
-   divided by w[i] and w[i + 1], as if there was only one w for each link. */
+/* Writes the packet of the ribbon and returns its size. First all points are projected to the screen, in the
+   scratchpad: pos, the distance w and whether the point is outside (clip), two for each link. Then follow four corners
+   for each link, those of the next one twice. Their texture coordinates are divided by w[i] and w[i + 1], as if there
+   was only one w for each link. */
 int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
 {
     VEC color; /* written, but not read */
     VEC uv;
     u32 i;
     int link;
-    VEC *pos;  /* the last link stands there twice */
+    VEC *pos;  /* the last link is stored twice */
     u8 *clip;
     f32 *w;
     f32 (*worldScreen)[4];
@@ -654,18 +649,18 @@ int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
         otPri[Sys.bufferNo] >>= 6;
         otPri[Sys.bufferNo] += 10;
         otPri[Sys.bufferNo] &= 0x1F;
-        if (w[0] <= NEAR_CLIP || w[0] > effect_sys.farClip)
+        if (w[0] <= EFF_CLIP_NEAR || w[0] > effect_sys.farClip)
             out = 1;
-        if (w[1] <= NEAR_CLIP || w[1] > effect_sys.farClip)
+        if (w[1] <= EFF_CLIP_NEAR || w[1] > effect_sys.farClip)
             out = 1;
     }
-    if (pos[0][0] <= LEFT || pos[0][0] >= RIGHT)
+    if (pos[0][0] <= EFF_CLIP_LEFT || pos[0][0] >= EFF_CLIP_RIGHT)
         out = 1;
-    if (pos[0][1] <= TOP || pos[0][1] >= BOTTOM)
+    if (pos[0][1] <= EFF_CLIP_TOP || pos[0][1] >= EFF_CLIP_BOTTOM)
         out = 1;
-    if (pos[1][0] <= LEFT || pos[1][0] >= RIGHT)
+    if (pos[1][0] <= EFF_CLIP_LEFT || pos[1][0] >= EFF_CLIP_RIGHT)
         out = 1;
-    if (pos[1][1] <= TOP || pos[1][1] >= BOTTOM)
+    if (pos[1][1] <= EFF_CLIP_TOP || pos[1][1] >= EFF_CLIP_BOTTOM)
         out = 1;
     clip[1] = clip[0] = out;
 
@@ -688,17 +683,17 @@ int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
             pos[link * 2][2] += p->depthOfs;
             pos[link * 2 + 1][2] += p->depthOfs;
         }
-        if (w[link * 2] <= NEAR_CLIP || w[link * 2] > effect_sys.farClip)
+        if (w[link * 2] <= EFF_CLIP_NEAR || w[link * 2] > effect_sys.farClip)
             out = 1;
-        if (w[link * 2 + 1] <= NEAR_CLIP || w[link * 2 + 1] > effect_sys.farClip)
+        if (w[link * 2 + 1] <= EFF_CLIP_NEAR || w[link * 2 + 1] > effect_sys.farClip)
             out = 1;
-        if (pos[link * 2][0] <= LEFT || pos[link * 2][0] >= RIGHT)
+        if (pos[link * 2][0] <= EFF_CLIP_LEFT || pos[link * 2][0] >= EFF_CLIP_RIGHT)
             out = 1;
-        if (pos[link * 2][1] <= TOP || pos[link * 2][1] >= BOTTOM)
+        if (pos[link * 2][1] <= EFF_CLIP_TOP || pos[link * 2][1] >= EFF_CLIP_BOTTOM)
             out = 1;
-        if (pos[link * 2 + 1][0] <= LEFT || pos[link * 2 + 1][0] >= RIGHT)
+        if (pos[link * 2 + 1][0] <= EFF_CLIP_LEFT || pos[link * 2 + 1][0] >= EFF_CLIP_RIGHT)
             out = 1;
-        if (pos[link * 2 + 1][1] <= TOP || pos[link * 2 + 1][1] >= BOTTOM)
+        if (pos[link * 2 + 1][1] <= EFF_CLIP_TOP || pos[link * 2 + 1][1] >= EFF_CLIP_BOTTOM)
             out = 1;
         clip[link * 2 + 1] = clip[link * 2] = out;
         no = (no - 1) & linkMask;
@@ -716,8 +711,8 @@ int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
     for (i = 0; i < linkNum; i++) {
         u8 bits; /* clip of the last three corners: a triangle is drawn only if all are inside */
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = p->uv[corner].u;
             uv[1] = p->uv[corner].v;
@@ -732,8 +727,8 @@ int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
         bits = clip[n];
         n++;
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = p->uv[corner].u;
             uv[1] = p->uv[corner].v;
@@ -749,8 +744,8 @@ int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
         bits |= clip[n];
         n++;
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = p->uv[corner].u;
             uv[1] = p->uv[corner].v;
@@ -771,8 +766,8 @@ int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
             : srpTag->packet[Sys.bufferNo].vertex[i * 4 + 2].posHalf[1];
         n++;
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = p->uv[corner].u;
             uv[1] = p->uv[corner].v;
@@ -822,17 +817,17 @@ int cEFF_SRP::srp_3d_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
     sceVu0ApplyMatrix(pos[1], worldScreen[0], p->trace.link[p->linkNo][1]);
     w[1] = pos[1][3];
     sceVu0DivVector(pos[1], pos[1], w[1]);
-    if (w[0] <= NEAR_CLIP || w[0] > effect_sys.farClip)
+    if (w[0] <= EFF_CLIP_NEAR || w[0] > effect_sys.farClip)
         out = 1;
-    if (w[1] <= NEAR_CLIP || w[1] > effect_sys.farClip)
+    if (w[1] <= EFF_CLIP_NEAR || w[1] > effect_sys.farClip)
         out = 1;
-    if (pos[0][0] <= LEFT || pos[0][0] >= RIGHT)
+    if (pos[0][0] <= EFF_CLIP_LEFT || pos[0][0] >= EFF_CLIP_RIGHT)
         out = 1;
-    if (pos[0][1] <= TOP || pos[0][1] >= BOTTOM)
+    if (pos[0][1] <= EFF_CLIP_TOP || pos[0][1] >= EFF_CLIP_BOTTOM)
         out = 1;
-    if (pos[1][0] <= LEFT || pos[1][0] >= RIGHT)
+    if (pos[1][0] <= EFF_CLIP_LEFT || pos[1][0] >= EFF_CLIP_RIGHT)
         out = 1;
-    if (pos[1][1] <= TOP || pos[1][1] >= BOTTOM)
+    if (pos[1][1] <= EFF_CLIP_TOP || pos[1][1] >= EFF_CLIP_BOTTOM)
         out = 1;
     pos[0][2] += p->depthOfs;
     pos[1][2] += p->depthOfs;
@@ -855,17 +850,17 @@ int cEFF_SRP::srp_3d_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
         sceVu0ApplyMatrix(pos[link * 2 + 1], worldScreen[0], p->trace.link[no][1]);
         w[link * 2 + 1] = pos[link * 2 + 1][3];
         sceVu0DivVector(pos[link * 2 + 1], pos[link * 2 + 1], w[link * 2 + 1]);
-        if (w[link * 2] <= NEAR_CLIP || w[link * 2] > effect_sys.farClip)
+        if (w[link * 2] <= EFF_CLIP_NEAR || w[link * 2] > effect_sys.farClip)
             out = 1;
-        if (w[link * 2 + 1] <= NEAR_CLIP || w[link * 2 + 1] > effect_sys.farClip)
+        if (w[link * 2 + 1] <= EFF_CLIP_NEAR || w[link * 2 + 1] > effect_sys.farClip)
             out = 1;
-        if (pos[link * 2][0] <= LEFT || pos[link * 2][0] >= RIGHT)
+        if (pos[link * 2][0] <= EFF_CLIP_LEFT || pos[link * 2][0] >= EFF_CLIP_RIGHT)
             out = 1;
-        if (pos[link * 2][1] <= TOP || pos[link * 2][1] >= BOTTOM)
+        if (pos[link * 2][1] <= EFF_CLIP_TOP || pos[link * 2][1] >= EFF_CLIP_BOTTOM)
             out = 1;
-        if (pos[link * 2 + 1][0] <= LEFT || pos[link * 2 + 1][0] >= RIGHT)
+        if (pos[link * 2 + 1][0] <= EFF_CLIP_LEFT || pos[link * 2 + 1][0] >= EFF_CLIP_RIGHT)
             out = 1;
-        if (pos[link * 2 + 1][1] <= TOP || pos[link * 2 + 1][1] >= BOTTOM)
+        if (pos[link * 2 + 1][1] <= EFF_CLIP_TOP || pos[link * 2 + 1][1] >= EFF_CLIP_BOTTOM)
             out = 1;
         pos[link * 2][2] += p->depthOfs;
         pos[link * 2 + 1][2] += p->depthOfs;
@@ -886,8 +881,8 @@ int cEFF_SRP::srp_3d_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
     for (i = 0; i < linkNum; i++) {
         u8 bits; /* clip of the last three corners: a triangle is drawn only if all are inside */
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = p->uv[corner].u;
             uv[1] = p->uv[corner].v;
@@ -902,8 +897,8 @@ int cEFF_SRP::srp_3d_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
         bits = clip[n];
         n++;
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = p->uv[corner].u;
             uv[1] = p->uv[corner].v;
@@ -919,8 +914,8 @@ int cEFF_SRP::srp_3d_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
         bits |= clip[n];
         n++;
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = p->uv[corner].u;
             uv[1] = p->uv[corner].v;
@@ -941,8 +936,8 @@ int cEFF_SRP::srp_3d_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
             : tag->packet[Sys.bufferNo].vertex[i * 4 + 2].posHalf[1];
         n++;
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = p->uv[corner].u;
             uv[1] = p->uv[corner].v;
@@ -975,9 +970,9 @@ int cEFF_SRP::srp_3d_draw_no_tex(cEFF_SRP *p, u32 *, u32 *)
     return 0;
 }
 
-/* Writes the packet of a band along one line, trace.line, and returns its size. Each place becomes two corners on the screen, shakeSize to
-   either side of the line. The direction there is the one to the next link; from the second link on, the mean of it and of the direction before.
-   The corners of the packet are those of srp_3d_draw(). */
+/* Writes the packet of a ribbon along one line, trace.line, and returns its size. Each point becomes two corners on
+   the screen, shakeSize to either side of the line. The direction of the line is the one to the next link; from the
+   second link on, the mean of it and of the direction before. The corners of the packet are those of srp_3d_draw(). */
 int cEFF_SRP::srp_polyline_draw(cEFF_SRP *p, u32 *, u32 *)
 {
     VEC cur;
@@ -1010,9 +1005,9 @@ int cEFF_SRP::srp_polyline_draw(cEFF_SRP *p, u32 *, u32 *)
     sceVu0ApplyMatrix(next, worldScreen[0], trace.line[no]);
     w[1] = next[3];
     sceVu0DivVector(next, next, w[1]);
-    if (w[0] <= NEAR_CLIP || w[0] > effect_sys.farClip)
+    if (w[0] <= EFF_CLIP_NEAR || w[0] > effect_sys.farClip)
         out = 1;
-    if (w[1] <= NEAR_CLIP || w[1] > effect_sys.farClip)
+    if (w[1] <= EFF_CLIP_NEAR || w[1] > effect_sys.farClip)
         out = 1;
     otPri[Sys.bufferNo] = (u32)w[0];
     if (otPri[Sys.bufferNo] > 0xFFFE)
@@ -1020,7 +1015,8 @@ int cEFF_SRP::srp_polyline_draw(cEFF_SRP *p, u32 *, u32 *)
     otPri[Sys.bufferNo] >>= 6;
     otPri[Sys.bufferNo] += 10;
     otPri[Sys.bufferNo] &= 0x1F;
-    otPri[Sys.bufferNo] += 0; /* FAKE: leaves nothing in the code; without it the steps above use other registers */
+    otPri[Sys.bufferNo] += 0; /* FAKE: the registers prove a step on this element that changes nothing, but not which
+                                 one; srp_3d_draw() has `+= data->depthOfs & 0xF` at a like place */
     oldDir[0] = next[0] - cur[0];
     oldDir[1] = next[1] - cur[1];
     length = capVu0Sqrt(oldDir[0] * oldDir[0] + oldDir[1] * oldDir[1]);
@@ -1028,9 +1024,9 @@ int cEFF_SRP::srp_polyline_draw(cEFF_SRP *p, u32 *, u32 *)
         out = 1;
     side[0] = oldDir[1] * shakeSize / length * fov / w[0] * -EFF_ASPECT_X;
     side[1] = oldDir[0] * shakeSize / length * fov / w[0] * EFF_ASPECT_Y;
-    if (cur[0] <= LEFT || cur[0] >= RIGHT)
+    if (cur[0] <= EFF_CLIP_LEFT || cur[0] >= EFF_CLIP_RIGHT)
         out = 1;
-    if (cur[1] <= TOP || cur[1] >= BOTTOM)
+    if (cur[1] <= EFF_CLIP_TOP || cur[1] >= EFF_CLIP_BOTTOM)
         out = 1;
     cur[2] += depthOfs;
     clip[1] = clip[0] = out;
@@ -1048,7 +1044,7 @@ int cEFF_SRP::srp_polyline_draw(cEFF_SRP *p, u32 *, u32 *)
         f32 dist = w[link];
         out = 0;
         copyVec(cur, next);
-        if (dist <= NEAR_CLIP || dist > effect_sys.farClip)
+        if (dist <= EFF_CLIP_NEAR || dist > effect_sys.farClip)
             out = 1;
         if (link < linkNum) {
             sceVu0ApplyMatrix(next, worldScreen[0], trace.line[no]);
@@ -1071,9 +1067,9 @@ int cEFF_SRP::srp_polyline_draw(cEFF_SRP *p, u32 *, u32 *)
             side[0] = oldDir[1] * shakeSize / length * fov / dist * -EFF_ASPECT_X;
             side[1] = oldDir[0] * shakeSize / length * fov / dist * EFF_ASPECT_Y;
         }
-        if (cur[0] <= LEFT || cur[0] >= RIGHT)
+        if (cur[0] <= EFF_CLIP_LEFT || cur[0] >= EFF_CLIP_RIGHT)
             out = 1;
-        if (cur[1] <= TOP || cur[1] >= BOTTOM)
+        if (cur[1] <= EFF_CLIP_TOP || cur[1] >= EFF_CLIP_BOTTOM)
             out = 1;
         cur[2] += depthOfs;
         clip[link * 2 + 1] = clip[link * 2] = out;
@@ -1093,8 +1089,8 @@ int cEFF_SRP::srp_polyline_draw(cEFF_SRP *p, u32 *, u32 *)
     for (i = 0; i < linkNum; i++) {
         u8 bits;
         if (drawType == EFF_DRAW_LINE_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = this->uv[corner].u;
             uv[1] = this->uv[corner].v;
@@ -1109,8 +1105,8 @@ int cEFF_SRP::srp_polyline_draw(cEFF_SRP *p, u32 *, u32 *)
         bits = clip[n];
         n++;
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = p->uv[corner].u;
             uv[1] = p->uv[corner].v;
@@ -1126,8 +1122,8 @@ int cEFF_SRP::srp_polyline_draw(cEFF_SRP *p, u32 *, u32 *)
         bits |= clip[n];
         n++;
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = p->uv[corner].u;
             uv[1] = p->uv[corner].v;
@@ -1144,8 +1140,8 @@ int cEFF_SRP::srp_polyline_draw(cEFF_SRP *p, u32 *, u32 *)
         srpTag->packet[Sys.bufferNo].vertex[i * 4 + 2].posHalf[1] = bits ? srpTag->packet[Sys.bufferNo].vertex[i * 4 + 2].posHalf[1] | EFF_NO_DRAW : srpTag->packet[Sys.bufferNo].vertex[i * 4 + 2].posHalf[1];
         n++;
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = p->uv[corner].u;
             uv[1] = p->uv[corner].v;
@@ -1167,7 +1163,7 @@ int cEFF_SRP::srp_polyline_draw(cEFF_SRP *p, u32 *, u32 *)
     return packetSize[Sys.bufferNo];
 }
 
-/* As srp_polyline_draw(), for the packet of the other kind. */
+/* As srp_polyline_draw(), for the other kind of tag. */
 int cEFF_SRP::srp_polyline_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
 {
     EFF_TND_TAG *tag;
@@ -1201,9 +1197,9 @@ int cEFF_SRP::srp_polyline_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
     sceVu0ApplyMatrix(next, worldScreen[0], trace.line[no]);
     w[1] = next[3];
     sceVu0DivVector(next, next, w[1]);
-    if (w[0] <= NEAR_CLIP || w[0] > effect_sys.farClip)
+    if (w[0] <= EFF_CLIP_NEAR || w[0] > effect_sys.farClip)
         out = 1;
-    if (w[1] <= NEAR_CLIP || w[1] > effect_sys.farClip)
+    if (w[1] <= EFF_CLIP_NEAR || w[1] > effect_sys.farClip)
         out = 1;
     otPri[Sys.bufferNo] = (u32)w[0];
     if (otPri[Sys.bufferNo] > 0xFFFE)
@@ -1211,7 +1207,8 @@ int cEFF_SRP::srp_polyline_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
     otPri[Sys.bufferNo] >>= 6;
     otPri[Sys.bufferNo] += 10;
     otPri[Sys.bufferNo] &= 0x1F;
-    otPri[Sys.bufferNo] += 0; /* FAKE: leaves nothing in the code; without it the steps above use other registers */
+    otPri[Sys.bufferNo] += 0; /* FAKE: the registers prove a step on this element that changes nothing, but not which
+                                 one; srp_3d_draw() has `+= data->depthOfs & 0xF` at a like place */
     oldDir[0] = next[0] - cur[0];
     oldDir[1] = next[1] - cur[1];
     length = capVu0Sqrt(oldDir[0] * oldDir[0] + oldDir[1] * oldDir[1]);
@@ -1219,9 +1216,9 @@ int cEFF_SRP::srp_polyline_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
         out = 1;
     side[0] = oldDir[1] * shakeSize / length * fov / w[0] * -EFF_ASPECT_X;
     side[1] = oldDir[0] * shakeSize / length * fov / w[0] * EFF_ASPECT_Y;
-    if (cur[0] <= LEFT || cur[0] >= RIGHT)
+    if (cur[0] <= EFF_CLIP_LEFT || cur[0] >= EFF_CLIP_RIGHT)
         out = 1;
-    if (cur[1] <= TOP || cur[1] >= BOTTOM)
+    if (cur[1] <= EFF_CLIP_TOP || cur[1] >= EFF_CLIP_BOTTOM)
         out = 1;
     cur[2] += depthOfs;
     clip[1] = clip[0] = out;
@@ -1239,7 +1236,7 @@ int cEFF_SRP::srp_polyline_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
         f32 dist = w[link];
         out = 0;
         copyVec(cur, next);
-        if (dist <= NEAR_CLIP || dist > effect_sys.farClip)
+        if (dist <= EFF_CLIP_NEAR || dist > effect_sys.farClip)
             out = 1;
         if (link < linkNum) {
             sceVu0ApplyMatrix(next, worldScreen[0], trace.line[no]);
@@ -1262,9 +1259,9 @@ int cEFF_SRP::srp_polyline_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
             side[0] = oldDir[1] * shakeSize / length * fov / dist * -EFF_ASPECT_X;
             side[1] = oldDir[0] * shakeSize / length * fov / dist * EFF_ASPECT_Y;
         }
-        if (cur[0] <= LEFT || cur[0] >= RIGHT)
+        if (cur[0] <= EFF_CLIP_LEFT || cur[0] >= EFF_CLIP_RIGHT)
             out = 1;
-        if (cur[1] <= TOP || cur[1] >= BOTTOM)
+        if (cur[1] <= EFF_CLIP_TOP || cur[1] >= EFF_CLIP_BOTTOM)
             out = 1;
         cur[2] += depthOfs;
         clip[link * 2 + 1] = clip[link * 2] = out;
@@ -1285,8 +1282,8 @@ int cEFF_SRP::srp_polyline_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
     for (i = 0; i < linkNum; i++) {
         u8 bits;
         if (drawType == EFF_DRAW_LINE_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = this->uv[corner].u;
             uv[1] = this->uv[corner].v;
@@ -1301,8 +1298,8 @@ int cEFF_SRP::srp_polyline_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
         bits = clip[n];
         n++;
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = p->uv[corner].u;
             uv[1] = p->uv[corner].v;
@@ -1318,8 +1315,8 @@ int cEFF_SRP::srp_polyline_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
         bits |= clip[n];
         n++;
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = p->uv[corner].u;
             uv[1] = p->uv[corner].v;
@@ -1336,8 +1333,8 @@ int cEFF_SRP::srp_polyline_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
         tag->packet[Sys.bufferNo].vertex[i * 4 + 2].posHalf[1] = bits ? tag->packet[Sys.bufferNo].vertex[i * 4 + 2].posHalf[1] | EFF_NO_DRAW : tag->packet[Sys.bufferNo].vertex[i * 4 + 2].posHalf[1];
         n++;
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
-            uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
-            uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
+            uv[0] = (pos[n][0] - SCREEN_LEFT) / 512.0f;
+            uv[1] = (pos[n][1] - SCREEN_TOP) / 256.0f;
         } else {
             uv[0] = p->uv[corner].u;
             uv[1] = p->uv[corner].v;
@@ -1379,7 +1376,7 @@ void cEFF_SRP::srp3d00_init00(cEFF_SRP *p)
     }
 }
 
-/* Four links in each frame. The last eight are laid on a curve through the places of three frames. */
+/* Four links per frame. The last eight are laid on a curve through the positions of three frames. */
 void cEFF_SRP::srp3d00_move10(cEFF_SRP *p)
 {
     static f32 oldRate[8] = { 0.65625f, 0.375f, 0.15625f, 0.0f, -0.09375f, -0.125f, -0.09375f };
@@ -1491,7 +1488,7 @@ void cEFF_SRP::srp3d01_init00(cEFF_SRP *p)
     }
 }
 
-/* One link in each frame. */
+/* One link per frame. */
 void cEFF_SRP::srp3d01_move10(cEFF_SRP *p)
 {
     move_pos();
@@ -1532,7 +1529,7 @@ void cEFF_SRP::srp3d_move_01_trace(cEFF_SRP *p)
         p->srp3d01_end20(p);
 }
 
-/* The band turns around center, which goes with the parent. */
+/* The ribbon rotates around center, which follows the parent. */
 void cEFF_SRP::srp3d02_init00(cEFF_SRP *p)
 {
     MTX turn;
@@ -1698,7 +1695,7 @@ void cEFF_SRP::srp3d03_init00(cEFF_SRP *p)
     }
 }
 
-/* The links tremble; less so when the band is short. */
+/* The links shake; less if the ribbon is short. */
 void cEFF_SRP::srp3d03_move10(cEFF_SRP *p)
 {
     move_pos();
@@ -1780,7 +1777,7 @@ void cEFF_SRP::srp3d04_init00(cEFF_SRP *p)
     }
 }
 
-/* The band is stretched between two places at once; the links between them tremble. */
+/* The ribbon is stretched between two points at once; the links between them shake. */
 void cEFF_SRP::srp3d04_move10(cEFF_SRP *p)
 {
     VEC step;
@@ -1899,7 +1896,7 @@ void cEFF_SRP::srp3d05_init00(cEFF_SRP *p)
     }
 }
 
-/* As srp3d04_move10(); the far end goes with farMat. */
+/* As srp3d04_move10(); the far end follows farMat. */
 void cEFF_SRP::srp3d05_move10(cEFF_SRP *p)
 {
     VEC step;
@@ -1999,7 +1996,7 @@ void cEFF_SRP::srp3d_move_05_trace(cEFF_SRP *p)
     }
 }
 
-/* A band along one line. */
+/* A ribbon along one line. */
 void cEFF_SRP::srpli00_init00(cEFF_SRP *p)
 {
     p->init_position();
@@ -2048,7 +2045,7 @@ void cEFF_SRP::srpli00_end20(cEFF_SRP *p)
 {
 }
 
-/* MOVE_TRACE of a band along one line */
+/* MOVE_TRACE of a ribbon along one line */
 void cEFF_SRP::srpli_move_00_trace(cEFF_SRP *p)
 {
     if (p->rno0 == 0)
