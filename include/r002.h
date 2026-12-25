@@ -3,7 +3,7 @@
 
 #include "RoomBase.h"
 
-/* The great gate comes into sight. */
+/* The player has reached the great gate. */
 class cEv002_BigGate : public cREvt
 {
 public:
@@ -12,6 +12,7 @@ public:
     virtual void Event_End();
 };
 
+/* A panel explains the mission, before friends send a demolition man. */
 class cEv002_BombPanel : public cREvt
 {
 public:
@@ -19,7 +20,7 @@ public:
     virtual void Event_End();
 };
 
-/* The bomb is shown. */
+/* The demolition man has arrived. */
 class cEv002_BombDemo : public cREvt
 {
 public:
@@ -29,7 +30,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The unit with the bomb starts to walk to the great gate. */
+/* He starts to walk to the great gate; the player has to protect him. */
 class cEv002_BombStart : public cREvt
 {
 public:
@@ -37,7 +38,7 @@ public:
     virtual void Event_End();
 };
 
-/* Six more units come. */
+/* Six more units appear at the same time. */
 class cEv002_EmX6Set : public cREvt
 {
 public:
@@ -45,7 +46,7 @@ public:
     virtual void Event_End();
 };
 
-/* The unit with the bomb is beaten. */
+/* The demolition man is beaten. */
 class cEv002_BombDie : public cREvt
 {
 public:
@@ -53,7 +54,7 @@ public:
     virtual void Event_End();
 };
 
-/* A new unit with a bomb comes. */
+/* Another one is sent in his place. */
 class cEv002_BombRevive : public cREvt
 {
 public:
@@ -61,7 +62,7 @@ public:
     virtual void Event_End();
 };
 
-/* The bomb has opened the great gate. */
+/* He is at the great gate and blows it up. */
 class cEv002_BigGateBomb : public cREvt
 {
 public:
@@ -71,6 +72,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* The officer of gate 1 is beaten. Behind it are gates 2 and 3. */
 class cEv002_OpenGate01 : public cREvt
 {
 public:
@@ -79,6 +81,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* The officer of gate 2 is beaten. It leads to Ujimasa, like gate 3. */
 class cEv002_OpenGate02 : public cREvt
 {
 public:
@@ -97,6 +100,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* Ujimasa, the lord of the castle. */
 class cEv002_BossAppear : public cREvt
 {
 public:
@@ -121,6 +125,7 @@ public:
     virtual void Event_End();
 };
 
+/* Odawara, the castle of the Hojo. Only a bomb opens its great gate, so a demolition man has to come through alive. */
 class r002 : public RoomBase
 {
 public:
@@ -132,13 +137,16 @@ public:
     virtual void r_NotStopEvent_Move();
     virtual void StartEvt_Init();
     virtual void StartEvt_End();
+    /* True when the demolition man has reached the great gate. */
     int bomb_arrive_check();
+    /* Shows and hides the areas when the player goes through a passage. */
     void disp_ctrl();
+    /* Everything is drawn for a scene, and after it only the areas in sight again. */
     void dispAllArea();
     void resetDispAllArea();
     void checkRescue();
 
-    /* The enemies whose defeat can bring friends. */
+    /* The officers whose defeat can bring friends. */
     enum EM
     {
         EM_ENGUN_0 = 108,
@@ -178,14 +186,14 @@ public:
         FLAG_BOSS_DIE = 12,
         FLAG_WIN = 13,
         FLAG_BOMB_ARRIVED = 17,
-        FLAG_ENGUN_0 = 18,        /* the enemy is beaten, chance has decided whether friends come */
+        FLAG_ENGUN_0 = 18,        /* the officer is beaten, chance has decided whether friends come */
         FLAG_ENGUN_1 = 19,
-        FLAG_GATE_UNIT = 22,      /* the unit behind gates 2 and 3 is there */
+        FLAG_BOSS_UNIT = 22,      /* Ujimasa's unit is there: the first of gates 2 and 3 is open */
         FLAG_BIG_GATE_MSG = 32,   /* the next event follows as soon as the message was shown */
         FLAG_BOMB_DIE_MSG = 33,
         FLAG_AREA_SW = 40,        /* 40 to 51: the player went through a passage, other areas are drawn */
         FLAG_AREA_SW_END = 52,
-        FLAG_BOMB_DIED = 52,      /* the unit with the bomb was beaten once */
+        FLAG_BOMB_DIED = 52,      /* a demolition man was beaten: no special mission any more */
         FLAG_AREA_HIDE = 53,      /* 53 to 56: the scenery of an area is not drawn */
         FLAG_AREA_ALL = 57,       /* a scene shows all areas */
         FLAG_AREA_ALL_REQ = 58,
@@ -194,12 +202,13 @@ public:
         FLAG_RESCUE_1 = 61,
         FLAG_RESCUE_2 = 62,
         FLAG_RESCUE_3 = 63,
-        FLAG_BOMB_WALK = 64,      /* the unit with the bomb is on its way */
+        FLAG_BOMB_WALK = 64,      /* the demolition man is on his way */
         FLAG_BOMB_PANEL = 65,     /* the panel is shown */
-        FLAG_BOMB_DEMO_MSG = 66
+        FLAG_BOMB_DEMO_MSG = 66     /* he sets out as soon as the message is shown */
     };
 
 private:
+    /* The first case has no break: for EM_ENGUN_0 the defeat of the other officer counts too. */
     int uniq_die_check(u32 emId)
     {
         switch (emId) {

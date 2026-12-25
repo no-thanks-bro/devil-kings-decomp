@@ -10,27 +10,37 @@
 /* The units that the events move. */
 enum
 {
-    UNIT_BOSS = 9,
+    UNIT_UJIMASA = 9,
     UNIT_RESCUE_0 = 13,
     UNIT_RESCUE_1 = 14,
     UNIT_RESCUE_2 = 15,
     UNIT_RESCUE_3 = 16,
-    UNIT_BOMB = 17, /* brings the bomb to the great gate */
+    UNIT_BOMB = 17, /* the demolition man */
     UNIT_X6 = 20    /* 20 to 25 */
 };
 
 enum
 {
-    EM_BOSS = 235,
+    EM_UJIMASA = 235,
     EM_BOMB = 378 /* the leader of UNIT_BOMB */
 };
 
-/* The messages that something waits for. */
+/* The messages of the room */
 enum
 {
-    MSG_BIG_GATE = 204,
-    MSG_BOMB_DEMO = 209,
-    MSG_BOMB_DIE = 211
+    MSG_START_0 = 200,
+    MSG_START_1 = 201, /* no text */
+    MSG_AIM = 202,     /* "Defeat Ujimasa!" */
+    MSG_START_3 = 203,
+    MSG_BIG_GATE = 204,    /* the enemies see the player at the great gate */
+    MSG_BOAST = 205,       /* Ujimasa: nobody can destroy it */
+    MSG_BLOW_UP = 206,     /* the friends want to blow it up */
+    MSG_BOMB_DEMO = 209,   /* the demolition man has arrived */
+    MSG_BOMB_DOWN = 210,   /* he is beaten */
+    MSG_BOMB_DIE = 211,    /* another one is on his way */
+    MSG_GATE_BOMB_0 = 219, /* no text */
+    MSG_GATE_BOMB_1 = 220, /* the great gate is destroyed */
+    MSG_GATE_BOMB_2 = 221
 };
 
 /* What can bring friends; the numbers are those of their units. */
@@ -122,8 +132,8 @@ void cEv002_BombDemo::Event_Init()
 void cEv002_BombDemo::Event_End()
 {
     Scenario->call_Msg(MSG_BOMB_DEMO, 0);
-    Scenario->call_Msg(206, 0);
-    Scenario->call_Msg(205, 0);
+    Scenario->call_Msg(MSG_BLOW_UP, 0);
+    Scenario->call_Msg(MSG_BOAST, 0);
 }
 
 void cEv002_BombDemo::Event_FinalEnd()
@@ -160,7 +170,7 @@ void cEv002_EmX6Set::Event_End()
 
 void cEv002_BombDie::Event_End()
 {
-    Scenario->call_Msg(210, 0);
+    Scenario->call_Msg(MSG_BOMB_DOWN, 0);
     Scenario->call_Msg(MSG_BOMB_DIE, 0);
     VEC pos = { 592.0f, 100.0f, 1440.0f, 1.0f };
     pEmGroupInfo->Unit_warp_Unit(UNIT_BOMB, pos);
@@ -200,9 +210,9 @@ void cEv002_BigGateBomb::Event_End()
     mdl->Forced_Hide_Off();
     pEmGroupInfo->unitDispSet(6, 1);
     pEmGroupInfo->unitDispSet(26, 1);
-    Scenario->call_Msg(219, 0);
-    Scenario->call_Msg(220, 0);
-    Scenario->call_Msg(221, 0);
+    Scenario->call_Msg(MSG_GATE_BOMB_0, 0);
+    Scenario->call_Msg(MSG_GATE_BOMB_1, 0);
+    Scenario->call_Msg(MSG_GATE_BOMB_2, 0);
     Scenario->revive_Dead_or_Alive(r002::FLAG_OPEN_GATE01, 1);
     if (!Flg_ck(Sys.roomFlag, r002::FLAG_BOMB_DIED))
         Scenario->set_SpecialMission(1);
@@ -255,9 +265,9 @@ void cEv002_OpenGate02::Event_End()
     mdl = pScrSetWork->mdl[r002::MDL_GATE_2_OPEN];
     mdl->Forced_Hide_Off();
     Scenario->call_GateOpMsg(2);
-    if (!Flg_ck(Sys.roomFlag, r002::FLAG_GATE_UNIT)) {
-        Flg_on(Sys.roomFlag, r002::FLAG_GATE_UNIT);
-        pEmGroupInfo->unitDispSet(UNIT_BOSS, 1);
+    if (!Flg_ck(Sys.roomFlag, r002::FLAG_BOSS_UNIT)) {
+        Flg_on(Sys.roomFlag, r002::FLAG_BOSS_UNIT);
+        pEmGroupInfo->unitDispSet(UNIT_UJIMASA, 1);
     }
 }
 
@@ -284,9 +294,9 @@ void cEv002_OpenGate03::Event_End()
     mdl = pScrSetWork->mdl[r002::MDL_GATE_3_OPEN];
     mdl->Forced_Hide_Off();
     Scenario->call_GateOpMsg(3);
-    if (!Flg_ck(Sys.roomFlag, r002::FLAG_GATE_UNIT)) {
-        Flg_on(Sys.roomFlag, r002::FLAG_GATE_UNIT);
-        pEmGroupInfo->unitDispSet(UNIT_BOSS, 1);
+    if (!Flg_ck(Sys.roomFlag, r002::FLAG_BOSS_UNIT)) {
+        Flg_on(Sys.roomFlag, r002::FLAG_BOSS_UNIT);
+        pEmGroupInfo->unitDispSet(UNIT_UJIMASA, 1);
     }
 }
 
@@ -362,11 +372,11 @@ void r002::r_Initialize()
         { 586, FLAG_OPEN_GATE01, CHR_CHECK_KEY },
         { 612, FLAG_OPEN_GATE02, CHR_CHECK_KEY },
         { 658, FLAG_OPEN_GATE03, CHR_CHECK_KEY },
-        { EM_BOSS, FLAG_BOSS_DIE, 0 }
+        { EM_UJIMASA, FLAG_BOSS_DIE, 0 }
     };
     set_Dead_or_Alive(5, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[1] = { { EM_BOSS, FLAG_BOSS_APPEAR, CHR_CHECK_ON } };
+    CHRCHCKSETONLY charaRange[1] = { { EM_UJIMASA, FLAG_BOSS_APPEAR, CHR_CHECK_ON } };
     set_Chara_range(1, charaRange);
 
     ROOTMOVEONLY rootMove[1] = { { UNIT_BOMB, 1, 0 } };
@@ -390,10 +400,10 @@ void r002::r_Initialize()
     };
     set_Hit_Obj_Event(14, hitObj);
 
-    set_StMsg(200, -1);
-    set_StMsg(201, -1);
-    set_StMsg(202, UNIT_BOSS);
-    set_StMsg(203, -1);
+    set_StMsg(MSG_START_0, -1);
+    set_StMsg(MSG_START_1, -1);
+    set_StMsg(MSG_AIM, UNIT_UJIMASA);
+    set_StMsg(MSG_START_3, -1);
     mdl = pScrSetWork->mdl[MDL_BIG_GATE_OPEN];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[MDL_GATE_1_OPEN];

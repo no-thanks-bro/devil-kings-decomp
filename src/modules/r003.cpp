@@ -11,7 +11,7 @@ enum
 {
     UNIT_KASUGA = 8,
     UNIT_KENSHIN = 9,
-    UNIT_ZOUEN = 13, /* 13 to 17: the reinforcements */
+    UNIT_ZOUEN = 13, /* 13 to 17: friends */
     UNIT_ZOUEN_NUM = 5,
     UNIT_RESCUE_A = 27,
     UNIT_RESCUE_B = 29,
@@ -24,6 +24,18 @@ enum
 {
     EM_KASUGA = 519,
     EM_KENSHIN = 520
+};
+
+/* The messages of the room; only the first three have a text. */
+enum
+{
+    MSG_START_0 = 200,
+    MSG_AIM = 201,     /* "Defeat Kenshin!" */
+    MSG_START_2 = 202, /* Kenshin sends Kasuga out */
+    MSG_KASUGA_FLEES = 206,
+    MSG_HIT_A = 209,
+    MSG_HIT_B = 210,
+    MSG_HIT_C = 211
 };
 
 void cEv003_GT_OP_00::Event_End()
@@ -208,7 +220,7 @@ void cEv003_DisaKasuga_0::Event_Init()
 
 void cEv003_DisaKasuga_0::Event_End()
 {
-    Game.get_pRoom()->get_pCockpit()->sendMsg(206, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_KASUGA_FLEES, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_KASUGA);
     Flg_on(Sys.roomFlag, r003::FLAG_GATE_OPEN0);
     VEC pos = { 1421.0f, 0.0f, 1109.0f, 1.0f };
@@ -234,6 +246,7 @@ void cEv003_Zouen::Event_End()
     Flg_on(Sys.roomFlag, r003::FLAG_ZOUEN);
 }
 
+/* The units behind the gates wait until these open. */
 void r003::StartEvt_End()
 {
     for (u32 i = 0; i < 7; i++)
@@ -256,9 +269,9 @@ r003::~r003()
 
 void r003::r_Initialize()
 {
-    set_StMsg(200, -1);
-    set_StMsg(201, UNIT_KENSHIN);
-    set_StMsg(202, -1);
+    set_StMsg(MSG_START_0, -1);
+    set_StMsg(MSG_AIM, UNIT_KENSHIN);
+    set_StMsg(MSG_START_2, -1);
     set_All_Event_Num(14);
     set_Event(FLAG_GATE_OPEN0, &evGateOpen0, 2186, 2293, NULL);
     set_Event(FLAG_GATE_OPEN1, &evGateOpen1, 2188, 2294, NULL);
@@ -320,6 +333,7 @@ void r003::r_Initialize()
                 mdl->Forced_Hide_On();
             pEmGroupInfo->Set_MaviWall(no, 1, false);
         }
+        /* For gate 5 this is the closed one. */
         mdl = pScrSetWork->mdl[i * 3 + MDL_GATE_0_OPEN];
         if (mdl)
             mdl->Forced_Hide_On();
@@ -333,18 +347,18 @@ void r003::r_Release()
 void r003::r_Move()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_HIT_A)) {
-        call_Msg(209, 0);
-        revive_Hit_Obj_Event(14, 0);
+        call_Msg(MSG_HIT_A, 0);
+        revive_Hit_Obj_Event(FLAG_HIT_A, 0);
         Flg_off(Sys.roomFlag, FLAG_HIT_A);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_HIT_B)) {
-        call_Msg(210, 0);
-        revive_Hit_Obj_Event(15, 0);
+        call_Msg(MSG_HIT_B, 0);
+        revive_Hit_Obj_Event(FLAG_HIT_B, 0);
         Flg_off(Sys.roomFlag, FLAG_HIT_B);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_HIT_C)) {
-        call_Msg(211, 0);
-        revive_Hit_Obj_Event(16, 0);
+        call_Msg(MSG_HIT_C, 0);
+        revive_Hit_Obj_Event(FLAG_HIT_C, 0);
         Flg_off(Sys.roomFlag, FLAG_HIT_C);
     }
     checkRescue();

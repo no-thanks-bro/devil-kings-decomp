@@ -3,6 +3,7 @@
 
 #include "RoomBase.h"
 
+/* Gate N opens. Gate 0: Kasuga has fled. */
 class cEv003_GT_OP_00 : public cREvt
 {
 public:
@@ -44,6 +45,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* Kasuga is beaten for good: gate 6 opens, and gate 5 again. */
 class cEv003_GT_OP_06 : public cREvt
 {
 public:
@@ -60,6 +62,7 @@ public:
     virtual void Event_End();
 };
 
+/* Kasuga for the first time */
 class cEv003_ApprKasuga_0 : public cREvt
 {
 public:
@@ -67,6 +70,7 @@ public:
     virtual void Event_End();
 };
 
+/* The second time: gate 5 shuts behind the player. */
 class cEv003_ApprKasuga_1 : public cREvt
 {
 public:
@@ -83,6 +87,7 @@ public:
     virtual void Event_End();
 };
 
+/* She flees and waits further on, where nothing can hit her until the player comes. */
 class cEv003_DisaKasuga_0 : public cREvt
 {
 public:
@@ -98,6 +103,7 @@ public:
     virtual void Event_End();
 };
 
+/* An officer is beaten: five units of friends come. */
 class cEv003_Zouen : public cREvt
 {
 public:
@@ -105,6 +111,7 @@ public:
     virtual void Event_End();
 };
 
+/* The castle of Kenshin. Kasuga has to be beaten twice on the way to him. */
 class r003 : public RoomBase
 {
 public:
@@ -133,7 +140,7 @@ public:
         MDL_GATE_3_OPEN = 11,
         MDL_GATE_4 = 13,
         MDL_GATE_4_OPEN = 14,
-        MDL_GATE_5_OPEN = 15, /* gate 5 stands open at first */
+        MDL_GATE_5_OPEN = 15, /* gate 5 stands open until the second fight with Kasuga */
         MDL_GATE_5_NONE = 16,
         MDL_GATE_5 = 17,
         MDL_GATE_6 = 19,
@@ -156,10 +163,10 @@ public:
         FLAG_DISA_KASUGA0 = 11,
         FLAG_DISA_KASUGA1 = 12,
         FLAG_EVT_ZOUEN = 13,
-        FLAG_HIT_A = 14, /* objects were hit for which there is only a message */
+        FLAG_HIT_A = 14, /* the player touched one of several places; its message has no text */
         FLAG_HIT_B = 15,
         FLAG_HIT_C = 16,
-        FLAG_GATE_0_OPENED = 17,
+        FLAG_GATE_0_OPENED = 17, /* friends come after these gates and after FLAG_ZOUEN */
         FLAG_GATE_2_OPENED = 18,
         FLAG_GATE_3_OPENED = 19,
         FLAG_ZOUEN = 20,

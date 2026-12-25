@@ -45,3 +45,4 @@
   (`vector<cIdObject *>`; include `cIdDrawManager.h`). Seen in `InitContainer()` (main.cpp), not written yet: the same in `cScroll.h` (`g_rScr`, 0x3874: clear, then `reserve(0x1324)` of `cObjScroll *`).
 - The modules in `config/not_rebuilt.txt` are built and linked by every check, so a missing inline function (`r00a` lacked `cCockpit.h`) fails it.
 - `room_TimeEffect` of `r007` is the code of `r009` (`gameFrame` at 0x294): `time = 230; time += gameFrame;` matches there; copy it, its parked draft is stuck on just this.
+- What an event is about: `python process/notes/roommsg.py 5` prints the messages of `r005` (`call_Msg`, `set_StMsg`) in English. The leaders in `CharacterNameTbl` have their Japanese names, the texts the western ones (Orwik = Ujimasa, Frost = Kenshin, Zaan = Shimadsu, Irdene = Tokugawa, Arslan = Chosogabe, Kahz = Mouri).
