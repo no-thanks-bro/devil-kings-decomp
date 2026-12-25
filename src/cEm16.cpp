@@ -46,6 +46,7 @@ void cEm16::Initialize()
     }
 }
 
+/* Gives the shield its strength; a soldier who lost it before his model was removed (spType 0) comes back as an EM_TYPE_SPEAR. */
 void cEm16::r0_init()
 {
     shieldLife = SHIELD_NONE;
@@ -150,6 +151,7 @@ void cEm16::Shield_On()
     }
 }
 
+/* Stands behind the shield, turns to the target and decides whether it goes to it, attacks or waits on. */
 void cEm16::em16_r1_move_wait00()
 {
     switch (rno2) {

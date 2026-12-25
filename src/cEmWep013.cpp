@@ -33,6 +33,8 @@ void cEmWep013::move()
     }
 }
 
+/* Chooses what it is by its owner (WING_KIND), then moves it. When a flying ninja no longer flies, his kite flies away
+   and his wings are hidden. */
 void cEmWep013::emWepR0_move()
 {
     if (!oyaPtr)

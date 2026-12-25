@@ -1049,7 +1049,7 @@ void cEm24::hit_mark_eff_call()
     }
 }
 
-/* The feet: the attack while one is lifted, the effects and the sound. */
+/* The feet: the attack while one is in the air and when it comes down, the effects and the sound. */
 void cEm24::em_base_seq_move(u32 isEvent)
 {
     if (get_motStopTimer())

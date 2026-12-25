@@ -449,7 +449,7 @@ void cEm17::em23_r1_move_wait()
     }
 }
 
-/* Runs away and screams. */
+/* Runs away; some of them scream. */
 void cEm17::em23_r1_move_move()
 {
     int rate;
@@ -741,6 +741,7 @@ void cEm17::em22_sub_main()
     }
 }
 
+/* The states of one with a bomb or poison. R1_WAIT01 is the pause before it jumps back. */
 void cEm17::em22_r0_move()
 {
     if (kageOn == 1)
@@ -789,7 +790,8 @@ void cEm17::em22_r0_move()
     }
 }
 
-/* Stands and turns to the target; when the player is near, it runs at him. */
+/* Stands and turns to the target; when the player is near, it runs at him. A BOMB_DOKU_PL walks to him, a BOMB_DOKU_STAND
+   only stands. */
 void cEm17::em22_r1_move_wait()
 {
     VEC move;

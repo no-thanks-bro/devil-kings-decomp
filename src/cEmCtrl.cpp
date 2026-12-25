@@ -886,8 +886,9 @@ void cEmCtrl::getEmPlId(u8, u8 setNo)
     }
 }
 
-/* Replaces the usual soldiers. conv: 1 = stronger ones, in the hard battles. 2 to 10 turn all of them into ninjas, men
-   with bombs, shields, large ones ... or horsemen; nothing sets these. */
+/* Replaces the usual soldiers. conv: 1 = stronger ones, in the hard battles. 2 to 10 turn those with swords and spears
+   into ninjas, men with bombs, shields, large ones ... or horsemen; 2 also turns the generals into ninjas. Nothing sets
+   these. */
 int cEmCtrl::convEmType(u32 id, u32 conv)
 {
     switch (conv) {
@@ -4178,7 +4179,7 @@ void cEmCtrl::EnemyInit(cEmBase *em, u32)
     emSE_Init(em);
 }
 
-/* Chooses the voices of a soldier. EM_TYPE_KIBA keeps the ones it had. */
+/* Chooses the voices of a soldier. The kinds that have no case here, as EM_TYPE_KIBA, keep the ones they had. */
 void cEmCtrl::emSE_Init(cEmBase *em)
 {
     if (em->emflg & EMFLG_FRIEND) {
@@ -4790,7 +4791,9 @@ static inline f32 getDistSq(cEnemyHuman &from, cEnemyHuman &to)
     return dist[0] * dist[0] + dist[2] * dist[2];
 }
 
-/* Finds the nearest target for em among those that have one of the bits in side (EM_FLAG), NULL = none. dist: its distance. */
+/* Finds a target for em among those that have one of the bits in side (EM_FLAG), NULL = none: the player, unless he is
+   more than 2.5 times as far away as the nearest other one. With plFirst or EMBASEFLG_BUKA_ATK it is the player in any case
+   up to a distance of 200. dist: its distance. */
 cEnemyHuman *cEmCtrl::EmSearchNear(cEnemyHuman &em, u32 side, f32 &dist)
 {
     int compare = 1;
@@ -5041,7 +5044,7 @@ void cEmCtrl::EmDefaultEmWepLoad()
     }
 }
 
-/* Loads the files of one eEmId. */
+/* Loads the model and the motions of one eEmId; EmDataSetup() loads the textures. */
 void cEmCtrl::EmDataLoad(u32 id)
 {
     switch (id) {
@@ -5348,7 +5351,8 @@ void cEmCtrl::EmDataSetup(cEnemy *em)
     }
 }
 
-/* The same for an object from which others are copied. partsNum: number of joints, 0 = as many as its model has. */
+/* Gives an entry of zakoOrigin or wepOrigin, from which soldiers and weapons are copied, its model and its textures.
+   partsNum: number of joints, 0 = as many as its model has. */
 void cEmCtrl::EmDataSetup_ZAKO(cEmOrigin *em, int partsNum)
 {
     u32 mdbData = (u32)ObjLoad.getMdbPtr(em->mdbNo);
@@ -5494,7 +5498,7 @@ int cEmCtrl::getBlockNo(f32 *pos)
     return (int)(pos[2] / BLOCK_SIZE) * BLOCK_LINE_NUM + (int)(pos[0] / BLOCK_SIZE);
 }
 
-/* 2 = the camera sees the enemy, 1 = it moves although it is out of view, 0 = neither. */
+/* 2 = the camera sees the enemy, 1 = it moves although it is out of view or too far away, 0 = neither. */
 int cEmCtrl::em_clip_ck(cEnemyHuman *em)
 {
     em->emBaseFlg &= ~EMBASEFLG_CLIP;

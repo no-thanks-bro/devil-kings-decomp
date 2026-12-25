@@ -112,8 +112,8 @@ void cTobiBase::Release()
 {
 }
 
-/* Sets speed, path and size of the projectile that em is going to shoot. no = the joint of em that holds it; for
-   EM_ID_TAMA_OFFENCE and EM_ID_TAMA_STRAIGHT the joint from which it starts. */
+/* Sets speed, path and size of the projectile that em is going to shoot. no = the joint that holds it, of em or of its
+   weapon; for EM_ID_TAMA_OFFENCE and EM_ID_TAMA_STRAIGHT the joint from which it starts. */
 void cTobiBase::Init(cEnemy *em, u8 no)
 {
     owner = em;
@@ -366,6 +366,8 @@ void cTobiBase::Shot_Init(TOBI_ATTACK_DATA &data, MTX to, cEnemy *em, u8 kind)
     moveStep = 0;
 }
 
+/* Once per frame, 1 = it is gone. STATE_STANDBY: still in the hand of its owner, with the effects of charging;
+   STATE_SHOT: the frame in which it is shot; STATE_FLY: moves until Move_Base() says that it has ended. */
 int cTobiBase::Move()
 {
     switch (state) {
@@ -486,7 +488,7 @@ void cTobiBase::ShotInitSub()
         break;
     case EM_ID_TAMA_PL07_BIGARROW:
         detach_SetPos();
-        /* four arrows next to each other */
+        /* four arrows, 30 degrees apart */
         ang[1] = Adjust_theta(ang[1] + (-45.0f + shotKind * 30.0f) * (PI / 180.0f));
         if (target) {
             isHoming = 1;
@@ -792,7 +794,8 @@ void cTobiBase::ShotInitSub()
     }
 }
 
-/* Sets position and direction: those of mat, or from there to the point to. */
+/* Sets position and direction: those of mat, or from there to the point to. The two kinds that turn towards a target
+   start in the direction of mat in any case. */
 void cTobiBase::set_ShotPos(MTX *mat, MTX to)
 {
     if (!to) {
@@ -822,6 +825,7 @@ void cTobiBase::detach_SetPos()
     PartsWorldCalc();
 }
 
+/* Moves it for one frame in the way of moveKind. 1 = it has ended. */
 int cTobiBase::Move_Base()
 {
     switch (moveKind) {
@@ -992,7 +996,7 @@ void cTobiBase::Tobi_SetPos(MTX mat)
 void cTobiBase::Tobi_SetTargetPos(MTX mat, f32 *to)
 {
     VEC dir = {0.0f, 0.0f, 0.0f, 1.0f};
-    f32 up = 0.0f; /* how much it has to rise so that it comes down at to */
+    f32 up = 0.0f; /* added to speedY, so that it comes down at to */
 
     sceVu0ApplyMatrix(pos, mat[0], dir);
     capVu0SubVectorXYZ(dir, to, pos);
@@ -1221,7 +1225,7 @@ int cTobiBase::Straight_move()
     return 0;
 }
 
-/* Stays in its place, invisible, and hits everybody there. */
+/* Stays in its place, invisible, and attacks there until its time is over. */
 int cTobiBase::Taiki_move()
 {
     Hide();
@@ -1243,7 +1247,7 @@ int cTobiBase::Taiki_move()
     return 0;
 }
 
-/* A rock: breaks on the ground, on a wall and when it hits Tadakatsu; the pieces hit too. */
+/* A rock: breaks on the ground, on a wall, when it hits Tadakatsu, and when an attack destroys it. */
 int cTobiBase::Iwa_move()
 {
     VEC old;
@@ -1316,7 +1320,7 @@ int cTobiBase::Iwa_move()
                 effect_sys.emi_set(EFF_COM_IWA_BROKEN, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             }
             SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_IWA, pos, 0, 0, 0, 0);
-            /* the pieces */
+            /* the pieces: they hit everybody, but do not harm the player and his allies */
             atk.flag = ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
             atk.range = atkRange = 10.0f;
             Tobi_AtkCk();
@@ -1335,7 +1339,7 @@ int cTobiBase::Iwa_move()
     return 0;
 }
 
-/* The large arrow turns towards its target and explodes where it hits. */
+/* The large arrow turns towards its target and explodes when it hits something or its time is over. */
 int cTobiBase::Pl07_bigarrow_move()
 {
     VEC old;
@@ -1931,7 +1935,7 @@ int cTobiBase::Bomb_Drop_move()
     return 0;
 }
 
-/* An explosion at center. */
+/* An explosion at center: it hits everybody near, on both sides. */
 void cTobiBase::Bomb_atk(f32 *center, f32 power, f32 range, u32 effect)
 {
     ATK_CK_WORK bomb;
@@ -2345,7 +2349,7 @@ int cTobiBase::Pl08_jsb_move()
     return 0;
 }
 
-/* Passes through everybody and breaks on the ground. */
+/* Passes through everybody and breaks on the ground or at another obstacle. */
 int cTobiBase::Pl08_snowman_move()
 {
     VEC old;
@@ -2665,7 +2669,7 @@ int cTobiBase::Senbon_move()
     return 0;
 }
 
-/* Runs over the ground and passes through everybody, up to a wall. */
+/* Runs over the ground and passes through everybody, up to a wall or the end of its range. */
 int cTobiBase::Pl01_l2atk_move()
 {
     VEC old;

@@ -28,7 +28,7 @@ public:
         R1_WAIT00,       /* stands; a general charges up here (EMBASEFLG_ATK_UP) */
         R1_WAIT01,       /* stands */
         R1_MOVE,         /* walks to movePos */
-        R1_MOVE2,        /* walks straight ahead until the motion ends */
+        R1_MOVE2,        /* walks straight ahead until the motion ends; most classes do something else in it */
         R1_UKAGAI_L,     /* circles around its target, waiting for a chance */
         R1_UKAGAI_R,
         R1_B_ATK01,      /* the strong attacks */
@@ -224,7 +224,8 @@ public:
     void em_atk_eff_call();
     /* Returns whether an obstacle is in the way; angle then points away from it. */
     int atari_Check(f32 *from, f32 *to, f32 &angle);
-    /* Updates the fire on a character that is knocked away burning; it can set others on fire. */
+    /* Updates the fire on a character that is knocked away burning. Its attack passes through both sides, so it sets
+       nobody on fire. */
     void em_r1_dm_hinotama_eff_ctrl();
     void deleteWepWork();
     u8 mot_no_ret_wait00();

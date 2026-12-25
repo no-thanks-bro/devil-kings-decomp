@@ -280,7 +280,7 @@ void cEm20::r0_init_em20()
     setRno01(R0_MOVE, R1_WAIT00);
 }
 
-/* Rests after each attack, then waits for a target near enough, or for the head of its group to start. */
+/* Rests after each attack, then waits for a target near enough; a member of a group also waits until its head has started. */
 void cEm20::em_r1_move_wait00_em20()
 {
     VEC move;
@@ -697,7 +697,8 @@ void cEm20::em_r1_move_s_atk01_em19()
             ukagaiSpeed = 1.0f;
             timer2 = 1;
         }
-        if (timer2 == 1) { /* the ground shakes: its own side flinches, the others are launched into the air */
+        if (timer2 == 1) { /* the ground shakes: the enemies flinch, the player and his allies are launched into the air,
+                              whoever swings the hammer */
             timer2 = 0;
             ATK_CK_WORK work;
             work.range = 25.0f;

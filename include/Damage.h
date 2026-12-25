@@ -44,7 +44,7 @@ public:
         ATK_FLAG_CRITICAL = 0x20,     /* can be a critical hit */
         ATK_FLAG_PIYO = 0x40,         /* stuns */
         ATK_FLAG_NO_GUARD = 0x80,     /* cannot be guarded */
-        ATK_FLAG_HINOTAMA = 0x100,    /* the target flies away burning and sets others on fire */
+        ATK_FLAG_HINOTAMA = 0x100,    /* the target flies away burning */
         ATK_FLAG_NO_MARK = 0x200,     /* no hit spark */
         ATK_FLAG_NO_DEFENCE = 0x400,  /* ignores the defence */
         ATK_FLAG_NO_PIYO = 0x800,     /* never stuns */

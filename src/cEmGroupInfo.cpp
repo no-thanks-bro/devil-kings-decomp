@@ -467,7 +467,7 @@ int cEmGroupInfo::ckBossLive(u32 unitNo)
     return unitWork[unitNo].bossDead == 0;
 }
 
-/* Whether this kind of soldier is always in memory. */
+/* Whether soldiers of this kind can change sides (chengeUnitTekiMikata). */
 int cEmGroupInfo::defaultEnemyCk(u32 id, u32 side)
 {
     if (side && id == EM_TYPE_SHINOBI)
@@ -511,7 +511,8 @@ int cEmGroupInfo::kyoukouEnemyCk(u32 id, u32 side)
     return 0;
 }
 
-/* The unit changes sides; groups whose models for that side are not in memory leave the battle. */
+/* The unit changes sides. A group leaves the battle instead if it has a soldier with a name, one of a kind that cannot
+   change sides or one whose model for the new side is not in memory. */
 void cEmGroupInfo::chengeUnitTekiMikata(u32 unitNo)
 {
     if (unitNo != -1) {
@@ -795,7 +796,8 @@ static inline int getPosBlockNo(f32 *pos, f32 blockSize)
     return (int)(pos[2] / blockSize) * BLOCK_LINE_NUM + (int)(pos[0] / blockSize);
 }
 
-/* Makes the models of the groups that the camera sees now: one enemy per frame, all at once when the battle starts. */
+/* Makes the models of the groups that move_wait() has put into its list: one enemy per frame, but all at once when the
+   battle starts. A group that is complete goes into the list of move_act(). */
 void cEmGroupInfo::move_act_wait()
 {
     VEC rotOfs;
@@ -1351,7 +1353,8 @@ void cEmGroupInfo::move_act()
                     if (p->info[i].nameId != -1)
                         nameDead[p->info[i].nameId] = 1;
                     p->info[i].flag &= ~EM_INFO_BOSS;
-                    /* Another unit without a leader may change sides: every candidate gets the same chance, and so does the case that none does */
+                    /* Another enemy unit without a leader may change sides: the candidates are tried one after the other,
+                       each with a chance of 1 in num, until one does */
                     u32 num = 0;
                     for (u32 j = 0; j < 4; j++) {
                         if (unitWork[p->unitNo].data.turnUnit[j])
@@ -1722,7 +1725,8 @@ void cEmGroupInfo::allGameWaitDel()
     }
 }
 
-/* Takes a group out of the list it is in, whatever its state; kind 0: not if its models are in memory. */
+/* Takes a group out of the list it is in, whatever its state, and removes its models; with kind = 0 a group in the list
+   of move_act() stays there. */
 void cEmGroupInfo::gameWaitDel(EM_GROUP_INFO *p, u8 kind)
 {
     switch (p->state) {
@@ -2311,8 +2315,8 @@ static inline int isGroupDead(cEmGroupInfo::EM_GROUP_INFO *p)
     return dead;
 }
 
-/* Moves the groups along the routes of their units: those without models by calculation only. A group that leaves the view loses
-   its models. */
+/* Moves the groups along the routes of their units: those in no list (GROUP_DELETED) by calculation only. A group out of
+   view comes into this state, but one with models only after move_act() has removed them. */
 void cEmGroupInfo::move_RootUnitArray()
 {
     for (u32 i = 0; i < MOVE_UNIT_MAX; i++) {

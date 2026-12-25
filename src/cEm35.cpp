@@ -374,6 +374,8 @@ f32 cEm35::ang_mult_late(f32 to, f32 from, f32 rate)
     return Adjust_theta(from + turn * rate);
 }
 
+/* Once per frame: takes over what the rider has asked for in this frame (moveOn, spAttackOn, ryuhaAttackOn), sets its
+   side after him and runs the state. Without a rider it cannot be hit. */
 void cEm35::Main()
 {
     if (emflg & EMFLG_EVENT_WAIT)
@@ -564,8 +566,9 @@ void cEm35::r0_move()
     }
 }
 
-/* A hit that knocks away or launches kills the horse at once, any other one takes 1 of its health. Nothing hurts it
-   during setUmaSpAttack(); during setUmaRyuhaAttack() it does not flinch. */
+/* A hit that knocks away or launches kills the horse at once, any other one takes 1 of its health. An enemy's horse is
+   hurt only by the player, another one not by its own side. Nothing hurts it during setUmaSpAttack(); during
+   setUmaRyuhaAttack() every hit takes 1 and it does not flinch. */
 void cEm35::Dm_ck()
 {
     if (!isDamaged())

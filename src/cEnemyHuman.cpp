@@ -20,7 +20,7 @@
 
 enum
 {
-    ATTR_DAMAGE = 300, /* the health that thunder and ice cost */
+    ATTR_DAMAGE = 300, /* the health that thunder and ice cost; only the player can kill with them */
     DARK_HIT_HP = 250, /* the health that a hit with darkness gives back to the attacker */
     DARK_HIT_HP_WEAK = 10
 };
@@ -211,8 +211,8 @@ void cEnemyHuman::Search_EventRoot()
     }
 }
 
-/* Every eighth frame: takes the nearest opponent as target and decides where to go: to the target, along the route of the unit or
-   back to its position. */
+/* Every eighth frame: chooses a target among the opponents and decides where to go: to the target, along the route of the
+   unit or back to its position. In the frames between, target is NULL. */
 void cEnemyHuman::Search_Target()
 {
     if (EmCtrl.searchTurn == (uniqueId & 7)) {
@@ -434,6 +434,8 @@ void cEnemyHuman::gamanDm()
     PartsWorldCalc();
 }
 
+/* A hit has an attribute: starts its effect and does what it does. Fire burns for 180 frames, ice freezes, darkness gives
+   the attacker health, thunder also hits those of the same side nearby. Nothing happens if the hit does no harm. */
 void cEnemyHuman::zokusei_mark_eff_call()
 {
     if ((emflg & EMFLG_FRIEND) ? (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_FRIEND) : (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_ENEMY))

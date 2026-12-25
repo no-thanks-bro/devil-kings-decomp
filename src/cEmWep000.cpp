@@ -25,7 +25,7 @@ void cEmWep000::emWepR0_move()
     VEC turn;
 
     switch (rno2) {
-    case 0: /* starts the motion of its owner, or the motion 0 if it has none with that number */
+    case 0: /* starts the motion of its owner, or the motion 0 if it has none with that number or the owner is a horseman */
         if (oyaPtr)
             motNo = oyaPtr->motion.motion[MOTION_HALF_0].motionNo;
         else

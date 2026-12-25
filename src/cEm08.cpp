@@ -36,6 +36,8 @@ void cEm08::Initialize()
     oba.Oba_init_mat(this, 4.0f, 17.0f, partsMat(this), 0.0f, 0.0f, 0.0f, 0);
 }
 
+/* Takes the weapon in the right hand, in the left one if the soldier moves mirrored. In the army of Akechi the generals
+   become demons (demonType). */
 void cEm08::r0_init()
 {
     EmCtrl.EnemyInit(this, 0);
@@ -229,6 +231,7 @@ void cEm08::em_r1_move_b_atk04()
     }
 }
 
+/* The first quick attack. Soldiers and generals walk on after it, a ninja goes on with em_r1_move_s_atk02(). */
 void cEm08::em_r1_move_s_atk01()
 {
     u8 se = em_check_WepType_SE();
@@ -277,6 +280,7 @@ void cEm08::em_r1_move_s_atk01()
     }
 }
 
+/* The second quick attack of a ninja; em_r1_move_s_atk03() follows. */
 void cEm08::em_r1_move_s_atk02()
 {
     u8 se = em_check_WepType_SE();
@@ -330,6 +334,7 @@ void cEm08::em_r1_move_s_atk02()
     }
 }
 
+/* The third quick attack of a ninja; the fourth follows. */
 void cEm08::em_r1_move_s_atk03()
 {
     u8 se = em_check_WepType_SE();
@@ -514,6 +519,7 @@ void cEm08::em_r1_move_atk_dash()
     }
 }
 
+/* Circles around the target at a random speed; after three to six rounds of the motion it turns round. */
 void cEm08::em_r1_move_ukagai_l()
 {
     emBaseFlg2 |= EMBASEFLG2_UKAGAI;
@@ -652,6 +658,8 @@ void cEm08::em_r1_move_jump_atk_up()
     }
 }
 
+/* The end of the jump attack. A demon with scythes (DEMON_TYPE_KAMA) comes back through the air, spinning; the others
+   come down as em08_r1_move_jump_atk_down() says. */
 void cEm08::em_r1_move_jump_atk_down()
 {
     if (demonType != DEMON_TYPE_KAMA) {

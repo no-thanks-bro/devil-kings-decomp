@@ -69,6 +69,8 @@ void cEm02::r0_init()
     }
 }
 
+/* As in cEmBase, but some states mean something else here: R1_UKAGAI_L = runs away, R1_UKAGAI_R = goes to the target,
+   R1_MOVE2 = goes back to the position that it guards. */
 void cEm02::r0_move()
 {
     switch (emType) {
@@ -118,7 +120,7 @@ void cEm02::r0_move()
     }
 }
 
-/* Stands without a target. */
+/* Puts its arrow or bullet away and stands until the target is near enough, or goes back to the position that it guards. */
 void cEm02::em02_r1_move_wait()
 {
     VEC move;
@@ -133,7 +135,7 @@ void cEm02::em02_r1_move_wait()
         }
         rno2++;
         /* fall through */
-    case 1: /* shoots if the target is near enough, or returns to the position that it guards */
+    case 1: /* aims if the target is near enough (with EM02_FLAG_FIX always), or returns to the position that it guards */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {

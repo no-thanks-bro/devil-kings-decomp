@@ -147,6 +147,9 @@ static inline int isFaded(u8 alpha)
     return alpha <= cEmBase::DIE_ALPHA_STEP;
 }
 
+/* Once per frame: takes a hit, runs the state (rno0), looks for a target, plays the motion, moves up to the walls, moves
+   the weapons and lets a dead enemy drop its item and fade out. On DIFFICULTY_HARD it also lets generals become devils for a
+   while. */
 void cEmBase::Main()
 {
     Dm_ck();
@@ -314,6 +317,8 @@ void cEmBase::Release()
     }
 }
 
+/* Sets everything to its first values when an enemy is created or used again: size and height by its emType, which
+   soldiers move mirrored, and the speed. r0_init() of its class comes later. */
 void cEmBase::em_base_initialize()
 {
     PartsWorldCalc();
@@ -362,7 +367,7 @@ void cEmBase::em_base_initialize()
     u8 kind = emType;
     height = heightTbl[kind] * 0.1f * cObj::scale[1];
     emExt = &EmCtrl.emExt[kind];
-    /* every other soldier moves mirrored */
+    /* every other soldier of the kinds that have no case here moves mirrored */
     defMotFlg = 0;
     switch (kind) {
     case EM_TYPE_YUMI:
@@ -478,6 +483,7 @@ void cEmBase::em_base_wep_init()
         wep01Ptr->PartsInit();
 }
 
+/* Which kind of sound a hit with its weapon makes, by the eEmId of the weapon. */
 u8 cEmBase::em_check_WepType_SE()
 {
     if (wep00Ptr) {
@@ -548,6 +554,8 @@ u8 cEmBase::em_check_WepType_SE()
     return 0;
 }
 
+/* R0_MOVE: calls the function of the state rno1. The classes override those functions, so the same rno1 can mean
+   something else there. */
 void cEmBase::r0_move()
 {
     em_kage_set();
@@ -630,6 +638,8 @@ void cEmBase::r0_move()
     }
 }
 
+/* R0_DAMAGE: calls the function of the reaction rno1 that Dm_ck() has chosen. emBaseFlgDm is made new in every frame;
+   emBaseFlgDmOld keeps the one of the last frame. */
 void cEmBase::R0_damage_base()
 {
     emBaseFlgDmOld = emBaseFlgDm;
@@ -768,6 +778,8 @@ void cEmBase::piyo_stop()
     effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_KIND_PIYO, NULL, this, 0);
 }
 
+/* Whether the guard stops the hit: only from the front, and not a critical hit or one that cannot be guarded. The guard
+   breaks more easily with each guarded hit (guardCnt); special attacks always break it, but never that of a devil. */
 int cEmBase::guard_move()
 {
     int isBreak = 0;
@@ -875,6 +887,9 @@ int cEmBase::Guard_ck()
     return guard_move();
 }
 
+/* Counts down what runs since the last hit (combo, guardCnt), then takes a new hit: guard, damage, stun, voice,
+   experience and combo of the player. At the end it chooses the reaction (rno1) by the ATK_KIND and by whether the enemy is
+   dead, stands, is in the air or lies on the ground. */
 void cEmBase::Dm_ck()
 {
     int expRate = 1;
@@ -1824,6 +1839,8 @@ void cEmBase::em_oba_hit_ck()
     }
 }
 
+/* Stops at walls: tests the way since the last frame and a little ahead, normally only every scrSetTimeMax frames. At a
+   wall it goes back to oldPos; after 30 such tests in a row it turns round if it is walking. */
 void cEmBase::em_hit_ck()
 {
     u32 flgOld = emBaseFlg;
@@ -2009,8 +2026,8 @@ void cEmBase::em_moveY_noride_proc(u32 *poly)
     }
 }
 
-/* Falls, or stands on the ground, and sets the height of the shadow. Without any ground below, it falls on after 600 frames and is
-   put back on the ground after 1200. */
+/* Falls, or stands on the ground, and sets the height of the shadow. Without any ground below it keeps its height for 600
+   frames, then falls, and is put back on the ground after 1200. */
 void cEmBase::em_pos_setY()
 {
     emBaseFlg &= ~EMBASEFLG_GROUND;
@@ -2109,6 +2126,8 @@ void cEmBase::kageDispSet(u8 on)
     effect_sys.eff_disp(on, EFF_COM_KAGE, cEFF_SYSTEM::EFF_NONE, NULL, this);
 }
 
+/* Plays the sound of a hit by the kind of the weapon (dm.atk.se). pl: the player or the playable character who has
+   struck, as each has sounds of his own. */
 void cEmBase::hit_se_call()
 {
     u32 bankNo;
@@ -2251,6 +2270,8 @@ void cEmBase::em_atk_set(u16 type, u8 attr, u8 se, u16 no, u16 flag, u16 offFlag
     }
 }
 
+/* What the sequence of the motion triggers in this frame: steps, the noise of a fall, the sound of the weapon, the attack
+   and the shot. For all enemies together there are at most three steps per frame. */
 void cEmBase::em_base_seq_move(u32 isEvent)
 {
     if (get_motStopTimer())
@@ -2360,6 +2381,8 @@ void cEmBase::em_base_seq_move(u32 isEvent)
     check_Seq_Original(seqFlag, group);
 }
 
+/* The trail that the weapon draws in an attack, by the eEmId of the weapon and the kind of the attack; for some weapons
+   it starts further along the blade. */
 void cEmBase::em_atk_eff_call()
 {
     if (wep00Ptr) {
@@ -2685,7 +2708,7 @@ void cEmBase::em_r1_move_wait01()
 void cEmBase::em_r1_move_move()
 {
     switch (rno2) {
-    case 0: /* begins to walk; after an attack, half of the time goes straight on for 120 frames */
+    case 0: /* begins to walk; after an attack, half of the time goes straight on for up to 120 frames */
         motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 15.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         timer2 = 0;
@@ -2750,7 +2773,8 @@ void cEmBase::em_r1_move_move()
         setRno01(R0_MOVE, R1_WAIT00);
 }
 
-/* Walks straight on without looking for a route: some kinds of enemies do so between two states (cEm02, cEm08, cEm26). */
+/* Walks straight ahead until the motion ends. Nothing uses it: the classes that set R1_MOVE2 have a function of their own
+   for it. */
 void cEmBase::em_r1_move_move2()
 {
     switch (rno2) {
@@ -2854,6 +2878,8 @@ void cEmBase::em_r1_move_ukagai_r()
     }
 }
 
+/* Decides while it walks or circles whether it attacks, guards, charges up or follows the order of its general. When the
+   player has not fought for a long time (plWaitTime), it attacks him from behind too. */
 void cEmBase::em_r1_sub_battle_bk()
 {
     int canAtk = 1;
@@ -3255,7 +3281,7 @@ void cEmBase::em_r1_dm_uki_ao_start()
     }
 }
 
-/* Hit again in the air or just after hitting the ground, face up. */
+/* Hit in the air, also during a jump of its own, or just after hitting the ground, face up. */
 void cEmBase::em_r1_dm_uki_ao_loop()
 {
     MTX mat;
@@ -3333,7 +3359,7 @@ void cEmBase::em_r1_dm_uki_ao_loop()
     }
 }
 
-/* Hit again in the air or just after hitting the ground, face down. */
+/* Hit in the air or just after hitting the ground, face down. */
 void cEmBase::em_r1_dm_uki_utu_loop()
 {
     MTX mat;
@@ -3396,7 +3422,8 @@ void cEmBase::em_r1_dm_uki_utu_loop()
     }
 }
 
-/* An attack makes it fall to its knees (ATK_KIND_HIZA_TUKI). em_r1_dm_hiza_tuki_end() goes on. */
+/* Falls to its knees: from an attack (ATK_KIND_HIZA_TUKI), while it runs away in panic, or when it is pushed on its
+   knees. em_r1_dm_hiza_tuki_end() goes on. */
 void cEmBase::em_r1_dm_hiza_tuki_start()
 {
     MTX mat;
@@ -3558,7 +3585,8 @@ void cEmBase::em_r1_dm_hiza_tuki_end()
     }
 }
 
-/* An attack makes it fall on its backside (ATK_KIND_SIRI_MOTI). em_r1_dm_siri_moti_end() goes on. */
+/* Falls on its backside: from an attack (ATK_KIND_SIRI_MOTI, ATK_KIND_HAJIKI), in panic, or when it is pushed while it
+   sits. em_r1_dm_siri_moti_end() goes on. */
 void cEmBase::em_r1_dm_siri_moti_start()
 {
     MTX mat;
@@ -4993,7 +5021,8 @@ void cEmBase::em_r1_dm_noke_big()
             timer2 = 0;
     }
         /* fall through */
-    case 1: { /* staggers, with dust or water at its feet; as in em_r1_dm_noke(), but only a general may raise his guard */
+    case 1: { /* staggers, with dust or water at its feet while it is fast. A general may raise his guard; at the end it
+                 walks on, is stunned or falls dead */
         if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
@@ -5614,7 +5643,8 @@ void cEmBase::em_r1_move_jump_up()
     }
 }
 
-/* A general recovers in the air after a hit and goes on as in a jump. */
+/* In the air, falls as in a jump: a general who recovers after a hit, or a ninja who stops flying or comes back after the
+   trick with the puppet. */
 void cEmBase::em_r1_move_jump_top()
 {
     emBaseFlg2 |= EMBASEFLG2_JUMP;
@@ -5666,7 +5696,7 @@ void cEmBase::em_r1_move_jump_ground()
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 1: /* at the end of the motion waits or attacks, by chance */
+    case 1: /* at the end of the motion waits or attacks, by chance; an EM_TYPE_BOMB always attacks */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -6140,6 +6170,7 @@ u8 cEmBase::mot_no_ret_dash_atk()
     return 0;
 }
 
+/* The motion of the first strong attack by emType, 0 = it has none. */
 u8 cEmBase::mot_no_ret_b_atk_1()
 {
     switch (emType) {

@@ -84,7 +84,7 @@ void cEmWep015::emWepR1_move()
         motion.setMotion(motionPtr, motNo, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 1: /* moves with its owner; when he starts another motion = 0 */
+    case 1: /* moves with its owner; when he starts another motion = 0, when he is dead = R0_DIE */
         if (oyaPtr) {
             if (oyaPtr->get_motStopTimer() == 0) {
                 motion.moveMotion();

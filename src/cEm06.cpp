@@ -1,5 +1,6 @@
-/* The ninjas. They attack with four quick cuts or with a jump, guard, and can vanish in smoke; an EM_TYPE_SHINOBI_2 can leave a
-   puppet in its place. Some fly with a kite or with wings and throw projectiles at the player until a hit brings them down. */
+/* The ninjas. They attack with four quick cuts or with a jump, guard, and can vanish in smoke; an EM_TYPE_SHINOBI_2 can
+   leave a puppet in its place. Some fly with a kite or with wings and throw projectiles at points in front of them, until a
+   hit by the player brings them down or their time in the air is over. */
 #include "cEm06.h"
 #include "AtariCtrl.h"
 #include "caplib.h"
@@ -60,6 +61,8 @@ void cEm06::Initialize()
     }
 }
 
+/* Chooses the kind of ninja (SHINOBI_TYPE) from variant and spType. One with wings first waits on the ground
+   (R1_SP_WAIT), one with a kite starts high in the air. */
 void cEm06::r0_init()
 {
     shinobi_type = SHINOBI_TYPE_NORMAL;
@@ -737,6 +740,7 @@ void cEm06::em06_r1_move_jump_atk_ground()
     }
 }
 
+/* Decides while it walks or circles: a ninja attacks with a jump or with cuts, or guards; the rest is decided as in cEmBase. */
 void cEm06::em_r1_sub_battle_bk()
 {
     int canAtk = 1;
@@ -744,7 +748,7 @@ void cEm06::em_r1_sub_battle_bk()
     switch (emType) {
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
-        /* It does not attack the player from behind, unless he has not fought for a long time. */
+        /* It attacks the player only from the front, unless he has not fought for a long time. */
         if (emBaseFlg & EMBASEFLG_TARGET_PL) {
             if (!Dest_ck(PlCtrl.pPl->pos, PlCtrl.pPl->ang[1], pos, PI / 3.0f))
                 canAtk = 0;
@@ -798,6 +802,7 @@ void cEm06::em_r1_sub_battle_bk()
     cEmBase::em_r1_sub_battle_bk();
 }
 
+/* A flying ninja dies from any hit by the player and falls down; for the others as in cEmBase. */
 void cEm06::Dm_ck()
 {
     switch (emType) {
@@ -1029,6 +1034,7 @@ void cEm06::em06_r1_move_move2()
     }
 }
 
+/* The guard has held a hit: is pushed back and guards on. Nothing uses it; em_r1_dm_hajiki_r() is used. */
 void cEm06::em_r1_dm_hajiki_l()
 {
     switch (emType) {
@@ -1083,6 +1089,7 @@ void cEm06::em_r1_dm_hajiki_l()
     }
 }
 
+/* The guard has held a hit: is pushed back and guards on; an EM_TYPE_SHINOBI_2 may escape with a puppet in its place. */
 void cEm06::em_r1_dm_hajiki_r()
 {
     switch (emType) {
