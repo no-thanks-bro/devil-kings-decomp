@@ -59,11 +59,11 @@ public:
         POLY_OPTION_ON = 8,
         POLY_TITLE = 9,
         POLY_START = 10,
-        POLY_COPYRIGHT = 11, /* under the title, */
+        POLY_COPYRIGHT = 11, /* the line under the title: its first half */
         POLY_BRUSH_LEFT = 12,
         POLY_BRUSH = 13,
         POLY_BRUSH_RIGHT = 14,
-        POLY_RIGHTS = 15,    /* the second half of the line */
+        POLY_RIGHTS = 15,    /* and its second half */
         POLY_STORY_CURSOR = 16,
         POLY_FREE_CURSOR = 17,
         POLY_GALLERY_CURSOR = 18,

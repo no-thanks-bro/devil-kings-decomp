@@ -17,7 +17,7 @@ CLASS is the class that declares the member; a class of one .cpp is written like
 files have one of that name; a struct without a name inside of another one is Outer::member.
 
 How a use finds its class: the compiler says it. Every use gets a name of its own (field_0x10__o77) in a copy of the source; the
-compiler complains that `class cEm' has no member of that name; the declarations say which base of cEm has it. What stands
+compiler complains that `class cEnemy' has no member of that name; the declarations say which base of cEnemy has it. What stands
 behind a use that is not known yet comes in the next round (a->field_0x10->field_0x20). Uses that no compilation
 sees (code taken out by #if, a macro that nobody uses) are named at the end (LOOK), never changed.
 Parked functions (process/parked/) are compiled in the place of their INCLUDE_ASM line.

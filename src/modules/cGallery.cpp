@@ -131,7 +131,7 @@ enum
     MENU_POLY_MAX = 21
 };
 
-/* The same pictures of all lists */
+/* The pictures that all lists have */
 enum
 {
     LIST_POLY_UP = 10,   /* arrows that light up for a moment; the two before are the dark ones */
@@ -263,7 +263,7 @@ int chara_list[cGallery::CHARA_MAX] = {
     CHARA_HOUJO, CHARA_MOURI, CHARA_TOKUGAWA, CHARA_CHOSOGABE, CHARA_IMAGAWA, cGallery::CHARA_EXTRA
 };
 
-/* This and the next tables: by the number of the character. The entries behind num are filled up with some texture. */
+/* The illustrations of each character, by its number, as in the tables behind this one. The entries behind num are filled up with some texture. */
 CHARA_ILLUST_DATA chara_Illust_tbl[cGallery::CHARA_MAX] = {
     { 2, { { ILLUST_HIGH, 0x32A }, { ILLUST_HIGH, 0x32B },
            { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
@@ -578,6 +578,7 @@ void cGallery::release()
         }
         MPoly.end_Poly();
         routine_2 = RELEASE_FADE_OUT;
+        /* fall through */
     case RELEASE_FADE_OUT:
         isStopped = 1;
         if (routine_1_old == R1_PROFILE) {
@@ -758,6 +759,7 @@ void cGallery::Gallery_Default()
             isBgmRequest = 0;
         }
         routine_2 = DEFAULT_FADE_IN;
+        /* fall through */
     case DEFAULT_FADE_IN:
         if (move_BlackIn())
             routine_2 = DEFAULT_MAIN;
@@ -838,6 +840,7 @@ void cGallery::Gallery_Profile()
         cursor = 0;
         isBackFromIllust = 0;
         routine_2 = PROFILE_LOAD;
+        /* fall through */
     case PROFILE_LOAD:
         cVram_work.initIDMap();
         texManager.clear();
@@ -869,6 +872,7 @@ void cGallery::Gallery_Profile()
         timer = 20;
         set_BlackIn();
         routine_2 = PROFILE_LOAD_WAIT;
+        /* fall through */
     case PROFILE_LOAD_WAIT:
         if (timer) {
             load_RealTimeTexture_2();
@@ -906,6 +910,7 @@ void cGallery::Gallery_Profile()
             poly[PROFILE_POLY_CURSOR]->DrawOff();
         }
         routine_2 = PROFILE_FADE_IN;
+        /* fall through */
     case PROFILE_FADE_IN:
         load_RealTimeTexture_2();
         Draw_Infomation();
@@ -1345,10 +1350,12 @@ void cGallery::load_RealTimeTexture_2()
         smallNum = 0;
         loadManager.init();
         loadStep++;
+        /* fall through */
     case LOAD_REQUEST:
         loadNo = loadOrder[smallNum];
         loadManager.registTexture(RealTime_Tex_tbl[loadNo], loadNo + TEXTURE_SMALL, 5);
         loadStep++;
+        /* fall through */
     case LOAD_WAIT:
         loadManager.loading();
         if (loadManager.isLoadEnd(loadNo + TEXTURE_SMALL) == 1) {
@@ -1541,6 +1548,7 @@ void cGallery::Gallery_Movie()
     switch (routine_2) {
     case MOVIE_INIT:
         cursor = 0;
+        /* fall through */
     case MOVIE_RESTART:
         cVram_work.initIDMap();
         texManager.clear();
@@ -1678,6 +1686,7 @@ void cGallery::Gallery_Music()
         }
         effectTimer = 0;
         cursor = 0;
+        /* fall through */
     case MUSIC_START:
         for (u32 i = 0; i < MUSIC_POLY_MAX; i++) {
             if (i >= MUSIC_POLY_EFFECT)
@@ -1841,6 +1850,7 @@ void cGallery::Gallery_Stage()
         }
         cursor = 0;
         loadStep = LOAD_STAGE_INIT;
+        /* fall through */
     case STAGE_START:
         for (u32 i = 0; i < STAGE_POLY_MAX; i++)
             poly[i]->DrawOn();
@@ -1998,6 +2008,7 @@ int cGallery::load_RealTimeTexture(u32 fileNo, u32 polyId, u32 no, int priority)
         loadManager.init();
         loadManager.registTexture(fileNo, no, priority);
         loadStep++;
+        /* fall through */
     case LOAD_STAGE_WAIT:
         loadManager.loading();
         if (loadManager.isLoadEnd(no) == 1) {
@@ -2076,7 +2087,7 @@ void cGallery::set_Prof_Waku_2()
     poly[off2]->DrawOff();
 }
 
-/* The same for all others. */
+/* Lights the frame under the cursor, for all characters but CHARA_EXTRA. */
 void cGallery::set_Prof_Waku()
 {
     u32 on;
@@ -2139,7 +2150,7 @@ void cGallery::set_Prof_One()
     poly[PROFILE_POLY_EXTRA_ON]->DrawOff();
 }
 
-/* ... with two. */
+/* The frames for a character with two illustrations. */
 void cGallery::set_Prof_Chara()
 {
     poly[PROFILE_POLY_ONE]->DrawOff();
@@ -2160,7 +2171,7 @@ void cGallery::set_Prof_Chara()
     poly[PROFILE_POLY_EXTRA_ON]->DrawOff();
 }
 
-/* ... for CHARA_EXTRA: four, and no voices. */
+/* The frames for CHARA_EXTRA: four illustrations and no voices. */
 void cGallery::set_Prof_Extra()
 {
     poly[PROFILE_POLY_ONE]->DrawOff();
@@ -2404,7 +2415,7 @@ void cGallery::reset_BlackOut()
         fadePoly->DrawOff();
 }
 
-/* The same, but it gets bright. */
+/* The screen begins to get bright; move_BlackIn() returns 1 when it is. */
 void cGallery::set_BlackIn()
 {
     fadeRgba[0] = 0.0f;
@@ -2533,7 +2544,7 @@ void cGallery::move_alpha(cIdPoly4FT *poly, f32 &speed)
     poly->SetRgba(rgba);
 }
 
-/* This and the next: return 1 when no voice was heard. */
+/* Ends the voice at once, fadeout_Voice() lets it fade. Both return 1 when no voice was heard. */
 int cGallery::stop_Voice()
 {
     cADX::ADXT_CHANNEL channel = Adx.getChannelByPurpose(cADX::PURPOSE_EVENT);
@@ -2619,7 +2630,7 @@ int cGallery::move_PolyAlpha(u32 no)
     return 1;
 }
 
-/* The same for the row whose music plays, again and again. */
+/* The picture grows and fades, again and again: the row whose music plays. */
 int cGallery::move_PolyAlpha2(u32 no)
 {
     VEC xywh;

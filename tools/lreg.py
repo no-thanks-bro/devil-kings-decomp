@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Why the compiler gave a variable its saved register: the numbers of its register allocator.
 
-  lreg.py SRC FUNC [--flags "-O2 ..."]     FUNC = the beginning of its declaration, "u32 EmFarDelete("
+  lreg.py SRC FUNC [--flags "-O2 ..."]     FUNC = the beginning of its declaration, "int cRoot::isExistPoint("
 
 Prints the variables (pseudo registers) that got a saved register, in the order in which they were dealt out:
 priority = floor(log2(refs)) * refs / length. refs: uses, each counted by its loop depth (1 outside of loops);

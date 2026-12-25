@@ -2,13 +2,14 @@
 
 The game's code is in 81 files: the main executable (`main` in the tables and tools) and 80 modules, which the game loads when it needs them. The original
 consists of source files ("units" in the tables), whose borders show in the finished program. The source here is divided in the same way.
+How the parts of the game work together is in [game.md](game.md).
 
 ## Folders
 
 | folder | what is in it |
 | --- | --- |
 | `src/` | the source files of the main executable, one for each file of the original |
-| `src/modules/` | the source files of the modules: `r000` to `r012` rooms, `cPl00` to `cPl20` and `cPlWep...` players and their weapons, `cEPl00` to `cEPl20` the same characters as enemies, and the menus. A file can be part of several modules |
+| `src/modules/` | the source files of the modules: `r000` to `r012` rooms, `cPl00` to `cPl20` and `cPlWep...` players and their weapons, `cEPl00` to `cEPl20` the same characters as enemies, the menus (all in the module `ID`), and `db...`, files with hardly more in them than texts. A file can be part of several modules |
 | `include/` | the headers; a class stands in the header of the file that owns it. The headers for the libraries of the PS2 and for the C library declare only what the game uses |
 | `config/` | the tables below |
 | `tools/` | the build, the check and the tools for the work on a function: [tools.md](tools.md). `tools/compiler_samples/` belongs to [compiler.md](compiler.md) |
@@ -20,7 +21,10 @@ The libraries of Sony and CRI and the runtime library of the compiler are not pa
 
 ## Names
 
-Many names of the game are Japanese: [names.md](names.md) explains the words.
+Nearly all names of functions, classes, files and global variables are the game's own, from its symbol tables. They keep the spelling of its programmers
+(`ss_w_transcation`, `Reserch_ClearStageNum`, `cPartsMangager`) and their many Japanese words, which
+[names.md](names.md) explains. The game does not have the names of members, constants, parameters and local variables: they were chosen for this source, by
+what the code does with them. `field_0x...` is a member whose use is not known, or that nothing uses.
 
 ## The order in a module
 

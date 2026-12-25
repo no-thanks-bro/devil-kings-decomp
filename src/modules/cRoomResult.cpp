@@ -24,6 +24,7 @@
 #include "global.h"
 #include "libc.h"
 #include "libpad.h"
+#include "pad.h"
 #include "sub_draw.h"
 #include "include_asm.h"
 
@@ -104,6 +105,7 @@ enum
     ITEM_NONE = 0xFF,
     ITEM_EXP_SMALL = 80,      /* no items: experience */
     ITEM_EXP_LARGE = 81,
+    WEAPON_LEVEL_HIGH = 80,
     VALUABLE_ITEM = 80        /* from here on: a row of ValuableTresureITEMData */
 };
 
@@ -122,7 +124,7 @@ enum
     TRESURE_NO = 1,
     TRESURE_LEVEL_MIN = 2,
     TRESURE_LEVEL_MAX = 3,
-    TRESURE_IS_HIGH_RARE = 4 /* only of weapons: a level of 80 and more comes only half as often */
+    TRESURE_IS_HIGH_RARE = 4 /* only of weapons: a level of WEAPON_LEVEL_HIGH and more comes only half as often */
 };
 
 /* DecideTresureType00() */
@@ -134,7 +136,7 @@ enum FIND
     FIND_EXP_LARGE = 3
 };
 
-/* And of ValuableTresureITEMData */
+/* The columns of a row of ValuableTresureITEMData */
 enum
 {
     VALUABLE_NO = 0,
@@ -182,7 +184,7 @@ u8 RR_type07_FaceUVData[][2] = {
     { 0, 10 }, { 1, 10 }, { 0, 11 }, { 1, 11 },
 };
 
-/* The same for the skills; the last one: not learned yet */
+/* Column and row of each skill in its picture; the last one: not learned yet */
 u8 RR_type07_TechUVData[7][2] = {
     { 0, 0 }, { 1, 0 }, { 2, 0 }, { 3, 0 },
     { 0, 1 }, { 1, 1 }, { 2, 1 },
@@ -197,7 +199,7 @@ u8 RR_type10_ItemUVData[4][2] = {
     { 0, 1 }, { 1, 1 },
 };
 
-/* And of each weapon */
+/* Column and row of each weapon in the texture of the character */
 u8 RR_type10_WeaponUVData[][2] = {
     { 0, 0 }, { 1, 0 },
     { 0, 1 }, { 1, 1 },
@@ -2790,7 +2792,7 @@ void cRoomResult::ss_auto_repeat()
     u16 hold = 0;
     u16 stick = 0;
 
-    pad = Sys.pad[0];
+    pad = Sys.pad[PAD_1];
     switch (pauseAction) {
     case SS_PAUSE_BRIGHT_NO_PAD:
         pad.trg = 0;
@@ -2803,17 +2805,17 @@ void cRoomResult::ss_auto_repeat()
         padRepeat = pad.trg;
         break;
     case SS_PAUSE_NONE:
-        if (Sys.pad[0].leftY > 100) {
+        if (Sys.pad[PAD_1].leftY > SS_STICK_MIN) {
             stick = SCE_PADLup;
             hold = SCE_PADLup;
-        } else if (Sys.pad[0].leftY < -100) {
+        } else if (Sys.pad[PAD_1].leftY < -SS_STICK_MIN) {
             stick = SCE_PADLdown;
             hold = SCE_PADLdown;
         }
-        if (Sys.pad[0].leftX > 100) {
+        if (Sys.pad[PAD_1].leftX > SS_STICK_MIN) {
             stick = SCE_PADLright;
             hold = SCE_PADLright;
-        } else if (Sys.pad[0].leftX < -100) {
+        } else if (Sys.pad[PAD_1].leftX < -SS_STICK_MIN) {
             stick = SCE_PADLleft;
             hold = SCE_PADLleft;
         }
@@ -2826,12 +2828,12 @@ void cRoomResult::ss_auto_repeat()
             switch (padRepeatStep) {
             case SS_REPEAT_START:
                 padRepeatStep++;
-                padRepeatTimer = 40;
+                padRepeatTimer = SS_REPEAT_FIRST;
                 padRepeat = hold;
                 break;
             case SS_REPEAT_RUN:
                 if (--padRepeatTimer <= 0) {
-                    padRepeatTimer = 8;
+                    padRepeatTimer = SS_REPEAT_NEXT;
                     padRepeat = pad.on | stick;
                 } else {
                     padRepeat = pad.trg;
@@ -2857,7 +2859,7 @@ int cRoomResult::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
     return 1;
 }
 
-/* rate: 1 = as bright as it is */
+/* Sets the brightness of a picture, 1.0f = full. */
 void cRoomResult::SetupDark(SSWk *wk, f32 rate)
 {
     VEC rgba;
@@ -3160,11 +3162,11 @@ void cRoomResult::SetupTresureDetail(u8 isRare, u8 no, u8 row)
                 range = (u8)(max - min);
                 add = rnd % (range + 1);
                 level = min + add;
-                if (level >= 80 && TresureWEAPONData[row][i][TRESURE_IS_HIGH_RARE] == 1) {
+                if (level >= WEAPON_LEVEL_HIGH && TresureWEAPONData[row][i][TRESURE_IS_HIGH_RARE] == 1) {
                     rnd = Rnd();
                     if (rnd & 1) {
                         min = TresureWEAPONData[row][i][TRESURE_LEVEL_MIN];
-                        max = 79;
+                        max = WEAPON_LEVEL_HIGH - 1;
 
                         range = (u8)(max - min);
                         add = rnd % (range + 1);
@@ -3199,7 +3201,7 @@ void cRoomResult::SetupTresureDetail(u8 isRare, u8 no, u8 row)
                 u16 kind = TresureITEMData[row][i][TRESURE_NO];
 
                 kind -= VALUABLE_ITEM;
-                for (i = 0; i < 80; i++) {
+                for (i = 0; i < 80; i++) { /* a row has only 30, its end comes before */
                     if (ValuableTresureITEMData[kind][i][VALUABLE_NO] == ITEM_NONE) {
                         num = i;
                         break;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find definitions and declarations in the C++ source: a light scanner, no compiler needed.
 
-  cppscan.py NAME...     where a function, class or variable (move, cEm::move, cEm) is defined and declared
+  cppscan.py NAME...     where a function, class or variable (move, cRoot::move, cRoot) is defined and declared
 
 Library: items(path) -> [Item] of a file: the function bodies, declarations and classes at file, namespace and class level
            Item: path kind scope name params (list, None if not a function) first last (lines) text

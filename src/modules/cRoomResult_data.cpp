@@ -5,7 +5,7 @@
 #include "cRoomResult.h"
 
 /* The parts of the screen: its picture, type, kind, time, PolyData, sheet and SS_FLAG */
-SSPolyData room_result_poly_data[] = {
+SS_W_DATA room_result_poly_data[] = {
     { SS_POLY_4FT, 0, 0, 0, 0, 0, 0 },
     { SS_POLY_4FT, 0, 0, 0, 1, 0, 0 },
     { SS_POLY_4FT, 3, 0, 0, 2, 0, 0xB },
@@ -427,7 +427,7 @@ u8 TresureType01Data[2][3][6] = {
     }
 };
 
-/* The same for the highest difficulty: by the lot that was drawn */
+/* As TresureType01Data, for the highest difficulty: by the lot that was drawn */
 u8 TresureType02Data[2][7][6] = {
     {
         { 0, 0, 0, 0, 0, 0 },

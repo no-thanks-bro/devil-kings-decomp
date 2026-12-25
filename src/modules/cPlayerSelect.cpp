@@ -45,52 +45,52 @@ enum
     MSG_DIFFICULTY = 21       /* "Easy", the others follow */
 };
 
-/* The places of some parts in ssWk */
+/* The places of some parts in work[] */
 enum
 {
-    PART_ICON = 5,        /* the small pictures of the characters around the cursor */
-    PART_ICON_NUM = 8,
-    PART_FREE_ICON = 7,
-    PART_FREE_ICON_NUM = 7,
-    PART_STAGE_BOSS = 14, /* the lord of the stage under the cursor */
-    PART_STAGE_NAME = 15,
-    PART_PL_NAME = 15,    /* one for each character */
-    PART_FREE_HEAD_LAND = 17, /* "Land" bright while the stage is chosen */
-    PART_FREE_ARROW_UP = 18, /* the dark arrow above the characters; is always there: its type does not hide it */
-    PART_FREE_UP = 20,    /* the bright arrows, for a moment after the button */
-    PART_FREE_DOWN = 21,
-    PART_FREE_PL_NAME = 22, /* one for each character */
-    PART_GAUGE = 32,      /* 3: life, attack, defence of the character alone */
-    PART_FREE_PICTURE = 38, /* the big picture of the character */
-    PART_FREE_PL_CURSOR = 39, /* round the character */
-    PART_LEFT = 42,       /* as PART_FREE_UP */
-    PART_RIGHT = 43,
-    PART_PICTURE = 47,    /* as PART_FREE_PICTURE */
-    PART_DIFF_BACK = 53,  /* darkens all behind the question */
-    PART_DIFF_CURSOR = 54,
-    PART_DIFF_BOARD_2 = 55, /* behind two answers */
-    PART_DIFF_BOARD_3 = 56, /* behind three and four */
-    PART_DIFF_BOARD_4 = 57, /* behind four */
-    PART_CONTINUE = 58,   /* "Continue" */
-    PART_NEW_GAME = 59,   /* "New Game" */
-    PART_DIFF_2 = 60,     /* two difficulties: the headline, then the names */
-    PART_DIFF_3 = 63,     /* the same for three and four */
-    PART_DIFF_NUM = 15,   /* the parts from PART_DIFF_BACK on */
-    PART_STAGE_CURSOR = 58,
-    PART_DIFF_F_BACK = 62,
-    PART_DIFF_F_CURSOR = 63,
-    PART_DIFF_F_2 = 64,   /* two difficulties: the board, the names, the headline */
-    PART_DIFF_F_3 = 68,   /* the same for three and four; the name of the fourth is the last one */
-    PART_DIFF_F_NUM = 12, /* the parts from PART_DIFF_F_BACK on */
-    PART_PLUS_GAUGE = 69, /* the bars with weapon and items */
-    PART_DIFF_NAME = 72,  /* the text of the difficulty */
-    PART_ARMY = 73,       /* and of the army of the character */
-    PART_NUMBER = 74,     /* 7: the numbers of the character */
-    PART_STAGE_LIGHT = 74, /* grows out of the cursor */
-    PART_STAGE_HOMELAND = 75, /* a bar across each stage that is the homeland of a character */
-    PART_STAGE_HOMELAND_NUM = 13,
-    PART_STAGE_BOSS_NONE = 95, /* in place of PART_STAGE_BOSS while the character is chosen */
-    PART_FREE_LEVEL = 96
+    WORK_ICON = 5,        /* the small pictures of the characters around the cursor */
+    WORK_ICON_NUM = 8,
+    WORK_FREE_ICON = 7,
+    WORK_FREE_ICON_NUM = 7,
+    WORK_STAGE_BOSS = 14, /* the lord of the stage under the cursor */
+    WORK_STAGE_NAME = 15,
+    WORK_PL_NAME = 15,    /* one for each character */
+    WORK_FREE_HEAD_LAND = 17, /* "Land" bright while the stage is chosen */
+    WORK_FREE_ARROW_UP = 18, /* the dark arrow above the characters; is always there: its type does not hide it */
+    WORK_FREE_UP = 20,    /* the bright arrows, for a moment after the button */
+    WORK_FREE_DOWN = 21,
+    WORK_FREE_PL_NAME = 22, /* one for each character */
+    WORK_GAUGE = 32,      /* 3: life, attack, defence of the character alone */
+    WORK_FREE_PICTURE = 38, /* the big picture of the character */
+    WORK_FREE_PL_CURSOR = 39, /* round the character */
+    WORK_LEFT = 42,       /* as WORK_FREE_UP */
+    WORK_RIGHT = 43,
+    WORK_PICTURE = 47,    /* as WORK_FREE_PICTURE */
+    WORK_DIFF_BACK = 53,  /* darkens all behind the question */
+    WORK_DIFF_CURSOR = 54,
+    WORK_DIFF_BOARD_2 = 55, /* behind two answers */
+    WORK_DIFF_BOARD_3 = 56, /* behind three and four */
+    WORK_DIFF_BOARD_4 = 57, /* behind four */
+    WORK_CONTINUE = 58,   /* "Continue" */
+    WORK_NEW_GAME = 59,   /* "New Game" */
+    WORK_DIFF_2 = 60,     /* two difficulties: the headline, then the names */
+    WORK_DIFF_3 = 63,     /* the same for three and four */
+    WORK_DIFF_NUM = 15,   /* the parts from WORK_DIFF_BACK on */
+    WORK_STAGE_CURSOR = 58,
+    WORK_DIFF_F_BACK = 62,
+    WORK_DIFF_F_CURSOR = 63,
+    WORK_DIFF_F_2 = 64,   /* two difficulties: the board, the names, the headline */
+    WORK_DIFF_F_3 = 68,   /* the same for three and four; the name of the fourth is the last one */
+    WORK_DIFF_F_NUM = 12, /* the parts from WORK_DIFF_F_BACK on */
+    WORK_PLUS_GAUGE = 69, /* the bars with weapon and items */
+    WORK_DIFF_NAME = 72,  /* the text of the difficulty */
+    WORK_ARMY = 73,       /* and of the army of the character */
+    WORK_NUMBER = 74,     /* 7: the numbers of the character */
+    WORK_STAGE_LIGHT = 74, /* grows out of the cursor */
+    WORK_STAGE_HOMELAND = 75, /* a bar across each stage that is the homeland of a character */
+    WORK_STAGE_HOMELAND_NUM = 13,
+    WORK_STAGE_BOSS_NONE = 95, /* in place of WORK_STAGE_BOSS while the character is chosen */
+    WORK_FREE_LEVEL = 96
 };
 
 /* The rows of PS_StageBossData behind those of the stages; a text in place of the lord */
@@ -119,14 +119,14 @@ enum
 };
 
 /* A part appears at once. */
-#define PART_ON(no) \
-    ssWk[no].request = 1; \
-    ssWk[no].action = SS_ON; \
-    ssWk[no].timer = 0
+#define WORK_ON(no) \
+    work[no].request = 1; \
+    work[no].action = SS_ON; \
+    work[no].timer = 0
 
-#define PART_POS(no, table) \
-    ssWk[no].pos.x = (table)[0]; \
-    ssWk[no].pos.y = (table)[1]
+#define WORK_POS(no, table) \
+    work[no].pos.x = (table)[0]; \
+    work[no].pos.y = (table)[1]
 
 /* The names of the lords, for the developers. */
 const char *CharacterNameTbl[GENERAL_MAX] = {
@@ -198,25 +198,25 @@ int cPlayerSelect::execute()
     gauge[1] = PL_LEVEL_PARAM.attack / GAUGE_ATTACK_MAX * GAUGE_W; \
     gauge[2] = PL_LEVEL_PARAM.defence / GAUGE_DEFENCE_MAX * GAUGE_W; \
     for (i = 0; i < 3; i++) { \
-        ssWk[PART_GAUGE + i].action = SS_ON; \
-        ssWk[PART_GAUGE + i].w = gauge[i]; \
+        work[WORK_GAUGE + i].action = SS_ON; \
+        work[WORK_GAUGE + i].w = gauge[i]; \
     }
 
 #define POLY_REQUEST() \
-    for (i = 0; i < PART_MAX; i++) { \
-        if (ssWk[i].use == 1) { \
-            switch (ssWk[i].polyKind) { \
+    for (i = 0; i < WORK_MAX; i++) { \
+        if (work[i].use == 1) { \
+            switch (work[i].polyKind) { \
             case SS_POLY_4F: \
-                poly4F[ssWk[i].polyNo] = grIdDrawManager->ReqIdPoly4F(); \
+                poly4F[work[i].polyNo] = grIdDrawManager->ReqIdPoly4F(); \
                 break; \
             case SS_POLY_4FT: \
-                poly4FT[ssWk[i].polyNo] = grIdDrawManager->ReqIdPoly4FT(); \
+                poly4FT[work[i].polyNo] = grIdDrawManager->ReqIdPoly4FT(); \
                 break; \
             case SS_POLY_4G: \
-                poly4G[ssWk[i].polyNo] = grIdDrawManager->ReqIdPoly4G(); \
+                poly4G[work[i].polyNo] = grIdDrawManager->ReqIdPoly4G(); \
                 break; \
             case SS_POLY_4GT: \
-                poly4GT[ssWk[i].polyNo] = grIdDrawManager->ReqIdPoly4GT(); \
+                poly4GT[work[i].polyNo] = grIdDrawManager->ReqIdPoly4GT(); \
                 break; \
             } \
         } else { \
@@ -253,7 +253,7 @@ void cPlayerSelect::init()
         blackOut.step = SSBlackOut::STEP_INIT;
         blackOut.kind = SSBlackOut::KIND_BRIGHT;
         blackOut.state = SSBlackOut::STATE_WAIT;
-        wk = ssWk;
+        wk = work;
         for (j = 0; j < PLAYER_MAX; j++) {
             for (i = 0; i < PL_WEAPON_MAX; i++)
                 Game.weaponData[j][i].level = Game.data.player[j].weaponLevel[i];
@@ -282,8 +282,8 @@ void cPlayerSelect::init()
                 loadId.setNoLoadTexture(FILE_PL_PICTURE);
             }
             loadId.settingTexManager(&texManager, true);
-            wk = ssWk;
-            for (i = 0; i < PART_MAX; i++, wk++) {
+            wk = work;
+            for (i = 0; i < WORK_MAX; i++, wk++) {
                 if (wk->use == 1) {
                     switch (wk->polyKind) {
                     default:
@@ -313,13 +313,13 @@ void cPlayerSelect::init()
                          cMsgManager::FILE_NONE, cMsgManager::FILE_NONE);
             msg->loadExternalFont(LANGUAGE_ENGLISH);
             msg->loadMsgData(FILE_MSG_TOP, FILE_MSG_TOP + 1, FILE_MSG_TOP + 2, FILE_MSG_TOP + 3);
-            ssWk[PART_PL_NAME + plNo].action = SS_ON;
-            ssWk[PART_DIFF_NAME].action = SS_ON;
-            ssWk[PART_ARMY].action = SS_ON;
+            work[WORK_PL_NAME + plNo].action = SS_ON;
+            work[WORK_DIFF_NAME].action = SS_ON;
+            work[WORK_ARMY].action = SS_ON;
             GAUGE_SET(xywh);
             /* one more than there are */
             for (i = 0; i < 8; i++)
-                ssWk[PART_NUMBER + i].action = SS_ON;
+                work[WORK_NUMBER + i].action = SS_ON;
         } else {
             clearStage = stageMask = ConvertMapID(Game.data.clearStage);
             clearStageNum = Reserch_ClearStageNum();
@@ -339,8 +339,8 @@ void cPlayerSelect::init()
                 loadId.setNoLoadTexture(FILE_PL_PICTURE);
             }
             loadId.settingTexManager(&texManager, true);
-            wk = ssWk;
-            for (i = 0; i < PART_MAX; i++, wk++) {
+            wk = work;
+            for (i = 0; i < WORK_MAX; i++, wk++) {
                 if (wk->use == 1) {
                     switch (wk->polyKind) {
                     default:
@@ -364,17 +364,17 @@ void cPlayerSelect::init()
                     break;
                 }
             }
-            ssWk[PART_FREE_HEAD_LAND].action = SS_OFF;
-            ssWk[PART_FREE_ARROW_UP].action = SS_ON;
-            ssWk[PART_FREE_PL_CURSOR].action = SS_ON;
-            ssWk[PART_FREE_PL_NAME + Game.selectPlayerNo].action = SS_ON;
-            ssWk[PART_FREE_LEVEL].action = SS_ON;
-            ssWk[PART_STAGE_BOSS_NONE].action = SS_ON;
-            ssWk[PART_FREE_LEVEL].timer = 0;
-            ssWk[PART_STAGE_BOSS_NONE].timer = 0;
+            work[WORK_FREE_HEAD_LAND].action = SS_OFF;
+            work[WORK_FREE_ARROW_UP].action = SS_ON;
+            work[WORK_FREE_PL_CURSOR].action = SS_ON;
+            work[WORK_FREE_PL_NAME + Game.selectPlayerNo].action = SS_ON;
+            work[WORK_FREE_LEVEL].action = SS_ON;
+            work[WORK_STAGE_BOSS_NONE].action = SS_ON;
+            work[WORK_FREE_LEVEL].timer = 0;
+            work[WORK_STAGE_BOSS_NONE].timer = 0;
             cursor = Game.freeCursor;
-            for (i = PART_FREE_ICON; i < PART_FREE_ICON + PART_FREE_ICON_NUM; i++)
-                ssWk[i].action = SS_CHANGE;
+            for (i = WORK_FREE_ICON; i < WORK_FREE_ICON + WORK_FREE_ICON_NUM; i++)
+                work[i].action = SS_CHANGE;
         }
     }
 }
@@ -442,24 +442,25 @@ void cPlayerSelect::release()
             Game.playerId[0] = plNo;
         }
         Game.lordEscapes = 0;
+        /* fall through */
     case MOVE_WAIT:
         if (blackOut.state == SSBlackOut::STATE_END) {
             moveStep++;
             commonRelease();
-            for (i = 0; i < PART_MAX; i++) {
-                if (ssWk[i].use == 1) {
-                    switch (ssWk[i].polyKind) {
+            for (i = 0; i < WORK_MAX; i++) {
+                if (work[i].use == 1) {
+                    switch (work[i].polyKind) {
                     case SS_POLY_4F:
-                        grIdDrawManager->ReturnIdObject(poly4F[ssWk[i].polyNo]);
+                        grIdDrawManager->ReturnIdObject(poly4F[work[i].polyNo]);
                         break;
                     case SS_POLY_4FT:
-                        grIdDrawManager->ReturnIdObject(poly4FT[ssWk[i].polyNo]);
+                        grIdDrawManager->ReturnIdObject(poly4FT[work[i].polyNo]);
                         break;
                     case SS_POLY_4G:
-                        grIdDrawManager->ReturnIdObject(poly4G[ssWk[i].polyNo]);
+                        grIdDrawManager->ReturnIdObject(poly4G[work[i].polyNo]);
                         break;
                     case SS_POLY_4GT:
-                        grIdDrawManager->ReturnIdObject(poly4GT[ssWk[i].polyNo]);
+                        grIdDrawManager->ReturnIdObject(poly4GT[work[i].polyNo]);
                         break;
                     }
                 }
@@ -467,13 +468,13 @@ void cPlayerSelect::release()
             asyncLoad.releaseTexture(4);
             if (Game.gameMode == cGame::GAME_MODE_STORY) {
                 for (i = 0; i < 7; i++) {
-                    ssWk[PART_NUMBER + i].request = 1;
-                    ssWk[PART_NUMBER + i].action = SS_OFF;
+                    work[WORK_NUMBER + i].request = 1;
+                    work[WORK_NUMBER + i].action = SS_OFF;
                 }
             } else {
-                /* i is PART_MAX here: the level is not hidden, and the two bytes lie behind the whole object */
-                ssWk[PART_FREE_LEVEL + i].request = 1;
-                ssWk[PART_FREE_LEVEL + i].action = SS_OFF;
+                /* i is WORK_MAX here: the level is not hidden, and the two bytes lie behind the whole object */
+                work[WORK_FREE_LEVEL + i].request = 1;
+                work[WORK_FREE_LEVEL + i].action = SS_OFF;
             }
         }
         move_ss_work();
@@ -586,7 +587,7 @@ void cPlayerSelect::move()
     }
 }
 
-/* The same in the free mode; cross goes on to the stages. The homeland of the character is barred. */
+/* The player chooses a character in the free mode. Cross goes on to the stages, triangle back to the title. The homeland of the character is barred. */
 void cPlayerSelect::move_free_PL()
 {
     static s8 no = 1;
@@ -600,14 +601,14 @@ void cPlayerSelect::move_free_PL()
     if (isAllStage == 1)
         mask = 0xFFFFFFFF;
     stageMask = clearStage & mask;
-    for (i = 0; i < PART_STAGE_HOMELAND_NUM; i++)
-        ssWk[PART_STAGE_HOMELAND + i].action = SS_OFF;
+    for (i = 0; i < WORK_STAGE_HOMELAND_NUM; i++)
+        work[WORK_STAGE_HOMELAND + i].action = SS_OFF;
     if (!isAllStage) {
         mask = ~mask;
-        for (i = 0; i < PART_STAGE_HOMELAND_NUM; i++) {
-            int bit = 1 << ssWk[PART_STAGE_HOMELAND + i].kind;
+        for (i = 0; i < WORK_STAGE_HOMELAND_NUM; i++) {
+            int bit = 1 << work[WORK_STAGE_HOMELAND + i].kind;
             if (clearStage & mask & bit)
-                ssWk[PART_STAGE_HOMELAND + i].action = SS_ON;
+                work[WORK_STAGE_HOMELAND + i].action = SS_ON;
         }
     }
     if (pad.trg & SCE_PADRdown) {
@@ -621,15 +622,15 @@ void cPlayerSelect::move_free_PL()
     if (isOk == 1) {
         no = plNo;
         Game.playerNo = Game.selectPlayerNo = no;
-        ssWk[PART_FREE_PL_CURSOR].action = SS_OFF;
+        work[WORK_FREE_PL_CURSOR].action = SS_OFF;
         moveStep = MOVE_FREE_STAGE;
-        ssWk[PART_STAGE_CURSOR].action = SS_ON;
-        ssWk[PART_STAGE_LIGHT].action = SS_ON;
-        ssWk[PART_STAGE_BOSS].action = SS_ON;
-        ssWk[PART_STAGE_NAME].action = SS_ON;
-        ssWk[PART_STAGE_BOSS_NONE].action = SS_OFF;
-        ssWk[PART_FREE_ARROW_UP].action = SS_OFF;
-        ssWk[PART_FREE_HEAD_LAND].action = SS_ON;
+        work[WORK_STAGE_CURSOR].action = SS_ON;
+        work[WORK_STAGE_LIGHT].action = SS_ON;
+        work[WORK_STAGE_BOSS].action = SS_ON;
+        work[WORK_STAGE_NAME].action = SS_ON;
+        work[WORK_STAGE_BOSS_NONE].action = SS_OFF;
+        work[WORK_FREE_ARROW_UP].action = SS_OFF;
+        work[WORK_FREE_HEAD_LAND].action = SS_ON;
     } else if (pad.trg & SCE_PADRup) {
         step = STEP_RELEASE;
         moveStep = MOVE_START;
@@ -697,12 +698,12 @@ f32 PS_CursorPosData[cPlayerSelect::STAGE_MAX][2] = {
 
 /* PLAYER_STATUS::battleCounter in the free mode, for each difficulty */
 u8 BattleCounterData[4] = { 5, 5, 5, 5 };
-/* The places of the parts from PART_DIFF_3 on when there are three difficulties: headline, easy, normal, hard */
+/* The places of the parts from WORK_DIFF_3 on when there are three difficulties: headline, easy, normal, hard */
 f32 DiffPartsPosData[4][2] = {
     { 256.0f, 165.0f }, { 255.0f, 215.0f }, { 256.0f, 255.0f }, { 256.0f, 290.0f }
 };
 
-/* The same from PART_DIFF_F_3 on: board, easy, normal, hard, headline */
+/* The places of the parts from WORK_DIFF_F_3 on, in the free mode: board, easy, normal, hard, headline */
 f32 DiffPartsFPosData[5][2] = {
     { 256.0f, 217.0f }, { 255.0f, 198.0f }, { 256.0f, 237.0f }, { 256.0f, 278.0f }, { 256.0f, 152.0f }
 };
@@ -714,7 +715,7 @@ f32 PS_Dcursor_PosData[3][4][2] = {
     { { 256.0f, 208.0f }, { 256.0f, 238.0f }, { 256.0f, 271.0f }, { 256.0f, 306.0f } }
 };
 
-/* The same in the free mode */
+/* The cursor for two, three and four difficulties, in the free mode */
 f32 PSF_Dcursor_PosData[3][4][2] = {
     { { 256.0f, 231.0f }, { 256.0f, 267.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } },
     { { 257.0f, 213.0f }, { 257.0f, 252.0f }, { 257.0f, 292.0f }, { 0.0f, 0.0f } },
@@ -732,7 +733,10 @@ PS_LOAD_TEX_DATA PS_load_tex_data[cPlayerSelect::LOAD_MAX] = {
 /* Where the effect of a character stands, seen from his picture; only the first row is used */
 f32 plf_eff_correct_data[GENERAL_MAX][2] = { { 130.0f, 120.0f } };
 f32 pl_eff_correct_data[GENERAL_MAX][2] = { { 130.0f, 120.0f } };
-u8 OmikujiDiffData[7] = { 2, 1, 0, 1, 2, 1, 2 };
+/* The difficulty of each lot, the last one of OMIKUJI_NONE */
+u8 OmikujiDiffData[7] = {
+    DIFFICULTY_HARD, DIFFICULTY_NORMAL, DIFFICULTY_EASY, DIFFICULTY_NORMAL, DIFFICULTY_HARD, DIFFICULTY_NORMAL, DIFFICULTY_HARD
+};
 /* The place of the cursor on each stage */
 int InsideCursorNo[cPlayerSelect::STAGE_MAX] = { 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 2 };
 /* 1 = the story of this character must be won before everybody may fight in his homeland */
@@ -757,22 +761,22 @@ void cPlayerSelect::move_free_STAGE()
     if (isOk == 1) {
         moveStep++;
         SetupDiffParts_F(Game.data.difficultyNum);
-        ssWk[PART_FREE_ARROW_UP].action = SS_ON;
-        ssWk[PART_FREE_HEAD_LAND].action = SS_OFF;
-        ssWk[PART_STAGE_CURSOR].action = SS_OFF;
-        ssWk[PART_STAGE_LIGHT].action = SS_OFF;
+        work[WORK_FREE_ARROW_UP].action = SS_ON;
+        work[WORK_FREE_HEAD_LAND].action = SS_OFF;
+        work[WORK_STAGE_CURSOR].action = SS_OFF;
+        work[WORK_STAGE_LIGHT].action = SS_OFF;
     } else if (pad.trg & SCE_PADRup) {
         moveStep = MOVE_FREE_PL;
-        ssWk[PART_STAGE_BOSS].action = SS_OFF;
-        ssWk[PART_STAGE_CURSOR].action = SS_OFF;
-        ssWk[PART_STAGE_LIGHT].action = SS_OFF;
-        ssWk[PART_STAGE_NAME].action = SS_OFF;
-        ssWk[PART_STAGE_BOSS_NONE].action = SS_ON;
-        ssWk[PART_STAGE_BOSS_NONE].timer = 0;
-        ssWk[PART_FREE_HEAD_LAND].action = SS_OFF;
-        ssWk[PART_FREE_ARROW_UP].action = SS_ON;
+        work[WORK_STAGE_BOSS].action = SS_OFF;
+        work[WORK_STAGE_CURSOR].action = SS_OFF;
+        work[WORK_STAGE_LIGHT].action = SS_OFF;
+        work[WORK_STAGE_NAME].action = SS_OFF;
+        work[WORK_STAGE_BOSS_NONE].action = SS_ON;
+        work[WORK_STAGE_BOSS_NONE].timer = 0;
+        work[WORK_FREE_HEAD_LAND].action = SS_OFF;
+        work[WORK_FREE_ARROW_UP].action = SS_ON;
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
-        ssWk[PART_FREE_PL_CURSOR].action = SS_ON;
+        work[WORK_FREE_PL_CURSOR].action = SS_ON;
         stageMask = Game.data.clearStage; /* without ConvertMapID(), but move_free_PL() sets it again */
     }
 }
@@ -815,12 +819,12 @@ void cPlayerSelect::select_DIFFICULTY()
             } else {
                 diffStep = DIFF_SELECT;
                 difficulty = 1;
-                ssWk[PART_CONTINUE].request = 1;
-                ssWk[PART_CONTINUE].action = SS_OFF;
-                ssWk[PART_NEW_GAME].request = 1;
-                ssWk[PART_NEW_GAME].action = SS_OFF;
-                ssWk[PART_DIFF_BOARD_2].request = 1;
-                ssWk[PART_DIFF_BOARD_2].action = SS_OFF;
+                work[WORK_CONTINUE].request = 1;
+                work[WORK_CONTINUE].action = SS_OFF;
+                work[WORK_NEW_GAME].request = 1;
+                work[WORK_NEW_GAME].action = SS_OFF;
+                work[WORK_DIFF_BOARD_2].request = 1;
+                work[WORK_DIFF_BOARD_2].action = SS_OFF;
                 SetupDiffParts(Game.data.difficultyNum);
                 Game.stageSelectStart = cGame::START_MAP;
             }
@@ -881,13 +885,13 @@ void cPlayerSelect::select_DIFFICULTY()
 /* The question disappears. */
 void cPlayerSelect::EraseDiffObject()
 {
-    for (s16 i = 0; i < PART_DIFF_NUM; i++) {
-        ssWk[PART_DIFF_BACK + i].request = 1;
-        ssWk[PART_DIFF_BACK + i].action = SS_OFF;
+    for (s16 i = 0; i < WORK_DIFF_NUM; i++) {
+        work[WORK_DIFF_BACK + i].request = 1;
+        work[WORK_DIFF_BACK + i].action = SS_OFF;
     }
-    ssWk[PART_DIFF_CURSOR].request = 1;
-    ssWk[PART_DIFF_CURSOR].action = SS_OFF;
-    ssWk[PART_DIFF_CURSOR].timer = 0;
+    work[WORK_DIFF_CURSOR].request = 1;
+    work[WORK_DIFF_CURSOR].action = SS_OFF;
+    work[WORK_DIFF_CURSOR].timer = 0;
 }
 
 /* The difficulty in the free mode. Cross goes on to the weapons, triangle back to the stages. */
@@ -918,23 +922,23 @@ void cPlayerSelect::select_DIFFICULTY_F()
         SELECT_PLAYER.lastLord[Game.mode] = convert_stage_to_EMID_data[stageNo];
         SELECT_PLAYER.battleCounter[Game.mode] = Setup_BattleCounter(SELECT_PLAYER.difficulty[Game.mode]);
     } else if (pad.trg & SCE_PADRup) {
-        for (s16 i = 0; i < PART_DIFF_F_NUM; i++) {
-            ssWk[PART_DIFF_F_BACK + i].request = 1;
-            ssWk[PART_DIFF_F_BACK + i].action = SS_OFF;
-            ssWk[PART_DIFF_F_BACK + i].timer = 0;
+        for (s16 i = 0; i < WORK_DIFF_F_NUM; i++) {
+            work[WORK_DIFF_F_BACK + i].request = 1;
+            work[WORK_DIFF_F_BACK + i].action = SS_OFF;
+            work[WORK_DIFF_F_BACK + i].timer = 0;
         }
-        ssWk[PART_DIFF_F_CURSOR].request = 1;
-        ssWk[PART_DIFF_F_CURSOR].action = SS_OFF;
-        ssWk[PART_DIFF_F_CURSOR].timer = 0;
+        work[WORK_DIFF_F_CURSOR].request = 1;
+        work[WORK_DIFF_F_CURSOR].action = SS_OFF;
+        work[WORK_DIFF_F_CURSOR].timer = 0;
         disp_whole = 1;
-        ssWk[PART_STAGE_CURSOR].action = SS_ON;
-        ssWk[PART_STAGE_LIGHT].action = SS_ON;
+        work[WORK_STAGE_CURSOR].action = SS_ON;
+        work[WORK_STAGE_LIGHT].action = SS_ON;
         moveStep = MOVE_FREE_STAGE;
-        ssWk[PART_FREE_HEAD_LAND].request = 1;
-        ssWk[PART_FREE_HEAD_LAND].action = SS_ON;
-        ssWk[PART_FREE_HEAD_LAND].timer = 0;
-        ssWk[PART_FREE_ARROW_UP].request = 1;
-        ssWk[PART_FREE_ARROW_UP].action = SS_OFF;
+        work[WORK_FREE_HEAD_LAND].request = 1;
+        work[WORK_FREE_HEAD_LAND].action = SS_ON;
+        work[WORK_FREE_HEAD_LAND].timer = 0;
+        work[WORK_FREE_ARROW_UP].request = 1;
+        work[WORK_FREE_ARROW_UP].action = SS_OFF;
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
     }
 }
@@ -942,8 +946,8 @@ void cPlayerSelect::select_DIFFICULTY_F()
 /* The cursor goes on until it finds a character that can be chosen. */
 #define CURSOR_NEXT(button, partNo) \
     cursorPad = button; \
-    ssWk[partNo].action = SS_ON; \
-    ssWk[partNo].timer = 8; \
+    work[partNo].action = SS_ON; \
+    work[partNo].timer = 8; \
     cursor++; \
     if (cursor >= CURSOR_MAX) \
         cursor = 0; \
@@ -962,8 +966,8 @@ void cPlayerSelect::select_DIFFICULTY_F()
     }
 #define CURSOR_BACK(button, partNo) \
     cursorPad = button; \
-    ssWk[partNo].action = SS_ON; \
-    ssWk[partNo].timer = 8; \
+    work[partNo].action = SS_ON; \
+    work[partNo].timer = 8; \
     cursor--; \
     if (cursor < 0) \
         cursor = CURSOR_MAX - 1; \
@@ -988,42 +992,42 @@ void cPlayerSelect::select_PL()
     int bit;
     s16 i;
 
-    if (repeatPad & (SCE_PADLright | SCE_PADLleft)) {
-        if (repeatPad & SCE_PADLright) {
-            CURSOR_NEXT(SCE_PADLright, PART_RIGHT)
-        } else if (repeatPad & SCE_PADLleft) {
-            CURSOR_BACK(SCE_PADLleft, PART_LEFT)
+    if (padRepeat & (SCE_PADLright | SCE_PADLleft)) {
+        if (padRepeat & SCE_PADLright) {
+            CURSOR_NEXT(SCE_PADLright, WORK_RIGHT)
+        } else if (padRepeat & SCE_PADLleft) {
+            CURSOR_BACK(SCE_PADLleft, WORK_LEFT)
         }
-        for (i = PART_ICON; i < PART_ICON + PART_ICON_NUM; i++)
-            ssWk[i].action = SS_CHANGE;
+        for (i = WORK_ICON; i < WORK_ICON + WORK_ICON_NUM; i++)
+            work[i].action = SS_CHANGE;
         for (i = 0; i < PLAYER_MAX; i++)
-            ssWk[PART_PL_NAME + i].action = SS_OFF;
-        ssWk[PART_PL_NAME + plNo].action = SS_ON;
+            work[WORK_PL_NAME + i].action = SS_OFF;
+        work[WORK_PL_NAME + plNo].action = SS_ON;
         GAUGE_SET(gauge);
-        ssWk[PART_PL_NAME + plNo].action = SS_ON;
-        SetupEffect(&ssWk[PART_PICTURE], EFFECT_PL, 11, plNo);
+        work[WORK_PL_NAME + plNo].action = SS_ON;
+        SetupEffect(&work[WORK_PICTURE], EFFECT_PL, 11, plNo);
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
     }
 }
 
-/* The same in the free mode, where the characters stand one below the other. */
+/* Moves the cursor to another character in the free mode, where they stand one below the other. */
 void cPlayerSelect::select_PLF()
 {
     int bit;
     s16 i;
 
-    if (repeatPad & (SCE_PADLdown | SCE_PADLup)) {
-        if (repeatPad & SCE_PADLdown) {
-            CURSOR_NEXT(SCE_PADLdown, PART_FREE_DOWN)
-        } else if (repeatPad & SCE_PADLup) {
-            CURSOR_BACK(SCE_PADLup, PART_FREE_UP)
+    if (padRepeat & (SCE_PADLdown | SCE_PADLup)) {
+        if (padRepeat & SCE_PADLdown) {
+            CURSOR_NEXT(SCE_PADLdown, WORK_FREE_DOWN)
+        } else if (padRepeat & SCE_PADLup) {
+            CURSOR_BACK(SCE_PADLup, WORK_FREE_UP)
         }
-        for (i = PART_FREE_ICON; i < PART_FREE_ICON + PART_FREE_ICON_NUM; i++)
-            ssWk[i].action = SS_CHANGE;
-        for (i = PART_FREE_PL_NAME; i < PART_FREE_PL_NAME + PLAYER_MAX; i++)
-            ssWk[i].action = SS_OFF;
-        ssWk[PART_FREE_PL_NAME + plNo].action = SS_ON;
-        SetupEffect(&ssWk[PART_FREE_PICTURE], EFFECT_PL, 11, plNo);
+        for (i = WORK_FREE_ICON; i < WORK_FREE_ICON + WORK_FREE_ICON_NUM; i++)
+            work[i].action = SS_CHANGE;
+        for (i = WORK_FREE_PL_NAME; i < WORK_FREE_PL_NAME + PLAYER_MAX; i++)
+            work[i].action = SS_OFF;
+        work[WORK_FREE_PL_NAME + plNo].action = SS_ON;
+        SetupEffect(&work[WORK_FREE_PICTURE], EFFECT_PL, 11, plNo);
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
     }
 }
@@ -1099,9 +1103,9 @@ void cPlayerSelect::select_STAGE()
             return;
         }
         stageNo = RealCursorNo[stageCursor];
-        ssWk[PART_STAGE_CURSOR].request = 1;
-        ssWk[PART_STAGE_LIGHT].request = 1;
-        ssWk[PART_STAGE_NAME].action = SS_CHANGE;
+        work[WORK_STAGE_CURSOR].request = 1;
+        work[WORK_STAGE_LIGHT].request = 1;
+        work[WORK_STAGE_NAME].action = SS_CHANGE;
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
     }
 }
@@ -1129,14 +1133,14 @@ void cPlayerSelect::select_DIFFICULTY_sub(u8 kind, u8 num)
         default:
             return;
         }
-        PART_POS(PART_DIFF_CURSOR, PS_YES_NO_CursorData[num - 1][difficulty]);
+        WORK_POS(WORK_DIFF_CURSOR, PS_YES_NO_CursorData[num - 1][difficulty]);
         break;
     case DIFF_PARTS_CONTINUE:
         switch (button) {
         case SCE_PADLup:
         case SCE_PADLdown:
             yesNo ^= 1;
-            PART_POS(PART_DIFF_CURSOR, PS_YES_NO_CursorData[0][yesNo]);
+            WORK_POS(WORK_DIFF_CURSOR, PS_YES_NO_CursorData[0][yesNo]);
             break;
         default:
             return;
@@ -1169,13 +1173,13 @@ void cPlayerSelect::select_DIFFICULTY_F_sub()
 /* The arrow button of this frame; only one counts. */
 int cPlayerSelect::PickupPadData()
 {
-    if (repeatPad & SCE_PADLup)
+    if (padRepeat & SCE_PADLup)
         return SCE_PADLup;
-    if (repeatPad & SCE_PADLdown)
+    if (padRepeat & SCE_PADLdown)
         return SCE_PADLdown;
-    if (repeatPad & SCE_PADLleft)
+    if (padRepeat & SCE_PADLleft)
         return SCE_PADLleft;
-    if (repeatPad & SCE_PADLright)
+    if (padRepeat & SCE_PADLright)
         return SCE_PADLright;
     /* no return for "none" */
 }
@@ -1188,23 +1192,23 @@ void cPlayerSelect::move_ss_work()
     u8 no;
 
     SetupPlusParameter();
-    moveListPtr = moveList;
-    for (no = 0; no < PART_MAX; no++) {
-        moveListOld[no] = moveList[no];
-        moveList[no] = PART_NONE;
+    orderNextPos = orderNext;
+    for (no = 0; no < WORK_MAX; no++) {
+        orderNow[no] = orderNext[no];
+        orderNext[no] = ORDER_NONE;
     }
-    moveListOldPtr = moveListOld;
+    orderNowPos = orderNow;
     for (;;) {
-        no = *moveListOldPtr;
-        if (no == PART_NONE)
+        no = *orderNowPos;
+        if (no == ORDER_NONE)
             return;
-        wk = &ssWk[no];
+        wk = &work[no];
         ss_w_transcation(wk);
         switch (wk->polyKind) {
         default:
             ss_w_get_XYWH(wk, xywh);
-            xywh[0] = wk->pos.x + bgWk[wk->bgNo].x;
-            xywh[1] = wk->pos.y + bgWk[wk->bgNo].y;
+            xywh[0] = wk->pos.x + bg[wk->bgNo].x;
+            xywh[1] = wk->pos.y + bg[wk->bgNo].y;
             xywh[2] = wk->w;
             xywh[3] = wk->h;
             ss_w_set_XYWH(wk, xywh);
@@ -1215,10 +1219,10 @@ void cPlayerSelect::move_ss_work()
             break;
         }
         if (wk->use == 1) {
-            *moveListPtr = no;
-            moveListPtr++;
+            *orderNextPos = no;
+            orderNextPos++;
         }
-        moveListOldPtr++;
+        orderNowPos++;
     }
 }
 
@@ -1230,24 +1234,24 @@ void cPlayerSelect::ss_w_setup_init_data(SS_W_DATA *data)
 
     for (k = 0; k < 100; k++)
         num[k] = 0;
-    for (k = 0; k < PART_MAX; k++)
-        moveList[k] = PART_NONE;
-    moveListPtr = moveList;
+    for (k = 0; k < WORK_MAX; k++)
+        orderNext[k] = ORDER_NONE;
+    orderNextPos = orderNext;
     i = 0;
     while (1) {
         if (data[i].polyKind == SS_POLY_END)
             return;
-        ssWk[i].no = i;
-        ssWk[i].use = 1;
-        ssWk[i].polyKind = data[i].polyKind;
-        ssWk[i].type = data[i].type;
-        ssWk[i].kind = data[i].kind;
-        ssWk[i].timer = data[i].timer;
-        ssWk[i].polyNo = num[data[i].polyKind];
-        ssWk[i].dataNo = data[i].dataNo;
-        *moveListPtr = i;
-        moveListPtr++;
-        partNum++;
+        work[i].no = i;
+        work[i].use = 1;
+        work[i].polyKind = data[i].polyKind;
+        work[i].type = data[i].type;
+        work[i].kind = data[i].kind;
+        work[i].timer = data[i].timer;
+        work[i].polyNo = num[data[i].polyKind];
+        work[i].dataNo = data[i].dataNo;
+        *orderNextPos = i;
+        orderNextPos++;
+        workNum++;
         num[data[i].polyKind]++;
         i++;
     }
@@ -1498,7 +1502,7 @@ int cPlayerSelect::move_XY(SSWk *wk)
     return rest;
 }
 
-/* The same for its size. */
+/* Returns 0 when both sides have their length. */
 int cPlayerSelect::move_widthXY(SSWk *wk)
 {
     u8 rest = 2;
@@ -1666,7 +1670,7 @@ void cPlayerSelect::ss_w_prog_type03(SSWk *wk)
     case SS_LIGHT_APPEAR:
         wk->disp = 1;
         wk->step = SS_LIGHT_GROW;
-        wk->pos = ssWk[PART_STAGE_CURSOR].pos;
+        wk->pos = work[WORK_STAGE_CURSOR].pos;
         ss_w_DrawOn(wk->polyKind, wk->polyNo);
         break;
     case SS_LIGHT_GROW:
@@ -1676,7 +1680,7 @@ void cPlayerSelect::ss_w_prog_type03(SSWk *wk)
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
             return;
         }
-        wk->pos = ssWk[PART_STAGE_CURSOR].pos;
+        wk->pos = work[WORK_STAGE_CURSOR].pos;
         poly4FT[wk->polyNo]->GetRgba(rgba);
         for (i = 0; i < 3; i++)
             rgba[i] += cursor_effect_data2[0];
@@ -1893,7 +1897,7 @@ void cPlayerSelect::ss_w_prog_type07(SSWk *wk)
             else if (!(clearStage & bit))
                 no = STAGE_BOSS_UNKNOWN;
             else if (stageNo == PLACE_DEFENCE)
-                no = PLACE_DEFENCE;
+                no = PLACE_DEFENCE; /* the same as stageNo */
             else
                 no = stageNo;
             STAGE_BOSS_UV(wk, no);
@@ -2058,7 +2062,7 @@ void cPlayerSelect::ss_w_prog_type50(SSWk *wk)
             }
             VEC rgba;
             rgba = ps_letter_color_data[data->color];
-            msgManager.drawMsgID(wk->dataNo, data->x + bgWk[wk->bgNo].oldXY[0][0], data->y + bgWk[wk->bgNo].oldXY[0][1],
+            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1],
                                  data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0, cMsgManager::LINE_ALL);
         }
         break;
@@ -2095,6 +2099,7 @@ void cPlayerSelect::ss_w_prog_type51(SSWk *wk)
             wk->number.init(&texManager, TEX_FREE_NUMBER, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
         else
             wk->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
+            /* fall through */
     case SS_STEP_ON:
         if (wk->action == SS_OFF) {
             wk->step = SS_STEP_OFF;
@@ -2132,7 +2137,7 @@ void cPlayerSelect::ss_w_prog_type51(SSWk *wk)
             }
             VEC rgba;
             rgba = ps_letter_color_data[data->color];
-            wk->number.drawInt(value, data->x + bgWk[wk->bgNo].oldXY[0][0], data->y + bgWk[wk->bgNo].oldXY[0][1], data->scaleX,
+            wk->number.drawInt(value, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX,
                                data->scaleY, rgba, data->pri, data->isRight, data->digits, data->center, NULL, 0);
         }
         break;
@@ -2142,7 +2147,7 @@ void cPlayerSelect::ss_w_prog_type51(SSWk *wk)
 /* Loads a texture in place of another one and builds the part again. */
 int cPlayerSelect::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
 {
-    SSWk *wk = &ssWk[no];
+    SSWk *wk = &work[no];
 
     if (!wk->use)
         return 0;
@@ -2158,49 +2163,46 @@ void cPlayerSelect::ss_auto_repeat()
 {
     enum
     {
-        STICK_MIN = 100,
-        TIME_FIRST = 40,
-        TIME_NEXT = 8,
         ARROWS = SCE_PADLup | SCE_PADLdown | SCE_PADLleft | SCE_PADLright
     };
     u32 on = 0;
     u32 stick = 0;
 
     pad = Sys.pad[PAD_1];
-    if (Sys.pad[PAD_1].leftY > STICK_MIN) {
+    if (Sys.pad[PAD_1].leftY > SS_STICK_MIN) {
         stick = SCE_PADLup;
         on = SCE_PADLup;
-    } else if (Sys.pad[PAD_1].leftY < -STICK_MIN) {
+    } else if (Sys.pad[PAD_1].leftY < -SS_STICK_MIN) {
         stick = SCE_PADLdown;
         on = SCE_PADLdown;
     }
-    if (Sys.pad[PAD_1].leftX > STICK_MIN) {
+    if (Sys.pad[PAD_1].leftX > SS_STICK_MIN) {
         stick = SCE_PADLright;
         on = SCE_PADLright;
-    } else if (Sys.pad[PAD_1].leftX < -STICK_MIN) {
+    } else if (Sys.pad[PAD_1].leftX < -SS_STICK_MIN) {
         stick = SCE_PADLleft;
         on = SCE_PADLleft;
     }
     on |= pad.on & ARROWS;
     if (!(on & ARROWS)) {
-        repeatTimer = 0;
-        repeatPad = pad.trg;
-        repeatStep = SS_REPEAT_START;
+        padRepeatTimer = 0;
+        padRepeat = pad.trg;
+        padRepeatStep = SS_REPEAT_START;
     } else {
-        switch (repeatStep) {
+        switch (padRepeatStep) {
         case SS_REPEAT_START:
-            repeatStep++;
-            repeatTimer = TIME_FIRST;
-            repeatPad = on;
+            padRepeatStep++;
+            padRepeatTimer = SS_REPEAT_FIRST;
+            padRepeat = on;
             break;
         case SS_REPEAT_RUN:
-            repeatTimer--;
-            if (repeatTimer <= 0) {
-                repeatTimer = TIME_NEXT;
-                repeatPad = stick;
-                repeatPad |= pad.on;
+            padRepeatTimer--;
+            if (padRepeatTimer <= 0) {
+                padRepeatTimer = SS_REPEAT_NEXT;
+                padRepeat = stick;
+                padRepeat |= pad.on;
             } else {
-                repeatPad = pad.trg;
+                padRepeat = pad.trg;
             }
             break;
         }
@@ -2232,68 +2234,68 @@ int cPlayerSelect::Setup_BattleCounter(s8 difficulty)
 /* The question for the difficulty appears. kind: how many there are, or DIFF_PARTS_CONTINUE; then a counter for the parts */
 void cPlayerSelect::SetupDiffParts(u8 kind)
 {
-    ssWk[PART_DIFF_CURSOR].action = SS_FADE_IN;
-    ssWk[PART_DIFF_BACK].request = 1;
-    ssWk[PART_DIFF_BACK].action = SS_ON;
-    ssWk[PART_DIFF_BACK].timer = 0;
-    ssWk[PART_DIFF_CURSOR].request = 1;
-    ssWk[PART_DIFF_CURSOR].timer = 0;
+    work[WORK_DIFF_CURSOR].action = SS_FADE_IN;
+    work[WORK_DIFF_BACK].request = 1;
+    work[WORK_DIFF_BACK].action = SS_ON;
+    work[WORK_DIFF_BACK].timer = 0;
+    work[WORK_DIFF_CURSOR].request = 1;
+    work[WORK_DIFF_CURSOR].timer = 0;
     switch (kind) {
     case 2:
-        PART_ON(PART_DIFF_BOARD_2);
+        WORK_ON(WORK_DIFF_BOARD_2);
         for (kind = 0; kind < 3; kind++) {
-            PART_ON(PART_DIFF_2 + kind);
+            WORK_ON(WORK_DIFF_2 + kind);
         }
-        PART_POS(PART_DIFF_CURSOR, PS_YES_NO_CursorData[1][difficulty]);
+        WORK_POS(WORK_DIFF_CURSOR, PS_YES_NO_CursorData[1][difficulty]);
         break;
     case 3:
-        PART_ON(PART_DIFF_BOARD_3);
+        WORK_ON(WORK_DIFF_BOARD_3);
         for (kind = 0; kind < 4; kind++) {
-            PART_ON(PART_DIFF_3 + kind);
-            PART_POS(PART_DIFF_3 + kind, DiffPartsPosData[kind]);
+            WORK_ON(WORK_DIFF_3 + kind);
+            WORK_POS(WORK_DIFF_3 + kind, DiffPartsPosData[kind]);
         }
-        PART_POS(PART_DIFF_CURSOR, PS_YES_NO_CursorData[2][difficulty]);
+        WORK_POS(WORK_DIFF_CURSOR, PS_YES_NO_CursorData[2][difficulty]);
         break;
     case 4:
-        PART_ON(PART_DIFF_BOARD_3);
-        PART_ON(PART_DIFF_BOARD_4);
+        WORK_ON(WORK_DIFF_BOARD_3);
+        WORK_ON(WORK_DIFF_BOARD_4);
         for (kind = 0; kind < 5; kind++) {
-            PART_ON(PART_DIFF_3 + kind);
+            WORK_ON(WORK_DIFF_3 + kind);
         }
-        PART_POS(PART_DIFF_CURSOR, PS_YES_NO_CursorData[3][difficulty]);
+        WORK_POS(WORK_DIFF_CURSOR, PS_YES_NO_CursorData[3][difficulty]);
         break;
     case DIFF_PARTS_CONTINUE:
-        PART_ON(PART_DIFF_BOARD_2);
-        PART_ON(PART_CONTINUE);
-        PART_ON(PART_NEW_GAME);
-        PART_POS(PART_DIFF_CURSOR, PS_YES_NO_CursorData[0][yesNo]);
+        WORK_ON(WORK_DIFF_BOARD_2);
+        WORK_ON(WORK_CONTINUE);
+        WORK_ON(WORK_NEW_GAME);
+        WORK_POS(WORK_DIFF_CURSOR, PS_YES_NO_CursorData[0][yesNo]);
         break;
     }
 }
 
-/* The same in the free mode. */
+/* The question for the difficulty in the free mode. kind: how many there are, then a counter for the parts */
 void cPlayerSelect::SetupDiffParts_F(u8 kind)
 {
-    PART_ON(PART_DIFF_F_BACK);
-    ssWk[PART_DIFF_F_CURSOR].request = 1;
-    ssWk[PART_DIFF_F_CURSOR].action = SS_FADE_IN;
-    ssWk[PART_DIFF_F_CURSOR].timer = 0;
+    WORK_ON(WORK_DIFF_F_BACK);
+    work[WORK_DIFF_F_CURSOR].request = 1;
+    work[WORK_DIFF_F_CURSOR].action = SS_FADE_IN;
+    work[WORK_DIFF_F_CURSOR].timer = 0;
     disp_whole = 0;
     switch (kind) {
     case 2:
         for (kind = 0; kind < 4; kind++) {
-            PART_ON(PART_DIFF_F_2 + kind);
+            WORK_ON(WORK_DIFF_F_2 + kind);
         }
         break;
     case 3:
         for (kind = 0; kind < 5; kind++) {
-            PART_ON(PART_DIFF_F_3 + kind);
-            PART_POS(PART_DIFF_F_3 + kind, DiffPartsFPosData[kind]);
+            WORK_ON(WORK_DIFF_F_3 + kind);
+            WORK_POS(WORK_DIFF_F_3 + kind, DiffPartsFPosData[kind]);
         }
         break;
     case 4:
         for (kind = 0; kind < 6; kind++) {
-            PART_ON(PART_DIFF_F_3 + kind);
+            WORK_ON(WORK_DIFF_F_3 + kind);
         }
         break;
     }
@@ -2308,9 +2310,9 @@ void cPlayerSelect::SetupDiffCursor1stPos(u8 no)
     kind = Game.data.difficultyNum;
     kind -= 2;
     if (Game.gameMode == cGame::GAME_MODE_STORY) {
-        PART_POS(PART_DIFF_CURSOR, PS_Dcursor_PosData[kind][no]);
+        WORK_POS(WORK_DIFF_CURSOR, PS_Dcursor_PosData[kind][no]);
     } else {
-        PART_POS(PART_DIFF_F_CURSOR, PSF_Dcursor_PosData[kind][no]);
+        WORK_POS(WORK_DIFF_F_CURSOR, PSF_Dcursor_PosData[kind][no]);
     }
 }
 
@@ -2332,9 +2334,9 @@ void cPlayerSelect::ControlAsyncLoad()
 
     grIdStrManager->InitFrame();
     load = &loadWk;
-    wk = &ssWk[PART_PICTURE];
+    wk = &work[WORK_PICTURE];
     if (Game.gameMode == cGame::GAME_MODE_FREE)
-        wk = &ssWk[PART_FREE_PICTURE];
+        wk = &work[WORK_FREE_PICTURE];
     dispPlNo = plNo;
     switch (load->step) {
     case STEP_START:
@@ -2352,6 +2354,7 @@ void cPlayerSelect::ControlAsyncLoad()
         for (s16 i = 0; i < 23; i++)
             complete_whole[i] = 0;
         asyncLoad.init();
+        /* fall through */
     case STEP_REQUEST:
         load->step = STEP_LOAD;
         asyncLoad.registTexture(PS_load_tex_data[loadNo].fileNo, PS_load_tex_data[loadNo].texNo, PRIORITY);
@@ -2571,7 +2574,7 @@ void cPlayerSelect::SetupPlusParameter()
             Game.SetupPlusParameterI(Game.data.player[plNo].item[i], Game.data.itemLevel[Game.data.player[plNo].item[i]], i);
         Game.SetupPlusParameter(plNo);
         for (i = 0; i < 3; i++)
-            ssWk[PART_PLUS_GAUGE + i].w = (&Game.gaugeLife)[i];
+            work[WORK_PLUS_GAUGE + i].w = (&Game.gaugeLife)[i];
     }
 }
 

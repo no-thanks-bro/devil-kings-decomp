@@ -313,7 +313,7 @@ public:
     ShakeParam shakeParam;         /* 0xF150 */
     u8 field_0xf190[0x8C];         /* 0xF190: not used */
     u32 score;                     /* 0xF21C: all experience of the battle, "Experience Subtotal" */
-    u32 countExp;                  /* 0xF220: his experience while the bar goes up */
+    u32 countExp;                  /* 0xF220: his experience while the bar goes up; at the end it gets addExp, which nothing reads */
     u32 countSpeed;                /* 0xF224: and how much of it comes in a frame */
     f32 addExp;                    /* 0xF228: what he gets, "Total Experience": score * scoreRate */
     int countRest;                 /* 0xF22C: how much of it is still to come */
@@ -386,7 +386,7 @@ struct FIGURE_DATA
 };
 
 /* The tables of cRoomResult_data */
-extern SSPolyData room_result_poly_data[];
+extern SS_W_DATA room_result_poly_data[];
 extern SSMoveData rr_type03_speed_data[];
 extern SSMoveData rr_BG_speed_data[];
 extern SSLetterData rr_letter_pos_data[];

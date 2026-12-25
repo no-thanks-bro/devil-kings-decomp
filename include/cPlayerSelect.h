@@ -16,20 +16,6 @@ class cIdPoly4FT;
 class cIdPoly4G;
 class cIdPoly4GT;
 
-/* A row of the table with the parts of a screen. */
-struct SS_W_DATA
-{
-    u8 polyKind; /* 0x0: SS_POLY_KIND */
-    u8 type;     /* 0x1: which ss_w_prog_type..() */
-    u8 kind;     /* 0x2: which one of its type */
-    u16 timer;   /* 0x4 */
-    u32 dataNo;  /* 0x8: its PolyData in the file with the pictures */
-    /* As in SSPolyData; 0 in every row, and this screen does not read them. */
-    u8 bgNo;     /* 0xC */
-    u8 flag;     /* 0xD: SS_FLAG */
-    /* size 0x10 */
-};
-
 /* The picture of a character that is loaded while the screen runs. */
 struct PS_LOAD_TEX_DATA
 {
@@ -44,8 +30,8 @@ class cPlayerSelect : public cIdBase
 public:
     enum
     {
-        PART_MAX = 253,
-        PART_NONE = 0xFF, /* ends moveList */
+        WORK_MAX = 253,
+        ORDER_NONE = 0xFF, /* ends orderNow */
         BG_MAX = 12,
         POLY_4FT_MAX = 250,
         CURSOR_MAX = 12, /* characters side by side; it goes round */
@@ -203,21 +189,21 @@ public:
     int step;                         /* 0x530: STEP */
     u8 moveStep;                      /* 0x534 */
     u8 diffStep;                      /* 0x535: DIFF */
-    SSWk ssWk[PART_MAX];              /* 0x540 */
-    BGWk bgWk[BG_MAX];                /* 0xE2A0 */
-    cIdPoly4F *poly4F[1];             /* 0xE6F0 */
+    SSWk work[WORK_MAX];              /* 0x540 */
+    BGWk bg[BG_MAX];                  /* 0xE2A0 */
+    cIdPoly4F *poly4F[1];             /* 0xE6F0: the pictures of work[], for each SS_POLY_KIND */
     cIdPoly4G *poly4G[1];             /* 0xE6F4 */
     cIdPoly4FT *poly4FT[POLY_4FT_MAX]; /* 0xE6F8 */
     cIdPoly4GT *poly4GT[1];           /* 0xEAE0 */
-    u8 partNum;                       /* 0xEAE4 */
-    u8 moveList[PART_MAX];            /* 0xEAE5: the parts that are moved, PART_NONE = the end */
-    u8 moveListOld[PART_MAX];         /* 0xEBE2 */
-    u8 *moveListOldPtr;               /* 0xECE0 */
-    u8 *moveListPtr;                  /* 0xECE4 */
+    u8 workNum;                       /* 0xEAE4 */
+    u8 orderNext[WORK_MAX];           /* 0xEAE5: the parts to move in the next frame */
+    u8 orderNow[WORK_MAX];            /* 0xEBE2: and in this one */
+    u8 *orderNowPos;                  /* 0xECE0 */
+    u8 *orderNextPos;                 /* 0xECE4 */
     cLoadID loadId;                   /* 0xECE8 */
-    u16 repeatPad;                    /* 0xEE8C: pressed, and again and again while it is held */
-    s8 repeatStep;                    /* 0xEE8E */
-    s8 repeatTimer;                   /* 0xEE8F */
+    u16 padRepeat;                    /* 0xEE8C: as JOY_WORK::repeat, with the stick */
+    s8 padRepeatStep;                 /* 0xEE8E */
+    s8 padRepeatTimer;                /* 0xEE8F */
     int stageNo;                      /* 0xEE90: the place in the free mode, 0 to STAGE_MAX - 1 */
     int stageCursor;                  /* 0xEE94: the same as a place on the screen, four side by side, see RealCursorNo */
     s8 difficulty;                    /* 0xEE98: under the cursor */
@@ -251,7 +237,7 @@ public:
 };
 
 /* The tables of the screen */
-extern SS_W_DATA player_select_poly_data[];
+extern SS_W_DATA player_select_poly_data[]; /* bgNo and flag are 0 in every row: this screen does not read them */
 extern SS_W_DATA free_mode_select_poly_data[];
 extern SSMoveData ps_type03_speed_data[]; /* named after ss_w_prog_type03(), but nothing uses it */
 extern SSLetterData ps_letter_pos_data[];

@@ -10,10 +10,9 @@ DIR holds sources; each names its functions in comment lines `//@ FUNC [FUNC...]
 tools/try.py -f; in a .s file the line may also start with `/*@`).
 --profile  ids of config/compiler.json, or all (those that can run here)
 
-How the game's compiler was found: samples in tools/compiler_samples/, every candidate in config/compiler_candidates.json:
-    tools/get_compilers.sh --candidates
-    tools/dk.sh env CC_CONFIG=/work/config/compiler_candidates.json python3 tools/bakeoff.py tools/compiler_samples \\
-        --profile all --flags "-O2 -G0"
+How the game's compiler was found: with the samples in tools/compiler_samples/ (docs/compiler.md has the result). To compare
+another build: tools/get_compilers.sh --candidates fetches those that were tried, and each needs a profile in
+config/compiler.json, or in a copy of it that CC_CONFIG names (tools/dk.sh env CC_CONFIG=/work/... python3 tools/bakeoff.py ...).
 
 --flags    one flag set in place of the profile's cflags (repeatable; none = the profile's own)
 --grid     alternatives separated by | ; every combination of the --grid options is one flag set

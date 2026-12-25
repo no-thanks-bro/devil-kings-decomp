@@ -4,7 +4,19 @@
 #include "types.h"
 
 /* The screens of the menus are made of parts: pictures, numbers and texts that one table describes.
-   Each part has a type, the function ss_w_prog_type..() of its screen that moves it. */
+   Each part has a type, the function ss_w_prog_type..() of its screen that moves it.
+
+   Each screen is a class of its own with a copy of the same functions:
+     move_ss_work()          moves the parts of orderNow[] and writes into orderNext[] those that go on
+     ss_w_setup_init_data()  makes the parts from the table of the screen
+     ss_w_transcation()      calls the function for the type of a part
+     ss_w_...(polyKind, polyNo), ss_w_get_..., ss_w_set_...   do one thing with the picture of a part, whatever its SS_POLY_KIND
+     FadeOut_Alpha(), SetupDark()    set the alpha or the brightness of a picture
+     move_XY(), move_widthXY(), BGmove_XY()   a step of a part to its place or its size, of a sheet to its place
+     BG_Control()            the pause (SS_PAUSE_ACTION), then the sheets (BGWk)
+     ss_auto_repeat()        reads the controller; the arrow buttons count again and again while they are held
+     PickupPadData()         the arrow button of this frame
+     BlackOut()              see SSBlackOut */
 
 /* The screens have the same tables and sheets; what they keep of a part, SSWk, is not the same in all of them:
    SSWk.h, and SSWkMemoryCard.h for cMemoryCard. */
@@ -44,7 +56,7 @@ enum SS_STEP
     SS_STEP_END = 99      /* nothing more happens */
 };
 
-/* The same of a light round a cursor, a copy of it that grows again and again */
+/* SSWk::step of a light round a cursor, a copy of it that grows again and again */
 enum SS_LIGHT_STEP
 {
     SS_LIGHT_OFF = 0,
@@ -59,7 +71,15 @@ enum SS_REPEAT_STEP
     SS_REPEAT_RUN = 1
 };
 
-/* The same of a picture of an item or a weapon */
+/* ss_auto_repeat() */
+enum
+{
+    SS_STICK_MIN = 100,     /* beyond it the left stick counts as an arrow button */
+    SS_REPEAT_FIRST = 40,   /* frames until a held button counts again, */
+    SS_REPEAT_NEXT = 8      /* and from then on */
+};
+
+/* SSWk::action of a picture of an item or a weapon, besides SS_ACTION */
 enum SS_ITEM_ACTION
 {
     SS_ITEM_SET = 2,  /* show the item SSWk::arg */
@@ -80,17 +100,18 @@ enum SS_KIND
 };
 
 /* A row of the table with the parts of a screen. */
-struct SSPolyData
+struct SS_W_DATA
 {
     u8 polyKind;  /* 0x0: SS_POLY_KIND */
-    u8 type;      /* 0x1 */
-    u8 kind;      /* 0x2 */
-    u16 timer;    /* 0x4 */
+    u8 type;      /* 0x1: which ss_w_prog_type..() */
+    u8 kind;      /* 0x2: which one of its type */
+    u16 timer;    /* 0x4: frames until its action begins */
     u32 dataNo;   /* 0x8: its PolyData in the file with the pictures */
     u8 bgNo;      /* 0xC */
     u8 flag;      /* 0xD: SS_FLAG */
     /* size 0x10 */
 };
+typedef SS_W_DATA SSPolyData;
 
 /* A place or a speed, copied as one. */
 struct SS_XY
@@ -102,6 +123,7 @@ struct SS_XY
 /* BGWk::step */
 enum BG_STEP
 {
+    BG_STEP_NONE = 0, /* it has not moved yet */
     BG_STEP_STOP = 1,
     BG_STEP_MOVE = 2,
     BG_STEP_PAD = 99 /* moved with the arrow buttons; nothing asks for it */

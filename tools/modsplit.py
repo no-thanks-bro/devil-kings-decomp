@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Take a loadable module (disc/modules/<module>.rel) apart into assembly.
 
-  modsplit.py r001 [...]     write asm/modules/em10/ (the build does it when something changed)
+  modsplit.py r001 [...]     write asm/modules/r001/ (the build does it when something changed)
   modsplit.py --all          all of them, in parallel
 
     asm/modules/<module>/<unit>.s             the code of a unit

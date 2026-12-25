@@ -3,7 +3,7 @@
 
   inventory.py            write config/functions.csv and config/module_funcs.csv, print the summary
   inventory.py --summary  only the summary
-  inventory.py r001       what cPl00 consists of: its functions with the first copy of each
+  inventory.py r001       what r001 consists of: its functions with the first copy of each
 
 config/functions.csv     image,addr,size,name,unit,kind,dup_of
   Every function of main, and of the modules only the DISTINCT ones: those whose masked code (the words
@@ -19,7 +19,7 @@ config/functions.csv     image,addr,size,name,unit,kind,dup_of
 config/module_funcs.csv  image,functions,runs
   One row for each module, its functions in address order as runs: '=5' = the next 5 functions are first
   copies (they are in functions.csv), 'r001:0x100+57' = the same code as the 57 consecutive functions of
-  cPl00 that start at 0x100. This is about 20 times smaller than one row for each function. Library:
+  r001 that start at 0x100. This is about 20 times smaller than one row for each function. Library:
   module_functions(name) -> [(addr, 'image:addr' of the first copy)].
 """
 import csv

@@ -40,6 +40,7 @@ Some words are cut short or have two spellings.
 | `nukarumi` | mud |
 | `oba` | the cylinders by which bodies push each other |
 | `oki` | getting up |
+| `omikuji` | a lot that is drawn: it decides the real difficulty when the extra one is chosen |
 | `oti` | falling down |
 | `oya` | parent |
 | `piyo` | dizzy |
@@ -57,6 +58,8 @@ Some words are cut short or have two spellings.
 | `tobi` | what is shot or thrown |
 | `ukagai` | walking around somebody and waiting for a chance |
 | `uma` | horse |
+| `waku` | frame |
+| `ya` | here the arrows of a list |
 | `yarare` | being hit; the places of a body where it can be hit |
 | `zako` | common soldier |
 | `zanzou` | afterimage |

@@ -35,14 +35,14 @@ void MovePolygon::move_Poly()
         copyVec(nowXywh, xywh);
     }
     poly->SetRgba(nowRgba);
-    poly->set_XYWH(nowXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    poly->set_XYWH(nowXywh, NULL, NULL, -1, -1, -1);
 }
 
 /* Gives the picture back as it was, switched off. */
 void MovePolygon::end_Poly()
 {
     if (poly) {
-        poly->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
         poly->SetRgba(rgba);
         wait = 0;
         if (poly->IsDraw() == 1)

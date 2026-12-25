@@ -9,7 +9,7 @@
 
 Library: demangle(name) -> str or None; parse(name) -> Name or None with
   .kind   func | ctor | dtor | oper | vtable | static | init | fini | filekey | typeinfo | typeinfo_func | thunk
-  .cls    the qualified class or ''      .base  the bare name (`move`, `cEm`, `operator+`)
+  .cls    the qualified class or ''      .base  the bare name (`move`, `cRoot`, `operator+`)
   .args   list of argument types or None .const / .static  member function qualifiers
 Type index 0 of a member function is its class (so T1 is its first argument), of a plain
 function its first argument, as in GCC 2.x.

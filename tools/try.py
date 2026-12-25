@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compile a source file and compare its functions with the original's.
 
-    tools/dk.sh python3 tools/try.py src/modules/cPl00.cpp -f isExistPoint__5cRootUc     # one line + the first misses
+    tools/dk.sh python3 tools/try.py src/cRoot.cpp -f isExistPoint__5cRootUc             # one line + the first misses
     tools/dk.sh python3 tools/try.py src/modules/cPl00.cpp --all --data             # every function, and the data
     tools/dk.sh python3 tools/try.py src/modules/cPl00.cpp -f X --variants scratch/v.cpp
 

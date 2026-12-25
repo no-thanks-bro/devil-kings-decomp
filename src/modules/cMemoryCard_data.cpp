@@ -5,7 +5,7 @@
 #include "AtariCtrl.h"
 
 /* The parts of the screen that saves and loads: cursor, cursor of "Next", frame, message, "Yes No", "Next" */
-SSPolyData memory_card_poly_data[] = {
+SS_W_DATA memory_card_poly_data[] = {
     { SS_POLY_4FT, 3, 0, 0, 9, 0, 0x0B },
     { SS_POLY_4FT, 3, 1, 0, 9, 0, 0x0B },
     { SS_POLY_4FT, 1, 0, 0, 11, 0, 0x0B },

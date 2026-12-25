@@ -7,8 +7,8 @@
   refs.py --ctors [--image cPl00|all]      static constructors and destructors in the order of the lists
 
 Users in modules are given for the first copy of a function only; '(+N copies)' counts the modules that
-hold the same code. Users of main addresses inside a named object are found by address: 0x3ca1e8 is
-shown as CamCtrl+0x8, and `refs.py CamCtrl` lists the users of every address up to the next symbol
+hold the same code. Users of main addresses inside a named object are found by address: 0x601c88 is
+shown as PlCtrl+0x8, and `refs.py PlCtrl` lists the users of every address up to the next symbol
 (sizes are not known). main is linked, so its references are recovered (see image.py).
 """
 import bisect

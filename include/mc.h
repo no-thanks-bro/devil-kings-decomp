@@ -49,7 +49,11 @@ enum
     MC_LOAD_END = 0x1F | MC_WAIT_CHECK,
     MC_LOAD = 0x20,
     MC_LOAD_ERROR = 0x21 | MC_WAIT_CHECK | MC_ACCESS_ERROR,
-    MC_BROKEN_SYSTEM_ASK = 0x22 | MC_WAIT_YES_NO
+    MC_BROKEN_SYSTEM_ASK = 0x22 | MC_WAIT_YES_NO,
+    /* The library never gets here, only the menu asks for them. GUESS: the names, by the texts of the menu */
+    MC_SELECT_PORT = 0x09 | MC_WAIT_PORT,
+    MC_SAVE_ASK = 0x15 | MC_WAIT_YES_NO,
+    MC_LOAD_ASK = 0x1E | MC_WAIT_YES_NO
 };
 
 /* What the functions return */

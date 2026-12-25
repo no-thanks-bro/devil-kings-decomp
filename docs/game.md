@@ -39,7 +39,7 @@ What the model of each weapon shows is noted at the tables `PlNN_wep_data_tbl` i
 
 ## The menus
 
-A screen is a class of the module `ID` with a list of parts. A table (`SSPolyData`, `SS_W_DATA`) says for each part its picture, its type and its data, and
+A screen is a class of the module `ID` with a list of parts. A table (`SS_W_DATA`) says for each part its picture, its type and its data, and
 `ss_w_prog_typeNN()` moves the parts of that type. The numbers of the types are not the same in all screens. `cGallery` and `cOption` are built like the parts of the display instead.
 
 | file | screen |

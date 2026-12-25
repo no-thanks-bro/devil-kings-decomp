@@ -9,7 +9,7 @@
   classes.py --write         config/classes.csv: class, base, size, how sure (rows with `hand` stay as they are)
   classes.py --build         read everything again (done by itself, once for all working copies, when its inputs changed)
 
-NAME: cEm, cManager<cEm>, or cManager<T> for what all its instances have in common.
+NAME: cEnemy, cListCtrl<cEFF_EFM>, or cListCtrl<T> for what all its instances have in common.
 
 Where it comes from:
   bases      the type_info functions; without one the constructor (guess)

@@ -90,16 +90,16 @@ enum TEXT
     TEXT_UNLOCK_KENSHIN = 0x3E
 };
 
-/* The rows of memory_card_poly_data */
-enum PART
+/* The places in ss_w[], the rows of memory_card_poly_data */
+enum WORK_NO
 {
-    PART_CURSOR = 0,
-    PART_NEXT_CURSOR = 1,
-    PART_FRAME = 2, /* round the message; nothing shows it */
-    PART_MESSAGE = 3,
-    PART_YES_NO = 4,
-    PART_NEXT = 5,
-    PART_MAX = 10
+    WORK_CURSOR = 0,
+    WORK_NEXT_CURSOR = 1,
+    WORK_FRAME = 2, /* round the message; nothing shows it */
+    WORK_MESSAGE = 3,
+    WORK_YES_NO = 4,
+    WORK_NEXT = 5,
+    WORK_NUM = 10
 };
 
 /* A question is answered with the cursor on one of them, menu_cursor[] and APP_WORK::cursor */
@@ -229,6 +229,13 @@ enum
     CARD_FILE_ICON_SYS = 4
 };
 
+/* APP_WORK::step of the functions that run as APP_WORK::exec; behind them the end */
+enum
+{
+    EXEC_START = 0,
+    EXEC_RUN = 1
+};
+
 /* Frames */
 enum
 {
@@ -261,7 +268,7 @@ int HistoryMaskData[PLAYER_MAX] = {
 /* The country in which each character begins */
 u8 FirstCountryNum[PLAYER_MAX] = { 3, 1, 2, 3, 3, 2, 1, 3, 1, 2, 3, 1, 1, 1, 3, 1 };
 
-SSWk ss_w[PART_MAX];
+SSWk ss_w[WORK_NUM];
 JOY_WORK my_joy;
 static u8 iconSys[ICON_SYS_SIZE] __attribute__((aligned(64)));
 u8 exit_status;
@@ -348,7 +355,7 @@ void cMemoryCard::init()
 {
     VEC xywh;
     s16 i;
-    SSWk *work;
+    SSWk *wk;
     cMsgManager *msg;
 
     blackOut.step = SSBlackOut::STEP_INIT;
@@ -373,7 +380,7 @@ void cMemoryCard::init()
     step = STEP_MAIN;
     cVram_work.initIDMap();
     texManager.clear();
-    for (i = 0; i < PART_MAX; i++) {
+    for (i = 0; i < WORK_NUM; i++) {
         if (ss_w[i].use == 1) {
             switch (ss_w[i].polyKind) {
             case SS_POLY_4F:
@@ -396,30 +403,30 @@ void cMemoryCard::init()
     loadId.load(FILE_MEMORY_CARD_ID);
     texManager.init(loadId.getTexHeader()->num);
     loadId.settingTexManager(&texManager, true);
-    work = ss_w;
-    for (i = 0; i < PART_MAX; i++) {
-        if (work->use == 1) {
-            switch (work->polyKind) {
+    wk = ss_w;
+    for (i = 0; i < WORK_NUM; i++) {
+        if (wk->use == 1) {
+            switch (wk->polyKind) {
             case SS_POLY_MSG:
             case SS_POLY_MSG_2:
             case SS_POLY_MSG_3:
                 break;
             default:
-                ss_w_SetTex(work);
-                ss_w_Poly(loadId, work);
-                ss_w_update(work->polyKind, work->polyNo);
-                ss_w_DrawOff(work->polyKind, work->polyNo);
-                ss_w_get_XYWH(work, xywh);
-                work->pos.x = xywh[0];
-                work->pos.y = xywh[1];
-                work->pictureW = xywh[2];
-                work->pictureH = xywh[3];
+                ss_w_SetTex(wk);
+                ss_w_Poly(loadId, wk);
+                ss_w_update(wk->polyKind, wk->polyNo);
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
+                ss_w_get_XYWH(wk, xywh);
+                wk->pos.x = xywh[0];
+                wk->pos.y = xywh[1];
+                wk->pictureW = xywh[2];
+                wk->pictureH = xywh[3];
                 break;
             }
         } else {
             break;
         }
-        work++;
+        wk++;
     }
     msg = &msgManager;
     msg->init(0);
@@ -624,8 +631,8 @@ int cMemoryCard::UnlockPlayer()
             return 1;
         unlockTimer = UNLOCK_TIME;
         modeStep++;
-        ss_w[PART_MESSAGE].action = SS_ON;
-        ss_w[PART_MESSAGE].dataNo = unlockMsg[0];
+        ss_w[WORK_MESSAGE].action = SS_ON;
+        ss_w[WORK_MESSAGE].dataNo = unlockMsg[0];
         SetupMCMessage(MESSAGE_NEXT_ON);
         break;
     case UNLOCK_WAIT_1:
@@ -637,8 +644,8 @@ int cMemoryCard::UnlockPlayer()
                     return 1;
                 unlockTimer = UNLOCK_TIME;
                 modeStep++;
-                ss_w[PART_MESSAGE].action = SS_ON;
-                ss_w[PART_MESSAGE].dataNo = unlockMsg[1];
+                ss_w[WORK_MESSAGE].action = SS_ON;
+                ss_w[WORK_MESSAGE].dataNo = unlockMsg[1];
             }
         }
         break;
@@ -651,8 +658,8 @@ int cMemoryCard::UnlockPlayer()
                     return 1;
                 unlockTimer = UNLOCK_TIME;
                 modeStep++;
-                ss_w[PART_MESSAGE].action = SS_ON;
-                ss_w[PART_MESSAGE].dataNo = unlockMsg[2];
+                ss_w[WORK_MESSAGE].action = SS_ON;
+                ss_w[WORK_MESSAGE].dataNo = unlockMsg[2];
             }
         }
         break;
@@ -728,6 +735,7 @@ int cMemoryCard::WaitSlotCard()
     return 0;
 }
 
+/* MODE_RESULT and MODE_OPTION_SAVE: asks, saves, and says which part of the game follows. */
 void cMemoryCard::AfterResult()
 {
     Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
@@ -784,6 +792,7 @@ void cMemoryCard::AfterResult()
         switch (subStep) {
         case SAVE_RUN_START:
             subStep++;
+            /* fall through */
         case SAVE_RUN_WAIT_IDLE:
             if (mcwk.status == MC_IDLE) {
                 subStep++;
@@ -884,6 +893,7 @@ void cMemoryCard::AfterResult()
     }
 }
 
+/* MODE_ENDING: the same behind a story that was won; the war of the character begins anew. */
 void cMemoryCard::AfterEnding()
 {
     Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
@@ -942,6 +952,7 @@ void cMemoryCard::AfterEnding()
         switch (subStep) {
         case SAVE_RUN_START:
             subStep++;
+            /* fall through */
         case SAVE_RUN_WAIT_IDLE:
             if (mcwk.status == MC_IDLE) {
                 subStep++;
@@ -1016,6 +1027,7 @@ void cMemoryCard::AfterEnding()
     }
 }
 
+/* MODE_AUTO_LOAD: loads without asking. */
 void cMemoryCard::AutoLoad()
 {
     s16 i;
@@ -1024,6 +1036,7 @@ void cMemoryCard::AutoLoad()
     case AUTO_LOAD_INIT:
         modeStep++;
         SetupDefaultData();
+        /* fall through */
     case AUTO_LOAD_START:
         modeStep++;
         subStep = 0;
@@ -1108,6 +1121,7 @@ void cMemoryCard::AutoLoad()
     }
 }
 
+/* MODE_OPTION_LOAD: asks, then loads. */
 void cMemoryCard::OptionLoad()
 {
     s16 i;
@@ -1243,82 +1257,84 @@ void cMemoryCard::OptionLoad()
 
 void cMemoryCard::SetupMCMessage(u8 message)
 {
-    ss_w[PART_MESSAGE].action = SS_ON;
-    ss_w[PART_MESSAGE].timer = 0;
+    ss_w[WORK_MESSAGE].action = SS_ON;
+    ss_w[WORK_MESSAGE].timer = 0;
     switch (message) {
     case MESSAGE_AUTO_LOAD_FAILED:
-        ss_w[PART_MESSAGE].dataNo = TEXT_AUTO_LOAD_FAILED;
+        ss_w[WORK_MESSAGE].dataNo = TEXT_AUTO_LOAD_FAILED;
         break;
     case MESSAGE_LOAD_FAILED:
-        ss_w[PART_MESSAGE].dataNo = TEXT_LOAD_FAILED_START;
+        ss_w[WORK_MESSAGE].dataNo = TEXT_LOAD_FAILED_START;
         break;
     case MESSAGE_SAVE:
-        ss_w[PART_MESSAGE].dataNo = TEXT_SAVE;
+        ss_w[WORK_MESSAGE].dataNo = TEXT_SAVE;
         break;
     case MESSAGE_SAVE_GAME:
-        ss_w[PART_MESSAGE].dataNo = TEXT_SAVE_GAME;
+        ss_w[WORK_MESSAGE].dataNo = TEXT_SAVE_GAME;
         break;
     case MESSAGE_NOT_SAVED:
-        ss_w[PART_MESSAGE].dataNo = TEXT_NOT_SAVED;
+        ss_w[WORK_MESSAGE].dataNo = TEXT_NOT_SAVED;
         break;
     case MESSAGE_CLEAR_NOT_SAVED:
     case MESSAGE_CLEAR_NOT_SAVED_2:
-        ss_w[PART_MESSAGE].dataNo = TEXT_CLEAR_NOT_SAVED;
+        ss_w[WORK_MESSAGE].dataNo = TEXT_CLEAR_NOT_SAVED;
         break;
     case MESSAGE_NO_CARD_START:
-        ss_w[PART_MESSAGE].dataNo = TEXT_NO_CARD_START;
+        ss_w[WORK_MESSAGE].dataNo = TEXT_NO_CARD_START;
         break;
     case MESSAGE_NO_CARD:
     case MESSAGE_NO_CARD_2:
-        ss_w[PART_MESSAGE].dataNo = TEXT_NO_CARD;
+        ss_w[WORK_MESSAGE].dataNo = TEXT_NO_CARD;
         break;
     case MESSAGE_NO_DATA:
-        ss_w[PART_MESSAGE].dataNo = TEXT_NO_DATA;
+        ss_w[WORK_MESSAGE].dataNo = TEXT_NO_DATA;
         break;
     case MESSAGE_NO_DATA_START:
-        ss_w[PART_MESSAGE].dataNo = TEXT_NO_DATA_START;
+        ss_w[WORK_MESSAGE].dataNo = TEXT_NO_DATA_START;
         break;
     case MESSAGE_LOAD:
-        ss_w[PART_MESSAGE].dataNo = TEXT_LOAD;
+        ss_w[WORK_MESSAGE].dataNo = TEXT_LOAD;
         break;
     case MESSAGE_SAVE_CLEAR:
-        ss_w[PART_MESSAGE].dataNo = TEXT_SAVE_CLEAR;
+        ss_w[WORK_MESSAGE].dataNo = TEXT_SAVE_CLEAR;
         break;
     case MESSAGE_QUIT_SAVE:
-        ss_w[PART_MESSAGE].dataNo = TEXT_QUIT_SAVE;
+        ss_w[WORK_MESSAGE].dataNo = TEXT_QUIT_SAVE;
+        /* fall through */
     case MESSAGE_CURSOR_ON:
-        ss_w[PART_YES_NO].action = SS_ON;
-        ss_w[PART_YES_NO].dataNo = TEXT_YES_NO;
-        ss_w[PART_CURSOR].request = 1;
-        ss_w[PART_CURSOR].action = SS_FADE_IN;
-        ss_w[PART_CURSOR].timer = 0;
-        ss_w[PART_CURSOR].pos.x = MC_Menu1CursorData[menu_cursor[1]][0];
-        ss_w[PART_CURSOR].pos.y = MC_Menu1CursorData[menu_cursor[1]][1];
+        ss_w[WORK_YES_NO].action = SS_ON;
+        ss_w[WORK_YES_NO].dataNo = TEXT_YES_NO;
+        ss_w[WORK_CURSOR].request = 1;
+        ss_w[WORK_CURSOR].action = SS_FADE_IN;
+        ss_w[WORK_CURSOR].timer = 0;
+        ss_w[WORK_CURSOR].pos.x = MC_Menu1CursorData[menu_cursor[1]][0];
+        ss_w[WORK_CURSOR].pos.y = MC_Menu1CursorData[menu_cursor[1]][1];
         break;
     case MESSAGE_ALL_OFF:
-        ss_w[PART_MESSAGE].action = SS_OFF;
-        ss_w[PART_MESSAGE].timer = 0;
-        ss_w[PART_NEXT].action = SS_OFF;
-        ss_w[PART_NEXT].timer = 0;
+        ss_w[WORK_MESSAGE].action = SS_OFF;
+        ss_w[WORK_MESSAGE].timer = 0;
+        ss_w[WORK_NEXT].action = SS_OFF;
+        ss_w[WORK_NEXT].timer = 0;
+        /* fall through */
     case MESSAGE_CURSOR_OFF:
-        ss_w[PART_CURSOR].action = SS_OFF;
-        ss_w[PART_YES_NO].action = SS_OFF;
+        ss_w[WORK_CURSOR].action = SS_OFF;
+        ss_w[WORK_YES_NO].action = SS_OFF;
         break;
     case MESSAGE_OVERWRITE:
-        ss_w[PART_MESSAGE].dataNo = TEXT_OVERWRITE;
+        ss_w[WORK_MESSAGE].dataNo = TEXT_OVERWRITE;
         break;
     case MESSAGE_NEXT_ON:
-        ss_w[PART_NEXT].action = SS_ON;
-        ss_w[PART_NEXT].dataNo = TEXT_NEXT;
-        ss_w[PART_NEXT_CURSOR].request = 1;
-        ss_w[PART_NEXT_CURSOR].action = SS_FADE_IN;
-        ss_w[PART_NEXT_CURSOR].timer = 0;
-        ss_w[PART_NEXT_CURSOR].pos.x = MC_Menu1CursorData[2][0];
-        ss_w[PART_NEXT_CURSOR].pos.y = MC_Menu1CursorData[2][1];
+        ss_w[WORK_NEXT].action = SS_ON;
+        ss_w[WORK_NEXT].dataNo = TEXT_NEXT;
+        ss_w[WORK_NEXT_CURSOR].request = 1;
+        ss_w[WORK_NEXT_CURSOR].action = SS_FADE_IN;
+        ss_w[WORK_NEXT_CURSOR].timer = 0;
+        ss_w[WORK_NEXT_CURSOR].pos.x = MC_Menu1CursorData[2][0];
+        ss_w[WORK_NEXT_CURSOR].pos.y = MC_Menu1CursorData[2][1];
         break;
     case MESSAGE_NEXT_OFF:
-        ss_w[PART_NEXT_CURSOR].action = SS_OFF;
-        ss_w[PART_NEXT].action = SS_OFF;
+        ss_w[WORK_NEXT_CURSOR].action = SS_OFF;
+        ss_w[WORK_NEXT].action = SS_OFF;
         break;
     }
 }
@@ -1356,11 +1372,13 @@ void cMemoryCard::MCExistCheck()
     case 0:
         mcWork.port = 0;
         existStep++;
+        /* fall through */
     case 1:
         initSubFunction();
         mcWork.status = MC_CHECK_CARD;
         cardState = CARD_CHECKING;
         existStep++;
+        /* fall through */
     case 2:
         if (checkCardStatus(mcWork.port) != -1) {
             mcWork.op_step = 0;
@@ -1392,6 +1410,7 @@ void cMemoryCard::exit()
     move_ss_work();
 }
 
+/* The screen gets dark, then everything is given back. */
 void cMemoryCard::release()
 {
     s16 i;
@@ -1409,21 +1428,21 @@ void cMemoryCard::release()
         releaseStep = RELEASE_END;
         if (isReset != 0)
             Game.ResetIDWork();
-        for (i = 0; i < PART_MAX; i++) {
-            SSWk *work = &ss_w[i];
-            if (work->use == 1) {
-                switch (work->polyKind) {
+        for (i = 0; i < WORK_NUM; i++) {
+            SSWk *wk = &ss_w[i];
+            if (wk->use == 1) {
+                switch (wk->polyKind) {
                 case SS_POLY_4F:
-                    grIdDrawManager->ReturnIdObject(poly4F[work->polyNo]);
+                    grIdDrawManager->ReturnIdObject(poly4F[wk->polyNo]);
                     break;
                 case SS_POLY_4FT:
-                    grIdDrawManager->ReturnIdObject(poly4FT[work->polyNo]);
+                    grIdDrawManager->ReturnIdObject(poly4FT[wk->polyNo]);
                     break;
                 case SS_POLY_4G:
-                    grIdDrawManager->ReturnIdObject(poly4G[work->polyNo]);
+                    grIdDrawManager->ReturnIdObject(poly4G[wk->polyNo]);
                     break;
                 case SS_POLY_4GT:
-                    grIdDrawManager->ReturnIdObject(poly4GT[work->polyNo]);
+                    grIdDrawManager->ReturnIdObject(poly4GT[wk->polyNo]);
                     break;
                 }
             }
@@ -1443,40 +1462,41 @@ void cMemoryCard::release()
         Memory.freeHeap(icon2, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 2454);
 }
 
+/* Moves the parts of the list and makes a new one of those that go on. */
 void cMemoryCard::move_ss_work()
 {
     VEC xywh;
     u8 no;
 
-    activeNow = activeNo;
-    for (no = 0; no < PART_MAX; no++) {
-        activeNoOld[no] = activeNo[no];
-        activeNo[no] = WORK_NONE;
+    orderNextPos = orderNext;
+    for (no = 0; no < WORK_NUM; no++) {
+        orderNow[no] = orderNext[no];
+        orderNext[no] = ORDER_NONE;
     }
-    activeOldNow = activeNoOld;
+    orderNowPos = orderNow;
     while (1) {
-        no = *activeOldNow;
-        if (no == WORK_NONE)
+        no = *orderNowPos;
+        if (no == ORDER_NONE)
             return;
-        SSWk *work = &ss_w[no];
-        ss_w_transcation(work);
-        switch (work->polyKind) {
+        SSWk *wk = &ss_w[no];
+        ss_w_transcation(wk);
+        switch (wk->polyKind) {
         case SS_POLY_MSG:
         case SS_POLY_MSG_2:
         case SS_POLY_MSG_3:
             switch (pauseAction) {
             case SS_PAUSE_DARK:
-                if (work->disp == 1) {
-                    work->action = SS_OFF;
-                    work->arg = 1;
+                if (wk->disp == 1) {
+                    wk->action = SS_OFF;
+                    wk->arg = 1;
                 }
                 break;
             case SS_PAUSE_BRIGHT:
             case SS_PAUSE_BRIGHT_NO_PAD:
-                if (work->arg == 1) {
-                    work->action = SS_ON;
-                    work->timer = 0;
-                    work->arg = 0;
+                if (wk->arg == 1) {
+                    wk->action = SS_ON;
+                    wk->timer = 0;
+                    wk->arg = 0;
                 }
                 break;
             case SS_PAUSE_BRIGHT_PICTURE:
@@ -1484,31 +1504,31 @@ void cMemoryCard::move_ss_work()
             }
             break;
         default:
-            ss_w_get_XYWH(work, xywh);
-            xywh[0] = work->pos.x + bg[work->bgNo].pos[0].x;
-            xywh[1] = work->pos.y + bg[work->bgNo].pos[0].y;
-            xywh[2] = work->pictureW;
-            xywh[3] = work->pictureH;
-            ss_w_set_XYWH(work, xywh);
+            ss_w_get_XYWH(wk, xywh);
+            xywh[0] = wk->pos.x + bg[wk->bgNo].pos[0].x;
+            xywh[1] = wk->pos.y + bg[wk->bgNo].pos[0].y;
+            xywh[2] = wk->pictureW;
+            xywh[3] = wk->pictureH;
+            ss_w_set_XYWH(wk, xywh);
             switch (pauseAction) {
             case SS_PAUSE_DARK:
-                if ((work->flag & SS_FLAG_DARK) && work->disp == 1)
-                    FadeOut_Alpha(work, pauseAlpha);
+                if ((wk->flag & SS_FLAG_DARK) && wk->disp == 1)
+                    FadeOut_Alpha(wk, pauseAlpha);
                 break;
             case SS_PAUSE_BRIGHT:
             case SS_PAUSE_BRIGHT_PICTURE:
             case SS_PAUSE_BRIGHT_NO_PAD:
-                if ((work->flag & SS_FLAG_BRIGHT) && work->disp == 1)
-                    FadeOut_Alpha(work, 128.0f);
+                if ((wk->flag & SS_FLAG_BRIGHT) && wk->disp == 1)
+                    FadeOut_Alpha(wk, 128.0f);
                 break;
             }
             break;
         }
-        if (work->use == 1) {
-            *activeNow = no;
-            activeNow++;
+        if (wk->use == 1) {
+            *orderNextPos = no;
+            orderNextPos++;
         }
-        activeOldNow++;
+        orderNowPos++;
     }
 }
 
@@ -1520,158 +1540,158 @@ void cMemoryCard::ss_w_setup_init_data()
     memset(ss_w, 0, sizeof(ss_w));
     for (int j = 0; j < 100; j++)
         polyNum[j] = 0;
-    for (int j = 0; j < PART_MAX; j++)
-        activeNo[j] = WORK_NONE;
-    activeNow = activeNo;
+    for (int j = 0; j < WORK_NUM; j++)
+        orderNext[j] = ORDER_NONE;
+    orderNextPos = orderNext;
     for (i = 0;; i++) {
-        SSPolyData *data = &memory_card_poly_data[i];
-        SSWk *work = &ss_w[i];
+        SS_W_DATA *data = &memory_card_poly_data[i];
+        SSWk *wk = &ss_w[i];
         if (data->polyKind == SS_POLY_END)
             return;
-        work->use = 1;
-        work->no = i;
-        work->polyKind = data->polyKind;
-        work->type = data->type;
-        work->kind = data->kind;
-        work->timer = data->timer;
-        work->polyNo = polyNum[data->polyKind];
-        work->dataNo = data->dataNo;
-        work->bgNo = data->bgNo;
-        work->flag = data->flag;
-        *activeNow = i;
-        activeNow++;
+        wk->use = 1;
+        wk->no = i;
+        wk->polyKind = data->polyKind;
+        wk->type = data->type;
+        wk->kind = data->kind;
+        wk->timer = data->timer;
+        wk->polyNo = polyNum[data->polyKind];
+        wk->dataNo = data->dataNo;
+        wk->bgNo = data->bgNo;
+        wk->flag = data->flag;
+        *orderNextPos = i;
+        orderNextPos++;
         workNum++;
         polyNum[data->polyKind]++;
     }
 }
 
-void cMemoryCard::ss_w_transcation(SSWk *work)
+void cMemoryCard::ss_w_transcation(SSWk *wk)
 {
-    switch (work->type) {
+    switch (wk->type) {
     case 0:
-        ss_w_prog_type00(work);
+        ss_w_prog_type00(wk);
         break;
     case 1:
-        ss_w_prog_type01(work);
+        ss_w_prog_type01(wk);
         break;
     case 2:
-        ss_w_prog_type02(work);
+        ss_w_prog_type02(wk);
         break;
     case 3:
-        ss_w_prog_type03(work);
+        ss_w_prog_type03(wk);
         break;
     case 4:
-        ss_w_prog_type04(work);
+        ss_w_prog_type04(wk);
         break;
     case 5:
-        ss_w_prog_type05(work);
+        ss_w_prog_type05(wk);
         break;
     case 6:
-        ss_w_prog_type06(work);
+        ss_w_prog_type06(wk);
         break;
     case 7:
-        ss_w_prog_type07(work);
+        ss_w_prog_type07(wk);
         break;
     case 8:
-        ss_w_prog_type08(work);
+        ss_w_prog_type08(wk);
         break;
     case 9:
-        ss_w_prog_type09(work);
+        ss_w_prog_type09(wk);
         break;
     case 10:
-        ss_w_prog_type10(work);
+        ss_w_prog_type10(wk);
         break;
     case 11:
-        ss_w_prog_type11(work);
+        ss_w_prog_type11(wk);
         break;
     case 49:
-        ss_w_prog_type49(work);
+        ss_w_prog_type49(wk);
         break;
     case 50:
-        ss_w_prog_type50(work);
+        ss_w_prog_type50(wk);
         break;
     case 51:
-        ss_w_prog_type51(work);
+        ss_w_prog_type51(wk);
         break;
     case 52:
-        ss_w_prog_type52(work);
+        ss_w_prog_type52(wk);
         break;
     }
 }
 
-void cMemoryCard::ss_w_SetCenter(SSWk *work)
+void cMemoryCard::ss_w_SetCenter(SSWk *wk)
 {
-    switch (work->polyKind) {
+    switch (wk->polyKind) {
     case SS_POLY_4F:
-        poly4F[work->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
+        poly4F[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4FT:
-        poly4FT[work->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
+        poly4FT[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4G:
-        poly4G[work->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
+        poly4G[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4GT:
-        poly4GT[work->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
+        poly4GT[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     }
 }
 
-void cMemoryCard::ss_w_get_UV(SSWk *work, VEC &uv)
+void cMemoryCard::ss_w_get_UV(SSWk *wk, VEC &uv)
 {
-    switch (work->polyKind) {
+    switch (wk->polyKind) {
     case SS_POLY_4FT:
-        poly4FT[work->polyNo]->GetUV(uv);
+        poly4FT[wk->polyNo]->GetUV(uv);
         break;
     }
 }
 
-void cMemoryCard::ss_w_set_UV(SSWk *work, VEC &uv)
+void cMemoryCard::ss_w_set_UV(SSWk *wk, VEC &uv)
 {
-    switch (work->polyKind) {
+    switch (wk->polyKind) {
     case SS_POLY_4F:
         break;
     case SS_POLY_4FT:
-        poly4FT[work->polyNo]->SetUV(uv);
-        break;
-    case SS_POLY_4G:
-        break;
-    case SS_POLY_4GT:
-        poly4GT[work->polyNo]->SetUV(uv);
-        break;
-    }
-}
-
-void cMemoryCard::ss_w_get_XYWH(SSWk *work, VEC &xywh)
-{
-    switch (work->polyKind) {
-    case SS_POLY_4F:
-        poly4F[work->polyNo]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
-        break;
-    case SS_POLY_4FT:
-        poly4FT[work->polyNo]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
-        break;
-    case SS_POLY_4G:
-        poly4G[work->polyNo]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
-        break;
-    case SS_POLY_4GT:
-        poly4GT[work->polyNo]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
-        break;
-    }
-}
-
-void cMemoryCard::ss_w_set_XYWH(SSWk *work, VEC &xywh)
-{
-    switch (work->polyKind) {
-    case SS_POLY_4F:
-        break;
-    case SS_POLY_4FT:
-        poly4FT[work->polyNo]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
+        poly4FT[wk->polyNo]->SetUV(uv);
         break;
     case SS_POLY_4G:
         break;
     case SS_POLY_4GT:
-        poly4GT[work->polyNo]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
+        poly4GT[wk->polyNo]->SetUV(uv);
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_get_XYWH(SSWk *wk, VEC &xywh)
+{
+    switch (wk->polyKind) {
+    case SS_POLY_4F:
+        poly4F[wk->polyNo]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+        break;
+    case SS_POLY_4FT:
+        poly4FT[wk->polyNo]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+        break;
+    case SS_POLY_4G:
+        poly4G[wk->polyNo]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+        break;
+    case SS_POLY_4GT:
+        poly4GT[wk->polyNo]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+        break;
+    }
+}
+
+void cMemoryCard::ss_w_set_XYWH(SSWk *wk, VEC &xywh)
+{
+    switch (wk->polyKind) {
+    case SS_POLY_4F:
+        break;
+    case SS_POLY_4FT:
+        poly4FT[wk->polyNo]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
+        break;
+    case SS_POLY_4G:
+        break;
+    case SS_POLY_4GT:
+        poly4GT[wk->polyNo]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
         break;
     }
 }
@@ -1748,370 +1768,375 @@ void cMemoryCard::ss_w_Release(u8 polyKind, u16 no)
     }
 }
 
-void cMemoryCard::ss_w_Poly(cLoadID &loadId, SSWk *work)
+void cMemoryCard::ss_w_Poly(cLoadID &loadId, SSWk *wk)
 {
-    switch (work->polyKind) {
+    switch (wk->polyKind) {
     case SS_POLY_4F:
-        poly4F[work->polyNo]->setPoly(&loadId.getPolyDataID(work->dataNo)->poly);
+        poly4F[wk->polyNo]->setPoly(&loadId.getPolyDataID(wk->dataNo)->poly);
         break;
     case SS_POLY_4FT:
-        poly4FT[work->polyNo]->setPoly(&loadId.getPolyDataID(work->dataNo)->poly);
+        poly4FT[wk->polyNo]->setPoly(&loadId.getPolyDataID(wk->dataNo)->poly);
         break;
     case SS_POLY_4G:
-        poly4G[work->polyNo]->setPoly(&loadId.getPolyDataID(work->dataNo)->poly);
+        poly4G[wk->polyNo]->setPoly(&loadId.getPolyDataID(wk->dataNo)->poly);
         break;
     case SS_POLY_4GT:
-        poly4GT[work->polyNo]->setPoly(&loadId.getPolyDataID(work->dataNo)->poly);
+        poly4GT[wk->polyNo]->setPoly(&loadId.getPolyDataID(wk->dataNo)->poly);
         break;
     }
 }
 
-void cMemoryCard::ss_w_SetTex(SSWk *work)
+void cMemoryCard::ss_w_SetTex(SSWk *wk)
 {
-    switch (work->polyKind) {
+    switch (wk->polyKind) {
     case SS_POLY_4F:
         break;
     case SS_POLY_4FT:
-        poly4FT[work->polyNo]->SetTexManager(&texManager);
+        poly4FT[wk->polyNo]->SetTexManager(&texManager);
         break;
     case SS_POLY_4G:
         break;
     case SS_POLY_4GT:
-        poly4GT[work->polyNo]->SetTexManager(&texManager);
+        poly4GT[wk->polyNo]->SetTexManager(&texManager);
         break;
     }
 }
 
-void cMemoryCard::ss_w_prog_type00(SSWk *work)
+/* A picture that is there from the start. */
+void cMemoryCard::ss_w_prog_type00(SSWk *wk)
 {
-    switch (work->step) {
+    switch (wk->step) {
     case SS_STEP_OFF:
-        if (--work->timer < 0) {
-            work->step++;
-            work->disp = 1;
-            work->action = SS_OFF;
-            ss_w_DrawOn(work->polyKind, work->polyNo);
+        if (--wk->timer < 0) {
+            wk->step++;
+            wk->disp = 1;
+            wk->action = SS_OFF;
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
         }
         break;
     case SS_STEP_ON:
-        if (work->request != 0) {
-            work->request = 0;
-            switch (work->action) {
+        if (wk->request != 0) {
+            wk->request = 0;
+            switch (wk->action) {
             case SS_FADE_OUT:
-                work->step = SS_STEP_FADE_OUT;
-                work->action = SS_OFF;
-                work->fadeAlpha = 128.0f;
-                FadeOut_Alpha(work, work->fadeAlpha);
-                ss_w_DrawOn(work->polyKind, work->polyNo);
+                wk->step = SS_STEP_FADE_OUT;
+                wk->action = SS_OFF;
+                wk->fadeAlpha = 128.0f;
+                FadeOut_Alpha(wk, wk->fadeAlpha);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
                 break;
             case SS_FADE_IN:
-                work->step = SS_STEP_FADE_IN;
-                work->action = SS_OFF;
-                work->fadeAlpha = 0.0f;
-                FadeOut_Alpha(work, work->fadeAlpha);
-                ss_w_DrawOn(work->polyKind, work->polyNo);
+                wk->step = SS_STEP_FADE_IN;
+                wk->action = SS_OFF;
+                wk->fadeAlpha = 0.0f;
+                FadeOut_Alpha(wk, wk->fadeAlpha);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
                 break;
             case SS_ON:
-                if (work->disp == 0) {
-                    work->disp = 1;
-                    FadeOut_Alpha(work, 128.0f);
-                    ss_w_DrawOn(work->polyKind, work->polyNo);
+                if (wk->disp == 0) {
+                    wk->disp = 1;
+                    FadeOut_Alpha(wk, 128.0f);
+                    ss_w_DrawOn(wk->polyKind, wk->polyNo);
                 }
                 break;
             case SS_OFF:
-                if (work->disp == 1) {
-                    work->disp = 0;
-                    work->action = SS_OFF;
-                    ss_w_DrawOff(work->polyKind, work->polyNo);
+                if (wk->disp == 1) {
+                    wk->disp = 0;
+                    wk->action = SS_OFF;
+                    ss_w_DrawOff(wk->polyKind, wk->polyNo);
                 }
                 break;
             }
         }
         break;
     case SS_STEP_FADE_OUT:
-        if (--work->timer <= 0) {
-            work->timer = 1;
-            work->fadeAlpha -= work->fadeSpeed;
-            if (work->fadeAlpha <= 0.0f) {
-                work->step = SS_STEP_OFF;
-                work->disp = 0;
-                ss_w_DrawOff(work->polyKind, work->polyNo);
+        if (--wk->timer <= 0) {
+            wk->timer = 1;
+            wk->fadeAlpha -= wk->fadeSpeed;
+            if (wk->fadeAlpha <= 0.0f) {
+                wk->step = SS_STEP_OFF;
+                wk->disp = 0;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
             } else {
-                FadeOut_Alpha(work, work->fadeAlpha);
+                FadeOut_Alpha(wk, wk->fadeAlpha);
             }
         }
         break;
     case SS_STEP_FADE_IN:
-        if (--work->timer <= 0) {
-            work->timer = 1;
-            work->fadeAlpha += work->fadeSpeed;
-            if (work->fadeAlpha >= 128.0f) {
-                work->step = SS_STEP_ON;
-                FadeOut_Alpha(work, 128.0f);
+        if (--wk->timer <= 0) {
+            wk->timer = 1;
+            wk->fadeAlpha += wk->fadeSpeed;
+            if (wk->fadeAlpha >= 128.0f) {
+                wk->step = SS_STEP_ON;
+                FadeOut_Alpha(wk, 128.0f);
             } else {
-                FadeOut_Alpha(work, work->fadeAlpha);
+                FadeOut_Alpha(wk, wk->fadeAlpha);
             }
         }
         break;
     }
 }
 
-void cMemoryCard::ss_w_prog_type01(SSWk *work)
+/* A picture that comes when it is asked for. */
+void cMemoryCard::ss_w_prog_type01(SSWk *wk)
 {
-    switch (work->step) {
+    switch (wk->step) {
     case SS_STEP_OFF:
-        if (work->request != 0 && work->action != SS_OFF && --work->timer <= 0) {
-            work->step++;
-            if (work->action != SS_FADE_IN)
-                FadeOut_Alpha(work, 128.0f);
+        if (wk->request != 0 && wk->action != SS_OFF && --wk->timer <= 0) {
+            wk->step++;
+            if (wk->action != SS_FADE_IN)
+                FadeOut_Alpha(wk, 128.0f);
         }
         break;
     case SS_STEP_ON:
-        switch (work->action) {
+        switch (wk->action) {
         case SS_FADE_OUT:
-            work->step = SS_STEP_FADE_OUT;
-            work->action = SS_OFF;
-            work->timer = 0;
-            work->fadeAlpha = 128.0f;
-            FadeOut_Alpha(work, work->fadeAlpha);
-            ss_w_DrawOn(work->polyKind, work->polyNo);
+            wk->step = SS_STEP_FADE_OUT;
+            wk->action = SS_OFF;
+            wk->timer = 0;
+            wk->fadeAlpha = 128.0f;
+            FadeOut_Alpha(wk, wk->fadeAlpha);
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case SS_FADE_IN:
-            work->step = SS_STEP_FADE_IN;
-            work->disp = 1;
-            work->action = SS_ON;
-            work->timer = 0;
-            work->fadeAlpha = 0.0f;
-            FadeOut_Alpha(work, work->fadeAlpha);
-            ss_w_DrawOn(work->polyKind, work->polyNo);
+            wk->step = SS_STEP_FADE_IN;
+            wk->disp = 1;
+            wk->action = SS_ON;
+            wk->timer = 0;
+            wk->fadeAlpha = 0.0f;
+            FadeOut_Alpha(wk, wk->fadeAlpha);
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case SS_ON:
-            if (work->disp == 0) {
-                work->disp = 1;
-                FadeOut_Alpha(work, 128.0f);
-                ss_w_DrawOn(work->polyKind, work->polyNo);
-                if (work->kind == SS_KIND_SOUND)
+            if (wk->disp == 0) {
+                wk->disp = 1;
+                FadeOut_Alpha(wk, 128.0f);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+                if (wk->kind == SS_KIND_SOUND)
                     SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
             }
             break;
         case SS_OFF:
-            if (work->disp == 1) {
-                work->disp = 0;
-                work->action = SS_OFF;
-                ss_w_DrawOff(work->polyKind, work->polyNo);
+            if (wk->disp == 1) {
+                wk->disp = 0;
+                wk->action = SS_OFF;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
             }
             break;
         }
         break;
     case SS_STEP_FADE_OUT:
-        if (--work->timer <= 0) {
-            work->timer = 1;
-            work->fadeAlpha -= work->fadeSpeed;
-            if (work->fadeAlpha <= 0.0f) {
-                work->step = SS_STEP_OFF;
-                work->disp = 0;
-                ss_w_DrawOff(work->polyKind, work->polyNo);
+        if (--wk->timer <= 0) {
+            wk->timer = 1;
+            wk->fadeAlpha -= wk->fadeSpeed;
+            if (wk->fadeAlpha <= 0.0f) {
+                wk->step = SS_STEP_OFF;
+                wk->disp = 0;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
             } else {
-                FadeOut_Alpha(work, work->fadeAlpha);
+                FadeOut_Alpha(wk, wk->fadeAlpha);
             }
         }
         break;
     case SS_STEP_FADE_IN:
-        if (--work->timer <= 0) {
-            work->timer = 1;
-            work->fadeAlpha += work->fadeSpeed;
-            if (work->fadeAlpha >= work->fadeEnd) {
-                work->step = SS_STEP_ON;
-                FadeOut_Alpha(work, work->fadeEnd);
+        if (--wk->timer <= 0) {
+            wk->timer = 1;
+            wk->fadeAlpha += wk->fadeSpeed;
+            if (wk->fadeAlpha >= wk->fadeEnd) {
+                wk->step = SS_STEP_ON;
+                FadeOut_Alpha(wk, wk->fadeEnd);
             } else {
-                FadeOut_Alpha(work, work->fadeAlpha);
+                FadeOut_Alpha(wk, wk->fadeAlpha);
             }
         }
         break;
     }
 }
 
-void cMemoryCard::FadeOut_Alpha(SSWk *work, f32 alpha)
+/* Sets only the alpha of a picture. */
+void cMemoryCard::FadeOut_Alpha(SSWk *wk, f32 alpha)
 {
     VEC rgba;
 
-    poly4FT[work->polyNo]->GetRgba(rgba);
+    poly4FT[wk->polyNo]->GetRgba(rgba);
     rgba[3] = alpha;
-    poly4FT[work->polyNo]->SetRgba(rgba);
+    poly4FT[wk->polyNo]->SetRgba(rgba);
 }
 
-void cMemoryCard::ss_w_prog_type02(SSWk *work)
+/* The same code as type 01. */
+void cMemoryCard::ss_w_prog_type02(SSWk *wk)
 {
-    switch (work->step) {
+    switch (wk->step) {
     case SS_STEP_OFF:
-        if (work->request != 0 && work->action != SS_OFF && --work->timer <= 0) {
-            work->step++;
-            if (work->action != SS_FADE_IN)
-                FadeOut_Alpha(work, 128.0f);
+        if (wk->request != 0 && wk->action != SS_OFF && --wk->timer <= 0) {
+            wk->step++;
+            if (wk->action != SS_FADE_IN)
+                FadeOut_Alpha(wk, 128.0f);
         }
         break;
     case SS_STEP_ON:
-        switch (work->action) {
+        switch (wk->action) {
         case SS_FADE_OUT:
-            work->step = SS_STEP_FADE_OUT;
-            work->action = SS_OFF;
-            work->timer = 0;
-            work->fadeAlpha = 128.0f;
-            FadeOut_Alpha(work, work->fadeAlpha);
-            ss_w_DrawOn(work->polyKind, work->polyNo);
+            wk->step = SS_STEP_FADE_OUT;
+            wk->action = SS_OFF;
+            wk->timer = 0;
+            wk->fadeAlpha = 128.0f;
+            FadeOut_Alpha(wk, wk->fadeAlpha);
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case SS_FADE_IN:
-            work->step = SS_STEP_FADE_IN;
-            work->disp = 1;
-            work->action = SS_ON;
-            work->timer = 0;
-            work->fadeAlpha = 0.0f;
-            FadeOut_Alpha(work, work->fadeAlpha);
-            ss_w_DrawOn(work->polyKind, work->polyNo);
+            wk->step = SS_STEP_FADE_IN;
+            wk->disp = 1;
+            wk->action = SS_ON;
+            wk->timer = 0;
+            wk->fadeAlpha = 0.0f;
+            FadeOut_Alpha(wk, wk->fadeAlpha);
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case SS_ON:
-            if (work->disp == 0) {
-                work->disp = 1;
-                FadeOut_Alpha(work, 128.0f);
-                ss_w_DrawOn(work->polyKind, work->polyNo);
-                if (work->kind == SS_KIND_SOUND)
+            if (wk->disp == 0) {
+                wk->disp = 1;
+                FadeOut_Alpha(wk, 128.0f);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+                if (wk->kind == SS_KIND_SOUND)
                     SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
             }
             break;
         case SS_OFF:
-            if (work->disp == 1) {
-                work->disp = 0;
-                work->action = SS_OFF;
-                ss_w_DrawOff(work->polyKind, work->polyNo);
+            if (wk->disp == 1) {
+                wk->disp = 0;
+                wk->action = SS_OFF;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
             }
             break;
         }
         break;
     case SS_STEP_FADE_OUT:
-        if (--work->timer <= 0) {
-            work->timer = 1;
-            work->fadeAlpha -= work->fadeSpeed;
-            if (work->fadeAlpha <= 0.0f) {
-                work->step = SS_STEP_OFF;
-                work->disp = 0;
-                ss_w_DrawOff(work->polyKind, work->polyNo);
+        if (--wk->timer <= 0) {
+            wk->timer = 1;
+            wk->fadeAlpha -= wk->fadeSpeed;
+            if (wk->fadeAlpha <= 0.0f) {
+                wk->step = SS_STEP_OFF;
+                wk->disp = 0;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
             } else {
-                FadeOut_Alpha(work, work->fadeAlpha);
+                FadeOut_Alpha(wk, wk->fadeAlpha);
             }
         }
         break;
     case SS_STEP_FADE_IN:
-        if (--work->timer <= 0) {
-            work->timer = 1;
-            work->fadeAlpha += work->fadeSpeed;
-            if (work->fadeAlpha >= work->fadeEnd) {
-                work->step = SS_STEP_ON;
-                FadeOut_Alpha(work, work->fadeEnd);
+        if (--wk->timer <= 0) {
+            wk->timer = 1;
+            wk->fadeAlpha += wk->fadeSpeed;
+            if (wk->fadeAlpha >= wk->fadeEnd) {
+                wk->step = SS_STEP_ON;
+                FadeOut_Alpha(wk, wk->fadeEnd);
             } else {
-                FadeOut_Alpha(work, work->fadeAlpha);
+                FadeOut_Alpha(wk, wk->fadeAlpha);
             }
         }
         break;
     }
 }
 
-void cMemoryCard::ss_w_prog_type03(SSWk *work)
+/* A picture that gets dark and bright by turns once it was asked to fade. */
+void cMemoryCard::ss_w_prog_type03(SSWk *wk)
 {
-    if (work->request == 1) {
-        if (work->action == SS_OFF) {
-            work->step = SS_STEP_ON;
-            work->request = 0;
+    if (wk->request == 1) {
+        if (wk->action == SS_OFF) {
+            wk->step = SS_STEP_ON;
+            wk->request = 0;
         }
     }
-    switch (work->step) {
+    switch (wk->step) {
     case SS_STEP_OFF:
-        if (work->request != 0 && work->action != SS_OFF && --work->timer <= 0) {
-            work->step++;
-            if (work->action != SS_FADE_IN)
-                FadeOut_Alpha(work, 128.0f);
+        if (wk->request != 0 && wk->action != SS_OFF && --wk->timer <= 0) {
+            wk->step++;
+            if (wk->action != SS_FADE_IN)
+                FadeOut_Alpha(wk, 128.0f);
         }
         break;
     case SS_STEP_ON:
-        switch (work->action) {
+        switch (wk->action) {
         case SS_FADE_OUT:
-            work->step = SS_STEP_FADE_OUT;
-            work->action = SS_OFF;
-            work->timer = 0;
-            work->fadeAlpha = 128.0f;
-            work->fadeSpeed = 1.6f;
-            work->fadeEnd = 32.0f;
-            FadeOut_Alpha(work, work->fadeAlpha);
-            ss_w_DrawOn(work->polyKind, work->polyNo);
+            wk->step = SS_STEP_FADE_OUT;
+            wk->action = SS_OFF;
+            wk->timer = 0;
+            wk->fadeAlpha = 128.0f;
+            wk->fadeSpeed = 1.6f;
+            wk->fadeEnd = 32.0f;
+            FadeOut_Alpha(wk, wk->fadeAlpha);
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case SS_FADE_IN:
-            work->step = SS_STEP_FADE_IN;
-            work->disp = 1;
-            work->action = SS_ON;
-            work->timer = 0;
-            work->fadeAlpha = 32.0f;
-            work->fadeSpeed = 1.6f;
-            work->fadeEnd = 128.0f;
-            FadeOut_Alpha(work, work->fadeAlpha);
-            ss_w_DrawOn(work->polyKind, work->polyNo);
+            wk->step = SS_STEP_FADE_IN;
+            wk->disp = 1;
+            wk->action = SS_ON;
+            wk->timer = 0;
+            wk->fadeAlpha = 32.0f;
+            wk->fadeSpeed = 1.6f;
+            wk->fadeEnd = 128.0f;
+            FadeOut_Alpha(wk, wk->fadeAlpha);
+            ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case SS_ON:
-            if (work->disp == 0) {
-                work->disp = 1;
-                FadeOut_Alpha(work, 128.0f);
-                ss_w_DrawOn(work->polyKind, work->polyNo);
-                if (work->kind == SS_KIND_SOUND)
+            if (wk->disp == 0) {
+                wk->disp = 1;
+                FadeOut_Alpha(wk, 128.0f);
+                ss_w_DrawOn(wk->polyKind, wk->polyNo);
+                if (wk->kind == SS_KIND_SOUND)
                     SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
             }
             break;
         case SS_OFF:
-            if (work->disp == 1) {
-                work->disp = 0;
-                work->action = SS_OFF;
-                ss_w_DrawOff(work->polyKind, work->polyNo);
+            if (wk->disp == 1) {
+                wk->disp = 0;
+                wk->action = SS_OFF;
+                ss_w_DrawOff(wk->polyKind, wk->polyNo);
             }
             break;
         }
         break;
     case SS_STEP_FADE_OUT:
-        if (work->action != SS_OFF) {
-            if (--work->timer <= 0) {
-                work->timer = 1;
-                work->fadeAlpha -= work->fadeSpeed;
-                if (work->fadeAlpha <= work->fadeEnd) {
-                    work->step = SS_STEP_FADE_IN;
-                    work->fadeAlpha = work->fadeEnd;
-                    FadeOut_Alpha(work, work->fadeAlpha);
-                    work->fadeEnd = 128.0f;
+        if (wk->action != SS_OFF) {
+            if (--wk->timer <= 0) {
+                wk->timer = 1;
+                wk->fadeAlpha -= wk->fadeSpeed;
+                if (wk->fadeAlpha <= wk->fadeEnd) {
+                    wk->step = SS_STEP_FADE_IN;
+                    wk->fadeAlpha = wk->fadeEnd;
+                    FadeOut_Alpha(wk, wk->fadeAlpha);
+                    wk->fadeEnd = 128.0f;
                 } else {
-                    FadeOut_Alpha(work, work->fadeAlpha);
+                    FadeOut_Alpha(wk, wk->fadeAlpha);
                 }
             }
         } else {
-            work->step = SS_STEP_OFF;
-            work->disp = 0;
-            work->request = 0;
-            work->action = SS_OFF;
-            ss_w_DrawOff(work->polyKind, work->polyNo);
+            wk->step = SS_STEP_OFF;
+            wk->disp = 0;
+            wk->request = 0;
+            wk->action = SS_OFF;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
         }
         break;
     case SS_STEP_FADE_IN:
-        if (work->action == SS_OFF) {
-            work->step = SS_STEP_OFF;
-            work->disp = 0;
-            work->request = 0;
-            work->action = SS_OFF;
-            ss_w_DrawOff(work->polyKind, work->polyNo);
+        if (wk->action == SS_OFF) {
+            wk->step = SS_STEP_OFF;
+            wk->disp = 0;
+            wk->request = 0;
+            wk->action = SS_OFF;
+            ss_w_DrawOff(wk->polyKind, wk->polyNo);
         } else {
-            if (--work->timer <= 0) {
-                work->timer = 1;
-                work->fadeAlpha += work->fadeSpeed;
-                if (work->fadeAlpha >= work->fadeEnd) {
-                    work->step = SS_STEP_FADE_OUT;
-                    work->fadeAlpha = work->fadeEnd;
-                    FadeOut_Alpha(work, work->fadeAlpha);
-                    work->fadeEnd = 32.0f;
+            if (--wk->timer <= 0) {
+                wk->timer = 1;
+                wk->fadeAlpha += wk->fadeSpeed;
+                if (wk->fadeAlpha >= wk->fadeEnd) {
+                    wk->step = SS_STEP_FADE_OUT;
+                    wk->fadeAlpha = wk->fadeEnd;
+                    FadeOut_Alpha(wk, wk->fadeAlpha);
+                    wk->fadeEnd = 32.0f;
                 } else {
-                    FadeOut_Alpha(work, work->fadeAlpha);
+                    FadeOut_Alpha(wk, wk->fadeAlpha);
                 }
             }
         }
@@ -2119,6 +2144,7 @@ void cMemoryCard::ss_w_prog_type03(SSWk *work)
     }
 }
 
+/* The types 04 to 49 do nothing on this screen. */
 void cMemoryCard::ss_w_prog_type04(SSWk *)
 {
 }
@@ -2156,27 +2182,27 @@ void cMemoryCard::ss_w_prog_type49(SSWk *)
 }
 
 /* A text that can take letterAlpha. */
-void cMemoryCard::ss_w_prog_type50(SSWk *work)
+void cMemoryCard::ss_w_prog_type50(SSWk *wk)
 {
-    SSLetterData *data = &mc_letter_pos_data[work->kind];
+    SSLetterData *data = &mc_letter_pos_data[wk->kind];
     VEC rgba;
 
-    switch (work->step) {
+    switch (wk->step) {
     case SS_STEP_OFF:
-        if (work->action != SS_OFF && --work->timer <= 0) {
-            work->step++;
-            work->disp = 1;
+        if (wk->action != SS_OFF && --wk->timer <= 0) {
+            wk->step++;
+            wk->disp = 1;
         }
         break;
     case SS_STEP_ON:
-        if (work->action == SS_OFF) {
-            work->step = SS_STEP_OFF;
-            work->disp = 0;
+        if (wk->action == SS_OFF) {
+            wk->step = SS_STEP_OFF;
+            wk->disp = 0;
         } else {
             rgba = mc_letter_color_data[data->color];
             if (letterFade.isOn != 0)
                 rgba[3] = letterFade.alpha;
-            msgManager.drawMsgID(work->dataNo, data->x + bg[work->bgNo].pos[1].x, data->y + bg[work->bgNo].pos[1].y, data->scaleX, data->scaleY,
+            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].pos[1].x, data->y + bg[wk->bgNo].pos[1].y, data->scaleX, data->scaleY,
                                  rgba, cIdObject::CENTER_BOTTOM, 0, cMsgManager::LINE_ALL);
         }
         break;
@@ -2184,80 +2210,80 @@ void cMemoryCard::ss_w_prog_type50(SSWk *work)
 }
 
 /* A number. */
-void cMemoryCard::ss_w_prog_type51(SSWk *work)
+void cMemoryCard::ss_w_prog_type51(SSWk *wk)
 {
-    SSNumberData *data = &mc_numerical_pos_data[work->kind];
+    SSNumberData *data = &mc_numerical_pos_data[wk->kind];
     VEC rgba;
     int value; /* nothing sets it: this screen has no number */
     f32 addX = 0.0f;
 
-    switch (work->step) {
+    switch (wk->step) {
     case SS_STEP_OFF:
-        if (work->action == SS_OFF || --work->timer > 0)
+        if (wk->action == SS_OFF || --wk->timer > 0)
             break;
-        work->step++;
-        work->disp = 1;
-        switch (work->kind) {
+        wk->step++;
+        wk->disp = 1;
+        switch (wk->kind) {
         case 19:
         case 21:
-            work->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, cDrawNumber::FLAG_FLOAT, NULL, NUM_TEX_10);
+            wk->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, cDrawNumber::FLAG_FLOAT, NULL, NUM_TEX_10);
             break;
         default:
-            work->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
+            wk->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
             break;
         }
     case SS_STEP_ON:
-        if (work->request != 0) {
-            switch (work->action) {
+        if (wk->request != 0) {
+            switch (wk->action) {
             case SS_OFF:
-                work->step = SS_STEP_OFF;
-                work->disp = 0;
-                work->number.drawOff();
+                wk->step = SS_STEP_OFF;
+                wk->disp = 0;
+                wk->number.drawOff();
                 return;
             case SS_RELEASE:
-                work->use = 0;
-                work->disp = 0;
-                work->number.drawOff();
-                work->number.release();
+                wk->use = 0;
+                wk->disp = 0;
+                wk->number.drawOff();
+                wk->number.release();
                 return;
             }
         }
         rgba = mc_letter_color_data[data->color];
         if (letterFade.isOn != 0)
             rgba[3] = letterFade.alpha;
-        work->number.drawInt(value, data->x + addX + bg[work->bgNo].pos[1].x, data->y + bg[work->bgNo].pos[1].y - 8.0f, data->scaleX, data->scaleY,
+        wk->number.drawInt(value, data->x + addX + bg[wk->bgNo].pos[1].x, data->y + bg[wk->bgNo].pos[1].y - 8.0f, data->scaleX, data->scaleY,
                              rgba, 10, data->isRight, data->digits, data->center, NULL, 0);
         break;
     }
 }
 
 /* A text. */
-void cMemoryCard::ss_w_prog_type52(SSWk *work)
+void cMemoryCard::ss_w_prog_type52(SSWk *wk)
 {
-    SSLetterData *data = &mc_letter_pos_data[work->kind];
+    SSLetterData *data = &mc_letter_pos_data[wk->kind];
     VEC rgba;
 
-    switch (work->step) {
+    switch (wk->step) {
     case SS_STEP_OFF:
-        if (work->action != SS_OFF && --work->timer <= 0) {
-            work->step++;
-            work->disp = 1;
+        if (wk->action != SS_OFF && --wk->timer <= 0) {
+            wk->step++;
+            wk->disp = 1;
         }
         break;
     case SS_STEP_ON:
-        if (work->action == SS_OFF) {
-            work->step = SS_STEP_OFF;
-            work->disp = 0;
+        if (wk->action == SS_OFF) {
+            wk->step = SS_STEP_OFF;
+            wk->disp = 0;
         } else {
             rgba = mc_letter_color_data[data->color];
-            msgManager.drawMsgID(work->dataNo, data->x + bg[work->bgNo].pos[1].x, data->y + bg[work->bgNo].pos[1].y, data->scaleX, data->scaleY,
+            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].pos[1].x, data->y + bg[wk->bgNo].pos[1].y, data->scaleX, data->scaleY,
                                  rgba, cIdObject::CENTER_BOTTOM, 0, cMsgManager::LINE_ALL);
         }
         break;
     }
 }
 
-/* Fills in my_joy and m_ss_key_buff. */
+/* The left stick counts as the arrow buttons; a button that is held repeats. Fills in my_joy and m_ss_key_buff. */
 void cMemoryCard::ss_auto_repeat()
 {
     u16 key = 0;
@@ -2276,36 +2302,36 @@ void cMemoryCard::ss_auto_repeat()
         }
         return;
     }
-    if (Sys.pad[PAD_1].leftY > 100) {
+    if (Sys.pad[PAD_1].leftY > SS_STICK_MIN) {
         stick = SCE_PADLup;
         key = SCE_PADLup;
-    } else if (Sys.pad[PAD_1].leftY < -100) {
+    } else if (Sys.pad[PAD_1].leftY < -SS_STICK_MIN) {
         stick = SCE_PADLdown;
         key = SCE_PADLdown;
     }
-    if (Sys.pad[PAD_1].leftX > 100) {
+    if (Sys.pad[PAD_1].leftX > SS_STICK_MIN) {
         stick = SCE_PADLright;
         key = SCE_PADLright;
-    } else if (Sys.pad[PAD_1].leftX < -100) {
+    } else if (Sys.pad[PAD_1].leftX < -SS_STICK_MIN) {
         stick = SCE_PADLleft;
         key = SCE_PADLleft;
     }
     key |= my_joy.on & PAD_ARROW;
     if (!(key & PAD_ARROW)) {
-        repeatStep = SS_REPEAT_START;
-        repeatTimer = 0;
+        padRepeatStep = SS_REPEAT_START;
+        padRepeatTimer = 0;
         m_ss_key_buff = my_joy.trg;
         return;
     }
-    switch (repeatStep) {
+    switch (padRepeatStep) {
     case SS_REPEAT_START:
-        repeatStep++;
-        repeatTimer = 40;
+        padRepeatStep++;
+        padRepeatTimer = SS_REPEAT_FIRST;
         m_ss_key_buff = key;
         break;
     case SS_REPEAT_RUN:
-        if (--repeatTimer <= 0) {
-            repeatTimer = 8;
+        if (--padRepeatTimer <= 0) {
+            padRepeatTimer = SS_REPEAT_NEXT;
             m_ss_key_buff = stick | my_joy.on;
         } else {
             m_ss_key_buff = my_joy.trg;
@@ -2314,16 +2340,18 @@ void cMemoryCard::ss_auto_repeat()
     }
 }
 
-void cMemoryCard::SetupDark(SSWk *work, f32 rate)
+/* Sets the brightness of a picture, 1.0f = full. */
+void cMemoryCard::SetupDark(SSWk *wk, f32 rate)
 {
     VEC rgba;
 
     for (int i = 0; i < 3; i++)
         rgba[i] = rate * 128.0f;
     rgba[3] = 128.0f;
-    poly4FT[work->polyNo]->SetRgba(rgba);
+    poly4FT[wk->polyNo]->SetRgba(rgba);
 }
 
+/* The arrow button of this frame; only one counts. */
 int cMemoryCard::PickupPadData()
 {
     if (m_ss_key_buff & SCE_PADLup)
@@ -2337,6 +2365,7 @@ int cMemoryCard::PickupPadData()
     /* without one of them nothing is returned */
 }
 
+/* The dark of a pause and the moving of the sheets. */
 void cMemoryCard::BG_Control()
 {
     s16 i;
@@ -2348,6 +2377,7 @@ void cMemoryCard::BG_Control()
         case SS_PAUSE_START:
             pauseStep = SS_PAUSE_FADE;
             pauseAlpha = 128.0f;
+            /* fall through */
         case SS_PAUSE_FADE:
             pauseAlpha -= 12.8f;
             if (pauseAlpha <= 0.0f) {
@@ -2376,85 +2406,85 @@ void cMemoryCard::BG_Control()
         break;
     }
     for (i = 0; i < BG_MAX; i++) {
-        BGWk *work = &bg[i];
-        work->isMoving = 0;
+        BGWk *wk = &bg[i];
+        wk->isMoving = 0;
         for (j = 3; j > 0; j--)
-            work->pos[j] = work->pos[j - 1];
-        if (work->request != 0) {
-            if (--work->timer > 0)
-                return;
-            work->request = 0;
-            if (work->action == BG_ACTION_MOVE) {
-                work->step = BG_STEP_MOVE;
-                work->targetX = mc_BG_speed_data[work->kind].targetX;
-                work->targetY = mc_BG_speed_data[work->kind].targetY;
-                work->speedX = mc_BG_speed_data[work->kind].speedX;
-                work->speedY = mc_BG_speed_data[work->kind].speedY;
-                work->addX = mc_BG_speed_data[work->kind].addX;
-                work->addY = mc_BG_speed_data[work->kind].addY;
+            wk->pos[j] = wk->pos[j - 1];
+        if (wk->request != 0) {
+            if (--wk->timer > 0)
+                return; /* the sheets behind this one wait too */
+            wk->request = 0;
+            if (wk->action == BG_ACTION_MOVE) {
+                wk->step = BG_STEP_MOVE;
+                wk->targetX = mc_BG_speed_data[wk->kind].targetX;
+                wk->targetY = mc_BG_speed_data[wk->kind].targetY;
+                wk->speedX = mc_BG_speed_data[wk->kind].speedX;
+                wk->speedY = mc_BG_speed_data[wk->kind].speedY;
+                wk->addX = mc_BG_speed_data[wk->kind].addX;
+                wk->addY = mc_BG_speed_data[wk->kind].addY;
             }
         }
-        switch (work->step) {
+        switch (wk->step) {
         case BG_STEP_MOVE:
-            if (!BGmove_XY(work))
-                work->step = BG_STEP_STOP;
+            if (!BGmove_XY(wk))
+                wk->step = BG_STEP_STOP;
             else
-                work->isMoving = 1;
+                wk->isMoving = 1;
             break;
-        case 0:
+        case BG_STEP_NONE:
             break;
         case BG_STEP_PAD:
-            work->speedX = 0.0f;
-            work->speedY = 0.0f;
+            wk->speedX = 0.0f;
+            wk->speedY = 0.0f;
             if (my_joy.on & SCE_PADLleft) {
-                work->pos[0].x -= 4.0f;
-                work->speedX -= 4.0f;
+                wk->pos[0].x -= 4.0f;
+                wk->speedX -= 4.0f;
             }
             if (my_joy.on & SCE_PADLright) {
-                work->pos[0].x += 4.0f;
-                work->speedX += 4.0f;
+                wk->pos[0].x += 4.0f;
+                wk->speedX += 4.0f;
             }
             if (my_joy.on & SCE_PADLup) {
-                work->pos[0].y -= 2.0f;
-                work->speedY -= 2.0f;
+                wk->pos[0].y -= 2.0f;
+                wk->speedY -= 2.0f;
             }
             if (my_joy.on & SCE_PADLdown) {
-                work->pos[0].y += 2.0f;
-                work->speedY += 2.0f;
+                wk->pos[0].y += 2.0f;
+                wk->speedY += 2.0f;
             }
             break;
         }
     }
 }
 
-/* Returns how many directions still move. */
-int cMemoryCard::BGmove_XY(BGWk *work)
+/* Returns 0 when the sheet is at its place. */
+int cMemoryCard::BGmove_XY(BGWk *wk)
 {
     u8 rest = 2;
 
-    work->pos[0].x += work->speedX;
-    work->speedX += work->addX;
-    work->pos[0].y += work->speedY;
-    work->speedY += work->addY;
-    if (work->speedX > 0.0f) {
-        if (work->pos[0].x >= work->targetX) {
-            work->pos[0].x = work->targetX;
+    wk->pos[0].x += wk->speedX;
+    wk->speedX += wk->addX;
+    wk->pos[0].y += wk->speedY;
+    wk->speedY += wk->addY;
+    if (wk->speedX > 0.0f) {
+        if (wk->pos[0].x >= wk->targetX) {
+            wk->pos[0].x = wk->targetX;
             rest--;
         }
     } else {
-        if (work->pos[0].x <= work->targetX) {
-            work->pos[0].x = work->targetX;
+        if (wk->pos[0].x <= wk->targetX) {
+            wk->pos[0].x = wk->targetX;
             rest--;
         }
     }
-    if (work->speedY > 0.0f) {
-        if (work->pos[0].y >= work->targetY) {
-            work->pos[0].y = work->targetY;
+    if (wk->speedY > 0.0f) {
+        if (wk->pos[0].y >= wk->targetY) {
+            wk->pos[0].y = wk->targetY;
             rest--;
         }
     } else {
-        if (work->targetY >= work->pos[0].y) {
-            work->pos[0].y = work->targetY;
+        if (wk->targetY >= wk->pos[0].y) {
+            wk->pos[0].y = wk->targetY;
             rest--;
         }
     }
@@ -2507,8 +2537,8 @@ void cMemoryCard::select_YES_or_NO()
             menu_cursor[0] ^= 1;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
         }
-        ss_w[PART_CURSOR].pos.x = MC_Menu1CursorData[menu_cursor[0]][0];
-        ss_w[PART_CURSOR].pos.y = MC_Menu1CursorData[menu_cursor[0]][1];
+        ss_w[WORK_CURSOR].pos.x = MC_Menu1CursorData[menu_cursor[0]][0];
+        ss_w[WORK_CURSOR].pos.y = MC_Menu1CursorData[menu_cursor[0]][1];
     }
 }
 
@@ -2518,8 +2548,8 @@ void cMemoryCard::DispYESorNO()
         cursor_move = 0;
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
     }
-    ss_w[PART_CURSOR].pos.x = MC_Menu1CursorData[menu_cursor[1]][0];
-    ss_w[PART_CURSOR].pos.y = MC_Menu1CursorData[menu_cursor[1]][1];
+    ss_w[WORK_CURSOR].pos.x = MC_Menu1CursorData[menu_cursor[1]][0];
+    ss_w[WORK_CURSOR].pos.y = MC_Menu1CursorData[menu_cursor[1]][1];
 }
 
 void cMemoryCard::initSubFunction()
@@ -2577,10 +2607,11 @@ static void execNone()
 static void execFirstCheck()
 {
     switch (appWork.step) {
-    case 0:
+    case EXEC_START:
         mcRequestFirstCheck();
         appWork.step++;
-    case 1:
+        /* fall through */
+    case EXEC_RUN:
         if (firstCheckSub() == 1)
             appWork.step--;
         break;
@@ -2593,10 +2624,11 @@ static void execFirstCheck()
 static void execWaitCard()
 {
     switch (appWork.step) {
-    case 0:
+    case EXEC_START:
         mcRequestFirstCheck();
         appWork.step++;
-    case 1:
+        /* fall through */
+    case EXEC_RUN:
         if (firstCheckSub() == 1)
             appWork.step++;
         break;
@@ -2611,12 +2643,13 @@ static void execFirstCheckSysLoad()
     int size;
 
     switch (appWork.step) {
-    case 0:
+    case EXEC_START:
         size = mcGetFileWorkSize(CARD_FILE_SAVE);
         appWork.buf = Memory.allocHeap(size, cMemory::HEAP_DEFAULT, 0, 0x80, SOURCE_FILE, 4386);
         mcRequestFirstCheckSysLoad(CARD_FILE_SAVE, (u8 *)appWork.buf);
         appWork.step++;
-    case 1:
+        /* fall through */
+    case EXEC_RUN:
         if (firstCheckSub() == 1)
             appWork.step++;
         break;
@@ -2705,7 +2738,7 @@ struct SAVE_HEADER
 static void setupSaveData(int dataNo)
 {
     sceCdCLOCK clock;
-    s16 no[4];
+    s16 no[4]; /* filled in, but not used */
     SAVE_HEADER *header;
     u8 *body;
 
@@ -2734,13 +2767,14 @@ static void execSave()
 
     Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
     switch (appWork.step) {
-    case 0:
+    case EXEC_START:
         size = mcGetFileWorkSize(CARD_FILE_SAVE);
         appWork.buf = Memory.allocHeap(size, cMemory::HEAP_DEFAULT, 0, 0x80, SOURCE_FILE, 4623);
         mcRequestSave(CARD_FILE_SAVE, (u8 *)appWork.buf);
         appWork.step++;
         save_status = RESULT_NONE;
-    case 1:
+        /* fall through */
+    case EXEC_RUN:
         if (checkSave() == CHECK_END)
             appWork.step++;
         break;
@@ -2761,7 +2795,7 @@ static void execLoad()
 
     Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
     switch (appWork.step) {
-    case 0:
+    case EXEC_START:
         size = mcGetFileWorkSize(CARD_FILE_SAVE);
         appWork.buf = Memory.allocHeap(size, cMemory::HEAP_DEFAULT, 0, 0x80, SOURCE_FILE, 4684);
         mcRequestLoad(CARD_FILE_SAVE, (u8 *)appWork.buf);
@@ -2770,7 +2804,8 @@ static void execLoad()
         load_status = RESULT_NONE;
         mc_auto_GO = 0;
         mc_auto_timer = AUTO_LOAD_WAIT;
-    case 1:
+        /* fall through */
+    case EXEC_RUN:
         if (checkLoad() == CHECK_END)
             appWork.step++;
         break;
@@ -2857,9 +2892,9 @@ static int checkLoad()
         mcInputDataNo(appWork.data_no);
     else
         appWork.data_no = 0;
-    ss_w[PART_YES_NO].action = SS_OFF;
-    ss_w[PART_CURSOR].action = SS_OFF;
-    ss_w[PART_CURSOR].timer = 0;
+    ss_w[WORK_YES_NO].action = SS_OFF;
+    ss_w[WORK_CURSOR].action = SS_OFF;
+    ss_w[WORK_CURSOR].timer = 0;
     switch (appWork.status) {
     case MC_IDLE:
         result = CHECK_END;
@@ -2871,7 +2906,7 @@ static int checkLoad()
         text = TEXT_CHECKING;
         break;
     case MC_LOAD_HEADER:
-    case 0x09 | MC_WAIT_PORT:
+    case MC_SELECT_PORT:
         text = TEXT_CHECKING;
         break;
     case MC_NO_CARD:
@@ -2906,7 +2941,7 @@ static int checkLoad()
         exit_status = EXIT_OTHER;
         result = CHECK_END;
         break;
-    case 0x1E | MC_WAIT_YES_NO:
+    case MC_LOAD_ASK:
         text = TEXT_LOAD;
         dispYesNo();
         break;
@@ -2932,21 +2967,21 @@ static int checkLoad()
     }
     if (text != -1) {
         if (text == TEXT_NO_CARD) {
-            ss_w[PART_MESSAGE].action = SS_ON;
-            ss_w[PART_MESSAGE].timer = 0;
-            ss_w[PART_MESSAGE].dataNo = text;
-            ss_w[PART_CURSOR].action = SS_OFF;
-            ss_w[PART_YES_NO].action = SS_OFF;
+            ss_w[WORK_MESSAGE].action = SS_ON;
+            ss_w[WORK_MESSAGE].timer = 0;
+            ss_w[WORK_MESSAGE].dataNo = text;
+            ss_w[WORK_CURSOR].action = SS_OFF;
+            ss_w[WORK_YES_NO].action = SS_OFF;
         } else if (mcwk.isQuiet != 1) {
-            ss_w[PART_MESSAGE].action = SS_ON;
-            ss_w[PART_MESSAGE].timer = 0;
-            ss_w[PART_MESSAGE].dataNo = text;
+            ss_w[WORK_MESSAGE].action = SS_ON;
+            ss_w[WORK_MESSAGE].timer = 0;
+            ss_w[WORK_MESSAGE].dataNo = text;
         }
     }
     return result;
 }
 
-/* The same for saving. */
+/* Asks the library how the saving goes on and shows it: CHECK_RESULT. */
 static int checkSave()
 {
     int text = -1;
@@ -2979,9 +3014,9 @@ static int checkSave()
     } else {
         appWork.data_no = 0;
     }
-    ss_w[PART_YES_NO].action = SS_OFF;
-    ss_w[PART_CURSOR].action = SS_OFF;
-    ss_w[PART_CURSOR].timer = 0;
+    ss_w[WORK_YES_NO].action = SS_OFF;
+    ss_w[WORK_CURSOR].action = SS_OFF;
+    ss_w[WORK_CURSOR].timer = 0;
     switch (appWork.status) {
     case MC_IDLE:
         result = CHECK_END;
@@ -2990,7 +3025,7 @@ static int checkSave()
         break;
     case MC_CHECK_CARD:
     case MC_LOAD_HEADER:
-    case 0x09 | MC_WAIT_PORT:
+    case MC_SELECT_PORT:
         text = TEXT_CHECKING;
         break;
     case MC_NO_CARD:
@@ -3052,7 +3087,7 @@ static int checkSave()
         exit_status = EXIT_ERROR;
         result = CHECK_END;
         break;
-    case 0x15 | MC_WAIT_YES_NO:
+    case MC_SAVE_ASK:
         text = TEXT_OVERWRITE;
         dispYesNo();
         break;
@@ -3080,15 +3115,15 @@ static int checkSave()
     }
     if (text != -1) {
         if (text == TEXT_NO_CARD) {
-            ss_w[PART_MESSAGE].action = SS_ON;
-            ss_w[PART_MESSAGE].timer = 0;
-            ss_w[PART_MESSAGE].dataNo = text;
-            ss_w[PART_CURSOR].action = SS_OFF;
-            ss_w[PART_YES_NO].action = SS_OFF;
+            ss_w[WORK_MESSAGE].action = SS_ON;
+            ss_w[WORK_MESSAGE].timer = 0;
+            ss_w[WORK_MESSAGE].dataNo = text;
+            ss_w[WORK_CURSOR].action = SS_OFF;
+            ss_w[WORK_YES_NO].action = SS_OFF;
         } else if (mcwk.isQuiet != 1) {
-            ss_w[PART_MESSAGE].action = SS_ON;
-            ss_w[PART_MESSAGE].timer = 0;
-            ss_w[PART_MESSAGE].dataNo = text;
+            ss_w[WORK_MESSAGE].action = SS_ON;
+            ss_w[WORK_MESSAGE].timer = 0;
+            ss_w[WORK_MESSAGE].dataNo = text;
         }
     }
     return result;
@@ -3096,13 +3131,13 @@ static int checkSave()
 
 static void dispYesNo()
 {
-    ss_w[PART_YES_NO].action = SS_ON;
-    ss_w[PART_YES_NO].dataNo = TEXT_YES_NO;
-    ss_w[PART_CURSOR].request = 1;
-    ss_w[PART_CURSOR].action = SS_FADE_IN;
-    ss_w[PART_CURSOR].timer = 0;
-    ss_w[PART_CURSOR].pos.x = MC_Menu1CursorData[menu_cursor[0]][0];
-    ss_w[PART_CURSOR].pos.y = MC_Menu1CursorData[menu_cursor[0]][1];
+    ss_w[WORK_YES_NO].action = SS_ON;
+    ss_w[WORK_YES_NO].dataNo = TEXT_YES_NO;
+    ss_w[WORK_CURSOR].request = 1;
+    ss_w[WORK_CURSOR].action = SS_FADE_IN;
+    ss_w[WORK_CURSOR].timer = 0;
+    ss_w[WORK_CURSOR].pos.x = MC_Menu1CursorData[menu_cursor[0]][0];
+    ss_w[WORK_CURSOR].pos.y = MC_Menu1CursorData[menu_cursor[0]][1];
 }
 
 int firstCheckSub()
@@ -3131,17 +3166,18 @@ int firstCheckSub()
     }
     if (text != -1) {
         if (text == TEXT_NO_CARD) {
-            ss_w[PART_MESSAGE].action = SS_ON;
+            ss_w[WORK_MESSAGE].action = SS_ON;
             disp_next = 1;
-            ss_w[PART_MESSAGE].timer = 0;
-            ss_w[PART_MESSAGE].dataNo = text;
-            ss_w[PART_CURSOR].action = SS_OFF;
-            ss_w[PART_YES_NO].action = SS_OFF;
+            ss_w[WORK_MESSAGE].timer = 0;
+            ss_w[WORK_MESSAGE].dataNo = text;
+            ss_w[WORK_CURSOR].action = SS_OFF;
+            ss_w[WORK_YES_NO].action = SS_OFF;
         }
     }
     return result;
 }
 
+/* The whole screen gets bright at the start, and dark at the end together with the music. */
 void cMemoryCard::BlackOut()
 {
     VEC pos[4];
@@ -3324,6 +3360,7 @@ void cMemoryCard::Setup1stGameData()
     Game.data.difficultyNum = Game.save.difficultyNum = 3;
 }
 
+/* Was the game won with this character? kind: at a difficulty, or ENDING_ANY */
 int cMemoryCard::CheckEndingData(u16 no, u8 kind)
 {
     switch (kind) {

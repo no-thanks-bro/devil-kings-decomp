@@ -13,7 +13,7 @@ class cIdPoly4FT;
 class cIdPoly4GT;
 
 /* The tables of the screen (cMemoryCard_data) */
-extern SSPolyData memory_card_poly_data[];
+extern SS_W_DATA memory_card_poly_data[];
 extern SSMoveData mc_type03_speed_data[]; /* named after ss_w_prog_type03(), but nothing uses it */
 extern SSMoveData mc_BG_speed_data[];
 extern SSLetterData mc_letter_pos_data[];
@@ -72,7 +72,7 @@ public:
     {
         BG_MAX = 12,
         WORK_MAX = 253,
-        WORK_NONE = 0xFF,
+        ORDER_NONE = 0xFF, /* ends orderNow */
         UNLOCK_MAX = 3
     };
     enum ANSWER
@@ -182,13 +182,13 @@ public:
     cIdPoly4GT *poly4GT[4];       /* 0xD7C */
     SSLetterFade letterFade;      /* 0xD8C */
     u8 workNum;                   /* 0xD94 */
-    u8 activeNo[WORK_MAX];        /* 0xD95: the parts that are in use, WORK_NONE behind the last */
-    u8 activeNoOld[WORK_MAX];     /* 0xE92: the same at the start of the frame */
-    u8 *activeOldNow;             /* 0xF90: in activeNoOld */
-    u8 *activeNow;                /* 0xF94: in activeNo */
+    u8 orderNext[WORK_MAX];       /* 0xD95: the parts of ss_w to move in the next frame */
+    u8 orderNow[WORK_MAX];        /* 0xE92: and in this one */
+    u8 *orderNowPos;              /* 0xF90 */
+    u8 *orderNextPos;             /* 0xF94 */
     cLoadID loadId;               /* 0xF98 */
-    s8 repeatStep;                /* 0x113C */
-    s8 repeatTimer;               /* 0x113D */
+    s8 padRepeatStep;             /* 0x113C */
+    s8 padRepeatTimer;            /* 0x113D */
     u8 field_0x113e[2];           /* 0x113E: not used */
     s16 unlockTimer;              /* 0x1140: frames until a button is taken */
     u8 answer;                    /* 0x1142: ANSWER */
