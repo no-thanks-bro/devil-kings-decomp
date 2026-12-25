@@ -1,6 +1,7 @@
 #ifndef CSETEFF_H
 #define CSETEFF_H
 
+#include "stageGrid.h"
 #include "types.h"
 #include "vec.h"
 
@@ -46,9 +47,6 @@ public:
     };
     enum
     {
-        BLOCK_LINE_NUM = 60, /* the scenery has 60 x 60 blocks */
-        BLOCK_NUM = BLOCK_LINE_NUM * BLOCK_LINE_NUM,
-        DRAW_BLOCK_MAX = 27,
         TIMER_MAX = 20
     };
 

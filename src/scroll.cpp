@@ -88,7 +88,7 @@ SCR_CLIP_DIST g_scrObjClipDist[] = {
 
 /* The squares that are drawn, seen from the one with the camera: for each direction of the camera and each quarter of
    its square. */
-int scrClipTblOfs[8][4][cScroll::DRAW_BLOCK_NUM][2] = {
+int scrClipTblOfs[8][4][DRAW_BLOCK_MAX][2] = {
     {
         {
             { -2, 1 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, { 2, 1 }, { -2, 2 }, { -1, 2 },
@@ -307,7 +307,7 @@ char *cScroll::GetClipBlockBitsPointer(int dir, int side, int no)
 cScroll::cScroll()
 {
     int i;
-    for (i = 0; i < BLOCK_NUM_Z * BLOCK_NUM_X; i++)
+    for (i = 0; i < BLOCK_NUM; i++)
         block[i] = NULL;
     drawDir = 0;
     drawSide = 0;
@@ -323,7 +323,7 @@ cScroll::cScroll()
 
 cScroll::~cScroll()
 {
-    for (int i = 0; i < BLOCK_NUM_Z * BLOCK_NUM_X; i++)
+    for (int i = 0; i < BLOCK_NUM; i++)
         block[i] = NULL;
 }
 
@@ -337,7 +337,7 @@ void cScroll::InitScrArray()
 
 void cScroll::ClearScrArray()
 {
-    for (int i = 0; i < BLOCK_NUM_Z * BLOCK_NUM_X; i++)
+    for (int i = 0; i < BLOCK_NUM; i++)
         block[i] = NULL;
     InitVector();
 }
@@ -440,7 +440,7 @@ int cScroll::Initialize(u32 scrFile, u32 texFile, int texNo)
                cOriginParts::m_pstPrimScrollObjEnd, cOriginParts::m_usePrimScrollObjMemorySize);
     resetPrimScrollObjTest(sys);
     cOriginParts::PreparePrimMemory(sys->work);
-    for (int i = 0; i < BLOCK_NUM_Z * BLOCK_NUM_X; i++)
+    for (int i = 0; i < BLOCK_NUM; i++)
         block[i] = NULL;
     memset(gScrOriginParts, 0, sizeof(gScrOriginParts));
     SCR_FILE *file = (SCR_FILE *)scrFile;
@@ -486,15 +486,15 @@ int cScroll::Initialize(u32 scrFile, u32 texFile, int texNo)
     }
     g_rScr->InitScrArray();
 
-    for (int z = 0; z < BLOCK_NUM_Z; z++) {
-        for (int x = 0; x < BLOCK_NUM_X; x++) {
+    for (int z = 0; z < BLOCK_LINE_NUM; z++) {
+        for (int x = 0; x < BLOCK_LINE_NUM; x++) {
             for (vector<cObjScroll *>::iterator it = objList.begin(); it != objList.end(); it++) {
                 cObjScroll *obj = *it;
                 int objX = (int)(obj->pos[0] / BLOCK_SIZE);
                 int objZ = (int)(obj->pos[2] / BLOCK_SIZE);
                 if (x == objX && z == objZ) {
-                    if (block[z * BLOCK_NUM_X + x] == NULL) {
-                        block[z * BLOCK_NUM_X + x] = obj;
+                    if (block[z * BLOCK_LINE_NUM + x] == NULL) {
+                        block[z * BLOCK_LINE_NUM + x] = obj;
                         obj->inBlock = 1;
                     }
                     break;
@@ -543,7 +543,7 @@ int cScroll::InitializeTest(u32 scrFile, u32 texFile, int texNo)
                cOriginParts::m_pstPrimScrollObjEnd, cOriginParts::m_usePrimScrollObjMemorySize);
     resetPrimScrollObjTest(sys);
     cOriginParts::PreparePrimMemory(sys->work);
-    for (int i = 0; i < BLOCK_NUM_Z * BLOCK_NUM_X; i++)
+    for (int i = 0; i < BLOCK_NUM; i++)
         block[i] = NULL;
     memset(gScrOriginParts, 0, sizeof(gScrOriginParts));
     SCR_FILE *file = (SCR_FILE *)scrFile;
@@ -586,15 +586,15 @@ int cScroll::InitializeTest(u32 scrFile, u32 texFile, int texNo)
     }
     g_rScr->InitScrArray();
 
-    for (int z = 0; z < BLOCK_NUM_Z; z++) {
-        for (int x = 0; x < BLOCK_NUM_X; x++) {
+    for (int z = 0; z < BLOCK_LINE_NUM; z++) {
+        for (int x = 0; x < BLOCK_LINE_NUM; x++) {
             for (vector<cObjScroll *>::iterator it = objList.begin(); it != objList.end(); it++) {
                 cObjScroll *obj = *it;
                 int objX = (int)(obj->pos[0] / BLOCK_SIZE);
                 int objZ = (int)(obj->pos[2] / BLOCK_SIZE);
                 if (x == objX && z == objZ) {
-                    if (block[z * BLOCK_NUM_X + x] == NULL) {
-                        block[z * BLOCK_NUM_X + x] = obj;
+                    if (block[z * BLOCK_LINE_NUM + x] == NULL) {
+                        block[z * BLOCK_LINE_NUM + x] = obj;
                         obj->inBlock = 1;
                     }
                     break;
@@ -714,22 +714,22 @@ void cScroll::MoveOld()
     SYSTEM_WORK *sys = &Sys;
     resetPrimScrollObjTest(sys);
 
-    for (int i = 0; i < DRAW_BLOCK_NUM; i++) {
+    for (int i = 0; i < DRAW_BLOCK_MAX; i++) {
         if (scrClipTblOfs[dir][side][i][0] == CLIP_OFS_NONE && scrClipTblOfs[dir][side][i][1] == CLIP_OFS_NONE)
             continue;
         int x = scrClipTblOfs[dir][side][i][0] + camX;
-        if (x >= BLOCK_NUM_X)
+        if (x >= BLOCK_LINE_NUM)
             continue;
         if (x < 0)
             continue;
         int z = scrClipTblOfs[dir][side][i][1] + camZ;
-        if (z >= BLOCK_NUM_Z)
+        if (z >= BLOCK_LINE_NUM)
             continue;
         if (z < 0)
             continue;
         if (CheckClipData(x, z))
             continue;
-        cObjScroll *obj = block[z * BLOCK_NUM_X + x];
+        cObjScroll *obj = block[z * BLOCK_LINE_NUM + x];
         if (!obj)
             continue;
         int num = obj->GetNumOriginParts();
@@ -844,22 +844,22 @@ void cScroll::MoveTest()
     SYSTEM_WORK *sys = &Sys;
     resetPrimScrollObjTest(sys);
 
-    for (int i = 0; i < DRAW_BLOCK_NUM; i++) {
+    for (int i = 0; i < DRAW_BLOCK_MAX; i++) {
         if (scrClipTblOfs[dir][side][i][0] == CLIP_OFS_NONE && scrClipTblOfs[dir][side][i][1] == CLIP_OFS_NONE)
             continue;
         int x = scrClipTblOfs[dir][side][i][0] + camX;
-        if (x >= BLOCK_NUM_X)
+        if (x >= BLOCK_LINE_NUM)
             continue;
         if (x < 0)
             continue;
         int z = scrClipTblOfs[dir][side][i][1] + camZ;
-        if (z >= BLOCK_NUM_Z)
+        if (z >= BLOCK_LINE_NUM)
             continue;
         if (z < 0)
             continue;
         if (CheckClipData(x, z))
             continue;
-        cObjScroll *obj = block[z * BLOCK_NUM_X + x];
+        cObjScroll *obj = block[z * BLOCK_LINE_NUM + x];
         if (!obj)
             continue;
         cOriginParts *parts = obj->GetOriginPartsPointer(0);
@@ -912,15 +912,15 @@ void cScroll::SetEvClip(int no)
 /* The square no of those that are drawn when the camera stands in the square x, z. -1 = none. */
 int cScroll::GetDrawBlockIndexByIndex(int no, int x, int z)
 {
-    if (no >= DRAW_BLOCK_NUM)
+    if (no >= DRAW_BLOCK_MAX)
         return -1;
     int blockX = scrClipTblOfs[drawDir][drawSide][no][0] + x;
-    if (blockX >= BLOCK_NUM_X)
+    if (blockX >= BLOCK_LINE_NUM)
         return -1;
     if (blockX < 0)
         return -1;
     int blockZ = scrClipTblOfs[drawDir][drawSide][no][1] + z;
-    if (blockZ >= BLOCK_NUM_Z)
+    if (blockZ >= BLOCK_LINE_NUM)
         return -1;
     if (blockZ < 0)
         return -1;
@@ -928,7 +928,7 @@ int cScroll::GetDrawBlockIndexByIndex(int no, int x, int z)
         return -1;
     if (CheckClipData(blockX, blockZ))
         return -1;
-    return blockZ * BLOCK_NUM_X + blockX;
+    return blockZ * BLOCK_LINE_NUM + blockX;
 }
 
 void cScroll::TransOld()
@@ -941,14 +941,14 @@ void cScroll::TransOld()
     int camZ = (int)(pos[2] / BLOCK_SIZE);
     int dir = drawDir;
     int side = drawSide;
-    for (int i = 0; i < DRAW_BLOCK_NUM; i++) {
+    for (int i = 0; i < DRAW_BLOCK_MAX; i++) {
         int x = scrClipTblOfs[dir][side][i][0] + camX;
-        if (x >= BLOCK_NUM_X)
+        if (x >= BLOCK_LINE_NUM)
             continue;
         if (x < 0)
             continue;
         int z = scrClipTblOfs[dir][side][i][1] + camZ;
-        if (z >= BLOCK_NUM_Z)
+        if (z >= BLOCK_LINE_NUM)
             continue;
         if (z < 0)
             continue;
@@ -956,7 +956,7 @@ void cScroll::TransOld()
             continue;
         if (CheckClipData(x, z))
             continue;
-        cObjScroll *obj = block[z * BLOCK_NUM_X + x];
+        cObjScroll *obj = block[z * BLOCK_LINE_NUM + x];
         if (!obj)
             continue;
         int num = obj->GetNumOriginParts();
@@ -988,14 +988,14 @@ void cScroll::TransTest()
     int camZ = (int)(pos[2] / BLOCK_SIZE);
     int dir = drawDir;
     int side = drawSide;
-    for (int i = 0; i < DRAW_BLOCK_NUM; i++) {
+    for (int i = 0; i < DRAW_BLOCK_MAX; i++) {
         int x = scrClipTblOfs[dir][side][i][0] + camX;
-        if (x >= BLOCK_NUM_X)
+        if (x >= BLOCK_LINE_NUM)
             continue;
         if (x < 0)
             continue;
         int z = scrClipTblOfs[dir][side][i][1] + camZ;
-        if (z >= BLOCK_NUM_Z)
+        if (z >= BLOCK_LINE_NUM)
             continue;
         if (z < 0)
             continue;
@@ -1003,7 +1003,7 @@ void cScroll::TransTest()
             continue;
         if (CheckClipData(x, z))
             continue;
-        cObjScroll *obj = block[z * BLOCK_NUM_X + x];
+        cObjScroll *obj = block[z * BLOCK_LINE_NUM + x];
         if (!obj)
             continue;
         cOriginParts *parts = obj->GetOriginPartsPointer(0);
@@ -1018,7 +1018,7 @@ int cScroll::IsDrawPosition(f32 *pos)
 {
     int z = (int)(pos[2] / BLOCK_SIZE);
     int x = (int)(pos[0] / BLOCK_SIZE);
-    cObjScroll *obj = block[z * BLOCK_NUM_X + x];
+    cObjScroll *obj = block[z * BLOCK_LINE_NUM + x];
     int isHidden = 1;
     if (obj)
         isHidden = obj->isClip();
@@ -1028,7 +1028,7 @@ int cScroll::IsDrawPosition(f32 *pos)
 void cScroll::db_ScrTrans()
 {
     Trans_Clipmatrix_set();
-    for (int i = 0; i < BLOCK_NUM_Z * BLOCK_NUM_X; i++) {
+    for (int i = 0; i < BLOCK_NUM; i++) {
         if (block[i])
             block[i]->state |= cObj::OBJ_SHOW;
     }

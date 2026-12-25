@@ -251,7 +251,7 @@ void cEm35::setUmaNori(cPl *pl)
     getting = 1;
     setRno01(R0_MOVE, R1_UMA_NORI);
     pEmGroupInfo->gameWaitDel(group, 1);
-    setBlockNo((int)(pos[2] / STAGE_BLOCK_SIZE) * cEmGroupInfo::BLOCK_NUM + (int)(pos[0] / STAGE_BLOCK_SIZE));
+    setBlockNo((int)(pos[2] / BLOCK_SIZE) * BLOCK_LINE_NUM + (int)(pos[0] / BLOCK_SIZE));
     EmCtrl.emArrayMovePushBack(this);
 }
 
@@ -273,7 +273,7 @@ void cEm35::setUmaNoriquick(cPl *pl)
     umaState = 0;
     riding = 1;
     pEmGroupInfo->gameWaitDel(group, 1);
-    setBlockNo((int)(pos[2] / STAGE_BLOCK_SIZE) * cEmGroupInfo::BLOCK_NUM + (int)(pos[0] / STAGE_BLOCK_SIZE));
+    setBlockNo((int)(pos[2] / BLOCK_SIZE) * BLOCK_LINE_NUM + (int)(pos[0] / BLOCK_SIZE));
     EmCtrl.emArrayMovePushBack(this);
 }
 

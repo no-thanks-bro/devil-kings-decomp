@@ -195,7 +195,7 @@ int cSetGene::check_ClipIn(int blockNo)
     copyVec(camPos, CamWork.get_pos());
     int x = (int)(camPos[0] / BLOCK_SIZE);
     int z = (int)(camPos[2] / BLOCK_SIZE);
-    for (int i = 0; i < CLIP_BLOCK_NUM; i++) {
+    for (int i = 0; i < DRAW_BLOCK_MAX; i++) {
         if (g_rScr->GetDrawBlockIndexByIndex(i, x, z) == blockNo)
             return 1;
     }
@@ -216,7 +216,7 @@ int *cSetGene::get_FarBlockNo()
     copyVec(camPos, CamWork.get_pos());
     u32 x = (u32)(camPos[0] / BLOCK_SIZE);
     u32 z = (u32)(camPos[2] / BLOCK_SIZE);
-    for (i = 0; i < CLIP_BLOCK_NUM; i++) {
+    for (i = 0; i < DRAW_BLOCK_MAX; i++) {
         int blockNo = g_rScr->GetDrawBlockIndexByIndex(i, x, z);
 
         if (blockNo >= 0) {

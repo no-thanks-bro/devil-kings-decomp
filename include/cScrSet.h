@@ -134,9 +134,7 @@ public:
     {
         MDL_MAX = 200,
         ORIGIN_PARTS_MAX = 0x600,
-        PARTS_TAGS_MAX = 0xC00,
-        BLOCK_NUM = 60, /* grid cells on each side */
-        DRAW_BLOCK_MAX = 27 /* grid cells near the camera */
+        PARTS_TAGS_MAX = 0xC00
     };
     enum FAR_MDL
     {

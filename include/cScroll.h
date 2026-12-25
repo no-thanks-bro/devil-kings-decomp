@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include "cOriginParts.h"
+#include "stageGrid.h"
 #include "vector.h"
 
 struct PARTS_TAGS;
@@ -11,9 +12,6 @@ union QWORD;
 class cObj;
 class cObjScroll;
 class cOriginParts;
-
-/* The side length of a grid cell of the stage. */
-#define BLOCK_SIZE 200.0f
 
 /* The ground file of a room. */
 struct SCR_FILE
@@ -56,9 +54,6 @@ class cScroll
 public:
     enum
     {
-        BLOCK_NUM_X = 60,
-        BLOCK_NUM_Z = 60,
-        DRAW_BLOCK_NUM = 27, /* number of blocks that are drawn */
         CLIP_TABLE_MAX = 8,
         OBJ_MAX = 0x1324
     };
@@ -111,7 +106,7 @@ public:
     f32 alphaFogRate; /* 0x28 */
     f32 clipDist;  /* 0x2C: draw distance of the scenery models */
     f32 clipDistST; /* 0x30: the same for models with a scrolling texture */
-    cObjScroll *block[BLOCK_NUM_Z * BLOCK_NUM_X]; /* 0x34: the ground block of each grid cell */
+    cObjScroll *block[BLOCK_NUM]; /* 0x34: the ground block of each grid cell */
     vector<cObjScroll *> objList;                 /* 0x3874 */
     CLIP_TABLE *clipTable[CLIP_TABLE_MAX];        /* 0x3884 */
     int clipNo;                                   /* 0x38A4: the current entry, -1 = none */

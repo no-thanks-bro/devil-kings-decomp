@@ -95,7 +95,7 @@ int cScrSet::scrModelSet_Data(u16 roomNo)
     wind.stagePower = 10.0f;
     wind.stageSpeed = 1.0f;
     scrMdlSysInit();
-    block.init(cMemory::HEAP_DEFAULT, BLOCK_NUM, BLOCK_NUM, BLOCK_SIZE);
+    block.init(cMemory::HEAP_DEFAULT, BLOCK_LINE_NUM, BLOCK_LINE_NUM, BLOCK_SIZE);
     for (int i = 0; i < FAR_MDL_MAX; i++)
         farMdl[i] = NULL;
     scrSetModelLoad(roomNo);

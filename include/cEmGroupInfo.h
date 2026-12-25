@@ -5,6 +5,7 @@
 #include "cBlockRoot.h"
 #include "cListCtrl.h"
 #include "cSetGene.h"
+#include "stageGrid.h"
 #include "types.h"
 #include "vec.h"
 #include "vector.h"
@@ -14,9 +15,6 @@ class cEnemyHuman;
 
 /* The place of a member in its group, seen from the leader. */
 extern f32 EmGroupSetType[4][5][2]; /* x and z */
-
-/* How long the side of a square of the stage is (cEmGroupInfo::BLOCK_NUM of them in a row). */
-#define STAGE_BLOCK_SIZE 200.0f
 
 /* For Event_RootStart_Unit(): the unit goes as fast as the file of the ways says. */
 #define ROOT_SPEED_DEFAULT 10000.0f
@@ -164,8 +162,7 @@ public:
         MOVE_UNIT_MAX = 20,
         EM_NUM_MAX = 52,    /* so many have a model at once */
         GROUP_EM_MAX = 5,   /* the members of a group */
-        KYOUKOU_BOTH = 2,
-        BLOCK_NUM = 60      /* squares of the stage in one direction */
+        KYOUKOU_BOTH = 2
     };
     enum GROUP_STATE
     {

@@ -13,11 +13,11 @@
 #include "global.h"
 #include "libc.h"
 #include "main.h"
+#include "stageGrid.h"
 #include "sub.h"
 
 enum
 {
-    BLOCK_NUM_X = 60, /* number of cells of the stage grid in one row */
     ATTR_DAMAGE = 300, /* the health that thunder and ice cost */
     DARK_HIT_HP = 250, /* the health that a hit with darkness gives back to the attacker */
     DARK_HIT_HP_WEAK = 10
@@ -299,10 +299,10 @@ void cEnemyHuman::Search_Target()
 int cEnemyHuman::emSearchBlockCk(f32 *p, int range)
 {
     int no = EmCtrl.getBlockNo(p);
-    int x = no % BLOCK_NUM_X;
-    int z = no / BLOCK_NUM_X;
-    int baseX = baseBlockNo % BLOCK_NUM_X;
-    int baseZ = baseBlockNo / BLOCK_NUM_X;
+    int x = no % BLOCK_LINE_NUM;
+    int z = no / BLOCK_LINE_NUM;
+    int baseX = baseBlockNo % BLOCK_LINE_NUM;
+    int baseZ = baseBlockNo / BLOCK_LINE_NUM;
 
     if (x < baseX - range)
         return 0;

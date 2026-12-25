@@ -8,11 +8,12 @@
 #include "cPlCtrl.h"
 #include "eeregs.h"
 #include "global.h"
+#include "stageGrid.h"
 
 /* The stage in squares: only bodies in the same or a neighbouring one are looked at. */
 #define OBA_BLOCK_SIZE 12.5f
-#define OBA_BLOCK_NUM_X (60 << 4) /* 60 squares of the scenery, each one divided by 16 */
-#define OBA_BLOCK_NO(em) (((int)((em)->pos[2] / OBA_BLOCK_SIZE) * 60 << 4) + (int)((em)->pos[0] / OBA_BLOCK_SIZE))
+#define OBA_BLOCK_NUM_X (BLOCK_LINE_NUM << 4) /* each cell of the stage divided by 16 */
+#define OBA_BLOCK_NO(em) (((int)((em)->pos[2] / OBA_BLOCK_SIZE) * BLOCK_LINE_NUM << 4) + (int)((em)->pos[0] / OBA_BLOCK_SIZE))
 
 #define SPR_VEC ((f32 *)SCRATCHPAD)
 #define SPR_PUSH ((f32 *)(SCRATCHPAD + 0x40))

@@ -65,7 +65,7 @@ void cEmGroupInfo::Initialize()
     dieLast = NULL;
     emNum = 0;
     workId = 0;
-    block.init(cMemory::HEAP_DEFAULT, BLOCK_NUM, BLOCK_NUM, STAGE_BLOCK_SIZE);
+    block.init(cMemory::HEAP_DEFAULT, BLOCK_LINE_NUM, BLOCK_LINE_NUM, BLOCK_SIZE);
     memset(&geneUnit, 0, sizeof(geneUnit));
     for (int i = 0; i < NAME_MAX; i++)
         nameDead[i] = 0;
@@ -642,10 +642,10 @@ void cEmGroupInfo::clrGeneHozon(int no)
 /* Whether two cells of the grid are more than two cells apart. */
 static inline int blockFarCk(int a, int b)
 {
-    int ax = a % cEmGroupInfo::BLOCK_NUM;
-    int az = a / cEmGroupInfo::BLOCK_NUM;
-    int bx = b % cEmGroupInfo::BLOCK_NUM;
-    int bz = b / cEmGroupInfo::BLOCK_NUM;
+    int ax = a % BLOCK_LINE_NUM;
+    int az = a / BLOCK_LINE_NUM;
+    int bx = b % BLOCK_LINE_NUM;
+    int bz = b / BLOCK_LINE_NUM;
     int far = 0;
 
     if (bx < ax - 2)
@@ -670,21 +670,21 @@ void cEmGroupInfo::move_wait()
         gameStart = 1;
     full = 0;
     copyVec(pos, CamWork.get_pos());
-    int x = (int)(pos[0] / STAGE_BLOCK_SIZE);
-    int z = (int)(pos[2] / STAGE_BLOCK_SIZE);
+    int x = (int)(pos[0] / BLOCK_SIZE);
+    int z = (int)(pos[2] / BLOCK_SIZE);
     int blockNo = EmCtrl.getBlockNo(pos);
     clipBlockNum = 0;
     /* clipBlock has room for only CLIP_BLOCK_MAX of them; nothing checks this. */
-    for (int i = 0; i < cScroll::DRAW_BLOCK_NUM; i++) {
+    for (int i = 0; i < DRAW_BLOCK_MAX; i++) {
         no = g_rScr->GetDrawBlockIndexByIndex(i, x, z);
         if (no > -1) {
             VEC center;
-            int bx = no % BLOCK_NUM;
-            int bz = no / BLOCK_NUM;
+            int bx = no % BLOCK_LINE_NUM;
+            int bz = no / BLOCK_LINE_NUM;
 
-            center[0] = bx * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
+            center[0] = bx * BLOCK_SIZE + BLOCK_SIZE / 2;
             center[1] = pos[1];
-            center[2] = bz * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
+            center[2] = bz * BLOCK_SIZE + BLOCK_SIZE / 2;
             if (blockNo == no) {
                 clipBlock[clipBlockNum].dist = lengthXZ(center, pos);
                 clipBlock[clipBlockNum].no = no;
@@ -790,7 +790,7 @@ void cEmGroupInfo::move_wait()
 /* The cell of the grid that pos is in. */
 static inline int getPosBlockNo(f32 *pos, f32 blockSize)
 {
-    return (int)(pos[2] / blockSize) * cEmGroupInfo::BLOCK_NUM + (int)(pos[0] / blockSize);
+    return (int)(pos[2] / blockSize) * BLOCK_LINE_NUM + (int)(pos[0] / blockSize);
 }
 
 /* Makes the models of the groups that the camera sees now: one enemy per frame, all at once when the battle starts. */
@@ -984,7 +984,7 @@ nextGroup:
             *p->info[i].em->getEmflg() |= p->emflg;
             if (p->info[i].nameId != -1)
                 *p->info[i].em->getEmflg() |= EMFLG_ALWAYS_MOVE;
-            em->setBlockNo(getPosBlockNo(em->pos, STAGE_BLOCK_SIZE));
+            em->setBlockNo(getPosBlockNo(em->pos, BLOCK_SIZE));
             EmCtrl.emArrayMovePushBack(em);
             em->ckCamDist();
             if (Game.get_pRoom()->startEvtFlag != 1) {
@@ -1151,7 +1151,7 @@ void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
         *p->info[i].em->getEmflg() |= p->emflg;
         if (p->info[i].nameId != -1)
             *p->info[i].em->getEmflg() |= EMFLG_ALWAYS_MOVE;
-        em->setBlockNo(getPosBlockNo(em->pos, STAGE_BLOCK_SIZE));
+        em->setBlockNo(getPosBlockNo(em->pos, BLOCK_SIZE));
         em->ckCamDist();
         if (!em->check_EmPl()) {
             cEmBase *base = (cEmBase *)em;
@@ -1489,11 +1489,11 @@ void cEmGroupInfo::enemyRndSet(u32 emId)
 
         if (no == PlCtrl.get_pPl()->getBlockNo())
             continue;
-        int bx = no % BLOCK_NUM;
-        int bz = no / BLOCK_NUM;
+        int bx = no % BLOCK_LINE_NUM;
+        int bz = no / BLOCK_LINE_NUM;
 
-        pos[0] = bx * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
-        pos[2] = bz * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
+        pos[0] = bx * BLOCK_SIZE + BLOCK_SIZE / 2;
+        pos[2] = bz * BLOCK_SIZE + BLOCK_SIZE / 2;
         if (Dest_ck(camPos, camAng[1], pos, PI / 6.0f) && clipBlock[i].dist > 250.0f) {
             SET_GENE_BLOCK *gene = cSetG.Get_SetGeneData(no);
 
@@ -1519,11 +1519,11 @@ int cEmGroupInfo::enemyGeneWarp(EM_GROUP_INFO *p)
 
         if (no == PlCtrl.get_pPl()->getBlockNo())
             continue;
-        int bx = no % BLOCK_NUM;
-        int bz = no / BLOCK_NUM;
+        int bx = no % BLOCK_LINE_NUM;
+        int bz = no / BLOCK_LINE_NUM;
 
-        pos[0] = bx * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
-        pos[2] = bz * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
+        pos[0] = bx * BLOCK_SIZE + BLOCK_SIZE / 2;
+        pos[2] = bz * BLOCK_SIZE + BLOCK_SIZE / 2;
         if (Dest_ck(camPos, camAng[1], pos, PI / 6.0f) && clipBlock[i].dist > 250.0f) {
             SET_GENE_BLOCK *gene = cSetG.Get_SetGeneData(no);
 
@@ -2479,10 +2479,10 @@ int cEmGroupInfo::check_ClipIn(f32 *pos)
     if (!CamWork.CheckViewVolumeXZEm(pos, 1.0f, 0))
         return 0;
     copyVec(camPos, CamWork.get_pos());
-    int x = (int)(camPos[0] / STAGE_BLOCK_SIZE);
-    int z = (int)(camPos[2] / STAGE_BLOCK_SIZE);
+    int x = (int)(camPos[0] / BLOCK_SIZE);
+    int z = (int)(camPos[2] / BLOCK_SIZE);
     int blockNo = EmCtrl.getBlockNo(pos);
-    for (int i = 0; i < cScroll::DRAW_BLOCK_NUM; i++) {
+    for (int i = 0; i < DRAW_BLOCK_MAX; i++) {
         if (g_rScr->GetDrawBlockIndexByIndex(i, x, z) == blockNo)
             return 1;
     }

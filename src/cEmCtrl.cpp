@@ -4170,7 +4170,7 @@ void cEmCtrl::EnemyInit(cEmBase *em, u32)
     case EM_TYPE_PL:
         break;
     }
-    int blockNo = (int)(em->pos[2] / STAGE_BLOCK_SIZE) * cEmGroupInfo::BLOCK_NUM + (int)(em->pos[0] / STAGE_BLOCK_SIZE);
+    int blockNo = (int)(em->pos[2] / BLOCK_SIZE) * BLOCK_LINE_NUM + (int)(em->pos[0] / BLOCK_SIZE);
     em->blockNoOld = blockNo;
     em->blockNo = blockNo;
     emSE_Init(em);
@@ -4245,14 +4245,14 @@ void cEmCtrl::emArrayInit()
 /* Stores the grid cell that the enemy is in, and the smaller cell: ten by ten of these make a large one. */
 void cEmCtrl::emDrawClipCk(cEnemyHuman *em)
 {
-    int z = (int)(em->pos[2] / STAGE_BLOCK_SIZE);
-    int x = (int)(em->pos[0] / STAGE_BLOCK_SIZE);
+    int z = (int)(em->pos[2] / BLOCK_SIZE);
+    int x = (int)(em->pos[0] / BLOCK_SIZE);
 
-    em->setBlockNo(z * cEmGroupInfo::BLOCK_NUM + x);
-    z = (int)(em->pos[2] / (STAGE_BLOCK_SIZE / 10));
-    x = (int)(em->pos[0] / (STAGE_BLOCK_SIZE / 10));
+    em->setBlockNo(z * BLOCK_LINE_NUM + x);
+    z = (int)(em->pos[2] / (BLOCK_SIZE / 10));
+    x = (int)(em->pos[0] / (BLOCK_SIZE / 10));
     int row = z * 10;
-    em->setEmBlockNo(row * cEmGroupInfo::BLOCK_NUM + x);
+    em->setEmBlockNo(row * BLOCK_LINE_NUM + x);
 }
 
 /* The horse that the player can get on, NULL = none is near. ok: 0 = the player is not allowed to ride now; the horse is
@@ -5489,7 +5489,7 @@ cEnemyHuman *cEmCtrl::SearchTobiTarget(cEnemy &em, SEARCH_TOBI_TARGET_DATA &data
 /* The grid cell that pos is in. */
 int cEmCtrl::getBlockNo(f32 *pos)
 {
-    return (int)(pos[2] / STAGE_BLOCK_SIZE) * cEmGroupInfo::BLOCK_NUM + (int)(pos[0] / STAGE_BLOCK_SIZE);
+    return (int)(pos[2] / BLOCK_SIZE) * BLOCK_LINE_NUM + (int)(pos[0] / BLOCK_SIZE);
 }
 
 /* 2 = the camera sees the enemy, 1 = it moves although it is out of view, 0 = neither. */

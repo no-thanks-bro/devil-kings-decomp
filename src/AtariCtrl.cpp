@@ -13,9 +13,6 @@
 /* The number of a square on one of the axes; rate = 1 / the size of a square. */
 #define blockAxis(rate, pos) ((u16)((pos) * (rate)))
 
-/* How many squares cScrSet has in a row. */
-#define SCR_BLOCK_X 60
-
 cAtariData cAD;
 
 cAtariData::cAtariData()
@@ -183,8 +180,8 @@ void cAtariData::SearchBlockNo2(A_BLOCK_DATA &line, f32 *from, f32 *to)
         SIDE_RIGHT = 4,
         SIDE_TOP = 8
     };
-    f32 rate = 1.0f / ATARI_BLOCK_SIZE;
-    f32 size = ATARI_BLOCK_SIZE;
+    f32 rate = 1.0f / BLOCK_SIZE;
+    f32 size = BLOCK_SIZE;
     u16 numX = file->blockNumX;
     u16 blockZ = blockAxis(rate, from[2]);
     u16 endZ = blockAxis(rate, to[2]);
@@ -246,7 +243,7 @@ void cAtariData::SearchBlockNo(A_BLOCK_DATA &line, f32 *from, f32 *to)
     u16 row[9];
     u32 rowNum;
     u32 i;
-    f32 rate = 1.0f / ATARI_BLOCK_SIZE;
+    f32 rate = 1.0f / BLOCK_SIZE;
     u16 numX = file->blockNumX;
     u16 blockZ = blockAxis(rate, from[2]);
     u16 blockX = blockAxis(rate, from[0]);
@@ -994,7 +991,7 @@ void cAtariData::Check_BlockAndBlock(A_BLOCK_DATA &around, u16 no)
     for (u32 i = 0; i < around.num; i++) {
         int z = around.no[i] / file->blockNumX;
         int x = around.no[i] % file->blockNumX;
-        cScrSetMdl *mdl = pScrSetWork->block.first[z * SCR_BLOCK_X + x];
+        cScrSetMdl *mdl = pScrSetWork->block.first[z * BLOCK_LINE_NUM + x];
         while (mdl) {
             if (mdl->atariData) {
                 if (no == around.no[i])

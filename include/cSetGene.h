@@ -31,8 +31,6 @@ class cSetGene
 public:
     enum
     {
-        BLOCK_LINE_NUM = 60, /* the stage has 60 x 60 grid cells */
-        BLOCK_NUM = BLOCK_LINE_NUM * BLOCK_LINE_NUM,
         /* a grid cell and its neighbours; up = the previous row */
         NEAR_UP_LEFT = 0,
         NEAR_UP = 1,
@@ -44,7 +42,6 @@ public:
         NEAR_DOWN = 7,
         NEAR_DOWN_RIGHT = 8,
         NEAR_BLOCK_NUM = 9,
-        CLIP_BLOCK_NUM = 27, /* number of grid cells that are drawn */
         FAR_BLOCK_NUM = 3
     };
 

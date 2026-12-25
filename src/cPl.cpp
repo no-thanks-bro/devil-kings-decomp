@@ -520,7 +520,7 @@ void cPl::Main()
         setWepAtkSe(seq);
     seqCallPlAtkVoiceChk(seq);
     seqFreeChk(seq);
-    setBlockNo((int)(pos[2] / STAGE_BLOCK_SIZE) * cEmGroupInfo::BLOCK_NUM + (int)(pos[0] / STAGE_BLOCK_SIZE));
+    setBlockNo((int)(pos[2] / BLOCK_SIZE) * BLOCK_LINE_NUM + (int)(pos[0] / BLOCK_SIZE));
     if (plStatus & PL_STATUS_DM)
         plStatus |= PL_STATUS_NO_TURN;
     plMoveJoyCk();

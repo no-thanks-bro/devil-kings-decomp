@@ -2,6 +2,7 @@
 #define ATARICTRL_H
 
 #include "cMemory.h"
+#include "stageGrid.h"
 #include "types.h"
 #include "vec.h"
 
@@ -44,9 +45,6 @@ enum
     ATARI_HIT_MAX = 32,
     ATARI_LINE_BLOCK_MAX = 32
 };
-
-/* The side length of a grid cell. */
-#define ATARI_BLOCK_SIZE 200.0f
 
 /* The grid cells that a line crosses. */
 struct A_BLOCK_DATA
@@ -153,7 +151,7 @@ public:
     /* Divides the stage into grid cells, each with a list of the objects in it. */
     void initBlock(u32 numX, u32 numZ)
     {
-        blockSize = ATARI_BLOCK_SIZE;
+        blockSize = BLOCK_SIZE;
         blockHeap = cMemory::HEAP_DEFAULT;
         blockNumX = numX;
         blockNumZ = numZ;
