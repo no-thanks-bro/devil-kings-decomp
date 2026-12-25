@@ -3,6 +3,7 @@
 
 #include "RoomBase.h"
 
+/* The player comes to the first gate; the message for it has no text. */
 class cEv006_EVT_00 : public cREvt
 {
 public:
@@ -11,6 +12,7 @@ public:
     virtual void Event_End();
 };
 
+/* Gate 2 or 3 is open: Tadakatu goes back and guards the last gate. */
 class cEv006_TADAKATU02 : public cREvt
 {
 public:
@@ -19,6 +21,8 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* The player comes near the officer of gate 2: Tadakatu is brought there. When the camera does not see him he falls from the sky,
+ * otherwise his whole unit is moved. */
 class cEv006_TADAKATU_MOVE_0C : public cREvt
 {
 public:
@@ -26,6 +30,7 @@ public:
     virtual void Event_End();
 };
 
+/* The same at gate 3. */
 class cEv006_TADAKATU_MOVE_0D : public cREvt
 {
 public:
@@ -33,12 +38,14 @@ public:
     virtual void Event_End();
 };
 
+/* Not used. */
 class cEv006_EVT_01 : public cREvt
 {
 public:
     cEv006_EVT_01();
 };
 
+/* The player stands before Ieyasu. */
 class cEv006_IEYASU : public cREvt
 {
 public:
@@ -67,6 +74,7 @@ public:
     virtual void Event_End();
 };
 
+/* The first gate opens, and Tadakatu wipes out the friends behind it. */
 class cEv006_GT_OP_00 : public cREvt
 {
 public:
@@ -75,6 +83,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* Not used: the room has no gate 1. */
 class cEv006_GT_OP_01 : public cREvt
 {
 public:
@@ -98,6 +107,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* The gate to Ieyasu opens; Tadakatu is moved once more. */
 class cEv006_GT_OP_04 : public cREvt
 {
 public:
@@ -106,6 +116,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* The battle against Ieyasu. His giant Tadakatu hunts the player until gate 2 or 3 is open; to beat him is the special mission. */
 class r006 : public RoomBase
 {
 public:
@@ -155,9 +166,9 @@ public:
         FLAG_IEYASU_DIE = 12,
         FLAG_TADAKATU_DIE = 13,
         FLAG_WIN = 14,
-        FLAG_TADAKATU_RAGE = 15,   /* Tadakatu is at large, messages tell of him */
+        FLAG_TADAKATU_RAGE = 15,   /* Tadakatu hunts the player, messages warn of him */
         FLAG_TADAKATU_DEAD = 16,
-        FLAG_ENGUN = 19,           /* the reinforcements come after their message */
+        FLAG_ENGUN = 19,           /* friends come after their message */
         FLAG_GATE_2_OPEN = 20,
         FLAG_GATE_3_OPEN = 21,
         FLAG_TADAKATU_APPEAR = 22, /* Tadakatu's next event starts */
@@ -166,7 +177,7 @@ public:
     };
 
 private:
-    int rageTime;      /* 0x290: how long Tadakatu is at large */
+    int rageTime;      /* 0x290: how long Tadakatu has been hunting the player */
     int talkWait;      /* 0x294: frames until the next line of the talk */
     u32 talkNo;        /* 0x298: the next line of the talk */
     int talkCount;     /* 0x29C: how many times the whole talk was shown */

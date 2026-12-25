@@ -14,13 +14,42 @@ enum
 {
     EM_TADAKATU = 767,
     EM_IEYASU = 768,
-    UNIT_TADAKATU = 8
+    UNIT_TADAKATU = 8,
+    UNIT_IEYASU = 9,
+    UNIT_VICTIM_0 = 12, /* the friends that Tadakatu wipes out */
+    UNIT_VICTIM_1 = 13,
+    UNIT_ENGUN = 15     /* 15 to 19: the first always comes, each of the others by chance */
 };
 
-/* The message with which the reinforcements arrive. */
-#define MSG_ENGUN 499
-/* The last message about the first gate. */
-#define MSG_GATE_0_LAST 207
+/* The officers of the gates */
+enum
+{
+    EM_GATE_0 = 284,
+    EM_GATE_2 = 732,
+    EM_GATE_3 = 395,
+    EM_GATE_4 = 478
+};
+
+/* The messages of the room */
+enum
+{
+    MSG_START_0 = 200,
+    MSG_START_1 = 201,
+    MSG_GATE_0_0 = 202, /* Ieyasu sends Tadakatu out */
+    MSG_GATE_0_1 = 204, /* no text, like the next one */
+    MSG_GATE_0_2 = 205,
+    MSG_GATE_0_3 = 206,    /* the friends see who he is */
+    MSG_GATE_0_LAST = 207, /* a unit of friends is wiped out */
+    MSG_RAGE = 208,        /* 208 to 212: no text */
+    MSG_GUARD_0 = 213,     /* Ieyasu: protect the gate! */
+    MSG_GUARD_1 = 214,     /* Tadakatu begins to guard it */
+    MSG_GUARD_2 = 215,     /* he waits at the gate ahead */
+    MSG_EVT_00 = 218,      /* no text */
+    MSG_NEAR = 220,        /* Tadakatu comes nearer */
+    MSG_TALK_0 = 221,      /* the soldiers of both sides speak of him: 221, 222 and 250 to 259 */
+    MSG_TALK_1 = 222,
+    MSG_TALK_2 = 250
+};
 
 cEmGroupInfo::EM_INFO *m_pTadakatu;
 
@@ -30,7 +59,7 @@ cEv006_EVT_00::cEv006_EVT_00()
 
 void cEv006_EVT_00::Event_Init()
 {
-    Game.get_pRoom()->get_pCockpit()->sendMsg(218, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_EVT_00, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
 }
 
 void cEv006_EVT_00::Event_End()
@@ -144,12 +173,12 @@ void cEv006_GT_OP_00::Event_End()
 {
     pScrSetWork->mdl[r006::MDL_GATE_0]->Forced_Hide_On();
     pScrSetWork->mdl[r006::MDL_GATE_OPEN_0]->Forced_Hide_Off();
-    pEmGroupInfo->unitDispSet(12, 0);
-    pEmGroupInfo->unitDispSet(13, 0);
+    pEmGroupInfo->unitDispSet(UNIT_VICTIM_0, 0);
+    pEmGroupInfo->unitDispSet(UNIT_VICTIM_1, 0);
     VEC pos = { 5593.42f, 625.84f, 1269.73f, 1.0f };
     pos[1] = GetPosY(pos, ATARI_GROUND);
     pEmGroupInfo->Unit_warp_Unit(UNIT_TADAKATU, pos);
-    pEmGroupInfo->setNaviMapEffect(UNIT_TADAKATU, cEmGroupInfo::NAVI_EFFECT_OFF);
+    pEmGroupInfo->setNaviMapEffect(UNIT_TADAKATU, cEmGroupInfo::NAVI_EFFECT_BLINK);
     pEmGroupInfo->unitDispSet(UNIT_TADAKATU, 1);
     pEmGroupInfo->unitDispSet(0, 1);
     pEmGroupInfo->unitDispSet(11, 1);
@@ -203,7 +232,7 @@ void cEv006_GT_OP_02::Event_End()
 void cEv006_GT_OP_02::Event_FinalEnd()
 {
     if (!Flg_ck(Sys.roomFlag, r006::FLAG_TADAKATU_DEAD) && !Flg_ck(Sys.roomFlag, r006::FLAG_GATE_3_OPEN)) {
-        Game.get_pRoom()->get_pCockpit()->sendMsg(213, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_GUARD_0, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
         Flg_on(Sys.roomFlag, r006::FLAG_TADAKATU_APPEAR);
     } else {
         pEmGroupInfo->Set_MaviWall(r006::WALL_GATE_2, 0, true);
@@ -233,7 +262,7 @@ void cEv006_GT_OP_03::Event_End()
 void cEv006_GT_OP_03::Event_FinalEnd()
 {
     if (!Flg_ck(Sys.roomFlag, r006::FLAG_TADAKATU_DEAD) && !Flg_ck(Sys.roomFlag, r006::FLAG_GATE_2_OPEN)) {
-        Game.get_pRoom()->get_pCockpit()->sendMsg(213, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_GUARD_0, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
         Flg_on(Sys.roomFlag, r006::FLAG_TADAKATU_APPEAR);
     } else {
         pEmGroupInfo->Set_MaviWall(r006::WALL_GATE_3, 0, true);
@@ -249,7 +278,7 @@ void cEv006_GT_OP_04::Event_End()
     pScrSetWork->mdl[r006::MDL_GATE_4]->Forced_Hide_On();
     pScrSetWork->mdl[r006::MDL_GATE_OPEN_4]->Forced_Hide_Off();
     Scenario->call_GateOpMsg(4);
-    pEmGroupInfo->unitDispSet(9, 1);
+    pEmGroupInfo->unitDispSet(UNIT_IEYASU, 1);
     pEmGroupInfo->Event_RootCancel_Unit(UNIT_TADAKATU);
     VEC pos = { 1090.0f, 117.39f, 1279.4f, 1.0f };
     pos[1] = GetPosY(pos, ATARI_GROUND);
@@ -272,9 +301,9 @@ void cEv006_TADAKATU02::Event_End()
 
     pos[1] = GetPosY(pos, ATARI_GROUND);
     pEmGroupInfo->Unit_warp_Unit(UNIT_TADAKATU, pos);
-    pEmGroupInfo->Event_RootStart_Unit(UNIT_TADAKATU, 1, 2, 1.5f);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(214, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    pEmGroupInfo->Event_RootStart_Unit(UNIT_TADAKATU, 1, cEmGroupInfo::ROOT_LOOP, 1.5f);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_GUARD_1, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_GUARD_2, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
 }
 
 void cEv006_TADAKATU02::Event_FinalEnd()
@@ -317,10 +346,10 @@ void r006::r_Initialize()
     set_Evt_Spflag(FLAG_TADAKATU_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
 
     CHRCHCKSETONLY deadOrAlive[6] = {
-        { 284, FLAG_GATE_OPEN0, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 732, FLAG_GATE_OPEN2, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 395, FLAG_GATE_OPEN3, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 478, FLAG_GATE_OPEN4, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE_0, FLAG_GATE_OPEN0, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE_2, FLAG_GATE_OPEN2, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE_3, FLAG_GATE_OPEN3, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE_4, FLAG_GATE_OPEN4, CHR_CHECK_ON | CHR_CHECK_KEY },
         { EM_TADAKATU, FLAG_TADAKATU_DIE, CHR_CHECK_ON },
         { EM_IEYASU, FLAG_IEYASU_DIE, CHR_CHECK_ON }
     };
@@ -331,16 +360,16 @@ void r006::r_Initialize()
 
     CHRCHCKSETONLY charaRange[6] = {
         { EM_TADAKATU, FLAG_TADAKATU02, 0 },
-        { 284, FLAG_EVT00, CHR_CHECK_ON },
-        { 732, FLAG_TADAKATU_MOVE_0C, CHR_CHECK_ON },
-        { 395, FLAG_TADAKATU_MOVE_0D, CHR_CHECK_ON },
+        { EM_GATE_0, FLAG_EVT00, CHR_CHECK_ON },
+        { EM_GATE_2, FLAG_TADAKATU_MOVE_0C, CHR_CHECK_ON },
+        { EM_GATE_3, FLAG_TADAKATU_MOVE_0D, CHR_CHECK_ON },
         { EM_IEYASU, FLAG_IEYASU, CHR_CHECK_ON }
     };
     set_Chara_range(6, charaRange);
 
     door_init();
-    set_StMsg(200, -1);
-    set_StMsg(201, 9);
+    set_StMsg(MSG_START_0, -1);
+    set_StMsg(MSG_START_1, UNIT_IEYASU);
     rageTime = 0;
     talkWait = 600;
     talkNo = 0;
@@ -368,7 +397,7 @@ void r006::StartEvt_End()
     pEmGroupInfo->unitDispSet(23, 0);
     pEmGroupInfo->unitDispSet(24, 0);
     pEmGroupInfo->unitDispSet(5, 0);
-    pEmGroupInfo->unitDispSet(9, 0);
+    pEmGroupInfo->unitDispSet(UNIT_IEYASU, 0);
 }
 
 void r006::r_Release()
@@ -381,64 +410,65 @@ void r006::r_Move()
         Flg_on(Sys.roomFlag, FLAG_TADAKATU_DEAD);
     if (Flg_ck(Sys.roomFlag, FLAG_TADAKATU_DEAD)) {
         revive_Chara_range(FLAG_TADAKATU02, 0);
-        revive_Chara_range(7, 0);
+        revive_Chara_range(7, 0); /* there is no such event */
         revive_Chara_range(FLAG_TADAKATU_MOVE_0C, 0);
         revive_Chara_range(FLAG_TADAKATU_MOVE_0D, 0);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_TADAKATU_RAGE)) {
         rageTime++;
+        /* every half minute */
         if (rageTime % 1800 == 0)
-            Game.get_pRoom()->get_pCockpit()->sendMsg(208 + GameRnd() % 5, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_RAGE + GameRnd() % 5, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
         if (talkWait > 0)
             talkWait--;
         if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(0xffff) && talkWait == 0 && talkCount < 2) {
             switch (talkNo) {
             case 0:
-                Game.get_pRoom()->get_pCockpit()->sendMsg(221, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TALK_0, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                 talkNo++;
                 break;
             case 1:
-                Game.get_pRoom()->get_pCockpit()->sendMsg(222, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TALK_1, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                 talkNo++;
                 break;
             case 2:
-                Game.get_pRoom()->get_pCockpit()->sendMsg(250, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TALK_2, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                 talkNo++;
                 break;
             case 3:
-                Game.get_pRoom()->get_pCockpit()->sendMsg(251, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TALK_2 + 1, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                 talkNo++;
                 break;
             case 4:
-                Game.get_pRoom()->get_pCockpit()->sendMsg(252, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TALK_2 + 2, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                 talkNo++;
                 break;
             case 5:
-                Game.get_pRoom()->get_pCockpit()->sendMsg(253, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TALK_2 + 3, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                 talkNo++;
                 break;
             case 6:
-                Game.get_pRoom()->get_pCockpit()->sendMsg(254, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TALK_2 + 4, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                 talkNo++;
                 break;
             case 7:
-                Game.get_pRoom()->get_pCockpit()->sendMsg(255, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TALK_2 + 5, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                 talkNo++;
                 break;
             case 8:
-                Game.get_pRoom()->get_pCockpit()->sendMsg(256, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TALK_2 + 6, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                 talkNo++;
                 break;
             case 9:
-                Game.get_pRoom()->get_pCockpit()->sendMsg(257, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TALK_2 + 7, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                 talkNo++;
                 break;
             case 10:
-                Game.get_pRoom()->get_pCockpit()->sendMsg(258, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TALK_2 + 8, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                 talkNo++;
                 break;
             case 11:
-                Game.get_pRoom()->get_pCockpit()->sendMsg(259, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TALK_2 + 9, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                 talkNo = 0;
                 talkCount++;
                 break;
@@ -446,41 +476,41 @@ void r006::r_Move()
             talkWait = 900;
         }
         if (rageTime % 900 == 0)
-            Game.get_pRoom()->get_pCockpit()->sendMsg(220, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_NEAR, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     }
     if (!Flg_ck(Sys.roomFlag, FLAG_TADAKATU_DEAD) && Flg_ck(Sys.roomFlag, FLAG_TADAKATU_APPEAR)) {
         Flg_on(Sys.roomFlag, FLAG_TADAKATU02);
         Flg_off(Sys.roomFlag, FLAG_TADAKATU_APPEAR);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_ENGUN)) {
-        if (MSG_BEGUN(MSG_ENGUN)) {
-            pEmGroupInfo->unitDispSet(15, 1);
-            pEmGroupInfo->unitNaviMapDispSet(15, 1, 1);
+        if (MSG_BEGUN(MSG_ENGUN_TOUTYAKU)) {
+            pEmGroupInfo->unitDispSet(UNIT_ENGUN, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_ENGUN, 1, 1);
             if (GameRnd() < 200) {
-                pEmGroupInfo->unitDispSet(16, 1);
-                pEmGroupInfo->unitNaviMapDispSet(16, 1, 1);
+                pEmGroupInfo->unitDispSet(UNIT_ENGUN + 1, 1);
+                pEmGroupInfo->unitNaviMapDispSet(UNIT_ENGUN + 1, 1, 1);
             }
             if (GameRnd() < 200) {
-                pEmGroupInfo->unitDispSet(17, 1);
-                pEmGroupInfo->unitNaviMapDispSet(17, 1, 1);
+                pEmGroupInfo->unitDispSet(UNIT_ENGUN + 2, 1);
+                pEmGroupInfo->unitNaviMapDispSet(UNIT_ENGUN + 2, 1, 1);
             }
             if (GameRnd() < 200) {
-                pEmGroupInfo->unitDispSet(18, 1);
-                pEmGroupInfo->unitNaviMapDispSet(18, 1, 1);
+                pEmGroupInfo->unitDispSet(UNIT_ENGUN + 3, 1);
+                pEmGroupInfo->unitNaviMapDispSet(UNIT_ENGUN + 3, 1, 1);
             }
             if (GameRnd() < 200) {
-                pEmGroupInfo->unitDispSet(19, 1);
-                pEmGroupInfo->unitNaviMapDispSet(19, 1, 1);
+                pEmGroupInfo->unitDispSet(UNIT_ENGUN + 4, 1);
+                pEmGroupInfo->unitNaviMapDispSet(UNIT_ENGUN + 4, 1, 1);
             }
             Flg_off(Sys.roomFlag, FLAG_ENGUN);
         }
     }
     if (Flg_ck(Sys.roomFlag, FLAG_GATE_0_MSG) && !isMissionPanelMode()) {
         Scenario->call_GateOpMsg(0);
-        Game.get_pRoom()->get_pCockpit()->sendMsg(202, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
-        Game.get_pRoom()->get_pCockpit()->sendMsg(204, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
-        Game.get_pRoom()->get_pCockpit()->sendMsg(205, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
-        Game.get_pRoom()->get_pCockpit()->sendMsg(206, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_GATE_0_0, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_GATE_0_1, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_GATE_0_2, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_GATE_0_3, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
         Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_GATE_0_LAST, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
         Flg_on(Sys.roomFlag, FLAG_GATE_0_MSG_END);
         pEmGroupInfo->Set_MaviWall(WALL_GATE_0, 0, true);
@@ -489,8 +519,8 @@ void r006::r_Move()
     }
     if (Flg_ck(Sys.roomFlag, FLAG_GATE_0_MSG_END)) {
         if (MSG_BEGUN(MSG_GATE_0_LAST)) {
-            pEmGroupInfo->unitNaviMapDispSet(12, 0, 1);
-            pEmGroupInfo->unitNaviMapDispSet(13, 0, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_VICTIM_0, 0, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_VICTIM_1, 0, 1);
             Flg_off(Sys.roomFlag, FLAG_GATE_0_MSG_END);
         }
     }

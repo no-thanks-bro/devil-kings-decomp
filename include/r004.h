@@ -4,7 +4,7 @@
 #include "Damage.h"
 #include "RoomBase.h"
 
-/* The first commander is beaten. */
+/* The officer of gate 0 is beaten before it breaks: it stays closed for now. */
 class cR004_Ev05 : public cREvt
 {
 public:
@@ -12,7 +12,7 @@ public:
     virtual void Event_End();
 };
 
-/* The second commander is beaten. */
+/* The same for gate 2. */
 class cR004_Ev13 : public cREvt
 {
 public:
@@ -20,7 +20,7 @@ public:
     virtual void Event_End();
 };
 
-/* A scene shows how the gate opens; DOOR0 opens it. */
+/* A scene shows how the enemies break the gate; DOOR0 opens it. */
 class cR004_DOOR0_DEMO : public cREvt
 {
 public:
@@ -70,7 +70,7 @@ public:
     virtual void Event_End();
 };
 
-/* The map shows the open gates, the armies behind them are announced. */
+/* The map shows the open gates, and the armies that land there are announced. */
 class cR004_DOOR_NAVI : public cREvt
 {
 public:
@@ -86,6 +86,7 @@ public:
     virtual void Event_End();
 };
 
+/* Mouri himself lands with his main army. */
 class cR004_BOSS_SET : public cREvt
 {
 public:
@@ -95,7 +96,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The boss is beaten. */
+/* Mouri is beaten. */
 class cR004_EMDIE09 : public cREvt
 {
 public:
@@ -103,7 +104,8 @@ public:
     virtual void Event_End();
 };
 
-/* The stage with the great cogwheels. */
+/* The flooded castle of Takamatsu with its great cogwheels. The friends hold three gates, which Mouri's armies break one
+ * after the other; when six of his officers are beaten he comes himself. */
 class r004 : public RoomBase
 {
 public:
@@ -157,21 +159,21 @@ public:
         FLAG_BOSS_DIE = 9,
         FLAG_BOSS_READY = 14,
         FLAG_EVT_BOSS_SET = 15,
-        FLAG_DOOR_0_MSG = 10,     /* a gate opens soon */
+        FLAG_DOOR_0_MSG = 10,     /* the friends warn: the gate will not hold for long */
         FLAG_DOOR_1_MSG = 11,
         FLAG_DOOR_2_MSG = 12,
-        FLAG_EM_DIE_ENOUGH = 17,  /* so many commanders are beaten that the boss comes */
+        FLAG_EM_DIE_ENOUGH = 17,  /* so many officers are beaten that Mouri comes */
         FLAG_BOSS_SET = 19,
-        FLAG_EM_DIE = 26,         /* 26 to 34: a commander was beaten */
+        FLAG_EM_DIE = 26,         /* 26 to 34: an officer was beaten */
         FLAG_START_MSG = 35,      /* the panel follows as soon as the message at the start was shown */
-        FLAG_GAUGE = 36,          /* the gauge shows how many commanders are left */
+        FLAG_GAUGE = 36,          /* the gauge shows how many officers are left */
         FLAG_DOOR_0_OPEN = 37,
         FLAG_DOOR_1_OPEN = 38,
         FLAG_DOOR_2_OPEN = 39,
         FLAG_DOOR_0_NAVI = 40,    /* the map shows the gate as open */
         FLAG_DOOR_1_NAVI = 41,
         FLAG_DOOR_2_NAVI = 42,
-        FLAG_NAVI_UNIT_0 = 43,    /* one army after the other is marked on the map */
+        FLAG_NAVI_UNIT_0 = 43,    /* one army after the other begins to blink on the map */
         FLAG_NAVI_UNIT_1 = 44,
         FLAG_NAVI_UNIT_2 = 45,
         FLAG_NAVI_UNIT_3 = 46,
@@ -246,7 +248,7 @@ private:
     f32 smallGearSpeed;                        /* 0xFFC */
     u32 stageSeCount;                          /* 0x1000: frames until the sound is heard again */
     u32 smallGearSeCount;                      /* 0x1004 */
-    cEmGroupInfo::EM_INFO *emInfo[EM_NUM];     /* 0x1008: the commanders that count */
+    cEmGroupInfo::EM_INFO *emInfo[EM_NUM];     /* 0x1008: the officers that count */
 };
 
 #endif

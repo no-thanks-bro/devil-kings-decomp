@@ -171,8 +171,8 @@ void cEv00D_003::Event_End()
     Flg_on(Sys.roomFlag, r00d::FLAG_COUPLE_MSG);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_TOSHIIE, 2, 0, 0.32f);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_MATSU, 1, 0, 0.16f);
-    pEmGroupInfo->setNaviMapEffect(UNIT_TOSHIIE, cEmGroupInfo::NAVI_EFFECT_OFF);
-    pEmGroupInfo->setNaviMapEffect(UNIT_MATSU, cEmGroupInfo::NAVI_EFFECT_OFF);
+    pEmGroupInfo->setNaviMapEffect(UNIT_TOSHIIE, cEmGroupInfo::NAVI_EFFECT_BLINK);
+    pEmGroupInfo->setNaviMapEffect(UNIT_MATSU, cEmGroupInfo::NAVI_EFFECT_BLINK);
     Scenario->Set_TimeEvent(r00d::FLAG_COUPLE_WAY_0, 2100);
     Scenario->Set_TimeEvent(r00d::FLAG_COUPLE_WAY_1, 4200);
     VEC pos = { 1262.0f, 199.0f, 2134.0f, 0.0f };

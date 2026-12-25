@@ -1,6 +1,6 @@
 # python process/notes/roommsg.py ROOM [FROM TO] [PLAYER]   (on the host, from the root of a lane; PYTHONIOENCODING=utf8)
 # The texts of a stage by the number that call_Msg() gets. ROOM = 2 for r002. PLAYER 5 (Shingen) has English texts,
-# players that the USA version leaves out (0) have Japanese ones, whose letters show as <number>.
+# some others (0) have only the Japanese ones, whose letters show as <number>.
 import sys,struct
 sys.path.insert(0,'process/notes')
 import idview

@@ -215,7 +215,7 @@ void cEv009_DOOR::Event_End()
     Game.get_pRoom()->get_pCockpit()->sendMsg(205, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     Game.get_pRoom()->get_pCockpit()->sendMsg(206, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     pEmGroupInfo->groupRevival(EM_MASAMUNE);
-    pEmGroupInfo->setNaviMapEffect(UNIT_MASAMUNE, cEmGroupInfo::NAVI_EFFECT_OFF);
+    pEmGroupInfo->setNaviMapEffect(UNIT_MASAMUNE, cEmGroupInfo::NAVI_EFFECT_BLINK);
     EmCtrl.umaRide(EM_MASAMUNE, EM_UMA);
     Scenario->revive_Chara_range(r009::FLAG_MASA_TOUJOU_00, 0);
     Scenario->revive_Dead_or_Alive(r009::FLAG_DOOR, 0);

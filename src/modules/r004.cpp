@@ -13,36 +13,76 @@
 /* The units that the events move. */
 enum
 {
-    UNIT_BOSS = 9,
-    UNIT_BOSS_GUARD = 29,
-    UNIT_BOSS_GUARD_END = 35
+    /* they land when the gate is open */
+    UNIT_DOOR_1 = 5,
+    UNIT_DOOR_0 = 6,
+    UNIT_DOOR_2A = 7,
+    UNIT_DOOR_2B = 8,
+    UNIT_MOURI = 9,
+    /* the friends at the gates */
+    UNIT_DOOR_2A_FRIEND = 13,
+    UNIT_DOOR_2B_FRIEND = 14,
+    UNIT_DOOR_0_FRIEND = 15,
+    UNIT_DOOR_1_FRIEND = 16,
+    UNIT_MOURI_GUARD = 29,
+    UNIT_MOURI_GUARD_END = 35
 };
 
-/* The messages that something waits for. */
+/* The officers with an event of their own. */
+enum
+{
+    EM_DOOR_0 = 408,
+    EM_DOOR_2 = 412,
+    EM_MOURI = 580
+};
+
+/* The messages of the room */
 enum
 {
     MSG_START = 200,
-    MSG_EM_DIE_ENOUGH = 211,
-    MSG_BOSS = 212,
-    MSG_DOOR_0_UNIT = 213,
+    MSG_START_1 = 201,
+    MSG_DOOR_0_WARN = 203, /* the gate will not hold for long */
+    MSG_DOOR_0_BROKEN = 204,
+    MSG_DOOR_1_WARN = 205,
+    MSG_DOOR_1_BROKEN = 206,
+    MSG_DOOR_1_ATTACK = 207, /* Mouri drives his men on */
+    MSG_DOOR_2_WARN = 208,
+    MSG_DOOR_2_BROKEN = 209,
+    MSG_DOOR_2_ATTACK = 210,
+    MSG_EM_DIE_ENOUGH = 211, /* Mouri: now he comes himself */
+    MSG_MOURI = 212,         /* his main army has landed */
+    MSG_DOOR_0_UNIT = 213,   /* reinforcements have landed */
     MSG_DOOR_1_UNIT = 214,
     MSG_DOOR_2_UNIT = 215
 };
 
-/* So many beaten commanders bring the boss. */
+/* The sounds of the stage */
+enum
+{
+    SE_STAGE_0 = 1, /* always heard, both together */
+    SE_STAGE_1 = 2,
+    SE_SMALL_GEAR = 3,
+    SE_BIG_GEAR = 5
+};
+
+/* So many beaten officers bring Mouri. */
 #define EM_DIE_MAX 6
 
-/* The guards of an open gate stay for two minutes. */
+/* When a gate is broken the friends there hold out for two more minutes. */
 #define DIE_TIME 7200
 
 /* The end of a list of places. */
 #define POS_END 4294967296.0f
 
-/* The commanders that count. */
+/* The officers that count. */
 u32 emuid_tbl[r004::EM_NUM] = { 0, 155, 245, 408, 412, 453, 479, 500, 521 };
 
 /* The flag of each of them. */
-u32 evflag_tbl[r004::EM_NUM] = { 26, 27, 28, 29, 30, 31, 32, 33, 34 };
+u32 evflag_tbl[r004::EM_NUM] = {
+    r004::FLAG_EM_DIE + 0, r004::FLAG_EM_DIE + 1, r004::FLAG_EM_DIE + 2,
+    r004::FLAG_EM_DIE + 3, r004::FLAG_EM_DIE + 4, r004::FLAG_EM_DIE + 5,
+    r004::FLAG_EM_DIE + 6, r004::FLAG_EM_DIE + 7, r004::FLAG_EM_DIE + 8,
+};
 
 int r004::m_bigGearEvtNoTbl[BIG_GEAR_NUM] = { 0, 1, 2, 3, 4, 5, 7, 8 };
 
@@ -116,8 +156,8 @@ void cR004_DOOR0::Event_End()
 {
     pScrSetWork->mdl[r004::MDL_DOOR_0]->Forced_Hide_On();
     pScrSetWork->mdl[r004::MDL_DOOR_0_OPEN]->Forced_Hide_Off();
-    pEmGroupInfo->set_Die_Time(15, DIE_TIME);
-    pEmGroupInfo->unitDispSet(6, 1);
+    pEmGroupInfo->set_Die_Time(UNIT_DOOR_0_FRIEND, DIE_TIME);
+    pEmGroupInfo->unitDispSet(UNIT_DOOR_0, 1);
 }
 
 void cR004_DOOR1_DEMO::Event_Init()
@@ -147,8 +187,8 @@ void cR004_DOOR1::Event_End()
 {
     pScrSetWork->mdl[r004::MDL_DOOR_1]->Forced_Hide_On();
     pScrSetWork->mdl[r004::MDL_DOOR_1_OPEN]->Forced_Hide_Off();
-    pEmGroupInfo->set_Die_Time(16, DIE_TIME);
-    pEmGroupInfo->unitDispSet(5, 1);
+    pEmGroupInfo->set_Die_Time(UNIT_DOOR_1_FRIEND, DIE_TIME);
+    pEmGroupInfo->unitDispSet(UNIT_DOOR_1, 1);
 }
 
 void cR004_DOOR2_DEMO::Event_Init()
@@ -174,10 +214,10 @@ void cR004_DOOR2::Event_End()
     pScrSetWork->mdl[r004::MDL_DOOR_2A_OPEN]->Forced_Hide_Off();
     pScrSetWork->mdl[r004::MDL_DOOR_2B]->Forced_Hide_On();
     pScrSetWork->mdl[r004::MDL_DOOR_2B_OPEN]->Forced_Hide_Off();
-    pEmGroupInfo->set_Die_Time(13, DIE_TIME);
-    pEmGroupInfo->set_Die_Time(14, DIE_TIME);
-    pEmGroupInfo->unitDispSet(7, 1);
-    pEmGroupInfo->unitDispSet(8, 1);
+    pEmGroupInfo->set_Die_Time(UNIT_DOOR_2A_FRIEND, DIE_TIME);
+    pEmGroupInfo->set_Die_Time(UNIT_DOOR_2B_FRIEND, DIE_TIME);
+    pEmGroupInfo->unitDispSet(UNIT_DOOR_2A, 1);
+    pEmGroupInfo->unitDispSet(UNIT_DOOR_2B, 1);
 }
 
 void cR004_DOOR_NAVI::Event_End()
@@ -187,9 +227,9 @@ void cR004_DOOR_NAVI::Event_End()
         pEmGroupInfo->Set_MaviWall(r004::MDL_DOOR_0, 0, true);
         Flg_on(Sys.roomFlag, r004::FLAG_DOOR_0_UNIT);
         if (!Flg_ck(Sys.roomFlag, r004::FLAG_EM_DIE_ENOUGH)) {
-            pEmGroupInfo->setNaviMapEffect(6, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(UNIT_DOOR_0, cEmGroupInfo::NAVI_EFFECT_BLINK);
             Scenario->call_Msg(MSG_DOOR_0_UNIT, 0);
-            Scenario->call_Msg(204, 0);
+            Scenario->call_Msg(MSG_DOOR_0_BROKEN, 0);
         }
     }
     if (!Flg_ck(Sys.roomFlag, r004::FLAG_DOOR_1_NAVI) && Flg_ck(Sys.roomFlag, r004::FLAG_DOOR_1_OPEN)) {
@@ -197,10 +237,10 @@ void cR004_DOOR_NAVI::Event_End()
         pEmGroupInfo->Set_MaviWall(r004::MDL_DOOR_1, 0, true);
         Flg_on(Sys.roomFlag, r004::FLAG_DOOR_1_UNIT);
         if (!Flg_ck(Sys.roomFlag, r004::FLAG_EM_DIE_ENOUGH)) {
-            pEmGroupInfo->setNaviMapEffect(5, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(UNIT_DOOR_1, cEmGroupInfo::NAVI_EFFECT_BLINK);
             Scenario->call_Msg(MSG_DOOR_1_UNIT, 0);
-            Scenario->call_Msg(206, 0);
-            Scenario->call_Msg(207, 0);
+            Scenario->call_Msg(MSG_DOOR_1_BROKEN, 0);
+            Scenario->call_Msg(MSG_DOOR_1_ATTACK, 0);
         }
     }
     if (!Flg_ck(Sys.roomFlag, r004::FLAG_DOOR_2_NAVI) && Flg_ck(Sys.roomFlag, r004::FLAG_DOOR_2_OPEN)) {
@@ -209,15 +249,16 @@ void cR004_DOOR_NAVI::Event_End()
         pEmGroupInfo->Set_MaviWall(r004::MDL_DOOR_2B, 0, true);
         Flg_on(Sys.roomFlag, r004::FLAG_DOOR_2_UNIT);
         if (!Flg_ck(Sys.roomFlag, r004::FLAG_EM_DIE_ENOUGH)) {
-            pEmGroupInfo->setNaviMapEffect(7, cEmGroupInfo::NAVI_EFFECT_OFF);
-            pEmGroupInfo->setNaviMapEffect(8, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(UNIT_DOOR_2A, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->setNaviMapEffect(UNIT_DOOR_2B, cEmGroupInfo::NAVI_EFFECT_BLINK);
             Scenario->call_Msg(MSG_DOOR_2_UNIT, 0);
-            Scenario->call_Msg(209, 0);
-            Scenario->call_Msg(210, 0);
+            Scenario->call_Msg(MSG_DOOR_2_BROKEN, 0);
+            Scenario->call_Msg(MSG_DOOR_2_ATTACK, 0);
         }
     }
 }
 
+/* Only the first gate that is still closed gets its scene, the others open without one. */
 void cR004_BOSS_READY::Event_End()
 {
     int opened = 0;
@@ -249,7 +290,7 @@ void cR004_BOSS_READY::Event_End()
         Scenario->Cancel_TimeEvent(r004::FLAG_DOOR2_DEMO);
         Scenario->Cancel_TimeEvent(r004::FLAG_DOOR_2_MSG);
     }
-    for (u8 i = 0; i < 10; i++)
+    for (u8 i = 0; i <= UNIT_MOURI; i++)
         pEmGroupInfo->setNaviMapEffect(i, cEmGroupInfo::NAVI_EFFECT_NONE);
 }
 
@@ -262,11 +303,11 @@ void cR004_BOSS_SET::Event_End()
 {
     VEC bossPos[2] = { { 2200.0f, 0.0f, 1600.0f, 1.0f }, { 1500.0f, 0.0f, 1200.0f, 1.0f } };
 
-    Scenario->call_Msg(MSG_BOSS, 0);
+    Scenario->call_Msg(MSG_MOURI, 0);
     Scenario->revive_Dead_or_Alive(r004::FLAG_BOSS_DIE, 1);
-    pEmGroupInfo->Unit_warp_Unit(UNIT_BOSS, bossPos[GameRnd() & 1]);
-    pEmGroupInfo->unitDispSet(UNIT_BOSS, 1);
-    for (int i = UNIT_BOSS_GUARD; i < UNIT_BOSS_GUARD_END; i++)
+    pEmGroupInfo->Unit_warp_Unit(UNIT_MOURI, bossPos[GameRnd() & 1]);
+    pEmGroupInfo->unitDispSet(UNIT_MOURI, 1);
+    for (int i = UNIT_MOURI_GUARD; i < UNIT_MOURI_GUARD_END; i++)
         pEmGroupInfo->unitDispSet(i, 1);
     Flg_on(Sys.roomFlag, r004::FLAG_BOSS_SET);
     Flg_off(Sys.roomFlag, r004::FLAG_GAUGE);
@@ -335,19 +376,19 @@ void r004::r_Initialize()
     set_Event(FLAG_EVT_BOSS_SET, &evBossSet, 2092, 2353, NULL);
     set_Event(FLAG_DOOR_NAVI, &evDoorNavi, 0xffffffff, 0xffffffff, NULL);
     set_Evt_Spflag(FLAG_BOSS_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
-    for (int i = 5; i < 10; i++) {
+    for (int i = UNIT_DOOR_1; i <= UNIT_MOURI; i++) {
         pEmGroupInfo->unitDispSet(i, 0);
         pEmGroupInfo->unitNaviMapDispSet(i, 0, 1);
     }
-    for (int i = UNIT_BOSS_GUARD; i < UNIT_BOSS_GUARD_END; i++) {
+    for (int i = UNIT_MOURI_GUARD; i < UNIT_MOURI_GUARD_END; i++) {
         pEmGroupInfo->unitDispSet(i, 0);
         pEmGroupInfo->unitNaviMapDispSet(i, 0, 1);
     }
 
     CHRCHCKSETONLY deadOrAlive[3] = {
-        { 408, FLAG_DIE0, CHR_CHECK_ON },
-        { 412, FLAG_DIE1, CHR_CHECK_ON },
-        { 580, FLAG_BOSS_DIE, 0 }
+        { EM_DOOR_0, FLAG_DIE0, CHR_CHECK_ON },
+        { EM_DOOR_2, FLAG_DIE1, CHR_CHECK_ON },
+        { EM_MOURI, FLAG_BOSS_DIE, 0 }
     };
     set_Dead_or_Alive(3, deadOrAlive);
 
@@ -429,38 +470,38 @@ void r004::r_Move()
         Flg_on(Sys.roomFlag, FLAG_GAUGE);
         Game.get_pRoom()->get_pCockpit()->setMultiGaugeMax(EM_DIE_MAX);
         Flg_off(Sys.roomFlag, FLAG_PANEL);
-        Scenario->call_Msg(201, 0);
+        Scenario->call_Msg(MSG_START_1, 0);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_NAVI_UNIT_0)) {
-        pEmGroupInfo->setNaviMapEffect(0, cEmGroupInfo::NAVI_EFFECT_OFF);
+        pEmGroupInfo->setNaviMapEffect(0, cEmGroupInfo::NAVI_EFFECT_BLINK);
         Flg_off(Sys.roomFlag, FLAG_NAVI_UNIT_0);
         Set_TimeEvent(FLAG_NAVI_UNIT_1, 10);
     } else if (Flg_ck(Sys.roomFlag, FLAG_NAVI_UNIT_1)) {
-        pEmGroupInfo->setNaviMapEffect(1, cEmGroupInfo::NAVI_EFFECT_OFF);
+        pEmGroupInfo->setNaviMapEffect(1, cEmGroupInfo::NAVI_EFFECT_BLINK);
         Flg_off(Sys.roomFlag, FLAG_NAVI_UNIT_1);
         Set_TimeEvent(FLAG_NAVI_UNIT_2, 10);
     } else if (Flg_ck(Sys.roomFlag, FLAG_NAVI_UNIT_2)) {
-        pEmGroupInfo->setNaviMapEffect(2, cEmGroupInfo::NAVI_EFFECT_OFF);
+        pEmGroupInfo->setNaviMapEffect(2, cEmGroupInfo::NAVI_EFFECT_BLINK);
         Flg_off(Sys.roomFlag, FLAG_NAVI_UNIT_2);
         Set_TimeEvent(FLAG_NAVI_UNIT_3, 10);
     } else if (Flg_ck(Sys.roomFlag, FLAG_NAVI_UNIT_3)) {
-        pEmGroupInfo->setNaviMapEffect(3, cEmGroupInfo::NAVI_EFFECT_OFF);
+        pEmGroupInfo->setNaviMapEffect(3, cEmGroupInfo::NAVI_EFFECT_BLINK);
         Flg_off(Sys.roomFlag, FLAG_NAVI_UNIT_3);
         Set_TimeEvent(FLAG_NAVI_UNIT_4, 10);
     } else if (Flg_ck(Sys.roomFlag, FLAG_NAVI_UNIT_4)) {
-        pEmGroupInfo->setNaviMapEffect(4, cEmGroupInfo::NAVI_EFFECT_OFF);
+        pEmGroupInfo->setNaviMapEffect(4, cEmGroupInfo::NAVI_EFFECT_BLINK);
         Flg_off(Sys.roomFlag, FLAG_NAVI_UNIT_4);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_DOOR_0_MSG)) {
-        call_Msg(203, 0);
+        call_Msg(MSG_DOOR_0_WARN, 0);
         Flg_off(Sys.roomFlag, FLAG_DOOR_0_MSG);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_DOOR_1_MSG)) {
-        call_Msg(205, 0);
+        call_Msg(MSG_DOOR_1_WARN, 0);
         Flg_off(Sys.roomFlag, FLAG_DOOR_1_MSG);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_DOOR_2_MSG)) {
-        call_Msg(208, 0);
+        call_Msg(MSG_DOOR_2_WARN, 0);
         Flg_off(Sys.roomFlag, FLAG_DOOR_2_MSG);
     }
     if (!Flg_ck(Sys.roomFlag, FLAG_BOSS_SET) && Flg_ck(Sys.roomFlag, FLAG_EM_DIE_ENOUGH) && Flg_ck(Sys.roomFlag, FLAG_DOOR_0_OPEN)
@@ -468,22 +509,22 @@ void r004::r_Move()
         && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_EM_DIE_ENOUGH))
         Flg_on(Sys.roomFlag, FLAG_EVT_BOSS_SET);
     if (Flg_ck(Sys.roomFlag, FLAG_DOOR_0_UNIT) && MSG_BEGUN(MSG_DOOR_0_UNIT)) {
-        pEmGroupInfo->unitNaviMapDispSet(6, 1, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_DOOR_0, 1, 1);
         Flg_off(Sys.roomFlag, FLAG_DOOR_0_UNIT);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_DOOR_1_UNIT) && MSG_BEGUN(MSG_DOOR_1_UNIT)) {
-        pEmGroupInfo->unitNaviMapDispSet(5, 1, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_DOOR_1, 1, 1);
         Flg_off(Sys.roomFlag, FLAG_DOOR_1_UNIT);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_DOOR_2_UNIT) && MSG_BEGUN(MSG_DOOR_2_UNIT)) {
-        pEmGroupInfo->unitNaviMapDispSet(7, 1, 1);
-        pEmGroupInfo->unitNaviMapDispSet(8, 1, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_DOOR_2A, 1, 1);
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_DOOR_2B, 1, 1);
         Flg_off(Sys.roomFlag, FLAG_DOOR_2_UNIT);
     }
-    if (Flg_ck(Sys.roomFlag, FLAG_BOSS_UNIT) && MSG_BEGUN(MSG_BOSS)) {
-        pEmGroupInfo->unitNaviMapDispSet(UNIT_BOSS, 1, 1);
-        pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, cEmGroupInfo::NAVI_EFFECT_SHORT);
-        for (int i = UNIT_BOSS_GUARD; i < UNIT_BOSS_GUARD_END; i++)
+    if (Flg_ck(Sys.roomFlag, FLAG_BOSS_UNIT) && MSG_BEGUN(MSG_MOURI)) {
+        pEmGroupInfo->unitNaviMapDispSet(UNIT_MOURI, 1, 1);
+        pEmGroupInfo->setNaviMapEffect(UNIT_MOURI, cEmGroupInfo::NAVI_EFFECT_SHORT);
+        for (int i = UNIT_MOURI_GUARD; i < UNIT_MOURI_GUARD_END; i++)
             pEmGroupInfo->unitNaviMapDispSet(i, 1, 1);
         Flg_off(Sys.roomFlag, FLAG_BOSS_UNIT);
     }
@@ -505,8 +546,8 @@ void r004::r_NotStopPause_Move()
         return;
     }
     if (stageSeCount >= count) {
-        SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 1, 0);
-        SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 2, 0);
+        SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_STAGE_0, 0);
+        SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_STAGE_1, 0);
     }
     stageSeCount = count;
 }
@@ -579,7 +620,7 @@ void r004::HagurumaMove()
                 VEC pos;
                 copyVec(pos, m_bigGearPosTbl[i]);
                 if (isInternalCameraSquare(pos))
-                    SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), 5, pos, 0, 0, 0, 0);
+                    SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_BIG_GEAR, pos, 0, 0, 0, 0);
             }
             Flg_on(Sys.roomFlag, FLAG_BIG_GEAR_SE);
         }
@@ -601,7 +642,7 @@ void r004::HagurumaSEMove()
             VEC pos;
             copyVec(pos, m_smallGearPosTbl[i]);
             if (isInternalCameraSquare(pos))
-                SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), 3, pos, 0, 0, 0, 0);
+                SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_SMALL_GEAR, pos, 0, 0, 0, 0);
         }
     }
     smallGearSeCount = count;

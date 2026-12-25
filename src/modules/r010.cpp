@@ -305,10 +305,10 @@ void r010::r_Move()
             pEmGroupInfo->Event_RootStart_uniq(168, 3, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->unitDispSet(17, 1);
             pEmGroupInfo->unitNaviMapDispSet(17, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(17, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(17, cEmGroupInfo::NAVI_EFFECT_BLINK);
             pEmGroupInfo->unitDispSet(22, 1);
             pEmGroupInfo->unitNaviMapDispSet(22, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(22, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(22, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     } else if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 1)) {
         if (MSG_BEGUN(215)) {
@@ -317,10 +317,10 @@ void r010::r_Move()
             pEmGroupInfo->Event_RootStart_uniq(198, 4, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->unitDispSet(13, 1);
             pEmGroupInfo->unitNaviMapDispSet(13, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(13, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(13, cEmGroupInfo::NAVI_EFFECT_BLINK);
             pEmGroupInfo->unitDispSet(28, 1);
             pEmGroupInfo->unitNaviMapDispSet(28, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(28, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(28, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     } else if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 2)) {
         if (MSG_BEGUN(215)) {
@@ -329,10 +329,10 @@ void r010::r_Move()
             pEmGroupInfo->Event_RootStart_uniq(173, 3, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->unitDispSet(18, 1);
             pEmGroupInfo->unitNaviMapDispSet(18, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(18, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(18, cEmGroupInfo::NAVI_EFFECT_BLINK);
             pEmGroupInfo->unitDispSet(23, 1);
             pEmGroupInfo->unitNaviMapDispSet(23, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(23, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(23, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     } else if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 3)) {
         if (MSG_BEGUN(215)) {
@@ -341,10 +341,10 @@ void r010::r_Move()
             pEmGroupInfo->Event_RootStart_uniq(203, 4, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->unitDispSet(14, 1);
             pEmGroupInfo->unitNaviMapDispSet(14, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(14, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(14, cEmGroupInfo::NAVI_EFFECT_BLINK);
             pEmGroupInfo->unitDispSet(29, 1);
             pEmGroupInfo->unitNaviMapDispSet(29, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(29, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(29, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     } else if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 4)) {
         if (MSG_BEGUN(215)) {
@@ -353,10 +353,10 @@ void r010::r_Move()
             pEmGroupInfo->Event_RootStart_uniq(178, 3, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->unitDispSet(19, 1);
             pEmGroupInfo->unitNaviMapDispSet(19, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(19, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(19, cEmGroupInfo::NAVI_EFFECT_BLINK);
             pEmGroupInfo->unitDispSet(24, 1);
             pEmGroupInfo->unitNaviMapDispSet(24, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(24, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(24, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     } else if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 5)) {
         if (MSG_BEGUN(215)) {
@@ -365,10 +365,10 @@ void r010::r_Move()
             pEmGroupInfo->Event_RootStart_uniq(208, 4, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->unitDispSet(15, 1);
             pEmGroupInfo->unitNaviMapDispSet(15, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(15, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(15, cEmGroupInfo::NAVI_EFFECT_BLINK);
             pEmGroupInfo->unitDispSet(30, 1);
             pEmGroupInfo->unitNaviMapDispSet(30, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(30, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(30, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     } else if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 6)) {
         if (MSG_BEGUN(215)) {
@@ -377,10 +377,10 @@ void r010::r_Move()
             pEmGroupInfo->Event_RootStart_uniq(183, 3, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->unitDispSet(20, 1);
             pEmGroupInfo->unitNaviMapDispSet(20, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(20, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(20, cEmGroupInfo::NAVI_EFFECT_BLINK);
             pEmGroupInfo->unitDispSet(25, 1);
             pEmGroupInfo->unitNaviMapDispSet(25, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(25, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(25, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     } else if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 7)) {
         if (MSG_BEGUN(215)) {
@@ -391,16 +391,16 @@ void r010::r_Move()
             pEmGroupInfo->Event_RootStart_uniq(188, 3, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->unitDispSet(16, 1);
             pEmGroupInfo->unitNaviMapDispSet(16, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(16, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(16, cEmGroupInfo::NAVI_EFFECT_BLINK);
             pEmGroupInfo->unitDispSet(31, 1);
             pEmGroupInfo->unitNaviMapDispSet(31, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(31, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(31, cEmGroupInfo::NAVI_EFFECT_BLINK);
             pEmGroupInfo->unitDispSet(21, 1);
             pEmGroupInfo->unitNaviMapDispSet(21, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(21, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(21, cEmGroupInfo::NAVI_EFFECT_BLINK);
             pEmGroupInfo->unitDispSet(26, 1);
             pEmGroupInfo->unitNaviMapDispSet(26, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(26, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(26, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     }
     if (Game.get_pRoom()->get_pCockpit()->get_EventTimer()->isSetTimer() == 1
@@ -436,10 +436,10 @@ void r010::StartEvt_End()
     pEmGroupInfo->Event_RootStart_uniq(193, 4, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
     pEmGroupInfo->unitDispSet(12, 1);
     pEmGroupInfo->unitNaviMapDispSet(12, 1, 1);
-    pEmGroupInfo->setNaviMapEffect(12, cEmGroupInfo::NAVI_EFFECT_OFF);
+    pEmGroupInfo->setNaviMapEffect(12, cEmGroupInfo::NAVI_EFFECT_BLINK);
     pEmGroupInfo->unitDispSet(27, 1);
     pEmGroupInfo->unitNaviMapDispSet(27, 1, 1);
-    pEmGroupInfo->setNaviMapEffect(27, cEmGroupInfo::NAVI_EFFECT_OFF);
+    pEmGroupInfo->setNaviMapEffect(27, cEmGroupInfo::NAVI_EFFECT_BLINK);
     pEmGroupInfo->unitNaviMapDispSet(10, 1, 0);
     pEmGroupInfo->unitNaviMapDispSet(11, 1, 0);
     Stage_timer = 0;

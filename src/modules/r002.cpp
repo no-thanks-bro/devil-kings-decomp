@@ -148,7 +148,7 @@ void cEv002_BombStart::Event_End()
     Scenario->revive_Dead_or_Alive(r002::FLAG_BOMB_DIE, 1);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_BOMB, 1, cEmGroupInfo::ROOT_KEEP_WAY, 0.0f);
     Flg_on(Sys.roomFlag, r002::FLAG_BOMB_WALK);
-    pEmGroupInfo->setNaviMapEffect(UNIT_BOMB, cEmGroupInfo::NAVI_EFFECT_OFF);
+    pEmGroupInfo->setNaviMapEffect(UNIT_BOMB, cEmGroupInfo::NAVI_EFFECT_BLINK);
     Flg_on(Sys.roomFlag, r002::FLAG_EM_X6_SET);
 }
 
@@ -187,7 +187,7 @@ void cEv002_BombRevive::Event_End()
     pEmGroupInfo->unitNaviMapDispSet(UNIT_BOMB, 1, 1);
     Scenario->revive_Dead_or_Alive(r002::FLAG_BOMB_DIE, 1);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_BOMB, 1, cEmGroupInfo::ROOT_KEEP_WAY, 0.0f);
-    pEmGroupInfo->setNaviMapEffect(UNIT_BOMB, cEmGroupInfo::NAVI_EFFECT_OFF);
+    pEmGroupInfo->setNaviMapEffect(UNIT_BOMB, cEmGroupInfo::NAVI_EFFECT_BLINK);
 }
 
 void cEv002_BigGateBomb::Event_Init()

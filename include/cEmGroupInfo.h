@@ -78,10 +78,10 @@ public:
     enum KEY_FLAG /* the sign over the head of one that matters for the battle */
     {
         KEY_BUSYOU = 0x1, /* a commander; without it nothing is said when he is beaten */
-        KEY_BOMB = 0x2,   /* the bomb of r002 */
+        KEY_BOMB = 0x2,   /* the demolition man of r002 */
         KEY_GATE = 0x4,   /* those that come out of the gate of r000 */
         KEY_KIBA = 0x8,   /* the cavalry of r00b */
-        KEY_ATAT = 0x10   /* the war machine of r007 */
+        KEY_ATAT = 0x10   /* the fortress of r007 */
     };
     /* One enemy or friend; it stays when its model is not in memory. */
     struct EM_INFO
@@ -136,17 +136,17 @@ public:
     };
     enum NAVI_DRAW /* units with a picture of their own on the map */
     {
-        NAVI_DRAW_FRIEND = 1, /* one of the own side: the bomb of r002 */
+        NAVI_DRAW_FRIEND = 1, /* one of the own side: the demolition man of r002 */
         NAVI_DRAW_GATE = 2,   /* three of the enemies: those that come out of the gate of r000, */
         NAVI_DRAW_KIBA = 4,   /* the cavalry of r00b */
-        NAVI_DRAW_ATAT = 8    /* and the war machine of r007 */
+        NAVI_DRAW_ATAT = 8    /* and the fortress of r007 */
     };
     enum NAVI_EFFECT
     {
-        NAVI_EFFECT_OFF = 0,
-        NAVI_EFFECT_1 = 1,
-        NAVI_EFFECT_2 = 2,
-        NAVI_EFFECT_SHORT = 5, /* off after three seconds */
+        NAVI_EFFECT_BLINK = 0, /* until another one is set */
+        NAVI_EFFECT_GENERATE = 1,
+        NAVI_EFFECT_DELETE = 2,
+        NAVI_EFFECT_SHORT = 5, /* blinks for three seconds */
         NAVI_EFFECT_NONE = 0xFF
     };
     enum

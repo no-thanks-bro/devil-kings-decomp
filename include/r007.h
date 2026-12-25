@@ -4,6 +4,7 @@
 #include "RoomBase.h"
 #include "cScrSetMdl.h"
 
+/* The guns of the fortress begin to fire. */
 class cR007_EV0704 : public cREvt
 {
 public:
@@ -12,6 +13,7 @@ public:
     virtual void Event_End();
 };
 
+/* The leader of the fortress is beaten: the guns are silent. That is the special mission. */
 class cR007_EV0710 : public cREvt
 {
 public:
@@ -19,6 +21,7 @@ public:
     virtual void Event_End();
 };
 
+/* The player goes on to the last place, and Chosogabe sends out his great war machine. */
 class cR007_ATAT_SET : public cREvt
 {
 public:
@@ -28,6 +31,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* It is destroyed: now Chosogabe comes himself. */
 class cR007_ATAT_DIE : public cREvt
 {
 public:
@@ -50,7 +54,7 @@ public:
     virtual void Event_End();
 };
 
-/* The room with the battery: six guns that shell the way of the player. */
+/* The island of Chosogabe with his fortress, whose six guns shell the way of the player. */
 class r007 : public RoomBase
 {
 public:
@@ -119,22 +123,24 @@ public:
     enum
     {
         BATTERY_NUM = 6,
-        FIRE_CTRL_NUM = 2,
+        FIRE_CTRL_NUM = 2, /* only the second one is used */
         EM_INFO_NUM = 19,
-        EM_INFO_LAST = 18
+        EM_INFO_ATAT = 18 /* the war machine in emuid_tbl */
     };
     /* States of the battle in SYSTEM_WORK::roomFlag, behind the numbers of the events. */
     enum FLAG
     {
         /* each of these starts the event of its number (set_Event) */
+        FLAG_FORT_DIE = 0,
         FLAG_ATAT_SET = 1,
         FLAG_BOSS_SET = 2,
         FLAG_ATAT_DIE = 3,
         FLAG_BOSS_DIE = 4,
+        FLAG_BATTERY_START = 5,
         FLAG_BATTERY = 6,          /* the battery has begun to fire */
         FLAG_BATTERY_END = 7,
         FLAG_START_MSG_END = 9,    /* the messages at the start are over */
-        FLAG_LAST_DEAD_MSG = 28,   /* the message about the last one of emuid_tbl was shown */
+        FLAG_ATAT_DIE_MSG = 28,    /* the message about the lost war machine was shown */
         FLAG_DEAD_A = 37,          /* 37 to 41: a leader is beaten, friends may come */
         FLAG_DEAD_B = 38,
         FLAG_DEAD_C = 39,
@@ -151,12 +157,12 @@ public:
         FLAG_RESCUE_D = 50,
         FLAG_RESCUE_E = 51,
         FLAG_BOSS_NAVI = 52,       /* the map shows where the lord is */
-        FLAG_ATAT_NAVI = 53,
-        FLAG_GATE_MSG = 54,        /* the message in front of the last part of the way was shown */
+        FLAG_FORT_NAVI = 53,       /* the map shows where the fortress is */
+        FLAG_FORT_MSG = 54,        /* the player is near the fortress, the message was shown */
         FLAG_BGM_WAIT = 55,        /* the music changes after a message */
         FLAG_BGM = 56,
         FLAG_SHELL_SE = 57,        /* a shell is heard near the player */
-        FLAG_ATAT = 58             /* the event with the ATAT has begun */
+        FLAG_ATAT = 58             /* the event with the war machine has begun */
     };
 
     r007();
@@ -171,12 +177,14 @@ public:
     void fire_ctrl_init();
     void fire_ctrl_move();
     int check_player_side();
+    /* The shells come down blindly around the player, now and then an aimed one on him. */
     void fire_mekura(FIRE_CTRL_W *w);
     void set_Battery();
     void ctrl_Battery();
     void move_Battery(BATTERY_MDL *battery);
+    /* True when the player has moved less than 50 since the last call. Not used. */
     int check_Plmove();
-    void set_BatteryAtk(f32 *pos, f32 height);
+    void set_BatteryAtk(f32 *pos, f32 power);
     void checkMsgNaviMapEffect();
     void checkRescue();
     void start_Battery() { batteryState = BATTERY_ON; }
@@ -217,7 +225,7 @@ private:
     FIRE_CTRL_W fireCtrl[FIRE_CTRL_NUM]; /* 0x420 */
     int field_0x480;                /* 0x480: only set to 0 */
     u32 seFrame;                    /* 0x484: SEMove: the place in the cycle */
-    u32 seCycle;                    /* 0x488: frames from one distant shot to the next */
+    u32 seCycle;                    /* 0x488: frames until the sounds at the beginning of the way are heard again */
     u8 seNo;                        /* 0x48C: two sounds by turns */
     u8 field_0x48d;                 /* 0x48D: only set to 0 */
     cEmGroupInfo::EM_INFO *emInfo[EM_INFO_NUM]; /* 0x490: those of emuid_tbl */

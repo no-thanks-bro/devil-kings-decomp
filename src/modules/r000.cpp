@@ -520,9 +520,9 @@ void r000::r_Move()
         pEmGroupInfo->unitNaviMapDispSet(UNIT_ENEMY_0, 1, 1);
         pEmGroupInfo->unitNaviMapDispSet(UNIT_ENEMY_1, 1, 1);
         pEmGroupInfo->unitNaviMapDispSet(UNIT_ENEMY_2, 1, 1);
-        pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_0, cEmGroupInfo::NAVI_EFFECT_OFF);
-        pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_1, cEmGroupInfo::NAVI_EFFECT_OFF);
-        pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_2, cEmGroupInfo::NAVI_EFFECT_OFF);
+        pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_0, cEmGroupInfo::NAVI_EFFECT_BLINK);
+        pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_1, cEmGroupInfo::NAVI_EFFECT_BLINK);
+        pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_2, cEmGroupInfo::NAVI_EFFECT_BLINK);
         Game.get_pRoom()->get_pCockpit()->sendMsg(211, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
         Game.get_pRoom()->get_pCockpit()->sendMsg(212, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     }

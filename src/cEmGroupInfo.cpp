@@ -186,15 +186,15 @@ void cEmGroupInfo::setNaviMapEffect(u8 unitNo, u8 effect)
 
     switch (effect) {
     case NAVI_EFFECT_SHORT:
-        unitWork[unitNo].naviEffect = NAVI_EFFECT_OFF;
+        unitWork[unitNo].naviEffect = NAVI_EFFECT_BLINK;
         unitWork[unitNo].naviEffectTime = 180;
         break;
-    case NAVI_EFFECT_OFF:
-        unitWork[unitNo].naviEffect = NAVI_EFFECT_OFF;
+    case NAVI_EFFECT_BLINK:
+        unitWork[unitNo].naviEffect = NAVI_EFFECT_BLINK;
         unitWork[unitNo].naviEffectTime = 0xFFFFFFFF;
         break;
-    case NAVI_EFFECT_1:
-    case NAVI_EFFECT_2:
+    case NAVI_EFFECT_GENERATE:
+    case NAVI_EFFECT_DELETE:
         unitWork[unitNo].naviEffect = effect;
         unitWork[unitNo].naviEffectTime = 1;
         break;
@@ -981,7 +981,7 @@ nextGroup:
                         if (msgNo[3] >= 3)
                             msgNo[3] = 0;
                     }
-                    if (getNaviMapEffect(p->unitNo) == NAVI_EFFECT_OFF)
+                    if (getNaviMapEffect(p->unitNo) == NAVI_EFFECT_BLINK)
                         pEmGroupInfo->setNaviMapEffect(p->unitNo, NAVI_EFFECT_NONE);
                     unitWork[p->unitNo].data.dieTime = -1;
                 }
@@ -1338,7 +1338,7 @@ void cEmGroupInfo::move_act()
                             unitWork[unitWork[p->unitNo].data.turnUnit[j] - 1].data.side != SIDE_FRIEND &&
                             unitWork[unitWork[p->unitNo].data.turnUnit[j] - 1].bossDead && GameRnd() < rate) {
                             chengeUnitTekiMikata(unitWork[p->unitNo].data.turnUnit[j] - 1);
-                            pEmGroupInfo->setNaviMapEffect(unitWork[p->unitNo].data.turnUnit[j] - 1, NAVI_EFFECT_1);
+                            pEmGroupInfo->setNaviMapEffect(unitWork[p->unitNo].data.turnUnit[j] - 1, NAVI_EFFECT_GENERATE);
                             break;
                         }
                     }
@@ -2241,7 +2241,7 @@ void cEmGroupInfo::move_EvtRoot()
                     msgNo[1]++;
                     if (msgNo[1] >= 3)
                         msgNo[1] = 0;
-                    pEmGroupInfo->setNaviMapEffect(i, NAVI_EFFECT_OFF);
+                    pEmGroupInfo->setNaviMapEffect(i, NAVI_EFFECT_BLINK);
                 }
                 if (unitWork[i].data.dieTime == 0) {
                     unitWork[i].timeOver = 1;

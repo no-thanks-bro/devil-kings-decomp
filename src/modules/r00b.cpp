@@ -474,7 +474,7 @@ void r00b::start_Kiba(u32 unitNo, u32 rootNo)
     pEmGroupInfo->unitNaviMapDispSet(unitNo, 1, 1);
     pEmGroupInfo->Event_RootStart_Unit(unitNo, rootNo, 0, 1.0f);
     pEmGroupInfo->setOkRange(unitNo, 40.0f);
-    pEmGroupInfo->setNaviMapEffect(unitNo, cEmGroupInfo::NAVI_EFFECT_OFF);
+    pEmGroupInfo->setNaviMapEffect(unitNo, cEmGroupInfo::NAVI_EFFECT_BLINK);
 }
 
 void r00b::move_KibaTai()

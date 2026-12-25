@@ -13,10 +13,22 @@
 enum
 {
     UNIT_NOBUNAGA = 9,
-    UNIT_ENGUN = 10,
+    UNIT_MARCH = 10, /* friends: they march when the first gate is open */
     EM_NOBUNAGA = 488,
     EM_RANMARU = 219,
     EM_NOUHIME = 816
+};
+
+/* The messages of the room */
+enum
+{
+    MSG_START_0 = 200,
+    MSG_AIM = 201,     /* "Defeat Nobunaga!" */
+    MSG_START_2 = 202, /* no text, like the next one */
+    MSG_START_3 = 203,
+    MSG_EVT00_0 = 206, /* Nobunaga: how well it burns */
+    MSG_EVT00_1 = 207, /* no text */
+    MSG_FIRE = 220     /* he orders Ranmaru to set the fire */
 };
 
 /* The sounds of the room. */
@@ -95,8 +107,8 @@ void cEv008_EVT00::Event_End()
     g_rScr->SetEvClip(1);
     effect_sys.eff_del(EFF_EVT00_0, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
     effect_sys.eff_del(EFF_EVT00_1, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(206, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(207, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_EVT00_0, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_EVT00_1, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
 }
 
 cEv008_EVT01::cEv008_EVT01()
@@ -257,6 +269,7 @@ void cEv008_WIN::Event_End()
     for (int i = r008::MDL_CASTLE; i < r008::MDL_CASTLE_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_Off();
     g_rScr->SetEvClip(-1);
+    /* No place is left where enemies come from. */
     if (Scenario->check_Generater() == 1)
         Scenario->set_SpecialMission(1);
     Flg_on(Sys.roomFlag, ROOM_FLAG_WIN);
@@ -514,13 +527,13 @@ void r008::r_Initialize()
     };
     set_Chara_range(3, charaRange);
 
-    ROOTMOVEONLY rootMove[2] = { { UNIT_ENGUN, 1, 0 }, { UNIT_ENGUN + 1, 1, 0 } };
+    ROOTMOVEONLY rootMove[2] = { { UNIT_MARCH, 1, 0 }, { UNIT_MARCH + 1, 1, 0 } };
     set_Root_Move(2, rootMove);
 
-    set_StMsg(200, -1);
-    set_StMsg(201, UNIT_NOBUNAGA);
-    set_StMsg(202, -1);
-    set_StMsg(203, -1);
+    set_StMsg(MSG_START_0, -1);
+    set_StMsg(MSG_AIM, UNIT_NOBUNAGA);
+    set_StMsg(MSG_START_2, -1);
+    set_StMsg(MSG_START_3, -1);
     door_init();
     pEmGroupInfo->enemyRndSetOff = 1;
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 0);
@@ -535,7 +548,7 @@ void r008::r_Move()
     fire_eff_set_move();
     if (!Flg_ck(Sys.roomFlag, FLAG_PASS_MSG) && PlCtrl.pPl->getWMat2()[3][2] < 4200.0f) {
         Flg_on(Sys.roomFlag, FLAG_PASS_MSG);
-        Game.get_pRoom()->get_pCockpit()->sendMsg(220, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_FIRE, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_ENGUN_00_WAIT) && MSG_BEGUN(MSG_ENGUN_TOUTYAKU)) {
         Flg_off(Sys.roomFlag, FLAG_ENGUN_00_WAIT);
@@ -579,8 +592,8 @@ void r008::r_Move()
         Flg_off(Sys.roomFlag, FLAG_GT_OP_02_ENGUN);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_SINGUN_WAIT) && MSG_BEGUN(MSG_SINGUN_KAISI)) {
-        pEmGroupInfo->Event_RootStart_Unit(UNIT_ENGUN, 1, 0, ROOT_SPEED_DEFAULT);
-        pEmGroupInfo->setNaviMapEffect(UNIT_ENGUN, cEmGroupInfo::NAVI_EFFECT_SHORT);
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_MARCH, 1, 0, ROOT_SPEED_DEFAULT);
+        pEmGroupInfo->setNaviMapEffect(UNIT_MARCH, cEmGroupInfo::NAVI_EFFECT_SHORT);
         Flg_off(Sys.roomFlag, FLAG_SINGUN_WAIT);
     }
 }

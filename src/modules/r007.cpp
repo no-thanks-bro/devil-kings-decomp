@@ -18,22 +18,55 @@
 
 enum
 {
-    UNIT_BOSS = 9,
+    UNIT_CHOSOGABE = 9,
     UNIT_RESCUE_A = 12,
     UNIT_RESCUE_B = 13,
     UNIT_RESCUE_C = 14,
     UNIT_RESCUE_D = 15,
     UNIT_RESCUE_E = 16,
-    UNIT_ATAT = 21,
-    UNIT_ATAT_ACT = 27, /* the same after its event */
+    UNIT_FORT = 21,     /* the fortress with the guns */
+    UNIT_ATAT = 27,     /* the war machine */
     WALL_ATAT = 7,
     MDL_BATTERY = 1,    /* the first of the six guns (cScrSet::mdl) */
     MDL_ATAT_WALL = 7,
-    MSG_START_LAST = 202,
-    MSG_ATAT_NAVI = 206,
-    MSG_BATTERY_END_LAST = 209,
     EFF_SHELL = 1038,
     EFF_GUN_SMOKE = 1039
+};
+
+/* The leaders with an event of their own */
+enum
+{
+    EM_CHOSOGABE = 382,
+    EM_FORT = 528,
+    EM_ATAT = 737
+};
+
+/* The messages of the room */
+enum
+{
+    MSG_START_0 = 200,
+    MSG_START_1 = 201,
+    MSG_START_LAST = 202, /* "Defeat Chosogabe!" */
+    MSG_BATTERY_0 = 203,  /* Chosogabe praises his fortress */
+    MSG_BATTERY_1 = 204,
+    MSG_BATTERY_2 = 205,
+    MSG_FORT_NAVI = 206,     /* with the fortress the guns will fall too */
+    MSG_BATTERY_END_0 = 207, /* the fortress has fallen */
+    MSG_BATTERY_END_1 = 208,
+    MSG_BATTERY_END_LAST = 209,
+    MSG_ATAT_DIE = 210, /* he mourns the money that the machine has cost */
+    MSG_FORT_NEAR = 211 /* protect the fortress! */
+};
+
+/* The sounds of the stage */
+enum
+{
+    SE_GUN = 0,
+    SE_SHELL_AIM = 1, /* an aimed shell is on its way */
+    SE_SHELL = 3,     /* two by turns, like the next ones */
+    SE_SHELL_HIT = 6, /* an aimed shell comes down */
+    SE_WAY_0 = 32,    /* only at the beginning of the way */
+    SE_WAY_1 = 34
 };
 
 /* Leaders whose state the room asks for (r007::emInfo). */
@@ -63,10 +96,10 @@ void cR007_EV0704::Event_Init()
 void cR007_EV0704::Event_End()
 {
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
-    Scenario->call_Msg(203, 0);
-    Scenario->call_Msg(204, 0);
-    Scenario->call_Msg(205, 0);
-    Scenario->call_Msg(MSG_ATAT_NAVI, 0);
+    Scenario->call_Msg(MSG_BATTERY_0, 0);
+    Scenario->call_Msg(MSG_BATTERY_1, 0);
+    Scenario->call_Msg(MSG_BATTERY_2, 0);
+    Scenario->call_Msg(MSG_FORT_NAVI, 0);
     for (int i = 0; i < r007::BATTERY_NUM; i++)
         pScrSetWork->mdl[MDL_BATTERY + i]->Forced_Hide_Off();
     r007 *room = (r007 *)Scenario.room;
@@ -78,8 +111,8 @@ void cR007_EV0704::Event_End()
 void cR007_EV0710::Event_End()
 {
     if (!Flg_ck(Sys.roomFlag, r007::FLAG_ATAT)) {
-        Scenario->call_Msg(207, 0);
-        Scenario->call_Msg(208, 0);
+        Scenario->call_Msg(MSG_BATTERY_END_0, 0);
+        Scenario->call_Msg(MSG_BATTERY_END_1, 0);
         Scenario->call_Msg(MSG_BATTERY_END_LAST, 0);
         Flg_on(Sys.roomFlag, r007::FLAG_BATTERY_END);
         Flg_on(Sys.roomFlag, r007::FLAG_BGM_WAIT);
@@ -98,22 +131,22 @@ void cR007_ATAT_SET::Event_Init()
     Flg_off(Sys.roomFlag, r007::FLAG_BGM_WAIT);
     Scenario->Cancel_TimeEvent(r007::FLAG_BGM);
     Flg_off(Sys.roomFlag, r007::FLAG_BGM);
-    pEmGroupInfo->unitDispSet(UNIT_ATAT, 0);
-    pEmGroupInfo->unitNaviMapDispSet(UNIT_ATAT, 0, 0);
+    pEmGroupInfo->unitDispSet(UNIT_FORT, 0);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_FORT, 0, 0);
 }
 
 void cR007_ATAT_SET::Event_End()
 {
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
     Scenario->revive_Hit_Obj_Event(r007::FLAG_ATAT_SET, 0);
-    pEmGroupInfo->unitDispSet(UNIT_ATAT_ACT, 1);
-    pEmGroupInfo->Event_RootStart_Unit(UNIT_ATAT_ACT, 1, 6, 1.0f);
+    pEmGroupInfo->unitDispSet(UNIT_ATAT, 1);
+    pEmGroupInfo->Event_RootStart_Unit(UNIT_ATAT, 1, cEmGroupInfo::ROOT_LOOP | cEmGroupInfo::ROOT_NO_WARP, 1.0f);
     Scenario->revive_Dead_or_Alive(r007::FLAG_ATAT_DIE, 1);
 }
 
 void cR007_ATAT_SET::Event_FinalEnd()
 {
-    pEmGroupInfo->unitNaviMapDispSet(UNIT_ATAT_ACT, 1, 1);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_ATAT, 1, 1);
 }
 
 void cR007_ATAT_DIE::Event_End()
@@ -129,7 +162,7 @@ void cR007_BOSS_SET::Event_Init()
 
 void cR007_BOSS_SET::Event_End()
 {
-    pEmGroupInfo->unitDispSet(UNIT_BOSS, 1);
+    pEmGroupInfo->unitDispSet(UNIT_CHOSOGABE, 1);
 }
 
 void cR007_BOSS_DIE::Event_End()
@@ -147,23 +180,23 @@ r007::~r007()
 
 void r007::r_Initialize()
 {
-    set_StMsg(200, -1);
-    set_StMsg(201, -1);
+    set_StMsg(MSG_START_0, -1);
+    set_StMsg(MSG_START_1, -1);
     set_StMsg(MSG_START_LAST, -1);
     set_All_Event_Num(6);
-    set_Event(0, &ev0710, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_FORT_DIE, &ev0710, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_ATAT_SET, &evAtatSet, 2104, 2358, NULL);
     set_Event(FLAG_BOSS_SET, &evBossSet, 2106, 2359, NULL);
     set_Event(FLAG_ATAT_DIE, &evAtatDie, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_BOSS_DIE, &evBossDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(5, &ev0704, 2102, 2306, NULL);
+    set_Event(FLAG_BATTERY_START, &ev0704, 2102, 2306, NULL);
     set_Evt_Spflag(FLAG_BOSS_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
-    pEmGroupInfo->unitDispSet(UNIT_BOSS, 0);
-    pEmGroupInfo->unitNaviMapDispSet(UNIT_BOSS, 1, 0);
-    pEmGroupInfo->unitDispSet(UNIT_ATAT, 1);
-    pEmGroupInfo->unitNaviMapDispSet(UNIT_ATAT, 1, 0);
-    pEmGroupInfo->unitDispSet(UNIT_ATAT_ACT, 0);
-    pEmGroupInfo->unitNaviMapDispSet(UNIT_ATAT_ACT, 0, 0);
+    pEmGroupInfo->unitDispSet(UNIT_CHOSOGABE, 0);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_CHOSOGABE, 1, 0);
+    pEmGroupInfo->unitDispSet(UNIT_FORT, 1);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_FORT, 1, 0);
+    pEmGroupInfo->unitDispSet(UNIT_ATAT, 0);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_ATAT, 0, 0);
 
     HOESETONLY hitObj[1] = { { FLAG_ATAT_SET, 8, HIT_OBJ_NORMAL } };
     set_Hit_Obj_Event(1, hitObj);
@@ -174,9 +207,9 @@ void r007::r_Initialize()
         { 315, FLAG_DEAD_C, CHR_CHECK_ON },
         { 341, FLAG_DEAD_D, CHR_CHECK_ON },
         { 357, FLAG_DEAD_E, CHR_CHECK_ON },
-        { 528, 0, CHR_CHECK_ON },
-        { 737, FLAG_ATAT_DIE, 0 },
-        { 382, FLAG_BOSS_DIE, 0 }
+        { EM_FORT, FLAG_FORT_DIE, CHR_CHECK_ON },
+        { EM_ATAT, FLAG_ATAT_DIE, 0 },
+        { EM_CHOSOGABE, FLAG_BOSS_DIE, 0 }
     };
     set_Dead_or_Alive(8, deadOrAlive);
 
@@ -195,8 +228,8 @@ void r007::r_Initialize()
     set_Battery();
     copyVec(oldPlPos, pPl->getWMat2()[3]);
     fire_ctrl_init();
-    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(528, cEmGroupInfo::KEY_ATAT, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(UNIT_ATAT, cEmGroupInfo::NAVI_DRAW_ATAT, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(EM_FORT, cEmGroupInfo::KEY_ATAT, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_FORT, cEmGroupInfo::NAVI_DRAW_ATAT, 1);
     for (int i = 0; i < EM_INFO_NUM; i++)
         emInfo[i] = pEmGroupInfo->getEmGroup_Unique_em_id(emuid_tbl[i]);
 }
@@ -210,15 +243,15 @@ void r007::r_Move()
     gameFrame = Game.get_pRoom()->gameFrameCnt;
     if (!Flg_ck(Sys.roomFlag, FLAG_START_MSG_END) && Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_START_LAST) != 1) {
         Flg_on(Sys.roomFlag, FLAG_START_MSG_END);
-        Flg_on(Sys.roomFlag, 5);
+        Flg_on(Sys.roomFlag, FLAG_BATTERY_START);
     }
-    if (!Flg_ck(Sys.roomFlag, FLAG_GATE_MSG)) {
+    if (!Flg_ck(Sys.roomFlag, FLAG_FORT_MSG)) {
         VEC pos;
 
         copyVec(pos, pPl->getWMat2()[3]);
         if (pos[2] < 3200.0f) {
-            call_Msg(211, 0);
-            Flg_on(Sys.roomFlag, FLAG_GATE_MSG);
+            call_Msg(MSG_FORT_NEAR, 0);
+            Flg_on(Sys.roomFlag, FLAG_FORT_MSG);
         }
     }
     if (Flg_ck(Sys.roomFlag, FLAG_BGM_WAIT) && MSG_BEGUN(MSG_BATTERY_END_LAST)) {
@@ -230,9 +263,9 @@ void r007::r_Move()
             Scenario->change_StageBGM(30, 80, 130, 1);
         Flg_off(Sys.roomFlag, FLAG_BGM);
     }
-    if (!Flg_ck(Sys.roomFlag, FLAG_LAST_DEAD_MSG) && die_check(EM_INFO_LAST)) {
-        call_Msg(210, 0);
-        Flg_on(Sys.roomFlag, FLAG_LAST_DEAD_MSG);
+    if (!Flg_ck(Sys.roomFlag, FLAG_ATAT_DIE_MSG) && die_check(EM_INFO_ATAT)) {
+        call_Msg(MSG_ATAT_DIE, 0);
+        Flg_on(Sys.roomFlag, FLAG_ATAT_DIE_MSG);
     }
     checkRescue();
     checkMsgNaviMapEffect();
@@ -258,9 +291,9 @@ void r007::SEMove()
 
         copyVec(pos, pPl->getWMat2()[3]);
         if (pos[2] > 5640.0f)
-            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), seNo + 34, 0);
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), seNo + SE_WAY_1, 0);
         if (pos[2] > 5450.0f)
-            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), seNo + 32, 0);
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), seNo + SE_WAY_0, 0);
         seNo ^= 1;
         seCycle = (u32)(GameRand_set_sp0_1() * 60.0f) + 150;
     }
@@ -272,7 +305,7 @@ void r007::SEMove()
             pos[2] = GameRand_set_sp0_1() * 50.0f + 50.0f;
             rotVector(pos, pos, GameRand_set_sp1_1() * 3.1415927f);
             sceVu0AddVector(pos, pPl->getWMat2()[3], pos);
-            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), seNo + 3, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), seNo + SE_SHELL, pos, 0, 0, 0, 0);
             seNo ^= 1;
         }
         Set_TimeEvent(FLAG_SHELL_SE, (u32)(GameRand_set_sp0_1() * 330.0f) + 30);
@@ -350,7 +383,8 @@ void r007::fire_mekura(FIRE_CTRL_W *w)
     case FIRE_ACT:
         if (Flg_ck(Sys.roomFlag, FLAG_BATTERY_END)) {
             w->step++;
-            stop_Battery();            break;
+            stop_Battery();
+            break;
         }
         switch (w->fireStep) {
         case FIRE_VOLLEY_INIT:
@@ -363,7 +397,7 @@ void r007::fire_mekura(FIRE_CTRL_W *w)
             w->side = check_player_side();
             if (w->side == PL_SIDE_IN && !w->hit) {
                 if (GameRand_set_sp0_1() * 100.0f < aimRate[w->missNum]) {
-                    SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), 1, pPl->getWMat2()[3], 0, 0, 0, 0);
+                    SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_SHELL_AIM, pPl->getWMat2()[3], 0, 0, 0, 0);
                     w->aim = 1;
                 }
             }
@@ -386,7 +420,8 @@ void r007::fire_mekura(FIRE_CTRL_W *w)
 
             SndSE.seReq3D(bankNo, 210, pPl->getWMat2()[3], 0, 0, 0, 0);
             u8 no;
-            u16 wait;            switch (w->side) {
+            u16 wait;
+            switch (w->side) {
             case PL_SIDE_FRONT:
                 no = GameRnd() % 6;
                 w->pos[0] = firePosFront[no * 2];
@@ -405,7 +440,7 @@ void r007::fire_mekura(FIRE_CTRL_W *w)
                 if (w->aim) {
                     w->pos[1] = GetPosY(w->pos, ATARI_GROUND_PL);
                     set_BatteryAtk(w->pos, 3000.0f);
-                    SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), 6, w->pos, 0, 0, 0, 0);
+                    SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_SHELL_HIT, w->pos, 0, 0, 0, 0);
                     w->aim = 0;
                     w->hit = 1;
                 } else {
@@ -497,7 +532,7 @@ void r007::move_Battery(BATTERY_MDL *battery)
 
         effect_sys.emi_set(EFF_GUN_SMOKE, NULL, NULL, &muzzle->worldMat[0], battery->mdl, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         battery->fire = 0;
-        SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), 0, muzzle->worldMat[0][3], 0, 0, 0, 0);
+        SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_GUN, muzzle->worldMat[0][3], 0, 0, 0, 0);
     }
     if (battery->mdl->motion.moveMotion()) {
         battery->wait = (GameRnd() & 127) + 100;
@@ -520,11 +555,11 @@ int r007::check_Plmove()
     return 0;
 }
 
-void r007::set_BatteryAtk(f32 *pos, f32 height)
+void r007::set_BatteryAtk(f32 *pos, f32 power)
 {
     ATK_CK_WORK atk;
 
-    atk.power = height;
+    atk.power = power;
     atk.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     atk.flag = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08;
     atk.range = 30.0f;
@@ -541,13 +576,13 @@ void r007::checkMsgNaviMapEffect()
 
     if (cockpit->isMsgPlay(MSG_START_LAST)) {
         if (!Flg_ck(Sys.roomFlag, FLAG_BOSS_NAVI)) {
-            pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, cEmGroupInfo::NAVI_EFFECT_SHORT);
+            pEmGroupInfo->setNaviMapEffect(UNIT_CHOSOGABE, cEmGroupInfo::NAVI_EFFECT_SHORT);
             Flg_on(Sys.roomFlag, FLAG_BOSS_NAVI);
         }
-    } else if (cockpit->isMsgPlay(MSG_ATAT_NAVI)) {
-        if (!Flg_ck(Sys.roomFlag, FLAG_ATAT_NAVI)) {
-            pEmGroupInfo->setNaviMapEffect(UNIT_ATAT, cEmGroupInfo::NAVI_EFFECT_SHORT);
-            Flg_on(Sys.roomFlag, FLAG_ATAT_NAVI);
+    } else if (cockpit->isMsgPlay(MSG_FORT_NAVI)) {
+        if (!Flg_ck(Sys.roomFlag, FLAG_FORT_NAVI)) {
+            pEmGroupInfo->setNaviMapEffect(UNIT_FORT, cEmGroupInfo::NAVI_EFFECT_SHORT);
+            Flg_on(Sys.roomFlag, FLAG_FORT_NAVI);
         }
     }
 }

@@ -3,6 +3,7 @@
 
 #include "RoomBase.h"
 
+/* The burning castle comes into sight. */
 class cEv008_EVT00 : public cREvt
 {
 public:
@@ -11,6 +12,7 @@ public:
     virtual void Event_End();
 };
 
+/* Not used: nothing starts it. */
 class cEv008_EVT01 : public cREvt
 {
 public:
@@ -26,6 +28,7 @@ public:
     virtual void Event_End();
 };
 
+/* Not used: the defeat of Ranmaru starts GT_OP_01 itself. */
 class cEv008_RANMARU_DIE : public cREvt
 {
 public:
@@ -33,6 +36,7 @@ public:
     virtual void Event_End();
 };
 
+/* He flees and does not die. The room switches the events .._NIGE off, all of them. */
 class cEv008_RANMARU_NIGE : public cREvt
 {
 public:
@@ -48,6 +52,7 @@ public:
     virtual void Event_End();
 };
 
+/* Not used: the defeat of Nouhime starts GT_OP_02 itself. */
 class cEv008_NOUHIME_DIE : public cREvt
 {
 public:
@@ -62,6 +67,7 @@ public:
     virtual void Event_End();
 };
 
+/* The last fight: a wall closes its place. */
 class cEv008_NOBUNAGA : public cREvt
 {
 public:
@@ -119,6 +125,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* An officer is beaten, friends come. */
 class cEv008_ENGUN_00 : public cREvt
 {
 public:
@@ -133,6 +140,7 @@ public:
     virtual void Event_Init();
 };
 
+/* The burning castle of Nobunaga. Ranmaru and Nouhime hold the gates on the way to him. */
 class r008 : public RoomBase
 {
 public:
@@ -170,7 +178,7 @@ public:
         FLAG_ENGUN_01 = 16,
         FLAG_HIT = 18,         /* the player comes to a place where another fire burns, one for each of fire[] */
         FLAG_FIRE = 24,        /* this fire burns, one for each of fire[] */
-        FLAG_PASS_MSG = 30,    /* the message on the way was said */
+        FLAG_PASS_MSG = 30,    /* Nobunaga's order to set the fire was heard */
         FLAG_NOUHIME_DIE_ENGUN = 31,  /* these wait for the message that friends have come, then their units appear */
         FLAG_NOUHIME_NIGE_ENGUN = 32,
         FLAG_GT_OP_02_ENGUN = 33,
