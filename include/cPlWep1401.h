@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* What cPl14 holds in its left hand: its sheath (GUESS). */
 class cPlWep1401 : public cPlWep
 {
 public:

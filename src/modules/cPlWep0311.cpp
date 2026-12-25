@@ -24,7 +24,7 @@ void cPlWep0311::Initialize()
     cParts::scale[0] = 1.0f;
     cParts::scale[1] = 1.0f;
     cParts::scale[2] = 1.0f;
-    attachParent(parentPl, 2);
+    attachParent(parentPl, PL_PARTS_BODY);
     attackNum = 1;
     keep_AttackTbl(1);
     attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
@@ -58,6 +58,7 @@ void cPlWep0311::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 {
 }
 
+/* Its motion follows that of the player when the sequence asks for it. */
 void cPlWep0311::plWepCk()
 {
     u8 motNo = 0;

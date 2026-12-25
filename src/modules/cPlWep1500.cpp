@@ -12,6 +12,7 @@ enum
 {
     EVENT_7D0 = 0x7D0,     /* cPl::plEventFileCode: the one scene in which the weapon moves with the player */
     SEQ_HIDE = 0x40000000, /* a bit of _Motion::seqFlag */
+    EFF_ZANZOU = 0x2D8,
     EFF_ARMOR = 0x3A2
 };
 
@@ -71,7 +72,7 @@ void cPlWep1500::Initialize()
     }
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    zanzouEff[0][0].effNo = 0x2D8;
+    zanzouEff[0][0].effNo = EFF_ZANZOU;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;
@@ -105,6 +106,7 @@ void cPlWep1500::r0_move()
     }
 }
 
+/* It moves with the player. The left one is not seen while the player glides, for then that hand holds the wings. */
 void cPlWep1500::r0_move0()
 {
     alpha = parentPl->alpha;
@@ -139,7 +141,7 @@ void cPlWep1500::r0_move0()
     }
 }
 
-/* A piece of armor */
+/* A piece of armor: it hurts who touches it. */
 void cPlWep1500::r0_move1()
 {
     int motNo;
@@ -211,6 +213,7 @@ int cPlWep1500::getSetMotNo()
     return motNo;
 }
 
+/* The time of the armor is over, or the player is beaten: this piece goes away. */
 int cPlWep1500::armor_end_ck()
 {
     cPl15 *pl = dynamic_cast<cPl15 *>(parentPl);

@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The two weapons of cPl10. */
 class cPlWep1000 : public cPlWep
 {
 public:

@@ -9,6 +9,11 @@
 #include "libgraph.h"
 #include "main.h"
 
+enum
+{
+    EFF_ZANZOU = 0x244
+};
+
 cPlWep1000::cPlWep1000()
 {
 }
@@ -34,9 +39,9 @@ void cPlWep1000::Initialize()
     setAttackTbl(this, 1, 0, 6.0f, 0.0f, 0.0f, 6.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    zanzouEff[0][0].effNo = 0x244;
+    zanzouEff[0][0].effNo = EFF_ZANZOU;
     zanzouEff[1][0].partsNo = 0;
-    zanzouEff[1][0].effNo = 0x244;
+    zanzouEff[1][0].effNo = EFF_ZANZOU;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;
@@ -58,6 +63,7 @@ void cPlWep1000::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
+/* As that of cPlWep, but a blow of the style 1 can begin to suck the life out of an enemy that it has hit. */
 void cPlWep1000::attack()
 {
     if (!(wepFlag & WEP_FLAG_ATTACK))
@@ -79,7 +85,7 @@ void cPlWep1000::attack()
         parentPl->set_plAtkWork(&work, attackRange[i], (cPl::CPL_ATK_TYPE)type, step, hitSe);
         cParts *parts = getPartsPtr(attackPartsNo[i]);
         copyVec(pos, attackPos[i]);
-        if (attackPosScaleType)
+        if (attackPosScaleType != cPl::ATTACK_POS_SCALE_TYPE_L)
             attackPosScale(i, pos, work);
         sceVu0ApplyMatrix(oldPos, parts->get_oldLMat()[0], pos);
         sceVu0ApplyMatrix(pos, parts->getWMat2()[0], pos);

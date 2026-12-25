@@ -16,6 +16,15 @@ enum
     SEQ_HIDE = 0x40000000 /* a bit of _Motion::seqFlag */
 };
 
+/* The trails, by cPl::zanzouKind (the left weapon: zanzouKindSub) */
+enum
+{
+    EFF_ZANZOU = 0x160,
+    EFF_ZANZOU_2 = 0x9F,
+    EFF_ZANZOU_3 = 0x88,
+    EFF_ZANZOU_4 = 0x1D3
+};
+
 cPlWep0900::cPlWep0900()
 {
 }
@@ -40,13 +49,13 @@ void cPlWep0900::Initialize()
     setAttackTbl(this, 0, 1, 7.0f, 0.0f, 0.0f, 5.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 1;
-    zanzouEff[0][0].effNo = 0x160;
+    zanzouEff[0][0].effNo = EFF_ZANZOU;
     zanzouEff[1][0].partsNo = 1;
-    zanzouEff[1][0].effNo = 0x9F;
+    zanzouEff[1][0].effNo = EFF_ZANZOU_2;
     zanzouEff[2][0].partsNo = 1;
-    zanzouEff[2][0].effNo = 0x88;
+    zanzouEff[2][0].effNo = EFF_ZANZOU_3;
     zanzouEff[3][0].partsNo = 1;
-    zanzouEff[3][0].effNo = 0x1D3;
+    zanzouEff[3][0].effNo = EFF_ZANZOU_4;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;
@@ -68,6 +77,7 @@ void cPlWep0900::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
+/* It moves with the player. The left one is not seen while the player glides, for then that hand holds the wings. */
 void cPlWep0900::r0_move()
 {
     alpha = parentPl->alpha;

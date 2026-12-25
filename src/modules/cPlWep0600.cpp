@@ -10,6 +10,11 @@ enum
     MOT_L_ATTACK_JUMP = 73
 };
 
+enum
+{
+    EFF_ZANZOU = 0x3C
+};
+
 cPlWep0600::cPlWep0600()
 {
 }
@@ -24,16 +29,16 @@ void cPlWep0600::Initialize()
     cParts::scale[0] = 1.0f;
     cParts::scale[1] = 1.0f;
     cParts::scale[2] = 1.0f;
-    attachParent(parentPl, 8);
+    attachParent(parentPl, PL_PARTS_HAND_R);
     attackNum = 1;
-    keep_AttackTbl(1);
+    keep_AttackTbl(1); /* a slip: the style 2 uses three places (plWepCk) */
     attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     setAttackTbl(this, 0, 0, 10.0f, 0.0f, 8.0f, 10.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    zanzouEff[0][0].effNo = 0x3C;
+    zanzouEff[0][0].effNo = EFF_ZANZOU;
     zanzouEff[1][0].partsNo = 0;
-    zanzouEff[1][0].effNo = 0x3C;
+    zanzouEff[1][0].effNo = EFF_ZANZOU;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;
@@ -87,14 +92,14 @@ void cPlWep0600::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
         setAttackTbl(this, 0, 0, 10.0f, 0.0f, 8.0f, 10.0f);
         break;
     case cPl::ATTACK_POS_SCALE_TYPE_SP:
-        switch (subKind) { /* how far the shot of the super combo reaches */
-        case 0:
+        switch (subKind) {
+        case SP_REACH_40:
             setAttackTbl(this, 0, 0, 40.0f, 0.0f, 0.0f, 0.0f);
             break;
-        case 1:
+        case SP_REACH_80:
             setAttackTbl(this, 0, 0, 80.0f, 0.0f, 0.0f, 0.0f);
             break;
-        case 2:
+        case SP_REACH_60:
             setAttackTbl(this, 0, 0, 60.0f, 0.0f, 0.0f, 0.0f);
             break;
         }
@@ -137,6 +142,7 @@ void cPlWep0600::plWepCk()
         setAttackTbl(this, 0, 0, 8.0f, 0.0f, 0.0f, -15.0f);
 }
 
+/* From the back of a horse the places that strike are seen from the weapon, else from the player. */
 void cPlWep0600::attack()
 {
     VEC pos;
@@ -164,7 +170,7 @@ void cPlWep0600::attack()
             parentPl->set_plAtkWork(&work, attackRange[j], (cPl::CPL_ATK_TYPE)type, step, hitSe);
             cParts *parts = getPartsPtr(attackPartsNo[j]);
             copyVec(pos, attackPos[j]);
-            if (attackPosScaleType)
+            if (attackPosScaleType != cPl::ATTACK_POS_SCALE_TYPE_L)
                 attackPosScale(j, pos, work);
             sceVu0ApplyMatrix(oldPos, parts->get_oldLMat()[0], pos);
             sceVu0ApplyMatrix(pos, parts->getWMat2()[0], pos);
@@ -182,7 +188,7 @@ void cPlWep0600::attack()
             oldPos = parentPl->pos;
             pos = parentPl->pos;
             copyVec(pos, attackPos[i]);
-            if (attackPosScaleType)
+            if (attackPosScaleType != cPl::ATTACK_POS_SCALE_TYPE_L)
                 attackPosScale(i, pos, work);
             sceVu0ApplyMatrix(oldPos, parentPl->get_oldWMat()[0], pos);
             sceVu0ApplyMatrix(pos, parentPl->getWMat2()[0], pos);

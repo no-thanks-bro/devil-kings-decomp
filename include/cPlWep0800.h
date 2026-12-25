@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The hammer of cPl08. subKind 1: it fights without it, and only its hands strike. */
 class cPlWep0800 : public cPlWep
 {
 public:

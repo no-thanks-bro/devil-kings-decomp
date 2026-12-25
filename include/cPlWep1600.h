@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The weapon of cPl16 to cPl20. Of cPl16 there is a second one, with subKind 1, that hangs on the body. */
 class cPlWep1600 : public cPlWep
 {
 public:

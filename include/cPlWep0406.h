@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The long gun of the style 1 of cPl04. */
 class cPlWep0406 : public cPlWep
 {
 public:

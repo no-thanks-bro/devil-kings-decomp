@@ -222,3 +222,10 @@ Forms that other players can use:
 - `eff_del` with `EFF_KIND_0` for an effect set with `EFF_KIND_PL_ATTACK` finds nothing (cPl07, cPl11). Worth a look in cPl14 to cPl20.
 - "Style 5" is `RYUHA5`, counted from 0. In `cPlWep0905`, `cPlWep1505` and `cPl15.h` "the fourth", "the fifth" mean 4 and 5 too.
 - Without a name: what the second weapon of cPl08 is (`wep1On`), `plWep[2]` of cPl07 (seen in one scene only) and of cPl12, the effects and motions marked GUESS or with a number in their names.
+
+## Read in full by a second reader: cPl14 to cPl20, all the weapons and their headers
+
+- cPl15 is cPl09 with other effects, 1505 is a part of 0905, 1507 is 0907, 1400 is 0600, 1500 has 0900 in it: a change in one belongs in the other too.
+- `keep_AttackTbl(n)` with less room than places used: 0312, 0400, 0600, 1400. The slips are noted there.
+- `cPlWep0310` to `0312` hang on the body (`PL_PARTS_BODY`), 0310 has a cloth, and in 0312 four parts one behind the other strike: that speaks for a cloak, not for the long weapon of `cPl03::WEP_NAGINATA` (a GUESS). A look at the model would prove it.
+- `cPlWep0607` is created nowhere. Without a name: motion 9 (0311), part 10 of cPl16, the kinds of `hitSe`.

@@ -77,6 +77,7 @@ void cPlWep0500::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
+/* The effects of the weapons 2 to 4; a scene has its own ones (group 1). A part of the weapon 3 turns. */
 void cPlWep0500::plWepCk()
 {
     u8 group;

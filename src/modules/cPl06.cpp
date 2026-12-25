@@ -5,7 +5,7 @@
 #include "cEffSys.h"
 #include "cEmCtrl.h"
 #include "cIdDrawManager.h"
-#include "cPlWep.h"
+#include "cPlWep0600.h"
 #include "cVoice.h"
 #include "caplib.h"
 #include "em_sub.h"
@@ -913,8 +913,8 @@ void cPl06::r1_spCombo()
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plWep[0]->subKind = 0;
-                plWep[0]->subKind = 1;
+                plWep[0]->subKind = cPlWep0600::SP_REACH_40;
+                plWep[0]->subKind = cPlWep0600::SP_REACH_80;
                 attackStep = 3;
                 rno2 = 6;
             }
@@ -925,7 +925,7 @@ void cPl06::r1_spCombo()
     case 3:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plWep[0]->subKind = 1;
+                plWep[0]->subKind = cPlWep0600::SP_REACH_80;
                 attackStep = 3;
                 rno2 = 6;
             }
@@ -938,14 +938,14 @@ void cPl06::r1_spCombo()
     case 5:
         if (motFramePassCheck(20.0f) == 1) {
             attackStep = 3;
-            plWep[0]->subKind = 1;
+            plWep[0]->subKind = cPlWep0600::SP_REACH_80;
         }
         if (cPl06_Keyck_sp_0() != 1)
             rno2++;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 attackStep = 2;
-                plWep[0]->subKind = 2;
+                plWep[0]->subKind = cPlWep0600::SP_REACH_60;
                 rno2++;
             }
         }

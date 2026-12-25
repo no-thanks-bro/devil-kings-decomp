@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The sheaths of cPl01. While the sequence has SEQ_WEP_CHANGE the ones with subKind 1 are seen, else the others. */
 class cPlWep0105 : public cPlWep
 {
 public:

@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The weapon in the left hand of cPl03, for its second attack. */
 class cPlWep0301 : public cPlWep
 {
 public:

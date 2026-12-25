@@ -13,7 +13,6 @@ enum
 /* The motions of the player in which the weapon strikes in its own way */
 enum
 {
-    MOT_H_ATTACK_JUMP_LOOP = 72,
     MOT_L_ATTACK_JUMP = 73
 };
 
@@ -31,9 +30,9 @@ void cPlWep1400::Initialize()
     cParts::scale[0] = 1.0f;
     cParts::scale[1] = 1.0f;
     cParts::scale[2] = 1.0f;
-    attachParent(parentPl, 8);
+    attachParent(parentPl, PL_PARTS_HAND_R);
     attackNum = 2;
-    keep_AttackTbl(2);
+    keep_AttackTbl(2); /* a slip: the style 3 uses three places (plWepCk) */
     attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     setAttackTbl(this, 0, 0, 10.0f, 0.0f, 8.0f, 10.0f);
     zanzouEffCallPartsNum = 1;
@@ -126,7 +125,7 @@ void cPlWep1400::plWepCk()
     if (parentPl->motion.motion[MOTION_HALF_0].motionNo == MOT_L_ATTACK_JUMP) {
         setAttackTbl(this, 0, 0, 10.0f, 0.0f, 5.0f, 10.0f);
     }
-    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == MOT_H_ATTACK_JUMP_LOOP) {
+    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_H_ATTACK_JUMP_LOOP) {
         setAttackTbl(this, 0, 0, 10.0f, 0.0f, 15.0f, 10.0f);
     }
     if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_UMA_L_ATTACK) {
@@ -134,6 +133,7 @@ void cPlWep1400::plWepCk()
     }
 }
 
+/* From the back of a horse the places that strike are seen from the weapon, else from the player. */
 void cPlWep1400::attack()
 {
     VEC pos;
@@ -161,7 +161,7 @@ void cPlWep1400::attack()
             parentPl->set_plAtkWork(&work, attackRange[j], (cPl::CPL_ATK_TYPE)type, step, hitSe);
             cParts *parts = getPartsPtr(attackPartsNo[j]);
             copyVec(pos, attackPos[j]);
-            if (attackPosScaleType)
+            if (attackPosScaleType != cPl::ATTACK_POS_SCALE_TYPE_L)
                 attackPosScale(j, pos, work);
             sceVu0ApplyMatrix(oldPos, parts->get_oldLMat()[0], pos);
             sceVu0ApplyMatrix(pos, parts->getWMat2()[0], pos);
@@ -179,7 +179,7 @@ void cPlWep1400::attack()
             oldPos = parentPl->pos;
             pos = parentPl->pos;
             copyVec(pos, attackPos[i]);
-            if (attackPosScaleType)
+            if (attackPosScaleType != cPl::ATTACK_POS_SCALE_TYPE_L)
                 attackPosScale(i, pos, work);
             sceVu0ApplyMatrix(oldPos, parentPl->get_oldWMat()[0], pos);
             sceVu0ApplyMatrix(pos, parentPl->getWMat2()[0], pos);

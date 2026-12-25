@@ -5,7 +5,6 @@
 #include "cEffSys.h"
 #include "cEmCtrl.h"
 
-/* The wings with which the player glides */
 enum
 {
     MOT_FLY,
@@ -70,6 +69,7 @@ void cPlWep0907::r0_init()
     Hide();
 }
 
+/* Out of sight until the player glides; then the motion of the wings, a sound every 23 frames, and the end. */
 void cPlWep0907::r0_move()
 {
     if (parentPl->rno1 == PL_RNO1_EVENT) {

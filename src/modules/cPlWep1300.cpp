@@ -83,7 +83,7 @@ void cPlWep1300::Initialize()
     cParts::scale[2] = 1.0f;
     switch (subKind) {
     case KIND_MODE:
-        attachParent(parentPl, 1);
+        attachParent(parentPl, PL_PARTS_WAIST);
         break;
     case KIND_SP:
     case KIND_SHIELD:

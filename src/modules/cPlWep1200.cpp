@@ -4,6 +4,13 @@
 #include "AtariCtrl.h"
 #include "cEmCtrl.h"
 
+/* The trails, by cPl::zanzouKind (the left weapon: zanzouKindSub) */
+enum
+{
+    EFF_ZANZOU = 0x284,
+    EFF_ZANZOU_2 = 0x2EA
+};
+
 /* rno1 of the second weapon */
 enum
 {
@@ -39,9 +46,9 @@ void cPlWep1200::Initialize()
     setAttackTbl(this, 1, 0, 8.0f, 0.0f, 0.0f, 16.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    zanzouEff[0][0].effNo = 0x284;
+    zanzouEff[0][0].effNo = EFF_ZANZOU;
     zanzouEff[1][0].partsNo = 0;
-    zanzouEff[1][0].effNo = 0x2EA;
+    zanzouEff[1][0].effNo = EFF_ZANZOU_2;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;

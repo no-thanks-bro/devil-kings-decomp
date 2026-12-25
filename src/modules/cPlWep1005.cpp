@@ -10,7 +10,14 @@
 #include "libgraph.h"
 #include "main.h"
 
-/* The pieces of armour that fly around cPl10 in his style 4: `subKind` is the number of the piece. */
+/* rno1 */
+enum
+{
+    R1_ARMOR_HIDE,
+    R1_ARMOR_START,
+    R1_ARMOR_LOOP_INIT,
+    R1_ARMOR_LOOP
+};
 
 enum
 {
@@ -20,6 +27,7 @@ enum
 
 enum
 {
+    EFF_ZANZOU = 0x160,
     EFF_ARMOR_START = 0x413,
     EFF_ARMOR_SHOW = 0x416,
     EFF_ARMOR_LOOP = 0x417,
@@ -45,9 +53,9 @@ void cPlWep1005::Initialize()
     attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 1;
-    zanzouEff[0][0].effNo = 0x160;
+    zanzouEff[0][0].effNo = EFF_ZANZOU;
     zanzouEff[1][0].partsNo = 1;
-    zanzouEff[1][0].effNo = 0x160;
+    zanzouEff[1][0].effNo = EFF_ZANZOU;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;
@@ -78,7 +86,7 @@ void cPlWep1005::r0_move()
         return;
     }
     switch (rno1) {
-    case 0:
+    case R1_ARMOR_HIDE:
         Hide();
         if ((parentPl->plFlag & PLFLG_ARMOR) && subKind < parentPl->armorNum) {
             rno1++;
@@ -89,7 +97,7 @@ void cPlWep1005::r0_move()
             seReq = parentPl->get_useryuhaIdx();
         }
         break;
-    case 1: {
+    case R1_ARMOR_START: {
         Hide();
         if (armor_end_ck() == 1)
             return;
@@ -103,14 +111,14 @@ void cPlWep1005::r0_move()
             Show();
         break;
     }
-    case 2: {
+    case R1_ARMOR_LOOP_INIT: {
         rno1++;
         Show();
         u32 motNo = MOT_ARMOR_LOOP + subKind * 2;
         motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f, _Motion::FLAG_LOOP);
         ownMotion = 0;
     }
-    case 3:
+    case R1_ARMOR_LOOP:
         Show();
         if (armor_end_ck() == 1)
             return;
@@ -152,10 +160,11 @@ void cPlWep1005::attackPosScale(u32 no, VEC &, ATK_CK_WORK &work)
     }
 }
 
+/* A blow has broken this piece, or the player is beaten: it goes away. */
 int cPlWep1005::armor_end_ck()
 {
     if (!(parentPl->plFlag & PLFLG_ARMOR) || parentPl->isEmDie() || subKind >= parentPl->armorNum) {
-        rno1 = 0;
+        rno1 = R1_ARMOR_HIDE;
         Hide();
         if (parentPl->nowDamage) {
             effect_sys.emi_set(EFF_ARMOR_BREAK, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,

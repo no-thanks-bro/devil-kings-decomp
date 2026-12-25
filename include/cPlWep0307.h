@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The things that come in the style 3 of cPl03; subKind: which one. */
 class cPlWep0307 : public cPlWep
 {
 public:

@@ -7,7 +7,6 @@
 #include "libgraph.h"
 #include "main.h"
 
-/* A hammer: its head grows and shrinks with the blows. */
 enum
 {
     PARTS_WEP = 0,
@@ -28,10 +27,9 @@ enum
     SEQ_WEP_SHOW = 0x10000000
 };
 
-/* The one that grows most */
 enum
 {
-    WEP_KIND_BIG = 5
+    WEP_KIND_BIG = 5 /* the one that grows most */
 };
 
 cPlWep0800::cPlWep0800()
@@ -131,6 +129,7 @@ void cPlWep0800::attackPosScale(u32, VEC &, ATK_CK_WORK &)
     }
 }
 
+/* How large it is: it grows and shrinks with the blows of the player. ownMotion: its size has been changed. */
 void cPlWep0800::plWepCk()
 {
     int type = parentPl->get_nowAttackType();
@@ -281,7 +280,7 @@ void cPlWep0800::attack()
             parentPl->set_plAtkWork(&work, attackRange[i], (cPl::CPL_ATK_TYPE)type, step, 0);
         cParts *parts = getPartsPtr(attackPartsNo[i]);
         copyVec(pos, attackPos[i]);
-        if (attackPosScaleType)
+        if (attackPosScaleType != cPl::ATTACK_POS_SCALE_TYPE_L)
             attackPosScale(i, pos, work);
         sceVu0ApplyMatrix(oldPos, parts->get_oldLMat()[0], pos);
         sceVu0ApplyMatrix(pos, parts->getWMat2()[0], pos);

@@ -9,6 +9,11 @@ enum
     EVT_FILE_WEP = 0x78E /* cPl::plEventFileCode: the scene in which the second bow is seen */
 };
 
+enum
+{
+    EFF_ZANZOU = 0x6B
+};
+
 cPlWep0700::cPlWep0700()
 {
 }
@@ -34,7 +39,7 @@ void cPlWep0700::Initialize()
     setAttackTbl(this, no++, 0, 4.0f, 0.0f, 0.0f, 6.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    zanzouEff[0][0].effNo = 0x6B;
+    zanzouEff[0][0].effNo = EFF_ZANZOU;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;
@@ -68,6 +73,7 @@ void cPlWep0700::r0_move()
     }
 }
 
+/* It moves with the player. */
 void cPlWep0700::r0_move0()
 {
     if (wepFlag & WEP_FLAG_RESET_MOVE)
@@ -84,6 +90,7 @@ void cPlWep0700::r0_move0()
     }
 }
 
+/* The second bow. */
 void cPlWep0700::r0_move1()
 {
     switch (rno1) {

@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The pieces of armour that fly around cPl11 in its style 4; subKind: which one. */
 class cPlWep1107 : public cPlWep
 {
 public:

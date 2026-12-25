@@ -46,6 +46,7 @@ void cPlWep0406::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
+/* The places that strike are seen from the player. */
 void cPlWep0406::attack()
 {
     if (wepNo == 1) {

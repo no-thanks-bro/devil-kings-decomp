@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The two weapons of cPl15; subKind 1: a piece of armor of its style 5. */
 class cPlWep1500 : public cPlWep
 {
 public:

@@ -5,10 +5,9 @@
 #include "cEmCtrl.h"
 #include "cPlCtrl.h"
 
-/* The bit of a sequence of the player at which it begins to move by itself */
 enum
 {
-    SEQ_WEP_START = 0x1000000
+    EFF_ZANZOU = 0xC5
 };
 
 cPlWep0607::cPlWep0607()
@@ -31,9 +30,9 @@ void cPlWep0607::Initialize()
     setAttackTbl(this, 0, 0, 5.0f, 0.0f, 0.0f, 0.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    zanzouEff[0][0].effNo = 0xC5;
+    zanzouEff[0][0].effNo = EFF_ZANZOU;
     zanzouEff[1][0].partsNo = 0;
-    zanzouEff[1][0].effNo = 0xC5;
+    zanzouEff[1][0].effNo = EFF_ZANZOU;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 33;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 33;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 33;
@@ -63,6 +62,6 @@ void cPlWep0607::plWepCk()
     parentPl = PlCtrl.get_pPl();
     u32 seq = parentPl->motion.motion[MOTION_HALF_0].seqFlag;
     copyVec(pos, parentPl->pos);
-    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_DM_13 && seqCallfreeChk(seq, SEQ_WEP_START))
+    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_DM_13 && seqCallfreeChk(seq, PL_SEQ_EFF))
         motion.setMotion(motionPtr, 0, NULL, 0, NULL, 0, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
 }

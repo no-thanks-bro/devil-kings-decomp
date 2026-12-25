@@ -50,6 +50,7 @@ void cPlWep0301::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
+/* Something that the player wears makes its second attack reach further. */
 void cPlWep0301::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
 {
     if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_L2 && (parentPl->equipFlag & PL_EQUIPFLG_L2_STRONG)) {

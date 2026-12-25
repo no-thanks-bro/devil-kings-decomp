@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* A thing at the place of the player that begins to move when a blow makes it reel (PL_MOT_DM_13). Nothing creates it. */
 class cPlWep0607 : public cPlWep
 {
 public:

@@ -12,6 +12,11 @@ enum /* WepKind */
     WEP_KIND_TURNED = 5 /* the first one is held at an angle */
 };
 
+enum
+{
+    EFF_ZANZOU = 0x60
+};
+
 cPlWep0200::cPlWep0200()
 {
 }
@@ -23,7 +28,7 @@ cPlWep0200::~cPlWep0200()
 void cPlWep0200::Initialize()
 {
     /* The parts of the player that the weapons hang on */
-    int partsNo[4] = {8, 13, 6, 11};
+    int partsNo[4] = {PL_PARTS_HAND_R, PL_PARTS_HAND_L, PL_PARTS_ARM_R, PL_PARTS_ARM_L};
 
     commonInitialize();
     cParts::scale[0] = 1.0f;
@@ -37,9 +42,9 @@ void cPlWep0200::Initialize()
     setAttackTbl(this, 1, 0, 4.0f, 0.0f, 0.0f, 12.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    zanzouEff[0][0].effNo = 0x60;
+    zanzouEff[0][0].effNo = EFF_ZANZOU;
     zanzouEff[1][0].partsNo = 0;
-    zanzouEff[1][0].effNo = 0x60;
+    zanzouEff[1][0].effNo = EFF_ZANZOU;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;
@@ -94,7 +99,7 @@ void cPlWep0200::attackPosScale(u32, VEC &, ATK_CK_WORK &)
         case 2:
             attackPartsNo[0] = 0;
             attackRange[0] = 6.0f;
-            attackPos[1][0] = -20.0f; /* the x of the second place, not of this one */
+            attackPos[1][0] = -20.0f; /* a slip: the x of the second place, not of this one */
             attackPos[0][1] = 0.0f;
             attackPos[0][2] = 0.0f;
             attackPos[0][3] = 1.0f;
@@ -157,6 +162,7 @@ void cPlWep0200::plWepCk()
     }
 }
 
+/* The steps 2 and 3 of the style 3 are kicks. */
 void cPlWep0200::attack()
 {
     if (parentPl->get_nowAttackType() == cPl::CPL_ATK_TYPE_RYUHA3) {
@@ -179,6 +185,7 @@ void cPlWep0200::attack()
     }
 }
 
+/* It strikes with the weapon. */
 void cPlWep0200::r0_ATK0()
 {
     VEC pos;
@@ -194,7 +201,7 @@ void cPlWep0200::r0_ATK0()
                                 parentPl->get_attackStep(), hitSe);
         cParts *parts = getPartsPtr(attackPartsNo[i]);
         copyVec(pos, attackPos[i]);
-        if (attackPosScaleType)
+        if (attackPosScaleType != cPl::ATTACK_POS_SCALE_TYPE_L)
             attackPosScale(i, pos, work);
         sceVu0ApplyMatrix(oldPos, parts->get_oldWMat()[0], pos);
         sceVu0ApplyMatrix(pos, parts->getWMat2()[0], pos);
@@ -203,6 +210,7 @@ void cPlWep0200::r0_ATK0()
     }
 }
 
+/* It strikes with a part of the player (attackPlPartsNo). */
 void cPlWep0200::r0_ATK1()
 {
     VEC pos;
@@ -218,7 +226,7 @@ void cPlWep0200::r0_ATK1()
                                 parentPl->get_attackStep(), hitSe);
         cParts *parts = parentPl->getPartsPtr((int)attackPlPartsNo[i]);
         copyVec(pos, attackPos[i]);
-        if (attackPosScaleType)
+        if (attackPosScaleType != cPl::ATTACK_POS_SCALE_TYPE_L)
             attackPosScale(i, pos, work);
         sceVu0ApplyMatrix(oldPos, parts->get_oldWMat()[0], pos);
         sceVu0ApplyMatrix(pos, parts->getWMat2()[0], pos);

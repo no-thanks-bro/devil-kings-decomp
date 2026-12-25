@@ -83,6 +83,8 @@ void cPlWep0405::r0_move()
 {
 }
 
+/* The style 2: its motions and effects when the sequence of the player asks for them. A bullet hits the one that it is meant
+   for at once; somewhere in front of the player the others hit the ground. */
 void cPlWep0405::plWepCk()
 {
     VEC offset = {0.0f, 0.0f, 100.0f, 1.0f};

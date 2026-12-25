@@ -7,9 +7,18 @@
 
 class ATK_CK_WORK;
 
+/* The weapon of cPl06. */
 class cPlWep0600 : public cPlWep
 {
 public:
+    /* subKind: here it says how far the super combo reaches */
+    enum
+    {
+        SP_REACH_40,
+        SP_REACH_80,
+        SP_REACH_60
+    };
+
     cPlWep0600();
     virtual ~cPlWep0600();
     virtual void Initialize();

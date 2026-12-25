@@ -71,6 +71,7 @@ void cPlWep0105::r0_move()
     }
 }
 
+/* Never used: no place of it strikes (attackNum). */
 void cPlWep0105::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
 {
     switch (attackPosScaleType) {

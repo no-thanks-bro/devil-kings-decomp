@@ -13,7 +13,7 @@ enum
 enum
 {
     CLOTH_WEP0310 = 0xF92, /* the file of its cloth */
-    MOT_RUN = 50,
+    MOT_RUN = 50, /* never seen: MOT_RUN_2 takes its place at once */
     MOT_RUN_2 = 51,
     MOT_H_ATTACK_JUMP = 200, /* the same numbers as those of the player */
     MOT_H_ATTACK_JUMP_LOOP = 201,
@@ -35,7 +35,7 @@ void cPlWep0310::Initialize()
     cParts::scale[0] = 1.0f;
     cParts::scale[1] = 1.0f;
     cParts::scale[2] = 1.0f;
-    attachParent(parentPl, 2);
+    attachParent(parentPl, PL_PARTS_BODY);
     attackNum = 1;
     keep_AttackTbl(1);
     attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
@@ -77,6 +77,7 @@ void cPlWep0310::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 {
 }
 
+/* Its motion follows that of the player when the sequence asks for it. */
 void cPlWep0310::plWepCk()
 {
     u8 motNo = 0;
@@ -87,10 +88,10 @@ void cPlWep0310::plWepCk()
             wepFlag &= ~WEP_FLAG_RESET_MOVE;
             u32 plMotNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
             if (plMotNo != PL_MOT_WAIT) {
-                if (plMotNo == 1)
+                if (plMotNo == PL_MOT_RUN)
                     motNo = MOT_RUN;
             }
-            if (plMotNo == 1)
+            if (plMotNo == PL_MOT_RUN)
                 motNo = MOT_RUN_2;
             if (plMotNo == MOT_H_ATTACK_JUMP)
                 motNo = MOT_H_ATTACK_JUMP;

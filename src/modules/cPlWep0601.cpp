@@ -18,7 +18,7 @@ void cPlWep0601::Initialize()
     cParts::scale[0] = 1.0f;
     cParts::scale[1] = 1.0f;
     cParts::scale[2] = 1.0f;
-    attachParent(parentPl, 13);
+    attachParent(parentPl, PL_PARTS_HAND_L);
     attackNum = 0;
     keep_AttackTbl(0);
     attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;

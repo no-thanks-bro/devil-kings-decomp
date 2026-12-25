@@ -5,23 +5,16 @@
 #include "cEmCtrl.h"
 #include "cGame.h"
 
-/* The players that carry it */
-/* Where it hangs when no hand holds it */
 enum
 {
-    PARTS_17_20 = 7,
-    PARTS_16 = 10
+    PARTS_SECOND = 10 /* the part of cPl16 that the second one hangs on */
 };
 
+/* The files of its cloth */
 enum
 {
     FILE_CLOTH_PL17 = 0xF93,
     FILE_CLOTH_PL19 = 0xF95
-};
-
-enum
-{
-    MOT_TAME = 97
 };
 
 /* The trails */
@@ -76,9 +69,9 @@ void cPlWep1600::Initialize()
     cParts::scale[1] = 1.0f;
     cParts::scale[2] = 1.0f;
     if (plId == LORD_MOURI || plId == LORD_IMAGAWA)
-        attachParent(parentPl, PARTS_17_20);
+        attachParent(parentPl, PL_PARTS_FOREARM_R);
     else if (plId == LORD_HOUJO && subKind)
-        attachParent(parentPl, PARTS_16);
+        attachParent(parentPl, PARTS_SECOND);
     else if (wepNo != 0)
         attachParent(parentPl, parentPl->get_jntNo(cPl::CPL_JNT_TBL_HAND_L));
     else
@@ -157,10 +150,11 @@ void cPlWep1600::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
     }
 }
 
+/* The cloth on the weapon of cPl19 does not move while it gathers strength. */
 void cPlWep1600::plWepCk()
 {
     if (parentPl->get_PlId() == LORD_CHOSOGABE) {
-        if (parentPl->motion.motion[MOTION_HALF_0].motionNo == MOT_TAME)
+        if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_TAME)
             wepFlag |= WEP_FLAG_CLOTH_RESET;
         else
             wepFlag &= ~WEP_FLAG_CLOTH_RESET;

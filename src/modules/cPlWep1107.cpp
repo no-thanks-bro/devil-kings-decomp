@@ -8,19 +8,26 @@
 #include "caplib.h"
 #include "global.h"
 
-/* cPlWep1107::rno1 */
+/* rno1 */
 enum
 {
-    RNO1_OFF,
-    RNO1_START,
-    RNO1_STARTING,
-    RNO1_LOOP,
-    RNO1_LOOPING
+    R1_ARMOR_HIDE,
+    R1_ARMOR_START_INIT,
+    R1_ARMOR_START,
+    R1_ARMOR_LOOP_INIT,
+    R1_ARMOR_LOOP
+};
+
+/* One motion for each piece */
+enum
+{
+    MOT_LOOP = 0,
+    MOT_START = 5
 };
 
 enum
 {
-    MOT_START = 5, /* one for each piece, and so for the loop from 0 on */
+    EFF_ZANZOU = 0xC5,
     EFF_ARMOR = 0x282,
     EFF_ARMOR_BREAK = 0x283
 };
@@ -42,9 +49,9 @@ void cPlWep1107::Initialize()
     attackNum = 0;
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    zanzouEff[0][0].effNo = 0xC5;
+    zanzouEff[0][0].effNo = EFF_ZANZOU;
     zanzouEff[1][0].partsNo = 0;
-    zanzouEff[1][0].effNo = 0xC5;
+    zanzouEff[1][0].effNo = EFF_ZANZOU;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 33;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 33;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 33;
@@ -73,17 +80,17 @@ void cPlWep1107::r0_move()
         return;
     }
     switch (rno1) {
-    case RNO1_OFF:
+    case R1_ARMOR_HIDE:
         Hide();
         if ((parentPl->plFlag & PLFLG_ARMOR) && subKind < parentPl->armorNum)
             rno1++;
         break;
-    case RNO1_START:
+    case R1_ARMOR_START_INIT:
         rno1++;
         motion.setMotion(motionPtr, MOT_START + subKind, NULL, 0, sequencePtr, MOT_START + subKind, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
         effWait = 0;
-    case RNO1_STARTING:
+    case R1_ARMOR_START:
         Show();
         if (armor_end_ck() == 1)
             return;
@@ -91,11 +98,11 @@ void cPlWep1107::r0_move()
             rno1++;
         eff_call_ck();
         break;
-    case RNO1_LOOP:
+    case R1_ARMOR_LOOP_INIT:
         rno1++;
-        motion.setMotion(motionPtr, subKind, NULL, 0, sequencePtr, subKind, 0.0f, 10.0f,
+        motion.setMotion(motionPtr, MOT_LOOP + subKind, NULL, 0, sequencePtr, MOT_LOOP + subKind, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
-    case RNO1_LOOPING:
+    case R1_ARMOR_LOOP:
         Show();
         if (armor_end_ck() == 1)
             return;
@@ -122,11 +129,12 @@ void cPlWep1107::attackPosScale(u32 no, VEC &attackPos, ATK_CK_WORK &work)
     }
 }
 
+/* A blow has broken this piece, or the player is beaten: it goes away. */
 int cPlWep1107::armor_end_ck()
 {
     if (!(parentPl->plFlag & PLFLG_ARMOR) || (parentPl->emflg & EMFLG_DIE_EVENT) ||
         subKind >= parentPl->armorNum) {
-        rno1 = 0;
+        rno1 = R1_ARMOR_HIDE;
         Hide();
         if (parentPl->nowDamage)
             effect_sys.emi_set(EFF_ARMOR_BREAK, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,

@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The weapons of cPl02: two in the hands, two more on the arms. */
 class cPlWep0200 : public cPlWep
 {
 public:

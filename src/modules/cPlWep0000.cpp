@@ -10,21 +10,20 @@
 
 enum
 {
+    EFF_ZANZOU = 0x277,
     EFF_WEP5 = 0x46B
 };
 
 /* The motions of the player in which the weapon strikes in its own way */
 enum
 {
-    MOT_H_ATTACK_JUMP_LOOP = 72,
     MOT_L_ATTACK_JUMP = 73,
     MOT_SP_COMBO = 110
 };
 
-/* The one that has a motion of its own */
 enum
 {
-    WEP_KIND_MOTION = 5
+    WEP_KIND_MOTION = 5 /* the one that has a motion of its own */
 };
 
 cPlWep0000::cPlWep0000()
@@ -56,7 +55,7 @@ void cPlWep0000::Initialize()
     if (parentPl->get_WepKind() == WEP_KIND_MOTION)
         zanzouEff[0][0].effNo = 0xFFFFFFFF;
     else
-        zanzouEff[0][0].effNo = 0x277;
+        zanzouEff[0][0].effNo = EFF_ZANZOU;
     zanzouEff[1][0].partsNo = 0;
     zanzouEff[1][0].effNo = 0xFFFFFFFF;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
@@ -106,6 +105,7 @@ void cPlWep0000::attackPosScale(u32, VEC &, ATK_CK_WORK &)
     }
 }
 
+/* Where it strikes in the light attacks; and the motion of the kind 5: it begins anew whenever it has ended. */
 void cPlWep0000::plWepCk()
 {
     if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_L) {
@@ -118,7 +118,7 @@ void cPlWep0000::plWepCk()
         setAttackTbl(this, 1, 0, 5.0f, 0.0f, 0.0f, 12.0f);
         setAttackTbl(this, 2, 0, 5.0f, 0.0f, 0.0f, 18.0f);
     }
-    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == MOT_H_ATTACK_JUMP_LOOP) {
+    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_H_ATTACK_JUMP_LOOP) {
         setAttackTbl(this, 0, 0, 5.0f, 0.0f, 0.0f, 0.0f);
         setAttackTbl(this, 1, 0, 5.0f, 0.0f, 0.0f, 12.0f);
         setAttackTbl(this, 2, 0, 5.0f, 0.0f, 0.0f, 18.0f);
@@ -132,7 +132,7 @@ void cPlWep0000::plWepCk()
     }
     u32 seq = parentPl->motion.motion[MOTION_HALF_0].seqFlag;
     if (parentPl->rno1 != PL_RNO1_EVENT) {
-        if (parentPl->get_WepKind() == WEP_KIND_MOTION && seqCallfreeChk(seq, 0x2000000)) {
+        if (parentPl->get_WepKind() == WEP_KIND_MOTION && seqCallfreeChk(seq, PL_SEQ_EFF_2)) {
             motion.setMotion(motionPtr, 0, NULL, 0, NULL, 0, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
             motion.moveMotion();
         }
@@ -144,6 +144,7 @@ void cPlWep0000::plWepCk()
     }
 }
 
+/* The motion of the kind 5; in the super combo it lasts only 40 to 59 frames. */
 void cPlWep0000::r0_move()
 {
     if (parentPl->rno1 == PL_RNO1_EVENT)
@@ -160,6 +161,7 @@ void cPlWep0000::r0_move()
     }
 }
 
+/* In the super combo the places that strike are seen from the player, else from the weapon. */
 void cPlWep0000::attack()
 {
     VEC pos;
@@ -187,7 +189,7 @@ void cPlWep0000::attack()
             parentPl->set_plAtkWork(&work, attackRange[j], (cPl::CPL_ATK_TYPE)type, step, hitSe);
             cParts *parts = getPartsPtr(attackPartsNo[j]);
             copyVec(pos, attackPos[j]);
-            if (attackPosScaleType)
+            if (attackPosScaleType != cPl::ATTACK_POS_SCALE_TYPE_L)
                 attackPosScale(j, pos, work);
             sceVu0ApplyMatrix(oldPos, parts->get_oldLMat()[0], pos);
             sceVu0ApplyMatrix(pos, parts->getWMat2()[0], pos);
@@ -205,7 +207,7 @@ void cPlWep0000::attack()
             oldPos = parentPl->pos;
             pos = parentPl->pos;
             copyVec(pos, attackPos[i]);
-            if (attackPosScaleType)
+            if (attackPosScaleType != cPl::ATTACK_POS_SCALE_TYPE_L)
                 attackPosScale(i, pos, work);
             sceVu0ApplyMatrix(oldPos, parentPl->get_oldWMat()[0], pos);
             sceVu0ApplyMatrix(pos, parentPl->getWMat2()[0], pos);

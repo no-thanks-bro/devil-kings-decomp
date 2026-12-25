@@ -24,7 +24,7 @@ void cPlWep0400::Initialize()
     cParts::scale[2] = 1.0f;
     attachParent(parentPl, partsNo[wepNo]);
     attackNum = 1;
-    keep_AttackTbl(1);
+    keep_AttackTbl(1); /* a slip: the style 5 uses four places (plWepCk) */
     attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     setAttackTbl(this, 0, 0, 20.0f * 0.01f, 0.0f, 0.0f, 0.0f);
     zanzouEffCallPartsNum = 1;
@@ -149,6 +149,7 @@ void cPlWep0400::plWepCk()
         setAttackTbl(this, 0, 0, 6.0f, 0.0f, 0.0f, 1.0f);
 }
 
+/* Which way it strikes: a bullet, the gun, or a part of the player. */
 void cPlWep0400::attack()
 {
     if (wepFlag & WEP_FLAG_SHOT) {
@@ -255,7 +256,7 @@ void cPlWep0400::r0_ATK1()
                                 parentPl->get_attackStep(), hitSe);
         cParts *parts = getPartsPtr(attackPartsNo[i]);
         copyVec(pos, attackPos[i]);
-        if (attackPosScaleType)
+        if (attackPosScaleType != cPl::ATTACK_POS_SCALE_TYPE_L)
             attackPosScale(i, pos, work);
         sceVu0ApplyMatrix(oldPos, parts->get_oldWMat()[0], pos);
         sceVu0ApplyMatrix(pos, parts->getWMat2()[0], pos);
@@ -281,7 +282,7 @@ void cPlWep0400::r0_ATK2()
                                 parentPl->get_attackStep(), 9);
         cParts *parts = parentPl->getPartsPtr((int)attackPlPartsNo[i]);
         copyVec(pos, attackPos[i]);
-        if (attackPosScaleType)
+        if (attackPosScaleType != cPl::ATTACK_POS_SCALE_TYPE_L)
             attackPosScale(i, pos, work);
         sceVu0ApplyMatrix(oldPos, parts->get_oldWMat()[0], pos);
         sceVu0ApplyMatrix(pos, parts->getWMat2()[0], pos);

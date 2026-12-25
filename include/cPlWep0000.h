@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The weapon of cPl00. The one of the kind 5 has a motion of its own that comes again and again. */
 class cPlWep0000 : public cPlWep
 {
 public:

@@ -4,7 +4,6 @@
 #include "AtariCtrl.h"
 #include "cEmCtrl.h"
 
-/* What it wears on its hand (GUESS), seen only in the attacks without the hammer. */
 cPlWep0806::cPlWep0806()
 {
 }

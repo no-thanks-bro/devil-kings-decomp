@@ -33,9 +33,9 @@ void cPlWep0312::Initialize()
     cParts::scale[0] = 1.0f;
     cParts::scale[1] = 1.0f;
     cParts::scale[2] = 1.0f;
-    attachParent(parentPl, 2);
+    attachParent(parentPl, PL_PARTS_BODY);
     attackNum = 1;
-    keep_AttackTbl(1);
+    keep_AttackTbl(1); /* a slip: it uses four places (plWepCk) */
     attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     setAttackTbl(this, 0, 0, 5.0f, 0.0f, 0.0f, 5.0f);
     zanzouEffCallPartsNum = 1;
@@ -96,6 +96,8 @@ void cPlWep0312::attackPosScale(u32, VEC &, ATK_CK_WORK &)
     }
 }
 
+/* Its motion follows that of the player when the sequence asks for it. In the style 1 and in the super combo four places
+   strike. */
 void cPlWep0312::plWepCk()
 {
     u8 motNo = 0;
@@ -115,6 +117,7 @@ void cPlWep0312::plWepCk()
         motion.setMotion(motionPtr, motNo, NULL, 0, NULL, 0, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
 }
 
+/* In the style 4 the first part strikes, else the parts from 2 on; attackPartsNo is not used. */
 void cPlWep0312::attack()
 {
     u32 i = 0;
@@ -133,7 +136,7 @@ void cPlWep0312::attack()
             else
                 parts = getPartsPtr(i + 2);
             copyVec(pos, attackPos[i]);
-            if (attackPosScaleType)
+            if (attackPosScaleType != cPl::ATTACK_POS_SCALE_TYPE_L)
                 attackPosScale(i, pos, work);
             sceVu0ApplyMatrix(oldPos, parts->get_oldWMat()[0], pos);
             sceVu0ApplyMatrix(pos, parts->getWMat2()[0], pos);

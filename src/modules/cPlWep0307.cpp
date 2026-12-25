@@ -67,6 +67,7 @@ void cPlWep0307::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 {
 }
 
+/* It stays with the player; its first motion runs until CHAOS_END, then the last one. */
 void cPlWep0307::plWepCk()
 {
     copyVec(pos, parentPl->pos);
@@ -89,6 +90,7 @@ void cPlWep0307::plWepCk()
     }
 }
 
+/* When the last motion is over the player strikes (CHAOS_HIT), if it is a full one. */
 void cPlWep0307::r0_move()
 {
     if (!(ownMotion & CHAOS_HIT)) {

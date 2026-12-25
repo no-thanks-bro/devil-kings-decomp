@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The wings with which cPl15 glides. */
 class cPlWep1507 : public cPlWep
 {
 public:
