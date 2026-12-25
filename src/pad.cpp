@@ -14,7 +14,9 @@
 enum
 {
     PAD_ID_ANALOG = 7,        /* the controller with two sticks and motors */
-    STICK_MIDDLE = 0x80808080 /* the four values of the sticks */
+    STICK_MIDDLE = 0x80808080, /* the four values of the sticks */
+    STICK_LOW = 80,            /* analog2Digital: outside of these the stick counts as a button */
+    STICK_HIGH = 176
 };
 
 /* PAD_ACT::kind */
@@ -302,15 +304,15 @@ void classPAD_WORK::Pad_set(JOY_WORK *joy, u32 pad)
     joy->on = data[2] << 8 | data[3];
     if (joy->analog2Digital) {
         if (!(joy->on & (SCE_PADLleft | SCE_PADLright))) {
-            if (joy->rawLeftX > 176)
+            if (joy->rawLeftX > STICK_HIGH)
                 joy->on |= SCE_PADLleft;
-            if (joy->rawLeftX < 80)
+            if (joy->rawLeftX < STICK_LOW)
                 joy->on |= SCE_PADLright;
         }
         if (!(joy->on & (SCE_PADLup | SCE_PADLdown))) {
-            if (joy->rawLeftY > 176)
+            if (joy->rawLeftY > STICK_HIGH)
                 joy->on |= SCE_PADLup;
-            if (joy->rawLeftY < 80)
+            if (joy->rawLeftY < STICK_LOW)
                 joy->on |= SCE_PADLdown;
         }
     }

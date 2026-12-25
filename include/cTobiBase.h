@@ -13,6 +13,13 @@ struct TOBI_ATTACK_DATA;
 class cTobiBase : public cEnemy
 {
 public:
+    /* Effects that cTobiCtrl ends too */
+    enum
+    {
+        EFF_BIGARROW_TAME = 0x157,
+        EFF_FIRE_ARROW_DARK = 0x285,
+        EFF_FIRE_ARROW = 0x287
+    };
     enum STATE
     {
         STATE_STANDBY, /* its owner holds it */

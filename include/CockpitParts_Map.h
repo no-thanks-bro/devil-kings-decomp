@@ -15,8 +15,8 @@ class cEnemyHuman;
 enum PointColor
 {
     POINT_COLOR_0 = 0,
-    POINT_COLOR_1 = 1, /* of the player's side */
-    POINT_COLOR_2 = 2, /* of the enemies */
+    POINT_COLOR_FRIEND = 1, /* of the player's side */
+    POINT_COLOR_ENEMY = 2,
     POINT_COLOR_WALL = 3
 };
 
@@ -325,7 +325,10 @@ public:
     };
     enum
     {
-        BAR_KIND_MAX = 3, /* the size of the enemy */
+        BAR_KIND_ZAKO = 0,   /* the size of the enemy: a soldier, */
+        BAR_KIND_BUSYOU = 1, /* a commander, */
+        BAR_KIND_EMPL = 2,   /* one of the characters that the player can be too */
+        BAR_KIND_MAX = 3,
         NAME_TEX_MAX = 3,
         NAME_TEX_LINE = 5, /* names below each other in a texture */
         NAME_BOSS_TOP = 24,

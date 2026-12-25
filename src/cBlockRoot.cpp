@@ -12,11 +12,6 @@
 
 #define SOURCE_FILE "D:/muhon/prog/cBlockRoot.cpp"
 
-enum
-{
-    ROOM_TEST = 32 /* cGame::roomNo: from here on for tests */
-};
-
 cBlockRoot cBR;
 
 cBlockRoot::cBlockRoot()
@@ -42,7 +37,7 @@ void cBlockRoot::Release()
 
 int cBlockRoot::FileRead_URoot()
 {
-    if (Game.roomNo < ROOM_TEST)
+    if (Game.roomNo < STAGE_TEST)
         data = FileReadAlloc(FILE_UNIT_ROOT + Game.get_pRoom()->scrNo, cMemory::HEAP_DEFAULT, NULL);
     else
         data = NULL;

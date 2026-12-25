@@ -30,6 +30,8 @@ enum STAGE
     STAGE_DEFENCE = 16, /* the player's own ground ("BOUEI") */
     STAGE_KAWANAKAJIMA_B = 17, /* as the first one, but against Kenshin */
     STAGE_KAIGAIBAN = 18,
+    STAGE_NUM = 19,
+    STAGE_TEST = 32, /* from here on rooms for tests */
     STAGE_NONE = 0xFF
 };
 

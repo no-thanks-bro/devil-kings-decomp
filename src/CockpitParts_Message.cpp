@@ -170,24 +170,24 @@ bool cCockpit_CharactorMessage::isUseVoiceEffect(const MsgPageInfo *page)
     s16 no = page->type0.param[0] == 0 ? page->type0.param[2] : page->type0.param[1];
     if (no >= FACE_ENEMY_TOP) {
         switch (Game.get_roomNo()) {
-        case 8:
+        case STAGE_HONNOUJI_A:
             if (no >= 13 && no <= 14)
                 isUse = true;
             break;
-        case 2:
-        case 10:
-        case 15:
+        case STAGE_ODAWARA:
+        case STAGE_HONNOUJI_B:
+        case STAGE_YAMAZAKI:
             if (no >= 11 && no <= 14)
                 isUse = true;
             break;
-        case 16:
-            if (Game.get_playerNo() != 3 && Game.get_playerNo() != 4 && Game.get_playerNo() != 7) {
+        case STAGE_DEFENCE:
+            if (Game.get_playerNo() != LORD_NOBUNAGA && Game.get_playerNo() != LORD_NOUHIME && Game.get_playerNo() != LORD_RANMARU) {
                 if (no >= 10 && no <= 14)
                     isUse = true;
             }
             break;
         }
-    } else if (Game.get_playerNo() == 3 || Game.get_playerNo() == 4 || Game.get_playerNo() == 7) {
+    } else if (Game.get_playerNo() == LORD_NOBUNAGA || Game.get_playerNo() == LORD_NOUHIME || Game.get_playerNo() == LORD_RANMARU) {
         if (no >= 3 && no <= 4)
             isUse = true;
     }

@@ -34,6 +34,7 @@ enum MSG_TAG
     MSG_TAG_END = 1,
     MSG_TAG_NEW_LINE = 2,
     MSG_TAG_NEW_PAGE = 3,
+    MSG_TAG_PRIORITY = 5,
     MSG_TAG_TIME = 6,           /* how long the page stays */
     MSG_TAG_COLOR = 110,        /* a number of f_vColorTable */
     MSG_TAG_COLOR_END = 111,
@@ -216,15 +217,26 @@ struct MsgType4
 /* The code at the beginning of a text. */
 struct MsgType
 {
+    /* kind: the number in the name of its MSG_TAG_TYPE_ */
+    enum
+    {
+        KIND_NONE = -1,
+        KIND_TALK = 0,      /* somebody speaks: cCockpit_CharactorMessage */
+        KIND_TACTICS = 1,   /* cCockpit_TacticsMessage */
+        KIND_TACTICS_2 = 2, /* shown in the same way, but no text has it */
+        KIND_3 = 3,
+        KIND_VOICE = 4      /* only a voice */
+    };
+
     MsgType()
     {
-        kind = -1;
+        kind = KIND_NONE;
         type0.init();
         type4.param[0] = -1;
         type4.param[1] = -1;
     }
 
-    s16 kind; /* 0x0: the number in the name of its MSG_TAG_TYPE_, -1 = none */
+    s16 kind; /* 0x0 */
     union     /* 0x2 */
     {
         MsgType0 type0;

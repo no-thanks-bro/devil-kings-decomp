@@ -95,18 +95,18 @@ cEFF_EFM *cEFF_EFM::efmSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
             drawType = EFF_DRAW_POLY3D_SCREEN;
     }
     switch (data->sizeRandAxis) {
-        case 4:
+        case EFF_AXIS_ALL:
             size[0] = Adjust_theta(size[0] + data->sizeRand * Rand_set_sp1_1());
             size[1] = Adjust_theta(size[1] + data->sizeRand * Rand_set_sp1_1());
             size[2] = Adjust_theta(size[2] + data->sizeRand * Rand_set_sp1_1());
             break;
-        case 1:
+        case EFF_AXIS_X:
             size[0] = Adjust_theta(size[0] + data->sizeRand * Rand_set_sp1_1());
             break;
-        case 2:
+        case EFF_AXIS_Y:
             size[1] = Adjust_theta(size[1] + data->sizeRand * Rand_set_sp1_1());
             break;
-        case 3:
+        case EFF_AXIS_Z:
             size[2] = Adjust_theta(size[2] + data->sizeRand * Rand_set_sp1_1());
             break;
     }
@@ -448,21 +448,21 @@ void cEFF_EFM::calc_pos()
     else
         copyVec(angle, ang);
     switch (turnAxis) {
-        case 4:
+        case EFF_AXIS_ALL:
             addScalarXYZ(angle, angle, rotSpd);
             angle[0] = Adjust_theta(angle[0]);
             angle[1] = Adjust_theta(angle[1]);
             angle[2] = Adjust_theta(angle[2]);
             break;
-        case 1:
+        case EFF_AXIS_X:
             angle[0] += rotSpd;
             angle[0] = Adjust_theta(angle[0]);
             break;
-        case 2:
+        case EFF_AXIS_Y:
             angle[1] += rotSpd;
             angle[1] = Adjust_theta(angle[1]);
             break;
-        case 3:
+        case EFF_AXIS_Z:
             angle[2] += rotSpd;
             angle[2] = Adjust_theta(angle[2]);
             break;

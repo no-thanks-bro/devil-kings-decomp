@@ -182,6 +182,15 @@ void cEFF_SYSTEM::effCoreTexFree()
         Memory.freeHeap(texFile, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 330);
 }
 
+/* The textures of the models that belong to an army. */
+enum
+{
+    FILE_T32_EFM_MAEDA = 3654,
+    FILE_T32_EFM_HOUJO = 3657,
+    FILE_T32_EFM_AKECHI = 3660,
+    FILE_T32_EFM_DEFAULT = 3935
+};
+
 void cEFF_SYSTEM::efmTexFree()
 {
     efmObjFree.clear();
@@ -189,62 +198,62 @@ void cEFF_SYSTEM::efmTexFree()
         efmMdl[i] = NULL;
 
     switch (Game.get_pRoom()->armyTeki) {
-    case 5:
-        efm_mdl_tbl[1].t32No = 3657;
-        efm_mdl_tbl[2].t32No = 3657;
-        efm_mdl_tbl[3].t32No = 3657;
-        efm_mdl_tbl[12].t32No = 3657;
-        efm_mdl_tbl[13].t32No = 3657;
-        efm_mdl_tbl[14].t32No = 3657;
-        efm_mdl_tbl[15].t32No = 3657;
-        efm_mdl_tbl[16].t32No = 3657;
-        efm_mdl_tbl[17].t32No = 3657;
-        efm_mdl_tbl[18].t32No = 3657;
-        efm_mdl_tbl[19].t32No = 3657;
-        efm_mdl_tbl[20].t32No = 3657;
-        efm_mdl_tbl[21].t32No = 3657;
+    case ARMY_HOUJO:
+        efm_mdl_tbl[1].t32No = FILE_T32_EFM_HOUJO;
+        efm_mdl_tbl[2].t32No = FILE_T32_EFM_HOUJO;
+        efm_mdl_tbl[3].t32No = FILE_T32_EFM_HOUJO;
+        efm_mdl_tbl[12].t32No = FILE_T32_EFM_HOUJO;
+        efm_mdl_tbl[13].t32No = FILE_T32_EFM_HOUJO;
+        efm_mdl_tbl[14].t32No = FILE_T32_EFM_HOUJO;
+        efm_mdl_tbl[15].t32No = FILE_T32_EFM_HOUJO;
+        efm_mdl_tbl[16].t32No = FILE_T32_EFM_HOUJO;
+        efm_mdl_tbl[17].t32No = FILE_T32_EFM_HOUJO;
+        efm_mdl_tbl[18].t32No = FILE_T32_EFM_HOUJO;
+        efm_mdl_tbl[19].t32No = FILE_T32_EFM_HOUJO;
+        efm_mdl_tbl[20].t32No = FILE_T32_EFM_HOUJO;
+        efm_mdl_tbl[21].t32No = FILE_T32_EFM_HOUJO;
         break;
-    case 9:
-        efm_mdl_tbl[1].t32No = 3660;
-        efm_mdl_tbl[2].t32No = 3660;
-        efm_mdl_tbl[3].t32No = 3660;
-        efm_mdl_tbl[12].t32No = 3660;
-        efm_mdl_tbl[13].t32No = 3660;
-        efm_mdl_tbl[14].t32No = 3660;
-        efm_mdl_tbl[15].t32No = 3660;
-        efm_mdl_tbl[16].t32No = 3660;
-        efm_mdl_tbl[17].t32No = 3660;
-        efm_mdl_tbl[18].t32No = 3660;
-        efm_mdl_tbl[19].t32No = 3660;
-        efm_mdl_tbl[20].t32No = 3660;
-        efm_mdl_tbl[21].t32No = 3660;
+    case ARMY_AKECHI:
+        efm_mdl_tbl[1].t32No = FILE_T32_EFM_AKECHI;
+        efm_mdl_tbl[2].t32No = FILE_T32_EFM_AKECHI;
+        efm_mdl_tbl[3].t32No = FILE_T32_EFM_AKECHI;
+        efm_mdl_tbl[12].t32No = FILE_T32_EFM_AKECHI;
+        efm_mdl_tbl[13].t32No = FILE_T32_EFM_AKECHI;
+        efm_mdl_tbl[14].t32No = FILE_T32_EFM_AKECHI;
+        efm_mdl_tbl[15].t32No = FILE_T32_EFM_AKECHI;
+        efm_mdl_tbl[16].t32No = FILE_T32_EFM_AKECHI;
+        efm_mdl_tbl[17].t32No = FILE_T32_EFM_AKECHI;
+        efm_mdl_tbl[18].t32No = FILE_T32_EFM_AKECHI;
+        efm_mdl_tbl[19].t32No = FILE_T32_EFM_AKECHI;
+        efm_mdl_tbl[20].t32No = FILE_T32_EFM_AKECHI;
+        efm_mdl_tbl[21].t32No = FILE_T32_EFM_AKECHI;
         break;
-    case 13:
-        efm_mdl_tbl[1].t32No = 3654;
-        efm_mdl_tbl[2].t32No = 3654;
-        efm_mdl_tbl[3].t32No = 3654;
-        efm_mdl_tbl[12].t32No = 3654;
-        efm_mdl_tbl[13].t32No = 3654;
-        efm_mdl_tbl[14].t32No = 3654;
-        efm_mdl_tbl[15].t32No = 3654;
-        efm_mdl_tbl[16].t32No = 3654;
-        efm_mdl_tbl[17].t32No = 3654;
-        efm_mdl_tbl[18].t32No = 3654;
-        efm_mdl_tbl[19].t32No = 3654;
-        efm_mdl_tbl[20].t32No = 3654;
-        efm_mdl_tbl[21].t32No = 3654;
+    case ARMY_MAEDA:
+        efm_mdl_tbl[1].t32No = FILE_T32_EFM_MAEDA;
+        efm_mdl_tbl[2].t32No = FILE_T32_EFM_MAEDA;
+        efm_mdl_tbl[3].t32No = FILE_T32_EFM_MAEDA;
+        efm_mdl_tbl[12].t32No = FILE_T32_EFM_MAEDA;
+        efm_mdl_tbl[13].t32No = FILE_T32_EFM_MAEDA;
+        efm_mdl_tbl[14].t32No = FILE_T32_EFM_MAEDA;
+        efm_mdl_tbl[15].t32No = FILE_T32_EFM_MAEDA;
+        efm_mdl_tbl[16].t32No = FILE_T32_EFM_MAEDA;
+        efm_mdl_tbl[17].t32No = FILE_T32_EFM_MAEDA;
+        efm_mdl_tbl[18].t32No = FILE_T32_EFM_MAEDA;
+        efm_mdl_tbl[19].t32No = FILE_T32_EFM_MAEDA;
+        efm_mdl_tbl[20].t32No = FILE_T32_EFM_MAEDA;
+        efm_mdl_tbl[21].t32No = FILE_T32_EFM_MAEDA;
         break;
     default:
-        efm_mdl_tbl[12].t32No = 3935;
-        efm_mdl_tbl[13].t32No = 3935;
-        efm_mdl_tbl[14].t32No = 3935;
-        efm_mdl_tbl[15].t32No = 3935;
-        efm_mdl_tbl[16].t32No = 3935;
-        efm_mdl_tbl[17].t32No = 3935;
-        efm_mdl_tbl[18].t32No = 3935;
-        efm_mdl_tbl[19].t32No = 3935;
-        efm_mdl_tbl[20].t32No = 3935;
-        efm_mdl_tbl[21].t32No = 3935;
+        efm_mdl_tbl[12].t32No = FILE_T32_EFM_DEFAULT;
+        efm_mdl_tbl[13].t32No = FILE_T32_EFM_DEFAULT;
+        efm_mdl_tbl[14].t32No = FILE_T32_EFM_DEFAULT;
+        efm_mdl_tbl[15].t32No = FILE_T32_EFM_DEFAULT;
+        efm_mdl_tbl[16].t32No = FILE_T32_EFM_DEFAULT;
+        efm_mdl_tbl[17].t32No = FILE_T32_EFM_DEFAULT;
+        efm_mdl_tbl[18].t32No = FILE_T32_EFM_DEFAULT;
+        efm_mdl_tbl[19].t32No = FILE_T32_EFM_DEFAULT;
+        efm_mdl_tbl[20].t32No = FILE_T32_EFM_DEFAULT;
+        efm_mdl_tbl[21].t32No = FILE_T32_EFM_DEFAULT;
         break;
     }
 
@@ -292,7 +301,7 @@ void cEFF_SYSTEM::initGame()
         emiFile[i].data = NULL;
         emiFile[i].fileNo = EMI_FILE_NONE;
     }
-    if (Game.roomPart.room < 18) {
+    if (Game.roomPart.room < STAGE_KAIGAIBAN) {
         EmLegEffTbl[2].no[0] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].em.no[0];
         EmLegEffTbl[2].no[1] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].em.no[1];
         EmLegEffTbl[2].no[2] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].em.no[2];
@@ -327,11 +336,11 @@ void cEFF_SYSTEM::initGame()
 
     loadEmiData(FILE_EMI_COMMON);
     loadEmiData(FILE_EMI_ROOM + Game.get_pRoom()->get_scr_no());
-    if (Game.get_pRoom()->get_scr_no() == 18) {
-        loadEmiData(FILE_EMI_ROOM + 15);
+    if (Game.get_pRoom()->get_scr_no() == STAGE_KAIGAIBAN) {
+        loadEmiData(FILE_EMI_ROOM + STAGE_YAMAZAKI);
         loadEmiData(FILE_EMI_ROOM - 1);
     }
-    if (Game.get_pRoom()->get_scr_no() < 32)
+    if (Game.get_pRoom()->get_scr_no() < STAGE_TEST)
         farClip = far_clip_tbl[Game.get_pRoom()->get_scr_no()];
     else
         farClip = 450.0f;

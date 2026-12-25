@@ -20,6 +20,15 @@ class cEFF_SRP;
 class cEfm;
 class cObj;
 
+/* Around which axis an effect turns: EMI_DATA::sizeRandAxis, cEFF_COM::turnAxis */
+enum EFF_AXIS
+{
+    EFF_AXIS_X = 1,
+    EFF_AXIS_Y = 2,
+    EFF_AXIS_Z = 3,
+    EFF_AXIS_ALL = 4
+};
+
 struct EMI_DATA
 {
     VEC spd;            /* 0x000 */
@@ -56,7 +65,7 @@ struct EMI_DATA
     u8 drawType;        /* 0x0A4: EFF_DRAW_BAND ... */
     u8 alphaNo;         /* 0x0A5: alpha_tbl */
     u8 linkNum;         /* 0x0A6: of a band: the length in links, times 8; the low bits are the palette */
-    u8 sizeRandAxis;    /* 0x0A7: 1 = x, 2 = y, 3 = z, 4 = all */
+    u8 sizeRandAxis;    /* 0x0A7: EFF_AXIS */
     s8 screenShift;     /* 0x0A8: EFF_DRAW_POLY2D_SCREEN: so many hundredths the picture behind it is pulled together */
     u8 patTime;         /* 0x0A9: frames for each picture */
     u16 startTime;      /* 0x0AA: of an emitter: frames until it begins */

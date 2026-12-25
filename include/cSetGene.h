@@ -33,7 +33,17 @@ public:
     {
         BLOCK_LINE_NUM = 60, /* the stage has 60 x 60 squares */
         BLOCK_NUM = BLOCK_LINE_NUM * BLOCK_LINE_NUM,
-        NEAR_BLOCK_NUM = 9, /* a square and the ones around it */
+        /* a square and the ones around it; up = the row before */
+        NEAR_UP_LEFT = 0,
+        NEAR_UP = 1,
+        NEAR_UP_RIGHT = 2,
+        NEAR_LEFT = 3,
+        NEAR_CENTER = 4,
+        NEAR_RIGHT = 5,
+        NEAR_DOWN_LEFT = 6,
+        NEAR_DOWN = 7,
+        NEAR_DOWN_RIGHT = 8,
+        NEAR_BLOCK_NUM = 9,
         CLIP_BLOCK_NUM = 27, /* the squares that are drawn */
         FAR_BLOCK_NUM = 3
     };

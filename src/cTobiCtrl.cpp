@@ -11,7 +11,6 @@
 enum
 {
     EMFLG_TEKI = 0xC0018, /* EMFLG_ENEMY, 0x10, EMFLG_EMPL, EMFLG_EMPL_WEP */
-    ROOM_NO_DARK_ARROW = 10, /* here the burning arrows are dark */
     TOBI_NO_CHANGE = 0
 };
 
@@ -49,7 +48,8 @@ void cTobiCtrl::tbMove()
                 work[i].tobi->PauseProcessing();
             else if (Flg_ck(Sys.stopFlag, STOP_SUB_CHAR) && (flg & EMFLG_FRIEND))
                 work[i].tobi->PauseProcessing();
-            else if ((work[i].tobi->getId() & 0x3D1) && Flg_ck(Sys.stopFlag, STOP_ENEMY))
+            /* & fits every shot; GUESS: == was meant */
+            else if ((work[i].tobi->getId() & EM_ID_TAMA_PL08_SNOWBALL) && Flg_ck(Sys.stopFlag, STOP_ENEMY))
                 work[i].tobi->PauseProcessing();
             else if (work[i].tobi->isSuspend() != 1 && work[i].tobi->Move() == 1)
                 Tobi_Cancel(i);
@@ -88,13 +88,14 @@ void cTobiCtrl::Tobi_Cancel(int no)
         effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, 0xFFF, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
         break;
     case EM_ID_TAMA_PL07_BIGARROW:
-        effect_sys.eff_del(0x157, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
+        effect_sys.eff_del(cTobiBase::EFF_BIGARROW_TAME, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
         break;
     case EM_ID_TAMA_YUMI_FIRE:
-        if (Game.get_roomNo() == ROOM_NO_DARK_ARROW)
-            effect_sys.eff_del(0x285, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
+        /* here the burning arrows are dark */
+        if (Game.get_roomNo() == STAGE_HONNOUJI_B)
+            effect_sys.eff_del(cTobiBase::EFF_FIRE_ARROW_DARK, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
         else
-            effect_sys.eff_del(0x287, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
+            effect_sys.eff_del(cTobiBase::EFF_FIRE_ARROW, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
         break;
     }
     work[no].tobi->TB_del_eff();
@@ -193,7 +194,7 @@ void cTobiCtrl::Tobi_SetEmArray()
     for (int i = 0; i < TOBI_MAX; i++) {
         if (work[i].state && work[i].isMove && work[i].tobi->isShow()) {
             if (Flg_ck(Sys.stopFlag, STOP_EM_DISP)) {
-                if ((work[i].tobi->emflg & EMFLG_TEKI) || (work[i].tobi->getId() & 0x3D1))
+                if ((work[i].tobi->emflg & EMFLG_TEKI) || (work[i].tobi->getId() & EM_ID_TAMA_PL08_SNOWBALL))
                     continue;
             } else if (Flg_ck(Sys.stopFlag, STOP_PL_DISP)) {
                 if (work[i].tobi->emflg & EMFLG_PL)

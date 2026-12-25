@@ -66,20 +66,20 @@ static VEC f_BasaraFrameXYWH[cCockpit_EnemyGauge::BAR_KIND_MAX] = {
 
 static MAP_AREA *getMapArea(u32 roomNo)
 {
-    if (roomNo < 19)
+    if (roomNo < STAGE_NUM)
         return &f_MapArea[roomNo];
-    if (roomNo != 18)
-        return &f_MapArea[19];
-    return &f_MapArea[15];
+    if (roomNo != STAGE_KAIGAIBAN)
+        return &f_MapArea[STAGE_NUM];
+    return &f_MapArea[STAGE_YAMAZAKI];
 }
 
 f32 cCockpit_Map::getMapScale(u32 roomNo)
 {
-    if (roomNo < 19)
+    if (roomNo < STAGE_NUM)
         return mapScale[roomNo] * scale;
-    if (roomNo != 18)
+    if (roomNo != STAGE_KAIGAIBAN)
         return mapScale[0] * scale;
-    return mapScale[15] * scale;
+    return mapScale[STAGE_YAMAZAKI] * scale;
 }
 
 cCockpit_Map::cCockpit_Map()
@@ -255,10 +255,10 @@ u8 cCockpit_Map::_setEffect(u32 no, f32 *pos, u8 kind, PointColor color, f32 ang
 
     f32 *rgba;
     switch (color) {
-    case POINT_COLOR_1:
+    case POINT_COLOR_FRIEND:
         rgba = color1;
         break;
-    case POINT_COLOR_2:
+    case POINT_COLOR_ENEMY:
         rgba = color2;
         break;
     case POINT_COLOR_0:
@@ -286,17 +286,17 @@ u8 cCockpit_Map::_setEffect(u32 no, f32 *pos, u8 kind, PointColor color, f32 ang
         copyVec(event->pos, pos);
         break;
     case EFFECT_GENERATE:
-        if (color == POINT_COLOR_2)
+        if (color == POINT_COLOR_ENEMY)
             pCockpit->playEffect(702, display, cCockpit::EFFECT_KIND);
-        else if (color == POINT_COLOR_1)
+        else if (color == POINT_COLOR_FRIEND)
             pCockpit->playEffect(712, display, cCockpit::EFFECT_KIND);
         else if (color == POINT_COLOR_WALL)
             pCockpit->playEffect(710, display, cCockpit::EFFECT_KIND);
         break;
     case EFFECT_DELETE:
-        if (color == POINT_COLOR_2)
+        if (color == POINT_COLOR_ENEMY)
             pCockpit->playEffect(703, display, cCockpit::EFFECT_KIND);
-        else if (color == POINT_COLOR_1)
+        else if (color == POINT_COLOR_FRIEND)
             pCockpit->playEffect(711, display, cCockpit::EFFECT_KIND);
         else if (color == POINT_COLOR_WALL)
             pCockpit->playEffect(709, display, cCockpit::EFFECT_KIND);
@@ -351,7 +351,7 @@ void cCockpit_Map::setBossEffect()
 
     for (u32 i = 0; i < UNIT_MAX; i++) {
         if (pEmGroupInfo->getUnitPos_NaviMap(i, pos, side) == 1 && pEmGroupInfo->ckSouDaiSyou(i)) {
-            _setEffect(i, pos, EFFECT_BOSS, POINT_COLOR_2, 0.0f);
+            _setEffect(i, pos, EFFECT_BOSS, POINT_COLOR_ENEMY, 0.0f);
             break;
         }
     }
@@ -385,7 +385,7 @@ int cCockpit_Map::setPlPoint(f32 *pos, u32 unitNo)
     data->xywh[1] = xy[1];
     unitPoly[unitNo]->setPoly(data);
     unitPoly[unitNo]->DrawOn();
-    moveUnitEffect(unitNo, xy, POINT_COLOR_1);
+    moveUnitEffect(unitNo, xy, POINT_COLOR_FRIEND);
     return 1;
 }
 
@@ -408,7 +408,7 @@ int cCockpit_Map::setEmPoint(f32 *pos, u32 unitNo)
     data->xywh[1] = xy[1];
     unitPoly[unitNo]->setPoly(data);
     unitPoly[unitNo]->DrawOn();
-    moveUnitEffect(unitNo, xy, POINT_COLOR_2);
+    moveUnitEffect(unitNo, xy, POINT_COLOR_ENEMY);
     return 1;
 }
 
@@ -420,9 +420,9 @@ void cCockpit_Map::moveUnitPoints(u32 top, u32 num)
     initUnitPoints(top, num);
     for (u32 i = top; i < top + num; i++) {
         if (pEmGroupInfo->getUnitPos_NaviMap(i, pos, side)) {
-            if (side == 1)
+            if (side == cEmGroupInfo::SIDE_FRIEND)
                 setPlPoint(pos, i);
-            else if (side == 0)
+            else if (side == cEmGroupInfo::SIDE_ENEMY)
                 setEmPoint(pos, i);
         }
     }
@@ -443,10 +443,10 @@ void cCockpit_Map::setUnitEffect(u32 unitNo)
         PointColor color;
         u8 no = unitNo;
 
-        if (side == 1)
-            color = POINT_COLOR_1;
-        else if (side == 0)
-            color = POINT_COLOR_2;
+        if (side == cEmGroupInfo::SIDE_FRIEND)
+            color = POINT_COLOR_FRIEND;
+        else if (side == cEmGroupInfo::SIDE_ENEMY)
+            color = POINT_COLOR_ENEMY;
         else
             color = POINT_COLOR_0;
 
@@ -513,12 +513,12 @@ void cCockpit_Map::move()
     update_NULL();
 
     u32 roomNo = Game.get_roomNo();
-    if (roomNo >= 19)
+    if (roomNo >= STAGE_NUM)
         roomNo = 0;
-    if (roomNo < 18)
+    if (roomNo < STAGE_KAIGAIBAN)
         sceVu0ScaleVector(poly[POLY_MAP].xywh, mapXYWH, mapScale[roomNo] * scale);
-    else if (roomNo == 18)
-        sceVu0ScaleVector(poly[POLY_MAP].xywh, mapXYWH, mapScale[15] * scale);
+    else if (roomNo == STAGE_KAIGAIBAN)
+        sceVu0ScaleVector(poly[POLY_MAP].xywh, mapXYWH, mapScale[STAGE_YAMAZAKI] * scale);
     idle();
     if (pCockpit->get_MultiGauge()->isShow() == 1)
         allUpdate = 1;
@@ -1040,15 +1040,15 @@ void cCockpit_EnemyGauge::SetEnemyGauge(cEnemyHuman *em)
     switch (em->getLifeBarType()) {
     case LIFE_BAR_ZAKO:
     case LIFE_BAR_FRIEND_ZAKO:
-        size = 0;
+        size = BAR_KIND_ZAKO;
         break;
     case LIFE_BAR_BUSYOU:
     case LIFE_BAR_FRIEND_BUSYOU:
-        size = 1;
+        size = BAR_KIND_BUSYOU;
         break;
     case LIFE_BAR_EMPL:
     case LIFE_BAR_FRIEND_EMPL:
-        size = 2;
+        size = BAR_KIND_EMPL;
         break;
     }
     switch (em->getLifeBarType()) {

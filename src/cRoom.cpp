@@ -43,8 +43,11 @@ u32 RoomDLLFilecodeTbl[] = {
 };
 
 int RoomEnemyArmyTbl[] = {
-    2, 6, 5, 1, 10, 11, 4, 8, 0, 3, 9, 2, 12, 13, 7, 9,
-    0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    ARMY_TAKEDA, ARMY_ITSUKI, ARMY_HOUJO, ARMY_UESUGI, ARMY_MOURI,
+    ARMY_SHIMADSU, ARMY_TOKUGAWA, ARMY_CHOSOGABE, ARMY_ODA, ARMY_DATE,
+    ARMY_AKECHI, ARMY_TAKEDA, ARMY_IMAGAWA, ARMY_MAEDA, ARMY_XAVIER,
+    ARMY_AKECHI,
+    ARMY_ODA, ARMY_UESUGI, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 
@@ -107,9 +110,6 @@ enum
     FILE_SND_STAGE_TOP = 2448, /* three files for each stage */
     FILE_ROOM_DATA_TOP = 5292,
     FILE_ROOT_TOP = 5465,
-    ROOM_BOUEI = 16,
-    ROOM_NUM = 19, /* the stages of the game */
-    ROOM_TEST = 32, /* from here on for tests */
     /* what still moves in a pause */
     STOP_PAUSE_0 = 0xEFFFFFDF, /* all but STOP_VIBRATE and STOP_ALPHA_FOG */
     STOP_PAD_DISCONNECT_0 = 0xFFFFFFDF, /* all but STOP_ALPHA_FOG */
@@ -435,7 +435,7 @@ void cRoom::init0()
     Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
 
     /* the scenery and the events of each stage */
-    u8 stageTbl[ROOM_NUM][2] = {
+    u8 stageTbl[STAGE_NUM][2] = {
         { 0, 0 }, { 1, 1 }, { 2, 2 }, { 3, 3 }, { 4, 4 }, { 5, 5 }, { 6, 6 }, { 7, 7 }, { 8, 8 }, { 9, 9 },
         { 10, 10 }, { 11, 11 }, { 12, 12 }, { 13, 13 }, { 14, 14 }, { 15, 15 }, { 16, 16 }, { 0, 17 }, { 18, 18 }
     };
@@ -443,7 +443,7 @@ void cRoom::init0()
     u32 scr;
     u32 event;
 
-    if (Game.get_roomNo() < ROOM_NUM) {
+    if (Game.get_roomNo() < STAGE_NUM) {
         u32 no = Game.get_roomNo();
 
         scr = stageTbl[no][0];
@@ -465,9 +465,10 @@ void cRoom::init0()
     else
         set_plComBankNo(SndSE.bankLoadRequest(FILE_SND_PL_COM, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
     set_coreBankNo(SndSE.bankLoadRequest(FILE_SND_CORE, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
-    if (Game.get_roomNo() == 8 || Game.get_roomNo() == 10 || Game.get_roomNo() == 15 || Game.get_roomNo() == 2) {
+    if (Game.get_roomNo() == STAGE_HONNOUJI_A || Game.get_roomNo() == STAGE_HONNOUJI_B || Game.get_roomNo() == STAGE_YAMAZAKI
+        || Game.get_roomNo() == STAGE_ODAWARA) {
         set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM_2, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
-    } else if (Game.get_roomNo() == ROOM_BOUEI) {
+    } else if (Game.get_roomNo() == STAGE_DEFENCE) {
         switch (EmCtrl.ckR010EmComData()) {
         case 0:
             set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
@@ -479,7 +480,7 @@ void cRoom::init0()
     } else {
         set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
     }
-    if (Game.get_roomNo() < ROOM_NUM)
+    if (Game.get_roomNo() < STAGE_NUM)
         set_stageBankNo(SndSE.bankLoadRequest(FILE_SND_STAGE_TOP + Game.get_roomNo() * 3, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
     else
         set_stageBankNo(SndSE.bankLoadRequest(FILE_SND_STAGE_TOP, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
@@ -514,7 +515,7 @@ void cRoom::init0_2()
 inline void loadRootFile(cEmCtrl *ctrl)
 {
     ctrl->root.init();
-    if (Game.get_roomNo() < ROOM_TEST)
+    if (Game.get_roomNo() < STAGE_TEST)
         ctrl->rootFile = FileReadAlloc(Game.get_pRoom()->get_scr_no() + FILE_ROOT_TOP, cMemory::HEAP_DEFAULT, NULL);
     else
         ctrl->rootFile = NULL;
@@ -539,7 +540,7 @@ void cRoom::init1()
     pScrSetWork = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 907) cScrSet;
     armyMikata = Game.get_playerArmy(Game.get_playerNo());
     armyTeki = Game.get_stageEnemyArmy(Game.get_roomNo());
-    if (Game.get_room() == ROOM_BOUEI && armyMikata == 0)
+    if (Game.get_room() == STAGE_DEFENCE && armyMikata == ARMY_ODA)
         armyTeki = 1;
     Replay.Initialize();
     PlCtrl.init();
@@ -662,7 +663,7 @@ void cRoom::main()
         resultFrameCnt++;
     if (Flg_ck(Sys.roomFlag, ROOM_FLAG_WIN)) {
         /* here the time is always the same */
-        if (Game.get_room() == ROOM_BOUEI)
+        if (Game.get_room() == STAGE_DEFENCE)
             resultFrameCnt = 14400;
         Game.battleFrame = resultFrameCnt;
     }

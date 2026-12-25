@@ -1,6 +1,7 @@
 /* The files of the characters, and the army that each one belongs to. */
 #include <new>
 #include "PlayerFixData.h"
+#include "eArmyId.h"
 
 /* The player: mdbNo, t32No, pkmNo, pksNo */
 PLAYER_FIX_DATA PlayerFixData[22] = {
@@ -67,6 +68,8 @@ u32 EmPlayerDLLFilecodeTbl[] = {
 
 /* The army of each character */
 int PlayerArmyTbl[] = {
-    13, 3, 2, 0, 0, 2, 1, 0, 6, 2, 9,
-    7, 11, 4, 13, 1, 5, 10, 4, 8, 12, 7
+    ARMY_MAEDA, ARMY_DATE, ARMY_TAKEDA, ARMY_ODA, ARMY_ODA, ARMY_TAKEDA,
+    ARMY_UESUGI, ARMY_ODA, ARMY_ITSUKI, ARMY_TAKEDA, ARMY_AKECHI, ARMY_XAVIER,
+    ARMY_SHIMADSU, ARMY_TOKUGAWA, ARMY_MAEDA, ARMY_UESUGI, ARMY_HOUJO, ARMY_MOURI,
+    ARMY_TOKUGAWA, ARMY_CHOSOGABE, ARMY_IMAGAWA, ARMY_XAVIER
 };

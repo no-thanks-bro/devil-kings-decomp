@@ -226,7 +226,7 @@ void cObj::setupModel_T32T(int texFileNo, u32 data, u32 texFile, u32 addr, u32 c
             } else {
                 vramNo = cVram_work.Mem2vram_addr_id(-1, pPartsTexTbl[partsKind][partsNo], classVRAM::VRAM_SEND_1, addr, clutNo, kind, 0);
             }
-            if (objId != 2)
+            if (objId != OBJ_ID_EFM)
                 parts->drawPriorityOffset = 0;
             else
                 parts->drawPriorityOffset = -3;
@@ -243,7 +243,7 @@ void cObj::setupModel_T32T(int texFileNo, u32 data, u32 texFile, u32 addr, u32 c
             parts->texEachPicture = 0;
             parts->texFileNo = texFileNo;
             parts->texFile = (u32 *)texFile;
-            if (objId != 2)
+            if (objId != OBJ_ID_EFM)
                 parts->drawPriorityOffset = 0;
             else
                 parts->drawPriorityOffset = -3;

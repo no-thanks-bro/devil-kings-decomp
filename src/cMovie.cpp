@@ -17,6 +17,13 @@
 #define NO_PLAYER ((MWPLY)0xFFFFFFFF)
 #define NO_FRAME 0xFFFFFFFF
 
+enum
+{
+    MOVIE_WIDTH = 512,
+    MOVIE_HEIGHT = 448, /* on the whole display each picture is only one field of it */
+    MOVIE_BPS_MAX = 0x800000
+};
+
 cMovie Movie;
 
 cMovie::cMovie()
@@ -54,9 +61,9 @@ void cMovie::playFullScreenMovie()
     Memory.resetUserHeap(cMemory::HEAP_MOVIE, 0);
     memset(&prm, 0, sizeof(prm));
     prm.ftype = 1;
-    prm.max_bps = 0x800000;
-    prm.max_width = 512;
-    prm.max_height = 224;
+    prm.max_bps = MOVIE_BPS_MAX;
+    prm.max_width = MOVIE_WIDTH;
+    prm.max_height = MOVIE_HEIGHT / 2;
     prm.nfrm_pool_wk = 2;
     prm.max_stm = 1;
     prm.compo_mode = 0;
@@ -83,9 +90,9 @@ void cMovie::playTextureMovie()
     Memory.resetUserHeap(cMemory::HEAP_MOVIE, 0);
     memset(&prm, 0, sizeof(prm));
     prm.ftype = 1;
-    prm.max_bps = 0x800000;
-    prm.max_width = 512;
-    prm.max_height = 448;
+    prm.max_bps = MOVIE_BPS_MAX;
+    prm.max_width = MOVIE_WIDTH;
+    prm.max_height = MOVIE_HEIGHT;
     prm.nfrm_pool_wk = 1;
     prm.max_stm = 2;
     prm.compo_mode = 0;
@@ -244,15 +251,15 @@ void cMovie::transMovieImage2FrameBuffer(u32 *image, u32 addr, int width, int he
     sceGsLoadImage load;
     int i;
 
-    if (width > 512)
-        width = 512;
+    if (width > MOVIE_WIDTH)
+        width = MOVIE_WIDTH;
     if (mode == MODE_FULL_SCREEN) {
-        static int frameAddr = VinfoSub[0].addr;
+        static int frameAddr = VinfoSub[VRAM_FRAME0].addr;
 
         if (Sys.bufferNo == 0)
-            frameAddr = VinfoSub[0].addr;
+            frameAddr = VinfoSub[VRAM_FRAME0].addr;
         else
-            frameAddr = VinfoSub[1].addr;
+            frameAddr = VinfoSub[VRAM_FRAME1].addr;
         for (i = 0; i < width / 16; i++) {
             sceGsSetDefLoadImage(&load, frameAddr, 8, SCE_GS_PSMCT32, i * 16, 0, 16, height);
             FlushCache(0);

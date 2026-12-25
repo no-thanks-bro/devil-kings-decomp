@@ -196,11 +196,11 @@ void TestVibration()
 
 f32 *GetPauseMapInfo(u32 roomNo)
 {
-    if (roomNo < 19)
+    if (roomNo < STAGE_NUM)
         return f_PauseMapInfo[roomNo];
-    if (roomNo != 18)
+    if (roomNo != STAGE_KAIGAIBAN)
         return f_PauseMapInfo[0];
-    return f_PauseMapInfo[15];
+    return f_PauseMapInfo[STAGE_YAMAZAKI];
 }
 
 cCockpit_Pause::cCockpit_Pause()
@@ -490,7 +490,7 @@ void cCockpit_Pause::move_Menu()
         VEC xywh;
 
         menuPoly.mapPoly->get_XYWH_global(xywh, NULL, NULL, NULL, NULL, NULL);
-        if (Game.get_roomNo() == 16)
+        if (Game.get_roomNo() == STAGE_DEFENCE)
             sceVu0AddVector(xywh, mapPolyXYWH, f_MapPolyAdd);
         menuPoly.mapPoly->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
     }

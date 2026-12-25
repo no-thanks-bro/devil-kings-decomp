@@ -58,7 +58,6 @@ enum
 enum
 {
     ITEM_TIME = 1500,         /* so long an item lies there */
-    ITEM_TABLE_HEAL = 6,    /* set_NewItem(): in place of all but the fixed ones when the player is almost dead */
     RYUHA_ROULETTE = 5,       /* the skill that brings the roulette */
     ROULETTE_TIME = 180,
     ROULETTE_STEP_START = 0,  /* rouletteStep */
@@ -74,7 +73,7 @@ enum
 
 cComboRewardCtrl ComboRewardCtrl;
 
-/* The first row gives nothing; from row 7 on most give always the same kind. */
+/* How often each kind comes, of 256; the rows are ITEM_TABLE. */
 u16 Item_Table[cComboRewardCtrl::ITEM_TABLE_MAX][ITEM_RARE] = {
     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
     {80, 32, 80, 32, 0, 24, 8, 0, 0, 0},
@@ -123,12 +122,12 @@ void cComboRewardCtrl::initialize()
     rouletteTime = -1;
     matuTime = -1;
     Load_ItemFile();
-    if (Game.GetRealDifficulty() == 2)
-        difficulty = 2;
-    else if (Game.GetRealDifficulty() == 1)
-        difficulty = 1;
+    if (Game.GetRealDifficulty() == DIFFICULTY_HARD)
+        difficulty = DIFFICULTY_HARD;
+    else if (Game.GetRealDifficulty() == DIFFICULTY_NORMAL)
+        difficulty = DIFFICULTY_NORMAL;
     else
-        difficulty = 0;
+        difficulty = DIFFICULTY_EASY;
     seWait = 0;
     rareLv = 0;
     getRange = -1.0f;
@@ -218,9 +217,10 @@ void cComboRewardCtrl::set_NewItem(u8 no, f32 *pos, u8 isGround)
 {
     u32 rnd = GameRnd();
 
-    if (PlCtrl.ck_PlMoribund() == 1 && no != 15 && no != 16 && no != 17 && no != 7 && no != 8 && no != 9 && no != 10 && no != 11 &&
-        no != 12 && no != 13 && no != 14)
-        no = ITEM_TABLE_HEAL;
+    if (PlCtrl.ck_PlMoribund() == 1 && no != TABLE_EXP_10 && no != TABLE_EXP_50 && no != TABLE_EXP_500 && no != TABLE_WEAPON &&
+        no != TABLE_LIFE_GAUGE && no != TABLE_EXP_100 && no != TABLE_WEAPON_LIFE_GAUGE && no != TABLE_LIFE && no != TABLE_LIFE_BIG &&
+        no != TABLE_GAUGE && no != TABLE_GAUGE_BIG)
+        no = TABLE_HEAL;
     u16 sum = 0;
     u8 kind;
     for (kind = 0; kind < ITEM_RARE; kind++) {

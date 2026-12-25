@@ -46,64 +46,64 @@ void cScenario::Init()
     if (room)
         room = NULL;
     switch (Game.get_pRoom()->get_event_no()) {
-    case 0:
+    case STAGE_KAWANAKAJIMA_A:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 107) r000;
         break;
-    case 1:
+    case STAGE_SAIHOKUTAN:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 111) r001;
         break;
-    case 2:
+    case STAGE_ODAWARA:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 115) r002;
         break;
-    case 3:
+    case STAGE_KASUGAYAMA:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 119) r003;
         break;
-    case 4:
+    case STAGE_TAKAMATSU:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 123) r004;
         break;
-    case 5:
+    case STAGE_SAINANTAN:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 127) r005;
         break;
-    case 6:
+    case STAGE_MIKATAGAHARA:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 131) r006;
         break;
-    case 7:
+    case STAGE_SHIKOKU:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 135) r007;
         break;
-    case 8:
+    case STAGE_HONNOUJI_A:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 139) r008;
         break;
-    case 9:
+    case STAGE_SURIAGEHARA:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 143) r009;
         break;
-    case 10:
+    case STAGE_HONNOUJI_B:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 147) r00a;
         break;
-    case 11:
+    case STAGE_NAGASHINO:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 151) r00b;
         break;
-    case 12:
+    case STAGE_OKEHAZAMA:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 155) r00c;
         break;
-    case 13:
+    case STAGE_ANEGAWA:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 159) r00d;
         break;
-    case 14:
+    case STAGE_XAVIER:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 163) r00e;
         break;
-    case 15:
+    case STAGE_YAMAZAKI:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 167) r00f;
         break;
-    case 16:
+    case STAGE_DEFENCE:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 171) r010;
         break;
-    case 17:
+    case STAGE_KAWANAKAJIMA_B:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 175) r011;
         break;
-    case 18:
+    case STAGE_KAIGAIBAN:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 179) r012;
         break;
-    case 32: /* for tests */
+    case STAGE_TEST:
         room = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 183) r010;
         break;
     }

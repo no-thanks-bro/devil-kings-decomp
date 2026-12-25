@@ -34,7 +34,6 @@ enum
     FILE_COCKPIT_TEST = 725, /* a picture for cockpitTest_init() */
     LOOP_STAGE_NUM = 18,
     LOOP_WEAPON_NUM = 6,
-    LOOP_DIFFICULTY_NUM = 3,
     LOOP_PLAYER_NUM = 16,
     PLAYER_LIST_NUM = 12
 };
@@ -348,7 +347,7 @@ void cDebug::autoLoopInit()
     stageNo = 0;
     playerNo = 0;
     weaponNo = 0;
-    difficulty = 0;
+    difficulty = DIFFICULTY_EASY;
 }
 
 void cDebug::autoLoopStageInitProc()
@@ -444,7 +443,7 @@ void cDebug::autoLoopStageExitProc()
         loopNum++;
     } else {
         difficulty++;
-        if (difficulty >= LOOP_DIFFICULTY_NUM) {
+        if (difficulty >= DIFFICULTY_EXTRA) {
             stageNo++;
             if (stageNo >= LOOP_STAGE_NUM) {
                 weaponNo++;
@@ -455,7 +454,7 @@ void cDebug::autoLoopStageExitProc()
                 }
                 stageNo = 0;
             }
-            difficulty = 0;
+            difficulty = DIFFICULTY_EASY;
         }
         loopNum++;
     }

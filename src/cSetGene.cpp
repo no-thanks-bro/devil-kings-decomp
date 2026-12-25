@@ -113,47 +113,47 @@ int cSetGene::get_NearBlockNo(f32 *pos, u8 dir)
     int z = (int)(pos[2] / BLOCK_SIZE);
 
     switch (dir) {
-    case 0:
+    case NEAR_UP_LEFT:
         if (x - 1 < 0 || z - 1 < 0)
             return -1;
         x--;
         z--;
         break;
-    case 1:
+    case NEAR_UP:
         if (z - 1 < 0)
             return -1;
         z--;
         break;
-    case 2:
+    case NEAR_UP_RIGHT:
         if (x + 1 >= BLOCK_LINE_NUM || z - 1 < 0)
             return -1;
         x++;
         z--;
         break;
-    case 3:
+    case NEAR_LEFT:
         if (x - 1 < 0)
             return -1;
         x--;
         break;
-    case 4:
+    case NEAR_CENTER:
         break;
-    case 5:
+    case NEAR_RIGHT:
         if (x + 1 >= BLOCK_LINE_NUM)
             return -1;
         x++;
         break;
-    case 6:
+    case NEAR_DOWN_LEFT:
         if (x - 1 < 0 || z + 1 >= BLOCK_LINE_NUM)
             return -1;
         x--;
         z++;
         break;
-    case 7:
+    case NEAR_DOWN:
         if (z + 1 >= BLOCK_LINE_NUM)
             return -1;
         z++;
         break;
-    case 8:
+    case NEAR_DOWN_RIGHT:
         if (x + 1 >= BLOCK_LINE_NUM || z + 1 >= BLOCK_LINE_NUM)
             return -1;
         x++;
@@ -165,7 +165,9 @@ int cSetGene::get_NearBlockNo(f32 *pos, u8 dir)
 
 SET_GENE_BLOCK *cSetGene::getGeneData_Block(f32 *pos, u8 &no)
 {
-    u8 dirTbl[NEAR_BLOCK_NUM] = { 4, 0, 1, 2, 3, 5, 6, 7, 8 };
+    u8 dirTbl[NEAR_BLOCK_NUM] = {
+        NEAR_CENTER, NEAR_UP_LEFT, NEAR_UP, NEAR_UP_RIGHT, NEAR_LEFT, NEAR_RIGHT, NEAR_DOWN_LEFT, NEAR_DOWN, NEAR_DOWN_RIGHT
+    };
     SET_GENE_BLOCK *gene = 0;
 
     while (gene == 0 && no < NEAR_BLOCK_NUM) {
@@ -177,7 +179,9 @@ SET_GENE_BLOCK *cSetGene::getGeneData_Block(f32 *pos, u8 &no)
 
 SET_GENE_BLOCK *cSetGene::getGeneData_Block_ClipIn(f32 *pos, u8 &no)
 {
-    u8 dirTbl[NEAR_BLOCK_NUM] = { 4, 0, 1, 2, 3, 5, 6, 7, 8 };
+    u8 dirTbl[NEAR_BLOCK_NUM] = {
+        NEAR_CENTER, NEAR_UP_LEFT, NEAR_UP, NEAR_UP_RIGHT, NEAR_LEFT, NEAR_RIGHT, NEAR_DOWN_LEFT, NEAR_DOWN, NEAR_DOWN_RIGHT
+    };
     SET_GENE_BLOCK *gene = 0;
 
     for (; no < NEAR_BLOCK_NUM; no++) {

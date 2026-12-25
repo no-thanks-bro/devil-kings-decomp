@@ -15,7 +15,6 @@
 
 enum
 {
-    ROOM_NO_MAX = 19,
     ROOM_FILE_MAX = 18, /* the stages behind it share their files */
     PLAYER_NO_MAX = 16,
     TEX_MAX = 40
@@ -27,7 +26,7 @@ enum
     FILE_COCKPIT_TEX = 47,          /* the textures that are always there */
     FILE_COCKPIT_TEX_PL = 48,       /* behind it one for each character */
     FILE_COCKPIT_TEX_ROOM = 64,     /* behind it one for each stage */
-    FILE_COCKPIT_TEX_ROOM16_2 = 83, /* stage 16 for the characters 3, 4 and 7 */
+    FILE_COCKPIT_TEX_DEFENCE_2 = 83, /* STAGE_DEFENCE for Nobunaga and his two */
     FILE_COCKPIT_ID = 284,          /* the looks and the work data of all parts */
     FILE_PAUSE_ID = 289,
     FILE_MSG = 907,                 /* the texts, for each character one for each stage */
@@ -78,7 +77,7 @@ int getMsgDataSet(u32 plNo, u32 roomNo)
 {
     if (plNo >= PLAYER_NO_MAX)
         plNo = 0;
-    if (roomNo < ROOM_NO_MAX)
+    if (roomNo < STAGE_NUM)
         return plNo * ROOM_FILE_MAX + roomNo + FILE_MSG;
     return FILE_MSG_OTHER;
 }
@@ -114,27 +113,27 @@ COCKPIT_TEX_ROOM GetCockpitTex_Room(cLoadPack *pack)
 int cCockpit::getRoomBossNum()
 {
     switch (Game.roomNo) {
-    case 0:
-    case 8:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 17:
+    case STAGE_KAWANAKAJIMA_A:
+    case STAGE_HONNOUJI_A:
+    case STAGE_NAGASHINO:
+    case STAGE_OKEHAZAMA:
+    case STAGE_ANEGAWA:
+    case STAGE_XAVIER:
+    case STAGE_KAWANAKAJIMA_B:
         return 3;
-    case 1:
-    case 2:
-    case 4:
-    case 5:
-    case 10:
-    case 15:
-    case 16:
+    case STAGE_SAIHOKUTAN:
+    case STAGE_ODAWARA:
+    case STAGE_TAKAMATSU:
+    case STAGE_SAINANTAN:
+    case STAGE_HONNOUJI_B:
+    case STAGE_YAMAZAKI:
+    case STAGE_DEFENCE:
         return 1;
-    case 3:
-    case 6:
-    case 7:
-    case 9:
-    case 18:
+    case STAGE_KASUGAYAMA:
+    case STAGE_MIKATAGAHARA:
+    case STAGE_SHIKOKU:
+    case STAGE_SURIAGEHARA:
+    case STAGE_KAIGAIBAN:
         return 2;
     }
     return 2;
@@ -184,7 +183,7 @@ void cCockpit::loadFiles()
         pack.release();
     }
 
-    u32 bossNo = Game.roomNo < ROOM_NO_MAX ? getRoomBossNum() - 1 : 0;
+    u32 bossNo = Game.roomNo < STAGE_NUM ? getRoomBossNum() - 1 : 0;
     u32 plNo;
     if (Game.get_playerNo() < PLAYER_NO_MAX)
         plNo = Game.get_playerNo();
@@ -207,8 +206,8 @@ void cCockpit::loadFiles()
     {
         cLoadPack pack;
 
-        if ((plNo == 3 || plNo == 4 || plNo == 7) && roomNo == 16)
-            pack.load(FILE_COCKPIT_TEX_ROOM16_2, false);
+        if ((plNo == LORD_NOBUNAGA || plNo == LORD_NOUHIME || plNo == LORD_RANMARU) && roomNo == STAGE_DEFENCE)
+            pack.load(FILE_COCKPIT_TEX_DEFENCE_2, false);
         else
             pack.load(FILE_COCKPIT_TEX_ROOM + roomNo, false);
         COCKPIT_TEX_ROOM tex = GetCockpitTex_Room(&pack);
@@ -542,28 +541,28 @@ void cCockpit::executeMsg()
             u32 side;
 
             if (pEmGroupInfo->getUnitPos_NaviMap(item.param1, pos, side)) {
-                PointColor color = POINT_COLOR_1;
-                if (side != 1)
-                    color = side != 0 ? POINT_COLOR_0 : POINT_COLOR_2;
+                PointColor color = POINT_COLOR_FRIEND;
+                if (side != cEmGroupInfo::SIDE_FRIEND)
+                    color = side != cEmGroupInfo::SIDE_ENEMY ? POINT_COLOR_0 : POINT_COLOR_ENEMY;
                 map.setEffect(item.param1, pos, cCockpit_Map::EFFECT_BLINK2, color, 0.0f);
             }
         }
 
         MsgType type = msgManager.getMsgType(item.id);
         switch (type.kind) {
-        case 0:
+        case MsgType::KIND_TALK:
             charactorMessage.PopMessage(item.id);
             setStartMsg(item.id);
             break;
-        case 1:
+        case MsgType::KIND_TACTICS:
             tacticsMessage.PopMessage(item.id);
             setStartMsg(item.id);
             break;
-        case 2:
+        case MsgType::KIND_TACTICS_2:
             tacticsMessage.PopMessage(item.id);
             setStartMsg(item.id);
             break;
-        case 4:
+        case MsgType::KIND_VOICE:
             setStartMsg(item.id);
             setMsgVoice(type.type4.param[0], type.type4.param[1]);
             break;

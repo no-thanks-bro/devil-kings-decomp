@@ -84,15 +84,15 @@ void cObjLoad::Initialize()
         mdbList[i] = NULL;
     mdbListNum = 0;
     mdbExtraNo = MDB_NUM;
-    for (int i = 0; i < 17; i++)
+    for (int i = 0; i < MDB_FLAG_NUM; i++)
         mdbFlag[i] = 0;
-    for (int i = 0; i < 10; i++)
+    for (int i = 0; i < T32_FLAG_NUM; i++)
         t32Flag[i] = 0;
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < PKM_FLAG_NUM; i++)
         pkmFlag[i] = 0;
-    for (int i = 0; i < 2; i++)
+    for (int i = 0; i < PKS_FLAG_NUM; i++)
         pksFlag[i] = 0;
-    for (int i = 0; i < 10; i++)
+    for (int i = 0; i < T32_FLAG_NUM; i++)
         t32EmPlFlag[i] = 0;
 }
 
@@ -141,7 +141,7 @@ void cObjLoad::t32AllLoad()
     cVram_work.Mem2vram_addr_id(Game.get_pRoom()->get_scr_no() + FILE_SCR_GROUND_TOP, Game.get_pRoom()->scrTex[0], classVRAM::VRAM_SEND_1,
                                 VinfoSub[VRAM_SCR].texAddr, VinfoSub[VRAM_SCR].loadClutNo, VRAM_SCR, 0);
     Memory.freeHeap(Game.get_pRoom()->scrTex[0], cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 290);
-    if (Game.get_pRoom()->get_scr_no() < 0x20)
+    if (Game.get_pRoom()->get_scr_no() < STAGE_TEST)
         Game.get_pRoom()->scrTex[1] = (u32 *)FileReadAlloc(Game.get_pRoom()->get_scr_no() + FILE_SCR_TOP, cMemory::HEAP_DEFAULT, NULL);
     else
         Game.get_pRoom()->scrTex[1] = (u32 *)FileReadAlloc(Game.get_pRoom()->get_scr_no() + FILE_SCR_TOP_20, cMemory::HEAP_DEFAULT, NULL);
@@ -189,8 +189,8 @@ void cObjLoad::t32AllLoad()
     *(PARTS_PTR_TBL *)pPartsTexTbl = *tbl;
     tbl++;
     PARTS_FILE_TBL file = *(PARTS_FILE_TBL *)tbl;
-    for (int kind = 0; kind < 32; kind++) {
-        for (int no = 0; no < 100; no++) {
+    for (int kind = 0; kind < cPartsManager::PARTS_KIND_MAX; kind++) {
+        for (int no = 0; no < cPartsManager::PARTS_FILE_MAX; no++) {
             if (pPartsTexTbl[kind][no]) {
                 pPartsTexTbl[kind][no] = (u32 *)((u32)pPartsTexTbl[kind][no] + (u32)pack);
                 cVram_work.Mem2vram_addr_id(file.fileNo[kind][no], pPartsTexTbl[kind][no], classVRAM::VRAM_SEND_1,
@@ -218,8 +218,8 @@ void cObjLoad::mdbAllLoad()
     }
     if (!Flg_ck(Sys.debugFlag, DBG_EM_PACK_OFF)) {
         *(PARTS_PTR_TBL *)pPartsMdlTbl = *(PARTS_PTR_TBL *)(data + pack->partsOffset);
-        for (int kind = 0; kind < 32; kind++) {
-            for (int no = 0; no < 100; no++) {
+        for (int kind = 0; kind < cPartsManager::PARTS_KIND_MAX; kind++) {
+            for (int no = 0; no < cPartsManager::PARTS_FILE_MAX; no++) {
                 if (pPartsMdlTbl[kind][no])
                     pPartsMdlTbl[kind][no] = (u32 *)((u32)pPartsMdlTbl[kind][no] + data);
             }

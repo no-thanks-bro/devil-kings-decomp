@@ -75,6 +75,9 @@ enum
     PLUS_ITEM_MAX = 3,
     ITEM_MAX = 0x50,      /* GUESS: not all of them are used */
     BATTLE_MAX = 8,       /* battles of a story */
+    DIFFICULTY_EASY = 0,  /* GUESS: the names of the first three; their order is sure */
+    DIFFICULTY_NORMAL = 1,
+    DIFFICULTY_HARD = 2,
     DIFFICULTY_EXTRA = 3, /* GUESS: the real one stands in difficultyExtra */
     GALLERY_NONE = 0xFF
 };

@@ -31,7 +31,24 @@ class cComboRewardCtrl
 public:
     enum
     {
-        ITEM_MAX = 20,
+        ITEM_MAX = 20
+    };
+    /* The rows of Item_Table, for set_NewItem(). From TABLE_WEAPON on they give what their name says, the others one of several kinds. */
+    enum ITEM_TABLE
+    {
+        TABLE_NONE = 0,
+        TABLE_HEAL = 6, /* in place of 1 to 5 when the player is almost dead */
+        TABLE_WEAPON = 7,
+        TABLE_LIFE_GAUGE = 8,
+        TABLE_EXP_100 = 9,
+        TABLE_WEAPON_LIFE_GAUGE = 10, /* one or the other */
+        TABLE_LIFE = 11,
+        TABLE_LIFE_BIG = 12,
+        TABLE_GAUGE = 13,
+        TABLE_GAUGE_BIG = 14,
+        TABLE_EXP_10 = 15,
+        TABLE_EXP_50 = 16,
+        TABLE_EXP_500 = 17,
         ITEM_TABLE_MAX = 18
     };
     /* rouletteNo */

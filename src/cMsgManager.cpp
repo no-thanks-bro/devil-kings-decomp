@@ -84,7 +84,7 @@ int getMsgCodeParamNum(s16 code)
 {
     switch (code) {
     case 4:
-    case 5:
+    case MSG_TAG_PRIORITY:
     case MSG_TAG_TIME:
     case MSG_TAG_COLOR:
     case MSG_TAG_SCALE:
@@ -601,7 +601,7 @@ void cMsgManager::setupMsgInfo()
     for (u32 i = 0; i < msgDat.getHeader()->lineNum; i++) {
         getMsgInfo0(i, &msgInfo.at(i), false);
         MsgInfo &info = msgInfo.at(i);
-        if (info.type.kind == 0) {
+        if (info.type.kind == MsgType::KIND_TALK) {
             info.page.at(0).type0 = info.type.type0;
         }
     }
@@ -610,7 +610,7 @@ void cMsgManager::setupMsgInfo()
     for (u32 i = 0; i < replaceDat.getHeader()->lineNum; i++) {
         getMsgInfo0(i, &replaceInfo.at(i), true);
         MsgInfo &info = replaceInfo.at(i);
-        if (info.type.kind == 0) {
+        if (info.type.kind == MsgType::KIND_TALK) {
             info.page.at(0).type0 = info.type.type0;
         }
     }
@@ -631,25 +631,25 @@ MsgType cMsgManager::getMsgType(u32 no)
     }
         switch (-msg[0]) {
         case MSG_TAG_TYPE_0:
-            type.kind = 0;
+            type.kind = MsgType::KIND_TALK;
             type.type0.param[0] = msg[1];
             type.type0.param[1] = msg[2];
             type.type0.param[2] = msg[3];
             break;
         case MSG_TAG_TYPE_1:
-            type.kind = 1;
+            type.kind = MsgType::KIND_TACTICS;
             type.type1 = msg[1];
             break;
         case MSG_TAG_TYPE_3:
-            type.kind = 3;
+            type.kind = MsgType::KIND_3;
             break;
         case MSG_TAG_TYPE_4:
-            type.kind = 4;
+            type.kind = MsgType::KIND_VOICE;
             type.type4.param[0] = msg[1];
             type.type4.param[1] = msg[2];
             break;
         default:
-            type.kind = -1;
+            type.kind = MsgType::KIND_NONE;
             break;
         }
     return type;

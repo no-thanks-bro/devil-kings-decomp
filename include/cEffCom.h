@@ -296,7 +296,7 @@ public:
     u8 moveType;           /* 0x14C */
     s8 dieTime;            /* 0x14D: the effect ends after so many frames, -1 = not asked for */
     u8 drawType;           /* 0x14E: EFF_DRAW_BAND ... */
-    u8 turnAxis;           /* 0x14F: 1 = x, 2 = y, 3 = z, 4 = all; of a flat one: which sides of the picture are changed over, 0 to 3 */
+    u8 turnAxis;           /* 0x14F: EFF_AXIS; of a flat one: which sides of the picture are changed over, 0 to 3 */
     cObj *obj;             /* 0x150 */
     MTX *parentMat;        /* 0x154: the effect goes with it */
     u8 tagReady;           /* 0x158: one bit for each picture: its packet is prepared */

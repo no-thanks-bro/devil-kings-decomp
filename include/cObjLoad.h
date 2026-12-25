@@ -28,6 +28,11 @@ public:
         PKM_NUM = 81,
         PKS_NUM = 43,
         T32_NUM = 302,
+        /* words of the flags, one bit for each file */
+        MDB_FLAG_NUM = (MDB_NUM + 31) / 32,
+        PKM_FLAG_NUM = (PKM_NUM + 31) / 32,
+        PKS_FLAG_NUM = (PKS_NUM + 31) / 32,
+        T32_FLAG_NUM = (T32_NUM + 31) / 32,
         MDB_EXTRA_NUM = 50, /* models without a file number: mdbPtrSet() */
         MDB_LIST_MAX = 150
     };
@@ -53,11 +58,11 @@ public:
     int ckMdbLoad(u32 fileNo);
     void *getT32Ptr(u32 fileNo);
 
-    u32 mdbFlag[17];                     /* 0x0000: asked for; Flg_on(), counted from FILE_MDB_TOP */
-    u32 t32Flag[10];                     /* 0x0044: loaded */
-    u32 t32EmPlFlag[10];                 /* 0x006C: of a character who is there as an enemy, loaded by cEmCtrl::EmDataSetup() */
-    u32 pkmFlag[3];                      /* 0x0094 */
-    u32 pksFlag[2];                      /* 0x00A0 */
+    u32 mdbFlag[MDB_FLAG_NUM];           /* 0x0000: asked for; Flg_on(), counted from FILE_MDB_TOP */
+    u32 t32Flag[T32_FLAG_NUM];           /* 0x0044: loaded */
+    u32 t32EmPlFlag[T32_FLAG_NUM];       /* 0x006C: of a character who is there as an enemy, loaded by cEmCtrl::EmDataSetup() */
+    u32 pkmFlag[PKM_FLAG_NUM];           /* 0x0094 */
+    u32 pksFlag[PKS_FLAG_NUM];           /* 0x00A0 */
     void *mdb[MDB_NUM + MDB_EXTRA_NUM];  /* 0x00A8 */
     void *pkm[PKM_NUM];                  /* 0x099C */
     void *pks[PKS_NUM];                  /* 0x0AE0 */
