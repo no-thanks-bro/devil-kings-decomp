@@ -497,7 +497,8 @@ enum PL_RNO1
     PL_RNO1_EVENT = 64
 };
 
-/* The joints of a player; the first 21 are the same in all 22 models (cPl::jntNo, CPL_JNT_TBL). A model looks along +z, its right
+/* The joints of a player; the first 21 are the same in all 22 models (cPl::jntNo, CPL_JNT_TBL), but in
+   those of cPl06, cPl14 and cPl20 the left hand belongs to the torso, not to the wrist. A model looks along +z, its right
    side is at -x. From 21 on each model has its own, for clothes and hair. */
 enum
 {

@@ -27,7 +27,7 @@ public:
         FLAG_NO_FOG = 1 << 6,
         FLAG_ALPHA_SUB = 1 << 7
     };
-    enum /* mdlType: the vector unit program that draws it */
+    enum /* mdlType: by the data of its file; never read */
     {
         TYPE_NORMAL = 0,
         TYPE_W2 = 1, /* with vertex weights and colours */

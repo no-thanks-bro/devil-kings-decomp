@@ -36,8 +36,8 @@ public:
         DRAW_MAX = 30, /* models that use the same piece */
         PRTS_MAX = 16,
         PARTS_KIND_MAX = 32,
-        PARTS_KIND_NUM = 20, /* the kinds that have files */
-        PARTS_KIND_UNIQ = 12, /* from this kind on textures are not shared: other00 to other07 */
+        PARTS_KIND_NUM = 20, /* the kinds with a name and a file number; only 0 to 11 have pieces */
+        PARTS_KIND_UNIQ = 12, /* from this kind on (other00 to other07) there are no textures */
         PARTS_FILE_MAX = 100
     };
 
@@ -94,7 +94,7 @@ public:
     int numDrawAlpha[ORIGIN_PARTS_MAX];             /* 0x374F0 */
     PRTS_INFO prtsInfo[PRTS_MAX];                   /* 0x37AF0 */
     int numPrtsInfo;                                /* 0x37B70 */
-    u8 *realTimeSendFlag;                           /* 0x37B74: for each entry of originParts: 1 = it sends its texture */
+    u8 *realTimeSendFlag;                           /* 0x37B74: for each entry of originParts: 1 = it sends its texture; only asked for transparent pieces */
     int numOriginParts;                             /* 0x37B78 */
     int numInstanceParts;                           /* 0x37B7C */
     int sentVramNo;                                 /* 0x37B80: the last texture that was sent again in this frame */

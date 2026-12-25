@@ -4867,8 +4867,8 @@ int cEmCtrl::getNowEmNum()
     return pEmGroupInfo->emNum;
 }
 
-/* The eEmId for a number in the file of the battle: up to 41 a soldier of the army of this side, from 100 on the playable characters,
-   from 200 on the horses, 300 and 301 the allies of this player in this room. */
+/* The eEmId for a number from getEmSetEmId(): up to 41 a soldier of the army of this side, from 100 on the playable
+   characters, from 200 on the horses, 300 and 301 the allies of this player in this room. */
 int cEmCtrl::getEmId(u32 no, u32 side)
 {
     int id = 0;

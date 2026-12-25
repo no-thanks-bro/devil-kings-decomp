@@ -195,7 +195,7 @@ u8 WS_type07_FaceUVData[][2] = {
     { 0, 6 }, { 1, 6 }, { 2, 6 },
 };
 
-/* The names of the special attacks of a character; the last image is empty */
+/* The names of the special attacks of a character; the last image is "???" */
 u8 WS_type07_TechUVData[][2] = {
     { 0, 0 }, { 1, 0 },
     { 0, 1 }, { 1, 1 },
@@ -2803,7 +2803,7 @@ void cWeaponSelect::ss_w_prog_type07(SSWk *wk)
             if (SELECT_PLAYER.hasRyuha[wk->kind])
                 no = WS_type07_TechUVConvertData[Game.selectPlayerNo][wk->kind];
             else
-                no = 6; /* not learned yet: the empty image */
+                no = 6; /* not learned yet: "???" */
             u = WS_type07_TechUVData[no][0];
             v = WS_type07_TechUVData[no][1];
             break;

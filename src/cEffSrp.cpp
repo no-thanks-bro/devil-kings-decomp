@@ -82,7 +82,7 @@ cEFF_SRP *cEFF_SRP::srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
             }
             break;
     }
-    /* Set again: a shaking ribbon (size is halved, pos moved back) reaches only from one edge to the middle. */
+    /* Set again: a shaking or stretched ribbon (size is halved, pos moved back) reaches only from one edge to the middle. */
     capVu0AddVectorXYZ(startPos2, this->pos, size);
 
     farStartPos[0] = this->data->farX + this->data->farRandX * Rand_set_sp1_1();
@@ -487,7 +487,8 @@ void cEFF_SRP::animation()
     patTimer--;
 }
 
-/* Counts down followTime. At its end the positions and the speed are converted from the parent's space to the world's. */
+/* Counts down followTime. At its end the start positions, and with EFF_CORE_ANG the speed, are converted from the
+   parent's space to the world's. farStartPos and farStartPos2 are not. */
 void cEFF_SRP::move_pos()
 {
     if (followTime != 0 && (coreFlg & EFF_CORE_PARENT)) {
@@ -973,7 +974,9 @@ int cEFF_SRP::srp_3d_draw_no_tex(cEFF_SRP *p, u32 *, u32 *)
 
 /* Writes the packet of a ribbon along one line, trace.line, and returns its size. Each point becomes two corners on
    the screen, shakeSize to either side of the line. The direction of the line is the one to the next link; from the
-   second link on, the mean of it and of the direction before. The corners of the packet are those of srp_3d_draw(). */
+   second link on, the mean of it and of the direction before. The corners of the packet are those of srp_3d_draw(). A
+   slip: for the texture coordinates only the first corner of each link asks for EFF_DRAW_LINE_BAND_SCREEN, the other
+   three for EFF_DRAW_BAND_SCREEN, which is never drawn here. */
 int cEFF_SRP::srp_polyline_draw(cEFF_SRP *p, u32 *, u32 *)
 {
     VEC cur;
@@ -1530,7 +1533,7 @@ void cEFF_SRP::srp3d_move_01_trace(cEFF_SRP *p)
         p->srp3d01_end20(p);
 }
 
-/* The ribbon rotates around center, which follows the parent. */
+/* The ribbon rotates around center, which follows the parent during followTime. */
 void cEFF_SRP::srp3d02_init00(cEFF_SRP *p)
 {
     MTX turn;

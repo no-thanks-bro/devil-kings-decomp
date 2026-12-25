@@ -33,7 +33,7 @@
 enum
 {
     MATRIX_PACKET_SIZE = 217, /* in units of 16 bytes */
-    PRIM_OBJ_START0 = 0x13F9D, /* from m_pstPrimStart, for each of the two frames */
+    PRIM_OBJ_START0 = 0x13F9D, /* in units of 16 bytes from m_pstPrimStart, one for each frame buffer */
     PRIM_OBJ_START1 = 0x84C0,
     PRIM_OBJ_MEMORY_MAX = 0xB1190,
     DRAW_PRIORITY = 39,
@@ -93,7 +93,8 @@ const char *partsFileName[cPartsManager::PARTS_KIND_NUM] = {
 };
 const char *partsFileMdlExtension[] = { ".pmp" };
 const char *partsFileTexExtension[] = { ".t32" };
-/* The number of the first file of each kind on the disc. */
+/* The number of the first file of each kind on the disc. These files are empty there: the pieces come with the packs
+   of cObjLoad. The kinds from PARTS_KIND_UNIQ on have no pieces; their number is that of the first kind. */
 int partsFileOfs[cPartsManager::PARTS_KIND_NUM] = {
     3156, 3166, 3203, 3223, 3246, 3284, 3325, 3364, 3416, 3456, 3515, 3568,
     3156, 3156, 3156, 3156, 3156, 3156, 3156, 3156
@@ -925,7 +926,7 @@ void cPartsManager::SetOT()
     }
 }
 
-/* The models of a cutscene lie behind everything else, with their weapons. */
+/* The models of a cutscene are drawn after the other models, with their weapons. */
 void cPartsManager::PrepareBGEvent()
 {
     for (u32 i = 0; i < Event.modelNum; i++) {

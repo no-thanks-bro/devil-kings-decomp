@@ -670,7 +670,8 @@ void cOriginParts::PrepareRefBoneNo()
         refBoneNo[i] = getRefBoneNo(i);
 }
 
-/* The chain sends the two programs of the vector unit, then calls the packets of the piece. */
+/* The chain sends the program of the vector unit (prog0) and the commands that start it and divide its memory into
+   two buffers (prog1), then calls the packets of the piece. */
 void cOriginParts::InitDMATag(PARTS_TAGS *tags, QWORD *prog0, QWORD *prog0End, QWORD *prog1, QWORD *prog1End, int)
 {
     PARTS_TRANS_TAGS *trans = &tags->trans[Sys.bufferNo];
@@ -1005,7 +1006,8 @@ void cOriginParts::CreateDmaDataW2(u64 alpha, int clut, int no, int a, int fge, 
     p[-1].w[3] = 0;
 }
 
-/* CreateDmaPrimData() for the ground, which has no weights; the vector unit gets the tag of a strip and the one of a fan. */
+/* CreateDmaPrimData() for the ground, which has no weights; the vector unit gets the tag of a strip and the one of a
+   fan, which it uses for triangles that it has to clip. */
 QWORD *cOriginParts::CreateDmaPrimDataScrollBlock(int, int fge, int abe)
 {
     PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)primInfo->prim;

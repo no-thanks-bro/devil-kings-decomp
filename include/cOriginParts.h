@@ -23,7 +23,7 @@ struct G_MATS
     MTX worldClip;   /* 0x040 */
     MTX lightDir;    /* 0x080 */
     MTX lightColor;  /* 0x0C0 */
-    QWORD reg[5];    /* 0x100: a GIF tag, the blending, the data of SetClutTag() */
+    QWORD reg[5];    /* 0x100: a GIF tag, the blending, two entries of SetClutTag(); reg[4].w: the alpha of the model */
     /* size 0x150 */
 };
 
@@ -32,14 +32,14 @@ struct G_MATS_SCROLL
 {
     MTX worldScreen; /* 0x000: from the model to the screen */
     MTX worldClip;   /* 0x040: from the model to the clipping box */
-    MTX lightDir;    /* 0x080: only used for a scrolling texture: PrepareTransScrollBlockST() stores its offset here */
+    MTX lightDir;    /* 0x080: only read by Vu1_sc_vc, for a scrolling texture: PrepareTransScrollBlockST() stores its offset here */
     MTX lightColor;  /* 0x0C0: only the last row, the ambient colour, is used */
     MTX clipScreen;  /* 0x100: from the clipping box to the screen */
     VEC wind;        /* 0x140: in the space of the model */
     f32 field_0x150; /* 0x150: not used, not even by the vector unit */
     f32 alphaFogRate; /* 0x154: this and the next member are copied from cScroll or cScrSet */
     f32 alphaFogZ;    /* 0x158 */
-    /* size 0x160 or more */
+    /* size 0x160 */
 };
 
 /* Size of G_MATS_SCROLL and the tag in front of it, in quadwords. */
@@ -86,7 +86,7 @@ struct PARTS_TRANS_TAGS
 struct PARTS_TAGS
 {
     PARTS_TRANS_TAGS trans[2]; /* 0x000: one for each frame buffer */
-    QWORD *matrix[2];          /* 0x0C0: the packet with the matrices (G_MATS, or a tag followed by G_MATS_SCROLL) */
+    QWORD *matrix[2];          /* 0x0C0: the packet with the matrices (those of the joints and the G_MATS, or a tag followed by G_MATS_SCROLL) */
     /* size 0xD0 */
 } __attribute__((aligned(16)));
 
@@ -94,8 +94,8 @@ struct PARTS_TAGS
 struct PARTS_PRIM_HEAD
 {
     QWORD dmaTag;      /* 0x00 */
-    int field_0x10;    /* 0x10: always 1; the programs of the vector unit load it, but do not use it */
-    int id;            /* 0x14: number of the piece */
+    int field_0x10;    /* 0x10: 1, or not set; the programs of the vector unit load it, but do not use it */
+    int id;            /* 0x14: a running number, or not set; some programs load it, none uses it */
     int field_0x18[2]; /* 0x18: padding, also sent to the vector unit */
     VEC fogA;          /* 0x20: only the last component is set: cWorldLight::fogA */
     VEC fogB;          /* 0x30: only the last component is set: cWorldLight::fogB */
