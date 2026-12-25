@@ -213,6 +213,8 @@ void r001::r_NotStopPause_Move()
     stormSeFrame = stormFrame;
 }
 
+/* The first ambush: at one of the hit objects the snowstorm starts, 120 frames later the units appear, after 600 the
+   storm is over. Two other units march off as soon as the message MSG_SINGUN_KAISI is shown. */
 void r001::r001_check_eventA()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_HIT_A_0) || Flg_ck(Sys.roomFlag, FLAG_HIT_A_1)) {

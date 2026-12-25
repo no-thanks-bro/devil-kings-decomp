@@ -3516,6 +3516,8 @@ void cPl::plEquipDataSet()
     }
 }
 
+/* Turns the character, or the horse he rides, to the direction of the left stick; if the AI plays him, to movePos. Also
+   keeps the positions of the sticks. */
 void cPl::plMoveJoyCk()
 {
     if (rno1 == PL_RNO1_EVENT)

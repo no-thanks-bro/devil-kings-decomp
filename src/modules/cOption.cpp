@@ -738,6 +738,7 @@ int cOption::move_Option()
     return 0;
 }
 
+/* Makes the list of the buttons the current one and shows for each action the button that is set for it. */
 void cOption::update_KeyConfig()
 {
     nowList = &keyConfigList;

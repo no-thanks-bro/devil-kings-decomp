@@ -1226,6 +1226,9 @@ void RoomBase::flagoff_Chara_range(u32 eventNo)
     }
 }
 
+/* Switches the check "the player comes near this character" of an event on or off. on: 0 or CHR_CHECK_...; while the
+   check is on, he waits and cannot be hit, except with CHR_CHECK_HIT. Returns 0 if there is no such check or he is
+   defeated. */
 int RoomBase::revive_Chara_range(u32 eventNo, u8 on)
 {
     if (!charaRange)

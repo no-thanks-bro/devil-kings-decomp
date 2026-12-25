@@ -282,6 +282,8 @@ void r00c::switchPanicReady()
     }
 }
 
+/* The messages at the start and at the end of a panic; the first start and the last end have others. Then the panic
+   itself starts or ends (switchPanicStatus). */
 void r00c::switchPanicMsg()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_PANIC_START)) {

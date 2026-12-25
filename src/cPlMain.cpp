@@ -1474,6 +1474,8 @@ f32 cPl::calcAttackPower(u8 *attr)
     return calcAttackPowerSub(attr, (CPL_ATK_TYPE)nowAttackType, attackStep);
 }
 
+/* The power of a step (from 1) of an attack: base power, weapon, attack and equipment are added up, the bonuses of the
+   moment are factors. The second attack only has its own power. attr is not used. */
 f32 cPl::calcAttackPowerSub(u8 *attr, CPL_ATK_TYPE type, int step)
 {
     if (type == CPL_ATK_TYPE_L2)
@@ -1531,6 +1533,7 @@ void cPl::plSeReq2D(u8 bank, u32 no, int kind, f32 *p)
     }
 }
 
+/* The sound bank for PL_SE_BANK_...; for an enemy commander one bank takes the place of the first four. */
 int cPl::get_plSeBankNo(u8 bank)
 {
     u32 no = 0xFFFFFFFF;
@@ -1736,6 +1739,7 @@ void cPl::getRyuhaHitCode(u8 ryuha, s8 step, u32 *bank, u32 *no)
         *no += GameRnd() & 1;
 }
 
+/* The sound of a hit by the super combo of this character: bank and number. */
 void cPl::getSpHitCode(s8 step, u32 *bank, u32 *no)
 {
     u32 b;

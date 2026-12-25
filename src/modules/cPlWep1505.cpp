@@ -357,6 +357,8 @@ int cPlWep1505::typhoon_end_ck()
     return 0;
 }
 
+/* Puts the whirlwind on the floor, dist in front of the player in the direction angle, or at the wall if there is one
+   before that. */
 void cPlWep1505::set_typhoon_pos(f32 angle, f32 dist)
 {
     VEC move;
@@ -386,6 +388,7 @@ void cPlWep1505::set_typhoon_pos(f32 angle, f32 dist)
     } else {
         copyVec(move, pos);
     }
+    /* a slip: dir is never set; it was probably meant to be the direction towards the wall, to stay away from it */
     capVu0ScaleVector(back, dir, 5.66f);
     capVu0SubVectorXYZ(move, move, back);
     copyVec(start, move);

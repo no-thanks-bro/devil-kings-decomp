@@ -3321,6 +3321,7 @@ void cMemoryCard::Setup1stMovieGalleryData()
     Game.save.movieGallery[1] = Game.data.movieGallery[1] = 0;
 }
 
+/* Sets the data of all players, the items and the last selections to those of a new game. */
 void cMemoryCard::Setup1stPLData()
 {
     s16 i;

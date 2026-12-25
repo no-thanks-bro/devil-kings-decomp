@@ -261,6 +261,8 @@ void cPlWep0100::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
     }
 }
 
+/* The glow of the swords of weapon 1: starts and ends it as ck_Wep1EffDisp() decides, with a different one for six
+   swords. Cutscenes have an effect of their own; eventEffOn and ownMotion say whether it is on. */
 void cPlWep0100::wep1EffSet()
 {
     u8 group;

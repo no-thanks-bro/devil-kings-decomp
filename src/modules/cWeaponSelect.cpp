@@ -3319,6 +3319,8 @@ void cWeaponSelect::ss_w_prog_type53(SSWk *wk)
     }
 }
 
+/* Moves a part of the screen by its speed and stops it at its target. Returns in how many directions (x, y) it still
+   moves. */
 int cWeaponSelect::move_XY(SSWk *wk)
 {
     u8 rest = 2;

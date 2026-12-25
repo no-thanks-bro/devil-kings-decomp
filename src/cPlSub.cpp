@@ -285,6 +285,8 @@ int cPl::moveY_jumpD_sub()
     return 1;
 }
 
+/* Keeps him on the floor. Without a floor within 5 below him, or if that floor also counts as a wall, he starts to fall.
+   If there is no floor at all, he stays at his height. */
 void cPl::moveY_ground()
 {
     VEC from;
