@@ -121,7 +121,8 @@ public:
     enum /* shinobi_type */
     {
         SHINOBI_TYPE_NORMAL = 0,
-        SHINOBI_TYPE_FLY = 1 /* it flies */
+        SHINOBI_TYPE_FLY = 1,    /* it flies */
+        SHINOBI_TYPE_NO_HIDE = 2 /* it does not vanish in smoke either */
     };
     enum /* demonType */
     {

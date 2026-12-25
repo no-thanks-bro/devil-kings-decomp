@@ -269,6 +269,7 @@ cEv006_TADAKATU02::cEv006_TADAKATU02()
 void cEv006_TADAKATU02::Event_End()
 {
     VEC pos = { 1121.0f, 650.0f, 1986.0f, 1.0f };
+
     pos[1] = GetPosY(pos, ATARI_GROUND);
     pEmGroupInfo->Unit_warp_Unit(UNIT_TADAKATU, pos);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_TADAKATU, 1, 2, 1.5f);

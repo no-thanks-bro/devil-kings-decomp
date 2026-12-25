@@ -180,6 +180,7 @@ void cEm35::r0_init()
 void cEm35::PartsWorldCalcCore()
 {
     cParts *parts = child;
+
     f32 (*world)[4] = getWMat2();
     sceVu0UnitMatrix(world);
     sceVu0RotMatrixX(world, world, ang[0]);
@@ -1085,46 +1086,46 @@ void cEm35::setHitSe()
     }
     bank = EmCtrl.dmSeBankNo;
     switch (dm.atk.se) {
-    case 16:
+    case ATK_CK_WORK::ATK_SE_SWORD:
         no = (GameRnd() & 1) + 201;
         break;
-    case 17:
+    case ATK_CK_WORK::ATK_SE_SPEAR:
         no = (GameRnd() & 1) + 204;
         break;
-    case 18:
+    case ATK_CK_WORK::ATK_SE_WEP002:
         no = 207;
         break;
-    case 19:
+    case ATK_CK_WORK::ATK_SE_WEP005:
         no = 209;
         break;
-    case 22:
+    case ATK_CK_WORK::ATK_SE_WEP015:
         no = 216;
         break;
-    case 21:
+    case ATK_CK_WORK::ATK_SE_WEP009:
         no = 218;
         break;
-    case 23:
+    case ATK_CK_WORK::ATK_SE_WEP003:
         no = 213;
         break;
-    case 24:
+    case ATK_CK_WORK::ATK_SE_ASHI:
         bank = Game.get_pRoom()->get_stageBankNo();
         no = 52;
         break;
-    case 26:
+    case ATK_CK_WORK::ATK_SE_KAMA:
         bank = Game.get_pRoom()->get_stageBankNo();
         no = 53;
         break;
-    case 20:
+    case ATK_CK_WORK::ATK_SE_WEP010:
         no = 210;
         break;
-    case 25:
+    case ATK_CK_WORK::ATK_SE_UMA:
         no = 50;
         break;
-    case 27:
+    case ATK_CK_WORK::ATK_SE_SMALL_GEAR:
         no = 4;
         bank = Game.get_pRoom()->get_stageBankNo();
         break;
-    case 28:
+    case ATK_CK_WORK::ATK_SE_GEAR:
         no = Game.get_pRoom()->scrNo == 4 ? 6 : 7;
         bank = Game.get_pRoom()->get_stageBankNo();
         break;

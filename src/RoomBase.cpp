@@ -139,6 +139,7 @@ int cREvt::Event_Move()
 void cEv_StageClear::Event_Init()
 {
     cADX::ADXT_CHANNEL channel = Adx.getChannelByPurpose(cADX::PURPOSE_BGM);
+
     if (channel != cADX::CHANNEL_NONE)
         Adx.fadeSetStream(channel, cADX::FADE_OUT, 10, -1.0f);
 }
@@ -154,6 +155,7 @@ void cEv_StageClear::Event_End()
 void cEv_Pl_Dead::Event_Init()
 {
     VEC place;
+
     copyVec(place, PlCtrl.pPl->pos);
     f32 y = GetPosY(place, ATARI_GROUND_PL);
     if (y != POS_Y_NONE)
@@ -247,6 +249,7 @@ void RoomBase::RoomBase_init()
 void RoomBase::RoomBase_init_startEvt()
 {
     u32 roomNo = Game.roomNo;
+
     startEvtChannel = cADX::CHANNEL_NONE;
     if (startEvtStep == 1) {
         switch (roomNo) {
@@ -594,9 +597,10 @@ void RoomBase::move_StartEvt()
 void RoomBase::RoomBase_move()
 {
     u32 now = frame++;
+
     pEmGroupInfo->unitNaviMatpMove();
     if (Flg_ck(Sys.roomFlag, ROOM_FLAG_BOSS_DIE))
-        pPl->plFlag |= 0x8000;
+        pPl->plFlag |= PLFLG_COMBO_TIMER_STOP;
     if (bossDieStep) {
         move_BossDieEvt();
         return;
@@ -820,6 +824,7 @@ void RoomBase::move_SpecialFlag()
 void RoomBase::killMsgCall(u32 no, u32 num)
 {
     u32 speaker = GameRnd() % 8;
+
     switch (speaker) {
     case 5:
         if (!pEmGroupInfo->getBsyouLive(1))
@@ -1002,7 +1007,7 @@ void RoomBase::check_Dead_or_Alive()
         if (deadOrAlive[i].on && deadOrAlive[i].info) {
             if (deadOrAlive[i].on != 0xff && deadOrAlive[i].info->flag & cEmGroupInfo::EM_INFO_DEAD) {
                 deadOrAlive[i].on = 0xff;
-                if (bossDieCam == 1 && deadOrAlive[i].info->nameId == 0) {
+                if (bossDieCam == 1 && deadOrAlive[i].info->nameId == cEmGroupInfo::NAME_ID_LORD) {
                     BossDie_Second();
                     bossDieStep = 1;
                 }
@@ -1058,7 +1063,7 @@ int RoomBase::revive_Hit_Obj_Event(u32 eventNo, u8 on)
         return 0;
     int found = 0;
     for (u32 i = 0; i < hitObjEventNum; i++) {
-        if (hitObjEvent[i].kind != 1 && hitObjEvent[i].eventNo == eventNo) {
+        if (hitObjEvent[i].kind != HIT_OBJ_ONCE && hitObjEvent[i].eventNo == eventNo) {
             hitObjEvent[i].on = on;
             found = 1;
         }
@@ -1075,7 +1080,7 @@ void RoomBase::check_Hit_Obj_Event()
             for (u32 j = 0; j < hitObjEventNum; j++) {
                 if (hitObjEvent[j].on && flagObj.mdl[i] == hitObjEvent[j].mdl) {
                     Flg_on(Sys.roomFlag, hitObjEvent[j].eventNo);
-                    if (hitObjEvent[j].kind != 2)
+                    if (hitObjEvent[j].kind != HIT_OBJ_ALWAYS)
                         hitObjEvent[j].on = 0;
                     break;
                 }
@@ -1413,6 +1418,7 @@ int RoomBase::Cancel_TimeEvent(u32 eventNo)
 void RoomBase::CountDown_TimeEvent()
 {
     int found = 0;
+
     for (int i = 0; i < 10; i++) {
         if (timeEvent[i].on) {
             if (timeEvent[i].time == 0) {
@@ -1535,6 +1541,7 @@ void RoomBase::move_StMsg()
 void RoomBase::check_StMsgEff()
 {
     int found = 0;
+
     for (u32 i = 0; i < stMsgEffNum; i++) {
         if (stMsgEff[i].on == 1) {
             if (Game.get_pRoom()->get_pCockpit()->isMsgPlay(stMsgEff[i].msgNo)) {
@@ -1689,6 +1696,7 @@ int RoomBase::loadMissonPanel(u32 no)
 int RoomBase::isInternalCameraSquare(f32 *pos)
 {
     VEC plPos;
+
     copyVec(plPos, pPl->getWMat2()[3]);
     if (pos[0] < plPos[0] - 200.0f)
         return 0;
@@ -1704,6 +1712,7 @@ int RoomBase::isInternalCameraSquare(f32 *pos)
 int RoomBase::isInternalSquare(f32 *square)
 {
     VEC plPos;
+
     copyVec(plPos, pPl->getWMat2()[3]);
     if (plPos[0] < square[0])
         return 0;
@@ -1729,7 +1738,7 @@ void RoomBase::BossDie_Second()
 {
     set_Common_Flag(COMMON_LAST_EVENT, 1);
     pPl->emflg |= EMFLG_NO_HIT;
-    pPl->plFlag |= 0x8000;
+    pPl->plFlag |= PLFLG_COMBO_TIMER_STOP;
     Flg_on(Sys.stopFlag, STOP_TIMER);
     Flg_on(Sys.roomFlag, ROOM_FLAG_BOSS_DIE);
 }

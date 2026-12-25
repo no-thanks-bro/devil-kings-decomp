@@ -89,12 +89,17 @@ public:
         u32 eventNo; /* 0x04 */
         u8 flag;     /* 0x08 */
     };
+    enum HIT_OBJ_KIND
+    {
+        HIT_OBJ_ONCE = 1,  /* revive_Hit_Obj_Event() does not switch it on again */
+        HIT_OBJ_ALWAYS = 2 /* it stays on when it was hit */
+    };
     /* When an object is hit, an event starts. */
     struct HOESETONLY
     {
         u16 eventNo; /* 0x00 */
         u16 mdlNo;   /* 0x02 */
-        u8 kind;     /* 0x04 */
+        u8 kind;     /* 0x04: HIT_OBJ_KIND */
     };
     /* A place where enemies come from. */
     struct GENESETONLY
@@ -259,7 +264,7 @@ protected:
     struct HIT_OBJ_EVENT
     {
         u8 on;       /* 0x00 */
-        u8 kind;     /* 0x01 */
+        u8 kind;     /* 0x01: HIT_OBJ_KIND */
         u32 eventNo; /* 0x04 */
         void *mdl;   /* 0x08 */
     };

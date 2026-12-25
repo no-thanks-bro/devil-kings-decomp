@@ -608,7 +608,7 @@ void cTobiBase::ShotInitSub()
         effect_sys.emi_set(EFF_SENKO_2, pos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         break;
     case EM_ID_TAMA_HADOUKEN: {
-timer = 0;
+        timer = 0;
         ang[0] = 0.0f;
         int n = shotKind << 1;
         if (n == 0)
@@ -1265,7 +1265,7 @@ int cTobiBase::Iwa_move()
             up[2] = 0.0f;
             up[3] = 1.0f;
             if (sceVu0InnerProduct(up, normal) > 0.7f) {
-                if (flag & 0x10)
+                if (flag & FLOOR_WATER)
                     effect_sys.emi_set(EFF_IWA_WATER, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 else
                     effect_sys.emi_set(EFF_IWA_GROUND, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -1641,7 +1641,7 @@ int cTobiBase::Taiho_move()
             moveStep++;
             dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 30.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitSe);
             atkRange = atk.range;
-            if (hitWall && !(hitFlag & 0x1080)) {
+            if (hitWall && !(hitFlag & (FLOOR_80 | ATARI_WALL_PL))) {
                 effect_sys.emi_set(EFF_BAKUHATU_GROUND, getPartsPtr(PARTS_ROOT)->getWMat2()[3], NULL, NULL, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             } else {

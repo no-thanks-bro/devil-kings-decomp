@@ -485,6 +485,7 @@ void r00e::r_NotStopPause_Move()
 void r00e::disp_control()
 {
     cScrSetMdl *mdl;
+
     for (u8 i = 0; i < DISP_NUM; i++) {
         if (Flg_ck(Sys.roomFlag, dispTbl[i * 3])) {
             u8 j = 0;

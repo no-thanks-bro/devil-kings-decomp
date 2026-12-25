@@ -63,7 +63,7 @@ void cEmWep013::emWepR0_move()
         case WING_KIND_FLY:
             if (owner) {
                 kageY = oyaPtr->kageY;
-                if (owner->shinobi_type == 0) {
+                if (owner->shinobi_type == cEmBase::SHINOBI_TYPE_NORMAL) {
                     detachParent();
                     copyVec(ang, owner->ang);
                     capVu0AddVectorXYZ(pos, owner->pos, owner->getPartsPtr(PARTS_ROOT)->pos);
@@ -74,7 +74,7 @@ void cEmWep013::emWepR0_move()
             break;
         case WING_KIND_HOU:
             WingMove_Hou();
-            if (owner->shinobi_type == 0) {
+            if (owner->shinobi_type == cEmBase::SHINOBI_TYPE_NORMAL) {
                 Hide();
                 setRno01(R0_DIE, 0);
             }

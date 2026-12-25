@@ -1009,7 +1009,7 @@ void cEm17::em22_r1_move_atk()
             emflg |= EMFLG_NO_HIT;
             dmCnt = 600;
             Hide();
-            lifeBarType = 0;
+            lifeBarType = LIFE_BAR_NONE;
             if (emflg & EMFLG_KAGE) {
                 emflg &= ~EMFLG_KAGE;
                 effect_sys.eff_del(EFF_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
@@ -1123,7 +1123,7 @@ void cEm17::em22_r1_move_atk_2()
         Hide();
         if (wep00Ptr)
             wep00Ptr->Hide();
-        lifeBarType = 0;
+        lifeBarType = LIFE_BAR_NONE;
         if (emflg & EMFLG_KAGE) {
             emflg &= ~EMFLG_KAGE;
             effect_sys.eff_del(EFF_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);

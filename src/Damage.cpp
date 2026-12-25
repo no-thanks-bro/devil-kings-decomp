@@ -279,6 +279,7 @@ int cDamage::attack_ck()
 int Attack_ck(cEnemy &em, f32 *start, f32 *end, ATK_CK_WORK &work)
 {
     cEnemy *parent = (cEnemy *)cObj::get_pParentObj(&em);
+
     if (parent)
         parent = (cEnemy *)cObj::get_pParentObj(parent);
     DmCtrl.init_atk(&em, start, end, &work, parent);
@@ -300,6 +301,7 @@ int Attack_ck_no_enemy(f32 *pos, ATK_CK_WORK &work)
 int Ball_at_ck(VEC &a, f32 radiusA, VEC &b, f32 radiusB)
 {
     VEC dir;
+
     capVu0SubVectorXYZ(dir, b, a);
     if (capVu0Length(dir) < radiusA + radiusB)
         return 1;

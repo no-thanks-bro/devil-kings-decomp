@@ -101,6 +101,7 @@ void cEm08::r0_init()
 void cEm08::em_r1_move_b_atk01()
 {
     u8 se = em_check_WepType_SE();
+
     em_atk_set(EM_ATK_TYPE_B, ATK_CK_WORK::ATK_ATTR_NONE, se, 1, 0, 0);
     emBaseFlg2 |= EMBASEFLG2_ATK_STEP;
     switch (rno2) {
@@ -130,6 +131,7 @@ void cEm08::em_r1_move_b_atk01()
 void cEm08::em_r1_move_b_atk02()
 {
     u8 se = em_check_WepType_SE();
+
     em_atk_set(EM_ATK_TYPE_B, ATK_CK_WORK::ATK_ATTR_NONE, se, 2, 0, 0);
     emBaseFlg2 |= EMBASEFLG2_ATK_STEP;
     switch (rno2) {
@@ -161,6 +163,7 @@ void cEm08::em_r1_move_b_atk02()
 void cEm08::em_r1_move_b_atk03()
 {
     u8 se = em_check_WepType_SE();
+
     em_atk_set(EM_ATK_TYPE_B, ATK_CK_WORK::ATK_ATTR_NONE, se, 3, 0, 0);
     emBaseFlg2 |= EMBASEFLG2_ATK_STEP;
     switch (rno2) {
@@ -192,6 +195,7 @@ void cEm08::em_r1_move_b_atk03()
 void cEm08::em_r1_move_b_atk04()
 {
     u8 se = em_check_WepType_SE();
+
     em_atk_set(EM_ATK_TYPE_B, ATK_CK_WORK::ATK_ATTR_NONE, se, 4, 0, 0);
     emBaseFlg2 |= EMBASEFLG2_ATK_STEP;
     switch (rno2) {
@@ -223,6 +227,7 @@ void cEm08::em_r1_move_b_atk04()
 void cEm08::em_r1_move_s_atk01()
 {
     u8 se = em_check_WepType_SE();
+
     em_atk_set(EM_ATK_TYPE_S, ATK_CK_WORK::ATK_ATTR_NONE, se, 1, 0, 0);
     emBaseFlg2 |= EMBASEFLG2_ATK_STEP;
     switch (rno2) {
@@ -269,6 +274,7 @@ void cEm08::em_r1_move_s_atk01()
 void cEm08::em_r1_move_s_atk02()
 {
     u8 se = em_check_WepType_SE();
+
     em_atk_set(EM_ATK_TYPE_S, ATK_CK_WORK::ATK_ATTR_NONE, se, 2, 0, 0);
     emBaseFlg2 |= EMBASEFLG2_ATK_STEP;
     switch (rno2) {
@@ -320,6 +326,7 @@ void cEm08::em_r1_move_s_atk02()
 void cEm08::em_r1_move_s_atk03()
 {
     u8 se = em_check_WepType_SE();
+
     em_atk_set(EM_ATK_TYPE_S, ATK_CK_WORK::ATK_ATTR_NONE, se, 3, 0, 0);
     emBaseFlg2 |= EMBASEFLG2_ATK_STEP;
     switch (rno2) {
@@ -374,6 +381,7 @@ void cEm08::em_r1_move_s_atk03()
 void cEm08::em_r1_move_s_atk04()
 {
     u8 se = em_check_WepType_SE();
+
     em_atk_set(EM_ATK_TYPE_S, ATK_CK_WORK::ATK_ATTR_NONE, se, 4, 0, 0);
     emBaseFlg2 |= EMBASEFLG2_ATK_STEP;
     switch (rno2) {

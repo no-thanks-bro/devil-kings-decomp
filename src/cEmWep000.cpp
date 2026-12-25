@@ -84,6 +84,7 @@ void cEmWep000::emWepR0_die()
 {
     VEC move;
     VEC turn;
+
     f32 (*mat)[4] = getWMat2();
 
     switch (rno2) {

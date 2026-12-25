@@ -420,7 +420,7 @@ void cEmBase::em_base_initialize()
     basaraUpKeizokuTime = 0;
     fireKill = 0;
     devilTimer = 0;
-    shinobi_type = 0;
+    shinobi_type = SHINOBI_TYPE_NORMAL;
     setRno0123(R0_INIT, 0, 0, 0);
     PartsInit();
 }
@@ -462,9 +462,9 @@ void cEmBase::em_base_init()
     dmCnt = 3;
     kageY = pos[1] = GetPosY(pos, ATARI_GROUND);
     PartsInit();
-attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
-scrSetTime = workId % scrSetTimeMax;
-emBaseFlg |= EMBASEFLG_OLD_POS;
+    attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
+    scrSetTime = workId % scrSetTimeMax;
+    emBaseFlg |= EMBASEFLG_OLD_POS;
     battleDist = emExt->battleDist + GameRand_set_sp0_1() * 10.0f;
     turnStep = PI / 180.0f * 10.0f;
     wallTurnWait = 0;
@@ -2184,11 +2184,11 @@ void cEmBase::hit_se_call()
             bankNo = EmCtrl.dmSeBankNo;
             no = 0xD5;
             break;
-        case 24:
+        case ATK_CK_WORK::ATK_SE_ASHI:
             bankNo = Game.get_pRoom()->stageBankNo;
             no = 0x34;
             break;
-        case 26:
+        case ATK_CK_WORK::ATK_SE_KAMA:
             bankNo = Game.get_pRoom()->stageBankNo;
             no = 0x35;
             break;
@@ -2207,7 +2207,7 @@ void cEmBase::hit_se_call()
             else
                 no = 7;
             break;
-        case 25:
+        case ATK_CK_WORK::ATK_SE_UMA:
             bankNo = EmCtrl.dmSeBankNo;
             no = 0x32;
             break;
@@ -6369,6 +6369,7 @@ f32 cEmBase::capVu0LengthABnotY(f32 *a, f32 *b)
 void cEmBase::call_GuardSE()
 {
     u32 bankNo = EmCtrl.dmSeBankNo;
+
     EmCtrl.call_Guard_SE(pos, bankNo, (GameRnd() & 1) + SE_GUARD);
 }
 

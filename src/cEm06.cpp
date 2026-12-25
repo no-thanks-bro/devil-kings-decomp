@@ -86,7 +86,7 @@ void cEm06::r0_init()
             shinobi_type = SHINOBI_TYPE_FLY;
             emBaseFlg |= EMBASEFLG_NO_FALL;
         } else if (variant == 2) {
-            shinobi_type = 2;
+            shinobi_type = SHINOBI_TYPE_NO_HIDE;
             emBaseFlg &= ~EMBASEFLG_NO_FALL;
         } else {
             shinobi_type = SHINOBI_TYPE_NORMAL;
@@ -867,7 +867,7 @@ void cEm06::em06_r1_move_em_original()
             wep00Ptr->Hide();
         set_em2_flag_On(EM2_FLAG_HIDE);
         lifeBarTypeSave = lifeBarType;
-        lifeBarType = 0;
+        lifeBarType = LIFE_BAR_NONE;
         if (emflg & EMFLG_KAGE) {
             emflg &= ~EMFLG_KAGE;
             effect_sys.eff_del(EFF_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
@@ -1155,7 +1155,7 @@ void cEm06::em_r1_move_nige()
                 Hide();
                 if (wep00Ptr)
                     wep00Ptr->Hide();
-                lifeBarType = 0;
+                lifeBarType = LIFE_BAR_NONE;
                 if (emflg & EMFLG_KAGE) {
                     emflg &= ~EMFLG_KAGE;
                     effect_sys.eff_del(EFF_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);

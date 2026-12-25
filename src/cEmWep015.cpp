@@ -128,6 +128,7 @@ void cEmWep015::emWepR1_piyo()
     VEC move;
     VEC turn;
     f32 y;
+
     f32 (*mat)[4] = getWMat2();
 
     switch (rno2) {
@@ -191,6 +192,7 @@ void cEmWep015::emWepR0_die()
     VEC effEnd;
     u32 attr;
     f32 y;
+
     f32 (*mat)[4] = getWMat2();
 
     switch (rno2) {

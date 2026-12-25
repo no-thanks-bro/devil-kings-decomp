@@ -69,6 +69,7 @@ public:
         EM_INFO_NO_LAST_MSG = 0x200, /* it says nothing when it is beaten */
         EM_INFO_EVENT_WAIT = 0x800, /* EMFLG_EVENT_WAIT */
         EM_INFO_ANGRY = 0x1000,    /* its men already fight harder because it was beaten */
+        EM_INFO_4000 = 0x4000,       /* on horses; nothing reads it */
         EM_INFO_NO_DIE_MSG = 0x2000 /* nothing is said when this friend is beaten */
     };
     /* One enemy or friend; it stays when its model is not in memory. */
@@ -143,6 +144,7 @@ public:
     };
     enum
     {
+        NAME_ID_LORD = 0,   /* nameId: the lord of the enemies */
         UNIT_MAX = 50,
         NAME_MAX = 50,      /* the characters with a name (nameId) */
         GENE_HOZON_MAX = 200,

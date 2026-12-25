@@ -10,8 +10,9 @@ Match values of `tools/try.py`; "without" = the forced line simply left out.
 - sub_mori `cQue::push`: the search inside of `if (priority != TOP)` 87.5%; the block for the top written twice 72 and 86%; `||` 76%; the search as an inline function 46 to 50%; the test in the `for` 44%.
 - cOption `move_Confirm`: the end written out for cancel, also as an inline function or with `else if`: 97.4%, the compiler joins only from `playSE` on and leaves `b; li a1,2`, the game has one `bnez`. `else { return 0; }` with one end 83%.
 - cPl08 `r1_Attack_ryuha5`: without 97.5% (one `bnel` for `bnez`); `>= 3`, `%= 3`, the sound first, an inline `isFrame()`: worse. `r1_l2Attack`: without 96.8%; the state in a local or `seq` at the top the same; `mat` at the top 85%.
-- r007 (and r009, same code, no mark) `room_TimeEffect`: `time = gameFrame; time += 230;`, `time += 230`, a local for `gameFrame`: 69%. Next: a getter for `gameFrame` (the test did not compile, the reason was not read).
-- Not looked at: cEmGroupInfo `move_act_wait` (next: `do { } while (p)` or `while (p)` with `p = next; continue;`), cPl02 `r1_Attack_ryuha2`, `include/cParts.h`.
+- r007 (and r009, same code, no mark) `room_TimeEffect`: `time = gameFrame; time += 230;`, `time += 230`, a local for `gameFrame`: 69%. The sum through an inline function (value or reference), a second local, an `int`: 69%; `else if` and an offset added at the end 64%.
+- cEmGroupInfo `move_act_wait`: every real loop (`do`, `while`, `for`, `while (1)`, `continue`) 88.9%, three `nop` too many: the game has no loop there.
+- Not looked at: cPl02 `r1_Attack_ryuha2`, `include/cParts.h`.
 - cDebug `ftoa`, the `goto end` that all length checks share: `return text;` at each place 81%, also through a local; the first check in the `for` 97.2%.
 
 ## 25 December: the files no other lane held (forms with the values of `tools/try.py`)

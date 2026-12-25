@@ -452,7 +452,7 @@ int cEmGroupInfo::ckBossLive(u32 unitNo)
 /* Whether this kind of soldier is always in memory. */
 int cEmGroupInfo::defaultEnemyCk(u32 id, u32 side)
 {
-    if (side && id == 6)
+    if (side && id == EM_TYPE_SHINOBI)
         return 1;
     switch (id) {
     case 0:
@@ -512,11 +512,11 @@ void cEmGroupInfo::chengeUnitTekiMikata(u32 unitNo)
                         ok = 0;
                         break;
                     }
-                    if (!defaultEnemyCk(EmCtrl.getEmSetEmId(p->info[i].nameId, p->groupId, data->side == 0, i), 0))
+                    if (!defaultEnemyCk(EmCtrl.getEmSetEmId(p->info[i].nameId, p->groupId, data->side == SIDE_ENEMY, i), 0))
                         ok = 0;
                     if (!ok)
                         break;
-                    int id = EmCtrl.getEmId(EmCtrl.getEmSetEmId(p->info[i].nameId, p->groupId, data->side == 0, i), data->side == 0);
+                    int id = EmCtrl.getEmId(EmCtrl.getEmSetEmId(p->info[i].nameId, p->groupId, data->side == SIDE_ENEMY, i), data->side == SIDE_ENEMY);
                     if (!EmCtrl.ckCopyMotoWork((eEmId)id)) {
                         ok = 0;
                         break;
@@ -530,13 +530,13 @@ void cEmGroupInfo::chengeUnitTekiMikata(u32 unitNo)
                 if (ok == 1) {
                     for (i = 0; i < p->infoNum; i++) {
                         if (data->side == SIDE_ENEMY) {
-                            int setId = EmCtrl.getEmSetEmId(p->info[i].nameId, p->groupId, data->side == 0, i);
-                            p->info[i].id = EmCtrl.getEmId(setId, data->side == 0);
+                            int setId = EmCtrl.getEmSetEmId(p->info[i].nameId, p->groupId, data->side == SIDE_ENEMY, i);
+                            p->info[i].id = EmCtrl.getEmId(setId, data->side == SIDE_ENEMY);
                             p->emflg |= EMFLG_FRIEND;
                             p->emflg &= ~EMFLG_ENEMY;
                         } else {
-                            int setId = EmCtrl.getEmSetEmId(p->info[i].nameId, p->groupId, data->side == 0, i);
-                            p->info[i].id = EmCtrl.getEmId(setId, data->side == 0);
+                            int setId = EmCtrl.getEmSetEmId(p->info[i].nameId, p->groupId, data->side == SIDE_ENEMY, i);
+                            p->info[i].id = EmCtrl.getEmId(setId, data->side == SIDE_ENEMY);
                             p->emflg |= EMFLG_ENEMY;
                             p->emflg &= ~EMFLG_FRIEND;
                         }
@@ -554,7 +554,7 @@ void cEmGroupInfo::chengeUnitTekiMikata(u32 unitNo)
                     p->flag |= GROUP_REMOVE;
                 }
             }
-            data->side = data->side == 0;
+            data->side = data->side == SIDE_ENEMY;
             unitWork[unitNo].bossDead = 0;
         }
     }
@@ -991,23 +991,23 @@ nextGroup:
                 if (p->unit) {
                     if (p->unit->data.side == SIDE_FRIEND) {
                         if (p->info[i].nameId != -1)
-                            em->setLifeBarType(5);
+                            em->setLifeBarType(LIFE_BAR_FRIEND_BUSYOU);
                         else
-                            em->setLifeBarType(0);
+                            em->setLifeBarType(LIFE_BAR_NONE);
                     } else {
                         if (p->info[i].nameId != -1)
-                            em->setLifeBarType(2);
+                            em->setLifeBarType(LIFE_BAR_BUSYOU);
                         else
-                            em->setLifeBarType(1);
+                            em->setLifeBarType(LIFE_BAR_ZAKO);
                     }
                 } else {
-                    em->setLifeBarType(1);
+                    em->setLifeBarType(LIFE_BAR_ZAKO);
                 }
             } else {
                 ((cPl *)em)->setEmPlAtkTblNo(p->info[i].atkTblNo);
             }
             if (*em->getEmflg() & EMFLG_NO_TARGET)
-                em->setLifeBarType(0);
+                em->setLifeBarType(LIFE_BAR_NONE);
             if (!em->check_EmPl())
                 em->r0_init();
             if (gameStart == 0)
@@ -1347,7 +1347,7 @@ void cEmGroupInfo::move_act()
                 if ((p->info[i].flag & EM_INFO_BOSS) && unitWork[p->unitNo].rootState != UNIT_WALK)
                     copyVec(unitWork[p->unitNo].pos, p->info[i].em->pos);
                 if ((p->info[i].flag & EM_INFO_BOSS) && p->info[i].nameId != -1 && Game.get_pRoom()->startEvtFlag != 1) {
-                    if (EmCtrl.dmEmTime && EmCtrl.dmEmId == p->info[i].emId && p->info[i].id != 620 &&
+                    if (EmCtrl.dmEmTime && EmCtrl.dmEmId == p->info[i].emId && p->info[i].id != EM_ID_PL_LAST &&
                         unitWork[p->unitNo].data.side == SIDE_ENEMY)
                         Game.get_pRoom()->pCockpit->setBossGauge(p->info[i].em);
                     if (!Flg_ck(Sys.stopFlag, STOP_MESSAGE_2) && !Flg_ck(Sys.roomFlag, ROOM_FLAG_BOSS_DIE) &&
@@ -1433,17 +1433,17 @@ void cEmGroupInfo::move_act()
         if (p->flag & GROUP_LEFT)
             del = 1;
         if (del) {
-            if (p->info[0].id == 612 && !p->info[0].em->isEmDie()) {
+            if (p->info[0].id == EM_ID_PL_TOP + 13 && !p->info[0].em->isEmDie()) {
                 geneWarpTime++;
                 if (geneWarpTime > 720 && pEmGroupInfo->enemyGeneWarp(p)) {
-                    if ((u8)Game.get_roomNo() == 6 && !Game.get_pRoom()->pCockpit->isMsgStacked(220))
+                    if ((u8)Game.get_roomNo() == STAGE_MIKATAGAHARA && !Game.get_pRoom()->pCockpit->isMsgStacked(220))
                         Game.get_pRoom()->get_pCockpit()->sendMsg(220, GameRnd() % 5 + 208, 0xFFFF);
                 }
             } else {
                 delAct(p);
             }
         } else {
-            if (p->info[0].id == 612)
+            if (p->info[0].id == EM_ID_PL_TOP + 13)
                 geneWarpTime = 0;
             for (u32 i = 0; i < p->infoNum; i++)
                 enemyDraw(&p->info[i]);

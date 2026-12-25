@@ -493,7 +493,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
             emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
         } else {
             attrEff = ATK_CK_WORK::ATK_ATTR_ICE;
-            if (!(*getEmBaseFlg() & 0x10) && (*getEmBaseFlg() & EMBASEFLG_GROUND)) {
+            if (!(*getEmBaseFlg() & EMBASEFLG_GAMAN) && (*getEmBaseFlg() & EMBASEFLG_GROUND)) {
                 if (dm.atk.param.flag & ATK_PARAM::ATK_PARAM_BLOCK_TIME) {
                     attrEffTime = dm.atk.param.blockTime;
                     set_motStopTimer(dm.atk.param.blockTime);

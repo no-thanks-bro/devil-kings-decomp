@@ -61,6 +61,18 @@ enum EMBASE_FLG2
     EMBASEFLG2_NO_PUSHED = 0x1000   /* one that falls against it does nothing */
 };
 
+/* cEnemyHuman::lifeBarType: the bar over its head */
+enum LIFE_BAR_TYPE
+{
+    LIFE_BAR_NONE = 0,
+    LIFE_BAR_ZAKO = 1,          /* a soldier */
+    LIFE_BAR_BUSYOU = 2,        /* one with a name */
+    LIFE_BAR_EMPL = 3,          /* one of the characters that the player can be too */
+    LIFE_BAR_FRIEND_ZAKO = 4,   /* the same three on the player's side; a soldier has none */
+    LIFE_BAR_FRIEND_BUSYOU = 5,
+    LIFE_BAR_FRIEND_EMPL = 6
+};
+
 /* What the file of the enemies says about each kind. */
 struct EM_EXT
 {
@@ -266,7 +278,7 @@ public:
     s16 wallHitTime;          /* 0x738: frames that it has walked against a wall */
     s16 wallTurnWait;         /* 0x73A: frames until it may turn back from a wall again */
     s16 attrEffTime;          /* 0x73C: how long the fire, ice... stays */
-    u8 lifeBarType;           /* 0x73E */
+    u8 lifeBarType;           /* 0x73E: LIFE_BAR_TYPE */
     u8 kyoukou;               /* 0x73F: it fights harder */
     s16 kyoukouTime;          /* 0x740 */
     u16 basaraUpKeizokuTime;  /* 0x742: how long it has been getting stronger */

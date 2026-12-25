@@ -217,6 +217,7 @@ void cComboRewardCtrl::del_Item(cComboRewardItemBox *box)
 void cComboRewardCtrl::set_NewItem(u8 no, f32 *pos, u8 isGround)
 {
     u32 rnd = GameRnd();
+
     if (PlCtrl.ck_PlMoribund() == 1 && no != 15 && no != 16 && no != 17 && no != 7 && no != 8 && no != 9 && no != 10 && no != 11 &&
         no != 12 && no != 13 && no != 14)
         no = ITEM_TABLE_HEAL;

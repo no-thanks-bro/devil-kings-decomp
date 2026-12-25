@@ -283,7 +283,8 @@ int r007::room_TimeEffect(u32 no, u32 &frame)
 {
     u32 time = gameFrame;
 
-    /* FAKE: in one expression (gameFrame + 230) the compiler makes a conditional move of it, the game has a branch */
+    /* three groups take turns, a third of the time apart.
+       FAKE: the sum in two steps; in one expression (gameFrame + 230) the compiler makes a conditional move of it, the game has a branch */
     if (no & 0x200) {
         time = 230;
         time += gameFrame;

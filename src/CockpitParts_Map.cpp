@@ -1025,9 +1025,9 @@ void cCockpit_EnemyGauge::SetEnemyGauge(cEnemyHuman *em)
 
     if (barNum >= EM_BAR_MAX)
         return;
-    if (em->getLifeBarType() == 0)
+    if (em->getLifeBarType() == LIFE_BAR_NONE)
         return;
-    if (em->getLifeBarType() == 4)
+    if (em->getLifeBarType() == LIFE_BAR_FRIEND_ZAKO)
         return;
 
     f32 y = em->height;
@@ -1038,23 +1038,23 @@ void cCockpit_EnemyGauge::SetEnemyGauge(cEnemyHuman *em)
 
     size = 0;
     switch (em->getLifeBarType()) {
-    case 1:
-    case 4:
+    case LIFE_BAR_ZAKO:
+    case LIFE_BAR_FRIEND_ZAKO:
         size = 0;
         break;
-    case 2:
-    case 5:
+    case LIFE_BAR_BUSYOU:
+    case LIFE_BAR_FRIEND_BUSYOU:
         size = 1;
         break;
-    case 3:
-    case 6:
+    case LIFE_BAR_EMPL:
+    case LIFE_BAR_FRIEND_EMPL:
         size = 2;
         break;
     }
     switch (em->getLifeBarType()) {
-    case 1:
-    case 2:
-    case 3:
+    case LIFE_BAR_ZAKO:
+    case LIFE_BAR_BUSYOU:
+    case LIFE_BAR_EMPL:
         copyVec(barRect, barXYWH[size]);
         color = barColor[size];
         if (em->getBasaraUpTime()) {
@@ -1068,9 +1068,9 @@ void cCockpit_EnemyGauge::SetEnemyGauge(cEnemyHuman *em)
             tex = &frameTex[size];
         }
         break;
-    case 4:
-    case 5:
-    case 6:
+    case LIFE_BAR_FRIEND_ZAKO:
+    case LIFE_BAR_FRIEND_BUSYOU:
+    case LIFE_BAR_FRIEND_EMPL:
         copyVec(barRect, barXYWH[size]);
         color = barColor2[size];
         copyVec(frameRect, frameXYWH[size]);

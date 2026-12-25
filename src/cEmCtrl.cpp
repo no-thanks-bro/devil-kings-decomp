@@ -1095,7 +1095,7 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
                     if (group->info[k].nameId != -1)
                         rate = 1.5f;
                     if (group->info[k].nameId != -1)
-                        group->info[k].flag |= 0x4000;
+                        group->info[k].flag |= cEmGroupInfo::EM_INFO_4000;
                     group->info[k].initHp = (int)(retLife(id) * rate);
                     group->info[k].hp = (int)(retLife(id) * rate);
                     group->info[k].flag = 0;
@@ -1106,7 +1106,7 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
                         group->info[k].flag = cEmGroupInfo::EM_INFO_BOSS;
                         if (group->info[k].nameId == -1)
                             naviDisp = 0;
-                        else if (group->info[k].nameId == 0)
+                        else if (group->info[k].nameId == cEmGroupInfo::NAME_ID_LORD)
                             group->unit->flag |= cEmGroupInfo::UNIT_LORD;
                         else
                             group->unit->flag &= ~cEmGroupInfo::UNIT_LORD;
@@ -1126,7 +1126,7 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
                         group->info[k].umaEmId = -1;
                     if ((u32)(group->info[k].id - EM_ID_UMA00) < 2) {
                         group->flag |= cEmGroupInfo::GROUP_FORCE;
-                        group->info[k].flag |= 0x4000;
+                        group->info[k].flag |= cEmGroupInfo::EM_INFO_4000;
                         uma[umaNum].emId = group->info[k].emId;
                         uma[umaNum].id = group->info[k].id;
                         uma[umaNum].group = group;
@@ -1289,6 +1289,7 @@ static inline void setLifeBarType(cEnemyHuman *em, u8 type)
 void cEmCtrl::Em_initialize()
 {
     cEmGroupInfo::EM_GROUP_INFO *group;
+
     emDrawMax = g_emDrawMaxTbl[Game.roomNo];
     emDrawMaxAdd = 0;
     if (PlCtrl.ckPlEquipBit(PL_EQUIP_CRITICAL) == 1)
@@ -1335,10 +1336,10 @@ void cEmCtrl::Em_initialize()
                     found = 1;
                     copyVec(pl->pos, group->pos);
                     if (group->unit->data.side == cEmGroupInfo::SIDE_FRIEND) {
-                        setLifeBarType(pl, 6);
+                        setLifeBarType(pl, LIFE_BAR_FRIEND_EMPL);
                         pl->emflg |= EMFLG_FRIEND;
                     } else {
-                        setLifeBarType(pl, 3);
+                        setLifeBarType(pl, LIFE_BAR_EMPL);
                         pl->emflg |= EMFLG_ENEMY;
                     }
                     PlCtrl.PlEm_commonInit(pl);
@@ -1472,6 +1473,7 @@ void cEmCtrl::Em_array_init()
 static inline int isYarareFree(cYarare *work)
 {
     int isFree = !(work->flag & cYarare::YARARE_USED);
+
     if (!isFree)
         return 0;
     return 1;
@@ -4181,6 +4183,7 @@ void cEmCtrl::emDrawClipCk(cEnemyHuman *em)
 {
     int z = (int)(em->pos[2] / 200.0f);
     int x = (int)(em->pos[0] / 200.0f);
+
     em->setBlockNo(z * cEmGroupInfo::BLOCK_NUM + x);
     z = (int)(em->pos[2] / 20.0f);
     x = (int)(em->pos[0] / 20.0f);
@@ -4309,7 +4312,7 @@ void cEmCtrl::emClipOutCk(cEnemyHuman *em)
 {
     em->state |= cObj::OBJ_ACTIVE;
     if (em->emflg & EMFLG_KAGE) {
-        if (em->emType != 36)
+        if (em->emType != EM_TYPE_EMPL)
             ((cEmBase *)em)->em_kage_del();
     }
     if (!CamWork.CheckViewVolumeXZEm(em->pos, 1.0f, 0)) {
@@ -4324,10 +4327,10 @@ void cEmCtrl::EmDrawMaxCtrl()
 {
     int num = EmCtrl.friendEmPlNum * 4;
 
-    if (Game.roomNo == 13) {
+    if (Game.roomNo == STAGE_ANEGAWA) {
         num += EmCtrl.tekiEmPlNum * 4;
         EmCtrl.emDrawMaxAdd = -num;
-    } else if (Game.roomNo == 0) {
+    } else if (Game.roomNo == STAGE_KAWANAKAJIMA_A) {
         num += EmCtrl.tekiEmPlNum * 4;
         if (num >= 15)
             EmCtrl.emDrawMaxAdd = -5;
@@ -4335,7 +4338,7 @@ void cEmCtrl::EmDrawMaxCtrl()
             EmCtrl.emDrawMaxAdd = -5;
         else
             EmCtrl.emDrawMaxAdd = -num;
-    } else if (Game.roomNo == 4) {
+    } else if (Game.roomNo == STAGE_TAKAMATSU) {
         num += EmCtrl.tekiEmPlNum * 3;
         EmCtrl.emDrawMaxAdd = -num;
     } else if (emDrawMax - num < 10) {
@@ -4736,7 +4739,7 @@ cEnemyHuman *cEmCtrl::EmSearchNear(cEnemyHuman &em, u32 side, f32 &dist)
     for (cEnemyHuman *p = EmCtrl.emArrayMoveBegin(); p; p = p->next) {
         if (p == &em)
             continue;
-        if (((cEmBase *)p)->get_shinobi_type() == 1)
+        if (((cEmBase *)p)->get_shinobi_type() == cEmBase::SHINOBI_TYPE_FLY)
             continue;
         if (p->getHp() < 0)
             continue;

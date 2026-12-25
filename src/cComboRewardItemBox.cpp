@@ -395,6 +395,7 @@ void cComboRewardItemBox::move_Item()
 void cComboRewardItemBox::CalcWorldLight()
 {
     VEC ambient;
+
     f32 (*world)[4] = getWMat2();
 
     switch (itemId) {
