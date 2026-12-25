@@ -118,7 +118,7 @@ void cEv012_DisaAkechi::Event_End()
 
 void cEv012_Mikata_Move::Event_End()
 {
-    pEmGroupInfo->Event_RootStart_Unit(539, 2, 0, 10000.0f);
+    pEmGroupInfo->Event_RootStart_Unit(539, 2, 0, ROOT_SPEED_DEFAULT);
 }
 
 void cEv012_Mikata_Appr::Event_End()
@@ -160,13 +160,13 @@ void r012::r_Initialize()
     set_Event(FLAG_MIKATA_MOVE, &evMikataMove, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_MIKATA_APPR, &evMikataAppr, 0xffffffff, 0xffffffff, NULL);
 
-    CHRCHCKSETONLY deadOrAlive[5] = { { 115, 1, 3 }, { 260, 2, 3 }, { 567, 7, 1 }, { 217, 8, 1 }, { 420, 9, 1 } };
+    CHRCHCKSETONLY deadOrAlive[5] = { { 115, FLAG_BRIDGE_OPEN, 3 }, { 260, FLAG_GATE_OPEN, 3 }, { 567, FLAG_DISA_AKECHI, 1 }, { 217, FLAG_MIKATA_MOVE, 1 }, { 420, FLAG_MIKATA_APPR, 1 } };
     set_Dead_or_Alive(5, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[2] = { { 567, 5, 1 }, { 567, 6, 0 } };
+    CHRCHCKSETONLY charaRange[2] = { { 567, FLAG_APPR_AKECHI0, 1 }, { 567, FLAG_APPR_AKECHI1, 0 } };
     set_Chara_range(2, charaRange);
 
-    HOESETONLY hitObj[2] = { { 3, 16, 3 }, { 10, 17, 1 } };
+    HOESETONLY hitObj[2] = { { FLAG_AKECHI_WARP, 16, 3 }, { FLAG_HIT_MSG, 17, 1 } };
     set_Hit_Obj_Event(2, hitObj);
 
     GENESETONLY gene[5] = { { 583, 1 }, { 598, 2 }, { 613, 3 }, { 628, 4 }, { 643, 5 } };
@@ -225,7 +225,7 @@ void r012::setPanel()
 {
     Scenario->setMissionPanel(11, 0);
     pEmGroupInfo->Set_MaviGoal(0, Goal_Pos, 1);
-    pEmGroupInfo->Event_RootStart_Unit(UNIT_AKECHI, 1, 0, 10000.0f);
+    pEmGroupInfo->Event_RootStart_Unit(UNIT_AKECHI, 1, 0, ROOT_SPEED_DEFAULT);
     pEmGroupInfo->setNaviMapEffect(UNIT_AKECHI, cEmGroupInfo::NAVI_EFFECT_OFF);
     Game.get_pRoom()->get_pCockpit()->sendMsg(205, UNIT_AKECHI, 0xffff);
     Game.get_pRoom()->get_pCockpit()->sendMsg(206, 0xffff, 0xffff);

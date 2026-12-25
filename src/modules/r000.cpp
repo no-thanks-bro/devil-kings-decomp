@@ -188,9 +188,9 @@ void cEv000_ApprEnemy::Event_Init()
 
 void cEv000_ApprEnemy::Event_End()
 {
-    pEmGroupInfo->Event_RootStart_Unit(UNIT_ENEMY_0, 3, 1, 0.7f);
-    pEmGroupInfo->Event_RootStart_Unit(UNIT_ENEMY_1, 4, 1, 0.7f);
-    pEmGroupInfo->Event_RootStart_Unit(UNIT_ENEMY_2, 5, 1, 0.7f);
+    pEmGroupInfo->Event_RootStart_Unit(UNIT_ENEMY_0, 3, cEmGroupInfo::ROOT_KEEP_WAY, 0.7f);
+    pEmGroupInfo->Event_RootStart_Unit(UNIT_ENEMY_1, 4, cEmGroupInfo::ROOT_KEEP_WAY, 0.7f);
+    pEmGroupInfo->Event_RootStart_Unit(UNIT_ENEMY_2, 5, cEmGroupInfo::ROOT_KEEP_WAY, 0.7f);
     Scenario->revive_Dead_or_Alive(r000::FLAG_ENEMY_DIE_0, 1);
     Scenario->revive_Dead_or_Alive(r000::FLAG_ENEMY_DIE_1, 1);
     Scenario->revive_Dead_or_Alive(r000::FLAG_ENEMY_DIE_2, 1);
@@ -366,13 +366,13 @@ void r000::r_Initialize()
     set_Event(FLAG_URA_GATE, &evUraGate, 2172, 2283, NULL);
     set_Evt_Spflag(FLAG_DISA_SHINGEN, 1, 1);
 
-    CHRCHCKSETONLY charaRange[4] = { { EM_YUKIMURA, 0, 1 }, { EM_SASUKE, 1, 1 }, { EM_SHINGEN, 2, 1 }, { EM_SHINGEN, 3, 0 } };
+    CHRCHCKSETONLY charaRange[4] = { { EM_YUKIMURA, FLAG_APPR_YUKIMURA, 1 }, { EM_SASUKE, FLAG_APPR_SASUKE, 1 }, { EM_SHINGEN, FLAG_EVT_APPR_SHINGEN, 1 }, { EM_SHINGEN, FLAG_APPR_SHINGEN1, 0 } };
     set_Chara_range(4, charaRange);
 
     CHRCHCKSETONLY deadOrAlive[8] = {
-        { EM_YUKIMURA, 4, 3 },
-        { EM_SASUKE, 5, 1 },
-        { EM_SHINGEN, 6, 1 },
+        { EM_YUKIMURA, FLAG_DISA_YUKIMURA, 3 },
+        { EM_SASUKE, FLAG_DISA_SASUKE, 1 },
+        { EM_SHINGEN, FLAG_DISA_SHINGEN, 1 },
         { 52, FLAG_RESCUE_0, 1 },
         { 68, FLAG_RESCUE_1, 1 },
         { 413, FLAG_ENEMY_DIE_0, 0 },
@@ -381,7 +381,7 @@ void r000::r_Initialize()
     };
     set_Dead_or_Alive(8, deadOrAlive);
 
-    HOESETONLY hitObj[5] = { { 10, 3, 3 }, { 10, 4, 3 }, { 10, 5, 3 }, { 10, 7, 3 }, { 12, 9, 3 } };
+    HOESETONLY hitObj[5] = { { FLAG_FOG_IN, 3, 3 }, { FLAG_FOG_IN, 4, 3 }, { FLAG_FOG_IN, 5, 3 }, { FLAG_FOG_IN, 7, 3 }, { FLAG_URA_GATE, 9, 3 } };
     set_Hit_Obj_Event(5, hitObj);
 
     ROOTMOVEONLY rootMove[3] = { { UNIT_ENEMY_0, 3, 0 }, { UNIT_ENEMY_1, 3, 0 }, { UNIT_ENEMY_2, 3, 0 } };
@@ -483,11 +483,11 @@ void r000::r_Move()
         }
     }
     if (roomFlgCk(FLAG_MIKATA_START_0)) {
-        pEmGroupInfo->Event_RootStart_Unit(UNIT_MIKATA_0, 1, 0, 10000.0f);
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_MIKATA_0, 1, 0, ROOT_SPEED_DEFAULT);
         roomFlgOff(FLAG_MIKATA_START_0);
     }
     if (roomFlgCk(FLAG_MIKATA_START_1)) {
-        pEmGroupInfo->Event_RootStart_Unit(UNIT_MIKATA_1, 2, 0, 10000.0f);
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_MIKATA_1, 2, 0, ROOT_SPEED_DEFAULT);
         roomFlgOff(FLAG_MIKATA_START_1);
     }
     checkRescue();

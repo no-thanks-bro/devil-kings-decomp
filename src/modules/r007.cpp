@@ -165,12 +165,12 @@ void r007::r_Initialize()
     pEmGroupInfo->unitDispSet(UNIT_ATAT_ACT, 0);
     pEmGroupInfo->unitNaviMapDispSet(UNIT_ATAT_ACT, 0, 0);
 
-    HOESETONLY hitObj[1] = { { 1, 8, 3 } };
+    HOESETONLY hitObj[1] = { { FLAG_ATAT_SET, 8, 3 } };
     set_Hit_Obj_Event(1, hitObj);
 
     CHRCHCKSETONLY deadOrAlive[8] = {
         { 273, FLAG_DEAD_A, 1 }, { 290, FLAG_DEAD_B, 1 }, { 315, FLAG_DEAD_C, 1 }, { 341, FLAG_DEAD_D, 1 },
-        { 357, FLAG_DEAD_E, 1 }, { 528, 0, 1 }, { 737, 3, 0 }, { 382, 4, 0 }
+        { 357, FLAG_DEAD_E, 1 }, { 528, 0, 1 }, { 737, FLAG_ATAT_DIE, 0 }, { 382, FLAG_BOSS_DIE, 0 }
     };
     set_Dead_or_Alive(8, deadOrAlive);
 

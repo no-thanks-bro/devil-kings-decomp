@@ -116,16 +116,16 @@ void r005::r_Initialize()
     set_Evt_Spflag(FLAG_BOSS_DIE, 1, 1);
     set_Evt_Spflag(FLAG_WIN, 1, 1);
 
-    CHRCHCKSETONLY deadOrAlive[1] = { { EM_BOSS, 4, 0 } };
+    CHRCHCKSETONLY deadOrAlive[1] = { { EM_BOSS, FLAG_BOSS_DIE, 0 } };
     set_Dead_or_Alive(1, deadOrAlive);
 
     CHRCHCKSETONLY charaRange[10] = {
-        { 3, 16, 5 }, { 27, 17, 5 }, { 115, 18, 5 }, { 156, 19, 5 }, { 235, 20, 5 }, { 350, 21, 5 }, { 388, 22, 5 },
-        { 414, 23, 5 }, { 435, 24, 5 }, { EM_BOSS, 6, 0 }
+        { 3, FLAG_UNIT + 0, 5 }, { 27, FLAG_UNIT + 1, 5 }, { 115, FLAG_UNIT + 2, 5 }, { 156, FLAG_UNIT + 3, 5 }, { 235, FLAG_UNIT + 4, 5 }, { 350, FLAG_UNIT + 5, 5 }, { 388, FLAG_UNIT + 6, 5 },
+        { 414, FLAG_UNIT + 7, 5 }, { 435, FLAG_UNIT + 8, 5 }, { EM_BOSS, FLAG_BOSS_APPROACH, 0 }
     };
     set_Chara_range(10, charaRange);
 
-    HOESETONLY hitObj[7] = { { 0, 0, 3 }, { 1, 3, 3 }, { 1, 4, 3 }, { 1, 5, 3 }, { 1, 6, 3 }, { 2, 1, 3 }, { 2, 2, 3 } };
+    HOESETONLY hitObj[7] = { { FLAG_EVT_HIT_A, 0, 3 }, { FLAG_HIT_B, 3, 3 }, { FLAG_HIT_B, 4, 3 }, { FLAG_HIT_B, 5, 3 }, { FLAG_HIT_B, 6, 3 }, { FLAG_EVT_HIT_C, 1, 3 }, { FLAG_EVT_HIT_C, 2, 3 } };
     set_Hit_Obj_Event(7, hitObj);
 
     pEmGroupInfo->unitDispSet(UNIT_BOSS, 0);

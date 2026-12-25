@@ -276,17 +276,17 @@ void r003::r_Initialize()
     set_Evt_Spflag(FLAG_DISA_KENSHIN, 1, 1);
 
     CHRCHCKSETONLY deadOrAlive[8] = {
-        { 0, 1, 3 }, { 515, 2, 3 }, { 517, 3, 3 }, { 1225, 4, 3 }, { EM_KASUGA, 11, 3 }, { EM_KASUGA, 12, 2 },
-        { EM_KENSHIN, 10, 1 }, { 518, 13, 1 }
+        { 0, FLAG_GATE_OPEN1, 3 }, { 515, FLAG_GATE_OPEN2, 3 }, { 517, FLAG_GATE_OPEN3, 3 }, { 1225, FLAG_GATE_OPEN4, 3 }, { EM_KASUGA, FLAG_DISA_KASUGA0, 3 }, { EM_KASUGA, FLAG_DISA_KASUGA1, 2 },
+        { EM_KENSHIN, FLAG_DISA_KENSHIN, 1 }, { 518, FLAG_EVT_ZOUEN, 1 }
     };
     set_Dead_or_Alive(8, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[2] = { { EM_KASUGA, 8, 1 }, { EM_KENSHIN, 7, 1 } };
+    CHRCHCKSETONLY charaRange[2] = { { EM_KASUGA, FLAG_APPR_KASUGA0, 1 }, { EM_KENSHIN, FLAG_APPR_KENSHIN, 1 } };
     set_Chara_range(2, charaRange);
 
     HOESETONLY hitObj[11] = {
-        { 9, 21, 1 }, { 14, 22, 3 }, { 14, 23, 3 }, { 14, 24, 3 }, { 14, 25, 3 }, { 15, 26, 3 }, { 15, 27, 3 }, { 15, 28, 3 },
-        { 16, 29, 3 }, { 16, 30, 3 }, { 16, 31, 3 }
+        { FLAG_APPR_KASUGA1, 21, 1 }, { FLAG_HIT_A, 22, 3 }, { FLAG_HIT_A, 23, 3 }, { FLAG_HIT_A, 24, 3 }, { FLAG_HIT_A, 25, 3 }, { FLAG_HIT_B, 26, 3 }, { FLAG_HIT_B, 27, 3 }, { FLAG_HIT_B, 28, 3 },
+        { FLAG_HIT_C, 29, 3 }, { FLAG_HIT_C, 30, 3 }, { FLAG_HIT_C, 31, 3 }
     };
     set_Hit_Obj_Event(11, hitObj);
 
@@ -394,13 +394,13 @@ void r003::checkRescue()
     }
     if (Flg_ck(Sys.roomFlag, FLAG_MARCH_A_WAIT) && MSG_BEGUN(MSG_SINGUN_KAISI)) {
         Flg_off(Sys.roomFlag, FLAG_MARCH_A_WAIT);
-        pEmGroupInfo->Event_RootStart_Unit(UNIT_RESCUE_A, 1, 0, 10000.0f);
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_RESCUE_A, 1, 0, ROOT_SPEED_DEFAULT);
         pEmGroupInfo->setNaviMapEffect(UNIT_RESCUE_A, cEmGroupInfo::NAVI_EFFECT_SHORT);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_MARCH_C_WAIT) && MSG_BEGUN(MSG_SINGUN_KAISI)) {
         Flg_off(Sys.roomFlag, FLAG_MARCH_C_WAIT);
-        pEmGroupInfo->Event_RootStart_Unit(UNIT_RESCUE_C_0, 3, 0, 10000.0f);
-        pEmGroupInfo->Event_RootStart_Unit(UNIT_RESCUE_C_1, 4, 0, 10000.0f);
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_RESCUE_C_0, 3, 0, ROOT_SPEED_DEFAULT);
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_RESCUE_C_1, 4, 0, ROOT_SPEED_DEFAULT);
         pEmGroupInfo->setNaviMapEffect(UNIT_RESCUE_C_0, cEmGroupInfo::NAVI_EFFECT_SHORT);
         pEmGroupInfo->setNaviMapEffect(UNIT_RESCUE_C_1, cEmGroupInfo::NAVI_EFFECT_SHORT);
     }

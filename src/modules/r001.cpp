@@ -123,17 +123,17 @@ void r001::r_Initialize()
     set_Hit_Obj_Event(8, hitObj);
 
     CHRCHCKSETONLY deadOrAlive[8] = {
-        { 20, 0, 3 },
-        { 46, 1, 3 },
+        { 20, FLAG_DOOR0, 3 },
+        { 46, FLAG_DOOR1, 3 },
         { 145, FLAG_DIE_0, 1 },
         { 176, FLAG_DIE_1, 1 },
         { 202, FLAG_DIE_2, 1 },
-        { EM_ITSUKI, 3, 2 },
-        { EM_ITSUKI, 5, 2 },
+        { EM_ITSUKI, FLAG_ITSUKI_DIE0, 2 },
+        { EM_ITSUKI, FLAG_ITSUKI_DIE1, 2 },
     };
     set_Dead_or_Alive(8, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[2] = { { EM_ITSUKI, 2, 0 }, { EM_ITSUKI, 4, 0 } };
+    CHRCHCKSETONLY charaRange[2] = { { EM_ITSUKI, FLAG_ITSUKI_APPR0, 0 }, { EM_ITSUKI, FLAG_ITSUKI_APPR1, 0 } };
     set_Chara_range(2, charaRange);
 
     ROOTMOVEONLY rootMove[2] = { { UNIT_MARCH_0, 1, 0 }, { UNIT_MARCH_1, 2, 0 } };

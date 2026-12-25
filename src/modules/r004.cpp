@@ -344,7 +344,7 @@ void r004::r_Initialize()
         pEmGroupInfo->unitNaviMapDispSet(i, 0, 1);
     }
 
-    CHRCHCKSETONLY deadOrAlive[3] = { { 408, 2, 1 }, { 412, 7, 1 }, { 580, 9, 0 } };
+    CHRCHCKSETONLY deadOrAlive[3] = { { 408, FLAG_DIE0, 1 }, { 412, FLAG_DIE1, 1 }, { 580, FLAG_BOSS_DIE, 0 } };
     set_Dead_or_Alive(3, deadOrAlive);
 
     GENESETONLY gene[8] = { { 693, 1 }, { 702, 2 }, { 718, 3 }, { 732, 4 }, { 748, 5 }, { 757, 6 }, { 768, 7 }, { 784, 8 } };

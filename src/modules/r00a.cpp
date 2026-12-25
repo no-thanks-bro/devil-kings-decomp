@@ -244,15 +244,15 @@ void r00a::r_Initialize()
     set_Evt_Spflag(FLAG_EVT_BOSS_DIE, 1, 1);
     set_Evt_Spflag(FLAG_BOSS_DIE, 1, 1);
 
-    CHRCHCKSETONLY deadOrAlive[4] = { { 20, 0, 3 }, { 108, 2, 0 }, { 20, 4, 1 }, { 75, 6, 1 } };
+    CHRCHCKSETONLY deadOrAlive[4] = { { 20, FLAG_OPEN_GATE02, 3 }, { 108, FLAG_EVT_BOSS_DIE, 0 }, { 20, FLAG_DESTROY01_A, 1 }, { 75, FLAG_DESTROY06_A, 1 } };
     set_Dead_or_Alive(4, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[1] = { { 108, 1, 1 } };
+    CHRCHCKSETONLY charaRange[1] = { { 108, FLAG_BOSS_APPEAR, 1 } };
     set_Chara_range(1, charaRange);
 
     HOESETONLY hitObj[14] = {
-        { 16, 6, 3 }, { 17, 7, 3 }, { 18, 8, 3 }, { 19, 9, 3 }, { 20, 10, 3 }, { 21, 11, 3 }, { 22, 12, 3 }, { 23, 13, 3 }, { 24, 14, 3 },
-        { 25, 15, 3 }, { 26, 16, 3 }, { 27, 17, 3 }, { 48, 20, 3 }, { 49, 21, 3 }
+        { FLAG_HIT + 0, 6, 3 }, { FLAG_HIT + 1, 7, 3 }, { FLAG_HIT + 2, 8, 3 }, { FLAG_HIT + 3, 9, 3 }, { FLAG_HIT + 4, 10, 3 }, { FLAG_HIT + 5, 11, 3 }, { FLAG_HIT + 6, 12, 3 }, { FLAG_HIT + 7, 13, 3 }, { FLAG_HIT + 8, 14, 3 },
+        { FLAG_HIT + 9, 15, 3 }, { FLAG_HIT + 10, 16, 3 }, { FLAG_HIT + 11, 17, 3 }, { FLAG_DISP_FRONT, 20, 3 }, { FLAG_DISP_CASTLE, 21, 3 }
     };
     set_Hit_Obj_Event(14, hitObj);
 

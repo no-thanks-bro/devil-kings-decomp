@@ -230,7 +230,7 @@ void cEv009_DOOR::Event_End()
     pEmGroupInfo->unitDispSet(8, 1);
     pEmGroupInfo->unitDispSet(10, 1);
     pEmGroupInfo->unitDispSet(11, 1);
-    pEmGroupInfo->Event_RootStart_Unit(UNIT_MASAMUNE, 1, 1, 2.0f);
+    pEmGroupInfo->Event_RootStart_Unit(UNIT_MASAMUNE, 1, cEmGroupInfo::ROOT_KEEP_WAY, 2.0f);
     pEmGroupInfo->setOkRange(UNIT_MASAMUNE, 30.0f);
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(EM_MASAMUNE, cEmGroupInfo::KEY_BUSYOU, 0);
     pScrSetWork->mdl[r009::MDL_DOOR]->Forced_Hide_On();
@@ -305,7 +305,7 @@ void r009::r_Initialize()
     set_Evt_Spflag(FLAG_DIE01, 1, 1);
     set_Evt_Spflag(FLAG_WIN, 1, 1);
 
-    CHRCHCKSETONLY charaRange[1] = { { EM_UMA, 8, 9 } };
+    CHRCHCKSETONLY charaRange[1] = { { EM_UMA, FLAG_UMA_OTI, 9 } };
     set_Chara_range(1, charaRange);
     Scenario->revive_Chara_range(FLAG_UMA_OTI, 0);
 
@@ -313,12 +313,12 @@ void r009::r_Initialize()
     set_Generater(3, gene);
 
     CHRCHCKSETONLY deadOrAlive[8] = {
-        { 57, 0, 1 }, { 99, 1, 1 }, { 151, 2, 1 }, { 177, 3, 1 }, { EM_MASAMUNE, 7, 3 }, { EM_UMA, 8, 1 }, { EM_MASAMUNE, 9, 1 },
-        { EM_MASAMUNE, 10, 1 }
+        { 57, FLAG_ENGUN00, 1 }, { 99, FLAG_ENGUN01, 1 }, { 151, FLAG_ENGUN02, 1 }, { 177, FLAG_ENGUN03, 1 }, { EM_MASAMUNE, FLAG_DOOR, 3 }, { EM_UMA, FLAG_UMA_OTI, 1 }, { EM_MASAMUNE, FLAG_DIE00, 1 },
+        { EM_MASAMUNE, FLAG_DIE01, 1 }
     };
     set_Dead_or_Alive(8, deadOrAlive);
 
-    HOESETONLY hitObj[2] = { { 12, 3, 1 }, { 13, 4, 1 } };
+    HOESETONLY hitObj[2] = { { FLAG_PANE, 3, 1 }, { FLAG_EVT_CK, 4, 1 } };
     set_Hit_Obj_Event(2, hitObj);
     Scenario->revive_Dead_or_Alive(FLAG_DOOR, 1);
     Scenario->revive_Dead_or_Alive(FLAG_DIE00, 0);

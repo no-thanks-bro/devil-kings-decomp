@@ -254,14 +254,14 @@ void r00b::r_Initialize()
     set_Event(FLAG_KIBA_BEATEN, &evHonjin, 2140, 2375, NULL);
     set_Evt_Spflag(FLAG_DISA_SHINGEN, 1, 1);
 
-    CHRCHCKSETONLY deadOrAlive[6] = { { 82, 7, 3 }, { 108, 8, 3 }, { 134, 9, 3 }, { EM_YUKIMURA, 4, 1 }, { EM_SASUKE, 5, 3 }, { EM_SHINGEN, 6, 1 } };
+    CHRCHCKSETONLY deadOrAlive[6] = { { 82, FLAG_GATE_OPEN0, 3 }, { 108, FLAG_GATE_OPEN1, 3 }, { 134, FLAG_GATE_OPEN2, 3 }, { EM_YUKIMURA, FLAG_DISA_YUKIMURA, 1 }, { EM_SASUKE, FLAG_DISA_SASUKE, 3 }, { EM_SHINGEN, FLAG_DISA_SHINGEN, 1 } };
     set_Dead_or_Alive(6, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[3] = { { EM_YUKIMURA, 1, 1 }, { EM_SASUKE, 2, 1 }, { EM_SHINGEN, 3, 1 } };
+    CHRCHCKSETONLY charaRange[3] = { { EM_YUKIMURA, FLAG_APPR_YUKIMURA, 1 }, { EM_SASUKE, FLAG_APPR_SASUKE, 1 }, { EM_SHINGEN, FLAG_APPR_SHINGEN, 1 } };
     set_Chara_range(3, charaRange);
 
-    HOESETONLY hitObj[16] = { { 12, 12, 3 }, { 13, 13, 3 }, { 13, 14, 3 }, { 12, 15, 3 }, { 12, 16, 3 }, { 14, 17, 3 }, { 14, 18, 3 }, { 15, 19, 3 },
-                              { 15, 20, 3 }, { 12, 21, 3 }, { 12, 22, 3 }, { 16, 23, 3 }, { 16, 24, 3 }, { 17, 25, 3 }, { 17, 26, 3 }, { 12, 27, 3 } };
+    HOESETONLY hitObj[16] = { { FLAG_BEACON_HIT + 0, 12, 3 }, { FLAG_BEACON_HIT + 1, 13, 3 }, { FLAG_BEACON_HIT + 1, 14, 3 }, { FLAG_BEACON_HIT + 0, 15, 3 }, { FLAG_BEACON_HIT + 0, 16, 3 }, { FLAG_BEACON_HIT + 2, 17, 3 }, { FLAG_BEACON_HIT + 2, 18, 3 }, { FLAG_BEACON_HIT + 3, 19, 3 },
+                              { FLAG_BEACON_HIT + 3, 20, 3 }, { FLAG_BEACON_HIT + 0, 21, 3 }, { FLAG_BEACON_HIT + 0, 22, 3 }, { FLAG_BEACON_HIT + 4, 23, 3 }, { FLAG_BEACON_HIT + 4, 24, 3 }, { FLAG_BEACON_HIT + 5, 25, 3 }, { FLAG_BEACON_HIT + 5, 26, 3 }, { FLAG_BEACON_HIT + 0, 27, 3 } };
     set_Hit_Obj_Event(16, hitObj);
 
     GENESETONLY gene[3] = { { 340, 1 }, { 355, 2 }, { 370, 3 } };
@@ -406,9 +406,9 @@ void r00b::r_Move()
         pEmGroupInfo->unitNaviMapDispSet(UNIT_MARCH_A, 1, 1);
         pEmGroupInfo->unitNaviMapDispSet(UNIT_MARCH_B, 1, 1);
         pEmGroupInfo->unitNaviMapDispSet(UNIT_MARCH_C, 1, 1);
-        pEmGroupInfo->Event_RootStart_Unit(UNIT_MARCH_A, 3, 0, 10000.0f);
-        pEmGroupInfo->Event_RootStart_Unit(UNIT_MARCH_B, 4, 0, 10000.0f);
-        pEmGroupInfo->Event_RootStart_Unit(UNIT_MARCH_C, 5, 0, 10000.0f);
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_MARCH_A, 3, 0, ROOT_SPEED_DEFAULT);
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_MARCH_B, 4, 0, ROOT_SPEED_DEFAULT);
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_MARCH_C, 5, 0, ROOT_SPEED_DEFAULT);
         Flg_off(Sys.roomFlag, FLAG_KIBA_END_UNIT);
     }
     beacon_eff_set_move();

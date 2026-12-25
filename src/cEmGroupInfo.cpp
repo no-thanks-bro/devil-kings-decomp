@@ -2043,7 +2043,7 @@ void cEmGroupInfo::Event_RootStart_Unit(u32 unitNo, u32 rootNo, u8 kind, f32 spe
         if (set_RootUnitArray(&unitWork[unitNo]))
             return;
         cBR.SetBase_RootData(&unitWork[unitNo].root, rootNo);
-        if (speed != 10000.0f)
+        if (speed != ROOT_SPEED_DEFAULT)
             unitWork[unitNo].root.speed = speed;
         EM_GROUP_INFO **it = unitWork[unitNo].group.begin();
         for (u32 i = 0; i < unitWork[unitNo].group.size(); i++) {

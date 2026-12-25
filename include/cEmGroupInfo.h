@@ -15,6 +15,9 @@ class cEnemyHuman;
 /* The place of a member in its group, seen from the leader. */
 extern f32 EmGroupSetType[4][5][2]; /* x and z */
 
+/* For Event_RootStart_Unit(): the unit goes as fast as the file of the ways says. */
+#define ROOT_SPEED_DEFAULT 10000.0f
+
 /* A unit as the file of the stage describes it. */
 struct _EM_UNIT_DATA
 {

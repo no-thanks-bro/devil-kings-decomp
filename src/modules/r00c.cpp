@@ -79,8 +79,8 @@ void cEv00C_IMAGAWA_DIE::Event_End()
 
 void cEv00C_START_ATTACK::Event_End()
 {
-    pEmGroupInfo->Event_RootStart_Unit(UNIT_ATTACK_0, 1, 0, 10000.0f);
-    pEmGroupInfo->Event_RootStart_Unit(UNIT_ATTACK_1, 2, 0, 10000.0f);
+    pEmGroupInfo->Event_RootStart_Unit(UNIT_ATTACK_0, 1, 0, ROOT_SPEED_DEFAULT);
+    pEmGroupInfo->Event_RootStart_Unit(UNIT_ATTACK_1, 2, 0, ROOT_SPEED_DEFAULT);
     pEmGroupInfo->setNaviMapEffect(UNIT_ATTACK_0, cEmGroupInfo::NAVI_EFFECT_SHORT);
     pEmGroupInfo->setNaviMapEffect(UNIT_ATTACK_1, cEmGroupInfo::NAVI_EFFECT_SHORT);
     Scenario->call_Msg(201, 0);
@@ -110,7 +110,7 @@ void r00c::r_Initialize()
     set_Event(FLAG_EVT_START_ATTACK, &evStartAttack, 0xffffffff, 0xffffffff, NULL);
     set_Evt_Spflag(FLAG_IMAGAWA_DIE, 1, 1);
 
-    CHRCHCKSETONLY deadOrAlive[4] = { { 82, 0, 3 }, { 201, 1, 3 }, { 217, 2, 3 }, { 254, 4, 1 } };
+    CHRCHCKSETONLY deadOrAlive[4] = { { 82, FLAG_OPEN_GATE1, 3 }, { 201, FLAG_OPEN_GATE2, 3 }, { 217, FLAG_OPEN_GATE4, 3 }, { 254, FLAG_IMAGAWA_DIE, 1 } };
     set_Dead_or_Alive(4, deadOrAlive);
 
     u8 hideMdl[] = { MDL_GATE1_OPEN, 7, MDL_GATE2_OPEN, 8, MDL_GATE4_OPEN, 9, 0xff };
@@ -122,7 +122,7 @@ void r00c::r_Initialize()
     pEmGroupInfo->Set_MaviWall(8, 1, false);
     pEmGroupInfo->Set_MaviWall(9, 1, false);
 
-    CHRCHCKSETONLY charaRange[1] = { { 254, 3, 1 } };
+    CHRCHCKSETONLY charaRange[1] = { { 254, FLAG_IMAGAWA_APPEAR, 1 } };
     set_Chara_range(1, charaRange);
 
     ROOTMOVEONLY rootMove[2] = { { UNIT_ATTACK_0, 1, 0 }, { UNIT_ATTACK_1, 2, 0 } };

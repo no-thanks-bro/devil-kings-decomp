@@ -136,7 +136,7 @@ void cEv002_BombStart::Event_End()
     pEmGroupInfo->unitDispSet(UNIT_BOMB, 1);
     pEmGroupInfo->unitNaviMapDispSet(UNIT_BOMB, 1, 1);
     Scenario->revive_Dead_or_Alive(r002::FLAG_BOMB_DIE, 1);
-    pEmGroupInfo->Event_RootStart_Unit(UNIT_BOMB, 1, 1, 0.0f);
+    pEmGroupInfo->Event_RootStart_Unit(UNIT_BOMB, 1, cEmGroupInfo::ROOT_KEEP_WAY, 0.0f);
     Flg_on(Sys.roomFlag, r002::FLAG_BOMB_WALK);
     pEmGroupInfo->setNaviMapEffect(UNIT_BOMB, cEmGroupInfo::NAVI_EFFECT_OFF);
     Flg_on(Sys.roomFlag, r002::FLAG_EM_X6_SET);
@@ -176,7 +176,7 @@ void cEv002_BombRevive::Event_End()
     pEmGroupInfo->unitDispSet(UNIT_BOMB, 1);
     pEmGroupInfo->unitNaviMapDispSet(UNIT_BOMB, 1, 1);
     Scenario->revive_Dead_or_Alive(r002::FLAG_BOMB_DIE, 1);
-    pEmGroupInfo->Event_RootStart_Unit(UNIT_BOMB, 1, 1, 0.0f);
+    pEmGroupInfo->Event_RootStart_Unit(UNIT_BOMB, 1, cEmGroupInfo::ROOT_KEEP_WAY, 0.0f);
     pEmGroupInfo->setNaviMapEffect(UNIT_BOMB, cEmGroupInfo::NAVI_EFFECT_OFF);
 }
 
@@ -357,18 +357,18 @@ void r002::r_Initialize()
     set_Evt_Spflag(FLAG_BOSS_DIE, 1, 1);
     set_Evt_Spflag(FLAG_WIN, 1, 1);
 
-    CHRCHCKSETONLY deadOrAlive[5] = { { EM_BOMB, 5, 0 }, { 586, 8, 2 }, { 612, 9, 2 }, { 658, 10, 2 }, { EM_BOSS, 12, 0 } };
+    CHRCHCKSETONLY deadOrAlive[5] = { { EM_BOMB, FLAG_BOMB_DIE, 0 }, { 586, FLAG_OPEN_GATE01, 2 }, { 612, FLAG_OPEN_GATE02, 2 }, { 658, FLAG_OPEN_GATE03, 2 }, { EM_BOSS, FLAG_BOSS_DIE, 0 } };
     set_Dead_or_Alive(5, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[1] = { { EM_BOSS, 11, 1 } };
+    CHRCHCKSETONLY charaRange[1] = { { EM_BOSS, FLAG_BOSS_APPEAR, 1 } };
     set_Chara_range(1, charaRange);
 
     ROOTMOVEONLY rootMove[1] = { { UNIT_BOMB, 1, 0 } };
     set_Root_Move(1, rootMove);
 
     HOESETONLY hitObj[14] = {
-        { 0, 23, 3 }, { 0, 24, 3 }, { 40, 25, 3 }, { 41, 26, 3 }, { 42, 27, 3 }, { 43, 28, 3 }, { 44, 29, 3 }, { 45, 30, 3 },
-        { 46, 31, 3 }, { 47, 32, 3 }, { 48, 33, 3 }, { 49, 34, 3 }, { 50, 35, 3 }, { 51, 36, 3 }
+        { FLAG_BIG_GATE, 23, 3 }, { FLAG_BIG_GATE, 24, 3 }, { FLAG_AREA_SW + 0, 25, 3 }, { FLAG_AREA_SW + 1, 26, 3 }, { FLAG_AREA_SW + 2, 27, 3 }, { FLAG_AREA_SW + 3, 28, 3 }, { FLAG_AREA_SW + 4, 29, 3 }, { FLAG_AREA_SW + 5, 30, 3 },
+        { FLAG_AREA_SW + 6, 31, 3 }, { FLAG_AREA_SW + 7, 32, 3 }, { FLAG_AREA_SW + 8, 33, 3 }, { FLAG_AREA_SW + 9, 34, 3 }, { FLAG_AREA_SW + 10, 35, 3 }, { FLAG_AREA_SW + 11, 36, 3 }
     };
     set_Hit_Obj_Event(14, hitObj);
 

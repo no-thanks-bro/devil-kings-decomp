@@ -63,7 +63,7 @@ void cEv006_TADAKATU_MOVE_0C::Event_End()
         pos[1] = GetPosY(pos, ATARI_GROUND);
         pEmGroupInfo->Unit_warp_Unit(UNIT_TADAKATU, pos);
     }
-    Scenario->revive_Chara_range(r006::FLAG_TADAKATU_MOVE0_D, 0);
+    Scenario->revive_Chara_range(r006::FLAG_TADAKATU_MOVE_0D, 0);
 }
 
 cEv006_TADAKATU_MOVE_0D::cEv006_TADAKATU_MOVE_0D()
@@ -92,7 +92,7 @@ void cEv006_TADAKATU_MOVE_0D::Event_End()
         pos[1] = GetPosY(pos, ATARI_GROUND);
         pEmGroupInfo->Unit_warp_Unit(UNIT_TADAKATU, pos);
     }
-    Scenario->revive_Chara_range(r006::FLAG_TADAKATU_MOVE0_C, 0);
+    Scenario->revive_Chara_range(r006::FLAG_TADAKATU_MOVE_0C, 0);
 }
 
 cEv006_EVT_01::cEv006_EVT_01()
@@ -306,8 +306,8 @@ void r006::r_Initialize()
     set_Event(FLAG_GATE_OPEN4, &evGateOpen4, 2210, 2305, NULL);
     set_Event(FLAG_EVT00, &evEvt00, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_TADAKATU02, &evTadakatu02, 2098, 2356, NULL);
-    set_Event(FLAG_TADAKATU_MOVE0_C, &evTadakatuMove0C, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_TADAKATU_MOVE0_D, &evTadakatuMove0D, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_TADAKATU_MOVE_0C, &evTadakatuMove0C, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_TADAKATU_MOVE_0D, &evTadakatuMove0D, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_IEYASU, &evIeyasu, 2100, 2357, NULL);
     set_Event(FLAG_IEYASU_DIE, &evIeyasuDie, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_TADAKATU_DIE, &evTadakatuDie, 0xffffffff, 0xffffffff, NULL);
@@ -316,13 +316,13 @@ void r006::r_Initialize()
     set_Evt_Spflag(FLAG_WIN, 1, 1);
     set_Evt_Spflag(FLAG_TADAKATU_DIE, 1, 1);
 
-    CHRCHCKSETONLY deadOrAlive[6] = { { 284, 0, 3 }, { 732, 2, 3 }, { 395, 3, 3 }, { 478, 4, 3 }, { EM_TADAKATU, 13, 1 }, { EM_IEYASU, 12, 1 } };
+    CHRCHCKSETONLY deadOrAlive[6] = { { 284, FLAG_GATE_OPEN0, 3 }, { 732, FLAG_GATE_OPEN2, 3 }, { 395, FLAG_GATE_OPEN3, 3 }, { 478, FLAG_GATE_OPEN4, 3 }, { EM_TADAKATU, FLAG_TADAKATU_DIE, 1 }, { EM_IEYASU, FLAG_IEYASU_DIE, 1 } };
     set_Dead_or_Alive(6, deadOrAlive);
 
-    HOESETONLY hitObj[1] = { { 5, 15, 3 } };
+    HOESETONLY hitObj[1] = { { FLAG_EVT00, 15, 3 } };
     set_Hit_Obj_Event(1, hitObj);
 
-    CHRCHCKSETONLY charaRange[6] = { { EM_TADAKATU, 6, 0 }, { 284, 5, 1 }, { 732, 8, 1 }, { 395, 9, 1 }, { EM_IEYASU, 11, 1 } };
+    CHRCHCKSETONLY charaRange[6] = { { EM_TADAKATU, FLAG_TADAKATU02, 0 }, { 284, FLAG_EVT00, 1 }, { 732, FLAG_TADAKATU_MOVE_0C, 1 }, { 395, FLAG_TADAKATU_MOVE_0D, 1 }, { EM_IEYASU, FLAG_IEYASU, 1 } };
     set_Chara_range(6, charaRange);
 
     door_init();
@@ -369,8 +369,8 @@ void r006::r_Move()
     if (Flg_ck(Sys.roomFlag, FLAG_TADAKATU_DEAD)) {
         revive_Chara_range(FLAG_TADAKATU02, 0);
         revive_Chara_range(7, 0);
-        revive_Chara_range(FLAG_TADAKATU_MOVE0_C, 0);
-        revive_Chara_range(FLAG_TADAKATU_MOVE0_D, 0);
+        revive_Chara_range(FLAG_TADAKATU_MOVE_0C, 0);
+        revive_Chara_range(FLAG_TADAKATU_MOVE_0D, 0);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_TADAKATU_RAGE)) {
         rageTime++;
