@@ -1,5 +1,4 @@
 #include "mc.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "libmc.h"
 #include "mcapp.h"
@@ -45,6 +44,8 @@
 
 /* A size with its trailer */
 #define FULL_SIZE(size) ((size) + (int)sizeof(MC_TRAILER))
+
+int MC_access_type;
 
 static sceMcTblGetDir dirTable[7];
 MC_WORK mcWork;
@@ -287,7 +288,48 @@ int mcGetFileWorkSize(u32 no)
     return size;
 }
 
-INCLUDE_ASM(mcSetFileWorkArea);
+/* Divides buf among the parts of the save file */
+int mcSetFileWorkArea(u32 no, u8 *buf)
+{
+    MC_REQUEST *req = &mcWork.req;
+    MC_FILE *file;
+    MC_DATA *data;
+    u8 *p = buf;
+    int i;
+
+    do {
+    } while (0); /* FAKE: probably a macro that is empty in this version */
+    if (no >= MC_FILE_NUM) {
+        return MC_ERROR_FILE_NO;
+    }
+    file = &mcWork.file[no];
+    if (file->type == MC_FILE_NONE) {
+        return MC_ERROR_NO_FILE_INFO;
+    }
+    if (file->type != MC_FILE_SAVE) {
+        return MC_ERROR_FILE_TYPE;
+    }
+    req->buf = p;
+    req->data = (MC_DATA *)p;
+    p += file->data_num * sizeof(MC_DATA);
+    req->sys = p;
+    p += file->sys_size;
+    req->sys_trailer = (MC_TRAILER *)p;
+    p += sizeof(MC_TRAILER);
+    data = (MC_DATA *)buf;
+    for (i = 0; i < file->data_num; i++) {
+        data->header = p;
+        p += file->header_size;
+        data->trailer = (MC_TRAILER *)p;
+        p += sizeof(MC_TRAILER);
+        data++;
+    }
+    req->body = p;
+    p += file->body_size;
+    req->body_trailer = (MC_TRAILER *)p;
+    req->file = no;
+    return MC_OK;
+}
 
 int mcFreeFileWorkArea(void)
 {
