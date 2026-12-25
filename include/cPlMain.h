@@ -28,7 +28,7 @@ struct EMPL_ACTION
         EMPL_ACT_ENDIF = 0x16,
         EMPL_ACT_TAME = 0x17,
         EMPL_ACT_FEVER = 0x18, /* PLFLG_FEVER_2 */
-        EMPL_ACT_NEXT = 0x19,  /* another list */
+        EMPL_ACT_NEXT = 0x19,  /* another list; num: 0 = of atkTbl, 1 = atkTbl2, 2 = kaihiTbl, 3 = flyKaihiTbl */
         EMPL_ACT_END = 0xFF
     };
     enum EMPL_IF

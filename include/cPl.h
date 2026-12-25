@@ -204,6 +204,14 @@ enum
     PL_PAD_BIT_MOVE = 0xF000
 };
 
+/* cPl::atkHitBit: what has happened during an action of the computer; set_AtkHit_Ck() asks for one of them by its number */
+enum PL_ATKHIT
+{
+    PL_ATKHIT_HIT = 0x1,       /* its blow has hit */
+    PL_ATKHIT_PL_DOWN = 0x2,   /* the player lies on the ground */
+    PL_ATKHIT_PL_ATTACK = 0x4  /* the player strikes */
+};
+
 /* cPl::emplKind: which list the computer follows */
 enum PL_EMPL_KIND
 {
@@ -519,7 +527,11 @@ struct PL_CAMERA_FILE
     u32 offset[1]; /* 0x08: where each scene begins */
 };
 
-/* The player. */
+/* The player, and the same characters as enemies and friends (check_EmPl()).
+   Words in the names: ryuha = a style, one of the special attacks; kaihi = to get out of the way; hajiki = to throw a
+   blow back; kakku = to glide; tame = to gather strength; uma = a horse; piyo = dazed; huttobi = thrown far away;
+   hikiyose = pulled near; utu, ao = on its face, on its back; oki = to get up; gaman = to bear a blow without reeling;
+   zanzou = the trail of a weapon; tokusyu = a special movement; tobi = something thrown; kabe = a wall. */
 class cPl : public cEnemyHuman
 {
 public:
@@ -756,7 +768,7 @@ public:
     void plResurrect();
     void plPiyoCk();
     void plDmCancelActionCk();
-    void addComboCounter(u32 num, u32 kind, u32 basaraUp);
+    void addComboCounter(u32 num, u32 damage, u32 basaraUp);
     void set_wepAtkAdj(ATTACK_POS_SCALE_TYPE type);
     void set_SpStatData(_SPSTAT_DATA *data);
     void set_SpStatData_1(u32 stat, f32 num);
@@ -845,9 +857,9 @@ public:
     int get_preGetItemRareNum() { return preGetItemRareNum; }
     void add_GetItemRareNum() { addGetItemRareNum++; }
     int get_Exp() { return exp; }
-    void addSPComboCounter(u32 a) { addSPComboNum += a; }
+    void addSPComboCounter(u32 num) { addSPComboNum += num; }
     int get_addSPComboCounter() { return addSPComboNum; }
-    void addSuperComboGauge(u32 a) { addSuperComboGaugeNum += a; }
+    void addSuperComboGauge(u32 num) { addSuperComboGaugeNum += num; }
     u32 get_superComboGauge() { return superComboGauge; }
     u32 get_oldSuperComboGauge() { return oldSuperComboGauge; }
     u32 get_maxSuperComboGauge() { return maxSuperComboGauge; }
@@ -858,7 +870,7 @@ public:
     f32 get_atkBasePowerRate() { return atkBasePowerRate; }
     f32 get_atkWepPower() { return atkWepPower; }
     u16 get_motStopTimer() { return motStopTimer; }
-    void set_motStopTimer(u32 a) { motStopTimer = a; }
+    void set_motStopTimer(u32 time) { motStopTimer = time; }
     f32 getHpRate() { return (f32)hp / (f32)initHp; }
     f32 *get_attackHitEmData() { return attackHitEmData; }
     int get_paramSkillFlg() { return paramSkillFlg; }
@@ -882,14 +894,14 @@ public:
     }
     u8 get_useryuhaIdx() { return useryuhaIdx; }
     u8 get_lastRyuhaNo() { return ryuhaNo[useryuhaIdx]; }
-    void set_plBankNo(u32 a) { plBankNo = a; }
-    void set_ryuha0BankNo(u32 a) { ryuhaBankNo[0] = a; }
-    void set_ryuha1BankNo(u32 a) { ryuhaBankNo[1] = a; }
-    void set_wepBankNo(u32 a) { wepBankNo = a; }
-    void set_plEmBankNo(u32 a) { plEmBankNo = a; }
-    void set_plCoreBankNo(u32 a) { plCoreBankNo = a; }
-    void set_plplComBankNo(u32 a) { plplComBankNo = a; }
-    void set_plemComBankNo(u32 a) { plemComBankNo = a; }
+    void set_plBankNo(u32 no) { plBankNo = no; }
+    void set_ryuha0BankNo(u32 no) { ryuhaBankNo[0] = no; }
+    void set_ryuha1BankNo(u32 no) { ryuhaBankNo[1] = no; }
+    void set_wepBankNo(u32 no) { wepBankNo = no; }
+    void set_plEmBankNo(u32 no) { plEmBankNo = no; }
+    void set_plCoreBankNo(u32 no) { plCoreBankNo = no; }
+    void set_plplComBankNo(u32 no) { plplComBankNo = no; }
+    void set_plemComBankNo(u32 no) { plemComBankNo = no; }
     u32 get_plBankNo() { return plBankNo; }
     u32 get_ryuha0BankNo() { return ryuhaBankNo[0]; }
     u32 get_ryuha1BankNo() { return ryuhaBankNo[1]; }
@@ -916,17 +928,17 @@ public:
     int get_plEventFileCode() { return plEventFileCode; }
     f32 get_kabe_r() { return kabe_r; }
     f32 get_atari_r() { return atari_r; }
-    void set_WepKind(u8 a) { wepKind = a; }
-    void set_WepLevel(u8 a) { wepLevel = a; }
+    void set_WepKind(u8 kind) { wepKind = kind; }
+    void set_WepLevel(u8 level) { wepLevel = level; }
     u8 get_WepKind() { return wepKind; }
     u8 get_WepLevel() { return wepLevel; }
-    void set_PlKind(u16 a) { plKind = a; }
+    void set_PlKind(u16 kind) { plKind = kind; }
     u16 get_PlKind() { return plKind; }
     u8 getPlPowerType() { return plPowerType; }
     virtual void evtReturn()
     {
-        rno0 = 1;
-        rno1 = 0;
+        rno0 = PL_RNO0_MOVE;
+        rno1 = PL_RNO1_WAIT;
         rno2 = 0;
     }
     virtual void evtStart()
@@ -1107,7 +1119,7 @@ public:
     u8 plPowerType;                      /* 0xCB7 */
     int exp;                             /* 0xCB8 */
     int defaultWepNum;                   /* 0xCBC */
-    int jntNo[CPL_JNT_TBL_MAX];                      /* 0xCC0: CPL_JNT_TBL: which part is the hand, the foot... */
+    int jntNo[CPL_JNT_TBL_MAX];          /* 0xCC0: CPL_JNT_TBL: which part is the hand, the foot... */
     int nowAttackType;                   /* 0xCF4 */
     u32 padTrg;                          /* 0xCF8 */
     u32 padOn;                           /* 0xCFC */
@@ -1210,8 +1222,8 @@ public:
     s16 emplActWait;                     /* 0x1684: frames in which it does nothing */
     s8 atkTblNo;                         /* 0x1686: which list of attacks it uses */
     s8 emplKind;                         /* 0x1687: PL_EMPL_KIND */
-    u16 atkHitBit;                       /* 0x1688 */
-    u16 atkHitBitOld;                    /* 0x168A */
+    u16 atkHitBit;                       /* 0x1688: PL_ATKHIT */
+    u16 atkHitBitOld;                    /* 0x168A: the same of the action before */
     EMPL_ACTION **atkTbl[2];             /* 0x168C: lists of what the computer does with it */
     EMPL_ACTION **atkTbl2[2];            /* 0x1694: more of them, for EMPL_ACT_NEXT */
     EMPL_ACTION **kaihiTbl[2];           /* 0x169C: how it answers an attack */

@@ -287,7 +287,7 @@ public:
     void setDamageParamAngY();
     void motStopMotMove();
     void conboGaugeSet(int, u32);
-    void conboCountSet(int, u32);
+    void conboCountSet(int damage, u32 num);
     int dmCalc(u32);
     void loadClothData(u32);
     void releaseClothData();

@@ -254,7 +254,7 @@ void cEnemy::conboGaugeSet(int, u32)
 {
 }
 
-void cEnemy::conboCountSet(int kind, u32 num)
+void cEnemy::conboCountSet(int damage, u32 num)
 {
     u32 basaraUp = 0;
 
@@ -262,9 +262,9 @@ void cEnemy::conboCountSet(int kind, u32 num)
         if (basaraUpTime > 0)
             basaraUp = dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2;
         if (!(emflg & EMFLG_FRIEND))
-            PlCtrl.pPl->addComboCounter(num, kind, basaraUp);
+            PlCtrl.pPl->addComboCounter(num, damage, basaraUp);
         else if (PlCtrl.ckPlEquipBit(PL_EQUIP_COMBO_FRIEND) == 1)
-            PlCtrl.pPl->addComboCounter(num, kind, basaraUp);
+            PlCtrl.pPl->addComboCounter(num, damage, basaraUp);
         if (EmCtrl.comboItemOn == 0 && PlCtrl.pPl->comboCounter < 99999) {
             u32 add = PlCtrl.pPl->get_addComboCounter();
             int item = 0;

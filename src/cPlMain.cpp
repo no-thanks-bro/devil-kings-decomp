@@ -31,7 +31,8 @@ enum
     EFF_RESURRECT = 0x4C,
     EFF_DAMAGE = 0x84,
     EFF_GET_ITEM = 0xA3,
-    EFF_DAMAGE_TAMA = 0x199
+    EFF_DAMAGE_TAMA = 0x199,
+    EFF_TAME = 0x41F
 };
 
 /* What the computer does to get out of the way: one step, then the end of the list. */
@@ -75,6 +76,8 @@ u16 PlSelWepTbl[cPl::PL_KIND_MAX][cPl::WEP_KIND_MAX][2] = {
     { { 0x300, 0x300 }, { 0x301, 0x301 }, { 0x302, 0x302 }, { 0x303, 0x303 }, { 0x304, 0x304 }, { 0x300, 0x300 } }, /* 21 */
 };
 
+/* Goes on with the step that the player asks for. seq: the sequence of the motion, which says what may break it off
+   now; NULL = everything may. */
 void cPl::checkPadChangeAction(u32 *seq)
 {
     u8 *no;
@@ -145,6 +148,7 @@ void cPl::checkPadChangeAction(u32 *seq)
     }
 }
 
+/* What the player wants, as far as the motion (seq as above) and its state let it. */
 int cPl::getPlPadStat(u32 *seq)
 {
     int norm;
@@ -224,11 +228,12 @@ int cPl::getPlPadStat(u32 *seq)
     return PL_PAD_STAT_NONE;
 }
 
+/* The same on a horse. */
 int cPl::getPlPadStatUma(u32 *seq)
 {
     int norm;
-    int atk;
-    int high;
+    int atk;  /* not used */
+    int high; /* not used */
 
     if (seq == NULL) {
         norm = 1;
@@ -248,6 +253,7 @@ int cPl::getPlPadStatUma(u32 *seq)
     return PL_PAD_STAT_NONE;
 }
 
+/* A blow has hit it: whether it counts, how much life it costs, what sounds and effects it makes, and the step it leads to. */
 void cPl::Dm_ck()
 {
     moveDmCnt();
@@ -282,6 +288,7 @@ void cPl::Dm_ck()
     dieTime = 0;
     if (ckInvincible())
         return;
+    /* It guards, and the blow comes from the front */
     if ((plStatus & (PL_STATUS_GUARD | PL_STATUS_GUARD_LOOP)) && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL)
         && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_GUARD) && Dest_ck(pos, ang[1], dm.pos, PI * 2 / 3)) {
         guardTime = 0;
@@ -333,7 +340,7 @@ void cPl::Dm_ck()
     }
     plFlag &= ~PLFLG_FEVER;
     plFlag &= ~PLFLG_COMBO_TIMER_STOP;
-    effect_sys.eff_del(0x41F, cEFF_SYSTEM::EFF_NONE, worldMat, this, 0);
+    effect_sys.eff_del(EFF_TAME, cEFF_SYSTEM::EFF_NONE, worldMat, this, 0);
     dmComboTime = 0;
     dmComboNum++;
     setDamageParamDmCnt();
@@ -391,8 +398,10 @@ void cPl::Dm_ck()
             rate *= EmCtrl.criticalDmRate;
         rate *= dmRate;
         damage = (int)(damage * rate);
-        if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2)
-            damage = basaraUpTime > 0 ? damage + 500 : damage;
+        if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2) {
+            if (basaraUpTime > 0)
+                damage += 500;
+        }
         damage = damage < 100 ? 100 : (damage > 8000 ? 8000 : damage);
     }
     if (dm.atk.power == 0.0f)
@@ -402,7 +411,7 @@ void cPl::Dm_ck()
             damage = (int)(damage * 1.05f);
             damage = damage < 100 ? 100 : (damage > 8000 ? 8000 : damage);
         }
-        if (!(dm.emflg & EMFLG_PL)) {
+        if (!(dm.emflg & EMFLG_PL)) { /* only the player can beat it */
             damage = hp > initHp / 2 ? damage / 10 : 0;
         } else {
             if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
@@ -446,6 +455,7 @@ void cPl::Dm_ck()
     }
     if (check_EmPl()) {
         emplKind = PL_EMPL_ATTACK;
+        /* The shots of Nouhime: only every third one makes it reel */
         if (!(emflg & EMFLG_DIE_EVENT) && (dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == LORD_NOUHIME && dm.atk.type == CPL_ATK_TYPE_L) {
             if (dmComboNum < 3 || (plStatus & PL_STATUS_KAIHI)) {
                 if (plStatus & PL_STATUS_KAIHI)
@@ -586,6 +596,7 @@ void cPl::Dm_ck()
             return;
         }
     }
+    /* It takes the damage, but goes on with what it does */
     if (plFlag & PLFLG_NO_REEL) {
         nowDamage = -1;
         padVibReq(PL_VIB_0, 15, 0, 0, 0, 0, NULL);
@@ -757,6 +768,7 @@ void cPl::Dm_ck()
     }
 }
 
+/* Hit in the air: how it flies on. */
 void cPl::fly_dm_moveY_set()
 {
     if (check_EmPl()) {
@@ -809,6 +821,7 @@ void cPl::setDefaultWepAttack(u8 no)
     }
 }
 
+/* Did the motion pass this frame in this step? */
 int cPl::motFramePassCheck(f32 frame)
 {
     f32 now = motion.motion[MOTION_HALF_0].frame;
@@ -856,6 +869,7 @@ int cPl::spCheck()
     return 1;
 }
 
+/* Takes so much of the special gauge. */
 int cPl::spDown(u32 percent)
 {
     int num;
@@ -888,6 +902,7 @@ static inline int getUsableGauge(cPl *pl)
     return have;
 }
 
+/* Is so much there? */
 int cPl::spDownCk(u32 percent)
 {
     int need;
@@ -899,6 +914,7 @@ int cPl::spDownCk(u32 percent)
     return getUsableGauge(this) >= need;
 }
 
+/* Can it use this one of its two styles now? */
 int cPl::ck_ryuhaStart(u8 idx)
 {
     if (!ck_ryuhaStartSub(idx))
@@ -928,6 +944,7 @@ int cPl::plRyuhaOkCk(u8)
     return 1;
 }
 
+/* Adds to the special gauge; what is over goes into the next stock. 1 = all of them are full. */
 int cPl::spAdd(int num)
 {
     if (emflg & EMFLG_DIE_EVENT)
@@ -956,6 +973,7 @@ int cPl::spAdd(int num)
     return 0;
 }
 
+/* Takes from it. useHp: with the right equipment the life pays for what is missing. 1 = a stock was opened for it. */
 int cPl::spSub(int num, u8 useHp)
 {
     if (emflg & EMFLG_DIE_EVENT)
@@ -1061,9 +1079,10 @@ void cPl::setDamageEff()
         zokusei_mark_eff_call();
 }
 
+/* The trails of the weapons on this side (0 = right, 1 = left). */
 void cPl::setWepZanzouEff(u8 no)
 {
-    int kindEff = rno1 == PL_RNO1_EVENT ? 5 : 0;
+    cEFF_SYSTEM::EFF_KIND effKind = rno1 == PL_RNO1_EVENT ? cEFF_SYSTEM::EFF_KIND_EVENT : cEFF_SYSTEM::EFF_KIND_0;
     for (u32 i = 0; i < defaultWepNum; i++) {
         if (plWep[i]->wepNo == no && plWep[i]->zanzouOn) {
             u32 kind;
@@ -1076,12 +1095,13 @@ void cPl::setWepZanzouEff(u8 no)
                 int parts = plWep[i]->getZanzouEffCallParts(kind, j);
                 if (effNo != 0xFFFFFFFF)
                     effect_sys.emi_set(effNo, NULL, NULL, plWep[i]->getPartsPtr(parts)->worldMat, plWep[i], 0,
-                                       (cEFF_SYSTEM::EFF_KIND)kindEff, cEFF_SYSTEM::EMI_SET_KEEP, 2);
+                                       effKind, cEFF_SYSTEM::EMI_SET_KEEP, 2);
             }
         }
     }
 }
 
+/* The sound of a swing with a weapon that has an attribute. */
 void cPl::setWepAtkSe(u32 seq)
 {
     u32 no;
@@ -1110,6 +1130,7 @@ void cPl::setWepAtkSe(u32 seq)
     }
 }
 
+/* Turns from one angle to the other by this part of the way (0 to 1). */
 f32 cPl::Ang_mult_late(f32 to, f32 from, f32 rate)
 {
     from = Adjust_theta(from);
@@ -1338,80 +1359,80 @@ void cPl::calcAttackAttr(u8 *attr)
 /* attr[0] = ATK_ATTR, attr[1] = the sound (ATK_CK_WORK::attr, se) */
 void cPl::calcAttackAttrSub(u8 *attr, CPL_ATK_TYPE type)
 {
-    u8 no;
+    u8 se;
     attr[0] = getAtkAttrSub(type);
     if (attr[0] == ATK_CK_WORK::ATK_ATTR_NONE && type != CPL_ATK_TYPE_GUARD_HAJIKI) {
-        u8 a = ATK_CK_WORK::ATK_ATTR_NONE;
+        u8 weaponAttr = ATK_CK_WORK::ATK_ATTR_NONE;
         if (!(plFlag & PLFLG_NO_WEP_ATTR)) {
             switch (wepAttr) {
             case ATK_CK_WORK::ATK_ATTR_FIRE:
-                a = ATK_CK_WORK::ATK_ATTR_FIRE;
+                weaponAttr = ATK_CK_WORK::ATK_ATTR_FIRE;
                 break;
             case ATK_CK_WORK::ATK_ATTR_DARK:
-                a = ATK_CK_WORK::ATK_ATTR_DARK;
+                weaponAttr = ATK_CK_WORK::ATK_ATTR_DARK;
                 break;
             case ATK_CK_WORK::ATK_ATTR_THUNDER:
-                a = ATK_CK_WORK::ATK_ATTR_THUNDER;
+                weaponAttr = ATK_CK_WORK::ATK_ATTR_THUNDER;
                 break;
             case ATK_CK_WORK::ATK_ATTR_ICE:
-                a = ATK_CK_WORK::ATK_ATTR_ICE;
+                weaponAttr = ATK_CK_WORK::ATK_ATTR_ICE;
                 break;
             }
         }
-        attr[0] = a;
+        attr[0] = weaponAttr;
     }
     switch (type) {
     case CPL_ATK_TYPE_JUMP_H:
-        no = ATK_CK_WORK::ATK_SE_PL_JUMP_H;
+        se = ATK_CK_WORK::ATK_SE_PL_JUMP_H;
         break;
     case CPL_ATK_TYPE_JUMP_L:
-        no = ATK_CK_WORK::ATK_SE_PL_JUMP_L;
+        se = ATK_CK_WORK::ATK_SE_PL_JUMP_L;
         break;
     case CPL_ATK_TYPE_L2:
-        no = ATK_CK_WORK::ATK_SE_PL_L2;
+        se = ATK_CK_WORK::ATK_SE_PL_L2;
         break;
     case CPL_ATK_TYPE_SP:
-        no = ATK_CK_WORK::ATK_SE_PL_SP;
+        se = ATK_CK_WORK::ATK_SE_PL_SP;
         break;
     case CPL_ATK_TYPE_RYUHA0:
-        no = ATK_CK_WORK::ATK_SE_PL_RYUHA0;
+        se = ATK_CK_WORK::ATK_SE_PL_RYUHA0;
         break;
     case CPL_ATK_TYPE_RYUHA1:
-        no = ATK_CK_WORK::ATK_SE_PL_RYUHA1;
+        se = ATK_CK_WORK::ATK_SE_PL_RYUHA1;
         break;
     case CPL_ATK_TYPE_RYUHA2:
-        no = ATK_CK_WORK::ATK_SE_PL_RYUHA2;
+        se = ATK_CK_WORK::ATK_SE_PL_RYUHA2;
         break;
     case CPL_ATK_TYPE_RYUHA3:
-        no = ATK_CK_WORK::ATK_SE_PL_RYUHA3;
+        se = ATK_CK_WORK::ATK_SE_PL_RYUHA3;
         break;
     case CPL_ATK_TYPE_RYUHA4:
-        no = ATK_CK_WORK::ATK_SE_PL_RYUHA4;
+        se = ATK_CK_WORK::ATK_SE_PL_RYUHA4;
         break;
     case CPL_ATK_TYPE_RYUHA5:
-        no = ATK_CK_WORK::ATK_SE_PL_RYUHA5;
+        se = ATK_CK_WORK::ATK_SE_PL_RYUHA5;
         break;
     case CPL_ATK_TYPE_RYUHA6:
-        no = ATK_CK_WORK::ATK_SE_PL_RYUHA6;
+        se = ATK_CK_WORK::ATK_SE_PL_RYUHA6;
         break;
     case CPL_ATK_TYPE_RYUHA7:
-        no = ATK_CK_WORK::ATK_SE_PL_RYUHA7;
+        se = ATK_CK_WORK::ATK_SE_PL_RYUHA7;
         break;
     case CPL_ATK_TYPE_RYUHA8:
-        no = ATK_CK_WORK::ATK_SE_PL_RYUHA8;
+        se = ATK_CK_WORK::ATK_SE_PL_RYUHA8;
         break;
     case CPL_ATK_TYPE_RYUHA9:
-        no = ATK_CK_WORK::ATK_SE_PL_RYUHA9;
+        se = ATK_CK_WORK::ATK_SE_PL_RYUHA9;
         break;
     case CPL_ATK_TYPE_GUARD_HAJIKI:
-        no = ATK_CK_WORK::ATK_SE_PL_GUARD_HAJIKI;
+        se = ATK_CK_WORK::ATK_SE_PL_GUARD_HAJIKI;
         break;
     case CPL_ATK_TYPE_L:
     default:
-        no = ATK_CK_WORK::ATK_SE_PL_L;
+        se = ATK_CK_WORK::ATK_SE_PL_L;
         break;
     }
-    attr[1] = no;
+    attr[1] = se;
 }
 
 f32 cPl::calcAttackPower(u8 *attr)
@@ -1520,6 +1541,7 @@ int cPl::get_plSeBankNo(u8 bank)
     return no;
 }
 
+/* The sounds of an enemy are all in one bank: those of the styles from 100 on, 20 for each. */
 int cPl::change_plEmSeCode(u8 bank, u32 no)
 {
     u32 seNo = no;
@@ -1536,14 +1558,13 @@ int cPl::change_plEmSeCode(u8 bank, u32 no)
         break;
     }
     if (ryuha != RYUHA_NONE) {
-        u32 ofs = ryuha * 20;
-        seNo += 100;
-        ofs += seNo;
-        seNo = ofs;
+        seNo = ryuha * 20 + 100 + no;
     }
     return seNo;
 }
 
+/* The sound that the sequence of the motion asks for: five bits for the bank (5 to 12 = the styles 0 to 7), then the
+   number in it. */
 void cPl::seqSEChk()
 {
     u32 bank = motion.motion[MOTION_HALF_0].se >> 11;
@@ -1596,6 +1617,7 @@ void cPl::seqSEChk()
         plSeReq3D(seBank, no, pos);
 }
 
+/* The sound of a light attack that hits. kind: ATK_CK_WORK::hitSe. */
 void cPl::getlAttackHitCode(s8 step, u32 rnd, u8 kind, u32 *bank, u32 *no)
 {
     u32 b;
@@ -1896,7 +1918,7 @@ void cPl::setSpComboLight(u8 dark, int time)
     WorldLight.SetAmbScr(col, time);
     for (int i = 0; i < 23; i++) {
         if (i != id)
-            WorldLight.SetAmbChr(col, 15, time);
+            WorldLight.SetAmbChr(col, 15, time); /* a slip: 15 in place of i */
     }
 }
 
@@ -2011,15 +2033,16 @@ void cPl::plDmCancelActionCk()
     checkPadChangeAction(&seq);
 }
 
-void cPl::addComboCounter(u32 num, u32 kind, u32 basaraUp)
+/* A blow has hit so many times; damage is not used. basaraUp: it adds to the gauge, the more the longer the combo is. */
+void cPl::addComboCounter(u32 num, u32 damage, u32 basaraUp)
 {
     int comboTbl[8] = { 1, 99, 199, 299, 399, 400, 100000, -1 };
     f32 rateTbl[8] = { 1.0f, 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 5.0f, -1.0f };
 
     addComboNum += num;
     int combo = comboCounter + get_addComboCounter();
-    if (combo > 99999)
-        combo = 99999;
+    if (combo > COMBO_MAX)
+        combo = COMBO_MAX;
     if (basaraUp) {
         int up = 80;
         f32 rate = 0.0f;
@@ -2072,6 +2095,8 @@ void cPl::set_SpStatData_1(u32 stat, f32 num)
     spStatFlag |= stat;
 }
 
+/* The actions of the computer: each presses the buttons that a player would press for it (padTrg, padOn, padBit).
+   0 = it goes on in the next frame, 1 = it is over. */
 int cPl::set_lAttack(EMPL_ACTION *, int step)
 {
     if (!(plFlag & PLFLG_GROUND))
@@ -2263,7 +2288,7 @@ int cPl::set_Guard(EMPL_ACTION *act)
                 return 1;
             }
             break;
-        case 15 + 1:
+        case CPL_ATK_TYPE_FIRE_SHOT:
             if ((u8)dm.atk.no >= 8) {
                 kaihiDir = 0;
                 return 1;
@@ -2409,6 +2434,7 @@ int cPl::set_Kaihi_B(EMPL_ACTION *)
     return 1;
 }
 
+/* The conditions: 1 = it is true. */
 int cPl::set_IF(EMPL_ACTION *act)
 {
     switch (act->ifKind) {
@@ -2498,6 +2524,7 @@ void cPl::addEmplActTblNo()
     atkHitBit = 0;
 }
 
+/* The place in the list behind the endif, and below behind the else, of the if with this number. */
 int cPl::getMyIfEnd(u16 no)
 {
     u16 i = 0;
@@ -2539,6 +2566,7 @@ int cPl::getEmplActTblNo()
     return emplActTblNo;
 }
 
+/* The computer plays the character: it chooses a list of actions and does them one after the other. */
 void cPl::eplSubMove()
 {
     if (rno1 == PL_RNO1_EVENT) {
@@ -2555,19 +2583,19 @@ void cPl::eplSubMove()
         plFirst = 0;
     else
         plFirst = 1;
-    int gachaStart = 0;
+    int isCancel = 0; /* it may break off a light blow that has hit it */
     Search_Target();
     padOn = 0;
     if (plStatusOld & PL_STATUS_ATK_HIT)
-        atkHitBit |= 1;
+        atkHitBit |= PL_ATKHIT_HIT;
     if (PlCtrl.pPl->dmStatus & PL_DMST_DOWN)
-        atkHitBit |= 2;
+        atkHitBit |= PL_ATKHIT_PL_DOWN;
     else
-        atkHitBit &= ~2;
+        atkHitBit &= ~PL_ATKHIT_PL_DOWN;
     if (PlCtrl.pPl->plStatus & PL_STATUS_ATTACK)
-        atkHitBit |= 4;
+        atkHitBit |= PL_ATKHIT_PL_ATTACK;
     else
-        atkHitBit &= ~4;
+        atkHitBit &= ~PL_ATKHIT_PL_ATTACK;
     if (!(PlCtrl.pPl->plStatus & PL_STATUS_ATTACK) && emplKind > PL_EMPL_ATTACK) {
         setNowAct(0, atkTbl[atkTblNo]);
         emplKind = PL_EMPL_ATTACK;
@@ -2581,6 +2609,7 @@ void cPl::eplSubMove()
     }
     if (kaihiTimer > 0)
         kaihiTimer--;
+    /* The player strikes near it, or has hit it: does it get out of the way? */
     if (emplKind == PL_EMPL_ATTACK && noKaihi == 0) {
         if (!(plStatusOld & PL_STATUS_DM)) {
             if (kaihiTimer == 0 && !(plFlag & PLFLG_FEVER) && (emBaseFlg & EMBASEFLG_TARGET_PL)
@@ -2594,7 +2623,7 @@ void cPl::eplSubMove()
                     nowAct = kaihiTbl[atkTblNo][GameRnd() & 7];
                     emplKind = PL_EMPL_KAIHI;
                     if (dmStatusOld & PL_DMST_L)
-                        gachaStart = 1;
+                        isCancel = 1;
                     resetEmplActTblNo();
                     padTrg = 0;
                     padOn = 0;
@@ -2607,7 +2636,7 @@ void cPl::eplSubMove()
             if (battles >= 10)
                 battles = 8;
             if (!(dmStatusOld & (PL_DMST_FLY | PL_DMST_HUTTOBI))) {
-                if ((u32)Game.get_pRoom()->get_gameNonStopCnt() % kaihi_rate_tbl[battles] == 0 && id != EM_ID_PL_TOP + 13
+                if ((u32)Game.get_pRoom()->get_gameNonStopCnt() % kaihi_rate_tbl[battles] == 0 && id != EM_ID_PL_TOP + LORD_TADAKATSU
                     && motStopTimer == 0 && dm.atk.type != CPL_ATK_TYPE_SP) {
                     if (GameRnd() > kaihi_rand_tbl[battles]) {
                         nowAct = kaihi_tbl[GameRnd() % 5];
@@ -2644,7 +2673,7 @@ void cPl::eplSubMove()
                         nowAct = kaihiTbl[atkTblNo][GameRnd() & 7];
                         emplKind = PL_EMPL_KAIHI;
                         if (dmStatusOld & PL_DMST_L)
-                            gachaStart = 1;
+                            isCancel = 1;
                         resetEmplActTblNo();
                         padTrg = 0;
                         padOn = 0;
@@ -2783,7 +2812,7 @@ void cPl::eplSubMove()
             break;
         }
     }
-    if (gachaStart == 1 && !(plFlag & PLFLG_PIYO))
+    if (isCancel == 1 && !(plFlag & PLFLG_PIYO))
         checkPadChangeAction(NULL);
     if (emflg & EMFLG_FRIEND) {
         if ((!targetOn && !(emBaseFlg & EMBASEFLG_EVENT_ROOT)) || (emBaseFlg & EMBASEFLG_STAY)) {
@@ -2792,7 +2821,7 @@ void cPl::eplSubMove()
             padBit = 0;
         }
     } else if ((!targetOn && !(emBaseFlg & EMBASEFLG_EVENT_ROOT)) || (emBaseFlg & EMBASEFLG_STAY)) {
-        if (getId() != EM_ID_PL_TOP + 13 && !(emBaseFlg & EMBASEFLG_STAY)) {
+        if (getId() != EM_ID_PL_TOP + LORD_TADAKATSU && !(emBaseFlg & EMBASEFLG_STAY)) {
             padTrg = 0;
             padOn = 0;
             padBit = 0;
@@ -2865,6 +2894,7 @@ void cPl::eplAlgLoad()
     }
 }
 
+/* The time in which every blow costs more life and fills the gauge. It stands still while it lies or flies. */
 void cPl::moveBasaraUpTimer()
 {
     if (!(dmStatusOld & (PL_DMST_FLY | PL_DMST_FLY_BOUND | PL_DMST_FALL | PL_DMST_DOWN | PL_DMST_HUTTOBI)) && !(plFlag & PLFLG_PIYO) && basaraUpTime > 0)
@@ -2904,6 +2934,7 @@ void cPl::kageDispSet(u8 on)
     effect_sys.eff_disp(on, PL_EFF_BIG_KAGE_BODY_2, cEFF_SYSTEM::EFF_NONE, NULL, this);
 }
 
+/* It has borne light blows without reeling: the count begins anew. */
 void cPl::plGamanClear()
 {
     gamanDamage = 0.0f;
@@ -2941,7 +2972,7 @@ u8 cPl::get_ryuhaIdx(u8 no)
 int cPl::get_RyuhaBatton(u8 no)
 {
     u16 batton = 0;
-    u16 tbl[2] = { 0x80, 0x10 };
+    u16 tbl[2] = { PL_PAD_BIT_ATTACK, PL_PAD_BIT_ATTACK_2 };
     int idx = get_ryuhaIdx(no);
     if (idx != 0xFF)
         batton = tbl[idx];
