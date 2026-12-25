@@ -1,4 +1,5 @@
 #include "cEvent.h"
+#include "cScrSet.h"
 #include "cCamera.h"
 #include "cCloth.h"
 #include "cEffSys.h"
@@ -14,7 +15,6 @@
 #include "cPlWep.h"
 #include "cPlCtrl.h"
 #include "cRoom.h"
-#include "cScrSet.h"
 #include "cScroll.h"
 #include "cSequence.h"
 #include "cSetEff.h"
@@ -25,7 +25,6 @@
 #include "em_sub.h"
 #include "global.h"
 #include "hdd.h"
-#include "include_asm.h"
 #include "pad.h"
 #include "RoomBase.h"
 
@@ -430,7 +429,25 @@ void cEvent::evtCamCallAtPos(u32 no, f32 *pos)
     }
 }
 
-INCLUDE_ASM(evtSet__6cEventP18EVENT_COMMAND_LIST);
+void cEvent::evtSet(EVENT_COMMAND_LIST *list)
+{
+    playing = 1;
+    work = list->work;
+    playing = 1; /* FAKE: the same store a second time, the compiler leaves it out; only the registers show it */
+    frame = 0;
+    endFrame = list->endFrame;
+    for (u32 i = 0; i < MODEL_MAX; i++) {
+        model[i].motIdx = 0;
+        model[i].loopCnt = 1;
+        model[i].em = NULL;
+        model[i].scrMdl = NULL;
+        model[i].mot = NULL;
+        model[i].seq = NULL;
+        model[i].motFileNo = EVT_FILE_NONE;
+        model[i].partner = NULL;
+        model[i].motSet = 0;
+    }
+}
 
 void *cEvent::getPkmPtr(u32 fileNo)
 {
@@ -598,7 +615,8 @@ void cEvent::evtObjMdlInit(EVT_WORK *w)
             model[modelNum].em->pos[1] = 1.5f;
             model[modelNum].em->pos[2] = 1.0f;
             model[modelNum].em->ang[1] = 0.0f;
-            model[modelNum].partner->motion.setMotion(model[modelNum].partner->motionPtr, 3, NULL, 0, model[modelNum].partner->sequencePtr, 3, 0.0f, 0.0f, model[modelNum].partner->defMotFlg | 5);
+            model[modelNum].partner->motion.setMotion(model[modelNum].partner->motionPtr, 3, NULL, 0,
+                                                      model[modelNum].partner->sequencePtr, 3, 0.0f, 0.0f, model[modelNum].partner->defMotFlg | 5);
             model[modelNum].em->oba.flag |= cOba::OBA_OFF;
             capVu0AddVectorXYZ(model[modelNum].partner->pos, model[modelNum].partner->pos, pos);
             model[modelNum].partner->PartsWorldCalc();
@@ -642,10 +660,12 @@ void cEvent::evtObjMdlInit(EVT_WORK *w)
                     u8 motNo = w->motNo[0];
                     if (em->emType == 26)
                         motNo = 0;
-                    em->wep00Ptr->motion.setMotion(em->wep00Ptr->motionPtr, motNo, NULL, 0, em->wep00Ptr->sequencePtr, motNo, 0.0f, 0.0f, model[modelNum].em->defMotFlg | 1);
+                    em->wep00Ptr->motion.setMotion(em->wep00Ptr->motionPtr, motNo, NULL, 0,
+                                                   em->wep00Ptr->sequencePtr, motNo, 0.0f, 0.0f, model[modelNum].em->defMotFlg | 1);
                 }
                 if (em->wep01Ptr)
-                    em->wep01Ptr->motion.setMotion(em->wep01Ptr->motionPtr, w->motNo[0], NULL, 0, em->wep01Ptr->sequencePtr, w->motNo[0], 0.0f, 0.0f, model[modelNum].em->defMotFlg | 1);
+                    em->wep01Ptr->motion.setMotion(em->wep01Ptr->motionPtr, w->motNo[0], NULL, 0,
+                                                   em->wep01Ptr->sequencePtr, w->motNo[0], 0.0f, 0.0f, model[modelNum].em->defMotFlg | 1);
             }
             break;
         }
@@ -765,7 +785,8 @@ void cEvent::evtObjMdlInitDebug(EVT_WORK *w)
             model[modelNum].em->pos[1] = 1.5f;
             model[modelNum].em->pos[2] = 1.0f;
             model[modelNum].em->ang[1] = 0.0f;
-            model[modelNum].partner->motion.setMotion(model[modelNum].partner->motionPtr, 3, NULL, 0, model[modelNum].partner->sequencePtr, 3, 0.0f, 0.0f, model[modelNum].partner->defMotFlg | 5);
+            model[modelNum].partner->motion.setMotion(model[modelNum].partner->motionPtr, 3, NULL, 0,
+                                                      model[modelNum].partner->sequencePtr, 3, 0.0f, 0.0f, model[modelNum].partner->defMotFlg | 5);
             model[modelNum].em->oba.flag |= cOba::OBA_OFF;
             capVu0AddVectorXYZ(model[modelNum].partner->pos, model[modelNum].partner->pos, pos);
             model[modelNum].em->PartsWorldCalc();
@@ -809,10 +830,12 @@ void cEvent::evtObjMdlInitDebug(EVT_WORK *w)
                     u8 motNo = w->motNo[0];
                     if (em->emType == 26)
                         motNo = 0;
-                    em->wep00Ptr->motion.setMotion(em->wep00Ptr->motionPtr, motNo, NULL, 0, em->wep00Ptr->sequencePtr, motNo, 0.0f, 0.0f, model[modelNum].em->defMotFlg | 1);
+                    em->wep00Ptr->motion.setMotion(em->wep00Ptr->motionPtr, motNo, NULL, 0,
+                                                   em->wep00Ptr->sequencePtr, motNo, 0.0f, 0.0f, model[modelNum].em->defMotFlg | 1);
                 }
                 if (em->wep01Ptr)
-                    em->wep01Ptr->motion.setMotion(em->wep01Ptr->motionPtr, w->motNo[0], NULL, 0, em->wep01Ptr->sequencePtr, w->motNo[0], 0.0f, 0.0f, model[modelNum].em->defMotFlg | 1);
+                    em->wep01Ptr->motion.setMotion(em->wep01Ptr->motionPtr, w->motNo[0], NULL, 0,
+                                                   em->wep01Ptr->sequencePtr, w->motNo[0], 0.0f, 0.0f, model[modelNum].em->defMotFlg | 1);
             }
             break;
         }
@@ -931,15 +954,15 @@ int cEvent::evtMove(u32 move)
                 no = *sound;
                 switch (i) {
                 case 0:
-                    effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_EVENT, 0x20, 2);
+                    effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_EVENT, cEFF_SYSTEM::EMI_SET_EVENT_MDL, 2);
                     break;
                 case 1:
                     if (Game.roomNo != 1)
-                        effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_EVENT, 0x20, 2);
+                        effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_EVENT, cEFF_SYSTEM::EMI_SET_EVENT_MDL, 2);
                     break;
                 case 2:
                     if (Game.roomNo == 1)
-                        effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_EVENT, 0x20, 2);
+                        effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_EVENT, cEFF_SYSTEM::EMI_SET_EVENT_MDL, 2);
                     break;
                 }
             }
@@ -1129,7 +1152,8 @@ int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
                         model[no].loopCnt = 0;
                         model[no].motIdx++;
                         if (model[no].motIdx < w->motNum) {
-                            model[no].em->motion.setMotion(model[no].mot, w->motNo[model[no].motIdx], NULL, 0, model[no].seq, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
+                            model[no].em->motion.setMotion(model[no].mot, w->motNo[model[no].motIdx], NULL, 0,
+                                                           model[no].seq, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
                             switch (w->mdlKind) {
                             case EVT_MDL_PLAYER:
                                 break;
@@ -1138,15 +1162,18 @@ int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
                                     cEmBase *em = (cEmBase *)model[no].em;
                                     em->em_base_seq_move(1);
                                     if (em->wep00Ptr)
-                                        em->wep00Ptr->motion.setMotion(em->wep00Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0, em->wep00Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
+                                        em->wep00Ptr->motion.setMotion(em->wep00Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0,
+                                                                       em->wep00Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
                                     if (em->wep01Ptr)
-                                        em->wep01Ptr->motion.setMotion(em->wep01Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0, em->wep01Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
+                                        em->wep01Ptr->motion.setMotion(em->wep01Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0,
+                                                                       em->wep01Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
                                 }
                                 break;
                             }
                         }
                     } else if (model[no].motIdx < w->motNum) {
-                        model[no].em->motion.setMotion(model[no].mot, w->motNo[model[no].motIdx], NULL, 0, model[no].seq, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
+                        model[no].em->motion.setMotion(model[no].mot, w->motNo[model[no].motIdx], NULL, 0,
+                                                       model[no].seq, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
                         switch (w->mdlKind) {
                         case EVT_MDL_PLAYER:
                             break;
@@ -1154,9 +1181,11 @@ int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
                             if (!model[no].em->check_EmPl()) {
                                 cEmBase *em = (cEmBase *)model[no].em;
                                 if (em->wep00Ptr)
-                                    em->wep00Ptr->motion.setMotion(em->wep00Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0, em->wep00Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
+                                    em->wep00Ptr->motion.setMotion(em->wep00Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0,
+                                                                   em->wep00Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
                                 if (em->wep01Ptr)
-                                    em->wep01Ptr->motion.setMotion(em->wep01Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0, em->wep01Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
+                                    em->wep01Ptr->motion.setMotion(em->wep01Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0,
+                                                                   em->wep01Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | 1);
                             }
                             break;
                         }
