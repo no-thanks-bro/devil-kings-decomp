@@ -18,15 +18,15 @@ Clear at once: 18 of 20, 13 of 15, 15 of 25 functions; the usual fault is a long
 | --- | --- | --- |
 | N61 | the picture viewer and names that rest on it; full reading of the 25 engine files with the most comments | lane 1 |
 | F10 | the 21 places marked `FAKE`, second look | lane 2 |
-| N52a | headers of rooms, enemies, shared code: every comment | lane 3 |
+| N63 | models of the enemies weapons; corrected statements that stand in a second place | lane 3 |
 | N58 | heads of long functions: CockpitParts_*, cOriginParts, cEff*, cScr*, cSet* | lane 4 |
-| N55 | headers and tables of the large menus: every comment | lane 5 |
+| N64a | cStageSelect, cWeaponSelect, cPlayerSelect, cMissionAccomplishment: every comment of the .cpp files, pictures with the repaired viewer | lane 5 |
 | N56 | names of effects and motions against the viewers | lane 6 |
 | N59 | heads of long functions: src/modules/, cPl*, RoomBase | lane 7 |
 | N58b | heads of long functions: the rest of the engine | lane 8 |
 | N62 | tools, docs, README draft as a newcomer meets them (rehearsal of the finish passed) | lane 9 |
-| N53 | cGallery, cRoomResult, cTitle, cMemoryCard, cOption: every comment | lane 10 |
-| N52c | test of cEvent, cRoom, cCamera, mc; 63 headers of drawing and moving | lane 11 |
+| N64b | battle display (CockpitParts_*, cCockpit*): what rests on pictures, again with the repaired viewer | lane 10 |
+| N65 | claims about the vector unit programs and about the disc files; cEffSrp, cOriginParts, cPartsMangager in full | lane 11 |
 | N57 | enemies: every comment, heads of their long functions | lane 12 |
 | N60 | last test: 40 functions, 100 comments at random over everything, by a new reader; then `verify.sh --clean` | open, at the very end |
 

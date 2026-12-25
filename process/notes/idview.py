@@ -30,14 +30,13 @@ def tex(p):
         for x in range(0,rw):
             pg=(y//32)*(rw//64)+x//64; bl=B32[(y%32)//8*8+(x%64)//8]; a=pg*8192+bl*256+(y%8)//2*64+C32[(y%2)*8+x%8]*4
             q=(y*rw+x)*4; mem[a:a+4]=raw[q:q+4]
-    q=s+n+0xe0; pal=p[q:q+1024]
+    q=s+n+0x100; pal=p[q:q+1024]
     im=Image.new('RGBA',(w,h)); px=im.load(); tbw=max(1,((t0>>14)&63))
     def col(i):
         e=pal[i*4:i*4+4]; return (e[0],e[1],e[2],min(255,e[3]*2))
     cols=[]
     for i in range(256 if psm==0x13 else 16):
-        j=i
-        if psm==0x13: j=(i&~0x18)|((i&8)<<1)|((i&16)>>1)
+        j=(i&~0x18)|((i&8)<<1)|((i&16)>>1)
         cols.append(col(j) if len(pal)>=j*4+4 else (255,0,255,255))
     for y in range(h):
         for x in range(w):
