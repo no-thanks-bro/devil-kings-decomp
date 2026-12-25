@@ -2221,7 +2221,7 @@ void cEmGroupInfo::unitNaviMatpMove()
     }
 }
 
-/* What runs against the clock: harder fights, the units that must be beaten in time; then the units on their way. */
+/* What runs against the clock: the panic, the units whose time runs out; then the units on their way. */
 void cEmGroupInfo::move_EvtRoot()
 {
     if (Flg_ck(Sys.stopFlag, STOP_ENEMY))
