@@ -2810,7 +2810,8 @@ static void execSave()
     }
 }
 
-/* Loads in the same way and copies the data to the game. At the start of the game it continues without a button, AUTO_LOAD_WAIT frames after loading. */
+/* Loads in the same way and copies the data to the game. At the start of the game it continues without a button,
+   AUTO_LOAD_WAIT frames after loading. */
 static void execLoad()
 {
     int size;

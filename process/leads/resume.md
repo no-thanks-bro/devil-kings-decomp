@@ -60,5 +60,4 @@ Check a sample of the heads: the names of cPl00 to cPl10 come from the stage mes
 11 Q-Ball, 12 Zaan, 13 Iron OX, 14 Bramble, 15 Venus, 16 Orwik, 17 Kahz, 18 Irdene, 19 Arslan, 20 Muri. The headers of the rooms still say "friends", "beaten", "scene";
 `r000.h`: the three units that come out of the gate (`FLAG_ENEMY_DIE_0`, `FLAG_ENEMY_PANEL`) are messengers on the way to Shingen.
 
-**N43d, lane 8** (landed 182fc56: cPl, cPlMain, cEnemy, cEnemyHuman, cEmCtrl, cEmGroupInfo; check a sample against the code). To do: cEmBase.cpp from the start, the menus (cMemoryCard, cGallery, cOption, cTitle, cTitle_sub, cPlayerSelect, cRoomResult, `_data`), all head comments,
-`cManager` / `cUnit` in tools/classflow.py (65, 67, 280). `include/cEnemy.h` 444 `basaraUpTime`: while it runs, hits on this character do more damage to it. `scratch/show.py`, `ctx.py`, `app.py`.
+**N43d** (done but for the files that lane 5 took over: cStageSelect, cWeaponSelect, cMissionAccomplishment, cPlayerSelect with their `_data`; cGallery is done, 9fe6c1a). The menus share many functions: take the wording from cRoomResult.cpp and cMemoryCard.cpp. cWeaponSelect.cpp has no head comment.

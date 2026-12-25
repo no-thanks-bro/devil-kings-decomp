@@ -1,10 +1,10 @@
-/* The tables of the screen with the experience and the finds of a battle. */
+/* The tables of the result screen of a battle. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cRoomResult.h"
 
-/* The parts of the screen: its picture, type, kind, time, PolyData, sheet and SS_FLAG */
+/* The parts of the screen: image, type, kind, time, PolyData, layer and SS_FLAG */
 SS_W_DATA room_result_poly_data[] = {
     { SS_POLY_4FT, 0, 0, 0, 0, 0, 0 },
     { SS_POLY_4FT, 0, 0, 0, 1, 0, 0 },
@@ -268,7 +268,7 @@ SSMoveData rr_BG_speed_data[] = {
     { 0.0f, 0.0f, 12.0f, 4.0f, -0.0f, -0.0f }
 };
 
-/* Where the texts stand: SSWk::kind of the types 50 and 52 */
+/* Positions of the texts: SSWk::kind of the types 50 and 52 */
 SSLetterData rr_letter_pos_data[] = {
     { 120.0f, 434.0f, 1.0f, 1.0f, 0 },
     { 320.0f, 434.0f, 1.0f, 1.0f, 0 },
@@ -309,7 +309,7 @@ SSLetterData rr_letter_pos_data[] = {
     { 368.0f, 376.0f, 1.0f, 1.0f, 0 }
 };
 
-/* Where the messages stand: cRoomResult::msgPos */
+/* Positions of the messages: cRoomResult::msgPos */
 SSLetterData rr_msg_pos_data[] = {
     { 30.0f, 378.0f, 1.0f, 1.0f, 0 },
     { 140.0f, 412.0f, 1.0f, 1.0f, 0 },
@@ -320,7 +320,7 @@ SSLetterData rr_msg_pos_data[] = {
     { 50.0f, 410.0f, 1.0f, 1.0f, 0 }
 };
 
-/* Where the numbers stand: cRoomResult::NUMBER_KIND */
+/* Positions of the numbers: cRoomResult::NUMBER_KIND */
 SSNumberData rr_numerical_pos_data[] = {
     { 410.0f, 376.0f, 1.0f, 1.0f, 0, true, 2, 0x20, 4, 2 },
     { 410.0f, 376.0f, 1.0f, 1.0f, 0, true, 2, 0x20, 4, 2 },
@@ -366,7 +366,7 @@ SSBarData RR_BarData[] = {
     { { 1956.0f, 1988.0f, 65534.0f }, 0x7F666595 }
 };
 
-/* The texture for each four items */
+/* The textures of the items, four items in each */
 u32 rr_ItemTexData[] = {
     7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
     18, 19, 20, 21, 22, 23, 24, 25, 26, 4, 0
@@ -379,7 +379,7 @@ int rr_SpcialBonusData[] = {
     0, 3000, 0, 3000, 6000, 2000
 };
 
-/* The four pictures of each mark: cRoomResult::MARK_KIND */
+/* The four frames of each mark: cRoomResult::MARK_KIND */
 SSUVData rr_uv_anime_data[][4] = {
     {
         { 3, 0, 0, 6 },
@@ -401,7 +401,8 @@ SSUVData rr_uv_anime_data[][4] = {
     }
 };
 
-/* What is in a box, for each kind of stage and for an ordinary and a rare box: up to these numbers (of 0x100) a weapon, an item, experience */
+/* What a box contains, for each kind of stage, for a normal and a rare box: below these numbers (of 0x100) a weapon, an item, a little
+   experience; otherwise much experience */
 u16 TresureType00Data[][2][3] = {
     { { 96, 160, 192 }, { 176, 256, 256 } },
     { { 64, 160, 192 }, { 80, 256, 256 } }
@@ -413,7 +414,8 @@ u16 TresureDataTypeData[] = {
     1, 0, 0, 1, 1, 1, 1, 0, 1
 };
 
-/* The row of the tables below, for an ordinary and a rare box, the difficulty and the battles that are over in this war (the last column: five and more) */
+/* The row of the tables below, for a normal and a rare box, by the difficulty and the number of battles fought in this war
+   (last column: five or more) */
 u8 TresureType01Data[2][3][6] = {
     {
         { 0, 0, 0, 2, 2, 2 },
@@ -427,7 +429,7 @@ u8 TresureType01Data[2][3][6] = {
     }
 };
 
-/* As TresureType01Data, for the highest difficulty: by the lot that was drawn */
+/* As TresureType01Data, for the highest difficulty: by the lot that was drawn; the number of battles makes no difference */
 u8 TresureType02Data[2][7][6] = {
     {
         { 0, 0, 0, 0, 0, 0 },
@@ -449,7 +451,7 @@ u8 TresureType02Data[2][7][6] = {
     }
 };
 
-/* The lots: up to this number (of 0x100), and which one */
+/* The lots: below this number (of 0x100), and which lot */
 u16 TresureITEMOmikujiData[][2] = {
     { 26, 0 },
     { 64, 1 },

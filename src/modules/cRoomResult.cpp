@@ -1,4 +1,4 @@
-/* What a battle has brought: the score, the treasures and the experience. */
+/* The result of a battle: the score, the contents of the boxes and the experience. */
 #include "cObj.h"
 #include "cRoomResult.h"
 #include "cScrSet.h"
@@ -27,14 +27,14 @@
 #include "pad.h"
 #include "sub_draw.h"
 
-/* Numbers of files, sounds, effects and texts */
+/* File, sound, effect and text numbers */
 enum
 {
     FILE_RESULT_ID = 0x12B,
     TEX_NUMBER = 0x21,
     TEX_OMIKUJI = 0x162,
     TEX_WEAPON = 0x1EA, /* the weapons of each character */
-    TEX_TITLE = 0x24D,  /* the title of a stage, not needed here */
+    TEX_TITLE = 0x24D,  /* the title of a stage, not used here */
     TEX_STAGE = 0x26C,  /* the name of each stage */
     FILE_MSG = 0x4BE,
     FILE_MSG_REPLACE = 0x4BF,
@@ -49,7 +49,7 @@ enum
     SE_BOX_OPEN = 42,
     SE_LEVEL = 46,
     EFFECT_BOX_OPEN = 0x107,
-    EFFECT_405 = 0x405, /* only ended here, this screen does not start it */
+    EFFECT_405 = 0x405, /* only removed here, this screen does not start it */
     EFFECT_NEW = 0x494,
     EFFECT_LEVEL_UP = 0x495,
     EFFECT_LEVEL = 0x4A5,
@@ -79,11 +79,11 @@ enum
     UV_FADE_OUT = 3,
     LOT_OFF = 0,              /* step of ss_w_prog_type05() */
     LOT_WAIT = 1,
-    LOT_FALL = 2,             /* gets smaller until it has its size */
+    LOT_FALL = 2,             /* shrinks to its size */
     LOT_DOWN = 3,
     LOT_SHAKE = 4,
     LOT_STAY = 5,
-    LOT_SIZE_STAY = 0,        /* subStep of it */
+    LOT_SIZE_STAY = 0,        /* its subStep */
     LOT_SIZE_CHANGE = 1,
     LOT_SIZE_END = 99,
     MSG_POS_BOX = 0,          /* msgPos */
@@ -91,14 +91,14 @@ enum
     EFFECT_POS_BOX = 0,       /* SetupEffect(): rows of rr_eff_correct_data */
     EFFECT_POS_NEW = 1,
     EFFECT_POS_LEVEL_UP = 2,
-    EFFECT_POS_BAR = 3,       /* not beside a part: on the bar of the experience */
-    EXP_SMALL = 30,           /* what ITEM_EXP_SMALL brings, */
-    EXP_LARGE = 100,          /* and ITEM_EXP_LARGE, */
-    EXP_FRIEND = 100,         /* and each unit of friendNum */
+    EFFECT_POS_BAR = 3,       /* not relative to a part: on the experience bar */
+    EXP_SMALL = 30,           /* the experience of ITEM_EXP_SMALL, */
+    EXP_LARGE = 100,          /* of ITEM_EXP_LARGE, */
+    EXP_FRIEND = 100,         /* and of each unit of friendNum */
     EXP_ITEM_SET = 20000,
     EXTRA_COUNTRY = 1 << 9,
     ITEM_NONE = 0xFF,
-    ITEM_EXP_SMALL = 80,      /* no items: experience */
+    ITEM_EXP_SMALL = 80,      /* not items: experience */
     ITEM_EXP_LARGE = 81,
     WEAPON_LEVEL_HIGH = 80,
     VALUABLE_ITEM = 80        /* from here on: a row of ValuableTresureITEMData */
@@ -106,14 +106,14 @@ enum
 
 #define EXP_BAR_W 280.0f
 
-/* The columns of a row of TresureWEAPONData and TresureITEMData: what can be in a box, for one of the chances */
+/* The columns of a row of TresureWEAPONData and TresureITEMData: one possible content of a box */
 enum
 {
     TRESURE_RATE = 0,      /* below this number of Rnd(), 0 to 255 */
     TRESURE_NO = 1,
     TRESURE_LEVEL_MIN = 2,
     TRESURE_LEVEL_MAX = 3,
-    TRESURE_IS_HIGH_RARE = 4 /* only of weapons: a level of WEAPON_LEVEL_HIGH and more comes only half as often */
+    TRESURE_IS_HIGH_RARE = 4 /* only for weapons: a level from WEAPON_LEVEL_HIGH on comes only half as often */
 };
 
 /* DecideTresureType00() */
@@ -137,17 +137,17 @@ int CHECK_BG_RR = 11; /* not used */
 int ScoreUnitData[16] = { 10, 500, 100, 500, 1000 }; /* not used */
 int ResultContentsUsoData[] = { 540, 7, 8, 3, 5 }; /* not used */
 
-/* The experience times this, for each difficulty */
+/* The factor of the experience for each difficulty */
 f32 ScoreMultiData[] = { 0.7f, 1.0f, 1.5f, 1.0f };
 
-/* The figures of the sum: Correct_TotalScorePos() */
+/* How many digits a number has after its first one, by its value: Correct_TotalScorePos() */
 FIGURE_DATA FigureSearchData[9] = {
     { 1000000000, 9 }, { 100000000, 8 }, { 10000000, 7 }, { 1000000, 6 }, { 100000, 5 },
     { 10000, 4 }, { 1000, 3 }, { 100, 2 }, { 10, 1 },
 };
 
-/* w, h, targetW, targetH as shares of the size of the picture, speedW, speedH, addW, addH: it comes from the front, then it should
-   get larger and smaller once more */
+/* w, h, targetW, targetH relative to the size of the image, speedW, speedH, addW, addH: the first row shrinks it to its size, the others
+   would make it larger, smaller and normal again */
 f32 RR_type05_data[4][8] = {
     { 3.0f, 3.0f, 1.0f, 1.0f, -20.0f, -10.0f, -6.0f, -4.0f },
     { 1.0f, 1.0f, 1.1f, 1.1f, 100.0f, 100.0f, 0.0f, 0.0f },
@@ -163,7 +163,7 @@ ShakeParam RR_ShakeData[5] = {
     { { 15.0f, 15.0f, 0.0f, 0.0f }, { 0.75f, 0.8f, 0.0f, 0.0f }, { 1, 1, 0, 0 }, 0.4f },
 };
 
-/* Column and row of each character in the picture with the faces */
+/* Column and row of each character in the texture with the faces */
 u8 RR_type07_FaceUVData[][2] = {
     { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 },
     { 0, 2 }, { 1, 2 }, { 0, 3 }, { 1, 3 },
@@ -173,13 +173,13 @@ u8 RR_type07_FaceUVData[][2] = {
     { 0, 10 }, { 1, 10 }, { 0, 11 }, { 1, 11 },
 };
 
-/* Column and row of each skill in its picture; the last one: not learned yet */
+/* Column and row of each special attack in the texture; the last one: not learned yet */
 u8 RR_type07_TechUVData[7][2] = {
     { 0, 0 }, { 1, 0 }, { 2, 0 }, { 3, 0 },
     { 0, 1 }, { 1, 1 }, { 2, 1 },
 };
 
-/* The last picture of each animation of rr_uv_anime_data */
+/* The last frame of each animation of rr_uv_anime_data */
 u8 RR_UVanimeMaxData[] = { 3, 3, 3, 3 };
 
 /* Column and row of an item among the four of its texture */
@@ -195,12 +195,12 @@ u8 RR_type10_WeaponUVData[][2] = {
     { 0, 2 }, { 1, 2 },
 };
 
-/* When each sheet begins to move: MOVE_BG */
+/* When each layer starts to move: MOVE_BG */
 s16 RR_MoveBGTimeData[2][9] = { { 0 } };
 
 u8 OmikujiMultiData[] = { 3, 1, 0, 1, 3, 1, 3 }; /* not used */
 
-/* The first and the last treasure of each line */
+/* The first and the last box of each line */
 s16 TC_side_L_data[5] = { 0, 6, 12, 18, 24 };
 s16 TC_side_R_data[5] = { 5, 11, 17, 23, 29 };
 
@@ -259,8 +259,8 @@ int cRoomResult::execute()
     return end;
 }
 
-/* Reads the pictures and the texts and sets the boxes out. The player gets everything here already, all that follows only shows it;
-   only the experience is added later. */
+/* Loads the images and the texts and prepares the boxes. The player gets all the contents here already, the screen only shows them
+   afterwards; only the experience is added later. */
 void cRoomResult::init()
 {
     VEC xywh;
@@ -405,7 +405,7 @@ void cRoomResult::init()
     Adx.changeStream(cADX::PURPOSE_BGM, cADX::STREAM_MENU, 0, 0, 0, 100, 100.0f, 0.0f);
 }
 
-/* The countries of this lord fall in two parts: only the one where the winner has a country goes to him. */
+/* The territories of Shingen are in two parts: the winner gets only the part in which he has a territory himself. */
 int cRoomResult::CheckTAKEDA()
 {
     if (SELECT_PLAYER.lastLord[Game.mode] != LORD_SHINGEN || !Game.lordEscapes)
@@ -438,7 +438,7 @@ void cRoomResult::score_main()
     score_move();
 }
 
-/* The boxes open, then he can look at what was in them. */
+/* The boxes open, then the player can look at their contents. */
 void cRoomResult::move()
 {
     VEC rgba;
@@ -452,7 +452,7 @@ void cRoomResult::move()
     switch (moveStep) {
     case MOVE_APPEAR:
         switch (moveSubStep) {
-        case 0: /* until all boxes are there */
+        case 0: /* until all boxes have appeared */
             if (openRest <= 0) {
                 moveSubStep++;
                 timer = 10;
@@ -518,7 +518,7 @@ void cRoomResult::move()
             work[WORK_OMIKUJI].request = 1;
             work[WORK_OMIKUJI].action = SS_ON;
         }
-        goto show_tresure; /* the cursor is on the first treasure: show it, as after a move of the cursor */
+        goto show_tresure; /* the cursor is on the first box: show its content, as after a move of the cursor */
     case MOVE_CURSOR:
         if (pad.trg & (SCE_PADstart | SCE_PADRdown)) {
             moveStep = 0;
@@ -532,7 +532,7 @@ void cRoomResult::move()
             break;
         if (move_item_cursor() == 0)
             break;
-    show_tresure: /* the treasure under the cursor: its text, level and image */
+    show_tresure: /* the content under the cursor: its text, level and image */
         for (i = 0; i < WORK_LEVEL + 1 - WORK_ITEM_LEVEL; i++) {
             work[WORK_ITEM_LEVEL + i].request = 1;
             work[WORK_ITEM_LEVEL + i].action = SS_OFF;
@@ -678,7 +678,7 @@ void cRoomResult::move()
     }
 }
 
-/* The treasures make room for the list with the experience, line by line, then the bar fills up. */
+/* The boxes are replaced by the list with the experience, then the experience bar fills up. */
 void cRoomResult::score_move()
 {
     VEC rgba;
@@ -689,7 +689,7 @@ void cRoomResult::score_move()
     switch (moveStep) {
     case SCORE_CLEAR:
         switch (moveSubStep) {
-        case 0: /* after a short time the boards move and the pictures and texts begin to fade */
+        case 0: /* after a short time the boards move, and the images and texts start to fade */
             if (--timer <= 0) {
                 moveSubStep++;
                 timer = 0;
@@ -738,7 +738,7 @@ void cRoomResult::score_move()
                 break;
             }
             /* fall through */
-        case 1: /* until the texts are gone */
+        case 1: /* until the texts have disappeared */
             if (letterFade.action == SSLetterFade::FADE_NONE) {
                 moveSubStep++;
                 effect_sys.eff_del(EFFECT_BOX_OPEN, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
@@ -746,7 +746,7 @@ void cRoomResult::score_move()
                 effect_sys.eff_del(EFFECT_LEVEL_UP, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
             }
             break;
-        case 2: /* gives back the boxes and what was in them */
+        case 2: /* releases the boxes and their contents */
             isMsg = 0;
             for (i = 0; i < WORK_WEAPON_LEVEL + 1 - WORK_ITEM_LEVEL; i++) {
                 work[WORK_ITEM_LEVEL + i].request = 1;
@@ -774,7 +774,7 @@ void cRoomResult::score_move()
         break;
     case SCORE_APPEAR:
         switch (moveSubStep) {
-        case 0: /* after a short time the list, the level and the bar begin to appear */
+        case 0: /* after a short time the list, the level and the bar start to appear */
             if (--timer < 0) {
                 moveSubStep++;
                 timer = 30;
@@ -809,7 +809,7 @@ void cRoomResult::score_move()
                 work[WORK_EXP_BAR].alphaMax = 128.0f;
             }
             break;
-        case 1: /* the texts and numbers of the list; each comes after its own time */
+        case 1: /* the texts and numbers of the list; each appears after its own time */
             moveStep = SCORE_COUNT;
             moveSubStep = 0;
             timer = 30;
@@ -899,7 +899,7 @@ void cRoomResult::score_move()
             if (countRest <= 0 && countExp >= SELECT_PLAYER.exp) {
                 bar = &work[WORK_EXP_BAR];
                 bar->w = barW;
-                goto count_end; /* everything was counted already: to the end of the counting below */
+                goto count_end; /* everything is counted already: to the end of the counting below */
             }
             if (barW >= EXP_BAR_W)
                 barW = EXP_BAR_W;
@@ -991,7 +991,7 @@ void cRoomResult::score_move()
     }
 }
 
-/* The texts and numbers appear or go away together. */
+/* The texts and numbers fade in or out together. */
 void cRoomResult::LetterAlphaTransaction()
 {
     switch (letterFade.action) {
@@ -1016,7 +1016,7 @@ void cRoomResult::LetterAlphaTransaction()
     }
 }
 
-/* In the line of the total the subtotal, the modifier and the signs make room for the figures of the result. */
+/* In the line of the total, the subtotal, the factor and the signs move to the left, by the number of digits of the result. */
 void cRoomResult::Correct_TotalScorePos()
 {
     s16 figures = 0;
@@ -1035,7 +1035,7 @@ void cRoomResult::Correct_TotalScorePos()
     work[WORK_TOTAL + 1].speed.x = -(w + 10.0f);
 }
 
-/* The level that he reaches with the experience of this battle. */
+/* The level that the player reaches with the experience of this battle. */
 int cRoomResult::SearchTargetLevel()
 {
     for (u8 level = SELECT_PLAYER.level; level < PL_LEVEL_MAX; level++) {
@@ -1045,10 +1045,10 @@ int cRoomResult::SearchTargetLevel()
     return PL_LEVEL_MAX - 1;
 }
 
-/* The length of the bar for exp, from the last level to the next one. */
+/* The length of the experience bar for exp: how far it is from the previous level to the next one. */
 f32 cRoomResult::Setup1stExpBar(u32 exp, u8 level)
 {
-    f32 value[2]; /* the whole bar, its part */
+    f32 value[2]; /* the whole bar, the filled part */
 
     if (level >= PL_LEVEL_MAX - 1)
         return EXP_BAR_W;
@@ -1068,7 +1068,7 @@ f32 cRoomResult::Setup1stExpBar(u32 exp, u8 level)
     return value[0];
 }
 
-/* Nobody calls it. */
+/* Never called. */
 void cRoomResult::Setup_Cursor_Pos(u8 no, f32 x, f32 y)
 {
     VEC xywh;
@@ -1080,7 +1080,7 @@ void cRoomResult::Setup_Cursor_Pos(u8 no, f32 x, f32 y)
     ss_w_set_XYWH(wk, xywh);
 }
 
-/* A window with what the new level brings, one text after the other, then the end. */
+/* A window with what the new level brings, one text after the other; then the screen ends. */
 void cRoomResult::exit()
 {
     s16 i;
@@ -1146,7 +1146,7 @@ void cRoomResult::exit()
         /* fall through */
     case WINDOW_LEVEL:
         switch (moveSubStep) {
-        case 0: /* puts the texts into one row and shows the first */
+        case 0: /* puts the texts into one list and shows the first */
             moveSubStep++;
             for (i = 0, num = 0; i < LEVEL_MSG_KIND_MAX; i++) {
                 for (j = 0; j < PL_WEAPON_MAX; j++) {
@@ -1210,7 +1210,7 @@ void cRoomResult::exit()
     move_ss_work();
 }
 
-/* 1 = all countries are his and no battle comes on top. */
+/* 1 = the player has all territories and there is no extra battle. */
 int cRoomResult::CheckMissionAccomplishment()
 {
     int bit = 1;
@@ -1229,8 +1229,8 @@ int cRoomResult::CheckMissionAccomplishment()
     return 0;
 }
 
-/* Nobunaga, Nouhime and Ranmaru have to beat Mitsuhide when all is won, and he Nobunaga; but only in the courses of the war that leave
-   room for one more battle, see CPU_battle_judge_data. */
+/* When all territories are won, Nobunaga, Nouhime and Ranmaru still have to defeat Mitsuhide, and Mitsuhide has to defeat Nobunaga;
+   but only in the courses of the war that leave room for one more battle, see CPU_battle_judge_data. */
 int cRoomResult::CheckExtraStage(u16)
 {
     if (extraStage != STAGE_NONE)
@@ -1253,7 +1253,7 @@ int cRoomResult::CheckExtraStage(u16)
     return 0;
 }
 
-/* The screen gets dark, then everything is given back. */
+/* Fades the screen to black, then releases everything. */
 void cRoomResult::release()
 {
     s16 i;
@@ -1267,7 +1267,7 @@ void cRoomResult::release()
         blackOut.state = SSBlackOut::STATE_WAIT;
         SELECT_PLAYER.battleCounter[Game.mode]++;
         /* fall through */
-    case 1: /* until it is dark */
+    case 1: /* until the screen is black */
         if (blackOut.state == SSBlackOut::STATE_END) {
             exitStep = RELEASE_END;
             if (isAborted)
@@ -1294,7 +1294,7 @@ void cRoomResult::release()
                     }
                 }
             }
-            for (i = 0; i < 25; i++) { /* the numbers, and one part more than there is */
+            for (i = 0; i < 25; i++) { /* the numbers, and one part more than there are */
                 work[WORK_ITEM_LEVEL + i].request = 1;
                 work[WORK_ITEM_LEVEL + i].action = SS_RELEASE;
             }
@@ -1310,7 +1310,7 @@ void cRoomResult::release()
     }
 }
 
-/* Moves the parts of the list and makes a new one of those that go on. */
+/* Updates the parts of the list and makes a new list of those that continue. */
 void cRoomResult::move_ss_work()
 {
     VEC xywh;
@@ -1599,8 +1599,8 @@ void cRoomResult::ss_w_update(u8 polyKind, u16 no)
     }
 }
 
-/* A slip: the callers pass SSWk::polyNo, not the place in work[]. The two are the same only in front of the first text; the marks of the boxes
-   give back the picture of another part. */
+/* A slip: the callers pass SSWk::polyNo, not the index in work[]. The two are the same only before the first text; the marks of the boxes
+   release the image of another part. */
 void cRoomResult::ss_w_Release(u8 polyKind, u16 no)
 {
     switch (polyKind) {
@@ -1653,7 +1653,7 @@ void cRoomResult::ss_w_SetTex(SSWk *wk)
     }
 }
 
-/* A picture that is there from the start. */
+/* An image that is there from the start. */
 void cRoomResult::ss_w_prog_type00(SSWk *wk)
 {
     switch (wk->step) {
@@ -1728,7 +1728,7 @@ void cRoomResult::ss_w_prog_type00(SSWk *wk)
     }
 }
 
-/* A picture that comes when it is asked for. */
+/* An image that appears on request. */
 void cRoomResult::ss_w_prog_type01(SSWk *wk)
 {
     switch (wk->step) {
@@ -1814,7 +1814,7 @@ void cRoomResult::FadeOut_Alpha(SSWk *wk, f32 alpha)
     poly4FT[wk->polyNo]->SetRgba(rgba);
 }
 
-/* A picture that gets dark and bright by turns: the button in the window. */
+/* An image that gets darker and brighter in turn: the button in the window. */
 void cRoomResult::ss_w_prog_type02(SSWk *wk)
 {
     if (wk->request == 1) {
@@ -1901,7 +1901,7 @@ void cRoomResult::ss_w_prog_type02(SSWk *wk)
     }
 }
 
-/* A picture that moves to its place: the boards go to the edges before the list comes. */
+/* An image that moves to its target: the boards move to the edges before the list appears. */
 void cRoomResult::ss_w_prog_type03(SSWk *wk)
 {
     VEC xywh[2]; /* not used */
@@ -1942,8 +1942,8 @@ void cRoomResult::ss_w_prog_type03(SSWk *wk)
     }
 }
 
-/* A box; when it opens, what is in it takes its place. While the button is held the boxes appear at once;
-   pressed again, it halves the time until they open. */
+/* A box; when it opens, its content appears in its position. If the button is held, the boxes appear at once; if it is pressed
+   while they open, the remaining time is halved. */
 void cRoomResult::ss_w_prog_type04(SSWk *wk)
 {
     VEC uv;
@@ -2045,7 +2045,7 @@ void cRoomResult::ss_w_prog_type04(SSWk *wk)
     }
 }
 
-/* The lot: it gets smaller until it has its size, then it shakes. */
+/* The lot: it shrinks to its size, then it shakes. */
 void cRoomResult::ss_w_prog_type05(SSWk *wk)
 {
     VEC move;
@@ -2060,7 +2060,7 @@ void cRoomResult::ss_w_prog_type05(SSWk *wk)
         wk->subStep = LOT_SIZE_STAY;
         wk->animeNo = 0;
         wk->animeCount = 0;
-        wk->speed = wk->pos; /* the place that it shakes around */
+        wk->speed = wk->pos; /* the position around which it shakes */
         shakeParam = RR_ShakeData[wk->kind];
         shake[wk->kind].init(&shakeParam, 2);
         break;
@@ -2124,7 +2124,7 @@ void cRoomResult::ss_w_prog_type05(SSWk *wk)
         break;
     case LOT_SIZE_CHANGE:
         if (move_widthXY(wk) == 0) {
-            if (++wk->animeNo >= 4) { /* the wrong way round: the rows behind the first one are never used */
+            if (++wk->animeNo >= 4) { /* a slip, the test is the wrong way round: the rows after the first one are never used */
                 data = RR_type05_data[wk->animeNo];
                 rate = *data++;
                 wk->w = wk->add.x * rate;
@@ -2146,7 +2146,7 @@ void cRoomResult::ss_w_prog_type05(SSWk *wk)
     }
 }
 
-/* A weapon of the character; it is dark when he does not have it. No part has this type. */
+/* A weapon of the character, dark if the player does not have it. No part has this type. */
 void cRoomResult::ss_w_prog_type06(SSWk *wk)
 {
     switch (wk->step) {
@@ -2175,7 +2175,7 @@ void cRoomResult::ss_w_prog_type06(SSWk *wk)
     }
 }
 
-/* The face of the character; the kinds 0 to 5, which no part has: his skills. */
+/* The face of the character; with the kinds 0 to 5, which no part has, his special attacks. */
 void cRoomResult::ss_w_prog_type07(SSWk *wk)
 {
     VEC uv;
@@ -2203,7 +2203,7 @@ void cRoomResult::ss_w_prog_type07(SSWk *wk)
             u = RR_type07_FaceUVData[no][0];
             v = RR_type07_FaceUVData[no][1];
             break;
-        case 0: /* the six places of the skills */
+        case 0: /* the six special attacks */
         case 1:
         case 2:
         case 3:
@@ -2228,7 +2228,7 @@ void cRoomResult::ss_w_prog_type07(SSWk *wk)
     }
 }
 
-/* The mark on a box: an animation of four pictures, MARK_KIND. */
+/* The mark on a box: an animation of four frames, MARK_KIND. */
 void cRoomResult::ss_w_prog_type08(SSWk *wk)
 {
     VEC uv;
@@ -2331,7 +2331,7 @@ void cRoomResult::ss_w_prog_type08(SSWk *wk)
     }
 }
 
-/* The picture of an item, for one that has a texture of its own. No part has this type. */
+/* An item, shown with the whole texture. No part has this type. */
 void cRoomResult::ss_w_prog_type09(SSWk *wk)
 {
     static u32 texNo;
@@ -2373,13 +2373,13 @@ void cRoomResult::ss_w_prog_type09(SSWk *wk)
     }
 }
 
-/* The picture of an item or a weapon: in the boxes, and large for the chosen one. */
+/* An item or a weapon: in the boxes, and large for the selected one. */
 void cRoomResult::ss_w_prog_type10(SSWk *wk)
 {
     static u32 texNo;
     VEC uv;
     f32 w, h;
-    u8 tmp0, tmp1; /* the number and the column of the picture; an item has them the other way round */
+    u8 tmp0, tmp1; /* the number and the column of the image; for an item the other way round */
 
     switch (wk->step) {
     case SS_STEP_OFF:
@@ -2450,7 +2450,7 @@ void cRoomResult::ss_w_prog_type10(SSWk *wk)
     }
 }
 
-/* Gives a part the picture of an item. */
+/* Gives a part the image of an item. */
 void cRoomResult::Setup_ItemUV(u16 no, u8 item)
 {
     static u32 texNo;
@@ -2500,7 +2500,7 @@ void cRoomResult::ss_w_prog_type11(SSWk *wk)
     }
 }
 
-/* A bar in one colour. No part has this type. */
+/* A bar of one colour. No part has this type. */
 void cRoomResult::ss_w_prog_type49(SSWk *wk)
 {
     VEC pos[4];
@@ -2667,7 +2667,7 @@ void cRoomResult::ss_w_prog_type51(SSWk *wk)
             value = score;
             break;
         case NUMBER_TOTAL:
-            openRest = 1; /* the last number is there: score_move() begins to count */
+            openRest = 1; /* the last number is shown: score_move() starts to count */
             value = countAddExp + 0.1f;
             addX = wk->speed.x;
             break;
@@ -2741,7 +2741,7 @@ void cRoomResult::ss_w_prog_type52(SSWk *wk)
     }
 }
 
-/* Returns 0 when the part is where it should go. */
+/* Moves a part by one step. Returns 0 when it has reached its target. */
 int cRoomResult::move_XY(SSWk *wk)
 {
     u8 rest = 2;
@@ -2775,7 +2775,7 @@ int cRoomResult::move_XY(SSWk *wk)
     return rest;
 }
 
-/* The left stick counts as the arrow buttons; a button that is held repeats. */
+/* The left stick counts as the arrow buttons; the arrow buttons repeat while they are held. */
 void cRoomResult::ss_auto_repeat()
 {
     u16 hold = 0;
@@ -2834,7 +2834,7 @@ void cRoomResult::ss_auto_repeat()
     }
 }
 
-/* Loads a texture in place of another one and builds the part again. Nobody calls it. */
+/* Loads a texture in place of another one and builds the part again. Never called. */
 int cRoomResult::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
 {
     SSWk *wk = &work[no];
@@ -2848,7 +2848,7 @@ int cRoomResult::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
     return 1;
 }
 
-/* Sets the brightness of a picture, 1.0f = full. */
+/* Sets the brightness of an image, 1.0f = full. */
 void cRoomResult::SetupDark(SSWk *wk, f32 rate)
 {
     VEC rgba;
@@ -2870,16 +2870,16 @@ int cRoomResult::PickupPadData()
         return SCE_PADLleft;
     if (padRepeat & SCE_PADLright)
         return SCE_PADLright;
-    /* no return for "none" */
+    /* no value is returned if none of them is pressed */
 }
 
-/* The dark of a pause and the moving of the sheets. */
+/* Handles the pause, then the layers. */
 void cRoomResult::BG_Control()
 {
     s16 i;
     s16 j;
     BGWk *wk;
-    SS_XY *xy; /* the place now, behind it those of the last three frames */
+    SS_XY *xy; /* the position now, followed by those of the last three frames */
 
     switch (pauseAction) {
     case SS_PAUSE_DARK:
@@ -2923,7 +2923,7 @@ void cRoomResult::BG_Control()
             xy[j] = xy[j - 1];
         if (wk->request) {
             if (--wk->timer > 0)
-                return; /* the sheets behind this one wait too */
+                return; /* the layers after this one wait too */
             wk->request = 0;
             if (wk->action == BG_ACTION_MOVE) {
                 wk->step = BG_STEP_MOVE;
@@ -2968,7 +2968,7 @@ void cRoomResult::BG_Control()
     }
 }
 
-/* Returns 0 when the sheet is at its place. */
+/* Moves a layer by one step. Returns 0 when it has reached its target. */
 int cRoomResult::BGmove_XY(BGWk *wk)
 {
     u8 rest = 2;
@@ -3002,7 +3002,7 @@ int cRoomResult::BGmove_XY(BGWk *wk)
     return rest;
 }
 
-/* Sheets 5 to 9 move out or back in: MOVE_BG. Nobody calls it. */
+/* Moves the layers 5 to 9 out or back in: MOVE_BG. Never called. */
 void cRoomResult::SetupMoveBG(u8 kind)
 {
     s16 i;
@@ -3029,7 +3029,7 @@ void cRoomResult::SetupMoveBG(u8 kind)
     }
 }
 
-/* Takes the results of the battle, draws the treasures and works out the experience. */
+/* Takes the results of the battle, draws the contents of the boxes and calculates the experience. */
 void cRoomResult::Setup_ScoreContents()
 {
     s16 i;
@@ -3081,8 +3081,8 @@ void cRoomResult::Setup_ScoreContents()
     countRest = addExp;
 }
 
-/* Does he wear the three pieces of the lottery ticket? A slip: these are their numbers in a battle (convert_item_no), but SELECT_PLAYER.item has
-   the numbers of the menus. There the pieces are 53 to 55, and 67 to 69 are three items that have nothing to do with each other. */
+/* Whether the player has equipped the three pieces of the lottery ticket. A slip: these are their numbers in a battle (convert_item_no),
+   but SELECT_PLAYER.item has the numbers of the menus. There the pieces are 53 to 55, and 67 to 69 are three unrelated items. */
 int cRoomResult::CheckSPIetmCombination()
 {
     u8 item[PLUS_ITEM_MAX] = { 67, 68, 69 };
@@ -3104,7 +3104,7 @@ int cRoomResult::CheckSPIetmCombination()
     return 1;
 }
 
-/* Draws what is in the boxes: the tables depend on the difficulty, or the lot, and on the battles before this one. */
+/* Draws the contents of the boxes: the tables depend on the difficulty and the earlier battles of the war, or on the lot. */
 void cRoomResult::SetupTresure()
 {
     u8 row;
@@ -3130,7 +3130,7 @@ void cRoomResult::SetupTresure()
         SetupTresureDetail(1, i, row);
 }
 
-/* Draws what is in the box no; row: of the tables with the chances */
+/* Draws the content of the box no; row: of the tables with the chances */
 void cRoomResult::SetupTresureDetail(u8 isRare, u8 no, u8 row)
 {
     int rnd;
@@ -3190,7 +3190,7 @@ void cRoomResult::SetupTresureDetail(u8 isRare, u8 no, u8 row)
                 u16 kind = TresureITEMData[row][i][TRESURE_NO];
 
                 kind -= VALUABLE_ITEM;
-                for (i = 0; i < 80; i++) { /* a row has only 30, its end comes before */
+                for (i = 0; i < 80; i++) { /* a row has only 30, its end comes earlier */
                     if (ValuableTresureITEMData[kind][i][VALUABLE_NO] == ITEM_NONE) {
                         num = i;
                         break;
@@ -3233,7 +3233,7 @@ void cRoomResult::SetupTresureDetail(u8 isRare, u8 no, u8 row)
     }
 }
 
-/* Can this item be found already? kind: which stories must have been played to the end for it */
+/* Whether this item can be found already. kind: which stories must have been finished for it */
 int cRoomResult::CheckITEMUnlock(u8 kind)
 {
     s16 num;
@@ -3273,7 +3273,7 @@ int cRoomResult::CheckITEMUnlock(u8 kind)
         if (num > 11)
             return 1;
         return 0;
-    case 10: /* with this one */
+    case 10: /* with Nobunaga; the next ones each with one other character */
         return Game.CheckEndingData(LORD_NOBUNAGA, ENDING_ANY) == 1;
     case 11:
         return Game.CheckEndingData(LORD_YUKIMURA, ENDING_ANY) == 1;
@@ -3290,22 +3290,22 @@ int cRoomResult::CheckITEMUnlock(u8 kind)
     }
 }
 
-/* What kind of thing is in a box: FIND; kind: of the stage */
+/* What kind of content a box has: FIND; kind: of the stage */
 int cRoomResult::DecideTresureType00(u16 kind, u8 isRare)
 {
     u16 rnd = Rnd();
 
-    for (s16 i = 0; i < 4; i++) { /* the row has only three; what is read behind them changes nothing */
+    for (s16 i = 0; i < 4; i++) { /* a row has only three values; what is read after them changes nothing */
         if (rnd < TresureType00Data[kind][isRare][i])
             return (u8)i;
     }
     return FIND_EXP_LARGE;
 }
 
-/* Gives him the treasures and finds out what each one is worth. */
+/* Gives the player the contents of the boxes and sets how each one compares with what he had. */
 void cRoomResult::SetupItemStatus()
 {
-    u8 itemBox[ITEM_MAX];         /* the box with the best one of this battle */
+    u8 itemBox[ITEM_MAX];         /* the box with the best one of this battle, for each item */
     u8 weaponBox[PL_WEAPON_MAX];
     s16 i;
     u8 no;
@@ -3377,7 +3377,7 @@ void cRoomResult::SetupItemStatus()
     }
 }
 
-/* Moves the cursor to the next box that is there; 1 = it has moved */
+/* Moves the cursor to the next box that exists; 1 = it has moved */
 int cRoomResult::move_item_cursor()
 {
     int button = PickupPadData();
@@ -3432,7 +3432,7 @@ int cRoomResult::move_item_cursor()
     return old != cursor[0];
 }
 
-/* The whole screen gets bright at the start, and dark at the end together with the music. */
+/* Fades the whole screen in at the start; at the end fades it to black, together with the music. */
 void cRoomResult::BlackOut()
 {
     f32 pos[4][4];
@@ -3541,7 +3541,7 @@ void cRoomResult::SetupEffect(SSWk *wk, u32 no, s8 priority, u8 correct)
     playEffectID(no, pos, priority, 0);
 }
 
-/* Returns 0 when both sides have their length. */
+/* Changes the size by one step. Returns 0 when both sides have reached their target. */
 int cRoomResult::move_widthXY(SSWk *wk)
 {
     u8 rest = 2;
@@ -3575,13 +3575,13 @@ int cRoomResult::move_widthXY(SSWk *wk)
     return rest;
 }
 
-/* The weapon that he has takes the level of the best one found. */
+/* The equipped weapon gets the level of the best one found. */
 void cRoomResult::CheckWeaponLV()
 {
     SELECT_PLAYER.wepLevel = SELECT_PLAYER.weaponLevel[SELECT_PLAYER.wepNo];
 }
 
-/* Nobody calls it: the numbers of the items that he wears would become their levels. */
+/* Never called: it would replace the numbers of the equipped items by their levels. */
 void cRoomResult::CheckItemLV()
 {
     for (s16 i = 0; i < PLUS_ITEM_MAX; i++) {
@@ -3590,7 +3590,8 @@ void cRoomResult::CheckItemLV()
     }
 }
 
-/* The country is won: what the memory card keeps of it. */
+/* In a war: the territories of the defeated lord go to the player, unless Game.countryStays is set, and the battle is recorded.
+   In the free mode: keeps the level and the experience of the character. */
 void cRoomResult::UpdateClearData()
 {
     s16 i;
