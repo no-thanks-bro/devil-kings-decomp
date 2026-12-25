@@ -3225,16 +3225,16 @@ void cWeaponSelect::ss_w_prog_type52(SSWk *wk)
             data = &ws_letter_pos_data[wk->dataNo];
             msgNo = Game.selectPlayerNo * PL_WEAPON_MAX + MSG_WEAPON_NAME + SELECT_PLAYER.wepNo;
             break;
-        case 1: /* how the battle is won; two long texts have small letters */
+        case 1: /* how the battle is won; two stages have smaller letters, as below */
             msgNo = Game.selectRoom + MSG_STAGE_WIN;
-            if (msgNo == MSG_STAGE_WIN + 16 || msgNo == MSG_STAGE_WIN + 7)
+            if (msgNo == MSG_STAGE_WIN + STAGE_DEFENCE || msgNo == MSG_STAGE_WIN + STAGE_SHIKOKU)
                 data = &ws_letter_pos_data[wk->dataNo + 2];
             else
                 data = &ws_letter_pos_data[wk->dataNo];
             break;
         case 2: /* and how it is lost */
             msgNo = Game.selectRoom + MSG_STAGE_LOSE;
-            if (msgNo == MSG_STAGE_LOSE + 16 || msgNo == MSG_STAGE_LOSE + 11)
+            if (msgNo == MSG_STAGE_LOSE + STAGE_DEFENCE || msgNo == MSG_STAGE_LOSE + STAGE_NAGASHINO)
                 data = &ws_letter_pos_data[wk->dataNo + 2];
             else
                 data = &ws_letter_pos_data[wk->dataNo];
