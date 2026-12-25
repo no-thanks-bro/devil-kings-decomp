@@ -48,7 +48,7 @@ enum
     EFF_MOUNTAIN_BODY = 0x3DB,
     EFF_MOUNTAIN_ARM = 0x3DC,
     EFF_FOREST = 0x3DD,
-    EFF_WIND_GROUND = 0x3E0, /* GUESS */
+    EFF_WIND_GROUND = 0x3E0, /* clouds of dust that spread over the ground */
     EFF_FIRE_SHOT = 0x3E1,
     EFF_MOUNTAIN_END = 0x3E3,
     EFF_WIND_WEP_2 = 0x400,
@@ -58,7 +58,7 @@ enum
     EFF_SP_AXE_2 = 0x40A,
     EFF_FIRE_SHOT_BIG = 0x40C,
     EFF_SP_BODY = 0x412,
-    EFF_SP_METEOR = 0x421, /* GUESS */
+    EFF_SP_BEAM = 0x421, /* a beam with lightning from above, and rings of light on the ground */
     EFF_GROUND_HIT_WATER = 0x459,
     EFF_GROUND_HIT = 0x45A,
     EFF_WEP2 = 0x497,
@@ -76,7 +76,7 @@ enum
 {
     SE_RUN = 6,
     SE_MOUNTAIN = 14,
-    SE_SP_METEOR = 19
+    SE_SP_BEAM = 19
 };
 
 enum
@@ -1222,10 +1222,10 @@ void cPl13::r1_spCombo()
                     effAng[0] = effAng[1] = effAng[2] = 0.0f;
                     effAng[3] = 1.0f;
 
-                    effect_sys.emi_set(EFF_SP_METEOR, hitPos, effAng, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                    effect_sys.emi_set(EFF_SP_BEAM, hitPos, effAng, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                     timer3 ^= 1;
                     if (!timer3)
-                        plSeReq3D(PL_SE_BANK_PL, SE_SP_METEOR, hitPos);
+                        plSeReq3D(PL_SE_BANK_PL, SE_SP_BEAM, hitPos);
                 }
                 timer++;
             }

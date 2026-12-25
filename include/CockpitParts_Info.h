@@ -84,7 +84,7 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_LIFE_FRAME_BG = 1,  /* GUESS: the names of this one, the next one and 18 to 23; no image uses them */
+        POLY_LIFE_FRAME_BG = 1,  /* GUESS: the names of this one, the next one and 18 to 23; the file has parts of other textures there, nothing draws them */
         POLY_SKILL_FRAME_BG = 2,
         POLY_STOCK = 3,
         POLY_LIFE_BAR_L = 4,

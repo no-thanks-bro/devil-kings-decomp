@@ -45,7 +45,7 @@ public:
     int spTime;           /* 0x16F8: frames until the super combo ends */
     f32 spLightPower;     /* 0x16FC: the light around him while it lasts */
     u32 shotNum;          /* 0x1700: how many shots of the second attack are asked for; no effect, the motion has only one */
-    f32 shotAng;          /* 0x1704: GUESS; nothing reads it */
+    f32 shotAng;          /* 0x1704: GUESS: the angle between the shots; set to 70 degrees, nothing reads it */
     /* size 0x1710 */
 };
 

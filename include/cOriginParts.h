@@ -299,7 +299,7 @@ public:
     int drawSwitch;             /* 0x17C: 1 = it is drawn; 0 if there was no memory left for its strips */
     u8 refMeshNo;               /* 0x180: MDB_MESH_TBL::mesh, NO_REF_MESH */
     u8 inDrawList[2];           /* 0x181: one for each frame buffer */
-    u8 refBoneNo[33];           /* 0x183: the joints that move it; at most 23 in the files (GUESS: the size) */
+    u8 refBoneNo[33];           /* 0x183: the joints that move it; at most 29 in the files (GUESS: the size) */
     int isWeighted;             /* 0x1A4 */
     u8 numRefWeight;            /* 0x1A8: number of joints that can move a vertex */
     PRIM_MEMORY_INFO *primInfo; /* 0x1AC */

@@ -62,7 +62,7 @@ public:
         FACE_ENEMY_LAST = 14,
         VOICE_TIME_MAX = 1200 /* frames after which the text no longer waits for the end of a voice */
     };
-    /* GUESS: the faces of the player and of the stage, as they are arranged in the textures; read only by getFaceTex(), which is never called. */
+    /* GUESS: the faces of the player and of the stage, as they are arranged in the textures; nothing fills it, and only getFaceTex() reads it, which is never called. */
     struct FACE_TEX
     {
         TEX tex;   /* 0x00 */

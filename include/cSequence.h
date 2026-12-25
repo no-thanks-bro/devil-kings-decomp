@@ -12,7 +12,7 @@ struct SeqKey
     };
 
     u16 frame; /* 0x00: in 1/64 of a frame */
-    u16 se;    /* 0x02: GUESS: sound number, NO_SE = none; never played */
+    u16 se;    /* 0x02: GUESS: a sound, NO_SE = none, as in most entries of the files; never read */
     u32 flag;  /* 0x04 */
 };
 

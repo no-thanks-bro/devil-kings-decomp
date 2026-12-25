@@ -12,7 +12,7 @@ public:
         CK_RYUHA5 = 0x1,        /* special attack 5 was used; only set */
         CK_WEP_EFF = 0x2,       /* the effect of the weapons */
         CK_WEP_EFF_EVENT = 0x4, /* the same in a cutscene */
-        CK_DRAIN_HIT = 0x8      /* GUESS: the first attack of the special attack that drains health has hit */
+        CK_DRAIN_HIT = 0x8      /* the special attack that drains health (ATK_KIND_SUITORI) has caught an enemy */
     };
     enum
     {

@@ -40,7 +40,7 @@ typedef struct TSB_DATA
             u16 pitch_random; /* 0x18: maximum random deviation of the pitch, */
             u16 vol_random;   /* 0x1A: and of the volume */
             u16 att_no;       /* 0x1C: distance attenuation of the volume */
-            u16 effect;       /* 0x1E: GUESS: not 0 = uses the effect of the room */
+            u16 effect;       /* 0x1E: GUESS: the name; not 0 = SE_ATTR_FRONT in place of SE_ATTR_REAR; 0 in every file */
         } se;
     } param;
 } TSB_DATA;

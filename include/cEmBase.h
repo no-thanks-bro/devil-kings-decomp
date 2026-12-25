@@ -440,7 +440,7 @@ enum
     MOT_DM_HUTTOBI_START = 0x7C,
     MOT_DM_HUTTOBI_LOOP = 0x7D,
     MOT_DM_HUTTOBI_END = 0x7E,
-    MOT_DM_BOUND_AO = 0x7F, /* GUESS: bounces once more on its back */
+    MOT_DM_BOUND_AO = 0x7F, /* bounces once more on its back */
     MOT_DM_LIE_AO = 0x81,
     MOT_DM_LIE_UTU = 0x82,
     MOT_DM_KAITEN_START = 0x83,
@@ -453,7 +453,7 @@ enum
     MOT_DM_UKI_UTU_LOOP = 0x8A,
     MOT_DM_UKI_UTU_END = 0x8B,
     MOT_DM_UKI_AO_KAITEN = 0x8C,
-    MOT_DM_FLY = 0x8E, /* GUESS: flies through the air in a rigid pose */
+    MOT_DM_FLY = 0x8E, /* turns over several times in the air and lands on its back */
     MOT_DM_UTU_OKI = 0x90,
     MOT_DM_AO_OKI = 0x91,
     MOT_DM_PIYO = 0x92,

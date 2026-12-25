@@ -52,7 +52,7 @@ struct EVT_WORK
     u16 flag;             /* 0x06 */
     f32 angY;             /* 0x08 */
     VEC pos;              /* 0x10: relative to the origin of the cutscene */
-    VEC field_0x20;       /* 0x20: not used, 0, 0, 0, 1 in every file */
+    VEC field_0x20;       /* 0x20: not used, 0, 0, 0, 1 in every line of the files but EVT_CMD_END */
     int no;               /* 0x30: number of the enemy, scenery model or image */
     int field_0x34;       /* 0x34: not used, 0 in every file */
     u8 motNo[MOT_MAX];    /* 0x38: the motions, played one after the other */

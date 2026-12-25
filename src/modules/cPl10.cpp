@@ -52,7 +52,7 @@ enum
     EFF_SP_BODY = 0x418,
     EFF_SP_BODY_START = 0x419,
     EFF_SP_WEP = 0x41A,
-    EFF_SP_GROUND = 0x41B, /* GUESS */
+    EFF_SP_LIGHT = 0x41B,  /* a green light on her */
     EFF_SP_END = 0x41D,
     EFF_WEP2 = 0x488,
     EFF_WEP4 = 0x490,
@@ -1012,10 +1012,10 @@ void cPl10::r1_spCombo()
                 effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
             }
             if (motFramePassCheck(90.0f))
-                effect_sys.emi_set(EFF_SP_GROUND, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
+                effect_sys.emi_set(EFF_SP_LIGHT, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motFramePassCheck(700.0f))
-                effect_sys.eff_del(EFF_SP_GROUND, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
+                effect_sys.eff_del(EFF_SP_LIGHT, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
             if (motFramePassCheck(89.0f))
                 effect_sys.emi_set(EFF_SP_BODY_START, NULL, NULL, getPartsPtr(PL_PARTS_HEAD)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);

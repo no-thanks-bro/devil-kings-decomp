@@ -26,13 +26,13 @@ enum
     WEP_KIND_EFF = 1
 };
 
-/* The cutscenes that show the attacks of the player (cPl::plEventFileCode) */
+/* cPl::plEventFileCode: the motion file of a cutscene, see event_mot_index in cEvent.cpp */
 enum
 {
-    EVENT_FILE_L_ATTACK = 0x75E,
-    EVENT_FILE_RYUHA = 0x760,
-    EVENT_FILE_SP_COMBO = 0x762,
-    EVENT_FILE_ALL = 0x19A6 /* GUESS: the motions are those of a battle */
+    EVENT_FILE_ENEMY = 0x75E,       /* he is an enemy */
+    EVENT_FILE_STAGE_CLEAR = 0x760, /* the player has cleared the stage */
+    EVENT_FILE_PL_DEAD = 0x762,     /* the player is defeated */
+    EVENT_FILE_NONE = 0x19A6        /* a cutscene without a motion file of its own: he plays the motions of the battle */
 };
 
 /* The two values of each sword in frameTbl of ck_Wep1EffDisp() */
@@ -318,7 +318,7 @@ void cPlWep0100::ck_Wep1EffDisp()
         {0, 0, -1, -1, 0, 17, -1, -1, 0, 17, -1, -1},          /* PL_MOT_H_ATTACK_JUMP_LAND */
         {0, 0, 12, 90, 12, 90, 12, 90, 12, 90, 12, 90},        /* MOT_ROKU */
         {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},                  /* MOT_ROKU_WAIT and all behind it: with six swords */
-        {360, 0, 360, 0, 360, 0, 360, 0, 360, 0, 360, 0},      /* the cutscenes, in the order of EVENT_FILE_L_ATTACK, _RYUHA and _SP_COMBO */
+        {360, 0, 360, 0, 360, 0, 360, 0, 360, 0, 360, 0},      /* the cutscenes, in the order of EVENT_FILE_ENEMY, _STAGE_CLEAR and _PL_DEAD */
         {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
         {0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}
     };
@@ -331,19 +331,19 @@ void cPlWep0100::ck_Wep1EffDisp()
             return;
         }
     }
-    if (parentPl->rno1 == PL_RNO1_EVENT && (u32)parentPl->plEventFileCode != EVENT_FILE_ALL) {
+    if (parentPl->rno1 == PL_RNO1_EVENT && (u32)parentPl->plEventFileCode != EVENT_FILE_NONE) {
         switch ((u32)parentPl->plEventFileCode) {
-        case EVENT_FILE_L_ATTACK:
+        case EVENT_FILE_ENEMY:
             if (motionNo != 0)
                 return;
             no = 11;
             break;
-        case EVENT_FILE_RYUHA:
+        case EVENT_FILE_STAGE_CLEAR:
             if (motionNo != 0)
                 return;
             no = 12;
             break;
-        case EVENT_FILE_SP_COMBO:
+        case EVENT_FILE_PL_DEAD:
             if (motionNo != 0)
                 return;
             no = 13;

@@ -25,7 +25,8 @@ enum
     SE_FLAG_PITCHBEND = 0x8000
 };
 
-/* `attr` of a sound. GUESS: a sound on the left has only SE_ATTR_FRONT, a sound behind the listener does not have it. */
+/* `attr` of a sound. CCseDmc::SeReq3D() sets SE_ATTR_FRONT on the left and SE_ATTR_RIGHT on the right; in surround also SE_ATTR_FRONT
+   in front of the listener and SE_ATTR_REAR behind him, otherwise always SE_ATTR_FRONT. GUESS: the names. */
 enum
 {
     SE_ATTR_FRONT = 0x1,

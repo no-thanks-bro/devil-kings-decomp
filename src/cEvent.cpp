@@ -77,7 +77,9 @@ int door_evt_type[43] = {
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
 };
 
-/* The first motion file for the cutscenes of each character; the motions and the sequence of a set follow each other. */
+/* The first motion file for the cutscenes of each character; the motions and the sequence of a set follow each other.
+   Set 2 (motFile of a line) is for the cutscene after a cleared stage, 3 for the one in which the player is defeated, the others for the
+   character as an enemy. */
 int event_mot_index[22] = {
     0x754, 0x75E, 0x766, 0x76E, 0x776, 0x77E, 0x786, 0x78E, 0x796, 0x79E, 0x7A8,
     0x7B0, 0x7B8, 0x7C0, 0x7C8, 0x7D0, 0x7DA, 0x7E2, 0x7EA, 0x7F2, 0x7FA, 0x7B0

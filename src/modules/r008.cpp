@@ -43,7 +43,7 @@ enum
 /* The effects of the room. */
 enum
 {
-    EFF_PAR_SPARK = 273, /* GUESS: flying sparks, a particle effect */
+    EFF_PAR_SPARK = 273, /* flying sparks, a particle effect */
     EFF_NOBUNAGA = 355,
     EFF_CASTLE = 486,
     EFF_EVT00_0 = 1013,

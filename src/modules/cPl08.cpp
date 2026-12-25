@@ -33,7 +33,7 @@ enum
     MOT_BARE_H_ATTACK_JUMP_LAND = 165,
     MOT_RYUHA1_END = 166, /* she takes the weapon out again */
     MOT_FORGET = 167,     /* she looks for the weapon that she does not have */
-    MOT_168 = 168,        /* r1_Attack_ryuha1() has an effect for it, but nothing starts it */
+    MOT_168 = 168,        /* r1_Attack_ryuha1() has an effect for it, but nothing starts it; it is in her motion file */
     MOT_RYUHA2 = 170,
     MOT_RYUHA4 = 180,
     MOT_RYUHA4_2 = 181,
@@ -97,8 +97,8 @@ enum
 enum
 {
     SE_BARE_RUN = 5,
-    SE_BARE_STEP_R = 8,
-    SE_BARE_STEP_L = 9,
+    SE_BARE_STEP_L = 8,
+    SE_BARE_STEP_R = 9,
     SE_BARE_L_ATTACK = 22,
     SE_BARE_L_ATTACK_5 = 23,
     SE_BARE_L_ATTACK_8 = 24,
@@ -110,8 +110,8 @@ enum
 {
     SEQ_NO_WEP_EFF = 0x1000000, /* no effect on the weapon in this frame */
     SEQ_WEP_SHOW = 0x10000000,
-    SEQ_BARE_STEP_L = 0x20000000, /* GUESS: which side is which */
-    SEQ_BARE_STEP_R = 0x40000000
+    SEQ_BARE_STEP_R = 0x20000000, /* MOT_BARE_RUN: the foot touches the ground */
+    SEQ_BARE_STEP_L = 0x40000000
 };
 
 enum
@@ -1219,10 +1219,10 @@ void cPl08::plCk()
     if (motion.motion[MOTION_HALF_0].motionNo == MOT_BARE_RUN) {
         if (frameCnt % 7 == 0)
             effect_sys.emi_set(EFF_BARE_RUN, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        if (seqCallfreeChk(seq, SEQ_BARE_STEP_L))
-            plSeReq3D(PL_SE_BANK_PL, SE_BARE_STEP_L, pos);
         if (seqCallfreeChk(seq, SEQ_BARE_STEP_R))
             plSeReq3D(PL_SE_BANK_PL, SE_BARE_STEP_R, pos);
+        if (seqCallfreeChk(seq, SEQ_BARE_STEP_L))
+            plSeReq3D(PL_SE_BANK_PL, SE_BARE_STEP_L, pos);
         if (!runSeOn) {
             runSeOn = 1;
             plSeReq3D(PL_SE_BANK_PL, SE_BARE_RUN, pos);

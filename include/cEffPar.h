@@ -64,7 +64,7 @@ public:
     enum
     {
         PAR_READY = 0x1,
-        PAR_ONCE = 0x2   /* GUESS: a particle that leaves the screen does not come back */
+        PAR_ONCE = 0x2   /* a particle that leaves the screen does not come back; nothing sets it */
     };
     /* tagFIRE_WK::flag and tagAME_WK::flag */
     enum

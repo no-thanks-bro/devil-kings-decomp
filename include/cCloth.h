@@ -36,7 +36,7 @@ struct CLOTH_INFO
 
     u32 num;             /* 0x00 */
     u8 *partsNo;         /* 0x04: the joints */
-    u8 *left;            /* 0x08: the neighbours of each joint, CLOTH_NONE = none. GUESS: which one is on which side */
+    u8 *left;            /* 0x08: the neighbours of each joint, CLOTH_NONE = none. NULL in every file. GUESS: which one is on which side */
     u8 *right;           /* 0x0C */
     u8 *left2;           /* 0x10: the neighbours two joints away */
     u8 *right2;          /* 0x14 */

@@ -187,10 +187,10 @@ struct PLAYER_STATUS
     u8 hasRyuha[6];                      /* 0x015: 1 = the character has learned this special attack */
     u8 weaponLevel[PL_WEAPON_MAX];       /* 0x01B: copied to cGame::weaponData */
     u8 countryNum;                       /* 0x021: number of territories that he holds */
-    u8 stageRest;                        /* 0x022: GUESS: 1 = the last battle; nothing sets it, so its unit is unknown */
+    u8 stageRest;                        /* 0x022: GUESS: the battles that are left; CheckLastBattle() compares it with 1, nothing sets it */
     u8 difficulty[2];                    /* 0x023 */
     u8 difficultyExtra[2];               /* 0x025 */
-    u8 endingNum;                        /* 0x027: GUESS: 0 = the lords have the fixed ranks of the first war; nothing sets it */
+    u8 endingNum;                        /* 0x027: how many wars he has finished (cMissionAccomplishment::exit()); 0 = the lords have the fixed ranks of the first war */
     u8 extraStage;                       /* 0x028: the extra battle at the end of the war: STAGE_HONNOUJI_A, STAGE_HONNOUJI_B, STAGE_NONE */
     u8 progressNo;                       /* 0x029: an index in CPU_battle_defence_data */
     u8 rankNo;                           /* 0x02A: a row of CPU_power_rank_data2 */

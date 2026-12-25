@@ -34,7 +34,7 @@ enum
 /* The effects */
 enum
 {
-    EFF_GROUND_HIT_SMALL = 0x2E0, /* GUESS: a smaller one */
+    EFF_GROUND_HIT_SMALL = 0x2E0, /* only the dust of EFF_GROUND_HIT, without the flash */
     EFF_GROUND_HIT = 0x2E1,
     EFF_GROUND_HIT_WATER = 0x2E2,
     EFF_RYUHA0_WEP = 0x2E5,

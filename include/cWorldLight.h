@@ -33,10 +33,10 @@ struct LIGHT_CUT
     f32 fogNear;    /* 0x28 */
     f32 fogFar;     /* 0x2C */
     int field_0x30; /* 0x30: not used, 0 in every file */
-    /* GUESS: a second fog; never read, and in the files its two distances are swapped compared to cWorldLight() */
+    /* A second fog, never read. A cut that is not filled in has the same values here as in the first fog. */
     u8 fog2Color[4]; /* 0x34 */
-    f32 fog2Near;    /* 0x38: in most files 7140; cWorldLight() sets -20 */
-    f32 fog2Far;     /* 0x3C: in most files -20; cWorldLight() sets 7140 */
+    f32 fog2Near;    /* 0x38: 8000 or 7140 in almost every cut; cWorldLight() sets -20 */
+    f32 fog2Far;     /* 0x3C: -20 in almost every cut; cWorldLight() sets 7140 */
 }; /* size 0x40 */
 
 /* The light file of a room */

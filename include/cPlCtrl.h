@@ -74,7 +74,7 @@ struct _PLEM_BANK_DATA
     u32 wepBankNo; /* 0x8 */
 };
 
-/* The sound banks of the player (GUESS: the name of the type). */
+/* The sound banks of the player (GUESS: the name of the type, after _PLEM_BANK_DATA). */
 struct _PL_BANK_DATA
 {
     u32 coreBankNo;     /* 0x0 */

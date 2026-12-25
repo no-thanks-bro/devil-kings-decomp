@@ -93,7 +93,7 @@ enum PL_FLAG
     PLFLG_PIYO = 0x800,    /* is stunned */
     PLFLG_UMA_RYUHA = 0x1000, /* its horse tramples everything for a while */
     PLFLG_UMA_SP = 0x2000,    /* the same, stronger and longer */
-    PLFLG_EXP_ADD = 0x4000, /* GUESS: gains more experience; nothing sets it, it is only cleared after expAddTime */
+    PLFLG_EXP_ADD = 0x4000, /* more experience (ck_StatExpAdd()); nothing sets it, it is only cleared after expAddTime */
     PLFLG_COMBO_TIMER_STOP = 0x8000,
     PLFLG_UMA_NORIORI = 0x10000, /* is mounting or dismounting a horse */
     PLFLG_NO_WEP_ATTR = 0x20000, /* the weapon has no attribute */

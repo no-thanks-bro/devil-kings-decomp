@@ -47,7 +47,7 @@ enum EFF_COM
     EFF_COM_BOUND = 0x138, /* a body or a weapon hits the ground */
     EFF_COM_LIGHTNING_PL07 = 0x150, /* on player 07 while the ball of lightning forms */
     EFF_COM_IWA_THROW = 0x17A,
-    EFF_COM_IWA_DUST = 0x17B, /* GUESS: what falls from the next rock */
+    EFF_COM_IWA_DUST = 0x17B, /* grains that fall from the next rock */
     EFF_COM_IWA_BROKEN = 0x17C,
     EFF_COM_SP_COMBO_LOOP = 0x190, /* runs during the super combo */
     EFF_COM_LAND_WATER = 0x1AB,

@@ -15,7 +15,7 @@ enum
 enum
 {
     EFF_WING = 0x15A,
-    EFF_WING_SMOKE = 0x252 /* GUESS */
+    EFF_WING_FLASH = 0x252 /* a flash and feathers, when the wings appear and when they vanish */
 };
 
 /* rno1 */
@@ -79,7 +79,7 @@ void cPlWep0907::r0_move()
     }
     if (rno1 >= R1_READY && rno1 <= R1_FLY && (parentPl->plStatus & PL_STATUS_DM)) {
         rno1 = R1_HIDE;
-        effect_sys.eff_del(EFF_WING_SMOKE, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(0)->worldMat, this, 0);
+        effect_sys.eff_del(EFF_WING_FLASH, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(0)->worldMat, this, 0);
         effect_sys.eff_del(EFF_WING, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(0)->worldMat, this, 0);
     }
     switch (rno1) {
@@ -98,7 +98,7 @@ void cPlWep0907::r0_move()
         Show();
         motion.setMotion(motionPtr, MOT_FLY, NULL, 0, sequencePtr, MOT_FLY, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE |
                          _Motion::FLAG_LOOP);
-        effect_sys.emi_set(EFF_WING_SMOKE, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0,
+        effect_sys.emi_set(EFF_WING_FLASH, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0,
                            0);
         effect_sys.emi_set(EFF_WING, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         ownMotion = 0;
@@ -127,13 +127,13 @@ void cPlWep0907::r0_move()
         if (parentPl->plStatus & PL_STATUS_KAKKU) {
             rno1 = R1_READY;
             Hide();
-            effect_sys.emi_set(EFF_WING_SMOKE, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0,
+            effect_sys.emi_set(EFF_WING_FLASH, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0,
                                0, 0);
             effect_sys.eff_del(EFF_WING, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(0)->worldMat, this, 0);
         } else if (motion.moveMotion() == _Motion::STATE_END) {
             rno1 = R1_HIDE;
             Hide();
-            effect_sys.emi_set(EFF_WING_SMOKE, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0,
+            effect_sys.emi_set(EFF_WING_FLASH, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0,
                                0, 0);
             effect_sys.eff_del(EFF_WING, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(0)->worldMat, this, 0);
         }

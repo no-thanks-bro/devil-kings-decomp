@@ -31,13 +31,13 @@ enum
     EFF_THRUST = 0x13,
     EFF_THRUST_B = 0x14,
     EFF_WEP005 = 0x22,
-    EFF_DM_KAITEN = 0x5A,  /* only taken away; nothing starts it */
+    EFF_DM_KAITEN = 0x5A,  /* only removed; neither the code nor the effect file of a room starts it */
     EFF_WEP015 = 0x12D,
     EFF_WEP009 = 0x181,
     EFF_HINOTAMA = 0x18E, /* knocked away and burning */
     EFF_HUTTOBI = 0x19D,  /* trail of one knocked away by a special attack */
     EFF_DM_SIRI_MOTI_STOP = 0x40B,
-    EFF_DM_BLOOD = 0xAC,   /* GUESS: after one in eight light attacks */
+    EFF_DM_SPLINTER = 0xAC, /* splinters that fly off, after one in eight light attacks */
     EFF_DM_MEGUMI = 0x41C,
     EFF_DEVIL_START = 0x4F1
 };
@@ -1208,7 +1208,7 @@ void cEmBase::Dm_ck()
         if (!(GameRnd() & 7) && dm.atk.type == cPl::CPL_ATK_TYPE_L && !(emBaseFlg & EMBASEFLG_ATTR_EFF)) {
             f32 (*mat)[4] = getPartsPtr(PARTS_BODY)->getWMat2();
             if (!(emflg & EMFLG_DIE_EVENT))
-                effect_sys.emi_set(EFF_DM_BLOOD, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_DM_SPLINTER, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
         if (PlCtrl.pPl->paramSkillFlg & PARAM_SKILL_HUTTOBI) {
             if (GameRnd() & 1)

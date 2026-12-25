@@ -20,7 +20,7 @@ enum
     FLOOR_20 = 0x20,         /* only a few small spots in rooms 1 and 4 */
     FLOOR_40 = 0x40,         /* no dust, a sound of its own; mostly in the castles */
     FLOOR_80 = 0x80,         /* no dust and no sound */
-    FLOOR_GRASS = 0x100,     /* GUESS: what grows there; attacks throw it up, with a different effect in each room */
+    FLOOR_GRASS = 0x100,     /* plants: attacks throw up blades of grass, straw, leaves or flowers, as the room has them */
     FLOOR_SHORE = 0x200,     /* only in room 4, beside the water; sounds like water, but raises dust */
     FLOOR_WAVES = 0x800      /* all the water of room 7: there are always waves around the player, even when he stands still */
 };
@@ -28,7 +28,7 @@ enum
 /* cAtmPoly::flag: who is blocked by the polygon or can stand on it. HitCheck() and GetPosY() test only the kinds that they are given. */
 enum
 {
-    ATARI_BATTLE_END = 0x400,   /* GUESS: with ATARI_WALL_PL: the border of the battlefield, shows a sign */
+    ATARI_BATTLE_END = 0x400,   /* with ATARI_WALL_PL: a wall across a path that goes on; a sign shows that he cannot go there */
     ATARI_WALL_PL = 0x1000,     /* wall for the player; also a slope that is too steep for him */
     ATARI_WALL = 0x2000,        /* wall for the enemies */
     ATARI_CAMERA = 0x10000,     /* wall for the camera */

@@ -252,7 +252,7 @@ public:
     TIME totalTime;                          /* 0x101F0 */
     int totalKO;                             /* 0x101FC: number of defeated enemies */
     u32 endingMovie;                         /* 0x10200 */
-    u32 staffRollMovie;                      /* 0x10204: GUESS; 0 = none */
+    u32 staffRollMovie;                      /* 0x10204: 0 = none */
     s8 seTimer;                              /* 0x10208: frames until the next sound of the map */
     u8 isAborted;                            /* 0x10209: 1 = the voice is stopped too */
     u8 isReleased;                           /* 0x1020A: 1 = the images are already released */

@@ -60,7 +60,7 @@ enum
 
 enum
 {
-    EVENT_FILE_END = 0x770, /* GUESS: a cutscene at whose end his weapons lose their effects */
+    EVENT_FILE_END = 0x770, /* the cutscene after a cleared stage; at EVENT_EFF_TIME his weapons lose their effects */
     EVENT_EFF_TIME = 780,
     DREIN_TIME = 1000
 };

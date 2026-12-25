@@ -425,7 +425,7 @@ public:
     };
 
     PolyData polyData;        /* 0x120 */
-    ActionPeace waitAct;      /* 0x1B0: GUESS: as in cCockpit_ItemTimer; no function uses it. Start of the work data, getWorkSize() bytes */
+    ActionPeace waitAct;      /* 0x1B0: GUESS: the name, as in cCockpit_ItemTimer; the file has a size and a colour there, no function uses it. Start of the work data, getWorkSize() bytes */
     ActionPeace hurryStart;   /* 0x1D0: the colour in the last minute */
     ActionPeace hurryWait;    /* 0x1F0 */
     ActionPeace hurryEnd;     /* 0x210 */

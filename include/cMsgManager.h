@@ -223,7 +223,7 @@ struct MsgType
         KIND_NONE = -1,
         KIND_TALK = 0,      /* dialogue: cCockpit_CharactorMessage */
         KIND_TACTICS = 1,   /* cCockpit_TacticsMessage */
-        KIND_TACTICS_2 = 2, /* displayed the same way, but no text uses it */
+        KIND_TACTICS_2 = 2, /* displayed the same way, but getMsgType() never returns it */
         KIND_3 = 3,
         KIND_VOICE = 4      /* voice only */
     };
