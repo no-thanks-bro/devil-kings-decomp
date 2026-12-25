@@ -2,6 +2,7 @@
 #include "cPl05.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
+#include "cEffEfm.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
 #include "cGame.h"
@@ -310,8 +311,8 @@ void cPl05::r1_l2Attack()
                 copyVec(effPos, getPartsPtr(PL_PARTS_FOREARM_R)->getWMat2()[3]);
                 copyVec(effAng, ang);
                 effAng[0] = 0.0f;
-                effect_sys.emi_set(EFF_L2_ATTACK, effPos, effAng, NULL, this, 0x100, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-                effect_sys.emi_set(EFF_L2_ATTACK_2, effPos, effAng, NULL, this, 0x100, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_L2_ATTACK, effPos, effAng, NULL, this, cEFF_EFM::EFM_ATK_L2, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_L2_ATTACK_2, effPos, effAng, NULL, this, cEFF_EFM::EFM_ATK_L2, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 plSeReq3D(PL_SE_BANK_PL, 10, effPos);
                 shotNum--;
                 plFlag &= ~PLFLG_COMBO_TIMER_STOP;

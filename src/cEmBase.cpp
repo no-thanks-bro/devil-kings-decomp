@@ -2361,12 +2361,12 @@ void cEmBase::em_atk_eff_call()
             case EM_ATK_TYPE_B:
                 effect_sys.emi_set(EFF_SLASH_B, swordPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)),
                                    wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             case EM_ATK_TYPE_S:
             case EM_ATK_TYPE_DASH:
                 effect_sys.emi_set(EFF_SLASH, swordPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             }
             break;
@@ -2385,12 +2385,12 @@ void cEmBase::em_atk_eff_call()
             switch (atkType) {
             case EM_ATK_TYPE_B:
                 effect_sys.emi_set(EFF_SLASH_B, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             case EM_ATK_TYPE_S:
             case EM_ATK_TYPE_DASH:
                 effect_sys.emi_set(EFF_SLASH, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             }
             break;
@@ -2399,12 +2399,12 @@ void cEmBase::em_atk_eff_call()
             switch (atkType) {
             case EM_ATK_TYPE_B:
                 effect_sys.emi_set(EFF_SLASH_B, effPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             case EM_ATK_TYPE_S:
             case EM_ATK_TYPE_DASH:
                 effect_sys.emi_set(EFF_SLASH, effPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             }
             break;
@@ -2414,12 +2414,12 @@ void cEmBase::em_atk_eff_call()
             switch (atkType) {
             case EM_ATK_TYPE_B:
                 effect_sys.emi_set(EFF_SLASH_B, effPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             case EM_ATK_TYPE_S:
             case EM_ATK_TYPE_DASH:
                 effect_sys.emi_set(EFF_SLASH, effPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             }
             break;
@@ -2433,7 +2433,7 @@ void cEmBase::em_atk_eff_call()
             case EM_ATK_TYPE_S:
             case EM_ATK_TYPE_DASH:
                 effect_sys.emi_set(EFF_SLASH_12, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             }
             break;
@@ -2442,19 +2442,19 @@ void cEmBase::em_atk_eff_call()
         case EM_ID_WEP031:
         case EM_ID_WEP042:
             effect_sys.emi_set(EFF_WEP009, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                               cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                               cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
             break;
         case EM_ID_WEP061:
             switch (atkType) {
             case EM_ATK_TYPE_B:
                 effect_sys.emi_set(EFF_THRUST_B, spearPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)),
                                    wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             case EM_ATK_TYPE_S:
             case EM_ATK_TYPE_DASH:
                 effect_sys.emi_set(EFF_THRUST, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             }
             break;
@@ -2472,12 +2472,12 @@ void cEmBase::em_atk_eff_call()
             switch (atkType) {
             case EM_ATK_TYPE_B:
                 effect_sys.emi_set(EFF_THRUST_B, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             case EM_ATK_TYPE_S:
             case EM_ATK_TYPE_DASH:
                 effect_sys.emi_set(EFF_THRUST, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             }
             break;
@@ -2487,12 +2487,12 @@ void cEmBase::em_atk_eff_call()
             switch (atkType) {
             case EM_ATK_TYPE_B:
                 effect_sys.emi_set(EFF_THRUST_B, effPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             case EM_ATK_TYPE_S:
             case EM_ATK_TYPE_DASH:
                 effect_sys.emi_set(EFF_THRUST, effPos, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
                 break;
             }
             break;
@@ -2507,7 +2507,7 @@ void cEmBase::em_atk_eff_call()
         case EM_ID_WEP043:
         case EM_ID_WEP052:
             effect_sys.emi_set(EFF_WEP015, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
-                               cEFF_SYSTEM::EFF_KIND_0, 2, 0);
+                               cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 0);
             break;
         }
     }
