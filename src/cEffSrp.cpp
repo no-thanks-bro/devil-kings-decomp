@@ -221,7 +221,7 @@ void cEFF_SRP::srpInitTagTnd(EFF_TND_TAG *tag)
             tag->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | (linkNum * 12 + 9);
             tag->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(linkNum, 1, 1,
                 SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, 0, 1, 0, 0, 0, 0), 0, 12);
-            tag->packet[Sys.bufferNo].head.polyTag[1] = 0x412412412412L;
+            tag->packet[Sys.bufferNo].head.polyTag[1] = GIF_REGS_FT4;
             break;
         case EFF_DRAW_LINE_BAND_SCREEN:
             tag->packet[Sys.bufferNo].head.alpha.DATA = alpha;
@@ -232,7 +232,7 @@ void cEFF_SRP::srpInitTagTnd(EFF_TND_TAG *tag)
             tag->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | (linkNum * 12 + 9);
             tag->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(linkNum, 1, 1,
                 SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, 0, 1, 0, 0, 0, 0), 0, 12);
-            tag->packet[Sys.bufferNo].head.polyTag[1] = 0x412412412412L;
+            tag->packet[Sys.bufferNo].head.polyTag[1] = GIF_REGS_FT4;
             break;
     }
 }
@@ -259,7 +259,7 @@ void cEFF_SRP::srpInitTagSrp(EFF_SRP_TAG *tag)
             tag->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | (linkNum * 12 + 9);
             tag->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(linkNum, 1, 1,
                 SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, 0, 1, 0, 0, 0, 0), 0, 12);
-            tag->packet[Sys.bufferNo].head.polyTag[1] = 0x412412412412L;
+            tag->packet[Sys.bufferNo].head.polyTag[1] = GIF_REGS_FT4;
             break;
         case EFF_DRAW_LINE_BAND_SCREEN:
             tag->packet[Sys.bufferNo].head.alpha.DATA = alpha;
@@ -270,7 +270,7 @@ void cEFF_SRP::srpInitTagSrp(EFF_SRP_TAG *tag)
             tag->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | (linkNum * 12 + 9);
             tag->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(linkNum, 1, 1,
                 SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, 0, 1, 0, 0, 0, 0), 0, 12);
-            tag->packet[Sys.bufferNo].head.polyTag[1] = 0x412412412412L;
+            tag->packet[Sys.bufferNo].head.polyTag[1] = GIF_REGS_FT4;
             break;
     }
 }

@@ -188,7 +188,7 @@ void cRoom::init()
             grIdDrawManager->Trans();
             grIdDrawManager->SetOT();
             cOtw_tag.draw_otID();
-            FlushCache(0);
+            FlushCache(WRITEBACK_DCACHE);
             sceGsSyncPath(0, 0);
             SetBlackFrameBuffer();
             step = INIT_CLEAR_2;
@@ -198,7 +198,7 @@ void cRoom::init()
             grIdDrawManager->Trans();
             grIdDrawManager->SetOT();
             cOtw_tag.draw_otID();
-            FlushCache(0);
+            FlushCache(WRITEBACK_DCACHE);
             sceGsSyncPath(0, 0);
             SetBlackFrameBuffer();
             pCockpit->initialize();

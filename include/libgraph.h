@@ -136,6 +136,7 @@ enum
 /* Values of the registers. */
 /* The second half of a tag: the registers of one loop, SCE_GIF_REG_.., four bits each, the first one on the right. */
 #define GIF_REGS_AD2 0xEE
+#define GIF_REGS_AD3 0xEEE
 #define GIF_REGS_AD4 0xEEEE
 #define GIF_REGS_AD7 0xEEEEEEE
 #define GIF_REGS_AD8 0xEEEEEEEE
@@ -143,8 +144,10 @@ enum
 #define GIF_REGS_F2 0x4141
 #define GIF_REGS_F3 0x414141
 #define GIF_REGS_F4 0x41414141
+#define GIF_REGS_FT2 0x412412           /* two corners with a texture: s and t, colour, place */
 #define GIF_REGS_FT4 0x412412412412L    /* four corners with a texture: s and t, colour, place */
 #define GIF_REGS_FT4_UV 0x413413413413L /* the same with the place in the texture in pixels */
+#define GIF_REGS_FT_FAN6 0x42424242412412L /* a fan of six corners with a texture; the last four keep the colour */
 #define SCE_GIF_SET_TAG(nloop, eop, pre, prim, flg, nreg)                                                        \
     ((u64)(nloop) | ((u64)(eop) << 15) | ((u64)(pre) << 46) | ((u64)(prim) << 47) | ((u64)(flg) << 58) | \
      ((u64)(nreg) << 60))

@@ -262,7 +262,7 @@ void cMovie::transMovieImage2FrameBuffer(u32 *image, u32 addr, int width, int he
             frameAddr = VinfoSub[VRAM_FRAME1].addr;
         for (i = 0; i < width / 16; i++) {
             sceGsSetDefLoadImage(&load, frameAddr, 8, SCE_GS_PSMCT32, i * 16, 0, 16, height);
-            FlushCache(0);
+            FlushCache(WRITEBACK_DCACHE);
             sceGsExecLoadImage(&load, image + i * height * 16);
         }
     } else {
@@ -271,7 +271,7 @@ void cMovie::transMovieImage2FrameBuffer(u32 *image, u32 addr, int width, int he
         texAddr = addr;
         for (i = 0; i < width / 16; i++) {
             sceGsSetDefLoadImage(&load, texAddr, width / 64, SCE_GS_PSMCT32, i * 16, 0, 16, height);
-            FlushCache(0);
+            FlushCache(WRITEBACK_DCACHE);
             sceGsExecLoadImage(&load, image + i * height * 16);
         }
     }

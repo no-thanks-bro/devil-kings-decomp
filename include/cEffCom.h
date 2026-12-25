@@ -100,7 +100,7 @@ inline void initEffPacket(EFF_PACKET_HEAD *p)
     p->dmaTag.d[0] = DMATAG_END | ((sizeof(EFF_PACKET_HEAD) + VERTEX_NUM * sizeof(EFF_VERTEX_TEX)) / 16 - 1);
     p->dmaTag.d[1] = 0;
     p->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 7);
-    p->regTag[1] = 0xEEEEEEE;
+    p->regTag[1] = GIF_REGS_AD7;
     p->texclut.DATA = SCE_GS_SET_TEXCLUT(4, 0, 0);
     p->texclut.ADDR = SCE_GS_TEXCLUT;
     p->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
@@ -117,7 +117,7 @@ inline void initEffPacket(EFF_PACKET_HEAD *p)
     p->alpha.ADDR = SCE_GS_ALPHA_1;
     p->polyTag[0] = SCE_GIF_SET_TAG(VERTEX_NUM / 4, 1, 1,
         SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, GOURAUD, 1, 0, 1, 0, 0, 0, 0), 0, 12);
-    p->polyTag[1] = 0x412412412412L;
+    p->polyTag[1] = GIF_REGS_FT4;
 }
 
 /* The packet of a line. */
@@ -126,7 +126,7 @@ inline void initEffPacketLine(EFF_PACKET_LINE *p)
     p->dmaTag.d[0] = DMATAG_END | (sizeof(*p) / 16 - 1);
     p->dmaTag.d[1] = 0;
     p->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 3);
-    p->regTag[1] = 0xEEE;
+    p->regTag[1] = GIF_REGS_AD3;
     p->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
     p->zbuf.ADDR = SCE_GS_ZBUF_1;
     p->test.DATA = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
@@ -134,7 +134,7 @@ inline void initEffPacketLine(EFF_PACKET_LINE *p)
     p->alpha.DATA = 0;
     p->alpha.ADDR = SCE_GS_ALPHA_1;
     p->polyTag[0] = SCE_GIF_SET_TAG(4, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_LINESTRIP, 1, 0, 0, 1, 0, 1, 0, 0), 0, 2);
-    p->polyTag[1] = 0x4141;
+    p->polyTag[1] = GIF_REGS_F2;
 }
 
 /* The packets of one effect, one for each picture. Those without a user are in a list of cEFF_SYSTEM. */

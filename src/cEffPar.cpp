@@ -365,7 +365,7 @@ int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
     head->dmaTag.d[0] = DMATAG_END | (groupNum * pieceNum * layerNum * 2 + 5);
     head->dmaTag.d[1] = 0;
     head->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 3);
-    head->regTag[1] = 0xEEE;
+    head->regTag[1] = GIF_REGS_AD3;
     head->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
     head->zbuf.ADDR = SCE_GS_ZBUF_1;
     head->test.DATA = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
@@ -373,7 +373,7 @@ int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
     head->alpha.DATA = alpha;
     head->alpha.ADDR = SCE_GS_ALPHA_1;
     head->polyTag[0] = SCE_GIF_SET_TAG(groupNum * pieceNum * layerNum, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_POINT, 1, 0, 0, 1, 0, 1, 0, 0), 0, 2);
-    head->polyTag[1] = 0x41;
+    head->polyTag[1] = GIF_REGS_F1;
     u32 *vif = buf + 2;
     u64 *p = (u64 *)(head + 1);
     copyVec(pointColor, color);
@@ -461,7 +461,7 @@ int cEFF_PAR::fire_draw_sprite(u32 *buf, u32 *end)
     head->dmaTag.d[0] = DMATAG_END | (groupNum * pieceNum * layerNum * 6 + 9);
     head->dmaTag.d[1] = 0;
     head->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 7);
-    head->regTag[1] = 0xEEEEEEE;
+    head->regTag[1] = GIF_REGS_AD7;
     head->texclut.DATA = SCE_GS_SET_TEXCLUT(4, 0, 0);
     head->texclut.ADDR = SCE_GS_TEXCLUT;
     head->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
@@ -477,7 +477,7 @@ int cEFF_PAR::fire_draw_sprite(u32 *buf, u32 *end)
     head->alpha.DATA = alpha;
     head->alpha.ADDR = SCE_GS_ALPHA_1;
     head->polyTag[0] = SCE_GIF_SET_TAG(groupNum * pieceNum * layerNum, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 1, 0, 1, 0, 0, 0, 0), 0, 6);
-    head->polyTag[1] = 0x412412;
+    head->polyTag[1] = GIF_REGS_FT2;
     u32 *vif = buf + 2;
     u64 *p = (u64 *)(head + 1);
     copyVec(pieceColor, color);

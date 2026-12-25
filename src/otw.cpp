@@ -189,7 +189,7 @@ void classOTW_TAG::draw_ot()
 {
     sceDmaSync((sceDmaChan *)D1_CHCR, 0, 0);
     sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     sceGsSyncPath(1, 0);
 
     *D1_QWC = 0;
@@ -205,7 +205,7 @@ void classOTW_TAG::draw_otID()
 {
     sceDmaSync((sceDmaChan *)D1_CHCR, 0, 0);
     sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     sceGsSyncPath(1, 0);
 
     *D1_QWC = 0;
@@ -222,7 +222,7 @@ void classOTW_TAG::draw_otID2()
 {
     sceDmaSync((sceDmaChan *)D1_CHCR, 0, 0);
     sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
-    iFlushCache(0);
+    iFlushCache(WRITEBACK_DCACHE);
     sceGsSyncPath(1, 0);
 
     *D1_QWC = 0;

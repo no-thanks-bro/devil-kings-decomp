@@ -706,7 +706,7 @@ int cEFF_ESP::draw(u32 *a, u32 *b)
                     tagPtr->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | 0x17;
                     tagPtr->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(1, 1, 1,
                         SCE_GS_SET_PRIM(SCE_GS_PRIM_TRIFAN, 1, 1, 0, 1, 0, 0, 0, 0), 0, 14);
-                    tagPtr->packet[Sys.bufferNo].head.polyTag[1] = 0x42424242412412L;
+                    tagPtr->packet[Sys.bufferNo].head.polyTag[1] = GIF_REGS_FT_FAN6;
                     if (Sys.bufferNo == 0)
                         tagPtr->packet[Sys.bufferNo].head.tex0.DATA = SCE_GS_SET_TEX0(VinfoSub[VRAM_FRAME0].addr, 8, SCE_GS_PSMCT32, 9, 8, 0, 0, 0, 0, 0, 0, 2);
                     else
@@ -716,13 +716,13 @@ int cEFF_ESP::draw(u32 *a, u32 *b)
                     tagPtr->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | 0xF;
                     tagPtr->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(1, 1, 1,
                         SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 1, 0, 1, 0, 0, 0, 0), 0, 6);
-                    tagPtr->packet[Sys.bufferNo].head.polyTag[1] = 0x412412L;
+                    tagPtr->packet[Sys.bufferNo].head.polyTag[1] = GIF_REGS_FT2;
                     break;
                 default:
                     tagPtr->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | 0x15;
                     tagPtr->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(1, 1, 1,
                         SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 0, 1, 0, 1, 0, 0, 0, 0), 0, 12);
-                    tagPtr->packet[Sys.bufferNo].head.polyTag[1] = 0x412412412412L;
+                    tagPtr->packet[Sys.bufferNo].head.polyTag[1] = GIF_REGS_FT4;
                     break;
             }
             tagReady |= ready;

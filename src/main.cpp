@@ -151,11 +151,11 @@ static void Main_loading_vsync()
     cOtw_tag.draw_otID2();
     cOtw_tag.initializeID();
     Game.loadingDispMove();
-    iFlushCache(0);
+    iFlushCache(WRITEBACK_DCACHE);
     sceGsSyncPath(0, 0);
     grIdDrawManager->Trans();
     grIdDrawManager->SetOT();
-    iFlushCache(0);
+    iFlushCache(WRITEBACK_DCACHE);
     sceGsSyncPath(0, 0);
     Sys.nextBufferNo = Sys.bufferNo;
     Sys.bufferNo = 0;

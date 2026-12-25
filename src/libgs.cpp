@@ -779,7 +779,7 @@ u32 Tim2LoadClut(TIM2_PICTUREHEADER *picture, u32 clutNo)
                 h = 16;
             sceGsSetDefLoadImage(&packet, Get_clut_addr(VRAM_SYSTEM, clutNo), 1, psm, 0, 0, 16, h);
             clutNo++;
-            FlushCache(0);
+            FlushCache(WRITEBACK_DCACHE);
             sceGsExecLoadImage(&packet, clut);
             clut += size / sizeof(QWORD);
             sceGsSyncPath(0, 0);
@@ -952,7 +952,7 @@ void FlushTextureCache()
     gif++;
     gif->d[0] = 0;
     gif->d[1] = SCE_GS_TEXFLUSH;
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     sceDmaSend((sceDmaChan *)D2_CHCR, (void *)Ndc[0].w[0]);
     sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
 }
@@ -1035,7 +1035,7 @@ void ChangeTbpT32(u32 no, u32 bp)
         ((QWORD *)tag->w[1])[1].w[1] = info->bitblt.w[1] + bp;
         tag++;
     }
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
 }
 
 void ResetTex(QWORD *file)
@@ -1213,7 +1213,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
         first->callClut[1].w[2] = 0;
         t32->num |= T32_IS_MAPPED;
     }
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
 }
 
 void LoadImageT32s(u32 no)
@@ -1303,9 +1303,9 @@ void Vram_clr()
         *p++ = 0;
     for (i = 0; i < 16; i++) {
         sceGsSetDefLoadImage(&image, i * 0x400, 4, SCE_GS_PSMCT32, 0, 0, 256, 256);
-        FlushCache(0);
+        FlushCache(WRITEBACK_DCACHE);
         sceGsExecLoadImage(&image, CLEAR_BUFFER);
         sceGsSyncPath(0, 0);
     }
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
 }

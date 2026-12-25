@@ -817,7 +817,7 @@ void Color_edit_disp(VRAMVIEW2 *view)
     }
     sceGsSetDefStoreImage(&ctrl->storeImage, ctrl->clutTex[VRAMVIEW_CONTROL::CLUT_SELECT].tex0Field.TBP0, 1,
                           ctrl->clutTex[VRAMVIEW_CONTROL::CLUT_SELECT].tex0Field.PSM, x, y, ctrl->clutWidth, CLUT_LINES);
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     sceGsExecStoreImage(&ctrl->storeImage, clutBuffer);
     sceGsSyncPath(0, 0);
     if (ctrl->clutTex[VRAMVIEW_CONTROL::CLUT_SELECT].tex0Field.PSM != SCE_GS_PSMCT32)
@@ -826,7 +826,7 @@ void Color_edit_disp(VRAMVIEW2 *view)
         Color_edit_win_disp((u8 *)(clutBuffer + ctrl->colorNo), 0, view);
     sceGsSetDefLoadImage(&ctrl->loadImage, ctrl->clutTex[VRAMVIEW_CONTROL::CLUT_SELECT].tex0Field.TBP0, 1,
                          ctrl->clutTex[VRAMVIEW_CONTROL::CLUT_SELECT].tex0Field.PSM, x, y, ctrl->clutWidth, ctrl->clutHeight);
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     sceGsExecLoadImage(&ctrl->loadImage, clutBuffer);
     sceGsSyncPath(0, 0);
 }

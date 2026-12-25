@@ -124,7 +124,7 @@ void *flSifRpcSend(u32 kind, void *data, u32 size)
     }
     while (sceSifCheckStatRpc(&client->rpcd) == 1) {
     }
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     do {
         result = sceSifCallRpc(client, kind, 0, send_buffer, send_size, receive_buffer, receive_size, NULL, NULL);
         if (result < 0) {

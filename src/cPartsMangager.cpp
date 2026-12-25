@@ -858,7 +858,7 @@ void cPartsManager::SetOT()
 
     sceDmaSync((sceDmaChan *)D1_CHCR, 0, 0);
     sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     sceGsSyncPath(1, 0);
     f32 fogA = WorldLight.fogA;
     f32 fogB = WorldLight.fogB;

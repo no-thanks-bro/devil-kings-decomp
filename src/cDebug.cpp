@@ -250,7 +250,7 @@ void cDebug::hddLogging(char *message)
     sceCdCLOCK clock;
     char line[512];
 
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     memset(&clock, 0, sizeof(clock));
     sceCdReadClock(&clock);
     sceSnprintf(line, sizeof(line), "[%02d/%02d/%02d-%02d:%02d:%02d]%s\n", BCD(clock.year), BCD(clock.month), BCD(clock.day),
@@ -480,7 +480,7 @@ void cDebug::autoLoopLog(char *message)
     sceCdCLOCK clock;
     char line[256];
 
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     memset(&clock, 0, sizeof(clock));
     sceCdReadClock(&clock);
     /* The size is a mistake of the game: line is only half as long. */
