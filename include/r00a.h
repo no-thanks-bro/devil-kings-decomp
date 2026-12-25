@@ -117,8 +117,8 @@ public:
         FLAG_HIT = 16,        /* 16 to 27: one for each trigger point that the player passes */
         FLAG_HIT_3 = 19,      /* from this one on fewer enemies are drawn */
         FLAG_EFF = 32,        /* 32 to 39: one for each group of effects: it is burning */
-        FLAG_DISP_FRONT = 48, /* the player goes to the front, or back into the castle */
-        FLAG_DISP_CASTLE = 49,
+        FLAG_DISP_INNER = 48, /* the player passes the way at x 1025, z 3340 to the inner part of the castle, or out of it */
+        FLAG_DISP_OUTER = 49,
         FLAG_EFF_OFF = 50,    /* puts out the fire for an event, and lights it again */
         FLAG_EFF_ON = 51
     };
@@ -135,19 +135,19 @@ public:
         MDL_GATE_OPEN = 2,
         /* the player passes them */
         MDL_HIT = 6, /* 6 to 17: FLAG_HIT */
-        MDL_HIT_FRONT = 20,
-        MDL_HIT_CASTLE = 21,
-        MDL_FRONT = 50, /* visible from the front of the castle */
-        MDL_FRONT_END = 68,
-        MDL_CASTLE = 70, /* visible from inside */
-        MDL_CASTLE_END = 77
+        MDL_HIT_INNER = 20,
+        MDL_HIT_OUTER = 21,
+        MDL_INNER = 50, /* the walls that are visible in the inner part */
+        MDL_INNER_END = 68,
+        MDL_OUTER = 70, /* the outer wall at z 3475, visible from the outer part */
+        MDL_OUTER_END = 77
     };
 
     enum SQUARE
     {
         SQUARE_FAR_0 = 0,
         SQUARE_NEAR = 1,
-        SQUARE_FAR_1 = 2, /* the remaining cells around SQUARE_NEAR */
+        SQUARE_FAR_1 = 2, /* contains SQUARE_NEAR, which is checked first */
         SQUARE_NUM = 3
     };
 

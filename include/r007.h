@@ -90,7 +90,7 @@ public:
     {
         u8 step;       /* 0x00: FIRE_STEP */
         u8 fireStep;   /* 0x01: FIRE_VOLLEY */
-        u8 missNum;    /* 0x02: number of lists without an aimed shell */
+        u8 missNum;    /* 0x02: number of lists in a row without an aimed shell, at most 5 */
         u8 side;       /* 0x03: PL_SIDE */
         s16 wait;      /* 0x04 */
         u16 field_0x06; /* 0x06: only set to 0 */
@@ -177,7 +177,8 @@ public:
     void fire_ctrl_init();
     void fire_ctrl_move();
     int check_player_side();
-    /* The shells fall at random around the player, with an aimed one from time to time. */
+    /* On the field the shells fall at random around the player, with an aimed one from time to time; before and
+       behind it they fall at fixed points. */
     void fire_mekura(FIRE_CTRL_W *w);
     void set_Battery();
     void ctrl_Battery();
@@ -221,7 +222,7 @@ private:
     cR007_EV0704 ev0704;            /* 0x360 */
     cR007_EV0710 ev0710;            /* 0x390 */
     BATTERY_MDL battery[BATTERY_NUM]; /* 0x3C0 */
-    VEC oldPlPos;                   /* 0x410: position of the player in the previous frame */
+    VEC oldPlPos;                   /* 0x410: position of the player in the last check_Plmove(), at first where he starts */
     FIRE_CTRL_W fireCtrl[FIRE_CTRL_NUM]; /* 0x420 */
     int field_0x480;                /* 0x480: only set to 0 */
     u32 seTimer;                    /* 0x484: position in the cycle of the sounds in the previous frame */

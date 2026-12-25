@@ -48,7 +48,7 @@ public:
     enum FLAG
     {
         FLAG_END = 0,         /* starts the event */
-        FLAG_DOOR_HIT = 2,    /* the messages about the doors were requested */
+        FLAG_DOOR_HIT = 2,    /* the messages about the doors were requested; only FLAG_DOOR_BROKEN is ever set */
         FLAG_DOOR_HALF = 3,
         FLAG_DOOR_BROKEN = 4,
         FLAG_DOOR_LAST = 5,
@@ -60,7 +60,7 @@ public:
 
 private:
     cEv010_END evEnd;        /* 0x290 */
-    u32 doorState[DOOR_NUM]; /* 0x2C0: 0 = undamaged, 1 more for each message */
+    u32 doorState[DOOR_NUM]; /* 0x2C0: 0 = whole, 1 = cracked, 2 = below 25 points, 3 = broken, 4 = below 5 points */
     VEC doorPos[DOOR_NUM];   /* 0x2D0 */
     int timer;               /* 0x2F0: only counted; Stage_timer is used instead */
     int voiceNo;             /* 0x2F4: number of the next voice, below VOICE_NUM */

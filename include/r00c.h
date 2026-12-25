@@ -114,7 +114,7 @@ public:
         FLAG_IMAGAWA_DIE = 4,
         FLAG_EVT_START_ATTACK = 5,
         FLAG_START_MSG = 6,      /* the first message was called */
-        FLAG_AIM_MSG = 7,        /* "Defeat Imagawa!" has not been shown yet; after it he blinks on the map */
+        FLAG_AIM_MSG = 7,        /* "Defeat Imagawa!" is still to come; when it is shown he blinks on the map */
         FLAG_ATTACK = 8,         /* the attack has started */
         FLAG_PANIC_START = 9,
         FLAG_PANIC_END = 10,

@@ -10,13 +10,13 @@
 /* x, y and z in the last entry of a table of positions. */
 #define POS_END 4294967296.0f
 
-/* An event of a room: a short cutscene with its own camera. Every room derives its own events from it. */
+/* An event of a room, most with a short cutscene and its own camera. Every room derives its own events from it. */
 class cREvt
 {
 public:
     enum /* spFlag */
     {
-        SPFLAG_LAST_EVENT = 0x1 /* the event runs even after the last commander is defeated */
+        SPFLAG_LAST_EVENT = 0x1 /* the event runs even after the enemy lord is defeated */
     };
     enum /* eventNo, cameraNo */
     {
@@ -75,7 +75,7 @@ public:
     virtual void Event_End();
 };
 
-/* The player is defeated. */
+/* The battle is lost. */
 class cEv_Pl_Dead : public cREvt
 {
 public:
@@ -88,13 +88,13 @@ public:
 /* The flags of a room (SYSTEM_WORK::roomFlag). Below 224: the numbers of its events. */
 enum ROOM_FLAG
 {
-    ROOM_FLAG_WIN = 224,      /* the last enemy commander is defeated */
-    ROOM_FLAG_LOSE = 225,     /* the player is defeated, or the time is up */
+    ROOM_FLAG_WIN = 224,      /* the battle is won: the enemy lord is defeated; r010: the time is up */
+    ROOM_FLAG_LOSE = 225,     /* the battle is lost: the player is defeated, his time is up, or what he defends has fallen (r00b, r010) */
     ROOM_FLAG_CLEAR_EVT = 226, /* cEv_StageClear is running */
     ROOM_FLAG_DEAD_EVT = 227, /* cEv_Pl_Dead is running */
     ROOM_FLAG_SPECIAL = 228,
     ROOM_FLAG_WIN_MSG = 229,  /* won; the last message is still displayed */
-    ROOM_FLAG_BOSS_DIE = 230, /* the last commander falls */
+    ROOM_FLAG_BOSS_DIE = 230, /* the enemy lord falls */
     ROOM_FLAG_END = 231       /* the battle is over */
 };
 
@@ -133,7 +133,7 @@ public:
         HIT_OBJ_ALWAYS = 2, /* stays active after it was hit */
         HIT_OBJ_NORMAL = 3 /* inactive after it was hit, until revive_Hit_Obj_Event() */
     };
-    /* Starts an event when an object is hit. */
+    /* Starts an event when the player touches a model. */
     struct HOESETONLY
     {
         u16 eventNo; /* 0x00 */
@@ -218,7 +218,7 @@ public:
         MSG_KILL_9000,
         MSG_KILL_10000
     };
-    enum BOSS_DIE_STEP /* the camera shows the death of the last commander */
+    enum BOSS_DIE_STEP /* the camera shows the death of the enemy lord */
     {
         BOSS_DIE_NONE = 0,
         BOSS_DIE_START = 1,
@@ -233,7 +233,7 @@ public:
         PANEL_LOAD_START = 3,
         PANEL_LOAD = 4,
         PANEL_INIT = 5,
-        PANEL_BLACK = 6,      /* fades to black before the panel appears */
+        PANEL_BLACK = 6,      /* waits until the screen is black, then the panel appears */
         PANEL_APPEAR = 7,
         PANEL_WAIT_BUTTON = 8,
         PANEL_CLOSE = 9,
@@ -352,7 +352,7 @@ public:
     void resetCamera();
     void setMissionPanel(u32 no, int time);
     int isMissionPanelMode();
-    void change_StageBGM(u32 no, u32 fadeOutTime, u32 fadeInTime, u8 back);
+    void change_StageBGM(u32 no, u32 fadeOutTime, u32 fadeInTime, u8 shortFade);
     void fadeout_StageBGM(u32 fadeTime);
     void check_StageBGM();
     void create_EvtArrow();
@@ -436,8 +436,8 @@ protected:
     u8 specialMission;                   /* 0x002 */
     u8 field_0x003[2];                   /* 0x003: not used */
     u8 eventStep;                        /* 0x005: EVENT_STEP */
-    u8 bgmBack;                          /* 0x006: 1 = the previous music resumes after the event */
-    u8 bossDieCam;                       /* 0x007: 1 = the camera shows the death of the last commander */
+    u8 bgmShortFade;                          /* 0x006: 1 = when the event ends, the fades of the music that still run are shortened to 10 frames */
+    u8 bossDieCam;                       /* 0x007: 1 = the camera shows the death of the enemy lord */
     u8 commonFlag;                       /* 0x008: COMMON_FLAG */
     u16 plKillMsgNo;                     /* 0x00A: number of the next line: MSG_KILL_25, */
     u16 emDieMsgNo;                      /* 0x00C: MSG_GENE_DIE, */

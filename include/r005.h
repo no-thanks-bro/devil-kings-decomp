@@ -115,7 +115,7 @@ public:
         FLAG_BOSS_SET = 44,       /* Shimadsu is on the battlefield */
         FLAG_BOSS_APPEARED = 45,
         FLAG_COUNT_END = 46,      /* the defeat of a unit no longer triggers a message */
-        FLAG_GAUGE = 47,          /* the gauge shows the number of units left */
+        FLAG_GAUGE = 47,          /* the gauge shows how many more units must be defeated until Shimadsu comes */
         FLAG_PANEL = 48           /* the panel at the start is shown */
     };
 

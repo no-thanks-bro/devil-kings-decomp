@@ -166,7 +166,7 @@ public:
         FLAG_BOSS_SET = 19,
         FLAG_EM_DIE = 26,         /* 26 to 34: a captain was defeated */
         FLAG_START_MSG = 35,      /* the panel follows as soon as the message at the start has been shown */
-        FLAG_GAUGE = 36,          /* the gauge shows the number of captains left */
+        FLAG_GAUGE = 36,          /* the gauge shows how many more captains must be defeated until Mouri comes */
         FLAG_DOOR_0_OPEN = 37,
         FLAG_DOOR_1_OPEN = 38,
         FLAG_DOOR_2_OPEN = 39,
@@ -178,7 +178,7 @@ public:
         FLAG_NAVI_UNIT_2 = 45,
         FLAG_NAVI_UNIT_3 = 46,
         FLAG_NAVI_UNIT_4 = 47,
-        FLAG_BIG_GEAR_SE = 48,    /* the sound of the great wheels was played since they last reversed */
+        FLAG_BIG_GEAR_SE = 48,    /* the sound of the great wheels was played in this turn; cleared when they start to slow down */
         FLAG_PANEL = 49,          /* the panel at the start is shown */
         FLAG_DOOR_0_UNIT = 50,    /* the army behind the gate appears on the map as soon as its message is shown */
         FLAG_DOOR_1_UNIT = 51,

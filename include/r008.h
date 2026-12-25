@@ -201,10 +201,10 @@ public:
         MDL_INSIDE = 20,       /* hidden during the fight against Nobunaga; some places are empty */
         MDL_INSIDE_END = 42,
         MDL_BOSS_WALL = 45,    /* closes off the area of the last fight */
-        MDL_FRONT = 50,        /* visible from the front of the castle */
-        MDL_FRONT_END = 68,
-        MDL_CASTLE = 70,       /* visible from inside */
-        MDL_CASTLE_END = 77
+        MDL_INNER = 50,        /* walls, visible once the player has passed the way at x 1025, z 3340 */
+        MDL_INNER_END = 68,
+        MDL_OUTER = 70,        /* the outer wall at z 3475, visible until then */
+        MDL_OUTER_END = 77
     };
 
     static VEC m_squarePosTbl[2];

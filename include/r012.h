@@ -78,7 +78,7 @@ public:
     virtual void Event_End();
 };
 
-/* An earlier version of the battle of r00f that was left in the game: the file of its units has only one unit. */
+/* A simpler version of the battle of r00f; the file of its units has only one unit. */
 class r012 : public RoomBase
 {
 public:

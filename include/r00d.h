@@ -173,7 +173,7 @@ public:
         FLAG_MATSU_DONE = 42,
         FLAG_TOSHIIE_ARRIVED = 43,
         FLAG_MATSU_ARRIVED = 44,
-        FLAG_AREA_SW = 45,           /* 45 to 53: the player enters the other area, one for each of areaSw[] */
+        FLAG_AREA_SW = 45,           /* 45 to 53: the player goes through a passage, and an area is shown or hidden, see areaSw[] */
         FLAG_DIE_0 = 55,             /* a captain is defeated: allies can come */
         FLAG_DIE_1 = 56,
         FLAG_DIE_2 = 57,
@@ -186,7 +186,7 @@ public:
         FLAG_AREA_ALL = 64,          /* all areas are shown, for a cutscene */
         FLAG_AREA_ALL_REQ = 65,      /* shows all areas, and later only the visible ones again */
         FLAG_AREA_RESET_REQ = 66,
-        FLAG_MEET_CANCEL = 67        /* the player has reached one of the two first */
+        FLAG_MEET_CANCEL = 67        /* they met, but the player had already reached one of them: no event */
     };
     enum
     {
@@ -230,7 +230,7 @@ private:
     cEv00D_00C evDisaMatsu;           /* 0x4E0 */
     cEv00D_00D evDisaToshiie;         /* 0x510 */
     u8 areaDisp[AREA_NUM];            /* 0x540: 1 = this area is shown */
-    u32 seTimer;                      /* 0x544: frames until the ambient sounds are played again */
+    u32 seTimer;                      /* 0x544: position in the cycle of the ambient sounds in the previous frame */
 };
 
 #endif

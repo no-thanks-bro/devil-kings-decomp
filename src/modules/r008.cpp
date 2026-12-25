@@ -95,9 +95,9 @@ void cEv008_EVT00::Event_Init()
     g_rScr->SetEvClip(-1);
     effect_sys.emi_set(EFF_EVT00_0, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 2);
     effect_sys.emi_set(EFF_EVT00_1, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 2);
-    for (i = r008::MDL_FRONT; i < r008::MDL_FRONT_END; i++)
+    for (i = r008::MDL_INNER; i < r008::MDL_INNER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_Off();
-    for (i = r008::MDL_CASTLE; i < r008::MDL_CASTLE_END; i++)
+    for (i = r008::MDL_OUTER; i < r008::MDL_OUTER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_On();
     EmCtrl.emDrawMax = 15;
 }
@@ -119,9 +119,9 @@ void cEv008_EVT01::Event_Init()
 {
     int i;
 
-    for (i = r008::MDL_FRONT; i < r008::MDL_FRONT_END; i++)
+    for (i = r008::MDL_INNER; i < r008::MDL_INNER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_On();
-    for (i = r008::MDL_CASTLE; i < r008::MDL_CASTLE_END; i++)
+    for (i = r008::MDL_OUTER; i < r008::MDL_OUTER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_Off();
 }
 
@@ -264,9 +264,9 @@ void cEv008_WIN::Event_End()
         if (pScrSetWork->mdl[r008::MDL_INSIDE + i])
             pScrSetWork->mdl[r008::MDL_INSIDE + i]->Forced_Hide_Off();
     }
-    for (int i = r008::MDL_FRONT; i < r008::MDL_FRONT_END; i++)
+    for (int i = r008::MDL_INNER; i < r008::MDL_INNER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_Off();
-    for (int i = r008::MDL_CASTLE; i < r008::MDL_CASTLE_END; i++)
+    for (int i = r008::MDL_OUTER; i < r008::MDL_OUTER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_Off();
     g_rScr->SetEvClip(-1);
     /* No enemy generator is left. */
@@ -321,9 +321,9 @@ void cEv008_GT_OP_01::Event_Init()
         if (fire[no].effNo != EFF_NONE)
             effect_sys.eff_del(fire[no].effNo, cEFF_SYSTEM::EFF_KIND_ROOM, NULL, NULL, 0);
     }
-    for (i = r008::MDL_FRONT; i < r008::MDL_FRONT_END; i++)
+    for (i = r008::MDL_INNER; i < r008::MDL_INNER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_Off();
-    for (i = r008::MDL_CASTLE; i < r008::MDL_CASTLE_END; i++)
+    for (i = r008::MDL_OUTER; i < r008::MDL_OUTER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_On();
     effect_sys.emi_set(fire[4].effNo, fire[4].pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
     g_rScr->SetEvClip(-1);
@@ -366,9 +366,9 @@ void cEv008_GT_OP_02::Event_Init()
         if (fire[no].effNo != EFF_NONE)
             effect_sys.eff_del(fire[no].effNo, cEFF_SYSTEM::EFF_KIND_ROOM, NULL, NULL, 0);
     }
-    for (i = r008::MDL_FRONT; i < r008::MDL_FRONT_END; i++)
+    for (i = r008::MDL_INNER; i < r008::MDL_INNER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_Off();
-    for (i = r008::MDL_CASTLE; i < r008::MDL_CASTLE_END; i++)
+    for (i = r008::MDL_OUTER; i < r008::MDL_OUTER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_On();
     effect_sys.emi_set(fire[1].effNo, fire[1].pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
     effect_sys.emi_set(fire[2].effNo, fire[2].pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
@@ -452,7 +452,7 @@ void r008::StartEvt_End()
     pEmGroupInfo->unitDispSet(8, 0);
     pEmGroupInfo->unitDispSet(9, 0);
     pEmGroupInfo->unitDispSet(19, 0);
-    for (i = MDL_FRONT; i < MDL_FRONT_END; i++)
+    for (i = MDL_INNER; i < MDL_INNER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_On();
 }
 
@@ -733,9 +733,9 @@ void r008::fire_eff_set_move()
         effect_sys.eff_del_fire(fire[3].effNo, cEFF_SYSTEM::EFF_KIND_ROOM, NULL, NULL);
         effect_sys.eff_del_fire(fire[0].effNo, cEFF_SYSTEM::EFF_KIND_ROOM, NULL, NULL);
         effect_sys.eff_del(EFF_CASTLE, cEFF_SYSTEM::EFF_KIND_ROOM, NULL, NULL, 0);
-        for (i = MDL_FRONT; i < MDL_FRONT_END; i++)
+        for (i = MDL_INNER; i < MDL_INNER_END; i++)
             pScrSetWork->mdl[i]->Forced_Hide_Off();
-        for (i = MDL_CASTLE; i < MDL_CASTLE_END; i++)
+        for (i = MDL_OUTER; i < MDL_OUTER_END; i++)
             pScrSetWork->mdl[i]->Forced_Hide_On();
     }
     if (!Flg_ck(Sys.roomFlag, FLAG_FIRE + 5) && Flg_ck(Sys.roomFlag, FLAG_HIT + 5)) {
@@ -759,9 +759,9 @@ void r008::fire_eff_set_move()
         effect_sys.eff_del(EFF_CASTLE, cEFF_SYSTEM::EFF_KIND_ROOM, NULL, NULL, 0);
         effect_sys.par_del(EFF_PAR_SPARK, 0, NULL, 1);
         g_rScr->SetEvClip(-1);
-        for (i = MDL_FRONT; i < MDL_FRONT_END; i++)
+        for (i = MDL_INNER; i < MDL_INNER_END; i++)
             pScrSetWork->mdl[i]->Forced_Hide_On();
-        for (i = MDL_CASTLE; i < MDL_CASTLE_END; i++)
+        for (i = MDL_OUTER; i < MDL_OUTER_END; i++)
             pScrSetWork->mdl[i]->Forced_Hide_Off();
     }
 }

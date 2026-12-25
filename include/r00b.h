@@ -141,8 +141,8 @@ public:
         FLAG_GATE_OPEN2 = 9,
         FLAG_GATE_OPEN3 = 10,
         FLAG_HONJIN = 11,        /* the gauge is empty */
-        FLAG_BEACON_HIT = 12,    /* 12 to 17: the player reaches a place with beacons */
-        FLAG_BEACON = 18,        /* 18 to 23: the beacons of this place burn, all others do not */
+        FLAG_BEACON_HIT = 12,    /* 12 to 17: the player reaches an area; all but the first have beacons */
+        FLAG_BEACON = 18,        /* 18 to 23: the beacons of this area burn, all others do not */
         FLAG_KIBA_END_UNIT = 25, /* the allies come after a message */
         FLAG_KIBA_PANEL = 26,    /* the panel when the cavalry starts */
         FLAG_KIBA_PANEL_WAIT = 27,

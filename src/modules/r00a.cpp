@@ -200,9 +200,9 @@ void cEv00a_Win::Event_End()
     u32 i;
 
     Flg_on(Sys.roomFlag, ROOM_FLAG_WIN);
-    for (i = r00a::MDL_FRONT; i < r00a::MDL_FRONT_END; i++)
+    for (i = r00a::MDL_INNER; i < r00a::MDL_INNER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_Off();
-    for (i = r00a::MDL_CASTLE; i < r00a::MDL_CASTLE_END; i++)
+    for (i = r00a::MDL_OUTER; i < r00a::MDL_OUTER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_Off();
 }
 
@@ -296,8 +296,8 @@ void r00a::r_Initialize()
         { FLAG_HIT + 9, MDL_HIT + 9, HIT_OBJ_NORMAL },
         { FLAG_HIT + 10, MDL_HIT + 10, HIT_OBJ_NORMAL },
         { FLAG_HIT + 11, MDL_HIT + 11, HIT_OBJ_NORMAL },
-        { FLAG_DISP_FRONT, MDL_HIT_FRONT, HIT_OBJ_NORMAL },
-        { FLAG_DISP_CASTLE, MDL_HIT_CASTLE, HIT_OBJ_NORMAL }
+        { FLAG_DISP_INNER, MDL_HIT_INNER, HIT_OBJ_NORMAL },
+        { FLAG_DISP_OUTER, MDL_HIT_OUTER, HIT_OBJ_NORMAL }
     };
     set_Hit_Obj_Event(14, hitObj);
 
@@ -340,7 +340,7 @@ void r00a::StartEvt_End()
     Flg_on(Sys.roomFlag, FLAG_EFF + 1);
     eff_set(1);
     g_rScr->SetEvClip(0);
-    for (i = MDL_CASTLE; i < MDL_CASTLE_END; i++)
+    for (i = MDL_OUTER; i < MDL_OUTER_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_On();
     Scenario->Set_TimeEvent(FLAG_MSG_0, 3600);
     Scenario->Set_TimeEvent(FLAG_MSG_1, 10800);
@@ -445,25 +445,25 @@ void r00a::disp_ctrl()
     cScrSetMdl *mdl;
     u32 i;
 
-    if (Flg_ck(Sys.roomFlag, FLAG_DISP_FRONT)) {
-        Flg_off(Sys.roomFlag, FLAG_DISP_FRONT);
-        revive_Hit_Obj_Event(FLAG_DISP_FRONT, 1);
-        for (i = MDL_FRONT; i < MDL_FRONT_END; i++) {
+    if (Flg_ck(Sys.roomFlag, FLAG_DISP_INNER)) {
+        Flg_off(Sys.roomFlag, FLAG_DISP_INNER);
+        revive_Hit_Obj_Event(FLAG_DISP_INNER, 1);
+        for (i = MDL_INNER; i < MDL_INNER_END; i++) {
             mdl = pScrSetWork->mdl[i];
             mdl->Forced_Hide_Off();
         }
-        for (i = MDL_CASTLE; i < MDL_CASTLE_END; i++) {
+        for (i = MDL_OUTER; i < MDL_OUTER_END; i++) {
             mdl = pScrSetWork->mdl[i];
             mdl->Forced_Hide_On();
         }
-    } else if (Flg_ck(Sys.roomFlag, FLAG_DISP_CASTLE)) {
-        Flg_off(Sys.roomFlag, FLAG_DISP_CASTLE);
-        revive_Hit_Obj_Event(FLAG_DISP_CASTLE, 1);
-        for (i = MDL_CASTLE; i < MDL_CASTLE_END; i++) {
+    } else if (Flg_ck(Sys.roomFlag, FLAG_DISP_OUTER)) {
+        Flg_off(Sys.roomFlag, FLAG_DISP_OUTER);
+        revive_Hit_Obj_Event(FLAG_DISP_OUTER, 1);
+        for (i = MDL_OUTER; i < MDL_OUTER_END; i++) {
             mdl = pScrSetWork->mdl[i];
             mdl->Forced_Hide_Off();
         }
-        for (i = MDL_FRONT; i < MDL_FRONT_END; i++) {
+        for (i = MDL_INNER; i < MDL_INNER_END; i++) {
             mdl = pScrSetWork->mdl[i];
             mdl->Forced_Hide_On();
         }

@@ -259,7 +259,7 @@ void RoomBase::RoomBase_init()
         Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEv2_init(stageCSTex, FILE_CINEMA_TEX);
     }
     bossDieCam = 1;
-    bgmBack = 0;
+    bgmShortFade = 0;
     oldBgmChannel = cADX::CHANNEL_NONE;
     bgmChannel = cADX::CHANNEL_NONE;
     bossDieCamData = (u8 *)FileReadAlloc(FILE_BOSS_DIE_CAM, cMemory::HEAP_DEFAULT, NULL);
@@ -1645,14 +1645,14 @@ int RoomBase::isMissionPanelMode()
     return missionPanelStep;
 }
 
-/* Changes the music. back: the previous music returns after the next event. */
-void RoomBase::change_StageBGM(u32 no, u32 fadeOutTime, u32 fadeInTime, u8 back)
+/* Changes the music. shortFade: when the next event ends, the fades that still run are shortened to 10 frames. */
+void RoomBase::change_StageBGM(u32 no, u32 fadeOutTime, u32 fadeInTime, u8 shortFade)
 {
     if (PlCtrl.ckPlEquipBit(PL_EQUIP_OWN_BGM) == 1)
         return;
     oldBgmChannel = Adx.getChannelByPurpose(cADX::PURPOSE_BGM);
     bgmChannel = Adx.changeStream(cADX::PURPOSE_BGM, no, fadeOutTime, fadeInTime, 0, 100, 100.0f, 0.0f);
-    bgmBack = back;
+    bgmShortFade = shortFade;
 }
 
 void RoomBase::fadeout_StageBGM(u32 fadeTime)
@@ -1663,13 +1663,13 @@ void RoomBase::fadeout_StageBGM(u32 fadeTime)
     oldBgmChannel = Adx.getChannelByPurpose(cADX::PURPOSE_BGM);
     if (oldBgmChannel != cADX::CHANNEL_NONE) {
         Adx.fadeSetStream(oldBgmChannel, cADX::FADE_OUT, fadeTime, Adx.getFadeVolumeRate(oldBgmChannel));
-        bgmBack = 1;
+        bgmShortFade = 1;
     }
 }
 
 void RoomBase::check_StageBGM()
 {
-    if (!bgmBack)
+    if (!bgmShortFade)
         return;
     if (PlCtrl.ckPlEquipBit(PL_EQUIP_OWN_BGM) == 1)
         return;
@@ -1680,7 +1680,7 @@ void RoomBase::check_StageBGM()
         if (rate != -1.0f && rate < 100.0f)
             Adx.fadeSetStream(bgmChannel, cADX::FADE_IN, 10, rate);
     }
-    bgmBack = 0;
+    bgmShortFade = 0;
 }
 
 void RoomBase::create_EvtArrow()
@@ -1787,7 +1787,7 @@ int RoomBase::checkSquareSE(f32 *outer, f32 *inner)
     return 0;
 }
 
-/* The last commander is defeated: from now on the player cannot be hit. */
+/* The enemy lord is defeated: from now on the player cannot be hit. */
 void RoomBase::BossDie_Second()
 {
     set_Common_Flag(COMMON_LAST_EVENT, 1);
