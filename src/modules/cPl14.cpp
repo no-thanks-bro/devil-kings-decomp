@@ -449,7 +449,7 @@ void cPl14::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* Sends out a hawk that flies straight ahead. */
+/* Sends out a hawk at frame 47: it comes down from above the player, flies on close to the ground and rises again. */
 void cPl14::r1_Attack_ryuha0()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA0);
@@ -526,7 +526,7 @@ void cPl14::r1_Attack_ryuha0()
     }
 }
 
-/* Quick attacks as long as the button is pressed often enough, and a last one that knocks the enemies away. */
+/* Quick attacks of two hits each, as long as the button is pressed often enough, and a last one that knocks the enemies away. */
 void cPl14::r1_Attack_ryuha1()
 {
     u8 motionNo;
@@ -761,7 +761,7 @@ void cPl14::r1_Attack_ryuha3()
     }
 }
 
-/* Like special attack 0, but with one hawk after the other (frames 47 to 83), each up to 30 degrees to the side. */
+/* Like special attack 0, but with a hawk every 5 frames (frames 47 to 83), each up to 30 degrees to the side. */
 void cPl14::r1_Attack_ryuha4()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA4);

@@ -543,7 +543,7 @@ void cPl13::r0_init()
     effect_sys.emi_set(PL_EFF_BIG_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
-/* A combo of eight attacks; the fourth one hits the ground. */
+/* A combo of eight attacks; the fourth one hits the ground, the last one knocks the enemies away. */
 void cPl13::r1_lAttack()
 {
     switch (rno2) {
@@ -606,7 +606,7 @@ void cPl13::r1_lAttackBack()
     }
 }
 
-/* Attacks again and again as long as the button is pressed; seqFreeChk() makes the hits. */
+/* Attacks with the left hand again and again as long as the button is pressed; seqFreeChk() makes the hits. */
 void cPl13::r1_l2Attack()
 {
     setAttackType(CPL_ATK_TYPE_L2);
@@ -941,7 +941,8 @@ void cPl13::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
-/* Starts the mountain mode: the player is slow and cannot jump, but no hit interrupts him, and enemies near him are hurt. */
+/* Starts the mountain mode: the player is slow and cannot jump, but no hit interrupts him, and
+   enemies near him are knocked away. */
 void cPl13::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1051,9 +1052,9 @@ void cPl13::r1_Attack_ryuha9()
     checkPadChangeAction(&seq);
 }
 
-/* An attack in front of the player (frames 57 to 59) and one with a long range (frames 61 to 67); then things fall
-   from the sky in front of the camera (frames 245 to 415), and the last attack has the longest range (frames 424 to
-   432). */
+/* Ends the mode. An attack in front of the player (frames 57 to 59) and one with a long range (frames 61 to 67); then things
+   fall from the sky in front of the camera and hit there (frames 247 to 412), and the spear hits too; the last attack has
+   the longest range (frames 424 to 432). */
 void cPl13::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;

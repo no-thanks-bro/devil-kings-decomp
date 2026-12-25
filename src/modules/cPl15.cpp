@@ -514,7 +514,7 @@ void cPl15::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
-/* A combo of eight attacks; the fourth to the sixth hit with the foot and the body instead of the weapons. */
+/* A combo of eight attacks; the fourth and the fifth hit with the right foot, the sixth with the body, the others with the weapons. */
 void cPl15::r1_lAttack()
 {
     switch (rno2) {
@@ -620,7 +620,7 @@ struct L2_SHOT
     u8 partsNo; /* 0x4 */
 };
 
-/* A combo of eight attacks; in each of them two to eight shots fly straight ahead. */
+/* A combo of eight attacks; in each of them two to eight shots fly straight ahead, the weapons themselves do not hit. */
 void cPl15::r1_l2Attack()
 {
     u32 motionNo;
@@ -725,7 +725,7 @@ void cPl15::r1_l2AttackBack()
     }
 }
 
-/* Three attacks in the air; the third lifts the player up, and so does each one that hits. */
+/* Three attacks in the air: with the left weapon, the right one and both; the third lifts the player up, and so does each one that hits. */
 void cPl15::r1_lAttackJump()
 {
     int motionNo[] = {MOT_L_ATTACK_JUMP, MOT_L_ATTACK_JUMP + 1, MOT_L_ATTACK_JUMP + 2};
@@ -884,7 +884,7 @@ void cPl15::r1_hAttackJump()
     }
 }
 
-/* Three attacks while the player glides. */
+/* Three attacks with the right weapon while the player glides. */
 void cPl15::r1_lAttackKakku()
 {
     int motionNo[] = {MOT_L_ATTACK_KAKKU, MOT_L_ATTACK_KAKKU + 1, MOT_L_ATTACK_KAKKU + 2};
@@ -954,7 +954,7 @@ void cPl15::r1_lAttackKakku()
     }
 }
 
-/* A heavy attack while the player glides; it counts as a light one in the air (CPL_ATK_TYPE_JUMP_L). */
+/* A heavy attack with the right weapon while the player glides; it counts as a light one in the air (CPL_ATK_TYPE_JUMP_L). */
 void cPl15::r1_hAttackKakku()
 {
     zanzouKindSub = 0;
@@ -1152,7 +1152,7 @@ void cPl15::moguri_eff_set()
     }
 }
 
-/* A flash of light in front of the player that stuns the enemies. */
+/* A flash of light in front of the player that stuns the enemies and cannot be guarded. */
 void cPl15::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1198,7 +1198,7 @@ void cPl15::r1_Attack_ryuha2()
 }
 
 /* Used right after being hit (plCk): the player fades away, gets some health back, appears above the place and falls
-   down. */
+   down; the fall hits, and the landing up to frame 10. */
 void cPl15::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1319,7 +1319,7 @@ void cPl15::r1_Attack_ryuha3()
     checkPadChangeAction(&seq);
 }
 
-/* Makes a whirlwind (cPlWep1505). */
+/* Makes a whirlwind that moves forward for 120 frames (cPlWep1505). */
 void cPl15::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1405,7 +1405,7 @@ void cPl15::r1_Attack_ryuha5()
     checkPadChangeAction(&seq);
 }
 
-/* The player's three doubles attack all around her (cPlWep1505), and the stick moves her; an attack all around ends it. */
+/* The player's weapons and her three doubles (cPlWep1505) attack all around her, and the stick moves her; an attack all around ends it. */
 void cPl15::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
