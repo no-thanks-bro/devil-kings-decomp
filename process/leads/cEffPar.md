@@ -8,3 +8,4 @@
 - `lreg.py` prints only saved registers. For scratch registers read the block in `.sched` and `.lreg` (`cc1plus -da`); `gcse.py` shows no difference for these functions.
 - `fire_init` solved: `layerNum = 2` stands again in the `if` for STAGE_ANEGAWA; its second store is deleted late, see `process/idioms.md`.
 - `ame_draw`: `VEC ofs = { .. };` (initializer), `effect_sys` through the inline getter `effSys()` at its place in the loop over k, `j` at the top and `i` in its `for`.
+- The bit `EFF_NO_DRAW`: `*p = noDraw ? *p | EFF_NO_DRAW : *p;` in `fire_draw` and `ame_draw`; `fire_draw_sprite` needs `setNoDraw()` with both values made first (`movn`), 13 other forms give a branch.

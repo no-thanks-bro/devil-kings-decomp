@@ -70,6 +70,7 @@ cEFF_SRP *cEFF_SRP::srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
             size[2] += data->sizeRand * Rand_set_sp1_1();
             break;
     }
+    /* drawType is set only below: here and at the far end it is still that of the band that was in this place of the list before. */
     switch (drawType) {
         case EFF_DRAW_BAND:
         case EFF_DRAW_6:
@@ -614,8 +615,8 @@ int cEFF_SRP::draw(u32 *a, u32 *b)
 }
 
 /* Writes the packet of the band and returns its size. First every place goes to the screen, in the scratchpad: pos, its distance w and
-   whether it lies outside (clip), two for each link. Then come four corners for each link, those of the next one twice; their texture is divided by w[i] and w[i + 1],
-   as if there was one w for each link. */
+   whether it lies outside (clip), two for each link. Then come four corners for each link, those of the next one twice. Their texture is
+   divided by w[i] and w[i + 1], as if there was only one w for each link. */
 int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
 {
     VEC color; /* written, but not read */
