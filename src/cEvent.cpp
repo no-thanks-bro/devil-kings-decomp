@@ -442,7 +442,7 @@ void cEvent::evtSet(EVENT_COMMAND_LIST *list)
 {
     playing = 1;
     work = list->work;
-    playing = 1; /* FAKE: the same store a second time, the compiler leaves it out; only the registers show it */
+    playing = 1; /* FAKE: set a second time; no code comes from it, but without it other registers are used */
     frame = 0;
     endFrame = list->endFrame;
     for (u32 i = 0; i < MODEL_MAX; i++) {

@@ -1057,7 +1057,7 @@ void cWeaponSelect::select_TECH()
                         work[WORK_TECH_CHECK + techCursor].action = SS_ON;
                         work[WORK_TECH_CHECK + techCursor].timer = 0;
                         SndSE.seReq2D(Game.get_core0BankNo(), SE_EQUIP, 0);
-                        goto back; /* FAKE: the way back is there only once, and stands before the last branch */
+                        goto back; /* FAKE: a jump into another block; both choices lead back with the same code */
                     } else {
                         SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
                     }
@@ -1179,7 +1179,7 @@ void cWeaponSelect::select_WEAPON()
             work[WORK_WEAPON_CURSOR].action = SS_ON;
             work[WORK_WEAPON_CURSOR].timer = 0;
             isWeaponDetail = 0;
-            goto select; /* FAKE: the choice is shown there only once, at the end of the next case */
+            goto select; /* FAKE: a jump into the next case, where the choice is shown */
         } else {
             if (SELECT_PLAYER.weaponLevel[weaponCursor]) {
                 Game.SetupPlusParameterW(Game.selectPlayerNo, weaponCursor);
@@ -2928,7 +2928,7 @@ void cWeaponSelect::ss_w_prog_type09(SSWk *wk)
                 texNo = ws_ItemTexData[i];
                 poly4FT[wk->polyNo]->SetVramInfo(texNo);
                 cell = wk->kind % 4;
-                /* FAKE: cell only in the second line */
+                /* FAKE: cell in one of the two lines only; with it in both, or in none, it is another code */
                 uv[0] = WS_type09_ItemUVData[wk->kind % 4][0] * w;
                 uv[1] = WS_type09_ItemUVData[cell][1] * h;
                 uv[2] = uv[0] + w;
@@ -2987,7 +2987,7 @@ off:
                 wk->action = SS_OFF;
                 item = SELECT_PLAYER.item[wk->kind];
                 if (item == ITEM_EMPTY)
-                    goto off; /* FAKE: the same as without a picture, and there only once */
+                    goto off; /* FAKE: a jump back into the case above */
                 texNo = ws_ItemTexData[item / 4];
                 item %= 4;
                 ss_w_get_UV(wk, uv);

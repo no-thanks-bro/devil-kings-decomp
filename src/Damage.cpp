@@ -98,7 +98,7 @@ int cDamage::attack_ck()
             break;
         if (pl->dm.isHit == 1)
             break;
-        do { /* FAKE: a loop that left no code stood here */
+        do { /* FAKE: a loop that runs once; no code comes from it, but without it other registers are used */
         } while (0);
         if (pl->emflg & EMFLG_NO_HIT)
             break;

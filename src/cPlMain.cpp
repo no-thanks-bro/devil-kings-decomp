@@ -1905,11 +1905,10 @@ void cPl::setSpComboLight(u8 dark, int time)
         add[2] = 0.25f;
         add[3] = 0.0f;
         WorldLight.GetInitAmbScr(init);
-        /* FAKE: an empty switch; the game tests the player here and does nothing, which ones is not known */
+        /* FAKE: an empty switch; no test of it is in the code, but without it other registers are used */
         switch (id) {
         case LORD_TOSHIIE:
         case LORD_MITSUHIDE:
-            break;
         case LORD_RANMARU:
             break;
         }

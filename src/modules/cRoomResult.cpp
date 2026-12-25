@@ -882,7 +882,7 @@ void cRoomResult::score_move()
             if (countRest <= 0 && countExp >= SELECT_PLAYER.exp) {
                 bar = &work[WORK_EXP_BAR];
                 bar->w = barW;
-                goto end; /* FAKE: the two ends of the counting share their code */
+                goto end; /* FAKE: a jump into another block; both ends of the counting have the same code */
             }
             if (barW >= EXP_BAR_W)
                 barW = EXP_BAR_W;

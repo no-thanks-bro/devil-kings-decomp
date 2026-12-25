@@ -387,7 +387,7 @@ void MainGsSetDefDBuffDc(capGsDBuffDc *dbuff, s16 psm, s16 w, s16 h, s16 ztest, 
         dbuff->disp[0].env.pmode.MMOD = 1;
         dbuff->disp[1].env.pmode.MMOD = 1;
         dbuff->disp[1].env.pmode.ALP = 0xFF;
-        int alp = 0xFF; /* FAKE: the game has this value in two registers */
+        int alp = 0xFF; /* FAKE: a variable for this one only; the game has the same value in two registers */
         dbuff->disp[0].env.pmode.ALP = alp;
     }
     dbuff->disp[0].dispfb1 = dbuff->disp[1].dispfb1 = SCE_GS_SET_DISPFB(VinfoSub[VRAM_COCKPIT].addr >> 5, 8, SCE_GS_PSMCT32, 0, 0);

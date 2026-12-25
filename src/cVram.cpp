@@ -274,7 +274,7 @@ u32 classVRAM::Mem2vram_addr_id(int fileNo, u32 *file, VRAM_SEND_TYPE type, u32 
             Vinfo[texNo].fileNo = -1;
             Vinfo[texNo].file = NULL;
         }
-        /* FAKE: all three do the same. The game only shows the test of VRAM_EM; the registers ask for one more that left no trace. */
+        /* FAKE: all three do the same; only the first test is in the code, without the second other registers are used */
         if (kind == VRAM_EM) {
             count++;
         } else if (type == VRAM_SEND_TIM2) {

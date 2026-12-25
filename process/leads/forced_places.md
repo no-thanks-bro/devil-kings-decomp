@@ -50,7 +50,6 @@ Match values of `tools/try.py`; "without" = the forced line simply left out.
 - sub_mori `cQue::push`: a flag `top` for both ways into the block: `int top = priority == TOP; if (!top) { search; top = now == first; }` 88.5% (one of the two jumps falls into place), set in both arms 65 to 89%: the comparison leaves an `xor`; `switch` with
   `case TOP` behind the search, `do { } while (0)` with `break`, `prev == ITEM_NONE`: 44 to 77%.
 - Traces only, they stay: cEnemyHuman, cPlMain, cPl02, CockpitParts_Counter, cVram.
-- cCamera `set_motion_frame`, `data = NULL;`: something sets the pointer again between the reads of `file->track[]` and the four starts of the lists, and nobody reads it. `data = file->track;` matches too. Excluded: the pointer used on as the start of any of the four lists, as `value` or as the cursor, `motion` read again.
 - cCamera `set_motion_frame`, `data = NULL;`: something sets the pointer again between the reads of `file->track[]` and the four starts of the lists, and nobody reads it. `data = file->track;` matches too. Excluded: the pointer used on as the start of any of the four lists, as `value` or as the cursor, `motion` read again. Ten more forms (`file` set in both arms of an `if`, `file` alone, a helper that copies `track[]`, `data` or a `u8 *` as the start of the lists, a loop, a pointer to `track`): 33 to 71%, 71% is the function without the line.
 - libgs `MappingT32`, `tex0 = 0;` in front of `tex0 |= ...`: not marked, the value is used; `tex0 = 0;` in the `default` of the switch matches too.
 - Menus, 25 December, `permute.py` (5 minutes each, 1,200 to 2,500 versions) from the version without the forced line. Nothing better than the start: cOption `move_Confirm` with the end written twice (97.4%), cStageSelect `init` without the three `bit = 1` (96.3%),
@@ -63,3 +62,18 @@ Match values of `tools/try.py`; "without" = the forced line simply left out.
 - cStageSelect `init`: without `bit = 1` 96.3%, `i = 1` 98.5%, `bit = 1` once in front of the `switch` 96.3%, `request = bit` 76%. `move`: `while (1) { ... break; }` matches too, so it is a loop that runs once; without it, the loop only around `no`,
   the mode, the lord or `extraStage` in a local: 71 to 77%.
 - cWeaponSelect (`select_TECH`, `select_WEAPON`, type09, type10): not tried again in this pass. A local asked twice does not fit the first two as they stand: the shared block lies before the last branch, or behind the tests of the pad.
+
+## 25 December, third pass
+
+- Solved: cCamera `set_motion_frame` (`file = NULL;` where it is declared, set again below), cEnemyHuman `hit_mark_eff_call` (`return` behind the condition), cPl02 `r1_Attack_ryuha2` (the remainder in a local that is not used; the division is in the code),
+  sub_vram (`GS_COLOR` is four bytes, `RGBA_WORD()` the word; all users of `libgs.h` match with it), cEffSrp (no mark: `work` is one variable for two things; `no` or `n` in its place 99.5 to 99.6%).
+- What `do { } while (0)` does: the first `cse` stops at the end of a loop, so an address behind it gets a register of its own. An `if` with an `else` that leaves no code does the same. cStageSelect `move`: `else special = STAGE_NONE;` in place of the loop.
+  Without effect there: an empty `else`, a `switch`, the call in the condition, inline functions; `set_roomNo()` in both arms 93%, `else Game.selectRoom = stage;` 95%, `else no = 0;` 96%. Look for the same cause in Damage, cPlMain, cMotion2, mc.
+- cStageSelect `init`: the stores of 1 in the cases use the register of `bit`, so `bit = 1` stood in each of them. `1 << i` in the loop, `bit` set at its declaration: 94 to 96%.
+- cWeaponSelect type10: the block twice (also as `if / else`, without `action`, `action` set later) 52 to 62%: `this` and `wk` change registers, so the block was there once when the registers were given. `select_TECH`: a flag for the way back 79 to 87%, its test
+  stays in the code; the constants of the block are loaded anew, so two ways lead into it. `select_WEAPON`: the choice twice 77%, behind the `switch` 86%. type09: `cell` in both lines as `s8`, `u8`, `int`, `i` 94.4%, `no` 86.5%, in none 92.2%.
+- cEvent `evtSet`: the constant 1 must live on behind the load of `list->work`; other orders, `work` set first, `i` outside: 58 to 79%.
+- cRoomResult `score_move`: the end twice, also with other names for the bar, 97.4 to 98.1%, `break` 99.2%, `if / else` with one end behind both 94 to 96%.
+- cVram `Mem2vram_addr_id`: `fileNo` must come before `kind` (`lreg.py`: 13 uses against 12, without the second test 11). `switch`, two arms, `||`, `&&`, a test of `sent`: 91.5%; a test of another type or of VRAM_EFF stays in the code (98 to 99%).
+- cPlMain `setSpComboLight`: no test of the player in the second half of the code; three cases with one `break` are enough. One or two cases, an `if`, nothing: 72.7%.
+- r007 `room_TimeEffect`: the share as a local, a constant, an inline function (three), the sum with `int`: 69%; added once at the end 64%.

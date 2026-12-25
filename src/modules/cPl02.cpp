@@ -787,9 +787,7 @@ void cPl02::r1_Attack_ryuha2()
         break;
     }
     ryuhaEffStep++;
-    if (ryuhaEffStep % 11 == 0) {
-        /* FAKE: an empty condition; the game does the division and uses the remainder for nothing */
-    }
+    int rest = ryuhaEffStep % 11; /* not used, but the game does the division */
     if (timer != 0) {
         timer2 %= 10;
         if (timer2 == 0) {

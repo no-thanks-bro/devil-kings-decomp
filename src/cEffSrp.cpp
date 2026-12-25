@@ -838,7 +838,7 @@ int cEFF_SRP::srp_3d_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
     otPri[Sys.bufferNo] += 10;
     otPri[Sys.bufferNo] &= 0x1F;
 
-    work = p->linkNo; /* FAKE: the same variable as for the size of the packet at the end */
+    work = p->linkNo;
     work--;
     int no = work & linkMask;
     for (link = 1; link < linkNum; link++) {
