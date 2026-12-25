@@ -1,14 +1,23 @@
-/* srp_polyline_draw__8cEFF_SRPP8cEFF_SRPPUiT2, 3,440 bytes, 99%: 16 instructions with other registers, everything else is the same.
-   Stuck: the address of otPri for `+= 10` gets $a0 and the one for `&= 0x1F` $v1, the game has $v1 and $a0. Calculated from .lreg, priority = floor(log2(uses)) * uses / length
-   in half instructions: 14/16 for the first (the sum for the root is mixed into it), 14/10 for the second. One use more in the first is enough: 24/16.
-   So something that is gone in the finished code uses that address once more, or the sum for the root stands in the life of the second.
-   Excluded: every place and order of the two lines of oldDir, the sum in a variable or an inline function, two of the steps in one line,
-   do { } while (0) around or behind the lines of otPri (it stays visible as another order), permute.py (14,000 versions). gcse.py: the same table for every form.
-   srp_3d_draw_tnd was solved by an `int` with two lives (see the source). Here `work = Sys.bufferNo; otPri[work] &= 0x1F;` with `work` as the size of the packet at the end does give the
-   address of `+= 10` its $v1, but then the last address has $v1 too and the index $v0: 97.4%. All three steps of the last address are $a0 in the game.
-   Without effect: `work` for `no - 1`, for the index or the value of `+= 10`; the squares in one or two float variables with two lives; a local pointer to effect_sys, CamWork or worldScreen
-   at five places (it is pulled to the start of the function, or changes other code); 1 to 5 addresses that vanish. 6 of them change the order of the floats.
-   Next idea: a value of this block with 4 uses in 2 instructions, in $v1 between the last two steps of otPri, that is gone in the finished code.
+/* srp_polyline_draw__8cEFF_SRPP8cEFF_SRPPUiT2, 3,440 bytes, 98.95%: 16 instructions with other registers, everything else is the same.
+   Stuck: the address of otPri for `+= 10` gets $a0 and the one for `&= 0x1F` $v1, the game has $v1 and $a0. The two touch each other in time, so they get different registers, and
+   the one with the higher priority gets $v1. Priority = floor(log2(uses)) * uses / length in half instructions: 14/16 for `+= 10` (mul.s, swc1 and add.s of the root lie in its life), 14/10 for `&= 0x1F`.
+   The game needs one of these three, and nothing of it is left in the finished code:
+   a) 1 use more of the address of `+= 10` (24/16; two uses in one more instruction: 27/18);  b) 3 instructions more in the life of `&= 0x1F`;  c) the three float instructions outside of the life of `+= 10`, and at least one between
+   the store of `>>= 6` and the load for `+= 10` (without it those two would not share $v1).
+   That a) is enough is shown by a form with 99.65%: `u32 *pri = &otPri[Sys.bufferNo]; *pri += 10;` in place of `otPri[Sys.bufferNo] += 10;` (also with a reference) gives every register of the game, here and in the other polyline,
+   but the address is then this + (n * 4 + 8), one addiu too many; the addiu makes the two uses. The game has otPri + n * 4. From a pointer to the array (`pri = otPri; pri += n;`,
+   `&tbl[n]`, `*(pri + n)`) the address is right and the use is gone again: 98.95%.
+   Other partial forms: an int for the index of `>>= 6` and `&= 0x1F` (`buf = Sys.bufferNo; otPri[buf] = otPri[Sys.bufferNo] & 0x1F;`): 99.42%, `+= 10` right, the last address all $v1.
+   What cannot be it, from the scheduler's table (-da -fsched-verbose-5, x.i.sched, block 8): addresses that vanish have the lowest rank and fill the free places from the front, so they always
+   lengthen `+= 10` first; an empty do { } while (0) in front of the root brings the life of `+= 10` from 8 to 6 instructions (`&=` has 5), but the edge stays visible in the second scheduling (97.45%).
+   Excluded: every place and order of the two lines of oldDir; the sum in a variable, also one shared with `dist` of the loop, or in an inline function; difference and length as inline functions on f32 *;
+   two of the steps in one line; all three steps in an inline function; SCREEN_X / SCREEN_Y in locals; getters for effect_sys, otPri, Sys (no effect), one that returns otPri[n] by reference (96.5%);
+   do { } while (0) around or behind the lines of otPri; `work` (the size of the packet at the end) for the index (97.4%), for `no - 1` or the value of `+= 10`; a pointer to effect_sys, CamWork, worldScreen.
+   permute.py: 14,000 versions, then about 79,500 more with the two lives from .lreg as part of the cost, most of them with extra steps for this block only (values read twice into one variable,
+   shared variables, the lines of otPri and oldDir laid into each other): nothing that gives the registers without code left over.
+   23 more forms by hand.
+   gcse.py: the same table for every form.
+   Next idea: b) by two reads of oldDir that are scheduled behind the store of `+= 10` and deleted as repeats; seen only in versions that calculate something else (8 against 7).
    Needs in the head of the file: SCREEN_X (512.0f / 640.0f), SCREEN_Y (224.0f / 480.0f). */
 int cEFF_SRP::srp_polyline_draw(cEFF_SRP *p, u32 *, u32 *)
 {
