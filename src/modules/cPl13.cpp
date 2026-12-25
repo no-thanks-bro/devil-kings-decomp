@@ -1104,7 +1104,7 @@ void cPl13::r1_spCombo()
                 from = hitPos;
                 to = hitPos;
                 from[1] += 500.0f;
-                to[1] -= 10000.0f;
+                to[1] -= FLOOR_DEPTH;
                 u32 *poly = cAD.HitCheck(num, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
                 if (num) {
                     cAD.getKoten(poly, 0, koten);
@@ -1135,7 +1135,7 @@ void cPl13::r1_spCombo()
                 timer2--;
                 if (timer2 <= 0) {
                     timer2 = 20;
-                    padVibReq(0, 20, 0, 0, 0, 0, NULL);
+                    padVibReq(PL_VIB_0, 20, 0, 0, 0, 0, NULL);
                 }
             }
             if (frame >= 424.0f && frame <= 432.0f) {
@@ -1174,7 +1174,7 @@ void cPl13::r1_spCombo()
                     from = hitPos;
                     to = hitPos;
                     from[1] += 500.0f;
-                    to[1] -= 10000.0f;
+                    to[1] -= FLOOR_DEPTH;
                     u32 *poly = cAD.HitCheck(num, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
                     if (num) {
                         cAD.getKoten(poly, 0, koten);
@@ -1199,7 +1199,7 @@ void cPl13::r1_spCombo()
                 effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
             }
             if (motFramePassCheck(453.0f))
-                padVibReq(1, 30, 0, 0x80, 0, 0, NULL);
+                padVibReq(PL_VIB_1, 30, 0, 0x80, 0, 0, NULL);
             if (motFramePassCheck(80.0f))
                 Flg_on(Sys.stopFlag, STOP_ENEMY);
             if (motFramePassCheck(240.0f))

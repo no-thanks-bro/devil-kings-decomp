@@ -552,7 +552,7 @@ void cPl12::r1_Attack_ryuha0()
                 if (motFramePassCheck(2.0f))
                     setSpComboLight(1, 30);
                 if (motFramePassCheck(64.0f))
-                    padVibReq(1, 30, 0, 0x80, 0, 0, NULL);
+                    padVibReq(PL_VIB_1, 30, 0, 0x80, 0, 0, NULL);
             }
         }
         break;

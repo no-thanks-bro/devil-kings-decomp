@@ -938,7 +938,7 @@ void cPl14::r1_spCombo()
         if (motFramePassCheck(7.0f) == 1)
             Flg_on(Sys.stopFlag, STOP_ENEMY);
         if (motFramePassCheck(172.0f) == 1) {
-            padVibReq(1, 10, 0, 0x80, 0, 0, NULL);
+            padVibReq(PL_VIB_1, 10, 0, 0x80, 0, 0, NULL);
             retSpComboLight(30);
             Flg_off(Sys.stopFlag, STOP_ENEMY);
             plSeReq3D(PL_SE_BANK_PL, 12, pos);

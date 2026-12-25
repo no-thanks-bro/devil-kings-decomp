@@ -3,17 +3,9 @@
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cEmCtrl.h"
+#include "cGame.h"
 
 /* The players that carry it */
-enum
-{
-    PL_ID_16 = 16,
-    PL_ID_17,
-    PL_ID_18,
-    PL_ID_19,
-    PL_ID_20
-};
-
 /* Where it hangs when no hand holds it */
 enum
 {
@@ -83,17 +75,17 @@ void cPlWep1600::Initialize()
     cParts::scale[0] = 1.0f;
     cParts::scale[1] = 1.0f;
     cParts::scale[2] = 1.0f;
-    if (plId == PL_ID_17 || plId == PL_ID_20)
+    if (plId == LORD_MOURI || plId == LORD_IMAGAWA)
         attachParent(parentPl, PARTS_17_20);
-    else if (plId == PL_ID_16 && subKind)
+    else if (plId == LORD_HOUJO && subKind)
         attachParent(parentPl, PARTS_16);
     else if (wepNo != 0)
         attachParent(parentPl, parentPl->get_jntNo(cPl::CPL_JNT_TBL_HAND_L));
     else
         attachParent(parentPl, parentPl->get_jntNo(cPl::CPL_JNT_TBL_HAND_R));
-    attackNum = pointTbl[plId - PL_ID_16].num;
+    attackNum = pointTbl[plId - LORD_HOUJO].num;
     keep_AttackTbl(attackNum);
-    ATTACK_POINT *point = pointTbl[plId - PL_ID_16].point;
+    ATTACK_POINT *point = pointTbl[plId - LORD_HOUJO].point;
     attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     for (u16 i = 0; i < (u32)attackNum; i++) {
         attackPartsNo[i] = point[i].partsNo;
@@ -102,25 +94,25 @@ void cPlWep1600::Initialize()
     }
     zanzouEffCallPartsNum = 1;
     switch (plId) {
-    case PL_ID_16:
+    case LORD_HOUJO:
         zanzouEff[0][0].partsNo = 0;
         zanzouEff[0][0].effNo = EFF_ZANZOU_PL16;
         break;
-    case PL_ID_18:
+    case LORD_TOKUGAWA:
         zanzouEff[0][0].partsNo = 0;
         zanzouEff[0][0].effNo = EFF_ZANZOU_PL18;
         break;
-    case PL_ID_19:
+    case LORD_CHOSOGABE:
         zanzouEff[0][0].partsNo = 0;
         zanzouEff[0][0].effNo = EFF_ZANZOU_PL19;
         zanzouEff[1][0].partsNo = 0;
         zanzouEff[1][0].effNo = EFF_ZANZOU_NONE;
         break;
-    case PL_ID_20:
+    case LORD_IMAGAWA:
         zanzouEff[0][0].partsNo = 0;
         zanzouEff[0][0].effNo = EFF_ZANZOU_PL20;
         break;
-    case PL_ID_17:
+    case LORD_MOURI:
     default:
         zanzouEff[0][0].partsNo = 0;
         zanzouEff[0][0].effNo = EFF_ZANZOU_NONE;
@@ -167,7 +159,7 @@ void cPlWep1600::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
 
 void cPlWep1600::plWepCk()
 {
-    if (parentPl->get_PlId() == PL_ID_19) {
+    if (parentPl->get_PlId() == LORD_CHOSOGABE) {
         if (parentPl->motion.motion[MOTION_HALF_0].motionNo == MOT_TAME)
             wepFlag |= WEP_FLAG_CLOTH_RESET;
         else

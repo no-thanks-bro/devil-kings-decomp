@@ -1437,7 +1437,7 @@ int cPl07::setHomingData(cEnemy **list, MTX target, u16 num)
     top = start;
     bottom = start;
     top[1] += 200.0f;
-    bottom[1] -= 10000.0f;
+    bottom[1] -= FLOOR_DEPTH;
     u32 *poly = cAD.HitCheck(hit, top, bottom, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, hitPos);

@@ -928,7 +928,7 @@ void cPl04::r1_Attack_ryuha2()
             ang[1] = Adjust_theta(ang[1] + gatlingTurn * (PI / 180.0f));
         }
         if (motion.motion[MOTION_HALF_0].motionNo == MOT_RYUHA2_SHOT)
-            padVibReq(1, 1, 0, 0x80, 0, 0, NULL);
+            padVibReq(PL_VIB_1, 1, 0, 0x80, 0, 0, NULL);
         if (gatlingNum < 10) {
             if (check_EmPl())
                 nextOn = 1;
@@ -1304,7 +1304,7 @@ void cPl04::r1_spCombo()
     if (motFramePassCheck(201.0f) == 1) {
         effect_sys.emi_set(EFF_SP_COMBO_SCREEN, NULL, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         Flg_off(Sys.stopFlag, STOP_ENEMY);
-        padVibReq(1, 87, 0, 0x80, 0, 0, NULL);
+        padVibReq(PL_VIB_1, 87, 0, 0x80, 0, 0, NULL);
         plSeReq3D(PL_SE_BANK_PL, 11, pos);
     }
 }

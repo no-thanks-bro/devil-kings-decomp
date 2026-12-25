@@ -420,7 +420,7 @@ void cPlWep0905::r1_typhoon()
         copyVec(start, move);
         copyVec(end, move);
         start[1] += 50.0f;
-        end[1] -= 10000.0f;
+        end[1] -= FLOOR_DEPTH;
         poly = cAD.HitCheck(hit, start, end, ATARI_GROUND_PL, 0, 0, NULL, NULL);
         if (hit) {
             cAD.getKoten(poly, 0, koten);
@@ -661,7 +661,7 @@ void cPlWep0905::set_typhoon_pos(f32 angle, f32 dist)
     copyVec(start, move);
     copyVec(end, move);
     start[1] += 50.0f;
-    end[1] -= 10000.0f;
+    end[1] -= FLOOR_DEPTH;
     poly = cAD.HitCheck(hit, start, end, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, koten);

@@ -834,7 +834,7 @@ void cPl05::r1_Attack_ryuha3()
         timer2 = 0;
         timer4 = 7;
         ryuhaSpeed = 1.0f;
-        padVibReq(1, 30, 0, 0x80, 0, 0, NULL);
+        padVibReq(PL_VIB_1, 30, 0, 0x80, 0, 0, NULL);
         plSeReq3D(PL_SE_BANK_USERYUHA, 2, pos);
         rno2++;
     case 7:

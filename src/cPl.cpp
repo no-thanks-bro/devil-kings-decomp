@@ -201,9 +201,9 @@ void cPl::commonInitialize()
     tobiNo = TOBI_NONE;
     criticalRate = criticalAdd + 5;
     int plId = get_PlId();
-    if (plId == 21) {
-        effect_sys.loadEmiData(FILE_PL_EFFECT + 21);
-        plId = 11;
+    if (plId == PL_ID_MECHA) {
+        effect_sys.loadEmiData(FILE_PL_EFFECT + PL_ID_MECHA);
+        plId = LORD_XAVIER;
     }
     effect_sys.loadEmiData(plId + FILE_PL_EFFECT);
     f32 scaleAdd = 0.0f;
@@ -283,7 +283,7 @@ void cPl::commonInitialize()
     startPos = pos;
     startAng = pos;
     startPos[1] += 10000.0f;
-    startAng[1] -= 10000.0f;
+    startAng[1] -= FLOOR_DEPTH;
     u32 *poly = cAD.HitCheck(hit, startPos, startAng, 0xFFFF, 0, 0, NULL, NULL);
     if (hit != 0) {
         cAD.getKoten(poly, 0, hitPos);
@@ -939,7 +939,7 @@ void cPl::r1_guardLoop()
             plSeReq3D(PL_SE_BANK_PL, 0x30, pos);
         }
         int plId = get_PlId();
-        if (plId == 8) {
+        if (plId == LORD_ITSUKI) {
             u32 motionNo = motion.motion[MOTION_HALF_0].motionNo;
             cMotion2 *m = &motion;
             switch (motionNo) {
@@ -962,7 +962,7 @@ void cPl::r1_guardLoop()
                 break;
             }
         } else {
-            if (plId == 2)
+            if (plId == LORD_YUKIMURA)
                 timer = 3;
             motion.setMotion(motionPtr, PL_MOT_GUARD, NULL, 0, sequencePtr, PL_MOT_GUARD, 0.0f, 10.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
@@ -973,7 +973,7 @@ void cPl::r1_guardLoop()
     }
     case 1: {
         int plId = get_PlId();
-        if (plId == 8) {
+        if (plId == LORD_ITSUKI) {
             if (timer == 0) {
                 if (!motStopTimer)
                     timer++;
@@ -982,7 +982,7 @@ void cPl::r1_guardLoop()
                                  _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
                 timer = -1;
             }
-        } else if (plId == 2) {
+        } else if (plId == LORD_YUKIMURA) {
             if (--timer <= 0) {
                 timer = 9;
                 plSeReq3D(PL_SE_BANK_PLCOM, 0xB4, pos);
@@ -1591,7 +1591,7 @@ void cPl::r1_DownDamage()
         } else {
             int isLong = 0;
             timer++;
-            if ((dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == 6 && dm.atk.type == CPL_ATK_TYPE_L)
+            if ((dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == LORD_KENSHIN && dm.atk.type == CPL_ATK_TYPE_L)
                 isLong = dm.atk.no == 8;
             if (isLong) {
                 if (timer < 40)
@@ -1712,7 +1712,7 @@ void cPl::r1_bound_Damage()
                 setRno12(PL_RNO1_AO_DOWN_DAMAGE, 0);
             timer++;
             if (dm.emflg & EMFLG_PL) {
-                if (PlCtrl.pPl->getId() == 4 && dm.atk.type == CPL_ATK_TYPE_L) {
+                if (PlCtrl.pPl->getId() == LORD_NOUHIME && dm.atk.type == CPL_ATK_TYPE_L) {
                     if (dmComboNum >= 2)
                         setDmCnt(2);
                 } else {
@@ -2288,7 +2288,7 @@ void cPl::r1_Tame()
             if (++timer > 120)
                 setRno12(PL_RNO1_WAIT, 0);
             motion.moveMotion();
-            if (get_PlId() == 16)
+            if (get_PlId() == LORD_HOUJO)
                 effect_sys.emi_set(EFF_TAME_16, NULL, NULL, partsMat(plWep[0]->getPartsPtr(0)), plWep[0], 0,
                                    cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 2);
             if (--timer4 <= 0) {
@@ -2385,7 +2385,7 @@ void cPl::r1_Kakku()
             start = pos;
             end = pos;
             start[1] = pos[1] + 5.0f;
-            end[1] -= 10000.0f;
+            end[1] -= FLOOR_DEPTH;
             u32 *poly = cAD.HitCheck(hit, start, end, ATARI_GROUND_PL, 0, 0, NULL, NULL);
             if (hit) {
                 cAD.getKoten(poly, 0, hitPos);
@@ -2423,7 +2423,7 @@ void cPl::r1_Kakku()
     case 2:
         if (!motStopTimer) {
             motion.moveMotion();
-            if (get_PlId() == 15)
+            if (get_PlId() == LORD_KASUGA)
                 stopCloth(2);
         }
         if (plFlag & PLFLG_GROUND) {
@@ -2472,7 +2472,7 @@ void cPl::r1_KakkuLand()
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 setRno12(PL_RNO1_WAIT, 0);
-            else if (get_PlId() == 9 && motFramePassCheck(0.0f) == 1)
+            else if (get_PlId() == LORD_SASUKE && motFramePassCheck(0.0f) == 1)
                 effect_sys.emi_set(EFF_KAKKU_LAND_9, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0,
                                    0);
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
@@ -2746,7 +2746,7 @@ void cPl::r1_umalAttack()
             } else {
                 int id = get_PlId();
                 u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
-                if (id == 7 && (seq & PL_SEQ_EFF))
+                if (id == LORD_RANMARU && (seq & PL_SEQ_EFF))
                     effect_sys.emi_set(EFF_UMA_L_ATTACK_7, NULL, NULL, partsMat(plWep[0]->getPartsPtr(0)), plWep[0], 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
@@ -3527,12 +3527,12 @@ void cPl::get_plNullMove(f32 *move, f32 *turn)
 {
     u32 id = get_PlId();
     switch (id) {
-    case 7:
-    case 11:
-    case 21:
-    case EM_ID_PL_TOP + 7:
-    case EM_ID_PL_TOP + 11:
-    case EM_ID_PL_TOP + 21:
+    case LORD_RANMARU:
+    case LORD_XAVIER:
+    case PL_ID_MECHA:
+    case EM_ID_PL_TOP + LORD_RANMARU:
+    case EM_ID_PL_TOP + LORD_XAVIER:
+    case EM_ID_PL_TOP + PL_ID_MECHA:
         motion.getNullMove(move, turn, true);
         break;
     default:

@@ -1144,7 +1144,7 @@ void cPl09::r1_Attack_ryuha3()
             start = pos;
             end = pos;
             start[1] = pos[1] + 5.0f;
-            end[1] -= 10000.0f;
+            end[1] -= FLOOR_DEPTH;
             u32 *poly = cAD.HitCheck(hit, start, end, ATARI_GROUND_PL, 0, 0, NULL, NULL);
             if (hit) {
                 cAD.getKoten(poly, 0, koten);

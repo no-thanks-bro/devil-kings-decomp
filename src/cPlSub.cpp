@@ -10,8 +10,6 @@
 #include "caplib.h"
 #include "global.h"
 
-#define FLOOR_DEPTH 10000.0f /* how far down the ground is looked for */
-
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /* Moves the player, but not through a wall: along it if it can. */
@@ -25,7 +23,7 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
     MTX mat;
     plFlag &= ~PLFLG_KABE;
     wallFlag = 0;
-    if (rno1 == PL_RNO1_RUN || (get_PlId() == 6 && rno1 == PL_RNO1_RYUHA3)) {
+    if (rno1 == PL_RNO1_RUN || (get_PlId() == LORD_KENSHIN && rno1 == PL_RNO1_RYUHA3)) {
         if (spStatFlag & SP_STAT_SPEED)
             rate = spStatSpeed;
         rate *= equipSpeedRate;

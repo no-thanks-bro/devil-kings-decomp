@@ -343,7 +343,7 @@ void cPl::Dm_ck()
             plFlag &= ~PLFLG_ARMOR;
         return;
     }
-    if (get_PlId() == 13 && dm.atk.type == ATK_CK_WORK::ATK_TYPE_TAMA) {
+    if (get_PlId() == LORD_TADAKATSU && dm.atk.type == ATK_CK_WORK::ATK_TYPE_TAMA) {
         plSeReq3D(PL_SE_BANK_PLCOM, 3, pos);
         setDamageEff();
         if (!(emflg & EMFLG_DIE_EVENT))
@@ -446,7 +446,7 @@ void cPl::Dm_ck()
     }
     if (check_EmPl()) {
         emplKind = PL_EMPL_ATTACK;
-        if (!(emflg & EMFLG_DIE_EVENT) && (dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == 4 && dm.atk.type == CPL_ATK_TYPE_L) {
+        if (!(emflg & EMFLG_DIE_EVENT) && (dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == LORD_NOUHIME && dm.atk.type == CPL_ATK_TYPE_L) {
             if (dmComboNum < 3 || (plStatus & PL_STATUS_KAIHI)) {
                 if (plStatus & PL_STATUS_KAIHI)
                     dmComboNum--;
@@ -478,11 +478,11 @@ void cPl::Dm_ck()
                             add++;
                         if (pl->wepKind == 5) {
                             switch (pl->getId()) {
-                            case 6:
-                            case 7:
-                            case 8:
-                            case 11:
-                            case 13:
+                            case LORD_KENSHIN:
+                            case LORD_RANMARU:
+                            case LORD_ITSUKI:
+                            case LORD_XAVIER:
+                            case LORD_TADAKATSU:
                                 add++;
                                 break;
                             }
@@ -535,11 +535,11 @@ void cPl::Dm_ck()
                         add++;
                     if (pl->wepKind == 5) {
                         switch (pl->getId()) {
-                        case 6:
-                        case 7:
-                        case 8:
-                        case 11:
-                        case 13:
+                        case LORD_KENSHIN:
+                        case LORD_RANMARU:
+                        case LORD_ITSUKI:
+                        case LORD_XAVIER:
+                        case LORD_TADAKATSU:
                             add++;
                             break;
                         }
@@ -575,12 +575,12 @@ void cPl::Dm_ck()
         if (emflg & EMFLG_DIE_EVENT) {
             effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, NULL, this, 0);
             if ((plFlag & PLFLG_AIR) || ((seq & PL_SEQ_AIR) && !(dmStatus & PL_DMST_FLY_BOUND))) {
-                padVibReq(2, 40, 0, 192, 0, 0, NULL);
+                padVibReq(PL_VIB_2, 40, 0, 192, 0, 0, NULL);
                 fly_dm_moveY_set();
                 setRno12(PL_RNO1_FLY_DIE, 0);
                 plFlag |= PLFLG_AIR;
             } else {
-                padVibReq(2, 80, 0, 192, 0, 0, NULL);
+                padVibReq(PL_VIB_2, 80, 0, 192, 0, 0, NULL);
                 setRno12(PL_RNO1_DIE, 0);
             }
             return;
@@ -588,12 +588,12 @@ void cPl::Dm_ck()
     }
     if (plFlag & PLFLG_NO_REEL) {
         nowDamage = -1;
-        padVibReq(0, 15, 0, 0, 0, 0, NULL);
+        padVibReq(PL_VIB_0, 15, 0, 0, 0, 0, NULL);
         return;
     }
-    if (get_PlId() == 13 && ((plFlag & PLFLG_AIR) || ((seq & PL_SEQ_AIR) && !(dmStatus & PL_DMST_FLY_BOUND)))) {
+    if (get_PlId() == LORD_TADAKATSU && ((plFlag & PLFLG_AIR) || ((seq & PL_SEQ_AIR) && !(dmStatus & PL_DMST_FLY_BOUND)))) {
         nowDamage = -1;
-        padVibReq(0, 15, 0, 0, 0, 0, NULL);
+        padVibReq(PL_VIB_0, 15, 0, 0, 0, 0, NULL);
         return;
     }
     plPiyoCk();
@@ -603,7 +603,7 @@ void cPl::Dm_ck()
             emflg &= ~EMFLG_DIE_EVENT;
         }
         nowDamage = -1;
-        padVibReq(0, 15, 0, 0, 0, 0, NULL);
+        padVibReq(PL_VIB_0, 15, 0, 0, 0, 0, NULL);
         return;
     }
     if (!check_EmPl() && dm.atk.kind == ATK_CK_WORK::ATK_KIND_WEAK) {
@@ -612,7 +612,7 @@ void cPl::Dm_ck()
         gamanTime = 60;
         gamanMax = 1300.0f;
         if (!(plFlag & PLFLG_PIYO) && !(dmStatus & PL_DMST_PIYO) && gamanDamage < gamanMax && (s8)gamanOn < 2) {
-            padVibReq(0, 15, 0, 0, 0, 0, NULL);
+            padVibReq(PL_VIB_0, 15, 0, 0, 0, 0, NULL);
             nowDamage = -1;
             return;
         }
@@ -621,7 +621,7 @@ void cPl::Dm_ck()
         comboCounter = 0;
         comboTimer = 0;
     }
-    padVibReq(1, 30, 0, 0x80, 0, 0, NULL);
+    padVibReq(PL_VIB_1, 30, 0, 0x80, 0, 0, NULL);
     effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, NULL, this, 0);
     if ((plFlag & PLFLG_AIR) || ((seq & PL_SEQ_AIR) && !(dmStatus & PL_DMST_FLY_BOUND))) {
         fly_dm_moveY_set();
@@ -668,7 +668,7 @@ void cPl::Dm_ck()
     } else if (dmStatus & PL_DMST_FLY_BOUND) {
         speedY = dmFlySpeedY2;
         gravity = dmFlyAddY2;
-        if (get_PlId() == 13) {
+        if (get_PlId() == LORD_TADAKATSU) {
             setRno12(PL_RNO1_L_DAMAGE, 0);
             plFlag &= ~PLFLG_PIYO;
             return;
@@ -707,7 +707,7 @@ void cPl::Dm_ck()
     } else {
         speedY = dmFlySpeedY;
         gravity = dmFlyAddY;
-        if (get_PlId() == 13) {
+        if (get_PlId() == LORD_TADAKATSU) {
             setRno12(PL_RNO1_L_DAMAGE, 0);
             plFlag &= ~PLFLG_PIYO;
             return;
@@ -1216,7 +1216,7 @@ void cPl::setWarpPos(f32 dist, f32, f32 r, MTX from, MTX out)
     copyVec(start, to);
     copyVec(end, to);
     start[1] += 50.0f;
-    end[1] -= 10000.0f;
+    end[1] -= FLOOR_DEPTH;
     poly = cAD.HitCheck(hit, start, end, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, hitPos);
@@ -1282,7 +1282,7 @@ int cPl::getAtkAttr()
 
 int cPl::getAtkAttrSub(CPL_ATK_TYPE type)
 {
-    if (get_PlId() == 13 && type == CPL_ATK_TYPE_FIRE_SHOT)
+    if (get_PlId() == LORD_TADAKATSU && type == CPL_ATK_TYPE_FIRE_SHOT)
         return ATK_CK_WORK::ATK_ATTR_FIRE;
     PL_ATTACK_SKILL *skill = &plSkill->attack[type];
     if (skill->useAttr) {
@@ -1321,7 +1321,7 @@ int cPl::getAtkFlagSub(CPL_ATK_TYPE type, int step)
         }
         break;
     }
-    if (get_PlId() == 1 && (plStatus & PL_STATUS_SP_COMBO))
+    if (get_PlId() == LORD_MASAMUNE && (plStatus & PL_STATUS_SP_COMBO))
         on |= ATK_CK_WORK::ATK_FLAG_SHIELD_BREAK | ATK_CK_WORK::ATK_FLAG_NO_GUARD;
     if (equipFlag & PL_EQUIPFLG_FRIEND) {
         on |= ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
@@ -1361,54 +1361,54 @@ void cPl::calcAttackAttrSub(u8 *attr, CPL_ATK_TYPE type)
         attr[0] = a;
     }
     switch (type) {
-    case 2:
-        no = 1;
+    case CPL_ATK_TYPE_JUMP_H:
+        no = ATK_CK_WORK::ATK_SE_PL_JUMP_H;
         break;
-    case 1:
-        no = 2;
+    case CPL_ATK_TYPE_JUMP_L:
+        no = ATK_CK_WORK::ATK_SE_PL_JUMP_L;
         break;
-    case 17:
-        no = 3;
+    case CPL_ATK_TYPE_L2:
+        no = ATK_CK_WORK::ATK_SE_PL_L2;
         break;
-    case 13:
-        no = 4;
+    case CPL_ATK_TYPE_SP:
+        no = ATK_CK_WORK::ATK_SE_PL_SP;
         break;
-    case 3:
-        no = 5;
+    case CPL_ATK_TYPE_RYUHA0:
+        no = ATK_CK_WORK::ATK_SE_PL_RYUHA0;
         break;
-    case 4:
-        no = 6;
+    case CPL_ATK_TYPE_RYUHA1:
+        no = ATK_CK_WORK::ATK_SE_PL_RYUHA1;
         break;
-    case 5:
-        no = 7;
+    case CPL_ATK_TYPE_RYUHA2:
+        no = ATK_CK_WORK::ATK_SE_PL_RYUHA2;
         break;
-    case 6:
-        no = 8;
+    case CPL_ATK_TYPE_RYUHA3:
+        no = ATK_CK_WORK::ATK_SE_PL_RYUHA3;
         break;
-    case 7:
-        no = 9;
+    case CPL_ATK_TYPE_RYUHA4:
+        no = ATK_CK_WORK::ATK_SE_PL_RYUHA4;
         break;
-    case 8:
-        no = 10;
+    case CPL_ATK_TYPE_RYUHA5:
+        no = ATK_CK_WORK::ATK_SE_PL_RYUHA5;
         break;
-    case 9:
-        no = 11;
+    case CPL_ATK_TYPE_RYUHA6:
+        no = ATK_CK_WORK::ATK_SE_PL_RYUHA6;
         break;
-    case 10:
-        no = 12;
+    case CPL_ATK_TYPE_RYUHA7:
+        no = ATK_CK_WORK::ATK_SE_PL_RYUHA7;
         break;
-    case 11:
-        no = 13;
+    case CPL_ATK_TYPE_RYUHA8:
+        no = ATK_CK_WORK::ATK_SE_PL_RYUHA8;
         break;
-    case 12:
-        no = 14;
+    case CPL_ATK_TYPE_RYUHA9:
+        no = ATK_CK_WORK::ATK_SE_PL_RYUHA9;
         break;
-    case 14:
-        no = 15;
+    case CPL_ATK_TYPE_GUARD_HAJIKI:
+        no = ATK_CK_WORK::ATK_SE_PL_GUARD_HAJIKI;
         break;
-    case 0:
+    case CPL_ATK_TYPE_L:
     default:
-        no = 0;
+        no = ATK_CK_WORK::ATK_SE_PL_L;
         break;
     }
     attr[1] = no;
@@ -1601,7 +1601,7 @@ void cPl::getlAttackHitCode(s8 step, u32 rnd, u8 kind, u32 *bank, u32 *no)
     u32 b;
     u32 n;
     int id = get_PlId();
-    if ((id == 8 && kind != 9) || (id == 15 && wepKind == 5)) {
+    if ((id == LORD_ITSUKI && kind != 9) || (id == LORD_KASUGA && wepKind == 5)) {
         b = wepBankNo;
         n = 8;
     } else {
@@ -1676,7 +1676,7 @@ void cPl::getRyuhaHitCode(u8 ryuha, s8 step, u32 *bank, u32 *no)
 {
     *bank = get_plSeBankNo(ryuhaHitSe[ryuha][step - 1].bank);
     *no = ryuhaHitSe[ryuha][step - 1].no;
-    if (get_PlId() == 6 && ryuha == 3 && step == 1)
+    if (get_PlId() == LORD_KENSHIN && ryuha == 3 && step == 1)
         *no += GameRnd() & 1;
 }
 
@@ -1685,24 +1685,24 @@ void cPl::getSpHitCode(s8 step, u32 *bank, u32 *no)
     u32 b;
     u32 n;
     switch (get_PlId()) {
-    case 1:
+    case LORD_MASAMUNE:
         b = plplComBankNo;
         n = step <= 5 ? 27 : 28;
         break;
-    case 3:
+    case LORD_NOBUNAGA:
         b = plplComBankNo;
         n = 27;
         break;
-    case 4:
-    case 5:
+    case LORD_NOUHIME:
+    case LORD_SHINGEN:
         b = plplComBankNo;
         n = 44;
         break;
-    case 8:
+    case LORD_ITSUKI:
         b = wepBankNo;
         n = 8;
         break;
-    case 10:
+    case LORD_MITSUHIDE:
         b = plplComBankNo;
         n = 30;
         break;
@@ -1788,9 +1788,9 @@ void cPl::setHitSe()
         no = Game.get_pRoom()->scrNo == 4 ? 6 : 7;
         bank = Game.get_pRoom()->get_stageBankNo();
         break;
-    case 0:
-    case 1:
-    case 2:
+    case ATK_CK_WORK::ATK_SE_PL_L:
+    case ATK_CK_WORK::ATK_SE_PL_JUMP_H:
+    case ATK_CK_WORK::ATK_SE_PL_JUMP_L:
         pl->getlAttackHitCode(dm.atk.no, rnd, dm.atk.hitSe, &bank, &no);
         break;
     case ATK_CK_WORK::ATK_SE_PL_L2:
@@ -1800,14 +1800,14 @@ void cPl::setHitSe()
         pl->getSpHitCode(dm.atk.no, &bank, &no);
         break;
     case ATK_CK_WORK::ATK_SE_PL_RYUHA0:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA1:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA2:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA3:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA4:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA5:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA6:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA7:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA8:
     case ATK_CK_WORK::ATK_SE_PL_RYUHA9:
         pl->getRyuhaHitCode(dm.atk.se - ATK_CK_WORK::ATK_SE_PL_RYUHA0, dm.atk.no, &bank, &no);
         break;
@@ -1867,11 +1867,11 @@ void cPl::setSpComboLight(u8 dark, int time)
         add[2] = 0.2f;
         add[3] = 0.0f;
         switch (id) {
-        case 0:
-        case 10:
+        case LORD_TOSHIIE:
+        case LORD_MITSUHIDE:
             add[0] = add[1] = add[2] = 0.25f;
             break;
-        case 7:
+        case LORD_RANMARU:
             add[0] = add[1] = add[2] = add[3];
             break;
         }
@@ -1885,10 +1885,10 @@ void cPl::setSpComboLight(u8 dark, int time)
         WorldLight.GetInitAmbScr(init);
         /* FAKE: an empty switch; the game tests the player here and does nothing, which ones is not known */
         switch (id) {
-        case 0:
-        case 10:
+        case LORD_TOSHIIE:
+        case LORD_MITSUHIDE:
             break;
-        case 7:
+        case LORD_RANMARU:
             break;
         }
         capVu0AddVectorXYZ(col, init, add);
@@ -1926,22 +1926,22 @@ void cPl::padVibReq(u8 kind, u32 time, u32 delay, u32 power, u32 from, u32 to, u
     if (check_EmPl())
         return;
     switch (kind) {
-    case 0:
+    case PL_VIB_0:
         Vib.setVib0(time, delay);
         break;
-    case 1:
+    case PL_VIB_1:
         Vib.setVib1(time, power, delay);
         break;
-    case 2:
+    case PL_VIB_2:
         Vib.setVib2(time, power, delay);
         break;
-    case 3:
+    case PL_VIB_FADE:
         Vib.setVibFade(time, from, to, delay);
         break;
-    case 4:
+    case PL_VIB_DATA:
         Vib.setVibData(data);
         break;
-    case 5:
+    case PL_VIB_STOP:
         Vib.setVibStop();
         break;
     }
@@ -2251,13 +2251,13 @@ int cPl::set_Guard(EMPL_ACTION *act)
         case CPL_ATK_TYPE_RYUHA7:
         case CPL_ATK_TYPE_RYUHA8:
         case CPL_ATK_TYPE_RYUHA9:
-        case 13:
+        case CPL_ATK_TYPE_SP:
             if (emplActTimer > 20) {
                 kaihiDir = 0;
                 return 1;
             }
             break;
-        case 15:
+        case CPL_ATK_TYPE_UMA:
             if (emplActTimer > 10) {
                 kaihiDir = 0;
                 return 1;
@@ -2584,7 +2584,7 @@ void cPl::eplSubMove()
     if (emplKind == PL_EMPL_ATTACK && noKaihi == 0) {
         if (!(plStatusOld & PL_STATUS_DM)) {
             if (kaihiTimer == 0 && !(plFlag & PLFLG_FEVER) && (emBaseFlg & EMBASEFLG_TARGET_PL)
-                && (PlCtrl.pPl->plStatus & PL_STATUS_ATTACK) && targetDist <= 40.0f && PlCtrl.pPl->getId() != 4) {
+                && (PlCtrl.pPl->plStatus & PL_STATUS_ATTACK) && targetDist <= 40.0f && PlCtrl.pPl->getId() != LORD_NOUHIME) {
                 kaihiTimer = kaihiTime;
                 if (!(plFlag & PLFLG_AIR) && nowAct[getEmplActTblNo()].act != EMPL_ACTION::EMPL_ACT_RYUHA0
                     && nowAct[getEmplActTblNo()].act != EMPL_ACTION::EMPL_ACT_RYUHA1
@@ -2630,7 +2630,7 @@ void cPl::eplSubMove()
                                 nowAct = kaihi_tbl[1];
                             if (dm.atk.type != CPL_ATK_TYPE_SP && (GameRnd() & 1))
                                 nowAct = kaihi_tbl[GameRnd() % 5];
-                            if ((dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == 4 && dm.atk.type == CPL_ATK_TYPE_L)
+                            if ((dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == LORD_NOUHIME && dm.atk.type == CPL_ATK_TYPE_L)
                                 nowAct = kaihi_tbl[0];
                         }
                         padTrg = 0;

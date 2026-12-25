@@ -495,7 +495,7 @@ void cPl00::r1_Attack_ryuha3()
             }
         }
         if (motFramePassCheck(61.0f) == 1) {
-            padVibReq(1, 20, 0, 0x80, 0, 0, NULL);
+            padVibReq(PL_VIB_1, 20, 0, 0x80, 0, 0, NULL);
             attackStep = 2;
         }
         if (motFramePassCheck(36.0f) == 1)

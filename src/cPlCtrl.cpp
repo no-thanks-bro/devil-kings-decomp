@@ -310,12 +310,12 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
     u32 ryuha[2] = { ryuha0, ryuha1 };
 
     switch (plId) {
-    case 0:
+    case LORD_TOSHIIE:
     case EM_ID_PL_TOP:
         LoadWeapon(plId, ryuha);
         break;
-    case 1:
-    case EM_ID_PL_TOP + 1:
+    case LORD_MASAMUNE:
+    case EM_ID_PL_TOP + LORD_MASAMUNE:
         switch (wepNo) {
         case 0:
             EmCtrl.EmDataLoad(0x27D);
@@ -359,8 +359,8 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
         setTamaLoad(EM_ID_TAMA_TAIKI_2);
         LoadWeapon(plId, ryuha);
         break;
-    case 2:
-    case EM_ID_PL_TOP + 2:
+    case LORD_YUKIMURA:
+    case EM_ID_PL_TOP + LORD_YUKIMURA:
         switch (wepNo) {
         case 0:
         case 1:
@@ -381,82 +381,82 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
         }
         LoadWeapon(plId, ryuha);
         break;
-    case 3:
-    case EM_ID_PL_TOP + 3:
+    case LORD_NOBUNAGA:
+    case EM_ID_PL_TOP + LORD_NOBUNAGA:
         EmCtrl.EmDataLoad(EM_ID_WEP_PL03_10);
         EmCtrl.EmDataLoad(EM_ID_WEP_PL03_11);
         EmCtrl.EmDataLoad(EM_ID_WEP_PL03_12);
         LoadWeapon(plId, ryuha);
         break;
-    case 4:
-    case EM_ID_PL_TOP + 4:
+    case LORD_NOUHIME:
+    case EM_ID_PL_TOP + LORD_NOUHIME:
         LoadWeapon(plId, ryuha);
         break;
-    case 5:
-    case EM_ID_PL_TOP + 5:
+    case LORD_SHINGEN:
+    case EM_ID_PL_TOP + LORD_SHINGEN:
         LoadWeapon(plId, ryuha);
         break;
-    case 6:
-    case EM_ID_PL_TOP + 6:
+    case LORD_KENSHIN:
+    case EM_ID_PL_TOP + LORD_KENSHIN:
         EmCtrl.EmDataLoad(0x2C4);
         LoadWeapon(plId, ryuha);
         break;
-    case 7:
+    case LORD_RANMARU:
         setTamaLoad(EM_ID_TAMA_ARROWRAIN);
-    case EM_ID_PL_TOP + 7:
+    case EM_ID_PL_TOP + LORD_RANMARU:
         setTamaLoad(EM_ID_TAMA_PL07_L_ATTACK);
-        if (plId == EM_ID_PL_TOP + 7)
+        if (plId == EM_ID_PL_TOP + LORD_RANMARU)
             EmCtrl.EmDataLoad(0x2D7);
         LoadWeapon(plId, ryuha);
         break;
-    case 8:
-    case EM_ID_PL_TOP + 8:
+    case LORD_ITSUKI:
+    case EM_ID_PL_TOP + LORD_ITSUKI:
         setTamaLoad(EM_ID_TAMA_PL08_SNOWBALL);
         LoadWeapon(plId, ryuha);
         break;
-    case 9:
+    case LORD_SASUKE:
         EmCtrl.EmDataLoad(EM_ID_WEP_PL09_BUNSHIN);
-    case EM_ID_PL_TOP + 9:
+    case EM_ID_PL_TOP + LORD_SASUKE:
         EmCtrl.EmDataLoad(EM_ID_WEP_PL09_07);
         LoadWeapon(plId, ryuha);
         break;
-    case 10:
-    case EM_ID_PL_TOP + 10:
+    case LORD_MITSUHIDE:
+    case EM_ID_PL_TOP + LORD_MITSUHIDE:
         LoadWeapon(plId, ryuha);
         break;
-    case 11:
-    case 21:
+    case LORD_XAVIER:
+    case PL_ID_MECHA:
         EmCtrl.EmDataLoad(EM_ID_WEP_PL11_SP);
         setTamaLoad(EM_ID_TAMA_PL11_SP);
-    case EM_ID_PL_TOP + 11:
-    case EM_ID_PL_TOP + 21:
+    case EM_ID_PL_TOP + LORD_XAVIER:
+    case EM_ID_PL_TOP + PL_ID_MECHA:
         LoadWeapon(plId, ryuha);
         setTamaLoad(EM_ID_TAMA_PL11);
         break;
-    case 12:
-    case EM_ID_PL_TOP + 12:
+    case LORD_SHIMADSU:
+    case EM_ID_PL_TOP + LORD_SHIMADSU:
         EmCtrl.EmDataLoad(EM_ID_WEP_PL12_HAND);
         LoadWeapon(plId, ryuha);
         break;
-    case 13:
+    case LORD_TADAKATSU:
         EmCtrl.EmDataLoad(EM_ID_WEP_PL13_SP);
-    case EM_ID_PL_TOP + 13:
+    case EM_ID_PL_TOP + LORD_TADAKATSU:
         EmCtrl.EmDataLoad(EM_ID_WEP_PL13_MODE);
         LoadWeapon(plId, ryuha);
         break;
-    case 14:
-    case EM_ID_PL_TOP + 14:
+    case LORD_MATSU:
+    case EM_ID_PL_TOP + LORD_MATSU:
         EmCtrl.EmDataLoad(0x322);
         LoadWeapon(plId, ryuha);
         break;
-    case 15:
-    case EM_ID_PL_TOP + 15:
+    case LORD_KASUGA:
+    case EM_ID_PL_TOP + LORD_KASUGA:
         EmCtrl.EmDataLoad(EM_ID_WEP_PL15_KAGE);
         EmCtrl.EmDataLoad(EM_ID_WEP_PL15_07);
         LoadWeapon(plId, ryuha);
         break;
-    case 16:
-    case EM_ID_PL_TOP + 16:
+    case LORD_HOUJO:
+    case EM_ID_PL_TOP + LORD_HOUJO:
         setTamaLoad(EM_ID_TAMA_STRAIGHT);
         EmCtrl.EmDataLoad(0x33E);
         LoadWeapon(plId, ryuha);

@@ -10,11 +10,6 @@
 #include "cSndSE.h"
 #include "main.h"
 
-enum
-{
-    PL_ID_21 = 21 /* the character without sounds of his own for steps and falls */
-};
-
 void cPl::seqFootEffect(u32 seq)
 {
     u8 group;
@@ -69,7 +64,7 @@ void cPl::seqFootEffect(u32 seq)
 void cPl::seqLandEffect(u32 seq)
 {
     if (seq & PL_SEQ_LAND) {
-        if (get_PlId() == PL_ID_21) {
+        if (get_PlId() == PL_ID_MECHA) {
             SndSE.seReq3D(plEmBankNo, 12, pos, 0, 0, 0, 0);
         } else {
             u32 no;
@@ -94,7 +89,7 @@ void cPl::seqLandEffect(u32 seq)
 void cPl::seqDownEffect(u32 seq)
 {
     if (seq & PL_SEQ_DOWN) {
-        if (get_PlId() == PL_ID_21) {
+        if (get_PlId() == PL_ID_MECHA) {
             SndSE.seReq3D(plEmBankNo, 13, pos, 0, 0, 0, 0);
         } else {
             u32 no;
@@ -247,7 +242,7 @@ void cPl::plFootEffSet(CPL_JNT_TBL jnt, cEFF_SYSTEM::EFF_KIND kind, u8 group)
 /* The sound of a foot: 0 or 1. */
 void cPl::plFootSEReq(u32 foot)
 {
-    if (get_PlId() == PL_ID_21) {
+    if (get_PlId() == PL_ID_MECHA) {
         SndSE.seReq3D(plEmBankNo, foot + 10, pos, 0, 0, 0, 0);
     } else {
         switch (footKind) {

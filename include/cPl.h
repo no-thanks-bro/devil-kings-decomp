@@ -16,9 +16,13 @@ class cObj;
 
 #define PL_AIR_SPEED (120.0f * 0.01f) /* cPl::airSpeed of every player. GUESS: in percent */
 
+#define FLOOR_DEPTH 10000.0f /* how far down the ground is looked for */
+
+/* Some numbers of players; the others are LORD_... (cGame.h). */
 enum PL_ID
 {
-    PL_ID_MAX = 16
+    PL_ID_MAX = 16,
+    PL_ID_MECHA = 21 /* cPl11 as a machine: it has sounds of its own */
 };
 
 /* cPl::plStatus: what it does in this frame */
@@ -314,6 +318,17 @@ enum PL_VOICE
 {
     PL_VOICE_SP_COMBO = 3,  /* during the super combo: the first one */
     PL_VOICE_SP_COMBO_2 = 4 /* and the second one */
+};
+
+/* cPl::padVibReq: which function of cVib */
+enum PL_VIB
+{
+    PL_VIB_0,
+    PL_VIB_1,
+    PL_VIB_2,
+    PL_VIB_FADE,
+    PL_VIB_DATA,
+    PL_VIB_STOP
 };
 
 /* cPl::kaihiDir: where the computer lets it get out of the way to */

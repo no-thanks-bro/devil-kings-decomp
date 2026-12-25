@@ -74,8 +74,8 @@ enum
 /* cPl::get_PlId(): the two that are a machine */
 enum
 {
-    ID_MECHA = 0x15,
-    ID_MECHA_EMPL = 0x26C /* GUESS */
+    ID_MECHA = PL_ID_MECHA,
+    ID_MECHA_EMPL = EM_ID_PL_LAST /* the same one as an enemy or a friend */
 };
 
 /* cPl11::ckPlFlagBits: what is on just now */
@@ -958,7 +958,7 @@ void cPl11::r1_Attack_ryuha3()
         if (!motStopTimer) {
             if (--timer2 <= 0) {
                 timer2 = 20;
-                padVibReq(0, 20, 0, 0, 0, 0, NULL);
+                padVibReq(PL_VIB_0, 20, 0, 0, 0, 0, NULL);
             }
             if (motion.moveMotion() == 1) {
                 if (--timer <= 0) {
@@ -996,7 +996,7 @@ void cPl11::r1_Attack_ryuha3()
         rno2++;
         motion.setMotion(motionPtr, MOT_RYUHA3_END, NULL, 0, sequencePtr, MOT_RYUHA3_END, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
-        padVibReq(1, 30, 0, 0x80, 0, 0, NULL);
+        padVibReq(PL_VIB_1, 30, 0, 0x80, 0, 0, NULL);
     case 7:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -1232,7 +1232,7 @@ void cPl11::r1_spCombo()
                         tobiNo = TOBI_NONE;
                     }
                 }
-                padVibReq(1, 30, 0, 0x80, 0, 0, NULL);
+                padVibReq(PL_VIB_1, 30, 0, 0x80, 0, 0, NULL);
             }
             if (motFramePassCheck(60.0f))
                 plFlag &= ~PLFLG_COMBO_TIMER_STOP;

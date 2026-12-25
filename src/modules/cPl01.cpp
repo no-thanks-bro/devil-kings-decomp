@@ -306,7 +306,7 @@ void cPl01::plCk()
             effect_sys.eff_del(EFF_RYUHA4_BEAM, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0);
             if (!(plStatusOld & PL_STATUS_SP_COMBO))
                 retSpComboLight(1);
-            padVibReq(5, 0, 0, 0, 0, 0, NULL);
+            padVibReq(PL_VIB_STOP, 0, 0, 0, 0, 0, NULL);
         }
     }
     if (plFlag & PLFLG_UMA) {
@@ -1282,7 +1282,7 @@ void cPl01::r1_Attack_ryuha4()
                          _Motion::FLAG_LOOP);
         timer2 = 0;
         timer4 = 0;
-        padVibReq(0, 120, 0, 0, 0, 0, NULL);
+        padVibReq(PL_VIB_0, 120, 0, 0, 0, 0, NULL);
     case 3: {
         if (!keyOff) {
             if (tameLevel < 2 && cPl01_Keyck_ryuha4_0() == 1) {
@@ -1324,7 +1324,7 @@ void cPl01::r1_Attack_ryuha4()
         attackStep = tameLevel + 1;
         motion.setMotion(motionPtr, MOT_RYUHA4_SHOT, NULL, 0, sequencePtr, MOT_RYUHA4_SHOT, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
-        padVibReq(5, 0, 0, 0, 0, 0, NULL);
+        padVibReq(PL_VIB_STOP, 0, 0, 0, 0, 0, NULL);
     case 5:
         timer %= 3;
         if (timer == 0)

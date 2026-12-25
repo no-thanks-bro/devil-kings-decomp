@@ -888,7 +888,7 @@ void cPl08::r1_Attack_ryuha3()
         }
         if (motFramePassCheck(50.0f) == 1) {
             effect_sys.emi_set(EFF_RYUHA3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-            padVibReq(1, 20, 0, 0x80, 0, 0, NULL);
+            padVibReq(PL_VIB_1, 20, 0, 0x80, 0, 0, NULL);
         }
         if (motFramePassCheck(53.0f) == 1)
             attackStep = 2;
@@ -950,7 +950,7 @@ void cPl08::r1_Attack_ryuha4()
         }
         if (motFramePassCheck(23.0f) == 1) {
             effect_sys.emi_set(EFF_RYUHA4, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-            padVibReq(1, 20, 0, 0x80, 0, 0, NULL);
+            padVibReq(PL_VIB_1, 20, 0, 0x80, 0, 0, NULL);
         }
         break;
     case 4:
