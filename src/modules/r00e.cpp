@@ -345,8 +345,8 @@ r00e::~r00e()
 {
 }
 
-/* Xavier, the machine, the two guards and the units of the trap and of the later fights are hidden until their
-   events. Also the start of the cogwheels, whose joints are kept here at angle 0, and of the effects. */
+/* Xavier, the machine, the two guards and the units of the trap and of the later fights are hidden until it is
+   their turn. Also the start of the cogwheels, whose joints are kept here at angle 0, and of the effects. */
 void r00e::r_Initialize()
 {
     u8 i;

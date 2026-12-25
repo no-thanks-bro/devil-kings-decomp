@@ -20,9 +20,9 @@ enum
     EM_SHINGEN = 209,
     UNIT_KIBA_A = 27, /* 27 to 31 and 32 to 36: the two halves of the cavalry */
     UNIT_KIBA_B = 32,
-    UNIT_END = 12,    /* 12 to 19: allies, they come when the attack of the cavalry is over */
-    UNIT_END_NUM = 8,
-    UNIT_MARCH_A = 39, /* they come with UNIT_END; these three march, each on its own route */
+    UNIT_ENGUN = 12,  /* 12 to 19: allies, they come when the attack of the cavalry is over */
+    UNIT_ENGUN_NUM = 8,
+    UNIT_MARCH_A = 39, /* they come with UNIT_ENGUN; these three march, each on its own route */
     UNIT_MARCH_B = 40,
     UNIT_MARCH_C = 41
 };
@@ -476,9 +476,9 @@ void r00b::r_Move()
         Flg_off(Sys.roomFlag, FLAG_KIBA_END_PANEL_WAIT);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_KIBA_END_UNIT) && MSG_BEGUN(MSG_KIBA_END_UNIT)) {
-        for (u32 i = 0; i < UNIT_END_NUM; i++) {
-            pEmGroupInfo->unitDispSet(UNIT_END + i, 1);
-            pEmGroupInfo->unitNaviMapDispSet(UNIT_END + i, 1, 1);
+        for (u32 i = 0; i < UNIT_ENGUN_NUM; i++) {
+            pEmGroupInfo->unitDispSet(UNIT_ENGUN + i, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_ENGUN + i, 1, 1);
         }
         pEmGroupInfo->unitDispSet(UNIT_MARCH_A, 1);
         pEmGroupInfo->unitDispSet(UNIT_MARCH_B, 1);

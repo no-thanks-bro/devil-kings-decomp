@@ -133,7 +133,8 @@ r005::~r005()
 }
 
 /* When the player comes near one of three units, FLAG_UNIT makes the units that belong to it appear; the other six
-   ambushes appear when he comes near their place. Shimadsu is hidden until his event. */
+   ambushes appear when he comes near their place. Shimadsu is hidden until enough units
+   are defeated or his time (BOSS_WAIT_TIME) is over. */
 void r005::r_Initialize()
 {
     set_All_Event_Num(7);

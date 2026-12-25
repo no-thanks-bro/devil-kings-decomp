@@ -164,7 +164,7 @@ public:
 private:
     VEC fogPos;                           /* 0x290: the position where the fog is thickest */
     u8 fogStep;                           /* 0x2A0: 0 = outside of the fog, 3 = in the middle */
-    u8 fogEffect;                         /* 0x2A1 */
+    u8 fogEffect;                         /* 0x2A1: 1 = the player is in the fog */
     u32 stageSeFrame;                     /* 0x2A4: time at which the ambient sound was started */
     cEv000_ApprYukimura evApprYukimura;   /* 0x2B0 */
     cEv000_ApprSasuke evApprSasuke;       /* 0x2E0 */

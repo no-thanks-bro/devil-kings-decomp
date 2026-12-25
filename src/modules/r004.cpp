@@ -20,7 +20,7 @@ enum
     UNIT_DOOR_0 = 6,
     UNIT_DOOR_2B = 7,
     UNIT_DOOR_2A = 8,
-    UNIT_MOURI = 9,
+    UNIT_MOURI = 9, /* he lands when all gates are open and enough captains are defeated */
     /* the allies at the gates */
     UNIT_DOOR_2A_FRIEND = 13,
     UNIT_DOOR_2B_FRIEND = 14,

@@ -45,8 +45,8 @@ enum
 
 enum
 {
-    EFF_FOG_0 = 636,
-    EFF_FOG_1 = 637,
+    EFF_FOG_0 = 636, /* only deleted, nothing starts it */
+    EFF_FOG_1 = 637, /* the clouds, set every half second while the player is in the fog */
     /* The sounds of the stage */
     SE_FOREST_BORDER = 32,
     SE_FOREST = 33
@@ -359,7 +359,8 @@ r000::~r000()
 }
 
 /* The events in which Yukimura, Sasuke and Shingen are defeated have a cutscene only if the enemy lord escapes from
-   this battle (Game.lordEscapes). The allied units UNIT_RESCUE are hidden until their event. */
+   this battle (Game.lordEscapes). The allied units UNIT_RESCUE are hidden until they come to help
+   (checkRescue). */
 void r000::r_Initialize()
 {
     u32 evtYukimura;

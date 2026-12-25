@@ -465,6 +465,7 @@ int r010::room_EventEffect(u32 no)
     return 0;
 }
 
+/* The effects with the flag 0x100 are started once a minute. */
 int r010::room_TimeEffect(u32 no, u32 &frame)
 {
     return (no & 0x100) && Game.get_pRoom()->get_gameFrameCnt() % 3600 == 0;

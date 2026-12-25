@@ -156,8 +156,8 @@ public:
         FLAG_RESCUE_C = 49,
         FLAG_RESCUE_D = 50,
         FLAG_RESCUE_E = 51,
-        FLAG_BOSS_NAVI = 52,       /* the map shows the position of the ruler */
-        FLAG_FORT_NAVI = 53,       /* the map shows the position of the fortress */
+        FLAG_BOSS_NAVI = 52,       /* the ruler has blinked on the map, at MSG_START_LAST */
+        FLAG_FORT_NAVI = 53,       /* the fortress has blinked on the map, at MSG_FORT_NAVI */
         FLAG_FORT_MSG = 54,        /* the player is near the fortress, the message was shown */
         FLAG_BGM_WAIT = 55,        /* the music changes after a message */
         FLAG_BGM = 56,

@@ -407,7 +407,7 @@ void r006::r_Release()
 {
 }
 
-/* The messages about Tadakatsu, above all while he is in a rage; the reinforcements; the messages of the first gate. */
+/* The messages about Tadakatu, above all while he hunts the player; the reinforcements; the messages of the first gate. */
 void r006::r_Move()
 {
     if (m_pTadakatu->em->emflg & EMFLG_DIE_EVENT)

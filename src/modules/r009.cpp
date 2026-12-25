@@ -473,6 +473,8 @@ void r009::r_Move()
     }
 }
 
+/* Called every frame for each effect that the room starts again and again (SEF_TIMER_TOP). Every 690 frames its own
+   countdown (frame) begins at a random number; 1 is returned when it ends, and the effect flashes. */
 int r009::room_TimeEffect(u32 no, u32 &frame)
 {
     u32 time = gameFrame;

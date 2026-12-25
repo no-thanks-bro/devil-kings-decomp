@@ -98,8 +98,8 @@ r001::~r001()
 {
 }
 
-/* Itsuki can be defeated twice; the conditions for the two ambushes, her second appearance and her second defeat are
-   off until what comes before them has happened. As her first defeat is not the end of the battle, it gets neither the
+/* Itsuki can be defeated twice; the conditions for her two appearances and her two defeats are off until what
+   comes before them has happened. As her first defeat is not the end of the battle, it gets neither the
    message nor the camera of a defeated lord. */
 void r001::r_Initialize()
 {
