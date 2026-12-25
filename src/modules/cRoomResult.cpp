@@ -3620,7 +3620,7 @@ void cRoomResult::UpdateClearData()
             }
             bit <<= 1;
         }
-        SELECT_PLAYER.beatenLordFlag |= 1 << SELECT_PLAYER.lastLord[Game.mode];
+        SELECT_PLAYER.defeatedLordFlag |= 1 << SELECT_PLAYER.lastLord[Game.mode];
         SELECT_PLAYER.battle[SELECT_PLAYER.battleNum[Game.mode]].KONum = KONum;
         SELECT_PLAYER.battle[SELECT_PLAYER.battleNum[Game.mode]].no = Game.selectRoom;
         SELECT_PLAYER.battle[SELECT_PLAYER.battleNum[Game.mode]].frame = Game.battleFrame;

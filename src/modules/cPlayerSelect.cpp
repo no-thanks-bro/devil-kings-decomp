@@ -511,7 +511,7 @@ int cPlayerSelect::SetupMAXCPU(u16)
             bit = 1;
             no = 0;
         }
-        if (!(SELECT_PLAYER.beatenLordFlag & bit) && generalRank[no] != 0xFF)
+        if (!(SELECT_PLAYER.defeatedLordFlag & bit) && generalRank[no] != 0xFF)
             return no;
         no++;
     }

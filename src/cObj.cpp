@@ -232,7 +232,7 @@ void cObj::setupModel_T32T(int texFileNo, u32 data, u32 texFile, u32 addr, u32 c
             else
                 parts->drawPriorityOffset = -3;
             parts->vramNo = vramNo;
-            parts->texEachPicture = 0;
+            parts->texEachFrame = 0;
             parts->texFileNo = fileNo;
             parts->texFile = pPartsTexTbl[partsKind][partsNo];
         }
@@ -241,7 +241,7 @@ void cObj::setupModel_T32T(int texFileNo, u32 data, u32 texFile, u32 addr, u32 c
         for (int i = 0; i < num; i++) {
             parts = GetOriginPartsPointer(i);
             parts->vramNo = vramNo;
-            parts->texEachPicture = 0;
+            parts->texEachFrame = 0;
             parts->texFileNo = texFileNo;
             parts->texFile = (u32 *)texFile;
             if (objId != OBJ_ID_EFM)
@@ -261,7 +261,7 @@ void cObj::setupModel_T32TScroll(int texFileNo, u32 data, u32 texFile, u32 addr,
     parts->texFileNo = texFileNo;
     parts->texFile = (u32 *)texFile;
     parts->vramNo = vramNo;
-    parts->texEachPicture = 0;
+    parts->texEachFrame = 0;
     parts->drawPriorityOffset = 0;
 }
 
@@ -277,7 +277,7 @@ void cObj::setupModel_T32T_NoLoad(int texFileNo, u32 data, u32 texFile, u32 addr
             int partsNo = model.getPartsNo(partsKind);
             parts->vramNo = cVram_work.Mem2vram_addr_id(texFileNo, pPartsTexTbl[partsKind][partsNo], classVRAM::VRAM_SEND_T32_OT, addr,
                                                         clutNo, kind, classVRAM::SEND_AGAIN);
-            parts->texEachPicture = 1;
+            parts->texEachFrame = 1;
         }
     } else {
         parts = GetOriginPartsPointer(0);
@@ -287,9 +287,9 @@ void cObj::setupModel_T32T_NoLoad(int texFileNo, u32 data, u32 texFile, u32 addr
             for (int i = 0; i < num; i++) {
                 parts = GetOriginPartsPointer(i);
                 parts->vramNo = vramNo;
-                parts->texEachPicture = 0;
+                parts->texEachFrame = 0;
             }
-            parts->texEachPicture = 1;
+            parts->texEachFrame = 1;
         }
     }
 }

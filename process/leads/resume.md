@@ -20,14 +20,6 @@ Read with `process/queue.md`. Delete a point when it is done. Lanes 1, 2, 3, 5, 
 
 **Rulings of the main session.** The step enums the menus already have stay; no new ones.
 
-**N43e, lane 3** (nothing corrected yet). 300 of 2,522 rewritten header comments checked: 5 wrong, 4 narrower.
-- `RoomBase.h` `EFF_R001_SNOW_PAR_2`: snow that r001 starts at the beginning; only the cutscene code in `cEvent.cpp` deletes it by name. `cPl.h` `PL_SEQ_AIR`: the player himself, when he is hit (cPlMain 612, 630, 662).
-- `cBlockRoot.h` `get_RootPoint_Base`: the point is stored in `out`. `libgs.h` `bitblt`: the texture's GS address is added (libgs.cpp 1038, 1179), not relative to the file.
-- `SSWk.h`, `SSWkMemoryCard.h`, `SSCommon.h` `dataNo`: not in the texture file but in the other file of the screen (check in the loader).
-- `cEnemyHuman.h` `moveArea`: distance within which the enemy goes for a target. `cPartsMangager.h` `ResetSpramMat`: matrix 0 stays reserved. `cScrSet.h` `SCR_BLOCK_DATA`: the GUESS says nothing.
-  `cEffSys.h` `EFF_COM_UMA_JUMP`: effect at the front feet when a horse jumps or falls dead.
-- Then: changed comments whose old text leaned on its neighbour ("and ...", "the same ..."), then B and C (the open headers, three wrong names). Scripts in the lane's `scratch/`: pairs.py, samp.py, grepn.py, v.py.
-
 **N47, lane 11** (nothing corrected yet). `scratch/atk.py N` lists a player's comments beside his motions and hit frames. cPl00 to cPl12 compared, weapons and enemies open. Wrong in the comments:
 - cPl01: every one of the eight steps of `r1_l2Attack` launches a projectile, the swords have no hit frames there; style 1: case 0 hits only from frame 36, cases 2 (0 to 24) and 10 (0 to 10) still hit; `MOT_ROKU` (150) is in no file of his.
 - cPl02 and cPl03 `r1_spCombo`: the enemies stand still at the start and again after the last hit, not for it (cPl02: hits end at 520, still 530 to 628; cPl03: 441, still 460 to 563).

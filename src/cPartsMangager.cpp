@@ -417,9 +417,9 @@ void cPartsManager::PrepareRealTimeSendFlag()
     realTimeSendFlag = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 1117) u8[numOriginParts];
     memset(realTimeSendFlag, 0, numOriginParts);
     for (int i = 0; i < numOriginParts; i++) {
-        if (originParts[i]->texEachPicture) {
+        if (originParts[i]->texEachFrame) {
             for (int j = 0; j < i; j++) {
-                if (originParts[j]->vramNo == originParts[i]->vramNo && originParts[j]->texEachPicture)
+                if (originParts[j]->vramNo == originParts[i]->vramNo && originParts[j]->texEachFrame)
                     realTimeSendFlag[j] = 0;
             }
             realTimeSendFlag[i] = 1;
@@ -675,7 +675,7 @@ void cPartsManager::PrepareTrans()
         originParts[i]->ClearPartsTag();
         if (numDraw[i] && !(cOriginParts::m_usePrimObjMemorySize * (int)sizeof(QWORD) > PRIM_OBJ_MEMORY_MAX)) {
             originParts[i]->drawSwitch = 1;
-            if (originParts[i]->texEachPicture)
+            if (originParts[i]->texEachFrame)
                 SetPRTSInfo(i);
             refMeshNo = originParts[i]->GetRefMeshNo();
             numBone = originParts[i]->getNumRefBone();
@@ -711,7 +711,7 @@ void cPartsManager::PrepareTrans()
         originParts[i]->ClearPartsTagAlpha();
         if (numDrawAlpha[i] && !(cOriginParts::m_usePrimObjMemorySize * (int)sizeof(QWORD) > PRIM_OBJ_MEMORY_MAX)) {
             originParts[i]->drawSwitch = 1;
-            if (originParts[i]->texEachPicture)
+            if (originParts[i]->texEachFrame)
                 SetPRTSInfo(i);
             u8 refMeshNo = originParts[i]->GetRefMeshNo();
             u8 numBone = originParts[i]->getNumRefBone();
@@ -881,7 +881,7 @@ void cPartsManager::SetOT()
                 cOtw_tag.set_ot0(tags->trans[bufferNo].tag[0].w, tags->trans[bufferNo].tag[5].w, originParts[i]->drawPriorityOffset + DRAW_PRIORITY);
                 no++;
             }
-            if (realTimeSendFlag && originParts[i]->texEachPicture) {
+            if (realTimeSendFlag && originParts[i]->texEachFrame) {
                 int vramNo = GetVramNoFromPRTSInfo(i);
                 if (vramNo >= 0) {
                     VRAM_INFO *info = &Vinfo[vramNo];

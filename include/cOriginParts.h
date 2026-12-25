@@ -304,7 +304,7 @@ public:
     u8 numRefWeight;            /* 0x1A8: number of joints that can move a vertex */
     PRIM_MEMORY_INFO *primInfo; /* 0x1AC */
     int primSize;               /* 0x1B0: size of all strips, in units of 16 bytes */
-    int texEachPicture;         /* 0x1B4: 1 = the texture is loaded again in every frame */
+    int texEachFrame;           /* 0x1B4: 1 = the texture is loaded again in every frame */
     int field_0x1b8;            /* 0x1B8: only set, to the fourth argument of CreateDmaData() */
     u8 clutNo;                  /* 0x1BC */
     int drawPriorityOffset;     /* 0x1C0 */

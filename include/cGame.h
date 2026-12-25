@@ -177,7 +177,7 @@ struct PLAYER_STATUS
 {
     u32 exp;                             /* 0x000 */
     int countryFlag;                     /* 0x004: the territories of the lord who was defeated last (just won), one bit each */
-    int beatenLordFlag;                  /* 0x008: the defeated lords, one bit each */
+    int defeatedLordFlag;                /* 0x008: the defeated lords, one bit each */
     u8 lastLord[2];                      /* 0x00C: LORD: the current or last opponent, for each mode */
     u8 resultLord[2];                    /* 0x00E: lastLord of the last result screen, for the messages after it; LORD_NONE = none */
     u8 level;                            /* 0x010 */

@@ -179,7 +179,7 @@ void cOriginParts::Init()
     numPartsTag = 0;
     numPartsTagAlpha = 0;
     numStrip = 0;
-    texEachPicture = 0;
+    texEachFrame = 0;
     drawSwitch = 1;
     numRefBone = 0;
     field_0x1b8 = 0;

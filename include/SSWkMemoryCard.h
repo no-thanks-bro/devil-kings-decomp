@@ -28,8 +28,8 @@ struct SSWk
     f32 fadeEnd;        /* 0x1C: the alpha at the end of the fade */
     f32 fadeSpeed;      /* 0x20 */
     u8 field_0x24[0x1C]; /* 0x24: not used */
-    f32 pictureW;       /* 0x40: size of the image */
-    f32 pictureH;       /* 0x44 */
+    f32 imageW;         /* 0x40: size of the image */
+    f32 imageH;         /* 0x44 */
     u8 field_0x48[0x34]; /* 0x48: not used */
     u8 polyKind;        /* 0x7C: SS_POLY_KIND */
     u8 polyNo;          /* 0x7D: index among the images of this kind */

@@ -267,7 +267,7 @@ f32 MC_Menu1CursorData[3][2] = {
     { 388.0f, 360.0f }
 };
 
-/* PLAYER_STATUS::beatenLordFlag at the start */
+/* PLAYER_STATUS::defeatedLordFlag at the start */
 int HistoryMaskData[PLAYER_MAX] = {
     0x4499, 0x0002, 0x0224, 0x4499, 0x4499, 0x0224, 0x8040, 0x4499,
     0x0100, 0x0224, 0x4499, 0x0800, 0x1000, 0x22000, 0x4499, 0x8040
@@ -427,8 +427,8 @@ void cMemoryCard::init()
                 ss_w_get_XYWH(wk, xywh);
                 wk->pos.x = xywh[0];
                 wk->pos.y = xywh[1];
-                wk->pictureW = xywh[2];
-                wk->pictureH = xywh[3];
+                wk->imageW = xywh[2];
+                wk->imageH = xywh[3];
                 break;
             }
         } else {
@@ -1522,8 +1522,8 @@ void cMemoryCard::move_ss_work()
             ss_w_get_XYWH(wk, xywh);
             xywh[0] = wk->pos.x + bg[wk->bgNo].pos[0].x;
             xywh[1] = wk->pos.y + bg[wk->bgNo].pos[0].y;
-            xywh[2] = wk->pictureW;
-            xywh[3] = wk->pictureH;
+            xywh[2] = wk->imageW;
+            xywh[3] = wk->imageH;
             ss_w_set_XYWH(wk, xywh);
             switch (pauseAction) {
             case SS_PAUSE_DARK:
@@ -3352,7 +3352,7 @@ void cMemoryCard::Setup1stPLData()
         Game.init_general_status(i);
     }
     for (j = 0; j < PLAYER_MAX; j++)
-        Game.data.player[j].beatenLordFlag = HistoryMaskData[j];
+        Game.data.player[j].defeatedLordFlag = HistoryMaskData[j];
     Game.save = Game.data;
     for (j = 0; j < 0x50; j++)
         Game.data.itemLevel[j] = 0;

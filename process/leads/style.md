@@ -51,10 +51,11 @@ Look again with `python3 process/notes/style.py form | words | consts | values |
 **How far the comments are read (headers)**
 - Done: all headers of the engine, menus' base (SSCommon, SSWk, cId*, cMsgManager), cockpit base (cCockpit, cCockpitParts), sound, libraries, effects, scenery, rooms' base (RoomBase,
   cRoom, cEvent), cGame, cEnemy, cEnemyHuman, cEmBase, cPl, cPlCtrl, cPlMain, cTobiBase, cTobiCtrl, cEm02 to cEm35, cEmWep*.
-- Open: cEmCtrl.h, cEmGroupInfo.h, cPl00 to cPl20, cEPl*, cPlWep*; r000 to r012; CockpitParts_*.h; the screens (cStageSelect, cRoomResult,
-  cWeaponSelect, cMissionAccomplishment, cPlayerSelect, cOption, cGallery, cMemoryCard, cTitle, cLogo, cBootPadCheck, cComboReward*); emlMemMap.h, move.h, db*.h.
-- Names that are the wrong word (not changed): `cOriginParts::texEachPicture` (each frame), `SSWk::pictureW` (width of the image), `beatenLordFlag` (defeated),
-  `cFILTER::behindOt` is right, but its values are "1 = drawn early".
+- Also read: cEmCtrl, cEmGroupInfo, cEm*, cPl00 to cPl20, cEPl*, the menu screens, r000 to r012, CockpitParts_*, cPlWep*, dbLog, dbTest. Their rewriting followed the old text;
+  against the code only the unclear places were checked (cPl* by the lanes of the players). emlMemMap.h and move.h have no comments to read.
+- Not touched: cPlWep0300, 0301, 0700 (one line), 0900, 0907, 1000, 1100, 1507, cEmWep*, dbBGMTest, dbEvCamera, dbEvent, dbFlagEdit, dbLight, dbMovieTest, dbSETest, dbScrSet, dbSetEff,
+  dbSetGene, dbVibTool.
+- `cFILTER::behindOt` is the right name, but its values are "1 = drawn early".
 - Not clear, not changed in meaning: `PLAYER_STATUS::stageRest`; `cWorldLight` fog2; `SEQ`/`EMI_DATA::sizeRandAxis` ("size changes by up to so much, sizeRandAxis").
 
 **Forms that hold everywhere**
