@@ -47,7 +47,6 @@ enum
     EFF_RYUHA4 = 0x6D,
     EFF_RYUHA4_JUMP = 0x6E,
     EFF_RYUHA4_HAND_L = 0x6F,
-    EFF_LAND = 0xBE,
     EFF_CHARGE_0 = 0x148,
     EFF_CHARGE_SHOT = 0x149,
     EFF_CHARGE = 0x14A,
@@ -63,7 +62,6 @@ enum
     EFF_SP_COMBO_HAND = 0x186,
     EFF_SP_COMBO_GROUND = 0x188,
     EFF_CHARGE_1 = 0x189,
-    EFF_SP_COMBO = 0x1F7,
     EFF_RYUHA1_SHOT = 0x230,
     EFF_SP_COMBO_HAND_L = 0x231,
     EFF_SP_COMBO_WEP = 0x232,
@@ -708,7 +706,7 @@ void cPl07::r1_hAttackJump()
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_H);
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
         if (seq & PL_SEQ_EFF)
-            effect_sys.emi_set(EFF_LAND, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+            effect_sys.emi_set(EFF_COM_LAND, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (seq & (PL_SEQ_CANCEL_NORM | PL_SEQ_CANCEL_ATK))
             resetAttackStep();
         checkPadChangeAction(&seq);
@@ -1325,7 +1323,7 @@ void cPl07::r1_spCombo()
         effect_sys.emi_set(EFF_SP_COMBO_GROUND, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_COMBO_HAND_L, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_COMBO_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         setSpComboLight(1, 30);
         plCameraReq(15, 0);
         Flg_on(Sys.stopFlag, STOP_ENEMY);
@@ -1383,7 +1381,7 @@ void cPl07::r1_spCombo()
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
-                effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
+                effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
                 plSpComboEndProc();
                 pl_to_normal();
                 retSpComboLight(30);

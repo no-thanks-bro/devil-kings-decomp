@@ -40,8 +40,6 @@ enum
 /* The effects */
 enum
 {
-    EFF_SP_LOOP = 0x190, /* GUESS */
-    EFF_SP_COMBO = 0x1F7,
     EFF_WIND = 0x3D3,
     EFF_WIND_WEP = 0x3D4, /* the three of the wind: cPl13::mode_step */
     EFF_WIND_BODY = 0x3D5,
@@ -1057,7 +1055,7 @@ void cPl13::r1_spCombo()
         effect_sys.emi_set(EFF_SP_AXE_2, NULL, NULL, plWep[WEP_SP]->getPartsPtr(1)->worldMat, plWep[WEP_SP], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_BODY, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         timer = 0;
         timer2 = 0;
         timer3 = 0;
@@ -1066,7 +1064,7 @@ void cPl13::r1_spCombo()
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                effect_sys.eff_del(EFF_SP_LOOP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
+                effect_sys.eff_del(EFF_COM_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
                 resetEvtCam();
                 pl_to_normal();
                 retSpComboLight(30);
@@ -1206,9 +1204,9 @@ void cPl13::r1_spCombo()
                 timer++;
             }
             if (motFramePassCheck(245.0f)) {
-                effect_sys.emi_set(EFF_SP_LOOP, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
+                effect_sys.emi_set(EFF_COM_SP_COMBO_LOOP, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
+                effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
             }
             if (motFramePassCheck(453.0f))
                 padVibReq(PL_VIB_1, 30, 0, 0x80, 0, 0, NULL);

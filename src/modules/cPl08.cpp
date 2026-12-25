@@ -54,8 +54,6 @@ enum
 {
     EFF_WEP3_R = 0x65,
     EFF_WEP_OFF = 0xE3,
-    EFF_SP_COMBO_3 = 0x190,
-    EFF_SP_COMBO_2 = 0x1F7,
     EFF_BARE_L_ATTACK_5 = 0x217,
     EFF_RYUHA0_WEP = 0x21A,
     EFF_RYUHA0 = 0x21B,
@@ -1121,7 +1119,7 @@ void cPl08::r1_spCombo()
             if (!motStopTimer) {
                 if (motion.moveMotion() == _Motion::STATE_END) {
                     ckPlFlagBits &= ~CK_SP_COMBO;
-                    effect_sys.eff_del(EFF_SP_COMBO_3, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
+                    effect_sys.eff_del(EFF_COM_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
                     effect_sys.eff_del(EFF_SP_COMBO_BODY, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
                     plSpComboEndProc();
                     pl_to_normal();
@@ -1134,11 +1132,11 @@ void cPl08::r1_spCombo()
             if (motFramePassCheck(623.0f) == 1)
                 attackStep = 2;
             if (motFramePassCheck(14.0f) == 1)
-                effect_sys.emi_set(EFF_SP_COMBO_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motFramePassCheck(100.0f) == 1)
-                effect_sys.eff_del(EFF_SP_COMBO_2, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
+                effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
             if (motFramePassCheck(100.0f) == 1)
-                effect_sys.emi_set(EFF_SP_COMBO_3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_COM_SP_COMBO_LOOP, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motFramePassCheck(737.0f) == 1)
                 effect_sys.emi_set(EFF_SP_COMBO_BODY, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this,
                                    0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);

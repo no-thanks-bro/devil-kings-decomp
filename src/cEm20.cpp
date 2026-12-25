@@ -23,9 +23,7 @@ enum
 {
     EFF_ATK_START = 0x4,
     EFF_FIRE = 0x128,        /* in front of its weapon, with SE_FIRE */
-    EFF_HAMMER = 0x129,
-    EFF_CANNON = 0x17A,
-    EFF_CANNON_SMOKE = 0x17B
+    EFF_HAMMER = 0x129
 };
 
 /* The sounds */
@@ -959,7 +957,7 @@ void cEm20::Em18_r1_move_atk_wait_em18()
         if (smokeWait == 0) {
             if (smokeOn) {
                 if (wep00Ptr)
-                    effect_sys.emi_set(EFF_CANNON_SMOKE, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                    effect_sys.emi_set(EFF_COM_CANNON_SMOKE, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
                                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 smokeWait = 3;
             }
@@ -977,7 +975,7 @@ void cEm20::Em18_r1_move_atk_wait_em18()
 void cEm20::check_Seq_Original_em18(u32 seqFlag, u32 group)
 {
     if (seqFlag & SEQ_CANNON)
-        effect_sys.emi_set(EFF_CANNON, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_COM_CANNON, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     if (seqFlag & SEQ_CANNON_SMOKE_ON)
         smokeOn = 1;
     if (seqFlag & SEQ_CANNON_SMOKE_OFF)

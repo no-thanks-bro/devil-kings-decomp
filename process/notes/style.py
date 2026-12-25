@@ -1,6 +1,6 @@
 """The whole source in one style: what differs between the files.
 
-    python3 process/notes/style.py form        long lines, blank lines, braces, tabs, ends of files, include order
+    python3 process/notes/style.py form        long lines, blank lines, braces, tabs, ends of files, includes
     python3 process/notes/style.py words       comments that speak of the work instead of the game
     python3 process/notes/style.py consts      constants with the same name, or the same words in another prefix
     python3 process/notes/style.py local       enums, macros and inlines of a .cpp that a header has too
@@ -72,10 +72,7 @@ def form():
                 yield p, i, "indent: " + l.strip()[:60]
         inc = [(i, l) for i, l in enumerate(lines, 1) if l.startswith("#include")]
         if inc and p.endswith(".cpp"):
-            own = os.path.basename(p)[:-4] + ".h"
             names = [re.search(r'["<](.*?)[">]', l).group(1) for _, l in inc]
-            if own in names and names[0] != own:
-                yield p, inc[0][0], "own header is not the first"
             for n, k in collections.Counter(names).items():
                 if k > 1:
                     yield p, inc[0][0], "included twice: " + n

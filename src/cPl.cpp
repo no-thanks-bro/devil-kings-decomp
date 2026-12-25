@@ -36,13 +36,8 @@ enum
 {
     EFF_LAND = 0x6,
     EFF_LAND_2 = 0x32, /* on each kind of ground (floorFlag), and in two sceneries */
-    EFF_GUARD = 0x43,
     EFF_GUARD_HAJIKI = 0x46,
-    EFF_KABE = 0x5B,
-    EFF_STEP_WATER = 0xA7,
-    EFF_LAND_WATER = 0xA8,
     EFF_LAND_4 = 0xAD,
-    EFF_H_ATTACK_JUMP = 0xBE,
     EFF_LAND_20 = 0x100,
     EFF_LAND_200 = 0x103,
     EFF_LAND_SCR12 = 0x116,
@@ -51,11 +46,7 @@ enum
     EFF_KAKKU_LAND_9 = 0x224,
     EFF_UMA_L_ATTACK_7 = 0x237,
     EFF_LAND_SCR1 = 0x2C4,
-    EFF_PIYO = 0x367,
-    EFF_TAME_16 = 0x37D,
-    EFF_TAME = 0x41F,
-    EFF_FEVER = 0x420,
-    EFF_DM_REPEAT = 0x4E8 /* one blow hits it again and again */
+    EFF_TAME_16 = 0x37D
 };
 
 /* The effects of each character */
@@ -366,7 +357,7 @@ void cPl::Main()
         }
         if (plFlag & PLFLG_FEVER) {
             if (rno1 != PL_RNO1_TAME && Game.get_pRoom()->get_gameFrameCnt() % 3 == 0)
-                effect_sys.emi_set(EFF_FEVER, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
+                effect_sys.emi_set(EFF_COM_DEVIL, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
     }
@@ -1023,7 +1014,7 @@ void cPl::r1_guarding()
         resetWepMove();
         resetAttackStep();
         plPadInputClear();
-        effect_sys.emi_set(EFF_GUARD, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_BODY)), this, 0,
+        effect_sys.emi_set(EFF_COM_GUARD, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_BODY)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         plSeReq3D(PL_SE_BANK_PLCOM, 3, pos);
         plSeReq3D(PL_SE_BANK_PL, 0x31, pos);
@@ -1144,7 +1135,7 @@ void cPl::r1_atk_hajikare()
                     effPos[0] = mat[3][0];
                     effPos[1] = y;
                     effPos[2] = mat[3][2];
-                    effect_sys.emi_set(EFF_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                    effect_sys.emi_set(EFF_COM_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 } else {
                     u32 no = effect_sys.plLefEffCall(0, floorFlag);
                     if (no != cEFF_SYSTEM::EFF_NONE)
@@ -1156,7 +1147,7 @@ void cPl::r1_atk_hajikare()
                     effPos[0] = mat[3][0];
                     effPos[1] = y;
                     effPos[2] = mat[3][2];
-                    effect_sys.emi_set(EFF_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                    effect_sys.emi_set(EFF_COM_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 } else {
                     u32 no = effect_sys.plLefEffCall(0, floorFlag);
                     if (no != cEFF_SYSTEM::EFF_NONE)
@@ -1246,19 +1237,19 @@ void cPl::r1_lDamage()
             int parts = GameRnd() & 3;
             switch (parts) {
             case 0:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(5)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(5)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 1:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(9)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(9)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 2:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(15)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(15)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(18)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(18)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
@@ -1576,19 +1567,19 @@ void cPl::r1_DownDamage()
             int parts = GameRnd() & 3;
             switch (parts) {
             case 0:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(5)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(5)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 1:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(9)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(9)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 2:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(15)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(15)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(18)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(18)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
@@ -1810,7 +1801,7 @@ void cPl::r1_piyo_Damage()
                              _Motion::FLAG_ROOT_MOVE);
         }
         if (timer & 1)
-            effect_sys.emi_set(EFF_PIYO, NULL, NULL, partsMat(getPartsPtr(jntNo[CPL_JNT_TBL_CHEST])), this, 0,
+            effect_sys.emi_set(EFF_COM_PIYO, NULL, NULL, partsMat(getPartsPtr(jntNo[CPL_JNT_TBL_CHEST])), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         break;
     }
@@ -1861,7 +1852,7 @@ void cPl::r1_kabe_dwon_Damage()
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         plPadInputClear();
-        effect_sys.emi_set(EFF_KABE, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_WAIST)), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_COM_KABE, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_WAIST)), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         if (plStatusOld & PL_STATUS_ATTACK)
             plStatus |= PL_STATUS_ATTACK_END;
         if (GameRnd() & 4)
@@ -2295,7 +2286,7 @@ void cPl::r1_Tame()
         rno2 = 1;
         timer = 0;
         plFlag |= PLFLG_FEVER;
-        effect_sys.emi_set(EFF_TAME, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_COM_ATK_UP, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         if (emflg & EMFLG_ENEMY) {
             if (EmCtrl.emDrawNumOld > 8 && GameRnd() > 128) {
                 if (EmCtrl.bukaAtkOn == 0)
@@ -2376,7 +2367,7 @@ void cPl::r1_hAttackJump()
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_L);
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
         if (seq & PL_SEQ_EFF)
-            effect_sys.emi_set(EFF_H_ATTACK_JUMP, NULL, NULL, partsMat(plWep[0]->getPartsPtr(0)), plWep[0], 0,
+            effect_sys.emi_set(EFF_COM_LAND, NULL, NULL, partsMat(plWep[0]->getPartsPtr(0)), plWep[0], 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (seq & (PL_SEQ_CANCEL_NORM | PL_SEQ_CANCEL_ATK))
             resetAttackStep();
@@ -3592,7 +3583,7 @@ void cPl::dmLandEffSet()
         effect_sys.emi_set(EFF_LAND_4, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     else if (floorFlag & FLOOR_WATER)
-        effect_sys.emi_set(EFF_LAND_WATER, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
+        effect_sys.emi_set(EFF_COM_FALL_WATER, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     else if (floorFlag & FLOOR_20)
         effect_sys.emi_set(EFF_LAND_20, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,

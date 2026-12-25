@@ -20,20 +20,11 @@ enum
 {
     DIE_ALPHA_STEP = 16,
     ALPHA_OPAQUE = 128,
+        EFF_SP_ATTACK_START = 0x22B,
     /* The effects */
-    EFF_RIDER = 0x190,
-    EFF_SP_ATTACK_START = 0x22B,
     EFF_RUN_FAST = 0x22C,
     EFF_RYUHA_ATTACK_START = 0x22D,
     EFF_SP_ATTACK_END = 0x22E,
-    EFF_STEP = 0x25B,
-    EFF_STEP_2 = 0x25C,
-    EFF_STEP_WATER = 0x25D,
-    EFF_STEP_2_WATER = 0x25E,
-    EFF_JUMP = 0x1CB,
-    EFF_FALL = 0x1CC,
-    EFF_JUMP_WATER = 0x255,
-    EFF_FALL_WATER = 0x256,
     /* The motions */
     MOT_UMA_WAIT = 0,
     MOT_UMA_NORI = 1,
@@ -60,7 +51,7 @@ enum
     SEQ_UMA_STEP_FRONT = 0x1000000, /* a front foot, */
     SEQ_UMA_STEP_BACK = 0x2000000,  /* a back foot, */
     SEQ_UMA_STEP_BOTH = 0x4000000,  /* or both come down */
-    SEQ_UMA_JUMP = 0x8000000, /* it begins to fall: EFF_JUMP at its front foot */
+    SEQ_UMA_JUMP = 0x8000000, /* it begins to fall: EFF_COM_UMA_JUMP at its front foot */
     SEQ_UMA_FALL = 0x10000000 /* it comes down on the ground or into water */
 };
 
@@ -224,7 +215,7 @@ void cEm35::PartsWorldCalcCore()
 void cEm35::setUmaKirihanasi()
 {
     if (!(rider->plStatusOld & PL_STATUS_SP_COMBO))
-        effect_sys.eff_del(EFF_RIDER, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
+        effect_sys.eff_del(EFF_COM_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
     rider->detachParent();
     rider->pos[0] = getPartsPtr(UMA_PARTS_SEAT)->getWMat2()[3][0];
     rider->pos[1] = getPartsPtr(UMA_PARTS_SEAT)->getWMat2()[3][1];
@@ -297,7 +288,7 @@ void cEm35::setUmaOriquick()
 {
     if (rider) {
         if (!(rider->plStatusOld & PL_STATUS_SP_COMBO))
-            effect_sys.eff_del(EFF_RIDER, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
+            effect_sys.eff_del(EFF_COM_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
         f32 y = getPosY(ATARI_GROUND);
         if (y != POS_Y_NONE)
             pos[1] = y;
@@ -402,24 +393,24 @@ void cEm35::Main()
             effect_sys.emi_set(EFF_RYUHA_ATTACK_START, NULL, NULL, partsMat(getPartsPtr(UMA_PARTS_CHEST)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             if (rider && !rider->check_EmPl())
-                effect_sys.emi_set(EFF_RIDER, NULL, NULL, NULL, rider, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_COM_SP_COMBO_LOOP, NULL, NULL, NULL, rider, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
     } else if (umaState & UMA_STATE_RYUHA_ATTACK) {
         if (rider && !rider->check_EmPl() && !(rider->plStatusOld & PL_STATUS_SP_COMBO))
-            effect_sys.eff_del(EFF_RIDER, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
+            effect_sys.eff_del(EFF_COM_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
     }
     if (spAttackOn) {
         if (!(umaState & UMA_STATE_SP_ATTACK)) {
             effect_sys.emi_set(EFF_SP_ATTACK_START, NULL, NULL, partsMat(getPartsPtr(UMA_PARTS_CHEST)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             if (rider && !rider->check_EmPl())
-                effect_sys.emi_set(EFF_RIDER, NULL, NULL, NULL, rider, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_COM_SP_COMBO_LOOP, NULL, NULL, NULL, rider, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
     } else if (umaState & UMA_STATE_SP_ATTACK) {
         effect_sys.emi_set(EFF_SP_ATTACK_END, NULL, NULL, partsMat(getPartsPtr(UMA_PARTS_CHEST)), rider, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         if (rider && !rider->check_EmPl() && !(rider->plStatusOld & PL_STATUS_SP_COMBO))
-            effect_sys.eff_del(EFF_RIDER, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
+            effect_sys.eff_del(EFF_COM_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
     }
     group->info[0].flag |= cEmGroupInfo::EM_INFO_ACTIVE;
     umaState = 0;
@@ -737,7 +728,7 @@ void cEm35::em35_r1_move_ori()
         if (motion.motion[MOTION_HALF_0].frame >= 40.0f) {
             if (motion.motion[MOTION_HALF_0].frame == 40.0f) {
                 if (!(rider->plStatusOld & PL_STATUS_SP_COMBO))
-                    effect_sys.eff_del(EFF_RIDER, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
+                    effect_sys.eff_del(EFF_COM_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
                 rider->detachParent();
                 rider->pos[0] = getPartsPtr(UMA_PARTS_SEAT)->getWMat2()[3][0];
                 rider->pos[1] = getPartsPtr(UMA_PARTS_SEAT)->getWMat2()[3][1];
@@ -1006,9 +997,9 @@ void cEm35::em_base_seq_move(u32 isEvent)
             effPos[0] = mat[3][0];
             effPos[1] = y;
             effPos[2] = mat[3][2];
-            effect_sys.emi_set(EFF_STEP_WATER, effPos, ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+            effect_sys.emi_set(EFF_COM_UMA_STEP_WATER, effPos, ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         } else {
-            effect_sys.emi_set(EFF_STEP, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+            effect_sys.emi_set(EFF_COM_UMA_STEP, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         }
     }
     if (seqFlag & SEQ_UMA_STEP_BACK) {
@@ -1019,9 +1010,9 @@ void cEm35::em_base_seq_move(u32 isEvent)
             effPos[0] = mat[3][0];
             effPos[1] = y;
             effPos[2] = mat[3][2];
-            effect_sys.emi_set(EFF_STEP_WATER, effPos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+            effect_sys.emi_set(EFF_COM_UMA_STEP_WATER, effPos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         } else {
-            effect_sys.emi_set(EFF_STEP, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+            effect_sys.emi_set(EFF_COM_UMA_STEP, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         }
     }
     if (seqFlag & SEQ_UMA_STEP_BOTH) {
@@ -1032,9 +1023,9 @@ void cEm35::em_base_seq_move(u32 isEvent)
             effPos[0] = mat[3][0];
             effPos[1] = y;
             effPos[2] = mat[3][2];
-            effect_sys.emi_set(EFF_STEP_2_WATER, effPos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+            effect_sys.emi_set(EFF_COM_UMA_STEP_2_WATER, effPos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         } else {
-            effect_sys.emi_set(EFF_STEP_2, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+            effect_sys.emi_set(EFF_COM_UMA_STEP_2, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         }
         mat = getPartsPtr(UMA_PARTS_FOOT_BACK)->getWMat2();
         if (floorFlag & FLOOR_WATER) {
@@ -1043,17 +1034,17 @@ void cEm35::em_base_seq_move(u32 isEvent)
             effPos[0] = mat[3][0];
             effPos[1] = y;
             effPos[2] = mat[3][2];
-            effect_sys.emi_set(EFF_STEP_2_WATER, effPos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+            effect_sys.emi_set(EFF_COM_UMA_STEP_2_WATER, effPos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         } else {
-            effect_sys.emi_set(EFF_STEP_2, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+            effect_sys.emi_set(EFF_COM_UMA_STEP_2, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         }
     }
     if (seqFlag & SEQ_UMA_JUMP) {
         mat = getPartsPtr(UMA_PARTS_FOOT_FRONT)->getWMat2();
         if (floorFlag & FLOOR_WATER)
-            effect_sys.emi_set(EFF_JUMP_WATER, mat[3], NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+            effect_sys.emi_set(EFF_COM_UMA_JUMP_WATER, mat[3], NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         else
-            effect_sys.emi_set(EFF_JUMP, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+            effect_sys.emi_set(EFF_COM_UMA_JUMP, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
     }
     if (seqFlag & SEQ_UMA_FALL) {
         mat = getWMat2();
@@ -1063,9 +1054,9 @@ void cEm35::em_base_seq_move(u32 isEvent)
             effPos[0] = mat[3][0];
             effPos[1] = y;
             effPos[2] = mat[3][2];
-            effect_sys.emi_set(EFF_FALL_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+            effect_sys.emi_set(EFF_COM_UMA_FALL_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         } else {
-            effect_sys.emi_set(EFF_FALL, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
+            effect_sys.emi_set(EFF_COM_UMA_FALL, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         }
     }
 }

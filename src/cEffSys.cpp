@@ -1521,9 +1521,9 @@ void cEFF_SYSTEM::eff_event_disp(u8 on)
 
 void cEFF_SYSTEM::pl_kage_disp(u8 on)
 {
-    eff_disp(on, EFF_PL_KAGE_0, EFF_NONE, NULL, NULL);
-    eff_disp(on, EFF_PL_KAGE_1, EFF_NONE, NULL, NULL);
-    eff_disp(on, EFF_PL_KAGE_2, EFF_NONE, NULL, NULL);
+    eff_disp(on, PL_EFF_KAGE_BODY, EFF_NONE, NULL, NULL);
+    eff_disp(on, PL_EFF_KAGE_LIMB, EFF_NONE, NULL, NULL);
+    eff_disp(on, PL_EFF_KAGE_BODY_2, EFF_NONE, NULL, NULL);
 }
 
 /* Ends the effects that were not asked for in this frame. */

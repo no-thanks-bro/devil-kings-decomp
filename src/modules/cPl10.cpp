@@ -40,8 +40,6 @@ enum
 /* The effects */
 enum
 {
-    EFF_SP_LOOP = 0x190, /* GUESS */
-    EFF_SP_COMBO = 0x1F7,
     EFF_RYUHA3 = 0x33B,
     EFF_RYUHA3_END = 0x33D,
     EFF_RYUHA5 = 0x3D8,
@@ -949,7 +947,7 @@ void cPl10::r1_spCombo()
                          _Motion::FLAG_ROOT_MOVE);
         retSpComboLight(1);
         plFlag |= PLFLG_COMBO_TIMER_STOP;
-        effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         Flg_on(Sys.stopFlag, STOP_ENEMY);
         timer = 0;
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
@@ -958,7 +956,7 @@ void cPl10::r1_spCombo()
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
-                effect_sys.eff_del(EFF_SP_LOOP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
+                effect_sys.eff_del(EFF_COM_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
                 retSpComboLight(30);
                 pl_to_normal();
                 plSpComboEndProc();
@@ -980,9 +978,9 @@ void cPl10::r1_spCombo()
             if (motFramePassCheck(660.0f))
                 attackStep = 3;
             if (motFramePassCheck(280.0f)) {
-                effect_sys.emi_set(EFF_SP_LOOP, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
+                effect_sys.emi_set(EFF_COM_SP_COMBO_LOOP, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
+                effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
             }
             if (motFramePassCheck(90.0f))
                 effect_sys.emi_set(EFF_SP_GROUND, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,

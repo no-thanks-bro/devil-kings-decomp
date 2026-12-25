@@ -29,6 +29,53 @@ enum EFF_AXIS
     EFF_AXIS_ALL = 4
 };
 
+/* The effects that more than one source file starts. */
+enum EFF_COM
+{
+    EFF_COM_KAGE_SHINOBI = 0x27, /* the shadow of a ninja */
+    EFF_COM_KAGE = 0x28, /* and of the others */
+    EFF_COM_GUARD = 0x43, /* a blow is stopped */
+    EFF_COM_KABE = 0x5B, /* thrown against a wall */
+    EFF_COM_HIT = 0x85, /* a blow without fire, ice... */
+    EFF_COM_ITEM_FLASH = 0x9E,
+    EFF_COM_STEP_WATER = 0xA7,
+    EFF_COM_FALL_WATER = 0xA8,
+    EFF_COM_LAND = 0xBE, /* the dust of a landing or of a heavy blow from the air */
+    EFF_COM_BAKUHATU = 0x109,
+    EFF_COM_CANNON = 0x17A,
+    EFF_COM_CANNON_SMOKE = 0x17B,
+    EFF_COM_IWA_BROKEN = 0x17C,
+    EFF_COM_SP_COMBO_LOOP = 0x190, /* goes on while the super combo runs */
+    EFF_COM_LAND_WATER = 0x1AB,
+    EFF_COM_UMA_JUMP = 0x1CB, /* the steps of a horse */
+    EFF_COM_UMA_FALL = 0x1CC,
+    EFF_COM_SP_COMBO_BODY = 0x1F6, /* around the body */
+    EFF_COM_SP_COMBO = 0x1F7, /* at its start */
+    EFF_COM_WARP = 0x1FB, /* the smoke in which somebody vanishes */
+    EFF_COM_UMA_JUMP_WATER = 0x255,
+    EFF_COM_UMA_FALL_WATER = 0x256,
+    EFF_COM_UMA_STEP = 0x25B,
+    EFF_COM_UMA_STEP_2 = 0x25C,
+    EFF_COM_UMA_STEP_WATER = 0x25D,
+    EFF_COM_UMA_STEP_2_WATER = 0x25E,
+    EFF_COM_PIYO = 0x367, /* it is dizzy */
+    EFF_COM_ATK_UP = 0x41F, /* it gathers its strength */
+    EFF_COM_DEVIL = 0x420, /* the devil mode or the fever begins */
+    EFF_COM_DM_REPEAT = 0x4E8 /* one blow hits it again and again */
+};
+
+/* The shadows of a player, effects that are there from the beginning (r0_init, kageDispSet). */
+enum PL_EFF
+{
+    PL_EFF_KAGE_BODY = 10, /* on the root */
+    PL_EFF_KAGE_LIMB = 11, /* on arms and legs */
+    PL_EFF_KAGE_BODY_2 = 12,
+    /* the same for cPl11 and cPl13 */
+    PL_EFF_BIG_KAGE_BODY = 0x4B5,
+    PL_EFF_BIG_KAGE_LIMB = 0x4B6,
+    PL_EFF_BIG_KAGE_BODY_2 = 0x4B7
+};
+
 struct EMI_DATA
 {
     VEC spd;            /* 0x000 */
@@ -248,9 +295,6 @@ public:
     enum
     {
         EFF_NONE = 0xFFF, /* in place of a number; eff_del() takes it as all */
-        EFF_PL_KAGE_0 = 10,     /* the shadows of the players */
-        EFF_PL_KAGE_1 = 11,
-        EFF_PL_KAGE_2 = 12,
         ESP_MAX = 400,
         LINE_MAX = 340,
         SRP_MAX = 40,

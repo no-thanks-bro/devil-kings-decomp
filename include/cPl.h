@@ -309,18 +309,6 @@ enum PL_MOT
     PL_MOT_FLY_BOUND = 104
 };
 
-/* The shadows of a player, effects that are there from the beginning (r0_init, kageDispSet). */
-enum PL_EFF
-{
-    PL_EFF_KAGE_BODY = 10, /* on the root */
-    PL_EFF_KAGE_LIMB = 11, /* on arms and legs */
-    PL_EFF_KAGE_BODY_2 = 12,
-    /* the same for cPl11 and cPl13 */
-    PL_EFF_BIG_KAGE_BODY = 0x4B5,
-    PL_EFF_BIG_KAGE_LIMB = 0x4B6,
-    PL_EFF_BIG_KAGE_BODY_2 = 0x4B7
-};
-
 /* The voices of a character (cVoice::playVoice). */
 enum PL_VOICE
 {

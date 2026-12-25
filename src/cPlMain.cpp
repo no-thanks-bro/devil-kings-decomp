@@ -31,8 +31,7 @@ enum
     EFF_RESURRECT = 0x4C,
     EFF_DAMAGE = 0x84,
     EFF_GET_ITEM = 0xA3,
-    EFF_DAMAGE_TAMA = 0x199,
-    EFF_TAME = 0x41F
+    EFF_DAMAGE_TAMA = 0x199
 };
 
 /* What the computer does to get out of the way: one step, then the end of the list. */
@@ -95,7 +94,7 @@ u16 PlSelWepTbl[cPl::PL_KIND_MAX][cPl::WEP_KIND_MAX][2] = {
     { { 0x36B, cPl::WEP_NONE }, { 0x36B, cPl::WEP_NONE }, { 0x36B, cPl::WEP_NONE },
       { 0x36B, cPl::WEP_NONE }, { 0x36B, cPl::WEP_NONE }, { 0x36B, cPl::WEP_NONE } }, /* 20 */
     { { 0x300, 0x300 }, { 0x301, 0x301 }, { 0x302, 0x302 },
-      { 0x303, 0x303 }, { 0x304, 0x304 }, { 0x300, 0x300 } }, /* 21 */
+      { 0x303, 0x303 }, { 0x304, 0x304 }, { 0x300, 0x300 } } /* 21 */
 };
 
 /* Goes on with the step that the player asks for. seq: the sequence of the motion, which says what may break it off
@@ -362,7 +361,7 @@ void cPl::Dm_ck()
     }
     plFlag &= ~PLFLG_FEVER;
     plFlag &= ~PLFLG_COMBO_TIMER_STOP;
-    effect_sys.eff_del(EFF_TAME, cEFF_SYSTEM::EFF_NONE, worldMat, this, 0);
+    effect_sys.eff_del(EFF_COM_ATK_UP, cEFF_SYSTEM::EFF_NONE, worldMat, this, 0);
     dmComboTime = 0;
     dmComboNum++;
     setDamageParamDmCnt();

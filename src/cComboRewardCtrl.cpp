@@ -40,7 +40,6 @@ enum
 
 enum
 {
-    EFF_ITEM_FLASH = 158,
     EFF_ROULETTE_OPEN = 807,   /* the three of the roulette */
     EFF_ROULETTE_STOP = 808,
     EFF_ROULETTE_TURN = 809
@@ -94,12 +93,12 @@ u16 Item_Table[cComboRewardCtrl::ITEM_TABLE_MAX][ITEM_RARE] = {
     {0, 0, 0, 256, 0, 0, 0, 0, 0, 0},
     {0, 0, 0, 0, 0, 0, 0, 256, 0, 0},
     {0, 0, 0, 0, 0, 0, 0, 0, 256, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 256},
+    {0, 0, 0, 0, 0, 0, 0, 0, 0, 256}
 };
 
 u8 RARE_TABLE[2][3] = {
     {20, 20, 20},
-    {45, 45, 45},
+    {45, 45, 45}
 };
 
 cComboRewardCtrl::cComboRewardCtrl()
@@ -645,14 +644,14 @@ void cComboRewardCtrl::move_Matu_Item()
             matuTime = 30;
             matuStep++;
             matuItem->pos[1] = matuEnemy->pos[1] + 25.0f;
-            effect_sys.emi_set(EFF_ITEM_FLASH, NULL, NULL, partsMat(matuItem->getPartsPtr(0)), matuItem, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(EFF_COM_ITEM_FLASH, NULL, NULL, partsMat(matuItem->getPartsPtr(0)), matuItem, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         case MATU_STEP_MOVE:
             matuItem->pos[1] -= 0.3f;
             matuItem->pos[0] = matuEnemy->pos[0];
             matuItem->pos[2] = matuEnemy->pos[2];
             matuTime--;
             if (matuTime == 0) {
-                effect_sys.eff_del(EFF_ITEM_FLASH, 0, NULL, matuItem, 0);
+                effect_sys.eff_del(EFF_COM_ITEM_FLASH, 0, NULL, matuItem, 0);
                 delete_Matu_Item();
                 return;
             }

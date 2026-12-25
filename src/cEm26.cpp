@@ -21,20 +21,12 @@ enum
     PARTS_FOOT_FRONT = 6,
     PARTS_FOOT_BACK = 13,
     PARTS_RIDER_HAND = 23,
+        EFF_DASH_STEP = 0x1C9,
     /* The effects */
-    EFF_DASH_STEP = 0x1C9,
     EFF_DASH_WEP = 0x1CA,
-    EFF_JUMP = 0x1CB,
-    EFF_FALL = 0x1CC,
     EFF_UKAGAI_WEP = 0x1D4,
     EFF_DASH = 0x1D5,
     EFF_UKAGAI = 0x1D6,
-    EFF_JUMP_WATER = 0x255,
-    EFF_FALL_WATER = 0x256,
-    EFF_STEP = 0x25B,
-    EFF_STEP_2 = 0x25C,
-    EFF_STEP_WATER = 0x25D,
-    EFF_STEP_2_WATER = 0x25E,
     /* The motions */
     MOT_DAMAGE = 5,
     MOT_DEAD = 6,
@@ -278,7 +270,7 @@ void cEm26::Em26_r1_move_ukagai_l()
             effect_sys.emi_set(EFF_UKAGAI_WEP, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         if ((floorFlag & FLOOR_WATER) || (floorFlag & FLOOR_SHORE))
-            effect_sys.emi_set(EFF_JUMP_WATER, NULL, NULL, partsMat(getPartsPtr(PARTS_FOOT_FRONT)), this, 0,
+            effect_sys.emi_set(EFF_COM_UMA_JUMP_WATER, NULL, NULL, partsMat(getPartsPtr(PARTS_FOOT_FRONT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         else
             effect_sys.emi_set(EFF_UKAGAI, NULL, NULL, partsMat(getPartsPtr(PARTS_FOOT_FRONT)), this, 0,
@@ -471,10 +463,10 @@ void cEm26::em26_r1_dm_dead()
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         SndSE.seReq3D(voiceBank(), SE_DEAD, pos, 0, 0, 0, 0);
         if (floorFlag & FLOOR_WATER)
-            effect_sys.emi_set(EFF_JUMP_WATER, NULL, NULL, partsMat(getPartsPtr(PARTS_FOOT_FRONT)), this, 0,
+            effect_sys.emi_set(EFF_COM_UMA_JUMP_WATER, NULL, NULL, partsMat(getPartsPtr(PARTS_FOOT_FRONT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         else
-            effect_sys.emi_set(EFF_JUMP, NULL, NULL, partsMat(getPartsPtr(PARTS_FOOT_FRONT)), this, 0,
+            effect_sys.emi_set(EFF_COM_UMA_JUMP, NULL, NULL, partsMat(getPartsPtr(PARTS_FOOT_FRONT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         timer = 0;
         rno2++;
@@ -489,9 +481,9 @@ void cEm26::em26_r1_dm_dead()
         }
         if (timer == 50) {
             if ((floorFlag & FLOOR_WATER) || (floorFlag & FLOOR_SHORE))
-                effect_sys.emi_set(EFF_FALL_WATER, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_COM_UMA_FALL_WATER, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             else
-                effect_sys.emi_set(EFF_FALL, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_COM_UMA_FALL, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             if (floorFlag & FLOOR_WATER)
                 SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_FALL_WATER, pos, 0, 0, 0, 0);
             else
@@ -672,9 +664,9 @@ void cEm26::check_Seq_Original(u32 seqFlag, u32 group)
             effPos[0] = mat[3][0];
             effPos[1] = y;
             effPos[2] = mat[3][2];
-            effect_sys.emi_set(EFF_STEP_WATER, effPos, ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
+            effect_sys.emi_set(EFF_COM_UMA_STEP_WATER, effPos, ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
         } else {
-            effect_sys.emi_set(EFF_STEP, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
+            effect_sys.emi_set(EFF_COM_UMA_STEP, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
         }
     }
     if (seqFlag & SEQ_STEP_BACK) {
@@ -685,9 +677,9 @@ void cEm26::check_Seq_Original(u32 seqFlag, u32 group)
             effPos[0] = mat[3][0];
             effPos[1] = y;
             effPos[2] = mat[3][2];
-            effect_sys.emi_set(EFF_STEP_WATER, effPos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
+            effect_sys.emi_set(EFF_COM_UMA_STEP_WATER, effPos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
         } else {
-            effect_sys.emi_set(EFF_STEP, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
+            effect_sys.emi_set(EFF_COM_UMA_STEP, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
         }
     }
     if (seqFlag & SEQ_STEP_BOTH) {
@@ -700,14 +692,14 @@ void cEm26::check_Seq_Original(u32 seqFlag, u32 group)
             effPos[0] = mat[3][0];
             effPos[1] = y;
             effPos[2] = mat[3][2];
-            effect_sys.emi_set(EFF_STEP_2_WATER, effPos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
+            effect_sys.emi_set(EFF_COM_UMA_STEP_2_WATER, effPos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
             effPosBack[0] = matBack[3][0];
             effPosBack[1] = y;
             effPosBack[2] = matBack[3][2];
-            effect_sys.emi_set(EFF_STEP_2_WATER, effPosBack, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
+            effect_sys.emi_set(EFF_COM_UMA_STEP_2_WATER, effPosBack, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
         } else {
-            effect_sys.emi_set(EFF_STEP_2, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
-            effect_sys.emi_set(EFF_STEP_2, matBack[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
+            effect_sys.emi_set(EFF_COM_UMA_STEP_2, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
+            effect_sys.emi_set(EFF_COM_UMA_STEP_2, matBack[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
         }
     }
 }

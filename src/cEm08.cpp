@@ -13,7 +13,6 @@
 
 enum
 {
-    EFF_FALL_WATER = 0xA8,
     EFF_JUMP_ATK_KAITEN = 0xB2, /* it spins through the air */
     SE_JUMP_ATK_KAITEN = 0x3A   /* a sound of cRoom::stageBankNo */
 };
@@ -829,7 +828,7 @@ void cEm08::em_r1_move_side_step_l()
                 effPos[0] = mat[3][0];
                 effPos[1] = y;
                 effPos[2] = mat[3][2];
-                effect_sys.emi_set(EFF_FALL_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, no);
+                effect_sys.emi_set(EFF_COM_FALL_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, no);
             } else if (effect_sys.emLefEffCall(1, floorFlag) != cEFF_SYSTEM::EFF_NONE) {
                 effect_sys.emi_set(effect_sys.emLefEffCall(1, floorFlag), mat[3], NULL, NULL, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, no);

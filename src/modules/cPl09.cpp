@@ -38,7 +38,6 @@ enum
 enum
 {
     EFF_CHAIN = 0x19, /* the chain from the hand to the weapon */
-    EFF_H_ATTACK_JUMP = 0xBE,
     EFF_L_ATTACK_FOOT = 0xA1,
     EFF_NO_RYUHA3 = 0x113, /* it wanted to vanish and could not */
     EFF_SP_COMBO_END = 0x122,
@@ -63,13 +62,10 @@ enum
     EFF_RYUHA3_LAND = 0x174,
     EFF_GROUND_HIT_WATER = 0x175,
     EFF_SP_COMBO_2 = 0x176,
-    EFF_SP_COMBO_LOOP = 0x190,
     EFF_RYUHA4 = 0x1C3,
     EFF_RYUHA4_2 = 0x1C4,
     EFF_RYUHA4_3 = 0x1C6,
     EFF_TRACK = 0x1D3, /* what the weapon leaves behind */
-    EFF_SP_COMBO_BODY = 0x1F6,
-    EFF_SP_COMBO = 0x1F7,
     EFF_L_ATTACK_JUMP_3 = 0x221,
     EFF_RYUHA4_4 = 0x226,
     EFF_WEP2 = 0x254,
@@ -810,7 +806,7 @@ void cPl09::r1_hAttackJump()
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_H);
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
         if (seq & PL_SEQ_EFF)
-            effect_sys.emi_set(EFF_H_ATTACK_JUMP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
+            effect_sys.emi_set(EFF_COM_LAND, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (seq & (PL_SEQ_CANCEL_NORM | PL_SEQ_CANCEL_ATK))
             resetAttackStep();
@@ -1335,8 +1331,8 @@ void cPl09::r1_spCombo()
                          _Motion::FLAG_ROOT_MOVE);
         plCameraReq(14, 0);
         Show();
-        effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO_BODY, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK,
+        effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_COM_SP_COMBO_BODY, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK,
                            0, 0);
         plFlag |= PLFLG_COMBO_TIMER_STOP;
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
@@ -1368,9 +1364,9 @@ void cPl09::r1_spCombo()
         resetWepMove();
         motion.setMotion(motionPtr, MOT_SP_COMBO_LOOP, NULL, 0, sequencePtr, MOT_SP_COMBO_LOOP, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
-        effect_sys.emi_set(EFF_SP_COMBO_LOOP, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK,
+        effect_sys.emi_set(EFF_COM_SP_COMBO_LOOP, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK,
                            0, 0);
-        effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
+        effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
         effect_sys.emi_set_tnd(EFF_CHAIN, NULL, NULL, getPartsPtr(PL_PARTS_HAND_R)->worldMat, NULL, plWep[0]->getPartsPtr(1)->worldMat,
                                this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set_tnd(EFF_CHAIN, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, NULL, plWep[1]->getPartsPtr(1)->worldMat,
@@ -1472,8 +1468,8 @@ void cPl09::sp_end()
     plWep[WEP_BUNSHIN]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
     plWep[WEP_BUNSHIN + 1]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
     plWep[WEP_BUNSHIN + 2]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
-    effect_sys.eff_del(EFF_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
-    effect_sys.eff_del(EFF_SP_COMBO_BODY, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
+    effect_sys.eff_del(EFF_COM_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
+    effect_sys.eff_del(EFF_COM_SP_COMBO_BODY, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
     resetEvtCam();
     plSpComboEndProc();
 }

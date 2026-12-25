@@ -53,7 +53,6 @@ enum
     EFF_KAMA_DASHI_2 = 0x2F,
     EFF_KAMA_ATK_2 = 0x30,
     EFF_KAMA_ATK_1 = 0x33,
-    EFF_EXPLOSION_S = 0x109,
     EFF_ASHI_UP = 0x139,   /* a foot leaves the ground, */
     EFF_HIT = 0x195,
     EFF_ASHI_DOWN = 0x2AC, /* and comes down */
@@ -92,7 +91,7 @@ VEC Em24_TargetPos_0[8] = {
     {57.0f, 0.0f, -58.0f, 1.0f},
     {80.0f, 0.0f, -34.0f, 1.0f},
     {80.0f, 0.0f, 34.0f, 1.0f},
-    {57.0f, 0.0f, 58.0f, 1.0f},
+    {57.0f, 0.0f, 58.0f, 1.0f}
 };
 
 VEC Em24_TargetPos_1[8] = {
@@ -103,7 +102,7 @@ VEC Em24_TargetPos_1[8] = {
     {-65.0f, 0.0f, 45.0f, 1.0f},
     {-65.0f, 0.0f, -45.0f, 1.0f},
     {65.0f, 0.0f, 45.0f, 1.0f},
-    {65.0f, 0.0f, -45.0f, 1.0f},
+    {65.0f, 0.0f, -45.0f, 1.0f}
 };
 
 VEC Em24_TargetPos_2[10] = {
@@ -116,14 +115,14 @@ VEC Em24_TargetPos_2[10] = {
     {-56.0f, 0.0f, -55.0f, 1.0f},
     {56.0f, 0.0f, -55.0f, 1.0f},
     {74.0f, 0.0f, 0.0f, 1.0f},
-    {56.0f, 0.0f, 55.0f, 1.0f},
+    {56.0f, 0.0f, 55.0f, 1.0f}
 };
 
 /* cEm24::centerPos in each room that has one */
 VEC Em24_CenterPos[3] = {
     {1615.6f, 34.2f, 664.1f, 1.0f},
     {2008.5f, 177.8f, 1313.6f, 1.0f},
-    {1307.3f, 250.0f, 1674.3f, 1.0f},
+    {1307.3f, 250.0f, 1674.3f, 1.0f}
 };
 
 void cEm24::Initialize()
@@ -760,7 +759,7 @@ void cEm24::little_Explosion(f32 *p)
     work.power = 300.0f;
     work.no = 0;
     work.basaraUpTime = 0;
-    Explosion(EFF_EXPLOSION_S, effPos, work);
+    Explosion(EFF_COM_BAKUHATU, effPos, work);
     switch ((u8)(GameRnd() % 3)) {
     case 0:
         SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_EXPLOSION, effPos, 0, 0, 0, 0);

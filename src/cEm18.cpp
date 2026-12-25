@@ -10,8 +10,6 @@
 
 enum
 {
-    EFF_ATK = 0x17A,
-    EFF_WEP = 0x17B,
     MOT_ATK_WAIT = 0xA8, /* the weapon is in its hand again */
     WEP_EFF_WAIT = 3
 };
@@ -183,7 +181,7 @@ void cEm18::Em18_r1_move_atk_wait()
         if (wepEffWait == 0) {
             if (wepEff) {
                 if (wep00Ptr)
-                    effect_sys.emi_set(EFF_WEP, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                    effect_sys.emi_set(EFF_COM_CANNON_SMOKE, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
                                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 wepEffWait = WEP_EFF_WAIT;
             }
@@ -201,7 +199,7 @@ void cEm18::Em18_r1_move_atk_wait()
 void cEm18::check_Seq_Original(u32 seqFlag, u32 group)
 {
     if (seqFlag & SEQ_ATK_EFF_18)
-        effect_sys.emi_set(EFF_ATK, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_COM_CANNON, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     if (seqFlag & SEQ_WEP_EFF_ON)
         wepEff = 1;
     if (seqFlag & SEQ_WEP_EFF_OFF)

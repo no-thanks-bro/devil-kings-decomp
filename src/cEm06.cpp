@@ -17,13 +17,9 @@
 
 enum
 {
+        EFF_NIGE = 0x26, /* it vanishes and leaves the battle */
     /* The effects */
-    EFF_NIGE = 0x26, /* it vanishes and leaves the battle */
-    EFF_KAGE_SHINOBI = 0x27,
-    EFF_KAGE = 0x28,
-    EFF_GUARD = 0x43,
     EFF_KAWARIMI = 0x1A4,
-    EFF_WARP = 0x1FB, /* the smoke in which it vanishes */
     EFF_SP_MOVE_LOOP = 0x480,
     EFF_SP_MOVE_START = 0x4B4,
     EFF_SP_MOVE_END = 0x4E7,
@@ -43,7 +39,7 @@ enum
 VEC Em06_TargetPos[3] = {
     {5.0f, 0.0f, 3.0f, 1.0f},
     {0.0f, 0.0f, 8.0f, 1.0f},
-    {-5.0f, 0.0f, 3.0f, 1.0f},
+    {-5.0f, 0.0f, 3.0f, 1.0f}
 };
 
 void cEm06::Initialize()
@@ -359,7 +355,7 @@ void cEm06::em06_r1_move_wait00()
             shinobi_type = SHINOBI_TYPE_NORMAL;
             emBaseFlg &= ~EMBASEFLG_NO_FALL;
             if (emflg & EMFLG_KAGE)
-                effect_sys.eff_del(EFF_KAGE_SHINOBI, cEFF_SYSTEM::EFF_KIND_2, partsMat(this), this, 0);
+                effect_sys.eff_del(EFF_COM_KAGE_SHINOBI, cEFF_SYSTEM::EFF_KIND_2, partsMat(this), this, 0);
             capVu0UnitVector(jumpMove);
             setRno01(R0_MOVE, R1_JUMP_TOP);
             spType = 0;
@@ -399,7 +395,7 @@ void cEm06::em06_r1_move_move()
             shinobi_type = SHINOBI_TYPE_NORMAL;
             emBaseFlg &= ~EMBASEFLG_NO_FALL;
             if (emflg & EMFLG_KAGE)
-                effect_sys.eff_del(EFF_KAGE_SHINOBI, cEFF_SYSTEM::EFF_KIND_2, partsMat(this), this, 0);
+                effect_sys.eff_del(EFF_COM_KAGE_SHINOBI, cEFF_SYSTEM::EFF_KIND_2, partsMat(this), this, 0);
             capVu0UnitVector(jumpMove);
             setRno01(R0_MOVE, R1_JUMP_TOP);
             fly = 0;
@@ -430,7 +426,7 @@ void cEm06::em06_r1_move_move()
             shinobi_type = SHINOBI_TYPE_NORMAL;
             emBaseFlg &= ~EMBASEFLG_NO_FALL;
             if (emflg & EMFLG_KAGE)
-                effect_sys.eff_del(EFF_KAGE_SHINOBI, cEFF_SYSTEM::EFF_KIND_2, partsMat(this), this, 0);
+                effect_sys.eff_del(EFF_COM_KAGE_SHINOBI, cEFF_SYSTEM::EFF_KIND_2, partsMat(this), this, 0);
             capVu0UnitVector(jumpMove);
             setRno01(R0_MOVE, R1_JUMP_TOP);
             spType = 0;
@@ -570,7 +566,7 @@ void cEm06::em_r1_move_move()
                 dmCnt = 600;
             if (timer2 > 10) {
                 dmCnt = 600;
-                effect_sys.emi_set(EFF_WARP, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_COM_WARP, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 Hide();
                 if (wep00Ptr)
                     wep00Ptr->Hide();
@@ -815,7 +811,7 @@ void cEm06::Dm_ck()
                     gravity = 9.8f / 180.0f;
                     speedY = 0.5f;
                     if (emflg & EMFLG_KAGE)
-                        effect_sys.eff_del(EFF_KAGE_SHINOBI, cEFF_SYSTEM::EFF_KIND_2, partsMat(this), this, 0);
+                        effect_sys.eff_del(EFF_COM_KAGE_SHINOBI, cEFF_SYSTEM::EFF_KIND_2, partsMat(this), this, 0);
                     shinobi_type = SHINOBI_TYPE_NORMAL;
                     emBaseFlg &= ~EMBASEFLG_NO_FALL;
                     if (nameId != -1) {
@@ -885,7 +881,7 @@ void cEm06::em06_r1_move_em_original()
         lifeBarType = LIFE_BAR_NONE;
         if (emflg & EMFLG_KAGE) {
             emflg &= ~EMFLG_KAGE;
-            effect_sys.eff_del(EFF_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+            effect_sys.eff_del(EFF_COM_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
             kageOn = 0;
         }
         dmCnt = 600;
@@ -950,7 +946,7 @@ void cEm06::em06_r1_move_move2()
             break;
         if (timer2 > 30) {
             dmCnt = 600;
-            effect_sys.emi_set(EFF_WARP, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(EFF_COM_WARP, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_WARP, pos, 0, 0, 0, 0);
             Hide();
             if (wep00Ptr)
@@ -1028,7 +1024,7 @@ void cEm06::em_r1_dm_hajiki_l()
         case 0: {
             motion.setMotion(motionPtr, mot_no_ret_g_hajiki_l(), NULL, 0, sequencePtr, mot_no_ret_g_hajiki_l(), 0.0f,
                              30.0f, defMotFlg | MOT_FLG_DEFAULT);
-            effect_sys.emi_set(EFF_GUARD, getPartsPtr(PARTS_HEAD)->getWMat2()[3], NULL, NULL, this, 0,
+            effect_sys.emi_set(EFF_COM_GUARD, getPartsPtr(PARTS_HEAD)->getWMat2()[3], NULL, NULL, this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             dmMove[0] = 0.0f;
             dmMove[1] = 0.0f;
@@ -1081,7 +1077,7 @@ void cEm06::em_r1_dm_hajiki_r()
         case 0: {
             motion.setMotion(motionPtr, mot_no_ret_g_hajiki_r(), NULL, 0, sequencePtr, mot_no_ret_g_hajiki_r(), 0.0f,
                              30.0f, defMotFlg | MOT_FLG_DEFAULT);
-            effect_sys.emi_set(EFF_GUARD, getPartsPtr(PARTS_HEAD)->getWMat2()[3], NULL, NULL, this, 0,
+            effect_sys.emi_set(EFF_COM_GUARD, getPartsPtr(PARTS_HEAD)->getWMat2()[3], NULL, NULL, this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             dmMove[0] = 0.0f;
             dmMove[1] = 0.0f;
@@ -1168,7 +1164,7 @@ void cEm06::em_r1_move_nige()
             ang[1] = Rot_theta_AB(nigeAng, ang[1], PI / 12.0f);
             motion.moveMotion();
             if (timer1 == 0) {
-                effect_sys.emi_set(EFF_WARP, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_COM_WARP, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_WARP, pos, 0, 0, 0, 0);
                 emflg |= EMFLG_NO_HIT;
                 Hide();
@@ -1177,7 +1173,7 @@ void cEm06::em_r1_move_nige()
                 lifeBarType = LIFE_BAR_NONE;
                 if (emflg & EMFLG_KAGE) {
                     emflg &= ~EMFLG_KAGE;
-                    effect_sys.eff_del(EFF_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+                    effect_sys.eff_del(EFF_COM_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
                     kageOn = 0;
                 }
                 dmCnt = 600;
@@ -1230,9 +1226,9 @@ void cEm06::em06_r1_move_nige()
                 SndSE.seReq3D(voiceBank(), GameRnd() % 5 + VOICE_NIGE, pos, 0, 0, 0, 0);
             if (emflg & EMFLG_KAGE) {
                 emflg &= ~EMFLG_KAGE;
-                effect_sys.eff_del(EFF_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+                effect_sys.eff_del(EFF_COM_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
                 if (shinobi_type == SHINOBI_TYPE_FLY)
-                    effect_sys.eff_del(EFF_KAGE_SHINOBI, cEFF_SYSTEM::EFF_KIND_2, partsMat(this), this, 0);
+                    effect_sys.eff_del(EFF_COM_KAGE_SHINOBI, cEFF_SYSTEM::EFF_KIND_2, partsMat(this), this, 0);
                 kageOn = 0;
             }
             effect_sys.emi_set(EFF_NIGE, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_2, 0, 0);

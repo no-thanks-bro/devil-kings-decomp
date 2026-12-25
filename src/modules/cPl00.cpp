@@ -30,7 +30,6 @@ enum
 enum
 {
     EFF_RYUHA2_SNOW = 0xFF,
-    EFF_SP_COMBO = 0x1F7,
     EFF_RYUHA0 = 0x2A7,
     EFF_RYUHA1 = 0x2F9,
     EFF_RYUHA1_2 = 0x2FA,
@@ -582,14 +581,14 @@ void cPl00::r1_spCombo()
         attackStep = 1;
         plFlag |= PLFLG_COMBO_TIMER_STOP;
         Flg_on(Sys.stopFlag, STOP_ENEMY);
-        effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         setSpComboLight(1, 30);
         rno2++;
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 retSpComboLight(30);
-                effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
+                effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
                 plSpComboEndProc();
                 pl_to_normal();
             }

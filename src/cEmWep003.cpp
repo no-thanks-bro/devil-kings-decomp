@@ -3,11 +3,6 @@
 #include "cEffSys.h"
 #include "cEmBase.h"
 
-enum
-{
-    EFF_WEP003_DIE = 0x17C
-};
-
 /* The motions: one for each thing that its enemy does */
 enum
 {
@@ -100,7 +95,7 @@ void cEmWep003::emWepR0_die()
             Hide();
             copyMtx(mat, oyaPtr->getPartsPtr(PARTS_HAND_R)->getWMat2());
             copyVec(effPos, mat[3]);
-            effect_sys.emi_set(EFF_WEP003_DIE, effPos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(EFF_COM_IWA_BROKEN, effPos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
         rno2++;
     }

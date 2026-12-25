@@ -29,7 +29,6 @@ enum
     EFF_ICE = 0x16,
     EFF_CRITICAL = 0x66,
     EFF_FIRE = 0x70,
-    EFF_HIT = 0x85,
     EFF_LAST_HIT = 0x86,
     EFF_FIRE_START = 0x87,
     EFF_THUNDER = 0xD9,
@@ -37,8 +36,7 @@ enum
     EFF_DARK = 0x198,
     EFF_ICE_BREAK = 0x19A,
     EFF_HIT_NO_MARK = 0x1FF,
-    EFF_LAST_HIT_PL = 0x32B,
-    EFF_HIT_BASARA_UP = 0x4E8
+    EFF_LAST_HIT_PL = 0x32B
 };
 
 /* The sounds of cEmCtrl::call_DmCheck_SE */
@@ -879,15 +877,15 @@ void cEnemyHuman::hit_mark_eff_call()
     } else if (dm.emflg & EMFLG_PL) {
         if (dm.atk.attr == ATK_CK_WORK::ATK_ATTR_NONE) {
             if (basaraUpTime != 0 && dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2) {
-                effect_sys.emi_set(EFF_HIT_BASARA_UP, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 if (check_EmPl() && basaraUpTime)
                     return;
             } else {
-                effect_sys.emi_set(EFF_HIT, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                effect_sys.emi_set(EFF_COM_HIT, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             }
         }
     } else if (dm.atk.attr == ATK_CK_WORK::ATK_ATTR_NONE) {
-        effect_sys.emi_set(EFF_HIT, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+        effect_sys.emi_set(EFF_COM_HIT, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
     }
 }
 

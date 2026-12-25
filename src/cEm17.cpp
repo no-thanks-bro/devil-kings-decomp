@@ -23,12 +23,10 @@ enum
 /* The effects */
 enum
 {
-    EFF_KAGE = 0x28,
     EFF_BAKUHATU = 0xA9,
     EFF_FUSE_START = 0xBB,
     EFF_FUSE = 0xBC,
     EFF_HORN = 0xFC,
-    EFF_VANISH = 0x1FB,
     EFF_DOKU_HAND = 0x260,
     EFF_DOKU = 0x261
 };
@@ -1005,7 +1003,7 @@ void cEm17::em22_r1_move_atk()
             break;
         motion.moveMotion();
         if (bombCnt == 20) {
-            effect_sys.emi_set(EFF_VANISH, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(EFF_COM_WARP, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_VANISH, pos, 0, 0, 0, 0);
             emflg |= EMFLG_NO_HIT;
             dmCnt = 600;
@@ -1013,7 +1011,7 @@ void cEm17::em22_r1_move_atk()
             lifeBarType = LIFE_BAR_NONE;
             if (emflg & EMFLG_KAGE) {
                 emflg &= ~EMFLG_KAGE;
-                effect_sys.eff_del(EFF_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+                effect_sys.eff_del(EFF_COM_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
                 kageOn = 0;
             }
             if (wep00Ptr) {
@@ -1118,7 +1116,7 @@ void cEm17::em22_r1_move_atk_2()
         motion.addNullMove(move, turn);
         break;
     case 2:
-        effect_sys.emi_set(EFF_VANISH, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_COM_WARP, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_VANISH, pos, 0, 0, 0, 0);
         emflg |= EMFLG_NO_HIT;
         dmCnt = 1300;
@@ -1128,7 +1126,7 @@ void cEm17::em22_r1_move_atk_2()
         lifeBarType = LIFE_BAR_NONE;
         if (emflg & EMFLG_KAGE) {
             emflg &= ~EMFLG_KAGE;
-            effect_sys.eff_del(EFF_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+            effect_sys.eff_del(EFF_COM_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
             kageOn = 0;
         }
         timer = 120;

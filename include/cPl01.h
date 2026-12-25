@@ -136,8 +136,8 @@ public:
     s8 tameLevel;         /* 0x16F5: how strong the beam gets, 0 to 2 */
     s16 rendaNum;         /* 0x16F6: how often the button was pressed in this blow */
     s16 rendaCount;       /* 0x16F8: the blows with six swords that came one after the other */
-    s16 rokuWaitEffTime;  /* 0x16FA: frames until the next effects of the hands and feet while it stands */
-    s16 rokuEffTime;      /* 0x16FC: the same for the effect of its body */
+    s16 rokuWaitEffTimer;  /* 0x16FA: frames until the next effects of the hands and feet while it stands */
+    s16 rokuEffTimer;      /* 0x16FC: the same for the effect of its body */
     f32 beamLength;       /* 0x1700: to the first wall */
     u8 jumpHit;           /* 0x1704: its blow in the air has hit: it can strike once more */
     /* size 0x1710 */

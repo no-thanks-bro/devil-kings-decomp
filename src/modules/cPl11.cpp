@@ -37,7 +37,6 @@ enum
 /* The effects */
 enum
 {
-    EFF_H_ATTACK_LAND = 0xBE,
     EFF_RYUHA1_2 = 0x1DE,
     EFF_SHOT = 0x1F1,
     EFF_RYUHA1 = 0x245,
@@ -745,7 +744,7 @@ void cPl11::r1_hAttackJump()
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_H);
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
         if (seq & PL_SEQ_EFF)
-            effect_sys.emi_set(EFF_H_ATTACK_LAND, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
+            effect_sys.emi_set(EFF_COM_LAND, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (seq & (PL_SEQ_CANCEL_NORM | PL_SEQ_CANCEL_ATK))
             resetAttackStep();
