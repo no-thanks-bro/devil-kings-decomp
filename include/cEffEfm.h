@@ -18,7 +18,7 @@ public:
     virtual void Initialize() {}
     virtual void Main() {}
     virtual void Release() {}
-    void setEffNo(u16 a) { effNo = a; }
+    void setEffNo(u16 effNo_) { effNo = effNo_; }
     u16 getEffNo() { return effNo; }
 
     VEC oldPos;           /* 0x340: pos in the last frame */

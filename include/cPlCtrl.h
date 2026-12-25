@@ -144,7 +144,7 @@ public:
     void addExp();
     void calcEqExp();
     int ck_ck3_exp();
-    void set_pPl(cPl *a) { pPl = a; }
+    void set_pPl(cPl *pPl_) { pPl = pPl_; }
     cPl *get_pPl() { return pPl; }
     _PL_BANK_DATA get_PlBankNo() { return plBank; }
     int get_PlEmBankNo(_PLEM_BANK_DATA *bank, u32 plKind)
@@ -173,7 +173,7 @@ public:
     int get_PrevExpEvent() { return prevExpEvent; }
     int get_SpecialFlag() { return specialMission; }
     void set_SpecialFlag(u32 specialFlag) { specialMission = specialFlag; }
-    void set_PlLevel(u32 a) { plLevel = a; }
+    void set_PlLevel(u32 plLevel_) { plLevel = plLevel_; }
     u32 get_PlLevel() { return plLevel; }
     int get_EquipHpAdd() { return equipHpAdd; }
     int get_EquipRecoverAdd() { return equipRecoverAdd; }

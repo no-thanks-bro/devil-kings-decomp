@@ -129,7 +129,7 @@ public:
         return 0;
     }
     u16 getMsgStackNum() { return msgQue.getRegistNum(); }
-    void setFinishMsg(u16 a) { finishMsg = a; }
+    void setFinishMsg(u16 finishMsg_) { finishMsg = finishMsg_; }
     void setEvent(f32 *) {}
     void setBossGauge(cEnemyHuman *em) { enemyInfo.setBossGauge(em); }
     void setATATGauge(cEnemyHuman *em) { enemyInfo.setATATGauge(em); }
@@ -143,7 +143,7 @@ public:
     int setEvent() { return event.setEvent(); }
     int isEndEvent() { return event.isEndEvent(); }
     void endEvent() { event.endEvent(); }
-    void setMapHide(bool a) { mapHide = a; }
+    void setMapHide(bool mapHide_) { mapHide = mapHide_; }
 
     cLoadID loadID;                          /* 0x000: only for the pause */
     cMsgManager msgManager;                  /* 0x1B0 */

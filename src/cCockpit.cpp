@@ -144,6 +144,7 @@ void cCockpit::setMsgMargin()
     ::setMsgMargin(&msgManager, -3.0f, -10.0f);
 }
 
+/* The second argument of registTexure() is the number by which the parts name the texture, PolyData::ft.texNo. */
 void cCockpit::loadFiles()
 {
     texManager.init(TEX_MAX);

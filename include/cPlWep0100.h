@@ -27,9 +27,9 @@ public:
     void eff_chg_ck();
     void eff_chg_1to6();
     void eff_chg_6to1();
-    void setRno12(u8 a, u8)
+    void setRno12(u8 rno1_, u8)
     {
-        rno1 = a;
+        rno1 = rno1_;
         rno2 = 0;
     }
 

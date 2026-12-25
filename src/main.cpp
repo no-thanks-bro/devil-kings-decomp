@@ -244,10 +244,10 @@ void Main_draw_ot()
     gif->d[0] = 0;
     gif->d[1] = SCE_GS_TEX1_2;
     gif = SPR + 3;
-    gif->d[0] = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0);
+    gif->d[0] = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CS, SCE_GS_ALPHA_CD, SCE_GS_ALPHA_AS, SCE_GS_ALPHA_CD, 0);
     gif->d[1] = SCE_GS_ALPHA_2;
     gif = SPR + 4;
-    gif->d[0] = SCE_GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
+    gif->d[0] = SCE_GS_SET_CLAMP(SCE_GS_CLAMP, SCE_GS_CLAMP, 0, 0, 0, 0);
     gif->d[1] = SCE_GS_CLAMP_2;
     gif = SPR + 5;
     gif->d[0] = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 0);

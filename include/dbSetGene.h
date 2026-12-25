@@ -7,7 +7,7 @@
 class dbSetGene
 {
 public:
-    /* GUESS: nothing calls it; only the name of this file, which it brings along, is in the game. */
+    /* GUESS: nothing calls it; the game has only its string with this file's name. */
     void freeWork(void *work) { Memory.freeHeap(work, cMemory::HEAP_DEFAULT, 0, "D:/muhon/prog/dbSetGene.h", 0); }
 };
 

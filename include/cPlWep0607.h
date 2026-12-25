@@ -18,9 +18,9 @@ public:
     virtual void r0_init();
     virtual void attackPosScale(u32, VEC &, ATK_CK_WORK &);
     virtual void plWepCk();
-    void setRno12(u8 a, u8)
+    void setRno12(u8 rno1_, u8)
     {
-        rno1 = a;
+        rno1 = rno1_;
         rno2 = 0;
     }
     /* size 0xB80 or more */

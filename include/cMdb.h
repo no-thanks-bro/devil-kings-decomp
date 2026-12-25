@@ -111,7 +111,7 @@ struct MDB_MESH_TBL
 class cMdbStrip
 {
 public:
-    cMdbStrip(MDB_STRIP *a) { strip = a; }
+    cMdbStrip(MDB_STRIP *strip_) { strip = strip_; }
     ~cMdbStrip() {}
     u32 getVertexPtr() const { return strip->vertex + (u32)strip; }
     u32 getNormalPtr() const { return strip->normal + (u32)strip; }

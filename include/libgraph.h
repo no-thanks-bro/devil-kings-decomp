@@ -155,7 +155,8 @@ enum
 enum
 {
     SCE_GS_ALPHA_NEVER = 0,
-    SCE_GS_ALPHA_GEQUAL = 5
+    SCE_GS_ALPHA_GEQUAL = 5,
+    SCE_GS_ALPHA_GREATER = 6
 };
 enum
 {
@@ -178,7 +179,9 @@ enum
 enum
 {
     SCE_GS_NEAREST = 0,
-    SCE_GS_LINEAR = 1
+    SCE_GS_LINEAR = 1,
+    SCE_GS_LINEAR_MIPMAP_NEAREST = 4, /* only MMIN: from the nearest one of the smaller copies of the texture, */
+    SCE_GS_LINEAR_MIPMAP_LINEAR = 5   /* or from the two nearest ones, mixed */
 };
 
 /* The field TFX of the register TEX0: the texture times the colour of the figure, or the texture alone. */

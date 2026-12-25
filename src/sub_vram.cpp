@@ -562,7 +562,7 @@ void Pixel_disp(VRAMVIEW2 *view)
         SET_PACKET(&ctrl->texA, PACKET_REG_CODE(SCE_GS_TEXA));
         ctrl->texA.data = SCE_GS_SET_TEXA(0, 0, 128);
         SET_PACKET(&ctrl->alpha[0], PACKET_REG_CODE(SCE_GS_ALPHA_2));
-        ctrl->alpha[0].data = SCE_GS_SET_ALPHA(1, 2, 0, 2, 0);
+        ctrl->alpha[0].data = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CD, SCE_GS_ALPHA_ZERO, SCE_GS_ALPHA_AS, SCE_GS_ALPHA_ZERO, 0);
     }
 
     disp->pixel[0].tex = &ctrl->tex[0];
@@ -652,7 +652,7 @@ void MIPMAP_disp(VRAMVIEW2 *view)
             ctrl->tex[i].tex0Field.TCC = 1;
             ctrl->tex[i].tex0Field.TFX = 0;
             SET_PACKET(&ctrl->alpha[i], PACKET_REG_CODE(SCE_GS_ALPHA_2));
-            ctrl->alpha[i].data = SCE_GS_SET_ALPHA(1, 2, 0, 2, 0);
+            ctrl->alpha[i].data = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CD, SCE_GS_ALPHA_ZERO, SCE_GS_ALPHA_AS, SCE_GS_ALPHA_ZERO, 0);
         }
 
         disp->pixel[i].tex = &ctrl->tex[i];

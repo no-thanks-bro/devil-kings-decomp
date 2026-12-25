@@ -53,7 +53,7 @@ public:
     int poly3d_blur_draw(cEFF_ESP *, u32 *, u32 *);
     cEFF_ESP() {}
     virtual ~cEFF_ESP() {}
-    void setTagPtr(EFF_ESP_3D_TAG *a) { tagPtr = a; }
+    void setTagPtr(EFF_ESP_3D_TAG *tagPtr_) { tagPtr = tagPtr_; }
     EFF_ESP_3D_TAG *getTagPtr() { return tagPtr; }
 
     ANM_TBL *anm;          /* 0x160 */

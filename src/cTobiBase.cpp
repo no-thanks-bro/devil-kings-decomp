@@ -498,7 +498,7 @@ void cTobiBase::ShotInitSub()
         effect_sys.emi_set(EFF_BIGARROW, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         cParts::scale[0] = cParts::scale[1] = cParts::scale[2] = 1.0f;
-        motion.setMotion(getMotionPtr(), 0, NULL, 0, getSequencePtr(), 0, 0.0f, 0.0f, 4);
+        motion.setMotion(getMotionPtr(), 0, NULL, 0, getSequencePtr(), 0, 0.0f, 0.0f, _Motion::FLAG_LOOP);
         effect_sys.eff_del(EFF_BIGARROW_TAME, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_PL08_SNOWMAN:
@@ -523,7 +523,7 @@ void cTobiBase::ShotInitSub()
         ang[1] = Adjust_theta(ang[1] + (-30.0f + shotKind * 30.0f) * (PI / 180.0f));
         timer = 120;
         ryuhaIdx = pl->get_useryuhaIdx();
-        motion.setMotion(getMotionPtr(), 0, NULL, 0, getSequencePtr(), 0, 0.0f, 0.0f, 4);
+        motion.setMotion(getMotionPtr(), 0, NULL, 0, getSequencePtr(), 0, 0.0f, 0.0f, _Motion::FLAG_LOOP);
         break;
     }
     case EM_ID_TAMA_PL07_ARROW:
@@ -2415,7 +2415,7 @@ int cTobiBase::Pl14_hawk_move()
         timer = 0;
         effTimer = 0;
         speedY = -5.5f;
-        motion.setMotion(motionPtr, 0, NULL, 0, sequencePtr, 0, 0.0f, 0.0f, 4);
+        motion.setMotion(motionPtr, 0, NULL, 0, sequencePtr, 0, 0.0f, 0.0f, _Motion::FLAG_LOOP);
         cParts::scale[0] = 2.0f;
         cParts::scale[1] = 2.0f;
         cParts::scale[2] = 2.0f;
@@ -2452,15 +2452,15 @@ int cTobiBase::Pl14_hawk_move()
             if (pos[1] <= ground) {
                 pos[1] = ground;
                 moveStep++;
-                motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 1);
+                motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
             }
         } else {
             moveStep++;
-            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 1);
+            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         }
         if (timer++ >= 240) {
             moveStep++;
-            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 1);
+            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         }
         Tobi_AtkCk();
         CalculateAngle_mat(angle, rot);
@@ -2478,19 +2478,19 @@ int cTobiBase::Pl14_hawk_move()
             else
                 effect_sys.emi_set(EFF_HAWK_HIT_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 4);
+            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, _Motion::FLAG_LOOP);
         }
         break;
     case HAWK_MOTION:
         timer = 0;
-        if (effTimer == 0 && motion.moveMotion() == 4) {
+        if (effTimer == 0 && motion.moveMotion() == _Motion::STATE_END) {
             effTimer = 1;
             moveStep++;
         }
         /* fall through */
     case HAWK_MOTION_END:
         if (effTimer == 1) {
-            motion.setMotion(motionPtr, 0, NULL, 0, sequencePtr, 0, 0.0f, 0.0f, 1);
+            motion.setMotion(motionPtr, 0, NULL, 0, sequencePtr, 0, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
             moveStep++;
         }
         /* fall through */
@@ -2530,7 +2530,7 @@ int cTobiBase::Pl14_hawk_move()
                 effect_sys.emi_set(EFF_HAWK_HIT_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             moveStep++;
-            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 4);
+            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, _Motion::FLAG_LOOP);
         }
         Tobi_AtkCk();
         CalculateAngle_mat(angle, rot);
@@ -2548,7 +2548,7 @@ int cTobiBase::Pl14_hawk_move()
             else
                 effect_sys.emi_set(EFF_HAWK_HIT_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 4);
+            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, _Motion::FLAG_LOOP);
         }
         break;
     case HAWK_RISE:

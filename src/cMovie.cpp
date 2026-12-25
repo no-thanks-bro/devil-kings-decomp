@@ -112,7 +112,7 @@ void cMovie::playTextureMovie()
         f32 rgba[4];
 
         poly = grIdDrawManager->ReqIdPoly4FTM();
-        poly->SetPriority(31);
+        poly->SetPriority(cIdObject::PRIORITY_BACK);
         poly->SetSquareRect(0.0f, 0.0f, MOVIE_WIDTH, MOVIE_HEIGHT);
         rgba[0] = 128.0f;
         rgba[1] = 128.0f;

@@ -65,11 +65,11 @@ void cEm06::r0_init()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2: {
         EmCtrl.EnemyInit(this, 0);
-        int side = 0;
+        int side = cEmGroupInfo::SIDE_ENEMY;
         if (emflg & EMFLG_ENEMY)
-            side = 0;
+            side = cEmGroupInfo::SIDE_ENEMY;
         else if (emflg & EMFLG_FRIEND)
-            side = 1;
+            side = cEmGroupInfo::SIDE_FRIEND;
         if (EmCtrl.ck_DemonArmy(side) == 1)
             demonType = DEMON_TYPE_WING;
         if (firstSet == 1) {

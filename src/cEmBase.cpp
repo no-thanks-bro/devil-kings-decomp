@@ -379,7 +379,7 @@ void cEmBase::em_base_initialize()
     case EM_TYPE_MACHINE:
     case EM_TYPE_OBJECT:
     case EM_TYPE_KIBA:
-    case 27:
+    case 27: /* nothing has these two types */
     case 28:
     case EM_TYPE_UMA:
     case EM_TYPE_EMPL:
@@ -1123,7 +1123,7 @@ void cEmBase::Dm_ck()
                 PlCtrl.pPl->addEmDieCounter++;
                 int exp = PlCtrl.getExpEnemy(emExt->exp * expRate);
                 if (EmCtrl.comboItemOn == 0) {
-                    if (PlCtrl.pPl->emDieCounter < 99999
+                    if (PlCtrl.pPl->emDieCounter < cPl::COMBO_MAX
                         && (PlCtrl.pPl->emDieCounter + PlCtrl.pPl->addEmDieCounter) % 100 == 0) {
                         EmCtrl.comboItemOn = 1;
                         emflg |= EMFLG_DROP_ITEM;
@@ -2202,8 +2202,8 @@ void cEmBase::hit_se_call()
             break;
         case ATK_CK_WORK::ATK_SE_GEAR:
             bankNo = Game.get_pRoom()->stageBankNo;
-            if (Game.get_pRoom()->scrNo == 4)
-                no = STAGE_SE_HIT_GEAR_4;
+            if (Game.get_pRoom()->scrNo == STAGE_TAKAMATSU)
+                no = STAGE_SE_HIT_GEAR_TAKAMATSU;
             else
                 no = STAGE_SE_HIT_GEAR;
             break;
@@ -3467,9 +3467,9 @@ void cEmBase::em_r1_dm_hiza_tuki_end()
         motion.setMotion(motionPtr, MOT_DM_HIZA_TUKI_WAIT, NULL, 0, sequencePtr, MOT_DM_HIZA_TUKI_WAIT, 0.0f, 10.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-        int side = 0;
+        int side = cEmGroupInfo::SIDE_ENEMY;
         if (emflg & EMFLG_FRIEND)
-            side = 1;
+            side = cEmGroupInfo::SIDE_FRIEND;
         if (EmCtrl.ck_DemonArmy(side) == 1) {
             timer = 0;
             rno2 = 2;
@@ -3638,9 +3638,9 @@ void cEmBase::em_r1_dm_siri_moti_end()
         motion.setMotion(motionPtr, MOT_DM_SIRI_MOTI_WAIT, NULL, 0, sequencePtr, MOT_DM_SIRI_MOTI_WAIT, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-        int side = 0;
+        int side = cEmGroupInfo::SIDE_ENEMY;
         if (emflg & EMFLG_FRIEND)
-            side = 1;
+            side = cEmGroupInfo::SIDE_FRIEND;
         if (EmCtrl.ck_DemonArmy(side) == 1) {
             timer = 0;
             rno2 = 2;

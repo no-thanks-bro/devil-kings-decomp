@@ -184,7 +184,7 @@ public:
     void SetGlobalMatrix2DMA(QWORD *packet, PARTS_TRANS_TAGS *tags);
     void setArray(cScrSetMdl *mdl);
     virtual ~cScrSet() {}
-    /* GUESS: nothing calls it; only the name of this file, which it brings along, is in the game. */
+    /* GUESS: nothing calls it; the game has only its string with this file's name. */
     void freeMdl(void *mdl) { Memory.freeHeap(mdl, cMemory::HEAP_DEFAULT, 0, "D:/muhon/prog/cScrSet.h", 0); }
 
     SCR_BLOCK_DATA blockData;                /* 0x000 */

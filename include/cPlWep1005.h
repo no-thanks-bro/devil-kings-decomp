@@ -19,9 +19,9 @@ public:
     virtual void r0_move();
     virtual void attackPosScale(u32 no, VEC &, ATK_CK_WORK &work);
     int armor_end_ck();
-    void setRno12(u8 a, u8)
+    void setRno12(u8 rno1_, u8)
     {
-        rno1 = a;
+        rno1 = rno1_;
         rno2 = 0;
     }
 

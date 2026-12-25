@@ -309,6 +309,44 @@ enum PL_MOT
     PL_MOT_FLY_BOUND = 104
 };
 
+/* The sounds that every player asks for by number (cPl::plSeReq2D, plSeReq3D), named by when they are heard. */
+enum PL_SE
+{
+    /* PL_SE_BANK_PL */
+    PL_SE_H_ATTACK_JUMP = 2,
+    PL_SE_GAUGE_FULL = 30,
+    PL_SE_JUMP = 31,
+    PL_SE_UMA_RIDE = 32,
+    PL_SE_UMA_BUTTOBI = 33, /* thrown off the horse */
+    PL_SE_GUARD = 48,
+    PL_SE_GUARDING = 49,    /* a blow meets the guard */
+    PL_SE_ATK_HAJIKARE = 50,
+    PL_SE_GUARD_HAJIKI = 51,
+    PL_SE_BLOWN = 58,       /* pulled near, thrown up or thrown away */
+    PL_SE_PIYO = 61,
+    PL_SE_GET_ITEM = 62,
+    PL_SE_GET_WEAPON = 63,  /* and rare items */
+    /* PL_SE_BANK_CORE */
+    CORE_SE_GAUGE_FULL = 10,
+    CORE_SE_SP_START = 12,  /* a super combo begins; also when the player comes back to life */
+    CORE_SE_MORIBUND = 34,  /* again and again while little life is left */
+    /* PL_SE_BANK_PLCOM */
+    PLCOM_SE_KAIHI = 1,
+    PLCOM_SE_JUMP = 2,
+    PLCOM_SE_GUARDING = 3,  /* a blow is stopped: by a guard on either side, or a shot that hits LORD_TADAKATSU */
+    PLCOM_SE_GUARD = 4,
+    PLCOM_SE_HIT = 50,
+    PLCOM_SE_GUARD_YUKIMURA = 180, /* while he guards, every 9 frames */
+    PLCOM_SE_GUARD_HAJIKI = 186,
+    PLCOM_SE_TAME = 189,
+    /* PL_SE_BANK_PLEMCOM */
+    PLEMCOM_SE_UMA_ATTACK = 39,
+    /* cPl::plEmBankNo of PL_ID_MECHA */
+    MECHA_SE_LAND = 12,
+    MECHA_SE_DOWN = 13,
+    MECHA_SE_KAIHI = 15
+};
+
 /* The voices of a character (cVoice::playVoice). */
 enum PL_VOICE
 {

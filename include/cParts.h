@@ -28,9 +28,9 @@ public:
     void Init();
     f32 (*getGMat2())[4] { return modelMat; }
     f32 (*getWMatUniq())[4] { return worldMat[0]; }
-    void setParent(cParts *a) { parent = a; }
+    void setParent(cParts *parent_) { parent = parent_; }
     cParts *getParent() const { return parent; }
-    void setBlendSwitch(u16 a) { blendSwitch = a; }
+    void setBlendSwitch(u16 blendSwitch_) { blendSwitch = blendSwitch_; }
     u16 getBlendSwitch() { return blendSwitch; }
     /* FAKE: the static constants. The game calls these four everywhere, although they stand in the class; the compiler does
        that for an inline function with a static variable, and only a constant leaves no trace in the data. */

@@ -19,9 +19,9 @@ public:
     void r0_move0();
     void r0_move1();
     virtual void attackPosScale(u32 no, VEC &attackPos, ATK_CK_WORK &work);
-    void setRno12(u8 a, u8)
+    void setRno12(u8 rno1_, u8)
     {
-        rno1 = a;
+        rno1 = rno1_;
         rno2 = 0;
     }
     /* size 0xB80 */

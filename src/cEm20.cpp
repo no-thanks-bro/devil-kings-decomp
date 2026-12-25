@@ -13,11 +13,6 @@
 #include "sub.h"
 #include "sub_draw.h"
 
-enum
-{
-    SCR_NO_8 = 8 /* here EM_TYPE_TOSSHIN keeps to the walls for the player */
-};
-
 /* The effects */
 enum
 {
@@ -440,8 +435,8 @@ void cEm20::sub_main_em20()
 {
     if (--restTime < 0)
         restTime = 0;
-    if (Game.get_pRoom()->scrNo == SCR_NO_8)
-        wallKind = 1;
+    if (Game.get_pRoom()->scrNo == STAGE_HONNOUJI_A)
+        wallKind = 1; /* it keeps to the walls for the player */
 }
 
 void cEm20::em_r1_move_ukagai_l_em20()

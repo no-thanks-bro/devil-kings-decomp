@@ -1128,7 +1128,7 @@ void cEm35::setHitSe()
         bank = Game.get_pRoom()->get_stageBankNo();
         break;
     case ATK_CK_WORK::ATK_SE_GEAR:
-        no = Game.get_pRoom()->scrNo == 4 ? STAGE_SE_HIT_GEAR_4 : STAGE_SE_HIT_GEAR;
+        no = Game.get_pRoom()->scrNo == STAGE_TAKAMATSU ? STAGE_SE_HIT_GEAR_TAKAMATSU : STAGE_SE_HIT_GEAR;
         bank = Game.get_pRoom()->get_stageBankNo();
         break;
     case ATK_CK_WORK::ATK_SE_PL_L:

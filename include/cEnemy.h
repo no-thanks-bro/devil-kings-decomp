@@ -306,12 +306,12 @@ public:
     void stopCloth(u32 no);
     /* The part that can be hit and is nearest to from; 0 = it has no more than one. */
     int get_HitYarare(f32 *from, u16 &partsNo);
-    virtual void setId(eEmId a) { id = a; }
+    virtual void setId(eEmId id_) { id = id_; }
     virtual int getId() const { return id; }
     u32 *getEmflg() { return &emflg; }
     u32 *getEmflgOld() { return &emflgOld; }
     void setHajiki() { emflg |= EMFLG_HAJIKI; }
-    void setScale(f32 a) { scale = a; }
+    void setScale(f32 scale_) { scale = scale_; }
     f32 getScale() { return scale; }
     int check_EmPl()
     {
@@ -330,9 +330,9 @@ public:
     virtual void evtReturn() {}
     virtual void evtStart() {}
     virtual void moveBasaraUpTimer();
-    void setWorkType(s8 a) { workType = a; }
+    void setWorkType(s8 workType_) { workType = workType_; }
     s8 getWorkType() { return workType; }
-    void setAtkHitEmNum(int a) { atkHitEmNum = a; }
+    void setAtkHitEmNum(int atkHitEmNum_) { atkHitEmNum = atkHitEmNum_; }
     int getHp() const { return hp; }
     int getOldHp() const { return oldHp; }
     int getInitHp() const { return initHp; }
@@ -343,7 +343,7 @@ public:
         initHp = a;
     }
     void setHpNoInit(int hpNoInit) { hp = hpNoInit; }
-    void setEmType(u8 a) { emType = a; }
+    void setEmType(u8 emType_) { emType = emType_; }
     u8 getEmType() { return emType; }
     void SetEmCameraAlphaFadeOutFlg() { emflg |= EMFLG_CAMERA_ALPHA_OUT; }
     void ResetEmCameraAlphaFadeOutFlg() { emflg &= ~EMFLG_CAMERA_ALPHA_OUT; }
@@ -359,9 +359,9 @@ public:
     }
     void ckBlockNoTblInit() {}
     u16 getWorkId() const { return workId; }
-    void setWorkId(u32 a) { workId = a; }
+    void setWorkId(u32 workId_) { workId = workId_; }
     f32 getKageY() const { return kageY; }
-    void setKageY(f32 a) { kageY = a; }
+    void setKageY(f32 kageY_) { kageY = kageY_; }
     s16 getDmCnt() { return dmCnt; }
     virtual void r0_init() {}
     virtual void r0_move() {}
@@ -369,7 +369,7 @@ public:
     virtual void motStopTimerMove();
     u32 *getDefMotFlg() { return &defMotFlg; }
     u16 get_motStopTimer() { return motStopTimer; }
-    void set_motStopTimer(u16 a) { motStopTimer = a; }
+    void set_motStopTimer(u16 motStopTimer_) { motStopTimer = motStopTimer_; }
     f32 *getWorldPos() { return getWMat2()[3]; }
     f32 *getOldWorldPos() { return get_oldWMat()[3]; }
     f32 *getWorldAng()
@@ -381,31 +381,31 @@ public:
     u16 getBasaraUpTime() { return basaraUpTime; }
     void settBasaraUpTime(s16 tBasaraUpTime) { basaraUpTime = tBasaraUpTime; }
     u8 getClothNum() { return clothNum; }
-    void setClothNum(u8 a) { clothNum = a; }
+    void setClothNum(u8 clothNum_) { clothNum = clothNum_; }
     CLOTH_INFO *getClothInfoTbl() { return clothInfoTbl; }
-    void setClothInfoTbl(CLOTH_INFO *a) { clothInfoTbl = a; }
+    void setClothInfoTbl(CLOTH_INFO *clothInfoTbl_) { clothInfoTbl = clothInfoTbl_; }
     CLOTH_FILE *getClothDataPtr() { return clothDataPtr; }
-    void setClothDataPtr(u32 *a) { clothDataPtr = (CLOTH_FILE *)a; }
+    void setClothDataPtr(u32 *clothDataPtr_) { clothDataPtr = (CLOTH_FILE *)clothDataPtr_; }
     s8 getYarareNum() { return yarareNum; }
     u16 getCkId() { return ckId; }
     s8 getAtkHitEmNum() { return atkHitEmNum; }
-    void setRno01(u8 a, u8 b)
+    void setRno01(u8 rno0_, u8 rno1_)
     {
-        rno0 = a;
-        rno1 = b;
+        rno0 = rno0_;
+        rno1 = rno1_;
         rno2 = 0;
         rno3 = 0;
     }
-    void setRno0123(u8 a, u8 b, u8 c, u8 d)
+    void setRno0123(u8 rno0_, u8 rno1_, u8 rno2_, u8 rno3_)
     {
-        rno0 = a;
-        rno1 = b;
-        rno2 = c;
-        rno3 = d;
+        rno0 = rno0_;
+        rno1 = rno1_;
+        rno2 = rno2_;
+        rno3 = rno3_;
     }
-    void setRno12(u8 a, u8)
+    void setRno12(u8 rno1_, u8)
     {
-        rno1 = a;
+        rno1 = rno1_;
         rno2 = 0;
     }
 

@@ -196,12 +196,12 @@ void Moji_env_set()
     p = &Moji.test[0];
     p->tag = OT_IS_PACKET;
     p->code = PACKET_REG_CODE(SCE_GS_TEST_2);
-    p->data = SCE_GS_SET_TEST(1, 5, 128, 0, 0, 0, 1, 2);
+    p->data = SCE_GS_SET_TEST(1, SCE_GS_ALPHA_GEQUAL, 128, 0, 0, 0, 1, SCE_GS_DEPTH_GEQUAL);
     AddPrim(&Sys.mojiOt[0], &p->tag);
     p = &Moji.alpha[0];
     p->tag = OT_IS_PACKET;
     p->code = PACKET_REG_CODE(SCE_GS_ALPHA_2);
-    p->data = SCE_GS_SET_ALPHA(0, 1, 0, 1, 128);
+    p->data = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CS, SCE_GS_ALPHA_CD, SCE_GS_ALPHA_AS, SCE_GS_ALPHA_CD, 128);
     AddPrim(&Sys.mojiOt[0], &p->tag);
 
     p = &Moji.tex1[0];
@@ -217,12 +217,12 @@ void Moji_env_set()
     p = &Moji.test[1];
     p->tag = OT_IS_PACKET;
     p->code = PACKET_REG_CODE(SCE_GS_TEST_2);
-    p->data = SCE_GS_SET_TEST(0, 5, 128, 0, 0, 0, 1, 2);
+    p->data = SCE_GS_SET_TEST(0, SCE_GS_ALPHA_GEQUAL, 128, 0, 0, 0, 1, SCE_GS_DEPTH_GEQUAL);
     AddPrim(&Sys.mojiOt[1], &p->tag);
     p = &Moji.alpha[1];
     p->tag = OT_IS_PACKET;
     p->code = PACKET_REG_CODE(SCE_GS_ALPHA_2);
-    p->data = SCE_GS_SET_ALPHA(0, 1, 0, 1, 128);
+    p->data = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CS, SCE_GS_ALPHA_CD, SCE_GS_ALPHA_AS, SCE_GS_ALPHA_CD, 128);
     AddPrim(&Sys.mojiOt[1], &p->tag);
 }
 

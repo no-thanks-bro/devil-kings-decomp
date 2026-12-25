@@ -372,7 +372,7 @@ void cPl::Dm_ck()
         return;
     }
     if (get_PlId() == LORD_TADAKATSU && dm.atk.type == ATK_CK_WORK::ATK_TYPE_TAMA) {
-        plSeReq3D(PL_SE_BANK_PLCOM, 3, pos);
+        plSeReq3D(PL_SE_BANK_PLCOM, PLCOM_SE_GUARDING, pos);
         setDamageEff();
         if (!(emflg & EMFLG_DIE_EVENT))
             return;
@@ -869,7 +869,7 @@ void cPl::superComboStartCheck()
             plFlag &= ~PLFLG_PIYO;
             setRno12(PL_RNO1_SP_PREPARE, 0);
             plPadInputClear();
-            SndSE.seReq2D(plCoreBankNo, 12, 0);
+            SndSE.seReq2D(plCoreBankNo, CORE_SE_SP_START, 0);
             set_motStopTimer(0);
         } else {
             plPadInputClear();
@@ -982,8 +982,8 @@ int cPl::spAdd(int num)
         return 0;
     superComboGauge += num;
     if (superComboGauge >= maxSuperComboGauge) {
-        plSeReq2D(PL_SE_BANK_CORE, 10, 0, pos);
-        plSeReq3D(PL_SE_BANK_PL, 30, pos);
+        plSeReq2D(PL_SE_BANK_CORE, CORE_SE_GAUGE_FULL, 0, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_GAUGE_FULL, pos);
         if (superComboGaugeStock >= maxSuperComboGaugeStock) {
             superComboGauge = maxSuperComboGauge;
             return 1;
@@ -1182,34 +1182,34 @@ void cPl::getItem(u8 num)
         case ITEM_LIFE:
         case ITEM_LIFE_BIG:
             hpAdd(ItemBaseData_Tbl[kind] + ItemBaseData_Tbl[kind] / 100 * itemHpRate);
-            plSeReq3D(PL_SE_BANK_PL, 62, pos);
+            plSeReq3D(PL_SE_BANK_PL, PL_SE_GET_ITEM, pos);
             Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
             break;
         case ITEM_GAUGE:
         case ITEM_GAUGE_BIG:
             addItemGauge += ItemBaseData_Tbl[kind];
-            plSeReq3D(PL_SE_BANK_PL, 62, pos);
+            plSeReq3D(PL_SE_BANK_PL, PL_SE_GET_ITEM, pos);
             Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
             break;
         case ITEM_WEAPON:
             add_GetItemNum();
-            plSeReq3D(PL_SE_BANK_PL, 63, pos);
+            plSeReq3D(PL_SE_BANK_PL, PL_SE_GET_WEAPON, pos);
             Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
             break;
         case ITEM_LIFE_GAUGE:
             hpAdd(ItemBaseData_Tbl[ITEM_LIFE_BIG]);
             addItemGauge += ItemBaseData_Tbl[ITEM_GAUGE_BIG];
-            plSeReq3D(PL_SE_BANK_PL, 62, pos);
+            plSeReq3D(PL_SE_BANK_PL, PL_SE_GET_ITEM, pos);
             Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
             break;
         case ITEM_RARE:
             add_GetItemRareNum();
-            plSeReq3D(PL_SE_BANK_PL, 63, pos);
+            plSeReq3D(PL_SE_BANK_PL, PL_SE_GET_WEAPON, pos);
             Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
             break;
         case ITEM_EXP_500:
             PlCtrl.addExpEnemy(500);
-            plSeReq3D(PL_SE_BANK_PL, 62, pos);
+            plSeReq3D(PL_SE_BANK_PL, PL_SE_GET_ITEM, pos);
             Game.get_pRoom()->get_pCockpit()->getItem.setPop(kind);
             break;
         case ITEM_EXP_100:
@@ -1585,7 +1585,7 @@ int cPl::change_plEmSeCode(u8 bank, u32 no)
 }
 
 /* The sound that the sequence of the motion asks for: five bits for the bank (5 to 12 = the styles 0 to 7), then the
-   number in it. */
+   number in it. All bits set = none. */
 void cPl::seqSEChk()
 {
     u32 bank = motion.motion[MOTION_HALF_0].se >> 11;
@@ -1689,7 +1689,7 @@ void cPl::getlAttackHitCode(s8 step, u32 rnd, u8 kind, u32 *bank, u32 *no)
         case 10:
         default:
             b = plplComBankNo;
-            n = 50;
+            n = PLCOM_SE_HIT;
             break;
         }
     }
@@ -1782,7 +1782,7 @@ void cPl::setHitSe()
         }
         if (pl == NULL) {
             bank = plplComBankNo;
-            SndSE.seReq3D(bank, 50, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(bank, PLCOM_SE_HIT, pos, 0, 0, 0, 0);
             return;
         }
     }
@@ -1828,7 +1828,7 @@ void cPl::setHitSe()
         bank = Game.get_pRoom()->get_stageBankNo();
         break;
     case ATK_CK_WORK::ATK_SE_GEAR:
-        no = Game.get_pRoom()->scrNo == 4 ? STAGE_SE_HIT_GEAR_4 : STAGE_SE_HIT_GEAR;
+        no = Game.get_pRoom()->scrNo == STAGE_TAKAMATSU ? STAGE_SE_HIT_GEAR_TAKAMATSU : STAGE_SE_HIT_GEAR;
         bank = Game.get_pRoom()->get_stageBankNo();
         break;
     case ATK_CK_WORK::ATK_SE_PL_L:
@@ -2030,7 +2030,7 @@ void cPl::plResurrect()
     hp = initHp;
     emflg &= ~EMFLG_DIE_EVENT;
     effect_sys.emi_set(EFF_RESURRECT, NULL, NULL, getPartsPtr(PL_PARTS_WAIST)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    plSeReq3D(PL_SE_BANK_CORE, 12, pos);
+    plSeReq3D(PL_SE_BANK_CORE, CORE_SE_SP_START, pos);
 }
 
 void cPl::plPiyoCk()

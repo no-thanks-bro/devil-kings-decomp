@@ -191,7 +191,7 @@ public:
     f32 get_Vu0LengthAB(f32 *a, f32 *b);
     virtual void moveBasaraUpTimer();
     EM_EXT *getEmExt() { return emExt; }
-    void setBattleDist(f32 a) { battleDist = a; }
+    void setBattleDist(f32 battleDist_) { battleDist = battleDist_; }
     u32 *getEmBaseFlg() { return &emBaseFlg; }
     u32 *getEmBaseFlg2() { return &emBaseFlg2; }
     u32 *getEmBaseFlg2Old() { return &emBaseFlg2Old; }
@@ -203,12 +203,12 @@ public:
         emBlockNoOld = emBlockNo;
         emBlockNo = no;
     }
-    void set_vsync_count(u32 a) { vsyncCount = a; }
+    void set_vsync_count(u32 vsyncCount_) { vsyncCount = vsyncCount_; }
     u32 get_vsync_count() { return vsyncCount; }
     cEnemyHuman *getGroupManagerPtr() { return groupManager; }
     void setGroupManagerPtr(cEnemyHuman *em) { groupManager = em; }
     cEmGroupInfo::EM_GROUP_INFO *get_Group() { return group; }
-    void set_Group(cEmGroupInfo::EM_GROUP_INFO *a) { group = a; }
+    void set_Group(cEmGroupInfo::EM_GROUP_INFO *group_) { group = group_; }
     void setNameId(s16 no) { nameId = no; }
     s16 getNameId() { return nameId; }
     void em_Hide_On() { hide = 1; }
@@ -234,9 +234,9 @@ public:
         kyoukou = 0;
     }
     u8 getLifeBarType() { return lifeBarType; }
-    void setLifeBarType(u8 a) { lifeBarType = a; }
+    void setLifeBarType(u8 lifeBarType_) { lifeBarType = lifeBarType_; }
     virtual void setScrSetTimeMax(s16) {}
-    void setDrawTime(s8 a) { drawTime = a; }
+    void setDrawTime(s8 drawTime_) { drawTime = drawTime_; }
     s8 getDrawTime() { return drawTime; }
     void moveDrawTime()
     {

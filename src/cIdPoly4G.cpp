@@ -55,9 +55,9 @@ int cIdPoly4G::Trans(u32 *packet_, u32 *end)
     p->regTag[1] = GIF_REGS_AD4;
     p->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, zMask);
     p->zbuf.ADDR = SCE_GS_ZBUF_1;
-    p->clamp.DATA = SCE_GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
+    p->clamp.DATA = SCE_GS_SET_CLAMP(SCE_GS_CLAMP, SCE_GS_CLAMP, 0, 0, 0, 0);
     p->clamp.ADDR = SCE_GS_CLAMP_1;
-    p->test.DATA = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, zTest);
+    p->test.DATA = SCE_GS_SET_TEST(1, SCE_GS_ALPHA_GEQUAL, 1, 0, 0, 0, 1, zTest);
     p->test.ADDR = SCE_GS_TEST_1;
     p->alpha.DATA = alpha;
     p->alpha.ADDR = SCE_GS_ALPHA_1;

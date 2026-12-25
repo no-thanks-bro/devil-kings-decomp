@@ -21,9 +21,9 @@ public:
     void setPartsScale(u32 no, f32 rate);
     virtual void PartsWorldCalcCore();
     virtual void attack();
-    void setRno12(u8 a, u8)
+    void setRno12(u8 rno1_, u8)
     {
-        rno1 = a;
+        rno1 = rno1_;
         rno2 = 0;
     }
 

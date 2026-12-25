@@ -31,7 +31,7 @@ public:
     int isCapturing();
     void capture1();
     void capture2(CAPMAN_FIELD field);
-    void set_oddEven(u32 a) { oddEven = a; }
+    void set_oddEven(u32 oddEven_) { oddEven = oddEven_; }
 
     int state;     /* 0x0: CAPMAN_STATE */
     int request;   /* 0x4: 1 = a picture is wanted */

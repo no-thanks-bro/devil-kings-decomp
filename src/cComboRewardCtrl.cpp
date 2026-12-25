@@ -633,7 +633,7 @@ void cComboRewardCtrl::delete_Matu_Item()
     matuStep = MATU_STEP_START;
 }
 
-/* It sinks into the enemy. */
+/* The item of create_Matu_Item() sinks into the enemy. */
 void cComboRewardCtrl::move_Matu_Item()
 {
     if (matuTime == -1)

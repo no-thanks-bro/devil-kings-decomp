@@ -129,9 +129,9 @@ void DBG_floor_line_disp(const f32 *pos, f32 size, f32 *color)
     spad[0].d[1] = 0;
     spad[1].d[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 2);
     spad[1].d[1] = GIF_REGS_AD2;
-    spad[2].d[0] = SCE_GS_SET_TEST(0, 5, 128, 0, 0, 0, 1, 3);
+    spad[2].d[0] = SCE_GS_SET_TEST(0, SCE_GS_ALPHA_GEQUAL, 128, 0, 0, 0, 1, SCE_GS_DEPTH_GREATER);
     spad[2].d[1] = SCE_GS_TEST_2;
-    spad[3].d[0] = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0);
+    spad[3].d[0] = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CS, SCE_GS_ALPHA_CD, SCE_GS_ALPHA_AS, SCE_GS_ALPHA_CD, 0);
     spad[3].d[1] = SCE_GS_ALPHA_2;
     spad[4].d[0] = GIF_PRIM_TAG(num * 2, PRIM_LINE, 2);
     spad[4].d[1] = GIF_REGS_F1;
@@ -218,9 +218,9 @@ void DBG_draw_2d_line(f32 *from, f32 *to, u32 color)
     spad[0].d[1] = 0;
     spad[1].d[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 2);
     spad[1].d[1] = GIF_REGS_AD2;
-    spad[2].d[0] = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 3);
+    spad[2].d[0] = SCE_GS_SET_TEST(1, SCE_GS_ALPHA_GEQUAL, 1, 0, 0, 0, 1, SCE_GS_DEPTH_GREATER);
     spad[2].d[1] = SCE_GS_TEST_2;
-    spad[3].d[0] = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0);
+    spad[3].d[0] = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CS, SCE_GS_ALPHA_CD, SCE_GS_ALPHA_AS, SCE_GS_ALPHA_CD, 0);
     spad[3].d[1] = SCE_GS_ALPHA_2;
     spad[4].d[0] = GIF_PRIM_TAG(1, PRIM_LINE_2D, 4);
     spad[4].d[1] = GIF_REGS_F2;

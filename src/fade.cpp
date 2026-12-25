@@ -28,13 +28,13 @@ void classFADE::start(u32 pri, u32 flag, u32 kind, u32 from, u32 to, u32 time)
     rect.h = DISPLAY_HEIGHT << 4;
     switch (kind) {
     case KIND_NORMAL:
-        alpha.data = SCE_GS_SET_ALPHA(0, 1, 0, 1, 128);
+        alpha.data = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CS, SCE_GS_ALPHA_CD, SCE_GS_ALPHA_AS, SCE_GS_ALPHA_CD, 128);
         break;
     case KIND_ADD:
-        alpha.data = SCE_GS_SET_ALPHA(1, 2, 2, 0, 128);
+        alpha.data = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CD, SCE_GS_ALPHA_ZERO, SCE_GS_ALPHA_FIX, SCE_GS_ALPHA_CS, 128);
         break;
     case KIND_SUB:
-        alpha.data = SCE_GS_SET_ALPHA(1, 0, 2, 2, 128);
+        alpha.data = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CD, SCE_GS_ALPHA_CS, SCE_GS_ALPHA_FIX, SCE_GS_ALPHA_ZERO, 128);
         break;
     }
 }
@@ -96,9 +96,9 @@ void classFADE::trans()
         test.tag = OT_IS_PACKET;
         test.code = PACKET_REG_CODE(SCE_GS_TEST_2);
         if (flag & FLAG_NO_Z)
-            test.data = SCE_GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1); /* every point is drawn */
+            test.data = SCE_GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, SCE_GS_DEPTH_ALWAYS); /* every point is drawn */
         else
-            test.data = SCE_GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 3); /* only what is in front */
+            test.data = SCE_GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, SCE_GS_DEPTH_GREATER); /* only what is in front */
         AddPrim(Fade_ot, &test.tag);
 
         /* the depth of the picture stays as it is */

@@ -208,8 +208,8 @@ public:
     virtual ~cTobiBase() {}
     virtual void r0_init() {}
     virtual void r0_move() {}
-    void set_Syosoku(f32 a) { syosoku = a; }
-    void set_Gravity(f32 a) { gravity = a; }
+    void set_Syosoku(f32 syosoku_) { syosoku = syosoku_; }
+    void set_Gravity(f32 gravity_) { gravity = gravity_; }
 
     cEnemy *owner;           /* 0x640: who shoots it, NULL = nobody */
     VEC startPos;            /* 0x650 */

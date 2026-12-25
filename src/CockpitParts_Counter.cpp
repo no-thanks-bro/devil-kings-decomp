@@ -1784,7 +1784,7 @@ void cCockpit_ExpCounter::update()
 cExpPacket::cExpPacket()
 {
     exp = 0;
-    priority = 31;
+    priority = cIdObject::PRIORITY_BACK;
     packetAct = NULL;
     isUse = 0;
 }
@@ -1902,6 +1902,7 @@ void cComboEffectItem::release()
     blurTime = 0;
 }
 
+/* rank: 1 to 4 = the picture for 100 to 400 blows in a row. */
 void cComboEffectItem::start(u32 rank_)
 {
     rank = rank_;

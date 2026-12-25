@@ -147,12 +147,12 @@ public:
     void resetEffectPos(u32 no, f32 *pos, u8 kind);
     virtual int getPolyNum() { return 13; }
     virtual int getWorkSize() { return 848; }
-    void setOffset(f32 a, f32 b)
+    void setOffset(f32 x, f32 y)
     {
-        offsetX = a;
-        offsetY = b;
+        offsetX = x;
+        offsetY = y;
     }
-    void setScale(f32 a) { scale = a; }
+    void setScale(f32 scale_) { scale = scale_; }
     void setALLUpdate() { allUpdate = 1; }
     void initMoveFlag() { isMoved = 0; }
 

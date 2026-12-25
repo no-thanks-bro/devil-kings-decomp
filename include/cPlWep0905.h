@@ -31,9 +31,9 @@ public:
     int bunshin_end_ck();
     int typhoon_end_ck();
     void set_typhoon_pos(f32 angle, f32 dist);
-    void setRno12(u8 a, u8)
+    void setRno12(u8 rno1_, u8)
     {
-        rno1 = a;
+        rno1 = rno1_;
         rno2 = 0;
     }
 

@@ -10,6 +10,12 @@
 #include "cSndSE.h"
 #include "main.h"
 
+enum
+{
+    EFF_WAVES = 0x2,       /* around the player on FLOOR_WAVES, every 6 frames */
+    EFF_WAVES_2 = 0x15     /* the same, every 20 frames */
+};
+
 void cPl::seqFootEffect(u32 seq)
 {
     u8 group;
@@ -37,9 +43,9 @@ void cPl::seqFootEffect(u32 seq)
         copyVec(effPos, pos);
         effPos[1] = waterY;
         if (Game.get_pRoom()->gameFrameCnt % 6u == 0)
-            effect_sys.emi_set(2, effPos, NULL, NULL, this, 0, kind, 0, 0);
+            effect_sys.emi_set(EFF_WAVES, effPos, NULL, NULL, this, 0, kind, 0, 0);
         if (Game.get_pRoom()->gameFrameCnt % 20u == 0)
-            effect_sys.emi_set(21, effPos, NULL, NULL, this, 0, kind, 0, 0);
+            effect_sys.emi_set(EFF_WAVES_2, effPos, NULL, NULL, this, 0, kind, 0, 0);
     }
     if ((floorFlag & FLOOR_GRASS) && (seq & (PL_SEQ_ATK_R | PL_SEQ_ATK_L))) {
         if (Game.get_pRoom()->gameFrameCnt % 20u == 0) {
@@ -65,7 +71,7 @@ void cPl::seqLandEffect(u32 seq)
 {
     if (seq & PL_SEQ_LAND) {
         if (get_PlId() == PL_ID_MECHA) {
-            SndSE.seReq3D(plEmBankNo, 12, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(plEmBankNo, MECHA_SE_LAND, pos, 0, 0, 0, 0);
         } else {
             u32 no;
 
@@ -90,7 +96,7 @@ void cPl::seqDownEffect(u32 seq)
 {
     if (seq & PL_SEQ_DOWN) {
         if (get_PlId() == PL_ID_MECHA) {
-            SndSE.seReq3D(plEmBankNo, 13, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(plEmBankNo, MECHA_SE_DOWN, pos, 0, 0, 0, 0);
         } else {
             u32 no;
 
@@ -230,7 +236,7 @@ void cPl::plFootEffSet(CPL_JNT_TBL jnt, cEFF_SYSTEM::EFF_KIND kind, u8 group)
         effPos[0] = (*mat)[3][0];
         effPos[1] = waterY;
         effPos[2] = (*mat)[3][2];
-        effect_sys.emi_set(167, effPos, NULL, NULL, NULL, 0, kind, 0, group);
+        effect_sys.emi_set(EFF_COM_STEP_WATER, effPos, NULL, NULL, NULL, 0, kind, 0, group);
     } else {
         u32 no = effect_sys.plLefEffCall(0, floorFlag);
 

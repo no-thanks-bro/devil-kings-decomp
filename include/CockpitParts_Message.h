@@ -35,7 +35,7 @@ public:
     virtual void update();
     virtual int getPolyNum() { return 7; }
     virtual int getWorkSize() { return 2224; }
-    void setDrawMessage(bool a) { drawMessage = a; }
+    void setDrawMessage(bool drawMessage_) { drawMessage = drawMessage_; }
 
     /* What it does, cActionCtrl::action. */
     enum
@@ -136,7 +136,7 @@ public:
     virtual void update();
     virtual int getPolyNum() { return 3; }
     virtual int getWorkSize() { return 304; }
-    void setDrawMessage(bool a) { drawMessage = a; }
+    void setDrawMessage(bool drawMessage_) { drawMessage = drawMessage_; }
 
     /* What it does, cActionCtrl::action of action. */
     enum

@@ -190,7 +190,7 @@ enum
 enum
 {
     STAGE_SE_HIT_SMALL_GEAR = 4,
-    STAGE_SE_HIT_GEAR_4 = 6, /* in room 4 */
+    STAGE_SE_HIT_GEAR_TAKAMATSU = 6, /* in STAGE_TAKAMATSU */
     STAGE_SE_HIT_GEAR = 7,
     STAGE_SE_HIT_ASHI = 0x34,
     STAGE_SE_HIT_KAMA = 0x35

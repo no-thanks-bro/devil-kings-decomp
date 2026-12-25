@@ -268,8 +268,8 @@ public:
     virtual void em_original() {}
     virtual void em_kage_set();
     virtual void em_kage_del();
-    void setWep00Ptr(cEmWep *a) { wep00Ptr = a; }
-    void setWep01Ptr(cEmWep *a) { wep01Ptr = (cEnemy *)a; }
+    void setWep00Ptr(cEmWep *wep00Ptr_) { wep00Ptr = wep00Ptr_; }
+    void setWep01Ptr(cEmWep *wep01Ptr_) { wep01Ptr = (cEnemy *)wep01Ptr_; }
     cEmWep *getWep00Ptr() { return wep00Ptr; }
     cEnemy *getWep01Ptr() { return wep01Ptr; }
     int *getEmBaseFlgDm() { return &emBaseFlgDm; }
@@ -286,14 +286,14 @@ public:
         if (ckKyoukou())
             setRno01(R0_MOVE, R1_NIGE);
     }
-    virtual void setScrSetTimeMax(s16 a) { scrSetTimeMax = a; }
+    virtual void setScrSetTimeMax(s16 scrSetTimeMax_) { scrSetTimeMax = scrSetTimeMax_; }
     s16 getScrSetTime() { return scrSetTime; }
     u8 get_shinobi_type() { return shinobi_type; }
     void set_em2_flag_On(u8 em2_flag_On) { em2_flag |= em2_flag_On; }
     void set_em2_flag_Off(u8 a) { em2_flag &= ~a; }
     u8 get_em2_flag() { return em2_flag; }
     u8 get_DemonType() { return demonType; }
-    void set_DemonType(u8 a) { demonType = a; }
+    void set_DemonType(u8 demonType_) { demonType = demonType_; }
     virtual void em_Yarare_set() { createYarareAtWork(0, 0, scale * 15.0f, 0.0f, 0.0f, 0.0f); }
     virtual void em_r1_move_wait00();
     virtual void em_r1_move_wait01();

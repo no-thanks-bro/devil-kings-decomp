@@ -14,6 +14,7 @@
 #include "cEm35.h"
 #include "cEmGroupInfo.h"
 #include "cGame.h"
+#include "RoomBase.h"
 #include "cMemory.h"
 #include "cPlCtrl.h"
 #include "cPlMain.h"
@@ -40,13 +41,18 @@ enum
     EFF_LAND_4 = 0xAD,
     EFF_LAND_20 = 0x100,
     EFF_LAND_200 = 0x103,
-    EFF_LAND_SCR12 = 0x116,
+    EFF_LAND_OKEHAZAMA = 0x116,
     EFF_ATK_HAJIKARE = 0x178,
     EFF_FEVER_2 = 0x19C,
     EFF_KAKKU_LAND_9 = 0x224,
     EFF_UMA_L_ATTACK_7 = 0x237,
-    EFF_LAND_SCR1 = 0x2C4,
+    EFF_LAND_SAIHOKUTAN = 0x2C4,
     EFF_TAME_16 = 0x37D
+};
+
+enum
+{
+    EVENT_766 = 0x766 /* cPl::plEventFileCode: the scene in which its motions run at half speed */
 };
 
 /* The effects of each character */
@@ -263,11 +269,11 @@ void cPl::commonInitialize()
     for (i = 0; i < RYUHA_ATTACK_MAX; i++) {
         for (j = 0; j < ATTACK_STEP_MAX; j++) {
             ryuhaHitSe[i][j].bank = PL_SE_BANK_PLCOM;
-            ryuhaHitSe[i][j].no = 50;
+            ryuhaHitSe[i][j].no = PLCOM_SE_HIT;
         }
     }
     for (i = 0; i < ATTACK_STEP_MAX; i++)
-        l2AttackHitSe[i] = 50;
+        l2AttackHitSe[i] = PLCOM_SE_HIT;
     motion.init(this, motionPtr);
     if (!check_EmPl())
         defEquipPower = 0.0f;
@@ -583,9 +589,9 @@ void cPl::plDataProc()
         plVitalCalc();
         plGaugeCalc();
         superComboStartCheck();
-        if (!Flg_ck(Sys.roomFlag, 230) && !isEmDie() && ck_Moribund() && --moribundSeTime <= 0) {
+        if (!Flg_ck(Sys.roomFlag, ROOM_FLAG_BOSS_DIE) && !isEmDie() && ck_Moribund() && --moribundSeTime <= 0) {
             moribundSeTime = 57;
-            plSeReq2D(PL_SE_BANK_CORE, 34, 0, pos);
+            plSeReq2D(PL_SE_BANK_CORE, CORE_SE_MORIBUND, 0, pos);
         }
         plFeverCalc();
     }
@@ -930,8 +936,8 @@ void cPl::r1_guardLoop()
     switch (rno2) {
     case 0: {
         if (!(plStatusOld & (PL_STATUS_KAIHI | PL_STATUS_GUARD))) {
-            plSeReq3D(PL_SE_BANK_PLCOM, 4, pos);
-            plSeReq3D(PL_SE_BANK_PL, 0x30, pos);
+            plSeReq3D(PL_SE_BANK_PLCOM, PLCOM_SE_GUARD, pos);
+            plSeReq3D(PL_SE_BANK_PL, PL_SE_GUARD, pos);
         }
         int plId = get_PlId();
         if (plId == LORD_ITSUKI) {
@@ -980,7 +986,7 @@ void cPl::r1_guardLoop()
         } else if (plId == LORD_YUKIMURA) {
             if (--timer <= 0) {
                 timer = 9;
-                plSeReq3D(PL_SE_BANK_PLCOM, 0xB4, pos);
+                plSeReq3D(PL_SE_BANK_PLCOM, PLCOM_SE_GUARD_YUKIMURA, pos);
             }
         }
         guard_loop_main();
@@ -1016,8 +1022,8 @@ void cPl::r1_guarding()
         plPadInputClear();
         effect_sys.emi_set(EFF_COM_GUARD, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_BODY)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-        plSeReq3D(PL_SE_BANK_PLCOM, 3, pos);
-        plSeReq3D(PL_SE_BANK_PL, 0x31, pos);
+        plSeReq3D(PL_SE_BANK_PLCOM, PLCOM_SE_GUARDING, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_GUARDING, pos);
         dmMove[0] = 0.0f;
         dmMove[1] = 0.0f;
         dmMove[2] = -dmZmove;
@@ -1061,8 +1067,8 @@ void cPl::r1_guard_hajiki()
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         ATK_CK_WORK atk;
         pl_AttackCk(&atk, 20.0f, pos, pos, CPL_ATK_TYPE_GUARD_HAJIKI, 1, 9);
-        plSeReq3D(PL_SE_BANK_PLCOM, 0xBA, pos);
-        plSeReq3D(PL_SE_BANK_PL, 0x33, pos);
+        plSeReq3D(PL_SE_BANK_PLCOM, PLCOM_SE_GUARD_HAJIKI, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_GUARD_HAJIKI, pos);
         rno2 = 1;
     }
     case 1:
@@ -1107,8 +1113,8 @@ void cPl::r1_atk_hajikare()
         plPadInputClear();
         effect_sys.emi_set(EFF_ATK_HAJIKARE, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_BODY)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-        plSeReq3D(PL_SE_BANK_PLCOM, 3, pos);
-        plSeReq3D(PL_SE_BANK_PL, 0x32, pos);
+        plSeReq3D(PL_SE_BANK_PLCOM, PLCOM_SE_GUARDING, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_ATK_HAJIKARE, pos);
         rno2 = 1;
         dmMove[0] = 0.0f;
         dmMove[1] = 0.0f;
@@ -1294,7 +1300,7 @@ void cPl::r1_Hikiyose()
         plPadInputClear();
         if (plStatusOld & PL_STATUS_ATTACK)
             plStatus |= PL_STATUS_ATTACK_END;
-        plSeReq3D(PL_SE_BANK_PL, 0x3A, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_BLOWN, pos);
         rno2 = 1;
         if (dm.emflg & EMFLG_PL) {
             dmAngY = Muki_plus_y(pos, PlCtrl.pPl->pos, 0.0f, PI);
@@ -1373,7 +1379,7 @@ void cPl::r1_flyDamage()
         plPadInputClear();
         if (plStatusOld & PL_STATUS_ATTACK)
             plStatus |= PL_STATUS_ATTACK_END;
-        plSeReq3D(PL_SE_BANK_PL, 0x3A, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_BLOWN, pos);
         if (!check_EmPl())
             setDmCnt(40);
         timer = 0;
@@ -1443,7 +1449,7 @@ void cPl::r1_huttobiDamage()
         plPadInputClear();
         if (plStatusOld & PL_STATUS_ATTACK)
             plStatus |= PL_STATUS_ATTACK_END;
-        plSeReq3D(PL_SE_BANK_PL, 0x3A, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_BLOWN, pos);
         rno2 = 1;
         dmMove[0] = 0.0f;
         dmMove[1] = 0.0f;
@@ -1776,7 +1782,7 @@ void cPl::r1_piyo_Damage()
         resetAttackStep();
         plPadInputClear();
         timer = 240;
-        plSeReq3D(PL_SE_BANK_PL, 0x3D, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_PIYO, pos);
         rno2++;
     case 1: {
         timer--;
@@ -2002,8 +2008,8 @@ void cPl::r1_jumpU()
         resetAttackStep();
         plPadInputClear();
         jumpRateSet();
-        plSeReq3D(PL_SE_BANK_PLCOM, 2, pos);
-        plSeReq3D(PL_SE_BANK_PL, 0x1F, pos);
+        plSeReq3D(PL_SE_BANK_PLCOM, PLCOM_SE_JUMP, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_JUMP, pos);
         kakkuNum = 1;
     }
     case 1:
@@ -2209,20 +2215,20 @@ void cPl::r1_kaihi()
             checkPadChangeAction(&seq);
             if (get_PlId() != PL_ID_MECHA) {
                 if (seq & PL_SEQ_EFF)
-                    plSeReq3D(PL_SE_BANK_PLCOM, 1, pos);
+                    plSeReq3D(PL_SE_BANK_PLCOM, PLCOM_SE_KAIHI, pos);
             } else {
                 switch (motion.motion[MOTION_HALF_0].motionNo) {
                 case PL_MOT_KAIHI_M:
                     if (motFramePassCheck(10.0f))
-                        SndSE.seReq3D(plEmBankNo, 0xF, pos, 0, 0, 0, 0);
+                        SndSE.seReq3D(plEmBankNo, MECHA_SE_KAIHI, pos, 0, 0, 0, 0);
                     break;
                 case PL_MOT_KAIHI_B:
                     if (motFramePassCheck(11.0f))
-                        SndSE.seReq3D(plEmBankNo, 0xF, pos, 0, 0, 0, 0);
+                        SndSE.seReq3D(plEmBankNo, MECHA_SE_KAIHI, pos, 0, 0, 0, 0);
                     break;
                 default:
                     if (motFramePassCheck(0.0f))
-                        SndSE.seReq3D(plEmBankNo, 0xF, pos, 0, 0, 0, 0);
+                        SndSE.seReq3D(plEmBankNo, MECHA_SE_KAIHI, pos, 0, 0, 0, 0);
                     break;
                 }
             }
@@ -2310,7 +2316,7 @@ void cPl::r1_Tame()
                                    cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 2);
             if (--timer4 <= 0) {
                 timer4 = 27;
-                plSeReq3D(PL_SE_BANK_PLCOM, 0xBD, pos);
+                plSeReq3D(PL_SE_BANK_PLCOM, PLCOM_SE_TAME, pos);
             }
         }
         break;
@@ -2337,7 +2343,7 @@ void cPl::r1_hAttackJump()
                 rno2++;
                 motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP,
                                  0.0f, 0.0f, _Motion::FLAG_LOOP);
-                plSeReq3D(PL_SE_BANK_PL, 2, pos);
+                plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
             }
         }
         break;
@@ -2618,7 +2624,7 @@ void cPl::r1_umaRide()
         resetAttackStep();
         plPadInputClear();
         motion.setMotion(motionPtr, PL_MOT_UMA_RIDE, NULL, 0, sequencePtr, PL_MOT_UMA_RIDE, 0.0f, 0.0f, 0);
-        plSeReq3D(PL_SE_BANK_PL, 0x20, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_UMA_RIDE, pos);
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -2845,7 +2851,7 @@ void cPl::r1_umaButtobi()
         dmMove[3] = 1.0f;
         speedY = 0.0f;
         gravity = 0.0f;
-        plSeReq3D(PL_SE_BANK_PL, 0x21, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_UMA_BUTTOBI, pos);
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -2954,7 +2960,7 @@ void cPl::plUmaCheck()
             plFlag |= PLFLG_UMA_SP;
             spSub(maxSuperComboGauge, 0);
             if (!check_EmPl())
-                plSeReq3D(PL_SE_BANK_PLEMCOM, 0x27, pos);
+                plSeReq3D(PL_SE_BANK_PLEMCOM, PLEMCOM_SE_UMA_ATTACK, pos);
             ATK_CK_WORK atk;
             VEC start = {0.0f, 5.0f, 0.0f, 1.0f};
             VEC end;
@@ -2971,7 +2977,7 @@ void cPl::plUmaCheck()
             plFlag |= PLFLG_UMA_RYUHA;
             spSub(maxSuperComboGauge / 10, 0);
             if (!check_EmPl())
-                plSeReq3D(PL_SE_BANK_PLEMCOM, 0x27, pos);
+                plSeReq3D(PL_SE_BANK_PLEMCOM, PLEMCOM_SE_UMA_ATTACK, pos);
             uma->setUmaRyuhaAttackStart();
             setRno12(PL_RNO1_UMA_RUN, 0);
         }
@@ -3033,7 +3039,7 @@ void cPl::r1_event()
             } else {
                 u8 no = evtMotNo[timer];
                 motion.setMotion(evtMotion, no, NULL, 0, evtSequence, no, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
-                if (plEventFileCode == 0x766)
+                if (plEventFileCode == EVENT_766)
                     setMotionSpeed(this, 0.5f);
             }
         }
@@ -3410,7 +3416,7 @@ void cPl::plEquipDataSet()
     if (PlCtrl.ckPlEquipBit(PL_EQUIP_COMBO_DOUBLE) == 1)
         equipFlag |= PL_EQUIPFLG_COMBO_DOUBLE;
     if (PlCtrl.ckPlEquipBit(PL_EQUIP_TIME_LIMIT) == 1) {
-        if (Game.get_pRoom()->get_scr_no() == 16) {
+        if (Game.get_pRoom()->get_scr_no() == STAGE_DEFENCE) {
             PlCtrl.clrPlEquipBit(PL_EQUIP_TIME_LIMIT);
         } else {
             equipFlag |= PL_EQUIPFLG_TIME_LIMIT;
@@ -3570,11 +3576,11 @@ void cPl::get_plNullMove(f32 *move, f32 *turn)
 void cPl::dmLandEffSet()
 {
     u8 scrNo = Game.get_pRoom()->get_scr_no();
-    if (scrNo == 12)
-        effect_sys.emi_set(EFF_LAND_SCR12, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
+    if (scrNo == STAGE_OKEHAZAMA)
+        effect_sys.emi_set(EFF_LAND_OKEHAZAMA, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    else if (scrNo == 1 && !(floorFlag & (FLOOR_SNOW | FLOOR_20)))
-        effect_sys.emi_set(EFF_LAND_SCR1, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
+    else if (scrNo == STAGE_SAIHOKUTAN && !(floorFlag & (FLOOR_SNOW | FLOOR_20)))
+        effect_sys.emi_set(EFF_LAND_SAIHOKUTAN, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     else if (floorFlag & FLOOR_2)
         effect_sys.emi_set(EFF_LAND_2, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,

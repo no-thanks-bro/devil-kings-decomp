@@ -22,7 +22,7 @@ cIdObject::cIdObject()
     otType = OT_TYPE_ID;
     center = 0;
     setUpdateFlag(UPDATE_XYWH | UPDATE_RGBA | UPDATE_ROT);
-    alpha = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0);
+    alpha = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CS, SCE_GS_ALPHA_CD, SCE_GS_ALPHA_AS, SCE_GS_ALPHA_CD, 0);
     priority = PRIORITY_BACK;
     DrawZOff();
     ZWriteOff();
@@ -124,7 +124,7 @@ void cIdObject::Init()
     otType = OT_TYPE_ID;
     center = 0;
     priority = PRIORITY_BACK;
-    alpha = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0);
+    alpha = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CS, SCE_GS_ALPHA_CD, SCE_GS_ALPHA_AS, SCE_GS_ALPHA_CD, 0);
     setUpdateFlag(UPDATE_XYWH | UPDATE_RGBA | UPDATE_ROT | UPDATE_UV | UPDATE_RGBA_EX);
     DrawZOff();
     DmaMemoryOK();
@@ -306,10 +306,10 @@ void cIdObject::SetBlendType(int blendType_)
     blendType = blendType_;
     switch (blendType_) {
     case BLEND_ALPHA:
-        alpha = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0);
+        alpha = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CS, SCE_GS_ALPHA_CD, SCE_GS_ALPHA_AS, SCE_GS_ALPHA_CD, 0);
         break;
     case BLEND_ADD:
-        alpha = SCE_GS_SET_ALPHA(1, 2, 2, 0, 128);
+        alpha = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CD, SCE_GS_ALPHA_ZERO, SCE_GS_ALPHA_FIX, SCE_GS_ALPHA_CS, 128);
         break;
     }
 }

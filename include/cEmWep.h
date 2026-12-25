@@ -35,7 +35,7 @@ public:
     virtual void Dm_ck() {}
     virtual void sp_init() {}
     cEmBase *getOyaPtr() { return oyaPtr; }
-    void setOyaPtr(cEmBase *a) { oyaPtr = a; }
+    void setOyaPtr(cEmBase *oyaPtr_) { oyaPtr = oyaPtr_; }
 
     u8 field_0x640[0x4]; /* 0x640: not used */
     s16 timer;           /* 0x644 */

@@ -61,17 +61,17 @@ typedef struct VOICES_REPLY
 static int checkParam(SE_PARAM *se);
 static int sendCommand(SE_PARAM *se, int command);
 
-int mlSeSetLfo(SE_PARAM *se, u16 a, u16 b, u16 c, u16 d)
+int mlSeSetLfo(SE_PARAM *se, u16 value0, u16 value1, u16 value2, u16 value3)
 {
     LFO_REQUEST request;
 
     memset(&request, 0, sizeof(request));
     request.head.command = SE_LFO;
     request.se = *se;
-    request.value[0] = a;
-    request.value[1] = b;
-    request.value[2] = c;
-    request.value[3] = d;
+    request.value[0] = value0;
+    request.value[1] = value1;
+    request.value[2] = value2;
+    request.value[3] = value3;
     mlRpcQueueSetData(RPC_COMMAND, &request, sizeof(request));
     return 0;
 }

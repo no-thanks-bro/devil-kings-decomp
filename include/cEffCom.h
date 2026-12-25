@@ -116,13 +116,13 @@ inline void initEffPacket(EFF_PACKET_HEAD *p)
     p->texclut.ADDR = SCE_GS_TEXCLUT;
     p->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
     p->zbuf.ADDR = SCE_GS_ZBUF_1;
-    p->clamp.DATA = SCE_GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
+    p->clamp.DATA = SCE_GS_SET_CLAMP(SCE_GS_CLAMP, SCE_GS_CLAMP, 0, 0, 0, 0);
     p->clamp.ADDR = SCE_GS_CLAMP_1;
-    p->tex1.DATA = SCE_GS_SET_TEX1(0, 0, 1, 5, 1, 0, -200);
+    p->tex1.DATA = SCE_GS_SET_TEX1(0, 0, SCE_GS_LINEAR, SCE_GS_LINEAR_MIPMAP_LINEAR, 1, 0, -200);
     p->tex1.ADDR = SCE_GS_TEX1_1;
     p->tex0.DATA = 0;
     p->tex0.ADDR = SCE_GS_TEX0_1;
-    p->test.DATA = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
+    p->test.DATA = SCE_GS_SET_TEST(1, SCE_GS_ALPHA_GEQUAL, 1, 0, 0, 0, 1, SCE_GS_DEPTH_GEQUAL);
     p->test.ADDR = SCE_GS_TEST_1;
     p->alpha.DATA = 0;
     p->alpha.ADDR = SCE_GS_ALPHA_1;
@@ -140,7 +140,7 @@ inline void initEffPacketLine(EFF_PACKET_LINE *p)
     p->regTag[1] = GIF_REGS_AD3;
     p->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
     p->zbuf.ADDR = SCE_GS_ZBUF_1;
-    p->test.DATA = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
+    p->test.DATA = SCE_GS_SET_TEST(1, SCE_GS_ALPHA_GEQUAL, 1, 0, 0, 0, 1, SCE_GS_DEPTH_GEQUAL);
     p->test.ADDR = SCE_GS_TEST_1;
     p->alpha.DATA = 0;
     p->alpha.ADDR = SCE_GS_ALPHA_1;

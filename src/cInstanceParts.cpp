@@ -42,7 +42,7 @@ void cInstanceParts::PrepareTrans(MTX *boneMat, G_MATS *mats)
     p->w[2] = SCE_GIF_REG_AD;
     p->w[3] = 0;
     p++;
-    p->d[0] = SCE_GS_SET_ALPHA(0, 1, 0, 1, 128);
+    p->d[0] = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CS, SCE_GS_ALPHA_CD, SCE_GS_ALPHA_AS, SCE_GS_ALPHA_CD, 128);
     p->d[1] = SCE_GS_ALPHA_1;
     p++;
     if (obj->IsClutChange())

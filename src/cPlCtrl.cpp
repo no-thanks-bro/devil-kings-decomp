@@ -164,13 +164,13 @@ void cPlCtrl::plaeyr_param_load(cPl *pl)
         if (step > 5)
             step = 5;
         switch (Game.GetRealDifficulty()) {
-        case 0:
+        case DIFFICULTY_EASY:
             level = step;
             break;
-        case 1:
+        case DIFFICULTY_NORMAL:
             level = 9;
             break;
-        case 2:
+        case DIFFICULTY_HARD:
             level = _PLAYER_PARAM::LEVEL_MAX - 1;
             break;
         }
@@ -1063,7 +1063,7 @@ void cPlCtrl::calcEqExp()
             }
             break;
         case 75:
-            if (Game.selectRoom == 16) {
+            if (Game.selectRoom == STAGE_DEFENCE) {
                 equip[i].price = 0;
                 equip[i].priceFlag = -1;
             } else {

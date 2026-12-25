@@ -53,13 +53,13 @@ public:
     int getZanzouEffCallParts(u32 kind, u32 no) { return zanzouEff[kind][no].partsNo; }
     u32 getZanzouEffNo(u32 kind, u32 no) { return zanzouEff[kind][no].effNo; }
     u32 getWepAtkSeNo(u32 kind, u32 no) { return wepAtkSeNo[kind][no]; }
-    void set_attackPosScaleType(cPl::ATTACK_POS_SCALE_TYPE a) { attackPosScaleType = a; }
+    void set_attackPosScaleType(cPl::ATTACK_POS_SCALE_TYPE attackPosScaleType_) { attackPosScaleType = attackPosScaleType_; }
     int get_attackPosScaleType() { return attackPosScaleType; }
-    void set_ParentPl(cPl *a) { parentPl = a; }
+    void set_ParentPl(cPl *parentPl_) { parentPl = parentPl_; }
     cPl *get_ParentPl() { return parentPl; }
-    void setRno12(u8 a, u8)
+    void setRno12(u8 rno1_, u8)
     {
-        rno1 = a;
+        rno1 = rno1_;
         rno2 = 0;
     }
     virtual void attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work) = 0;

@@ -65,9 +65,9 @@ int cIdPolyChar::Trans(u32 *packet_, u32 *end)
     *p++ = SCE_GS_TEXCLUT;
     *p++ = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, zMask);
     *p++ = SCE_GS_ZBUF_1;
-    *p++ = SCE_GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
+    *p++ = SCE_GS_SET_CLAMP(SCE_GS_CLAMP, SCE_GS_CLAMP, 0, 0, 0, 0);
     *p++ = SCE_GS_CLAMP_1;
-    *p++ = SCE_GS_SET_TEX1(0, 0, 1, 5, 1, 0, -200);
+    *p++ = SCE_GS_SET_TEX1(0, 0, SCE_GS_LINEAR, SCE_GS_LINEAR_MIPMAP_LINEAR, 1, 0, -200);
     *p++ = SCE_GS_TEX1_1;
     if (tex0.PSM == SCE_GS_PSMT4) {
         /* loads all palettes at once, as if it were one with 256 colours */
@@ -86,7 +86,7 @@ int cIdPolyChar::Trans(u32 *packet_, u32 *end)
         *p++ = vramInfo->tex0;
         *p++ = SCE_GS_TEX0_1;
     }
-    *p++ = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, zTest);
+    *p++ = SCE_GS_SET_TEST(1, SCE_GS_ALPHA_GEQUAL, 1, 0, 0, 0, 1, zTest);
     *p++ = SCE_GS_TEST_1;
     *p++ = alpha;
     *p++ = SCE_GS_ALPHA_1;
