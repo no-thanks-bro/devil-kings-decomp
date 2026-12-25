@@ -4,39 +4,32 @@ Written by the main session. A part is `open`, or `lane N` while an agent works 
 Every file of the game has a source and was read in full once by an agent that did not write it (N20 to N38, N40, N42 are done).
 The agent is `decomp-wall` for functions, `decomp-worker` for names and style. One part per lane; the parts of all sections run side by side.
 
-## 1. The last functions (drafts in `process/parked/`, notes in their heads and in `process/leads/<unit>.md`)
+## 1. The last functions
 
-At most 30 forms per agent beyond the noted ones; a fresh agent sees more than a tired one. First the end of `process/idioms.md`.
+All done (25 December 2026). The cause of the last three: a member set to itself, end of `process/idioms.md`.
 
-| part | functions | state |
-| --- | --- | --- |
-| W16 | cEffSrp `srp_polyline_draw`, `srp_polyline_draw_tnd` (one cause; a form with all registers and one instruction too many, 99.65%), then the data | lane 12 |
-| W15 | cMissionAccomplishment `exit` (97.85%, case 0), then the data (`leads/cMissionAccomplishment.md`) | lane 4 |
-
-## 2. Forced places (`FAKE`, 28): `leads/forced_places.md`; the main session decides which marks go
+## 2. Forced places (`FAKE`, 29; six more marks go by the rulings in work): `leads/forced_places.md`; the main session decides which marks go
 
 | part | files | state |
 | --- | --- | --- |
-| N22d | cWeaponSelect, cStageSelect | lane 10 |
-| N22e | Damage, cPlMain, cMotion2, mc, cEvent, cVram, sub_mori, main, cRoomResult | lane 7 |
 | N22f | cPl, cPl04, cPl08, r007, r009, cEmGroupInfo, CockpitParts_Counter, cPartsMangager, cParts.h | lane 2 |
 
 ## 3. The final look
 
 | part | what | state |
 | --- | --- | --- |
-| N39b, c | 80 functions at random from the main program, players, enemies, rooms: 52 clear at once, 28 with a fault; the kinds of faults corrected everywhere | done |
-| N39d | the same for the menus, `docs/`, the tools | lane 8 |
-| N41 | every comment that claims "nothing uses it" checked against the whole game (`process/notes/claims.py`) | lane 6 |
-| N30c | `CreateEm`, `CreateEm_ZakoWep` line by line | lane 1 |
-| N43a | the comments of `include/` in plain English, with a list of words at the top of `leads/style.md` | lane 3 |
-| N43b | the same for `src/`: engine; players and weapons; enemies, rooms, menus (after N44) | open |
-| N44 | the steps of the state machines explained behind each `case`, one wording (`leads/steps.md`): cPl, cPlMain, cEmBase, cEnemy, cEnemyHuman, cEmGroupInfo | lane 9 |
-| N44b | cPl00 to cPl10 | lane 5 |
-| N44c | the first points of `leads/open.md` (joint names), cPl11 to cPl20 | lane 11 |
-| N44d | cEm*, cEmWep*, weapons, cTobiBase, rooms, menus | open |
-| N45 | "By file" in `leads/style.md`; `/* fall through */` in the files nobody edited; a head comment of one or two lines for every file of `src/` | open, when the others are done |
-| N46 | the last check: 40 other functions at random, by an agent that saw none of it; the numbers against N39 | open, at the very end |
+| N41 | every comment that claims "nothing uses it" checked against the whole game | lane 6 |
+| N43b | comments of `src/` (engine) in plain English, a head comment for every file | lane 4 |
+| N43c | the same: cPl00 to cPl10, weapons, partners, rooms, db modules | lane 5 |
+| N43d | the same: cPl, cPlMain, cEmBase, cEnemy*, cEmCtrl, cEmGroupInfo, menus | lane 8 |
+| N43e | 100 of the rewritten header comments checked against the code, then the remaining headers | lane 3 |
+| N44e | steps of the enemies and rooms | lane 1 |
+| N44f | cStageSelect, cWeaponSelect, cMissionAccomplishment: marks, shared names, steps | lane 10 |
+| N45 | rulings on marks, one name for the same thing across files | lane 7 |
+| N47 | the comments on attacks checked against the motion data (`process/notes/seqview.py`); cPl11 to cPl20 in plain English | lane 11 |
+| N48 | cEffSrp, cEffPar: names, English; the enemies cEm02 to cEm35, cEmWep*, cTobi* in plain English | lane 12 |
+| F9 | rehearsal of the finish in a copy, the README draft | lane 9 |
+| N46 | the last check: 40 other functions and 100 comments at random, by an agent that saw none of it; the numbers against the first round (64 of 104 clear at once) | open, at the very end |
 
 ## 4. Notes
 

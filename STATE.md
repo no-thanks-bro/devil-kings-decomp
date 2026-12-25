@@ -1,12 +1,12 @@
 # State
 
-**Where we are: 99.52% (25 December 2026, 5:00 am): 5,504 of 5,507 functions; 32 more are assembly as a whole and count apart, all done.** 12 lanes at work, `process/queue.md` says on what.
-Every file of the game has a source and has been read by an agent that did not write it. Open: the 3 last functions (cEffSrp 2, cMissionAccomplishment 1) with the data that waits for them; the final look.
+**Where we are: 100% (reached 25 December 2026, 5:06 am): 5,507 of 5,507 functions; 32 more are assembly as a whole and count apart, all done.** `tools/verify.sh --clean` on afa0afa: PASS, 304 sources, none incomplete.
+78 of 81 files identical, three with one relocation entry in another place; rules 0 violations, 29 FAKE, 103 GUESS. Open: the final look (names, comments), then the finish with the user's yes.
 
 **Next steps**
 1. Receive the lanes, give each its next part (`process/queue.md`). After a cut a lane with changed files gets its part again.
 2. Checkpoint every 2 hours with `tools/verify.sh`, the next one with `--clean`.
-3. At 100% and with the reading done: `tools/verify.sh --clean`, show the user the README (`scratch/README_final.md`, made anew), propose the finish (`process/playbook.md` §7, `process/finish.patch`).
+3. When the final look is done: `tools/verify.sh --clean`, show the user the README (draft of part F9, lane 9), propose the finish (`process/playbook.md` §7, `process/finish.patch`).
 
 `decomp-wall` does large functions of a class very well, also many of them; `decomp-worker` for files of many small ones. What stays at 75 to 99% after ten forms is parked at once.
 A finished agent can leave a search running in its lane; `permute.py` ends by itself after some minutes. A renamed member is announced to the lanes that use it.
