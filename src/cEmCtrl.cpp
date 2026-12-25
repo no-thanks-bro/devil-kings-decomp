@@ -4108,7 +4108,7 @@ void cEmCtrl::EnemyInit(cEmBase *em, u32)
     case EM_TYPE_PL:
         break;
     }
-    int blockNo = (int)(em->pos[2] / 200.0f) * cEmGroupInfo::BLOCK_NUM + (int)(em->pos[0] / 200.0f);
+    int blockNo = (int)(em->pos[2] / STAGE_BLOCK_SIZE) * cEmGroupInfo::BLOCK_NUM + (int)(em->pos[0] / STAGE_BLOCK_SIZE);
     em->blockNoOld = blockNo;
     em->blockNo = blockNo;
     emSE_Init(em);
@@ -4181,8 +4181,8 @@ void cEmCtrl::emArrayInit()
 
 void cEmCtrl::emDrawClipCk(cEnemyHuman *em)
 {
-    int z = (int)(em->pos[2] / 200.0f);
-    int x = (int)(em->pos[0] / 200.0f);
+    int z = (int)(em->pos[2] / STAGE_BLOCK_SIZE);
+    int x = (int)(em->pos[0] / STAGE_BLOCK_SIZE);
 
     em->setBlockNo(z * cEmGroupInfo::BLOCK_NUM + x);
     z = (int)(em->pos[2] / 20.0f);
@@ -5419,7 +5419,7 @@ cEnemyHuman *cEmCtrl::SearchTobiTarget(cEnemy &em, SEARCH_TOBI_TARGET_DATA &data
 /* The square of the stage that pos is in. */
 int cEmCtrl::getBlockNo(f32 *pos)
 {
-    return (int)(pos[2] / 200.0f) * cEmGroupInfo::BLOCK_NUM + (int)(pos[0] / 200.0f);
+    return (int)(pos[2] / STAGE_BLOCK_SIZE) * cEmGroupInfo::BLOCK_NUM + (int)(pos[0] / STAGE_BLOCK_SIZE);
 }
 
 /* 2 = the camera sees it, 1 = it moves although nobody sees it, 0 = neither. */

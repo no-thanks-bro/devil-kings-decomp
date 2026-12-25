@@ -24,6 +24,20 @@
 
 #define SOURCE_FILE "D:/muhon/prog/cEmGroupInfo.cpp"
 
+/* The numbers of the signs on the map: first the units, then the walls and the goals. */
+enum
+{
+    MAP_NO_WALL = 100,
+    MAP_NO_GOAL = 200
+};
+
+/* Sounds of cEmCtrl::seBankNo */
+enum
+{
+    SE_FEVER = 201,
+    SE_BOSS_DIE = 207
+};
+
 cEmGroupInfo *pEmGroupInfo;
 
 f32 EmGroupSetType[4][5][2] = {
@@ -58,7 +72,7 @@ void cEmGroupInfo::Initialize()
     dieLast = NULL;
     emNum = 0;
     workId = 0;
-    block.init(cMemory::HEAP_DEFAULT, BLOCK_NUM, BLOCK_NUM, 200.0f);
+    block.init(cMemory::HEAP_DEFAULT, BLOCK_NUM, BLOCK_NUM, STAGE_BLOCK_SIZE);
     memset(&geneUnit, 0, sizeof(geneUnit));
     for (int i = 0; i < NAME_MAX; i++)
         nameDead[i] = 0;
@@ -129,11 +143,13 @@ void cEmGroupInfo::freeUnitWork()
     }
 }
 
+/* Whether the one with this name has been beaten, in spite of the function's name. */
 int cEmGroupInfo::getBsyouLive(u32 no)
 {
     return nameDead[no];
 }
 
+/* It should have been unitWork[unitNo], here and in the next one: only the first unit gets the flag. */
 void cEmGroupInfo::startUnitDieTimer(u32 unitNo)
 {
     unitWork->flag |= UNIT_DIE_TIMER;
@@ -144,6 +160,7 @@ void cEmGroupInfo::stopUnitDieTimer(u32 unitNo)
     unitWork->flag &= ~UNIT_DIE_TIMER;
 }
 
+/* The next one of the groups that createGroupInfoAll() has made. */
 cEmGroupInfo::EM_GROUP_INFO *cEmGroupInfo::createGroupInfo()
 {
     EM_GROUP_INFO *p = &group[groupUseNum];
@@ -225,9 +242,10 @@ u8 cEmGroupInfo::getNaviMapEffectOld(u8 unitNo)
     return unitWork[unitNo].naviEffectOld;
 }
 
+/* A friend is lost: ten times, once in a second, the generals of the enemies call their men to attack (move_EvtRoot). */
 void cEmGroupInfo::setFever()
 {
-    SndSE.seReq2D(EmCtrl.seBankNo, 201, 0);
+    SndSE.seReq2D(EmCtrl.seBankNo, SE_FEVER, 0);
     feverTime = 10;
     feverWait = 0;
 }
@@ -304,6 +322,7 @@ static inline GROUP_ID_TBL *getGroupIdTbl(int no)
     return &Group_id_tbl[no];
 }
 
+/* Makes a group of soldiers at a place where groups are made; emId: the leader that it belongs to. -1 = there is no room. */
 int cEmGroupInfo::setGroup(SET_GENE_DATA *data, u32 emId)
 {
     EM_GROUP_INFO *p = dieFirst;
@@ -380,13 +399,14 @@ int cEmGroupInfo::directGroupSet_Gene(EM_GROUP_INFO *p, SET_GENE_DATA *data)
     return 0;
 }
 
-int cEmGroupInfo::directGroupSet_Pos(EM_GROUP_INFO *p, f32 *pos, s8 kind)
+/* Puts a group without models into the square of a place. warp: from a place without ground it goes to the next point of its way. */
+int cEmGroupInfo::directGroupSet_Pos(EM_GROUP_INFO *p, f32 *pos, s8 warp)
 {
     copyVec(p->pos, pos);
     f32 y = GetPosY(p->pos, ATARI_GROUND);
     p->pos[1] = y;
     if (y == POS_Y_NONE) {
-        if (kind == 1)
+        if (warp == 1)
             Group_warp_Group(p, p->rootPos);
     } else {
         gameWaitDel(p, 0);
@@ -435,6 +455,7 @@ int cEmGroupInfo::getUnitPos_NaviMap(u32 unitNo, f32 *pos, u32 &side)
     return 1;
 }
 
+/* Whether the lord of the enemies leads the unit. */
 int cEmGroupInfo::ckSouDaiSyou(u32 unitNo)
 {
     if (!unitWork)
@@ -493,7 +514,7 @@ int cEmGroupInfo::kyoukouEnemyCk(u32 id, u32 side)
     return 0;
 }
 
-/* The unit goes over to the other side. */
+/* The unit goes over to the other side; groups that have no models of that side in memory go out of the battle. */
 void cEmGroupInfo::chengeUnitTekiMikata(u32 unitNo)
 {
     if (unitNo != -1) {
@@ -521,8 +542,8 @@ void cEmGroupInfo::chengeUnitTekiMikata(u32 unitNo)
                         ok = 0;
                         break;
                     }
-                    u32 no = id - 22;
-                    if (!ObjLoad.ckMdbLoad(Em_load_data_tbl[no / 42][no % 42].mdbNo)) {
+                    u32 no = id - EM_ID_ZAKO_TOP;
+                    if (!ObjLoad.ckMdbLoad(Em_load_data_tbl[no / EM_ID_ZAKO_NUM][no % EM_ID_ZAKO_NUM].mdbNo)) {
                         ok = 0;
                         break;
                     }
@@ -608,7 +629,7 @@ void cEmGroupInfo::delUnit(EM_GROUP_INFO *p)
     }
 }
 
-/* A group from a place where groups are made goes out of the battle. */
+/* A group from a place where groups are made goes out of the battle; no: its place in geneHozon. */
 void cEmGroupInfo::clrGeneHozon(int no)
 {
     EM_GROUP_INFO *p = geneHozon[no].group;
@@ -654,20 +675,21 @@ void cEmGroupInfo::move_wait()
         gameStart = 1;
     full = 0;
     copyVec(pos, CamWork.get_pos());
-    int x = (int)(pos[0] / 200.0f);
-    int z = (int)(pos[2] / 200.0f);
+    int x = (int)(pos[0] / STAGE_BLOCK_SIZE);
+    int z = (int)(pos[2] / STAGE_BLOCK_SIZE);
     int blockNo = EmCtrl.getBlockNo(pos);
     clipBlockNum = 0;
-    for (int i = 0; i < 27; i++) {
+    /* clipBlock has only room for CLIP_BLOCK_MAX of them. */
+    for (int i = 0; i < cScroll::DRAW_BLOCK_NUM; i++) {
         no = g_rScr->GetDrawBlockIndexByIndex(i, x, z);
         if (no > -1) {
             VEC center;
             int bx = no % BLOCK_NUM;
             int bz = no / BLOCK_NUM;
 
-            center[0] = bx * 200.0f + 100.0f;
+            center[0] = bx * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
             center[1] = pos[1];
-            center[2] = bz * 200.0f + 100.0f;
+            center[2] = bz * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
             if (blockNo == no) {
                 clipBlock[clipBlockNum].dist = lengthXZ(center, pos);
                 clipBlock[clipBlockNum].no = no;
@@ -837,7 +859,7 @@ nextGroup:
                     cPl *pl = (cPl *)p->info[i].em;
                     pl->Initialize();
                     pl->ShowSignal();
-                    for (int j = 0; j < 10; j++) {
+                    for (int j = 0; j < cPl::WEP_MAX; j++) {
                         cPlWep *wep = pl->plWep[j];
 
                         if (wep) {
@@ -953,6 +975,7 @@ nextGroup:
             em->setNameId(p->info[i].nameId);
             em->variant = p->info[i].variant;
             em->spType = p->info[i].spType;
+            /* offFrame was counted by gameFrameCnt, not by gameTimerCnt. */
             if (p->info[i].offFrame + 180 > Game.get_pRoom()->get_gameTimerCnt()) {
                 em->settBasaraUpTime(p->info[i].basaraUpTime);
             } else {
@@ -966,7 +989,7 @@ nextGroup:
             *p->info[i].em->getEmflg() |= p->emflg;
             if (p->info[i].nameId != -1)
                 *p->info[i].em->getEmflg() |= EMFLG_ALWAYS_MOVE;
-            em->setBlockNo(getPosBlockNo(em->pos, 200.0f));
+            em->setBlockNo(getPosBlockNo(em->pos, STAGE_BLOCK_SIZE));
             EmCtrl.emArrayMovePushBack(em);
             em->ckCamDist();
             if (Game.get_pRoom()->startEvtFlag != 1) {
@@ -976,7 +999,8 @@ nextGroup:
                 }
                 if ((p->info[i].flag & EM_INFO_BOSS) && unitWork[p->unitNo].data.dieTime != -1) {
                     if (unitWork[p->unitNo].data.dieTime < 45 * 60) {
-                        Game.get_pRoom()->get_pCockpit()->sendMsg(579, msgNo[3] + 580, 0xFFFF);
+                        Game.get_pRoom()->get_pCockpit()->sendMsg(RoomBase::MSG_FRIEND_SAVED,
+                            msgNo[3] + RoomBase::MSG_FRIEND_SAVED + 1, cCockpit::MSG_NONE);
                         msgNo[3]++;
                         if (msgNo[3] >= 3)
                             msgNo[3] = 0;
@@ -1065,7 +1089,7 @@ void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
                 }
                 noDelDispOn(&p->info[i], pos, ang);
                 pl->ShowSignal();
-                for (int j = 0; j < 10; j++) {
+                for (int j = 0; j < cPl::WEP_MAX; j++) {
                     if (pl->plWep[j])
                         pl->plWep[j]->Initialize();
                 }
@@ -1083,6 +1107,7 @@ void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
             if (EmCtrl.getEmWorkType((eEmId)p->info[i].id) == 0) {
                 em = stock[0].getLast();
                 if (!em) {
+                    /* Without memory em would not be set. */
                     if (Memory.getHeapRest(cMemory::HEAP_ENEMY))
                         em = (cEnemyHuman *)EmCtrl.CreateEm((eEmId)p->info[i].id, 0);
                 } else {
@@ -1131,7 +1156,7 @@ void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
         *p->info[i].em->getEmflg() |= p->emflg;
         if (p->info[i].nameId != -1)
             *p->info[i].em->getEmflg() |= EMFLG_ALWAYS_MOVE;
-        em->setBlockNo(getPosBlockNo(em->pos, 200.0f));
+        em->setBlockNo(getPosBlockNo(em->pos, STAGE_BLOCK_SIZE));
         em->ckCamDist();
         if (!em->check_EmPl()) {
             cEmBase *base = (cEmBase *)em;
@@ -1149,7 +1174,7 @@ void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
             cPl *pl = (cPl *)p->info[i].em;
 
             pl->Main();
-            for (int j = 0; j < 10; j++) {
+            for (int j = 0; j < cPl::WEP_MAX; j++) {
                 if (pl->plWep[j])
                     pl->plWep[j]->Main();
             }
@@ -1167,7 +1192,7 @@ void cEmGroupInfo::evtEmWorkReset_Unique_em_id(u32 emId)
             if (p->info[i].flag & EM_INFO_PL) {
                 cPl *pl = (cPl *)p->info[i].em;
 
-                for (int j = 0; j < 10; j++) {
+                for (int j = 0; j < cPl::WEP_MAX; j++) {
                     if (pl->plWep[j])
                         pl->plWep[j]->Release();
                 }
@@ -1226,12 +1251,12 @@ void cEmGroupInfo::move_act()
                     unitWork[p->unitNo].bossDead = 1;
                     if (ckTekiBusyou(p->info[i].nameId)) {
                         if (!(p->info[i].flag & EM_INFO_PANIC)) {
-                            unitWork[p->unitNo].kyoukouTime = 3600;
+                            unitWork[p->unitNo].kyoukouTime = 60 * 60;
                             for (EM_GROUP_INFO **it = unitWork[p->unitNo].group.begin(); it != unitWork[p->unitNo].group.end(); it++) {
                                 EM_GROUP_INFO *g = *it;
 
                                 /* The members of p, not those of g. */
-                                for (int j = 0; j < 5; j++) {
+                                for (int j = 0; j < GROUP_EM_MAX; j++) {
                                     if (p->info[j].em && kyoukouEnemyCk(p->info[j].em->emType, p->unit->data.side) == 1)
                                         p->info[j].em->setKyoukou(unitWork[g->unitNo].kyoukouTime);
                                 }
@@ -1246,9 +1271,9 @@ void cEmGroupInfo::move_act()
                                         break;
                                     case GROUP_ACT_WAIT:
                                     case GROUP_ACT:
-                                        for (int k = 0; k < 5; k++) {
+                                        for (int k = 0; k < GROUP_EM_MAX; k++) {
                                             if (g.info[k].em && kyoukouEnemyCk(g.info[k].em->emType, g.unit->data.side) == 1)
-                                                g.info[k].em->setKyoukou(3600);
+                                                g.info[k].em->setKyoukou(60 * 60);
                                         }
                                         g.flag |= GROUP_REMOVE;
                                         break;
@@ -1258,32 +1283,32 @@ void cEmGroupInfo::move_act()
                             p->info[i].flag |= EM_INFO_PANIC;
                         }
                         if (!(p->info[i].flag & EM_INFO_NO_LAST_MSG)) {
-                            int speaker = 0xFFFF;
-                            u32 who;
+                            int answer = cCockpit::MSG_NONE;
+                            u32 line;
 
                             if (p->info[i].flag & EM_INFO_PL) {
-                                speaker = p->info[i].nameId + 90;
+                                answer = p->info[i].nameId + RoomBase::MSG_BOSS_DIE_PL;
                             } else if (p->info[i].nameId < 10) {
                                 switch (soldierMsgNo) {
                                 case 5:
                                     if (nameDead[1]) {
-                                        speaker = 22;
+                                        answer = RoomBase::MSG_BOSS_DIE_ANSWER + 2;
                                     } else {
-                                        who = (GameRnd() & 1) + 20;
-                                        speaker = soldierMsgNo * 2 + who;
+                                        line = (GameRnd() & 1) + RoomBase::MSG_BOSS_DIE_ANSWER;
+                                        answer = soldierMsgNo * 2 + line;
                                     }
                                     break;
                                 case 6:
                                     if (nameDead[2]) {
-                                        speaker = 24;
+                                        answer = RoomBase::MSG_BOSS_DIE_ANSWER + 4;
                                     } else {
-                                        who = (GameRnd() & 1) + 20;
-                                        speaker = soldierMsgNo * 2 + who;
+                                        line = (GameRnd() & 1) + RoomBase::MSG_BOSS_DIE_ANSWER;
+                                        answer = soldierMsgNo * 2 + line;
                                     }
                                     break;
                                 default:
-                                    who = (GameRnd() & 1) + 20;
-                                    speaker = soldierMsgNo * 2 + who;
+                                    line = (GameRnd() & 1) + RoomBase::MSG_BOSS_DIE_ANSWER;
+                                    answer = soldierMsgNo * 2 + line;
                                     break;
                                 }
                                 soldierMsgNo++;
@@ -1293,23 +1318,26 @@ void cEmGroupInfo::move_act()
                             if (!(p->info[i].keyFlag & KEY_BUSYOU)) {
                                 if (ckSouDaiSyou(p->unitNo)) {
                                     Game.get_pRoom()->pCockpit->clearMsg();
-                                    Game.get_pRoom()->pCockpit->setFinishMsg(p->info[i].nameId + 360);
+                                    Game.get_pRoom()->pCockpit->setFinishMsg(p->info[i].nameId + RoomBase::MSG_BOSS_DIE);
                                 }
-                                send_Msg_Sp(p->info[i].nameId + 360, speaker);
+                                send_Msg_Sp(p->info[i].nameId + RoomBase::MSG_BOSS_DIE, answer);
                             }
                         }
                         if (!Flg_ck(Sys.roomFlag, ROOM_FLAG_BOSS_DIE) && unitWork[p->unitNo].data.side == SIDE_ENEMY) {
                             if (pEmGroupInfo->ckNameTekiBusyou(p->info[i].nameId)) {
                                 EmCtrl.nameEmDieNum++;
                                 if (EmCtrl.nameEmDieNum == 4)
-                                    Game.get_pRoom()->pCockpit->sendMsg(140, 0xFFFF, 0xFFFF);
+                                    Game.get_pRoom()->pCockpit->sendMsg(RoomBase::MSG_BOSS_DIE_4, cCockpit::MSG_NONE,
+                                        cCockpit::MSG_NONE);
                                 if (EmCtrl.nameEmDieNum == 8)
-                                    Game.get_pRoom()->pCockpit->sendMsg(141, 0xFFFF, 0xFFFF);
+                                    Game.get_pRoom()->pCockpit->sendMsg(RoomBase::MSG_BOSS_DIE_8, cCockpit::MSG_NONE,
+                                        cCockpit::MSG_NONE);
                             }
                         }
                     } else if (ckMikataBusyou(p->info[i].nameId)) {
                         if (!(p->info[i].keyFlag & KEY_BUSYOU) && !(p->info[i].flag & EM_INFO_NO_DIE_MSG)) {
-                            Game.get_pRoom()->pCockpit->sendMsg(569, msgNo[2] + 570, 0xFFFF);
+                            Game.get_pRoom()->pCockpit->sendMsg(RoomBase::MSG_FRIEND_DIE,
+                                msgNo[2] + RoomBase::MSG_FRIEND_DIE + 1, cCockpit::MSG_NONE);
                             msgNo[2]++;
                             if (msgNo[2] >= 3)
                                 msgNo[2] = 0;
@@ -1317,7 +1345,7 @@ void cEmGroupInfo::move_act()
                         setFever();
                     }
                     if (p->info[i].nameId != -1) {
-                        SndSE.seReq2D(EmCtrl.seBankNo, 207, 0);
+                        SndSE.seReq2D(EmCtrl.seBankNo, SE_BOSS_DIE, 0);
                         if (p->unit->data.side == SIDE_ENEMY)
                             EmCtrl.bossDieNum++;
                     }
@@ -1325,7 +1353,7 @@ void cEmGroupInfo::move_act()
                     if (p->info[i].nameId != -1)
                         nameDead[p->info[i].nameId] = 1;
                     p->info[i].flag &= ~EM_INFO_BOSS;
-                    /* A unit without a leader can come over. */
+                    /* Another unit without a leader can come over: each of these has the same chance as that none does. */
                     u32 num = 0;
                     for (u32 j = 0; j < 4; j++) {
                         if (unitWork[p->unitNo].data.turnUnit[j])
@@ -1358,11 +1386,11 @@ void cEmGroupInfo::move_act()
                         if (ckTekiBusyou(p->info[i].nameId)) {
                             if (!(p->flag & GROUP_BATTLE_MSG)) {
                                 p->flag |= GROUP_BATTLE_MSG;
-                                Scenario->call_Msg(p->info[i].nameId + 520, 1);
+                                Scenario->call_Msg(p->info[i].nameId + RoomBase::MSG_BATTLE, 1);
                             }
                             if (p->info[i].em->getHp() < p->info[i].em->getInitHp() / 3 && !(p->flag & GROUP_LIFE_MSG)) {
                                 p->flag |= GROUP_LIFE_MSG;
-                                Scenario->call_Msg(p->info[i].nameId + 590, 1);
+                                Scenario->call_Msg(p->info[i].nameId + RoomBase::MSG_LIFE_THIRD, 1);
                             }
                         }
                         if (!(p->info[i].flag & EM_INFO_PL)) {
@@ -1371,12 +1399,12 @@ void cEmGroupInfo::move_act()
                                 u32 time = 60;
 
                                 switch (Game.GetRealDifficulty()) {
-                                case 0:
+                                case DIFFICULTY_EASY:
                                     break;
-                                case 1:
+                                case DIFFICULTY_NORMAL:
                                     time = 30;
                                     break;
-                                case 2:
+                                case DIFFICULTY_HARD:
                                     time = 30;
                                     break;
                                 }
@@ -1387,28 +1415,28 @@ void cEmGroupInfo::move_act()
                             talkTime = 600;
                         }
                         if (Game.get_pRoom()->get_gameFrameCnt() % talkTime == 0 && ckTekiBusyou(p->info[i].nameId) &&
-                            !Game.get_pRoom()->pCockpit->isMsgStacked(0xFFFF)) {
+                            !Game.get_pRoom()->pCockpit->isMsgStacked(cCockpit::MSG_NONE)) {
                             if (p->info[i].talkNo < 10 && p->info[i].talkCount < 2) {
                                 int said = 0;
 
                                 switch (p->firstTalk) {
                                 case 0:
                                     if (p->info[i].talkNo == 0) {
-                                        Scenario->call_Msg(p->info[i].nameId * 2 + 460, 1);
+                                        Scenario->call_Msg(p->info[i].nameId * 2 + RoomBase::MSG_FIRST_TALK, 1);
                                         p->firstTalk++;
                                         said = 1;
                                     }
                                     break;
                                 case 1:
                                     if (p->info[i].talkNo != 0) {
-                                        Scenario->call_Msg(p->info[i].nameId * 2 + 461, 1);
+                                        Scenario->call_Msg(p->info[i].nameId * 2 + RoomBase::MSG_FIRST_TALK + 1, 1);
                                         p->firstTalk++;
                                         said = 1;
                                     }
                                     break;
                                 }
                                 if (!said) {
-                                    Scenario->call_Msg(700 + p->info[i].nameId * 10 + p->info[i].talkNo, 1);
+                                    Scenario->call_Msg(RoomBase::MSG_TALK + p->info[i].nameId * 10 + p->info[i].talkNo, 1);
                                     p->info[i].talkNo++;
                                 }
                             } else if (p->info[i].talkCount < 2) {
@@ -1433,17 +1461,17 @@ void cEmGroupInfo::move_act()
         if (p->flag & GROUP_LEFT)
             del = 1;
         if (del) {
-            if (p->info[0].id == EM_ID_PL_TOP + 13 && !p->info[0].em->isEmDie()) {
+            if (p->info[0].id == EM_ID_PL_TOP + LORD_TADAKATSU && !p->info[0].em->isEmDie()) {
                 geneWarpTime++;
                 if (geneWarpTime > 720 && pEmGroupInfo->enemyGeneWarp(p)) {
                     if ((u8)Game.get_roomNo() == STAGE_MIKATAGAHARA && !Game.get_pRoom()->pCockpit->isMsgStacked(220))
-                        Game.get_pRoom()->get_pCockpit()->sendMsg(220, GameRnd() % 5 + 208, 0xFFFF);
+                        Game.get_pRoom()->get_pCockpit()->sendMsg(220, GameRnd() % 5 + 208, cCockpit::MSG_NONE);
                 }
             } else {
                 delAct(p);
             }
         } else {
-            if (p->info[0].id == EM_ID_PL_TOP + 13)
+            if (p->info[0].id == EM_ID_PL_TOP + LORD_TADAKATSU)
                 geneWarpTime = 0;
             for (u32 i = 0; i < p->infoNum; i++)
                 enemyDraw(&p->info[i]);
@@ -1451,7 +1479,7 @@ void cEmGroupInfo::move_act()
     }
 }
 
-/* A new group comes from a place that the camera does not see. */
+/* A new group comes from a place in front of the player, far away; emId: the leader that it belongs to. */
 void cEmGroupInfo::enemyRndSet(u32 emId)
 {
     VEC pos;
@@ -1468,8 +1496,8 @@ void cEmGroupInfo::enemyRndSet(u32 emId)
         int bx = no % BLOCK_NUM;
         int bz = no / BLOCK_NUM;
 
-        pos[0] = bx * 200.0f + 100.0f;
-        pos[2] = bz * 200.0f + 100.0f;
+        pos[0] = bx * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
+        pos[2] = bz * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
         if (Dest_ck(camPos, camAng[1], pos, 0.5235988f) && clipBlock[i].dist > 250.0f) {
             SET_GENE_BLOCK *gene = cSetG.Get_SetGeneData(no);
 
@@ -1481,7 +1509,7 @@ void cEmGroupInfo::enemyRndSet(u32 emId)
     }
 }
 
-/* Sets a group that the player has left behind to a place in front of him. */
+/* Sets one that the player has left behind (Tadakatsu) to such a place, high in the air. */
 int cEmGroupInfo::enemyGeneWarp(EM_GROUP_INFO *p)
 {
     VEC pos;
@@ -1498,8 +1526,8 @@ int cEmGroupInfo::enemyGeneWarp(EM_GROUP_INFO *p)
         int bx = no % BLOCK_NUM;
         int bz = no / BLOCK_NUM;
 
-        pos[0] = bx * 200.0f + 100.0f;
-        pos[2] = bz * 200.0f + 100.0f;
+        pos[0] = bx * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
+        pos[2] = bz * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
         if (Dest_ck(camPos, camAng[1], pos, 0.5235988f) && clipBlock[i].dist > 250.0f) {
             SET_GENE_BLOCK *gene = cSetG.Get_SetGeneData(no);
 
@@ -1576,7 +1604,7 @@ void cEmGroupInfo::noDelDispOn(EM_INFO *info, f32 *pos, f32 *ang)
         em->ang[1] = 0;
         em->ang[2] = 0;
         em->umaQuickReStart();
-        em->attachParent(em->uma, 18);
+        em->attachParent(em->uma, UMA_PARTS_SEAT);
         em->PartsInit();
         copyVec(em->getOldWorldPos(), em->getWorldPos());
         copyVec(em->uma->getOldWorldPos(), em->uma->getWorldPos());
@@ -1626,7 +1654,7 @@ void cEmGroupInfo::delAct(EM_GROUP_INFO *p)
             if (p->info[i].flag & EM_INFO_PL) {
                 cPl *pl = (cPl *)p->info[i].em;
 
-                for (int j = 0; j < 10; j++) {
+                for (int j = 0; j < cPl::WEP_MAX; j++) {
                     if (pl->plWep[j])
                         pl->plWep[j]->Release();
                 }
@@ -1674,6 +1702,7 @@ void cEmGroupInfo::memCk()
 {
 }
 
+/* Takes the models of all groups away; the camera calls for them anew. */
 void cEmGroupInfo::allGameWaitDel()
 {
     for (int i = 0; i < groupNum; i++) {
@@ -1717,7 +1746,7 @@ void cEmGroupInfo::gameWaitDel(EM_GROUP_INFO *p, u8 kind)
                 if (p->info[i].flag & EM_INFO_PL) {
                     cPl *pl = (cPl *)p->info[i].em;
 
-                    for (int j = 0; j < 10; j++) {
+                    for (int j = 0; j < cPl::WEP_MAX; j++) {
                         if (pl->plWep[j])
                             pl->plWep[j]->Release();
                     }
@@ -1798,7 +1827,7 @@ void cEmGroupInfo::enemyDraw(EM_INFO *info)
             if (info->flag & EM_INFO_PL) {
                 cPl *pl = (cPl *)info->em;
 
-                for (int i = 0; i < 10; i++) {
+                for (int i = 0; i < cPl::WEP_MAX; i++) {
                     if (pl->plWep[i] && (pl->plWep[i]->state & cObj::OBJ_SHOW))
                         EmCtrl.emArrayPushBack(pl->plWep[i]);
                 }
@@ -1836,7 +1865,7 @@ void cEmGroupInfo::AddEmGroupInfo_act(EM_GROUP_INFO *p)
     }
 }
 
-/* Makes room for num models: the group that is farthest from the camera goes. */
+/* Makes room for num models: the group that is farthest from the camera goes. 0 = done, -1 = none is farther than p. */
 int cEmGroupInfo::ckEmGroupInfo_act_wait(EM_GROUP_INFO *p, u32 num)
 {
     if (actLast) {
@@ -2165,6 +2194,7 @@ void cEmGroupInfo::setOkRange(u32 unitNo, f32 range)
     unitWork[unitNo].okRange = range;
 }
 
+/* Near enough to the point: the next one is looked for (check_RootTarget). */
 void cEmGroupInfo::Check_TargetRng(EM_GROUP_INFO *p)
 {
     f32 len = capVu0LengthAB(p->pos, p->rootPos);
@@ -2173,6 +2203,7 @@ void cEmGroupInfo::Check_TargetRng(EM_GROUP_INFO *p)
         p->rootPosOn = 0;
 }
 
+/* The signs of the units on the map that end by themselves. */
 void cEmGroupInfo::unitNaviMatpMove()
 {
     if (Flg_ck(Sys.stopFlag, STOP_ENEMY))
@@ -2229,15 +2260,17 @@ void cEmGroupInfo::move_EvtRoot()
         if (unitWork[i].naviDisp == 1 && !(unitWork[i].flag & UNIT_DIE_TIMER)) {
             if (unitWork[i].data.dieTime > 0) {
                 unitWork[i].data.dieTime--;
-                if (unitWork[i].data.dieTime == 2700) {
-                    Game.get_pRoom()->pCockpit->sendMsg(549, msgNo[0] + 550, 0xFFFF);
+                if (unitWork[i].data.dieTime == 45 * 60) {
+                    Game.get_pRoom()->pCockpit->sendMsg(RoomBase::MSG_FRIEND_HURRY, msgNo[0] + RoomBase::MSG_FRIEND_HURRY + 1,
+                        cCockpit::MSG_NONE);
                     msgNo[0]++;
                     if (msgNo[0] >= 3)
                         msgNo[0] = 0;
                     pEmGroupInfo->setNaviMapEffect(i, NAVI_EFFECT_SHORT);
                 }
-                if (unitWork[i].data.dieTime == 1200) {
-                    Game.get_pRoom()->pCockpit->sendMsg(559, msgNo[1] + 560, 0xFFFF);
+                if (unitWork[i].data.dieTime == 20 * 60) {
+                    Game.get_pRoom()->pCockpit->sendMsg(RoomBase::MSG_FRIEND_DANGER, msgNo[1] + RoomBase::MSG_FRIEND_DANGER + 1,
+                        cCockpit::MSG_NONE);
                     msgNo[1]++;
                     if (msgNo[1] >= 3)
                         msgNo[1] = 0;
@@ -2245,7 +2278,8 @@ void cEmGroupInfo::move_EvtRoot()
                 }
                 if (unitWork[i].data.dieTime == 0) {
                     unitWork[i].timeOver = 1;
-                    Game.get_pRoom()->pCockpit->sendMsg(569, msgNo[2] + 570, 0xFFFF);
+                    Game.get_pRoom()->pCockpit->sendMsg(RoomBase::MSG_FRIEND_DIE, msgNo[2] + RoomBase::MSG_FRIEND_DIE + 1,
+                        cCockpit::MSG_NONE);
                     msgNo[2]++;
                     if (msgNo[2] >= 3)
                         msgNo[2] = 0;
@@ -2253,7 +2287,8 @@ void cEmGroupInfo::move_EvtRoot()
                     unitWork[i].data.dieTime = -1;
                 }
             } else if (unitWork[i].timeOver != -1) {
-                if (Game.get_pRoom()->pCockpit->isMsgPlay(569) || !Game.get_pRoom()->pCockpit->isMsgStacked(569)) {
+                if (Game.get_pRoom()->pCockpit->isMsgPlay(RoomBase::MSG_FRIEND_DIE) ||
+                    !Game.get_pRoom()->pCockpit->isMsgStacked(RoomBase::MSG_FRIEND_DIE)) {
                     pEmGroupInfo->unitNaviMapDispSet(i, 0, 1);
                     setFever();
                     unitWork[i].timeOver = -1;
@@ -2395,6 +2430,7 @@ int cEmGroupInfo::check_PointRange_Out(EM_GROUP_INFO *p, f32 range)
     return 1;
 }
 
+/* A group with models goes on from the nearest point when it is farther from its own than range. */
 int cEmGroupInfo::check_PointRange_In(EM_GROUP_INFO *p, f32 range)
 {
     if (capVu0LengthAB(p->pos, p->rootPos) < range)
@@ -2417,6 +2453,7 @@ void cEmGroupInfo::check_NearPointRootData(EM_GROUP_INFO *p)
     }
 }
 
+/* A group without models waits in the square where it is now, */
 void cEmGroupInfo::Set_GoalRoot_ClipOut(EM_GROUP_INFO *p)
 {
     p->flag &= ~GROUP_POS_FREE;
@@ -2424,6 +2461,7 @@ void cEmGroupInfo::Set_GoalRoot_ClipOut(EM_GROUP_INFO *p)
     directGroupSet_Pos(p, p->pos, 1);
 }
 
+/* and one with models takes this place as its own. */
 void cEmGroupInfo::Set_GoalRoot_ClipIn(EM_GROUP_INFO *p)
 {
     for (int i = 0; i < p->infoNum; i++) {
@@ -2445,16 +2483,17 @@ int cEmGroupInfo::check_ClipIn(f32 *pos)
     if (!CamWork.CheckViewVolumeXZEm(pos, 1.0f, 0))
         return 0;
     copyVec(camPos, CamWork.get_pos());
-    int x = (int)(camPos[0] / 200.0f);
-    int z = (int)(camPos[2] / 200.0f);
+    int x = (int)(camPos[0] / STAGE_BLOCK_SIZE);
+    int z = (int)(camPos[2] / STAGE_BLOCK_SIZE);
     int blockNo = EmCtrl.getBlockNo(pos);
-    for (int i = 0; i < 27; i++) {
+    for (int i = 0; i < cScroll::DRAW_BLOCK_NUM; i++) {
         if (g_rScr->GetDrawBlockIndexByIndex(i, x, z) == blockNo)
             return 1;
     }
     return 0;
 }
 
+/* Whether the camera is near enough for models. */
 int cEmGroupInfo::check_MoveArrayIn(f32 *pos)
 {
     VEC camPos;
@@ -2474,6 +2513,7 @@ void cEmGroupInfo::Group_warp_uniq(u32 emId, f32 *pos)
     Group_warp_Group(getEmGroupInfo_Unique_em_id(emId), pos);
 }
 
+/* Takes the models of a group away and sets it to another place. */
 void cEmGroupInfo::Group_warp_Group(EM_GROUP_INFO *p, f32 *pos)
 {
     if (p) {
@@ -2491,7 +2531,7 @@ void cEmGroupInfo::Group_warp_Group(EM_GROUP_INFO *p, f32 *pos)
                 } else if (p->info[i].flag & EM_INFO_PL) {
                     cPl *pl = (cPl *)em;
 
-                    for (int j = 0; j < 10; j++) {
+                    for (int j = 0; j < cPl::WEP_MAX; j++) {
                         if (pl->plWep[j])
                             pl->plWep[j]->Release();
                     }
@@ -2537,7 +2577,7 @@ void cEmGroupInfo::Unit_warp_Unit(u32 unitNo, f32 *pos)
                         } else if (p->info[j].flag & EM_INFO_PL) {
                             cPl *pl = (cPl *)em;
 
-                            for (int k = 0; k < 10; k++) {
+                            for (int k = 0; k < cPl::WEP_MAX; k++) {
                                 if (pl->plWep[k])
                                     pl->plWep[k]->Release();
                             }
@@ -2560,6 +2600,7 @@ int cEmGroupInfo::ckMikataBusyou(int nameId)
     return nameId >= 24 && nameId <= 36;
 }
 
+/* The same for the enemies, */
 int cEmGroupInfo::ckTekiBusyou(int nameId)
 {
     if (nameId != -1 && nameId < 13)
@@ -2567,6 +2608,7 @@ int cEmGroupInfo::ckTekiBusyou(int nameId)
     return 0;
 }
 
+/* and for those of them that count for MSG_BOSS_DIE_4 and _8. */
 int cEmGroupInfo::ckNameTekiBusyou(int nameId)
 {
     if (nameId != -1 && nameId < 10)
@@ -2582,7 +2624,7 @@ int cEmGroupInfo::Set_MaviUnit(u32 unitNo, u8 on)
 
     if (!getUnitPos_NaviMap(unitNo, pos, side))
         return 1;
-    PointColor color = side ? (PointColor)1 : (PointColor)2;
+    PointColor color = side ? POINT_COLOR_FRIEND : POINT_COLOR_ENEMY;
     if (on)
         Game.get_pRoom()->pCockpit->setMapGenerate(pos, color);
     else
@@ -2595,12 +2637,12 @@ int cEmGroupInfo::Set_MaviBlink(u32 unitNo, u8 on)
     VEC pos;
     u32 side;
 
-    if (unitNo >= 100)
+    if (unitNo >= MAP_NO_WALL)
         return 1;
     if (on) {
         if (!getUnitPos_NaviMap(unitNo, pos, side))
             return 1;
-        PointColor color = side ? (PointColor)1 : (PointColor)2;
+        PointColor color = side ? POINT_COLOR_FRIEND : POINT_COLOR_ENEMY;
         Game.get_pRoom()->pCockpit->setMapBlink(unitNo, pos, color);
     } else {
         Game.get_pRoom()->pCockpit->endMapBlink(unitNo);
@@ -2613,7 +2655,7 @@ int cEmGroupInfo::Set_MaviWall(u32 no, u8 on, bool blink)
 {
     if (no >= 200)
         return 1;
-    u32 mapNo = no + 100;
+    u32 mapNo = no + MAP_NO_WALL;
     if (on) {
         cScrSetMdl *mdl = pScrSetWork->mdl[no];
 
@@ -2628,7 +2670,7 @@ int cEmGroupInfo::Set_MaviWall_Pos(u32 no, u8 on, f32 *pos, f32 angle, bool blin
 {
     if (no >= 200)
         return 1;
-    u32 mapNo = no + 100;
+    u32 mapNo = no + MAP_NO_WALL;
     if (on)
         Game.get_pRoom()->pCockpit->setMapWall(mapNo, pos, angle, blink);
     else
@@ -2640,7 +2682,7 @@ int cEmGroupInfo::Set_MaviGoal(u32 no, f32 *pos, u8 on)
 {
     if (no >= 250)
         return 1;
-    u32 mapNo = no + 200;
+    u32 mapNo = no + MAP_NO_GOAL;
     if (on)
         Game.get_pRoom()->pCockpit->setMapGoal(mapNo, pos);
     else
@@ -2722,9 +2764,10 @@ int cEmGroupInfo::get_UnitPos(u32 unitNo, f32 *pos)
     return 0;
 }
 
+/* Mitsuhide puts everybody in panic for 15 seconds. */
 void cEmGroupInfo::setKyoukouMituhide()
 {
-    kyoukouTime = 900;
+    kyoukouTime = 15 * 60;
     kyoukouSide = KYOUKOU_BOTH;
 }
 
@@ -2786,19 +2829,19 @@ void cEmGroupInfo::set_Die_Time(u32 unitNo, int time)
     unitWork[unitNo].data.dieTime = time;
 }
 
-/* A message on the screen, and who says it. */
-void cEmGroupInfo::send_Msg_Sp(u16 no, u16 speakerNo)
+/* A message, and what somebody says to it. */
+void cEmGroupInfo::send_Msg_Sp(u16 no, u16 nextNo)
 {
     if (PlCtrl.ckPlEquipBit(PL_EQUIP_RANDOM_VOICE) == 1)
-        speakerNo = GameRnd() % 10 + 400;
-    if (no == 360)
-        Scenario->set_WinCkMsg(speakerNo);
-    Game.get_pRoom()->pCockpit->sendMsg(no, speakerNo, 0xFFFF);
+        nextNo = GameRnd() % 10 + RoomBase::MSG_RANDOM;
+    if (no == RoomBase::MSG_BOSS_DIE + NAME_ID_LORD)
+        Scenario->set_WinCkMsg(nextNo);
+    Game.get_pRoom()->pCockpit->sendMsg(no, nextNo, cCockpit::MSG_NONE);
 }
 
 void cEmGroupInfo::send_Msg_So(u16 no)
 {
     if (PlCtrl.ckPlEquipBit(PL_EQUIP_RANDOM_VOICE) == 1)
-        no = GameRnd() % 10 + 400;
-    Game.get_pRoom()->pCockpit->sendMsg(no, 0xFFFF, 0xFFFF);
+        no = GameRnd() % 10 + RoomBase::MSG_RANDOM;
+    Game.get_pRoom()->pCockpit->sendMsg(no, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
 }

@@ -15,6 +15,9 @@ class cEnemyHuman;
 /* The place of a member in its group, seen from the leader. */
 extern f32 EmGroupSetType[4][5][2]; /* x and z */
 
+/* How long the side of a square of the stage is (cEmGroupInfo::BLOCK_NUM of them in a row). */
+#define STAGE_BLOCK_SIZE 200.0f
+
 /* For Event_RootStart_Unit(): the unit goes as fast as the file of the ways says. */
 #define ROOT_SPEED_DEFAULT 10000.0f
 
@@ -68,12 +71,12 @@ public:
         EM_INFO_BOSS = 0x40,       /* the leader of its unit */
         EM_INFO_NO_DEL = 0x80,     /* its model stays in memory */
         EM_INFO_GONE = 0x100,      /* dead, and no longer drawn */
+        EM_INFO_NO_LAST_MSG = 0x200, /* nothing is said when this enemy is beaten */
         EM_INFO_NO_HIT = 0x400,    /* EMFLG_NO_HIT */
-        EM_INFO_NO_LAST_MSG = 0x200, /* it says nothing when it is beaten */
         EM_INFO_EVENT_WAIT = 0x800, /* EMFLG_EVENT_WAIT */
         EM_INFO_PANIC = 0x1000,    /* its men are already in panic because it was beaten */
-        EM_INFO_4000 = 0x4000,       /* on horses; nothing reads it */
-        EM_INFO_NO_DIE_MSG = 0x2000 /* nothing is said when this friend is beaten */
+        EM_INFO_NO_DIE_MSG = 0x2000, /* nothing is said when this friend is beaten */
+        EM_INFO_4000 = 0x4000      /* on horses; nothing reads it */
     };
     enum KEY_FLAG /* the sign over the head of one that matters for the battle */
     {
@@ -108,7 +111,7 @@ public:
         u32 emId;              /* 0x30: its own number in the room */
         f32 angle;             /* 0x34 */
         u32 umaEmId;           /* 0x38: emId of the horse it sits on, -1 = none */
-        u32 offFrame;          /* 0x3C: when its model was taken away */
+        u32 offFrame;          /* 0x3C: when its model was taken away (cRoom::gameFrameCnt) */
         cEnemyHuman *em;       /* 0x40: NULL when it has no model */
     };
     enum UNIT_STATE
@@ -158,6 +161,7 @@ public:
         CLIP_BLOCK_MAX = 25,
         MOVE_UNIT_MAX = 20,
         EM_NUM_MAX = 52,    /* so many have a model at once */
+        GROUP_EM_MAX = 5,   /* the members of a group */
         KYOUKOU_BOTH = 2,
         BLOCK_NUM = 60      /* squares of the stage in one direction */
     };
@@ -200,9 +204,9 @@ public:
         GROUP_POS_FREE = 2,       /* each member has its own place */
         GROUP_IN_ACT = 4,         /* it is in the list actFirst */
         GROUP_IN_WAIT = 8,        /* the same for waitFirst; only taken away */
+        GROUP_SET = 0x20,         /* its models were made once */
         GROUP_NO_DISP = 0x40,     /* it does not come up */
         GROUP_REMOVE = 0x80,      /* it goes out of the battle */
-        GROUP_SET = 0x20,         /* its models were made once */
         GROUP_KEEP = 0x200,       /* its models stay; nothing sets it */
         GROUP_BATTLE_MSG = 0x400, /* its leader has spoken to the player */
         GROUP_LIFE_MSG = 0x800,   /* and again with a third of its life left */
@@ -238,7 +242,7 @@ public:
         u16 rootPosNo;         /* 0x52: the point of the way */
         u16 rootWait;          /* 0x54: frames without a model until it may be set to its point */
         u8 field_0x56[0xA];    /* 0x56: padding */
-        EM_INFO info[5];       /* 0x60: its members, the leader first */
+        EM_INFO info[GROUP_EM_MAX]; /* 0x60: its members, the leader first */
     };
 
     /* A group from a place where groups are made, and which one it is. */
@@ -277,7 +281,7 @@ public:
     u8 getNaviMapEffectOld(u8 unitNo);
     void setFever();
     int directGroupSet_Gene(EM_GROUP_INFO *group, SET_GENE_DATA *data);
-    int directGroupSet_Pos(EM_GROUP_INFO *group, f32 *pos, s8 kind);
+    int directGroupSet_Pos(EM_GROUP_INFO *group, f32 *pos, s8 warp);
     int ckNameTekiBusyou(int nameId);
     void memCk();
     int ckSouDaiSyou(u32 unitNo);
@@ -294,7 +298,7 @@ public:
     void evtEmWorkCreate_Unique_em_id(u32 emId);
     void evtEmWorkReset_Unique_em_id(u32 emId);
     void move_act();
-    void enemyRndSet(u32 num);
+    void enemyRndSet(u32 emId);
     int enemyGeneWarp(EM_GROUP_INFO *group);
     void enemyDraw(EM_INFO *info);
     void noDelDispOff(EM_INFO *info);
@@ -325,9 +329,9 @@ public:
     void set_Die_Time(u32 unitNo, int time);
     void change_EmGroupInfoFlag(u32 unitNo, u32 flag);
     void set_NaviDraw_Unit(u32 unitNo, u8 flag, u8 on);
-    void setKyoukouAll(s16 kind, int time);
-    void endKyoukouAll(s16 kind);
-    void send_Msg_Sp(u16 no, u16 speakerNo);
+    void setKyoukouAll(s16 side, int time);
+    void endKyoukouAll(s16 side);
+    void send_Msg_Sp(u16 no, u16 nextNo);
     void send_Msg_So(u16 no);
     void setNaviMapEffect(u8 unitNo, u8 effect);
     void unitDispSet(u32 unitNo, u32 on);
@@ -405,12 +409,12 @@ public:
     EM_UNIT_MOVE *unitWork; /* 0x898 */
     u8 field_0x89c[0x4]; /* 0x89C: padding */
     EM_UNIT_MOVE geneUnit; /* 0x8A0: of the groups that belong to no unit */
-    u32 soldierMsgNo;    /* 0x940: 0 to 7: who says that a leader was beaten */
+    u32 soldierMsgNo;    /* 0x940: 0 to 7: who speaks next when a leader is beaten (RoomBase::MSG_BOSS_DIE_ANSWER) */
     int emNum;           /* 0x944: how many have a model or will get one */
     int workId;          /* 0x948: the last cEnemy::workId given out */
     int unitNum;         /* 0x94C */
     u8 nameDead[NAME_MAX]; /* 0x950: who has been beaten, by nameId */
-    u16 msgNo[4];        /* 0x982: which of three messages comes next */
+    u16 msgNo[4];        /* 0x982: which of three lines follows next time: MSG_FRIEND_HURRY, _DANGER, _DIE, _SAVED */
     int feverTime;       /* 0x98C */
     int feverWait;       /* 0x990: frames until the next sign of setFever() */
     int geneWarpTime;    /* 0x994: until enemyGeneWarp */

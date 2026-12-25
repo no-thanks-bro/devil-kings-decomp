@@ -15,6 +15,10 @@ public:
     {
         SPFLAG_LAST_EVENT = 0x1 /* it runs also when the last commander is beaten */
     };
+    enum /* eventNo, cameraNo */
+    {
+        EVT_NONE = 0xFFFFFFFF
+    };
 
     cREvt() {}
     virtual ~cREvt() {}
@@ -44,9 +48,17 @@ public:
 
 protected:
     u8 spFlag;    /* 0x00: SPFLAG_LAST_EVENT */
-    u32 eventNo;  /* 0x04: the scene, 0xffffffff = none */
-    u32 cameraNo; /* 0x08: its camera, 0xffffffff = none */
+    u32 eventNo;  /* 0x04: the scene, or EVT_NONE */
+    u32 cameraNo; /* 0x08: its camera, or EVT_NONE */
     VEC pos;      /* 0x10 */
+    enum /* loadStep */
+    {
+        LOAD_INIT = 0,
+        LOAD_SCENE = 1,
+        LOAD_CAMERA_INIT = 2,
+        LOAD_CAMERA = 3,
+        LOAD_END = 4
+    };
     u32 loadStep; /* 0x20 */
 };
 
@@ -149,11 +161,103 @@ public:
         COMMON_LAST_EVENT = 2 /* only events with their spFlag start */
     };
 
-    /* Messages of all rooms, by their number. */
+    /*
+     * Messages of all rooms, by their number. Behind a message comes a line that somebody speaks. Often it is one of
+     * eight: the player, three of his men, the lord of the enemies, the enemies with the nameId 1 and 2, an enemy soldier.
+     */
     enum COMMON_MSG
     {
-        MSG_ENGUN_TOUTYAKU = 499, /* friends have come to help */
-        MSG_SINGUN_KAISI = 510    /* the friends begin to march */
+        MSG_LIFE_LOW = 2,          /* 4: the player has little life left */
+        MSG_BARE_HAND = 8,         /* at the start with PL_EQUIP_BARE_HAND */
+        MSG_BOSS_DIE_ANSWER = 20,  /* two lines of each of the eight */
+        MSG_GATE_OPEN = 50,        /* one for each gate of the room */
+        MSG_KILL_FIRST_ANSWER = 60, /* 4, for MSG_KILL_50 */
+        MSG_GENE_DIE = 69,         /* a place where enemies came from is taken; 5 lines behind it */
+        MSG_BOSS_DIE_PL = 90,      /* by nameId: the last words of one that the player can be too */
+        MSG_KILL_ANSWER = 110,     /* for MSG_KILL_100 and up; two lines of each of the eight */
+        MSG_KILL_MANY_ANSWER = 130, /* for MSG_KILL_500 and up; one line of each */
+        MSG_BOSS_DIE_4 = 140,      /* the lord of the enemies, when four with a name are beaten */
+        MSG_BOSS_DIE_8 = 141,
+        MSG_BOSS_DIE = 360,        /* by nameId: he is beaten */
+        MSG_RANDOM = 400,          /* 10: in place of any other line with PL_EQUIP_RANDOM_VOICE */
+        MSG_FIRST_TALK = 460,      /* by nameId, two for each: the first lines when the player is near */
+        MSG_ENGUN_TOUTYAKU = 499,  /* friends have come to help; 3 lines behind it */
+        MSG_SINGUN_KAISI = 510,    /* the friends begin to march */
+        MSG_BATTLE = 520,          /* by nameId: he sees the player */
+        MSG_FRIEND_HURRY = 549,    /* a friend can stand it for 45 more seconds; 3 lines behind it, as for the next three */
+        MSG_FRIEND_DANGER = 559,   /* 20 seconds */
+        MSG_FRIEND_DIE = 569,      /* he is lost */
+        MSG_FRIEND_SAVED = 579,    /* the player came in time */
+        MSG_LIFE_THIRD = 590,      /* by nameId: he has a third of his life left */
+        MSG_TALK = 700,            /* by nameId, ten for each: the others */
+        MSG_KILL_25 = 850,         /* 10, by turns: 25 more are beaten */
+        MSG_KILL_50 = 880,         /* so many are beaten */
+        MSG_KILL_100,
+        MSG_KILL_150,
+        MSG_KILL_200,
+        MSG_KILL_250,
+        MSG_KILL_300,
+        MSG_KILL_350,
+        MSG_KILL_400,
+        MSG_KILL_450,
+        MSG_KILL_500,
+        MSG_KILL_600,
+        MSG_KILL_700,
+        MSG_KILL_800,
+        MSG_KILL_900,
+        MSG_KILL_1000,
+        MSG_KILL_2000,
+        MSG_KILL_3000,
+        MSG_KILL_4000,
+        MSG_KILL_5000,
+        MSG_KILL_6000,
+        MSG_KILL_7000,
+        MSG_KILL_8000,
+        MSG_KILL_9000,
+        MSG_KILL_10000
+    };
+    enum BOSS_DIE_STEP /* the camera shows how the last commander falls */
+    {
+        BOSS_DIE_NONE = 0,
+        BOSS_DIE_START = 1,
+        BOSS_DIE_CAMERA = 2,
+        BOSS_DIE_END = 3
+    };
+    enum MISSION_PANEL_STEP /* a picture that explains what is to be done */
+    {
+        PANEL_NONE = 0,
+        PANEL_DELAY = 1,      /* missionPanelWait */
+        PANEL_WAIT_EVENT = 2, /* another scene still uses the screen */
+        PANEL_LOAD_START = 3,
+        PANEL_LOAD = 4,
+        PANEL_INIT = 5,
+        PANEL_BLACK = 6,      /* the picture goes black, then the panel comes */
+        PANEL_APPEAR = 7,
+        PANEL_WAIT_BUTTON = 8,
+        PANEL_CLOSE = 9,
+        PANEL_FREE = 10,
+        PANEL_END = 11
+    };
+    enum START_EVT_STEP /* the scene before the battle */
+    {
+        START_EVT_NONE = 0,
+        START_EVT_WAIT_STREAM = 1,
+        START_EVT_INIT = 2,
+        START_EVT_CURTAIN = 3,
+        START_EVT_CAMERA = 4,
+        START_EVT_BLACK = 5,
+        START_EVT_END = 6, /* the battle begins */
+        START_EVT_FREE = 7
+    };
+    enum EVENT_STEP /* move_Event() */
+    {
+        EVENT_START = 0, /* the picture goes black meanwhile */
+        EVENT_LOAD = 1,
+        EVENT_WAIT_BLACK = 2,
+        EVENT_CALL = 3,
+        EVENT_PLAY = 4,
+        EVENT_END = 5,
+        EVENT_FINAL = 6  /* a moment later */
     };
 
     RoomBase();
@@ -190,7 +294,7 @@ public:
     void move_StartEvt();
     void RoomBase_move();
     void move_SpecialFlag();
-    void killMsgCall(u32 no, u32 kind);
+    void killMsgCall(u32 no, u32 num);
     int get_killMsg(u32 no, u32 num);
     int plDieCntMatagiCk(u32 count);
     void StopCharactor();
@@ -219,16 +323,19 @@ public:
     void set_Event(u32 eventNo, cREvt *evt, u32 sceneNo, u32 cameraNo, f32 *pos);
     void set_Evt_Spflag(u32 eventNo, u8 flag, u8 on);
     void check_Event();
+    /* last: nothing comes behind it, the battle stays hidden. */
     int move_Event(cREvt *evt, u8 last);
     int Set_TimeEvent(u32 eventNo, u32 time);
     int Cancel_TimeEvent(u32 eventNo);
     void CountDown_TimeEvent();
     void set_Root_Move(u32 num, ROOTMOVEONLY *data);
     void check_Root_Move();
+    /* cEmGroupInfo::UNIT_STATE, 4 = the unit is not in the list. */
     int get_Root_Move_flag(u32 unitNo);
     void call_GateOpMsg(u32 no);
     void call_EngunToutyaku();
     void call_SingunKaisi();
+    /* One of the num messages from no on, by chance; 0 = just this one. */
     void call_Msg(u32 no, u32 num);
     void check_Player();
     /* A message at the start of the battle; unitNo: the unit that blinks on the map meanwhile, -1 = none. */
@@ -269,10 +376,14 @@ protected:
         cEmGroupInfo::EM_GROUP_INFO *group; /* 0x0C */
         SET_GENE_DATA *gene;                /* 0x10 */
     };
+    enum /* CHARA_RANGE::flag */
+    {
+        CHARA_RANGE_GROUP = 1 /* the place of his group counts, not his own */
+    };
     struct CHARA_RANGE
     {
         u8 on;                              /* 0x00 */
-        u8 flag;                            /* 0x01: 1 = the whole group counts */
+        u8 flag;                            /* 0x01: CHARA_RANGE_GROUP */
         u16 emId;                           /* 0x02 */
         u32 eventNo;                        /* 0x04 */
         cEmGroupInfo::EM_INFO *info;        /* 0x08 */
@@ -316,25 +427,25 @@ protected:
     };
 
 public:
-    u8 missionPanelStep;                 /* 0x000 */
+    u8 missionPanelStep;                 /* 0x000: MISSION_PANEL_STEP */
 
 protected:
     s8 timeEventOn;                      /* 0x001 */
     u8 specialMission;                   /* 0x002 */
     u8 field_0x003[2];                   /* 0x003: not used */
-    u8 eventStep;                        /* 0x005 */
+    u8 eventStep;                        /* 0x005: EVENT_STEP */
     u8 bgmBack;                          /* 0x006: the old music comes back after the event */
-    u8 bossDieCam;                       /* 0x007 */
+    u8 bossDieCam;                       /* 0x007: the camera shows how the last commander falls */
     u8 commonFlag;                       /* 0x008: COMMON_FLAG */
-    u16 plKillMsgNo;                     /* 0x00A */
-    u16 emDieMsgNo;                      /* 0x00C */
-    u16 engunMsgNo;                      /* 0x00E */
-    u16 killMsgNo;                       /* 0x010 */
-    u16 killMsgKind;                     /* 0x012 */
-    u16 winCkMsg;                        /* 0x014 */
-    int lifeMsgWait;                     /* 0x018 */
+    u16 plKillMsgNo;                     /* 0x00A: which line comes next: MSG_KILL_25, */
+    u16 emDieMsgNo;                      /* 0x00C: MSG_GENE_DIE, */
+    u16 engunMsgNo;                      /* 0x00E: MSG_ENGUN_TOUTYAKU */
+    u16 killMsgNo;                       /* 0x010: 0 to 7: who speaks next (get_killMsg) */
+    u16 killMsgKind;                     /* 0x012: and which of his two lines */
+    u16 winCkMsg;                        /* 0x014: the last line of a battle that is won */
+    int lifeMsgWait;                     /* 0x018: frames until MSG_LIFE_LOW can come again */
     int lifeMsgNo;                       /* 0x01C */
-    int lifeMsgOn;                       /* 0x020 */
+    int lifeMsgOn;                       /* 0x020: the player has little life, the message was shown */
     u32 stMsgNum;                        /* 0x024 */
     u32 stMsg[10];                       /* 0x028: the messages after the start */
     u32 stMsgEffNum;                     /* 0x050 */
@@ -368,15 +479,15 @@ protected:
     ST_MSG_EFF stMsgEff[10];             /* 0x188 */
     cEv_StageClear evStageClear;         /* 0x200 */
     cEv_Pl_Dead evPlDead;                /* 0x230 */
-    u8 panelAfterMsg;                    /* 0x260 */
+    u8 panelAfterMsg;                    /* 0x260: a panel comes when a message is over */
     u32 panelAfterMsgNo;                 /* 0x264 */
     u32 panelAfterMsgMsgNo;              /* 0x268 */
     cADX::ADXT_CHANNEL bgmChannel;       /* 0x26C */
     cADX::ADXT_CHANNEL oldBgmChannel;    /* 0x270 */
     int stopped;                         /* 0x274: the enemies stood still already before the event */
     cADX::ADXT_CHANNEL startEvtChannel;  /* 0x278 */
-    u8 startEvtStep;                     /* 0x27C */
-    u8 bossDieStep;                      /* 0x27D */
+    u8 startEvtStep;                     /* 0x27C: START_EVT_STEP */
+    u8 bossDieStep;                      /* 0x27D: BOSS_DIE_STEP */
     u8 missionPanelNo;                   /* 0x27E */
     int missionPanelWait;                /* 0x280 */
 } __attribute__((aligned(16)));
