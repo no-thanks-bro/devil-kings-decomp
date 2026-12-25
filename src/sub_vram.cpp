@@ -9,11 +9,13 @@
 
 /* A place on the screen, for a packet. */
 #define SCREEN_XY(x, y) (((((x) << 4) + (1792 << 4)) & 0xFFFF) | (((y) << 3) + (1936 << 4)) << 16)
-/* FAKE: a word of a packet in an array, written through a pointer: the plain member gives other addresses */
-#define WORD(member) (*(u32 *)&(member))
-/* FAKE: the same for a register */
-#define REGISTER(member) (*(u64 *)&(member))
+/* The start of a packet, for its address. */
+#define SET_PACKET(p, kind) ((p)->tag = OT_IS_PACKET, (p)->code = (kind))
+#define SET_SPRITE(p) (SET_PACKET(p, PRIM_SPRT), (p)->clut = 0)
+/* FAKE: the colour of a packet, written through a pointer to it: the plain member gives other addresses */
+#define SET_RGBA(p, value) (*(u32 *)&(p)->rgba = (value))
 #define TEXTURE_UV(u, v) ((u) << 4 | (v) << 20)
+#define SET_UV(vertex, u, v) ((vertex)->uv = TEXTURE_UV(u, v))
 #define RGBA(r, g, b, a) ((r) | (g) << 8 | (b) << 16 | (a) << 24)
 
 enum
@@ -45,6 +47,19 @@ u32 X0;
 u32 Y0;
 u32 X1;
 u32 Y1;
+
+/* xy as SCREEN_XY() makes it. */
+static inline void setPoint(GS_POINT *point, u32 xy, u32 z)
+{
+    point->xy = xy;
+    point->z = z;
+}
+
+static inline void setPoint(GS_VERTEX *point, u32 xy, u32 z)
+{
+    point->xy = xy;
+    point->z = z;
+}
 
 void Mem_win_disp(VRAMVIEW2 *view)
 {
@@ -119,55 +134,34 @@ void Main_win_init(VRAMVIEW_DISPLAY *disp)
 {
     u32 scale = 1;
     for (u32 i = 0; i < VRAMVIEW_CONTROL::LEVEL_MAX; i++) {
-        WORD(disp->pixelFrame[i].tag) = OT_IS_PACKET;
-        WORD(disp->pixelFrame[i].code) = PRIM_LINE_F5;
-        WORD(disp->pixelFrame[i].rgba) = 0xFF808080;
-        WORD(disp->pixelFrame[i].pos[0].xy) = SCREEN_XY(pix_ofs[i][0] - 1, pix_ofs[i][1] - 2);
-        WORD(disp->pixelFrame[i].pos[0].z) = 0xFFF8;
-        WORD(disp->pixelFrame[i].pos[1].xy) = SCREEN_XY(pix_ofs[i][0] + 256 / scale, pix_ofs[i][1] - 2);
-        WORD(disp->pixelFrame[i].pos[1].z) = 0xFFF8;
-        WORD(disp->pixelFrame[i].pos[2].xy) = SCREEN_XY(pix_ofs[i][0] + 256 / scale, pix_ofs[i][1] + 256 / scale);
-        WORD(disp->pixelFrame[i].pos[2].z) = 0xFFF8;
-        WORD(disp->pixelFrame[i].pos[3].xy) = SCREEN_XY(pix_ofs[i][0] - 1, pix_ofs[i][1] + 256 / scale);
-        WORD(disp->pixelFrame[i].pos[3].z) = 0xFFF8;
-        WORD(disp->pixelFrame[i].pos[4].xy) = SCREEN_XY(pix_ofs[i][0] - 1, pix_ofs[i][1] - 2);
-        WORD(disp->pixelFrame[i].pos[4].z) = 0xFFF8;
+        SET_PACKET(&disp->pixelFrame[i], PRIM_LINE_F5);
+        SET_RGBA(&disp->pixelFrame[i], 0xFF808080);
+        setPoint(&disp->pixelFrame[i].pos[0], SCREEN_XY(pix_ofs[i][0] - 1, pix_ofs[i][1] - 2), 0xFFF8);
+        setPoint(&disp->pixelFrame[i].pos[1], SCREEN_XY(pix_ofs[i][0] + 256 / scale, pix_ofs[i][1] - 2), 0xFFF8);
+        setPoint(&disp->pixelFrame[i].pos[2], SCREEN_XY(pix_ofs[i][0] + 256 / scale, pix_ofs[i][1] + 256 / scale), 0xFFF8);
+        setPoint(&disp->pixelFrame[i].pos[3], SCREEN_XY(pix_ofs[i][0] - 1, pix_ofs[i][1] + 256 / scale), 0xFFF8);
+        setPoint(&disp->pixelFrame[i].pos[4], SCREEN_XY(pix_ofs[i][0] - 1, pix_ofs[i][1] - 2), 0xFFF8);
 
-        WORD(disp->pixelBack[i].tag) = OT_IS_PACKET;
-        WORD(disp->pixelBack[i].code) = PRIM_TILE;
-        WORD(disp->pixelBack[i].rgba) = 0x80000000;
-        WORD(disp->pixelBack[i].pos[0].xy) = SCREEN_XY(pix_ofs[i][0], pix_ofs[i][1]);
-        WORD(disp->pixelBack[i].pos[0].z) = 0xFFF8;
-        WORD(disp->pixelBack[i].pos[1].xy) = SCREEN_XY(pix_ofs[i][0] + 256 / scale, pix_ofs[i][1] + 256 / scale);
-        WORD(disp->pixelBack[i].pos[1].z) = 0xFFF8;
+        SET_PACKET(&disp->pixelBack[i], PRIM_TILE);
+        SET_RGBA(&disp->pixelBack[i], 0x80000000);
+        setPoint(&disp->pixelBack[i].pos[0], SCREEN_XY(pix_ofs[i][0], pix_ofs[i][1]), 0xFFF8);
+        setPoint(&disp->pixelBack[i].pos[1], SCREEN_XY(pix_ofs[i][0] + 256 / scale, pix_ofs[i][1] + 256 / scale), 0xFFF8);
 
-        WORD(disp->barFrameY[i].tag) = OT_IS_PACKET;
-        WORD(disp->barFrameY[i].code) = PRIM_LINE_F5;
-        WORD(disp->barFrameY[i].rgba) = 0xFF404040;
-        WORD(disp->barFrameY[i].pos[0].xy) = SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] - 2);
-        WORD(disp->barFrameY[i].pos[0].z) = 0xFFF8;
-        WORD(disp->barFrameY[i].pos[1].xy) = SCREEN_XY(scrlbar_ofs[i][0] + 20 / scale, scrlbar_ofs[i][1] - 2);
-        WORD(disp->barFrameY[i].pos[1].z) = 0xFFF8;
-        WORD(disp->barFrameY[i].pos[2].xy) = SCREEN_XY(scrlbar_ofs[i][0] + 20 / scale, scrlbar_ofs[i][1] + 256 / scale);
-        WORD(disp->barFrameY[i].pos[2].z) = 0xFFF8;
-        WORD(disp->barFrameY[i].pos[3].xy) = SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] + 256 / scale);
-        WORD(disp->barFrameY[i].pos[3].z) = 0xFFF8;
-        WORD(disp->barFrameY[i].pos[4].xy) = SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] - 2);
-        WORD(disp->barFrameY[i].pos[4].z) = 0xFFF8;
+        SET_PACKET(&disp->barFrameY[i], PRIM_LINE_F5);
+        SET_RGBA(&disp->barFrameY[i], 0xFF404040);
+        setPoint(&disp->barFrameY[i].pos[0], SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] - 2), 0xFFF8);
+        setPoint(&disp->barFrameY[i].pos[1], SCREEN_XY(scrlbar_ofs[i][0] + 20 / scale, scrlbar_ofs[i][1] - 2), 0xFFF8);
+        setPoint(&disp->barFrameY[i].pos[2], SCREEN_XY(scrlbar_ofs[i][0] + 20 / scale, scrlbar_ofs[i][1] + 256 / scale), 0xFFF8);
+        setPoint(&disp->barFrameY[i].pos[3], SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] + 256 / scale), 0xFFF8);
+        setPoint(&disp->barFrameY[i].pos[4], SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] - 2), 0xFFF8);
 
-        WORD(disp->barFrameX[i].tag) = OT_IS_PACKET;
-        WORD(disp->barFrameX[i].code) = PRIM_LINE_F5;
-        WORD(disp->barFrameX[i].rgba) = 0xFF404040;
-        WORD(disp->barFrameX[i].pos[0].xy) = SCREEN_XY(scrlbar_ofs[i][2] - 1, scrlbar_ofs[i][3]);
-        WORD(disp->barFrameX[i].pos[0].z) = 0xFFF8;
-        WORD(disp->barFrameX[i].pos[1].xy) = SCREEN_XY(scrlbar_ofs[i][2] + 256 / scale, scrlbar_ofs[i][3]);
-        WORD(disp->barFrameX[i].pos[1].z) = 0xFFF8;
-        WORD(disp->barFrameX[i].pos[2].xy) = SCREEN_XY(scrlbar_ofs[i][2] + 256 / scale, scrlbar_ofs[i][3] + 20 / scale);
-        WORD(disp->barFrameX[i].pos[2].z) = 0xFFF8;
-        WORD(disp->barFrameX[i].pos[3].xy) = SCREEN_XY(scrlbar_ofs[i][2] - 1, scrlbar_ofs[i][3] + 20 / scale);
-        WORD(disp->barFrameX[i].pos[3].z) = 0xFFF8;
-        WORD(disp->barFrameX[i].pos[4].xy) = SCREEN_XY(scrlbar_ofs[i][2] - 1, scrlbar_ofs[i][3]);
-        WORD(disp->barFrameX[i].pos[4].z) = 0xFFF8;
+        SET_PACKET(&disp->barFrameX[i], PRIM_LINE_F5);
+        SET_RGBA(&disp->barFrameX[i], 0xFF404040);
+        setPoint(&disp->barFrameX[i].pos[0], SCREEN_XY(scrlbar_ofs[i][2] - 1, scrlbar_ofs[i][3]), 0xFFF8);
+        setPoint(&disp->barFrameX[i].pos[1], SCREEN_XY(scrlbar_ofs[i][2] + 256 / scale, scrlbar_ofs[i][3]), 0xFFF8);
+        setPoint(&disp->barFrameX[i].pos[2], SCREEN_XY(scrlbar_ofs[i][2] + 256 / scale, scrlbar_ofs[i][3] + 20 / scale), 0xFFF8);
+        setPoint(&disp->barFrameX[i].pos[3], SCREEN_XY(scrlbar_ofs[i][2] - 1, scrlbar_ofs[i][3] + 20 / scale), 0xFFF8);
+        setPoint(&disp->barFrameX[i].pos[4], SCREEN_XY(scrlbar_ofs[i][2] - 1, scrlbar_ofs[i][3]), 0xFFF8);
         scale *= 2;
     }
 
@@ -520,8 +514,8 @@ void Pixel_disp(VRAMVIEW2 *view)
     VRAMVIEW_CONTROL *ctrl = &view->ctrl;
     VRAMVIEW_DISPLAY *disp = &view->disp;
 
-    ctrl->tex[0].tex0 = REGISTER(Vinfo[ctrl->page].tex0);
-    ctrl->tex[0].tex1 = REGISTER(Vinfo[ctrl->page].tex1);
+    ctrl->tex[0].tex0Field = Vinfo[ctrl->page].tex0Field;
+    *(sceGsTex1 *)&ctrl->tex[0].tex1 = *(sceGsTex1 *)&Vinfo[ctrl->page].tex1;
     disp->pixel[0].tag = OT_IS_PACKET;
     disp->pixel[0].code = PRIM_SPRT;
     disp->pixel[0].clut = 0;
@@ -677,8 +671,8 @@ void MIPMAP_disp(VRAMVIEW2 *view)
 
     scale = 1;
     for (i = 1; i <= ctrl->levelMax; i++) {
-        REGISTER(ctrl->tex[i].tex0) = REGISTER(ctrl->tex[i - 1].tex0);
-        REGISTER(ctrl->tex[i].tex1) = REGISTER(ctrl->tex[i - 1].tex1);
+        ctrl->tex[i].tex0Field = ctrl->tex[i - 1].tex0Field;
+        *(sceGsTex1 *)&ctrl->tex[i].tex1 = *(sceGsTex1 *)&ctrl->tex[i - 1].tex1;
         ctrl->tex[i].tex0Field.TBP0 = ctrl->tex[i - 1].tex0Field.TBP0 + ctrl->size / (scale * scale);
         ctrl->tex[i].tex0Field.TBW = ctrl->tex[i - 1].tex0Field.TBW >> 1;
         ctrl->tex[i].tex0Field.TW = ctrl->tex[i - 1].tex0Field.TW - 1;
@@ -686,43 +680,33 @@ void MIPMAP_disp(VRAMVIEW2 *view)
         scale *= 2;
         eprintf(112, (i + 1) * 8, 8, PAGE_VVIEW, 7, "LVL%1d 0x%04X", i, ctrl->tex[i].tex0Field.TBP0);
 
-        /* FAKE: (&a)->b for a.b, for the same reason */
-        (&disp->pixel[i])->tag = OT_IS_PACKET;
-        (&disp->pixel[i])->code = PRIM_SPRT;
-        (&disp->pixel[i])->clut = 0;
-        WORD(disp->pixel[i].vtx[0].uv) = TEXTURE_UV(U0 / scale, V0 / scale);
-        WORD(disp->pixel[i].vtx[1].uv) = TEXTURE_UV(U1 / scale, V1 / scale);
-        WORD(disp->pixel[i].rgba) = 0x80808080;
-        WORD(disp->pixel[i].vtx[0].pos.xy) = SCREEN_XY(pix_ofs[i][0] + X0 / scale, pix_ofs[i][1] + Y0 / scale);
-        WORD(disp->pixel[i].vtx[0].pos.z) = 0xFFF8;
-        WORD(disp->pixel[i].vtx[1].pos.xy) = SCREEN_XY(pix_ofs[i][0] + X1 / scale, pix_ofs[i][1] + Y1 / scale);
-        WORD(disp->pixel[i].vtx[1].pos.z) = 0xFFF8;
+        SET_SPRITE(&disp->pixel[i]);
+        SET_UV(&disp->pixel[i].vtx[0], U0 / scale, V0 / scale);
+        SET_UV(&disp->pixel[i].vtx[1], U1 / scale, V1 / scale);
+        SET_RGBA(&disp->pixel[i], 0x80808080);
+        setPoint(&disp->pixel[i].vtx[0].pos, SCREEN_XY(pix_ofs[i][0] + X0 / scale, pix_ofs[i][1] + Y0 / scale), 0xFFF8);
+        setPoint(&disp->pixel[i].vtx[1].pos, SCREEN_XY(pix_ofs[i][0] + X1 / scale, pix_ofs[i][1] + Y1 / scale), 0xFFF8);
 
         if (ctrl->isIndex && !ctrl->is8bit) {
             ctrl->tex[i].tex0Field.PSM = SCE_GS_PSMT8;
             ctrl->tex[i].tex0Field.CBP = Vinfo[ctrl->clutPage].tex0Field.CBP + ctrl->clutPageNo * (4 - (Vinfo[ctrl->clutPage].tex0Field.CPSM & 3));
             ctrl->tex[i].tex0Field.CSA = 0;
             ctrl->tex[i].tex0Field.CLD = 1;
-            WORD(ctrl->clutLoad[i].tag) = OT_IS_PACKET;
-            WORD(ctrl->clutLoad[i].code) = PACKET_REG_CODE(SCE_GS_TEX0_2);
-            ctrl->clutLoad[i].data = REGISTER(ctrl->tex[i].tex0);
+            SET_PACKET(&ctrl->clutLoad[i], PACKET_REG_CODE(SCE_GS_TEX0_2));
+            ctrl->clutLoad[i].data = *(u64 *)&ctrl->tex[i].tex0Field;
             ctrl->tex[i].tex0Field.PSM = Vinfo[ctrl->page].tex0Field.PSM;
             ctrl->tex[i].tex0Field.CLD = 0;
             ctrl->tex[i].tex0Field.CSA = ctrl->clutNo;
         }
         if (ctrl->alphaDisp) {
-            WORD(disp->alphaBack[i].tag) = OT_IS_PACKET;
-            WORD(disp->alphaBack[i].code) = PRIM_TILE;
-            WORD(disp->alphaBack[i].rgba) = 0x80808080;
-            WORD(disp->alphaBack[i].pos[0].xy) = SCREEN_XY(pix_ofs[i][0] + X0 / scale, pix_ofs[i][1] + Y0 / scale);
-            WORD(disp->alphaBack[i].pos[0].z) = 0xFFF8;
-            WORD(disp->alphaBack[i].pos[1].xy) = SCREEN_XY(pix_ofs[i][0] + X1 / scale, pix_ofs[i][1] + Y1 / scale);
-            WORD(disp->alphaBack[i].pos[1].z) = 0xFFF8;
+            SET_PACKET(&disp->alphaBack[i], PRIM_TILE);
+            SET_RGBA(&disp->alphaBack[i], 0x80808080);
+            setPoint(&disp->alphaBack[i].pos[0], SCREEN_XY(pix_ofs[i][0] + X0 / scale, pix_ofs[i][1] + Y0 / scale), 0xFFF8);
+            setPoint(&disp->alphaBack[i].pos[1], SCREEN_XY(pix_ofs[i][0] + X1 / scale, pix_ofs[i][1] + Y1 / scale), 0xFFF8);
             disp->pixel[i].code |= PRIM_BLEND;
             ctrl->tex[i].tex0Field.TCC = 1;
             ctrl->tex[i].tex0Field.TFX = 0;
-            WORD(ctrl->alpha[i].tag) = OT_IS_PACKET;
-            WORD(ctrl->alpha[i].code) = PACKET_REG_CODE(SCE_GS_ALPHA_2);
+            SET_PACKET(&ctrl->alpha[i], PACKET_REG_CODE(SCE_GS_ALPHA_2));
             ctrl->alpha[i].data = SCE_GS_SET_ALPHA(1, 2, 0, 2, 0);
         }
 
@@ -741,26 +725,20 @@ void MIPMAP_disp(VRAMVIEW2 *view)
     scale = 2;
     for (i = 1; i <= ctrl->levelMax; i++) {
         if (ctrl->scrollBar & VRAMVIEW_CONTROL::SCROLL_BAR_X) {
-            WORD(disp->barX[i].tag) = OT_IS_PACKET;
-            WORD(disp->barX[i].code) = PRIM_TILE;
-            WORD(disp->barX[i].rgba) = 0xFF404040;
-            WORD(disp->barX[i].pos[0].xy) = SCREEN_XY(scrlbar_ofs[i][2] + (u32)(ctrl->scrollX / scale * (256.0 / ctrl->width)), scrlbar_ofs[i][3]);
-            WORD(disp->barX[i].pos[0].z) = 0xFFF8;
-            WORD(disp->barX[i].pos[1].xy) = SCREEN_XY(scrlbar_ofs[i][2] + (u32)((ctrl->scrollX + ctrl->zoomX * 32) / scale * (256.0 / ctrl->width)),
-                                                      scrlbar_ofs[i][3] + 20 / scale);
-            WORD(disp->barX[i].pos[1].z) = 0xFFF8;
+            SET_PACKET(&disp->barX[i], PRIM_TILE);
+            SET_RGBA(&disp->barX[i], 0xFF404040);
+            setPoint(&disp->barX[i].pos[0], SCREEN_XY(scrlbar_ofs[i][2] + (u32)(ctrl->scrollX / scale * (256.0 / ctrl->width)), scrlbar_ofs[i][3]), 0xFFF8);
+            setPoint(&disp->barX[i].pos[1], SCREEN_XY(scrlbar_ofs[i][2] + (u32)((ctrl->scrollX + ctrl->zoomX * 32) / scale * (256.0 / ctrl->width)),
+                                                   scrlbar_ofs[i][3] + 20 / scale), 0xFFF8);
             AddPrim(Sys.ot, &disp->barX[i].tag);
             AddPrim(Sys.ot, &disp->barFrameX[i].tag);
         }
         if (ctrl->scrollBar & VRAMVIEW_CONTROL::SCROLL_BAR_Y) {
-            WORD(disp->barY[i].tag) = OT_IS_PACKET;
-            WORD(disp->barY[i].code) = PRIM_TILE;
-            WORD(disp->barY[i].rgba) = 0xFF404040;
-            WORD(disp->barY[i].pos[0].xy) = SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] + (u32)(ctrl->scrollY / scale * (256.0 / ctrl->height)));
-            WORD(disp->barY[i].pos[0].z) = 0xFFF8;
-            WORD(disp->barY[i].pos[1].xy) = SCREEN_XY(scrlbar_ofs[i][0] + 20 / scale,
-                                                      scrlbar_ofs[i][1] + (u32)((ctrl->scrollY + ctrl->zoomY * 32) / scale * (256.0 / ctrl->height)));
-            WORD(disp->barY[i].pos[1].z) = 0xFFF8;
+            SET_PACKET(&disp->barY[i], PRIM_TILE);
+            SET_RGBA(&disp->barY[i], 0xFF404040);
+            setPoint(&disp->barY[i].pos[0], SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] + (u32)(ctrl->scrollY / scale * (256.0 / ctrl->height))), 0xFFF8);
+            setPoint(&disp->barY[i].pos[1], SCREEN_XY(scrlbar_ofs[i][0] + 20 / scale,
+                                                   scrlbar_ofs[i][1] + (u32)((ctrl->scrollY + ctrl->zoomY * 32) / scale * (256.0 / ctrl->height))), 0xFFF8);
             AddPrim(Sys.ot, &disp->barY[i].tag);
             AddPrim(Sys.ot, &disp->barFrameY[i].tag);
         }
@@ -775,10 +753,8 @@ void CLUT_disp(VRAMVIEW2 *view)
 
     for (int i = -3; i < 4; i++) {
         PACKET_SPRT_UV *sprite = &disp->clut[i + 3];
-        WORD(disp->clut[i + 3].tag) = OT_IS_PACKET;
-        WORD(disp->clut[i + 3].code) = PRIM_SPRT;
-        WORD(disp->clut[i + 3].clut) = 0;
-        WORD(disp->clut[i + 3].rgba) = 0x80808080;
+        SET_SPRITE(&disp->clut[i + 3]);
+        SET_RGBA(&disp->clut[i + 3], 0x80808080);
         if (ctrl->is8bit)
             ctrl->clutTex[i + 3].tex0Field.TBP0 = Vinfo[ctrl->clutPage].tex0Field.CBP + (ctrl->clutNo + i) * (4 - (Vinfo[ctrl->clutPage].tex0Field.CPSM & 3));
         else if (ctrl->clutNo + i < 0)
@@ -801,8 +777,8 @@ void CLUT_disp(VRAMVIEW2 *view)
         ctrl->clutWidth = 1 << ctrl->clutTex[i + 3].tex0Field.TW;
         ctrl->clutHeight = 1 << ctrl->clutTex[i + 3].tex0Field.TH;
         if (ctrl->is8bit) {
-            WORD(disp->clut[i + 3].vtx[0].uv) = 0;
-            WORD(disp->clut[i + 3].vtx[1].uv) = TEXTURE_UV(ctrl->clutWidth, ctrl->clutHeight);
+            SET_UV(&disp->clut[i + 3].vtx[0], 0, 0);
+            SET_UV(&disp->clut[i + 3].vtx[1], ctrl->clutWidth, ctrl->clutHeight);
         } else {
             ctrl->clutTex[i + 3].tex0Field.TW += 1;
             ctrl->clutTex[i + 3].tex0Field.TH += 8;
@@ -814,13 +790,11 @@ void CLUT_disp(VRAMVIEW2 *view)
                 no = sum - VRAMVIEW_CONTROL::CLUT4_NUM;
             else
                 no = sum;
-            WORD(disp->clut[i + 3].vtx[0].uv) = TEXTURE_UV(no % 2 * 8, no / 2 * 2);
-            WORD(disp->clut[i + 3].vtx[1].uv) = TEXTURE_UV(no % 2 * 8 + ctrl->clutWidth, no / 2 * 2 + ctrl->clutHeight);
+            SET_UV(&disp->clut[i + 3].vtx[0], no % 2 * 8, no / 2 * 2);
+            SET_UV(&disp->clut[i + 3].vtx[1], no % 2 * 8 + ctrl->clutWidth, no / 2 * 2 + ctrl->clutHeight);
         }
-        WORD(disp->clut[i + 3].vtx[0].pos.xy) = SCREEN_XY(CLUT_X, i * ctrl->clutHeight * 3 + CLUT_Y);
-        WORD(disp->clut[i + 3].vtx[0].pos.z) = 0xFFF8;
-        WORD(disp->clut[i + 3].vtx[1].pos.xy) = SCREEN_XY(ctrl->clutWidth * 3 + CLUT_X, i * ctrl->clutHeight * 3 + CLUT_Y + ctrl->clutHeight * 3);
-        WORD(disp->clut[i + 3].vtx[1].pos.z) = 0xFFF8;
+        setPoint(&disp->clut[i + 3].vtx[0].pos, SCREEN_XY(CLUT_X, i * ctrl->clutHeight * 3 + CLUT_Y), 0xFFF8);
+        setPoint(&disp->clut[i + 3].vtx[1].pos, SCREEN_XY(ctrl->clutWidth * 3 + CLUT_X, i * ctrl->clutHeight * 3 + CLUT_Y + ctrl->clutHeight * 3), 0xFFF8);
         disp->clut[i + 3].tex = &ctrl->clutTex[i + 3];
         AddPrim(Sys.ot, &sprite->tag);
     }
@@ -897,10 +871,8 @@ void Color_edit_disp(VRAMVIEW2 *view)
         colorSprite.vtx[0].uv = TEXTURE_UV(ctrl->clutNo % 2 * 8, ctrl->clutNo / 2 * 2);
         colorSprite.vtx[1].uv = TEXTURE_UV(ctrl->clutNo % 2 * 8 + ctrl->clutWidth, ctrl->clutNo / 2 * 2 + height);
     }
-    WORD(colorSprite.vtx[0].pos.xy) = SCREEN_XY(208, 258);
-    WORD(colorSprite.vtx[0].pos.z) = 0xFFFB;
-    WORD(colorSprite.vtx[1].pos.xy) = SCREEN_XY(width * 8 + 208, height * 8 + 258);
-    WORD(colorSprite.vtx[1].pos.z) = 0xFFFB;
+    setPoint(&colorSprite.vtx[0].pos, SCREEN_XY(208, 258), 0xFFFB);
+    setPoint(&colorSprite.vtx[1].pos, SCREEN_XY(width * 8 + 208, height * 8 + 258), 0xFFFB);
     colorSprite.tex = &colorTex;
     AddPrim(Sys.ot, &colorSprite.tag);
     Color_edit_cursol_disp(view);
@@ -1045,16 +1017,16 @@ void Color_edit_win_disp(u8 *data, u8 is16bit, VRAMVIEW2 *view)
         }
         part[0] = part[1] = part[2] = part[3] = 0;
         part[i] = color[i];
-        WORD(disp->color[i + 1].tag) = OT_IS_PACKET;
-        WORD(disp->color[i + 1].code) = PRIM_TILE;
+        SET_PACKET(&disp->color[i + 1], PRIM_TILE);
         if (i != 3)
-            WORD(disp->color[i + 1].rgba) = RGBA(part[0], part[1], part[2], part[3]);
+            SET_RGBA(&disp->color[i + 1], RGBA(part[0], part[1], part[2], part[3]));
         else
             disp->color[4].rgba = RGBA(part[3], part[3], part[3], part[3]);
-        WORD(disp->color[i + 1].pos[0].xy) = SCREEN_XY(344, i * 16 + 326);
-        WORD(disp->color[i + 1].pos[0].z) = 0xFFFB;
-        WORD(disp->color[i + 1].pos[1].xy) = SCREEN_XY(color[i] * 40 / 255 + 344, i * 16 + 334);
-        WORD(disp->color[i + 1].pos[1].z) = 0xFFFB;
+        /* FAKE: (&a)->b for a.b; it gives other addresses, as setPoint() does */
+        (&disp->color[i + 1].pos[0])->xy = SCREEN_XY(344, i * 16 + 326);
+        (&disp->color[i + 1].pos[0])->z = 0xFFFB;
+        (&disp->color[i + 1].pos[1])->xy = SCREEN_XY(color[i] * 40 / 255 + 344, i * 16 + 334);
+        (&disp->color[i + 1].pos[1])->z = 0xFFFB;
         AddPrim(Sys.ot, &disp->color[i + 1].tag);
     }
 

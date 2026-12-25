@@ -638,7 +638,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] in a row of stores of constants the registers of some are exchanged and one constant (`li`) is made earlier than its store asks for -> that constant stood in an earlier store which the next one overwrites:
   the store is gone, its `li` keeps the place (`Initialize__10cPlWep0301`; found after 7,000 orders by hand and `permute.py` had failed). A guess about the source: mark it `FAKE`.
 - **`disp->a[i].b.c = x` in a loop: the game has one base (`i * size + disp`) and all offsets in the store; ours adds the offset first, copies addresses, spills:** the store went through a pointer
-  made from the member, `*(u32 *)&disp->a[i].b.c = x` (`u64` for a register). `(&disp->a[i])->b` gives a third picture (`addiu` of the element, then small offsets). Bit fields never show it. (sub_vram)
+  made from the member, `*(u32 *)&disp->a[i].b.c = x` (`u64` for a register). `(&disp->a[i])->b` gives a third picture (`addiu` of the element, then small offsets). Bit fields never show it. Better: a static inline
+  `setPoint(&disp->a[i].pos[0], xy, z)` and macros on the address of the packet, `SET_PACKET(&disp->a[i], kind)`; only the colour still needs the cast. (sub_vram)
 - **`addiu 0x50; addiu 0xFE` stay two additions:** the first comes from a product, `(n * 2 + 10) * 8`; `n * 16 + 80` is folded into one. (sub_vram)
 - **`addiu s3, this, N` at the very start of a function, though the member's address is used only once at the end or in one arm** (ours computes it in place): a local pointer
   at the top, `cActionCtrl *ctrl = &action;`; other places of the same function still write `action.` directly (cOption: move_Confirm, move_Option, execute).

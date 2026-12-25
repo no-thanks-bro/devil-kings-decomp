@@ -13,5 +13,22 @@ Match values of `tools/try.py`; "without" = the forced line simply left out.
 - r007 (and r009, same code, no mark) `room_TimeEffect`: `time = gameFrame; time += 230;`, `time += 230`, a local for `gameFrame`: 69%. Next: a getter for `gameFrame` (the test did not compile, the reason was not read).
 - Not looked at: cEmGroupInfo `move_act_wait` (next: `do { } while (p)` or `while (p)` with `p = next; continue;`), cPl02 `r1_Attack_ryuha2`, `include/cParts.h`.
 - cDebug `ftoa`, the `goto end` that all length checks share: `return text;` at each place 81%, also through a local; the first check in the `for` 97.2%.
+
+## 25 December: the files no other lane held (forms with the values of `tools/try.py`)
+
+- sub_vram: solved but for two places (three marks before). The casts were helpers for packets: a static inline `setPoint(&packet.pos[n], xy, z)`, macros that take the packet's address (`SET_PACKET`, `SET_UV`), and a copy of the
+  register as a structure (`tex0Field = tex0Field`). Left: the colour (`SET_RGBA`; plain, `(&a)->rgba` or an inline setter 56 to 83%), and the points in `Color_edit_win_disp`
+  (`setPoint` for both 97.3%, for one of the two a match; a local for the point or the tile 71 to 88%, one inline function for both points 87%).
+- cMemory: `getHeapRest` with the loop written three times 48%, as an inline function (it compiles now) 33%, a second `switch` in one common case 67%, with `default:` 81%, `if / else if` 65%; `allocHeap` three times 59%,
+  a second `switch` 66%, with `default:` 82%. The table of the game leads to three different places, so one common case is out.
+- cMotion2 `pkMtnALLOffsetToPhysicalAddress`: the loop as an inline function, `continue`, `if (package != NULL) { }`, the base or `num` in a local, `&package->motion[0]`, `while`: all 97.7%, the same two instructions; `u32 i` 93%.
+  `permute.py` (3 minutes): nothing better.
+- main `MainGsSetDefDBuffDc`: `-1`, `0x1FF`, `0xFFL`, `0xFFU`, a `u8` or `u64` variable, an inline setter, each picture on its own (98.1%), a loop over both (37%): always one `li`. `permute.py`: 98.1%, a chain. `loops.py`, `gcse.py` and `lreg.py` were not used on any of these.
+- sub_mori `cQue::push`: `switch`, an empty `if` with `else`, `do { } while (0)` with `break`, the test in the loop, `now = first` in the other arm: 51 to 87.5%. `u16` for `now` and `prev` 94.8% (a hint of `permute.py`): the
+  registers fall into place, but the jump still leads to the test `now == first` and not behind it.
+- cPartsMangager `SetOT`: without `numInst` 96.2%, `int` 97.4%, without `numBone` too 84%. The value is really worked out; the mark stays.
+- CockpitParts_Counter `move_Inmortal_end`: without the test 41%; tests of `rank` 94% and of `ACTION_STOP` 78% leave code; a `switch` on `now` with `case ACTION_OUT` and `default` matches as well, so the test is one of `now`.
+- `include/cParts.h`: an `enum`, a local `extern`, a local type, structure or reference, a label, `__FUNCTION__` in `if (0)`, `do { } while (0)`: all are inlined. Only a static variable stops it (measured in a small file).
+- Not looked at, other lanes held them: Damage, cEmGroupInfo, cEnemyHuman, the rooms, the players, the menus, libgs.
 - cWeaponSelect type09 (`cell`), once more: the index through a cast, `& 3`, set inside of the brackets, in `i`, `no % 4`, a pointer to the row: 49 to 94.4%. The table's address needs its own register there ($a1).
 - cMemoryCard, cGallery: a variable that another file uses too must not be declared `extern` in a header that its owner includes: the order of `.bss` follows the first declaration. So `MPoly` is declared in cTitle, and `mcapp.h` has a guard.
