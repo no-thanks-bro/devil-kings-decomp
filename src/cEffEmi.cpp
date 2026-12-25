@@ -46,6 +46,8 @@ void cEFF_EMI::eff_common_member_set(u32 anmNo, u8 subGroup, cObj *obj, u16 core
     dieTime = -1;
 }
 
+/* Prepares an emitter for the effect no; the parameters are those of cEFF_SYSTEM::emi_set(). With EMI_SET_CTRL it runs a single entry of an
+   effect, and no is the address of that EMI_DATA. farPos and farMat: the far end of a ribbon. */
 cEFF_EMI *cEFF_EMI::emiSet(u32 no, f32 *effPos, f32 *effAng, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u16 flag, u8 group, f32 *farPos, MTX *farMat)
 {
     eff_common_member_set(no, 0, obj, coreFlg, kind, effPos, mat, effAng, group);
@@ -256,6 +258,7 @@ void cEFF_EMI::emi_ck_set()
         beFlg |= EFF_BE_END;
 }
 
+/* Starts the setNum effects of the current entry; its drawType decides the class. */
 void cEFF_EMI::esp_one_set()
 {
     for (u32 i = 0; i < cur->setNum; i++) {

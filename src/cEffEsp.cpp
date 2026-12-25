@@ -316,7 +316,7 @@ void cEFF_ESP::esp_move01()
     }
 }
 
-/* The same at the height of the attacker who hit obj. */
+/* As esp_move01(), but at the height of the attacker who hit obj, and shown even while obj is hidden. */
 void cEFF_ESP::esp_move07()
 {
     cEnemy *em = (cEnemy *)obj;
@@ -441,6 +441,8 @@ void cEFF_ESP::esp_move05()
     }
 }
 
+/* One frame of movement: speed, gravity, rotation. While followTime runs the effect moves in the space of its parent (startPos), after it
+   on its own in the world. size is a rotation here, except for a line: there it is the far end, computed at the end from ang and width. */
 void cEFF_ESP::calc_pos()
 {
     VEC rot;
@@ -564,6 +566,8 @@ void cEFF_ESP::calc_pos()
     }
 }
 
+/* One frame of the image: its next pattern, growth, colour and alpha. The effect ends when it is almost transparent or after the last
+   pattern, unless that one stays (ANM_STAY). */
 void cEFF_ESP::animation()
 {
     if (patTimer == 0) {
@@ -751,6 +755,8 @@ int cEFF_ESP::draw(u32 *buf, u32 *end)
     return 0;
 }
 
+/* Builds the packet of an image that faces the screen and is not rotated; two corners are enough. Returns its size, 0 = not in sight. The
+   parameters are not used. */
 int cEFF_ESP::sprite_draw(cEFF_ESP *, u32 *, u32 *)
 {
     VEC *corner = (VEC *)SCRATCHPAD;
@@ -843,6 +849,7 @@ int cEFF_ESP::sprite_draw(cEFF_ESP *, u32 *, u32 *)
     return packetSize[Sys.bufferNo];
 }
 
+/* As sprite_draw(), but rotated on the screen by size[2], so it needs four corners. */
 int cEFF_ESP::poly2d_draw(cEFF_ESP *, u32 *, u32 *)
 {
     VEC *corner = (VEC *)SCRATCHPAD;
@@ -969,6 +976,8 @@ int cEFF_ESP::poly3d_bunkatu_draw(cEFF_ESP *, u32 *, u32 *)
     return 0;
 }
 
+/* Builds the packet of an image that lies in space as its matrix says. Returns its size, 0 = not in sight: it is not drawn as soon as one
+   corner is outside. */
 int cEFF_ESP::poly3d_draw(cEFF_ESP *, u32 *, u32 *)
 {
     VEC *corner = (VEC *)SCRATCHPAD;

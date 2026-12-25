@@ -132,6 +132,8 @@ void cCockpit_ComboCounter::release()
     field_0x114 = 0;
 }
 
+/* Appears with the second hit of a combo, flips with every further one and disappears when the combo of the player ends. At round numbers a
+   second number (flashNumber) is drawn over it for a moment. */
 void cCockpit_ComboCounter::move()
 {
     switch (getAction()) {
@@ -270,6 +272,8 @@ static int isComboFlash(u32 combo, u32 preCombo)
     return preCombo / 500 < combo / 500;
 }
 
+/* The flip of the number and its label after a hit; returns 1 when it has ended. Also starts the flash when the combo passes a round
+   number: flashCombo is that number. effectAction draws nothing. */
 int cCockpit_ComboCounter::act_Flip()
 {
     cActionCtrl *ctrl = &flipAction;
@@ -454,6 +458,7 @@ void cCockpit_KillCounter::release()
     field_0x114 = 0;
 }
 
+/* Shows the number until KillShowTime frames after the last kill. Every digit gets its own offset, as each can shake alone. */
 void cCockpit_KillCounter::move()
 {
     idle();
@@ -544,6 +549,7 @@ void cCockpit_KillCounter::act_Flip()
     }
 }
 
+/* Waits for the next kill: starts the flip (another one when a new hundred is reached) and shakes the digits that have changed. */
 void cCockpit_KillCounter::idle()
 {
     if (pPl->emDieCounter != pPl->preEmDieCounter) {
@@ -576,7 +582,7 @@ void cCockpit_KillCounter::idle()
         for (u32 i = 1; i < NUMBER_POLY_MAX; i++) {
             div *= 10;
             if (kill / div != preKill / div)
-                digits = i + 1;
+                digits = i + 1; /* the highest digit that has changed */
         }
         for (u32 i = 0; i < digits; i++) {
             isShake[i] = 1;
@@ -746,6 +752,7 @@ void cCockpit_ItemCounter::release()
     field_0x114 = 0;
 }
 
+/* The item appears where the player is on the screen, flashes while the number changes, waits and fades out. */
 void cCockpit_ItemCounter::move()
 {
     idle();
@@ -840,6 +847,8 @@ void cCockpit_ItemCounter::move_Item()
     }
 }
 
+/* Flips the number from preItemCount to itemCount: ACTION_IN folds the old number up, ACTION_OUT unfolds the new one. Digits that change
+   also get another height (flipHeight). */
 void cCockpit_ItemCounter::move_Number()
 {
     cActionCtrl *ctrl = &numberAction;
@@ -1014,6 +1023,7 @@ void cCockpit_GetItem::move()
     update();
 }
 
+/* Shows the icon and the text of itemNo at the place on the screen where the player was when the animation started. */
 void cCockpit_GetItem::act_GetItem()
 {
     cActionCtrl *iconCtrl = &iconAction;
@@ -1256,6 +1266,7 @@ void cCockpit_ItemTimer::release()
     field_0x114 = 0;
 }
 
+/* Shows the rest of time in minutes, seconds and hundredths. It is counted with the frame counter of the room, not with the frames of this part. */
 void cCockpit_ItemTimer::move()
 {
     switch (getAction()) {
@@ -1439,6 +1450,7 @@ void cCockpit_EventTimer::release()
     field_0x114 = 0;
 }
 
+/* Shows the rest of time in seconds. When the second changes only the last digit flips, so the two digits are separate numbers. */
 void cCockpit_EventTimer::move()
 {
     number10.initFrame();
@@ -1451,7 +1463,7 @@ void cCockpit_EventTimer::move()
     case ACTION_IN: {
         u32 frame = Game.get_pRoom()->get_gameTimerCnt() - startFrame;
         f32 rest = (int)(time * 60.0f - frame);
-        TIME next = getTime(rest - 1.0f < 0.0f ? 0.0f : rest - 1.0f);
+        TIME next = getTime(rest - 1.0f < 0.0f ? 0.0f : rest - 1.0f); /* one frame later, to see when the second changes */
         TIME now = getTime(rest + 0.0f < 0.0f ? 0.0f : rest + 0.0f);
 
         cActionCtrl *hurryCtrl = &hurryAction;
@@ -1959,6 +1971,9 @@ void cComboEffectItem::start(u32 rank_)
     drawOff();
 }
 
+/* The images at 100, 200, 300 and 400 hits: a slash, the text of the rank and an effect around it, which flashes at every hit until the
+   rank changes; then the text is stretched and disappears. At the highest rank in devil state a second text (inmortal) comes as well. A
+   state that ends immediately sets isNext, so that the next one starts in the same frame. */
 void cComboEffectItem::move()
 {
     cActionCtrl *ctrl = &action;
@@ -2295,6 +2310,7 @@ void cComboEffectItem::end()
     inmortalAction.setAction(cActionCtrl::ACTION_STOP);
 }
 
+/* Passes the values of this frame to the images. The trail shows the text at its last positions (blur), each copy fainter than the one before. */
 void cComboEffectItem::update()
 {
     int isTrail = 0;
@@ -2444,6 +2460,7 @@ void cCockpit_ComboEffect::setUpdateFlag()
 {
 }
 
+/* The images of the combo ranks. Unlike the other parts of the display this one gets no data from a file: these are the values in use. */
 void cCockpit_ComboEffect::setPolyDefault()
 {
     initPolyF(&ComboPoly.base);
@@ -2519,6 +2536,7 @@ void cCockpit_ComboEffect::setPolyDefault()
     setActionDefault();
 }
 
+/* The times (in frames) and positions of the animations; like those in setPolyDefault() they are the values in use. */
 void cCockpit_ComboEffect::setActionDefault()
 {
     Action3 *action;

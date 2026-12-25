@@ -37,7 +37,7 @@ static u8 PlFaceKindTbl[24][3] = {
     { 0, 0, 0 }, { 2, 2, 2 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 1, 1, 1 }, { 1, 1, 1 }, { 1, 1, 1 },
     { 1, 1, 1 }, { 1, 1, 1 }, { 1, 1, 1 }, { 1, 1, 1 }, { 1, 1, 1 }, { 1, 1, 1 }, { 2, 2, 2 }, { 0, 0, 0 },
 };
-/* The same for each stage. */
+/* The kind of the texture with the enemies: [stage]. */
 static u8 RoomFaceKindTbl[28] = {
     2, 0, 0, 1, 0, 0, 1, 0, 2, 0, 0, 2, 0, 1, 0, 0, 3, 1, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0,
 };
@@ -219,6 +219,8 @@ int cCockpit_CharactorMessage::isPlayingTalkVoice(s16 charaNo, s16 no, bool isEf
     return channel;
 }
 
+/* A message with the face of its speaker: the face appears, then the window, then the face moves and the text appears. A page ends when its
+   time is over and its voice has ended; if the next one has another speaker, everything starts again with the new face. */
 void cCockpit_CharactorMessage::act_PopMessage()
 {
     TEX *face = NULL;
@@ -231,6 +233,7 @@ void cCockpit_CharactorMessage::act_PopMessage()
     if (msgInfo) {
         MsgType0 now;
 
+        /* -1: the speaker of the previous page */
         if (msgInfo->page[pageNo].type0.param[0] == -1) {
             now = speaker;
         } else {
@@ -555,6 +558,7 @@ void cCockpit_TacticsMessage::PopMessage(u32 no)
     popAction.setAction(ACTION_START);
 }
 
+/* A message without a speaker: a bar comes in, shows the text for TACTICS_TIME frames and goes out. Its kind decides the colour and the sound. */
 void cCockpit_TacticsMessage::act_PopMessage()
 {
     f32 *frameColor = NULL;

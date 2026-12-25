@@ -235,6 +235,8 @@ f32 cCockpit_Map::getRotInMap(f32 angle)
     return angle;
 }
 
+/* Starts an effect on the map; pos is a position in the stage, angle the direction of a wall. EFFECT_GENERATE and EFFECT_DELETE are played
+   once, the others take a slot of eventPoint. Returns the index of the slot, EFFECT_NO_NONE if none is free. */
 u8 cCockpit_Map::_setEffect(u32 no, f32 *pos, u8 kind, PointColor color, f32 angle)
 {
     cEventPoint *event = NULL;
@@ -247,6 +249,7 @@ u8 cCockpit_Map::_setEffect(u32 no, f32 *pos, u8 kind, PointColor color, f32 ang
     case EFFECT_BLINK2:
     case EFFECT_COUPLE:
     case EFFECT_BOSS:
+        /* already running */
         for (u32 i = 0; i < EVENT_POINT_MAX; i++) {
             cEventPoint *p = &eventPoint[i];
 
@@ -449,6 +452,8 @@ void cCockpit_Map::setUnitEffects(u32 top, u32 num)
         setUnitEffect(i);
 }
 
+/* Starts and ends the effects of a unit on the map when the requested effect differs from the one in the previous frame. EFFECT_BLINK2 is
+   not ended here: it ends by itself. */
 void cCockpit_Map::setUnitEffect(u32 unitNo)
 {
     VEC pos;
@@ -773,6 +778,8 @@ void cEventPoint::setEffect(Action3 *action)
     isAction = 1;
 }
 
+/* One frame of the effect; an entry without an animation only shows its image. EFFECT_BLINK2 ends after BLINK_MAX loops, the others repeat
+   until isUse is 0. */
 int cEventPoint::actEffect()
 {
     if (!isAction) {
@@ -1031,6 +1038,8 @@ void cCockpit_EnemyGauge::update()
     base.update();
 }
 
+/* Draws the health bar of em above its head, smaller with the distance. cEmCtrl calls it in every frame. If the bars are switched off in
+   the options, only the mark of basaraUpTime is drawn. */
 void cCockpit_EnemyGauge::SetEnemyGauge(cEnemyHuman *em)
 {
     VEC pos;
@@ -1111,6 +1120,7 @@ void cCockpit_EnemyGauge::SetEnemyGauge(cEnemyHuman *em)
     poly[POLY_FRAME].ft.texNo = tex->texNo;
     copyVec(poly[POLY_FRAME].ft.uv, tex->uv);
 
+    /* not drawn if it is completely outside of the screen */
     VEC display;
     display[0] = 0.0f - frameRect[2];
     display[1] = 0.0f - poly[POLY_FRAME].xywh[3];
@@ -1155,6 +1165,7 @@ void cCockpit_EnemyGauge::SetEnemyGauge(cEnemyHuman *em)
     barNum++;
 }
 
+/* Draws the name of em above its head, and the sign for the role of its group (keyFlag), for example a commander or the enemies of a gate. */
 void cCockpit_EnemyGauge::SetEnemyName(cEnemyHuman *em)
 {
     VEC pos;
@@ -1486,6 +1497,7 @@ void cCockpit_Stop::move()
     wayKind = STOP_NONE;
 }
 
+/* The mark at the player and the image behind it. While isKeep is 1 their animations start again when they have ended. */
 void cCockpit_Stop::act_PopMark()
 {
     ActionPeace mark;

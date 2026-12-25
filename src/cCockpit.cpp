@@ -251,6 +251,7 @@ void cCockpit::loadFiles()
     loadID.load(FILE_PAUSE_ID);
 }
 
+/* Prepares all parts for a new battle, after their data has been loaded. */
 void cCockpit::initialize()
 {
     seBankNo = Game.get_pRoom()->get_coreBankNo();
@@ -523,6 +524,8 @@ int cCockpit::sendMsg(u16 no, u16 nextNo, u16 unitNo)
     return msgQue.push(id, quePriority, behindNo, behindUnitNo) != 0;
 }
 
+/* Starts the next waiting message when no other one is running. param0 of the entry is the message that follows it, param1 a unit that
+   blinks on the map for a while. */
 void cCockpit::executeMsg()
 {
     int isStacked = msgQue.getRegistNum() > 0;
@@ -641,6 +644,8 @@ int cCockpit::setMsgAndUnitEffect(u16 no, u32 unitNo)
     return sendMsg(no, MSG_NONE, unitNo);
 }
 
+/* One frame of the display: runs the parts, then shows or hides them by the flags in Sys.stopFlag. During the pause only the map and the
+   pause screen run on. */
 void cCockpit::main()
 {
     msgManager.startMsg();

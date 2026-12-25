@@ -530,7 +530,7 @@ void cEFF_SRP::init_position()
     }
 }
 
-/* The same for a ribbon whose far end has a matrix of its own. */
+/* init_position() for a ribbon whose far end has a matrix of its own: the far end is not moved here. */
 void cEFF_SRP::init_position2()
 {
     sceVu0UnitMatrix(*getMyMat());
@@ -792,7 +792,7 @@ int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
     return packetSize[Sys.bufferNo];
 }
 
-/* The same for the other kind of tag. */
+/* srp_3d_draw() for the smaller packet (TAG_TND). It has no case for EFF_ON_SCREEN. */
 int cEFF_SRP::srp_3d_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
 {
     EFF_TND_TAG *tag;

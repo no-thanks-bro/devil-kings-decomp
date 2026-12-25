@@ -333,6 +333,8 @@ void cCockpit_Pause::release()
     field_0x114 = 0;
 }
 
+/* The screens of the pause: menu, options and the question whether to go back to the title. A state that only prepares the next one sets
+   isNext, so that both run in the same frame. */
 void cCockpit_Pause::move()
 {
     int isMenu = 0;
@@ -467,6 +469,7 @@ void cCockpit_Pause::init_Menu()
     setBgmVolume(BGM_VOLUME_PAUSE);
 }
 
+/* The menu with the map of the stage and the messages about the battle. BUTTON_SKIP ends the pause. */
 void cCockpit_Pause::move_Menu()
 {
     if (getFrame() >= 1.0f && PadCheck.checkPad(cPadCheck::BUTTON_SKIP, cPadCheck::TIMING_PUSH)) {
@@ -573,6 +576,7 @@ void cCockpit_Pause::init_Option()
     cursorPos = f_SelectPosTable_option[0];
 }
 
+/* The options. A change takes effect at once; the volumes go in steps of 10, one block of the bar each. In the two switches 0 means "on". */
 void cCockpit_Pause::move_Option()
 {
     pCockpit->get_Map()->hide();

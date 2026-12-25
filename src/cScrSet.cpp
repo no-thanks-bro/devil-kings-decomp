@@ -135,6 +135,8 @@ void cScrSet::SetBGFog(int on)
         farMdl[FAR_MDL_SKY]->SetFogUse(on);
 }
 
+/* Places the models of the scenery by the file of the room, each in the list of its block. Every model is one piece here. Those with joints
+   are only created and wait (waitMdl); scrWaitMdlInit() finishes them. */
 int cScrSet::scrSetModel_DataTest(u16 roomNo)
 {
     SCR_SET_FILE *file;
@@ -256,6 +258,7 @@ int cScrSet::scrSetModel_DataTest(u16 roomNo)
     return 1;
 }
 
+/* Nothing calls it: scrSetModel_DataTest() is used. Here every strip of a model is a piece of its own. */
 int cScrSet::scrSetModel_DataOld(u16 roomNo)
 {
     SCR_SET_FILE *file;
@@ -514,6 +517,8 @@ void cScrSet::ReqWind()
     w->dir[3] = 1.0f;
 }
 
+/* The wind of this frame (now): it sways slightly around 0. A gust first pushes to one side, sways there GUST_SWING_NUM times, weaker each
+   time, and goes back. phase and angle are in degrees. */
 void cScrSet::MoveWind()
 {
     SCR_WIND *w = &wind;
@@ -571,6 +576,8 @@ void cScrSet::MoveWind()
     }
 }
 
+/* Creates the packets of a model with every strip as a piece of its own and adds them to the drawing order. Models with weights get the
+   wind, turned into their own space. attr: the blending register, unless the model is drawn with subtraction. */
 void cScrSet::scrMdlTagSetMdl(cScrSetMdl *mdl, int no, u64 attr)
 {
     SYSTEM_WORK *sys = &Sys;
@@ -646,6 +653,7 @@ void cScrSet::scrMdlTagSetMdl(cScrSetMdl *mdl, int no, u64 attr)
     mdl->Show();
 }
 
+/* scrMdlTagSetMdl() for a model that is one piece. */
 void cScrSet::scrMdlTagSetMdlTest(cScrSetMdl *mdl, int no, u64 attr)
 {
     SCR_WIND *w = &wind;
@@ -839,6 +847,7 @@ void cScrSet::scrMdlTransMdlTest(cScrSetMdl *mdl)
     }
 }
 
+/* Used only by cScroll::MoveOld(), which nothing calls; the version in use is scrMdlTagSetTest(). */
 void cScrSet::scrMdlTagSet()
 {
     VEC pos;
@@ -934,6 +943,8 @@ void cScrSet::scrMdlTagSet()
     }
 }
 
+/* Draws the scenery: the models in the blocks near the camera that are in sight. Those with joints go to the list of cEmCtrl, which draws
+   them with the characters. The sky and the distant view move with the camera, so that nobody gets nearer to them. */
 void cScrSet::scrMdlTagSetTest()
 {
     VEC pos;

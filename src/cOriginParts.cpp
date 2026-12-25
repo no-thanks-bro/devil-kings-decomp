@@ -195,6 +195,8 @@ void cOriginParts::Init()
     memset(strip, 0, sizeof(strip));
 }
 
+/* Finds enough consecutive free blocks in info for the strips of parts; they stay with it (primInfo). blockSize is the size of a block, max
+   their number. Returns 0 if there is no space. */
 int cOriginParts::GetSObjPrimMemory(cOriginParts *parts, PRIM_MEMORY_INFO *info, int *numUse, int blockSize, int max)
 {
     int isFree = 1;
@@ -210,6 +212,7 @@ int cOriginParts::GetSObjPrimMemory(cOriginParts *parts, PRIM_MEMORY_INFO *info,
     for (int i = 0; i < max; i++) {
         if (info[i].isUsed)
             continue;
+        /* a slip: > instead of >=, so info[max] can be read */
         if (i + num - 1 > max) {
             isFree = 0;
             break;
@@ -873,7 +876,7 @@ void cOriginParts::CreateDmaData(u64 alpha, int, int no, int a, int abe, int fge
     p[-1].w[3] = 0;
 }
 
-/* The same with one vector of weights for a vertex instead of two. */
+/* CreateDmaPrimData() with one vector of weights for a vertex instead of two. */
 QWORD *cOriginParts::CreateDmaPrimDataW2(int, int fge, int abe)
 {
     PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)m_pstPrimObj;
@@ -1002,7 +1005,7 @@ void cOriginParts::CreateDmaDataW2(u64 alpha, int clut, int no, int a, int fge, 
     p[-1].w[3] = 0;
 }
 
-/* The same for the scenery, which has no weights; the vector unit gets the tag of a strip and the one of a fan. */
+/* CreateDmaPrimData() for the ground, which has no weights; the vector unit gets the tag of a strip and the one of a fan. */
 QWORD *cOriginParts::CreateDmaPrimDataScrollBlock(int, int fge, int abe)
 {
     PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)primInfo->prim;
@@ -1078,6 +1081,8 @@ QWORD *cOriginParts::CreateDmaPrimDataScrollBlock(int, int fge, int abe)
     return p;
 }
 
+/* The packet of a piece of the ground: its GS registers, then a call of its strips. The strips never change and are created once for each
+   frame buffer; after that only the colour of the fog is written again. */
 void cOriginParts::CreateDmaDataScrollBlock(int fge, int abe)
 {
     PARTS_ENV_NC_TAGS *env;
@@ -1235,6 +1240,7 @@ QWORD *cOriginParts::CreateDmaPrimDataScrollBlockTest(int, int fge, int abe)
     return p;
 }
 
+/* CreateDmaDataScrollBlock() for a whole model as one piece. This is the version in use. */
 void cOriginParts::CreateDmaDataScrollBlockTest(int fge, int abe)
 {
     PARTS_ENV_NC_TAGS *env;
@@ -1291,6 +1297,8 @@ void cOriginParts::CreateDmaDataScrollBlockTest(int fge, int abe)
     primInfo->isCreated[Sys.bufferNo] = 1;
 }
 
+/* The packet of a piece of a scenery model: the GS registers go to env and are written in every frame, the strips are created once for each
+   frame buffer and then only called. alpha: the blending register; fge: with fog; abe: with blending. */
 void cOriginParts::CreateDmaDataScrObj(u64 alpha, PARTS_ENV_NC_TAGS *env, int fge, int abe)
 {
     QWORD *p = primInfo->primStart[Sys.bufferNo];
@@ -1339,6 +1347,9 @@ void cOriginParts::CreateDmaDataScrObj(u64 alpha, PARTS_ENV_NC_TAGS *env, int fg
     primInfo->isCreated[Sys.bufferNo] = 1;
 }
 
+/* Creates the strips of one piece: VERTEX_MAX_SCR vertices at once go from the model straight to the vector unit (position, normal, colour,
+   texture coordinates). The next group starts only VERTEX_STEP_SCR further on, as a strip needs its last vertices again. Returns the end of
+   the packet. */
 QWORD *cOriginParts::CreateDmaPrimDataScrObj(int, int fge, int abe)
 {
     PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)primInfo->prim;
@@ -1414,6 +1425,7 @@ QWORD *cOriginParts::CreateDmaPrimDataScrObj(int, int fge, int abe)
     return p;
 }
 
+/* CreateDmaDataScrObj() for a whole model as one piece. */
 void cOriginParts::CreateDmaDataScrObjTest(u64 alpha, PARTS_ENV_NC_TAGS *env, int fge, int abe)
 {
     QWORD *p = primInfo->primStart[Sys.bufferNo];
@@ -1565,6 +1577,7 @@ QWORD *cOriginParts::CreateDmaPrimDataScrObjTest(int, int fge, int abe)
     return p;
 }
 
+/* CreateDmaDataScrObj() for a model whose vertices also have weights (cScrSetMdl::TYPE_W2). */
 void cOriginParts::CreateDmaDataScrObjW2(u64 alpha, PARTS_ENV_NC_TAGS *env, int fge, int abe)
 {
     QWORD *p = primInfo->primStart[Sys.bufferNo];
@@ -1614,6 +1627,7 @@ void cOriginParts::CreateDmaDataScrObjW2(u64 alpha, PARTS_ENV_NC_TAGS *env, int 
     primInfo->isCreated[Sys.bufferNo] = 1;
 }
 
+/* CreateDmaPrimDataScrObj() with the weights as a fifth vector for each vertex. */
 QWORD *cOriginParts::CreateDmaPrimDataScrObjW2(int, int fge, int abe)
 {
     PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)primInfo->prim;
@@ -1695,6 +1709,7 @@ QWORD *cOriginParts::CreateDmaPrimDataScrObjW2(int, int fge, int abe)
     return p;
 }
 
+/* CreateDmaDataScrObjW2() for a whole model as one piece. */
 void cOriginParts::CreateDmaDataScrObjW2Test(u64 alpha, PARTS_ENV_NC_TAGS *env, int fge, int abe)
 {
     QWORD *p = primInfo->primStart[Sys.bufferNo];
@@ -1744,6 +1759,7 @@ void cOriginParts::CreateDmaDataScrObjW2Test(u64 alpha, PARTS_ENV_NC_TAGS *env, 
     primInfo->isCreated[Sys.bufferNo] = 1;
 }
 
+/* CreateDmaPrimDataScrObjTest() with the weights as a fifth vector for each vertex. */
 QWORD *cOriginParts::CreateDmaPrimDataScrObjW2Test(int, int fge, int abe)
 {
     cMdb file((u32)mdb);

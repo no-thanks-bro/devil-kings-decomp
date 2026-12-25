@@ -192,6 +192,8 @@ enum
     FILE_T32_EFM_DEFAULT = 3935
 };
 
+/* Loads the models that effects use, with the textures of the army that is the enemy here, sends the textures to the video memory and frees
+   their files. Also creates the EFM_MAX models that efm_set() hands out. */
 void cEFF_SYSTEM::efmTexFree()
 {
     efmObjFree.clear();
@@ -296,6 +298,7 @@ void cEFF_SYSTEM::efmTexFree()
     }
 }
 
+/* Start of a battle: memory for the effects, the textures and animations that all rooms use, then the effects of this room. */
 void cEFF_SYSTEM::initGame()
 {
     emiFileNum = 0;
@@ -455,6 +458,8 @@ void cEFF_SYSTEM::vram_set(int fileNo, u8 *file, u32 flag)
     }
 }
 
+/* Adds the animations of a file to anmTbl and gives each one its texture and palette in the video memory. Palettes of 16 colours share the
+   space of one with 256: page (0 to 3) is the part in use. */
 void cEFF_SYSTEM::anm_set(u8 *file, u32)
 {
     u8 *top = file;
@@ -536,6 +541,8 @@ void cEFF_SYSTEM::emitter_set(u8 *file, u32)
     }
 }
 
+/* Adds the packets that eff_tag_set() has built to the drawing order: effects of the displays, effects drawn with the filters (EMI_FILTER),
+   all others by their depth. The particles have no packets of their own; theirs follow each other in parPacket. */
 void cEFF_SYSTEM::eff_trans()
 {
     u32 i;
@@ -603,6 +610,7 @@ void cEFF_SYSTEM::eff_trans()
     }
 }
 
+/* Builds the packets of all effects for this frame. A group that is hidden (STOP_EFF00_DISP) gets the size 0, so that eff_trans() leaves it out. */
 void cEFF_SYSTEM::eff_tag_set()
 {
     u32 i;
@@ -882,6 +890,9 @@ inline void addEmiWork(cEFF_SYSTEM *sys, cEFF_EMI *p, u8 group, u16 isCtrl)
         sys->addEmiCtrlWorkSub(p, group);
 }
 
+/* Starts the effect no at pos with the angles ang, or attached to the matrix mat; each of the three can be NULL. obj and kind are what
+   eff_del() finds it by. coreFlg: EFF_CORE_..., flag: EMI_SET_..., group: what it is stopped and hidden with. Returns NULL if it was not
+   started. */
 cEFF_EMI *cEFF_SYSTEM::emi_set(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, EFF_KIND kind, u16 flag, u8 group)
 {
     if (coreFlg & EFF_CORE_10)
@@ -896,6 +907,7 @@ cEFF_EMI *cEFF_SYSTEM::emi_set(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, 
             return NULL;
     }
     if (flag & EMI_SET_KEEP) {
+        /* it runs already: only note that it is still wanted */
         for (u32 i = 0; i < KEEP_MAX; i++) {
             if (keep[i].no != KEEP_FREE && keep[i].no == no && keep[i].mat == mat && keep[i].obj == obj && keep[i].kind == kind) {
                 keep[i].use = 1;
@@ -922,6 +934,7 @@ cEFF_EMI *cEFF_SYSTEM::emi_set(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, 
     if (!p) {
         if (!(coreFlg & EFF_CORE_PRIORITY))
             return NULL;
+        /* takes the slot of a less important effect */
         emi_pri_kill();
         p = getEmiWork();
         if (!p)
@@ -1051,6 +1064,7 @@ void cEFF_SYSTEM::srp_move()
     }
 }
 
+/* Starts a ribbon. If it has more than 16 links and one of the few large packets is free it gets that (32 links), otherwise a small one (16). */
 cEFF_SRP *cEFF_SYSTEM::srp_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u16 group, f32 *farPos, MTX *farMat)
 {
     if (!data)

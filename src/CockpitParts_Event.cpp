@@ -193,6 +193,8 @@ int cCockpit_CinemaScope::loadAsync_EvNameTex()
     return 1;
 }
 
+/* The image with the name of the battle, in two halves: loads it, later fades it in within 90 frames. Once loaded it waits in ACTION_END
+   (isEndInit is 1) until ACTION_IN is set from outside. */
 void cCockpit_CinemaScope::act_EvName()
 {
     cActionTex *ctrl = &evNameAction;
@@ -276,6 +278,7 @@ void cCockpit_CinemaScope::act_CinemaScope()
     }
 }
 
+/* The images in the two black bars of a cutscene, two halves each. The states are those of act_EvName(). */
 void cCockpit_CinemaScope::act_CinemaScopeEv()
 {
     cActionTex *ctrl = &evAction;
@@ -1321,6 +1324,8 @@ void cCockpit_MissionPanel::move_START()
         ctrl->setAction(ACTION_START);
 }
 
+/* The panel with a mission: loads its texture, waits in ACTION_READY until it is started, shows the panel and after it "START". It stays
+   until isEndRequest is 1. */
 void cCockpit_MissionPanel::act_MissionPanel()
 {
     /* a state that ends immediately jumps back here, so that the next one starts in the same frame */
@@ -1534,6 +1539,8 @@ int cCockpit_DoorEvent::loadAsync_Tex()
     return 0;
 }
 
+/* An image at a door whose two halves (0 and 1) come in one after the other and shake when they have arrived. type decides where and when.
+   Loads its texture first and waits in ACTION_READY until it is started. */
 void cCockpit_DoorEvent::act_DoorEvent()
 {
     /* a state that ends immediately jumps back here, so that the next one starts in the same frame */

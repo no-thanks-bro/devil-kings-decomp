@@ -343,12 +343,14 @@ void cEFF_EFM::common_move2()
     }
 }
 
+/* MOVE_ROLL: something burning that rolls. It hits on its way, in a range that grows up to 10, and explodes at the first polygon that
+   blocks projectiles or after SHOT_TIME_MAX. */
 void cEFF_EFM::common_move3()
 {
     cPl *pl = dynamic_cast<cPl *>(obj);
 
     switch (rno0) {
-        case 0:
+        case 0: /* start */
             com_init();
             count = 0;
             copyVec(model->oldPos, model->pos);
@@ -356,7 +358,7 @@ void cEFF_EFM::common_move3()
             model->Hide();
             rno0++;
             break;
-        case 1: {
+        case 1: { /* rolls */
             count++;
             f32 (*localMat)[4] = model->getPartsPtr(0)->getLMat2();
             sceVu0RotMatrixZ(localMat, localMat, -0.6f);
@@ -365,7 +367,7 @@ void cEFF_EFM::common_move3()
             f32 (*worldMat)[4] = model->getPartsPtr(0)->getWMat2();
             if (Game.get_pRoom()->gameNonStopCnt & 1)
                 effect_sys.emi_set(EFF_ROLL_FLASH, worldMat[3], NULL, NULL, model, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-            if (count >= 3) {
+            if (count >= 3) { /* the first frames do no damage */
                 ATK_CK_WORK work;
 
                 work.no = 1;
@@ -384,7 +386,7 @@ void cEFF_EFM::common_move3()
                 if (pl->getId() == LORD_SHINGEN) {
                     work.power = pl->calcAttackPower(&work.attr);
                     work.powerType = pl->getPlPowerType();
-                } else {
+                } else { /* replaces the power from above */
                     work.powerType = ATK_CK_WORK::POWER_LIGHT;
                     work.power = EFM_POWER;
                 }
@@ -418,7 +420,7 @@ void cEFF_EFM::common_move3()
                 if (pl->getId() == LORD_SHINGEN) {
                     work.power = pl->calcAttackPower(&work.attr);
                     work.powerType = pl->getPlPowerType();
-                } else {
+                } else { /* replaces the power from above */
                     work.powerType = ATK_CK_WORK::POWER_LIGHT;
                     work.power = EFM_POWER;
                 }

@@ -157,6 +157,9 @@ int cSetEff::ckEffDraw(int blockNo)
     return 0;
 }
 
+/* Runs the effects of the blocks near the camera: compares the blocks of this frame with those of the previous one (Sys.bufferNo ^ 1), ends
+   the effects of blocks that have been left and starts those of new ones. block stands in for the object of the effects, so that eff_del()
+   finds them. */
 void cSetEff::setEffMove()
 {
     int i;

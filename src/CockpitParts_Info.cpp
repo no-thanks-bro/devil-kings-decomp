@@ -63,6 +63,8 @@ cCockpit_PlayerInfo::~cCockpit_PlayerInfo()
     release();
 }
 
+/* Sets position, width and texture of the four parts of a bar that shows value out of max. The ends keep their width; the one in which the
+   bar ends is cut off together with its texture. The two middle parts share the rest. */
 void SetBar(PolyData *left, PolyData *center1, PolyData *center2, PolyData *right, Work_GradationBar *work, f32 value, f32 max)
 {
     f32 width = value * work->scale;
@@ -137,6 +139,7 @@ void SetBar(PolyData *left, PolyData *center1, PolyData *center2, PolyData *righ
     }
 }
 
+/* SetBar() for a bar with one part in the middle. */
 void SetBar_3parts(PolyData *left, PolyData *center, PolyData *right, Work_GradationBar *work, f32 value, f32 max)
 {
     f32 width = value * work->scale;
@@ -292,6 +295,7 @@ void cCockpit_PlayerInfo::setUpdateFlag()
     stockBarCPoly->setUpdateFlag(cIdObject::UPDATE_XYWH);
 }
 
+/* Requests all images from the draw manager and attaches them to the base. */
 void cCockpit_PlayerInfo::init()
 {
     commonInit();
@@ -511,6 +515,8 @@ void SetPolyGradationGT(PolyData *poly, f32 *left, f32 *right)
     copyVec(poly->g.rgba1, right);
 }
 
+/* Length and colour of the health bar. Its colour is a wave that moves through all four parts: each part gets the colours of the wave at
+   its two ends. When the health is almost gone the whole bar blinks in moribundColor instead. */
 void cCockpit_PlayerInfo::update_LifeBar()
 {
     lifeBarLPoly->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_UV | cIdObject::UPDATE_RGBA_EX);
@@ -524,7 +530,7 @@ void cCockpit_PlayerInfo::update_LifeBar()
     PolyData *center1 = &poly[POLY_LIFE_BAR_C1];
     PolyData *center2 = &poly[POLY_LIFE_BAR_C2];
 
-    f32 angle = PI / (pPl->getInitHp() * work->scale * work->wave);
+    f32 angle = PI / (pPl->getInitHp() * work->scale * work->wave); /* of the wave, per pixel */
     static f32 phase = work->phase;
 
     if (pPl->getHp() > 0) {
@@ -614,6 +620,8 @@ void cCockpit_PlayerInfo::move_LifeBar_idle()
     }
 }
 
+/* Length and colour of the super combo gauge: a wave as in update_LifeBar(), but it stands still. The full gauge has one colour that
+   changes with time. */
 void cCockpit_PlayerInfo::update_SkillBar()
 {
     static f32 frame = 0.0f;
@@ -773,6 +781,7 @@ void cCockpit_PlayerInfo::set_LifeFrameBG()
 {
 }
 
+/* A frame around the health bar that changes its size and colour for work->time frames. idle() starts it when the health is full again. */
 void cCockpit_PlayerInfo::move_LifeBar_Flash()
 {
     Work_BarFlash *work = &data.lifeFlashWork;
@@ -925,6 +934,8 @@ void cCockpit_PlayerInfo::set_SkillFrameBG()
 {
 }
 
+/* A light that runs over the gauge from left to right, again and again while the gauge is not full. At both ends of the bar it is cut off
+   together with its texture: rest is its width inside at the left end, over the width outside at the right end. */
 void cCockpit_PlayerInfo::move_SkillSlider_idle()
 {
     f32 width = data.skillBar.scale * pPl->get_superComboGauge();
@@ -995,6 +1006,7 @@ void cCockpit_PlayerInfo::move_SkillSlider_idle()
     }
 }
 
+/* move_LifeBar_Flash() for the gauge. idle() starts it again and again while the gauge is full. */
 void cCockpit_PlayerInfo::move_SkillBar_Flash()
 {
     Work_GradationBar *bar = &data.skillBar;

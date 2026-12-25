@@ -98,6 +98,7 @@ int cComboRewardItemBox::check_Wall(f32 *setPos, f32 *newPos)
     return 0;
 }
 
+/* Puts the item id at setPos for setTime frames. If isGround is 0 it falls to the ground first and flies to the player wherever he is. */
 void cComboRewardItemBox::init(f32 *setPos, u32 setTime, u8 id)
 {
     VEC newPos;
@@ -196,7 +197,8 @@ void cComboRewardItemBox::init(f32 *setPos, u32 setTime, u8 id)
     PartsInit();
 }
 
-/* Gives back the kind of the item once the player has it. */
+/* One frame: the item falls or bounces, then flies to the player once he has come near. Returns its kind (ITEM_LIFE ...) when he
+   gets it, MOVE_WAIT before it has started and MOVE_NONE otherwise; when its time is over cComboRewardCtrl removes it. */
 int cComboRewardItemBox::move()
 {
     if (waitTime) {
@@ -268,6 +270,7 @@ int cComboRewardItemBox::move()
     if (isGet == 0) {
         if (time <= 0)
             effect_sys.emi_set(EFF_COM_ITEM_FLASH, getPartsPtr(0)->getWMat2()[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    /* it has flown long enough: he gets it even if it has not reached him */
     } else if (getTime > ITEM_GET_TIME_MAX) {
         time = 0;
         return itemId;
@@ -306,6 +309,7 @@ int cComboRewardItemBox::move()
     }
     if (isChange)
         PartsWorldCalc();
+    /* the player is defeated: the item disappears */
     if (pl->hp == -1) {
         if (isGet) {
             time = -1;
