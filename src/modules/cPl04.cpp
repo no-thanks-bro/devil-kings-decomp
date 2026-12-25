@@ -46,6 +46,13 @@ enum
     EFF_RYUHA5_WEP = 0x439
 };
 
+/* Sounds of PL_SE_BANK_PL that only this player has */
+enum
+{
+    SE_SP_COMBO = 10,
+    SE_SP_COMBO_2 = 11
+};
+
 /* The bits of the sequences that only this player has (the common ones: PL_SEQ) */
 enum
 {
@@ -401,6 +408,7 @@ void cPl04::r1_lAttack()
         resetWepMove();
         rno2 = 1;
         plPadInputClear();
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             u32 seq;
@@ -497,7 +505,7 @@ void cPl04::r1_lAttackBack()
 {
 }
 
-/* Five blows with hands and feet, each one if the button is hit again (1, 2); else the way back (3, 4). */
+ /* Five blows with hands and feet, each one if the button is hit again. */
 void cPl04::r1_l2Attack()
 {
     u8 motionNo;
@@ -509,13 +517,15 @@ void cPl04::r1_l2Attack()
         comboStep = 0;
         attackStep = 1;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* the next blow */
         motionNo = MOT_COMBO + comboStep * 2;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         nextOn = 0;
         rno2++;
-    case 2: {
+        /* fall through */
+    case 2: { /* the blow; button hit = back to 1, the fifth is the last */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 if (comboStep == 4) {
@@ -565,10 +575,11 @@ void cPl04::r1_l2Attack()
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA3);
         break;
     }
-    case 3:
+    case 3: /* the way back */
         motionNo = MOT_COMBO_BACK + comboStep * 2;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         rno2++;
+        /* fall through */
     case 4:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -603,6 +614,7 @@ void cPl04::r1_lAttackJump()
             }
             jumpAttackNum++;
         }
+        /* fall through */
     case 1: {
         u32 seqNow = motion.getSeqFlag(MOTION_HALF_0);
         plStatus |= PL_STATUS_ATTACK;
@@ -640,11 +652,11 @@ void cPl04::r1_lAttackJump()
     }
 }
 
-/* A kick from the air: she hangs there (0, 1), comes down with it (2, 3) and lands (4, 5). */
+ /* A kick from the air. */
 void cPl04::r1_hAttackJump()
 {
     switch (rno2) {
-    case 0:
+    case 0: /* preparing: a little up once more */
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP, 0.0f, 10.0f, 0);
         resetWepMove();
         setAttackType(CPL_ATK_TYPE_JUMP_H);
@@ -659,6 +671,7 @@ void cPl04::r1_hAttackJump()
         effect_sys.emi_set(EFF_H_ATTACK_JUMP, NULL, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK,
                            0, 0);
         plWep[WEP_GUN_R]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_JUMP_H);
+        /* fall through */
     case 1:
         if (plStatusOld & PL_STATUS_JUMP_D)
             gravity = gravityDef * 2.3f;
@@ -667,13 +680,14 @@ void cPl04::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2:
+    case 2: /* the blow: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
-    case 3:
+        /* fall through */
+    case 3: /* until the ground is reached */
         plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
             gravity = gravityDef * 6.2f;
@@ -685,7 +699,7 @@ void cPl04::r1_hAttackJump()
         }
         plWep[WEP_GUN_R]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_JUMP_H);
         break;
-    case 4:
+    case 4: /* landing */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LAND, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LAND, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -698,6 +712,7 @@ void cPl04::r1_hAttackJump()
         effect_sys.eff_del(EFF_H_ATTACK_JUMP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, 0);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         copyVec(airMove, unitVec);
+        /* fall through */
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -729,6 +744,7 @@ void cPl04::r1_Attack_ryuha0()
         plPadInputClear();
         attackStep = 1;
         rno2++;
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -744,8 +760,8 @@ void cPl04::r1_Attack_ryuha0()
     }
 }
 
-/* A blow with the long gun that throws the enemies up (0, 1), a shot with it that reaches high up (2, 3) and the end (4, 5).
-   If the attack button is hit during the blow she shoots with the two guns instead, up to nine times (6 to 9). */
+ /* A blow with the long gun that throws the enemies up and a shot with it that reaches high up.
+    If the attack button is hit during the blow she shoots with the two guns instead, up to nine times. */
 void cPl04::r1_Attack_ryuha1()
 {
     u32 seq;
@@ -755,7 +771,7 @@ void cPl04::r1_Attack_ryuha1()
     ckPlFlagBits |= PL_CK_RYUHA1;
     setAttackType(CPL_ATK_TYPE_RYUHA1);
     switch (rno2) {
-    case 0:
+    case 0: /* the blow with the long gun */
         motion.setMotion(motionPtr, MOT_RYUHA1, NULL, 0, sequencePtr, MOT_RYUHA1, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         attackStep = 1;
@@ -768,7 +784,8 @@ void cPl04::r1_Attack_ryuha1()
         nextOn = 0;
         longGunEffOn = 1;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* attack button hit = 6 as soon as the motion allows it (SEQ_NEXT) */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 rno2++;
@@ -791,11 +808,12 @@ void cPl04::r1_Attack_ryuha1()
             work = 0;
         }
         break;
-    case 2:
+    case 2: /* the shot with the long gun */
         motion.setMotion(motionPtr, MOT_RYUHA1_LONG_SHOT, NULL, 0, sequencePtr, MOT_RYUHA1_LONG_SHOT, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         setPlMotionSpeed(this, speed);
         rno2++;
+        /* fall through */
     case 3:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -809,10 +827,11 @@ void cPl04::r1_Attack_ryuha1()
             effect_sys.emi_set(EFF_RYUHA1_WEP, NULL, NULL, plWep[WEP_LONG_GUN]->getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         break;
-    case 4:
+    case 4: /* the way back */
         motion.setMotion(motionPtr, MOT_RYUHA1_END, NULL, 0, sequencePtr, MOT_RYUHA1_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         rno2++;
+        /* fall through */
     case 5:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -824,7 +843,7 @@ void cPl04::r1_Attack_ryuha1()
             }
         }
         break;
-    case 6:
+    case 6: /* the next shots with the two guns */
         motion.setMotion(motionPtr, MOT_RYUHA1_SHOT, NULL, 0, sequencePtr, MOT_RYUHA1_SHOT, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
         nextOn = 0;
@@ -833,7 +852,8 @@ void cPl04::r1_Attack_ryuha1()
         plWep[WEP_GUN_L]->Show();
         plWep[WEP_LONG_GUN]->Hide();
         rno2++;
-    case 7:
+        /* fall through */
+    case 7: /* the shots; attack button hit = back to 6, nine times at most */
         seq = motion.motion[MOTION_HALF_0].seqFlag;
         if (seqCallfreeChk(seq, SEQ_SHOT_R)) {
             setShotEff(this, WEP_GUN_R);
@@ -857,10 +877,11 @@ void cPl04::r1_Attack_ryuha1()
             }
         }
         break;
-    case 8:
+    case 8: /* the way back */
         motion.setMotion(motionPtr, MOT_RYUHA1_SHOT_END, NULL, 0, sequencePtr, MOT_RYUHA1_SHOT_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         rno2++;
+        /* fall through */
     case 9:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -872,7 +893,7 @@ void cPl04::r1_Attack_ryuha1()
     }
 }
 
-/* The gatling gun: it shoots on as long as the button is hit again, ten times and a last one (2, 3); the stick turns her by
+ /* The gatling gun: it shoots on as long as the button is hit again, ten times and a last one; the stick turns her by
    up to 30 degrees to each side. */
 void cPl04::r1_Attack_ryuha2()
 {
@@ -882,7 +903,7 @@ void cPl04::r1_Attack_ryuha2()
     ckPlFlagBits |= PL_CK_RYUHA2;
     setAttackType(CPL_ATK_TYPE_RYUHA2);
     switch (rno2) {
-    case 0:
+    case 0: /* preparing */
         motion.setMotion(motionPtr, MOT_RYUHA2, NULL, 0, sequencePtr, MOT_RYUHA2, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         attackStep = 1;
@@ -895,6 +916,7 @@ void cPl04::r1_Attack_ryuha2()
         if (check_EmPl() != 1)
             CamWork.SetGatlingMode();
         rno2++;
+        /* fall through */
     case 1: {
         /* GUESS: how it was written; it is always true, the gun is there at once */
         int isShown = plWep[WEP_GATLING]->alpha + 8 >= 0;
@@ -909,7 +931,7 @@ void cPl04::r1_Attack_ryuha2()
         }
         break;
     }
-    case 2:
+    case 2: /* the next shots, or no button was hit: 4 */
         if (nextOn == 0) {
             rno2 = 4;
             break;
@@ -918,7 +940,8 @@ void cPl04::r1_Attack_ryuha2()
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         nextOn = 0;
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* the shots; the button asks for the next ones */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 rno2 = 2;
@@ -949,10 +972,11 @@ void cPl04::r1_Attack_ryuha2()
                 nextOn = 1;
         }
         break;
-    case 4:
+    case 4: /* the way back, the gun fades away */
         motion.setMotion(motionPtr, MOT_RYUHA2_END, NULL, 0, sequencePtr, MOT_RYUHA2_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         rno2++;
+        /* fall through */
     case 5:
         if (plWep[WEP_GATLING]->alpha < 8)
             plWep[WEP_GATLING]->alpha = 0;
@@ -982,13 +1006,15 @@ void cPl04::r1_Attack_ryuha3()
         comboStep = 0;
         attackStep = 1;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* the next blow */
         motionNo = MOT_COMBO + comboStep * 2;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         nextOn = 0;
         rno2++;
-    case 2:
+        /* fall through */
+    case 2: /* the blow; button hit = back to 1, the fifth is the last */
         if (check_EmPl())
             nextOn = 1;
         else if (cPl04_Keyck_ryuha3_0() == 1)
@@ -1036,10 +1062,11 @@ void cPl04::r1_Attack_ryuha3()
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA3);
         break;
-    case 3:
+    case 3: /* the way back */
         motionNo = MOT_COMBO_BACK + comboStep * 2;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         rno2++;
+        /* fall through */
     case 4:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -1049,8 +1076,8 @@ void cPl04::r1_Attack_ryuha3()
     }
 }
 
-/* The camera looks through her eyes: she walks with the stick, the attack button shoots (3), the button of the style
-   ends it (4, 5). */
+ /* The camera looks through her eyes: she walks with the stick, the attack button shoots, the second attack button
+    ends it. */
 void cPl04::r1_Attack_ryuha4()
 {
     u8 motionNo = 0;
@@ -1068,7 +1095,7 @@ void cPl04::r1_Attack_ryuha4()
     ckPlFlagBits |= PL_CK_RYUHA4;
     setAttackType(CPL_ATK_TYPE_RYUHA4);
     switch (rno2) {
-    case 0:
+    case 0: /* preparing */
         motion.setMotion(motionPtr, MOT_RYUHA4, NULL, 0, sequencePtr, MOT_RYUHA4, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         attackStep = 1;
@@ -1082,13 +1109,14 @@ void cPl04::r1_Attack_ryuha4()
         if (check_EmPl() != 1)
             CamWork.SetFPSMode();
         rno2 = 1;
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 rno2 = 2;
         }
         break;
-    case 2:
+    case 2: /* she aims; from here on legs and arms have motions of their own */
         blend = 0.0f;
         motion.setMotionHalf(motionPtr, MOT_RYUHA4_STAND, sequencePtr, MOT_RYUHA4_STAND, 0.0f, blend,
                              _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP, MOTION_HALF_0);
@@ -1098,7 +1126,7 @@ void cPl04::r1_Attack_ryuha4()
         rno2 = 3;
         motion.moveMotion();
         break;
-    case 3: {
+    case 3: { /* walking and shooting, until the second attack button is pressed */
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
         seq |= motion.motion[MOTION_HALF_1].seqFlag;
         if (cPl04_Keyck_ryuha4_0() == 1) {
@@ -1187,7 +1215,7 @@ void cPl04::r1_Attack_ryuha4()
         }
         break;
     }
-    case 4:
+    case 4: /* the way back */
         blend = 0.0f;
         motion.setMotion(motionPtr, MOT_RYUHA4_END, NULL, 0, sequencePtr, MOT_RYUHA4_END, 0.0f, blend,
                          _Motion::FLAG_ROOT_MOVE);
@@ -1198,6 +1226,7 @@ void cPl04::r1_Attack_ryuha4()
         stopMove[3] = 1.0f;
         Settokusyu_trans(stopMove, turnAng);
         rno2++;
+        /* fall through */
     case 5:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -1228,6 +1257,7 @@ void cPl04::r1_Attack_ryuha5()
         attackStep = 1;
         work = 0;
         rno2++;
+        /* fall through */
     case 1: {
         if (work != 3) {
             if (work == 0)
@@ -1294,7 +1324,7 @@ void cPl04::r1_spCombo()
             effPos[1] = y + 2.0f; /* a slip: only on snow, so that the height of the water is never used */
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         effect_sys.emi_set(EFF_SP_COMBO, effPos, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        plSeReq3D(PL_SE_BANK_PL, 10, pos);
+        plSeReq3D(PL_SE_BANK_PL, SE_SP_COMBO, pos);
         rno2++;
         break;
     }
@@ -1323,7 +1353,7 @@ void cPl04::r1_spCombo()
         effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         Flg_off(Sys.stopFlag, STOP_ENEMY);
         padVibReq(PL_VIB_1, 87, 0, 0x80, 0, 0, NULL);
-        plSeReq3D(PL_SE_BANK_PL, 11, pos);
+        plSeReq3D(PL_SE_BANK_PL, SE_SP_COMBO_2, pos);
     }
 }
 

@@ -578,7 +578,9 @@ struct PL_CAMERA_FILE
    blow back; kakku = to glide; tame = to gather strength; uma = a horse; piyo = dazed; huttobi = thrown far away;
    hikiyose = pulled near; utu, ao = on its face, on its back; oki = to get up; gaman = to bear a blow without reeling;
    zanzou = the trail of a weapon; tokusyu = a special movement; tobi = something thrown; kabe = a wall.
-   Numbers in brackets in the comment on an attack, "it falls down (2, 3)", are the values of rno2 for that part of it. */
+   A step (r1_...) is cut into parts by rno2, and most of them come in pairs: the first one starts a motion and goes on into
+   the second one, which runs each frame until that motion ends. What a part does is said behind its case; numbers in these
+   comments, "button held = 2", are the value that rno2 gets. */
 class cPl : public cEnemyHuman
 {
 public:
@@ -622,7 +624,7 @@ public:
         CPL_ATK_TYPE_UMA,        /* from the back of a horse */
         CPL_ATK_TYPE_FIRE_SHOT,  /* only cPl13 */
         CPL_ATK_TYPE_L2,         /* the second attack */
-        CPL_ATK_TYPE_ROKU_RENDA, /* only cPl01: its second attack in the state CK_PLFLG_ROKU */
+        CPL_ATK_TYPE_ROKU_RENDA, /* only cPl01: its second attack in the state CK_ROKU */
         CPL_ATK_TYPE_NONE = 19,
         CPL_ATK_TYPE_MAX
     };

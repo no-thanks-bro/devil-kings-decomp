@@ -28,9 +28,9 @@ void cEPl01::sub_move()
         setMotionSpeed(this, 1.5f);
     if (rno1 == PL_RNO1_RYUHA2)
         plStatus |= PL_STATUS_NO_TURN;
-    if (ck_PlFlag(CK_PLFLG_ROKU) == 1)
+    if (ck_PlFlag(CK_ROKU) == 1)
         kaihiTimer = 10;
     eplSubMove();
-    if (ck_PlFlag(CK_PLFLG_ROKU) == 1)
+    if (ck_PlFlag(CK_ROKU) == 1)
         padOn &= ~PL_PAD_TAME;
 }

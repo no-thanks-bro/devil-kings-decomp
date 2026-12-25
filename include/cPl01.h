@@ -59,11 +59,11 @@ public:
     };
     enum /* cPl::ckPlFlagBits */
     {
-        CK_PLFLG_BEAM = 0x2,         /* it gathers strength for its beam, or shoots it */
-        CK_PLFLG_ROKU = 0x4,         /* it has all six swords in its hands */
-        CK_PLFLG_WEP_EFF = 0x8,      /* the effect of the weapon is there */
-        CK_PLFLG_WEP1_EFF = 0x10,    /* the same for each of the six swords of the weapon 1, six bits */
-        CK_PLFLG_WEP_EFF_EVT = 0x1000 /* the effect of the weapon in a scene */
+        CK_BEAM = 0x2,             /* it gathers strength for its beam, or shoots it */
+        CK_ROKU = 0x4,             /* it has all six swords in its hands */
+        CK_WEP_EFF = 0x8,          /* the effect of the weapon is there */
+        CK_WEP1_EFF = 0x10,        /* the same for each of the six swords of the weapon 1, six bits */
+        CK_WEP_EFF_EVENT = 0x1000  /* the effect of the weapon in a scene */
     };
     enum
     {
@@ -110,7 +110,7 @@ public:
     virtual int cPl01_Keyck_ryuha4_0();
     virtual void jumpRateSet()
     {
-        if (ck_PlFlag(CK_PLFLG_ROKU) == 1) {
+        if (ck_PlFlag(CK_ROKU) == 1) {
             speedY = 3.0f;
             gravity = 0.14f;
         } else {
@@ -121,7 +121,7 @@ public:
     virtual int plJumpMotCk()
     {
         int motionNo = motion.motion[MOTION_HALF_0].motionNo;
-        if (ck_PlFlag(CK_PLFLG_ROKU) == 1) {
+        if (ck_PlFlag(CK_ROKU) == 1) {
             if (motionNo != MOT_ROKU_JUMP_U && motionNo != MOT_ROKU_JUMP_D)
                 return 1;
             return 0;
@@ -131,12 +131,12 @@ public:
             return 0;
         }
     }
-    virtual int get_jumpLand_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? MOT_ROKU_JUMP_LAND : PL_MOT_JUMP_LAND; }
-    virtual int get_jumpD_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? MOT_ROKU_JUMP_D : PL_MOT_JUMP_D; }
-    virtual int get_jumpU_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? MOT_ROKU_JUMP_U : PL_MOT_JUMP_U; }
-    virtual int get_jumpU0_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? MOT_ROKU_JUMP_U0 : PL_MOT_JUMP_U0; }
-    virtual int get_run_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? MOT_ROKU_RUN : PL_MOT_RUN; }
-    virtual int get_wait_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? MOT_ROKU_WAIT : PL_MOT_WAIT; }
+    virtual int get_jumpLand_motNo() { return ck_PlFlag(CK_ROKU) == 1 ? MOT_ROKU_JUMP_LAND : PL_MOT_JUMP_LAND; }
+    virtual int get_jumpD_motNo() { return ck_PlFlag(CK_ROKU) == 1 ? MOT_ROKU_JUMP_D : PL_MOT_JUMP_D; }
+    virtual int get_jumpU_motNo() { return ck_PlFlag(CK_ROKU) == 1 ? MOT_ROKU_JUMP_U : PL_MOT_JUMP_U; }
+    virtual int get_jumpU0_motNo() { return ck_PlFlag(CK_ROKU) == 1 ? MOT_ROKU_JUMP_U0 : PL_MOT_JUMP_U0; }
+    virtual int get_run_motNo() { return ck_PlFlag(CK_ROKU) == 1 ? MOT_ROKU_RUN : PL_MOT_RUN; }
+    virtual int get_wait_motNo() { return ck_PlFlag(CK_ROKU) == 1 ? MOT_ROKU_WAIT : PL_MOT_WAIT; }
 
     s16 rokuTime;         /* 0x16F0: frames until it puts five of the six swords away again */
     s16 tameTime;         /* 0x16F2: for how many frames the button of the style 4 was held */

@@ -63,6 +63,12 @@ enum
     EFF_L2_ATTACK = 0x3F0
 };
 
+/* Sounds of PL_SE_BANK_PL that only this player has */
+enum
+{
+    SE_HINOTAMA = 10
+};
+
 /* cPl05::holdState: the button that gathers strength for a style */
 enum
 {
@@ -208,6 +214,7 @@ void cPl05::r1_lAttack()
         attackStep++;
         rno2 = 1;
         plPadInputClear();
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -254,6 +261,7 @@ void cPl05::r1_lAttackBack()
                          PL_MOT_L_ATTACK_BACK + (attackStep - 1) * 2, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         rno2 = 1;
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_L_ATTACK_BACK;
         if (!motStopTimer) {
@@ -285,6 +293,7 @@ void cPl05::r1_l2Attack()
         shotAng = Adjust_theta(70.0f * (PI / 180.0f));
         timer = 0;
         timer2 = 0;
+        /* fall through */
     case 1:
         if (timer == 0 && (padBit & PL_PAD_BIT_ATTACK_2)) {
             shotNum++;
@@ -308,7 +317,7 @@ void cPl05::r1_l2Attack()
                 effAng[0] = 0.0f;
                 effect_sys.emi_set(EFF_L2_ATTACK, effPos, effAng, NULL, this, cEFF_EFM::EFM_ATK_L2, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 effect_sys.emi_set(EFF_L2_ATTACK_2, effPos, effAng, NULL, this, cEFF_EFM::EFM_ATK_L2, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-                plSeReq3D(PL_SE_BANK_PL, 10, effPos);
+                plSeReq3D(PL_SE_BANK_PL, SE_HINOTAMA, effPos);
                 shotNum--;
                 plFlag &= ~PLFLG_COMBO_TIMER_STOP;
                 timer = shotNum;
@@ -339,6 +348,7 @@ void cPl05::r1_lAttackJump()
             plStatus |= PL_STATUS_JUMP_U;
         }
         plSeReq3D(PL_SE_BANK_PL, PL_SE_L_ATTACK_JUMP, pos);
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -363,11 +373,11 @@ void cPl05::r1_lAttackJump()
     }
 }
 
-/* The heavy blow in the air: he hangs there (0, 1), comes down with it (2, 3) and lands (4, 5). */
+ /* The heavy blow in the air. */
 void cPl05::r1_hAttackJump()
 {
     switch (rno2) {
-    case 0:
+    case 0: /* preparing: a little up once more */
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP, 0.0f, 10.0f, 0);
         resetWepMove();
         setAttackType(CPL_ATK_TYPE_JUMP_H);
@@ -379,6 +389,7 @@ void cPl05::r1_hAttackJump()
         plStatus &= ~PL_STATUS_JUMP_D;
         plStatusOld &= ~PL_STATUS_JUMP_D;
         plPadInputClear();
+        /* fall through */
     case 1:
         setDmCnt(1);
         if (plStatusOld & PL_STATUS_JUMP_D)
@@ -388,13 +399,14 @@ void cPl05::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2:
+    case 2: /* the blow: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
-    case 3:
+        /* fall through */
+    case 3: /* until the ground is reached */
         plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
             gravity = gravityDef * 2.3f;
@@ -406,7 +418,7 @@ void cPl05::r1_hAttackJump()
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_H);
         break;
-    case 4:
+    case 4: /* landing */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LAND, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LAND, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -414,6 +426,7 @@ void cPl05::r1_hAttackJump()
         timer = 0;
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         copyVec(airMove, unitVec);
+        /* fall through */
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -446,7 +459,7 @@ void cPl05::r1_hAttackJump()
     }
 }
 
-/* He gathers strength while the button is held (2, 3) and then turns round and round, faster and faster (6, 7): 2 to 20 turns,
+ /* He gathers strength while the button is held and then turns round and round, faster and faster: 2 to 20 turns,
    one for each 15 frames. The stick pushes him along (cPl05_Keyck_ryuha0_2). Who lets the button go early gets 2. */
 void cPl05::r1_Attack_ryuha0()
 {
@@ -455,7 +468,7 @@ void cPl05::r1_Attack_ryuha0()
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_NO_FLINCH;
     setAttackType(CPL_ATK_TYPE_RYUHA0);
     switch (rno2) {
-    case 0:
+    case 0: /* preparing */
         plFlag |= PLFLG_CAMERA;
         plCameraReq(0, 0);
         motion.setMotion(motionPtr, MOT_RYUHA0, NULL, 0, sequencePtr, MOT_RYUHA0, 0.0f, 10.0f,
@@ -465,7 +478,8 @@ void cPl05::r1_Attack_ryuha0()
         holdState = HOLD_ON;
         holdTime = 20;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* at its end: button let go for more than 20 frames = 4, else 2 */
         plStatus |= PL_STATUS_ATTACK;
         if (cPl05_Keyck_ryuha0_0())
             holdTime--;
@@ -478,7 +492,7 @@ void cPl05::r1_Attack_ryuha0()
             }
         }
         break;
-    case 2:
+    case 2: /* gathering strength */
         motion.setMotion(motionPtr, MOT_RYUHA0_TAME, NULL, 0, sequencePtr, MOT_RYUHA0_TAME, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         plPadInputClear();
@@ -490,7 +504,8 @@ void cPl05::r1_Attack_ryuha0()
         plSeReq2D(PL_SE_BANK_USERYUHA, 0, 0, pos);
         timer4 = 76;
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* until the button is let go or the motion ends */
         if (cPl05_Keyck_ryuha0_1())
             holdTime++;
         else
@@ -511,7 +526,7 @@ void cPl05::r1_Attack_ryuha0()
         if (holdState > HOLD_ON)
             rno2++;
         break;
-    case 4:
+    case 4: /* the last moment before the turns */
         motion.setMotion(motionPtr, MOT_RYUHA0_READY, NULL, 0, sequencePtr, MOT_RYUHA0_READY, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
@@ -519,6 +534,7 @@ void cPl05::r1_Attack_ryuha0()
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq2D(PL_SE_BANK_USERYUHA, 4, 0, pos);
         rno2++;
+        /* fall through */
     case 5:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -526,7 +542,7 @@ void cPl05::r1_Attack_ryuha0()
                 rno2++;
         }
         break;
-    case 6:
+    case 6: /* the turns, their number from the time the button was held */
         motion.setMotion(motionPtr, MOT_RYUHA0_ATTACK, NULL, 0, sequencePtr, MOT_RYUHA0_ATTACK, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         plPadInputClear();
@@ -541,7 +557,8 @@ void cPl05::r1_Attack_ryuha0()
         plCameraReq(1, 0);
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA0);
         rno2++;
-    case 7:
+        /* fall through */
+    case 7: /* until all turns are done; the stick pushes him along */
         ryuhaSpeed *= 1.005f;
         plStatus |= PL_STATUS_NO_FLINCH | PL_STATUS_ATTACK;
         if (ryuhaSpeed > 4.0f)
@@ -567,7 +584,7 @@ void cPl05::r1_Attack_ryuha0()
             }
         }
         break;
-    case 8:
+    case 8: /* the way back */
         motion.setMotion(motionPtr, MOT_RYUHA0_END, NULL, 0, sequencePtr, MOT_RYUHA0_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
@@ -576,6 +593,7 @@ void cPl05::r1_Attack_ryuha0()
         plPadInputClear();
         plSeReq3D(PL_SE_BANK_USERYUHA, 9, pos);
         rno2++;
+        /* fall through */
     case 9:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -614,13 +632,13 @@ int cPl05::cPl05_Keyck_ryuha0_2()
     }
 }
 
-/* He gives up life for the special gauge, 50 in every second frame, as long as the button is held, life is left and the gauge
-   is not full (2, 3). */
+ /* He gives up life for the special gauge, 50 in every second frame, as long as the button is held, life is left and the gauge
+    is not full. */
 void cPl05::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_NO_FLINCH;
     switch (rno2) {
-    case 0:
+    case 0: /* preparing */
         plFlag |= PLFLG_CAMERA;
         plCameraReq(3, 0);
         setAttackType(CPL_ATK_TYPE_RYUHA1);
@@ -630,6 +648,7 @@ void cPl05::r1_Attack_ryuha1()
         attackStep = 1;
         timer4 = 12;
         rno2++;
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -638,7 +657,7 @@ void cPl05::r1_Attack_ryuha1()
                 plSeReq2D(PL_SE_BANK_USERYUHA, 0, 0, pos);
         }
         break;
-    case 2:
+    case 2: /* life for the gauge */
         motion.setMotion(motionPtr, MOT_RYUHA1_LOOP, NULL, 0, sequencePtr, MOT_RYUHA1_LOOP, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         plPadInputClear();
@@ -647,7 +666,8 @@ void cPl05::r1_Attack_ryuha1()
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         timer4 = 52;
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* until the button is let go, no life is left or the gauge is full */
         if (!motStopTimer) {
             if (motion.moveMotion())
                 effect_sys.emi_set(EFF_RYUHA1, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
@@ -666,7 +686,7 @@ void cPl05::r1_Attack_ryuha1()
             plSeReq2D(PL_SE_BANK_USERYUHA, 2, 0, pos);
         }
         break;
-    case 4:
+    case 4: /* the way back */
         motion.setMotion(motionPtr, MOT_RYUHA1_END, NULL, 0, sequencePtr, MOT_RYUHA1_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
@@ -676,6 +696,7 @@ void cPl05::r1_Attack_ryuha1()
         plPadInputClear();
         plSeReq2D(PL_SE_BANK_USERYUHA, 4, 0, pos);
         rno2++;
+        /* fall through */
     case 5:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -707,6 +728,7 @@ void cPl05::r1_Attack_ryuha2()
         attackStep = 1;
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA2);
         rno2++;
+        /* fall through */
     case 1: {
         plStatus |= PL_STATUS_ATTACK;
         u32 effSeq = motion.motion[MOTION_HALF_0].seqFlag;
@@ -736,13 +758,13 @@ void cPl05::r1_Attack_ryuha2()
     }
 }
 
-/* He gathers strength while the button is held, 90 frames at most (2, 3), and strikes the ground (4, 5): what comes out of it
-   goes forward in 2, 3 or 5 steps (6, 7). */
+ /* He gathers strength while the button is held, 90 frames at most, and strikes the ground: what comes out of it
+    goes forward in 2, 3 or 5 steps. */
 void cPl05::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_NO_FLINCH;
     switch (rno2) {
-    case 0:
+    case 0: /* preparing */
         plFlag |= PLFLG_CAMERA;
         plCameraReq(5, 0);
         setAttackType(CPL_ATK_TYPE_RYUHA3);
@@ -752,6 +774,7 @@ void cPl05::r1_Attack_ryuha3()
         attackStep = 1;
         timer4 = 30;
         rno2++;
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -761,7 +784,7 @@ void cPl05::r1_Attack_ryuha3()
                 plSeReq3D(PL_SE_BANK_USERYUHA, 0, pos);
         }
         break;
-    case 2:
+    case 2: /* gathering strength */
         motion.setMotion(motionPtr, MOT_RYUHA3_TAME, NULL, 0, sequencePtr, MOT_RYUHA3_TAME, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         plPadInputClear();
@@ -772,7 +795,8 @@ void cPl05::r1_Attack_ryuha3()
         holdState = HOLD_ON;
         holdTime = 0;
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* until the button is let go or the motion ends */
         plStatus |= PL_STATUS_ATTACK;
         if (holdTime % 30 == 0) {
             timer3++;
@@ -797,11 +821,12 @@ void cPl05::r1_Attack_ryuha3()
         if (holdState > HOLD_ON)
             rno2++;
         break;
-    case 4:
+    case 4: /* the last moment before the blow */
         motion.setMotion(motionPtr, MOT_RYUHA3_READY, NULL, 0, sequencePtr, MOT_RYUHA3_READY, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plCameraReq(6, 0);
         rno2++;
+        /* fall through */
     case 5:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -809,7 +834,7 @@ void cPl05::r1_Attack_ryuha3()
                 rno2++;
         }
         break;
-    case 6:
+    case 6: /* the blow, how far it goes from the time the button was held */
         motion.setMotion(motionPtr, MOT_RYUHA3_ATTACK, NULL, 0, sequencePtr, MOT_RYUHA3_ATTACK, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         attackStep = 1;
@@ -839,7 +864,8 @@ void cPl05::r1_Attack_ryuha3()
         padVibReq(PL_VIB_1, 30, 0, 0x80, 0, 0, NULL);
         plSeReq3D(PL_SE_BANK_USERYUHA, 2, pos);
         rno2++;
-    case 7:
+        /* fall through */
+    case 7: /* every 10 frames it comes out of the ground one step further */
         plStatus |= PL_STATUS_NO_FLINCH | PL_STATUS_ATTACK;
         if (timer3 % 10 == 0) {
             timer2++;
@@ -900,7 +926,7 @@ void cPl05::r1_Attack_ryuha3()
             plSeReq3D(PL_SE_BANK_USERYUHA, 4, pos);
         }
         break;
-    case 8:
+    case 8: /* the way back */
         motion.setMotion(motionPtr, MOT_RYUHA3_END, NULL, 0, sequencePtr, MOT_RYUHA3_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
@@ -908,6 +934,7 @@ void cPl05::r1_Attack_ryuha3()
         resetEvtCam();
         resetAttackStep();
         rno2++;
+        /* fall through */
     case 9:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -978,6 +1005,7 @@ void cPl05::r1_spPrepare()
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         timer = 0;
         rno2++;
+        /* fall through */
     case 1:
         timer++;
         plStatus |= PL_STATUS_NO_TURN;
@@ -1035,7 +1063,7 @@ void cPl05::plCk()
                 effAng[1] = Adjust_theta(effAng[1] + Rand_set_sp1_1() * (PI / 4.0f));
                 effect_sys.emi_set(EFF_SP_FIRE, effPos, effAng, NULL, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-                plSeReq3D(PL_SE_BANK_PL, 10, effPos);
+                plSeReq3D(PL_SE_BANK_PL, SE_HINOTAMA, effPos);
             }
             set_SpStatData_1(SP_STAT_ATK, 1000.0f);
         } else {

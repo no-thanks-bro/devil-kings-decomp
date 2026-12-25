@@ -36,7 +36,7 @@ public:
     s16 ryuhaNext;        /* 0x16F2: style 1 goes on */
     u8 field_0x16f4[0x2]; /* 0x16F4: not used */
     u8 ryuhaCount;        /* 0x16F6: style 1: how often the button was pressed; style 3: frames since the shot */
-    u8 ryuhaKeyMax;       /* 0x16F7: style 1: how often it must be pressed for the next round */
+    u8 ryuhaKeyMax;       /* 0x16F7: style 1: how often it must be pressed since the beginning for the next round */
     u8 endEffOn;          /* 0x16F8: the effect at the end of style 3 */
     u8 shotMotionNo;      /* 0x16F9: style 3: the motion of this shot */
     s16 aimTime;          /* 0x16FA: style 3: frames until it ends by itself */

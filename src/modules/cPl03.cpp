@@ -52,6 +52,12 @@ enum
     EFF_L2_DOUBLE = 0x4E0
 };
 
+/* Sounds of PL_SE_BANK_PL that only this player has */
+enum
+{
+    SE_L2_ATTACK = 0
+};
+
 enum
 {
     EVENT_FILE_END = 0x770, /* GUESS: a scene at whose end his weapons lose their effects */
@@ -263,6 +269,7 @@ void cPl03::r1_lAttack()
         attackStep++;
         rno2 = 1;
         plPadInputClear();
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -307,6 +314,7 @@ void cPl03::r1_lAttackBack()
                          PL_MOT_L_ATTACK_BACK + (attackStep - 1) * 2, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         rno2 = 1;
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_L_ATTACK_BACK;
         if (!motStopTimer) {
@@ -340,6 +348,7 @@ void cPl03::r1_l2Attack()
         attackStep++;
         rno2 = 1;
         plPadInputClear();
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (equipFlag & PL_EQUIPFLG_L2_STRONG)
@@ -373,7 +382,7 @@ void cPl03::r1_l2Attack()
                 if (motionNo == l2Eff[i].motionNo && motFramePassCheck(l2Eff[i].frame)) {
                     effect_sys.emi_set(EFF_L2_ATTACK, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                    plSeReq3D(PL_SE_BANK_PL, 0, pos);
+                    plSeReq3D(PL_SE_BANK_PL, SE_L2_ATTACK, pos);
                 }
             }
         }
@@ -390,6 +399,7 @@ void cPl03::r1_l2AttackBack()
                          MOT_L2_ATTACK_BACK + (attackStep - 1) * 2, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         rno2 = 1;
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_L_ATTACK_BACK;
         if (!motStopTimer) {
@@ -427,6 +437,7 @@ void cPl03::r1_lAttackJump()
             gravity = gravityDef;
         }
         plSeReq3D(PL_SE_BANK_PL, PL_SE_L_ATTACK_JUMP, pos);
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_ATK_HIT) {
@@ -466,11 +477,11 @@ void cPl03::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* The heavy blow in the air: he hangs there (0, 1), comes down with it (2, 3) and lands (4, 5). */
+ /* The heavy blow in the air. */
 void cPl03::r1_hAttackJump()
 {
     switch (rno2) {
-    case 0:
+    case 0: /* preparing: a little up once more */
         motion.setMotion(motionPtr, MOT_H_ATTACK_JUMP, NULL, 0, sequencePtr, MOT_H_ATTACK_JUMP, 0.0f, 10.0f, 0);
         resetWepMove();
         setAttackType(CPL_ATK_TYPE_JUMP_H);
@@ -485,6 +496,7 @@ void cPl03::r1_hAttackJump()
         effect_sys.emi_set(EFF_H_ATTACK_WEP, NULL, NULL, plWep[WEP_CLOAK]->getPartsPtr(5)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_H_ATTACK, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        /* fall through */
     case 1:
         if (plStatusOld & PL_STATUS_JUMP_D)
             gravity = gravityDef * 2.3f;
@@ -493,13 +505,14 @@ void cPl03::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2:
+    case 2: /* the blow: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
-    case 3:
+        /* fall through */
+    case 3: /* until the ground is reached */
         plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
             gravity = gravityDef * 2.3f;
@@ -511,7 +524,7 @@ void cPl03::r1_hAttackJump()
         }
         plWep[0]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_JUMP_H);
         break;
-    case 4:
+    case 4: /* landing */
         rno2++;
         motion.setMotion(motionPtr, MOT_H_ATTACK_JUMP_LAND, NULL, 0, sequencePtr, MOT_H_ATTACK_JUMP_LAND, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -524,6 +537,7 @@ void cPl03::r1_hAttackJump()
             effect_sys.emi_set(EFF_LAND, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         copyVec(airMove, unitVec);
+        /* fall through */
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -551,13 +565,14 @@ void cPl03::r1_Attack_ryuha0()
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
     setAttackType(CPL_ATK_TYPE_RYUHA0);
     switch (rno2) {
-    case 0:
+    case 0: /* where the row begins */
         rowStep = attackStep;
         if (attackStep == 0)
             attackStep = 1;
         rowL2 = 1;
         rno2++;
-    case 1: {
+        /* fall through */
+    case 1: { /* the next blow */
         u8 motionNo;
         if (!rowL2) {
             motionNo = PL_MOT_L_ATTACK + rowStep * 2;
@@ -573,7 +588,8 @@ void cPl03::r1_Attack_ryuha0()
         rno2++;
         nextAttack = 0;
     }
-    case 2:
+        /* fall through */
+    case 2: /* the blow; a button asks for the next one */
         if (check_EmPl()) {
             nextAttack = 1;
             rowL2 = 1;
@@ -597,7 +613,7 @@ void cPl03::r1_Attack_ryuha0()
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA0);
         break;
-    case 3: {
+    case 3: { /* the way back */
         u8 motionNo;
         if (!rowL2)
             motionNo = PL_MOT_L_ATTACK_BACK + rowStep * 2;
@@ -606,7 +622,8 @@ void cPl03::r1_Attack_ryuha0()
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         rno2++;
     }
-    case 4:
+        /* fall through */
+    case 4: /* the next blow was asked for = back to 1 */
         if (nextAttack == 1) {
             rowStep++;
             attackStep++;
@@ -675,6 +692,7 @@ void cPl03::r1_Attack_ryuha1()
         attackStep = 1;
         plPadInputClear();
         rno2++;
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -706,6 +724,7 @@ void cPl03::r1_Attack_ryuha2()
         attackStep = 1;
         effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, getPartsPtr(PL_PARTS_HAND_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         rno2++;
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -764,6 +783,7 @@ void cPl03::r1_Attack_ryuha3()
             plWep[WEP_CHAOS + i]->ownMotionTime = 0;
         }
         rno2++;
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -812,6 +832,7 @@ void cPl03::chaos_end_check()
                                    plWep[WEP_CHAOS + 3], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 plSeReq2D(PL_SE_BANK_USERYUHA, 1, 0, plWep[WEP_CHAOS + 3]->pos);
             }
+            /* fall through */
         case 3:
             if (!(chaosBit & 0x4)) {
                 plWep[WEP_CHAOS + 2]->ownMotion |= cPlWep0307::CHAOS_FULL;
@@ -820,6 +841,7 @@ void cPl03::chaos_end_check()
                                    plWep[WEP_CHAOS + 2], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 plSeReq2D(PL_SE_BANK_USERYUHA, 1, 0, plWep[WEP_CHAOS + 3]->pos); /* a slip: + 2 was meant */
             }
+            /* fall through */
         case 2:
             if (!(chaosBit & 0x2)) {
                 plWep[WEP_CHAOS + 1]->ownMotion |= cPlWep0307::CHAOS_FULL;
@@ -828,6 +850,7 @@ void cPl03::chaos_end_check()
                                    plWep[WEP_CHAOS + 1], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 plSeReq2D(PL_SE_BANK_USERYUHA, 1, 0, plWep[WEP_CHAOS + 1]->pos);
             }
+            /* fall through */
         case 1:
             if (!(chaosBit & 0x1)) {
                 plWep[WEP_CHAOS]->ownMotion |= cPlWep0307::CHAOS_FULL;
@@ -836,6 +859,7 @@ void cPl03::chaos_end_check()
                                    plWep[WEP_CHAOS], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 plSeReq2D(PL_SE_BANK_USERYUHA, 1, 0, plWep[WEP_CHAOS]->pos);
             }
+            /* fall through */
         case 0:
             break;
         }
@@ -922,7 +946,7 @@ void cPl03::chaos_end_check()
     }
 }
 
-/* The darkness around him begins (0, 1); when its time is over it goes away (0, 2). What it does: drein_end_check. */
+ /* The darkness around him begins; when its time is over this starts once more and ends it. What it does: drein_end_check. */
 void cPl03::r1_Attack_ryuha4()
 {
     u8 motionNo = 0;
@@ -932,7 +956,7 @@ void cPl03::r1_Attack_ryuha4()
     ckPlFlagBits |= PL_CK_RYUHA4;
     plFlag |= PLFLG_NO_REEL;
     switch (rno2) {
-    case 0:
+    case 0: /* it begins (1), or its time is over (2) */
         if (dreinStep >= 2) {
             plFlag &= ~PLFLG_NO_RYUHA;
             plStatus &= ~PL_STATUS_NO_GUARD;
@@ -952,7 +976,8 @@ void cPl03::r1_Attack_ryuha4()
         }
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
-    case 1:
+        /* fall through */
+    case 1: /* it begins at frame 78 */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
@@ -964,7 +989,7 @@ void cPl03::r1_Attack_ryuha4()
                                0, 0);
         }
         break;
-    case 2:
+    case 2: /* it is over */
         plFlag &= ~PLFLG_NO_RYUHA;
         plStatus &= ~PL_STATUS_NO_GUARD;
         ckPlFlagBits &= ~PL_CK_RYUHA4;
@@ -1082,18 +1107,19 @@ void cPl03::drein_end_check()
     }
 }
 
-/* Two blows, the second one throws the enemies up (0, 1); then he jumps after them (2, 3). */
+ /* Two blows, the second one throws the enemies up; then he jumps after them. */
 void cPl03::r1_Attack_ryuha5()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
     setAttackType(CPL_ATK_TYPE_RYUHA5);
     switch (rno2) {
-    case 0:
+    case 0: /* the two blows */
         motion.setMotion(motionPtr, MOT_RYUHA5, NULL, 0, sequencePtr, MOT_RYUHA5, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         attackStep = 1;
         plPadInputClear();
         effect_sys.emi_set(EFF_RYUHA5, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         rno2++;
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -1103,7 +1129,7 @@ void cPl03::r1_Attack_ryuha5()
             attackStep = 2;
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA5);
         break;
-    case 2:
+    case 2: /* up after the enemies */
         plFlag |= PLFLG_AIR;
         plStatus |= PL_STATUS_JUMP_U;
         motion.setMotion(motionPtr, MOT_RYUHA5_JUMP, NULL, 0, sequencePtr, MOT_RYUHA5_JUMP, 0.0f, 10.0f,
@@ -1116,7 +1142,8 @@ void cPl03::r1_Attack_ryuha5()
         gravity = 0.3f * 0.1f;
         effect_sys.emi_set(EFF_RYUHA5_JUMP, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* at its end he falls */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 plPadInputClear();

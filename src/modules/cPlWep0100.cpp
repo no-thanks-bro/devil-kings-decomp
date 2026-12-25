@@ -127,7 +127,7 @@ void cPlWep0100::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
 {
     switch (attackPosScaleType) {
     case cPl::ATTACK_POS_SCALE_TYPE_L:
-        if (parentPl->ckPlFlagBits & cPl01::CK_PLFLG_ROKU) {
+        if (parentPl->ckPlFlagBits & cPl01::CK_ROKU) {
             switch (no) {
             case 0:
                 pos[2] = 5.0f;
@@ -265,13 +265,13 @@ void cPlWep0100::wep1EffSet()
         kind = cEFF_SYSTEM::EFF_KIND_0;
     }
     ck_Wep1EffDisp();
-    if (parentPl->ck_PlFlag(cPl01::CK_PLFLG_WEP1_EFF << rokuNo) == 1) {
+    if (parentPl->ck_PlFlag(cPl01::CK_WEP1_EFF << rokuNo) == 1) {
         if ((parentPl->rno1 == PL_RNO1_EVENT && !eventEffOn) || (parentPl->rno1 != PL_RNO1_EVENT && !ownMotion)) {
             if (parentPl->rno1 == PL_RNO1_EVENT)
                 eventEffOn = 1;
             else
                 ownMotion = 1;
-            if (parentPl->ck_PlFlag(cPl01::CK_PLFLG_ROKU) == 1) {
+            if (parentPl->ck_PlFlag(cPl01::CK_ROKU) == 1) {
                 effect_sys.emi_set(EFF_WEP1_ROKU, NULL, NULL, getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0, group);
                 ownMotionTime = 1;
             } else {
@@ -316,10 +316,10 @@ void cPlWep0100::ck_Wep1EffDisp()
     };
     int no;
 
-    parentPl->ckPlFlagBits &= ~(cPl01::CK_PLFLG_WEP1_EFF << rokuNo);
+    parentPl->ckPlFlagBits &= ~(cPl01::CK_WEP1_EFF << rokuNo);
     if (parentPl->rno1 != PL_RNO1_EVENT) {
         if (rokuNo == 0) {
-            parentPl->ckPlFlagBits |= cPl01::CK_PLFLG_WEP1_EFF << rokuNo;
+            parentPl->ckPlFlagBits |= cPl01::CK_WEP1_EFF << rokuNo;
             return;
         }
     }
@@ -410,18 +410,18 @@ void cPlWep0100::ck_Wep1EffDisp()
     f32 start = frameTbl[no][rokuNo * 2];
     f32 end = frameTbl[no][rokuNo * 2 + 1];
     if (start >= 0.0f && start <= frame && (end == 0.0f || frame <= end))
-        parentPl->ckPlFlagBits |= cPl01::CK_PLFLG_WEP1_EFF << rokuNo;
+        parentPl->ckPlFlagBits |= cPl01::CK_WEP1_EFF << rokuNo;
 }
 
 void cPlWep0100::eff_chg_ck()
 {
     if (ownMotionTime) {
-        if (!parentPl->ck_PlFlag(cPl01::CK_PLFLG_ROKU)) {
+        if (!parentPl->ck_PlFlag(cPl01::CK_ROKU)) {
             eff_chg_6to1();
             ownMotionTime = 0;
         }
     } else {
-        if (parentPl->ck_PlFlag(cPl01::CK_PLFLG_ROKU) == 1) {
+        if (parentPl->ck_PlFlag(cPl01::CK_ROKU) == 1) {
             eff_chg_1to6();
             ownMotionTime = 1;
         }
