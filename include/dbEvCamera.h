@@ -3,7 +3,7 @@
 
 #include "cMemory.h"
 
-/* To judge by its name, the developers' tool for the cameras of the events. The game has none of its code. */
+/* To judge by its name, the developers' tool for the cameras of the cutscenes. The game has none of its code. */
 class dbEvCamera
 {
 public:

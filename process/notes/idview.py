@@ -1,6 +1,9 @@
 # python process/notes/idview.py FILE OUT.png [ids...]   (on the host, needs Pillow; from the root of a lane)
 # One sheet with all pictures of a menu file (FILE = the number that cLoadID::load() gets), each with its id;
 # prints place, priority and colour of each. For names that say what a picture shows.
+# The textures are those of FILE + 1, as cLoadID::settingTexManager() takes them; only the pause menu (289) never calls it: its images
+# use the textures of the battle's display (cockview.py), and file 290 with other ones (in Japanese) is never loaded.
+# Where a menu replaces a texture (cLoadID::loadReplaceTexture()), the one of the file is shown: another player, stage or weapon.
 import os,struct,sys
 from PIL import Image,ImageDraw
 F=open(next(p for p in ('disc/LINKDATA/LINKDATA.AFS','../../disc/LINKDATA/LINKDATA.AFS') if os.path.exists(p)),'rb')
@@ -48,6 +51,7 @@ def run(no,out,ids=None,cellw=170,cellh=110,cols=10):
     f=g(no); th,td,ph,pd=struct.unpack_from('<4I',f,8); nt=struct.unpack_from('<I',f,th)[0]; np=struct.unpack_from('<I',f,ph)[0]
     pk=g(no+1); fpk=pk[:4]==b'#fpk'; T={}
     def gt(i):
+        if no==289 and not T: import cockview; T.update(cockview.textures()); T.update((k,None) for k in range(nt) if k not in T)
         if i not in T:
             if fpk: o,s=struct.unpack_from('<II',pk,struct.unpack_from('<I',pk,8)[0]+8*i); t=pk[o:o+s]
             else: t=g(struct.unpack_from('<I',f,td+16*i)[0]+319)
