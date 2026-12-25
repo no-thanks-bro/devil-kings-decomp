@@ -145,7 +145,7 @@ private:
     u16 thunderSeNo;                       /* 0x3C2: the second sound of the thunder */
     VEC thunderPos;                        /* 0x3D0 */
     void (r00c::*thunderMove)();           /* 0x3E0: the active step */
-    u32 rainFrame;                         /* 0x3E8: frames counted to repeat the sounds of the rain */
+    u32 rainFrame;                         /* 0x3E8: position in the cycle of the sounds of the rain in the previous frame */
     u8 buzzVoiceNo;                        /* 0x3EC: index of the next entry of m_buzzVoiceTbl */
 
     static u32 m_buzzVoiceTbl[];
