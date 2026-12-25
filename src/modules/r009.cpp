@@ -478,7 +478,7 @@ int r009::room_TimeEffect(u32 no, u32 &frame)
 
     /* three groups flash in turn, a third of the cycle apart */
     if (no & 0x200) {
-        time = 230; /* FAKE: the game sets the number first and then adds, here and below; that it was written in two lines is not proven */
+        time = 230;
         time += gameFrame;
     }
     if (no & 0x400) {

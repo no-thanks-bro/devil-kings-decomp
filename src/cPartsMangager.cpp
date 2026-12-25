@@ -854,7 +854,7 @@ void cPartsManager::SetOT()
     cInstanceParts *parts;
     u8 numTag;
     u8 numBone;
-    u8 numInst; /* FAKE: not used. The game reads the table here as in PrepareTrans(); which variable got the value is not proven */
+    u8 numInst; /* GUESS: not used; the loops begin like those of PrepareTrans(), but which table is read here for nothing is not sure */
     int bufferNo = sys->bufferNo;
 
     sceDmaSync((sceDmaChan *)D1_CHCR, 0, 0);

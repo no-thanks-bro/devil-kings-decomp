@@ -579,8 +579,7 @@ void cStageSelect::init()
         break;
     case cGame::START_AFTER_DEFENCE:
         step = STEP_AFTER_DEFENCE;
-        bit = 1; /* FAKE: bit is not used in this case. Proven is only that the 1 in the lines below is held in the
-                    register of bit, not how the source put it there. */
+        bit = 1; /* a slip, also in the next two cases: only the loop in START_AFTER_RESULT needs it */
         conquestFlag = 0;
         work[WORK_HEAD_CONQUEST].request = 1;
         work[WORK_HEAD_CONQUEST].action = SS_ON;
@@ -588,7 +587,7 @@ void cStageSelect::init()
         break;
     case cGame::START_HONNOUJI:
         step = STEP_HONNOUJI;
-        bit = 1; /* FAKE: bit is not used in this case, see START_AFTER_DEFENCE */
+        bit = 1;
         work[WORK_HEAD_CONQUEST].request = 1;
         work[WORK_HEAD_CONQUEST].action = SS_ON;
         work[WORK_HEAD_CONQUEST].timer = 0;
@@ -599,7 +598,7 @@ void cStageSelect::init()
         break;
     case cGame::START_HONNOUJI_2:
         step = STEP_HONNOUJI_2;
-        bit = 1; /* FAKE: bit is not used in this case, see START_AFTER_DEFENCE */
+        bit = 1;
         work[WORK_HEAD_CONQUEST].request = 1;
         work[WORK_HEAD_CONQUEST].action = SS_ON;
         work[WORK_HEAD_CONQUEST].timer = 0;
@@ -1418,7 +1417,7 @@ void cStageSelect::before_main()
 /* The cross button chooses the lord: the voice, the stage of the lord, and the music fades out. Otherwise the cursor moves. */
 void cStageSelect::move()
 {
-    /* not used, like rink_room of cPlayerSelect */
+    /* the same pairs as rink_room of cPlayerSelect */
     u8 convert[19][2] = {
         { 0, 0 }, { 1, 1 }, { 2, 2 }, { 3, 3 }, { 4, 4 }, { 5, 5 }, { 6, 6 }, { 7, 7 }, { 8, 8 }, { 9, 9 },
         { 10, 10 }, { 11, 11 }, { 12, 12 }, { 13, 13 }, { 14, 14 }, { 15, 15 }, { 16, 16 }, { 0, 17 }, { 18, 18 }
@@ -1426,6 +1425,7 @@ void cStageSelect::move()
     static u32 stage = Sys.startRoomNo;
     u32 no;
     int special;
+    u32 room;
 
     if (pad.trg & SCE_PADRdown) {
         no = Rnd() % 3 + 1;
@@ -1442,9 +1442,10 @@ void cStageSelect::move()
         if (special != STAGE_NONE) {
             stage = special;
             Game.selectRoom = special;
+            room = special;
         } else {
-            special = STAGE_NONE; /* FAKE: special is STAGE_NONE already. Proven is only that something stood here
-                                     that leaves no instructions, not what it was. */
+            /* GUESS: nothing reads room. Sure is only that the table is there, and that an else without an effect stood here. */
+            room = convert[stage][0];
         }
         Game.set_roomNo(stage);
         switch (SELECT_PLAYER.extraStage) {

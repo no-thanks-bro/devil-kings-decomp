@@ -3228,7 +3228,7 @@ void cPl::plCameraLoad()
 void cPl::plCameraReq(u32 no, u8 kind)
 {
     if (!check_EmPl()) {
-        cCamera *cam = &CamWork; /* FAKE: not used. The game takes the address in front of the test, and again for each call; the local is not proven */
+        cCamera *cam = &CamWork; /* GUESS: not used. Sure is only that the game takes the address here, and again for each call */
         u8 *data = (u8 *)plCamera;
         u32 *offset = &((PL_CAMERA_FILE *)data)->offset[no];
         data += *offset;

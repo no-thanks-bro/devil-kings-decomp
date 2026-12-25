@@ -148,3 +148,25 @@ Rulings on these places:
 - cRoomResult `score_move`, `goto count_end` (was `end`): no mark any more. The game jumps past the second question into the block.
 - sub_mori `cQue::push`, `goto put_at_head` (was `top`): no mark any more. Two ways led into the block before the first `cse`.
 - cPlMain `setSpComboLight`: the mark stays. That a `switch` with three cases stood there is proven, what was in it is not.
+
+## 25 December, F10: once more, with the statement that changes nothing in mind
+
+Solved, the mark is gone:
+- cMissionAccomplishment `exit`: a limit of the `u8` from 0 to 255, written like the other limits of the game, matches; `max(n, 0)` and `n > 255 ? 255 : n` too. The same as an `if`: 96.9%. So a limit stood there, its exact form is open.
+- cPl04 `r1_lAttack`: `f32 blend = 0.0f;` for the legs and the arm, as in `r1_Attack_ryuha4`; side and number need no `int no`. In front of both calls, or set again before the second one; at the top of the function 98.3%.
+- cStageSelect `init`: `bit = 1;` must stand in front of the first line about WORK_HEAD_CONQUEST (behind it 98.1 to 98.8%), where START_AFTER_RESULT has it in front of its loop; without it 98 to 99% for each case. The cases are copies without the loop: a slip.
+- r007, r009 `room_TimeEffect`: 9 more forms (offset in a local, `else if`, `+=`, the sum with a constant quotient, `gameFrame` set to itself) 53 to 78%: only number first, then `+=` gives the code, so that is what is written.
+FAKE turned into GUESS, a leftover with a trace of its own in the code:
+- cStageSelect `move`: `else { room = convert[stage][0]; }`, `room` never read. The table is filled in the game and nothing else uses it. A flag that nobody reads or `room = stage` match as well; `stage = stage` 96%, a macro with `do while (0)` inside of the `if` 77%.
+- cPl `plCameraReq`: the pointer matches inside of the `if (!check_EmPl())` only, there at the top or right in front of the calls, also as a reference; in front of it, or a member set to itself, 56 to 88%. The trace is the `lui` in front of the test.
+- cPartsMangager `SetOT`: no new form; the trace is the call of getNumRefBone() whose result is only good for that table.
+Still FAKE:
+- cEffSrp: `x = x < 0 ? 0 : x` (or `MAX(x, 0)`) matches as well, but the game has no such limit in the three other places with these lines, and behind `&= 0x1F` it has no reason; an upper limit of 0x1F stays in the code (96.7 to 98.6%).
+- cEvent `evtSet`: the second store must stand between `work =` and `endFrame =`; `playing |= 1`, a limit to 1 match as well. `if (!playing)`, `playing = playing`, a local, the 1 for `loopCnt` 19 to 62%.
+- cPl08 `r1_Attack_ryuha5`: an empty test (`if (throwSeCnt) { }`) or an unused `getPartsPtr(0)` match as well; members set to themselves, limits, unused getters of one line 97.5%: what stood there had a value of its own or a jump.
+- cVram: the third way as a test for VRAM_SYSTEM 99.1% (`em_sys`, two registers), as a `switch` with VRAM_SYSTEM, VRAM_EM, `default` 99.6% (one `li` missing); `count = count` or a limit 91.5%, 98.7%.
+- cMotion2: 28 more forms, among them the whole body in a loop that runs once (84%), `num` or `motion[0]` set to itself, `package` set again: 97.7% at best.
+- main `alp`: 13 more, the member set to itself, set twice (98.1%), a limit, the variable at the top (93.5%): always one `li`.
+- CockpitParts_Counter: the test must have a store in both arms; `if` with one arm in front or behind 76 to 94%, `? :` 41%.
+- cWeaponSelect type09: 190 forms (six types of `cell`, the table as array, row, flat, the value in a local as in cRoomResult): 94.4%.
+- Not tried again: cPlMain (ruling), cParts.h.

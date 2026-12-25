@@ -1075,7 +1075,7 @@ void cPl08::r1_Attack_ryuha5()
                 throwSeCnt = 0;
                 plSeReq3D(PL_SE_BANK_USERYUHA, 2, target);
             }
-            u8 cnt = throwSeCnt; /* FAKE: not used; probably some value was read here for nothing, which one is not known */
+            u8 cnt = throwSeCnt; /* FAKE: not used. Something without an effect stood behind the if, a value that was read or a test; which one is not known */
         }
         if (frameCnt % 4 == 0)
             effect_sys.emi_set(EFF_RYUHA5, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
