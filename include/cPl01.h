@@ -18,9 +18,6 @@ public:
     enum
     {
         MOT_L_ATTACK_JUMP = 50, /* three of them */
-        MOT_H_ATTACK_JUMP = 71,
-        MOT_H_ATTACK_JUMP_LOOP = 72,
-        MOT_H_ATTACK_JUMP_LAND = 74,
         MOT_SP_COMBO = 110,
         MOT_RYUHA0 = 130,
         MOT_RYUHA4 = 140,

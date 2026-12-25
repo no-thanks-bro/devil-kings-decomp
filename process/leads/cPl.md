@@ -27,7 +27,7 @@ Names that nobody can prove yet, with what is known: `cPl::field_0x1628`, `field
 
 ## Read in full by a second reader
 
-`cPl.h`, `cPl.cpp`, `cPlMain.cpp`, cPl00 to cPl06, cEPl00 to cEPl06. Not yet: 07 to 20 (07 to 13 are in work). What to look for there: a comment on each style (what it does), numbers of motions and steps in the headers (as in `cPl01.h`),
+`cPl.h`, `cPl.cpp`, `cPlMain.cpp`, cPl00 to cPl20, cEPl00 to cEPl06. What to look for there: a comment on each style (what it does), numbers of motions and steps in the headers (as in `cPl01.h`),
 `setMotionSpeed(this, x)` (`cEnemy.h`) in place of the ternary with `FLAG_REVERSE`, locals named after a former use, `/* not used */`.
 Tried, does not match: `isSpCombo()` in `Dm_ck()`; `rno2 = 1; ... attackStep = 1;` without the local `step` (`r1_umalAttack`).
 Used in 00 to 06, for the others too: `PL_CK_RYUHA0..4` of `cPl.h` in place of a player's own `CK_RYUHA...` with the same values (cPl14); locals `motionNo`, `ofs`, `effAng`, `color`; `setDefaultWepAttack(u8 no)`: 0 = right hand, 1 = left hand;

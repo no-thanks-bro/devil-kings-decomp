@@ -304,9 +304,9 @@ void cPlWep0100::ck_Wep1EffDisp()
         {0, 0, 0, 20, -1, -1, 0, 20, -1, -1, 0, 20},           /* MOT_RYUHA1_END */
         {0, 0, -1, -1, 5, 74, -1, -1, 5, 74, -1, -1},          /* MOT_RYUHA2 */
         {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},                  /* MOT_SP_COMBO */
-        {0, 0, -1, -1, 5, 19, -1, -1, 5, 19, -1, -1},          /* MOT_H_ATTACK_JUMP */
-        {0, 0, -1, -1, 0, 1, -1, -1, 0, 1, -1, -1},            /* MOT_H_ATTACK_JUMP_LOOP */
-        {0, 0, -1, -1, 0, 17, -1, -1, 0, 17, -1, -1},          /* MOT_H_ATTACK_JUMP_LAND */
+        {0, 0, -1, -1, 5, 19, -1, -1, 5, 19, -1, -1},          /* PL_MOT_H_ATTACK_JUMP */
+        {0, 0, -1, -1, 0, 1, -1, -1, 0, 1, -1, -1},            /* PL_MOT_H_ATTACK_JUMP_LOOP */
+        {0, 0, -1, -1, 0, 17, -1, -1, 0, 17, -1, -1},          /* PL_MOT_H_ATTACK_JUMP_LAND */
         {0, 0, 12, 90, 12, 90, 12, 90, 12, 90, 12, 90},        /* MOT_ROKU */
         {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},                  /* 151 to 176: with all six swords */
         {360, 0, 360, 0, 360, 0, 360, 0, 360, 0, 360, 0},      /* the scenes */
@@ -362,13 +362,13 @@ void cPlWep0100::ck_Wep1EffDisp()
         case cPl01::MOT_SP_COMBO:
             no = 5;
             break;
-        case cPl01::MOT_H_ATTACK_JUMP:
+        case PL_MOT_H_ATTACK_JUMP:
             no = 6;
             break;
-        case cPl01::MOT_H_ATTACK_JUMP_LOOP:
+        case PL_MOT_H_ATTACK_JUMP_LOOP:
             no = 7;
             break;
-        case cPl01::MOT_H_ATTACK_JUMP_LAND:
+        case PL_MOT_H_ATTACK_JUMP_LAND:
             no = 8;
             break;
         case cPl01::MOT_ROKU:
