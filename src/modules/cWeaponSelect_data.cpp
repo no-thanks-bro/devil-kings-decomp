@@ -311,7 +311,7 @@ SSLetterData ws_msg_pos_data[] = {
     { 132.0f, 368.0f, 1.0f, 1.0f, 0 }
 };
 
-/* The positions of the numbers, by SSWk::kind of type 51: x, y, size, colour, right end, digits, center, priority, pictures */
+/* The positions of the numbers, by SSWk::kind of type 51: x, y, size, colour, right end, digits, center, priority, images */
 SSNumberData ws_numerical_pos_data[] = {
     { 70.0f, 59.0f, 0.8f, 0.8f, 0, true, 2, 0x20, 4, 2 },
     { 207.0f, 59.0f, 0.8f, 0.8f, 0, true, 0, 0x20, 4, 1 },

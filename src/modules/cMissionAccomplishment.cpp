@@ -1009,7 +1009,7 @@ void cMissionAccomplishment::exit()
     move_ss_work();
 }
 
-/* Moves the parts of the list and makes a new one of those that go on. */
+/* Moves the parts in the list and makes the list of the parts for the next frame. */
 void cMissionAccomplishment::move_ss_work()
 {
     VEC xywh;

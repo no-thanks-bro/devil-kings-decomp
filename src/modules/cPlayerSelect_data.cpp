@@ -1,11 +1,12 @@
-/* The tables of the choice of a character. */
+/* The tables of the character select screen (cPlayerSelect): its parts in both modes, the positions of its texts and
+   numbers, and the stages of the free mode. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cPlayerSelect.h"
 #include "cStageSelect.h"
 
-/* The parts of the screen: its picture, type, kind, time, PolyData, sheet and SS_FLAG */
+/* The parts of the screen: image type, type, kind, timer, PolyData, layer and SS_FLAG */
 SS_W_DATA player_select_poly_data[] = {
     { SS_POLY_4FT, 0, 0, 0, 0, 0, 0 },
     { SS_POLY_4FT, 0, 0, 0, 1, 0, 0 },
@@ -193,7 +194,7 @@ SS_W_DATA free_mode_select_poly_data[] = {
     { SS_POLY_END, 255, 255, 255, 0, 0, 0 }
 };
 
-/* Named after the parts of the type 3, but nothing uses it: targetX, targetY, speedX, addX, speedY, addY */
+/* Named after the parts of type 3, but nothing uses it: targetX, targetY, speedX, addX, speedY, addY */
 SSMoveData ps_type03_speed_data[] = {
     { -206.0f, 56.0f, -2.0f, 0.0f, 0.0f, 0.0f },
     { 438.0f, 276.0f, -4.0f, -2.0f, 0.0f, 0.0f },
@@ -204,7 +205,7 @@ SSMoveData ps_type03_speed_data[] = {
     { 114.0f, 335.0f, 4.0f, 2.0f, 0.0f, 0.0f }
 };
 
-/* Where each lord may fight in the free mode: a bit for each place but his own homeland. */
+/* The stages that each lord may choose in the free mode: one bit per STAGE_PLACE, without the homeland */
 int FreeModeMaskStageData[] = {
     ~(1 << PLACE_ANEGAWA),
     ~(1 << PLACE_SURIAGEHARA),
@@ -233,7 +234,7 @@ int FreeModeMaskStageData[] = {
     -1
 };
 
-/* Where the texts stand: SSWk::kind of the type 50, the difficulty and the army */
+/* The positions of the texts, by SSWk::kind of type 50: the difficulty and the army */
 SSLetterData ps_letter_pos_data[] = {
     { 100.0f, 328.0f, 1.0f, 1.0f, 0 },
     { 100.0f, 352.0f, 1.0f, 1.0f, 0 }
@@ -247,7 +248,7 @@ f32 ps_letter_color_data[][4] = {
     { 150.0f, 110.0f, 20.0f, 127.0f }
 };
 
-/* Where the numbers stand: SSWk::kind of the type 51 */
+/* The positions of the numbers, by SSWk::kind of type 51 */
 SSNumberData ps_numerical_pos_data[] = {
     { 91.0f, 251.0f, 0.8f, 0.8f, 0, true, 2, 0x20, 6, 2 },
     { 226.0f, 252.0f, 0.8f, 0.8f, 0, true, 1, 0x20, 6, 1 },
@@ -260,7 +261,7 @@ SSNumberData ps_numerical_pos_data[] = {
     { 180.0f, 71.0f, 1.0f, 1.0f, 3, true, 2, 0x20, 6, 2 }
 };
 
-/* The lord of each place in the free mode */
+/* The lord of each STAGE_PLACE in the free mode */
 int convert_stage_to_EMID_data[] = {
     LORD_ITSUKI,
     LORD_KENSHIN,
