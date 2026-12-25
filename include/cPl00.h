@@ -32,8 +32,8 @@ public:
 
     s16 shotTime;         /* 0x16F0: one shot every five frames */
     u16 shotFlag;         /* 0x16F2 */
-    s8 wepEffOn;          /* 0x16F4: the effect of the weapon is that of the game, not that of a scene */
-    s8 wepEffReq;         /* 0x16F5: it has to begin anew */
+    s8 wepEffOn;          /* 0x16F4: 1 = the effect of the weapon is the one for the battle, 0 = the one for a cutscene */
+    s8 wepEffReq;         /* 0x16F5: it has to be started again */
     /* size 0x1700 */
 };
 

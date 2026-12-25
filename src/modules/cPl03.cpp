@@ -40,7 +40,7 @@ enum
     EFF_WEP4 = 0x24E,
     EFF_WEP4_2 = 0x24F,
     EFF_SP_WEP = 0x262,
-    EFF_SP_16 = 0x265, /* this and the next three: by the frame of the super combo */
+    EFF_SP_16 = 0x265, /* this and the next three: named after the frame of the super combo */
     EFF_SP_16_2 = 0x266,
     EFF_SP_50 = 0x26E,
     EFF_SP_560 = 0x26F,
@@ -60,7 +60,7 @@ enum
 
 enum
 {
-    EVENT_FILE_END = 0x770, /* GUESS: a scene at whose end his weapons lose their effects */
+    EVENT_FILE_END = 0x770, /* GUESS: a cutscene at whose end his weapons lose their effects */
     EVENT_EFF_TIME = 780,
     DREIN_TIME = 1000
 };
@@ -327,14 +327,14 @@ void cPl03::r1_lAttackBack()
     }
 }
 
-/* When a blow of the second attack has its effect */
+/* The frame in which each step of the second attack has its effect */
 struct L2_EFF
 {
     u32 motionNo; /* 0x0 */
     f32 frame; /* 0x4 */
 };
 
-/* The second attack: the weapon of the left hand. PL_EQUIPFLG_L2_STRONG makes it stronger. */
+/* The second attack: the gun in the left hand. PL_EQUIPFLG_L2_STRONG makes it stronger. */
 void cPl03::r1_l2Attack()
 {
     plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
@@ -412,7 +412,7 @@ void cPl03::r1_l2AttackBack()
     }
 }
 
-/* Three blows in the air. One that hits lifts him up again. */
+/* Three attacks in the air. One that hits lifts him up again. */
 void cPl03::r1_lAttackJump()
 {
     int motionNo[3] = {MOT_L_ATTACK_JUMP, MOT_L_ATTACK_JUMP_2, MOT_L_ATTACK_JUMP_3};
@@ -477,7 +477,7 @@ void cPl03::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* The heavy blow in the air. */
+/* The heavy attack in the air. */
 void cPl03::r1_hAttackJump()
 {
     switch (rno2) {
@@ -505,7 +505,7 @@ void cPl03::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
@@ -558,21 +558,22 @@ void cPl03::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* A row of up to eight blows: each button gives the next one, the attack a light one, the second attack one with the
-   weapon of the left hand. The computer always does the whole row with that one. */
+/* A combo of up to eight attacks, fewer if light attacks came before it. The first one is with the gun; then the
+   attack button adds one with the sword, the second attack button one with the gun. The AI always does all of them with
+   the gun. */
 void cPl03::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
     setAttackType(CPL_ATK_TYPE_RYUHA0);
     switch (rno2) {
-    case 0: /* where the row begins */
+    case 0: /* the combo goes on where the light attacks stopped */
         rowStep = attackStep;
         if (attackStep == 0)
             attackStep = 1;
         rowL2 = 1;
         rno2++;
         /* fall through */
-    case 1: { /* the next blow */
+    case 1: { /* the next attack */
         u8 motionNo;
         if (!rowL2) {
             motionNo = PL_MOT_L_ATTACK + rowStep * 2;
@@ -589,7 +590,7 @@ void cPl03::r1_Attack_ryuha0()
         nextAttack = 0;
     }
         /* fall through */
-    case 2: /* the blow; a button asks for the next one */
+    case 2: /* the attack; a button asks for the next one */
         if (check_EmPl()) {
             nextAttack = 1;
             rowL2 = 1;
@@ -623,7 +624,7 @@ void cPl03::r1_Attack_ryuha0()
         rno2++;
     }
         /* fall through */
-    case 4: /* the next blow was asked for = back to 1 */
+    case 4: /* the next attack was asked for = back to 1 */
         if (nextAttack == 1) {
             rowStep++;
             attackStep++;
@@ -680,7 +681,7 @@ void cPl03::r1_Attack_ryuha0()
     }
 }
 
-/* One wide blow with the long weapon (WEP_CLOAK_STYLE) that throws the enemies away. */
+/* One wide attack with the long cloak (WEP_CLOAK_STYLE) that knocks the enemies away. */
 void cPl03::r1_Attack_ryuha1()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA1);
@@ -710,7 +711,7 @@ void cPl03::r1_Attack_ryuha1()
     }
 }
 
-/* He runs an enemy through; something comes out of the ground in front of him. */
+/* Impales an enemy with the sword; something comes out of the ground in front of him. */
 void cPl03::r1_Attack_ryuha2()
 {
     VEC ofs = {0.0f, 0.0f, 40.0f, 1.0f};
@@ -756,7 +757,7 @@ void cPl03::r1_Attack_ryuha2()
     }
 }
 
-/* Four things begin to fly around him (chaos_end_check). */
+/* Four objects start to fly around him (chaos_end_check). */
 void cPl03::r1_Attack_ryuha3()
 {
     u32 i = 0;
@@ -801,8 +802,9 @@ void cPl03::r1_Attack_ryuha3()
     }
 }
 
-/* The style 3 in each frame. Each enemy he beats fills one of the four things and makes his blows stronger. The first blow
-   that hits him ends it: each full one hits back all around him. The button with R1, the super combo or a horse end it too. */
+/* Special attack 3, every frame. Each enemy he defeats fills one of the four objects and makes his attacks stronger.
+   The first hit he takes ends it: each full one hits back all around him. Its button with R1, the super combo or a horse
+   end it too. */
 void cPl03::chaos_end_check()
 {
     u32 i;
@@ -839,7 +841,8 @@ void cPl03::chaos_end_check()
                 chaosBit |= 0x4;
                 effect_sys.emi_set(EFF_CHAOS_FULL, NULL, NULL, plWep[WEP_CHAOS + 2]->getPartsPtr(0)->worldMat,
                                    plWep[WEP_CHAOS + 2], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                plSeReq2D(PL_SE_BANK_USERYUHA, 1, 0, plWep[WEP_CHAOS + 3]->pos); /* a slip: + 2 was meant */
+                plSeReq2D(PL_SE_BANK_USERYUHA, 1, 0, plWep[WEP_CHAOS + 3]->pos); /* a slip: the sound comes from the fourth object,
+                                                                                    not from this one */
             }
             /* fall through */
         case 2:
@@ -946,7 +949,8 @@ void cPl03::chaos_end_check()
     }
 }
 
-/* The darkness around him begins; when its time is over this starts once more and ends it. What it does: drein_end_check. */
+/* The darkness around him starts; when its time is up this runs once more and ends it. What it does: drein_end_check.
+   His motion and sequence files do not have its motions (170 to 172). */
 void cPl03::r1_Attack_ryuha4()
 {
     u8 motionNo = 0;
@@ -956,7 +960,7 @@ void cPl03::r1_Attack_ryuha4()
     ckPlFlagBits |= PL_CK_RYUHA4;
     plFlag |= PLFLG_NO_REEL;
     switch (rno2) {
-    case 0: /* it begins (1), or its time is over (2) */
+    case 0: /* it starts (1), or its time is up (2) */
         if (dreinStep >= 2) {
             plFlag &= ~PLFLG_NO_RYUHA;
             plStatus &= ~PL_STATUS_NO_GUARD;
@@ -977,7 +981,7 @@ void cPl03::r1_Attack_ryuha4()
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         /* fall through */
-    case 1: /* it begins at frame 78 */
+    case 1: /* the darkness is there from frame 78 on */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
@@ -989,7 +993,7 @@ void cPl03::r1_Attack_ryuha4()
                                0, 0);
         }
         break;
-    case 2: /* it is over */
+    case 2: /* the end */
         plFlag &= ~PLFLG_NO_RYUHA;
         plStatus &= ~PL_STATUS_NO_GUARD;
         ckPlFlagBits &= ~PL_CK_RYUHA4;
@@ -1004,8 +1008,9 @@ void cPl03::r1_Attack_ryuha4()
     }
 }
 
-/* The style 4 in each frame, DREIN_TIME of them: whoever is near him is struck again and again, no blow stops him, but his
-   life runs out, and he can only walk and strike. The super combo or a horse end it too. */
+/* Special attack 4, every frame, for DREIN_TIME frames: his cloak hits whoever is near him again and again and no hit
+   interrupts him, but it drains his health, and he cannot guard, jump, dodge or use special attacks. The super combo or
+   a horse end it too. */
 void cPl03::drein_end_check()
 {
     plFlag |= PLFLG_NO_RYUHA | PLFLG_NO_UMA;
@@ -1107,13 +1112,13 @@ void cPl03::drein_end_check()
     }
 }
 
-/* Two blows, the second one throws the enemies up; then he jumps after them. */
+/* Two attacks; the second one knocks the enemies up into the air, then he jumps after them. */
 void cPl03::r1_Attack_ryuha5()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
     setAttackType(CPL_ATK_TYPE_RYUHA5);
     switch (rno2) {
-    case 0: /* the two blows */
+    case 0: /* the two attacks: frames 10 to 39, then 46 to 48 */
         motion.setMotion(motionPtr, MOT_RYUHA5, NULL, 0, sequencePtr, MOT_RYUHA5, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         attackStep = 1;
         plPadInputClear();
@@ -1129,7 +1134,7 @@ void cPl03::r1_Attack_ryuha5()
             attackStep = 2;
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA5);
         break;
-    case 2: /* up after the enemies */
+    case 2: /* up after the enemies; it does not hit */
         plFlag |= PLFLG_AIR;
         plStatus |= PL_STATUS_JUMP_U;
         motion.setMotion(motionPtr, MOT_RYUHA5_JUMP, NULL, 0, sequencePtr, MOT_RYUHA5_JUMP, 0.0f, 10.0f,
@@ -1155,7 +1160,8 @@ void cPl03::r1_Attack_ryuha5()
     }
 }
 
-/* The super combo: the enemies stand still for its beginning and for its last blow. It ends the styles 3 and 4. */
+/* The super combo; it ends the special attacks 3 and 4. The enemies stand still at its start (to frame 110) and again
+   after the last hit (460 to 563). */
 void cPl03::r1_spCombo()
 {
     VEC color = {0.2f, 0.2f, 0.2f, 0.0f}; /* not used */
@@ -1238,7 +1244,7 @@ void cPl03::r1_spCombo()
     }
 }
 
-/* Which weapon hits now, by the attack. no: 0 = the right hand, 1 = the left one. */
+/* Chooses which weapon hits, by the attack. no: 0 = the right hand, 1 = the left one. */
 void cPl03::setDefaultWepAttack(u8 no)
 {
     switch (nowAttackType) {
@@ -1267,7 +1273,7 @@ void cPl03::setDefaultWepAttack(u8 no)
     }
 }
 
-/* The effects of the weapons 2 and 4 and of the blade; which of the three long weapons is to be seen; the styles that last. */
+/* The effects of the weapons 2 and 4 and of the cloak; which of the three cloaks is shown; the special attacks that last. */
 void cPl03::plCk()
 {
     u8 group;

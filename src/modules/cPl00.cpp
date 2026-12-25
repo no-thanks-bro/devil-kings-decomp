@@ -300,7 +300,7 @@ void cPl00::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
@@ -351,7 +351,7 @@ void cPl00::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* It throws one thing far away. */
+/* Throws one projectile straight ahead. */
 void cPl00::r1_Attack_ryuha0()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA0);
@@ -476,7 +476,7 @@ void cPl00::r1_Attack_ryuha2()
     }
 }
 
-/* A blow of two steps; the second one throws the enemies up. */
+/* Two attacks; the second one knocks the enemies up into the air. */
 void cPl00::r1_Attack_ryuha3()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA3);
@@ -512,7 +512,7 @@ void cPl00::r1_Attack_ryuha3()
     }
 }
 
-/* As the style 0, but one shot after the other, each up to 30 degrees to the side. */
+/* Like special attack 0, but with one projectile after the other, each up to 30 degrees to the side. */
 void cPl00::r1_Attack_ryuha4()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA4);
@@ -619,7 +619,7 @@ void cPl00::r1_spCombo()
     }
 }
 
-/* The effect of the weapons 2 and 4, which begins anew where a scene begins or ends; the weapon 5 has a sound. */
+/* The effect of the weapons 2 and 4, started again when a cutscene begins or ends; the weapon 5 has a sound. */
 void cPl00::plCk()
 {
     u8 group;

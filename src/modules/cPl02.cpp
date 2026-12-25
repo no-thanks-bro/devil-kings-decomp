@@ -1,4 +1,4 @@
-/* Yukimura ("Scorpio" in the English texts): fights with a spear in each hand and kicks in his second attack. */
+/* Yukimura ("Scorpio" in the English texts): fights with a spear in each hand and kicks in his second attack and his special attack 3. */
 #include "cObj.h"
 #include "cPl02.h"
 #include "cScrSet.h"
@@ -117,21 +117,21 @@ enum
 /* The bits of the sequences that only this player has (the common ones: PL_SEQ) */
 enum
 {
-    SEQ_KICK_R = 0x1000000,  /* the second attack: the right foot strikes */
-    SEQ_KICK_L = 0x2000000,  /* and the left one */
-    SEQ_JUMP_OK = 0x2000000, /* style 1: a jump can follow */
-    SEQ_KEY_OK = 0x1000000,  /* style 4: the button counts */
+    SEQ_KICK_R = 0x1000000,  /* the second attack: the right foot hits */
+    SEQ_KICK_L = 0x2000000,  /* the second attack: the left foot hits */
+    SEQ_JUMP_OK = 0x2000000, /* special attack 1: a jump can follow */
+    SEQ_KEY_OK = 0x1000000,  /* special attack 4: the button counts */
     SEQ_WEP_HIDE = 0x4000000
 };
 
-/* cPl02::ryuhaEffStep in style 4: which effects are on */
+/* cPl02::ryuhaEffStep in special attack 4: the state of its effects */
 enum
 {
-    /* while it begins */
+    /* at its start: these are on */
     RYUHA4_EFF_WEP_START = 0x1,
     RYUHA4_EFF_WEP_START_2 = 0x2,
     RYUHA4_EFF_BODY_START = 0x4,
-    /* while it ends: the first three are over */
+    /* at its end: the first three are off, the last two on */
     RYUHA4_EFF_WEP_3_OFF = 0x1,
     RYUHA4_EFF_WEP_2_OFF = 0x2,
     RYUHA4_EFF_BODY_OFF = 0x4,
@@ -142,7 +142,7 @@ enum
 enum
 {
     RYUHA4_LEVEL_MAX = 6,
-    HP_SHINGEN = 5000,   /* with less than this it is helped by LORD_SHINGEN */
+    HP_SHINGEN = 5000,   /* with less than this LORD_SHINGEN helps him */
     VOICE_SHINGEN = 0x86 /* two of them */
 };
 
@@ -383,7 +383,7 @@ void cPl02::r1_lAttackBack()
     }
 }
 
-/* The second attack strikes with the feet (l2attack_HitSet). */
+/* The second attack: eight kicks (l2attack_HitSet). */
 void cPl02::r1_l2Attack()
 {
     u32 motionNo;
@@ -460,7 +460,7 @@ void cPl02::r1_l2AttackBack()
     }
 }
 
-/* Three blows in the air. One that hits lifts him up again. */
+/* Three attacks in the air. If one of the first two hits, it lifts him up again. */
 void cPl02::r1_lAttackJump()
 {
     int motionNo[] = {MOT_L_ATTACK_JUMP, MOT_L_ATTACK_JUMP_2, MOT_L_ATTACK_JUMP_3};
@@ -525,7 +525,7 @@ void cPl02::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* The heavy blow in the air. */
+/* The heavy attack in the air. */
 void cPl02::r1_hAttackJump()
 {
     switch (rno2) {
@@ -550,7 +550,7 @@ void cPl02::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
@@ -604,7 +604,7 @@ void cPl02::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* A row of quick blows, once more if the button is pressed again, and a last one that throws the enemies away. */
+/* A series of quick attacks, a second one if the button is pressed again, and a last attack that knocks the enemies away. */
 void cPl02::r1_Attack_ryuha0()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA0);
@@ -624,7 +624,7 @@ void cPl02::r1_Attack_ryuha0()
                 rno2++;
         }
         break;
-    case 2: /* the quick blows */
+    case 2: /* the quick attacks */
         motion.setMotion(motionPtr, MOT_RYUHA0_LOOP, NULL, 0, sequencePtr, MOT_RYUHA0_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
@@ -653,7 +653,7 @@ void cPl02::r1_Attack_ryuha0()
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA0);
         break;
-    case 4: /* the last blow */
+    case 4: /* the last attack */
         motion.setMotion(motionPtr, MOT_RYUHA0_END, NULL, 0, sequencePtr, MOT_RYUHA0_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
@@ -674,7 +674,7 @@ void cPl02::r1_Attack_ryuha0()
     }
 }
 
-/* A blow that throws the enemies up. If the button is held at the right moment he jumps after them. */
+/* An attack that knocks the enemies up into the air. If the button is held at the right moment he jumps after them. */
 void cPl02::r1_Attack_ryuha1()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA1);
@@ -708,7 +708,7 @@ void cPl02::r1_Attack_ryuha1()
     }
 }
 
-/* He gathers strength while the button is held and strikes. If he held out to the end no guard helps. */
+/* Charges up while the button is held, then attacks twice. When fully charged the first of the two cannot be guarded. */
 void cPl02::r1_Attack_ryuha2()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA2);
@@ -730,7 +730,7 @@ void cPl02::r1_Attack_ryuha2()
                 rno2++;
         }
         break;
-    case 2: /* gathering strength */
+    case 2: /* charging up */
         motion.setMotion(motionPtr, MOT_RYUHA2_LOOP, NULL, 0, sequencePtr, MOT_RYUHA2_LOOP, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         timer = 1;
@@ -738,7 +738,7 @@ void cPl02::r1_Attack_ryuha2()
         plSeReq3D(PL_SE_BANK_USERYUHA, 0, pos);
         rno2++;
         /* fall through */
-    case 3: /* until the button is let go or the motion ends; then no guard helps */
+    case 3: /* until the button is let go, or the motion ends: fully charged */
         if (cPl02_Keyck_ryuha2_0() != 1) {
             rno2++;
             break;
@@ -772,7 +772,7 @@ void cPl02::r1_Attack_ryuha2()
         if (motFramePassCheck(120.0f) == 1)
             plSeReq3D(PL_SE_BANK_USERYUHA, 2, pos);
         break;
-    case 4: /* the blow */
+    case 4: /* two attacks: frames 32 to 44, then 66 to 68 */
         motion.setMotion(motionPtr, MOT_RYUHA2_END, NULL, 0, sequencePtr, MOT_RYUHA2_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plSeReq3D(PL_SE_BANK_USERYUHA, 4, pos);
@@ -821,8 +821,8 @@ void cPl02::r1_Attack_ryuha2()
     }
 }
 
-/* After the first blow he goes on until a button is pressed: the attack for a last blow, the second attack for a kick and
-   up to four more in a row. */
+/* After the first attack he waits, without hitting, until a button is pressed: the attack button for one last kick,
+   the second attack button for a kick and up to four more in a row. All kicks are with the right foot. */
 void cPl02::r1_Attack_ryuha3()
 {
     u32 seq;
@@ -831,7 +831,7 @@ void cPl02::r1_Attack_ryuha3()
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
     ckPlFlagBits |= PL_CK_RYUHA3;
     switch (rno2) {
-    case 0: /* the first blow */
+    case 0: /* the first attack, with the spears */
         motion.setMotion(motionPtr, MOT_RYUHA3, NULL, 0, sequencePtr, MOT_RYUHA3, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         ryuhaEffStep = 0;
         plPadInputClear();
@@ -852,7 +852,7 @@ void cPl02::r1_Attack_ryuha3()
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA3);
         break;
-    case 2: /* he goes on, again and again */
+    case 2: /* waits; it does not hit */
         motion.setMotion(motionPtr, MOT_RYUHA3_LOOP, NULL, 0, sequencePtr, MOT_RYUHA3_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
         ryuhaEffStep = 0;
@@ -889,7 +889,7 @@ void cPl02::r1_Attack_ryuha3()
             plSeReq2D(PL_SE_BANK_USERYUHA, 5, 0, pos);
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA3);
         break;
-    case 4: /* the last blow */
+    case 4: /* the last attack: a kick */
         motion.setMotion(motionPtr, MOT_RYUHA3_SHOT, NULL, 0, sequencePtr, MOT_RYUHA3_SHOT, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
@@ -935,7 +935,7 @@ void cPl02::r1_Attack_ryuha3()
         ryuhaNext = 0;
         rno2++;
         /* fall through */
-    case 9: /* the kick; button pressed = back to 8, three times at most */
+    case 9: /* the kick; button pressed = back to 8, at most three times */
         if (cPl02_Keyck_ryuha3_3() == 1 && ryuhaLoopNum < ryuhaLoopMax)
             ryuhaNext = 1;
         if (!motStopTimer) {
@@ -956,7 +956,7 @@ void cPl02::r1_Attack_ryuha3()
         ryuhaEffStep++;
         ryuhaEffStep %= 2;
         break;
-    case 10: /* the way back from the kicks */
+    case 10: /* the way back from the kicks; still hits up to frame 7 */
         motion.setMotion(motionPtr, MOT_RYUHA3_KICK_END, NULL, 0, sequencePtr, MOT_RYUHA3_KICK_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
@@ -975,8 +975,8 @@ void cPl02::r1_Attack_ryuha3()
     }
 }
 
-/* He turns round and round as long as the button is pressed at the right moment, once in each turn; each time the turns
-   get faster. */
+/* Turns round and round as long as the button is pressed at the right moment, once in each turn; the turns get faster
+   each time. His motion and sequence files do not have its motions (170 to 172). */
 void cPl02::r1_Attack_ryuha4()
 {
     u32 seq;
@@ -993,7 +993,7 @@ void cPl02::r1_Attack_ryuha4()
         ryuhaLoopNum = 0;
         rno2++;
         /* fall through */
-    case 1: /* until the motion ends; the button must be pressed at the right moment (SEQ_KEY_OK) once */
+    case 1: /* until the motion ends; the button must be pressed once at the right moment (SEQ_KEY_OK) */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 rno2++;
@@ -1164,7 +1164,7 @@ void cPl02::r1_Attack_ryuha4()
     ryuhaEffTimer %= 100;
 }
 
-/* The super combo: the enemies stand still for its beginning and for its last blow. */
+/* The super combo. The enemies stand still at its start (to frame 95) and again after the last hit (530 to 628). */
 void cPl02::r1_spCombo()
 {
     setAttackType(CPL_ATK_TYPE_SP);
@@ -1252,7 +1252,7 @@ void cPl02::r1_spCombo()
     }
 }
 
-/* The effects of the weapons 2, 4 and 5 and of the guard; the end of a style that was broken off. */
+/* The effects of the weapons 2, 4 and 5 and of the guard; the end of a special attack that was interrupted. */
 void cPl02::plCk()
 {
     u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
@@ -1327,7 +1327,7 @@ void cPl02::seqFreeChk(u32 seq)
     }
 }
 
-/* The second attack: a foot strikes. 0 = the right one, 1 = the left one */
+/* The second attack: a foot hits. 0 = the right one, 1 = the left one */
 void cPl02::l2attack_HitSet(s8 side)
 {
     f32 range[2][8] = {
@@ -1343,8 +1343,8 @@ void cPl02::l2attack_HitSet(s8 side)
     pl_AttackCk(&work, range[no][attackStep - 1], atkPos, atkPos, CPL_ATK_TYPE_L2, attackStep, 10);
 }
 
-/* Who wears PL_EQUIPFLG_SHINGEN and has little life left gets help from LORD_SHINGEN: every 120 frames his voice is heard
-   and one of the balls of fire of his super combo falls from above (cEFF_EFM). */
+/* If he wears PL_EQUIPFLG_SHINGEN and has little health left, LORD_SHINGEN helps him: every 120 frames his voice is
+   heard and one of the balls of fire of his super combo falls from above (cEFF_EFM). */
 void cPl02::plEquip_Shingen()
 {
     if (rno1 == PL_RNO1_EVENT || rno1 == PL_RNO1_DIE || rno1 == PL_RNO1_FLY_DIE)

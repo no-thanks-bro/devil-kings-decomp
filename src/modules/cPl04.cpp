@@ -60,8 +60,8 @@ enum
     SEQ_SHOT_R = 0x1000000,
     SEQ_SHOT_L = 0x2000000,
     SEQ_NEXT = 0x8000000,      /* the attack can go on from here */
-    SEQ_WEP_HIDE = 0x20000000, /* the guns stay out of sight */
-    SEQ_WEP_OFF = 0x40000000   /* and only in this frame */
+    SEQ_WEP_HIDE = 0x20000000, /* with SEQ_WEP_OFF: the guns stay hidden afterwards */
+    SEQ_WEP_OFF = 0x40000000   /* the guns are hidden in this frame */
 };
 
 /* plWep */
@@ -97,7 +97,7 @@ static s16 atkParamNo[cPl::CPL_ATK_TYPE_MAX][8] = {
     {1, 0, 0, 0, 0, 0, 0, 0} /* CPL_ATK_TYPE_SP */
 };
 
-/* The fire of one of the two guns. */
+/* The muzzle flash of one of the two guns. */
 static inline void setShotEff(cPl04 *pl, int no)
 {
     switch (pl->wepKind) {
@@ -133,7 +133,7 @@ void cPl04::CreateWeapon()
         plWep[WEP_GUN_R]->zanzouOn = 1;
         plWep[WEP_GUN_R]->wepNo = 0;
     }
-    if (id0 != WEP_NONE) { /* a slip for id1 */
+    if (id0 != WEP_NONE) { /* a slip: tests id0 instead of id1 */
         get_pPlWep()[WEP_GUN_L] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, isEmPl));
         plWep[WEP_GUN_L]->zanzouOn = 1;
         plWep[WEP_GUN_L]->wepNo = 1;
@@ -305,8 +305,9 @@ enum
     ANG_MASK = 0xFFFF
 };
 
-/* A shot. With the stick she shoots while she walks, the legs and the arms have motions of their own; if the stick has turned
-   to the side by 45 to 135 degrees since the last shot, she turns with her whole body. Without it she stands. */
+/* Two shots, one with each gun. With the stick she shoots while she walks, the legs and the arms have motions of
+   their own; if the stick has turned to the side by 45 to 135 degrees since the last attack, she turns with her whole
+   body. Without it she stands. */
 void cPl04::r1_lAttack()
 {
     u8 motionNo;
@@ -458,7 +459,7 @@ void cPl04::r1_lAttack()
     }
 }
 
-/* stickAng: where the stick or the direction buttons point to. */
+/* stickAng: the direction of the stick or the direction buttons. */
 void cPl04::Direction_ck()
 {
     f32 x = Sys.pad[PAD_1].rawLeftX;
@@ -500,12 +501,12 @@ void cPl04::Direction_ck()
     stickAng = (int)(atan2f(-(y - 128.0f), x - 128.0f) * 65536.0f / (2.0f * PI) + 0.5f) + 0x4000;
 }
 
-/* r1_lAttack has its way back in itself. */
+/* r1_lAttack contains its own way back. */
 void cPl04::r1_lAttackBack()
 {
 }
 
-/* Five blows with hands and feet, each one if the button is hit again. */
+/* Five attacks, each one if the button is pressed again: all with the hands, only the third with the right knee. */
 void cPl04::r1_l2Attack()
 {
     u8 motionNo;
@@ -518,14 +519,14 @@ void cPl04::r1_l2Attack()
         attackStep = 1;
         rno2++;
         /* fall through */
-    case 1: /* the next blow */
+    case 1: /* the next attack */
         motionNo = MOT_COMBO + comboStep * 2;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         nextOn = 0;
         rno2++;
         /* fall through */
-    case 2: { /* the blow; button hit = back to 1, the fifth is the last */
+    case 2: { /* the attack; button pressed = back to 1, the fifth is the last */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 if (comboStep == 4) {
@@ -596,7 +597,7 @@ void cPl04::r1_l2AttackBack()
     pl_to_normal();
 }
 
-/* Shots in the air. The first one of a jump lifts her up a little. */
+/* Two shots in the air. The first ones she starts while falling lift her up a little. */
 void cPl04::r1_lAttackJump()
 {
     switch (rno2) {
@@ -652,7 +653,7 @@ void cPl04::r1_lAttackJump()
     }
 }
 
-/* A kick from the air. */
+/* A kick from the air, with the right foot. */
 void cPl04::r1_hAttackJump()
 {
     switch (rno2) {
@@ -680,7 +681,7 @@ void cPl04::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
@@ -733,7 +734,7 @@ void cPl04::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* A kick that throws the enemies away. */
+/* A kick with the right foot that knocks the enemies away. */
 void cPl04::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
@@ -760,8 +761,8 @@ void cPl04::r1_Attack_ryuha0()
     }
 }
 
-/* A blow with the long gun that throws the enemies up and a shot with it that reaches high up.
-   If the attack button is hit during the blow she shoots with the two guns instead, up to nine times. */
+/* An attack with the long gun that knocks the enemies up into the air, then a shot with it that reaches high up. If
+   the attack button is pressed during the first she shoots with the two guns instead, up to nine rounds of two shots. */
 void cPl04::r1_Attack_ryuha1()
 {
     u32 seq;
@@ -771,7 +772,7 @@ void cPl04::r1_Attack_ryuha1()
     ckPlFlagBits |= PL_CK_RYUHA1;
     setAttackType(CPL_ATK_TYPE_RYUHA1);
     switch (rno2) {
-    case 0: /* the blow with the long gun */
+    case 0: /* the attack with the long gun */
         motion.setMotion(motionPtr, MOT_RYUHA1, NULL, 0, sequencePtr, MOT_RYUHA1, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         attackStep = 1;
@@ -785,7 +786,7 @@ void cPl04::r1_Attack_ryuha1()
         longGunEffOn = 1;
         rno2++;
         /* fall through */
-    case 1: /* attack button hit = 6 as soon as the motion allows it (SEQ_NEXT) */
+    case 1: /* attack button pressed = 6 as soon as the motion allows it (SEQ_NEXT, frames 73 to 75) */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 rno2++;
@@ -853,7 +854,7 @@ void cPl04::r1_Attack_ryuha1()
         plWep[WEP_LONG_GUN]->Hide();
         rno2++;
         /* fall through */
-    case 7: /* the shots; attack button hit = back to 6, nine times at most */
+    case 7: /* the shots; attack button pressed = back to 6, at most eight times */
         seq = motion.motion[MOTION_HALF_0].seqFlag;
         if (seqCallfreeChk(seq, SEQ_SHOT_R)) {
             setShotEff(this, WEP_GUN_R);
@@ -893,8 +894,8 @@ void cPl04::r1_Attack_ryuha1()
     }
 }
 
-/* The gatling gun: it shoots on as long as the button is hit again, ten times and a last one; the stick turns her by
-   up to 30 degrees to each side. */
+/* The gatling gun: it goes on shooting as long as the button is pressed again, ten rounds and a last one; the stick
+   turns her by up to 30 degrees to each side. */
 void cPl04::r1_Attack_ryuha2()
 {
     u8 motionNo;
@@ -918,7 +919,7 @@ void cPl04::r1_Attack_ryuha2()
         rno2++;
         /* fall through */
     case 1: {
-        /* GUESS: how it was written; it is always true, the gun is there at once */
+        /* GUESS: the form of this test; it is always true, so the gun is there at once */
         int isShown = plWep[WEP_GATLING]->alpha + 8 >= 0;
 
         if (isShown)
@@ -931,7 +932,7 @@ void cPl04::r1_Attack_ryuha2()
         }
         break;
     }
-    case 2: /* the next shots, or no button was hit: 4 */
+    case 2: /* the next round, or no button was pressed: 4 */
         if (nextOn == 0) {
             rno2 = 4;
             break;
@@ -941,7 +942,7 @@ void cPl04::r1_Attack_ryuha2()
         nextOn = 0;
         rno2++;
         /* fall through */
-    case 3: /* the shots; the button asks for the next ones */
+    case 3: /* the shots; the button asks for the next round */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 rno2 = 2;
@@ -994,7 +995,7 @@ void cPl04::r1_Attack_ryuha2()
     }
 }
 
-/* The same five blows as in r1_l2Attack. */
+/* The same five attacks as in r1_l2Attack. */
 void cPl04::r1_Attack_ryuha3()
 {
     u8 motionNo;
@@ -1007,14 +1008,14 @@ void cPl04::r1_Attack_ryuha3()
         attackStep = 1;
         rno2++;
         /* fall through */
-    case 1: /* the next blow */
+    case 1: /* the next attack */
         motionNo = MOT_COMBO + comboStep * 2;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         nextOn = 0;
         rno2++;
         /* fall through */
-    case 2: /* the blow; button hit = back to 1, the fifth is the last */
+    case 2: /* the attack; button pressed = back to 1, the fifth is the last */
         if (check_EmPl())
             nextOn = 1;
         else if (cPl04_Keyck_ryuha3_0() == 1)
@@ -1076,8 +1077,7 @@ void cPl04::r1_Attack_ryuha3()
     }
 }
 
-/* The camera looks through her eyes: she walks with the stick, the attack button shoots, the second attack button
-   ends it. */
+/* First-person view: she walks with the stick, the attack button shoots, the second attack button ends it. */
 void cPl04::r1_Attack_ryuha4()
 {
     u8 motionNo = 0;
@@ -1245,7 +1245,7 @@ void cPl04::r1_Attack_ryuha4()
     fireEffTime %= 6;
 }
 
-/* A row of quick shots with both guns. */
+/* A series of quick shots with both guns; the hits are all checked at the right one. */
 void cPl04::r1_Attack_ryuha5()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
@@ -1292,7 +1292,7 @@ void cPl04::r1_Attack_ryuha5()
     }
 }
 
-/* The super combo pulls the enemies near her and then throws them away. */
+/* The super combo pulls the enemies in and then knocks them away. */
 void cPl04::r1_spCombo()
 {
     VEC color = {0.2f, 0.2f, 0.2f, 0.0f}; /* not used */
@@ -1357,7 +1357,7 @@ void cPl04::r1_spCombo()
     }
 }
 
-/* Which weapon hits now, by the attack. no: 0 = the right hand, 1 = the left one. */
+/* Chooses which weapon hits, by the attack. no: 0 = the right hand, 1 = the left one. */
 void cPl04::setDefaultWepAttack(u8 no)
 {
     switch (nowAttackType) {
@@ -1417,13 +1417,13 @@ void cPl04::setDefaultWepAttack(u8 no)
     }
 }
 
-/* The effects of the weapons 2 and 4; which gun is to be seen and shoots; the end of a style that was broken off. */
+/* The effects of the weapons 2 and 4; which gun is shown and shoots; the end of a special attack that was interrupted. */
 void cPl04::plCk()
 {
     u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
 
     plFlag &= ~PLFLG_FPS;
-    /* the shots go for friends too (cPlWep0400::r0_ATK0) */
+    /* the shots can hit allies too (cPlWep0400::r0_ATK0) */
     if (equipFlag & PL_EQUIPFLG_FRIEND) {
         plWep[WEP_GUN_R]->ownMotion = 1;
         plWep[WEP_GUN_L]->ownMotion = 1;

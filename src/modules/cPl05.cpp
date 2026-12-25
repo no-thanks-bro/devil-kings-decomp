@@ -1,5 +1,5 @@
-/* Shingen ("Red Minotaur" in the English texts): fights with a large axe and with fire; his super combo lasts for a
-   while, in which he can go on fighting. */
+/* Shingen ("Red Minotaur" in the English texts): fights with a large axe and with fire; during his super combo he can
+   go on fighting. */
 #include "cObj.h"
 #include "cPl05.h"
 #include "cScrSet.h"
@@ -70,7 +70,7 @@ enum
     SE_HINOTAMA = 10
 };
 
-/* cPl05::holdState: the button that gathers strength for a style */
+/* cPl05::holdState: the button that charges up a special attack */
 enum
 {
     HOLD_ON,
@@ -275,7 +275,7 @@ void cPl05::r1_lAttackBack()
     }
 }
 
-/* He throws balls of fire (cEFF_EFM), one at each PL_SEQ_EFF of the motion. */
+/* Throws a ball of fire (cEFF_EFM) at frame 21 of the motion, the only PL_SEQ_EFF in it. */
 void cPl05::r1_l2Attack()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -374,7 +374,7 @@ void cPl05::r1_lAttackJump()
     }
 }
 
-/* The heavy blow in the air. */
+/* The heavy attack in the air. */
 void cPl05::r1_hAttackJump()
 {
     switch (rno2) {
@@ -400,7 +400,7 @@ void cPl05::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
@@ -460,8 +460,8 @@ void cPl05::r1_hAttackJump()
     }
 }
 
-/* He gathers strength while the button is held and then turns round and round, faster and faster: 2 to 20 turns,
-   one for each 15 frames. The stick pushes him along (cPl05_Keyck_ryuha0_2). Who lets the button go early gets 2. */
+/* Charges up while the button is held and then turns round and round, faster and faster: 2 to 20 turns, one for every
+   15 frames of charging. The stick pushes him along (cPl05_Keyck_ryuha0_2). */
 void cPl05::r1_Attack_ryuha0()
 {
     VEC effAng = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -480,7 +480,7 @@ void cPl05::r1_Attack_ryuha0()
         holdTime = 20;
         rno2++;
         /* fall through */
-    case 1: /* at its end: button let go for more than 20 frames = 4, else 2 */
+    case 1: /* at its end = 2; more than 20 frames without the button would be 4, but the motion ends after 1 */
         plStatus |= PL_STATUS_ATTACK;
         if (cPl05_Keyck_ryuha0_0())
             holdTime--;
@@ -493,7 +493,7 @@ void cPl05::r1_Attack_ryuha0()
             }
         }
         break;
-    case 2: /* gathering strength */
+    case 2: /* charging up */
         motion.setMotion(motionPtr, MOT_RYUHA0_TAME, NULL, 0, sequencePtr, MOT_RYUHA0_TAME, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         plPadInputClear();
@@ -548,7 +548,7 @@ void cPl05::r1_Attack_ryuha0()
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         plPadInputClear();
         timer = 0;
-        timer = holdTime / 15; /* so many turns */
+        timer = holdTime / 15; /* the number of turns */
         timer = timer < 2 ? 2 : (timer > 20 ? 20 : timer);
         ryuhaSpeed = 1.0f;
         timer3 = 0;
@@ -585,7 +585,7 @@ void cPl05::r1_Attack_ryuha0()
             }
         }
         break;
-    case 8: /* the way back */
+    case 8: /* the way back; still hits up to frame 21 */
         motion.setMotion(motionPtr, MOT_RYUHA0_END, NULL, 0, sequencePtr, MOT_RYUHA0_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
@@ -618,7 +618,7 @@ int cPl05::cPl05_Keyck_ryuha0_1()
     return (padBit & get_RyuhaBatton(0)) != 0;
 }
 
-/* The stick pushes him along. It returns nothing; the one of cEPl05 does. */
+/* The stick pushes him along. Returns nothing; the one of cEPl05 does. */
 int cPl05::cPl05_Keyck_ryuha0_2()
 {
     if (padBit & PL_PAD_BIT_MOVE) {
@@ -633,8 +633,8 @@ int cPl05::cPl05_Keyck_ryuha0_2()
     }
 }
 
-/* He gives up life for the special gauge, 50 in every second frame, as long as the button is held, life is left and the gauge
-   is not full. */
+/* Gives up health for the special gauge, 50 in every second frame, as long as the button is held, health is left and
+   the gauge is not full. */
 void cPl05::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_NO_FLINCH;
@@ -658,7 +658,7 @@ void cPl05::r1_Attack_ryuha1()
                 plSeReq2D(PL_SE_BANK_USERYUHA, 0, 0, pos);
         }
         break;
-    case 2: /* life for the gauge */
+    case 2: /* health for the gauge */
         motion.setMotion(motionPtr, MOT_RYUHA1_LOOP, NULL, 0, sequencePtr, MOT_RYUHA1_LOOP, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         plPadInputClear();
@@ -668,7 +668,7 @@ void cPl05::r1_Attack_ryuha1()
         timer4 = 52;
         rno2++;
         /* fall through */
-    case 3: /* until the button is let go, no life is left or the gauge is full */
+    case 3: /* until the button is let go, no health is left or the gauge is full */
         if (!motStopTimer) {
             if (motion.moveMotion())
                 effect_sys.emi_set(EFF_RYUHA1, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
@@ -715,7 +715,7 @@ int cPl05::cPl05_Keyck_ryuha1_0()
     return (padBit & get_RyuhaBatton(1)) == 0;
 }
 
-/* A blow that throws the enemies away; at PL_SEQ_EFF_3 one with the body itself. */
+/* An attack with the body (PL_SEQ_EFF_3, frames 84 to 95) that knocks the enemies away; the axe does not hit. */
 void cPl05::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_NO_FLINCH;
@@ -759,8 +759,8 @@ void cPl05::r1_Attack_ryuha2()
     }
 }
 
-/* He gathers strength while the button is held, 90 frames at most, and strikes the ground: what comes out of it
-   goes forward in 2, 3 or 5 steps. */
+/* Charges up while the button is held, 90 frames at most, and hits the ground with the axe: what comes out of it goes
+   forward in 2, 3 or 5 steps. */
 void cPl05::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_NO_FLINCH;
@@ -785,7 +785,7 @@ void cPl05::r1_Attack_ryuha3()
                 plSeReq3D(PL_SE_BANK_USERYUHA, 0, pos);
         }
         break;
-    case 2: /* gathering strength */
+    case 2: /* charging up */
         motion.setMotion(motionPtr, MOT_RYUHA3_TAME, NULL, 0, sequencePtr, MOT_RYUHA3_TAME, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         plPadInputClear();
@@ -822,7 +822,7 @@ void cPl05::r1_Attack_ryuha3()
         if (holdState > HOLD_ON)
             rno2++;
         break;
-    case 4: /* the last moment before the blow */
+    case 4: /* the attack with the axe; hits from frame 14 to 20 */
         motion.setMotion(motionPtr, MOT_RYUHA3_READY, NULL, 0, sequencePtr, MOT_RYUHA3_READY, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plCameraReq(6, 0);
@@ -835,13 +835,13 @@ void cPl05::r1_Attack_ryuha3()
                 rno2++;
         }
         break;
-    case 6: /* the blow, how far it goes from the time the button was held */
+    case 6: /* it comes out of the ground; how far, from the time the button was held */
         motion.setMotion(motionPtr, MOT_RYUHA3_ATTACK, NULL, 0, sequencePtr, MOT_RYUHA3_ATTACK, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         attackStep = 1;
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA3);
         timer = 0;
-        timer = holdTime / 45 + 1; /* how far it goes */
+        timer = holdTime / 45 + 1; /* the level of the charge: 1 to 3 */
         if (holdState == HOLD_FULL)
             timer = 3;
         switch (timer) {
@@ -866,7 +866,7 @@ void cPl05::r1_Attack_ryuha3()
         plSeReq3D(PL_SE_BANK_USERYUHA, 2, pos);
         rno2++;
         /* fall through */
-    case 7: /* every 10 frames it comes out of the ground one step further */
+    case 7: /* every 10 frames one step further */
         plStatus |= PL_STATUS_NO_FLINCH | PL_STATUS_ATTACK;
         if (timer3 % 10 == 0) {
             timer2++;
@@ -952,7 +952,7 @@ int cPl05::cPl05_Keyck_ryuha3_0()
     return (padBit & get_RyuhaBatton(3)) != 0;
 }
 
-/* The styles 4 to 9 do not exist. */
+/* This player has no special attacks 4 to 9. */
 void cPl05::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -983,7 +983,7 @@ void cPl05::r1_Attack_ryuha9()
     plStatus |= PL_STATUS_RYUHA;
 }
 
-/* The scene in front of the super combo; what it does then is in plCk. */
+/* The start of the super combo; what it does afterwards is in plCk. */
 void cPl05::r1_spPrepare()
 {
     setAttackType(CPL_ATK_TYPE_SP);
@@ -1037,8 +1037,8 @@ void cPl05::r1_spCombo()
 {
 }
 
-/* The super combo, for SP_TIME frames: he is free to fight, his blows are stronger, a light goes with him, and every 30 frames
-   a ball of fire falls from above. Then the sound of the weapon 3, and whether the weapon is to be seen. */
+/* The super combo, for SP_TIME frames: he is free to fight, his attacks are stronger, a light goes with him, and
+   every 30 frames a ball of fire falls from above. Then the sound of the weapon 3, and whether the weapon is shown. */
 void cPl05::plCk()
 {
     VEC effPos = {0.0f, 0.0f, 10.0f, 1.0f};

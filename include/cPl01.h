@@ -10,7 +10,7 @@ enum
     SEQ_WEP_CHANGE = 0x80000000
 };
 
-/* The one with six swords: usually it fights with one of them, for a while with all six ("roku"). */
+/* Masamune: usually fights with one of his six swords, for a limited time with all six ("roku"). */
 class cPl01 : public cPl
 {
 public:
@@ -24,14 +24,14 @@ public:
         MOT_RYUHA4_SHOT = 142,
         MOT_RYUHA4_BEAM = 143,
         MOT_RYUHA4_END = 144,
-        MOT_ROKU = 150, /* it draws all six swords */
+        MOT_ROKU = 150, /* draws all six swords; his motion and sequence files do not have it */
         MOT_ROKU_WAIT = 151,
         MOT_ROKU_RUN = 152,
         MOT_ROKU_JUMP_U0 = 153,
         MOT_ROKU_JUMP_U = 154,
         MOT_ROKU_JUMP_D = 155,
         MOT_ROKU_JUMP_LAND = 156,
-        MOT_ROKU_RENDA = 157,   /* blow after blow with six swords */
+        MOT_ROKU_RENDA = 157,   /* the combo with six swords */
         MOT_ROKU_RENDA_R = 158,
         MOT_ROKU_RENDA_R_END = 159,
         MOT_ROKU_RENDA_L = 160,
@@ -48,7 +48,7 @@ public:
         MOT_L2_ATTACK_7 = 212,
         MOT_L2_ATTACK_8 = 214
     };
-    enum /* the parts of the body that only he has: one for each sword and sheath that is not in a hand */
+    enum /* the joints that only he has: one for each sword and sheath that is not in a hand */
     {
         PARTS_ROKU_R = 21, /* the swords 2 and 4 */
         PARTS_ROKU_R_2 = 22,
@@ -59,11 +59,11 @@ public:
     };
     enum /* cPl::ckPlFlagBits */
     {
-        CK_BEAM = 0x2,            /* it gathers strength for its beam, or shoots it */
-        CK_ROKU = 0x4,            /* it has all six swords in its hands */
-        CK_WEP_EFF = 0x8,         /* the effect of the weapon is there */
+        CK_BEAM = 0x2,            /* he charges up for the beam, or shoots it */
+        CK_ROKU = 0x4,            /* he has all six swords in his hands */
+        CK_WEP_EFF = 0x8,         /* the effect of the weapon is on */
         CK_WEP1_EFF = 0x10,       /* the same for each of the six swords of the weapon 1, six bits */
-        CK_WEP_EFF_EVENT = 0x1000 /* the effect of the weapon in a scene */
+        CK_WEP_EFF_EVENT = 0x1000 /* the effect of the weapon in a cutscene */
     };
     enum
     {
@@ -138,16 +138,16 @@ public:
     virtual int get_run_motNo() { return ck_PlFlag(CK_ROKU) == 1 ? MOT_ROKU_RUN : PL_MOT_RUN; }
     virtual int get_wait_motNo() { return ck_PlFlag(CK_ROKU) == 1 ? MOT_ROKU_WAIT : PL_MOT_WAIT; }
 
-    s16 rokuTime;         /* 0x16F0: frames until it puts five of the six swords away again */
-    s16 tameTime;         /* 0x16F2: for how many frames the button of the style 4 was held */
-    s8 keyOff;            /* 0x16F4: the button of the style is let go */
-    s8 tameLevel;         /* 0x16F5: how strong the beam gets, 0 to 2 */
-    s16 rendaNum;         /* 0x16F6: how often the button was pressed in this blow */
-    s16 rendaCount;       /* 0x16F8: the blows with six swords that came one after the other */
-    s16 rokuWaitEffTimer;  /* 0x16FA: frames until the next effects of the hands and feet while it stands */
+    s16 rokuTime;         /* 0x16F0: frames until he puts five of the six swords away again */
+    s16 tameTime;         /* 0x16F2: for how many frames the button of special attack 4 was held */
+    s8 keyOff;            /* 0x16F4: the button of the special attack was let go */
+    s8 tameLevel;         /* 0x16F5: strength of the beam, 0 to 2 */
+    s16 rendaNum;         /* 0x16F6: how often the button was pressed during this attack */
+    s16 rendaCount;       /* 0x16F8: number of attacks in the combo with six swords, minus 1 */
+    s16 rokuWaitEffTimer;  /* 0x16FA: frames until the next effects at the six swords while he waits */
     s16 rokuEffTimer;      /* 0x16FC: the same for the effect of its body */
-    f32 beamLength;       /* 0x1700: to the first wall */
-    u8 jumpHit;           /* 0x1704: its blow in the air has hit: it can strike once more */
+    f32 beamLength;       /* 0x1700: distance to the first wall */
+    u8 jumpHit;           /* 0x1704: an attack in the air has hit: the next one can follow at once; nothing sets it back */
     /* size 0x1710 */
 };
 

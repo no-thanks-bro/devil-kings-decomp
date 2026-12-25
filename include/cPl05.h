@@ -4,7 +4,7 @@
 #include "types.h"
 #include "cPl.h"
 
-/* The one who fights with fire: his super combo lasts for a while, in which he goes on fighting. */
+/* Shingen: has a large axe and fights with fire; his super combo lasts for a while, in which he goes on fighting. */
 class cPl05 : public cPl
 {
 public:
@@ -39,12 +39,12 @@ public:
     virtual void r1_spCombo();
     virtual void plCk();
 
-    f32 ryuhaSpeed;       /* 0x16F0: how fast the motion of the style goes; it gets faster */
-    s16 holdState;        /* 0x16F4: whether the button of the style is still held */
-    s16 holdTime;         /* 0x16F6: for how many frames; first in the style 0: 20 less the frames without it */
+    f32 ryuhaSpeed;       /* 0x16F0: speed of the motion of the special attack; it gets faster */
+    s16 holdState;        /* 0x16F4: state of the button that charges up a special attack: HOLD_ON ... */
+    s16 holdTime;         /* 0x16F6: for how many frames it was held; at the start of special attack 0: 20 minus the frames without it */
     int spTime;           /* 0x16F8: frames until the super combo ends */
     f32 spLightPower;     /* 0x16FC: the light around him while it lasts */
-    u32 shotNum;          /* 0x1700: how many shots of the second attack are asked for; the motion shoots without asking it */
+    u32 shotNum;          /* 0x1700: how many shots of the second attack are asked for; no effect, the motion has only one */
     f32 shotAng;          /* 0x1704: GUESS; nothing reads it */
     /* size 0x1710 */
 };
