@@ -248,7 +248,8 @@ u32 ma_ItemTexData[] = {
     18, 19, 20, 21, 22, 23, 24, 25, 26, 4, 0
 };
 
-/* GUESS: points for each item, as many as there are; nothing reads it, what they are for is not known */
+/* The experience for wearing each item, by its number in a battle (66: "Medal of Valor", 67 to 69: the pieces of the lottery ticket),
+   with other values than cPlCtrl::calcEqExp() has; nothing reads it */
 int ma_ItemScoreData[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

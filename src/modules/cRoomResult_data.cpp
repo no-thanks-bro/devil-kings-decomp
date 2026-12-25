@@ -268,7 +268,7 @@ SSMoveData rr_BG_speed_data[] = {
     { 0.0f, 0.0f, 12.0f, 4.0f, -0.0f, -0.0f }
 };
 
-/* Where the texts stand: SSWk::kind of type 50 */
+/* Where the texts stand: SSWk::kind of the types 50 and 52 */
 SSLetterData rr_letter_pos_data[] = {
     { 120.0f, 434.0f, 1.0f, 1.0f, 0 },
     { 320.0f, 434.0f, 1.0f, 1.0f, 0 },
@@ -320,7 +320,7 @@ SSLetterData rr_msg_pos_data[] = {
     { 50.0f, 410.0f, 1.0f, 1.0f, 0 }
 };
 
-/* Where the numbers stand: SSWk::kind of type 51 */
+/* Where the numbers stand: cRoomResult::NUMBER_KIND */
 SSNumberData rr_numerical_pos_data[] = {
     { 410.0f, 376.0f, 1.0f, 1.0f, 0, true, 2, 0x20, 4, 2 },
     { 410.0f, 376.0f, 1.0f, 1.0f, 0, true, 2, 0x20, 4, 2 },
@@ -379,7 +379,7 @@ int rr_SpcialBonusData[] = {
     0, 3000, 0, 3000, 6000, 2000
 };
 
-/* The pictures of the animations */
+/* The four pictures of each mark: cRoomResult::MARK_KIND */
 SSUVData rr_uv_anime_data[][4] = {
     {
         { 3, 0, 0, 6 },
@@ -413,7 +413,7 @@ u16 TresureDataTypeData[] = {
     1, 0, 0, 1, 1, 1, 1, 0, 1
 };
 
-/* The row of the tables below, for an ordinary and a rare box, the difficulty and the number of the war */
+/* The row of the tables below, for an ordinary and a rare box, the difficulty and the battles that are over in this war (the last column: five and more) */
 u8 TresureType01Data[2][3][6] = {
     {
         { 0, 0, 0, 2, 2, 2 },

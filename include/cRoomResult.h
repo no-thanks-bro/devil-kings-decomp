@@ -30,9 +30,9 @@ public:
     /* moveStep while the step is STEP_MAIN: move() */
     enum MOVE_STEP
     {
-        MOVE_OPEN = 0,     /* the boxes open one after the other */
-        MOVE_OPEN_ALL = 1, /* he does not want to wait */
-        MOVE_SHOW = 2,     /* all are open: the cursor appears */
+        MOVE_APPEAR = 0,   /* the boxes appear one after the other, then the button is asked for */
+        MOVE_OPEN = 1,     /* it was pressed: each box gets the time when it opens */
+        MOVE_SHOW = 2,     /* when all are open the cursor appears */
         MOVE_CURSOR = 3,
         MOVE_NO_BOX = 4    /* there was none */
     };
@@ -46,7 +46,7 @@ public:
     /* moveSubStep of SCORE_COUNT */
     enum COUNT_STEP
     {
-        COUNT_WAIT = 0,
+        COUNT_WAIT = 0,  /* until all numbers of the list are there */
         COUNT_DELAY = 1,
         COUNT_RUN = 2,
         COUNT_LEVEL_MAX = 3 /* the highest level is reached, only the number still goes up */
@@ -56,7 +56,7 @@ public:
     {
         WINDOW_WAIT = 0,  /* for the button that opens it */
         WINDOW_LEVEL = 1, /* what the new level brings */
-        WINDOW_SAVE = 2,
+        WINDOW_EXIT = 2,  /* "Exit Battle Results." */
         WINDOW_LEAVE = 3
     };
     enum
@@ -68,7 +68,59 @@ public:
         BAR_MAX = 6,
         TRESURE_MAX = 30,
         TRESURE_LINE = 6, /* in one line of the list */
+        ITEM_LEVEL_MAX = 4 /* only the first four items have a level */
+    };
+    /* The rows of levelMsg */
+    enum LEVEL_MSG_KIND
+    {
+        LEVEL_MSG_LIFE = 0,
+        LEVEL_MSG_COMBO = 1,
+        LEVEL_MSG_SKILL = 2,
         LEVEL_MSG_KIND_MAX = 3
+    };
+    /* SSWk::kind of the marks on the boxes, the rows of rr_uv_anime_data */
+    enum MARK_KIND
+    {
+        MARK_LEVEL_UP = 0, /* an arrow */
+        MARK_NEW = 1,      /* a star */
+        MARK_DISCARDED = 2 /* a cross */
+    };
+    /* SSWk::kind of ss_w_prog_type51(), the rows of rr_numerical_pos_data */
+    enum NUMBER_KIND
+    {
+        NUMBER_ITEM_LEVEL = 0,   /* 4 */
+        NUMBER_WEAPON_LEVEL = 4,
+        NUMBER_KO = 5,           /* "Total Killed" */
+        NUMBER_KO_EXP = 6,
+        NUMBER_KO_2 = 7,         /* no part has it: "Siege Points" has only its experience */
+        NUMBER_EVENT_EXP = 8,
+        NUMBER_FRIEND = 9,       /* "Surviving Officers" */
+        NUMBER_FRIEND_EXP = 10,
+        NUMBER_SPECIAL_EXP = 11, /* "Special Bonus" */
+        NUMBER_SMALL = 12,       /* "Spoils" */
+        NUMBER_LARGE = 13,
+        NUMBER_TRESURE_EXP = 14,
+        NUMBER_EQUIP_EXP_0 = 15, /* "Equipped Items" */
+        NUMBER_EQUIP_EXP_1 = 16,
+        NUMBER_EQUIP_EXP_2 = 17,
+        NUMBER_SUBTOTAL = 18,    /* "Experience Subtotal" */
+        NUMBER_RATE = 19,        /* "Difficulty Modifier" */
+        NUMBER_TOTAL_SCORE = 20, /* "Total Experience": the subtotal, */
+        NUMBER_TOTAL_RATE = 21,  /* the modifier */
+        NUMBER_TOTAL = 22,       /* and what comes out */
+        NUMBER_LEVEL = 23,       /* of the character */
+        NUMBER_TRESURE_LEVEL = 24
+    };
+    /* SSWk::kind of the texts, the rows of rr_letter_pos_data */
+    enum TEXT_KIND
+    {
+        TEXT_ITEM_LEVEL = 26, /* 4 */
+        TEXT_WEAPON_ATTR = 30 /* 6: ss_w_prog_type52() */
+    };
+    /* SSWk::kind of ss_w_prog_type07(); before it the six places of the skills */
+    enum FACE_KIND
+    {
+        KIND_FACE = 8
     };
     /* The places in work[], with what the pictures say */
     enum WORK_NO
@@ -86,12 +138,16 @@ public:
         WORK_HELP_NEXT = 75,     /* "See Battle Results" */
         WORK_BOX_ITEM = 76,      /* 30 */
         WORK_SCORE_BACK = 106,
-        WORK_STATE = 107,        /* 4: of the chosen treasure: "Discarded", "New Item", "Higher Level Item", "Spoils" */
+        WORK_STATE = 107,        /* 4: of the chosen treasure */
+        WORK_STATE_DISCARDED = 107, /* "Discarded" */
+        WORK_STATE_NEW = 108,    /* "New Item" */
+        WORK_STATE_LEVEL_UP = 109, /* "Higher Level Item" */
+        WORK_STATE_EXP = 110,    /* "Spoils" */
         WORK_SCORE = 111,        /* 7: "Battle Results", stage, face, frame of the bar, "LV", bar, a line */
         WORK_STAGE_NAME = 112,
         WORK_EXP_BAR = 116,
         WORK_SCORE_TEXT = 117,   /* 38: the lines and words of the list */
-        WORK_TOTAL_SIGNS = 148,  /* "EXP x =" in front of the sum */
+        WORK_TOTAL_SIGNS = 148,  /* "EXP x =" in the line "Total Experience" */
         WORK_EQUIP = 155,        /* 3: the items that he wears */
         WORK_LEVEL_TEXT = 158,   /* "LV" */
         WORK_WINDOW = 159,       /* the window at the end */
@@ -103,10 +159,10 @@ public:
         WORK_DIFFICULTY = 167,
         WORK_EQUIP_BONUS = 168,  /* 3: "Bonus" */
         WORK_EQUIP_FAILED = 171, /* 3: "Failed" */
-        WORK_LEGEND = 174,       /* 6: what the marks of the boxes mean */
+        WORK_LEGEND = 174,       /* 6: what the marks of the boxes mean: star, "New Item", arrow, "Higher Level", cross, "Discarded" */
         WORK_BOX_STATE = 180,    /* 30 */
         WORK_LEGEND_BACK = 210,
-        WORK_OMIKUJI = 211,
+        WORK_OMIKUJI = 211,      /* the lot that was drawn for the difficulty */
         WORK_ITEM_LEVEL_TEXT = 212,   /* "LV" */
         WORK_WEAPON_LEVEL_TEXT = 213, /* "LV" */
         WORK_WEAPON_ATTR = 214,  /* 6 */
@@ -115,8 +171,8 @@ public:
         WORK_LEVEL = 225,
         WORK_COUNT_LEVEL = 226,  /* countLevel */
         WORK_SCORE_NUMBER = 227, /* 17 */
-        WORK_TOTAL = 241,        /* 2 */
-        WORK_LAST_NUMBER = 243
+        WORK_TOTAL = 241,        /* 2: NUMBER_TOTAL_SCORE, NUMBER_TOTAL_RATE */
+        WORK_LAST_NUMBER = 243   /* NUMBER_TOTAL */
     };
     /* TRESURE::kind */
     enum TRESURE_KIND
@@ -145,7 +201,7 @@ public:
     /* The experience for an item that he wore. */
     struct EQUIP_EXP
     {
-        u8 flag; /* 0x0: PL_EQUIP_WORK::priceFlag */
+        u8 flag; /* 0x0: PL_EQUIP_WORK::priceFlag: 1 = "Bonus", 0 = "Failed" */
         int exp; /* 0x4 */
     };
 
@@ -256,13 +312,13 @@ public:
     cShake shake[SHAKE_MAX];       /* 0xEED0 */
     ShakeParam shakeParam;         /* 0xF150 */
     u8 field_0xf190[0x8C];         /* 0xF190: not used */
-    u32 score;                     /* 0xF21C: all experience of the battle */
-    u32 countExp;                  /* 0xF220: the experience as it is shown while it goes up */
+    u32 score;                     /* 0xF21C: all experience of the battle, "Experience Subtotal" */
+    u32 countExp;                  /* 0xF220: his experience while the bar goes up */
     u32 countSpeed;                /* 0xF224: and how much of it comes in a frame */
-    f32 addExp;                    /* 0xF228: experience that still comes on top: score * scoreRate */
+    f32 addExp;                    /* 0xF228: what he gets, "Total Experience": score * scoreRate */
     int countRest;                 /* 0xF22C: how much of it is still to come */
-    f32 countAddExp;               /* 0xF230: how much of it is already there */
-    f32 scoreRate;                 /* 0xF234: for the difficulty */
+    f32 countAddExp;               /* 0xF230: how much of it is already there, the number that goes up */
+    f32 scoreRate;                 /* 0xF234: ScoreMultiData of the difficulty */
     u8 targetLevel;                /* 0xF238: the level at the end */
     u8 countLevel;                 /* 0xF239: and the one that is shown now */
     f32 targetBarW;                /* 0xF23C: the length of the bar at the end */
@@ -283,16 +339,16 @@ public:
     u8 field_0xf451;               /* 0xF451: padding */
     s16 msgTimer;                  /* 0xF452: until it appears */
     int msgNo;                     /* 0xF454 */
-    int msgPos;                    /* 0xF458: a row of rr_msg_pos_data */
+    int msgPos;                    /* 0xF458: MSG_POS: a row of rr_msg_pos_data */
     SSLetterFade letterFade;       /* 0xF45C */
     TRESURE tresure[TRESURE_MAX];  /* 0xF464 */
     u8 tresureUse[TRESURE_MAX];    /* 0xF4DC: the cursor can go there */
     int KONum;                     /* 0xF4FC: beaten enemies */
     int KOExp;                     /* 0xF500: and the experience for them */
-    int friendNum;                 /* 0xF504: units of the own side that are on the map at the end */
+    int friendNum;                 /* 0xF504: officers of the own side that are on the map at the end */
     int friendExp;                 /* 0xF508 */
     u8 field_0xf50c[4];            /* 0xF50C: not used */
-    int eventExp;                  /* 0xF510 */
+    int eventExp;                  /* 0xF510: "Siege Points" */
     u8 isSpecial;                  /* 0xF514: the special mission was done */
     int specialExp;                /* 0xF518 */
     int expSmallNum;               /* 0xF51C: treasures with 30 points of experience */
@@ -304,13 +360,13 @@ public:
     u32 allBoxNum;                 /* 0xF548 */
     u8 tresureState[TRESURE_MAX];  /* 0xF54C: TRESURE_STATE */
     u8 field_0xf56a[2];            /* 0xF56A: not used */
-    s16 openRest;                  /* 0xF56C: boxes that still have to open */
+    s16 openRest;                  /* 0xF56C: boxes that still have to appear, then to open; in SCORE_COUNT: 1 = all numbers are there */
     s16 openNum;                   /* 0xF56E: boxes on the screen */
     u8 tresureLevel;               /* 0xF570: of the chosen treasure */
     u8 oldLevel;                   /* 0xF571: the level before the battle */
     u8 oldItemLevel[ITEM_MAX];     /* 0xF572 */
     u8 oldWeaponLevel[PL_WEAPON_MAX]; /* 0xF5C2 */
-    u8 isItemSet;                  /* 0xF5C8: he wears the three items that belong together */
+    u8 isItemSet;                  /* 0xF5C8: CheckSPIetmCombination() */
     u16 levelMsg[LEVEL_MSG_KIND_MAX][PL_WEAPON_MAX]; /* 0xF5CA: texts about what the new level brings */
     u16 levelMsgList[LEVEL_MSG_KIND_MAX * PL_WEAPON_MAX]; /* 0xF5EE: the same without gaps */
     u16 levelMsgNo;                /* 0xF612: the one that is shown */
@@ -322,7 +378,7 @@ public:
     /* size 0xF620 */
 };
 
-/* A figure more from value on. */
+/* From value on a number has so many figures behind its first one. */
 struct FIGURE_DATA
 {
     u32 value;
