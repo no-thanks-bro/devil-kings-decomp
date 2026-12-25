@@ -21,7 +21,7 @@ enum
     PAGE_CAMERA = 11,
     PAGE_SE = 12,
     PAGE_ADX = 13,
-    PAGE_NONE = 14, /* no text at all */
+    PAGE_NONE = 14, /* no text at all, except that with a depth */
     PAGE_MAX = 15
 };
 

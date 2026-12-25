@@ -33,7 +33,7 @@ public:
     void cockpitTest_init();
     void cockpitTest_main();
     void cockpitTest_release();
-    /* Automatic test: the game plays every stage with each character, weapon and difficulty. */
+    /* Automatic test: the game plays every stage with each character, weapon and difficulty. Nothing starts it in this version. */
     void autoLoopInit();
     void autoLoopStageInitProc();
     int autoLoopStageProc();

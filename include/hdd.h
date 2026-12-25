@@ -23,7 +23,7 @@ enum
     FILE_EMI_COMMON = 4034, /* effect emitters: common, menus, then one file for each scenery */
     FILE_EMI_ID = 4035,
     FILE_EMI_ROOM = 4059,
-    FILE_EFF_CORE_TEX = 5422, /* textures of the effects, and their settings */
+    FILE_EFF_CORE_TEX = 5422, /* textures of the effects, and their animations */
     FILE_EFF_CORE_ANM = 5423,
     FILE_UNIT_ROOT = 5446, /* the routes of the units, one file for each scenery (cBlockRoot) */
     FILE_SET_GENE = 5484, /* the spawn points of enemies, one file for each stage (cSetGene) */
