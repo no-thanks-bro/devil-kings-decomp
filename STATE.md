@@ -4,7 +4,7 @@
 78 of 81 files identical, three with one relocation entry in another place; rules 0 violations, 11 FAKE, 82 GUESS. The final look is done, nothing runs, no lane holds anything unlanded. **Open: only the finish, which waits for the user's yes.**
 
 **Next steps**
-1. The user has been shown the README draft (`scratch/README_final.md`) and asked for the yes to the finish. Do not start it without that yes.
+1. The user has seen the proposal and the README draft (`scratch/README_final.md`) and **put the finish off (25 December 2026): they say when it starts.** Until then start nothing, no agents either.
 2. Proposed: no licence, as with *Resident Evil 4* (then the section "Licence" goes out of `scratch/readme_final.py`). Open too: may `docker/Dockerfile` be built once as a test, as `devilkings-buildtest`? It downloads; not without a yes.
 3. Then the steps at the head of `process/finish.patch`; rehearsed on 4d36f677, applies without conflicts.
 
