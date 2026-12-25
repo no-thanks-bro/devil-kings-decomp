@@ -107,7 +107,7 @@ struct _Motion
     u16 se;           /* 0x34: sound number from the sequence */
     u32 seqFlag;      /* 0x38: flags from the sequence */
     u32 oldSeqFlag;   /* 0x3C */
-    u32 seqNo;        /* 0x40: index of the next entry of the sequence */
+    u32 seqNo;        /* 0x40: the entry of the sequence where getFlag() begins: the last one that was reached */
     u32 partsBit;     /* 0x44: the joints that the motion has data for, one bit each */
     int motionNo;     /* 0x48: index in its package */
 
