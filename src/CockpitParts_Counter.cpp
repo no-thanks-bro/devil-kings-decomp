@@ -258,7 +258,7 @@ int cCockpit_ComboCounter::act_FrameOut()
     return ctrl->getAction() == ACTION_END;
 }
 
-/* Whether the combo has just passed 100, 200, 300 or 400, or another multiple of 500. */
+/* Whether the combo has just passed 100, 200, 300 or 400, or the next multiple of 500. */
 static int isComboFlash(u32 combo, u32 preCombo)
 {
     if (preCombo < 100 && combo >= 100)

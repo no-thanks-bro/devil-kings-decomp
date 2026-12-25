@@ -63,7 +63,7 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_LABEL = 1, /* the text beside the number */
+        POLY_LABEL = 1, /* the text "Hits" beside the number */
         POLY_MAX = 2
     };
 
@@ -133,7 +133,7 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_LABEL = 1, /* the text beside the number */
+        POLY_LABEL = 1, /* the text "Slain" beside the number */
         POLY_MAX = 2
     };
 
@@ -170,7 +170,7 @@ public:
     /* size 0x880 */
 };
 
-/* The number of items found; appears with the image of the item at the player. */
+/* The number of items found; appears with the image of a treasure box at the player. */
 class cCockpit_ItemCounter : public cCockpitParts
 {
 public:
@@ -212,11 +212,11 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_ITEM = 1,
-        POLY_ITEM_SUB = 2, /* attached to the item */
+        POLY_ITEM = 1, /* a treasure box and the words "Treasure Box" */
+        POLY_ITEM_SUB = 2, /* a yellow copy in front of it, only seen while it flashes */
         POLY_NUMBER10 = 3,
         POLY_NUMBER1 = 4,
-        POLY_LABEL = 5, /* GUESS: the text beside the number; in the file its alpha is 0, so it is never seen */
+        POLY_LABEL = 5, /* GUESS: the name; the file has the digits 0 to 4 there with alpha 0, so it is never seen */
         POLY_MAX = 6
     };
     /* The animation of the number when it changes: to rect1 and back to rect0. */
@@ -283,8 +283,8 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_ICON = 1, /* what the item refills, written out: the health, the gauge or both; POLY_TEXT: the size, "Small" or "Large" */
-        POLY_TEXT = 2,
+        POLY_ICON = 1, /* what the item refills, in words: "Health", "Fury Drive" or "Health & Fury Drive" */
+        POLY_TEXT = 2, /* the size, "Small" or "Large"; not seen for the item that refills both */
         POLY_MAX = 3
     };
     enum
@@ -508,7 +508,7 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_LABEL = 1, /* the text beside the number */
+        POLY_LABEL = 1, /* the text "exp" beside the number */
         POLY_MAX = 5
     };
 
@@ -545,7 +545,7 @@ public:
     /* size 0x1280 */
 };
 
-/* An image appears and later leaves along a curve. */
+/* An image appears; later its size follows a curve until it is gone. */
 struct COMBO_ACTION
 {
     Action3 in;         /* 0x00 */
@@ -554,7 +554,7 @@ struct COMBO_ACTION
     /* size 0xC0 */
 };
 
-/* The image that praises a combo of 100, 200, 300 or 400 hits. */
+/* The image that praises a combo of 100, 200, 300 or 400 hits: "Double!", "Triple!", "Quadruple!" or "Master!!". */
 class cComboEffectItem
 {
 public:

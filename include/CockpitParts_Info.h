@@ -30,7 +30,7 @@ struct Work_GradationBar
     /* size 0xA0 */
 };
 
-/* A frame around a bar that grows and fades. */
+/* A bright copy of a bar that changes its size and fades. */
 struct Work_BarFlash
 {
     VEC colorStart;  /* 0x00 */
@@ -84,7 +84,7 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_LIFE_FRAME_BG = 1,  /* GUESS: the names of this one, the next one and 18 to 23; the file has parts of other textures there, nothing draws them */
+        POLY_LIFE_FRAME_BG = 1,  /* GUESS: the names of this one, the next one and 18 to 23; nothing draws them, the file has parts of "Quadruple!" */
         POLY_SKILL_FRAME_BG = 2,
         POLY_STOCK = 3,
         POLY_LIFE_BAR_L = 4,
@@ -114,7 +114,7 @@ public:
         POLY_SKILL_FLASH_R = 28,
         POLY_SKILL_FLASH_C = 29,
         POLY_SKILL_SLIDER = 30,
-        POLY_NO_DATA = 31, /* of noDataPoly */
+        POLY_HIDDEN = 31, /* a part of the bar frames; its alpha in the file is 0, so it is never seen */
         POLY_LIFE_IMPACT_L = 32,
         POLY_LIFE_IMPACT_C = 33,
         POLY_LIFE_IMPACT_R = 34,
@@ -141,7 +141,7 @@ public:
         VEC rgba;            /* 0x20 */
         u8 field_0x30[0x30]; /* 0x30: not used */
     };
-    /* The part of the bar that was just lost: it stays for a moment, then shrinks to the new value. */
+    /* The part of the bar that was just lost: it shrinks to the new value. */
     struct BAR_IMPACT
     {
         BAR_IMPACT() { action.setAction(ACTION_STOP); }
@@ -212,7 +212,7 @@ public:
     cIdPoly4FT *skillFlashRPoly;  /* 0x16C */
     cIdPoly4FT *skillFlashCPoly;  /* 0x170 */
     cIdPoly4GT *skillSliderPoly;  /* 0x174: moves over the gauge while it is not full */
-    cIdPoly4FT *noDataPoly;       /* 0x178: shown and hidden with the others, but POLY_NO_DATA has no data */
+    cIdPoly4FT *hiddenPoly;       /* 0x178: of POLY_HIDDEN */
     cIdPoly4FT *lifeImpactLPoly;  /* 0x17C: the health that was just lost */
     cIdPoly4FT *lifeImpactCPoly;  /* 0x180 */
     cIdPoly4FT *lifeImpactRPoly;  /* 0x184 */
@@ -344,7 +344,7 @@ public:
         POLY_FRAME_C = 3,
         POLY_BAR = 4,
         POLY_NAME = 5,
-        POLY_NUMBER = 6, /* behind the number */
+        POLY_NUMBER = 6, /* the dark strip behind the name and the number */
         POLY_MAX = 7
     };
     enum
@@ -356,9 +356,9 @@ public:
     f32 barWidth;                /* 0x510: start of the work data, getWorkSize() bytes */
     f32 frameAdd;                /* 0x514: how much longer the frame is than the bar */
     f32 mapOffsetY;              /* 0x518: how far the map is moved to make room for the gauge */
-    TEX nameTexTakamatsu;        /* 0x520: also for STAGE_SAINANTAN */
-    TEX nameTexNagashino;        /* 0x540 */
-    TEX nameTexDefence;          /* 0x560 */
+    TEX nameTexTakamatsu;        /* 0x520: "Officers Left"; also for STAGE_SAINANTAN */
+    TEX nameTexNagashino;        /* 0x540: "Ally Strength" */
+    TEX nameTexDefence;          /* 0x560: "Gate Durability" */
     TEX numberTex;               /* 0x580 */
     VEC numberColor;             /* 0x5A0 */
     f32 numberScaleX;            /* 0x5B0 */

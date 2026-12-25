@@ -137,7 +137,7 @@ public:
     };
     enum NAVI_DRAW /* units with an image of their own on the map */
     {
-        NAVI_DRAW_FRIEND = 1, /* a unit of the player's side: the demolition man of r002 */
+        NAVI_DRAW_BOMB = 1, /* the demolition man of r002, on the player's side */
         NAVI_DRAW_GATE = 2,   /* three enemy units: those that come out of the gate of r000 */
         NAVI_DRAW_KIBA = 4,   /* the cavalry of r00b */
         NAVI_DRAW_ATAT = 8    /* the fortress of r007 */

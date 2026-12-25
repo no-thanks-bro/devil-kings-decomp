@@ -11,7 +11,7 @@
 class cIdPoly4F;
 class cIdPoly4FT;
 
-/* How the two halves of the image move in at a door (GUESS: the names; 0 and 1 differ only in the positions and the times). */
+/* How the two halves of the image move in (GUESS: the names; 0 and 1 differ only in the positions: their times in the file are equal). */
 enum DoorEventType
 {
     DOOR_EVENT_0 = 0,
@@ -144,7 +144,7 @@ public:
     };
 
     cActionTex scopeAction;     /* 0x120 */
-    cActionTex evAction;        /* 0x13C: the image in the bars */
+    cActionTex evAction;        /* 0x13C: an image in the bars; it is loaded, but never drawn: nothing sets ACTION_IN */
     cActionTex evNameAction;    /* 0x158 */
     cActionCtrl blackOutAction; /* 0x174 */
     PolyData poly[POLY_MAX];    /* 0x190 */
@@ -332,6 +332,7 @@ public:
     /* size 0x460 or more */
 };
 
+/* The large messages during a battle, like "Gate Breached!" or "Troops Annihilated!". */
 class cCockpit_DoorEvent : public cCockpitParts
 {
 public:

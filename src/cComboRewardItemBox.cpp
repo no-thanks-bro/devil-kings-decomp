@@ -19,7 +19,7 @@ enum
     EFF_ITEM_KAGE = 41,       /* the shadow under every item; if it did not fall, only until the player comes near */
     EFF_ITEM_LIFE = 75,       /* 75, 155 and 453: on the item itself */
     EFF_ITEM_GAUGE = 155,
-    EFF_ITEM_WEAPON = 453,    /* on all that are not for life or gauge alone, and no coins */
+    EFF_ITEM_WEAPON = 453,    /* on ITEM_WEAPON, ITEM_LIFE_GAUGE, ITEM_RARE and ITEM_BOMB */
     EFF_ITEM_EXP_500 = 1083,
     EFF_ITEM_KIRA = 1127      /* now and then on one of ITEM_EXP_... */
 };

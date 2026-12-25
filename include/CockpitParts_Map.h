@@ -167,8 +167,8 @@ public:
         POLY_WALL = 6,
         POLY_BOSS = 7,
         POLY_GOAL = 8,
-        POLY_FRIEND_NAVI = 9, /* a unit that the room highlights, like the next one: set_NaviDraw_Unit() */
-        POLY_ENEMY_NAVI = 10,
+        POLY_BOMB = 9, /* a bomb: the unit of NAVI_DRAW_BOMB */
+        POLY_ENEMY_NAVI = 10, /* a yellow dot: the units of the other NAVI_DRAW_... */
         POLY_BOSS_SIGN = 11,
         POLY_COUPLE = 12,
         POLY_MAX = 13
@@ -317,11 +317,11 @@ public:
         POLY_FRAME = 1,
         POLY_BAR = 2,
         POLY_NAME = 3,
-        POLY_KEY_BUSYOU = 4, /* the markers: one for each bit of EM_INFO::keyFlag */
-        POLY_KEY_BOMB = 5,
-        POLY_KEY_ATAT = 6,
-        POLY_KEY_KIBA = 7,
-        POLY_KEY_GATE = 8,
+        POLY_KEY_BUSYOU = 4, /* the markers, one for each bit of EM_INFO::keyFlag: a padlock */
+        POLY_KEY_BOMB = 5,   /* a bomb */
+        POLY_KEY_ATAT = 6,   /* a cannon */
+        POLY_KEY_KIBA = 7,   /* a red sign with an exclamation mark */
+        POLY_KEY_GATE = 8,   /* a running man; he lies on his side in the texture */
         POLY_MAX = 9
     };
     enum

@@ -62,7 +62,7 @@ enum
     ROULETTE_TIME = 180,
     ROULETTE_STEP_START = 0,  /* rouletteStep */
     ROULETTE_STEP_TURN = 1,   /* shows the item and the bomb in turn, faster and faster */
-    ROULETTE_STEP_HIDE = 2,   /* draws the result and hides both */
+    ROULETTE_STEP_HIDE = 2,   /* chooses the result and hides both */
     ROULETTE_STEP_HIDDEN = 3,
     ROULETTE_STEP_STOP = 4,
     ROULETTE_STEP_SHOW = 5,   /* shows the result */

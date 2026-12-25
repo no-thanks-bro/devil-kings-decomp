@@ -51,16 +51,17 @@ static MAP_AREA f_MapArea[STAGE_NUM + 1] = {
     { 650.6f, -247.3f, 4612.0f, 3714.0f, -PI / 2.0f },
     { 0.0f, 0.0f, 800.0f, 800.0f, 0.0f },
 };
-/* Of the texture with the names: a pixel is left out at each edge. */
+/* Left out at the upper and the lower edge of a name, as a part of the height of the texture. */
 static f32 f_NameMargin = 0.00390625f;
 /* The bar of an enemy that is temporarily stronger. */
 VEC g_vLifeBar_Color_basara = { 230.0f, 185.0f, 32.0f, 128.0f };
-/* His frames: for each size, and without the bar. */
+/* The frames of such a bar, with a wreath of thorns, one for each size. */
 static TEX f_BasaraFrameTex[cCockpit_EnemyGauge::BAR_KIND_MAX] = {
     { { 0.0f, 0.647f, 0.5f, 0.9254f }, 33 },
     { { 0.0f, 0.3686f, 0.5f, 0.647f }, 33 },
     { { 0.0f, 0.0901f, 0.5f, 0.3686f }, 33 },
 };
+/* The wreath alone, when the bars are switched off. */
 static TEX f_BasaraMarkTex = { { 0.5f, 0.0901f, 1.0f, 0.3686f }, 33 };
 static VEC f_BasaraFrameXYWH[cCockpit_EnemyGauge::BAR_KIND_MAX] = {
     { 0.0f, -4.0f, 128.0f, 71.0f },
@@ -395,8 +396,8 @@ int cCockpit_Map::setPlPoint(f32 *pos, u32 unitNo)
     f32 *xy = getPosInMap(pos[0], pos[2]);
     PolyData *data;
 
-    if (pEmGroupInfo->get_NaviDraw_Unit(unitNo) == cEmGroupInfo::NAVI_DRAW_FRIEND)
-        data = &poly[POLY_FRIEND_NAVI];
+    if (pEmGroupInfo->get_NaviDraw_Unit(unitNo) == cEmGroupInfo::NAVI_DRAW_BOMB)
+        data = &poly[POLY_BOMB];
     else
         data = &poly[POLY_FRIEND];
     data->xywh[0] = xy[0];

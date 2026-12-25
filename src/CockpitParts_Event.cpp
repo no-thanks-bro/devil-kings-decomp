@@ -1,4 +1,4 @@
-/* The large images of the display that announce something, and the black bars and names of a cutscene. Their textures are
+/* The large images of the display that announce something, and the black bars of a cutscene and the name of the battle. Their textures are
    loaded when they are needed. */
 #include "CockpitParts_Event.h"
 #include "cObj.h"
@@ -14,7 +14,8 @@
 #include "global.h"
 #include "libc.h"
 
-/* The parts of the texture for the halves of the black bars: [the file has a texture of its own][top 0, top 1, bottom 0, bottom 1]. */
+/* The parts of the texture for an image in the black bars, which is never drawn:
+   [the file has a texture of its own][top 0, top 1, bottom 0, bottom 1]. */
 static VEC EvTexUv[2][4] = {
     {
         { 0.5f, 0.0f, 1.0f, 0.25f },
@@ -278,7 +279,8 @@ void cCockpit_CinemaScope::act_CinemaScope()
     }
 }
 
-/* The images in the two black bars of a cutscene, two halves each. The states are those of act_EvName(). */
+/* An image in the two black bars of a cutscene, two halves each. The states are those of act_EvName(), but nothing sets ACTION_IN:
+   the image is loaded and never drawn. */
 void cCockpit_CinemaScope::act_CinemaScopeEv()
 {
     cActionTex *ctrl = &evAction;
@@ -1539,7 +1541,7 @@ int cCockpit_DoorEvent::loadAsync_Tex()
     return 0;
 }
 
-/* An image at a door whose two halves (0 and 1) come in one after the other and shake when they have arrived. type decides where and when.
+/* A large message whose two halves (0 and 1) come in one after the other and shake when they have arrived. type decides where and when.
    Loads its texture first and waits in ACTION_READY until it is started. */
 void cCockpit_DoorEvent::act_DoorEvent()
 {

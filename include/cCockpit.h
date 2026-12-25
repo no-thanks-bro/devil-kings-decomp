@@ -187,7 +187,7 @@ public:
 /* The textures in the file of a player. */
 struct COCKPIT_TEX_PL
 {
-    void *tex0;  /* 0x0: not used */
+    void *tex0;  /* 0x0: the names of the special attacks; not used */
     void *name;  /* 0x4: the names; one version for each boss of the stage */
     void *face;  /* 0x8: the faces */
 };

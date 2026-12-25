@@ -429,7 +429,7 @@ void r002::r_Initialize()
     pEmGroupInfo->Set_MaviWall_Pos(MDL_BIG_GATE, 1, wallPos, 0.0f, false);
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(EM_BOMB, cEmGroupInfo::KEY_BOMB, 1);
     pEmGroupInfo->getEmGroup_Unique_em_id(EM_BOMB)->flag |= cEmGroupInfo::EM_INFO_NO_DIE_MSG;
-    pEmGroupInfo->set_NaviDraw_Unit(UNIT_BOMB, cEmGroupInfo::NAVI_DRAW_FRIEND, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_BOMB, cEmGroupInfo::NAVI_DRAW_BOMB, 1);
     uniq_die_check_init();
 }
 

@@ -11,7 +11,7 @@ def pack(i):
     d=idview.g(i); n,o=U('<II',d,4); return [d[a:a+s] for a,s in (U('<II',d,o+8*k) for k in range(n))]
 def textures(pl=0,room=0):
     T=dict(zip(NO,pack(47))); P=pack(48+pl); R=pack(64+room)
-    for k,d in zip((8,9),(P[0],P[-1])): T[k]=d
+    for k,d in zip((8,9),(P[1],P[4])): T[k]=d
     for k,d in zip((10,11,12,32),R): T[k]=d
     r={}
     for k,d in T.items():
