@@ -1025,13 +1025,13 @@ void RoomBase::set_Dead_or_Alive(u32 num, CHRCHCKSETONLY *data)
     deadOrAliveNum = num;
     deadOrAlive = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 2288) DEAD_OR_ALIVE[num];
     for (u32 i = 0; i < deadOrAliveNum; i++) {
-        if (data[i].flag & 1)
+        if (data[i].flag & CHR_CHECK_ON)
             deadOrAlive[i].on = 1;
         else
             deadOrAlive[i].on = 0;
         deadOrAlive[i].info = pEmGroupInfo->getEmGroup_Unique_em_id(data[i].emId);
         cEmGroupInfo::EM_INFO *info = deadOrAlive[i].info;
-        if (data[i].flag & 2)
+        if (data[i].flag & CHR_CHECK_KEY)
             pEmGroupInfo->set_EmInfo_KeyFlag(info, cEmGroupInfo::KEY_BUSYOU, 1);
         deadOrAlive[i].eventNo = data[i].eventNo;
         if (!deadOrAlive[i].info)
@@ -1108,15 +1108,15 @@ void RoomBase::set_Chara_range(u32 num, CHRCHCKSETONLY *data)
     charaRange = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 2616) CHARA_RANGE[num];
     for (u32 i = 0; i < charaRangeNum; i++) {
         charaRange[i].flag = 0;
-        if (data[i].flag & 4)
+        if (data[i].flag & CHR_CHECK_GROUP)
             charaRange[i].flag |= 1;
         charaRange[i].emId = data[i].emId;
         charaRange[i].info = pEmGroupInfo->getEmGroup_Unique_em_id(data[i].emId);
         charaRange[i].group = pEmGroupInfo->getEmGroupInfo_Unique_em_id(data[i].emId);
         charaRange[i].eventNo = data[i].eventNo;
-        if (data[i].flag & 1) {
+        if (data[i].flag & CHR_CHECK_ON) {
             charaRange[i].on = 1;
-            if (!(data[i].flag & 8)) {
+            if (!(data[i].flag & CHR_CHECK_HIT)) {
                 charaRange[i].info->flag |= cEmGroupInfo::EM_INFO_NO_HIT;
                 charaRange[i].info->flag |= cEmGroupInfo::EM_INFO_EVENT_WAIT;
                 if (charaRange[i].info->em) {
@@ -1177,9 +1177,9 @@ int RoomBase::revive_Chara_range(u32 eventNo, u8 on)
         if (charaRange[i].eventNo == eventNo && charaRange[i].info) {
             if (charaRange[i].info->flag & cEmGroupInfo::EM_INFO_DEAD)
                 return 0;
-            if (on & 1) {
+            if (on & CHR_CHECK_ON) {
                 charaRange[i].on = 1;
-                if (!(on & 8)) {
+                if (!(on & CHR_CHECK_HIT)) {
                     charaRange[i].info->flag |= cEmGroupInfo::EM_INFO_NO_HIT;
                     charaRange[i].info->flag |= cEmGroupInfo::EM_INFO_EVENT_WAIT;
                     if (charaRange[i].info->em) {
@@ -1220,7 +1220,7 @@ int RoomBase::check_Pl_to_Chara(cEmGroupInfo::EM_INFO *info)
 
 int RoomBase::check_Pl_to_Group(cEmGroupInfo::EM_GROUP_INFO *group)
 {
-    if (group->flag & 1)
+    if (group->flag & cEmGroupInfo::GROUP_BEATEN)
         return 0;
     if (capVu0LengthAB(group->pos, pPl->getWMat2()[3]) < 100.0f)
         return 1;

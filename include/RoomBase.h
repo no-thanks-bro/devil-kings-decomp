@@ -82,12 +82,19 @@ enum ROOM_FLAG
 class RoomBase
 {
 public:
+    enum CHR_CHECK_FLAG
+    {
+        CHR_CHECK_ON = 0x1,    /* it is looked at from the start */
+        CHR_CHECK_KEY = 0x2,   /* he gets the sign KEY_BUSYOU */
+        CHR_CHECK_GROUP = 0x4, /* the place of his group counts, not his own */
+        CHR_CHECK_HIT = 0x8    /* blows can hit him before the player is near */
+    };
     /* When a commander is beaten or comes near, an event starts. */
     struct CHRCHCKSETONLY
     {
         u16 emId;    /* 0x00 */
         u32 eventNo; /* 0x04 */
-        u8 flag;     /* 0x08 */
+        u8 flag;     /* 0x08: CHR_CHECK_FLAG */
     };
     enum HIT_OBJ_KIND
     {
