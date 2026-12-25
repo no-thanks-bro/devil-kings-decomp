@@ -527,7 +527,7 @@ void cRoomResult::move()
             work[WORK_OMIKUJI].request = 1;
             work[WORK_OMIKUJI].action = SS_ON;
         }
-        goto show;
+        goto show_tresure; /* the cursor is on the first treasure: show it, as after a move of the cursor */
     case MOVE_CURSOR:
         if (pad.trg & (SCE_PADstart | SCE_PADRdown)) {
             moveStep = 0;
@@ -541,7 +541,7 @@ void cRoomResult::move()
             break;
         if (move_item_cursor() == 0)
             break;
-    show: /* FAKE: the first treasure is shown with the code of the cursor */
+    show_tresure: /* the treasure under the cursor: its text, level and image */
         for (i = 0; i < WORK_LEVEL + 1 - WORK_ITEM_LEVEL; i++) {
             work[WORK_ITEM_LEVEL + i].request = 1;
             work[WORK_ITEM_LEVEL + i].action = SS_OFF;
@@ -908,7 +908,7 @@ void cRoomResult::score_move()
             if (countRest <= 0 && countExp >= SELECT_PLAYER.exp) {
                 bar = &work[WORK_EXP_BAR];
                 bar->w = barW;
-                goto end; /* FAKE: a jump into another block; both ends of the counting have the same code */
+                goto count_end; /* everything was counted already: to the end of the counting below */
             }
             if (barW >= EXP_BAR_W)
                 barW = EXP_BAR_W;
@@ -947,7 +947,7 @@ void cRoomResult::score_move()
                 }
             }
             if (countRest <= 0 && countExp >= SELECT_PLAYER.exp) {
-            end:
+            count_end: /* all experience is counted: the final values, then the next step */
                 moveStep = 0;
                 step = STEP_EXIT;
                 moveSubStep = 0;

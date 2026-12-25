@@ -119,3 +119,10 @@ stops this and both stay. A block that is there once, in FRONT of its second use
 - cRoomResult `move`, `show`: the block twice 713 instructions, as an inline function 709, the game 517: it was there once. The table leads to two different places and no flag is tested: a flag and falling through into MOVE_CURSOR 97.7%, its test and `= 0` stay.
 - cRoomResult `score_move`, `end`: the same condition asked again behind `if / else` 99.40%, all blocks as in the game, but the first way goes through the second question; a flag set to 1 in both places 99.09%, that way leads to the end as in the game,
   but `= 0` and the test stay; the condition in a flag 92 to 94%, the condition the other way round 98.1%. So the game jumps past the question.
+
+## 25 December: rulings of the main session
+
+- cRoomResult `move`, `goto show_tresure` (was `show`): no mark any more. The game's code has the block once and two ways lead into it, so the jump is the game's own.
+- cRoomResult `score_move`, `goto count_end` (was `end`): no mark any more. The game jumps past the second question into the block.
+- sub_mori `cQue::push`, `goto put_at_head` (was `top`): no mark any more. Two ways led into the block before the first `cse`.
+- cPlMain `setSpComboLight`: the mark stays. That a `switch` with three cases stood there is proven, what was in it is not.

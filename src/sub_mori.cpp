@@ -546,9 +546,8 @@ int cQue::push(u16 id, s8 priority, u16 param0, u16 param1)
     u8 now = first;
     u8 prev = ITEM_NONE;
     if (registNum > 0) {
-        /* FAKE: jumps over the search into the block of the if behind it */
         if (item[no].priority == PRIORITY_TOP)
-            goto top;
+            goto put_at_head; /* the highest priority goes to the head of the queue, without a search */
         for (int i = 0; i < registNum; i++) {
             if (item[now].priority < item[no].priority)
                 break;
@@ -556,7 +555,7 @@ int cQue::push(u16 id, s8 priority, u16 param0, u16 param1)
             now = item[now].next;
         }
         if (now == first) {
-        top:
+        put_at_head: /* in front of the first item, or right behind it if both have the same priority */
             if (item[first].priority == item[no].priority) {
                 item[first].next = no;
             } else {

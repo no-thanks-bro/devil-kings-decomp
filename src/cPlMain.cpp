@@ -1931,7 +1931,7 @@ void cPl::setSpComboLight(u8 dark, int time)
         add[2] = 0.25f;
         add[3] = 0.0f;
         WorldLight.GetInitAmbScr(init);
-        /* FAKE: an empty switch; no test of it is in the code, but without it other registers are used */
+        /* FAKE: that a switch with three cases stood here is certain, what was in it is not; the three lords are taken from the switch above */
         switch (id) {
         case LORD_TOSHIIE:
         case LORD_MITSUHIDE:
