@@ -61,7 +61,7 @@ enum
     EVT_URA_GATE = 0x10
 };
 
-/* 1: the commanders die in this battle, 0: they escape. */
+/* 1: the beaten lords of this battle escape, 0: they do not. */
 u8 Gr00_Dead_or_Escape;
 u8 Global_EventFlag;
 /* The three units are on their way. */
@@ -339,7 +339,7 @@ void r000::r_Initialize()
     u32 camShingen;
     cScrSetMdl *mdl;
 
-    if (Game.lordDies)
+    if (Game.lordEscapes)
         Gr00_Dead_or_Escape = 1;
     else
         Gr00_Dead_or_Escape = 0;

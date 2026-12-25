@@ -15,11 +15,55 @@
 enum
 {
     UNIT_IMAGAWA = 9,
-    UNIT_ATTACK_0 = 10,
+    UNIT_ATTACK_0 = 10, /* the surprise attack at the start */
     UNIT_ATTACK_1 = 11
 };
 
-/* What is heard one after the other during a panic; the last entry is the end. */
+/* The officers with an event of their own */
+enum
+{
+    EM_GATE1 = 82,
+    EM_GATE2 = 201,
+    EM_GATE4 = 217,
+    EM_IMAGAWA = 254
+};
+
+/* The messages of the room. Of a panic: when it begins, _FIRST for the first one; _END when it ends, _LAST for good */
+enum
+{
+    MSG_START = 200,
+    MSG_ATTACK_0 = 201,    /* a surprise attack on Imagawa's army */
+    MSG_ATTACK_1 = 202,
+    MSG_PANIC_FIRST_0 = 203,
+    MSG_PANIC_FIRST_2 = 205,
+    MSG_AIM = 206,         /* "Defeat Imagawa!" */
+    MSG_PANIC_END_0 = 207, /* Imagawa is ashamed that he has screamed */
+    MSG_PANIC_END_1 = 208, /* the morale rises */
+    MSG_PANIC_END_2 = 209,
+    MSG_PANIC_0 = 210,     /* Imagawa: his men are slaughtered */
+    MSG_PANIC_1 = 211,     /* the morale falls */
+    MSG_PANIC_2 = 212,     /* Imagawa: somebody help him */
+    MSG_PANIC_LAST_0 = 213,
+    MSG_PANIC_LAST_1 = 214 /* the morale is back */
+};
+
+/* The sounds of the stage. The storm is another one during a panic and before the first one. */
+enum
+{
+    SE_PANIC_RAIN_0 = 1, /* both together */
+    SE_PANIC_RAIN_1 = 2,
+    SE_PANIC_THUNDER = 3, /* 3 to 5 */
+    SE_PANIC_END = 6,
+    SE_PANIC_START = 8,
+    SE_RAIN_0 = 41,
+    SE_RAIN_1 = 42,
+    SE_THUNDER = 43 /* 43 to 45 */
+};
+
+/* A panic lasts half a minute, and so long is the time until the next one. */
+#define PANIC_TIME 1800
+
+/* The voices that are heard one after the other during a panic; the last entry is the end. */
 u32 r00c::m_buzzVoiceTbl[] = { 161, 162, 163, 0xffffffff };
 
 void cEv00C_OPEN_GATE1::Event_End()
@@ -31,7 +75,7 @@ void cEv00C_OPEN_GATE1::Event_End()
 
 void cEv00C_OPEN_GATE1::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(7, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00c::MDL_GATE1_WALL, 0, true);
 }
 
 void cEv00C_OPEN_GATE2::Event_End()
@@ -43,7 +87,7 @@ void cEv00C_OPEN_GATE2::Event_End()
 
 void cEv00C_OPEN_GATE2::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(8, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00c::MDL_GATE2_WALL, 0, true);
 }
 
 void cEv00C_OPEN_GATE4::Event_End()
@@ -58,7 +102,7 @@ void cEv00C_OPEN_GATE4::Event_End()
 
 void cEv00C_OPEN_GATE4::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(9, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00c::MDL_GATE4_WALL, 0, true);
 }
 
 void cEv00C_IMAGAWA_APPEAR::Event_Init()
@@ -83,8 +127,8 @@ void cEv00C_START_ATTACK::Event_End()
     pEmGroupInfo->Event_RootStart_Unit(UNIT_ATTACK_1, 2, 0, ROOT_SPEED_DEFAULT);
     pEmGroupInfo->setNaviMapEffect(UNIT_ATTACK_0, cEmGroupInfo::NAVI_EFFECT_SHORT);
     pEmGroupInfo->setNaviMapEffect(UNIT_ATTACK_1, cEmGroupInfo::NAVI_EFFECT_SHORT);
-    Scenario->call_Msg(201, 0);
-    Scenario->call_Msg(202, 0);
+    Scenario->call_Msg(MSG_ATTACK_0, 0);
+    Scenario->call_Msg(MSG_ATTACK_1, 0);
     Flg_on(Sys.roomFlag, r00c::FLAG_ATTACK);
 }
 
@@ -111,23 +155,25 @@ void r00c::r_Initialize()
     set_Evt_Spflag(FLAG_IMAGAWA_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
 
     CHRCHCKSETONLY deadOrAlive[4] = {
-        { 82, FLAG_OPEN_GATE1, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 201, FLAG_OPEN_GATE2, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 217, FLAG_OPEN_GATE4, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 254, FLAG_IMAGAWA_DIE, CHR_CHECK_ON }
+        { EM_GATE1, FLAG_OPEN_GATE1, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE2, FLAG_OPEN_GATE2, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE4, FLAG_OPEN_GATE4, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_IMAGAWA, FLAG_IMAGAWA_DIE, CHR_CHECK_ON }
     };
     set_Dead_or_Alive(4, deadOrAlive);
 
-    u8 hideMdl[] = { MDL_GATE1_OPEN, 7, MDL_GATE2_OPEN, 8, MDL_GATE4_OPEN, 9, 0xff };
+    u8 hideMdl[] = {
+        MDL_GATE1_OPEN, MDL_GATE1_WALL, MDL_GATE2_OPEN, MDL_GATE2_WALL, MDL_GATE4_OPEN, MDL_GATE4_WALL, 0xff
+    };
     for (u8 i = 0; hideMdl[i] != 0xff; i++) {
         cScrSetMdl *mdl = pScrSetWork->mdl[hideMdl[i]];
         mdl->Forced_Hide_On();
     }
-    pEmGroupInfo->Set_MaviWall(7, 1, false);
-    pEmGroupInfo->Set_MaviWall(8, 1, false);
-    pEmGroupInfo->Set_MaviWall(9, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE1_WALL, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE2_WALL, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE4_WALL, 1, false);
 
-    CHRCHCKSETONLY charaRange[1] = { { 254, FLAG_IMAGAWA_APPEAR, CHR_CHECK_ON } };
+    CHRCHCKSETONLY charaRange[1] = { { EM_IMAGAWA, FLAG_IMAGAWA_APPEAR, CHR_CHECK_ON } };
     set_Chara_range(1, charaRange);
 
     ROOTMOVEONLY rootMove[2] = { { UNIT_ATTACK_0, 1, 0 }, { UNIT_ATTACK_1, 2, 0 } };
@@ -151,7 +197,7 @@ void r00c::r_Release()
 
 void r00c::StartEvt_End()
 {
-    call_Msg(200, 0);
+    call_Msg(MSG_START, 0);
     Flg_on(Sys.roomFlag, FLAG_START_MSG);
 }
 
@@ -159,15 +205,15 @@ void r00c::r_Move()
 {
     if (!Flg_ck(Sys.roomFlag, FLAG_ATTACK)) {
         if (Flg_ck(Sys.roomFlag, FLAG_START_MSG)) {
-            if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(200))
+            if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_START))
                 Flg_on(Sys.roomFlag, FLAG_EVT_START_ATTACK);
         }
     } else if (!Flg_ck(Sys.roomFlag, FLAG_PANIC_FIRST)) {
-        if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(202))
+        if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_ATTACK_1))
             Flg_on(Sys.roomFlag, FLAG_PANIC_START);
-    } else if (Flg_ck(Sys.roomFlag, FLAG_MIKATA_MSG)) {
-        if (Game.get_pRoom()->get_pCockpit()->isMsgPlay(206)) {
-            Flg_off(Sys.roomFlag, FLAG_MIKATA_MSG);
+    } else if (Flg_ck(Sys.roomFlag, FLAG_AIM_MSG)) {
+        if (Game.get_pRoom()->get_pCockpit()->isMsgPlay(MSG_AIM)) {
+            Flg_off(Sys.roomFlag, FLAG_AIM_MSG);
             pEmGroupInfo->setNaviMapEffect(UNIT_IMAGAWA, cEmGroupInfo::NAVI_EFFECT_SHORT);
         }
     } else if (!Flg_ck(Sys.roomFlag, FLAG_PANIC_LAST) && Flg_ck(Sys.roomFlag, FLAG_GATE4)) {
@@ -178,12 +224,12 @@ void r00c::r_Move()
     if (!Flg_ck(Sys.roomFlag, ROOM_FLAG_CLEAR_EVT) && !Flg_ck(Sys.roomFlag, ROOM_FLAG_DEAD_EVT)) {
         if (panicMove)
             (this->*panicMove)();
-        if (Flg_ck(Sys.roomFlag, FLAG_PANIC_CHANGE)) {
+        if (Flg_ck(Sys.roomFlag, FLAG_PANIC_RENEW)) {
             if (Flg_ck(Sys.roomFlag, FLAG_PANIC)) {
-                pEmGroupInfo->setKyoukouAll(0, 1800);
-                Set_TimeEvent(FLAG_PANIC_CHANGE, 60);
+                pEmGroupInfo->setKyoukouAll(cEmGroupInfo::SIDE_ENEMY, PANIC_TIME);
+                Set_TimeEvent(FLAG_PANIC_RENEW, 60);
             }
-            Flg_off(Sys.roomFlag, FLAG_PANIC_CHANGE);
+            Flg_off(Sys.roomFlag, FLAG_PANIC_RENEW);
         }
         if (Flg_ck(Sys.roomFlag, FLAG_BUZZ_VOICE)) {
             if (m_buzzVoiceTbl[buzzVoiceNo] != 0xffffffff) {
@@ -206,16 +252,17 @@ void r00c::r_NotStopPause_Move()
 
     if (!Flg_ck(Sys.roomFlag, ROOM_FLAG_END) && rainFrame >= frame) {
         if (Flg_ck(Sys.roomFlag, FLAG_PANIC) || Flg_ck(Sys.roomFlag, FLAG_CALM)) {
-            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 1, 0);
-            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 2, 0);
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_PANIC_RAIN_0, 0);
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_PANIC_RAIN_1, 0);
         } else {
-            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 41, 0);
-            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 42, 0);
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_RAIN_0, 0);
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_RAIN_1, 0);
         }
     }
     rainFrame = frame;
 }
 
+/* The steps when a panic begins or ends: wait for it, the messages, the change itself, the music, the sound. */
 void r00c::switchPanicReady()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_PANIC_START) || Flg_ck(Sys.roomFlag, FLAG_PANIC_END)) {
@@ -229,24 +276,24 @@ void r00c::switchPanicMsg()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_PANIC_START)) {
         if (!Flg_ck(Sys.roomFlag, FLAG_PANIC_FIRST)) {
-            panicMsg[0] = 203;
-            panicMsg[1] = 211;
-            panicMsg[2] = 205;
+            panicMsg[0] = MSG_PANIC_FIRST_0;
+            panicMsg[1] = MSG_PANIC_1;
+            panicMsg[2] = MSG_PANIC_FIRST_2;
             Flg_on(Sys.roomFlag, FLAG_KEEP_BGM);
         } else {
-            panicMsg[0] = 210;
-            panicMsg[1] = 211;
-            panicMsg[2] = 212;
+            panicMsg[0] = MSG_PANIC_0;
+            panicMsg[1] = MSG_PANIC_1;
+            panicMsg[2] = MSG_PANIC_2;
         }
     } else {
         if (!Flg_ck(Sys.roomFlag, FLAG_GATE4)) {
-            panicMsg[0] = 207;
-            panicMsg[1] = 208;
-            panicMsg[2] = 209;
+            panicMsg[0] = MSG_PANIC_END_0;
+            panicMsg[1] = MSG_PANIC_END_1;
+            panicMsg[2] = MSG_PANIC_END_2;
         } else {
-            panicMsg[0] = 213;
-            panicMsg[1] = 214;
-            panicMsg[2] = 209;
+            panicMsg[0] = MSG_PANIC_LAST_0;
+            panicMsg[1] = MSG_PANIC_LAST_1;
+            panicMsg[2] = MSG_PANIC_END_2;
             if (!Flg_ck(Sys.roomFlag, FLAG_PANIC))
                 Flg_on(Sys.roomFlag, FLAG_KEEP_BGM);
         }
@@ -257,8 +304,8 @@ void r00c::switchPanicMsg()
         call_Msg(panicMsg[2], 0);
     if (!Flg_ck(Sys.roomFlag, FLAG_PANIC_FIRST)) {
         Flg_on(Sys.roomFlag, FLAG_PANIC_FIRST);
-        call_Msg(206, 0);
-        Flg_on(Sys.roomFlag, FLAG_MIKATA_MSG);
+        call_Msg(MSG_AIM, 0);
+        Flg_on(Sys.roomFlag, FLAG_AIM_MSG);
     }
     panicMove = &r00c::switchPanicStatus;
 }
@@ -268,20 +315,20 @@ void r00c::switchPanicStatus()
     if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(panicMsg[0])) {
         if (Flg_ck(Sys.roomFlag, FLAG_PANIC_START)) {
             Flg_on(Sys.roomFlag, FLAG_PANIC);
-            Flg_on(Sys.roomFlag, FLAG_PANIC_CHANGE);
+            Flg_on(Sys.roomFlag, FLAG_PANIC_RENEW);
             Flg_off(Sys.roomFlag, FLAG_PANIC_START);
             Flg_off(Sys.roomFlag, FLAG_CALM);
-            Set_TimeEvent(FLAG_PANIC_END, 1800);
+            Set_TimeEvent(FLAG_PANIC_END, PANIC_TIME);
             Set_TimeEvent(FLAG_BUZZ_VOICE, 480);
         } else {
-            pEmGroupInfo->endKyoukouAll(0);
+            pEmGroupInfo->endKyoukouAll(cEmGroupInfo::SIDE_ENEMY);
             Flg_off(Sys.roomFlag, FLAG_PANIC);
             Flg_off(Sys.roomFlag, FLAG_PANIC_END);
-            Flg_off(Sys.roomFlag, FLAG_PANIC_CHANGE);
-            Cancel_TimeEvent(FLAG_PANIC_CHANGE);
+            Flg_off(Sys.roomFlag, FLAG_PANIC_RENEW);
+            Cancel_TimeEvent(FLAG_PANIC_RENEW);
             Cancel_TimeEvent(FLAG_BUZZ_VOICE);
             if (!Flg_ck(Sys.roomFlag, FLAG_GATE4))
-                Set_TimeEvent(FLAG_PANIC_START, 1800);
+                Set_TimeEvent(FLAG_PANIC_START, PANIC_TIME);
         }
         if (Flg_ck(Sys.roomFlag, FLAG_KEEP_BGM)) {
             Set_TimeEvent(FLAG_PANIC_SE, 60);
@@ -312,13 +359,14 @@ void r00c::switchPanicSE()
     if (Flg_ck(Sys.roomFlag, FLAG_PANIC_SE)) {
         Flg_off(Sys.roomFlag, FLAG_PANIC_SE);
         if (Flg_ck(Sys.roomFlag, FLAG_PANIC))
-            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), 8, pPl->getWMat2()[3], 0, 0, 0, 0);
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_PANIC_START, pPl->getWMat2()[3], 0, 0, 0, 0);
         else
-            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), 6, pPl->getWMat2()[3], 0, 0, 0, 0);
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_PANIC_END, pPl->getWMat2()[3], 0, 0, 0, 0);
         panicMove = &r00c::switchPanicReady;
     }
 }
 
+/* The thunder every five seconds: the flash near the player, a sound at once and a second one half a second later. */
 void r00c::thunderMoveEffect()
 {
     static u32 flashTbl[2] = { 1067, 1133 };
@@ -342,8 +390,8 @@ void r00c::thunderMoveEffect()
 
 void r00c::thunderMoveSE()
 {
-    static u32 panicSeTbl[3] = { 3, 4, 5 };
-    static u32 seTbl[3] = { 43, 44, 45 };
+    static u32 panicSeTbl[3] = { SE_PANIC_THUNDER, SE_PANIC_THUNDER + 1, SE_PANIC_THUNDER + 2 };
+    static u32 seTbl[3] = { SE_THUNDER, SE_THUNDER + 1, SE_THUNDER + 2 };
 
     if (Flg_ck(Sys.roomFlag, FLAG_THUNDER_SE)) {
         u8 no = (u8)(GameRand_set_sp0_1() * 3.0f);
@@ -351,6 +399,7 @@ void r00c::thunderMoveSE()
         offset[2] = GameRand_set_sp0_1() * 20.0f + 20.0f;
         rotVector(offset, offset, GameRand_set_sp1_1() * 3.1415927f);
         sceVu0AddVector(thunderPos, pPl->getWMat2()[3], offset);
+        /* the second sound: one of the other two */
         u8 no2 = (u8)(GameRand_set_sp0_1() * 2.0f);
         if (Flg_ck(Sys.roomFlag, FLAG_PANIC) || Flg_ck(Sys.roomFlag, FLAG_CALM)) {
             SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), panicSeTbl[no], thunderPos, 0, 0, 0, 0);

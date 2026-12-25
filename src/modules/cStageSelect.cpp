@@ -1505,13 +1505,13 @@ void cStageSelect::exit()
         } else {
             moveStep++;
             timer = 15;
-            Game.lordDies = 0;
+            Game.lordEscapes = 0;
             if (selectLord == LORD_SHINGEN && Game.selectPlayerNo != LORD_KENSHIN && CheckEscapeMODE() &&
                 (SELECT_PLAYER.general[LORD_SHINGEN].countryFlag & SHINGEN_COUNTRIES) == SHINGEN_COUNTRIES) {
                 u32 num = research_force_number();
 
                 if (num < CPU_battle_judge_data[SELECT_PLAYER.progressNo][SELECT_PLAYER.battleNum[Game.mode]] || (Rnd() & 1))
-                    Game.lordDies = 1;
+                    Game.lordEscapes = 1;
             }
         }
         break;

@@ -7,57 +7,97 @@
 #include "cSndSE.h"
 #include "global.h"
 
+/* The units and enemies that the events move. */
 enum
 {
+    EM_GATE_0 = 82,
+    EM_GATE_1 = 108,
+    EM_GATE_2 = 134,
     EM_YUKIMURA = 191,
     EM_SASUKE = 202,
     EM_SHINGEN = 209,
     UNIT_KIBA_A = 27, /* 27 to 31 and 32 to 36: the two halves of the cavalry */
     UNIT_KIBA_B = 32,
-    UNIT_END = 12,    /* 12 to 19: come when the cavalry is beaten */
+    UNIT_END = 12,    /* 12 to 19: friends, they come when the cavalry is over */
     UNIT_END_NUM = 8,
-    UNIT_MARCH_A = 39,
+    UNIT_MARCH_A = 39, /* with them; these three march, each on its own way */
     UNIT_MARCH_B = 40,
-    UNIT_MARCH_C = 41,
+    UNIT_MARCH_C = 41
+};
+
+/* The messages of the room */
+enum
+{
+    MSG_START_0 = 200,
     MSG_START_LAST = 201,
-    MSG_KIBA_END_UNIT = 225,
-    MSG_SASUKE_DEAD = 231,
-    MSG_SASUKE_ESCAPE = 235,
-    MSG_SHINGEN_DEAD = 234,
-    MSG_NONE = 0xfff,
+    MSG_KIBA_START_1 = 203, /* Shingen is on his way */
+    MSG_KIBA_START_2 = 204,
+    MSG_KIBA_START_0 = 205, /* no text */
+    MSG_KIBA_START_3 = 206, /* no text */
+    MSG_KIBA_START_4 = 207,
+    MSG_KIBA = 210,         /* 210 to 214: Shingen, with every second unit of the cavalry */
+    MSG_YUKIMURA_ESCAPE = 216,
+    MSG_YUKIMURA_OUT = 217, /* no text */
+    MSG_GAUGE_75 = 218,     /* the keep is attacked; with the next ones it is in more and more danger */
+    MSG_GAUGE_50_0 = 219,
+    MSG_GAUGE_50_1 = 220,   /* no text */
+    MSG_GAUGE_25 = 221,
+    MSG_GAUGE_10 = 222,
+    MSG_KIBA_READY = 223,   /* the friends arm themselves */
+    MSG_KIBA_END_0 = 224,   /* and are ready */
+    MSG_KIBA_END_UNIT = 225, /* they shall beat Shingen */
+    MSG_KIBA_END_2 = 226,
+    MSG_KIBA_END_3 = 227,
+    MSG_KIBA_END_4 = 228,
+    MSG_SASUKE_ESCAPE = 231,
+    MSG_SHINGEN_ESCAPE = 234,
+    MSG_SASUKE_DIE_0 = 235,
+    MSG_SASUKE_DIE_1 = 236,
+    MSG_NONE = 0xfff
+};
+
+/* The sounds of the stage, see set_StageSE() */
+enum
+{
+    SE_FAR = 32,
+    SE_NEAR = 33
+};
+
+enum
+{
     BEACON_EFF_NUM = 11,
     BEACON_EFF_KIND = 200
 };
 
-/* The fires of the beacons. */
+/* The fires of the beacons. At the first place (FLAG_BEACON_HIT + 0) none burns. */
 struct BEACON
 {
-    u32 eventNo; /* 0x00: r00b::FLAG_BEACON_HIT of its beacon */
+    u32 eventNo; /* 0x00: r00b::FLAG_BEACON_HIT of its place */
     u32 effNo;   /* 0x04 */
     VEC pos;     /* 0x10 */
 };
 
 BEACON beacon[BEACON_EFF_NUM] = {
-    { 13, 448, { 4991.0f, 225.8f, 713.3f, 1.0f } },
-    { 13, 449, { 5069.0f, 227.7f, 1338.4f, 1.0f } },
-    { 14, 448, { 3916.5f, 210.4f, 1534.2f, 1.0f } },
-    { 14, 450, { 4595.1f, 217.4f, 1314.3f, 1.0f } },
-    { 14, 448, { 4623.1f, 223.4f, 1287.3f, 1.0f } },
-    { 14, 449, { 3996.2f, 222.6f, 1548.3f, 1.0f } },
-    { 15, 449, { 5260.2f, 267.9f, 1089.4f, 1.0f } },
-    { 16, 449, { 4084.8f, 209.6f, 1531.8f, 1.0f } },
-    { 17, 450, { 4255.8f, 211.2f, 1377.1f, 1.0f } },
-    { 17, 448, { 4869.2f, 248.5f, 1185.9f, 1.0f } },
-    { 17, 448, { 4423.0f, 227.7f, 1338.4f, 1.0f } }
+    { r00b::FLAG_BEACON_HIT + 1, 448, { 4991.0f, 225.8f, 713.3f, 1.0f } },
+    { r00b::FLAG_BEACON_HIT + 1, 449, { 5069.0f, 227.7f, 1338.4f, 1.0f } },
+    { r00b::FLAG_BEACON_HIT + 2, 448, { 3916.5f, 210.4f, 1534.2f, 1.0f } },
+    { r00b::FLAG_BEACON_HIT + 2, 450, { 4595.1f, 217.4f, 1314.3f, 1.0f } },
+    { r00b::FLAG_BEACON_HIT + 2, 448, { 4623.1f, 223.4f, 1287.3f, 1.0f } },
+    { r00b::FLAG_BEACON_HIT + 2, 449, { 3996.2f, 222.6f, 1548.3f, 1.0f } },
+    { r00b::FLAG_BEACON_HIT + 3, 449, { 5260.2f, 267.9f, 1089.4f, 1.0f } },
+    { r00b::FLAG_BEACON_HIT + 4, 449, { 4084.8f, 209.6f, 1531.8f, 1.0f } },
+    { r00b::FLAG_BEACON_HIT + 5, 450, { 4255.8f, 211.2f, 1377.1f, 1.0f } },
+    { r00b::FLAG_BEACON_HIT + 5, 448, { 4869.2f, 248.5f, 1185.9f, 1.0f } },
+    { r00b::FLAG_BEACON_HIT + 5, 448, { 4423.0f, 227.7f, 1338.4f, 1.0f } }
 };
 
-/* The lords of this battle die (they were beaten before); else they escape. */
+/* 1: the beaten lords of this battle escape, 0: they do not. */
 u8 Gr0b_Dead_or_Escape;
 /* r00b::GLOBAL_FLAG */
 u8 Global_r00b_flag;
 /* The message that Sasuke's end waits for. */
 u16 gl_ck_msg;
-/* The gauge still goes down, its messages come. */
+/* The riders still weaken the keep; 0 when no more come or Yukimura is beaten. */
 s8 gl_GaugeCk;
 
 #define sendMessage(no) Game.get_pRoom()->get_pCockpit()->sendMsg(no, cCockpit::MSG_NONE, cCockpit::MSG_NONE)
@@ -81,7 +121,7 @@ void cEv00b_GT_OP_00::Event_End()
 {
     cScrSetMdl *mdl;
 
-    mdl = pScrSetWork->mdl[r00b::MDL_GATE];
+    mdl = pScrSetWork->mdl[r00b::MDL_GATE_WALL];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r00b::MDL_GATE_OPEN];
     mdl->Forced_Hide_Off();
@@ -90,14 +130,14 @@ void cEv00b_GT_OP_00::Event_End()
 
 void cEv00b_GT_OP_00::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r00b::WALL_GATE, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00b::MDL_GATE_WALL, 0, true);
 }
 
 void cEv00b_GT_OP_01::Event_End()
 {
     cScrSetMdl *mdl;
 
-    mdl = pScrSetWork->mdl[r00b::MDL_GATE + 1];
+    mdl = pScrSetWork->mdl[r00b::MDL_GATE_WALL + 1];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r00b::MDL_GATE_OPEN + 2];
     mdl->Forced_Hide_Off();
@@ -106,14 +146,14 @@ void cEv00b_GT_OP_01::Event_End()
 
 void cEv00b_GT_OP_01::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r00b::WALL_GATE + 1, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00b::MDL_GATE_WALL + 1, 0, true);
 }
 
 void cEv00b_GT_OP_02::Event_End()
 {
     cScrSetMdl *mdl;
 
-    mdl = pScrSetWork->mdl[r00b::MDL_GATE + 2];
+    mdl = pScrSetWork->mdl[r00b::MDL_GATE_WALL + 2];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r00b::MDL_GATE_OPEN + 4];
     mdl->Forced_Hide_Off();
@@ -122,14 +162,14 @@ void cEv00b_GT_OP_02::Event_End()
 
 void cEv00b_GT_OP_02::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r00b::WALL_GATE + 2, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00b::MDL_GATE_WALL + 2, 0, true);
 }
 
 void cEv00b_GT_OP_03::Event_End()
 {
     cScrSetMdl *mdl;
 
-    mdl = pScrSetWork->mdl[r00b::MDL_GATE + 3];
+    mdl = pScrSetWork->mdl[r00b::MDL_GATE_WALL + 3];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r00b::MDL_GATE_OPEN + 6];
     mdl->Forced_Hide_Off();
@@ -138,7 +178,7 @@ void cEv00b_GT_OP_03::Event_End()
 
 void cEv00b_GT_OP_03::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r00b::WALL_GATE + 3, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00b::MDL_GATE_WALL + 3, 0, true);
 }
 
 void cEv00b_ApprYukimura::Event_End()
@@ -168,8 +208,8 @@ void cEv00b_ApprShingen::Event_End()
 void cEv00b_DisaYukimura::Event_End()
 {
     if (Gr0b_Dead_or_Escape == 1)
-        sendMessage(216);
-    sendMessage(217);
+        sendMessage(MSG_YUKIMURA_ESCAPE);
+    sendMessage(MSG_YUKIMURA_OUT);
     Global_r00b_flag |= r00b::GLOBAL_YUKIMURA_OUT;
     Flg_on(Sys.roomFlag, r00b::FLAG_KIBA_END_MSG);
 }
@@ -177,11 +217,11 @@ void cEv00b_DisaYukimura::Event_End()
 void cEv00b_DisaSasuke::Event_End()
 {
     if (Gr0b_Dead_or_Escape == 1) {
-        sendMessage(MSG_SASUKE_DEAD);
-        gl_ck_msg = MSG_SASUKE_DEAD;
+        sendMessage(MSG_SASUKE_ESCAPE);
+        gl_ck_msg = MSG_SASUKE_ESCAPE;
     } else {
-        Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_SASUKE_ESCAPE, MSG_SASUKE_ESCAPE + 1, cCockpit::MSG_NONE);
-        gl_ck_msg = MSG_SASUKE_ESCAPE + 1;
+        Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_SASUKE_DIE_0, MSG_SASUKE_DIE_1, cCockpit::MSG_NONE);
+        gl_ck_msg = MSG_SASUKE_DIE_1;
     }
     Global_r00b_flag |= r00b::GLOBAL_SASUKE_OUT;
     Flg_on(Sys.roomFlag, r00b::FLAG_SASUKE_MSG);
@@ -190,8 +230,8 @@ void cEv00b_DisaSasuke::Event_End()
 void cEv00b_DisaShingen::Event_End()
 {
     if (Gr0b_Dead_or_Escape == 1) {
-        sendMessage(MSG_SHINGEN_DEAD);
-        Scenario->set_WinCkMsg(MSG_SHINGEN_DEAD);
+        sendMessage(MSG_SHINGEN_ESCAPE);
+        Scenario->set_WinCkMsg(MSG_SHINGEN_ESCAPE);
     }
     Flg_on(Sys.roomFlag, ROOM_FLAG_WIN);
 }
@@ -218,11 +258,11 @@ void r00b::r_Initialize()
     u32 disaSasukeCam;
     u32 disaShingenCam;
 
-    if (Game.lordDies)
+    if (Game.lordEscapes)
         Gr0b_Dead_or_Escape = 1;
     else
         Gr0b_Dead_or_Escape = 0;
-    set_StMsg(200, -1);
+    set_StMsg(MSG_START_0, -1);
     set_StMsg(MSG_START_LAST, -1);
     if (Gr0b_Dead_or_Escape == 1) {
         disaYukimura = 2128;
@@ -251,13 +291,13 @@ void r00b::r_Initialize()
     set_Event(FLAG_GATE_OPEN1, &evGateOpen1, 2226, 2315, NULL);
     set_Event(FLAG_GATE_OPEN2, &evGateOpen2, 2228, 2316, NULL);
     set_Event(FLAG_GATE_OPEN3, &evGateOpen3, 2230, 2317, NULL);
-    set_Event(FLAG_KIBA_BEATEN, &evHonjin, 2140, 2375, NULL);
+    set_Event(FLAG_HONJIN, &evHonjin, 2140, 2375, NULL);
     set_Evt_Spflag(FLAG_DISA_SHINGEN, cREvt::SPFLAG_LAST_EVENT, 1);
 
     CHRCHCKSETONLY deadOrAlive[6] = {
-        { 82, FLAG_GATE_OPEN0, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 108, FLAG_GATE_OPEN1, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 134, FLAG_GATE_OPEN2, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE_0, FLAG_GATE_OPEN0, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE_1, FLAG_GATE_OPEN1, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE_2, FLAG_GATE_OPEN2, CHR_CHECK_ON | CHR_CHECK_KEY },
         { EM_YUKIMURA, FLAG_DISA_YUKIMURA, CHR_CHECK_ON },
         { EM_SASUKE, FLAG_DISA_SASUKE, CHR_CHECK_ON | CHR_CHECK_KEY },
         { EM_SHINGEN, FLAG_DISA_SHINGEN, CHR_CHECK_ON }
@@ -272,22 +312,22 @@ void r00b::r_Initialize()
     set_Chara_range(3, charaRange);
 
     HOESETONLY hitObj[16] = {
-        { FLAG_BEACON_HIT + 0, 12, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 1, 13, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 1, 14, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 0, 15, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 0, 16, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 2, 17, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 2, 18, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 3, 19, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 3, 20, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 0, 21, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 0, 22, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 4, 23, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 4, 24, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 5, 25, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 5, 26, HIT_OBJ_NORMAL },
-        { FLAG_BEACON_HIT + 0, 27, HIT_OBJ_NORMAL }
+        { FLAG_BEACON_HIT + 0, MDL_HIT + 0, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 1, MDL_HIT + 1, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 1, MDL_HIT + 2, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 0, MDL_HIT + 3, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 0, MDL_HIT + 4, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 2, MDL_HIT + 5, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 2, MDL_HIT + 6, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 3, MDL_HIT + 7, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 3, MDL_HIT + 8, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 0, MDL_HIT + 9, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 0, MDL_HIT + 10, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 4, MDL_HIT + 11, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 4, MDL_HIT + 12, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 5, MDL_HIT + 13, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 5, MDL_HIT + 14, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 0, MDL_HIT + 15, HIT_OBJ_NORMAL }
     };
     set_Hit_Obj_Event(16, hitObj);
 
@@ -295,8 +335,9 @@ void r00b::r_Initialize()
     set_Generater(3, gene);
 
     ROOTMOVEONLY rootMoveSet[KIBA_NUM] = {
-        { 27, 1, 0 }, { 28, 1, 0 }, { 29, 1, 0 }, { 30, 1, 0 }, { 31, 1, 0 }, { 32, 2, 0 }, { 33, 2, 0 }, { 34, 2, 0 },
-        { 35, 2, 0 }, { 36, 2, 0 }
+        { UNIT_KIBA_A, 1, 0 },     { UNIT_KIBA_A + 1, 1, 0 }, { UNIT_KIBA_A + 2, 1, 0 }, { UNIT_KIBA_A + 3, 1, 0 },
+        { UNIT_KIBA_A + 4, 1, 0 }, { UNIT_KIBA_B, 2, 0 },     { UNIT_KIBA_B + 1, 2, 0 }, { UNIT_KIBA_B + 2, 2, 0 },
+        { UNIT_KIBA_B + 3, 2, 0 }, { UNIT_KIBA_B + 4, 2, 0 }
     };
     set_Root_Move(KIBA_NUM, rootMoveSet);
 
@@ -305,9 +346,9 @@ void r00b::r_Initialize()
 
         mdl = pScrSetWork->mdl[MDL_GATE_OPEN + i * 2];
         mdl->Forced_Hide_On();
-        mdl = pScrSetWork->mdl[MDL_GATE + i];
+        mdl = pScrSetWork->mdl[MDL_GATE_WALL + i];
         mdl->Forced_Hide_On();
-        pEmGroupInfo->Set_MaviWall(WALL_GATE + i, 1, false);
+        pEmGroupInfo->Set_MaviWall(MDL_GATE_WALL + i, 1, false);
     }
     gauge = GAUGE_MAX;
     oldGauge = GAUGE_MAX;
@@ -336,16 +377,16 @@ void r00b::r_Initialize()
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(537, cEmGroupInfo::KEY_KIBA, 1);
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(541, cEmGroupInfo::KEY_KIBA, 1);
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(542, cEmGroupInfo::KEY_KIBA, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(27, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(28, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(29, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(30, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(31, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(32, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(33, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(34, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(35, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(36, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_KIBA_A, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_KIBA_A + 1, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_KIBA_A + 2, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_KIBA_A + 3, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_KIBA_A + 4, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_KIBA_B, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_KIBA_B + 1, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_KIBA_B + 2, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_KIBA_B + 3, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_KIBA_B + 4, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
     stageSeFrame = Sys.vsyncCount;
     kibaOn = 1;
     gl_ck_msg = MSG_NONE;
@@ -381,30 +422,33 @@ void r00b::r_Move()
         Flg_off(Sys.roomFlag, FLAG_KIBA_PANEL);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_KIBA_PANEL_WAIT) && !isMissionPanelMode()) {
-        sendMessage(205);
-        sendMessage(203);
-        sendMessage(204);
-        sendMessage(206);
-        sendMessage(207);
+        sendMessage(MSG_KIBA_START_0);
+        sendMessage(MSG_KIBA_START_1);
+        sendMessage(MSG_KIBA_START_2);
+        sendMessage(MSG_KIBA_START_3);
+        sendMessage(MSG_KIBA_START_4);
         Scenario->Set_TimeEvent(FLAG_KIBA, 720);
         kibaStart = 1;
         Flg_off(Sys.roomFlag, FLAG_KIBA_PANEL_WAIT);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_KIBA_END)) {
-        sendMessage(224);
+        sendMessage(MSG_KIBA_END_0);
         sendMessage(MSG_KIBA_END_UNIT);
-        sendMessage(226);
-        sendMessage(227);
-        sendMessage(228);
+        sendMessage(MSG_KIBA_END_2);
+        sendMessage(MSG_KIBA_END_3);
+        sendMessage(MSG_KIBA_END_4);
         Flg_on(Sys.roomFlag, FLAG_KIBA_END_UNIT);
         if (!(Global_r00b_flag & GLOBAL_SHINGEN))
             Scenario->change_StageBGM(30, 90, 140, 1);
         Flg_off(Sys.roomFlag, FLAG_KIBA_END);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_KIBA_END_MSG)) {
-        if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(217) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(218) &&
-            !Game.get_pRoom()->get_pCockpit()->isMsgStacked(219) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(220) &&
-            !Game.get_pRoom()->get_pCockpit()->isMsgStacked(221) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(222)) {
+        if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_YUKIMURA_OUT) &&
+            !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_GAUGE_75) &&
+            !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_GAUGE_50_0) &&
+            !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_GAUGE_50_1) &&
+            !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_GAUGE_25) &&
+            !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_GAUGE_10)) {
             Flg_on(Sys.roomFlag, FLAG_KIBA_END_PANEL);
             Flg_off(Sys.roomFlag, FLAG_KIBA_END_MSG);
         }
@@ -459,15 +503,16 @@ void r00b::set_StageSE()
         VEC nearSquare = { 2620.0f, 2850.0f, 400.0f, 1700.0f };
 
         if (isInternalSquare(nearSquare)) {
-            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 33, 0);
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_NEAR, 0);
             stageSeFrame = frame;
         } else if (isInternalSquare(farSquare[0]) || isInternalSquare(farSquare[1])) {
-            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 32, 0);
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_FAR, 0);
             stageSeFrame = frame;
         }
     }
 }
 
+/* A unit of the cavalry sets out. */
 void r00b::start_Kiba(u32 unitNo, u32 rootNo)
 {
     pEmGroupInfo->unitDispSet(unitNo, 1);
@@ -480,7 +525,7 @@ void r00b::start_Kiba(u32 unitNo, u32 rootNo)
 void r00b::move_KibaTai()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_KIBA)) {
-        sendMessage(210);
+        sendMessage(MSG_KIBA);
         start_Kiba(UNIT_KIBA_A, 1);
         Set_TimeEvent(FLAG_KIBA + 1, 1200);
         Flg_off(Sys.roomFlag, FLAG_KIBA);
@@ -491,7 +536,7 @@ void r00b::move_KibaTai()
         Flg_off(Sys.roomFlag, FLAG_KIBA + 1);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_KIBA + 2)) {
-        sendMessage(211);
+        sendMessage(MSG_KIBA + 1);
         start_Kiba(UNIT_KIBA_A + 1, 1);
         Set_TimeEvent(FLAG_KIBA + 3, 1200);
         Flg_off(Sys.roomFlag, FLAG_KIBA + 2);
@@ -502,7 +547,7 @@ void r00b::move_KibaTai()
         Flg_off(Sys.roomFlag, FLAG_KIBA + 3);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_KIBA + 4)) {
-        sendMessage(212);
+        sendMessage(MSG_KIBA + 2);
         start_Kiba(UNIT_KIBA_A + 2, 1);
         Set_TimeEvent(FLAG_KIBA + 5, 1800);
         Flg_off(Sys.roomFlag, FLAG_KIBA + 4);
@@ -513,8 +558,8 @@ void r00b::move_KibaTai()
         Flg_off(Sys.roomFlag, FLAG_KIBA + 5);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_KIBA + 6)) {
-        sendMessage(213);
-        sendMessage(223);
+        sendMessage(MSG_KIBA + 3);
+        sendMessage(MSG_KIBA_READY);
         start_Kiba(UNIT_KIBA_A + 3, 1);
         Set_TimeEvent(FLAG_KIBA + 7, 1800);
         Flg_off(Sys.roomFlag, FLAG_KIBA + 6);
@@ -525,7 +570,7 @@ void r00b::move_KibaTai()
         Flg_off(Sys.roomFlag, FLAG_KIBA + 7);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_KIBA + 8)) {
-        sendMessage(214);
+        sendMessage(MSG_KIBA + 4);
         start_Kiba(UNIT_KIBA_A + 4, 1);
         Set_TimeEvent(FLAG_KIBA + 9, 1800);
         Flg_off(Sys.roomFlag, FLAG_KIBA + 8);
@@ -536,6 +581,8 @@ void r00b::move_KibaTai()
     }
 }
 
+/* The groups of the cavalry that reach the keep leave the battle and weaken it. When the leading group of a unit is
+ * beaten on the way, the whole unit is. */
 void r00b::down_ArmyGauge()
 {
     if (!rootMove)
@@ -603,25 +650,27 @@ void r00b::down_ArmyGauge()
     }
 }
 
+/* What is said when the keep gets weaker; at 0 the battle is lost. */
 void r00b::check_ArmyGauge()
 {
     if (gauge <= 0 && oldGauge > 0) {
-        Scenario->Set_TimeEvent(FLAG_KIBA_BEATEN, 60);
+        Scenario->Set_TimeEvent(FLAG_HONJIN, 60);
     } else if (gauge <= 10 && oldGauge > 10) {
-        sendMessage(222);
+        sendMessage(MSG_GAUGE_10);
     } else if (gauge <= 25 && oldGauge > 25) {
-        sendMessage(221);
+        sendMessage(MSG_GAUGE_25);
     } else if (gauge <= 50 && oldGauge > 50) {
-        sendMessage(219);
-        sendMessage(220);
+        sendMessage(MSG_GAUGE_50_0);
+        sendMessage(MSG_GAUGE_50_1);
     } else if (gauge <= 75 && oldGauge > 75) {
-        sendMessage(218);
+        sendMessage(MSG_GAUGE_75);
     }
     if (gauge <= 50 && oldGauge > 50 && !(Global_r00b_flag & GLOBAL_SHINGEN))
         Scenario->change_StageBGM(27, 170, 30, 1);
     oldGauge = gauge;
 }
 
+/* Only the beacons of the place where the player is burn. */
 void r00b::beacon_eff_set_move()
 {
     for (int i = 0; i < BEACON_NUM; i++) {
@@ -652,6 +701,7 @@ void r00b::StartEvt_End()
     startWait = 1;
 }
 
+/* When Yukimura is beaten the rest of the cavalry stays away. */
 void r00b::check_YukiDie()
 {
     if (yukimura->flag & cEmGroupInfo::EM_INFO_DEAD) {
@@ -663,6 +713,7 @@ void r00b::check_YukiDie()
     }
 }
 
+/* The special mission: Yukimura and Sasuke are beaten too. */
 void r00b::Clear_End()
 {
     if ((Global_r00b_flag & (GLOBAL_YUKIMURA_OUT | GLOBAL_SASUKE_OUT)) == (GLOBAL_YUKIMURA_OUT | GLOBAL_SASUKE_OUT) ||

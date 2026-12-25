@@ -432,7 +432,7 @@ void cPlayerSelect::release()
         } else {
             Game.playerId[0] = plNo;
         }
-        Game.lordDies = 0;
+        Game.lordEscapes = 0;
     case MOVE_WAIT:
         if (blackOut.state == SSBlackOut::STATE_END) {
             moveStep++;

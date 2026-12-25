@@ -391,7 +391,7 @@ void cRoomResult::init()
 /* The countries of this lord fall in two parts: only the one where the winner has a country goes to him. */
 int cRoomResult::CheckTAKEDA()
 {
-    if (SELECT_PLAYER.lastLord[Game.mode] != LORD_SHINGEN || !Game.lordDies)
+    if (SELECT_PLAYER.lastLord[Game.mode] != LORD_SHINGEN || !Game.lordEscapes)
         return 0;
 
     int own = SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag;

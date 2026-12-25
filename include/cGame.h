@@ -405,7 +405,7 @@ public:
     u8 countryNum[PLAYER_MAX];        /* 0x7188: the one of PLAYER_STATUS; never read */
     int stageSelectStart;             /* 0x7198: STAGE_SELECT_START */
     u8 countryStays;                  /* 0x719C: 1 = the own country was defended: the winner does not get the countries of the other lord */
-    u8 lordDies;                      /* 0x719D: a beaten lord dies, he does not escape */
+    u8 lordEscapes;                   /* 0x719D: the beaten lord escapes with a part of his countries */
     u8 battleStartNum[2];             /* 0x719E: battles begun, for the two modes, at most 0xFF; never read */
     u8 freeLevel[PLAYER_MAX];         /* 0x71A0: the level for the free mode, or FREE_LEVEL_STORY */
     int freeExp[PLAYER_MAX];          /* 0x71B0 */

@@ -3,6 +3,7 @@
 
 #include "RoomBase.h"
 
+/* An officer is beaten, friends come. The same for the next three. */
 class cEv009_ENGUN_00 : public cREvt
 {
 public:
@@ -31,6 +32,7 @@ public:
     virtual void Event_Init();
 };
 
+/* Masamune attacks the headquarters: the battle begins with him. */
 class cEv009_MASA_TOUJOU_00 : public cREvt
 {
 public:
@@ -38,6 +40,7 @@ public:
     virtual void Event_End();
 };
 
+/* Not used: nothing starts it. */
 class cEv009_MASA_TOUJOU_01 : public cREvt
 {
 public:
@@ -45,6 +48,7 @@ public:
     virtual void Event_Init();
 };
 
+/* The player comes to the stronghold, where Masamune waits for him with three more units. */
 class cEv009_MASA_TOUJOU_02 : public cREvt
 {
 public:
@@ -54,6 +58,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* Masamune is beaten for the first time: he flees on his horse, the gate opens and his army comes. */
 class cEv009_DOOR : public cREvt
 {
 public:
@@ -63,6 +68,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* He has to fight without his horse: it is beaten, or the player waited for him at the stronghold. */
 class cEv009_UMA_OTI : public cREvt
 {
 public:
@@ -71,6 +77,7 @@ public:
     virtual void Event_End();
 };
 
+/* He is beaten after he lost his horse. When he had not reached his stronghold it is the special mission. */
 class cEv009_DIE_00 : public cREvt
 {
 public:
@@ -78,6 +85,7 @@ public:
     virtual void Event_End();
 };
 
+/* He is beaten in his stronghold. */
 class cEv009_DIE_01 : public cREvt
 {
 public:
@@ -92,6 +100,7 @@ public:
     virtual void Event_End();
 };
 
+/* The player passes a place on the way: a panel is shown. */
 class cEv009_PANE : public cREvt
 {
 public:
@@ -99,6 +108,7 @@ public:
     virtual void Event_End();
 };
 
+/* The player reaches the stronghold: is Masamune already there? */
 class cEv009_EVT_CK : public cREvt
 {
 public:
@@ -106,6 +116,8 @@ public:
     virtual void Event_End();
 };
 
+/* The land of Masamune. He attacks the headquarters at once; when he is beaten there he rides back to his stronghold, and
+ * the player hunts him. */
 class r009 : public RoomBase
 {
 public:
@@ -122,37 +134,40 @@ public:
     enum FLAG
     {
         /* each of these starts the event of its number (set_Event) */
-        FLAG_ENGUN00 = 0,
-        FLAG_ENGUN01 = 1,
-        FLAG_ENGUN02 = 2,
-        FLAG_ENGUN03 = 3,
-        FLAG_MASA_TOUJOU01 = 5,
+        FLAG_EVT_ENGUN_00 = 0,
+        FLAG_EVT_ENGUN_01 = 1,
+        FLAG_EVT_ENGUN_02 = 2,
+        FLAG_EVT_ENGUN_03 = 3,
+        FLAG_MASA_TOUJOU_00 = 4,
+        FLAG_MASA_TOUJOU_01 = 5,
+        FLAG_MASA_TOUJOU_02 = 6,
         FLAG_DOOR = 7,
-        FLAG_DIE00 = 9,
-        FLAG_DIE01 = 10,
+        FLAG_UMA_OTI = 8,
+        FLAG_DIE_00 = 9,
+        FLAG_DIE_01 = 10,
+        FLAG_WIN = 11,
         FLAG_PANE = 12,
         FLAG_EVT_CK = 13,
-        FLAG_MASA_TOUJOU_00 = 4,
-        FLAG_MASA_TOUJOU_02 = 6,
-        FLAG_UMA_OTI = 8,
-        FLAG_WIN = 11,
-        FLAG_MASA_RIDE = 15,   /* Masamune rides to his goal */
-        FLAG_UMA_WAIT = 16,    /* he can be thrown off his horse now */
-        FLAG_UMA_OTI_END = 17, /* he was thrown off */
-        FLAG_VOICE = 18,       /* one for each place of voice_pos_tbl */
+        FLAG_MASA_RIDE = 15,   /* Masamune rides to his stronghold */
+        FLAG_PL_AHEAD = 16,    /* the player is there first: when he comes near, Masamune gets off his horse */
+        FLAG_UMA_OTI_DONE = 17, /* he has lost his horse */
+        FLAG_VOICE = 18,       /* 18 to 28: one for each place of voice_pos_tbl */
         FLAG_ENGUN_00 = 29,    /* the message is shown, then these come */
         FLAG_ENGUN_01 = 30,
         FLAG_ENGUN_02 = 31,
         FLAG_ENGUN_03 = 32,
-        FLAG_MASA_GUARD = 33,
-        FLAG_MASA_GOAL = 34 /* Masamune has reached his goal */
+        FLAG_MASA_GUARD = 33,  /* the same for the units at the stronghold */
+        FLAG_MASA_GOAL = 34    /* Masamune has reached his stronghold */
     };
     /* The models of the room (cScrSet::mdl). */
     enum MDL
     {
         MDL_DOOR = 0,
         MDL_DOOR_OPEN = 1,
-        MDL_DOOR_WALL = 2
+        MDL_DOOR_WALL = 2, /* always hidden: the place of the wall on the map */
+        /* the player passes them, cEv009_PANE and cEv009_EVT_CK start */
+        MDL_HIT_PANE = 3,
+        MDL_HIT_EVT_CK = 4
     };
 
 private:

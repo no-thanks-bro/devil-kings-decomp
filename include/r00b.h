@@ -3,6 +3,7 @@
 
 #include "RoomBase.h"
 
+/* The cavalry sets out for the keep of the player. */
 class cEv00b_Kiba_appear : public cREvt
 {
 public:
@@ -12,6 +13,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* The player meets Yukimura. */
 class cEv00b_ApprYukimura : public cREvt
 {
 public:
@@ -19,6 +21,7 @@ public:
     virtual void Event_End();
 };
 
+/* The player meets Sasuke. */
 class cEv00b_ApprSasuke : public cREvt
 {
 public:
@@ -26,6 +29,7 @@ public:
     virtual void Event_End();
 };
 
+/* The player meets Shingen. */
 class cEv00b_ApprShingen : public cREvt
 {
 public:
@@ -34,6 +38,7 @@ public:
     virtual void Event_End();
 };
 
+/* Yukimura is beaten or escapes: no more cavalry comes. */
 class cEv00b_DisaYukimura : public cREvt
 {
 public:
@@ -41,6 +46,7 @@ public:
     virtual void Event_End();
 };
 
+/* Sasuke is beaten or escapes: after his message the last gate opens. */
 class cEv00b_DisaSasuke : public cREvt
 {
 public:
@@ -48,6 +54,7 @@ public:
     virtual void Event_End();
 };
 
+/* Shingen is beaten or escapes: the battle is won. */
 class cEv00b_DisaShingen : public cREvt
 {
 public:
@@ -55,6 +62,7 @@ public:
     virtual void Event_End();
 };
 
+/* The officer of a gate is beaten: it opens. The same for the next two. */
 class cEv00b_GT_OP_00 : public cREvt
 {
 public:
@@ -79,6 +87,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* The gate that Sasuke held. */
 class cEv00b_GT_OP_03 : public cREvt
 {
 public:
@@ -87,6 +96,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
+/* The keep has fallen: the battle is lost. */
 class cEv00b_Honjin : public cREvt
 {
 public:
@@ -94,7 +104,8 @@ public:
     virtual void Event_End();
 };
 
-/* The battle against the cavalry: a gauge shows how much of it is left. */
+/* Shingen's cavalry rides against the keep of the player, one unit after the other. Each rider that arrives weakens it; a
+ * gauge shows how long it still holds out. When no more cavalry comes, friends help against Shingen himself. */
 class r00b : public RoomBase
 {
 public:
@@ -105,23 +116,20 @@ public:
         KIBA_NUM = 10,       /* the units of the cavalry */
         KIBA_GROUP_MAX = 10, /* groups in one of them */
         GAUGE_MAX = 100,
-        GAUGE_DOWN = 11      /* what one rider is worth */
+        GAUGE_DOWN = 11      /* for each rider that reaches the keep */
     };
-    /* The models of the room (cScrSet::mdl): the open gates are MDL_GATE_OPEN, + 2, + 4, + 6. */
+    /* The models of the room (cScrSet::mdl). */
     enum MDL
     {
-        MDL_GATE_OPEN = 1,
-        MDL_GATE = 8
+        MDL_GATE_OPEN = 1, /* the open gates, + 2, + 4, + 6 */
+        MDL_GATE_WALL = 8, /* 8 to 11, always hidden: the places of the walls on the map */
+        MDL_HIT = 12       /* 12 to 27: the player passes them, FLAG_BEACON_HIT follows */
     };
-    /* The walls that the gates are on the map (cEmGroupInfo::Set_MaviWall). */
-    enum WALL
-    {
-        WALL_GATE = 8
-    };
-    /* States of the battle in SYSTEM_WORK::roomFlag, behind the numbers of the events. */
+    /* The events and states of the room (SYSTEM_WORK::roomFlag). */
     enum FLAG
     {
         /* each of these starts the event of its number (set_Event) */
+        FLAG_KIBA_APPEAR = 0,
         FLAG_APPR_YUKIMURA = 1,
         FLAG_APPR_SASUKE = 2,
         FLAG_APPR_SHINGEN = 3,
@@ -132,26 +140,25 @@ public:
         FLAG_GATE_OPEN1 = 8,
         FLAG_GATE_OPEN2 = 9,
         FLAG_GATE_OPEN3 = 10,
-        FLAG_KIBA_APPEAR = 0,    /* the first event starts */
-        FLAG_KIBA_BEATEN = 11,   /* event 11 (evHonjin): the gauge of the army is empty */
-        FLAG_BEACON_HIT = 12,    /* 12 to 17: a beacon was hit */
-        FLAG_BEACON = 18,        /* 18 to 23: it burns; only one does */
-        FLAG_KIBA_END_UNIT = 25, /* new units come after a message */
+        FLAG_HONJIN = 11,        /* the gauge is empty */
+        FLAG_BEACON_HIT = 12,    /* 12 to 17: the player comes to a place with beacons */
+        FLAG_BEACON = 18,        /* 18 to 23: those of this place burn, all others do not */
+        FLAG_KIBA_END_UNIT = 25, /* the friends come after a message */
         FLAG_KIBA_PANEL = 26,    /* the panel at the start of the cavalry */
         FLAG_KIBA_PANEL_WAIT = 27,
-        FLAG_KIBA_END_PANEL = 28, /* the panel at its end */
+        FLAG_KIBA_END_PANEL = 28, /* the panel when no more cavalry comes */
         FLAG_KIBA_END_PANEL_WAIT = 29,
-        FLAG_KIBA_END = 30,      /* the cavalry is beaten: messages and music */
-        FLAG_KIBA_END_MSG = 31,  /* waits until the messages about the gauge are over */
+        FLAG_KIBA_END = 30,      /* messages and music after this panel */
+        FLAG_KIBA_END_MSG = 31,  /* waits until the messages about the keep are over */
         FLAG_KIBA = 32,          /* 32 to 41: the next unit of the cavalry starts */
         FLAG_SASUKE_MSG = 42     /* waits until Sasuke's last message is over */
     };
     /* Global_r00b_flag */
     enum GLOBAL_FLAG
     {
-        GLOBAL_END_PANEL = 1,    /* the panel at the end of the cavalry was shown */
+        GLOBAL_END_PANEL = 1,    /* the panel of FLAG_KIBA_END_PANEL was shown */
         GLOBAL_SHINGEN = 2,      /* Shingen has appeared, his music stays */
-        GLOBAL_YUKIMURA_OUT = 4,
+        GLOBAL_YUKIMURA_OUT = 4, /* he is beaten or has escaped; the next one is the same for Sasuke */
         GLOBAL_SASUKE_OUT = 8
     };
 
@@ -172,10 +179,10 @@ public:
     void check_YukiDie();
 
 private:
-    int kibaStart;       /* 0x290: the cavalry is on its way, the gauge is shown */
+    int kibaStart;       /* 0x290: the cavalry rides against the keep, the gauge is shown */
     s8 kibaOn;           /* 0x294: units of the cavalry are left */
-    s8 gauge;            /* 0x295 */
-    s8 oldGauge;         /* 0x296 */
+    s8 gauge;            /* 0x295: how long the keep still holds out */
+    s8 oldGauge;         /* 0x296: in the last frame */
     u8 startWait;        /* 0x297: waits for the end of the messages at the start */
     u8 kibaArrived[KIBA_NUM]; /* 0x298: a unit is at the end of its way */
     u32 stageSeFrame;    /* 0x2A4: when set_StageSE played its last sound */
