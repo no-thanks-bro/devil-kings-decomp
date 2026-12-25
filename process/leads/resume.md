@@ -16,7 +16,7 @@
 - Report in a few lines: what is done, wrong statements corrected, what is left, the RESULT line, MAIN: yes/no.
 
 
-Read with `process/queue.md`. Delete a point when it is done. Lanes 1, 2, 3, 5, 6, 10, 12 hold nothing unfinished; lane 4 has 76 changed files, lane 9 its test copy. Lane 8 is empty too.
+Read with `process/queue.md`. Delete a point when it is done. Lanes 1, 2, 3, 5, 6, 10, 12 hold nothing unfinished; lane 4 has 76 changed files. Lane 8 is empty too.
 
 **Rulings of the main session.** The step enums the menus already have stay; no new ones.
 
@@ -36,9 +36,9 @@ in cPlMain, `eff_disp` 4095, `plCameraReq` 14 and 15, `get_RyuhaBatton(3)`; near
 **N49, lane 6** (only read). `EVENT_FILE_ALL` (0x19A6) equals `FILE_NONE`: look where `plEventFileCode` is set. `src/filename.inc` names every file by number. "In every file" claims: cCamera.h, cEvent.h, cScroll.h, cWorldLight.h, emlTsb.h.
 Numbers to look up on the disc: `EFF_DM_KAITEN`, `MOT_168`, `EFF_SP_COMBO_HAND`, `ATK_KIND_HIZA_TUKI_FAR`, `KIND_TACTICS_2`.
 
-**F9, lane 9** (nothing landed; the lane holds unfinished work). `scratch/finish_test/` is the finished copy; its clean build passed, made before the last two functions. Not run: selftest, the tool tests, `check_headers`, `get_compilers.sh`, `dk.sh --build`.
-Never call `dk.sh` in that copy without the stand-in `stub/docker`: a clone calls itself `devilkings-main`. Next: tool tests, write `process/finish.patch` anew (without README.md), is `tools/push.sh` needed for the last push?
-Make `scratch/README_final.md` anew (it still names two missing functions). Small things: `include/cPartsManager.h` is included nowhere, `docker/dk-exec` serves a script that does not exist, `.gitignore` has double and unused entries.
+**F9, lane 9**: done, 25 December 2026. The steps of the finish stand at the head of `process/finish.patch`; `process/finish.py` makes that patch and a rehearsal copy anew: once more
+when the tools have changed, at the latest on the day of the finish. The README draft and its script lie only in `scratch/` of lane 9: copy them before the lane is dropped.
+Not tested: the download of the compiler, `dk.sh --build` (since then `docker/Dockerfile` has two lines less, for `dk-exec`), the push itself.
 
 **One wording.** The word list at the top of `style.md` holds everywhere, also for the steps: "attack", "attacks", "stunned", "charges up" in place of "blow", "strikes", "dizzy", "gathering strength". Bring `steps.md` and the step comments into line, each place judged, not by a blind replacement.
 

@@ -1,20 +1,36 @@
-The edits that take our way of working out of the tools, for the finish at 100%. Not applied until then: the parts it takes out are in use.
-In this order, in the main folder, after the copy into the archive (process/playbook.md, section 7) and when the user has seen the README:
+The edits that take our way of working out of the tools, for the finish at 100%. Not applied until the user has said yes: what it takes out is in use.
+README.md is not in here (draft: scratch/README_final.md of lane 9, written by scratch/readme_final.py there).
 
-1. No lane is at work any more. tools/lane.sh drop N for every lane, while the script is still there (.lanes/ stands no longer in .gitignore afterwards).
-2. git rm -r process CLAUDE.md STATE.md .claude tools/land.sh tools/lane.sh tools/push.sh tools/agent_cost.py tools/check_personal.sh
-   Keep copies of tools/check_personal.sh and of this file outside of the repo first: step 5 and the last push need them.
-3. git -c core.autocrlf=false apply --index --3way <copy of this file>      (without the option Git on Windows writes CRLF into the scripts)
-   A conflict names the place; the changes are small.
-4. The new README.md; bash tools/verify.sh --clean; bash tools/dk.sh python3 tools/selftest.py (6 minutes from nothing)
-5. The hooks in .git/hooks refuse every commit and push when tools/check_personal.sh is gone. Run the copy by hand over the files to
-   commit, then take the hooks pre-commit, commit-msg and pre-push out. post-commit (the times in UTC) can stay.
+Made by process/finish.py, which also makes a rehearsal copy. When it no longer applies, or tools have changed:
+    python process/finish.py scratch/finish_test          (in a lane; DIR must be new), then judge its LOOK lines and land this file
+
+The steps, in this order, in the main folder:
+
+1. All lanes have landed, tools/verify.sh --clean passes, this file is made anew, the user has approved the README and the licence is decided.
+   In lane 9: python scratch/readme_final.py (the numbers of that day). Copy README_final.md from there to scratch/ of the main folder.
+2. The copy of everything into the archive (process/playbook.md, section 7).
+   asm/ and build/ lie in Docker volumes; this writes them into the folders of the same name (2 minutes at most; build/tree and build/land are
+   copies with links inside, which Windows does not take):
+       tools/dk.sh tar -C /work --exclude=build/tree --exclude=build/land -cf - asm build | tar -xf - -C .
+3. Copies that stay outside of Git, in scratch/ (they must lie one folder below the root, both look for the repo from there):
+       cp tools/check_personal.sh tools/push.sh process/finish.patch process/coauthor.txt scratch/
+4. tools/lane.sh drop N for every lane, while the script is still there. It removes the lane's scratch/ too: first save what is wanted.
+5. The hooks go on checking, with the copy:
+       sed -i 's#tools/check_personal\.sh#scratch/check_personal.sh#g' .git/hooks/pre-commit .git/hooks/commit-msg .git/hooks/pre-push
+6. git rm -r -q process CLAUDE.md STATE.md .claude tools/land.sh tools/lane.sh tools/push.sh tools/agent_cost.py tools/check_personal.sh
+   git -c core.autocrlf=false apply --index --3way scratch/finish.patch      (without the option Git on Windows writes CRLF into the scripts)
+   cp scratch/README_final.md README.md
+7. bash tools/verify.sh --clean; bash tools/dk.sh python3 tools/selftest.py
+8. git add README.md; git commit with the credit line of scratch/coauthor.txt at the end (the hooks run); bash scratch/push.sh
+   Both copies are needed for this: tools/land.sh is gone, the hooks refuse everything without the check, and push.sh is our only way to push.
+   A plain "git push origin main" would do the same through the hook.
+9. Afterwards the hooks and the copies in scratch/ can stay: Git never sees them, and they protect later commits too.
 
 diff --git a/.gitattributes b/.gitattributes
-index 08edace..805d0b9 100644
+index a102dc1489eac1642de6e29ca1c93a3fd87054ba..ca70d9341f6df83d486c2a263d20474a6bd77f79 100644
 --- a/.gitattributes
 +++ b/.gitattributes
-@@ -27,6 +27,4 @@ Dockerfile text eol=lf
+@@ -24,6 +24,4 @@ Dockerfile text eol=lf
  *.dll  binary
  
  # Files that only get lines added: a merge keeps those of both sides.
@@ -22,23 +38,36 @@ index 08edace..805d0b9 100644
 -process/idioms.md merge=union
  config/symbols.csv     merge=union
 diff --git a/.gitignore b/.gitignore
-index 322accf..c69a9ea 100644
+index aea103aa344460a0a7722c236c860af98959f635..3e49a682f443b1ec97099330c0b53b5345452e76 100644
 --- a/.gitignore
 +++ b/.gitignore
-@@ -24,11 +24,8 @@ __pycache__/
+@@ -18,10 +18,7 @@ SLUS_*
+ __pycache__/
  *.pyc
  
- # Further working copies and scratch space
+-# Further working copies and scratch space
 -/.lanes/
++# Scratch space
  /scratch/
- scratch_*/
  *.log
 -.claude/settings.local.json
 -.claude/worktrees/
  Thumbs.db
- .ninja_log
+diff --git a/tools/cap.py b/tools/cap.py
+index b9b829e9d1e1100927886b94eb5d39a9c6aa5397..0edb08cebfbb4170d0cf26763e80ee9f7c105e80 100644
+--- a/tools/cap.py
++++ b/tools/cap.py
+@@ -13,7 +13,7 @@ import os
+ import sys
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+-LIMIT = 6000                    # long answers were the largest part of what a session had to carry along
++LIMIT = 6000                    # characters: what a person still reads
+ TAIL = 1200
+ 
+ 
 diff --git a/tools/card.py b/tools/card.py
-index fcaa873..7768b24 100644
+index fcaa873895a224ce5d9447b9dbced9527b5934b9..7768b240fb748560c0018d3b5d61d9bdb396496d 100644
 --- a/tools/card.py
 +++ b/tools/card.py
 @@ -11,7 +11,6 @@
@@ -141,10 +170,13 @@ index fcaa873..7768b24 100644
      c = '\n'.join(card('cFILTER::ReqBlurEffLeft', parts, 390))
      expect('sibling', c, 'nearest finished functions', '(1.00 of the opcodes)  src/filter.cpp:5')
 diff --git a/tools/check_rules.py b/tools/check_rules.py
-index dbe28a5..14015da 100644
+index dbe28a59434569eaaf6310bf61273b0783255410..95eec6a8a58ca551d13e473edbac96f29bc0ae91 100644
 --- a/tools/check_rules.py
 +++ b/tools/check_rules.py
-@@ -3,7 +3,7 @@
+@@ -1,9 +1,9 @@
+ #!/usr/bin/env python3
+-"""Mechanical rules for src/ and include/ (tools/verify.sh runs this; protected file).
++"""Mechanical rules for src/ and include/ (tools/verify.sh runs this).
  
      python3 tools/check_rules.py [--list]
  
@@ -177,7 +209,7 @@ index dbe28a5..14015da 100644
                       r"next idea|ours|(not|never|already|also) tried|the game stores|(order|regs?|registers?|flow|code) only|permut(er|e\.py)|"
                       r"m2c|gcse|decomp(iled?|ilation|iler)?|un-?matched|\d+ of \d+ instructions?|instructions?,? \d+ in the game|"
 diff --git a/tools/dk.sh b/tools/dk.sh
-index 7d48485..1502661 100755
+index 7d48485f1f7257fb03606c930f8107a9c55ac677..1502661ef44079adcdea22ae65ec50bdc4e47f54 100755
 --- a/tools/dk.sh
 +++ b/tools/dk.sh
 @@ -40,7 +40,7 @@ MEMORY=3g               # raise SETUP with it
@@ -199,11 +231,11 @@ index 7d48485..1502661 100755
  docker exec ${STDIN[@]+"${STDIN[@]}"} -e DK_NAME="$NAME" -w "$WD" "$NAME" timeout -k 5 "${DK_TIMEOUT:-900}" "$@" || rc=$?
  [ $rc -ne 124 ] || echo "dk.sh: stopped after ${DK_TIMEOUT:-900} seconds (DK_TIMEOUT)" >&2
 diff --git a/tools/members.py b/tools/members.py
-index c4567d7..d8b30c7 100644
+index f67bd1e509a7d61651315db2820f9c81fb6f2d7a..847518c51b2b5681be9cc014115f59fd391a78b9 100644
 --- a/tools/members.py
 +++ b/tools/members.py
 @@ -20,7 +20,6 @@ How a use finds its class: the compiler says it. Every use gets a name of its ow
- compiler complains that `class cEm' has no member of that name; the declarations say which base of cEm has it. What stands
+ compiler complains that `class cEnemy' has no member of that name; the declarations say which base of cEnemy has it. What stands
  behind a use that is not known yet comes in the next round (a->field_0x10->field_0x20). Uses that no compilation
  sees (code taken out by #if, a macro that nobody uses) are named at the end (LOOK), never changed.
 -Parked functions (process/parked/) are compiled in the place of their INCLUDE_ASM line.
@@ -338,7 +370,7 @@ index c4567d7..d8b30c7 100644
      """{text of a function or class: [its places]}, cut behind each `}` at the beginning of a line."""
      out, a = collections.defaultdict(list), 0
 diff --git a/tools/selftest.py b/tools/selftest.py
-index efd0171..2ade250 100644
+index f9649f9382d62dc6c8ffc45a2c5d09f8a8d58166..2dc8762c2994746f316a663a26988963efd97564 100644
 --- a/tools/selftest.py
 +++ b/tools/selftest.py
 @@ -1,6 +1,6 @@
@@ -388,7 +420,16 @@ index efd0171..2ade250 100644
  def put(root, name, text, like=None):
      """Write a file; with like (an os.stat), it keeps that time, so that only its contents tell the change."""
      p = os.path.join(root, name)
-@@ -1431,7 +1404,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
+@@ -974,7 +947,7 @@ class Functions:
+         o = [go(n)[1] for n in (2, 3, 4)]
+         check("attempt log: best so far", "run 4, best" in o[2] and "in run 1" in o[2] and "STALLED" not in o[2], o[2])
+         o = go(5)[1]
+-        check("attempt log: STALLED after 4 runs without a better score", re.search(r"^STALLED: change the approach or park "
++        check("attempt log: STALLED after 4 runs without a better score", re.search(r"^STALLED: try another approach "
+               r"\(best \d+\.\d% in run 1\)", o, re.M), o)
+         write("log.s", HEAD + s)
+         c, o = self.cli(p, "-f", ref)
+@@ -1526,7 +1499,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
          check("check_rules.py: the list", not got, got)
          # notes about the work in a comment
          for c in ("Next idea: the value in a variable of its own", "the game stores the kind first, ours after it", "not tried: a loop", "97.3%, order only",
@@ -397,8 +438,23 @@ index efd0171..2ade250 100644
              check("check_rules.py: the comment `%s`" % c, R.PROCESS.search("/* %s */" % c))
          for c in ("The polygon that was hit the last time is tried first.", "the game has no else here", "50% of the damage", "20%, 40% and 60% of the life", "The game loads the next room.",
                    "in the order of the buttons only", "colours, hours and yours", "FAKE: the compiler makes one address of the three",
+diff --git a/tools/similar.py b/tools/similar.py
+index ae7bf2da98694a178a4da9d6e8d931cd400516ec..2ac4d7794448d3b90a8f6df33fc8e2fd17b99e5b 100644
+--- a/tools/similar.py
++++ b/tools/similar.py
+@@ -2,8 +2,8 @@
+ """Nearest neighbours of a function by its sequence of opcodes, over every image.
+ 
+   similar.py FUNC [-n 5]      the most similar distinct functions (FUNC: name, address of main, r001:0x100),
+-                              finished ones marked with '*', and with '+' those that match in another working copy
+-                              and are not landed yet; --done-only lists only these two
++                              finished ones marked with '*', and with '+' those that match only
++                              in another working copy; --done-only lists only these two
+   similar.py FUNC --text      the source text of the nearest one that is finished or matches in another working copy
+   similar.py --clusters [-n 20] [--min 0.85]   groups of siblings, largest gain first
+                               (gain = bytes that follow from the largest member once it is matched)
 diff --git a/tools/tree.py b/tools/tree.py
-index b5b4d06..1b10418 100644
+index b5b4d0652df8aa662a48adefeced473552e49dfe..fef3d0f8c5addd6afb1497b93473ba1805b40abf 100644
 --- a/tools/tree.py
 +++ b/tools/tree.py
 @@ -16,9 +16,6 @@ time, about half a second), those of the disc by their hash. A changed file gets
@@ -411,10 +467,32 @@ index b5b4d06..1b10418 100644
  """
  import concurrent.futures as cf
  import fcntl
+@@ -192,7 +189,7 @@ def run(cmd, clean=False):
+     lock()
+     tools, stamp = container(), os.path.join(tree, '.container')
+     if clean or read(stamp) not in (None, tools):           # ninja cannot see that the container is another one
+-        for e in [e for d in ('build', 'asm') for e in os.scandir(os.path.join(ROOT, d)) if e.name != 'land']:
++        for e in [e for d in ('build', 'asm') for e in os.scandir(os.path.join(ROOT, d))]:
+             shutil.rmtree(e.path) if e.is_dir(follow_symlinks=False) else os.remove(e.path)
+     sync(ROOT, tree)
+     put(stamp, tools)
+diff --git a/tools/try.py b/tools/try.py
+index 3817252e7b666e407fd6594623289cba68188d06..9293d72616950d66e6d412a262101149be099d4d 100644
+--- a/tools/try.py
++++ b/tools/try.py
+@@ -420,7 +420,7 @@ def log_run(ref, name, texthash, key, score, match, extra=None):
+         note = "run %d, best %.1f%% in run %d" % (n, best["s"], best["r"])
+     stalled = ""
+     if not match and not best["m"] and len(runs) - best["r"] >= STALL:
+-        stalled = "STALLED: change the approach or park (best %.1f%% in run %d)" % (best["s"], best["r"])
++        stalled = "STALLED: try another approach (best %.1f%% in run %d)" % (best["s"], best["r"])
+     return note, stalled
+ 
+ 
 diff --git a/tools/verify.sh b/tools/verify.sh
 old mode 100644
 new mode 100755
-index af7f0f0..ee37d1b
+index af7f0f0d6f72f1d3891ca1236d268c6c2790a69f..ee37d1b2eba4d311fb6ce636827ede5da0e5c324
 --- a/tools/verify.sh
 +++ b/tools/verify.sh
 @@ -8,8 +8,7 @@
