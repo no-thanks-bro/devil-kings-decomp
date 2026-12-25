@@ -117,7 +117,7 @@ public:
     int isCombo;        /* 0x1710: another light attack came before this one */
     u8 wholeBody;       /* 0x1714: arms and legs play the same motion */
     u8 comboStep;       /* 0x1715: index of the attack in the combo, 0 to 4 */
-    u8 fireEffTimer;    /* 0x1716: an effect every six frames */
+    u8 fireEffTimer;    /* 0x1716: counts from 0 to 5 in special attack 4, with an effect at 0 */
     u8 shotStep;        /* 0x1717: SHOT_STEP */
     u8 wepHide;         /* 0x1718: the two guns stay hidden */
     u8 field_0x1719[0x7]; /* 0x1719: padding */

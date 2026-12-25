@@ -1511,6 +1511,7 @@ void cPl15::r1_spCombo()
                 ATK_CK_WORK work;
                 VEC center;
                 VEC to; /* not used */
+                /* timer is the radius here: it grows by 2 every frame */
                 center[0] = 0.0f;
                 center[1] = 10.0f;
                 center[2] = 0.0f;

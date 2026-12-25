@@ -869,7 +869,7 @@ void cRoomResult::score_move()
     case SCORE_COUNT:
         switch (moveSubStep) {
         case COUNT_WAIT:
-            if (openRest != 0) {
+            if (openRest != 0) { /* all numbers are shown */
                 if (--timer < 0) {
                     moveSubStep++;
                     timer = 30;
@@ -1047,7 +1047,7 @@ int cRoomResult::SearchTargetLevel()
 /* The length of the experience bar for exp: how far it is from the previous level to the next one. */
 f32 cRoomResult::Setup1stExpBar(u32 exp, u8 level)
 {
-    f32 value[2]; /* the whole bar, the filled part */
+    f32 value[2]; /* [1]: the experience since the previous level; [0]: at level 0 all that is needed, later the length */
 
     if (level >= PL_LEVEL_MAX - 1)
         return EXP_BAR_W;

@@ -69,7 +69,7 @@ public:
 
     u8 field_0x16f0[0x4]; /* 0x16F0: not used */
     s16 armorTime;        /* 0x16F4: frames until the armor is gone */
-    u8 nextAtkOk;         /* 0x16F6: 1 = the next light attack in the air can follow */
+    u8 nextAtkOk;         /* 0x16F6: the next light attack in the air can follow; nothing sets it back */
     s8 hitRyuha3Time;     /* 0x16F7: frames after a hit in which the player can vanish */
     s8 armorOnNum;        /* 0x16F8: number of pieces that are drawn */
     s8 armorNum;          /* 0x16F9: number of pieces there should be: all or none (not cPl::armorNum) */

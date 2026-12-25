@@ -168,7 +168,7 @@ public:
     int step;                     /* 0x530: STEP */
     u8 releaseStep;               /* 0x534 */
     u8 mode;                      /* 0x535: MODE */
-    u8 modeStep;                  /* 0x536: step of the function for the mode: SAVE_..., LOAD_... in cMemoryCard.cpp */
+    u8 modeStep;                  /* 0x536: step of the function for the mode: SAVE_..., LOAD_..., UNLOCK_... and others in cMemoryCard.cpp */
     u8 subStep;                   /* 0x537: step within modeStep: QUESTION_..., SAVE_RUN_... */
     u8 subStep2;                  /* 0x538: only ever set to 0 */
     BGWk bg[BG_MAX];              /* 0x53C */

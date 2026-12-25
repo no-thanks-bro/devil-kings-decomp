@@ -370,7 +370,7 @@ public:
     u16 levelMsgNo;                /* 0xF612: index of the text shown */
     int restCountry;               /* 0xF614: see CheckTAKEDA(): the territories that remain with him */
     int takenCountry;              /* 0xF618: the territories that go to the winner */
-    u8 isAborted;                  /* 0xF61C: 1 = the voice is stopped too */
+    u8 isAborted;                  /* 0xF61C: 1 = ended by toRelease(): the voice fades out too, and the data goes back to the last saved state */
     u8 extraStage;                 /* 0xF61D: PLAYER_STATUS::extraStage at the start */
     u8 field_0xf61e[0x2];          /* 0xF61E: padding */
     /* size 0xF620 */

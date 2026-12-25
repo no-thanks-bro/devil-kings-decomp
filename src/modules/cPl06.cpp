@@ -76,7 +76,7 @@ enum
 /* The bits of the sequences that only this player has (the common ones: PL_SEQ) */
 enum
 {
-    SEQ_WEP_CHANGE = 0x40000000, /* the sword is drawn: it (plWep[0]) and its sheath ([1]) are shown, not [2], the sword in the sheath */
+    SEQ_WEP_CHANGE = 0x40000000, /* the sword is drawn: it (plWep[0]) and its sheath ([1]) are shown, not [2], the sword in the sheath; weapon 5: [0] and [2] */
     SEQ_HIDE = 0x1000000,    /* special attack 0: he and the sword are invisible; special attack 1 and super combo: only the sword */
     SEQ_HIT = 0x1000000,     /* special attack 2: the attack on the ground */
     SEQ_ATTACK = 0x1000000,    /* special attack 3: the attack hits */

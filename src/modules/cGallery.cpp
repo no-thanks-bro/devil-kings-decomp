@@ -159,7 +159,7 @@ enum
     PROFILE_POLY_ONE = 50, /* for characters with only one illustration */
     PROFILE_POLY_ONE_ON = 51,
     PROFILE_POLY_ONE_SMALL = 52,
-    PROFILE_POLY_NORMAL = 34, /* the number of images without those of CHARA_EXTRA and the lit ones */
+    PROFILE_POLY_NORMAL = 34, /* the images from here on are hidden when the list opens */
     PROFILE_POLY_MAX = 53
 };
 

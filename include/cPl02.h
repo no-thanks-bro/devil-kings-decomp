@@ -43,7 +43,7 @@ public:
     u8 ryuhaEffTimer;     /* 0x16F1: counts to 100, for the effects of the special attacks 0 and 4 */
     s16 ryuhaNext;        /* 0x16F2: the button was pressed again: the special attack goes on */
     u8 field_0x16f4[0x3]; /* 0x16F4: not used */
-    u8 ryuhaEffStep;      /* 0x16F7: counts the frames between the effects of a special attack; in special attack 4
+    u8 ryuhaEffStep;      /* 0x16F7: counts the frames between the effects of a special attack or the super combo; in special attack 4
                              one bit per effect, or 1 = the turn gets slower */
     u8 ryuhaLoopNum;      /* 0x16F8: how often the special attack was repeated; in special attack 4: the button was pressed */
     u8 ryuhaLoopMax;      /* 0x16F9: how often it can be repeated; in special attack 4: how fast he turns */

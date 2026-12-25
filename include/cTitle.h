@@ -45,7 +45,7 @@ public:
         ITEM_OPTION = 4,
         ITEM_MAX = 5
     };
-    /* poly; _ON = the item is selected, _CURSOR = the image that moves over it */
+    /* poly; _ON = the item is selected, _CURSOR = its copy that grows and fades out again and again (MovePolygon) */
     enum POLY
     {
         POLY_BACK = 0,

@@ -219,12 +219,13 @@ public:
     int routine_0;                 /* 0x530: GALLERY_R0 */
     int routine_1;                 /* 0x534: GALLERY_R1 */
     int routine_2;                 /* 0x538: GALLERY_R2 */
-    int routine_1_old;             /* 0x53C: the previous screen, for release() */
+    int routine_1_old;             /* 0x53C: the screen that was open when toRelease() was called, for release() */
     u8 isMsgLoaded;                /* 0x540: 1 = the texts and the textures of loadManager are loaded */
     s8 isEnd;                      /* 0x541 */
     s8 menuNo;                     /* 0x542: the selected line of the menu */
     s8 cursor;                     /* 0x543: the selected row of a list */
-    s8 partNo;                     /* 0x544: in a profile: 0 and 1 the illustrations, 2 and 3 the voices */
+    s8 partNo;                     /* 0x544: in a profile: 0 and 1 the illustrations, 2 and 3 the voices;
+                                      for CHARA_EXTRA and on the whole screen: the illustration */
     s8 partNoOld;                  /* 0x545 */
     u8 loadStep;                   /* 0x546 */
     u8 isExtra;                    /* 0x547: 1 = the row CHARA_EXTRA is selected */
@@ -255,7 +256,7 @@ public:
     s8 rowNo[ROW_MAX];             /* 0xB20: the entries shown in the visible rows */
     s8 illustStep;                 /* 0xB28: 1 = the illustrations are moving */
     s8 foldStep;                   /* 0xB29: see move_Polygon() */
-    s8 alphaStep;                  /* 0xB2A: see move_PolyAlpha2() */
+    s8 alphaStep;                  /* 0xB2A: see move_PolyAlpha() */
     s8 isIllustMove;               /* 0xB2B */
     s8 loadOrder[CHARA_MAX];       /* 0xB2C: see get_Realtime_TexNumber() */
     u8 field_0xb42[0x6];           /* 0xB42: not used */

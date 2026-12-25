@@ -145,7 +145,7 @@ public:
     s16 rendaNum;         /* 0x16F6: how often the button was pressed during this attack */
     s16 rendaCount;       /* 0x16F8: number of attacks in the combo with six swords, minus 1 */
     s16 rokuWaitEffTimer;  /* 0x16FA: frames until the next effects at the six swords while he waits */
-    s16 rokuEffTimer;      /* 0x16FC: the same for the effect of its body */
+    s16 rokuEffTimer;      /* 0x16FC: frames until the next effect at his body while he has all six swords */
     f32 beamLength;       /* 0x1700: distance to the first wall */
     u8 jumpHit;           /* 0x1704: an attack in the air has hit: the next one can follow at once; nothing sets it back */
     /* size 0x1710 */
