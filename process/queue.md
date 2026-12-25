@@ -16,15 +16,13 @@ Clear at once: 18 of 20, 13 of 15, 15 of 25 functions; the usual fault is a long
 
 | part | files | state |
 | --- | --- | --- |
-| N69 | cPl06 to cPl12 second reading; very long engine functions to the end | lane 1 |
-| N70 | inside functions of 100 or more lines, src/modules/, cPl*, RoomBase | lane 7 |
 | N62 | tools, docs, README draft as a newcomer meets them (rehearsal of the finish passed) | lane 9 |
 | N72 | consistency by script: plain numbers, words, dead names | lane 3 |
-| N75 | heads and special attacks of cPl00 to cPl05 | lane 5 |
-| N71 | inside functions of 100 or more lines, engine and enemies | lane 8 |
 | N74 | the 19 battles: second reading with unit files and texts | lane 11 |
 | N73 | independent check of the heads written today | lane 12 |
-| N60 | last test: 40 functions, 100 comments at random over everything, by a new reader; then `verify.sh --clean` | open, at the very end |
+| N60a | final test, engine and enemies: 100 comments, 25 functions, 40 names | lane 4 |
+| N60b | final test, players, weapons, menus: the same | lane 10 |
+| N60c | final test, the battles, when N74 is done; then `verify.sh --clean` | open |
 
 ## 3. Notes
 
