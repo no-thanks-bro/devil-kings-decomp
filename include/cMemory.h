@@ -17,8 +17,8 @@ public:
         HEAP_PARTS = 3, /* cParts, in places of the same size */
         HEAP_ENEMY = 4, /* the same for enemies */
         HEAP_ENEMY_WEAPON = 5, /* and for what they carry */
-        HEAP_6 = 6, /* the players, with their weapons and cloth */
-        HEAP_7 = 7, /* the same for the characters that are there as an enemy or a friend */
+        HEAP_PLAYER = 6, /* the players, with their weapons and cloth */
+        HEAP_EM_PLAYER = 7, /* the same for the characters that are there as an enemy or a friend */
         HEAP_EFFECT = 8,
         HEAP_SOUND = 9, /* the headers and tables of the sound banks (cSndSE) */
         HEAP_MOVIE = 10,

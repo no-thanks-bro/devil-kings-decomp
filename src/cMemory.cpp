@@ -83,8 +83,8 @@ void *cMemory::allocHeap(u32 size, HEAP_KIND kind, u32 no, int align, const char
     case HEAP_ROOM:
     case HEAP_TEXTURE:
     case HEAP_MOTION:
-    case HEAP_6:
-    case HEAP_7:
+    case HEAP_PLAYER:
+    case HEAP_EM_PLAYER:
     case HEAP_EFFECT:
     case HEAP_SOUND:
     case HEAP_MOVIE:
@@ -153,8 +153,8 @@ void cMemory::freeHeap(void *ptr, HEAP_KIND kind, u32 no, const char *file, int 
         case HEAP_ROOM:
         case HEAP_TEXTURE:
         case HEAP_MOTION:
-        case HEAP_6:
-        case HEAP_7:
+        case HEAP_PLAYER:
+        case HEAP_EM_PLAYER:
         case HEAP_EFFECT:
         case HEAP_SOUND:
         case HEAP_MOVIE:
@@ -227,8 +227,8 @@ u32 cMemory::getHeapRest(HEAP_KIND kind)
     case HEAP_ROOM:
     case HEAP_TEXTURE:
     case HEAP_MOTION:
-    case HEAP_6:
-    case HEAP_7:
+    case HEAP_PLAYER:
+    case HEAP_EM_PLAYER:
     case HEAP_EFFECT:
     case HEAP_SOUND:
     case HEAP_MOVIE:
@@ -267,8 +267,8 @@ void cMemory::setupRoomHeap(int room)
     heap_size[HEAP_PARTS] = 0x196510;
     heap_size[HEAP_ENEMY] = 0x32340;
     heap_size[HEAP_ENEMY_WEAPON] = 0x3E7C0;
-    heap_size[HEAP_6] = 0xC800;
-    heap_size[HEAP_7] = 0x25800;
+    heap_size[HEAP_PLAYER] = 0xC800;
+    heap_size[HEAP_EM_PLAYER] = 0x25800;
     heap_size[HEAP_EFFECT] = effect_sys.getWorkSize() + 0x25800;
     heap_size[HEAP_SOUND] = 0x25800;
     heap_size[HEAP_MOVIE] = 0;
@@ -289,8 +289,8 @@ void cMemory::setupIdHeap()
     heap_size[HEAP_PARTS] = 0x196510;
     heap_size[HEAP_ENEMY] = 0;
     heap_size[HEAP_ENEMY_WEAPON] = 0;
-    heap_size[HEAP_6] = 0;
-    heap_size[HEAP_7] = 0;
+    heap_size[HEAP_PLAYER] = 0;
+    heap_size[HEAP_EM_PLAYER] = 0;
     heap_size[HEAP_EFFECT] = effect_sys.getWorkSize();
     heap_size[HEAP_SOUND] = 0x25800;
     heap_size[HEAP_MOVIE] = 0x800000;

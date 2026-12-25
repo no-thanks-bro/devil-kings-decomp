@@ -56,7 +56,7 @@ cEFF_ESP *cEFF_ESP::espSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
     rotSpd = data->rotSpd;
     flag = data->flag;
     if (flag & EFF_ON_SCREEN) {
-        if (coreFlg & EFF_CORE_40) {
+        if (coreFlg & EFF_CORE_EVENT_MDL) {
             pos[0] = 0.0f;
             pos[1] = 0.0f;
             pos[2] = 0.0f;

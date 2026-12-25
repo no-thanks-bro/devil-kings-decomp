@@ -291,16 +291,16 @@ void cPlCtrl::release()
         if (wep) {
             wep->Release();
             Memory.set_heapKindCheckFlag(1);
-            Memory.freeHeapKindCheck(wep, cMemory::HEAP_6, 0, SOURCE_FILE, 491);
+            Memory.freeHeapKindCheck(wep, cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 491);
             Memory.set_heapKindCheckFlag(0);
             delete wep;
         }
     }
-    Memory.freeHeap(pPl->plCamera, cMemory::HEAP_6, 0, SOURCE_FILE, 497);
+    Memory.freeHeap(pPl->plCamera, cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 497);
     pPl->releaseClothData();
     pPl->Release();
     Memory.set_heapKindCheckFlag(1);
-    Memory.freeHeapKindCheck(pPl, cMemory::HEAP_6, 0, SOURCE_FILE, 505);
+    Memory.freeHeapKindCheck(pPl, cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 505);
     Memory.set_heapKindCheckFlag(0);
     delete pPl;
 }

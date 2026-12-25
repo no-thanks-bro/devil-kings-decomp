@@ -876,7 +876,7 @@ cEFF_EMI *cEFF_SYSTEM::emi_set(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, 
     if (coreFlg & EFF_CORE_10)
         group = 2;
     if (flag & EMI_SET_EVENT_MDL)
-        coreFlg |= EFF_CORE_40;
+        coreFlg |= EFF_CORE_EVENT_MDL;
     if (Flg_ck(Sys.stopFlag, group + STOP_EFF00))
         return NULL;
 
@@ -902,7 +902,7 @@ cEFF_EMI *cEFF_SYSTEM::emi_set(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, 
             }
         }
     }
-    if (coreFlg & (EFF_CORE_ID | EFF_CORE_40 | EFF_CORE_10 | EFF_CORE_PRIORITY))
+    if (coreFlg & (EFF_CORE_ID | EFF_CORE_EVENT_MDL | EFF_CORE_10 | EFF_CORE_PRIORITY))
         coreFlg |= EFF_CORE_PRIORITY;
     if (kind == EFF_KIND_PL_ATTACK)
         coreFlg |= EFF_CORE_PRIORITY;
@@ -930,12 +930,12 @@ cEFF_EMI *cEFF_SYSTEM::emi_set(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, 
 cEFF_EMI *cEFF_SYSTEM::emi_set_tnd(u32 no, f32 *pos, f32 *ang, MTX *mat, f32 *pos2, MTX *mat2, cObj *obj, u16 coreFlg, EFF_KIND kind, u16 flag, u8 group)
 {
     if (flag & EMI_SET_EVENT_MDL)
-        coreFlg |= EFF_CORE_40;
+        coreFlg |= EFF_CORE_EVENT_MDL;
     if ((flag & EMI_SET_CTRL) == 0) {
         if (!emiTbl[no].use)
             return NULL;
     }
-    if (coreFlg & (EFF_CORE_ID | EFF_CORE_40 | EFF_CORE_10 | EFF_CORE_PRIORITY))
+    if (coreFlg & (EFF_CORE_ID | EFF_CORE_EVENT_MDL | EFF_CORE_10 | EFF_CORE_PRIORITY))
         coreFlg |= EFF_CORE_PRIORITY;
     if (kind == EFF_KIND_PL_ATTACK)
         coreFlg |= EFF_CORE_PRIORITY;
@@ -968,7 +968,7 @@ cEFF_EMI *cEFF_SYSTEM::emi_set_cockpit(u32 no, f32 *pos, f32 *ang, MTX *mat, cOb
             return NULL;
     }
     coreFlg |= EFF_CORE_ID;
-    if (coreFlg & (EFF_CORE_ID | EFF_CORE_40 | EFF_CORE_10 | EFF_CORE_PRIORITY))
+    if (coreFlg & (EFF_CORE_ID | EFF_CORE_EVENT_MDL | EFF_CORE_10 | EFF_CORE_PRIORITY))
         coreFlg |= EFF_CORE_PRIORITY;
     if (kind == EFF_KIND_PL_ATTACK)
         coreFlg |= EFF_CORE_PRIORITY;

@@ -339,9 +339,9 @@ void cEnemy::loadClothData(u32 fileNo)
         clothInfoTbl = NULL;
         CLOTH_FILE *file;
         if (check_EmPl())
-            file = (CLOTH_FILE *)FileReadAlloc(fileNo, cMemory::HEAP_7, NULL);
+            file = (CLOTH_FILE *)FileReadAlloc(fileNo, cMemory::HEAP_EM_PLAYER, NULL);
         else
-            file = (CLOTH_FILE *)FileReadAlloc(fileNo, cMemory::HEAP_6, NULL);
+            file = (CLOTH_FILE *)FileReadAlloc(fileNo, cMemory::HEAP_PLAYER, NULL);
         if (file) {
             clothDataPtr = file;
             u32 num = file->num;
@@ -368,9 +368,9 @@ void cEnemy::releaseClothData()
 {
     if (clothDataPtr) {
         if (check_EmPl())
-            Memory.freeHeap(clothDataPtr, cMemory::HEAP_7, 0, SOURCE_FILE, 885);
+            Memory.freeHeap(clothDataPtr, cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 885);
         else
-            Memory.freeHeap(clothDataPtr, cMemory::HEAP_6, 0, SOURCE_FILE, 888);
+            Memory.freeHeap(clothDataPtr, cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 888);
     }
     clothDataPtr = NULL;
     clothInfoTbl = NULL;

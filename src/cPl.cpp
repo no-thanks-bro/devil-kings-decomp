@@ -3019,7 +3019,7 @@ void cPl::r0_scenario()
 void cPl::WepRelease()
 {
     int isEmPl = check_EmPl();
-    cMemory::HEAP_KIND kind = isEmPl ? cMemory::HEAP_7 : cMemory::HEAP_6;
+    cMemory::HEAP_KIND kind = isEmPl ? cMemory::HEAP_EM_PLAYER : cMemory::HEAP_PLAYER;
     for (u32 i = 0; i < WEP_MAX; i++) {
         cObj *wep = plWep[i];
 
@@ -3096,7 +3096,7 @@ void cPl::plCameraLoad()
     u8 kind = plKind;
     if (kind >= PL_KIND_MAX)
         kind %= PL_KIND_MAX;
-    plCamera = (PL_CAMERA_FILE *)FileReadAlloc(fileTbl[kind], cMemory::HEAP_6, NULL);
+    plCamera = (PL_CAMERA_FILE *)FileReadAlloc(fileTbl[kind], cMemory::HEAP_PLAYER, NULL);
 }
 
 void cPl::plCameraReq(u32 no, u8 kind)

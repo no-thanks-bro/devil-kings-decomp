@@ -188,7 +188,7 @@ enum
     EFF_CORE_PRIORITY = 0x8, /* when all places are taken, an effect without it ends */
     EFF_CORE_10 = 0x10,      /* always in the group 2 */
     EFF_CORE_FAR = 0x20,     /* the far end of a band goes with a matrix of its own */
-    EFF_CORE_40 = 0x40,      /* goes with a model of a scene: cEFF_SYSTEM::EMI_SET_EVENT_MDL */
+    EFF_CORE_EVENT_MDL = 0x40, /* goes with a model of a scene: cEFF_SYSTEM::EMI_SET_EVENT_MDL */
     EFF_CORE_ID = 0x80       /* belongs to the menus and displays */
 };
 

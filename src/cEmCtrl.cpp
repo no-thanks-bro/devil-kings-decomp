@@ -1268,7 +1268,7 @@ void cEmCtrl::Em_work_relase()
             cPlWep *wep = pl->plWep[j];
             if (wep) {
                 wep->Release();
-                DELETE_WORK(wep, cMemory::HEAP_7, 1964);
+                DELETE_WORK(wep, cMemory::HEAP_EM_PLAYER, 1964);
             }
         }
         pl->releaseClothData();
@@ -1276,7 +1276,7 @@ void cEmCtrl::Em_work_relase()
         if (pl->getId() == EM_ID_PL_LAST) {
             DELETE_WORK(pl, cMemory::HEAP_DEFAULT, 1973);
         } else {
-            DELETE_WORK(pl, cMemory::HEAP_7, 1976);
+            DELETE_WORK(pl, cMemory::HEAP_EM_PLAYER, 1976);
         }
     }
 }
@@ -1585,11 +1585,11 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
     u8 wepEmType;
 
     if (emPl == 1) {
-        wepHeap = cMemory::HEAP_7;
+        wepHeap = cMemory::HEAP_EM_PLAYER;
         wepEmflg = EMFLG_EMPL_WEP;
         wepEmType = EM_TYPE_EMPL;
     } else {
-        wepHeap = cMemory::HEAP_6;
+        wepHeap = cMemory::HEAP_PLAYER;
         wepEmflg = EMFLG_PL_WEP;
         wepEmType = EM_TYPE_PL;
     }
@@ -1597,133 +1597,133 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
     /* the 22 characters as the player */
     case 0:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2527) cPl00;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2527) cPl00;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 1:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2536) cPl01;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2536) cPl01;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 2:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2544) cPl02;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2544) cPl02;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 3:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2552) cPl03;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2552) cPl03;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 4:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2560) cPl04;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2560) cPl04;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 5:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2568) cPl05;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2568) cPl05;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 6:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2576) cPl06;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2576) cPl06;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 7:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2584) cPl07;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2584) cPl07;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 8:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2592) cPl08;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2592) cPl08;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 9:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2600) cPl09;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2600) cPl09;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 10:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2608) cPl10;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2608) cPl10;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 11:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2616) cPl11;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2616) cPl11;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 12:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2624) cPl12;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2624) cPl12;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 13:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2632) cPl13;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2632) cPl13;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 14:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2640) cPl14;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2640) cPl14;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 15:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2648) cPl15;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2648) cPl15;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 16:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2656) cPl16;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2656) cPl16;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 17:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2664) cPl17;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2664) cPl17;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 18:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2672) cPl18;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2672) cPl18;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 19:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2680) cPl19;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2680) cPl19;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 20:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2688) cPl20;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2688) cPl20;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 21:
         load = LOAD_PL;
-        em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2696) cPl11;
+        em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2696) cPl11;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
@@ -2962,127 +2962,127 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         break;
     case EM_ID_PL_TOP:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4788) cEPl00;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4788) cEPl00;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 1:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4796) cEPl01;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4796) cEPl01;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 2:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4804) cEPl02;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4804) cEPl02;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 3:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4812) cEPl03;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4812) cEPl03;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 4:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4820) cEPl04;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4820) cEPl04;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 5:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4828) cEPl05;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4828) cEPl05;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 6:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4836) cEPl06;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4836) cEPl06;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 7:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4844) cEPl07;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4844) cEPl07;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 8:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4852) cEPl08;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4852) cEPl08;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 9:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4860) cEPl09;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4860) cEPl09;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 10:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4868) cEPl10;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4868) cEPl10;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 11:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4876) cEPl11;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4876) cEPl11;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 12:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4884) cEPl12;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4884) cEPl12;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 13:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4892) cEPl13;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4892) cEPl13;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 14:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4900) cEPl14;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4900) cEPl14;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 15:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4908) cEPl15;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4908) cEPl15;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 16:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4916) cEPl16;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4916) cEPl16;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 17:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4925) cEPl17;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4925) cEPl17;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 18:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4934) cEPl18;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4934) cEPl18;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 19:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4943) cEPl19;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4943) cEPl19;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
     case EM_ID_PL_TOP + 20:
         load = LOAD_EM_PL;
-        em = new (cMemory::HEAP_7, 0, SOURCE_FILE, 4952) cEPl20;
+        em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4952) cEPl20;
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;

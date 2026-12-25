@@ -160,7 +160,7 @@ void cPlWep::keep_AttackTbl(u32 num)
 {
     if (noAttack == 1)
         return;
-    cMemory::HEAP_KIND heap = parentPl->check_EmPl() ? cMemory::HEAP_7 : cMemory::HEAP_6;
+    cMemory::HEAP_KIND heap = parentPl->check_EmPl() ? cMemory::HEAP_EM_PLAYER : cMemory::HEAP_PLAYER;
     attackRange = (f32 *)Memory.allocHeap(sizeof(f32) * num, heap, 0, 0x80, SOURCE_FILE, 379);
     attackPartsNo = (int *)Memory.allocHeap(sizeof(int) * num, heap, 0, 0x80, SOURCE_FILE, 381);
     attackPos = (VEC *)Memory.allocHeap(sizeof(VEC) * num, heap, 0, 0x80, SOURCE_FILE, 383);

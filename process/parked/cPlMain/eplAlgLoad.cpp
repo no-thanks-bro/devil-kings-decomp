@@ -20,7 +20,7 @@ static inline void addAddress(u32 &adr, u32 *&file) { adr += (u32)file; }
 
 void cPl::eplAlgLoad()
 {
-    u32 *file = (u32 *)FileReadAlloc(plKind + 4012, cMemory::HEAP_7, NULL);
+    u32 *file = (u32 *)FileReadAlloc(plKind + 4012, cMemory::HEAP_EM_PLAYER, NULL);
     u32 *p = file;
     u32 i;
     u32 j;

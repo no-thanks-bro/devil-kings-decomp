@@ -76,7 +76,7 @@ cEFF_EMI *cEFF_EMI::emiSet(u32 no, f32 *effPos, f32 *effAng, MTX *mat, cObj *obj
                 this->obj = model;
             else
                 this->obj = (cObj *)Event.getEvtScrMdlPtrEff(head->mdlNo);
-            this->coreFlg |= EFF_CORE_40;
+            this->coreFlg |= EFF_CORE_EVENT_MDL;
             if (head->partsNo != EMI_PARTS_NONE) {
                 MTX m;
                 parentMat = (MTX *)this->obj->getPartsPtr(head->partsNo)->worldMat;
