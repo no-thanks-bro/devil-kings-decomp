@@ -691,6 +691,12 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   if ((u8)x == NONE) return x;`. The cast leaves no instruction (get_ryuhaNo of cGame; a jump to the block from two tests does it as well, but its test stays).
 - **[regs/order] constants stored at the top of a function in other registers, the one stored last is made too early (`$v0`, game `$a1`)**, and an `if` with more of these stores follows -> the same store stands in the `if` once more, `n = 2; if (x) { ..; n = 2; }`:
   the second one is deleted after the registers are given (the value is already there), but until then the constant lives longer (fire_init__8cEFF_PAR; 40 forms and `permute.py` had failed).
+- **[flow] a loop whose tests are copied in front of it: the game jumps from the copy into the middle of the loop, ours copies more or less** -> the copy is always whole; the tail is joined again if the registers agree. A pointer that is set
+  before the loop too (`VRAM_INFO *info = NULL;`) is one variable in both places, one that lives only in the loop becomes two (GetUsefulVramInfoNo__9classVRAMi, after 170 other forms).
+- [code] a copy behind a loop is kept (`daddu v1,a0; lwc1 0x104(v1)`), ours reads through the old register -> the assignment stood in both arms of an `if`, `if (top) { do { last = top; .. } while (top); top = last; } else { top = obj; }`,
+  joined only after the registers were given (esp_move05__8cEFF_ESP; the same block is in `Damage.cpp`).
+- [regs] two variables of the whole function have each other's register, one use is missing -> a branch with equal arms whose test compares a register with 0 (`else if (type == 0)`) goes without a trace; one against another constant
+  leaves its `li` (Mem2vram_addr_id, FAKE). `-fsched-verbose-5` with `-da` prints the scheduler's table into `x.i.sched`.
 - [regs/code] The game copies a variable (`org = tex0;`) and uses the copy from there on; ours has the first one everywhere and too few instructions: `gcse` replaces a copy as long as its source is not set again before the use.
   So the source is set in between, by a value that leaves no code: `tex0 = 0; ... tex0 |= a | b;`, or the variable takes a partial result first (`tex0 = f(x); tex0 = (old & m) | tex0 << 37;`). `tex0 = org;` does not do it (MappingT32 of libgs: 57% to MATCH).
 - [stack] Two kept expressions on each other's place on the stack: `gcse` sorts by hash, so the number of the variable counts, and that is its place in the declarations (`u32 i;` above the pointers; `tools/gcse.py`; MappingT32).

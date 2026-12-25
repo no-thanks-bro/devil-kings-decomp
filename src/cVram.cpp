@@ -1,11 +1,10 @@
 /* The memory of the graphics synthesizer: which part of it belongs to whom, and the textures in it. */
 #include "cVram.h"
 #include "cMemory.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "libgs.h"
 
-static const char *VinfoStrTbl[VRAM_KIND_MAX] = {
+const char *VinfoStrTbl[VRAM_KIND_MAX] = {
     "VINFO_FRAME0",
     "VINFO_FRAME1",
     "VINFO_ZBUFF",
@@ -21,7 +20,7 @@ static const char *VinfoStrTbl[VRAM_KIND_MAX] = {
     "VINFO_COCKPIT",
     "VINFO_RESERVED",
 };
-static const char *VinfoIDStrTbl[VRAM_ID_KIND_MAX] = {
+const char *VinfoIDStrTbl[VRAM_ID_KIND_MAX] = {
     VinfoStrTbl[0], VinfoStrTbl[1], VinfoStrTbl[2], VinfoStrTbl[3], VinfoStrTbl[4], VinfoStrTbl[5], VinfoStrTbl[6],
     VinfoStrTbl[7], "VINFO_EFF", "VINFO_ID_TEX", "VINFO_ID_RESERVED"
 };
@@ -210,7 +209,90 @@ void classVRAM::initIDMap()
         VinfoSub[i].loadClutNo = VinfoSub[i].clutNo;
 }
 
-INCLUDE_ASM(Mem2vram_addr_id__9classVRAMiPUiQ29classVRAM14VRAM_SEND_TYPEUiUiiUi);
+/* Loads the textures of a file, if they are not there yet. Returns the first entry in Vinfo. */
+u32 classVRAM::Mem2vram_addr_id(int fileNo, u32 *file, VRAM_SEND_TYPE type, u32 addr, u32 clutNo, int kind, u32 flag)
+{
+    int sent = 0;
+    int addOn;
+    int no;
+    int texNo;
+
+    if (type == VRAM_SEND_2) {
+        if (fileNo != -1) {
+            int found = Tex_dat_ck(fileNo, file);
+            if (found != -1)
+                return found;
+        }
+    }
+    if (type != VRAM_SEND_2) {
+        if (isAddOnArea(kind) == 1) {
+            addOn = 1;
+            texNo = VinfoSub[kind].texNo;
+            if (addr == NEXT_FREE)
+                addr = VinfoSub[kind].texAddr;
+            if (clutNo == NEXT_FREE)
+                clutNo = VinfoSub[kind].loadClutNo;
+        } else {
+            addOn = 0;
+            texNo = VinfoSub[kind].texStart;
+        }
+    } else {
+        texNo = GetUsefulVramInfoNo(VRAM_RTRANS0);
+        addOn = 1;
+    }
+    if (file == 0)
+        return texNo;
+    if (type == VRAM_SEND_0) {
+        no = Tex_dat_ck(fileNo, file);
+        if (no == -1 || (flag & SEND_AGAIN)) {
+            LoadImageTim2(texNo, file, addr, clutNo);
+            sent = 1;
+        } else {
+            texNo = no;
+        }
+    } else if (type == VRAM_SEND_1) {
+        no = Tex_dat_ck(fileNo, file);
+        if (no == -1 || (flag & SEND_AGAIN)) {
+            MappingT32(fileNo, kind, texNo, file, addr, clutNo, kind == VRAM_EFF ? 2 : 1, flag);
+            sent = 1;
+            LoadImageT32s(texNo);
+        } else {
+            texNo = no;
+        }
+    } else if (type == VRAM_SEND_2) {
+        no = Tex_dat_ck(fileNo, file);
+        if (no == -1 || (flag & SEND_AGAIN)) {
+            MappingT32(fileNo, kind, texNo, file, addr, clutNo, kind == VRAM_EFF ? 2 : 1, flag);
+            sent = 1;
+        } else {
+            texNo = no;
+        }
+    }
+    if (sent == 1) {
+        if (kind == VRAM_SYSTEM) {
+            Vinfo[texNo].fileNo = -1;
+            Vinfo[texNo].file = 0;
+        }
+        /* FAKE: all three do the same. The game only shows the test of VRAM_EM; the registers ask for one more that left no trace. */
+        if (kind == VRAM_EM) {
+            count++;
+        } else if (type == VRAM_SEND_0) {
+            count++;
+        } else {
+            count++;
+        }
+        if (addOn == sent) {
+            if (type == VRAM_SEND_2) {
+                VinfoSub[kind].texNo += Vinfo[texNo].num;
+            } else {
+                VinfoSub[kind].texNo += Vinfo[texNo].num;
+                VinfoSub[kind].loadClutNo += Vinfo[texNo].clutTotal;
+                VinfoSub[kind].texAddr += Vinfo[texNo].totalSize;
+            }
+        }
+    }
+    return texNo;
+}
 
 /* Is a new file put behind the last one? In the other parts it takes the place of the old one. */
 int classVRAM::isAddOnArea(int kind)
