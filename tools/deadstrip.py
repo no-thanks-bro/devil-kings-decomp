@@ -166,7 +166,7 @@ def once(lines, prefix):
     return out
 
 
-def unit_info(m, unit, places, tables, tail, names, target):
+def unit_info(m, places, tables, tail, names, target):
     """What fit() has to know of a file: functions, inline: [[name, address, size]] in order; once: the inline
     functions of all files, tables: {virtual table: (address, size)}, sections: {section: (start, end)}, data: {variable: address};
     entry(address) -> the names of what a word of a table points to; why(name): a remark on a name that is not in once.
@@ -211,7 +211,7 @@ def functions(e, sec):
     return out
 
 
-def ordinary(e, unit, module):
+def ordinary(e, unit):
     """The functions of .text, each with the game's: the same ones in the same order."""
     out = functions(e, e.name.index('.text')) if '.text' in e.name else []
     here = unit['functions']
@@ -378,7 +378,7 @@ def fit(data, unit, bytes_of, partial, module=None):
         want = [f[0] for f in unit['functions'] if m and f[0].startswith(m.group(0))]
         if want and s[5]:
             e.rename(s, want[0])
-    plain = ordinary(e, unit, module)
+    plain = ordinary(e, unit)
     own = inline(e, unit, partial)
     check_tables(e, unit)
     if not partial:

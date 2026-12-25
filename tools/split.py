@@ -27,7 +27,6 @@ at the places of the units, so that a corrected place takes a second and not a n
 import collections
 import csv
 import hashlib
-import json
 import os
 import re
 import shutil
@@ -201,7 +200,7 @@ class Unit:
         for x in m.symbols:
             if x.kind in ('global', 'weak') and m.section(x.addr):
                 names[x.addr].append((x.name, x.kind == 'weak'))
-        self.info = deadstrip.unit_info(m, unit, table[unit], [table['inline']['.data']], tail(unit), names,
+        self.info = deadstrip.unit_info(m, table[unit], [table['inline']['.data']], tail(unit), names,
                                         lambda a: names[m.word(a)][0][0] if m.word(a) in names else None)
         with open(SYMBOLS, newline='', encoding='utf-8') as f:      # static functions that have a name in the source
             self.info['names'] = {'func_%08X' % int(r['addr'], 16): r['name'] for r in csv.DictReader(f) if r['image'] == 'main'}

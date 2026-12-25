@@ -73,8 +73,8 @@ def sentence(nbytes, tbytes, nfuncs, tfuncs):
 
 
 def sentence_apart(nfuncs, tfuncs, nbytes, tbytes):
-    return ("Not part of this number: {:,} functions ({:,} bytes) that are written in assembly in the original game "
-            "too, for the vector unit of the PS2, not in C++. {:,} of them ({:,} bytes) are done.").format(tfuncs, tbytes, nfuncs, nbytes)
+    text = "Not part of this number: {:,} functions ({:,} bytes) for the vector unit of the PS2. They are assembly in the original game too, not C++".format(tfuncs, tbytes)
+    return text + (", and all of them are done." if nfuncs == tfuncs else ". {:,} of them ({:,} bytes) are done.".format(nfuncs, nbytes))
 
 
 def update_readme(line):
@@ -92,6 +92,9 @@ def update_readme(line):
 
 
 def main():
+    if sys.argv[1:2] in (["-h"], ["--help"]):
+        print(__doc__)
+        return
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     nbytes, tbytes, nfuncs, tfuncs = parse(sys.argv[1])

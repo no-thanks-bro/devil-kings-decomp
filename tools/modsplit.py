@@ -27,7 +27,6 @@ import modbuild as mb  # noqa: E402
 import store  # noqa: E402
 
 ONCE = deadstrip.ONCE
-ELF_NAME = '..\\PS2_EE_RELEASE\\%s.elf'
 OPERAND = '@@'
 ELF_TYPE = {0: 6, 1: 5, 2: 4, 3: 2}                     # type of the module format -> of an ELF object
 
@@ -229,7 +228,7 @@ class Unit:
         self.m = m = s.m
         us = mb.units(module)
         tables = dict(us).get('vtables', {})             # .data, .gcc_except_table or both
-        self.info = deadstrip.unit_info(m, unit, dict(us)[unit], list(tables.values()),
+        self.info = deadstrip.unit_info(m, dict(us)[unit], list(tables.values()),
                               mb.tail(module, unit), s.names, lambda a: (self.reloc(a) or (0, None))[1])
 
     def weak(self, addr):

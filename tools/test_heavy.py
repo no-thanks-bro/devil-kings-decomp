@@ -29,6 +29,9 @@ def end(p):
 
 
 def main():
+    if sys.argv[1:2] in (['-h'], ['--help']):
+        print(__doc__)
+        return 0
     with tempfile.TemporaryDirectory() as d:
         os.environ.update(HEAVY_DIR=d + '/places', RESULT_STORE=d + '/store')
         kept = "print(heavy.kept('test', 'k', lambda: [open(%r, 'a').write('x'), time.sleep(1), 7][2], 100, %r))" % (d + '/made', d + '/own.pkl')

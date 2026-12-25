@@ -26,7 +26,6 @@ import argparse
 import collections
 import csv
 import os
-import pickle
 import re
 import sys
 
@@ -275,8 +274,6 @@ def build():
     owner = {K.first.get(f.ref, f.ref): dm.parse(f.name).cls for nm, fs in funcs.items() for f in fs
              if f.named and dm.parse(f.name) and dm.parse(f.name).cls}
     names = {f.ref: f.demangled.split('(')[0] for nm, fs in funcs.items() for f in fs if f.named}
-    if os.environ.get('RAW'):
-        pickle.dump((facts, K.__dict__), open(os.environ['RAW'], 'wb'))
     return assemble(facts, K, bases, methods, ret, owner, names, sure, hand, cf, dm)
 
 
@@ -827,7 +824,7 @@ def main(argv):
     a = p.parse_args(argv)
     d = data(a.build)
     if a.top or not (a.name or a.tree or a.write or a.build):
-        cs = sorted(d['classes'], key=lambda k: -d['classes'][k]['users'])
+        cs = sorted(d['classes'], key=lambda k: (-d['classes'][k]['users'], k))
         print('%-24s %6s  %-8s %7s %7s  %s' % ('class', 'users', 'size', 'methods', 'members', 'bases'))
         for k in cs[:a.n]:
             c = d['classes'][k]

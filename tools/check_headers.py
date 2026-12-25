@@ -40,8 +40,9 @@ WORDS = {'return', 'if', 'for', 'while', 'switch', 'else', 'do', 'case', 'goto',
 
 
 def blank(t):
-    """Comments away, but not the ones with a place or a size."""
+    """Comments away, but not the ones with a place or a size; of one over several lines only its first word stays."""
     t = re.sub(r'/\*(?! (?:0x|size))(?:(?!\*/).)*\*/', lambda m: re.sub(r'[^\n]', ' ', m[0]), t, flags=re.S)
+    t = re.sub(r'/\*( (?:size )?\w+(?: or more)?)(?:(?!\*/)[^\n])*(\n(?:(?!\*/).)*)\*/', lambda m: '/*%s */' % m[1] + re.sub(r'[^\n]', '', m[2]), t, flags=re.S)
     return re.sub(r'//[^\n]*', '', t)
 
 

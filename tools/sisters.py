@@ -4,7 +4,7 @@
     tools/dk.sh python3 tools/sisters.py FUNC               a finished function, or one that matches in another working copy
     tools/dk.sh python3 tools/sisters.py FUNC --src F       its text is in the file F (else: found by itself)
 
-  --min 0.85    how similar the opcodes must be (tools/similar.py)      -n 60   at most so many
+  --min 0.85    how similar the opcodes must be (tools/similar.py)      -n 60   at most so many    -j 8   processes
   --only X,Y    only these functions
   --write       put the exact ones in the place of their INCLUDE_ASM lines in src/ (else only into scratch/sisters/)
 

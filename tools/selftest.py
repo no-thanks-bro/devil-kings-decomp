@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Checks the tools that decide what counts, and those around them: cc.py, try.py, wall.py, variants.py, sisters.py, nearest.py, bakeoff.py,
-progress.py, check_rules.py, deadstrip.py, tree.py, store.py, split.py, permute.py, land.sh. About ten real functions are turned back into assembly
+progress.py, check_rules.py, check_headers.py, deadstrip.py, tree.py, store.py, split.py, permute.py, land.sh. About ten real functions are turned back into assembly
 source, go through the `selftest` profile and must match; then each is broken on purpose and the class must be right.
 
-    tools/dk.sh python3 tools/selftest.py [-v]          ends with SELFTEST OK (about 30 s)
+    tools/dk.sh python3 tools/selftest.py [-v]          ends with SELFTEST OK (about a minute)
 
 Everything it writes is under build/selftest/ (never tracked: it holds game code).
 """
@@ -98,6 +98,9 @@ def write(name, lines):
 
 
 def main():
+    if sys.argv[1:2] in (["-h"], ["--help"]):
+        print(__doc__)
+        return 0
     t0 = time.time()
     shutil.rmtree(WORK, ignore_errors=True)
     os.makedirs(WORK)
@@ -1574,6 +1577,11 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
             check("check_rules.py: " + what, len(got) == want and not wait and asked == [("src/modules/u.cpp", "own")] * ask, (got, wait, asked))
         self.unused_static()
         self.made()
+        # check_headers.py: a comment over several lines is no code, and the member in front of it counts
+        H = importlib.import_module("check_headers")
+        got = H.read("struct A\n{\n    u16 time; /* 0x6C: until MODE_NORMAL;\n                 no effect; */\n    int a[2]; /* 0x70 */\n    /* size 0x78 or more */\n};\n")
+        check("check_headers.py: a comment over several lines", [(c.name, c.members, c.size) for c in got] == [
+            ("A", [("time", 0x6C, 3), ("a", 0x70, 5)], (0x78, True))], [(c.name, c.members, c.size) for c in got])
         got, wait = R.invented({"src/u.cpp": "void Gone" + body}, None)
         check("check_rules.py: removed functions without the game's files", not got and not wait, (got, wait))
 

@@ -68,6 +68,7 @@ The models of the weapons are listed in the tables `PlNN_wep_data_tbl` in `cEmCt
 
 A screen is a class of the module `ID` with a list of parts. A table (`SS_W_DATA`) gives the image, the type and the data of each part, and
 `ss_w_prog_typeNN()` updates the parts of that type. The numbers of the types are not the same in all screens. `cGallery` and `cOption` are built like the parts of the display instead.
+The first column is the number of the screen's images in the archive on the disc, see [below](#the-files-on-the-disc).
 
 | file | screen |
 | --- | --- |

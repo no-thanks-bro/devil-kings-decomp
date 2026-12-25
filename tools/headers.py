@@ -48,7 +48,6 @@ SCALARS = {'unsigned char': 'u8', 'signed char': 's8', 'unsigned short': 'u16', 
            'unsigned long': 'u64', 'long': 's64', 'float': 'f32', 'double': 'f64'}
 WIDTH = {'u8': 1, 's8': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'int': 4, 'f32': 4, 'u64': 8, 's64': 8, 'VEC': 16, 'MTX': 64, 'bool': 4, 'char': 1}
 WORDS = set(SCALARS) | set(WIDTH) | {'char', 'void', 'const', 'volatile', 'unsigned', 'signed', 'long', 'short', 'double', 'f64', 'wchar_t'}
-KINDS = {'u8': ('u8', 1), 's8': ('s8', 1), 'u16': ('u16', 2), 's16': ('s16', 2), 'f32': ('float', 4), 'u64': ('64', 8), 's64': ('64', 8)}
 # types that belong elsewhere than the rule says
 HOME = {'Action3': 'sub_mori', 'Hermite3Data': 'sub_mori', 'PolyData': 'cIdObject', 'G_MATS': 'cOriginParts', 'QWORD': 'libgs', 'PointColor': 'CockpitParts_Map'}
 FORMS_FILE = os.path.join(ROOT, 'build', 'forms.json')
@@ -482,7 +481,7 @@ def guess_variable(t, a, n, size, globs):
     g = globs.get((n, 0))
     if g and g[0] == 'ptr' and '::' not in g[1]:
         return [spell(g[1] + '*') if ' ' in spell(g[1] + '*') else g[1] + ' *', '', size // 4 if size >= 16 else 0]
-    k = accesses(t).get(a)
+    k = accesses().get(a)
     if k:
         (kind, w), _ = k.most_common(1)[0]
         ty = {'s8': 's8', 'u8': 'u8', '8': 'u8', 's16': 's16', 'u16': 'u16', '16': 'u16', 'float': 'f32', 'int': 'int', '64': 'u64', '128': 'VEC', 'vec': 'VEC'}.get(kind)
@@ -493,7 +492,7 @@ def guess_variable(t, a, n, size, globs):
     return ['u8', '?', size]
 
 
-def accesses(t, _memo={}):
+def accesses(_memo={}):
     """{address: Counter of (kind, width)} of the loads and stores of main with a fixed address."""
     if not _memo:
         import classflow as cf
@@ -644,7 +643,7 @@ def str_key(s):
     return (str(a[1]), a[2]) if a[0] == '+' else (str(a), 0)
 
 
-def method_text(t, c, f, virtual, implicit=False):
+def method_text(t, c, f, virtual):
     """Lines of one member function."""
     nm, a, name, text, kind, weak, sz, ret, ptr, static, args, base, const = f[:13]
     short = c.split('::')[-1].split('<')[0]

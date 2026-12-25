@@ -425,6 +425,9 @@ def invented(files, names, shown=in_game):
 
 
 def main():
+    if sys.argv[1:2] in (["-h"], ["--help"]):
+        print(__doc__)
+        return 0
     bad, marks, files = [], {"FAKE": [], "GUESS": []}, {}
     rows = vector_list()
     listed = {(r["unit"], r["name"]) for r in rows}
@@ -449,7 +452,7 @@ def main():
                     bad.append("%s:%d: very large data array" % (rel, t.count("\n", 0, m.start()) + 1))
                 for i, c in comments(t):
                     if PROCESS.search(c):
-                        bad.append("%s:%d: a word of the working process in a comment" % (rel, i))
+                        bad.append("%s:%d: a note about the work, not about the game, in a comment" % (rel, i))
                     for k, x in (("FAKE", FAKE), ("GUESS", GUESS)):
                         if x.search(c):
                             marks[k].append("%s:%d" % (rel, i))

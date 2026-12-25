@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Fetch the game's compiler into tools/compilers/<id>/ (ignored by git). Run once,
 # on the host: tools/get_compilers.sh
-#   --candidates   also the other builds that were compared with it (ids after the first below)
+#   --candidates   also the other builds of the list below, for a comparison with tools/bakeoff.py (docs/compiler.md)
 # Source: the public collection github.com/decompme/compilers. Every archive is checked by sha256.
 set -euo pipefail
+case "${1:-}" in ""|--candidates) ;; *) sed -n '2,/^set -/p' "${BASH_SOURCE[0]}" | sed '$d; s/^# \{0,1\}//'; exit 0 ;; esac
 URL=https://github.com/decompme/compilers/releases/download/compilers
 LIST="
 3b6ae6897229ad005aaf1b0afaa1f3cb46e74b4c21a42e01130c07c0c598067f ee-gcc2.95.3-136.tar.gz

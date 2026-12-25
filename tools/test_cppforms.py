@@ -20,6 +20,9 @@ def check(what, ok, more=""):
 
 
 def main():
+    if sys.argv[1:2] in (["-h"], ["--help"]):
+        print(__doc__)
+        return 0
     ctx = F.Context("struct cObj { int no; float x; cObj* next; void draw(); };\ntypedef float Mtx[4][4];\nint get(int a);\n")
     src = "\n".join((
         "int cObj::find(cObj* p, int n)", "{", "    Mtx m;", "    int i;", "    float a = 1.0f, b;", "    int k = (n & 3) == 0 || (n > 4 && p->no);",

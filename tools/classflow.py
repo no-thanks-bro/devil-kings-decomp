@@ -297,9 +297,9 @@ class Walk:
             st[2] = ret
 
     # ---- one instruction
-    def load(self, st, a, w, op, rt, base, off, lo):
+    def load(self, st, a, op, base, off, lo):
         kind, width = LOAD[op]
-        b = self.address(st, a, w, base, off, lo)
+        b = self.address(st, base, off, lo)
         if b and b[0] == 'S':
             v = st.get(('s', b[1]))
             return v
@@ -334,7 +334,7 @@ class Walk:
             return ('T', t[1], 0, 0, org) if t else ('L', org, 0)
         return None
 
-    def address(self, st, a, w, base, off, lo):
+    def address(self, st, base, off, lo):
         if lo:
             return self.glob(lo) if not (st.get(base) and st[base][0] == 'G' and st[base][3]) else st[base]
         return plus(st.get(base), off)
@@ -352,7 +352,7 @@ class Walk:
         r = self.img.reloc_at.get(a)
         lo = r if r and r[0] == 0 else None
         if op in LOAD:
-            v = self.load(st, a, w, op, rt, rs, imm, lo)
+            v = self.load(st, a, op, rs, imm, lo)
             if op in (49, 54):
                 if op == 49:
                     st.pop(32 + rt, None)
@@ -361,7 +361,7 @@ class Walk:
             return
         if op in STORE:
             kind, width = STORE[op]
-            b = self.address(st, a, w, rs, imm, lo)
+            b = self.address(st, rs, imm, lo)
             v = st.get(32 + rt) if op == 57 else None if op == 62 else ('K', 0) if rt == 0 else st.get(rt)
             if b and b[0] == 'S':
                 st[('s', b[1])] = v

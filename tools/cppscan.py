@@ -79,7 +79,7 @@ def items(path):
     def stack_names():
         return [s[0] for s in stack]
 
-    def function(head, a):
+    def function(head):
         m = next((m for m in FUNC.finditer(head) if m.group(2) not in NOT), None)
         if not m or '=' in head[:m.start()]:
             return None
@@ -97,7 +97,7 @@ def items(path):
         head = re.sub(r'\b(public|private|protected)\s*:', lambda x: ' ' * len(x.group()), t[s:m.start()])
         s0 = s + len(head) - len(head.lstrip())
         if c == ';':
-            f = function(head, s0)
+            f = function(head)
             if f and '(*' not in head.replace(' ', ''):
                 add('decl', s0, m.start(), f[0], f[1], f[2])
             elif head.strip() and not re.match(r'\s*(typedef|friend|using|return)\b', head):
@@ -125,7 +125,7 @@ def items(path):
             s = i
         else:
             e = closing(t, m.start())
-            f = function(head, s0)
+            f = function(head)
             if f:
                 add('def', s0, e, f[0], f[1], f[2])
                 s = e + 1

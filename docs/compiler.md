@@ -1,6 +1,6 @@
 # The compiler
 
-SN Systems' GCC 2.95.3 for the PlayStation 2, build 1.36, one setting for every file of the game:
+SN Systems' GCC 2.95.3 for the PlayStation 2, build 1.36, with one setting for all C++ files of the game and one for its C files:
 
 | | |
 | --- | --- |
@@ -10,9 +10,13 @@ SN Systems' GCC 2.95.3 for the PlayStation 2, build 1.36, one setting for every 
 The settings are in `config/compiler.json`. They were chosen with 67 functions of the game, from 20 source files and several modules, written in C and
 C++ (`tools/compiler_samples/`). All 67 come out exactly. To repeat the comparison, or to try another setting:
 
-    tools/dk.sh python3 tools/bakeoff.py tools/compiler_samples --profile all --flags "-O2 -G0 -fno-exceptions" --flags "-O3 -G0 -fno-exceptions"
+    bash tools/dk.sh python3 tools/bakeoff.py tools/compiler_samples --profile all --flags "-O2 -G0 -fno-exceptions" --flags "-O3 -G0 -fno-exceptions"
 
-Each choice rests on functions that come out under it and do not under the other one, with the same source.
+"Comes out" means here: compiled to exactly the instructions of the game. Each choice rests on functions that come out under it and do not under the
+other one, with the same source.
+
+Only build 1.36 was tried on this game. It was chosen because it had come out far ahead of the other public builds in our decompilation of *Resident Evil 4*, a
+PS2 game built with the same compiler family. `bash tools/get_compilers.sh --candidates` fetches those builds; the head of `tools/bakeoff.py` says how to compare them.
 
 ## `-O2`, not `-O3`: 67 against 52
 
@@ -52,7 +56,7 @@ Is there a way to write the source that gives it? `SetClipDistEvent` was tried i
 variable, and a static member change nothing or make it worse. It does come out when the variable is a class or a struct with one member, an array of one element, or is read through
 a reference, or when every store goes through an inline function that takes a reference. For the game this would have to hold for every variable concerned, of
 different kinds (a semaphore number, pointers to two structures, static members of a class) in different files. One rule in the compiler is the simpler explanation, so
-the game was most likely built with a slightly different build. No other build was at hand to compare.
+the game was most likely built with a slightly different build, which is not among the public ones known to us.
 
 ### 2. One constant of two widths: 2 functions
 
@@ -68,3 +72,9 @@ Both were tried in eight other forms (inline setters and getters with other type
 
 The C files match with the compiler as it is. None of them has a place where the changes would show, so whether the C compiler of
 the game had the same differences is not known.
+
+## The assembler
+
+The assembler of build 1.36 differs from the game's in one point, too. The processor needs loops of a minimum length, and the assembler fills shorter ones up with `nop`: this
+one to 7 instructions, the game's to 6. `tools/ps2as.py` runs the assembler and takes the one `nop` too many out again. It also gives a few functions that the compiler writes by itself
+the names they have in the game; the compiler ends these names with random letters.

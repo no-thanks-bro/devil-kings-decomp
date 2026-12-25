@@ -468,7 +468,7 @@ def compare(obj, name, org, func, fmap=None):
     for j, r in crefs.items():
         i = jmap.get(j)
         same = i in orefs and not check(r, orefs[i])
-        ct[j] = ("ref", ot[i][1] if same else own_text(obj, org, r, local, fmap))
+        ct[j] = ("ref", ot[i][1] if same else own_text(org, r, fmap))
     cls, detail = (None, "") if match else wall.classify(orig, comp, rows, ot, ct, opname)
     m = cls == "referent" and re.match(r"\+0x([0-9A-F]+): ", detail)
     if m and int(m[1], 16) // 4 in why_text:                # the exact reason, e.g. which table entry
@@ -477,7 +477,7 @@ def compare(obj, name, org, func, fmap=None):
                   local, orig, comp, ot, ct, func.addr)
 
 
-def own_text(obj, org, r, local, fmap):
+def own_text(org, r, fmap):
     """The name the original would use for our reference, where that is known."""
     if r.sym is None:
         return "data of this file+0x%X" % r.off

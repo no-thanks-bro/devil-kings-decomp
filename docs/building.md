@@ -7,7 +7,7 @@ for the PlayStation 2, USA, `SLUS-212.97`, as a disc image (`.iso`, 2048 bytes p
 
 - Linux, or Windows with Git Bash; an x86-64 processor. All commands below are for Bash.
 - Git, and Python 3 without any packages. On Windows it is often called `python` instead of `python3`.
-- Docker, running, with at least 3 GB of memory for a container. All other programs are in the image that is built in step 3.
+- Docker, running, with at least 3 GB of memory for a container. All other programs are in the Docker image that step 3 makes.
 - An internet connection for steps 1 to 3, and a few GB of disk space.
 
 ## Steps
@@ -20,9 +20,10 @@ for the PlayStation 2, USA, `SLUS-212.97`, as a disc image (`.iso`, 2048 bytes p
        bash tools/get_compilers.sh
 
    One archive from the public collection `decompme/compilers` on GitHub, checked by its SHA-256, goes to `tools/compilers/`. `--candidates`
-   also fetches the other builds that were compared with it; the build does not need them.
+   also fetches seven other builds, for the comparison in [compiler.md](compiler.md); you do not need them.
 
-3. Make the Docker image with the tools (binutils, splat, ninja, wibo and others, all listed in `docker/Dockerfile`):
+3. Make the Docker image with the tools: an assembler and a linker (binutils), splat, which takes the game apart, ninja, which runs the build, wibo, which runs the compiler
+   (a Windows program) on Linux, and others. `docker/Dockerfile` lists them all.
 
        bash tools/dk.sh --build
 
@@ -46,7 +47,7 @@ The last line says what came out:
     VERIFY PASS - files: 78 of 81 identical, 3 with one relocation entry in another place (...)
 
 `VERIFY PASS` means: the source keeps the rules of `tools/check_rules.py`, everything was compiled and linked, every function written in C or C++ is
-the game's, and the 81 files (the main executable and the modules) are the game's by their SHA-1, with one exception that is always named. In the modules `r00a`, `cPl15` and `cEPl15`
+the game's, the headers agree with it (`tools/check_headers.py`: sizes of the classes, places of the members, virtual tables), and the 81 files (the main executable and the modules) are the game's by their SHA-1, with one exception that is always named. In the modules `r00a`, `cPl15` and `cEPl15`
 one entry of the relocation table stands in another place of the order. The entry itself is right, and the code, the data, the names and the symbols are equal;
 `tools/check_files.py` checks exactly that. Everything else is an error and ends with `VERIFY FAIL` and the reason.
 

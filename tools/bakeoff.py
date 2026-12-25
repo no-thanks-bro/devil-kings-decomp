@@ -11,12 +11,13 @@ tools/try.py -f; in a .s file the line may also start with `/*@`).
 --profile  ids of config/compiler.json, or all (those that can run here)
 
 How the game's compiler was found: with the samples in tools/compiler_samples/ (docs/compiler.md has the result). To compare
-another build: tools/get_compilers.sh --candidates fetches those that were tried, and each needs a profile in
+another build: tools/get_compilers.sh --candidates fetches seven, and each needs a profile in
 config/compiler.json, or in a copy of it that CC_CONFIG names (tools/dk.sh env CC_CONFIG=/work/... python3 tools/bakeoff.py ...).
 
 --flags    one flag set in place of the profile's cflags (repeatable; none = the profile's own)
 --grid     alternatives separated by | ; every combination of the --grid options is one flag set
---flag-file F  one flag set per line       --add "..."  added to every set     --json
+--flag-file F  one flag set per line       --add "..."  added to every set     --json   the table as JSON
+--top N    rows of the table (25)      -j N    compiles at the same time
 
 Table: rank, functions that match, mean score, samples that do not compile (a function of such a
 sample scores 0), profile, flags; best first. Candidates with the same result for every function

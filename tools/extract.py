@@ -76,6 +76,9 @@ def put(path, data):
 
 
 def main():
+    if sys.argv[1:2] in (["-h"], ["--help"]):
+        print(__doc__)
+        return
     isos = [a for a in sys.argv[1:] if not a.startswith("--")] or glob.glob(os.path.join(ROOT, "iso", "*.iso"))
     if len(isos) != 1:
         sys.exit("expected exactly one disc image, as the argument or in iso/, found %d" % len(isos))

@@ -14,7 +14,6 @@ first one it finds, because a later class cannot be judged while an earlier one 
 """
 import collections
 
-CLASSES = ["referent", "calls", "flow", "code", "regs", "order"]
 SHIFTS = {0x00, 0x02, 0x03, 0x38, 0x3A, 0x3B, 0x3C, 0x3E, 0x3F}
 SP = 29
 

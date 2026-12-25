@@ -295,6 +295,9 @@ class Writer:
 
 
 def main(a):
+    if not a or a[0] in ('-h', '--help'):
+        print(__doc__)
+        return 0
     for x in a:
         f = im.find(x)
         f = f[1] if isinstance(f, tuple) else f

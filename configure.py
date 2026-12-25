@@ -149,6 +149,9 @@ def parse(name):
 
 
 def main():
+    if sys.argv[1:2] in (['-h'], ['--help']):
+        print(__doc__)
+        return
     if not tree.inside():
         tree.run(['python3', 'configure.py'] + sys.argv[1:])
     with cf.ProcessPoolExecutor(8) as ex:           # the parsed images, where build/image_cache lacks them

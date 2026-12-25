@@ -231,6 +231,8 @@ def plain_gp(path):
 
 
 def main(argv):
+    if len(argv) < 4:
+        sys.exit(__doc__)
     exe, rest = argv[0], argv[1:]
     k = rest.index("-o")
     dst, src = rest[k + 1], rest[k + 2]

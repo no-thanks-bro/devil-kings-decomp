@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The full check of this checkout. Exit 0 only when everything holds.
 #
-#   tools/verify.sh            incremental: rules, configure, build, hashes, every C function
+#   tools/verify.sh            incremental: rules, configure, build, hashes, every C function, the headers
 #   tools/verify.sh --clean    the same from an empty build/ and asm/ (the full proof);
 #                              nothing comes from the store of finished results (tools/store.py)
 #
@@ -20,6 +20,7 @@ if [ "${1:-}" != --inside ]; then
     case "${1:-}" in
     "")      out="$(tools/dk.sh python3 tools/tree.py bash tools/verify.sh --inside 2>&1)"; rc=$? ;;
     --clean) out="$(tools/dk.sh python3 tools/tree.py --clean bash tools/verify.sh --inside 2>&1)"; rc=$? ;;
+    -h|--help) sed -n '2,/^set -u/p' tools/verify.sh | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
     *)       fail "unknown option $1" ;;
     esac
     echo "$out"
@@ -55,7 +56,10 @@ files="$(python3 tools/check_files.py)" || { echo "$files"; fail "a rebuilt file
 files="$(echo "$files" | tail -1)"
 lap hashes
 python3 tools/progress.py || fail "tools/progress.py (a function that is C does not match, or is not compared: the lines above say what to add where; or the count is broken)"
-lap functions; t1=$t0; sum="$took"; took=""; lap all
+lap functions
+# What the compiled sources do not show: a header that is not complete by itself, a comment with a wrong place or size.
+headers="$(python3 tools/check_headers.py)" || { echo "$headers"; fail "a header contradicts the game (tools/check_headers.py, the lines above)"; }
+lap headers; t1=$t0; sum="$took"; took=""; lap all
 echo "timing in tenths of a second:$took =$sum"
 python3 tools/store.py --summary build/store_count
 echo "VERIFY PASS - $files"

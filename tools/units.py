@@ -37,7 +37,6 @@ import image as im  # noqa: E402
 
 BLOCK = re.compile(rb'bad_alloc\0')
 UCSV = os.path.join(im.ROOT, 'config', 'units.csv')
-INLINE = 'inline'                                       # the last row
 
 
 def load(_memo=[]):

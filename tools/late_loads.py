@@ -70,6 +70,8 @@ def make(root=ROOT):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:]:
+        sys.exit(__doc__)
     try:
         print(make())
     except ValueError as e:

@@ -13,11 +13,23 @@ How the parts of the game work together is in [game.md](game.md).
 | `include/` | the headers; a class stands in the header of the file that owns it. The headers for the libraries of the PS2 and for the C library declare only what the game uses |
 | `config/` | the tables below |
 | `tools/` | the build, the check and the tools for the work on a function: [tools.md](tools.md). `tools/compiler_samples/` belongs to [compiler.md](compiler.md) |
-| `docker/` | the image with all programs that the build needs |
+| `docker/` | the Docker image with all programs that the build needs |
+| `docs/` | these texts; [building.md](building.md) comes first |
+
+`configure.py` writes the instructions for the build; the scripts call it by themselves.
 
 These are made on your computer and are not in Git: `iso/`, `disc/` (the game's files), `tools/compilers/`, `asm/` (the game taken apart), `build/`.
 
 The libraries of Sony and CRI and the runtime library of the compiler are not part of the project. They are taken from your copy of the game as assembly.
+
+## Words
+
+- A function **matches** when its source compiles to exactly the game's instructions.
+- **Mangled name**: the name of a C++ function as it stands in the compiled program, with its class and parameters in it: `getPoint__5cRootUcP9RootPoint` is
+  `cRoot::getPoint(unsigned char, RootPoint *)`. `tools/demangle.py` reads them.
+- **Relocation**: an entry in a module that says which address has to be put in when the module is loaded. The relocation table is the list of them.
+- **Vector unit** (VU0): a second processor of the PS2 for calculations with four numbers at once. Only assembly can use it.
+- **Inline functions and virtual tables**: the compiler writes one into every file that needs it, the linker keeps the first.
 
 ## Names
 
@@ -59,4 +71,5 @@ the names of its headers, in the order in which they were included.
 | `symbols.csv` | names for functions that have none in the game's symbol tables |
 | `vector_functions.csv` | functions that are vector unit assembly from beginning to end |
 
-The columns are explained at the top of the tool that reads the table: `tools/units.py`, `tools/modunits.py`, `tools/inventory.py`, `tools/classes.py`.
+The columns are explained at the top of the tool that reads the table: `tools/units.py`, `tools/split.py` (`sections.csv`), `tools/modunits.py`, `tools/modbuild.py` (`module_sections.csv`),
+`tools/inventory.py`, `tools/classes.py`; `tools/cc.py` explains `compiler.json`.

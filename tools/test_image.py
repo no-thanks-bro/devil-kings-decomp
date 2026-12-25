@@ -42,6 +42,9 @@ class Code:
 
 
 def main():
+    if sys.argv[1:2] in (["-h"], ["--help"]):
+        print(__doc__)
+        return 0
     bad = []
 
     def check(what, got, want):
