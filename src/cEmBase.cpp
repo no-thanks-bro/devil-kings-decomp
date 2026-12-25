@@ -555,6 +555,7 @@ void cEmBase::r0_move()
     switch (rno1) {
     default:
         setRno0123(R0_MOVE, R1_WAIT00, 0, 0);
+        /* fall through */
     case R1_WAIT00:
         em_r1_move_wait00();
         break;
@@ -825,6 +826,7 @@ int cEmBase::guard_move()
                         setDmCnt(GUARD_DM_CNT);
                         break;
                     }
+                    /* fall through */
                 case cPl::CPL_ATK_TYPE_SP:
                 case cPl::CPL_ATK_TYPE_GUARD_HAJIKI:
                     setRno0123(R0_DAMAGE, R1_DM_HAJIKARE, 0, 0);
@@ -1172,6 +1174,8 @@ void cEmBase::Dm_ck()
             }
             if (dm.emflg & EMFLG_PL) {
                 cPl *pl = PlCtrl.pPl;
+                /* A blow that repeats itself (dmRepeat) counts one more for the combo: with the fourth of the six weapons
+                   of every character, and with the sixth one of these five */
                 if (pl->wepKind == 3)
                     add++;
                 if (pl->wepKind == 5) {
@@ -1303,6 +1307,7 @@ void cEmBase::Dm_ck()
                     break;
                 case ATK_CK_WORK::ATK_KIND_HIZA_TUKI_FAR:
                     dmZmove = 5.0f;
+                    /* fall through */
                 case ATK_CK_WORK::ATK_KIND_HIZA_TUKI:
                     if (GameRnd() & 1)
                         setRno0123(R0_DAMAGE, R1_DM_HUTTOBI, 0, 0);
@@ -1425,6 +1430,7 @@ void cEmBase::Dm_ck()
                 break;
             case ATK_CK_WORK::ATK_KIND_PUSH_FAR:
                 ang[1] = Adjust_theta(ang[1] + GameRand_set_sp1_1() * (PI / 180.0f * 20.0f));
+                /* fall through */
             case ATK_CK_WORK::ATK_KIND_WEAK:
             case ATK_CK_WORK::ATK_KIND_NOKE:
             case ATK_CK_WORK::ATK_KIND_RENDA:
@@ -1497,6 +1503,7 @@ void cEmBase::Dm_ck()
                 break;
             case ATK_CK_WORK::ATK_KIND_HIZA_TUKI_FAR:
                 dmZmove = 5.0f;
+                /* fall through */
             case ATK_CK_WORK::ATK_KIND_HIZA_TUKI:
                 setRno0123(R0_DAMAGE, R1_DM_HIZA_TUKI_START, 0, 0);
                 break;
@@ -1604,6 +1611,7 @@ void cEmBase::Dm_ck()
                 break;
             case ATK_CK_WORK::ATK_KIND_HIZA_TUKI_FAR:
                 dmZmove = 5.0f;
+                /* fall through */
             case ATK_CK_WORK::ATK_KIND_HIZA_TUKI:
                 if (emBaseFlgDm & DMFLG_AIR_UTU)
                     setRno0123(R0_DAMAGE, R1_DM_UKI_UTU_LOOP, 0, 0);
@@ -1650,6 +1658,7 @@ void cEmBase::Dm_ck()
                 break;
             case ATK_CK_WORK::ATK_KIND_HIZA_TUKI_FAR:
                 dmZmove = 8.0f;
+                /* fall through */
             case ATK_CK_WORK::ATK_KIND_WEAK:
             case ATK_CK_WORK::ATK_KIND_HAJIKI:
             case ATK_CK_WORK::ATK_KIND_RENDA:
@@ -2513,10 +2522,12 @@ void cEmBase::em_atk_eff_call()
     }
 }
 
+/* It stands, until its target is near or its leader walks on. With EMBASEFLG_ATK_UP it gathers its strength and then
+   strikes. */
 void cEmBase::em_r1_move_wait00()
 {
     switch (rno2) {
-    case 0:
+    case 0: /* begins to stand; who gathers his strength gets the effect, and a general may send all men forward */
         motion.setMotion(motionPtr, mot_no_ret_wait00(), NULL, 0, sequencePtr, mot_no_ret_wait00(), 0.0f, 60.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         act_flag = 0;
@@ -2537,7 +2548,8 @@ void cEmBase::em_r1_move_wait00()
                 timer = 30;
             }
         }
-    case 1:
+        /* fall through */
+    case 1: /* turns to its target and looks whether it is time to strike, to walk or to walk around the target */
         emBaseFlg2 |= EMBASEFLG2_NO_POS_Y;
         if (get_motStopTimer())
             break;
@@ -2622,6 +2634,8 @@ void cEmBase::em_r1_move_wait00()
     }
 }
 
+/* It stands, but never gathers its strength here: in place of an attack that it does not have (cEmBase.h), when it has lost
+   its target, or when it has to stay at its place (EMBASEFLG_STAY) and the target is near. */
 void cEmBase::em_r1_move_wait01()
 {
     switch (rno2) {
@@ -2630,7 +2644,8 @@ void cEmBase::em_r1_move_wait01()
                          defMotFlg | MOT_FLG_DEFAULT);
         act_flag = 0;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* turns to its target, and walks to it or around it as soon as it is near enough */
         emBaseFlg2 |= EMBASEFLG2_NO_POS_Y;
         if (get_motStopTimer())
             break;
@@ -2666,17 +2681,19 @@ void cEmBase::em_r1_move_wait01()
     }
 }
 
+/* It walks to movePos. Most other states end here. */
 void cEmBase::em_r1_move_move()
 {
     switch (rno2) {
-    case 0:
+    case 0: /* begins to walk; after a blow every second one goes straight on for 120 frames */
         motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 15.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         timer2 = 0;
         if ((emBaseFlg2Old & EMBASEFLG2_ATK_STEP) && (GameRnd() & 1))
             timer2 = 120;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* walks; faster far from its target with EMBASEFLG_GENE, or on the sign of a general; near the target it begins to walk around it */
         if (emBaseFlg & EMBASEFLG_GENE) {
             if (targetDist > searchDist)
                 setMotionSpeed(this, walkSpeed + 0.5f);
@@ -2733,6 +2750,7 @@ void cEmBase::em_r1_move_move()
         setRno01(R0_MOVE, R1_WAIT00);
 }
 
+/* It walks straight on without looking for its way: some kinds of enemies do so between two states (cEm02, cEm08, cEm26). */
 void cEmBase::em_r1_move_move2()
 {
     switch (rno2) {
@@ -2741,7 +2759,8 @@ void cEmBase::em_r1_move_move2()
                          defMotFlg | MOT_FLG_DEFAULT);
         timer = 0;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* walks straight on; at the end of the motion it walks around its target */
         if ((emBaseFlg & EMBASEFLG_GENE) && targetDist > searchDist)
             setMotionSpeed(this, walkSpeed + 0.5f);
         else
@@ -2770,17 +2789,19 @@ void cEmBase::em_r1_move_move2()
         setRno01(R0_MOVE, R1_WAIT00);
 }
 
+/* It walks around its target and waits for its chance (em_r1_sub_battle_bk). */
 void cEmBase::em_r1_move_ukagai_l()
 {
     emBaseFlg2 |= EMBASEFLG2_UKAGAI;
     switch (rno2) {
-    case 0:
+    case 0: /* begins, for three to six rounds of the motion */
         motion.setMotion(motionPtr, mot_no_ret_ukagai_l(), NULL, 0, sequencePtr, mot_no_ret_ukagai_l(), 0.0f, 60.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         battleWait = 120;
         rno2++;
         timer = (GameRnd() & 3) + 2;
-    case 1:
+        /* fall through */
+    case 1: /* looks at its target; then it goes the other way round, or after the target when that is too far away */
         if (get_motStopTimer())
             break;
         ang[1] = Muki_plus_y(pos, targetPos, ang[1], turnStep);
@@ -2800,17 +2821,19 @@ void cEmBase::em_r1_move_ukagai_l()
     }
 }
 
+/* The same to the other side: the same motion, played backwards. */
 void cEmBase::em_r1_move_ukagai_r()
 {
     emBaseFlg2 |= EMBASEFLG2_UKAGAI;
     switch (rno2) {
-    case 0:
+    case 0: /* begins, for three to six rounds of the motion */
         motion.setMotion(motionPtr, mot_no_ret_ukagai_l(), NULL, 0, sequencePtr, mot_no_ret_ukagai_l(), 0.0f, 60.0f,
                          defMotFlg | MOT_FLG_DEFAULT | _Motion::FLAG_REVERSE);
         battleWait = 120;
         rno2++;
         timer = (GameRnd() & 3) + 2;
-    case 1:
+        /* fall through */
+    case 1: /* as in em_r1_move_ukagai_l() */
         if (get_motStopTimer())
             break;
         /* em_r1_move_ukagai_l() takes targetPos */
@@ -2897,15 +2920,18 @@ void cEmBase::em_r1_sub_battle_bk()
     }
 }
 
+/* It holds its guard up. A blow that it stops leads to em_r1_dm_hajiki_r() or em_r1_dm_hajikare(), and from there back to
+   here. */
 void cEmBase::em_r1_move_guard()
 {
     switch (rno2) {
-    case 0:
+    case 0: /* raises its guard, for three to five rounds of the motion */
         motion.setMotion(motionPtr, mot_no_ret_g_wait(), NULL, 0, sequencePtr, mot_no_ret_g_wait(), 0.0f, 60.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         timer = GameRnd() % 3 + 2;
-    case 1:
+        /* fall through */
+    case 1: /* guards; after a blow that it has stopped it goes on as long as the player strikes at it */
         emBaseFlg |= EMBASEFLG_GUARD;
         if (get_motStopTimer())
             break;
@@ -2946,11 +2972,12 @@ void cEmBase::em_r1_move_guard()
     }
 }
 
+/* It runs away in panic (setKyoukouRtn). */
 void cEmBase::em_r1_move_nige()
 {
     dmRepeat = 0;
     switch (rno2) {
-    case 0: {
+    case 0: { /* begins to run; one in five cries out, of those with a name every second one */
         motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         timer = 0;
@@ -2965,7 +2992,8 @@ void cEmBase::em_r1_move_nige()
         nigeAng = -Muki_plus_y(pos, targetPos, ang[1], PI);
         rno2++;
     }
-    case 1:
+        /* fall through */
+    case 1: /* runs, away from walls; from time to time it falls on its knees or on its seat */
         ang[1] = Rot_theta_AB(nigeAng, ang[1], PI / 12.0f);
         if (get_motStopTimer())
             break;
@@ -3041,6 +3069,7 @@ int cEmBase::atari_Check(f32 *from, f32 *to, f32 &angle)
     return 1;
 }
 
+/* A blow has thrown it up into the air, face down. */
 void cEmBase::em_r1_dm_uki_utu_start()
 {
     MTX mat;
@@ -3049,7 +3078,7 @@ void cEmBase::em_r1_dm_uki_utu_start()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to fly */
         motion.setMotion(motionPtr, MOT_DM_UKI_UTU_START, NULL, 0, sequencePtr, MOT_DM_UKI_UTU_START, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         dmMove[0] = 0.0f;
@@ -3060,7 +3089,8 @@ void cEmBase::em_r1_dm_uki_utu_start()
             effect_sys.emi_set(EFF_DM_UKI, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* on the way up, until the motion ends */
         emBaseFlgDm |= DMFLG_AIR_UTU;
         if (get_motStopTimer())
             break;
@@ -3074,12 +3104,13 @@ void cEmBase::em_r1_dm_uki_utu_start()
         capVu0AddVectorXYZ(pos, pos, slide);
         dmMove[2] *= 0.7f;
         break;
-    case 2:
+    case 2: /* begins to fall */
         motion.setMotion(motionPtr, MOT_DM_UKI_UTU_LOOP, NULL, 0, sequencePtr, MOT_DM_UKI_UTU_LOOP, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         timer = 0;
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* falls until it is on the ground; a general may catch himself in the air */
         emBaseFlgDm |= DMFLG_AIR_UTU;
         if (get_motStopTimer())
             break;
@@ -3101,11 +3132,12 @@ void cEmBase::em_r1_dm_uki_utu_start()
         capVu0AddVectorXYZ(pos, pos, slide);
         dmMove[2] *= 0.7f;
         break;
-    case 4:
+    case 4: /* hits the ground */
         motion.setMotion(motionPtr, MOT_DM_UKI_UTU_END, NULL, 0, sequencePtr, MOT_DM_UKI_UTU_END, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         rno2++;
-    case 5:
+        /* fall through */
+    case 5: /* at the end of the motion it lies there */
         emBaseFlgDm |= DMFLG_DOWN_UTU;
         if (get_motStopTimer())
             break;
@@ -3122,6 +3154,7 @@ void cEmBase::em_r1_dm_uki_utu_start()
     }
 }
 
+/* The same, face up. */
 void cEmBase::em_r1_dm_uki_ao_start()
 {
     MTX mat;
@@ -3130,7 +3163,7 @@ void cEmBase::em_r1_dm_uki_ao_start()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to fly */
         motion.setMotion(motionPtr, MOT_DM_UKI_AO_START, NULL, 0, sequencePtr, MOT_DM_UKI_AO_START, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         dmMove[0] = 0.0f;
@@ -3141,7 +3174,8 @@ void cEmBase::em_r1_dm_uki_ao_start()
             effect_sys.emi_set(EFF_DM_UKI, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* on the way up, until the motion ends */
         emBaseFlgDm |= DMFLG_AIR_AO;
         if (get_motStopTimer())
             break;
@@ -3156,12 +3190,13 @@ void cEmBase::em_r1_dm_uki_ao_start()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* begins to fall */
         motion.setMotion(motionPtr, MOT_DM_UKI_AO_LOOP, NULL, 0, sequencePtr, MOT_DM_UKI_AO_LOOP, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         timer = 0;
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* falls until it is on the ground; a general may catch himself in the air */
         emBaseFlgDm |= DMFLG_AIR_AO;
         if (get_motStopTimer())
             break;
@@ -3183,10 +3218,11 @@ void cEmBase::em_r1_dm_uki_ao_start()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 4:
+    case 4: /* hits the ground */
         motion.setMotion(motionPtr, MOT_DM_UKI_AO_END, NULL, 0, sequencePtr, MOT_DM_UKI_AO_END, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         rno2++;
+        /* fall through */
     case 5:
         emBaseFlgDm |= DMFLG_DOWN_AO;
         if (get_motStopTimer())
@@ -3201,11 +3237,12 @@ void cEmBase::em_r1_dm_uki_ao_start()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 6:
+    case 6: /* bounces */
         motion.setMotion(motionPtr, MOT_DM_BOUND_AO, NULL, 0, sequencePtr, MOT_DM_BOUND_AO, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-    case 7:
+        /* fall through */
+    case 7: /* at the end of the motion it lies there */
         setDmCnt(2);
         emBaseFlgDm |= DMFLG_LIE | DMFLG_LIE_AO;
         if (get_motStopTimer())
@@ -3218,6 +3255,7 @@ void cEmBase::em_r1_dm_uki_ao_start()
     }
 }
 
+/* Another blow while it is in the air or has just hit the ground, face up. */
 void cEmBase::em_r1_dm_uki_ao_loop()
 {
     MTX mat;
@@ -3226,7 +3264,7 @@ void cEmBase::em_r1_dm_uki_ao_loop()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* flies on */
         motion.setMotion(motionPtr, MOT_DM_UKI_AO_LOOP, NULL, 0, sequencePtr, MOT_DM_UKI_AO_LOOP, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         dmMove[0] = 0.0f;
@@ -3235,7 +3273,8 @@ void cEmBase::em_r1_dm_uki_ao_loop()
         dmMove[3] = 1.0f;
         timer = 0;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* flies until it is on the ground; a general may catch himself in the air */
         emBaseFlgDm |= DMFLG_AIR_AO;
         if (get_motStopTimer())
             break;
@@ -3257,10 +3296,11 @@ void cEmBase::em_r1_dm_uki_ao_loop()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* hits the ground */
         motion.setMotion(motionPtr, MOT_DM_UKI_AO_END, NULL, 0, sequencePtr, MOT_DM_UKI_AO_END, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 3:
         emBaseFlgDm |= DMFLG_DOWN_AO;
         if (get_motStopTimer())
@@ -3275,11 +3315,12 @@ void cEmBase::em_r1_dm_uki_ao_loop()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 4:
+    case 4: /* bounces */
         motion.setMotion(motionPtr, MOT_DM_BOUND_AO, NULL, 0, sequencePtr, MOT_DM_BOUND_AO, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-    case 5:
+        /* fall through */
+    case 5: /* at the end of the motion it lies there */
         setDmCnt(2);
         emBaseFlgDm |= DMFLG_LIE | DMFLG_LIE_AO;
         if (get_motStopTimer())
@@ -3292,6 +3333,7 @@ void cEmBase::em_r1_dm_uki_ao_loop()
     }
 }
 
+/* The same, face down. */
 void cEmBase::em_r1_dm_uki_utu_loop()
 {
     MTX mat;
@@ -3300,7 +3342,7 @@ void cEmBase::em_r1_dm_uki_utu_loop()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* flies on */
         motion.setMotion(motionPtr, MOT_DM_UKI_UTU_LOOP, NULL, 0, sequencePtr, MOT_DM_UKI_UTU_LOOP, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         dmMove[0] = 0.0f;
@@ -3309,7 +3351,8 @@ void cEmBase::em_r1_dm_uki_utu_loop()
         dmMove[3] = 1.0f;
         timer = 0;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* flies until it is on the ground; a general may catch himself in the air */
         emBaseFlgDm |= DMFLG_AIR_UTU;
         if (get_motStopTimer())
             break;
@@ -3331,11 +3374,12 @@ void cEmBase::em_r1_dm_uki_utu_loop()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* hits the ground */
         motion.setMotion(motionPtr, MOT_DM_UKI_UTU_END, NULL, 0, sequencePtr, MOT_DM_UKI_UTU_END, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* at the end of the motion it lies there */
         emBaseFlgDm |= DMFLG_DOWN_UTU;
         if (get_motStopTimer())
             break;
@@ -3352,6 +3396,7 @@ void cEmBase::em_r1_dm_uki_utu_loop()
     }
 }
 
+/* A blow makes it fall on its knees (ATK_KIND_HIZA_TUKI). em_r1_dm_hiza_tuki_end() goes on. */
 void cEmBase::em_r1_dm_hiza_tuki_start()
 {
     MTX mat;
@@ -3360,7 +3405,7 @@ void cEmBase::em_r1_dm_hiza_tuki_start()
     VEC turn;
 
     switch (rno2) {
-    case 0: {
+    case 0: { /* begins to fall */
         f32 blend = 0.0f;
         if (emBaseFlgDmOld & (DMFLG_KNEEL | DMFLG_KNEEL_WAIT))
             blend = 30.0f;
@@ -3376,7 +3421,8 @@ void cEmBase::em_r1_dm_hiza_tuki_start()
         if (dmRepeat)
             timer2 = 0;
     }
-    case 1:
+        /* fall through */
+    case 1: /* falls; with dmRepeat it starts once more after ten frames */
         if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
@@ -3416,7 +3462,7 @@ void cEmBase::em_r1_dm_hiza_tuki_start()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* begins to slide on its knees */
         motion.setMotion(motionPtr, MOT_DM_HIZA_TUKI_SLIDE, NULL, 0, sequencePtr, MOT_DM_HIZA_TUKI_SLIDE, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         dmMove[0] = 0.0f;
@@ -3425,7 +3471,8 @@ void cEmBase::em_r1_dm_hiza_tuki_start()
         dmMove[3] = 1.0f;
         timer = 0;
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* slides until it is slow enough */
         emBaseFlgDm |= DMFLG_LOW | DMFLG_KNEEL;
         if (get_motStopTimer())
             break;
@@ -3441,10 +3488,11 @@ void cEmBase::em_r1_dm_hiza_tuki_start()
         capVu0AddVectorXYZ(pos, pos, slide);
         dmMove[2] *= 0.5f;
         break;
-    case 4:
+    case 4: /* comes to a stop */
         motion.setMotion(motionPtr, MOT_DM_HIZA_TUKI_STOP, NULL, 0, sequencePtr, MOT_DM_HIZA_TUKI_STOP, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 5:
         emBaseFlgDm |= DMFLG_LOW | DMFLG_KNEEL;
         if (get_motStopTimer())
@@ -3457,13 +3505,15 @@ void cEmBase::em_r1_dm_hiza_tuki_start()
     }
 }
 
+/* It is on its knees and stands up again: after em_r1_dm_hiza_tuki_start(), or when a blow only pushes one who lies on his
+   face. */
 void cEmBase::em_r1_dm_hiza_tuki_end()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0: {
+    case 0: { /* kneels; the men of a demon army (ck_DemonArmy) stand up in the next frame */
         motion.setMotion(motionPtr, MOT_DM_HIZA_TUKI_WAIT, NULL, 0, sequencePtr, MOT_DM_HIZA_TUKI_WAIT, 0.0f, 10.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
@@ -3477,7 +3527,8 @@ void cEmBase::em_r1_dm_hiza_tuki_end()
             timer = GameRnd() % 5;
         }
     }
-    case 1:
+        /* fall through */
+    case 1: /* kneels for up to five rounds of the motion and turns slowly to its target */
         guardWait = 60;
         emBaseFlgDm |= DMFLG_LOW | DMFLG_KNEEL_WAIT;
         if (get_motStopTimer())
@@ -3490,11 +3541,12 @@ void cEmBase::em_r1_dm_hiza_tuki_end()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* begins to stand up */
         motion.setMotion(motionPtr, MOT_DM_HIZA_TUKI_END, NULL, 0, sequencePtr, MOT_DM_HIZA_TUKI_END, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         timer = 0;
         rno2++;
+        /* fall through */
     case 3:
         emBaseFlgDm |= DMFLG_LOW;
         if (get_motStopTimer())
@@ -3507,6 +3559,7 @@ void cEmBase::em_r1_dm_hiza_tuki_end()
     }
 }
 
+/* A blow makes it fall on its seat (ATK_KIND_SIRI_MOTI). em_r1_dm_siri_moti_end() goes on. */
 void cEmBase::em_r1_dm_siri_moti_start()
 {
     MTX mat;
@@ -3517,7 +3570,7 @@ void cEmBase::em_r1_dm_siri_moti_start()
     if (emBaseFlgDmOld & DMFLG_SIT_WAIT)
         return;
     switch (rno2) {
-    case 0: {
+    case 0: { /* begins to fall */
         if (dmKind == ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP)
             effect_sys.emi_set(EFF_DM_SIRI_MOTI_STOP, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         f32 blend = 0.0f;
@@ -3537,7 +3590,8 @@ void cEmBase::em_r1_dm_siri_moti_start()
         if (dmRepeat)
             timer2 = 0;
     }
-    case 1:
+        /* fall through */
+    case 1: /* falls; with dmRepeat it starts once more after ten frames */
         if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
@@ -3577,7 +3631,7 @@ void cEmBase::em_r1_dm_siri_moti_start()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* begins to slide on its seat */
         motion.setMotion(motionPtr, MOT_DM_SIRI_MOTI_SLIDE, NULL, 0, sequencePtr, MOT_DM_SIRI_MOTI_SLIDE, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         if (dmKind == ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP)
@@ -3590,7 +3644,8 @@ void cEmBase::em_r1_dm_siri_moti_start()
             dmMove[2] = 0.0f;
         timer = 0;
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* slides until it is slow enough; after ATK_KIND_SIRI_MOTI_STOP not at all, and stands still for ten frames */
         guardWait = 60;
         emBaseFlgDm |= DMFLG_LOW | DMFLG_SIT;
         if (get_motStopTimer())
@@ -3612,10 +3667,11 @@ void cEmBase::em_r1_dm_siri_moti_start()
         capVu0AddVectorXYZ(pos, pos, slide);
         dmMove[2] *= 0.5f;
         break;
-    case 4:
+    case 4: /* comes to a stop */
         motion.setMotion(motionPtr, MOT_DM_SIRI_MOTI_STOP, NULL, 0, sequencePtr, MOT_DM_SIRI_MOTI_STOP, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 5:
         emBaseFlgDm |= DMFLG_LOW | DMFLG_SIT;
         if (get_motStopTimer())
@@ -3628,13 +3684,14 @@ void cEmBase::em_r1_dm_siri_moti_start()
     }
 }
 
+/* It sits and stands up again: after em_r1_dm_siri_moti_start(), or when a blow only pushes one who lies on his back. */
 void cEmBase::em_r1_dm_siri_moti_end()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0: {
+    case 0: { /* sits; the men of a demon army (ck_DemonArmy) stand up in the next frame */
         motion.setMotion(motionPtr, MOT_DM_SIRI_MOTI_WAIT, NULL, 0, sequencePtr, MOT_DM_SIRI_MOTI_WAIT, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
@@ -3648,7 +3705,8 @@ void cEmBase::em_r1_dm_siri_moti_end()
             timer = GameRnd() % 5;
         }
     }
-    case 1:
+        /* fall through */
+    case 1: /* sits for up to five rounds of the motion and turns slowly to its target */
         guardWait = 60;
         emBaseFlgDm |= DMFLG_LOW | DMFLG_SIT_WAIT;
         if (get_motStopTimer())
@@ -3661,11 +3719,12 @@ void cEmBase::em_r1_dm_siri_moti_end()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* begins to stand up */
         motion.setMotion(motionPtr, MOT_DM_SIRI_MOTI_END, NULL, 0, sequencePtr, MOT_DM_SIRI_MOTI_END, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         timer = 0;
         rno2++;
+        /* fall through */
     case 3:
         guardWait = 60;
         emBaseFlgDm |= DMFLG_LOW;
@@ -3679,6 +3738,7 @@ void cEmBase::em_r1_dm_siri_moti_end()
     }
 }
 
+/* A blow has thrown it up again from the ground. */
 void cEmBase::em_r1_dm_uki_ao_loop_kaiten()
 {
     MTX mat;
@@ -3687,7 +3747,7 @@ void cEmBase::em_r1_dm_uki_ao_loop_kaiten()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to fly, spinning */
         motion.setMotion(motionPtr, MOT_DM_UKI_AO_KAITEN, NULL, 0, sequencePtr, MOT_DM_UKI_AO_KAITEN, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         if (GameRnd() & 0x40)
@@ -3699,7 +3759,8 @@ void cEmBase::em_r1_dm_uki_ao_loop_kaiten()
         dmMove[3] = 1.0f;
         timer = 0;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* flies until it is on the ground; a general may catch himself in the air */
         emBaseFlgDm |= DMFLG_AIR_AO;
         if (get_motStopTimer())
             break;
@@ -3721,10 +3782,11 @@ void cEmBase::em_r1_dm_uki_ao_loop_kaiten()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* hits the ground */
         motion.setMotion(motionPtr, MOT_DM_UKI_AO_END, NULL, 0, sequencePtr, MOT_DM_UKI_AO_END, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 3:
         emBaseFlgDm |= DMFLG_DOWN_AO;
         if (get_motStopTimer())
@@ -3739,11 +3801,12 @@ void cEmBase::em_r1_dm_uki_ao_loop_kaiten()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 4:
+    case 4: /* bounces */
         motion.setMotion(motionPtr, MOT_DM_BOUND_AO, NULL, 0, sequencePtr, MOT_DM_BOUND_AO, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-    case 5:
+        /* fall through */
+    case 5: /* at the end of the motion it lies there */
         setDmCnt(2);
         emBaseFlgDm |= DMFLG_LIE | DMFLG_LIE_AO;
         if (get_motStopTimer())
@@ -3756,17 +3819,19 @@ void cEmBase::em_r1_dm_uki_ao_loop_kaiten()
     }
 }
 
+/* It hits the ground on its back. Nothing leads here. */
 void cEmBase::em_r1_dm_tatakituke()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* hits the ground */
         motion.setMotion(motionPtr, MOT_DM_UKI_AO_END, NULL, 0, sequencePtr, MOT_DM_UKI_AO_END, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* at the end of the motion it lies there */
         setDmCnt(2);
         guardWait = 60;
         emBaseFlgDm |= DMFLG_LIE | DMFLG_LIE_AO;
@@ -3780,6 +3845,7 @@ void cEmBase::em_r1_dm_tatakituke()
     }
 }
 
+/* It is dizzy. It comes here out of other states with EMBASEFLG_PIYO. */
 void cEmBase::em_r1_dm_piyo()
 {
     VEC move;
@@ -3787,13 +3853,14 @@ void cEmBase::em_r1_dm_piyo()
 
     emBaseFlgDm |= DMFLG_PIYO;
     switch (rno2) {
-    case 0:
+    case 0: /* begins to sway */
         motion.setMotion(motionPtr, MOT_DM_PIYO, NULL, 0, sequencePtr, MOT_DM_PIYO, GameRand_set_sp0_1() * 10.0f, 30.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         vsyncCount = Sys.vsyncCount;
         timer = 120;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* sways for 120 frames, with the effect at its head */
         if (--timer < 0) {
             piyo_stop();
             rno2++;
@@ -3809,10 +3876,11 @@ void cEmBase::em_r1_dm_piyo()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* comes to itself */
         motion.setMotion(motionPtr, MOT_DM_PIYO_END, NULL, 0, sequencePtr, MOT_DM_PIYO_END, 0.0f, 5.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 3:
         if (get_motStopTimer())
             break;
@@ -3865,6 +3933,8 @@ void cEmBase::em_r1_dm_hinotama_eff_ctrl()
     }
 }
 
+/* A blow makes it fly far away (ATK_KIND_HUTTOBI). There are two sets of motions, one or the other by chance (timer). After
+   ten frames a wall ends it (em_r1_dm_kabe_down). */
 void cEmBase::em_r1_dm_huttobi()
 {
     VEC slide;
@@ -3873,7 +3943,7 @@ void cEmBase::em_r1_dm_huttobi()
     MTX mat;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to fly; who looked at the attacker keeps his face to him */
         timer = 0;
         timer1 = 0;
         if (GameRnd() & 1)
@@ -3901,6 +3971,7 @@ void cEmBase::em_r1_dm_huttobi()
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
         rno2++;
+        /* fall through */
     case 1:
         setDmCnt(2);
         em_r1_dm_hinotama_eff_ctrl();
@@ -3918,7 +3989,7 @@ void cEmBase::em_r1_dm_huttobi()
         else
             dmMove[2] *= 0.95f;
         break;
-    case 2:
+    case 2: /* flies on */
         if (timer == 1)
             motion.setMotion(motionPtr, MOT_DM_FLY, NULL, 0, sequencePtr, MOT_DM_FLY, 0.0f, 20.0f,
                              defMotFlg | MOT_FLG_DEFAULT);
@@ -3926,7 +3997,8 @@ void cEmBase::em_r1_dm_huttobi()
             motion.setMotion(motionPtr, MOT_DM_HUTTOBI_LOOP, NULL, 0, sequencePtr, MOT_DM_HUTTOBI_LOOP, 0.0f, 0.0f,
                              defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* flies until it is on the ground and slow enough; with timer 1 it goes straight on to 6 */
         setDmCnt(5);
         emBaseFlgDm |= DMFLG_HUTTOBI;
         if (get_motStopTimer())
@@ -3953,11 +4025,12 @@ void cEmBase::em_r1_dm_huttobi()
         else
             dmMove[2] *= 0.93f;
         break;
-    case 4:
+    case 4: /* hits the ground */
         emBaseFlg &= ~EMBASEFLG_NO_PUSH;
         motion.setMotion(motionPtr, MOT_DM_HUTTOBI_END, NULL, 0, sequencePtr, MOT_DM_HUTTOBI_END, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 5:
         if (dm.atk.type != cPl::CPL_ATK_TYPE_SP)
             setDmCnt(2);
@@ -3971,11 +4044,12 @@ void cEmBase::em_r1_dm_huttobi()
         capVu0ApplyMatrixXYZ(slide, mat, dmMove);
         capVu0AddVectorXYZ(pos, pos, slide);
         break;
-    case 6:
+    case 6: /* bounces */
         motion.setMotion(motionPtr, MOT_DM_BOUND_AO, NULL, 0, sequencePtr, MOT_DM_BOUND_AO, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-    case 7:
+        /* fall through */
+    case 7: /* at the end of the motion it lies there */
         if (dm.atk.type != cPl::CPL_ATK_TYPE_SP)
             setDmCnt(2);
         emBaseFlgDm |= DMFLG_DOWN_AO;
@@ -4000,6 +4074,7 @@ void cEmBase::em_r1_dm_huttobi()
     }
 }
 
+/* Only the end of em_r1_dm_huttobi(). Nothing leads here. */
 void cEmBase::em_r1_dm_huttobi_s()
 {
     VEC slide;
@@ -4008,11 +4083,13 @@ void cEmBase::em_r1_dm_huttobi_s()
     MTX mat;
 
     switch (rno2) {
-    case 0:
+    case 0: /* nothing here */
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* nor here */
         rno2++;
-    case 2:
+        /* fall through */
+    case 2: /* hits the ground */
         timer1 = 0;
         emBaseFlg &= ~EMBASEFLG_NO_PUSH;
         motion.setMotion(motionPtr, MOT_DM_HUTTOBI_END, NULL, 0, sequencePtr, MOT_DM_HUTTOBI_END, 0.0f, 0.0f,
@@ -4023,6 +4100,7 @@ void cEmBase::em_r1_dm_huttobi_s()
         dmMove[3] = 1.0f;
         ang[1] = Muki_plus_y(pos, dm.pos, 0.0f, PI);
         rno2++;
+        /* fall through */
     case 3:
         if (dm.atk.type != cPl::CPL_ATK_TYPE_SP)
             setDmCnt(2);
@@ -4037,13 +4115,14 @@ void cEmBase::em_r1_dm_huttobi_s()
         capVu0AddVectorXYZ(pos, pos, slide);
         dmMove[2] *= 0.9f;
         break;
-    case 4:
+    case 4: /* bounces */
         motion.setMotion(motionPtr, MOT_DM_BOUND_AO, NULL, 0, sequencePtr, MOT_DM_BOUND_AO, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         effect_sys.emi_set(EFF_DM_BOUND, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         rno2++;
-    case 5:
+        /* fall through */
+    case 5: /* slides until it is slow enough; then it lies there */
         if (dm.atk.type != cPl::CPL_ATK_TYPE_SP)
             setDmCnt(2);
         emBaseFlgDm |= DMFLG_DOWN_AO;
@@ -4068,6 +4147,7 @@ void cEmBase::em_r1_dm_huttobi_s()
     }
 }
 
+/* It flies far away and spins. */
 void cEmBase::em_r1_dm_kaiten_huttobi()
 {
     VEC slide;
@@ -4076,7 +4156,7 @@ void cEmBase::em_r1_dm_kaiten_huttobi()
     MTX mat;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to fly */
         timer1 = 0;
         motion.setMotion(motionPtr, MOT_DM_KAITEN_START, NULL, 0, sequencePtr, MOT_DM_KAITEN_START, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
@@ -4093,6 +4173,7 @@ void cEmBase::em_r1_dm_kaiten_huttobi()
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
         rno2++;
+        /* fall through */
     case 1:
         setDmCnt(2);
         em_r1_dm_hinotama_eff_ctrl();
@@ -4110,11 +4191,12 @@ void cEmBase::em_r1_dm_kaiten_huttobi()
         else
             dmMove[2] *= 0.95f;
         break;
-    case 2:
+    case 2: /* flies on */
         motion.setMotion(motionPtr, MOT_DM_KAITEN_LOOP, NULL, 0, sequencePtr, MOT_DM_KAITEN_LOOP, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* flies until it is on the ground and slow enough */
         setDmCnt(5);
         emBaseFlgDm |= DMFLG_HUTTOBI;
         if (get_motStopTimer())
@@ -4136,11 +4218,12 @@ void cEmBase::em_r1_dm_kaiten_huttobi()
         else
             dmMove[2] *= 0.93f;
         break;
-    case 4:
+    case 4: /* hits the ground */
         emBaseFlg &= ~EMBASEFLG_NO_PUSH;
         motion.setMotion(motionPtr, MOT_DM_KAITEN_END, NULL, 0, sequencePtr, MOT_DM_KAITEN_END, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 5:
         if (dm.atk.type != cPl::CPL_ATK_TYPE_SP)
             setDmCnt(2);
@@ -4154,12 +4237,13 @@ void cEmBase::em_r1_dm_kaiten_huttobi()
         capVu0ApplyMatrixXYZ(slide, mat, dmMove);
         capVu0AddVectorXYZ(pos, pos, slide);
         break;
-    case 6:
+    case 6: /* bounces */
         effect_sys.eff_del(EFF_DM_KAITEN, 0, partsMat(getPartsPtr(PARTS_HEAD)), this, 0);
         motion.setMotion(motionPtr, MOT_DM_BOUND_AO, NULL, 0, sequencePtr, MOT_DM_BOUND_AO, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-    case 7:
+        /* fall through */
+    case 7: /* at the end of the motion it lies there */
         if (dm.atk.type != cPl::CPL_ATK_TYPE_SP)
             setDmCnt(2);
         emBaseFlgDm |= DMFLG_DOWN_AO;
@@ -4184,13 +4268,14 @@ void cEmBase::em_r1_dm_kaiten_huttobi()
     }
 }
 
+/* It has flown against a wall and sinks down at it. */
 void cEmBase::em_r1_dm_kabe_down()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* hits the wall */
         emBaseFlg &= ~EMBASEFLG_NO_PUSH;
         motion.setMotion(motionPtr, MOT_DM_DOWN, NULL, 0, sequencePtr, MOT_DM_DOWN, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
@@ -4199,7 +4284,8 @@ void cEmBase::em_r1_dm_kabe_down()
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         setDmCnt(20);
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* sinks down; then it lies on its face */
         guardWait = 60;
         emBaseFlgDm |= DMFLG_COLLAPSE;
         if (get_motStopTimer())
@@ -4214,6 +4300,7 @@ void cEmBase::em_r1_dm_kabe_down()
     }
 }
 
+/* A blow makes it sink down where it stands (ATK_KIND_DOWN, and most blows that take the last of its life). */
 void cEmBase::em_r1_dm_down()
 {
     MTX mat;
@@ -4222,7 +4309,7 @@ void cEmBase::em_r1_dm_down()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to sink down, with one of two motions */
         timer = GameRnd() & 1;
         switch (timer) {
         case 0:
@@ -4241,7 +4328,8 @@ void cEmBase::em_r1_dm_down()
         rno2++;
         if (dmRepeat)
             timer2 = 0;
-    case 1:
+        /* fall through */
+    case 1: /* sinks down; with dmRepeat it starts once more after ten frames; then it lies on its face */
         if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
@@ -4285,18 +4373,20 @@ void cEmBase::em_r1_dm_down()
     }
 }
 
+/* It lies face down. All that ends on the face leads here. */
 void cEmBase::em_r1_dm_down_utu()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* lies on its face */
         motion.setMotion(motionPtr, MOT_DM_LIE_UTU, NULL, 0, sequencePtr, MOT_DM_LIE_UTU, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         timer = GameRnd() % 10 + 3;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* lies for 4 to 13 rounds of the motion and gets up; a dead one may fade away */
         setDmCnt(1);
         emBaseFlgDm |= DMFLG_LIE | DMFLG_LIE_UTU;
         if (get_motStopTimer())
@@ -4315,17 +4405,19 @@ void cEmBase::em_r1_dm_down_utu()
     }
 }
 
+/* It gets up from its face. */
 void cEmBase::em_r1_dm_down_utu_oki()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to get up; for 40 frames nothing hits it */
         motion.setMotion(motionPtr, MOT_DM_UTU_OKI, NULL, 0, sequencePtr, MOT_DM_UTU_OKI, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         setDmCnt(40);
+        /* fall through */
     case 1:
         emBaseFlgDm |= DMFLG_OKI;
         if (get_motStopTimer())
@@ -4338,18 +4430,20 @@ void cEmBase::em_r1_dm_down_utu_oki()
     }
 }
 
+/* It lies face up. All that ends on the back leads here. */
 void cEmBase::em_r1_dm_down_ao()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* lies on its back */
         motion.setMotion(motionPtr, MOT_DM_LIE_AO, NULL, 0, sequencePtr, MOT_DM_LIE_AO, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         timer = GameRnd() % 10 + 3;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* lies for 4 to 13 rounds of the motion and gets up; a dead one may fade away */
         setDmCnt(1);
         emBaseFlgDm |= DMFLG_LIE | DMFLG_LIE_AO;
         if (get_motStopTimer())
@@ -4368,17 +4462,19 @@ void cEmBase::em_r1_dm_down_ao()
     }
 }
 
+/* It gets up from its back. */
 void cEmBase::em_r1_dm_down_ao_oki()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to get up; for 40 frames nothing hits it */
         motion.setMotion(motionPtr, MOT_DM_AO_OKI, NULL, 0, sequencePtr, MOT_DM_AO_OKI, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         setDmCnt(40);
+        /* fall through */
     case 1:
         emBaseFlgDm |= DMFLG_OKI;
         if (get_motStopTimer())
@@ -4391,6 +4487,7 @@ void cEmBase::em_r1_dm_down_ao_oki()
     }
 }
 
+/* It staggers from a blow in its back; the third blow of a row turns it round instead (em_r1_dm_noke). */
 void cEmBase::em_r1_dm_back()
 {
     MTX mat;
@@ -4409,7 +4506,8 @@ void cEmBase::em_r1_dm_back()
         rno2++;
         if (dmRepeat)
             timer2 = 0;
-    case 1:
+        /* fall through */
+    case 1: /* staggers; with dmRepeat it starts once more after ten frames; then it walks on, is dizzy or dies */
         if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
@@ -4462,6 +4560,7 @@ void cEmBase::em_r1_dm_back()
     }
 }
 
+/* The one who struck pulls it near (ATK_KIND_HIKIYOSE). */
 void cEmBase::em_r1_dm_hikiyose()
 {
     MTX mat;
@@ -4471,7 +4570,7 @@ void cEmBase::em_r1_dm_hikiyose()
     f32 dist;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to fly; looks for the one who struck, by uniqueId when it is not the player */
         motion.setMotion(motionPtr, MOT_DM_FLY, NULL, 0, sequencePtr, MOT_DM_FLY, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         if (dm.emflg & EMFLG_PL) {
@@ -4504,7 +4603,8 @@ void cEmBase::em_r1_dm_hikiyose()
         timer = 0;
         timer1 = GameRnd(); /* not used */
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* flies to him, until it is near or 40 frames are over */
         emBaseFlgDm |= DMFLG_LOW;
         if (get_motStopTimer())
             break;
@@ -4530,10 +4630,11 @@ void cEmBase::em_r1_dm_hikiyose()
             }
         }
         break;
-    case 2: /* nothing leads here */
+    case 2: /* never reached */
         motion.setMotion(motionPtr, MOT_DM_BOUND_AO, NULL, 0, sequencePtr, MOT_DM_BOUND_AO, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 3:
         emBaseFlgDm |= DMFLG_LOW;
         if (get_motStopTimer())
@@ -4558,6 +4659,7 @@ void cEmBase::em_r1_dm_hikiyose()
     }
 }
 
+/* It is run through (ATK_KIND_KUSI). */
 void cEmBase::em_r1_dm_kusi()
 {
     VEC move;
@@ -4569,7 +4671,7 @@ void cEmBase::em_r1_dm_kusi()
 
     emBaseFlgDm |= DMFLG_KUSI;
     switch (rno2) {
-    case 0:
+    case 0: /* hangs there, a little above the ground */
         motion.setMotion(motionPtr, MOT_DM_BACK, NULL, 0, sequencePtr, MOT_DM_BACK, 12.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_STOP);
         timer = 0;
@@ -4579,7 +4681,8 @@ void cEmBase::em_r1_dm_kusi()
         gravity = 0.0f;
         pos[1] += GameRand_set_sp0_1() * 5.0f + 5.0f;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* for 60 frames */
         emBaseFlgDm |= DMFLG_KUSI;
         motion.moveMotion();
         if (--timer1 <= 0)
@@ -4587,13 +4690,14 @@ void cEmBase::em_r1_dm_kusi()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* comes free and sinks to the ground */
         speedY = -0.3f;
         gravity = 0.0f;
         motion.setMotion(motionPtr, MOT_DM_BACK, NULL, 0, sequencePtr, MOT_DM_BACK, 12.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* staggers; then it walks on or dies */
         emBaseFlgDm |= DMFLG_LOW;
         if (get_motStopTimer())
             break;
@@ -4615,6 +4719,7 @@ void cEmBase::em_r1_dm_kusi()
     }
 }
 
+/* It stumbles towards the one who struck (ATK_KIND_HIKIYOSE2). */
 void cEmBase::em_r1_dm_hikiyose2()
 {
     MTX mat;
@@ -4631,7 +4736,8 @@ void cEmBase::em_r1_dm_hikiyose2()
         dmMove[2] = dmZmove;
         dmMove[3] = 1.0f;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* stumbles; then it walks on, is dizzy or dies */
         emBaseFlgDm |= DMFLG_LOW;
         if (get_motStopTimer())
             break;
@@ -4660,6 +4766,7 @@ void cEmBase::em_r1_dm_hikiyose2()
     }
 }
 
+/* Somebody holds it and sucks its life out (setSuitori). */
 void cEmBase::em_r1_dm_suitori()
 {
     VEC move;
@@ -4667,11 +4774,12 @@ void cEmBase::em_r1_dm_suitori()
 
     setDmCnt(1);
     switch (rno2) {
-    case 0:
+    case 0: /* stands still in one picture of the motion */
         motion.setMotion(motionPtr, MOT_DM_BACK, NULL, 0, sequencePtr, MOT_DM_BACK, 12.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_STOP);
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* loses one point of life in each frame until it is let go (onMatFlag); a friend keeps the last one */
         motion.moveMotion();
         if (emflg & EMFLG_FRIEND) {
             if (hp > 1)
@@ -4698,15 +4806,17 @@ void cEmBase::em_r1_dm_suitori()
     }
 }
 
+/* It sticks to a snowball (setYukidama). */
 void cEmBase::em_r1_dm_yukidama()
 {
     setDmCnt(10);
     switch (rno2) {
-    case 0:
+    case 0: /* stands still in one picture of the motion */
         motion.setMotion(motionPtr, MOT_DM_FLY, NULL, 0, sequencePtr, MOT_DM_FLY, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_STOP);
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* until the snowball is gone; then it flies up */
         motion.moveMotion();
         if (!onMatFlag || *onMatFlag == 0) {
             yukidamaEndSet();
@@ -4718,6 +4828,7 @@ void cEmBase::em_r1_dm_yukidama()
     }
 }
 
+/* The style RYUHA_MEGUMI has hit it (ATK_KIND_MEGUMI). */
 void cEmBase::em_r1_dm_megumi()
 {
     VEC move;
@@ -4725,7 +4836,7 @@ void cEmBase::em_r1_dm_megumi()
 
     setDmCnt(2);
     switch (rno2) {
-    case 0:
+    case 0: /* stands still in one picture of the motion, with the effect */
         motion.setMotion(motionPtr, MOT_DM_BACK, NULL, 0, sequencePtr, MOT_DM_BACK, 12.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_STOP);
         timer = 0;
@@ -4734,7 +4845,8 @@ void cEmBase::em_r1_dm_megumi()
         emBaseFlg |= EMBASEFLG_NO_FADE;
         effect_sys.emi_set(EFF_DM_MEGUMI, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* turns round and round; after 60 frames it fades away and is taken away */
         emBaseFlgDm |= DMFLG_LOW;
         if (get_motStopTimer())
             break;
@@ -4758,6 +4870,7 @@ void cEmBase::em_r1_dm_megumi()
     }
 }
 
+/* It staggers from a common blow. */
 void cEmBase::em_r1_dm_noke()
 {
     MTX mat;
@@ -4766,7 +4879,7 @@ void cEmBase::em_r1_dm_noke()
     VEC turn;
 
     switch (rno2) {
-    case 0: {
+    case 0: { /* begins to stagger, with one of two motions */
         switch (GameRnd() & 1) {
         case 0:
             motion.setMotion(motionPtr, MOT_DM_NOKE, NULL, 0, sequencePtr, MOT_DM_NOKE, 0.0f, 0.0f,
@@ -4789,7 +4902,8 @@ void cEmBase::em_r1_dm_noke()
         if (dmRepeat)
             timer2 = 0;
     }
-    case 1:
+        /* fall through */
+    case 1: /* staggers; with dmRepeat it starts once more after ten frames; it may raise its guard, and at the end it walks on, is dizzy or dies */
         if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
@@ -4848,13 +4962,14 @@ void cEmBase::em_r1_dm_noke()
     }
 }
 
+/* It staggers from a heavy blow (POWER_HEAVY). */
 void cEmBase::em_r1_dm_noke_big()
 {
     MTX mat;
     VEC slide;
 
     switch (rno2) {
-    case 0: {
+    case 0: { /* begins to stagger, with one of two motions */
         switch (GameRnd() & 1) {
         case 0:
             motion.setMotion(motionPtr, MOT_DM_NOKE_BIG, NULL, 0, sequencePtr, MOT_DM_NOKE_BIG, (int)(GameRnd() % 5),
@@ -4878,7 +4993,8 @@ void cEmBase::em_r1_dm_noke_big()
         if (dmRepeat)
             timer2 = 0;
     }
-    case 1: {
+        /* fall through */
+    case 1: { /* staggers, with dust or water at its feet; the rest as in em_r1_dm_noke() */
         if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
@@ -4975,6 +5091,7 @@ void cEmBase::em_r1_dm_noke_big()
     }
 }
 
+/* The same, chosen by chance: it reels on for a while. */
 void cEmBase::em_r1_dm_noke_big_yoroke()
 {
     MTX mat;
@@ -4983,7 +5100,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to stagger */
         motion.setMotion(motionPtr, MOT_DM_YOROKE_START, NULL, 0, sequencePtr, MOT_DM_YOROKE_START,
                          (int)(GameRnd() % 5), 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         dmMove[0] = 0.0f;
@@ -4995,7 +5112,8 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
         rno2++;
         if (dmRepeat)
             timer2 = 0;
-    case 1:
+        /* fall through */
+    case 1: /* staggers, with dust or water at its feet; with dmRepeat it starts once more after ten frames */
         if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
@@ -5066,7 +5184,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* begins to reel */
         motion.setMotion(motionPtr, MOT_DM_YOROKE_LOOP, NULL, 0, sequencePtr, MOT_DM_YOROKE_LOOP, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         dmMove[0] = 0.0f;
@@ -5075,7 +5193,8 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
         dmMove[3] = 1.0f;
         timer = 0;
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* reels on until it is slow enough */
         setDmCnt(1);
         emBaseFlgDm |= DMFLG_LOW;
         if (get_motStopTimer())
@@ -5123,11 +5242,12 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
         capVu0AddVectorXYZ(pos, pos, slide);
         dmMove[2] *= 0.7f;
         break;
-    case 4:
+    case 4: /* finds its feet */
         motion.setMotion(motionPtr, MOT_DM_YOROKE_END, NULL, 0, sequencePtr, MOT_DM_YOROKE_END, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-    case 5:
+        /* fall through */
+    case 5: /* at the end of the motion it walks on, is dizzy or dies */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -5153,13 +5273,14 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
     }
 }
 
+/* Its guard has stopped a blow. Nothing leads here; em_r1_dm_hajiki_r() is the one in use. */
 void cEmBase::em_r1_dm_hajiki_l()
 {
     VEC slide;
     MTX mat;
 
     switch (rno2) {
-    case 0: {
+    case 0: { /* stops the blow, which pushes it back */
         motion.setMotion(motionPtr, mot_no_ret_g_hajiki_l(), NULL, 0, sequencePtr, mot_no_ret_g_hajiki_l(), 0.0f,
                          30.0f, defMotFlg | MOT_FLG_DEFAULT);
         effect_sys.emi_set(EFF_COM_GUARD, getPartsPtr(PARTS_HEAD)->getWMat2()[3], NULL, NULL, this, 0,
@@ -5180,7 +5301,8 @@ void cEmBase::em_r1_dm_hajiki_l()
             setKakare();
         rno2++;
     }
-    case 1: {
+        /* fall through */
+    case 1: { /* at the end of the motion it guards on, but a general may strike back or jump away from the player */
         emBaseFlg |= EMBASEFLG_GUARD;
         if (get_motStopTimer())
             break;
@@ -5190,7 +5312,7 @@ void cEmBase::em_r1_dm_hajiki_l()
                 switch (dm.atk.type) {
                 case cPl::CPL_ATK_TYPE_L:
                 case cPl::CPL_ATK_TYPE_FIRE_SHOT:
-                    switch (dm.atk.no) {
+                    switch (dm.atk.no) { /* the later in the row of blows, the more often it strikes back */
                     case 5:
                         if (GameRnd() > 240) {
                             setRno01(R0_MOVE, R1_B_ATK01);
@@ -5274,13 +5396,14 @@ void cEmBase::em_r1_dm_hajiki_l()
     }
 }
 
+/* Its guard has stopped a blow (guard_move). */
 void cEmBase::em_r1_dm_hajiki_r()
 {
     VEC slide;
     MTX mat;
 
     switch (rno2) {
-    case 0: {
+    case 0: { /* stops the blow, which pushes it back */
         motion.setMotion(motionPtr, mot_no_ret_g_hajiki_r(), NULL, 0, sequencePtr, mot_no_ret_g_hajiki_r(), 0.0f,
                          30.0f, defMotFlg | MOT_FLG_DEFAULT);
         effect_sys.emi_set(EFF_COM_GUARD, getPartsPtr(PARTS_HEAD)->getWMat2()[3], NULL, NULL, this, 0,
@@ -5302,7 +5425,8 @@ void cEmBase::em_r1_dm_hajiki_r()
         timer = 0;
         rno2++;
     }
-    case 1: {
+        /* fall through */
+    case 1: { /* at the end of the motion it guards on, but a general may strike back or jump away from the player */
         emBaseFlg |= EMBASEFLG_GUARD;
         if (get_motStopTimer())
             break;
@@ -5313,7 +5437,7 @@ void cEmBase::em_r1_dm_hajiki_r()
                 switch (dm.atk.type) {
                 case cPl::CPL_ATK_TYPE_L:
                 case cPl::CPL_ATK_TYPE_FIRE_SHOT:
-                    switch (dm.atk.no) {
+                    switch (dm.atk.no) { /* the later in the row of blows, the more often it strikes back */
                     case 5:
                         if (GameRnd() > 240) {
                             setRno01(R0_MOVE, R1_B_ATK01);
@@ -5397,13 +5521,14 @@ void cEmBase::em_r1_dm_hajiki_r()
     }
 }
 
+/* Its guard was broken (guard_move). */
 void cEmBase::em_r1_dm_hajikare()
 {
     VEC slide;
     MTX mat;
 
     switch (rno2) {
-    case 0: {
+    case 0: { /* reels back */
         motion.setMotion(motionPtr, mot_no_ret_g_hajikare(), NULL, 0, sequencePtr, mot_no_ret_g_hajikare(), 0.0f,
                          30.0f, defMotFlg | MOT_FLG_DEFAULT);
         f32 (*partsPos)[4] = getPartsPtr(PARTS_HEAD)->getWMat2();
@@ -5425,7 +5550,8 @@ void cEmBase::em_r1_dm_hajikare()
         }
         rno2++;
     }
-    case 1: {
+        /* fall through */
+    case 1: { /* at the end of the motion it guards again, but a general may jump away from the player */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -5456,27 +5582,30 @@ void cEmBase::em_r1_dm_hajikare()
     }
 }
 
+/* A jump to the place of set_moveXZ_jumping(). */
 void cEmBase::em_r1_move_jump_up()
 {
     emBaseFlg2 |= EMBASEFLG2_JUMP;
     switch (rno2) {
-    case 0:
+    case 0: /* leaves the ground; for 20 frames nothing hits it */
         motion.setMotion(motionPtr, MOT_JUMP_UP, NULL, 0, sequencePtr, MOT_JUMP_UP, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_LOOP);
         rno2++;
         speedY = jumpSpeed;
         gravity = gravityDef;
         setDmCnt(20);
-    case 1:
+        /* fall through */
+    case 1: /* on the way up */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion())
             rno2++;
         break;
-    case 2:
+    case 2: /* at the top */
         motion.setMotion(motionPtr, MOT_JUMP_TOP, NULL, 0, sequencePtr, MOT_JUMP_TOP, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_LOOP);
         rno2++;
+        /* fall through */
     case 3:
         if (get_motStopTimer())
             break;
@@ -5486,16 +5615,18 @@ void cEmBase::em_r1_move_jump_up()
     }
 }
 
+/* A general catches himself in the air after a blow, and goes on as in a jump. */
 void cEmBase::em_r1_move_jump_top()
 {
     emBaseFlg2 |= EMBASEFLG2_JUMP;
     switch (rno2) {
-    case 0:
+    case 0: /* a little way up again */
         motion.setMotion(motionPtr, MOT_JUMP_TOP, NULL, 0, sequencePtr, MOT_JUMP_TOP, 8.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_LOOP);
         rno2++;
         speedY = 1.38f;
         gravity = gravityDef;
+        /* fall through */
     case 1:
         if (get_motStopTimer())
             break;
@@ -5505,6 +5636,7 @@ void cEmBase::em_r1_move_jump_top()
     }
 }
 
+/* The way down of a jump. */
 void cEmBase::em_r1_move_jump_down()
 {
     emBaseFlg2 |= EMBASEFLG2_JUMP;
@@ -5513,7 +5645,8 @@ void cEmBase::em_r1_move_jump_down()
         motion.setMotion(motionPtr, MOT_JUMP_DOWN, NULL, 0, sequencePtr, MOT_JUMP_DOWN, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_LOOP);
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* turns to its target while it falls; moveY_jumpD() ends it on the ground */
         ang[1] = Muki_plus_y(pos, targetPos, ang[1], PI / 180.0f * 5.0f);
         if (get_motStopTimer())
             break;
@@ -5522,6 +5655,7 @@ void cEmBase::em_r1_move_jump_down()
     }
 }
 
+/* It lands after a jump (moveY_jumpD). */
 void cEmBase::em_r1_move_jump_ground()
 {
     VEC move;
@@ -5532,7 +5666,8 @@ void cEmBase::em_r1_move_jump_ground()
         motion.setMotion(motionPtr, MOT_JUMP_GROUND, NULL, 0, sequencePtr, MOT_JUMP_GROUND, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* at the end of the motion it waits or strikes, by chance */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {

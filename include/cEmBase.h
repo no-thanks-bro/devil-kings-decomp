@@ -63,8 +63,8 @@ public:
         R1_DM_PIYO,             /* it is dizzy */
         R1_DM_TATAKITUKE,       /* it hits the ground on its back; nothing sets it */
         R1_DM_KABE_DOWN,        /* it has flown against a wall and sinks down */
-        R1_DM_HAJIKI_L,         /* its guard holds; it may strike back */
-        R1_DM_HAJIKI_R,
+        R1_DM_HAJIKI_L,         /* its guard holds; nothing sets this one, */
+        R1_DM_HAJIKI_R,         /* always this one; it may strike back */
         R1_DM_HAJIKARE,         /* its guard is broken */
         R1_DM_UKI_UTU_START,    /* it is thrown up, face down */
         R1_DM_UKI_AO_START,     /* and face up */
@@ -383,7 +383,7 @@ public:
     f32 defence;              /* 0x7EC */
     s16 noGroundTime;         /* 0x7F0: frames without ground under it */
     u8 field_0x7f2[0x2];      /* 0x7F2: padding */
-    int tobiNo;               /* 0x7F4: what it is about to throw (cTobiCtrl), -1 = nothing */
+    int tobiNo;               /* 0x7F4: what it is about to throw (cTobiCtrl), -1 = nothing; the players have TOBI_NONE for it */
     s16 scrSetTime;           /* 0x7F8: frames until it looks at the walls again */
     s16 scrSetTimeMax;        /* 0x7FA */
     f32 turnStep;             /* 0x7FC: how far it turns in a frame */

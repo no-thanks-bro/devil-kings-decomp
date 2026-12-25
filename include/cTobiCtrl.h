@@ -18,7 +18,7 @@ struct TOBI_ATTACK_DATA
 
 enum
 {
-    TOBI_NONE = 0x7FFFFFFF /* in place of the number of something thrown */
+    TOBI_NONE = 0x7FFFFFFF /* cPl::tobiNo: nothing; the enemies (cEmBase::tobiNo) have the -1 of Tobi_Standby() for it */
 };
 
 /* Tobi_ChangeData(): this value stays as it is. */

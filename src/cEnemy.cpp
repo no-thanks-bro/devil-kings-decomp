@@ -238,6 +238,7 @@ void cEnemy::setDamageParamAngY()
             dmAngY = atan2f(dir[0], dir[2]);
             break;
         }
+        /* fall through */
     default:
         dmAngY = dm.ang;
         break;

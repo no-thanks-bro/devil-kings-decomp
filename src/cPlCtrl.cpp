@@ -404,6 +404,7 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
         break;
     case LORD_RANMARU:
         setTamaLoad(EM_ID_TAMA_ARROWRAIN);
+        /* fall through */
     case EM_ID_PL_TOP + LORD_RANMARU:
         setTamaLoad(EM_ID_TAMA_PL07_L_ATTACK);
         if (plId == EM_ID_PL_TOP + LORD_RANMARU)
@@ -417,6 +418,7 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
         break;
     case LORD_SASUKE:
         EmCtrl.EmDataLoad(EM_ID_WEP_PL09_BUNSHIN);
+        /* fall through */
     case EM_ID_PL_TOP + LORD_SASUKE:
         EmCtrl.EmDataLoad(EM_ID_WEP_PL09_07);
         LoadWeapon(plId, ryuha);
@@ -429,6 +431,7 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
     case PL_ID_MECHA:
         EmCtrl.EmDataLoad(EM_ID_WEP_PL11_SP);
         setTamaLoad(EM_ID_TAMA_PL11_SP);
+        /* fall through */
     case EM_ID_PL_TOP + LORD_XAVIER:
     case EM_ID_PL_TOP + PL_ID_MECHA:
         LoadWeapon(plId, ryuha);
@@ -441,6 +444,7 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
         break;
     case LORD_TADAKATSU:
         EmCtrl.EmDataLoad(EM_ID_WEP_PL13_SP);
+        /* fall through */
     case EM_ID_PL_TOP + LORD_TADAKATSU:
         EmCtrl.EmDataLoad(EM_ID_WEP_PL13_MODE);
         LoadWeapon(plId, ryuha);
@@ -614,14 +618,33 @@ void cPlCtrl::set_PlEquipSet(u16 no, s16 item, u8 value)
     equip[no].value = value;
 }
 
-/* Works out what the three items do; three pieces of one set have an effect of their own. */
+/* The sets of three items, by PL_EQUIP_... that all three together give. Each piece is one bit. */
+enum
+{
+    EQUIP_SET_SPEED,
+    EQUIP_SET_RESURRECT,
+    EQUIP_SET_COMBO_DOUBLE,
+    EQUIP_SET_ATK_HP_SUB,
+    EQUIP_SET_ATK_DM,
+    EQUIP_SET_ATK_NO_HP_ADD,
+    EQUIP_SET_NO_HP_ADD,
+    EQUIP_SET_ATK_NO_GUARD,
+    EQUIP_SET_NO_GUARD,
+    EQUIP_SET_ONE_HIT,
+    EQUIP_SET_ONE_HIT_2,
+    EQUIP_SET_MAX,
+    EQUIP_SET_ALL = 0x7
+};
+
+/* Works out what the three items do; three pieces of one set have an effect of their own.
+   The cases are the numbers of the items (PL_EQUIP_WORK::no). */
 void cPlCtrl::setPlEquipData()
 {
-    u8 set[11];
+    u8 set[EQUIP_SET_MAX];
     u16 i;
 
     equipBit[0] = equipBit[1] = 0;
-    for (i = 0; i < 11; i++)
+    for (i = 0; i < EQUIP_SET_MAX; i++)
         set[i] = 0;
     eqAddItemNum = 0;
     eqAddItemRareNum = 0;
@@ -680,13 +703,13 @@ void cPlCtrl::setPlEquipData()
             setPlEquipBit(PL_EQUIP_SHINGEN);
             break;
         case 16:
-            set[0] |= 1;
+            set[EQUIP_SET_SPEED] |= 1;
             break;
         case 17:
-            set[0] |= 2;
+            set[EQUIP_SET_SPEED] |= 2;
             break;
         case 18:
-            set[0] |= 4;
+            set[EQUIP_SET_SPEED] |= 4;
             break;
         case 19:
             setPlEquipBit(PL_EQUIP_NO_FIRE);
@@ -707,22 +730,22 @@ void cPlCtrl::setPlEquipData()
             setPlEquipBit(PL_EQUIP_HAJIKI_DOUBLE);
             break;
         case 25:
-            set[1] |= 1;
+            set[EQUIP_SET_RESURRECT] |= 1;
             break;
         case 26:
-            set[1] |= 2;
+            set[EQUIP_SET_RESURRECT] |= 2;
             break;
         case 27:
-            set[1] |= 4;
+            set[EQUIP_SET_RESURRECT] |= 4;
             break;
         case 28:
-            set[2] |= 1;
+            set[EQUIP_SET_COMBO_DOUBLE] |= 1;
             break;
         case 29:
-            set[2] |= 2;
+            set[EQUIP_SET_COMBO_DOUBLE] |= 2;
             break;
         case 30:
-            set[2] |= 4;
+            set[EQUIP_SET_COMBO_DOUBLE] |= 4;
             break;
         case 31:
             setPlEquipBit(PL_EQUIP_SHIELD_BREAK);
@@ -771,79 +794,79 @@ void cPlCtrl::setPlEquipData()
             setPlEquipBit(PL_EQUIP_COMBO_TIME);
             break;
         case 48:
-            set[3] |= 1;
+            set[EQUIP_SET_ATK_HP_SUB] |= 1;
             break;
         case 49:
-            set[3] |= 2;
+            set[EQUIP_SET_ATK_HP_SUB] |= 2;
             break;
         case 50:
-            set[3] |= 4;
+            set[EQUIP_SET_ATK_HP_SUB] |= 4;
             break;
         case 51:
-            set[4] |= 1;
+            set[EQUIP_SET_ATK_DM] |= 1;
             break;
         case 52:
-            set[4] |= 2;
+            set[EQUIP_SET_ATK_DM] |= 2;
             break;
         case 53:
-            set[4] |= 4;
+            set[EQUIP_SET_ATK_DM] |= 4;
             break;
         case 54:
-            set[5] |= 1;
+            set[EQUIP_SET_ATK_NO_HP_ADD] |= 1;
             break;
         case 55:
-            set[5] |= 2;
+            set[EQUIP_SET_ATK_NO_HP_ADD] |= 2;
             break;
         case 56:
-            set[5] |= 4;
+            set[EQUIP_SET_ATK_NO_HP_ADD] |= 4;
             break;
         case 57:
-            set[6] |= 1;
+            set[EQUIP_SET_NO_HP_ADD] |= 1;
             break;
         case 58:
-            set[6] |= 2;
+            set[EQUIP_SET_NO_HP_ADD] |= 2;
             break;
         case 59:
-            set[6] |= 4;
+            set[EQUIP_SET_NO_HP_ADD] |= 4;
             break;
         case 60:
-            set[7] |= 1;
+            set[EQUIP_SET_ATK_NO_GUARD] |= 1;
             break;
         case 61:
-            set[7] |= 2;
+            set[EQUIP_SET_ATK_NO_GUARD] |= 2;
             break;
         case 62:
-            set[7] |= 4;
+            set[EQUIP_SET_ATK_NO_GUARD] |= 4;
             break;
         case 63:
-            set[8] |= 1;
+            set[EQUIP_SET_NO_GUARD] |= 1;
             break;
         case 64:
-            set[8] |= 2;
+            set[EQUIP_SET_NO_GUARD] |= 2;
             break;
         case 65:
-            set[8] |= 4;
+            set[EQUIP_SET_NO_GUARD] |= 4;
             break;
         case 66:
-            setPlEquipBit(40);
+            setPlEquipBit(40); /* nothing asks for it */
             break;
         case 67:
-            set[9] |= 1;
+            set[EQUIP_SET_ONE_HIT] |= 1;
             break;
         case 68:
-            set[9] |= 2;
+            set[EQUIP_SET_ONE_HIT] |= 2;
             break;
         case 69:
-            set[9] |= 4;
+            set[EQUIP_SET_ONE_HIT] |= 4;
             break;
         case 70:
-            set[10] |= 1;
+            set[EQUIP_SET_ONE_HIT_2] |= 1;
             break;
         case 71:
-            set[10] |= 2;
+            set[EQUIP_SET_ONE_HIT_2] |= 2;
             break;
         case 72:
-            set[10] |= 4;
+            set[EQUIP_SET_ONE_HIT_2] |= 4;
             break;
         case 73:
             setPlEquipBit(PL_EQUIP_HP_GAUGE);
@@ -871,42 +894,42 @@ void cPlCtrl::setPlEquipData()
             break;
         }
     }
-    for (i = 0; i < 11; i++) {
-        if ((set[i] & 7) == 7) {
+    for (i = 0; i < EQUIP_SET_MAX; i++) {
+        if ((set[i] & EQUIP_SET_ALL) == EQUIP_SET_ALL) {
             switch (i) {
-            case 0:
+            case EQUIP_SET_SPEED:
                 setPlEquipBit(PL_EQUIP_SPEED);
                 break;
-            case 1:
+            case EQUIP_SET_RESURRECT:
                 setPlEquipBit(PL_EQUIP_RESURRECT);
                 break;
-            case 2:
+            case EQUIP_SET_COMBO_DOUBLE:
                 setPlEquipBit(PL_EQUIP_COMBO_DOUBLE);
                 break;
-            case 3:
+            case EQUIP_SET_ATK_HP_SUB:
                 setPlEquipBit(PL_EQUIP_ATK_HP_SUB);
                 break;
-            case 4:
+            case EQUIP_SET_ATK_DM:
                 setPlEquipBit(PL_EQUIP_ATK_DM);
                 break;
-            case 5:
+            case EQUIP_SET_ATK_NO_HP_ADD:
                 setPlEquipBit(PL_EQUIP_ATK_NO_HP_ADD);
                 break;
-            case 6:
+            case EQUIP_SET_NO_HP_ADD:
                 setPlEquipBit(PL_EQUIP_NO_HP_ADD);
                 eqAddItemRareNum += 3;
                 break;
-            case 7:
+            case EQUIP_SET_ATK_NO_GUARD:
                 setPlEquipBit(PL_EQUIP_ATK_NO_GUARD);
                 break;
-            case 8:
+            case EQUIP_SET_NO_GUARD:
                 setPlEquipBit(PL_EQUIP_NO_GUARD);
                 eqAddItemNum += 5;
                 break;
-            case 9:
+            case EQUIP_SET_ONE_HIT:
                 setPlEquipBit(PL_EQUIP_ONE_HIT);
                 break;
-            case 10:
+            case EQUIP_SET_ONE_HIT_2:
                 setPlEquipBit(PL_EQUIP_ONE_HIT_2);
                 eqAddItemRareNum += 5;
                 break;

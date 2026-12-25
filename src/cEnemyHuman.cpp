@@ -919,8 +919,8 @@ void cEnemyHuman::setYukidama(cObj *obj, u32 partsNo, u8 *flag)
     case EM_TYPE_MACHINE:
     case EM_TYPE_OBJECT:
     case EM_TYPE_KIBA:
-    case 27:
-    case 28:
+    case EM_TYPE_DEMOLITION:
+    case EM_TYPE_DENREI:
     case EM_TYPE_UMA:
     case EM_TYPE_EMPL:
         return;
@@ -947,8 +947,8 @@ int cEnemyHuman::setSuitori(cObj *obj, u32 partsNo, u8 *flag)
     case EM_TYPE_MACHINE:
     case EM_TYPE_OBJECT:
     case EM_TYPE_KIBA:
-    case 27:
-    case 28:
+    case EM_TYPE_DEMOLITION:
+    case EM_TYPE_DENREI:
     case EM_TYPE_UMA:
     case EM_TYPE_EMPL:
         return 0;

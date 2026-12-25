@@ -505,6 +505,8 @@ void cPl::Dm_ck()
                     }
                     if (dm.emflg & EMFLG_PL) {
                         cPl *pl = PlCtrl.pPl;
+                        /* A blow that repeats itself (dmRepeat) counts one more for the combo: with the fourth of the six weapons
+                           of every character, and with the sixth one of these five */
                         if (pl->wepKind == 3)
                             add++;
                         if (pl->wepKind == 5) {
@@ -562,6 +564,8 @@ void cPl::Dm_ck()
                 }
                 if (dm.emflg & EMFLG_PL) {
                     cPl *pl = PlCtrl.pPl;
+                    /* A blow that repeats itself (dmRepeat) counts one more for the combo: with the fourth of the six weapons
+                       of every character, and with the sixth one of these five */
                     if (pl->wepKind == 3)
                         add++;
                     if (pl->wepKind == 5) {
@@ -1866,6 +1870,7 @@ void cPl::blur_set_KARI()
     blurStep = 1;
 }
 
+/* Lines over the picture. Started by blur_set_KARI(). */
 void cPl::blur_move_KARI()
 {
     VEC col;
@@ -1874,13 +1879,13 @@ void cPl::blur_move_KARI()
     col[2] = 255.0f;
     col[3] = 12.0f;
     switch (blurStep) {
-    case 1:
+    case 1: /* begins with full strength */
         blurTime = 0;
         blurPower = 80;
         filter_sys.ReqBlurEffLines(101, 10, 80, 30, 100, 100, 0, 0, 1, 10, 0, 360, col);
         blurStep++;
         /* fall through */
-    case 2:
+    case 2: /* after 100 frames it gets weaker, until nothing is left */
         blurTime++;
         if ((s16)blurTime >= 100) {
             blurPower -= 2;
@@ -2128,6 +2133,7 @@ int cPl::set_lAttack(EMPL_ACTION *, int step)
     return 1;
 }
 
+/* One of the two styles. */
 int cPl::set_RyuhaAttack(EMPL_ACTION *, u32 no)
 {
     if (no >= 3)
@@ -2135,7 +2141,7 @@ int cPl::set_RyuhaAttack(EMPL_ACTION *, u32 no)
     if (!ck_ryuhaStart(no))
         return 1;
     switch (emplActStep) {
-    case 0:
+    case 0: /* presses the button until the style has begun */
         ryuhaSel = no;
         if (ryuhaSel == 0)
             padTrg |= PL_PAD_RYUHA0;
@@ -2144,7 +2150,7 @@ int cPl::set_RyuhaAttack(EMPL_ACTION *, u32 no)
         if (nowAttackType == ryuhaNo[(u8)ryuhaSel] + CPL_ATK_TYPE_RYUHA0)
             emplActStep++;
         break;
-    case 1:
+    case 1: /* until it is over */
         if (nowAttackType != ryuhaNo[(u8)ryuhaSel] + CPL_ATK_TYPE_RYUHA0)
             return 1;
         break;
@@ -2152,18 +2158,19 @@ int cPl::set_RyuhaAttack(EMPL_ACTION *, u32 no)
     return 0;
 }
 
+/* A jump with the light attack in the air. */
 int cPl::set_lJumpAttack(EMPL_ACTION *)
 {
     if (spStatFlag & SP_STAT_NO_JUMP)
         return 0;
     switch (emplActStep) {
-    case 0:
+    case 0: /* presses the button for the jump */
         emplActTimer = 0;
         padTrg |= PL_PAD_JUMP;
         padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
         emplActStep++;
         break;
-    case 1:
+    case 1: /* goes on with it until it is in the air */
         if (plFlag & PLFLG_AIR) {
             emplActStep = 2;
         } else {
@@ -2171,7 +2178,7 @@ int cPl::set_lJumpAttack(EMPL_ACTION *)
             padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
         }
         break;
-    case 2:
+    case 2: /* presses the one for the attack as soon as it falls, until it lands */
         if (plStatusOld & PL_STATUS_JUMP_D) {
             padTrg |= PL_PAD_L_ATTACK;
             padTrg &= ~PL_PAD_JUMP;
@@ -2196,7 +2203,7 @@ int cPl::set_lJumpAttack(EMPL_ACTION *)
             return 1;
         }
         break;
-    case 3:
+    case 3: /* never reached */
         if ((plStatusOld & PL_STATUS_JUMP_LAND) || (plFlag & PLFLG_GROUND)) {
             padTrg &= ~PL_PAD_L_ATTACK;
             return 1;
@@ -2206,18 +2213,19 @@ int cPl::set_lJumpAttack(EMPL_ACTION *)
     return 0;
 }
 
+/* The same with the heavy attack. */
 int cPl::set_hJumpAttack(EMPL_ACTION *)
 {
     if (spStatFlag & SP_STAT_NO_JUMP)
         return 0;
     switch (emplActStep) {
-    case 0:
+    case 0: /* presses the button for the jump */
         emplActTimer = 0;
         padTrg |= PL_PAD_JUMP;
         padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
         emplActStep++;
         break;
-    case 1:
+    case 1: /* goes on with it until it is in the air */
         if (plFlag & PLFLG_AIR) {
             emplActStep = 2;
         } else if (!(plStatusOld & PL_STATUS_JUMP_U)) {
@@ -2225,7 +2233,7 @@ int cPl::set_hJumpAttack(EMPL_ACTION *)
             padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
         }
         break;
-    case 2:
+    case 2: /* presses the one for the attack as soon as it falls, until the attack has begun */
         if (plStatusOld & PL_STATUS_JUMP_D) {
             padTrg |= PL_PAD_L2_ATTACK;
             padTrg &= ~PL_PAD_JUMP;
@@ -2246,7 +2254,7 @@ int cPl::set_hJumpAttack(EMPL_ACTION *)
             return 1;
         }
         break;
-    case 3:
+    case 3: /* until it lands */
         if ((plStatusOld & PL_STATUS_JUMP_LAND) || (plFlag & PLFLG_GROUND)) {
             padTrg &= ~PL_PAD_L2_ATTACK;
             return 1;
@@ -2350,6 +2358,7 @@ int cPl::set_Ukagai(EMPL_ACTION *)
     return 1;
 }
 
+/* It gets out of the way to the left; the three behind it do the same to the other sides. */
 int cPl::set_Kaihi_L(EMPL_ACTION *)
 {
     if (plStatusOld & PL_STATUS_NO_GUARD) {
@@ -2357,17 +2366,17 @@ int cPl::set_Kaihi_L(EMPL_ACTION *)
         return 1;
     }
     switch (emplActStep) {
-    case 0:
+    case 0: /* holds the button of the guard and gives the direction */
         padOn |= PL_PAD_GUARD;
         kaihiDir |= PL_KAIHI_L;
         emplActStep++;
         /* fall through */
-    case 1:
+    case 1: /* until it moves */
         padOn |= PL_PAD_GUARD;
         if (plStatusOld & PL_STATUS_KAIHI)
             emplActStep++;
         return 0;
-    case 2:
+    case 2: /* until it is over */
         if (plStatusOld & PL_STATUS_KAIHI)
             return 0;
         break;
@@ -2383,7 +2392,7 @@ int cPl::set_Kaihi_R(EMPL_ACTION *)
         return 1;
     }
     switch (emplActStep) {
-    case 0:
+    case 0: /* as in set_Kaihi_L() */
         padOn |= PL_PAD_GUARD;
         kaihiDir |= PL_KAIHI_R;
         emplActStep++;
@@ -2409,7 +2418,7 @@ int cPl::set_Kaihi_M(EMPL_ACTION *)
         return 1;
     }
     switch (emplActStep) {
-    case 0:
+    case 0: /* as in set_Kaihi_L() */
         padOn |= PL_PAD_GUARD;
         kaihiDir |= PL_KAIHI_M;
         emplActStep++;
@@ -2435,7 +2444,7 @@ int cPl::set_Kaihi_B(EMPL_ACTION *)
         return 1;
     }
     switch (emplActStep) {
-    case 0:
+    case 0: /* as in set_Kaihi_L() */
         padOn |= PL_PAD_GUARD;
         kaihiDir |= PL_KAIHI_B;
         emplActStep++;
@@ -2471,16 +2480,17 @@ int cPl::set_IF(EMPL_ACTION *act)
     return 1;
 }
 
+/* It gathers its strength, by chance. */
 int cPl::set_Tame(EMPL_ACTION *act)
 {
     switch (emplActStep) {
-    case 0:
+    case 0: /* presses the button */
         if (!set_Rnd_Ck(act))
             return 1;
         emplActStep++;
         padOn |= PL_PAD_TAME;
         break;
-    case 1:
+    case 1: /* until it is over */
         if (rno1 == PL_RNO1_TAME)
             return 0;
         return 1;
