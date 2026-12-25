@@ -67,7 +67,8 @@ public:
         rno2 = 0;
     }
     /* Changes the attack point no for the current attack: its position pos and its range (work). Some weapons change their tables
-       attackPos and attackRange instead, which counts from the next frame on. */
+       attackPos and attackRange instead: attack() has read those of the point no already, so for this point that counts from the next
+       frame on, for the points after it at once. */
     virtual void attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work) = 0;
 
     u32 wepStatus;                           /* 0x640 */
