@@ -21,10 +21,6 @@ Read with `process/queue.md`. Delete a point when it is done.
 **Rulings of the main session.** The step enums the menus already have stay; no new ones.
 
 
-**N45, lane 7** (point 1 landed). `process/notes/samenames.py` is new and not landed; its lists are in the lane's `scratch/s_*.txt`. To do: cEffPar own `LEFT` ... and plain register numbers (N48 may have done it); cTobiBase `EFF_COM_...`;
-0x21D, 0xC0, 0x138, 0xC5 under several names; `...EffTime` to `...EffTimer` in cPl03, cPl04, cEnemyHuman; one `BLOCK_SIZE` and one 60 for the grid, in a small header without inline functions; plain numbers: `.bank` 0 to 7 and `hp` 5000
-in cPlMain, `eff_disp` 4095, `plCameraReq` 14 and 15, `get_RyuhaBatton(3)`; near-copies r00f / r012, r008 / r00a, r004 / r00e; `repeatTimer` of cGallery is `padRepeatTimer`.
-
 
 **F9, lane 9** (rehearsal done, 25 December 2026; the last corrections are still in the lane). The steps of the finish stand at the head of `process/finish.patch`; `process/finish.py` makes that patch and a rehearsal copy anew: once more
 when the tools have changed, at the latest on the day of the finish. The README draft and its script lie only in `scratch/` of lane 9: copy them before the lane is dropped.
