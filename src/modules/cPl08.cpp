@@ -437,7 +437,7 @@ void cPl08::r1_l2Attack()
     plStatus |= PL_STATUS_ATTACK;
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_RYUHA2, NULL, 0, sequencePtr, MOT_RYUHA2, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+        motion.setMotion(getMotionPtr(), MOT_RYUHA2, NULL, 0, sequencePtr, MOT_RYUHA2, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         attackStep = 1;
         effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -448,7 +448,6 @@ void cPl08::r1_l2Attack()
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
             u32 seq = motion.getSeqFlag(MOTION_HALF_0);
-            int motionNo = motion.getMotionNo(MOTION_HALF_0); /* FAKE: not used; probably some value was read here for nothing, which one is not known */
             checkPadChangeAction(&seq);
         }
         if (motFramePassCheck(29.0f) == 1) {

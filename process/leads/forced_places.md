@@ -78,6 +78,22 @@ Match values of `tools/try.py`; "without" = the forced line simply left out.
 - cPlMain `setSpComboLight`: no test of the player in the second half of the code; three cases with one `break` are enough. One or two cases, an `if`, nothing: 72.7%.
 - r007 `room_TimeEffect`: the share as a local, a constant, an inline function (three), the sum with `int`: 69%; added once at the end 64%.
 
+## 25 December, fourth pass: players, cEmGroupInfo, counters
+
+- cPl08 `r1_l2Attack`: solved. The unused value was one inline getter too few: `setMotion(getMotionPtr(), .., sequencePtr, ..)`; its twin `r1_Attack_ryuha2` has both getters. `getSequencePtr()` alone, or `getWMatUniq()` for the matrix of the hand, matches
+  too, both getters together 96.8%: the game proves one more inline call, not which one. The names of all inline functions stand in `config/functions.csv` behind main 0x2a4000: the menu to choose from.
+- cPl08 `r1_Attack_ryuha5`, 16 forms: `switch`, `++throwSeCnt == 3`, an inline function for the sound (with or without a value), `frameCnt % 6` in a local, all 97.5%; the test in a local asked twice 95.8%, `do while (0)` 94.2%, `tobiNo = TOBI_NONE` last 94 to 95%;
+  `frame = frameCnt;` set anew in front of each of the two questions 99.2% (only the `bnel` is left). `TOBI_ATTACK_DATA` has no destructor in the game.
+- cPl04 `r1_lAttack`, 14 forms: getters for the motion, the sequence, the frame, `attackStep`, `motStopTimer` 98.3%, both pointers through getters everywhere 95.2%; a variable for the side that is set for the legs and the arm 97.5%, for both arms 96.9%, for all three 95%. What is stuck: the side read for the
+  shot's arm (`lbu v1, side`) is dealt out after the block, so its variable lives in a second block too; the one of the way back is not (`v0`), nor the one of the legs.
+- cPl `plCameraReq`, 10 forms: the pointer used in one call, in both, set above the test, just in front of the `if`, through an inline function (pointer, reference) 62 to 66%; `return` first 85%, `do while (0)` 71%. Evidence for an unused local: the `lui` of
+  CamWork stands in front of the question for `kind`, both calls make the address themselves; `cCamera *cam = &CamWork;` at the top is a habit of the game (cObj, cSndSE, pad, YsClip), as `SYSTEM_WORK *sys = &Sys;`.
+- cEmGroupInfo `move_act_wait`: evidence for the `goto`. The compiler puts the head of a loop on 8 bytes: 3,149 of 3,232 places in the game that a branch jumps back to are (without copies of blocks and plain `b`). The head of this one, 0x191434, is not, those of
+  its inner loops are. The other loops made with `goto` (`act_EvName`, `act_CinemaScopeEv`, `act_MissionPanel`) have the same trace.
+- CockpitParts_Counter `move_Inmortal_end`: the test is known: `now == ACTION_OUT`. The register that holds `rank` (4, RANK_MAX) lives to the end though nobody reads it: it was the 4 of a comparison, and ACTION_OUT is the only action with the number 4.
+  Tests for ACTION_IN or ACTION_WAIT 74.5%, `ctrl->getAction()` 74.6%, a `switch` over three actions 84.5%, another value in front 41 to 79%.
+- cPartsMangager `SetOT`: a table is read with `numBone` for nothing; `numInst`, `matOfs`, both, or `numInst` without the local `numBone` match. So it is the head of the loops of PrepareTrans(), taken over; which of its lines is open.
+- r007, r009 `room_TimeEffect`: no new forms.
 ## 25 December, N22d: cWeaponSelect and cStageSelect, from the control flow
 
 What the compiler does with two equal blocks (seen in `x.i.jump2`): it goes through the code from the front, takes the FIRST one out and jumps to the LATER one. If the last one falls into the end of the function, a `use` behind its call
