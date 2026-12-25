@@ -86,7 +86,7 @@ public:
     int bareHandCount;    /* 0x16F4: frames until she takes the hammer out again */
     u8 field_0x16f8[0x4]; /* 0x16F8: not used */
     int wepEffStep;       /* 0x16FC: WEP_EFF_... */
-    u8 wep1On;            /* 0x1700: the second weapon is shown */
+    u8 wep1On;            /* 0x1700: the snowman on the left hand (plWep[1]) is shown */
     u8 wep0Off;           /* 0x1701: she is putting the hammer away */
     u8 runSeOn;           /* 0x1702: the sound at the start of running was made */
     /* size 0x1710 */

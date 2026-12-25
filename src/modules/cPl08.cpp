@@ -591,7 +591,7 @@ void cPl08::r1_lAttackJump()
     }
 }
 
-/* She jumps up a little more and comes down with a heavy attack; without the hammer she uses the second weapon for it (wep1On). */
+/* She jumps up a little more and comes down with a heavy attack; without the hammer she hits with the snowman on her left hand (wep1On). */
 void cPl08::r1_hAttackJump()
 {
     ATK_CK_WORK work;
@@ -938,7 +938,7 @@ void cPl08::r1_Attack_ryuha3()
     }
 }
 
-/* The first attacks throw the enemies up; then the ground shakes, and those who are near fall on their bottoms (attackStep 3). */
+/* The first attacks throw the enemies up; then the ground shakes, and the enemies in a wide area fall on their bottoms (attackStep 3). */
 void cPl08::r1_Attack_ryuha4()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA4);

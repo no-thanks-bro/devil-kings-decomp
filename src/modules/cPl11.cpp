@@ -1150,7 +1150,8 @@ void cPl11::r1_Attack_ryuha5()
 }
 
 /* An attack all around (frames 24 to 28), nine projectiles that come down in three groups, each nearer than the last
-   (frames 120, 156 and 190), and two more attacks (frames 272 to 282 and 398 to 408). */
+   (frames 120, 156 and 190), and two more attacks (frames 272 to 282 and 398 to 408). The weapon of the super combo hits
+   too, until frame 61 and from frame 259 on (cPlWep1100). */
 void cPl11::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;

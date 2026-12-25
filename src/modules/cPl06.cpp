@@ -322,7 +322,8 @@ void cPl06::r1_lAttackBack()
     }
 }
 
-/* The same attack on the ground as r1_Attack_ryuha2, but near its end it can be cancelled. */
+/* An attack on the ground like r1_Attack_ryuha2, with the same three effects, but it hits only in front of him and
+   does not freeze the enemies. Near its end it can be cancelled. */
 void cPl06::r1_l2Attack()
 {
     VEC ofs = {0.0f, 0.0f, 30.0f, 1.0f};
@@ -682,7 +683,8 @@ void cPl06::r1_Attack_ryuha1()
     }
 }
 
-/* An attack on the ground: the enemies in front of him and 30 degrees to each side fall down and cannot move for 120 frames. */
+/* An attack on the ground: in front of him and on both sides (frames 40 to 77) the enemies fall down and cannot move
+   for 120 frames. The effects appear in front of him and 30 degrees to each side. */
 void cPl06::r1_Attack_ryuha2()
 {
     VEC ofs = {0.0f, 0.0f, 30.0f, 1.0f};
@@ -969,7 +971,7 @@ void cPl06::r1_spCombo()
             }
         }
         break;
-    case 6: /* the attacks: one at frame 2, the others from frame 119 on */
+    case 6: /* the attacks, all around him: one at frame 2, the others from frame 119 on */
         motion.setMotion(motionPtr, MOT_SP_COMBO_SHOT, NULL, 0, sequencePtr, MOT_SP_COMBO_SHOT, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
