@@ -1,13 +1,12 @@
 # State
 
-**Where we are: 98.75% (24 December 2026, 10 pm, handed over): 5,488 of 5,507 functions; 32 more are assembly as a whole and count apart, all done.** No lane is at work; all 12 are clean, nothing is unlanded.
-Every file of the game has a source. Open: the 19 last functions (each close, `process/queue.md` section 1, with the first thing to try), and the data that waits for them;
-beside them the finish work of section 2: names for members, `GUESS` and `FAKE` marks, one style.
+**Where we are: 99.22% (25 December 2026, 4 am): 5,499 of 5,507 functions; 32 more are assembly as a whole and count apart, all done.** 12 lanes at work, `process/queue.md` says on what.
+Every file of the game has a source. Open: the 8 last functions (one of them is right and waits for a correction of the comparing script), the data that waits for them, names and marks.
 
 **Next steps**
-1. `tools/lane.sh sync N` for each lane, then hand out W1 to W7 (`decomp-wall`) and N1 to N5 (`decomp-worker`) at once: 12 parts, 12 lanes. After a cut a lane with changed files gets its part again.
-2. The rename of `EFF_KIND_99` (N2) lands alone. N3 leaves `move` of cRoomResult and `exit` of cMissionAccomplishment to W3. Next checkpoint with `tools/verify.sh --clean`.
-3. At 100%: `tools/verify.sh --clean`, tell the user, propose the finish (`process/playbook.md` §7).
+1. Receive the lanes, give each its next part (`process/queue.md`). After a cut a lane with changed files gets its part again.
+2. N12 lands alone once lanes 5, 6, 8 and 9 are free; then N13. Checkpoint with `tools/verify.sh`, every fourth with `--clean`.
+3. At 100%: `tools/verify.sh --clean`, tell the user, show the draft of the final README, propose the finish (`process/playbook.md` §7).
 
 `decomp-wall` does large functions of a class very well, also many of them; `decomp-worker` for files of many small ones. What stays at 75 to 99% after ten forms is parked at once.
 A finished agent can leave a search running in its lane; `permute.py` ends by itself after some minutes. A renamed member is announced to the lanes that use it.
@@ -35,6 +34,7 @@ A finished agent can leave a search running in its lane; `permute.py` ends by it
 - Assembly helpers, the ten cases of `process/leads/small_system.md` (24 December 2026): 1 to 7 yes; 8 yes, only for caplib, not for the libraries; 9 and 10 yes, but the 85% rule stays as it is:
   all 13 functions stand by name in one list with the fixed text (hash) of their statement. Whole assembly counts apart (32 functions, all in caplib), everything is named in `README.md`.
 - `include/TxtReader2.h` may stay: the game holds only the strings of this unused class, the bodies are written to fit them (GUESS, not counted). The final `README.md` must say so.
+- `tools/objcmp.py` (25 December 2026): a LO16 without a HI16 in front of it in the table takes the HI16 that its base register comes from, not the last one of the table. Exact, not looser; `selftest.py` proves it.
 - Marks: a jump to a shared end or out of two loops, and the same call in both arms, need no `FAKE`; a test of which only traces are left (an empty `switch`, equal arms, an empty loop) keeps it.
 
 ## Approvals by the user
@@ -53,3 +53,4 @@ A finished agent can leave a search running in its lane; `permute.py` ends by it
 - 2026-12-24, evening: 93.2%. Players nearly done; the assembly helpers decided and built in (counted apart: 32 functions); a wrong return type (`pl_AttackCk`) and a missing getter had held up several functions.
 - 2026-12-24, late evening: 97.9%. Every file has a source now; all players but one function; `tools/lreg.py` had measured with `-O1` (mended), so older notes on registers are to be measured again.
 - 2026-12-24, 10 pm: 98.75%, handed over at the user's wish. All players' code, rooms, scroll, the drawing of the parts, stage selection complete; the three modules of F8 have a strict check of their own.
+- 2026-12-25, 4 am: 99.22%. Eleven of the last 19 functions solved within the first hour; menus, blows, ground, stages and lords have names; the check of the headers has no false reports any more.
