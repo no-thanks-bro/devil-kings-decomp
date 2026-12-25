@@ -794,7 +794,7 @@ void cPl08::r1_Attack_ryuha1()
                                    0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motFramePassCheck(110.0f) == 1) {
                 wep0Off = 0;
-                /* a slip: seqFreeChk() sets these three with EFF_KIND_0, so they are not found */
+                /* a slip: plCk() sets these three with EFF_KIND_0, so they are not found */
                 effect_sys.eff_del(EFF_WEP2, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[0]->getPartsPtr(0)->worldMat, this, 0);
                 effect_sys.eff_del(EFF_WEP4, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[0]->getPartsPtr(0)->worldMat, this, 0);
                 effect_sys.eff_del(EFF_WEP5, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[0]->getPartsPtr(0)->worldMat, this, 0);
