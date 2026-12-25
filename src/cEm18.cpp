@@ -222,7 +222,7 @@ void cEm18::em_Tobi_Shot()
     data.atk.power = atkPower + atkPowerAdd;
     data.atk.no = 1;
     data.atk.type = ATK_CK_WORK::ATK_TYPE_TAMA;
-    data.atk.gauge = 0;
+    data.atk.basaraUpTime = 0;
     data.atk.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
     data.atk.kind = ATK_CK_WORK::ATK_KIND_NOKE;
     data.atk.attr = ATK_CK_WORK::ATK_ATTR_NONE;

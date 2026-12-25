@@ -243,14 +243,14 @@ void cPl02::Initialize()
     defaultWepNum = 2;
     airSpeed = PL_AIR_SPEED;
     for (u16 i = 0; i < 8; i++) {
-        attackFlag[CPL_ATK_TYPE_RYUHA3][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
-        attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_80;
+        attackFlag[CPL_ATK_TYPE_RYUHA3][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
+        attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_NO_GUARD;
         if (!(emflg & EMFLG_ENEMY))
             attackFlag[CPL_ATK_TYPE_RYUHA3][i] |= ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
         else
             attackFlag[CPL_ATK_TYPE_RYUHA3][i] |= ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
-        attackFlag[CPL_ATK_TYPE_RYUHA2][0] |= ATK_CK_WORK::ATK_FLAG_20000;
-        attackFlag[CPL_ATK_TYPE_RYUHA2][1] |= ATK_CK_WORK::ATK_FLAG_20000;
+        attackFlag[CPL_ATK_TYPE_RYUHA2][0] |= ATK_CK_WORK::ATK_FLAG_SHIELD_BREAK;
+        attackFlag[CPL_ATK_TYPE_RYUHA2][1] |= ATK_CK_WORK::ATK_FLAG_SHIELD_BREAK;
     }
     attackKind[CPL_ATK_TYPE_L][2] = ATK_CK_WORK::ATK_KIND_WEAK;
     attackKind[CPL_ATK_TYPE_L][7] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
@@ -712,8 +712,8 @@ void cPl02::r1_Attack_ryuha2()
         motion.setMotion(motionPtr, MOT_RYUHA2, NULL, 0, sequencePtr, MOT_RYUHA2, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         attackStep = 1;
         plPadInputClear();
-        attackFlag[CPL_ATK_TYPE_RYUHA2][0] &= ~ATK_CK_WORK::ATK_FLAG_80;
-        attackFlag[CPL_ATK_TYPE_RYUHA2][1] &= ~ATK_CK_WORK::ATK_FLAG_80;
+        attackFlag[CPL_ATK_TYPE_RYUHA2][0] &= ~ATK_CK_WORK::ATK_FLAG_NO_GUARD;
+        attackFlag[CPL_ATK_TYPE_RYUHA2][1] &= ~ATK_CK_WORK::ATK_FLAG_NO_GUARD;
         timer = 0;
         rno2++;
     case 1:
@@ -736,8 +736,8 @@ void cPl02::r1_Attack_ryuha2()
         }
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                attackFlag[CPL_ATK_TYPE_RYUHA2][0] |= ATK_CK_WORK::ATK_FLAG_80;
-                attackFlag[CPL_ATK_TYPE_RYUHA2][1] |= ATK_CK_WORK::ATK_FLAG_80;
+                attackFlag[CPL_ATK_TYPE_RYUHA2][0] |= ATK_CK_WORK::ATK_FLAG_NO_GUARD;
+                attackFlag[CPL_ATK_TYPE_RYUHA2][1] |= ATK_CK_WORK::ATK_FLAG_NO_GUARD;
                 attackStep = 2;
                 rno2++;
             }

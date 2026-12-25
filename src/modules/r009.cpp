@@ -96,10 +96,10 @@ void cEv009_EVT_CK::Event_End()
             Scenario->revive_Chara_range(8, 1);
             Scenario->revive_Dead_or_Alive(8, 0);
             cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_UMA);
-            info->flag |= cEmGroupInfo::EM_INFO_EVENT;
+            info->flag |= cEmGroupInfo::EM_INFO_NO_HIT;
             info->flag &= ~cEmGroupInfo::EM_INFO_EVENT_WAIT;
             if (info->em) {
-                info->em->emflg |= EMFLG_EVENT;
+                info->em->emflg |= EMFLG_NO_HIT;
                 info->em->emflg &= ~EMFLG_EVENT_WAIT;
             }
             Flg_on(Sys.roomFlag, r009::FLAG_UMA_WAIT);
@@ -127,10 +127,10 @@ void cEv009_UMA_OTI::Event_End()
     Flg_off(Sys.roomFlag, r009::FLAG_MASA_RIDE);
     pEmGroupInfo->Event_RootCancel_Unit(UNIT_MASAMUNE);
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_MASAMUNE);
-    info->flag &= ~cEmGroupInfo::EM_INFO_EVENT;
+    info->flag &= ~cEmGroupInfo::EM_INFO_NO_HIT;
     info->flag &= ~cEmGroupInfo::EM_INFO_EVENT_WAIT;
     if (info->em) {
-        info->em->emflg &= ~EMFLG_EVENT;
+        info->em->emflg &= ~EMFLG_NO_HIT;
         info->em->emflg &= ~EMFLG_EVENT_WAIT;
     }
 }
@@ -186,10 +186,10 @@ void cEv009_MASA_TOUJOU_02::Event_End()
     Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_MASA_GUARD, 0xffff, 0xffff);
     Game.get_pRoom()->get_pCockpit()->sendMsg(216, 0xffff, 0xffff);
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_MASAMUNE);
-    info->flag &= ~cEmGroupInfo::EM_INFO_EVENT;
+    info->flag &= ~cEmGroupInfo::EM_INFO_NO_HIT;
     info->flag &= ~cEmGroupInfo::EM_INFO_EVENT_WAIT;
     if (info->em) {
-        info->em->emflg &= ~EMFLG_EVENT;
+        info->em->emflg &= ~EMFLG_NO_HIT;
         info->em->emflg &= ~EMFLG_EVENT_WAIT;
     }
 }
@@ -355,15 +355,15 @@ void r009::r_Move()
             Flg_off(Sys.roomFlag, FLAG_MASA_RIDE);
             if (!Flg_ck(Sys.roomFlag, FLAG_UMA_WAIT)) {
                 cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_MASAMUNE);
-                info->flag |= cEmGroupInfo::EM_INFO_EVENT;
+                info->flag |= cEmGroupInfo::EM_INFO_NO_HIT;
                 info->flag |= cEmGroupInfo::EM_INFO_EVENT_WAIT;
                 if (info->em) {
-                    info->em->emflg |= EMFLG_EVENT;
+                    info->em->emflg |= EMFLG_NO_HIT;
                     info->em->emflg |= EMFLG_EVENT_WAIT;
                 }
                 EmCtrl.umaOri(EM_MASAMUNE, EM_UMA);
                 VEC pos = { 5744.0f, 260.0f, 2925.0f, 1.0f };
-                pos[1] = GetPosY(pos, 0x200000);
+                pos[1] = GetPosY(pos, ATARI_GROUND);
                 pEmGroupInfo->Unit_warp_Unit(UNIT_MASAMUNE, pos);
                 Scenario->revive_Dead_or_Alive(10, 1);
                 Scenario->revive_Dead_or_Alive(9, 0);

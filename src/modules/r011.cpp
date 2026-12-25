@@ -218,7 +218,10 @@ void r011::r_Initialize()
     mdl = pScrSetWork->mdl[MDL_2];
     mdl->Forced_Hide_On();
 
-    CHRCHCKSETONLY deadOrAlive[9] = { { 160, 1, 3 }, { 218, 3, 1 }, { 217, 4, 1 }, { 261, 0, 1 }, { 272, 5, 1 }, { 283, 6, 1 }, { 294, 7, 1 }, { 305, 8, 1 }, { 218, 9, 0 } };
+    CHRCHCKSETONLY deadOrAlive[9] = {
+        { 160, 1, 3 }, { 218, 3, 1 }, { 217, 4, 1 }, { 261, 0, 1 }, { 272, 5, 1 }, { 283, 6, 1 }, { 294, 7, 1 }, { 305, 8, 1 },
+        { 218, 9, 0 }
+    };
     set_Dead_or_Alive(9, deadOrAlive);
 
     CHRCHCKSETONLY charaRange[2] = { { 218, 2, 1 }, { 218, 10, 0 } };

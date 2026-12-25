@@ -66,7 +66,7 @@ cEPl13::~cEPl13()
 void cEPl13::sub_move()
 {
     emBaseFlg2 |= EMBASEFLG2_ATK_DASH;
-    emBaseFlg |= EMBASEFLG_1000000;
+    emBaseFlg |= EMBASEFLG_BUKA_ATK;
     eplSubMove();
     if (rno1 == PL_RNO1_EVENT)
         return;

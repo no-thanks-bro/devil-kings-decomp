@@ -296,19 +296,19 @@ void r004::r_Initialize()
     stageSeCount = 0;
     bigGearAtk.range = 25.0f;
     bigGearAtk.power = 0.0f;
-    bigGearAtk.gauge = 0;
+    bigGearAtk.basaraUpTime = 0;
     bigGearAtk.flag = 0;
     bigGearAtk.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
-    bigGearAtk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+    bigGearAtk.type = ATK_CK_WORK::ATK_TYPE_EM_B;
     bigGearAtk.no = 0;
     bigGearAtk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
     bigGearAtk.se = ATK_CK_WORK::ATK_SE_GEAR;
     smallGearAtk.range = 20.0f;
     smallGearAtk.power = 0.0f;
-    smallGearAtk.gauge = 0;
+    smallGearAtk.basaraUpTime = 0;
     smallGearAtk.flag = 0;
     smallGearAtk.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
-    smallGearAtk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+    smallGearAtk.type = ATK_CK_WORK::ATK_TYPE_EM_B;
     smallGearAtk.no = 0;
     smallGearAtk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
     smallGearAtk.se = ATK_CK_WORK::ATK_SE_SMALL_GEAR;
@@ -606,8 +606,8 @@ void r004::HagurumaSEMove()
 void r004::Haguruma_atk_set(f32 *pos, ATK_CK_WORK *work, f32 power)
 {
     work->power = power;
-    work->flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
-    work->gauge = 0;
+    work->flag = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08;
+    work->basaraUpTime = 0;
     Attack_ck_no_enemy(pos, *work);
 }
 

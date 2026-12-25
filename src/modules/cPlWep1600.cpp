@@ -134,7 +134,7 @@ void cPlWep1600::Initialize()
     wepAtkSeNo[0][5] = 5;
     wepAtkSeNo[0][6] = 6;
     wepAtkSeNo[0][7] = 7;
-    hitNum = 9;
+    hitSe = 9;
 }
 
 void cPlWep1600::Release()

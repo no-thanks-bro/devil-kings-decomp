@@ -51,7 +51,7 @@ void cPlWep0312::Initialize()
     wepAtkSeNo[0][5] = 34;
     wepAtkSeNo[0][6] = 34;
     wepAtkSeNo[0][7] = 34;
-    hitNum = 9;
+    hitSe = 9;
 }
 
 void cPlWep0312::Release()
@@ -127,7 +127,7 @@ void cPlWep0312::attack()
             cParts *parts;
 
             parentPl->set_plAtkWork(&work, attackRange[i], (cPl::CPL_ATK_TYPE)parentPl->get_nowAttackType(),
-                                    parentPl->get_attackStep(), hitNum);
+                                    parentPl->get_attackStep(), hitSe);
             if (parentPl->get_nowAttackType() == cPl::CPL_ATK_TYPE_RYUHA4)
                 parts = getPartsPtr(i);
             else

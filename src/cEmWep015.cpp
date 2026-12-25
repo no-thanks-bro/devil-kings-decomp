@@ -7,7 +7,7 @@
 
 enum
 {
-    EFF_WEP_BOUND = 0x138    /* it hits the ground */
+    EFF_WEP_BOUND = 0x138 /* it hits the ground */
 };
 
 /* rno1 */
@@ -26,13 +26,13 @@ void cEmWep015::ofs_pos_set()
     atkRange = 3.0f;
     atkPosNum = 1;
     if (oyaPtr) {
-        if (oyaPtr->emType == EM_TYPE_19) {
+        if (oyaPtr->emType == EM_TYPE_HAMMER) {
             atkPos[0][0] = 0.0f;
             atkPos[0][1] = 0.0f;
             atkPos[0][2] = 35.0f;
             atkRange = 25.0f;
         }
-        if (oyaPtr->emType == EM_TYPE_20) {
+        if (oyaPtr->emType == EM_TYPE_TOSSHIN) {
             atkPos[0][0] = 0.0f;
             atkPos[0][1] = 0.0f;
             atkPos[0][2] = 4.0f;

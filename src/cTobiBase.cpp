@@ -16,14 +16,6 @@
 #include "sub.h"
 #include "YsClip.h"
 
-/* What stops a shot, for cAtariData */
-enum
-{
-    ATARI_TAMA_0 = 0x2000000,
-    ATARI_TAMA_1 = 0x200000,
-    ATARI_TAMA_2 = 0x100000
-};
-
 /* The effects */
 enum
 {
@@ -127,7 +119,7 @@ void cTobiBase::Init(cEnemy *em, u8 no)
         atkRange = 0.5f;
         moveKind = MOVE_PARABOLA;
         attachParent(em, no);
-        if ((*getEmflg() & EMFLG_1P) == 0 && (*getEmflg() & EMFLG_2P) == 0) {
+        if ((*getEmflg() & EMFLG_PL_SELF) == 0 && (*getEmflg() & EMFLG_PL_WEP) == 0) {
             pos[0] = -1.0f;
             pos[2] = -0.5f;
             ang[1] = -PI * 0.6f;
@@ -268,7 +260,7 @@ void cTobiBase::Init(cEnemy *em, u8 no)
         atkRange = 0.5f;
         moveKind = MOVE_PARABOLA;
         attachParent(em, no);
-        if ((*getEmflg() & EMFLG_1P) == 0 && (*getEmflg() & EMFLG_2P) == 0) {
+        if ((*getEmflg() & EMFLG_PL_SELF) == 0 && (*getEmflg() & EMFLG_PL_WEP) == 0) {
             pos[0] = -1.0f;
             pos[2] = -0.5f;
             ang[1] = -PI * 0.6f;
@@ -467,7 +459,7 @@ void cTobiBase::ShotInitSub()
         sceVu0ApplyMatrix(move, rot[0], dir);
         capVu0AddVectorXYZ(pos, pos, move);
         atk.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
-        atk.flag |= ATK_CK_WORK::ATK_FLAG_80;
+        atk.flag |= ATK_CK_WORK::ATK_FLAG_NO_GUARD;
         SndSE.seReq3D(getSeBankNo(), SE_IWA_SHOT, pos, 0, 0, 0, 0);
         createYarareAtWork(0, 0, 5.0f, 0.0f, 0.0f, 0.0f);
         PartsWorldCalc();
@@ -736,7 +728,7 @@ timer = 0;
         copyVec(from, pos);
         copyVec(to, center);
         from[1] += 5.0f;
-        u32 *poly = cAD.HitCheck(hit, from, to, 0x303000, 0, 0, NULL, NULL);
+        u32 *poly = cAD.HitCheck(hit, from, to, ATARI_WALL_PL | ATARI_WALL | ATARI_GROUND_PL | ATARI_GROUND, 0, 0, NULL, NULL);
         if (hit) {
             cAD.getKoten(poly, 0, point);
             capVu0SubVectorXYZ(line, to, from);
@@ -1115,13 +1107,13 @@ int cTobiBase::Tobi_ScrCk(f32 *old)
     u32 kind = 0;
     switch (wallKind) {
     case WALL_0:
-        kind = ATARI_TAMA_0;
+        kind = ATARI_SHOT;
         break;
     case WALL_1:
-        kind = ATARI_TAMA_1;
+        kind = ATARI_GROUND;
         break;
     case WALL_2:
-        kind = ATARI_TAMA_2;
+        kind = ATARI_GROUND_PL;
         break;
     }
     if (wallKind != WALL_NONE) {
@@ -1251,7 +1243,7 @@ int cTobiBase::Iwa_move()
                     isEnd = 1;
             }
         }
-        u32 *poly = cAD.HitCheck(hit, old, pos, 0x202000, 0, 0, NULL, NULL);
+        u32 *poly = cAD.HitCheck(hit, old, pos, ATARI_WALL | ATARI_GROUND, 0, 0, NULL, NULL);
         if (hit) {
             VEC point;
 
@@ -1313,7 +1305,7 @@ int cTobiBase::Pl07_bigarrow_move()
             copyVec(old, pos);
             if (isHoming) {
                 if (target) {
-                    if (target->isEmDie() || (*target->getEmflg() & EMFLG_EVENT))
+                    if (target->isEmDie() || (*target->getEmflg() & EMFLG_NO_HIT))
                         target = NULL;
                     if (target) {
                         isAim = 1;
@@ -1346,7 +1338,7 @@ int cTobiBase::Pl07_bigarrow_move()
             TB_del_eff();
             timer = 10;
             moveStep++;
-            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 30.0f, (cPl::CPL_ATK_TYPE)atk.type, 3, atk.hitNum);
+            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 30.0f, (cPl::CPL_ATK_TYPE)atk.type, 3, atk.hitSe);
             atkRange = atk.range;
             {
                 VEC effPos = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -1394,7 +1386,7 @@ int cTobiBase::Pl07_lightning_move()
             TB_del_eff();
             moveStep++;
             timer = 120;
-            pl->set_plAtkWork(&atk, 25.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitNum);
+            pl->set_plAtkWork(&atk, 25.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitSe);
             atkRange = atk.range;
             ang[0] = 0.0f;
             copyVec(pos, old);
@@ -1402,7 +1394,7 @@ int cTobiBase::Pl07_lightning_move()
             copyVec(to, pos);
             from[1] += 2.0f;
             to[1] -= 10000.0f;
-            u32 *poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_2, 0, 0, NULL, NULL);
+            u32 *poly = cAD.HitCheck(hit, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
             if (hit) {
                 cAD.getKoten(poly, 0, point);
                 copyVec(pos, point);
@@ -1647,7 +1639,7 @@ int cTobiBase::Taiho_move()
         if (Tobi_EndCk(old) == 1) {
             timer = 30;
             moveStep++;
-            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 30.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitNum);
+            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 30.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitSe);
             atkRange = atk.range;
             if (hitWall && !(hitFlag & 0x1080)) {
                 effect_sys.emi_set(EFF_BAKUHATU_GROUND, getPartsPtr(PARTS_ROOT)->getWMat2()[3], NULL, NULL, this, 0,
@@ -1694,7 +1686,7 @@ int cTobiBase::Xavi_move()
         if (Tobi_AtkCk_Sub(center, center) == 1) {
             moveStep = 3;
             timer = 30;
-            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 15.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitNum);
+            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 15.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitSe);
             atkRange = atk.range;
             effect_sys.emi_set(EFF_BAKUHATU_GROUND, getPartsPtr(PARTS_ROOT)->getWMat2()[3], NULL, NULL, this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -1716,7 +1708,7 @@ int cTobiBase::Xavi_move()
         if (Tobi_AtkCk_Sub(center, center) == 1 || --timer <= 0) {
             timer = 30;
             moveStep++;
-            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 15.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitNum);
+            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 15.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitSe);
             atkRange = atk.range;
             effect_sys.emi_set(EFF_BAKUHATU_GROUND, getPartsPtr(PARTS_ROOT)->getWMat2()[3], NULL, NULL, this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -1761,7 +1753,7 @@ int cTobiBase::Xavi_move_sub(f32 *old)
     copyVec(to, pos);
     from[1] += 5.0f;
     to[1] += 5.0f;
-    cAD.HitCheck(hit, from, to, 0x1000, 0, 0, NULL, NULL);
+    cAD.HitCheck(hit, from, to, ATARI_WALL_PL, 0, 0, NULL, NULL);
     if (hit) {
         copyVec(now, old);
         isWall = 1;
@@ -1772,7 +1764,7 @@ int cTobiBase::Xavi_move_sub(f32 *old)
     copyVec(to, now);
     from[1] += 50.0f;
     to[1] -= 10000.0f;
-    u32 *poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_2, 0, 0, NULL, NULL);
+    u32 *poly = cAD.HitCheck(hit, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, point);
         copyVec(pos, point);
@@ -1856,7 +1848,7 @@ int cTobiBase::Bomb_Drop_move()
     VEC up;
     u32 hit;
     int isHit = 0;
-    u32 *poly = cAD.HitCheck(hit, old, pos, ATARI_TAMA_1, 0, 0, NULL, NULL);
+    u32 *poly = cAD.HitCheck(hit, old, pos, ATARI_GROUND, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, point);
         copyVec(pos, point);
@@ -1889,12 +1881,12 @@ void cTobiBase::Bomb_atk(f32 *center, f32 power, f32 range, u32 effect)
 
     bomb.power = power;
     bomb.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
-    bomb.flag = ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_80;
+    bomb.flag = ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_NO_GUARD;
     bomb.range = range;
     bomb.type = cPl::CPL_ATK_TYPE_NONE;
     bomb.attr = ATK_CK_WORK::ATK_ATTR_NONE;
     bomb.se = ATK_CK_WORK::ATK_SE_WEP010;
-    bomb.gauge = 0;
+    bomb.basaraUpTime = 0;
     bomb.no = 0;
     Attack_ck(*this, center, center, bomb);
     effect_sys.emi_set(effect, center, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -1910,7 +1902,7 @@ int cTobiBase::Senko_move()
         if (--timer <= 0) {
             timer = 5;
             moveStep++;
-            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 30.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitNum);
+            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 30.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitSe);
         }
         break;
     case 1:
@@ -2049,7 +2041,7 @@ int cTobiBase::Pl08_snowball_move()
             copyVec(from, pos);
             from[1] = pos[1] + 5.0f;
             to[1] = -500.0f;
-            poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_1, 0, 0, NULL, NULL);
+            poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
             if (hit) {
                 cAD.getKoten(poly, 0, from);
                 pos[1] = from[1];
@@ -2100,7 +2092,7 @@ int cTobiBase::Pl08_snowball_move()
             copyVec(from, pos);
             from[1] = pos[1] + 5.0f;
             to[1] = -500.0f;
-            poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_1, 0, 0, NULL, NULL);
+            poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
             if (hit) {
                 cAD.getKoten(poly, 0, from);
                 pos[1] = from[1];
@@ -2163,7 +2155,7 @@ int cTobiBase::Pl08_snowball_move_sub(f32 *old)
     copyVec(to, pos);
     from[1] += 10.0f * 0.01f;
     to[1] += 10.0f * 0.01f;
-    u32 *poly = cAD.HitCheck(hit, from, to, 0x1000, 0, 0, NULL, NULL);
+    u32 *poly = cAD.HitCheck(hit, from, to, ATARI_WALL_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, point);
         copyVec(now, point);
@@ -2175,7 +2167,7 @@ int cTobiBase::Pl08_snowball_move_sub(f32 *old)
     copyVec(to, now);
     from[1] += 50.0f;
     to[1] -= 10000.0f;
-    poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_2, 0, 0, NULL, NULL);
+    poly = cAD.HitCheck(hit, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, point);
         copyVec(pos, point);
@@ -2226,7 +2218,7 @@ int cTobiBase::Offence_move()
         if (Tobi_EndCk(old) == 1) {
             timer = 30;
             moveStep++;
-            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 30.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitNum);
+            dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 30.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitSe);
             atkRange = atk.range;
             {
                 u32 effNo[3] = {EFF_OFFENCE, EFF_OFFENCE_2, 0};
@@ -2389,7 +2381,7 @@ int cTobiBase::Pl14_hawk_move()
         from[1] = 5000.0f;
         to[1] = -1000.0f;
         {
-            poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_1, 0, 0, NULL, NULL);
+            poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
             if (hit) {
                 cAD.getKoten(poly, 0, from);
                 height = count * 0.1f;
@@ -2459,7 +2451,7 @@ int cTobiBase::Pl14_hawk_move()
         from[1] = 5000.0f;
         to[1] = -1000.0f;
         {
-            poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_1, 0, 0, NULL, NULL);
+            poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
             if (hit) {
                 cAD.getKoten(poly, 0, from);
                 height = count * 0.1f;
@@ -2652,7 +2644,7 @@ int cTobiBase::Pl01_l2atk_wall_sub(f32 *old)
     copyVec(to, pos);
     from[1] += 5.0f;
     to[1] += 5.0f;
-    cAD.HitCheck(hit, from, to, 0x1000, 0, 0, NULL, NULL);
+    cAD.HitCheck(hit, from, to, ATARI_WALL_PL, 0, 0, NULL, NULL);
     if (hit) {
         copyVec(pos, old);
         return 1;
@@ -2671,7 +2663,7 @@ void cTobiBase::Pl01_l2atk_grd_sub()
     copyVec(to, pos);
     from[1] += 6.0f;
     to[1] -= 6.0f;
-    u32 *poly = cAD.HitCheck(hit, from, to, ATARI_TAMA_2, 0, 0, NULL, NULL);
+    u32 *poly = cAD.HitCheck(hit, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, point);
         copyVec(pos, point);

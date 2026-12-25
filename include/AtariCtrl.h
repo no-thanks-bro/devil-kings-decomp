@@ -30,6 +30,7 @@ enum
     ATARI_BATTLE_END = 0x400,   /* GUESS: with ATARI_WALL_PL: the end of the battlefield, shows a sign */
     ATARI_WALL_PL = 0x1000,     /* for the player; also a slope that is too steep for him */
     ATARI_WALL = 0x2000,        /* for the enemies */
+    ATARI_CAMERA = 0x10000,     /* for the camera */
     ATARI_GROUND_PL = 0x100000, /* for the player */
     ATARI_GROUND = 0x200000,    /* for the enemies */
     ATARI_SHOT = 0x2000000      /* stops shots */

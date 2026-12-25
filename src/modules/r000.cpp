@@ -415,9 +415,9 @@ void r000::r_Initialize()
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(413, 4, 1);
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(416, 4, 1);
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(417, 4, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(UNIT_ENEMY_0, 2, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(UNIT_ENEMY_1, 2, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(UNIT_ENEMY_2, 2, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_ENEMY_0, cEmGroupInfo::NAVI_DRAW_GATE, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_ENEMY_1, cEmGroupInfo::NAVI_DRAW_GATE, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_ENEMY_2, cEmGroupInfo::NAVI_DRAW_GATE, 1);
     seFrame = Sys.vsyncCount;
     set_EmPl_MoveArea();
 }

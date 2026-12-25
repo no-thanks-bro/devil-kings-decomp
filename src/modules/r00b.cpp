@@ -267,7 +267,10 @@ void r00b::r_Initialize()
     GENESETONLY gene[3] = { { 340, 1 }, { 355, 2 }, { 370, 3 } };
     set_Generater(3, gene);
 
-    ROOTMOVEONLY rootMoveSet[KIBA_NUM] = { { 27, 1, 0 }, { 28, 1, 0 }, { 29, 1, 0 }, { 30, 1, 0 }, { 31, 1, 0 }, { 32, 2, 0 }, { 33, 2, 0 }, { 34, 2, 0 }, { 35, 2, 0 }, { 36, 2, 0 } };
+    ROOTMOVEONLY rootMoveSet[KIBA_NUM] = {
+        { 27, 1, 0 }, { 28, 1, 0 }, { 29, 1, 0 }, { 30, 1, 0 }, { 31, 1, 0 }, { 32, 2, 0 }, { 33, 2, 0 }, { 34, 2, 0 },
+        { 35, 2, 0 }, { 36, 2, 0 }
+    };
     set_Root_Move(KIBA_NUM, rootMoveSet);
 
     for (int i = 0; i < GATE_NUM; i++) {
@@ -306,16 +309,16 @@ void r00b::r_Initialize()
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(537, 8, 1);
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(541, 8, 1);
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(542, 8, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(27, 4, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(28, 4, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(29, 4, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(30, 4, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(31, 4, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(32, 4, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(33, 4, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(34, 4, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(35, 4, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(36, 4, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(27, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(28, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(29, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(30, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(31, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(32, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(33, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(34, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(35, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(36, cEmGroupInfo::NAVI_DRAW_KIBA, 1);
     stageSeFrame = Sys.vsyncCount;
     kibaOn = 1;
     gl_ck_msg = MSG_NONE;

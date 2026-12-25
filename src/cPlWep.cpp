@@ -29,7 +29,7 @@ void cPlWep::commonInitialize()
     rno0 = 0;
     wepStatus = 0;
     wepFlag = 0;
-    hitNum = 0;
+    hitSe = 0;
     motion.init(this, motionPtr);
     PartsWorldCalc();
     if (getClothInfoTbl()) {
@@ -139,7 +139,7 @@ void cPlWep::attack()
             type = parentPl->get_nowAttackType();
             step = parentPl->get_attackStep();
         }
-        parentPl->set_plAtkWork(&work, attackRange[i], (cPl::CPL_ATK_TYPE)type, step, hitNum);
+        parentPl->set_plAtkWork(&work, attackRange[i], (cPl::CPL_ATK_TYPE)type, step, hitSe);
         cParts *parts = getPartsPtr(attackPartsNo[i]);
         copyVec(pos, attackPos[i]);
         int plId = parentPl->get_PlId();

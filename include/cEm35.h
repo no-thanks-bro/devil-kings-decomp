@@ -101,7 +101,7 @@ public:
 /* The parts of a horse */
 enum
 {
-    UMA_PARTS_ROOT = 1, /* GUESS, up to UMA_PARTS_LEG_R */
+    UMA_PARTS_ROOT = 1, /* GUESS: which part is which, up to UMA_PARTS_LEG_R */
     UMA_PARTS_HEAD = 2,
     UMA_PARTS_LEG_L = 6,
     UMA_PARTS_LEG_R = 13,

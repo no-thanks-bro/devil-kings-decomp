@@ -45,7 +45,7 @@ void cPlWep0400::Initialize()
     wepAtkSeNo[0][5] = 5;
     wepAtkSeNo[0][6] = 6;
     wepAtkSeNo[0][7] = 7;
-    hitNum = 4;
+    hitSe = 4;
 }
 
 void cPlWep0400::Release()
@@ -212,7 +212,7 @@ void cPlWep0400::r0_ATK0()
         parentPl->get_nowAttackType() == cPl::CPL_ATK_TYPE_RYUHA4) {
         u8 all = ownMotion != 0;
 
-        hitNum = 4;
+        hitSe = 4;
         data.range = 80.0f * (PI / 180.0f);
         data.dist = 20.0f;
         cEnemyHuman *target = EmCtrl.SearchTobiTarget(*parentPl, data, partsNo, all);
@@ -238,7 +238,7 @@ void cPlWep0400::r0_ATK0()
             ATK_CK_WORK work;
 
             parentPl->set_plAtkWork(&work, attackRange[i], (cPl::CPL_ATK_TYPE)parentPl->get_nowAttackType(),
-                                    parentPl->get_attackStep(), hitNum);
+                                    parentPl->get_attackStep(), hitSe);
             if (Attack_ck(*this, targetPos, targetPos, work)) {
                 hitEm = getAtkHitEmPtr(atkHitEmNum - 1);
                 parentPl->setAttackHitEm(hitEm);
@@ -256,12 +256,12 @@ void cPlWep0400::r0_ATK1()
 
     if (!(wepFlag & WEP_FLAG_ATTACK))
         return;
-    hitNum = 4;
+    hitSe = 4;
     for (i = 0; i < attackNum; i++) {
         ATK_CK_WORK work;
 
         parentPl->set_plAtkWork(&work, attackRange[i], (cPl::CPL_ATK_TYPE)parentPl->get_nowAttackType(),
-                                parentPl->get_attackStep(), hitNum);
+                                parentPl->get_attackStep(), hitSe);
         cParts *parts = getPartsPtr(attackPartsNo[i]);
         copyVec(pos, attackPos[i]);
         if (attackPosScaleType)
@@ -282,7 +282,7 @@ void cPlWep0400::r0_ATK2()
 
     if (!(wepFlag & WEP_FLAG_ATTACK))
         return;
-    hitNum = 10;
+    hitSe = 10;
     for (i = 0; i < attackNum; i++) {
         ATK_CK_WORK work;
 

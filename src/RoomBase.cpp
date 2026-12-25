@@ -155,7 +155,7 @@ void cEv_Pl_Dead::Event_Init()
 {
     VEC place;
     copyVec(place, PlCtrl.pPl->pos);
-    f32 y = GetPosY(place, 0x100000);
+    f32 y = GetPosY(place, ATARI_GROUND_PL);
     if (y != POS_Y_NONE)
         place[1] = y;
     cADX::ADXT_CHANNEL channel = Adx.getChannelByPurpose(cADX::PURPOSE_BGM);
@@ -332,7 +332,7 @@ void RoomBase::move_BossDieEvt()
             CamWork.ReqEventCamera(bossDieCamData);
         else
             pPl->plCameraReq(10, 1);
-        pPl->emflg |= EMFLG_EVENT;
+        pPl->emflg |= EMFLG_NO_HIT;
         Game.get_pRoom()->get_pCockpit()->hideALLCockpit(true);
     case 2:
         if (!CamWork.IsEvCamPlaying())
@@ -635,7 +635,7 @@ void RoomBase::RoomBase_move()
             Flg_on(Sys.roomFlag, ROOM_FLAG_WIN_MSG);
             pEmGroupInfo->setKyoukouAll(0, 3600);
             set_Common_Flag(COMMON_NO_EVENT, 1);
-            pPl->emflg |= EMFLG_EVENT;
+            pPl->emflg |= EMFLG_NO_HIT;
             Flg_off(Sys.roomFlag, ROOM_FLAG_WIN);
         } else if (Flg_ck(Sys.roomFlag, ROOM_FLAG_LOSE)) {
             if (!Flg_ck(Sys.roomFlag, ROOM_FLAG_WIN_MSG) && !Flg_ck(Sys.roomFlag, ROOM_FLAG_CLEAR_EVT)) {
@@ -653,7 +653,7 @@ void RoomBase::RoomBase_move()
     }
     check_Event();
     if (Flg_ck(Sys.roomFlag, ROOM_FLAG_BOSS_DIE)) {
-        pPl->emflg |= EMFLG_EVENT;
+        pPl->emflg |= EMFLG_NO_HIT;
         Flg_on(Sys.stopFlag, STOP_TIMER);
     }
     if (!Flg_ck(Sys.stopFlag, STOP_STAGE)) {
@@ -1112,10 +1112,10 @@ void RoomBase::set_Chara_range(u32 num, CHRCHCKSETONLY *data)
         if (data[i].flag & 1) {
             charaRange[i].on = 1;
             if (!(data[i].flag & 8)) {
-                charaRange[i].info->flag |= cEmGroupInfo::EM_INFO_EVENT;
+                charaRange[i].info->flag |= cEmGroupInfo::EM_INFO_NO_HIT;
                 charaRange[i].info->flag |= cEmGroupInfo::EM_INFO_EVENT_WAIT;
                 if (charaRange[i].info->em) {
-                    charaRange[i].info->em->emflg |= EMFLG_EVENT;
+                    charaRange[i].info->em->emflg |= EMFLG_NO_HIT;
                     charaRange[i].info->em->emflg |= EMFLG_EVENT_WAIT;
                 }
             }
@@ -1140,10 +1140,10 @@ void RoomBase::check_Chara_range(u32 no)
         Flg_on(Sys.roomFlag, charaRange[no].eventNo);
         charaRange[no].on = 0;
         if (charaRange[no].eventNo >= allEventNum) {
-            charaRange[no].info->flag &= ~cEmGroupInfo::EM_INFO_EVENT;
+            charaRange[no].info->flag &= ~cEmGroupInfo::EM_INFO_NO_HIT;
             charaRange[no].info->flag &= ~cEmGroupInfo::EM_INFO_EVENT_WAIT;
             if (charaRange[no].info->em) {
-                charaRange[no].info->em->emflg &= ~EMFLG_EVENT;
+                charaRange[no].info->em->emflg &= ~EMFLG_NO_HIT;
                 charaRange[no].info->em->emflg &= ~EMFLG_EVENT_WAIT;
             }
         }
@@ -1154,10 +1154,10 @@ void RoomBase::flagoff_Chara_range(u32 eventNo)
 {
     for (u32 i = 0; i < charaRangeNum; i++) {
         if (charaRange[i].eventNo == eventNo && charaRange[i].info) {
-            charaRange[i].info->flag &= ~cEmGroupInfo::EM_INFO_EVENT;
+            charaRange[i].info->flag &= ~cEmGroupInfo::EM_INFO_NO_HIT;
             charaRange[i].info->flag &= ~cEmGroupInfo::EM_INFO_EVENT_WAIT;
             if (charaRange[i].info->em) {
-                charaRange[i].info->em->emflg &= ~EMFLG_EVENT;
+                charaRange[i].info->em->emflg &= ~EMFLG_NO_HIT;
                 charaRange[i].info->em->emflg &= ~EMFLG_EVENT_WAIT;
             }
         }
@@ -1175,19 +1175,19 @@ int RoomBase::revive_Chara_range(u32 eventNo, u8 on)
             if (on & 1) {
                 charaRange[i].on = 1;
                 if (!(on & 8)) {
-                    charaRange[i].info->flag |= cEmGroupInfo::EM_INFO_EVENT;
+                    charaRange[i].info->flag |= cEmGroupInfo::EM_INFO_NO_HIT;
                     charaRange[i].info->flag |= cEmGroupInfo::EM_INFO_EVENT_WAIT;
                     if (charaRange[i].info->em) {
-                        charaRange[i].info->em->emflg |= EMFLG_EVENT;
+                        charaRange[i].info->em->emflg |= EMFLG_NO_HIT;
                         charaRange[i].info->em->emflg |= EMFLG_EVENT_WAIT;
                     }
                 }
             } else {
                 charaRange[i].on = 0;
-                charaRange[i].info->flag &= ~cEmGroupInfo::EM_INFO_EVENT;
+                charaRange[i].info->flag &= ~cEmGroupInfo::EM_INFO_NO_HIT;
                 charaRange[i].info->flag &= ~cEmGroupInfo::EM_INFO_EVENT_WAIT;
                 if (charaRange[i].info->em) {
-                    charaRange[i].info->em->emflg &= ~EMFLG_EVENT;
+                    charaRange[i].info->em->emflg &= ~EMFLG_NO_HIT;
                     charaRange[i].info->em->emflg &= ~EMFLG_EVENT_WAIT;
                 }
             }
@@ -1728,7 +1728,7 @@ int RoomBase::checkSquareSE(f32 *outer, f32 *inner)
 void RoomBase::BossDie_Second()
 {
     set_Common_Flag(COMMON_LAST_EVENT, 1);
-    pPl->emflg |= EMFLG_EVENT;
+    pPl->emflg |= EMFLG_NO_HIT;
     pPl->plFlag |= 0x8000;
     Flg_on(Sys.stopFlag, STOP_TIMER);
     Flg_on(Sys.roomFlag, ROOM_FLAG_BOSS_DIE);

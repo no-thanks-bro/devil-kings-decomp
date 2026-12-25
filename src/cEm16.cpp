@@ -34,7 +34,7 @@ enum
 void cEm16::Initialize()
 {
     switch (emType) {
-    case EM_TYPE_16:
+    case EM_TYPE_SHIELD:
         scale = 1.0f;
         em_base_initialize();
         setRno0123(R0_INIT, 0, 0, 0);
@@ -50,14 +50,14 @@ void cEm16::r0_init()
 {
     shieldLife = SHIELD_NONE;
     switch (emType) {
-    case EM_TYPE_16:
+    case EM_TYPE_SHIELD:
         EmCtrl.EnemyInit(this, 0);
         em_base_init();
         if (uniqueId & 1)
             setRno01(R0_MOVE, R1_WAIT00);
         else
             setRno01(R0_MOVE, R1_WAIT01);
-        if (spStart == 1)
+        if (firstSet == 1)
             spType = 1;
         if (spType == 0)
             emType = EM_TYPE_1;
@@ -72,7 +72,7 @@ void cEm16::r0_init()
             }
             wep00Ptr->setOyaPtr(this);
         }
-        if (emType == EM_TYPE_16) {
+        if (emType == EM_TYPE_SHIELD) {
             if (wep01Ptr) {
                 if (defMotFlg & _Motion::FLAG_MIRROR) {
                     wep01Ptr->attachParent(this, PARTS_HAND);
@@ -100,7 +100,7 @@ void cEm16::r0_move()
 {
     em_kage_set();
     switch (emType) {
-    case EM_TYPE_16:
+    case EM_TYPE_SHIELD:
         Shield_On();
         break;
     default:
@@ -199,8 +199,8 @@ void cEm16::em16_r1_move_wait00()
         break;
     }
     }
-    if ((emBaseFlg & EMBASEFLG_1000000) && nameId == -1 && isBukaAtkEnd(EmCtrl)) {
-        emBaseFlg &= ~EMBASEFLG_1000000;
+    if ((emBaseFlg & EMBASEFLG_BUKA_ATK) && nameId == -1 && isBukaAtkReady(EmCtrl)) {
+        emBaseFlg &= ~EMBASEFLG_BUKA_ATK;
         if ((emBaseFlg & EMBASEFLG_TARGET_PL) && targetDist < battleDist * 1.5f) {
             setDmCnt(20);
             setRno0123(R0_MOVE, R1_B_ATK01, 0, 0);
@@ -278,8 +278,8 @@ void cEm16::em16_r1_move_move()
         break;
     }
     }
-    if ((emBaseFlg & EMBASEFLG_1000000) && nameId == -1 && isBukaAtkEnd(EmCtrl)) {
-        emBaseFlg &= ~EMBASEFLG_1000000;
+    if ((emBaseFlg & EMBASEFLG_BUKA_ATK) && nameId == -1 && isBukaAtkReady(EmCtrl)) {
+        emBaseFlg &= ~EMBASEFLG_BUKA_ATK;
         if ((emBaseFlg & EMBASEFLG_TARGET_PL) && targetDist < battleDist * 1.5f) {
             setDmCnt(20);
             setRno0123(R0_MOVE, R1_B_ATK01, 0, 0);
@@ -319,8 +319,8 @@ void cEm16::em16_r1_move_ukagai_l()
         break;
     }
     }
-    if ((emBaseFlg & EMBASEFLG_1000000) && nameId == -1 && isBukaAtkEnd(EmCtrl)) {
-        emBaseFlg &= ~EMBASEFLG_1000000;
+    if ((emBaseFlg & EMBASEFLG_BUKA_ATK) && nameId == -1 && isBukaAtkReady(EmCtrl)) {
+        emBaseFlg &= ~EMBASEFLG_BUKA_ATK;
         if ((emBaseFlg & EMBASEFLG_TARGET_PL) && targetDist < battleDist * 1.5f) {
             setDmCnt(20);
             setRno0123(R0_MOVE, R1_B_ATK01, 0, 0);
@@ -431,10 +431,10 @@ int cEm16::Guard_ck()
 {
     if (shieldLife >= 0) {
         if (Dest_ck(pos, ang[1], dm.pos, PI / 2.0f)) {
-            if (PlCtrl.ckPlEquipBit(PL_EQUIP_SHIELD_BREAK) == 1 || dm.atk.type == 13
+            if (PlCtrl.ckPlEquipBit(PL_EQUIP_SHIELD_BREAK) == 1 || dm.atk.type == cPl::CPL_ATK_TYPE_SP
                 || (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL)) {
                 shieldLife = SHIELD_NONE;
-            } else if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_20000) {
+            } else if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_SHIELD_BREAK) {
                 shieldLife = SHIELD_NONE;
             } else {
                 switch (dm.atk.powerType) {

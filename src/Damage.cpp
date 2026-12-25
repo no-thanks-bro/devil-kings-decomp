@@ -70,11 +70,11 @@ void cDamage::hit_param_set(cEnemy *em, cYarare *yarare)
     }
     if ((atk->flag & ATK_CK_WORK::ATK_FLAG_NO_FRIEND) && (em->emflg & EMFLG_FRIEND)) {
         em->dm.atk.power = 0.0f;
-        em->dm.atk.gauge = 0;
+        em->dm.atk.basaraUpTime = 0;
     }
     if ((atk->flag & ATK_CK_WORK::ATK_FLAG_NO_ENEMY) && (em->emflg & EMFLG_ENEMY)) {
         em->dm.atk.power = 0.0f;
-        em->dm.atk.gauge = 0;
+        em->dm.atk.basaraUpTime = 0;
     }
 }
 
@@ -100,20 +100,20 @@ int cDamage::attack_ck()
             break;
         do { /* FAKE: a loop that left no code stood here */
         } while (0);
-        if (pl->emflg & EMFLG_EVENT)
+        if (pl->emflg & EMFLG_NO_HIT)
             break;
         if (pl == emParent)
             break;
         if (pl == parent)
             break;
-        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_02) && (pl->emflg & EMFLG_1P))
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_PL) && (pl->emflg & EMFLG_PL_SELF))
             break;
-        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_01) && (pl->emflg & EMFLG_ENEMY))
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_ENEMY) && (pl->emflg & EMFLG_ENEMY))
             break;
-        if (atk->flag & ATK_CK_WORK::ATK_FLAG_04) {
+        if (atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_FRIEND) {
             if (pl->emflg & EMFLG_FRIEND)
                 break;
-            if (pl->emflg & EMFLG_1P)
+            if (pl->emflg & EMFLG_PL_SELF)
                 break;
         }
         for (yarare = pl->yarare; yarare; yarare = yarare->next) {
@@ -170,19 +170,19 @@ int cDamage::attack_ck()
             human = human->next;
             continue;
         }
-        if (human->emflg & EMFLG_EVENT) {
+        if (human->emflg & EMFLG_NO_HIT) {
             human = human->next;
             continue;
         }
-        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_02) && (human->emflg & EMFLG_1P)) {
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_PL) && (human->emflg & EMFLG_PL_SELF)) {
             human = human->next;
             continue;
         }
-        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_01) && (human->emflg & EMFLG_ENEMY)) {
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_ENEMY) && (human->emflg & EMFLG_ENEMY)) {
             human = human->next;
             continue;
         }
-        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_04) && (human->emflg & EMFLG_FRIEND)) {
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_FRIEND) && (human->emflg & EMFLG_FRIEND)) {
             human = human->next;
             continue;
         }
@@ -225,13 +225,13 @@ int cDamage::attack_ck()
             continue;
         if (tobi->dm.isHit)
             continue;
-        if (tobi->emflg & EMFLG_EVENT)
+        if (tobi->emflg & EMFLG_NO_HIT)
             continue;
-        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_02) && (tobi->emflg & EMFLG_1P))
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_PL) && (tobi->emflg & EMFLG_PL_SELF))
             continue;
-        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_01) && (tobi->emflg & EMFLG_ENEMY))
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_ENEMY) && (tobi->emflg & EMFLG_ENEMY))
             continue;
-        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_04) && (tobi->emflg & EMFLG_FRIEND))
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_FRIEND) && (tobi->emflg & EMFLG_FRIEND))
             continue;
         for (yarare = tobi->yarare; yarare; yarare = yarare->next) {
             sceVu0ApplyMatrix(pos, tobi->getPartsPtr(yarare->partsNo)->getWMat2()[0], yarare->pos);
@@ -250,11 +250,11 @@ int cDamage::attack_ck()
             continue;
         if (set->hit)
             continue;
-        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_02) && (set->kind & EMFLG_1P))
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_PL) && (set->kind & EMFLG_PL_SELF))
             continue;
-        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_01) && (set->kind & EMFLG_ENEMY))
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_ENEMY) && (set->kind & EMFLG_ENEMY))
             continue;
-        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_04) && (set->kind & EMFLG_FRIEND))
+        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_FRIEND) && (set->kind & EMFLG_FRIEND))
             continue;
         for (yarare = set->yarare; yarare; yarare = yarare->next) {
             copyVec(pos, yarare->pos);

@@ -42,7 +42,7 @@ void cEmWep013::emWepR0_move()
         owner = NULL;
         if (oyaPtr->getEmType() == EM_TYPE_BUSYOU_14 || oyaPtr->getEmType() == EM_TYPE_BUSYOU_15) {
             wingKind = WING_KIND_AKE;
-        } else if (oyaPtr->getEmType() == EM_TYPE_17) {
+        } else if (oyaPtr->getEmType() == EM_TYPE_HORN) {
             wingKind = WING_KIND_HATA;
         } else {
             owner = oyaPtr;

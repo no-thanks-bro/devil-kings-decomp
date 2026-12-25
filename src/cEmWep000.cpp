@@ -29,7 +29,7 @@ void cEmWep000::emWepR0_move()
             motNo = oyaPtr->motion.motion[MOTION_HALF_0].motionNo;
         else
             motNo = 0;
-        if (oyaPtr->emType == EM_TYPE_26)
+        if (oyaPtr->emType == EM_TYPE_KIBA)
             motNo = 0;
         if (!motion.isExistMotion(motionPtr, motNo))
             motNo = 0;
@@ -57,7 +57,7 @@ void cEmWep000::emWepR0_move()
         if (oyaPtr) {
             if (oyaPtr->isEmDie()) {
                 if (oyaPtr->getEmType() != EM_TYPE_YUMI && oyaPtr->getEmType() != EM_TYPE_YUMI_RENSYA &&
-                    oyaPtr->getEmType() != EM_TYPE_17 && (GameRnd() & 4))
+                    oyaPtr->getEmType() != EM_TYPE_HORN && (GameRnd() & 4))
                     setRno01(R0_DIE, 0);
                 else
                     rno2++;

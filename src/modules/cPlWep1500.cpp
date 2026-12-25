@@ -80,7 +80,7 @@ void cPlWep1500::Initialize()
     wepAtkSeNo[0][5] = 5;
     wepAtkSeNo[0][6] = 6;
     wepAtkSeNo[0][7] = 7;
-    hitNum = 3;
+    hitSe = 3;
 }
 
 void cPlWep1500::Release()

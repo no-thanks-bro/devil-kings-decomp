@@ -119,7 +119,10 @@ void r005::r_Initialize()
     CHRCHCKSETONLY deadOrAlive[1] = { { EM_BOSS, 4, 0 } };
     set_Dead_or_Alive(1, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[10] = { { 3, 16, 5 }, { 27, 17, 5 }, { 115, 18, 5 }, { 156, 19, 5 }, { 235, 20, 5 }, { 350, 21, 5 }, { 388, 22, 5 }, { 414, 23, 5 }, { 435, 24, 5 }, { EM_BOSS, 6, 0 } };
+    CHRCHCKSETONLY charaRange[10] = {
+        { 3, 16, 5 }, { 27, 17, 5 }, { 115, 18, 5 }, { 156, 19, 5 }, { 235, 20, 5 }, { 350, 21, 5 }, { 388, 22, 5 },
+        { 414, 23, 5 }, { 435, 24, 5 }, { EM_BOSS, 6, 0 }
+    };
     set_Chara_range(10, charaRange);
 
     HOESETONLY hitObj[7] = { { 0, 0, 3 }, { 1, 3, 3 }, { 1, 4, 3 }, { 1, 5, 3 }, { 1, 6, 3 }, { 2, 1, 3 }, { 2, 2, 3 } };

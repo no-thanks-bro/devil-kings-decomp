@@ -82,7 +82,7 @@ void cPlWep0905::Initialize()
     wepAtkSeNo[0][5] = 34;
     wepAtkSeNo[0][6] = 34;
     wepAtkSeNo[0][7] = 34;
-    hitNum = 9;
+    hitSe = 9;
 }
 
 void cPlWep0905::Release()

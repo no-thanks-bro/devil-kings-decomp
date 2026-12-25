@@ -58,16 +58,16 @@ enum
 void cEm20::Initialize()
 {
     switch (emType) {
-    case EM_TYPE_18:
+    case EM_TYPE_CANNON:
         Initialize_em18();
         break;
-    case EM_TYPE_19:
+    case EM_TYPE_HAMMER:
         Initialize_em19();
         break;
-    case EM_TYPE_20:
+    case EM_TYPE_TOSSHIN:
         Initialize_em20();
         break;
-    case EM_TYPE_21:
+    case EM_TYPE_FIRE:
         Initialize_em21();
         break;
     default:
@@ -79,16 +79,16 @@ void cEm20::Initialize()
 void cEm20::r0_init()
 {
     switch (emType) {
-    case EM_TYPE_18:
+    case EM_TYPE_CANNON:
         r0_init_em18();
         break;
-    case EM_TYPE_19:
+    case EM_TYPE_HAMMER:
         r0_init_em19();
         break;
-    case EM_TYPE_20:
+    case EM_TYPE_TOSSHIN:
         r0_init_em20();
         break;
-    case EM_TYPE_21:
+    case EM_TYPE_FIRE:
         r0_init_em21();
         break;
     default:
@@ -100,16 +100,16 @@ void cEm20::r0_init()
 void cEm20::em_r1_move_wait00()
 {
     switch (emType) {
-    case EM_TYPE_18:
+    case EM_TYPE_CANNON:
         Em18_r1_move_wait_em18();
         break;
-    case EM_TYPE_19:
+    case EM_TYPE_HAMMER:
         cEmBase::em_r1_move_wait00();
         break;
-    case EM_TYPE_20:
+    case EM_TYPE_TOSSHIN:
         em_r1_move_wait00_em20();
         break;
-    case EM_TYPE_21:
+    case EM_TYPE_FIRE:
         em_r1_move_wait00_em21();
         break;
     default:
@@ -121,16 +121,16 @@ void cEm20::em_r1_move_wait00()
 void cEm20::em_r1_move_move()
 {
     switch (emType) {
-    case EM_TYPE_18:
+    case EM_TYPE_CANNON:
         Em18_r1_move_move_em18();
         break;
-    case EM_TYPE_19:
+    case EM_TYPE_HAMMER:
         cEmBase::em_r1_move_move();
         break;
-    case EM_TYPE_20:
+    case EM_TYPE_TOSSHIN:
         em_r1_move_move_em20();
         break;
-    case EM_TYPE_21:
+    case EM_TYPE_FIRE:
         em_r1_move_move_em21();
         break;
     default:
@@ -142,16 +142,16 @@ void cEm20::em_r1_move_move()
 void cEm20::em_r1_move_s_atk01()
 {
     switch (emType) {
-    case EM_TYPE_18:
+    case EM_TYPE_CANNON:
         Em18_r1_move_atk_wait_em18();
         break;
-    case EM_TYPE_19:
+    case EM_TYPE_HAMMER:
         em_r1_move_s_atk01_em19();
         break;
-    case EM_TYPE_20:
+    case EM_TYPE_TOSSHIN:
         em_r1_move_s_atk01_em20();
         break;
-    case EM_TYPE_21:
+    case EM_TYPE_FIRE:
         em_r1_move_s_atk01_em21();
         break;
     default:
@@ -163,15 +163,15 @@ void cEm20::em_r1_move_s_atk01()
 void cEm20::em_r1_sub_battle_bk()
 {
     switch (emType) {
-    case EM_TYPE_18:
+    case EM_TYPE_CANNON:
         break;
-    case EM_TYPE_19:
+    case EM_TYPE_HAMMER:
         em_r1_sub_battle_bk_em19();
         break;
-    case EM_TYPE_20:
+    case EM_TYPE_TOSSHIN:
         em_r1_sub_battle_bk_em20();
         break;
-    case EM_TYPE_21:
+    case EM_TYPE_FIRE:
         em_r1_sub_battle_bk_em21();
         break;
     default:
@@ -183,15 +183,15 @@ void cEm20::em_r1_sub_battle_bk()
 void cEm20::em_r1_move_ukagai_l()
 {
     switch (emType) {
-    case EM_TYPE_18:
+    case EM_TYPE_CANNON:
         break;
-    case EM_TYPE_19:
+    case EM_TYPE_HAMMER:
         em_r1_move_ukagai_l_em19();
         break;
-    case EM_TYPE_20:
+    case EM_TYPE_TOSSHIN:
         em_r1_move_ukagai_l_em20();
         break;
-    case EM_TYPE_21:
+    case EM_TYPE_FIRE:
         break;
     default:
         cEm02::em_r1_move_ukagai_l();
@@ -202,15 +202,15 @@ void cEm20::em_r1_move_ukagai_l()
 void cEm20::em_r1_move_ukagai_r()
 {
     switch (emType) {
-    case EM_TYPE_18:
+    case EM_TYPE_CANNON:
         break;
-    case EM_TYPE_19:
+    case EM_TYPE_HAMMER:
         em_r1_move_ukagai_r_em19();
         break;
-    case EM_TYPE_20:
+    case EM_TYPE_TOSSHIN:
         em_r1_move_ukagai_r_em20();
         break;
-    case EM_TYPE_21:
+    case EM_TYPE_FIRE:
         break;
     default:
         cEm02::em_r1_move_ukagai_r();
@@ -221,13 +221,13 @@ void cEm20::em_r1_move_ukagai_r()
 void cEm20::sub_main()
 {
     switch (emType) {
-    case EM_TYPE_18:
-    case EM_TYPE_19:
+    case EM_TYPE_CANNON:
+    case EM_TYPE_HAMMER:
         break;
-    case EM_TYPE_20:
+    case EM_TYPE_TOSSHIN:
         sub_main_em20();
         break;
-    case EM_TYPE_21:
+    case EM_TYPE_FIRE:
         break;
     default:
         cEm02::sub_main();
@@ -238,7 +238,7 @@ void cEm20::sub_main()
 void cEm20::check_Seq_Original(u32 seqFlag, u32 group)
 {
     switch (emType) {
-    case EM_TYPE_18:
+    case EM_TYPE_CANNON:
         check_Seq_Original_em18(seqFlag, group);
         break;
     }
@@ -247,12 +247,12 @@ void cEm20::check_Seq_Original(u32 seqFlag, u32 group)
 void cEm20::em_Tobi_Shot()
 {
     switch (emType) {
-    case EM_TYPE_18:
+    case EM_TYPE_CANNON:
         em_Tobi_Shot_em18();
         break;
-    case EM_TYPE_19:
-    case EM_TYPE_20:
-    case EM_TYPE_21:
+    case EM_TYPE_HAMMER:
+    case EM_TYPE_TOSSHIN:
+    case EM_TYPE_FIRE:
         break;
     default:
         cEm02::em_Tobi_Shot();
@@ -359,7 +359,7 @@ void cEm20::em_r1_move_s_atk01_em20()
     VEC turn;
 
     u8 se = em_check_WepType_SE();
-    em_atk_set(EM_ATK_TYPE_TOSSHIN, ATK_CK_WORK::ATK_ATTR_NONE, se, 1, ATK_CK_WORK::ATK_FLAG_80, ATK_CK_WORK::ATK_FLAG_01);
+    em_atk_set(EM_ATK_TYPE_TOSSHIN, ATK_CK_WORK::ATK_ATTR_NONE, se, 1, ATK_CK_WORK::ATK_FLAG_NO_GUARD, ATK_CK_WORK::ATK_FLAG_PASS_ENEMY);
     emBaseFlg2 |= EMBASEFLG2_ATK_STEP | EMBASEFLG2_ATK_DASH;
     switch (rno2) {
     case 0:
@@ -521,7 +521,7 @@ void cEm20::em_r1_move_move_em21()
                 setMotionSpeed(this, 1.5f);
             else
                 setMotionSpeed(this, 1.0f);
-        } else if (emBaseFlg & EMBASEFLG_1000000) {
+        } else if (emBaseFlg & EMBASEFLG_BUKA_ATK) {
             setMotionSpeed(this, 1.3f);
         } else {
             setMotionSpeed(this, 1.0f);
@@ -656,7 +656,7 @@ void cEm20::em_r1_move_s_atk01_em19()
 
     u8 se = em_check_WepType_SE();
     em_atk_set(EM_ATK_TYPE_HAMMER, ATK_CK_WORK::ATK_ATTR_NONE, se, 1,
-               ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_NO_ENEMY, 0);
+               ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_NO_ENEMY, 0);
     emBaseFlg2 |= EMBASEFLG2_ATK_STEP;
     switch (rno2) {
     case 0:
@@ -705,16 +705,16 @@ void cEm20::em_r1_move_s_atk01_em19()
             ATK_CK_WORK work;
             work.range = 25.0f;
             work.type = EM_ATK_TYPE_HAMMER;
-            work.flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_04
-                        | ATK_CK_WORK::ATK_FLAG_02;
+            work.flag = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND
+                        | ATK_CK_WORK::ATK_FLAG_PASS_PL;
             work.se = ATK_CK_WORK::ATK_SE_NONE;
             work.no = 1;
             work.kind = ATK_CK_WORK::ATK_KIND_NOKE;
             work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
-            work.gauge = 0;
+            work.basaraUpTime = 0;
             work.power = 3000.0f;
             Attack_ck(*this, pos, pos, work);
-            work.flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_01;
+            work.flag = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_PASS_ENEMY;
             work.kind = ATK_CK_WORK::ATK_KIND_FLY;
             Attack_ck(*this, pos, pos, work);
         }
@@ -910,7 +910,7 @@ void cEm20::em_r1_move_b_atk01()
     VEC move;
     VEC turn;
 
-    if (emType == EM_TYPE_18) {
+    if (emType == EM_TYPE_CANNON) {
         switch (rno2) {
         case 0:
             motion.setMotion(motionPtr, mot_no_ret_b_atk_1(), NULL, 0, sequencePtr, mot_no_ret_b_atk_1(), 0.0f, 30.0f,
@@ -991,7 +991,7 @@ void cEm20::em_Tobi_Shot_em18()
     }
     data.atk.range = 0.01f;
     data.atk.power = atkPower + atkPowerAdd;
-    data.atk.type = 24;
+    data.atk.type = ATK_CK_WORK::ATK_TYPE_TAMA;
     data.atk.no = 1;
     data.atk.kind = ATK_CK_WORK::ATK_KIND_NOKE;
     data.atk.attr = ATK_CK_WORK::ATK_ATTR_NONE;

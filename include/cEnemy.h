@@ -172,7 +172,7 @@ enum eEmId
     EM_ID_TAMA_TAIKI_2,
     EM_ID_TAMA_EM24_ARROW,
     EM_ID_TAMA_END = 0x3DC,
-    EM_ID_NONE = 0x3DE,        /* GUESS: no weapon */
+    EM_ID_NONE = 0x3DE,        /* no weapon */
     EM_ID_MAX = 0x7fffffff
 };
 
@@ -180,25 +180,25 @@ enum eEmId
 enum EM_FLAG
 {
     EMFLG_PL = 0x3,                /* the player (one bit for each of two) */
-    EMFLG_1P = 0x1,                /* GUESS */
-    EMFLG_2P = 0x2,                /* GUESS */
+    EMFLG_PL_SELF = 0x1,           /* the player himself */
+    EMFLG_PL_WEP = 0x2,            /* his weapons and his horse */
     EMFLG_FRIEND = 0x4,            /* on the player's side, the player too */
     EMFLG_ENEMY = 0x8,
     EMFLG_HAJIKI = 0x40,           /* its blow was turned away */
-    EMFLG_EVENT = 0x80,            /* GUESS: an event has it, it takes no damage */
+    EMFLG_NO_HIT = 0x80,           /* no blow hits it: it is hidden, or a horse without a rider */
     EMFLG_DIE_EVENT = 0x100,       /* it has no life left (setEmDie) */
     EMFLG_KAGE = 0x1000,           /* it has a shadow */
     EMFLG_DIE = 0x2000,
-    EMFLG_NO_DEVIL = 0x4000,       /* GUESS: cannot go into devil mode */
+    EMFLG_NO_TARGET = 0x4000,      /* a thing or a horse: nobody goes for it */
     EMFLG_ON_MAT_KEEP = 0x8000,    /* what it sticks to still holds it in this frame */
     EMFLG_ON_MAT = 0x10000,        /* it sticks to something (cEnemyHuman::setOnMat) */
-    EMFLG_OBJECT = 0x20000,        /* GUESS: a thing, no soldier (cEm25) */
+    EMFLG_OBJECT = 0x20000,        /* a thing, no soldier (cEm25) */
     EMFLG_EMPL = 0x40000,          /* one of the characters that the player can be too */
-    EMFLG_EMPL_2 = 0x80000,        /* GUESS: the same on the other side */
+    EMFLG_EMPL_WEP = 0x80000,      /* the weapons of these */
     EMFLG_UMA = 0x100000,          /* a horse (cEm35) */
     EMFLG_DROP_ITEM = 0x200000,    /* it leaves an item when it dies */
-    EMFLG_NO_PIYO = 0x400000,      /* GUESS: cannot get dizzy */
-    EMFLG_EVENT_WAIT = 0x1000000,  /* GUESS: its event is still to come */
+    EMFLG_NO_PIYO = 0x400000,      /* cannot get dizzy */
+    EMFLG_EVENT_WAIT = 0x1000000,  /* its event is still to come */
     EMFLG_NO_GAUGE = 0x2000000,    /* its life is not shown (cEm25), or in a way of its own (cEm24) */
     EMFLG_CAMERA_ALPHA_OUT = 0x4000000 /* it fades away in front of the camera */
 };
@@ -209,25 +209,27 @@ enum EM_TYPE
     EM_TYPE_1 = 1,           /* a cEm16 that has lost its shield becomes one of these */
     EM_TYPE_YUMI = 2,        /* an archer */
     EM_TYPE_YUMI_RENSYA = 3, /* an archer who shoots several times in a row */
-    EM_TYPE_TEPPOU = 4,      /* GUESS: a soldier with a gun */
+    EM_TYPE_TEPPOU = 4,      /* a soldier with a gun */
     EM_TYPE_5 = 5,
-    EM_TYPE_BUSYOU = 8,     /* generals: 8 to 15 */
-    EM_TYPE_BUSYOU_14 = 14, /* the last two of them count only sometimes (cEmBase::busyouCk) */
+    EM_TYPE_SHINOBI = 6,     /* a ninja */
+    EM_TYPE_SHINOBI_2 = 7,   /* one that can vanish and leave a thing in its place (cEm06::check_Kawarimi) */
+    EM_TYPE_BUSYOU = 8,      /* generals: 8 to 15 */
+    EM_TYPE_BUSYOU_14 = 14,  /* the last two of them count only sometimes (cEmBase::busyouCk) */
     EM_TYPE_BUSYOU_15 = 15,
-    EM_TYPE_16 = 16,
-    EM_TYPE_17 = 17,
-    EM_TYPE_18 = 18,
-    EM_TYPE_19 = 19,
-    EM_TYPE_20 = 20,
-    EM_TYPE_21 = 21,
-    EM_TYPE_22 = 22,
-    EM_TYPE_23 = 23,
-    EM_TYPE_26 = 26,
-    EM_TYPE_24 = 24, /* GUESS: so large that an effect goes to the part that was hit */
-    EM_TYPE_25 = 25,
-    EM_TYPE_UMA = 35,   /* the horses */
-    EM_TYPE_EMPL = 36,  /* characters that the player can be too, and their weapons */
-    EM_TYPE_PL = 42     /* the player and his weapons */
+    EM_TYPE_SHIELD = 16,     /* one with a shield (cEm16) */
+    EM_TYPE_HORN = 17,       /* one with a horn who calls others, or a messenger (cEm17) */
+    EM_TYPE_CANNON = 18,     /* four large ones (cEm20): with a cannon, */
+    EM_TYPE_HAMMER = 19,     /* with a hammer, */
+    EM_TYPE_TOSSHIN = 20,    /* one that throws itself at its target, */
+    EM_TYPE_FIRE = 21,       /* and one with fire from its weapon */
+    EM_TYPE_BOMB = 22,       /* he runs at his target with a bomb or with poison (cEm17) */
+    EM_TYPE_NIGE = 23,       /* he runs away (cEm17) */
+    EM_TYPE_MACHINE = 24,    /* the war machine on four legs (cEm24) */
+    EM_TYPE_OBJECT = 25,     /* a thing that can be broken (cEm25) */
+    EM_TYPE_KIBA = 26,       /* a soldier on a horse (cEm26) */
+    EM_TYPE_UMA = 35,        /* the horses */
+    EM_TYPE_EMPL = 36,       /* characters that the player can be too, and their weapons */
+    EM_TYPE_PL = 42          /* the player and his weapons */
 };
 
 /* cEnemy::attrEff: ATK_CK_WORK::ATK_ATTR of the fire, ice... that is on it, ATK_ATTR_NONE = nothing */
@@ -286,7 +288,7 @@ public:
     f32 getScale() { return scale; }
     int check_EmPl()
     {
-        if ((*getEmflg() & EMFLG_EMPL) || (*getEmflg() & EMFLG_EMPL_2))
+        if ((*getEmflg() & EMFLG_EMPL) || (*getEmflg() & EMFLG_EMPL_WEP))
             return 1;
         return 0;
     }
@@ -405,7 +407,7 @@ public:
     s8 fireKill;              /* 0x5E5: the fire on it can take its last life */
     s16 basaraUpTime;         /* 0x5E6 */
     f32 kageY;                /* 0x5E8: the height of its shadow */
-    s16 battleWait;           /* 0x5EC: GUESS: frames until it attacks again */
+    s16 battleWait;           /* 0x5EC: frames until it may attack again */
     u8 emType;                /* 0x5EE: EM_TYPE */
     u8 attrEff;               /* 0x5EF: ATK_CK_WORK::ATK_ATTR of the fire, ice... on it */
     s16 dmCnt;                /* 0x5F0: frames in which nothing can hit it */

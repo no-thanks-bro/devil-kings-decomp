@@ -135,12 +135,12 @@ static inline cParts *getShotTargetParts(cEnemyHuman *target, u16 &partsNo)
 {
     cParts *parts;
 
-    if (target->emflg & EMFLG_NO_DEVIL) {
-        if (target->getEmType() == EM_TYPE_25)
+    if (target->emflg & EMFLG_NO_TARGET) {
+        if (target->getEmType() == EM_TYPE_OBJECT)
             parts = target->getPartsPtr(0);
         else
             parts = target->getPartsPtr(0);
-    } else if (target->getEmType() == EM_TYPE_24) {
+    } else if (target->getEmType() == EM_TYPE_MACHINE) {
         parts = target->getPartsPtr(partsNo);
     } else {
         parts = target->getPartsPtr(2);

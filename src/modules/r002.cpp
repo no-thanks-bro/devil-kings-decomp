@@ -366,7 +366,10 @@ void r002::r_Initialize()
     ROOTMOVEONLY rootMove[1] = { { UNIT_BOMB, 1, 0 } };
     set_Root_Move(1, rootMove);
 
-    HOESETONLY hitObj[14] = { { 0, 23, 3 }, { 0, 24, 3 }, { 40, 25, 3 }, { 41, 26, 3 }, { 42, 27, 3 }, { 43, 28, 3 }, { 44, 29, 3 }, { 45, 30, 3 }, { 46, 31, 3 }, { 47, 32, 3 }, { 48, 33, 3 }, { 49, 34, 3 }, { 50, 35, 3 }, { 51, 36, 3 } };
+    HOESETONLY hitObj[14] = {
+        { 0, 23, 3 }, { 0, 24, 3 }, { 40, 25, 3 }, { 41, 26, 3 }, { 42, 27, 3 }, { 43, 28, 3 }, { 44, 29, 3 }, { 45, 30, 3 },
+        { 46, 31, 3 }, { 47, 32, 3 }, { 48, 33, 3 }, { 49, 34, 3 }, { 50, 35, 3 }, { 51, 36, 3 }
+    };
     set_Hit_Obj_Event(14, hitObj);
 
     set_StMsg(200, -1);
@@ -395,7 +398,7 @@ void r002::r_Initialize()
     pEmGroupInfo->Set_MaviWall_Pos(MDL_BIG_GATE, 1, wallPos, 0.0f, false);
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(EM_BOMB, 2, 1);
     pEmGroupInfo->getEmGroup_Unique_em_id(EM_BOMB)->flag |= cEmGroupInfo::EM_INFO_NO_DIE_MSG;
-    pEmGroupInfo->set_NaviDraw_Unit(UNIT_BOMB, 1, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_BOMB, cEmGroupInfo::NAVI_DRAW_FRIEND, 1);
     uniq_die_check_init();
 }
 

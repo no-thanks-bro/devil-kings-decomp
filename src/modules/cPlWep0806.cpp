@@ -30,7 +30,7 @@ void cPlWep0806::Initialize()
     attackPosScaleType = 0;
     setAttackTbl(this, 0, 0, 4.0f, 0.0f, 0.0f, 5.0f);
     zanzouEffCallPartsNum = 1;
-    hitNum = 9;
+    hitSe = 9;
 }
 
 void cPlWep0806::Release()

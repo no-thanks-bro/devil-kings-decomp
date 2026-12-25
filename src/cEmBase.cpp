@@ -113,15 +113,15 @@ f32 em_scale_tbl[27] = {
     EM_SCALE_BUSYOU,
     EM_SCALE_BUSYOU,
     EM_SCALE_BUSYOU,
-    1.0f, /* EM_TYPE_16 */
+    1.0f, /* EM_TYPE_SHIELD */
     1.0f,
     1.2f,
     1.2f,
-    1.75f, /* EM_TYPE_20 */
+    1.75f, /* EM_TYPE_TOSSHIN */
     1.2f,
     1.0f,
     1.0f,
-    1.05f, /* EM_TYPE_24 */
+    1.05f, /* EM_TYPE_MACHINE */
     1.05f,
     1.2f,
 };
@@ -137,7 +137,7 @@ u8 em_atk_kind_tbl[][cEmBase::EM_ATK_NO_MAX] = {
 
 void cEmBase::sub_main()
 {
-    if (emType == EM_TYPE_16) {
+    if (emType == EM_TYPE_SHIELD) {
         if (emBaseFlgDm == 0)
             oba.flag |= cOba::OBA_HEAVY;
         else
@@ -162,7 +162,7 @@ void cEmBase::Main()
             atkPowerAdd = 0.0f;
         }
     }
-    if (Game.GetRealDifficulty() == 2 && (emflg & EMFLG_ENEMY) && !(emflg & EMFLG_NO_DEVIL) && busyouCk(1)
+    if (Game.GetRealDifficulty() == 2 && (emflg & EMFLG_ENEMY) && !(emflg & EMFLG_NO_TARGET) && busyouCk(1)
         && devilTimer == 0 && EmCtrl.devilModeWait == 0 && !(emBaseFlg & EMBASEFLG_CLIP)
         && EmCtrl.devilModeNum < DEVIL_MODE_MAX && (u32)Game.get_pRoom()->gameNonStopCnt % 20u == 0
         && GameRnd() < 10 && (emBaseFlg & EMBASEFLG_TARGET_PL) && !(emBaseFlg2 & EMBASEFLG2_ATTACK)) {
@@ -175,12 +175,12 @@ void cEmBase::Main()
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     }
     if (EmCtrl.bukaAtkOn != 0) {
-        if ((emflg & EMFLG_ENEMY) && !(emflg & EMFLG_NO_DEVIL))
-            emBaseFlg |= EMBASEFLG_1000000;
+        if ((emflg & EMFLG_ENEMY) && !(emflg & EMFLG_NO_TARGET))
+            emBaseFlg |= EMBASEFLG_BUKA_ATK;
     } else {
-        emBaseFlg &= ~EMBASEFLG_1000000;
+        emBaseFlg &= ~EMBASEFLG_BUKA_ATK;
     }
-    if (isFever(&EmCtrl))
+    if (isBukaAtkStart(&EmCtrl))
         emBaseFlg |= EMBASEFLG_FEVER;
     if (!(emBaseFlg & EMBASEFLG_CLIP) && ((emBaseFlg2 & EMBASEFLG2_DEVIL_EFF) || devilTimer > 0)) {
         if ((u32)Game.get_pRoom()->gameNonStopCnt % 3 == 0)
@@ -252,7 +252,7 @@ void cEmBase::Main()
             em_hit_ck();
         }
     }
-    if (!(emBaseFlg & EMBASEFLG_CLIP) || emType == EM_TYPE_18) {
+    if (!(emBaseFlg & EMBASEFLG_CLIP) || emType == EM_TYPE_CANNON) {
         if (wep00Ptr)
             wep00Ptr->Main();
         if (wep01Ptr)
@@ -337,7 +337,7 @@ void cEmBase::em_base_initialize()
     field_0x6e1 = 0;
     plFirst = 0;
     targetOn = 0;
-    targetTime = 0;
+    guardWait = 0;
     dmKind = 0;
     vsyncCount = 0;
     gamanAng = 0.0f;
@@ -387,7 +387,7 @@ void cEmBase::em_base_initialize()
     case 36:
         break;
     default:
-        if ((workId & 1) && emType != EM_TYPE_24)
+        if ((workId & 1) && emType != EM_TYPE_MACHINE)
             defMotFlg = _Motion::FLAG_MIRROR;
         break;
     }
@@ -440,7 +440,7 @@ void cEmBase::em_base_init()
         atkPower *= 1.2f;
     motion.init(this, motionPtr);
     u8 no = mot_no_ret_wait00();
-    if (getEmType() == 6 || getEmType() == 7) {
+    if (getEmType() == EM_TYPE_SHINOBI || getEmType() == EM_TYPE_SHINOBI_2) {
         if (shinobi_type == SHINOBI_TYPE_FLY)
             no = MOT_SHINOBI_WAIT;
     }
@@ -464,7 +464,7 @@ void cEmBase::em_base_init()
     PartsInit();
 attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
 scrSetTime = workId % scrSetTimeMax;
-emBaseFlg |= EMBASEFLG_YARARE;
+emBaseFlg |= EMBASEFLG_OLD_POS;
     battleDist = emExt->battleDist + GameRand_set_sp0_1() * 10.0f;
     turnStep = PI / 180.0f * 10.0f;
     wallTurnWait = 0;
@@ -773,7 +773,7 @@ int cEmBase::guard_move()
 {
     int isBreak = 0;
 
-    if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL) && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_80)) {
+    if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL) && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_GUARD)) {
         if (emBaseFlg & EMBASEFLG_GUARD) {
             if (!Dest_ck(pos, ang[1], dm.pos, PI / 4.0f))
                 return 0;
@@ -906,7 +906,7 @@ void cEmBase::Dm_ck()
     if (emflg & EMFLG_DIE_EVENT) {
         dieTime++;
     } else {
-        if ((emBaseFlg & EMBASEFLG_DM_PUSHED) && !(emflg & EMFLG_EVENT)) {
+        if ((emBaseFlg & EMBASEFLG_DM_PUSHED) && !(emflg & EMFLG_NO_HIT)) {
             VEC dir;
 
             dmZmove = 3.0f;
@@ -955,7 +955,7 @@ void cEmBase::Dm_ck()
         } else {
             motStopTimer = 0;
             emBaseFlg &= ~EMBASEFLG_HIT_SE;
-            if ((emBaseFlg & EMBASEFLG_GAMAN) && emType != EM_TYPE_24) {
+            if ((emBaseFlg & EMBASEFLG_GAMAN) && emType != EM_TYPE_MACHINE) {
                 motStopTimer = 10;
                 emBaseFlg |= EMBASEFLG_HIT_SE;
             }
@@ -983,7 +983,7 @@ void cEmBase::Dm_ck()
         f32 devilDefence = 0.0f;
         if (devilTimer > 0) {
             devilDefence = 5000.0f;
-            if (dm.atk.type == 13)
+            if (dm.atk.type == cPl::CPL_ATK_TYPE_SP)
                 devilDefence = 500.0f;
         }
         damage = dmCalc((u32)(defence + devilDefence));
@@ -991,7 +991,7 @@ void cEmBase::Dm_ck()
             damage *= 4;
         if (dm.emflg & EMFLG_PL) {
             Pl_Item_Kouka(damage);
-            if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP) {
+            if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK) {
                 if (damage > 0)
                     lifeDownSet(40);
             } else {
@@ -999,28 +999,28 @@ void cEmBase::Dm_ck()
             }
             groupSetPlOkkake();
         } else if (emflg & EMFLG_FRIEND) {
-            if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP)
+            if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
                 lifeDownSet(40);
             else
                 lifeDownSet(damage);
         } else if (hp > initHp / 2) {
-            if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP)
+            if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
                 lifeDownSet(40);
             else
                 lifeDownSet(damage / 10);
         }
         if (dmKind == ATK_CK_WORK::ATK_KIND_MEGUMI) {
-            if (nameId == -1 && emType != EM_TYPE_24)
+            if (nameId == -1 && emType != EM_TYPE_MACHINE)
                 lifeDownSet(HP_ALL);
             else
                 dmKind = ATK_CK_WORK::ATK_KIND_NOKE;
         }
-        if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_40000)
+        if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_KILL)
             lifeDownSet(HP_ALL);
-        if (dm.atk.gauge) {
-            basaraUpTime = dm.atk.gauge;
+        if (dm.atk.basaraUpTime) {
+            basaraUpTime = dm.atk.basaraUpTime;
             if (emBaseFlgDm)
-                basaraUpTime = (s16)(dm.atk.gauge * 1.2f);
+                basaraUpTime = (s16)(dm.atk.basaraUpTime * 1.2f);
         }
         if (dm.atk.type == ATK_CK_WORK::ATK_TYPE_L2)
             basaraUpKeizokuTime = 0;
@@ -1086,7 +1086,7 @@ void cEmBase::Dm_ck()
             int voiceRate = 5;
             if (nameId != -1)
                 voiceRate = 2;
-            if (GameRnd() % voiceRate == 0 && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP)) {
+            if (GameRnd() % voiceRate == 0 && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)) {
                 if (dmKind == ATK_CK_WORK::ATK_KIND_HUTTOBI || dmKind == ATK_CK_WORK::ATK_KIND_HUTTOBI_2) {
                     if (voiceNo == VOICE_NO_COMMON)
                         SndSE.seReq3D(voiceBank(), (GameRnd() & 1) + 0xE6, pos, 0, 0, 0, 0);
@@ -1111,14 +1111,14 @@ void cEmBase::Dm_ck()
                 u32 rand = GameRnd();
                 int voiceOn;
 
-                if (getEmType() == EM_TYPE_18 || getEmType() == EM_TYPE_19 || getEmType() == EM_TYPE_20
-                    || getEmType() == EM_TYPE_21)
+                if (getEmType() == EM_TYPE_CANNON || getEmType() == EM_TYPE_HAMMER || getEmType() == EM_TYPE_TOSSHIN
+                    || getEmType() == EM_TYPE_FIRE)
                     voiceOn = 1;
                 else
                     voiceOn = rand % 5 == 0;
                 if (voiceOn == 1) {
                     u32 no = voiceNo + 6;
-                    if (getEmType() == EM_TYPE_18 || getEmType() == EM_TYPE_19) {
+                    if (getEmType() == EM_TYPE_CANNON || getEmType() == EM_TYPE_HAMMER) {
                         no = rand & 1 ? no : voiceNo + 9;
                     }
                     SndSE.seReq3D(voiceBank(), no, pos, 0, 0, 0, 0);
@@ -1137,7 +1137,7 @@ void cEmBase::Dm_ck()
                 EmCtrl.setExpItem(this, exp);
             }
         }
-        if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP) {
+        if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK) {
             if (emflg & EMFLG_DIE_EVENT)
                 hit_se_call();
         } else {
@@ -1145,7 +1145,7 @@ void cEmBase::Dm_ck()
         }
         hit_mark_eff_call();
         zokusei_mark_eff_call();
-        if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP) {
+        if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK) {
             if (!(emflg & EMFLG_DIE_EVENT)) {
                 setDmCnt(0);
                 return;
@@ -1154,8 +1154,8 @@ void cEmBase::Dm_ck()
         }
         if (dieTime > 0)
             damage = 0;
-        dmComboAdd = 0;
-        if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_8000)) {
+        dmRepeat = 0;
+        if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_COMBO)) {
             int add = 0;
             int num = 1;
             switch (dm.atk.type) {
@@ -1193,20 +1193,20 @@ void cEmBase::Dm_ck()
             }
             if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2 && basaraUpTime > 0) {
                 if (dm.emflg & EMFLG_PL)
-                    dmComboAdd = 1;
+                    dmRepeat = 1;
                 num = 2;
             }
             if (basaraUpKeizokuTime >= 90)
                 num = 4;
             if (basaraUpKeizokuTime >= 180)
                 num = 8;
-            conboCountSet(damage, dmComboAdd == 1 ? num + add : num);
+            conboCountSet(damage, dmRepeat == 1 ? num + add : num);
         }
         if (tobiNo != -1 && !(emBaseFlg & EMBASEFLG_GAMAN)) {
             TobiCtrl.Tobi_Cancel(tobiNo);
             tobiNo = -1;
         }
-        if (!(GameRnd() & 7) && dm.atk.type == 0 && !(emBaseFlg & EMBASEFLG_ATTR_EFF)) {
+        if (!(GameRnd() & 7) && dm.atk.type == cPl::CPL_ATK_TYPE_L && !(emBaseFlg & EMBASEFLG_ATTR_EFF)) {
             f32 (*mat)[4] = getPartsPtr(1)->getWMat2();
             if (!(emflg & EMFLG_DIE_EVENT))
                 effect_sys.emi_set(EFF_DM_BLOOD, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -1220,7 +1220,7 @@ void cEmBase::Dm_ck()
             return;
         }
         if (emBaseFlg & EMBASEFLG_GAMAN) {
-            if (emType == EM_TYPE_24)
+            if (emType == EM_TYPE_MACHINE)
                 return;
             if (emflg & EMFLG_DIE_EVENT) {
                 setRno0123(R0_DAMAGE, R1_DM_DOWN, 0, 0);
@@ -1230,19 +1230,19 @@ void cEmBase::Dm_ck()
             gamanAng = PI / 180.0f * 25.0f;
             return;
         }
-        if (emType == EM_TYPE_20) {
+        if (emType == EM_TYPE_TOSSHIN) {
             emBaseFlg &= ~EMBASEFLG_PIYO;
             dm.atk.flag &= ~ATK_CK_WORK::ATK_FLAG_PIYO;
             dmKind = ATK_CK_WORK::ATK_KIND_WEAK;
         }
         switch (emType) {
-        case EM_TYPE_18:
-        case EM_TYPE_19:
-        case EM_TYPE_20:
-        case EM_TYPE_21:
-        case EM_TYPE_24:
+        case EM_TYPE_CANNON:
+        case EM_TYPE_HAMMER:
+        case EM_TYPE_TOSSHIN:
+        case EM_TYPE_FIRE:
+        case EM_TYPE_MACHINE:
         case 25:
-        case EM_TYPE_26:
+        case EM_TYPE_KIBA:
             dmKind = ATK_CK_WORK::ATK_KIND_WEAK;
             dmFlySpeedY = -3.0f;
             dmFlyAddY = 0.0f;
@@ -1531,9 +1531,9 @@ void cEmBase::Dm_ck()
                     sceVu0RotMatrixY(mat, mat, dmAngY);
                     capVu0ApplyMatrixXYZ(move, mat, dmMove);
                     capVu0AddVectorXYZ(pos, pos, move);
-                    if (emBaseFlgDm & (DMFLG_KNEEL | DMFLG_KNEEL_2))
+                    if (emBaseFlgDm & (DMFLG_KNEEL | DMFLG_KNEEL_WAIT))
                         setRno0123(R0_DAMAGE, R1_DM_HIZA_TUKI_START, 0, 0);
-                    else if (emBaseFlgDm & (DMFLG_SIT | DMFLG_SIT_2))
+                    else if (emBaseFlgDm & (DMFLG_SIT | DMFLG_SIT_WAIT))
                         setRno0123(R0_DAMAGE, R1_DM_SIRI_MOTI_START, 0, 0);
                     else
                         setRno0123(R0_DAMAGE, R1_DM_NOKE, 0, 0);
@@ -1779,7 +1779,7 @@ void cEmBase::Pl_Item_Kouka(int &damage)
             damage = (int)(damage * 3.0f);
         break;
     case 25:
-    case EM_TYPE_26:
+    case EM_TYPE_KIBA:
         break;
     }
     if (nameId != -1 && PlCtrl.ckPlEquipBit(PL_EQUIP_ANTI_NAME) == 1)
@@ -1799,10 +1799,10 @@ void cEmBase::em_oba_hit_ck()
         return;
     if (!(emBaseFlg2 & EMBASEFLG2_NO_OBA) && oba.Oba_ck_hit(0))
         emBaseFlg |= EMBASEFLG_OBA_HIT;
-    if (!(emBaseFlg & EMBASEFLG_GAMAN) && (emBaseFlgDm & 0x1800000) && !(emBaseFlg & EMBASEFLG_NO_PUSH)) {
+    if (!(emBaseFlg & EMBASEFLG_GAMAN) && (emBaseFlgDm & (DMFLG_800000 | DMFLG_HUTTOBI)) && !(emBaseFlg & EMBASEFLG_NO_PUSH)) {
         for (u8 i = 0; i < obaHitNum(&oba); i++) {
             cEmBase *em = (cEmBase *)oba.hitEm[i];
-            if (((em->emBaseFlgDm & 0x80000000) || em->emBaseFlgDm == 0) && !(em->emBaseFlg & EMBASEFLG_FIXED)
+            if (((em->emBaseFlgDm & DMFLG_LOW) || em->emBaseFlgDm == 0) && !(em->emBaseFlg & EMBASEFLG_FIXED)
                 && !busyouCk(1) && !(em->emBaseFlg2 & EMBASEFLG2_NO_PUSHED) && !(em->emBaseFlg & EMBASEFLG_GAMAN)) {
                 em->emBaseFlg |= EMBASEFLG_DM_PUSHED;
                 memset(&em->dm.atk, 0, sizeof(em->dm.atk));
@@ -1832,10 +1832,10 @@ void cEmBase::em_hit_ck()
     }
     if (scrSetTime == 0)
         scrSetTime = scrSetTimeMax - 1;
-    emBaseFlg |= EMBASEFLG_YARARE;
-    u32 kind = 0x1000;
+    emBaseFlg |= EMBASEFLG_OLD_POS;
+    u32 kind = ATARI_WALL_PL;
     if (wallKind == 0)
-        kind = 0x2000;
+        kind = ATARI_WALL;
     VEC start;
     VEC end;
     VEC ofs;
@@ -1856,7 +1856,7 @@ void cEmBase::em_hit_ck()
     if (cAD.HitCheckPointerSaveBool(start, end, kind, 0, &hitPoly[1])) {
         if (wallTurnWait == 0 && wallHitTime > 30) {
             switch (emType) {
-            case EM_TYPE_26:
+            case EM_TYPE_KIBA:
                 if (rno1 == R1_MOVE2) {
                     ang[1] = Adjust_theta(ang[1] + PI);
                     wallTurnWait = 180;
@@ -2108,7 +2108,7 @@ void cEmBase::hit_se_call()
 
     if (dm.emflg & EMFLG_PL) {
         pl = PlCtrl.pPl;
-    } else if (dm.emflg & (EMFLG_EMPL | EMFLG_EMPL_2)) {
+    } else if (dm.emflg & (EMFLG_EMPL | EMFLG_EMPL_WEP)) {
         for (u32 i = 0; i < EmCtrl.actGroupNum; i++) {
             cEmGroupInfo::EM_GROUP_INFO *actGroup = EmCtrl.actGroup[i];
             for (u32 j = 0; j < actGroup->infoNum; j++) {
@@ -2129,7 +2129,7 @@ void cEmBase::hit_se_call()
         no = SE_HIT_BASARA_UP;
         kind = 1;
     } else {
-        u8 hitNum = dm.atk.hitNum;
+        u8 hitNum = dm.atk.hitSe;
         switch (dm.atk.se) {
         case 0:
         case 1:
@@ -2227,15 +2227,15 @@ void cEmBase::em_atk_set(u16 type, u8 attr, u8 se, u16 no, u16 flag, u16 offFlag
     atk.power = atkPower;
     atk.type = type;
     atk.no = no;
-    atk.gauge = 0;
+    atk.basaraUpTime = 0;
     atk.attr = attr;
     atk.se = se;
     if (no <= EM_ATK_NO_MAX) {
         atk.kind = em_atk_kind_tbl[type - EM_ATK_TYPE_B][no - 1];
         if (emflg & EMFLG_ENEMY)
-            atk.flag = flag | ATK_CK_WORK::ATK_FLAG_01;
+            atk.flag = flag | ATK_CK_WORK::ATK_FLAG_PASS_ENEMY;
         else
-            atk.flag = flag | (ATK_CK_WORK::ATK_FLAG_02 | ATK_CK_WORK::ATK_FLAG_04);
+            atk.flag = flag | (ATK_CK_WORK::ATK_FLAG_PASS_PL | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND);
         atk.flag &= ~offFlag;
         emBaseFlg2 |= EMBASEFLG2_ATTACK;
     }
@@ -2682,7 +2682,7 @@ void cEmBase::em_r1_move_move()
                 setMotionSpeed(this, walkSpeed + 0.5f);
             else
                 setMotionSpeed(this, walkSpeed + 0.0f);
-        } else if (emBaseFlg & EMBASEFLG_1000000) {
+        } else if (emBaseFlg & EMBASEFLG_BUKA_ATK) {
             setMotionSpeed(this, walkSpeed + 0.3f);
         } else {
             setMotionSpeed(this, walkSpeed + 0.0f);
@@ -2840,7 +2840,7 @@ void cEmBase::em_r1_sub_battle_bk()
     }
     if (EmCtrl.plWaitTime > 600)
         canAtk = 1;
-    if (targetOn && (!(emBaseFlg & EMBASEFLG_1000000) || nameId != -1)
+    if (targetOn && (!(emBaseFlg & EMBASEFLG_BUKA_ATK) || nameId != -1)
         && (((Game.get_pRoom()->gameNonStopCnt + uniqueId) % EmCtrl.attackInterval == 0 && battleWait == 0
              && canBattle == 1)
             || devilTimer > 0)
@@ -2861,7 +2861,7 @@ void cEmBase::em_r1_sub_battle_bk()
                 setRno01(R0_MOVE, R1_S_ATK01);
             }
         }
-        if ((emBaseFlg & EMBASEFLG_TARGET_PL) && targetTime == 0) {
+        if ((emBaseFlg & EMBASEFLG_TARGET_PL) && guardWait == 0) {
             int add = devilTimer > 0 ? 3 : 0;
             if ((PlCtrl.pPl->plStatus & PL_STATUS_ATTACK) && (int)(GameRnd() % 10) < emExt->guardRate + add)
                 setRno01(R0_MOVE, R1_GUARD);
@@ -2874,7 +2874,7 @@ void cEmBase::em_r1_sub_battle_bk()
             }
         }
     }
-    if ((emBaseFlg & EMBASEFLG_1000000) && nameId == -1 && isBukaAtkEnd(EmCtrl) && canAtk == 1
+    if ((emBaseFlg & EMBASEFLG_BUKA_ATK) && nameId == -1 && isBukaAtkReady(EmCtrl) && canAtk == 1
         && (emBaseFlg & EMBASEFLG_TARGET_PL) && targetDist < battleDist * 1.5f) {
         switch (EmCtrl.bukaAtkKind) {
         case 0:
@@ -2917,7 +2917,7 @@ void cEmBase::em_r1_move_guard()
                 }
             }
             if (--timer < 0) {
-                targetTime = 1200;
+                guardWait = 1200;
                 emBaseFlg &= ~EMBASEFLG_HAJIKI;
                 setRno01(R0_MOVE, R1_MOVE);
                 if (battleDist > targetDist) {
@@ -2930,7 +2930,7 @@ void cEmBase::em_r1_move_guard()
                 }
             }
         }
-        if ((emBaseFlg & EMBASEFLG_1000000) && nameId == -1) {
+        if ((emBaseFlg & EMBASEFLG_BUKA_ATK) && nameId == -1) {
             if (GameRnd() & 1)
                 setRno01(R0_MOVE, R1_UKAGAI_L);
             else
@@ -2946,7 +2946,7 @@ void cEmBase::em_r1_move_guard()
 
 void cEmBase::em_r1_move_nige()
 {
-    dmComboAdd = 0;
+    dmRepeat = 0;
     switch (rno2) {
     case 0: {
         motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f,
@@ -3359,7 +3359,7 @@ void cEmBase::em_r1_dm_hiza_tuki_start()
     switch (rno2) {
     case 0: {
         f32 blend = 0.0f;
-        if (emBaseFlgDmOld & (DMFLG_KNEEL | DMFLG_KNEEL_2))
+        if (emBaseFlgDmOld & (DMFLG_KNEEL | DMFLG_KNEEL_WAIT))
             blend = 30.0f;
         motion.setMotion(motionPtr, MOT_DM_HIZA_TUKI_START, NULL, 0, sequencePtr, MOT_DM_HIZA_TUKI_START, 0.0f,
                          blend, defMotFlg | MOT_FLG_DEFAULT);
@@ -3370,11 +3370,11 @@ void cEmBase::em_r1_dm_hiza_tuki_start()
         timer = 0;
         em_original();
         rno2++;
-        if (dmComboAdd)
+        if (dmRepeat)
             timer2 = 0;
     }
     case 1:
-        if (dmComboAdd && ++timer2 > 10) {
+        if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
             case 0:
@@ -3396,11 +3396,11 @@ void cEmBase::em_r1_dm_hiza_tuki_start()
             }
             dmZmove *= 0.1f;
             rno2 = 0;
-            dmComboAdd--;
+            dmRepeat--;
         }
         setDmCnt(1);
         emBaseFlgDm |= DMFLG_LOW | DMFLG_KNEEL;
-        targetTime = 60;
+        guardWait = 60;
         if (get_motStopTimer())
             break;
         if (motion.moveMotion())
@@ -3475,8 +3475,8 @@ void cEmBase::em_r1_dm_hiza_tuki_end()
         }
     }
     case 1:
-        targetTime = 60;
-        emBaseFlgDm |= DMFLG_LOW | DMFLG_KNEEL_2;
+        guardWait = 60;
+        emBaseFlgDm |= DMFLG_LOW | DMFLG_KNEEL_WAIT;
         if (get_motStopTimer())
             break;
         ang[1] = Muki_plus_y(pos, targetPos, ang[1], PI / 180.0f);
@@ -3511,14 +3511,14 @@ void cEmBase::em_r1_dm_siri_moti_start()
     VEC move;
     VEC turn;
 
-    if (emBaseFlgDmOld & DMFLG_SIT_2)
+    if (emBaseFlgDmOld & DMFLG_SIT_WAIT)
         return;
     switch (rno2) {
     case 0: {
         if (dmKind == ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP)
             effect_sys.emi_set(EFF_DM_SIRI_MOTI_STOP, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         f32 blend = 0.0f;
-        if (emBaseFlgDmOld & (DMFLG_SIT | DMFLG_SIT_2))
+        if (emBaseFlgDmOld & (DMFLG_SIT | DMFLG_SIT_WAIT))
             blend = 25.0f;
         motion.setMotion(motionPtr, MOT_DM_SIRI_MOTI_START, NULL, 0, sequencePtr, MOT_DM_SIRI_MOTI_START, 0.0f,
                          blend, defMotFlg | MOT_FLG_DEFAULT);
@@ -3531,11 +3531,11 @@ void cEmBase::em_r1_dm_siri_moti_start()
         timer = 0;
         em_original();
         rno2++;
-        if (dmComboAdd)
+        if (dmRepeat)
             timer2 = 0;
     }
     case 1:
-        if (dmComboAdd && ++timer2 > 10) {
+        if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
             case 0:
@@ -3557,10 +3557,10 @@ void cEmBase::em_r1_dm_siri_moti_start()
             }
             dmZmove *= 0.1f;
             rno2 = 0;
-            dmComboAdd--;
+            dmRepeat--;
         }
         setDmCnt(1);
-        targetTime = 60;
+        guardWait = 60;
         emBaseFlgDm |= DMFLG_LOW | DMFLG_SIT;
         if (get_motStopTimer())
             break;
@@ -3588,7 +3588,7 @@ void cEmBase::em_r1_dm_siri_moti_start()
         timer = 0;
         rno2++;
     case 3:
-        targetTime = 60;
+        guardWait = 60;
         emBaseFlgDm |= DMFLG_LOW | DMFLG_SIT;
         if (get_motStopTimer())
             break;
@@ -3646,8 +3646,8 @@ void cEmBase::em_r1_dm_siri_moti_end()
         }
     }
     case 1:
-        targetTime = 60;
-        emBaseFlgDm |= DMFLG_LOW | DMFLG_SIT_2;
+        guardWait = 60;
+        emBaseFlgDm |= DMFLG_LOW | DMFLG_SIT_WAIT;
         if (get_motStopTimer())
             break;
         ang[1] = Muki_plus_y(pos, targetPos, ang[1], PI / 180.0f);
@@ -3664,7 +3664,7 @@ void cEmBase::em_r1_dm_siri_moti_end()
         timer = 0;
         rno2++;
     case 3:
-        targetTime = 60;
+        guardWait = 60;
         emBaseFlgDm |= DMFLG_LOW;
         if (get_motStopTimer())
             break;
@@ -3765,7 +3765,7 @@ void cEmBase::em_r1_dm_tatakituke()
         rno2++;
     case 1:
         setDmCnt(2);
-        targetTime = 60;
+        guardWait = 60;
         emBaseFlgDm |= DMFLG_LIE | DMFLG_LIE_AO;
         if (get_motStopTimer())
             break;
@@ -3845,12 +3845,12 @@ void cEmBase::em_r1_dm_hinotama_eff_ctrl()
                 work.range = 1.0f;
                 work.no = 1;
                 work.type = ATK_CK_WORK::ATK_TYPE_HINOTAMA;
-                work.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_04;
+                work.flag = ATK_CK_WORK::ATK_FLAG_PASS_ENEMY | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
                 work.se = ATK_CK_WORK::ATK_SE_NONE;
                 work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
                 work.power = dm.atk.power * 0.5f;
                 work.attr = ATK_CK_WORK::ATK_ATTR_FIRE;
-                work.gauge = 0;
+                work.basaraUpTime = 0;
                 Attack_ck(*this, pos, pos, work);
             }
         } else {
@@ -3956,7 +3956,7 @@ void cEmBase::em_r1_dm_huttobi()
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
     case 5:
-        if (dm.atk.type != 13)
+        if (dm.atk.type != cPl::CPL_ATK_TYPE_SP)
             setDmCnt(2);
         emBaseFlgDm |= DMFLG_DOWN_AO;
         if (get_motStopTimer())
@@ -3973,7 +3973,7 @@ void cEmBase::em_r1_dm_huttobi()
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
     case 7:
-        if (dm.atk.type != 13)
+        if (dm.atk.type != cPl::CPL_ATK_TYPE_SP)
             setDmCnt(2);
         emBaseFlgDm |= DMFLG_DOWN_AO;
         if (get_motStopTimer())
@@ -4021,7 +4021,7 @@ void cEmBase::em_r1_dm_huttobi_s()
         ang[1] = Muki_plus_y(pos, dm.pos, 0.0f, PI);
         rno2++;
     case 3:
-        if (dm.atk.type != 13)
+        if (dm.atk.type != cPl::CPL_ATK_TYPE_SP)
             setDmCnt(2);
         emBaseFlgDm |= DMFLG_DOWN_AO;
         if (get_motStopTimer())
@@ -4041,7 +4041,7 @@ void cEmBase::em_r1_dm_huttobi_s()
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         rno2++;
     case 5:
-        if (dm.atk.type != 13)
+        if (dm.atk.type != cPl::CPL_ATK_TYPE_SP)
             setDmCnt(2);
         emBaseFlgDm |= DMFLG_DOWN_AO;
         if (get_motStopTimer())
@@ -4139,7 +4139,7 @@ void cEmBase::em_r1_dm_kaiten_huttobi()
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
     case 5:
-        if (dm.atk.type != 13)
+        if (dm.atk.type != cPl::CPL_ATK_TYPE_SP)
             setDmCnt(2);
         emBaseFlgDm |= DMFLG_DOWN_AO;
         if (get_motStopTimer())
@@ -4157,7 +4157,7 @@ void cEmBase::em_r1_dm_kaiten_huttobi()
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
     case 7:
-        if (dm.atk.type != 13)
+        if (dm.atk.type != cPl::CPL_ATK_TYPE_SP)
             setDmCnt(2);
         emBaseFlgDm |= DMFLG_DOWN_AO;
         if (get_motStopTimer())
@@ -4197,7 +4197,7 @@ void cEmBase::em_r1_dm_kabe_down()
         setDmCnt(20);
         rno2++;
     case 1:
-        targetTime = 60;
+        guardWait = 60;
         emBaseFlgDm |= DMFLG_COLLAPSE;
         if (get_motStopTimer())
             break;
@@ -4236,10 +4236,10 @@ void cEmBase::em_r1_dm_down()
         dmMove[2] = dmZmove;
         dmMove[3] = 1.0f;
         rno2++;
-        if (dmComboAdd)
+        if (dmRepeat)
             timer2 = 0;
     case 1:
-        if (dmComboAdd && ++timer2 > 10) {
+        if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
             case 0:
@@ -4261,9 +4261,9 @@ void cEmBase::em_r1_dm_down()
             }
             dmZmove *= 0.1f;
             rno2 = 0;
-            dmComboAdd--;
+            dmRepeat--;
         }
-        targetTime = 60;
+        guardWait = 60;
         emBaseFlgDm |= DMFLG_COLLAPSE;
         if (get_motStopTimer())
             break;
@@ -4404,10 +4404,10 @@ void cEmBase::em_r1_dm_back()
         dmMove[2] = dmZmove;
         dmMove[3] = 1.0f;
         rno2++;
-        if (dmComboAdd)
+        if (dmRepeat)
             timer2 = 0;
     case 1:
-        if (dmComboAdd && ++timer2 > 10) {
+        if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
             case 0:
@@ -4429,7 +4429,7 @@ void cEmBase::em_r1_dm_back()
             }
             dmZmove *= 0.1f;
             rno2 = 0;
-            dmComboAdd--;
+            dmRepeat--;
         }
         emBaseFlgDm |= DMFLG_LOW;
         if (get_motStopTimer())
@@ -4780,15 +4780,15 @@ void cEmBase::em_r1_dm_noke()
         dmMove[2] = dmZmove;
         dmMove[3] = 1.0f;
         timer1 = 1;
-        if ((emBaseFlgDmOld & (DMFLG_KNEEL | DMFLG_KNEEL_2)) || (emBaseFlgDmOld & (DMFLG_SIT | DMFLG_SIT_2)))
+        if ((emBaseFlgDmOld & (DMFLG_KNEEL | DMFLG_KNEEL_WAIT)) || (emBaseFlgDmOld & (DMFLG_SIT | DMFLG_SIT_WAIT)))
             timer1 = 0;
         em_original();
         rno2++;
-        if (dmComboAdd)
+        if (dmRepeat)
             timer2 = 0;
     }
     case 1:
-        if (dmComboAdd && ++timer2 > 10) {
+        if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
             case 0:
@@ -4810,12 +4810,12 @@ void cEmBase::em_r1_dm_noke()
             }
             dmZmove *= 0.1f;
             rno2 = 0;
-            dmComboAdd--;
+            dmRepeat--;
         }
         emBaseFlgDm |= DMFLG_LOW;
         if (get_motStopTimer())
             break;
-        if (dmCnt == 0 && timer1 == 1 && (emBaseFlg & EMBASEFLG_TARGET_PL) && targetTime == 0
+        if (dmCnt == 0 && timer1 == 1 && (emBaseFlg & EMBASEFLG_TARGET_PL) && guardWait == 0
             && (Game.get_pRoom()->gameNonStopCnt & 3) == 0) {
             int add = devilTimer > 0 ? 3 : 0;
             if ((PlCtrl.pPl->plStatus & PL_STATUS_ATTACK) && (int)(GameRnd() % 10) < emExt->dmGuardRate + add)
@@ -4870,15 +4870,15 @@ void cEmBase::em_r1_dm_noke_big()
         dmMove[3] = 1.0f;
         timer = 0;
         timer1 = 1;
-        if ((emBaseFlgDmOld & (DMFLG_KNEEL | DMFLG_KNEEL_2)) || (emBaseFlgDmOld & (DMFLG_SIT | DMFLG_SIT_2)))
+        if ((emBaseFlgDmOld & (DMFLG_KNEEL | DMFLG_KNEEL_WAIT)) || (emBaseFlgDmOld & (DMFLG_SIT | DMFLG_SIT_WAIT)))
             timer1 = 0;
         em_original();
         rno2++;
-        if (dmComboAdd)
+        if (dmRepeat)
             timer2 = 0;
     }
     case 1: {
-        if (dmComboAdd && ++timer2 > 10) {
+        if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
             case 0:
@@ -4900,7 +4900,7 @@ void cEmBase::em_r1_dm_noke_big()
             }
             dmZmove *= 0.1f;
             rno2 = 0;
-            dmComboAdd--;
+            dmRepeat--;
         }
         if (dmMove[2] > 1.0f) {
             f32 (*partsPos)[4];
@@ -4937,7 +4937,7 @@ void cEmBase::em_r1_dm_noke_big()
         emBaseFlgDm |= DMFLG_LOW;
         if (get_motStopTimer())
             break;
-        if (dmCnt == 0 && timer1 == 1 && busyouCk(0) && (emBaseFlg & EMBASEFLG_TARGET_PL) && targetTime == 0
+        if (dmCnt == 0 && timer1 == 1 && busyouCk(0) && (emBaseFlg & EMBASEFLG_TARGET_PL) && guardWait == 0
             && (Game.get_pRoom()->gameNonStopCnt & 3) == 0) {
             int add = devilTimer > 0 ? 3 : 0;
             if ((PlCtrl.pPl->plStatus & PL_STATUS_ATTACK) && (int)(GameRnd() % 10) < emExt->dmGuardRate + add)
@@ -4992,10 +4992,10 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
         timer = 0;
         em_original();
         rno2++;
-        if (dmComboAdd)
+        if (dmRepeat)
             timer2 = 0;
     case 1:
-        if (dmComboAdd && ++timer2 > 10) {
+        if (dmRepeat && ++timer2 > 10) {
             int no = GameRnd() & 3;
             switch (no) {
             case 0:
@@ -5017,7 +5017,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
             }
             dmZmove *= 0.1f;
             rno2 = 0;
-            dmComboAdd--;
+            dmRepeat--;
         }
         setDmCnt(1);
         emBaseFlgDm |= DMFLG_LOW;
@@ -5406,7 +5406,7 @@ void cEmBase::em_r1_dm_hajikare()
         motion.setMotion(motionPtr, mot_no_ret_g_hajikare(), NULL, 0, sequencePtr, mot_no_ret_g_hajikare(), 0.0f,
                          30.0f, defMotFlg | MOT_FLG_DEFAULT);
         f32 (*partsPos)[4] = getPartsPtr(PARTS_HEAD)->getWMat2();
-        if (dm.atk.type != 14)
+        if (dm.atk.type != cPl::CPL_ATK_TYPE_GUARD_HAJIKI)
             effect_sys.emi_set(EFF_GUARD, partsPos[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         dmMove[0] = 0.0f;
         dmMove[1] = 0.0f;
@@ -5538,9 +5538,9 @@ void cEmBase::em_r1_move_jump_ground()
             if (nameId != -1 && busyouCk(1))
                 setKakare();
             setRno01(R0_MOVE, R1_WAIT00);
-            if (getEmType() == EM_TYPE_22) {
+            if (getEmType() == EM_TYPE_BOMB) {
                 setRno01(R0_MOVE, R1_B_ATK01);
-            } else if (getEmType() == 6 || getEmType() == 7) {
+            } else if (getEmType() == EM_TYPE_SHINOBI || getEmType() == EM_TYPE_SHINOBI_2) {
                 u8 no = GameRnd() % 6;
                 switch (no) {
                 case 0:

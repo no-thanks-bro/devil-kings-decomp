@@ -62,7 +62,7 @@ void cPlWep0500::Initialize()
     wepAtkSeNo[0][6] = 6;
     wepAtkSeNo[0][7] = 7;
     wepAtkSeNo[1][0] = 0;
-    hitNum = 2;
+    hitSe = 2;
     effTime = 0;
     effOn = 0;
 }

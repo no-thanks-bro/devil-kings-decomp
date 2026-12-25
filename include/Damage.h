@@ -22,7 +22,7 @@ struct ATK_PARAM
     u32 flag;         /* 0x00: ATK_PARAM_FLAG */
     f32 flySpeedY;    /* 0x04 */
     f32 flyAddY;      /* 0x08 */
-    f32 flySpeedY2;   /* 0x0C: GUESS: the same for one that is in the air already */
+    f32 flySpeedY2;   /* 0x0C: the same for one that is in the air already */
     f32 flyAddY2;     /* 0x10 */
     f32 zMove;        /* 0x14: how fast it is pushed back */
     f32 angY;         /* 0x18: where to */
@@ -36,24 +36,25 @@ class ATK_CK_WORK
 public:
     enum ATK_FLAG
     {
-        ATK_FLAG_01 = 0x01,
-        ATK_FLAG_02 = 0x02,
-        ATK_FLAG_04 = 0x04,
-        ATK_FLAG_08 = 0x08,
+        ATK_FLAG_PASS_ENEMY = 0x01,   /* goes through enemies */
+        ATK_FLAG_PASS_PL = 0x02,      /* goes through the player */
+        ATK_FLAG_PASS_FRIEND = 0x04,  /* goes through the player and his friends */
+        ATK_FLAG_08 = 0x08,           /* on special blows, shots and bombs; nothing reads it */
         ATK_FLAG_NO_FRIEND = 0x10,    /* does friends no harm */
         ATK_FLAG_CRITICAL = 0x20,     /* may do more damage than usual */
         ATK_FLAG_PIYO = 0x40,         /* makes dizzy */
-        ATK_FLAG_80 = 0x80,
+        ATK_FLAG_NO_GUARD = 0x80,     /* cannot be guarded */
         ATK_FLAG_HINOTAMA = 0x100,    /* the one it hits flies away on fire and burns others */
-        ATK_FLAG_NO_MARK = 0x200,     /* GUESS: without the usual spark */
+        ATK_FLAG_NO_MARK = 0x200,     /* without the usual spark */
         ATK_FLAG_NO_DEFENCE = 0x400,  /* the defence does not count */
+        ATK_FLAG_NO_PIYO = 0x800,     /* never makes dizzy */
         ATK_FLAG_NO_ENEMY = 0x1000,   /* does enemies no harm */
-        ATK_FLAG_FEW_HP = 0x2000,     /* GUESS: many weak blows: the darkness gives back less */
-        ATK_FLAG_NO_PIYO = 0x800,     /* GUESS */
+        ATK_FLAG_WEAK = 0x2000,       /* a light blow of many: nobody reels, the darkness gives back less */
         ATK_FLAG_NO_DIE = 0x4000,     /* a player without life goes on; nothing sets it */
-        ATK_FLAG_8000 = 0x8000,       /* GUESS: does not count for a combo */
-        ATK_FLAG_20000 = 0x20000,     /* GUESS: breaks a shield at once */
-        ATK_FLAG_40000 = 0x40000      /* kills at once */
+        ATK_FLAG_NO_COMBO = 0x8000,   /* does not count for a combo */
+        ATK_FLAG_SET_YARARE_EM = 0x10000, /* only at a SET_YARARE: the blow of an enemy */
+        ATK_FLAG_SHIELD_BREAK = 0x20000, /* breaks a shield at once */
+        ATK_FLAG_KILL = 0x40000       /* kills at once */
     };
     enum ATK_KIND
     {
@@ -76,7 +77,7 @@ public:
         ATK_KIND_YUKIDAMA = 16,       /* a snowball */
         ATK_KIND_KUSI = 17,           /* it is run through */
         ATK_KIND_SUITORI = 18,        /* sucks its life out: no spark */
-        ATK_KIND_PUSH = 19,           /* GUESS: pushes it along in front */
+        ATK_KIND_PUSH = 19,           /* pushes it along in front */
         ATK_KIND_HIKIYOSE2 = 20,
         ATK_KIND_FLY_HIGH_2 = 21,
         ATK_KIND_SIRI_MOTI_STOP = 22, /* it falls on its seat and stands still for a moment; only a style of cPl10 */
@@ -86,9 +87,9 @@ public:
     {
         ATK_TYPE_L2 = 17,
         ATK_TYPE_THUNDER = 20, /* the thunder that is on another one */
-        ATK_TYPE_TAMA = 24, /* GUESS: something that an enemy throws */
+        ATK_TYPE_TAMA = 24, /* something that an enemy throws */
         ATK_TYPE_HINOTAMA = 25, /* by one that flies away on fire */
-        ATK_TYPE_ROOM = 19 /* GUESS: from a machine of the room */
+        ATK_TYPE_EM_B = 19 /* cEmBase::EM_ATK_TYPE_B; bombs and the machines of the rooms too */
     };
     enum ATK_ATTR
     {
@@ -103,8 +104,8 @@ public:
     {
         ATK_SE_THUNDER = 0x10,
         /* The weapons of the soldiers (cEmBase::em_check_WepType_SE) */
-        ATK_SE_SWORD = 0x10, /* GUESS */
-        ATK_SE_SPEAR = 0x11, /* GUESS */
+        ATK_SE_SWORD = 0x10,
+        ATK_SE_SPEAR = 0x11,
         ATK_SE_WEP002 = 0x12,
         ATK_SE_WEP005 = 0x13,
         ATK_SE_WEP010 = 0x14,
@@ -129,14 +130,14 @@ public:
     void init()
     {
         powerType = POWER_NORMAL;
-        hitNum = 0;
+        hitSe = 0;
         memset(&param, 0, sizeof(param));
         flag = 0;
         range = 1.0f;
         power = 0.0f;
         kind = 0;
-        hitNum = 0;
-        gauge = 0;
+        hitSe = 0;
+        basaraUpTime = 0;
     }
     ATK_CK_WORK() { init(); }
 
@@ -144,11 +145,11 @@ public:
     f32 power;       /* 0x04: the damage */
     u8 no;           /* 0x08: which one of a row of blows */
     u8 type;         /* 0x09: cPl::CPL_ATK_TYPE */
-    s16 gauge;       /* 0x0A: GUESS */
+    s16 basaraUpTime; /* 0x0A: for cEnemy::basaraUpTime of the one that is hit, 0 = nothing */
     u32 flag;        /* 0x0C: ATK_FLAG */
     u8 kind;         /* 0x10: ATK_KIND */
     u8 powerType;    /* 0x11: POWER_TYPE */
-    u8 hitNum;       /* 0x12: GUESS */
+    u8 hitSe;        /* 0x12: which sounds cPl::getlAttackHitCode() takes */
     ATK_PARAM param; /* 0x14 */
     u8 attr;         /* 0x34: ATK_ATTR */
     u8 se;           /* 0x35: which sound it makes */

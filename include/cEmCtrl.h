@@ -83,12 +83,12 @@ public:
     virtual ~SET_YARARE() {}
 
     int on;              /* 0x000 */
-    int wait;            /* 0x004: GUESS: frames until it can be hit again */
+    int wait;            /* 0x004: frames until it can be hit again */
     int hit;             /* 0x008 */
     int kind;            /* 0x00C */
     int hp;              /* 0x010 */
-    f32 damage;          /* 0x014: GUESS */
-    ATK_CK_WORK atk;     /* 0x018: the blow that has hit it; atk.flag: GUESS: 0x10000 = by an enemy */
+    f32 damage;          /* 0x014: the power of this blow */
+    ATK_CK_WORK atk;     /* 0x018: the blow that has hit it */
     cYarare *yarare;     /* 0x050: where a blow can hit it, a list */
     /* 0x054: virtual table */
     /* size 0x58 */
@@ -274,7 +274,7 @@ public:
     void *rootFile;                      /* 0x138: the paths of the stage */
     EM_EXT emExt[EM_TYPE_NUM];           /* 0x13C: by EM_TYPE */
     EM_DIFFICULTY_RATE difficultyRate[4]; /* 0x9C4: by cGame::GetRealDifficulty() */
-    u8 footSeNum;             /* 0xC94: how many steps were heard in this frame */
+    u8 footSeNum;                        /* 0xC94: how many steps were heard in this frame */
     u8 comboItemOn;                      /* 0xC95: an item for a combo was given in this frame */
     u8 field_0xc96[0x2];                 /* 0xC96: never used */
     cPl *emPlPtr[EM_PL_MAX];             /* 0xC98: the characters of emPl */
@@ -284,29 +284,29 @@ public:
     EM_PL_WORK emPl[EM_PL_MAX];          /* 0xCF0 */
     int searchTurn;                      /* 0xD68: 0 to 7: whose turn it is to look for a target */
     cListCtrl<EM_MOVEING> umaList;       /* 0xD6C: the horses and objects of this frame, for the camera */
-    int attackWait;                      /* 0xD7C: GUESS: frames until the next enemy may attack */
+    int attackWait;                      /* 0xD7C: frames until the next enemy may attack */
     u32 basaraUpNum;                     /* 0xD80: how many enemies that are drawn get stronger (cEnemyHuman::basaraUpKeizokuTime) */
     u32 comboRank;                       /* 0xD84: the combo of the player: 1 = 100 blows, 2 = 200 ... 4 */
     u32 comboRankOld;                    /* 0xD88: the same in the last frame */
     int field_0xd8c;                     /* 0xD8C: only set to 0 */
     int field_0xd90;                     /* 0xD90: only set to 0 */
-    u32 devilModeNum;         /* 0xD94: how many enemies are in devil mode */
-    int devilModeWait;        /* 0xD98: frames until the next one may */
+    u32 devilModeNum;                    /* 0xD94: how many enemies are in devil mode */
+    int devilModeWait;                   /* 0xD98: frames until the next one may */
     int nameTekiNum;                     /* 0xD9C: leaders of units among the enemies that count for the result */
     int nameEmDieNum;                    /* 0xDA0: how many enemies with a name are beaten */
-    int friendNaviNum;                   /* 0xDA4: GUESS: units of the own side with a mark on the map that are done */
+    int friendNaviNum;                   /* 0xDA4: units of the own side that are on the map at the end */
     int field_0xda8;                     /* 0xDA8: only set to 0 */
     int tekiBossNum;                     /* 0xDAC: units of the enemy whose leader has a name */
     u32 bossDieNum;                      /* 0xDB0: how many leaders of the enemies are beaten */
     u32 battleNumMax;                    /* 0xDB4: so many enemies attack at once */
-    int attackInterval;                  /* 0xDB8: GUESS: frames between two attacks */
+    int attackInterval;                  /* 0xDB8: an enemy can begin an attack once in so many frames */
     u32 comboItemNum;                    /* 0xDBC: how often there was an item for 400 blows */
     u16 friendEmPlNum;                   /* 0xDC0: friends that the player can be too, in memory */
     u16 tekiEmPlNum;                     /* 0xDC2: the same for enemies */
-    s16 dmEmTime;                        /* 0xDC4: GUESS: so long dmEmId is remembered */
+    s16 dmEmTime;                        /* 0xDC4: so long dmEmId is remembered */
     u8 field_0xdc6[0x2];                 /* 0xDC6: never used */
-    u32 dmEmId;                          /* 0xDC8: GUESS: the EM_INFO::emId of the enemy that was hit last, -1 = none */
-    f32 camFadeDist;          /* 0xDCC: nearer to the camera enemies become transparent */
+    u32 dmEmId;                          /* 0xDC8: the EM_INFO::emId of the enemy that was hit last, -1 = none */
+    f32 camFadeDist;                     /* 0xDCC: nearer to the camera enemies become transparent */
     u32 emTypeConv;                      /* 0xDD0: what convEmType() does */
     SET_YARARE setYarare[SET_YARARE_MAX]; /* 0xDD4 */
     int setYarareNum;                    /* 0xF8C */
@@ -315,7 +315,7 @@ public:
     s8 attackSeWait[3];                  /* 0xF98: frames until call_Attack_SE() plays a sound again, for each of its three */
     s8 dmSeWait;                         /* 0xF9B: the same for call_DmCheck_SE() */
     s8 guardSeWait;                      /* 0xF9C: and for call_Guard_SE() */
-    u8 attackRate;                       /* 0xF9D: GUESS: how readily enemies attack */
+    u8 attackRate;                       /* 0xF9D: how readily enemies attack */
     u8 field_0xf9e[0x2];                 /* 0xF9E: never used */
     int plWaitTime;                      /* 0xFA0: frames in which the player has not fought */
     u8 *firstZakoOn;                     /* 0xFA4: only while the battle is loaded: which soldiers it has */
@@ -328,7 +328,7 @@ public:
     int *firstTama;                      /* 0xFBC: only while the battle is loaded: eEmId of the shots of the player */
     UMA_SET uma[UMA_MAX];                /* 0xFC0 */
     u32 umaNum;                          /* 0x104C */
-    int epTexNoFreeNum;                  /* 0x1050: GUESS: the last ones of epTexData are not freed */
+    int epTexNoFreeNum;                  /* 0x1050: the last ones of epTexData are not freed */
     u32 emDrawMax;                       /* 0x1054: how many enemies are drawn at once */
     u32 emDrawNum;                       /* 0x1058: how many were drawn in this frame */
     int emDrawMaxAdd;                    /* 0x105C: for emDrawMax, 0 or less: friends take some of the places */
@@ -337,17 +337,17 @@ public:
     u8 criticalRate;                     /* 0x1068: in percent */
     s8 friendAtkNum;                     /* 0x1069: friends with EMBASEFLG_TARGET_PL that strike, at most 20; never read */
     s8 bukaAtkOn;                        /* 0x106A: a general has given the sign for his men to attack together */
-    u8 bukaAtkStart;                     /* 0x106B: GUESS: for one frame, when bukaAtkTime is over */
+    u8 bukaAtkStart;                     /* 0x106B: for one frame, when bukaAtkTime is over */
     s16 bukaAtkTime;                     /* 0x106C: frames until they do */
     s8 bukaAtkKind;                      /* 0x106E: 0 or 1 */
     u8 field_0x106f[0x1];                /* 0x106F: never used */
     int epTexDataNum;                    /* 0x1070 */
-    void *epTexData[EP_TEX_MAX];                 /* 0x1074: GUESS: files of the characters of emPl */
+    void *epTexData[EP_TEX_MAX];         /* 0x1074: pictures of the characters of emPl that are freed at the end */
     f32 criticalDmRate;                  /* 0x10EC */
     u32 groupNumMax;                     /* 0x10F0: groups of this battle, with 25 to come later */
     cObj *emArray[EM_ARRAY_MAX];         /* 0x10F4: what the shots can hit, filled anew in each frame */
     int emArrayNum;                      /* 0x1284 */
-    cObj *efmArray[EFM_ARRAY_MAX];       /* 0x1288: GUESS: the same for models of effects */
+    cObj *efmArray[EFM_ARRAY_MAX];       /* 0x1288: the same for models of effects */
     int efmArrayNum;                     /* 0x12D8 */
     cListCtrl<cEnemyHuman> emMoveList;   /* 0x12DC: every enemy, emArrayMove...() */
     EM_MOVEING moveWork[MOVE_MAX];       /* 0x12EC */
@@ -367,16 +367,16 @@ inline u32 voiceBank()
     return EmCtrl.seBankNo;
 }
 
-/* GUESS: the soldiers have waited long enough after the sign of their general (cEmCtrl::setBukaAtk). */
-inline u16 isBukaAtkEnd(cEmCtrl &ctrl)
+/* The soldiers have waited long enough after the sign of their general (cEmCtrl::setBukaAtk). */
+inline u16 isBukaAtkReady(cEmCtrl &ctrl)
 {
     if (ctrl.bukaAtkTime > 0)
         return 0;
     return 1;
 }
 
-/* GUESS: EmCtrl lets all enemies strike harder. */
-inline u16 isFever(cEmCtrl *ctrl)
+/* The soldiers attack together in this frame. */
+inline u16 isBukaAtkStart(cEmCtrl *ctrl)
 {
     return (s8)ctrl->bukaAtkStart;
 }

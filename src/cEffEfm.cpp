@@ -278,13 +278,13 @@ void cEFF_EFM::common_move2()
                     work.type = cPl::CPL_ATK_TYPE_L2;
                 else
                     work.type = cPl::CPL_ATK_TYPE_SP;
-                work.flag = ATK_CK_WORK::ATK_FLAG_02 | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
+                work.flag = ATK_CK_WORK::ATK_FLAG_PASS_PL | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
                 work.attr = ATK_CK_WORK::ATK_ATTR_FIRE;
                 work.se = 4;
                 work.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
                 work.power = pl->calcAttackPower(&work.attr);
                 PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
-                work.gauge = skill->gauge[0];
+                work.basaraUpTime = skill->basaraUpTime[0];
                 work.powerType = pl->getPlPowerType();
                 if (pl->getId() == EFM_PL_ID) {
                     work.power = pl->calcAttackPower(&work.attr);
@@ -313,13 +313,13 @@ void cEFF_EFM::common_move2()
                     work.type = cPl::CPL_ATK_TYPE_L2;
                 else
                     work.type = cPl::CPL_ATK_TYPE_SP;
-                work.flag = ATK_CK_WORK::ATK_FLAG_02 | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
+                work.flag = ATK_CK_WORK::ATK_FLAG_PASS_PL | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
                 work.attr = ATK_CK_WORK::ATK_ATTR_FIRE;
                 work.se = 4;
                 work.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
                 work.power = pl->calcAttackPower(&work.attr);
                 PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
-                work.gauge = skill->gauge[0];
+                work.basaraUpTime = skill->basaraUpTime[0];
                 work.powerType = pl->getPlPowerType();
                 if (pl->getId() == EFM_PL_ID) {
                     work.power = pl->calcAttackPower(&work.attr);
@@ -370,13 +370,13 @@ void cEFF_EFM::common_move3()
                 if (work.range > 10.0f)
                     work.range = 10.0f;
                 work.type = cPl::CPL_ATK_TYPE_L2;
-                work.flag = ATK_CK_WORK::ATK_FLAG_02 | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
+                work.flag = ATK_CK_WORK::ATK_FLAG_PASS_PL | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
                 work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
                 work.se = 3;
                 work.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
                 work.power = pl->calcAttackPower(&work.attr);
                 PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
-                work.gauge = skill->gauge[0];
+                work.basaraUpTime = skill->basaraUpTime[0];
                 work.powerType = pl->getPlPowerType();
                 if (pl->getId() == EFM_PL_ID) {
                     work.power = pl->calcAttackPower(&work.attr);
@@ -404,13 +404,13 @@ void cEFF_EFM::common_move3()
                     work.type = cPl::CPL_ATK_TYPE_L2;
                 else
                     work.type = cPl::CPL_ATK_TYPE_SP;
-                work.flag = ATK_CK_WORK::ATK_FLAG_02 | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
+                work.flag = ATK_CK_WORK::ATK_FLAG_PASS_PL | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
                 work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
                 work.se = 3;
                 work.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
                 work.power = pl->calcAttackPower(&work.attr);
                 PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
-                work.gauge = skill->gauge[0];
+                work.basaraUpTime = skill->basaraUpTime[0];
                 work.powerType = pl->getPlPowerType();
                 if (pl->getId() == EFM_PL_ID) {
                     work.power = pl->calcAttackPower(&work.attr);

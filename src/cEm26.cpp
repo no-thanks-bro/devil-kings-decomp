@@ -508,12 +508,12 @@ void cEm26::dash_atk_set()
 
     work.power = emExt->spAtkPower;
     work.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
-    work.flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_01;
+    work.flag = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_PASS_ENEMY;
     work.range = 8.0f;
     work.type = EM_ATK_TYPE_B;
     work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
     work.se = ATK_CK_WORK::ATK_SE_UMA;
-    work.gauge = 0;
+    work.basaraUpTime = 0;
     work.no = 0;
     copyVec(p, getPartsPtr(PARTS_FRONT)->get_oldWMat()[3]);
     Attack_ck(*this, p, p, work);
@@ -604,7 +604,7 @@ void cEm26::Search_Target()
             emBaseFlg |= EMBASEFLG_TARGET_PL;
             copyVec(to, target->getOldWorldPos());
             if (group->rootState == cEmGroupInfo::UNIT_WALK) {
-                if (group->unit->rootKind & cEmGroupInfo::ROOT_TARGET)
+                if (group->unit->rootKind & cEmGroupInfo::ROOT_KEEP_WAY)
                     go = GO_EVENT_ROOT;
                 else
                     go = EmCtrl.getBlockNo(to) != blockNo;
@@ -656,11 +656,11 @@ void cEm26::Search_Target()
         copyVec(targetPos, getWorldPos());
         targetDist = get_Vu0LengthAB(targetPos, getWorldPos());
     }
-    targetTime--;
-    if (targetTime < 0)
-        targetTime = 0;
+    guardWait--;
+    if (guardWait < 0)
+        guardWait = 0;
     if (target && target != PlCtrl.pPl)
-        targetTime = 1200;
+        guardWait = 1200;
 }
 
 void cEm26::check_Seq_Original(u32 seqFlag, u32 group)

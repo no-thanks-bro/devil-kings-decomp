@@ -227,6 +227,9 @@ def declared(seg):
 def units():
     """[(source, cppflags, cflags)], each different way in which a file is compiled."""
     out = {}
+    here = {os.path.relpath(p, ROOT).replace(os.sep, "/") for p in glob.glob(os.path.join(ROOT, "src", "**", "*.cpp"), recursive=True)}
+    if here - {u["src"] for u in cppscan.manifest()}:          # the list of the units is older than the source
+        subprocess.run([sys.executable, "configure.py"], cwd=ROOT, stdout=subprocess.DEVNULL)
     for u in cppscan.manifest():
         for im in u["images"] or [None]:
             _, prof, fl = cc.settings(u["src"], image=im)
@@ -755,6 +758,10 @@ def rename(texts, types, uses, lost, jobs, say, done, dry):
     if dry:
         return
     texts, moved = dict(texts), {}
+    now = load()
+    newer = sorted(p for p in edits if now.get(p) != texts[p])
+    if newer:
+        sys.exit("members.py: nothing changed, somebody has just written %s; run it again" % ", ".join(newer))
     for p, es in edits.items():
         t, out, at, shift = texts[p], [], 0, []
         for a, (old, new) in sorted(es.items()):

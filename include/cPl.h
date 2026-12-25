@@ -444,7 +444,7 @@ struct PL_ATTACK_SKILL
     u8 useAttr;   /* 0x06: it has the attribute of the player */
     u8 field_0x07;
     f32 power[8]; /* 0x08: for each step */
-    s16 gauge[6]; /* 0x28 */
+    s16 basaraUpTime[6]; /* 0x28 */
 }; /* size 0x34 */
 
 /* The file of the skills of a character. */

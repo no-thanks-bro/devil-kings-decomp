@@ -68,7 +68,7 @@ public:
     int wepNo;                               /* 0x648 */
     u8 zanzouOn;                             /* 0x64C: it leaves a trail */
     u8 hide;                                 /* 0x64D */
-    u8 hitNum;                               /* 0x64E */
+    u8 hitSe;                                /* 0x64E */
     u8 field_0x64f[0x1];                     /* 0x64F: not used by any function */
     union {
         s16 ownMotion; /* 0x650: it moves by itself (a chain, a cloth), not with the player.

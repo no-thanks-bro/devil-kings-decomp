@@ -169,12 +169,12 @@ void cPl07::Initialize()
     defaultWepNum = 1;
     airSpeed = PL_AIR_SPEED;
     for (u16 i = 0; i < 8; i++) {
-        attackFlag[CPL_ATK_TYPE_RYUHA2][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
-        attackFlag[CPL_ATK_TYPE_RYUHA3][i] |= ATK_CK_WORK::ATK_FLAG_20000;
+        attackFlag[CPL_ATK_TYPE_RYUHA2][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
+        attackFlag[CPL_ATK_TYPE_RYUHA3][i] |= ATK_CK_WORK::ATK_FLAG_SHIELD_BREAK;
         attackFlag[CPL_ATK_TYPE_RYUHA4][i] |= ATK_CK_WORK::ATK_FLAG_NO_PIYO;
-        attackFlag[CPL_ATK_TYPE_RYUHA4][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
-        attackFlag[CPL_ATK_TYPE_SP][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
-        attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_80;
+        attackFlag[CPL_ATK_TYPE_RYUHA4][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
+        attackFlag[CPL_ATK_TYPE_SP][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
+        attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_NO_GUARD;
         if (emflg & EMFLG_ENEMY) {
             attackFlag[CPL_ATK_TYPE_RYUHA2][i] |= ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
             attackFlag[CPL_ATK_TYPE_RYUHA4][i] |= ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
@@ -1409,9 +1409,9 @@ int cPl07::setHomingData(cEnemy **list, MTX target, u16 num)
             continue;
         if (isEmflg(em, EMFLG_FRIEND))
             continue;
-        if (isEmflg(em, EMFLG_NO_DEVIL))
+        if (isEmflg(em, EMFLG_NO_TARGET))
             continue;
-        if (isEmflg(em, EMFLG_EVENT | EMFLG_DIE_EVENT))
+        if (isEmflg(em, EMFLG_NO_HIT | EMFLG_DIE_EVENT))
             continue;
         if (!Dest_ck(pos, ang[1], em->pos, PI / 4.0f))
             continue;

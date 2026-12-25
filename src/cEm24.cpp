@@ -575,12 +575,12 @@ void cEm24::ashi_atk_set(f32 *p, u8 up)
         ATK_CK_WORK work;
         work.power = emExt->atkPower;
         work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
-        work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
-        work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
+        work.type = ATK_CK_WORK::ATK_TYPE_EM_B;
+        work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08;
         work.range = 20.0f;
         work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
         work.se = ATK_CK_WORK::ATK_SE_ASHI;
-        work.gauge = 0;
+        work.basaraUpTime = 0;
         work.no = 0;
         Attack_ck(*this, p, p, work);
         SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI_ATK, p, 0, 0, 0, 0);
@@ -588,12 +588,12 @@ void cEm24::ashi_atk_set(f32 *p, u8 up)
         ATK_CK_WORK work;
         work.power = emExt->atkPower;
         work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
-        work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
-        work.flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
+        work.type = ATK_CK_WORK::ATK_TYPE_EM_B;
+        work.flag = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08;
         work.range = 12.0f;
         work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
         work.se = ATK_CK_WORK::ATK_SE_ASHI;
-        work.gauge = 0;
+        work.basaraUpTime = 0;
         work.no = 0;
         Attack_ck(*this, p, p, work);
     }
@@ -609,12 +609,12 @@ void cEm24::kama_atk_set()
     VEC p;
     work.power = 20000.0f;
     work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
-    work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
+    work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08;
     work.range = 12.0f;
-    work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+    work.type = ATK_CK_WORK::ATK_TYPE_EM_B;
     work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
     work.se = ATK_CK_WORK::ATK_SE_KAMA;
-    work.gauge = 0;
+    work.basaraUpTime = 0;
     work.no = 0;
     VEC ofs[3] = {
         {0.0f, -30.0f, 25.0f, 1.0f},
@@ -674,12 +674,12 @@ void cEm24::em_r1_dm_down()
         ATK_CK_WORK work;
         work.range = 30.0f;
         work.power = 300.0f;
-        work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+        work.type = ATK_CK_WORK::ATK_TYPE_EM_B;
         work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
         work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
         work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
         work.se = ATK_CK_WORK::ATK_SE_WEP010;
-        work.gauge = 0;
+        work.basaraUpTime = 0;
         work.no = 0;
         Attack_ck(*this, getPartsPtr(PARTS_BODY)->getWMat2()[3], getPartsPtr(PARTS_BODY)->getWMat2()[3], work);
         if (timer == 223) {
@@ -721,7 +721,7 @@ void cEm24::em_r1_dm_down()
                 sceVu0ApplyMatrix(p, getPartsPtr(PARTS_BODY)->get_oldWMat()[0], p);
                 p[1] += 5.0f;
                 ATK_CK_WORK work;
-                work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+                work.type = ATK_CK_WORK::ATK_TYPE_EM_B;
                 work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
                 work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
                 work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
@@ -729,7 +729,7 @@ void cEm24::em_r1_dm_down()
                 work.range = 100.0f;
                 work.power = 1500.0f;
                 work.no = 0;
-                work.gauge = 0;
+                work.basaraUpTime = 0;
                 Explosion(EFF_EXPLOSION, p, work);
                 SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_EXPLOSION, p, 0, 0, 0, 0);
             }
@@ -753,7 +753,7 @@ void cEm24::little_Explosion(f32 *p)
     effPos[1] += GameRand_set_sp1_1() * 10.0f;
     effPos[2] += GameRand_set_sp1_1() * 60.0f;
     ATK_CK_WORK work;
-    work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+    work.type = ATK_CK_WORK::ATK_TYPE_EM_B;
     work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
     work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
@@ -761,7 +761,7 @@ void cEm24::little_Explosion(f32 *p)
     work.range = 20.0f;
     work.power = 300.0f;
     work.no = 0;
-    work.gauge = 0;
+    work.basaraUpTime = 0;
     Explosion(EFF_EXPLOSION_S, effPos, work);
     switch ((u8)(GameRnd() % 3)) {
     case 0:
@@ -811,12 +811,12 @@ int cEm24::bomb_atk_set()
                 ATK_CK_WORK work;
                 work.range = 4.0f;
                 work.power = 800.0f;
-                work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
-                work.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_08;
+                work.type = ATK_CK_WORK::ATK_TYPE_EM_B;
+                work.flag = ATK_CK_WORK::ATK_FLAG_PASS_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
                 work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
                 work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
                 work.se = ATK_CK_WORK::ATK_SE_WEP010;
-                work.gauge = 0;
+                work.basaraUpTime = 0;
                 work.no = 0;
                 data.atk = work;
                 copyMtx(data.mat, getPartsPtr(PARTS_ROOT)->getWMat2());
@@ -842,12 +842,12 @@ int cEm24::bomb_atk_set()
                     ATK_CK_WORK work;
                     work.range = 4.0f;
                     work.power = 800.0f;
-                    work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
-                    work.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_08;
+                    work.type = ATK_CK_WORK::ATK_TYPE_EM_B;
+                    work.flag = ATK_CK_WORK::ATK_FLAG_PASS_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
                     work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
                     work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
                     work.se = ATK_CK_WORK::ATK_SE_WEP010;
-                    work.gauge = 0;
+                    work.basaraUpTime = 0;
                     work.no = 0;
                     data.atk = work;
                     copyMtx(data.mat, getPartsPtr(PARTS_ROOT)->getWMat2());
@@ -873,12 +873,12 @@ int cEm24::bomb_atk_set()
                 ATK_CK_WORK work;
                 work.range = 4.0f;
                 work.power = 800.0f;
-                work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
-                work.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_08;
+                work.type = ATK_CK_WORK::ATK_TYPE_EM_B;
+                work.flag = ATK_CK_WORK::ATK_FLAG_PASS_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
                 work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
                 work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
                 work.se = ATK_CK_WORK::ATK_SE_WEP010;
-                work.gauge = 0;
+                work.basaraUpTime = 0;
                 work.no = 0;
                 data.atk = work;
                 copyMtx(data.mat, getPartsPtr(PARTS_ROOT)->getWMat2());
@@ -921,7 +921,7 @@ int cEm24::arrow_atk_set()
                 work.range = 0.01f;
                 work.flag = ATK_CK_WORK::ATK_FLAG_08;
                 work.type = ATK_CK_WORK::ATK_TYPE_TAMA;
-                work.gauge = 0;
+                work.basaraUpTime = 0;
                 work.no = 1;
                 work.kind = ATK_CK_WORK::ATK_KIND_NOKE;
                 work.attr = ATK_CK_WORK::ATK_ATTR_NONE;

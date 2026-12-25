@@ -192,7 +192,7 @@ void cEnemy::setDamageParamZmove()
         break;
     case ATK_CK_WORK::ATK_KIND_RENDA:
         dmZmove = 1.0f;
-        if ((dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == 4 && dm.atk.type == 0)
+        if ((dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == 4 && dm.atk.type == cPl::CPL_ATK_TYPE_L)
             dmZmove = 0.0f;
         break;
     case ATK_CK_WORK::ATK_KIND_HUTTOBI:
@@ -215,7 +215,7 @@ void cEnemy::setDamageParamZmove()
             dmZmove = dm.atk.power * 0.003f + 1.0f + GameRand_set_sp0_1() * 0.5f;
         if (dmZmove > 3.0f)
             dmZmove = 3.0f;
-        if ((dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == 4 && dm.atk.type == 0)
+        if ((dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == 4 && dm.atk.type == cPl::CPL_ATK_TYPE_L)
             dmZmove = 0.0f;
         break;
     }

@@ -474,7 +474,7 @@ void cEvent::loadPkmSet(EVT_WORK *w)
     case EVT_MDL_ENEMY:
         if (w->motFile) {
             cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(w->no);
-            if (!(info->flag & cEmGroupInfo::EM_INFO_MODEL))
+            if (!(info->flag & cEmGroupInfo::EM_INFO_NO_DEL))
                 pEmGroupInfo->evtEmWorkCreate_Unique_em_id(w->no);
             u32 id = info->em->getId();
             id = id >= ID_EMPL ? id - ID_EMPL : id;

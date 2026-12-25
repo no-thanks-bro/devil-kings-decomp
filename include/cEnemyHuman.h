@@ -22,22 +22,22 @@ enum EMBASE_FLG
     EMBASEFLG_OBA_HIT = 0x80,       /* another body has pushed it */
     EMBASEFLG_FIXED = 0x100,        /* nobody pushes it away: something holds it, or it is too heavy */
     EMBASEFLG_GUARD = 0x200,        /* it guards in this frame */
-    EMBASEFLG_HAJIKI = 0x400,       /* GUESS: it turns the blow away */
+    EMBASEFLG_HAJIKI = 0x400,       /* it turns the blow away */
     EMBASEFLG_GROUND = 0x800,       /* it stands on the ground */
-    EMBASEFLG_NO_PUSH = 0x1000,     /* GUESS: it does not push others when it is hit */
-    EMBASEFLG_NO_DEL = 0x2000,      /* GUESS: its model stays in this frame */
+    EMBASEFLG_NO_PUSH = 0x1000,     /* it does not push others when it is hit */
+    EMBASEFLG_NO_DEL = 0x2000,      /* its model stays in this frame */
     EMBASEFLG_PL_OKKAKE = 0x4000,   /* it runs after the player, however far away */
-    EMBASEFLG_YARARE = 0x8000,      /* GUESS: it was set up, blows can hit it */
-    EMBASEFLG_STAY = 0x10000,       /* GUESS: it does not go for a target, but to its own place */
+    EMBASEFLG_OLD_POS = 0x8000,     /* oldPos and oldAng catch up with it: it was set to a place, or its walls were looked at */
+    EMBASEFLG_STAY = 0x10000,       /* it does not go for a target, but to its own place */
     EMBASEFLG_ROOT = 0x20000,       /* on the way along the points of the stage */
     EMBASEFLG_GENE = 0x40000,       /* its group comes from a place where groups are made */
     EMBASEFLG_RELEASED = 0x80000,
     EMBASEFLG_EVENT_ROOT = 0x100000, /* it follows the way of its unit */
     EMBASEFLG_DIE_SOON = 0x200000,  /* when it dies it is gone at once */
-    EMBASEFLG_ATK_UP = 0x800000,    /* GUESS: with cEmBase::atkUpTime */
+    EMBASEFLG_ATK_UP = 0x800000,    /* with cEmBase::atkUpTime */
     EMBASEFLG_FEVER = 0x400000,     /* the damage rate of cEmCtrl::getFeverDamageRate() */
-    EMBASEFLG_1000000 = 0x1000000,  /* GUESS: from cEmCtrl for all enemies */
-    EMBASEFLG_2000000 = 0x2000000,  /* GUESS: a cEm24 that has fallen and blows up */
+    EMBASEFLG_BUKA_ATK = 0x1000000, /* a general has given the sign to attack together (cEmCtrl::bukaAtkOn) */
+    EMBASEFLG_2000000 = 0x2000000,  /* a cEm24 that has fallen and blows up; nothing reads it */
     EMBASEFLG_CLIP = 0x4000000,     /* the camera does not see it */
     EMBASEFLG_NO_FADE = 0x8000000,  /* it stays visible close to the camera */
     EMBASEFLG_YUKIDAMA = 0x10000000, /* it sticks to a snowball */
@@ -58,7 +58,7 @@ enum EMBASE_FLG2
     EMBASEFLG2_DEVIL_EFF = 0x200,   /* the effect of one in devil mode */
     EMBASEFLG2_ATK_DASH = 0x400,    /* it throws itself at its target and follows it out of its block */
     EMBASEFLG2_NO_OBA = 0x800,      /* other bodies do not push it */
-    EMBASEFLG2_NO_PUSHED = 0x1000   /* GUESS: one that falls against it does nothing */
+    EMBASEFLG2_NO_PUSHED = 0x1000   /* one that falls against it does nothing */
 };
 
 /* What the file of the enemies says about each kind. */
@@ -68,7 +68,7 @@ struct EM_EXT
     u8 field_0x04[0x4]; /* nothing reads it */
     f32 atkPower;   /* 0x08 */
     u8 field_0x0c[0x4]; /* nothing reads it */
-    f32 spAtkPower; /* 0x10: GUESS: of the blow with which it spins through the air */
+    f32 spAtkPower; /* 0x10: of the blow with which it spins through the air */
     f32 defence;    /* 0x14 */
     f32 searchDist; /* 0x18: how far it sees */
     f32 battleDist; /* 0x1C: how near it goes in battle */
@@ -234,23 +234,23 @@ public:
     u8 field_0x6e1;           /* 0x6E1: only set to 0 */
     u8 plFirst;               /* 0x6E2: it goes for the player, even when another one is nearer (cEmCtrl::EmSearchNear) */
     u8 targetOn;              /* 0x6E3: it has a target */
-    s16 targetTime;           /* 0x6E4: GUESS: how long it still thinks of a target that was not the player */
-    u8 field_0x6e6[0x2]; /* never used */
+    s16 guardWait;            /* 0x6E4: frames until it may guard */
+    u8 field_0x6e6[0x2];      /* never used */
     EM_EXT *emExt;            /* 0x6E8 */
     f32 battleDist;           /* 0x6EC */
     f32 searchDist;           /* 0x6F0 */
     u8 itemTblNo;             /* 0x6F4 */
     u8 canBattle;             /* 0x6F5: it is one of those that may attack in this frame (cEmCtrl::battleNumMax) */
-    u8 spStart;               /* 0x6F6: GUESS: it starts as a special one */
+    u8 firstSet;              /* 0x6F6: it is there for the first time: some kinds then take a spType */
     u8 spType;                /* 0x6F7: a ninja: 1 = in the air, 2 = will fly up (cEm06); an archer: 1 = at a fixed place (cEm02) */
     f32 camDist;              /* 0x6F8 */
     cEm35 *uma;               /* 0x6FC: the horse it sits on */
     cEnemyHuman *next;        /* 0x700: list of cEmCtrl::emArrayMovePushBack */
     cEnemyHuman *prev;        /* 0x704 */
     cAtmPoly *hitPoly[2];     /* 0x708: where the ground was found last */
-    u8 field_0x710[0xC]; /* never used */
+    u8 field_0x710[0xC];      /* never used */
     s16 devilTimer;           /* 0x71C */
-    u8 field_0x71e[0x2]; /* never used */
+    u8 field_0x71e[0x2];      /* never used */
     u32 vsyncCount;           /* 0x720: when it made its last sound */
     f32 gamanAng;             /* 0x724: how far a part still swings after a blow that it bears */
     u8 gamanPartsNo;          /* 0x728 */
@@ -262,7 +262,7 @@ public:
     u8 onMatPartsNo;          /* 0x734 */
     u8 moveArea;              /* 0x735: where it may walk */
     u8 getting;               /* 0x736: somebody gets on it */
-    u8 field_0x737[0x1]; /* never used */
+    u8 field_0x737[0x1];      /* never used */
     s16 wallHitTime;          /* 0x738: frames that it has walked against a wall */
     s16 wallTurnWait;         /* 0x73A: frames until it may turn back from a wall again */
     s16 attrEffTime;          /* 0x73C: how long the fire, ice... stays */
@@ -285,16 +285,16 @@ public:
     f32 height;               /* 0x784 */
     u32 floorFlag;            /* 0x788: what kind of ground it stands on, FLOOR_... */
     u32 wallFlag;             /* 0x78C: what kind of wall the player walks against, 0 = none */
-    u8 field_0x790[0x2]; /* never used */
+    u8 field_0x790[0x2];      /* never used */
     s16 dieTime;              /* 0x792: frames since it has no life left */
     s16 dmComboNum;           /* 0x794: how many blows it took one soon after the other */
     s16 dmComboTime;          /* 0x796: frames since the last one */
     s16 guardCnt;             /* 0x798: how many blows it has guarded */
-    s16 guardTime;            /* 0x79A: GUESS: frames since the last one */
-    s8 dmComboAdd;            /* 0x79C: GUESS: the kind of the blow counts for the combo too */
-    u8 field_0x79d[0x3]; /* never used */
+    s16 guardTime;            /* 0x79A: frames since the last one */
+    s8 dmRepeat;              /* 0x79C: the motion for reeling starts once more (EFF_DM_REPEAT) */
+    u8 field_0x79d[0x3];      /* never used */
     cEmGroupInfo::EM_GROUP_INFO *group; /* 0x7A0 */
-    u8 field_0x7a4[0xC]; /* never used */
+    u8 field_0x7a4[0xC];      /* never used */
 };
 
 #endif

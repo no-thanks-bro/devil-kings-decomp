@@ -54,7 +54,7 @@ void cPlWep0200::Initialize()
     wepAtkSeNo[0][5] = 5;
     wepAtkSeNo[0][6] = 6;
     wepAtkSeNo[0][7] = 7;
-    hitNum = 1;
+    hitSe = 1;
 }
 
 void cPlWep0200::Release()
@@ -197,7 +197,7 @@ void cPlWep0200::r0_ATK0()
         ATK_CK_WORK work;
 
         parentPl->set_plAtkWork(&work, attackRange[i], (cPl::CPL_ATK_TYPE)parentPl->get_nowAttackType(),
-                                parentPl->get_attackStep(), hitNum);
+                                parentPl->get_attackStep(), hitSe);
         cParts *parts = getPartsPtr(attackPartsNo[i]);
         copyVec(pos, attackPos[i]);
         if (attackPosScaleType)
@@ -221,7 +221,7 @@ void cPlWep0200::r0_ATK1()
         ATK_CK_WORK work;
 
         parentPl->set_plAtkWork(&work, attackRange[i], (cPl::CPL_ATK_TYPE)parentPl->get_nowAttackType(),
-                                parentPl->get_attackStep(), hitNum);
+                                parentPl->get_attackStep(), hitSe);
         cParts *parts = parentPl->getPartsPtr((int)attackPlPartsNo[i]);
         copyVec(pos, attackPos[i]);
         if (attackPosScaleType)

@@ -4,7 +4,7 @@
 #include "types.h"
 #include "cEm02.h"
 
-/* Four kinds of large soldiers, one function for each: by EM_TYPE_18 (a cannon), _19 (a hammer),
+/* Four kinds of large soldiers, one function for each: by EM_TYPE_CANNON, EM_TYPE_HAMMER,
    _20 (throws itself at its target) and _21 (fire from its weapon). */
 class cEm20 : public cEm02
 {

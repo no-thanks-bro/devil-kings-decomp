@@ -181,10 +181,10 @@ void cEv003_ApprKasuga_1::Event_End()
     mdl = pScrSetWork->mdl[r003::MDL_GATE_5];
     mdl->Forced_Hide_Off();
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_KASUGA);
-    info->flag &= ~cEmGroupInfo::EM_INFO_EVENT;
+    info->flag &= ~cEmGroupInfo::EM_INFO_NO_HIT;
     info->flag &= ~cEmGroupInfo::EM_INFO_EVENT_WAIT;
     if (info->em) {
-        info->em->emflg &= ~EMFLG_EVENT;
+        info->em->emflg &= ~EMFLG_NO_HIT;
         info->em->emflg &= ~EMFLG_EVENT_WAIT;
     }
 }
@@ -214,10 +214,10 @@ void cEv003_DisaKasuga_0::Event_End()
     pEmGroupInfo->Unit_warp_Unit(UNIT_KASUGA, pos);
     Scenario->revive_Dead_or_Alive(12, 1);
     pEmGroupInfo->setAtkTblNo(EM_KASUGA, 1);
-    info->flag |= cEmGroupInfo::EM_INFO_EVENT;
+    info->flag |= cEmGroupInfo::EM_INFO_NO_HIT;
     info->flag |= cEmGroupInfo::EM_INFO_EVENT_WAIT;
     if (info->em) {
-        info->em->emflg |= EMFLG_EVENT;
+        info->em->emflg |= EMFLG_NO_HIT;
         info->em->emflg |= EMFLG_EVENT_WAIT;
     }
 }
@@ -274,13 +274,19 @@ void r003::r_Initialize()
     set_Event(13, &evZouen, 0xffffffff, 0xffffffff, NULL);
     set_Evt_Spflag(10, 1, 1);
 
-    CHRCHCKSETONLY deadOrAlive[8] = { { 0, 1, 3 }, { 515, 2, 3 }, { 517, 3, 3 }, { 1225, 4, 3 }, { EM_KASUGA, 11, 3 }, { EM_KASUGA, 12, 2 }, { EM_KENSHIN, 10, 1 }, { 518, 13, 1 } };
+    CHRCHCKSETONLY deadOrAlive[8] = {
+        { 0, 1, 3 }, { 515, 2, 3 }, { 517, 3, 3 }, { 1225, 4, 3 }, { EM_KASUGA, 11, 3 }, { EM_KASUGA, 12, 2 },
+        { EM_KENSHIN, 10, 1 }, { 518, 13, 1 }
+    };
     set_Dead_or_Alive(8, deadOrAlive);
 
     CHRCHCKSETONLY charaRange[2] = { { EM_KASUGA, 8, 1 }, { EM_KENSHIN, 7, 1 } };
     set_Chara_range(2, charaRange);
 
-    HOESETONLY hitObj[11] = { { 9, 21, 1 }, { 14, 22, 3 }, { 14, 23, 3 }, { 14, 24, 3 }, { 14, 25, 3 }, { 15, 26, 3 }, { 15, 27, 3 }, { 15, 28, 3 }, { 16, 29, 3 }, { 16, 30, 3 }, { 16, 31, 3 } };
+    HOESETONLY hitObj[11] = {
+        { 9, 21, 1 }, { 14, 22, 3 }, { 14, 23, 3 }, { 14, 24, 3 }, { 14, 25, 3 }, { 15, 26, 3 }, { 15, 27, 3 }, { 15, 28, 3 },
+        { 16, 29, 3 }, { 16, 30, 3 }, { 16, 31, 3 }
+    };
     set_Hit_Obj_Event(11, hitObj);
 
     GENESETONLY gene[6] = { { 543, 1 }, { 544, 2 }, { 545, 3 }, { 546, 4 }, { 547, 5 }, { 548, 6 } };

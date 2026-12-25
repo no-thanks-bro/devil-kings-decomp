@@ -10,7 +10,7 @@
 
 enum
 {
-    EMFLG_TEKI = 0xC0018, /* EMFLG_ENEMY, 0x10, EMFLG_EMPL, EMFLG_EMPL_2 */
+    EMFLG_TEKI = 0xC0018, /* EMFLG_ENEMY, 0x10, EMFLG_EMPL, EMFLG_EMPL_WEP */
     ROOM_NO_DARK_ARROW = 10, /* here the burning arrows are dark */
     TOBI_NO_CHANGE = 0
 };

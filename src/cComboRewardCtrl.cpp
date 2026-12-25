@@ -526,12 +526,12 @@ void cComboRewardCtrl::move_Roulette()
                 copyMtx(data.mat, rouletteItem[ROULETTE_ITEM]->get_oldWMat());
                 data.atk.power = 5000.0f;
                 data.atk.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
-                data.atk.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_02 | ATK_CK_WORK::ATK_FLAG_04 |
-                                ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_80;
-                data.atk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+                data.atk.flag = ATK_CK_WORK::ATK_FLAG_PASS_ENEMY | ATK_CK_WORK::ATK_FLAG_PASS_PL | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND |
+                                ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_NO_GUARD;
+                data.atk.type = ATK_CK_WORK::ATK_TYPE_EM_B;
                 data.atk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
                 data.atk.se = ATK_CK_WORK::ATK_SE_WEP010;
-                data.atk.gauge = 0;
+                data.atk.basaraUpTime = 0;
                 data.atk.range = 0.0f;
                 data.atk.no = 0;
                 for (int i = 0; i < ROULETTE_BOMB_NUM; i++) {

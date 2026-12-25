@@ -163,7 +163,7 @@ void r010::door_break_ck()
             }
             pMon[i]->hit = 1;
             pMon[i]->damage = 1.0f;
-            pMon[i]->atk.flag |= 0x10000;
+            pMon[i]->atk.flag |= ATK_CK_WORK::ATK_FLAG_SET_YARARE_EM;
             if (pMon[i]->hit) {
                 doorHp -= num;
                 if (doorHp <= 0) {
@@ -177,7 +177,7 @@ void r010::door_break_ck()
                     Flg_on(Sys.roomFlag, FLAG_END);
                     return;
                 }
-                if (pMon[i]->hp && (pMon[i]->atk.flag & 0x10000)) {
+                if (pMon[i]->hp && (pMon[i]->atk.flag & ATK_CK_WORK::ATK_FLAG_SET_YARARE_EM)) {
                     pMon[i]->wait = 30;
                     pMon[i]->hit = 0;
                     pMon[i]->hp -= num;

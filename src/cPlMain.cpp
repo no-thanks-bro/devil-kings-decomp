@@ -284,7 +284,7 @@ void cPl::Dm_ck()
     if (ckInvincible())
         return;
     if ((plStatus & (PL_STATUS_GUARD | PL_STATUS_GUARD_LOOP)) && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL)
-        && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_80) && Dest_ck(pos, ang[1], dm.pos, PI * 2 / 3)) {
+        && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_GUARD) && Dest_ck(pos, ang[1], dm.pos, PI * 2 / 3)) {
         guardTime = 0;
         guardCnt++;
         setDmCnt(5);
@@ -406,20 +406,20 @@ void cPl::Dm_ck()
         if (!(dm.emflg & EMFLG_PL)) {
             damage = hp > initHp / 2 ? damage / 10 : 0;
         } else {
-            if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP)
+            if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
                 damage = 40;
             if (emflg & EMFLG_FRIEND)
                 damage = 0;
         }
     }
     lifeDownSet(damage);
-    if ((dm.emflg & EMFLG_PL) && (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_40000))
+    if ((dm.emflg & EMFLG_PL) && (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_KILL))
         lifeDownSet(0x7FFFFFFF);
     if (check_EmPl()) {
-        if (dm.atk.gauge != 0) {
-            basaraUpTime = dm.atk.gauge;
+        if (dm.atk.basaraUpTime != 0) {
+            basaraUpTime = dm.atk.basaraUpTime;
             if (plFlag & PLFLG_FEVER_2)
-                basaraUpTime = dm.atk.gauge * 2;
+                basaraUpTime = dm.atk.basaraUpTime * 2;
         }
         if (dm.atk.type == ATK_CK_WORK::ATK_TYPE_L2)
             basaraUpKeizokuTime = 0;
@@ -429,7 +429,7 @@ void cPl::Dm_ck()
         u32 bank = EmCtrl.dmSeBankNo;
         SndSE.seReq3D(bank, 190, getWMat2()[3], 0, 0, 0, 0);
     }
-    if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP) {
+    if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK) {
         if (!(emflg & EMFLG_DIE_EVENT))
             return;
         setDmCnt(40);
@@ -452,8 +452,8 @@ void cPl::Dm_ck()
                 if (plStatus & PL_STATUS_KAIHI)
                     dmComboNum--;
                 nowDamage = 1;
-                dmComboAdd = 0;
-                if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_8000)) {
+                dmRepeat = 0;
+                if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_COMBO)) {
                     int add = 0;
                     u32 num = 1;
                     switch (dm.atk.type) {
@@ -490,14 +490,14 @@ void cPl::Dm_ck()
                         }
                     }
                     if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2 && basaraUpTime > 0) {
-                        dmComboAdd = 1;
+                        dmRepeat = 1;
                         num = 2;
                     }
                     if (basaraUpKeizokuTime >= 90)
                         num = 4;
                     if (basaraUpKeizokuTime >= 180)
                         num = 8;
-                    conboCountSet(damage, dmComboAdd == 1 ? num + add : num);
+                    conboCountSet(damage, dmRepeat == 1 ? num + add : num);
                 }
                 return;
             }
@@ -509,8 +509,8 @@ void cPl::Dm_ck()
                 EmCtrl.dmEmTime = 1800;
                 EmCtrl.dmEmId = emId;
             }
-            dmComboAdd = 0;
-            if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_8000)) {
+            dmRepeat = 0;
+            if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_COMBO)) {
                 int add = 0;
                 u32 num = 1;
                 switch (dm.atk.type) {
@@ -548,14 +548,14 @@ void cPl::Dm_ck()
                 }
                 if (dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2 && basaraUpTime > 0) {
                     if (dm.emflg & EMFLG_PL)
-                        dmComboAdd = 1;
+                        dmRepeat = 1;
                     num = 2;
                 }
                 if (basaraUpKeizokuTime >= 90)
                     num = 4;
                 if (basaraUpKeizokuTime >= 180)
                     num = 8;
-                conboCountSet(damage, dmComboAdd == 1 ? num + add : num);
+                conboCountSet(damage, dmRepeat == 1 ? num + add : num);
             }
             if (emflg & EMFLG_DIE_EVENT) {
                 PlCtrl.pPl->addEmDieCounter++;
@@ -1233,7 +1233,7 @@ int cPl::ck_PlFlag(u32 bit)
     return (ckPlFlagBits & bit) != 0;
 }
 
-void cPl::set_plAtkWork(ATK_CK_WORK *work, f32 range, CPL_ATK_TYPE type, int step, u8 hitNum)
+void cPl::set_plAtkWork(ATK_CK_WORK *work, f32 range, CPL_ATK_TYPE type, int step, u8 hitSe)
 {
     work->type = type;
     work->no = step;
@@ -1241,10 +1241,10 @@ void cPl::set_plAtkWork(ATK_CK_WORK *work, f32 range, CPL_ATK_TYPE type, int ste
     work->flag = getAtkFlagSub(type, step);
     calcAttackAttrSub(&work->attr, type);
     work->power = calcAttackPowerSub(&work->attr, type, step);
-    work->gauge = plSkill->attack[type].gauge[step - 1];
+    work->basaraUpTime = plSkill->attack[type].basaraUpTime[step - 1];
     work->kind = getAtkKindSub(type, step);
     work->powerType = plPowerType;
-    work->hitNum = hitNum;
+    work->hitSe = hitSe;
     int no = atkParamNoTbl[type * 8 + step - 1];
     if (no != 0)
         work->param = atkParamTbl[no];
@@ -1260,9 +1260,9 @@ int cPl::plAtkCk(ATK_CK_WORK *work, f32 *start, f32 *end)
     return hit;
 }
 
-int cPl::pl_AttackCk(ATK_CK_WORK *work, f32 range, f32 *start, f32 *end, CPL_ATK_TYPE type, int step, u8 hitNum)
+int cPl::pl_AttackCk(ATK_CK_WORK *work, f32 range, f32 *start, f32 *end, CPL_ATK_TYPE type, int step, u8 hitSe)
 {
-    set_plAtkWork(work, range, type, step, hitNum);
+    set_plAtkWork(work, range, type, step, hitSe);
     return plAtkCk(work, start, end);
 }
 
@@ -1323,10 +1323,10 @@ int cPl::getAtkFlagSub(CPL_ATK_TYPE type, int step)
         break;
     }
     if (get_PlId() == 1 && (plStatus & PL_STATUS_SP_COMBO))
-        on |= ATK_CK_WORK::ATK_FLAG_20000 | ATK_CK_WORK::ATK_FLAG_80;
+        on |= ATK_CK_WORK::ATK_FLAG_SHIELD_BREAK | ATK_CK_WORK::ATK_FLAG_NO_GUARD;
     if (equipFlag & PL_EQUIPFLG_FRIEND) {
         on |= ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
-        off = ATK_CK_WORK::ATK_FLAG_04;
+        off = ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
     }
     return (attackFlag[type][step - 1] | on) & ~off;
 }
@@ -1726,7 +1726,7 @@ void cPl::setHitSe()
 
     if (dm.emflg & EMFLG_PL) {
         pl = PlCtrl.pPl;
-    } else if (dm.emflg & (EMFLG_EMPL | EMFLG_EMPL_2)) {
+    } else if (dm.emflg & (EMFLG_EMPL | EMFLG_EMPL_WEP)) {
         pl = NULL;
         for (u32 i = 0; i < EmCtrl.actGroupNum; i++) {
             cEmGroupInfo::EM_GROUP_INFO *group = EmCtrl.actGroup[i];
@@ -1792,7 +1792,7 @@ void cPl::setHitSe()
     case 0:
     case 1:
     case 2:
-        pl->getlAttackHitCode(dm.atk.no, rnd, dm.atk.hitNum, &bank, &no);
+        pl->getlAttackHitCode(dm.atk.no, rnd, dm.atk.hitSe, &bank, &no);
         break;
     case 3:
         pl->getl2AttackHitCode(dm.atk.no, &bank, &no);

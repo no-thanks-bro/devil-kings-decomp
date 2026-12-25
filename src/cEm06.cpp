@@ -76,7 +76,7 @@ void cEm06::r0_init()
             side = 1;
         if (EmCtrl.ck_DemonArmy(side) == 1)
             demonType = DEMON_TYPE_WING;
-        if (spStart == 1) {
+        if (firstSet == 1) {
             if (demonType == DEMON_TYPE_WING)
                 spType = 2;
             else
@@ -120,7 +120,7 @@ void cEm06::r0_init()
             setRno01(R0_MOVE, R1_WAIT01);
         if (shinobi_type == SHINOBI_TYPE_FLY) {
             if (demonType == DEMON_TYPE_WING && spType == 2) {
-                emflg |= EMFLG_EVENT;
+                emflg |= EMFLG_NO_HIT;
                 emBaseFlg &= ~EMBASEFLG_NO_FALL;
                 setRno01(R0_MOVE, R1_SP_WAIT);
                 if (wep01Ptr)
@@ -462,12 +462,12 @@ void cEm06::em06_r1_move_fly_atk()
                 sceVu0ApplyMatrix(to, getWMat2()[0], Em06_TargetPos[shotTargetNo]);
                 data.atk.range = 4.0f;
                 data.atk.power = 800.0f;
-                data.atk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
-                data.atk.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
+                data.atk.type = ATK_CK_WORK::ATK_TYPE_EM_B;
+                data.atk.flag = ATK_CK_WORK::ATK_FLAG_PASS_ENEMY | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
                 data.atk.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
                 data.atk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
                 data.atk.se = ATK_CK_WORK::ATK_SE_WEP010;
-                data.atk.gauge = 0;
+                data.atk.basaraUpTime = 0;
                 data.atk.no = 0;
                 copyMtx(data.mat, getPartsPtr(PARTS_ROOT)->getWMat2());
                 TobiCtrl.Tobi_Shot(tobiNo, data, (f32 (*)[4])to);
@@ -520,7 +520,7 @@ void cEm06::em_r1_move_move()
             ang[1] = Muki_plus_y(pos, movePos, ang[1], PI / 180.0f * 6.0f);
             if (get_motStopTimer())
                 break;
-            if (motion.moveMotion() && emType == 7 && !(emBaseFlg & EMBASEFLG_EVENT_ROOT)
+            if (motion.moveMotion() && emType == EM_TYPE_SHINOBI_2 && !(emBaseFlg & EMBASEFLG_EVENT_ROOT)
                 && !(emBaseFlg & EMBASEFLG_STAY) && targetDist > 100.0f && GameRnd() < 0x40) {
                 warpNum = GameRnd() % 3;
                 if (GameRnd() & 1)
@@ -588,7 +588,7 @@ void cEm06::em_r1_move_move()
                 from[1] += 5.0f;
                 to[1] += 5.0f;
                 u32 hit;
-                u32 *poly = cAD.HitCheck(hit, from, to, 0x2000, 0, 0, NULL, NULL);
+                u32 *poly = cAD.HitCheck(hit, from, to, ATARI_WALL, 0, 0, NULL, NULL);
                 if (hit) {
                     cAD.getKoten(poly, 0, koten);
                     copyVec(pos, koten);
@@ -755,13 +755,13 @@ void cEm06::em_r1_sub_battle_bk()
                     }
                 }
             }
-            if ((emBaseFlg & EMBASEFLG_TARGET_PL) && targetTime <= 0) {
+            if ((emBaseFlg & EMBASEFLG_TARGET_PL) && guardWait <= 0) {
                 if ((PlCtrl.pPl->plStatus & PL_STATUS_ATTACK) && GameRnd() % 10 < emExt->guardRate)
                     setRno01(R0_MOVE, R1_GUARD);
             }
         }
-        if ((emBaseFlg & EMBASEFLG_1000000) && nameId == -1 && isBukaAtkEnd(EmCtrl) && canAtk == 1) {
-            emBaseFlg &= ~EMBASEFLG_1000000;
+        if ((emBaseFlg & EMBASEFLG_BUKA_ATK) && nameId == -1 && isBukaAtkReady(EmCtrl) && canAtk == 1) {
+            emBaseFlg &= ~EMBASEFLG_BUKA_ATK;
             if ((emBaseFlg & EMBASEFLG_TARGET_PL) && targetDist < battleDist * 1.5f) {
                 setDmCnt(20);
                 setRno01(R0_MOVE, R1_ATK_DASH);
@@ -819,7 +819,7 @@ void cEm06::Dm_ck()
                     int damage = 1400;
                     if (dieTime > 0)
                         damage = 0;
-                    if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_8000))
+                    if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_COMBO))
                         conboCountSet(damage, 1);
                     if (tobiNo != -1 && !(emBaseFlg & EMBASEFLG_GAMAN)) {
                         TobiCtrl.Tobi_Cancel(tobiNo);
@@ -963,7 +963,7 @@ void cEm06::em06_r1_move_move2()
             from[1] += 5.0f;
             to[1] += 5.0f;
             u32 hit;
-            u32 *poly = cAD.HitCheck(hit, from, to, 0x2000, 0, 0, NULL, NULL);
+            u32 *poly = cAD.HitCheck(hit, from, to, ATARI_WALL, 0, 0, NULL, NULL);
             if (hit) {
                 cAD.getKoten(poly, 0, koten);
                 copyVec(pos, koten);
@@ -1024,7 +1024,7 @@ void cEm06::em_r1_dm_hajiki_l()
                 rate = 2;
             if (GameRnd() % rate == 0)
                 call_GuardVoice();
-            if (emType == 7 && GameRnd() < 0x40)
+            if (emType == EM_TYPE_SHINOBI_2 && GameRnd() < 0x40)
                 check_Kawarimi();
             rno2++;
         }
@@ -1077,7 +1077,7 @@ void cEm06::em_r1_dm_hajiki_r()
                 rate = 2;
             if (GameRnd() % rate == 0)
                 call_GuardVoice();
-            if (emType == 7 && GameRnd() < 0x40)
+            if (emType == EM_TYPE_SHINOBI_2 && GameRnd() < 0x40)
                 check_Kawarimi();
             rno2++;
         }
@@ -1111,8 +1111,8 @@ void cEm06::em_r1_dm_hajiki_r()
 
 void cEm06::em_original()
 {
-    if (getEmType() == 6 || getEmType() == 7) {
-        if (dm.atk.type == 0 && GameRnd() < 0x10)
+    if (getEmType() == EM_TYPE_SHINOBI || getEmType() == EM_TYPE_SHINOBI_2) {
+        if (dm.atk.type == cPl::CPL_ATK_TYPE_L && GameRnd() < 0x10)
             check_Kawarimi();
     }
 }
@@ -1151,7 +1151,7 @@ void cEm06::em_r1_move_nige()
             if (timer1 == 0) {
                 effect_sys.emi_set(EFF_WARP, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_WARP, pos, 0, 0, 0, 0);
-                emflg |= EMFLG_EVENT;
+                emflg |= EMFLG_NO_HIT;
                 Hide();
                 if (wep00Ptr)
                     wep00Ptr->Hide();
@@ -1311,7 +1311,7 @@ void cEm06::em06_SpecialMove()
         SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_SP_MOVE, pos, 0, 0, 0, 0);
         SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_WARP, pos, 0, 0, 0, 0);
         flyPosY = pos[1] + 50.0f;
-        emflg &= ~EMFLG_EVENT;
+        emflg &= ~EMFLG_NO_HIT;
         setDmCnt(20);
     case 1: {
         emBaseFlg2 |= EMBASEFLG2_UKAGAI;

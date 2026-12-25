@@ -7,8 +7,8 @@
 class cEnemyHuman;
 class cPl;
 
-/* EM_TYPE_17: a man with a horn who calls others, or a messenger (variant = 1);
-   EM_TYPE_22: one who runs at his target with a bomb or with poison; EM_TYPE_23: one who runs away. */
+/* EM_TYPE_HORN: a man with a horn who calls others, or a messenger (variant = 1);
+   EM_TYPE_BOMB: one who runs at his target with a bomb or with poison; EM_TYPE_NIGE: one who runs away. */
 class cEm17 : public cEm20
 {
 public:

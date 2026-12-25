@@ -62,7 +62,7 @@ void cPlWep0405::Initialize()
     wepAtkSeNo[0][5] = 34;
     wepAtkSeNo[0][6] = 34;
     wepAtkSeNo[0][7] = 34;
-    hitNum = 4;
+    hitSe = 4;
 }
 
 void cPlWep0405::Release()
@@ -132,7 +132,7 @@ void cPlWep0405::plWepCk()
                     ATK_CK_WORK work;
 
                     parentPl->set_plAtkWork(&work, attackRange[i], (cPl::CPL_ATK_TYPE)parentPl->get_nowAttackType(),
-                                            parentPl->get_attackStep(), hitNum);
+                                            parentPl->get_attackStep(), hitSe);
                     if (Attack_ck(*this, targetPos, targetPos, work))
                         parentPl->setAttackHitEm(getAtkHitEmPtr(atkHitEmNum - 1));
                 }

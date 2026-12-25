@@ -401,6 +401,7 @@ void cEm08::em_r1_move_s_atk04()
         break;
     }
 }
+
 void cEm08::em_r1_move_atk_dash()
 {
     MTX mat;
@@ -419,7 +420,7 @@ void cEm08::em_r1_move_atk_dash()
     case 0:
         if (EmCtrl.bukaAtkKind == 0 || (EmCtrl.bukaAtkKind == 1 && battleDist < targetDist))
             atOnce = 1;
-        if (atOnce == 1 || !isFever(&EmCtrl)) {
+        if (atOnce == 1 || !isBukaAtkStart(&EmCtrl)) {
             motion.setMotion(motionPtr, mot_no_ret_dash_atk(), NULL, 0, sequencePtr, mot_no_ret_dash_atk(), 0.0f,
                              blend, defMotFlg | MOT_FLG_DEFAULT);
             Voice_call_dash_atk();
@@ -527,7 +528,7 @@ void cEm08::em_r1_move_ukagai_l()
             if (targetDist > battleDist * 2.0f)
                 setRno01(R0_MOVE, R1_MOVE);
         }
-        if (emType == 7 && GameRnd() < 2)
+        if (emType == EM_TYPE_SHINOBI_2 && GameRnd() < 2)
             setRno01(R0_MOVE, R1_MOVE2);
         VEC move;
         VEC turn;
@@ -572,7 +573,7 @@ void cEm08::em_r1_move_ukagai_r()
             if (targetDist > battleDist * 2.0f)
                 setRno01(R0_MOVE, R1_MOVE);
         }
-        if (emType == 7 && GameRnd() < 2)
+        if (emType == EM_TYPE_SHINOBI_2 && GameRnd() < 2)
             setRno01(R0_MOVE, R1_MOVE2);
         VEC move;
         VEC turn;
@@ -857,10 +858,10 @@ void cEm08::kama_spatk_set()
     work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     work.flag = ATK_CK_WORK::ATK_FLAG_08;
     work.range = 16.0f;
-    work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+    work.type = ATK_CK_WORK::ATK_TYPE_EM_B;
     work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
-    work.se = 0x19;
-    work.gauge = 0;
+    work.se = ATK_CK_WORK::ATK_SE_UMA;
+    work.basaraUpTime = 0;
     work.no = 0;
     copyVec(atkPos, getPartsPtr(PARTS_ROOT)->get_oldWMat()[3]);
     Attack_ck(*this, atkPos, atkPos, work);

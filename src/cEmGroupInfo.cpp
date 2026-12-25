@@ -63,7 +63,7 @@ void cEmGroupInfo::Initialize()
     for (int i = 0; i < NAME_MAX; i++)
         nameDead[i] = 0;
     feverTime = 0;
-    feverCount = 0;
+    feverWait = 0;
     for (int i = 0; i < MOVE_UNIT_MAX; i++) {
         moveUnit[i].on = 0;
         moveUnit[i].move = NULL;
@@ -229,7 +229,7 @@ void cEmGroupInfo::setFever()
 {
     SndSE.seReq2D(EmCtrl.seBankNo, 201, 0);
     feverTime = 10;
-    feverCount = 0;
+    feverWait = 0;
 }
 
 void cEmGroupInfo::unitDispSet(u32 unitNo, u32 on)
@@ -344,7 +344,7 @@ int cEmGroupInfo::setGroup(SET_GENE_DATA *data, u32 emId)
     p->pos[1] = 0;
     p->pos[2] = data->z;
     p->pos[3] = 1.0f;
-    p->pos[1] = GetPosY(p->pos, 0x200000);
+    p->pos[1] = GetPosY(p->pos, ATARI_GROUND);
     p->leaderNo = 0;
     copyVec(camPos, CamWork.get_pos());
     p->angle = Muki_plus_y(p->pos, camPos, 0, 3.1415927f);
@@ -372,7 +372,7 @@ int cEmGroupInfo::directGroupSet_Gene(EM_GROUP_INFO *p, SET_GENE_DATA *data)
     p->pos[1] = 0;
     p->pos[2] = data->z;
     p->pos[3] = 1.0f;
-    p->pos[1] = GetPosY(p->pos, 0x200000);
+    p->pos[1] = GetPosY(p->pos, ATARI_GROUND);
     int blockNo = EmCtrl.getBlockNo(p->pos);
     pEmGroupInfo->block.add(p, blockNo);
     p->state = GROUP_WAIT;
@@ -383,7 +383,7 @@ int cEmGroupInfo::directGroupSet_Gene(EM_GROUP_INFO *p, SET_GENE_DATA *data)
 int cEmGroupInfo::directGroupSet_Pos(EM_GROUP_INFO *p, f32 *pos, s8 kind)
 {
     copyVec(p->pos, pos);
-    f32 y = GetPosY(p->pos, 0x200000);
+    f32 y = GetPosY(p->pos, ATARI_GROUND);
     p->pos[1] = y;
     if (y == POS_Y_NONE) {
         if (kind == 1)
@@ -819,7 +819,7 @@ nextGroup:
                 copyVec(end, pos);
                 start[1] += 10.0f;
                 end[1] += 10.0f;
-                cAD.HitCheck(hit, start, end, 0x2000, 0, 0, NULL, NULL);
+                cAD.HitCheck(hit, start, end, ATARI_WALL, 0, 0, NULL, NULL);
                 if (hit)
                     copyVec(pos, p->pos);
             } else {
@@ -828,7 +828,7 @@ nextGroup:
                 ang[1] = p->info[i].angle;
                 ang[2] = 0;
                 ang[3] = 1.0f;
-                if (GetPosY(pos, 0x200000) == POS_Y_NONE)
+                if (GetPosY(pos, ATARI_GROUND) == POS_Y_NONE)
                     copyVec(pos, p->pos);
             }
             if (p->info[i].flag & EM_INFO_NO_DEL) {
@@ -916,11 +916,11 @@ nextGroup:
             }
             if (!(p->flag & GROUP_SET))
                 p->flag |= GROUP_SET;
-            if (p->info[i].spStart == 1) {
-                em->spStart = 1;
-                p->info[i].spStart = 0;
+            if (p->info[i].firstSet == 1) {
+                em->firstSet = 1;
+                p->info[i].firstSet = 0;
             } else {
-                em->spStart = 0;
+                em->firstSet = 0;
             }
             copyVec(em->groupOfs, ofs);
             if (!(p->flag & GROUP_POS_FREE)) {
@@ -932,8 +932,8 @@ nextGroup:
                 em->basePos[3] = 1.0f;
                 em->baseBlockNo = EmCtrl.getBlockNo(p->pos);
             }
-            if (p->info[i].flag & EM_INFO_EVENT)
-                *em->getEmflg() |= EMFLG_EVENT;
+            if (p->info[i].flag & EM_INFO_NO_HIT)
+                *em->getEmflg() |= EMFLG_NO_HIT;
             if (p->info[i].flag & EM_INFO_EVENT_WAIT)
                 *em->getEmflg() |= EMFLG_EVENT_WAIT;
             if (p->flag & GROUP_GENE)
@@ -1509,7 +1509,7 @@ int cEmGroupInfo::enemyGeneWarp(EM_GROUP_INFO *p)
                 p->pos[0] = gene->data->x;
                 p->pos[2] = gene->data->z;
                 p->pos[3] = 1.0f;
-                p->pos[1] = GetPosY(p->pos, 0x200000) + 300.0f;
+                p->pos[1] = GetPosY(p->pos, ATARI_GROUND) + 300.0f;
                 copyVec(target, CamWork.get_pos());
                 p->angle = Muki_plus_y(p->pos, target, 0, 3.1415927f);
                 copyVec(p->info[0].em->pos, p->pos);
@@ -1534,7 +1534,7 @@ void cEmGroupInfo::noDelDispOff(EM_INFO *info)
         copyVec(em->uma->get_oldWMat()[1], em->uma->getWMat2()[1]);
         copyVec(em->uma->get_oldWMat()[2], em->uma->getWMat2()[2]);
         copyVec(em->uma->get_oldWMat()[3], em->uma->getWMat2()[3]);
-        *em->uma->getEmflg() |= EMFLG_EVENT;
+        *em->uma->getEmflg() |= EMFLG_NO_HIT;
         em->uma->dispOff = 1;
     }
     if (!(info->flag & EM_INFO_PL)) {
@@ -2216,12 +2216,12 @@ void cEmGroupInfo::move_EvtRoot()
         }
     }
     if (feverTime > 0) {
-        if (feverCount == 0) {
+        if (feverWait == 0) {
             feverTime--;
             EmCtrl.setBukaAtk(50);
-            feverCount = 60;
+            feverWait = 60;
         }
-        feverCount--;
+        feverWait--;
     }
     for (u32 i = 0; i < unitNum; i++) {
         if (unitWork[i].kyoukouTime > 0)

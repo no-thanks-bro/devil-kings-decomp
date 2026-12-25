@@ -160,17 +160,17 @@ void cPl03::Initialize()
     defaultWepNum = 5;
     airSpeed = PL_AIR_SPEED;
     for (u16 i = 0; i < 8; i++) {
-        attackFlag[CPL_ATK_TYPE_RYUHA1][i] |= ATK_CK_WORK::ATK_FLAG_80;
-        attackFlag[CPL_ATK_TYPE_RYUHA1][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
-        attackFlag[CPL_ATK_TYPE_RYUHA1][i] |= ATK_CK_WORK::ATK_FLAG_20000;
-        attackFlag[CPL_ATK_TYPE_RYUHA2][i] |= ATK_CK_WORK::ATK_FLAG_80;
-        attackFlag[CPL_ATK_TYPE_RYUHA2][i] |= ATK_CK_WORK::ATK_FLAG_20000;
-        attackFlag[CPL_ATK_TYPE_RYUHA3][i] &= ~ATK_CK_WORK::ATK_FLAG_02;
-        attackFlag[CPL_ATK_TYPE_RYUHA3][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
+        attackFlag[CPL_ATK_TYPE_RYUHA1][i] |= ATK_CK_WORK::ATK_FLAG_NO_GUARD;
+        attackFlag[CPL_ATK_TYPE_RYUHA1][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
+        attackFlag[CPL_ATK_TYPE_RYUHA1][i] |= ATK_CK_WORK::ATK_FLAG_SHIELD_BREAK;
+        attackFlag[CPL_ATK_TYPE_RYUHA2][i] |= ATK_CK_WORK::ATK_FLAG_NO_GUARD;
+        attackFlag[CPL_ATK_TYPE_RYUHA2][i] |= ATK_CK_WORK::ATK_FLAG_SHIELD_BREAK;
+        attackFlag[CPL_ATK_TYPE_RYUHA3][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_PL;
+        attackFlag[CPL_ATK_TYPE_RYUHA3][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
         attackFlag[CPL_ATK_TYPE_RYUHA3][i] |=
-            ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_8000;
-        attackFlag[CPL_ATK_TYPE_RYUHA4][i] |= ATK_CK_WORK::ATK_FLAG_8000;
-        attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_80;
+            ATK_CK_WORK::ATK_FLAG_PASS_ENEMY | ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_NO_COMBO;
+        attackFlag[CPL_ATK_TYPE_RYUHA4][i] |= ATK_CK_WORK::ATK_FLAG_NO_COMBO;
+        attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_NO_GUARD;
         if (!(emflg & EMFLG_ENEMY))
             attackFlag[CPL_ATK_TYPE_RYUHA1][i] |= ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
         else
@@ -1024,21 +1024,21 @@ void cPl03::drein_end_check()
         plWep[WEP_STYLE]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
         plWep[WEP_STYLE]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_RYUHA4);
         attackFlag[CPL_ATK_TYPE_RYUHA4][0] |=
-            ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_FEW_HP | ATK_CK_WORK::ATK_FLAG_8000;
+            ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_WEAK | ATK_CK_WORK::ATK_FLAG_NO_COMBO;
         attackFlag[CPL_ATK_TYPE_RYUHA4][1] |=
-            ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_FEW_HP | ATK_CK_WORK::ATK_FLAG_8000;
+            ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_WEAK | ATK_CK_WORK::ATK_FLAG_NO_COMBO;
         attackFlag[CPL_ATK_TYPE_RYUHA4][2] |=
-            ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_FEW_HP | ATK_CK_WORK::ATK_FLAG_8000;
+            ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_WEAK | ATK_CK_WORK::ATK_FLAG_NO_COMBO;
         attackFlag[CPL_ATK_TYPE_RYUHA4][3] |=
-            ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_FEW_HP | ATK_CK_WORK::ATK_FLAG_8000;
+            ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_WEAK | ATK_CK_WORK::ATK_FLAG_NO_COMBO;
         attackFlag[CPL_ATK_TYPE_RYUHA4][4] |=
-            ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_FEW_HP | ATK_CK_WORK::ATK_FLAG_8000;
+            ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_WEAK | ATK_CK_WORK::ATK_FLAG_NO_COMBO;
         attackFlag[CPL_ATK_TYPE_RYUHA4][5] |=
-            ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_FEW_HP | ATK_CK_WORK::ATK_FLAG_8000;
+            ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_WEAK | ATK_CK_WORK::ATK_FLAG_NO_COMBO;
         attackFlag[CPL_ATK_TYPE_RYUHA4][6] |=
-            ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_FEW_HP | ATK_CK_WORK::ATK_FLAG_8000;
+            ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_WEAK | ATK_CK_WORK::ATK_FLAG_NO_COMBO;
         attackFlag[CPL_ATK_TYPE_RYUHA4][7] |=
-            ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_FEW_HP | ATK_CK_WORK::ATK_FLAG_8000;
+            ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_WEAK | ATK_CK_WORK::ATK_FLAG_NO_COMBO;
     }
     if (ck_PlFlag(PL_CK_SP_COMBO) == 1 || (plFlag & PLFLG_UMA)) {
         plFlag &= ~PLFLG_NO_RYUHA;
@@ -1046,14 +1046,14 @@ void cPl03::drein_end_check()
         plStatus &= ~PL_STATUS_NO_GUARD;
         ckPlFlagBits &= ~PL_CK_RYUHA4;
         plFlag &= ~PLFLG_NO_REEL;
-        attackFlag[CPL_ATK_TYPE_RYUHA4][0] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
-        attackFlag[CPL_ATK_TYPE_RYUHA4][1] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
-        attackFlag[CPL_ATK_TYPE_RYUHA4][2] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
-        attackFlag[CPL_ATK_TYPE_RYUHA4][3] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
-        attackFlag[CPL_ATK_TYPE_RYUHA4][4] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
-        attackFlag[CPL_ATK_TYPE_RYUHA4][5] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
-        attackFlag[CPL_ATK_TYPE_RYUHA4][6] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
-        attackFlag[CPL_ATK_TYPE_RYUHA4][7] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
+        attackFlag[CPL_ATK_TYPE_RYUHA4][0] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
+        attackFlag[CPL_ATK_TYPE_RYUHA4][1] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
+        attackFlag[CPL_ATK_TYPE_RYUHA4][2] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
+        attackFlag[CPL_ATK_TYPE_RYUHA4][3] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
+        attackFlag[CPL_ATK_TYPE_RYUHA4][4] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
+        attackFlag[CPL_ATK_TYPE_RYUHA4][5] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
+        attackFlag[CPL_ATK_TYPE_RYUHA4][6] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
+        attackFlag[CPL_ATK_TYPE_RYUHA4][7] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
         dreinOn = DREIN_NONE;
         dreinTime = 0;
         dreinStep = 0;
@@ -1068,14 +1068,14 @@ void cPl03::drein_end_check()
             plStatus &= ~PL_STATUS_NO_GUARD;
             ckPlFlagBits &= ~PL_CK_RYUHA4;
             plFlag &= ~PLFLG_NO_REEL;
-            attackFlag[CPL_ATK_TYPE_RYUHA4][0] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
-            attackFlag[CPL_ATK_TYPE_RYUHA4][1] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
-            attackFlag[CPL_ATK_TYPE_RYUHA4][2] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
-            attackFlag[CPL_ATK_TYPE_RYUHA4][3] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
-            attackFlag[CPL_ATK_TYPE_RYUHA4][4] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
-            attackFlag[CPL_ATK_TYPE_RYUHA4][5] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
-            attackFlag[CPL_ATK_TYPE_RYUHA4][6] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
-            attackFlag[CPL_ATK_TYPE_RYUHA4][7] &= ~ATK_CK_WORK::ATK_FLAG_FEW_HP;
+            attackFlag[CPL_ATK_TYPE_RYUHA4][0] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
+            attackFlag[CPL_ATK_TYPE_RYUHA4][1] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
+            attackFlag[CPL_ATK_TYPE_RYUHA4][2] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
+            attackFlag[CPL_ATK_TYPE_RYUHA4][3] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
+            attackFlag[CPL_ATK_TYPE_RYUHA4][4] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
+            attackFlag[CPL_ATK_TYPE_RYUHA4][5] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
+            attackFlag[CPL_ATK_TYPE_RYUHA4][6] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
+            attackFlag[CPL_ATK_TYPE_RYUHA4][7] &= ~ATK_CK_WORK::ATK_FLAG_WEAK;
             dreinStep = 2;
             dreinOn = DREIN_NONE;
             dreinTime = 0;

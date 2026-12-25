@@ -1099,7 +1099,7 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
                     group->info[k].initHp = (int)(retLife(id) * rate);
                     group->info[k].hp = (int)(retLife(id) * rate);
                     group->info[k].flag = 0;
-                    group->info[k].spStart = 1;
+                    group->info[k].firstSet = 1;
                     group->info[k].noMsg = 0;
                     if (!bossSet) {
                         group->info[k].unitBoss = 1;
@@ -1107,9 +1107,9 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
                         if (group->info[k].nameId == -1)
                             naviDisp = 0;
                         else if (group->info[k].nameId == 0)
-                            group->unit->flag |= 1;
+                            group->unit->flag |= cEmGroupInfo::UNIT_LORD;
                         else
-                            group->unit->flag &= ~1;
+                            group->unit->flag &= ~cEmGroupInfo::UNIT_LORD;
                         if (pEmGroupInfo->ckNameTekiBusyou(group->info[k].nameId))
                             nameTekiNum++;
                         if (unit->side == cEmGroupInfo::SIDE_ENEMY && group->info[k].nameId != -1)
@@ -1215,7 +1215,7 @@ void cEmCtrl::em_param_load()
             emExt[i].atkFreq = 10;
     }
     if (Game.GetRealDifficulty() == 2)
-        emExt[EM_TYPE_24].hp = (u32)(emExt[EM_TYPE_24].hp * 1.5f);
+        emExt[EM_TYPE_MACHINE].hp = (u32)(emExt[EM_TYPE_MACHINE].hp * 1.5f);
     Memory.freeHeap(data, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1862);
 }
 
@@ -1584,11 +1584,11 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
 
     if (emPl == 1) {
         wepHeap = cMemory::HEAP_7;
-        wepEmflg = EMFLG_EMPL_2;
+        wepEmflg = EMFLG_EMPL_WEP;
         wepEmType = EM_TYPE_EMPL;
     } else {
         wepHeap = cMemory::HEAP_6;
-        wepEmflg = EMFLG_2P;
+        wepEmflg = EMFLG_PL_WEP;
         wepEmType = EM_TYPE_PL;
     }
     switch (id) {
@@ -1597,133 +1597,133 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2527) cPl00;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 1:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2536) cPl01;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 2:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2544) cPl02;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 3:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2552) cPl03;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 4:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2560) cPl04;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 5:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2568) cPl05;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 6:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2576) cPl06;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 7:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2584) cPl07;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 8:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2592) cPl08;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 9:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2600) cPl09;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 10:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2608) cPl10;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 11:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2616) cPl11;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 12:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2624) cPl12;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 13:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2632) cPl13;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 14:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2640) cPl14;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 15:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2648) cPl15;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 16:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2656) cPl16;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 17:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2664) cPl17;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 18:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2672) cPl18;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 19:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2680) cPl19;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 20:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2688) cPl20;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case 21:
         load = LOAD_PL;
         em = new (cMemory::HEAP_6, 0, SOURCE_FILE, 2696) cPl11;
         em->setEmType(EM_TYPE_PL);
-        em->emflg |= EMFLG_1P | EMFLG_FRIEND;
+        em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
     case EM_ID_WEP_PL00:
     case EM_ID_WEP_PL00 + 1:
@@ -2314,7 +2314,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
     CASE_ZAKO(25):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3888) cEm25;
         em->setEmType(25);
-        em->emflg |= EMFLG_NO_DEVIL;
+        em->emflg |= EMFLG_NO_TARGET;
         load = LOAD_ZAKO;
         break;
     CASE_ZAKO(26):
@@ -3093,7 +3093,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
     case EM_ID_UMA00:
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 4970) cEm35;
         em->setEmType(EM_TYPE_UMA);
-        em->emflg |= EMFLG_UMA | EMFLG_NO_DEVIL;
+        em->emflg |= EMFLG_UMA | EMFLG_NO_TARGET;
         em->mdbNo = 0xA95;
         em->t32No = 0xE8D;
         em->pkmNo = 0xA06;
@@ -3102,7 +3102,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
     case EM_ID_UMA01:
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 4981) cEm35;
         em->setEmType(EM_TYPE_UMA);
-        em->emflg |= EMFLG_UMA | EMFLG_NO_DEVIL;
+        em->emflg |= EMFLG_UMA | EMFLG_NO_TARGET;
         em->mdbNo = 0xA95;
         em->t32No = 0xE8E;
         em->pkmNo = 0xA06;
@@ -4062,7 +4062,7 @@ void cEmCtrl::EnemyInit(cEmBase *em, u32)
     case 12:
     case 14:
         setStockWep(this, em, (eEmId)get_WepeID(EM_ID_WEP056, (eArmyId)army));
-        if (army == 9 && em->getEmType() == 14)
+        if (army == 9 && em->getEmType() == EM_TYPE_BUSYOU_14)
             setNewWep01(this, em, (eEmId)get_WepeID(EM_ID_WEP013, (eArmyId)army));
         break;
     case 9:
@@ -4070,7 +4070,7 @@ void cEmCtrl::EnemyInit(cEmBase *em, u32)
     case 13:
     case 15:
         setStockWep(this, em, (eEmId)get_WepeID(EM_ID_WEP057, (eArmyId)army));
-        if (army == 9 && em->getEmType() == 15)
+        if (army == 9 && em->getEmType() == EM_TYPE_BUSYOU_15)
             setNewWep01(this, em, (eEmId)get_WepeID(EM_ID_WEP013, (eArmyId)army));
         break;
     case 16:
@@ -4208,7 +4208,7 @@ cEnemyHuman *cEmCtrl::ckPlUma(cPl *pl, u32 *ok)
                 copyVec(to, em->getWorldPos());
                 from[1] += 5.0f;
                 to[1] += 5.0f;
-                cAD.HitCheck(hit, from, to, 0x1000, 0, 0, NULL, NULL);
+                cAD.HitCheck(hit, from, to, ATARI_WALL_PL, 0, 0, NULL, NULL);
                 if (hit == 0)
                     return em;
             }
@@ -4363,12 +4363,12 @@ int cEmCtrl::EmMoveCore(cEnemyHuman *em)
     em->emflg |= EMFLG_ON_MAT_KEEP;
     em->state |= cObj::OBJ_ACTIVE;
     if (!Flg_ck(Sys.stopFlag, STOP_ENEMY)) {
-        if (em->emBaseFlg & EMBASEFLG_YARARE) {
+        if (em->emBaseFlg & EMBASEFLG_OLD_POS) {
             copyVec(em->oldPos, em->pos);
-            em->emBaseFlg &= ~EMBASEFLG_YARARE;
+            em->emBaseFlg &= ~EMBASEFLG_OLD_POS;
             copyVec(em->oldAng, em->ang);
         }
-        if (em->getEmType() == EM_TYPE_24)
+        if (em->getEmType() == EM_TYPE_MACHINE)
             em->emBaseFlg &= ~EMBASEFLG_CLIP;
         if (em->emBaseFlg & EMBASEFLG_CLIP)
             em->cameraHitState = cObj::CAMERA_HIT_NONE;
@@ -4728,7 +4728,7 @@ cEnemyHuman *cEmCtrl::EmSearchNear(cEnemyHuman &em, u32 side, f32 &dist)
             if (PlCtrl.get_pPl()->getHp() >= 0 && (side & EMFLG_FRIEND) && !(PlCtrl.get_pPl()->paramSkillFlg & PARAM_SKILL_NO_TARGET))
                 plDist = getDistSq(em, *PlCtrl.get_pPl());
         }
-        if (em.emBaseFlg & EMBASEFLG_1000000)
+        if (em.emBaseFlg & EMBASEFLG_BUKA_ATK)
             compare = 0;
     }
     if (em.plFirst == 1)
@@ -4744,7 +4744,7 @@ cEnemyHuman *cEmCtrl::EmSearchNear(cEnemyHuman &em, u32 side, f32 &dist)
             continue;
         if (!(p->emflg & side))
             continue;
-        if (p->emflg & EMFLG_NO_DEVIL)
+        if (p->emflg & EMFLG_NO_TARGET)
             continue;
         f32 d = getDistSq(em, *p);
         if (d < nearDist) {
@@ -5367,7 +5367,7 @@ cEnemyHuman *cEmCtrl::SearchTobiTarget(cEnemy &em, SEARCH_TOBI_TARGET_DATA &data
         }
         copyVec(from, em.pos);
         from[1] = 0.0f;
-        if (p->getEmType() == EM_TYPE_24) {
+        if (p->getEmType() == EM_TYPE_MACHINE) {
             for (cYarare *yarare = p->yarare; yarare; yarare = yarare->next) {
                 u16 no = yarare->partsNo;
                 cParts *parts = p->getPartsPtr(no);
@@ -5403,7 +5403,7 @@ cEnemyHuman *cEmCtrl::SearchTobiTarget(cEnemy &em, SEARCH_TOBI_TARGET_DATA &data
         p = p->next;
     }
     if (target) {
-        if (target->getEmType() == EM_TYPE_24)
+        if (target->getEmType() == EM_TYPE_MACHINE)
             partsNo = targetPartsNo;
         if (target->getId() > EM_ID_TAMA_END)
             return NULL;

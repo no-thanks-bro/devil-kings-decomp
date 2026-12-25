@@ -51,7 +51,7 @@ void cEv006_TADAKATU_MOVE_0C::Event_End()
         group->pos[0] = 2268.0f;
         group->pos[2] = 1224.0f;
         group->pos[3] = 1.0f;
-        group->pos[1] = GetPosY(group->pos, 0x200000) + 300.0f;
+        group->pos[1] = GetPosY(group->pos, ATARI_GROUND) + 300.0f;
         copyVec(camera, CamWork.get_pos());
         group->angle = Muki_plus_y(group->pos, camera, 0.0f, 3.1415927f);
         copyVec(group->info[0].em->pos, group->pos);
@@ -60,7 +60,7 @@ void cEv006_TADAKATU_MOVE_0C::Event_End()
     } else {
         VEC pos = { 2389.0f, 438.18f, 1081.92f, 1.0f };
 
-        pos[1] = GetPosY(pos, 0x200000);
+        pos[1] = GetPosY(pos, ATARI_GROUND);
         pEmGroupInfo->Unit_warp_Unit(UNIT_TADAKATU, pos);
     }
     Scenario->revive_Chara_range(9, 0);
@@ -80,7 +80,7 @@ void cEv006_TADAKATU_MOVE_0D::Event_End()
         group->pos[0] = 3102.0f;
         group->pos[2] = 1836.0f;
         group->pos[3] = 1.0f;
-        group->pos[1] = GetPosY(group->pos, 0x200000) + 300.0f;
+        group->pos[1] = GetPosY(group->pos, ATARI_GROUND) + 300.0f;
         copyVec(camera, CamWork.get_pos());
         group->angle = Muki_plus_y(group->pos, camera, 0.0f, 3.1415927f);
         copyVec(group->info[0].em->pos, group->pos);
@@ -89,7 +89,7 @@ void cEv006_TADAKATU_MOVE_0D::Event_End()
     } else {
         VEC pos = { 3277.0f, 525.0f, 1753.0f, 1.0f };
 
-        pos[1] = GetPosY(pos, 0x200000);
+        pos[1] = GetPosY(pos, ATARI_GROUND);
         pEmGroupInfo->Unit_warp_Unit(UNIT_TADAKATU, pos);
     }
     Scenario->revive_Chara_range(8, 0);
@@ -147,7 +147,7 @@ void cEv006_GT_OP_00::Event_End()
     pEmGroupInfo->unitDispSet(12, 0);
     pEmGroupInfo->unitDispSet(13, 0);
     VEC pos = { 5593.42f, 625.84f, 1269.73f, 1.0f };
-    pos[1] = GetPosY(pos, 0x200000);
+    pos[1] = GetPosY(pos, ATARI_GROUND);
     pEmGroupInfo->Unit_warp_Unit(UNIT_TADAKATU, pos);
     pEmGroupInfo->setNaviMapEffect(UNIT_TADAKATU, 0);
     pEmGroupInfo->unitDispSet(UNIT_TADAKATU, 1);
@@ -252,7 +252,7 @@ void cEv006_GT_OP_04::Event_End()
     pEmGroupInfo->unitDispSet(9, 1);
     pEmGroupInfo->Event_RootCancel_Unit(UNIT_TADAKATU);
     VEC pos = { 1090.0f, 117.39f, 1279.4f, 1.0f };
-    pos[1] = GetPosY(pos, 0x200000);
+    pos[1] = GetPosY(pos, ATARI_GROUND);
     pEmGroupInfo->Unit_warp_Unit(UNIT_TADAKATU, pos);
     Scenario->revive_Chara_range(6, 0);
 }
@@ -269,7 +269,7 @@ cEv006_TADAKATU02::cEv006_TADAKATU02()
 void cEv006_TADAKATU02::Event_End()
 {
     VEC pos = { 1121.0f, 650.0f, 1986.0f, 1.0f };
-    pos[1] = GetPosY(pos, 0x200000);
+    pos[1] = GetPosY(pos, ATARI_GROUND);
     pEmGroupInfo->Unit_warp_Unit(UNIT_TADAKATU, pos);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_TADAKATU, 1, 2, 1.5f);
     Game.get_pRoom()->get_pCockpit()->sendMsg(214, 0xffff, 0xffff);

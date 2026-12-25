@@ -53,7 +53,7 @@ void cEm02::r0_init()
             else if (getEmType() == EM_TYPE_YUMI || getEmType() == EM_TYPE_YUMI_RENSYA)
                 em02Flag = EM02_FLAG_FIRE;
         }
-        if (spStart == 1)
+        if (firstSet == 1)
             spType = 1;
         if (spType == 1 && (u32)variant >> 1 == 1)
             em02Flag |= EM02_FLAG_FIX;
@@ -227,7 +227,7 @@ void cEm02::em02_r1_move_atk_wait()
         motion.moveMotion();
         if (timer2 == 0) {
             u8 rate = 255;
-            if (!(emBaseFlg & EMBASEFLG_1000000))
+            if (!(emBaseFlg & EMBASEFLG_BUKA_ATK))
                 rate = emExt->atkFreq + EmCtrl.attackRate;
             if (GameRnd() % 10 < rate || shotNum) {
                 if (emType == EM_TYPE_YUMI_RENSYA) {
@@ -245,7 +245,7 @@ void cEm02::em02_r1_move_atk_wait()
                 }
                 setRno01(R0_MOVE, R1_WAIT00);
             }
-            if (!(emBaseFlg & EMBASEFLG_1000000) && !(em02Flag & EM02_FLAG_NO_NIGE) &&
+            if (!(emBaseFlg & EMBASEFLG_BUKA_ATK) && !(em02Flag & EM02_FLAG_NO_NIGE) &&
                 !(emBaseFlg & EMBASEFLG_STAY) && targetDist < emExt->fleeDist && shotNum == 0) {
                 if (tobiNo != -1) {
                     TobiCtrl.Tobi_Cancel(tobiNo);
@@ -421,8 +421,8 @@ void cEm02::em_Tobi_Shot()
     }
     data.atk.range = 0.01f;
     data.atk.power = atkPower + atkPowerAdd;
-    data.atk.type = 24;
-    data.atk.gauge = 0;
+    data.atk.type = ATK_CK_WORK::ATK_TYPE_TAMA;
+    data.atk.basaraUpTime = 0;
     data.atk.no = 1;
     data.atk.kind = ATK_CK_WORK::ATK_KIND_NOKE;
     if (em02Flag & EM02_FLAG_FIRE) {
@@ -435,9 +435,9 @@ void cEm02::em_Tobi_Shot()
     }
     data.atk.se = em_check_WepType_SE();
     if (emflg & EMFLG_FRIEND)
-        data.atk.flag = ATK_CK_WORK::ATK_FLAG_02 | ATK_CK_WORK::ATK_FLAG_04 | ATK_CK_WORK::ATK_FLAG_08;
+        data.atk.flag = ATK_CK_WORK::ATK_FLAG_PASS_PL | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND | ATK_CK_WORK::ATK_FLAG_08;
     else
-        data.atk.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_08;
+        data.atk.flag = ATK_CK_WORK::ATK_FLAG_PASS_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
     if (em02Flag & EM02_FLAG_FIX) {
         if (getEmType() == EM_TYPE_YUMI || getEmType() == EM_TYPE_YUMI_RENSYA) {
             VEC to;

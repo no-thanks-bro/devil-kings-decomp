@@ -85,35 +85,38 @@ public:
     {
         EM_ATK_TYPE_B = 19, /* the strong blows */
         EM_ATK_TYPE_S = 20, /* the weak ones */
-        EM_ATK_TYPE_DASH = 21, /* GUESS */
+        EM_ATK_TYPE_DASH = 21,
         EM_ATK_TYPE_HAMMER = 22,   /* what is so heavy that the ground shakes */
         EM_ATK_TYPE_TOSSHIN = 23,  /* it throws itself at its target */
         EM_ATK_NO_MAX = 4 /* the blows of a row */
     };
     enum /* emBaseFlgDm: what R0_damage_base() does with it, for one frame */
     {
-        DMFLG_KNEEL = 0x2000,        /* GUESS: it goes down on its knees */
+        DMFLG_KNEEL = 0x2000,        /* it goes down on its knees */
         DMFLG_KUSI = 0x4000,         /* it is run through */
         DMFLG_LIE_UTU = 0x8000,      /* it has come to rest face down */
         DMFLG_LIE_AO = 0x10000,      /* it has come to rest face up */
-        DMFLG_SIT = 0x1000,          /* GUESS: it falls on its seat */
-        DMFLG_SIT_2 = 0x20000,       /* GUESS */
-        DMFLG_KNEEL_2 = 0x40000,     /* GUESS */
+        DMFLG_SIT = 0x1000,          /* it falls on its seat */
+        DMFLG_SIT_WAIT = 0x20000,    /* it sits, just before it stands up */
+        DMFLG_KNEEL_WAIT = 0x40000,  /* it kneels, just before it stands up */
         DMFLG_AIR_UTU = 0x80000,     /* in the air face down */
         DMFLG_LIE = 0x100000,        /* it lies still after its fall, only few blows work */
         DMFLG_OKI = 0x200000,        /* it gets up from the ground */
-        DMFLG_PIYO = 0x400000,       /* GUESS: it is dizzy */
+        DMFLG_PIYO = 0x400000,       /* it is dizzy */
+        DMFLG_800000 = 0x800000,     /* nothing sets it */
         DMFLG_HUTTOBI = 0x1000000,   /* it flies away */
         DMFLG_AIR_AO = 0x2000000,    /* in the air face up */
-        DMFLG_AIR = 0x2080000,       /* GUESS: it flies */
+        DMFLG_AIR = DMFLG_AIR_UTU | DMFLG_AIR_AO, /* it is in the air */
         DMFLG_DOWN_UTU = 0x10000000, /* it lies face down */
         DMFLG_DOWN_AO = 0x20000000,  /* it lies face up */
-        DMFLG_DOWN = 0x30000000,     /* it lies on the ground */
+        DMFLG_DOWN = DMFLG_DOWN_UTU | DMFLG_DOWN_AO, /* it lies on the ground */
         DMFLG_COLLAPSE = 0x40000000, /* it sinks down where it stands */
-        DMFLG_LOW = 0x80000000,      /* GUESS: on its knees or its seat, until it stands again */
-        DMFLG_NO_STAND = 0x32180000, /* one of these: it does not stand on its feet */
-        DMFLG_BASARA_UP_STOP = 0x325E0000,   /* one of these: basaraUpTime waits */
-        DMFLG_BASARA_UP_KEIZOKU = 0x33480000 /* one of these: basaraUpKeizokuTime goes on */
+        DMFLG_LOW = 0x80000000,      /* it reels, kneels or sits, but does not fall */
+        DMFLG_NO_STAND = DMFLG_AIR | DMFLG_LIE | DMFLG_DOWN, /* one of these: it does not stand on its feet */
+        /* one of these: basaraUpTime waits */
+        DMFLG_BASARA_UP_STOP = DMFLG_NO_STAND | DMFLG_SIT_WAIT | DMFLG_KNEEL_WAIT | DMFLG_PIYO,
+        /* one of these: basaraUpKeizokuTime goes on */
+        DMFLG_BASARA_UP_KEIZOKU = DMFLG_AIR | DMFLG_DOWN | DMFLG_HUTTOBI | DMFLG_PIYO
     };
     enum /* shinobi_type */
     {
@@ -122,8 +125,8 @@ public:
     };
     enum /* demonType */
     {
-        DEMON_TYPE_WING = 1, /* GUESS: a ninja with wings */
-        DEMON_TYPE_KAMA = 3 /* GUESS: it can throw itself spinning at its target */
+        DEMON_TYPE_WING = 1, /* a ninja with wings */
+        DEMON_TYPE_KAMA = 3 /* it can throw itself spinning at its target */
     };
     enum
     {
@@ -296,42 +299,42 @@ public:
     s16 timer3;               /* 0x7B6: frames until it may strike */
     f32 ukagaiSpeed;          /* 0x7B8: how fast it walks around its target */
     int voiceNo;              /* 0x7BC: the first one of its voices, VOICE_NO_COMMON = those that all share */
-    int voiceOfs;             /* 0x7C0: GUESS: always 0 */
-    u8 shinobi_type;         /* 0x7C4 */
-    u8 em2_flag;             /* 0x7C5 */
-    u8 field_0x7c6[0x2];     /* 0x7C6: never used */
-    u8 act_flag;             /* 0x7C8 */
-    u8 demonType;            /* 0x7C9 */
-    u8 field_0x7ca[0x2];     /* 0x7CA: never used */
-    cEmWep *wep00Ptr;        /* 0x7CC */
-    cEnemy *wep01Ptr;        /* 0x7D0 */
+    int voiceOfs;             /* 0x7C0: always 0; never read */
+    u8 shinobi_type;          /* 0x7C4 */
+    u8 em2_flag;              /* 0x7C5 */
+    u8 field_0x7c6[0x2];      /* 0x7C6: never used */
+    u8 act_flag;              /* 0x7C8 */
+    u8 demonType;             /* 0x7C9 */
+    u8 field_0x7ca[0x2];      /* 0x7CA: never used */
+    cEmWep *wep00Ptr;         /* 0x7CC */
+    cEnemy *wep01Ptr;         /* 0x7D0 */
     s16 dmSum;                /* 0x7D4: the damage of the blows that it took one soon after the other */
     s16 dmSumTime;            /* 0x7D6: frames since the last one */
     u16 atkType;              /* 0x7D8: EM_ATK_TYPE: with what it strikes now */
-    s16 atkUpTime;            /* 0x7DA: GUESS: frames in which its blows are harder */
-    int emBaseFlgDm;         /* 0x7DC */
-    int emBaseFlgDmOld;      /* 0x7E0 */
+    s16 atkUpTime;            /* 0x7DA: frames in which its blows are harder */
+    int emBaseFlgDm;          /* 0x7DC */
+    int emBaseFlgDmOld;       /* 0x7E0 */
     f32 atkPower;             /* 0x7E4 */
-    f32 atkPowerAdd;          /* 0x7E8: GUESS: what devil mode adds */
+    f32 atkPowerAdd;          /* 0x7E8: what devil mode adds */
     f32 defence;              /* 0x7EC */
     s16 noGroundTime;         /* 0x7F0: frames without ground under it */
-    u8 field_0x7f2[0x2];     /* 0x7F2: never used */
+    u8 field_0x7f2[0x2];      /* 0x7F2: never used */
     int tobiNo;               /* 0x7F4: what it is about to throw (cTobiCtrl), -1 = nothing */
-    s16 scrSetTime;          /* 0x7F8 ? */
-    s16 scrSetTimeMax;       /* 0x7FA ? */
-    f32 turnStep;             /* 0x7FC: GUESS: how far it turns in a frame */
+    s16 scrSetTime;           /* 0x7F8 ? */
+    s16 scrSetTimeMax;        /* 0x7FA ? */
+    f32 turnStep;             /* 0x7FC: how far it turns in a frame */
     ATK_CK_WORK atk;          /* 0x800: its blow */
-    int field_0x838;         /* 0x838: only set to 0 */
+    int field_0x838;          /* 0x838: only set to 0 */
     f32 nigeAng;              /* 0x83C: where one that runs away turns to */
     f32 walkSpeed;            /* 0x840: how fast the motion for walking runs */
     u8 nextAlpha;             /* 0x844: how transparent it is drawn */
-    u8 wallKind;              /* 0x845: GUESS: 0 = the walls for everybody */
+    u8 wallKind;              /* 0x845: 0 = the walls for enemies, else those for the player */
     u8 dmKind;                /* 0x846: ATK_CK_WORK::ATK_KIND of the blow it took, as it works on this one */
     u8 jumpDown;              /* 0x847: it is past the top of its jump */
-    u8 field_0x848[0x8];     /* 0x848: never used */
+    u8 field_0x848[0x8];      /* 0x848: never used */
     VEC jumpMove;             /* 0x850: how far it jumps in a frame */
     int shieldLife;           /* 0x860: what the shield of a cEm16 still holds, -1 = it has none */
-    u8 field_0x864[0xC];     /* 0x864: never used */
+    u8 field_0x864[0xC];      /* 0x864: never used */
     /* size 0x870 or more */
 };
 
@@ -339,7 +342,7 @@ public:
 enum
 {
     PARTS_ROOT = 0,
-    PARTS_BODY = 1,  /* GUESS, up to PARTS_LEG_R */
+    PARTS_BODY = 1,  /* GUESS: which part is which, up to PARTS_LEG_R */
     PARTS_HEAD = 2,
     PARTS_ARM_L = 3,
     PARTS_HAND = 5,

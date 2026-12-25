@@ -252,13 +252,13 @@ void cPl::commonInitialize()
     for (j = 0; j < 8; j++) {
         if (check_EmPl()) {
             if (emflg & EMFLG_ENEMY)
-                attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_04 |
-                                                            ATK_CK_WORK::ATK_FLAG_01;
+                attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND |
+                                                            ATK_CK_WORK::ATK_FLAG_PASS_ENEMY;
             else
-                attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_04 |
-                                                            ATK_CK_WORK::ATK_FLAG_02;
+                attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND |
+                                                            ATK_CK_WORK::ATK_FLAG_PASS_PL;
         } else {
-            attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_04 | ATK_CK_WORK::ATK_FLAG_02;
+            attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND | ATK_CK_WORK::ATK_FLAG_PASS_PL;
         }
     }
     for (i = 0; i < 10; i++) {
@@ -1224,10 +1224,10 @@ void cPl::r1_lDamage()
         dmMove[1] = 0.0f;
         dmMove[2] = dmZmove;
         rno2 = 1;
-        if (dmComboAdd)
+        if (dmRepeat)
             timer3 = 0;
     case 1:
-        if (dmComboAdd && ++timer3 > 10) {
+        if (dmRepeat && ++timer3 > 10) {
             int parts = GameRnd() & 3;
             switch (parts) {
             case 0:
@@ -1249,7 +1249,7 @@ void cPl::r1_lDamage()
             }
             dmZmove *= 0.3f;
             rno2 = 0;
-            dmComboAdd = 0;
+            dmRepeat = 0;
         }
         plStatus |= PL_STATUS_DM;
         if (motion.motion[MOTION_HALF_0].motionNo == PL_MOT_DM_BACK)
@@ -1549,10 +1549,10 @@ void cPl::r1_DownDamage()
         dmMove[1] = 0.0f;
         dmMove[2] = dmZmove;
         timer = 0;
-        if (dmComboAdd)
+        if (dmRepeat)
             timer3 = 0;
     case 1:
-        if (dmComboAdd && ++timer3 > 10) {
+        if (dmRepeat && ++timer3 > 10) {
             int parts = GameRnd() & 3;
             switch (parts) {
             case 0:
@@ -1574,7 +1574,7 @@ void cPl::r1_DownDamage()
             }
             dmZmove *= 0.3f;
             rno2 = 0;
-            dmComboAdd = 0;
+            dmRepeat = 0;
         }
         if (!check_EmPl()) {
             setDmCnt(2);
@@ -3251,10 +3251,10 @@ void cPl::plFeverCalc()
     if (plFlag & PLFLG_DEVIL) {
         if (--devilTime <= 0) {
             plFlag &= ~PLFLG_DEVIL;
-            emflg &= ~EMFLG_EVENT;
+            emflg &= ~EMFLG_NO_HIT;
             devilTime = 0;
         } else {
-            emflg |= EMFLG_EVENT;
+            emflg |= EMFLG_NO_HIT;
         }
     }
 }

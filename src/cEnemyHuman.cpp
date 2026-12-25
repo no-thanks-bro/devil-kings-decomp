@@ -111,7 +111,7 @@ int cEnemyHuman::SetTarget_Captain(f32 *out, f32 *from, f32 *to)
     copyVec(end, to);
     start[1] += 5.0f;
     end[1] += 5.0f;
-    if (!cAD.HitCheck(start, end, 0x2000, 0)) {
+    if (!cAD.HitCheck(start, end, ATARI_WALL, 0)) {
         copyVec(out, to);
         emBaseFlg &= ~EMBASEFLG_ROOT;
         return 0;
@@ -237,7 +237,7 @@ void cEnemyHuman::Search_Target()
                 emBaseFlg |= EMBASEFLG_TARGET_PL;
             copyVec(to, target->getOldWorldPos());
             if (group->rootState == cEmGroupInfo::UNIT_WALK) {
-                if (group->unit->rootKind & cEmGroupInfo::ROOT_TARGET)
+                if (group->unit->rootKind & cEmGroupInfo::ROOT_KEEP_WAY)
                     go = GO_EVENT_ROOT;
                 else
                     go = EmCtrl.getBlockNo(to) != blockNo;
@@ -297,13 +297,13 @@ void cEnemyHuman::Search_Target()
         copyVec(targetPos, getWorldPos());
         targetDist = get_Vu0LengthAB(targetPos, getWorldPos());
     }
-    targetTime--;
+    guardWait--;
     if (devilTimer > 0)
-        targetTime -= 4;
-    if (targetTime < 0)
-        targetTime = 0;
+        guardWait -= 4;
+    if (guardWait < 0)
+        guardWait = 0;
     if (target && target != PlCtrl.pPl)
-        targetTime = 1200;
+        guardWait = 1200;
 }
 
 int cEnemyHuman::emSearchBlockCk(f32 *p, int range)
@@ -444,13 +444,13 @@ void cEnemyHuman::zokusei_mark_eff_call()
 {
     if ((emflg & EMFLG_FRIEND) ? (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_FRIEND) : (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_ENEMY))
         return;
-    if (emType == EM_TYPE_24 && dm.atk.attr != ATK_CK_WORK::ATK_ATTR_DARK)
+    if (emType == EM_TYPE_MACHINE && dm.atk.attr != ATK_CK_WORK::ATK_ATTR_DARK)
         return;
     if (dm.atk.attr == ATK_CK_WORK::ATK_ATTR_FIRE) {
         attrEffTime = 180;
         emBaseFlg |= EMBASEFLG_ATTR_EFF;
         if (!(emBaseFlg & EMBASEFLG_CLIP)) {
-            if (emType == EM_TYPE_24) {
+            if (emType == EM_TYPE_MACHINE) {
                 effect_sys.emi_set(EFF_FIRE, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 effect_sys.emi_set(EFF_FIRE_START, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             } else {
@@ -482,7 +482,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
             motStopTimer = 0;
             emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
             if (!(emBaseFlg & EMBASEFLG_CLIP)) {
-                if (emType == EM_TYPE_24) {
+                if (emType == EM_TYPE_MACHINE) {
                     effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 } else {
                     effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
@@ -502,7 +502,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
                     set_motStopTimer(20);
                 }
                 if (!(emBaseFlg & EMBASEFLG_CLIP)) {
-                    if (emType == EM_TYPE_24) {
+                    if (emType == EM_TYPE_MACHINE) {
                         effect_sys.emi_set(EFF_ICE, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     } else {
                         effect_sys.emi_set(EFF_ICE, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
@@ -511,7 +511,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
             } else {
                 attrEffTime = 1;
                 if (!(emBaseFlg & EMBASEFLG_CLIP)) {
-                    if (emType == EM_TYPE_24) {
+                    if (emType == EM_TYPE_MACHINE) {
                         effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     } else {
                         effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
@@ -525,10 +525,10 @@ void cEnemyHuman::zokusei_mark_eff_call()
         attrEffTime = 1;
         if (dm.atk.kind != ATK_CK_WORK::ATK_KIND_SUITORI) {
             if (!(emBaseFlg & EMBASEFLG_CLIP)) {
-                if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP) {
+                if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK) {
                     if (isEmDie() && dieTime == 0) {
                         EmCtrl.call_DmCheck_SE(pos, EmCtrl.dmSeBankNo, DM_SE_DARK, 0);
-                        if (emType == EM_TYPE_24) {
+                        if (emType == EM_TYPE_MACHINE) {
                             effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                         } else {
                             effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
@@ -536,7 +536,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
                     }
                 } else {
                     EmCtrl.call_DmCheck_SE(pos, EmCtrl.dmSeBankNo, DM_SE_DARK, 0);
-                    if (emType == EM_TYPE_24) {
+                    if (emType == EM_TYPE_MACHINE) {
                         effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     } else {
                         effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
@@ -545,7 +545,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
             }
             if (dm.emflg & EMFLG_PL) {
                 if (dieTime == 0) {
-                    if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP)
+                    if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
                         PlCtrl.pPl->addDarkHitHP(10);
                     else
                         PlCtrl.pPl->addDarkHitHP(250);
@@ -557,7 +557,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
                     for (u32 j = 0; j < info->infoNum; j++) {
                         if (info->info[j].emId == dm.uniqueId) {
                             if (info->info[j].em) {
-                                if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP)
+                                if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
                                     info->info[j].em->addDarkHitHP(10);
                                 else
                                     info->info[j].em->addDarkHitHP(250);
@@ -573,7 +573,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
         } else {
             if (dm.emflg & EMFLG_PL) {
                 if (dieTime == 0) {
-                    if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP)
+                    if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
                         PlCtrl.pPl->addDarkHitHP(10);
                     else
                         PlCtrl.pPl->addDarkHitHP(250);
@@ -586,7 +586,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
                         if (info->info[j].emId == dm.uniqueId) {
                             cEnemyHuman *em = info->info[j].em;
                             if (em) {
-                                if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP)
+                                if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
                                     em->addDarkHitHP(10);
                                 else
                                     em->addDarkHitHP(250);
@@ -606,7 +606,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
         emBaseFlg |= EMBASEFLG_ATTR_EFF;
         EmCtrl.call_DmCheck_SE(pos, EmCtrl.dmSeBankNo, DM_SE_THUNDER, 0);
         if (!(emBaseFlg & EMBASEFLG_CLIP)) {
-            if (emType == EM_TYPE_24) {
+            if (emType == EM_TYPE_MACHINE) {
                 effect_sys.emi_set(EFF_THUNDER, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             } else {
                 effect_sys.emi_set(EFF_THUNDER, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
@@ -631,18 +631,18 @@ void cEnemyHuman::zokusei_mark_eff_call()
         atk.type = ATK_CK_WORK::ATK_TYPE_THUNDER;
         if (emflg & EMFLG_ENEMY) {
             if (dm.emflg & EMFLG_PL)
-                emflg |= EMFLG_2P;
-            atk.flag = ATK_CK_WORK::ATK_FLAG_8000 | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE | ATK_CK_WORK::ATK_FLAG_04 |
-                       ATK_CK_WORK::ATK_FLAG_02;
+                emflg |= EMFLG_PL_WEP;
+            atk.flag = ATK_CK_WORK::ATK_FLAG_NO_COMBO | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND |
+                       ATK_CK_WORK::ATK_FLAG_PASS_PL;
         } else {
             emflg |= EMFLG_ENEMY;
-            atk.flag = ATK_CK_WORK::ATK_FLAG_8000 | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE | ATK_CK_WORK::ATK_FLAG_01;
+            atk.flag = ATK_CK_WORK::ATK_FLAG_NO_COMBO | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE | ATK_CK_WORK::ATK_FLAG_PASS_ENEMY;
         }
         atk.attr = ATK_CK_WORK::ATK_ATTR_4;
         atk.se = ATK_CK_WORK::ATK_SE_THUNDER;
         atk.kind = ATK_CK_WORK::ATK_KIND_RENDA;
         atk.power = 300.0f;
-        atk.gauge = 0;
+        atk.basaraUpTime = 0;
         Attack_ck(*this, getWorldPos(), getWorldPos(), atk);
         emflg = flagOld;
     }
@@ -650,7 +650,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
         attrEffTime = 1;
         emBaseFlg |= EMBASEFLG_ATTR_EFF;
         if (!(emBaseFlg & EMBASEFLG_CLIP)) {
-            if (emType == EM_TYPE_24) {
+            if (emType == EM_TYPE_MACHINE) {
                 effect_sys.emi_set(EFF_ATTR_4, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             } else {
                 effect_sys.emi_set(EFF_ATTR_4, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
@@ -682,10 +682,10 @@ void cEnemyHuman::zokusei_mark_eff_move()
             dm.isHit = 1;
             dm.emflg = EMFLG_PL;
             dm.effAng = Adjust_theta(ang[1]);
-            dm.atk.flag |= ATK_CK_WORK::ATK_FLAG_40000 | ATK_CK_WORK::ATK_FLAG_8000 | ATK_CK_WORK::ATK_FLAG_80;
+            dm.atk.flag |= ATK_CK_WORK::ATK_FLAG_KILL | ATK_CK_WORK::ATK_FLAG_NO_COMBO | ATK_CK_WORK::ATK_FLAG_NO_GUARD;
             dm.atk.no = 1;
             dm.atk.power = 0.0f;
-            dm.atk.gauge = 0;
+            dm.atk.basaraUpTime = 0;
             dm.atk.kind = ATK_CK_WORK::ATK_KIND_WEAK;
             dm.atk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
             dm.atk.se = ATK_CK_WORK::ATK_SE_NONE;
@@ -873,7 +873,7 @@ void cEnemyHuman::hit_mark_eff_call()
     } else if (isEmDie()) {
         if (dieTime == 0) {
             effect_sys.emi_set(EFF_LAST_HIT, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
-            if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP) {
+            if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK) {
                 lastAng[0] = -0.7853982f;
                 lastAng[1] = 0.0f;
                 lastAng[2] = 0.0f;
@@ -987,7 +987,7 @@ int cEnemyHuman::setSuitori(cObj *obj, u32 partsNo, u8 *flag)
     copyVec(start, top->pos);
     end[1] += 1.0f;
     start[1] += 1.0f;
-    cAD.HitCheck(hit, start, end, 0x2000, 0, 0, NULL, NULL);
+    cAD.HitCheck(hit, start, end, ATARI_WALL, 0, 0, NULL, NULL);
     if (hit)
         return 0;
     setOnMat(obj, partsNo, ofs, ofs, flag);

@@ -37,7 +37,7 @@ void cPlWep0301::Initialize()
     wepAtkSeNo[0][5] = 5;
     wepAtkSeNo[0][6] = 6;
     wepAtkSeNo[0][7] = 7;
-    hitNum = 5;
+    hitSe = 5;
 }
 
 void cPlWep0301::Release()

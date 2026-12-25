@@ -123,11 +123,11 @@ void cPl05::Initialize()
     airSpeed = PL_AIR_SPEED;
     defaultWepNum = 1;
     for (u16 i = 0; i < 8; i++) {
-        attackFlag[CPL_ATK_TYPE_RYUHA0][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
-        attackFlag[CPL_ATK_TYPE_RYUHA3][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
-        attackFlag[CPL_ATK_TYPE_RYUHA3][i] |= ATK_CK_WORK::ATK_FLAG_20000 | ATK_CK_WORK::ATK_FLAG_80;
-        attackFlag[CPL_ATK_TYPE_SP][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
-        attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_80;
+        attackFlag[CPL_ATK_TYPE_RYUHA0][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
+        attackFlag[CPL_ATK_TYPE_RYUHA3][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
+        attackFlag[CPL_ATK_TYPE_RYUHA3][i] |= ATK_CK_WORK::ATK_FLAG_SHIELD_BREAK | ATK_CK_WORK::ATK_FLAG_NO_GUARD;
+        attackFlag[CPL_ATK_TYPE_SP][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
+        attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_NO_GUARD;
         if (emflg & EMFLG_ENEMY) {
             attackFlag[CPL_ATK_TYPE_RYUHA0][i] |= ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
             attackFlag[CPL_ATK_TYPE_RYUHA3][i] |= ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
@@ -144,7 +144,7 @@ void cPl05::Initialize()
         attackKind[CPL_ATK_TYPE_RYUHA0][i] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
         attackKind[CPL_ATK_TYPE_RYUHA2][i] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
         attackKind[CPL_ATK_TYPE_RYUHA3][i] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
-        attackFlag[CPL_ATK_TYPE_RYUHA2][i] |= ATK_CK_WORK::ATK_FLAG_20000 | ATK_CK_WORK::ATK_FLAG_80;
+        attackFlag[CPL_ATK_TYPE_RYUHA2][i] |= ATK_CK_WORK::ATK_FLAG_SHIELD_BREAK | ATK_CK_WORK::ATK_FLAG_NO_GUARD;
     }
     for (int i = 0; i < 8; i++)
         attackFlag[CPL_ATK_TYPE_RYUHA2][i] |= ATK_CK_WORK::ATK_FLAG_HINOTAMA;
@@ -881,7 +881,7 @@ void cPl05::r1_Attack_ryuha3()
                     work.kind = getAtkKind();
                     work.power = calcAttackPower(&work.attr);
                     work.powerType = getPlPowerType();
-                    work.gauge = 0;
+                    work.basaraUpTime = 0;
                     Attack_ck(*this, hitPos, hitPos, work);
                     if (timer2 == 1)
                         Attack_ck(*this, pos, pos, work);

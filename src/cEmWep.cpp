@@ -89,7 +89,7 @@ void cEmWep::atk_req(ATK_CK_WORK &work, f32 power, f32 powerAdd)
     atkOn = 1;
     atk = work;
     atk.power = power + powerAdd;
-    atk.gauge = 0;
+    atk.basaraUpTime = 0;
     if (PlCtrl.ckPlEquipBit(PL_EQUIP_EMPL_POWER) == 1 && oyaPtr) {
         if (oyaPtr->nameId == -1)
             atk.power *= 1.1f;

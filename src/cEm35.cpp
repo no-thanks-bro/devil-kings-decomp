@@ -75,7 +75,7 @@ void cEm35::em_hit_ck()
     u32 *poly;
 
     emBaseFlg &= ~EMBASEFLG_WALL_HIT;
-    emBaseFlg |= EMBASEFLG_YARARE;
+    emBaseFlg |= EMBASEFLG_OLD_POS;
     if (!(emBaseFlg & EMBASEFLG_OBA_HIT) && (emBaseFlg2 & EMBASEFLG2_NO_POS_Y))
         return;
     copyVec(start, oldPos);
@@ -89,7 +89,7 @@ void cEm35::em_hit_ck()
     RoomBase *room = Scenario;
     flag = 0;
     start[1] = end[1] = oldPos[1] + up;
-    if (emflg & EMFLG_2P) {
+    if (emflg & EMFLG_PL_WEP) {
         if (room)
             poly = cAD.HitCheck(hit, start, end, ATARI_WALL_PL, 0, 0x800000, &room->get_FlagObj()->num,
                                 (cObj **)room->get_FlagObj()->mdl);
@@ -133,7 +133,7 @@ void cEm35::Initialize()
     PartsWorldCalc();
     attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
     scrSetTime = workId % scrSetTimeMax;
-    emBaseFlg |= EMBASEFLG_YARARE;
+    emBaseFlg |= EMBASEFLG_OLD_POS;
     setRno01(R0_MOVE, R1_UMA_WAIT);
     atkPower = emExt->atkPower;
     atkPowerAdd = 0.0f;
@@ -245,7 +245,7 @@ void cEm35::setUmaKirihanasi()
     pEmGroupInfo->AddEmGroupInfo_act(group);
     pEmGroupInfo->emNum += group->infoNum;
     ShowSignal();
-    emflg |= EMFLG_EVENT;
+    emflg |= EMFLG_NO_HIT;
 }
 
 void cEm35::setUmaNori(cPl *pl)
@@ -308,7 +308,7 @@ void cEm35::setUmaOriquick()
         rider->oba.flag &= ~cOba::OBA_OFF;
         rider = NULL;
         getting = 0;
-        emflg |= EMFLG_EVENT;
+        emflg |= EMFLG_NO_HIT;
         umaState = 0;
         setRno01(R0_MOVE, R1_UMA_WAIT);
         for (int i = 0; i < get_Group()->infoNum; i++) {
@@ -426,7 +426,7 @@ void cEm35::Main()
     emflg |= EMFLG_ON_MAT;
     if (rider && riding == 1) {
         scrSetTime = 0;
-        emflg &= ~EMFLG_EVENT;
+        emflg &= ~EMFLG_NO_HIT;
         if (rider->emflg & EMFLG_FRIEND) {
             emflg &= ~EMFLG_ENEMY;
             emflg |= EMFLG_FRIEND;
@@ -435,9 +435,9 @@ void cEm35::Main()
             emflg |= EMFLG_ENEMY;
         }
         if (rider != PlCtrl.pPl)
-            emflg &= ~EMFLG_2P;
+            emflg &= ~EMFLG_PL_WEP;
         else
-            emflg |= EMFLG_2P;
+            emflg |= EMFLG_PL_WEP;
         if (moveOn) {
             switch (rno1) {
             case R1_UMA_WAIT:
@@ -487,7 +487,7 @@ void cEm35::Main()
         }
         rider->kageY = pos[1];
     } else {
-        emflg |= EMFLG_EVENT;
+        emflg |= EMFLG_NO_HIT;
     }
     emBaseFlg2 = 0;
     switch (rno0) {
@@ -580,7 +580,7 @@ void cEm35::Dm_ck()
         }
     }
     for (int i = 0; i < group->infoNum; i++) {
-        if (group->info[i].emId == uniqueId && (group->info[i].flag & cEmGroupInfo::EM_INFO_EVENT))
+        if (group->info[i].emId == uniqueId && (group->info[i].flag & cEmGroupInfo::EM_INFO_NO_HIT))
             return;
     }
     if (dmCnt)
@@ -594,7 +594,7 @@ void cEm35::Dm_ck()
         return;
     if (rider) {
         rider->padVibReq(0, 15, 0, 0, 0, 0, NULL);
-        if (rider && (emflg & EMFLG_2P))
+        if (rider && (emflg & EMFLG_PL_WEP))
             setHitSe();
     }
     switch (kind) {
@@ -721,7 +721,7 @@ void cEm35::em35_r1_move_ori()
                 capVu0AddVectorXYZ(pos, to, pos);
                 PartsWorldCalc();
                 posMoved = 1;
-                emBaseFlg |= EMBASEFLG_WALL_HIT | EMBASEFLG_YARARE;
+                emBaseFlg |= EMBASEFLG_WALL_HIT | EMBASEFLG_OLD_POS;
             }
         }
         if (motion.motion[MOTION_HALF_0].frame >= 40.0f) {
@@ -824,24 +824,24 @@ void cEm35::em35_r1_move_move()
         ATK_CK_WORK atk;
         atk.range = 5.0f;
         atk.no = 1;
-        atk.type = 15;
+        atk.type = cPl::CPL_ATK_TYPE_UMA;
         if (emflg & EMFLG_FRIEND)
-            atk.flag = ATK_CK_WORK::ATK_FLAG_20000 | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_02;
+            atk.flag = ATK_CK_WORK::ATK_FLAG_SHIELD_BREAK | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_PASS_PL;
         else
-            atk.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_02;
+            atk.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_PASS_PL;
         if (rider != PlCtrl.pPl)
             atk.flag |= ATK_CK_WORK::ATK_FLAG_08;
         if (umaState & UMA_STATE_SP_ATTACK)
             atk.attr = rider->plAttr;
         else
             atk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
-        atk.se = 25;
+        atk.se = ATK_CK_WORK::ATK_SE_UMA;
         atk.kind = ATK_CK_WORK::ATK_KIND_FLY_FAR;
         if (umaState & UMA_STATE_SP_ATTACK)
             atk.power = 2600.0f;
         else
             atk.power = 1600.0f;
-        atk.gauge = 0;
+        atk.basaraUpTime = 0;
         copyVec(atkPos, getPartsPtr(UMA_PARTS_HEAD)->getWMat2()[3]);
         Attack_ck(*this, atkPos, atkPos, atk);
         atkPos[1] -= 10.0f;
@@ -1068,7 +1068,7 @@ void cEm35::setHitSe()
 
     if (dm.emflg & EMFLG_PL) {
         pl = PlCtrl.pPl;
-    } else if (dm.emflg & (EMFLG_EMPL | EMFLG_EMPL_2)) {
+    } else if (dm.emflg & (EMFLG_EMPL | EMFLG_EMPL_WEP)) {
         pl = NULL;
         for (u32 i = 0; i < EmCtrl.actGroupNum; i++) {
             cEmGroupInfo::EM_GROUP_INFO *group = EmCtrl.actGroup[i];
@@ -1131,7 +1131,7 @@ void cEm35::setHitSe()
     case 0:
     case 1:
     case 2:
-        pl->getlAttackHitCode(dm.atk.no, rnd, dm.atk.hitNum, &bank, &no);
+        pl->getlAttackHitCode(dm.atk.no, rnd, dm.atk.hitSe, &bank, &no);
         break;
     case 4:
         pl->getSpHitCode(dm.atk.no, &bank, &no);

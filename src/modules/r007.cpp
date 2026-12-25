@@ -168,7 +168,10 @@ void r007::r_Initialize()
     HOESETONLY hitObj[1] = { { 1, 8, 3 } };
     set_Hit_Obj_Event(1, hitObj);
 
-    CHRCHCKSETONLY deadOrAlive[8] = { { 273, FLAG_DEAD_A, 1 }, { 290, FLAG_DEAD_B, 1 }, { 315, FLAG_DEAD_C, 1 }, { 341, FLAG_DEAD_D, 1 }, { 357, FLAG_DEAD_E, 1 }, { 528, 0, 1 }, { 737, 3, 0 }, { 382, 4, 0 } };
+    CHRCHCKSETONLY deadOrAlive[8] = {
+        { 273, FLAG_DEAD_A, 1 }, { 290, FLAG_DEAD_B, 1 }, { 315, FLAG_DEAD_C, 1 }, { 341, FLAG_DEAD_D, 1 },
+        { 357, FLAG_DEAD_E, 1 }, { 528, 0, 1 }, { 737, 3, 0 }, { 382, 4, 0 }
+    };
     set_Dead_or_Alive(8, deadOrAlive);
 
     GENESETONLY gene[5] = { { 484, 1 }, { 495, 2 }, { 506, 3 }, { 517, 4 }, { 1007, 5 } };
@@ -187,7 +190,7 @@ void r007::r_Initialize()
     copyVec(oldPlPos, pPl->getWMat2()[3]);
     fire_ctrl_init();
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(528, 16, 1);
-    pEmGroupInfo->set_NaviDraw_Unit(UNIT_ATAT, 8, 1);
+    pEmGroupInfo->set_NaviDraw_Unit(UNIT_ATAT, cEmGroupInfo::NAVI_DRAW_ATAT, 1);
     for (int i = 0; i < EM_INFO_NUM; i++)
         emInfo[i] = pEmGroupInfo->getEmGroup_Unique_em_id(emuid_tbl[i]);
 }
@@ -382,19 +385,19 @@ void r007::fire_mekura(FIRE_CTRL_W *w)
                 no = GameRnd() % 6;
                 w->pos[0] = firePosFront[no * 2];
                 w->pos[2] = firePosFront[no * 2 + 1];
-                w->pos[1] = GetPosY(w->pos, 0x100000);
+                w->pos[1] = GetPosY(w->pos, ATARI_GROUND_PL);
                 effect_sys.emi_set(EFF_SHELL, w->pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 break;
             case PL_SIDE_BACK:
                 no = GameRnd() % 10;
                 w->pos[0] = firePosBack[no * 2];
                 w->pos[2] = firePosBack[no * 2 + 1];
-                w->pos[1] = GetPosY(w->pos, 0x100000);
+                w->pos[1] = GetPosY(w->pos, ATARI_GROUND_PL);
                 effect_sys.emi_set(EFF_SHELL, w->pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 break;
             default:
                 if (w->aim) {
-                    w->pos[1] = GetPosY(w->pos, 0x100000);
+                    w->pos[1] = GetPosY(w->pos, ATARI_GROUND_PL);
                     set_BatteryAtk(w->pos, 3000.0f);
                     SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), 6, w->pos, 0, 0, 0, 0);
                     w->aim = 0;
@@ -415,7 +418,7 @@ void r007::fire_mekura(FIRE_CTRL_W *w)
                         rotVector(offset, offset, angle);
                     }
                     sceVu0AddVector(w->pos, offset, pPl->getWMat2()[3]);
-                    w->pos[1] = GetPosY(w->pos, 0x100000);
+                    w->pos[1] = GetPosY(w->pos, ATARI_GROUND_PL);
                 }
                 effect_sys.emi_set(EFF_SHELL, w->pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 break;
@@ -517,9 +520,9 @@ void r007::set_BatteryAtk(f32 *pos, f32 height)
 
     atk.power = height;
     atk.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
-    atk.flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
+    atk.flag = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08;
     atk.range = 30.0f;
-    atk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+    atk.type = ATK_CK_WORK::ATK_TYPE_EM_B;
     atk.no = 0;
     atk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
     atk.se = ATK_CK_WORK::ATK_SE_NONE;

@@ -377,7 +377,7 @@ int cCockpit_Map::setPlPoint(f32 *pos, u32 unitNo)
     f32 *xy = getPosInMap(pos[0], pos[2]);
     PolyData *data;
 
-    if (pEmGroupInfo->get_NaviDraw_Unit(unitNo) == 1)
+    if (pEmGroupInfo->get_NaviDraw_Unit(unitNo) == cEmGroupInfo::NAVI_DRAW_FRIEND)
         data = &poly[POLY_FRIEND_2];
     else
         data = &poly[POLY_FRIEND];
@@ -396,9 +396,9 @@ int cCockpit_Map::setEmPoint(f32 *pos, u32 unitNo)
     if (pEmGroupInfo->ckSouDaiSyou(unitNo))
         data = &poly[POLY_BOSS];
     switch (pEmGroupInfo->get_NaviDraw_Unit(unitNo)) {
-    case 2:
-    case 4:
-    case 8:
+    case cEmGroupInfo::NAVI_DRAW_GATE:
+    case cEmGroupInfo::NAVI_DRAW_KIBA:
+    case cEmGroupInfo::NAVI_DRAW_ATAT:
         data = &poly[POLY_ENEMY_2];
         break;
     }

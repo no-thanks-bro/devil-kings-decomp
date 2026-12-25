@@ -146,19 +146,19 @@ void cPl10::Initialize()
     airSpeed = PL_AIR_SPEED;
     defaultWepNum = 2;
     for (u16 i = 0; i < 8; i++) {
-        attackFlag[CPL_ATK_TYPE_RYUHA0][i] |= ATK_CK_WORK::ATK_FLAG_20000;
-        attackFlag[CPL_ATK_TYPE_RYUHA1][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
-        attackFlag[CPL_ATK_TYPE_RYUHA1][i] |= ATK_CK_WORK::ATK_FLAG_80;
-        attackFlag[CPL_ATK_TYPE_RYUHA2][i] |= ATK_CK_WORK::ATK_FLAG_20000 | ATK_CK_WORK::ATK_FLAG_80;
+        attackFlag[CPL_ATK_TYPE_RYUHA0][i] |= ATK_CK_WORK::ATK_FLAG_SHIELD_BREAK;
+        attackFlag[CPL_ATK_TYPE_RYUHA1][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
+        attackFlag[CPL_ATK_TYPE_RYUHA1][i] |= ATK_CK_WORK::ATK_FLAG_NO_GUARD;
+        attackFlag[CPL_ATK_TYPE_RYUHA2][i] |= ATK_CK_WORK::ATK_FLAG_SHIELD_BREAK | ATK_CK_WORK::ATK_FLAG_NO_GUARD;
         attackFlag[CPL_ATK_TYPE_RYUHA3][i] |= ATK_CK_WORK::ATK_FLAG_NO_PIYO;
         attackFlag[CPL_ATK_TYPE_RYUHA5][i] |= ATK_CK_WORK::ATK_FLAG_PIYO;
-        attackFlag[CPL_ATK_TYPE_SP][i] &= ~ATK_CK_WORK::ATK_FLAG_04;
-        attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_80;
+        attackFlag[CPL_ATK_TYPE_SP][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
+        attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_NO_GUARD;
     }
-    attackFlag[CPL_ATK_TYPE_RYUHA1][1] |= ATK_CK_WORK::ATK_FLAG_8000;
+    attackFlag[CPL_ATK_TYPE_RYUHA1][1] |= ATK_CK_WORK::ATK_FLAG_NO_COMBO;
     for (u16 i = 0; i < CPL_ATK_TYPE_MAX; i++) {
         for (u16 j = 0; j < 8; j++) {
-            attackFlag[i][j] &= ~(ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_04);
+            attackFlag[i][j] &= ~(ATK_CK_WORK::ATK_FLAG_PASS_ENEMY | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND);
             if (emflg & EMFLG_ENEMY)
                 attackFlag[i][j] |= ATK_CK_WORK::ATK_FLAG_NO_ENEMY;
             else

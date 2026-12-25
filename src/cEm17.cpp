@@ -59,9 +59,9 @@ enum
 void cEm17::Initialize()
 {
     switch (emType) {
-    case EM_TYPE_17:
-    case EM_TYPE_22:
-    case EM_TYPE_23:
+    case EM_TYPE_HORN:
+    case EM_TYPE_BOMB:
+    case EM_TYPE_NIGE:
         scale = 1.0f;
         em_base_initialize();
         setRno0123(R0_INIT, 0, 0, 0);
@@ -76,13 +76,13 @@ void cEm17::Initialize()
 void cEm17::r0_init()
 {
     switch (emType) {
-    case EM_TYPE_17:
+    case EM_TYPE_HORN:
         em17_r0_init();
         break;
-    case EM_TYPE_22:
+    case EM_TYPE_BOMB:
         em22_r0_init();
         break;
-    case EM_TYPE_23:
+    case EM_TYPE_NIGE:
         em23_r0_init();
         break;
     default:
@@ -94,11 +94,11 @@ void cEm17::r0_init()
 void cEm17::Search_Target()
 {
     switch (emType) {
-    case EM_TYPE_17:
-    case EM_TYPE_23:
+    case EM_TYPE_HORN:
+    case EM_TYPE_NIGE:
         cEm20::Search_Target();
         break;
-    case EM_TYPE_22:
+    case EM_TYPE_BOMB:
         em22_Search_Target();
         break;
     default:
@@ -110,13 +110,13 @@ void cEm17::Search_Target()
 void cEm17::r0_move()
 {
     switch (emType) {
-    case EM_TYPE_17:
+    case EM_TYPE_HORN:
         em17_r0_move();
         break;
-    case EM_TYPE_22:
+    case EM_TYPE_BOMB:
         em22_r0_move();
         break;
-    case EM_TYPE_23:
+    case EM_TYPE_NIGE:
         em23_r0_move();
         break;
     default:
@@ -128,13 +128,13 @@ void cEm17::r0_move()
 void cEm17::sub_main()
 {
     switch (emType) {
-    case EM_TYPE_17:
+    case EM_TYPE_HORN:
         em17_sub_main();
         break;
-    case EM_TYPE_22:
+    case EM_TYPE_BOMB:
         em22_sub_main();
         break;
-    case EM_TYPE_23:
+    case EM_TYPE_NIGE:
         break;
     default:
         cEm20::sub_main();
@@ -1006,7 +1006,7 @@ void cEm17::em22_r1_move_atk()
         if (bombCnt == 20) {
             effect_sys.emi_set(EFF_VANISH, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_VANISH, pos, 0, 0, 0, 0);
-            emflg |= EMFLG_EVENT;
+            emflg |= EMFLG_NO_HIT;
             dmCnt = 600;
             Hide();
             lifeBarType = 0;
@@ -1048,12 +1048,12 @@ void cEm17::em22_set_Explosion()
 
     work.power = emExt->atkPower;
     work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
-    work.flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
+    work.flag = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08;
     work.range = 30.0f;
-    work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+    work.type = ATK_CK_WORK::ATK_TYPE_EM_B;
     work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
     work.se = ATK_CK_WORK::ATK_SE_WEP010;
-    work.gauge = 0;
+    work.basaraUpTime = 0;
     work.no = 0;
     Attack_ck(*this, pos, pos, work);
     VEC effPos;
@@ -1118,7 +1118,7 @@ void cEm17::em22_r1_move_atk_2()
     case 2:
         effect_sys.emi_set(EFF_VANISH, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_VANISH, pos, 0, 0, 0, 0);
-        emflg |= EMFLG_EVENT;
+        emflg |= EMFLG_NO_HIT;
         dmCnt = 1300;
         Hide();
         if (wep00Ptr)
@@ -1154,12 +1154,12 @@ void cEm17::em22_set_Dokugiri()
         ATK_CK_WORK work;
         work.power = 0.0f;
         work.kind = ATK_CK_WORK::ATK_KIND_SIBIRE;
-        work.flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_PIYO | ATK_CK_WORK::ATK_FLAG_08;
+        work.flag = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_PIYO | ATK_CK_WORK::ATK_FLAG_08;
         work.range = dokuRange;
-        work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
+        work.type = ATK_CK_WORK::ATK_TYPE_EM_B;
         work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
         work.se = ATK_CK_WORK::ATK_SE_NONE;
-        work.gauge = 0;
+        work.basaraUpTime = 0;
         work.no = 0;
         Attack_ck(*this, dokuPos, dokuPos, work);
         if (dokuRange < 20.0f)
