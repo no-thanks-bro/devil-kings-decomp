@@ -50,7 +50,7 @@ Look again with `python3 process/notes/style.py form | words | consts | values |
 
 **How far the comments are read (headers)**
 - Done: all headers of the engine, menus' base (SSCommon, SSWk, cId*, cMsgManager), cockpit base (cCockpit, cCockpitParts), sound, libraries, effects, scenery, rooms' base (RoomBase,
-  cRoom, cEvent), cGame, cEnemy, cEnemyHuman, cEmBase, cPl, cPlCtrl, cPlMain, cTobiBase, cTobiCtrl, cEm02 to cEm35, cEmWep*.
+  cRoom, cEvent), cGame, cEnemy, cEnemyHuman, cEmBase, cPl, cPlCtrl, cPlMain, cTobiBase, cTobiCtrl, cEm02 to cEm35, cEmWep*, cPlWep*, CockpitParts_*, db*.
 - Also read: cEmCtrl, cEmGroupInfo, cEm*, cPl00 to cPl20, cEPl*, the menu screens, r000 to r012, CockpitParts_*, cPlWep*, dbLog, dbTest. Their rewriting followed the old text;
   against the code only the unclear places were checked (cPl* by the lanes of the players). emlMemMap.h and move.h have no comments to read.
 - Not touched: cPlWep0300, 0301, 0700 (one line), 0900, 0907, 1000, 1100, 1507, cEmWep*, dbBGMTest, dbEvCamera, dbEvent, dbFlagEdit, dbLight, dbMovieTest, dbSETest, dbScrSet, dbSetEff,

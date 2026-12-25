@@ -112,7 +112,7 @@ public:
     s16 voiceNo;               /* 0x1090 */
     bool voiceEffect;          /* 0x1094 */
     int drawMessage;           /* 0x1098 */
-    f32 pageTime;              /* 0x109C: frames since the start of the page */
+    f32 pageTime;              /* 0x109C: frames since the last page that started a voice */
     /* size 0x10A0 */
 };
 

@@ -200,7 +200,7 @@ public:
     Action3 coupleAction;        /* 0xB50 */
     u8 field_0xbc0[0x4];         /* 0xBC0: not used */
     u32 frame;                   /* 0xBC4 */
-    f32 offsetX;                 /* 0xBC8: offset for the gauge below the map */
+    f32 offsetX;                 /* 0xBC8: offset of the whole map: for the gauge of cCockpit_MultiGauge and in the pause menu */
     f32 offsetY;                 /* 0xBCC */
     f32 scale;                   /* 0xBD0 */
     int allUpdate;               /* 0xBD4: 1 = update all units at once */
@@ -361,7 +361,7 @@ public:
     u32 barNum;                       /* 0x9A0: number used in this frame, like the next two */
     u32 nameNum;                      /* 0x9A4 */
     u32 keyNum;                       /* 0x9A8 */
-    f32 distRate;                     /* 0x9AC: scale factor for the distance: smaller when far away */
+    f32 distRate;                     /* 0x9AC: how much smaller the display gets per unit of distance from the camera */
     /* size 0x9B0 */
 };
 
@@ -375,7 +375,7 @@ public:
         STOP_NONE = 0,
         STOP_UMA = 1,    /* he can mount the horse next to him: cPlCtrl::umaRideCk() */
         STOP_NO_UMA = 2, /* there is a horse, but he cannot mount it now */
-        STOP_WAY = 3,    /* GUESS: the way is free; never requested */
+        STOP_WAY = 3,    /* the arrow without the cross; never requested (GUESS: the way is free) */
         STOP_NO_WAY = 4  /* the way is blocked; has priority over all others */
     };
 

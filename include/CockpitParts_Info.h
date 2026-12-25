@@ -18,7 +18,7 @@ struct Work_GradationBar
 {
     f32 widthL;      /* 0x00: of the image at the left end */
     f32 widthR;      /* 0x04 */
-    f32 wave;        /* 0x08: half a wavelength is the length of the full bar divided by this */
+    f32 wave;        /* 0x08: half a wavelength is the length of the full bar times this */
     f32 speed;       /* 0x0C: of the wave, per frame */
     VEC colorA;      /* 0x10 */
     VEC colorB;      /* 0x20 */
@@ -181,7 +181,7 @@ public:
         f32 skillFrameAdd;               /* 0x334 */
         u8 field_0x338[0x8];             /* 0x338: not used */
         s16 lifeImpactSpeed;             /* 0x340: points per frame */
-        s16 lifeImpactMin;               /* 0x342: a smaller loss is not shown */
+        s16 lifeImpactMin;               /* 0x342: only a greater loss is shown */
         s16 skillImpactSpeed;            /* 0x344 */
         s16 skillImpactMin;              /* 0x346 */
         Action3 field_0x350;             /* 0x350: not used */

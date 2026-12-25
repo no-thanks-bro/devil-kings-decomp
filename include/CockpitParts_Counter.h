@@ -72,7 +72,7 @@ public:
     cActionCtrl frameOutAction;  /* 0x134 */
     cActionCtrl flipAction;      /* 0x148: the number changes */
     cActionCtrl flipLabelAction; /* 0x15C */
-    cActionCtrl flashAction;     /* 0x170: a second number in front of the first at 100, 200 ... */
+    cActionCtrl flashAction;     /* 0x170: a second number in front of the first at 100, 200, 300, 400 and every 500 hits */
     cActionCtrl effectAction;    /* 0x184 */
     PolyData poly[POLY_MAX];     /* 0x1A0 */
     TEX numberTex;               /* 0x2C0: start of the work data, getWorkSize() bytes */
@@ -217,7 +217,7 @@ public:
         POLY_ITEM_SUB = 2, /* attached to the item */
         POLY_NUMBER10 = 3,
         POLY_NUMBER1 = 4,
-        POLY_LABEL = 5, /* GUESS: the text beside the number */
+        POLY_LABEL = 5, /* GUESS: the text beside the number; in the file its alpha is 0, so it is never seen */
         POLY_MAX = 6
     };
     /* The animation of the number when it changes: to rect1 and back to rect0. */
@@ -284,7 +284,7 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_ICON = 1, /* GUESS: an image for the kind and one for the size */
+        POLY_ICON = 1, /* what the item refills, written out: the health, the gauge or both; POLY_TEXT: the size, "Small" or "Large" */
         POLY_TEXT = 2,
         POLY_MAX = 3
     };
@@ -359,7 +359,7 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_MARK0 = 1, /* GUESS: between the numbers */
+        POLY_MARK0 = 1, /* the marks for minutes and seconds behind the numbers */
         POLY_MARK1 = 2,
         POLY_MAX = 3
     };
@@ -605,7 +605,7 @@ public:
     enum
     {
         ACTION_COMBO1 = 8,     /* the image appears */
-        ACTION_COMBO_HIT = 9,  /* flashes at every hit until the next rank */
+        ACTION_COMBO_HIT = 9,  /* flashes at every hit until the rank changes */
         ACTION_COMBO2 = 10     /* disappears */
     };
     enum INMORTAL

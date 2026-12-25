@@ -188,8 +188,8 @@ public:
 struct COCKPIT_TEX_PL
 {
     void *tex0;  /* 0x0: not used */
-    void *face;  /* 0x4: one version for each boss of the stage */
-    void *tex2;  /* 0x8 */
+    void *name;  /* 0x4: the names; one version for each boss of the stage */
+    void *face;  /* 0x8: the faces */
 };
 
 /* The textures in the file of a stage. */

@@ -87,12 +87,12 @@ COCKPIT_TEX_PL GetCockpitTex_PL(cLoadPack *pack, u32 bossNo)
 {
     COCKPIT_TEX_PL tex;
     void *tex0 = pack->get(0);
-    void *face = pack->get(bossNo + 1);
-    void *tex2 = pack->get(4);
+    void *name = pack->get(bossNo + 1);
+    void *face = pack->get(4);
 
     tex.tex0 = tex0;
+    tex.name = name;
     tex.face = face;
-    tex.tex2 = tex2;
     return tex;
 }
 
@@ -201,8 +201,8 @@ void cCockpit::loadFiles()
 
         pack.load(FILE_COCKPIT_TEX_PL + plNo, false);
         COCKPIT_TEX_PL tex = GetCockpitTex_PL(&pack, bossNo);
-        texManager.registTexure(tex.face, 8, VRAM_COCKPIT);
-        texManager.registTexure(tex.tex2, 9, VRAM_COCKPIT);
+        texManager.registTexure(tex.name, 8, VRAM_COCKPIT);
+        texManager.registTexure(tex.face, 9, VRAM_COCKPIT);
         pack.release();
     }
     {

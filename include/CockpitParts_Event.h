@@ -11,7 +11,7 @@
 class cIdPoly4F;
 class cIdPoly4FT;
 
-/* How the two halves of the image move in at a door (GUESS: the names; only the positions and the times differ). */
+/* How the two halves of the image move in at a door (GUESS: the names; 0 and 1 differ only in the positions and the times). */
 enum DoorEventType
 {
     DOOR_EVENT_0 = 0,
@@ -136,7 +136,7 @@ public:
         POLY_TOP = 1, /* the black bars */
         POLY_BOTTOM = 2,
         POLY_CURTAIN = 3, /* covers the screen */
-        POLY_EDGE0 = 4,   /* GUESS: the edges of the curtain */
+        POLY_EDGE0 = 4,   /* the edges of the curtain, a strip that fades out; 1 and 3 have no width in the file */
         POLY_EDGE1 = 5,
         POLY_EDGE2 = 6,
         POLY_EDGE3 = 7,
@@ -304,7 +304,7 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_START = 1, /* the blinking prompt to press a button */
+        POLY_START = 1, /* the blinking word START */
         POLY_BACK = 2,
         POLY_MAX = 3
     };

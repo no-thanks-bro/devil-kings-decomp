@@ -64,10 +64,10 @@ public:
     cIdPoly4FT *poly10;  /* 0x54 */
     cIdPoly4FT *poly11;  /* 0x58 */
     cIdPoly4FT *poly12;  /* 0x5C */
-    cIdPoly4FT *poly13;  /* 0x60 */
-    cIdPoly4FT *poly40;  /* 0x64 */
-    cIdPoly4FT *mapPoly; /* 0x68: GUESS: part of the map; in STAGE_DEFENCE it has another position */
-    cIdPoly4FT *poly41;  /* 0x6C */
+    cIdPoly4FT *plFacePoly; /* 0x60 */
+    cIdPoly4FT *plNamePoly; /* 0x64 */
+    cIdPoly4FT *emFacePoly; /* 0x68: opposite the player; in STAGE_DEFENCE it has another position */
+    cIdPoly4FT *emNamePoly; /* 0x6C */
     cIdPoly4FT *poly15;  /* 0x70 */
     cIdPoly4FT *poly16;  /* 0x74 */
     cIdPoly4FT *poly17;  /* 0x78 */
@@ -188,7 +188,7 @@ public:
     f32 backAlpha;                    /* 0x1B4: alpha at the end of the fade */
     int isPause;                      /* 0x1B8 */
     int selectBackTitle;              /* 0x1BC */
-    VEC mapPolyXYWH;                  /* 0x1C0: as in the file */
+    VEC emFaceXYWH;                   /* 0x1C0: as in the file */
     int isMultiGauge;                 /* 0x1D0: 1 = the gauge was shown before the pause */
     f32 multiGauge;                   /* 0x1D4 */
     const f32 *cursorPos;             /* 0x1D8 */

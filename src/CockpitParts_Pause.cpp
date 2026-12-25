@@ -94,7 +94,7 @@ static PAUSE_VIB f_TestVib[2] = {
     { 0, 0, 0 },
     { 20, 128, 0 },
 };
-static VEC f_MapPolyAdd = { 4.0f, 20.0f, 12.0f, 24.0f };
+static VEC f_EmFaceAdd = { 4.0f, 20.0f, 12.0f, 24.0f };
 static VEC f_PauseMapInfo[STAGE_NUM + 1] = {
     { -70.0f, 138.0f, 1.3f, 0.0f },
     { -5.0f, 138.0f, 1.7f, 0.0f },
@@ -274,10 +274,10 @@ void cCockpit_Pause::setUpdateFlag()
     menuPoly.poly10->setUpdateFlag(0);
     menuPoly.poly11->setUpdateFlag(0);
     menuPoly.poly12->setUpdateFlag(0);
-    menuPoly.poly13->setUpdateFlag(0);
-    menuPoly.poly40->setUpdateFlag(0);
-    menuPoly.mapPoly->setUpdateFlag(cIdObject::UPDATE_XYWH);
-    menuPoly.poly41->setUpdateFlag(0);
+    menuPoly.plFacePoly->setUpdateFlag(0);
+    menuPoly.plNamePoly->setUpdateFlag(0);
+    menuPoly.emFacePoly->setUpdateFlag(cIdObject::UPDATE_XYWH);
+    menuPoly.emNamePoly->setUpdateFlag(0);
     menuPoly.poly15->setUpdateFlag(0);
     menuPoly.poly16->setUpdateFlag(0);
     menuPoly.poly17->setUpdateFlag(0);
@@ -299,10 +299,10 @@ void cCockpit_Pause::setIDPoly(cLoadID *loadID)
     menuPoly.poly10->setPoly(&loadID->getPolyDataID(10)->poly);
     menuPoly.poly11->setPoly(&loadID->getPolyDataID(11)->poly);
     menuPoly.poly12->setPoly(&loadID->getPolyDataID(12)->poly);
-    menuPoly.poly13->setPoly(&loadID->getPolyDataID(13)->poly);
-    menuPoly.poly40->setPoly(&loadID->getPolyDataID(40)->poly);
-    menuPoly.mapPoly->setPoly(&loadID->getPolyDataID(14)->poly);
-    menuPoly.poly41->setPoly(&loadID->getPolyDataID(41)->poly);
+    menuPoly.plFacePoly->setPoly(&loadID->getPolyDataID(13)->poly);
+    menuPoly.plNamePoly->setPoly(&loadID->getPolyDataID(40)->poly);
+    menuPoly.emFacePoly->setPoly(&loadID->getPolyDataID(14)->poly);
+    menuPoly.emNamePoly->setPoly(&loadID->getPolyDataID(41)->poly);
     menuPoly.poly15->setPoly(&loadID->getPolyDataID(15)->poly);
     menuPoly.poly16->setPoly(&loadID->getPolyDataID(16)->poly);
     menuPoly.poly17->setPoly(&loadID->getPolyDataID(17)->poly);
@@ -318,7 +318,7 @@ void cCockpit_Pause::setIDPoly(cLoadID *loadID)
     bgmBar.setPolyTemplete(&loadID->getPolyDataID(21)->poly, &loadID->getPolyDataID(22)->poly);
     seBar.setPolyTemplete(&loadID->getPolyDataID(21)->poly, &loadID->getPolyDataID(22)->poly);
     voiceBar.setPolyTemplete(&loadID->getPolyDataID(21)->poly, &loadID->getPolyDataID(22)->poly);
-    copyVec(mapPolyXYWH, loadID->getPolyDataID(14)->poly.xywh);
+    copyVec(emFaceXYWH, loadID->getPolyDataID(14)->poly.xywh);
 }
 
 void cCockpit_Pause::release()
@@ -488,10 +488,10 @@ void cCockpit_Pause::move_Menu()
     {
         VEC xywh;
 
-        menuPoly.mapPoly->get_XYWH_global(xywh, NULL, NULL, NULL, NULL, NULL);
+        menuPoly.emFacePoly->get_XYWH_global(xywh, NULL, NULL, NULL, NULL, NULL);
         if (Game.get_roomNo() == STAGE_DEFENCE)
-            sceVu0AddVector(xywh, mapPolyXYWH, f_MapPolyAdd);
-        menuPoly.mapPoly->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+            sceVu0AddVector(xywh, emFaceXYWH, f_EmFaceAdd);
+        menuPoly.emFacePoly->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
     }
 
     for (u32 i = 0; i < MSG_MENU_MAX; i++) {
@@ -931,10 +931,10 @@ cIdPolyGroup_Menu::cIdPolyGroup_Menu()
     poly10 = NULL;
     poly11 = NULL;
     poly12 = NULL;
-    poly13 = NULL;
-    poly40 = NULL;
-    mapPoly = NULL;
-    poly41 = NULL;
+    plFacePoly = NULL;
+    plNamePoly = NULL;
+    emFacePoly = NULL;
+    emNamePoly = NULL;
     poly15 = NULL;
     poly16 = NULL;
     poly17 = NULL;
@@ -952,10 +952,10 @@ void cIdPolyGroup_Menu::init()
     poly10 = grIdDrawManager->ReqIdPoly4FT();
     poly11 = grIdDrawManager->ReqIdPoly4FT();
     poly12 = grIdDrawManager->ReqIdPoly4FT();
-    poly13 = grIdDrawManager->ReqIdPoly4FT();
-    poly40 = grIdDrawManager->ReqIdPoly4FT();
-    mapPoly = grIdDrawManager->ReqIdPoly4FT();
-    poly41 = grIdDrawManager->ReqIdPoly4FT();
+    plFacePoly = grIdDrawManager->ReqIdPoly4FT();
+    plNamePoly = grIdDrawManager->ReqIdPoly4FT();
+    emFacePoly = grIdDrawManager->ReqIdPoly4FT();
+    emNamePoly = grIdDrawManager->ReqIdPoly4FT();
     poly15 = grIdDrawManager->ReqIdPoly4FT();
     poly16 = grIdDrawManager->ReqIdPoly4FT();
     poly17 = grIdDrawManager->ReqIdPoly4FT();
@@ -963,10 +963,10 @@ void cIdPolyGroup_Menu::init()
     set(poly10);
     set(poly11);
     set(poly12);
-    set(poly13);
-    set(poly40);
-    set(mapPoly);
-    set(poly41);
+    set(plFacePoly);
+    set(plNamePoly);
+    set(emFacePoly);
+    set(emNamePoly);
     set(poly15);
     set(poly16);
     set(poly17);
