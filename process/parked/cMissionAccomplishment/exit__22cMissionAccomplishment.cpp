@@ -4,7 +4,12 @@
    $v1 (this + 0x8000) is not used any more: $v1 was still taken when the registers were dealt out, up to the end of the case.
    Excluded: about 170 orders of the eight statements, pointers to Game, blackOut or the player, a local for selectPlayerNo or the 1 at each place, inline functions for
    blackOut, memoryCardMode and endingNum, +=, chains; permute.py twice. Next: something behind endingNum++ that uses blackOut and leaves no code;
-   not tried: variables of the whole function (`status`, `i`, a player number also used in case 2) for the values of case 0, the means that solved ss_w_prog_type10. */
+   not tried: variables of the whole function (`status`, `i`, a player number also used in case 2) for the values of case 0, the means that solved ss_w_prog_type10.
+   25 December. With memoryCardMode in front of endingNum++ all operations and their order are right (96.89%); one cause explains all registers left: $v1 is not free for selectPlayerNo
+   and the address of the player, so they take $a0, &Game takes $a1 and the 1 takes $a0. this + 0x8000 is over by then: something without code holds $v1 there.
+   A test with equal arms, `if (player.endingNum == 0) endingNum++; else endingNum++;`, leaves no trace at all (418 instructions, 96.2%, other registers): perhaps two texts for two countries.
+   Excluded: do { } while (0) around blackOut, around the two members of Game, around all (an edge that the game has not); blackOut.state or isMovie set again at the end or behind a local
+   for selectPlayerNo (the second store stays: stores to Game lie between); a test of selectPlayerNo (its arms become different); permute.py --odd, 6 minutes. */
 void cMissionAccomplishment::exit()
 {
     int status;

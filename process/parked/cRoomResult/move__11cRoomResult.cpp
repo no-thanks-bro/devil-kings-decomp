@@ -1,15 +1,15 @@
-/* move__11cRoomResult, 97.1%: only the place of WORK_CURSOR (row and column of cursor[0]) is left; the rest stands.
-   The game: `li v0,6; ori v1,0x8000; beql v0 / break 7; addu; lw a2 (cursor[0]); li 46; li 42; li a0,6 (not used); div a2,v0; sh timer; mfhi; mflo`.
-   Each `/ 6` or `% 6` leaves one `li 6` and one test for 0; only the first test is printed, and no load from memory passes a test. So the load of cursor[0]
-   stands BEHIND the test of an earlier division whose result nobody reads and whose dividend was in a register (not cursor[0]: its load would be killed by nothing).
-   Proved by a probe that has the game's 517 instructions and this order (96.9% by count, only registers and the place of the `div` are left):
-       int x, y; int line = 6;  x = i % line;  x = cursor[0] % line;  y = cursor[0] / 6;  timer = 0;  pos.x = ..;  pos.y = ..;
-   (`i` is a stand-in; a variable `line` in the first two gives two `li 6`, three literals give the same length too). In the probe the 6 gets $a0, needs $v0;
-   this + 0x8000 gets $v0, needs $v1; cursor[0] gets $v1, needs $a2; &Game is right ($t2); pos.x must be worked out before pos.y. y is an int (s16 gives sll/sra), x int or s16.
-   Excluded: all pairs of types for x and y in the form below, a local for cursor[0], floats, inline functions for column, line or place, `line = 6` without the dead
-   division, cGame *game; permute.py 6 minutes; a dead first division of cursor[0] itself (with or without `timer = 0` behind it); 320 mixes of types, order and `line` around the probe.
-   Next: what is divided in the dead division (a variable of the whole function, such as one also set in another case, would also move the registers: see the newest
-   entry of process/idioms.md, two variables that change roles). The goto: case 2 shares the block with case 3, a loop in it keeps two copies apart. */
+/* move__11cRoomResult, 97.88% (519 instructions, the game 517): only the place of WORK_CURSOR (row and column of cursor[0]) is left; the rest stands.
+   This version has the game's registers and order up to the load of cursor[0] (6 $v0, this + 0x8000 $v1, cursor[0] $a2, the unused 6 $a0, x $a1, y $v0, 46 $t0, 42 $t1),
+   but a second `lw` and `div` that the game has not, and an `andi` for y. &Game is in $v1, needs $t2.
+   What that proves (local-alloc.c, sched.c): in the game something that leaves no code uses this + 0x8000 ($v1) behind the `div`: with it &Game goes to $t2 and x to $a1.
+   cursor[0] is in a variable that is set twice (or lives in several blocks): it is dealt out after the others, therefore $a2. y had one more instruction in front of its `mult`
+   when the block was scheduled (a copy of a register?): with it 46 / 42 and $f1 / $f0 come out right.
+   No dead division is needed: `c = cursor[0]; x = c % 6; cursor[0] = c; y = c / 6;` also puts the test in front of the load, and the store is deleted at the end
+   (the value is already there); so do three `li 6` where the third finds its value in the register. With that store: 95.9% (between the divisions), 94.4% (behind them).
+   Excluded: the older ones (all pairs of types, floats, inline functions for column and line, a dead division of `i`, of c or of a member, 320 mixes); a store to `timer` between the
+   divisions without c (96.7%), one more dead division (96.3%), pos.x written before y is read (95.0%), a helper with `int &x, int &y` (95.9%); permute.py --odd, 7 minutes from here.
+   Next: a second use of cursor[0] behind the division that goes at the end: a store of the value that is already there, or a branch with equal arms. No store may stand
+   between the two loads, else both stay. The goto: case 2 shares the block with case 3, a loop in it keeps two copies apart. */
 /* The boxes open, then he can look at what was in them. */
 void cRoomResult::move()
 {
@@ -17,6 +17,9 @@ void cRoomResult::move()
     SSLetterData *data;
     s16 i;
     u8 no;
+    int x;
+    int c;
+    u16 y;
 
     switch (moveStep) {
     case 0:
@@ -202,13 +205,13 @@ void cRoomResult::move()
             work[WORK_STATE + 3].timer = 0;
             break;
         }
-        {
-        s16 x = cursor[0] % TRESURE_LINE;
-        s16 y = cursor[0] / TRESURE_LINE;
+        c = cursor[0];
+        x = c % TRESURE_LINE;
         work[WORK_CURSOR].timer = 0;
+        c = cursor[0];
+        y = c / TRESURE_LINE;
         work[WORK_CURSOR].pos.x = x * 46 + 21;
         work[WORK_CURSOR].pos.y = y * 42 + 124;
-        }
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
         break;
     case 4:
