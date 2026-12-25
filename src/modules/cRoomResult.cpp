@@ -49,7 +49,7 @@ enum
     SE_COUNT = 14,
     SE_WINDOW = 16,
     SE_PAGE = 18,
-    SE_OMIKUJI = 28,
+    SE_DOWN = 28,
     SE_BOX_OPEN = 42,
     SE_LEVEL = 46,
     EFFECT_BOX_OPEN = 0x107,
@@ -2101,7 +2101,7 @@ void cRoomResult::ss_w_prog_type05(SSWk *wk)
             wk->step++;
             wk->subStep = LOT_SIZE_CHANGE;
             wk->timer = 0;
-            SndSE.seReq2D(Game.get_core0BankNo(), SE_OMIKUJI, 0);
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_DOWN, 0);
         }
         break;
     case LOT_DOWN:

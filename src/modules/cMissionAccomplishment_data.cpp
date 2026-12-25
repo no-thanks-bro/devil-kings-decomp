@@ -1,4 +1,4 @@
-/* The tables of the screen after a won battle. */
+/* The tables of the screen at the end of a story. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -179,7 +179,7 @@ SSLetterData ma_msg_pos_data[] = {
     { 50.0f, 410.0f, 1.0f, 1.0f, 0 }
 };
 
-/* Where the numbers stand: SSWk::kind of type 51 */
+/* Where the numbers stand: cMissionAccomplishment::NUMBER_KIND */
 SSNumberData ma_numerical_pos_data[] = {
     { 310.0f, 99.0f, 1.0f, 1.0f, 0, true, 0, 0x20, 7, 3 },
     { 338.0f, 99.0f, 1.0f, 1.0f, 0, true, 2, 0x20, 7, 2 },

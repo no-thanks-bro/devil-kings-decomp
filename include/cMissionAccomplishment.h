@@ -32,11 +32,11 @@ public:
     {
         MOVE_START = 0,
         MOVE_DELAY = 1,
-        MOVE_FLASH_HELD = 2, /* his countries flash */
-        MOVE_FLASH_ALL = 3,
-        MOVE_TITLE = 4,
+        MOVE_FLASH_WON = 2,  /* the countries of the last battle flash, then they take his colour */
+        MOVE_FLASH_ALL = 3,  /* all flash, and the character appears */
+        MOVE_TITLE = 4,      /* the words "Total" and "Conquest" come in */
         MOVE_FLASH_AGAIN = 5,
-        MOVE_VOICE = 6,
+        MOVE_VOICE = 6,      /* an effect hides that the status goes away; he speaks */
         MOVE_WAIT = 7,
         MOVE_DARK = 8
     };
@@ -58,6 +58,46 @@ public:
         SHAKE_MAX = 5,
         BAR_MAX = 6
     };
+    /* The sheets that move */
+    enum BG_NO
+    {
+        BG_MAP = 2,    /* goes down when all countries are his */
+        BG_RESULT = 3, /* the pictures of the list with the battles; below the screen until then */
+        BG_STATUS = 4  /* the parchment "Road to Conquest" and the strength of the character */
+    };
+    /* The colours that flash, flash[]: as in cStageSelect */
+    enum FLASH_NO
+    {
+        FLASH_SELECT = 0,
+        FLASH_ATTACK = 2,   /* the countries of the last battle */
+        FLASH_OWN = 4,      /* all, in his colour */
+        FLASH_DATA_LORD = 4 /* SSWk::kind: the row of the first lord in FlashColorData */
+    };
+    /* SSWk::kind of ss_w_prog_type51(), the rows of ma_numerical_pos_data. 0 to 31: four for each battle, 32 to 35: the same of the sum */
+    enum NUMBER_KIND
+    {
+        NUMBER_TOTAL_HOUR = 32,
+        NUMBER_TOTAL_MIN = 33,
+        NUMBER_TOTAL_SEC = 34,
+        NUMBER_TOTAL_KO = 35,
+        NUMBER_LEVEL = 36,
+        NUMBER_COMBO = 37,       /* how many times "Fury Drive" can be charged */
+        NUMBER_LIFE = 38,
+        NUMBER_ATTACK = 39,
+        NUMBER_DEFENCE = 40,
+        NUMBER_RESULT_LEVEL = 41 /* the level under the battles */
+    };
+    /* SSWk::kind of ss_w_prog_type07(); before it the six places of the skills */
+    enum FACE_KIND
+    {
+        KIND_FACE = 8
+    };
+    /* timing[], SSWk::kind */
+    enum TIMING_KIND
+    {
+        TIMING_CONQUEST = 0, /* an effect on each country */
+        TIMING_MAP = 1       /* the map goes down */
+    };
     /* The places in work[] */
     enum WORK_NO
     {
@@ -65,20 +105,21 @@ public:
         WORK_TOTAL = 12,         /* "Total" */
         WORK_FACE = 13,          /* his face and name */
         WORK_EXP_BAR = 16,
-        WORK_BATTLE_TEXT = 17,   /* 2 for each battle and 2 for the sum: the signs of the time and "Kills" */
+        WORK_BATTLE_TEXT = 17,   /* 2 for each battle and 2 for the sum: the signs between hour, minute and second, and "Kills" */
         WORK_TOTAL_TEXT = 33,
         WORK_MAP = 35,           /* the ground of the map */
-        WORK_COUNTRY = 36,       /* 15 */
+        WORK_COUNTRY = 36,       /* 15: the points in the colour of the lord */
+        WORK_COUNTRY_RING = 51,  /* 15: round them */
         WORK_FIGURE = 67,        /* the character */
-        WORK_NAME = 68,          /* and his name */
+        WORK_NAME = 68,          /* and his name, large */
         WORK_TOTAL_CONQUEST = 69, /* 2: the words "Total" and "Conquest", they come in and shake */
-        WORK_LEVEL_BAR = 71,     /* 3: life, attack, defence */
+        WORK_LEVEL_BAR = 71,     /* 3: life, attack, defence of his level alone */
         WORK_FIGURE_BACK = 76,   /* as large as the screen, behind the character */
         WORK_GAUGE = 77,         /* 3: the same with weapon and items */
-        WORK_STATUS = 80,        /* 5 numbers: level, combo stock, life, attack, defence */
+        WORK_STATUS = 80,        /* 5 numbers: NUMBER_LEVEL to NUMBER_DEFENCE */
         WORK_BATTLE_TIME = 85,   /* 4 for each battle and 4 for the sum */
         WORK_TOTAL_TIME = 117,
-        WORK_LEVEL = 121         /* the level under the battles */
+        WORK_LEVEL = 121         /* NUMBER_RESULT_LEVEL */
     };
     /* How long something took. */
     struct TIME
@@ -230,7 +271,7 @@ extern SSNumberData ma_numerical_pos_data[];
 extern f32 ma_letter_color_data[][4];
 extern SSBarData MA_BarData[];
 extern u32 ma_ItemTexData[];
-extern s16 uso_eff_time_data[2]; /* what the timer shows when the effect and the voice begin */
+extern s16 uso_eff_time_data[2]; /* what the timer of MOVE_VOICE shows when the effect and when the voice begins */
 extern u32 WinVoiceData[PLAYER_MAX];
 extern u32 EndingMovieData[PLAYER_MAX];
 extern u8 MA_type07_FaceUVData[PLAYER_MAX][2];
