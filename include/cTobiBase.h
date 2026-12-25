@@ -232,7 +232,7 @@ public:
     f32 maxDist;             /* 0x684: range */
     s16 timer;               /* 0x688 */
     s16 effTimer;            /* 0x68A */
-    s16 count;               /* 0x68C: frame counter for a second purpose, depending on MOVE */
+    s16 count;               /* 0x68C: frame counter for a second purpose, depending on MOVE; a hawk: height above the ground */
     union                    /* 0x68E */
     {
         s16 ryuhaIdx;        /* MOVE_XAVI: cPl::useryuhaIdx of its owner */

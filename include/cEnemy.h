@@ -168,7 +168,7 @@ enum eEmId
     EM_ID_TAMA_PL07_RYUHA1,
     EM_ID_KAWARIMI,            /* the puppet that a ninja leaves in his place */
     EM_ID_TAMA_DENJIN,
-    EM_ID_FLY_SHOT,            /* the projectile that a ninja throws in the air; the bombs of a cEm24 */
+    EM_ID_FLY_SHOT,            /* a bomb: of a ninja in the air, of a cEm24 or of the roulette */
     EM_ID_TAMA_19,
     EM_ID_TAMA_PL07_L_ATTACK,  /* starts from the weapon */
     EM_ID_TAMA_TAIKI,          /* an attack that stays in one place */
@@ -198,8 +198,8 @@ enum EM_FLAG
     EMFLG_FRIEND = 0x4,            /* on the player's side, including the player */
     EMFLG_ENEMY = 0x8,
     EMFLG_10 = 0x10,               /* treated as an enemy by cTobiCtrl; nothing sets it */
-    EMFLG_HAJIKI = 0x40,           /* its attack was deflected */
-    EMFLG_NO_HIT = 0x80,           /* cannot be hit: hidden, or a horse without a rider */
+    EMFLG_HAJIKI = 0x40,           /* only for setHajiki(), which nothing calls */
+    EMFLG_NO_HIT = 0x80,           /* cannot be hit: hidden, waiting for an event, or a horse without a rider */
     EMFLG_DIE_EVENT = 0x100,       /* its health is 0 (setEmDie) */
     EMFLG_KAGE = 0x1000,           /* has a shadow */
     EMFLG_DIE = 0x2000,

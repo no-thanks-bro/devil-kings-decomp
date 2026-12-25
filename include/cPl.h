@@ -49,7 +49,7 @@ enum PL_STATUS
     PL_STATUS_ATK_L = 0x100000,   /* the sequence activates the left weapon, plWep[1] */
     PL_STATUS_DOWN_KAIHI_OK = 0x200000, /* a hit pulls it in or launches it: the jump button lets it escape */
     PL_STATUS_ATK_HIT = 0x400000, /* its attack has hit */
-    PL_STATUS_ATK_HAJIKARE = 0x3000000, /* its attack was deflected (two bits) */
+    PL_STATUS_ATK_HAJIKARE = 0x3000000, /* its attack was deflected; these are the bits of PL_STATUS_H_ATK_LAND and _FALL */
     PL_STATUS_KAKKU = 0x800000,   /* glides */
     PL_STATUS_H_ATK_LAND = 0x1000000, /* has landed from the heavy attack in the air */
     PL_STATUS_FALL = 0x2000000,   /* falls because the ground below it has ended, without a jump */
@@ -120,7 +120,7 @@ enum SP_STAT
     SP_STAT_ATK = 0x20,
     SP_STAT_SPEED = 0x80,   /* factor for its running speed */
     SP_STAT_HP_SUB = 0x100, /* loses health in every frame */
-    SP_STAT_GAUGE_SUB = 0x200, /* loses gauge in every frame */
+    SP_STAT_GAUGE_SUB = 0x200, /* loses gauge in every frame; nothing sets it */
     SP_STAT_NO_HP_ADD = 0x400,
     SP_STAT_NO_JUMP = 0x800,
     SP_STAT_NO_KAIHI = 0x1000,
@@ -535,7 +535,7 @@ struct _PLAYER_PARAM
     {
         int hp;             /* 0x00 */
         int comboStockMax;  /* 0x04: cPl::maxSuperComboGaugeStock */
-        int exp;            /* 0x08: experience needed for this level */
+        int exp;            /* 0x08: experience needed for the next level */
         int ryuhaNum;       /* 0x0C: number of special attacks at this level */
     };
 
@@ -545,7 +545,7 @@ struct _PLAYER_PARAM
     int defPower;           /* 0x148 */
     int attr;               /* 0x14C */
     int powerType;          /* 0x150 */
-    f32 jumpSpeed;          /* 0x154: this and the next two in tenths */
+    f32 jumpSpeed;          /* 0x154: this and the next two are multiplied by 10 */
     f32 jumpAddSpeed;       /* 0x158: cPl::gravityDef */
     f32 height;             /* 0x15C */
     /* size 0x160 or more */
@@ -573,7 +573,7 @@ struct _PLAYER_SKILL
 /* The bonus of a weapon; a file contains one entry for each kind (cPl::setWepParam). */
 struct WEP_PARAM
 {
-    int atkPower;     /* 0x00: this and the next one at level 1 */
+    int atkPower;     /* 0x00: this and the next one for level 0; a weapon starts with level 1 */
     int defPower;     /* 0x04 */
     int attr;         /* 0x08 */
     int criticalRate; /* 0x0C */

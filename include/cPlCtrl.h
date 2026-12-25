@@ -60,7 +60,7 @@ enum PL_EQUIP
     PL_EQUIP_MITUHIDE = 46,
     PL_EQUIP_BARE_HAND = 47,  /* cPl08 fights without his weapon; a message at the start mentions it */
     PL_EQUIP_CRITICAL = 48,   /* every hit can be critical */
-    PL_EQUIP_GUARD_BREAK = 49, /* the third hit on a guard breaks it */
+    PL_EQUIP_GUARD_BREAK = 49, /* the third hit on a guard breaks it at the latest, the eighth that of a playable character */
     PL_EQUIP_RESURRECT = 50,
     PL_EQUIP_FULL_GAUGE = 51, /* the battle starts with a full gauge */
     PL_EQUIP_COMBO_DOUBLE = 52
@@ -217,7 +217,7 @@ public:
     int ckPlEquipBit(u32 no);
     void setPlEquipBit(u32 no);
     void clrPlEquipBit(u32 no);
-    /* Returns the bonus of the equipment for health, attack or defence. */
+    /* Returns the bonus of the equipment for health, recovery, attack or defence. */
     int get_PlEquipUpData(s8 kind, u8 no);
     int ck_PlMoribund();
     void set_plBaseData_ID(u8 id, int *attr, PL_LEVEL_DATA *data);

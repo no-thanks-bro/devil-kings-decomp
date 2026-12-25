@@ -385,7 +385,7 @@ public:
     GAME_SAVE_DATA data;              /* 0x25D4: the current state */
     PL_LEVEL_DATA levelData[PLAYER_MAX][PL_LEVEL_MAX];    /* 0x4B48 */
     WEAPON_LEVEL_DATA weaponData[PLAYER_MAX][PL_WEAPON_MAX]; /* 0x6948 */
-    u8 itemNew[ITEM_MAX];             /* 0x70C8: 1 = found in the last battle */
+    u8 itemNew[ITEM_MAX];             /* 0x70C8: 1 = found for the first time in the last battle */
     u8 weaponNew[PL_WEAPON_MAX];      /* 0x7118 */
     u8 isWarResetUnsaved[PLAYER_MAX]; /* 0x711E: 1 = the war was won and restarted, but not saved yet: "continue" is not offered */
     u8 field_0x712e[2];               /* 0x712E: only [0], set to 0 */

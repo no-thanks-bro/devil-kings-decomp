@@ -436,7 +436,7 @@ protected:
     u8 specialMission;                   /* 0x002 */
     u8 field_0x003[2];                   /* 0x003: not used */
     u8 eventStep;                        /* 0x005: EVENT_STEP */
-    u8 bgmShortFade;                          /* 0x006: 1 = when the event ends, the fades of the music that still run are shortened to 10 frames */
+    u8 bgmShortFade;                     /* 0x006: 1 = when the event ends, the fades of the music that still run are shortened to 10 frames */
     u8 bossDieCam;                       /* 0x007: 1 = the camera shows the death of the enemy lord */
     u8 commonFlag;                       /* 0x008: COMMON_FLAG */
     u16 plKillMsgNo;                     /* 0x00A: number of the next line: MSG_KILL_25, */

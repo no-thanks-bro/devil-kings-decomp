@@ -353,7 +353,7 @@ public:
     int expLargeNum;               /* 0xF520: number of treasures worth 100 points */
     int tresureExp;                /* 0xF524: the experience for both */
     EQUIP_EXP equipExp[PLUS_ITEM_MAX]; /* 0xF528 */
-    u32 boxNum;                    /* 0xF540: number of boxes found */
+    u32 boxNum;                    /* 0xF540: number of ordinary boxes; the rare ones follow them */
     u32 rareBoxNum;                /* 0xF544 */
     u32 allBoxNum;                 /* 0xF548 */
     u8 tresureState[TRESURE_MAX];  /* 0xF54C: TRESURE_STATE */
@@ -368,8 +368,8 @@ public:
     u16 levelMsg[LEVEL_MSG_KIND_MAX][PL_WEAPON_MAX]; /* 0xF5CA: the texts about the effects of the new level */
     u16 levelMsgList[LEVEL_MSG_KIND_MAX * PL_WEAPON_MAX]; /* 0xF5EE: the same without gaps */
     u16 levelMsgNo;                /* 0xF612: index of the text shown */
-    int restCountry;               /* 0xF614: see CheckTAKEDA(): the territories that remain with him */
-    int takenCountry;              /* 0xF618: the territories that go to the winner */
+    int restCountry;               /* 0xF614: see CheckTAKEDA(): the territories that remain with Shingen */
+    int takenCountry;              /* 0xF618: the territories of Shingen that go to the winner */
     u8 isAborted;                  /* 0xF61C: 1 = ended by toRelease(): the voice fades out too, and the data goes back to the last saved state */
     u8 extraStage;                 /* 0xF61D: PLAYER_STATUS::extraStage at the start */
     u8 field_0xf61e[0x2];          /* 0xF61E: padding */

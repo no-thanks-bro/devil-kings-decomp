@@ -27,7 +27,7 @@ struct _EM_UNIT_DATA
     u16 groupNum;          /* 0x06: number of groups */
     s16 side;              /* 0x08: UNIT_SIDE */
     s16 noDisp;            /* 0x0A: 1 = it appears later */
-    u8 turnUnit[4];        /* 0x0C: number + 1 of units that can change sides when its leader is defeated */
+    u8 turnUnit[4];        /* 0x0C: number + 1 of units without a leader that can change sides when the leader of this one is defeated */
     int dieTime;           /* 0x10: in seconds in the file, then in frames; -1 = no limit */
     u8 field_0x14[0x38];   /* 0x14: not used */
 };
@@ -78,7 +78,7 @@ public:
     };
     enum KEY_FLAG /* the marker above the head of an enemy or ally that matters for the battle */
     {
-        KEY_BUSYOU = 0x1, /* a commander; without it there is no message when he is defeated */
+        KEY_BUSYOU = 0x1, /* a commander; there is no message when he is defeated */
         KEY_BOMB = 0x2,   /* the demolition man of r002 */
         KEY_GATE = 0x4,   /* the enemies that come out of the gate of r000 */
         KEY_KIBA = 0x8,   /* the cavalry of r00b */
@@ -98,7 +98,7 @@ public:
         u8 variant;            /* 0x1D: cObj::variant */
         u8 spType;             /* 0x1E: for cEnemyHuman, like the next one */
         u8 firstSet;           /* 0x1F: 1 = its model has not been created yet */
-        u8 unitBoss;           /* 0x20: 1 = the unit is defeated together with it */
+        u8 unitBoss;           /* 0x20: 1 = the first leader of its unit: leads it again after groupRevival() */
         u8 keyFlag;            /* 0x21: KEY_FLAG */
         u8 talkNo;             /* 0x22: which of its ten lines comes next */
         s8 atkTblNo;           /* 0x23: number of its list of attacks */
@@ -133,7 +133,7 @@ public:
     {
         ROOT_KEEP_WAY = 1, /* its members stay on the route even when they have a target */
         ROOT_LOOP = 2,   /* starts again after the last point */
-        ROOT_NO_WARP = 4 /* a group that is far from its point is not moved there */
+        ROOT_NO_WARP = 4 /* a group far from its point is not moved there and does not switch to a nearer point */
     };
     enum NAVI_DRAW /* units with an image of their own on the map */
     {
@@ -166,10 +166,10 @@ public:
     };
     enum GROUP_STATE
     {
-        GROUP_WAIT = 0,     /* outside the view of the camera */
+        GROUP_WAIT = 0,     /* without models, in its grid cell until the camera sees it */
         GROUP_ACT_WAIT = 1, /* its models are being created */
         GROUP_ACT = 2,      /* its models are in memory */
-        GROUP_DELETED = 3,  /* its models have just been deleted */
+        GROUP_DELETED = 3,  /* without models and in no grid cell: on a route, or about to get a cell */
         GROUP_DIE = 4
     };
     struct EM_GROUP_INFO;
@@ -391,7 +391,7 @@ public:
     MOVE_UNIT moveUnit[MOVE_UNIT_MAX]; /* 0x054 */
     GENE_HOZON geneHozon[GENE_HOZON_MAX]; /* 0x0F4 */
     int geneHozonNo;     /* 0x734: the next one to check */
-    CLIP_BLOCK clipBlock[CLIP_BLOCK_MAX]; /* 0x738: sorted by distance */
+    CLIP_BLOCK clipBlock[CLIP_BLOCK_MAX]; /* 0x738: meant to be sorted by distance (a slip in move_wait()) */
     int clipBlockNum;    /* 0x864 */
     int enemyRndSetOff;  /* 0x868: 1 = move_act does not call enemyRndSet regularly */
     int groupNum;        /* 0x86C */
@@ -415,8 +415,8 @@ public:
     u8 nameDead[NAME_MAX]; /* 0x950: 1 = defeated, by nameId */
     u16 msgNo[4];        /* 0x982: which of three lines comes next: MSG_FRIEND_HURRY, _DANGER, _DIE, _SAVED */
     int feverTime;       /* 0x98C */
-    int feverWait;       /* 0x990: frames until setFever() can show the next marker */
-    int geneWarpTime;    /* 0x994: frames counted until the next enemyGeneWarp */
+    int feverWait;       /* 0x990: frames until the next attack order of a fever (feverTime) */
+    int geneWarpTime;    /* 0x994: frames for which the camera has not seen Tadakatsu; after 720 enemyGeneWarp() moves him */
     /* 0x998: virtual table */
 };
 

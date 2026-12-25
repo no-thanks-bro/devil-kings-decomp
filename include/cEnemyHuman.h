@@ -22,7 +22,7 @@ enum EMBASE_FLG
     EMBASEFLG_OBA_HIT = 0x80,       /* is pushed by another body */
     EMBASEFLG_FIXED = 0x100,        /* cannot be pushed: something holds it, or it is too heavy */
     EMBASEFLG_GUARD = 0x200,        /* guards in this frame */
-    EMBASEFLG_HAJIKI = 0x400,       /* deflects the hit */
+    EMBASEFLG_HAJIKI = 0x400,       /* has guarded a hit; until it lowers its guard */
     EMBASEFLG_GROUND = 0x800,       /* is on the ground */
     EMBASEFLG_NO_PUSH = 0x1000,     /* does not push others when it is hit */
     EMBASEFLG_NO_DEL = 0x2000,      /* its model is not deleted in this frame */
@@ -34,12 +34,12 @@ enum EMBASE_FLG
     EMBASEFLG_RELEASED = 0x80000,
     EMBASEFLG_EVENT_ROOT = 0x100000, /* follows the route of its unit */
     EMBASEFLG_DIE_SOON = 0x200000,  /* disappears immediately when it dies */
-    EMBASEFLG_ATK_UP = 0x800000,    /* with cEmBase::atkUpTime */
+    EMBASEFLG_ATK_UP = 0x800000,    /* charges up; then cEmBase::atkUpTime starts */
     EMBASEFLG_FEVER = 0x400000,     /* the damage rate of cEmCtrl::getFeverDamageRate() */
     EMBASEFLG_BUKA_ATK = 0x1000000, /* a general has ordered a joint attack (cEmCtrl::bukaAtkOn) */
     EMBASEFLG_2000000 = 0x2000000,  /* a cEm24 that has fallen and explodes; never read */
     EMBASEFLG_CLIP = 0x4000000,     /* not visible to the camera */
-    EMBASEFLG_NO_FADE = 0x8000000,  /* does not fade out close to the camera */
+    EMBASEFLG_NO_FADE = 0x8000000,  /* does not fade in close to the camera: it is fading away (R1_DM_MEGUMI) */
     EMBASEFLG_YUKIDAMA = 0x10000000, /* sticks to a snowball */
     EMBASEFLG_SUITORI = 0x20000000, /* held by an enemy who drains its health */
     EMBASEFLG_ON_MAT = 0x40000000,  /* one of the two above */
@@ -80,11 +80,11 @@ struct EM_EXT
     u8 field_0x04[0x4]; /* 0x04: not used */
     f32 atkPower;   /* 0x08 */
     u8 field_0x0c[0x4]; /* 0x0C: not used */
-    f32 spAtkPower; /* 0x10: power of the spinning attack in the air */
+    f32 spAtkPower; /* 0x10: power of the spinning attack in the air (cEm08) or of the charge of a horse (cEm26) */
     f32 defence;    /* 0x14 */
     f32 searchDist; /* 0x18: view distance */
     f32 battleDist; /* 0x1C: fighting distance */
-    f32 fleeDist;   /* 0x20: a shooter retreats when its target is closer */
+    f32 fleeDist;   /* 0x20: a cEm02 or cEm17 retreats when its target is closer */
     u8 atkFreq;     /* 0x24: how often it attacks, up to 10 */
     u8 guardRate;   /* 0x25: how often it guards against an attack of the player */
     u8 atkUpRate;   /* 0x26: how often it charges up */
@@ -253,13 +253,13 @@ public:
 
     VEC groupOfs;             /* 0x640: its position in the group, relative to the leader */
     VEC basePos;              /* 0x650: the position that it walks to or guards */
-    VEC movePos;              /* 0x660: the next point of the route */
+    VEC movePos;              /* 0x660: the point that it walks to: the next one of a route, or its goal */
     VEC targetPos;            /* 0x670 */
     cOba oba;                 /* 0x680 */
     int emBlockNo;            /* 0x6C0 */
     int emBlockNoOld;         /* 0x6C4 */
     f32 targetDist;           /* 0x6C8 */
-    cEnemyHuman *target;      /* 0x6CC: the nearest opponent */
+    cEnemyHuman *target;      /* 0x6CC: the opponent that Search_Target() has found in this frame */
     int baseBlockNo;          /* 0x6D0: the block of basePos */
     u32 emBaseFlg;            /* 0x6D4: EMBASE_FLG */
     u32 emBaseFlg2;           /* 0x6D8 */
@@ -281,7 +281,7 @@ public:
     cEm35 *uma;               /* 0x6FC: the horse that it rides */
     cEnemyHuman *next;        /* 0x700: list of cEmCtrl::emArrayMovePushBack */
     cEnemyHuman *prev;        /* 0x704 */
-    cAtmPoly *hitPoly[2];     /* 0x708: the last polygons on which the ground was found */
+    cAtmPoly *hitPoly[2];     /* 0x708: the last polygons found: the ground, a wall */
     u8 field_0x710[0xC];      /* 0x710: not used */
     s16 devilTimer;           /* 0x71C */
     u8 field_0x71e[0x2];      /* 0x71E: padding */
@@ -303,7 +303,7 @@ public:
     u8 lifeBarType;           /* 0x73E: LIFE_BAR_TYPE */
     u8 kyoukou;               /* 0x73F: 1 = in panic */
     s16 kyoukouTime;          /* 0x740 */
-    u16 basaraUpKeizokuTime;  /* 0x742: frames in which basaraUpTime has been running without interruption; increases the combo count */
+    u16 basaraUpKeizokuTime;  /* 0x742: frames in which basaraUpTime has been running without interruption (cEmBase: DMFLG_BASARA_UP_KEIZOKU); increases the combo count */
     cEnemyHuman *groupManager; /* 0x744: the leader of its group; NULL for the leader */
     cEnemyHuman *groupMember[GROUP_MEMBER_MAX]; /* 0x748 */
     u8 criticalRate;          /* 0x758: chance of a critical hit, in percent */

@@ -69,7 +69,7 @@ public:
         R1_DM_TATAKITUKE,       /* hits the ground on its back; nothing sets it */
         R1_DM_KABE_DOWN,        /* slides down a wall that it was knocked against */
         R1_DM_HAJIKI_L,         /* its guard holds; nothing sets this one, */
-        R1_DM_HAJIKI_R,         /* always this one; it can counterattack */
+        R1_DM_HAJIKI_R,         /* always this one; a general can counterattack */
         R1_DM_HAJIKARE,         /* its guard is broken */
         R1_DM_UKI_UTU_START,    /* is launched into the air, face down */
         R1_DM_UKI_AO_START,     /* is launched into the air, face up */
@@ -102,8 +102,8 @@ public:
         DMFLG_LIE_UTU = 0x8000,      /* has come to rest face down */
         DMFLG_LIE_AO = 0x10000,      /* has come to rest face up */
         DMFLG_SIT = 0x1000,          /* falls on its bottom */
-        DMFLG_SIT_WAIT = 0x20000,    /* sits, just before standing up */
-        DMFLG_KNEEL_WAIT = 0x40000,  /* kneels, just before standing up */
+        DMFLG_SIT_WAIT = 0x20000,    /* sits, before it begins to stand up */
+        DMFLG_KNEEL_WAIT = 0x40000,  /* kneels, before it begins to stand up */
         DMFLG_AIR_UTU = 0x80000,     /* in the air face down */
         DMFLG_LIE = 0x100000,        /* lies still after a fall, only few attacks have an effect */
         DMFLG_OKI = 0x200000,        /* gets up from the ground */
@@ -115,7 +115,7 @@ public:
         DMFLG_DOWN_UTU = 0x10000000, /* has just hit the ground, face down */
         DMFLG_DOWN_AO = 0x20000000,  /* has just hit the ground, face up */
         DMFLG_DOWN = DMFLG_DOWN_UTU | DMFLG_DOWN_AO,
-        DMFLG_COLLAPSE = 0x40000000, /* collapses on the spot */
+        DMFLG_COLLAPSE = 0x40000000, /* collapses on the spot, or slides down a wall */
         DMFLG_LOW = 0x80000000,      /* staggers, kneels or sits, but does not fall */
         DMFLG_NO_STAND = DMFLG_AIR | DMFLG_LIE | DMFLG_DOWN, /* any of these: not on its feet */
         /* any of these: basaraUpTime is paused */
@@ -365,7 +365,7 @@ public:
     s16 timer;                /* 0x7B0: frame counter within one state */
     s16 timer1;               /* 0x7B2: more counters */
     s16 timer2;               /* 0x7B4 */
-    s16 timer3;               /* 0x7B6: frames until it can attack */
+    s16 timer3;               /* 0x7B6: another counter: frames until a thrower can attack (cEm18, cEm20) */
     f32 ukagaiSpeed;          /* 0x7B8: speed while circling around its target */
     int voiceNo;              /* 0x7BC: number of its first voice, VOICE_NO_COMMON = the voices of the named enemies */
     int voiceOfs;             /* 0x7C0: always 0; never read */

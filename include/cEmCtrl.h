@@ -24,7 +24,7 @@ class cEmOrigin;
 class cEnemyHuman;
 class cPl;
 
-/* An enemy in the order of the update: the nearest ones first. */
+/* An enemy in the order of the update (cEmCtrl::emCamSort). */
 class EM_MOVEING
 {
 public:
@@ -83,12 +83,12 @@ public:
     virtual ~SET_YARARE() {}
 
     int on;              /* 0x000 */
-    int wait;            /* 0x004: frames until it can be hit again */
+    int wait;            /* 0x004: set to 30 by a hit (r010); never read */
     int hit;             /* 0x008 */
     int kind;            /* 0x00C: EM_FLAG: the side it belongs to */
     int hp;              /* 0x010 */
-    f32 damage;          /* 0x014: power of its attack */
-    ATK_CK_WORK atk;     /* 0x018: the attack that hit it */
+    f32 damage;          /* 0x014: power of this attack */
+    ATK_CK_WORK atk;     /* 0x018: the last attack that hit it */
     cYarare *yarare;     /* 0x050: the areas in which it can be hit, a list */
     /* 0x054: virtual table */
     /* size 0x58 */
@@ -291,7 +291,7 @@ public:
     EM_PL_WORK emPl[EM_PL_MAX];          /* 0xCF0 */
     int searchTurn;                      /* 0xD68: 0 to 7: which enemies may look for a target in this frame */
     cListCtrl<EM_MOVEING> umaList;       /* 0xD6C: the horses and objects of this frame, for the camera */
-    int attackWait;                      /* 0xD7C: frames until the next enemy may attack */
+    int attackWait;                      /* 0xD7C: frames until the next man with a hammer may attack (cEm20) */
     u32 basaraUpNum;                     /* 0xD80: number of drawn enemies with a basaraUpKeizokuTime */
     u32 comboRank;                       /* 0xD84: the combo of the player: 1 = 100 hits, 2 = 200 ... 4 */
     u32 comboRankOld;                    /* 0xD88: comboRank in the previous frame */
@@ -299,21 +299,21 @@ public:
     int field_0xd90;                     /* 0xD90: only set to 0 */
     u32 devilModeNum;                    /* 0xD94: number of enemies in devil mode */
     int devilModeWait;                   /* 0xD98: frames until the next enemy can enter it */
-    int nameTekiNum;                     /* 0xD9C: number of unit leaders among the enemies that count for the result */
-    int nameEmDieNum;                    /* 0xDA0: number of named enemies defeated */
+    int nameTekiNum;                     /* 0xD9C: number of unit leaders with a nameId from 0 to 9 (ckNameTekiBusyou); never read */
+    int nameEmDieNum;                    /* 0xDA0: number of such leaders defeated; the 4th and the 8th cause a message */
     int friendNaviNum;                   /* 0xDA4: number of units of the player's side that are on the map at the end */
     int field_0xda8;                     /* 0xDA8: only set to 0 */
-    int tekiBossNum;                     /* 0xDAC: number of enemy units whose leader has a name */
-    u32 bossDieNum;                      /* 0xDB0: number of enemy leaders defeated */
+    int tekiBossNum;                     /* 0xDAC: number of enemy units whose leader has a name; never read */
+    u32 bossDieNum;                      /* 0xDB0: number of enemy unit leaders with a name that are defeated */
     u32 battleNumMax;                    /* 0xDB4: maximum number of enemies that attack at once */
     int attackInterval;                  /* 0xDB8: an enemy can start an attack once in this many frames */
-    u32 comboItemNum;                    /* 0xDBC: number of items given for 400 hits */
-    u16 friendEmPlNum;                   /* 0xDC0: number of allied playable characters in memory */
+    u32 comboItemNum;                    /* 0xDBC: number of weapons given for combos of 400 hits, at most 10 */
+    u16 friendEmPlNum;                   /* 0xDC0: number of allied playable characters shown in this frame */
     u16 tekiEmPlNum;                     /* 0xDC2: the same for enemies */
     s16 dmEmTime;                        /* 0xDC4: frames for which dmEmId is still remembered */
     u8 field_0xdc6[0x2];                 /* 0xDC6: padding */
-    u32 dmEmId;                          /* 0xDC8: the EM_INFO::emId of the enemy that was hit last, -1 = none */
-    f32 camFadeDist;                     /* 0xDCC: enemies nearer to the camera than this become transparent */
+    u32 dmEmId;                          /* 0xDC8: the EM_INFO::emId of the last enemy playable character that the player hit, -1 = none */
+    f32 camFadeDist;                     /* 0xDCC: enemies farther from the camera than this fade out, nearer ones fade in */
     u32 emTypeConv;                      /* 0xDD0: what convEmType() does */
     SET_YARARE setYarare[SET_YARARE_MAX]; /* 0xDD4 */
     int setYarareNum;                    /* 0xF8C */
@@ -356,7 +356,7 @@ public:
     int emArrayNum;                      /* 0x1284 */
     cObj *efmArray[EFM_ARRAY_MAX];       /* 0x1288: the same for models of effects */
     int efmArrayNum;                     /* 0x12D8 */
-    cListCtrl<cEnemyHuman> emMoveList;   /* 0x12DC: every enemy, emArrayMove...() */
+    cListCtrl<cEnemyHuman> emMoveList;   /* 0x12DC: every enemy and ally with a model, emArrayMove...() */
     EM_MOVEING moveWork[MOVE_MAX];       /* 0x12EC */
     u32 moveWorkNum;                     /* 0x15B0 */
     cListCtrl<EM_MOVEING> moveList;      /* 0x15B4: the same in the order of emCamSort() */
