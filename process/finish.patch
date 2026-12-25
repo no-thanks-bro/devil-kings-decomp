@@ -170,7 +170,7 @@ index fcaa873895a224ce5d9447b9dbced9527b5934b9..7768b240fb748560c0018d3b5d61d9bd
      c = '\n'.join(card('cFILTER::ReqBlurEffLeft', parts, 390))
      expect('sibling', c, 'nearest finished functions', '(1.00 of the opcodes)  src/filter.cpp:5')
 diff --git a/tools/check_rules.py b/tools/check_rules.py
-index dbe28a59434569eaaf6310bf61273b0783255410..95eec6a8a58ca551d13e473edbac96f29bc0ae91 100644
+index eedf905988e81b62ebb16387b307359576392870..25a32f85e780f80fff608072a19cf3c1895f9335 100644
 --- a/tools/check_rules.py
 +++ b/tools/check_rules.py
 @@ -1,9 +1,9 @@
@@ -370,18 +370,18 @@ index f67bd1e509a7d61651315db2820f9c81fb6f2d7a..847518c51b2b5681be9cc014115f59fd
      """{text of a function or class: [its places]}, cut behind each `}` at the beginning of a line."""
      out, a = collections.defaultdict(list), 0
 diff --git a/tools/selftest.py b/tools/selftest.py
-index f9649f9382d62dc6c8ffc45a2c5d09f8a8d58166..2dc8762c2994746f316a663a26988963efd97564 100644
+index 57240b1f871c7a6c4c6945457cfe39efe0eb98e6..aacbd903f334d3e077db548e08e4793e508b518c 100644
 --- a/tools/selftest.py
 +++ b/tools/selftest.py
 @@ -1,6 +1,6 @@
  #!/usr/bin/env python3
  """Checks the tools that decide what counts, and those around them: cc.py, try.py, wall.py, variants.py, sisters.py, nearest.py, bakeoff.py,
--progress.py, check_rules.py, deadstrip.py, tree.py, store.py, split.py, permute.py, land.sh. About ten real functions are turned back into assembly
-+progress.py, check_rules.py, deadstrip.py, tree.py, store.py, split.py, permute.py. About ten real functions are turned back into assembly
+-progress.py, check_rules.py, check_headers.py, deadstrip.py, tree.py, store.py, split.py, permute.py, land.sh. About ten real functions are turned back into assembly
++progress.py, check_rules.py, check_headers.py, deadstrip.py, tree.py, store.py, split.py, permute.py. About ten real functions are turned back into assembly
  source, go through the `selftest` profile and must match; then each is broken on purpose and the class must be right.
  
-     tools/dk.sh python3 tools/selftest.py [-v]          ends with SELFTEST OK (about 30 s)
-@@ -135,38 +135,11 @@ def main():
+     tools/dk.sh python3 tools/selftest.py [-v]          ends with SELFTEST OK (about a minute)
+@@ -138,38 +138,11 @@ def main():
      saving()
      splitting()
      build()
@@ -420,7 +420,7 @@ index f9649f9382d62dc6c8ffc45a2c5d09f8a8d58166..2dc8762c2994746f316a663a26988963
  def put(root, name, text, like=None):
      """Write a file; with like (an os.stat), it keeps that time, so that only its contents tell the change."""
      p = os.path.join(root, name)
-@@ -974,7 +947,7 @@ class Functions:
+@@ -977,7 +950,7 @@ class Functions:
          o = [go(n)[1] for n in (2, 3, 4)]
          check("attempt log: best so far", "run 4, best" in o[2] and "in run 1" in o[2] and "STALLED" not in o[2], o[2])
          o = go(5)[1]
@@ -429,7 +429,7 @@ index f9649f9382d62dc6c8ffc45a2c5d09f8a8d58166..2dc8762c2994746f316a663a26988963
                r"\(best \d+\.\d% in run 1\)", o, re.M), o)
          write("log.s", HEAD + s)
          c, o = self.cli(p, "-f", ref)
-@@ -1526,7 +1499,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
+@@ -1529,7 +1502,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
          check("check_rules.py: the list", not got, got)
          # notes about the work in a comment
          for c in ("Next idea: the value in a variable of its own", "the game stores the kind first, ours after it", "not tried: a loop", "97.3%, order only",
@@ -492,7 +492,7 @@ index 3817252e7b666e407fd6594623289cba68188d06..9293d72616950d66e6d412a262101149
 diff --git a/tools/verify.sh b/tools/verify.sh
 old mode 100644
 new mode 100755
-index af7f0f0d6f72f1d3891ca1236d268c6c2790a69f..ee37d1b2eba4d311fb6ce636827ede5da0e5c324
+index 282ffbfb0500d45b47bf8d43c7d9aff8af00f7e4..7f0cb37427a1839f4852d6227b54f0eabc4b637e
 --- a/tools/verify.sh
 +++ b/tools/verify.sh
 @@ -8,8 +8,7 @@
@@ -505,7 +505,7 @@ index af7f0f0d6f72f1d3891ca1236d268c6c2790a69f..ee37d1b2eba4d311fb6ce636827ede5d
  # The expected hashes are config/checksums.sha1, written once from the disc by
  # tools/extract.py. Neither that file nor this script is ever changed to make a check pass.
  set -u
-@@ -29,7 +28,7 @@ if [ "${1:-}" != --inside ]; then
+@@ -30,7 +29,7 @@ if [ "${1:-}" != --inside ]; then
      fail "the check did not come to its end (exit $rc)"
  fi
  
