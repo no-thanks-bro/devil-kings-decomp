@@ -37,6 +37,7 @@ enum
     EFF_L_ATTACK_7 = 0x443
 };
 
+/* Nothing uses the second one. */
 static ATK_PARAM atkParam[] = {
     {0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0},
     {ATK_PARAM::ATK_PARAM_FLY, 3.0f, 0.14f, 3.0f, 0.14f, 0.0f, 0.0f, 0, 0}
@@ -135,6 +136,7 @@ void cPl19::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
+/* Eight blows. */
 void cPl19::r1_lAttack()
 {
     switch (rno2) {
@@ -202,6 +204,7 @@ void cPl19::r1_lAttackBack()
     }
 }
 
+/* A blow in the air; begun on the way down it lifts it a little. */
 void cPl19::r1_lAttackJump()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -245,6 +248,7 @@ void cPl19::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* It jumps up a little more, comes down with a heavy blow (2, 3) and lands (4, 5). */
 void cPl19::r1_hAttackJump()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -330,6 +334,7 @@ void cPl19::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* The eight blows of the light attack one after the other, without a way back between them. */
 void cPl19::r1_Attack_ryuha0()
 {
     u32 motionNo;
@@ -369,9 +374,9 @@ void cPl19::r1_Attack_ryuha0()
             if (seq & PL_SEQ_ATK_R_EFF)
                 effect_sys.emi_set(EFF_RYUHA0_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-            f32 seFrame[8] = {20.0f, 15.0f, 24.0f, 24.0f, 31.0f, 20.0f, 23.0f, 53.0f};
-            f32 hitFrame = seFrame[(motionNo - PL_MOT_L_ATTACK) / 2];
-            if (hitFrame >= 0.0f && motFramePassCheck(hitFrame))
+            f32 seFrameTbl[8] = {20.0f, 15.0f, 24.0f, 24.0f, 31.0f, 20.0f, 23.0f, 53.0f};
+            f32 seFrame = seFrameTbl[(motionNo - PL_MOT_L_ATTACK) / 2];
+            if (seFrame >= 0.0f && motFramePassCheck(seFrame))
                 plSeReq3D(PL_SE_BANK_PLCOM, 182, pos);
             if (motionNo == MOT_L_ATTACK_2 && motFramePassCheck(2.0f))
                 plSeReq3D(PL_SE_BANK_PL, 66, pos);

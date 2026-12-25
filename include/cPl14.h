@@ -32,7 +32,7 @@ public:
     {
         EFF_FLAG_AURA = 0x1, /* style 2 and the super combo */
         EFF_FLAG_SHOT = 0x1, /* style 4: the hawks fly */
-        EFF_FLAG_BODY = 0x2, /* the effect at his feet */
+        EFF_FLAG_BODY = 0x2, /* the one at its feet */
         EFF_FLAG_HAND = 0x4  /* styles 0 and 4: the one at the arm */
     };
 

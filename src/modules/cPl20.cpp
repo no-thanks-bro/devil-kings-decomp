@@ -35,6 +35,7 @@ enum
     EFF_RYUHA0_WEP_2 = 0x434
 };
 
+/* Nothing uses the second one. */
 static ATK_PARAM atkParam[] = {
     {0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0},
     {ATK_PARAM::ATK_PARAM_FLY, 3.0f, 0.14f, 3.0f, 0.14f, 0.0f, 0.0f, 0, 0}
@@ -108,6 +109,7 @@ void cPl20::plCk()
     zanzouKindSub = 0;
 }
 
+/* The trail of the weapon; the seventh blow has another one. */
 void cPl20::seqFreeChk(u32 seq)
 {
     if (seq & PL_SEQ_ATK_R_EFF) {
@@ -142,6 +144,7 @@ void cPl20::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
+/* Eight blows. */
 void cPl20::r1_lAttack()
 {
     u32 motionNo;
@@ -210,6 +213,7 @@ void cPl20::r1_lAttackBack()
     }
 }
 
+/* A blow in the air; begun on the way down it lifts it a little. */
 void cPl20::r1_lAttackJump()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -253,6 +257,7 @@ void cPl20::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* It jumps up a little more, comes down with a heavy blow (2, 3) and lands (4, 5). */
 void cPl20::r1_hAttackJump()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -337,6 +342,7 @@ void cPl20::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* The eight blows of the light attack one after the other, without a way back between them. */
 void cPl20::r1_Attack_ryuha0()
 {
     u32 motionNo;
@@ -384,9 +390,9 @@ void cPl20::r1_Attack_ryuha0()
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motionNo == MOT_L_ATTACK_8 && motFramePassCheck(0.0f))
                 effect_sys.emi_set(EFF_RYUHA0_HIT_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-            f32 seFrame[8] = {12.0f, 6.0f, 4.0f, 24.0f, 13.0f, 16.0f, 10.0f, 3.0f};
-            f32 hitFrame = seFrame[(motionNo - PL_MOT_L_ATTACK) / 2];
-            if (hitFrame >= 0.0f && motFramePassCheck(hitFrame))
+            f32 seFrameTbl[8] = {12.0f, 6.0f, 4.0f, 24.0f, 13.0f, 16.0f, 10.0f, 3.0f};
+            f32 seFrame = seFrameTbl[(motionNo - PL_MOT_L_ATTACK) / 2];
+            if (seFrame >= 0.0f && motFramePassCheck(seFrame))
                 plSeReq3D(PL_SE_BANK_PLCOM, 182, pos);
             if (motionNo == MOT_L_ATTACK_2 && motFramePassCheck(2.0f))
                 plSeReq3D(PL_SE_BANK_PL, 66, pos);

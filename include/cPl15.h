@@ -40,21 +40,26 @@ public:
 
     enum /* ckPlFlagBits */
     {
-        CK_RYUHA4 = 0x1, /* the doubles of the fourth style are there */
-        CK_RYUHA0 = 0x2,
+        CK_RYUHA4 = 0x1, /* the whirlwind of the style 4 is there */
+        CK_RYUHA0 = 0x2, /* the style 0 runs: its effects are there */
         CK_CHAIN_R = 0x4, /* the chains are drawn */
         CK_CHAIN_L = 0x8,
         CK_WEP_EFF_R = 0x10, /* the effect of each weapon */
         CK_WEP_EFF_L = 0x20,
         CK_WEP_EFF_EVENT_R = 0x40, /* the same in a scene */
         CK_WEP_EFF_EVENT_L = 0x80,
-        CK_ARMOR = 0x100, /* the armor of the fifth style lasts */
-        CK_COMBO_TIMER_STOP = 0x200
+        CK_ARMOR = 0x100, /* the pieces of armor of the style 5 are there */
+        CK_COMBO_TIMER_STOP = 0x200 /* the style 0 has stopped the time of the combo */
     };
     enum
     {
-        ARMOR_MAX = 4,   /* pieces of armor */
-        WEP_NO_ARMOR = 6 /* the first of them in plWep */
+        ARMOR_MAX = 4 /* pieces of armor */
+    };
+    enum /* plWep */
+    {
+        WEP_KAGE = 2, /* its three doubles (cPlWep1505) */
+        WEP_WING = 5, /* the wings with which it glides (cPlWep1507) */
+        WEP_ARMOR = 6 /* the pieces of armor (cPlWep1500) */
     };
 
     s8 get_ArmorNum() { return armorNum; }
@@ -67,7 +72,7 @@ public:
     u8 nextAtkOk;         /* 0x16F6: the next light attack in the air can follow */
     s8 hitRyuha3Time;     /* 0x16F7: frames after a blow in which it can vanish */
     s8 armorOnNum;        /* 0x16F8: how many of them are drawn */
-    s8 armorNum;          /* 0x16F9: pieces of armor that it still has */
+    s8 armorNum;          /* 0x16F9: how many there shall be, all or none (not cPl::armorNum) */
     /* size 0x1700 */
 };
 

@@ -91,7 +91,6 @@ enum
 /* Bits of _Motion::seqFlag */
 enum
 {
-    SEQ_EFF = 0x1000000, /* the moment for an effect or a blow of the motion */
     SEQ_TRACK_R = 0x2000000,
     SEQ_TRACK_L = 0x4000000,
     SEQ_CHAIN_R = 0x8000000,
@@ -102,10 +101,12 @@ enum
 enum
 {
     RYUHA3 = 3,              /* the style in which it vanishes */
-    RYUHA5 = 5,              /* the style that gives it armor */
-    ARMOR_TIME = 900,        /* how many frames the armor lasts */
+    RYUHA4 = 4,              /* the whirlwind */
+    RYUHA5 = 5,              /* the pieces of armor */
+    ARMOR_TIME = 900,        /* how many frames they stay */
     SP_COMBO_TIME = 210,
-    HIT_RYUHA3_TIME = 10
+    HIT_RYUHA3_TIME = 10,
+    EVENT_7D2 = 0x7D2        /* cPl::plEventFileCode: the scene in which it makes no sound while it stands */
 };
 
 static ATK_PARAM atkParam[] = {
@@ -171,31 +172,31 @@ void cPl15::CreateWeapon()
         plWep[1]->wepNo = 1;
         plWep[1]->subKind = 0;
     }
-    get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, isEmPl));
-    plWep[2]->zanzouOn = 0;
-    plWep[2]->wepNo = 0;
-    kage = dynamic_cast<cPlWep1505 *>(get_pPlWep()[2]);
+    get_pPlWep()[WEP_KAGE] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, isEmPl));
+    plWep[WEP_KAGE]->zanzouOn = 0;
+    plWep[WEP_KAGE]->wepNo = 0;
+    kage = dynamic_cast<cPlWep1505 *>(get_pPlWep()[WEP_KAGE]);
     kage->kageNo = 0;
-    get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, isEmPl));
-    plWep[3]->zanzouOn = 0;
-    plWep[3]->wepNo = 1;
-    kage = dynamic_cast<cPlWep1505 *>(get_pPlWep()[3]);
+    get_pPlWep()[WEP_KAGE + 1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, isEmPl));
+    plWep[WEP_KAGE + 1]->zanzouOn = 0;
+    plWep[WEP_KAGE + 1]->wepNo = 1;
+    kage = dynamic_cast<cPlWep1505 *>(get_pPlWep()[WEP_KAGE + 1]);
     kage->kageNo = 1;
-    get_pPlWep()[4] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, isEmPl));
-    plWep[4]->zanzouOn = 0;
-    plWep[4]->wepNo = 1;
-    kage = dynamic_cast<cPlWep1505 *>(get_pPlWep()[4]);
+    get_pPlWep()[WEP_KAGE + 2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, isEmPl));
+    plWep[WEP_KAGE + 2]->zanzouOn = 0;
+    plWep[WEP_KAGE + 2]->wepNo = 1;
+    kage = dynamic_cast<cPlWep1505 *>(get_pPlWep()[WEP_KAGE + 2]);
     kage->kageNo = 2;
-    get_pPlWep()[5] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_07, isEmPl));
-    plWep[5]->zanzouOn = 0;
-    plWep[5]->wepNo = 0;
-    for (u16 i = 0; i < 2; i++) {
+    get_pPlWep()[WEP_WING] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_07, isEmPl));
+    plWep[WEP_WING]->zanzouOn = 0;
+    plWep[WEP_WING]->wepNo = 0;
+    for (u16 i = 0; i < RYUHA_MAX; i++) {
         if (ryuhaNo[i] == RYUHA5) {
             for (u16 j = 0; j < ARMOR_MAX; j++) {
-                get_pPlWep()[WEP_NO_ARMOR + j] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_ARMOR, isEmPl));
-                plWep[WEP_NO_ARMOR + j]->zanzouOn = 0;
-                plWep[WEP_NO_ARMOR + j]->subKind = 1;
-                cPlWep1500 *armor = dynamic_cast<cPlWep1500 *>(plWep[WEP_NO_ARMOR + j]);
+                get_pPlWep()[WEP_ARMOR + j] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_ARMOR, isEmPl));
+                plWep[WEP_ARMOR + j]->zanzouOn = 0;
+                plWep[WEP_ARMOR + j]->subKind = 1;
+                cPlWep1500 *armor = dynamic_cast<cPlWep1500 *>(plWep[WEP_ARMOR + j]);
                 armor->armorNo = j;
             }
         }
@@ -267,6 +268,7 @@ void cPl15::Release()
     commonRelease();
 }
 
+/* What each frame needs: the end of the style 0 and of the pieces of armor, and the style 3, which only starts here. */
 void cPl15::plCk()
 {
     if (ck_PlFlag(CK_RYUHA0) == 1 && !((plStatusOld & PL_STATUS_RYUHA) && nowAttackType == CPL_ATK_TYPE_RYUHA0)) {
@@ -287,6 +289,7 @@ void cPl15::plCk()
         hitRyuha3Time = HIT_RYUHA3_TIME;
     else if (hitRyuha3Time > 0)
         hitRyuha3Time--;
+    /* Just hit by a blow it can vanish; else there is only a sound and an effect */
     if (rno1 != PL_RNO1_EVENT && cPl15_Keyck_ryuha3_0() == 1) {
         u8 idx = get_ryuhaIdx(RYUHA3);
         if (!((plStatusOld & PL_STATUS_RYUHA) && nowAttackType == CPL_ATK_TYPE_RYUHA3) &&
@@ -313,10 +316,10 @@ void cPl15::plCk()
         if (ckPlFlagBits & CK_ARMOR)
             set_SpStatData_1(SP_STAT_NO_GAUGE_ADD, 0.0f);
     }
-    if (plEventFileCode != 0x7D2 && motion.motion[MOTION_HALF_0].motionNo == PL_MOT_WAIT &&
+    if (plEventFileCode != EVENT_7D2 && motion.motion[MOTION_HALF_0].motionNo == PL_MOT_WAIT &&
         motFramePassCheck(146.0f) == 1)
         plSeReq3D(PL_SE_BANK_PL, 5, pos);
-    if (rno1 == PL_RNO1_WAIT || (plFlag & PLFLG_UMA)) {
+    if (rno1 == PL_RNO1_WAIT || (plFlag & PLFLG_UMA)) { /* both the same */
         zanzouKindSub = 0;
         zanzouKind = 0;
     } else {
@@ -325,6 +328,8 @@ void cPl15::plCk()
     }
 }
 
+/* What the weapons leave behind and their chains, when the sequence asks for them. The effect of each weapon is there as
+   long as the player is seen, that of the left one not while it glides; in a scene they are of its own. */
 void cPl15::seqFreeChk(u32 seq)
 {
     u8 group;
@@ -409,6 +414,7 @@ void cPl15::seqFreeChk(u32 seq)
     }
 }
 
+/* The effect of the weapons 2, 4 and 5. flag: the bit for the left or the right one, CK_WEP_EFF_EVENT_... in a scene. */
 void cPl15::AttrWepEffSet(u32 flag)
 {
     u32 effNo;
@@ -502,6 +508,7 @@ void cPl15::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
+/* Eight blows; the steps 4 to 6 also hit with the foot and the body. */
 void cPl15::r1_lAttack()
 {
     switch (rno2) {
@@ -531,11 +538,11 @@ void cPl15::r1_lAttack()
             case 4:
                 if (frame >= 17.0f && frame <= 22.0f) {
                     ATK_CK_WORK work;
-                    VEC from = {0.0f, 0.0f, 0.0f, 1.0f};
-                    VEC to;
-                    sceVu0ApplyMatrix(to, getPartsPtr(PL_PARTS_FOOT_R)->get_oldLMat()[0], from);
-                    sceVu0ApplyMatrix(from, getPartsPtr(PL_PARTS_FOOT_R)->getWMat2()[0], from);
-                    pl_AttackCk(&work, 8.0f, from, to, CPL_ATK_TYPE_L, attackStep, 10);
+                    VEC atkPos = {0.0f, 0.0f, 0.0f, 1.0f};
+                    VEC oldPos;
+                    sceVu0ApplyMatrix(oldPos, getPartsPtr(PL_PARTS_FOOT_R)->get_oldLMat()[0], atkPos);
+                    sceVu0ApplyMatrix(atkPos, getPartsPtr(PL_PARTS_FOOT_R)->getWMat2()[0], atkPos);
+                    pl_AttackCk(&work, 8.0f, atkPos, oldPos, CPL_ATK_TYPE_L, attackStep, 10);
                 }
                 if (motFramePassCheck(16.0f))
                     effect_sys.emi_set(EFF_L_ATTACK_KICK, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
@@ -544,11 +551,11 @@ void cPl15::r1_lAttack()
             case 5:
                 if (frame >= 5.0f && frame <= 16.0f) {
                     ATK_CK_WORK work;
-                    VEC from = {0.0f, 0.0f, 0.0f, 1.0f};
-                    VEC to;
-                    sceVu0ApplyMatrix(to, getPartsPtr(PL_PARTS_FOOT_R)->get_oldLMat()[0], from);
-                    sceVu0ApplyMatrix(from, getPartsPtr(PL_PARTS_FOOT_R)->getWMat2()[0], from);
-                    pl_AttackCk(&work, 8.0f, from, to, CPL_ATK_TYPE_L, attackStep, 10);
+                    VEC atkPos = {0.0f, 0.0f, 0.0f, 1.0f};
+                    VEC oldPos;
+                    sceVu0ApplyMatrix(oldPos, getPartsPtr(PL_PARTS_FOOT_R)->get_oldLMat()[0], atkPos);
+                    sceVu0ApplyMatrix(atkPos, getPartsPtr(PL_PARTS_FOOT_R)->getWMat2()[0], atkPos);
+                    pl_AttackCk(&work, 8.0f, atkPos, oldPos, CPL_ATK_TYPE_L, attackStep, 10);
                 }
                 if (motFramePassCheck(6.0f))
                     effect_sys.emi_set(EFF_L_ATTACK_KICK_2, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
@@ -557,11 +564,11 @@ void cPl15::r1_lAttack()
             case 6:
                 if (frame >= 23.0f && frame <= 35.0f) {
                     ATK_CK_WORK work;
-                    VEC from = {0.0f, 10.0f, 0.0f, 1.0f};
-                    VEC to;
-                    sceVu0ApplyMatrix(to, get_oldLMat()[0], from);
-                    sceVu0ApplyMatrix(from, getWMat2()[0], from);
-                    pl_AttackCk(&work, 8.0f, from, to, CPL_ATK_TYPE_L, attackStep, 10);
+                    VEC atkPos = {0.0f, 10.0f, 0.0f, 1.0f};
+                    VEC oldPos;
+                    sceVu0ApplyMatrix(oldPos, get_oldLMat()[0], atkPos);
+                    sceVu0ApplyMatrix(atkPos, getWMat2()[0], atkPos);
+                    pl_AttackCk(&work, 8.0f, atkPos, oldPos, CPL_ATK_TYPE_L, attackStep, 10);
                 }
                 if (motFramePassCheck(23.0f))
                     effect_sys.emi_set(EFF_L_ATTACK_KICK, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
@@ -598,13 +605,14 @@ void cPl15::r1_lAttackBack()
     }
 }
 
-/* When and from which part of it the shots of the second light attack start */
+/* When and from which part of it the shots of the second attack start */
 struct L2_SHOT
 {
     f32 frame;  /* 0x0: negative behind the last one */
     u8 partsNo; /* 0x4 */
 };
 
+/* Eight blows; in each of them two to eight shots fly straight ahead. */
 void cPl15::r1_l2Attack()
 {
     u32 motNo;
@@ -707,6 +715,7 @@ void cPl15::r1_l2AttackBack()
     }
 }
 
+/* Three blows in the air; the third lifts it up, and so does each one that hits. */
 void cPl15::r1_lAttackJump()
 {
     int motNo[] = {MOT_L_ATTACK_JUMP, MOT_L_ATTACK_JUMP + 1, MOT_L_ATTACK_JUMP + 2};
@@ -714,7 +723,7 @@ void cPl15::r1_lAttackJump()
     switch (rno2) {
     case 0: {
         int no = motNo[attackStep];
-        if (attackStep <= 0)
+        if (attackStep <= 0) /* both the same */
             motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, 0);
         else
             motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, 0);
@@ -771,7 +780,7 @@ void cPl15::r1_lAttackJump()
             if (attackStep > 3)
                 attackStep = 3;
             if (attackStep == 3) {
-                if (motFramePassCheck(5.0f)) {
+                if (motFramePassCheck(5.0f)) { /* nothing happens at this frame */
                 }
             }
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
@@ -791,6 +800,7 @@ void cPl15::r1_lAttackJump()
     }
 }
 
+/* It stops in the air, falls down with a heavy blow (2, 3) and lands (4, 5). */
 void cPl15::r1_hAttackJump()
 {
     switch (rno2) {
@@ -849,7 +859,7 @@ void cPl15::r1_hAttackJump()
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_H);
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
-        if (seq & SEQ_EFF)
+        if (seq & PL_SEQ_EFF)
             effect_sys.emi_set(EFF_H_ATTACK_JUMP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (seq & (PL_SEQ_CANCEL_NORM | PL_SEQ_CANCEL_ATK))
@@ -860,6 +870,7 @@ void cPl15::r1_hAttackJump()
     }
 }
 
+/* Three blows while it glides. */
 void cPl15::r1_lAttackKakku()
 {
     int motNo[] = {MOT_L_ATTACK_KAKKU, MOT_L_ATTACK_KAKKU + 1, MOT_L_ATTACK_KAKKU + 2};
@@ -914,7 +925,7 @@ void cPl15::r1_lAttackKakku()
                 attackStep = 3;
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
             if (attackStep == 3) {
-                if (motFramePassCheck(8.0f)) {
+                if (motFramePassCheck(8.0f)) { /* nothing happens at this frame */
                 }
             }
             int stat;
@@ -928,6 +939,7 @@ void cPl15::r1_lAttackKakku()
     }
 }
 
+/* A heavy one while it glides; it counts as a light one in the air (CPL_ATK_TYPE_JUMP_L). */
 void cPl15::r1_hAttackKakku()
 {
     zanzouKindSub = 0;
@@ -967,13 +979,14 @@ void cPl15::r1_hAttackKakku()
                 }
             }
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_H);
-            if (motFramePassCheck(12.0f)) {
+            if (motFramePassCheck(12.0f)) { /* nothing happens at this frame */
             }
         }
         break;
     }
 }
 
+/* It throws the right weapon on its chain and pulls the enemies near. */
 void cPl15::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1033,6 +1046,7 @@ void cPl15::r1_Attack_ryuha0()
     checkPadChangeAction(&seq);
 }
 
+/* It digs itself in, goes on unseen for 30 frames (2), and jumps out with a blow that throws the enemies up (3, 4). */
 void cPl15::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1107,6 +1121,7 @@ void cPl15::r1_Attack_ryuha1()
     }
 }
 
+/* The ground above it while it digs; timer2 is below 0 as long as it is not down yet. */
 void cPl15::moguri_eff_set()
 {
     if (timer2 >= 0) {
@@ -1118,6 +1133,7 @@ void cPl15::moguri_eff_set()
     }
 }
 
+/* A flash of light in front of it that dazes the enemies. */
 void cPl15::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1161,6 +1177,8 @@ void cPl15::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
+/* Out of a blow that has hit it: it fades away and gets some life back (0 to 2), appears above the place (3, 4), falls
+   down (5, 6) and lands (7, 8). */
 void cPl15::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1277,6 +1295,7 @@ void cPl15::r1_Attack_ryuha3()
     checkPadChangeAction(&seq);
 }
 
+/* The whirlwind (cPlWep1505). */
 void cPl15::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1310,6 +1329,7 @@ void cPl15::r1_Attack_ryuha4()
     checkPadChangeAction(&seq);
 }
 
+/* For a while pieces of armor move with it and hurt who touches them (cPlWep1500). */
 void cPl15::r1_Attack_ryuha5()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1358,6 +1378,8 @@ void cPl15::r1_Attack_ryuha5()
     checkPadChangeAction(&seq);
 }
 
+/* Its three doubles strike all around it (cPlWep1505), and the stick moves it (2, 3); a blow that gets wider in each frame ends
+   it (4, 5). */
 void cPl15::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
@@ -1370,9 +1392,9 @@ void cPl15::r1_spCombo()
         rno2++;
         attackStep = 1;
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_SP);
-        plWep[2]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
-        plWep[3]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
-        plWep[4]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
+        plWep[WEP_KAGE]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
+        plWep[WEP_KAGE + 1]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
+        plWep[WEP_KAGE + 2]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
         resetWepMove();
         Show();
         motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f,
@@ -1480,15 +1502,16 @@ void cPl15::r1_spCombo()
 void cPl15::sp_end()
 {
     set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
-    plWep[2]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
-    plWep[3]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
-    plWep[4]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
+    plWep[WEP_KAGE]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
+    plWep[WEP_KAGE + 1]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
+    plWep[WEP_KAGE + 2]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
     effect_sys.eff_del(EFF_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
     effect_sys.eff_del(EFF_SP_COMBO_BODY, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
     resetEvtCam();
     plSpComboEndProc();
 }
 
+/* Which weapons hit in this frame; in the style 4 always the left one. */
 void cPl15::setDefaultWepAttack(u8 no)
 {
     switch (nowAttackType) {
@@ -1505,6 +1528,7 @@ void cPl15::setDefaultWepAttack(u8 no)
     }
 }
 
+/* The button of the style together with R1. */
 int cPl15::cPl15_Keyck_ryuha3_0()
 {
     if ((padBitTrg & get_RyuhaBatton(RYUHA3)) && (padBit & PL_PAD_BIT_R1))
@@ -1512,10 +1536,11 @@ int cPl15::cPl15_Keyck_ryuha3_0()
     return 0;
 }
 
+/* The style 3 never starts with its button alone: plCk() does it. */
 int cPl15::plRyuhaOkCk(u8 no)
 {
     switch (no) {
-    case 4:
+    case RYUHA4:
         if (ck_PlFlag(CK_RYUHA4))
             return 0;
         break;

@@ -80,13 +80,13 @@ enum
 {
     SEQ_VANISH = PL_SEQ_EFF,   /* the weapon, in style 2 the player too, is not to be seen */
     SEQ_WEP_EFF = 0x10000000,
-    SEQ_WEP_OUT = 0x40000000   /* the weapon is in his hand */
+    SEQ_WEP_OUT = 0x40000000   /* the weapon is in its hand */
 };
 
 /* ckPlFlagBits: the styles that run */
 enum
 {
-    CK_RYUHA0 = 0x1,
+    CK_RYUHA0 = 0x1, /* and the style 4 */
     CK_RYUHA1 = 0x2,
     CK_RYUHA2 = 0x4,
     CK_RYUHA3 = 0x8
@@ -260,6 +260,7 @@ void cPl14::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
+/* Eight blows; the last one throws the enemies down. */
 void cPl14::r1_lAttack()
 {
     switch (rno2) {
@@ -328,6 +329,7 @@ void cPl14::r1_lAttackBack()
     }
 }
 
+/* A blow in the air; begun on the way down it lifts it a little. */
 void cPl14::r1_lAttackJump()
 {
     switch (rno2) {
@@ -370,6 +372,7 @@ void cPl14::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* It jumps up a little more, comes down with a heavy blow (2, 3) and lands (4, 5). */
 void cPl14::r1_hAttackJump()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -444,6 +447,7 @@ void cPl14::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* It sends out a hawk that flies straight ahead. */
 void cPl14::r1_Attack_ryuha0()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA0);
@@ -519,6 +523,8 @@ void cPl14::r1_Attack_ryuha0()
     }
 }
 
+/* A blow (0, 1), then quick ones, one of three motions each time, as long as the button is hit often enough (2, 3), and a
+   last one that throws the enemies away (4, 5). */
 void cPl14::r1_Attack_ryuha1()
 {
     u8 motionNo;
@@ -609,8 +615,8 @@ void cPl14::r1_Attack_ryuha1()
             effect_sys.emi_set(EFF_WEP, NULL, NULL, plWep[WEP_SWORD]->getPartsPtr(0)->worldMat, plWep[WEP_SWORD], 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (motFramePassCheck(15.0f) == 1) {
-            effTimer = 1;
-            effFlag = 1;
+            effTimer = 1; /* here it only says that the effects come */
+            effFlag = 1;  /* nothing reads it */
         }
         if (motFramePassCheck(29.0f) == 1)
             effTimer = 0;
@@ -630,6 +636,7 @@ void cPl14::r1_Attack_ryuha1()
     }
 }
 
+/* It vanishes for a while and strikes; from frame 6 to 18 the step goes on in every second frame, up to 8. */
 void cPl14::r1_Attack_ryuha2()
 {
     u32 seq;
@@ -701,6 +708,7 @@ void cPl14::r1_Attack_ryuha2()
     effTimer %= 100;
 }
 
+/* A heavy blow that reaches far to both sides and that no guard stops. */
 void cPl14::r1_Attack_ryuha3()
 {
     VEC effPos = {0.0f, 0.0f, 30.0f, 1.0f}; /* not used */
@@ -746,6 +754,7 @@ void cPl14::r1_Attack_ryuha3()
     }
 }
 
+/* As the style 0, but one hawk after the other (frames 47 to 83), each up to 30 degrees to the side. */
 void cPl14::r1_Attack_ryuha4()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA4);
@@ -823,6 +832,8 @@ void cPl14::r1_Attack_ryuha4()
     }
 }
 
+/* It gathers strength (0 to 3) and strikes everybody around it (6, 7). Nothing leads to the steps 4 and 5: there the blow would
+   wait as long as the button is held. */
 void cPl14::r1_spCombo()
 {
     u32 seq;
@@ -958,6 +969,8 @@ void cPl14::r1_spCombo()
     effTimer %= 100;
 }
 
+/* What each frame needs: the effects of the weapons 2, 4 and 5, the sword in the hand or in its sheath, and the end of a style
+   that was broken off. */
 void cPl14::plCk()
 {
     u8 group;
@@ -1029,7 +1042,7 @@ void cPl14::plCk()
         }
     }
     if (nowAttackType != CPL_ATK_TYPE_RYUHA1 && ck_PlFlag(CK_RYUHA1) == 1) {
-        ckPlFlagBits &= ~CK_RYUHA0;
+        ckPlFlagBits &= ~CK_RYUHA0; /* a slip: CK_RYUHA1 stays set */
         if (check_EmPl() != 1)
             plWep[WEP_SWORD]->alpha = ALPHA_OPAQUE;
     }
@@ -1045,11 +1058,13 @@ void cPl14::plCk()
     }
 }
 
+/* The button of the style is hit again. */
 int cPl14::cPl14_Keyck_ryuha1_0()
 {
     return (padBitTrg & get_RyuhaBatton(1)) != 0;
 }
 
+/* The button is still held. */
 int cPl14::cPl14_Keyck_sp_0()
 {
     if (padBit & PL_PAD_BIT_SPECIAL)

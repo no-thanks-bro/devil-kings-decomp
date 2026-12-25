@@ -529,31 +529,31 @@ void cPl09::r1_lAttack()
             case 4:
                 if (seq & PL_SEQ_EFF) {
                     ATK_CK_WORK work;
-                    VEC from = {0.0f, 0.0f, 0.0f, 1.0f};
-                    VEC to;
-                    sceVu0ApplyMatrix(to, getPartsPtr(PL_PARTS_FOOT_R)->get_oldLMat()[0], from);
-                    sceVu0ApplyMatrix(from, getPartsPtr(PL_PARTS_FOOT_R)->getWMat2()[0], from);
-                    pl_AttackCk(&work, 8.0f, from, to, CPL_ATK_TYPE_L, attackStep, 10);
+                    VEC atkPos = {0.0f, 0.0f, 0.0f, 1.0f};
+                    VEC oldPos;
+                    sceVu0ApplyMatrix(oldPos, getPartsPtr(PL_PARTS_FOOT_R)->get_oldLMat()[0], atkPos);
+                    sceVu0ApplyMatrix(atkPos, getPartsPtr(PL_PARTS_FOOT_R)->getWMat2()[0], atkPos);
+                    pl_AttackCk(&work, 8.0f, atkPos, oldPos, CPL_ATK_TYPE_L, attackStep, 10);
                 }
                 break;
             case 5:
                 if (seq & PL_SEQ_EFF) {
                     ATK_CK_WORK work;
-                    VEC from = {0.0f, 0.0f, 0.0f, 1.0f};
-                    VEC to;
-                    sceVu0ApplyMatrix(to, getPartsPtr(PL_PARTS_FOOT_R)->get_oldLMat()[0], from);
-                    sceVu0ApplyMatrix(from, getPartsPtr(PL_PARTS_FOOT_R)->getWMat2()[0], from);
-                    pl_AttackCk(&work, 8.0f, from, to, CPL_ATK_TYPE_L, attackStep, 10);
+                    VEC atkPos = {0.0f, 0.0f, 0.0f, 1.0f};
+                    VEC oldPos;
+                    sceVu0ApplyMatrix(oldPos, getPartsPtr(PL_PARTS_FOOT_R)->get_oldLMat()[0], atkPos);
+                    sceVu0ApplyMatrix(atkPos, getPartsPtr(PL_PARTS_FOOT_R)->getWMat2()[0], atkPos);
+                    pl_AttackCk(&work, 8.0f, atkPos, oldPos, CPL_ATK_TYPE_L, attackStep, 10);
                 }
                 break;
             case 6:
                 if (seq & PL_SEQ_EFF) {
                     ATK_CK_WORK work;
-                    VEC from = {0.0f, 10.0f, 0.0f, 1.0f};
-                    VEC to;
-                    sceVu0ApplyMatrix(to, get_oldLMat()[0], from);
-                    sceVu0ApplyMatrix(from, getWMat2()[0], from);
-                    pl_AttackCk(&work, 8.0f, from, to, CPL_ATK_TYPE_L, attackStep, 10);
+                    VEC atkPos = {0.0f, 10.0f, 0.0f, 1.0f};
+                    VEC oldPos;
+                    sceVu0ApplyMatrix(oldPos, get_oldLMat()[0], atkPos);
+                    sceVu0ApplyMatrix(atkPos, getWMat2()[0], atkPos);
+                    pl_AttackCk(&work, 8.0f, atkPos, oldPos, CPL_ATK_TYPE_L, attackStep, 10);
                 }
                 break;
             case 7:
