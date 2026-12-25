@@ -47,7 +47,7 @@ enum
     EFF_RYUHA1_JUMP_2 = 0x15C,
     EFF_SP_COMBO_END_2 = 0x15E,
     EFF_GROUND_HIT = 0x15F,
-    EFF_SP_COMBO_WEP = 0x160,
+    EFF_ZANZOU = 0x160,
     EFF_RYUHA2 = 0x161,
     EFF_RYUHA0 = 0x166,
     EFF_RYUHA1 = 0x167,
@@ -65,7 +65,7 @@ enum
     EFF_RYUHA4 = 0x1C3,
     EFF_RYUHA4_2 = 0x1C4,
     EFF_RYUHA4_3 = 0x1C6,
-    EFF_TRACK = 0x1D3, /* what the weapon leaves behind */
+    EFF_ZANZOU_4 = 0x1D3, /* what the weapon leaves behind */
     EFF_L_ATTACK_JUMP_3 = 0x221,
     EFF_RYUHA4_4 = 0x226,
     EFF_WEP2 = 0x254,
@@ -1400,9 +1400,9 @@ void cPl09::r1_spCombo()
                                this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set_tnd(EFF_CHAIN, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, NULL, plWep[1]->getPartsPtr(1)->worldMat,
                                this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO_WEP, NULL, NULL, plWep[0]->getPartsPtr(1)->worldMat, plWep[0], 0,
+        effect_sys.emi_set(EFF_ZANZOU, NULL, NULL, plWep[0]->getPartsPtr(1)->worldMat, plWep[0], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO_WEP, NULL, NULL, plWep[1]->getPartsPtr(1)->worldMat, plWep[1], 0,
+        effect_sys.emi_set(EFF_ZANZOU, NULL, NULL, plWep[1]->getPartsPtr(1)->worldMat, plWep[1], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_COMBO_WEP_2, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -1440,8 +1440,8 @@ void cPl09::r1_spCombo()
         resetWepMove();
         motion.setMotion(motionPtr, MOT_SP_COMBO_END, NULL, 0, sequencePtr, MOT_SP_COMBO_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
-        effect_sys.eff_del(EFF_SP_COMBO_WEP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[0]->getPartsPtr(1)->worldMat, plWep[0], 0);
-        effect_sys.eff_del(EFF_SP_COMBO_WEP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[1]->getPartsPtr(1)->worldMat, plWep[1], 0);
+        effect_sys.eff_del(EFF_ZANZOU, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[0]->getPartsPtr(1)->worldMat, plWep[0], 0);
+        effect_sys.eff_del(EFF_ZANZOU, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[1]->getPartsPtr(1)->worldMat, plWep[1], 0);
         effect_sys.eff_del(EFF_SP_COMBO_WEP_2, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[0]->getPartsPtr(0)->worldMat, plWep[0],
                            0);
         effect_sys.eff_del(EFF_SP_COMBO_WEP_2, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[1]->getPartsPtr(0)->worldMat, plWep[1],
@@ -1567,14 +1567,14 @@ void cPl09::eff_track_ck()
     if (seq & SEQ_TRACK_R) {
         for (i = 0; i < (u32)defaultWepNum; i++) {
             if (plWep[i]->wepNo == 0)
-                effect_sys.emi_set(EFF_TRACK, NULL, NULL, plWep[i]->getPartsPtr(0)->worldMat, plWep[i],
+                effect_sys.emi_set(EFF_ZANZOU_4, NULL, NULL, plWep[i]->getPartsPtr(0)->worldMat, plWep[i],
                                    0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, cEFF_SYSTEM::EMI_SET_KEEP, 2);
         }
     }
     if (seq & SEQ_TRACK_L) {
         for (i = 0; i < (u32)defaultWepNum; i++) {
             if (plWep[i]->wepNo != 0)
-                effect_sys.emi_set(EFF_TRACK, NULL, NULL, plWep[i]->getPartsPtr(0)->worldMat, plWep[i],
+                effect_sys.emi_set(EFF_ZANZOU_4, NULL, NULL, plWep[i]->getPartsPtr(0)->worldMat, plWep[i],
                                    0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, cEFF_SYSTEM::EMI_SET_KEEP, 2);
         }
     }

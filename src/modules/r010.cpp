@@ -45,8 +45,7 @@ enum
 /* The effects of the room. */
 enum
 {
-    EFF_DOOR_BREAK = 293,
-    EFF_START = 646
+    EFF_DOOR_BREAK = 293
 };
 
 /* The voice that is heard from time to time. */
@@ -132,7 +131,7 @@ void r010::r_Initialize()
     pos[1] = 155.0f;
     pos[2] = 1500.0f;
     pos[3] = 1.0f;
-    effect_sys.emi_set(EFF_START, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
+    effect_sys.emi_set(EFF_R010_START, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
     set_StMsg(MSG_START_0, -1);
     set_StMsg(MSG_START_1, -1);
     timer = 0;

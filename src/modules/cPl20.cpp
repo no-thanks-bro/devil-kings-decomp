@@ -13,13 +13,13 @@
 /* The effects */
 enum
 {
-    EFF_ZANZOU = 0x378,
+    EFF_ZANZOU_PL20 = 0x378,
     EFF_RYUHA0_WEP = 0x42C,
     EFF_L_ATTACK_8 = 0x42D,
     EFF_RYUHA0_HIT_8 = 0x42E,
     EFF_L_ATTACK_7 = 0x430,
     EFF_RYUHA0_HIT_7 = 0x431,
-    EFF_ZANZOU_2 = 0x432,
+    EFF_ZANZOU_PL20_2 = 0x432,
     EFF_GROUND_HIT = 0x433,
     EFF_RYUHA0_WEP_2 = 0x434
 };
@@ -108,7 +108,7 @@ void cPl20::plCk()
 void cPl20::seqFreeChk(u32 seq)
 {
     if (seq & PL_SEQ_ATK_R_EFF) {
-        u32 effNo[2] = {EFF_ZANZOU, EFF_ZANZOU_2};
+        u32 effNo[2] = {EFF_ZANZOU_PL20, EFF_ZANZOU_PL20_2};
         effect_sys.emi_set(effNo[zanzouKind], NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     }

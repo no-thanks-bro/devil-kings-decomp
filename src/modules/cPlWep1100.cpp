@@ -62,9 +62,9 @@ void cPlWep1100::Initialize()
     }
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    zanzouEff[0][0].effNo = 0xC5;
+    zanzouEff[0][0].effNo = EFF_COM_SHOT;
     zanzouEff[1][0].partsNo = 0;
-    zanzouEff[1][0].effNo = 0xC5;
+    zanzouEff[1][0].effNo = EFF_COM_SHOT;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 33;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 33;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 33;

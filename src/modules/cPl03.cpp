@@ -36,7 +36,6 @@ enum
     EFF_CHAOS = 0x1E9,
     EFF_LAND_WATER = 0x210,
     EFF_L_ATTACK_WATER = 0x211,
-    EFF_SP_COMBO_2 = 0x21D,
     EFF_WEP2 = 0x24D,
     EFF_WEP4 = 0x24E,
     EFF_WEP4_2 = 0x24F,
@@ -1175,7 +1174,7 @@ void cPl03::r1_spCombo()
         Flg_on(Sys.stopFlag, STOP_ENEMY);
         plCameraReq(15, 0);
         plFlag |= PLFLG_COMBO_TIMER_STOP;
-        effect_sys.emi_set(EFF_SP_COMBO_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_COM_SP_COMBO_BODY_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_WEP, NULL, NULL, plWep[WEP_CLOAK_STYLE]->getPartsPtr(5)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -1199,7 +1198,7 @@ void cPl03::r1_spCombo()
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 ckPlFlagBits &= ~PL_CK_SP_COMBO;
-                effect_sys.eff_del(EFF_SP_COMBO_2, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
+                effect_sys.eff_del(EFF_COM_SP_COMBO_BODY_2, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
                 effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
                 effect_sys.eff_del(EFF_COM_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
                 resetEvtCam();

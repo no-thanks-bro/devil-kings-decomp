@@ -10,6 +10,12 @@
 /* The effects */
 enum
 {
+    EFF_ZANZOU = 0xD7,
+    EFF_ZANZOU_2 = 0xDA,
+    EFF_ROKU_RENDA_R = 0xDB,
+    EFF_ROKU_RENDA_L = 0xDC,
+    EFF_ZANZOU_5 = 0xE9,
+    EFF_RYUHA1 = 0xEF,
     EFF_WEP1_ROKU = 0x23F, /* while the player holds all six swords */
     EFF_WEP1 = 0x240
 };
@@ -63,17 +69,17 @@ void cPlWep0100::Initialize()
     setAttackTbl(this, no++, 0, 6.0f, 0.0f, 0.0f, 10.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[1][0].partsNo = 0;
-    zanzouEff[1][0].effNo = 0xD7;
+    zanzouEff[1][0].effNo = EFF_ZANZOU;
     zanzouEff[2][0].partsNo = 0;
-    zanzouEff[2][0].effNo = 0xDA;
+    zanzouEff[2][0].effNo = EFF_ZANZOU_2;
     zanzouEff[3][0].partsNo = 0;
-    zanzouEff[3][0].effNo = 0xDB;
+    zanzouEff[3][0].effNo = EFF_ROKU_RENDA_R;
     zanzouEff[4][0].partsNo = 0;
-    zanzouEff[4][0].effNo = 0xDC;
+    zanzouEff[4][0].effNo = EFF_ROKU_RENDA_L;
     zanzouEff[5][0].partsNo = 0;
-    zanzouEff[5][0].effNo = 0xE9;
+    zanzouEff[5][0].effNo = EFF_ZANZOU_5;
     zanzouEff[6][0].partsNo = 0;
-    zanzouEff[6][0].effNo = 0xEF;
+    zanzouEff[6][0].effNo = EFF_RYUHA1;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;

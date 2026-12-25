@@ -31,7 +31,6 @@ enum
     EFF_WEP005 = 0x22,
     EFF_DM_KAITEN = 0x5A,  /* only taken away; nothing starts it */
     EFF_WEP015 = 0x12D,
-    EFF_DM_BOUND = 0x138,
     EFF_WEP009 = 0x181,
     EFF_HINOTAMA = 0x18E, /* it flies on fire */
     EFF_HUTTOBI = 0x19D,  /* what it leaves behind when it flies away */
@@ -4118,7 +4117,7 @@ void cEmBase::em_r1_dm_huttobi_s()
     case 4: /* bounces */
         motion.setMotion(motionPtr, MOT_DM_BOUND_AO, NULL, 0, sequencePtr, MOT_DM_BOUND_AO, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
-        effect_sys.emi_set(EFF_DM_BOUND, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+        effect_sys.emi_set(EFF_COM_BOUND, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         rno2++;
         /* fall through */

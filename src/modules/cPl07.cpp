@@ -52,7 +52,6 @@ enum
     EFF_CHARGE_SHOT_2 = 0x14B,
     EFF_CHARGE_UP = 0x14D,
     EFF_RYUHA2_SHOT = 0x14E,
-    EFF_RYUHA2 = 0x150,
     EFF_GROUND_HIT_WATER = 0x152,
     EFF_RYUHA3_GROUND = 0x153,
     EFF_RYUHA3_SHOT = 0x154,
@@ -64,7 +63,6 @@ enum
     EFF_RYUHA1_SHOT = 0x230,
     EFF_SP_COMBO_HAND_L = 0x231,
     EFF_SP_COMBO_WEP = 0x232,
-    EFF_WEP = 0x237,
     EFF_GROUND_HIT = 0x238,
     EFF_L_ATTACK_8 = 0x239,
     EFF_WEP2 = 0x23A,
@@ -398,7 +396,7 @@ void cPl07::r1_lAttack()
                 if (attackStep == 7)
                     effect_sys.emi_set(EFF_L_ATTACK_7, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 else
-                    effect_sys.emi_set(EFF_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                    effect_sys.emi_set(EFF_COM_WEP_PL07, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
         }
         break;
@@ -647,13 +645,13 @@ void cPl07::r1_lAttackJump()
                 else
                     setRno12(PL_RNO1_JUMP_D, 0);
             } else if (motFramePassCheck(8.0f)) {
-                effect_sys.emi_set(EFF_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_COM_WEP_PL07, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
             if (attackStep > 8)
                 attackStep = 8;
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_L);
             if (motion.motion[MOTION_HALF_0].seqFlag & PL_SEQ_EFF)
-                effect_sys.emi_set(EFF_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_COM_WEP_PL07, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (plFlag & PLFLG_GROUND)
                 setRno12(PL_RNO1_JUMP_LAND, 0);
         }
@@ -1096,7 +1094,7 @@ void cPl07::r1_Attack_ryuha2()
             TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
         else
             tobiNo = TOBI_NONE;
-        effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_COM_LIGHTNING_PL07, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_USERYUHA, 0, pos);
         /* fall through */
     case 1:

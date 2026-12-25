@@ -5,11 +5,6 @@
 #include "cEffSys.h"
 #include "cEmBase.h"
 
-enum
-{
-    EFF_WEP_BOUND = 0x138 /* it hits the ground */
-};
-
 /* rno1 */
 enum
 {
@@ -163,7 +158,7 @@ void cEmWep015::emWepR1_piyo()
             move[2] = 26.0f;
             move[3] = 1.0f;
             sceVu0ApplyMatrix(move, getPartsPtr(PARTS_ROOT)->getWMat2()[0], move);
-            effect_sys.emi_set(EFF_WEP_BOUND, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(EFF_COM_BOUND, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             rno2++;
         }
         break;
@@ -224,7 +219,7 @@ void cEmWep015::emWepR0_die()
             effPos[1] += 20.0f;
             effEnd[1] -= 20.0f;
             effPos[1] = GetPosYStEdAttr(effPos, effEnd, ATARI_GROUND, attr);
-            effect_sys.emi_set(EFF_WEP_BOUND, effPos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(EFF_COM_BOUND, effPos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             CamWork.Start_Shake_Camera();
             rno2++;
         }

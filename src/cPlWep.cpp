@@ -42,7 +42,7 @@ void cPlWep::commonInitialize()
     for (i = 0; i < ZANZOU_EFF_MAX; i++) {
         for (j = 0; j < ZANZOU_EFF_PARTS_MAX; j++) {
             zanzouEff[i][j].partsNo = 0;
-            zanzouEff[i][j].effNo = 0xFFFFFFFF;
+            zanzouEff[i][j].effNo = ZANZOU_EFF_NONE;
         }
     }
     for (i = 0; i < cPl::ATTACK_STEP_MAX; i++) {

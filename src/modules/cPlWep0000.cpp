@@ -47,11 +47,11 @@ void cPlWep0000::Initialize()
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
     if (parentPl->get_WepKind() == WEP_KIND_MOTION)
-        zanzouEff[0][0].effNo = 0xFFFFFFFF;
+        zanzouEff[0][0].effNo = ZANZOU_EFF_NONE;
     else
         zanzouEff[0][0].effNo = EFF_ZANZOU;
     zanzouEff[1][0].partsNo = 0;
-    zanzouEff[1][0].effNo = 0xFFFFFFFF;
+    zanzouEff[1][0].effNo = ZANZOU_EFF_NONE;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;

@@ -55,9 +55,9 @@ void cPlWep0800::Initialize()
     setAttackTbl(this, 1, 0, 6.0f, 0.0f, 0.0f, 10.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][1].partsNo = 0;
-    zanzouEff[0][1].effNo = 0xFFFFFFFF;
+    zanzouEff[0][1].effNo = ZANZOU_EFF_NONE;
     zanzouEff[1][1].partsNo = 0;
-    zanzouEff[1][1].effNo = 0xFFFFFFFF;
+    zanzouEff[1][1].effNo = ZANZOU_EFF_NONE;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;

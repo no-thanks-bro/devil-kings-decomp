@@ -45,7 +45,6 @@ enum
     EFF_ATK_HAJIKARE = 0x178,
     EFF_FEVER_2 = 0x19C,
     EFF_KAKKU_LAND_9 = 0x224,
-    EFF_UMA_L_ATTACK_7 = 0x237,
     EFF_LAND_SAIHOKUTAN = 0x2C4,
     EFF_TAME_16 = 0x37D
 };
@@ -2835,7 +2834,7 @@ void cPl::r1_umalAttack()
                 int id = get_PlId();
                 u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
                 if (id == LORD_RANMARU && (seq & PL_SEQ_EFF))
-                    effect_sys.emi_set(EFF_UMA_L_ATTACK_7, NULL, NULL, partsMat(plWep[0]->getPartsPtr(0)), plWep[0], 0,
+                    effect_sys.emi_set(EFF_COM_WEP_PL07, NULL, NULL, partsMat(plWep[0]->getPartsPtr(0)), plWep[0], 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
         }

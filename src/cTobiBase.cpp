@@ -30,17 +30,14 @@ enum
     EFF_DENJIN_WEP = 0x83, /* from the weapon to the ball */
     EFF_YUMI = 0xB0,
     EFF_BAKUHATU_GROUND = 0x108,
-    EFF_BAKUHATU = 0x109,
     EFF_PL07_ARROW = 0x144, /* + atk.no: for each step of the attack another one */
     EFF_ARROWRAIN_UP = 0x145,
     EFF_ARROW_TAME = 0x14C,
     EFF_LIGHTNING = 0x14F,
-    EFF_LIGHTNING_PL = 0x150, /* cPl07 sets it at himself */
     EFF_LIGHTNING_HIT = 0x151,
     EFF_BIGARROW = 0x155,
     EFF_BIGARROW_HIT = 0x156,
     EFF_SENKO = 0x16D,
-    EFF_IWA_BROKEN = 0x17C,
     EFF_PL07_RYUHA4 = 0x182,
     EFF_KANTSU_HIT = 0x183,
     EFF_ARROW_FULL = 0x18A,
@@ -899,7 +896,7 @@ void cTobiBase::TB_del_eff()
     case EM_ID_TAMA_PL07_LIGHTNING:
         if (!moveStep) {
             effect_sys.eff_del(EFF_LIGHTNING, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
-            effect_sys.eff_del(EFF_LIGHTNING_PL, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+            effect_sys.eff_del(EFF_COM_LIGHTNING_PL07, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         } else {
             effect_sys.eff_del(EFF_LIGHTNING_HIT, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         }
@@ -1260,7 +1257,7 @@ int cTobiBase::Iwa_move()
         /* fall through */
     case IWA_FLY: {
         if (check_damage()) {
-            effect_sys.emi_set(EFF_IWA_BROKEN, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(EFF_COM_IWA_BROKEN, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_IWA, pos, 0, 0, 0, 0);
             timer = 60;
             moveStep++;
@@ -1313,7 +1310,7 @@ int cTobiBase::Iwa_move()
                 else
                     effect_sys.emi_set(EFF_IWA_GROUND, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             } else {
-                effect_sys.emi_set(EFF_IWA_BROKEN, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_COM_IWA_BROKEN, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             }
             SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_IWA, pos, 0, 0, 0, 0);
             /* the pieces */
@@ -1697,7 +1694,7 @@ int cTobiBase::Taiho_move()
                 effect_sys.emi_set(EFF_BAKUHATU_GROUND, getPartsPtr(PARTS_ROOT)->getWMat2()[3], NULL, NULL, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             } else {
-                effect_sys.emi_set(EFF_BAKUHATU, getPartsPtr(PARTS_ROOT)->getWMat2()[3], NULL, NULL, this, 0,
+                effect_sys.emi_set(EFF_COM_BAKUHATU, getPartsPtr(PARTS_ROOT)->getWMat2()[3], NULL, NULL, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             }
             SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_BAKUHATU, pos, 0, 0, 0, 0);
@@ -1895,7 +1892,7 @@ int cTobiBase::Bomb_Drop_move()
     }
     if (Tobi_AtkCk() == 1) {
         effect_sys.eff_del(EFF_BOMB_FIRE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
-        Bomb_atk(pos, atk.power, 20.0f, EFF_BAKUHATU);
+        Bomb_atk(pos, atk.power, 20.0f, EFF_COM_BAKUHATU);
         return 1;
     }
 
@@ -1924,7 +1921,7 @@ int cTobiBase::Bomb_Drop_move()
             Bomb_atk(pos, atk.power, 20.0f, EFF_BAKUHATU_GROUND);
         } else {
             effect_sys.eff_del(EFF_BOMB_FIRE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
-            Bomb_atk(pos, atk.power, 20.0f, EFF_BAKUHATU);
+            Bomb_atk(pos, atk.power, 20.0f, EFF_COM_BAKUHATU);
         }
         return 1;
     }

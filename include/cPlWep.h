@@ -29,11 +29,15 @@ public:
         WEP_FLAG_SHOT = 4, /* the guns of player 04: a bullet goes out */
         WEP_FLAG_CLOTH_RESET = 8
     };
+    enum /* ZANZOU_EFF::effNo */
+    {
+        ZANZOU_EFF_NONE = 0xFFFFFFFF
+    };
     /* The trail that a weapon leaves behind. */
     struct ZANZOU_EFF
     {
         int partsNo; /* 0x0: 0 = the first part */
-        u32 effNo;   /* 0x4: number of the effect, 0xFFFFFFFF = none */
+        u32 effNo;   /* 0x4: number of the effect, or ZANZOU_EFF_NONE */
     };
 
     cPlWep();

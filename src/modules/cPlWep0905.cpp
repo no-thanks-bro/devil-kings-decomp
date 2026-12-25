@@ -25,7 +25,7 @@ enum
 {
     EFF_TYPHOON = 0x4E,
     EFF_TYPHOON_2 = 0x4F,
-    EFF_SP_HAND = 0x158,
+    EFF_SP_COMBO_HAND = 0x158,
     EFF_SP = 0x159,
     EFF_BUNSHIN_END = 0x164,
     EFF_BUNSHIN_SPLIT = 0x165,
@@ -73,9 +73,9 @@ void cPlWep0905::Initialize()
     setAttackTbl(this, 0, 1, 6.0f, 0.0f, 0.0f, 2.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    zanzouEff[0][0].effNo = 0xC5;
+    zanzouEff[0][0].effNo = EFF_COM_SHOT;
     zanzouEff[1][0].partsNo = 0;
-    zanzouEff[1][0].effNo = 0xC5;
+    zanzouEff[1][0].effNo = EFF_COM_SHOT;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 33;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 33;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 33;
@@ -291,7 +291,7 @@ void cPlWep0905::r1_sp()
         if (motion.motion[MOTION_HALF_0].frame >= 14.0f)
             rno2++;
         else if (motion.motion[MOTION_HALF_0].oldFrame < 6.0f && motion.motion[MOTION_HALF_0].frame >= 6.0f)
-            effect_sys.emi_set(EFF_SP_HAND, NULL, NULL, getPartsPtr(PL_PARTS_HAND_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0,
+            effect_sys.emi_set(EFF_SP_COMBO_HAND, NULL, NULL, getPartsPtr(PL_PARTS_HAND_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0,
                                0);
         spDist += 1.0f;
         set_sp_kage_pos(spAng, spDist);
@@ -315,7 +315,7 @@ void cPlWep0905::r1_sp()
         Show();
         motion.moveMotion();
         if (motion.motion[MOTION_HALF_0].oldFrame < 19.0f && motion.motion[MOTION_HALF_0].frame >= 19.0f)
-            effect_sys.eff_del(EFF_SP_HAND, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_HAND_R)->worldMat, this, 0);
+            effect_sys.eff_del(EFF_SP_COMBO_HAND, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_HAND_R)->worldMat, this, 0);
         if (motion.motion[MOTION_HALF_0].frame >= 28.0f) {
             rno2++;
             effect_sys.eff_del(EFF_SP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);

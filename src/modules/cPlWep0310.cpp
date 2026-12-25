@@ -8,11 +8,6 @@
 
 enum
 {
-    EFF_ZANZOU = 0xC5
-};
-
-enum
-{
     CLOTH_WEP0310 = 0xF92, /* the file of its cloth */
     MOT_RUN = 50, /* replaced by MOT_RUN_2 before it is played */
     MOT_RUN_2 = 51,
@@ -43,9 +38,9 @@ void cPlWep0310::Initialize()
     setAttackTbl(this, 0, 0, 5.0f, 0.0f, 0.0f, 5.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    zanzouEff[0][0].effNo = EFF_ZANZOU;
+    zanzouEff[0][0].effNo = EFF_COM_SHOT;
     zanzouEff[1][0].partsNo = 0;
-    zanzouEff[1][0].effNo = EFF_ZANZOU;
+    zanzouEff[1][0].effNo = EFF_COM_SHOT;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 33;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 33;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 33;

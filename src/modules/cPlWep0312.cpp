@@ -8,11 +8,6 @@
 #include "libgraph.h"
 #include "main.h"
 
-enum
-{
-    EFF_ZANZOU = 0xC5
-};
-
 /* The motions that the cloak shares with the player */
 enum
 {
@@ -40,9 +35,9 @@ void cPlWep0312::Initialize()
     setAttackTbl(this, 0, 0, 5.0f, 0.0f, 0.0f, 5.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    zanzouEff[0][0].effNo = EFF_ZANZOU;
+    zanzouEff[0][0].effNo = EFF_COM_SHOT;
     zanzouEff[1][0].partsNo = 0;
-    zanzouEff[1][0].effNo = EFF_ZANZOU;
+    zanzouEff[1][0].effNo = EFF_COM_SHOT;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 33;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 33;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 33;

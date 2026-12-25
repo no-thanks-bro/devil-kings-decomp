@@ -22,7 +22,6 @@ enum
 
 enum
 {
-    EFF_ZANZOU = 0xC5,
     EFF_TYPHOON = 0x340,
     EFF_SP = 0x345,
     EFF_SP_END = 0x346
@@ -61,9 +60,9 @@ void cPlWep1505::Initialize()
     setAttackTbl(this, 0, 1, 6.0f, 0.0f, 0.0f, 2.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
-    zanzouEff[0][0].effNo = EFF_ZANZOU;
+    zanzouEff[0][0].effNo = EFF_COM_SHOT;
     zanzouEff[1][0].partsNo = 0;
-    zanzouEff[1][0].effNo = EFF_ZANZOU;
+    zanzouEff[1][0].effNo = EFF_COM_SHOT;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 33;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 33;
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 33;

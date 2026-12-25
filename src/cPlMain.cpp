@@ -1119,7 +1119,7 @@ void cPl::setWepZanzouEff(u8 no)
             for (u32 j = 0; j < plWep[i]->get_zanzouEffCallPartsNum(); j++) {
                 u32 effNo = plWep[i]->getZanzouEffNo(kind, j);
                 int parts = plWep[i]->getZanzouEffCallParts(kind, j);
-                if (effNo != 0xFFFFFFFF)
+                if (effNo != cPlWep::ZANZOU_EFF_NONE)
                     effect_sys.emi_set(effNo, NULL, NULL, plWep[i]->getPartsPtr(parts)->worldMat, plWep[i], 0,
                                        effKind, cEFF_SYSTEM::EMI_SET_KEEP, 2);
             }

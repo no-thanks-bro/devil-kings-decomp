@@ -39,7 +39,6 @@ enum
 /* The effects */
 enum
 {
-    EFF_SP_COMBO_BODY = 0x21D,
     EFF_RYUHA1 = 0x2CA,
     EFF_RYUHA1_MOGURI = 0x2CB, /* the ground above it while it digs */
     EFF_RYUHA1_MOGURI_2 = 0x2CC,
@@ -51,7 +50,7 @@ enum
     EFF_RYUHA3_LAND = 0x2D5,
     EFF_NO_RYUHA3 = 0x2D6, /* it wanted to vanish and could not */
     EFF_CHAIN = 0x2D7,     /* between the hand and the weapon */
-    EFF_TRACK = 0x2D8,     /* what the weapon leaves behind */
+    EFF_ZANZOU = 0x2D8,    /* what the weapon leaves behind */
     EFF_RYUHA0_WEP = 0x2D9,
     EFF_RYUHA0 = 0x2DA,
     EFF_RYUHA0_LOOP = 0x2DB,
@@ -349,9 +348,9 @@ void cPl15::seqFreeChk(u32 seq)
         kind = cEFF_SYSTEM::EFF_KIND_0;
     }
     if (seq & SEQ_TRACK_R)
-        effect_sys.emi_set(EFF_TRACK, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, kind, 0, group);
+        effect_sys.emi_set(EFF_ZANZOU, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, kind, 0, group);
     if (seq & SEQ_TRACK_L)
-        effect_sys.emi_set(EFF_TRACK, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, plWep[1], 0, kind, 0, group);
+        effect_sys.emi_set(EFF_ZANZOU, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, plWep[1], 0, kind, 0, group);
     if (seq & SEQ_CHAIN_R) {
         if (!(ckPlFlagBits & CK_CHAIN_R)) {
             effect_sys.emi_set_tnd(EFF_CHAIN, NULL, NULL, getPartsPtr(PL_PARTS_HAND_R)->worldMat, NULL,
@@ -1426,7 +1425,7 @@ void cPl15::r1_spCombo()
                          _Motion::FLAG_ROOT_MOVE);
         effect_sys.emi_set(EFF_SP_COMBO_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO_BODY, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK,
+        effect_sys.emi_set(EFF_COM_SP_COMBO_BODY_2, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK,
                            0, 0);
         plFlag |= PLFLG_COMBO_TIMER_STOP;
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
@@ -1534,7 +1533,7 @@ void cPl15::sp_end()
     plWep[WEP_KAGE + 1]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
     plWep[WEP_KAGE + 2]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
     effect_sys.eff_del(EFF_COM_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
-    effect_sys.eff_del(EFF_SP_COMBO_BODY, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
+    effect_sys.eff_del(EFF_COM_SP_COMBO_BODY_2, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
     resetEvtCam();
     plSpComboEndProc();
 }

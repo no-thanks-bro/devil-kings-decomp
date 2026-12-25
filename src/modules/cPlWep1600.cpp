@@ -24,8 +24,7 @@ enum
     EFF_ZANZOU_PL19 = 0x253,
     EFF_ZANZOU_PL20 = 0x378,
     EFF_ZANZOU_PL16 = 0x37F,
-    EFF_ZANZOU_PL18 = 0x463,
-    EFF_ZANZOU_NONE = 0xFFFFFFFF
+    EFF_ZANZOU_PL18 = 0x463
 };
 
 /* An attack point of the weapon: joint, range and position */
@@ -100,7 +99,7 @@ void cPlWep1600::Initialize()
         zanzouEff[0][0].partsNo = 0;
         zanzouEff[0][0].effNo = EFF_ZANZOU_PL19;
         zanzouEff[1][0].partsNo = 0;
-        zanzouEff[1][0].effNo = EFF_ZANZOU_NONE;
+        zanzouEff[1][0].effNo = ZANZOU_EFF_NONE;
         break;
     case LORD_IMAGAWA:
         zanzouEff[0][0].partsNo = 0;
@@ -109,7 +108,7 @@ void cPlWep1600::Initialize()
     case LORD_MOURI:
     default:
         zanzouEff[0][0].partsNo = 0;
-        zanzouEff[0][0].effNo = EFF_ZANZOU_NONE;
+        zanzouEff[0][0].effNo = ZANZOU_EFF_NONE;
         break;
     }
     wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;

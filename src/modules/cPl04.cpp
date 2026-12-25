@@ -21,7 +21,6 @@
 enum
 {
     EFF_COMBO_4 = 0x23,
-    EFF_SHOT = 0xC5,
     EFF_COMBO_0_R = 0xC6,
     EFF_COMBO_0_L = 0xC7,
     EFF_COMBO_1_R = 0xC8,
@@ -108,7 +107,7 @@ static inline void setShotEff(cPl04 *pl, int no)
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         break;
     default:
-        effect_sys.emi_set(EFF_SHOT, NULL, NULL, pl->plWep[no]->getPartsPtr(0)->worldMat, pl, 0,
+        effect_sys.emi_set(EFF_COM_SHOT, NULL, NULL, pl->plWep[no]->getPartsPtr(0)->worldMat, pl, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         break;
     }

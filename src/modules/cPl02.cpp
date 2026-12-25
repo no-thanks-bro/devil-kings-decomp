@@ -73,7 +73,6 @@ enum
     EFF_RYUHA2_WEP_LOOP = 0x63,
     EFF_RYUHA2_WEP0 = 0x64,
     EFF_L2_ATTACK_8 = 0xBA,
-    EFF_SHINGEN = 0xC0,
     EFF_RYUHA4_END_3 = 0x104,
     EFF_SP_COMBO_WEP_2 = 0x115,
     EFF_SP_COMBO_3 = 0x1EA,
@@ -85,7 +84,6 @@ enum
     EFF_GROUND_HIT_WATER = 0x20F,
     EFF_SP_COMBO_WEP = 0x215,
     EFF_SP_COMBO_WEP_3 = 0x216,
-    EFF_SP_COMBO_BODY = 0x21D,
     EFF_RYUHA3_LOOP = 0x247,
     EFF_WEP2 = 0x269,
     EFF_GUARD = 0x270,
@@ -1180,7 +1178,7 @@ void cPl02::r1_spCombo()
         plFlag |= PLFLG_COMBO_TIMER_STOP;
         ryuhaEffStep = 0;
         ryuhaLoopNum = 0;
-        effect_sys.emi_set(EFF_SP_COMBO_BODY, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
+        effect_sys.emi_set(EFF_COM_SP_COMBO_BODY_2, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_COMBO_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
@@ -1201,7 +1199,7 @@ void cPl02::r1_spCombo()
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 effect_sys.eff_del(EFF_COM_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
-                effect_sys.eff_del(EFF_SP_COMBO_BODY, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
+                effect_sys.eff_del(EFF_COM_SP_COMBO_BODY_2, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
                 effect_sys.eff_del(EFF_SP_COMBO_WEP_2, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[0]->getPartsPtr(0)->worldMat,
                                    plWep[0], 0);
                 effect_sys.eff_del(EFF_SP_COMBO_WEP_2, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[1]->getPartsPtr(0)->worldMat,
@@ -1371,7 +1369,7 @@ void cPl02::plEquip_Shingen()
                 copyVec(effAng, ang);
                 effAng[0] = Adjust_theta(Rand_set_sp0_1() * (30.0f * PI / 180.0f) + 50.0f * PI / 180.0f);
                 effAng[1] = Adjust_theta(effAng[1] + Rand_set_sp1_1() * (45.0f * PI / 180.0f));
-                effect_sys.emi_set(EFF_SHINGEN, effPos, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_COM_HINOTAMA, effPos, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 plSeReq3D(PL_SE_BANK_PL, SE_SHINGEN, effPos);
                 u32 voiceNo = GameRnd() % 2 + VOICE_SHINGEN;
                 Voice.playVoice(LORD_SHINGEN, voiceNo, cVoice::FLAG_WAIT, 100);

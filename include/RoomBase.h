@@ -105,7 +105,8 @@ enum
     EFF_R001_STORM_PAR = 509,
     EFF_R001_SNOW_PAR_2 = 510, /* snow from the start of the battle */
     EFF_R001_SNOW_PAR = 629,
-    EFF_R001_SNOW = 630
+    EFF_R001_SNOW = 630,
+    EFF_R010_START = 646 /* starts with r010; ended by a cutscene */
 };
 
 /* The functions and data shared by all rooms. */

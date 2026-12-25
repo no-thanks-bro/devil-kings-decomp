@@ -55,7 +55,6 @@ enum
     EFF_RYUHA3_5 = 0x99,
     EFF_SP_BODY = 0xBD,
     EFF_SP_PREPARE = 0xBF,
-    EFF_SP_FIRE = 0xC0, /* a ball of fire that falls from above (cEFF_EFM) */
     EFF_RYUHA3_TAME = 0xC3,
     EFF_SP_END = 0xC4,
     EFF_RYUHA2 = 0x18F,
@@ -1063,7 +1062,7 @@ void cPl05::plCk()
                 copyVec(effAng, ang);
                 effAng[0] = Adjust_theta(Rand_set_sp0_1() * (PI / 6.0f) + 50.0f * (PI / 180.0f));
                 effAng[1] = Adjust_theta(effAng[1] + Rand_set_sp1_1() * (PI / 4.0f));
-                effect_sys.emi_set(EFF_SP_FIRE, effPos, effAng, NULL, this, 0,
+                effect_sys.emi_set(EFF_COM_HINOTAMA, effPos, effAng, NULL, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 plSeReq3D(PL_SE_BANK_PL, SE_HINOTAMA, effPos);
             }

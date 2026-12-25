@@ -45,7 +45,6 @@ enum
 /* The numbers of effects that end before their scene */
 enum
 {
-    EFF_VIEW_91D = 646,
     EFF_HONNOUJI_A = 321
 };
 
@@ -1059,7 +1058,7 @@ int cEvent::evtMove(u32 move)
             WorldLight.SetPointLight(1, lightPos, 80.0f, lightCol, 8.0f);
         }
         if (cameraNo == CAMERA_91D && frame == 190)
-            effect_sys.eff_del(EFF_VIEW_91D, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
+            effect_sys.eff_del(EFF_R010_START, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
         if (cameraNo == CAMERA_744 && frame == 780) {
             if (Game.roomNo == STAGE_HONNOUJI_A)
                 effect_sys.eff_del(EFF_HONNOUJI_A, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
@@ -1093,7 +1092,7 @@ int cEvent::evtMove(u32 move)
             evtExit();
             endState++;
             if (cameraNo == CAMERA_91D)
-                effect_sys.eff_del(EFF_VIEW_91D, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
+                effect_sys.eff_del(EFF_R010_START, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
         case 4:
             if (Game.get_pRoom()->get_pCockpit()->isALLEventInitOK() != 1)
                 return 0;
