@@ -69,11 +69,11 @@ void cEm08::r0_init()
         case EM_TYPE_BUSYOU_13:
         case EM_TYPE_BUSYOU_15:
             defMotFlg = 0;
-            wep00Ptr->attachParent(this, PARTS_HAND);
+            wep00Ptr->attachParent(this, PARTS_HAND_R);
             break;
         default:
             if (defMotFlg & _Motion::FLAG_MIRROR) {
-                wep00Ptr->attachParent(this, PARTS_HAND_R);
+                wep00Ptr->attachParent(this, PARTS_HAND_L);
                 if (wep00Ptr->getId() != EM_ID_WEP009 && wep00Ptr->getId() != EM_ID_WEP012
                     && wep00Ptr->getId() != EM_ID_WEP015 && wep00Ptr->getId() != EM_ID_WEP023
                     && wep00Ptr->getId() != EM_ID_WEP024 && wep00Ptr->getId() != EM_ID_WEP031
@@ -84,7 +84,7 @@ void cEm08::r0_init()
                 }
                 wep00Ptr->defMotFlg |= _Motion::FLAG_MIRROR;
             } else {
-                wep00Ptr->attachParent(this, PARTS_HAND);
+                wep00Ptr->attachParent(this, PARTS_HAND_R);
             }
             break;
         }

@@ -275,7 +275,7 @@ void cEm20::r0_init_em20()
     em_base_init();
     if (wep00Ptr) {
         defMotFlg = 0;
-        wep00Ptr->attachParent(this, PARTS_HAND);
+        wep00Ptr->attachParent(this, PARTS_HAND_R);
         wep00Ptr->setOyaPtr(this);
     }
     em_base_wep_init();
@@ -471,7 +471,7 @@ void cEm20::r0_init_em21()
     em_base_init();
     if (wep00Ptr) {
         defMotFlg = 0;
-        wep00Ptr->attachParent(this, PARTS_HAND);
+        wep00Ptr->attachParent(this, PARTS_HAND_R);
         wep00Ptr->setOyaPtr(this);
     }
     em_base_wep_init();
@@ -640,7 +640,7 @@ void cEm20::r0_init_em19()
     em_base_init();
     if (wep00Ptr) {
         defMotFlg = 0;
-        wep00Ptr->attachParent(this, PARTS_HAND);
+        wep00Ptr->attachParent(this, PARTS_HAND_R);
         wep00Ptr->setOyaPtr(this);
     }
     em_base_wep_init();
@@ -820,7 +820,7 @@ void cEm20::r0_init_em18()
     EmCtrl.EnemyInit(this, 0);
     em_base_init();
     if (wep00Ptr) {
-        wep00Ptr->attachParent(this, PARTS_HAND);
+        wep00Ptr->attachParent(this, PARTS_HAND_R);
         wep00Ptr->setOyaPtr(this);
     }
     setRno01(R0_MOVE, R1_WAIT00);
@@ -854,7 +854,7 @@ void cEm20::Em18_r1_move_wait_em18()
                 && (int)(GameRnd() % 10) < emExt->atkFreq + EmCtrl.attackRate) {
                 if (tobiNo != -1)
                     TobiCtrl.Tobi_Cancel(tobiNo);
-                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_IWA, this, PARTS_HAND);
+                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_IWA, this, PARTS_HAND_R);
                 if (tobiNo != -1)
                     setRno01(R0_MOVE, R1_B_ATK01);
                 else
@@ -874,7 +874,7 @@ void cEm20::Em18_r1_move_wait_em18()
         motion.moveMotion();
         if (tobiNo != -1)
             TobiCtrl.Tobi_Cancel(tobiNo);
-        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_IWA, this, PARTS_HAND);
+        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_IWA, this, PARTS_HAND_R);
         if (tobiNo != -1)
             setRno01(R0_MOVE, R1_B_ATK01);
         if (!(emBaseFlg & EMBASEFLG_STAY) && !(emBaseFlg & EMBASEFLG_EVENT_ROOT)

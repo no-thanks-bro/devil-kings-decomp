@@ -176,10 +176,10 @@ void cEmWep015::emWepR1_piyo()
         pos[1] = 0.0f;
         pos[2] = 0.0f;
         if (oyaPtr->defMotFlg & _Motion::FLAG_MIRROR) {
-            attachParent(oyaPtr, PARTS_HAND_R);
+            attachParent(oyaPtr, PARTS_HAND_L);
             defMotFlg |= _Motion::FLAG_MIRROR;
         } else {
-            attachParent(oyaPtr, PARTS_HAND);
+            attachParent(oyaPtr, PARTS_HAND_R);
         }
     }
 }

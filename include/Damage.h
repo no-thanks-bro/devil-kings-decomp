@@ -172,6 +172,30 @@ public:
     u8 se;           /* 0x35: which sound it makes */
 };
 
+/* The sounds of these blows, of cEmCtrl::dmSeBankNo */
+enum
+{
+    SE_HIT_UMA = 0x32,
+    SE_HIT_SWORD = 0xC9, /* and the next one */
+    SE_HIT_SPEAR = 0xCC, /* and the next one */
+    SE_HIT_WEP002 = 0xCF, /* only on the player and on horses */
+    SE_HIT_WEP005 = 0xD1,
+    SE_HIT_WEP010 = 0xD2,
+    SE_HIT_WEP003 = 0xD5,
+    SE_HIT_WEP015 = 0xD8,
+    SE_HIT_WEP009 = 0xDA
+};
+
+/* and of the stage */
+enum
+{
+    STAGE_SE_HIT_SMALL_GEAR = 4,
+    STAGE_SE_HIT_GEAR_4 = 6, /* in room 4 */
+    STAGE_SE_HIT_GEAR = 7,
+    STAGE_SE_HIT_ASHI = 0x34,
+    STAGE_SE_HIT_KAMA = 0x35
+};
+
 /* The blow that has hit an enemy or a player. */
 struct DAMAGE_WORK
 {

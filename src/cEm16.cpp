@@ -63,22 +63,22 @@ void cEm16::r0_init()
             emType = EM_TYPE_SPEAR;
         if (wep00Ptr) {
             if (defMotFlg & _Motion::FLAG_MIRROR) {
-                wep00Ptr->attachParent(this, PARTS_HAND_R);
+                wep00Ptr->attachParent(this, PARTS_HAND_L);
                 wep00Ptr->pos[1] = -0.5f;
                 wep00Ptr->ang[0] = PI;
                 wep00Ptr->defMotFlg |= _Motion::FLAG_MIRROR;
             } else {
-                wep00Ptr->attachParent(this, PARTS_HAND);
+                wep00Ptr->attachParent(this, PARTS_HAND_R);
             }
             wep00Ptr->setOyaPtr(this);
         }
         if (emType == EM_TYPE_SHIELD) {
             if (wep01Ptr) {
                 if (defMotFlg & _Motion::FLAG_MIRROR) {
-                    wep01Ptr->attachParent(this, PARTS_HAND);
+                    wep01Ptr->attachParent(this, PARTS_HAND_R);
                     wep01Ptr->defMotFlg |= _Motion::FLAG_MIRROR;
                 } else {
-                    wep01Ptr->attachParent(this, PARTS_HAND_R);
+                    wep01Ptr->attachParent(this, PARTS_HAND_L);
                 }
                 ((cEmWep *)wep01Ptr)->setOyaPtr(this);
             }
@@ -392,7 +392,7 @@ void cEm16::em16_r1_move_tate_hakai()
     case 0: {
         motion.setMotion(motionPtr, MOT_SHIELD_BREAK, NULL, 0, sequencePtr, MOT_SHIELD_BREAK, 0.0f, 30.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
-        f32 (*mat)[4] = getPartsPtr(PARTS_HAND_R)->getWMat2();
+        f32 (*mat)[4] = getPartsPtr(PARTS_HAND_L)->getWMat2();
         u32 eff;
         switch (Game.get_roomNo()) {
         case STAGE_ODAWARA:

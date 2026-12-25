@@ -95,13 +95,13 @@ void cEm06::r0_init()
         em_base_init();
         if (wep00Ptr) {
             if (defMotFlg & _Motion::FLAG_MIRROR) {
-                wep00Ptr->attachParent(this, PARTS_HAND_R);
+                wep00Ptr->attachParent(this, PARTS_HAND_L);
                 wep00Ptr->pos[0] = 1.0f;
                 wep00Ptr->pos[1] = -0.5f;
                 wep00Ptr->ang[0] = PI;
                 wep00Ptr->defMotFlg |= _Motion::FLAG_MIRROR;
             } else {
-                wep00Ptr->attachParent(this, PARTS_HAND);
+                wep00Ptr->attachParent(this, PARTS_HAND_R);
             }
             wep00Ptr->setOyaPtr(this);
         }
@@ -464,7 +464,7 @@ void cEm06::em06_r1_move_fly_atk()
         VEC to;
         motion.moveMotion();
         if (timer2 == 0) {
-            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_FLY_SHOT, this, PARTS_HAND_R);
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_FLY_SHOT, this, PARTS_HAND_L);
             if (tobiNo != -1) {
                 TOBI_ATTACK_DATA data;
                 sceVu0ApplyMatrix(to, getWMat2()[0], Em06_TargetPos[shotTargetNo]);
@@ -819,10 +819,10 @@ void cEm06::Dm_ck()
                     shinobi_type = SHINOBI_TYPE_NORMAL;
                     emBaseFlg &= ~EMBASEFLG_NO_FALL;
                     if (nameId != -1) {
-                        SndSE.seReq3D(voiceBank(), GameRnd() % 5 + 0xE8, pos, 0, 0, 0, 0);
+                        SndSE.seReq3D(voiceBank(), GameRnd() % 5 + VOICE_NAME_DIE, pos, 0, 0, 0, 0);
                     } else {
                         if (GameRnd() % 5 == 0)
-                            SndSE.seReq3D(voiceBank(), voiceNo + 6, pos, 0, 0, 0, 0);
+                            SndSE.seReq3D(voiceBank(), voiceNo + VOICE_DIE, pos, 0, 0, 0, 0);
                     }
                     if (dm.emflg & EMFLG_PL) {
                         int exp = PlCtrl.getExpEnemy(emExt->exp * expRate);
@@ -1158,7 +1158,7 @@ void cEm06::em_r1_move_nige()
             if (nameId != -1)
                 rate = 2;
             if (GameRnd() % rate == 0)
-                SndSE.seReq3D(voiceBank(), GameRnd() % 5 + 0x32, pos, 0, 0, 0, 0);
+                SndSE.seReq3D(voiceBank(), GameRnd() % 5 + VOICE_NIGE, pos, 0, 0, 0, 0);
             nigeAng = -Muki_plus_y(pos, targetPos, ang[1], PI);
             rno2++;
         }
@@ -1227,7 +1227,7 @@ void cEm06::em06_r1_move_nige()
             if (nameId != -1)
                 rate = 2;
             if (GameRnd() % rate == 0)
-                SndSE.seReq3D(voiceBank(), GameRnd() % 5 + 0x32, pos, 0, 0, 0, 0);
+                SndSE.seReq3D(voiceBank(), GameRnd() % 5 + VOICE_NIGE, pos, 0, 0, 0, 0);
             if (emflg & EMFLG_KAGE) {
                 emflg &= ~EMFLG_KAGE;
                 effect_sys.eff_del(EFF_KAGE, cEFF_SYSTEM::EFF_KIND_2, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);

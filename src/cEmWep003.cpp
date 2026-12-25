@@ -98,7 +98,7 @@ void cEmWep003::emWepR0_die()
     if (rno2 == 0) {
         if (isShow() == 1) {
             Hide();
-            copyMtx(mat, oyaPtr->getPartsPtr(PARTS_HAND)->getWMat2());
+            copyMtx(mat, oyaPtr->getPartsPtr(PARTS_HAND_R)->getWMat2());
             copyVec(effPos, mat[3]);
             effect_sys.emi_set(EFF_WEP003_DIE, effPos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }

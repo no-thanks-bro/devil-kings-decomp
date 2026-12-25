@@ -399,16 +399,16 @@ public:
 enum
 {
     PARTS_ROOT = 0,
-    PARTS_BODY = 1,  /* GUESS: which part is which, up to PARTS_LEG_R */
+    PARTS_BODY = 1,
     PARTS_HEAD = 2,
-    PARTS_ARM_L = 3,
-    PARTS_HAND = 5,
-    PARTS_ARM_R = 6,
-    PARTS_HAND_R = 8,
-    PARTS_LEG_L = 10,
-    PARTS_FOOT_L = 12,
-    PARTS_LEG_R = 13,
-    PARTS_FOOT_R = 15
+    PARTS_ARM_R = 3,
+    PARTS_HAND_R = 5,
+    PARTS_ARM_L = 6,
+    PARTS_HAND_L = 8,
+    PARTS_LEG_R = 10,
+    PARTS_FOOT_R = 12,
+    PARTS_LEG_L = 13,
+    PARTS_FOOT_L = 15
 };
 
 enum

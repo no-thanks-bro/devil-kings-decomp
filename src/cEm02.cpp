@@ -39,7 +39,7 @@ void cEm02::r0_init()
         EmCtrl.EnemyInit(this, 0);
         em_base_init();
         if (wep00Ptr) {
-            wep00Ptr->attachParent(this, PARTS_HAND_R);
+            wep00Ptr->attachParent(this, PARTS_HAND_L);
             wep00Ptr->setOyaPtr(this);
         }
         em_base_wep_init();
@@ -166,12 +166,12 @@ void cEm02::em02_r1_move_atk_wait()
             case EM_TYPE_YUMI:
             case EM_TYPE_YUMI_RENSYA:
                 if (em02Flag & EM02_FLAG_FIRE)
-                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_YUMI_FIRE, this, PARTS_HAND);
+                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_YUMI_FIRE, this, PARTS_HAND_R);
                 else
-                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_YUMI, this, PARTS_HAND);
+                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_YUMI, this, PARTS_HAND_R);
                 break;
             case EM_TYPE_TEPPOU:
-                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_TEPPOU, this, PARTS_HAND);
+                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_TEPPOU, this, PARTS_HAND_R);
                 break;
             }
             if (tobiNo == -1) {
@@ -407,14 +407,14 @@ void cEm02::em_Tobi_Shot()
 
     switch (emType) {
     case EM_TYPE_YUMI:
-        copyMtx(data.mat, getPartsPtr(PARTS_HAND)->getWMat2());
+        copyMtx(data.mat, getPartsPtr(PARTS_HAND_R)->getWMat2());
         break;
     case EM_TYPE_YUMI_RENSYA:
-        copyMtx(data.mat, getPartsPtr(PARTS_HAND)->getWMat2());
+        copyMtx(data.mat, getPartsPtr(PARTS_HAND_R)->getWMat2());
         break;
     case EM_TYPE_TEPPOU:
         if (wep00Ptr == NULL) {
-            copyMtx(data.mat, getPartsPtr(PARTS_HAND)->getWMat2());
+            copyMtx(data.mat, getPartsPtr(PARTS_HAND_R)->getWMat2());
         } else {
             copyMtx(data.mat, wep00Ptr->getPartsPtr(PARTS_ROOT)->getWMat2());
         }

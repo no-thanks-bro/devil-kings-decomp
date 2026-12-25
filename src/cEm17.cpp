@@ -39,7 +39,6 @@ enum
     SE_FUSE = 0x15,
     SE_FUSE_START = 0x16,
     SE_HORN = 0x3B, /* of the stage */
-    SE_NIGE = 0x32, /* five voices */
     SE_BAKUHATU = 0xD2,
     SE_VANISH = 0xDE
 };
@@ -147,7 +146,7 @@ void cEm17::em17_r0_init()
     EmCtrl.EnemyInit(this, 0);
     em_base_init();
     if (wep00Ptr) {
-        wep00Ptr->attachParent(this, PARTS_HAND_R);
+        wep00Ptr->attachParent(this, PARTS_HAND_L);
         wep00Ptr->setOyaPtr(this);
     }
     if (wep01Ptr) {
@@ -461,7 +460,7 @@ void cEm17::em23_r1_move_move()
         if (nameId != -1)
             rate = 2;
         if (GameRnd() % rate == 0)
-            SndSE.seReq3D(voiceBank(), GameRnd() % 5 + SE_NIGE, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(voiceBank(), GameRnd() % 5 + VOICE_NIGE, pos, 0, 0, 0, 0);
         rno2++;
         nigeAng = Muki_plus_y(pos, targetPos, ang[1], PI);
         nigeAng = Adjust_theta(nigeAng + PI);
@@ -1115,7 +1114,7 @@ void cEm17::em22_r1_move_atk_2()
         }
         if ((timer >= 50 && timer <= 130) || (timer >= 157 && timer <= 267)) {
             if (timer % 2 == 0)
-                effect_sys.emi_set(EFF_DOKU_HAND, NULL, NULL, partsMat(getPartsPtr(PARTS_HAND_R)), this, 0,
+                effect_sys.emi_set(EFF_DOKU_HAND, NULL, NULL, partsMat(getPartsPtr(PARTS_HAND_L)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
         timer++;

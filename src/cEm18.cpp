@@ -37,7 +37,7 @@ void cEm18::r0_init()
     EmCtrl.EnemyInit(this, 0);
     em_base_init();
     if (wep00Ptr) {
-        wep00Ptr->attachParent(this, PARTS_HAND);
+        wep00Ptr->attachParent(this, PARTS_HAND_R);
         wep00Ptr->setOyaPtr(this);
     }
     setRno01(R0_MOVE, R1_WAIT00);
@@ -89,7 +89,7 @@ void cEm18::Em18_r1_move_wait()
                 && (int)(GameRnd() % 10) < emExt->atkFreq + EmCtrl.attackRate) {
                 if (tobiNo != -1)
                     TobiCtrl.Tobi_Cancel(tobiNo);
-                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_EM18, this, PARTS_HAND);
+                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_EM18, this, PARTS_HAND_R);
                 if (tobiNo != -1)
                     setRno0123(R0_MOVE, R1_ATK, 0, 0);
                 else
@@ -109,7 +109,7 @@ void cEm18::Em18_r1_move_wait()
         motion.moveMotion();
         if (tobiNo != -1)
             TobiCtrl.Tobi_Cancel(tobiNo);
-        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_EM18, this, PARTS_HAND);
+        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_EM18, this, PARTS_HAND_R);
         if (tobiNo != -1)
             setRno0123(R0_MOVE, R1_ATK, 0, 0);
         if (!(emBaseFlg & EMBASEFLG_STAY) && !(emBaseFlg & EMBASEFLG_EVENT_ROOT)

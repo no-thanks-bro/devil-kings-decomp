@@ -55,8 +55,8 @@ enum
 /* What the sequence of a motion starts (_Motion::seqFlag). */
 enum
 {
-    SEQ_STEP_L = 0x1,
-    SEQ_STEP_R = 0x2,
+    SEQ_STEP_R = 0x1,
+    SEQ_STEP_L = 0x2,
     SEQ_TOBI_HOLD = 0x4,  /* what it throws follows its hand */
     SEQ_TOBI_SHOT = 0x8,
     SEQ_ATK = 0x10,
@@ -75,33 +75,20 @@ enum
     SE_FLOOR_WATER = 100,
     SE_FLOOR_GRASS = 120,
     SE_FLOOR_40 = 140,
-    SE_STEP_L = 12, /* these four behind the number for the ground */
-    SE_STEP_R = 13,
+    SE_STEP_R = 12, /* these four behind the number for the ground */
+    SE_STEP_L = 13,
     SE_FALL = 14,
     SE_FALL_2 = 15,
-    SE_HIT_UMA = 0x32,
     SE_HIT_CRITICAL = 0x3A,
     SE_HIT_BASARA_UP = 0xBE,
     SE_DEVIL_START = 0xBF,
-    SE_HIT_SWORD = 0xC9, /* and the next one */
-    SE_HIT_SPEAR = 0xCC, /* and the next one */
-    SE_HIT_WEP005 = 0xD1,
-    SE_HIT_WEP010 = 0xD2,
-    SE_HIT_WEP003 = 0xD5,
-    SE_HIT_WEP015 = 0xD8,
-    SE_HIT_WEP009 = 0xDA,
     SE_GUARD = 0xDB /* and the next one */
 };
 
 /* The sounds of RoomBase::stageBankNo */
 enum
 {
-    STAGE_SE_HIT_SMALL_GEAR = 4,
-    STAGE_SE_HIT_GEAR_4 = 6, /* in room 4 */
-    STAGE_SE_HIT_GEAR = 7,
-    STAGE_SE_WAIT = 0x26,    /* a soldier who waits; and the next one */
-    STAGE_SE_HIT_ASHI = 0x34,
-    STAGE_SE_HIT_KAMA = 0x35
+    STAGE_SE_WAIT = 0x26 /* a soldier who waits; and the next one */
 };
 
 enum
@@ -2297,24 +2284,6 @@ void cEmBase::em_base_seq_move(u32 isEvent)
         seNo = SE_FLOOR_GRASS;
         seOn = 1;
     }
-    if (seqFlag & SEQ_STEP_L) {
-        f32 (*mat)[4] = getPartsPtr(PARTS_FOOT_L)->getWMat2();
-        if (floorFlag & FLOOR_WATER) {
-            f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
-            VEC effPos;
-            effPos[0] = mat[3][0];
-            effPos[1] = y;
-            effPos[2] = mat[3][2];
-            effect_sys.emi_set(EFF_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
-        } else if (effect_sys.emLefEffCall(0, floorFlag) != cEFF_SYSTEM::EFF_NONE) {
-            effect_sys.emi_set(effect_sys.emLefEffCall(0, floorFlag), mat[3], NULL, NULL, this, 0,
-                               cEFF_SYSTEM::EFF_KIND_0, 0, group);
-        }
-        if (EmCtrl.footSeNum < 3 && seOn) {
-            SndSE.seReq3D(EmCtrl.dmSeBankNo, seNo + SE_STEP_L, pos, 0, 0, 0, 0);
-            EmCtrl.footSeNum++;
-        }
-    }
     if (seqFlag & SEQ_STEP_R) {
         f32 (*mat)[4] = getPartsPtr(PARTS_FOOT_R)->getWMat2();
         if (floorFlag & FLOOR_WATER) {
@@ -2330,6 +2299,24 @@ void cEmBase::em_base_seq_move(u32 isEvent)
         }
         if (EmCtrl.footSeNum < 3 && seOn) {
             SndSE.seReq3D(EmCtrl.dmSeBankNo, seNo + SE_STEP_R, pos, 0, 0, 0, 0);
+            EmCtrl.footSeNum++;
+        }
+    }
+    if (seqFlag & SEQ_STEP_L) {
+        f32 (*mat)[4] = getPartsPtr(PARTS_FOOT_L)->getWMat2();
+        if (floorFlag & FLOOR_WATER) {
+            f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
+            VEC effPos;
+            effPos[0] = mat[3][0];
+            effPos[1] = y;
+            effPos[2] = mat[3][2];
+            effect_sys.emi_set(EFF_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
+        } else if (effect_sys.emLefEffCall(0, floorFlag) != cEFF_SYSTEM::EFF_NONE) {
+            effect_sys.emi_set(effect_sys.emLefEffCall(0, floorFlag), mat[3], NULL, NULL, this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, group);
+        }
+        if (EmCtrl.footSeNum < 3 && seOn) {
+            SndSE.seReq3D(EmCtrl.dmSeBankNo, seNo + SE_STEP_L, pos, 0, 0, 0, 0);
             EmCtrl.footSeNum++;
         }
     }
@@ -2368,7 +2355,7 @@ void cEmBase::em_base_seq_move(u32 isEvent)
     if (seqFlag & SEQ_ATK_EFF)
         em_atk_eff_call();
     if ((seqFlag & SEQ_TOBI_HOLD) && tobiNo != -1)
-        TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND)->getWMat2());
+        TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->getWMat2());
     if ((seqFlag & SEQ_TOBI_SHOT) && tobiNo != -1)
         em_Tobi_Shot();
     check_Seq_Original(seqFlag, group);
@@ -3405,19 +3392,19 @@ void cEmBase::em_r1_dm_hiza_tuki_start()
             int no = GameRnd() & 3;
             switch (no) {
             case 0:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
-                break;
-            case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
+            case 1:
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                break;
             case 2:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
@@ -3566,19 +3553,19 @@ void cEmBase::em_r1_dm_siri_moti_start()
             int no = GameRnd() & 3;
             switch (no) {
             case 0:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
-                break;
-            case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
+            case 1:
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                break;
             case 2:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
@@ -4270,19 +4257,19 @@ void cEmBase::em_r1_dm_down()
             int no = GameRnd() & 3;
             switch (no) {
             case 0:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
-                break;
-            case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
+            case 1:
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                break;
             case 2:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
@@ -4438,19 +4425,19 @@ void cEmBase::em_r1_dm_back()
             int no = GameRnd() & 3;
             switch (no) {
             case 0:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
-                break;
-            case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
+            case 1:
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                break;
             case 2:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
@@ -4818,19 +4805,19 @@ void cEmBase::em_r1_dm_noke()
             int no = GameRnd() & 3;
             switch (no) {
             case 0:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
-                break;
-            case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
+            case 1:
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                break;
             case 2:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
@@ -4907,19 +4894,19 @@ void cEmBase::em_r1_dm_noke_big()
             int no = GameRnd() & 3;
             switch (no) {
             case 0:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
-                break;
-            case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
+            case 1:
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                break;
             case 2:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
@@ -4930,7 +4917,7 @@ void cEmBase::em_r1_dm_noke_big()
         if (dmMove[2] > 1.0f) {
             f32 (*partsPos)[4];
             if (timer % 3 == 0) {
-                partsPos = getPartsPtr(PARTS_FOOT_L)->getWMat2();
+                partsPos = getPartsPtr(PARTS_FOOT_R)->getWMat2();
                 if (floorFlag & FLOOR_WATER) {
                     f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                     VEC effPos;
@@ -4944,7 +4931,7 @@ void cEmBase::em_r1_dm_noke_big()
                 }
             }
             if (timer % 3 == 0) {
-                partsPos = getPartsPtr(PARTS_FOOT_R)->getWMat2();
+                partsPos = getPartsPtr(PARTS_FOOT_L)->getWMat2();
                 if (floorFlag & FLOOR_WATER) {
                     f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                     VEC effPos;
@@ -5024,19 +5011,19 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
             int no = GameRnd() & 3;
             switch (no) {
             case 0:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
-                break;
-            case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
+            case 1:
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                break;
             case 2:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
-                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
+                effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
@@ -5051,7 +5038,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
         if (dmMove[2] > 1.0f) {
             f32 (*partsPos)[4];
             if (timer % 3 == 0) {
-                partsPos = getPartsPtr(PARTS_FOOT_L)->getWMat2();
+                partsPos = getPartsPtr(PARTS_FOOT_R)->getWMat2();
                 if (floorFlag & FLOOR_WATER) {
                     f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                     VEC effPos;
@@ -5065,7 +5052,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
                 }
             }
             if (timer % 3 == 0) {
-                partsPos = getPartsPtr(PARTS_FOOT_R)->getWMat2();
+                partsPos = getPartsPtr(PARTS_FOOT_L)->getWMat2();
                 if (floorFlag & FLOOR_WATER) {
                     f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                     VEC effPos;
@@ -5107,7 +5094,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
         if (dmMove[2] > 1.0f) {
             f32 (*partsPos)[4];
             if (timer % 3 == 0) {
-                partsPos = getPartsPtr(PARTS_FOOT_L)->getWMat2();
+                partsPos = getPartsPtr(PARTS_FOOT_R)->getWMat2();
                 if (floorFlag & FLOOR_WATER) {
                     f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                     VEC effPos;
@@ -5121,7 +5108,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
                 }
             }
             if (timer % 3 == 0) {
-                partsPos = getPartsPtr(PARTS_FOOT_R)->getWMat2();
+                partsPos = getPartsPtr(PARTS_FOOT_L)->getWMat2();
                 if (floorFlag & FLOOR_WATER) {
                     f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                     VEC effPos;

@@ -42,7 +42,6 @@ enum
     SE_RUN = 0x2A,
     SE_NEIGH = 0x2E,
     SE_DEAD = 0x2F,
-    SE_DASH_VOICE = 0xC5, /* four */
     /* of cEmCtrl::dmSeBankNo */
     SE_RUN_WATER = 0xE0,
     SE_FALL = 0xE1,
@@ -330,7 +329,7 @@ void cEm26::Em26_r1_move_atk_dash()
             u32 no;
             if (GameRnd() % 5 < 4) {
                 bank = voiceBank();
-                no = SE_DASH_VOICE + (GameRnd() & 3);
+                no = VOICE_KAKARE + (GameRnd() & 3);
             } else {
                 bank = Game.get_pRoom()->get_stageBankNo();
                 no = SE_STAGE_DASH;

@@ -1098,46 +1098,46 @@ void cEm35::setHitSe()
     bank = EmCtrl.dmSeBankNo;
     switch (dm.atk.se) {
     case ATK_CK_WORK::ATK_SE_SWORD:
-        no = (GameRnd() & 1) + 201;
+        no = (GameRnd() & 1) + SE_HIT_SWORD;
         break;
     case ATK_CK_WORK::ATK_SE_SPEAR:
-        no = (GameRnd() & 1) + 204;
+        no = (GameRnd() & 1) + SE_HIT_SPEAR;
         break;
     case ATK_CK_WORK::ATK_SE_WEP002:
-        no = 207;
+        no = SE_HIT_WEP002;
         break;
     case ATK_CK_WORK::ATK_SE_WEP005:
-        no = 209;
+        no = SE_HIT_WEP005;
         break;
     case ATK_CK_WORK::ATK_SE_WEP015:
-        no = 216;
+        no = SE_HIT_WEP015;
         break;
     case ATK_CK_WORK::ATK_SE_WEP009:
-        no = 218;
+        no = SE_HIT_WEP009;
         break;
     case ATK_CK_WORK::ATK_SE_WEP003:
-        no = 213;
+        no = SE_HIT_WEP003;
         break;
     case ATK_CK_WORK::ATK_SE_ASHI:
         bank = Game.get_pRoom()->get_stageBankNo();
-        no = 52;
+        no = STAGE_SE_HIT_ASHI;
         break;
     case ATK_CK_WORK::ATK_SE_KAMA:
         bank = Game.get_pRoom()->get_stageBankNo();
-        no = 53;
+        no = STAGE_SE_HIT_KAMA;
         break;
     case ATK_CK_WORK::ATK_SE_WEP010:
-        no = 210;
+        no = SE_HIT_WEP010;
         break;
     case ATK_CK_WORK::ATK_SE_UMA:
-        no = 50;
+        no = SE_HIT_UMA;
         break;
     case ATK_CK_WORK::ATK_SE_SMALL_GEAR:
-        no = 4;
+        no = STAGE_SE_HIT_SMALL_GEAR;
         bank = Game.get_pRoom()->get_stageBankNo();
         break;
     case ATK_CK_WORK::ATK_SE_GEAR:
-        no = Game.get_pRoom()->scrNo == 4 ? 6 : 7;
+        no = Game.get_pRoom()->scrNo == 4 ? STAGE_SE_HIT_GEAR_4 : STAGE_SE_HIT_GEAR;
         bank = Game.get_pRoom()->get_stageBankNo();
         break;
     case ATK_CK_WORK::ATK_SE_PL_L:
