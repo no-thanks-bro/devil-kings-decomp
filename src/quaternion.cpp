@@ -49,7 +49,7 @@ void cQUATERNION::m2q(f32 (*m)[4])
         q[2] = (m[0][1] - m[1][0]) * s;
         q[3] = 0.25f / s;
     } else {
-        /* the largest element of the diagonal first */
+        /* the largest element of the diagonal decides */
         u32 i = m[0][0] > m[1][1] ? 0 : 1;
         if (m[i][i] < m[2][2])
             i = 2;
@@ -64,7 +64,7 @@ void cQUATERNION::m2q(f32 (*m)[4])
     }
 }
 
-/* To a matrix, whose position is the origin. */
+/* To a matrix, for the opposite rotation of m2q(); its position becomes the origin. */
 void cQUATERNION::q2m(f32 (*m)[4])
 {
     f32 xx = q[0] * q[0];
@@ -91,7 +91,7 @@ void cQUATERNION::q2m(f32 (*m)[4])
     copyVec(m[3], originPos);
 }
 
-/* The angle around the y axis. */
+/* The angle of a rotation around axis, taken from the y components: the y of axis must not be 0. */
 f32 cQUATERNION::q2r(f32 *axis)
 {
     return asinf(q[1] / axis[1]) * 2.0f;

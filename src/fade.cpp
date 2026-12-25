@@ -97,9 +97,9 @@ void classFADE::trans()
         test.tag = OT_IS_PACKET;
         test.code = PACKET_REG_CODE(SCE_GS_TEST_2);
         if (flag & FLAG_NO_Z)
-            test.data = SCE_GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, SCE_GS_DEPTH_ALWAYS); /* every point is drawn */
+            test.data = SCE_GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, SCE_GS_DEPTH_ALWAYS); /* every point is drawn, whatever is in front of it */
         else
-            test.data = SCE_GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, SCE_GS_DEPTH_GREATER); /* only what is in front */
+            test.data = SCE_GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, SCE_GS_DEPTH_GREATER); /* only where nothing is in front */
         AddPrim(Fade_ot, &test.tag);
 
         /* the depth buffer does not change */

@@ -233,7 +233,7 @@ void cIdObject::SetRot(f32 angle)
     sceVu0ApplyMatrix(pos[RIGHT_BOTTOM], mat[0], pos[RIGHT_BOTTOM]);
 }
 
-/* Rotates the image around its centre. Angles that add up to 0 count as no rotation. */
+/* Rotates the image around its centre. Angles that add up to nearly 0 (less than 0.03) count as no rotation. */
 void cIdObject::SetRotation(f32 *rot)
 {
     f32 sum = rot[0] + rot[1] + rot[2];
@@ -340,7 +340,7 @@ void cIdObject::set(const f32 *rect, const f32 *rgba_, const f32 *rot_, int prio
     }
 }
 
-/* 0 or -1 leaves a value unchanged */
+/* -1, or 0 for a pointer, leaves a value unchanged */
 void cIdObject::set_XYWH(const f32 *xywh, const f32 *rgba_, const f32 *rot_, int priority_, u32 center_, int blendType_)
 {
     if (center_ != 0xFFFFFFFF) {
@@ -379,7 +379,8 @@ void cIdObject::set_XYWH_rapid(const f32 *xywh, const f32 *rgba_, const f32 *rot
     }
 }
 
-/* The values relative to the parent. In all four functions a pointer can be 0, and blendType is not returned. */
+/* The values of the image; position and rotation are relative to the parent. In all four functions a pointer can be
+   0, and blendType is not returned. */
 void cIdObject::get(f32 *rect, f32 *rgba_, f32 *rot_, int *priority_, u32 *center_, int *blendType_) const
 {
     if (rect) {

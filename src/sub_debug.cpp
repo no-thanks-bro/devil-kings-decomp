@@ -1,4 +1,5 @@
-/* For the developers: files on their PC, the input of the controllers and the memory on the screen. */
+/* For the developers: reads files (from the disc) and writes them (to their PC), shows the input of the controllers
+   on the screen, prints memory as text. */
 #include "sub_debug.h"
 #include "cObj.h"
 #include "cScrSet.h"

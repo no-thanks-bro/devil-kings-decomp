@@ -9,7 +9,7 @@
 
 #define LIFE_MAX 999
 
-/* Counts dieTime down; when it has passed, the effect ends too. */
+/* If dieTime is set (not -1), counts it down; at 0 the effect ends, even if its life is not over. */
 void cEFF_COM::dieCk()
 {
     if (dieTime >= 0) {

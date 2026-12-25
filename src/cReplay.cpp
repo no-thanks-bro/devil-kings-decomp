@@ -1,4 +1,4 @@
-/* The recording of a battle. */
+/* Records the input during a battle and plays it back. */
 #include "cReplay.h"
 #include "cObj.h"
 #include "cScrSet.h"

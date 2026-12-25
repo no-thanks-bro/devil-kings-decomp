@@ -22,7 +22,7 @@ void classOT_TAG::ot_set(u64 *packet, u32 size)
     last = packet;
 }
 
-/* Ends the chain and waits until no transfer is running. */
+/* Ends the chain, if there is one, and waits until the transfers to VIF1 and to the GIF and those from the scratchpad are finished. */
 void classOT_TAG::draw_ot()
 {
     if (last != NULL) {

@@ -17,10 +17,10 @@
 
 #define IOP_FILE(name) "cdrom0:\\LINKDATA\\MODULES\\" name ";1"
 
-/* The time of one frame, in ticks of the bus clock (147.456 MHz) */
+/* The time of one field (1/59.94 of a second), in ticks of the bus clock (147.456 MHz) */
 #define VSYNC_TICKS 0x258A00
 
-/* Stands in for the vertical blank: the timer calls it again after the time that it returns. */
+/* Would stand in for the vertical blank: a timer calls such a function again after the time that it returns. Nothing starts it. */
 u64 timeralarmhandler(int id, u64 when, u64 now, void *arg, void *pc)
 {
     Main_Get_Vsync(-1);

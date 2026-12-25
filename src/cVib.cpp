@@ -2,7 +2,7 @@
 #include "cVib.h"
 #include "ps2.h"
 
-/* The first byte of an action: which motors run. */
+/* The first byte of an action: which motors run, and whether the power of the large one changes. */
 enum
 {
     ACT_SMALL = 1 << 24,

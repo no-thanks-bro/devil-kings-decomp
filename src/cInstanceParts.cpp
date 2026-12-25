@@ -24,7 +24,8 @@ int cInstanceParts::GetClutNo()
     return clutOffset[obj->GetClutNo()];
 }
 
-/* Fills the matrices of the packet: those of the joints that the piece is attached to, and those of the model. */
+/* Fills the matrices of the packet: those of the joints that the piece is attached to, and those of the model; then
+   the registers for the blending and the palette. */
 void cInstanceParts::PrepareTrans(MTX *boneMat, G_MATS *mats)
 {
     int num = originParts->getNumRefBone();

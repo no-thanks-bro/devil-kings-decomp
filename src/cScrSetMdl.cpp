@@ -7,8 +7,8 @@
 #include "cWorldLight.h"
 #include "caplib.h"
 
-/* The matrices of the model and its joints, first for this frame, then from the joint matrices of the previous one (old). A joint without a
-   parent is the model itself. skinMat comes from the second pass. */
+/* The matrices of the model and its joints, first for this frame, then from the joint matrices of the previous one
+   (old). skinMat comes from the second pass. */
 void cScrSetMdl::PartsWorldCalcCore()
 {
     MTX scaleMat;

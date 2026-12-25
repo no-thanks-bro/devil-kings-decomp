@@ -23,7 +23,7 @@ enum
 static u32 slowStep = SLOW_RUN;
 u32 g_waitCt = 0; /* for the developers: the time when the models begin to be drawn */
 
-/* For the developers: the second controller stops the battle (start) and goes on by one frame (select). */
+/* For the developers: start on the second controller stops the battle and lets it go on, select moves it on by one frame. */
 void SlowStop()
 {
     switch (slowStep) {

@@ -22,7 +22,8 @@ VEC f_vColorTable[] = {
 /* The font textures are 256 x 256 pixels, from 0 to 255. */
 #define FONT_UV_SCALE (1.0f / 255.0f)
 
-/* Added to the texture coordinates of a letter: leaves out the lines above and below it. */
+/* Added to the texture coordinates of a letter: takes a third of a pixel off the top and the bottom, so that the
+   letters above and below it do not show. */
 static VEC fontUvAdd = { 0.0f, 0.35f * FONT_UV_SCALE, -0.0f, -0.35f * FONT_UV_SCALE };
 
 /* The signs of MSG_TAG_EXTERNAL_CHAR */

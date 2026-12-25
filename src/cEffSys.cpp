@@ -505,7 +505,7 @@ void cEFF_SYSTEM::anm_set(u8 *file, u32)
     }
     texNo = no;
 
-    /* The last entry has no file: one picture, nearly the whole texture. */
+    /* The last entry has no file: one image, nearly the whole texture. */
     static ANM_HEAD dummyHead;
     static ANM_PAT dummyPat;
     dummyHead.flag = ANM_LOOP;
@@ -1237,7 +1237,7 @@ void cEFF_SYSTEM::initSrpList()
         EFF_TND_TAG *tag = &tndTag[i];
 
         for (int j = 0; j < 2; j++)
-            initEffPacket<1, 128>(&tag->packet[j].head); /* as for a long band; drawing sets the length anew */
+            initEffPacket<1, 128>(&tag->packet[j].head); /* as for a long ribbon; drawing sets the length again */
         tag->next = NULL;
         tag->prev = NULL;
         tndTagFree.add(tag);
@@ -1542,7 +1542,7 @@ void cEFF_SYSTEM::pl_kage_disp(u8 on)
     eff_disp(on, PL_EFF_KAGE_BODY_2, EFF_NONE, NULL, NULL);
 }
 
-/* Ends the effects that were not requested in this frame. */
+/* Ends the effects started with EMI_SET_KEEP that were not requested in this frame. */
 void cEFF_SYSTEM::kiseki_move()
 {
     for (u32 i = 0; i < KEEP_MAX; i++) {

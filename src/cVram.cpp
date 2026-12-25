@@ -212,8 +212,8 @@ void classVRAM::initIDMap()
         VinfoSub[i].loadClutNo = VinfoSub[i].clutNo;
 }
 
-/* Loads the textures of a file, if they are not loaded yet. kind: VRAM_..., the part of the memory for them. Returns
-   the first entry in Vinfo. */
+/* Loads the textures of a file, if they are not loaded yet or flag has SEND_AGAIN. kind: VRAM_..., the part of the
+   memory for them. Returns the first entry in Vinfo. */
 u32 classVRAM::Mem2vram_addr_id(int fileNo, u32 *file, VRAM_SEND_TYPE type, u32 addr, u32 clutNo, int kind, u32 flag)
 {
     int sent = 0;

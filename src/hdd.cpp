@@ -45,7 +45,7 @@ bool canReadAlloc(int fileNo, cMemory::HEAP_KIND kind, u32 *size)
     return true;
 }
 
-/* "host0:d:dir/file" -> "cdrom0:\DIR\FILE;1" */
+/* "host0:d:/dir/file" -> "cdrom0:\DIR\FILE;1" */
 void convDVDName(char *name)
 {
     char path[NAME_SIZE];

@@ -553,7 +553,8 @@ int cQue::push(u16 id, s8 priority, u16 param0, u16 param1)
             now = item[now].next;
         }
         if (now == first) {
-        put_at_head: /* in front of the first item, or right behind it if both have the same priority */
+        put_at_head: /* in front of the first item, or right behind it if both have the same priority. A slip: in the
+                        second case the items that were behind the first are lost */
             if (item[first].priority == item[no].priority) {
                 item[first].next = no; /* a slip: the other items behind the first are lost */
             } else {
@@ -680,7 +681,7 @@ void ScreenToWorld(int *screen, f32 *world)
     sceVu0ApplyMatrix(world, screenWorld[0], pos);
 }
 
-/* where the image begins on the screen; the integers have four bits behind the point */
+/* where the display begins in screen coordinates; the integers have four bits behind the point */
 static IVEC displayOffset = { SCREEN_LEFT << 4, SCREEN_TOP << 4, 0, 0 };
 static VEC displayOffsetF = { SCREEN_LEFT, SCREEN_TOP, 0.0f, 0.0f };
 

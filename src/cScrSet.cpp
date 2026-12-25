@@ -135,8 +135,9 @@ void cScrSet::SetBGFog(int on)
         farMdl[FAR_MDL_SKY]->SetFogUse(on);
 }
 
-/* Places the models of the scenery by the file of the room, each in the list of its block. Every model is one piece here. Those with joints
-   are only created and wait (waitMdl); scrWaitMdlInit() finishes them. */
+/* Places the models of the scenery by the file of the room, each in the list of its block, the sky and the distant
+   view in farMdl. Every model is one piece here. Those with joints are only created and wait (waitMdl); scrWaitMdlInit()
+   finishes them. */
 int cScrSet::scrSetModel_DataTest(u16 roomNo)
 {
     SCR_SET_FILE *file;

@@ -21,7 +21,7 @@ struct BMP_HEADER
     u8 fileSize[4];
     u8 reserved[4];
     u8 dataOffset[4];
-    u8 infoSize[4]; /* of what follows */
+    u8 infoSize[4]; /* of the header from here on */
     u8 width[4];
     u8 height[4];
     u8 planes[2];

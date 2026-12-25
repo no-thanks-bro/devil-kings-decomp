@@ -1,4 +1,4 @@
-/* The buttons of the USB mouse. */
+/* The state of the USB mouse: its movement, and buttons with double click and repeat. */
 #include "cMouse.h"
 
 enum

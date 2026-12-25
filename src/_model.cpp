@@ -1,4 +1,4 @@
-/* Creates the joints of a model from its file, or from another model. */
+/* Creates the joints of a model from its file, or resets those of an existing model to the values of the file. */
 #include "cObj.h"
 #include "_model.h"
 #include "caplib.h"

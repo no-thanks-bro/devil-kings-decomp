@@ -238,7 +238,7 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
         return;
     }
 
-    /* no joint turns further than its limit */
+    /* a joint that turns further than its limit goes back by four fifths of what is too much */
     if (info->limitAng) {
         no = info->partsNo;
         for (i = 0; i < info->num; i++, no++) {

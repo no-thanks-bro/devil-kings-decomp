@@ -19,7 +19,7 @@ enum
 
 enum
 {
-    SCRATCHPAD_STACK_TOP = 0x3FF0, /* the end of the scratchpad */
+    SCRATCHPAD_STACK_TOP = 0x3FF0, /* 16 bytes below the end of the scratchpad */
     STRIPE_WIDTH = 16,
     STRIPE_BUFFER_SIZE = STRIPE_WIDTH * SCREEN_HEIGHT * 8 /* twice what a stripe needs */
 };
@@ -84,7 +84,7 @@ void Reset_bg_mode()
     }
 }
 
-/* Both frame buffers become black, in stripes of 16 pixels. */
+/* Both frame buffers become black, in stripes of 16 pixels, and the background colour too. */
 void SetBlackFrameBuffer()
 {
     sceGsLoadImage image;

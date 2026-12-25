@@ -224,7 +224,7 @@ int cseGetBdSize(const void *phd)
     return GetBdSize(phd);
 }
 
-/* Not in use: PhdMerge() of PhdMerge.cpp does it */
+/* Does nothing. PhdMerge() of PhdMerge.cpp has the code for it, but nothing calls that one. */
 int csePhdMerge(void *out, void **phd, u32 num)
 {
     return 0;

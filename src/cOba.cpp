@@ -11,7 +11,7 @@
 #include "global.h"
 #include "stageGrid.h"
 
-/* The stage as a grid: only bodies in the same or a neighbouring cell are checked. */
+/* The stage as a grid: only bodies in the same or a neighbouring cell are checked, but the player always. */
 #define OBA_BLOCK_SIZE 12.5f
 #define OBA_BLOCK_NUM_X (BLOCK_LINE_NUM << 4) /* each cell of the stage divided by 16 */
 #define OBA_BLOCK_NO(em) (((int)((em)->pos[2] / OBA_BLOCK_SIZE) * BLOCK_LINE_NUM << 4) + (int)((em)->pos[0] / OBA_BLOCK_SIZE))
@@ -206,7 +206,7 @@ void cOba::Oba_sub_flag_SET(u32 no, u16 flag)
 
 /* Pushes the body out of the others that it touches: the player only out of those with OBA_HEAVY, an enemy out of the
    player and of the other enemies. An enemy with OBA_HEAVY gives way only to others with it, one with OBA_ALONE only to
-   the player. */
+   the player. With noMove the body itself stays where it is. Returns whether it touches one. */
 int cOba::Oba_ck_hit(u32 noMove)
 {
     if (Flg_ck(Sys.sysFlag, SYS_MOT_EVENT))

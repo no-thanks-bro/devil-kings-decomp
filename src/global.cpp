@@ -20,7 +20,7 @@ int RndCallNum = 0;
 int RndF01CallNum = 0;
 int RndF11CallNum = 0;
 
-/* The digits, large and small */
+/* The digits, with upper case and lower case letters */
 char Hex[][17] = { "0123456789ABCDEF", "0123456789abcdef" };
 char Hex36[][37] = { "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789abcdefghijklmnopqrstuvwxyz" };
 

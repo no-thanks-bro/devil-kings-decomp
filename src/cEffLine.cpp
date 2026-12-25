@@ -120,7 +120,7 @@ void cEFF_LINE::end()
 {
 }
 
-/* Falls, and bounces off the ground twice. */
+/* Falls; bounces twice at the height of its object, and ends when it comes down for the third time. */
 void cEFF_LINE::common_move()
 {
     if (rno0 == 0) {
@@ -164,7 +164,7 @@ void cEFF_LINE::common_move()
     }
 }
 
-/* spd[0] is the part of the way that it goes in each frame. */
+/* Moves towards basePos: spd[0] is the part of the remaining distance that it covers in each frame. */
 void cEFF_LINE::sat_move()
 {
     VEC center;
@@ -267,7 +267,7 @@ int cEFF_LINE::draw(u32 *buf, u32 *end)
     return line_draw(this, buf, end);
 }
 
-/* From the newest place back, less and less to be seen. */
+/* From the newest position back, each point more transparent than the one before. */
 int cEFF_LINE::line_draw(cEFF_LINE *, u32 *, u32 *)
 {
     f32 (*worldScreen)[4] = CamWork.worldScreen;

@@ -1,4 +1,4 @@
-/* Vector and matrix functions for the vector unit, written in assembly. */
+/* Vector and matrix functions for the vector unit, and random numbers, written in assembly. */
 #include "caplib.h"
 #include "cCamera.h"
 #include "libc.h"
