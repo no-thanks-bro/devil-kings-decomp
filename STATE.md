@@ -1,12 +1,12 @@
 # State
 
-**Where we are: 100% (reached 25 December 2026, 5:06 am): 5,507 of 5,507 functions; 32 more are assembly as a whole and count apart, all done.** `tools/verify.sh --clean` on afa0afa: PASS, 304 sources, none incomplete.
-78 of 81 files identical, three with one relocation entry in another place; rules 0 violations, 29 FAKE, 103 GUESS. Open: the final look (names, comments), then the finish with the user's yes.
+**Where we are: 100% (reached 25 December 2026, 5:06 am): 5,507 of 5,507 functions; 32 more are assembly as a whole and count apart, all done.** `tools/verify.sh --clean` and `selftest.py` on 4d36f677 (9:56 am): PASS, 304 sources, none incomplete.
+78 of 81 files identical, three with one relocation entry in another place; rules 0 violations, 11 FAKE, 82 GUESS. The final look is done, nothing runs, no lane holds anything unlanded. **Open: only the finish, which waits for the user's yes.**
 
 **Next steps**
-1. Receive the lanes, give each its next part (`process/queue.md`). After a cut a lane with changed files gets its part again.
-2. Checkpoint every 2 hours with `tools/verify.sh`, the next one with `--clean`.
-3. When the final look is done: `tools/verify.sh --clean`, show the user the README (draft of part F9, lane 9), propose the finish (`process/playbook.md` §7, `process/finish.patch`).
+1. The user has been shown the README draft (`scratch/README_final.md`) and asked for the yes to the finish. Do not start it without that yes.
+2. Proposed: no licence, as with *Resident Evil 4* (then the section "Licence" goes out of `scratch/readme_final.py`). Open too: may `docker/Dockerfile` be built once as a test, as `devilkings-buildtest`? It downloads; not without a yes.
+3. Then the steps at the head of `process/finish.patch`; rehearsed on 4d36f677, applies without conflicts.
 
 `decomp-wall` does large functions of a class very well, also many of them; `decomp-worker` for files of many small ones. What stays at 75 to 99% after ten forms is parked at once.
 A finished agent can leave a search running in its lane; `permute.py` ends by itself after some minutes. A renamed member is announced to the lanes that use it.
@@ -60,3 +60,4 @@ A finished agent can leave a search running in its lane; `permute.py` ends by it
 - 2026-12-25, 4 am: 99.22%. Eleven of the last 19 functions solved within the first hour; menus, blows, ground, stages and lords have names; the check of the headers has no false reports any more.
 - 2026-12-25, 4:15 am: 99.41%, 4 functions left. A stranger's rebuild from a fresh clone works. Marks: 30 `FAKE`, 112 `GUESS` (181 two hours before). Reading in full finds much that patterns do not.
 - 2026-12-25, 9:20 am: 100% since 5:06 am. All comments rewritten and every file with a head; four fresh readers test them: the code files hold (0 of 150 wrong outside the enemies and menus), the headers did not and are checked in full. Marks: 21 `FAKE`, 72 `GUESS` (F10 later that morning: 11 `FAKE`; three of them became guesses, see `leads/forced_places.md`).
+- 2026-12-25, 9:56 am: the final test by readers who wrote none of it is passed: of 272 comments checked in full 2 wrong, 9 too narrow (all corrected); 54 of 62 functions clear at once; 102 of 105 names fit. Marks: 11 `FAKE`, 82 `GUESS`.
