@@ -14,6 +14,7 @@
 #include "cIdPoly4G.h"
 #include "cIdPoly4GT.h"
 #include "cPlCtrl.h"
+#include "cPlayerSelect.h"
 #include "cRoomResult.h"
 #include "cSndSE.h"
 #include "cTitle.h"
@@ -74,9 +75,6 @@ enum
 
 #define COUNTRY_ALL ((1 << COUNTRY_MAX) - 1) /* a bit for each country */
 
-/* What the player has, in the war that is chosen */
-#define SELECT_PLAYER Game.data.player[Game.selectPlayerNo]
-
 /* An effect begins or ends when it was asked for. */
 #define EFFECT_REQUEST(wk) \
     if ((wk)->request == 1) { \
@@ -93,9 +91,6 @@ enum
             break; \
         } \
     }
-
-/* A table of cPlayerSelect */
-extern u8 OmikujiDiffData[7];
 
 cStageSelect::cStageSelect() : step(STEP_INIT)
 {
@@ -499,7 +494,8 @@ void cStageSelect::init()
     cMsgManager *msgMan = &msgManager;
     msgMan->init(0);
     msgMan->priority = 1;
-    msgMan->loadTex(FILE_MSG_FONT, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
+    msgMan->loadTex(FILE_MSG_FONT, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF,
+                    0xFFFFFFFF);
     msgMan->loadExternalFont(LANGUAGE_ENGLISH);
     msgMan->loadMsgData(FILE_MSG_TOP, FILE_MSG_TOP + 1, FILE_MSG_TOP + 2, FILE_MSG_TOP + 3);
     if (SELECT_PLAYER.battleNum[Game.mode] == 0)
@@ -560,8 +556,8 @@ void cStageSelect::init()
     map_start:
         for (i = 1; i < 3; i++) {
             bg[i].request = 1;
-            bg[i].action = 1;
-            bg[i].kind = 0;
+            bg[i].action = BG_ACTION_MOVE;
+            bg[i].kind = MAP_SLIDE_GONE;
             bg[i].timer = 0;
         }
         for (i = 0, bit = 1; i < COUNTRY_MAX; i++, bit <<= 1) {
@@ -929,7 +925,7 @@ void cStageSelect::defence_main()
             work[WORK_PANEL + i].timer = 0;
         }
         work[WORK_PANEL].request = 1;
-        work[WORK_PANEL].action = 2;
+        work[WORK_PANEL].action = PANEL_ENEMY;
         work[WORK_PANEL].timer = 0;
         for (i = 0; i < 14; i++) {
             work[WORK_NAME + i].request = 1;
@@ -986,12 +982,12 @@ void cStageSelect::defence_main()
             moveStep++;
             timer = 50;
             bg[1].request = 1;
-            bg[1].action = 1;
-            bg[1].kind = 1;
+            bg[1].action = BG_ACTION_MOVE;
+            bg[1].kind = MAP_SLIDE_OUT;
             bg[1].timer = 0;
             bg[2].request = 1;
-            bg[2].action = 1;
-            bg[2].kind = 1;
+            bg[2].action = BG_ACTION_MOVE;
+            bg[2].kind = MAP_SLIDE_OUT;
             bg[2].timer = 0;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_MAP, 0);
             for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
@@ -1168,12 +1164,12 @@ void cStageSelect::honnouji_main()
             moveStep++;
             timer = 50;
             bg[1].request = 1;
-            bg[1].action = 1;
-            bg[1].kind = 1;
+            bg[1].action = BG_ACTION_MOVE;
+            bg[1].kind = MAP_SLIDE_OUT;
             bg[1].timer = 0;
             bg[2].request = 1;
-            bg[2].action = 1;
-            bg[2].kind = 1;
+            bg[2].action = BG_ACTION_MOVE;
+            bg[2].kind = MAP_SLIDE_OUT;
             bg[2].timer = 0;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_MAP, 0);
         }
@@ -1241,8 +1237,8 @@ void cStageSelect::cpu_battle_main()
         SndSE.seReq2D(Game.get_core0BankNo(), SE_MSG, 0);
         Adx.changeStream(cADX::PURPOSE_EVENT, STREAM_CPU_BATTLE, 0, 0, 0, 100, 100.0f, 0.0f);
         bg[3].request = 1;
-        bg[3].action = 1;
-        bg[3].kind = 2;
+        bg[3].action = BG_ACTION_MOVE;
+        bg[3].kind = MAP_SLIDE_PANEL_OUT;
         bg[3].timer = 40;
         break;
     case 1:
@@ -1315,8 +1311,8 @@ void cStageSelect::cpu_battle_main()
             flash[5].timer = 0;
         }
         bg[3].request = 1;
-        bg[3].action = 1;
-        bg[3].kind = 3;
+        bg[3].action = BG_ACTION_MOVE;
+        bg[3].kind = MAP_SLIDE_PANEL_IN;
         bg[3].timer = 40;
         break;
     case 4:
@@ -1385,16 +1381,16 @@ void cStageSelect::before_main()
     case 1:
         timer--;
         if (timer <= 0) {
-            moveStep = 99;
+            moveStep = MOVE_STEP_END;
             timer = 20;
             bg[1].request = 1;
-            bg[1].action = 1;
-            bg[1].kind = 1;
+            bg[1].action = BG_ACTION_MOVE;
+            bg[1].kind = MAP_SLIDE_OUT;
             bg[1].timer = 0;
             bg[2].request = 1;
-            bg[2].action = 1;
+            bg[2].action = BG_ACTION_MOVE;
             bg[2].timer = 0;
-            bg[2].kind = 1;
+            bg[2].kind = MAP_SLIDE_OUT;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_MAP, 0);
             for (i = 0, bit = 1; i < COUNTRY_MAX; i++, bit <<= 1) {
                 if (SELECT_PLAYER.general[selectLord].countryFlag & bit) {
@@ -1481,7 +1477,7 @@ void cStageSelect::LetterAlphaTransaction()
         msg[0].fade.alpha += 6.4f;
         if (msg[0].fade.alpha >= 128.0f) {
             msg[0].fade.alpha = 128.0f;
-            msg[0].fade.action = 0;
+            msg[0].fade.action = SS_OFF;
         }
         break;
     case 2:
@@ -1489,7 +1485,7 @@ void cStageSelect::LetterAlphaTransaction()
         msg[0].fade.alpha -= 6.4f;
         if (msg[0].fade.alpha <= 0.0f) {
             msg[0].fade.alpha = 0.0f;
-            msg[0].fade.action = 0;
+            msg[0].fade.action = SS_OFF;
         }
         break;
     }
@@ -1527,7 +1523,7 @@ void cStageSelect::exit()
         if (timer <= 0) {
             moveStep++;
             work[WORK_98].request = 1;
-            work[WORK_98].action = 7;
+            work[WORK_98].action = MAP_ATTACK;
             work[WORK_98].timer = 0;
             flash[2].action = FLASH_START;
             flash[2].timer = 0;
@@ -1613,7 +1609,7 @@ void cStageSelect::release()
             mlSeStopAll();
             fireWk.request = 1;
             fireWk.action = SS_OFF;
-            moveStep = 99;
+            moveStep = MOVE_STEP_END;
             effect_sys.eff_del(0xFFF, 0xFFF, NULL, NULL, 0);
             commonRelease();
             for (i = 0; i < WORK_MAX; i++) {
@@ -1645,7 +1641,7 @@ void cStageSelect::release()
             move_ss_work();
         }
         break;
-    case 99:
+    case MOVE_STEP_END:
         break;
     }
 }
@@ -2436,7 +2432,7 @@ void cStageSelect::FlashColorProcessing()
             if (wk->timer > 0)
                 continue;
             wk->step = 0;
-            wk->action = 0;
+            wk->action = SS_OFF;
         }
         flashState[i] = FLASH_RUN;
         switch (wk->step) {
@@ -2822,7 +2818,7 @@ void cStageSelect::ss_w_prog_type06(SSWk *wk)
                     ss_w_DrawOff(wk->polyKind, wk->polyNo);
                 }
                 break;
-            case 2:
+            case PANEL_ENEMY:
                 wk->timer--;
                 if (wk->timer < 0) {
                     wk->request = 0;
@@ -2830,7 +2826,7 @@ void cStageSelect::ss_w_prog_type06(SSWk *wk)
                     ss_w_DrawOn(wk->polyKind, wk->polyNo);
                 }
                 break;
-            case 3:
+            case PANEL_MOVE:
                 wk->timer--;
                 if (wk->timer < 0) {
                     wk->request = 0;
@@ -2838,7 +2834,7 @@ void cStageSelect::ss_w_prog_type06(SSWk *wk)
                     ss_w_DrawOn(wk->polyKind, wk->polyNo);
                 }
                 break;
-            case 4:
+            case PANEL_COLOUR_4:
                 wk->timer--;
                 if (wk->timer < 0) {
                     wk->request = 0;
@@ -2848,9 +2844,9 @@ void cStageSelect::ss_w_prog_type06(SSWk *wk)
                 break;
             }
         }
-        if (wk->action != 3)
+        if (wk->action != PANEL_MOVE)
             break;
-        wk->action = 1;
+        wk->action = SS_ON;
         wk->step++;
         panelMoveNum++;
         SetupStagePanelNextPos(wk);
@@ -3010,7 +3006,7 @@ void cStageSelect::ss_w_prog_type07(SSWk *wk)
                     return;
                 }
                 break;
-            case 7:
+            case MAP_ATTACK:
                 wk->timer--;
                 if (wk->timer <= 0) {
                     wk->request = 0;
@@ -3149,6 +3145,7 @@ f32 ss_cursor_effect_data[][6] = {
     { 0.25f, 0.25f, 0.0f, 0.0f, 1.1f, 1.1f },
     { 0.25f, 0.25f, 0.0f, 0.0f, 1.1f, 1.1f },
 };
+
 /* not used */
 f32 ss_cursor_effect_data2[5] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.5f };
 f32 ss_cursor_correct_data[5][6] = { { 0.0f } };
@@ -3291,7 +3288,8 @@ void cStageSelect::ss_w_prog_type50(SSWk *wk)
             VEC rgba;
 
             rgba = ss_letter_color_data[data->color];
-            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, 0x20, 0, 0xFFFF);
+            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX,
+                                 data->scaleY, rgba, 0x20, 0, 0xFFFF);
         }
         break;
     }
@@ -3359,7 +3357,8 @@ void cStageSelect::ss_w_prog_type51(SSWk *wk)
         }
         VEC rgba;
         rgba = ss_letter_color_data[data->color];
-        wk->number.drawInt(value, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->pri, data->isRight, data->digits, data->center, NULL, 0);
+        wk->number.drawInt(value, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX,
+                           data->scaleY, rgba, data->pri, data->isRight, data->digits, data->center, NULL, 0);
         break;
     }
 }
@@ -3523,7 +3522,7 @@ void cStageSelect::select_EM()
             no = 0;
     }
     for (i = 0; i < panelNum; i++)
-        work[WORK_PANEL + i].action = 3;
+        work[WORK_PANEL + i].action = PANEL_MOVE;
     work[WORK_98].request = 1;
     work[WORK_98].action = SS_OFF;
     work[WORK_98].timer = 0;
@@ -3722,20 +3721,20 @@ void cStageSelect::BG_Control()
     switch (pauseAction) {
     case SS_PAUSE_DARK:
         switch (pauseStep) {
-        case 0:
-            pauseStep = 1;
+        case SS_PAUSE_START:
+            pauseStep = SS_PAUSE_FADE;
             pauseAlpha = 128.0f;
             msg[0].fade.isOn = 1;
             msg[0].fade.alpha = 128.0f;
             /* fall through */
-        case 1:
+        case SS_PAUSE_FADE:
             pauseAlpha -= 12.8f;
             if (pauseAlpha <= 0.0f) {
                 pauseAlpha = 0.0f;
-                pauseStep = 2;
+                pauseStep = SS_PAUSE_FADE_END;
             }
             break;
-        case 2:
+        case SS_PAUSE_FADE_END:
             pauseAction = SS_PAUSE_STAY;
             break;
         }
@@ -3744,10 +3743,10 @@ void cStageSelect::BG_Control()
     case SS_PAUSE_BRIGHT_PICTURE:
     case SS_PAUSE_BRIGHT_NO_PAD:
         switch (pauseStep) {
-        case 0:
-            pauseStep = 1;
+        case SS_PAUSE_START:
+            pauseStep = SS_PAUSE_FADE;
             break;
-        case 1:
+        case SS_PAUSE_FADE:
             pauseAction = SS_PAUSE_NONE;
             break;
         }
@@ -3767,8 +3766,8 @@ void cStageSelect::BG_Control()
             if (wk->timer > 0)
                 return;
             wk->request = 0;
-            if (wk->action == 1) {
-                wk->step = 2;
+            if (wk->action == BG_ACTION_MOVE) {
+                wk->step = BG_STEP_MOVE;
                 wk->targetX = ss_BG_speed_data[wk->kind].targetX;
                 wk->targetY = ss_BG_speed_data[wk->kind].targetY;
                 wk->speedX = ss_BG_speed_data[wk->kind].speedX;
@@ -3777,9 +3776,9 @@ void cStageSelect::BG_Control()
                 wk->addY = ss_BG_speed_data[wk->kind].addY;
             }
         }
-        if (wk->step == 2) {
+        if (wk->step == BG_STEP_MOVE) {
             if (BGmove_XY(wk) == 0)
-                wk->step = 1;
+                wk->step = BG_STEP_STOP;
             else
                 wk->isMoving = 1;
         }

@@ -13,8 +13,10 @@
 #include "cIdPoly4GT.h"
 #include "cIdStrManager.h"
 #include "cMemory.h"
+#include "cOption.h"
 #include "cPlCtrl.h"
 #include "cSndSE.h"
+#include "cTitle.h"
 #include "cVram.h"
 #include "global.h"
 #include "libc.h"
@@ -98,13 +100,6 @@ enum
     ACTION_DELETE = 4, /* SSWk::action, only a number */
     KIND_SOUND = 0x63  /* SSWk::kind: a sound is heard when it appears */
 };
-/* BGWk::step */
-enum
-{
-    BG_STEP_STOP = 1,
-    BG_STEP_MOVE = 2,
-    BG_STEP_PAD = 0x63 /* GUESS: moved with the arrow buttons, for the developers */
-};
 
 /* The rows of memory_card_poly_data */
 enum PART
@@ -160,6 +155,14 @@ enum EXIT_STATUS
     EXIT_NO_SPACE = 0x63
 };
 
+/* checkLoad(), checkSave(), firstCheckSub() */
+enum CHECK_RESULT
+{
+    CHECK_BUSY = 0,
+    CHECK_END = 1,
+    CHECK_END_TEXT = 2 /* its text is still shown */
+};
+
 /* save_status, load_status */
 enum
 {
@@ -168,8 +171,55 @@ enum
     RESULT_ERROR = 2
 };
 
-/* The last value of modeStep */
-enum { MODE_STEP_END = 0x63 };
+/* modeStep: what each of the functions that ask, save and load does; MODE_STEP_END = it is over */
+enum
+{
+    /* UnlockPlayer() */
+    UNLOCK_FIND = 0,
+    UNLOCK_FIRST = 1, /* shows the text, then waits for the button with each of them */
+    UNLOCK_WAIT_1 = 2,
+    UNLOCK_WAIT_2 = 3,
+    UNLOCK_WAIT_3 = 4,
+    /* AskExitMC() */
+    ASK_EXIT_START = 0,
+    ASK_EXIT_ANSWER = 1,
+    /* WaitSlotCard() */
+    SLOT_EMPTY = 0,
+    SLOT_CARD = 1,
+    /* AfterResult(), AfterEnding() */
+    SAVE_ASK = 0,
+    SAVE_ANSWER = 1,
+    SAVE_RUN = 2,
+    /* AutoLoad() */
+    AUTO_LOAD_INIT = 0,
+    AUTO_LOAD_START = 1,
+    AUTO_LOAD_RUN = 2,
+    AUTO_LOAD_ANSWER = 3, /* go on without a save file? */
+    AUTO_LOAD_NEXT = 5,   /* GUESS: never reached */
+    /* OptionLoad() */
+    LOAD_ASK = 0,
+    LOAD_ANSWER = 1,
+    LOAD_START = 2,
+    LOAD_RUN = 3,
+    LOAD_QUIT = 4, /* go on without it? */
+    LOAD_NEXT = 5, /* a text, until the button is pressed */
+    MODE_STEP_END = 0x63
+};
+
+/* subStep */
+enum
+{
+    /* of SAVE_ANSWER and LOAD_ANSWER: which question is asked */
+    QUESTION_FIRST = 0,
+    QUESTION_QUIT = 1, /* really not? */
+    /* of SAVE_RUN */
+    SAVE_RUN_START = 0,
+    SAVE_RUN_WAIT_IDLE = 1,
+    SAVE_RUN_REQUEST = 2,
+    SAVE_RUN_WAIT = 3,
+    SAVE_RUN_QUIT = 4,  /* asks whether to stop */
+    SAVE_RUN_ERROR = 5  /* a text, until the button is pressed */
+};
 
 enum { ICON_SIZE = 0x1D258, ICON_SYS_SIZE = 0x3C4 };
 
@@ -222,7 +272,7 @@ u8 load_status;
 u8 save_status;
 MC_MENU_WORK mcwk;
 u16 m_ss_key_buff; /* the buttons of this frame, the arrow buttons again and again while they are held */
-u8 mc_auto_rno;
+u8 mc_auto_rno; /* 1 = mc_auto_timer runs */
 u8 mc_auto_GO; /* 1 = goes on without a button */
 s16 mc_auto_timer;
 u8 SE_request;
@@ -523,7 +573,7 @@ enum
 int cMemoryCard::UnlockPlayer()
 {
     switch (modeStep) {
-    case 0:
+    case UNLOCK_FIND:
         modeStep++;
         unlockMsg[0] = -1;
         unlockMsg[1] = -1;
@@ -568,7 +618,7 @@ int cMemoryCard::UnlockPlayer()
         case LORD_IMAGAWA:
             break;
         }
-    case 1:
+    case UNLOCK_FIRST:
         if (unlockMsg[0] == -1)
             return 1;
         unlockTimer = 30;
@@ -577,7 +627,7 @@ int cMemoryCard::UnlockPlayer()
         ss_w[PART_MESSAGE].dataNo = unlockMsg[0];
         SetupMCMessage(MESSAGE_NEXT_ON);
         break;
-    case 2:
+    case UNLOCK_WAIT_1:
         if (--unlockTimer <= 0) {
             unlockTimer = 0;
             if (my_joy.trg & SCE_PADRdown) {
@@ -591,7 +641,7 @@ int cMemoryCard::UnlockPlayer()
             }
         }
         break;
-    case 3:
+    case UNLOCK_WAIT_2:
         if (--unlockTimer <= 0) {
             unlockTimer = 0;
             if (my_joy.trg & SCE_PADRdown) {
@@ -605,7 +655,7 @@ int cMemoryCard::UnlockPlayer()
             }
         }
         break;
-    case 4:
+    case UNLOCK_WAIT_3:
         if (--unlockTimer <= 0) {
             unlockTimer = 0;
             if (my_joy.trg & SCE_PADRdown) {
@@ -633,13 +683,13 @@ int cMemoryCard::CheckAllClear()
 int cMemoryCard::AskExitMC()
 {
     switch (modeStep) {
-    case 0:
+    case ASK_EXIT_START:
         modeStep++;
         answer = ANSWER_NONE;
         menu_cursor[0] = 1;
         SetupMCMessage(MESSAGE_QUIT_SAVE);
         break;
-    case 1:
+    case ASK_EXIT_ANSWER:
         select_YES_or_NO();
         if (answer == ANSWER_YES)
             return 1;
@@ -651,17 +701,17 @@ int cMemoryCard::AskExitMC()
 int cMemoryCard::WaitSlotCard()
 {
     switch (modeStep) {
-    case 0:
+    case SLOT_EMPTY:
         switch (mcwk.status) {
         case MC_IDLE:
-            modeStep = 1;
+            modeStep = SLOT_CARD;
             mcwk.isQuiet = 0;
             setExec(execWaitCard);
             break;
         case MC_NO_CARD_ASK:
             if (my_joy.trg & SCE_PADRdown) {
                 mcwk.menuStep = MC_MENU_WORK::MENU_QUIT;
-                modeStep = 0;
+                modeStep = SLOT_EMPTY;
                 subStep = 0;
                 subStep2 = 0;
                 appWork.exec = NULL;
@@ -669,7 +719,7 @@ int cMemoryCard::WaitSlotCard()
             break;
         }
         break;
-    case 1:
+    case SLOT_CARD:
         if (mcwk.status == MC_IDLE)
             return 1;
         break;
@@ -681,29 +731,29 @@ void cMemoryCard::AfterResult()
 {
     Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
     switch (modeStep) {
-    case 0:
-        modeStep = 1;
-        subStep = 0;
+    case SAVE_ASK:
+        modeStep = SAVE_ANSWER;
+        subStep = QUESTION_FIRST;
         subStep2 = 0;
         answer = ANSWER_NONE;
         menu_cursor[0] = 1;
         SetupMCMessage(MESSAGE_SAVE_GAME);
         SetupMCMessage(MESSAGE_CURSOR_ON);
         break;
-    case 1:
+    case SAVE_ANSWER:
         select_YES_or_NO();
         switch (answer) {
         case ANSWER_YES:
             switch (subStep) {
-            case 0:
+            case QUESTION_FIRST:
                 modeStep++;
-                subStep = 0;
+                subStep = QUESTION_FIRST;
                 subStep2 = 0;
                 isNoSave = 0;
                 mcwk.isQuiet = 0;
                 SetupMCMessage(MESSAGE_CURSOR_OFF);
                 break;
-            case 1:
+            case QUESTION_QUIT:
                 modeStep = MODE_STEP_END;
                 isNoSave = 1;
                 SetupMCMessage(MESSAGE_CURSOR_OFF);
@@ -712,34 +762,34 @@ void cMemoryCard::AfterResult()
             break;
         case ANSWER_NO:
             switch (subStep) {
-            case 0:
-                subStep = 1;
+            case QUESTION_FIRST:
+                subStep = QUESTION_QUIT;
                 subStep2 = 0;
                 answer = ANSWER_NONE;
                 menu_cursor[0] = 1;
                 SetupMCMessage(MESSAGE_QUIT_SAVE);
                 SetupMCMessage(MESSAGE_CURSOR_ON);
                 break;
-            case 1:
-                modeStep = 0;
-                subStep = 0;
+            case QUESTION_QUIT:
+                modeStep = SAVE_ASK;
+                subStep = QUESTION_FIRST;
                 subStep2 = 0;
                 break;
             }
             break;
         }
         break;
-    case 2:
+    case SAVE_RUN:
         switch (subStep) {
-        case 0:
+        case SAVE_RUN_START:
             subStep++;
-        case 1:
+        case SAVE_RUN_WAIT_IDLE:
             if (mcwk.status == MC_IDLE) {
                 subStep++;
                 mcwk.isQuiet = 1;
             }
             break;
-        case 2:
+        case SAVE_RUN_REQUEST:
             subStep++;
             mcwk.isQuiet = 0;
             answer = ANSWER_NONE;
@@ -747,7 +797,7 @@ void cMemoryCard::AfterResult()
             mc_system_processing = 0;
             setExec(execSave);
             break;
-        case 3:
+        case SAVE_RUN_WAIT:
             if (mc_system_processing == 1) {
                 switch (exit_status) {
                 case EXIT_CANCEL:
@@ -758,7 +808,7 @@ void cMemoryCard::AfterResult()
                     SetupMCMessage(MESSAGE_QUIT_SAVE);
                     break;
                 case EXIT_ERROR:
-                    subStep = 5;
+                    subStep = SAVE_RUN_ERROR;
                     SetupMCMessage(MESSAGE_NEXT_ON);
                     break;
                 default:
@@ -767,25 +817,25 @@ void cMemoryCard::AfterResult()
                 }
             }
             break;
-        case 4:
+        case SAVE_RUN_QUIT:
             select_YES_or_NO();
             switch (answer) {
             case ANSWER_YES:
                 modeStep = MODE_STEP_END;
                 break;
             case ANSWER_NO:
-                modeStep = 0;
-                subStep = 0;
+                modeStep = SAVE_ASK;
+                subStep = QUESTION_FIRST;
                 subStep2 = 0;
                 break;
             }
             break;
-        case 5:
+        case SAVE_RUN_ERROR:
             disp_next = 1;
             SetupMCMessage(MESSAGE_NEXT_ON);
             if (my_joy.trg & SCE_PADRdown) {
                 answer = ANSWER_YES;
-                subStep = 4;
+                subStep = SAVE_RUN_QUIT;
                 SetupMCMessage(MESSAGE_NEXT_OFF);
                 disp_next = 0;
                 answer = ANSWER_NONE;
@@ -804,8 +854,8 @@ void cMemoryCard::AfterResult()
         subStep = 0;
         if (Game.gameMode == cGame::GAME_MODE_FREE) {
             Game.routine_1_next = cGame::R1_PLAYER_SELECT;
-            Game.freeLevel[Game.selectPlayerNo] = Game.data.player[Game.selectPlayerNo].level;
-            Game.freeExp[Game.selectPlayerNo] = Game.data.player[Game.selectPlayerNo].exp;
+            Game.freeLevel[Game.selectPlayerNo] = SELECT_PLAYER.level;
+            Game.freeExp[Game.selectPlayerNo] = SELECT_PLAYER.exp;
             if (save_status == RESULT_OK)
                 Game.freeLevel[Game.selectPlayerNo] = 0xFF;
         } else if (Game.memoryCardMode == MODE_RESULT) {
@@ -813,7 +863,7 @@ void cMemoryCard::AfterResult()
             if (Game.countryStays == 1) {
                 Game.stageSelectStart = cGame::START_AFTER_DEFENCE;
             } else {
-                switch (Game.data.player[Game.selectPlayerNo].extraStage) {
+                switch (SELECT_PLAYER.extraStage) {
                 case STAGE_HONNOUJI_A:
                     Game.stageSelectStart = cGame::START_HONNOUJI;
                     break;
@@ -827,7 +877,7 @@ void cMemoryCard::AfterResult()
             }
         } else {
             Game.routine_1_next = cGame::R1_OPTION;
-            Game.optionLine = 8; /* cOption::OPTION_SAVE */
+            Game.optionLine = cOption::OPTION_SAVE;
         }
         break;
     }
@@ -837,9 +887,9 @@ void cMemoryCard::AfterEnding()
 {
     Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
     switch (modeStep) {
-    case 0:
-        modeStep = 1;
-        subStep = 0;
+    case SAVE_ASK:
+        modeStep = SAVE_ANSWER;
+        subStep = QUESTION_FIRST;
         subStep2 = 0;
         answer = ANSWER_NONE;
         menu_cursor[0] = 0;
@@ -847,20 +897,20 @@ void cMemoryCard::AfterEnding()
         SetupMCMessage(MESSAGE_CURSOR_ON);
         resetPlayerData(Game.selectPlayerNo);
         break;
-    case 1:
+    case SAVE_ANSWER:
         select_YES_or_NO();
         switch (answer) {
         case ANSWER_YES:
             switch (subStep) {
-            case 0:
+            case QUESTION_FIRST:
                 modeStep++;
-                subStep = 0;
+                subStep = QUESTION_FIRST;
                 subStep2 = 0;
                 isNoSave = 0;
                 mcwk.isQuiet = 0;
                 SetupMCMessage(MESSAGE_CURSOR_OFF);
                 break;
-            case 1:
+            case QUESTION_QUIT:
                 modeStep = MODE_STEP_END;
                 isNoSave = 1;
                 Game.isWarResetUnsaved[Game.selectPlayerNo] = 1;
@@ -870,34 +920,34 @@ void cMemoryCard::AfterEnding()
             break;
         case ANSWER_NO:
             switch (subStep) {
-            case 0:
-                subStep = 1;
+            case QUESTION_FIRST:
+                subStep = QUESTION_QUIT;
                 subStep2 = 0;
                 answer = ANSWER_NONE;
                 menu_cursor[0] = 1;
                 SetupMCMessage(MESSAGE_QUIT_SAVE);
                 SetupMCMessage(MESSAGE_CURSOR_ON);
                 break;
-            case 1:
-                modeStep = 0;
-                subStep = 0;
+            case QUESTION_QUIT:
+                modeStep = SAVE_ASK;
+                subStep = QUESTION_FIRST;
                 subStep2 = 0;
                 break;
             }
             break;
         }
         break;
-    case 2:
+    case SAVE_RUN:
         switch (subStep) {
-        case 0:
+        case SAVE_RUN_START:
             subStep++;
-        case 1:
+        case SAVE_RUN_WAIT_IDLE:
             if (mcwk.status == MC_IDLE) {
                 subStep++;
                 mcwk.isQuiet = 1;
             }
             break;
-        case 2:
+        case SAVE_RUN_REQUEST:
             subStep++;
             mcwk.isQuiet = 0;
             answer = ANSWER_NONE;
@@ -905,7 +955,7 @@ void cMemoryCard::AfterEnding()
             mc_system_processing = 0;
             setExec(execSave);
             break;
-        case 3:
+        case SAVE_RUN_WAIT:
             if (mc_system_processing == 1) {
                 switch (exit_status) {
                 case EXIT_CANCEL:
@@ -916,7 +966,7 @@ void cMemoryCard::AfterEnding()
                     SetupMCMessage(MESSAGE_QUIT_SAVE);
                     break;
                 case EXIT_ERROR:
-                    subStep = 5;
+                    subStep = SAVE_RUN_ERROR;
                     SetupMCMessage(MESSAGE_NEXT_ON);
                     break;
                 default:
@@ -925,25 +975,25 @@ void cMemoryCard::AfterEnding()
                 }
             }
             break;
-        case 4:
+        case SAVE_RUN_QUIT:
             select_YES_or_NO();
             switch (answer) {
             case ANSWER_YES:
                 modeStep = MODE_STEP_END;
                 break;
             case ANSWER_NO:
-                modeStep = 0;
-                subStep = 0;
+                modeStep = SAVE_ASK;
+                subStep = QUESTION_FIRST;
                 subStep2 = 0;
                 break;
             }
             break;
-        case 5:
+        case SAVE_RUN_ERROR:
             disp_next = 1;
             SetupMCMessage(MESSAGE_NEXT_ON);
             if (my_joy.trg & SCE_PADRdown) {
                 answer = ANSWER_YES;
-                subStep = 4;
+                subStep = SAVE_RUN_QUIT;
                 SetupMCMessage(MESSAGE_NEXT_OFF);
                 disp_next = 0;
                 answer = ANSWER_NONE;
@@ -956,7 +1006,7 @@ void cMemoryCard::AfterEnding()
         break;
     case MODE_STEP_END:
         Game.routine_1_next = cGame::R1_TITLE;
-        Game.setTitleR1(6);
+        Game.setTitleR1(cTitle::MOVE_TITLE_REQ);
         step = STEP_EXIT;
         mode = MODE_RESULT;
         modeStep = 0;
@@ -970,10 +1020,10 @@ void cMemoryCard::AutoLoad()
     s16 i;
 
     switch (modeStep) {
-    case 0:
+    case AUTO_LOAD_INIT:
         modeStep++;
         SetupDefaultData();
-    case 1:
+    case AUTO_LOAD_START:
         modeStep++;
         subStep = 0;
         subStep2 = 0;
@@ -983,32 +1033,32 @@ void cMemoryCard::AutoLoad()
         menu_cursor[0] = 1;
         setExec(execLoad);
         break;
-    case 2:
+    case AUTO_LOAD_RUN:
         if (mc_system_processing == 1) {
             switch (exit_status) {
             case EXIT_NO_CARD:
-                modeStep = 3;
+                modeStep = AUTO_LOAD_ANSWER;
                 answer = ANSWER_NONE;
                 menu_cursor[0] = 1;
                 SetupMCMessage(MESSAGE_NO_CARD_START);
                 SetupMCMessage(MESSAGE_CURSOR_ON);
                 break;
             case EXIT_NO_DATA_START:
-                modeStep = 3;
+                modeStep = AUTO_LOAD_ANSWER;
                 answer = ANSWER_NONE;
                 menu_cursor[0] = 1;
                 SetupMCMessage(MESSAGE_NO_DATA_START);
                 SetupMCMessage(MESSAGE_CURSOR_ON);
                 break;
             case EXIT_LOAD_ERROR:
-                modeStep = 3;
+                modeStep = AUTO_LOAD_ANSWER;
                 answer = ANSWER_NONE;
                 menu_cursor[0] = 1;
                 SetupMCMessage(MESSAGE_AUTO_LOAD_FAILED);
                 SetupMCMessage(MESSAGE_CURSOR_ON);
                 break;
             case EXIT_OTHER:
-                modeStep = 3;
+                modeStep = AUTO_LOAD_ANSWER;
                 answer = ANSWER_NONE;
                 menu_cursor[0] = 1;
                 SetupMCMessage(MESSAGE_LOAD_FAILED);
@@ -1020,7 +1070,7 @@ void cMemoryCard::AutoLoad()
             }
         }
         break;
-    case 3:
+    case AUTO_LOAD_ANSWER:
         select_YES_or_NO();
         switch (answer) {
         case ANSWER_YES:
@@ -1028,11 +1078,11 @@ void cMemoryCard::AutoLoad()
             mcWork.exec = NULL;
             break;
         case ANSWER_NO:
-            modeStep = 1;
+            modeStep = AUTO_LOAD_START;
             break;
         }
         break;
-    case 5:
+    case AUTO_LOAD_NEXT:
         disp_next = 1;
         SetupMCMessage(MESSAGE_NEXT_ON);
         if (my_joy.trg & SCE_PADRdown) {
@@ -1063,23 +1113,23 @@ void cMemoryCard::OptionLoad()
 
     Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
     switch (modeStep) {
-    case 0:
-        modeStep = 1;
-        subStep = 0;
+    case LOAD_ASK:
+        modeStep = LOAD_ANSWER;
+        subStep = QUESTION_FIRST;
         subStep2 = 0;
         answer = ANSWER_NONE;
         menu_cursor[0] = 1;
         SetupMCMessage(MESSAGE_LOAD);
         SetupMCMessage(MESSAGE_CURSOR_ON);
         break;
-    case 1:
+    case LOAD_ANSWER:
         select_YES_or_NO();
         switch (answer) {
         case ANSWER_YES:
             switch (subStep) {
-            case 0:
+            case QUESTION_FIRST:
                 modeStep++;
-                subStep = 0;
+                subStep = QUESTION_FIRST;
                 subStep2 = 0;
                 isNoSave = 0;
                 mcwk.isQuiet = 0;
@@ -1089,7 +1139,7 @@ void cMemoryCard::OptionLoad()
             break;
         case ANSWER_NO:
             switch (subStep) {
-            case 0:
+            case QUESTION_FIRST:
                 modeStep = MODE_STEP_END;
                 isNoSave = 1;
                 SetupMCMessage(MESSAGE_CURSOR_OFF);
@@ -1098,14 +1148,14 @@ void cMemoryCard::OptionLoad()
             break;
         }
         break;
-    case 2:
+    case LOAD_START:
         modeStep++;
         mc_system_processing = 0;
         answer = ANSWER_NONE;
         menu_cursor[0] = 1;
         setExec(execLoad);
         break;
-    case 3:
+    case LOAD_RUN:
         if (mc_system_processing == 1) {
             switch (exit_status) {
             case EXIT_NO_CARD:
@@ -1126,18 +1176,18 @@ void cMemoryCard::OptionLoad()
                 mcwk.isQuiet = 1;
                 break;
             case EXIT_NO_DATA:
-                modeStep = 5;
+                modeStep = LOAD_NEXT;
                 SetupMCMessage(MESSAGE_NO_DATA);
                 disp_next = 1;
                 SetupMCMessage(MESSAGE_NEXT_ON);
                 break;
             case EXIT_ERROR:
-                modeStep = 5;
+                modeStep = LOAD_NEXT;
                 SetupMCMessage(MESSAGE_NO_CARD);
                 break;
             case EXIT_LOAD_ERROR:
             case EXIT_OTHER:
-                modeStep = 5;
+                modeStep = LOAD_NEXT;
                 break;
             default:
                 modeStep = MODE_STEP_END;
@@ -1145,9 +1195,9 @@ void cMemoryCard::OptionLoad()
             }
         }
         break;
-    case 4:
+    case LOAD_QUIT:
         if (mcwk.status == MC_NO_CARD_ASK) {
-            modeStep = 5;
+            modeStep = LOAD_NEXT;
             SetupMCMessage(MESSAGE_NO_CARD_2);
             disp_next = 1;
             SetupMCMessage(MESSAGE_NEXT_ON);
@@ -1159,12 +1209,12 @@ void cMemoryCard::OptionLoad()
                 mcWork.exec = NULL;
                 break;
             case ANSWER_NO:
-                modeStep = 0;
+                modeStep = LOAD_ASK;
                 break;
             }
         }
         break;
-    case 5:
+    case LOAD_NEXT:
         disp_next = 1;
         SetupMCMessage(MESSAGE_NEXT_ON);
         if (my_joy.trg & SCE_PADRdown) {
@@ -1177,7 +1227,7 @@ void cMemoryCard::OptionLoad()
         break;
     case MODE_STEP_END:
         Game.routine_1_next = cGame::R1_OPTION;
-        Game.optionLine = 9; /* cOption::OPTION_LOAD */
+        Game.optionLine = cOption::OPTION_LOAD;
         for (i = 0; i < PLAYER_MAX; i++) {
             Game.difficulty[i] = Game.save.player[i].difficulty[0];
             Game.difficultyExtra[i] = Game.save.player[i].difficultyExtra[0];
@@ -1355,7 +1405,7 @@ void cMemoryCard::release()
     case 1:
         if (blackOut.state != SSBlackOut::STATE_END)
             return;
-        releaseStep = 0x63;
+        releaseStep = RELEASE_END;
         if (isReset != 0)
             Game.ResetIDWork();
         for (i = 0; i < PART_MAX; i++) {
@@ -1380,7 +1430,7 @@ void cMemoryCard::release()
         msgManager.release();
         commonRelease();
         return;
-    case 0x63:
+    case RELEASE_END:
         return;
     }
     move_ss_work();
@@ -2294,31 +2344,31 @@ void cMemoryCard::BG_Control()
     switch (pauseAction) {
     case SS_PAUSE_DARK:
         switch (pauseStep) {
-        case 0:
-            pauseStep = 1;
+        case SS_PAUSE_START:
+            pauseStep = SS_PAUSE_FADE;
             pauseAlpha = 128.0f;
-        case 1:
+        case SS_PAUSE_FADE:
             pauseAlpha -= 12.8f;
             if (pauseAlpha <= 0.0f) {
                 pauseAlpha = 0.0f;
-                pauseStep = 2;
+                pauseStep = SS_PAUSE_FADE_END;
             }
             break;
-        case 2:
-            pauseAction = PAUSE_FULL;
+        case SS_PAUSE_FADE_END:
+            pauseAction = SS_PAUSE_STAY;
             break;
         }
         break;
-    case PAUSE_FULL:
+    case SS_PAUSE_STAY:
         break;
     case SS_PAUSE_BRIGHT:
     case SS_PAUSE_BRIGHT_PICTURE:
     case SS_PAUSE_BRIGHT_NO_PAD:
         switch (pauseStep) {
-        case 0:
-            pauseStep = 1;
+        case SS_PAUSE_START:
+            pauseStep = SS_PAUSE_FADE;
             break;
-        case 1:
+        case SS_PAUSE_FADE:
             pauseAction = SS_PAUSE_NONE;
             break;
         }
@@ -2333,7 +2383,7 @@ void cMemoryCard::BG_Control()
             if (--work->timer > 0)
                 return;
             work->request = 0;
-            if (work->action == 1) {
+            if (work->action == BG_ACTION_MOVE) {
                 work->step = BG_STEP_MOVE;
                 work->targetX = mc_BG_speed_data[work->kind].targetX;
                 work->targetY = mc_BG_speed_data[work->kind].targetY;
@@ -2418,20 +2468,20 @@ void cMemoryCard::SetupMoveBG(u8 kind)
     case 0:
         for (i = 5; i < 10; i++) {
             bg[i].request = 1;
-            bg[i].action = 1;
-            bg[i].kind = 2;
+            bg[i].action = BG_ACTION_MOVE;
+            bg[i].kind = BG_SLIDE_TAB_OUT;
             bg[i].timer = MC_MoveBGTimeData[0][i];
         }
-        bg[9].kind = 4;
+        bg[9].kind = BG_SLIDE_WIDE_TAB_OUT;
         break;
     case 1:
         for (i = 5; i < 10; i++) {
             bg[i].request = 1;
-            bg[i].action = 1;
-            bg[i].kind = 3;
+            bg[i].action = BG_ACTION_MOVE;
+            bg[i].kind = BG_SLIDE_TAB_IN;
             bg[i].timer = MC_MoveBGTimeData[1][i];
         }
-        bg[9].kind = 5;
+        bg[9].kind = BG_SLIDE_WIDE_TAB_IN;
         break;
     }
 }
@@ -2690,7 +2740,7 @@ static void execSave()
         appWork.step++;
         save_status = RESULT_NONE;
     case 1:
-        if (checkSave() == 1)
+        if (checkSave() == CHECK_END)
             appWork.step++;
         break;
     default:
@@ -2720,7 +2770,7 @@ static void execLoad()
         mc_auto_GO = 0;
         mc_auto_timer = AUTO_LOAD_WAIT;
     case 1:
-        if (checkLoad() == 1)
+        if (checkLoad() == CHECK_END)
             appWork.step++;
         break;
     default:
@@ -2772,11 +2822,11 @@ static void inputYesNo()
     }
 }
 
-/* Asks the library how the loading goes on and shows it: 1 = it is over, 2 = and its text is still shown. */
+/* Asks the library how the loading goes on and shows it: CHECK_RESULT. */
 static int checkLoad()
 {
     int text = -1;
-    int result = 0;
+    int result = CHECK_BUSY;
 
     appWork.status_old = appWork.status;
     appWork.status = mcGetStatus();
@@ -2811,7 +2861,7 @@ static int checkLoad()
     ss_w[PART_CURSOR].timer = 0;
     switch (appWork.status) {
     case MC_IDLE:
-        result = 1;
+        result = CHECK_END;
         break;
     case MC_START:
         text = TEXT_CHECKING;
@@ -2830,7 +2880,7 @@ static int checkLoad()
             exit_status = EXIT_ERROR;
             disp_next = 1;
         }
-        result = 1;
+        result = CHECK_END;
         break;
     case MC_NO_SAVE_FILE:
         if (Game.memoryCardMode == cMemoryCard::MODE_AUTO_LOAD)
@@ -2838,7 +2888,7 @@ static int checkLoad()
         else
             exit_status = EXIT_NO_DATA;
         load_status = RESULT_ERROR;
-        result = 1;
+        result = CHECK_END;
         break;
     case MC_LOAD_HEADER_ERROR:
     case MC_LOAD_ERROR:
@@ -2846,14 +2896,14 @@ static int checkLoad()
         load_status = RESULT_ERROR;
         exit_status = EXIT_LOAD_ERROR;
         disp_next = 1;
-        result = 2;
+        result = CHECK_END_TEXT;
         break;
     case MC_INVALID_FILE:
     case MC_INVALID_DATA:
         text = TEXT_LOAD_FAILED_BROKEN;
         load_status = RESULT_ERROR;
         exit_status = EXIT_OTHER;
-        result = 1;
+        result = CHECK_END;
         break;
     case 0x1E | MC_WAIT_YES_NO:
         text = TEXT_LOAD;
@@ -2863,7 +2913,7 @@ static int checkLoad()
         text = TEXT_LOAD_OK;
         exit_status = EXIT_OK;
         load_status = RESULT_OK;
-        result = 2;
+        result = CHECK_END_TEXT;
         if (Game.memoryCardMode == cMemoryCard::MODE_AUTO_LOAD)
             mc_auto_rno = 1;
         else
@@ -2899,7 +2949,7 @@ static int checkLoad()
 static int checkSave()
 {
     int text = -1;
-    int result = 0;
+    int result = CHECK_BUSY;
     int id;
 
     appWork.status_old = appWork.status;
@@ -2933,7 +2983,7 @@ static int checkSave()
     ss_w[PART_CURSOR].timer = 0;
     switch (appWork.status) {
     case MC_IDLE:
-        result = 1;
+        result = CHECK_END;
         break;
     case MC_START:
         break;
@@ -2958,7 +3008,7 @@ static int checkSave()
     case MC_FORMAT_ERROR:
         text = TEXT_FORMAT_FAILED;
         disp_next = 1;
-        result = 2;
+        result = CHECK_END_TEXT;
         break;
     case MC_CREATE_ASK:
         text = TEXT_CREATE;
@@ -2993,13 +3043,13 @@ static int checkSave()
         disp_next = 1;
         exit_status = EXIT_ERROR;
         mcWork.exec = NULL;
-        result = 1;
+        result = CHECK_END;
         break;
     case MC_LOAD_HEADER_ERROR:
         text = TEXT_NO_CARD;
         disp_next = 1;
         exit_status = EXIT_ERROR;
-        result = 1;
+        result = CHECK_END;
         break;
     case 0x15 | MC_WAIT_YES_NO:
         text = TEXT_OVERWRITE;
@@ -3057,12 +3107,12 @@ static void dispYesNo()
 int firstCheckSub()
 {
     int text = -1;
-    int result = 0;
+    int result = CHECK_BUSY;
 
     mcwk.status = mcGetStatus();
     switch (mcwk.status) {
     case MC_IDLE:
-        result = 1;
+        result = CHECK_END;
         break;
     case MC_START:
     case MC_CHECK_CARD:
@@ -3148,11 +3198,11 @@ void cMemoryCard::BlackOut()
         blackOut.musicTimer--;
         blackOut.timer--;
         if (blackOut.timer <= 0 && blackOut.musicTimer <= 0) {
-            blackOut.step = BLACK_STEP_END;
+            blackOut.step = SSBlackOut::STEP_END;
             blackOut.state = SSBlackOut::STATE_END;
         }
         break;
-    case BLACK_STEP_END:
+    case SSBlackOut::STEP_END:
         break;
     }
     pos[0][0] = -10.0f;
@@ -3179,7 +3229,7 @@ void cMemoryCard::SetupDefaultData()
 {
     s16 i;
 
-    memset(&Game.data.player[Game.selectPlayerNo], 0, sizeof(Game.data.player));
+    memset(&SELECT_PLAYER, 0, sizeof(Game.data.player));
     memset(Game.data.itemLevel, 0, 0xB8);
     for (i = 0; i < PLAYER_MAX; i++)
         PlCtrl.set_plBaseData_ID(i, &Game.plAttr[i], Game.levelData[i]);
@@ -3235,8 +3285,8 @@ void cMemoryCard::Setup1stPLData()
         Game.data.player[i].ryuha[1] = RYUHA_NONE;
         Game.data.player[i].difficulty[0] = 0xFF;
         Game.data.player[i].difficulty[1] = 0xFF;
-        Game.data.player[Game.selectPlayerNo].resultLord[0] = LORD_NONE;
-        Game.data.player[Game.selectPlayerNo].resultLord[1] = LORD_NONE;
+        SELECT_PLAYER.resultLord[0] = LORD_NONE;
+        SELECT_PLAYER.resultLord[1] = LORD_NONE;
         Game.init_country_status(i);
         Game.init_general_status(i);
     }
@@ -3254,15 +3304,15 @@ void cMemoryCard::Setup1stPLData()
 /* The war begins anew for the character that has won it. */
 static void resetPlayerData(u16)
 {
-    Game.data.player[Game.selectPlayerNo].battleNum[0] = 0;
-    Game.data.player[Game.selectPlayerNo].battleNum[1] = 0;
-    Game.data.player[Game.selectPlayerNo].warNum[0] = 0;
-    Game.data.player[Game.selectPlayerNo].warNum[1] = 0;
-    Game.data.player[Game.selectPlayerNo].countryNum = FirstCountryNum[Game.selectPlayerNo];
-    Game.data.player[Game.selectPlayerNo].difficulty[Game.mode] = 0xFF;
+    SELECT_PLAYER.battleNum[0] = 0;
+    SELECT_PLAYER.battleNum[1] = 0;
+    SELECT_PLAYER.warNum[0] = 0;
+    SELECT_PLAYER.warNum[1] = 0;
+    SELECT_PLAYER.countryNum = FirstCountryNum[Game.selectPlayerNo];
+    SELECT_PLAYER.difficulty[Game.mode] = 0xFF;
     Game.difficulty[Game.selectPlayerNo] = 0xFF;
-    Game.data.player[Game.selectPlayerNo].extraStage = STAGE_NONE;
-    Game.data.player[Game.selectPlayerNo].resultLord[Game.mode] = LORD_NONE;
+    SELECT_PLAYER.extraStage = STAGE_NONE;
+    SELECT_PLAYER.resultLord[Game.mode] = LORD_NONE;
     Game.init_country_status(Game.selectPlayerNo);
     Game.init_general_status(Game.selectPlayerNo);
 }

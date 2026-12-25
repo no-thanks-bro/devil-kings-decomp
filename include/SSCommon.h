@@ -67,15 +67,40 @@ struct SS_XY
     f32 y;
 };
 
+/* BGWk::step */
+enum BG_STEP
+{
+    BG_STEP_STOP = 1,
+    BG_STEP_MOVE = 2,
+    BG_STEP_PAD = 99 /* GUESS: moved with the arrow buttons, for the developers */
+};
+
+/* BGWk::action */
+enum BG_ACTION
+{
+    BG_ACTION_MOVE = 1
+};
+
+/* BGWk::kind, the rows of the table with the speeds: a sheet goes to the left and comes back; not in cStageSelect */
+enum BG_SLIDE
+{
+    BG_SLIDE_OUT = 0,     /* by 300 dots */
+    BG_SLIDE_IN = 1,
+    BG_SLIDE_TAB_OUT = 2, /* by 67: a row of a list */
+    BG_SLIDE_TAB_IN = 3,
+    BG_SLIDE_WIDE_TAB_OUT = 4, /* by 90 */
+    BG_SLIDE_WIDE_TAB_IN = 5
+};
+
 /* A sheet that the parts of a screen lie on and move with. */
 struct BGWk
 {
-    u8 step;            /* 0x00: 2 = it moves */
+    u8 step;            /* 0x00: BG_STEP */
     u8 field_0x01;
     u8 isMoving;        /* 0x02 */
     u8 kind;            /* 0x03: which row of the table with the speeds */
     u8 request;         /* 0x04 */
-    u8 action;          /* 0x05: 1 = move */
+    u8 action;          /* 0x05: BG_ACTION */
     u8 field_0x06[2];
     s16 timer;          /* 0x08: frames until it begins */
     union
@@ -194,6 +219,14 @@ enum SS_PAUSE_ACTION
     SS_PAUSE_BRIGHT_PICTURE = 4, /* GUESS: the texts stay away */
     SS_PAUSE_BRIGHT_NO_PAD = 8,  /* and the buttons do nothing */
     SS_PAUSE_STAY = 0x80         /* it is dark and stays so */
+};
+
+/* pauseStep of the screens, for each SS_PAUSE_ACTION */
+enum SS_PAUSE_STEP
+{
+    SS_PAUSE_START = 0,
+    SS_PAUSE_FADE = 1,
+    SS_PAUSE_FADE_END = 2
 };
 
 /* The texts of a screen appear and go together. */

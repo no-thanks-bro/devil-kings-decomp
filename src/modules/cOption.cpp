@@ -153,12 +153,14 @@ static OPTION_MSG_POS f_OptionMsg[OPTION_MSG_MAX] = {
     { 17, 190.0f, 247.0f, 1.0f, 1.0f, { 192.0f, 192.0f, 192.0f, 128.0f } },
     { 18, 270.0f, 247.0f, 1.0f, 1.0f, { 192.0f, 192.0f, 192.0f, 128.0f } },
 };
+
 int f_SelectPosTable2_option[cOption::OPTION_MAX] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11 };
 static BLOCK_BAR_POS f_BlockBarPos[BAR_MAX] = {
     { 190.0f, 147.0f, 1.0f },
     { 190.0f, 171.0f, 1.0f },
     { 190.0f, 195.0f, 1.0f },
 };
+
 static OPTION_MSG_POS f_KeyConfigMsg[cOption::KEY_MAX] = {
     { 50, 156.0f, 103.0f, 1.0f, 1.0f, { 190.0f, 190.0f, 190.0f, 128.0f } },
     { 51, 153.0f, 127.0f, 1.0f, 1.0f, { 190.0f, 190.0f, 190.0f, 128.0f } },
@@ -170,6 +172,7 @@ static OPTION_MSG_POS f_KeyConfigMsg[cOption::KEY_MAX] = {
     { 57, 130.0f, 271.0f, 1.0f, 1.0f, { 190.0f, 190.0f, 190.0f, 128.0f } },
     { 9, 136.0f, 342.0f, 1.0f, 1.0f, { 190.0f, 190.0f, 190.0f, 128.0f } },
 };
+
 int f_SelectPosTable2_keyconfig[cOption::KEY_MAX] = { 1, 2, 3, 4, 5, 6, 7, 8, 11 };
 static OPTION_MSG_POS f_ConfirmMsg[CONFIRM_MSG_MAX] = {
     { 100, 180.0f, 265.0f, 1.1f, 1.1f, { 190.0f, 190.0f, 190.0f, 128.0f } },
@@ -177,10 +180,12 @@ static OPTION_MSG_POS f_ConfirmMsg[CONFIRM_MSG_MAX] = {
     { 103, 130.0f, 170.0f, 1.0f, 1.0f, { 160.0f, 160.0f, 160.0f, 128.0f } },
     { 104, 130.0f, 170.0f, 1.0f, 1.0f, { 160.0f, 160.0f, 160.0f, 128.0f } },
 };
+
 VEC f_SelectPos2_Confirm[2] = {
     { 160.0f, 265.0f, 100.0f, 0.0f },
     { 250.0f, 265.0f, 100.0f, 0.0f },
 };
+
 f32 f_TextMargin_Confirm[2] = { 0.0f, 8.0f };
 static CURSOR_BLINK f_CursorBlink = { 31.75f, 127.0f, 127.0f, 31.75f, 1.5875f, 0.0f };
 static f32 f_FadeEndTime = 30.0f; /* not used */

@@ -119,8 +119,7 @@ public:
     };
     enum
     {
-        PAUSE_FULL = 0x80,   /* pauseAction: it is dark now, else SS_PAUSE_ACTION */
-        BLACK_STEP_END = 0x63 /* SSBlackOut::step */
+        RELEASE_END = 99 /* releaseStep */
     };
 
     cMemoryCard();
@@ -223,8 +222,8 @@ public:
     u8 field_0x113e[2];           /* 0x113E: not used by any function */
     s16 unlockTimer;              /* 0x1140: frames until a button is taken */
     u8 answer;                    /* 0x1142: ANSWER */
-    u8 pauseAction;               /* 0x1143: SS_PAUSE_ACTION, PAUSE_FULL */
-    u8 pauseStep;                 /* 0x1144 */
+    u8 pauseAction;               /* 0x1143: SS_PAUSE_ACTION */
+    u8 pauseStep;                 /* 0x1144: SS_PAUSE_STEP */
     f32 pauseAlpha;               /* 0x1148 */
     int unlockMsg[UNLOCK_MAX];    /* 0x114C: the texts for new characters, -1 = none */
     SSBlackOut blackOut;          /* 0x1158 */

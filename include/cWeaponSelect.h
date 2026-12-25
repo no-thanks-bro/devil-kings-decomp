@@ -63,6 +63,13 @@ public:
         SELECT_WEAPON = 4,
         SELECT_ITEM = 5
     };
+    /* routine[1] of the techniques, the weapons and the items */
+    enum
+    {
+        CHOICE_START = 0, /* the list slides in */
+        CHOICE_MAIN = 1,
+        CHOICE_DETAIL = 2 /* what goes into the place, or what the weapon can do */
+    };
     enum MENU
     {
         MENU_EQUIP = 0,
@@ -218,7 +225,7 @@ public:
     int step;                                /* 0x530: STEP */
     u8 moveStep;                             /* 0x534 */
     u8 releaseStep;                          /* 0x535: GUESS: first what comes next (cGame::GAME_R1), then the step of the movie */
-    u8 routine[4];                           /* 0x536 */
+    u8 routine[4];                           /* 0x536: [0] SELECT_..., [1] CHOICE_... */
     u8 field_0x53a[0x6];                     /* 0x53A */
     SSWk work[WORK_MAX];                     /* 0x540 */
     BGWk bg[BG_MAX];                         /* 0xE2A0 */

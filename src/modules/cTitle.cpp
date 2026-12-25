@@ -42,7 +42,7 @@ enum
 /* A number that begins again at the other end */
 #define LOOP(no, max) ((no) < 0 ? (max) : (no) > (max) ? 0 : (no))
 
-extern MovePolygon MPoly;
+extern MovePolygon MPoly; /* of cGallery */
 
 int Syu_Movie[DEMO_NUM] = { MOVIE_OPENING, MOVIE_ANIME, MOVIE_PLAY };
 

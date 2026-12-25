@@ -114,6 +114,14 @@ public:
         WORK_GAUGE = 137,      /* 3: life, attack, defence with weapon and items */
         WORK_FILE = 155        /* 5: GUESS: the pictures with a file of their own */
     };
+    /* BGWk::kind, the rows of ss_BG_speed_data */
+    enum BG_KIND
+    {
+        MAP_SLIDE_GONE = 0,      /* the sheet is away at once */
+        MAP_SLIDE_OUT = 1,       /* it goes to the left */
+        MAP_SLIDE_PANEL_OUT = 2, /* the same for a small one */
+        MAP_SLIDE_PANEL_IN = 3   /* and back */
+    };
     /* What a country on the map does, SSWk::action of work[WORK_COUNTRY..] */
     enum MAP_ACTION
     {
@@ -127,6 +135,17 @@ public:
         MAP_LOSE = 10,      /* it is lost, */
         MAP_WIN = 11,       /* its lord has won */
         MAP_RED = 12
+    };
+    /* What a panel with a lord does, SSWk::action of work[WORK_PANEL..]; SS_OFF and SS_ON too */
+    enum PANEL_ACTION
+    {
+        PANEL_ENEMY = 2,   /* GUESS: other colours, for the lord who attacks */
+        PANEL_MOVE = 3,    /* goes to its next place, the row was turned */
+        PANEL_COLOUR_4 = 4 /* a third table of colours; nothing asks for it */
+    };
+    enum
+    {
+        MOVE_STEP_END = 99 /* moveStep: nothing more happens */
     };
     /* The colours that flash */
     enum

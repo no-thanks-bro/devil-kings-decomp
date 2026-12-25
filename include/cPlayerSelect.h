@@ -261,6 +261,7 @@ extern SSMoveData ps_type03_speed_data[]; /* GUESS: for ss_w_prog_type03(), noth
 extern SSLetterData ps_letter_pos_data[];
 extern SSNumberData ps_numerical_pos_data[];
 extern f32 ps_letter_color_data[][4];
+extern u8 OmikujiDiffData[7]; /* the difficulty of each lot */
 extern int convert_stage_to_EMID_data[];
 extern int FreeModeMaskStageData[]; /* the stages of a character that are free from the start */
 

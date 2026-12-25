@@ -450,6 +450,9 @@ void GameTask();
 
 extern cGame Game;
 
+/* What the character has that is chosen */
+#define SELECT_PLAYER Game.data.player[Game.selectPlayerNo]
+
 /* In a module: how a war begins. */
 extern COUNTRY_INIT_DATA country_init_data[COUNTRY_MAX];
 extern GENERAL_INIT_DATA general_init_data[][GENERAL_MAX];

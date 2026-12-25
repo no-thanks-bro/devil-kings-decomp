@@ -112,8 +112,7 @@ enum
 /* The first stage as it is played with another character, see rink_room */
 #define STAGE_SECOND (cPlayerSelect::STAGE_MAX - 1)
 
-/* What a character has, in the war that is chosen */
-#define SELECT_PLAYER Game.data.player[Game.selectPlayerNo]
+/* No difficulty is chosen */
 #define DIFFICULTY_NONE 0xFF
 
 /* A part appears at once. */
@@ -132,6 +131,7 @@ const char *CharacterNameTbl[GENERAL_MAX] = {
     "RANMARU", "ITSUKI", "SASUKE", "MITSUHIDE", "XAVIER", "SHIMADSU", "TADAKATSU",
     "MATSU", "KASUGA", "HOUJO", "MOURI", "TOKUGAWA", "CHOSOGABE", "IMAGAWA"
 };
+
 s8 control_battle_counter = 0;
 
 int test_no;
@@ -308,7 +308,8 @@ void cPlayerSelect::init()
             }
             cMsgManager *msg = &msgManager;
             msg->priority = 6;
-            msg->loadTex(FILE_MSG_FONT, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
+            msg->loadTex(FILE_MSG_FONT, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF,
+                         0xFFFFFFFF, 0xFFFFFFFF);
             msg->loadExternalFont(LANGUAGE_ENGLISH);
             msg->loadMsgData(FILE_MSG_TOP, FILE_MSG_TOP + 1, FILE_MSG_TOP + 2, FILE_MSG_TOP + 3);
             ssWk[PART_PL + plNo].action = SS_ON;
@@ -636,6 +637,7 @@ u8 rink_room[19][2] = {
     { 0, 0 }, { 1, 1 }, { 2, 2 }, { 3, 3 }, { 4, 4 }, { 5, 5 }, { 6, 6 }, { 7, 7 }, { 8, 8 }, { 9, 9 },
     { 10, 10 }, { 11, 11 }, { 12, 12 }, { 13, 13 }, { 14, 14 }, { 15, 15 }, { 16, 16 }, { 0, 17 }, { 18, 18 }
 };
+
 /* The stage on each place of the cursor, -1 = none */
 int RealCursorNo[cPlayerSelect::CURSOR_STAGE_MAX] = {
     -1, -1, 17, 0,
@@ -644,6 +646,7 @@ int RealCursorNo[cPlayerSelect::CURSOR_STAGE_MAX] = {
     9, 10, 11, 12,
     13, 14, 15, 16
 };
+
 /* The cursor on the answers: to continue the war, then for two, three and four difficulties */
 f32 PS_YES_NO_CursorData[4][4][2] = {
     { { 256.0f, 192.0f }, { 256.0f, 262.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } },
@@ -651,6 +654,7 @@ f32 PS_YES_NO_CursorData[4][4][2] = {
     { { 254.0f, 221.0f }, { 254.0f, 261.0f }, { 254.0f, 297.0f }, { 0.0f, 0.0f } },
     { { 246.0f, 209.0f }, { 246.0f, 243.0f }, { 246.0f, 279.0f }, { 246.0f, 314.0f } }
 };
+
 f32 kari_type02_data[2] = { 1.0f, 0.1f };
 /* speedW, speedH, addW, addH, targetW, targetH, w, h */
 f32 cursor_effect_data[8] = { 0.25f, 0.25f, 0.0f, 0.0f, 72.6f, 60.5f, 66.0f, 55.0f };
@@ -663,10 +667,12 @@ u8 PS_StageBossData[STAGE_BOSS_UNKNOWN + 1][2] = {
     { 0, 0 }, { 1, 3 }, { 0, 2 }, { 0, 6 }, { 1, 0 }, { 1, 2 }, { 0, 7 },
     { 0, 8 }, { 0, 4 }, { 0, 6 }, { 1, 7 }, { 1, 4 }, { 1, 5 }, { 1, 6 }
 };
+
 PS_TYPE08_DATA ps_type08_speed_data[2] = {
     { 45.0f, 173.0f, -2.0f, 0.0f, 0.0f, 0.0f },
     { 158.0f, 173.0f, 2.0f, 0.0f, 0.0f, 0.0f }
 };
+
 /* The cursor on each stage */
 f32 PS_CursorPosData[cPlayerSelect::STAGE_MAX][2] = {
     { 457.0f, 100.0f },
@@ -676,31 +682,37 @@ f32 PS_CursorPosData[cPlayerSelect::STAGE_MAX][2] = {
     { 254.0f, 320.0f }, { 321.0f, 320.0f }, { 389.0f, 320.0f }, { 457.0f, 320.0f },
     { 389.0f, 100.0f }
 };
+
 u8 BattleCounterData[4] = { 5, 5, 5, 5 };
 /* The places of the difficulties when there are three */
 f32 DiffPartsPosData[4][2] = {
     { 256.0f, 165.0f }, { 255.0f, 215.0f }, { 256.0f, 255.0f }, { 256.0f, 290.0f }
 };
+
 f32 DiffPartsFPosData[5][2] = {
     { 256.0f, 217.0f }, { 255.0f, 198.0f }, { 256.0f, 237.0f }, { 256.0f, 278.0f }, { 256.0f, 152.0f }
 };
+
 /* The first place of the cursor, for two, three and four difficulties */
 f32 PS_Dcursor_PosData[3][4][2] = {
     { { 256.0f, 208.0f }, { 256.0f, 238.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } },
     { { 254.0f, 221.0f }, { 254.0f, 256.0f }, { 254.0f, 297.0f }, { 0.0f, 0.0f } },
     { { 256.0f, 208.0f }, { 256.0f, 238.0f }, { 256.0f, 271.0f }, { 256.0f, 306.0f } }
 };
+
 f32 PSF_Dcursor_PosData[3][4][2] = {
     { { 256.0f, 231.0f }, { 256.0f, 267.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } },
     { { 257.0f, 213.0f }, { 257.0f, 252.0f }, { 257.0f, 292.0f }, { 0.0f, 0.0f } },
     { { 256.0f, 202.0f }, { 256.0f, 231.0f }, { 256.0f, 267.0f }, { 256.0f, 293.0f } }
 };
+
 PS_LOAD_TEX_DATA PS_load_tex_data[cPlayerSelect::LOAD_MAX] = {
     { 0x152, 4, 0 }, { 0x153, 5, 1 }, { 0x154, 6, 2 }, { 0x155, 7, 3 },
     { 0x156, 8, 4 }, { 0x157, 9, 5 }, { 0x158, 10, 6 }, { 0x159, 11, 7 },
     { 0x15A, 12, 8 }, { 0x15B, 13, 9 }, { 0x15C, 14, 10 }, { 0x15D, 15, 11 },
     { 0x15E, 16, 12 }, { 0x15F, 17, 13 }, { 0x160, 18, 14 }, { 0x161, 19, 15 }
 };
+
 /* Where the effect of a character stands, seen from his picture; only the first row is used */
 f32 plf_eff_correct_data[GENERAL_MAX][2] = { { 130.0f, 120.0f } };
 f32 pl_eff_correct_data[GENERAL_MAX][2] = { { 130.0f, 120.0f } };
@@ -2020,7 +2032,8 @@ void cPlayerSelect::ss_w_prog_type50(SSWk *wk)
             }
             VEC rgba;
             rgba = ps_letter_color_data[data->color];
-            msgManager.drawMsgID(wk->dataNo, data->x + bgWk[wk->bgNo].oldXY[0][0], data->y + bgWk[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, 0x20, 0, 0xFFFF);
+            msgManager.drawMsgID(wk->dataNo, data->x + bgWk[wk->bgNo].oldXY[0][0], data->y + bgWk[wk->bgNo].oldXY[0][1],
+                                 data->scaleX, data->scaleY, rgba, 0x20, 0, 0xFFFF);
         }
         break;
     }
@@ -2093,7 +2106,8 @@ void cPlayerSelect::ss_w_prog_type51(SSWk *wk)
             }
             VEC rgba;
             rgba = ps_letter_color_data[data->color];
-            wk->number.drawInt(value, data->x + bgWk[wk->bgNo].oldXY[0][0], data->y + bgWk[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->pri, data->isRight, data->digits, data->center, NULL, 0);
+            wk->number.drawInt(value, data->x + bgWk[wk->bgNo].oldXY[0][0], data->y + bgWk[wk->bgNo].oldXY[0][1], data->scaleX,
+                               data->scaleY, rgba, data->pri, data->isRight, data->digits, data->center, NULL, 0);
         }
         break;
     }
