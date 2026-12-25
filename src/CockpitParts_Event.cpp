@@ -640,7 +640,7 @@ void cCockpit_CinemaScope::update_BlackOut()
     edgePoly3->update();
 }
 
-/* Sets how the images of the events move. */
+/* Fills the tables of the event images: the part of the texture, position, colour and times of each one. */
 void global_SettingEventData()
 {
     EventPoly *poly;

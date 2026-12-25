@@ -1,4 +1,4 @@
-/* The effects with one image: smoke, sparks, shadows, ribbons. */
+/* The effects with one image: smoke, sparks, shadows, lines. */
 #include "cObj.h"
 #include "cEnemyHuman.h"
 #include "cEffEsp.h"
@@ -248,7 +248,7 @@ void cEFF_ESP::esp_move06()
             setRno01(1, 0);
             if (target)
                 effect_sys.emi_set(EFF_HOMING, NULL, NULL, getMyMatUniq(), NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-            copyVec(basePos, data->spd); /* used as its speed here: straight ahead */
+            copyVec(basePos, data->spd); /* used as its speed here; [2] is the speed forwards */
             basePos[2] = 1.0f;
             ang[0] = -89.0f * PI / 180.0f;
             count = 0;
@@ -619,6 +619,8 @@ void cEFF_ESP::com_init()
     init_common();
 }
 
+/* The start of the effect: adds the random part of the speed, and converts speed, position and direction from the parent's
+   space to the world's. EFF_DRAW_LINE: size becomes the end point of the line. */
 void cEFF_ESP::init_spd()
 {
     VEC effPos;

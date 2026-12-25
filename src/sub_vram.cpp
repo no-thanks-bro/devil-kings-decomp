@@ -773,6 +773,7 @@ void CLUT_disp(VRAMVIEW2 *view)
         Color_edit_disp(view);
 }
 
+/* Shows the selected palette enlarged, reads it back from GS memory, changes the selected colour and sends it again. */
 void Color_edit_disp(VRAMVIEW2 *view)
 {
     VRAMVIEW_CONTROL *ctrl = &view->ctrl;

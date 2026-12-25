@@ -7,7 +7,7 @@
 
 enum { MOUSE_BUTTON_MAX = 8 };
 
-/* One bit for each button. */
+/* The state of the mouse. on to slowRep have one bit for each button. */
 struct MOUSE_DATA
 {
     bool alive;                     /* 0x00 */

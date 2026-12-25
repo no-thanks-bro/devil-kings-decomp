@@ -10,7 +10,7 @@
 #include "cIdPolyChar.h"
 #include "vector.h"
 
-/* Hands out the images of the menus and draws them. */
+/* Hands out the images of the menus and of the display during a battle, and draws them. */
 class cIdDrawManager
 {
 public:

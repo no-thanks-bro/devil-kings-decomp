@@ -27,7 +27,7 @@ public:
     void setOffset(f32 x, f32 y, f32 space);
     void setBlock(int num);
 
-    cIdPoly4F *blockPoly[BLOCK_MAX];     /* 0x054: this or blockPolyT is used, depending on isTexture */
+    cIdPoly4F *blockPoly[BLOCK_MAX];     /* 0x054: this or blockTexPoly is used, depending on isTexture */
     cIdPoly4FT *blockTexPoly[BLOCK_MAX]; /* 0x07C */
     cTexManager *texManager;             /* 0x0A4 */
     int isTexture;                       /* 0x0A8 */

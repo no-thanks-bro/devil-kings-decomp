@@ -442,7 +442,7 @@ protected:
     u16 plKillMsgNo;                     /* 0x00A: number of the next line: MSG_KILL_25, */
     u16 emDieMsgNo;                      /* 0x00C: MSG_GENE_DIE, */
     u16 engunMsgNo;                      /* 0x00E: MSG_ENGUN_TOUTYAKU */
-    u16 killMsgNo;                       /* 0x010: 0 to 7: the next speaker (get_killMsg) */
+    u16 killMsgNo;                       /* 0x010: 0 to 7: the last speaker; get_killMsg() goes on to the next one */
     u16 killMsgKind;                     /* 0x012: which of the speaker's two lines */
     u16 winCkMsg;                        /* 0x014: the last message after a victory */
     int lifeMsgWait;                     /* 0x018: frames until MSG_LIFE_LOW can come again */

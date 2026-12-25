@@ -36,7 +36,7 @@ public:
     enum
     {
         MOVE_COMMON = 0,
-        MOVE_SHOT = 1,    /* a projectile that explodes when it hits the ground */
+        MOVE_SHOT = 1,    /* a projectile that explodes when it hits a polygon with ATARI_SHOT */
         MOVE_ROLL = 2     /* the same, rotating and hidden behind its own effects; it can also hit on its way */
     };
     /* coreFlg */

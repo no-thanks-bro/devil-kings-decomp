@@ -72,7 +72,7 @@ int Hit_ck_cylinder(f32 *pos, f32 *center, f32 radius, f32 height);
 /* Converts between the two forms of a hexahedron. */
 void solve_vertex_hexahedron(HEXAHEDRON_VER *out, HEXAHEDRON_NOR *body);
 void solve_normal_hexahedron(HEXAHEDRON_NOR *out, HEXAHEDRON_VER *body);
-/* Rounds to integers; out and v can be the same. */
+/* Rounds x, y and z to integers; out and v can be the same, otherwise v is changed too. */
 void Vector_error_modification(f32 *out, f32 *v);
 
 /* LU decomposition in place; row receives the order of the rows. Returns the determinant. */

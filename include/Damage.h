@@ -130,7 +130,7 @@ public:
         ATK_SE_WEP015 = 0x16,
         ATK_SE_WEP003 = 0x17,
         ATK_SE_ASHI = 0x18, /* the foot and the scythe of cEm24 */
-        ATK_SE_UMA = 0x19, /* the charge of a cEm26 */
+        ATK_SE_UMA = 0x19, /* a horse: the charge of cEm26, the attacks of cEm35; also the special attack of cEm08 */
         ATK_SE_KAMA = 0x1A,
         ATK_SE_SMALL_GEAR = 0x1B,
         ATK_SE_GEAR = 0x1C,
@@ -143,7 +143,7 @@ public:
         POWER_NORMAL = 1,
         POWER_HEAVY = 2 /* breaks a guard sooner, knocks back farther */
     };
-    /* Resets it to an attack without any effect. */
+    /* Resets all but the members no, type, attr and se. */
     void init()
     {
         powerType = POWER_NORMAL;

@@ -4,7 +4,7 @@
 
 #include "libgs.h"
 
-/* The state of the second controller, and the textures that are shown. */
+/* The settings of the window, changed with the second controller, and the textures that are shown. */
 struct VRAMVIEW_CONTROL
 {
     enum

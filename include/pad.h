@@ -13,7 +13,7 @@ enum PAD_NUMBER
     PAD_2 = 1
 };
 
-/* The capabilities of a controller (PAD_PORT::flag). */
+/* The state and the capabilities of a controller (PAD_PORT::flag). */
 enum PAD_FLAG
 {
     PAD_READY = 0x01,
@@ -63,7 +63,7 @@ struct PAD_PORT
 /* One vibration, running or waiting. */
 struct PAD_ACT
 {
-    u8 kind;     /* 0x00: PAD_ACT_KIND, 0 = free */
+    u8 kind;     /* 0x00: ACT_SMALL ... of pad.cpp, 0 = free */
     u8 power;    /* 0x01: power of the large motor */
     u8 from;     /* 0x02 */
     u8 to;       /* 0x03 */

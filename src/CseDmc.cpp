@@ -28,7 +28,7 @@ enum
     PITCH_OCTAVE = 1200 /* 100 = a semitone */
 };
 
-/* The first row does not fade with the distance; the others reach 0 at different distances. */
+/* The first row does not fade with the distance; the others reach 0 at a distance between 70 and 800. */
 static ATT_POINT AttTbl[][ATT_POINT_NUM] = {
     { { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 } },
     { { 50, 100 }, { 100, 80 }, { 150, 50 }, { 200, 30 }, { 300, 15 }, { 400, 10 }, { 600, 0 }, { 800, 0 } },

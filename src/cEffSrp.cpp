@@ -1,3 +1,4 @@
+/* The effects drawn as a ribbon: trails of weapons and projectiles, and ribbons stretched between two points. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"

@@ -13,7 +13,7 @@
 enum
 {
     MEMORY_SIZE = 0x2000000,
-    DEFAULT_HEAP_END = 0x1D02000, /* with the stack behind it */
+    DEFAULT_HEAP_TOP = 0x1D02000, /* the default heap starts here minus the size of the stack, which lies behind the heap */
     FIXED_HEAP_SIZE = 0x258000,
     DEFAULT_HEAP_SIZE = 0x2EE000,
     /* the sizes of the blocks in the heaps with blocks of one size, including their header */
@@ -55,7 +55,7 @@ cMemory::~cMemory()
 
 void cMemory::initMemory()
 {
-    work[HEAP_DEFAULT].start = work[HEAP_DEFAULT].now = (u8 *)(DEFAULT_HEAP_END - stack_size);
+    work[HEAP_DEFAULT].start = work[HEAP_DEFAULT].now = (u8 *)(DEFAULT_HEAP_TOP - stack_size);
     work[HEAP_DEFAULT].size = DEFAULT_HEAP_SIZE;
     work[HEAP_DEFAULT].list.next = work[HEAP_DEFAULT].list.prev = 0;
     sceHiMemInit(work[HEAP_DEFAULT].start, work[HEAP_DEFAULT].size);

@@ -173,7 +173,7 @@ struct BATTLE_RECORD
     u8 no;     /* 0x8: STAGE: where the battle took place */
 };
 
-/* What is saved for each character. The arrays of two are for the two modes, cGame::mode. */
+/* What is saved for each character. The arrays of two, except ryuha, are for the two modes, cGame::mode. */
 struct PLAYER_STATUS
 {
     u32 exp;                             /* 0x000 */

@@ -38,7 +38,7 @@ struct SELOOPREQ
     };
 };
 
-/* The position from which the sounds are heard */
+/* Where the sounds are heard: position and directions */
 struct LISTENER
 {
     VEC pos;      /* 0x00 */

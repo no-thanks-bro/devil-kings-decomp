@@ -11,7 +11,7 @@
 
 enum
 {
-    EMFLG_TEKI = EMFLG_ENEMY | EMFLG_10 | EMFLG_EMPL | EMFLG_EMPL_WEP /* everything that fights against the player */
+    EMFLG_TEKI = EMFLG_ENEMY | EMFLG_10 | EMFLG_EMPL | EMFLG_EMPL_WEP /* the enemies, and the characters controlled by the AI on both sides */
 };
 
 cTobiCtrl TobiCtrl;

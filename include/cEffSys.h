@@ -66,7 +66,7 @@ enum EFF_COM
     EFF_COM_UMA_STEP_2_WATER = 0x25E,
     EFF_COM_PIYO = 0x367, /* stunned */
     EFF_COM_ATK_UP = 0x41F, /* charging up */
-    EFF_COM_DEVIL = 0x420, /* the start of the devil mode or the fever */
+    EFF_COM_DEVIL = 0x420, /* started again every third frame during the devil mode or the fever */
     EFF_COM_DM_REPEAT = 0x4E8 /* a series of hits on the same target */
 };
 
@@ -97,7 +97,7 @@ struct EMI_DATA
     f32 sizeSpd;        /* 0x064: growth per frame */
     f32 sizeSpdMul;     /* 0x068: the growth is multiplied by it every frame */
     u16 life;           /* 0x06C: duration in frames */
-    f32 shake;          /* 0x070: of a ribbon: how far its links shake, or half its width; otherwise the scale */
+    f32 shake;          /* 0x070: of a ribbon: how far its links shake, or half its width; of a cEFF_EFM: a power or the width of its lines; otherwise the scale */
     f32 shakeRand;      /* 0x074 */
     f32 width;          /* 0x078 */
     f32 height;         /* 0x07C */

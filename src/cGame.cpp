@@ -721,7 +721,7 @@ void cGame::init_general_status(u16 no)
     }
 }
 
-/* Back to what the memory card has. */
+/* Discards everything since the last saving or loading: takes back the copy for the memory card. */
 void cGame::ResetIDWork()
 {
     s16 i;

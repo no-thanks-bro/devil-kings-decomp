@@ -18,7 +18,7 @@ struct TEX
     /* size 0x20 */
 };
 
-/* The properties of an image in the menus, which the screens fill in and pass to setPoly(). Each kind uses only some of them. */
+/* The properties of an image of the menus or of the display, passed to setPoly(). Each kind uses only some of them. */
 struct PolyData
 {
     enum POLY_KIND

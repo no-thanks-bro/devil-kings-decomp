@@ -253,6 +253,7 @@ void cEFF_EFM::common_move()
     }
 }
 
+/* MOVE_SHOT: a burning projectile. It hits on its way, and explodes at the first polygon that blocks projectiles or after SHOT_TIME_MAX. */
 void cEFF_EFM::common_move2()
 {
     cPl *pl = dynamic_cast<cPl *>(obj);

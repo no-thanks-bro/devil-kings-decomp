@@ -747,7 +747,7 @@ u32 *cAtariData::HitCheckPointerSave(u32 &num, f32 *from, f32 *to, u32 kind, u32
     return (u32 *)this;
 }
 
-/* The functions from here on only test whether anything is in the way. The line is transformed into the space of the object. */
+/* Whether the line hits a polygon of the object. The line is transformed into the space of the object. */
 int cAtariData::HitCheckBlock_Poly_One(f32 *from, f32 *to, u32 kind, u8 *data, f32 *pos, f32 *ang)
 {
     VEC out;
