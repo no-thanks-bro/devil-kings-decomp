@@ -98,8 +98,8 @@ void cCockpit_ComboCounter::init()
     VRAM_INFO *vramInfo = &Vinfo[texManager->vinfoNo[numberTex.texNo]];
     f32 width = vramInfo->width * (numberTex.uv[2] - numberTex.uv[0]);
     f32 height = vramInfo->height * (numberTex.uv[3] - numberTex.uv[1]);
-    number.init(texManager, numberTex.texNo, 5, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
-    flashNumber.init(pCockpit->getTexManager(), numberTex.texNo, 5, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
+    number.init(texManager, numberTex.texNo, NUMBER_POLY_MAX, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
+    flashNumber.init(pCockpit->getTexManager(), numberTex.texNo, NUMBER_POLY_MAX, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
     labelPoly->DrawOff();
     initCallEffectFlag();
     update();
@@ -281,7 +281,7 @@ int cCockpit_ComboCounter::act_Flip()
         flashCombo = pPl->comboCounter;
         flashAction.setAction(ACTION_START);
 
-        VEC pos;
+        VEC pos; /* not used */
         u32 combo = pPl->comboCounter;
 
         capVu0UnitVector(pos);
@@ -419,7 +419,7 @@ void cCockpit_KillCounter::init()
     VRAM_INFO *vramInfo = &Vinfo[texManager->vinfoNo[numberTex.texNo]];
     f32 width = vramInfo->width * (numberTex.uv[2] - numberTex.uv[0]);
     f32 height = vramInfo->height * (numberTex.uv[3] - numberTex.uv[1]);
-    number.init(texManager, numberTex.texNo, 5, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
+    number.init(texManager, numberTex.texNo, NUMBER_POLY_MAX, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
     number.initFrame();
     copyVec(color, numberColor);
     scaleX = numberScaleX;
@@ -767,6 +767,7 @@ void cCockpit_ItemCounter::move()
             poly[POLY_BASE].xywh[0] = pos[0];
             poly[POLY_BASE].xywh[1] = pos[1];
         } else {
+            /* the middle of the screen */
             poly[POLY_BASE].xywh[0] = 256.0f;
             poly[POLY_BASE].xywh[1] = 224.0f;
         }
@@ -1043,6 +1044,7 @@ void cCockpit_GetItem::act_GetItem()
             iconPoly->DrawOn();
             textPoly->DrawOn();
         } else {
+            /* the middle of the screen */
             pos[0] = 256.0f;
             pos[1] = 224.0f;
             iconPoly->DrawOn();
@@ -1212,9 +1214,9 @@ void cCockpit_ItemTimer::init()
     mark1Poly->setParent(&base);
     mark0Poly->SetTexManager(pCockpit->getTexManager());
     mark1Poly->SetTexManager(pCockpit->getTexManager());
-    minuteNumber.init(pCockpit->getTexManager(), NUMBER_TEX, 2, NUMBER_WIDTH, NUMBER_HEIGHT, 0, &base, NUM_TEX_5);
-    secondNumber.init(pCockpit->getTexManager(), NUMBER_TEX, 2, NUMBER_WIDTH, NUMBER_HEIGHT, 0, &base, NUM_TEX_5);
-    centisecondNumber.init(pCockpit->getTexManager(), NUMBER_TEX, 2, NUMBER_WIDTH, NUMBER_HEIGHT, 0, &base, NUM_TEX_5);
+    minuteNumber.init(pCockpit->getTexManager(), NUMBER_TEX, NUMBER_POLY_MAX, NUMBER_WIDTH, NUMBER_HEIGHT, 0, &base, NUM_TEX_5);
+    secondNumber.init(pCockpit->getTexManager(), NUMBER_TEX, NUMBER_POLY_MAX, NUMBER_WIDTH, NUMBER_HEIGHT, 0, &base, NUM_TEX_5);
+    centisecondNumber.init(pCockpit->getTexManager(), NUMBER_TEX, NUMBER_POLY_MAX, NUMBER_WIDTH, NUMBER_HEIGHT, 0, &base, NUM_TEX_5);
     hide();
     mark0Poly->DrawOff();
     mark1Poly->DrawOff();
@@ -1278,10 +1280,10 @@ void cCockpit_ItemTimer::move()
         cActionCtrl *ctrl = &hurryAction;
         ActionPeace act;
 
-        if (rest < 30.0f) {
+        if (rest < HURRY_SECOND) {
             if (ctrl->getAction() == ACTION_END)
                 ctrl->setAction(ACTION_START);
-            if ((u32)getFrame() % 30 == 0 && !isTimerStop())
+            if ((u32)getFrame() % TICK_INTERVAL == 0 && !isTimerStop())
                 pCockpit->playSE(SE_TICK, 0);
         }
         switch (SetAction_Reverse(ctrl, &act, hurryStartTime, &hurryStart, hurryWaitTime, &hurryWait, hurryEndTime, &hurryEnd, false,
@@ -1290,7 +1292,7 @@ void cCockpit_ItemTimer::move()
         case ACTION_START:
         case ACTION_END:
             copyVec(act.rect, waitRect);
-            if (rest < 30.0f)
+            if (rest < HURRY_SECOND)
                 copyVec(act.rgba, hurryStart.rgba);
             else
                 copyVec(act.rgba, waitColor);
@@ -1312,9 +1314,9 @@ void cCockpit_ItemTimer::move()
         centisecondNumber.setSpace(numberSpace);
         minuteNumber.drawInt(minute, minuteX, 0.0f, scaleX, scaleY, act.rgba, NUMBER_PRIORITY, true, 0,
                            cIdObject::CENTER_X | cIdObject::CENTER_Y, NULL, 0);
-        secondNumber.drawInt(second, secondX, 0.0f, scaleX, scaleY, act.rgba, NUMBER_PRIORITY, false, 2,
+        secondNumber.drawInt(second, secondX, 0.0f, scaleX, scaleY, act.rgba, NUMBER_PRIORITY, false, NUMBER_POLY_MAX,
                            cIdObject::CENTER_X | cIdObject::CENTER_Y, NULL, 0);
-        centisecondNumber.drawInt(centisecond, centisecondX, 0.0f, scaleX * 0.75f, scaleY * 0.75f, act.rgba, NUMBER_PRIORITY, false, 2,
+        centisecondNumber.drawInt(centisecond, centisecondX, 0.0f, scaleX * 0.75f, scaleY * 0.75f, act.rgba, NUMBER_PRIORITY, false, NUMBER_POLY_MAX,
                                 cIdObject::CENTER_X | cIdObject::CENTER_Y, NULL, 0);
         break;
     }
@@ -1411,8 +1413,8 @@ void cCockpit_EventTimer::init()
 {
     commonInit();
     release();
-    number1.init(pCockpit->getTexManager(), NUMBER_TEX, 1, (u32)numberWidth, (u32)numberHeight, 0, &base, NUM_TEX_5);
-    number10.init(pCockpit->getTexManager(), NUMBER_TEX, 1, (u32)numberWidth, (u32)numberHeight, 0, &base, NUM_TEX_5);
+    number1.init(pCockpit->getTexManager(), NUMBER_TEX, NUMBER_POLY_MAX, (u32)numberWidth, (u32)numberHeight, 0, &base, NUM_TEX_5);
+    number10.init(pCockpit->getTexManager(), NUMBER_TEX, NUMBER_POLY_MAX, (u32)numberWidth, (u32)numberHeight, 0, &base, NUM_TEX_5);
     hide();
     update();
     setUpdateFlag();
@@ -1452,10 +1454,10 @@ void cCockpit_EventTimer::move()
         TIME now = getTime(rest + 0.0f < 0.0f ? 0.0f : rest + 0.0f);
 
         cActionCtrl *hurryCtrl = &hurryAction;
-        if (now.second < 60) {
+        if (now.second < HURRY_SECOND) {
             if (hurryCtrl->getAction() == ACTION_END)
                 hurryCtrl->setAction(ACTION_START);
-            if ((u32)getFrame() % 30 == 0 && !isTimerStop())
+            if ((u32)getFrame() % TICK_INTERVAL == 0 && !isTimerStop())
                 pCockpit->playSE(SE_TICK, 0);
         }
         cActionCtrl *flipCtrl = &flipAction;
@@ -1609,15 +1611,15 @@ void cCockpit_ExpCounter::init()
     f32 height = vramInfo->height;
     width *= numberTex.uv[2] - numberTex.uv[0];
     height *= numberTex.uv[3] - numberTex.uv[1];
-    number.init(texManager, numberTex.texNo, 6, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
+    number.init(texManager, numberTex.texNo, NUMBER_POLY_MAX, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
     labelPoly->DrawOff();
     exp = PlCtrl.get_ExpEnemy() + PlCtrl.get_ExpEvent();
     packetQue.init();
     packet100Que.init();
     for (int i = 0; i < PACKET_MAX; i++)
-        packet[i].init(pCockpit->getTexManager(), numberTex.texNo, 2, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
+        packet[i].init(pCockpit->getTexManager(), numberTex.texNo, PACKET_POLY_MAX, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
     for (int i = 0; i < PACKET100_MAX; i++)
-        packet100[i].init(pCockpit->getTexManager(), numberTex.texNo, 4, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
+        packet100[i].init(pCockpit->getTexManager(), numberTex.texNo, PACKET100_POLY_MAX, (u32)width, (u32)height, 0, &base, NUM_TEX_5);
     update();
     setUpdateFlag();
     hide();

@@ -58,6 +58,7 @@ public:
     {
         EFFECT_500 = 4, /* index of isEffectCalled; below it 100, 200, 300 and 400 blows */
         EFFECT_MAX = 10,
+        NUMBER_POLY_MAX = 5,
         COMBO_MAX = 99999
     };
     enum
@@ -346,8 +347,11 @@ public:
 
     enum
     {
+        HURRY_SECOND = 30,  /* so many seconds before the end it blinks and ticks */
+        TICK_INTERVAL = 30, /* frames */
         SE_TICK = 35,
         NUMBER_TEX = 6,
+        NUMBER_POLY_MAX = 2, /* digits of each number */
         NUMBER_WIDTH = 20,
         NUMBER_HEIGHT = 32,
         NUMBER_PRIORITY = 10
@@ -412,8 +416,11 @@ public:
 
     enum
     {
+        HURRY_SECOND = 60,  /* so many seconds before the end it blinks and ticks */
+        TICK_INTERVAL = 30, /* frames */
         SE_TICK = 35,
         NUMBER_TEX = 6,
+        NUMBER_POLY_MAX = 1, /* each digit is a number of its own */
         NUMBER_PRIORITY = 10
     };
 
@@ -494,6 +501,9 @@ public:
     {
         PACKET_MAX = 6,
         PACKET100_MAX = 4,
+        NUMBER_POLY_MAX = 6,
+        PACKET_POLY_MAX = 2, /* digits of a packet */
+        PACKET100_POLY_MAX = 4,
         NUMBER_PRIORITY = 10,
         EXP_MAX = 999999
     };

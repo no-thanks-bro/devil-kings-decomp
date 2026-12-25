@@ -46,7 +46,7 @@ cOriginParts *g_pOriginPartsListTopScrObj;
 cOriginParts *g_pOriginPartsListEndScrBlk[2];
 cOriginParts *g_pOriginPartsListEndScrObj[2];
 
-/* The size of the strips of a part, in units of 16 bytes: the tags at the start, and how many vertices are sent at once. */
+/* How many vertices are sent to the vector unit at once. W2: the models with one vector of weights for a vertex; SCR: the scenery. */
 enum
 {
     VERTEX_MAX = 34,    /* two of them are the last ones of the packet before */
@@ -57,7 +57,7 @@ enum
     VERTEX_STEP_SCR = 40
 };
 
-/* Where the vector unit 1 has the matrices and where the packets put their data. */
+/* Where the vector unit 1 gets the PARTS_PRIM_HEAD. */
 enum
 {
     VU1_ADDR_HEAD = 0xD4,
@@ -445,7 +445,7 @@ void cOriginParts::CalcUsePrimMemorySize()
 {
     int step = VERTEX_STEP_SCR;
     cMdbStrip data(strip[stripNo]);
-    primSize = data.getPacketSize() * (data.getVertexNum() / step + 1) + 14;
+    primSize = data.getPacketSize() * (data.getVertexNum() / step + 1) + (sizeof(PARTS_ENV_NC_TAGS) + sizeof(PARTS_PRIM_HEAD)) / 16 + 1;
 }
 
 /* Room for num packets more. */
@@ -872,6 +872,7 @@ void cOriginParts::CreateDmaData(u64 alpha, int, int no, int a, int abe, int fge
     p[-1].w[3] = 0;
 }
 
+/* The same with one vector of weights for a vertex instead of two. */
 QWORD *cOriginParts::CreateDmaPrimDataW2(int, int fge, int abe)
 {
     PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)m_pstPrimObj;
@@ -1000,6 +1001,7 @@ void cOriginParts::CreateDmaDataW2(u64 alpha, int clut, int no, int a, int fge, 
     p[-1].w[3] = 0;
 }
 
+/* The same for the scenery, which has no weights; the vector unit gets the tag of a strip and the one of a fan. */
 QWORD *cOriginParts::CreateDmaPrimDataScrollBlock(int, int fge, int abe)
 {
     PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)primInfo->prim;
@@ -1131,6 +1133,7 @@ void cOriginParts::CreateDmaDataScrollBlock(int fge, int abe)
     primInfo->isCreated[Sys.bufferNo] = 1;
 }
 
+/* All strips of the model in one chain, each behind its own texture. */
 QWORD *cOriginParts::CreateDmaPrimDataScrollBlockTest(int, int fge, int abe)
 {
     cMdb file((u32)mdb);
@@ -1458,6 +1461,7 @@ void cOriginParts::CreateDmaDataScrObjTest(u64 alpha, PARTS_ENV_NC_TAGS *env, in
     primInfo->isCreated[Sys.bufferNo] = 1;
 }
 
+/* All strips of the model in one chain, the last one first, each behind its own texture. */
 QWORD *cOriginParts::CreateDmaPrimDataScrObjTest(int, int fge, int abe)
 {
     cMdb file((u32)mdb);

@@ -181,13 +181,13 @@ int cCockpit_CinemaScope::loadAsync_EvTex()
 {
     if (flgUseOtherTex != 1)
         return 1;
-    grIdStrManager->RegistTexture(evTex, evTexFileNo, STR_TEX_EVENT, 7, 5);
+    grIdStrManager->RegistTexture(evTex, evTexFileNo, STR_TEX_EVENT, VRAM_RTRANS0, PRIORITY_EVENT);
     return 1;
 }
 
 int cCockpit_CinemaScope::loadAsync_EvNameTex()
 {
-    grIdStrManager->RegistTexture(evNameTex, evNameTexFileNo, STR_TEX_EVENT_NAME, 7, 4);
+    grIdStrManager->RegistTexture(evNameTex, evNameTexFileNo, STR_TEX_EVENT_NAME, VRAM_RTRANS0, PRIORITY_EVENT_NAME);
     return 1;
 }
 
@@ -556,11 +556,11 @@ void cCockpit_CinemaScope::setPriority_BlackOut(u8 priority)
 
 void cCockpit_CinemaScope::resumePriority_BlackOut()
 {
-    poly[POLY_CURTAIN].priority = 1;
-    poly[POLY_EDGE0].priority = 1;
-    poly[POLY_EDGE1].priority = 1;
-    poly[POLY_EDGE2].priority = 1;
-    poly[POLY_EDGE3].priority = 1;
+    poly[POLY_CURTAIN].priority = PRIORITY_BLACK_OUT;
+    poly[POLY_EDGE0].priority = PRIORITY_BLACK_OUT;
+    poly[POLY_EDGE1].priority = PRIORITY_BLACK_OUT;
+    poly[POLY_EDGE2].priority = PRIORITY_BLACK_OUT;
+    poly[POLY_EDGE3].priority = PRIORITY_BLACK_OUT;
 }
 
 void cCockpit_CinemaScope::idle()
@@ -994,7 +994,7 @@ int cCockpit_Event::move_start()
 int cCockpit_Event::move_loadTex0()
 {
     if (bgLoad.loading() == 1) {
-        grIdStrManager->RegistTexture(bgLoad.getDataPtr(), bgLoad.getFilecode(), STR_TEX_EVENT_BG, 7,
+        grIdStrManager->RegistTexture(bgLoad.getDataPtr(), bgLoad.getFilecode(), STR_TEX_EVENT_BG, VRAM_RTRANS0,
                                       cIdStrManager::PRIORITY_EVENT_BG);
         texLoad.load(texFileNo);
         return 1;
@@ -1005,7 +1005,7 @@ int cCockpit_Event::move_loadTex0()
 int cCockpit_Event::move_loadTex1()
 {
     if (texLoad.loading() == 1) {
-        grIdStrManager->RegistTexture(texLoad.getDataPtr(), texLoad.getFilecode(), STR_TEX_EVENT, 7, 5);
+        grIdStrManager->RegistTexture(texLoad.getDataPtr(), texLoad.getFilecode(), STR_TEX_EVENT, VRAM_RTRANS0, PRIORITY_EVENT);
         return 1;
     }
     return 0;
@@ -1072,6 +1072,7 @@ int cCockpit_Event::move_run_boss()
                                               cIdObject::CENTER_X | cIdObject::CENTER_Y);
         }
     }
+    /* with <= the last round is behind the end of poly: a slip of the game, here and in the other events */
     for (u32 i = 1; i <= work->getPolyNum(); i++) {
         if (work->poly[i].delay <= frame) {
             int state = SetAction_Reverse(&work->poly[i].ctrl, &act, &work->poly[i].action, false, false);
@@ -1292,7 +1293,7 @@ void cCockpit_MissionPanel::release()
 
 int cCockpit_MissionPanel::loadAsync_Tex()
 {
-    grIdStrManager->RegistTexture(tex, texFileNo, STR_TEX_MISSION, 7, 3);
+    grIdStrManager->RegistTexture(tex, texFileNo, STR_TEX_MISSION, VRAM_RTRANS0, PRIORITY_MISSION);
     return 1;
 }
 
@@ -1519,7 +1520,7 @@ int cCockpit_DoorEvent::loadAsync_Tex()
     if (!texLoad.isStartLoad()) {
         texLoad.load(DOOR_TEX_FILE + doorNo);
     } else if (texLoad.loading() == 1) {
-        grIdStrManager->RegistTexture(texLoad.getDataPtr(), texLoad.getFilecode(), STR_TEX_DOOR, 7, 4);
+        grIdStrManager->RegistTexture(texLoad.getDataPtr(), texLoad.getFilecode(), STR_TEX_DOOR, VRAM_RTRANS0, PRIORITY_DOOR);
         return 1;
     }
     return 0;
@@ -1626,6 +1627,7 @@ top:
             xywh1[3] *= act.rect[3] * 0.01f;
             copyVec(rgba1, act.rgba);
         } else {
+            /* the first half once more, not the second: a slip of the game */
             xywh0[2] *= in.end.rect[2] * 0.01f;
             xywh0[3] *= in.end.rect[3] * 0.01f;
             copyVec(rgba1, in.end.rgba);

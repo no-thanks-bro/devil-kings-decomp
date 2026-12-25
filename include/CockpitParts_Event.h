@@ -38,6 +38,16 @@ enum
     STR_TEX_DOOR = 10
 };
 
+/* Which of the pictures is in front: the smaller number. */
+enum
+{
+    PRIORITY_BLACK_OUT = 1,
+    PRIORITY_MISSION = 3,
+    PRIORITY_EVENT_NAME = 4,
+    PRIORITY_DOOR = 4,
+    PRIORITY_EVENT = 5
+};
+
 /* What a part does with a texture that it needs only now and then. */
 class cActionTex : public cActionCtrl
 {
@@ -112,7 +122,7 @@ public:
         msgNo = no;
         isMsg = 1;
     }
-    void SetFlgUseOtherTex(bool a) { flgUseOtherTex = a; }
+    void SetFlgUseOtherTex(bool isUse) { flgUseOtherTex = isUse; }
 
     /* cActionCtrl::action of the three with a texture. */
     enum

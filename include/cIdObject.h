@@ -31,7 +31,7 @@ struct PolyData
 
     VEC xywh;     /* 0x00: its place, seen from the parent; center says what x and y mean */
     VEC rot;      /* 0x10 */
-    int priority; /* 0x20: 1 (behind) to 31 (in front) */
+    int priority; /* 0x20: 1 (in front) to 31 (behind) */
     u32 center;   /* 0x24: cIdObject::CENTER */
     int blendType; /* 0x28: cIdObject::BLEND */
     u8 kind;      /* 0x2C: POLY_KIND */
@@ -105,8 +105,8 @@ public:
 
     enum
     {
-        PRIORITY_BACK = 1,
-        PRIORITY_FRONT = 31,
+        PRIORITY_FRONT = 1,
+        PRIORITY_BACK = 31,
         PRIORITY_NUM = 32
     };
 
@@ -214,7 +214,7 @@ public:
     int dmaMemory;    /* 0x6C: there is room for its packet */
     int blendType;    /* 0x70: BLEND */
     u64 alpha;        /* 0x78: the GS register ALPHA for it */
-    int priority;     /* 0x80: 1 (behind) to 31 (in front) */
+    int priority;     /* 0x80: 1 (in front) to 31 (behind) */
     f32 z;            /* 0x84: for the corners that are set next; 65535 is in front of everything */
     int zTest;        /* 0x88: Z_TEST_..., as the GS register TEST has it */
     int zMask;        /* 0x8C: 1 = leaves the Z buffer as it is */
