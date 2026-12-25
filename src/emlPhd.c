@@ -85,6 +85,7 @@ int GetPhdParam(PHD_PARAM *param, const void *phd, u8 prog_no, u8 note, u8 split
     return PHD_ERR_NOTE;
 }
 
+/* Volume, position and pitch of a note: those of the program, the split and the sample together. */
 int CalcPhdParam(PHD_VOICE *voice, PHD_PARAM *param, u8 note, u32 addr)
 {
     s16 pan;

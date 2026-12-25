@@ -1056,6 +1056,7 @@ void cEmBase::Dm_ck()
                     num = 3;
                     rate = 4;
                 }
+                /* four hits in a row that take more than a third of its health stun it; with the item, three and a quarter */
                 if (dmComboNum >= num && initHp / rate < dmSum) {
                     dm.atk.flag |= ATK_CK_WORK::ATK_FLAG_PIYO;
                     dmComboNum = 0;
@@ -1167,6 +1168,7 @@ void cEmBase::Dm_ck()
             damage = 0;
         dmRepeat = 0;
         if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_COMBO)) {
+            /* the combo counter: num for the hit, and add more for one that repeats itself */
             int add = 0;
             int num = 1;
             switch (dm.atk.type) {
@@ -1239,6 +1241,7 @@ void cEmBase::Dm_ck()
                 setRno0123(R0_DAMAGE, R1_DM_DOWN, 0, 0);
                 return;
             }
+            /* withstands the hit: only its body swings */
             gamanPartsNo = 0;
             gamanAng = PI / 180.0f * 25.0f;
             return;

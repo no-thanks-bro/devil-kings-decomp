@@ -261,6 +261,7 @@ void Draw_Poly(f32 (*pos)[4], u32 color)
     Mem.packetNow = p;
 }
 
+/* Nothing calls it, nor Draw_TexPoly(). */
 void Draw_GPoly(f32 (*pos)[4], u32 *color)
 {
     VEC v;
@@ -346,6 +347,7 @@ int Screen_Check(f32 *pos)
     return 1;
 }
 
+/* Nothing calls it. */
 void Area_Write(f32 (*pos)[4], int height, u32 color, int z)
 {
     VEC low[5];
@@ -388,6 +390,7 @@ void Area_Write(f32 (*pos)[4], int height, u32 color, int z)
     Draw_Line3(line, 1, color, z);
 }
 
+/* Nothing calls it. */
 void Cylinder_write(f32 *pos, f32 radius, f32 height, u32 color)
 {
     VEC side[4];
@@ -426,7 +429,8 @@ void Cylinder_write(f32 *pos, f32 radius, f32 height, u32 color)
     Draw_Poly(side, color);
 }
 
-/* pos: the four corners of the bottom. The packets are drawn in the opposite order of the calls of AddPrim(): the
+/* Nothing calls it. pos: the four corners of the bottom.
+   The packets are drawn in the opposite order of the calls of AddPrim(): the
    settings at the end hold for the box (blended, without writing its depth), and the one at the start switches the alpha
    test off again. */
 void Alpha_Box_Display(f32 (*pos)[4], u32 height, u32 color)
@@ -496,7 +500,8 @@ void Alpha_Box_Display(f32 (*pos)[4], u32 height, u32 color)
 }
 
 /* Draws three lines through pos, along x, y and z, size long to each side. Each is made of ten parts, because a part
-   that comes too near to the camera is left out. frame: also connects the ends of the lines. */
+   that comes too near to the camera is left out. frame: also connects the ends of the lines. Nothing
+   calls it. */
 void Cross_cursor_disp(f32 *pos, u32 color, f32 size, u32 frame, int z)
 {
     VEC line[11];
@@ -640,6 +645,7 @@ void Cross_cursor_disp(f32 *pos, u32 color, f32 size, u32 frame, int z)
     pos[3] = w;
 }
 
+/* Nothing calls it, nor the next one. */
 void Cross_disp(const f32 *pos, f32 size)
 {
     VEC line[6];
@@ -714,7 +720,7 @@ void Cross_disp(f32 (*m)[4], f32 size)
 }
 
 /* Draws a sphere as three circles of 16 points, and its axes from the centre: x red, y green, z blue. color: red, green
-   and blue from 0 to 255. */
+   and blue from 0 to 255. Nothing calls it. */
 void Disp_sphere(f32 *pos, f32 *color, f32 radius)
 {
     VEC center;
@@ -789,6 +795,7 @@ void Disp_sphere(f32 *pos, f32 *color, f32 radius)
     }
 }
 
+/* Draws a grid on the ground. Nothing calls it. */
 void Floor_line_disp(const f32 *pos, f32 size)
 {
     VEC color = { 32.0f, 96.0f, 32.0f, 128.0f }; /* not used */

@@ -1819,7 +1819,7 @@ void cCamera::move_expl()
             shakeSignY = 0;
             explPower = 1.0f;
             break;
-        case EXPL_POWER:
+        case EXPL_POWER: /* explPower is already set */
             shakeAmp[0] = 0.6f;
             shakeAmp[1] = 0.7f;
             shakeAmp[2] = 0.6f;
@@ -1951,6 +1951,7 @@ void cCamera::move_back_rot()
                 turnSpeed = speed;
                 waitTime = 0;
                 sideTime++;
+                /* waits a second, then turns faster and faster */
                 if (sideTime < 60) {
                     speed = 0.0f;
                 } else {
@@ -1997,7 +1998,7 @@ void cCamera::move_back_rot()
         step = STEP_TURN;
     }
         /* fall through */
-    case STEP_TURN: { /* turns, for 8 frames */
+    case STEP_TURN: { /* turns, for rotTime frames */
         f32 oldAngle = angle[1];
         f32 rate = (f32)(rotFrame + 5) / (f32)rotTime;
         if (rate > 1.0f)

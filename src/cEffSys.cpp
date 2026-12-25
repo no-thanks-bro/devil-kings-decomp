@@ -246,7 +246,7 @@ void cEFF_SYSTEM::efmTexFree()
         efm_mdl_tbl[20].t32No = FILE_T32_EFM_MAEDA;
         efm_mdl_tbl[21].t32No = FILE_T32_EFM_MAEDA;
         break;
-    default:
+    default: /* a slip: 1 to 3 are not set back, they keep the textures of the last of the three armies above */
         efm_mdl_tbl[12].t32No = FILE_T32_EFM_DEFAULT;
         efm_mdl_tbl[13].t32No = FILE_T32_EFM_DEFAULT;
         efm_mdl_tbl[14].t32No = FILE_T32_EFM_DEFAULT;

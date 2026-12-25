@@ -700,7 +700,7 @@ void cEmGroupInfo::move_wait()
         }
     }
     for (int i = 0; i < clipBlockNum; i++) {
-        /* a slip: counts i instead of j */
+        /* the nearest first; a slip: counts i instead of j, so only cell 1 is compared with the others */
         for (int j = i + 1; i < clipBlockNum; i++) {
             if (clipBlock[i].dist > clipBlock[j].dist) {
                 CLIP_BLOCK tmp = clipBlock[i];
@@ -841,6 +841,7 @@ nextGroup:
                 start[1] += 10.0f;
                 end[1] += 10.0f;
                 cAD.HitCheck(hit, start, end, ATARI_WALL, 0, 0, NULL, NULL);
+                /* behind a wall: at the position of the group instead */
                 if (hit)
                     copyVec(pos, p->pos);
             } else {
@@ -1462,6 +1463,7 @@ void cEmGroupInfo::move_act()
         if (p->flag & GROUP_LEFT)
             del = 1;
         if (del) {
+            /* Tadakatsu is not taken away: out of view for 720 frames, he appears elsewhere */
             if (p->info[0].id == EM_ID_PL_TOP + LORD_TADAKATSU && !p->info[0].em->isEmDie()) {
                 geneWarpTime++;
                 if (geneWarpTime > 720 && pEmGroupInfo->enemyGeneWarp(p)) {
@@ -2558,6 +2560,7 @@ void cEmGroupInfo::Unit_warp_uniq(u32 emId, f32 *pos)
     Unit_warp_Unit(p->unitNo, pos);
 }
 
+/* Takes a whole unit away and lets it appear again at pos. */
 void cEmGroupInfo::Unit_warp_Unit(u32 unitNo, f32 *pos)
 {
     if (unitNo < unitNum) {

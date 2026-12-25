@@ -387,6 +387,7 @@ void cObj::PartsWorldCalcCore()
     }
 }
 
+/* Blends the local matrices of all joints with those of the new pose; rate: the share of the new one. */
 void cObj::l_mat_blend(f32 rate)
 {
     cParts *parts = child;

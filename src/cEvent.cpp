@@ -159,6 +159,7 @@ int cEvent::evtDataLoad(u32 no)
         if (Adx.isAsyncReadAllocEnd(loadId, (void **)&file[0].sound, &size) != 1)
             return 0;
         loadState++;
+        /* lists, each with its length in front: three of effects, one of music, one of vibration */
         sound = file[0].sound;
         sound++;
         for (i = 0; i < 3; i++) {
@@ -973,6 +974,7 @@ int cEvent::evtMove(u32 move)
             setEvtMot();
         if (file[0].vib)
             Vib.setVibData(file[0].vib);
+        /* the effects: for all stages, for all but Saihokutan, only for Saihokutan */
         sound = file[0].sound;
         sound++;
         for (u32 i = 0; i < 3; i++) {

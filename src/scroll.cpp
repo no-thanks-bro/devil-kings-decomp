@@ -670,6 +670,7 @@ void cScroll::MoveOld()
     f32 bottom = (camZ + 1) * BLOCK_SIZE;
     middleX = left + (right - left) * 0.5f;
     middleZ = top + (bottom - top) * 0.5f;
+    /* side: the quarter of its cell in which the camera is; dir: the eighth of a circle to which it looks */
     u32 quarter = 0;
     if (pos[0] > middleX)
         quarter |= QUARTER_RIGHT;
@@ -800,6 +801,7 @@ void cScroll::MoveTest()
     f32 bottom = (camZ + 1) * BLOCK_SIZE;
     middleX = left + (right - left) * 0.5f;
     middleZ = top + (bottom - top) * 0.5f;
+    /* side: the quarter of its cell in which the camera is; dir: the eighth of a circle to which it looks */
     u32 quarter = 0;
     if (pos[0] > middleX)
         quarter |= QUARTER_RIGHT;

@@ -540,7 +540,7 @@ void cEm24::Em24_r1_move_atk()
                 kamaEffOn = 1;
             }
             if (isEmDie())
-                rno2++;
+                rno2++; /* a slip: with bombEnd set too, step 4 is skipped */
         }
         timer++;
         kama_atk_set();

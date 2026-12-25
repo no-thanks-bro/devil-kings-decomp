@@ -66,7 +66,8 @@ void cDebug::debugBreak(const char *message)
     breakpoint();
 }
 
-/* text is overwritten by the next call. high: the digits in front of the decimal point, low: those behind it. */
+/* fill: the character that fills the text up to width, NULL = none. text is overwritten by the next call.
+   high: the digits in front of the decimal point, low: those behind it. */
 char *cDebug::ftoa(f32 value, char *fill, int width, int digits)
 {
     char high[FTOA_SIZE];

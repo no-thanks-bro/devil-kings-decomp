@@ -142,6 +142,7 @@ int cDamage::attack_ck()
         }
     } while (0);
 
+    /* the enemies and allies */
     cEnemyHuman *human = EmCtrl.emArrayMoveBegin();
     while (human) {
         if (!(human->emflgOld & EMFLG_MOVED)) {
@@ -213,6 +214,7 @@ int cDamage::attack_ck()
         human = human->next;
     }
 
+    /* the projectiles */
     for (int j = 0; j < cTobiCtrl::TOBI_MAX; j++) {
         if (TobiCtrl.work[j].state != cTobiCtrl::STATE_SHOT)
             continue;
@@ -245,6 +247,7 @@ int cDamage::attack_ck()
         }
     }
 
+    /* the parts of the rooms */
     for (u32 j = 0; j < EmCtrl.setYarareNum; j++) {
         cEmCtrl *ctrl = &EmCtrl;
         SET_YARARE *set = &ctrl->setYarare[j];

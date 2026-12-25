@@ -1029,6 +1029,7 @@ u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, Action3 *action, bool
     return SetAction_Reverse(ctrl, out, action->startTime, &action->start, action->waitTime, &action->wait, action->endTime, &action->end, loop, stop);
 }
 
+/* One frame of the animation of an image from a to b in time frames; begun with ACTION_LOOP_START it repeats itself. */
 u32 SetAction_Loop(cActionCtrl *ctrl, ActionPeace *out, f32 time, ActionPeace *a, ActionPeace *b)
 {
     f32 rate;

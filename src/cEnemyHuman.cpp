@@ -474,6 +474,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
             lifeDownSet(ATTR_DAMAGE);
         }
         EmCtrl.call_DmCheck_SE(pos, EmCtrl.dmSeBankNo, DM_SE_ICE, 0);
+        /* it was frozen already: the ice breaks */
         if (attrEff == ATK_CK_WORK::ATK_ATTR_ICE) {
             motStopTimer = 0;
             emBaseFlg &= ~EMBASEFLG_ATTR_EFF;

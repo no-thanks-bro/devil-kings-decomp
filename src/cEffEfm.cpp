@@ -95,6 +95,7 @@ cEFF_EFM *cEFF_EFM::efmSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
         else if (drawType == EFF_DRAW_POLY3D || drawType == EFF_DRAW_POLY3D_DIV)
             drawType = EFF_DRAW_POLY3D_SCREEN;
     }
+    /* size is a rotation here */
     switch (data->sizeRandAxis) {
         case EFF_AXIS_ALL:
             size[0] = Adjust_theta(size[0] + data->sizeRand * Rand_set_sp1_1());

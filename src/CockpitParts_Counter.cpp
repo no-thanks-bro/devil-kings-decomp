@@ -1715,6 +1715,7 @@ void cCockpit_ExpCounter::act_Flip()
     }
 }
 
+/* Lets the next waiting numbers fly to the counter and adds those that arrive. */
 void cCockpit_ExpCounter::act_ExpPacket()
 {
     int isSet = 0;

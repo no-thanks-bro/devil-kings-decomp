@@ -547,6 +547,7 @@ void cComboRewardCtrl::move_Roulette()
                 data.atk.basaraUpTime = 0;
                 data.atk.range = 0.0f;
                 data.atk.no = 0;
+                /* one bomb to each of the four sides, and one on the spot */
                 for (int i = 0; i < ROULETTE_BOMB_NUM; i++) {
                     int no = TobiCtrl.Tobi_Standby_None(EM_ID_FLY_SHOT);
                     if (no != -1) {

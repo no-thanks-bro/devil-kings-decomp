@@ -630,6 +630,7 @@ void cPartsManager::PrepareTrans()
     }
     copyMtx(*GetSpramMat(0), CamWork.worldScreen);
     ResetSpramMat();
+    /* adds every model to the lists of its pieces */
     int matNo = 1;
     for (u32 i = 0; i < EmCtrl.emArraySize(); i++) {
         cObj *obj = EmCtrl.emArrayBegin()[i];
@@ -671,6 +672,7 @@ void cPartsManager::PrepareTrans()
     cOriginParts::m_pstPrimObjEnd = cOriginParts::m_pstPrimObj = cOriginParts::m_pstPrimObjStart;
     cOriginParts::m_usePrimObjMemorySize = 0;
 
+    /* the opaque pieces */
     for (int i = 0; i < numOriginParts; i++) {
         originParts[i]->ClearPartsTag();
         if (numDraw[i] && !(cOriginParts::m_usePrimObjMemorySize * (int)sizeof(QWORD) > PRIM_OBJ_MEMORY_MAX)) {
@@ -707,6 +709,7 @@ void cPartsManager::PrepareTrans()
             }
         }
     }
+    /* the transparent ones */
     for (int i = 0; i < numOriginParts; i++) {
         originParts[i]->ClearPartsTagAlpha();
         if (numDrawAlpha[i] && !(cOriginParts::m_usePrimObjMemorySize * (int)sizeof(QWORD) > PRIM_OBJ_MEMORY_MAX)) {

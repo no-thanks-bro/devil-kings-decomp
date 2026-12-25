@@ -251,6 +251,7 @@ void cAtariData::SearchBlockNo(A_BLOCK_DATA &line, f32 *from, f32 *to)
     u16 blockX = blockAxis(rate, from[0]);
     u16 no = blockX + blockZ * numX;
 
+    /* the cell of from and those around it */
     row[0] = no;
     if (blockZ == 0) {
         row[1] = no + numX;
@@ -299,6 +300,7 @@ void cAtariData::SearchBlockNo(A_BLOCK_DATA &line, f32 *from, f32 *to)
         absStepX = -absStepX;
     do {
         u16 blockX, blockZ, no;
+        /* A slip: looks only at x, so a line along z jumps straight to its last cell. */
         if (absStepX * count < absDirX) {
             blockZ = blockAxis(rate, stepZ * count + from[2]);
             blockX = blockAxis(rate, stepX * count + from[0]);

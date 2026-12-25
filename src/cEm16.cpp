@@ -437,6 +437,8 @@ void cEm16::em16_r1_move_tate_hakai()
     }
 }
 
+/* The shield stops hits from the front until its strength is used up; some attacks break it at once. Returns 1 if the hit
+   was stopped. */
 int cEm16::Guard_ck()
 {
     if (shieldLife >= 0) {

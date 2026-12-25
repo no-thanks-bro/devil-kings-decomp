@@ -413,6 +413,7 @@ void cScrSet::scrWaitMdlInit()
     }
 }
 
+/* Sets the direction and speed of the scrolling textures and the wind of the stage. */
 void cScrSet::scrMdlSysInitStage()
 {
     VEC dir = { 0.0f, 0.0f, 0.0f, 0.0f };

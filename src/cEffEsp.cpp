@@ -1179,7 +1179,7 @@ int cEFF_ESP::polyline_draw(cEFF_ESP *p, u32 *buf, u32 *end)
     return packetSize[Sys.bufferNo];
 }
 
-/* Pulls the picture behind it together or apart, less and less from the middle to the edge. */
+/* Pulls the image behind it together or apart, less and less from the middle to the edge. */
 int cEFF_ESP::poly2d_blur_draw(cEFF_ESP *, u32 *, u32 *)
 {
     VEC *corner = (VEC *)SCRATCHPAD;

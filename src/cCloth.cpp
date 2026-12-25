@@ -354,6 +354,7 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
         }
         copyVec(mat[3], base[i]);
 
+        /* from here on: the local matrix of the joint, without the scale of the model and of what it is attached to */
         MTX inverse;
         cParts *parent = parts->getParent();
         VEC scale = { 0.0f, 0.0f, 0.0f, 1.0f };

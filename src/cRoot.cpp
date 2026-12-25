@@ -128,6 +128,7 @@ cRoot::~cRoot()
     Dijkstra_FreeWork(&work);
 }
 
+/* Finds the shortest way from the point no to every other one (Dijkstra's algorithm). */
 int cRoot::setStartRoot(u8 no)
 {
     if (!header || no >= header->pointNum)

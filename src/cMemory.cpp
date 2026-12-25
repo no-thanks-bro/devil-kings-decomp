@@ -146,6 +146,8 @@ void cMemory::chainMemoryList(MEMORY_WORK *heap, u32 size, u32 no, HEAP_KIND kin
     }
 }
 
+/* Frees one block; in most heaps this does nothing, they are only emptied as a whole. Without heap_kind_check the kind comes
+   from the block itself. */
 void cMemory::freeHeap(void *ptr, HEAP_KIND kind, u32 no, const char *file, int line)
 {
     if (ptr) {

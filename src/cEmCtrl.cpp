@@ -4550,6 +4550,7 @@ void cEmCtrl::EmMovePreparation()
             if (friendAtkNum > 20)
                 friendAtkNum = 20;
         }
+        /* goes after the player from everywhere, until it is near him */
         if (em->emBaseFlg & EMBASEFLG_PL_OKKAKE) {
             em->plFirst = 1;
             em->searchDist = 90000.0f;
@@ -4772,10 +4773,13 @@ void cEmCtrl::EmMdlMove()
         switch (comboRank) { /* one more time for each hundred */
         case 4:
             SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
+            /* fall through */
         case 3:
             SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
+            /* fall through */
         case 2:
             SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
+            /* fall through */
         case 1:
             SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
             break;
@@ -5771,6 +5775,7 @@ void cEmCtrl::moveFirstCreate()
             hasZako = 1;
         }
     }
+    /* the weapons of the soldiers of both armies */
     wepOriginNum = 0;
     if (hasZako == 1) {
         int mikata = Game.get_pRoom()->armyMikata;

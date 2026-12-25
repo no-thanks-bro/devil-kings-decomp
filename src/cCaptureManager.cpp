@@ -195,6 +195,8 @@ void cCaptureManager::capture1()
     Save_file(name, (u8 *)CAPTURE_FIELD, sizeof(BMP_FIELD));
 }
 
+/* Puts a field into every second line of the whole frame, from the bottom up as in a bmp file; the odd one, the second,
+   also saves the file. */
 void cCaptureManager::capture2(CAPMAN_FIELD field)
 {
     SYSTEM_WORK *sys = &Sys;

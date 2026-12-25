@@ -164,6 +164,8 @@ void cCockpit_CharactorMessage::PopMessage(u32 no)
     setAction(ACTION_START);
 }
 
+/* Whether the voice of a page is played in its version with an effect: some speakers of these stages, and two faces of the
+   player for Nobunaga, Nouhime and Ranmaru. */
 bool cCockpit_CharactorMessage::isUseVoiceEffect(const MsgPageInfo *page)
 {
     if (page->type4.param[0] == -1)
