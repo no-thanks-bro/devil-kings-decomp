@@ -58,3 +58,4 @@ A finished agent can leave a search running in its lane; `permute.py` ends by it
 - 2026-12-24, 10 pm: 98.75%, handed over at the user's wish. All players' code, rooms, scroll, the drawing of the parts, stage selection complete; the three modules of F8 have a strict check of their own.
 - 2026-12-25, 4 am: 99.22%. Eleven of the last 19 functions solved within the first hour; menus, blows, ground, stages and lords have names; the check of the headers has no false reports any more.
 - 2026-12-25, 4:15 am: 99.41%, 4 functions left. A stranger's rebuild from a fresh clone works. Marks: 30 `FAKE`, 112 `GUESS` (181 two hours before). Reading in full finds much that patterns do not.
+- 2026-12-25, 9:20 am: 100% since 5:06 am. All comments rewritten and every file with a head; four fresh readers test them: the code files hold (0 of 150 wrong outside the enemies and menus), the headers did not and are checked in full. Marks: 21 `FAKE`, 72 `GUESS`.

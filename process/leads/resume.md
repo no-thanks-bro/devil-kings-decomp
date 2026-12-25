@@ -16,37 +16,21 @@
 - Report in a few lines: what is done, wrong statements corrected, what is left, the RESULT line, MAIN: yes/no.
 
 
-Read with `process/queue.md`. Delete a point when it is done. Lanes 1, 2, 3, 5, 6, 10, 12 hold nothing unfinished; lane 4 has 76 changed files. Lane 8 is empty too.
+Read with `process/queue.md`. Delete a point when it is done.
 
 **Rulings of the main session.** The step enums the menus already have stay; no new ones.
 
-**N47, lane 11** (nothing corrected yet). `scratch/atk.py N` lists a player's comments beside his motions and hit frames. cPl00 to cPl12 compared, weapons and enemies open. Wrong in the comments:
-- cPl01: every one of the eight steps of `r1_l2Attack` launches a projectile, the swords have no hit frames there; style 1: case 0 hits only from frame 36, cases 2 (0 to 24) and 10 (0 to 10) still hit; `MOT_ROKU` (150) is in no file of his.
-- cPl02 and cPl03 `r1_spCombo`: the enemies stand still at the start and again after the last hit, not for it (cPl02: hits end at 520, still 530 to 628; cPl03: 441, still 460 to 563).
-- cPl02: style 2 case 4 has two blows (32 to 44, 66 to 68); style 3: the loop (case 2) does not hit, the way back hits in 0 to 7; style 4: motions 170 to 172 are in neither of his files.
-- cPl05: style 2 only the body hits (84 to 95); style 3 the weapon hits in case 4 (14 to 20), not in 6; `r1_l2Attack` one trigger at frame 21; style 0 case 8 still hits up to 21.
-**N47.** `scratch/atk.py N` lists a player's comments beside his motions and hit frames. cPl00 to cPl05 done; cPl06 and 07 half, cPl08 to 12, weapons and enemies open. What a weapon hits with (itself, a hand or a foot) is set in `attackPosScale` and `attack` of its `cPlWep` file.
-- cPl06 style 0: hidden only in frames 4 to 9 (code not read yet).
-- `scratch/v.py` needs `scratch/com.py` (lane 3 has it) and reads only `include/`.
 
 **N45, lane 7** (point 1 landed). `process/notes/samenames.py` is new and not landed; its lists are in the lane's `scratch/s_*.txt`. To do: cEffPar own `LEFT` ... and plain register numbers (N48 may have done it); cTobiBase `EFF_COM_...`;
 0x21D, 0xC0, 0x138, 0xC5 under several names; `...EffTime` to `...EffTimer` in cPl03, cPl04, cEnemyHuman; one `BLOCK_SIZE` and one 60 for the grid, in a small header without inline functions; plain numbers: `.bank` 0 to 7 and `hp` 5000
 in cPlMain, `eff_disp` 4095, `plCameraReq` 14 and 15, `get_RyuhaBatton(3)`; near-copies r00f / r012, r008 / r00a, r004 / r00e; `repeatTimer` of cGallery is `padRepeatTimer`.
 
-**F9, lane 9** (nothing landed; the lane holds unfinished work). `scratch/finish_test/` is the finished copy; its clean build passed, made before the last two functions. Not run: selftest, the tool tests, `check_headers`, `get_compilers.sh`, `dk.sh --build`.
-Never call `dk.sh` in that copy without the stand-in `stub/docker`: a clone calls itself `devilkings-main`. Next: tool tests, write `process/finish.patch` anew (without README.md), is `tools/push.sh` needed for the last push?
-Make `scratch/README_final.md` anew (it still names two missing functions). Small things: `include/cPartsManager.h` is included nowhere, `docker/dk-exec` serves a script that does not exist, `.gitignore` has double and unused entries.
-**N49, lane 6** (only read). `EVENT_FILE_ALL` (0x19A6) equals `FILE_NONE`: look where `plEventFileCode` is set. `src/filename.inc` names every file by number. "In every file" claims: cCamera.h, cEvent.h, cScroll.h, cWorldLight.h, emlTsb.h.
-Numbers to look up on the disc: `EFF_DM_KAITEN`, `MOT_168`, `EFF_SP_COMBO_HAND`, `ATK_KIND_HIZA_TUKI_FAR`, `KIND_TACTICS_2`.
 
-**F9, lane 9**: done, 25 December 2026. The steps of the finish stand at the head of `process/finish.patch`; `process/finish.py` makes that patch and a rehearsal copy anew: once more
+**F9, lane 9** (rehearsal done, 25 December 2026; the last corrections are still in the lane). The steps of the finish stand at the head of `process/finish.patch`; `process/finish.py` makes that patch and a rehearsal copy anew: once more
 when the tools have changed, at the latest on the day of the finish. The README draft and its script lie only in `scratch/` of lane 9: copy them before the lane is dropped.
 Not tested: the download of the compiler, `dk.sh --build` (since then `docker/Dockerfile` has two lines less, for `dk-exec`), the push itself.
 
-**One wording.** The word list at the top of `style.md` holds everywhere, also for the steps: "attack", "attacks", "stunned", "charges up" in place of "blow", "strikes", "dizzy", "gathering strength". Bring `steps.md` and the step comments into line, each place judged, not by a blind replacement.
 
-**N43c, lane 5** (landed 1bed192: weapons, heads of cPl00 to cPl10). To do: insert the heads of cEPl06 to cEPl20, r000 to r012, MovePolygon from the lane's `scratch/heads.txt` (cEPl06.cpp has CRLF line ends, the script stopped there); then the comments of the rooms and of cPl00 to cPl10, cEPl00, 13, 14.
-Check a sample of the heads: the names of cPl00 to cPl10 come from the stage messages. `include/cPlWep0700.h`: "a second one" is an arrow. `scratch/v5.py`, `scratch/ft.py`.
 **From N43c (done), for lanes 3 and 10.** The English name of each player: pictures 16 to 31 of the menu file 0x125, in the order of the class numbers (0 to 15), and the texts 0 to 0x14 of 0x517 (`msgview.py 0x517 0x51A`):
 11 Q-Ball, 12 Zaan, 13 Iron OX, 14 Bramble, 15 Venus, 16 Orwik, 17 Kahz, 18 Irdene, 19 Arslan, 20 Muri. The headers of the rooms still say "friends", "beaten", "scene";
 `r000.h`: the three units that come out of the gate (`FLAG_ENEMY_DIE_0`, `FLAG_ENEMY_PANEL`) are messengers on the way to Shingen.
