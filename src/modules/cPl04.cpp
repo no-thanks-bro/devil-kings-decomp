@@ -43,7 +43,7 @@ enum
     EFF_COMBO_3 = 0x26C,
     EFF_SHOT_2 = 0x2A8,
     EFF_COMBO_1_L = 0x366,
-    EFF_COMBO_4_FOOT = 0x3B2,
+    EFF_COMBO_4_ARM = 0x3B2,
     EFF_RYUHA5_WEP = 0x439
 };
 
@@ -79,7 +79,7 @@ static s16 atkParamNo[cPl::CPL_ATK_TYPE_MAX][8] = {
     {0},
     {0},
     {0},
-    {0, 0, 2, 0, 0, 0, 0, 0},
+    {0, 0, 2, 0, 0, 0, 0, 0}, /* CPL_ATK_TYPE_RYUHA1 */
     {0},
     {0},
     {0},
@@ -88,7 +88,7 @@ static s16 atkParamNo[cPl::CPL_ATK_TYPE_MAX][8] = {
     {0},
     {0},
     {0},
-    {1, 0, 0, 0, 0, 0, 0, 0}
+    {1, 0, 0, 0, 0, 0, 0, 0} /* CPL_ATK_TYPE_SP */
 };
 
 /* The fire of one of the two guns. */
@@ -127,7 +127,7 @@ void cPl04::CreateWeapon()
         plWep[WEP_GUN_R]->zanzouOn = 1;
         plWep[WEP_GUN_R]->wepNo = 0;
     }
-    if (id0 != WEP_NONE) {
+    if (id0 != WEP_NONE) { /* a slip for id1 */
         get_pPlWep()[WEP_GUN_L] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, isEmPl));
         plWep[WEP_GUN_L]->zanzouOn = 1;
         plWep[WEP_GUN_L]->wepNo = 1;
@@ -298,6 +298,8 @@ enum
     ANG_MASK = 0xFFFF
 };
 
+/* A shot. With the stick she shoots while she walks, the legs and the arms have motions of their own; if the stick has turned
+   to the side by 45 to 135 degrees since the last shot, she turns with her whole body. Without it she stands. */
 void cPl04::r1_lAttack()
 {
     u8 motionNo;
@@ -448,11 +450,13 @@ void cPl04::r1_lAttack()
     }
 }
 
+/* stickAng: where the stick or the direction buttons point to. */
 void cPl04::Direction_ck()
 {
     f32 x = Sys.pad[PAD_1].rawLeftX;
     f32 y = Sys.pad[PAD_1].rawLeftY;
 
+    /* a slip: these four ask for one of two buttons, not for both; the next four undo them */
     if (padBit & (PL_PAD_BIT_UP | PL_PAD_BIT_LEFT)) {
         x = 255.0f;
         y = 255.0f;
@@ -488,10 +492,12 @@ void cPl04::Direction_ck()
     stickAng = (int)(atan2f(-(y - 128.0f), x - 128.0f) * 65536.0f / (2.0f * PI) + 0.5f) + 0x4000;
 }
 
+/* r1_lAttack has its way back in itself. */
 void cPl04::r1_lAttackBack()
 {
 }
 
+/* Five blows with hands and feet, each one if the button is hit again (1, 2); else the way back (3, 4). */
 void cPl04::r1_l2Attack()
 {
     u8 motionNo;
@@ -551,7 +557,7 @@ void cPl04::r1_l2Attack()
             if (motFramePassCheck(12.0f) == 1)
                 effect_sys.emi_set(EFF_COMBO_4, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motFramePassCheck(66.0f) == 1)
-                effect_sys.emi_set(EFF_COMBO_4_FOOT, NULL, NULL, getPartsPtr(PL_PARTS_FOREARM_L)->worldMat, this, 0,
+                effect_sys.emi_set(EFF_COMBO_4_ARM, NULL, NULL, getPartsPtr(PL_PARTS_FOREARM_L)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
@@ -579,6 +585,7 @@ void cPl04::r1_l2AttackBack()
     pl_to_normal();
 }
 
+/* Shots in the air. The first one of a jump lifts her up a little. */
 void cPl04::r1_lAttackJump()
 {
     switch (rno2) {
@@ -608,7 +615,7 @@ void cPl04::r1_lAttackJump()
                     setRno12(PL_RNO1_L_ATTACK_JUMP, 0);
                 } else {
                     gravity = gravityDef;
-                    if (plStatusOld & PL_STATUS_JUMP_U)
+                    if (plStatusOld & PL_STATUS_JUMP_U) /* the same for both */
                         setRno12(PL_RNO1_JUMP_D, 0);
                     else
                         setRno12(PL_RNO1_JUMP_D, 0);
@@ -633,6 +640,7 @@ void cPl04::r1_lAttackJump()
     }
 }
 
+/* A kick from the air: she hangs there (0, 1), comes down with it (2, 3) and lands (4, 5). */
 void cPl04::r1_hAttackJump()
 {
     switch (rno2) {
@@ -710,6 +718,7 @@ void cPl04::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* A kick that throws the enemies away. */
 void cPl04::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
@@ -735,6 +744,8 @@ void cPl04::r1_Attack_ryuha0()
     }
 }
 
+/* A blow with the long gun that throws the enemies up (0, 1), a shot with it that reaches high up (2, 3) and the end (4, 5).
+   If the attack button is hit during the blow she shoots with the two guns instead, up to nine times (6 to 9). */
 void cPl04::r1_Attack_ryuha1()
 {
     u32 seq;
@@ -781,7 +792,7 @@ void cPl04::r1_Attack_ryuha1()
         }
         break;
     case 2:
-        motion.setMotion(motionPtr, MOT_RYUHA1_WALK, NULL, 0, sequencePtr, MOT_RYUHA1_WALK, 0.0f, 10.0f,
+        motion.setMotion(motionPtr, MOT_RYUHA1_LONG_SHOT, NULL, 0, sequencePtr, MOT_RYUHA1_LONG_SHOT, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         setPlMotionSpeed(this, speed);
         rno2++;
@@ -861,6 +872,8 @@ void cPl04::r1_Attack_ryuha1()
     }
 }
 
+/* The gatling gun: it shoots on as long as the button is hit again, ten times and a last one (2, 3); the stick turns her by
+   up to 30 degrees to each side. */
 void cPl04::r1_Attack_ryuha2()
 {
     u8 motionNo;
@@ -914,12 +927,12 @@ void cPl04::r1_Attack_ryuha2()
         }
         if (padBit & PL_PAD_BIT_MOVE) {
             f32 angY = Adjust_theta(ang[1]);
-            f32 dir = Adjust_theta(Adjust_theta(Sys.pad[PAD_1].worldAngle) - angY);
-            if (dir >= PI / 4 && dir <= PI * 3 / 4) {
+            f32 stick = Adjust_theta(Adjust_theta(Sys.pad[PAD_1].worldAngle) - angY);
+            if (stick >= PI / 4 && stick <= PI * 3 / 4) {
                 gatlingTurn += 1.0f;
                 if (gatlingTurn > 30.0f)
                     gatlingTurn = 30.0f;
-            } else if (dir >= -PI * 3 / 4 && dir <= -PI / 4) {
+            } else if (stick >= -PI * 3 / 4 && stick <= -PI / 4) {
                 gatlingTurn -= 1.0f;
                 if (gatlingTurn < -30.0f)
                     gatlingTurn = -30.0f;
@@ -957,6 +970,7 @@ void cPl04::r1_Attack_ryuha2()
     }
 }
 
+/* The same five blows as in r1_l2Attack. */
 void cPl04::r1_Attack_ryuha3()
 {
     u8 motionNo;
@@ -1015,7 +1029,7 @@ void cPl04::r1_Attack_ryuha3()
             if (motFramePassCheck(12.0f) == 1)
                 effect_sys.emi_set(EFF_COMBO_4, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motFramePassCheck(66.0f) == 1)
-                effect_sys.emi_set(EFF_COMBO_4_FOOT, NULL, NULL, getPartsPtr(PL_PARTS_FOREARM_L)->worldMat, this, 0,
+                effect_sys.emi_set(EFF_COMBO_4_ARM, NULL, NULL, getPartsPtr(PL_PARTS_FOREARM_L)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
             checkPadChangeAction(&seq);
@@ -1035,6 +1049,8 @@ void cPl04::r1_Attack_ryuha3()
     }
 }
 
+/* The camera looks through her eyes: she walks with the stick, the attack button shoots (3), the button of the style
+   ends it (4, 5). */
 void cPl04::r1_Attack_ryuha4()
 {
     u8 motionNo = 0;
@@ -1116,7 +1132,7 @@ void cPl04::r1_Attack_ryuha4()
             cMotion2 *mot = &motion;
             if (work != dir) {
                 u8 frame = (u8)motion.motion[MOTION_HALF_0].frame;
-                if (motionNo != legMotNo) {
+                if (motionNo != legMotNo) { /* legMotNo is only set by the light attack */
                     blend = 0.0f;
                     mot->setMotionHalf(motionPtr, motionNo, sequencePtr, motionNo, frame, blend,
                                        _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP, MOTION_HALF_0);
@@ -1200,6 +1216,7 @@ void cPl04::r1_Attack_ryuha4()
     fireEffTime %= 6;
 }
 
+/* A row of quick shots with both guns. */
 void cPl04::r1_Attack_ryuha5()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
@@ -1245,10 +1262,11 @@ void cPl04::r1_Attack_ryuha5()
     }
 }
 
+/* The super combo pulls the enemies near her and then throws them away. */
 void cPl04::r1_spCombo()
 {
     VEC color = {0.2f, 0.2f, 0.2f, 0.0f}; /* not used */
-    MTX mat[2]; /* not used */
+    MTX mat[2];                           /* not used */
     VEC effPos;
 
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
@@ -1273,7 +1291,7 @@ void cPl04::r1_spCombo()
         if (floorFlag & FLOOR_WATER)
             y = Game.get_pRoom()->getWaterY();
         if (floorFlag & FLOOR_SNOW)
-            effPos[1] = y + 2.0f;
+            effPos[1] = y + 2.0f; /* a slip: only on snow, so that the height of the water is never used */
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         effect_sys.emi_set(EFF_SP_COMBO, effPos, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_PL, 10, pos);
@@ -1309,7 +1327,8 @@ void cPl04::r1_spCombo()
     }
 }
 
-void cPl04::setDefaultWepAttack(u8 hand)
+/* Which weapon hits now, by the attack. no: 0 = the right hand, 1 = the left one. */
+void cPl04::setDefaultWepAttack(u8 no)
 {
     switch (nowAttackType) {
     case CPL_ATK_TYPE_RYUHA0:
@@ -1323,9 +1342,9 @@ void cPl04::setDefaultWepAttack(u8 hand)
             plWep[WEP_LONG_GUN]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
             break;
         case 3:
-            if (hand == 0)
+            if (no == 0)
                 plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
-            if (hand == 1)
+            if (no == 1)
                 plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
             break;
         }
@@ -1335,32 +1354,32 @@ void cPl04::setDefaultWepAttack(u8 hand)
         plWep[WEP_GATLING]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
         break;
     case CPL_ATK_TYPE_RYUHA3:
-        if (hand == 0)
+        if (no == 0)
             plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
-        if (hand == 1)
+        if (no == 1)
             plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
         break;
     case CPL_ATK_TYPE_L2:
-        if (hand == 0)
+        if (no == 0)
             plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
-        if (hand == 1)
+        if (no == 1)
             plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
         break;
     case CPL_ATK_TYPE_RYUHA5:
-        if (hand == 0)
+        if (no == 0)
             plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
-        if (hand == 1)
+        if (no == 1)
             plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
         break;
     case CPL_ATK_TYPE_SP:
         plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
         break;
     default:
-        if (hand == 0) {
+        if (no == 0) {
             plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
             plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
         }
-        if (hand == 1) {
+        if (no == 1) {
             plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
             plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
         }
@@ -1368,11 +1387,13 @@ void cPl04::setDefaultWepAttack(u8 hand)
     }
 }
 
+/* The effects of the weapons 2 and 4; which gun is to be seen and shoots; the end of a style that was broken off. */
 void cPl04::plCk()
 {
     u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
 
     plFlag &= ~PLFLG_FPS;
+    /* the shots go for friends too (cPlWep0400::r0_ATK0) */
     if (equipFlag & PL_EQUIPFLG_FRIEND) {
         plWep[WEP_GUN_R]->ownMotion = 1;
         plWep[WEP_GUN_L]->ownMotion = 1;
@@ -1381,7 +1402,7 @@ void cPl04::plCk()
         plWep[WEP_GUN_L]->ownMotion = 0;
     }
     if (wepHide == 0 && !seqCallfreeChk(seq, SEQ_WEP_OFF) && motion.motion[MOTION_HALF_0].motionNo != MOT_RYUHA1 &&
-        motion.motion[MOTION_HALF_0].motionNo != MOT_RYUHA1_WALK &&
+        motion.motion[MOTION_HALF_0].motionNo != MOT_RYUHA1_LONG_SHOT &&
         motion.motion[MOTION_HALF_0].motionNo != MOT_RYUHA1_END && nowAttackType != CPL_ATK_TYPE_RYUHA2) {
         u8 group;
         cEFF_SYSTEM::EFF_KIND kind;
@@ -1455,7 +1476,7 @@ void cPl04::plCk()
     plWep[WEP_GUN_R]->Show();
     plWep[WEP_GUN_L]->Show();
     if (motion.getMotionNo(MOTION_HALF_0) == MOT_RYUHA1 ||
-        motion.getMotionNo(MOTION_HALF_0) == MOT_RYUHA1_WALK ||
+        motion.getMotionNo(MOTION_HALF_0) == MOT_RYUHA1_LONG_SHOT ||
         motion.getMotionNo(MOTION_HALF_0) == MOT_RYUHA1_END) {
         if (motion.getMotionNo(MOTION_HALF_0) != MOT_RYUHA1_END) {
             plWep[WEP_GUN_R]->Hide();

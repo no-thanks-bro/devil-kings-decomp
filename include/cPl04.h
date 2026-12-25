@@ -5,6 +5,7 @@
 #include "cPl.h"
 #include "vec.h"
 
+/* The one with two guns, who also kicks; two of her styles bring a larger gun. */
 class cPl04 : public cPl
 {
 public:
@@ -28,7 +29,7 @@ public:
     virtual void r1_Attack_ryuha4();
     virtual void r1_Attack_ryuha5();
     virtual void r1_spCombo();
-    virtual void setDefaultWepAttack(u8 hand);
+    virtual void setDefaultWepAttack(u8 no);
     virtual void plCk();
     virtual int cPl04_Keyck_ryuha1_0();
     virtual int cPl04_Keyck_ryuha2_0();
@@ -52,7 +53,7 @@ public:
         MOT_SP_COMBO = 110,
         MOT_RYUHA0 = 130,
         MOT_RYUHA1 = 140,
-        MOT_RYUHA1_WALK = 141,
+        MOT_RYUHA1_LONG_SHOT = 141,
         MOT_RYUHA1_END = 142,
         MOT_RYUHA1_SHOT = 143,
         MOT_RYUHA1_SHOT_END = 144,

@@ -5,6 +5,7 @@
 #include "cCloth.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
+#include "cGame.h"
 #include "cIdDrawManager.h"
 #include "cPlWep.h"
 #include "cVoice.h"
@@ -104,21 +105,13 @@ enum
     EFF_RYUHA4_END = 0x39F,
     EFF_RYUHA4_END_2 = 0x3A0,
     EFF_RYUHA0_3 = 0x3B3,
-    EFF_SP_COMBO_PARTS1 = 0x3FF,
+    EFF_SP_COMBO_WAIST = 0x3FF,
     EFF_L2_ATTACK_2 = 0x43D,
     EFF_L2_ATTACK_3 = 0x43E,
     EFF_L2_ATTACK_4 = 0x464,
     EFF_WEP5_R = 0x4B9,
     EFF_WEP5_L = 0x4BB,
     EFF_L2_ATTACK_1 = 0x4DF
-};
-
-/* cPl::ckPlFlagBits: a style that something else than its own end can stop (plCk) */
-enum
-{
-    CK_RYUHA1 = 0x2,
-    CK_RYUHA2 = 0x4,
-    CK_RYUHA3 = 0x8
 };
 
 /* The bits of a sequence that only this player has */
@@ -134,17 +127,23 @@ enum
 /* cPl02::ryuhaEffStep in style 4: which effects are on */
 enum
 {
-    RYUHA4_EFF_1 = 0x1,
-    RYUHA4_EFF_2 = 0x2,
-    RYUHA4_EFF_4 = 0x4,
-    RYUHA4_EFF_8 = 0x8,
-    RYUHA4_EFF_10 = 0x10
+    /* while it begins */
+    RYUHA4_EFF_WEP_START = 0x1,
+    RYUHA4_EFF_WEP_START_2 = 0x2,
+    RYUHA4_EFF_BODY_START = 0x4,
+    /* while it ends: the first three are over */
+    RYUHA4_EFF_WEP_3_OFF = 0x1,
+    RYUHA4_EFF_WEP_2_OFF = 0x2,
+    RYUHA4_EFF_BODY_OFF = 0x4,
+    RYUHA4_EFF_END = 0x8,
+    RYUHA4_EFF_END_2 = 0x10
 };
 
 enum
 {
     RYUHA4_LEVEL_MAX = 6,
-    HP_SHINGEN = 5000 /* with less than this it is cheered on */
+    HP_SHINGEN = 5000,   /* with less than this it is helped by LORD_SHINGEN */
+    VOICE_SHINGEN = 0x86 /* two of them */
 };
 
 /* The effect of a step of the second attack */
@@ -285,7 +284,7 @@ void cPl02::Initialize()
     atkParamTbl = atkParam;
     atkParamNoTbl = atkParamNo[0];
     rno0 = PL_RNO0_INIT;
-    if (get_WepKind() == 3 || get_WepKind() == 4 || get_WepKind() == 4) {
+    if (get_WepKind() == 3 || get_WepKind() == 4 || get_WepKind() == 4) { /* a slip: 4 twice, the kind 5 has them too */
         plWep[2]->Show();
         plWep[3]->Show();
     }
@@ -381,16 +380,17 @@ void cPl02::r1_lAttackBack()
     }
 }
 
+/* The second attack strikes with the feet (l2attack_HitSet). */
 void cPl02::r1_l2Attack()
 {
-    u32 no;
+    u32 motionNo;
 
     switch (rno2) {
     case 0:
         setAttackType(CPL_ATK_TYPE_L2);
         setlAtkStep();
-        no = MOT_L2_ATTACK + attackStep * 2;
-        motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        motionNo = MOT_L2_ATTACK + attackStep * 2;
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         resetWepMove();
         attackStep++;
         rno2 = 1;
@@ -422,9 +422,9 @@ void cPl02::r1_l2Attack()
                 {MOT_L2_ATTACK + 14, 16.0f, EFF_L2_ATTACK_8},
                 {0, -1.0f, 0}
             };
-            int motionNo = motion.motion[MOTION_HALF_0].motionNo;
+            int nowMotionNo = motion.motion[MOTION_HALF_0].motionNo;
             for (u16 i = 0; kickEff[i].frame >= 0.0f; i++) {
-                if (motionNo == kickEff[i].motionNo && motFramePassCheck(kickEff[i].frame))
+                if (nowMotionNo == kickEff[i].motionNo && motFramePassCheck(kickEff[i].frame))
                     effect_sys.emi_set(kickEff[i].effNo, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
         }
@@ -455,6 +455,7 @@ void cPl02::r1_l2AttackBack()
     }
 }
 
+/* Three blows in the air. One that hits lifts him up again. */
 void cPl02::r1_lAttackJump()
 {
     int motionNo[] = {MOT_L_ATTACK_JUMP, MOT_L_ATTACK_JUMP_2, MOT_L_ATTACK_JUMP_3};
@@ -486,7 +487,7 @@ void cPl02::r1_lAttackJump()
             plStatus &= ~PL_STATUS_JUMP_D;
             plStatus |= PL_STATUS_JUMP_U;
             kakkuNum = 1;
-            jumpAttackHit = 1;
+            jumpHit = 1;
         }
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -501,7 +502,7 @@ void cPl02::r1_lAttackJump()
             if (attackStep > 3)
                 attackStep = 3;
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
-            if (attackStep < 3 && jumpAttackHit) {
+            if (attackStep < 3 && jumpHit) {
                 int stat;
                 if ((stat = getPlPadStat(&seq)) && stat == PL_PAD_STAT_L_ATTACK)
                     setRno12(PL_RNO1_L_ATTACK_JUMP, 0);
@@ -518,6 +519,7 @@ void cPl02::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* The heavy blow in the air: he hangs there (0, 1), comes down with it (2, 3) and lands (4, 5). */
 void cPl02::r1_hAttackJump()
 {
     switch (rno2) {
@@ -593,6 +595,7 @@ void cPl02::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* A row of quick blows (2, 3), once more if the button is pressed again, and a last one that throws the enemies away (4, 5). */
 void cPl02::r1_Attack_ryuha0()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA0);
@@ -659,11 +662,12 @@ void cPl02::r1_Attack_ryuha0()
     }
 }
 
+/* A blow that throws the enemies up. If the button is held at the right moment he jumps after them. */
 void cPl02::r1_Attack_ryuha1()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA1);
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
-    ckPlFlagBits |= CK_RYUHA1;
+    ckPlFlagBits |= PL_CK_RYUHA1;
     switch (rno2) {
     case 0:
         motion.setMotion(motionPtr, MOT_RYUHA1, NULL, 0, sequencePtr, MOT_RYUHA1, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
@@ -674,7 +678,7 @@ void cPl02::r1_Attack_ryuha1()
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                ckPlFlagBits &= ~CK_RYUHA1;
+                ckPlFlagBits &= ~PL_CK_RYUHA1;
                 resetEvtCam();
                 pl_to_normal();
             }
@@ -691,11 +695,12 @@ void cPl02::r1_Attack_ryuha1()
     }
 }
 
+/* He gathers strength while the button is held (2, 3) and strikes (4, 5). If he held out to the end no guard helps. */
 void cPl02::r1_Attack_ryuha2()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA2);
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
-    ckPlFlagBits |= CK_RYUHA2;
+    ckPlFlagBits |= PL_CK_RYUHA2;
     switch (rno2) {
     case 0:
         motion.setMotion(motionPtr, MOT_RYUHA2, NULL, 0, sequencePtr, MOT_RYUHA2, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
@@ -760,7 +765,7 @@ void cPl02::r1_Attack_ryuha2()
     case 5:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                ckPlFlagBits &= ~CK_RYUHA2;
+                ckPlFlagBits &= ~PL_CK_RYUHA2;
                 pl_to_normal();
             }
         }
@@ -800,13 +805,15 @@ void cPl02::r1_Attack_ryuha2()
     }
 }
 
+/* After the first blow he goes on (2, 3) until a button is pressed: the attack for a last blow (4, 5), the second attack
+   for kicks (6 to 9), up to three times more, and their end (10, 11). */
 void cPl02::r1_Attack_ryuha3()
 {
     u32 seq;
 
     setAttackType(CPL_ATK_TYPE_RYUHA3);
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
-    ckPlFlagBits |= CK_RYUHA3;
+    ckPlFlagBits |= PL_CK_RYUHA3;
     switch (rno2) {
     case 0:
         motion.setMotion(motionPtr, MOT_RYUHA3, NULL, 0, sequencePtr, MOT_RYUHA3, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
@@ -872,10 +879,10 @@ void cPl02::r1_Attack_ryuha3()
         plCameraReq(12, 0);
         effect_sys.emi_set(EFF_RYUHA3_SHOT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         rno2++;
-    case 5: {
+    case 5:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                ckPlFlagBits &= ~CK_RYUHA3;
+                ckPlFlagBits &= ~PL_CK_RYUHA3;
                 resetEvtCam();
                 pl_to_normal();
             }
@@ -884,7 +891,6 @@ void cPl02::r1_Attack_ryuha3()
         seq = motion.motion[MOTION_HALF_0].seqFlag;
         checkPadChangeAction(&seq);
         break;
-    }
     case 6:
         motion.setMotion(motionPtr, MOT_RYUHA3_KICK, NULL, 0, sequencePtr, MOT_RYUHA3_KICK, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -934,7 +940,7 @@ void cPl02::r1_Attack_ryuha3()
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         rno2++;
-    case 11: {
+    case 11:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
@@ -945,9 +951,10 @@ void cPl02::r1_Attack_ryuha3()
         checkPadChangeAction(&seq);
         break;
     }
-    }
 }
 
+/* He turns round and round as long as the button is pressed at the right moment, once in each turn (3); each time the turns
+   get faster. Then the end (4, 5); it comes at once if the button was missed at the beginning (1). */
 void cPl02::r1_Attack_ryuha4()
 {
     u32 seq;
@@ -963,7 +970,7 @@ void cPl02::r1_Attack_ryuha4()
         ryuhaEffStep = 0;
         ryuhaLoopNum = 0;
         rno2++;
-    case 1: {
+    case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 rno2++;
@@ -977,34 +984,33 @@ void cPl02::r1_Attack_ryuha4()
             }
         }
         if (motFramePassCheck(60.0f) == 1)
-            ryuhaEffStep |= RYUHA4_EFF_1;
+            ryuhaEffStep |= RYUHA4_EFF_WEP_START;
         if (motFramePassCheck(130.0f) == 1)
-            ryuhaEffStep |= RYUHA4_EFF_2;
+            ryuhaEffStep |= RYUHA4_EFF_WEP_START_2;
         if (motFramePassCheck(180.0f) == 1)
-            ryuhaEffStep |= RYUHA4_EFF_4;
+            ryuhaEffStep |= RYUHA4_EFF_BODY_START;
         if (ryuhaEffTimer % 22 == 0) {
             effect_sys.emi_set(EFF_RYUHA4_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             effect_sys.emi_set(EFF_RYUHA4_WEP, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
-        if ((ryuhaEffStep & RYUHA4_EFF_1) && ryuhaEffTimer % 2 == 0) {
+        if ((ryuhaEffStep & RYUHA4_EFF_WEP_START) && ryuhaEffTimer % 2 == 0) {
             effect_sys.emi_set(EFF_RYUHA4_WEP_START, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             effect_sys.emi_set(EFF_RYUHA4_WEP_START, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
-        if ((ryuhaEffStep & RYUHA4_EFF_2) && ryuhaEffTimer % 2 == 0) {
+        if ((ryuhaEffStep & RYUHA4_EFF_WEP_START_2) && ryuhaEffTimer % 2 == 0) {
             effect_sys.emi_set(EFF_RYUHA4_WEP_START_2, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             effect_sys.emi_set(EFF_RYUHA4_WEP_START_2, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
-        if ((ryuhaEffStep & RYUHA4_EFF_4) && ryuhaEffTimer % 4 == 0)
+        if ((ryuhaEffStep & RYUHA4_EFF_BODY_START) && ryuhaEffTimer % 4 == 0)
             effect_sys.emi_set(EFF_RYUHA4_BODY_START, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         break;
-    }
     case 2:
         if (ryuhaNext == 1) {
             motion.setMotion(motionPtr, MOT_RYUHA4_LOOP, NULL, 0, sequencePtr, MOT_RYUHA4_LOOP, 0.0f, 0.0f,
@@ -1026,7 +1032,7 @@ void cPl02::r1_Attack_ryuha4()
             ryuhaEffStep = 0;
             break;
         }
-    case 3: {
+    case 3:
         if (ryuhaEffTimer % 2 == 0) {
             effect_sys.emi_set(EFF_RYUHA4_WEP_2, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -1043,6 +1049,7 @@ void cPl02::r1_Attack_ryuha4()
             else
                 ryuhaNext = 0;
         }
+        /* faster in the first part of the turn, slower in the second one */
         if (motFramePassCheck(40.0f) == 1)
             ryuhaEffStep = 1;
         if (ryuhaEffStep == 0)
@@ -1068,7 +1075,6 @@ void cPl02::r1_Attack_ryuha4()
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA4);
         break;
-    }
     case 4:
         motion.setMotion(motionPtr, MOT_RYUHA4_END, NULL, 0, sequencePtr, MOT_RYUHA4_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -1077,44 +1083,44 @@ void cPl02::r1_Attack_ryuha4()
         attackStep = 2;
         ryuhaEffStep = 0;
         rno2++;
-    case 5: {
+    case 5:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
         }
         if (motFramePassCheck(90.0f) == 1)
-            ryuhaEffStep |= RYUHA4_EFF_1;
+            ryuhaEffStep |= RYUHA4_EFF_WEP_3_OFF;
         if (motFramePassCheck(25.0f) == 1)
-            ryuhaEffStep |= RYUHA4_EFF_2;
+            ryuhaEffStep |= RYUHA4_EFF_WEP_2_OFF;
         if (motFramePassCheck(16.0f) == 1)
-            ryuhaEffStep |= RYUHA4_EFF_4;
+            ryuhaEffStep |= RYUHA4_EFF_BODY_OFF;
         if (motFramePassCheck(30.0f) == 1)
-            ryuhaEffStep |= RYUHA4_EFF_8;
+            ryuhaEffStep |= RYUHA4_EFF_END;
         if (motFramePassCheck(46.0f) == 1) {
-            ryuhaEffStep &= ~RYUHA4_EFF_8;
-            ryuhaEffStep |= RYUHA4_EFF_10;
+            ryuhaEffStep &= ~RYUHA4_EFF_END;
+            ryuhaEffStep |= RYUHA4_EFF_END_2;
         }
         if (motFramePassCheck(126.0f) == 1)
-            ryuhaEffStep &= ~RYUHA4_EFF_10;
-        if (!(ryuhaEffStep & RYUHA4_EFF_1) && ryuhaEffTimer % 22 == 0) {
+            ryuhaEffStep &= ~RYUHA4_EFF_END_2;
+        if (!(ryuhaEffStep & RYUHA4_EFF_WEP_3_OFF) && ryuhaEffTimer % 22 == 0) {
             effect_sys.emi_set(EFF_RYUHA4_WEP_3, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             effect_sys.emi_set(EFF_RYUHA4_WEP_3, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
-        if (!(ryuhaEffStep & RYUHA4_EFF_2) && ryuhaEffTimer % 2 == 0) {
+        if (!(ryuhaEffStep & RYUHA4_EFF_WEP_2_OFF) && ryuhaEffTimer % 2 == 0) {
             effect_sys.emi_set(EFF_RYUHA4_WEP_2, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             effect_sys.emi_set(EFF_RYUHA4_WEP_2, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
-        if (!(ryuhaEffStep & RYUHA4_EFF_4) && ryuhaEffTimer % 2 == 0)
+        if (!(ryuhaEffStep & RYUHA4_EFF_BODY_OFF) && ryuhaEffTimer % 2 == 0)
             effect_sys.emi_set(EFF_RYUHA4_BODY, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        if (ryuhaEffStep & RYUHA4_EFF_8)
+        if (ryuhaEffStep & RYUHA4_EFF_END)
             effect_sys.emi_set(EFF_RYUHA4_END, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        if ((ryuhaEffStep & RYUHA4_EFF_10) && ryuhaEffTimer % 2 == 0) {
+        if ((ryuhaEffStep & RYUHA4_EFF_END_2) && ryuhaEffTimer % 2 == 0) {
             if (check_EmPl() != 1) {
                 effect_sys.emi_set(EFF_RYUHA4_END_2, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -1129,11 +1135,11 @@ void cPl02::r1_Attack_ryuha4()
         checkPadChangeAction(&seq);
         break;
     }
-    }
     ryuhaEffTimer++;
     ryuhaEffTimer %= 100;
 }
 
+/* The super combo: the enemies stand still for its beginning and for its last blow. */
 void cPl02::r1_spCombo()
 {
     setAttackType(CPL_ATK_TYPE_SP);
@@ -1158,7 +1164,7 @@ void cPl02::r1_spCombo()
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_COMBO_WEP_2, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, plWep[1], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO_PARTS1, NULL, NULL, getPartsPtr(PL_PARTS_WAIST)->worldMat, plWep[1], 0,
+        effect_sys.emi_set(EFF_SP_COMBO_WAIST, NULL, NULL, getPartsPtr(PL_PARTS_WAIST)->worldMat, plWep[1], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         Flg_on(Sys.stopFlag, STOP_ENEMY);
@@ -1180,7 +1186,7 @@ void cPl02::r1_spCombo()
             plFlag |= PLFLG_COMBO_TIMER_STOP;
         if (motFramePassCheck(530.0f) == 1 || motFramePassCheck(120.0f) == 1)
             plFlag &= ~PLFLG_COMBO_TIMER_STOP;
-        motFramePassCheck(601.0f);
+        motFramePassCheck(601.0f); /* the result is not used */
         if (ryuhaLoopNum == 0) {
             if (ryuhaEffStep == 0) {
                 effect_sys.emi_set(EFF_WEP_LOOP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 0,
@@ -1220,6 +1226,7 @@ void cPl02::r1_spCombo()
     }
 }
 
+/* The effects of the weapons 2, 4 and 5 and of the guard; the end of a style that was broken off. */
 void cPl02::plCk()
 {
     u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
@@ -1255,21 +1262,21 @@ void cPl02::plCk()
     }
     guardEffTimer++;
     guardEffTimer %= 10;
-    if (nowAttackType != CPL_ATK_TYPE_RYUHA2 && ck_PlFlag(CK_RYUHA2) == 1) {
-        ckPlFlagBits &= ~CK_RYUHA2;
+    if (nowAttackType != CPL_ATK_TYPE_RYUHA2 && ck_PlFlag(PL_CK_RYUHA2) == 1) {
+        ckPlFlagBits &= ~PL_CK_RYUHA2;
         plSeReq3D(PL_SE_BANK_USERYUHA, 4, pos);
     }
-    if (nowAttackType != CPL_ATK_TYPE_RYUHA3 && ck_PlFlag(CK_RYUHA3) == 1) {
+    if (nowAttackType != CPL_ATK_TYPE_RYUHA3 && ck_PlFlag(PL_CK_RYUHA3) == 1) {
         plSeReq3D(PL_SE_BANK_USERYUHA, 4, pos);
         effect_sys.eff_del(EFF_RYUHA3_FOOT, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_FOOT_R)->worldMat, this, 0);
     }
     if (nowAttackType != CPL_ATK_TYPE_SP) {
-        if (nowAttackType != CPL_ATK_TYPE_RYUHA1 && ck_PlFlag(CK_RYUHA1) == 1) {
-            ckPlFlagBits &= ~CK_RYUHA1;
+        if (nowAttackType != CPL_ATK_TYPE_RYUHA1 && ck_PlFlag(PL_CK_RYUHA1) == 1) {
+            ckPlFlagBits &= ~PL_CK_RYUHA1;
             resetEvtCam();
         }
-        if (nowAttackType != CPL_ATK_TYPE_RYUHA3 && ck_PlFlag(CK_RYUHA3) == 1) {
-            ckPlFlagBits &= ~CK_RYUHA3;
+        if (nowAttackType != CPL_ATK_TYPE_RYUHA3 && ck_PlFlag(PL_CK_RYUHA3) == 1) {
+            ckPlFlagBits &= ~PL_CK_RYUHA3;
             resetEvtCam();
         }
     }
@@ -1310,6 +1317,8 @@ void cPl02::l2attack_HitSet(s8 side)
     pl_AttackCk(&work, range[no][attackStep - 1], atkPos, atkPos, CPL_ATK_TYPE_L2, attackStep, 10);
 }
 
+/* Who wears PL_EQUIPFLG_SHINGEN and has little life left gets help from LORD_SHINGEN: every 120 frames his voice is heard
+   and one of the balls of fire of his super combo falls from above (cEFF_EFM). */
 void cPl02::plEquip_Shingen()
 {
     if (rno1 == PL_RNO1_EVENT || rno1 == PL_RNO1_DIE || rno1 == PL_RNO1_FLY_DIE)
@@ -1336,8 +1345,8 @@ void cPl02::plEquip_Shingen()
                 effAng[1] = Adjust_theta(effAng[1] + Rand_set_sp1_1() * (45.0f * PI / 180.0f));
                 effect_sys.emi_set(EFF_SHINGEN, effPos, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 plSeReq3D(PL_SE_BANK_PL, 10, effPos);
-                u32 voiceNo = GameRnd() % 2 + 0x86;
-                Voice.playVoice(5, voiceNo, cVoice::FLAG_WAIT, 100);
+                u32 voiceNo = GameRnd() % 2 + VOICE_SHINGEN;
+                Voice.playVoice(LORD_SHINGEN, voiceNo, cVoice::FLAG_WAIT, 100);
             }
             shingenTimer++;
             shingenTimer %= 120;

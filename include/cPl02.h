@@ -4,6 +4,7 @@
 #include "types.h"
 #include "cPl.h"
 
+/* The one with a weapon in each hand, who also strikes with his feet. */
 class cPl02 : public cPl
 {
 public:
@@ -42,14 +43,15 @@ public:
     u8 ryuhaEffTimer;     /* 0x16F1: the same for the styles, to 100 */
     s16 ryuhaNext;        /* 0x16F2: the button was pressed again: the style goes on */
     u8 field_0x16f4[0x3]; /* 0x16F4: not used */
-    u8 ryuhaEffStep;      /* 0x16F7: counts the frames between the effects of a style; in style 4 a bit for each effect */
+    u8 ryuhaEffStep;      /* 0x16F7: counts the frames between the effects of a style; in style 4 a bit for each effect,
+                             or 1 = the turn gets slower */
     u8 ryuhaLoopNum;      /* 0x16F8: how often the style went on; in style 4: the button was pressed */
     u8 ryuhaLoopMax;      /* 0x16F9: how often it can; in style 4: how fast it turns */
     s16 wepEffTimer;      /* 0x16FA: counts to 100: the effects of the fourth and fifth weapon */
     f32 motSpeed;         /* 0x16FC: style 4: how fast its motion is played */
-    u8 shingenOn;         /* 0x1700: it is cheered on (plEquip_Shingen) */
-    s16 shingenTimer;     /* 0x1702: frames until the next voice */
-    u8 jumpAttackHit;     /* 0x1704: the light attack in the air has hit, the next one can follow */
+    u8 shingenOn;         /* 0x1700: LORD_SHINGEN helps it (plEquip_Shingen) */
+    s16 shingenTimer;     /* 0x1702: counts to 120: the voice and the ball of fire */
+    u8 jumpHit;           /* 0x1704: a light attack in the air has hit: the next one can follow at once; nothing sets it back */
     /* size 0x1710 */
 };
 

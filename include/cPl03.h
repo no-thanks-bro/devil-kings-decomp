@@ -4,9 +4,34 @@
 #include "types.h"
 #include "cPl.h"
 
+/* The one with a weapon in each hand and a third, long one (WEP_NAGINATA).
+   chaos = the four things that fly around him in the style 3; drein = the darkness around him in the style 4. */
 class cPl03 : public cPl
 {
 public:
+    /* His motions (the common ones: PL_MOT) */
+    enum
+    {
+        MOT_SP_COMBO = 110,
+        MOT_L2_ATTACK = 120, /* like the light attack two for each step */
+        MOT_L2_ATTACK_BACK = 121,
+        MOT_L2_ATTACK_8 = 134,
+        MOT_RYUHA2 = 140,
+        MOT_RYUHA1 = 150,
+        MOT_RYUHA3 = 160,
+        MOT_RYUHA3_WAIT = 162, /* the things of the style 3 fly around him */
+        MOT_RYUHA4 = 170,
+        MOT_RYUHA4_END = 171,
+        MOT_RYUHA4_RUN = 172,
+        MOT_RYUHA5 = 180,
+        MOT_RYUHA5_JUMP = 181,
+        MOT_L_ATTACK_JUMP = 190,
+        MOT_L_ATTACK_JUMP_2 = 191,
+        MOT_L_ATTACK_JUMP_3 = 192,
+        MOT_H_ATTACK_JUMP = 200,
+        MOT_H_ATTACK_JUMP_LOOP = 201,
+        MOT_H_ATTACK_JUMP_LAND = 202
+    };
     enum
     {
         WEP_NAGINATA = 2, /* GUESS: cPl::plWep: the long weapon as he holds it mostly */
@@ -22,7 +47,7 @@ public:
         CHAOS_GATHER, /* each enemy he beats fills one of them */
         CHAOS_BURST   /* a blow has hit him: the full ones hit back */
     };
-    /* dreinOn */
+    /* dreinOn: the darkness of the style 4 */
     enum
     {
         DREIN_NONE,
@@ -57,8 +82,8 @@ public:
     virtual int cPl03_Keyck_ryuha0_0();
     virtual int cPl03_Keyck_ryuha0_1();
     int cPl03_Keyck_ryuha3_0();
-    virtual int get_run_motNo() { return dreinOn ? 172 : 1; }
-    virtual int get_wait_motNo() { return chaosWait ? 162 : 0; }
+    virtual int get_run_motNo() { return dreinOn ? MOT_RYUHA4_RUN : PL_MOT_RUN; }
+    virtual int get_wait_motNo() { return chaosWait ? MOT_RYUHA3_WAIT : PL_MOT_WAIT; }
 
     u8 chaosEffTime;  /* 0x16F0: this, wepEffTime, bladeEffTime, dreinEffTime: frames until an effect comes again */
     u8 wepEffTime;    /* 0x16F1 */
@@ -67,7 +92,7 @@ public:
     u8 chaosOn;       /* 0x16F4 */
     u8 chaosNum;      /* 0x16F5: so many of them are full */
     u8 chaosState;    /* 0x16F6 */
-    u8 chaosWait;     /* 0x16F7: he waits in another way */
+    u8 chaosWait;     /* 0x16F7: he waits in another way (MOT_RYUHA3_WAIT) */
     int chaosDieCounter; /* 0x16F8: emDieCounter when the style began */
     u32 chaosBit;     /* 0x16FC: which of them are full */
     u8 dreinEffTime;  /* 0x1700 */

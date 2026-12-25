@@ -15,28 +15,6 @@
 #include "main.h"
 #include "sub_draw.h"
 
-/* The motions of this player (the common ones: PL_MOT) */
-enum
-{
-    MOT_SP_COMBO = 110,
-    MOT_L2_ATTACK = 120,
-    MOT_L2_ATTACK_BACK = 121,
-    MOT_L2_ATTACK_7 = 134,
-    MOT_RYUHA2 = 140,
-    MOT_RYUHA1 = 150,
-    MOT_RYUHA3 = 160,
-    MOT_RYUHA4 = 170,
-    MOT_RYUHA4_END = 171,
-    MOT_RYUHA5 = 180,
-    MOT_RYUHA5_JUMP = 181,
-    MOT_L_ATTACK_JUMP = 190,
-    MOT_L_ATTACK_JUMP_2 = 191,
-    MOT_L_ATTACK_JUMP_3 = 192,
-    MOT_H_ATTACK_JUMP = 200,
-    MOT_H_ATTACK_JUMP_LOOP = 201,
-    MOT_H_ATTACK_JUMP_LAND = 202
-};
-
 /* The effects */
 enum
 {
@@ -64,7 +42,7 @@ enum
     EFF_WEP4 = 0x24E,
     EFF_WEP4_2 = 0x24F,
     EFF_SP_WEP = 0x262,
-    EFF_SP_16 = 0x265,
+    EFF_SP_16 = 0x265, /* this and the next three: by the frame of the super combo */
     EFF_SP_16_2 = 0x266,
     EFF_SP_50 = 0x26E,
     EFF_SP_560 = 0x26F,
@@ -99,14 +77,14 @@ static ATK_PARAM atkParam[] = {
 
 static s16 atkParamNo[cPl::CPL_ATK_TYPE_MAX][8] = {
     {0},
-    {6, 7},
+    {6, 7}, /* CPL_ATK_TYPE_JUMP_L */
     {0},
     {0},
     {0},
-    {1},
-    {3, 3, 3, 3, 3, 3, 3, 3},
-    {2},
-    {4, 5}
+    {1},                      /* CPL_ATK_TYPE_RYUHA2 */
+    {3, 3, 3, 3, 3, 3, 3, 3}, /* CPL_ATK_TYPE_RYUHA3 */
+    {2},                      /* CPL_ATK_TYPE_RYUHA4 */
+    {4, 5}                    /* CPL_ATK_TYPE_RYUHA5 */
 };
 
 cPl03::cPl03()
@@ -342,13 +320,14 @@ void cPl03::r1_lAttackBack()
     }
 }
 
-/* When a blow of the second attack leaves its trail */
+/* When a blow of the second attack has its effect */
 struct L2_EFF
 {
     u32 motNo; /* 0x0 */
     f32 frame; /* 0x4 */
 };
 
+/* The second attack: the weapon of the left hand. PL_EQUIPFLG_L2_STRONG makes it stronger. */
 void cPl03::r1_l2Attack()
 {
     plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
@@ -380,11 +359,19 @@ void cPl03::r1_l2Attack()
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
                 plStatus |= PL_STATUS_ATTACK_END;
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L2);
-            L2_EFF tbl[8] = {{120, 12.0f}, {122, 4.0f}, {124, 6.0f}, {126, 4.0f},
-                             {128, 4.0f}, {130, 3.0f}, {132, 6.0f}, {134, 35.0f}};
+            L2_EFF l2Eff[8] = {
+                {MOT_L2_ATTACK, 12.0f},
+                {MOT_L2_ATTACK + 2, 4.0f},
+                {MOT_L2_ATTACK + 4, 6.0f},
+                {MOT_L2_ATTACK + 6, 4.0f},
+                {MOT_L2_ATTACK + 8, 4.0f},
+                {MOT_L2_ATTACK + 10, 3.0f},
+                {MOT_L2_ATTACK + 12, 6.0f},
+                {MOT_L2_ATTACK_8, 35.0f}
+            };
             u32 motNo = motion.motion[MOTION_HALF_0].motionNo;
             for (u16 i = 0; i < 8; i++) {
-                if (motNo == tbl[i].motNo && motFramePassCheck(tbl[i].frame)) {
+                if (motNo == l2Eff[i].motNo && motFramePassCheck(l2Eff[i].frame)) {
                     effect_sys.emi_set(EFF_L2_ATTACK, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                     plSeReq3D(PL_SE_BANK_PL, 0, pos);
@@ -416,6 +403,7 @@ void cPl03::r1_l2AttackBack()
     }
 }
 
+/* Three blows in the air. One that hits lifts him up again. */
 void cPl03::r1_lAttackJump()
 {
     int motNo[3] = {MOT_L_ATTACK_JUMP, MOT_L_ATTACK_JUMP_2, MOT_L_ATTACK_JUMP_3};
@@ -479,6 +467,7 @@ void cPl03::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* The heavy blow in the air: he hangs there (0, 1), comes down with it (2, 3) and lands (4, 5). */
 void cPl03::r1_hAttackJump()
 {
     switch (rno2) {
@@ -556,6 +545,8 @@ void cPl03::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* A row of up to eight blows: each button gives the next one, the attack a light one, the second attack one with the
+   weapon of the left hand. The computer always does the whole row with that one. */
 void cPl03::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
@@ -573,8 +564,8 @@ void cPl03::r1_Attack_ryuha0()
             motNo = PL_MOT_L_ATTACK + rowStep * 2;
         } else {
             motNo = MOT_L2_ATTACK + rowStep * 2;
-            if (motNo == MOT_L2_ATTACK_7 + 2) {
-                motNo = MOT_L2_ATTACK_7;
+            if (motNo == MOT_L2_ATTACK_8 + 2) {
+                motNo = MOT_L2_ATTACK_8;
                 rowStep = 7;
             }
         }
@@ -666,13 +657,14 @@ void cPl03::r1_Attack_ryuha0()
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_RYUHA0, 0, pos);
     }
-    if (motion.motion[MOTION_HALF_0].motionNo == MOT_L2_ATTACK + 14 && motFramePassCheck(35.0f) == 1) {
+    if (motion.motion[MOTION_HALF_0].motionNo == MOT_L2_ATTACK_8 && motFramePassCheck(35.0f) == 1) {
         effect_sys.emi_set(EFF_L2_ATTACK, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_RYUHA0, 0, pos);
     }
 }
 
+/* One wide blow with the long weapon (WEP_STYLE) that throws the enemies away. */
 void cPl03::r1_Attack_ryuha1()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA1);
@@ -701,9 +693,10 @@ void cPl03::r1_Attack_ryuha1()
     }
 }
 
+/* He runs an enemy through; something comes out of the ground in front of him. */
 void cPl03::r1_Attack_ryuha2()
 {
-    VEC move = {0.0f, 0.0f, 40.0f, 1.0f};
+    VEC ofs = {0.0f, 0.0f, 40.0f, 1.0f};
 
     setAttackType(CPL_ATK_TYPE_RYUHA2);
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
@@ -725,7 +718,7 @@ void cPl03::r1_Attack_ryuha2()
             MTX mat;
 
             sceVu0RotMatrixY(mat, unitMat, ang[1]);
-            sceVu0ApplyMatrix(target, mat[0], move);
+            sceVu0ApplyMatrix(target, mat[0], ofs);
             target[0] = pos[0] + target[0];
             target[2] = pos[2] + target[2];
             target[1] = GetPosY(target, ATARI_GROUND);
@@ -745,6 +738,7 @@ void cPl03::r1_Attack_ryuha2()
     }
 }
 
+/* Four things begin to fly around him (chaos_end_check). */
 void cPl03::r1_Attack_ryuha3()
 {
     u32 i = 0;
@@ -788,6 +782,8 @@ void cPl03::r1_Attack_ryuha3()
     }
 }
 
+/* The style 3 in each frame. Each enemy he beats fills one of the four things and makes his blows stronger. The first blow
+   that hits him ends it: each full one hits back all around him. The button with R1, the super combo or a horse end it too. */
 void cPl03::chaos_end_check()
 {
     u32 i;
@@ -823,7 +819,7 @@ void cPl03::chaos_end_check()
                 chaosBit |= 0x4;
                 effect_sys.emi_set(EFF_CHAOS_FULL, NULL, NULL, plWep[WEP_CHAOS + 2]->getPartsPtr(0)->worldMat,
                                    plWep[WEP_CHAOS + 2], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                plSeReq2D(PL_SE_BANK_USERYUHA, 1, 0, plWep[WEP_CHAOS + 3]->pos);
+                plSeReq2D(PL_SE_BANK_USERYUHA, 1, 0, plWep[WEP_CHAOS + 3]->pos); /* a slip: + 2 was meant */
             }
         case 2:
             if (!(chaosBit & 0x2)) {
@@ -927,6 +923,7 @@ void cPl03::chaos_end_check()
     }
 }
 
+/* The darkness around him begins (0, 1); when its time is over it goes away (0, 2). What it does: drein_end_check. */
 void cPl03::r1_Attack_ryuha4()
 {
     u8 motNo = 0;
@@ -983,6 +980,8 @@ void cPl03::r1_Attack_ryuha4()
     }
 }
 
+/* The style 4 in each frame, DREIN_TIME of them: whoever is near him is struck again and again, no blow stops him, but his
+   life runs out, and he can only walk and strike. The super combo or a horse end it too. */
 void cPl03::drein_end_check()
 {
     plFlag |= PLFLG_NO_RYUHA | PLFLG_NO_UMA;
@@ -1084,6 +1083,7 @@ void cPl03::drein_end_check()
     }
 }
 
+/* Two blows, the second one throws the enemies up (0, 1); then he jumps after them (2, 3). */
 void cPl03::r1_Attack_ryuha5()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
@@ -1129,11 +1129,12 @@ void cPl03::r1_Attack_ryuha5()
     }
 }
 
+/* The super combo: the enemies stand still for its beginning and for its last blow. It ends the styles 3 and 4. */
 void cPl03::r1_spCombo()
 {
-    VEC col = {0.2f, 0.2f, 0.2f, 0.0f}; /* not used */
-    MTX mat; /* not used */
-    MTX mat2; /* not used */
+    VEC color = {0.2f, 0.2f, 0.2f, 0.0f}; /* not used */
+    MTX mat;                              /* not used */
+    MTX mat2;                             /* not used */
 
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
     ckPlFlagBits |= PL_CK_SP_COMBO;
@@ -1211,6 +1212,7 @@ void cPl03::r1_spCombo()
     }
 }
 
+/* Which weapon hits now, by the attack. no: 0 = the right hand, 1 = the left one. */
 void cPl03::setDefaultWepAttack(u8 no)
 {
     switch (nowAttackType) {
@@ -1239,6 +1241,7 @@ void cPl03::setDefaultWepAttack(u8 no)
     }
 }
 
+/* The effects of the weapons 2 and 4 and of the blade; which of the three long weapons is to be seen; the styles that last. */
 void cPl03::plCk()
 {
     u8 group;
@@ -1333,6 +1336,7 @@ void cPl03::plCk()
     }
 }
 
+/* The second attack with PL_EQUIPFLG_L2_STRONG: its effect in front of the weapon. */
 void cPl03::seqFreeChk(u32 seq)
 {
     if ((equipFlag & PL_EQUIPFLG_L2_STRONG) && rno1 == PL_RNO1_L2_ATTACK && (seq & PL_SEQ_ATK_L)) {
