@@ -463,7 +463,7 @@ void cRoomResult::move()
     switch (moveStep) {
     case MOVE_APPEAR:
         switch (moveSubStep) {
-        case 0:
+        case 0: /* until all boxes are there */
             if (openRest <= 0) {
                 moveSubStep++;
                 timer = 10;
@@ -700,7 +700,7 @@ void cRoomResult::score_move()
     switch (moveStep) {
     case SCORE_CLEAR:
         switch (moveSubStep) {
-        case 0:
+        case 0: /* after a short time the boards move and the pictures and texts begin to fade */
             if (--timer <= 0) {
                 moveSubStep++;
                 timer = 0;
@@ -749,7 +749,7 @@ void cRoomResult::score_move()
                 break;
             }
             /* fall through */
-        case 1:
+        case 1: /* until the texts are gone */
             if (letterFade.action == SSLetterFade::FADE_NONE) {
                 moveSubStep++;
                 effect_sys.eff_del(EFFECT_BOX_OPEN, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
@@ -757,7 +757,7 @@ void cRoomResult::score_move()
                 effect_sys.eff_del(EFFECT_LEVEL_UP, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
             }
             break;
-        case 2:
+        case 2: /* gives back the boxes and what was in them */
             isMsg = 0;
             for (i = 0; i < WORK_WEAPON_LEVEL + 1 - WORK_ITEM_LEVEL; i++) {
                 work[WORK_ITEM_LEVEL + i].request = 1;
@@ -785,7 +785,7 @@ void cRoomResult::score_move()
         break;
     case SCORE_APPEAR:
         switch (moveSubStep) {
-        case 0:
+        case 0: /* after a short time the list, the level and the bar begin to appear */
             if (--timer < 0) {
                 moveSubStep++;
                 timer = 30;
@@ -820,7 +820,7 @@ void cRoomResult::score_move()
                 work[WORK_EXP_BAR].alphaMax = 128.0f;
             }
             break;
-        case 1:
+        case 1: /* the texts and numbers of the list; each comes after its own time */
             moveStep = SCORE_COUNT;
             moveSubStep = 0;
             timer = 30;
@@ -1157,7 +1157,7 @@ void cRoomResult::exit()
         /* fall through */
     case WINDOW_LEVEL:
         switch (moveSubStep) {
-        case 0:
+        case 0: /* puts the texts into one row and shows the first */
             moveSubStep++;
             for (i = 0, num = 0; i < LEVEL_MSG_KIND_MAX; i++) {
                 for (j = 0; j < PL_WEAPON_MAX; j++) {
@@ -1170,7 +1170,7 @@ void cRoomResult::exit()
             levelMsgNo = 0;
             work[WORK_WINDOW_TEXT].dataNo = levelMsgList[0];
             break;
-        case 1:
+        case 1: /* each press of the button shows the next one */
             if (pad.trg & SCE_PADRdown) {
                 levelMsgNo++;
                 if (levelMsgList[levelMsgNo] == MSG_NONE) {
@@ -1278,7 +1278,7 @@ void cRoomResult::release()
         blackOut.state = SSBlackOut::STATE_WAIT;
         SELECT_PLAYER.battleCounter[Game.mode]++;
         /* fall through */
-    case 1:
+    case 1: /* until it is dark */
         if (blackOut.state == SSBlackOut::STATE_END) {
             exitStep = RELEASE_END;
             if (isAborted)
@@ -2214,7 +2214,7 @@ void cRoomResult::ss_w_prog_type07(SSWk *wk)
             u = RR_type07_FaceUVData[no][0];
             v = RR_type07_FaceUVData[no][1];
             break;
-        case 0:
+        case 0: /* the six places of the skills */
         case 1:
         case 2:
         case 3:

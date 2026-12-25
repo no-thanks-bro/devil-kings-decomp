@@ -22,7 +22,7 @@ public:
         MOVE_DEMO_REQ = 0,      /* one of the movies in Syu_Movie, the next one each time, then the title */
         MOVE_DEMO = 1,
         MOVE_DEMO_END = 2,
-        MOVE_LOGO_REQ = 3,      /* the movie in which the title appears */
+        MOVE_LOGO_REQ = 3,      /* the movie in which the title appears; nothing leads here */
         MOVE_LOGO = 4,
         MOVE_LOGO_END = 5,
         MOVE_TITLE_REQ = 6,

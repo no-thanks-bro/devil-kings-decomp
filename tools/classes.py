@@ -277,13 +277,7 @@ def build():
     names = {f.ref: f.demangled.split('(')[0] for nm, fs in funcs.items() for f in fs if f.named}
     if os.environ.get('RAW'):
         pickle.dump((facts, K.__dict__), open(os.environ['RAW'], 'wb'))
-    special = {}                                           # the class that a module implements: em10 -> cEm10
-    for nm in im.names():
-        own = [c for c in (dm.parse(s.name).cls for s in im.load(nm).symbols if s.name.startswith('_vt$') and s.kind != 'import')
-               if K.chain(c)[1:2] == ['cEm']]
-        if nm != 'main' and len(own) == 1:
-            special[nm] = own[0]
-    return assemble(facts, K, bases, methods, ret, owner, names, sure, hand, special, cf, dm)
+    return assemble(facts, K, bases, methods, ret, owner, names, sure, hand, cf, dm)
 
 
 def made(facts, K, dm, kids=()):
@@ -380,7 +374,7 @@ def sizes(facts, K, hand):
     return out
 
 
-def assemble(facts, K, bases, methods, ret, owner, names, sure, hand, special, cf, dm):
+def assemble(facts, K, bases, methods, ret, owner, names, sure, hand, cf, dm):
     size = sizes(facts, K, hand)
     K.size = {c: v[0] for c, v in size.items()}
     own = K.owner
@@ -421,9 +415,6 @@ def assemble(facts, K, bases, methods, ret, owner, names, sure, hand, special, c
     def put(c, off, st, kind, w, rw, fs, depth=0):
         o = own(c, off)
         if o in size and size[o][2] == '!' and off >= size[o][0]:
-            for nm in {f.split(':')[0] for f in fs} if o == 'cEm' else ():
-                if special.get(nm):                        # a cast in the module of a derived class
-                    put(special[nm], off, st, kind, w, rw, {f: n for f, n in fs.items() if f.split(':')[0] == nm}, 9)
             return
         users[o].update(fs)
         m = mem.setdefault(o, {}).setdefault(off, dict(kind=collections.Counter(), st=0, f=set(), w=collections.Counter(), rw=set()))
@@ -738,7 +729,7 @@ def fields(name, d, names=None, types=None, nested=False):
 
 
 def merge_template(name, d):
-    """cManager<T>: the instances laid over each other."""
+    """cListCtrl<T>: the instances laid over each other."""
     t = name.split('<')[0]
     inst = [k for k in d['classes'] if k.startswith(t + '<')]
     if not inst:

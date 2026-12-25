@@ -1,4 +1,16 @@
-/* The screen that saves and loads. */
+/* The screen that saves and loads. In each frame execute() runs two machines, one behind the other:
+
+   1. The menu, move(): `mode` (cMemoryCard::MODE, from Game.memoryCardMode) says why the screen is open and so which function runs:
+      AfterResult(), AfterEnding(), OptionLoad(), AutoLoad() or UnlockPlayer(). `modeStep` is the step of that function (SAVE_..., LOAD_...,
+      AUTO_LOAD_..., UNLOCK_...), `subStep` the step inside of SAVE_ANSWER, LOAD_ANSWER and SAVE_RUN. Only the menu sets these three.
+   2. The access to the card, appExecute(): the function in appWork.exec, execSave() or execLoad(), with its own appWork.step. The menu starts it with
+      setExec(). It gives the request to the library (mc.h), and checkSave() or checkLoad() turn the library's status into a text and pass the buttons on.
+
+   The access answers with global variables: mc_system_processing = 1 when it is over, exit_status how it ended (the menu goes on by it),
+   save_status and load_status whether the data was really saved or loaded, disp_next = 1 while "Next" has to be shown.
+
+   mcwk belongs to a third part that is not in use, a check of the card before it is written or read: only execFirstCheck() and execWaitCard() set
+   mcwk.status, and nothing gets as far as to start them. So it stays MC_IDLE, and mcwk.menuStep stays MENU_MAIN. */
 #include "cMemoryCard.h"
 #include "SSWkMemoryCard.h"
 #include "cObj.h"
@@ -109,14 +121,14 @@ enum MENU_CURSOR
     CURSOR_NO = 1
 };
 
-/* What the menu knows of the card. */
+/* The check of the card that is not in use, see above. Only isQuiet still changes, but it is 0 again before a text is set. */
 struct MC_MENU_WORK
 {
     enum MENU_STEP
     {
         MENU_MAIN = 0,
-        MENU_WAIT_CARD = 1,
-        MENU_QUIT = 2
+        MENU_WAIT_CARD = 1, /* there was no card: WaitSlotCard() */
+        MENU_QUIT = 2       /* the player does not put one in: AskExitMC() */
     };
 
     u8 step;     /* 0x00 */
@@ -141,13 +153,13 @@ struct MC_MENU_WORK
 enum EXIT_STATUS
 {
     EXIT_OK = 1,
-    EXIT_ERROR = 2,
+    EXIT_ERROR = 2,         /* also: no card, when the options load */
     EXIT_LOAD_ERROR = 3,
-    EXIT_CANCEL = 4,
-    EXIT_NO_CARD = 6,
+    EXIT_CANCEL = 4,        /* nothing was saved: the answer was no, or there is no card or no space, or the file is broken */
+    EXIT_NO_CARD = 6,       /* this and the next one only when the game is started */
     EXIT_NO_DATA_START = 7,
     EXIT_NO_DATA = 8,
-    EXIT_OTHER = 9,
+    EXIT_BROKEN = 9,
     EXIT_NO_SPACE = 0x63
 };
 
@@ -159,7 +171,7 @@ enum CHECK_RESULT
     CHECK_END_TEXT = 2 /* its text is still shown */
 };
 
-/* save_status, load_status */
+/* save_status, load_status: was it really saved or loaded? */
 enum
 {
     RESULT_NONE = 0,
@@ -191,13 +203,13 @@ enum
     AUTO_LOAD_START = 1,
     AUTO_LOAD_RUN = 2,
     AUTO_LOAD_ANSWER = 3, /* go on without a save file? */
-    AUTO_LOAD_NEXT = 5,   /* GUESS: never reached */
+    AUTO_LOAD_NEXT = 5,   /* never reached */
     /* OptionLoad() */
     LOAD_ASK = 0,
     LOAD_ANSWER = 1,
     LOAD_START = 2,
     LOAD_RUN = 3,
-    LOAD_QUIT = 4, /* go on without it? */
+    LOAD_QUIT = 4, /* go on without it? Never reached: its two exit_status come only with MODE_AUTO_LOAD */
     LOAD_NEXT = 5, /* a text, until the button is pressed */
     MODE_STEP_END = 0x63
 };
@@ -229,7 +241,7 @@ enum
     CARD_FILE_ICON_SYS = 4
 };
 
-/* APP_WORK::step of the functions that run as APP_WORK::exec; behind them the end */
+/* APP_WORK::step of the functions that run as APP_WORK::exec; each step behind them (`default`) is the end */
 enum
 {
     EXEC_START = 0,
@@ -273,7 +285,7 @@ JOY_WORK my_joy;
 static u8 iconSys[ICON_SYS_SIZE] __attribute__((aligned(64)));
 u8 exit_status;
 u8 disp_next; /* 1 = "Next" is shown */
-u8 mc_system_processing; /* 1 = saving or loading is over */
+u8 mc_system_processing; /* 1 = saving or loading is over, see exit_status */
 int menu_cursor[2]; /* MENU_CURSOR: where the cursor is, and where it is shown */
 u8 cursor_move;
 u8 load_status;
@@ -446,6 +458,7 @@ void cMemoryCard::main()
     move();
 }
 
+/* The menu: runs the function for the mode. */
 void cMemoryCard::move()
 {
     switch (mode) {
@@ -471,7 +484,7 @@ void cMemoryCard::move()
                 }
             }
             break;
-        case MC_MENU_WORK::MENU_WAIT_CARD:
+        case MC_MENU_WORK::MENU_WAIT_CARD: /* never reached, and so MENU_QUIT */
             if (WaitSlotCard()) {
                 mcwk.menuStep = MC_MENU_WORK::MENU_MAIN;
                 modeStep = 0;
@@ -482,7 +495,7 @@ void cMemoryCard::move()
         case MC_MENU_WORK::MENU_QUIT:
             if (AskExitMC()) {
                 step = STEP_EXIT;
-                mode = MODE_RESULT;
+                mode = MODE_RESULT; /* for exit() */
                 modeStep = 0;
                 subStep = 0;
                 appWork.exec = NULL;
@@ -520,7 +533,7 @@ void cMemoryCard::move()
                 }
             }
             break;
-        case MC_MENU_WORK::MENU_WAIT_CARD:
+        case MC_MENU_WORK::MENU_WAIT_CARD: /* never reached, and so MENU_QUIT */
             if (WaitSlotCard()) {
                 mcwk.menuStep = MC_MENU_WORK::MENU_MAIN;
                 modeStep = 0;
@@ -531,7 +544,7 @@ void cMemoryCard::move()
         case MC_MENU_WORK::MENU_QUIT:
             if (AskExitMC()) {
                 step = STEP_EXIT;
-                mode = MODE_RESULT;
+                mode = MODE_RESULT; /* for exit() */
                 modeStep = 0;
                 subStep = 0;
                 appWork.exec = NULL;
@@ -557,6 +570,7 @@ void cMemoryCard::move()
     disp_next = 0;
 }
 
+/* Shows "Next" if the function of the mode, or the access to the card in the last frame, has set disp_next. */
 void cMemoryCard::CheckDispNext()
 {
     if (disp_next == 1)
@@ -577,7 +591,7 @@ enum
     USABLE_TADAKATSU = 1 << 11
 };
 
-/* 1 = all texts were shown. */
+/* MODE_UNLOCK: gives the character that comes with this victory and shows the text about him. 1 = all texts were shown. */
 int cMemoryCard::UnlockPlayer()
 {
     switch (modeStep) {
@@ -626,6 +640,7 @@ int cMemoryCard::UnlockPlayer()
         case LORD_IMAGAWA:
             break;
         }
+        /* fall through */
     case UNLOCK_FIRST:
         if (unlockMsg[0] == -1)
             return 1;
@@ -635,7 +650,7 @@ int cMemoryCard::UnlockPlayer()
         ss_w[WORK_MESSAGE].dataNo = unlockMsg[0];
         SetupMCMessage(MESSAGE_NEXT_ON);
         break;
-    case UNLOCK_WAIT_1:
+    case UNLOCK_WAIT_1: /* until the button is pressed; the second text follows, if there is one */
         if (--unlockTimer <= 0) {
             unlockTimer = 0;
             if (my_joy.trg & SCE_PADRdown) {
@@ -649,7 +664,7 @@ int cMemoryCard::UnlockPlayer()
             }
         }
         break;
-    case UNLOCK_WAIT_2:
+    case UNLOCK_WAIT_2: /* the same with the third one. Never reached: one victory gives one character */
         if (--unlockTimer <= 0) {
             unlockTimer = 0;
             if (my_joy.trg & SCE_PADRdown) {
@@ -676,7 +691,7 @@ int cMemoryCard::UnlockPlayer()
     return 0;
 }
 
-/* 1 = every character but Tadakatsu has won the war, for the first time. */
+/* Nobody calls it. 1 = every character but Tadakatsu has won the war, for the first time. */
 int cMemoryCard::CheckAllClear()
 {
     if (Game.data.usablePlayer & (1 << LORD_TADAKATSU)) /* not the bit by which he is chosen */
@@ -688,6 +703,7 @@ int cMemoryCard::CheckAllClear()
     return 1;
 }
 
+/* Asks whether to go on without saving. 1 = yes. Never called: MENU_QUIT is not reached. */
 int cMemoryCard::AskExitMC()
 {
     switch (modeStep) {
@@ -706,13 +722,14 @@ int cMemoryCard::AskExitMC()
     return 0;
 }
 
+/* Waits until a card is put in. 1 = it is there. Never called: MENU_WAIT_CARD is not reached. */
 int cMemoryCard::WaitSlotCard()
 {
     switch (modeStep) {
     case SLOT_EMPTY:
         switch (mcwk.status) {
         case MC_IDLE:
-            modeStep = SLOT_CARD;
+            modeStep = SLOT_CARD; /* a card was put in; it is checked once more */
             mcwk.isQuiet = 0;
             setExec(execWaitCard);
             break;
@@ -756,7 +773,7 @@ void cMemoryCard::AfterResult()
             switch (subStep) {
             case QUESTION_FIRST:
                 modeStep++;
-                subStep = QUESTION_FIRST;
+                subStep = SAVE_RUN_START;
                 subStep2 = 0;
                 isNoSave = 0;
                 mcwk.isQuiet = 0;
@@ -779,7 +796,7 @@ void cMemoryCard::AfterResult()
                 SetupMCMessage(MESSAGE_QUIT_SAVE);
                 SetupMCMessage(MESSAGE_CURSOR_ON);
                 break;
-            case QUESTION_QUIT:
+            case QUESTION_QUIT: /* back to the first question */
                 modeStep = SAVE_ASK;
                 subStep = QUESTION_FIRST;
                 subStep2 = 0;
@@ -793,7 +810,7 @@ void cMemoryCard::AfterResult()
         case SAVE_RUN_START:
             subStep++;
             /* fall through */
-        case SAVE_RUN_WAIT_IDLE:
+        case SAVE_RUN_WAIT_IDLE: /* until the check of the card is over; there is none, so it goes on at once */
             if (mcwk.status == MC_IDLE) {
                 subStep++;
                 mcwk.isQuiet = 1;
@@ -807,7 +824,7 @@ void cMemoryCard::AfterResult()
             mc_system_processing = 0;
             setExec(execSave);
             break;
-        case SAVE_RUN_WAIT:
+        case SAVE_RUN_WAIT: /* execSave() works and shows its texts; then by how it ended */
             if (mc_system_processing == 1) {
                 switch (exit_status) {
                 case EXIT_CANCEL:
@@ -821,7 +838,7 @@ void cMemoryCard::AfterResult()
                     subStep = SAVE_RUN_ERROR;
                     SetupMCMessage(MESSAGE_NEXT_ON);
                     break;
-                default:
+                default: /* EXIT_OK */
                     modeStep = MODE_STEP_END;
                     break;
                 }
@@ -857,9 +874,9 @@ void cMemoryCard::AfterResult()
             break;
         }
         break;
-    case MODE_STEP_END:
+    case MODE_STEP_END: /* sets the part of the game that follows */
         step = STEP_EXIT;
-        mode = MODE_RESULT;
+        mode = MODE_RESULT; /* for exit() */
         modeStep = 0;
         subStep = 0;
         if (Game.gameMode == cGame::GAME_MODE_FREE) {
@@ -915,7 +932,7 @@ void cMemoryCard::AfterEnding()
             switch (subStep) {
             case QUESTION_FIRST:
                 modeStep++;
-                subStep = QUESTION_FIRST;
+                subStep = SAVE_RUN_START;
                 subStep2 = 0;
                 isNoSave = 0;
                 mcwk.isQuiet = 0;
@@ -939,7 +956,7 @@ void cMemoryCard::AfterEnding()
                 SetupMCMessage(MESSAGE_QUIT_SAVE);
                 SetupMCMessage(MESSAGE_CURSOR_ON);
                 break;
-            case QUESTION_QUIT:
+            case QUESTION_QUIT: /* back to the first question */
                 modeStep = SAVE_ASK;
                 subStep = QUESTION_FIRST;
                 subStep2 = 0;
@@ -953,7 +970,7 @@ void cMemoryCard::AfterEnding()
         case SAVE_RUN_START:
             subStep++;
             /* fall through */
-        case SAVE_RUN_WAIT_IDLE:
+        case SAVE_RUN_WAIT_IDLE: /* until the check of the card is over; there is none, so it goes on at once */
             if (mcwk.status == MC_IDLE) {
                 subStep++;
                 mcwk.isQuiet = 1;
@@ -967,7 +984,7 @@ void cMemoryCard::AfterEnding()
             mc_system_processing = 0;
             setExec(execSave);
             break;
-        case SAVE_RUN_WAIT:
+        case SAVE_RUN_WAIT: /* execSave() works and shows its texts; then by how it ended */
             if (mc_system_processing == 1) {
                 switch (exit_status) {
                 case EXIT_CANCEL:
@@ -981,7 +998,7 @@ void cMemoryCard::AfterEnding()
                     subStep = SAVE_RUN_ERROR;
                     SetupMCMessage(MESSAGE_NEXT_ON);
                     break;
-                default:
+                default: /* EXIT_OK */
                     modeStep = MODE_STEP_END;
                     break;
                 }
@@ -1016,18 +1033,18 @@ void cMemoryCard::AfterEnding()
             break;
         }
         break;
-    case MODE_STEP_END:
+    case MODE_STEP_END: /* sets the part of the game that follows */
         Game.routine_1_next = cGame::R1_TITLE;
         Game.setTitleR1(cTitle::MOVE_TITLE_REQ);
         step = STEP_EXIT;
-        mode = MODE_RESULT;
+        mode = MODE_RESULT; /* for exit() */
         modeStep = 0;
         subStep = 0;
         break;
     }
 }
 
-/* MODE_AUTO_LOAD: loads without asking. */
+/* MODE_AUTO_LOAD: loads without asking; without a save file it asks whether to begin without one. */
 void cMemoryCard::AutoLoad()
 {
     s16 i;
@@ -1047,7 +1064,7 @@ void cMemoryCard::AutoLoad()
         menu_cursor[0] = CURSOR_NO;
         setExec(execLoad);
         break;
-    case AUTO_LOAD_RUN:
+    case AUTO_LOAD_RUN: /* execLoad() works and shows its texts; then by how it ended */
         if (mc_system_processing == 1) {
             switch (exit_status) {
             case EXIT_NO_CARD:
@@ -1071,14 +1088,14 @@ void cMemoryCard::AutoLoad()
                 SetupMCMessage(MESSAGE_AUTO_LOAD_FAILED);
                 SetupMCMessage(MESSAGE_CURSOR_ON);
                 break;
-            case EXIT_OTHER:
+            case EXIT_BROKEN:
                 modeStep = AUTO_LOAD_ANSWER;
                 answer = ANSWER_NONE;
                 menu_cursor[0] = CURSOR_NO;
                 SetupMCMessage(MESSAGE_LOAD_FAILED);
                 SetupMCMessage(MESSAGE_CURSOR_ON);
                 break;
-            default:
+            default: /* EXIT_OK, or EXIT_NO_SPACE and the answer was yes */
                 modeStep = MODE_STEP_END;
                 break;
             }
@@ -1091,7 +1108,7 @@ void cMemoryCard::AutoLoad()
             modeStep = MODE_STEP_END;
             mcWork.exec = NULL;
             break;
-        case ANSWER_NO:
+        case ANSWER_NO: /* tries it again */
             modeStep = AUTO_LOAD_START;
             break;
         }
@@ -1107,14 +1124,14 @@ void cMemoryCard::AutoLoad()
             SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
         }
         break;
-    case MODE_STEP_END:
+    case MODE_STEP_END: /* the logos follow */
         Game.routine_1_next = cGame::R1_LOGO;
         for (i = 0; i < PLAYER_MAX; i++) {
             Game.difficulty[i] = Game.save.player[i].difficulty[0];
             Game.difficultyExtra[i] = Game.save.player[i].difficultyExtra[0];
         }
         step = STEP_EXIT;
-        mode = MODE_RESULT;
+        mode = MODE_RESULT; /* for exit() */
         modeStep = 0;
         subStep = 0;
         break;
@@ -1143,7 +1160,7 @@ void cMemoryCard::OptionLoad()
         case ANSWER_YES:
             switch (subStep) {
             case QUESTION_FIRST:
-                modeStep++;
+                modeStep++; /* LOAD_START */
                 subStep = QUESTION_FIRST;
                 subStep2 = 0;
                 isNoSave = 0;
@@ -1170,7 +1187,7 @@ void cMemoryCard::OptionLoad()
         menu_cursor[0] = CURSOR_NO;
         setExec(execLoad);
         break;
-    case LOAD_RUN:
+    case LOAD_RUN: /* execLoad() works and shows its texts; then by how it ended */
         if (mc_system_processing == 1) {
             switch (exit_status) {
             case EXIT_NO_CARD:
@@ -1201,10 +1218,10 @@ void cMemoryCard::OptionLoad()
                 SetupMCMessage(MESSAGE_NO_CARD);
                 break;
             case EXIT_LOAD_ERROR:
-            case EXIT_OTHER:
+            case EXIT_BROKEN:
                 modeStep = LOAD_NEXT;
                 break;
-            default:
+            default: /* EXIT_OK */
                 modeStep = MODE_STEP_END;
                 break;
             }
@@ -1240,7 +1257,7 @@ void cMemoryCard::OptionLoad()
             SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
         }
         break;
-    case MODE_STEP_END:
+    case MODE_STEP_END: /* back to the options */
         Game.routine_1_next = cGame::R1_OPTION;
         Game.optionLine = cOption::OPTION_LOAD;
         for (i = 0; i < PLAYER_MAX; i++) {
@@ -1248,13 +1265,14 @@ void cMemoryCard::OptionLoad()
             Game.difficultyExtra[i] = Game.save.player[i].difficultyExtra[0];
         }
         step = STEP_EXIT;
-        mode = MODE_RESULT;
+        mode = MODE_RESULT; /* for exit() */
         modeStep = 0;
         subStep = 0;
         break;
     }
 }
 
+/* Puts a text into the window, or turns "Yes No" or "Next" with its cursor on or off: MESSAGE. */
 void cMemoryCard::SetupMCMessage(u8 message)
 {
     ss_w[WORK_MESSAGE].action = SS_ON;
@@ -1339,6 +1357,7 @@ void cMemoryCard::SetupMCMessage(u8 message)
     }
 }
 
+/* Nobody calls MCProcess(), MCPullCard() and MCExistCheck(). */
 void cMemoryCard::MCProcess()
 {
     if (mcwk.request == 1) {
@@ -1373,13 +1392,13 @@ void cMemoryCard::MCExistCheck()
         mcWork.port = 0;
         existStep++;
         /* fall through */
-    case 1:
+    case 1: /* starts the check */
         initSubFunction();
         mcWork.status = MC_CHECK_CARD;
         cardState = CARD_CHECKING;
         existStep++;
         /* fall through */
-    case 2:
+    case 2: /* until the library has an answer */
         if (checkCardStatus(mcWork.port) != -1) {
             mcWork.op_step = 0;
             if (mcIsExistCard(mcWork.port) == 0) {
@@ -1403,7 +1422,7 @@ void cMemoryCard::MC1stCheck()
 void cMemoryCard::exit()
 {
     commonMove();
-    if (mode == MODE_RESULT) {
+    if (mode == MODE_RESULT) { /* always: whoever sets STEP_EXIT sets it too */
         releaseStep = 0;
         step = STEP_RELEASE;
     }
@@ -1422,7 +1441,7 @@ void cMemoryCard::release()
         blackOut.kind = SSBlackOut::KIND_DARK;
         blackOut.state = SSBlackOut::STATE_WAIT;
         break;
-    case 1:
+    case 1: /* until it is dark */
         if (blackOut.state != SSBlackOut::STATE_END)
             return;
         releaseStep = RELEASE_END;
@@ -2232,6 +2251,7 @@ void cMemoryCard::ss_w_prog_type51(SSWk *wk)
             wk->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
             break;
         }
+        /* fall through */
     case SS_STEP_ON:
         if (wk->request != 0) {
             switch (wk->action) {
@@ -2576,6 +2596,7 @@ static void setupFiles()
     mcSetFileInfo(CARD_FILE_ICON_SYS, ICON_SYS_NAME, ICON_SYS_SIZE, 2);
 }
 
+/* Starts an access to the card; appExecute() runs it from this frame on. */
 static void setExec(void (*exec)(void))
 {
     appWork.exec = exec;
@@ -2604,6 +2625,7 @@ static void execNone()
 {
 }
 
+/* Looks for a card again and again: mcwk.status. Never started, see at the top. */
 static void execFirstCheck()
 {
     switch (appWork.step) {
@@ -2612,8 +2634,8 @@ static void execFirstCheck()
         appWork.step++;
         /* fall through */
     case EXEC_RUN:
-        if (firstCheckSub() == 1)
-            appWork.step--;
+        if (firstCheckSub() == CHECK_END)
+            appWork.step--; /* from the beginning; so `default` is never reached */
         break;
     default:
         mc_system_processing = 1;
@@ -2621,6 +2643,7 @@ static void execFirstCheck()
     }
 }
 
+/* Looks for one once. Never started. */
 static void execWaitCard()
 {
     switch (appWork.step) {
@@ -2629,7 +2652,7 @@ static void execWaitCard()
         appWork.step++;
         /* fall through */
     case EXEC_RUN:
-        if (firstCheckSub() == 1)
+        if (firstCheckSub() == CHECK_END)
             appWork.step++;
         break;
     default:
@@ -2638,6 +2661,7 @@ static void execWaitCard()
     }
 }
 
+/* The same, and loads the head of the save file. Nobody uses it. */
 static void execFirstCheckSysLoad()
 {
     int size;
@@ -2650,7 +2674,7 @@ static void execFirstCheckSysLoad()
         appWork.step++;
         /* fall through */
     case EXEC_RUN:
-        if (firstCheckSub() == 1)
+        if (firstCheckSub() == CHECK_END)
             appWork.step++;
         break;
     default:
@@ -2761,6 +2785,7 @@ static void setupSaveData(int dataNo)
         no[i] = i;
 }
 
+/* Saves: the request, then checkSave() in each frame until it is over. */
 static void execSave()
 {
     int size;
@@ -2789,6 +2814,7 @@ static void execSave()
     }
 }
 
+/* Loads in the same way and takes the data over. When the game is started it goes on without a button, AUTO_LOAD_WAIT frames behind the end. */
 static void execLoad()
 {
     int size;
@@ -2828,7 +2854,7 @@ static void execLoad()
     switch (mc_auto_rno) {
     case 0:
         break;
-    case 1:
+    case 1: /* it was loaded: MC_LOAD_END */
         if (--mc_auto_timer <= 0)
             mc_auto_GO = 1;
         break;
@@ -2938,7 +2964,7 @@ static int checkLoad()
     case MC_INVALID_DATA:
         text = TEXT_LOAD_FAILED_BROKEN;
         load_status = RESULT_ERROR;
-        exit_status = EXIT_OTHER;
+        exit_status = EXIT_BROKEN;
         result = CHECK_END;
         break;
     case MC_LOAD_ASK:
@@ -3140,6 +3166,7 @@ static void dispYesNo()
     ss_w[WORK_CURSOR].pos.y = MC_Menu1CursorData[menu_cursor[0]][1];
 }
 
+/* Asks the library how the check of the card goes on: mcwk.status. CHECK_RESULT */
 int firstCheckSub()
 {
     int text = -1;

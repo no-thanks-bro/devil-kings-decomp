@@ -841,7 +841,7 @@ void cGallery::Gallery_Profile()
         isBackFromIllust = 0;
         routine_2 = PROFILE_LOAD;
         /* fall through */
-    case PROFILE_LOAD:
+    case PROFILE_LOAD: /* the pictures of the list */
         cVram_work.initIDMap();
         texManager.clear();
         if (loadId.load(FILE_PROFILE_ID)) {
@@ -873,7 +873,7 @@ void cGallery::Gallery_Profile()
         set_BlackIn();
         routine_2 = PROFILE_LOAD_WAIT;
         /* fall through */
-    case PROFILE_LOAD_WAIT:
+    case PROFILE_LOAD_WAIT: /* gives the small pictures of the characters 20 frames to be loaded */
         if (timer) {
             load_RealTimeTexture_2();
             timer--;
@@ -882,7 +882,7 @@ void cGallery::Gallery_Profile()
             routine_2 = PROFILE_START;
         }
         break;
-    case PROFILE_START:
+    case PROFILE_START: /* behind an illustration the cursor is in the frames at once */
         if (isBackFromIllust != 1)
             partNo = 0;
         voiceNo = 0;
@@ -927,7 +927,7 @@ void cGallery::Gallery_Profile()
             }
         }
         break;
-    case PROFILE_MAIN: {
+    case PROFILE_MAIN: { /* the list */
         load_RealTimeTexture_2();
         Draw_Infomation();
         if (arrowTimer >= 0) {
@@ -994,7 +994,7 @@ void cGallery::Gallery_Profile()
         move_alpha(poly[PROFILE_POLY_CURSOR], alphaSpeed);
         break;
     }
-    case PROFILE_CHARA: {
+    case PROFILE_CHARA: { /* the cursor is in the frames beside the list */
         if (arrowTimer >= 0) {
             if (arrowTimer == 0) {
                 if (poly[LIST_POLY_UP]->IsDraw())
@@ -1149,7 +1149,7 @@ void cGallery::Gallery_Profile()
         move_alpha(poly[partNo + PROFILE_POLY_EXTRA_ON], alphaSpeed);
         break;
     }
-    case PROFILE_TO_ILLUST:
+    case PROFILE_TO_ILLUST: /* until it is dark */
         Draw_Infomation();
         if (move_BlackOut()) {
             for (u32 i = 0; i < PROFILE_POLY_MAX; i++)
@@ -1158,7 +1158,7 @@ void cGallery::Gallery_Profile()
             waitCount = 2;
         }
         break;
-    case PROFILE_UNLOAD:
+    case PROFILE_UNLOAD: /* gives back the list: the illustrations need its place */
         if (waitCount) {
             waitCount--;
         } else if (loadManager.release()) {
@@ -1217,11 +1217,12 @@ void cGallery::Gallery_Profile()
         Draw_Illust(partNo);
         routine_2 = PROFILE_ILLUST_FADE_IN;
     }
+        /* fall through */
     case PROFILE_ILLUST_FADE_IN:
         if (move_BlackIn())
             routine_2 = PROFILE_ILLUST;
         break;
-    case PROFILE_ILLUST: {
+    case PROFILE_ILLUST: { /* one illustration on the whole screen */
         if (arrowTimer >= 0) {
             if (arrowTimer == 0) {
                 if (poly[ILLUST_POLY_LEFT]->IsDraw())
@@ -1269,7 +1270,7 @@ void cGallery::Gallery_Profile()
         }
         break;
     }
-    case PROFILE_ILLUST_END:
+    case PROFILE_ILLUST_END: /* until it is dark, then back to the list */
         if (move_BlackOut()) {
             for (u32 i = 0; i < ILLUST_POLY_MAX; i++)
                 poly[i]->DrawOff();
@@ -1277,7 +1278,7 @@ void cGallery::Gallery_Profile()
             routine_2 = PROFILE_LOAD;
         }
         break;
-    case PROFILE_EXIT:
+    case PROFILE_EXIT: /* until it is dark */
         Draw_Infomation();
         if (move_BlackOut()) {
             for (u32 i = 0; i < PROFILE_POLY_MAX; i++)
@@ -1286,7 +1287,7 @@ void cGallery::Gallery_Profile()
             waitCount = 2;
         }
         break;
-    case PROFILE_RELEASE:
+    case PROFILE_RELEASE: /* gives everything back; the menu follows */
         if (waitCount) {
             waitCount--;
         } else if (loadManager.release()) {
@@ -1549,7 +1550,7 @@ void cGallery::Gallery_Movie()
     case MOVIE_INIT:
         cursor = 0;
         /* fall through */
-    case MOVIE_RESTART:
+    case MOVIE_RESTART: /* begins here again behind a movie */
         cVram_work.initIDMap();
         texManager.clear();
         if (loadId.load(FILE_MOVIE_ID)) {
@@ -1562,6 +1563,7 @@ void cGallery::Gallery_Movie()
                 poly[i]->DrawOff();
             }
         }
+        /* fall through */
     case MOVIE_START:
         for (u32 i = 0; i < MOVIE_POLY_MAX; i++)
             poly[i]->DrawOn();
@@ -1577,7 +1579,7 @@ void cGallery::Gallery_Movie()
         if (move_BlackIn())
             routine_2 = MOVIE_MAIN;
         break;
-    case MOVIE_MAIN:
+    case MOVIE_MAIN: /* the list */
         if (check_Joy(JOY_UP)) {
             if (check_CursolStop(0)) {
                 cursor--;
@@ -1617,7 +1619,7 @@ void cGallery::Gallery_Movie()
             set_JoyTime();
         }
         break;
-    case MOVIE_PLAY: {
+    case MOVIE_PLAY: { /* until the movie ends or the start button is pressed */
         int isStopped = 0;
         if (!Movie.isAlive()) {
             isStopped = 1;
@@ -1632,7 +1634,7 @@ void cGallery::Gallery_Movie()
         }
         break;
     }
-    case MOVIE_WAIT:
+    case MOVIE_WAIT: /* a second later the music goes on */
         if (timer) {
             timer--;
         } else {
@@ -1640,7 +1642,7 @@ void cGallery::Gallery_Movie()
             routine_2 = MOVIE_RESTART;
         }
         break;
-    case MOVIE_EXIT:
+    case MOVIE_EXIT: /* until it is dark, then the menu follows */
         if (move_BlackOut()) {
             for (u32 i = 0; i < MOVIE_POLY_MAX; i++)
                 poly[i]->DrawOff();
@@ -1705,7 +1707,7 @@ void cGallery::Gallery_Music()
         if (move_BlackIn())
             routine_2 = MUSIC_MAIN;
         break;
-    case MUSIC_MAIN:
+    case MUSIC_MAIN: /* the list */
         if (check_Joy(JOY_UP)) {
             if (check_CursolStop(0)) {
                 cursor--;
@@ -1749,7 +1751,7 @@ void cGallery::Gallery_Music()
             set_JoyTime();
         }
         break;
-    case MUSIC_STOP:
+    case MUSIC_STOP: /* a piece was chosen: the old one ends first */
         if (stop_BGM(1) == 0) {
             timer = 30;
             routine_2 = MUSIC_WAIT;
@@ -1757,7 +1759,7 @@ void cGallery::Gallery_Music()
             routine_2 = MUSIC_PLAY;
         }
         break;
-    case MUSIC_WAIT:
+    case MUSIC_WAIT: /* half a second of silence */
         if (timer)
             timer--;
         else
@@ -1767,7 +1769,7 @@ void cGallery::Gallery_Music()
         start_BGM(bgmNo, 1);
         routine_2 = MUSIC_MAIN;
         break;
-    case MUSIC_EXIT:
+    case MUSIC_EXIT: /* until it is dark, then the menu follows */
         if (move_BlackOut()) {
             reset_effect_music();
             for (u32 i = 0; i < MUSIC_POLY_MAX; i++)
@@ -1868,7 +1870,7 @@ void cGallery::Gallery_Stage()
         if (move_BlackIn())
             routine_2 = STAGE_MAIN;
         break;
-    case STAGE_MAIN:
+    case STAGE_MAIN: /* the list */
         if (check_Joy(JOY_UP)) {
             if (check_CursolStop(0)) {
                 cursor--;
@@ -1901,14 +1903,14 @@ void cGallery::Gallery_Stage()
             set_JoyTime();
         }
         break;
-    case STAGE_TO_TEXT:
+    case STAGE_TO_TEXT: /* until it is dark */
         if (move_BlackOut()) {
             routine_2 = STAGE_LOAD;
             isMsgLoaded = 1;
             Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
         }
         break;
-    case STAGE_LOAD:
+    case STAGE_LOAD: /* the picture of the stage */
         if (load_RealTimeTexture(stage_tex_tbl[cursor], STAGE_POLY_TEXT, TEXTURE_STAGE, 6))
             routine_2 = STAGE_TEXT_INIT;
         break;
@@ -1935,6 +1937,7 @@ void cGallery::Gallery_Stage()
         set_BlackIn();
         routine_2 = STAGE_TEXT_FADE_IN;
     }
+        /* fall through */
     case STAGE_TEXT_FADE_IN:
         loadManager.RegistPoly(TEXTURE_STAGE, &stagePoly);
         msgManager.drawMsgID(0, 40.0f, 150.0f, 0.9f, 0.9f, NULL, 0, page * PAGE_LINES, page * PAGE_LINES + PAGE_LINES - 1);
@@ -1943,7 +1946,7 @@ void cGallery::Gallery_Stage()
             Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
         }
         break;
-    case STAGE_TEXT: {
+    case STAGE_TEXT: { /* turns the pages of the text */
         int isPageMoved = 0;
         loadManager.RegistPoly(TEXTURE_STAGE, &stagePoly);
         if (check_Joy(JOY_UP)) {
@@ -1970,7 +1973,7 @@ void cGallery::Gallery_Stage()
         }
         break;
     }
-    case STAGE_TEXT_END:
+    case STAGE_TEXT_END: /* until it is dark */
         loadManager.RegistPoly(TEXTURE_STAGE, &stagePoly);
         msgManager.drawMsgID(0, 40.0f, 150.0f, 0.9f, 0.9f, NULL, 0, page * PAGE_LINES, page * PAGE_LINES + PAGE_LINES - 1);
         if (move_BlackOut()) {
@@ -1978,7 +1981,7 @@ void cGallery::Gallery_Stage()
             waitCount = 2;
         }
         break;
-    case STAGE_RELEASE:
+    case STAGE_RELEASE: /* gives the picture and the text back; the list follows */
         if (waitCount) {
             waitCount--;
         } else if (loadManager.release()) {
@@ -1987,7 +1990,7 @@ void cGallery::Gallery_Stage()
             routine_2 = STAGE_START;
         }
         break;
-    case STAGE_EXIT:
+    case STAGE_EXIT: /* until it is dark, then the menu follows */
         if (move_BlackOut()) {
             for (u32 i = 0; i < STAGE_POLY_MAX; i++)
                 poly[i]->DrawOff();

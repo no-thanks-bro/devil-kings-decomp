@@ -36,7 +36,7 @@ public:
     /* Why the screen is open, cGame::memoryCardMode */
     enum MODE
     {
-        MODE_RESULT = 0,      /* saves behind a battle */
+        MODE_RESULT = 0,      /* saves behind a battle; at the end of each mode it is set too, for exit() */
         MODE_UNLOCK = 1,      /* says which characters can be chosen now, then as MODE_ENDING */
         MODE_ENDING = 2,      /* saves that the game was won */
         MODE_OPTION_LOAD = 3, /* from the menu of the options */
@@ -171,8 +171,8 @@ public:
     int step;                     /* 0x530: STEP */
     u8 releaseStep;               /* 0x534 */
     u8 mode;                      /* 0x535: MODE */
-    u8 modeStep;                  /* 0x536 */
-    u8 subStep;                   /* 0x537 */
+    u8 modeStep;                  /* 0x536: of the function for the mode: SAVE_..., LOAD_... in cMemoryCard.cpp */
+    u8 subStep;                   /* 0x537: inside of modeStep: QUESTION_..., SAVE_RUN_... */
     u8 subStep2;                  /* 0x538: only ever set to 0 */
     BGWk bg[BG_MAX];              /* 0x53C */
     /* The pictures of the parts, one list for each kind */
@@ -200,7 +200,7 @@ public:
     u8 existStep;                 /* 0x116C: MCExistCheck() */
     u8 field_0x116d;              /* 0x116D: only set to 0 */
     u8 field_0x116e;              /* 0x116E: not used */
-    u8 isNoSave;                  /* 0x116F: 1 = the player does not want to save or load */
+    u8 isNoSave;                  /* 0x116F: 0 = the player wants to save or load */
     int cardState;                /* 0x1170: CARD_STATE */
     u8 field_0x1174[3];           /* 0x1174: not used */
     u8 isReset;                   /* 0x1177: the data goes back to what was saved */

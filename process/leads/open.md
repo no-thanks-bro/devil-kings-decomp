@@ -12,3 +12,6 @@ Without a proof:
 - The kinds 0, 1 and 2 of `cEFF_COM::kind`, the groups of the effects 0 to 2, the effects marked GUESS (`EFF_SP_GROUND` ...): a look at the running effect would be needed.
 - `MOT_DM_BOUND_AO`, `MOT_DM_FLY`, `EM_SCALE_BUSYOU`, `EFF_DM_BLOOD`, `EFF_PAR_SPARK`, `sp_act`: GUESS in the source; nothing in the game says more.
 - Two slips that may be none: the weapons 040 and 043 of the enemies take the textures of 037 and 042 (noted in `cEmCtrl.cpp`); `cTobiCtrl` tests with `&` where `==` was meant.
+
+For the final README:
+- It does not link `docs/game.md` (how the game works); `docs/names.md` belongs beside it.

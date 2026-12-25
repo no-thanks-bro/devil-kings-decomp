@@ -1042,7 +1042,7 @@ void cPlayerSelect::select_STAGE()
             if (stageCursor < 0)
                 stageCursor += CURSOR_STAGE_MAX;
             switch (stageCursor) {
-            case 0:
+            case 0: /* the first line has nothing on these two places: on to the last line */
             case 1:
                 stageCursor += 16;
                 break;
@@ -1053,7 +1053,7 @@ void cPlayerSelect::select_STAGE()
             if (stageCursor >= CURSOR_STAGE_MAX)
                 stageCursor -= CURSOR_STAGE_MAX;
             switch (stageCursor) {
-            case 0:
+            case 0: /* on to the second line */
             case 1:
                 stageCursor += 4;
                 break;
@@ -1061,7 +1061,7 @@ void cPlayerSelect::select_STAGE()
             break;
         case SCE_PADLleft:
             stageCursor--;
-            switch (stageCursor) {
+            switch (stageCursor) { /* beyond the left end of a line: to its right end */
             case 1:
                 stageCursor = 3;
                 break;
@@ -1081,7 +1081,7 @@ void cPlayerSelect::select_STAGE()
             break;
         case SCE_PADLright:
             stageCursor++;
-            switch (stageCursor) {
+            switch (stageCursor) { /* beyond the right end: to the left one */
             case 4:
                 stageCursor = 2;
                 break;
@@ -2050,13 +2050,13 @@ void cPlayerSelect::ss_w_prog_type50(SSWk *wk)
             wk->disp = 0;
         } else {
             switch (wk->kind) {
-            case 0:
+            case 0: /* the difficulty of his war */
                 if (Game.save.player[plNo].difficulty[Game.mode] == DIFFICULTY_NONE || Game.isWarResetUnsaved[Game.selectPlayerNo] == 1)
                     wk->dataNo = MSG_DIFFICULTY_NONE;
                 else
                     wk->dataNo = Game.data.player[plNo].difficulty[Game.mode] + MSG_DIFFICULTY;
                 break;
-            case 1:
+            case 1: /* the text about the character */
                 wk->dataNo = plNo;
                 break;
             }
