@@ -12,7 +12,8 @@
 #include "caplib.h"
 #include "global.h"
 
-/* The motions of the weapon that changes its form: for each mode the change, the form itself and the change back */
+/* The motions of the weapon that changes its form: for each mode the change, the form itself and the change back,
+   which the mode of the forest does not have. The mode of fire has a second form (OFFENCE) and a shot for each of the two */
 enum
 {
     MOT_WAIT = 0,

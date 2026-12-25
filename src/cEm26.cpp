@@ -468,7 +468,7 @@ void cEm26::em26_r1_dm_dead()
     VEC turn;
 
     switch (rno2) {
-    case 0: /* starts to fall over */
+    case 0: /* rears up, then falls over */
         motion.setMotion(motionPtr, MOT_DEAD, NULL, 0, sequencePtr, MOT_DEAD, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         SndSE.seReq3D(voiceBank(), SE_DEAD, pos, 0, 0, 0, 0);

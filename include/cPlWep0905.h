@@ -8,7 +8,7 @@
 
 class ATK_CK_WORK;
 
-/* The three doubles of cPl09: they repeat what he does (special attack 5), stand around him in the super combo, and one is the
+/* The three doubles of cPl09: two repeat what he does (special attack 5), all three attack around him in the super combo, and one is the
    whirlwind of the special attack 4. */
 class cPlWep0905 : public cPlWep
 {

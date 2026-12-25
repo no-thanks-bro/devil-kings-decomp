@@ -808,8 +808,8 @@ void cPl03::r1_Attack_ryuha3()
 }
 
 /* Special attack 3, every frame. Each enemy he defeats fills one of the four objects and makes his attacks stronger.
-   The first hit he takes ends it: each full one hits back all around him. Its button with R1, the super combo or a horse
-   end it too. */
+   The first hit he takes ends it: each full one then hits the player and his allies near him, never the enemies; as the
+   player he hits himself. Its button with R1, the super combo or a horse end it too, without these hits. */
 void cPl03::chaos_end_check()
 {
     u32 i;
@@ -957,7 +957,7 @@ void cPl03::chaos_end_check()
 }
 
 /* The darkness around him starts; when its time is up this runs once more and ends it. What it does: drein_end_check.
-   His motion and sequence files do not have its motions (170 to 172). */
+   Its motions (170 to 172) are in none of his motion files: motion 0 is played instead. */
 void cPl03::r1_Attack_ryuha4()
 {
     u8 motionNo = 0;

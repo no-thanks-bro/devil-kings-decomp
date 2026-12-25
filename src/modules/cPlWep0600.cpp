@@ -1,4 +1,4 @@
-/* The sword of cPl06. */
+/* The sword of cPl06; weapon 5 is a rose. */
 #include "cObj.h"
 #include "cPlWep0600.h"
 #include "cScrSet.h"

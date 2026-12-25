@@ -7,7 +7,7 @@
 
 enum
 {
-    EVT_FILE_WEP = 0x78E /* cPl::plEventFileCode: the cutscene that shows the arrow */
+    EVT_FILE_WEP = 0x78E /* cPl::plEventFileCode: the cutscene that shows the arrow, with cPl07 as an enemy */
 };
 
 enum

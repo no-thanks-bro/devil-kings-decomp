@@ -1,4 +1,4 @@
-/* The axe of cPl05. */
+/* The axe of cPl05; weapon 5 is a fan. */
 #include "cObj.h"
 #include "cPlWep0500.h"
 #include "cScrSet.h"

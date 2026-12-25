@@ -1,4 +1,4 @@
-/* The cloak of cPl03 as it normally hangs, moved as cloth. */
+/* The cloak of cPl03 as it hangs most of the time, moved as cloth or by its motions. */
 #include "cObj.h"
 #include "cPlWep0310.h"
 #include "cScrSet.h"
@@ -73,7 +73,8 @@ void cPlWep0310::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 {
 }
 
-/* When the sequence of the player asks for it, starts the motion that belongs to the player's. */
+/* When the sequence of the player asks for it, starts the motion that belongs to the player's. While he waits and in the
+   heavy attack in the air the cloak follows this motion; otherwise it moves as cloth. */
 void cPlWep0310::plWepCk()
 {
     u8 motionNo = 0;

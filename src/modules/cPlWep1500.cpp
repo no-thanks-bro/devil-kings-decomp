@@ -1,4 +1,5 @@
-/* The two throwing blades of cPl15, and a throwing star, a piece of the armour of her special attack 5 (subKind 1). */
+/* The two throwing blades of cPl15 (weapon 5: tambourines), and a throwing star, a piece of the armour of her special attack 5
+   (subKind 1). */
 #include "cObj.h"
 #include "cPlWep1500.h"
 #include "cPl15.h"
@@ -11,7 +12,7 @@
 
 enum
 {
-    EVENT_7D0 = 0x7D0,     /* cPl::plEventFileCode: the only cutscene in which the weapons follow the motions of the player */
+    EVENT_7D0 = 0x7D0,     /* cPl::plEventFileCode: the only cutscene in which the weapons follow the motions of the player: she is an enemy */
     SEQ_HIDE = 0x40000000, /* a bit of _Motion::seqFlag */
     EFF_ZANZOU = 0x2D8,
     EFF_ARMOR = 0x3A2

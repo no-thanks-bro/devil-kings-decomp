@@ -1078,7 +1078,7 @@ void cEm17::em22_set_Explosion()
 void cEm17::em22_r1_move_atk_2()
 {
     switch (rno2) {
-    case 0: /* raises its hand */
+    case 0: /* bends down, then holds both hands in front of its face */
         motion.setMotion(motionPtr, MOT_DOKU, NULL, 0, sequencePtr, MOT_DOKU, 0.0f, 30.0f, MOT_FLG_DEFAULT);
         timer = 0;
         rno2++;

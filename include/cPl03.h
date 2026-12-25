@@ -21,7 +21,7 @@ public:
         MOT_RYUHA3_WAIT = 162, /* waits while the objects of special attack 3 fly around him */
         MOT_RYUHA4 = 170,
         MOT_RYUHA4_END = 171,
-        MOT_RYUHA4_RUN = 172,
+        MOT_RYUHA4_RUN = 172, /* 170 to 172 are in none of his motion files: motion 0 is played instead */
         MOT_RYUHA5 = 180,
         MOT_RYUHA5_JUMP = 181,
         MOT_L_ATTACK_JUMP = 190,
@@ -44,7 +44,7 @@ public:
     {
         CHAOS_NONE,
         CHAOS_GATHER, /* each enemy he defeats fills one of them */
-        CHAOS_BURST   /* he was hit: the full ones hit back */
+        CHAOS_BURST   /* he was hit: the full ones hit the player and his allies */
     };
     /* dreinOn: the darkness of special attack 4 */
     enum

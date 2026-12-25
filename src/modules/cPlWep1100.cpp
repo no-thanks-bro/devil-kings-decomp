@@ -1,4 +1,4 @@
-/* The weapons of cPl11: the cannons in his hands, the book of his special attack 1 and the gun on a stand of his super combo. */
+/* The weapons of cPl11: the cannons in his hands (weapon 5: megaphones), the book of his special attack 1 and the gun on a stand of his super combo. */
 #include "cObj.h"
 #include "cPlWep1100.h"
 #include "cScrSet.h"

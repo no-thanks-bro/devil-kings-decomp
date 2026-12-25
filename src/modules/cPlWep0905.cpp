@@ -1,4 +1,4 @@
-/* The three doubles of cPl09: two repeat what he does (special attack 5), all three stand around him in the super combo,
+/* The three doubles of cPl09: two repeat what he does (special attack 5), all three attack around him in the super combo,
    and one is the whirlwind of the special attack 4. */
 #include "cObj.h"
 #include "cPlWep0905.h"
@@ -234,7 +234,7 @@ void cPlWep0905::r1_bunshin()
         }
         set_app_kage_pos(appX, appZ);
         break;
-    case 2: /* until the first position of the player is stored */
+    case 2: /* stores the first position of the player: one frame, as delay is 1 */
         Show();
         if (bunshin_end_ck() == 1)
             return;
@@ -484,8 +484,8 @@ void cPlWep0905::attackPosScale(u32 no, VEC &, ATK_CK_WORK &work)
     }
 }
 
-/* Stores a motion that the player has started, in the first free slot. A slip: unless that is the slot 0, the waiting
-   motion with the longest time left is overwritten too. */
+/* Stores a motion that the player has started, in the first free slot; if none is free, in place of the waiting motion with
+   the longest time left. A slip: with more than one slot that motion would be lost too when a later slot is free. */
 void cPlWep0905::set_motion()
 {
     int motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
@@ -552,7 +552,7 @@ void cPlWep0905::get_position()
     }
 }
 
-/* Puts the double beside base, on one side or the other. The offset does not turn with the direction of the player. */
+/* Puts the double at base plus an offset to one side or the other and to -z. The offset does not turn with the direction of the player. */
 void cPlWep0905::set_kage_pos(u8 no, f32 *base, f32 angle)
 {
     VEC move;

@@ -966,7 +966,7 @@ void cPl02::r1_Attack_ryuha3()
 }
 
 /* Turns round and round as long as the button is pressed at the right moment, once in each turn; the turns get faster
-   each time. His motion and sequence files do not have its motions (170 to 172). */
+   each time. Only the motion file for the AI has its motions (170 to 172); with that of the player motion 0 is played instead. */
 void cPl02::r1_Attack_ryuha4()
 {
     u32 seq;
@@ -1334,7 +1334,7 @@ void cPl02::l2attack_HitSet(s8 side)
 }
 
 /* If he wears PL_EQUIPFLG_SHINGEN and has little health left, LORD_SHINGEN helps him: every 120 frames his voice is
-   heard and one of the balls of fire of his super combo falls from above (cEFF_EFM). */
+   heard and one of the burning rocks of his super combo falls from above (cEFF_EFM). */
 void cPl02::plEquip_Shingen()
 {
     if (rno1 == PL_RNO1_EVENT || rno1 == PL_RNO1_DIE || rno1 == PL_RNO1_FLY_DIE)

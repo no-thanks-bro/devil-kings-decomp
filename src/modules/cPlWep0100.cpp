@@ -400,7 +400,7 @@ void cPlWep0100::ck_Wep1EffDisp()
         case cPl01::MOT_ROKU_RENDA_R_END:
         case cPl01::MOT_ROKU_RENDA_L:
         case cPl01::MOT_ROKU_RENDA_L_END:
-        /* the eight light attacks with six swords and the ways back */
+        /* the eight light attacks with six swords and the ways back; the eighth has none */
         case cPl01::MOT_ROKU_L_ATTACK:
         case cPl01::MOT_ROKU_L_ATTACK_BACK:
         case cPl01::MOT_ROKU_L_ATTACK + 2:

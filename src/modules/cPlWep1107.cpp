@@ -133,7 +133,7 @@ void cPlWep1107::attackPosScale(u32 no, VEC &attackPos, ATK_CK_WORK &work)
     }
 }
 
-/* Hides this piece and returns 1 when a hit has broken it or the player is defeated. */
+/* Hides this piece and returns 1 when a hit has broken it, the special attack starts again or the player is defeated. */
 int cPlWep1107::armor_end_ck()
 {
     if (!(parentPl->plFlag & PLFLG_ARMOR) || (parentPl->emflg & EMFLG_DIE_EVENT) ||

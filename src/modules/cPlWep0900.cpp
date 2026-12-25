@@ -1,11 +1,12 @@
-/* The two bladed stars of cPl09. */
+/* The two bladed stars of cPl09; weapon 5: two records. */
 #include "cObj.h"
 #include "cPlWep0900.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cEmCtrl.h"
 
-/* cPl::plEventFileCode: the cutscenes in which the weapons do not follow the motions of the player */
+/* cPl::plEventFileCode: the cutscenes in which the weapons do not follow the motions of the player: he is defeated (0x7A2),
+   or he is an enemy (0x7A6) */
 enum
 {
     EVENT_7A2 = 0x7A2,

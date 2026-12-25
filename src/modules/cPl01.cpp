@@ -368,7 +368,8 @@ void cPl01::AttrWepEffDel(u32 flag)
     effect_sys.eff_del(no, kind, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0);
 }
 
-/* The time with all six swords: what it changes, and when it ends (he is hit, gets on a horse, or the time is up). */
+/* The time with all six swords: what it changes, and when it ends: the time is up, he gets on a horse, or he is hit
+   (not when the AI plays him: then no hit harms him). */
 void cPl01::roku_check()
 {
     if (ck_PlFlag(CK_ROKU) == 1) {

@@ -1,4 +1,4 @@
-/* The two spears of cPl02 and the guards on his arms; also the hits of his kicks. */
+/* The two spears of cPl02 and, with the weapons 3 to 5, the guards on his arms; also the hits of his kicks. */
 #include "cObj.h"
 #include "cPlWep0200.h"
 #include "cScrSet.h"

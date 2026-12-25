@@ -20,7 +20,7 @@ cEPl01::~cEPl01()
 {
 }
 
-/* The gauge is always full, and dodging is faster. */
+/* The gauge is always full, and dodging is faster. With all six swords he neither dodges nor charges up. */
 void cEPl01::sub_move()
 {
     oldSuperComboGauge = maxSuperComboGauge;

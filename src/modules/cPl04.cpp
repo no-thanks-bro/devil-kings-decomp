@@ -309,8 +309,8 @@ enum
 };
 
 /* Two shots, one with each gun. With the stick she shoots while she walks, the legs and the arms have motions of
-   their own; if the stick has turned to the side by 45 to 135 degrees since the last attack, she turns with her whole
-   body. Without it she stands. */
+   their own; if the stick has turned to the side by 45 to 135 degrees since the last attack without a turn, she turns with her
+   whole body. Without it she stands. */
 void cPl04::r1_lAttack()
 {
     u8 motionNo;

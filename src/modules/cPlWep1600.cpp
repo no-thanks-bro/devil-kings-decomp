@@ -151,7 +151,7 @@ void cPlWep1600::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
     }
 }
 
-/* The cloth on the weapon of cPl19 does not move while he charges up. */
+/* While cPl19 charges up, the chain of his weapon follows its motion; otherwise it moves as cloth. */
 void cPlWep1600::plWepCk()
 {
     if (parentPl->get_PlId() == LORD_CHOSOGABE) {

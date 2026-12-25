@@ -1,4 +1,4 @@
-/* The two scythes of cPl10. */
+/* The two scythes of cPl10; weapon 5: a knife and a fork. */
 #include "cObj.h"
 #include "cPlWep1000.h"
 #include "cScrSet.h"
@@ -64,7 +64,8 @@ void cPlWep1000::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
-/* The same as in cPlWep, but an attack of the kind ATK_KIND_SUITORI also starts to drain the health of the enemies it hits. */
+/* Like cPlWep::attack(), but without the larger range for the AI; and an attack of the kind ATK_KIND_SUITORI starts to drain
+   the health of one of the enemies it hits, the first with which setSuitori() succeeds. */
 void cPlWep1000::attack()
 {
     if (!(wepFlag & WEP_FLAG_ATTACK))

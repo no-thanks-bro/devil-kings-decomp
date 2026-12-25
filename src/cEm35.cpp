@@ -31,10 +31,10 @@ enum
     MOT_UMA_MOVE = 3,
     MOT_UMA_STOP = 4,
     MOT_UMA_DM = 5,
-    MOT_UMA_HUTTOBI = 6,
+    MOT_UMA_HUTTOBI = 6,   /* rears up and comes down on its feet again */
     MOT_UMA_LONG_TAIKI = 7,
-    MOT_UMA_RUN_START = 8,
-    MOT_UMA_DIE = 9,
+    MOT_UMA_RUN_START = 8, /* its motion file does not have it */
+    MOT_UMA_DIE = 9,       /* rears up and falls on its side */
     /* The sounds of cEmCtrl::seBankNo */
     SE_UMA_STOP = 0x29,
     SE_UMA_RUN = 0x2A, /* four sounds, for higher and higher speeds */
@@ -50,7 +50,7 @@ enum
     SEQ_UMA_STEP_FRONT = 0x1000000, /* a front foot touches the ground */
     SEQ_UMA_STEP_BACK = 0x2000000,  /* a back foot touches the ground */
     SEQ_UMA_STEP_BOTH = 0x4000000,  /* both touch the ground */
-    SEQ_UMA_JUMP = 0x8000000, /* starts to fall: EFF_COM_UMA_JUMP at the front foot */
+    SEQ_UMA_JUMP = 0x8000000, /* rears up before it falls: EFF_COM_UMA_JUMP at the front foot */
     SEQ_UMA_FALL = 0x10000000 /* hits the ground or the water */
 };
 
@@ -909,7 +909,7 @@ void cEm35::em35_r1_move_huttobi()
 {
     umaState |= UMA_STATE_HUTTOBI;
     switch (rno2) {
-    case 0: /* falls over, with a different motion if it dies */
+    case 0: /* rears up; if it dies it also falls over */
         umaState |= UMA_STATE_HUTTOBI_BEGIN;
         if (emflg & EMFLG_DIE_EVENT)
             motion.setMotion(motionPtr, MOT_UMA_DIE, NULL, 0, sequencePtr, MOT_UMA_DIE, 0.0f, 0.0f,
@@ -919,7 +919,7 @@ void cEm35::em35_r1_move_huttobi()
                              _Motion::FLAG_ROOT_MOVE);
         rno2++;
         /* fall through */
-    case 1: { /* at the end of the motion it stands up again, or is taken away */
+    case 1: { /* at the end of the motion it waits again, or is taken away */
         if (get_motStopTimer())
             break;
         setDmCnt(1);

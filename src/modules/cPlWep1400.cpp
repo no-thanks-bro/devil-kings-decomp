@@ -1,4 +1,4 @@
-/* The sword of cPl14. */
+/* The sword of cPl14; weapon 5 is a ladle. */
 #include "cObj.h"
 #include "cPlWep1400.h"
 #include "cScrSet.h"

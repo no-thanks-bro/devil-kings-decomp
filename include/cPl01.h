@@ -24,7 +24,7 @@ public:
         MOT_RYUHA4_SHOT = 142,
         MOT_RYUHA4_BEAM = 143,
         MOT_RYUHA4_END = 144,
-        MOT_ROKU = 150, /* draws all six swords or puts them away; his motion and sequence files do not have it */
+        MOT_ROKU = 150, /* draws all six swords or puts them away; only in the motion file for the AI, for the player motion 0 is played instead */
         MOT_ROKU_WAIT = 151,
         MOT_ROKU_RUN = 152,
         MOT_ROKU_JUMP_U0 = 153,

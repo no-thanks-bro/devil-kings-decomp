@@ -22,7 +22,7 @@ enum
 
 enum
 {
-    ITEM_TIME = 46, /* frames until the first item comes */
+    ITEM_TIME = 46, /* frames until the items and the health start */
     ITEM_HP = 50    /* from then on this much health every frame */
 };
 
