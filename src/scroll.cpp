@@ -718,7 +718,7 @@ void cScroll::MoveOld()
     } else if (angle >= 315.0f) {
         dir = 7;
     } else {
-        dir = 8; /* never: the angle is not below 0 here */
+        dir = 8; /* never, for an angle from -180 to 180 */
     }
     drawDir = dir;
     drawSide = side;
@@ -848,7 +848,7 @@ void cScroll::MoveTest()
     } else if (angle >= 315.0f) {
         dir = 7;
     } else {
-        dir = 8; /* never: the angle is not below 0 here */
+        dir = 8; /* never, for an angle from -180 to 180 */
     }
     drawDir = dir;
     drawSide = side;

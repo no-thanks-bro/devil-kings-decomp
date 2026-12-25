@@ -230,10 +230,10 @@ void Draw_Line3(f32 (*pos)[4], u32 num, u32 color, int z)
 /* The place of a point of the world on the screen. Ends the function if it is outside or behind the camera. */
 #define WORLD_TO_SCREEN(point, v, m, pos)                                              \
     sceVu0ApplyMatrix(v, (m)[0], pos);                                                 \
-    if (v[3] < NEAR_W)                                                                   \
+    if (v[3] < NEAR_W)                                                                 \
         return;                                                                        \
     sceVu0DivVector(v, v, v[3]);                                                       \
-    if (v[0] < 0.0f || v[0] > GS_COORD_MAX || v[1] < 0.0f || v[1] > GS_COORD_MAX)                \
+    if (v[0] < 0.0f || v[0] > GS_COORD_MAX || v[1] < 0.0f || v[1] > GS_COORD_MAX)      \
         return;                                                                        \
     sceVu0FTOI4Vector(point, v)
 
