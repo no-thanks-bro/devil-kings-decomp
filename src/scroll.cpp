@@ -11,6 +11,7 @@
 #include "caplib.h"
 #include "global.h"
 #include "libc.h"
+#include "libdma.h"
 #include "libgs.h"
 #include "objScroll.h"
 #include "otw.h"
@@ -26,6 +27,29 @@
 
 /* No square in this place of scrClipTblOfs. */
 #define CLIP_OFS_NONE 15
+
+#define RAD_TO_DEG (180.0f / PI)
+
+/* How far to the back the ground is in the order of drawing. */
+#define SCROLL_OT_PRIORITY 750
+
+/* The memory for the packets of the drawing hardware (cOriginParts::PreparePrimMemory()), in units of 16 bytes. */
+#define SBLK_PRIM_MEMORY (SBLK_PRIM_MAX * SBLK_PRIM_SIZE)
+#define SOBJ_PRIM_MEMORY (SOBJ_PRIM_MAX * SOBJ_PRIM_SIZE)
+enum
+{
+    PRIM_TEST_START0 = 0x212C5, /* from m_pstPrimStart, for each of the two pictures */
+    PRIM_TEST_START1 = 0x1FA7A
+};
+
+/* The quarter of its square in which the camera stands. */
+enum
+{
+    QUARTER_RIGHT = 1,
+    QUARTER_LEFT = 2,
+    QUARTER_TOP = 4,
+    QUARTER_BOTTOM = 8
+};
 
 cScroll g_Scroll;
 cOriginParts gScrOriginParts[SCR_PARTS_MAX];
@@ -73,25 +97,25 @@ int scrClipTblOfs[8][4][cScroll::DRAW_BLOCK_NUM][2] = {
             { -2, 1 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, { 2, 1 }, { -2, 2 }, { -1, 2 },
             { 0, 2 }, { 1, 2 }, { 2, 2 }, { -2, 3 }, { -1, 3 }, { 0, 3 }, { 1, 3 },
             { 2, 3 }, { -2, 4 }, { -1, 4 }, { 0, 4 }, { 1, 4 }, { 2, 4 }, { -1, 0 },
-            { 0, 0 }, { 1, 0 }, { 15, 15 }, { 0, -1 }, { -1, -1 }, { 1, -1 },
+            { 0, 0 }, { 1, 0 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { 0, -1 }, { -1, -1 }, { 1, -1 },
         },
         {
             { -2, 1 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, { 2, 1 }, { -2, 2 }, { -1, 2 },
             { 0, 2 }, { 1, 2 }, { 2, 2 }, { -2, 3 }, { -1, 3 }, { 0, 3 }, { 1, 3 },
             { 2, 3 }, { -2, 4 }, { -1, 4 }, { 0, 4 }, { 1, 4 }, { 2, 4 }, { -1, 0 },
-            { 0, 0 }, { 1, 0 }, { 15, 15 }, { 0, -1 }, { -1, -1 }, { 1, -1 },
+            { 0, 0 }, { 1, 0 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { 0, -1 }, { -1, -1 }, { 1, -1 },
         },
         {
             { -2, 1 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, { 2, 1 }, { -2, 2 }, { -1, 2 },
             { 0, 2 }, { 1, 2 }, { 2, 2 }, { -2, 3 }, { -1, 3 }, { 0, 3 }, { 1, 3 },
             { 2, 3 }, { -2, 4 }, { -1, 4 }, { 0, 4 }, { 1, 4 }, { 2, 4 }, { -1, 0 },
-            { 0, 0 }, { 1, 0 }, { 15, 15 }, { 0, -1 }, { -1, -1 }, { 1, -1 },
+            { 0, 0 }, { 1, 0 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { 0, -1 }, { -1, -1 }, { 1, -1 },
         },
         {
             { -2, 1 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, { 2, 1 }, { -2, 2 }, { -1, 2 },
             { 0, 2 }, { 1, 2 }, { 2, 2 }, { -2, 3 }, { -1, 3 }, { 0, 3 }, { 1, 3 },
             { 2, 3 }, { -2, 4 }, { -1, 4 }, { 0, 4 }, { 1, 4 }, { 2, 4 }, { -1, 0 },
-            { 0, 0 }, { 1, 0 }, { 15, 15 }, { 0, -1 }, { -1, -1 }, { 1, -1 },
+            { 0, 0 }, { 1, 0 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { 0, -1 }, { -1, -1 }, { 1, -1 },
         },
     },
     {
@@ -99,25 +123,25 @@ int scrClipTblOfs[8][4][cScroll::DRAW_BLOCK_NUM][2] = {
             { 2, -1 }, { 1, 0 }, { 0, 1 }, { -1, 2 }, { 3, -1 }, { 2, 0 }, { 1, 1 },
             { 0, 2 }, { -1, 3 }, { 3, 0 }, { 2, 1 }, { 1, 2 }, { 0, 3 }, { 3, 1 },
             { 2, 2 }, { 1, 3 }, { 3, 2 }, { 2, 3 }, { 3, 3 }, { 1, -1 }, { 0, 0 },
-            { -1, 1 }, { 0, -1 }, { -1, 0 }, { -1, -1 }, { 15, 15 }, { 15, 15 },
+            { -1, 1 }, { 0, -1 }, { -1, 0 }, { -1, -1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
         {
             { 2, -1 }, { 1, 0 }, { 0, 1 }, { -1, 2 }, { 3, -1 }, { 2, 0 }, { 1, 1 },
             { 0, 2 }, { -1, 3 }, { 3, 0 }, { 2, 1 }, { 1, 2 }, { 0, 3 }, { 3, 1 },
             { 2, 2 }, { 1, 3 }, { 3, 2 }, { 2, 3 }, { 3, 3 }, { 1, -1 }, { 0, 0 },
-            { -1, 1 }, { 0, -1 }, { -1, 0 }, { -1, -1 }, { 15, 15 }, { 15, 15 },
+            { -1, 1 }, { 0, -1 }, { -1, 0 }, { -1, -1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
         {
             { 2, -1 }, { 1, 0 }, { 0, 1 }, { -1, 2 }, { 3, -1 }, { 2, 0 }, { 1, 1 },
             { 0, 2 }, { -1, 3 }, { 3, 0 }, { 2, 1 }, { 1, 2 }, { 0, 3 }, { 3, 1 },
             { 2, 2 }, { 1, 3 }, { 3, 2 }, { 2, 3 }, { 3, 3 }, { 1, -1 }, { 0, 0 },
-            { -1, 1 }, { 0, -1 }, { -1, 0 }, { -1, -1 }, { 15, 15 }, { 15, 15 },
+            { -1, 1 }, { 0, -1 }, { -1, 0 }, { -1, -1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
         {
             { 2, -1 }, { 1, 0 }, { 0, 1 }, { -1, 2 }, { 3, -1 }, { 2, 0 }, { 1, 1 },
             { 0, 2 }, { -1, 3 }, { 3, 0 }, { 2, 1 }, { 1, 2 }, { 0, 3 }, { 3, 1 },
             { 2, 2 }, { 1, 3 }, { 3, 2 }, { 2, 3 }, { 3, 3 }, { 1, -1 }, { 0, 0 },
-            { -1, 1 }, { 0, -1 }, { -1, 0 }, { -1, -1 }, { 15, 15 }, { 15, 15 },
+            { -1, 1 }, { 0, -1 }, { -1, 0 }, { -1, -1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
     },
     {
@@ -125,25 +149,25 @@ int scrClipTblOfs[8][4][cScroll::DRAW_BLOCK_NUM][2] = {
             { 1, -2 }, { 1, -1 }, { 1, 0 }, { 1, 1 }, { 1, 2 }, { 2, -2 }, { 2, -1 },
             { 2, 0 }, { 2, 1 }, { 2, 2 }, { 3, -2 }, { 3, -1 }, { 3, 0 }, { 3, 1 },
             { 3, 2 }, { 4, -2 }, { 4, -1 }, { 4, 0 }, { 4, 1 }, { 4, 2 }, { 0, -1 },
-            { 0, 0 }, { 0, 1 }, { 15, 15 }, { -1, 0 }, { -1, -1 }, { -1, 1 },
+            { 0, 0 }, { 0, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { -1, 0 }, { -1, -1 }, { -1, 1 },
         },
         {
             { 1, -2 }, { 1, -1 }, { 1, 0 }, { 1, 1 }, { 1, 2 }, { 2, -2 }, { 2, -1 },
             { 2, 0 }, { 2, 1 }, { 2, 2 }, { 3, -2 }, { 3, -1 }, { 3, 0 }, { 3, 1 },
             { 3, 2 }, { 4, -2 }, { 4, -1 }, { 4, 0 }, { 4, 1 }, { 4, 2 }, { 0, -1 },
-            { 0, 0 }, { 0, 1 }, { 15, 15 }, { -1, 0 }, { -1, -1 }, { -1, 1 },
+            { 0, 0 }, { 0, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { -1, 0 }, { -1, -1 }, { -1, 1 },
         },
         {
             { 1, -2 }, { 1, -1 }, { 1, 0 }, { 1, 1 }, { 1, 2 }, { 2, -2 }, { 2, -1 },
             { 2, 0 }, { 2, 1 }, { 2, 2 }, { 3, -2 }, { 3, -1 }, { 3, 0 }, { 3, 1 },
             { 3, 2 }, { 4, -2 }, { 4, -1 }, { 4, 0 }, { 4, 1 }, { 4, 2 }, { 0, -1 },
-            { 0, 0 }, { 0, 1 }, { 15, 15 }, { -1, 0 }, { -1, -1 }, { -1, 1 },
+            { 0, 0 }, { 0, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { -1, 0 }, { -1, -1 }, { -1, 1 },
         },
         {
             { 1, -2 }, { 1, -1 }, { 1, 0 }, { 1, 1 }, { 1, 2 }, { 2, -2 }, { 2, -1 },
             { 2, 0 }, { 2, 1 }, { 2, 2 }, { 3, -2 }, { 3, -1 }, { 3, 0 }, { 3, 1 },
             { 3, 2 }, { 4, -2 }, { 4, -1 }, { 4, 0 }, { 4, 1 }, { 4, 2 }, { 0, -1 },
-            { 0, 0 }, { 0, 1 }, { 15, 15 }, { -1, 0 }, { -1, -1 }, { -1, 1 },
+            { 0, 0 }, { 0, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { -1, 0 }, { -1, -1 }, { -1, 1 },
         },
     },
     {
@@ -151,25 +175,25 @@ int scrClipTblOfs[8][4][cScroll::DRAW_BLOCK_NUM][2] = {
             { -1, -2 }, { 0, -1 }, { 1, 0 }, { 2, 1 }, { -1, -3 }, { 0, -2 }, { 1, -1 },
             { 2, 0 }, { 3, 1 }, { 0, -3 }, { 1, -2 }, { 2, -1 }, { 3, 0 }, { 1, -3 },
             { 2, -2 }, { 3, -1 }, { 2, -3 }, { 3, -2 }, { 3, -3 }, { -1, -1 }, { 0, 0 },
-            { 1, 1 }, { -1, 0 }, { 0, 1 }, { -1, 1 }, { 15, 15 }, { 15, 15 },
+            { 1, 1 }, { -1, 0 }, { 0, 1 }, { -1, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
         {
             { -1, -2 }, { 0, -1 }, { 1, 0 }, { 2, 1 }, { -1, -3 }, { 0, -2 }, { 1, -1 },
             { 2, 0 }, { 3, 1 }, { 0, -3 }, { 1, -2 }, { 2, -1 }, { 3, 0 }, { 1, -3 },
             { 2, -2 }, { 3, -1 }, { 2, -3 }, { 3, -2 }, { 3, -3 }, { -1, -1 }, { 0, 0 },
-            { 1, 1 }, { -1, 0 }, { 0, 1 }, { -1, 1 }, { 15, 15 }, { 15, 15 },
+            { 1, 1 }, { -1, 0 }, { 0, 1 }, { -1, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
         {
             { -1, -2 }, { 0, -1 }, { 1, 0 }, { 2, 1 }, { -1, -3 }, { 0, -2 }, { 1, -1 },
             { 2, 0 }, { 3, 1 }, { 0, -3 }, { 1, -2 }, { 2, -1 }, { 3, 0 }, { 1, -3 },
             { 2, -2 }, { 3, -1 }, { 2, -3 }, { 3, -2 }, { 3, -3 }, { -1, -1 }, { 0, 0 },
-            { 1, 1 }, { -1, 0 }, { 0, 1 }, { -1, 1 }, { 15, 15 }, { 15, 15 },
+            { 1, 1 }, { -1, 0 }, { 0, 1 }, { -1, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
         {
             { -1, -2 }, { 0, -1 }, { 1, 0 }, { 2, 1 }, { -1, -3 }, { 0, -2 }, { 1, -1 },
             { 2, 0 }, { 3, 1 }, { 0, -3 }, { 1, -2 }, { 2, -1 }, { 3, 0 }, { 1, -3 },
             { 2, -2 }, { 3, -1 }, { 2, -3 }, { 3, -2 }, { 3, -3 }, { -1, -1 }, { 0, 0 },
-            { 1, 1 }, { -1, 0 }, { 0, 1 }, { -1, 1 }, { 15, 15 }, { 15, 15 },
+            { 1, 1 }, { -1, 0 }, { 0, 1 }, { -1, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
     },
     {
@@ -177,25 +201,25 @@ int scrClipTblOfs[8][4][cScroll::DRAW_BLOCK_NUM][2] = {
             { -2, -1 }, { -1, -1 }, { 0, -1 }, { 1, -1 }, { 2, -1 }, { -2, -2 }, { -1, -2 },
             { 0, -2 }, { 1, -2 }, { 2, -2 }, { -2, -3 }, { -1, -3 }, { 0, -3 }, { 1, -3 },
             { 2, -3 }, { -2, -4 }, { -1, -4 }, { 0, -4 }, { 1, -4 }, { 2, -4 }, { -1, 0 },
-            { 0, 0 }, { 1, 0 }, { 15, 15 }, { 0, 1 }, { -1, 1 }, { 1, 1 },
+            { 0, 0 }, { 1, 0 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { 0, 1 }, { -1, 1 }, { 1, 1 },
         },
         {
             { -2, -1 }, { -1, -1 }, { 0, -1 }, { 1, -1 }, { 2, -1 }, { -2, -2 }, { -1, -2 },
             { 0, -2 }, { 1, -2 }, { 2, -2 }, { -2, -3 }, { -1, -3 }, { 0, -3 }, { 1, -3 },
             { 2, -3 }, { -2, -4 }, { -1, -4 }, { 0, -4 }, { 1, -4 }, { 2, -4 }, { -1, 0 },
-            { 0, 0 }, { 1, 0 }, { 15, 15 }, { 0, 1 }, { -1, 1 }, { 1, 1 },
+            { 0, 0 }, { 1, 0 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { 0, 1 }, { -1, 1 }, { 1, 1 },
         },
         {
             { -2, -1 }, { -1, -1 }, { 0, -1 }, { 1, -1 }, { 2, -1 }, { -2, -2 }, { -1, -2 },
             { 0, -2 }, { 1, -2 }, { 2, -2 }, { -2, -3 }, { -1, -3 }, { 0, -3 }, { 1, -3 },
             { 2, -3 }, { -2, -4 }, { -1, -4 }, { 0, -4 }, { 1, -4 }, { 2, -4 }, { -1, 0 },
-            { 0, 0 }, { 1, 0 }, { 15, 15 }, { 0, 1 }, { -1, 1 }, { 1, 1 },
+            { 0, 0 }, { 1, 0 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { 0, 1 }, { -1, 1 }, { 1, 1 },
         },
         {
             { -2, -1 }, { -1, -1 }, { 0, -1 }, { 1, -1 }, { 2, -1 }, { -2, -2 }, { -1, -2 },
             { 0, -2 }, { 1, -2 }, { 2, -2 }, { -2, -3 }, { -1, -3 }, { 0, -3 }, { 1, -3 },
             { 2, -3 }, { -2, -4 }, { -1, -4 }, { 0, -4 }, { 1, -4 }, { 2, -4 }, { -1, 0 },
-            { 0, 0 }, { 1, 0 }, { 15, 15 }, { 0, 1 }, { -1, 1 }, { 1, 1 },
+            { 0, 0 }, { 1, 0 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { 0, 1 }, { -1, 1 }, { 1, 1 },
         },
     },
     {
@@ -203,25 +227,25 @@ int scrClipTblOfs[8][4][cScroll::DRAW_BLOCK_NUM][2] = {
             { 1, -2 }, { 0, -1 }, { -1, 0 }, { -2, 1 }, { 1, -3 }, { 0, -3 }, { -1, -2 },
             { -2, -1 }, { -3, 0 }, { -1, -3 }, { -2, -2 }, { -3, -1 }, { -3, 1 }, { 0, -2 },
             { -1, -1 }, { -2, 0 }, { -2, -3 }, { -3, -2 }, { -3, -3 }, { 1, -1 }, { 0, 0 },
-            { -1, 1 }, { 1, 0 }, { 0, 1 }, { 1, 1 }, { 15, 15 }, { 15, 15 },
+            { -1, 1 }, { 1, 0 }, { 0, 1 }, { 1, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
         {
             { 1, -2 }, { 0, -1 }, { -1, 0 }, { -2, 1 }, { 1, -3 }, { 0, -3 }, { -1, -2 },
             { -2, -1 }, { -3, 0 }, { -1, -3 }, { -2, -2 }, { -3, -1 }, { -3, 1 }, { 0, -2 },
             { -1, -1 }, { -2, 0 }, { -2, -3 }, { -3, -2 }, { -3, -3 }, { 1, -1 }, { 0, 0 },
-            { -1, 1 }, { 1, 0 }, { 0, 1 }, { 1, 1 }, { 15, 15 }, { 15, 15 },
+            { -1, 1 }, { 1, 0 }, { 0, 1 }, { 1, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
         {
             { 1, -2 }, { 0, -1 }, { -1, 0 }, { -2, 1 }, { 1, -3 }, { 0, -3 }, { -1, -2 },
             { -2, -1 }, { -3, 0 }, { -1, -3 }, { -2, -2 }, { -3, -1 }, { -3, 1 }, { 0, -2 },
             { -1, -1 }, { -2, 0 }, { -2, -3 }, { -3, -2 }, { -3, -3 }, { 1, -1 }, { 0, 0 },
-            { -1, 1 }, { 1, 0 }, { 0, 1 }, { 1, 1 }, { 15, 15 }, { 15, 15 },
+            { -1, 1 }, { 1, 0 }, { 0, 1 }, { 1, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
         {
             { 1, -2 }, { 0, -1 }, { -1, 0 }, { -2, 1 }, { 1, -3 }, { 0, -3 }, { -1, -2 },
             { -2, -1 }, { -3, 0 }, { -1, -3 }, { -2, -2 }, { -3, -1 }, { -3, 1 }, { 0, -2 },
             { -1, -1 }, { -2, 0 }, { -2, -3 }, { -3, -2 }, { -3, -3 }, { 1, -1 }, { 0, 0 },
-            { -1, 1 }, { 1, 0 }, { 0, 1 }, { 1, 1 }, { 15, 15 }, { 15, 15 },
+            { -1, 1 }, { 1, 0 }, { 0, 1 }, { 1, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
     },
     {
@@ -229,25 +253,25 @@ int scrClipTblOfs[8][4][cScroll::DRAW_BLOCK_NUM][2] = {
             { -1, -2 }, { -1, -1 }, { -1, 0 }, { -1, 1 }, { -1, 2 }, { -2, -2 }, { -2, -1 },
             { -2, 0 }, { -2, 1 }, { -2, 2 }, { -3, -2 }, { -3, -1 }, { -3, 0 }, { -3, 1 },
             { -3, 2 }, { -4, -2 }, { -4, -1 }, { -4, 0 }, { -4, 1 }, { -4, 2 }, { 0, -1 },
-            { 0, 0 }, { 0, 1 }, { 15, 15 }, { 1, 0 }, { 1, 1 }, { 1, -1 },
+            { 0, 0 }, { 0, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { 1, 0 }, { 1, 1 }, { 1, -1 },
         },
         {
             { -1, -2 }, { -1, -1 }, { -1, 0 }, { -1, 1 }, { -1, 2 }, { -2, -2 }, { -2, -1 },
             { -2, 0 }, { -2, 1 }, { -2, 2 }, { -3, -2 }, { -3, -1 }, { -3, 0 }, { -3, 1 },
             { -3, 2 }, { -4, -2 }, { -4, -1 }, { -4, 0 }, { -4, 1 }, { -4, 2 }, { 0, -1 },
-            { 0, 0 }, { 0, 1 }, { 15, 15 }, { 1, 0 }, { 1, 1 }, { 1, -1 },
+            { 0, 0 }, { 0, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { 1, 0 }, { 1, 1 }, { 1, -1 },
         },
         {
             { -1, -2 }, { -1, -1 }, { -1, 0 }, { -1, 1 }, { -1, 2 }, { -2, -2 }, { -2, -1 },
             { -2, 0 }, { -2, 1 }, { -2, 2 }, { -3, -2 }, { -3, -1 }, { -3, 0 }, { -3, 1 },
             { -3, 2 }, { -4, -2 }, { -4, -1 }, { -4, 0 }, { -4, 1 }, { -4, 2 }, { 0, -1 },
-            { 0, 0 }, { 0, 1 }, { 15, 15 }, { 1, 0 }, { 1, 1 }, { 1, -1 },
+            { 0, 0 }, { 0, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { 1, 0 }, { 1, 1 }, { 1, -1 },
         },
         {
             { -1, -2 }, { -1, -1 }, { -1, 0 }, { -1, 1 }, { -1, 2 }, { -2, -2 }, { -2, -1 },
             { -2, 0 }, { -2, 1 }, { -2, 2 }, { -3, -2 }, { -3, -1 }, { -3, 0 }, { -3, 1 },
             { -3, 2 }, { -4, -2 }, { -4, -1 }, { -4, 0 }, { -4, 1 }, { -4, 2 }, { 0, -1 },
-            { 0, 0 }, { 0, 1 }, { 15, 15 }, { 1, 0 }, { 1, 1 }, { 1, -1 },
+            { 0, 0 }, { 0, 1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { 1, 0 }, { 1, 1 }, { 1, -1 },
         },
     },
     {
@@ -255,25 +279,25 @@ int scrClipTblOfs[8][4][cScroll::DRAW_BLOCK_NUM][2] = {
             { -2, -1 }, { -1, 0 }, { 0, 1 }, { 1, 2 }, { -3, -1 }, { -2, 0 }, { -1, 1 },
             { 0, 2 }, { 1, 3 }, { -1, -1 }, { 0, 0 }, { 1, 1 }, { -3, 0 }, { -2, 1 },
             { -1, 2 }, { 0, 3 }, { -3, 1 }, { -2, 2 }, { -1, 3 }, { -3, 2 }, { -2, 3 },
-            { -3, 3 }, { 0, -1 }, { 1, 0 }, { 1, -1 }, { 15, 15 }, { 15, 15 },
+            { -3, 3 }, { 0, -1 }, { 1, 0 }, { 1, -1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
         {
             { -2, -1 }, { -1, 0 }, { 0, 1 }, { 1, 2 }, { -3, -1 }, { -2, 0 }, { -1, 1 },
             { 0, 2 }, { 1, 3 }, { -1, -1 }, { 0, 0 }, { 1, 1 }, { -3, 0 }, { -2, 1 },
             { -1, 2 }, { 0, 3 }, { -3, 1 }, { -2, 2 }, { -1, 3 }, { -3, 2 }, { -2, 3 },
-            { -3, 3 }, { 0, -1 }, { 1, 0 }, { 1, -1 }, { 15, 15 }, { 15, 15 },
+            { -3, 3 }, { 0, -1 }, { 1, 0 }, { 1, -1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
         {
             { -2, -1 }, { -1, 0 }, { 0, 1 }, { 1, 2 }, { -3, -1 }, { -2, 0 }, { -1, 1 },
             { 0, 2 }, { 1, 3 }, { -1, -1 }, { 0, 0 }, { 1, 1 }, { -3, 0 }, { -2, 1 },
             { -1, 2 }, { 0, 3 }, { -3, 1 }, { -2, 2 }, { -1, 3 }, { -3, 2 }, { -2, 3 },
-            { -3, 3 }, { 0, -1 }, { 1, 0 }, { 1, -1 }, { 15, 15 }, { 15, 15 },
+            { -3, 3 }, { 0, -1 }, { 1, 0 }, { 1, -1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
         {
             { -2, -1 }, { -1, 0 }, { 0, 1 }, { 1, 2 }, { -3, -1 }, { -2, 0 }, { -1, 1 },
             { 0, 2 }, { 1, 3 }, { -1, -1 }, { 0, 0 }, { 1, 1 }, { -3, 0 }, { -2, 1 },
             { -1, 2 }, { 0, 3 }, { -3, 1 }, { -2, 2 }, { -1, 3 }, { -3, 2 }, { -2, 3 },
-            { -3, 3 }, { 0, -1 }, { 1, 0 }, { 1, -1 }, { 15, 15 }, { 15, 15 },
+            { -3, 3 }, { 0, -1 }, { 1, 0 }, { 1, -1 }, { CLIP_OFS_NONE, CLIP_OFS_NONE }, { CLIP_OFS_NONE, CLIP_OFS_NONE },
         },
     },
 };
@@ -366,20 +390,20 @@ void cScroll::SetOT(cOriginParts *parts, PARTS_TAGS *tags)
 {
     PARTS_TRANS_TAGS *trans = &tags->trans[Sys.bufferNo];
     parts->Set2OTScrollBlock(trans, 0);
-    cOtw_tag.set_ot0((u32 *)trans, (u32 *)&trans->tag[5], 750);
+    cOtw_tag.set_ot0((u32 *)trans, (u32 *)&trans->tag[5], SCROLL_OT_PRIORITY);
 }
 
 /* The first tag sends the packet with the matrices, the second one goes on behind itself. */
 void cScroll::SetGlobalMatrix2DMA(QWORD *packet, PARTS_TRANS_TAGS *tags)
 {
-    tags->tag[0].d[0] = (u64)((u32)packet & 0x0FFFFFFF) << 32 | 0x30000017; /* ref, 23 quadwords */
+    tags->tag[0].d[0] = (u64)((u32)packet & 0x0FFFFFFF) << 32 | (DMATAG_REF | G_MATS_SCROLL_QWC);
     tags->tag[0].w[2] = 0;
     tags->tag[0].w[3] = 0;
     packet->w[0] = 0;
     packet->w[1] = 0;
-    packet->w[2] = 0x01000404; /* stcycl */
-    packet->w[3] = 0x6C160000; /* unpack v4_32, 22 quadwords to address 0 */
-    tags->tag[1].d[0] = 0x10000000; /* cnt */
+    packet->w[2] = VIF_SET_STCYCL(4, 4);
+    packet->w[3] = VIF_SET_UNPACK_V4_32(0, G_MATS_SCROLL_QWC - 1);
+    tags->tag[1].d[0] = DMATAG_CNT;
     tags->tag[1].w[2] = 0;
     tags->tag[1].w[3] = 0;
 }
@@ -396,9 +420,9 @@ void cScroll::SetGlobalMatrix2DMA(QWORD *packet, PARTS_TRANS_TAGS *tags)
 static inline void resetPrimScrollObjTest(SYSTEM_WORK *sys)
 {
     if (sys->bufferNo)
-        cOriginParts::m_pstPrimScrollObjStartTest = cOriginParts::m_pstPrimStart + 0x1FA7A;
+        cOriginParts::m_pstPrimScrollObjStartTest = cOriginParts::m_pstPrimStart + PRIM_TEST_START1;
     else
-        cOriginParts::m_pstPrimScrollObjStartTest = cOriginParts::m_pstPrimStart + 0x212C5;
+        cOriginParts::m_pstPrimScrollObjStartTest = cOriginParts::m_pstPrimStart + PRIM_TEST_START0;
     RESET_PRIM(cOriginParts::m_pstPrimScrollObjTest, cOriginParts::m_pstPrimScrollObjStartTest,
                cOriginParts::m_pstPrimScrollObjEndTest, cOriginParts::m_usePrimScrollObjMemorySizeTest);
 }
@@ -417,13 +441,13 @@ int cScroll::Initialize(u32 scrFile, u32 texFile, int texNo)
     if (sys->bufferNo)
         cOriginParts::m_pstPrimScrollStart = cOriginParts::m_pstPrimStart;
     else
-        cOriginParts::m_pstPrimScrollStart = cOriginParts::m_pstPrimStart + 0x2000;
+        cOriginParts::m_pstPrimScrollStart = cOriginParts::m_pstPrimStart + SBLK_PRIM_MEMORY;
     RESET_PRIM(cOriginParts::m_pstPrimScroll, cOriginParts::m_pstPrimScrollStart, cOriginParts::m_pstPrimScrollEnd,
                cOriginParts::m_usePrimScrollMemorySize);
     if (sys->bufferNo)
-        cOriginParts::m_pstPrimScrollObjStart = cOriginParts::m_pstPrimStart + 0x4000;
+        cOriginParts::m_pstPrimScrollObjStart = cOriginParts::m_pstPrimStart + SBLK_PRIM_MEMORY * 2;
     else
-        cOriginParts::m_pstPrimScrollObjStart = cOriginParts::m_pstPrimStart + 0x6260;
+        cOriginParts::m_pstPrimScrollObjStart = cOriginParts::m_pstPrimStart + SBLK_PRIM_MEMORY * 2 + SOBJ_PRIM_MEMORY;
     RESET_PRIM(cOriginParts::m_pstPrimScrollObj, cOriginParts::m_pstPrimScrollObjStart,
                cOriginParts::m_pstPrimScrollObjEnd, cOriginParts::m_usePrimScrollObjMemorySize);
     resetPrimScrollObjTest(sys);
@@ -492,8 +516,8 @@ int cScroll::Initialize(u32 scrFile, u32 texFile, int texNo)
     }
 
     QWORD *prim = cOriginParts::m_pstPrim;
-    cOriginParts::m_usePrimMemorySize += 0x84C0;
-    cOriginParts::m_pstPrim = prim + 0x84C0;
+    cOriginParts::m_usePrimMemorySize += (SBLK_PRIM_MEMORY + SOBJ_PRIM_MEMORY) * 2;
+    cOriginParts::m_pstPrim = prim + (SBLK_PRIM_MEMORY + SOBJ_PRIM_MEMORY) * 2;
     cOriginParts::m_pstPrimEnd = cOriginParts::m_pstPrim;
     pScrSetWork->farMdlDisp = 1;
     clipGame = 1;
@@ -520,13 +544,13 @@ int cScroll::InitializeTest(u32 scrFile, u32 texFile, int texNo)
     if (sys->bufferNo)
         cOriginParts::m_pstPrimScrollStart = cOriginParts::m_pstPrimStart;
     else
-        cOriginParts::m_pstPrimScrollStart = cOriginParts::m_pstPrimStart + 0x2000;
+        cOriginParts::m_pstPrimScrollStart = cOriginParts::m_pstPrimStart + SBLK_PRIM_MEMORY;
     RESET_PRIM(cOriginParts::m_pstPrimScroll, cOriginParts::m_pstPrimScrollStart, cOriginParts::m_pstPrimScrollEnd,
                cOriginParts::m_usePrimScrollMemorySize);
     if (sys->bufferNo)
-        cOriginParts::m_pstPrimScrollObjStart = cOriginParts::m_pstPrimStart + 0x4000;
+        cOriginParts::m_pstPrimScrollObjStart = cOriginParts::m_pstPrimStart + SBLK_PRIM_MEMORY * 2;
     else
-        cOriginParts::m_pstPrimScrollObjStart = cOriginParts::m_pstPrimStart + 0x6260;
+        cOriginParts::m_pstPrimScrollObjStart = cOriginParts::m_pstPrimStart + SBLK_PRIM_MEMORY * 2 + SOBJ_PRIM_MEMORY;
     RESET_PRIM(cOriginParts::m_pstPrimScrollObj, cOriginParts::m_pstPrimScrollObjStart,
                cOriginParts::m_pstPrimScrollObjEnd, cOriginParts::m_usePrimScrollObjMemorySize);
     resetPrimScrollObjTest(sys);
@@ -592,8 +616,8 @@ int cScroll::InitializeTest(u32 scrFile, u32 texFile, int texNo)
     }
 
     QWORD *prim = cOriginParts::m_pstPrim;
-    cOriginParts::m_usePrimMemorySize += 0x84C0;
-    cOriginParts::m_pstPrim = prim + 0x84C0;
+    cOriginParts::m_usePrimMemorySize += (SBLK_PRIM_MEMORY + SOBJ_PRIM_MEMORY) * 2;
+    cOriginParts::m_pstPrim = prim + (SBLK_PRIM_MEMORY + SOBJ_PRIM_MEMORY) * 2;
     cOriginParts::m_pstPrimEnd = cOriginParts::m_pstPrim;
     pScrSetWork->farMdlDisp = 1;
     clipGame = 1;
@@ -627,13 +651,6 @@ void cScroll::SetClipDistEvent()
 
 void cScroll::MoveOld()
 {
-    enum
-    {
-        QUARTER_RIGHT = 1,
-        QUARTER_LEFT = 2,
-        QUARTER_TOP = 4,
-        QUARTER_BOTTOM = 8
-    };
     VEC angVec;
     VEC pos;
     int camX;
@@ -647,7 +664,7 @@ void cScroll::MoveOld()
     int side = 0;
     f32 middleX = 0.0f;
     f32 middleZ = 0.0f;
-    f32 angle = angVec[1] * 57.295776f;
+    f32 angle = angVec[1] * RAD_TO_DEG;
     angle += 22.5f;
     if (angle < 0.0f)
         angle += 360.0f;
@@ -701,7 +718,7 @@ void cScroll::MoveOld()
     } else if (angle >= 315.0f) {
         dir = 7;
     } else {
-        dir = 8;
+        dir = 8; /* never: the angle is not below 0 here */
     }
     drawDir = dir;
     drawSide = side;
@@ -762,13 +779,6 @@ void cScroll::CalcDrawObject() {}
 /* Finds the squares that the camera sees and prepares their packets. */
 void cScroll::MoveTest()
 {
-    enum
-    {
-        QUARTER_RIGHT = 1,
-        QUARTER_LEFT = 2,
-        QUARTER_TOP = 4,
-        QUARTER_BOTTOM = 8
-    };
     VEC pos;
     VEC target;
     VEC way;
@@ -784,7 +794,7 @@ void cScroll::MoveTest()
     copyVec(pos, CamWork.get_pos());
     copyVec(target, CamWork.get_target());
     capVu0SubVectorXYZ(way, target, pos);
-    f32 angle = atan2f(way[0], way[2]) * 57.295776f;
+    f32 angle = atan2f(way[0], way[2]) * RAD_TO_DEG;
     angle += 22.5f;
     if (angle < 0.0f)
         angle += 360.0f;
@@ -838,7 +848,7 @@ void cScroll::MoveTest()
     } else if (angle >= 315.0f) {
         dir = 7;
     } else {
-        dir = 8;
+        dir = 8; /* never: the angle is not below 0 here */
     }
     drawDir = dir;
     drawSide = side;
@@ -1032,6 +1042,6 @@ void cScroll::db_ScrTrans()
     Trans_Clipmatrix_set();
     for (int i = 0; i < BLOCK_NUM_Z * BLOCK_NUM_X; i++) {
         if (block[i])
-            block[i]->state |= 4;
+            block[i]->state |= cObj::OBJ_SHOW;
     }
 }

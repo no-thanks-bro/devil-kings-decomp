@@ -1,5 +1,6 @@
 #include "CseDmc.h"
 #include <new>
+#include "cSndSE.h"
 #include "cse_.h"
 #include "cselib.h"
 #include "emlSe.h"
@@ -18,7 +19,12 @@ struct ATT_POINT
     u16 vol;
 };
 
-enum { ATT_POINT_NUM = 8 };
+enum
+{
+    ATT_POINT_NUM = 8,
+    PITCHBEND_MAX = 0x2000,
+    PITCH_OCTAVE = 1200 /* 100 = a semitone */
+};
 
 static ATT_POINT AttTbl[][ATT_POINT_NUM] = {
     { { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 } },
@@ -31,22 +37,35 @@ static ATT_POINT AttTbl[][ATT_POINT_NUM] = {
 
 /* The effect of each stage */
 SndEffectAttr StageFxTbl[] = {
-    { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 },
-    { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 },
-    { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 },
-    { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 },
-    { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 },
-    { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 },
-    { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 },
-    { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 },
-    { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 },
-    { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 },
-    { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 },
-    { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 }, { 1, 3, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
+    { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 }, { 1, cSndSE::SND_TYPE_STUDIO_B, 0x1700 },
 };
 
 CCseDmc CseDmc;
 
+/* A distance that is exactly one of the points between the first and the last gives 0: neither side of it takes it. */
 f32 CalcAtt(f32 distance, u32 no)
 {
     ATT_POINT *tbl = AttTbl[no];
@@ -70,8 +89,8 @@ static void randomize(SE_PARAM *se, TSB_DATA *data)
         se->flag |= SE_FLAG_PITCHBEND;
         if (range < 0)
             range = 0;
-        if (range > 0x2000)
-            range = 0x2000;
+        if (range > PITCHBEND_MAX)
+            range = PITCHBEND_MAX;
         se->pitchbend += ((int)Rnd() << 5) % (range * 2) - range;
     }
     if (data->param.se.vol_random != 0) {
@@ -107,8 +126,9 @@ void CCseDmc::Init()
     VEC zero = { 0.0f, 0.0f, 0.0f, 0.0f };
     listener.clear(zero);
     CseDmc.RegistExtraFunc((void *)randomize);
-    SetMMIX(0, 0xFC0);
-    SetMMIX(1, 0xFCC);
+    SetMMIX(0, SD_MMIX_MSNDL | SD_MMIX_MSNDR | SD_MMIX_MSNDEL | SD_MMIX_MSNDER | SD_MMIX_MINL | SD_MMIX_MINR);
+    SetMMIX(1, SD_MMIX_MSNDL | SD_MMIX_MSNDR | SD_MMIX_MSNDEL | SD_MMIX_MSNDER | SD_MMIX_MINL | SD_MMIX_MINR
+                   | SD_MMIX_SINL | SD_MMIX_SINR);
 }
 
 void CCseDmc::Server()
@@ -215,7 +235,7 @@ void CCseDmc::SeReq3D(u32 bank, u32 no, f32 *pos, u32 prog, u32 id1, u32 id2, bo
     dir[1] = 0.0f;
     f32 dot = sceVu0InnerProduct(axis, dir);
     sceVu0OuterProduct(cross, axis, dir);
-    f32 angle = acosf(dot) * (180.0f / 3.1415927f);
+    f32 angle = acosf(dot) * (180.0f / PI);
     f32 side;
     if (angle < 90.0f)
         side = (s16)angle;
@@ -234,7 +254,7 @@ void CCseDmc::SeReq3D(u32 bank, u32 no, f32 *pos, u32 prog, u32 id1, u32 id2, bo
         break;
     }
     cseTsbRequest(bank, no, 7, TSB_ARG_PAN, pan, TSB_ARG_PROG, prog, TSB_ARG_ID1, id1, TSB_ARG_ID2, id2, TSB_ARG_VOL_RATE, (int)vol,
-                  TSB_ARG_ATTR, attr, TSB_ARG_PITCH, low ? -1200 : 0);
+                  TSB_ARG_ATTR, attr, TSB_ARG_PITCH, low ? -PITCH_OCTAVE : 0);
 }
 
 void CCseDmc::SetReverb(SndEffectAttr *attr)
@@ -249,7 +269,10 @@ void CCseDmc::ResetReverb()
 }
 
 /* The banks of the fight are not heard while a menu is open */
-enum { MENU_FADE_TIME = 0x820C49 };
+enum
+{
+    MENU_FADE_TIME = (CCseDmc::VOLUME_MAX << 24) / 250 /* GUESS: a step of the volume, with 24 bits behind the point */
+};
 
 void CCseDmc::MenuFadeOut()
 {

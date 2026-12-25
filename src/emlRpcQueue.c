@@ -64,7 +64,7 @@ int mlRpcQueueSend()
             if (queue[read_pos].kind == RPC_TRANSFER) {
                 transfer_num--;
             }
-        } else {
+        } else { /* the queue is full, so the request already lies at its end */
             write_pos = (write_pos + 1) % QUEUE_MAX;
         }
         read_pos = (read_pos + 1) % QUEUE_MAX;

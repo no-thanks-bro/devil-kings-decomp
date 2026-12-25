@@ -133,6 +133,54 @@ enum
     SCE_GS_PRIM_SPRITE = 6
 };
 
+/* The fields A to D of the register ALPHA: colour = (A - B) * C + D. */
+enum
+{
+    SCE_GS_ALPHA_CS = 0, /* A, B, D: the colour that is drawn, the one that is there, or 0 */
+    SCE_GS_ALPHA_CD = 1,
+    SCE_GS_ALPHA_ZERO = 2,
+    SCE_GS_ALPHA_AS = 0, /* C: the alpha that is drawn, the one that is there, or the field FIX (0x80 = 1) */
+    SCE_GS_ALPHA_AD = 1,
+    SCE_GS_ALPHA_FIX = 2
+};
+
+/* The fields ATST and ZTST of the register TEST: which alpha and which depth is drawn. */
+enum
+{
+    SCE_GS_ALPHA_NEVER = 0,
+    SCE_GS_ALPHA_GEQUAL = 5
+};
+enum
+{
+    SCE_GS_DEPTH_NEVER = 0,
+    SCE_GS_DEPTH_ALWAYS = 1,
+    SCE_GS_DEPTH_GEQUAL = 2,
+    SCE_GS_DEPTH_GREATER = 3
+};
+
+/* The fields WMS and WMT of the register CLAMP: what is taken from beside a texture. */
+enum
+{
+    SCE_GS_REPEAT = 0,
+    SCE_GS_CLAMP = 1,
+    SCE_GS_REGION_CLAMP = 2,
+    SCE_GS_REGION_REPEAT = 3
+};
+
+/* The fields MMAG and MMIN of the register TEX1. */
+enum
+{
+    SCE_GS_NEAREST = 0,
+    SCE_GS_LINEAR = 1
+};
+
+/* The field TFX of the register TEX0: the texture times the colour of the figure, or the texture alone. */
+enum
+{
+    SCE_GS_MODULATE = 0,
+    SCE_GS_DECAL = 1
+};
+
 /* Values of the registers. */
 /* The second half of a tag: the registers of one loop, SCE_GIF_REG_.., four bits each, the first one on the right. */
 #define GIF_REGS_AD2 0xEE

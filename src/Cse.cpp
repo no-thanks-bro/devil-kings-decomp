@@ -142,7 +142,7 @@ void *CCse::GetThreadStatus()
 {
     RPC_HEAD request;
 
-    request.command = 0x20000003;
+    request.command = GET_THREAD_STATUS;
     return cseGetThreadStatus(RPC_THREAD, &request, 0x20);
 }
 

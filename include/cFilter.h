@@ -11,8 +11,8 @@ class cIdObject;
 struct FILTER_PARAM
 {
     u8 blurAlpha;         /* 0x00: how much of the last picture stays; 0 = no blur */
-    u8 blurType;          /* 0x01 */
-    u8 glareType;         /* 0x02: 1 = dark */
+    u8 blurType;          /* 0x01: cFILTER::BLUR_TYPE_... */
+    u8 glareType;         /* 0x02: cFILTER::GLARE_TYPE_... */
     u8 field_0x03;        /* 0x03: not used by any function */
     u8 glareR;            /* 0x04: the glare around what is bright */
     u8 glareG;            /* 0x05 */
@@ -52,32 +52,43 @@ public:
         BLUR_DIR_LEFT,
         BLUR_DIR_ROLING
     };
+    enum /* FILTER_PARAM::blurType */
+    {
+        BLUR_TYPE_MIX = 0, /* the last picture is mixed with the new one */
+        BLUR_TYPE_ADD = 1  /* it is added to it */
+    };
+    enum /* FILTER_PARAM::glareType: any other value than this one adds the glare to the picture */
+    {
+        GLARE_TYPE_BLACK = 1 /* it is mixed with it */
+    };
     enum
     {
         LINE_MAX = 31
     };
 
-    void init_game(u32);
+    void init_game(u32 data);
     void InitContener();
     void init_loop();
     void main();
-    void pack(u64, u64);
-    void pack_f(u64, f32, f32);
-    void gif_tag_start(u8, u64);
+    void pack(u64 reg, u64 data);
+    void pack_f(u64 reg, f32 a, f32 b);
+    void gif_tag_start(u8 eop, u64 reg);
     void gif_tag_end();
-    void end_set(u8);
-    void zmap(u32);
-    void fog(u32);
-    void view_to_stencil(u32, u32);
-    void SetBlurDirType(int);
-    void SetBlurParamCommon(int, int, int);
-    void ReqBlurEffLines(int, int, int, int, int, int, int, int, int, int, int, int, f32 *);
-    void ReqBlurEffSpread(int, int, int);
-    void ReqBlurEffRevSpread(int, int, int);
-    void ReqBlurEffRight(int, int, int);
-    void ReqBlurEffLeft(int, int, int);
-    void ReqBlurEffRoling(int, int, int);
-    void SetBlurEffLinesParam(int, int, int, int, int, int, int, int, int, int, int, int, f32 *);
+    void end_set(u8 behindOt);
+    void zmap(u32 frame);
+    void fog(u32 frame);
+    void view_to_stencil(u32 frame, u32 to);
+    void SetBlurDirType(int dir);
+    void SetBlurParamCommon(int time, int size, int alpha);
+    void ReqBlurEffLines(int time, int size, int alpha, int num, int radiusX, int radiusY, int ofsX, int ofsY,
+                         int width, int widthRand, int startAngle, int angleRange, f32 *color);
+    void ReqBlurEffSpread(int time, int size, int alpha);
+    void ReqBlurEffRevSpread(int time, int size, int alpha);
+    void ReqBlurEffRight(int time, int size, int alpha);
+    void ReqBlurEffLeft(int time, int size, int alpha);
+    void ReqBlurEffRoling(int time, int size, int alpha);
+    void SetBlurEffLinesParam(int time, int size, int alpha, int num, int radiusX, int radiusY, int ofsX, int ofsY,
+                              int width, int widthRand, int startAngle, int angleRange, f32 *color);
     void BlurEffEnd();
     void MoveBlurCommon();
     void MoveLinesBlur();
@@ -87,14 +98,14 @@ public:
     void MoveLeft();
     void MoveRoling();
     void Move();
-    void blur(u32, u64, u8);
-    void brightness_level_make(u32);
-    void brightness_level_view(u32);
+    void blur(u32 frame, u64 blend, u8 alpha);
+    void brightness_level_make(u32 frame);
+    void brightness_level_view(u32 frame);
     void glare_clut_white();
     void glare_clut_black();
-    void glare(u32, u64, u8);
-    void conv_G2A(u32, u32);
-    void make_clut(u32, u32 *);
+    void glare(u32 frame, u64 blend, u8 alpha);
+    void conv_G2A(u32 to, u32 from);
+    void make_clut(u32 addr, u32 *clut);
     virtual ~cFILTER() {}
 
     FILTER_PARAM param;             /* 0x000 */

@@ -13,14 +13,6 @@
 
 #define SOURCE_FILE "D:/muhon/prog/CSE/cse_.c"
 
-/* What the I/O processor is asked */
-enum
-{
-    GET_TRANS_STATUS = 0x20000000,
-    GET_VOICE_STATUS = 0x20000001,
-    SEND_BD = 0x30000000
-};
-
 /* The transfers to the sound memory that the I/O processor still has to do */
 typedef struct TRANS_STATUS
 {
@@ -30,14 +22,6 @@ typedef struct TRANS_STATUS
     u8 received;   /* 0xA */
     u8 mbx_remain; /* 0xB */
 } TRANS_STATUS;
-
-typedef struct TRANSFER_REQUEST
-{
-    RPC_HEAD head;
-    const void *data; /* 0x08 */
-    u32 addr;         /* 0x0C */
-    u32 size;         /* 0x10 */
-} TRANSFER_REQUEST;
 
 static struct
 {

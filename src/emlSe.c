@@ -6,21 +6,6 @@
 #include "emlRpcQueue.h"
 #include "libc.h"
 
-/* What the I/O processor is asked to do */
-enum
-{
-    SE_KEY_ON = 0x10000000,
-    SE_KEY_OFF = 0x10000001,
-    SE_STOP = 0x10000002,
-    SE_CHANGE = 0x10000003,
-    SE_LFO = 0x10000004,
-    SE_SET_CONDITION = 0x10000006,
-    SE_EFFECT = 0x10000007,
-    SE_MIX = 0x10000008,
-    SE_USED_VOICES = 0x20000002,
-    SE_TRANSFER = 0x30000000
-};
-
 /* The requests */
 typedef struct KEY_ON_REQUEST
 {
@@ -59,14 +44,6 @@ typedef struct EFFECT_REQUEST
     u8 feedback; /* 0x13 */
 } EFFECT_REQUEST;
 
-typedef struct TRANSFER_REQUEST
-{
-    RPC_HEAD head;
-    const void *data; /* 0x08 */
-    u32 addr;         /* 0x0C */
-    u32 size;         /* 0x10 */
-} TRANSFER_REQUEST;
-
 typedef struct MIX_REQUEST
 {
     RPC_HEAD head;
@@ -74,7 +51,7 @@ typedef struct MIX_REQUEST
     u16 mix;  /* 0xA */
 } MIX_REQUEST;
 
-/* The reply to SE_USED_VOICES */
+/* The reply to GET_USED_VOICES */
 typedef struct VOICES_REPLY
 {
     u8 field_0x00[0x1C];
@@ -206,7 +183,7 @@ int mlSeSendBd2Spu(const void *bd, u32 addr, u32 size)
     TRANSFER_REQUEST request;
 
     memset(&request, 0, sizeof(request));
-    request.head.command = SE_TRANSFER;
+    request.head.command = SEND_BD;
     request.data = bd;
     request.addr = addr;
     request.size = size;
@@ -221,7 +198,7 @@ int mlSeGetUsedVoiceNumOnReq(SE_PARAM *se)
     VOICES_REPLY *reply;
 
     memset(&request, 0, sizeof(request));
-    request.head.command = SE_USED_VOICES;
+    request.head.command = GET_USED_VOICES;
     request.se = *se;
     if (checkParam(&request.se) == -1) {
         return -1;

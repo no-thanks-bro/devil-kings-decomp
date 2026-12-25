@@ -33,6 +33,24 @@ enum
     SE_ATTR_REAR = 0x80
 };
 
+/* mlSeSetMMIX(): what one half of the sound chip lets through to its output, for the left and the right side.
+   IN is what comes in from outside; for the second half that is the first one. */
+enum
+{
+    SD_MMIX_SINER = 0x1, /* the last letters: E = with the effect */
+    SD_MMIX_SINEL = 0x2,
+    SD_MMIX_SINR = 0x4,
+    SD_MMIX_SINL = 0x8,
+    SD_MMIX_MINER = 0x10, /* what the I/O processor sends from its memory */
+    SD_MMIX_MINEL = 0x20,
+    SD_MMIX_MINR = 0x40,
+    SD_MMIX_MINL = 0x80,
+    SD_MMIX_MSNDER = 0x100, /* the voices */
+    SD_MMIX_MSNDEL = 0x200,
+    SD_MMIX_MSNDR = 0x400,
+    SD_MMIX_MSNDL = 0x800
+};
+
 typedef struct SE_PARAM
 {
     u16 flag;       /* 0x00 */

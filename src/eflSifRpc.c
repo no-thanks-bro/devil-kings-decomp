@@ -109,7 +109,7 @@ void *flSifRpcSend(u32 kind, void *data, u32 size)
         send_size = sizeof(status_buffer.send);
         receive_size = sizeof(status_buffer.receive);
         break;
-    case RPC_THREAD:
+    case RPC_THREAD: /* data is not sent */
         memset(thread_send, 0xFF, sizeof(thread_send));
         memset(thread_receive, 0xFF, sizeof(thread_receive));
         client = &thread_client;

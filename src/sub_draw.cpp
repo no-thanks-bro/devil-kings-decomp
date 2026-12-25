@@ -11,6 +11,12 @@
 #include "libgs.h"
 #include "main.h"
 
+/* What is nearer to the camera than this is not drawn. */
+#define NEAR_W 2.0f
+/* The coordinates of the GS go from 0 up to here. */
+#define GS_COORD_MAX 4095.9f
+
+#define ALIGN(p, size) (((u32)(p) + ((size) - 1)) & ~((size) - 1))
 #define ABS(a) ((a) > 0.0f ? (a) : -(a))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
@@ -166,10 +172,10 @@ void Draw_Line2(f32 (*pos)[4], u32 num, u32 color)
         for (i = 0; i < num; i++) {
             u32 skip = 0;
             sceVu0ApplyMatrix(v, worldScreen[0], pos[i]);
-            if (v[3] < 2.0f)
+            if (v[3] < NEAR_W)
                 skip = LINE_SKIP;
             sceVu0DivVector(v, v, v[3]);
-            if (v[0] < 0.0f || v[0] > 4095.9f || v[1] < 0.0f || v[1] > 4095.9f)
+            if (v[0] < 0.0f || v[0] > GS_COORD_MAX || v[1] < 0.0f || v[1] > GS_COORD_MAX)
                 skip = LINE_SKIP;
             sceVu0FTOI4Vector(point, v);
             *out++ = point[0] | point[1] << 16;
@@ -203,10 +209,10 @@ void Draw_Line3(f32 (*pos)[4], u32 num, u32 color, int z)
         for (i = 0; i < num; i++) {
             u32 skip = 0;
             sceVu0ApplyMatrix(v, worldScreen[0], pos[i]);
-            if (v[3] < 2.0f)
+            if (v[3] < NEAR_W)
                 skip = LINE_SKIP;
             sceVu0DivVector(v, v, v[3]);
-            if (v[0] < 0.0f || v[0] > 4095.9f || v[1] < 0.0f || v[1] > 4095.9f)
+            if (v[0] < 0.0f || v[0] > GS_COORD_MAX || v[1] < 0.0f || v[1] > GS_COORD_MAX)
                 skip = LINE_SKIP;
             sceVu0FTOI4Vector(point, v);
             *out++ = point[0] | point[1] << 16;
@@ -224,10 +230,10 @@ void Draw_Line3(f32 (*pos)[4], u32 num, u32 color, int z)
 /* The place of a point of the world on the screen. Ends the function if it is outside or behind the camera. */
 #define WORLD_TO_SCREEN(point, v, m, pos)                                              \
     sceVu0ApplyMatrix(v, (m)[0], pos);                                                 \
-    if (v[3] < 2.0f)                                                                   \
+    if (v[3] < NEAR_W)                                                                   \
         return;                                                                        \
     sceVu0DivVector(v, v, v[3]);                                                       \
-    if (v[0] < 0.0f || v[0] > 4095.9f || v[1] < 0.0f || v[1] > 4095.9f)                \
+    if (v[0] < 0.0f || v[0] > GS_COORD_MAX || v[1] < 0.0f || v[1] > GS_COORD_MAX)                \
         return;                                                                        \
     sceVu0FTOI4Vector(point, v)
 
@@ -433,10 +439,10 @@ void Alpha_Box_Display(f32 (*pos)[4], u32 height, u32 color)
     PACKET_REG *p;
     u32 i;
 
-    p = (PACKET_REG *)(((u32)Mem.packetNow + 7) & ~7);
+    p = (PACKET_REG *)ALIGN(Mem.packetNow, 8);
     p->tag = OT_IS_PACKET;
     p->code = PACKET_REG_CODE(SCE_GS_TEST_2);
-    p->data = 0x5080A;
+    p->data = SCE_GS_SET_TEST(0, SCE_GS_ALPHA_GEQUAL, 0x80, 0, 0, 0, 1, SCE_GS_DEPTH_GEQUAL);
     AddPrim(Sys.ot, &p->tag);
     p++;
     Mem.packetNow = p;
@@ -477,15 +483,15 @@ void Alpha_Box_Display(f32 (*pos)[4], u32 height, u32 color)
     copyVec(side[3], high[2]);
     Draw_Poly(side, color);
 
-    p = (PACKET_REG *)(((u32)Mem.packetNow + 7) & ~7);
+    p = (PACKET_REG *)ALIGN(Mem.packetNow, 8);
     p->tag = OT_IS_PACKET;
     p->code = PACKET_REG_CODE(SCE_GS_ALPHA_2);
-    p->data = (u64)0x80 << 32 | 0x48;
+    p->data = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CS, SCE_GS_ALPHA_ZERO, SCE_GS_ALPHA_AS, SCE_GS_ALPHA_CD, 0x80);
     AddPrim(Sys.ot, &p->tag);
     p++;
     p->tag = OT_IS_PACKET;
     p->code = PACKET_REG_CODE(SCE_GS_TEST_2);
-    p->data = 0x51801;
+    p->data = SCE_GS_SET_TEST(1, SCE_GS_ALPHA_NEVER, 0x80, 1, 0, 0, 1, SCE_GS_DEPTH_GEQUAL);
     AddPrim(Sys.ot, &p->tag);
     p++;
     Mem.packetNow = p;
@@ -609,7 +615,7 @@ void Cross_cursor_disp(f32 *pos, u32 color, f32 size, u32 frame, int z)
         copyVec(line[0], pos);
         copyVec(line[1], pos);
         line[0][0] -= size;
-        line[1][2] -= size;
+        line[1][2] -= size; /* this line is never drawn: Draw_Line3() was forgotten */
         copyVec(line[0], pos);
         copyVec(line[1], pos);
         line[0][1] += size;
@@ -757,6 +763,7 @@ void Disp_sphere(f32 *pos, f32 *color, f32 radius)
         circleY[i][3] = 1.0f;
         circleZ[i][3] = 1.0f;
     }
+    /* one line too many: the last ones go to a 17th point, which is always 0, 0, 0 */
     for (i = 0; i < 16; i++) {
         Draw_Line2(&circleX[i], 1, rgba);
         Draw_Line2(&circleY[i], 1, rgba);

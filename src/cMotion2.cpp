@@ -12,6 +12,12 @@ enum
     KEY_ANG = 1 << 1
 };
 
+/* cMotion2::liner2(): in place of the number of a part */
+enum
+{
+    MTN_ROOT = -1
+};
+
 static cQUATERNION Quaternion;
 
 /* No move at all: 0, 0, 0, 1 */
@@ -405,7 +411,7 @@ u16 cMotion2::liner_normal(MtnPartsFrameData *data, u16 *time, u16 num, u16 key,
         to = &data[key + 1];
         fromTime = time[key];
         toTime = time[key + 1];
-    } else if (time[num - 1] <= frame) {
+    } else if (time[num - 1] <= frame) { /* never: one of the two above always holds */
         from = &data[num - 2];
         to = &data[num - 1];
         fromTime = time[num - 2];
@@ -483,7 +489,7 @@ u16 cMotion2::liner(MtnPartsFrameData *data, u16 *time, u16 num, u16 key, f32 fr
         return liner_reverse(data, time, num, key, frame, flag, out);
 }
 
-/* Place and angles of one part (-1 = the root) at a frame. Bit 0 of the result: there is a place, bit 1: there are angles. */
+/* Place and angles of one part (MTN_ROOT = the root) at a frame. The result says which of them there are: KEY_... */
 int cMotion2::liner2(s8 no, f32 frame, _Motion *m, u32 flag, f32 *pos, f32 *ang)
 {
     int ret = 0;
@@ -491,7 +497,7 @@ int cMotion2::liner2(s8 no, f32 frame, _Motion *m, u32 flag, f32 *pos, f32 *ang)
     u16 *pPosKey;
     u16 *pAngKey;
 
-    if (no == -1) {
+    if (no == MTN_ROOT) {
         joint = *m->body.rootJoint;
         pPosKey = &rootPosKey;
         pAngKey = &rootAngKey;
@@ -578,7 +584,7 @@ void cMotion2::_getNullMove(f32 frame, u16 flag, f32 *outMove, f32 *outTurn)
     copyVec(pos, rootPos);
     SetNoTurn(ang);
     _Motion *m = &motion[MOTION_HALF_0];
-    liner2(-1, frame, m, m->flag, pos, ang);
+    liner2(MTN_ROOT, frame, m, m->flag, pos, ang);
     capVu0SubVectorXYZ(turn, ang, rootAng);
     if (flag & _Motion::FLAG_ROOT_MOVE) {
         capVu0SubVectorXYZ(move, pos, rootPos);
@@ -727,7 +733,7 @@ void cMotion2::setMotion2_normal(void *data, void *unused, void *seq, f32 frame,
         restParts = restParts->child;
 
     m->flag = flag;
-    sequence[half].set(seq, (flag >> 1) & 1);
+    sequence[half].set(seq, (flag & _Motion::FLAG_REVERSE) != 0);
     if (flag & _Motion::FLAG_STOP)
         m->speed = 0.0f;
     else {
@@ -775,7 +781,7 @@ void cMotion2::setMotion2_reverse(void *data, void *unused, void *seq, f32 frame
         restParts = restParts->child;
 
     m->flag = flag;
-    sequence[half].set(seq, (flag >> 1) & 1);
+    sequence[half].set(seq, (flag & _Motion::FLAG_REVERSE) != 0);
     if (flag & _Motion::FLAG_STOP)
         m->speed = 0.0f;
     else {
@@ -919,6 +925,7 @@ int cMotion2::moveMotion_reverse(MOTION_HALF half)
     return m->state;
 }
 
+/* The second motion goes by the flag of the first one, too. */
 int cMotion2::moveMotion()
 {
     int ret;

@@ -110,7 +110,7 @@ int mlTsbRequest(u16 bank, u16 no, TSB_REQUEST *request)
         se.vol = se.vol * request->vol_rate / 100;
         se.attr |= request->attr;
         if (data->param.se.effect != 0) {
-            se.attr = (se.attr & 0x7F) | SE_ATTR_FRONT;
+            se.attr = (se.attr & ~SE_ATTR_REAR) | SE_ATTR_FRONT;
         }
         switch (data->kind) {
         case TSB_KEY_ON:

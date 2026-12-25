@@ -6,15 +6,6 @@
 
 enum { BANK_ALL = 0xFF };
 
-/* What the I/O processor is asked to do */
-enum
-{
-    SYS_MONO = 0x10000009,
-    SYS_VOLUME = 0x1000000A,
-    SYS_FADE = 0x1000000B,
-    SYS_RESET_FADE = 0x1000000C
-};
-
 /* The requests */
 typedef struct INIT_REQUEST
 {

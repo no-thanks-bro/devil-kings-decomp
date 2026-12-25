@@ -21,6 +21,9 @@ enum
     TOBI_NONE = 0x7FFFFFFF /* in place of the number of something thrown */
 };
 
+/* Tobi_ChangeData(): this value stays as it is. */
+#define TOBI_NO_CHANGE 9999.9f
+
 /* Everything that is shot and thrown. */
 class cTobiCtrl
 {
@@ -53,15 +56,17 @@ public:
     void Main();
     void Release();
     void tbMove();
-    int Tobi_CheckWork(cEnemy *);
-    void Tobi_Cancel(int);
-    int Tobi_Standby(eEmId, cEnemy *, u8);
-    void Tobi_Control(int, MTX);
+    /* 1 = no place is free for something that em shoots. */
+    int Tobi_CheckWork(cEnemy *em);
+    void Tobi_Cancel(int no);
+    /* Makes something that em will shoot, at its part partsNo; gives its number, -1 = no place is free. */
+    int Tobi_Standby(eEmId id, cEnemy *em, u8 partsNo);
+    void Tobi_Control(int no, MTX mat);
     void Tobi_Shot(u32 no, TOBI_ATTACK_DATA &data, VEC *target);
-    void Tobi_Shot2(u32, TOBI_ATTACK_DATA &, cEnemy *, u8, VEC *);
+    void Tobi_Shot2(u32 no, TOBI_ATTACK_DATA &data, cEnemy *em, u8 kind, VEC *target);
     void Tobi_SetEmArray();
-    int Tobi_ChangeData(u32, f32, f32);
-    int Tobi_Standby_None(eEmId);
+    int Tobi_ChangeData(u32 no, f32 syosoku, f32 gravity);
+    int Tobi_Standby_None(eEmId id);
 
     TOBI_WORK work[TOBI_MAX]; /* 0x00 */
     /* size 0xF0 */

@@ -126,7 +126,7 @@ int CalcPhdParam(PHD_VOICE *voice, PHD_PARAM *param, u8 note, u32 addr)
 int GetBdSize(const void *phd)
 {
     if (strncmp(phd, "Head", 4) != 0) {
-        return -1;
+        return PHD_ERR_HEAD;
     }
     return ((PHD_HEAD *)phd)->bd_size;
 }

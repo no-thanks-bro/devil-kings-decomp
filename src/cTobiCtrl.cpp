@@ -10,8 +10,7 @@
 
 enum
 {
-    EMFLG_TEKI = 0xC0018, /* EMFLG_ENEMY, 0x10, EMFLG_EMPL, EMFLG_EMPL_WEP */
-    TOBI_NO_CHANGE = 0
+    EMFLG_TEKI = EMFLG_ENEMY | 0x10 | EMFLG_EMPL | EMFLG_EMPL_WEP /* all that fight against the player */
 };
 
 cTobiCtrl TobiCtrl;
@@ -85,7 +84,7 @@ void cTobiCtrl::Tobi_Cancel(int no)
 {
     switch (work[no].tobi->getId()) {
     case EM_ID_TAMA_TEPPOU:
-        effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, 0xFFF, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
+        effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
         break;
     case EM_ID_TAMA_PL07_BIGARROW:
         effect_sys.eff_del(cTobiBase::EFF_BIGARROW_TAME, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
@@ -209,9 +208,9 @@ int cTobiCtrl::Tobi_ChangeData(u32 no, f32 syosoku, f32 gravity)
 {
     if (work[no].state == STATE_FREE)
         return 1;
-    if (syosoku != 9999.9f)
+    if (syosoku != TOBI_NO_CHANGE)
         work[no].tobi->set_Syosoku(syosoku);
-    if (gravity != 9999.9f)
+    if (gravity != TOBI_NO_CHANGE)
         work[no].tobi->set_Gravity(gravity);
     return 0;
 }
