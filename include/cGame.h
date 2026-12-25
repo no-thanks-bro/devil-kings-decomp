@@ -70,7 +70,7 @@ enum
     RYUHA_MAX = 10,       /* the skills of a character */
     RYUHA_USE_MAX = 2,    /* the ones it has with it */
     RYUHA_NONE = 0xFF,
-    ENDING_KIND_MAX = 4,
+    ENDING_KIND_MAX = 4,  /* one for each difficulty */
     ENDING_ANY = 0xFF,    /* for CheckEndingData() */
     PLUS_ITEM_MAX = 3,
     ITEM_MAX = 80,        /* the list of the menu shows as many */
@@ -211,7 +211,7 @@ struct GAME_SAVE_DATA
     int usablePlayer;                         /* 0x2110: a bit for each character that can be chosen */
     u32 clearStage;                           /* 0x2114: a bit for each stage that was won */
     int field_0x2118;                         /* 0x2118: not used */
-    u8 ending[ENDING_KIND_MAX][PLAYER_MAX];   /* 0x211C: seen */
+    u8 ending[ENDING_KIND_MAX][PLAYER_MAX];   /* 0x211C: how often each one was seen, by DIFFICULTY_... */
     u8 difficultyNum;                         /* 0x215C: how many can be chosen */
     u8 field_0x215d[0x1B];                    /* 0x215D: not used */
     u32 clearStageGallery;                    /* 0x2178: the same, set together with clearStage; the gallery reads this one */
@@ -312,7 +312,7 @@ public:
     void setOptionConfig(const OPTION_SAVE_DATA *option);
     int CheckClearStage(u32 no);
     int CheckLastBattle();
-    void RecordMusicGalleryData(u32 no);
+    void RecordMusicGalleryData(u32 fileNo);
     void RecordMovieGalleryData(u32 fileNo);
     u32 get_GalleryMovie_Code(s8 no);
     int check_GalleryMovie_Code(u32 code);
@@ -322,8 +322,8 @@ public:
     void init_general_status(u16 no);
     void ResetIDWork();
     u8 GetRealDifficulty();
-    int CheckEndingData(u16 no, u8 kind);
-    void SetupPlusParameterI(u16 kind, u32 item, u32 no);
+    int CheckEndingData(u16 no, u8 difficulty);
+    void SetupPlusParameterI(u16 item, u32 level, u32 no);
     void SetupPlusParameterW(u16 no, u32 weapon);
     void SetupPlusParameter(u16 no);
     u16 ConvertPLID(u16 no);
@@ -467,6 +467,12 @@ public:
 void GameTask();
 
 extern cGame Game;
+
+/* The bars of the menus for the strength of a character: the largest values, and the width that they have then. */
+#define GAUGE_LIFE_MAX 80000.0f
+#define GAUGE_ATTACK_MAX 3000.0f
+#define GAUGE_DEFENCE_MAX 3000.0f
+#define GAUGE_W 130.0f
 
 /* What the character has that is chosen */
 #define SELECT_PLAYER Game.data.player[Game.selectPlayerNo]

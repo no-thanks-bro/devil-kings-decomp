@@ -55,6 +55,11 @@ enum
 
 #define SPR ((QWORD *)SCRATCHPAD)
 
+enum
+{
+    PACKET_BUFFER_MAX = 32 /* DrawOt() sends at most so many quadwords at once */
+};
+
 #define GS_XYZ(pos) ((u64)(pos).x | (u64)(pos).y << 16 | (u64)(pos).z << 32)
 
 typedef QWORD *(*CREAT_PACKET)(u32 *packet, QWORD *gif);
@@ -162,7 +167,7 @@ void DrawOt(u32 *ot)
         next = *ot;
         if (next & OT_IS_PACKET) {
             u32 code = ot[1];
-            if (gif + PACKET_SIZE(code) > start + 0x20) {
+            if (gif + PACKET_SIZE(code) > start + PACKET_BUFFER_MAX) {
                 DmaSendPacket(gif, start);
                 start = no ? (QWORD *)(SCRATCHPAD + 0x2000) : (QWORD *)SCRATCHPAD;
                 no ^= 1;
@@ -185,7 +190,7 @@ void DmaSendPacket(QWORD *end, QWORD *start)
     start->d[1] = 0;
     start->d[0] = ((u32)end - (u32)start) / 16 | DMATAG_END;
     sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
-    sceDmaSend((sceDmaChan *)D2_CHCR, (void *)((u32)start | 0x80000000));
+    sceDmaSend((sceDmaChan *)D2_CHCR, (void *)((u32)start | SCRATCHPAD_DMA));
 }
 
 QWORD *CreatPacketReg(u32 *packet, QWORD *gif)
@@ -205,7 +210,7 @@ QWORD *CreatPacketPoint(u32 *packet, QWORD *gif)
     PACKET_POINT *p = (PACKET_POINT *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 3);
-    gif->d[1] = 0x410;
+    gif->d[1] = 0x410; /* PRIM, RGBAQ, XYZF2 */
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
     gif->w[2] = RGBA_WORD(p->rgba);
@@ -221,7 +226,7 @@ QWORD *CreatPacketTile(u32 *packet, QWORD *gif)
     PACKET_TILE *p = (PACKET_TILE *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 4);
-    gif->d[1] = 0x4410;
+    gif->d[1] = 0x4410; /* PRIM, RGBAQ, 2 * XYZF2 */
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
     gif->w[2] = RGBA_WORD(p->rgba);
@@ -237,7 +242,7 @@ QWORD *CreatPacketLineF5(u32 *packet, QWORD *gif)
     PACKET_LINE_F5 *p = (PACKET_LINE_F5 *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 7);
-    gif->d[1] = 0x4444410;
+    gif->d[1] = 0x4444410; /* PRIM, RGBAQ, 5 * XYZF2 */
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
     gif->w[2] = RGBA_WORD(p->rgba);
@@ -257,8 +262,8 @@ QWORD *CreatPacketLineFn(u32 *packet, QWORD *gif)
 {
     PACKET_LINE_FN *p = (PACKET_LINE_FN *)packet;
 
-    gif->d[0] = (u64)1 << 60 | (u64)1 << 46 | 1 | (u64)PACKET_PRIM(p->code) << 47;
-    gif->d[1] = 1;
+    gif->d[0] = SCE_GIF_SET_TAG(1, 0, 1, PACKET_PRIM(p->code), GIF_PACKED, 1);
+    gif->d[1] = SCE_GIF_REG_RGBAQ;
     gif++;
     gif->w[0] = p->rgba.r;
     gif->w[1] = p->rgba.g;
@@ -266,8 +271,8 @@ QWORD *CreatPacketLineFn(u32 *packet, QWORD *gif)
     gif->w[3] = p->rgba.a;
     gif++;
     u32 num = PACKET_SIZE(p->code) - 3;
-    gif->d[0] = (u64)1 << 60 | (num | 1 << 15);
-    gif->d[1] = SCE_GS_XYZ2;
+    gif->d[0] = SCE_GIF_SET_TAG(num, 1, 0, 0, GIF_PACKED, 1);
+    gif->d[1] = SCE_GIF_REG_XYZ2;
     gif++;
     u32 *pos = p->pos;
     while (num--) {
@@ -287,7 +292,7 @@ QWORD *CreatPacketLineG2(u32 *packet, QWORD *gif)
     PACKET_LINE_G2 *p = (PACKET_LINE_G2 *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 5);
-    gif->d[1] = 0x41410;
+    gif->d[1] = 0x41410; /* PRIM, 2 * (RGBAQ, XYZF2) */
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
     gif->w[2] = RGBA_WORD(p->vtx[0].rgba);
@@ -306,7 +311,7 @@ QWORD *CreatPacketSprt(u32 *packet, QWORD *gif)
     PACKET_SPRT *p = (PACKET_SPRT *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 7);
-    gif->d[1] = 0x4242710;
+    gif->d[1] = 0x4242710; /* PRIM, RGBAQ, TEX0_2, 2 * (ST, XYZF2) */
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
     gif->w[2] = RGBA_WORD(p->rgba);
@@ -337,7 +342,7 @@ QWORD *CreatPacketSprtUV(u32 *packet, QWORD *gif)
     PACKET_SPRT_UV *p = (PACKET_SPRT_UV *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 7);
-    gif->d[1] = 0x4343710;
+    gif->d[1] = 0x4343710; /* PRIM, RGBAQ, TEX0_2, 2 * (UV, XYZF2) */
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
     gif->w[2] = RGBA_WORD(p->rgba);
@@ -366,7 +371,7 @@ QWORD *CreatPacketPolyF3(u32 *packet, QWORD *gif)
     PACKET_POLY_F4 *p = (PACKET_POLY_F4 *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 5);
-    gif->w[2] = 0x44410;
+    gif->w[2] = 0x44410; /* PRIM, RGBAQ, 3 * XYZF2 */
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
     gif->w[2] = RGBA_WORD(p->rgba);
@@ -387,7 +392,7 @@ QWORD *CreatPacketPolyF4(u32 *packet, QWORD *gif)
     PACKET_POLY_F4 *p = (PACKET_POLY_F4 *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 6);
-    gif->w[2] = 0x444410;
+    gif->w[2] = 0x444410; /* PRIM, RGBAQ, 4 * XYZF2 */
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
     gif->w[2] = RGBA_WORD(p->rgba);
@@ -410,7 +415,7 @@ QWORD *CreatPacketPolyFT3(u32 *packet, QWORD *gif)
     PACKET_POLY_FT4 *p = (PACKET_POLY_FT4 *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 9);
-    gif->w[2] = 0x24242170;
+    gif->w[2] = 0x24242170; /* PRIM, TEX0_2, RGBAQ, 3 * (ST, XYZF2) */
     gif->w[3] = 0x4;
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
@@ -441,7 +446,7 @@ QWORD *CreatPacketPolyFT4(u32 *packet, QWORD *gif)
     PACKET_POLY_FT4 *p = (PACKET_POLY_FT4 *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 11);
-    gif->w[2] = 0x24242170;
+    gif->w[2] = 0x24242170; /* PRIM, TEX0_2, RGBAQ, 4 * (ST, XYZF2) */
     gif->w[3] = 0x424;
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
@@ -477,7 +482,7 @@ QWORD *CreatPacketPolyFT4UV(u32 *packet, QWORD *gif)
     PACKET_POLY_FT4_UV *p = (PACKET_POLY_FT4_UV *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 11);
-    gif->w[2] = 0x34343170;
+    gif->w[2] = 0x34343170; /* PRIM, TEX0_2, RGBAQ, 4 * (UV, XYZF2) */
     gif->w[3] = 0x434;
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
@@ -509,7 +514,7 @@ QWORD *CreatPacketPolyG3(u32 *packet, QWORD *gif)
     PACKET_POLY_G4 *p = (PACKET_POLY_G4 *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 7);
-    gif->w[2] = 0x4141410;
+    gif->w[2] = 0x4141410; /* PRIM, 3 * (RGBAQ, XYZF2) */
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
     gif->w[2] = RGBA_WORD(p->vtx[0].rgba);
@@ -535,7 +540,7 @@ QWORD *CreatPacketPolyG4(u32 *packet, QWORD *gif)
     PACKET_POLY_G4 *p = (PACKET_POLY_G4 *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 9);
-    gif->w[2] = 0x14141410;
+    gif->w[2] = 0x14141410; /* PRIM, 4 * (RGBAQ, XYZF2) */
     gif->w[3] = 0x4;
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
@@ -567,7 +572,7 @@ QWORD *CreatPacketPolyGT3(u32 *packet, QWORD *gif)
     PACKET_POLY_GT4 *p = (PACKET_POLY_GT4 *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 11);
-    gif->w[2] = 0x42142170;
+    gif->w[2] = 0x42142170; /* PRIM, TEX0_2, 3 * (RGBAQ, ST, XYZF2) */
     gif->w[3] = 0x421;
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
@@ -603,7 +608,7 @@ QWORD *CreatPacketPolyGT4(u32 *packet, QWORD *gif)
     PACKET_POLY_GT4 *p = (PACKET_POLY_GT4 *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_REGLIST, 14);
-    gif->w[2] = 0x42142170;
+    gif->w[2] = 0x42142170; /* PRIM, TEX0_2, 4 * (RGBAQ, ST, XYZF2) */
     gif->w[3] = 0x421421;
     gif++;
     gif->d[0] = PACKET_PRIM(p->code);
@@ -658,7 +663,7 @@ void LoadImageTim2(int no, void *file, u32 addr, u32 clutNo)
     for (u32 i = 0; i < header->Pictures; i++, no++) {
         u32 start = addr;
         addr = Tim2LoadImage(picture, start);
-        Vinfo[no].clutAddr = clutNo;
+        Vinfo[no].clutNo = clutNo;
         Vinfo[no].clutTotal = 0;
         if (picture->ClutColors != 0) {
             switch (picture->ImageType) {
@@ -748,7 +753,7 @@ u32 Tim2LoadClut(TIM2_PICTUREHEADER *picture, u32 clutNo)
     ((sceGsTex0 *)&picture->GsTex0)->CPSM = psm;
     ((sceGsTex0 *)&picture->GsTex0)->CSM = 0;
     ((sceGsTex0 *)&picture->GsTex0)->CSA = 0;
-    ((sceGsTex0 *)&picture->GsTex0)->CLD = 1;
+    ((sceGsTex0 *)&picture->GsTex0)->CLD = CLD_LOAD;
     ((sceGsTex0 *)&picture->GsTex0)->CBP = Get_clut_addr(VRAM_SYSTEM, clutNo);
     QWORD *clut = (QWORD *)((u8 *)picture + picture->HeaderSize + picture->ImageSize);
 
@@ -866,7 +871,7 @@ void Tim2LoadTexture(int psm, u32 addr, int bw, int w, int h, u32 image)
         gif->d[0] = TRXDIR_HOST_TO_LOCAL;
         gif->d[1] = SCE_GS_TRXDIR;
         gif = SPR + 6;
-        gif->d[0] = (u64)GIF_IMAGE << 58 | (u64)(1 << 15 | (size + 15) / 16);
+        gif->d[0] = SCE_GIF_SET_TAG((size + 15) / 16, 1, 0, 0, GIF_IMAGE, 0);
         gif->d[1] = 0;
         gif = SPR + 7;
         gif->d[0] = (u64)image << 32 | (u64)(DMATAG_REFE | (size + 15) / 16);
@@ -943,7 +948,7 @@ int Tim2GetLog2(int n)
 
 void FlushTextureCache()
 {
-    QWORD *gif = (QWORD *)((u32)Ndc | 0x30000000);
+    QWORD *gif = (QWORD *)((u32)Ndc | UNCACHED);
     gif->d[0] = DMATAG_END | 2;
     gif->d[1] = 0;
     gif++;
@@ -953,23 +958,23 @@ void FlushTextureCache()
     gif->d[0] = 0;
     gif->d[1] = SCE_GS_TEXFLUSH;
     FlushCache(WRITEBACK_DCACHE);
-    sceDmaSend((sceDmaChan *)D2_CHCR, (void *)Ndc[0].w[0]);
+    sceDmaSend((sceDmaChan *)D2_CHCR, (void *)Ndc[0].w[0]); /* a slip: the first word of the packet, not its address */
     sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
 }
 
 void StoreImage(void *to, u32 bp, u32 bw, u32 psm, u32 x, u32 y, u32 w, u32 h)
 {
     bool enabled = false;
-    if (*D_STAT & 0x20000)
+    if (*D_STAT & 0x10000 << DMAC_VIF1)
         enabled = true;
     if (enabled)
-        DisableDmac(1);
+        DisableDmac(DMAC_VIF1);
     sceGsSetDefStoreImage((sceGsStoreImage *)SCRATCHPAD, bp, bw, psm, x, y, w, h);
     sceGsExecStoreImage((sceGsStoreImage *)SCRATCHPAD, to);
     sceGsSyncPath(0, 0);
-    *D_STAT = 2;
+    *D_STAT = 1 << DMAC_VIF1;
     if (enabled)
-        EnableDmac(1);
+        EnableDmac(DMAC_VIF1);
 }
 
 void MoveImage(u32 dbp, u32 sbp, u32 bw, u32 psm, u32 x, u32 y, u32 w, u32 h)
@@ -1133,7 +1138,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
         info->clut = clut;
         info->imageNum = t32->imageNum;
         info->offset = offset;
-        info->clutAddr = clutNo + TEX0_CBP(tex0);
+        info->clutNo = clutNo + TEX0_CBP(tex0);
         rest = tex0;
         for (u32 j = 0; j < texture->clutNum; j++) {
             if (kind == VRAM_EFF)
@@ -1144,7 +1149,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
         clutNow += texture->clutNum;
         info->file = file;
         info->fileNo = fileNo;
-        tex0 = Get_clut_addr(kind, info->clutAddr);
+        tex0 = Get_clut_addr(kind, info->clutNo);
         tex0 = TEX0_SET_CBP(rest, tex0);
         switch ((mode ^ T32_CLUT_AUTO) == 0) {
         case 1:
@@ -1275,6 +1280,7 @@ int CalcTotalClut()
     return total;
 }
 
+/* The address of a palette: those before it take the place that clutInfo says. */
 int Get_clut_addr(int kind, int no)
 {
     no -= VinfoSub[kind].clutNo;
@@ -1284,6 +1290,7 @@ int Get_clut_addr(int kind, int no)
     return VinfoSub[VRAM_CLUT].addr + size;
 }
 
+/* The same for one of the four blocks of a palette with 256 colours; page: 0 to 3. */
 int Get_clut_addr16(int kind, u32 no, u32 page)
 {
     page &= 3;

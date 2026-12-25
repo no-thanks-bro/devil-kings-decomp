@@ -80,6 +80,6 @@ public:
     /* size 0x1DC0 */
 };
 
-extern cLog Log; /* 0x6193D0 */
+extern cLog Log;
 
 #endif

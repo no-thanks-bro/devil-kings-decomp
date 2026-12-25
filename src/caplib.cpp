@@ -11,6 +11,8 @@ void ___symbol_dummy()
 
 extern f32 ecossinTbl[4];
 
+/* For the functions below, which have made the angle a into PI / 2 - |a| and put it into the x of $vf6; the integer register 7 is 1 when a is below 0.
+   Leaves the sine of a in the x of $vf4 and its cosine in the y, and 0 in $vf5. */
 extern "C" void capVu0ecossin()
 {
     __asm__ volatile("lqc2 $vf5, 0(%0)\n"
@@ -323,6 +325,7 @@ f32 atanTbl[10] __attribute__((aligned(16))) = {
 };
 f32 quadTbl[8] = { 0.0f, 1.5707964f, 1.5707964f, 3.1415927f, -3.1415927f, -1.5707964f, -1.5707964f, 0.0f };
 
+/* A slip: the first instruction, which should make a 0 to compare with, clears y itself, so y always counts as 0. */
 f32 capVu0Atan2(f32 y, f32 x)
 {
     f32 angle;
@@ -424,6 +427,7 @@ void capVu0ITOF12Vector(f32 *out, int *v)
                      "sqc2 $vf5, 0(%0)" : : "r"(out), "r"(v));
 }
 
+/* The types are the wrong way round: v has the floats, out gets the integers. */
 void capVu0FTOI12Vector(f32 *out, int *v)
 {
     __asm__ volatile("lqc2 $vf4, 0(%1)\n"
@@ -493,7 +497,7 @@ void capVu0MulMatrix(f32 (*out)[4], f32 (*a)[4], f32 (*b)[4])
                      "vmulax.xyzw ACC, $vf4, $vf9x\n"
                      "vmadday.xyzw ACC, $vf5, $vf9y\n"
                      "vmaddaz.xyzw ACC, $vf6, $vf9z\n"
-                     "vmaddw.xyzw $vf12, $vf7, $vf8w\n"
+                     "vmaddw.xyzw $vf12, $vf7, $vf8w\n" /* a slip: it should be $vf9w */
                      "sqc2 $vf12, 16(%0)\n"
                      "vmulax.xyzw ACC, $vf4, $vf10x\n"
                      "vmadday.xyzw ACC, $vf5, $vf10y\n"

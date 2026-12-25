@@ -2,7 +2,7 @@
 #include "libgraph.h"
 
 /* a rectangle in one colour, mixed with the picture */
-#define TILE_CODE PACKET_CODE(23, 3, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 0, 0, 1, 0, 0, 1, 0))
+#define TILE_CODE PACKET_CODE(PACKET_KIND_TILE, 3, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 0, 0, 1, 0, 0, 1, 0))
 
 enum
 {

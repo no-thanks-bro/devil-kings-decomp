@@ -104,7 +104,7 @@ static u32 MovieGalleryCode[GALLERY_MOVIE_MAX] = {
     22, 23, 24, 25, 26, 27, 28, 29, 30
 };
 
-/* Which value of get_PlEquipUpData() a kind of item adds to */
+/* Which value of get_PlEquipUpData() each of the first four items adds to */
 s8 PlusParmeterData[] = {cPlCtrl::PLUS_ATTACK, cPlCtrl::PLUS_DEFENCE, cPlCtrl::PLUS_LIFE, cPlCtrl::PLUS_RECOVER};
 
 /* From the order in the menu to the number of the player, and back */
@@ -725,7 +725,7 @@ void cGame::ResetIDWork()
     s16 i;
 
     for (i = 0; i < PLAYER_MAX; i++) {
-        Game.freeLevel[i] = 0xFF;
+        Game.freeLevel[i] = FREE_LEVEL_STORY;
         Game.freeExp[i] = 0;
     }
     data = save;
@@ -748,38 +748,40 @@ u8 cGame::GetRealDifficulty()
     return now;
 }
 
-/* Has the player seen this ending of the character no? */
-int cGame::CheckEndingData(u16 no, u8 kind)
+/* Has the player seen the end of the story of the character no? difficulty: DIFFICULTY_..., ENDING_ANY.
+   For DIFFICULTY_HARD the answer is always no: its case is missing. */
+int cGame::CheckEndingData(u16 no, u8 difficulty)
 {
-    switch (kind) {
+    switch (difficulty) {
     case ENDING_ANY:
         for (s16 i = 0; i < ENDING_KIND_MAX; i++) {
             if (Game.data.ending[i][no])
                 return 1;
         }
         return 0;
-    case 0:
-    case 1:
-    case 3:
-        return Game.data.ending[kind][no] != 0;
+    case DIFFICULTY_EASY:
+    case DIFFICULTY_NORMAL:
+    case DIFFICULTY_EXTRA:
+        return Game.data.ending[difficulty][no] != 0;
     }
     return 0;
 }
 
-/* What an item adds; kind: life, attack ... in the order of PlusParmeterData. */
-void cGame::SetupPlusParameterI(u16 kind, u32 item, u32 no)
+/* What the item in the place no of the three adds at its level. Only the first four items add something, in the order of
+   PlusParmeterData; the bars of the menu do not show the last of them. */
+void cGame::SetupPlusParameterI(u16 item, u32 level, u32 no)
 {
     plusItem[no].life = 0;
     plusItem[no].attack = 0;
     plusItem[no].defence = 0;
-    if (kind == 3)
+    if (item == 3)
         return;
-    if (kind >= 4)
+    if (item >= 4)
         return;
 
-    int plus = PlCtrl.get_PlEquipUpData(PlusParmeterData[kind], item);
+    int plus = PlCtrl.get_PlEquipUpData(PlusParmeterData[item], level);
 
-    switch (kind) {
+    switch (item) {
     case 0:
         plusItem[no].attack += plus;
         break;
@@ -815,9 +817,9 @@ void cGame::SetupPlusParameter(u16 no)
     gaugeLife = Game.levelData[no][Game.data.player[no].level].param.life + plusTotal.life;
     gaugeAttack = Game.levelData[no][Game.data.player[no].level].param.attack + plusTotal.attack;
     gaugeDefence = Game.levelData[no][Game.data.player[no].level].param.defence + plusTotal.defence;
-    gaugeLife = gaugeLife / 80000.0f * 130.0f;
-    gaugeAttack = gaugeAttack / 3000.0f * 130.0f;
-    gaugeDefence = gaugeDefence / 3000.0f * 130.0f;
+    gaugeLife = gaugeLife / GAUGE_LIFE_MAX * GAUGE_W;
+    gaugeAttack = gaugeAttack / GAUGE_ATTACK_MAX * GAUGE_W;
+    gaugeDefence = gaugeDefence / GAUGE_DEFENCE_MAX * GAUGE_W;
 }
 
 u16 cGame::ConvertPLID(u16 no)

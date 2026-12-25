@@ -34,7 +34,7 @@ struct EMI_DATA
     VEC spd;            /* 0x000 */
     VEC spdRand;        /* 0x010: spd changes by up to so much */
     VEC spdMul;         /* 0x020: the speed is multiplied by it in each frame */
-    VEC size;           /* 0x030: of a band: from the one edge to the other */
+    VEC size;           /* 0x030: of a band: from the one edge to the other; else the angles it is turned by */
     VEC pos;            /* 0x040 */
     VEC colorMul;       /* 0x050: the colour is multiplied by it in each frame */
     u8 r;               /* 0x060: the colour */
@@ -49,7 +49,7 @@ struct EMI_DATA
     f32 width;          /* 0x078 */
     f32 height;         /* 0x07C */
     f32 rotSpd;         /* 0x080 */
-    f32 sizeRand;       /* 0x084 */
+    f32 sizeRand;       /* 0x084: size changes by up to so much, sizeRandAxis */
     f32 gravity;        /* 0x088: added to the speed of the fall in each frame */
     int flag;           /* 0x08C: EFF_ON_SCREEN */
     u8 growWait;        /* 0x090: frames until it begins to grow */

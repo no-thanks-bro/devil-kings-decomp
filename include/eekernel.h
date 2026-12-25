@@ -36,6 +36,12 @@ enum
     INTC_TIM0 = 9
 };
 
+/* Channels of the DMA controller. */
+enum
+{
+    DMAC_VIF1 = 1
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif

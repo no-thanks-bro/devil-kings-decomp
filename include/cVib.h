@@ -28,6 +28,7 @@ public:
     cVib();
     virtual ~cVib();
     void setVibData(u8 *data);
+    /* The small motor; the large one; both; the large one from one power to another. */
     void setVib0(u32 time, u32 delay);
     void setVib1(u32 time, u32 power, u32 delay);
     void setVib2(u32 time, u32 power, u32 delay);

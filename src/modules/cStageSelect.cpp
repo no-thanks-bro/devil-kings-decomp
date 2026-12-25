@@ -69,10 +69,6 @@ enum
 };
 
 #define PL_LEVEL_PARAM Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param
-#define GAUGE_W 130.0f
-#define GAUGE_LIFE_MAX 80000.0f
-#define GAUGE_ATTACK_MAX 3000.0f
-#define GAUGE_DEFENCE_MAX 3000.0f
 
 #define COUNTRY_ALL ((1 << COUNTRY_MAX) - 1) /* a bit for each country */
 

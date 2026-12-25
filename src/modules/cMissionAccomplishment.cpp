@@ -260,9 +260,9 @@ void cMissionAccomplishment::init()
     work[WORK_MAP].request = 1;
     work[WORK_MAP].action = SS_ON;
     work[WORK_MAP].timer = 0;
-    xywh[0] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.life / 80000.0f * 130.0f;
-    xywh[1] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.attack / 3000.0f * 130.0f;
-    xywh[2] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.defence / 3000.0f * 130.0f;
+    xywh[0] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.life / GAUGE_LIFE_MAX * GAUGE_W;
+    xywh[1] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.attack / GAUGE_ATTACK_MAX * GAUGE_W;
+    xywh[2] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.defence / GAUGE_DEFENCE_MAX * GAUGE_W;
     for (i = 0; i < 3; i++) {
         work[WORK_LEVEL_BAR + i].action = SS_ON;
         work[WORK_LEVEL_BAR + i].w = xywh[i];

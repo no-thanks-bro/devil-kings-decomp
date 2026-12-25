@@ -267,7 +267,7 @@ public:
     VEC ang;               /* 0x020: zero when none is given */
     VEC startPos;          /* 0x030: pos when the effect begins */
     VEC spd;               /* 0x040 */
-    VEC size;              /* 0x050 */
+    VEC size;              /* 0x050: of a line its far end, of a band from the one edge to the other, else the angles it is turned by */
     VEC pos;               /* 0x060 */
     VEC color;             /* 0x070: red, green, blue, alpha; 0 to 255 */
     VEC colorMul;          /* 0x080: color is multiplied by it in each frame */

@@ -24,9 +24,9 @@
 
 enum
 {
-    PRIM_LINE_F5 = PACKET_CODE(18, 5, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_LINESTRIP, 0, 0, 0, 0, 0, 0, 1, 0)),
-    PRIM_TILE = PACKET_CODE(23, 3, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 0, 0, 0, 0, 0, 1, 0)),
-    PRIM_SPRT = PACKET_CODE(25, 5, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 1, 0, 0, 0, 1, 1, 0)),
+    PRIM_LINE_F5 = PACKET_CODE(PACKET_KIND_LINE_F5, 5, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_LINESTRIP, 0, 0, 0, 0, 0, 0, 1, 0)),
+    PRIM_TILE = PACKET_CODE(PACKET_KIND_TILE, 3, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 0, 0, 0, 0, 0, 1, 0)),
+    PRIM_SPRT = PACKET_CODE(PACKET_KIND_SPRT_UV, 5, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 1, 0, 0, 0, 1, 1, 0)),
     PRIM_BLEND = 0x40, /* bit of the code: transparent */
     CLUT_WIDTH = 16,
     CLUT_LINES = 32,
@@ -335,7 +335,7 @@ void Pixel_CLUT_ctrl(VRAMVIEW_CONTROL *ctrl)
         if (!Vinfo[ctrl->page].isT32) {
             TIM2_PICTUREHEADER *picture = (TIM2_PICTUREHEADER *)Vinfo[ctrl->page].image;
             Tim2LoadImage(picture, ((sceGsTex0 *)&picture->GsTex0)->TBP0);
-            Tim2LoadClut(picture, Vinfo[ctrl->page].clutAddr);
+            Tim2LoadClut(picture, Vinfo[ctrl->page].clutNo);
         } else if (Vinfo[ctrl->page].isT32 == 1) {
             LoadImageT32s(ctrl->page);
         }
@@ -579,7 +579,7 @@ void Pixel_disp(VRAMVIEW2 *view)
     AddPrim(Sys.ot, &disp->titleFrame.tag);
     eprintf(32, 8, 8, PAGE_VVIEW, 7, "Page 0x%02X", ctrl->page);
     eprintf(112, 8, 8, PAGE_VVIEW, 7, "TBP0 0x%04X", ctrl->tex[0].tex0Field.TBP0);
-    eprintf(32, 16, 8, PAGE_VVIEW, 7, "Clut 0x%02X", Vinfo[ctrl->page].clutAddr);
+    eprintf(32, 16, 8, PAGE_VVIEW, 7, "Clut 0x%02X", Vinfo[ctrl->page].clutNo);
     eprintf(32, 24, 8, PAGE_VVIEW, 7, "Type %1d", Vinfo[ctrl->page].isT32);
 }
 

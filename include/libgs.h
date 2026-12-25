@@ -22,7 +22,7 @@ struct VRAM_INFO
     u8 isT32;               /* 0x01: a file that is its own packet */
     u8 clutNum;             /* 0x02 */
     s8 fileFreed;           /* 0x03: the file in the main memory is gone */
-    u16 clutAddr;           /* 0x04 */
+    u16 clutNo;             /* 0x04: its first palette, for Get_clut_addr() */
     u16 width;              /* 0x06 */
     u16 height;             /* 0x08 */
     void *image;            /* 0x0C: what is sent to the GS */
@@ -139,7 +139,30 @@ extern QWORD Ndc[3]; /* the packet of FlushTextureCache() */
 /* The packets of the chain. Each begins with the address of the next one, and with a word made of the GS register
    PRIM (11 bits), the size (15 bits) and the kind (6 bits). */
 #define PACKET_CODE(kind, size, prim) ((kind) << 26 | (size) << 11 | (prim))
-#define PACKET_REG_CODE(reg) PACKET_CODE(1, 2, reg)
+#define PACKET_REG_CODE(reg) PACKET_CODE(PACKET_KIND_REG, 2, reg)
+
+/* The kinds of packets: a place in CreatPacketTbl. */
+enum
+{
+    PACKET_KIND_REG = 1,
+    PACKET_KIND_POINT = 16,
+    PACKET_KIND_LINE_F2 = 17,
+    PACKET_KIND_LINE_F5 = 18,
+    PACKET_KIND_LINE_FN = 19,
+    PACKET_KIND_LINE_G2 = 20,
+    PACKET_KIND_TILE = 23,
+    PACKET_KIND_SPRT = 24,
+    PACKET_KIND_SPRT_UV = 25,
+    PACKET_KIND_POLY_F3 = 26,
+    PACKET_KIND_POLY_F4 = 27,
+    PACKET_KIND_POLY_FT3 = 28,
+    PACKET_KIND_POLY_FT4 = 29,
+    PACKET_KIND_POLY_G3 = 30,
+    PACKET_KIND_POLY_G4 = 31,
+    PACKET_KIND_POLY_GT3 = 32,
+    PACKET_KIND_POLY_GT4 = 33,
+    PACKET_KIND_POLY_FT4_UV = 34
+};
 
 struct GS_VERTEX
 {
@@ -167,7 +190,7 @@ struct GS_ST
     f32 t;
 };
 
-/* The parts of an entry of the chain. */
+/* The parts of an entry of the chain: the address of the next one, and whether this one has something to draw. */
 enum
 {
     OT_ADDRESS = 0x7FFFFFFF,

@@ -15,7 +15,7 @@ enum ROT_ORDER
     ROT_ORDER_NONE
 };
 
-/* An angle in radians, brought back into one turn. */
+/* The same angle in radians, from -PI to PI. */
 f32 Adjust_theta(f32 angle);
 /* Where the random numbers of the vector unit begin. */
 void Seed_set(f32 seed);
@@ -31,17 +31,21 @@ void capVu0NormalizeW(f32 *out, f32 *v);
 f32 capVu0SquareMag(f32 *v);
 /* The distance of two points. */
 f32 capVu0LengthAB(f32 *a, f32 *b);
-/* These leave the fourth value alone. */
+/* The fourth value of out is the one of a. */
 void capVu0AddVectorXYZ(f32 *out, f32 *a, f32 *b);
 void capVu0SubVectorXYZ(f32 *out, f32 *a, f32 *b);
+/* Turns v; the fourth row of the matrix, which moves, is left out. */
 void capVu0ApplyMatrixXYZ(f32 *out, f32 (*m)[4], f32 *v);
+/* The fourth value of out becomes 1. */
 void capVu0ScaleVector(f32 *out, f32 *v, f32 scale);
+/* out = a * b: b works first. */
 void capVu0MulMatrix2(f32 (*out)[4], f32 (*a)[4], f32 (*b)[4]);
 f32 capVu0Sin(f32 angle);
 f32 capVu0Cos(f32 angle);
 /* out[0] = the sine, out[1] = the cosine */
 void capVu0SinCos(f32 *out, f32 angle);
 f32 capVu0Acos(f32 c);
+/* Does not work: see its source. */
 f32 capVu0Atan2(f32 y, f32 x);
 void capVu0MakeRotMatrix(f32 (*out)[4], f32 *angle, ROT_ORDER order);
 void capVu0MakeTransMatrix(f32 (*out)[4], f32 *trans);

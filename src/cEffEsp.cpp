@@ -21,12 +21,24 @@
 #define TOP (2048.0f - 312.0f)
 #define BOTTOM (2048.0f + 312.0f)
 #define NEAR_CLIP 2.0f
+/* The depth in front of everything: the largest number of 16 bits. */
+#define DEPTH_FRONT 65535.0f
 /* Where the picture itself begins; it has 512 by 224 dots. */
 #define PICTURE_LEFT (2048.0f - 256.0f)
 #define PICTURE_TOP (2048.0f - 112.0f)
 /* The picture of the GS against the 640 by 480 dots of the television. */
 #define SCREEN_X (512.0f / 640.0f)
 #define SCREEN_Y (224.0f / 480.0f)
+
+/* The place in the order of drawing, 0 to 31, by the distance from the camera: 10 at the camera, one more for each 64, and after 31
+   comes 0 again. */
+#define SET_OT_PRI(distance)                    \
+    otPri[Sys.bufferNo] = (u32)(distance);      \
+    if (otPri[Sys.bufferNo] >= 0xFFF)           \
+        otPri[Sys.bufferNo] = 0xFFF;            \
+    otPri[Sys.bufferNo] >>= 6;                  \
+    otPri[Sys.bufferNo] += 10;                  \
+    otPri[Sys.bufferNo] &= 0x1F
 
 /* The effect that flies with MOVE_HOMING, and the one at its end. */
 enum
@@ -115,7 +127,7 @@ cEFF_ESP *cEFF_ESP::espSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
     if (flag & EFF_ON_SCREEN) {
         effPos[0] += PICTURE_LEFT;
         effPos[1] += PICTURE_TOP;
-        effPos[2] += 65535.0f;
+        effPos[2] += DEPTH_FRONT;
         mat = NULL;
     }
     copyVec(basePos, pos);
@@ -247,7 +259,7 @@ void cEFF_ESP::esp_move06()
             setRno01(1, 0);
             if (target)
                 effect_sys.emi_set(EFF_HOMING, NULL, NULL, getMyMatUniq(), NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-            copyVec(basePos, data->spd);
+            copyVec(basePos, data->spd); /* here its speed: straight ahead */
             basePos[2] = 1.0f;
             ang[0] = -89.0f * PI / 180.0f;
             count = 0;
@@ -307,7 +319,7 @@ void cEFF_ESP::esp_move01()
     } else {
         pos[1] = y;
     }
-    if (em->getId() < EM_ID_WEP_PL00) {
+    if (em->getId() < EM_ID_WEP_PL00) { /* a slip: without obj this reads from the address 0 */
         if (((cEnemyHuman *)obj)->hideOld == 0 && (obj->state & cObj::OBJ_SHOW))
             beFlg |= EFF_BE_DRAW;
         else
@@ -691,7 +703,8 @@ void cEFF_ESP::init_common()
     }
 }
 
-int cEFF_ESP::draw(u32 *a, u32 *b)
+/* buf and end are the room for packets that polyline_draw() looks at. Returns the size of the packet, 0 = nothing to draw. */
+int cEFF_ESP::draw(u32 *buf, u32 *end)
 {
     if (beFlg & EFF_BE_DRAW) {
         u8 ready = 2;
@@ -703,7 +716,7 @@ int cEFF_ESP::draw(u32 *a, u32 *b)
             switch (drawType) {
                 case EFF_DRAW_POLY2D_SCREEN:
                 case EFF_DRAW_POLY3D_SCREEN:
-                    tagPtr->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | 0x17;
+                    tagPtr->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | (sizeof(EFF_PACKET_ESP) / 16 - 1);
                     tagPtr->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(1, 1, 1,
                         SCE_GS_SET_PRIM(SCE_GS_PRIM_TRIFAN, 1, 1, 0, 1, 0, 0, 0, 0), 0, 14);
                     tagPtr->packet[Sys.bufferNo].head.polyTag[1] = GIF_REGS_FT_FAN6;
@@ -713,13 +726,13 @@ int cEFF_ESP::draw(u32 *a, u32 *b)
                         tagPtr->packet[Sys.bufferNo].head.tex0.DATA = SCE_GS_SET_TEX0(VinfoSub[VRAM_FRAME1].addr, 8, SCE_GS_PSMCT32, 9, 8, 0, 0, 0, 0, 0, 0, 2);
                     break;
                 case EFF_DRAW_SPRITE:
-                    tagPtr->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | 0xF;
+                    tagPtr->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | ((sizeof(EFF_PACKET_HEAD) + 2 * sizeof(EFF_VERTEX_TEX)) / 16 - 1);
                     tagPtr->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(1, 1, 1,
                         SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 1, 0, 1, 0, 0, 0, 0), 0, 6);
                     tagPtr->packet[Sys.bufferNo].head.polyTag[1] = GIF_REGS_FT2;
                     break;
                 default:
-                    tagPtr->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | 0x15;
+                    tagPtr->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | ((sizeof(EFF_PACKET_HEAD) + 4 * sizeof(EFF_VERTEX_TEX)) / 16 - 1);
                     tagPtr->packet[Sys.bufferNo].head.polyTag[0] = SCE_GIF_SET_TAG(1, 1, 1,
                         SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 0, 1, 0, 1, 0, 0, 0, 0), 0, 12);
                     tagPtr->packet[Sys.bufferNo].head.polyTag[1] = GIF_REGS_FT4;
@@ -729,19 +742,19 @@ int cEFF_ESP::draw(u32 *a, u32 *b)
         }
         switch (drawType) {
             case EFF_DRAW_POLY2D:
-                return poly2d_draw(this, a, b);
+                return poly2d_draw(this, buf, end);
             case EFF_DRAW_POLY3D:
-                return poly3d_draw(this, a, b);
+                return poly3d_draw(this, buf, end);
             case EFF_DRAW_POLY3D_DIV:
-                return poly3d_bunkatu_draw(this, a, b);
+                return poly3d_bunkatu_draw(this, buf, end);
             case EFF_DRAW_LINE:
-                return polyline_draw(this, a, b);
+                return polyline_draw(this, buf, end);
             case EFF_DRAW_POLY2D_SCREEN:
-                return poly2d_blur_draw(this, a, b);
+                return poly2d_blur_draw(this, buf, end);
             case EFF_DRAW_POLY3D_SCREEN:
-                return poly3d_blur_draw(this, a, b);
+                return poly3d_blur_draw(this, buf, end);
             case EFF_DRAW_SPRITE:
-                return sprite_draw(this, a, b);
+                return sprite_draw(this, buf, end);
         }
     }
     return 0;
@@ -759,7 +772,7 @@ int cEFF_ESP::sprite_draw(cEFF_ESP *, u32 *, u32 *)
 
     if (flag & EFF_ON_SCREEN) {
         if (coreFlg & EFF_CORE_ID) {
-            pos[2] = 65535.0f;
+            pos[2] = DEPTH_FRONT;
             copyVec(center, pos);
             w = center[3];
         } else {
@@ -770,12 +783,7 @@ int cEFF_ESP::sprite_draw(cEFF_ESP *, u32 *, u32 *)
         }
     } else {
         sceVu0ApplyMatrix(center, worldScreen[0], pos);
-        otPri[Sys.bufferNo] = (u32)center[3];
-        if (otPri[Sys.bufferNo] >= 0xFFF)
-            otPri[Sys.bufferNo] = 0xFFF;
-        otPri[Sys.bufferNo] >>= 6;
-        otPri[Sys.bufferNo] += 10;
-        otPri[Sys.bufferNo] &= 0x1F;
+        SET_OT_PRI(center[3]);
         w = center[3];
         if (w <= NEAR_CLIP || w > effect_sys.farClip)
             return 0;
@@ -809,6 +817,7 @@ int cEFF_ESP::sprite_draw(cEFF_ESP *, u32 *, u32 *)
     corner[1][0] += x * (2.0f - anm->head->centerX);
     corner[1][1] += y * (2.0f - anm->head->centerY);
     corner[1][3] = 1.0f;
+    /* the picture as it is, both sides changed over, left and right, top and bottom */
     if (turnAxis == 0) {
         uv[0][0] = pat->uv[0];
         uv[0][1] = pat->uv[1];
@@ -857,7 +866,7 @@ int cEFF_ESP::poly2d_draw(cEFF_ESP *, u32 *, u32 *)
 
     if (flag & EFF_ON_SCREEN) {
         if (coreFlg & EFF_CORE_ID) {
-            pos[2] = 65535.0f;
+            pos[2] = DEPTH_FRONT;
             copyVec(center, pos);
             w = center[3];
         } else {
@@ -868,12 +877,7 @@ int cEFF_ESP::poly2d_draw(cEFF_ESP *, u32 *, u32 *)
         }
     } else {
         sceVu0ApplyMatrix(center, worldScreen[0], pos);
-        otPri[Sys.bufferNo] = (u32)center[3];
-        if (otPri[Sys.bufferNo] >= 0xFFF)
-            otPri[Sys.bufferNo] = 0xFFF;
-        otPri[Sys.bufferNo] >>= 6;
-        otPri[Sys.bufferNo] += 10;
-        otPri[Sys.bufferNo] &= 0x1F;
+        SET_OT_PRI(center[3]);
         w = center[3];
         if (w <= NEAR_CLIP || w > effect_sys.farClip)
             return 0;
@@ -921,6 +925,7 @@ int cEFF_ESP::poly2d_draw(cEFF_ESP *, u32 *, u32 *)
         corner[i][2] = axis[2];
         corner[i][3] = 1.0f;
     }
+    /* the picture as it is, both sides changed over, left and right, top and bottom */
     if (turnAxis == 0) {
         uv[0][0] = pat->uv[0];
         uv[0][1] = pat->uv[1];
@@ -984,12 +989,7 @@ int cEFF_ESP::poly3d_draw(cEFF_ESP *, u32 *, u32 *)
 
     sceVu0ApplyMatrix(center, worldScreen[0], pos);
     w[0] = center[3];
-    otPri[Sys.bufferNo] = (u32)center[3];
-    if (otPri[Sys.bufferNo] >= 0xFFF)
-        otPri[Sys.bufferNo] = 0xFFF;
-    otPri[Sys.bufferNo] >>= 6;
-    otPri[Sys.bufferNo] += 10;
-    otPri[Sys.bufferNo] &= 0x1F;
+    SET_OT_PRI(center[3]);
     if (w[0] <= NEAR_CLIP || w[0] > effect_sys.farClip)
         return 0;
 
@@ -1073,12 +1073,7 @@ int cEFF_ESP::polyline_draw(cEFF_ESP *p, u32 *buf, u32 *end)
     sceVu0ApplyMatrix(cur, worldScreen[0], pos);
     w[0] = cur[3];
     sceVu0DivVector(cur, cur, w[0]);
-    otPri[Sys.bufferNo] = (u32)w[0];
-    if (otPri[Sys.bufferNo] >= 0xFFF)
-        otPri[Sys.bufferNo] = 0xFFF;
-    otPri[Sys.bufferNo] >>= 6;
-    otPri[Sys.bufferNo] += 10;
-    otPri[Sys.bufferNo] &= 0x1F;
+    SET_OT_PRI(w[0]);
     out = 0;
     sceVu0ApplyMatrix(next, worldScreen[0], size);
     w[1] = next[3];
@@ -1150,6 +1145,7 @@ int cEFF_ESP::polyline_draw(cEFF_ESP *p, u32 *buf, u32 *end)
     sceVu0FTOI0Vector(tagPtr->packet[Sys.bufferNo].vertex[0].rgba, color);
     sceVu0FTOI4Vector(tagPtr->packet[Sys.bufferNo].vertex[0].pos, corner[0]);
     tagPtr->packet[Sys.bufferNo].vertex[0].posHalf[1] |= EFF_NO_DRAW;
+    /* a triangle is only drawn when none of its three corners is outside */
     bits = clip[0];
     sceVu0DivVector(tagPtr->packet[Sys.bufferNo].vertex[1].uv, uv[1], w[0]);
     sceVu0FTOI0Vector(tagPtr->packet[Sys.bufferNo].vertex[1].rgba, color);
@@ -1204,12 +1200,7 @@ int cEFF_ESP::poly2d_blur_draw(cEFF_ESP *, u32 *, u32 *)
         w = center[3];
     } else {
         sceVu0ApplyMatrix(center, worldScreen[0], corner[0]);
-        otPri[Sys.bufferNo] = (u32)center[3];
-        if (otPri[Sys.bufferNo] >= 0xFFF)
-            otPri[Sys.bufferNo] = 0xFFF;
-        otPri[Sys.bufferNo] >>= 6;
-        otPri[Sys.bufferNo] += 10;
-        otPri[Sys.bufferNo] &= 0x1F;
+        SET_OT_PRI(center[3]);
         w = center[3];
         if (w <= NEAR_CLIP || w > effect_sys.farClip)
             return 0;

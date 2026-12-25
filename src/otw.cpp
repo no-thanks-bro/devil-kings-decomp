@@ -256,6 +256,7 @@ void classOTW_TAG::set_ot0(u32 *first, u32 *last, u32 pri)
     addPrim(tag, first, last);
 }
 
+/* The same for filter. Here 0 is not allowed: the packets would take the place of the end tag. */
 void classOTW_TAG::set_fil_ot(u32 *first, u32 *last, u32 pri)
 {
     tagVec *tag;
@@ -268,6 +269,7 @@ void classOTW_TAG::set_fil_ot(u32 *first, u32 *last, u32 pri)
     addPrim(tag, first, last);
 }
 
+/* As set_ot0(), for the menus and displays. */
 void classOTW_TAG::set_ot_id(u32 *first, u32 *last, u32 pri)
 {
     tagVec *tag;

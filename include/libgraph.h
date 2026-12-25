@@ -115,10 +115,13 @@ typedef struct sceGifPackAd
 /* The registers that a GIF tag names, one digit for each; the first one is the lowest. */
 enum
 {
+    SCE_GIF_REG_PRIM = 0x0,
     SCE_GIF_REG_RGBAQ = 0x1,
     SCE_GIF_REG_ST = 0x2,
     SCE_GIF_REG_UV = 0x3,
     SCE_GIF_REG_XYZF2 = 0x4,
+    SCE_GIF_REG_XYZ2 = 0x5,
+    SCE_GIF_REG_TEX0_2 = 0x7,
     SCE_GIF_REG_AD = 0xE
 };
 

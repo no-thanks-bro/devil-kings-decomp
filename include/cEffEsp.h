@@ -43,7 +43,7 @@ public:
     void com_init();
     void init_spd();
     void init_common();
-    int draw(u32 *, u32 *);
+    int draw(u32 *buf, u32 *end);
     int sprite_draw(cEFF_ESP *, u32 *, u32 *);
     int poly2d_draw(cEFF_ESP *, u32 *, u32 *);
     int poly3d_bunkatu_draw(cEFF_ESP *, u32 *, u32 *);

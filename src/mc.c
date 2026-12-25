@@ -58,12 +58,19 @@
 #define STEP_END 200 /* the message at the end */
 #define STEP_NO_SPACE_ASK 300
 
+/* sceMcSync(): only looks whether the last call is over; 0 = it is not, 1 = it is */
+#define MC_NO_WAIT 1
+/* What the library reports below this comes from a card that does not answer any more */
+#define RET_CARD_LOST -10
+/* The entries of a folder that are read: the files, "." and ".." */
+#define DIR_MAX (MC_FILE_NUM + 2)
+
 /* A size with its trailer */
 #define FULL_SIZE(size) ((size) + (int)sizeof(MC_TRAILER))
 
 int MC_access_type;
 
-static sceMcTblGetDir dirTable[7];
+static sceMcTblGetDir dirTable[DIR_MAX];
 MC_WORK mcWork;
 
 static void clearCard(u32 *card);
@@ -737,7 +744,7 @@ static void judgeFirstCheck(void)
         }
     }
     if (state[0] == state[1]) {
-        mcWork.port = 2;
+        mcWork.port = 2; /* both are in the same state */
         mcWork.status = state[0];
     } else if (state[0] == MC_BROKEN_SYSTEM_ASK) {
         mcWork.port = 0;
@@ -772,6 +779,7 @@ static void judgeFirstCheck(void)
     }
 }
 
+/* The three requests. A step that is over goes on into the next case at once. */
 static void execFirstCheck(void)
 {
     switch (mcWork.step) {
@@ -907,7 +915,7 @@ static void execSave(void)
     switch (mcWork.step) {
     case 0:
         mcWork.port = -1;
-        mcWork.select = 0;
+        mcWork.select = 0; /* the player is not asked: always the first card */
         mcWork.step++;
     case 1:
         if (mcWork.select == SELECT_NONE) {
@@ -956,8 +964,8 @@ static void execSave(void)
         mcWork.status = MC_CREATE_ASK;
         clearSelect();
         startOp();
-        menu_cursor[0] = 1;
-        appWork.cursor = 1;
+        menu_cursor[0] = SELECT_NO;
+        appWork.cursor = SELECT_NO;
         mcWork.step++;
     case 4:
         if (watchCardStatus(mcWork.port) == RESULT_BUSY) {
@@ -1033,13 +1041,13 @@ static void execSave(void)
                 endExec();
                 break;
             }
-            mcWork.select = 0;
+            mcWork.select = 0; /* whatever the answer is: always the first place */
             mcWork.data_no = mcWork.select;
             if (mcIsExistData(mcWork.data_no)) {
                 mcWork.status = MC_OVERWRITE_ASK;
                 clearSelect();
-                menu_cursor[0] = 1;
-                appWork.cursor = 1;
+                menu_cursor[0] = SELECT_NO;
+                appWork.cursor = SELECT_NO;
             } else {
                 if (!mcIsFormat(mcWork.port)) {
                     mcWork.step = STEP_FORMAT;
@@ -1084,8 +1092,8 @@ static void execSave(void)
         break;
     case STEP_FORMAT:
         mcWork.status = MC_FORMAT_ASK;
-        menu_cursor[0] = 1;
-        appWork.cursor = 1;
+        menu_cursor[0] = SELECT_NO;
+        appWork.cursor = SELECT_NO;
         clearSelect();
         startOp();
         mcWork.step++;
@@ -1299,7 +1307,7 @@ static void execLoad(void)
     switch (mcWork.step) {
     case 0:
         mcWork.port = -1;
-        mcWork.select = 0;
+        mcWork.select = 0; /* the player is not asked: always the first card */
         mcWork.step++;
     case 1:
         if (mcWork.select == SELECT_NONE) {
@@ -1336,8 +1344,8 @@ static void execLoad(void)
                     startOp();
                     mcWork.op_step = 0;
                     mcWork.step = STEP_NO_SPACE_ASK;
-                    menu_cursor[0] = 1;
-                    appWork.cursor = 1;
+                    menu_cursor[0] = SELECT_NO;
+                    appWork.cursor = SELECT_NO;
                 } else {
                     mcWork.status = MC_NO_SAVE_FILE;
                     clearSelect();
@@ -1561,7 +1569,7 @@ int checkCardStatus(int port)
 
     switch (mcWork.op_step) {
     case 0:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         mcWork.retry = 0;
@@ -1578,7 +1586,7 @@ int checkCardStatus(int port)
         }
         mcWork.op_step++;
     case 2:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) != 1) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) != 1) {
             break;
         }
         if (mcWork.ret >= sceMcResNoFormat && mcWork.ret <= sceMcResSucceed) {
@@ -1615,12 +1623,12 @@ int checkCardStatus(int port)
         }
     case 3:
         sceSnprintf(path, sizeof(path), "/%s/*", mcWork.folder);
-        if (sceMcGetDir(port, 0, path, 0, 7, dirTable) != 0) {
+        if (sceMcGetDir(port, 0, path, 0, DIR_MAX, dirTable) != 0) {
             break;
         }
         mcWork.op_step++;
     case 4:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) != 1) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) != 1) {
             break;
         }
         if (mcWork.ret >= 0) {
@@ -1646,7 +1654,7 @@ int checkCardStatus(int port)
                 }
                 file++;
             } while (file < &mcWork.file[MC_FILE_NUM]);
-        } else if (mcWork.ret == sceMcResNoFormat || mcWork.ret < -10) {
+        } else if (mcWork.ret == sceMcResNoFormat || mcWork.ret < RET_CARD_LOST) {
             mcWork.op_step = 0;
             break;
         }
@@ -1661,7 +1669,7 @@ int watchCardStatus(int port)
 {
     switch (mcWork.op_step) {
     case 0:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         mcWork.op_step++;
@@ -1671,7 +1679,7 @@ int watchCardStatus(int port)
         }
         mcWork.op_step++;
     case 2:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) != 1) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) != 1) {
             break;
         }
         if (mcWork.ret == sceMcResSucceed) {
@@ -1693,6 +1701,7 @@ int watchCardStatus(int port)
     return mcWork.result;
 }
 
+/* The operations: each call does what can be done without waiting. RESULT_BUSY = call it again. */
 static int opRead(int port, int no, u8 *buf, int offset, int size)
 {
     char path[64];
@@ -1723,7 +1732,7 @@ static int opRead(int port, int no, u8 *buf, int offset, int size)
         mcWork.broken = 0;
         mcWork.op_step++;
     case 1:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         mcWork.op_step++;
@@ -1734,7 +1743,7 @@ static int opRead(int port, int no, u8 *buf, int offset, int size)
         }
         mcWork.op_step++;
     case 3:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret >= 0) {
@@ -1743,30 +1752,30 @@ static int opRead(int port, int no, u8 *buf, int offset, int size)
         } else {
             endOp(RESULT_ERROR);
             setError(mcWork.ret);
-            if (mcWork.ret < -10) {
+            if (mcWork.ret < RET_CARD_LOST) {
                 mcWork.card[port] = 0;
             }
             break;
         }
     case 4:
-        if (sceMcSeek(mcWork.fd, offset, 0) != 0) {
+        if (sceMcSeek(mcWork.fd, offset, SCE_SEEK_SET) != 0) {
             break;
         }
         mcWork.op_step++;
     case 5:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret == offset) {
             mcWork.op_step++;
         } else if (mcWork.ret >= 0) {
             mcWork.broken = 1;
-            mcWork.op_step = 8;
+            mcWork.op_step = 8; /* only closes the file */
             break;
         } else {
             endOp(RESULT_ERROR);
             setError(mcWork.ret);
-            if (mcWork.ret < -10) {
+            if (mcWork.ret < RET_CARD_LOST) {
                 mcWork.card[port] = 0;
             }
             break;
@@ -1777,7 +1786,7 @@ static int opRead(int port, int no, u8 *buf, int offset, int size)
         }
         mcWork.op_step++;
     case 7:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret == size) {
@@ -1788,7 +1797,7 @@ static int opRead(int port, int no, u8 *buf, int offset, int size)
         } else {
             endOp(RESULT_ERROR);
             setError(mcWork.ret);
-            if (mcWork.ret < -10) {
+            if (mcWork.ret < RET_CARD_LOST) {
                 mcWork.card[port] = 0;
             }
             break;
@@ -1799,7 +1808,7 @@ static int opRead(int port, int no, u8 *buf, int offset, int size)
         }
         mcWork.op_step++;
     case 9:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret == sceMcResSucceed) {
@@ -1813,7 +1822,7 @@ static int opRead(int port, int no, u8 *buf, int offset, int size)
         } else {
             endOp(RESULT_ERROR);
             setError(mcWork.ret);
-            if (mcWork.ret < -10) {
+            if (mcWork.ret < RET_CARD_LOST) {
                 mcWork.card[port] = 0;
             }
         }
@@ -1852,7 +1861,7 @@ static int opWrite(int port, int no, u8 *buf, int offset, int size)
         mcWork.broken = 0;
         mcWork.op_step++;
     case 1:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         mcWork.op_step++;
@@ -1863,7 +1872,7 @@ static int opWrite(int port, int no, u8 *buf, int offset, int size)
         }
         mcWork.op_step++;
     case 3:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret >= 0) {
@@ -1875,19 +1884,19 @@ static int opWrite(int port, int no, u8 *buf, int offset, int size)
             break;
         }
     case 4:
-        if (sceMcSeek(mcWork.fd, offset, 0) != 0) {
+        if (sceMcSeek(mcWork.fd, offset, SCE_SEEK_SET) != 0) {
             break;
         }
         mcWork.op_step++;
     case 5:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret == offset) {
             mcWork.op_step++;
         } else if (mcWork.ret >= 0) {
             mcWork.broken = 1;
-            mcWork.op_step = 8;
+            mcWork.op_step = 8; /* only closes the file */
             break;
         } else {
             endOp(RESULT_ERROR);
@@ -1900,7 +1909,7 @@ static int opWrite(int port, int no, u8 *buf, int offset, int size)
         }
         mcWork.op_step++;
     case 7:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret == size) {
@@ -1919,7 +1928,7 @@ static int opWrite(int port, int no, u8 *buf, int offset, int size)
         }
         mcWork.op_step++;
     case 9:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret == sceMcResSucceed) {
@@ -1958,7 +1967,7 @@ static int opMakeFolder(int port)
         mcWork.broken = 0;
         mcWork.op_step++;
     case 1:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         mcWork.op_step++;
@@ -1969,7 +1978,7 @@ static int opMakeFolder(int port)
         }
         mcWork.op_step++;
     case 3:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret == sceMcResSucceed) {
@@ -2003,7 +2012,7 @@ static int opCreateFile(int port, int no)
         mcWork.broken = 0;
         mcWork.op_step++;
     case 1:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         mcWork.op_step++;
@@ -2014,7 +2023,7 @@ static int opCreateFile(int port, int no)
         }
         mcWork.op_step++;
     case 3:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret >= 0) {
@@ -2033,7 +2042,7 @@ static int opCreateFile(int port, int no)
         }
         mcWork.op_step++;
     case 5:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret == mcWork.size) {
@@ -2058,7 +2067,7 @@ static int opCreateFile(int port, int no)
         }
         mcWork.op_step++;
     case 7:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret == sceMcResSucceed) {
@@ -2101,7 +2110,7 @@ static int opCreateSaveFile(int port, int no)
         mcWork.broken = 0;
         mcWork.op_step++;
     case 1:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         mcWork.op_step++;
@@ -2112,7 +2121,7 @@ static int opCreateSaveFile(int port, int no)
         }
         mcWork.op_step++;
     case 3:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret >= 0) {
@@ -2139,12 +2148,12 @@ static int opCreateSaveFile(int port, int no)
         mcWork.offset = 0;
         mcWork.op_step++;
     case 5:
-        if (sceMcSeek(mcWork.fd, mcWork.offset, 0) != 0) {
+        if (sceMcSeek(mcWork.fd, mcWork.offset, SCE_SEEK_SET) != 0) {
             break;
         }
         mcWork.op_step++;
     case 6:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret >= 0) {
@@ -2160,14 +2169,14 @@ static int opCreateSaveFile(int port, int no)
         }
         mcWork.op_step++;
     case 8:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret == mcWork.size) {
             mcWork.op_step++;
         } else if (mcWork.ret >= 0) {
             mcWork.broken = 1;
-            mcWork.op_step = 10;
+            mcWork.op_step = 10; /* only closes the file; but a break is missing here */
         } else {
             endOp(RESULT_ERROR);
             setError(mcWork.ret);
@@ -2179,7 +2188,7 @@ static int opCreateSaveFile(int port, int no)
             mcWork.buf = req->body;
             mcWork.offset += mcWork.size;
             mcWork.size = FULL_SIZE(file->body_size);
-            mcWork.op_step = 5;
+            mcWork.op_step = 5; /* writes the next body */
             break;
         }
         mcWork.op_step++;
@@ -2189,7 +2198,7 @@ static int opCreateSaveFile(int port, int no)
         }
         mcWork.op_step++;
     case 11:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret == sceMcResSucceed) {
@@ -2222,7 +2231,7 @@ static int opFormat(int port)
         mcWork.broken = 0;
         mcWork.op_step++;
     case 1:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         mcWork.op_step++;
@@ -2232,7 +2241,7 @@ static int opFormat(int port)
         }
         mcWork.op_step++;
     case 3:
-        if (sceMcSync(1, &mcWork.cmd, &mcWork.ret) == 0) {
+        if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         if (mcWork.ret == sceMcResSucceed) {

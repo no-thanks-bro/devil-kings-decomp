@@ -187,10 +187,6 @@ int cPlayerSelect::execute()
 }
 
 /* The length of a bar: life, attack and defence of the character at his level */
-#define GAUGE_W 130.0f
-#define GAUGE_LIFE_MAX 80000.0f
-#define GAUGE_ATTACK_MAX 3000.0f
-#define GAUGE_DEFENCE_MAX 3000.0f
 #define PL_LEVEL_PARAM Game.levelData[plNo][Game.data.player[plNo].level].param
 #define GAUGE_SET(gauge) \
     gauge[0] = PL_LEVEL_PARAM.life / GAUGE_LIFE_MAX * GAUGE_W; \

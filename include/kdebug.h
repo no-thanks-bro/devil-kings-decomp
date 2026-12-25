@@ -7,8 +7,8 @@ struct KDEBUG
     int field_0x00[2]; /* 0x00: not used */
 };
 
-extern KDEBUG kdeb;     /* 0x62F4C8 */
-extern KDEBUG *g_rkdeb; /* 0x2B9A90 */
+extern KDEBUG kdeb;
+extern KDEBUG *g_rkdeb;
 
 void KDB_Init();
 void KDB_Move();

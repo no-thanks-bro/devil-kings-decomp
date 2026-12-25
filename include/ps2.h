@@ -3,6 +3,7 @@
 
 #include "pad.h"
 
+/* The console: its start, and the controllers. */
 class classPS2
 {
 public:
