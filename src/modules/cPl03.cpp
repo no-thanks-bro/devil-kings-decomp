@@ -23,7 +23,7 @@ enum
     EFF_RYUHA1_WEP = 0x72,
     EFF_L_ATTACK = 0x73,
     EFF_BLADE = 0x74,
-    EFF_RYUHA2_HIT = 0x76,
+    EFF_RYUHA2_ATTACK = 0x76,
     EFF_RYUHA2 = 0x77,
     EFF_RYUHA3 = 0x78,
     EFF_RYUHA3_2 = 0x79,
@@ -745,7 +745,7 @@ void cPl03::r1_Attack_ryuha2()
                 effAng[0] = 0.0f;
                 effAng[1] = Muki_plus_y(target, pos, 0.0f, PI);
                 effAng[2] = 0.0f;
-                effect_sys.emi_set(EFF_RYUHA2_HIT, target, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA2_ATTACK, target, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 plSeReq3D(PL_SE_BANK_RYUHA1, 1, pos);
             }
             plSeReq3D(PL_SE_BANK_RYUHA1, 20, pos);

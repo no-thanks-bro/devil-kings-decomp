@@ -29,7 +29,7 @@ enum
     MOT_RYUHA1 = 150,
     MOT_RYUHA3 = 160,
     MOT_RYUHA3_LOOP = 161,
-    MOT_RYUHA3_SHOT = 162,
+    MOT_RYUHA3_LAST_KICK = 162,
     MOT_RYUHA3_KICK = 163,
     MOT_RYUHA3_KICK_LOOP = 164,
     MOT_RYUHA3_KICK_END = 165,
@@ -65,7 +65,7 @@ enum
     EFF_RYUHA4_END_3 = 0x104,
     EFF_SP_COMBO_WEP_2 = 0x115,
     EFF_SP_COMBO_3 = 0x1EA,
-    EFF_RYUHA3_SHOT = 0x1EE,
+    EFF_RYUHA3_LAST_KICK = 0x1EE,
     EFF_L2_ATTACK_7 = 0x1F4,
     EFF_RYUHA1 = 0x20A,
     EFF_RYUHA1_2 = 0x20B,
@@ -88,7 +88,7 @@ enum
     EFF_RYUHA4_END = 0x39F,
     EFF_RYUHA4_END_2 = 0x3A0,
     EFF_RYUHA0_3 = 0x3B3,
-    EFF_SP_COMBO_WAIST = 0x3FF,
+    EFF_SP_COMBO_TORSO = 0x3FF,
     EFF_L2_ATTACK_2 = 0x43D,
     EFF_L2_ATTACK_3 = 0x43E,
     EFF_L2_ATTACK_4 = 0x464,
@@ -879,12 +879,12 @@ void cPl02::r1_Attack_ryuha3()
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA3);
         break;
     case 4: /* the last attack: a kick */
-        motion.setMotion(motionPtr, MOT_RYUHA3_SHOT, NULL, 0, sequencePtr, MOT_RYUHA3_SHOT, 0.0f, 10.0f,
+        motion.setMotion(motionPtr, MOT_RYUHA3_LAST_KICK, NULL, 0, sequencePtr, MOT_RYUHA3_LAST_KICK, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         attackStep = 2;
         plCameraReq(12, 0);
-        effect_sys.emi_set(EFF_RYUHA3_SHOT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_RYUHA3_LAST_KICK, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         rno2++;
         /* fall through */
     case 5:
@@ -1178,7 +1178,7 @@ void cPl02::r1_spCombo()
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_COMBO_WEP_2, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, plWep[1], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO_WAIST, NULL, NULL, getPartsPtr(PL_PARTS_TORSO)->worldMat, plWep[1], 0,
+        effect_sys.emi_set(EFF_SP_COMBO_TORSO, NULL, NULL, getPartsPtr(PL_PARTS_TORSO)->worldMat, plWep[1], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         Flg_on(Sys.stopFlag, STOP_ENEMY);

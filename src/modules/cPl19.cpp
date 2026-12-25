@@ -15,12 +15,12 @@
 enum
 {
     EFF_RYUHA0_WEP = 0x1C8,
-    EFF_RYUHA0_HIT_8 = 0x1CD,
+    EFF_RYUHA0_ATTACK_8 = 0x1CD,
     EFF_L_ATTACK_8 = 0x1F0,
     EFF_L_ATTACK_5 = 0x251,
     EFF_H_ATTACK_LAND = 0x257,
     EFF_L_ATTACK_3 = 0x259,
-    EFF_RYUHA0_HIT_3 = 0x3B6,
+    EFF_RYUHA0_ATTACK_3 = 0x3B6,
     EFF_L_ATTACK_7 = 0x443
 };
 
@@ -370,9 +370,9 @@ void cPl19::r1_Attack_ryuha0()
             motionNo = motion.motion[MOTION_HALF_0].motionNo;
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
             if (motionNo == PL_MOT_L_ATTACK_3 && motFramePassCheck(27.0f))
-                effect_sys.emi_set(EFF_RYUHA0_HIT_3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA0_ATTACK_3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motionNo == PL_MOT_L_ATTACK_8 && motFramePassCheck(195.0f))
-                effect_sys.emi_set(EFF_RYUHA0_HIT_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA0_ATTACK_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (seq & PL_SEQ_ATK_R_EFF)
                 effect_sys.emi_set(EFF_RYUHA0_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);

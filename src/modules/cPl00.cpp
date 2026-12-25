@@ -34,7 +34,7 @@ enum
     EFF_RYUHA2_WATER = 0x2FC,
     EFF_RYUHA2_2 = 0x2FD,
     EFF_RYUHA3_WEP = 0x2FE,
-    EFF_RYUHA3_HIT = 0x2FF,
+    EFF_RYUHA3_ATTACK = 0x2FF,
     EFF_GROUND_HIT = 0x300,
     EFF_GROUND_HIT_WATER = 0x301,
     EFF_SP_COMBO_2 = 0x302,
@@ -505,7 +505,7 @@ void cPl00::r1_Attack_ryuha3()
             attackStep = 2;
         }
         if (motFramePassCheck(36.0f) == 1)
-            effect_sys.emi_set(EFF_RYUHA3_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+            effect_sys.emi_set(EFF_RYUHA3_ATTACK, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
         checkPadChangeAction(&seq);
         break;

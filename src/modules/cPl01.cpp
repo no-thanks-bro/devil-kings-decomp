@@ -24,7 +24,7 @@ enum
     EFF_ROKU_RENDA_R = 0xDB,
     EFF_ROKU_RENDA_L = 0xDC,
     EFF_RYUHA2 = 0xDD,
-    EFF_RYUHA2_BODY = 0xE0,
+    EFF_RYUHA2_HAND = 0xE0,
     EFF_ROKU_HAND = 0xE1,
     EFF_ROKU = 0xE2,
     EFF_RYUHA2_2 = 0xE6,
@@ -1112,7 +1112,7 @@ void cPl01::r1_Attack_ryuha2()
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_RYUHA2_WEP, NULL, NULL, plWep[4]->getPartsPtr(0)->worldMat, plWep[4], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_RYUHA2_BODY, NULL, NULL, getPartsPtr(PL_PARTS_HAND_R)->worldMat, this, 0,
+        effect_sys.emi_set(EFF_RYUHA2_HAND, NULL, NULL, getPartsPtr(PL_PARTS_HAND_R)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_RYUHA2_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         roku_end_set();

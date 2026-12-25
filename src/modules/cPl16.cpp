@@ -14,12 +14,12 @@
 /* The effects */
 enum
 {
-    EFF_RYUHA0_HIT_7 = 0x379,
+    EFF_RYUHA0_ATTACK_7 = 0x379,
     EFF_RYUHA0_WEP_2 = 0x37A,
-    EFF_RYUHA0_HIT_3 = 0x37B,
+    EFF_RYUHA0_ATTACK_3 = 0x37B,
     EFF_RYUHA0_WEP = 0x37C,
     EFF_GROUND_HIT = 0x37E,
-    EFF_RYUHA0_HIT_8 = 0x428,
+    EFF_RYUHA0_ATTACK_8 = 0x428,
     EFF_L_ATTACK_8 = 0x429
 };
 
@@ -368,11 +368,11 @@ void cPl16::r1_Attack_ryuha0()
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
             if (motionNo == PL_MOT_L_ATTACK_3 && motFramePassCheck(26.0f))
-                effect_sys.emi_set(EFF_RYUHA0_HIT_3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA0_ATTACK_3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motionNo == PL_MOT_L_ATTACK_7 && motFramePassCheck(23.0f))
-                effect_sys.emi_set(EFF_RYUHA0_HIT_7, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA0_ATTACK_7, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motionNo == PL_MOT_L_ATTACK_8 && motFramePassCheck(48.0f))
-                effect_sys.emi_set(EFF_RYUHA0_HIT_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA0_ATTACK_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             f32 seFrameTbl[8] = {22.0f, 15.0f, 25.0f, 23.0f, 32.0f, 22.0f, 23.0f, 54.0f};
             f32 seFrame = seFrameTbl[(motionNo - PL_MOT_L_ATTACK) / 2];
             if (seFrame >= 0.0f && motFramePassCheck(seFrame))

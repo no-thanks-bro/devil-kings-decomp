@@ -23,7 +23,7 @@ enum
     MOT_RYUHA2 = 130,
     MOT_RYUHA1 = 140,
     MOT_RYUHA1_END = 141,
-    MOT_RYUHA1_HIT = 142, /* three of them */
+    MOT_RYUHA1_ATTACK = 142, /* three of them */
     MOT_RYUHA3 = 150,
     MOT_RYUHA0 = 160,
     MOT_RYUHA4 = 160
@@ -34,7 +34,7 @@ enum
 {
     EFF_RYUHA0_SHOT = 0x1C7,
     EFF_WEP = 0x2F4, /* a flash of the weapon */
-    EFF_RYUHA3_HIT = 0x2F1,
+    EFF_RYUHA3_ATTACK = 0x2F1,
     EFF_RYUHA3 = 0x2F2,
     EFF_RYUHA3_2 = 0x2F3,
     EFF_GROUND_HIT = 0x2F5,
@@ -48,11 +48,11 @@ enum
     EFF_RYUHA1_END_WEP = 0x314,
     EFF_RYUHA1_END_WEP_2 = 0x315,
     EFF_RYUHA2_BODY = 0x316,
-    EFF_RYUHA4_HAND = 0x3BA,
+    EFF_RYUHA4_WRIST = 0x3BA,
     EFF_RYUHA4 = 0x3BB,
     EFF_WEP4 = 0x3BD,
     EFF_WEP2 = 0x3BE,
-    EFF_RYUHA0_HAND = 0x3BF,
+    EFF_RYUHA0_WRIST = 0x3BF,
     EFF_RYUHA0 = 0x3C0,
     EFF_SP_COMBO_END = 0x3C2,
     EFF_SP_COMBO_GROUND = 0x3CC,
@@ -481,13 +481,13 @@ void cPl14::r1_Attack_ryuha0()
         if (motFramePassCheck(8.0f) == 1)
             plSeReq3D(PL_SE_BANK_USERYUHA, 11, pos);
         if (motFramePassCheck(10.0f) == 1)
-            effFlag |= EFF_FLAG_HAND;
+            effFlag |= EFF_FLAG_WRIST;
         if (motFramePassCheck(50.0f) == 1)
-            effFlag &= ~EFF_FLAG_HAND;
+            effFlag &= ~EFF_FLAG_WRIST;
         if ((effFlag & EFF_FLAG_BODY) && effTimer % 2 == 0)
             effect_sys.emi_set(EFF_RYUHA0, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        if ((effFlag & EFF_FLAG_HAND) && effTimer % 4 == 0)
-            effect_sys.emi_set(EFF_RYUHA0_HAND, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_R)->worldMat, this, 0,
+        if ((effFlag & EFF_FLAG_WRIST) && effTimer % 4 == 0)
+            effect_sys.emi_set(EFF_RYUHA0_WRIST, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_R)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (motFramePassCheck(50.0f) == 1)
             effect_sys.emi_set(EFF_RYUHA0_SHOT, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_R)->worldMat, this, 0,
@@ -562,7 +562,7 @@ void cPl14::r1_Attack_ryuha1()
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA1);
         break;
     case 2: /* the next quick attacks, one of three motions */
-        motionNo = GameRnd() % 3 + MOT_RYUHA1_HIT;
+        motionNo = GameRnd() % 3 + MOT_RYUHA1_ATTACK;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         rno2++;
         plPadInputClear();
@@ -740,7 +740,7 @@ void cPl14::r1_Attack_ryuha3()
             effect_sys.emi_set(EFF_RYUHA3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effTimer++;
         if (motFramePassCheck(40.0f) == 1) {
-            effect_sys.emi_set(EFF_RYUHA3_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+            effect_sys.emi_set(EFF_RYUHA3_ATTACK, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             plFlag |= PLFLG_COMBO_TIMER_STOP;
         }
         if (motFramePassCheck(0.0f) == 1)
@@ -794,13 +794,13 @@ void cPl14::r1_Attack_ryuha4()
         if (motFramePassCheck(8.0f) == 1)
             plSeReq3D(PL_SE_BANK_USERYUHA, 11, pos);
         if (motFramePassCheck(10.0f) == 1)
-            effFlag |= EFF_FLAG_HAND;
+            effFlag |= EFF_FLAG_WRIST;
         if (motFramePassCheck(50.0f) == 1)
-            effFlag &= ~EFF_FLAG_HAND;
+            effFlag &= ~EFF_FLAG_WRIST;
         if ((effFlag & EFF_FLAG_BODY) && effTimer % 2 == 0)
             effect_sys.emi_set(EFF_RYUHA4, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        if ((effFlag & EFF_FLAG_HAND) && effTimer % 8 == 0)
-            effect_sys.emi_set(EFF_RYUHA4_HAND, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_R)->worldMat, this, 0,
+        if ((effFlag & EFF_FLAG_WRIST) && effTimer % 8 == 0)
+            effect_sys.emi_set(EFF_RYUHA4_WRIST, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_R)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (motFramePassCheck(47.0f) == 1)
             effFlag |= EFF_FLAG_SHOT;

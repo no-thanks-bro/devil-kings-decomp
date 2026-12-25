@@ -33,7 +33,7 @@ public:
         EFF_FLAG_AURA = 0x1, /* special attack 2 and the super combo */
         EFF_FLAG_SHOT = 0x1, /* special attack 4: the hawks fly */
         EFF_FLAG_BODY = 0x2, /* the effect at the player's feet */
-        EFF_FLAG_HAND = 0x4  /* special attacks 0 and 4: the effect at the arm */
+        EFF_FLAG_WRIST = 0x4 /* special attacks 0 and 4: the effect at the wrist */
     };
 
     u8 field_0x16f0[0x1]; /* 0x16F0: not used */

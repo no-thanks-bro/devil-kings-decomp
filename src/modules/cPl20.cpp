@@ -17,9 +17,9 @@ enum
     EFF_ZANZOU_PL20 = 0x378,
     EFF_RYUHA0_WEP = 0x42C,
     EFF_L_ATTACK_8 = 0x42D,
-    EFF_RYUHA0_HIT_8 = 0x42E,
+    EFF_RYUHA0_ATTACK_8 = 0x42E,
     EFF_L_ATTACK_7 = 0x430,
-    EFF_RYUHA0_HIT_7 = 0x431,
+    EFF_RYUHA0_ATTACK_7 = 0x431,
     EFF_ZANZOU_PL20_2 = 0x432,
     EFF_GROUND_HIT = 0x433,
     EFF_RYUHA0_WEP_2 = 0x434
@@ -391,10 +391,10 @@ void cPl20::r1_Attack_ryuha0()
                 timer++;
             }
             if (motionNo == PL_MOT_L_ATTACK_7 && motFramePassCheck(0.0f))
-                effect_sys.emi_set(EFF_RYUHA0_HIT_7, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
+                effect_sys.emi_set(EFF_RYUHA0_ATTACK_7, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motionNo == PL_MOT_L_ATTACK_8 && motFramePassCheck(0.0f))
-                effect_sys.emi_set(EFF_RYUHA0_HIT_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA0_ATTACK_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             f32 seFrameTbl[8] = {12.0f, 6.0f, 4.0f, 24.0f, 13.0f, 16.0f, 10.0f, 3.0f};
             f32 seFrame = seFrameTbl[(motionNo - PL_MOT_L_ATTACK) / 2];
             if (seFrame >= 0.0f && motFramePassCheck(seFrame))

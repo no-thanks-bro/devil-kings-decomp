@@ -58,7 +58,7 @@ enum
     EFF_RYUHA0_LOOP = 0x2DB,
     EFF_RYUHA0_END = 0x2DC,
     EFF_RYUHA4 = 0x33E,
-    EFF_RYUHA4_HAND = 0x33F,
+    EFF_RYUHA4_WRIST = 0x33F,
     EFF_SP_COMBO_2 = 0x341,
     EFF_SP_COMBO_LOOP_2 = 0x342,
     EFF_SP_COMBO_END_3 = 0x343,
@@ -68,7 +68,7 @@ enum
     EFF_L_ATTACK_KICK = 0x34E,
     EFF_L_ATTACK_KICK_2 = 0x34F,
     EFF_WEP2 = 0x370,
-    EFF_RYUHA5_HAND = 0x3A3,
+    EFF_RYUHA5_WRIST = 0x3A3,
     EFF_RYUHA5 = 0x3A4,
     EFF_RYUHA5_END = 0x3A5,
     EFF_SP_COMBO_END_2 = 0x3A7,
@@ -1333,9 +1333,9 @@ void cPl15::r1_Attack_ryuha4()
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         resetWepMove();
         motion.setMotion(motionPtr, MOT_RYUHA4, NULL, 0, sequencePtr, MOT_RYUHA4, 0.0f, 10.0f, 0);
-        effect_sys.emi_set(EFF_RYUHA4_HAND, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0,
+        effect_sys.emi_set(EFF_RYUHA4_WRIST, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0,
                            0);
-        effect_sys.emi_set(EFF_RYUHA4_HAND, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0,
+        effect_sys.emi_set(EFF_RYUHA4_WRIST, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0,
                            0);
         ckPlFlagBits |= CK_RYUHA4;
     }
@@ -1386,9 +1386,9 @@ void cPl15::r1_Attack_ryuha5()
                 ckPlFlagBits |= CK_ARMOR;
             }
             if (motFramePassCheck(43.0f)) {
-                effect_sys.emi_set(EFF_RYUHA5_HAND, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_R)->worldMat, this, 0,
+                effect_sys.emi_set(EFF_RYUHA5_WRIST, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_R)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                effect_sys.emi_set(EFF_RYUHA5_HAND, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_L)->worldMat, this, 0,
+                effect_sys.emi_set(EFF_RYUHA5_WRIST, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_L)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
             if (motFramePassCheck(70.0f)) {

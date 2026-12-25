@@ -130,7 +130,7 @@ int cEvent::evtDataLoad(u32 no)
     u32 tex;
 
     switch (loadState) {
-    case 0:
+    case 0: /* loads the command list */
         loadId = Adx.asyncReadAlloc(no, cMemory::HEAP_DEFAULT);
         if (loadId < -1) {
             loadErrorCnt++;
@@ -139,12 +139,12 @@ int cEvent::evtDataLoad(u32 no)
         loadErrorCnt = 0;
         loadState++;
         /* fall through */
-    case 1:
+    case 1: /* until it is loaded */
         if (Adx.isAsyncReadAllocEnd(loadId, (void **)&file[0].list, &size) != 1)
             return 0;
         loadState++;
         break;
-    case 2:
+    case 2: /* loads the sound file */
         loadId = Adx.asyncReadAlloc(no + 1, cMemory::HEAP_DEFAULT);
         if (loadId < -1) {
             loadErrorCnt++;
@@ -153,7 +153,7 @@ int cEvent::evtDataLoad(u32 no)
         loadErrorCnt = 0;
         loadState++;
         /* fall through */
-    case 3:
+    case 3: /* until it is loaded, then reads the number of the vibration file from it */
         if (Adx.isAsyncReadAllocEnd(loadId, (void **)&file[0].sound, &size) != 1)
             return 0;
         loadState++;
@@ -173,7 +173,7 @@ int cEvent::evtDataLoad(u32 no)
         else
             file[0].vibNo = 0xFFFFFFFF;
         break;
-    case 4:
+    case 4: /* loads the vibration file, if there is one */
         if (!file[0].vibNum) {
             loadSubState = 0;
             loadState++;
@@ -199,7 +199,7 @@ int cEvent::evtDataLoad(u32 no)
             break;
         }
         /* fall through */
-    case 5:
+    case 5: /* goes through the commands and notes what they need */
         file[0].list->work = (EVT_WORK *)(file[0].list + 1);
         evtDataLoadSub(file[0].list);
         loadState++;
@@ -212,9 +212,9 @@ int cEvent::evtDataLoad(u32 no)
             break;
         }
         /* fall through */
-    case 6:
+    case 6: /* loads the motions and their sequences */
         switch (loadSubState) {
-        case 0:
+        case 0: /* the next motion file */
             loadSubId = Adx.asyncReadAlloc(motFile[motFileCnt].motFileNo, cMemory::HEAP_DEFAULT);
             if (loadSubId < -1) {
                 loadErrorCnt++;
@@ -223,11 +223,11 @@ int cEvent::evtDataLoad(u32 no)
             loadErrorCnt = 0;
             loadSubState++;
             /* fall through */
-        case 1:
+        case 1: /* until it is loaded */
             if (Adx.isAsyncReadAllocEnd(loadSubId, &motFile[motFileCnt].mot, &size) == 1)
                 loadSubState++;
             break;
-        case 2:
+        case 2: /* its sequence */
             loadSubId = Adx.asyncReadAlloc(motFile[motFileCnt].seqFileNo, cMemory::HEAP_DEFAULT);
             if (loadSubId < -1) {
                 loadErrorCnt++;
@@ -236,7 +236,7 @@ int cEvent::evtDataLoad(u32 no)
             loadErrorCnt = 0;
             loadSubState++;
             /* fall through */
-        case 3:
+        case 3: /* until it is loaded; more files = 0 */
             if (Adx.isAsyncReadAllocEnd(loadSubId, &motFile[motFileCnt].seq, &size) != 1)
                 return 0;
             motFileCnt++;
@@ -245,7 +245,7 @@ int cEvent::evtDataLoad(u32 no)
             else
                 loadSubState++;
             break;
-        case 4:
+        case 4: /* all are loaded */
             if (useCockpit == 1) {
                 motFileCnt = 0;
                 loadSubState = 0;
@@ -258,29 +258,29 @@ int cEvent::evtDataLoad(u32 no)
             break;
         }
         break;
-    case 7:
+    case 7: /* prepares the cockpit, if a command uses it */
         if (!useCockpit) {
             motFileCnt = 0;
             loadSubState = 0;
             loadState++;
         } else {
             switch (loadSubState) {
-            case 0:
+            case 0: /* its event display */
                 if (!Game.get_pRoom()->get_pCockpit()->get_Event()->initEvent((EventType)cockpitType, cockpitNo))
                     return 0;
                 loadSubState++;
                 /* fall through */
-            case 1:
+            case 1: /* until it is ready */
                 if (Game.get_pRoom()->get_pCockpit()->get_Event()->isEndInit() != 1)
                     return 0;
                 loadSubState++;
                 break;
-            case 2:
+            case 2: /* its bars above and below the image */
                 if (!Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEv_init(cockpitNo))
                     return 0;
                 loadSubState++;
                 /* fall through */
-            case 3:
+            case 3: /* until they are ready */
                 if (Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEv_isEndInit() != 1)
                     return 0;
                 loadState++;
@@ -289,7 +289,7 @@ int cEvent::evtDataLoad(u32 no)
             break;
         }
         /* fall through */
-    case 8:
+    case 8: /* prepares the door, if a command uses it */
         if (!useDoor) {
             loadSubState = 0;
             loadState++;
@@ -309,7 +309,7 @@ int cEvent::evtDataLoad(u32 no)
             break;
         }
         /* fall through */
-    case 9:
+    case 9: /* loads the texture of the cinema scope, if it is used */
         if (useCinemaScope) {
             if (!useDoor)
                 tex = 1;
@@ -338,6 +338,7 @@ int cEvent::evtDataLoad(u32 no)
     return 0;
 }
 
+/* Looks for what the commands of the cutscene need: motion files, the cockpit, the door. */
 int cEvent::evtDataLoadSub(EVENT_COMMAND_LIST *list)
 {
     if (playing) {
@@ -410,7 +411,7 @@ int cEvent::evtCamDataLoad(u32 no)
     u32 size;
 
     switch (camLoadState) {
-    case 0:
+    case 0: /* starts loading */
         camLoadId = Adx.asyncReadAlloc(no, cMemory::HEAP_DEFAULT);
         if (camLoadId < -1) {
             loadErrorCnt++;
@@ -419,7 +420,7 @@ int cEvent::evtCamDataLoad(u32 no)
         loadErrorCnt = 0;
         camLoadState++;
         /* fall through */
-    case 1:
+    case 1: /* until it is loaded */
         if (Adx.isAsyncReadAllocEnd(camLoadId, (void **)&camFile[0].data, &size) != 1)
             return 0;
         camLoadState = 0;
@@ -926,7 +927,7 @@ int cEvent::evtMove(u32 move)
     if (playing != 1)
         return 0;
     switch (moveState) {
-    case MOVE_INIT: {
+    case MOVE_INIT: { /* starts to load the music; without a sound file the cutscene starts at once */
         evtStartLight(PlCtrl.pPl->getId());
         streamWait = 0;
         if (file[0].sound) {
@@ -955,7 +956,7 @@ int cEvent::evtMove(u32 move)
         }
         break;
     }
-    case MOVE_WAIT_STREAM: {
+    case MOVE_WAIT_STREAM: { /* until the music is ready; then motions, vibration and effects start */
         if (channel != cADX::CHANNEL_NONE) {
             streamWait++;
             if (streamWait <= STREAM_WAIT_MAX) {
@@ -997,7 +998,7 @@ int cEvent::evtMove(u32 move)
         moveState++;
     }
         /* fall through */
-    case MOVE_PLAY:
+    case MOVE_PLAY: /* runs the commands, then checks for the end */
         if (!ending) {
             u32 modelNo = 0;
             VEC lightPos;
@@ -1086,7 +1087,7 @@ int cEvent::evtMove(u32 move)
             }
         }
         switch (endState) {
-        case 0:
+        case 0: /* until 20 frames before the end, or until the player skips it */
             if (endFrame == frame + 20 ||
                 (!Flg_ck(Sys.debugFlag, DBG_TXT_EMSET) && PadCheck.checkPad(cPadCheck::BUTTON_SKIP, cPadCheck::TIMING_PUSH))) {
                 Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->BlackOutIN(20.0f);
@@ -1094,22 +1095,22 @@ int cEvent::evtMove(u32 move)
             }
             endCnt = 0;
             break;
-        case 1:
+        case 1: /* until the screen is black */
             endCnt++;
             if (endCnt >= 25)
                 endState++;
             break;
-        case 2:
+        case 2: /* the commands stop */
             ending = 1;
             endState++;
             break;
-        case 3:
+        case 3: /* restores the battle */
             evtExit();
             endState++;
             if (cameraNo == CAMERA_91D)
                 effect_sys.eff_del(EFF_R010_START, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
             /* fall through */
-        case 4:
+        case 4: /* until the cockpit is ready */
             if (Game.get_pRoom()->get_pCockpit()->isALLEventInitOK() != 1)
                 return 0;
             if (cinemaTex) {
@@ -1276,15 +1277,16 @@ int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
     return 0;
 }
 
+/* One frame of a scenery model: plays its motions one after the other. */
 int cEvent::evtScrMdlMove(EVT_WORK *w, u32 no, u32 move)
 {
     if (move == 1) {
         switch (model[no].motSet) {
-        case 0:
+        case 0: /* starts the next motion */
             model[no].scrMdl->motion.setMotion(model[no].mot, w->motNo[model[no].motIdx], NULL, 0, model[no].seq, w->motNo[model[no].motIdx], 0.0f, 0.0f, 0);
             model[no].motSet++;
             /* fall through */
-        case 1:
+        case 1: /* until it ends */
             if (model[no].scrMdl->motion.moveMotion()) {
                 model[no].motIdx++;
                 if (model[no].motIdx < w->motNum)

@@ -457,11 +457,12 @@ void cCamera::ReqSeqEvent(int no)
 {
 }
 
+/* Moves ofs_cam_data evenly from its present values to those of the entry. */
 void cCamera::SeqEventLiner(EV_CAMERA_WORK *work)
 {
     OFS_CAM_DATA *ofs = &ofs_cam_data;
     switch (work->step) {
-    case 0:
+    case 0: /* keeps the start values */
         ofs->startHeight = ofs->height;
         ofs->startDist = ofs->dist;
         ofs->startTargetY = ofs->targetY;
@@ -473,7 +474,7 @@ void cCamera::SeqEventLiner(EV_CAMERA_WORK *work)
         work->frame = 1;
         work->step++;
         /* fall through */
-    case 1:
+    case 1: /* until the time is over: moves the values */
         Liner(&ofs->height, ofs->startHeight, work->height, work->frame, work->time);
         Liner(&ofs->dist, ofs->startDist, work->dist, work->frame, work->time);
         Liner(&ofs->targetY, ofs->startTargetY, work->targetY, work->frame, work->time);
@@ -487,7 +488,7 @@ void cCamera::SeqEventLiner(EV_CAMERA_WORK *work)
         if (work->frame == work->time + 1)
             work->step++;
         break;
-    case 2:
+    case 2: /* the next entry */
         work->step = 0;
         seqIndex++;
         if (seqIndex == SEQ_WORK_MAX)
@@ -500,19 +501,19 @@ void cCamera::SeqEventLiner(EV_CAMERA_WORK *work)
 void cCamera::SeqEventStop(EV_CAMERA_WORK *work)
 {
     switch (work->step) {
-    case 0:
+    case 0: /* fixes the camera */
         isFixed = 1;
         work->frame = 1;
         work->step++;
         /* fall through */
-    case 1:
+    case 1: /* until the time is over */
         work->frame++;
         if (work->frame == work->time + 1) {
             isFixed = 0;
             work->step++;
         }
         break;
-    case 2:
+    case 2: /* the next entry */
         work->step = 0;
         seqIndex++;
         if (seqIndex == SEQ_WORK_MAX) {
@@ -527,16 +528,16 @@ void cCamera::SeqEventStop(EV_CAMERA_WORK *work)
 void cCamera::SeqEventWait(EV_CAMERA_WORK *work)
 {
     switch (work->step) {
-    case 0:
+    case 0: /* starts to wait */
         work->frame = 1;
         work->step = 1;
         /* fall through */
-    case 1:
+    case 1: /* until the time is over */
         work->frame++;
         if (work->frame == work->time + 1)
             work->step++;
         break;
-    case 2:
+    case 2: /* the next entry */
         work->step = 0;
         seqIndex++;
         if (seqIndex == SEQ_WORK_MAX)
@@ -810,11 +811,12 @@ void cCamera::CopyEVCAM_DATA(EVCAM_DATA *to, EVCAM_DATA *from)
     to->angY = from->angY;
 }
 
+/* KIND_PL: follows the player; the distance, height and offset change evenly to those of the next step. */
 void cCamera::EventCameraPL(volatile EVCAM_DATA *data)
 {
     OFS_CAM_DATA *ofs = &ofs_cam_data;
     switch (evStep) {
-    case 0:
+    case 0: /* starts; a step without time ends the sequence */
         if (evTo.kind != EVCAM_DATA::KIND_PL_WAIT) {
             CamWork.isFixed = 0;
         } else {
@@ -831,7 +833,7 @@ void cCamera::EventCameraPL(volatile EVCAM_DATA *data)
             return;
         }
         /* fall through */
-    case 1:
+    case 1: /* moves towards the values of the next step, then goes on to it */
         if (evTo.kind != EVCAM_DATA::KIND_PL_WAIT) {
             Liner(&evNow.height, evFrom.height, evTo.height, evFrame, evTime);
             Liner(&evNow.dist, evFrom.dist, evTo.dist, evFrame, evTime);
@@ -870,10 +872,11 @@ void cCamera::EventCameraPL(volatile EVCAM_DATA *data)
     set_pos_view(pos, target);
 }
 
+/* KIND_PL_WAIT: the camera does not move for the time of the step. */
 void cCamera::EventCameraPLWait(volatile EVCAM_DATA *data)
 {
     switch (evStep) {
-    case 0:
+    case 0: /* fixes the camera; a step without time ends the sequence */
         CamWork.isFixed = 1;
         evFrame = 1;
         evStep++;
@@ -885,7 +888,7 @@ void cCamera::EventCameraPLWait(volatile EVCAM_DATA *data)
             return;
         }
         /* fall through */
-    case 1:
+    case 1: /* until the time is over, then the next step */
         evFrame++;
         if (evFrame == evTime + 1) {
             evStep = 0;
@@ -906,10 +909,11 @@ void cCamera::EventCameraPLWait(volatile EVCAM_DATA *data)
     set_pos_view(pos, target);
 }
 
+/* KIND_GL0: moves the position and the target evenly to those of the next step. */
 void cCamera::EventCameraGL0(volatile EVCAM_DATA *data)
 {
     switch (evStep) {
-    case 0:
+    case 0: /* starts; a step without time ends the sequence */
         CamWork.isFixed = 1;
         evTime = evTo.time;
         if (evTime == 0) {
@@ -921,7 +925,7 @@ void cCamera::EventCameraGL0(volatile EVCAM_DATA *data)
         evStep++;
         evFrame = 1;
         /* fall through */
-    case 1:
+    case 1: /* moves towards the values of the next step, then goes on to it */
         Liner(&evNow.target[0], evFrom.target[0], evTo.target[0], evFrame, evTime);
         Liner(&evNow.target[1], evFrom.target[1], evTo.target[1], evFrame, evTime);
         Liner(&evNow.target[2], evFrom.target[2], evTo.target[2], evFrame, evTime);
@@ -952,6 +956,7 @@ void cCamera::EventCameraGL0(volatile EVCAM_DATA *data)
     set_pos_view(pos, target);
 }
 
+/* KIND_GL1: the same with a target, and an angle, a distance and a height around it. */
 void cCamera::EventCameraGL1(volatile EVCAM_DATA *data)
 {
     VEC behind = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -959,7 +964,7 @@ void cCamera::EventCameraGL1(volatile EVCAM_DATA *data)
     f32 angY;
 
     switch (evStep) {
-    case 0:
+    case 0: /* starts; a step without time ends the sequence */
         CamWork.isFixed = 1;
         evTime = evTo.time;
         if (evTime == 0) {
@@ -971,7 +976,7 @@ void cCamera::EventCameraGL1(volatile EVCAM_DATA *data)
         evStep++;
         evFrame = 1;
         /* fall through */
-    case 1:
+    case 1: /* moves towards the values of the next step, then goes on to it */
         Liner(&evNow.height, evFrom.height, evTo.height, evFrame, evTime);
         Liner(&evNow.dist, evFrom.dist, evTo.dist, evFrame, evTime);
         Liner(&evNow.angY, evFrom.angY, evTo.angY, evFrame, evTime);
@@ -1016,6 +1021,7 @@ void cCamera::EventCameraGL1(volatile EVCAM_DATA *data)
     set_pos_view(pos, target);
 }
 
+/* KIND_TRACE: the same as KIND_GL1, but the target is the player. */
 void cCamera::EventCameraTrace(volatile EVCAM_DATA *data)
 {
     VEC behind = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -1023,7 +1029,7 @@ void cCamera::EventCameraTrace(volatile EVCAM_DATA *data)
     f32 angY;
 
     switch (evStep) {
-    case 0:
+    case 0: /* starts; a step without time ends the sequence */
         CamWork.isFixed = 1;
         evTime = evTo.time;
         if (evTime == 0) {
@@ -1035,7 +1041,7 @@ void cCamera::EventCameraTrace(volatile EVCAM_DATA *data)
         evStep++;
         evFrame = 1;
         /* fall through */
-    case 1:
+    case 1: /* moves towards the values of the next step, then goes on to it */
         Liner(&evNow.height, evFrom.height, evTo.height, evFrame, evTime);
         Liner(&evNow.dist, evFrom.dist, evTo.dist, evFrame, evTime);
         Liner(&evNow.angY, evFrom.angY, evTo.angY, evFrame, evTime);
@@ -1074,7 +1080,7 @@ void cCamera::EventCameraTrace(volatile EVCAM_DATA *data)
 void cCamera::EventCameraShake(volatile EVCAM_DATA *data)
 {
     switch (evStep) {
-    case 0:
+    case 0: /* starts; a step without time ends the sequence */
         CamWork.isFixed = 1;
         evTime = evTo.time;
         explPower = evTo.pos[0];
@@ -1087,7 +1093,7 @@ void cCamera::EventCameraShake(volatile EVCAM_DATA *data)
         evStep++;
         evFrame = 1;
         /* fall through */
-    case 1:
+    case 1: /* until the time is over: then the shaking and the next step start */
         evFrame++;
         if (evFrame == evTime + 1) {
             Start_Shake_Camera();
@@ -1115,6 +1121,7 @@ void cCamera::EventCameraShake(volatile EVCAM_DATA *data)
     move_expl();
 }
 
+/* Runs the current step of the camera sequence. */
 void cCamera::EventCameraMain()
 {
     switch (evNow.kind) {
@@ -1240,6 +1247,7 @@ void cCamera::DoFirstPerson()
     }
 }
 
+/* One frame of the camera: the sequences first, then the movement of the mode, unless the camera is fixed. */
 void cCamera::move()
 {
     copyVec(posOld, pos);
@@ -1308,7 +1316,7 @@ void cCamera::move_gatling()
         reqShake = 0;
     }
     switch (step) {
-    case STEP_INIT:
+    case STEP_INIT: /* only at the start of the mode */
         turnSpeed = 0.0f;
         moveFlag &= ~MOVEFLG_RUN_START;
         step = STEP_TURN_INIT;
@@ -1316,17 +1324,17 @@ void cCamera::move_gatling()
         break;
     case STEP_FOLLOW:
         switch (gatlingStep) {
-        case GATLING_INIT:
+        case GATLING_INIT: /* one frame in which the camera does not move */
             gatlingStep = GATLING_FOLLOW;
             field_0x8b8 = 0;
             break;
-        case GATLING_FOLLOW:
+        case GATLING_FOLLOW: /* stays behind the player */
             angle[1] = player->ang[1];
             Set_CameraPosition();
             break;
         }
         break;
-    case STEP_TURN_INIT: {
+    case STEP_TURN_INIT: { /* keeps the start, calculates the goal */
         isTurning = 1;
         startDist = dist;
         rotFrame = 0;
@@ -1354,7 +1362,7 @@ void cCamera::move_gatling()
         copyVec(gatlingGoal, place);
     }
         /* fall through */
-    case STEP_TURN: {
+    case STEP_TURN: { /* turns, for 24 frames */
         f32 rate = (f32)(rotFrame + 5) / (f32)rotTime;
         if (rate > 1.0f)
             rate = 1.0f;
@@ -1596,26 +1604,26 @@ void cCamera::MoveSuperComboDirection()
     sceVu0UnitMatrix(mat);
     sceVu0RotMatrixY(mat, mat, pPl->ang[1]);
     switch (scdStep) {
-    case 0:
+    case 0: /* the first position */
         sceVu0ApplyMatrix(ofs, mat[0], scdOfs1);
         capVu0AddVectorXYZ(pos, pPl->pos, ofs);
         scdStep++;
         break;
-    case 1:
+    case 1: /* until its time is over */
         break;
-    case 2:
+    case 2: /* the second position */
         sceVu0ApplyMatrix(ofs, mat[0], scdOfs2);
         capVu0AddVectorXYZ(pos, pPl->pos, ofs);
         scdStep++;
         break;
-    case 3:
+    case 3: /* until its time is over */
         break;
-    case 4:
+    case 4: /* the last position and target */
         copyVec(pos, scdPos);
         copyVec(target, scdTarget);
         scdStep++;
         break;
-    case 5:
+    case 5: /* until the end */
         break;
     }
     if (scdFrame == 9 || scdFrame == 15) {
@@ -1746,7 +1754,7 @@ void cCamera::move_expl()
     switch (explStep) {
     case EXPL_STEP_NONE:
         break;
-    case EXPL_STEP_START:
+    case EXPL_STEP_START: /* sets the strength, and how fast it gets weaker */
         switch (explKind) {
         case EXPL_SMALL:
             shakeAmp[0] = 0.71999997f;
@@ -1821,7 +1829,7 @@ void cCamera::move_expl()
         shakeReverse ^= 1;
         explStep = EXPL_STEP_MOVE;
         /* fall through */
-    case EXPL_STEP_MOVE: {
+    case EXPL_STEP_MOVE: { /* shakes, until it is weaker than shakeEnd */
         setVec(shakeTarget, target);
         setVec(shakePos, pos);
         if (shakeCountY == 3) {
@@ -1911,13 +1919,13 @@ void cCamera::move_back_rot()
         isFree = 0;
     }
     switch (step) {
-    case STEP_INIT:
+    case STEP_INIT: /* back to following */
         step = STEP_FOLLOW;
         moveFlag &= ~MOVEFLG_RUN_START;
         waitTime = 0;
         turnSpeed = 0.0f;
         /* fall through */
-    case STEP_FOLLOW:
+    case STEP_FOLLOW: /* follows the player and turns slowly behind him while he runs */
         stickAngle = 0.0f;
         Set_Pl_to_Cam();
         if (plAction.isRun) {
@@ -1958,7 +1966,7 @@ void cCamera::move_back_rot()
         Set_CameraPosition();
         move_expl();
         break;
-    case STEP_TURN_INIT: {
+    case STEP_TURN_INIT: { /* the camera button was pressed: keeps the start, calculates the goal */
         isTurning = 1;
         startDist = dist;
         rotFrame = 0;
@@ -1981,7 +1989,7 @@ void cCamera::move_back_rot()
         step = STEP_TURN;
     }
         /* fall through */
-    case STEP_TURN: {
+    case STEP_TURN: { /* turns, for 8 frames */
         f32 oldAngle = angle[1];
         f32 rate = (f32)(rotFrame + 5) / (f32)rotTime;
         if (rate > 1.0f)
@@ -2014,7 +2022,7 @@ void cCamera::move_back_rot()
         move_expl();
         break;
     }
-    case STEP_FREE:
+    case STEP_FREE: /* turned and raised by the right stick, until it is not moved sideways any more */
         if (koyuuCamFlgs[koyuuNo][pPl->get_PlId()] == 1 && plAction.isRyuha && !isFixed &&
             !Flg_ck(Sys.sysFlag, SYS_MOT_EVENT)) {
             CamWork.StopSeqEvent(5, ofs_cam_data.defHeight, ofs_cam_data.defDist, ofs_cam_data.defTargetY,
@@ -2080,13 +2088,13 @@ void cCamera::move_dolly()
     stickAngle = 0.0f;
     isTurned = 0;
     switch (step) {
-    case STEP_INIT:
+    case STEP_INIT: /* back to following */
         step = STEP_FOLLOW;
         waitTime = 0;
         field_0x522 = 0;
         field_0x520 = 0;
         /* fall through */
-    case STEP_FOLLOW:
+    case STEP_FOLLOW: /* follows the player without turning */
         stickAngle = 0.0f;
         if (Sys.pad[0].leftX == 0 && Sys.pad[0].leftY == 0) {
             field_0x522 = 0;
@@ -2117,7 +2125,7 @@ void cCamera::move_dolly()
         Set_CameraPosition();
         move_expl();
         break;
-    case STEP_TURN_INIT:
+    case STEP_TURN_INIT: /* keeps the start, calculates the goal */
         isTurning = 1;
         startDist = dist;
         rotFrame = 0;
@@ -2133,7 +2141,7 @@ void cCamera::move_dolly()
         goalStickAngle = Sys.pad[0].angle;
         step = STEP_TURN;
         /* fall through */
-    case STEP_TURN: {
+    case STEP_TURN: { /* turns behind the player, for 10 frames */
         f32 rate = rotFrame / 10.0f;
         f32 oldAngle = angle[1];
         from.quaternion_set(up, Adjust_theta(startAngle[1] - goalAngle[1]));

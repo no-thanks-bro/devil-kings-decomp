@@ -29,9 +29,9 @@ enum
     EFF_RYUHA0 = 0xCD,
     EFF_H_ATTACK_JUMP = 0xCE,
     EFF_SP_COMBO = 0xCF,
-    EFF_RYUHA1_HIT = 0xD0,
+    EFF_RYUHA1_ATTACK = 0xD0,
     EFF_RYUHA1_WEP = 0xD1,
-    EFF_RYUHA1_HIT_2 = 0xD2,
+    EFF_RYUHA1_ATTACK_2 = 0xD2,
     EFF_RYUHA1 = 0xD5,
     EFF_SHOT_HAND = 0x1AC,
     EFF_GROUND_HIT_WATER = 0x212,
@@ -794,9 +794,9 @@ void cPl04::r1_Attack_ryuha1()
             }
         }
         if (motFramePassCheck(30.0f) == 1)
-            effect_sys.emi_set(EFF_RYUHA1_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+            effect_sys.emi_set(EFF_RYUHA1_ATTACK, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (motFramePassCheck(59.0f) == 1)
-            effect_sys.emi_set(EFF_RYUHA1_HIT_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+            effect_sys.emi_set(EFF_RYUHA1_ATTACK_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         seq = motion.motion[MOTION_HALF_0].seqFlag;
         checkPadChangeAction(&seq);
         if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))

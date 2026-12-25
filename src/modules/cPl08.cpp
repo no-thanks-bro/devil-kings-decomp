@@ -59,7 +59,7 @@ enum
     EFF_BARE_RUN = 0x21F,
     EFF_RYUHA3_WEP5 = 0x242,
     EFF_H_ATTACK_JUMP_WEP = 0x28F,
-    EFF_RYUHA0_HIT = 0x2B0,
+    EFF_RYUHA0_ATTACK = 0x2B0,
     EFF_RYUHA1 = 0x2B1,
     EFF_RYUHA1_WEP = 0x2B2,
     EFF_WEP_L = 0x2B3,
@@ -81,7 +81,7 @@ enum
     EFF_SP_COMBO_BODY = 0x3AB,
     EFF_SP_COMBO = 0x3AC,
     EFF_SP_COMBO_WEP = 0x3AD,
-    EFF_SP_COMBO_HAND = 0x3AE,
+    EFF_SP_COMBO_WRIST = 0x3AE,
     EFF_SP_COMBO_4 = 0x3AF,
     EFF_RYUHA5 = 0x3B5,
     EFF_RYUHA5_START = 0x410,
@@ -736,7 +736,7 @@ void cPl08::r1_Attack_ryuha0()
             effect_sys.emi_set(EFF_RYUHA0_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this,
                                0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (motFramePassCheck(50.0f) == 1)
-            effect_sys.emi_set(EFF_RYUHA0_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+            effect_sys.emi_set(EFF_RYUHA0_ATTACK, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (motFramePassCheck(43.0f) == 1)
             attackStep = 2;
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA0);
@@ -1139,7 +1139,7 @@ void cPl08::r1_spCombo()
             effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             effect_sys.emi_set(EFF_SP_COMBO_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this,
                                0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-            effect_sys.emi_set(EFF_SP_COMBO_HAND, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_L)->worldMat, this,
+            effect_sys.emi_set(EFF_SP_COMBO_WRIST, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_L)->worldMat, this,
                                0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             effect_sys.emi_set(EFF_SP_COMBO_4, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             wep1On = 0;

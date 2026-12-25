@@ -55,7 +55,7 @@ enum
     EFF_GROUND_HIT_WATER = 0x152,
     EFF_RYUHA3_GROUND = 0x153,
     EFF_RYUHA3_SHOT = 0x154,
-    EFF_RYUHA4_FOREARM = 0x184,
+    EFF_RYUHA4_WRIST = 0x184,
     EFF_SP_COMBO_BODY = 0x185,
     EFF_SP_COMBO_HAND = 0x186,
     EFF_SP_COMBO_GROUND = 0x188,
@@ -1272,7 +1272,7 @@ void cPl07::r1_Attack_ryuha4()
         speedY = 0.0f;
         gravity = 0.0f;
         effect_sys.emi_set(EFF_RYUHA4_HAND_L, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_RYUHA4_FOREARM, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_RYUHA4_WRIST, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_USERYUHA, 1, pos);
         /* fall through */
     case 4: /* at the end of a round: button pressed = again, six rounds at most */
@@ -1288,7 +1288,7 @@ void cPl07::r1_Attack_ryuha4()
                     timer2 = 0;
                     timer3 = 0;
                     effect_sys.emi_set(EFF_RYUHA4_HAND_L, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                    effect_sys.emi_set(EFF_RYUHA4_FOREARM, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                    effect_sys.emi_set(EFF_RYUHA4_WRIST, NULL, NULL, getPartsPtr(PL_PARTS_WRIST_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 }
                 break;
             }

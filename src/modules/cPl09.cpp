@@ -38,7 +38,7 @@ enum
 enum
 {
     EFF_CHAIN = 0x19, /* the chain from the hand to the weapon */
-    EFF_L_ATTACK_FOOT = 0xA1,
+    EFF_L_ATTACK_KNEE = 0xA1,
     EFF_NO_RYUHA3 = 0x113, /* he wanted to vanish and could not */
     EFF_SP_COMBO_END = 0x122,
     EFF_SP_COMBO_3 = 0x13C,
@@ -524,10 +524,10 @@ void cPl09::r1_lAttack()
             } else {
                 u32 flag = motion.motion[MOTION_HALF_0].seqFlag;
                 if (flag & SEQ_FOOT_L)
-                    effect_sys.emi_set(EFF_L_ATTACK_FOOT, NULL, NULL, getPartsPtr(PL_PARTS_KNEE_L)->worldMat, this, 0,
+                    effect_sys.emi_set(EFF_L_ATTACK_KNEE, NULL, NULL, getPartsPtr(PL_PARTS_KNEE_L)->worldMat, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, cEFF_SYSTEM::EMI_SET_KEEP, 2);
                 if (flag & SEQ_FOOT_R)
-                    effect_sys.emi_set(EFF_L_ATTACK_FOOT, NULL, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, 0,
+                    effect_sys.emi_set(EFF_L_ATTACK_KNEE, NULL, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, cEFF_SYSTEM::EMI_SET_KEEP, 2);
             }
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;

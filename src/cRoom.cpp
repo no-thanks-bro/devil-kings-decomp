@@ -18,7 +18,7 @@ f32 WaterYTbl[] = {
     -10000.0f, -10000.0f, -10000.0f, -10000.0f, -10000.0f, -10000.0f, -10000.0f, -10000.0f
 };
 
-/* The music at the start, for each scenery: numbers of cADX::playStream(). */
+/* The music at the start, by scenery: numbers for cADX::playStream(). */
 u32 StageStartBGMFilecodeTbl[] = {
     11, 12, 13, 14, 15, 16, 17, 18, 19, 47, 19, 22, 23, 24, 25, 26,
     27, 11, 26, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,
@@ -96,14 +96,14 @@ int RoomEnemyArmyTbl[] = {
 
 #define SOURCE_FILE "D:/muhon/prog/cRoom.cpp"
 
-/* Gives an object of the battle back. */
+/* Deletes an object of the battle. */
 #define DELETE_OBJ(obj, line)                                                      \
     Memory.set_heapKindCheckFlag(1);                                               \
     Memory.freeHeapKindCheck(obj, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, line);    \
     Memory.set_heapKindCheckFlag(0);                                               \
     delete obj
 
-/* A flag of STOP_FLAG in its word of Sys.stopFlag. */
+/* The bit of a STOP_FLAG in its word of Sys.stopFlag. */
 #define STOP_BIT(no) (0x80000000 >> ((no) & 31))
 
 enum
@@ -117,7 +117,7 @@ enum
     FILE_SND_STAGE_TOP = 2448, /* three files for each stage */
     FILE_ROOM_DATA_TOP = 5292,
     FILE_ROOT_TOP = 5465,
-    /* the two words of Sys.stopFlag in a pause: everything stands still but these */
+    /* the two words of Sys.stopFlag during a pause: everything stops except these */
     STOP_PAUSE_0 = ~(STOP_BIT(STOP_VIBRATE) | STOP_BIT(STOP_ALPHA_FOG)),
     STOP_PAD_DISCONNECT_0 = ~STOP_BIT(STOP_ALPHA_FOG),
     STOP_PAUSE_1 = ~(STOP_BIT(STOP_STAGE) | STOP_BIT(STOP_SCROLL_DISP))
@@ -138,7 +138,7 @@ cRoom::~cRoom()
 {
 }
 
-/* 1 = the battle is over and everything is given back. */
+/* Returns 1 when the battle is over and everything is freed. */
 int cRoom::execute()
 {
     int end = 0;
@@ -161,6 +161,7 @@ int cRoom::execute()
     return end;
 }
 
+/* Runs the states of the loading (INIT_STEP) one after the other, until STATE_MAIN. Does not return before that. */
 void cRoom::init()
 {
     while (state == STATE_INIT) {
@@ -436,7 +437,7 @@ void cRoom::dllUnLoad()
         DLLManager.unloadDLL(file);
 }
 
-/* Ends all sounds and asks for those of the battle. */
+/* Stops all sounds and requests those of the battle. */
 void cRoom::init0()
 {
     Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
@@ -477,7 +478,7 @@ void cRoom::init0()
         set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM_2, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
     } else if (Game.get_roomNo() == STAGE_DEFENCE) {
         switch (EmCtrl.ckR010EmComData()) {
-        case 0: /* the player's own army is that of Oda */
+        case 0: /* the player's own army is Oda's */
             set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
             break;
         case 1:
@@ -504,7 +505,7 @@ void cRoom::init0_1()
     step = INIT_STREAM_WAIT;
 }
 
-/* Waits until the music of the menus has faded away. */
+/* Waits until the music of the menus has faded out. */
 void cRoom::init0_2()
 {
     u32 i;
@@ -518,7 +519,7 @@ void cRoom::init0_2()
         step = INIT_LOAD;
 }
 
-/* Loads the paths of the stage. */
+/* Loads the routes of the stage. */
 inline void loadRootFile(cEmCtrl *ctrl)
 {
     ctrl->root.init();
@@ -529,7 +530,7 @@ inline void loadRootFile(cEmCtrl *ctrl)
     pkRootOffsetToPhysicalAddress(ctrl->rootFile);
 }
 
-/* Loads the models, the scenery and everything else, and makes the objects of the battle. */
+/* Loads the models, the scenery and everything else, and creates the objects of the battle. */
 void cRoom::init1()
 {
     roomData = NULL;
@@ -610,6 +611,7 @@ void cRoom::init3()
     step = INIT_LOADING_END;
 }
 
+/* One frame of the battle: controller warning and pause first, then everything that moves, then the frame counters. */
 void cRoom::main()
 {
     if (!Flg_ck(Sys.sysFlag, SYS_EVENT_WAIT)) {
@@ -669,13 +671,14 @@ void cRoom::main()
         && !Flg_ck(Sys.roomFlag, ROOM_FLAG_WIN_MSG) && !Flg_ck(Sys.sysFlag, SYS_PAD_DISCONNECT))
         resultFrameCnt++;
     if (Flg_ck(Sys.roomFlag, ROOM_FLAG_WIN)) {
-        /* here the time is always the same: four minutes */
+        /* the time of this stage is always four minutes */
         if (Game.get_room() == STAGE_DEFENCE)
             resultFrameCnt = 14400;
         Game.battleFrame = resultFrameCnt;
     }
 }
 
+/* Frees everything in one call; released is set in the next call. */
 void cRoom::release()
 {
     u32 i;
@@ -732,7 +735,7 @@ void cRoom::release()
     }
 }
 
-/* Back to the title when the player has chosen it in the pause. */
+/* Returns to the title when the player has selected it in the pause menu. */
 void cRoom::pauseIDMove()
 {
     if (Flg_ck(Sys.sysFlag, SYS_PAUSE)) {
@@ -748,7 +751,7 @@ void cRoom::loadNoFreeStageData()
 {
 }
 
-/* Loads the file of the room and gives each part of it to its owner. */
+/* Loads the file of the room and passes each part of it to its owner. */
 void cRoom::roomDataSet()
 {
     u8 no = scrNo;

@@ -38,8 +38,8 @@ public:
     u8 ryuhaCount;        /* 0x16F6: special attack 1: how often the button was pressed; special attack 3: frames since the attack */
     u8 ryuhaKeyMax;       /* 0x16F7: special attack 1: how often it must be pressed in all for the next round */
     u8 endEffOn;          /* 0x16F8: the effect at the end of special attack 3 is active */
-    u8 shotMotionNo;      /* 0x16F9: special attack 3: the motion of the current attack */
-    s16 aimTime;          /* 0x16FA: special attack 3: frames until it ends by itself */
+    u8 attackMotionNo;    /* 0x16F9: special attack 3: the motion of the current attack */
+    s16 readyTime;        /* 0x16FA: special attack 3: frames until it ends by itself */
     s16 wepEffTimer;      /* 0x16FC: counts to 100: the effects of the weapons 2 and 5 */
     /* size 0x1700 */
 };

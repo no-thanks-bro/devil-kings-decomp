@@ -41,7 +41,7 @@ enum
     EFF_RYUHA0_WEP_2 = 0x2E6,
     EFF_RYUHA0 = 0x2E7,
     EFF_RYUHA1 = 0x2E8,
-    EFF_RYUHA1_HIT = 0x2E9,
+    EFF_RYUHA1_ATTACK = 0x2E9,
     EFF_RYUHA2 = 0x2EB,
     EFF_RYUHA3_GROUND = 0x2EC,
     EFF_RYUHA3 = 0x2ED,
@@ -598,7 +598,7 @@ void cPl12::r1_Attack_ryuha1()
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
             else if (motFramePassCheck(30.0f))
-                effect_sys.emi_set(EFF_RYUHA1_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA1_ATTACK, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motFramePassCheck(34.0f))
                 attackStep++;
         }
