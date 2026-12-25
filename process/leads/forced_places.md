@@ -112,6 +112,12 @@ stops this and both stay. A block that is there once, in FRONT of its second use
   `= convert[stage][1]` (never read): 96.2%, gone too late; `else stage = convert[stage][0]` 94.1%.
 - cStageSelect `init`, `bit = 1`: `$t0` is the register of `bit` in the loops of the first cases, and in the last three cases the 1 is in `$t0` too, though `$a0` is free.
 - `permute.py`, 4 minutes each: type10 from the block twice with `cell` (4,352 versions): nothing above the 89.4% of the start. `move` without the `else`: 86.7% at best, with a senseless cast to `float`. Not run in this pass: `select_TECH`, `select_WEAPON`, type09, `init`.
+Rulings on these places:
+- cWeaponSelect `goto leave_list` (was `back`, `select_TECH`), `goto show_weapon` (was `select`, `select_WEAPON`), `goto hide` (was `off`, type10): no `FAKE`; the block stood there once, with two ways in.
+- cWeaponSelect type09 (`cell`): stays `FAKE`.
+- cStageSelect `init`, the three `bit = 1`: stay `FAKE`.
+- cStageSelect `move`, `else special = STAGE_NONE`: stays `FAKE`.
+
 ## 25 December, fourth pass: outside of the menus, from the game's assembly
 
 - Solved: mc `mcSetFileWorkArea`: `buf` itself is the cursor and `data = req->data;` is read back (`idioms.md`).

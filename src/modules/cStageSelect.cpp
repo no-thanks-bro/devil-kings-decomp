@@ -327,7 +327,7 @@ void cStageSelect::ConquestProcessing()
         switch (wk->step) {
         case SS_STEP_OFF:
             break;
-        case CONQUEST_GLOW_1:
+        case CONQUEST_GLOW_1: /* the effect, three times */
         case CONQUEST_GLOW_2:
         case CONQUEST_GLOW_3:
             wk->timer--;
@@ -337,7 +337,7 @@ void cStageSelect::ConquestProcessing()
                 SetupAuraEffect(EFFECT_CONQUEST, wk->kind, 23);
             }
             break;
-        case CONQUEST_GLOW_LAST:
+        case CONQUEST_GLOW_LAST: /* another one at the end */
             wk->timer--;
             if (wk->timer <= 0) {
                 wk->timer = 1;
@@ -389,7 +389,7 @@ void cStageSelect::DecideProcessing()
     switch (wk->step) {
     case SS_STEP_OFF:
         break;
-    case DECIDE_GLOW_1:
+    case DECIDE_GLOW_1: /* the effect, six times */
     case DECIDE_GLOW_2:
     case DECIDE_GLOW_3:
     case DECIDE_GLOW_4:
@@ -668,7 +668,7 @@ void cStageSelect::after_result_main()
 
     commonMove();
     switch (moveStep) {
-    case MOVE_STEP_START:
+    case MOVE_STEP_START: /* until the text about the beaten lord comes; STEP_AFTER_RESULT_2 has none */
         if (step == STEP_AFTER_RESULT_2) {
             moveStep = RESULT_CHANGE;
             subStep = RESULT_NEXT;
@@ -697,13 +697,13 @@ void cStageSelect::after_result_main()
             break;
         }
         break;
-    case RESULT_CHANGE:
+    case RESULT_CHANGE: /* the countries change hands */
         switch (subStep) {
         case SUB_STEP_START:
             subStep++;
             timer = 90;
             break;
-        case RESULT_WAIT:
+        case RESULT_WAIT: /* until the countries that were won flash */
             timer--;
             if (timer <= 0) {
                 subStep++;
@@ -724,7 +724,7 @@ void cStageSelect::after_result_main()
                 }
             }
             break;
-        case RESULT_FLASH:
+        case RESULT_FLASH: /* they flash, with a sound */
             if (flashState[FLASH_ATTACK] == FLASH_END) {
                 subStep++;
                 timer = 40;
@@ -743,7 +743,7 @@ void cStageSelect::after_result_main()
                 }
             }
             break;
-        case RESULT_OWN_WAIT:
+        case RESULT_OWN_WAIT: /* until all countries of the player flash */
             timer--;
             if (timer <= 0) {
                 subStep++;
@@ -759,7 +759,7 @@ void cStageSelect::after_result_main()
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_CONQUEST_END, 0);
             }
             break;
-        case RESULT_OWN_FLASH:
+        case RESULT_OWN_FLASH: /* they flash */
             if (flashState[FLASH_OWN] == FLASH_END) {
                 subStep++;
                 timer = 120;
@@ -770,7 +770,7 @@ void cStageSelect::after_result_main()
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_MSG_2, 0);
             }
             break;
-        case RESULT_READ:
+        case RESULT_READ: /* the text stays; after 30 frames a button ends it */
             timer--;
             if (timer < 90) {
                 if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -779,7 +779,7 @@ void cStageSelect::after_result_main()
                     subStep++;
             }
             break;
-        case RESULT_NEXT:
+        case RESULT_NEXT: /* who fights next? */
             for (i = 0; i < GENERAL_MAX; i++)
                 generalBackup[i] = SELECT_PLAYER.general[i];
             for (i = 0; i < COUNTRY_MAX; i++)
@@ -820,7 +820,7 @@ void cStageSelect::after_defence_main()
 
     commonMove();
     switch (moveStep) {
-    case MOVE_STEP_START:
+    case MOVE_STEP_START: /* the fire burns, then the text comes */
         switch (subStep) {
         case SUB_STEP_START:
             subStep++;
@@ -845,12 +845,13 @@ void cStageSelect::after_defence_main()
             break;
         }
         break;
-    case DEFENDED_END:
+    case DEFENDED_END: /* until the next battle */
         switch (subStep) {
         case SUB_STEP_START:
             subStep++;
             timer = 120;
-        case DEFENDED_FIRE:
+            /* fall through */
+        case DEFENDED_FIRE: /* until the fire goes out */
             timer--;
             if (timer <= 0) {
                 subStep++;
@@ -859,7 +860,7 @@ void cStageSelect::after_defence_main()
                 fireWk.action = SS_OFF;
             }
             break;
-        case DEFENDED_FIRE_OUT:
+        case DEFENDED_FIRE_OUT: /* until the text goes */
             timer--;
             if (timer <= 0) {
                 subStep++;
@@ -868,7 +869,7 @@ void cStageSelect::after_defence_main()
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_MSG, 0);
             }
             break;
-        case DEFENDED_READ:
+        case DEFENDED_READ: /* a pause; after 30 frames a button ends it */
             timer--;
             if (timer < 90) {
                 if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -877,7 +878,7 @@ void cStageSelect::after_defence_main()
                     subStep++;
             }
             break;
-        case DEFENDED_NEXT:
+        case DEFENDED_NEXT: /* who fights next? */
             for (i = 0; i < GENERAL_MAX; i++)
                 generalBackup[i] = SELECT_PLAYER.general[i];
             for (i = 0; i < COUNTRY_MAX; i++)
@@ -964,7 +965,7 @@ void cStageSelect::defence_main()
         warning[0].step = SS_STEP_ON;
         warning[0].timer = 30;
         break;
-    case ATTACK_MSG_1:
+    case ATTACK_MSG_1: /* until the first text is read; after 30 frames a button ends it */
         timer--;
         if (timer < 150) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -978,7 +979,7 @@ void cStageSelect::defence_main()
             }
         }
         break;
-    case ATTACK_MSG_2:
+    case ATTACK_MSG_2: /* the second one, in the same way */
         timer--;
         if (timer < 210) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -993,7 +994,7 @@ void cStageSelect::defence_main()
             }
         }
         break;
-    case ATTACK_SLIDE:
+    case ATTACK_SLIDE: /* the panel comes in */
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1016,7 +1017,7 @@ void cStageSelect::defence_main()
             }
         }
         break;
-    case ATTACK_VOICE:
+    case ATTACK_VOICE: /* the character speaks, and the stage is chosen */
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1035,7 +1036,7 @@ void cStageSelect::defence_main()
             loadWk.request = 1;
         }
         break;
-    default:
+    default: /* never reached */
         timer--;
         if (timer <= 0) {
             step = STEP_MAIN;
@@ -1140,7 +1141,7 @@ void cStageSelect::honnouji_main()
         warning[0].step = SS_STEP_ON;
         warning[0].timer = 30;
         break;
-    case ATTACK_MSG_1:
+    case ATTACK_MSG_1: /* until the first text is read; after 30 frames a button ends it */
         timer--;
         if (timer < 150) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -1161,7 +1162,7 @@ void cStageSelect::honnouji_main()
             }
         }
         break;
-    case ATTACK_MSG_2:
+    case ATTACK_MSG_2: /* the second one, in the same way */
         timer--;
         if (timer < 210) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -1176,7 +1177,7 @@ void cStageSelect::honnouji_main()
             }
         }
         break;
-    case ATTACK_SLIDE:
+    case ATTACK_SLIDE: /* the panel comes in */
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1192,7 +1193,7 @@ void cStageSelect::honnouji_main()
             SndSE.seReq2D(Game.get_core0BankNo(), SE_SLIDE, 0);
         }
         break;
-    case ATTACK_VOICE:
+    case ATTACK_VOICE: /* the character speaks, and the stage is chosen */
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1223,7 +1224,7 @@ void cStageSelect::honnouji_main()
             loadWk.request = 1;
         }
         break;
-    default:
+    default: /* never reached */
         timer--;
         if (timer <= 0) {
             step = STEP_MAIN;
@@ -1244,7 +1245,7 @@ void cStageSelect::cpu_battle_main()
     u8 targetMsgNo = convert_after_result_msg_data[cpuTargetNo];
 
     switch (moveStep) {
-    case MOVE_STEP_START:
+    case MOVE_STEP_START: /* the text: who attacks whom */
         moveStep++;
         if (Rnd() < 51)
             msgKind = MSG_CPU_COUNTER;
@@ -1259,7 +1260,7 @@ void cStageSelect::cpu_battle_main()
         bg[BG_ATTACKING].kind = SLIDE_ATTACKING_IN;
         bg[BG_ATTACKING].timer = 40;
         break;
-    case CPU_READ:
+    case CPU_READ: /* until it is read; the swords come on the countries of both */
         timer--;
         if (timer == 40) {
             for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
@@ -1289,7 +1290,7 @@ void cStageSelect::cpu_battle_main()
             }
         }
         break;
-    case CPU_FIRE:
+    case CPU_FIRE: /* the countries of the lord who is attacked burn; at the end they change hands */
         timer--;
         if (timer < 10) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -1305,7 +1306,7 @@ void cStageSelect::cpu_battle_main()
             }
         }
         break;
-    case CPU_CHANGE:
+    case CPU_CHANGE: /* until the fire is out */
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1334,7 +1335,7 @@ void cStageSelect::cpu_battle_main()
         bg[BG_ATTACKING].kind = SLIDE_ATTACKING_OUT;
         bg[BG_ATTACKING].timer = 40;
         break;
-    case CPU_FLASH:
+    case CPU_FLASH: /* the countries of both flash, then the text: who has won */
         if (flashState[FLASH_LOSER] == FLASH_END) {
             moveStep++;
             timer = 120;
@@ -1343,7 +1344,7 @@ void cStageSelect::cpu_battle_main()
             SndSE.seReq2D(Game.get_core0BankNo(), SE_CPU_BATTLE_END, 0);
         }
         break;
-    case CPU_READ_END:
+    case CPU_READ_END: /* until it is read, then who fights next? */
         timer--;
         if (timer < 90) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -1397,7 +1398,8 @@ void cStageSelect::before_main()
         work[WORK_HEAD_CONQUEST].request = 1;
         work[WORK_HEAD_CONQUEST].action = SS_OFF;
         work[WORK_HEAD_CONQUEST].timer = 0;
-    case BEFORE_SLIDE:
+        /* fall through */
+    case BEFORE_SLIDE: /* until the lords come in */
         timer--;
         if (timer <= 0) {
             moveStep = MOVE_STEP_END;
@@ -1420,7 +1422,7 @@ void cStageSelect::before_main()
             }
         }
         break;
-    default:
+    default: /* until the player may choose */
         timer--;
         if (timer <= 0) {
             step = STEP_MAIN;
@@ -1539,7 +1541,7 @@ void cStageSelect::exit()
             }
         }
         break;
-    case EXIT_WAIT:
+    case EXIT_WAIT: /* until the countries flash */
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1558,13 +1560,13 @@ void cStageSelect::exit()
             }
         }
         break;
-    case EXIT_FLASH:
+    case EXIT_FLASH: /* the countries that are attacked */
         if (flashState[FLASH_ATTACK] == FLASH_END) {
             moveStep++;
             timer = 30;
         }
         break;
-    case EXIT_TITLE_WAIT:
+    case EXIT_TITLE_WAIT: /* until the title comes */
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1578,7 +1580,7 @@ void cStageSelect::exit()
             isTitleEnd = 0;
         }
         break;
-    case EXIT_TITLE:
+    case EXIT_TITLE: /* it falls and shakes */
         if (isTitleEnd == 1) {
             moveStep++;
             work[WORK_TITLE].request = 1;
@@ -1588,7 +1590,7 @@ void cStageSelect::exit()
             timer = 20;
         }
         break;
-    default:
+    default: /* a pause, then the choice of the weapons */
         timer--;
         if (timer < 0) {
             step = STEP_RELEASE;
@@ -1625,7 +1627,8 @@ void cStageSelect::release()
         blackOut.state = SSBlackOut::STATE_WAIT;
         blackOut.field_0x04 = 1;
         SetupOmikujiType();
-    case RELEASE_DARK:
+        /* fall through */
+    case RELEASE_DARK: /* until the screen is dark */
         if (blackOut.state == SSBlackOut::STATE_END) {
             mlTsbStopAll();
             mlSeStopAll();
@@ -2367,16 +2370,16 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
         wk->subStep = MAP_SELECT_WAIT;
     }
     switch (wk->step) {
-    case MAP_STEP_WAIT:
+    case MAP_STEP_WAIT: /* then the point goes */
         wk->timer--;
         if (wk->timer <= 0) {
             wk->step++;
             setup_DISP_OFF_type_06(wk);
         }
         break;
-    case MAP_STEP_STAY:
+    case MAP_STEP_STAY: /* keeps its colour */
         break;
-    case MAP_STEP_LORD:
+    case MAP_STEP_LORD: /* takes the colour of its lord */
         wk->timer--;
         if (wk->timer <= 0) {
             wk->step = SS_STEP_END;
@@ -2388,7 +2391,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
         break;
     case MAP_STEP_SELECT:
         switch (wk->subStep) {
-        case MAP_SELECT_WAIT:
+        case MAP_SELECT_WAIT: /* starts the flash */
             wk->timer--;
             if (wk->timer <= 0) {
                 wk->subStep++;
@@ -2401,7 +2404,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
             break;
         }
         break;
-    case MAP_STEP_ATTACK:
+    case MAP_STEP_ATTACK: /* flashes as MAP_SELECT until the attack begins to flash */
         if (wk->subStep == MAP_SELECT_WAIT) {
             if (flashState[FLASH_ATTACK] == FLASH_WAIT)
                 poly4FT[wk->polyNo]->SetRgba(flash[FLASH_SELECT].rgba);
@@ -2412,7 +2415,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
     case MAP_STEP_OWN:
         poly4FT[wk->polyNo]->SetRgba(flash[wk->arg].rgba);
         break;
-    case MAP_STEP_WIN:
+    case MAP_STEP_WIN: /* flashes, then takes the colour of the lord who has won */
         if (flashState[wk->arg] == FLASH_END) {
             wk->request = 0;
             wk->step = MAP_STEP_STAY;
@@ -2424,7 +2427,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
                 poly4FT[wk->polyNo]->SetRgba(flash[wk->arg].rgba);
         }
         break;
-    case MAP_STEP_LOSE:
+    case MAP_STEP_LOSE: /* the same */
         if (flashState[wk->arg] == FLASH_END) {
             wk->request = 0;
             wk->step = MAP_STEP_STAY;
@@ -2694,7 +2697,7 @@ void cStageSelect::ss_w_prog_type04(SSWk *wk)
             break;
         }
         break;
-    case SS_STEP_FADE_OUT:
+    case SS_STEP_FADE_OUT: /* darker, then back to brighter, again and again */
         wk->timer--;
         if (wk->timer <= 0) {
             wk->timer = 1;
@@ -2781,7 +2784,7 @@ void cStageSelect::ss_w_prog_type05(SSWk *wk)
         if (move_widthXY(wk) == 0)
             wk->step = SS_STEP_END;
         break;
-    default:
+    default: /* is asked for again */
         if (wk->request == 1)
             wk->step = OPEN_WAIT;
         break;
@@ -2889,7 +2892,8 @@ void cStageSelect::ss_w_prog_type06(SSWk *wk)
             if (wk->kind != 0)
                 break;
         }
-    case PANEL_STEP_START:
+        /* fall through */
+    case PANEL_STEP_START: /* until it moves */
         wk->timer--;
         if (wk->timer <= 0) {
             move_XY(wk);
@@ -2905,7 +2909,7 @@ void cStageSelect::ss_w_prog_type06(SSWk *wk)
                 wk->step++;
         }
         break;
-    case PANEL_STEP_MOVE:
+    case PANEL_STEP_MOVE: /* until it is at the next place */
         if (move_XY(wk) == 0) {
             if (move_widthXY(wk) == 0) {
                 wk->step = SS_STEP_ON;
@@ -3087,7 +3091,7 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
     f32 *data;
 
     switch (wk->step) {
-    case SS_STEP_OFF:
+    case SS_STEP_OFF: /* until its picture is loaded */
         if (wk->action == SS_OFF)
             return;
         if (isTitleLoaded) {
@@ -3099,7 +3103,7 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
             shake.init(&shakeParam, 2);
         }
         break;
-    case TITLE_WAIT:
+    case TITLE_WAIT: /* until it appears */
         wk->timer--;
         if (wk->timer <= 0) {
             wk->step++;
@@ -3110,7 +3114,7 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
             SndSE.seReq2D(Game.get_core0BankNo(), SE_TITLE, 0);
         }
         break;
-    case TITLE_FALL:
+    case TITLE_FALL: /* gets smaller until it has its size */
         if (move_widthXY(wk) == 0) {
             wk->step++;
             wk->subStep = TITLE_SIZE_CHANGE;
@@ -3118,7 +3122,7 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
         }
         isTitleReady = 1;
         break;
-    case TITLE_DOWN:
+    case TITLE_DOWN: /* one frame */
         wk->timer--;
         if (wk->timer <= 0) {
             wk->step++;
@@ -3126,7 +3130,7 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
         }
         isTitleReady = 1;
         break;
-    case TITLE_SHAKE:
+    case TITLE_SHAKE: /* shakes for 60 frames */
         shake.shake(out, 0);
         wk->pos.x = wk->speed.x + out[0];
         wk->pos.y = wk->speed.y + out[1];
@@ -3147,7 +3151,7 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
     case TITLE_SIZE_CHANGE:
         if (move_widthXY(wk) == 0) {
             wk->animeNo++;
-            if (wk->animeNo >= 4) { /* the wrong way round: the rows behind the first one are never used */
+            if (wk->animeNo >= 4) { /* a slip: the wrong way round, the rows behind the first one are never used */
                 data = ss_type08_data[wk->animeNo];
                 TYPE08_SIZE_START(wk);
             } else {
@@ -3209,6 +3213,7 @@ void cStageSelect::ss_w_prog_type09(SSWk *wk)
         wk->step = SS_LIGHT_GROW;
         wk->disp = 1;
         ss_w_DrawOn(wk->polyKind, wk->polyNo);
+        /* fall through */
     case SS_LIGHT_GROW:
         if (wk->action == SS_OFF) {
             wk->step = SS_LIGHT_OFF;
@@ -3274,7 +3279,7 @@ void cStageSelect::ss_w_prog_type10(SSWk *wk)
             }
         }
         break;
-    case BLINK_AWAY:
+    case BLINK_AWAY: /* below the screen */
         wk->timer--;
         if (wk->timer <= 0) {
             wk->timer = SS_typ10FlashData[wk->kind][wk->arg];
@@ -3351,6 +3356,7 @@ void cStageSelect::ss_w_prog_type51(SSWk *wk)
             wk->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
             break;
         }
+        /* fall through */
     case SS_STEP_ON:
         if (wk->request) {
             switch (wk->action) {
@@ -3702,7 +3708,7 @@ void cStageSelect::ControlAsyncLoad()
     wk = &work[WORK_TITLE];
     load = &loadWk;
     switch (load->step) {
-    case STEP_START:
+    case STEP_START: /* until a title is asked for */
         if (load->request == 0)
             break;
         Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
@@ -3715,11 +3721,12 @@ void cStageSelect::ControlAsyncLoad()
         loadTexNo = TEX_NO;
         isTitleLoaded = 0;
         asyncLoad.init();
+        /* fall through */
     case STEP_REQUEST:
         load->step = STEP_LOAD;
         asyncLoad.registTexture(SS_load_tex_data[loadNo], loadTexNo, PRIORITY);
         break;
-    case STEP_LOAD:
+    case STEP_LOAD: /* until it is loaded */
         asyncLoad.loading();
         if (asyncLoad.isLoadEnd(loadTexNo) == 1) {
             load->step = STEP_ALL;

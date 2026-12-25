@@ -201,7 +201,7 @@ public:
     enum
     {
         MOVE_STEP_START = 0,
-        MOVE_STEP_END = 99 /* nothing more happens */
+        MOVE_STEP_END = 99
     };
     enum
     {
@@ -210,7 +210,7 @@ public:
     /* STEP_AFTER_RESULT: moveStep, then subStep before and in RESULT_CHANGE */
     enum
     {
-        RESULT_CHANGE = 1 /* the countries change hands */
+        RESULT_CHANGE = 1
     };
     enum
     {
@@ -219,11 +219,11 @@ public:
     enum
     {
         RESULT_WAIT = 1,
-        RESULT_FLASH = 2,     /* the countries that were won, */
+        RESULT_FLASH = 2,
         RESULT_OWN_WAIT = 3,
-        RESULT_OWN_FLASH = 4, /* then all that the player has */
-        RESULT_READ = 5,      /* the text stays for a while */
-        RESULT_NEXT = 6       /* who fights next? */
+        RESULT_OWN_FLASH = 4,
+        RESULT_READ = 5,
+        RESULT_NEXT = 6
     };
     /* STEP_AFTER_DEFENCE: the same, before and in DEFENDED_END */
     enum
@@ -246,35 +246,35 @@ public:
     {
         ATTACK_MSG_1 = 1,
         ATTACK_MSG_2 = 2,
-        ATTACK_SLIDE = 3, /* the panel comes in */
-        ATTACK_VOICE = 4 /* the character speaks, and the battle is chosen */
+        ATTACK_SLIDE = 3,
+        ATTACK_VOICE = 4
     };
     /* STEP_CPU_BATTLE: moveStep */
     enum
     {
-        CPU_READ = 1,    /* who attacks whom */
-        CPU_FIRE = 2,    /* the countries of the lord who is attacked burn */
-        CPU_CHANGE = 3,  /* until the fire is out */
-        CPU_FLASH = 4,   /* they change hands */
-        CPU_READ_END = 5 /* who has won */
+        CPU_READ = 1,
+        CPU_FIRE = 2,
+        CPU_CHANGE = 3,
+        CPU_FLASH = 4,
+        CPU_READ_END = 5
     };
     /* STEP_BEFORE: moveStep */
     enum
     {
-        BEFORE_SLIDE = 1 /* until the lords come in */
+        BEFORE_SLIDE = 1
     };
     /* STEP_EXIT: moveStep */
     enum
     {
         EXIT_WAIT = 1,
-        EXIT_FLASH = 2, /* the countries that are attacked */
+        EXIT_FLASH = 2,
         EXIT_TITLE_WAIT = 3,
         EXIT_TITLE = 4
     };
     /* STEP_RELEASE: moveStep */
     enum
     {
-        RELEASE_DARK = 1 /* until the screen is dark */
+        RELEASE_DARK = 1
     };
     /* fireWk.kind: whose countries burn */
     enum FIRE_KIND
@@ -313,7 +313,7 @@ public:
     enum MAP_STEP
     {
         MAP_STEP_WAIT = 0,
-        MAP_STEP_STAY = 1, /* keeps its colour */
+        MAP_STEP_STAY = 1,
         MAP_STEP_LORD = 2,
         MAP_STEP_SELECT = 3,
         MAP_STEP_ATTACK = 4,

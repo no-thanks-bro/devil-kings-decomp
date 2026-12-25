@@ -78,7 +78,7 @@ Look again with `python3 process/notes/style.py form | words | consts | values |
   `NUMBER_...` of cPlayerSelect and cStageSelect, and `PAD_ARROWS` in four files.
 - cOption: its own `MIN`, `MAX` go.
 - cEmGroupInfo, cEmCtrl: `STAGE_BLOCK_SIZE` is `BLOCK_SIZE` of cScroll.h; AtariCtrl.h `ATARI_BLOCK_SIZE` too. cEmGroupInfo::BLOCK_NUM, cEnemyHuman.cpp and cScroll::BLOCK_NUM_X: the same 60.
-- cMissionAccomplishment, cRoomResult: include_asm.h (cRoomResult), and lines over 170 characters; also in cPl15, cPlayerSelect, cWeaponSelect.
+- cRoomResult: include_asm.h; lines over 170 characters there, in cPl15 and in cPlayerSelect.
 - r00f, r012: r00f.h and r012.h have the same flags and models for the same place; r008 and r00a the same fires, r004 and r00e the same gears: near-copies, keep the names alike.
 - "Nothing is thrown" has two numbers: `cPl::tobiNo` has `TOBI_NONE` (0x7FFFFFFF), `cEmBase::tobiNo` the -1 of `Tobi_Standby()`. They cannot get one name.
 - `cPl::wepKind`: which of the six weapons of a character. The combo counts more with 3 (every character) and 5 (five of them); a name for that kind is not proven.

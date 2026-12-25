@@ -32,11 +32,11 @@ public:
     {
         MOVE_START = 0,
         MOVE_DELAY = 1,
-        MOVE_FLASH_WON = 2,  /* the countries of the last battle flash, then they take his colour */
-        MOVE_FLASH_ALL = 3,  /* all flash, and the character appears */
-        MOVE_TITLE = 4,      /* the words "Total" and "Conquest" come in */
+        MOVE_FLASH_WON = 2,
+        MOVE_FLASH_ALL = 3,
+        MOVE_TITLE = 4,
         MOVE_FLASH_AGAIN = 5,
-        MOVE_VOICE = 6,      /* an effect hides that the status goes away; he speaks */
+        MOVE_VOICE = 6,
         MOVE_WAIT = 7,
         MOVE_DARK = 8
     };
@@ -238,7 +238,7 @@ public:
     u8 pauseStep;                            /* 0xFC93 */
     f32 pauseAlpha;                          /* 0xFC94 */
     u8 field_0xfc98[8];                      /* 0xFC98: not used */
-    int listTop;                             /* 0xFCA0: the first line of a list on the screen, for ss_w_prog_type11() (as cWeaponSelect::itemTop); nothing sets it, no part has this type */
+    int listTop;                             /* 0xFCA0: the first line of a list, as cWeaponSelect::itemTop, for ss_w_prog_type11(); nothing sets it */
     u8 field_0xfca4[8];                   /* 0xFCA4: not used */
     JOY_WORK pad;                            /* 0xFCAC: the first controller */
     u8 isMsg;                                /* 0xFD00: as in cRoomResult; only set to 0 */

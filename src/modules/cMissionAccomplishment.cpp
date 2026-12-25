@@ -23,7 +23,6 @@
 #include "main_sub.h"
 #include "pad.h"
 #include "sub_draw.h"
-#include "include_asm.h"
 
 /* Numbers of files, sounds and effects */
 enum
@@ -60,7 +59,7 @@ enum
     TITLE_WAIT = 1,
     TITLE_COME = 2,
     TITLE_THERE = 3,
-    TITLE_FALL = 4,          /* gets smaller until it has its size */
+    TITLE_FALL = 4,
     TITLE_DOWN = 5,
     TITLE_SHAKE = 6,
     TITLE_STAY = 7,
@@ -76,7 +75,7 @@ enum
     MAP_OWN = 9,             /* flashes in the colour of the character */
     MAP_STEP_OFF = 0,        /* and its steps */
     MAP_STEP_HIDDEN = 1,
-    MAP_STEP_ON_LATER = 2,   /* no action leads to it */
+    MAP_STEP_ON_LATER = 2,
     MAP_STEP_SELECT = 3,
     MAP_STEP_ATTACK = 4,
     MAP_STEP_OWN = 5,
@@ -397,7 +396,7 @@ void cMissionAccomplishment::move()
         moveStep++;
         timer = 90;
         break;
-    case MOVE_DELAY:
+    case MOVE_DELAY: /* until the countries of the last battle flash */
         if (--timer <= 0) {
             moveStep++;
             seTimer = 1;
@@ -413,7 +412,7 @@ void cMissionAccomplishment::move()
             }
         }
         break;
-    case MOVE_FLASH_WON:
+    case MOVE_FLASH_WON: /* they flash, then they take his colour */
         if (flashState[FLASH_ATTACK] == FLASH_END) {
             bit = 1;
             moveStep++;
@@ -432,7 +431,7 @@ void cMissionAccomplishment::move()
             SndSE.seReq2D(Game.get_core0BankNo(), SE_MAP, 0);
         }
         break;
-    case MOVE_FLASH_ALL:
+    case MOVE_FLASH_ALL: /* after a while all flash, and the character appears */
         if (--timer <= 0) {
             moveStep++;
             timer = 60;
@@ -465,7 +464,7 @@ void cMissionAccomplishment::move()
             work[WORK_FIGURE_BACK].h = 498.0f;
         }
         break;
-    case MOVE_TITLE:
+    case MOVE_TITLE: /* after a while the words "Total" and "Conquest" come in */
         if (--timer <= 0) {
             moveStep++;
             timer = 90;
@@ -476,7 +475,7 @@ void cMissionAccomplishment::move()
             }
         }
         break;
-    case MOVE_FLASH_AGAIN:
+    case MOVE_FLASH_AGAIN: /* after a while all countries flash once more */
         if (--timer <= 0) {
             moveStep++;
             timer = 300;
@@ -484,7 +483,7 @@ void cMissionAccomplishment::move()
             flash[FLASH_OWN].timer = 0;
         }
         break;
-    case MOVE_VOICE:
+    case MOVE_VOICE: /* an effect hides that the status goes away; the character speaks */
         timer--;
         if (timer == uso_eff_time_data[0]) {
             SetupEffect(wk, EFFECT_TITLE, 12, 0); /* wk is never set, but with 0 nothing reads it */
@@ -497,7 +496,7 @@ void cMissionAccomplishment::move()
             timer = 60;
         }
         break;
-    case MOVE_WAIT:
+    case MOVE_WAIT: /* a pause */
         if (--timer <= 0) {
             moveStep++;
             blackOut.step = SSBlackOut::STEP_INIT;
@@ -506,7 +505,7 @@ void cMissionAccomplishment::move()
             blackOut.field_0x04 = 0;
         }
         break;
-    case MOVE_DARK:
+    case MOVE_DARK: /* until the screen is dark */
         if (blackOut.state == SSBlackOut::STATE_END) {
             step = STEP_SCORE;
             moveStep = 0;
@@ -539,7 +538,7 @@ int cMissionAccomplishment::CheckVoiceFinish()
     return 1;
 }
 
-/* The list of the battles with their time and the beaten enemies, one line after the other. After 300 frames a button ends it. */
+/* The list of the battles with their time and the beaten enemies, one line after the other. */
 void cMissionAccomplishment::score_move()
 {
     u32 frame;
@@ -547,7 +546,7 @@ void cMissionAccomplishment::score_move()
     s16 i;
 
     switch (moveStep) {
-    case SCORE_DELAY:
+    case SCORE_DELAY: /* a pause, then the sums */
         if (--timer <= 0) {
             blackOut.step = SSBlackOut::STEP_INIT;
             blackOut.kind = SSBlackOut::KIND_BRIGHT;
@@ -580,7 +579,7 @@ void cMissionAccomplishment::score_move()
             }
         }
         break;
-    case SCORE_SHOW:
+    case SCORE_SHOW: /* asks for the lines, each a little later than the one before */
         moveStep = SCORE_WAIT;
         timer = 1200;
         bg[BG_RESULT].y -= 500.0f;
@@ -633,7 +632,7 @@ void cMissionAccomplishment::score_move()
         work[WORK_TOTAL_TIME + 3].action = SS_ON;
         work[WORK_TOTAL_TIME + 3].timer = delay + 10;
         break;
-    case SCORE_WAIT:
+    case SCORE_WAIT: /* until a button is pressed, at the earliest after 300 frames */
         timer--;
         if (timer < 0)
             timer = 0;
@@ -721,7 +720,7 @@ void cMissionAccomplishment::release()
 
     Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
     switch (exitStep) {
-    case 0:
+    case 0: /* a movie that still runs has to be stopped first */
         switch (Movie.getStatus()) {
         case cMovie::STATUS_NONE:
         case cMovie::STATUS_STOP:
@@ -744,13 +743,13 @@ void cMissionAccomplishment::release()
             break;
         }
         break;
-    case RELEASE_DARK:
+    case RELEASE_DARK: /* until the screen is dark */
         if (blackOut.state == SSBlackOut::STATE_END) {
             exitStep = RELEASE_MOVIE_WAIT;
             Movie.stopMovie();
         }
         break;
-    case RELEASE_MOVIE_WAIT:
+    case RELEASE_MOVIE_WAIT: /* until the movie has stopped */
         switch (Movie.getStatus()) {
         case cMovie::STATUS_NONE:
         case cMovie::STATUS_STOP:
@@ -758,7 +757,7 @@ void cMissionAccomplishment::release()
             break;
         }
         break;
-    case RELEASE_PARTS:
+    case RELEASE_PARTS: /* when it is dark: gives everything back */
         if (blackOut.state == SSBlackOut::STATE_END) {
             exitStep = RELEASE_DELAY;
             timer = 20;
@@ -796,14 +795,15 @@ void cMissionAccomplishment::release()
             }
         }
         break;
-    case RELEASE_DELAY:
+    case RELEASE_DELAY: /* a pause */
         if (--timer <= 0)
             exitStep = EXIT_END;
         break;
     }
 }
 
-/* The movies of the ending: the one of the character, then the staff roll; START ends each of them. Before them the memory card is asked for next. */
+/* The movies of the ending: the one of the character, then the staff roll; START ends each of them. Begins when the player has left the list of
+   the battles; behind it comes the memory card. */
 void cMissionAccomplishment::exit()
 {
     int status;
@@ -821,7 +821,7 @@ void cMissionAccomplishment::exit()
         SELECT_PLAYER.endingNum++;
         SELECT_PLAYER.endingNum = SELECT_PLAYER.endingNum; /* FAKE: leaves nothing in the code; without it other registers are used above */
         break;
-    case 1:
+    case 1: /* until the screen is dark */
         if (blackOut.state != SSBlackOut::STATE_WAIT) {
             exitStep++;
             work[WORK_LEVEL].request = 1;
@@ -829,7 +829,7 @@ void cMissionAccomplishment::exit()
             effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
         }
         break;
-    case 2:
+    case 2: /* gives everything back */
         exitStep++;
         endingMovie = EndingMovieData[Game.selectPlayerNo];
         staffRollMovie = MOVIE_STAFF_ROLL;
@@ -868,11 +868,11 @@ void cMissionAccomplishment::exit()
         effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
         isReleased = 1;
         return;
-    case 3:
+    case 3: /* the movie of the character */
         exitStep++;
         Movie.reqFullScreenTextureMovie(endingMovie, 0);
         return;
-    case 4:
+    case 4: /* until it plays */
         if (Movie.getStatus() == cMovie::STATUS_PLAYING) {
             exitStep++;
             exitSubStep = 0;
@@ -882,9 +882,9 @@ void cMissionAccomplishment::exit()
             blackOut.field_0x04 = 0;
         }
         return;
-    case 5:
+    case 5: /* until it is over or START is pressed */
         switch (exitSubStep) {
-        case 0:
+        case 0: /* it plays */
             if ((pad.trg & SCE_PADstart) && !blackOut.isBusy) {
                 exitSubStep = 10;
                 blackOut.step = SSBlackOut::STEP_INIT;
@@ -906,7 +906,7 @@ void cMissionAccomplishment::exit()
                 }
             }
             break;
-        case 1:
+        case 1: /* over: until the screen may get dark */
             if (!blackOut.isBusy) {
                 exitSubStep++;
                 blackOut.step = SSBlackOut::STEP_INIT;
@@ -915,7 +915,7 @@ void cMissionAccomplishment::exit()
                 blackOut.field_0x04 = 0;
             }
             break;
-        case 2:
+        case 2: /* until it is dark */
             if (blackOut.state == SSBlackOut::STATE_END) {
                 exitSubStep++;
                 if (!staffRollMovie) {
@@ -927,13 +927,13 @@ void cMissionAccomplishment::exit()
                 }
             }
             break;
-        case 10:
+        case 10: /* START was pressed: until the screen is dark */
             if (blackOut.state == SSBlackOut::STATE_END) {
                 exitSubStep++;
                 Movie.stopMovie();
             }
             break;
-        case 11:
+        case 11: /* until the movie has stopped */
             status = Movie.getStatus();
             if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP) {
                 if (staffRollMovie) {
@@ -947,11 +947,11 @@ void cMissionAccomplishment::exit()
             break;
         }
         return;
-    case 6:
+    case 6: /* the staff roll, in the same way */
         exitStep++;
         Movie.reqFullScreenTextureMovie(staffRollMovie, 0);
         return;
-    case 7:
+    case 7: /* until it plays */
         if (Movie.getStatus() == cMovie::STATUS_PLAYING) {
             exitStep++;
             exitSubStep = 0;
@@ -961,7 +961,7 @@ void cMissionAccomplishment::exit()
             blackOut.field_0x04 = 0;
         }
         return;
-    case 8:
+    case 8: /* until it is over or START is pressed */
         switch (exitSubStep) {
         case 0:
             if ((pad.trg & SCE_PADstart) && !blackOut.isBusy) {
@@ -978,13 +978,13 @@ void cMissionAccomplishment::exit()
                 }
             }
             break;
-        case 1:
+        case 1: /* START was pressed: until the screen is dark */
             if (blackOut.state == SSBlackOut::STATE_END) {
                 exitSubStep = 2;
                 Movie.stopMovie();
             }
             break;
-        case 2:
+        case 2: /* until the movie has stopped */
             status = Movie.getStatus();
             if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP) {
                 step = STEP_RELEASE;
@@ -995,7 +995,7 @@ void cMissionAccomplishment::exit()
         return;
     case EXIT_END:
         return;
-    case 70:
+    case 70: /* never reached: only release() has this step */
         switch (Movie.getStatus()) {
         case cMovie::STATUS_NONE:
         case cMovie::STATUS_STOP:
@@ -1574,7 +1574,7 @@ void cMissionAccomplishment::ss_w_prog_type02(SSWk *wk)
         wk->subStep = 0;
     }
     switch (wk->step) {
-    case MAP_STEP_OFF:
+    case MAP_STEP_OFF: /* then the point goes */
         if (--wk->timer <= 0) {
             wk->step = MAP_STEP_HIDDEN;
             wk->disp = 0;
@@ -1584,7 +1584,7 @@ void cMissionAccomplishment::ss_w_prog_type02(SSWk *wk)
         break;
     case MAP_STEP_HIDDEN:
         break;
-    case MAP_STEP_ON_LATER:
+    case MAP_STEP_ON_LATER: /* never reached: no action leads to it */
         if (--wk->timer <= 0) {
             wk->step = MAP_STEP_STAY;
             setup_MAP_color(wk, 1, Game.selectPlayerNo, wk->rgba);
@@ -1607,7 +1607,7 @@ void cMissionAccomplishment::ss_w_prog_type02(SSWk *wk)
             break;
         }
         break;
-    case MAP_STEP_ATTACK:
+    case MAP_STEP_ATTACK: /* flashes as MAP_SELECT until the attack begins to flash */
         switch (wk->subStep) {
         case 0:
             if (flashState[FLASH_ATTACK] == FLASH_WAIT)
@@ -1782,7 +1782,7 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
         wk->disp = 1;
         ss_w_DrawOn(wk->polyKind, wk->polyNo);
         break;
-    case TITLE_WAIT:
+    case TITLE_WAIT: /* until it is asked for */
         if (wk->request) {
             if (--wk->timer <= 0) {
                 wk->step++;
@@ -1795,7 +1795,7 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
             }
         }
         break;
-    case TITLE_COME:
+    case TITLE_COME: /* moves to its place */
         if (move_XY(wk) == 0) {
             wk->step++;
             wk->subStep = TITLE_SIZE_STAY;
@@ -1807,7 +1807,7 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
             shake[wk->kind].init(&shakeParam, 2);
         }
         break;
-    case TITLE_THERE:
+    case TITLE_THERE: /* stands there for a moment */
         if (--wk->timer <= 0) {
             wk->step++;
             wk->request = 0;
@@ -1828,7 +1828,7 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
             wk->addH = *data++;
         }
         break;
-    case TITLE_FALL:
+    case TITLE_FALL: /* gets smaller until it has its size */
         if (move_widthXY(wk) == 0) {
             wk->step++;
             wk->subStep = TITLE_SIZE_CHANGE;
@@ -1836,20 +1836,20 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
             SndSE.seReq2D(Game.get_core0BankNo(), SE_DOWN, 0);
         }
         break;
-    case TITLE_DOWN:
+    case TITLE_DOWN: /* one frame */
         if (--wk->timer <= 0) {
             wk->timer = 60;
             wk->step++;
         }
         break;
-    case TITLE_SHAKE:
+    case TITLE_SHAKE: /* shakes for 60 frames */
         shake[wk->kind].shake(move, false);
         wk->pos.x = wk->speed.x + move[0];
         wk->pos.y = wk->speed.y + move[1];
         if (--wk->timer <= 0)
             wk->step++;
         break;
-    case TITLE_STAY:
+    case TITLE_STAY: /* until it is turned off */
         if (wk->action == SS_OFF) {
             wk->step = SS_STEP_END;
             wk->disp = 0;
@@ -1863,7 +1863,7 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
         break;
     case TITLE_SIZE_CHANGE:
         if (move_widthXY(wk) == 0) {
-            if (++wk->animeNo >= 4) { /* the wrong way round: the rows behind the first one are never used */
+            if (++wk->animeNo >= 4) { /* a slip: the wrong way round, the rows behind the first one are never used */
                 data = ma_type08_data[wk->animeNo];
                 rate = *data++;
                 wk->w = wk->add.x * rate;
@@ -2136,8 +2136,8 @@ void cMissionAccomplishment::ss_w_prog_type50(SSWk *wk)
             rgba = ma_letter_color_data[data->color];
             if (letterFade.isOn)
                 rgba[3] = letterFade.alpha;
-            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0,
-                                 cMsgManager::LINE_ALL);
+            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba,
+                                 cIdObject::CENTER_BOTTOM, 0, cMsgManager::LINE_ALL);
         }
         break;
     }
@@ -2327,8 +2327,8 @@ void cMissionAccomplishment::ss_w_prog_type52(SSWk *wk)
             wk->disp = 0;
         } else {
             rgba = ma_letter_color_data[0];
-            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0,
-                                 cMsgManager::LINE_ALL);
+            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba,
+                                 cIdObject::CENTER_BOTTOM, 0, cMsgManager::LINE_ALL);
         }
         break;
     }

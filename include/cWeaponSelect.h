@@ -52,8 +52,8 @@ public:
     enum RELEASE
     {
         RELEASE_START = 0,
-        RELEASE_DARK = 1, /* until the screen is dark */
-        RELEASE_FREE = 2, /* gives everything back */
+        RELEASE_DARK = 1,
+        RELEASE_FREE = 2,
         RELEASE_MOVIE_REQ = 3,
         RELEASE_MOVIE_WAIT = 4,
         RELEASE_MOVIE = 5,
@@ -66,9 +66,9 @@ public:
     enum
     {
         MOVIE_RUN = 0,
-        MOVIE_1_OVER = 1, /* until the screen may get dark */
+        MOVIE_1_OVER = 1,
         MOVIE_1_DARK = 2,
-        MOVIE_1_SKIP = 10, /* the player does not want to see it */
+        MOVIE_1_SKIP = 10,
         MOVIE_1_STOP = 11,
         MOVIE_2_SKIP = 1,
         MOVIE_2_STOP = 2
@@ -159,7 +159,7 @@ public:
     enum
     {
         MOVIE_REQUEST = 0,
-        MOVIE_WAIT = 1 /* until it plays */
+        MOVIE_WAIT = 1
     };
     /* SSWk::step of the type 04 */
     enum SLIDE_STEP
