@@ -50,11 +50,23 @@ enum
 enum
 {
     EXIT_END = 99,       /* exitStep */
+    RELEASE_DARK = 60,   /* exitStep of release() */
+    RELEASE_MOVIE_WAIT = 61,
+    RELEASE_PARTS = 70,
+    RELEASE_DELAY = 71,
+    SHAKE_OFF = 0,       /* step of ss_w_prog_type08() */
+    SHAKE_DELAY = 1,
+    SHAKE_MOVE = 2,
+    SHAKE_START = 3,
+    SHAKE_SWELL = 4,
+    SHAKE_WAIT = 5,
+    SHAKE_RUN = 6,
+    SHAKE_STAY = 7,
     COUNTRY_OWNER = 3,     /* actions of a country on the map; here it takes the colour of the lord who has it */
     COUNTRY_FLASH_ON = 4,
     COUNTRY_FLASH_LATER = 6,
     COUNTRY_FLASH = 7,
-    COUNTRY_HELD = 8,      /* GUESS: in the colour of the lord who had it */
+    COUNTRY_HELD = 8,      /* in the colour of the lord who was beaten last */
     COUNTRY_FLASH_ALL = 9,
     COUNTRY_STEP_OFF = 0,  /* and its steps */
     COUNTRY_STEP_HIDDEN = 1,
@@ -64,6 +76,12 @@ enum
     COUNTRY_STEP_FLASH_ALL = 5,
     COUNTRY_STEP_STAY = 99,
     FLASH_START = 6,       /* action of flash[] */
+    FLASH_STEP_START = 0,  /* and its steps: from one colour to the other and back */
+    FLASH_STEP_TO = 1,
+    FLASH_STEP_BACK = 2,
+    FLASH_STEP_END = 99,
+    TIMING_OFF = 0,        /* step of timing[] */
+    TIMING_RUN = 1,
     FLASH_END = 2,         /* flashState[] */
     FLASH_FOREVER = 0x7FFF, /* flashCount[] */
     PAD_ARROWS = SCE_PADLup | SCE_PADLright | SCE_PADLdown | SCE_PADLleft,
@@ -71,20 +89,6 @@ enum
     FRAME_MIN = 60 * FRAME_SEC,
     FRAME_HOUR = 60 * FRAME_MIN
 };
-
-extern s16 uso_eff_time_data[2]; /* what the timer shows when the effect and the voice begin */
-extern u32 WinVoiceData[PLAYER_MAX];
-extern u32 EndingMovieData[PLAYER_MAX];
-
-extern u8 MA_type07_FaceUVData[PLAYER_MAX][2];
-extern u8 MA_type07_TechUVData[7][2];
-extern f32 ma_type08_data[4][8];
-extern ShakeParam MA_ShakeData[2];
-extern u8 MA_type10_ItemUVData[4][2];
-extern u8 MA_type10_WeaponUVData[][2];
-extern s16 MA_MoveBGTimeData[2][9];
-extern f32 ma_eff_correct_data[5][2];
-extern f32 MAAuraEffCorrectData[4];
 
 cMissionAccomplishment::cMissionAccomplishment() : step(STEP_INIT)
 {
@@ -124,9 +128,9 @@ int cMissionAccomplishment::execute()
         end = exitStep == EXIT_END;
         break;
     }
-    Game.SetupPlusParameterW(Game.selectPlayerNo, Game.data.player[Game.selectPlayerNo].wepNo);
+    Game.SetupPlusParameterW(Game.selectPlayerNo, SELECT_PLAYER.wepNo);
     for (i = 0; i < PLUS_ITEM_MAX; i++) {
-        u8 item = Game.data.player[Game.selectPlayerNo].item[i];
+        u8 item = SELECT_PLAYER.item[i];
         Game.SetupPlusParameterI(item, Game.data.itemLevel[item], i);
     }
     Game.SetupPlusParameter(Game.selectPlayerNo);
@@ -164,7 +168,7 @@ void cMissionAccomplishment::init()
     }
     for (i = 0; i < TIMING_MAX; i++) {
         timing[i].kind = i;
-        timing[i].step = 0;
+        timing[i].step = TIMING_OFF;
     }
     commonInit();
     Sys.work = Sys.workNow;
@@ -241,7 +245,7 @@ void cMissionAccomplishment::init()
         field_0xfa00[j] = 0;
     bit = 1;
     for (i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
-        if (Game.data.player[Game.selectPlayerNo].countryFlag & bit) {
+        if (SELECT_PLAYER.countryFlag & bit) {
             work[WORK_COUNTRY + i].request = 1;
             work[WORK_COUNTRY + i].action = COUNTRY_HELD;
             work[WORK_COUNTRY + i].timer = 0;
@@ -254,19 +258,19 @@ void cMissionAccomplishment::init()
     work[WORK_MAP].request = 1;
     work[WORK_MAP].action = SS_ON;
     work[WORK_MAP].timer = 0;
-    xywh[0] = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].param.life / 80000.0f * 130.0f;
-    xywh[1] = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].param.attack / 3000.0f * 130.0f;
-    xywh[2] = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].param.defence / 3000.0f * 130.0f;
+    xywh[0] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.life / 80000.0f * 130.0f;
+    xywh[1] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.attack / 3000.0f * 130.0f;
+    xywh[2] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.defence / 3000.0f * 130.0f;
     for (i = 0; i < 3; i++) {
         work[WORK_LEVEL_BAR + i].action = SS_ON;
         work[WORK_LEVEL_BAR + i].w = xywh[i];
     }
     for (i = 0; i < 5; i++) {
-        work[WORK_80 + i].action = SS_ON;
-        work[WORK_80 + i].timer = 0;
+        work[WORK_STATUS + i].action = SS_ON;
+        work[WORK_STATUS + i].timer = 0;
     }
     work[WORK_13].action = SS_ON;
-    work[WORK_TITLE].action = SS_ON;
+    work[WORK_LEVEL].action = SS_ON;
     work[WORK_EXP_BAR].w = Game.expBarW;
     blackOut.state = SSBlackOut::STATE_START;
     field_0xfd00 = 0;
@@ -280,8 +284,8 @@ void cMissionAccomplishment::init()
     }
     wk = &flash[4];
     wk->kind = Game.selectPlayerNo + 4;
-    if (Game.data.player[Game.selectPlayerNo].battleNum[Game.mode] >= BATTLE_MAX)
-        Game.data.player[Game.selectPlayerNo].battleNum[Game.mode] = BATTLE_MAX;
+    if (SELECT_PLAYER.battleNum[Game.mode] >= BATTLE_MAX)
+        SELECT_PLAYER.battleNum[Game.mode] = BATTLE_MAX;
     Adx.changeStream(cADX::PURPOSE_BGM, STREAM_ENDING, 0, 0, 0, 100, 100.0f, 0.0f);
 }
 
@@ -305,17 +309,17 @@ void cMissionAccomplishment::move()
     s16 i;
 
     switch (moveStep) {
-    case 0:
+    case MOVE_START:
         moveStep++;
         timer = 90;
         break;
-    case 1:
+    case MOVE_DELAY:
         if (--timer <= 0) {
             moveStep++;
             seTimer = 1;
             timer = 60;
             for (i = 0, bit = 1; i < COUNTRY_MAX; i++, bit <<= 1) {
-                if (Game.data.player[Game.selectPlayerNo].countryFlag & bit) {
+                if (SELECT_PLAYER.countryFlag & bit) {
                     work[WORK_COUNTRY + i].request = 1;
                     work[WORK_COUNTRY + i].action = COUNTRY_FLASH;
                     work[WORK_COUNTRY + i].timer = 0;
@@ -325,15 +329,15 @@ void cMissionAccomplishment::move()
             }
         }
         break;
-    case 2:
+    case MOVE_FLASH_HELD:
         if (flashState[2] == FLASH_END) {
             bit = 1;
             moveStep++;
             timer = 40;
-            timing[0].step = 1;
+            timing[0].step = TIMING_RUN;
             timing[0].timer = 10;
             for (i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
-                if (Game.data.player[Game.selectPlayerNo].countryFlag & bit) {
+                if (SELECT_PLAYER.countryFlag & bit) {
                     work[WORK_COUNTRY + i].request = 1;
                     work[WORK_COUNTRY + i].action = SS_ON;
                     work[WORK_COUNTRY + i].timer = 0;
@@ -344,7 +348,7 @@ void cMissionAccomplishment::move()
             SndSE.seReq2D(Game.get_core0BankNo(), SE_MAP, 0);
         }
         break;
-    case 3:
+    case MOVE_FLASH_ALL:
         if (--timer <= 0) {
             moveStep++;
             timer = 60;
@@ -377,18 +381,18 @@ void cMissionAccomplishment::move()
             work[WORK_NAME_SHADOW].h = 498.0f;
         }
         break;
-    case 4:
+    case MOVE_TITLE:
         if (--timer <= 0) {
             moveStep++;
             timer = 90;
             for (i = 0; i < 2; i++) {
-                work[WORK_69 + i].request = 1;
-                work[WORK_69 + i].action = SS_ON;
-                work[WORK_69 + i].timer = 30;
+                work[WORK_STAMP + i].request = 1;
+                work[WORK_STAMP + i].action = SS_ON;
+                work[WORK_STAMP + i].timer = 30;
             }
         }
         break;
-    case 5:
+    case MOVE_FLASH_AGAIN:
         if (--timer <= 0) {
             moveStep++;
             timer = 300;
@@ -396,7 +400,7 @@ void cMissionAccomplishment::move()
             flash[4].timer = 0;
         }
         break;
-    case 6:
+    case MOVE_VOICE:
         timer--;
         if (timer == uso_eff_time_data[0]) {
             SetupEffect(wk, EFFECT_TITLE, 12, 0);
@@ -409,7 +413,7 @@ void cMissionAccomplishment::move()
             timer = 60;
         }
         break;
-    case 7:
+    case MOVE_WAIT:
         if (--timer <= 0) {
             moveStep++;
             blackOut.step = SSBlackOut::STEP_INIT;
@@ -418,7 +422,7 @@ void cMissionAccomplishment::move()
             blackOut.isMovie = 0;
         }
         break;
-    case 8:
+    case MOVE_DARK:
         if (blackOut.state == SSBlackOut::STATE_END) {
             step = STEP_SCORE;
             moveStep = 0;
@@ -430,8 +434,8 @@ void cMissionAccomplishment::move()
                 work[WORK_MAP + i].timer = 0;
             }
             for (i = 0; i < 5; i++) {
-                work[WORK_80 + i].request = 1;
-                work[WORK_80 + i].action = 4;
+                work[WORK_STATUS + i].request = 1;
+                work[WORK_STATUS + i].action = SS_RELEASE;
             }
             effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
             Adx.changeStream(cADX::PURPOSE_BGM, STREAM_RESULT, 0, 0, 0, 100, 100.0f, 0.0f);
@@ -457,7 +461,7 @@ void cMissionAccomplishment::score_move()
     s16 i;
 
     switch (moveStep) {
-    case 0:
+    case SCORE_DELAY:
         if (--timer <= 0) {
             blackOut.step = SSBlackOut::STEP_INIT;
             blackOut.kind = SSBlackOut::KIND_BRIGHT;
@@ -468,9 +472,9 @@ void cMissionAccomplishment::score_move()
             totalTime.hour = 0;
             totalTime.min = 0;
             totalTime.sec = 0;
-            for (i = 0; i < Game.data.player[Game.selectPlayerNo].battleNum[Game.mode]; i++) {
-                totalKO += Game.data.player[Game.selectPlayerNo].battle[i].KONum;
-                frame = Game.data.player[Game.selectPlayerNo].battle[i].frame;
+            for (i = 0; i < SELECT_PLAYER.battleNum[Game.mode]; i++) {
+                totalKO += SELECT_PLAYER.battle[i].KONum;
+                frame = SELECT_PLAYER.battle[i].frame;
                 battleTime[i].hour = frame / FRAME_HOUR;
                 frame -= battleTime[i].hour * FRAME_HOUR;
                 battleTime[i].min = frame / FRAME_MIN;
@@ -490,11 +494,11 @@ void cMissionAccomplishment::score_move()
             }
         }
         break;
-    case 1:
-        moveStep = 2;
+    case SCORE_SHOW:
+        moveStep = SCORE_WAIT;
         timer = 1200;
         bg[3].y -= 500.0f;
-        for (i = 0, delay = 50; i < Game.data.player[Game.selectPlayerNo].battleNum[Game.mode]; i++, delay += 8) {
+        for (i = 0, delay = 50; i < SELECT_PLAYER.battleNum[Game.mode]; i++, delay += 8) {
             work[WORK_BATTLE + i].request = 1;
             work[WORK_BATTLE + i].action = SS_ON;
             work[WORK_BATTLE + i].timer = delay;
@@ -502,7 +506,7 @@ void cMissionAccomplishment::score_move()
         work[WORK_TOTAL].request = 1;
         work[WORK_TOTAL].action = SS_ON;
         work[WORK_TOTAL].timer = delay + 10;
-        for (i = 0, delay = 50; i < Game.data.player[Game.selectPlayerNo].battleNum[Game.mode] * 2; i += 2, delay += 8) {
+        for (i = 0, delay = 50; i < SELECT_PLAYER.battleNum[Game.mode] * 2; i += 2, delay += 8) {
             work[WORK_BATTLE_SCORE + i].request = 1;
             work[WORK_BATTLE_SCORE + i].action = SS_ON;
             work[WORK_BATTLE_SCORE + i].timer = delay;
@@ -516,7 +520,7 @@ void cMissionAccomplishment::score_move()
         work[WORK_TOTAL_SCORE + 1].request = 1;
         work[WORK_TOTAL_SCORE + 1].action = SS_ON;
         work[WORK_TOTAL_SCORE + 1].timer = delay + 10;
-        for (i = 0, delay = 50; i < Game.data.player[Game.selectPlayerNo].battleNum[Game.mode] * 4; i += 4, delay += 8) {
+        for (i = 0, delay = 50; i < SELECT_PLAYER.battleNum[Game.mode] * 4; i += 4, delay += 8) {
             work[WORK_BATTLE_TIME + i].request = 1;
             work[WORK_BATTLE_TIME + i].action = SS_ON;
             work[WORK_BATTLE_TIME + i].timer = delay;
@@ -543,7 +547,7 @@ void cMissionAccomplishment::score_move()
         work[WORK_TOTAL_TIME + 3].action = SS_ON;
         work[WORK_TOTAL_TIME + 3].timer = delay + 10;
         break;
-    case 2:
+    case SCORE_WAIT:
         timer--;
         if (timer < 0)
             timer = 0;
@@ -561,22 +565,22 @@ void cMissionAccomplishment::score_move()
 void cMissionAccomplishment::LetterAlphaTransaction()
 {
     switch (letterFade.action) {
-    case 0:
+    case SSLetterFade::FADE_NONE:
         break;
-    case 1:
+    case SSLetterFade::FADE_IN:
         letterFade.isAlpha = 1;
         letterFade.alpha += 6.4f;
         if (letterFade.alpha >= 128.0f) {
             letterFade.alpha = 128.0f;
-            letterFade.action = 0;
+            letterFade.action = SSLetterFade::FADE_NONE;
         }
         break;
-    case 2:
+    case SSLetterFade::FADE_OUT:
         letterFade.isAlpha = 1;
         letterFade.alpha -= 6.4f;
         if (letterFade.alpha <= 0.0f) {
             letterFade.alpha = 0.0f;
-            letterFade.action = 0;
+            letterFade.action = SSLetterFade::FADE_NONE;
         }
         break;
     }
@@ -584,8 +588,8 @@ void cMissionAccomplishment::LetterAlphaTransaction()
 
 int cMissionAccomplishment::SearchTargetLevel()
 {
-    for (u8 level = Game.data.player[Game.selectPlayerNo].level; level < PL_LEVEL_MAX; level++) {
-        if (Game.levelData[Game.selectPlayerNo][level].exp > Game.data.player[Game.selectPlayerNo].exp + addExp)
+    for (u8 level = SELECT_PLAYER.level; level < PL_LEVEL_MAX; level++) {
+        if (Game.levelData[Game.selectPlayerNo][level].exp > SELECT_PLAYER.exp + addExp)
             return level;
     }
     return PL_LEVEL_MAX - 1;
@@ -631,7 +635,7 @@ void cMissionAccomplishment::release()
         switch (Movie.getStatus()) {
         case cMovie::STATUS_NONE:
         case cMovie::STATUS_STOP:
-            exitStep = 70;
+            exitStep = RELEASE_PARTS;
             if (!blackOut.isBusy) {
                 blackOut.step = SSBlackOut::STEP_INIT;
                 blackOut.kind = SSBlackOut::KIND_DARK;
@@ -641,7 +645,7 @@ void cMissionAccomplishment::release()
             break;
         default:
             if (!blackOut.isBusy) {
-                exitStep = 60;
+                exitStep = RELEASE_DARK;
                 blackOut.step = SSBlackOut::STEP_INIT;
                 blackOut.kind = SSBlackOut::KIND_DARK;
                 blackOut.state = SSBlackOut::STATE_START;
@@ -650,23 +654,23 @@ void cMissionAccomplishment::release()
             break;
         }
         break;
-    case 60:
+    case RELEASE_DARK:
         if (blackOut.state == SSBlackOut::STATE_END) {
-            exitStep = 61;
+            exitStep = RELEASE_MOVIE_WAIT;
             Movie.stopMovie();
         }
         break;
-    case 61:
+    case RELEASE_MOVIE_WAIT:
         switch (Movie.getStatus()) {
         case cMovie::STATUS_NONE:
         case cMovie::STATUS_STOP:
-            exitStep = 70;
+            exitStep = RELEASE_PARTS;
             break;
         }
         break;
-    case 70:
+    case RELEASE_PARTS:
         if (blackOut.state == SSBlackOut::STATE_END) {
-            exitStep = 71;
+            exitStep = RELEASE_DELAY;
             timer = 20;
             effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
             if (!isReleased) {
@@ -689,8 +693,8 @@ void cMissionAccomplishment::release()
                     }
                 }
                 for (i = 0; i < 42; i++) {
-                    work[WORK_80 + i].request = 1;
-                    work[WORK_80 + i].action = 4;
+                    work[WORK_STATUS + i].request = 1;
+                    work[WORK_STATUS + i].action = SS_RELEASE;
                 }
                 for (i = 0; i < 18; i++) {
                     work[WORK_BATTLE_SCORE + i].request = 1;
@@ -702,7 +706,7 @@ void cMissionAccomplishment::release()
             }
         }
         break;
-    case 71:
+    case RELEASE_DELAY:
         if (--timer <= 0)
             exitStep = EXIT_END;
         break;
@@ -1055,7 +1059,7 @@ void cMissionAccomplishment::ss_w_SetTex(SSWk *wk)
 void cMissionAccomplishment::ss_w_prog_type00(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (--wk->timer < 0) {
             wk->action = SS_OFF;
             wk->request = 0;
@@ -1064,19 +1068,19 @@ void cMissionAccomplishment::ss_w_prog_type00(SSWk *wk)
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->request) {
             wk->request = 0;
             switch (wk->action) {
             case SS_FADE_OUT:
-                wk->step = 2;
+                wk->step = SS_STEP_FADE_OUT;
                 wk->action = SS_OFF;
                 wk->alpha = 128.0f;
                 FadeOut_Alpha(wk, wk->alpha);
                 ss_w_DrawOn(wk->polyKind, wk->polyNo);
                 break;
             case SS_FADE_IN:
-                wk->step = 3;
+                wk->step = SS_STEP_FADE_IN;
                 wk->action = SS_OFF;
                 wk->alpha = 0.0f;
                 FadeOut_Alpha(wk, wk->alpha);
@@ -1099,12 +1103,12 @@ void cMissionAccomplishment::ss_w_prog_type00(SSWk *wk)
             }
         }
         break;
-    case 2:
+    case SS_STEP_FADE_OUT:
         if (--wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha -= wk->alphaSpeed;
             if (wk->alpha <= 0.0f) {
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
             } else {
@@ -1112,12 +1116,12 @@ void cMissionAccomplishment::ss_w_prog_type00(SSWk *wk)
             }
         }
         break;
-    case 3:
+    case SS_STEP_FADE_IN:
         if (--wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha += wk->alphaSpeed;
             if (wk->alpha >= 128.0f) {
-                wk->step = 1;
+                wk->step = SS_STEP_ON;
                 FadeOut_Alpha(wk, 128.0f);
             } else {
                 FadeOut_Alpha(wk, wk->alpha);
@@ -1131,7 +1135,7 @@ void cMissionAccomplishment::ss_w_prog_type00(SSWk *wk)
 void cMissionAccomplishment::ss_w_prog_type01(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->request && wk->action != SS_OFF) {
             if (--wk->timer <= 0) {
                 wk->step++;
@@ -1140,10 +1144,10 @@ void cMissionAccomplishment::ss_w_prog_type01(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         switch (wk->action) {
         case SS_FADE_OUT:
-            wk->step = 2;
+            wk->step = SS_STEP_FADE_OUT;
             wk->action = SS_OFF;
             wk->timer = 0;
             wk->alpha = 128.0f;
@@ -1151,7 +1155,7 @@ void cMissionAccomplishment::ss_w_prog_type01(SSWk *wk)
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case SS_FADE_IN:
-            wk->step = 3;
+            wk->step = SS_STEP_FADE_IN;
             wk->disp = 1;
             wk->action = SS_ON;
             wk->timer = 0;
@@ -1176,12 +1180,12 @@ void cMissionAccomplishment::ss_w_prog_type01(SSWk *wk)
             break;
         }
         break;
-    case 2:
+    case SS_STEP_FADE_OUT:
         if (--wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha -= wk->alphaSpeed;
             if (wk->alpha <= 0.0f) {
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
             } else {
@@ -1189,12 +1193,12 @@ void cMissionAccomplishment::ss_w_prog_type01(SSWk *wk)
             }
         }
         break;
-    case 3:
+    case SS_STEP_FADE_IN:
         if (--wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha += wk->alphaSpeed;
             if (wk->alpha >= wk->alphaMax) {
-                wk->step = 1;
+                wk->step = SS_STEP_ON;
                 FadeOut_Alpha(wk, wk->alphaMax);
             } else {
                 FadeOut_Alpha(wk, wk->alpha);
@@ -1231,7 +1235,7 @@ void cMissionAccomplishment::ss_w_prog_type02(SSWk *wk)
             break;
         case COUNTRY_HELD:
             wk->step = COUNTRY_STEP_STAY;
-            setup_MAP_color(wk, 1, Game.data.player[Game.selectPlayerNo].lastLord[Game.mode], wk->rgba);
+            setup_MAP_color(wk, 1, SELECT_PLAYER.lastLord[Game.mode], wk->rgba);
             poly4FT[wk->polyNo]->SetRgba(wk->rgba);
             wk->disp = 1;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
@@ -1262,7 +1266,7 @@ void cMissionAccomplishment::ss_w_prog_type02(SSWk *wk)
             wk->step = COUNTRY_STEP_FLASH_LATER;
             wk->disp = 1;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
-            setup_MAP_color(wk, 0, Game.data.player[Game.selectPlayerNo].country[wk->kind].owner, rgba);
+            setup_MAP_color(wk, 0, SELECT_PLAYER.country[wk->kind].owner, rgba);
             poly4FT[wk->polyNo]->SetRgba(rgba);
             break;
         }
@@ -1339,14 +1343,14 @@ void cMissionAccomplishment::ss_w_prog_type03(SSWk *wk)
     VEC xywh[2]; /* not used */
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
-            wk->step = 1;
+            wk->step = SS_STEP_ON;
             wk->disp = 1;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->request) {
             if (--wk->timer <= 0) {
                 wk->step++;
@@ -1359,13 +1363,13 @@ void cMissionAccomplishment::ss_w_prog_type03(SSWk *wk)
             }
         }
         break;
-    case 2:
+    case SS_STEP_MOVE:
         if (move_XY(wk) == 0)
             wk->step++;
         break;
     default:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
             wk->action = SS_OFF;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -1386,16 +1390,16 @@ void cMissionAccomplishment::ss_w_prog_type05(SSWk *wk)
 void cMissionAccomplishment::ss_w_prog_type06(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_ON) {
             if (--wk->timer <= 0) {
                 wk->step++;
-                if (Game.data.player[Game.selectPlayerNo].weaponLevel[wk->kind] == 0)
+                if (SELECT_PLAYER.weaponLevel[wk->kind] == 0)
                     SetupDark(wk, 0.2f);
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_ON) {
             if (wk->disp == 0) {
                 wk->disp = 1;
@@ -1420,7 +1424,7 @@ void cMissionAccomplishment::ss_w_prog_type07(SSWk *wk)
     s8 no;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
             if (--wk->timer <= 0) {
                 wk->step++;
@@ -1429,13 +1433,13 @@ void cMissionAccomplishment::ss_w_prog_type07(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         ss_w_get_UV(wk, uv);
         h = uv[3] - uv[1];
         w = uv[2] - uv[0];
         switch (wk->kind) {
         case 8:
-            wk->step = 99;
+            wk->step = SS_STEP_END;
             no = Game.selectPlayerNo;
             u = MA_type07_FaceUVData[no][0];
             v = MA_type07_FaceUVData[no][1];
@@ -1446,8 +1450,8 @@ void cMissionAccomplishment::ss_w_prog_type07(SSWk *wk)
         case 3:
         case 4:
         case 5:
-            wk->step = 99;
-            if (Game.data.player[Game.selectPlayerNo].hasRyuha[wk->kind])
+            wk->step = SS_STEP_END;
+            if (SELECT_PLAYER.hasRyuha[wk->kind])
                 no = wk->kind;
             else
                 no = 6;
@@ -1474,7 +1478,7 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
     f32 rate;
 
     switch (wk->step) {
-    case 0:
+    case SHAKE_OFF:
         if (wk->action == SS_OFF)
             return;
         wk->step++;
@@ -1482,7 +1486,7 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
         wk->disp = 1;
         ss_w_DrawOn(wk->polyKind, wk->polyNo);
         break;
-    case 1:
+    case SHAKE_DELAY:
         if (wk->request) {
             if (--wk->timer <= 0) {
                 wk->step++;
@@ -1495,7 +1499,7 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
             }
         }
         break;
-    case 2:
+    case SHAKE_MOVE:
         if (move_XY(wk) == 0) {
             wk->step++;
             wk->subStep = 0;
@@ -1507,7 +1511,7 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
             shake[wk->kind].init(&shakeParam, 2);
         }
         break;
-    case 3:
+    case SHAKE_START:
         if (--wk->timer <= 0) {
             wk->step++;
             wk->request = 0;
@@ -1528,7 +1532,7 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
             wk->addH = *data++;
         }
         break;
-    case 4:
+    case SHAKE_SWELL:
         if (move_widthXY(wk) == 0) {
             wk->step++;
             wk->subStep = 1;
@@ -1536,22 +1540,22 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
             SndSE.seReq2D(Game.get_core0BankNo(), SE_SCORE, 0);
         }
         break;
-    case 5:
+    case SHAKE_WAIT:
         if (--wk->timer <= 0) {
             wk->timer = 60;
             wk->step++;
         }
         break;
-    case 6:
+    case SHAKE_RUN:
         shake[wk->kind].shake(move, false);
         wk->pos.x = wk->speed.x + move[0];
         wk->pos.y = wk->speed.y + move[1];
         if (--wk->timer <= 0)
             wk->step++;
         break;
-    case 7:
+    case SHAKE_STAY:
         if (wk->action == SS_OFF) {
-            wk->step = 99;
+            wk->step = SS_STEP_END;
             wk->disp = 0;
             wk->action = SS_OFF;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -1633,21 +1637,21 @@ void cMissionAccomplishment::ss_w_prog_type09(SSWk *wk)
     static u32 texNo;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
-        wk->step = 1;
+        wk->step = SS_STEP_ON;
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
         } else {
             if (--wk->timer < 0) {
                 wk->disp = 1;
                 wk->step++;
-                texNo = Game.data.player[Game.selectPlayerNo].battle[wk->kind].no + 3;
+                texNo = SELECT_PLAYER.battle[wk->kind].no + 3;
                 poly4FT[wk->polyNo]->SetVramInfo(texNo);
                 ss_w_DrawOn(wk->polyKind, wk->polyNo);
             }
@@ -1665,7 +1669,7 @@ void cMissionAccomplishment::ss_w_prog_type10(SSWk *wk)
     u8 tmp0, tmp1; /* the number and the column of the picture; an item has them the other way round */
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
             if (--wk->timer <= 0) {
                 wk->step++;
@@ -1674,14 +1678,14 @@ void cMissionAccomplishment::ss_w_prog_type10(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->request) {
             wk->request = 0;
             switch (wk->action) {
             case SS_ON:
                 break;
             case SS_OFF:
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 wk->action = SS_OFF;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -1758,7 +1762,7 @@ void cMissionAccomplishment::Setup_ItemUV(u16 no, u8 item)
 void cMissionAccomplishment::ss_w_prog_type11(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -1768,9 +1772,9 @@ void cMissionAccomplishment::ss_w_prog_type11(SSWk *wk)
         wk->request = 0;
         wk->action = SS_OFF;
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->request && wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
             wk->action = SS_OFF;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -1789,7 +1793,7 @@ void cMissionAccomplishment::ss_w_prog_type49(SSWk *wk)
     VEC pos[4];
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -1797,9 +1801,9 @@ void cMissionAccomplishment::ss_w_prog_type49(SSWk *wk)
         wk->step++;
         wk->disp = 1;
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
         } else {
             pos = barPos[wk->kind];
@@ -1820,7 +1824,7 @@ void cMissionAccomplishment::ss_w_prog_type50(SSWk *wk)
     SSLetterData *data = &ma_letter_pos_data[wk->kind];
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
             if (--wk->timer <= 0) {
                 wk->step++;
@@ -1828,9 +1832,9 @@ void cMissionAccomplishment::ss_w_prog_type50(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
         } else {
             rgba = ma_letter_color_data[data->color];
@@ -1853,7 +1857,7 @@ void cMissionAccomplishment::ss_w_prog_type51(SSWk *wk)
     cMsgManager *msg;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         switch (wk->action) {
         case SS_OFF:
         case SS_RELEASE:
@@ -1888,11 +1892,11 @@ void cMissionAccomplishment::ss_w_prog_type51(SSWk *wk)
             break;
         }
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->request) {
             switch (wk->action) {
             case SS_OFF:
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 wk->number.drawOff();
                 return;
@@ -1944,7 +1948,7 @@ void cMissionAccomplishment::ss_w_prog_type51(SSWk *wk)
         case 23:
         case 27:
         case 31:
-            value = Game.data.player[Game.selectPlayerNo].battle[no].KONum;
+            value = SELECT_PLAYER.battle[no].KONum;
             break;
         case 32:
             value = totalTime.hour;
@@ -1960,22 +1964,22 @@ void cMissionAccomplishment::ss_w_prog_type51(SSWk *wk)
             break;
         case 36:
         case 41:
-            value = Game.data.player[Game.selectPlayerNo].level + 1;
+            value = SELECT_PLAYER.level + 1;
             break;
         case 37:
-            value = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].comboStockMax;
+            value = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].comboStockMax;
             value++;
             break;
         case 38:
-            value = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].param.life;
+            value = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.life;
             value += Game.plusTotal.life;
             break;
         case 39:
-            value = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].param.attack;
+            value = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.attack;
             value += Game.plusTotal.attack;
             break;
         case 40:
-            value = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].param.defence;
+            value = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.defence;
             value += Game.plusTotal.defence;
             break;
         }
@@ -1989,8 +1993,8 @@ void cMissionAccomplishment::ss_w_prog_type51(SSWk *wk)
         case 39:
         case 40:
         case 41:
-            wk->number.drawInt(value, data->x + 0.0f + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->pri,
-                               data->isRight, data->digits, data->center, NULL, 0);
+            wk->number.drawInt(value, data->x + 0.0f + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX,
+                               data->scaleY, rgba, data->pri, data->isRight, data->digits, data->center, NULL, 0);
             break;
         default:
             msg = &msgManager;
@@ -2013,7 +2017,7 @@ void cMissionAccomplishment::ss_w_prog_type52(SSWk *wk)
     SSLetterData *data = &ma_letter_pos_data[wk->kind];
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
             if (--wk->timer <= 0) {
                 wk->step++;
@@ -2021,9 +2025,9 @@ void cMissionAccomplishment::ss_w_prog_type52(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
         } else {
             rgba = ma_letter_color_data[0];
@@ -2105,15 +2109,15 @@ void cMissionAccomplishment::ss_auto_repeat()
         if ((hold & PAD_ARROWS) == 0) {
             padRepeat = pad.trg;
             padRepeatTimer = 0;
-            padRepeatStep = 0;
+            padRepeatStep = SS_REPEAT_START;
         } else {
             switch (padRepeatStep) {
-            case 0:
+            case SS_REPEAT_START:
                 padRepeatStep++;
                 padRepeatTimer = 40;
                 padRepeat = hold;
                 break;
-            case 1:
+            case SS_REPEAT_RUN:
                 if (--padRepeatTimer <= 0) {
                     padRepeatTimer = 8;
                     padRepeat = pad.on | stick;
@@ -2176,18 +2180,18 @@ void cMissionAccomplishment::BG_Control()
     switch (pauseAction) {
     case SS_PAUSE_DARK:
         switch (pauseStep) {
-        case 0:
-            pauseStep = 1;
+        case SS_PAUSE_START:
+            pauseStep = SS_PAUSE_FADE;
             pauseAlpha = 128.0f;
             /* fall through */
-        case 1:
+        case SS_PAUSE_FADE:
             pauseAlpha -= 12.8f;
             if (pauseAlpha <= 0.0f) {
                 pauseAlpha = 0.0f;
-                pauseStep = 2;
+                pauseStep = SS_PAUSE_FADE_END;
             }
             break;
-        case 2:
+        case SS_PAUSE_FADE_END:
             pauseAction = SS_PAUSE_STAY;
             break;
         }
@@ -2196,10 +2200,10 @@ void cMissionAccomplishment::BG_Control()
     case SS_PAUSE_BRIGHT_PICTURE:
     case SS_PAUSE_BRIGHT_NO_PAD:
         switch (pauseStep) {
-        case 0:
-            pauseStep = 1;
+        case SS_PAUSE_START:
+            pauseStep = SS_PAUSE_FADE;
             break;
-        case 1:
+        case SS_PAUSE_FADE:
             pauseAction = SS_PAUSE_NONE;
             break;
         }
@@ -2217,8 +2221,8 @@ void cMissionAccomplishment::BG_Control()
             if (--wk->timer > 0)
                 return;
             wk->request = 0;
-            if (wk->action == 1) {
-                wk->step = 2;
+            if (wk->action == BG_ACTION_MOVE) {
+                wk->step = BG_STEP_MOVE;
                 wk->targetX = ma_BG_speed_data[wk->kind].targetX;
                 wk->targetY = ma_BG_speed_data[wk->kind].targetY;
                 wk->speedX = ma_BG_speed_data[wk->kind].speedX;
@@ -2228,15 +2232,15 @@ void cMissionAccomplishment::BG_Control()
             }
         }
         switch (wk->step) {
-        case 1:
+        case BG_STEP_STOP:
             break;
-        case 2:
+        case BG_STEP_MOVE:
             if (BGmove_XY(wk) == 0)
-                wk->step = 1;
+                wk->step = BG_STEP_STOP;
             else
                 wk->isMoving = 1;
             break;
-        case 99:
+        case BG_STEP_PAD:
             wk->speedX = 0.0f;
             wk->speedY = 0.0f;
             if (pad.on & SCE_PADLleft) {
@@ -2294,7 +2298,7 @@ int cMissionAccomplishment::BGmove_XY(BGWk *wk)
     return rest;
 }
 
-/* Sheets 5 to 9 move in (0) or out (1). GUESS: which is which */
+/* Sheets 5 to 9 move out (0) or back in (1). */
 void cMissionAccomplishment::SetupMoveBG(u8 kind)
 {
     s16 i;
@@ -2303,20 +2307,20 @@ void cMissionAccomplishment::SetupMoveBG(u8 kind)
     case 0:
         for (i = 5; i < 10; i++) {
             bg[i].request = 1;
-            bg[i].action = 1;
-            bg[i].kind = 2;
+            bg[i].action = BG_ACTION_MOVE;
+            bg[i].kind = BG_SLIDE_TAB_OUT;
             bg[i].timer = MA_MoveBGTimeData[0][i];
         }
-        bg[9].kind = 4;
+        bg[9].kind = BG_SLIDE_WIDE_TAB_OUT;
         break;
     case 1:
         for (i = 5; i < 10; i++) {
             bg[i].request = 1;
-            bg[i].action = 1;
-            bg[i].kind = 3;
+            bg[i].action = BG_ACTION_MOVE;
+            bg[i].kind = BG_SLIDE_TAB_IN;
             bg[i].timer = MA_MoveBGTimeData[1][i];
         }
-        bg[9].kind = 5;
+        bg[9].kind = BG_SLIDE_WIDE_TAB_IN;
         break;
     }
 }
@@ -2431,13 +2435,13 @@ void cMissionAccomplishment::FlashColorProcessing()
         if (fl->action == FLASH_START) {
             if (--fl->timer > 0)
                 return;
-            fl->step = 0;
+            fl->step = FLASH_STEP_START;
             fl->action = SS_OFF;
         }
         flashState[i] = 1;
         switch (fl->step) {
-        case 0:
-            fl->step = 1;
+        case FLASH_STEP_START:
+            fl->step = FLASH_STEP_TO;
             end = data[0].rgba;
             for (j = 0; j < 4; j++)
                 fl->rgba[j] = *end++;
@@ -2446,7 +2450,7 @@ void cMissionAccomplishment::FlashColorProcessing()
             fl->timer = data[0].timer;
             flashCount[i] = data[1].count;
             break;
-        case 1:
+        case FLASH_STEP_TO:
             if (--fl->timer <= 0) {
                 fl->timer = 0;
                 end = data[1].rgba;
@@ -2470,12 +2474,12 @@ void cMissionAccomplishment::FlashColorProcessing()
                 if (rest == 0) {
                     if (flashCount[i] != FLASH_FOREVER) {
                         if (--flashCount[i] <= 0) {
-                            fl->step = 99;
+                            fl->step = FLASH_STEP_END;
                             flashCount[i] = 0;
                             break;
                         }
                     }
-                    fl->step = 2;
+                    fl->step = FLASH_STEP_BACK;
                     end = data[1].rgba;
                     for (j = 0; j < 4; j++)
                         fl->rgba[j] = *end++;
@@ -2485,7 +2489,7 @@ void cMissionAccomplishment::FlashColorProcessing()
                 }
             }
             break;
-        case 2:
+        case FLASH_STEP_BACK:
             if (--fl->timer <= 0) {
                 fl->timer = 0;
                 end = data[0].rgba;
@@ -2509,12 +2513,12 @@ void cMissionAccomplishment::FlashColorProcessing()
                 if (rest == 0) {
                     if (flashCount[i] != FLASH_FOREVER) {
                         if (--flashCount[i] <= 0) {
-                            fl->step = 99;
+                            fl->step = FLASH_STEP_END;
                             flashCount[i] = 0;
                             break;
                         }
                     }
-                    fl->step = 1;
+                    fl->step = FLASH_STEP_TO;
                     end = data[0].rgba;
                     for (j = 0; j < 4; j++)
                         fl->rgba[j] = *end++;
@@ -2524,7 +2528,7 @@ void cMissionAccomplishment::FlashColorProcessing()
                 }
             }
             break;
-        case 99:
+        case FLASH_STEP_END:
             flashState[i] = FLASH_END;
             break;
         }
@@ -2553,8 +2557,8 @@ void cMissionAccomplishment::SetupEffect(SSWk *wk, u32 no, s8 priority, u8 corre
 /* One more end of the story that was seen; the stages that were won count for ever. */
 void cMissionAccomplishment::UpdateEndingData()
 {
-    if (Game.data.ending[Game.data.player[Game.selectPlayerNo].difficulty[Game.mode]][Game.selectPlayerNo] < 0xFF)
-        Game.data.ending[Game.data.player[Game.selectPlayerNo].difficulty[Game.mode]][Game.selectPlayerNo]++;
+    if (Game.data.ending[SELECT_PLAYER.difficulty[Game.mode]][Game.selectPlayerNo] < 0xFF)
+        Game.data.ending[SELECT_PLAYER.difficulty[Game.mode]][Game.selectPlayerNo]++;
     Game.data.clearStageEver |= Game.data.clearStage;
 }
 
@@ -2583,23 +2587,23 @@ void cMissionAccomplishment::TimingPrpcessing()
     for (i = 0; i < TIMING_MAX; i++) {
         wk = &timing[i];
         switch (wk->step) {
-        case 0:
+        case TIMING_OFF:
             break;
-        case 1:
+        case TIMING_RUN:
             if (--wk->timer < 0) {
                 switch (wk->kind) {
                 case 0:
-                    wk->step = 0;
+                    wk->step = TIMING_OFF;
                     for (j = 0; j < COUNTRY_MAX; j++)
                         SetupAuraEffect(EFFECT_AURA, j, 1);
-                    timing[1].step = 1;
+                    timing[1].step = TIMING_RUN;
                     timing[1].timer = 35;
                     break;
                 case 1:
-                    wk->step = 0;
+                    wk->step = TIMING_OFF;
                     bg[2].request = 1;
-                    bg[2].action = 1;
-                    bg[2].kind = 0;
+                    bg[2].action = BG_ACTION_MOVE;
+                    bg[2].kind = BG_SLIDE_OUT;
                     bg[2].timer = 0;
                     break;
                 }

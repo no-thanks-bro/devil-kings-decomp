@@ -22,7 +22,7 @@ void cRoomResult::move()
     u16 y;
 
     switch (moveStep) {
-    case 0:
+    case MOVE_OPEN:
         switch (moveSubStep) {
         case 0:
             if (openRest <= 0) {
@@ -40,7 +40,7 @@ void cRoomResult::move()
             break;
         }
         break;
-    case 1:
+    case MOVE_OPEN_ALL:
         openRest = openNum;
         timer = 4;
         for (i = 0; i < openNum; i++) {
@@ -70,7 +70,7 @@ void cRoomResult::move()
         moveSubStep = 0;
         moveStep++;
         break;
-    case 2:
+    case MOVE_SHOW:
         if (openRest > 0)
             break;
         moveSubStep = 0;
@@ -85,13 +85,13 @@ void cRoomResult::move()
         work[WORK_HELP_NEXT].request = 1;
         work[WORK_HELP_NEXT].action = SS_ON;
         work[WORK_HELP_NEXT].timer = 0;
-        if (Game.data.player[Game.selectPlayerNo].difficulty[Game.mode] == DIFFICULTY_EXTRA) {
+        if (SELECT_PLAYER.difficulty[Game.mode] == DIFFICULTY_EXTRA) {
             work[WORK_OMIKUJI].timer = 30;
             work[WORK_OMIKUJI].request = 1;
             work[WORK_OMIKUJI].action = SS_ON;
         }
         goto show;
-    case 3:
+    case MOVE_CURSOR:
         if (pad.trg & (SCE_PADstart | SCE_PADRdown)) {
             moveStep = 0;
             step = STEP_SCORE;
@@ -214,7 +214,7 @@ void cRoomResult::move()
         work[WORK_CURSOR].pos.y = y * 42 + 124;
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
         break;
-    case 4:
+    case MOVE_NO_BOX:
         switch (moveSubStep) {
         case 0:
             moveSubStep++;

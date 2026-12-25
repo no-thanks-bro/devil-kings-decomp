@@ -4,6 +4,7 @@
 #include "types.h"
 #include "cIdBase.h"
 #include "cIdObject.h"
+#include "cGame.h"
 #include "global.h"
 #include "SSWk.h"
 #include "sub_mori.h"
@@ -25,6 +26,26 @@ public:
         STEP_SCORE = 2,
         STEP_EXIT = 3,
         STEP_RELEASE = 4
+    };
+    /* moveStep while the step is STEP_MAIN: move(), the map */
+    enum MOVE_STEP
+    {
+        MOVE_START = 0,
+        MOVE_DELAY = 1,
+        MOVE_FLASH_HELD = 2, /* his countries flash */
+        MOVE_FLASH_ALL = 3,
+        MOVE_TITLE = 4,
+        MOVE_FLASH_AGAIN = 5,
+        MOVE_VOICE = 6,
+        MOVE_WAIT = 7,
+        MOVE_DARK = 8
+    };
+    /* STEP_SCORE: score_move(), the battles */
+    enum SCORE_STEP
+    {
+        SCORE_DELAY = 0,
+        SCORE_SHOW = 1,
+        SCORE_WAIT = 2
     };
     enum
     {
@@ -50,14 +71,14 @@ public:
         WORK_COUNTRY = 36,       /* 15 */
         WORK_NAME_BACK = 67,     /* GUESS */
         WORK_NAME = 68,          /* GUESS */
-        WORK_69 = 69,            /* 2 */
+        WORK_STAMP = 69,         /* 2: pictures that come in and shake */
         WORK_LEVEL_BAR = 71,     /* 3: life, attack, defence */
         WORK_NAME_SHADOW = 76,   /* GUESS */
         WORK_GAUGE = 77,         /* 3: the same with weapon and items */
-        WORK_80 = 80,            /* 5 */
+        WORK_STATUS = 80,        /* 5 numbers: level, combo stock, life, attack, defence */
         WORK_BATTLE_TIME = 85,   /* 4 for each battle and 4 for the sum */
         WORK_TOTAL_TIME = 117,
-        WORK_TITLE = 121         /* GUESS */
+        WORK_LEVEL = 121         /* the level under the battles */
     };
     /* How long something took. */
     struct TIME
@@ -209,5 +230,17 @@ extern SSNumberData ma_numerical_pos_data[];
 extern f32 ma_letter_color_data[][4];
 extern SSBarData MA_BarData[];
 extern u32 ma_ItemTexData[];
+extern s16 uso_eff_time_data[2]; /* what the timer shows when the effect and the voice begin */
+extern u32 WinVoiceData[PLAYER_MAX];
+extern u32 EndingMovieData[PLAYER_MAX];
+extern u8 MA_type07_FaceUVData[PLAYER_MAX][2];
+extern u8 MA_type07_TechUVData[7][2];
+extern f32 ma_type08_data[4][8];
+extern ShakeParam MA_ShakeData[2];
+extern u8 MA_type10_ItemUVData[4][2];
+extern u8 MA_type10_WeaponUVData[][2];
+extern s16 MA_MoveBGTimeData[2][9];
+extern f32 ma_eff_correct_data[5][2];
+extern f32 MAAuraEffCorrectData[4];
 
 #endif

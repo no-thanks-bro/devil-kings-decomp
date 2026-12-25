@@ -11,6 +11,7 @@
 #include "cEmCtrl.h"
 #include "cPlCtrl.h"
 #include "cVram.h"
+#include "cWeaponSelect.h"
 #include "main.h"
 #include "main_sub.h"
 #include "cIdPoly4F.h"
@@ -73,6 +74,12 @@ enum
 enum
 {
     EXIT_END = 99,            /* exitStep */
+    SHAKE_OFF = 0,            /* step of ss_w_prog_type05() */
+    SHAKE_DELAY = 1,
+    SHAKE_SWELL = 2,
+    SHAKE_WAIT = 3,
+    SHAKE_RUN = 4,
+    SHAKE_STAY = 5,
     COUNTRY_PART_1 = 0x5F,    /* the two parts of his countries */
     COUNTRY_PART_2 = 0x7FA0,
     EXTRA_COUNTRY = 1 << 9,
@@ -87,13 +94,6 @@ enum
 enum
 {
     PAD_ARROWS = SCE_PADLup | SCE_PADLright | SCE_PADLdown | SCE_PADLleft
-};
-
-/* A figure more from value on. */
-struct FIGURE_DATA
-{
-    u32 value;
-    int figures;
 };
 
 /* The columns of a row of TresureWEAPONData and TresureITEMData: what can be in a box, for one of the chances */
@@ -112,23 +112,6 @@ enum
     VALUABLE_NO = 0,
     VALUABLE_UNLOCK = 1 /* see CheckITEMUnlock() */
 };
-
-extern u32 OmikujiTexData[6];
-extern FIGURE_DATA FigureSearchData[9];
-extern u8 WS_type07_TechUVConvertData[PLAYER_MAX][6];
-extern u8 RR_UVanimeMaxData[];
-extern f32 ScoreMultiData[];
-extern s16 TC_side_L_data[5];
-extern s16 TC_side_R_data[5];
-extern u8 RR_type07_FaceUVData[PLAYER_MAX][2];
-extern u8 RR_type07_TechUVData[7][2];
-extern u8 RR_type10_ItemUVData[4][2];
-extern u8 RR_type10_WeaponUVData[][2];
-extern s16 RR_MoveBGTimeData[2][9];
-extern f32 rr_eff_correct_data[][2];
-extern f32 RR_type05_data[4][8];
-extern ShakeParam RR_ShakeData[2];
-extern u32 WeaponAttrData[PLAYER_MAX][PL_WEAPON_MAX];
 
 cRoomResult::cRoomResult() : step(STEP_INIT)
 {
@@ -192,19 +175,19 @@ void cRoomResult::init()
     blackOut.kind = SSBlackOut::KIND_BRIGHT;
     blackOut.state = SSBlackOut::STATE_WAIT;
     if (Game.gameMode == cGame::GAME_MODE_STORY) {
-        extraStage = Game.data.player[Game.selectPlayerNo].extraStage;
-        Game.data.player[Game.selectPlayerNo].extraStage = STAGE_NONE;
+        extraStage = SELECT_PLAYER.extraStage;
+        SELECT_PLAYER.extraStage = STAGE_NONE;
     }
     Game.data.musicGallery[0] |= Game.musicGalleryNew[0];
     Game.data.musicGallery[1] |= Game.musicGalleryNew[1];
     Setup_ScoreContents();
     UpdateClearData();
-    oldLevel = Game.data.player[Game.selectPlayerNo].level;
+    oldLevel = SELECT_PLAYER.level;
     memset(levelMsg[0], 0xFFFF, sizeof(levelMsg[0]));
     memset(levelMsg[1], 0xFFFF, sizeof(levelMsg[1]));
     memset(levelMsg[2], 0xFFFF, sizeof(levelMsg[2]));
     memset(levelMsgList, 0xFFFF, sizeof(levelMsgList));
-    Game.data.player[Game.selectPlayerNo].resultLord[Game.mode] = Game.data.player[Game.selectPlayerNo].lastLord[Game.mode];
+    SELECT_PLAYER.resultLord[Game.mode] = SELECT_PLAYER.lastLord[Game.mode];
     commonInit();
     Sys.work = Sys.workNow;
     Set_bg_mode(1, 0, 0, 0);
@@ -297,13 +280,13 @@ void cRoomResult::init()
         work[WORK_BACK + i].timer = 0;
     }
     if (allBoxNum != 0) {
-        moveStep = 0;
+        moveStep = MOVE_OPEN;
         moveSubStep = 0;
         work[WORK_HELP_OPEN].request = 1;
         work[WORK_HELP_OPEN].action = SS_ON;
         work[WORK_HELP_OPEN].timer = 0;
     } else {
-        moveStep = 4;
+        moveStep = MOVE_NO_BOX;
         moveSubStep = 0;
         work[WORK_HELP_NEXT].request = 1;
         work[WORK_HELP_NEXT].action = SS_ON;
@@ -322,11 +305,11 @@ void cRoomResult::init()
 /* The countries of this lord fall in two parts: only the one where the winner has a country goes to him. */
 int cRoomResult::CheckTAKEDA()
 {
-    if (Game.data.player[Game.selectPlayerNo].lastLord[Game.mode] != LORD_SHINGEN || !Game.lordDies)
+    if (SELECT_PLAYER.lastLord[Game.mode] != LORD_SHINGEN || !Game.lordDies)
         return 0;
 
-    int own = Game.data.player[Game.selectPlayerNo].general[Game.selectPlayerNo].countryFlag;
-    int takeda = Game.data.player[Game.selectPlayerNo].general[LORD_SHINGEN].countryFlag;
+    int own = SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag;
+    int takeda = SELECT_PLAYER.general[LORD_SHINGEN].countryFlag;
 
     if (own & COUNTRY_PART_1) {
         restCountry = takeda & COUNTRY_PART_2;
@@ -363,7 +346,7 @@ void cRoomResult::score_move()
     s16 i;
 
     switch (moveStep) {
-    case 0:
+    case SCORE_CLEAR:
         switch (moveSubStep) {
         case 0:
             if (--timer <= 0) {
@@ -399,7 +382,7 @@ void cRoomResult::score_move()
                 work[WORK_TRESURE_BACK].action = SS_FADE_OUT;
                 work[WORK_TRESURE_BACK].timer = 0;
                 work[WORK_TRESURE_BACK].alphaSpeed = 12.8f;
-                letterFade.action = 2;
+                letterFade.action = SSLetterFade::FADE_OUT;
                 letterFade.isOn = 1;
                 letterFade.alpha = 128.0f;
                 letterFade.isAlpha = 0;
@@ -415,7 +398,7 @@ void cRoomResult::score_move()
             }
             /* fall through */
         case 1:
-            if (letterFade.action == 0) {
+            if (letterFade.action == SSLetterFade::FADE_NONE) {
                 moveSubStep++;
                 effect_sys.eff_del(EFFECT_BOX_OPEN, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
                 effect_sys.eff_del(EFFECT_NEW, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
@@ -448,13 +431,13 @@ void cRoomResult::score_move()
             break;
         }
         break;
-    case 1:
+    case SCORE_APPEAR:
         switch (moveSubStep) {
         case 0:
             if (--timer < 0) {
                 moveSubStep++;
                 timer = 30;
-                letterFade.action = 1;
+                letterFade.action = SSLetterFade::FADE_IN;
                 letterFade.alpha = 0.0f;
                 letterFade.isAlpha = 0;
                 letterFade.isOn = 1;
@@ -466,16 +449,16 @@ void cRoomResult::score_move()
                     work[WORK_SCORE + i].alphaSpeed = 6.4f;
                     work[WORK_SCORE + i].alphaMax = 128.0f;
                 }
-                countLevel = Game.data.player[Game.selectPlayerNo].level;
-                work[WORK_226].request = 1;
-                work[WORK_226].action = SS_FADE_IN;
-                work[WORK_226].alpha = 0.0f;
-                work[WORK_226].alphaSpeed = 6.4f;
-                work[WORK_226].alphaMax = 128.0f;
-                countExp = Game.data.player[Game.selectPlayerNo].exp;
-                barW = Setup1stExpBar(Game.data.player[Game.selectPlayerNo].exp, Game.data.player[Game.selectPlayerNo].level);
+                countLevel = SELECT_PLAYER.level;
+                work[WORK_COUNT_LEVEL].request = 1;
+                work[WORK_COUNT_LEVEL].action = SS_FADE_IN;
+                work[WORK_COUNT_LEVEL].alpha = 0.0f;
+                work[WORK_COUNT_LEVEL].alphaSpeed = 6.4f;
+                work[WORK_COUNT_LEVEL].alphaMax = 128.0f;
+                countExp = SELECT_PLAYER.exp;
+                barW = Setup1stExpBar(SELECT_PLAYER.exp, SELECT_PLAYER.level);
                 targetLevel = SearchTargetLevel();
-                targetBarW = Setup1stExpBar(Game.data.player[Game.selectPlayerNo].exp + addExp, targetLevel);
+                targetBarW = Setup1stExpBar(SELECT_PLAYER.exp + addExp, targetLevel);
                 bar = &work[WORK_EXP_BAR];
                 bar->w = barW;
                 work[WORK_EXP_BAR].request = 1;
@@ -486,7 +469,7 @@ void cRoomResult::score_move()
             }
             break;
         case 1:
-            moveStep = 2;
+            moveStep = SCORE_COUNT;
             moveSubStep = 0;
             timer = 30;
             openRest = 0;
@@ -495,10 +478,10 @@ void cRoomResult::score_move()
                 work[WORK_SCORE_TEXT + i].action = SS_ON;
             }
             for (i = 0; i < PLUS_ITEM_MAX; i++) {
-                if (Game.data.player[Game.selectPlayerNo].item[i] != ITEM_NONE) {
+                if (SELECT_PLAYER.item[i] != ITEM_NONE) {
                     work[WORK_EQUIP + i].request = 1;
                     work[WORK_EQUIP + i].action = SS_ON;
-                    Setup_ItemUV(WORK_EQUIP + i, Game.data.player[Game.selectPlayerNo].item[i]);
+                    Setup_ItemUV(WORK_EQUIP + i, SELECT_PLAYER.item[i]);
                 }
             }
             Correct_TotalScorePos();
@@ -533,19 +516,19 @@ void cRoomResult::score_move()
                 work[WORK_EQUIP_NAME + 1].dataNo = MSG_ITEM_SET;
             } else {
                 for (i = 0; i < PLUS_ITEM_MAX; i++) {
-                    if (Game.data.player[Game.selectPlayerNo].item[i] != ITEM_NONE) {
+                    if (SELECT_PLAYER.item[i] != ITEM_NONE) {
                         work[WORK_EQUIP_NAME + i].request = 1;
                         work[WORK_EQUIP_NAME + i].action = SS_ON;
-                        work[WORK_EQUIP_NAME + i].dataNo = Game.data.player[Game.selectPlayerNo].item[i] + MSG_ITEM_NAME;
+                        work[WORK_EQUIP_NAME + i].dataNo = SELECT_PLAYER.item[i] + MSG_ITEM_NAME;
                     }
                 }
             }
             break;
         }
         break;
-    case 2:
+    case SCORE_COUNT:
         switch (moveSubStep) {
-        case 0:
+        case COUNT_WAIT:
             if (openRest != 0) {
                 if (--timer < 0) {
                     moveSubStep++;
@@ -553,15 +536,15 @@ void cRoomResult::score_move()
                     countSpeed = 40;
                     seTimer = 0;
                     countAddExp = 0.0f;
-                    countLevel = Game.data.player[Game.selectPlayerNo].level;
-                    Game.data.player[Game.selectPlayerNo].exp += addExp;
-                    if (Game.data.player[Game.selectPlayerNo].exp >= cPlCtrl::EXP_MAX)
-                        Game.data.player[Game.selectPlayerNo].exp = cPlCtrl::EXP_MAX;
-                    Game.data.player[Game.selectPlayerNo].level = targetLevel;
+                    countLevel = SELECT_PLAYER.level;
+                    SELECT_PLAYER.exp += addExp;
+                    if (SELECT_PLAYER.exp >= cPlCtrl::EXP_MAX)
+                        SELECT_PLAYER.exp = cPlCtrl::EXP_MAX;
+                    SELECT_PLAYER.level = targetLevel;
                 }
             }
             break;
-        case 1:
+        case COUNT_DELAY:
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
                 timer = 0;
             if (--timer <= 0) {
@@ -569,10 +552,10 @@ void cRoomResult::score_move()
                 timer = 0;
             }
             break;
-        case 2:
+        case COUNT_RUN:
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
                 countSpeed = 120;
-            if (countRest <= 0 && countExp >= Game.data.player[Game.selectPlayerNo].exp) {
+            if (countRest <= 0 && countExp >= SELECT_PLAYER.exp) {
                 bar = &work[WORK_EXP_BAR];
                 bar->w = barW;
                 goto end; /* FAKE: the two ends of the counting share their code */
@@ -583,8 +566,8 @@ void cRoomResult::score_move()
             bar->w = barW;
             countExp += countSpeed;
             countRest -= countSpeed;
-            if (countExp >= Game.data.player[Game.selectPlayerNo].exp)
-                countExp = Game.data.player[Game.selectPlayerNo].exp;
+            if (countExp >= SELECT_PLAYER.exp)
+                countExp = SELECT_PLAYER.exp;
             barW = Setup1stExpBar(countExp, countLevel);
             countAddExp += countSpeed;
             timer = 1;
@@ -593,7 +576,7 @@ void cRoomResult::score_move()
                 SetupEffect(bar, EFFECT_LEVEL, 1, 3);
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_LEVEL, 0);
                 if (countLevel >= PL_LEVEL_MAX - 1) {
-                    moveSubStep = 3;
+                    moveSubStep = COUNT_LEVEL_MAX;
                     barW = 280.0f;
                     bar = &work[WORK_EXP_BAR];
                     bar->w = barW;
@@ -602,7 +585,7 @@ void cRoomResult::score_move()
                     bar = &work[WORK_EXP_BAR];
                     bar->w = barW;
                 }
-                if (countExp >= Game.data.player[Game.selectPlayerNo].exp) {
+                if (countExp >= SELECT_PLAYER.exp) {
                     moveStep = 0;
                     step = STEP_EXIT;
                     moveSubStep = 0;
@@ -613,7 +596,7 @@ void cRoomResult::score_move()
                     break;
                 }
             }
-            if (countRest <= 0 && countExp >= Game.data.player[Game.selectPlayerNo].exp) {
+            if (countRest <= 0 && countExp >= SELECT_PLAYER.exp) {
             end:
                 moveStep = 0;
                 step = STEP_EXIT;
@@ -629,7 +612,7 @@ void cRoomResult::score_move()
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_COUNT, 0);
             }
             break;
-        case 3:
+        case COUNT_LEVEL_MAX:
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
                 countSpeed = 300;
             barW += countSpeed * expBarScale;
@@ -637,7 +620,7 @@ void cRoomResult::score_move()
                 countExp += countSpeed;
                 countAddExp += countSpeed;
                 timer = 1;
-                if (countExp >= Game.data.player[Game.selectPlayerNo].exp) {
+                if (countExp >= SELECT_PLAYER.exp) {
                     moveStep = 0;
                     step = STEP_EXIT;
                     moveSubStep = 0;
@@ -670,22 +653,22 @@ void cRoomResult::score_move()
 void cRoomResult::LetterAlphaTransaction()
 {
     switch (letterFade.action) {
-    case 0:
+    case SSLetterFade::FADE_NONE:
         break;
-    case 1:
+    case SSLetterFade::FADE_IN:
         letterFade.isAlpha = 1;
         letterFade.alpha += 6.4f;
         if (letterFade.alpha >= 128.0f) {
             letterFade.alpha = 128.0f;
-            letterFade.action = 0;
+            letterFade.action = SSLetterFade::FADE_NONE;
         }
         break;
-    case 2:
+    case SSLetterFade::FADE_OUT:
         letterFade.isAlpha = 1;
         letterFade.alpha -= 6.4f;
         if (letterFade.alpha <= 0.0f) {
             letterFade.alpha = 0.0f;
-            letterFade.action = 0;
+            letterFade.action = SSLetterFade::FADE_NONE;
         }
         break;
     }
@@ -712,8 +695,8 @@ void cRoomResult::Correct_TotalScorePos()
 
 int cRoomResult::SearchTargetLevel()
 {
-    for (u8 level = Game.data.player[Game.selectPlayerNo].level; level < PL_LEVEL_MAX; level++) {
-        if (Game.levelData[Game.selectPlayerNo][level].exp > Game.data.player[Game.selectPlayerNo].exp + addExp)
+    for (u8 level = SELECT_PLAYER.level; level < PL_LEVEL_MAX; level++) {
+        if (Game.levelData[Game.selectPlayerNo][level].exp > SELECT_PLAYER.exp + addExp)
             return level;
     }
     return PL_LEVEL_MAX - 1;
@@ -762,18 +745,18 @@ void cRoomResult::exit()
 
     commonMove();
     switch (moveStep) {
-    case 0:
+    case WINDOW_WAIT:
         if (pad.trg & SCE_PADRdown) {
             CheckWeaponLV();
             if (Game.levelData[Game.selectPlayerNo][oldLevel].param.life
-                < Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].param.life)
+                < Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.life)
                 levelMsg[0][0] = MSG_LIFE_UP;
             if (Game.levelData[Game.selectPlayerNo][oldLevel].comboStockMax
-                < Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].comboStockMax)
+                < Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].comboStockMax)
                 levelMsg[1][0] = MSG_COMBO_UP;
             if (Game.levelData[Game.selectPlayerNo][oldLevel].ryuhaNum
-                < Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].ryuhaNum) {
-                j = Game.levelData[Game.selectPlayerNo][Game.data.player[Game.selectPlayerNo].level].ryuhaNum
+                < Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].ryuhaNum) {
+                j = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].ryuhaNum
                     - Game.levelData[Game.selectPlayerNo][oldLevel].ryuhaNum;
                 for (i = 0; i < j; i++) {
                     u16 no = Game.levelData[Game.selectPlayerNo][oldLevel].ryuhaNum + i;
@@ -807,17 +790,17 @@ void cRoomResult::exit()
             SndSE.seReq2D(Game.get_core0BankNo(), SE_WINDOW, 0);
             Game.expBarW = work[WORK_EXP_BAR].w;
             if (levelMsg[0][0] == MSG_NONE && levelMsg[1][0] == MSG_NONE && levelMsg[2][0] == MSG_NONE) {
-                moveStep = 2;
+                moveStep = WINDOW_SAVE;
                 work[WORK_WINDOW_TEXT].dataNo = MSG_SAVE;
                 break;
             }
-            moveStep = 1;
+            moveStep = WINDOW_LEVEL;
             moveSubStep = 0;
         } else {
             break;
         }
         /* fall through */
-    case 1:
+    case WINDOW_LEVEL:
         switch (moveSubStep) {
         case 0:
             moveSubStep++;
@@ -848,10 +831,10 @@ void cRoomResult::exit()
             break;
         }
         break;
-    case 2:
+    case WINDOW_SAVE:
         if (pad.trg & SCE_PADRdown) {
             moveSubStep = 0;
-            moveStep = 3;
+            moveStep = WINDOW_LEAVE;
             timer = 20;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_NEXT, 0);
             Adx.changeStream(cADX::PURPOSE_EVENT, STREAM_VOICE, 0, 0, 0, 100, 100.0f, 0.0f);
@@ -890,7 +873,7 @@ int cRoomResult::CheckMissionAccomplishment()
     s16 num = 0;
 
     for (s16 i = 0; i < COUNTRY_MAX; i++) {
-        if (Game.data.player[Game.selectPlayerNo].general[Game.selectPlayerNo].countryFlag & bit)
+        if (SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag & bit)
             num++;
         bit <<= 1;
     }
@@ -907,19 +890,19 @@ int cRoomResult::CheckExtraStage(u16)
 {
     if (extraStage != STAGE_NONE)
         return 0;
-    if (Game.data.player[Game.selectPlayerNo].progressNo != 4 && Game.data.player[Game.selectPlayerNo].progressNo != 5 &&
-        Game.data.player[Game.selectPlayerNo].progressNo != 9)
+    if (SELECT_PLAYER.progressNo != 4 && SELECT_PLAYER.progressNo != 5 &&
+        SELECT_PLAYER.progressNo != 9)
         return 0;
     switch (Game.selectPlayerNo) {
     case LORD_MITSUHIDE:
-        Game.data.player[Game.selectPlayerNo].extraStage = STAGE_HONNOUJI_A;
-        Game.data.player[Game.selectPlayerNo].general[LORD_NOBUNAGA].countryFlag = EXTRA_COUNTRY;
+        SELECT_PLAYER.extraStage = STAGE_HONNOUJI_A;
+        SELECT_PLAYER.general[LORD_NOBUNAGA].countryFlag = EXTRA_COUNTRY;
         return 1;
     case LORD_NOBUNAGA:
     case LORD_NOUHIME:
     case LORD_RANMARU:
-        Game.data.player[Game.selectPlayerNo].extraStage = STAGE_HONNOUJI_B;
-        Game.data.player[Game.selectPlayerNo].general[LORD_MITSUHIDE].countryFlag = EXTRA_COUNTRY;
+        SELECT_PLAYER.extraStage = STAGE_HONNOUJI_B;
+        SELECT_PLAYER.general[LORD_MITSUHIDE].countryFlag = EXTRA_COUNTRY;
         return 1;
     }
     return 0;
@@ -936,7 +919,7 @@ void cRoomResult::release()
         blackOut.step = SSBlackOut::STEP_INIT;
         blackOut.kind = SSBlackOut::KIND_DARK;
         blackOut.state = SSBlackOut::STATE_WAIT;
-        Game.data.player[Game.selectPlayerNo].warNum[Game.mode]++;
+        SELECT_PLAYER.warNum[Game.mode]++;
         /* fall through */
     case 1:
         if (blackOut.state == SSBlackOut::STATE_END) {
@@ -1325,7 +1308,7 @@ void cRoomResult::ss_w_SetTex(SSWk *wk)
 void cRoomResult::ss_w_prog_type00(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (--wk->timer < 0) {
             wk->action = SS_OFF;
             wk->step++;
@@ -1333,19 +1316,19 @@ void cRoomResult::ss_w_prog_type00(SSWk *wk)
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->request) {
             wk->request = 0;
             switch (wk->action) {
             case SS_FADE_OUT:
-                wk->step = 2;
+                wk->step = SS_STEP_FADE_OUT;
                 wk->action = SS_OFF;
                 wk->alpha = 128.0f;
                 FadeOut_Alpha(wk, wk->alpha);
                 ss_w_DrawOn(wk->polyKind, wk->polyNo);
                 break;
             case SS_FADE_IN:
-                wk->step = 3;
+                wk->step = SS_STEP_FADE_IN;
                 wk->action = SS_OFF;
                 wk->alpha = 0.0f;
                 FadeOut_Alpha(wk, wk->alpha);
@@ -1368,12 +1351,12 @@ void cRoomResult::ss_w_prog_type00(SSWk *wk)
             }
         }
         break;
-    case 2:
+    case SS_STEP_FADE_OUT:
         if (--wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha -= wk->alphaSpeed;
             if (wk->alpha <= 0.0f) {
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
             } else {
@@ -1381,12 +1364,12 @@ void cRoomResult::ss_w_prog_type00(SSWk *wk)
             }
         }
         break;
-    case 3:
+    case SS_STEP_FADE_IN:
         if (--wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha += wk->alphaSpeed;
             if (wk->alpha >= 128.0f) {
-                wk->step = 1;
+                wk->step = SS_STEP_ON;
                 FadeOut_Alpha(wk, 128.0f);
             } else {
                 FadeOut_Alpha(wk, wk->alpha);
@@ -1400,7 +1383,7 @@ void cRoomResult::ss_w_prog_type00(SSWk *wk)
 void cRoomResult::ss_w_prog_type01(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->request && wk->action != SS_OFF) {
             if (--wk->timer <= 0) {
                 wk->step++;
@@ -1409,10 +1392,10 @@ void cRoomResult::ss_w_prog_type01(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         switch (wk->action) {
         case SS_FADE_OUT:
-            wk->step = 2;
+            wk->step = SS_STEP_FADE_OUT;
             wk->action = SS_OFF;
             wk->timer = 0;
             wk->alpha = 128.0f;
@@ -1420,7 +1403,7 @@ void cRoomResult::ss_w_prog_type01(SSWk *wk)
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case SS_FADE_IN:
-            wk->step = 3;
+            wk->step = SS_STEP_FADE_IN;
             wk->disp = 1;
             wk->action = SS_ON;
             wk->timer = 0;
@@ -1445,12 +1428,12 @@ void cRoomResult::ss_w_prog_type01(SSWk *wk)
             break;
         }
         break;
-    case 2:
+    case SS_STEP_FADE_OUT:
         if (--wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha -= wk->alphaSpeed;
             if (wk->alpha <= 0.0f) {
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
             } else {
@@ -1458,12 +1441,12 @@ void cRoomResult::ss_w_prog_type01(SSWk *wk)
             }
         }
         break;
-    case 3:
+    case SS_STEP_FADE_IN:
         if (--wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha += wk->alphaSpeed;
             if (wk->alpha >= wk->alphaMax) {
-                wk->step = 1;
+                wk->step = SS_STEP_ON;
                 FadeOut_Alpha(wk, wk->alphaMax);
             } else {
                 FadeOut_Alpha(wk, wk->alpha);
@@ -1487,10 +1470,10 @@ void cRoomResult::ss_w_prog_type02(SSWk *wk)
 {
     if (wk->request == 1) {
         if (wk->action == SS_OFF)
-            wk->step = 1;
+            wk->step = SS_STEP_ON;
     }
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->request && wk->action != SS_OFF) {
             if (--wk->timer <= 0) {
                 wk->step++;
@@ -1499,10 +1482,10 @@ void cRoomResult::ss_w_prog_type02(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         switch (wk->action) {
         case SS_FADE_OUT:
-            wk->step = 2;
+            wk->step = SS_STEP_FADE_OUT;
             wk->action = SS_OFF;
             wk->timer = 0;
             wk->alpha = 127.0f;
@@ -1512,7 +1495,7 @@ void cRoomResult::ss_w_prog_type02(SSWk *wk)
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case SS_FADE_IN:
-            wk->step = 3;
+            wk->step = SS_STEP_FADE_IN;
             wk->disp = 1;
             wk->action = SS_ON;
             wk->timer = 0;
@@ -1538,12 +1521,12 @@ void cRoomResult::ss_w_prog_type02(SSWk *wk)
             break;
         }
         break;
-    case 2:
+    case SS_STEP_FADE_OUT:
         if (--wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha -= wk->alphaSpeed;
             if (wk->alpha <= wk->alphaMax) {
-                wk->step = 3;
+                wk->step = SS_STEP_FADE_IN;
                 wk->alpha = wk->alphaMax;
                 FadeOut_Alpha(wk, wk->alpha);
                 wk->alphaMax = 127.0f;
@@ -1552,12 +1535,12 @@ void cRoomResult::ss_w_prog_type02(SSWk *wk)
             }
         }
         break;
-    case 3:
+    case SS_STEP_FADE_IN:
         if (--wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha += wk->alphaSpeed;
             if (wk->alpha >= wk->alphaMax) {
-                wk->step = 2;
+                wk->step = SS_STEP_FADE_OUT;
                 wk->alpha = wk->alphaMax;
                 FadeOut_Alpha(wk, wk->alpha);
                 wk->alphaMax = 31.75f;
@@ -1575,14 +1558,14 @@ void cRoomResult::ss_w_prog_type03(SSWk *wk)
     VEC xywh[2]; /* not used */
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
-            wk->step = 1;
+            wk->step = SS_STEP_ON;
             wk->disp = 1;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->request) {
             if (--wk->timer <= 0) {
                 wk->step++;
@@ -1595,13 +1578,13 @@ void cRoomResult::ss_w_prog_type03(SSWk *wk)
             }
         }
         break;
-    case 2:
+    case SS_STEP_MOVE:
         if (move_XY(wk) == 0)
             wk->step++;
         break;
     default:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
             wk->action = SS_OFF;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -1617,7 +1600,7 @@ void cRoomResult::ss_w_prog_type04(SSWk *wk)
     f32 w, h;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_ON) {
             if (pad.on & (SCE_PADstart | SCE_PADRdown))
                 wk->timer = 0;
@@ -1639,10 +1622,10 @@ void cRoomResult::ss_w_prog_type04(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         switch (wk->action) {
         case SS_FADE_OUT:
-            wk->step = 2;
+            wk->step = SS_STEP_FADE_OUT;
             wk->alpha = 128.0f;
             break;
         case SS_ON:
@@ -1697,13 +1680,13 @@ void cRoomResult::ss_w_prog_type04(SSWk *wk)
             break;
         }
         break;
-    case 2:
+    case SS_STEP_FADE_OUT:
         if (--wk->timer <= 0) {
             FadeOut_Alpha(wk, wk->alpha);
             wk->timer = 1;
             wk->alpha -= wk->alphaSpeed;
             if (wk->alpha <= 0.0f) {
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
             }
@@ -1720,7 +1703,7 @@ void cRoomResult::ss_w_prog_type05(SSWk *wk)
     f32 rate;
 
     switch (wk->step) {
-    case 0:
+    case SHAKE_OFF:
         if (wk->action == SS_OFF)
             return;
         wk->step++;
@@ -1731,7 +1714,7 @@ void cRoomResult::ss_w_prog_type05(SSWk *wk)
         shakeParam = RR_ShakeData[wk->kind];
         shake[wk->kind].init(&shakeParam, 2);
         break;
-    case 1:
+    case SHAKE_DELAY:
         if (--wk->timer <= 0) {
             wk->step++;
             wk->request = 0;
@@ -1754,7 +1737,7 @@ void cRoomResult::ss_w_prog_type05(SSWk *wk)
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
         }
         break;
-    case 2:
+    case SHAKE_SWELL:
         if (move_widthXY(wk) == 0) {
             wk->step++;
             wk->subStep = 1;
@@ -1762,23 +1745,23 @@ void cRoomResult::ss_w_prog_type05(SSWk *wk)
             SndSE.seReq2D(Game.get_core0BankNo(), SE_SCORE, 0);
         }
         break;
-    case 3:
+    case SHAKE_WAIT:
         if (--wk->timer <= 0) {
             wk->timer = 60;
             wk->step++;
         }
         break;
-    case 4:
+    case SHAKE_RUN:
         shake[wk->kind].shake(move, false);
         wk->pos.x = wk->speed.x + move[0];
         wk->pos.y = wk->speed.y + move[1];
         if (--wk->timer <= 0)
             wk->step++;
         break;
-    case 5:
+    case SHAKE_STAY:
         if (wk->action == SS_OFF) {
             if (--wk->timer <= 0) {
-                wk->step = 99;
+                wk->step = SS_STEP_END;
                 wk->disp = 0;
                 wk->action = SS_OFF;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -1817,16 +1800,16 @@ void cRoomResult::ss_w_prog_type05(SSWk *wk)
 void cRoomResult::ss_w_prog_type06(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_ON) {
             if (--wk->timer <= 0) {
                 wk->step++;
-                if (Game.data.player[Game.selectPlayerNo].weaponLevel[wk->kind] == 0)
+                if (SELECT_PLAYER.weaponLevel[wk->kind] == 0)
                     SetupDark(wk, 0.2f);
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_ON) {
             if (wk->disp == 0) {
                 wk->disp = 1;
@@ -1851,7 +1834,7 @@ void cRoomResult::ss_w_prog_type07(SSWk *wk)
     s8 no;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -1859,13 +1842,13 @@ void cRoomResult::ss_w_prog_type07(SSWk *wk)
         wk->step++;
         wk->disp = 1;
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         ss_w_get_UV(wk, uv);
         h = uv[3] - uv[1];
         w = uv[2] - uv[0];
         switch (wk->kind) {
         case 8:
-            wk->step = 99;
+            wk->step = SS_STEP_END;
             no = Game.selectPlayerNo;
             u = RR_type07_FaceUVData[no][0];
             v = RR_type07_FaceUVData[no][1];
@@ -1876,8 +1859,8 @@ void cRoomResult::ss_w_prog_type07(SSWk *wk)
         case 3:
         case 4:
         case 5:
-            wk->step = 99;
-            if (Game.data.player[Game.selectPlayerNo].hasRyuha[wk->kind])
+            wk->step = SS_STEP_END;
+            if (SELECT_PLAYER.hasRyuha[wk->kind])
                 no = wk->kind;
             else
                 no = 6;
@@ -2005,7 +1988,7 @@ void cRoomResult::ss_w_prog_type09(SSWk *wk)
     int no;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -2015,14 +1998,14 @@ void cRoomResult::ss_w_prog_type09(SSWk *wk)
         wk->disp = 1;
         wk->action = SS_ITEM_SET;
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->request) {
             wk->request = 0;
             switch (wk->action) {
             case SS_ON:
                 break;
             case SS_OFF:
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 wk->action = SS_OFF;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -2049,7 +2032,7 @@ void cRoomResult::ss_w_prog_type10(SSWk *wk)
     u8 tmp0, tmp1; /* the number and the column of the picture; an item has them the other way round */
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
             if (--wk->timer <= 0) {
                 wk->step++;
@@ -2058,14 +2041,14 @@ void cRoomResult::ss_w_prog_type10(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->request) {
             wk->request = 0;
             switch (wk->action) {
             case SS_ON:
                 break;
             case SS_OFF:
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 wk->action = SS_OFF;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -2142,7 +2125,7 @@ void cRoomResult::Setup_ItemUV(u16 no, u8 item)
 void cRoomResult::ss_w_prog_type11(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -2152,9 +2135,9 @@ void cRoomResult::ss_w_prog_type11(SSWk *wk)
         wk->request = 0;
         wk->action = SS_OFF;
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->request && wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
             wk->action = SS_OFF;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -2173,7 +2156,7 @@ void cRoomResult::ss_w_prog_type49(SSWk *wk)
     VEC pos[4];
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -2181,9 +2164,9 @@ void cRoomResult::ss_w_prog_type49(SSWk *wk)
         wk->step++;
         wk->disp = 1;
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
         } else {
             pos = barPos[wk->kind];
@@ -2204,7 +2187,7 @@ void cRoomResult::ss_w_prog_type50(SSWk *wk)
     SSLetterData *data = &rr_letter_pos_data[wk->kind];
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -2212,9 +2195,9 @@ void cRoomResult::ss_w_prog_type50(SSWk *wk)
         wk->step++;
         wk->disp = 1;
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
         } else {
             rgba = rr_letter_color_data[data->color];
@@ -2236,7 +2219,7 @@ void cRoomResult::ss_w_prog_type51(SSWk *wk)
     SSNumberData *data = &rr_numerical_pos_data[wk->kind];
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -2259,11 +2242,11 @@ void cRoomResult::ss_w_prog_type51(SSWk *wk)
             break;
         }
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->request) {
             switch (wk->action) {
             case SS_OFF:
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 wk->number.drawOff();
                 return;
@@ -2374,7 +2357,7 @@ void cRoomResult::ss_w_prog_type52(SSWk *wk)
     SSLetterData *data = &rr_letter_pos_data[wk->kind];
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
             if (--wk->timer <= 0) {
                 wk->step++;
@@ -2382,9 +2365,9 @@ void cRoomResult::ss_w_prog_type52(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
         } else {
             switch (wk->kind) {
@@ -2479,15 +2462,15 @@ void cRoomResult::ss_auto_repeat()
         if ((hold & PAD_ARROWS) == 0) {
             padRepeat = pad.trg;
             padRepeatTimer = 0;
-            padRepeatStep = 0;
+            padRepeatStep = SS_REPEAT_START;
         } else {
             switch (padRepeatStep) {
-            case 0:
+            case SS_REPEAT_START:
                 padRepeatStep++;
                 padRepeatTimer = 40;
                 padRepeat = hold;
                 break;
-            case 1:
+            case SS_REPEAT_RUN:
                 if (--padRepeatTimer <= 0) {
                     padRepeatTimer = 8;
                     padRepeat = pad.on | stick;
@@ -2550,18 +2533,18 @@ void cRoomResult::BG_Control()
     switch (pauseAction) {
     case SS_PAUSE_DARK:
         switch (pauseStep) {
-        case 0:
-            pauseStep = 1;
+        case SS_PAUSE_START:
+            pauseStep = SS_PAUSE_FADE;
             pauseAlpha = 128.0f;
             /* fall through */
-        case 1:
+        case SS_PAUSE_FADE:
             pauseAlpha -= 12.8f;
             if (pauseAlpha <= 0.0f) {
                 pauseAlpha = 0.0f;
-                pauseStep = 2;
+                pauseStep = SS_PAUSE_FADE_END;
             }
             break;
-        case 2:
+        case SS_PAUSE_FADE_END:
             pauseAction = SS_PAUSE_STAY;
             break;
         }
@@ -2570,10 +2553,10 @@ void cRoomResult::BG_Control()
     case SS_PAUSE_BRIGHT_PICTURE:
     case SS_PAUSE_BRIGHT_NO_PAD:
         switch (pauseStep) {
-        case 0:
-            pauseStep = 1;
+        case SS_PAUSE_START:
+            pauseStep = SS_PAUSE_FADE;
             break;
-        case 1:
+        case SS_PAUSE_FADE:
             pauseAction = SS_PAUSE_NONE;
             break;
         }
@@ -2591,8 +2574,8 @@ void cRoomResult::BG_Control()
             if (--wk->timer > 0)
                 return;
             wk->request = 0;
-            if (wk->action == 1) {
-                wk->step = 2;
+            if (wk->action == BG_ACTION_MOVE) {
+                wk->step = BG_STEP_MOVE;
                 wk->targetX = rr_BG_speed_data[wk->kind].targetX;
                 wk->targetY = rr_BG_speed_data[wk->kind].targetY;
                 wk->speedX = rr_BG_speed_data[wk->kind].speedX;
@@ -2602,15 +2585,15 @@ void cRoomResult::BG_Control()
             }
         }
         switch (wk->step) {
-        case 1:
+        case BG_STEP_STOP:
             break;
-        case 2:
+        case BG_STEP_MOVE:
             if (BGmove_XY(wk) == 0)
-                wk->step = 1;
+                wk->step = BG_STEP_STOP;
             else
                 wk->isMoving = 1;
             break;
-        case 99:
+        case BG_STEP_PAD:
             wk->speedX = 0.0f;
             wk->speedY = 0.0f;
             if (pad.on & SCE_PADLleft) {
@@ -2668,7 +2651,7 @@ int cRoomResult::BGmove_XY(BGWk *wk)
     return rest;
 }
 
-/* Sheets 5 to 9 move in (0) or out (1). GUESS: which is which */
+/* Sheets 5 to 9 move out (0) or back in (1). */
 void cRoomResult::SetupMoveBG(u8 kind)
 {
     s16 i;
@@ -2677,20 +2660,20 @@ void cRoomResult::SetupMoveBG(u8 kind)
     case 0:
         for (i = 5; i < 10; i++) {
             bg[i].request = 1;
-            bg[i].action = 1;
-            bg[i].kind = 2;
+            bg[i].action = BG_ACTION_MOVE;
+            bg[i].kind = BG_SLIDE_TAB_OUT;
             bg[i].timer = RR_MoveBGTimeData[0][i];
         }
-        bg[9].kind = 4;
+        bg[9].kind = BG_SLIDE_WIDE_TAB_OUT;
         break;
     case 1:
         for (i = 5; i < 10; i++) {
             bg[i].request = 1;
-            bg[i].action = 1;
-            bg[i].kind = 3;
+            bg[i].action = BG_ACTION_MOVE;
+            bg[i].kind = BG_SLIDE_TAB_IN;
             bg[i].timer = RR_MoveBGTimeData[1][i];
         }
-        bg[9].kind = 5;
+        bg[9].kind = BG_SLIDE_WIDE_TAB_IN;
         break;
     }
 }
@@ -2734,7 +2717,7 @@ void cRoomResult::Setup_ScoreContents()
         equipExp[1].exp = 20000;
     } else {
         for (i = 0; i < PLUS_ITEM_MAX; i++) {
-            if (equipExp[i].flag && Game.data.player[Game.selectPlayerNo].item[i] != ITEM_NONE) {
+            if (equipExp[i].flag && SELECT_PLAYER.item[i] != ITEM_NONE) {
                 equipExp[i].exp = PlCtrl.equip[i].price;
                 score += equipExp[i].exp;
             } else {
@@ -2756,7 +2739,7 @@ int cRoomResult::CheckSPIetmCombination()
 
     for (i = 0; i < PLUS_ITEM_MAX; i++) {
         for (j = 0; j < PLUS_ITEM_MAX; j++) {
-            if (item[i] == Game.data.player[Game.selectPlayerNo].item[j]) {
+            if (item[i] == SELECT_PLAYER.item[j]) {
                 item[i] = 0;
                 break;
             }
@@ -2774,18 +2757,18 @@ void cRoomResult::SetupTresure()
     u8 row;
     s16 i;
     u8 difficulty;
-    u8 war = Game.data.player[Game.selectPlayerNo].warNum[Game.mode];
+    u8 war = SELECT_PLAYER.warNum[Game.mode];
 
     if (war > 5)
         war = 5;
-    difficulty = Game.data.player[Game.selectPlayerNo].difficulty[Game.mode];
+    difficulty = SELECT_PLAYER.difficulty[Game.mode];
     if (difficulty == DIFFICULTY_EXTRA)
         row = TresureType02Data[0][Game.omikujiType][war];
     else
         row = TresureType01Data[0][difficulty][war];
     for (i = 0; i < boxNum; i++)
         SetupTresureDetail(0, i, row);
-    difficulty = Game.data.player[Game.selectPlayerNo].difficulty[Game.mode];
+    difficulty = SELECT_PLAYER.difficulty[Game.mode];
     if (difficulty == DIFFICULTY_EXTRA)
         row = TresureType02Data[1][Game.omikujiType][war];
     else
@@ -2938,16 +2921,16 @@ int cRoomResult::CheckITEMUnlock(u8 kind)
             return 1;
         return 0;
     case 10:
-        return Game.CheckEndingData(3, ENDING_ANY) == 1;
+        return Game.CheckEndingData(LORD_NOBUNAGA, ENDING_ANY) == 1;
     case 11:
-        return Game.CheckEndingData(2, ENDING_ANY) == 1;
+        return Game.CheckEndingData(LORD_YUKIMURA, ENDING_ANY) == 1;
     case 12:
-        return Game.CheckEndingData(8, ENDING_ANY) == 1;
+        return Game.CheckEndingData(LORD_ITSUKI, ENDING_ANY) == 1;
     case 13:
     case 14:
-        return Game.CheckEndingData(10, ENDING_ANY) == 1;
+        return Game.CheckEndingData(LORD_MITSUHIDE, ENDING_ANY) == 1;
     case 15:
-        return Game.CheckEndingData(13, ENDING_ANY) == 1;
+        return Game.CheckEndingData(LORD_TADAKATSU, ENDING_ANY) == 1;
     case 0:
     default:
         return 1;
@@ -2978,7 +2961,7 @@ void cRoomResult::SetupItemStatus()
     for (i = 0; i < ITEM_MAX; i++)
         oldItemLevel[i] = Game.data.itemLevel[i];
     for (i = 0; i < PL_WEAPON_MAX; i++)
-        oldWeaponLevel[i] = Game.data.player[Game.selectPlayerNo].weaponLevel[i];
+        oldWeaponLevel[i] = SELECT_PLAYER.weaponLevel[i];
     for (i = 0; i < allBoxNum; i++) {
         no = tresure[i].no;
         switch (tresure[i].kind) {
@@ -3009,8 +2992,8 @@ void cRoomResult::SetupItemStatus()
             }
             break;
         case TRESURE_WEAPON:
-            if (Game.data.player[Game.selectPlayerNo].weaponLevel[no] != 0) {
-                if (Game.data.player[Game.selectPlayerNo].weaponLevel[no] < tresure[i].level) {
+            if (SELECT_PLAYER.weaponLevel[no] != 0) {
+                if (SELECT_PLAYER.weaponLevel[no] < tresure[i].level) {
                     if (oldWeaponLevel[no] != 0)
                         tresureState[i] = TRESURE_LEVEL_UP;
                     else
@@ -3018,20 +3001,20 @@ void cRoomResult::SetupItemStatus()
                     if (weaponBox[no] != 0xFF)
                         tresureState[weaponBox[no]] = TRESURE_LOWER;
                     weaponBox[no] = i;
-                    Game.data.player[Game.selectPlayerNo].weaponLevel[no] = tresure[i].level;
-                } else if (Game.data.player[Game.selectPlayerNo].weaponLevel[no] > tresure[i].level) {
+                    SELECT_PLAYER.weaponLevel[no] = tresure[i].level;
+                } else if (SELECT_PLAYER.weaponLevel[no] > tresure[i].level) {
                     tresureState[i] = TRESURE_LOWER;
-                } else if (Game.data.player[Game.selectPlayerNo].weaponLevel[no] == tresure[i].level) {
+                } else if (SELECT_PLAYER.weaponLevel[no] == tresure[i].level) {
                     tresureState[i] = TRESURE_SAME;
                 }
             } else {
-                Game.data.player[Game.selectPlayerNo].weaponLevel[no] = tresure[i].level;
+                SELECT_PLAYER.weaponLevel[no] = tresure[i].level;
                 tresureState[i] = TRESURE_NEW;
                 Game.itemNew[no] = 1;
                 if (weaponBox[no] != 0xFF)
                     tresureState[weaponBox[no]] = TRESURE_LOWER;
                 weaponBox[no] = i;
-                Game.data.player[Game.selectPlayerNo].weaponLevel[no] = tresure[i].level;
+                SELECT_PLAYER.weaponLevel[no] = tresure[i].level;
             }
             break;
         case TRESURE_EXP:
@@ -3239,15 +3222,15 @@ int cRoomResult::move_widthXY(SSWk *wk)
 
 void cRoomResult::CheckWeaponLV()
 {
-    Game.data.player[Game.selectPlayerNo].wepLevel = Game.data.player[Game.selectPlayerNo].weaponLevel[Game.data.player[Game.selectPlayerNo].wepNo];
+    SELECT_PLAYER.wepLevel = SELECT_PLAYER.weaponLevel[SELECT_PLAYER.wepNo];
 }
 
-/* GUESS: the items that he has with him get their new level. */
+/* Nobody calls it: the numbers of the items that he wears would become their levels. */
 void cRoomResult::CheckItemLV()
 {
     for (s16 i = 0; i < PLUS_ITEM_MAX; i++) {
-        if (Game.data.player[Game.selectPlayerNo].item[i] != 0xFF)
-            Game.data.player[Game.selectPlayerNo].item[i] = Game.data.itemLevel[Game.data.player[Game.selectPlayerNo].item[i]];
+        if (SELECT_PLAYER.item[i] != 0xFF)
+            SELECT_PLAYER.item[i] = Game.data.itemLevel[SELECT_PLAYER.item[i]];
     }
 }
 
@@ -3259,36 +3242,36 @@ void cRoomResult::UpdateClearData()
 
     switch (Game.gameMode) {
     case cGame::GAME_MODE_STORY:
-        Game.data.player[Game.selectPlayerNo].countryFlag = Game.data.player[Game.selectPlayerNo].general[Game.data.player[Game.selectPlayerNo].lastLord[Game.mode]].countryFlag;
+        SELECT_PLAYER.countryFlag = SELECT_PLAYER.general[SELECT_PLAYER.lastLord[Game.mode]].countryFlag;
         if (Game.countryStays == 0) {
             if (CheckTAKEDA() == 1) {
-                Game.data.player[Game.selectPlayerNo].general[Game.selectPlayerNo].countryFlag |= takenCountry;
-                Game.data.player[Game.selectPlayerNo].general[Game.data.player[Game.selectPlayerNo].lastLord[Game.mode]].countryFlag = restCountry;
+                SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag |= takenCountry;
+                SELECT_PLAYER.general[SELECT_PLAYER.lastLord[Game.mode]].countryFlag = restCountry;
             } else {
-                Game.data.player[Game.selectPlayerNo].general[Game.selectPlayerNo].countryFlag |= Game.data.player[Game.selectPlayerNo].general[Game.data.player[Game.selectPlayerNo].lastLord[Game.mode]].countryFlag;
-                Game.data.player[Game.selectPlayerNo].general[Game.data.player[Game.selectPlayerNo].lastLord[Game.mode]].isAlive = 0;
-                Game.data.player[Game.selectPlayerNo].general[Game.data.player[Game.selectPlayerNo].lastLord[Game.mode]].countryFlag = 0;
+                SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag |= SELECT_PLAYER.general[SELECT_PLAYER.lastLord[Game.mode]].countryFlag;
+                SELECT_PLAYER.general[SELECT_PLAYER.lastLord[Game.mode]].isAlive = 0;
+                SELECT_PLAYER.general[SELECT_PLAYER.lastLord[Game.mode]].countryFlag = 0;
             }
         }
-        Game.data.player[Game.selectPlayerNo].countryNum = 0;
+        SELECT_PLAYER.countryNum = 0;
         bit = 1;
         for (i = 0; i < COUNTRY_MAX; i++) {
-            if (Game.data.player[Game.selectPlayerNo].general[Game.selectPlayerNo].countryFlag & bit) {
-                Game.data.player[Game.selectPlayerNo].country[i].owner = Game.selectPlayerNo;
-                Game.data.player[Game.selectPlayerNo].country[i].field_0x02 = 0xFF;
-                Game.data.player[Game.selectPlayerNo].countryNum++;
+            if (SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag & bit) {
+                SELECT_PLAYER.country[i].owner = Game.selectPlayerNo;
+                SELECT_PLAYER.country[i].field_0x02 = 0xFF;
+                SELECT_PLAYER.countryNum++;
             }
             bit <<= 1;
         }
-        Game.data.player[Game.selectPlayerNo].beatenLordFlag |= 1 << Game.data.player[Game.selectPlayerNo].lastLord[Game.mode];
-        Game.data.player[Game.selectPlayerNo].battle[Game.data.player[Game.selectPlayerNo].battleNum[Game.mode]].KONum = KONum;
-        Game.data.player[Game.selectPlayerNo].battle[Game.data.player[Game.selectPlayerNo].battleNum[Game.mode]].no = Game.selectRoom;
-        Game.data.player[Game.selectPlayerNo].battle[Game.data.player[Game.selectPlayerNo].battleNum[Game.mode]].frame = Game.battleFrame;
-        Game.data.player[Game.selectPlayerNo].battleNum[Game.mode]++;
+        SELECT_PLAYER.beatenLordFlag |= 1 << SELECT_PLAYER.lastLord[Game.mode];
+        SELECT_PLAYER.battle[SELECT_PLAYER.battleNum[Game.mode]].KONum = KONum;
+        SELECT_PLAYER.battle[SELECT_PLAYER.battleNum[Game.mode]].no = Game.selectRoom;
+        SELECT_PLAYER.battle[SELECT_PLAYER.battleNum[Game.mode]].frame = Game.battleFrame;
+        SELECT_PLAYER.battleNum[Game.mode]++;
         break;
     case cGame::GAME_MODE_FREE:
-        Game.freeLevel[Game.selectPlayerNo] = Game.data.player[Game.selectPlayerNo].level;
-        Game.freeExp[Game.selectPlayerNo] = Game.data.player[Game.selectPlayerNo].exp + addExp;
+        Game.freeLevel[Game.selectPlayerNo] = SELECT_PLAYER.level;
+        Game.freeExp[Game.selectPlayerNo] = SELECT_PLAYER.exp + addExp;
         break;
     }
 }

@@ -23,14 +23,14 @@ void cMissionAccomplishment::exit()
         blackOut.state = SSBlackOut::STATE_WAIT;
         blackOut.isMovie = 1;
         Game.set_routine_1_next(cGame::R1_MEMORY_CARD);
-        Game.data.player[Game.selectPlayerNo].endingNum++;
+        SELECT_PLAYER.endingNum++;
         Game.memoryCardMode = cMemoryCard::MODE_UNLOCK;
         break;
     case 1:
         if (blackOut.state != SSBlackOut::STATE_WAIT) {
             exitStep++;
-            work[WORK_TITLE].request = 1;
-            work[WORK_TITLE].action = 4;
+            work[WORK_LEVEL].request = 1;
+            work[WORK_LEVEL].action = SS_RELEASE;
             effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
         }
         break;
@@ -39,8 +39,8 @@ void cMissionAccomplishment::exit()
         endingMovie = EndingMovieData[Game.selectPlayerNo];
         staffRollMovie = 30;
         for (i = 0; i < 42; i++) {
-            work[WORK_80 + i].request = 1;
-            work[WORK_80 + i].action = 4;
+            work[WORK_STATUS + i].request = 1;
+            work[WORK_STATUS + i].action = SS_RELEASE;
         }
         for (i = 0; i < 18; i++) {
             work[WORK_BATTLE_SCORE + i].request = 1;

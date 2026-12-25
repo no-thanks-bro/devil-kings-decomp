@@ -27,6 +27,38 @@ public:
         STEP_EXIT = 3,
         STEP_RELEASE = 4
     };
+    /* moveStep while the step is STEP_MAIN: move() */
+    enum MOVE_STEP
+    {
+        MOVE_OPEN = 0,     /* the boxes open one after the other */
+        MOVE_OPEN_ALL = 1, /* he does not want to wait */
+        MOVE_SHOW = 2,     /* all are open: the cursor appears */
+        MOVE_CURSOR = 3,
+        MOVE_NO_BOX = 4    /* there was none */
+    };
+    /* STEP_SCORE: score_move() */
+    enum SCORE_STEP
+    {
+        SCORE_CLEAR = 0,  /* the treasures go away */
+        SCORE_APPEAR = 1,
+        SCORE_COUNT = 2   /* the experience goes up */
+    };
+    /* moveSubStep of SCORE_COUNT */
+    enum COUNT_STEP
+    {
+        COUNT_WAIT = 0,
+        COUNT_DELAY = 1,
+        COUNT_RUN = 2,
+        COUNT_LEVEL_MAX = 3 /* the highest level is reached, only the number still goes up */
+    };
+    /* STEP_EXIT: exit(), the window at the end */
+    enum WINDOW_STEP
+    {
+        WINDOW_WAIT = 0,  /* for the button that opens it */
+        WINDOW_LEVEL = 1, /* what the new level brings */
+        WINDOW_SAVE = 2,
+        WINDOW_LEAVE = 3
+    };
     enum
     {
         WORK_MAX = 253,
@@ -79,7 +111,7 @@ public:
         WORK_ITEM_LEVEL = 220,   /* 4 */
         WORK_WEAPON_HELP = 224,
         WORK_LEVEL = 225,
-        WORK_226 = 226,
+        WORK_COUNT_LEVEL = 226,  /* countLevel */
         WORK_SCORE_NUMBER = 227, /* 17 */
         WORK_TOTAL = 241         /* 2 */
     };
@@ -195,7 +227,7 @@ public:
 
     int step;                      /* 0x530: STEP */
     u8 exitStep;                   /* 0x534: of release() */
-    u8 moveStep;                   /* 0x535: of move(), score_move() and exit() */
+    u8 moveStep;                   /* 0x535: MOVE_STEP, SCORE_STEP, WINDOW_STEP */
     u8 moveSubStep;                /* 0x536 */
     u8 field_0x537[9];
     SSWk work[WORK_MAX];           /* 0x540 */
@@ -254,7 +286,7 @@ public:
     u8 tresureUse[TRESURE_MAX];    /* 0xF4DC: the cursor can go there */
     int KONum;                     /* 0xF4FC: beaten enemies */
     int KOExp;                     /* 0xF500: and the experience for them */
-    int friendNum;                 /* 0xF504: GUESS: units of the own side that are left */
+    int friendNum;                 /* 0xF504: units of the own side that are on the map at the end */
     int friendExp;                 /* 0xF508 */
     u8 field_0xf50c[4];
     int eventExp;                  /* 0xF510 */
@@ -287,6 +319,13 @@ public:
     /* size 0xF620 */
 };
 
+/* A figure more from value on. */
+struct FIGURE_DATA
+{
+    u32 value;
+    int figures;
+};
+
 /* The tables of cRoomResult_data */
 extern SSPolyData room_result_poly_data[];
 extern SSMoveData rr_type03_speed_data[];
@@ -307,5 +346,20 @@ extern u16 TresureITEMOmikujiData[][2]; /* how often a lot is drawn (of 0x100, a
 extern u16 TresureITEMData[][7][4];
 extern u16 TresureWEAPONData[][6][5];
 extern u16 ValuableTresureITEMData[][30][2];
+extern u32 OmikujiTexData[6];
+extern FIGURE_DATA FigureSearchData[9];
+extern u8 RR_UVanimeMaxData[];
+extern f32 ScoreMultiData[];
+extern s16 TC_side_L_data[5];
+extern s16 TC_side_R_data[5];
+extern u8 RR_type07_FaceUVData[PLAYER_MAX][2];
+extern u8 RR_type07_TechUVData[7][2];
+extern u8 RR_type10_ItemUVData[4][2];
+extern u8 RR_type10_WeaponUVData[][2];
+extern s16 RR_MoveBGTimeData[2][9];
+extern f32 rr_eff_correct_data[][2];
+extern f32 RR_type05_data[4][8];
+extern ShakeParam RR_ShakeData[2];
+extern u32 WeaponAttrData[PLAYER_MAX][PL_WEAPON_MAX];
 
 #endif
