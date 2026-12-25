@@ -78,6 +78,24 @@ Match values of `tools/try.py`; "without" = the forced line simply left out.
 - cPlMain `setSpComboLight`: no test of the player in the second half of the code; three cases with one `break` are enough. One or two cases, an `if`, nothing: 72.7%.
 - r007 `room_TimeEffect`: the share as a local, a constant, an inline function (three), the sum with `int`: 69%; added once at the end 64%.
 
+## 25 December, N22d: cWeaponSelect and cStageSelect, from the control flow
+
+What the compiler does with two equal blocks (seen in `x.i.jump2`): it goes through the code from the front, takes the FIRST one out and jumps to the LATER one. If the last one falls into the end of the function, a `use` behind its call
+stops this and both stay. A block that is there once, in FRONT of its second user, was so in all forms tried only with a jump back.
+- cWeaponSelect type10, `goto off`: the ground given above (third pass: `this` and `wk` change registers, so the block was there once) was wrong. That came from `item %= 4`: with the block twice, `item` lives past a branch and takes
+  a register before `wk`. With `cell = item % 4` in a new variable (`s8`, `u8`, `int`) all registers are right, 89.4%, and only the place is wrong: the block stays in `case SS_ITEM_SET` and goes from `case SS_OFF`; the game has it the other way
+  round. The long part in `if (item != ITEM_EMPTY)`, the block in the `else`: 92.1%, both blocks stay. `return` in one or both, the block first in the `if`: no change. An inline function for the block, without `cell`: 60.6%.
+- `select_TECH`, `goto back`: the block loads 1, 1, 2 and `this + 0x8000` anew though `$s3`, `$t2` and `$s0` hold them, so it had its label with two ways in before the first `cse`; written twice it uses the old registers (86.8%).
+  It is right in every form with one block and two ways: `if (down || up) { if (down) .. else ..; back }` 98.4%, with the first test in a local 98.6%, set in front of all 98.2%, one mask for both 98.4%. What is left is only the question asked twice:
+  the game tests `down`, equips, tests `up`, cancels, then the block, then the cursor. The compiler could turn the parts round to that order only if there were no label in the part that equips, and it has several. `do { .. else break; .. } while (0)` 73.9%.
+- `select_WEAPON`, `goto select`: the block twice 77.1% (the first copy uses the registers it finds). `case CHOICE_START: case CHOICE_MAIN:` together with `if (routine[1] == CHOICE_START)` inside 92.2%: the body is right, but the dispatch becomes one test
+  of a range; the game tests 1, 0 and 2 one by one, so the cases stood apart. The block lies between `CHOICE_MAIN` and `CHOICE_DETAIL`, so it did not stand behind the `switch` either (86%, second pass).
+- type09, `cell`: no better in 15 forms. `cell` as one variable for both lines, the table as a structure, as a flat array with `cell * 2` and `cell * 2 + 1`, `cell = wk->kind; cell %= 4;`, the two bytes in locals first, the product in a second step: always 94.4%, the copy
+  `daddu v0,v1` is missing. No variable at all, or `cell` set anew before the second line: 92.2%, `andi` twice. So the game worked the index out in two ways that become equal only behind the first `cse`.
+- cStageSelect `move`: what is missing must be there in the first `cse` and be gone right after it. Two `if`s with one condition, one inside the other, `Game.selectRoom = stage = special`: 77.2%, joined before it. `else special = stage;`, `= 0`,
+  `= convert[stage][1]` (never read): 96.2%, gone too late; `else stage = convert[stage][0]` 94.1%.
+- cStageSelect `init`, `bit = 1`: `$t0` is the register of `bit` in the loops of the first cases, and in the last three cases the 1 is in `$t0` too, though `$a0` is free.
+- `permute.py`, 4 minutes each: type10 from the block twice with `cell` (4,352 versions): nothing above the 89.4% of the start. `move` without the `else`: 86.7% at best, with a senseless cast to `float`. Not run in this pass: `select_TECH`, `select_WEAPON`, type09, `init`.
 ## 25 December, fourth pass: outside of the menus, from the game's assembly
 
 - Solved: mc `mcSetFileWorkArea`: `buf` itself is the cursor and `data = req->data;` is read back (`idioms.md`).
