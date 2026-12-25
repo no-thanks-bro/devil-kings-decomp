@@ -1,20 +1,27 @@
-/* 93.80%, 500 instructions as in the game; the head of the packet, all constants and all saved registers are right. Goes in place of its INCLUDE_ASM line as it is.
-   What decided it: worldScreen and the address of effect_sys as locals (LEFT and RIGHT move out of the inner loop into $f26 and $f25, as in the game), and lastPoint[3] in a local
-   in front of its division (lastW). That is one instruction more in the inner loop: 273 in front of loop.c, not 272. With 273 to 279 the address vec[1] stays for the loop around it
-   and vec[3] moves out here, so $s4 and $s5 are right (loops.py: 34 * 8 >= 272 had moved vec[1] first). An upper end: LEFT and RIGHT only move while the second pass counts at most 244.
-   Left, only order and scratch registers: (1) i - 1 and j + 1 have each other's place on the stack (game: j + 1 at 0x2C, i - 1 at 0x30). gcse.py: 409 instructions, table of 205;
-   207 (one or two instructions more that live until that pass) or 203 (406, 407) give the game's order. (2) j in $a0, ours $v1, and with it i in $a1, ours $a0: in the head of the
-   loop over j the game has the 0x30 in $v1, ours in $v0, so something that leaves no code holds $v0 there. The stores of ofs and the end of the function follow from it, probably.
-   Tried (63 forms, sizes by gcse.py): no change of the size: camMat, ofs, pos, lastPoint, vec[0] as locals outside or inside, noDraw as u8 / bool / s16, one z or two, the inline for z,
-   locals for the difference, for 0.8 and for the corners. Fewer: locals for vec[1] or vec[3] (code differs). 207 and 276: an inline that works out pos from a pointer to the piece and
-   the time, but its code is other (69.9%); 419: the test against the picture as an inline (too many). A pointer to the piece: 69.6%.
-   Next idea: worldScreen or sys inside of the loop over i or j (the older notes tried four places without saying which): its first lui would be the hidden one in $v0; an inline for pos that takes the array and j, k, i. */
+/* 99.40%, 500 instructions as in the game, only three registers differ. Goes in place of its INCLUDE_ASM line as it is.
+   Left, all in the block in front of the loop over j (block 6 in the dumps):
+     game  li v1,0x30; lui s5; mult v0,a1,v1; ori s5; sw v0,0x34(sp)        ours  li v0,0x30; ...; mult a2,a1,v0; ...; sw a2,0x34(sp)
+   that is, the 0x30 of i * sizeof(tagAME_WK) gets $v0, needs $v1.
+   What decided the rest (24 forms, and permute.py from four of them):
+   - 93.8 to 98.2: the address of effect_sys as a local inside of the loop over j. loop.c moves its lui / addiu in front of that loop; the address finds no saved register, both are deleted
+     after the registers are given, but until then the lui holds $v1: so j is in $a0 and i in $a1.
+   - to 98.6: ofs with an initializer, not four assignments (the order of its stores).
+   - to 99.4: j declared at the top and i in its for: the numbers of the registers turn the two stack places i - 1 and j + 1 (gcse.py). The same comes from two instructions more
+     (table of 207: worldScreen written out in the first of its two calls), but that leaves another lui in the inner loop.
+   Why the 0x30 gets $v0: li and lui are both alive for two instructions and used twice (local-alloc, equal weight), and the li is scheduled first because the mult behind it costs 4.
+   In the game $v0 is free again at the mult (it takes the result on its way to the stack). So a hidden address in $v0 must be finished BEFORE the mult, not behind it as ours; or there is
+   no hidden address, and the 0x30 is used in a later block too (then it is dealt out late and avoids the $v0 of pieceNum): both fit all the registers of the game. Neither is proved.
+   Excluded: worldScreen inside of the loop over j (with sys outside: no change at 93.8; with sys inside too: the head of the packet breaks, 85%); sys at the top of the loop over k (92.6);
+   effect_sys.farClip written out (506 instructions, LEFT and RIGHT stay in the loop); get_worldScreen() (the head breaks); worldScreen written out in both calls (92.6); lastPoint as vec[2] (83.8);
+   an unused fov as in fire_draw_sprite (no effect); noDraw at the top (no effect); (s16) in place of (int) (sra stays). One variable shared by several parts (the cause of eplAlgLoad) is
+   excluded by the registers: z is in $a0 and $v1, the two w in $f12 and $f20, the points in $f3 and $f2.
+   Next idea: what makes a second use of i * 0x30 or of its 0x30 in front of the loop over k; or an end of a loop behind the mult in that block (the mult then loses its rank, the order of
+   the source counts, and the address comes first). */
 int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
 {
     VEC pos;
-    VEC ofs;
 
-    int i;
+    int j;
     if ((parFlag & PAR_READY) == 0)
         return 0;
 
@@ -42,19 +49,16 @@ int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
     u64 *p = (u64 *)(head + 1);
     copyVec(pointColor, color);
     f32 (*worldScreen)[4] = CamWork.worldScreen;
-    cEFF_SYSTEM *sys = &effect_sys;
     f32 now = timerF;
-    ofs[0] = -64.0f;
-    ofs[1] = -64.0f;
-    ofs[2] = 10.0f;
-    ofs[3] = 1.0f;
+    VEC ofs = { -64.0f, -64.0f, 10.0f, 1.0f };
     f32 fade = 1.0f;
 
-    for (i = layerNum - 1; i >= 0; i--) {
+    for (int i = layerNum - 1; i >= 0; i--) {
         f32 dropAlpha = color[3] * fade;
         fade *= 0.99f;
         pointColor[3] = dropAlpha;
-        for (int j = 0; j < groupNum; j++) {
+        for (j = 0; j < groupNum; j++) {
+            cEFF_SYSTEM *sys = &effect_sys;
             for (int k = 0; k < pieceNum; k++) {
                 int noDraw = 0;
 
