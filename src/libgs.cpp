@@ -2,7 +2,6 @@
 #include "eekernel.h"
 #include "eeregs.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "libdma.h"
 #include "libgraph.h"
@@ -1027,7 +1026,165 @@ void SetEndTagVramInfo(VRAM_INFO *info)
     info->clutEnd->w[3] = 0;
 }
 
-INCLUDE_ASM(MappingT32__FiUiUiPUiUiUiUii);
+/* Registers the textures of a file from Vinfo[no] on and makes a chain of its packets that the drawing chain can call.
+   mode: 1 = a texture loads its palette when it is used; flag 1 = make the chain again. */
+void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u32 mode, int flag)
+{
+    u32 i;
+    T32_FILE *t32 = (T32_FILE *)file;
+    VRAM_INFO *first = &Vinfo[no];
+    T32_TEXTURE *texture = t32->texture;
+    QWORD *image = (QWORD *)((u8 *)file + t32->image);
+    QWORD *clut = (QWORD *)((u8 *)file + t32->clut);
+    u32 num = t32->num & T32_NUM;
+    u32 clutNow = clutNo;
+    u32 clutTotal = 0;
+    QWORD *gif;
+    VRAM_INFO *info;
+    u64 tex0;
+
+    for (i = 0; i < num; i++, texture++) {
+        info = &Vinfo[no + texture->no];
+        info->used = 1;
+        info->isT32 = 1;
+        tex0 = texture->tex0;
+        if (texture->clutNum) {
+            switch (tex0 >> 20 & 0x3f) {
+            case SCE_GS_PSMT8:
+                for (u32 j = 0; j < texture->clutNum; j++)
+                    clutTotal += 4;
+                break;
+            case SCE_GS_PSMT4:
+                for (u32 j = 0; j < texture->clutNum; j++) {
+                    if (kind == VRAM_EFF)
+                        clutTotal += 4;
+                    else
+                        clutTotal += 1;
+                }
+                break;
+            }
+        }
+    }
+
+    texture = t32->texture;
+    for (i = 0; i < num; i++, texture++) {
+        info = &Vinfo[no + texture->no];
+        info->used = 1;
+        info->isT32 = 1;
+        tex0 = texture->tex0;
+        u64 org = tex0;
+        u64 rest;
+        info->clutTotal = clutTotal;
+        if (texture->clutNum) {
+            switch (tex0 >> 20 & 0x3f) {
+            case SCE_GS_PSMT8:
+                info->clutNum = texture->clutNum;
+                break;
+            case SCE_GS_PSMT4:
+                info->clutNum = texture->clutNum;
+                break;
+            default:
+                info->clutNum = 0;
+                info->clutTotal = 0;
+                break;
+            }
+        }
+        u32 size = texture->size >> 8;
+        info->size = size;
+        first->totalSize += size;
+        tex0 = 0; /* put together anew: the address of the file comes on top of its own */
+        info->width = 1 << (int)(org >> 26 & 0xf);
+        info->height = 1 << (int)(org >> 30 & 0xf);
+        int offset = org & 0x3fff;
+        rest = org & ~(u64)0x3fff;
+        tex0 |= rest | (((org & 0x3fff) + addr) & 0x3fff);
+        info->num = num;
+        info->image = image;
+        info->clut = clut;
+        info->imageNum = t32->imageNum;
+        info->offset = offset;
+        info->clutAddr = clutNo + ((u16)(tex0 >> 37) & 0x3fff);
+        rest = tex0;
+        for (u32 j = 0; j < texture->clutNum; j++) {
+            if (kind == VRAM_EFF)
+                RegistClutInfo(VRAM_EFF, clutNow + j, SCE_GS_PSMT8, 1);
+            else
+                RegistClutInfo(kind, clutNow + j, tex0 >> 20 & 0x3f, 1);
+        }
+        clutNow += texture->clutNum;
+        info->file = file;
+        info->fileNo = fileNo;
+        tex0 = Get_clut_addr(kind, info->clutAddr);
+        tex0 = (rest & ~((u64)0x3fff << 37)) | (tex0 & 0x3fff) << 37;
+        switch ((mode ^ 1) == 0) {
+        case 1:
+            tex0 = (tex0 & ~((u64)7 << 61)) | (u64)4 << 61;
+            break;
+        case 2: /* never */
+            tex0 = (tex0 & ~((u64)7 << 61)) | (u64)5 << 61;
+            break;
+        }
+        if (kind == VRAM_RTRANS0)
+            tex0 = (tex0 & ~((u64)7 << 61)) | (u64)1 << 61;
+        tex0 |= (u64)1 << 34;
+        info->tex0 = tex0;
+        info->tex1 = texture->tex1;
+    }
+
+    if (!(t32->num & T32_IS_MAPPED) || (flag & 1)) {
+        u32 base;
+        first->callImage[0].d[0] = (u64)((u32)image & 0x0FFFFFFF) << 32 | DMATAG_NEXT;
+        first->callImage[0].w[2] = 0;
+        first->callImage[0].w[3] = 0;
+        base = (u32)image;
+        for (i = 0; i < t32->imageNum; i++) {
+            image->w[1] += base;
+            image->w[2] = VIF_FLUSH;
+            image->w[3] = VIF_DIRECT | (u16)image->w[0];
+            gif = (QWORD *)image->w[1] + 1;
+            copyVec(&first->bitblt, gif);
+            gif->w[1] += addr;
+            image++;
+        }
+        image->d[0] = (u64)((u32)&first->callImage[1] & 0x0FFFFFFF) << 32 | DMATAG_NEXT;
+        image->w[2] = 0;
+        image->w[3] = 0;
+        first->imageEnd = image;
+        first->callImage[1].d[0] = DMATAG_END | 2;
+        first->callImage[1].w[2] = 0;
+        first->callImage[1].w[3] = VIF_DIRECT | 2;
+        first->callImage[2].d[0] = GIF_TAG(1, GIF_PACKED, 1);
+        first->callImage[2].d[1] = 0xE;
+        first->callImage[3].d[0] = 0xFF;
+        first->callImage[3].d[1] = SCE_GS_TEXFLUSH;
+
+        first->callClut[0].d[0] = (u64)((u32)clut & 0x0FFFFFFF) << 32 | DMATAG_NEXT;
+        first->callClut[0].w[2] = 0;
+        first->callClut[0].w[3] = 0;
+        base = (u32)clut;
+        for (i = 0; i < t32->clutTagNum; i++) {
+            clut->w[1] += base;
+            clut->w[2] = VIF_FLUSH;
+            clut->w[3] = VIF_DIRECT | (u16)clut->w[0];
+            gif = (QWORD *)clut->w[1] + 1;
+            *(u16 *)&gif->w[1] = Get_clut_addr(kind, clutNo + i);
+            clut++;
+        }
+        clut->d[0] = (u64)((u32)&first->callClut[1] & 0x0FFFFFFF) << 32 | DMATAG_NEXT;
+        clut->w[2] = 0;
+        clut->w[3] = 0;
+        first->clutEnd = clut;
+        first->callClut[1].d[0] = DMATAG_END | 2;
+        first->callClut[1].w[3] = VIF_DIRECT | 2;
+        first->callClut[2].d[0] = GIF_TAG(1, GIF_PACKED, 1);
+        first->callClut[2].d[1] = 0xE;
+        first->callClut[3].d[0] = 0xFF;
+        first->callClut[3].d[1] = SCE_GS_TEXFLUSH;
+        first->callClut[1].w[2] = 0;
+        t32->num |= T32_IS_MAPPED;
+    }
+    FlushCache(0);
+}
 
 void LoadImageT32s(u32 no)
 {
