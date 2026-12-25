@@ -197,6 +197,21 @@ struct LEG_EFF_TBL
     u16 no[3];
 };
 
+/* The kinds of ground in the tables of them, one for each FLOOR_... */
+enum
+{
+    LEG_EFF_EARTH = 0,
+    LEG_EFF_2 = 1,
+    LEG_EFF_MUD = 2,
+    LEG_EFF_SNOW = 3,
+    LEG_EFF_WATER = 4,
+    LEG_EFF_20 = 5,
+    LEG_EFF_40 = 6,
+    LEG_EFF_80 = 7,
+    LEG_EFF_GRASS = 8,
+    LEG_EFF_SHORE = 9,
+    LEG_EFF_MAX = 10
+};
 /* What replaces them in LEG_EFF_MUD: every room has its own mud. */
 struct NUKARUMI_TBL
 {
@@ -207,7 +222,7 @@ struct NUKARUMI_TBL
 /* An effect that lasts as long as it is asked for in every frame. */
 struct EFF_KEEP
 {
-    u32 no;    /* 0x00: EFF_KEEP_FREE */
+    u32 no;    /* 0x00: cEFF_SYSTEM::KEEP_FREE */
     MTX *mat;  /* 0x04 */
     cObj *obj; /* 0x08 */
     int kind;  /* 0x0C */
@@ -274,15 +289,15 @@ public:
     void efmTexFree();
     void initGame();
     void initIdEffect();
-    void loadEmiData(u32);
+    void loadEmiData(u32 fileNo);
     void allLoadEmiData();
     int getWorkSize();
     void init_room_jump();
     void clear_data();
     void clear_data_id();
-    void vram_set(int, u8 *, u32);
-    void anm_set(u8 *, u32);
-    void emitter_set(u8 *, u32);
+    void vram_set(int fileNo, u8 *file, u32 flag);
+    void anm_set(u8 *file, u32);
+    void emitter_set(u8 *file, u32);
     void eff_trans();
     void eff_tag_set();
     cEFF_ESP *getEspWork();
@@ -295,16 +310,17 @@ public:
     void eff_move();
     void eff_all_move();
     void esp_move();
-    cEFF_ESP *esp_set(EMI_DATA *, f32 *, f32 *, MTX *, cObj *, u16, u16, u8);
+    cEFF_ESP *esp_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group);
     void line_move();
-    cEFF_LINE *line_set(EMI_DATA *, f32 *, f32 *, MTX *, cObj *, u16, u16, u8);
+    cEFF_LINE *line_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group);
     void emi_move();
     cEFF_EMI *emi_set(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, EFF_KIND kind, u16 flag, u8 group);
-    cEFF_EMI *emi_set_tnd(u32, f32 *, f32 *, MTX *, f32 *, MTX *, cObj *, u16, EFF_KIND, u16, u8);
+    cEFF_EMI *emi_set_tnd(u32 no, f32 *pos, f32 *ang, MTX *mat, f32 *farPos, MTX *farMat, cObj *obj, u16 coreFlg, EFF_KIND kind, u16 flag,
+                          u8 group);
     /* The same for an effect of the menus and displays; pos is on the screen. */
     cEFF_EMI *emi_set_cockpit(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u32 priority, u16 coreFlg, EFF_KIND kind, u16 flag, u8 group);
     void srp_move();
-    cEFF_SRP *srp_set(EMI_DATA *, f32 *, f32 *, MTX *, cObj *, u16, u16, u16, f32 *, MTX *);
+    cEFF_SRP *srp_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u16 group, f32 *farPos, MTX *farMat);
     cEFF_PAR *par_set(u32 no, u16 coreFlg, u16 flag);
     void par_move();
     void initEspList();
@@ -314,54 +330,55 @@ public:
     void initEmiList();
     void initLightList();
     void initBlurList();
-    void addEspWorkSub(cEFF_ESP *, u32);
-    void addLightWorkSub(cEFF_LIGHT *, u32);
-    void addBlurWorkSub(cEFF_BLUR *, u32);
-    void addParWorkSub(cEFF_PAR *, u32);
-    void addLineWorkSub(cEFF_LINE *, u32);
-    void addSrpWorkSub(cEFF_SRP *, u32);
-    void addEmiDatWorkSub(cEFF_EMI *, u32);
-    void addEmiCtrlWorkSub(cEFF_EMI *, u32);
-    cEFF_ESP *delEspWorkSub(cEFF_ESP *, u32);
-    cEFF_LIGHT *delLightWorkSub(cEFF_LIGHT *, u32);
-    cEFF_BLUR *delBlurWorkSub(cEFF_BLUR *, u32);
-    cEFF_PAR *delParWorkSub(cEFF_PAR *, u32);
-    cEFF_LINE *delLineWorkSub(cEFF_LINE *, u32);
-    cEFF_SRP *delSrpWorkSub(cEFF_SRP *, u32);
-    cEFF_EMI *delEmiDatWorkSub(cEFF_EMI *, u32);
-    cEFF_EMI *delEmiCtrlWorkSub(cEFF_EMI *, u32);
-    void esp_del(u32, u32, MTX *, cObj *, s8);
-    void line_del(u32, u32, MTX *, cObj *, s8);
-    void srp_del(u32, u32, MTX *, cObj *, s8);
-    void par_del(u32 no, u32 kind, cObj *obj, s8 a);
-    void emi_del(u32, u32, MTX *, cObj *, s8);
-    void eff_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo);
+    void addEspWorkSub(cEFF_ESP *p, u32 group);
+    void addLightWorkSub(cEFF_LIGHT *p, u32 group);
+    void addBlurWorkSub(cEFF_BLUR *p, u32 group);
+    void addParWorkSub(cEFF_PAR *p, u32 group);
+    void addLineWorkSub(cEFF_LINE *p, u32 group);
+    void addSrpWorkSub(cEFF_SRP *p, u32 group);
+    void addEmiDatWorkSub(cEFF_EMI *p, u32 group);
+    void addEmiCtrlWorkSub(cEFF_EMI *p, u32 group);
+    cEFF_ESP *delEspWorkSub(cEFF_ESP *p, u32 group);
+    cEFF_LIGHT *delLightWorkSub(cEFF_LIGHT *p, u32 group);
+    cEFF_BLUR *delBlurWorkSub(cEFF_BLUR *p, u32 group);
+    cEFF_PAR *delParWorkSub(cEFF_PAR *p, u32 group);
+    cEFF_LINE *delLineWorkSub(cEFF_LINE *p, u32 group);
+    cEFF_SRP *delSrpWorkSub(cEFF_SRP *p, u32 group);
+    cEFF_EMI *delEmiDatWorkSub(cEFF_EMI *p, u32 group);
+    cEFF_EMI *delEmiCtrlWorkSub(cEFF_EMI *p, u32 group);
+    void esp_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time);
+    void line_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time);
+    void srp_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time);
+    void par_del(u32 no, u32 kind, cObj *obj, s8 time);
+    void emi_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time);
+    /* time: they end after so many frames. */
+    void eff_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time);
     void eff_del_fire(u32 no, u32 kind, MTX *mat, cObj *obj);
     void eff_all_del();
-    void esp_disp(u8, u32, u32, MTX *, cObj *);
-    void line_disp(u8, u32, u32, MTX *, cObj *);
-    void par_disp(u8, u32, u32);
-    void srp_disp(u8, u32, u32, MTX *, cObj *);
-    void emi_disp(u8, u32, u32, MTX *, cObj *);
+    void esp_disp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj);
+    void line_disp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj);
+    void par_disp(u8 on, u32 no, u32 kind);
+    void srp_disp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj);
+    void emi_disp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj);
     void eff_disp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj);
-    void eff_event_disp(u8);
-    void pl_kage_disp(u8);
+    void eff_event_disp(u8 on);
+    void pl_kage_disp(u8 on);
     void kiseki_move();
     cEFF_EFM *getEfmWork();
     void efm_move();
-    cEFF_EFM *efm_set(EMI_DATA *, f32 *, f32 *, MTX *, cObj *, u16, u16, u8);
+    cEFF_EFM *efm_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group);
     void initEfmList();
-    void addEfmWorkSub(cEFF_EFM *, u32);
-    cEFF_EFM *delEfmWorkSub(cEFF_EFM *, u32);
-    void efm_del(u32, u32, MTX *, cObj *, s8);
-    void efm_disp(u8, u32, u32, MTX *, cObj *);
+    void addEfmWorkSub(cEFF_EFM *p, u32 group);
+    cEFF_EFM *delEfmWorkSub(cEFF_EFM *p, u32 group);
+    void efm_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time);
+    void efm_disp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj);
     void light_move();
-    cEFF_LIGHT *light_set(EMI_DATA *, f32 *, f32 *, MTX *, cObj *, u16, u16, u8);
-    void light_del(u32, u32, MTX *, cObj *, s8);
+    cEFF_LIGHT *light_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group);
+    void light_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time);
     void light_disp(u8, u32, u32, MTX *, cObj *);
     void blur_move();
-    cEFF_BLUR *blur_set(EMI_DATA *, f32 *, f32 *, MTX *, cObj *, u16, u16, u8);
-    void blur_del(u32, u32, MTX *, cObj *, s8);
+    cEFF_BLUR *blur_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group);
+    void blur_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time);
     void blur_disp(u8, u32, u32, MTX *, cObj *);
     void emi_pri_kill();
     void esp_pri_kill();
@@ -429,8 +446,8 @@ public:
 
 extern cEFF_SYSTEM effect_sys;
 
-extern LEG_EFF_TBL PlLegEffTbl[10];
-extern LEG_EFF_TBL EmLegEffTbl[10];
+extern LEG_EFF_TBL PlLegEffTbl[LEG_EFF_MAX];
+extern LEG_EFF_TBL EmLegEffTbl[LEG_EFF_MAX];
 extern NUKARUMI_TBL nukarumi_tbl[18];
 extern f32 far_clip_tbl[];
 extern EFM_MDL_TBL efm_mdl_tbl[22];

@@ -24,9 +24,9 @@ public:
         TRAIL_MAX = 4
     };
 
-    cEFF_LINE *lineSet(EMI_DATA *, f32 *, f32 *, MTX *, cObj *, u16, u16, u8);
-    void lineDel(u32, u32, MTX *, cObj *, s8);
-    void lineDisp(u8, u32, u32, MTX *, cObj *);
+    cEFF_LINE *lineSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group);
+    void lineDel(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time);
+    void lineDisp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj);
     int move();
     void end();
     void common_move();
@@ -36,7 +36,7 @@ public:
     void com_init();
     void init_spd();
     void init_common();
-    int draw(u32 *, u32 *);
+    int draw(u32 *buf, u32 *end);
     int line_draw(cEFF_LINE *, u32 *, u32 *);
     virtual ~cEFF_LINE() {}
 

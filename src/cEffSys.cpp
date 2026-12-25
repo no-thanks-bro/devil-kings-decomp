@@ -25,7 +25,7 @@
 #define SOURCE_FILE "D:/muhon/prog/cEffSys.cpp"
 
 /* The effects of the feet of a player: one line for each kind of ground. */
-LEG_EFF_TBL PlLegEffTbl[10] = {
+LEG_EFF_TBL PlLegEffTbl[LEG_EFF_MAX] = {
     { { 5, 6, 578 } },
     { { 49, 50, 578 } },
     { { 170, 173, 578 } },
@@ -39,7 +39,7 @@ LEG_EFF_TBL PlLegEffTbl[10] = {
 };
 
 /* The effects of the feet of an enemy: one line for each kind of ground. */
-LEG_EFF_TBL EmLegEffTbl[10] = {
+LEG_EFF_TBL EmLegEffTbl[LEG_EFF_MAX] = {
     { { 52, 6, 578 } },
     { { 508, 50, 578 } },
     { { 261, 173, 578 } },
@@ -121,50 +121,50 @@ struct EFF_WORK
 u32 cEFF_SYSTEM::plLefEffCall(u32 part, u32 floorFlag)
 {
     if (floorFlag & FLOOR_EARTH)
-        return PlLegEffTbl[0].no[part];
+        return PlLegEffTbl[LEG_EFF_EARTH].no[part];
     if (floorFlag & FLOOR_2)
-        return PlLegEffTbl[1].no[part];
+        return PlLegEffTbl[LEG_EFF_2].no[part];
     if (floorFlag & FLOOR_MUD)
-        return PlLegEffTbl[2].no[part];
+        return PlLegEffTbl[LEG_EFF_MUD].no[part];
     if (floorFlag & FLOOR_SNOW)
-        return PlLegEffTbl[3].no[part];
+        return PlLegEffTbl[LEG_EFF_SNOW].no[part];
     if (floorFlag & FLOOR_WATER)
-        return PlLegEffTbl[4].no[part];
+        return PlLegEffTbl[LEG_EFF_WATER].no[part];
     if (floorFlag & FLOOR_20)
-        return PlLegEffTbl[5].no[part];
+        return PlLegEffTbl[LEG_EFF_20].no[part];
     if (floorFlag & FLOOR_40)
-        return PlLegEffTbl[6].no[part];
+        return PlLegEffTbl[LEG_EFF_40].no[part];
     if (floorFlag & FLOOR_80)
-        return PlLegEffTbl[7].no[part];
+        return PlLegEffTbl[LEG_EFF_80].no[part];
     if (floorFlag & FLOOR_GRASS)
-        return PlLegEffTbl[8].no[part];
+        return PlLegEffTbl[LEG_EFF_GRASS].no[part];
     if (floorFlag & FLOOR_SHORE)
-        return PlLegEffTbl[9].no[part];
+        return PlLegEffTbl[LEG_EFF_SHORE].no[part];
     return EFF_NONE;
 }
 
 u32 cEFF_SYSTEM::emLefEffCall(u32 part, u32 floorFlag)
 {
     if (floorFlag & FLOOR_EARTH)
-        return EmLegEffTbl[0].no[part];
+        return EmLegEffTbl[LEG_EFF_EARTH].no[part];
     if (floorFlag & FLOOR_2)
-        return EmLegEffTbl[1].no[part];
+        return EmLegEffTbl[LEG_EFF_2].no[part];
     if (floorFlag & FLOOR_MUD)
-        return EmLegEffTbl[2].no[part];
+        return EmLegEffTbl[LEG_EFF_MUD].no[part];
     if (floorFlag & FLOOR_SNOW)
-        return EmLegEffTbl[3].no[part];
+        return EmLegEffTbl[LEG_EFF_SNOW].no[part];
     if (floorFlag & FLOOR_WATER)
-        return EmLegEffTbl[4].no[part];
+        return EmLegEffTbl[LEG_EFF_WATER].no[part];
     if (floorFlag & FLOOR_20)
-        return EmLegEffTbl[5].no[part];
+        return EmLegEffTbl[LEG_EFF_20].no[part];
     if (floorFlag & FLOOR_40)
-        return EmLegEffTbl[6].no[part];
+        return EmLegEffTbl[LEG_EFF_40].no[part];
     if (floorFlag & FLOOR_80)
-        return EmLegEffTbl[7].no[part];
+        return EmLegEffTbl[LEG_EFF_80].no[part];
     if (floorFlag & FLOOR_GRASS)
-        return EmLegEffTbl[8].no[part];
+        return EmLegEffTbl[LEG_EFF_GRASS].no[part];
     if (floorFlag & FLOOR_SHORE)
-        return EmLegEffTbl[9].no[part];
+        return EmLegEffTbl[LEG_EFF_SHORE].no[part];
     return EFF_NONE;
 }
 
@@ -302,12 +302,12 @@ void cEFF_SYSTEM::initGame()
         emiFile[i].fileNo = EMI_FILE_NONE;
     }
     if (Game.roomPart.room < STAGE_KAIGAIBAN) {
-        EmLegEffTbl[2].no[0] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].em.no[0];
-        EmLegEffTbl[2].no[1] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].em.no[1];
-        EmLegEffTbl[2].no[2] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].em.no[2];
-        PlLegEffTbl[2].no[0] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].pl.no[0];
-        PlLegEffTbl[2].no[1] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].pl.no[1];
-        PlLegEffTbl[2].no[2] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].pl.no[2];
+        EmLegEffTbl[LEG_EFF_MUD].no[0] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].em.no[0];
+        EmLegEffTbl[LEG_EFF_MUD].no[1] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].em.no[1];
+        EmLegEffTbl[LEG_EFF_MUD].no[2] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].em.no[2];
+        PlLegEffTbl[LEG_EFF_MUD].no[0] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].pl.no[0];
+        PlLegEffTbl[LEG_EFF_MUD].no[1] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].pl.no[1];
+        PlLegEffTbl[LEG_EFF_MUD].no[2] = nukarumi_tbl[Game.get_pRoom()->get_scr_no()].pl.no[2];
     }
     efm_load();
 
@@ -501,7 +501,7 @@ void cEFF_SYSTEM::anm_set(u8 *file, u32)
     /* The last entry has no file: one picture, nearly the whole texture. */
     static ANM_HEAD dummyHead;
     static ANM_PAT dummyPat;
-    dummyHead.flag = 1;
+    dummyHead.flag = ANM_LOOP;
     dummyHead.patNum = 1;
     dummyHead.centerX = 1.0f;
     dummyHead.centerY = 1.0f;
@@ -936,7 +936,7 @@ cEFF_EMI *cEFF_SYSTEM::emi_set(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, 
     return p;
 }
 
-cEFF_EMI *cEFF_SYSTEM::emi_set_tnd(u32 no, f32 *pos, f32 *ang, MTX *mat, f32 *pos2, MTX *mat2, cObj *obj, u16 coreFlg, EFF_KIND kind, u16 flag, u8 group)
+cEFF_EMI *cEFF_SYSTEM::emi_set_tnd(u32 no, f32 *pos, f32 *ang, MTX *mat, f32 *farPos, MTX *farMat, cObj *obj, u16 coreFlg, EFF_KIND kind, u16 flag, u8 group)
 {
     if (flag & EMI_SET_EVENT_MDL)
         coreFlg |= EFF_CORE_EVENT_MDL;
@@ -966,7 +966,7 @@ cEFF_EMI *cEFF_SYSTEM::emi_set_tnd(u32 no, f32 *pos, f32 *ang, MTX *mat, f32 *po
     p->prev = prev;
     p->next = next;
     flag |= EMI_SET_TND;
-    p->emiSet(no, pos, ang, mat, obj, coreFlg, kind, flag, group, pos2, mat2);
+    p->emiSet(no, pos, ang, mat, obj, coreFlg, kind, flag, group, farPos, farMat);
     return p;
 }
 
@@ -1049,7 +1049,7 @@ void cEFF_SYSTEM::srp_move()
     }
 }
 
-cEFF_SRP *cEFF_SYSTEM::srp_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u16 group, f32 *pos2, MTX *mat2)
+cEFF_SRP *cEFF_SYSTEM::srp_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u16 group, f32 *farPos, MTX *farMat)
 {
     if (!data)
         return NULL;
@@ -1095,7 +1095,7 @@ cEFF_SRP *cEFF_SYSTEM::srp_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cOb
     p->eff_def_init();
     p->prev = prev;
     p->next = next;
-    p->srpSet(data, pos, ang, mat, obj, coreFlg, kind, group, pos2, mat2);
+    p->srpSet(data, pos, ang, mat, obj, coreFlg, kind, group, farPos, farMat);
     return p;
 }
 
@@ -1383,60 +1383,60 @@ cEFF_EMI *cEFF_SYSTEM::delEmiCtrlWorkSub(cEFF_EMI *p, u32 group)
     return next;
 }
 
-void cEFF_SYSTEM::esp_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+void cEFF_SYSTEM::esp_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time)
 {
     for (u32 i = 0; i < GROUP_MAX; i++) {
         for (cEFF_ESP *p = espList[i].getFirst(); p; p = p->next)
-            p->espDel(no, kind, mat, obj, partsNo);
+            p->espDel(no, kind, mat, obj, time);
     }
 }
 
-void cEFF_SYSTEM::line_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+void cEFF_SYSTEM::line_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time)
 {
     for (u32 i = 0; i < GROUP_MAX; i++) {
         for (cEFF_LINE *p = lineList[i].getFirst(); p; p = p->next)
-            p->lineDel(no, kind, mat, obj, partsNo);
+            p->lineDel(no, kind, mat, obj, time);
     }
 }
 
-void cEFF_SYSTEM::srp_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+void cEFF_SYSTEM::srp_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time)
 {
     for (u32 i = 0; i < GROUP_MAX; i++) {
         for (cEFF_SRP *p = srpList[i].getFirst(); p; p = p->next)
-            p->srpDel(no, kind, mat, obj, partsNo);
+            p->srpDel(no, kind, mat, obj, time);
     }
 }
 
-void cEFF_SYSTEM::par_del(u32 no, u32 kind, cObj *obj, s8 partsNo)
+void cEFF_SYSTEM::par_del(u32 no, u32 kind, cObj *obj, s8 time)
 {
     for (u32 i = 0; i < GROUP_MAX; i++) {
         for (cEFF_PAR *p = parList[i].getFirst(); p; p = p->next)
-            p->parDel(no, kind, obj, partsNo);
+            p->parDel(no, kind, obj, time);
     }
 }
 
-void cEFF_SYSTEM::emi_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+void cEFF_SYSTEM::emi_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time)
 {
     for (u32 i = 0; i < GROUP_MAX; i++) {
         for (cEFF_EMI *p = emiDatList[i].getFirst(); p; p = p->next)
-            p->emiDel(no, kind, mat, obj, partsNo);
+            p->emiDel(no, kind, mat, obj, time);
         for (cEFF_EMI *p = emiCtrlList[i].getFirst(); p; p = p->next)
-            p->emiDel(no, kind, mat, obj, partsNo);
+            p->emiDel(no, kind, mat, obj, time);
     }
 }
 
-void cEFF_SYSTEM::eff_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+void cEFF_SYSTEM::eff_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time)
 {
     if (Flg_ck(Sys.sysFlag, SYS_MOT_EVENT) && kind != EFF_NONE)
         kind = EFF_KIND_EVENT;
-    emi_del(no, kind, mat, obj, partsNo);
-    srp_del(no, kind, mat, obj, partsNo);
-    esp_del(no, kind, mat, obj, partsNo);
-    efm_del(no, kind, mat, obj, partsNo);
-    line_del(no, kind, mat, obj, partsNo);
-    light_del(no, kind, mat, obj, partsNo);
-    blur_del(no, kind, mat, obj, partsNo);
-    par_del(no, kind, obj, partsNo);
+    emi_del(no, kind, mat, obj, time);
+    srp_del(no, kind, mat, obj, time);
+    esp_del(no, kind, mat, obj, time);
+    efm_del(no, kind, mat, obj, time);
+    line_del(no, kind, mat, obj, time);
+    light_del(no, kind, mat, obj, time);
+    blur_del(no, kind, mat, obj, time);
+    par_del(no, kind, obj, time);
 }
 
 void cEFF_SYSTEM::eff_del_fire(u32 no, u32 kind, MTX *mat, cObj *obj)
@@ -1613,11 +1613,11 @@ cEFF_EFM *cEFF_SYSTEM::delEfmWorkSub(cEFF_EFM *p, u32 group)
     return next;
 }
 
-void cEFF_SYSTEM::efm_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+void cEFF_SYSTEM::efm_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time)
 {
     for (u32 i = 0; i < GROUP_MAX; i++) {
         for (cEFF_EFM *p = efmList[i].getFirst(); p; p = p->next)
-            p->efmDel(no, kind, mat, obj, partsNo);
+            p->efmDel(no, kind, mat, obj, time);
     }
 }
 
@@ -1667,11 +1667,11 @@ cEFF_LIGHT *cEFF_SYSTEM::light_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat,
     return p;
 }
 
-void cEFF_SYSTEM::light_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+void cEFF_SYSTEM::light_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time)
 {
     for (u32 i = 0; i < GROUP_MAX; i++) {
         for (cEFF_LIGHT *p = lightList[i].getFirst(); p; p = p->next)
-            p->lightDel(no, kind, mat, obj, partsNo);
+            p->lightDel(no, kind, mat, obj, time);
     }
 }
 
@@ -1717,11 +1717,11 @@ cEFF_BLUR *cEFF_SYSTEM::blur_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, c
     return p;
 }
 
-void cEFF_SYSTEM::blur_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
+void cEFF_SYSTEM::blur_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time)
 {
     for (u32 i = 0; i < GROUP_MAX; i++) {
         for (cEFF_BLUR *p = blurList[i].getFirst(); p; p = p->next)
-            p->blurDel(no, kind, mat, obj, partsNo);
+            p->blurDel(no, kind, mat, obj, time);
     }
 }
 

@@ -226,35 +226,36 @@ public:
 
     void dieCk();
     void eff_def_init();
-    void eff_param_set(EMI_DATA *);
-    void eff_rotMatrix(MTX &, MTX &, VEC &);
+    void eff_param_set(EMI_DATA *data);
+    void eff_rotMatrix(MTX &out, MTX &m, VEC &angle);
     MTX *getMyMat();
     MTX *getMyMatUniq();
     MTX *getMyMatOld();
     f32 *getMyMatOldPos();
     cEFF_COM() {}
     virtual ~cEFF_COM() {}
-    virtual void eff_common_member_set(u32, u8, cObj *, u16, u16, f32 *, MTX *, f32 *, u8);
-    int ckEffBeFlg(u32 a) { return beFlg & a; }
-    void onEffBeFlg(u32 a) { beFlg |= a; }
-    void offEffBeFlg(u32 a) { beFlg &= ~a; }
-    void setRno01(u8 a, u8 b)
+    virtual void eff_common_member_set(u32 anmNo, u8 subGroup, cObj *obj, u16 coreFlg, u16 kind, f32 *effPos, MTX *mat, f32 *effAng,
+                                       u8 group);
+    int ckEffBeFlg(u32 flg) { return beFlg & flg; }
+    void onEffBeFlg(u32 flg) { beFlg |= flg; }
+    void offEffBeFlg(u32 flg) { beFlg &= ~flg; }
+    void setRno01(u8 no0, u8 no1)
     {
-        rno0 = a;
-        rno1 = b;
+        rno0 = no0;
+        rno1 = no1;
         rno2 = 0;
         rno3 = 0;
     }
-    void setRno0123(u8 a, u8 b, u8 c, u8 d)
+    void setRno0123(u8 no0, u8 no1, u8 no2, u8 no3)
     {
-        rno0 = a;
-        rno1 = b;
-        rno2 = c;
-        rno3 = d;
+        rno0 = no0;
+        rno1 = no1;
+        rno2 = no2;
+        rno3 = no3;
     }
-    void setRno12(u8 a, u8)
+    void setRno12(u8 no1, u8)
     {
-        rno1 = a;
+        rno1 = no1;
         rno2 = 0;
     }
     u16 getCoreFlg() { return coreFlg; }

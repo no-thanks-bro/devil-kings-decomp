@@ -18,10 +18,12 @@ public:
 class cEFF_EMI : public cEFF_ANM
 {
 public:
-    virtual void eff_common_member_set(u32, u8, cObj *, u16, u16, f32 *, MTX *, f32 *, u8);
-    cEFF_EMI *emiSet(u32, f32 *, f32 *, MTX *, cObj *, u16, u16, u16, u8, f32 *, MTX *);
-    void emiDel(u32, u32, MTX *, cObj *, s8);
-    void emiDisp(u8, u32, u32, MTX *, cObj *);
+    virtual void eff_common_member_set(u32 anmNo, u8 subGroup, cObj *obj, u16 coreFlg, u16 kind, f32 *effPos, MTX *mat, f32 *effAng,
+                                       u8 group);
+    cEFF_EMI *emiSet(u32 no, f32 *effPos, f32 *effAng, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u16 flag, u8 group, f32 *farPos,
+                     MTX *farMat);
+    void emiDel(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time);
+    void emiDisp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj);
     int move();
     void emitter_data_main();
     void emi_main();
