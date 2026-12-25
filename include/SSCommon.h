@@ -22,6 +22,23 @@
    SSWkMemoryCard.h for cMemoryCard. */
 struct SSWk;
 
+/* The sizes of the lists that each screen has */
+enum
+{
+    WORK_MAX = 253,   /* parts, SSWk */
+    BG_MAX = 12,      /* layers, BGWk */
+    ORDER_NONE = 0xFF /* ends orderNow[] */
+};
+
+/* The sounds of the menus; cTitle has others for the cursor and the choice. */
+enum
+{
+    SE_CURSOR = 0,
+    SE_CANCEL = 2,
+    SE_OK = 4,
+    SE_NG = 10 /* this cannot be chosen */
+};
+
 /* The kind of a part: an image (from which list of the screen) or a text drawn with cMsgManager. */
 enum SS_POLY_KIND
 {
@@ -111,7 +128,6 @@ struct SS_W_DATA
     u8 flag;      /* 0xD: SS_FLAG */
     /* size 0x10 */
 };
-typedef SS_W_DATA SSPolyData;
 
 /* A position or a speed, copied as one unit. */
 struct SS_XY

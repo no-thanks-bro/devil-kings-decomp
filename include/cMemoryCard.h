@@ -70,9 +70,6 @@ public:
     };
     enum
     {
-        BG_MAX = 12,
-        WORK_MAX = 253,
-        ORDER_NONE = 0xFF, /* ends orderNow */
         UNLOCK_MAX = 3
     };
     enum ANSWER

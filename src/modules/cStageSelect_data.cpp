@@ -5,7 +5,7 @@
 #include "cStageSelect.h"
 
 /* The parts of the screen: its picture, type, kind, time, PolyData, sheet and SS_FLAG */
-SSPolyData stage_select_poly_data[] = {
+SS_W_DATA stage_select_poly_data[] = {
     { SS_POLY_4FT, 0, 0, 0, 0, 0, 0 },
     { SS_POLY_4FT, 0, 0, 0, 2, 0, 0 },
     { SS_POLY_4FT, 0, 0, 0, 3, 2, 0 },

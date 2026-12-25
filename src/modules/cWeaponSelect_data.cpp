@@ -7,7 +7,7 @@
 /* The parts of the screen, in the order of cWeaponSelect::WORK_NO: SS_POLY_KIND, type, kind, the frames until it appears,
    PolyData, sheet and SS_FLAG. A text of the type 52 has a row of ws_letter_pos_data in place of the PolyData, a number
    that of the weapon or the item. */
-SSPolyData weapon_select_poly_data[] = {
+SS_W_DATA weapon_select_poly_data[] = {
     { SS_POLY_4FT, 0, 0, 0, 0, 0, 0xB },
     { SS_POLY_4FT, 1, 0, 0, 1, 0, 0xB },
     { SS_POLY_4FT, 0, 0, 0, 2, 0, 0 },

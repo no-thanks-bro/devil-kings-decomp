@@ -36,9 +36,6 @@ enum
     TEX_SAMPLE_OPTION = 0x18E,     /* pictures of the two finished screens in Japanese; they are in the file, */
     TEX_SAMPLE_KEY_CONFIG = 0x2D3, /* but the game does not show them */
     BGM_OPTION = 3,
-    SE_CURSOR = 0,
-    SE_CANCEL = 2,
-    SE_OK = 4,
     SE_CHANGE = 0x1A
 };
 

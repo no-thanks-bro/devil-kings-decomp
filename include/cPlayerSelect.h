@@ -30,9 +30,6 @@ class cPlayerSelect : public cIdBase
 public:
     enum
     {
-        WORK_MAX = 253,
-        ORDER_NONE = 0xFF, /* ends orderNow */
-        BG_MAX = 12,
         POLY_4FT_MAX = 250,
         CURSOR_MAX = 12, /* characters side by side; it goes round */
         CURSOR_STAGE_MAX = 20,

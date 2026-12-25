@@ -36,10 +36,6 @@ enum
     FILE_MSG_FONT = 0x4B4,
     STREAM_STORY = 2,
     STREAM_FREE = 6,
-    SE_CURSOR = 0,
-    SE_CANCEL = 2,
-    SE_OK = 4,
-    SE_NG = 10,
     EFFECT_PL = 0x4BA,       /* on the big picture when the character changes */
     MSG_DIFFICULTY_NONE = 20, /* "Undecided"; the texts before it are the armies of the characters */
     MSG_DIFFICULTY = 21       /* "Easy", the others follow */

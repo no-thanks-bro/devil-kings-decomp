@@ -36,7 +36,6 @@ enum
     FILE_MSG_TOP = 0x4AB,
     FILE_MSG_FONT = 0x4AF,
     STREAM_STAGE_SELECT = 6,
-    SE_CURSOR = 0,
     SE_MSG = 2,
     SE_TITLE = 0x26,
     SE_WARNING = 0x28,
@@ -3469,45 +3468,42 @@ void cStageSelect::ss_auto_repeat()
 {
     enum
     {
-        STICK_MIN = 100,
-        TIME_FIRST = 40,
-        TIME_NEXT = 8,
-        ARROWS = SCE_PADLup | SCE_PADLdown | SCE_PADLleft | SCE_PADLright
+        PAD_ARROWS = SCE_PADLup | SCE_PADLdown | SCE_PADLleft | SCE_PADLright
     };
     u32 on = 0;
     u16 stick = 0;
 
     pad = Sys.pad[PAD_1];
-    if (Sys.pad[PAD_1].leftY > STICK_MIN) {
+    if (Sys.pad[PAD_1].leftY > SS_STICK_MIN) {
         stick = SCE_PADLup;
         on = SCE_PADLup;
-    } else if (Sys.pad[PAD_1].leftY < -STICK_MIN) {
+    } else if (Sys.pad[PAD_1].leftY < -SS_STICK_MIN) {
         stick = SCE_PADLdown;
         on = SCE_PADLdown;
     }
-    if (Sys.pad[PAD_1].leftX > STICK_MIN) {
+    if (Sys.pad[PAD_1].leftX > SS_STICK_MIN) {
         stick = SCE_PADLright;
         on = SCE_PADLright;
-    } else if (Sys.pad[PAD_1].leftX < -STICK_MIN) {
+    } else if (Sys.pad[PAD_1].leftX < -SS_STICK_MIN) {
         stick = SCE_PADLleft;
         on = SCE_PADLleft;
     }
-    on |= pad.on & ARROWS;
-    if (!(on & ARROWS)) {
-        repeatStep = SS_REPEAT_START;
-        repeatTimer = 0;
+    on |= pad.on & PAD_ARROWS;
+    if (!(on & PAD_ARROWS)) {
+        padRepeatStep = SS_REPEAT_START;
+        padRepeatTimer = 0;
         padRepeat = pad.trg;
     } else {
-        switch (repeatStep) {
+        switch (padRepeatStep) {
         case SS_REPEAT_START:
-            repeatStep++;
-            repeatTimer = TIME_FIRST;
+            padRepeatStep++;
+            padRepeatTimer = SS_REPEAT_FIRST;
             padRepeat = on;
             break;
         case SS_REPEAT_RUN:
-            repeatTimer--;
-            if (repeatTimer <= 0) {
-                repeatTimer = TIME_NEXT;
+            padRepeatTimer--;
+            if (padRepeatTimer <= 0) {
+                padRepeatTimer = SS_REPEAT_NEXT;
                 padRepeat = stick | pad.on;
             } else {
                 padRepeat = pad.trg;

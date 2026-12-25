@@ -73,10 +73,6 @@ enum
 /* Numbers of sounds, streams and effects */
 enum
 {
-    SE_CURSOR = 0,
-    SE_CANCEL = 2,
-    SE_OK = 4,
-    SE_NG = 10,
     SE_LIST = 20, /* a list opens */
     SE_EQUIP = 22,
     TEX_NUMBER = 15,
@@ -3357,12 +3353,6 @@ enum
 /* The buttons, with those that are held again and again. While the screen is dark only one works. */
 void cWeaponSelect::ss_auto_repeat()
 {
-    enum
-    {
-        STICK_MIN = 100,
-        TIME_FIRST = 40,
-        TIME_NEXT = 8
-    };
     u32 on = 0;
     u32 stick = 0;
 
@@ -3380,17 +3370,17 @@ void cWeaponSelect::ss_auto_repeat()
         padRepeat = pad.trg = pad.trg & SCE_PADRright;
         return;
     case SS_PAUSE_NONE:
-        if (Sys.pad[PAD_1].leftY > STICK_MIN) {
+        if (Sys.pad[PAD_1].leftY > SS_STICK_MIN) {
             stick = SCE_PADLup;
             on = SCE_PADLup;
-        } else if (Sys.pad[PAD_1].leftY < -STICK_MIN) {
+        } else if (Sys.pad[PAD_1].leftY < -SS_STICK_MIN) {
             stick = SCE_PADLdown;
             on = SCE_PADLdown;
         }
-        if (Sys.pad[PAD_1].leftX > STICK_MIN) {
+        if (Sys.pad[PAD_1].leftX > SS_STICK_MIN) {
             stick = SCE_PADLright;
             on = SCE_PADLright;
-        } else if (Sys.pad[PAD_1].leftX < -STICK_MIN) {
+        } else if (Sys.pad[PAD_1].leftX < -SS_STICK_MIN) {
             stick = SCE_PADLleft;
             on = SCE_PADLleft;
         }
@@ -3403,13 +3393,13 @@ void cWeaponSelect::ss_auto_repeat()
             switch (padRepeatStep) {
             case SS_REPEAT_START:
                 padRepeatStep++;
-                padRepeatTimer = TIME_FIRST;
+                padRepeatTimer = SS_REPEAT_FIRST;
                 padRepeat = on;
                 break;
             case SS_REPEAT_RUN:
                 padRepeatTimer--;
                 if (padRepeatTimer <= 0) {
-                    padRepeatTimer = TIME_NEXT;
+                    padRepeatTimer = SS_REPEAT_NEXT;
                     padRepeat = stick;
                     padRepeat |= pad.on;
                 } else {

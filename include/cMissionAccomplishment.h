@@ -49,12 +49,9 @@ public:
     };
     enum
     {
-        WORK_MAX = 253,
-        BG_MAX = 12,
         FLASH_MAX = 5,
         TIMING_MAX = 8,
         TIME_MAX = 8, /* battles of a story */
-        ORDER_NONE = 0xFF, /* ends orderNow */
         SHAKE_MAX = 5,
         BAR_MAX = 6
     };
@@ -263,7 +260,7 @@ public:
 };
 
 /* The tables of cMissionAccomplishment_data */
-extern SSPolyData mission_accomplishment_poly_data[];
+extern SS_W_DATA mission_accomplishment_poly_data[];
 extern SSMoveData ma_type03_speed_data[];
 extern SSMoveData ma_BG_speed_data[];
 extern SSLetterData ma_letter_pos_data[];

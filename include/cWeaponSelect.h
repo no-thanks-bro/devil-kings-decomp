@@ -79,9 +79,6 @@ public:
     };
     enum
     {
-        ORDER_NONE = 0xFF, /* the end of orderNow[] */
-        WORK_MAX = 253,
-        BG_MAX = 12,
         LIST_ITEM_MAX = 12, /* items on the screen at once */
         CURSOR_EFFECT_EQUIP = 2, /* cursorEffectNo: behind the lines of the first menu those of the equipment */
         CURSOR_EFFECT_MAX = 5,
@@ -392,7 +389,7 @@ public:
 };
 
 /* The tables of the screen */
-extern SSPolyData weapon_select_poly_data[]; /* its parts */
+extern SS_W_DATA weapon_select_poly_data[]; /* its parts */
 extern u16 ws_cursor_parent_data[];          /* the part that a light round the cursor belongs to */
 extern SS_XY ws_cursor_correct_data[];
 extern f32 ws_cursor_effect_data[][8];

@@ -93,9 +93,6 @@ public:
     };
     enum
     {
-        ORDER_NONE = 0xFF, /* the end of orderNow[] */
-        WORK_MAX = 253,
-        BG_MAX = 12,
         FLASH_MAX = 7,
         AURA_MAX = 3,
         MSG_MAX = 2,
@@ -539,8 +536,8 @@ public:
     int step;                                /* 0x530: STEP */
     s16 timer;                               /* 0x534 */
     u16 padRepeat;                           /* 0x536: as JOY_WORK::repeat, with the stick */
-    s8 repeatStep;                           /* 0x538 */
-    s8 repeatTimer;                          /* 0x539 */
+    s8 padRepeatStep;                        /* 0x538 */
+    s8 padRepeatTimer;                       /* 0x539 */
     u8 cpuCountry[COUNTRY_MAX];              /* 0x53A: the countries of cpuNo, 0xFF = no more */
     u8 cpuTargetCountry[COUNTRY_MAX];        /* 0x549: and those of cpuTargetNo */
     u16 countryOwnerOld[COUNTRY_MAX];        /* 0x558: before the battle of the CPU */
@@ -621,7 +618,7 @@ public:
 };
 
 /* The tables of cStageSelect_data */
-extern SSPolyData stage_select_poly_data[]; /* the table of its parts */
+extern SS_W_DATA stage_select_poly_data[]; /* the table of its parts */
 extern u8 convert_stage_photo_data[];
 extern u8 convert_stage_name_data[]; /* the place of each lord */
 extern int convert_stage_number_data[]; /* the stage of each lord */

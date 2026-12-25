@@ -55,9 +55,7 @@ enum
     FILE_MEMORY_CARD_ASCII = 0x4C9,
     FILE_MEMORY_CARD_TEX = 0x4CA,
     TEX_NUMBER = 0x23,
-    SE_CURSOR = 0,
-    SE_CANCEL = 2,
-    SE_OK = 34
+    SE_OK_TITLE = 34 /* the one of cTitle */
 };
 
 /* The texts of the file */
@@ -654,7 +652,7 @@ int cMemoryCard::UnlockPlayer()
         if (--unlockTimer <= 0) {
             unlockTimer = 0;
             if (my_joy.trg & SCE_PADRdown) {
-                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK_TITLE, 0);
                 if (unlockMsg[1] == -1)
                     return 1;
                 unlockTimer = UNLOCK_TIME;
@@ -668,7 +666,7 @@ int cMemoryCard::UnlockPlayer()
         if (--unlockTimer <= 0) {
             unlockTimer = 0;
             if (my_joy.trg & SCE_PADRdown) {
-                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK_TITLE, 0);
                 if (unlockMsg[2] == -1)
                     return 1;
                 unlockTimer = UNLOCK_TIME;
@@ -682,7 +680,7 @@ int cMemoryCard::UnlockPlayer()
         if (--unlockTimer <= 0) {
             unlockTimer = 0;
             if (my_joy.trg & SCE_PADRdown) {
-                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK_TITLE, 0);
                 return 1;
             }
         }
@@ -869,7 +867,7 @@ void cMemoryCard::AfterResult()
                 menu_cursor[0] = CURSOR_NO;
                 menu_cursor[1] = CURSOR_NO;
                 SetupMCMessage(MESSAGE_QUIT_SAVE);
-                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK_TITLE, 0);
             }
             break;
         }
@@ -1028,7 +1026,7 @@ void cMemoryCard::AfterEnding()
                 answer = ANSWER_NONE;
                 menu_cursor[0] = CURSOR_NO;
                 SetupMCMessage(MESSAGE_QUIT_SAVE);
-                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+                SndSE.seReq2D(Game.get_core0BankNo(), SE_OK_TITLE, 0);
             }
             break;
         }
@@ -1121,7 +1119,7 @@ void cMemoryCard::AutoLoad()
             modeStep = MODE_STEP_END;
             SetupMCMessage(MESSAGE_NEXT_OFF);
             disp_next = 0;
-            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK_TITLE, 0);
         }
         break;
     case MODE_STEP_END: /* the logos follow */
@@ -1254,7 +1252,7 @@ void cMemoryCard::OptionLoad()
             modeStep = MODE_STEP_END;
             SetupMCMessage(MESSAGE_NEXT_OFF);
             disp_next = 0;
-            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK_TITLE, 0);
         }
         break;
     case MODE_STEP_END: /* back to the options */
@@ -2544,10 +2542,10 @@ void cMemoryCard::select_YES_or_NO()
     if (my_joy.trg & SCE_PADRdown) {
         if (menu_cursor[0] == CURSOR_YES) {
             answer = ANSWER_YES;
-            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK_TITLE, 0);
         } else {
             answer = ANSWER_NO;
-            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK_TITLE, 0);
         }
     } else if (my_joy.trg & SCE_PADRup) {
         answer = ANSWER_NO;
@@ -2866,11 +2864,11 @@ static void inputYesNo()
     if (my_joy.trg & SCE_PADRdown) {
         if (appWork.cursor == CURSOR_YES) {
             SE_request = 1;
-            SE_code = SE_OK;
+            SE_code = SE_OK_TITLE;
             mcInputYesNo(0);
         } else {
             SE_request = 1;
-            SE_code = SE_OK;
+            SE_code = SE_OK_TITLE;
             mcInputYesNo(1);
         }
     } else if (my_joy.trg & SCE_PADRup) {
@@ -2904,7 +2902,7 @@ static int checkLoad()
             if ((my_joy.trg & SCE_PADRdown) || mc_auto_GO == 1) {
                 if (Game.memoryCardMode != cMemoryCard::MODE_AUTO_LOAD || appWork.status != MC_LOAD_END) {
                     SE_request = 1;
-                    SE_code = SE_OK;
+                    SE_code = SE_OK_TITLE;
                 }
                 mcInputCheck();
             }
@@ -3029,7 +3027,7 @@ static int checkSave()
         if (appWork.status & MC_WAIT_CHECK) {
             if (my_joy.trg & SCE_PADRdown) {
                 SE_request = 1;
-                SE_code = SE_OK;
+                SE_code = SE_OK_TITLE;
                 mcInputCheck();
             }
         }

@@ -5,7 +5,7 @@
 #include "cMissionAccomplishment.h"
 
 /* The parts of the screen: its picture, type, kind, time, PolyData, sheet and SS_FLAG */
-SSPolyData mission_accomplishment_poly_data[] = {
+SS_W_DATA mission_accomplishment_poly_data[] = {
     { SS_POLY_4FT, 0, 0, 0, 0, 3, 0 },
     { SS_POLY_4FT, 0, 0, 0, 2, 3, 0xB },
     { SS_POLY_4FT, 0, 1, 0, 3, 3, 0xB },

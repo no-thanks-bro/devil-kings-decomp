@@ -61,9 +61,6 @@ public:
     };
     enum
     {
-        WORK_MAX = 253,
-        BG_MAX = 12,
-        ORDER_NONE = 0xFF, /* ends orderNow */
         SHAKE_MAX = 5,
         BAR_MAX = 6,
         TRESURE_MAX = 30,

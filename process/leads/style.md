@@ -73,10 +73,9 @@ Look again with `python3 process/notes/style.py form | words | consts | values |
   0x1AB `LAND_WATER`. Add their numbers to FILES of `process/notes/effcom.py` and run it. 0x21D stands in cPl02, cPl03 and cPl15 under two names.
 - cPl03, cPl04: `...EffTime` is `...EffTimer` (as in cPl02, cPl06, cPl14, cPl13); the member tameTime of cPl01 and cPl12 stays alike.
 - cTobiBase: `EFF_BAKUHATU`, `EFF_IWA_BROKEN` are in `EFF_COM`.
-- cMissionAccomplishment, cRoomResult, cWeaponSelect: `padRepeatStep`, `padRepeatTimer` are `repeatStep`, `repeatTimer` in cPlayerSelect, cStageSelect, cMemoryCard,
-  cGallery. cPlayerSelect: `repeatPad` is `padRepeat` in the others.
-- cGallery, cOption, cPlayerSelect, cWeaponSelect, cMemoryCard: `SE_CURSOR`, `SE_OK`, `SE_CANCEL`, `SE_NG` have the same numbers (0, 4, 2, 10) in each file: one enum in
-  a header of the menus. `ORDER_NONE`, `WORK_MAX`, `BG_MAX` too, and the texture `NUMBER_...` of cPlayerSelect and cStageSelect.
+- cGallery: `repeatTimer` is `padRepeatTimer` in the other menus (lane 8).
+- The menus share `SE_CURSOR`, `SE_CANCEL`, `SE_OK`, `SE_NG`, `WORK_MAX`, `BG_MAX`, `ORDER_NONE` and `SS_REPEAT_...`, `SS_STICK_MIN` (SSCommon.h). Still twice: the texture
+  `NUMBER_...` of cPlayerSelect and cStageSelect, and `PAD_ARROWS` in four files.
 - cOption: its own `MIN`, `MAX` go.
 - cEmGroupInfo, cEmCtrl: `STAGE_BLOCK_SIZE` is `BLOCK_SIZE` of cScroll.h; AtariCtrl.h `ATARI_BLOCK_SIZE` too. cEmGroupInfo::BLOCK_NUM, cEnemyHuman.cpp and cScroll::BLOCK_NUM_X: the same 60.
 - cMissionAccomplishment, cRoomResult: include_asm.h (cRoomResult), and lines over 170 characters; also in cPl15, cPlayerSelect, cWeaponSelect.

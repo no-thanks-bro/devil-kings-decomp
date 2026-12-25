@@ -21,6 +21,7 @@
 #include "global.h"
 #include "libpad.h"
 #include "main_sub.h"
+#include "pad.h"
 #include "sub_draw.h"
 #include "include_asm.h"
 
@@ -2373,7 +2374,7 @@ void cMissionAccomplishment::ss_auto_repeat()
     u16 hold = 0;
     u16 stick = 0;
 
-    pad = Sys.pad[0];
+    pad = Sys.pad[PAD_1];
     switch (pauseAction) {
     case SS_PAUSE_BRIGHT_NO_PAD:
         pad.trg = 0;
@@ -2386,17 +2387,17 @@ void cMissionAccomplishment::ss_auto_repeat()
         padRepeat = pad.trg;
         break;
     case SS_PAUSE_NONE:
-        if (Sys.pad[0].leftY > 100) {
+        if (Sys.pad[PAD_1].leftY > SS_STICK_MIN) {
             stick = SCE_PADLup;
             hold = SCE_PADLup;
-        } else if (Sys.pad[0].leftY < -100) {
+        } else if (Sys.pad[PAD_1].leftY < -SS_STICK_MIN) {
             stick = SCE_PADLdown;
             hold = SCE_PADLdown;
         }
-        if (Sys.pad[0].leftX > 100) {
+        if (Sys.pad[PAD_1].leftX > SS_STICK_MIN) {
             stick = SCE_PADLright;
             hold = SCE_PADLright;
-        } else if (Sys.pad[0].leftX < -100) {
+        } else if (Sys.pad[PAD_1].leftX < -SS_STICK_MIN) {
             stick = SCE_PADLleft;
             hold = SCE_PADLleft;
         }
@@ -2409,12 +2410,12 @@ void cMissionAccomplishment::ss_auto_repeat()
             switch (padRepeatStep) {
             case SS_REPEAT_START:
                 padRepeatStep++;
-                padRepeatTimer = 40;
+                padRepeatTimer = SS_REPEAT_FIRST;
                 padRepeat = hold;
                 break;
             case SS_REPEAT_RUN:
                 if (--padRepeatTimer <= 0) {
-                    padRepeatTimer = 8;
+                    padRepeatTimer = SS_REPEAT_NEXT;
                     padRepeat = pad.on | stick;
                 } else {
                     padRepeat = pad.trg;

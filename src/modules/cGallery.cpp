@@ -5,6 +5,7 @@
 #include "AtariCtrl.h"
 #include "CockpitParts_Counter.h"
 #include "MovePolygon.h"
+#include "SSCommon.h"
 #include "cADX.h"
 #include "cGame.h"
 #include "cIdDrawManager.h"
@@ -41,11 +42,7 @@ enum
     TEX_ILLUST_1 = 0x329,
     TEX_ILLUST_2 = 0x32A,
     TEX_ILLUST_3 = 0x32B,
-    BGM_GALLERY = 3,
-    SE_CURSOR = 0,
-    SE_CANCEL = 2,
-    SE_OK = 4,
-    SE_NG = 10
+    BGM_GALLERY = 3
 };
 
 /* The places of the textures in grIdStrManager */

@@ -44,8 +44,6 @@ enum
     FILE_MSG_TEX = 0x4C2,
     STREAM_RESULT = 2,
     STREAM_VOICE = 0x35,
-    SE_CURSOR = 0,
-    SE_NEXT = 4,
     SE_LETTER = 12,
     SE_COUNT = 14,
     SE_WINDOW = 16,
@@ -536,7 +534,7 @@ void cRoomResult::move()
             step = STEP_SCORE;
             moveSubStep = 0;
             timer = 20;
-            SndSE.seReq2D(Game.get_core0BankNo(), SE_NEXT, 0);
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
             break;
         }
         if (moveSubStep != 0)
@@ -1177,7 +1175,7 @@ void cRoomResult::exit()
                     moveSubStep = 0;
                     moveStep++;
                     work[WORK_WINDOW_TEXT].dataNo = MSG_EXIT;
-                    SndSE.seReq2D(Game.get_core0BankNo(), SE_NEXT, 0);
+                    SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
                 } else {
                     work[WORK_WINDOW_TEXT].dataNo = levelMsgList[levelMsgNo];
                     SndSE.seReq2D(Game.get_core0BankNo(), SE_PAGE, 0);
@@ -1191,7 +1189,7 @@ void cRoomResult::exit()
             moveSubStep = 0;
             moveStep = WINDOW_LEAVE;
             timer = 20;
-            SndSE.seReq2D(Game.get_core0BankNo(), SE_NEXT, 0);
+            SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
             Adx.changeStream(cADX::PURPOSE_EVENT, STREAM_VOICE, 0, 0, 0, 100, 100.0f, 0.0f);
         }
         break;
