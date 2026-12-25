@@ -180,9 +180,9 @@ void cTitle::init()
             POLY_SET(POLY_PLAY_DEMO_ON);
             POLY_SET(POLY_PLAY_DEMO_CURSOR);
             VEC xywh = { 0.0f, 0.0f, 512.0f, 448.0f };
-            white->set_XYWH(xywh, NULL, NULL, 2, 0, 0);
+            white->set_XYWH(xywh, NULL, NULL, 2, cIdObject::BLEND_ALPHA, 0);
             white->DrawOff();
-            black->set_XYWH(xywh, NULL, NULL, 2, 0, 0);
+            black->set_XYWH(xywh, NULL, NULL, 2, cIdObject::BLEND_ALPHA, 0);
             black->DrawOff();
         }
         loadId.unload();

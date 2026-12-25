@@ -1362,7 +1362,7 @@ void cPl07::r1_spCombo()
         effect_sys.emi_set(EFF_SP_COMBO_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         setSpComboLight(1, 30);
-        plCameraReq(15, 0);
+        plCameraReq(PL_CAMERA_SP_COMBO, 0);
         Flg_on(Sys.stopFlag, STOP_ENEMY);
         plFlag |= PLFLG_COMBO_TIMER_STOP;
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);

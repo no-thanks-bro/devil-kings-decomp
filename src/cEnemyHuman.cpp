@@ -439,7 +439,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
     if (emType == EM_TYPE_MACHINE && dm.atk.attr != ATK_CK_WORK::ATK_ATTR_DARK)
         return;
     if (dm.atk.attr == ATK_CK_WORK::ATK_ATTR_FIRE) {
-        attrEffTime = 180;
+        attrEffTimer = 180;
         emBaseFlg |= EMBASEFLG_ATTR_EFF;
         if (!(emBaseFlg & EMBASEFLG_CLIP)) {
             if (emType == EM_TYPE_MACHINE) {
@@ -480,17 +480,17 @@ void cEnemyHuman::zokusei_mark_eff_call()
                     effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(PARTS_BODY)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 }
             }
-            attrEffTime = -1;
+            attrEffTimer = -1;
             attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
             emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
         } else {
             attrEff = ATK_CK_WORK::ATK_ATTR_ICE;
             if (!(*getEmBaseFlg() & EMBASEFLG_GAMAN) && (*getEmBaseFlg() & EMBASEFLG_GROUND)) {
                 if (dm.atk.param.flag & ATK_PARAM::ATK_PARAM_BLOCK_TIME) {
-                    attrEffTime = dm.atk.param.blockTime;
+                    attrEffTimer = dm.atk.param.blockTime;
                     set_motStopTimer(dm.atk.param.blockTime);
                 } else {
-                    attrEffTime = 20;
+                    attrEffTimer = 20;
                     set_motStopTimer(20);
                 }
                 if (!(emBaseFlg & EMBASEFLG_CLIP)) {
@@ -501,7 +501,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
                     }
                 }
             } else {
-                attrEffTime = 1;
+                attrEffTimer = 1;
                 if (!(emBaseFlg & EMBASEFLG_CLIP)) {
                     if (emType == EM_TYPE_MACHINE) {
                         effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
@@ -514,7 +514,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
     }
     if (dm.atk.attr == ATK_CK_WORK::ATK_ATTR_DARK) {
         emBaseFlg |= EMBASEFLG_ATTR_EFF;
-        attrEffTime = 1;
+        attrEffTimer = 1;
         if (dm.atk.kind != ATK_CK_WORK::ATK_KIND_SUITORI) {
             if (!(emBaseFlg & EMBASEFLG_CLIP)) {
                 if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK) {
@@ -594,7 +594,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
         attrEff = ATK_CK_WORK::ATK_ATTR_DARK;
     }
     if (dm.atk.attr == ATK_CK_WORK::ATK_ATTR_THUNDER) {
-        attrEffTime = 1;
+        attrEffTimer = 1;
         emBaseFlg |= EMBASEFLG_ATTR_EFF;
         EmCtrl.call_DmCheck_SE(pos, EmCtrl.dmSeBankNo, DM_SE_THUNDER, 0);
         if (!(emBaseFlg & EMBASEFLG_CLIP)) {
@@ -639,7 +639,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
         emflg = flagOld;
     }
     if (dm.atk.attr == ATK_CK_WORK::ATK_ATTR_4) {
-        attrEffTime = 1;
+        attrEffTimer = 1;
         emBaseFlg |= EMBASEFLG_ATTR_EFF;
         if (!(emBaseFlg & EMBASEFLG_CLIP)) {
             if (emType == EM_TYPE_MACHINE) {
@@ -658,10 +658,10 @@ void cEnemyHuman::zokusei_mark_eff_move()
         attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
         return;
     }
-    attrEffTime--;
+    attrEffTimer--;
     switch (attrEff) {
     case ATK_CK_WORK::ATK_ATTR_FIRE:
-        if (attrEffTime <= 0) {
+        if (attrEffTimer <= 0) {
             attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
             emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
         }
@@ -689,7 +689,7 @@ void cEnemyHuman::zokusei_mark_eff_move()
         }
         break;
     case ATK_CK_WORK::ATK_ATTR_ICE:
-        if (attrEffTime <= 0) {
+        if (attrEffTimer <= 0) {
             emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
             if (!(emBaseFlg & EMBASEFLG_CLIP))
                 effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(PARTS_BODY)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
@@ -698,7 +698,7 @@ void cEnemyHuman::zokusei_mark_eff_move()
         }
         break;
     default:
-        if (attrEffTime <= 0) {
+        if (attrEffTimer <= 0) {
             emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
             effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_KIND_3, NULL, this, 0);
             attrEff = ATK_CK_WORK::ATK_ATTR_NONE;

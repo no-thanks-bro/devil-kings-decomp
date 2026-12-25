@@ -72,13 +72,6 @@ enum
     SE_SP_COMBO_END = 12
 };
 
-/* The camera sequences (plCameraReq) */
-enum
-{
-    CAMERA_SP_COMBO = 14,
-    CAMERA_SP_COMBO_END = 15
-};
-
 /* The bits of the sequences that only this player has (the common ones: PL_SEQ) */
 enum
 {
@@ -861,7 +854,7 @@ void cPl14::r1_spCombo()
         attackStep = 1;
         plFlag |= PLFLG_COMBO_TIMER_STOP;
         Flg_on(Sys.stopFlag, STOP_ENEMY);
-        plCameraReq(CAMERA_SP_COMBO, 0);
+        plCameraReq(PL_CAMERA_SP_COMBO_START, 0);
         setSpComboLight(1, 30);
         effTimer = 0;
         effFlag = 0;
@@ -931,7 +924,7 @@ void cPl14::r1_spCombo()
     case 6: /* the attacks: one at frame 2, the others from frame 173 on */
         motion.setMotion(motionPtr, MOT_SP_COMBO_END, NULL, 0, sequencePtr, MOT_SP_COMBO_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
-        plCameraReq(CAMERA_SP_COMBO_END, 0);
+        plCameraReq(PL_CAMERA_SP_COMBO, 0);
         effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
         effect_sys.emi_set(EFF_COM_SP_COMBO_LOOP, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_COMBO_3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);

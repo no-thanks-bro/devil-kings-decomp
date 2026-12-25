@@ -18,7 +18,6 @@ enum
 {
     SHIELD_LIFE = 10,
     SHIELD_LIFE_CONV = 15, /* with cEmCtrl::EM_TYPE_CONV_HARD */
-    SHIELD_NONE = -1,
     /* The effects */
     EFF_SHIELD_GUARD = 0xAE,
     EFF_SHIELD_BREAK = 0xAB,

@@ -812,11 +812,11 @@ void cPl03::chaos_end_check()
     plFlag |= PLFLG_NO_RYUHA;
     plStatus |= PL_STATUS_NO_GUARD;
     if (chaosOn) {
-        if (chaosEffTime == 0)
+        if (chaosEffTimer == 0)
             effect_sys.emi_set(EFF_CHAOS, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        chaosEffTime++;
-        chaosEffTime %= 2;
+        chaosEffTimer++;
+        chaosEffTimer %= 2;
     }
     if (chaosState == CHAOS_GATHER) {
         if (chaosBit != 0xF) {
@@ -1019,10 +1019,10 @@ void cPl03::drein_end_check()
     set_SpStatData_1(SP_STAT_HP_SUB, 5.0f);
     set_SpStatData_1(SP_STAT_NO_GAUGE_ADD, 0.0f);
     if (dreinOn == DREIN_ON) {
-        if (dreinEffTime == 0)
+        if (dreinEffTimer == 0)
             effect_sys.emi_set(EFF_RYUHA4, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        dreinEffTime++;
-        dreinEffTime %= 9;
+        dreinEffTimer++;
+        dreinEffTimer %= 9;
     }
     if (motion.motion[MOTION_HALF_0].seqFlag & PL_SEQ_ATK_R) {
         if (motion.motion[MOTION_HALF_0].motionNo == PL_MOT_L_ATTACK
@@ -1177,7 +1177,7 @@ void cPl03::r1_spCombo()
         attackStep = 1;
         plPadInputClear();
         Flg_on(Sys.stopFlag, STOP_ENEMY);
-        plCameraReq(15, 0);
+        plCameraReq(PL_CAMERA_SP_COMBO, 0);
         plFlag |= PLFLG_COMBO_TIMER_STOP;
         effect_sys.emi_set(EFF_COM_SP_COMBO_BODY_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -1294,15 +1294,15 @@ void cPl03::plCk()
         kind = cEFF_SYSTEM::EFF_KIND_0;
     }
     if (eventTime < EVENT_EFF_TIME) {
-        if (wepEffTime % 7 == 0 && wepKind == 2)
+        if (wepEffTimer % 7 == 0 && wepKind == 2)
             effect_sys.emi_set(EFF_WEP2, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0, group);
-        if (wepEffTime % 10 == 0 && wepKind == 4) {
+        if (wepEffTimer % 10 == 0 && wepKind == 4) {
             effect_sys.emi_set(EFF_WEP4, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0, group);
             effect_sys.emi_set(EFF_WEP4_2, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0, group);
         }
     }
-    wepEffTime++;
-    wepEffTime %= 10;
+    wepEffTimer++;
+    wepEffTimer %= 10;
     plWep[WEP_CLOAK]->Show();
     plWep[WEP_CLOAK_GUARD]->Hide();
     plWep[WEP_CLOAK_STYLE]->Hide();
@@ -1324,7 +1324,7 @@ void cPl03::plCk()
         plWep[WEP_CLOAK_STYLE]->Show();
     }
     if (!check_EmPl()) {
-        if (bladeEffTime == 0) {
+        if (bladeEffTimer == 0) {
             int bladeGroup;
             if (rno1 == PL_RNO1_EVENT) {
                 bladeGroup = 2;
@@ -1352,8 +1352,8 @@ void cPl03::plCk()
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, bladeGroup);
             }
         }
-        bladeEffTime++;
-        bladeEffTime %= 4;
+        bladeEffTimer++;
+        bladeEffTimer %= 4;
     }
     if (ck_PlFlag(PL_CK_RYUHA3) == 1)
         chaos_end_check();

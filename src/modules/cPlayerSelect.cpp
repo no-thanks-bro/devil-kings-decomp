@@ -240,7 +240,7 @@ void cPlayerSelect::init()
         }
         commonInit();
         Sys.work = Sys.workNow;
-        difficulty = 1;
+        difficulty = DIFFICULTY_NORMAL;
         difficultyNum = 3;
         Set_bg_mode(1, 0, 0, 0);
         if (Game.gameMode == cGame::GAME_MODE_STORY) {
@@ -793,7 +793,7 @@ void cPlayerSelect::select_DIFFICULTY()
                 }
             } else {
                 diffStep = DIFF_SELECT;
-                difficulty = 1;
+                difficulty = DIFFICULTY_NORMAL;
                 work[WORK_CONTINUE].request = 1;
                 work[WORK_CONTINUE].action = SS_OFF;
                 work[WORK_NEW_GAME].request = 1;
@@ -819,7 +819,7 @@ void cPlayerSelect::select_DIFFICULTY()
             if (Game.isWarResetUnsaved[Game.selectPlayerNo] != 1) {
                 if (Game.save.player[plNo].difficulty[Game.mode] != DIFFICULTY_NONE) {
                     diffStep = DIFF_CONTINUE;
-                    difficulty = 1;
+                    difficulty = DIFFICULTY_NORMAL;
                     EraseDiffObject();
                     SetupDiffParts(DIFF_PARTS_CONTINUE);
                 } else {
@@ -1103,7 +1103,7 @@ void cPlayerSelect::select_DIFFICULTY_sub(u8 kind, u8 num)
         case SCE_PADLdown:
             difficulty++;
             if (difficulty >= Game.data.difficultyNum)
-                difficulty = 0;
+                difficulty = DIFFICULTY_EASY;
             break;
         default:
             return;
@@ -1136,7 +1136,7 @@ void cPlayerSelect::select_DIFFICULTY_F_sub()
     case SCE_PADLdown:
         difficulty++;
         if (difficulty >= Game.data.difficultyNum)
-            difficulty = 0;
+            difficulty = DIFFICULTY_EASY;
         break;
     default:
         return;

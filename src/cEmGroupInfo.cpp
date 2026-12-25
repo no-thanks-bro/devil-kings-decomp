@@ -1145,7 +1145,7 @@ void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
             em->setGroupManagerPtr_2(NULL);
         else
             em->setGroupManagerPtr_2(p->info[p->leaderNo].em);
-        em->SetAlpha(0x80);
+        em->SetAlpha(cObj::ALPHA_OPAQUE);
         em->variant = p->info[i].variant;
         p->info[i].em = em;
         em->setHp(p->info[i].initHp);
@@ -1566,7 +1566,7 @@ void cEmGroupInfo::noDelDispOff(EM_INFO *info)
     if (!(info->flag & EM_INFO_PL)) {
         em->kageDispSet(0);
         em->HideSuspend();
-        effect_sys.eff_disp(0, 0xFFF, 0xFFF, NULL, em);
+        effect_sys.eff_disp(0, cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, em);
     }
     copyVec(em->get_oldWMat()[0], em->getWMat2()[0]);
     copyVec(em->get_oldWMat()[1], em->getWMat2()[1]);
@@ -1580,7 +1580,7 @@ void cEmGroupInfo::noDelDispOn(EM_INFO *info, f32 *pos, f32 *ang)
     cPl *em = (cPl *)info->em;
 
     if (!(info->flag & EM_INFO_PL)) {
-        effect_sys.eff_disp(1, 0xFFF, 0xFFF, NULL, em);
+        effect_sys.eff_disp(1, cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, em);
         em->ShowSignal();
         em->kageDispSet(1);
     }
@@ -2595,7 +2595,7 @@ void cEmGroupInfo::Unit_warp_Unit(u32 unitNo, f32 *pos)
 /* Whether the name is that of an allied leader. */
 int cEmGroupInfo::ckMikataBusyou(int nameId)
 {
-    return nameId >= 24 && nameId <= 36;
+    return nameId >= NAME_ID_MIKATA_1 && nameId <= 36;
 }
 
 /* Whether the name is that of an enemy leader. */

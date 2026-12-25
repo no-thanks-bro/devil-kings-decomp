@@ -137,7 +137,7 @@ void cEv008_RANMARU::Event_Init()
 
 void cEv008_RANMARU::Event_End()
 {
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
 }
 
 cEv008_RANMARU_DIE::cEv008_RANMARU_DIE()
@@ -171,7 +171,7 @@ void cEv008_NOUHIME::Event_Init()
 
 void cEv008_NOUHIME::Event_End()
 {
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
 }
 
 cEv008_NOUHIME_DIE::cEv008_NOUHIME_DIE()
@@ -220,7 +220,7 @@ void cEv008_NOBUNAGA::Event_End()
 {
     EmCtrl.emDrawMax = 9;
     effect_sys.emi_set(EFF_NOBUNAGA, fire[0].pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
     pEmGroupInfo->Set_MaviWall_Pos(r008::MDL_BOSS_WALL, 1, pScrSetWork->mdl[r008::MDL_BOSS_WALL]->pos, pScrSetWork->mdl[r008::MDL_BOSS_WALL]->ang[1], false);
 }
 
@@ -432,7 +432,7 @@ void r008::StartEvt_End()
 {
     int i;
 
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
     effect_sys.eff_del(fire[0].effNo, cEFF_SYSTEM::EFF_KIND_ROOM, NULL, NULL, 0);
     pEmGroupInfo->unitDispSet(20, 0);
     pEmGroupInfo->unitDispSet(1, 0);

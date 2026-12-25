@@ -76,5 +76,5 @@ void cEm25::em_kage_del()
     effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, this, 0);
     attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
     emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
-    attrEffTime = 0;
+    attrEffTimer = 0;
 }

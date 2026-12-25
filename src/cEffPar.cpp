@@ -359,7 +359,7 @@ int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
     head->regTag[1] = GIF_REGS_AD3;
     head->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
     head->zbuf.ADDR = SCE_GS_ZBUF_1;
-    head->test.DATA = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
+    head->test.DATA = SCE_GS_SET_TEST(1, SCE_GS_ALPHA_GEQUAL, 1, 0, 0, 0, 1, SCE_GS_DEPTH_GEQUAL);
     head->test.ADDR = SCE_GS_TEST_1;
     head->alpha.DATA = alpha;
     head->alpha.ADDR = SCE_GS_ALPHA_1;
@@ -456,11 +456,11 @@ int cEFF_PAR::fire_draw_sprite(u32 *buf, u32 *end)
     head->texclut.ADDR = SCE_GS_TEXCLUT;
     head->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
     head->zbuf.ADDR = SCE_GS_ZBUF_1;
-    head->clamp.DATA = SCE_GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
+    head->clamp.DATA = SCE_GS_SET_CLAMP(SCE_GS_CLAMP, SCE_GS_CLAMP, 0, 0, 0, 0);
     head->clamp.ADDR = SCE_GS_CLAMP_1;
-    head->tex1.DATA = SCE_GS_SET_TEX1(0, 0, 1, 5, 1, 0, -200);
+    head->tex1.DATA = SCE_GS_SET_TEX1(0, 0, SCE_GS_LINEAR, SCE_GS_LINEAR_MIPMAP_LINEAR, 1, 0, -200);
     head->tex1.ADDR = SCE_GS_TEX1_1;
-    head->test.DATA = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
+    head->test.DATA = SCE_GS_SET_TEST(1, SCE_GS_ALPHA_GEQUAL, 1, 0, 0, 0, 1, SCE_GS_DEPTH_GEQUAL);
     head->test.ADDR = SCE_GS_TEST_1;
     head->tex0.DATA = tex0;
     head->tex0.ADDR = SCE_GS_TEX0_1;
@@ -816,7 +816,7 @@ int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
     head->regTag[1] = GIF_REGS_AD3;
     head->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
     head->zbuf.ADDR = SCE_GS_ZBUF_1;
-    head->test.DATA = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
+    head->test.DATA = SCE_GS_SET_TEST(1, SCE_GS_ALPHA_GEQUAL, 1, 0, 0, 0, 1, SCE_GS_DEPTH_GEQUAL);
     head->test.ADDR = SCE_GS_TEST_1;
     head->alpha.DATA = alpha;
     head->alpha.ADDR = SCE_GS_ALPHA_1;

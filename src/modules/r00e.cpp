@@ -197,7 +197,7 @@ void cEv00E_004::Event_End()
 {
     pEmGroupInfo->unitDispSet(UNIT_MACHINE, 1);
     Scenario->call_Msg(MSG_MACHINE, 0);
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
 }
 
 void cEv00E_004::Event_FinalEnd()
@@ -576,7 +576,7 @@ void r00e::eff_reset(u32 no)
         effOn[no] = 0;
         EFF_SET *eff = effSetTbl[no];
         while (eff->no) {
-            effect_sys.eff_del(eff->no, 0, NULL, NULL, 0);
+            effect_sys.eff_del(eff->no, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
             eff++;
         }
     }

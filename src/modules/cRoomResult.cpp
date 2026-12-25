@@ -97,7 +97,6 @@ enum
     EXP_FRIEND = 100,         /* and of each unit of friendNum */
     EXP_ITEM_SET = 20000,
     EXTRA_COUNTRY = 1 << 9,
-    ITEM_NONE = 0xFF,
     ITEM_EXP_SMALL = 80,      /* not items: experience */
     ITEM_EXP_LARGE = 81,
     WEAPON_LEVEL_HIGH = 80,

@@ -792,7 +792,7 @@ QWORD *cOriginParts::SetClutTag(QWORD *p, int no)
         p->d[1] = SCE_GS_TEX0_1;
     } else if (tex->tex0Field.PSM == SCE_GS_PSMT4) {
         tex->tex0Field.PSM = SCE_GS_PSMT8;
-        tex->tex0Field.CLD = 1;
+        tex->tex0Field.CLD = CLD_LOAD;
         p->d[0] = tex->tex0;
         p->d[1] = SCE_GS_TEX0_1;
         p++;
@@ -820,7 +820,7 @@ void cOriginParts::SetClutData(PARTS_ENV_TAGS *env, int no)
     } else if (Vinfo[texNo].tex0Field.PSM == SCE_GS_PSMT4) {
         Vinfo[texNo].tex0Field.PSM = SCE_GS_PSMT8;
         Vinfo[texNo].tex0Field.CSA = 0;
-        Vinfo[texNo].tex0Field.CLD = 1;
+        Vinfo[texNo].tex0Field.CLD = CLD_LOAD;
         env->tex0Load.DATA = VRAM_TEX0(texNo);
         env->tex0Load.ADDR = SCE_GS_TEX0_1;
         Vinfo[texNo].tex0Field.PSM = SCE_GS_PSMT4;

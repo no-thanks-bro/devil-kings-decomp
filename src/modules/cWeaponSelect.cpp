@@ -83,7 +83,6 @@ enum
 
 enum
 {
-    ITEM_EMPTY = 0xFF,
     ITEM_1ST_MAX = 4, /* the first items: they have levels */
     ITEM_TOP_MAX = ITEM_MAX - cWeaponSelect::LIST_ITEM_MAX, /* itemTop at the end of the list */
     ITEM_LINE = 4 /* items in a line of the list */
@@ -1400,7 +1399,7 @@ void cWeaponSelect::select_ITEM()
             work[WORK_ITEM_CURSOR].timer = 0;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
         } else if (pad.trg & SCE_PADRleft) {
-            SELECT_PLAYER.item[itemSlot] = ITEM_EMPTY;
+            SELECT_PLAYER.item[itemSlot] = ITEM_NONE;
             work[WORK_ITEM_SLOT + itemSlot].request = 1;
             work[WORK_ITEM_SLOT + itemSlot].action = SS_OFF;
             msg[0].msgNo = MSG_NO_ITEM;
@@ -1603,7 +1602,7 @@ void cWeaponSelect::DispITEM1stExplan()
     for (i = 0; i < ITEM_1ST_MAX; i++)
         work[WORK_ITEM_EXPLAIN_LV + i].action = SS_OFF;
     work[WORK_ITEM_EXPLAIN_LV_TEXT].action = SS_OFF;
-    if (SELECT_PLAYER.item[itemSlot] != ITEM_EMPTY) {
+    if (SELECT_PLAYER.item[itemSlot] != ITEM_NONE) {
         item = SELECT_PLAYER.item[itemSlot];
         msg[0].msgNo = MSG_ITEM_EXPLAIN + item;
         msg[0].posNo = MSG_POS_EXPLAIN;
@@ -1673,10 +1672,10 @@ void cWeaponSelect::exit()
         Game.set_ryuhaNo(1, SELECT_PLAYER.ryuha[1]);
         PlCtrl.set_PlLevel(SELECT_PLAYER.level);
         for (i = 0; i < PLUS_ITEM_MAX; i++) {
-            if (SELECT_PLAYER.item[i] != ITEM_EMPTY)
+            if (SELECT_PLAYER.item[i] != ITEM_NONE)
                 itemNo[i] = convert_item_no[SELECT_PLAYER.item[i]];
             else
-                itemNo[i] = ITEM_EMPTY;
+                itemNo[i] = ITEM_NONE;
         }
         for (i = 0; i < PLUS_ITEM_MAX; i++) {
             PlCtrl.equip[i].no = itemNo[i];
@@ -2690,7 +2689,7 @@ void cWeaponSelect::ss_w_prog_type05(SSWk *wk)
             case 1:
             case 2:
                 item = SELECT_PLAYER.item[wk->kind];
-                if (item != ITEM_EMPTY && item >= itemTop && item < itemTop + LIST_ITEM_MAX) {
+                if (item != ITEM_NONE && item >= itemTop && item < itemTop + LIST_ITEM_MAX) {
                     wk->pos.x = ITEM_EquipmentIcon_PosData[item - itemTop].x;
                     wk->pos.y = ITEM_EquipmentIcon_PosData[item - itemTop].y;
                     wk->disp = 1;
@@ -3029,7 +3028,7 @@ hide:
             case SS_ITEM_SET:
                 wk->action = SS_OFF;
                 item = SELECT_PLAYER.item[wk->kind];
-                if (item == ITEM_EMPTY)
+                if (item == ITEM_NONE)
                     goto hide; /* an empty slot has no picture: hides it, as SS_OFF */
                 texNo = ws_ItemTexData[item / 4];
                 item %= 4;
@@ -3621,7 +3620,7 @@ void cWeaponSelect::MovieControl()
         for (i = 0; i < 4; i++)
             rgba[i] = 128.0f;
         pId4FTM = grIdDrawManager->ReqIdPoly4FTM();
-        pId4FTM->SetPriority(31);
+        pId4FTM->SetPriority(cIdObject::PRIORITY_BACK);
         pId4FTM->SetSquareRect(moviePolyX, moviePolyY, moviePolyX + moviePolyW, moviePolyY + moviePolyH);
         pId4FTM->SetRgba(rgba);
         pId4FTM->SetUV(0.0f, 0.0f, 1.0f, 0.75f);
@@ -3656,12 +3655,12 @@ void cWeaponSelect::MovieControl()
                 }
                 break;
             case MOVIE_STOP:
-                pId4FTM->SetPriority(31);
+                pId4FTM->SetPriority(cIdObject::PRIORITY_BACK);
                 isMovieShown = 0;
                 Movie.stopMovie();
                 break;
             case MOVIE_MOVE:
-                pId4FTM->SetPriority(31);
+                pId4FTM->SetPriority(cIdObject::PRIORITY_BACK);
                 isMovieShown = 0;
                 pId4FTM->SetSquareRect(moviePolyX + 200.0f, moviePolyY, moviePolyX + 0.0f, moviePolyY + 0.0f);
                 break;

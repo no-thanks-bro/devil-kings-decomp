@@ -217,6 +217,11 @@ enum EM_FLAG
     EMFLG_CAMERA_ALPHA_OUT = 0x4000000 /* fades out in front of the camera */
 };
 
+enum
+{
+    HP_ALL = 0x7FFFFFFF /* lifeDownSet(): damage that nobody survives */
+};
+
 /* cEnemy::emType */
 enum EM_TYPE
 {

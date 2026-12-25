@@ -544,7 +544,7 @@ void Pixel_disp(VRAMVIEW2 *view)
             ctrl->tex[0].tex0Field.PSM = SCE_GS_PSMT8;
             ctrl->tex[0].tex0Field.CBP = Vinfo[ctrl->clutPage].tex0Field.CBP + ctrl->clutPageNo * CLUT_BLOCKS(Vinfo[ctrl->clutPage].tex0Field.CPSM);
             ctrl->tex[0].tex0Field.CSA = 0;
-            ctrl->tex[0].tex0Field.CLD = 1;
+            ctrl->tex[0].tex0Field.CLD = CLD_LOAD;
             SET_PACKET(&ctrl->clutLoad[0], PACKET_REG_CODE(SCE_GS_TEX0_2));
             ctrl->clutLoad[0].data = ctrl->tex[0].tex0;
             ctrl->tex[0].tex0Field.PSM = Vinfo[ctrl->page].tex0Field.PSM;
@@ -637,7 +637,7 @@ void MIPMAP_disp(VRAMVIEW2 *view)
             ctrl->tex[i].tex0Field.PSM = SCE_GS_PSMT8;
             ctrl->tex[i].tex0Field.CBP = Vinfo[ctrl->clutPage].tex0Field.CBP + ctrl->clutPageNo * CLUT_BLOCKS(Vinfo[ctrl->clutPage].tex0Field.CPSM);
             ctrl->tex[i].tex0Field.CSA = 0;
-            ctrl->tex[i].tex0Field.CLD = 1;
+            ctrl->tex[i].tex0Field.CLD = CLD_LOAD;
             SET_PACKET(&ctrl->clutLoad[i], PACKET_REG_CODE(SCE_GS_TEX0_2));
             ctrl->clutLoad[i].data = *(u64 *)&ctrl->tex[i].tex0Field;
             ctrl->tex[i].tex0Field.PSM = Vinfo[ctrl->page].tex0Field.PSM;

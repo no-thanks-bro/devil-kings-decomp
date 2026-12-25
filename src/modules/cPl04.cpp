@@ -1239,10 +1239,10 @@ void cPl04::r1_Attack_ryuha4()
         }
         break;
     }
-    if (fireEffTime == 0)
+    if (fireEffTimer == 0)
         effect_sys.emi_set(EFF_RYUHA4, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-    fireEffTime++;
-    fireEffTime %= 6;
+    fireEffTimer++;
+    fireEffTimer %= 6;
 }
 
 /* A series of quick shots with both guns; the hits are all checked at the right one. */
@@ -1313,7 +1313,7 @@ void cPl04::r1_spCombo()
         plFlag |= PLFLG_COMBO_TIMER_STOP;
         Flg_on(Sys.stopFlag, STOP_ENEMY);
         CamWork.SetNormalMode();
-        plCameraReq(15, 0);
+        plCameraReq(PL_CAMERA_SP_COMBO, 0);
         setSpComboLight(1, 30);
         effPos[0] = 0.0f;
         effPos[1] = 1.5f;
@@ -1444,16 +1444,16 @@ void cPl04::plCk()
             group = 0;
             kind = cEFF_SYSTEM::EFF_KIND_0;
         }
-        if (wepKind == 2 && wepEffTime % 5 == 0) {
+        if (wepKind == 2 && wepEffTimer % 5 == 0) {
             effect_sys.emi_set(EFF_WEP2, NULL, NULL, plWep[WEP_GUN_R]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0, group);
             effect_sys.emi_set(EFF_WEP2, NULL, NULL, plWep[WEP_GUN_L]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0, group);
         }
-        if (wepKind == 4 && wepEffTime % 5 == 0) {
+        if (wepKind == 4 && wepEffTimer % 5 == 0) {
             effect_sys.emi_set(EFF_WEP4, NULL, NULL, plWep[WEP_GUN_R]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0, group);
             effect_sys.emi_set(EFF_WEP4, NULL, NULL, plWep[WEP_GUN_L]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0, group);
         }
-        wepEffTime++;
-        wepEffTime %= 100;
+        wepEffTimer++;
+        wepEffTimer %= 100;
     }
     if (rno1 != PL_RNO1_JUMP_U && rno1 != PL_RNO1_JUMP_D && rno1 != PL_RNO1_L_ATTACK_JUMP)
         jumpAttackNum = 0;

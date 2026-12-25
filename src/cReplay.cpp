@@ -27,7 +27,7 @@ void cReplay::Main()
         return;
 
     int no = Game.get_pRoom()->gameFrameCnt;
-    eprintf(16, 8, 2, 1, "REPLAY %s G(%d) R(%d) P(%d)", pRepModeStr[mode], no, recordNum, playNum);
+    eprintf(16, 8, 2, PAGE_SYS, "REPLAY %s G(%d) R(%d) P(%d)", pRepModeStr[mode], no, recordNum, playNum);
     if (Replay.mode == MODE_RECORD) {
         REPLAY_FRAME_DATA frame;
 

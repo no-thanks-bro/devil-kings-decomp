@@ -39,8 +39,7 @@ enum
     LIGHT_CHR_NUM = 23,
     STREAM_WAIT_MAX = 600,  /* the frames after which a cutscene starts without its music */
     SE_DOOR = 207,          /* a sound of cEmCtrl::seBankNo */
-    FLOOR_ALL = 0xFFFF,     /* for GetPosY(): every kind of ground */
-    ALPHA_FULL = 0x80
+    FLOOR_ALL = 0xFFFF     /* for GetPosY(): every kind of ground */
 };
 
 /* The numbers of effects that end before their cutscene */
@@ -613,7 +612,7 @@ void cEvent::evtObjMdlInit(EVT_WORK *w)
         break;
     }
     }
-    model[modelNum].em->SetAlpha(ALPHA_FULL);
+    model[modelNum].em->SetAlpha(cObj::ALPHA_OPAQUE);
     copyVec(model[modelNum].posOld, model[modelNum].em->pos);
     copyVec(model[modelNum].angOld, model[modelNum].em->ang);
     model[modelNum].humanFlagOld = model[modelNum].em->oba.flag;
@@ -699,11 +698,11 @@ void cEvent::evtObjMdlInit(EVT_WORK *w)
         cPlWep **wep = pl->get_pPlWep();
         pl->Hide();
         pl->Main();
-        model[modelNum].em->SetAlpha(ALPHA_FULL);
+        model[modelNum].em->SetAlpha(cObj::ALPHA_OPAQUE);
         for (i = 0; i < cPl::WEP_MAX; i++, wep++) {
             if (*wep) {
                 (*wep)->Main();
-                (*wep)->SetAlpha(ALPHA_FULL);
+                (*wep)->SetAlpha(cObj::ALPHA_OPAQUE);
             }
         }
     }
@@ -788,7 +787,7 @@ void cEvent::evtObjMdlInitDebug(EVT_WORK *w)
     model[modelNum].humanFlagOld = model[modelNum].em->oba.flag;
     model[modelNum].umaOld = model[modelNum].em->uma;
     model[modelNum].em->detachParent();
-    model[modelNum].em->SetAlpha(ALPHA_FULL);
+    model[modelNum].em->SetAlpha(cObj::ALPHA_OPAQUE);
     model[modelNum].em->oba.flag |= cOba::OBA_OFF;
     if (!(w->flag & EVT_WORK::FLAG_NO_PLACE)) {
         if (w->kind == EVT_WORK::PARTNER_ENEMY) {
@@ -868,11 +867,11 @@ void cEvent::evtObjMdlInitDebug(EVT_WORK *w)
         cPl *pl = (cPl *)model[modelNum].em;
         cPlWep **wep = pl->get_pPlWep();
         pl->Main();
-        model[modelNum].em->SetAlpha(ALPHA_FULL);
+        model[modelNum].em->SetAlpha(cObj::ALPHA_OPAQUE);
         for (i = 0; i < cPl::WEP_MAX; i++, wep++) {
             if (*wep) {
                 (*wep)->Main();
-                (*wep)->SetAlpha(ALPHA_FULL);
+                (*wep)->SetAlpha(cObj::ALPHA_OPAQUE);
             }
         }
     }
@@ -1155,7 +1154,7 @@ int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
                 pl->Main();
             else
                 pl->PauseProcessing();
-            model[no].em->SetAlpha(ALPHA_FULL);
+            model[no].em->SetAlpha(cObj::ALPHA_OPAQUE);
             if (model[no].em->isShow())
                 EmCtrl.emArrayPushBack(model[no].em);
             cPlWep **wep = pl->get_pPlWep();
@@ -1163,7 +1162,7 @@ int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
                 if (wep[i]) {
                     if (move == 1) {
                         wep[i]->Main();
-                        wep[i]->SetAlpha(ALPHA_FULL);
+                        wep[i]->SetAlpha(cObj::ALPHA_OPAQUE);
                     } else {
                         wep[i]->PauseProcessing();
                     }
@@ -1240,14 +1239,14 @@ int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
             }
             model[no].em->hide = 0;
             model[no].em->hideOld = model[no].em->hide;
-            model[no].em->SetAlpha(ALPHA_FULL);
+            model[no].em->SetAlpha(cObj::ALPHA_OPAQUE);
             if (model[no].em->isShow())
                 EmCtrl.emArrayPushBack(model[no].em);
             if (w->mdlKind == EVT_MDL_ENEMY && !model[no].em->check_EmPl()) {
                 cEmBase *em = (cEmBase *)model[no].em;
                 cEnemy *wep = em->wep00Ptr;
                 if (wep) {
-                    wep->SetAlpha(ALPHA_FULL);
+                    wep->SetAlpha(cObj::ALPHA_OPAQUE);
                     if (move == 1) {
                         wep->motion.moveMotion();
                         wep->PartsWorldCalc();
@@ -1259,7 +1258,7 @@ int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
                 }
                 wep = em->wep01Ptr;
                 if (wep) {
-                    wep->SetAlpha(ALPHA_FULL);
+                    wep->SetAlpha(cObj::ALPHA_OPAQUE);
                     if (move == 1) {
                         wep->motion.moveMotion();
                         wep->PartsWorldCalc();
@@ -1298,7 +1297,7 @@ int cEvent::evtScrMdlMove(EVT_WORK *w, u32 no, u32 move)
     } else {
         model[no].scrMdl->PauseProcessing();
     }
-    model[no].scrMdl->SetAlpha(ALPHA_FULL);
+    model[no].scrMdl->SetAlpha(cObj::ALPHA_OPAQUE);
     return 0;
 }
 

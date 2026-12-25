@@ -47,22 +47,22 @@ void cIdBase::playEffectID(u32 no, f32 *pos, s8 priority, u32 kind)
     effPos[1] *= 0.5f;
     effPos[2] = 0.0f;
     effPos[3] = 0.0f;
-    effect_sys.emi_set_cockpit(no, effPos, 0, 0, 0, priority, 0, (cEFF_SYSTEM::EFF_KIND)kind, 0, 0);
+    effect_sys.emi_set_cockpit(no, effPos, NULL, NULL, NULL, priority, 0, (cEFF_SYSTEM::EFF_KIND)kind, 0, 0);
 }
 
 void cIdBase::hideEffectID(u32 no, u32 kind)
 {
-    effect_sys.eff_disp(0, no, kind, 0, 0);
+    effect_sys.eff_disp(0, no, kind, NULL, NULL);
 }
 
 void cIdBase::resumeEffectID(u32 no, u32 kind)
 {
-    effect_sys.eff_disp(1, no, kind, 0, 0);
+    effect_sys.eff_disp(1, no, kind, NULL, NULL);
 }
 
 void cIdBase::deleteEffectID(u32 no, u32 kind)
 {
-    effect_sys.eff_del(no, kind, 0, 0, 0);
+    effect_sys.eff_del(no, kind, NULL, NULL, 0);
 }
 
 void cIdBase::trans()

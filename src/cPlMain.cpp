@@ -446,7 +446,7 @@ void cPl::Dm_ck()
     }
     lifeDownSet(damage);
     if ((dm.emflg & EMFLG_PL) && (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_KILL))
-        lifeDownSet(0x7FFFFFFF);
+        lifeDownSet(HP_ALL);
     if (check_EmPl()) {
         if (dm.atk.basaraUpTime != 0) {
             basaraUpTime = dm.atk.basaraUpTime;
@@ -2000,7 +2000,7 @@ void cPl::padVibReq(u8 kind, u32 time, u32 delay, u32 power, u32 from, u32 to, u
 
 int cPl::ck_Moribund()
 {
-    return hp <= 5000;
+    return hp <= HP_MORIBUND;
 }
 
 void cPl::setlAtkStep()

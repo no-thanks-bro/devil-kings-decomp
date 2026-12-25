@@ -299,7 +299,7 @@ public:
     u8 field_0x737[0x1];      /* 0x737: padding */
     s16 wallHitTime;          /* 0x738: frames in which it has walked against a wall */
     s16 wallTurnWait;         /* 0x73A: frames until it can turn away from a wall again */
-    s16 attrEffTime;          /* 0x73C: remaining frames of the attribute effect */
+    s16 attrEffTimer;         /* 0x73C: remaining frames of the attribute effect */
     u8 lifeBarType;           /* 0x73E: LIFE_BAR_TYPE */
     u8 kyoukou;               /* 0x73F: 1 = in panic */
     s16 kyoukouTime;          /* 0x740 */

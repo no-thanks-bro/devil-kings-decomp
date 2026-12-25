@@ -37,7 +37,6 @@ enum
     PRIM_OBJ_START1 = 0x84C0,
     PRIM_OBJ_MEMORY_MAX = 0xB1190,
     DRAW_PRIORITY = 39,
-    FILTER_PRIORITY = 6,
     BG_PRIORITY_OFFSET = -5
 };
 #define ALPHA_BLEND 0x800000002AUL /* the GS register ALPHA */
@@ -908,7 +907,7 @@ void cPartsManager::SetOT()
                 head = (PARTS_PRIM_HEAD *)originParts[i]->GetPrim(sys->bufferNo);
                 head->fogA[3] = fogA;
                 head->fogB[3] = fogB;
-                cOtw_tag.set_fil_ot(tags->trans[bufferNo].tag[0].w, tags->trans[bufferNo].tag[5].w, FILTER_PRIORITY);
+                cOtw_tag.set_fil_ot(tags->trans[bufferNo].tag[0].w, tags->trans[bufferNo].tag[5].w, OT_FILTER_MODEL);
                 no++;
             }
             if (realTimeSendFlag && realTimeSendFlag[i] && originParts[i]->numPartsTag == 0 && originParts[i]->numPartsTagAlpha != 0) {
@@ -917,8 +916,8 @@ void cPartsManager::SetOT()
                     VRAM_INFO *info = &Vinfo[vramNo];
                     if (info->callImage[0].w[0]) {
                         ChangeTbpT32(vramNo, VinfoSub[VRAM_RTRANS0].addr);
-                        cOtw_tag.set_fil_ot(info->callImage[0].w, info->callImage[1].w, FILTER_PRIORITY);
-                        cOtw_tag.set_fil_ot(info->callClut[0].w, info->callClut[1].w, FILTER_PRIORITY);
+                        cOtw_tag.set_fil_ot(info->callImage[0].w, info->callImage[1].w, OT_FILTER_MODEL);
+                        cOtw_tag.set_fil_ot(info->callClut[0].w, info->callClut[1].w, OT_FILTER_MODEL);
                     }
                 }
             }

@@ -111,7 +111,7 @@ void cEv00b_Kiba_appear::Event_Init()
 
 void cEv00b_Kiba_appear::Event_End()
 {
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
 }
 
 void cEv00b_Kiba_appear::Event_FinalEnd()

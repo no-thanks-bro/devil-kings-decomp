@@ -12,6 +12,10 @@ class cEnemy;
 class cEmBase : public cEnemyHuman
 {
 public:
+    enum
+    {
+        SHIELD_NONE = -1 /* shieldLife */
+    };
     enum /* rno0 */
     {
         R0_INIT = 0,

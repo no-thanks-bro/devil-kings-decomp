@@ -38,14 +38,6 @@ enum
 #define TEX0_SET_CBP(tex0, cbp) (((tex0) & ~((u64)0x3FFF << 37)) | ((cbp) & 0x3FFF) << 37)
 #define TEX0_SET_CLD(tex0, cld) (((tex0) & ~((u64)7 << 61)) | (u64)(cld) << 61)
 
-/* The field CLD of TEX0: when the palette is loaded. */
-enum
-{
-    CLD_LOAD = 1, /* always */
-    CLD_CBP0 = 4, /* when its address is not the one in the register CBP0 */
-    CLD_CBP1 = 5
-};
-
 /* The fields of the second word of a packet. */
 #define PACKET_PRIM(code) ((code) & 0x7FF)
 #define PACKET_SIZE(code) ((code) >> 11 & 0x7FFF)

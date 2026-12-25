@@ -399,9 +399,9 @@ int cTobiBase::Move()
                 bool isHide = ((cEnemyHuman *)owner)->hide;
                 if (isHide == 1) {
                     if (Game.get_roomNo() == STAGE_HONNOUJI_B)
-                        effect_sys.eff_del(EFF_FIRE_ARROW_DARK, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+                        effect_sys.eff_del(EFF_FIRE_ARROW_DARK, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
                     else
-                        effect_sys.eff_del(EFF_FIRE_ARROW, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+                        effect_sys.eff_del(EFF_FIRE_ARROW, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
                 }
             } else if (!((cEnemyHuman *)owner)->hide) {
                 if (Game.get_roomNo() == STAGE_HONNOUJI_B)
@@ -499,7 +499,7 @@ void cTobiBase::ShotInitSub()
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         cParts::scale[0] = cParts::scale[1] = cParts::scale[2] = 1.0f;
         motion.setMotion(getMotionPtr(), 0, NULL, 0, getSequencePtr(), 0, 0.0f, 0.0f, _Motion::FLAG_LOOP);
-        effect_sys.eff_del(EFF_BIGARROW_TAME, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+        effect_sys.eff_del(EFF_BIGARROW_TAME, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_PL08_SNOWMAN:
         capVu0UnitVector(move);
@@ -883,63 +883,63 @@ void cTobiBase::TB_del_eff()
 {
     switch (getId()) {
     case EM_ID_TAMA_YUMI:
-        effect_sys.eff_del(EFF_YUMI, 0, partsMat(getPartsPtr(PARTS_ROOT)), NULL, 0);
+        effect_sys.eff_del(EFF_YUMI, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), NULL, 0);
         break;
     case EM_ID_TAMA_TEPPOU:
-        effect_sys.eff_del(EFF_TEPPOU, 0, partsMat(getPartsPtr(PARTS_ROOT)), NULL, 0);
+        effect_sys.eff_del(EFF_TEPPOU, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), NULL, 0);
         break;
     case EM_ID_TAMA_PL07_BIGARROW:
         if (!moveStep)
-            effect_sys.eff_del(EFF_BIGARROW, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+            effect_sys.eff_del(EFF_BIGARROW, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_PL07_ARROW:
-        effect_sys.eff_del(atk.no + EFF_PL07_ARROW, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
-        effect_sys.eff_del(EFF_ARROW_FULL, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+        effect_sys.eff_del(atk.no + EFF_PL07_ARROW, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+        effect_sys.eff_del(EFF_ARROW_FULL, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_PL07_LIGHTNING:
         if (!moveStep) {
-            effect_sys.eff_del(EFF_LIGHTNING, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
-            effect_sys.eff_del(EFF_COM_LIGHTNING_PL07, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+            effect_sys.eff_del(EFF_LIGHTNING, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+            effect_sys.eff_del(EFF_COM_LIGHTNING_PL07, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         } else {
-            effect_sys.eff_del(EFF_LIGHTNING_HIT, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+            effect_sys.eff_del(EFF_LIGHTNING_HIT, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         }
         break;
     case EM_ID_TAMA_ARROWRAIN:
         if (shotKind)
-            effect_sys.eff_del(EFF_ARROWRAIN, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+            effect_sys.eff_del(EFF_ARROWRAIN, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         else
-            effect_sys.eff_del(EFF_ARROWRAIN_UP, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+            effect_sys.eff_del(EFF_ARROWRAIN_UP, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_PL07_RYUHA4:
-        effect_sys.eff_del(EFF_PL07_RYUHA4, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+        effect_sys.eff_del(EFF_PL07_RYUHA4, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_PL07_ARROW_CHARGE:
-        effect_sys.eff_del(atk.no + EFF_PL07_ARROW, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+        effect_sys.eff_del(atk.no + EFF_PL07_ARROW, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_PL07_RYUHA1:
-        effect_sys.eff_del(EFF_PL07_RYUHA1, 0, partsMat(this), this, 0);
+        effect_sys.eff_del(EFF_PL07_RYUHA1, cEFF_SYSTEM::EFF_KIND_0, partsMat(this), this, 0);
         break;
     case EM_ID_TAMA_DENJIN:
-        effect_sys.eff_del(EFF_DENJIN, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
-        effect_sys.eff_del(EFF_DENJIN_WEP, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+        effect_sys.eff_del(EFF_DENJIN, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+        effect_sys.eff_del(EFF_DENJIN_WEP, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_PL07_L_ATTACK:
-        effect_sys.eff_del(EFF_ARROWRAIN_UP, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+        effect_sys.eff_del(EFF_ARROWRAIN_UP, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_YUMI_FIRE:
         if (Game.get_roomNo() == STAGE_HONNOUJI_B)
-            effect_sys.eff_del(EFF_FIRE_ARROW_DARK, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+            effect_sys.eff_del(EFF_FIRE_ARROW_DARK, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         else
-            effect_sys.eff_del(EFF_FIRE_ARROW, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+            effect_sys.eff_del(EFF_FIRE_ARROW, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_SENBON:
-        effect_sys.eff_del(EFF_SENBON, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+        effect_sys.eff_del(EFF_SENBON, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_STRAIGHT:
-        effect_sys.eff_del(EFF_STRAIGHT, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+        effect_sys.eff_del(EFF_STRAIGHT, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_EM24_ARROW:
-        effect_sys.eff_del(EFF_EM24_ARROW, 0, partsMat(getPartsPtr(PARTS_ROOT)), NULL, 0);
+        effect_sys.eff_del(EFF_EM24_ARROW, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), NULL, 0);
         break;
     }
 }
@@ -1990,7 +1990,7 @@ int cTobiBase::Arrowrain_move()
                 moveStep++;
                 effect_sys.emi_set(EFF_ARROWRAIN_START, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-                effect_sys.eff_del(EFF_ARROWRAIN_UP, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+                effect_sys.eff_del(EFF_ARROWRAIN_UP, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
                 cPl *pl = dynamic_cast<cPl *>(owner);
                 int bank = pl->get_plSeBankNo(cPl::PL_SE_BANK_PL);
                 int se = pl->change_plEmSeCode(cPl::PL_SE_BANK_PL, SE_PL07_ARROWRAIN_UP);

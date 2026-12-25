@@ -131,7 +131,6 @@ enum
 enum
 {
     RYUHA4_LEVEL_MAX = 6,
-    HP_SHINGEN = 5000,   /* with less than this LORD_SHINGEN helps him */
     VOICE_SHINGEN = 0x86 /* two of them */
 };
 
@@ -1341,7 +1340,7 @@ void cPl02::plEquip_Shingen()
     if (check_EmPl() == 1)
         return;
     if (equipFlag & PL_EQUIPFLG_SHINGEN) {
-        if (hp < HP_SHINGEN) {
+        if (hp < HP_MORIBUND) {
             if (!shingenOn)
                 shingenOn = 1;
         } else {

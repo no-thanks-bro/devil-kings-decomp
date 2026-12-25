@@ -359,6 +359,18 @@ enum PL_SE
     MECHA_SE_KAIHI = 15
 };
 
+/* plCameraReq(): the camera sequences of the super combo */
+enum PL_CAMERA
+{
+    PL_CAMERA_SP_COMBO_START = 14, /* only cPl06, cPl09 and cPl14 */
+    PL_CAMERA_SP_COMBO = 15
+};
+
+enum
+{
+    HP_MORIBUND = 5000 /* with less than this the player is nearly dead: ck_Moribund(), PL_EQUIPFLG_SHINGEN */
+};
+
 /* The voices of a character (cVoice::playVoice). */
 enum PL_VOICE
 {

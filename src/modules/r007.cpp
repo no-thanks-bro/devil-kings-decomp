@@ -96,7 +96,7 @@ void cR007_EV0704::Event_Init()
 
 void cR007_EV0704::Event_End()
 {
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
     Scenario->call_Msg(MSG_BATTERY_0, 0);
     Scenario->call_Msg(MSG_BATTERY_1, 0);
     Scenario->call_Msg(MSG_BATTERY_2, 0);
@@ -138,7 +138,7 @@ void cR007_ATAT_SET::Event_Init()
 
 void cR007_ATAT_SET::Event_End()
 {
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
     Scenario->revive_Hit_Obj_Event(r007::FLAG_ATAT_SET, 0);
     pEmGroupInfo->unitDispSet(UNIT_ATAT, 1);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_ATAT, 1, cEmGroupInfo::ROOT_LOOP | cEmGroupInfo::ROOT_NO_WARP, 1.0f);

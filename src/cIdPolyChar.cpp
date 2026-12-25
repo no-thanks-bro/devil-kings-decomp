@@ -74,7 +74,7 @@ int cIdPolyChar::Trans(u32 *packet_, u32 *end)
         /* loads all palettes at once, as if they were one with 256 colours */
         tex0.PSM = SCE_GS_PSMT8;
         tex0.CSA = 0;
-        tex0.CLD = 1;
+        tex0.CLD = CLD_LOAD;
         *(sceGsTex0 *)p++ = tex0;
         *p++ = SCE_GS_TEX0_1;
         vramInfo->tex0Field.PSM = SCE_GS_PSMT4;

@@ -657,7 +657,7 @@ void cComboRewardCtrl::move_Matu_Item()
             matuItem->pos[2] = matuEnemy->pos[2];
             matuTime--;
             if (matuTime == 0) {
-                effect_sys.eff_del(EFF_COM_ITEM_FLASH, 0, NULL, matuItem, 0);
+                effect_sys.eff_del(EFF_COM_ITEM_FLASH, cEFF_SYSTEM::EFF_KIND_0, NULL, matuItem, 0);
                 delete_Matu_Item();
                 return;
             }

@@ -329,7 +329,7 @@ void r010::r_Move()
         if (Stage_timer == TIME_LAST_MINUTE)
             Game.get_pRoom()->get_pCockpit()->get_EventTimer()->setTimer(60.0f);
         if (Stage_timer % VOICE_INTERVAL == 0) {
-            Voice.playVoice(VOICE_CHARA, VOICE_NO + voiceNo, 1, 100);
+            Voice.playVoice(VOICE_CHARA, VOICE_NO + voiceNo, cVoice::FLAG_WAIT, 100);
             voiceNo++;
             voiceNo = voiceNo < 0 ? VOICE_NUM - 1 : voiceNo > VOICE_NUM - 1 ? 0 : voiceNo;
         }

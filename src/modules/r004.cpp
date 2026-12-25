@@ -144,7 +144,7 @@ void cR004_DOOR0_DEMO::Event_End()
 {
     Flg_on(Sys.roomFlag, r004::FLAG_DOOR0);
     Flg_on(Sys.roomFlag, r004::FLAG_DOOR_0_OPEN);
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
 }
 
 void cR004_DOOR0_DEMO::Event_FinalEnd()
@@ -169,7 +169,7 @@ void cR004_DOOR1_DEMO::Event_End()
 {
     Flg_on(Sys.roomFlag, r004::FLAG_DOOR1);
     Flg_on(Sys.roomFlag, r004::FLAG_DOOR_1_OPEN);
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
 }
 
 void cR004_DOOR1_DEMO::Event_FinalEnd()
@@ -200,7 +200,7 @@ void cR004_DOOR2_DEMO::Event_End()
 {
     Flg_on(Sys.roomFlag, r004::FLAG_DOOR2);
     Flg_on(Sys.roomFlag, r004::FLAG_DOOR_2_OPEN);
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
 }
 
 void cR004_DOOR2_DEMO::Event_FinalEnd()

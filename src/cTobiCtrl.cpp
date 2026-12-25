@@ -88,14 +88,14 @@ void cTobiCtrl::Tobi_Cancel(int no)
         effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
         break;
     case EM_ID_TAMA_PL07_BIGARROW:
-        effect_sys.eff_del(cTobiBase::EFF_BIGARROW_TAME, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
+        effect_sys.eff_del(cTobiBase::EFF_BIGARROW_TAME, cEFF_SYSTEM::EFF_KIND_0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
         break;
     case EM_ID_TAMA_YUMI_FIRE:
         /* here the burning arrows are dark */
         if (Game.get_roomNo() == STAGE_HONNOUJI_B)
-            effect_sys.eff_del(cTobiBase::EFF_FIRE_ARROW_DARK, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
+            effect_sys.eff_del(cTobiBase::EFF_FIRE_ARROW_DARK, cEFF_SYSTEM::EFF_KIND_0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
         else
-            effect_sys.eff_del(cTobiBase::EFF_FIRE_ARROW, 0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
+            effect_sys.eff_del(cTobiBase::EFF_FIRE_ARROW, cEFF_SYSTEM::EFF_KIND_0, partsMat(work[no].tobi->getPartsPtr(PARTS_ROOT)), work[no].tobi, 0);
         break;
     }
     work[no].tobi->TB_del_eff();

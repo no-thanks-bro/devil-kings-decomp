@@ -115,7 +115,7 @@ void cSetEff::FileRead()
     u8 scrNo = Game.get_pRoom()->scrNo;
 
     if (scrNo < SCENERY_MAX)
-        file = (SEF_FILE *)FileReadAlloc(scrNo + FILE_SET_EFF_TOP, cMemory::HEAP_DEFAULT, 0);
+        file = (SEF_FILE *)FileReadAlloc(scrNo + FILE_SET_EFF_TOP, cMemory::HEAP_DEFAULT, NULL);
     if (file == NULL)
         return;
 

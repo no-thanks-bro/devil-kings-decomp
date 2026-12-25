@@ -541,7 +541,7 @@ void cGallery::init()
     fadePoly = NULL;
     fadePoly = grIdDrawManager->ReqIdPoly4F();
     VEC xywh = { 0.0f, 0.0f, 512.0f, 448.0f };
-    fadePoly->set_XYWH(xywh, NULL, NULL, 2, 0, 0);
+    fadePoly->set_XYWH(xywh, NULL, NULL, 2, cIdObject::BLEND_ALPHA, 0);
     fadePoly->DrawOff();
     cVram_work.initIDMap();
     texManager.clear();

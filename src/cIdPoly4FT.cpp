@@ -102,7 +102,7 @@ int cIdPoly4FT::Trans(u32 *packet_, u32 *end)
     p->clamp.ADDR = SCE_GS_CLAMP_1;
     p->tex1.DATA = SCE_GS_SET_TEX1(0, 0, SCE_GS_LINEAR, SCE_GS_LINEAR_MIPMAP_LINEAR, 1, 0, -200);
     p->tex1.ADDR = SCE_GS_TEX1_1;
-    vramInfo->tex0Field.CLD = 1;
+    vramInfo->tex0Field.CLD = CLD_LOAD;
     p->tex0.DATA = vramInfo->tex0;
     p->tex0.ADDR = SCE_GS_TEX0_1;
     vramInfo->tex0Field.CSA = 0;

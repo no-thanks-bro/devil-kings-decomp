@@ -915,7 +915,7 @@ void cPl06::r1_spCombo()
         attackStep = 1;
         plFlag |= PLFLG_COMBO_TIMER_STOP;
         Flg_on(Sys.stopFlag, STOP_ENEMY);
-        plCameraReq(14, 0);
+        plCameraReq(PL_CAMERA_SP_COMBO_START, 0);
         setSpComboLight(1, 30);
         if (check_EmPl() != 1) {
             alpha = ALPHA_OPAQUE;

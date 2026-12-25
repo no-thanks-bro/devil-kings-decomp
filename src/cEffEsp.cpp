@@ -135,9 +135,9 @@ cEFF_ESP *cEFF_ESP::espSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
         this->coreFlg |= EFF_CORE_10;
     u32 clut = data->linkNum & 7;
     if (this->anm->head->flag & ANM_CLUT_256)
-        tex0 = SCE_GS_SET_TEX0(anm->texAddr, 4, SCE_GS_PSMT8, 8, 8, 1, 0, Get_clut_addr(VRAM_EFF, anm->clutNo + clut), 0, 0, 0, 2);
+        tex0 = SCE_GS_SET_TEX0(anm->texAddr, 4, SCE_GS_PSMT8, 8, 8, 1, SCE_GS_MODULATE, Get_clut_addr(VRAM_EFF, anm->clutNo + clut), 0, 0, 0, 2);
     else
-        tex0 = SCE_GS_SET_TEX0(anm->texAddr, 4, SCE_GS_PSMT4, 8, 8, 1, 0, Get_clut_addr16(VRAM_EFF, anm->clutNo, anm->clutPage + clut), 0, 0, 0, 2);
+        tex0 = SCE_GS_SET_TEX0(anm->texAddr, 4, SCE_GS_PSMT4, 8, 8, 1, SCE_GS_MODULATE, Get_clut_addr16(VRAM_EFF, anm->clutNo, anm->clutPage + clut), 0, 0, 0, 2);
     alpha = alpha_tbl[data->alphaNo];
     return this;
 }
@@ -226,7 +226,7 @@ int cEFF_ESP::move()
 void cEFF_ESP::end()
 {
     if (moveType == MOVE_HOMING)
-        effect_sys.eff_del(EFF_HOMING, 0, getMyMatUniq(), NULL, 0);
+        effect_sys.eff_del(EFF_HOMING, cEFF_SYSTEM::EFF_KIND_0, getMyMatUniq(), NULL, 0);
 }
 
 void cEFF_ESP::common_move()
@@ -275,12 +275,12 @@ void cEFF_ESP::esp_move06()
                 sceVu0RotMatrixY(m, m, ang[1]);
                 sceVu0ApplyMatrix(spd, m[0], basePos);
                 if (capVu0LengthAB(pos, target->getPartsPtr(0)->getWMat2()[3]) < 10.0f) {
-                    effect_sys.eff_del(EFF_HOMING, 0, getMyMatUniq(), NULL, 0);
+                    effect_sys.eff_del(EFF_HOMING, cEFF_SYSTEM::EFF_KIND_0, getMyMatUniq(), NULL, 0);
                     effect_sys.emi_set(EFF_HOMING_HIT, NULL, NULL, (MTX *)target->getPartsPtr(0)->getWMat2(), NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                     beFlg |= EFF_BE_END;
                 }
                 if (count > 300) {
-                    effect_sys.eff_del(EFF_HOMING, 0, getMyMatUniq(), NULL, 0);
+                    effect_sys.eff_del(EFF_HOMING, cEFF_SYSTEM::EFF_KIND_0, getMyMatUniq(), NULL, 0);
                     beFlg |= EFF_BE_END;
                 }
             }
@@ -710,9 +710,9 @@ int cEFF_ESP::draw(u32 *buf, u32 *end)
                         SCE_GS_SET_PRIM(SCE_GS_PRIM_TRIFAN, 1, 1, 0, 1, 0, 0, 0, 0), 0, 14);
                     tagPtr->packet[Sys.bufferNo].head.polyTag[1] = GIF_REGS_FT_FAN6;
                     if (Sys.bufferNo == 0)
-                        tagPtr->packet[Sys.bufferNo].head.tex0.DATA = SCE_GS_SET_TEX0(VinfoSub[VRAM_FRAME0].addr, 8, SCE_GS_PSMCT32, 9, 8, 0, 0, 0, 0, 0, 0, 2);
+                        tagPtr->packet[Sys.bufferNo].head.tex0.DATA = SCE_GS_SET_TEX0(VinfoSub[VRAM_FRAME0].addr, 8, SCE_GS_PSMCT32, 9, 8, 0, SCE_GS_MODULATE, 0, 0, 0, 0, 2);
                     else
-                        tagPtr->packet[Sys.bufferNo].head.tex0.DATA = SCE_GS_SET_TEX0(VinfoSub[VRAM_FRAME1].addr, 8, SCE_GS_PSMCT32, 9, 8, 0, 0, 0, 0, 0, 0, 2);
+                        tagPtr->packet[Sys.bufferNo].head.tex0.DATA = SCE_GS_SET_TEX0(VinfoSub[VRAM_FRAME1].addr, 8, SCE_GS_PSMCT32, 9, 8, 0, SCE_GS_MODULATE, 0, 0, 0, 0, 2);
                     break;
                 case EFF_DRAW_SPRITE:
                     tagPtr->packet[Sys.bufferNo].head.dmaTag.d[0] = DMATAG_END | ((sizeof(EFF_PACKET_HEAD) + 2 * sizeof(EFF_VERTEX_TEX)) / 16 - 1);

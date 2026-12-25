@@ -225,7 +225,7 @@ int cScrSet::scrSetModel_DataTest(u16 roomNo)
         mdl->atariData = (u8 *)modelTbl[data->modelNo].atari;
         if (!modelTbl[data->modelNo].hasJoints) {
             for (u32 j = 0; j < originPartsListTbl[data->modelNo].size(); j++) {
-                originPartsListTbl[data->modelNo][j]->SetData(j, (u32 *)modelTbl[data->modelNo].mdb, 0);
+                originPartsListTbl[data->modelNo][j]->SetData(j, (u32 *)modelTbl[data->modelNo].mdb, NULL);
                 mdl->SetOriginParts(originPartsListTbl[data->modelNo][j]);
                 mdl->cObj::SetPartsTag(partsTags[tagNo++]);
                 originPartsListTbl[data->modelNo][j]->CalcUsePrimMemorySizeTest();
@@ -352,7 +352,7 @@ int cScrSet::scrSetModel_DataOld(u16 roomNo)
         mdl->atariData = (u8 *)modelTbl[data->modelNo].atari;
         if (!modelTbl[data->modelNo].hasJoints) {
             for (u32 j = 0; j < originPartsListTbl[data->modelNo].size(); j++) {
-                originPartsListTbl[data->modelNo][j]->SetData(j, (u32 *)modelTbl[data->modelNo].mdb, 0);
+                originPartsListTbl[data->modelNo][j]->SetData(j, (u32 *)modelTbl[data->modelNo].mdb, NULL);
                 mdl->SetOriginParts(originPartsListTbl[data->modelNo][j]);
                 mdl->cObj::SetPartsTag(partsTags[tagNo++]);
                 originPartsListTbl[data->modelNo][j]->CalcUsePrimMemorySize();
@@ -819,7 +819,7 @@ void cScrSet::scrMdlTransMdl(cScrSetMdl *mdl)
             if (mdl->otZ != cObj::OTZ_ALPHA)
                 cOtw_tag.set_ot0((u32 *)&tags->trans[bufferNo], (u32 *)&tags->trans[bufferNo].tag[5], mdl->otZ);
             else
-                cOtw_tag.set_fil_ot((u32 *)&tags->trans[bufferNo], (u32 *)&tags->trans[bufferNo].tag[5], 6);
+                cOtw_tag.set_fil_ot((u32 *)&tags->trans[bufferNo], (u32 *)&tags->trans[bufferNo].tag[5], OT_FILTER_MODEL);
         }
     }
     mdl->Hide();
@@ -835,7 +835,7 @@ void cScrSet::scrMdlTransMdlTest(cScrSetMdl *mdl)
         if (mdl->otZ != cObj::OTZ_ALPHA)
             cOtw_tag.set_ot0((u32 *)&tags->trans[bufferNo], (u32 *)&tags->trans[bufferNo].tag[5], mdl->otZ);
         else
-            cOtw_tag.set_fil_ot((u32 *)&tags->trans[bufferNo], (u32 *)&tags->trans[bufferNo].tag[5], 6);
+            cOtw_tag.set_fil_ot((u32 *)&tags->trans[bufferNo], (u32 *)&tags->trans[bufferNo].tag[5], OT_FILTER_MODEL);
     }
 }
 

@@ -280,7 +280,7 @@ void cEv000_Fog_In::Event_End()
     Scenario->Set_TimeEvent(r000::FLAG_MIKATA_START_0, 600);
     Game.get_pRoom()->get_pCockpit()->sendMsg(219, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     Game.get_pRoom()->get_pCockpit()->sendMsg(220, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
     g_rScr->alphaFogOfs = 30.0f;
 }
 

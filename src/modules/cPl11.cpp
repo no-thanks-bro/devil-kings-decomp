@@ -1170,7 +1170,7 @@ void cPl11::r1_spCombo()
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         setSpComboLight(1, 30);
         plFlag |= PLFLG_COMBO_TIMER_STOP;
-        plCameraReq(15, 0);
+        plCameraReq(PL_CAMERA_SP_COMBO, 0);
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
     }
         /* fall through */

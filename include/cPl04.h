@@ -96,7 +96,7 @@ public:
         MOVE_DIR_BACK
     };
 
-    u8 wepEffTime;      /* 0x16F0: the effect of the weapons is started every five frames */
+    u8 wepEffTimer;     /* 0x16F0: the effect of the weapons is started every five frames */
     u8 work;            /* 0x16F1: a counter or MOVE_DIR, different in each special attack */
     u8 jumpAttackNum;   /* 0x16F2: how many light attacks she has started while falling in this jump */
     u8 field_0x16f3[0x1]; /* 0x16F3: padding */
@@ -117,7 +117,7 @@ public:
     int isCombo;        /* 0x1710: another light attack came before this one */
     u8 wholeBody;       /* 0x1714: arms and legs play the same motion */
     u8 comboStep;       /* 0x1715: index of the attack in the combo, 0 to 4 */
-    u8 fireEffTime;     /* 0x1716: an effect every six frames */
+    u8 fireEffTimer;    /* 0x1716: an effect every six frames */
     u8 shotStep;        /* 0x1717: SHOT_STEP */
     u8 wepHide;         /* 0x1718: the two guns stay hidden */
     u8 field_0x1719[0x7]; /* 0x1719: padding */

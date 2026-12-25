@@ -1070,7 +1070,7 @@ void cPl13::r1_spCombo()
         resetWepMove();
         motion.setMotion(motionPtr, PL_MOT_SP_COMBO, NULL, 0, sequencePtr, PL_MOT_SP_COMBO, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
-        plCameraReq(15, 0);
+        plCameraReq(PL_CAMERA_SP_COMBO, 0);
         setSpComboLight(1, 30);
         plFlag |= PLFLG_COMBO_TIMER_STOP;
         mode_step = 0;

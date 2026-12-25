@@ -15,6 +15,7 @@ enum
 {
     OT_NUM = 0x400,
     OT_FILTER_NUM = 8,
+    OT_FILTER_MODEL = 6, /* the place of the models and the scenery in filter[] */
     OTID_NUM = 0x40,
     OTID_FILTER_NUM = 4
 };

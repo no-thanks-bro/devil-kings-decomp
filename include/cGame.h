@@ -74,6 +74,7 @@ enum
     ENDING_ANY = 0xFF,    /* for CheckEndingData() */
     PLUS_ITEM_MAX = 3,
     ITEM_MAX = 80,        /* rows in the list of the menu */
+    ITEM_NONE = 0xFF,     /* PLAYER_STATUS::item: empty */
     BATTLE_MAX = 8,       /* battles of a story */
     DIFFICULTY_EASY = 0,  /* named as the texts of cRoomResult */
     DIFFICULTY_NORMAL = 1,

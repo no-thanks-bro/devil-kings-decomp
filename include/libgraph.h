@@ -215,6 +215,14 @@ enum
 #define SCE_GS_SET_CLAMP(wms, wmt, minu, maxu, minv, maxv)                                             \
     ((u64)(wms) | ((u64)(wmt) << 2) | ((u64)(minu) << 4) | ((u64)(maxu) << 14) | ((u64)(minv) << 24) | \
      ((u64)(maxv) << 34))
+/* The field CLD of TEX0: when the palette is loaded. */
+enum
+{
+    CLD_LOAD = 1, /* always */
+    CLD_CBP0 = 4, /* when its address is not the one in the register CBP0 */
+    CLD_CBP1 = 5
+};
+
 #define SCE_GS_SET_TEST(ate, atst, aref, afail, date, datm, zte, ztst)                                    \
     ((u64)(ate) | ((u64)(atst) << 1) | ((u64)(aref) << 4) | ((u64)(afail) << 12) | ((u64)(date) << 14) | \
      ((u64)(datm) << 15) | ((u64)(zte) << 16) | ((u64)(ztst) << 17))

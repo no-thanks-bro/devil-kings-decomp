@@ -87,8 +87,7 @@ enum
     DEVIL_MODE_TIME = 600,
     DEVIL_MODE_MAX = 2,
     GUARD_DM_CNT = 10,
-    RYUHA_MEGUMI = 5, /* cPl::ryuhaNo: the special attack with ATK_KIND_MEGUMI */
-    HP_ALL = 0x7fffffff /* damage that nobody survives */
+    RYUHA_MEGUMI = 5 /* cPl::ryuhaNo: the special attack with ATK_KIND_MEGUMI */
 };
 
 /* GUESS: the size of a general is written as a sum; 1.07f is a different number. */
@@ -341,7 +340,7 @@ void cEmBase::em_base_initialize()
     gamanAng = 0.0f;
     gamanPartsNo = 0;
     drawTime = 0;
-    attrEffTime = 0;
+    attrEffTimer = 0;
     kyoukou = 0;
     kyoukouTime = 0;
     gravity = 0.0f;
@@ -457,7 +456,7 @@ void cEmBase::em_base_init()
     field_0x23c = 0;
     targetOn = 0;
     target = NULL;
-    shieldLife = -1;
+    shieldLife = SHIELD_NONE;
     dmCnt = 3;
     kageY = pos[1] = GetPosY(pos, ATARI_GROUND);
     PartsInit();
@@ -2101,7 +2100,7 @@ void cEmBase::em_kage_del()
     effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, this, 0);
     attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
     emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
-    attrEffTime = 0;
+    attrEffTimer = 0;
 }
 
 void cEmBase::kageDispSet(u8 on)
@@ -4237,7 +4236,7 @@ void cEmBase::em_r1_dm_kaiten_huttobi()
         capVu0AddVectorXYZ(pos, pos, slide);
         break;
     case 6: /* bounces */
-        effect_sys.eff_del(EFF_DM_KAITEN, 0, partsMat(getPartsPtr(PARTS_HEAD)), this, 0);
+        effect_sys.eff_del(EFF_DM_KAITEN, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_HEAD)), this, 0);
         motion.setMotion(motionPtr, MOT_DM_BOUND_AO, NULL, 0, sequencePtr, MOT_DM_BOUND_AO, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;

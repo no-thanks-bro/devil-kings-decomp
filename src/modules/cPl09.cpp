@@ -1357,7 +1357,7 @@ void cPl09::r1_spCombo()
         resetWepMove();
         motion.setMotion(motionPtr, PL_MOT_SP_COMBO, NULL, 0, sequencePtr, PL_MOT_SP_COMBO, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
-        plCameraReq(14, 0);
+        plCameraReq(PL_CAMERA_SP_COMBO_START, 0);
         Show();
         effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_COM_SP_COMBO_BODY, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK,
@@ -1375,7 +1375,7 @@ void cPl09::r1_spCombo()
                     effect_sys.emi_set(EFF_SP_COMBO_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 if (motFramePassCheck(45.0f) == 1) {
                     effect_sys.emi_set(EFF_SP_COMBO_3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                    plCameraReq(15, 0);
+                    plCameraReq(PL_CAMERA_SP_COMBO, 0);
                 }
                 if (motFramePassCheck(41.0f))
                     chain_eff_set(motion.motion[MOTION_HALF_0].motionNo, CHAIN_BOTH);
@@ -1537,25 +1537,25 @@ void cPl09::setShadowDisp(u8 on)
 
     sceVu0UnitMatrix(mat);
     parts = getPartsPtr(jntNo[CPL_JNT_TBL_ROOT]);
-    effect_sys.eff_disp(on, PL_EFF_KAGE_BODY, 0, parts->worldMat, this);
+    effect_sys.eff_disp(on, PL_EFF_KAGE_BODY, cEFF_SYSTEM::EFF_KIND_0, parts->worldMat, this);
     parts = getPartsPtr(jntNo[CPL_JNT_TBL_ROOT]);
-    effect_sys.eff_disp(on, PL_EFF_KAGE_BODY_2, 0, parts->worldMat, this);
+    effect_sys.eff_disp(on, PL_EFF_KAGE_BODY_2, cEFF_SYSTEM::EFF_KIND_0, parts->worldMat, this);
     parts = getPartsPtr(jntNo[CPL_JNT_TBL_KNEE_L]);
-    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, 0, parts->worldMat, this);
+    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, cEFF_SYSTEM::EFF_KIND_0, parts->worldMat, this);
     parts = getPartsPtr(jntNo[CPL_JNT_TBL_ELBOW_L]);
-    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, 0, parts->worldMat, this);
+    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, cEFF_SYSTEM::EFF_KIND_0, parts->worldMat, this);
     parts = getPartsPtr(jntNo[CPL_JNT_TBL_WRIST_L]);
-    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, 0, parts->worldMat, this);
+    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, cEFF_SYSTEM::EFF_KIND_0, parts->worldMat, this);
     parts = getPartsPtr(jntNo[CPL_JNT_TBL_KNEE_R]);
-    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, 0, parts->worldMat, this);
+    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, cEFF_SYSTEM::EFF_KIND_0, parts->worldMat, this);
     parts = getPartsPtr(jntNo[CPL_JNT_TBL_FOOT_R]);
-    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, 0, parts->worldMat, this);
+    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, cEFF_SYSTEM::EFF_KIND_0, parts->worldMat, this);
     parts = getPartsPtr(jntNo[CPL_JNT_TBL_KNEE_L]);
-    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, 0, parts->worldMat, this);
+    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, cEFF_SYSTEM::EFF_KIND_0, parts->worldMat, this);
     parts = getPartsPtr(PL_PARTS_KNEE_L);
-    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, 0, parts->worldMat, this);
+    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, cEFF_SYSTEM::EFF_KIND_0, parts->worldMat, this);
     parts = getPartsPtr(PL_PARTS_KNEE_R);
-    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, 0, parts->worldMat, this);
+    effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, cEFF_SYSTEM::EFF_KIND_0, parts->worldMat, this);
 }
 
 /* The trails of the weapons, when the sequence asks for them. */

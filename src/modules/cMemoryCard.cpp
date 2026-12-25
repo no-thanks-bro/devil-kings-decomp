@@ -3339,7 +3339,7 @@ void cMemoryCard::Setup1stPLData()
         Game.data.player[i].countryNum = FirstCountryNum[i];
         Game.data.player[i].wepLevel = 1;
         for (j = 0; j < PLUS_ITEM_MAX; j++)
-            Game.data.player[i].item[j] = 0xFF;
+            Game.data.player[i].item[j] = ITEM_NONE;
         Game.data.player[i].hasRyuha[0] = 0;
         Game.data.player[i].hasRyuha[1] = 0;
         Game.data.player[i].ryuha[0] = RYUHA_NONE;

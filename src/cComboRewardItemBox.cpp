@@ -282,7 +282,7 @@ int cComboRewardItemBox::move()
     f32 length = capVu0LengthAB(myPos, plPos);
     if (length < ComboRewardCtrl.get_GetRange() * 2.0f) {
         if (isGet == 0)
-            effect_sys.eff_del(EFF_ITEM_AURA, 0, NULL, this, 0);
+            effect_sys.eff_del(EFF_ITEM_AURA, cEFF_SYSTEM::EFF_KIND_0, NULL, this, 0);
         isGet = 1;
     }
     if (time < ITEM_GET_TIME && isGet) {
@@ -326,20 +326,20 @@ void cComboRewardItemBox::Release()
     switch (itemId) {
     case ITEM_LIFE:
     case ITEM_LIFE_BIG:
-        effect_sys.eff_del(EFF_ITEM_LIFE, 0, NULL, this, 0);
+        effect_sys.eff_del(EFF_ITEM_LIFE, cEFF_SYSTEM::EFF_KIND_0, NULL, this, 0);
         break;
     case ITEM_GAUGE:
     case ITEM_GAUGE_BIG:
-        effect_sys.eff_del(EFF_ITEM_GAUGE, 0, NULL, this, 0);
+        effect_sys.eff_del(EFF_ITEM_GAUGE, cEFF_SYSTEM::EFF_KIND_0, NULL, this, 0);
         break;
     case ITEM_WEAPON:
     case ITEM_LIFE_GAUGE:
     case ITEM_RARE:
     case ITEM_BOMB:
-        effect_sys.eff_del(EFF_ITEM_WEAPON, 0, NULL, this, 0);
+        effect_sys.eff_del(EFF_ITEM_WEAPON, cEFF_SYSTEM::EFF_KIND_0, NULL, this, 0);
         break;
     }
-    effect_sys.eff_del(EFF_ITEM_AURA, 0, NULL, this, 0);
+    effect_sys.eff_del(EFF_ITEM_AURA, cEFF_SYSTEM::EFF_KIND_0, NULL, this, 0);
     drawflag = 0;
 }
 

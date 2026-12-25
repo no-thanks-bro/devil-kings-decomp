@@ -79,7 +79,7 @@ void cEv00f_BridgeOpen::Event_End()
     cScrSetMdl *mdl;
 
     g_rScr->clipGame = 1;
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
     Scenario->call_GateOpMsg(1);
     mdl = pScrSetWork->mdl[r00f::MDL_BRIDGE_WALL_0];
     mdl->Forced_Hide_On();

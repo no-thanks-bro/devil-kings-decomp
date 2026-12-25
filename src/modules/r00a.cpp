@@ -345,7 +345,7 @@ void r00a::StartEvt_End()
     Scenario->Set_TimeEvent(FLAG_MSG_0, 3600);
     Scenario->Set_TimeEvent(FLAG_MSG_1, 10800);
     Scenario->Set_TimeEvent(FLAG_MSG_2, 18000);
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
 }
 
 void r00a::Clear_End()

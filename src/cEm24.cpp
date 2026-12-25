@@ -557,7 +557,7 @@ void cEm24::Em24_r1_move_atk()
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
-            effect_sys.eff_del(EFF_KAMA, 0, partsMat(getPartsPtr(PARTS_KAMA)), this, 0);
+            effect_sys.eff_del(EFF_KAMA, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_KAMA)), this, 0);
             setRno0123(R0_MOVE, R1_KAMA_SHIMAI, 0, 0);
             if (isEmDie())
                 setRno0123(R0_DAMAGE, R1_DM_DOWN, 0, 0);

@@ -3707,8 +3707,8 @@ void cPl::plEquip_Proc()
 
 void cPl::plEquip_Shingen()
 {
-    if (ck_Moribund() && oldHp > 5000)
-        Voice.playVoice(5, 0x86, cVoice::FLAG_WAIT, 100);
+    if (ck_Moribund() && oldHp > HP_MORIBUND)
+        Voice.playVoice(LORD_SHINGEN, 0x86, cVoice::FLAG_WAIT, 100);
 }
 
 void cPl::plEventFlagOn()

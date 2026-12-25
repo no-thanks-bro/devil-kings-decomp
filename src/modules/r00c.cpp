@@ -234,7 +234,7 @@ void r00c::r_Move()
         }
         if (Flg_ck(Sys.roomFlag, FLAG_BUZZ_VOICE)) {
             if (m_buzzVoiceTbl[buzzVoiceNo] != 0xffffffff) {
-                Voice.playVoice(24, m_buzzVoiceTbl[buzzVoiceNo], 1, 100);
+                Voice.playVoice(24, m_buzzVoiceTbl[buzzVoiceNo], cVoice::FLAG_WAIT, 100);
                 buzzVoiceNo++;
             } else {
                 buzzVoiceNo = 0;

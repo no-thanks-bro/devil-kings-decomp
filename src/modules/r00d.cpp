@@ -247,7 +247,7 @@ void cEv00D_007::Event_End()
     Scenario->call_Msg(MSG_MET_2, 0);
     Game.get_pRoom()->get_pCockpit()->endMapCouple(UNIT_TOSHIIE);
     Flg_on(Sys.roomFlag, r00d::FLAG_AREA_RESET_REQ);
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
     Scenario->set_SpecialMission(0);
 }
 
@@ -261,7 +261,7 @@ void cEv00D_008::Event_Init()
 void cEv00D_008::Event_End()
 {
     Flg_on(Sys.roomFlag, r00d::FLAG_AREA_RESET_REQ);
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
 }
 
 void cEv00D_009::Event_Init()
@@ -281,7 +281,7 @@ void cEv00D_009::Event_End()
 {
     Flg_on(Sys.roomFlag, r00d::FLAG_AREA_RESET_REQ);
     Game.get_pRoom()->get_pCockpit()->endMapCouple(UNIT_TOSHIIE);
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
 }
 
 void cEv00D_00A::Event_Init()
@@ -301,7 +301,7 @@ void cEv00D_00A::Event_End()
 {
     Flg_on(Sys.roomFlag, r00d::FLAG_AREA_RESET_REQ);
     Game.get_pRoom()->get_pCockpit()->endMapCouple(UNIT_TOSHIIE);
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
 }
 
 void cEv00D_00B::Event_Init()
@@ -311,7 +311,7 @@ void cEv00D_00B::Event_Init()
 
 void cEv00D_00B::Event_End()
 {
-    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
+    SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), CCseDmc::VOLUME_MAX);
 }
 
 void cEv00D_00C::Event_End()
