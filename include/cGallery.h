@@ -224,8 +224,8 @@ public:
     s8 isEnd;                      /* 0x541 */
     s8 menuNo;                     /* 0x542: the selected line of the menu */
     s8 cursor;                     /* 0x543: the selected row of a list */
-    s8 partNo;                     /* 0x544: in a profile: 0 and 1 the illustrations, 2 and 3 the voices;
-                                      for CHARA_EXTRA and on the whole screen: the illustration */
+    s8 partNo;                     /* 0x544: in a profile: 0 and 1 the illustrations, 2 and 3 the voices
+                                      (for CHARA_EXTRA and on the whole screen: the illustration) */
     s8 partNoOld;                  /* 0x545 */
     u8 loadStep;                   /* 0x546 */
     u8 isExtra;                    /* 0x547: 1 = the row CHARA_EXTRA is selected */

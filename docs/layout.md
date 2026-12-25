@@ -38,7 +38,8 @@ the names of its headers, in the order in which they were included.
 - `/* FAKE: why */`: a form that a programmer would hardly have written. It stands there because only this form gives the game's code.
 - `/* GUESS: ... */`: something the game does not prove, for example a member that nothing uses, or a function that the linker removed and
   of which only a text is left.
-- `INCLUDE_ASM(name);`: a function that is not written yet; the build puts the game's own code there.
+- `INCLUDE_ASM(name);`: a function that is left out; the build puts the game's own code there. No source uses it now, as every function is written. The tools keep it
+  for anyone who wants to write a function or a file anew from the assembly.
 
 `python3 tools/check_rules.py --list` shows every `FAKE` and `GUESS`.
 

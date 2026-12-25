@@ -17,7 +17,7 @@ build of its own, and all share one store of finished results.
 | `heavy.py` | shares out 7 GB of memory between the tools that need much of it, over all working copies, so that together they do not take more; without arguments it shows who has some now (`test_heavy.py` tests it) |
 | `split.py`, `modsplit.py` | main executable and modules -> assembly |
 | `cc.py` | the one place that runs the compiler; with `late_loads.py` (its changed copy, see `docs/compiler.md`) and `ps2as.py` (its assembler) |
-| `deadstrip.py` | a compiled file before it is linked: is it the game's; and the game's code in the place of functions that are not written yet (`INCLUDE_ASM`) |
+| `deadstrip.py` | a compiled file before it is linked: is it the game's; and the game's code in the place of a function that the source leaves out (`INCLUDE_ASM`, see [layout.md](layout.md)) |
 | `modbuild.py`, `mkrel.py` | the modules: link, and write the `.rel` file |
 | `check_files.py`, `progress.py`, `check_rules.py` | hashes of the 81 files; every function against the original; rules for the source |
 | `progress_svg.py` | the progress display in `README.md` |
@@ -31,7 +31,7 @@ build of its own, and all share one store of finished results.
 | `funcasm.py FUNC` | its assembly with names, or a first C draft by m2c |
 | `refs.py X` | who calls, reads or points to something |
 | `classes.py NAME` | a class: size, bases, virtual functions, members, who uses them (`classflow.py` does the reading) |
-| `similar.py FUNC` | the functions most like it; `--text` prints the source of the nearest one that matches, in any working copy; `--clusters` the groups of near-copies, `--order` what to write next |
+| `similar.py FUNC` | the functions most like it; `--text` prints the source of the nearest one that matches, in any working copy; `--clusters` the groups of near-copies, `--order` the functions that are not written, those most like a finished one first (now none) |
 | `nearest.py NAME` | the real names nearest to one that does not exist (the other tools print them by themselves) |
 | `cppscan.py NAME` | where the source defines and declares it |
 | `abi.py`, `demangle.py` | arguments and return value from the code; readable names |
