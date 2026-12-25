@@ -114,7 +114,7 @@ public:
     int flag;              /* 0x9F8: EFF_ON_SCREEN, EFF_FADED_IN */
     int timer;             /* 0x9FC: frames since the beginning */
     int linkNo;            /* 0xA00: the newest link */
-    int field_0xa04;       /* 0xA04 ? */
+    int field_0xa04;       /* 0xA04, GUESS: not used */
     u8 followTime;         /* 0xA08: so many frames it goes with parentMat, FOLLOW_ALWAYS */
     u8 linkNum;            /* 0xA09 */
     u8 linkMask;           /* 0xA0A: linkNo begins anew after it */
