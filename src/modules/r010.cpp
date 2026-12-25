@@ -221,7 +221,7 @@ void r010::door_break_ck()
                     if (pMon[i]->hp <= 0)
                         pMon[i]->hp = 0;
                     switch (doorState[i]) {
-                    case 0:
+                    case 0: /* whole; below 37 points it cracks */
                         if (pMon[i]->hp < 37) {
                             pScrSetWork->mdl[i * MDL_DOOR_NUM + MDL_DOOR]->Forced_Hide_On();
                             pScrSetWork->mdl[i * MDL_DOOR_NUM + MDL_DOOR_CRACKED]->Forced_Hide_Off();
@@ -235,7 +235,7 @@ void r010::door_break_ck()
                             doorState[i]++;
                         }
                         break;
-                    case 1:
+                    case 1: /* cracked; below 25 points */
                         if (pMon[i]->hp < 25) {
                             if (Flg_ck(Sys.roomFlag, FLAG_DOOR_HALF)) {
                                 Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_DOOR_HALF, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
@@ -244,7 +244,7 @@ void r010::door_break_ck()
                             doorState[i]++;
                         }
                         break;
-                    case 2:
+                    case 2: /* cracked; below 12 points it breaks */
                         if (pMon[i]->hp < 12) {
                             pScrSetWork->mdl[i * MDL_DOOR_NUM + MDL_DOOR_CRACKED]->Forced_Hide_On();
                             pScrSetWork->mdl[i * MDL_DOOR_NUM + MDL_DOOR_BROKEN]->Forced_Hide_Off();
@@ -258,7 +258,7 @@ void r010::door_break_ck()
                             doorState[i]++;
                         }
                         break;
-                    case 3:
+                    case 3: /* broken; below 5 points */
                         if (pMon[i]->hp < 5) {
                             if (Flg_ck(Sys.roomFlag, FLAG_DOOR_LAST)) {
                                 Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_DOOR_LAST_0, cCockpit::MSG_NONE, cCockpit::MSG_NONE);

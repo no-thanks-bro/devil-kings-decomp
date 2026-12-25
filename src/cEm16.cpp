@@ -158,7 +158,8 @@ void cEm16::em16_r1_move_wait00()
                          defMotFlg | MOT_FLG_DEFAULT);
         act_flag = 0;
         rno2++;
-    case 1: {
+        /* fall through */
+    case 1: { /* turns to its way; near its target it strikes or walks around it, by chance, else it walks to it */
         emBaseFlg2 |= EMBASEFLG2_NO_POS_Y;
         if (get_motStopTimer())
             break;
@@ -216,7 +217,7 @@ void cEm16::em16_r1_move_wait01()
 void cEm16::em16_r1_move_guard()
 {
     switch (rno2) {
-    case 0:
+    case 0: /* stops the blow */
         motion.setMotion(motionPtr, MOT_SHIELD_GUARD, NULL, 0, sequencePtr, MOT_SHIELD_GUARD, 0.0f, 60.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         if (wep01Ptr) {
@@ -226,7 +227,8 @@ void cEm16::em16_r1_move_guard()
         }
         guardSpeed = 3.0f;
         rno2++;
-    case 1: {
+        /* fall through */
+    case 1: { /* slides back, slower and slower, until the motion ends */
         if (get_motStopTimer())
             break;
         MTX mat;
@@ -257,7 +259,8 @@ void cEm16::em16_r1_move_move()
         motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 15.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-    case 1: {
+        /* fall through */
+    case 1: { /* walks; faster far from its target with EMBASEFLG_GENE; near the target it stands */
         if ((emBaseFlg & EMBASEFLG_GENE) && targetDist > searchDist)
             setMotionSpeed(this, 1.5f);
         else
@@ -292,12 +295,13 @@ void cEm16::em16_r1_move_ukagai_l()
 {
     emBaseFlg2 |= EMBASEFLG2_UKAGAI;
     switch (rno2) {
-    case 0:
+    case 0: /* begins, for three to six rounds of the motion */
         motion.setMotion(motionPtr, mot_no_ret_ukagai_l(), NULL, 0, sequencePtr, mot_no_ret_ukagai_l(), 0.0f, 15.0f,
                          defMotFlg | MOT_FLG_DEFAULT | _Motion::FLAG_REVERSE);
         rno2++;
         timer = (GameRnd() & 3) + 2;
-    case 1: {
+        /* fall through */
+    case 1: { /* looks at its target and may strike after each round; then it goes the other way round, or stands */
         if (get_motStopTimer())
             break;
         ang[1] = Muki_plus_y(pos, targetPos, ang[1], PI / 180.0f * 5.0f);
@@ -333,12 +337,13 @@ void cEm16::em16_r1_move_ukagai_r()
 {
     emBaseFlg2 |= EMBASEFLG2_UKAGAI;
     switch (rno2) {
-    case 0:
+    case 0: /* begins, for three to six rounds of the motion */
         motion.setMotion(motionPtr, mot_no_ret_ukagai_r(), NULL, 0, sequencePtr, mot_no_ret_ukagai_r(), 0.0f, 15.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         timer = (GameRnd() & 3) + 2;
-    case 1: {
+        /* fall through */
+    case 1: { /* as in em16_r1_move_ukagai_l(), but it looks where it goes */
         if (get_motStopTimer())
             break;
         ang[1] = Muki_plus_y(pos, movePos, ang[1], PI / 180.0f * 10.0f);
@@ -371,6 +376,7 @@ void cEm16::em16_r1_move_b_atk()
         motion.setMotion(motionPtr, mot_no_ret_b_atk_1(), NULL, 0, sequencePtr, mot_no_ret_b_atk_1(), 0.0f, 30.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 1: {
         if (get_motStopTimer())
             break;
@@ -414,6 +420,7 @@ void cEm16::em16_r1_move_tate_hakai()
         SndSE.seReq3D(voiceBank(), SE_SHIELD_BREAK, pos, 0, 0, 0, 0);
         rno2++;
     }
+        /* fall through */
     case 1: {
         if (get_motStopTimer())
             break;

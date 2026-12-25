@@ -18,6 +18,11 @@ enum
     BOMB_TIME = 500
 };
 
+enum /* rno2 of em22_r1_move_atk_2() */
+{
+    RNO2_VANISH = 2 /* it vanishes, without its poison when it begins here */
+};
+
 #define TARGET_FAR 9999999.0f
 
 /* The effects */
@@ -284,7 +289,7 @@ void cEm17::em17_r1_move_move()
         nigeAng = Muki_plus_y(pos, targetPos, ang[1], PI);
         nigeAng = Adjust_theta(nigeAng + PI);
         /* fall through */
-    case 1:
+    case 1: /* runs for 120 frames, away from walls */
         if (get_motStopTimer())
             break;
         ang[1] = Rot_theta_AB(nigeAng, ang[1], PI / 6.0f);
@@ -447,7 +452,7 @@ void cEm17::em23_r1_move_move()
     int rate;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to run; one in five cries out, of those with a name every second one */
         motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f, MOT_FLG_DEFAULT);
         timer = 0;
         if ((emBaseFlg & EMBASEFLG_GENE) && targetDist > searchDist)
@@ -463,7 +468,7 @@ void cEm17::em23_r1_move_move()
         nigeAng = Muki_plus_y(pos, targetPos, ang[1], PI);
         nigeAng = Adjust_theta(nigeAng + PI);
         /* fall through */
-    case 1:
+    case 1: /* runs for 180 frames, away from walls */
         ang[1] = Rot_theta_AB(nigeAng, ang[1], PI / 12.0f);
         if (get_motStopTimer())
             break;
@@ -698,7 +703,7 @@ void cEm17::em22_sub_main()
                     if (isNear == 1)
                         setRno01(R0_MOVE, R1_WAIT01);
                     else
-                        setRno0123(R0_MOVE, R1_B_ATK01, 2, 0); /* it vanishes */
+                        setRno0123(R0_MOVE, R1_B_ATK01, RNO2_VANISH, 0);
                 }
             }
         }
@@ -817,7 +822,7 @@ void cEm17::em22_r1_move_wait()
                 if (bombKind != BOMB_FIRE) {
                     if (bombState == BOMB_GO) {
                         setRno01(R0_MOVE, R1_B_ATK01);
-                        rno2 = 2; /* it vanishes */
+                        rno2 = RNO2_VANISH;
                     }
                 }
             }
@@ -879,7 +884,7 @@ void cEm17::em22_r1_move_move2()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to run; from now on its bomb burns */
         motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f, MOT_FLG_DEFAULT);
         if (bombState == BOMB_OFF) {
             bombTime = BOMB_TIME;
@@ -903,7 +908,7 @@ void cEm17::em22_r1_move_move2()
         }
         rno2++;
         /* fall through */
-    case 1:
+    case 1: /* runs, faster and faster the less time is left; at a wall it drops its bomb, or vanishes with its poison */
         if (get_motStopTimer())
             break;
         ang[1] = Muki_plus_y(pos, movePos, ang[1], turnRate * (PI / 180.0f));
@@ -923,7 +928,7 @@ void cEm17::em22_r1_move_move2()
         if (em22_Check_Kabe()) {
             setRno01(R0_MOVE, R1_B_ATK01);
             if (bombKind != BOMB_FIRE)
-                rno2 = 2; /* it vanishes */
+                rno2 = RNO2_VANISH;
             bombCnt = 0;
         }
         motion.getNullMove(move, turn, false);
@@ -993,11 +998,11 @@ void cEm17::em22_r1_move_atk()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* stops */
         motion.setMotion(motionPtr, mot_no_ret_wait00(), NULL, 0, sequencePtr, mot_no_ret_wait00(), 0.0f, 30.0f, MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 1:
+    case 1: /* vanishes after 20 frames and drops its bomb, which goes off 16 frames later */
         bombCnt++;
         if (get_motStopTimer())
             break;
@@ -1068,12 +1073,12 @@ void cEm17::em22_set_Explosion()
 void cEm17::em22_r1_move_atk_2()
 {
     switch (rno2) {
-    case 0:
+    case 0: /* begins to spread it */
         motion.setMotion(motionPtr, MOT_DOKU, NULL, 0, sequencePtr, MOT_DOKU, 0.0f, 30.0f, MOT_FLG_DEFAULT);
         timer = 0;
         rno2++;
         /* fall through */
-    case 1:
+    case 1: /* spreads it until the motion ends */
         bombCnt++;
         if (get_motStopTimer())
             break;
@@ -1115,7 +1120,7 @@ void cEm17::em22_r1_move_atk_2()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case RNO2_VANISH:
         effect_sys.emi_set(EFF_COM_WARP, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_VANISH, pos, 0, 0, 0, 0);
         emflg |= EMFLG_NO_HIT;
@@ -1132,7 +1137,7 @@ void cEm17::em22_r1_move_atk_2()
         timer = 120;
         rno2++;
         /* fall through */
-    case 3:
+    case 3: /* unseen; after 120 frames it is taken away */
         if (timer == 0) {
             emflg |= EMFLG_DIE;
             emBaseFlg |= EMBASEFLG_DIE_SOON;

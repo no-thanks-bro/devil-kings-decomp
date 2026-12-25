@@ -77,7 +77,7 @@ void cEmWep015::emWepR1_move()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins the motion of its enemy, or the motion 0 where it has none for it */
         if (oyaPtr)
             motNo = oyaPtr->motion.motion[MOTION_HALF_0].motionNo;
         else
@@ -87,7 +87,7 @@ void cEmWep015::emWepR1_move()
         motion.setMotion(motionPtr, motNo, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 1:
+    case 1: /* moves with him; he begins another motion = 0 */
         if (oyaPtr) {
             if (oyaPtr->get_motStopTimer() == 0) {
                 motion.moveMotion();
@@ -106,7 +106,7 @@ void cEmWep015::emWepR1_move()
                 rno2--;
         }
         break;
-    case 2:
+    case 2: /* never reached */
         if (oyaPtr) {
             if (oyaPtr->get_motStopTimer() == 0) {
                 motion.moveMotion();
@@ -122,7 +122,7 @@ void cEmWep015::emWepR1_move()
     }
 }
 
-/* Its enemy is dizzy and has let it fall. */
+/* Its enemy is dizzy and has let it fall; as soon as he comes to himself, it is in his hand again. */
 void cEmWep015::emWepR1_piyo()
 {
     VEC move;
@@ -132,7 +132,7 @@ void cEmWep015::emWepR1_piyo()
     f32 (*mat)[4] = getWMat2();
 
     switch (rno2) {
-    case 0:
+    case 0: /* leaves the hand */
         copyVec(pos, mat[3]);
         if (oyaPtr)
             copyVec(ang, oyaPtr->ang);
@@ -141,7 +141,7 @@ void cEmWep015::emWepR1_piyo()
         motion.setMotion(motionPtr, MOT_NO_DIE, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 1:
+    case 1: /* falls until it is on the ground */
         if (oyaPtr) {
             if (oyaPtr->get_motStopTimer() == 0) {
                 motion.moveMotion();
@@ -167,7 +167,7 @@ void cEmWep015::emWepR1_piyo()
             rno2++;
         }
         break;
-    case 2:
+    case 2: /* lies there */
         break;
     }
     if (oyaPtr && !(oyaPtr->emBaseFlgDm & cEmBase::DMFLG_PIYO)) {
@@ -184,6 +184,7 @@ void cEmWep015::emWepR1_piyo()
     }
 }
 
+/* Its enemy is dead: it falls down. */
 void cEmWep015::emWepR0_die()
 {
     VEC move;
@@ -196,7 +197,7 @@ void cEmWep015::emWepR0_die()
     f32 (*mat)[4] = getWMat2();
 
     switch (rno2) {
-    case 0:
+    case 0: /* leaves the hand */
         copyVec(pos, mat[3]);
         if (oyaPtr)
             copyVec(ang, oyaPtr->ang);
@@ -205,7 +206,7 @@ void cEmWep015::emWepR0_die()
         motion.setMotion(motionPtr, MOT_NO_DIE, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 1:
+    case 1: /* falls until it is on the ground */
         motion.moveMotion();
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
@@ -228,7 +229,7 @@ void cEmWep015::emWepR0_die()
             rno2++;
         }
         break;
-    case 2:
+    case 2: /* lies there */
         break;
     }
 }

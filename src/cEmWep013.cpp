@@ -94,7 +94,7 @@ void cEmWep013::emWepR0_move()
 void cEmWep013::emWepR0_die()
 {
     switch (rno1) {
-    case 0:
+    case 0: /* leaves the back; WING_KIND_HOU is hidden already and goes on to 2 */
         flyMove[0] = 0.0f;
         flyMove[1] = 0.0f;
         flyMove[2] = -0.02f;
@@ -104,7 +104,7 @@ void cEmWep013::emWepR0_die()
         if (wingKind == WING_KIND_HOU)
             rno1 = 2;
         /* fall through */
-    case 1:
+    case 1: /* flies up backwards; after 60 frames it is hidden */
         VEC move;
         MTX rot;
 
@@ -121,7 +121,7 @@ void cEmWep013::emWepR0_die()
         PartsWorldCalc();
         timer++;
         break;
-    case 2:
+    case 2: /* is hidden */
         break;
     }
 }

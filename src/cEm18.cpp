@@ -51,6 +51,7 @@ void cEm18::r0_move()
     switch (rno1) {
     default:
         setRno0123(R0_MOVE, R1_WAIT00, 0, 0);
+        /* fall through */
     case R1_WAIT00:
         Em18_r1_move_wait();
         break;
@@ -66,6 +67,7 @@ void cEm18::r0_move()
     }
 }
 
+/* It waits and throws its rock when its target is near enough; when that is not in front of it, it turns first. */
 void cEm18::Em18_r1_move_wait()
 {
     VEC move;
@@ -77,7 +79,8 @@ void cEm18::Em18_r1_move_wait()
                          _Motion::FLAG_ROOT_MOVE);
         timer3 = 10;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* stands for ten frames, then it looks for its target */
         if (get_motStopTimer())
             break;
         motion.moveMotion();
@@ -101,7 +104,7 @@ void cEm18::Em18_r1_move_wait()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* there was no rock to be had: tries again in each frame */
         if (get_motStopTimer())
             break;
         motion.moveMotion();
@@ -119,6 +122,7 @@ void cEm18::Em18_r1_move_wait()
     }
 }
 
+/* It turns to its target. */
 void cEm18::Em18_r1_move_move()
 {
     VEC move;
@@ -129,6 +133,7 @@ void cEm18::Em18_r1_move_move()
         motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 60.0f,
                          MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 1:
         if (!(emBaseFlg & EMBASEFLG_STAY) && !(emBaseFlg & EMBASEFLG_EVENT_ROOT))
             ang[1] = Muki_plus_y(pos, targetPos, ang[1], PI / 180.0f * 2.0f);
@@ -140,6 +145,7 @@ void cEm18::Em18_r1_move_move()
     }
 }
 
+/* It throws its rock; em_Tobi_Shot() is called from its motion. */
 void cEm18::Em18_r1_move_atk()
 {
     VEC move;
@@ -151,6 +157,7 @@ void cEm18::Em18_r1_move_atk()
                          _Motion::FLAG_ROOT_MOVE);
         setMotionSpeed(this, 1.5f);
         rno2++;
+        /* fall through */
     case 1:
         if (get_motStopTimer())
             break;
@@ -162,6 +169,7 @@ void cEm18::Em18_r1_move_atk()
     }
 }
 
+/* It takes the next rock. */
 void cEm18::Em18_r1_move_atk_wait()
 {
     VEC move;
@@ -175,6 +183,7 @@ void cEm18::Em18_r1_move_atk_wait()
         if (wep00Ptr)
             wep00Ptr->Show();
         rno2++;
+        /* fall through */
     case 1:
         if (get_motStopTimer())
             break;

@@ -34,7 +34,7 @@ void cEmWep003::emWepR0_move()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* he stands */
         motion.setMotion(motionPtr, MOT_WAIT, NULL, 0, NULL, MOT_WAIT, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
@@ -46,7 +46,7 @@ void cEmWep003::emWepR0_move()
         if (oyaPtr->rno1 == cEmBase::R1_B_ATK01)
             rno2++;
         break;
-    case 2:
+    case 2: /* he throws */
         motion.setMotion(motionPtr, MOT_B_ATK01, NULL, 0, NULL, MOT_B_ATK01, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         setMotionSpeed(this, 1.5f);
         rno2++;
@@ -57,7 +57,7 @@ void cEmWep003::emWepR0_move()
         if (oyaPtr->rno1 == cEmBase::R1_S_ATK01)
             rno2++;
         break;
-    case 4:
+    case 4: /* he takes the next rock */
         motion.setMotion(motionPtr, MOT_S_ATK01, NULL, 0, NULL, MOT_S_ATK01, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         setMotionSpeed(this, 1.5f);
         rno2++;
@@ -68,7 +68,7 @@ void cEmWep003::emWepR0_move()
         if (oyaPtr->rno1 == cEmBase::R1_WAIT00)
             rno2 = 0;
         break;
-    case 6:
+    case 6: /* he turns */
         motion.setMotion(motionPtr, MOT_MOVE, NULL, 0, NULL, MOT_MOVE, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */

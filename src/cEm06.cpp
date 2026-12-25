@@ -278,6 +278,7 @@ void cEm06::Fly_move()
     switch (rno1) {
     default:
         setRno0123(R0_MOVE, R1_WAIT00, 0, 0);
+        /* fall through */
     case R1_WAIT00:
     case R1_WAIT01:
         em06_r1_move_wait00();
@@ -339,6 +340,7 @@ void cEm06::em06_r1_move_wait00()
         kageY = getPosY(ATARI_GROUND);
         rno2++;
     }
+        /* fall through */
     case 1: {
         cPl *pl = PlCtrl.pPl;
         emBaseFlg2 |= EMBASEFLG2_NO_POS_Y;
@@ -378,13 +380,14 @@ void cEm06::em06_r1_move_move()
 
     emBaseFlg2 |= EMBASEFLG2_UKAGAI;
     switch (rno2) {
-    case 0: {
+    case 0: { /* begins to fly */
         u8 no = demonType != DEMON_TYPE_WING ? MOT_SHINOBI_WAIT : MOT_FLY_WING;
         motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 15.0f, defMotFlg | MOT_FLG_DEFAULT);
         shotTargetNo = GameRnd() % 3;
         rno2++;
     }
-    case 1: {
+        /* fall through */
+    case 1: { /* flies at the player */
         if (get_motStopTimer())
             break;
         motion.moveMotion();
@@ -419,7 +422,7 @@ void cEm06::em06_r1_move_move()
         motion.addNullMove(move, turn);
         break;
     }
-    case 2: {
+    case 2: { /* sinks until the ground is close under it */
         pos[1] -= 0.12f;
         f32 y = getPosY(ATARI_GROUND);
         if (y != POS_Y_NONE && pos[1] - y < 20.0f) {
@@ -454,6 +457,7 @@ void cEm06::em06_r1_move_fly_atk()
         timer2 = 120;
         rno2++;
     }
+        /* fall through */
     case 1: {
         if (get_motStopTimer())
             break;
@@ -513,12 +517,13 @@ void cEm06::em_r1_move_move()
     case EM_TYPE_SHINOBI_2:
         emBaseFlg2 |= EMBASEFLG2_MOVE;
         switch (rno2) {
-        case 0:
+        case 0: /* begins to walk */
             motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 15.0f,
                              defMotFlg | MOT_FLG_DEFAULT);
             setMotionSpeed(this, walkSpeed + 0.5f);
             rno2++;
-        case 1:
+            /* fall through */
+        case 1: /* walks; near its target it begins to walk around it */
             if ((emBaseFlg & EMBASEFLG_GENE) && targetDist > searchDist)
                 setMotionSpeed(this, walkSpeed + 0.5f);
             else
@@ -559,7 +564,7 @@ void cEm06::em_r1_move_move()
             motion.getNullMove(move, turn, false);
             motion.addNullMove(move, turn);
             break;
-        case 2:
+        case 2: /* vanishes after ten frames; for the last ones nothing hits it */
             if (get_motStopTimer())
                 break;
             if (timer2 > 7)
@@ -580,7 +585,7 @@ void cEm06::em_r1_move_move()
             motion.getNullMove(move, turn, false);
             motion.addNullMove(move, turn);
             break;
-        case 3:
+        case 3: /* unseen; after ten frames it appears beside its way */
             if (timer2 > 10) {
                 VEC koten;
                 copyVec(from, pos);
@@ -611,7 +616,7 @@ void cEm06::em_r1_move_move()
                 timer2++;
             }
             break;
-        case 4:
+        case 4: /* walks on, or vanishes once more */
             if (get_motStopTimer())
                 break;
             if (warpNum == 0) {
@@ -639,7 +644,7 @@ void cEm06::em06_r1_move_jump_atk_up()
 {
     emBaseFlg2 |= EMBASEFLG2_JUMP;
     switch (rno2) {
-    case 0:
+    case 0: /* leaves the ground */
         motion.setMotion(motionPtr, MOT_JUMP_UP, NULL, 0, sequencePtr, MOT_JUMP_UP, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_LOOP);
         rno2++;
@@ -652,18 +657,20 @@ void cEm06::em06_r1_move_jump_atk_up()
             if (GameRnd() % 5 == 0)
                 SndSE.seReq3D(voiceBank(), voiceNo + VOICE_JUMP_ATK, pos, 0, 0, 0, 0);
         }
-    case 1:
+        /* fall through */
+    case 1: /* on the way up */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion())
             rno2++;
         break;
-    case 2:
+    case 2: /* at the top */
         motion.setMotion(motionPtr, MOT_JUMP_TOP, NULL, 0, sequencePtr, MOT_JUMP_TOP, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_LOOP);
         rno2++;
         timer2 = 0;
-    case 3:
+        /* fall through */
+    case 3: /* for five frames, then it strikes */
         if (get_motStopTimer())
             break;
         motion.moveMotion();
@@ -674,13 +681,15 @@ void cEm06::em06_r1_move_jump_atk_up()
     }
 }
 
+/* The blow of the jump; moveY_jumpD() ends it on the ground. */
 void cEm06::em06_r1_move_jump_atk_down()
 {
     switch (rno2) {
-    case 0:
+    case 0: /* the blow */
         motion.setMotion(motionPtr, MOT_JUMP_ATK_DOWN, NULL, 0, sequencePtr, MOT_JUMP_ATK_DOWN, 0.0f, 5.0f,
                          defMotFlg | _Motion::FLAG_LOOP);
         rno2++;
+        /* fall through */
     case 1:
         emBaseFlg2 |= EMBASEFLG2_JUMP;
         if (get_motStopTimer())
@@ -688,10 +697,11 @@ void cEm06::em06_r1_move_jump_atk_down()
         if (motion.moveMotion())
             rno2++;
         break;
-    case 2:
+    case 2: /* falls on until it is on the ground */
         motion.setMotion(motionPtr, MOT_JUMP_ATK_DOWN_LOOP, NULL, 0, sequencePtr, MOT_JUMP_ATK_DOWN_LOOP, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_LOOP);
         rno2++;
+        /* fall through */
     case 3:
         emBaseFlg2 |= EMBASEFLG2_JUMP;
         if (get_motStopTimer())
@@ -708,7 +718,8 @@ void cEm06::em06_r1_move_jump_atk_ground()
         motion.setMotion(motionPtr, MOT_JUMP_ATK_GROUND, NULL, 0, sequencePtr, MOT_JUMP_ATK_GROUND, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* at the end of the motion it walks around its target */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -849,18 +860,18 @@ void cEm06::Dm_ck()
     }
 }
 
-/* It leaves a thing in its place, vanishes in smoke and comes back in the air above. It begins with step 1:
-   all who call check_Kawarimi() count rno2 up afterwards. */
+/* It leaves a thing in its place, vanishes in smoke and comes back in the air above. */
 void cEm06::em06_r1_move_em_original()
 {
     TOBI_ATTACK_DATA data;
 
     dmCnt = 600;
     switch (rno2) {
-    case 1:
+    case 1: /* the first step: all who call check_Kawarimi() count rno2 up afterwards */
         timer2 = 0;
         rno2++;
-    case 2:
+        /* fall through */
+    case 2: /* until the motion ends or 30 frames are over */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion())
@@ -869,7 +880,7 @@ void cEm06::em06_r1_move_em_original()
             rno2++;
         timer2++;
         break;
-    case 3:
+    case 3: /* vanishes */
         effect_sys.emi_set(EFF_KAWARIMI, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_KAWARIMI, pos, 0, 0, 0, 0);
@@ -887,7 +898,8 @@ void cEm06::em06_r1_move_em_original()
         dmCnt = 600;
         timer3 = 0;
         rno2++;
-    case 4:
+        /* fall through */
+    case 4: /* unseen for 60 frames; after ten of them the thing appears */
         if (timer3 == 10) {
             lifeBarType = lifeBarTypeSave;
             if (kageOn == 0)
@@ -901,7 +913,7 @@ void cEm06::em06_r1_move_em_original()
         dmCnt = 600;
         timer3++;
         break;
-    case 5:
+    case 5: /* appears and falls */
         pos[1] += 20.0f;
         capVu0UnitVector(jumpMove);
         Show();
@@ -931,7 +943,7 @@ void cEm06::em06_r1_move_move2()
 
     emBaseFlg2 |= EMBASEFLG2_MOVE;
     switch (rno2) {
-    case 0:
+    case 0: /* begins to stand */
         motion.setMotion(motionPtr, mot_no_ret_wait00(), NULL, 0, sequencePtr, mot_no_ret_wait00(), 0.0f, 15.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         warpNum = GameRnd() % 3;
@@ -941,7 +953,8 @@ void cEm06::em06_r1_move_move2()
             warpSide = -1.0f;
         timer2 = 0;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* vanishes after 30 frames */
         if (get_motStopTimer())
             break;
         if (timer2 > 30) {
@@ -961,7 +974,7 @@ void cEm06::em06_r1_move_move2()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* unseen; after ten frames it appears beside its way */
         if (timer2 > 10) {
             VEC koten;
             copyVec(from, pos);
@@ -992,7 +1005,7 @@ void cEm06::em06_r1_move_move2()
             timer2++;
         }
         break;
-    case 3:
+    case 3: /* after 20 frames it strikes, or vanishes once more */
         if (get_motStopTimer())
             break;
         motion.moveMotion();
@@ -1021,7 +1034,7 @@ void cEm06::em_r1_dm_hajiki_l()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         switch (rno2) {
-        case 0: {
+        case 0: { /* stops the blow, which pushes it back; one of the second kind may escape */
             motion.setMotion(motionPtr, mot_no_ret_g_hajiki_l(), NULL, 0, sequencePtr, mot_no_ret_g_hajiki_l(), 0.0f,
                              30.0f, defMotFlg | MOT_FLG_DEFAULT);
             effect_sys.emi_set(EFF_COM_GUARD, getPartsPtr(PARTS_HEAD)->getWMat2()[3], NULL, NULL, this, 0,
@@ -1040,7 +1053,8 @@ void cEm06::em_r1_dm_hajiki_l()
                 check_Kawarimi();
             rno2++;
         }
-        case 1: {
+            /* fall through */
+        case 1: { /* at the end of the motion it guards on */
             ang[1] = Muki_plus_y(pos, dm.pos, 0.0f, PI / 180.0f);
             emBaseFlg |= EMBASEFLG_GUARD;
             if (get_motStopTimer())
@@ -1074,7 +1088,7 @@ void cEm06::em_r1_dm_hajiki_r()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         switch (rno2) {
-        case 0: {
+        case 0: { /* stops the blow, which pushes it back; one of the second kind may escape */
             motion.setMotion(motionPtr, mot_no_ret_g_hajiki_r(), NULL, 0, sequencePtr, mot_no_ret_g_hajiki_r(), 0.0f,
                              30.0f, defMotFlg | MOT_FLG_DEFAULT);
             effect_sys.emi_set(EFF_COM_GUARD, getPartsPtr(PARTS_HEAD)->getWMat2()[3], NULL, NULL, this, 0,
@@ -1093,7 +1107,8 @@ void cEm06::em_r1_dm_hajiki_r()
                 check_Kawarimi();
             rno2++;
         }
-        case 1: {
+            /* fall through */
+        case 1: { /* at the end of the motion it guards on */
             ang[1] = Muki_plus_y(pos, dm.pos, 0.0f, PI / 180.0f);
             emBaseFlg |= EMBASEFLG_GUARD;
             if (get_motStopTimer())
@@ -1145,7 +1160,7 @@ void cEm06::em_r1_move_nige()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         switch (rno2) {
-        case 0: {
+        case 0: { /* begins to run; one in five cries out, of those with a name every second one */
             motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f,
                              MOT_FLG_DEFAULT);
             timer1 = GameRnd() % 90 + 30;
@@ -1158,7 +1173,8 @@ void cEm06::em_r1_move_nige()
             nigeAng = -Muki_plus_y(pos, targetPos, ang[1], PI);
             rno2++;
         }
-        case 1:
+            /* fall through */
+        case 1: /* runs for 30 to 119 frames, then it vanishes */
             if (get_motStopTimer())
                 break;
             ang[1] = Rot_theta_AB(nigeAng, ang[1], PI / 12.0f);
@@ -1187,7 +1203,7 @@ void cEm06::em_r1_move_nige()
             motion.getNullMove(move, turn, false);
             motion.addNullMove(move, turn);
             break;
-        case 2:
+        case 2: /* unseen; after 60 frames it is taken away */
             if (timer == 0) {
                 emflg |= EMFLG_DIE | EMFLG_DIE_EVENT;
                 emBaseFlg |= EMBASEFLG_DIE_SOON;
@@ -1210,7 +1226,7 @@ void cEm06::em06_r1_move_nige()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         switch (rno2) {
-        case 0: {
+        case 0: { /* begins to fly away; one in five cries out, of those with a name every second one */
             motion.setMotion(motionPtr, MOT_SHINOBI_WAIT, NULL, 0, sequencePtr, MOT_SHINOBI_WAIT, 0.0f, 30.0f,
                              MOT_FLG_DEFAULT);
             dmMove[0] = 0.0f;
@@ -1235,7 +1251,8 @@ void cEm06::em06_r1_move_nige()
             group->flag |= cEmGroupInfo::GROUP_BEATEN;
             rno2++;
         }
-        case 1: {
+            /* fall through */
+        case 1: { /* flies up backwards; after 30 frames it fades away */
             if (get_motStopTimer())
                 break;
             motion.moveMotion();
@@ -1265,7 +1282,7 @@ void cEm06::em06_r1_move_nige()
             motion.addNullMove(move, turn);
             break;
         }
-        case 2:
+        case 2: /* is taken away */
             emflg |= EMFLG_DIE;
             emBaseFlg |= EMBASEFLG_DIE_SOON;
             break;
@@ -1285,6 +1302,7 @@ void cEm06::em06_SpecialWait()
         motion.setMotion(motionPtr, mot_no_ret_wait00(), NULL, 0, sequencePtr, mot_no_ret_wait00(), 0.0f, 60.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 1: {
         emBaseFlg2 |= EMBASEFLG2_NO_POS_Y;
         if (get_motStopTimer())
@@ -1319,7 +1337,7 @@ void cEm06::em06_SpecialMove()
     static f32 flyPosY; /* one for all of them: with two at once the second one decides */
 
     switch (rno2) {
-    case 0:
+    case 0: /* leaves the ground; for 20 frames nothing hits it */
         motion.setMotion(motionPtr, MOT_JUMP_UP, NULL, 0, sequencePtr, MOT_JUMP_UP, 0.0f, 0.0f, defMotFlg);
         spType = 1;
         rno2++;
@@ -1331,7 +1349,8 @@ void cEm06::em06_SpecialMove()
         flyPosY = pos[1] + 50.0f;
         emflg &= ~EMFLG_NO_HIT;
         setDmCnt(20);
-    case 1: {
+        /* fall through */
+    case 1: { /* goes up, spinning */
         emBaseFlg2 |= EMBASEFLG2_UKAGAI;
         pos[1] += jumpSpeed;
         ang[1] = Adjust_theta(ang[1] + 1.2f);
@@ -1349,12 +1368,13 @@ void cEm06::em06_SpecialMove()
         motion.addNullMove(move, turn);
         break;
     }
-    case 2:
+    case 2: /* is high enough */
         effect_sys.emi_set(EFF_SP_MOVE_END, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         timer = 0;
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* at once: spreads its wings and turns to its target */
         if (timer == 0) {
             ang[1] = Muki_plus_y(pos, targetPos, ang[1], PI);
             if (wep01Ptr)
@@ -1374,7 +1394,7 @@ void cEm06::em06_r1_move_jump_up()
 {
     emBaseFlg2 |= EMBASEFLG2_JUMP;
     switch (rno2) {
-    case 0:
+    case 0: /* leaves the ground; for 20 frames nothing hits it */
         motion.setMotion(motionPtr, MOT_JUMP_UP, NULL, 0, sequencePtr, MOT_JUMP_UP, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_LOOP);
         rno2++;
@@ -1388,16 +1408,18 @@ void cEm06::em06_r1_move_jump_up()
             wep01Ptr->cObj::scale[1] = 0.0f;
             wep01Ptr->cObj::scale[2] = 0.0f;
         }
-    case 1:
+        /* fall through */
+    case 1: /* on the way up */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion())
             rno2++;
         break;
-    case 2:
+    case 2: /* at the top */
         motion.setMotion(motionPtr, MOT_JUMP_TOP, NULL, 0, sequencePtr, MOT_JUMP_TOP, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_LOOP);
         rno2++;
+        /* fall through */
     case 3:
         if (get_motStopTimer())
             break;
@@ -1424,7 +1446,8 @@ void cEm06::em06_r1_move_jump_ground()
         motion.setMotion(motionPtr, MOT_JUMP_GROUND, NULL, 0, sequencePtr, MOT_JUMP_GROUND, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* at the end of the motion it flies up (R1_SP_MOVE) */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion())

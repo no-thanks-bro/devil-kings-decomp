@@ -627,7 +627,8 @@ void cEm35::em35_r1_move_wait()
         umaState |= UMA_STATE_WAIT_BEGIN;
         motion.setMotion(motionPtr, MOT_UMA_WAIT, NULL, 0, sequencePtr, MOT_UMA_WAIT, 0.0f, 60.0f, MOT_FLG_DEFAULT);
         rno2++;
-    case 1: {
+        /* fall through */
+    case 1: { /* stands; now and then R1_UMA_LONG_TAIKI comes in between */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -647,7 +648,7 @@ void cEm35::em35_r1_move_nori()
 {
     umaState |= UMA_STATE_NORI;
     switch (rno2) {
-    case 0:
+    case 0: /* takes its rider on its back */
         rider->pos[0] = 0.0f;
         rider->pos[1] = 1.5f;
         rider->pos[2] = 1.0f;
@@ -659,6 +660,7 @@ void cEm35::em35_r1_move_nori()
         umaState |= UMA_STATE_NORI_BEGIN;
         motion.setMotion(motionPtr, MOT_UMA_NORI, NULL, 0, sequencePtr, MOT_UMA_NORI, 0.0f, 0.0f, MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 1: {
         setDmCnt(20);
         if (get_motStopTimer())
@@ -686,6 +688,7 @@ void cEm35::em35_r1_move_ori()
         umaState |= UMA_STATE_ORI_BEGIN;
         motion.setMotion(motionPtr, MOT_UMA_ORI, NULL, 0, sequencePtr, MOT_UMA_ORI, 0.0f, 0.0f, MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 1: {
         setDmCnt(20);
         if (get_motStopTimer())
@@ -776,6 +779,7 @@ void cEm35::em35_r1_move_move()
         motion.setMotion(motionPtr, MOT_UMA_MOVE, NULL, 0, sequencePtr, MOT_UMA_MOVE, 0.0f, 0.0f, MOT_FLG_DEFAULT);
         timer = 0;
         rno2++;
+        /* fall through */
     case 1: {
         runSpeed *= 0.995f;
         runSpeed = runSpeed < 1.0f ? 1.0f : runSpeed > 10.0f ? 10.0f : runSpeed;
@@ -860,6 +864,7 @@ void cEm35::em35_r1_move_stop()
         motion.setMotion(motionPtr, MOT_UMA_STOP, NULL, 0, sequencePtr, MOT_UMA_STOP, 0.0f, 0.0f, MOT_FLG_DEFAULT);
         SndSE.seReq3D(voiceBank(), SE_UMA_STOP, pos, 0, 0, 0, 0);
         rno2++;
+        /* fall through */
     case 1: {
         if (get_motStopTimer())
             break;
@@ -882,6 +887,7 @@ void cEm35::em35_r1_move_dm()
         umaState |= UMA_STATE_DM_BEGIN;
         motion.setMotion(motionPtr, MOT_UMA_DM, NULL, 0, sequencePtr, MOT_UMA_DM, 0.0f, 0.0f, MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 1: {
         if (get_motStopTimer())
             break;
@@ -900,7 +906,7 @@ void cEm35::em35_r1_move_huttobi()
 {
     umaState |= UMA_STATE_HUTTOBI;
     switch (rno2) {
-    case 0:
+    case 0: /* falls over; a dying one has a motion of its own */
         umaState |= UMA_STATE_HUTTOBI_BEGIN;
         if (emflg & EMFLG_DIE_EVENT)
             motion.setMotion(motionPtr, MOT_UMA_DIE, NULL, 0, sequencePtr, MOT_UMA_DIE, 0.0f, 0.0f,
@@ -909,7 +915,8 @@ void cEm35::em35_r1_move_huttobi()
             motion.setMotion(motionPtr, MOT_UMA_HUTTOBI, NULL, 0, sequencePtr, MOT_UMA_HUTTOBI, 0.0f, 0.0f,
                              _Motion::FLAG_ROOT_MOVE);
         rno2++;
-    case 1: {
+        /* fall through */
+    case 1: { /* at the end of the motion it stands again, or it is taken away */
         if (get_motStopTimer())
             break;
         setDmCnt(1);
@@ -927,7 +934,7 @@ void cEm35::em35_r1_move_huttobi()
         motion.addNullMove(move, turn);
         break;
     }
-    case 2:
+    case 2: /* dead: only its motion goes on */
         if (get_motStopTimer())
             break;
         motion.moveMotion();
@@ -944,6 +951,7 @@ void cEm35::em35_r1_move_long_taiki()
         motion.setMotion(motionPtr, MOT_UMA_LONG_TAIKI, NULL, 0, sequencePtr, MOT_UMA_LONG_TAIKI, 0.0f, 60.0f,
                          MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 1: {
         if (get_motStopTimer())
             break;
@@ -968,6 +976,7 @@ void cEm35::em35_r1_move_run_start()
         motion.setMotion(motionPtr, MOT_UMA_RUN_START, NULL, 0, sequencePtr, MOT_UMA_RUN_START, 0.0f, 0.0f,
                          MOT_FLG_DEFAULT);
         rno2++;
+        /* fall through */
     case 1: {
         if (get_motStopTimer())
             break;

@@ -131,7 +131,7 @@ void cEm02::em02_r1_move_wait()
         }
         rno2++;
         /* fall through */
-    case 1:
+    case 1: /* looks whether its target is near enough to shoot, or whether it has to go back to its place */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -160,7 +160,7 @@ void cEm02::em02_r1_move_atk_wait()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* takes what it shoots with */
         if (tobiNo == -1) {
             switch (emType) {
             case EM_TYPE_YUMI:
@@ -186,7 +186,7 @@ void cEm02::em02_r1_move_atk_wait()
             setMotionSpeed(this, 4.0f);
         rno2++;
         /* fall through */
-    case 1:
+    case 1: /* turns to its target until the motion ends */
         if (get_motStopTimer())
             break;
         if (!(em02Flag & EM02_FLAG_FIX))
@@ -196,7 +196,7 @@ void cEm02::em02_r1_move_atk_wait()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* begins to aim */
         u8 no;
         if (em02Flag & EM02_FLAG_SUWARI) {
             no = mot_no_ret_suwari_atk_wait();
@@ -214,7 +214,7 @@ void cEm02::em02_r1_move_atk_wait()
         field_0x838 = 0;
         rno2++;
         /* fall through */
-    case 3:
+    case 3: /* aims, some types for a moment at least; then it shoots by chance, runs away from a near target or stands again */
         if (get_motStopTimer())
             break;
         if (!(em02Flag & EM02_FLAG_FIX) && ((emBaseFlg & EMBASEFLG_STAY) || (emBaseFlg & EMBASEFLG_EVENT_ROOT))) {
@@ -264,7 +264,7 @@ void cEm02::em02_r1_move_atk_wait()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case RNO2_NO_TAMA:
+    case RNO2_NO_TAMA: /* until the motion ends; then it tries again */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion())
@@ -287,7 +287,7 @@ void cEm02::em02_r1_move_move()
         nigeAng = Muki_plus_y(pos, targetPos, ang[1], PI);
         nigeAng = Adjust_theta(nigeAng + PI);
         /* fall through */
-    case 1:
+    case 1: /* runs for three rounds of the motion, away from walls */
         if (get_motStopTimer())
             break;
         ang[1] = Rot_theta_AB(nigeAng, ang[1], PI / 6.0f);

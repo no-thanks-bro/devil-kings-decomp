@@ -109,6 +109,7 @@ void cEm26::r0_move()
     switch (rno1) {
     default:
         setRno0123(R0_MOVE, R1_WAIT00, 0, 0);
+        /* fall through */
     case R1_WAIT00:
     case R1_WAIT01:
         Em26_r1_move_wait();
@@ -154,6 +155,7 @@ void cEm26::Em26_r1_move_wait()
                          MOT_FLG_DEFAULT);
         timer = WAIT_SE_TIME;
         rno2++;
+        /* fall through */
     case 1:
         if (motion.moveMotion()) {
             if (!(emBaseFlg & EMBASEFLG_STAY)) {
@@ -193,6 +195,7 @@ void cEm26::Em26_r1_move_move()
         setMotionSpeed(this, 1.0f);
         timer = 0;
         rno2++;
+        /* fall through */
     case 1:
         motion.moveMotion();
         if (timer > MOVE_TIME_MAX)
@@ -240,6 +243,7 @@ void cEm26::Em26_r1_move_atk()
         atkCnt = (GameRnd() & 1) + 1;
         rno2++;
     }
+        /* fall through */
     case 1:
         if (get_motStopTimer())
             break;
@@ -280,7 +284,8 @@ void cEm26::Em26_r1_move_ukagai_l()
             SndSE.seReq3D(voiceBank(), SE_NEIGH, pos, 0, 0, 0, 0);
         timer = 0;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* turns until the motion ends; a target that is near is not charged at, but walked around */
         if (get_motStopTimer())
             break;
         if (timer >= 6)
@@ -309,7 +314,7 @@ void cEm26::Em26_r1_move_atk_dash()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to charge */
         motion.setMotion(motionPtr, mot_no_ret_b_atk_2(), NULL, 0, sequencePtr, mot_no_ret_b_atk_2(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         timer = (GameRnd() & 0x1F) + 30;
@@ -329,7 +334,8 @@ void cEm26::Em26_r1_move_atk_dash()
             SndSE.seReq3D(bank, no, pos, 0, 0, 0, 0);
         }
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* charges; at the end of a round of the motion dashEnd ends it */
         if (get_motStopTimer())
             return;
         if (follow != 1)
@@ -368,11 +374,12 @@ void cEm26::Em26_r1_move_atk_dash()
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         timer1++;
         break;
-    case 2:
+    case 2: /* slows down */
         motion.setMotion(motionPtr, mot_no_ret_b_atk_3(), NULL, 0, sequencePtr, mot_no_ret_b_atk_3(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         timer = 0;
         rno2++;
+        /* fall through */
     case 3:
         if (get_motStopTimer())
             return;
@@ -436,7 +443,8 @@ void cEm26::em26_r1_dm_damage()
         motion.setMotion(motionPtr, MOT_DAMAGE, NULL, 0, sequencePtr, MOT_DAMAGE, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* reels until the motion ends; then it stands or dies */
         emBaseFlgDm |= DMFLG_LOW;
         if (get_motStopTimer())
             break;
@@ -458,7 +466,7 @@ void cEm26::em26_r1_dm_dead()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to fall over */
         motion.setMotion(motionPtr, MOT_DEAD, NULL, 0, sequencePtr, MOT_DEAD, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         SndSE.seReq3D(voiceBank(), SE_DEAD, pos, 0, 0, 0, 0);
@@ -470,7 +478,8 @@ void cEm26::em26_r1_dm_dead()
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         timer = 0;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* is on the ground after 50 frames; at the end of the motion it is taken away */
         setDmCnt(1);
         emBaseFlgDm |= DMFLG_LIE;
         if (get_motStopTimer())
@@ -522,14 +531,15 @@ void cEm26::Em26_r1_move_move2()
     VEC turn;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to run */
         motion.setMotion(motionPtr, mot_no_ret_b_atk_2(), NULL, 0, sequencePtr, mot_no_ret_b_atk_2(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         setMotionSpeed(this, 1.0f);
         timer = 0;
         rno2++;
         timer2 = 0;
-    case 1:
+        /* fall through */
+    case 1: /* runs until it is there, has no way to go any more or the ground rises in front of it */
         if (get_motStopTimer())
             return;
         ang[1] = Muki_plus_y(pos, movePos, ang[1], 0.02f);
@@ -556,11 +566,12 @@ void cEm26::Em26_r1_move_move2()
         timer2++;
         timer++;
         break;
-    case 2:
+    case 2: /* slows down */
         motion.setMotion(motionPtr, mot_no_ret_b_atk_3(), NULL, 0, sequencePtr, mot_no_ret_b_atk_3(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         timer = 0;
         rno2++;
+        /* fall through */
     case 3:
         if (get_motStopTimer())
             return;

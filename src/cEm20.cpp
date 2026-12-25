@@ -346,7 +346,7 @@ void cEm20::em_r1_move_move_em20()
         setRno01(R0_MOVE, R1_WAIT00);
 }
 
-/* It throws itself at its target, spinning, until it has met it or is tired. */
+/* It throws itself at its target, spinning, until the player lies on the ground or it is tired. */
 void cEm20::em_r1_move_s_atk01_em20()
 {
     VEC move;
@@ -356,7 +356,7 @@ void cEm20::em_r1_move_s_atk01_em20()
     em_atk_set(EM_ATK_TYPE_TOSSHIN, ATK_CK_WORK::ATK_ATTR_NONE, se, 1, ATK_CK_WORK::ATK_FLAG_NO_GUARD, ATK_CK_WORK::ATK_FLAG_PASS_ENEMY);
     emBaseFlg2 |= EMBASEFLG2_ATK_STEP | EMBASEFLG2_ATK_DASH;
     switch (rno2) {
-    case 0:
+    case 0: /* preparing */
         motion.setMotion(motionPtr, MOT_TOSSHIN_START, NULL, 0, sequencePtr, MOT_TOSSHIN_START, 0.0f, 30.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         effect_sys.emi_set(EFF_ATK_START, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -370,7 +370,7 @@ void cEm20::em_r1_move_s_atk01_em20()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* begins to spin, for 20 to 24 rounds of the motion */
         motion.setMotion(motionPtr, MOT_TOSSHIN_LOOP, NULL, 0, sequencePtr, MOT_TOSSHIN_LOOP, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
@@ -384,7 +384,7 @@ void cEm20::em_r1_move_s_atk01_em20()
         timer2 = 0;
         timer1 = 0;
         /* fall through */
-    case 3:
+    case 3: /* spins on after its target */
         setMotionSpeed(this, 1.8f);
         if (get_motStopTimer())
             break;
@@ -404,12 +404,12 @@ void cEm20::em_r1_move_s_atk01_em20()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 4:
+    case 4: /* comes to a stop */
         motion.setMotion(motionPtr, MOT_TOSSHIN_END, NULL, 0, sequencePtr, MOT_TOSSHIN_END, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 5:
+    case 5: /* at the end of the motion it stands, and rests for 300 frames */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -737,14 +737,14 @@ void cEm20::em_r1_move_ukagai_l_em19()
 
     emBaseFlg2 |= EMBASEFLG2_UKAGAI;
     switch (rno2) {
-    case 0:
+    case 0: /* begins, for three to six rounds of the motion */
         motion.setMotion(motionPtr, mot_no_ret_ukagai_l(), NULL, 0, sequencePtr, mot_no_ret_ukagai_l(), 0.0f, 60.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         timer = (GameRnd() & 3) + 2;
         ukagaiSpeed = 0.2f;
         /* fall through */
-    case 1:
+    case 1: /* looks at its target, faster and faster; then it goes the other way round, or after the target when that is too far away */
         ukagaiSpeed *= 1.01f;
         if (ukagaiSpeed > 0.7f)
             ukagaiSpeed = 0.7f;
@@ -772,14 +772,14 @@ void cEm20::em_r1_move_ukagai_r_em19()
 
     emBaseFlg2 |= EMBASEFLG2_UKAGAI;
     switch (rno2) {
-    case 0:
+    case 0: /* begins, for three to six rounds of the motion */
         motion.setMotion(motionPtr, mot_no_ret_ukagai_l(), NULL, 0, sequencePtr, mot_no_ret_ukagai_l(), 0.0f, 60.0f,
                          defMotFlg | MOT_FLG_DEFAULT | _Motion::FLAG_REVERSE);
         rno2++;
         timer = (GameRnd() & 3) + 2;
         ukagaiSpeed = 0.2f;
         /* fall through */
-    case 1:
+    case 1: /* as in em_r1_move_ukagai_l_em19(), but it looks where it goes */
         ukagaiSpeed *= 1.01f;
         if (ukagaiSpeed > 0.7f)
             ukagaiSpeed = 0.7f;
@@ -823,8 +823,7 @@ void cEm20::r0_init_em18()
     emBaseFlg |= EMBASEFLG_GAMAN;
 }
 
-/* It waits, turns to its target and shoots when that is near enough. In step 2 it could not get anything to shoot:
-   it tries again in each frame. */
+/* It waits and throws its rock when its target is near enough; when that is not in front of it, it turns first. */
 void cEm20::Em18_r1_move_wait_em18()
 {
     VEC move;
@@ -837,7 +836,7 @@ void cEm20::Em18_r1_move_wait_em18()
         timer3 = 10;
         rno2++;
         /* fall through */
-    case 1:
+    case 1: /* stands for ten frames, then it looks for its target */
         if (get_motStopTimer())
             break;
         motion.moveMotion();
@@ -861,7 +860,7 @@ void cEm20::Em18_r1_move_wait_em18()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* there was no rock to be had: tries again in each frame */
         if (get_motStopTimer())
             break;
         motion.moveMotion();

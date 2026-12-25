@@ -191,9 +191,11 @@ void cEm24::r0_move()
     switch (rno1) {
     default:
         setRno0123(R0_MOVE, R1_WAIT00, 0, 0);
+        /* fall through */
     case R1_WAIT00:
     case R1_WAIT01:
         setRno0123(R0_MOVE, R1_MOVE, 0, 0);
+        /* fall through */
     case R1_MOVE:
     case R1_MOVE2:
         Em24_r1_move_move();
@@ -257,7 +259,7 @@ void cEm24::Em24_r1_move_move()
     u32 seqFlag;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to walk, or goes on with the motion where it stood */
         if (!(moveFlag & MOVE_FLAG_KEEP_MOTION)) {
             motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f,
                              MOT_FLG_DEFAULT);
@@ -269,7 +271,8 @@ void cEm24::Em24_r1_move_move()
             setMotionSpeed(this, 3.0f);
         moveFlag &= ~MOVE_FLAG_KEEP_MOTION;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* walks; to turn = 4, to strike = 2 */
         if (get_motStopTimer())
             break;
         ang[1] = Muki_plus_y(pos, movePos, ang[1], 0.001f);
@@ -293,13 +296,14 @@ void cEm24::Em24_r1_move_move()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2:
+    case 2: /* stops for the attack */
         motion.setMotion(motionPtr, mot_no_ret_ukagai_l(), NULL, 0, sequencePtr, mot_no_ret_ukagai_l(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         motion.moveMotion();
         timer = 0;
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* after 60 frames it takes the scythe out */
         if (get_motStopTimer())
             break;
         if (timer > 60)
@@ -309,11 +313,12 @@ void cEm24::Em24_r1_move_move()
         if (isEmDie())
             setRno01(R0_DAMAGE, R1_DM_DOWN);
         break;
-    case 4:
+    case 4: /* stops for the turn */
         motion.stopMoveMotion();
         timer = 0;
         rno2++;
-    case 5:
+        /* fall through */
+    case 5: /* after 120 frames it turns */
         if (get_motStopTimer())
             break;
         if (timer > 120)
@@ -330,7 +335,7 @@ void cEm24::Em24_r1_move_houkou_tenkan()
     u32 seqFlag;
 
     switch (rno2) {
-    case 0:
+    case 0: /* begins to walk, or goes on with the motion where it stood */
         if (!(moveFlag & MOVE_FLAG_KEEP_MOTION)) {
             motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f,
                              MOT_FLG_DEFAULT);
@@ -343,7 +348,8 @@ void cEm24::Em24_r1_move_houkou_tenkan()
             setMotionSpeed(this, 3.0f);
         moveFlag &= ~MOVE_FLAG_KEEP_MOTION;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* turns; movePos in front of it = 4, to strike = 2 */
         if (get_motStopTimer())
             break;
         if (emBaseFlg & EMBASEFLG_EVENT_ROOT)
@@ -365,13 +371,14 @@ void cEm24::Em24_r1_move_houkou_tenkan()
                 setRno01(R0_DAMAGE, R1_DM_DOWN);
         }
         break;
-    case 2:
+    case 2: /* stops for the attack */
         motion.setMotion(motionPtr, mot_no_ret_ukagai_l(), NULL, 0, sequencePtr, mot_no_ret_ukagai_l(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         motion.moveMotion();
         timer = 0;
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* after 120 frames it takes the scythe out */
         if (get_motStopTimer())
             break;
         if (timer > 120)
@@ -379,11 +386,12 @@ void cEm24::Em24_r1_move_houkou_tenkan()
         else
             timer++;
         break;
-    case 4:
+    case 4: /* stops */
         motion.stopMoveMotion();
         timer = 0;
         rno2++;
-    case 5:
+        /* fall through */
+    case 5: /* after 60 frames it walks on */
         if (get_motStopTimer())
             break;
         if (timer > 60)
@@ -394,6 +402,7 @@ void cEm24::Em24_r1_move_houkou_tenkan()
     }
 }
 
+/* It takes the scythe out, which hits already, and strikes. */
 void cEm24::Em24_r1_move_kama_dashi()
 {
     VEC move;
@@ -406,6 +415,7 @@ void cEm24::Em24_r1_move_kama_dashi()
         kamaOn = 1;
         timer = 0;
         rno2++;
+        /* fall through */
     case 1:
         if (get_motStopTimer())
             break;
@@ -429,6 +439,7 @@ void cEm24::Em24_r1_move_kama_dashi()
     }
 }
 
+/* It puts the scythe away and walks on. */
 void cEm24::Em24_r1_move_kama_shimai()
 {
     VEC move;
@@ -442,6 +453,7 @@ void cEm24::Em24_r1_move_kama_shimai()
         timer = 0;
         rno2++;
         kamaOn = 0;
+        /* fall through */
     case 1:
         if (get_motStopTimer())
             break;
@@ -465,7 +477,7 @@ void cEm24::Em24_r1_move_kama_shimai()
 void cEm24::Em24_r1_move_atk()
 {
     switch (rno2) {
-    case 0:
+    case 0: /* the first blow */
         motion.setMotion(motionPtr, mot_no_ret_b_atk_1(), NULL, 0, sequencePtr, mot_no_ret_b_atk_1(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         effect_sys.emi_set(EFF_KAMA_ATK_1, NULL, NULL, partsMat(getPartsPtr(PARTS_KAMA)), this, 0,
@@ -475,7 +487,8 @@ void cEm24::Em24_r1_move_atk()
         bombEnd = 0;
         timer = 0;
         rno2++;
-    case 1:
+        /* fall through */
+    case 1: /* until the motion ends; a dying one goes straight on to 4 */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -492,13 +505,14 @@ void cEm24::Em24_r1_move_atk()
             SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_3, pos, 0, 0, 0, 0);
         timer++;
         break;
-    case 2:
+    case 2: /* the next blows */
         motion.setMotion(motionPtr, mot_no_ret_b_atk_2(), NULL, 0, sequencePtr, mot_no_ret_b_atk_2(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         kamaEffOn = 1;
         timer = 0;
         rno2++;
-    case 3:
+        /* fall through */
+    case 3: /* again and again until all bombs have flown */
         if (get_motStopTimer())
             break;
         if (kamaEffOn) {
@@ -529,14 +543,15 @@ void cEm24::Em24_r1_move_atk()
         timer++;
         kama_atk_set();
         break;
-    case 4:
+    case 4: /* the last blow */
         motion.setMotion(motionPtr, mot_no_ret_b_atk_3(), NULL, 0, sequencePtr, mot_no_ret_b_atk_3(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         effect_sys.emi_set(EFF_KAMA_END, NULL, NULL, partsMat(getPartsPtr(PARTS_KAMA)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         timer = 0;
         rno2++;
-    case 5:
+        /* fall through */
+    case 5: /* at the end of the motion it puts the scythe away */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -626,7 +641,7 @@ void cEm24::kama_atk_set()
     }
 }
 
-/* It is beaten: it takes the scythe out, if it is not out yet, falls over, burns and blows up. */
+/* It is beaten: it takes the scythe out, if it is not out yet, falls over and blows up. */
 void cEm24::em_r1_dm_down()
 {
     if (dieOn == 0) {
@@ -637,11 +652,12 @@ void cEm24::em_r1_dm_down()
         dieOn = 1;
     }
     switch (rno2) {
-    case 0:
+    case 0: /* takes the scythe out */
         motion.setMotion(motionPtr, MOT_KAMA_DASHI, NULL, 0, sequencePtr, MOT_KAMA_DASHI, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_DASHI, pos, 0, 0, 0, 0);
         rno2++;
+        /* fall through */
     case 1: {
         VEC move;
         VEC turn;
@@ -655,13 +671,14 @@ void cEm24::em_r1_dm_down()
         motion.addNullMove(move, turn);
         break;
     }
-    case 2:
+    case 2: /* begins to fall over */
         motion.setMotion(motionPtr, MOT_DIE, NULL, 0, sequencePtr, MOT_DIE, 0.0f, 60.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_DIE_KAMA, pos, 0, 0, 0, 0);
         timer = 0;
         rno2++;
-    case 3: {
+        /* fall through */
+    case 3: { /* falls and hits those near its body, until the motion ends */
         VEC move;
         VEC turn;
         setDmCnt(1);
@@ -698,11 +715,12 @@ void cEm24::em_r1_dm_down()
         motion.addNullMove(move, turn);
         break;
     }
-    case 4:
+    case 4: /* lies there */
         timer = 0;
         emBaseFlg |= EMBASEFLG_2000000;
         rno2++;
-    case 5:
+        /* fall through */
+    case 5: /* sinks slowly; small explosions, after 320 frames the large one, after 380 it is taken away */
         motion.moveMotion();
         emBaseFlgDm |= DMFLG_LIE;
         if (get_motStopTimer())
