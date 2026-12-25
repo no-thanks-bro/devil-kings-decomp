@@ -10,7 +10,7 @@ Match values of `tools/try.py`; "without" = the forced line simply left out.
 - sub_mori `cQue::push`: the search inside of `if (priority != TOP)` 87.5%; the block for the top written twice 72 and 86%; `||` 76%; the search as an inline function 46 to 50%; the test in the `for` 44%.
 - cOption `move_Confirm`: the end written out for cancel, also as an inline function or with `else if`: 97.4%, the compiler joins only from `playSE` on and leaves `b; li a1,2`, the game has one `bnez`. `else { return 0; }` with one end 83%.
 - cPl08 `r1_Attack_ryuha5`: without 97.5% (one `bnel` for `bnez`); `>= 3`, `%= 3`, the sound first, an inline `isFrame()`: worse. `r1_l2Attack`: without 96.8%; the state in a local or `seq` at the top the same; `mat` at the top 85%.
-- r007 (and r009, same code, no mark) `room_TimeEffect`: `time = gameFrame; time += 230;`, `time += 230`, a local for `gameFrame`: 69%. The sum through an inline function (value or reference), a second local, an `int`: 69%; `else if` and an offset added at the end 64%.
+- r007, r009 `room_TimeEffect`: a getter for `gameFrame` 69% (the compiler still makes a `movn`); a local `now` set in each block 94.4% (one copy missing); only `time = N; time += gameFrame;` or `time = N; time = time + gameFrame;` match.
 - cEmGroupInfo `move_act_wait`: every real loop (`do`, `while`, `for`, `while (1)`, `continue`) 88.9%, three `nop` too many: the game has no loop there.
 - Not looked at: cPl02 `r1_Attack_ryuha2`, `include/cParts.h`.
 - cDebug `ftoa`, the `goto end` that all length checks share: `return text;` at each place 81%, also through a local; the first check in the `for` 97.2%.
@@ -35,3 +35,5 @@ Match values of `tools/try.py`; "without" = the forced line simply left out.
 - cMemoryCard, cGallery: a variable that another file uses too must not be declared `extern` in a header that its owner includes: the order of `.bss` follows the first declaration. So `MPoly` is declared in cTitle, and `mcapp.h` has a guard.
 - cCamera `set_motion_frame`, `data = NULL;`: something sets the pointer again between the reads of `file->track[]` and the four starts of the lists, and nobody reads it. `data = file->track;` matches too. Excluded: the pointer used on as the start of any of the four lists, as `value` or as the cursor, `motion` read again.
 - libgs `MappingT32`, `tex0 = 0;` in front of `tex0 |= ...`: not marked, the value is used; `tex0 = 0;` in the `default` of the switch matches too.
+- `tools/permute.py`, 4 minutes each, from the version without the forced line (25 December): cPl `plCameraReq`, cPl08 `r1_Attack_ryuha5`: nothing better in 3,000 versions. cPl08 `r1_l2Attack`: a match only with another unused copy
+  (`u16 ret`), so any variable without a use will do. main `MainGsSetDefDBuffDc`: a chain, 98.1%. r007: 94.4%. Damage `attack_ck`: only an equal score. Not run: cMemory, cMotion2, cPl04 `r1_lAttack`, sub_mori, cOption.

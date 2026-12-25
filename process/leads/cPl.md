@@ -22,4 +22,5 @@ Names that nobody can prove yet, with what is known: `cPl::field_0x1628`, `field
   `cEm06`, `cEnemyHuman`, `cTobiBase`, `RoomBase`, r006, r007, r009 (0x1000, 0x2000, 0x100000, 0x200000).
 - **Kinds of effects:** named. Plain numbers left in `cEvent.cpp` (99, 5, 6, 180) and `r001.cpp` (180).
 - **`ATK_KIND_...`**: named by the step they lead to in `cEmBase::em_dm_ck` and `cPl::Dm_ck()`.
-- Not begun: the GUESS marks and plain numbers of `cPl00` to `cPl20` and `cPlWep*`, the reading of 20 functions. Members still `field_0x...` in the headers of the players are all marked as unused or only written, but for `cPl.h` 432 to 462 (not looked at).
+- Parts of the body: `PL_PARTS_...` in `cPl.h`, from `jntNo`, the same for all 21 players. Parts without a name yet: 4, 5, 9, 10, 14, 15, 18, 21 to 24, 29, 30. The right and left side stay a guess.
+- Left: members `field_0x...` of `cPl.h`; the players' effects marked GUESS (`EFF_SP_LOOP` ...) need a look at the picture; the character numbers in `cPl.cpp` and `cPlMain.cpp` (`get_PlId() == 13`) are plain; braces of initialisers are written `{0, 0}` and `{ 0, 0 }` in about equal numbers in the whole source.
