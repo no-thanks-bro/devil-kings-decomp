@@ -1,4 +1,5 @@
-/* The map of the war: the battles of the other lords, the attacks on the player, and the choice of whom he attacks. */
+/* The map screen of the story mode. It shows the battles between the other lords and the attacks on the player; then
+   the player chooses which lord to attack. The weapon select screen follows. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -31,8 +32,9 @@
 enum
 {
     FILE_STAGE_SELECT_ID = 0x123,
-    FILE_PL_PICTURE = 0x153, /* the picture of LORD_MASAMUNE, which the file names; the others stand round it */
-    FILE_TITLE = 0x24D,      /* the one of the first stage: ControlAsyncLoad() loads the right one */
+    FILE_PL_PICTURE = 0x153, /* the picture of LORD_MASAMUNE, which the file of the screen names; the files of the
+                                other characters follow the same order */
+    FILE_TITLE = 0x24D,      /* the title of the first stage: ControlAsyncLoad() loads the right one */
     FILE_MSG_TOP = 0x4AB,
     FILE_MSG_FONT = 0x4AF,
     SE_MSG = 2,
@@ -43,17 +45,17 @@ enum
     SE_CPU_BATTLE_END = 0x36,
     SE_MSG_2 = 0x10,
     STREAM_CPU_BATTLE = 0xBC7,
-    SE_SLIDE = 0x20, /* the lords come in */
+    SE_SLIDE = 0x20, /* the lords slide in */
     EFFECT_AURA = 0x4E2,
     EFFECT_AURA_HOUJO = 0x4E3,
     EFFECT_AURA_ODA = 0x4E4,
     EFFECT_CONQUEST = 0x4E5,
     EFFECT_CONQUEST_END = 0x4E6,
-    /* The texts over the map. Those of the battles of the CPU: MSG_LORD_MAX for each lord who wins, one for each lord who loses.
-       They begin with "Lark's army has invaded Azure Dragon's territory." */
+    /* The texts over the map. Those of the battles between lords of the CPU: MSG_LORD_MAX texts for each attacker,
+       one for each defender. The first ones are like "Lark's army has invaded Azure Dragon's territory." */
     MSG_LORD_MAX = 15,
     MSG_CPU_BATTLE_END = 210, /* "Azure Dragon defeated." */
-    MSG_DEFEATED = 420,       /* the same for the lord whom the player has beaten */
+    MSG_DEFEATED = 420,       /* the same for the lord whom the player has defeated */
     MSG_SUBJUGATED = 440,     /* "Lark's territory subjugated." */
     MSG_ATTACK_1 = 500,       /* "An unknown enemy approaches." */
     MSG_ATTACK_2 = 501,
@@ -61,12 +63,12 @@ enum
     MSG_HONNOUJI_2_2 = 503,
     MSG_HONNOUJI_1 = 504,     /* "Let the banquet of death begin." */
     MSG_HONNOUJI_2 = 505,
-    MSG_SHINGEN_FLED = 555, /* he has lost one of his two countries */
+    MSG_SHINGEN_FLED = 555, /* "Red Minotaur's army has fled.": he has lost one of his two territories */
     MSG_SHINGEN_PART = 556,
-    MSG_CPU_COUNTER = 600, /* the same two groups once more, but the loser has attacked first: "Azure Dragon's army has attacked
-                              Lark's territory.", "Counterattack against Azure Dragon successful." */
+    MSG_CPU_COUNTER = 600, /* the same two groups again, but the loser has attacked first: "Azure Dragon's army has
+                              attacked Lark's territory." */
     MSG_DEFENDED = 520, /* "Successfully defended homeland." */
-    MSG_EMPTY = 521     /* a text without a word */
+    MSG_EMPTY = 521     /* a text without words */
 };
 
 /* Textures in the file */
@@ -83,9 +85,9 @@ enum
 
 #define PL_LEVEL_PARAM Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param
 
-#define COUNTRY_ALL ((1 << COUNTRY_MAX) - 1) /* a bit for each country */
+#define COUNTRY_ALL ((1 << COUNTRY_MAX) - 1) /* one bit per territory */
 
-/* An effect begins or ends when it was asked for. */
+/* Starts or stops an effect on request. */
 #define EFFECT_REQUEST(wk) \
     if ((wk)->request == 1) { \
         (wk)->request = 0; \
@@ -110,7 +112,7 @@ cStageSelect::~cStageSelect()
 {
 }
 
-/* Returns 1 when the screen is over. */
+/* Returns 1 when the screen is finished. */
 int cStageSelect::execute()
 {
     int end = 0;
@@ -199,7 +201,7 @@ int cStageSelect::execute()
     return end;
 }
 
-/* The countries burn: those of the lord who was attacked, or the player's own. */
+/* The fire on the territories of the lord who was attacked, or on the player's own. */
 void cStageSelect::FireProcessing()
 {
     SSWk *wk = &fireWk;
@@ -233,7 +235,7 @@ void cStageSelect::FireProcessing()
     }
 }
 
-/* The glow of the countries of the player, of Houjo and of the Oda, each in its colour. */
+/* The glow on the territories of the player, of Houjo and of the Oda, each in its own colour. */
 void cStageSelect::AuraProcessing()
 {
     s16 n;
@@ -299,10 +301,10 @@ void cStageSelect::AuraProcessing()
     }
 }
 
-/* The effect lies so far from the point of its country */
+/* The distance of the effect from the point of its territory */
 f32 AuraEffCorrectData[2] = { 6.0f, 6.0f };
 
-/* An effect on a country. */
+/* Plays an effect on a territory. */
 void cStageSelect::SetupAuraEffect(u32 no, u16 country, s8 priority)
 {
     VEC pos;
@@ -314,7 +316,7 @@ void cStageSelect::SetupAuraEffect(u32 no, u16 country, s8 priority)
     playEffectID(no, pos, priority, 0);
 }
 
-/* The effect on each country that was won just now */
+/* The effect on each territory that was just won */
 void cStageSelect::ConquestProcessing()
 {
     s16 i;
@@ -336,7 +338,7 @@ void cStageSelect::ConquestProcessing()
                 SetupAuraEffect(EFFECT_CONQUEST, wk->kind, 23);
             }
             break;
-        case CONQUEST_GLOW_LAST: /* another one at the end */
+        case CONQUEST_GLOW_LAST: /* a different effect at the end */
             wk->timer--;
             if (wk->timer <= 0) {
                 wk->timer = 1;
@@ -355,7 +357,7 @@ void cStageSelect::ConquestProcessing()
     }
 }
 
-/* The countries of the lord on whom the cursor stands */
+/* The effect on the territories of the lord under the cursor */
 void cStageSelect::SelectProcessing()
 {
     SSWk *wk = &selectWk;
@@ -378,7 +380,7 @@ void cStageSelect::SelectProcessing()
     }
 }
 
-/* The same when he is chosen */
+/* The same effect once the lord is chosen */
 void cStageSelect::DecideProcessing()
 {
     SSWk *wk = &decideWk;
@@ -419,7 +421,7 @@ void cStageSelect::DecideProcessing()
         work[WORK_GAUGE_LEVEL + i].w = gauge[i]; \
     }
 
-/* Builds the screen. Game.stageSelectStart tells with which step it begins. */
+/* Builds the screen. Game.stageSelectStart decides the first step. */
 void cStageSelect::init()
 {
     VEC xywh;
@@ -542,7 +544,7 @@ void cStageSelect::init()
     case cGame::START_MAP:
         step = STEP_MAIN;
         conquestFlag = 0;
-        goto map_start; /* the map begins as after a result */
+        goto map_start; /* the lords are on the screen from the start here too */
     case cGame::START_AFTER_RESULT_2:
         step = STEP_AFTER_RESULT_2;
     map_start:
@@ -576,7 +578,8 @@ void cStageSelect::init()
         break;
     case cGame::START_AFTER_DEFENCE:
         step = STEP_AFTER_DEFENCE;
-        bit = 1; /* FAKE: not used here; without it the 1 below lies in another register */
+        bit = 1; /* FAKE: bit is not used in this case. Proven is only that the 1 in the lines below is held in the
+                    register of bit, not how the source put it there. */
         conquestFlag = 0;
         work[WORK_HEAD_CONQUEST].request = 1;
         work[WORK_HEAD_CONQUEST].action = SS_ON;
@@ -584,7 +587,7 @@ void cStageSelect::init()
         break;
     case cGame::START_HONNOUJI:
         step = STEP_HONNOUJI;
-        bit = 1; /* FAKE: not used here; without it the 1 below lies in another register */
+        bit = 1; /* FAKE: bit is not used in this case, see START_AFTER_DEFENCE */
         work[WORK_HEAD_CONQUEST].request = 1;
         work[WORK_HEAD_CONQUEST].action = SS_ON;
         work[WORK_HEAD_CONQUEST].timer = 0;
@@ -595,7 +598,7 @@ void cStageSelect::init()
         break;
     case cGame::START_HONNOUJI_2:
         step = STEP_HONNOUJI_2;
-        bit = 1; /* FAKE: not used here; without it the 1 below lies in another register */
+        bit = 1; /* FAKE: bit is not used in this case, see START_AFTER_DEFENCE */
         work[WORK_HEAD_CONQUEST].request = 1;
         work[WORK_HEAD_CONQUEST].action = SS_ON;
         work[WORK_HEAD_CONQUEST].timer = 0;
@@ -630,14 +633,14 @@ void cStageSelect::init()
     move_ss_work();
 }
 
-/* The player chooses whom he attacks. */
+/* The player chooses which lord to attack. */
 void cStageSelect::main()
 {
     commonMove();
     move();
 }
 
-/* Back from a battle: the countries that the player has won change their colour, then the next battle of the CPU is looked for. */
+/* Back from a battle: the territories that the player has won change their colour, then the next battle of the CPU is looked for. */
 void cStageSelect::after_result_main()
 {
     s16 i;
@@ -645,7 +648,7 @@ void cStageSelect::after_result_main()
 
     commonMove();
     switch (moveStep) {
-    case MOVE_STEP_START: /* until the text about the beaten lord comes; STEP_AFTER_RESULT_2 has none */
+    case MOVE_STEP_START: /* until the text about the defeated lord appears; STEP_AFTER_RESULT_2 has no text */
         if (step == STEP_AFTER_RESULT_2) {
             moveStep = RESULT_CHANGE;
             subStep = RESULT_NEXT;
@@ -674,13 +677,13 @@ void cStageSelect::after_result_main()
             break;
         }
         break;
-    case RESULT_CHANGE: /* the countries change hands */
+    case RESULT_CHANGE: /* the territories change hands */
         switch (subStep) {
         case SUB_STEP_START:
             subStep++;
             timer = 90;
             break;
-        case RESULT_WAIT: /* until the countries that were won flash */
+        case RESULT_WAIT: /* until the territories that were won begin to flash */
             timer--;
             if (timer <= 0) {
                 subStep++;
@@ -720,7 +723,7 @@ void cStageSelect::after_result_main()
                 }
             }
             break;
-        case RESULT_OWN_WAIT: /* until all countries of the player flash */
+        case RESULT_OWN_WAIT: /* until all territories of the player begin to flash */
             timer--;
             if (timer <= 0) {
                 subStep++;
@@ -756,12 +759,12 @@ void cStageSelect::after_result_main()
                     subStep++;
             }
             break;
-        case RESULT_NEXT: /* who fights next? */
+        case RESULT_NEXT: /* chooses what follows: a battle of the CPU, an attack on the player, or the player's choice */
             for (i = 0; i < GENERAL_MAX; i++)
                 generalBackup[i] = SELECT_PLAYER.general[i];
             for (i = 0; i < COUNTRY_MAX; i++)
                 countryBackup[i] = SELECT_PLAYER.country[i];
-            /* for the developers: with the button up the player is attacked at once */
+            /* debug: holding up starts an attack on the player at once */
             if (Flg_ck(Sys.debugFlag, DBG_CPU_DATA) && (pad.on & SCE_PADLup)) {
                 step = STEP_DEFENCE;
                 moveStep = MOVE_STEP_START;
@@ -790,14 +793,14 @@ void cStageSelect::after_result_main()
     move_ss_work();
 }
 
-/* The player has defended his countries: the fire goes out, then the next battle of the CPU is looked for. */
+/* The player has defended his territories: the fire goes out, then the next battle of the CPU is looked for. */
 void cStageSelect::after_defence_main()
 {
     s16 i;
 
     commonMove();
     switch (moveStep) {
-    case MOVE_STEP_START: /* the fire burns, then the text comes */
+    case MOVE_STEP_START: /* the fire burns, then the text appears */
         switch (subStep) {
         case SUB_STEP_START:
             subStep++;
@@ -837,7 +840,7 @@ void cStageSelect::after_defence_main()
                 fireWk.action = SS_OFF;
             }
             break;
-        case DEFENDED_FIRE_OUT: /* until the text goes */
+        case DEFENDED_FIRE_OUT: /* until the text disappears */
             timer--;
             if (timer <= 0) {
                 subStep++;
@@ -855,7 +858,7 @@ void cStageSelect::after_defence_main()
                     subStep++;
             }
             break;
-        case DEFENDED_NEXT: /* who fights next? */
+        case DEFENDED_NEXT: /* chooses what follows: a battle of the CPU, an attack on the player, or the player's choice */
             for (i = 0; i < GENERAL_MAX; i++)
                 generalBackup[i] = SELECT_PLAYER.general[i];
             for (i = 0; i < COUNTRY_MAX; i++)
@@ -878,7 +881,7 @@ void cStageSelect::after_defence_main()
     move_ss_work();
 }
 
-/* The player is attacked: a warning, his countries burn, then the battle on his own ground begins without a choice. */
+/* The player is attacked: a warning, his territories burn, then the battle in his own territory starts without a choice. */
 void cStageSelect::defence_main()
 {
     static u32 stage;
@@ -956,7 +959,7 @@ void cStageSelect::defence_main()
             }
         }
         break;
-    case ATTACK_MSG_2: /* the second one, in the same way */
+    case ATTACK_MSG_2: /* the second text, in the same way */
         timer--;
         if (timer < 210) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -971,7 +974,7 @@ void cStageSelect::defence_main()
             }
         }
         break;
-    case ATTACK_SLIDE: /* the panel comes in */
+    case ATTACK_SLIDE: /* the panel slides in */
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -994,7 +997,7 @@ void cStageSelect::defence_main()
             }
         }
         break;
-    case ATTACK_VOICE: /* the character speaks, and the stage is chosen */
+    case ATTACK_VOICE: /* the voice of the player's character; the stage is set */
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1025,7 +1028,7 @@ void cStageSelect::defence_main()
     move_ss_work();
 }
 
-/* The same for the fire */
+/* The distance of the fire from the point of its territory */
 f32 FireEffCorrectData[2] = { 12.0f, 12.0f };
 
 void cStageSelect::SetupFireEffect(u32 no, u16 country, s8 priority)
@@ -1039,7 +1042,7 @@ void cStageSelect::SetupFireEffect(u32 no, u16 country, s8 priority)
     playEffectID(no, pos, priority, 0);
 }
 
-/* A battle on top at the end of the war, as in defence_main(): against Nobunaga, or against Mitsuhide, who has betrayed him. */
+/* An extra battle at the end of the war, shown like defence_main(): against Nobunaga, or against Mitsuhide, who has betrayed him. */
 void cStageSelect::honnouji_main()
 {
     static u32 stage;
@@ -1139,7 +1142,7 @@ void cStageSelect::honnouji_main()
             }
         }
         break;
-    case ATTACK_MSG_2: /* the second one, in the same way */
+    case ATTACK_MSG_2: /* the second text, in the same way */
         timer--;
         if (timer < 210) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -1154,7 +1157,7 @@ void cStageSelect::honnouji_main()
             }
         }
         break;
-    case ATTACK_SLIDE: /* the panel comes in */
+    case ATTACK_SLIDE: /* the panel slides in */
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1170,7 +1173,7 @@ void cStageSelect::honnouji_main()
             SndSE.seReq2D(Game.get_core0BankNo(), SE_SLIDE, 0);
         }
         break;
-    case ATTACK_VOICE: /* the character speaks, and the stage is chosen */
+    case ATTACK_VOICE: /* the voice of the player's character; the stage is set */
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1213,7 +1216,7 @@ void cStageSelect::honnouji_main()
     move_ss_work();
 }
 
-/* One lord of the CPU attacks another one and takes his countries; then the next battle is looked for. */
+/* One lord of the CPU attacks another one and takes his territories; then the next battle is looked for. */
 void cStageSelect::cpu_battle_main()
 {
     s16 i;
@@ -1237,7 +1240,7 @@ void cStageSelect::cpu_battle_main()
         bg[BG_ATTACKING].kind = SLIDE_ATTACKING_IN;
         bg[BG_ATTACKING].timer = 40;
         break;
-    case CPU_READ: /* until it is read; the swords come on the countries of both */
+    case CPU_READ: /* until the text is read; swords appear on the territories of both lords */
         timer--;
         if (timer == 40) {
             for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
@@ -1267,7 +1270,7 @@ void cStageSelect::cpu_battle_main()
             }
         }
         break;
-    case CPU_FIRE: /* the countries of the lord who is attacked burn; at the end they change hands */
+    case CPU_FIRE: /* the territories of the defender burn; at the end they change hands */
         timer--;
         if (timer < 10) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -1306,13 +1309,13 @@ void cStageSelect::cpu_battle_main()
             flash[FLASH_LOSER].action = FLASH_START;
             flash[FLASH_LOSER].timer = 0;
         }
-        /* in each frame of the wait, so the time begins anew: it goes 40 frames after the last one */
+        /* requested again in every frame of the wait, so its timer restarts: the word leaves 40 frames after the last request */
         bg[BG_ATTACKING].request = 1;
         bg[BG_ATTACKING].action = BG_ACTION_MOVE;
         bg[BG_ATTACKING].kind = SLIDE_ATTACKING_OUT;
         bg[BG_ATTACKING].timer = 40;
         break;
-    case CPU_FLASH: /* the countries of both flash, then the text: who has won */
+    case CPU_FLASH: /* the territories of both lords flash, then the text: who has won */
         if (flashState[FLASH_LOSER] == FLASH_END) {
             moveStep++;
             timer = 120;
@@ -1321,7 +1324,7 @@ void cStageSelect::cpu_battle_main()
             SndSE.seReq2D(Game.get_core0BankNo(), SE_CPU_BATTLE_END, 0);
         }
         break;
-    case CPU_READ_END: /* until it is read, then who fights next? */
+    case CPU_READ_END: /* until the text is read; then chooses what follows, as RESULT_NEXT */
         timer--;
         if (timer < 90) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -1360,7 +1363,7 @@ void cStageSelect::cpu_battle_main()
     move_ss_work();
 }
 
-/* The lords come in from the right before the player chooses. */
+/* The lords slide in from the right before the player chooses. */
 void cStageSelect::before_main()
 {
     s16 i;
@@ -1376,7 +1379,7 @@ void cStageSelect::before_main()
         work[WORK_HEAD_CONQUEST].action = SS_OFF;
         work[WORK_HEAD_CONQUEST].timer = 0;
         /* fall through */
-    case BEFORE_SLIDE: /* until the lords come in */
+    case BEFORE_SLIDE: /* until the lords slide in */
         timer--;
         if (timer <= 0) {
             moveStep = MOVE_STEP_END;
@@ -1411,10 +1414,10 @@ void cStageSelect::before_main()
     move_ss_work();
 }
 
-/* The player has chosen: his voice, the stage of the lord, and the stream ends; or the cursor moves. */
+/* The cross button chooses the lord: the voice, the stage of the lord, and the music fades out. Otherwise the cursor moves. */
 void cStageSelect::move()
 {
-    /* not used, as rink_room of cPlayerSelect */
+    /* not used, like rink_room of cPlayerSelect */
     u8 convert[19][2] = {
         { 0, 0 }, { 1, 1 }, { 2, 2 }, { 3, 3 }, { 4, 4 }, { 5, 5 }, { 6, 6 }, { 7, 7 }, { 8, 8 }, { 9, 9 },
         { 10, 10 }, { 11, 11 }, { 12, 12 }, { 13, 13 }, { 14, 14 }, { 15, 15 }, { 16, 16 }, { 0, 17 }, { 18, 18 }
@@ -1439,7 +1442,8 @@ void cStageSelect::move()
             stage = special;
             Game.selectRoom = special;
         } else {
-            special = STAGE_NONE; /* FAKE: it is that already */
+            special = STAGE_NONE; /* FAKE: special is STAGE_NONE already. Proven is only that something stood here
+                                     that leaves no instructions, not what it was. */
         }
         Game.set_roomNo(stage);
         switch (SELECT_PLAYER.extraStage) {
@@ -1465,7 +1469,7 @@ void cStageSelect::move()
     }
 }
 
-/* The message appears or goes away; nothing asks for it. */
+/* Fades the message in or out; nothing requests it. */
 void cStageSelect::LetterAlphaTransaction()
 {
     switch (msg[0].fade.action) {
@@ -1493,7 +1497,7 @@ void cStageSelect::LetterAlphaTransaction()
 /* Frames until the parts of the title appear */
 u16 exit_title_time_data[8] = { 20, 15, 0, 0, 0, 0, 0, 0 };
 
-/* The countries flash, the title of the battle falls on the screen, then the choice of the weapons comes. */
+/* The territories flash, the title of the battle falls onto the screen, then the weapon select screen follows. */
 void cStageSelect::exit()
 {
     s16 i;
@@ -1508,7 +1512,7 @@ void cStageSelect::exit()
             moveStep++;
             timer = 15;
             Game.lordEscapes = 0;
-            /* Shingen flees to his second country, but not always */
+            /* Shingen may flee to his second territory */
             if (selectLord == LORD_SHINGEN && Game.selectPlayerNo != LORD_KENSHIN && CheckEscapeMODE() &&
                 (SELECT_PLAYER.general[LORD_SHINGEN].countryFlag & SHINGEN_COUNTRIES) == SHINGEN_COUNTRIES) {
                 u32 num = research_force_number();
@@ -1518,7 +1522,7 @@ void cStageSelect::exit()
             }
         }
         break;
-    case EXIT_WAIT: /* until the countries flash */
+    case EXIT_WAIT: /* until the territories flash */
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1537,13 +1541,13 @@ void cStageSelect::exit()
             }
         }
         break;
-    case EXIT_FLASH: /* the countries that are attacked */
+    case EXIT_FLASH: /* the territories that are attacked flash */
         if (flashState[FLASH_ATTACK] == FLASH_END) {
             moveStep++;
             timer = 30;
         }
         break;
-    case EXIT_TITLE_WAIT: /* until the title comes */
+    case EXIT_TITLE_WAIT: /* until the title appears */
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1557,7 +1561,7 @@ void cStageSelect::exit()
             isTitleEnd = 0;
         }
         break;
-    case EXIT_TITLE: /* it falls and shakes */
+    case EXIT_TITLE: /* the title falls and shakes */
         if (isTitleEnd == 1) {
             moveStep++;
             work[WORK_TITLE].request = 1;
@@ -1567,7 +1571,7 @@ void cStageSelect::exit()
             timer = 20;
         }
         break;
-    default: /* a pause, then the choice of the weapons */
+    default: /* a pause, then the weapon select screen */
         timer--;
         if (timer < 0) {
             step = STEP_RELEASE;
@@ -1580,7 +1584,7 @@ void cStageSelect::exit()
     move_ss_work();
 }
 
-/* Returns 1 when a beaten lord may escape: in the first four battles, and while the player does not hold the Mikatagahara. */
+/* Returns 1 when a defeated lord may escape: in the first four battles, and while the player does not hold Mikatagahara. */
 int cStageSelect::CheckEscapeMODE()
 {
     if (Game.gameMode == cGame::GAME_MODE_FREE)
@@ -1590,7 +1594,7 @@ int cStageSelect::CheckEscapeMODE()
     return SELECT_PLAYER.battleNum[Game.mode] < 4;
 }
 
-/* The screen gets dark, and all is given back. */
+/* The screen fades to black, then everything is released. */
 void cStageSelect::release()
 {
     s16 i;
@@ -1605,7 +1609,7 @@ void cStageSelect::release()
         blackOut.field_0x04 = 1;
         SetupOmikujiType();
         /* fall through */
-    case RELEASE_DARK: /* until the screen is dark */
+    case RELEASE_DARK: /* until the screen is black */
         if (blackOut.state == SSBlackOut::STATE_END) {
             mlTsbStopAll();
             mlSeStopAll();
@@ -1648,7 +1652,7 @@ void cStageSelect::release()
     }
 }
 
-/* The lot that is drawn for the extra difficulty */
+/* Draws the lot for the extra difficulty. */
 void cStageSelect::SetupOmikujiType()
 {
     if (SELECT_PLAYER.difficulty[Game.mode] == DIFFICULTY_EXTRA) {
@@ -1665,7 +1669,7 @@ void cStageSelect::SetupOmikujiType()
     SELECT_PLAYER.difficultyExtra[Game.mode] = OmikujiDiffData[Game.omikujiType];
 }
 
-/* A lord revolts: he serves nobody any more and takes his countries back. Nothing calls it. */
+/* A lord revolts: he serves nobody any more and takes his territories back. Nothing calls it. */
 void cStageSelect::setup_Muhon(u8 no)
 {
     s8 i;
@@ -1683,7 +1687,7 @@ void cStageSelect::setup_Muhon(u8 no)
     }
 }
 
-/* Returns how many lords have a country. */
+/* Returns how many lords have a territory. */
 int cStageSelect::research_force_number()
 {
     s8 i;
@@ -1700,7 +1704,7 @@ int cStageSelect::research_force_number()
     return num;
 }
 
-/* A player who is one of the Oda holds the countries of all of them. */
+/* If the character is one of the Oda, he gets the territories of all of them, and 1 is returned. */
 int cStageSelect::CheckODATroops(u16 no)
 {
     switch (no) {
@@ -1719,7 +1723,7 @@ int cStageSelect::CheckODATroops(u16 no)
     return 0;
 }
 
-/* Returns 1 when both belong to the Oda. */
+/* Returns 1 when both characters belong to the Oda. */
 int cStageSelect::CheckODATroops2(u8 no, u8 no2)
 {
     switch (no) {
@@ -1743,7 +1747,7 @@ int cStageSelect::CheckODATroops2(u8 no, u8 no2)
     return 0;
 }
 
-/* Returns 1 for a lord of the Oda. */
+/* Returns 1 for a character of the Oda. */
 int cStageSelect::CheckODATroops3(u16 no)
 {
     switch (no) {
@@ -1758,7 +1762,7 @@ int cStageSelect::CheckODATroops3(u16 no)
     return 0;
 }
 
-/* Returns a bit for each country that this lord can attack: the neighbours of his own ones, or those of all living lords. */
+/* Returns the territories that this lord can attack, one bit each: the neighbours of his own, or with isAnywhere those of all living lords. */
 int cStageSelect::research_next_country(u8 no, u8 isAnywhere)
 {
     s16 i;
@@ -1793,8 +1797,9 @@ int cStageSelect::research_next_country(u8 no, u8 isAnywhere)
     }
 }
 
-/* Returns the first one of these countries whose lord is weaker than rank and neither the player, nor his master, nor an ally of
-   cpuNo; 0xFF = none. isAnywhere: allies too. */
+/* Returns the first of these territories that can be attacked, 0xFF = none: its owner has a larger rank number, which
+   means weaker, and is neither the player, nor the player's master, nor an ally of cpuNo. isAnywhere: allies are
+   attacked too. */
 int cStageSelect::research_battle_country(u8 rank, u32 countryFlag, u8 isAnywhere)
 {
     s8 i;
@@ -1820,11 +1825,11 @@ int cStageSelect::research_battle_country(u8 rank, u32 countryFlag, u8 isAnywher
     return 0xFF;
 }
 
-/* What the last search for an attack of the CPU found */
+/* The results of the last search for an attack of the CPU */
 u32 next_c;
 u32 battle_c;
 
-/* Looks for a lord who attacks another one, and gives him the countries. Returns 0 when there is no battle. */
+/* Looks for a lord who attacks another one, and gives him the territories. Returns 0 when there is no battle. */
 int cStageSelect::setup_CPU_battle()
 {
     s16 n;
@@ -1873,7 +1878,7 @@ int cStageSelect::setup_CPU_battle()
     return 0;
 }
 
-/* The lists of the countries of both lords, and who held each country. */
+/* Stores the territories of both lords, and the owner of each territory. */
 void cStageSelect::setup_WinLose_country_list()
 {
     s16 i;
@@ -1898,8 +1903,8 @@ void cStageSelect::setup_WinLose_country_list()
     }
 }
 
-/* Returns 1 when this lord attacks now; count: how many were asked before him; when all had their turn,
-   each one who is alive and serves nobody does. */
+/* Returns 1 when this lord attacks now. count: how many lords were asked before; once it reaches GENERAL_MAX, chance
+   no longer decides. A lord who serves another one never attacks. */
 int cStageSelect::check_worthy_CPU(u8 no, s16 count)
 {
     u32 rnd;
@@ -1918,7 +1923,7 @@ int cStageSelect::check_worthy_CPU(u8 no, s16 count)
     return 0;
 }
 
-/* Moves the parts of the list and makes a new one of those that go on. */
+/* Moves the parts in the list and makes the list of the parts for the next frame. */
 void cStageSelect::move_ss_work()
 {
     VEC xywh;
@@ -2201,7 +2206,7 @@ void cStageSelect::ss_w_SetTex(SSWk *wk)
     }
 }
 
-/* Is there from the start, or shown and hidden. */
+/* A part that is visible from the start, or shown and hidden on request. */
 void cStageSelect::ss_w_prog_type00(SSWk *wk)
 {
     switch (wk->step) {
@@ -2231,7 +2236,7 @@ void cStageSelect::ss_w_prog_type00(SSWk *wk)
     }
 }
 
-/* Is shown and hidden; KIND_HOMELAND goes to the place of the player's country, KIND_ARROW is there only for a while. */
+/* A part that is shown and hidden; KIND_HOMELAND goes to the player's territory, KIND_ARROW is visible only for a moment. */
 void cStageSelect::ss_w_prog_type01(SSWk *wk)
 {
     switch (wk->step) {
@@ -2268,7 +2273,7 @@ void cStageSelect::ss_w_prog_type01(SSWk *wk)
     }
 }
 
-/* A country on the map: its point has the colour of its lord, or it flashes. */
+/* A territory on the map: its point has the colour of its lord, or flashes. */
 void cStageSelect::ss_w_prog_type02(SSWk *wk)
 {
     if (wk->request) {
@@ -2347,7 +2352,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
         wk->subStep = MAP_SELECT_WAIT;
     }
     switch (wk->step) {
-    case MAP_STEP_WAIT: /* then the point goes */
+    case MAP_STEP_WAIT: /* until the timer ends, then the point is hidden */
         wk->timer--;
         if (wk->timer <= 0) {
             wk->step++;
@@ -2381,7 +2386,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
             break;
         }
         break;
-    case MAP_STEP_ATTACK: /* flashes as MAP_SELECT until the attack begins to flash */
+    case MAP_STEP_ATTACK: /* flashes like MAP_SELECT until FLASH_ATTACK starts */
         if (wk->subStep == MAP_SELECT_WAIT) {
             if (flashState[FLASH_ATTACK] == FLASH_WAIT)
                 poly4FT[wk->polyNo]->SetRgba(flash[FLASH_SELECT].rgba);
@@ -2392,7 +2397,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
     case MAP_STEP_OWN:
         poly4FT[wk->polyNo]->SetRgba(flash[wk->arg].rgba);
         break;
-    case MAP_STEP_WIN: /* flashes, then takes the colour of the lord who has won */
+    case MAP_STEP_WIN: /* flashes, then takes the colour of the winner */
         if (flashState[wk->arg] == FLASH_END) {
             wk->request = 0;
             wk->step = MAP_STEP_STAY;
@@ -2404,7 +2409,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
                 poly4FT[wk->polyNo]->SetRgba(flash[wk->arg].rgba);
         }
         break;
-    case MAP_STEP_LOSE: /* the same */
+    case MAP_STEP_LOSE: /* flashes, then takes the colour of the winner too */
         if (flashState[wk->arg] == FLASH_END) {
             wk->request = 0;
             wk->step = MAP_STEP_STAY;
@@ -2421,7 +2426,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
     }
 }
 
-/* The colours go from one to the other and back again, for all the countries that flash together. */
+/* Fades each flashing colour to its second value and back; all territories that flash together share one. */
 void cStageSelect::FlashColorProcessing()
 {
     s16 i;
@@ -2498,7 +2503,7 @@ void cStageSelect::FlashColorProcessing()
             wk->timer--;
             if (wk->timer <= 0) {
                 wk->timer = 0;
-                /* his countries take the colour of the winner */
+                /* the territories of the loser take the colour of the winner */
                 if (i == FLASH_LOSER)
                     data = &FlashColorData[FLASH_DATA_LORD + cpuNo];
                 to = data->to[0].rgba;
@@ -2548,7 +2553,7 @@ void cStageSelect::FlashColorProcessing()
     }
 }
 
-/* The next colour of a country that flashes, SSWk::arg counts them. Returns 0 behind the last one. Nothing calls it. */
+/* Sets the next colour of a territory that flashes; SSWk::arg counts them. Returns 0 after the last one. Nothing calls it. */
 int cStageSelect::setup_MAP_flash_color(SSWk *wk, u8 no)
 {
     VEC rgba;
@@ -2575,7 +2580,7 @@ int cStageSelect::setup_MAP_flash_color(SSWk *wk, u8 no)
     }
 }
 
-/* The colour of a lord's countries */
+/* Gets the colour of a lord's territories. */
 void cStageSelect::setup_MAP_color(SSWk *wk, u8, u16 lord, VEC &rgba)
 {
     for (s16 i = 0; i < 3; i++)
@@ -2583,7 +2588,7 @@ void cStageSelect::setup_MAP_color(SSWk *wk, u8, u16 lord, VEC &rgba)
     rgba[3] = 127.0f;
 }
 
-/* Comes to its place; no part has this type. */
+/* A part that slides to its position; no part has this type. */
 void cStageSelect::ss_w_prog_type03(SSWk *wk)
 {
     VEC uv;   /* not used */
@@ -2615,7 +2620,7 @@ void cStageSelect::ss_w_prog_type03(SSWk *wk)
     }
 }
 
-/* Is shown and hidden, or its alpha goes up and down again and again: the red light while the player is attacked. */
+/* A part that is shown and hidden, or whose alpha rises and falls all the time: the red light while the player is attacked. */
 void cStageSelect::ss_w_prog_type04(SSWk *wk)
 {
     if (wk->request == 1) {
@@ -2674,7 +2679,7 @@ void cStageSelect::ss_w_prog_type04(SSWk *wk)
             break;
         }
         break;
-    case SS_STEP_FADE_OUT: /* darker, then back to brighter, again and again */
+    case SS_STEP_FADE_OUT: /* fades out, then in again, without an end */
         wk->timer--;
         if (wk->timer <= 0) {
             wk->timer = 1;
@@ -2707,7 +2712,7 @@ void cStageSelect::ss_w_prog_type04(SSWk *wk)
     }
 }
 
-/* Sets only the alpha of a picture. */
+/* Sets only the alpha of an image. */
 void cStageSelect::FadeOut_Alpha(SSWk *wk, f32 alpha)
 {
     VEC rgba;
@@ -2722,7 +2727,7 @@ f32 ss_type05_data[][8] = {
     { 512.0f, 1.0f, 512.0f, 512.0f, 0.0f, 20.0f, 0.0f, 10.0f },
 };
 
-/* Opens: grows to its size. The band behind the title. */
+/* A part that grows to its size: the bar behind the title. */
 void cStageSelect::ss_w_prog_type05(SSWk *wk)
 {
     f32 *data;
@@ -2761,15 +2766,15 @@ void cStageSelect::ss_w_prog_type05(SSWk *wk)
         if (move_widthXY(wk) == 0)
             wk->step = SS_STEP_END;
         break;
-    default: /* is asked for again */
+    default: /* until it is requested again */
         if (wk->request == 1)
             wk->step = OPEN_WAIT;
         break;
     }
 }
 
-/* The panel of a lord with a picture of the battle; kind: its place in the row. The first one is
-   bright, the others are dark, and they change places. */
+/* The panel of a lord with a picture of the stage; kind: its index in the row. The first panel is bright, the others
+   are dark; they change places when the player turns the row. */
 void cStageSelect::ss_w_prog_type06(SSWk *wk)
 {
     static int texOld; /* not used */
@@ -2886,7 +2891,7 @@ void cStageSelect::ss_w_prog_type06(SSWk *wk)
                 wk->step++;
         }
         break;
-    case PANEL_STEP_MOVE: /* until it is at the next place */
+    case PANEL_STEP_MOVE: /* until it is at its next position */
         if (move_XY(wk) == 0) {
             if (move_widthXY(wk) == 0) {
                 wk->step = SS_STEP_ON;
@@ -2904,7 +2909,7 @@ void cStageSelect::ss_w_prog_type06(SSWk *wk)
     }
 }
 
-/* Shingen has two countries: chooses the one that is nearer to the player, and returns its place. */
+/* Shingen can have two territories: chooses the one that is nearer to the player, and returns its STAGE_PLACE. */
 int cStageSelect::SelectSHINGENStage()
 {
     int flag = SELECT_PLAYER.general[LORD_SHINGEN].countryFlag;
@@ -2927,7 +2932,7 @@ int cStageSelect::SelectSHINGENStage()
     return PLACE_KAWANAKAJIMA_A;
 }
 
-/* Frames until each panel moves; to the left they depend on the number of the panels. */
+/* Frames until each panel moves; to the left they depend on the number of panels. */
 u16 StagePanelNextPosTimeDataR[cStageSelect::PANEL_MAX] = { 0, 0, 0, 0, 0 };
 u16 StagePanelNextPosTimeDataL[cStageSelect::PANEL_MAX][cStageSelect::PANEL_MAX] = {
     { 0, 0, 0, 0, 0 },
@@ -2937,7 +2942,7 @@ u16 StagePanelNextPosTimeDataL[cStageSelect::PANEL_MAX][cStageSelect::PANEL_MAX]
     { 0, 1, 2, 3, 4 },
 };
 
-/* How the panel moves to the place next to it. */
+/* Sets how the panel moves to the next position. */
 void cStageSelect::SetupStagePanelNextPos(SSWk *wk)
 {
     SSPanelMoveData *data;
@@ -2977,7 +2982,7 @@ void cStageSelect::SetupStagePanelNextPos(SSWk *wk)
         wk->targetY = wk->pos.y;
 }
 
-/* Sets the brightness of a picture, 1.0f = full. */
+/* Sets the brightness of an image, 1.0f = full. */
 void cStageSelect::SetupDark(SSWk *wk, f32 rate)
 {
     VEC rgba;
@@ -2988,14 +2993,14 @@ void cStageSelect::SetupDark(SSWk *wk, f32 rate)
     poly4FT[wk->polyNo]->SetRgba(rgba);
 }
 
-/* Hides a part; only the countries use it. */
+/* Hides a part; only the territories use it. */
 void cStageSelect::setup_DISP_OFF_type_06(SSWk *wk)
 {
     wk->disp = 0;
     ss_w_DrawOff(wk->polyKind, wk->polyNo);
 }
 
-/* The frame round the first panel: takes one of the colours that flash, and is away for a moment when the panels move. */
+/* The frame around the first panel: takes one of the flashing colours, and disappears for a moment when the panels move. */
 void cStageSelect::ss_w_prog_type07(SSWk *wk)
 {
     switch (wk->step) {
@@ -3051,7 +3056,8 @@ void cStageSelect::ss_w_prog_type07(SSWk *wk)
     (wk)->addW = *data++; \
     (wk)->addH = *data
 
-/* w, h, targetW, targetH, speedW, speedH, addW, addH: it comes from the front, then it should get larger and smaller once more */
+/* w, h, targetW, targetH, speedW, speedH, addW, addH. The first row is the fall of the title; the others, larger and
+   smaller once more, are never used, see ss_w_prog_type08(). */
 f32 ss_type08_data[][8] = {
     { 927.0f, 579.0f, 309.0f, 193.0f, -30.0f, -15.0f, -9.0f, -6.0f },
     { 309.0f, 193.0f, 339.9f, 212.3f, 100.0f, 100.0f, 0.0f, 0.0f },
@@ -3061,21 +3067,21 @@ f32 ss_type08_data[][8] = {
 
 ShakeParam SS_ShakeData = { { 15.0f, 15.0f, 0.0f, 0.0f }, { 0.75f, 0.8f, 0.0f, 0.0f }, { 1, 1, 0, 0 }, 0.4f };
 
-/* The title of the battle: it gets smaller until it has its size, then it shakes. */
+/* The title of the battle: it shrinks to its size, then it shakes. */
 void cStageSelect::ss_w_prog_type08(SSWk *wk)
 {
     VEC out;
     f32 *data;
 
     switch (wk->step) {
-    case SS_STEP_OFF: /* until its picture is loaded */
+    case SS_STEP_OFF: /* until its image is loaded */
         if (wk->action == SS_OFF)
             return;
         if (isTitleLoaded) {
             wk->step++;
             wk->subStep = TITLE_SIZE_STAY;
             wk->animeNo = 0;
-            wk->speed = wk->pos; /* its place */
+            wk->speed = wk->pos; /* its position */
             shakeParam = SS_ShakeData;
             shake.init(&shakeParam, 2);
         }
@@ -3091,7 +3097,7 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
             SndSE.seReq2D(Game.get_core0BankNo(), SE_TITLE, 0);
         }
         break;
-    case TITLE_FALL: /* gets smaller until it has its size */
+    case TITLE_FALL: /* shrinks to its size */
         if (move_widthXY(wk) == 0) {
             wk->step++;
             wk->subStep = TITLE_SIZE_CHANGE;
@@ -3128,7 +3134,7 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
     case TITLE_SIZE_CHANGE:
         if (move_widthXY(wk) == 0) {
             wk->animeNo++;
-            if (wk->animeNo >= 4) { /* a slip: the wrong way round, the rows behind the first one are never used */
+            if (wk->animeNo >= 4) { /* a slip: the condition is the wrong way round, so the rows after the first one are never used */
                 data = ss_type08_data[wk->animeNo];
                 TYPE08_SIZE_START(wk);
             } else {
@@ -3150,7 +3156,7 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
     scaleH = *data; \
     (wk)->targetH = (h) * scaleH
 
-/* speedW, speedH, addW, addH, and the size at the end against the one at the start; only the first row is used */
+/* speedW, speedH, addW, addH, and the final size as a factor of the first size; only the first row is used */
 f32 ss_cursor_effect_data[][6] = {
     { 0.4f, 0.4f, 0.0f, 0.0f, 1.7f, 1.7f },
     { 0.25f, 0.25f, 0.0f, 0.0f, 1.1f, 1.1f },
@@ -3163,7 +3169,7 @@ f32 ss_cursor_effect_data[][6] = {
 f32 ss_cursor_effect_data2[5] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.5f };
 f32 ss_cursor_correct_data[5][6] = { { 0.0f } };
 
-/* A light that grows out of a country, again and again; nothing asks for it. */
+/* A light that grows out of a territory, again and again; nothing requests it. */
 void cStageSelect::ss_w_prog_type09(SSWk *wk)
 {
     VEC uv;   /* not used */
@@ -3182,7 +3188,7 @@ void cStageSelect::ss_w_prog_type09(SSWk *wk)
             return;
         wk->step++;
         CURSOR_EFFECT_START(wk, wk->w, wk->h);
-        /* its size */
+        /* the size at the start */
         wk->speed.x = wk->w;
         wk->speed.y = wk->h;
         break;
@@ -3207,13 +3213,13 @@ void cStageSelect::ss_w_prog_type09(SSWk *wk)
     }
 }
 
-/* Frames for which it is there and away in turn, -1 = the end */
+/* Frames for which the swords are visible and hidden in turn, -1 = the end */
 s16 SS_typ10FlashData[][12] = {
     { 20, 5, 20, 5, 20, 5, 20, -1, 0, 0, 0, 0 },
     { 20, 5, 20, 5, 20, 5, 20, -1, 0, 0, 0, 0 },
 };
 
-/* The two swords on a country: they blink, at their place and below the screen in turn. */
+/* The two swords on a territory. They blink: they are moved below the screen and back. */
 void cStageSelect::ss_w_prog_type10(SSWk *wk)
 {
     if (wk->request) {
@@ -3256,7 +3262,7 @@ void cStageSelect::ss_w_prog_type10(SSWk *wk)
             }
         }
         break;
-    case BLINK_AWAY: /* below the screen */
+    case BLINK_AWAY: /* hidden below the screen */
         wk->timer--;
         if (wk->timer <= 0) {
             wk->timer = SS_typ10FlashData[wk->kind][wk->arg];
@@ -3309,7 +3315,7 @@ void cStageSelect::ss_w_prog_type50(SSWk *wk)
     }
 }
 
-/* A number of the character, see NUMBER_KIND. */
+/* A number of the character's values, see NUMBER_KIND. */
 void cStageSelect::ss_w_prog_type51(SSWk *wk)
 {
     int value;
@@ -3378,7 +3384,7 @@ void cStageSelect::ss_w_prog_type51(SSWk *wk)
     }
 }
 
-/* Returns 0 when the part is where it should go. */
+/* Moves a part towards its target. Returns 0 when it is there. */
 int cStageSelect::move_XY(SSWk *wk)
 {
     u8 rest = 2;
@@ -3412,7 +3418,7 @@ int cStageSelect::move_XY(SSWk *wk)
     return rest;
 }
 
-/* The same for its size. */
+/* The same for the size. */
 int cStageSelect::move_widthXY(SSWk *wk)
 {
     u8 rest = 2;
@@ -3446,7 +3452,7 @@ int cStageSelect::move_widthXY(SSWk *wk)
     return rest;
 }
 
-/* The left stick counts as the arrow buttons; a button that is held repeats. */
+/* The left stick counts as the arrow buttons; a held button repeats. */
 void cStageSelect::ss_auto_repeat()
 {
     u32 on = 0;
@@ -3492,7 +3498,7 @@ void cStageSelect::ss_auto_repeat()
     }
 }
 
-/* Left and right move the panels, the first one is the lord who is chosen. */
+/* Left and right move the panels; the first panel is the chosen lord. */
 void cStageSelect::select_EM()
 {
     u8 lords[COUNTRY_MAX]; /* filled, but never read */
@@ -3556,7 +3562,7 @@ void cStageSelect::select_EM()
     }
 }
 
-/* Shows the name of the stage of the lord who is chosen. */
+/* Shows the name of the stage of the chosen lord. */
 void cStageSelect::SetupStageName()
 {
     s16 i;
@@ -3587,7 +3593,7 @@ void cStageSelect::SetupStageName()
     }
 }
 
-/* Returns the stage when a character has one of his own against this lord, else STAGE_NONE. */
+/* Returns the stage if this character has a special one against the chosen lord, else STAGE_NONE. */
 int cStageSelect::Setup_SpecialCombination()
 {
     int stage = STAGE_NONE;
@@ -3599,7 +3605,7 @@ int cStageSelect::Setup_SpecialCombination()
     return stage;
 }
 
-/* Loads a texture in place of another one and builds the part again. */
+/* Replaces a texture and builds the part again. */
 int cStageSelect::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
 {
     SSWk *wk = &work[no];
@@ -3613,8 +3619,8 @@ int cStageSelect::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
     return 1;
 }
 
-/* Returns 1 when the lords of the CPU go on with their battles: more of them are left than the course of the war wants, or more are
-   next to the player than there are panels. */
+/* Returns 1 when the lords of the CPU go on with their battles: more lords are left than the course of the war wants,
+   or more are next to the player than there are panels. */
 int cStageSelect::judge_CPU_battle()
 {
     s16 i;
@@ -3656,13 +3662,13 @@ int cStageSelect::judge_CPU_battle()
     return lordNum > restNum;
 }
 
-/* The file with the picture of the title for each STAGE */
+/* The file with the title image of each STAGE */
 u32 SS_load_tex_data[] = {
     0x2B6, 0x2B7, 0x2B8, 0x2B9, 0x2BA, 0x2BB, 0x2BC, 0x2BD, 0x2BE,
     0x2BF, 0x2C0, 0x2C1, 0x2C2, 0x2C3, 0x2C4, 0x2C5, 0x2C6, 0x2C7,
 };
 
-/* Loads the picture of the title, the name of the battle, while the map is shown. */
+/* Loads the image with the title of the battle while the map is shown. */
 void cStageSelect::ControlAsyncLoad()
 {
     enum
@@ -3681,7 +3687,7 @@ void cStageSelect::ControlAsyncLoad()
     wk = &work[WORK_TITLE];
     load = &loadWk;
     switch (load->step) {
-    case STEP_START: /* until a title is asked for */
+    case STEP_START: /* until a title is requested */
         if (load->request == 0)
             break;
         Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
@@ -3724,13 +3730,13 @@ void cStageSelect::ControlAsyncLoad()
     }
 }
 
-/* The texts fade for a pause, and the sheets move. */
+/* Fades the texts out for a pause, and moves the layers. */
 void cStageSelect::BG_Control()
 {
     s16 i;
     s16 j;
     BGWk *wk;
-    SS_XY *xy; /* the place now, behind it those of the last three frames */
+    SS_XY *xy; /* the position now, followed by those of the last three frames */
 
     switch (pauseAction) {
     case SS_PAUSE_DARK:
@@ -3778,7 +3784,7 @@ void cStageSelect::BG_Control()
         if (wk->request) {
             wk->timer--;
             if (wk->timer > 0)
-                return; /* the sheets behind it wait too */
+                return; /* the layers after it wait too */
             wk->request = 0;
             if (wk->action == BG_ACTION_MOVE) {
                 wk->step = BG_STEP_MOVE;
@@ -3799,7 +3805,7 @@ void cStageSelect::BG_Control()
     }
 }
 
-/* As move_XY(), for a sheet. */
+/* The same as move_XY(), for a layer. */
 int cStageSelect::BGmove_XY(BGWk *wk)
 {
     u8 rest = 2;
@@ -3839,7 +3845,7 @@ void cStageSelect::SetupMoveBG(u8)
 {
 }
 
-/* The whole screen gets bright at the start, and dark at the end together with the music. */
+/* The fade of the whole screen: from black at the start, to black at the end together with the music. */
 void cStageSelect::BlackOut()
 {
     f32 pos[4][4];
@@ -3929,7 +3935,7 @@ void cStageSelect::BlackOut()
     Draw_Poly_2d(pos, blackOut.alpha << 24);
 }
 
-/* The lords next to the player, at most five, get a panel each. */
+/* Gives a panel to each lord next to the player, at most five. */
 void cStageSelect::SetupNextBattleCountry()
 {
     s16 i;
@@ -3950,7 +3956,7 @@ void cStageSelect::SetupNextBattleCountry()
                         nextLordNum++;
                         if (nextLordNum >= PANEL_MAX) {
                             nextLordNum = PANEL_MAX;
-                            goto end; /* the list is full: out of both loops */
+                            goto end; /* the list is full: leaves both loops */
                         }
                     }
                 }
@@ -3972,7 +3978,7 @@ end:
     panelNum = nextLordNum;
 }
 
-/* Returns 0 when the lord of this country is in the list already. */
+/* Returns 0 when the owner of this territory is in the list already. */
 int cStageSelect::CheckSameLord(s16 country, s16 num)
 {
     for (s16 i = 0; i < num; i++) {
@@ -3982,7 +3988,7 @@ int cStageSelect::CheckSameLord(s16 country, s16 num)
     return 1;
 }
 
-/* The cursor goes to the first panel: its lord and the panels are shown. */
+/* Puts the cursor on the first panel, and shows its lord and the panels. */
 void cStageSelect::SetupNextEMList()
 {
     s16 i;
@@ -4011,7 +4017,7 @@ void cStageSelect::SetupNextEMList()
     }
 }
 
-/* The sound that comes again and again while the player is attacked */
+/* The warning sound that repeats while the player is attacked */
 void cStageSelect::Warning_SE()
 {
     SSWk *wk = &warning[0];
@@ -4033,21 +4039,21 @@ void cStageSelect::Warning_SE()
     }
 }
 
-/* The map shows the countries as they were before a battle of the CPU, until it has been seen. Keeps the new state, */
+/* Until a battle of the CPU has been shown, the map keeps the old owners of the territories. This stores the new state, */
 void cStageSelect::BackupCPUbattleControlStatus()
 {
     for (s16 i = 0; i < GENERAL_MAX; i++)
         countryFlagOld[i] = SELECT_PLAYER.general[i].countryFlag;
 }
 
-/* puts the old one back, */
+/* this restores the old state, */
 void cStageSelect::BackLastControlStatus()
 {
     for (s16 i = 0; i < GENERAL_MAX; i++)
         SELECT_PLAYER.general[i].countryFlag = generalBackup[i].countryFlag;
 }
 
-/* and at last the new one. */
+/* and this sets the new state again. */
 void cStageSelect::PushBackControlStatus()
 {
     for (s16 i = 0; i < GENERAL_MAX; i++)

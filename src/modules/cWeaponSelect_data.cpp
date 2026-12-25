@@ -1,13 +1,14 @@
-/* The tables of the choice of weapon and items. */
+/* The tables of the weapon select screen (cWeaponSelect): its parts, the positions of its images, texts and numbers,
+   the names of both sides, and the numbers of the items. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cPlCtrl.h"
 #include "cWeaponSelect.h"
 
-/* The parts of the screen, in the order of cWeaponSelect::WORK_NO: SS_POLY_KIND, type, kind, the frames until it appears,
-   PolyData, sheet and SS_FLAG. A text of the type 52 has a row of ws_letter_pos_data in place of the PolyData, a number
-   that of the weapon or the item. */
+/* The parts of the screen, in the order of cWeaponSelect::WORK_NO: SS_POLY_KIND, type, kind, the frames until it
+   appears, PolyData, layer and SS_FLAG. A text of type 52 has a row of ws_letter_pos_data instead of the PolyData, a
+   number has the index of the weapon or the item. */
 SS_W_DATA weapon_select_poly_data[] = {
     { SS_POLY_4FT, 0, 0, 0, 0, 0, 0xB },
     { SS_POLY_4FT, 1, 0, 0, 1, 0, 0xB },
@@ -222,8 +223,8 @@ SS_W_DATA weapon_select_poly_data[] = {
     { SS_POLY_END, 255, 255, 255, 0, 11, 0 }
 };
 
-/* The places in the lists of the items (12), the weapons (6) and the techniques (8): targetX, targetY, speedX, addX, speedY,
-   addY. Only the places are used, for the cursors. */
+/* The positions in the lists of the items (12), the weapons (6) and the techniques (8): targetX, targetY, speedX,
+   addX, speedY, addY. Only the positions are used, for the cursors. */
 SSMoveData ws_type04_speed_data[] = {
     { 557.0f, 125.0f, -36.0f, -4.0f, 0.0f, 0.0f },
     { 616.0f, 125.0f, -36.0f, -4.0f, 0.0f, 0.0f },
@@ -253,7 +254,7 @@ SSMoveData ws_type04_speed_data[] = {
     { 671.0f, 231.0f, -36.0f, -4.0f, 0.0f, 0.0f }
 };
 
-/* How a sheet goes and comes back: BG_SLIDE */
+/* How the layers slide, by BG_SLIDE */
 SSMoveData ws_BG_speed_data[] = {
     { -300.0f, 0.0f, -36.0f, -4.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 36.0f, 4.0f, -0.0f, -0.0f },
@@ -263,7 +264,7 @@ SSMoveData ws_BG_speed_data[] = {
     { 0.0f, 0.0f, 12.0f, 4.0f, -0.0f, -0.0f }
 };
 
-/* Where the texts of the type 52 stand: rows 14 to 18 by SSWk::dataNo, from 19 on by SSWk::kind */
+/* The positions of the texts of type 52: rows 14 to 18 by SSWk::dataNo, from 19 on by SSWk::kind */
 SSLetterData ws_letter_pos_data[] = {
     { 120.0f, 434.0f, 1.0f, 1.0f, 0 },
     { 320.0f, 434.0f, 1.0f, 1.0f, 0 },
@@ -298,7 +299,7 @@ SSLetterData ws_letter_pos_data[] = {
     { 360.0f, 380.0f, 1.0f, 1.0f, 0 }
 };
 
-/* Where the texts of cWeaponSelect::msg stand */
+/* The positions of the texts of cWeaponSelect::msg */
 SSLetterData ws_msg_pos_data[] = {
     { 34.0f, 398.0f, 1.0f, 1.0f, 0 },
     { 140.0f, 412.0f, 1.0f, 1.0f, 0 },
@@ -310,7 +311,7 @@ SSLetterData ws_msg_pos_data[] = {
     { 132.0f, 368.0f, 1.0f, 1.0f, 0 }
 };
 
-/* Where the numbers stand, by SSWk::kind of the type 51: x, y, size, colour, right end, digits, center, priority, pictures */
+/* The positions of the numbers, by SSWk::kind of type 51: x, y, size, colour, right end, digits, center, priority, pictures */
 SSNumberData ws_numerical_pos_data[] = {
     { 70.0f, 59.0f, 0.8f, 0.8f, 0, true, 2, 0x20, 4, 2 },
     { 207.0f, 59.0f, 0.8f, 0.8f, 0, true, 0, 0x20, 4, 1 },
@@ -361,13 +362,13 @@ SSBarData BarData[] = {
     { { 1956.0f, 1988.0f, 65534.0f }, 0x7F666595 }
 };
 
-/* The texture for each four items */
+/* The texture of every four items */
 u32 ws_ItemTexData[] = {
     3, 4, 5, 6, 19, 20, 21, 22, 23, 24,
     25, 26, 27, 28, 29, 30, 31, 32, 33, 34
 };
 
-/* Where the names of both sides stand */
+/* The positions of the names of both sides */
 SSLetterData ws_name_pos_data[] = {
     { 58.0f, 104.0f, 0.9f, 0.9f, 0 },
     { 58.0f, 125.0f, 0.9f, 0.9f, 0 },
@@ -396,7 +397,7 @@ SSLetterData ws_name_pos_data[] = {
     { 390.0f, 315.0f, 0.9f, 0.9f, 0 }
 };
 
-/* The names of the enemies, for each stage; the first one is not used */
+/* The names of the enemies, for each stage; the first name is not used */
 u16 ws_EMMemberData[][10] = {
     { 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109 },
     { 1110, 1111, 1112, 1113, 1114, 1115, 1116, 1117, 1118, 1119 },
@@ -418,7 +419,7 @@ u16 ws_EMMemberData[][10] = {
     { 1270, 1271, 1272, 1273, 1274, 1275, 1276, 1277, 1278, 1279 }
 };
 
-/* The names of the own side, for each character; 0xFFFF = the end */
+/* The names of the player's side, for each character; 0xFFFF = the end */
 u16 ws_PLMemberData[][13] = {
     { 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 65535, 0, 0, 0 },
     { 1320, 1321, 1322, 1323, 1324, 1325, 1326, 1327, 1328, 1329, 65535, 0, 0 },
@@ -442,7 +443,7 @@ u16 ws_PLMemberData[][13] = {
     { 1060, 1061, 1062, 1063, 1064, 1065, 1066, 1067, 1068, 1069, 65535, 0, 0 }
 };
 
-/* Where the mark of what is taken along stands: the weapons, the items, the techniques */
+/* The positions of the tick at the equipped weapon, items and techniques */
 SS_XY EquipmentIcon_PosData[] = {
     { 607.0f, 157.0f },
     { 730.0f, 157.0f },
@@ -496,7 +497,7 @@ u32 WeaponAttrData[][6] = {
     { 0, 0, 84, 0, 84, 0 }
 };
 
-/* The number of each item in a battle */
+/* The number of each item in a battle (PL_ITEM_...) */
 u16 convert_item_no[] = {
     PL_ITEM_SPARTAN_BRACE,
     PL_ITEM_ARMOR,

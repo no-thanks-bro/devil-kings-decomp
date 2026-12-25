@@ -1,10 +1,10 @@
-/* The tables of the screen at the end of a story. */
+/* The tables of the screen at the end of a story (cMissionAccomplishment): its parts, and the positions and colours of its texts and numbers. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cMissionAccomplishment.h"
 
-/* The parts of the screen: its picture, type, kind, time, PolyData, sheet and SS_FLAG */
+/* The parts of the screen: image type, type, kind, timer, PolyData, layer and SS_FLAG */
 SS_W_DATA mission_accomplishment_poly_data[] = {
     { SS_POLY_4FT, 0, 0, 0, 0, 3, 0 },
     { SS_POLY_4FT, 0, 0, 0, 2, 3, 0xB },
@@ -146,7 +146,7 @@ SSMoveData ma_BG_speed_data[] = {
     { 0.0f, 0.0f, 12.0f, 4.0f, -0.0f, -0.0f }
 };
 
-/* Where the texts stand: SSWk::kind of type 50 */
+/* The positions of the texts, by SSWk::kind of type 50 */
 SSLetterData ma_letter_pos_data[] = {
     { 299.0f, 100.0f, 1.0f, 1.0f, 0 },
     { 442.0f, 100.0f, 1.0f, 1.0f, 0 },
@@ -168,7 +168,7 @@ SSLetterData ma_letter_pos_data[] = {
     { 442.0f, 355.0f, 1.0f, 1.0f, 0 }
 };
 
-/* Where the messages stand. Nothing reads it: this screen has none; as rr_msg_pos_data */
+/* The positions of the messages. Nothing reads it: this screen has none; the same as rr_msg_pos_data */
 SSLetterData ma_msg_pos_data[] = {
     { 30.0f, 392.0f, 1.0f, 1.0f, 0 },
     { 140.0f, 412.0f, 1.0f, 1.0f, 0 },
@@ -179,7 +179,7 @@ SSLetterData ma_msg_pos_data[] = {
     { 50.0f, 410.0f, 1.0f, 1.0f, 0 }
 };
 
-/* Where the numbers stand: cMissionAccomplishment::NUMBER_KIND */
+/* The positions of the numbers, by cMissionAccomplishment::NUMBER_KIND */
 SSNumberData ma_numerical_pos_data[] = {
     { 310.0f, 99.0f, 1.0f, 1.0f, 0, true, 0, 0x20, 7, 3 },
     { 338.0f, 99.0f, 1.0f, 1.0f, 0, true, 2, 0x20, 7, 2 },
@@ -242,7 +242,7 @@ SSBarData MA_BarData[] = {
     { { 1956.0f, 1988.0f, 65534.0f }, 0x7F666595 }
 };
 
-/* The texture for each four items */
+/* The texture of every four items */
 u32 ma_ItemTexData[] = {
     7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
     18, 19, 20, 21, 22, 23, 24, 25, 26, 4, 0
@@ -267,7 +267,7 @@ int ma_SpcialBonusData[] = {
     3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 0
 };
 
-/* The pictures of the animations, the same as rr_uv_anime_data; nothing reads it */
+/* The frames of the animations, the same as rr_uv_anime_data; nothing reads it */
 SSUVData ma_uv_anime_data[][4] = {
     {
         { 3, 0, 0, 6 },

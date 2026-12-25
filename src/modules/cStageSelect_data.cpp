@@ -1,10 +1,11 @@
-/* The tables of the war of the lords, and with what each story begins. */
+/* The tables of the map screen (cStageSelect): its parts, the territories and lords at the start of each story, the
+   course of the war, and the positions and colours on the map. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cStageSelect.h"
 
-/* The parts of the screen: its picture, type, kind, time, PolyData, sheet and SS_FLAG */
+/* The parts of the screen: image type, type, kind, timer, PolyData, layer and SS_FLAG */
 SS_W_DATA stage_select_poly_data[] = {
     { SS_POLY_4FT, 0, 0, 0, 0, 0, 0 },
     { SS_POLY_4FT, 0, 0, 0, 2, 0, 0 },
@@ -169,7 +170,7 @@ SS_W_DATA stage_select_poly_data[] = {
     { SS_POLY_END, 255, 255, 255, 0, 0, 0 }
 };
 
-/* The countries at the beginning: owner, 0xFF, the neighbours as bits */
+/* The territories at the start: owner, 0xFF, the neighbours as bits */
 COUNTRY_INIT_DATA country_init_data[COUNTRY_MAX] = {
     { LORD_ITSUKI, 0xFF, 0x6 },
     { LORD_KENSHIN, 0xFF, 0x15 },
@@ -188,7 +189,7 @@ COUNTRY_INIT_DATA country_init_data[COUNTRY_MAX] = {
     { LORD_SHIMADSU, 0xFF, 0x3000 }
 };
 
-/* The lords at the beginning, for each character that is played: isAlive, master, battleRate, the countries as bits */
+/* The lords at the start, for each playable character: isAlive, master, battleRate, the territories as bits */
 GENERAL_INIT_DATA general_init_data[][GENERAL_MAX] = {
     {
         { 1, LORD_NONE, 11, 0x80 },
@@ -698,20 +699,20 @@ GENERAL_INIT_DATA general_init_data[][GENERAL_MAX] = {
     }
 };
 
-/* The country that each lord has at the start, as a bit. Nothing reads it. */
+/* The territory of each lord at the start, as a bit. Nothing reads it. */
 int ConvertOriginalStageData[] = {
     0x80, 0x4, 0x10, 0x200, 0x200, 0x10, 0x2, 0x200, 0x1, 0x10, 0x400,
     0x2000, 0x4000, 0x40, 0x80, 0x2, 0x8, 0x800, 0x40, 0x1000, 0x100, 0x0
 };
 
-/* The place whose picture is on the panel of each lord; the last two are PANEL_LORD_HONNOUJI_A and _B */
+/* The STAGE_PLACE whose picture is on the panel of each lord; the last two are PANEL_LORD_HONNOUJI_A and _B */
 u8 convert_stage_photo_data[] = {
     7, 2, 0, 9, 0, 4, 1, 0, 0, 0, 10,
     13, 14, 0, 0, 0, 3, 11, 6, 12, 8, 9,
     16
 };
 
-/* The place of each lord: his country, and the name of its stage */
+/* The STAGE_PLACE of each lord: his territory, and the name of its stage */
 u8 convert_stage_name_data[] = {
     7, 2, 5, 9, 9, 4, 1, 9, 0, 4, 10,
     13, 14, 6, 7, 1, 3, 11, 6, 12, 8, 0
@@ -729,26 +730,26 @@ int convert_stage_to_stage_data[] = {
     8, 15, 4, 7, 14, 5, 17, 10, 16
 };
 
-/* The other way round: the bit of the place of each STAGE */
+/* The reverse: the bit of the STAGE_PLACE of each STAGE */
 int convert_stage_to_stage_data2[] = {
     0x10, 0x1, 0x8, 0x2, 0x800, 0x4000,
     0x40, 0x1000, 0x200, 0x4, 0x10000, 0x20,
     0x100, 0x80, 0x2000, 0x400, 0x20000, 0x8000
 };
 
-/* Nearly the same as convert_stage_to_stage_data; nothing reads it, so what it was for is not known. */
+/* Nearly the same as convert_stage_to_stage_data; nothing reads it, so its purpose is not known. */
 int convert_last_result_stage_data[] = {
     1, 3, 9, 2, 0, 11, 6, 13, 12,
     8, 15, 4, 7, 14, 5, 17, 16, 0
 };
 
-/* The number of the picture and of the name of each lord: counted from cStageSelect::WORK_LORD and WORK_LORD_NAME on */
+/* The index of the picture and of the name of each lord, counted from cStageSelect::WORK_LORD and WORK_LORD_NAME */
 u8 convert_EMID_to_name_data[] = {
     6, 2, 0, 8, 0, 4, 1, 0, 0, 0, 9,
     12, 13, 0, 0, 0, 3, 10, 5, 11, 7, 0
 };
 
-/* The lord whom each one serves, or he himself. Nothing reads it. */
+/* The master of each lord, or the lord himself. Nothing reads it. */
 u8 convert_boss_number_data[] = {
     LORD_NOBUNAGA, LORD_MASAMUNE, LORD_SHINGEN, LORD_NOBUNAGA, LORD_NOBUNAGA,
     LORD_SHINGEN, LORD_KENSHIN, LORD_NOBUNAGA, LORD_ITSUKI, LORD_SHINGEN,
@@ -757,7 +758,7 @@ u8 convert_boss_number_data[] = {
     LORD_IMAGAWA, 0
 };
 
-/* The number of each lord in the messages, for all of them that name lords */
+/* The index of each lord in all groups of messages that name lords */
 u8 convert_after_result_msg_data[] = {
     0, 1, 2, 3, 3, 2, 4, 3, 5, 2, 6,
     7, 8, 9, 0, 4, 10, 11, 9, 12, 13, 0
@@ -788,7 +789,7 @@ f32 stage_map_color_data[][3] = {
     { 90.0f, 75.0f, 57.0f }
 };
 
-/* How a country flashes that changes hands */
+/* How a territory flashes that changes hands; only setup_MAP_flash_color() reads it */
 SSMapFlashData map_flash_color_data[] = {
     { { 0.0f, 0.0f, 0.0f, 127.0f }, 30 },
     { { 888.0f, 888.0f, 888.0f, 127.0f }, 40 },
@@ -816,7 +817,7 @@ u8 CPU_battle_judge_data[][BATTLE_MAX] = {
     { 14, 10, 8, 5, 3, 2, 2, 1 }
 };
 
-/* The courses of the war that each character can get */
+/* The courses of the war for each character; one is taken at random */
 u8 CPUProgressData[][4] = {
     { 6, 7, 6, 7 },
     { 0, 1, 2, 3 },
@@ -842,13 +843,13 @@ u8 CPUProgressData[][4] = {
     { 0, 0, 0, 0 }
 };
 
-/* The battle in which the player is attacked, for each course */
+/* The battle before which the player is attacked, for each course of the war; 254 = never */
 u8 CPU_battle_defence_data[] = {
     254, 254, 4, 3, 254, 3, 4,
     254, 3, 254, 254, 4
 };
 
-/* How strong the lords are, for each character that is played */
+/* The rank of each lord for each playable character: a lord attacks only those with a larger number */
 u8 CPU_power_rank_data[][GENERAL_MAX] = {
     { 14, 9, 255, 11, 255, 7, 8, 255, 10, 255, 12, 2, 1, 255, 255, 255, 6, 3, 5, 4, 13 },
     { 13, 14, 255, 1, 255, 2, 3, 255, 4, 255, 6, 10, 5, 255, 255, 255, 8, 9, 7, 11, 12 },
@@ -874,7 +875,7 @@ u8 CPU_power_rank_data[][GENERAL_MAX] = {
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
 
-/* How the parts of the type 3 move: targetX, targetY, speedX, addX, speedY, addY; there are none */
+/* How the parts of type 3 move: targetX, targetY, speedX, addX, speedY, addY; no part has this type */
 SSMoveData ss_type03_speed_data[] = {
     { 0.0f, 0.0f, 0.0f, 0.0f, 6.0f, 0.4f },
     { 0.0f, 337.0f, 0.0f, 0.0f, -6.0f, -0.4f },
@@ -885,7 +886,7 @@ SSMoveData ss_type03_speed_data[] = {
     { 510.0f, 357.0f, -8.0f, -1.0f, 0.0f, 0.0f }
 };
 
-/* Where the texts of the type 50 stand; there are none */
+/* The positions of the texts of type 50; no part has this type */
 SSLetterData ss_letter_pos_data[] = {
     { 120.0f, 320.0f, 1.0f, 1.0f, 0 },
     { 320.0f, 434.0f, 1.0f, 1.0f, 0 }
@@ -899,7 +900,7 @@ f32 ss_letter_color_data[][4] = {
     { 150.0f, 85.0f, 20.0f, 127.0f }
 };
 
-/* Where the numbers stand: cStageSelect::NUMBER_KIND */
+/* The positions of the numbers, by cStageSelect::NUMBER_KIND */
 SSNumberData ss_numerical_pos_data[] = {
     { 65.0f, 246.0f, 0.8f, 0.8f, 0, true, 2, 0x20, 10, 2 },
     { 196.0f, 246.0f, 0.8f, 0.8f, 0, true, 1, 0x20, 10, 1 },
@@ -911,7 +912,7 @@ SSNumberData ss_numerical_pos_data[] = {
     { 0.0f, 0.0f, 0.0f, 0.0f, 0, false, 0, 0x0, 0, 0 }
 };
 
-/* Where the messages stand */
+/* The positions of the messages */
 SSLetterData ss_msg_pos_data[] = {
     { 18.0f, 350.0f, 1.0f, 1.0f, 0 }
 };
@@ -955,7 +956,7 @@ SSPanelMoveData photo_panel_Rdata[][cStageSelect::PANEL_MAX] = {
     }
 };
 
-/* And to the left */
+/* The same to the left */
 SSPanelMoveData photo_panel_Ldata[][cStageSelect::PANEL_MAX] = {
     {
         { 12.0f, -4.0f, 2.0f, 0.0f, 400.0f, 400.0f, 1.0f, 1.0f, 8 },
@@ -994,7 +995,7 @@ SSPanelMoveData photo_panel_Ldata[][cStageSelect::PANEL_MAX] = {
     }
 };
 
-/* How the sheets slide, cStageSelect::SLIDE_KIND: targetX, targetY, speedX, addX, speedY, addY */
+/* How the layers slide, by cStageSelect::SLIDE_KIND: targetX, targetY, speedX, addX, speedY, addY */
 SSMoveData ss_BG_speed_data[] = {
     { -512.0f, 0.0f, -512.0f, -4.0f, 0.0f, 0.0f },
     { -512.0f, 0.0f, -36.0f, -4.0f, 0.0f, 0.0f },
@@ -1002,7 +1003,7 @@ SSMoveData ss_BG_speed_data[] = {
     { 0.0f, 0.0f, 36.0f, 4.0f, -0.0f, -0.0f }
 };
 
-/* The pictures of the animations, as in cRoomResult; nothing reads it. */
+/* The frames of the animations, as in cRoomResult; nothing reads it. */
 SSUVData ss_uv_anime_data[][4] = {
     {
         { 3, 0, 0, 6 },
@@ -1024,7 +1025,7 @@ SSUVData ss_uv_anime_data[][4] = {
     }
 };
 
-/* The colours that flash: a row for each of FLASH_SELECT to FLASH_3, then one for each lord: from his colour to white and back */
+/* The flashing colours: a row for each of FLASH_SELECT to FLASH_3, then one for each lord: from his colour to white and back */
 SSFlashData FlashColorData[] = {
     { { { { 127.0f, 0.0f, 0.0f, 128.0f }, 128.0f, 0.0f, 10, 0 },
         { { 127.0f, 90.0f, 0.0f, 128.0f }, 1.0f, 0.1f, 10, 32767 } } },
@@ -1078,8 +1079,8 @@ SSFlashData FlashColorData[] = {
         { { 127.0f, 127.0f, 127.0f, 128.0f }, -2.0f, -0.4f, 10, 2 } } }
 };
 
-/* Where the fire of a war stands in each country; what the last two are for is not known. Nothing reads it, SetupFireEffect() takes
-   MapPointPosData. */
+/* The position of the fire in each territory; the purpose of the last two values is not known. Nothing reads it:
+   SetupFireEffect() takes MapPointPosData. */
 f32 FirePosData[COUNTRY_MAX][4] = {
     { 412.0f, 44.0f, -1.0f, -1.0f },
     { 376.0f, 106.0f, -1.0f, -1.0f },
@@ -1098,7 +1099,7 @@ f32 FirePosData[COUNTRY_MAX][4] = {
     { 71.0f, 273.0f, -1.0f, -1.0f }
 };
 
-/* More orders of the strength, one is taken by chance */
+/* More rows of ranks, one is taken at random */
 u8 CPU_power_rank_data2[][GENERAL_MAX] = {
     { 1, 4, 255, 14, 255, 6, 9, 255, 13, 255, 2, 11, 12, 255, 255, 255, 5, 3, 7, 9, 8 },
     { 8, 11, 255, 1, 255, 13, 3, 255, 7, 255, 9, 5, 6, 255, 255, 255, 12, 9, 14, 4, 2 },
@@ -1134,7 +1135,7 @@ u8 CPU_power_rank_data2[][GENERAL_MAX] = {
     { 9, 12, 255, 2, 255, 14, 4, 255, 1, 255, 9, 6, 7, 255, 255, 255, 13, 11, 8, 5, 3 }
 };
 
-/* Where each country is on the map */
+/* The position of each territory on the map */
 f32 MapPointPosData[COUNTRY_MAX][2] = {
     { 427.0f, 57.0f },
     { 384.0f, 62.0f },
