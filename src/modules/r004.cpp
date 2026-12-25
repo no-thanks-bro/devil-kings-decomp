@@ -72,7 +72,6 @@ enum
 #define DIE_TIME 7200
 
 /* The end of a list of places. */
-#define POS_END 4294967296.0f
 
 /* The officers that count. */
 u32 emuid_tbl[r004::EM_NUM] = { 0, 155, 245, 408, 412, 453, 479, 500, 521 };
@@ -334,7 +333,7 @@ r004::~r004()
 void r004::r_Initialize()
 {
     effect_sys.par_set(127, 0, 0);
-    stageSeCount = 0;
+    stageSeTimer = 0;
     bigGearAtk.range = 25.0f;
     bigGearAtk.power = 0.0f;
     bigGearAtk.basaraUpTime = 0;
@@ -361,7 +360,7 @@ void r004::r_Initialize()
     smallGearAccel = 0.0f;
     bigGearSpeed = 0.5f;
     smallGearSpeed = 0.22f;
-    smallGearSeCount = 0;
+    smallGearSeTimer = 0;
     set_All_Event_Num(16);
     set_Event(FLAG_DIE0, &evDie0, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_DIE1, &evDie1, 0xffffffff, 0xffffffff, NULL);
@@ -542,14 +541,14 @@ void r004::r_NotStopPause_Move()
 
     u32 count = Sys.vsyncCount % 72;
     if (Flg_ck(Sys.roomFlag, ROOM_FLAG_END)) {
-        stageSeCount = count;
+        stageSeTimer = count;
         return;
     }
-    if (stageSeCount >= count) {
+    if (stageSeTimer >= count) {
         SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_STAGE_0, 0);
         SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_STAGE_1, 0);
     }
-    stageSeCount = count;
+    stageSeTimer = count;
 }
 
 void r004::HagurumaMove()
@@ -634,10 +633,10 @@ void r004::HagurumaSEMove()
     u32 count = Sys.vsyncCount % 26;
 
     if (Flg_ck(Sys.roomFlag, ROOM_FLAG_END)) {
-        smallGearSeCount = count;
+        smallGearSeTimer = count;
         return;
     }
-    if (smallGearSeCount >= count) {
+    if (smallGearSeTimer >= count) {
         for (u8 i = 0; m_smallGearPosTbl[i][0] != POS_END; i++) {
             VEC pos;
             copyVec(pos, m_smallGearPosTbl[i]);
@@ -645,7 +644,7 @@ void r004::HagurumaSEMove()
                 SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_SMALL_GEAR, pos, 0, 0, 0, 0);
         }
     }
-    smallGearSeCount = count;
+    smallGearSeTimer = count;
 }
 
 void r004::Haguruma_atk_set(f32 *pos, ATK_CK_WORK *work, f32 power)

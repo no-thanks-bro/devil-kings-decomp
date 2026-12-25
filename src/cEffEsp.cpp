@@ -15,20 +15,8 @@
 #include "sub_draw.h"
 #include "vu0.h"
 
-/* The picture lies around 2048 in the coordinates of the GS. An effect whose middle is farther out than this is not drawn. */
-#define LEFT (2048.0f - 456.0f)
-#define RIGHT (2048.0f + 456.0f)
-#define TOP (2048.0f - 312.0f)
-#define BOTTOM (2048.0f + 312.0f)
-#define NEAR_CLIP 2.0f
 /* The depth in front of everything: the largest number of 16 bits. */
 #define DEPTH_FRONT 65535.0f
-/* Where the picture itself begins; it has 512 by 224 dots. */
-#define PICTURE_LEFT (2048.0f - 256.0f)
-#define PICTURE_TOP (2048.0f - 112.0f)
-/* The picture of the GS against the 640 by 480 dots of the television. */
-#define SCREEN_X (512.0f / 640.0f)
-#define SCREEN_Y (224.0f / 480.0f)
 
 /* The place in the order of drawing, 0 to 31, by the distance from the camera: 10 at the camera, one more for each 64, and after 31
    comes 0 again. */
@@ -125,8 +113,8 @@ cEFF_ESP *cEFF_ESP::espSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
     }
     capVu0AddVectorXYZ(effPos, this->pos, pos);
     if (flag & EFF_ON_SCREEN) {
-        effPos[0] += PICTURE_LEFT;
-        effPos[1] += PICTURE_TOP;
+        effPos[0] += SCREEN_LEFT;
+        effPos[1] += SCREEN_TOP;
         effPos[2] += DEPTH_FRONT;
         mat = NULL;
     }
@@ -785,7 +773,7 @@ int cEFF_ESP::sprite_draw(cEFF_ESP *, u32 *, u32 *)
         sceVu0ApplyMatrix(center, worldScreen[0], pos);
         SET_OT_PRI(center[3]);
         w = center[3];
-        if (w <= NEAR_CLIP || w > effect_sys.farClip)
+        if (w <= EFF_CLIP_NEAR || w > effect_sys.farClip)
             return 0;
     }
     if ((flag & EFF_ON_SCREEN) == 0) {
@@ -794,7 +782,7 @@ int cEFF_ESP::sprite_draw(cEFF_ESP *, u32 *, u32 *)
     } else {
         center[3] = scale;
     }
-    if (center[0] <= LEFT || center[0] >= RIGHT || center[1] <= TOP || center[1] >= BOTTOM)
+    if (center[0] <= EFF_CLIP_LEFT || center[0] >= EFF_CLIP_RIGHT || center[1] <= EFF_CLIP_TOP || center[1] >= EFF_CLIP_BOTTOM)
         return 0;
     if (!(flag & EFF_ON_SCREEN))
         center[2] += depthOfs;
@@ -805,8 +793,8 @@ int cEFF_ESP::sprite_draw(cEFF_ESP *, u32 *, u32 *)
     uv[1][2] = 1.0f;
     uv[0][3] = 1.0f;
     uv[1][3] = 1.0f;
-    f32 x = SCREEN_X;
-    f32 y = SCREEN_Y;
+    f32 x = EFF_ASPECT_X;
+    f32 y = EFF_ASPECT_Y;
     x *= center[3] * width;
     y *= center[3] * height;
     copyVec(corner[0], center);
@@ -879,7 +867,7 @@ int cEFF_ESP::poly2d_draw(cEFF_ESP *, u32 *, u32 *)
         sceVu0ApplyMatrix(center, worldScreen[0], pos);
         SET_OT_PRI(center[3]);
         w = center[3];
-        if (w <= NEAR_CLIP || w > effect_sys.farClip)
+        if (w <= EFF_CLIP_NEAR || w > effect_sys.farClip)
             return 0;
     }
     if ((flag & EFF_ON_SCREEN) == 0) {
@@ -888,7 +876,7 @@ int cEFF_ESP::poly2d_draw(cEFF_ESP *, u32 *, u32 *)
     } else {
         center[3] = scale;
     }
-    if (center[0] <= LEFT || center[0] >= RIGHT || center[1] <= TOP || center[1] >= BOTTOM)
+    if (center[0] <= EFF_CLIP_LEFT || center[0] >= EFF_CLIP_RIGHT || center[1] <= EFF_CLIP_TOP || center[1] >= EFF_CLIP_BOTTOM)
         return 0;
     if (!(flag & EFF_ON_SCREEN))
         center[2] += depthOfs;
@@ -920,8 +908,8 @@ int cEFF_ESP::poly2d_draw(cEFF_ESP *, u32 *, u32 *)
     Make_RotMat(m, axis, center, size[2]);
     for (u32 i = 0; i < 4; i++) {
         sceVu0ApplyMatrix(axis, m[0], corner[i]);
-        corner[i][0] = (axis[0] - center[0]) * SCREEN_X + center[0];
-        corner[i][1] = (axis[1] - center[1]) * SCREEN_Y + center[1];
+        corner[i][0] = (axis[0] - center[0]) * EFF_ASPECT_X + center[0];
+        corner[i][1] = (axis[1] - center[1]) * EFF_ASPECT_Y + center[1];
         corner[i][2] = axis[2];
         corner[i][3] = 1.0f;
     }
@@ -990,7 +978,7 @@ int cEFF_ESP::poly3d_draw(cEFF_ESP *, u32 *, u32 *)
     sceVu0ApplyMatrix(center, worldScreen[0], pos);
     w[0] = center[3];
     SET_OT_PRI(center[3]);
-    if (w[0] <= NEAR_CLIP || w[0] > effect_sys.farClip)
+    if (w[0] <= EFF_CLIP_NEAR || w[0] > effect_sys.farClip)
         return 0;
 
     uv[0][2] = 1.0f;
@@ -1023,10 +1011,10 @@ int cEFF_ESP::poly3d_draw(cEFF_ESP *, u32 *, u32 *)
         sceVu0ApplyMatrix(corner[i], (*getMyMat())[0], corner[i]);
         sceVu0ApplyMatrix(corner[i], worldScreen[0], corner[i]);
         w[i] = corner[i][3];
-        if (w[i] <= NEAR_CLIP || w[i] > effect_sys.farClip)
+        if (w[i] <= EFF_CLIP_NEAR || w[i] > effect_sys.farClip)
             return 0;
         sceVu0DivVector(corner[i], corner[i], w[i]);
-        if (corner[i][0] <= LEFT || corner[i][0] >= RIGHT || corner[i][1] <= TOP || corner[i][1] >= BOTTOM)
+        if (corner[i][0] <= EFF_CLIP_LEFT || corner[i][0] >= EFF_CLIP_RIGHT || corner[i][1] <= EFF_CLIP_TOP || corner[i][1] >= EFF_CLIP_BOTTOM)
             return 0;
         corner[i][3] = 1.0f;
         corner[i][2] += depthOfs;
@@ -1078,20 +1066,20 @@ int cEFF_ESP::polyline_draw(cEFF_ESP *p, u32 *buf, u32 *end)
     sceVu0ApplyMatrix(next, worldScreen[0], size);
     w[1] = next[3];
     sceVu0DivVector(next, next, w[1]);
-    if (w[0] <= NEAR_CLIP || w[0] > effect_sys.farClip)
+    if (w[0] <= EFF_CLIP_NEAR || w[0] > effect_sys.farClip)
         out = 1;
-    if (w[1] <= NEAR_CLIP || w[1] > effect_sys.farClip)
+    if (w[1] <= EFF_CLIP_NEAR || w[1] > effect_sys.farClip)
         out = 1;
     dir[0] = next[0] - cur[0];
     dir[1] = next[1] - cur[1];
     length = capVu0Sqrt(dir[0] * dir[0] + dir[1] * dir[1]);
     if (length <= 1.0f)
         out = 1;
-    side[0] = dir[1] * scale / length * fov / w[0] * -SCREEN_X;
-    side[1] = dir[0] * scale / length * fov / w[0] * SCREEN_Y;
-    if (cur[0] <= LEFT || cur[0] >= RIGHT)
+    side[0] = dir[1] * scale / length * fov / w[0] * -EFF_ASPECT_X;
+    side[1] = dir[0] * scale / length * fov / w[0] * EFF_ASPECT_Y;
+    if (cur[0] <= EFF_CLIP_LEFT || cur[0] >= EFF_CLIP_RIGHT)
         out = 1;
-    if (cur[1] <= TOP || cur[1] >= BOTTOM)
+    if (cur[1] <= EFF_CLIP_TOP || cur[1] >= EFF_CLIP_BOTTOM)
         out = 1;
     cur[2] += depthOfs;
     clip[1] = clip[0] = out;
@@ -1108,14 +1096,14 @@ int cEFF_ESP::polyline_draw(cEFF_ESP *p, u32 *buf, u32 *end)
     f32 farClip = effect_sys.farClip;
     out = 0;
     copyVec(cur, next);
-    if (dist <= NEAR_CLIP || dist > farClip)
+    if (dist <= EFF_CLIP_NEAR || dist > farClip)
         out = 1;
     length = capVu0Sqrt(dir[0] * dir[0] + dir[1] * dir[1]);
-    side[0] = dir[1] * p->scale / length * fov / dist * -SCREEN_X;
-    side[1] = dir[0] * p->scale / length * fov / dist * SCREEN_Y;
-    if (cur[0] <= LEFT || cur[0] >= RIGHT)
+    side[0] = dir[1] * p->scale / length * fov / dist * -EFF_ASPECT_X;
+    side[1] = dir[0] * p->scale / length * fov / dist * EFF_ASPECT_Y;
+    if (cur[0] <= EFF_CLIP_LEFT || cur[0] >= EFF_CLIP_RIGHT)
         out = 1;
-    if (cur[1] <= TOP || cur[1] >= BOTTOM)
+    if (cur[1] <= EFF_CLIP_TOP || cur[1] >= EFF_CLIP_BOTTOM)
         out = 1;
     cur[2] += p->depthOfs;
     clip[3] = clip[2] = out;
@@ -1202,7 +1190,7 @@ int cEFF_ESP::poly2d_blur_draw(cEFF_ESP *, u32 *, u32 *)
         sceVu0ApplyMatrix(center, worldScreen[0], corner[0]);
         SET_OT_PRI(center[3]);
         w = center[3];
-        if (w <= NEAR_CLIP || w > effect_sys.farClip)
+        if (w <= EFF_CLIP_NEAR || w > effect_sys.farClip)
             return 0;
     }
     if ((flag & EFF_ON_SCREEN) == 0) {
@@ -1211,7 +1199,7 @@ int cEFF_ESP::poly2d_blur_draw(cEFF_ESP *, u32 *, u32 *)
     } else {
         center[3] = scale;
     }
-    if (center[0] <= LEFT || center[0] >= RIGHT || center[1] <= TOP || center[1] >= BOTTOM)
+    if (center[0] <= EFF_CLIP_LEFT || center[0] >= EFF_CLIP_RIGHT || center[1] <= EFF_CLIP_TOP || center[1] >= EFF_CLIP_BOTTOM)
         return 0;
     if (!(flag & EFF_ON_SCREEN))
         center[2] += depthOfs;
@@ -1241,8 +1229,8 @@ int cEFF_ESP::poly2d_blur_draw(cEFF_ESP *, u32 *, u32 *)
     Make_RotMat(m, axis, center, size[2]);
     for (u32 i = 0; i < 4; i++) {
         sceVu0ApplyMatrix(axis, m[0], corner[i]);
-        corner[i][0] = (axis[0] - center[0]) * SCREEN_X + center[0];
-        corner[i][1] = (axis[1] - center[1]) * SCREEN_Y + center[1];
+        corner[i][0] = (axis[0] - center[0]) * EFF_ASPECT_X + center[0];
+        corner[i][1] = (axis[1] - center[1]) * EFF_ASPECT_Y + center[1];
         corner[i][2] = axis[2];
         corner[i][3] = 1.0f;
     }
@@ -1258,16 +1246,16 @@ int cEFF_ESP::poly2d_blur_draw(cEFF_ESP *, u32 *, u32 *)
     uv[4][2] = 1.0f;
     uv[4][3] = 1.0f;
     f32 shift = data->screenShift * 0.01f;
-    uv[0][0] = (middle[0] - PICTURE_LEFT) / 512.0f;
-    uv[0][1] = (middle[1] - PICTURE_TOP) / 256.0f;
-    uv[1][0] = (corner[0][0] - PICTURE_LEFT) / 512.0f - shift;
-    uv[1][1] = (corner[0][1] - PICTURE_TOP) / 256.0f - shift;
-    uv[2][0] = (corner[1][0] - PICTURE_LEFT) / 512.0f + shift;
-    uv[2][1] = (corner[1][1] - PICTURE_TOP) / 256.0f + shift;
-    uv[3][0] = (corner[2][0] - PICTURE_LEFT) / 512.0f + shift;
-    uv[3][1] = (corner[2][1] - PICTURE_TOP) / 256.0f - shift;
-    uv[4][0] = (corner[3][0] - PICTURE_LEFT) / 512.0f - shift;
-    uv[4][1] = (corner[3][1] - PICTURE_TOP) / 256.0f + shift;
+    uv[0][0] = (middle[0] - SCREEN_LEFT) / 512.0f;
+    uv[0][1] = (middle[1] - SCREEN_TOP) / 256.0f;
+    uv[1][0] = (corner[0][0] - SCREEN_LEFT) / 512.0f - shift;
+    uv[1][1] = (corner[0][1] - SCREEN_TOP) / 256.0f - shift;
+    uv[2][0] = (corner[1][0] - SCREEN_LEFT) / 512.0f + shift;
+    uv[2][1] = (corner[1][1] - SCREEN_TOP) / 256.0f + shift;
+    uv[3][0] = (corner[2][0] - SCREEN_LEFT) / 512.0f + shift;
+    uv[3][1] = (corner[2][1] - SCREEN_TOP) / 256.0f - shift;
+    uv[4][0] = (corner[3][0] - SCREEN_LEFT) / 512.0f - shift;
+    uv[4][1] = (corner[3][1] - SCREEN_TOP) / 256.0f + shift;
     copyVec(color, this->color);
     color[3] = 0.0f;
 

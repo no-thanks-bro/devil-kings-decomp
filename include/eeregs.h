@@ -44,6 +44,7 @@
 /* The fast memory of the processor, also as the DMA controller names it */
 #define SCRATCHPAD 0x70000000
 #define SCRATCHPAD_DMA 0x80000000
+#define SPR ((QWORD *)SCRATCHPAD)
 
 /* The same memory as the processor sees it without its cache */
 #define UNCACHED 0x30000000

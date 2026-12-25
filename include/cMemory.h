@@ -86,6 +86,15 @@ public:
 
 extern cMemory Memory;
 
+/* Says when something is freed that did not come from this heap. */
+#define DELETE_CHECKED(p, kind, line)                            \
+    {                                                            \
+        Memory.set_heapKindCheckFlag(1);                         \
+        Memory.freeHeapKindCheck(p, kind, 0, SOURCE_FILE, line); \
+        Memory.set_heapKindCheckFlag(0);                         \
+        delete p;                                                \
+    }
+
 void *operator new(u32 size, cMemory::HEAP_KIND kind, u32 no, const char *file, int line);
 void *operator new[](u32 size, cMemory::HEAP_KIND kind, u32 no, const char *file, int line);
 

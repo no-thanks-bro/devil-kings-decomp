@@ -442,7 +442,7 @@ void r000::r_Initialize()
     pEmGroupInfo->set_NaviDraw_Unit(UNIT_ENEMY_0, cEmGroupInfo::NAVI_DRAW_GATE, 1);
     pEmGroupInfo->set_NaviDraw_Unit(UNIT_ENEMY_1, cEmGroupInfo::NAVI_DRAW_GATE, 1);
     pEmGroupInfo->set_NaviDraw_Unit(UNIT_ENEMY_2, cEmGroupInfo::NAVI_DRAW_GATE, 1);
-    seFrame = Sys.vsyncCount;
+    stageSeFrame = Sys.vsyncCount;
     set_EmPl_MoveArea();
 }
 
@@ -550,7 +550,7 @@ void r000::set_StageSE()
 {
     u32 frame = Sys.vsyncCount;
 
-    if (frame >= seFrame + 57) {
+    if (frame >= stageSeFrame + 57) {
         VEC forest[3] = {
             { 410.0f, 840.0f, 3660.0f, 4120.0f },
             { 840.0f, 1400.0f, 3170.0f, 4020.0f },
@@ -566,11 +566,11 @@ void r000::set_StageSE()
 
         if (isInternalSquare(forest[0]) || isInternalSquare(forest[1]) || isInternalSquare(forest[2])) {
             SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_FOREST, 0);
-            seFrame = frame;
+            stageSeFrame = frame;
         } else if (isInternalSquare(border[0]) || isInternalSquare(border[1]) || isInternalSquare(border[2]) ||
                    isInternalSquare(border[3]) || isInternalSquare(border[4])) {
             SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_FOREST_BORDER, 0);
-            seFrame = frame;
+            stageSeFrame = frame;
         }
     }
 }

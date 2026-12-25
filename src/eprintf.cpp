@@ -16,8 +16,6 @@ enum
     MOJI_BEHIND = 8, /* bit of the colour */
     SCREEN_WIDTH = 512,
     SCREEN_HEIGHT = 464,
-    DISPLAY_X = 1792, /* the left upper corner of the picture, as the GS counts */
-    DISPLAY_Y = 1936,
     FILE_MOJI = 0x9CC
 };
 
@@ -147,8 +145,8 @@ static void moji_print(const char *text, int x, int y, u32 color, int depth)
                 p->tex = tex;
                 p->clut = 0;
                 p->vtx[0].uv = u << 4 | v << 20;
-                int x0 = x + DISPLAY_X;
-                int y0 = y + DISPLAY_Y;
+                int x0 = x + SCREEN_LEFT;
+                int y0 = y + SCREEN_TOP;
                 p->vtx[1].uv = (u + MOJI_WIDTH) << 4 | (v + MOJI_HEIGHT) << 20;
                 p->vtx[0].pos.xy = (x0 << 4 & 0xFFFF) | y0 << 20;
                 p->vtx[1].pos.xy = ((x0 + width) << 4 & 0xFFFF) | (y0 + height) << 20;

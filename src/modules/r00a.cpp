@@ -66,7 +66,6 @@ struct EFF_SET
 #define EFF_NO_MASK 0x3fffffff
 /* The fires are heard again after so many frames. */
 #define SE_INTERVAL 81
-#define FIRE_POS_END 4294967296.0f
 
 /* What burns in each part of the castle. The last one of a list has no number. */
 static EFF_SET effSet0[1] = {
@@ -128,7 +127,7 @@ VEC r00a::m_firePosTbl[4] = {
     { 1330.0f, 12.0f, 3920.0f, 0.0f },
     { 1380.0f, 12.0f, 3920.0f, 0.0f },
     { 1280.0f, 12.0f, 3920.0f, 0.0f },
-    { FIRE_POS_END, FIRE_POS_END, FIRE_POS_END, 0.0f }
+    { POS_END, POS_END, POS_END, 0.0f }
 };
 
 void cEv00a_OpenGate02::Event_Init()
@@ -494,7 +493,7 @@ void r00a::SEMove()
             SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_FIRE_FAR, 0);
         } else {
             u8 i = 0;
-            while (m_firePosTbl[i][0] != FIRE_POS_END) {
+            while (m_firePosTbl[i][0] != POS_END) {
                 VEC firePos;
                 copyVec(firePos, m_firePosTbl[i]);
                 if (isInternalCameraSquare(firePos)) {

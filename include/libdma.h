@@ -18,6 +18,9 @@ enum
     DMATAG_END = 0x70000000
 };
 
+/* An address in the upper half of such a tag. */
+#define DMA_ADDR(addr) ((u64)((u32)(addr) & 0x0FFFFFFF) << 32)
+
 /* Commands for the vector unit's interface, in the second half of a DMA tag. */
 enum
 {

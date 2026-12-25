@@ -3,6 +3,7 @@
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cIdPacket.h"
+#include "libgraph.h"
 #include "otw.h"
 
 cIdPoly3F::cIdPoly3F()
@@ -48,20 +49,20 @@ int cIdPoly3F::Trans(u32 *packet_, u32 *end)
     p->polyTag[0] = SCE_GIF_SET_TAG(1, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 0, 0, 0, 1, 0, 0, 0, 0), 0, 6);
     p->polyTag[1] = GIF_REGS_F3;
 
-    leftTop[0] = pos[LEFT_TOP][0] + ID_SCREEN_LEFT;
-    leftTop[1] = pos[LEFT_TOP][1] * ID_FIELD_SCALE + ID_SCREEN_TOP;
+    leftTop[0] = pos[LEFT_TOP][0] + SCREEN_LEFT;
+    leftTop[1] = pos[LEFT_TOP][1] * ID_FIELD_SCALE + SCREEN_TOP;
     leftTop[2] = pos[LEFT_TOP][2];
     leftTop[3] = 1.0f;
-    rightBottom[0] = pos[RIGHT_BOTTOM][0] + ID_SCREEN_LEFT;
-    rightBottom[1] = pos[RIGHT_BOTTOM][1] * ID_FIELD_SCALE + ID_SCREEN_TOP;
+    rightBottom[0] = pos[RIGHT_BOTTOM][0] + SCREEN_LEFT;
+    rightBottom[1] = pos[RIGHT_BOTTOM][1] * ID_FIELD_SCALE + SCREEN_TOP;
     rightBottom[2] = pos[RIGHT_BOTTOM][2];
     rightBottom[3] = 1.0f;
-    rightTop[0] = pos[RIGHT_TOP][0] + ID_SCREEN_LEFT;
-    rightTop[1] = pos[RIGHT_TOP][1] * ID_FIELD_SCALE + ID_SCREEN_TOP;
+    rightTop[0] = pos[RIGHT_TOP][0] + SCREEN_LEFT;
+    rightTop[1] = pos[RIGHT_TOP][1] * ID_FIELD_SCALE + SCREEN_TOP;
     rightTop[2] = pos[RIGHT_TOP][2];
     rightTop[3] = 1.0f;
-    leftBottom[0] = pos[LEFT_BOTTOM][0] + ID_SCREEN_LEFT;
-    leftBottom[1] = pos[LEFT_BOTTOM][1] * ID_FIELD_SCALE + ID_SCREEN_TOP;
+    leftBottom[0] = pos[LEFT_BOTTOM][0] + SCREEN_LEFT;
+    leftBottom[1] = pos[LEFT_BOTTOM][1] * ID_FIELD_SCALE + SCREEN_TOP;
     leftBottom[2] = pos[LEFT_BOTTOM][2];
     leftBottom[3] = 1.0f;
 

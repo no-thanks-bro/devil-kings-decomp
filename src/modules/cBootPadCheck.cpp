@@ -28,9 +28,6 @@ enum
     PAD_MSG_NUM = 2
 };
 
-#define PAD_MIN(a, b) ((a) < (b) ? (a) : (b))
-#define PAD_MAX(a, b) ((a) > (b) ? (a) : (b))
-
 PAD_MSG_POS g_MsgPos_pad_boot[PAD_MSG_NUM] = {
     { 0, 40.0f, 120.0f, 0.9f, 0.9f, { 160.0f, 160.0f, 160.0f, 128.0f } },
     { 1, 40.0f, 230.0f, 0.9f, 0.9f, { 160.0f, 160.0f, 160.0f, 128.0f } }
@@ -159,10 +156,10 @@ void cBootPadCheck::move_StartFade()
     f32 bgAlpha;
     f32 msgAlpha;
 
-    bgRate = PAD_MIN(bgRate, 1.0f);
-    bgRate = PAD_MAX(bgRate, 0.0f);
-    msgRate = PAD_MIN(msgRate, 1.0f);
-    msgRate = PAD_MAX(msgRate, 0.0f);
+    bgRate = MIN(bgRate, 1.0f);
+    bgRate = MAX(bgRate, 0.0f);
+    msgRate = MIN(msgRate, 1.0f);
+    msgRate = MAX(msgRate, 0.0f);
     bgAlpha = bgFade.start + (bgFade.end - bgFade.start) * bgRate;
     msgAlpha = msgFade.start + (msgFade.end - msgFade.start) * msgRate;
     bg->SetAlpha(bgAlpha);
@@ -185,10 +182,10 @@ void cBootPadCheck::move_EndFade()
     f32 bgAlpha;
     f32 msgAlpha;
 
-    bgRate = PAD_MIN(bgRate, 1.0f);
-    bgRate = PAD_MAX(bgRate, 0.0f);
-    msgRate = PAD_MIN(msgRate, 1.0f);
-    msgRate = PAD_MAX(msgRate, 0.0f);
+    bgRate = MIN(bgRate, 1.0f);
+    bgRate = MAX(bgRate, 0.0f);
+    msgRate = MIN(msgRate, 1.0f);
+    msgRate = MAX(msgRate, 0.0f);
     bgAlpha = bgFade.start + (bgFade.end - bgFade.start) * bgRate;
     msgAlpha = msgFade.start + (msgFade.end - msgFade.start) * msgRate;
     bg->SetAlpha(bgAlpha);

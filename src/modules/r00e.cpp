@@ -54,7 +54,6 @@ enum
 #define BIG_GEAR_SE_INTERVAL 31
 #define SMALL_GEAR_SE_INTERVAL 26
 #define WATER_SE_INTERVAL 58
-#define POS_END 4294967296.0f
 
 /* An effect at one place. */
 struct EFF_SET
@@ -443,9 +442,9 @@ void r00e::r_Initialize()
     pEmGroupInfo->Set_MaviWall(MDL_GATE_5_WALL, 1, false);
     pEmGroupInfo->Set_MaviWall(MDL_GATE_6_WALL, 1, false);
     bossGroup = pEmGroupInfo->getEmGroupInfo_Unique_em_id(EM_XAVIER);
-    bigGearSeCount = 0;
-    smallGearSeCount = 0;
-    waterSeCount = 0;
+    bigGearSeTimer = 0;
+    smallGearSeTimer = 0;
+    waterSeTimer = 0;
 
     for (j = 0; j < BIG_GEAR_NUM; j++) {
         mdl = pScrSetWork->mdl[MDL_BIG_GEAR + j];
@@ -694,13 +693,13 @@ void r00e::SEMove()
     u32 now;
 
     if (Flg_ck(Sys.roomFlag, ROOM_FLAG_END)) {
-        bigGearSeCount = count % BIG_GEAR_SE_INTERVAL;
-        smallGearSeCount = count % SMALL_GEAR_SE_INTERVAL;
-        waterSeCount = count % WATER_SE_INTERVAL;
+        bigGearSeTimer = count % BIG_GEAR_SE_INTERVAL;
+        smallGearSeTimer = count % SMALL_GEAR_SE_INTERVAL;
+        waterSeTimer = count % WATER_SE_INTERVAL;
         return;
     }
     now = count % BIG_GEAR_SE_INTERVAL;
-    if (bigGearSeCount >= now) {
+    if (bigGearSeTimer >= now) {
         for (u8 i = 0; m_bigGearPosTbl[i][0] != POS_END; i++) {
             VEC pos;
             copyVec(pos, m_bigGearPosTbl[i]);
@@ -708,9 +707,9 @@ void r00e::SEMove()
                 SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_BIG_GEAR, pos, 0, 0, 0, 0);
         }
     }
-    bigGearSeCount = now;
+    bigGearSeTimer = now;
     now = count % SMALL_GEAR_SE_INTERVAL;
-    if (smallGearSeCount >= now) {
+    if (smallGearSeTimer >= now) {
         for (u8 i = 0; m_smallGearPosTbl[i][0] != POS_END; i++) {
             VEC pos;
             copyVec(pos, m_smallGearPosTbl[i]);
@@ -718,9 +717,9 @@ void r00e::SEMove()
                 SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_SMALL_GEAR, pos, 0, 0, 0, 0);
         }
     }
-    smallGearSeCount = now;
+    smallGearSeTimer = now;
     now = count % WATER_SE_INTERVAL;
-    if (waterSeCount >= now) {
+    if (waterSeTimer >= now) {
         VEC unused; /* not used */
         if (isInternalSquare(m_squarePosTbl[0]) || isInternalSquare(m_squarePosTbl[1])) {
             SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_WATER_FAR, 0);
@@ -735,7 +734,7 @@ void r00e::SEMove()
             }
         }
     }
-    waterSeCount = now;
+    waterSeTimer = now;
 }
 
 void r00e::Haguruma_atk_set(f32 *pos, ATK_CK_WORK *work, f32 power)

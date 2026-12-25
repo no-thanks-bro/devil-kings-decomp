@@ -6,8 +6,6 @@
 
 enum
 {
-    DISPLAY_X = 1792,
-    DISPLAY_Y = 1936,
     DISPLAY_WIDTH = 512,
     DISPLAY_HEIGHT = 224,
     Z_MAX = 0xFFFF
@@ -24,8 +22,8 @@ void classFADE::start(u32 pri, u32 flag, u32 kind, u32 from, u32 to, u32 time)
     this->flag = flag | FLAG_ACTIVE;
     this->time = time;
     count = 0;
-    rect.x = DISPLAY_X << 4;
-    rect.y = DISPLAY_Y << 4;
+    rect.x = SCREEN_LEFT << 4;
+    rect.y = SCREEN_TOP << 4;
     rect.w = DISPLAY_WIDTH << 4;
     rect.h = DISPLAY_HEIGHT << 4;
     switch (kind) {

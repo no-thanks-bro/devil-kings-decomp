@@ -280,9 +280,9 @@ private:
     u8 bossUnitState[BOSS_UNIT_NUM];            /* 0xF34: BOSS_UNIT_STATE */
     u8 effOn[EFF_NUM];                          /* 0xF3A */
     u8 gearShown;                               /* 0xF3C */
-    u32 bigGearSeCount;                         /* 0xF40: frames until the sound is heard again */
-    u32 smallGearSeCount;                       /* 0xF44 */
-    u32 waterSeCount;                           /* 0xF48 */
+    u32 bigGearSeTimer;                         /* 0xF40: where the cycles of the sounds were in the last frame */
+    u32 smallGearSeTimer;                       /* 0xF44 */
+    u32 waterSeTimer;                           /* 0xF48 */
 };
 
 #endif

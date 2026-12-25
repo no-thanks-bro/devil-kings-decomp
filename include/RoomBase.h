@@ -7,6 +7,9 @@
 #include "cIdDrawManager.h"
 #include "cPl.h"
 
+/* x, y and z in the last entry of a table of places. */
+#define POS_END 4294967296.0f
+
 /* An event of a room: a short scene with its own camera. Every room derives its own ones. */
 class cREvt
 {

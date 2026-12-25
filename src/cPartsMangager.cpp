@@ -28,8 +28,6 @@
 
 #define SOURCE_FILE "D:/muhon/prog/cPartsMangager.cpp"
 
-#define DMA_ADDR(addr) ((u64)((u32)(addr) & 0x0FFFFFFF) << 32)
-
 enum
 {
     MATRIX_PACKET_SIZE = 217, /* in units of 16 bytes */

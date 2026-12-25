@@ -8,6 +8,7 @@
 #include "cPartsMangager.h"
 #include "cScroll.h"
 #include "caplib.h"
+#include "cMemory.h"
 #include "global.h"
 #include "hdd.h"
 #include "otw.h"
@@ -16,21 +17,10 @@
 #define SOURCE_FILE "D:/muhon/prog/cScrSet.cpp"
 
 #define RAD(degrees) ((degrees) * 0.017453292f)
-#define PI 3.1415927f
 
 /* The size of a square of the ground. */
-#define BLOCK_SIZE 200.0f
 
 enum { SKY_SPEED_NUM = 20 };
-
-/* Says when something is freed that did not come from this heap. */
-#define DELETE_CHECKED(p, kind, line)                                   \
-    {                                                                   \
-        Memory.set_heapKindCheckFlag(1);                                \
-        Memory.freeHeapKindCheck(p, kind, 0, SOURCE_FILE, line);        \
-        Memory.set_heapKindCheckFlag(0);                                \
-        delete p;                                                       \
-    }
 
 int uvsLoadTbl[SCR_STAGE_MAX] = {
     5280, -1, 5281, -1, 5282, 5283, -1, -1, 5284, -1,

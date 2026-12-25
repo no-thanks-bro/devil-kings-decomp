@@ -11,6 +11,17 @@ struct EMI_DATA;
 class cObj;
 class cParts;
 
+/* The picture lies around 2048 in the coordinates of the GS. An effect whose middle is farther out than this, or nearer to the
+   camera, is not drawn. */
+#define EFF_CLIP_LEFT (2048.0f - 456.0f)
+#define EFF_CLIP_RIGHT (2048.0f + 456.0f)
+#define EFF_CLIP_TOP (2048.0f - 312.0f)
+#define EFF_CLIP_BOTTOM (2048.0f + 312.0f)
+#define EFF_CLIP_NEAR 2.0f
+/* The picture of the GS against the 640 by 480 dots of the television. */
+#define EFF_ASPECT_X (512.0f / 640.0f)
+#define EFF_ASPECT_Y (224.0f / 480.0f)
+
 /* The packets of the effects for the GS. All but the corners is written once, when the game begins. */
 struct EFF_VERTEX
 {

@@ -32,9 +32,6 @@ f32 Rot_theta_AB(f32 a, f32 b, f32 step)
     return a;
 }
 
-#define ABS(x) ((x) > 0.0f ? (x) : -(x))
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-
 int Dest_ck(VEC &from, f32 angle, VEC &to, f32 range)
 {
     VEC dir;
@@ -46,7 +43,7 @@ int Dest_ck(VEC &from, f32 angle, VEC &to, f32 range)
         theta -= 2.0f * PI;
     if (theta < -PI)
         theta += 2.0f * PI;
-    theta = MIN(range, ABS(theta));
+    theta = MIN(range, FABS(theta));
     if (theta != range)
         return 1;
     return 0;

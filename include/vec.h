@@ -10,6 +10,7 @@ typedef f32 VEC[4] __attribute__((aligned(16)));
 typedef f32 MTX[4][4] __attribute__((aligned(16)));
 
 #define PI 3.1415927f
+#define RAD_TO_DEG (180.0f / PI)
 
 /* The same with whole numbers. */
 typedef int IVEC[4] __attribute__((aligned(16)));

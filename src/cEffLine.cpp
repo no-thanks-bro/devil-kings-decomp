@@ -12,13 +12,6 @@
 #include "sub.h"
 #include "sub_draw.h"
 
-/* The picture lies around 2048 in the coordinates of the GS. A line whose head is farther out than this is not drawn. */
-#define LEFT (2048.0f - 456.0f)
-#define RIGHT (2048.0f + 456.0f)
-#define TOP (2048.0f - 312.0f)
-#define BOTTOM (2048.0f + 312.0f)
-#define NEAR_CLIP 2.0f
-
 cEFF_LINE *cEFF_LINE::lineSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group)
 {
     VEC effPos;
@@ -42,8 +35,8 @@ cEFF_LINE *cEFF_LINE::lineSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj
         pointNum = 2;
     capVu0AddVectorXYZ(effPos, this->pos, pos);
     if (flag & EFF_ON_SCREEN) {
-        effPos[0] += 2048.0f - 256.0f;
-        effPos[1] += 2048.0f - 112.0f;
+        effPos[0] += SCREEN_LEFT;
+        effPos[1] += SCREEN_TOP;
         effPos[2] += 65535.0f;
         mat = NULL;
     }
@@ -295,10 +288,10 @@ int cEFF_LINE::line_draw(cEFF_LINE *, u32 *, u32 *)
         otPri[Sys.bufferNo] &= 0x1F;
         f32 w = point[3];
         sceVu0DivVector(point, point, w);
-        if (w <= NEAR_CLIP || w > effect_sys.farClip)
+        if (w <= EFF_CLIP_NEAR || w > effect_sys.farClip)
             return 0;
     }
-    if (point[0] <= LEFT || point[0] >= RIGHT || point[1] <= TOP || point[1] >= BOTTOM)
+    if (point[0] <= EFF_CLIP_LEFT || point[0] >= EFF_CLIP_RIGHT || point[1] <= EFF_CLIP_TOP || point[1] >= EFF_CLIP_BOTTOM)
         return 0;
     point[2] += depthOfs;
 

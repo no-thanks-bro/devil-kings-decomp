@@ -23,8 +23,6 @@
 
 enum
 {
-    DISPLAY_X = 1792,
-    DISPLAY_Y = 1936,
     TILE_NUM = 100,
     PRIM_LINE = 0x201,
     PRIM_LINE_2D = 0x209,
@@ -237,20 +235,20 @@ void DBG_draw_2d_square_line(s16 x, s16 y, s16 h, s16 w, s16 z, u32 color)
 {
     VEC pos[4];
 
-    pos[0][0] = (f32)x + DISPLAY_X;
-    pos[0][1] = (f32)y + DISPLAY_Y;
+    pos[0][0] = (f32)x + SCREEN_LEFT;
+    pos[0][1] = (f32)y + SCREEN_TOP;
     pos[0][2] = z;
     pos[0][3] = 1.0f;
-    pos[1][0] = (f32)(x + w) + DISPLAY_X;
-    pos[1][1] = (f32)y + DISPLAY_Y;
+    pos[1][0] = (f32)(x + w) + SCREEN_LEFT;
+    pos[1][1] = (f32)y + SCREEN_TOP;
     pos[1][2] = z;
     pos[1][3] = 1.0f;
-    pos[2][0] = (f32)x + DISPLAY_X;
-    pos[2][1] = (f32)(y + h) + DISPLAY_Y;
+    pos[2][0] = (f32)x + SCREEN_LEFT;
+    pos[2][1] = (f32)(y + h) + SCREEN_TOP;
     pos[2][2] = z;
     pos[2][3] = 1.0f;
-    pos[3][0] = (f32)(x + w) + DISPLAY_X;
-    pos[3][1] = (f32)(y + h) + DISPLAY_Y;
+    pos[3][0] = (f32)(x + w) + SCREEN_LEFT;
+    pos[3][1] = (f32)(y + h) + SCREEN_TOP;
     pos[3][2] = z;
     pos[3][3] = 1.0f;
     DBG_draw_2d_line(pos[0], pos[1], color);
@@ -263,20 +261,20 @@ void DBG_draw_2d_square_tile(s16 x, s16 y, s16 h, s16 w, s16 z, u32 color)
 {
     VEC pos[4];
 
-    pos[0][0] = (f32)x + DISPLAY_X;
-    pos[0][1] = (f32)y + DISPLAY_Y;
+    pos[0][0] = (f32)x + SCREEN_LEFT;
+    pos[0][1] = (f32)y + SCREEN_TOP;
     pos[0][2] = z;
     pos[0][3] = 1.0f;
-    pos[1][0] = (f32)(x + w) + DISPLAY_X;
-    pos[1][1] = (f32)y + DISPLAY_Y;
+    pos[1][0] = (f32)(x + w) + SCREEN_LEFT;
+    pos[1][1] = (f32)y + SCREEN_TOP;
     pos[1][2] = z;
     pos[1][3] = 1.0f;
-    pos[2][0] = (f32)x + DISPLAY_X;
-    pos[2][1] = (f32)(y + h) + DISPLAY_Y;
+    pos[2][0] = (f32)x + SCREEN_LEFT;
+    pos[2][1] = (f32)(y + h) + SCREEN_TOP;
     pos[2][2] = z;
     pos[2][3] = 1.0f;
-    pos[3][0] = (f32)(x + w) + DISPLAY_X;
-    pos[3][1] = (f32)(y + h) + DISPLAY_Y;
+    pos[3][0] = (f32)(x + w) + SCREEN_LEFT;
+    pos[3][1] = (f32)(y + h) + SCREEN_TOP;
     pos[3][2] = z;
     pos[3][3] = 1.0f;
     Draw_Poly_2d(pos, color);

@@ -36,8 +36,6 @@
 
 #define SOURCE_FILE "D:/muhon/prog/main.cpp"
 
-#define SPR ((QWORD *)SCRATCHPAD)
-
 /* The place of the picture on the screen. A pixel is 5 clocks of the display wide, a line of a field 2 lines high. */
 enum
 {

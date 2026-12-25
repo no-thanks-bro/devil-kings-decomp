@@ -16,10 +16,6 @@
 /* The coordinates of the GS go from 0 up to here. */
 #define GS_COORD_MAX 4095.9f
 
-#define ALIGN(p, size) (((u32)(p) + ((size) - 1)) & ~((size) - 1))
-#define ABS(a) ((a) > 0.0f ? (a) : -(a))
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-
 enum
 {
     PRIM_LINE_F2 = PACKET_CODE(PACKET_KIND_LINE_F2, 3, 0x241),
@@ -28,8 +24,6 @@ enum
     PRIM_POLY_G4 = PACKET_CODE(PACKET_KIND_POLY_G4, 6, 0x24C),
     PRIM_POLY_FT4_UV = PACKET_CODE(PACKET_KIND_POLY_FT4_UV, 7, 0x354),
     POLY_TEX_NO = 21, /* GUESS: an entry of Vinfo that is kept for tests */
-    DISPLAY_X = 1792,
-    DISPLAY_Y = 1936,
     LINE_SKIP = 0x80 /* no line leads to this point */
 };
 
@@ -68,7 +62,7 @@ static inline f32 turnAngle(f32 angle, f32 now, f32 range)
     if (diff < -PI)
         diff += 2.0f * PI;
     f32 way = diff > 0.0f ? 1.0f : -1.0f;
-    diff = MIN(range, ABS(diff));
+    diff = MIN(range, FABS(diff));
     diff *= way;
     diff += now;
     return Adjust_theta(diff);
@@ -141,8 +135,8 @@ void Draw_Line(u16 x0, u16 y0, u16 x1, u16 y1, u32 color)
     p->tag = OT_IS_PACKET;
     p->code = PRIM_LINE_F2;
     RGBA_WORD(p->rgba) = color;
-    p->pos[0].xy = (u16)((x0 + DISPLAY_X) << 4) | (y0 + DISPLAY_Y) << 4 << 16;
-    p->pos[1].xy = (u16)((x1 + DISPLAY_X) << 4) | (y1 + DISPLAY_Y) << 4 << 16;
+    p->pos[0].xy = (u16)((x0 + SCREEN_LEFT) << 4) | (y0 + SCREEN_TOP) << 4 << 16;
+    p->pos[1].xy = (u16)((x1 + SCREEN_LEFT) << 4) | (y1 + SCREEN_TOP) << 4 << 16;
     p->pos[0].z = 0xFFFE;
     p->pos[1].z = 0xFFFE;
     AddPrim(Sys.ot, &p->tag);

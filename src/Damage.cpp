@@ -10,8 +10,6 @@
 #include "libc.h"
 #include "vec.h"
 
-#define PI 3.1415927f
-
 cDamage DmCtrl;
 
 void cDamage::init_atk(cEnemy *em, f32 *start, f32 *end, ATK_CK_WORK *atk, cEnemy *parent)

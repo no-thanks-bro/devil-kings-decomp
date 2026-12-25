@@ -13,8 +13,6 @@
 #include "libc.h"
 #include "main.h"
 
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-
 #define DISPLAY_WIDTH 512.0f
 #define DISPLAY_HEIGHT 448.0f
 

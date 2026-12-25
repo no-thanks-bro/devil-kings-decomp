@@ -12,6 +12,9 @@ class cObj;
 class cObjScroll;
 class cOriginParts;
 
+/* How long the side of a square of the stage is. */
+#define BLOCK_SIZE 200.0f
+
 /* The file with the ground of a room. */
 struct SCR_FILE
 {

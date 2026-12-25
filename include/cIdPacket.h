@@ -8,8 +8,6 @@
 #include "vec.h"
 
 /* The left upper corner of the screen in the coordinates of the GS. Each of the two fields has half the lines. */
-#define ID_SCREEN_LEFT 1792.0f
-#define ID_SCREEN_TOP 1936.0f
 #define ID_FIELD_SCALE 0.5f
 
 /* Three or four corners in one colour or in a colour each */

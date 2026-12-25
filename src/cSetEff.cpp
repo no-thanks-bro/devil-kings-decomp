@@ -24,7 +24,6 @@ enum
     SCENERY_MAX = 32
 };
 
-#define BLOCK_SIZE 200.0f
 /* The effects of a block run while its middle is nearer than this. */
 #define EFF_DISTANCE 500.0f
 

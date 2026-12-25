@@ -3,6 +3,7 @@
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cIdPacket.h"
+#include "libgraph.h"
 #include "otw.h"
 
 cIdPoly4FT::cIdPoly4FT()
@@ -115,20 +116,20 @@ int cIdPoly4FT::Trans(u32 *packet_, u32 *end)
     uvRightBottom[2] = 1.0f;
     uvLeftTop[3] = 1.0f;
     uvRightBottom[3] = 1.0f;
-    leftTop[0] = pos[LEFT_TOP][0] + ID_SCREEN_LEFT;
-    leftTop[1] = pos[LEFT_TOP][1] * ID_FIELD_SCALE + ID_SCREEN_TOP;
+    leftTop[0] = pos[LEFT_TOP][0] + SCREEN_LEFT;
+    leftTop[1] = pos[LEFT_TOP][1] * ID_FIELD_SCALE + SCREEN_TOP;
     leftTop[2] = pos[LEFT_TOP][2];
     leftTop[3] = 1.0f;
-    rightBottom[0] = pos[RIGHT_BOTTOM][0] + ID_SCREEN_LEFT;
-    rightBottom[1] = pos[RIGHT_BOTTOM][1] * ID_FIELD_SCALE + ID_SCREEN_TOP;
+    rightBottom[0] = pos[RIGHT_BOTTOM][0] + SCREEN_LEFT;
+    rightBottom[1] = pos[RIGHT_BOTTOM][1] * ID_FIELD_SCALE + SCREEN_TOP;
     rightBottom[2] = pos[RIGHT_BOTTOM][2];
     rightBottom[3] = 1.0f;
-    rightTop[0] = pos[RIGHT_TOP][0] + ID_SCREEN_LEFT;
-    rightTop[1] = pos[RIGHT_TOP][1] * ID_FIELD_SCALE + ID_SCREEN_TOP;
+    rightTop[0] = pos[RIGHT_TOP][0] + SCREEN_LEFT;
+    rightTop[1] = pos[RIGHT_TOP][1] * ID_FIELD_SCALE + SCREEN_TOP;
     rightTop[2] = pos[RIGHT_TOP][2];
     rightTop[3] = 1.0f;
-    leftBottom[0] = pos[LEFT_BOTTOM][0] + ID_SCREEN_LEFT;
-    leftBottom[1] = pos[LEFT_BOTTOM][1] * ID_FIELD_SCALE + ID_SCREEN_TOP;
+    leftBottom[0] = pos[LEFT_BOTTOM][0] + SCREEN_LEFT;
+    leftBottom[1] = pos[LEFT_BOTTOM][1] * ID_FIELD_SCALE + SCREEN_TOP;
     leftBottom[2] = pos[LEFT_BOTTOM][2];
     leftBottom[3] = 1.0f;
     uvLeftTop[0] = uv[0];
@@ -244,20 +245,20 @@ int cIdPoly4FTi::Trans(u32 *packet_, u32 *end)
     uvRightBottom[2] = 1;
     uvLeftTop[3] = 1;
     uvRightBottom[3] = 1;
-    leftTop[0] = (posi[LEFT_TOP][0] + (int)ID_SCREEN_LEFT) << 4;
-    leftTop[1] = (posi[LEFT_TOP][1] / 2 + (int)ID_SCREEN_TOP) << 4;
+    leftTop[0] = (posi[LEFT_TOP][0] + SCREEN_LEFT) << 4;
+    leftTop[1] = (posi[LEFT_TOP][1] / 2 + SCREEN_TOP) << 4;
     leftTop[2] = posi[LEFT_TOP][2] << 4;
     leftTop[3] = 1 << 4;
-    rightBottom[0] = (posi[RIGHT_BOTTOM][0] + (int)ID_SCREEN_LEFT) << 4;
-    rightBottom[1] = (posi[RIGHT_BOTTOM][1] / 2 + (int)ID_SCREEN_TOP) << 4;
+    rightBottom[0] = (posi[RIGHT_BOTTOM][0] + SCREEN_LEFT) << 4;
+    rightBottom[1] = (posi[RIGHT_BOTTOM][1] / 2 + SCREEN_TOP) << 4;
     rightBottom[2] = posi[RIGHT_BOTTOM][2] << 4;
     rightBottom[3] = 1 << 4;
-    rightTop[0] = (posi[RIGHT_TOP][0] + (int)ID_SCREEN_LEFT) << 4;
-    rightTop[1] = (posi[RIGHT_TOP][1] / 2 + (int)ID_SCREEN_TOP) << 4;
+    rightTop[0] = (posi[RIGHT_TOP][0] + SCREEN_LEFT) << 4;
+    rightTop[1] = (posi[RIGHT_TOP][1] / 2 + SCREEN_TOP) << 4;
     rightTop[2] = posi[RIGHT_TOP][2] << 4;
     rightTop[3] = 1 << 4;
-    leftBottom[0] = (posi[LEFT_BOTTOM][0] + (int)ID_SCREEN_LEFT) << 4;
-    leftBottom[1] = (posi[LEFT_BOTTOM][1] / 2 + (int)ID_SCREEN_TOP) << 4;
+    leftBottom[0] = (posi[LEFT_BOTTOM][0] + SCREEN_LEFT) << 4;
+    leftBottom[1] = (posi[LEFT_BOTTOM][1] / 2 + SCREEN_TOP) << 4;
     leftBottom[2] = posi[LEFT_BOTTOM][2] << 4;
     leftBottom[3] = 1 << 4;
     uvLeftTop[0] = uvi[0] << 4;

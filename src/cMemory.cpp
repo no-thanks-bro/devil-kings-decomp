@@ -8,7 +8,6 @@
 #include "himem.h"
 #include "libc.h"
 
-#define ALIGN(x, a) (((u32)(x) + ((a) - 1)) & ~((a) - 1))
 #define MB(size) Debug.ftoa((size) / (1024.0f * 1024.0f), 0, 1, 3)
 
 enum

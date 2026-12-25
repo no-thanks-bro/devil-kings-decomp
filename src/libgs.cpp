@@ -53,8 +53,6 @@ enum
 #define PACKET_SIZE(code) ((code) >> 11 & 0x7FFF)
 #define PACKET_KIND(code) ((code) >> 26)
 
-#define SPR ((QWORD *)SCRATCHPAD)
-
 enum
 {
     PACKET_BUFFER_MAX = 32 /* DrawOt() sends at most so many quadwords at once */

@@ -560,12 +560,6 @@ void cEm17::em22_r0_init()
 /* One that goes only for the player searches him alone; the others go for the nearest one. */
 void cEm17::em22_Search_Target()
 {
-    enum
-    {
-        GO_TARGET = 0,
-        GO_EVENT_ROOT = 1,
-        GO_BASE = 2
-    };
     f32 (*mat)[4];
 
     if (bombKind == BOMB_DOKU_STAND) {

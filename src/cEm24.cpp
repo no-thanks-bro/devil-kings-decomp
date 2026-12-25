@@ -938,13 +938,6 @@ int cEm24::arrow_atk_set()
 /* It follows the way of its unit and leaves it only for a player who is near centerPos. */
 void cEm24::Search_Target()
 {
-    enum
-    {
-        GO_TARGET = 0,
-        GO_EVENT_ROOT = 1,
-        GO_BASE = 2
-    };
-
     if ((u32)Game.get_pRoom()->gameFrameCnt % ((uniqueId & 7) + 1) == 0) {
         VEC to;
         u32 go;

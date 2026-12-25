@@ -2,13 +2,11 @@
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "dbTest.h"
+#include "libgraph.h"
 #include "sub_draw.h"
 #include "sub_floor.h"
 #include "vec.h"
 
-/* The left upper corner of the picture, as the drawing hardware counts. */
-#define SCREEN_LEFT 1792.0f
-#define SCREEN_TOP 1936.0f
 /* The depths, 24 bits: the lines in front of everything, the area behind them. */
 #define Z_LINE 16777215.0f
 #define Z_POLY 16777199.0f
@@ -17,8 +15,8 @@ void dbTest::db_back_poly(int x, int y, int h, int w, u32 color)
 {
     MTX pos;
 
-    f32 left = SCREEN_LEFT + x;
-    f32 top = SCREEN_TOP + (y - 1);
+    f32 left = SCREEN_LEFT + (f32)x;
+    f32 top = SCREEN_TOP + (f32)(y - 1);
     pos[0][0] = left - 2.0f;
     pos[0][1] = top;
     pos[0][2] = Z_POLY;
@@ -42,8 +40,8 @@ void dbTest::db_back_line(int x, int y, int h, int w, u32 color)
 {
     MTX pos;
 
-    f32 left = SCREEN_LEFT + x;
-    f32 top = SCREEN_TOP + (y - 1);
+    f32 left = SCREEN_LEFT + (f32)x;
+    f32 top = SCREEN_TOP + (f32)(y - 1);
     pos[0][0] = left - 2.0f;
     pos[0][1] = top;
     pos[0][2] = Z_LINE;

@@ -10,8 +10,6 @@
 #include "caplib.h"
 #include "global.h"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 /* Moves the player, but not through a wall: along it if it can. */
 void cPl::moveXZ(VEC &speed, VEC &turn)
 {

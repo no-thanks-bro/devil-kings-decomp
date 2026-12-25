@@ -5,18 +5,12 @@
 #include "cCamera.h"
 #include "cGame.h"
 #include "cMemory.h"
+#include "cRoom.h"
 #include "cScroll.h"
 #include "hdd.h"
 #include "libc.h"
 
 #define SOURCE_FILE "D:/muhon/prog/cSetGene.cpp"
-
-enum
-{
-    STAGE_MAX = 32
-};
-
-#define BLOCK_SIZE 200.0f
 
 cSetGene cSetG;
 
@@ -81,7 +75,7 @@ int cSetGene::FileRead()
     SET_GENE_FILE *file = NULL;
     u16 roomNo = Game.get_roomNo();
 
-    if (roomNo < STAGE_MAX)
+    if (roomNo < STAGE_TEST)
         file = (SET_GENE_FILE *)FileReadAlloc(roomNo + FILE_SET_GENE, cMemory::HEAP_DEFAULT, NULL);
     if (file == NULL)
         return 1;

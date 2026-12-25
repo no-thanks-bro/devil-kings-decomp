@@ -3,12 +3,10 @@
 #include "cCamera.h"
 #include "caplib.h"
 #include "libc.h"
+#include "libgraph.h"
 
-/* The part of the GS's drawing area that is on the screen: 512 x 224 around 2048, 2048. */
-#define SCREEN_LEFT 1792.0f
-#define SCREEN_RIGHT 2304.0f
-#define SCREEN_TOP 1936.0f
-#define SCREEN_BOTTOM 2160.0f
+#define SCREEN_RIGHT (SCREEN_LEFT + 512)
+#define SCREEN_BOTTOM (SCREEN_TOP + 224)
 
 int YsClipCkPoint(const f32 *pos)
 {

@@ -213,13 +213,6 @@ void cEnemyHuman::Search_EventRoot()
 
 void cEnemyHuman::Search_Target()
 {
-    enum
-    {
-        GO_TARGET = 0,
-        GO_EVENT_ROOT = 1,
-        GO_BASE = 2
-    };
-
     if (EmCtrl.searchTurn == (uniqueId & 7)) {
         VEC to;
         int go;

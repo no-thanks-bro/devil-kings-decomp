@@ -102,6 +102,13 @@ public:
     {
         GROUP_MEMBER_MAX = 4
     };
+    /* Where Search_Target() lets it go. */
+    enum
+    {
+        GO_TARGET = 0,
+        GO_EVENT_ROOT = 1,
+        GO_BASE = 2
+    };
 
     cEnemyHuman()
     {

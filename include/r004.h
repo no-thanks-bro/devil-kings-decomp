@@ -246,8 +246,8 @@ private:
     f32 smallGearAccel;                        /* 0xFF4 */
     f32 bigGearSpeed;                          /* 0xFF8 */
     f32 smallGearSpeed;                        /* 0xFFC */
-    u32 stageSeCount;                          /* 0x1000: frames until the sound is heard again */
-    u32 smallGearSeCount;                      /* 0x1004 */
+    u32 stageSeTimer;                          /* 0x1000: where the cycle of the sound was in the last frame */
+    u32 smallGearSeTimer;                      /* 0x1004 */
     cEmGroupInfo::EM_INFO *emInfo[EM_NUM];     /* 0x1008: the officers that count */
 };
 

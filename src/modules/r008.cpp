@@ -52,7 +52,6 @@ enum
 
 /* The fires are heard again after so many frames. */
 #define SE_INTERVAL 81
-#define FIRE_POS_END 4294967296.0f
 
 /* A fire that burns while the player is near. */
 struct FIRE
@@ -80,7 +79,7 @@ VEC r008::m_squarePosTbl[2] = {
 /* Single fires that are heard from their place. */
 VEC r008::m_firePosTbl[2] = {
     { 1720.0f, 12.0f, 2800.0f, 0.0f },
-    { FIRE_POS_END, FIRE_POS_END, FIRE_POS_END, 0.0f }
+    { POS_END, POS_END, POS_END, 0.0f }
 };
 
 cEv008_EVT00::cEv008_EVT00()
@@ -791,7 +790,7 @@ void r008::SEMove()
             SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_FIRE_FAR, fire[3].pos, 0, 0, 0, 0);
         } else {
             u8 i = 0;
-            while (m_firePosTbl[i][0] != FIRE_POS_END) {
+            while (m_firePosTbl[i][0] != POS_END) {
                 VEC firePos;
                 copyVec(firePos, m_firePosTbl[i]);
                 if (isInternalCameraSquare(firePos)) {

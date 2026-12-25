@@ -67,7 +67,6 @@ enum
 /* The last packet of a chain that goes to the GIF: in the number of vertices. */
 enum { SCE_GIF_EOP = 0x8000 };
 
-#define DMA_ADDR(addr) ((u64)((u32)(addr) & 0x0FFFFFFF) << 32)
 #define DMA_REF(addr, num) ((u32)((num) | DMATAG_REF) | DMA_ADDR(addr))
 /* The GS registers of a texture. */
 #define VRAM_TEX0(no) (*(u64 *)&Vinfo[no].tex0Field)

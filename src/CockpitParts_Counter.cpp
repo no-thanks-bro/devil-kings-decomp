@@ -16,9 +16,6 @@
 #include "libc.h"
 #include "libgs.h"
 
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-
 enum
 {
     COMBO_UPDATE_ALL = cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_ROT | cIdObject::UPDATE_UV

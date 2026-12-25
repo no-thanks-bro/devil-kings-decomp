@@ -8,9 +8,6 @@
 #include "libgs.h"
 #include "sub_mori.h"
 
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) < (b) ? (b) : (a))
-
 cIdPolyGroup::cIdPolyGroup()
 {
     for (int i = 0; i < POLY_MAX; i++)

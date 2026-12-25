@@ -220,7 +220,7 @@ void r007::r_Initialize()
     pEmGroupInfo->Set_MaviWall(WALL_ATAT, 0, true);
     pScrSetWork->mdl[MDL_ATAT_WALL]->Forced_Hide_On();
     field_0x480 = 0;
-    seFrame = 0;
+    seTimer = 0;
     seCycle = (u32)(GameRand_set_sp0_1() * 60.0f) + 150;
     seNo = 0;
     field_0x48d = 0;
@@ -283,10 +283,10 @@ void r007::SEMove()
     u32 frame = Sys.vsyncCount % seCycle;
 
     if (Flg_ck(Sys.roomFlag, ROOM_FLAG_END)) {
-        seFrame = frame;
+        seTimer = frame;
         return;
     }
-    if (frame <= seFrame) {
+    if (frame <= seTimer) {
         VEC pos;
 
         copyVec(pos, pPl->getWMat2()[3]);
@@ -297,7 +297,7 @@ void r007::SEMove()
         seNo ^= 1;
         seCycle = (u32)(GameRand_set_sp0_1() * 60.0f) + 150;
     }
-    seFrame = frame;
+    seTimer = frame;
     if (Flg_ck(Sys.roomFlag, FLAG_SHELL_SE) && Flg_ck(Sys.roomFlag, FLAG_BATTERY) && !Flg_ck(Sys.roomFlag, FLAG_BATTERY_END)) {
         if (check_player_side() == PL_SIDE_IN) {
             VEC pos = { 0.0f, 0.0f, 0.0f, 0.0f };

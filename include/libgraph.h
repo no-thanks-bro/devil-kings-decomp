@@ -39,6 +39,10 @@ enum
     SCE_GS_FRAME = 1
 };
 
+/* The left upper corner of the picture, as the GS counts: 512 x 224 points around 2048, 2048. */
+#define SCREEN_LEFT 1792
+#define SCREEN_TOP 1936
+
 /* Numbers of registers, as a GIF packet names them. */
 enum
 {

@@ -224,7 +224,7 @@ private:
     VEC oldPlPos;                   /* 0x410: the player in the last frame */
     FIRE_CTRL_W fireCtrl[FIRE_CTRL_NUM]; /* 0x420 */
     int field_0x480;                /* 0x480: only set to 0 */
-    u32 seFrame;                    /* 0x484: SEMove: the place in the cycle */
+    u32 seTimer;                    /* 0x484: where the cycle of the sounds was in the last frame */
     u32 seCycle;                    /* 0x488: frames until the sounds at the beginning of the way are heard again */
     u8 seNo;                        /* 0x48C: two sounds by turns */
     u8 field_0x48d;                 /* 0x48D: only set to 0 */

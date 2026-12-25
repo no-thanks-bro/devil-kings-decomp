@@ -20,11 +20,9 @@ cFILTER filter_sys;
 u32 clut_fog[256] __attribute__((aligned(128)));
 
 /* All of these packets draw with the second set of the registers. The picture lies around 2048: 512 points wide from
-   PICTURE_LEFT on, 224 high from PICTURE_TOP on. The registers count in sixteenths of a point. */
-#define PICTURE_LEFT 1792
-#define PICTURE_TOP 1936
-#define OFS_X (PICTURE_LEFT * 16)
-#define OFS_Y (PICTURE_TOP * 16)
+   SCREEN_LEFT on, 224 high from SCREEN_TOP on. The registers count in sixteenths of a point. */
+#define OFS_X (SCREEN_LEFT * 16)
+#define OFS_Y (SCREEN_TOP * 16)
 
 /* Where the palette of an effect goes in the memory of the GS: the last place for palettes. */
 #define FILTER_CLUT_ADDR (VinfoSub[VRAM_CLUT].addr + VinfoSub[VRAM_CLUT].size - 4)
@@ -633,8 +631,8 @@ void cFILTER::MoveLinesBlur()
 
     sceVu0ApplyMatrix(center, CamWork.worldScreen[0], pl->pos);
     angle = startAngle;
-    center[0] = center[0] / center[3] - ID_SCREEN_LEFT;
-    center[1] = center[1] / center[3] - ID_SCREEN_TOP;
+    center[0] = center[0] / center[3] - SCREEN_LEFT;
+    center[1] = center[1] / center[3] - SCREEN_TOP;
     if (linesMove == 1) {
         for (vector<cIdObject *>::iterator it = lines.begin(); it != lines.end(); it++) {
             f32 w;
@@ -752,7 +750,7 @@ void cFILTER::blur(u32 frame, u64 blend, u8 alpha)
         pack(SCE_GS_UV, SCE_GS_SET_UV(uvOfsX1, uvOfsY1));
         pack(SCE_GS_XYZ3, SCE_GS_SET_XYZ(OFS_X + dirX1 * 16, OFS_Y + dirY1 * 16, 0xFFFF));
         pack(SCE_GS_UV, SCE_GS_SET_UV((512 - uvOfsX2) / 2 * 16, 128 * 16 + uvOfsY2 * 16));
-        pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ((dirX2 + PICTURE_LEFT + 512) * 16, (dirY2 + PICTURE_TOP + 224) * 16, 0xFFFF));
+        pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ((dirX2 + SCREEN_LEFT + 512) * 16, (dirY2 + SCREEN_TOP + 224) * 16, 0xFFFF));
     }
 }
 
@@ -894,15 +892,15 @@ void cFILTER::glare(u32 frame, u64 blend, u8 alpha)
         pack(SCE_GS_UV, SCE_GS_SET_UV(texel, 0));
         pack(SCE_GS_XYZ3, SCE_GS_SET_XYZ(OFS_X + ofs[i][0] * 16, OFS_Y + ofs[i][1] * 16, 0xFFFF));
         pack(SCE_GS_UV, SCE_GS_SET_UV(256 * 16 + texel * 16, 128 * 16));
-        pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ((ofs[i][0] + PICTURE_LEFT + 256) * 16, (ofs[i][1] + PICTURE_TOP + 128) * 16, 0xFFFF));
+        pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ((ofs[i][0] + SCREEN_LEFT + 256) * 16, (ofs[i][1] + SCREEN_TOP + 128) * 16, 0xFFFF));
         pack(SCE_GS_UV, SCE_GS_SET_UV(0, texel));
         pack(SCE_GS_XYZ3, SCE_GS_SET_XYZ(OFS_X + ofs[i][0] * 16, OFS_Y + ofs[i][1] * 16, 0xFFFF));
         pack(SCE_GS_UV, SCE_GS_SET_UV(256 * 16, 128 * 16 + texel * 16));
-        pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ((ofs[i][0] + PICTURE_LEFT + 256) * 16, (ofs[i][1] + PICTURE_TOP + 128) * 16, 0xFFFF));
+        pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ((ofs[i][0] + SCREEN_LEFT + 256) * 16, (ofs[i][1] + SCREEN_TOP + 128) * 16, 0xFFFF));
         pack(SCE_GS_UV, SCE_GS_SET_UV(texel, texel));
         pack(SCE_GS_XYZ3, SCE_GS_SET_XYZ(OFS_X + ofs[i][0] * 16, OFS_Y + ofs[i][1] * 16, 0xFFFF));
         pack(SCE_GS_UV, SCE_GS_SET_UV(256 * 16 + texel * 16, 128 * 16 + texel * 16));
-        pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ((ofs[i][0] + PICTURE_LEFT + 256) * 16, (ofs[i][1] + PICTURE_TOP + 128) * 16, 0xFFFF));
+        pack(SCE_GS_XYZ2, SCE_GS_SET_XYZ((ofs[i][0] + SCREEN_LEFT + 256) * 16, (ofs[i][1] + SCREEN_TOP + 128) * 16, 0xFFFF));
     }
 
     pack(SCE_GS_TEXFLUSH, 0);

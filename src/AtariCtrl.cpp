@@ -10,8 +10,6 @@
 
 #define SOURCE_FILE "D:/muhon/prog/AtariCtrl.cpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 /* The number of a square on one of the axes; rate = 1 / the size of a square. */
 #define blockAxis(rate, pos) ((u16)((pos) * (rate)))
 

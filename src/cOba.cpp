@@ -10,9 +10,9 @@
 #include "global.h"
 
 /* The stage in squares: only bodies in the same or a neighbouring one are looked at. */
-#define BLOCK_SIZE 12.5f
-#define BLOCK_NUM_X (60 << 4) /* 60 squares of the scenery, each one divided by 16 */
-#define BLOCK_NO(em) (((int)((em)->pos[2] / BLOCK_SIZE) * 60 << 4) + (int)((em)->pos[0] / BLOCK_SIZE))
+#define OBA_BLOCK_SIZE 12.5f
+#define OBA_BLOCK_NUM_X (60 << 4) /* 60 squares of the scenery, each one divided by 16 */
+#define OBA_BLOCK_NO(em) (((int)((em)->pos[2] / OBA_BLOCK_SIZE) * 60 << 4) + (int)((em)->pos[0] / OBA_BLOCK_SIZE))
 
 #define SPR_VEC ((f32 *)SCRATCHPAD)
 #define SPR_PUSH ((f32 *)(SCRATCHPAD + 0x40))
@@ -224,7 +224,7 @@ int cOba::Oba_ck_hit(u32 noMove)
             if (Oba_ck_hit_sub(&pl->oba, push))
                 isHitPl = 1;
         }
-        int blockNo = BLOCK_NO(em);
+        int blockNo = OBA_BLOCK_NO(em);
         if (!(flag & OBA_ALONE)) {
             if (flag & OBA_HEAVY) {
                 for (cEnemyHuman *p = EmCtrl.emArrayMoveBegin(); p; p = p->next) {
@@ -263,7 +263,7 @@ int cOba::Oba_ck_hit(u32 noMove)
             }
         }
     } else {
-        int blockNo = BLOCK_NO(em);
+        int blockNo = OBA_BLOCK_NO(em);
         for (cEnemyHuman *p = EmCtrl.emArrayMoveBegin(); p; p = p->next) {
             if (!(p->emflgOld & EMFLG_MOVED))
                 continue;
@@ -288,11 +288,11 @@ int cOba::Oba_ck_hit(u32 noMove)
 /* Is other in the square blockNo or next to it? */
 int cOba::Oba_check_block_ck(cEnemyHuman *other, int blockNo)
 {
-    int no = BLOCK_NO(other);
+    int no = OBA_BLOCK_NO(other);
 
-    if (no == blockNo || no - 1 == blockNo || no + 1 == blockNo || no - BLOCK_NUM_X == blockNo || no - BLOCK_NUM_X - 1 == blockNo ||
-        no - BLOCK_NUM_X + 1 == blockNo || no + BLOCK_NUM_X == blockNo || no + BLOCK_NUM_X - 1 == blockNo ||
-        no + BLOCK_NUM_X + 1 == blockNo)
+    if (no == blockNo || no - 1 == blockNo || no + 1 == blockNo || no - OBA_BLOCK_NUM_X == blockNo || no - OBA_BLOCK_NUM_X - 1 == blockNo ||
+        no - OBA_BLOCK_NUM_X + 1 == blockNo || no + OBA_BLOCK_NUM_X == blockNo || no + OBA_BLOCK_NUM_X - 1 == blockNo ||
+        no + OBA_BLOCK_NUM_X + 1 == blockNo)
         return 1;
     return 0;
 }

@@ -586,13 +586,6 @@ void cEm26::Em26_r1_move_move2()
 /* It only goes for the player. */
 void cEm26::Search_Target()
 {
-    enum
-    {
-        GO_TARGET = 0,
-        GO_EVENT_ROOT = 1,
-        GO_BASE = 2
-    };
-
     if ((u32)Game.get_pRoom()->gameFrameCnt % ((uniqueId & 7) + 1) == 0) {
         VEC to;
         int go;

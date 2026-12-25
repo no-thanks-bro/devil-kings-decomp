@@ -18,6 +18,10 @@ These are made on your computer and are not in Git: `iso/`, `disc/` (the game's 
 
 The libraries of Sony and CRI and the runtime library of the compiler are not part of the project. They are taken from your copy of the game as assembly.
 
+## Names
+
+Many names of the game are Japanese: [names.md](names.md) explains the words.
+
 ## Marks in the source
 
 - `/* FAKE: why */`: a form that a programmer would hardly have written. It stands there because only this form gives the game's code.

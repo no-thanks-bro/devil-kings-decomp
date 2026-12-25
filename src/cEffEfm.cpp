@@ -13,6 +13,7 @@
 #include "caplib.h"
 #include "eeregs.h"
 #include "global.h"
+#include "libgraph.h"
 #include "sub.h"
 #include "sub_draw.h"
 #include "vu0.h"
@@ -42,10 +43,6 @@ enum
 };
 
 #define EFM_POWER 1000.0f /* of a shot, for all characters but Shingen */
-#define RAD_TO_DEG 57.295776f
-/* Where the picture begins in the coordinates of the GS. */
-#define PICTURE_LEFT (2048.0f - 256.0f)
-#define PICTURE_TOP (2048.0f - 112.0f)
 
 void cEfm::CalcWorldLight()
 {
@@ -628,8 +625,8 @@ cEFF_LIGHT *cEFF_LIGHT::lightSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, c
     range = this->data->farX;
     capVu0AddVectorXYZ(effPos, this->pos, pos);
     if (flag & EFF_ON_SCREEN) { /* a slip: flag is not taken from data here, as the other effects do */
-        effPos[0] += PICTURE_LEFT;
-        effPos[1] += PICTURE_TOP;
+        effPos[0] += SCREEN_LEFT;
+        effPos[1] += SCREEN_TOP;
         effPos[2] += 16777215.0f;
         mat = NULL;
     }

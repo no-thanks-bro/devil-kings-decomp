@@ -18,9 +18,6 @@ enum
     PAD_MSG_NUM = 2
 };
 
-#define PAD_MIN(a, b) ((a) < (b) ? (a) : (b))
-#define PAD_MAX(a, b) ((a) > (b) ? (a) : (b))
-
 cPadWarning_Cockpit gPadWarning_Cockpit;
 cPadWarning_Cockpit *grPadWarning_Cockpit = &gPadWarning_Cockpit;
 
@@ -147,10 +144,10 @@ void cPadWarning_Cockpit::move_StartFade()
     f32 bgAlpha;
     f32 msgAlpha;
 
-    bgRate = PAD_MIN(bgRate, 1.0f);
-    bgRate = PAD_MAX(bgRate, 0.0f);
-    msgRate = PAD_MIN(msgRate, 1.0f);
-    msgRate = PAD_MAX(msgRate, 0.0f);
+    bgRate = MIN(bgRate, 1.0f);
+    bgRate = MAX(bgRate, 0.0f);
+    msgRate = MIN(msgRate, 1.0f);
+    msgRate = MAX(msgRate, 0.0f);
     bgAlpha = bgFade.start + (bgFade.end - bgFade.start) * bgRate;
     msgAlpha = msgFade.start + (msgFade.end - msgFade.start) * msgRate;
     bg->SetAlpha(bgAlpha);
@@ -173,10 +170,10 @@ void cPadWarning_Cockpit::move_EndFade()
     f32 bgAlpha;
     f32 msgAlpha;
 
-    bgRate = PAD_MIN(bgRate, 1.0f);
-    bgRate = PAD_MAX(bgRate, 0.0f);
-    msgRate = PAD_MIN(msgRate, 1.0f);
-    msgRate = PAD_MAX(msgRate, 0.0f);
+    bgRate = MIN(bgRate, 1.0f);
+    bgRate = MAX(bgRate, 0.0f);
+    msgRate = MIN(msgRate, 1.0f);
+    msgRate = MAX(msgRate, 0.0f);
     bgAlpha = bgFade.start + (bgFade.end - bgFade.start) * bgRate;
     msgAlpha = msgFade.start + (msgFade.end - msgFade.start) * msgRate;
     bg->SetAlpha(bgAlpha);

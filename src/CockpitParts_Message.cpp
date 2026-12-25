@@ -17,8 +17,6 @@
 /* In frames. */
 #define TACTICS_TIME 180.0f
 
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-
 /* The parts of the textures with the faces: [kind of the texture][face], 1 = 128 pixels. */
 static f32 FaceHeightTbl[4][5] = {
     { 1.0f, 0.5f, 0.5f, 0.5f, 0.5f },

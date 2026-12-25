@@ -165,7 +165,7 @@ private:
     VEC fogPos;                           /* 0x290: where the fog is thickest */
     u8 fogStep;                           /* 0x2A0: 0 = outside of the fog, 3 = in the middle */
     u8 fogEffect;                         /* 0x2A1 */
-    u32 seFrame;                          /* 0x2A4: when the sound of the place was started */
+    u32 stageSeFrame;                          /* 0x2A4: when the sound of the place was started */
     cEv000_ApprYukimura evApprYukimura;   /* 0x2B0 */
     cEv000_ApprSasuke evApprSasuke;       /* 0x2E0 */
     cEv000_ApprShingen_0 evApprShingen0;  /* 0x310 */

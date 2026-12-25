@@ -14,9 +14,6 @@
 #include "main.h"
 #include "pad.h"
 
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-
 #define DRAW_PAUSE_MSG(msg)                                                                                                    \
     pCockpit->getMsgManager()->drawMsgID((msg)->msgNo, (msg)->x, (msg)->y, (msg)->scaleX, (msg)->scaleY, (msg)->rgba,          \
                                          cIdObject::CENTER_Y, 0, cMsgManager::LINE_ALL)

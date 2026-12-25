@@ -20,15 +20,12 @@
 #define SOURCE_FILE "D:/muhon/prog/scroll.cpp"
 
 /* The size of a square of the ground. */
-#define BLOCK_SIZE 200.0f
 
 /* The most parts of models that the ground of a room has. */
 #define SCR_PARTS_MAX 600
 
 /* No square in this place of scrClipTblOfs. */
 #define CLIP_OFS_NONE 15
-
-#define RAD_TO_DEG (180.0f / PI)
 
 /* How far to the back the ground is in the order of drawing. */
 #define SCROLL_OT_PRIORITY 750
@@ -344,15 +341,6 @@ void cScroll::ClearScrArray()
         block[i] = NULL;
     InitVector();
 }
-
-/* Says when something is freed that did not come from this heap. */
-#define DELETE_CHECKED(p, kind, line)                            \
-    {                                                            \
-        Memory.set_heapKindCheckFlag(1);                         \
-        Memory.freeHeapKindCheck(p, kind, 0, SOURCE_FILE, line); \
-        Memory.set_heapKindCheckFlag(0);                         \
-        delete p;                                                \
-    }
 
 void cScroll::Release()
 {

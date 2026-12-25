@@ -8,6 +8,7 @@
 #include "caplib.h"
 #include "hdd.h"
 #include "libc.h"
+#include "libgraph.h"
 #include "sub.h"
 
 #define SOURCE_FILE "D:/muhon/prog/sub_mori.cpp"
@@ -19,9 +20,6 @@ enum
 };
 
 #define IS_IN(x, min, max) ((x) >= (min) && (x) <= (max))
-
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) < (b) ? (b) : (a))
 
 cActionCtrl::cActionCtrl()
 {
@@ -201,7 +199,7 @@ int cSelect::add()
         value = old + step;
         if (loop == true && max < value)
             value = value - max - step;
-        value = MAX(min, MIN(value, max));
+        value = MAX(MIN(value, max), min);
         return old != value;
     }
     if (loop == true)
@@ -220,7 +218,7 @@ int cSelect::sub()
         value = old - step;
         if (loop == true && value < min)
             value = max - (min - value) + step;
-        value = MAX(min, MIN(value, max));
+        value = MAX(MIN(value, max), min);
         return old != value;
     }
     if (loop == true)
@@ -397,7 +395,7 @@ void cShake::init(f32 *power, f32 *damping, int *interval, f32 scale, u32 axisNu
     copyVec(this->damping, damping);
     copyVec(this->interval, interval);
     this->scale = scale;
-    u32 num = MAX(axisNum, 1);
+    u32 num = MAX(1, axisNum);
     this->axisNum = MIN(num, AXIS_MAX);
 }
 
@@ -638,10 +636,10 @@ TIME getTime(f32 frame)
 {
     TIME time;
     f32 rest = frame * (1.0f / 60.0f);
-    time.minute = MAX((s8)(rest / 60.0f), 0);
+    time.minute = MAX(0, (s8)(rest / 60.0f));
     rest -= time.minute * 60.0f;
-    time.second = MAX((s8)rest, 0);
-    time.centisecond = MAX((s8)((rest - time.second) * 100.0f), 0);
+    time.second = MAX(0, (s8)rest);
+    time.centisecond = MAX(0, (s8)((rest - time.second) * 100.0f));
     return time;
 }
 
@@ -686,8 +684,8 @@ void ScreenToWorld(int *screen, f32 *world)
 }
 
 /* where the picture begins on the screen; the integers have four bits behind the point */
-static IVEC displayOffset = { 1792 << 4, 1936 << 4, 0, 0 };
-static VEC displayOffsetF = { 1792.0f, 1936.0f, 0.0f, 0.0f };
+static IVEC displayOffset = { SCREEN_LEFT << 4, SCREEN_TOP << 4, 0, 0 };
+static VEC displayOffsetF = { SCREEN_LEFT, SCREEN_TOP, 0.0f, 0.0f };
 
 void DisplayToScreen(int *display, int *screen)
 {
@@ -881,13 +879,13 @@ int Layout3Number(f32 *rect0, f32 *rect1, f32 *rect2, f32 x, f32 y, f32 stepX, f
 
 f32 *LimitRect(f32 *rect, f32 *limit)
 {
-    rect[0] = MAX(limit[0], rect[0]);
+    rect[0] = MAX(rect[0], limit[0]);
     rect[0] = MIN(rect[0], limit[2]);
-    rect[1] = MAX(limit[1], rect[1]);
+    rect[1] = MAX(rect[1], limit[1]);
     rect[1] = MIN(rect[1], limit[3]);
-    rect[2] = MAX(limit[0], rect[2]);
+    rect[2] = MAX(rect[2], limit[0]);
     rect[2] = MIN(rect[2], limit[2]);
-    rect[3] = MAX(limit[1], rect[3]);
+    rect[3] = MAX(rect[3], limit[1]);
     rect[3] = MIN(rect[3], limit[3]);
     return rect;
 }
@@ -985,7 +983,7 @@ u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, f32 startTime, Action
     case cActionCtrl::ACTION_OUT:
         time = ctrl->getAction() == cActionCtrl::ACTION_IN ? startTime : endTime;
         rate = ctrl->getFrame() / time;
-        rate = MAX(0.0f, rate);
+        rate = MAX(rate, 0.0f);
         rate = MIN(rate, 1.0f);
         if (ctrl->getAction() == cActionCtrl::ACTION_IN) {
             VectorBlend(out->rect, wait->rect, start->rect, rate);

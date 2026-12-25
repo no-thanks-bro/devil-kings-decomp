@@ -2,13 +2,14 @@
 #include "eekernel.h"
 #include "eprintf.h"
 #include "global.h"
+#include "libgraph.h"
 #include "libpad.h"
 #include "main_sub.h"
 #include "multitask.h"
 #include "tim2.h"
 
 /* A place on the screen, for a packet. */
-#define SCREEN_XY(x, y) (((((x) << 4) + (1792 << 4)) & 0xFFFF) | (((y) << 3) + (1936 << 4)) << 16)
+#define SCREEN_XY(x, y) (((((x) << 4) + (SCREEN_LEFT << 4)) & 0xFFFF) | (((y) << 3) + (SCREEN_TOP << 4)) << 16)
 /* The start of a packet, for its address. */
 #define SET_PACKET(p, kind) ((p)->tag = OT_IS_PACKET, (p)->code = (kind))
 #define SET_SPRITE(p) (SET_PACKET(p, PRIM_SPRT), (p)->clut = 0)
