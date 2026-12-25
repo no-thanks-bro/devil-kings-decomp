@@ -272,9 +272,9 @@ enum PL_MOT
     PL_MOT_HUTTOBI_LOOP = 17,
     PL_MOT_HUTTOBI_LAND = 18,
     PL_MOT_BOUND = 19,
-    PL_MOT_HUTTOBI_B = 21,
-    PL_MOT_HUTTOBI_B_LOOP = 22,
-    PL_MOT_HUTTOBI_B_LAND = 23,
+    PL_MOT_HUTTOBI_KAITEN = 21, /* the same, spinning around the axis of the body */
+    PL_MOT_HUTTOBI_KAITEN_LOOP = 22,
+    PL_MOT_HUTTOBI_KAITEN_LAND = 23,
     PL_MOT_ATK_HAJIKARE = 24,
     PL_MOT_PIYO = 25,
     PL_MOT_PIYO_END = 26,

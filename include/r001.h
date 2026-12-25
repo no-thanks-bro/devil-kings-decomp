@@ -31,8 +31,8 @@ enum R001_FLAG
     FLAG_ITSUKI_DIE0 = 3,
     FLAG_ITSUKI_APPR1 = 4,
     FLAG_ITSUKI_DIE1 = 5,
-    FLAG_SNOW_ON = 6, /* the quiet snowfall starts */
-    FLAG_SNOW_OFF = 7,
+    FLAG_FOG_ON = 6, /* the quiet snowfall starts */
+    FLAG_FOG_OFF = 7,
     FLAG_STORM_ON = 8,
     FLAG_STORM_OFF = 9,
     FLAG_CALM_A = 11, /* the snowstorm of an ambush is over */

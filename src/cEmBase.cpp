@@ -3462,8 +3462,8 @@ void cEmBase::em_r1_dm_hiza_tuki_start()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2: /* begins to slide on its knees */
-        motion.setMotion(motionPtr, MOT_DM_HIZA_TUKI_SLIDE, NULL, 0, sequencePtr, MOT_DM_HIZA_TUKI_SLIDE, 0.0f, 0.0f,
+    case 2: /* flies back, bent over */
+        motion.setMotion(motionPtr, MOT_DM_HIZA_TUKI_LOOP, NULL, 0, sequencePtr, MOT_DM_HIZA_TUKI_LOOP, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         dmMove[0] = 0.0f;
         dmMove[1] = 0.0f;
@@ -3472,7 +3472,7 @@ void cEmBase::em_r1_dm_hiza_tuki_start()
         timer = 0;
         rno2++;
         /* fall through */
-    case 3: /* slides until it is slow enough */
+    case 3: /* flies until it is slow enough */
         emBaseFlgDm |= DMFLG_LOW | DMFLG_KNEEL;
         if (get_motStopTimer())
             break;
@@ -3488,7 +3488,7 @@ void cEmBase::em_r1_dm_hiza_tuki_start()
         capVu0AddVectorXYZ(pos, pos, slide);
         dmMove[2] *= 0.5f;
         break;
-    case 4: /* comes to a stop */
+    case 4: /* falls to its knees */
         motion.setMotion(motionPtr, MOT_DM_HIZA_TUKI_STOP, NULL, 0, sequencePtr, MOT_DM_HIZA_TUKI_STOP, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
@@ -3630,8 +3630,8 @@ void cEmBase::em_r1_dm_siri_moti_start()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2: /* begins to slide on its backside */
-        motion.setMotion(motionPtr, MOT_DM_SIRI_MOTI_SLIDE, NULL, 0, sequencePtr, MOT_DM_SIRI_MOTI_SLIDE, 0.0f, 0.0f,
+    case 2: /* flies back, bent over */
+        motion.setMotion(motionPtr, MOT_DM_SIRI_MOTI_LOOP, NULL, 0, sequencePtr, MOT_DM_SIRI_MOTI_LOOP, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         if (dmKind == ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP)
             setMotionSpeed(this, 1.8f);
@@ -3644,7 +3644,7 @@ void cEmBase::em_r1_dm_siri_moti_start()
         timer = 0;
         rno2++;
         /* fall through */
-    case 3: /* slides until it is slow enough; after ATK_KIND_SIRI_MOTI_STOP does not slide, but stops for ten frames */
+    case 3: /* flies until it is slow enough; after ATK_KIND_SIRI_MOTI_STOP does not fly, but stops for ten frames */
         guardWait = 60;
         emBaseFlgDm |= DMFLG_LOW | DMFLG_SIT;
         if (get_motStopTimer())
@@ -3666,7 +3666,7 @@ void cEmBase::em_r1_dm_siri_moti_start()
         capVu0AddVectorXYZ(pos, pos, slide);
         dmMove[2] *= 0.5f;
         break;
-    case 4: /* comes to a stop */
+    case 4: /* falls on its backside */
         motion.setMotion(motionPtr, MOT_DM_SIRI_MOTI_STOP, NULL, 0, sequencePtr, MOT_DM_SIRI_MOTI_STOP, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
@@ -5090,7 +5090,7 @@ void cEmBase::em_r1_dm_noke_big()
     }
 }
 
-/* Staggers from a heavy attack, chosen at random instead of em_r1_dm_noke_big(): stumbles on for a while. */
+/* Staggers from a heavy attack, chosen at random instead of em_r1_dm_noke_big(): flies back, lands on its feet and staggers. */
 void cEmBase::em_r1_dm_noke_big_yoroke()
 {
     MTX mat;
@@ -5183,7 +5183,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2: /* begins to stumble */
+    case 2: /* flies back, bent over */
         motion.setMotion(motionPtr, MOT_DM_YOROKE_LOOP, NULL, 0, sequencePtr, MOT_DM_YOROKE_LOOP, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         dmMove[0] = 0.0f;
@@ -5193,7 +5193,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
         timer = 0;
         rno2++;
         /* fall through */
-    case 3: /* stumbles on until it is slow enough */
+    case 3: /* flies until it is slow enough */
         setDmCnt(1);
         emBaseFlgDm |= DMFLG_LOW;
         if (get_motStopTimer())
@@ -5241,7 +5241,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
         capVu0AddVectorXYZ(pos, pos, slide);
         dmMove[2] *= 0.7f;
         break;
-    case 4: /* regains its footing */
+    case 4: /* lands on its feet and staggers */
         motion.setMotion(motionPtr, MOT_DM_YOROKE_END, NULL, 0, sequencePtr, MOT_DM_YOROKE_END, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;

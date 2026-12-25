@@ -16,7 +16,7 @@
 /* The effects of the items. */
 enum
 {
-    EFF_ITEM_AURA = 41,       /* on every item, until the player gets it */
+    EFF_ITEM_KAGE = 41,       /* the shadow under every item, until the player gets it */
     EFF_ITEM_LIFE = 75,       /* 75, 155 and 453: on the item itself */
     EFF_ITEM_GAUGE = 155,
     EFF_ITEM_WEAPON = 453,    /* on all that are not for life or gauge alone, and no coins */
@@ -123,7 +123,7 @@ void cComboRewardItemBox::init(f32 *setPos, u32 setTime, u8 id)
     lightNo = GameRnd() % ITEM_LIGHT_MAX;
     if (isGround == 0) {
         ground = CheckGround(pos);
-        effect_sys.emi_set(EFF_ITEM_AURA, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_ITEM_KAGE, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         kage_y = ground;
         isGet = 1;
         gravity = 0.05f;
@@ -132,7 +132,7 @@ void cComboRewardItemBox::init(f32 *setPos, u32 setTime, u8 id)
         ground = CheckGround(pos);
         if (ground != NO_GROUND)
             pos[1] = ground;
-        effect_sys.emi_set(EFF_ITEM_AURA, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_ITEM_KAGE, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         kage_y = pos[1];
         pos[1] += ITEM_HEIGHT;
     }
@@ -282,7 +282,7 @@ int cComboRewardItemBox::move()
     f32 length = capVu0LengthAB(myPos, plPos);
     if (length < ComboRewardCtrl.get_GetRange() * 2.0f) {
         if (isGet == 0)
-            effect_sys.eff_del(EFF_ITEM_AURA, cEFF_SYSTEM::EFF_KIND_0, NULL, this, 0);
+            effect_sys.eff_del(EFF_ITEM_KAGE, cEFF_SYSTEM::EFF_KIND_0, NULL, this, 0);
         isGet = 1;
     }
     if (time < ITEM_GET_TIME && isGet) {
@@ -339,7 +339,7 @@ void cComboRewardItemBox::Release()
         effect_sys.eff_del(EFF_ITEM_WEAPON, cEFF_SYSTEM::EFF_KIND_0, NULL, this, 0);
         break;
     }
-    effect_sys.eff_del(EFF_ITEM_AURA, cEFF_SYSTEM::EFF_KIND_0, NULL, this, 0);
+    effect_sys.eff_del(EFF_ITEM_KAGE, cEFF_SYSTEM::EFF_KIND_0, NULL, this, 0);
     drawflag = 0;
 }
 

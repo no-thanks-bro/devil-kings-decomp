@@ -1458,7 +1458,7 @@ void cPl::r1_huttobiDamage()
         if (GameRnd() & 1)
             timer = 1;
         if (timer == 1) {
-            motion.setMotion(motionPtr, PL_MOT_HUTTOBI_B, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_B, 0.0f, 0.0f,
+            motion.setMotion(motionPtr, PL_MOT_HUTTOBI_KAITEN, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_KAITEN, 0.0f, 0.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         } else {
             motion.setMotion(motionPtr, PL_MOT_HUTTOBI, NULL, 0, sequencePtr, PL_MOT_HUTTOBI, 0.0f, 0.0f,
@@ -1489,7 +1489,7 @@ void cPl::r1_huttobiDamage()
             motion.setMotion(motionPtr, PL_MOT_HUTTOBI_LOOP, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_LOOP, 0.0f, 20.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         } else {
-            motion.setMotion(motionPtr, PL_MOT_HUTTOBI_B_LOOP, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_B_LOOP, 0.0f, 0.0f,
+            motion.setMotion(motionPtr, PL_MOT_HUTTOBI_KAITEN_LOOP, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_KAITEN_LOOP, 0.0f, 0.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         }
         timer2 = 0;
@@ -1522,7 +1522,7 @@ void cPl::r1_huttobiDamage()
             motion.setMotion(motionPtr, PL_MOT_HUTTOBI_LAND, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_LAND, 0.0f, 0.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         } else {
-            motion.setMotion(motionPtr, PL_MOT_HUTTOBI_B_LAND, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_B_LAND, 0.0f, 0.0f,
+            motion.setMotion(motionPtr, PL_MOT_HUTTOBI_KAITEN_LAND, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_KAITEN_LAND, 0.0f, 0.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         }
         rno2++;

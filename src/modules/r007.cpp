@@ -30,8 +30,8 @@ enum
     WALL_ATAT = 7,
     MDL_BATTERY = 1,    /* the first of the six guns (cScrSet::mdl) */
     MDL_ATAT_WALL = 7,
-    EFF_SHELL = 1038,
-    EFF_GUN_SMOKE = 1039
+    EFF_SHELL_HIT = 1038, /* the explosion of a shell on the ground */
+    EFF_GUN_FIRE = 1039   /* fire and smoke at the muzzle */
 };
 
 /* The leaders with an event of their own */
@@ -430,14 +430,14 @@ void r007::fire_mekura(FIRE_CTRL_W *w)
                 w->pos[0] = firePosFront[no * 2];
                 w->pos[2] = firePosFront[no * 2 + 1];
                 w->pos[1] = GetPosY(w->pos, ATARI_GROUND_PL);
-                effect_sys.emi_set(EFF_SHELL, w->pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_SHELL_HIT, w->pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 break;
             case PL_SIDE_BACK:
                 no = GameRnd() % 10;
                 w->pos[0] = firePosBack[no * 2];
                 w->pos[2] = firePosBack[no * 2 + 1];
                 w->pos[1] = GetPosY(w->pos, ATARI_GROUND_PL);
-                effect_sys.emi_set(EFF_SHELL, w->pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_SHELL_HIT, w->pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 break;
             default:
                 if (w->aim) {
@@ -464,7 +464,7 @@ void r007::fire_mekura(FIRE_CTRL_W *w)
                     sceVu0AddVector(w->pos, offset, pPl->getWMat2()[3]);
                     w->pos[1] = GetPosY(w->pos, ATARI_GROUND_PL);
                 }
-                effect_sys.emi_set(EFF_SHELL, w->pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_SHELL_HIT, w->pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 break;
             }
             if (--w->num) {
@@ -534,7 +534,7 @@ void r007::move_Battery(BATTERY_MDL *battery)
     if (battery->fire == 1) {
         cParts *muzzle = battery->mdl->getPartsPtr(2);
 
-        effect_sys.emi_set(EFF_GUN_SMOKE, NULL, NULL, &muzzle->worldMat[0], battery->mdl, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_GUN_FIRE, NULL, NULL, &muzzle->worldMat[0], battery->mdl, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         battery->fire = 0;
         SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_GUN, muzzle->worldMat[0][3], 0, 0, 0, 0);
     }

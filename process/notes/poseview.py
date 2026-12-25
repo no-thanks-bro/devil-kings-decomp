@@ -1,5 +1,6 @@
 # python process/notes/poseview.py OUT.png PLAYER MOTION FRAME...   (on the host, needs Pillow and numpy; from the root of a lane)
-# A motion as stick figures from the front and from the side at the given frames; the right arm and leg are red, the left ones blue.
+# A motion as stick figures from behind and from the side at the given frames; the right arm and leg are red, the left ones blue.
+# Right is -x: the figure looks to +z, and the stick to the left (pad.cpp, cPl.cpp: PL_MOT_KAIHI_L) moves it to +x.
 # Prints the places of hands and feet relative to the root's start. PLAYER 0 to 20, or "em": the common soldiers.
 import sys,struct
 sys.path.insert(0,'process/notes')
@@ -58,5 +59,5 @@ if __name__=='__main__':
             c=W[0][1]; pt=lambda i:((q+.5)*H+(-(W[i][1][0]-c[0]) if v==0 else W[i][1][2]-c[2])*6,(v+.86)*H-W[i][1][1]*6)
             for i in range(1,n):
                 D.line([pt(J[i][3]),pt(i)],fill=(220,0,0) if i in R else (0,0,220) if i in L else (0,0,0),width=3)
-            D.line([(q*H,(v+.86)*H),((q+1)*H,(v+.86)*H)],fill=(0,140,0)); D.text((q*H+3,v*H+3),'%g %s'%(f,('front','side, looks to the right')[v]),fill=(0,0,0))
+            D.line([(q*H,(v+.86)*H),((q+1)*H,(v+.86)*H)],fill=(0,140,0)); D.text((q*H+3,v*H+3),'%g %s'%(f,('from behind','side, looks to the right')[v]),fill=(0,0,0))
     S.save(out)

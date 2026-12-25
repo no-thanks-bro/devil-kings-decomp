@@ -20,7 +20,7 @@
 /* A random number from 0 to 0xFFF. */
 #define RND_12() (((Rnd() & 0xF) << 8) | Rnd())
 
-/* What starts where a drop hits the ground. */
+/* The ring that spreads where a drop hits the ground. */
 enum
 {
     EFF_SPLASH_WATER = 0x7E,

@@ -32,8 +32,8 @@ enum
 {
     EFF_SHOT_FIRE = 0xC1,
     EFF_SHOT_BOMB = 0xC2,
-    EFF_ROLL_FIRE = 0x1F5,
-    EFF_ROLL_BODY = 0x1F8,
+    EFF_ROLL_FLASH = 0x1F5, /* red flashes and rings, every second frame */
+    EFF_ROLL_FIRE = 0x1F8,  /* four ribbons of fire behind it */
     EFF_ROLL_BOMB = 0x4F2
 };
 
@@ -352,7 +352,7 @@ void cEFF_EFM::common_move3()
             com_init();
             count = 0;
             copyVec(model->oldPos, model->pos);
-            effect_sys.emi_set(EFF_ROLL_BODY, NULL, NULL, model->getPartsPtr(0)->worldMat, model, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(EFF_ROLL_FIRE, NULL, NULL, model->getPartsPtr(0)->worldMat, model, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             model->Hide();
             rno0++;
             break;
@@ -364,7 +364,7 @@ void cEFF_EFM::common_move3()
             sceVu0RotMatrixZ(oldLocalMat, oldLocalMat, -0.6f);
             f32 (*worldMat)[4] = model->getPartsPtr(0)->getWMat2();
             if (Game.get_pRoom()->gameNonStopCnt & 1)
-                effect_sys.emi_set(EFF_ROLL_FIRE, worldMat[3], NULL, NULL, model, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                effect_sys.emi_set(EFF_ROLL_FLASH, worldMat[3], NULL, NULL, model, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             if (count >= 3) {
                 ATK_CK_WORK work;
 

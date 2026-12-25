@@ -22,11 +22,11 @@
 enum
 {
     EFF_IWA_SMOKE = 0x7,
-    EFF_BOMB_FIRE = 0xA, /* the fire of a burning bomb */
+    EFF_BOMB_KAGE = 0xA, /* the shadow of a falling bomb */
     EFF_BROKEN = 0x1E, /* a projectile that was destroyed by an attack */
-    EFF_DENJIN = 0x21,
-    EFF_DENJIN_SPARK = 0x24,
-    EFF_DENJIN_SPARK_2 = 0x25,
+    EFF_DENJIN_LIGHT = 0x21, /* the light of the ball on what is around it */
+    EFF_DENJIN = 0x24, /* the ball itself */
+    EFF_DENJIN_BOLT = 0x25, /* shaking bolts across the ball */
     EFF_TEPPOU = 0x56,
     EFF_PL07_RYUHA1 = 0x69,
     EFF_DENJIN_WEP = 0x83, /* from the weapon to the ball */
@@ -54,12 +54,12 @@ enum
     EFF_HADOUKEN = 0x336,
     EFF_SNOWBALL_BROKEN = 0x33C,
     EFF_SNOWBALL = 0x348,
-    EFF_HAWK_2 = 0x376,
-    EFF_HAWK_HIT_2 = 0x377,
+    EFF_HAWK_FEATHER_2 = 0x376,
+    EFF_HAWK_HIT_2 = 0x377, /* feathers too */
     EFF_SNOWMAN_BROKEN = 0x3B4,
     EFF_JSB_BROKEN = 0x3BC,
-    EFF_HAWK_HIT = 0x3C1,
-    EFF_HAWK = 0x3CF,
+    EFF_HAWK_HIT = 0x3C1, /* feathers too */
+    EFF_HAWK_FEATHER = 0x3CF,
     EFF_OFFENCE = 0x3E2,
     EFF_OFFENCE_2 = 0x40D,
     EFF_SENBON = 0x414,
@@ -256,7 +256,7 @@ void cTobiBase::Init(cEnemy *em, u8 no)
         atkRange = 4.0f;
         moveKind = MOVE_BOMB_DROP;
         wallKind = WALL_GROUND;
-        effect_sys.emi_set(EFF_BOMB_FIRE, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_2, 0, 0);
+        effect_sys.emi_set(EFF_BOMB_KAGE, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_2, 0, 0);
         break;
     case EM_ID_TAMA_PL07_L_ATTACK:
         syosoku = 6.0f;
@@ -593,7 +593,7 @@ void cTobiBase::ShotInitSub()
         break;
     case EM_ID_TAMA_DENJIN: {
         ang[0] = 0.0f;
-        effect_sys.emi_set(EFF_DENJIN, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+        effect_sys.emi_set(EFF_DENJIN_LIGHT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         cPlWep *wep = dynamic_cast<cPl *>(owner)->plWep[0];
         effect_sys.emi_set_tnd(EFF_DENJIN_WEP, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), NULL,
@@ -920,7 +920,7 @@ void cTobiBase::TB_del_eff()
         effect_sys.eff_del(EFF_PL07_RYUHA1, cEFF_SYSTEM::EFF_KIND_0, partsMat(this), this, 0);
         break;
     case EM_ID_TAMA_DENJIN:
-        effect_sys.eff_del(EFF_DENJIN, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+        effect_sys.eff_del(EFF_DENJIN_LIGHT, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         effect_sys.eff_del(EFF_DENJIN_WEP, cEFF_SYSTEM::EFF_KIND_0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_PL07_L_ATTACK:
@@ -1848,10 +1848,10 @@ int cTobiBase::Denjin_move()
         /* fall through */
     case DENJIN_STAND:
         if (timer % 3 == 0)
-            effect_sys.emi_set(EFF_DENJIN_SPARK, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+            effect_sys.emi_set(EFF_DENJIN, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         if (timer % 6 == 0)
-            effect_sys.emi_set(EFF_DENJIN_SPARK_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+            effect_sys.emi_set(EFF_DENJIN_BOLT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         timer++;
         timer %= 18;
@@ -1894,7 +1894,7 @@ int cTobiBase::Bomb_Drop_move()
         PartsWorldCalc();
     }
     if (Tobi_AtkCk() == 1) {
-        effect_sys.eff_del(EFF_BOMB_FIRE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
+        effect_sys.eff_del(EFF_BOMB_KAGE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
         Bomb_atk(pos, atk.power, 20.0f, EFF_COM_BAKUHATU);
         return 1;
     }
@@ -1911,7 +1911,7 @@ int cTobiBase::Bomb_Drop_move()
         cAD.getHosen(poly, 0, normal);
         isHit = 1;
     } else if (!CheckDistance(pos, startPos, 600.0f)) {
-        effect_sys.eff_del(EFF_BOMB_FIRE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
+        effect_sys.eff_del(EFF_BOMB_KAGE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
         return 1;
     }
     if (isHit) {
@@ -1920,10 +1920,10 @@ int cTobiBase::Bomb_Drop_move()
         up[2] = 0.0f;
         up[3] = 1.0f;
         if (sceVu0InnerProduct(up, normal) > 0.7f) { /* the ground, not a wall */
-            effect_sys.eff_del(EFF_BOMB_FIRE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
+            effect_sys.eff_del(EFF_BOMB_KAGE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
             Bomb_atk(pos, atk.power, 20.0f, EFF_BAKUHATU_GROUND);
         } else {
-            effect_sys.eff_del(EFF_BOMB_FIRE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
+            effect_sys.eff_del(EFF_BOMB_KAGE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
             Bomb_atk(pos, atk.power, 20.0f, EFF_COM_BAKUHATU);
         }
         return 1;
@@ -2425,10 +2425,10 @@ int cTobiBase::Pl14_hawk_move()
     case HAWK_DIVE:
         if (effCount % 6 == 0) {
             if (hawkEffNo == 0)
-                effect_sys.emi_set(EFF_HAWK, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                effect_sys.emi_set(EFF_HAWK_FEATHER, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             else
-                effect_sys.emi_set(EFF_HAWK_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                effect_sys.emi_set(EFF_HAWK_FEATHER_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
         motion.moveMotion();
@@ -2497,10 +2497,10 @@ int cTobiBase::Pl14_hawk_move()
     case HAWK_GLIDE:
         if (effCount % 6 == 0) {
             if (hawkEffNo == 0)
-                effect_sys.emi_set(EFF_HAWK, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                effect_sys.emi_set(EFF_HAWK_FEATHER, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             else
-                effect_sys.emi_set(EFF_HAWK_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
+                effect_sys.emi_set(EFF_HAWK_FEATHER_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
         step[2] = syosoku;

@@ -47,7 +47,7 @@ enum
     EFF_RYUHA1_JUMP_2 = 0x15C,
     EFF_SP_COMBO_END_2 = 0x15E,
     EFF_GROUND_HIT = 0x15F,
-    EFF_ZANZOU = 0x160,
+    EFF_ZANZOU = 0x160, /* rings around the spinning weapon */
     EFF_RYUHA2 = 0x161,
     EFF_RYUHA0 = 0x166,
     EFF_RYUHA1 = 0x167,

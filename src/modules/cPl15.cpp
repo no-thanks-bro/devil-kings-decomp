@@ -42,7 +42,7 @@ enum
 enum
 {
     EFF_RYUHA1 = 0x2CA,
-    EFF_RYUHA1_MOGURI = 0x2CB, /* the ground above the player while she digs */
+    EFF_RYUHA1_MOGURI = 0x2CB, /* a red ring on the ground above the player while she digs */
     EFF_RYUHA1_MOGURI_2 = 0x2CC,
     EFF_RYUHA1_JUMP = 0x2CD,
     EFF_RYUHA2 = 0x2D0,
@@ -52,7 +52,7 @@ enum
     EFF_RYUHA3_LAND = 0x2D5,
     EFF_NO_RYUHA3 = 0x2D6, /* the player wanted to vanish and could not */
     EFF_CHAIN = 0x2D7,     /* between the hand and the weapon */
-    EFF_ZANZOU = 0x2D8,    /* the trail of the weapon */
+    EFF_ZANZOU = 0x2D8,    /* a red ring around the weapon */
     EFF_RYUHA0_WEP = 0x2D9,
     EFF_RYUHA0 = 0x2DA,
     EFF_RYUHA0_LOOP = 0x2DB,

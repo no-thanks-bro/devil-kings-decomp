@@ -41,7 +41,7 @@ enum EFF_COM
     EFF_COM_STEP_WATER = 0xA7,
     EFF_COM_FALL_WATER = 0xA8,
     EFF_COM_LAND = 0xBE, /* the dust of a landing or of a heavy attack from the air */
-    EFF_COM_HINOTAMA = 0xC0, /* a ball of fire that falls from above (cEFF_EFM) */
+    EFF_COM_HINOTAMA = 0xC0, /* a burning rock that falls from above (cEFF_EFM) */
     EFF_COM_SHOT = 0xC5, /* the fire of a gun; also entered as the trail of weapons that have none of their own */
     EFF_COM_BAKUHATU = 0x109,
     EFF_COM_BOUND = 0x138, /* a body or a weapon hits the ground */
@@ -54,7 +54,7 @@ enum EFF_COM
     EFF_COM_UMA_JUMP = 0x1CB, /* at the front feet of a horse when it jumps or falls dead */
     EFF_COM_UMA_FALL = 0x1CC,
     EFF_COM_SP_COMBO_BODY = 0x1F6, /* a super combo, around the body */
-    EFF_COM_SP_COMBO = 0x1F7, /* the start of a super combo */
+    EFF_COM_SP_COMBO = 0x1F7, /* the start of a super combo: the screen is blurred */
     EFF_COM_WARP = 0x1FB, /* the smoke in which somebody vanishes */
     EFF_COM_SP_COMBO_BODY_2 = 0x21D,
     EFF_COM_WEP_PL07 = 0x237, /* on the bow of player 07 when he attacks */

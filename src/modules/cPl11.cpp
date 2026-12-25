@@ -47,16 +47,16 @@ enum
     EFF_RYUHA5 = 0x272,
     EFF_RYUHA2 = 0x273,
     EFF_JET_WEAK = 0x274,
-    EFF_JET_WEAK_LOOP = 0x278,
+    EFF_JET_WEAK_SMOKE = 0x278,
     EFF_RYUHA3_START = 0x279,
     EFF_RYUHA3_STOP = 0x27A,
     EFF_RYUHA3_END = 0x27B,
     EFF_L_ATTACK_8 = 0x27E,
     EFF_JET = 0x27F,
-    EFF_JET_LOOP = 0x280,
+    EFF_JET_SMOKE = 0x280,
     EFF_RYUHA4 = 0x281,
     EFF_MECHA_DIE = 0x3B7,
-    EFF_MECHA_DIE_SPARK = 0x3B8,
+    EFF_MECHA_DIE_FIRE = 0x3B8, /* small flames, smoke and sparks */
     EFF_MECHA = 0x3CB,
     EFF_MECHA_L_ATTACK = 0x442,
     EFF_WEP2 = 0x489,
@@ -246,7 +246,7 @@ void cPl11::seqFreeChk(u32 seq)
 void cPl11::mecha_die_eff_set()
 {
     if (--mechaTimer <= 0) {
-        effect_sys.emi_set(EFF_MECHA_DIE_SPARK, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
+        effect_sys.emi_set(EFF_MECHA_DIE_FIRE, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         mechaTimer = GameRnd() % 11 + 5;
         ckPlFlagBits ^= CK_MECHA_DIE_SE;
@@ -1302,14 +1302,14 @@ void cPl11::r1_spCombo()
 void cPl11::set_jet_eff(u8 strong)
 {
     int effNo;
-    int effNoLoop;
+    int effNoSmoke;
 
     if (strong) {
         effNo = EFF_JET;
-        effNoLoop = EFF_JET_LOOP;
+        effNoSmoke = EFF_JET_SMOKE;
     } else {
         effNo = EFF_JET_WEAK;
-        effNoLoop = EFF_JET_WEAK_LOOP;
+        effNoSmoke = EFF_JET_WEAK_SMOKE;
     }
     if (timer4 >= 0) {
         timer4 %= 2;
@@ -1317,7 +1317,7 @@ void cPl11::set_jet_eff(u8 strong)
             effect_sys.emi_set(effNo, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         timer4++;
-        effect_sys.emi_set(effNoLoop, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
+        effect_sys.emi_set(effNoSmoke, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
     }
 }

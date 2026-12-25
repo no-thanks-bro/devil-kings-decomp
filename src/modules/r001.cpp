@@ -163,10 +163,10 @@ void r001::r_Initialize()
     pEmGroupInfo->Set_MaviWall(MDL_GATE_1_EVT, 1, false);
     pEmGroupInfo->Set_MaviWall(MDL_GATE_2_EVT, 1, false);
     pEmGroupInfo->Set_MaviWall(MDL_GATE_3_EVT, 1, false);
+    effect_sys.par_set(EFF_R001_FOG_PAR, 0, 0);
     effect_sys.par_set(EFF_R001_SNOW_PAR, 0, 0);
-    effect_sys.par_set(EFF_R001_SNOW_PAR_2, 0, 0);
     VEC pos = { 0.0f, 0.0f, 0.0f, 1.0f };
-    effect_sys.emi_set(EFF_R001_SNOW, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
+    effect_sys.emi_set(EFF_R001_FOG, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
     snowSeFrame = 0;
     stormSeFrame = 0;
     for (int i = 0; i < EM_NUM; i++)
@@ -217,7 +217,7 @@ void r001::r001_check_eventA()
         call_Msg(204, 0);
         Set_TimeEvent(FLAG_AMBUSH_A, 120);
         Set_TimeEvent(FLAG_CALM_A, 600);
-        Flg_on(Sys.roomFlag, FLAG_SNOW_OFF);
+        Flg_on(Sys.roomFlag, FLAG_FOG_OFF);
         Flg_on(Sys.roomFlag, FLAG_STORM_ON);
         Flg_off(Sys.roomFlag, FLAG_HIT_A_0);
         Flg_off(Sys.roomFlag, FLAG_HIT_A_1);
@@ -236,7 +236,7 @@ void r001::r001_check_eventA()
         Flg_on(Sys.roomFlag, FLAG_MARCH_WAIT);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_CALM_A)) {
-        Flg_on(Sys.roomFlag, FLAG_SNOW_ON);
+        Flg_on(Sys.roomFlag, FLAG_FOG_ON);
         Flg_on(Sys.roomFlag, FLAG_STORM_OFF);
         Flg_off(Sys.roomFlag, FLAG_CALM_A);
         EmCtrl.emDrawMax = 18;
@@ -258,7 +258,7 @@ void r001::r001_check_eventB()
         Set_TimeEvent(FLAG_AMBUSH_B, 120);
         Set_TimeEvent(FLAG_CALM_B, 600);
         revive_Chara_range(FLAG_ITSUKI_APPR0, 1);
-        Flg_on(Sys.roomFlag, FLAG_SNOW_OFF);
+        Flg_on(Sys.roomFlag, FLAG_FOG_OFF);
         Flg_on(Sys.roomFlag, FLAG_STORM_ON);
         Flg_off(Sys.roomFlag, FLAG_HIT_B);
         EmCtrl.emDrawMax = 16;
@@ -273,7 +273,7 @@ void r001::r001_check_eventB()
         Flg_off(Sys.roomFlag, FLAG_AMBUSH_B);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_CALM_B)) {
-        Flg_on(Sys.roomFlag, FLAG_SNOW_ON);
+        Flg_on(Sys.roomFlag, FLAG_FOG_ON);
         Flg_on(Sys.roomFlag, FLAG_STORM_OFF);
         Flg_off(Sys.roomFlag, FLAG_CALM_B);
         EmCtrl.emDrawMax = 18;
@@ -285,7 +285,7 @@ void r001::r001_check_eventC()
     if (Flg_ck(Sys.roomFlag, FLAG_HIT_C)) {
         Set_TimeEvent(FLAG_AMBUSH_C, 120);
         Set_TimeEvent(FLAG_CALM_C, 600);
-        Flg_on(Sys.roomFlag, FLAG_SNOW_OFF);
+        Flg_on(Sys.roomFlag, FLAG_FOG_OFF);
         Flg_on(Sys.roomFlag, FLAG_STORM_ON);
         Flg_off(Sys.roomFlag, FLAG_HIT_C);
         EmCtrl.emDrawMax = 16;
@@ -299,7 +299,7 @@ void r001::r001_check_eventC()
         Flg_off(Sys.roomFlag, FLAG_AMBUSH_C);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_CALM_C)) {
-        Flg_on(Sys.roomFlag, FLAG_SNOW_ON);
+        Flg_on(Sys.roomFlag, FLAG_FOG_ON);
         Flg_on(Sys.roomFlag, FLAG_STORM_OFF);
         Flg_off(Sys.roomFlag, FLAG_CALM_C);
         EmCtrl.emDrawMax = 18;
@@ -312,7 +312,7 @@ void r001::r001_check_eventD()
         Flg_ck(Sys.roomFlag, FLAG_HIT_D_3)) {
         Set_TimeEvent(FLAG_AMBUSH_D, 120);
         Set_TimeEvent(FLAG_CALM_D, 600);
-        Flg_on(Sys.roomFlag, FLAG_SNOW_OFF);
+        Flg_on(Sys.roomFlag, FLAG_FOG_OFF);
         Flg_on(Sys.roomFlag, FLAG_STORM_ON);
         Flg_off(Sys.roomFlag, FLAG_HIT_D_0);
         Flg_off(Sys.roomFlag, FLAG_HIT_D_1);
@@ -334,7 +334,7 @@ void r001::r001_check_eventD()
         EmCtrl.emDrawMax = 16;
     }
     if (Flg_ck(Sys.roomFlag, FLAG_CALM_D)) {
-        Flg_on(Sys.roomFlag, FLAG_SNOW_ON);
+        Flg_on(Sys.roomFlag, FLAG_FOG_ON);
         Flg_on(Sys.roomFlag, FLAG_STORM_OFF);
         Flg_off(Sys.roomFlag, FLAG_CALM_D);
         EmCtrl.emDrawMax = 18;
@@ -345,10 +345,10 @@ void r001::r001_efct_set()
 {
     VEC pos = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-    if (Flg_ck(Sys.roomFlag, FLAG_SNOW_ON)) {
-        effect_sys.par_set(EFF_R001_SNOW_PAR, 0, 0);
-        effect_sys.emi_set(EFF_R001_SNOW, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
-        Flg_off(Sys.roomFlag, FLAG_SNOW_ON);
+    if (Flg_ck(Sys.roomFlag, FLAG_FOG_ON)) {
+        effect_sys.par_set(EFF_R001_FOG_PAR, 0, 0);
+        effect_sys.emi_set(EFF_R001_FOG, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
+        Flg_off(Sys.roomFlag, FLAG_FOG_ON);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_STORM_ON)) {
         effect_sys.par_set(EFF_R001_STORM_PAR, 0, 0);
@@ -360,10 +360,10 @@ void r001::r001_efct_set()
 
 void r001::r001_efct_unset()
 {
-    if (Flg_ck(Sys.roomFlag, FLAG_SNOW_OFF)) {
-        effect_sys.eff_del(EFF_R001_SNOW, cEFF_SYSTEM::EFF_KIND_ROOM, NULL, NULL, 0);
-        effect_sys.eff_del(EFF_R001_SNOW_PAR, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 40);
-        Flg_off(Sys.roomFlag, FLAG_SNOW_OFF);
+    if (Flg_ck(Sys.roomFlag, FLAG_FOG_OFF)) {
+        effect_sys.eff_del(EFF_R001_FOG, cEFF_SYSTEM::EFF_KIND_ROOM, NULL, NULL, 0);
+        effect_sys.eff_del(EFF_R001_FOG_PAR, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 40);
+        Flg_off(Sys.roomFlag, FLAG_FOG_OFF);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_STORM_OFF)) {
         effect_sys.eff_del(EFF_R001_STORM, cEFF_SYSTEM::EFF_KIND_ROOM, NULL, NULL, 0);

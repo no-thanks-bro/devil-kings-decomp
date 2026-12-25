@@ -101,11 +101,11 @@ enum ROOM_FLAG
 /* The effects of r001 that are also ended by a cutscene: the snow, and the snowstorm of an ambush */
 enum
 {
-    EFF_R001_STORM = 506,
+    EFF_R001_STORM = 506,     /* the storm: dense white clouds */
     EFF_R001_STORM_PAR = 509,
-    EFF_R001_SNOW_PAR_2 = 510, /* snow from the start of the battle */
-    EFF_R001_SNOW_PAR = 629,
-    EFF_R001_SNOW = 630,
+    EFF_R001_SNOW_PAR = 510,  /* snowflakes, from the start of the battle */
+    EFF_R001_FOG_PAR = 629,   /* while there is no storm: the same clouds, hardly visible */
+    EFF_R001_FOG = 630,
     EFF_R010_START = 646 /* starts with r010; ended by a cutscene */
 };
 

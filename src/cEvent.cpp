@@ -1080,9 +1080,9 @@ int cEvent::evtMove(u32 move)
             if (Game.roomNo == STAGE_HONNOUJI_A)
                 effect_sys.eff_del(EFF_HONNOUJI_A, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
             if (Game.roomNo == STAGE_SAIHOKUTAN) {
-                effect_sys.eff_del(EFF_R001_SNOW, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
+                effect_sys.eff_del(EFF_R001_FOG, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
+                effect_sys.eff_del(EFF_R001_FOG_PAR, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
                 effect_sys.eff_del(EFF_R001_SNOW_PAR, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
-                effect_sys.eff_del(EFF_R001_SNOW_PAR_2, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
                 effect_sys.eff_del(EFF_R001_STORM, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
                 effect_sys.eff_del(EFF_R001_STORM_PAR, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
             }
