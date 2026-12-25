@@ -848,7 +848,7 @@ void cPl05::r1_Attack_ryuha3()
         timer = holdTime / 45 + 1; /* the level of the charge: 1 to 3 */
         if (holdState == HOLD_FULL)
             timer = 3;
-        switch (timer) {
+        switch (timer) { /* the number of steps is one higher; of six the last does nothing */
         case 1:
             timer = 1;
             break;
@@ -893,6 +893,7 @@ void cPl05::r1_Attack_ryuha3()
                     hitPos[1] = pos[1];
                 effAng[1] = GameRand_set_sp1_1() * PI;
                 effect_sys.emi_set(effNo[timer2 - 1], hitPos, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                /* it hits at every place it has reached so far, not only at the newest */
                 for (int i = 0; i < timer2; i++) {
                     hitPos[0] = 0.0f;
                     hitPos[1] = 0.0f;

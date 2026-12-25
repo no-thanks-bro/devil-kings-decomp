@@ -334,6 +334,7 @@ void cPl04::r1_lAttack()
             Direction_ck();
             if (isCombo == 0)
                 shotAng = stickAng;
+            /* each side is tested in two parts where its range contains the angle 0 */
             if (turn == TURN_NONE) {
                 if (shotAng > ANG_225 && shotAng < ANG_315) {
                     if ((stickAng > 0 && stickAng < ((shotAng + ANG_135) & ANG_MASK)) ||
@@ -351,7 +352,7 @@ void cPl04::r1_lAttack()
                     if (stickAng > ((shotAng - ANG_135) & ANG_MASK) && stickAng < ((shotAng - ANG_45) & ANG_MASK))
                         turn = TURN_R;
                 }
-            } else if (turn == TURN_L) {
+            } else if (turn == TURN_L) { /* after a turn only one to the other side can follow */
                 turn = TURN_NONE;
                 if (shotAng > ANG_45 && shotAng < ANG_135) {
                     if ((stickAng > 0 && stickAng < ((shotAng - ANG_45) & ANG_MASK)) ||
@@ -952,12 +953,12 @@ void cPl04::r1_Attack_ryuha2()
         }
         if (padBit & PL_PAD_BIT_MOVE) {
             f32 angY = Adjust_theta(ang[1]);
-            f32 stick = Adjust_theta(Adjust_theta(Sys.pad[PAD_1].worldAngle) - angY);
-            if (stick >= PI / 4 && stick <= PI * 3 / 4) {
+            f32 stickDir = Adjust_theta(Adjust_theta(Sys.pad[PAD_1].worldAngle) - angY);
+            if (stickDir >= PI / 4 && stickDir <= PI * 3 / 4) {
                 gatlingTurn += 1.0f;
                 if (gatlingTurn > 30.0f)
                     gatlingTurn = 30.0f;
-            } else if (stick >= -PI * 3 / 4 && stick <= -PI / 4) {
+            } else if (stickDir >= -PI * 3 / 4 && stickDir <= -PI / 4) {
                 gatlingTurn -= 1.0f;
                 if (gatlingTurn < -30.0f)
                     gatlingTurn = -30.0f;
@@ -1083,7 +1084,7 @@ void cPl04::r1_Attack_ryuha4()
 {
     u8 motionNo = 0;
     u8 dir = MOVE_DIR_NONE;
-    f32 stick = 0.0f;
+    f32 stickDir = 0.0f;
     VEC speed = {0.0f, 0.0f, 0.8f, 1.0f};
     MTX mat;
     VEC move;
@@ -1140,17 +1141,17 @@ void cPl04::r1_Attack_ryuha4()
         } else if (!motStopTimer) {
             if (padBit & PL_PAD_BIT_MOVE) {
                 f32 angY = Adjust_theta(ang[1]);
-                stick = Adjust_theta(Adjust_theta(Sys.pad[PAD_1].worldAngle) - angY);
-                if (stick >= -PI / 4 && stick <= PI / 4) {
+                stickDir = Adjust_theta(Adjust_theta(Sys.pad[PAD_1].worldAngle) - angY);
+                if (stickDir >= -PI / 4 && stickDir <= PI / 4) {
                     dir = MOVE_DIR_FRONT;
                     motionNo = MOT_RYUHA4_FRONT;
-                } else if (stick >= PI / 4 && stick <= PI * 3 / 4) {
+                } else if (stickDir >= PI / 4 && stickDir <= PI * 3 / 4) {
                     dir = MOVE_DIR_L;
                     motionNo = MOT_RYUHA4_L;
-                } else if (stick >= -PI * 3 / 4 && stick <= -PI / 4) {
+                } else if (stickDir >= -PI * 3 / 4 && stickDir <= -PI / 4) {
                     dir = MOVE_DIR_R;
                     motionNo = MOT_RYUHA4_R;
-                } else if ((stick >= -PI && stick <= -PI * 3 / 4) || (stick >= PI * 3 / 4 && stick <= PI)) {
+                } else if ((stickDir >= -PI && stickDir <= -PI * 3 / 4) || (stickDir >= PI * 3 / 4 && stickDir <= PI)) {
                     dir = MOVE_DIR_BACK;
                     motionNo = MOT_RYUHA4_BACK;
                 }

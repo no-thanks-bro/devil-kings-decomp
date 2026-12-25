@@ -591,6 +591,7 @@ void cPl01::r1_l2Attack()
                     }
                 }
                 f32 frame = -1.0f;
+                /* the fourth, the seventh and the eighth attack also shoot one of another kind */
                 int kind = 0xFF;
                 if (attackStep == 4) {
                     frame = 16.0f;
@@ -1444,6 +1445,7 @@ void cPl01::r1_Attack_ryuha4()
             f32 range = 5.0f * attackStep + 5.0f;
             VEC ofs = {0.0f, 12.0f, 10.0f, 1.0f};
             u16 num = timer2 / 6 + 1;
+            /* spheres side by side along the beam, none beyond its end */
             for (u16 i = 0; i < num; i++) {
                 VEC hitPos;
                 sceVu0ApplyMatrix(hitPos, getWMat2()[0], ofs);

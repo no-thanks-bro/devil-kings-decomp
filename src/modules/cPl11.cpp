@@ -1224,6 +1224,7 @@ void cPl11::r1_spCombo()
                 sceVu0ApplyMatrix(hitPos, getWMat2()[0], hitPos);
                 pl_AttackCk(&work, 20.0f, hitPos, oldHitPos, CPL_ATK_TYPE_SP, 4, 9);
             }
+            /* the three groups of projectiles */
             int no = 0;
             int on = 0;
             if (motFramePassCheck(120.0f))
@@ -1259,6 +1260,7 @@ void cPl11::r1_spCombo()
                 copyVec(end, center);
                 u32 *poly = cAD.HitCheck(hit, start, end, ATARI_GROUND | ATARI_GROUND_PL | ATARI_WALL | ATARI_WALL_PL,
                                          0, 0, NULL, NULL);
+                /* something is in the way: the group comes down in front of it */
                 if (hit) {
                     cAD.getKoten(poly, 0, koten);
                     capVu0SubVectorXYZ(dir, end, start);

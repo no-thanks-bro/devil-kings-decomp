@@ -1130,6 +1130,7 @@ void cPl13::r1_spCombo()
                 f32 *camPos = start;
                 copyVec(camPos, CamWork.get_pos());
                 copyVec(dir, CamWork.get_dir());
+                /* a random point in front of the camera: 100 to 390 away, up to 20 degrees to the side */
                 rate = (int)(GameRnd() % 30);
                 rate += 10.0f;
                 rate *= 10.0f;
@@ -1153,6 +1154,7 @@ void cPl13::r1_spCombo()
                 f32 angle = 0.0f;
                 f32 dist = 60.0f;
 
+                /* there and at six more points, each 60 away from the one before */
                 for (u16 i = 0; i < 7; i++) {
                     MTX mat;
                     VEC step;
@@ -1183,6 +1185,7 @@ void cPl13::r1_spCombo()
                 sceVu0ApplyMatrix(atkPos, getWMat2()[0], atkPos);
                 pl_AttackCk(&work, 450.0f, atkPos, atkPos, CPL_ATK_TYPE_SP, 4, 10);
             }
+            /* what falls is drawn at random points of its own, not where it hits */
             if (frame >= 245.0f && frame <= 415.0f) {
                 timer %= 4;
                 if (!timer) {

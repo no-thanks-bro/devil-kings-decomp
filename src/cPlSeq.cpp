@@ -18,6 +18,7 @@ enum
     EFF_WAVES_2 = 0x15     /* the same, every 20 frames */
 };
 
+/* The effect and the sound of a step; also the waves around him in water, and an effect when he attacks in grass. */
 void cPl::seqFootEffect(u32 seq)
 {
     u8 group;
@@ -168,6 +169,7 @@ int cPl::seqCallWepAtkSeChk(u32 seq)
     return 0;
 }
 
+/* A voice for the attack, one of several at random; for most ordinary attacks only every second time on average. */
 int cPl::seqCallPlAtkVoiceChk(u32 seq)
 {
     if (seq & PL_SEQ_VOICE) {

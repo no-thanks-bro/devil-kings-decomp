@@ -643,6 +643,7 @@ void cPl03::r1_Attack_ryuha0()
         checkPadChangeAction(&seq);
         break;
     }
+    /* the shot in each of the eight motions with the gun */
     if (motion.motion[MOTION_HALF_0].motionNo == MOT_L2_ATTACK && motFramePassCheck(12.0f) == 1) {
         effect_sys.emi_set(EFF_L2_ATTACK, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -870,6 +871,7 @@ void cPl03::chaos_end_check()
             break;
         }
     }
+    /* he was hit: the objects burst */
     if (nowDamage) {
         chaosWait = 0;
         chaosState = CHAOS_BURST;
@@ -895,6 +897,7 @@ void cPl03::chaos_end_check()
             plWep[WEP_CHAOS + i]->ownMotion = cPlWep0307::CHAOS_DONE;
         }
     }
+    /* all four have burst */
     if (plWep[WEP_CHAOS]->ownMotion == cPlWep0307::CHAOS_DONE
         && plWep[WEP_CHAOS + 1]->ownMotion == cPlWep0307::CHAOS_DONE
         && plWep[WEP_CHAOS + 2]->ownMotion == cPlWep0307::CHAOS_DONE
@@ -912,6 +915,7 @@ void cPl03::chaos_end_check()
             plWep[WEP_CHAOS + i]->ownMotionTime = 0;
         }
     }
+    /* ended early by its button or the super combo, then by a horse */
     if ((motion.motion[MOTION_HALF_0].motionNo != MOT_RYUHA3 && cPl03_Keyck_ryuha3_0()) || ck_PlFlag(PL_CK_SP_COMBO) == 1) {
         plFlag &= ~PLFLG_ATK_UP;
         plFlag &= ~PLFLG_NO_RYUHA;
@@ -1028,6 +1032,7 @@ void cPl03::drein_end_check()
         dreinEffTimer++;
         dreinEffTimer %= 9;
     }
+    /* his light attacks stay his own, but weak up to the eighth; otherwise the cloak attacks */
     if (motion.motion[MOTION_HALF_0].seqFlag & PL_SEQ_ATK_R) {
         if (motion.motion[MOTION_HALF_0].motionNo == PL_MOT_L_ATTACK
             || motion.motion[MOTION_HALF_0].motionNo == PL_MOT_L_ATTACK + 2
@@ -1089,6 +1094,7 @@ void cPl03::drein_end_check()
         dreinTime = 0;
         dreinStep = 0;
     }
+    /* the time is over: the end motion, as soon as what he does can be interrupted */
     if (--dreinTime == 0) {
         dreinTime = 1;
         if (ck_PlFlag(PL_CK_SP_COMBO) != 1

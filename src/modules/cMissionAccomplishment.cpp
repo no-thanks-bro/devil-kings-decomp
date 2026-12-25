@@ -242,7 +242,7 @@ void cMissionAccomplishment::init()
     blackOut.state = SSBlackOut::STATE_WAIT;
     blackOut.field_0x04 = 0;
     isReleased = 0;
-    bg[BG_RESULT].y += 500.0f;
+    bg[BG_RESULT].y += 500.0f; /* off the screen until score_move() */
     for (s16 no = 0; no < PLAYER_MAX; no++) {
         for (i = 0; i < PL_WEAPON_MAX; i++)
             Game.weaponData[no][i].level = Game.data.player[no].weaponLevel[i];
@@ -340,6 +340,7 @@ void cMissionAccomplishment::init()
     work[WORK_MAP].request = 1;
     work[WORK_MAP].action = SS_ON;
     work[WORK_MAP].timer = 0;
+    /* the widths of the three bars */
     xywh[0] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.life / GAUGE_LIFE_MAX * GAUGE_W;
     xywh[1] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.attack / GAUGE_ATTACK_MAX * GAUGE_W;
     xywh[2] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.defence / GAUGE_DEFENCE_MAX * GAUGE_W;
@@ -2169,6 +2170,7 @@ void cMissionAccomplishment::ss_w_prog_type51(SSWk *wk)
         wk->step++;
         wk->disp = 1;
         switch (wk->kind) {
+        /* a sound for the first number of each line */
         case 0:
         case 4:
         case 8:
@@ -2206,7 +2208,7 @@ void cMissionAccomplishment::ss_w_prog_type51(SSWk *wk)
                 return;
             }
         }
-        no = wk->kind / 4;
+        no = wk->kind / 4; /* 0 to 31: hours, minutes, seconds and defeated enemies of each battle */
         switch (wk->kind) {
         case 0:
         case 4:
@@ -2754,7 +2756,7 @@ void cMissionAccomplishment::FlashColorProcessing()
             if (--fl->timer <= 0) {
                 fl->timer = 0;
                 end = data[1].rgba;
-                rest = 3;
+                rest = 3; /* red, green and blue: how many have not reached their end */
                 for (j = 0; j < 3; j++) {
                     fl->rgba[j] += fl->speed.x;
                     value = *end++;

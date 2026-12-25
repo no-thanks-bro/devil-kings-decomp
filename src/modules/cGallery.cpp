@@ -1012,7 +1012,7 @@ void cGallery::Gallery_Profile()
         int isMoved = 0;
         int isVoiceMoved = 0;
         if (check_Joy(JOY_UP) || check_Joy(JOY_DOWN)) {
-            if (partNo < PART_ILLUST_MAX)
+            if (partNo < PART_ILLUST_MAX) /* the illustrations are above, the voices below */
                 partNo += 2;
             else
                 partNo -= 2;
@@ -1108,6 +1108,7 @@ void cGallery::Gallery_Profile()
         move_alpha(poly[frame], alphaSpeed);
         break;
     }
+    /* the last row of the list: four illustrations, two in each line */
     case PROFILE_EXTRA: {
         load_RealTimeTexture_2();
         Draw_RealTimeTexture(cursor);
@@ -1920,7 +1921,7 @@ void cGallery::Gallery_Stage()
         poly[LIST_POLY_RAIL]->DrawOn();
         poly[LIST_POLY_BAR]->DrawOn();
         VEC uv;
-        s8 column = cursor / 8;
+        s8 column = cursor / 8; /* the titles are in one texture, eight in a column */
         s8 line = cursor % 8;
         uv[0] = column * 0.38085938f;
         uv[1] = line * 0.125f;

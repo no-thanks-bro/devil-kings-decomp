@@ -515,6 +515,7 @@ void cPl08::r1_lAttackJump()
                 TOBI_ATTACK_DATA data;
                 MTX mat;
                 VEC ofs = {0.0f, 0.0f, 8.0f, 1.0f};
+                /* each snowball flies steeply down in front of her */
                 VEC target;
                 if (motFramePassCheck(10.0f) == 1) {
                     sceVu0RotMatrixY(mat, unitMat, ang[1]);

@@ -1077,6 +1077,7 @@ void cPl06::plCk()
             }
         }
     } else {
+        /* an effect left from the battle: it is started again as one of the event */
         if (wepEffOn == WEP_EFF_ON)
             wepEffOn = WEP_EFF_OFF;
         if (wepKind == 3) {
