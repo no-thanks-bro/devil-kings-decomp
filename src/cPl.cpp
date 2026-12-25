@@ -265,7 +265,8 @@ void cPl::commonInitialize()
                 attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND |
                                                             ATK_CK_WORK::ATK_FLAG_PASS_PL;
         } else {
-            attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND | ATK_CK_WORK::ATK_FLAG_PASS_PL;
+            attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08 |
+                                                          ATK_CK_WORK::ATK_FLAG_PASS_FRIEND | ATK_CK_WORK::ATK_FLAG_PASS_PL;
         }
     }
     for (i = 0; i < RYUHA_ATTACK_MAX; i++) {

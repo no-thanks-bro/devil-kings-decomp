@@ -191,7 +191,7 @@ int cWorldLight::SetPointLight(int priority, f32 *pos, f32 range, f32 *color, f3
             goto set; /* a free place: no other light has to give way */
         }
     }
-    /* A mistake of the game: when the first one is to give way, no stays -1 and nothing is set. */
+    /* A slip: when the first one is to give way, no stays -1 and nothing is set. */
     slot = &pointLight[0];
     for (j = 1; j < POINT_LIGHT_MAX; j++) {
         if (slot->priority < pointLight[j].priority) {
@@ -358,7 +358,7 @@ void cWorldLight::LightMatSetScrOld(MTX lightMat, MTX color, MTX world, f32 *pos
         lightMat[3][i - 1] = light[i - 1].power / (light[i - 1].range * light[i - 1].range);
         copyVec(lightColor[i - 1], light[i - 1].color);
     }
-    /* x of the second and the third light minus y and z of the place: mistakes of the game */
+    /* a slip: x of the second and the third light minus y and z of the place */
     lightMat[0][0] = light[0].pos[0] - pos[0];
     lightMat[1][0] = light[0].pos[1] - pos[1];
     lightMat[2][0] = light[0].pos[2] - pos[2];

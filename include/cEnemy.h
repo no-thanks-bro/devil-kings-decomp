@@ -221,7 +221,7 @@ enum EM_TYPE
     EM_TYPE_BUSYOU_11 = 11,
     EM_TYPE_BUSYOU_12 = 12,
     EM_TYPE_BUSYOU_13 = 13,
-    EM_TYPE_BUSYOU_14 = 14,  
+    EM_TYPE_BUSYOU_14 = 14,
     EM_TYPE_BUSYOU_15 = 15,
     EM_TYPE_SHIELD = 16,     /* one with a shield (cEm16) */
     EM_TYPE_HORN = 17,       /* one with a horn who calls others, or a messenger (cEm17) */

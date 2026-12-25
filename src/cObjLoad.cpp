@@ -240,7 +240,8 @@ void cObjLoad::pkmAllLoad()
 {
     if (Flg_ck(Sys.debugFlag, DBG_EM_PACK_OFF))
         return;
-    MOTION_PACK *pack = (MOTION_PACK *)FileReadAlloc(Pack_data_top[Game.get_playerNo()] + Game.get_roomNo() * PACK_FILE_NUM + PACK_FILE_MOTION, cMemory::HEAP_MOTION, NULL);
+    MOTION_PACK *pack = (MOTION_PACK *)FileReadAlloc(Pack_data_top[Game.get_playerNo()] + Game.get_roomNo() * PACK_FILE_NUM + PACK_FILE_MOTION,
+                                                      cMemory::HEAP_MOTION, NULL);
     PACK_ENTRY *entry = (PACK_ENTRY *)((u32)pack + pack->pkmOffset);
     for (u32 i = 0; i < pack->pkmNum; i++, entry++) {
         pkm[entry->fileNo - FILE_PKM_TOP] = (void *)(entry->offset + (u32)pack);

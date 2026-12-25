@@ -153,7 +153,7 @@ void cOba::Oba_set_pos()
     }
 }
 
-/* A mistake of the game in these three: i does not count on, so only the first cylinder (no = 0) is ever found. */
+/* A slip in these three: i does not count on, so only the first cylinder (no = 0) is ever found. */
 void cOba::Oba_sub_flag_OR(u32 no, u16 flag)
 {
     OBA_SUB *p = sub;

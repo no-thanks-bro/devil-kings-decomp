@@ -696,7 +696,7 @@ u32 *cAtariData::HitCheck(u32 &num, f32 *from, f32 *to, u32 kind, u32 kind2, u32
     return (u32 *)this;
 }
 
-/* The same; the polygon that was hit is kept for the next time. A mistake of the game: for a polygon of an object nothing
+/* The same; the polygon that was hit is kept for the next time. A slip: for a polygon of an object nothing
    sets cHitPoly::poly, so that an older one is kept. */
 u32 *cAtariData::HitCheckPointerSave(u32 &num, f32 *from, f32 *to, u32 kind, u32 kind2, cAtmPoly **last, u32 objKind,
                                      int *objNum, cObj **obj)

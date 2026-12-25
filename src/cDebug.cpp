@@ -486,7 +486,7 @@ void cDebug::autoLoopLog(char *message)
     FlushCache(WRITEBACK_DCACHE);
     memset(&clock, 0, sizeof(clock));
     sceCdReadClock(&clock);
-    /* The size is a mistake of the game: line is only half as long. */
+    /* a slip: line is only half as long as this size */
     sceSnprintf(line, 512, "[%02d/%02d/%02d-%02d:%02d:%02d]%s", BCD(clock.year), BCD(clock.month), BCD(clock.day), BCD(clock.hour),
                 BCD(clock.minute), BCD(clock.second), message);
     scePrintf("%s", line);

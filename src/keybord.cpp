@@ -171,7 +171,7 @@ void cKeyBord::update(s8 *data, u32 no, u32 location)
                     code = KEYCODE_F9;
                     break;
                 case USBKEY_F10:
-                    code = KEYCODE_F1; /* a mistake: F10 works as F1 */
+                    code = KEYCODE_F1; /* a slip: F10 works as F1 */
                     break;
                 case USBKEY_F11:
                     code = KEYCODE_F11;

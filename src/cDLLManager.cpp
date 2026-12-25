@@ -26,7 +26,7 @@ void cDLLManager::init()
         dll[i].data = NULL;
 }
 
-/* A mistake of the game: with DLL_MAX modules there it writes behind the list. */
+/* A slip: with DLL_MAX modules there it writes behind the list. */
 void cDLLManager::loadDLL(u32 fileNo)
 {
     u32 i;

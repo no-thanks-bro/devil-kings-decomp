@@ -656,7 +656,8 @@ void cEvent::evtObjMdlInit(EVT_WORK *w)
     }
     if (!model[modelNum].selfMove) {
         model[modelNum].em->PartsWorldCalc();
-        model[modelNum].em->motion.setMotion(model[modelNum].mot, w->motNo[0], NULL, 0, model[modelNum].seq, w->motNo[0], 0.0f, 0.0f, model[modelNum].em->defMotFlg | _Motion::FLAG_ROOT_MOVE);
+        model[modelNum].em->motion.setMotion(model[modelNum].mot, w->motNo[0], NULL, 0, model[modelNum].seq, w->motNo[0], 0.0f, 0.0f,
+                                             model[modelNum].em->defMotFlg | _Motion::FLAG_ROOT_MOVE);
         model[modelNum].motIdx = 0;
         switch (w->mdlKind) {
         case EVT_MDL_PLAYER:
@@ -826,7 +827,8 @@ void cEvent::evtObjMdlInitDebug(EVT_WORK *w)
     }
     if (!model[modelNum].selfMove) {
         model[modelNum].em->PartsWorldCalc();
-        model[modelNum].em->motion.setMotion(model[modelNum].mot, w->motNo[0], NULL, 0, model[modelNum].seq, w->motNo[0], 0.0f, 0.0f, model[modelNum].em->defMotFlg | _Motion::FLAG_ROOT_MOVE);
+        model[modelNum].em->motion.setMotion(model[modelNum].mot, w->motNo[0], NULL, 0, model[modelNum].seq, w->motNo[0], 0.0f, 0.0f,
+                                             model[modelNum].em->defMotFlg | _Motion::FLAG_ROOT_MOVE);
         model[modelNum].motIdx = 0;
         switch (w->mdlKind) {
         case EVT_MDL_PLAYER:
@@ -1172,10 +1174,12 @@ int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
                                     em->em_base_seq_move(1);
                                     if (em->wep00Ptr)
                                         em->wep00Ptr->motion.setMotion(em->wep00Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0,
-                                                                       em->wep00Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | _Motion::FLAG_ROOT_MOVE);
+                                                                       em->wep00Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f,
+                                                                       model[no].em->defMotFlg | _Motion::FLAG_ROOT_MOVE);
                                     if (em->wep01Ptr)
                                         em->wep01Ptr->motion.setMotion(em->wep01Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0,
-                                                                       em->wep01Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | _Motion::FLAG_ROOT_MOVE);
+                                                                       em->wep01Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f,
+                                                                       model[no].em->defMotFlg | _Motion::FLAG_ROOT_MOVE);
                                 }
                                 break;
                             }
@@ -1191,10 +1195,12 @@ int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
                                 cEmBase *em = (cEmBase *)model[no].em;
                                 if (em->wep00Ptr)
                                     em->wep00Ptr->motion.setMotion(em->wep00Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0,
-                                                                   em->wep00Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | _Motion::FLAG_ROOT_MOVE);
+                                                                   em->wep00Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f,
+                                                                   model[no].em->defMotFlg | _Motion::FLAG_ROOT_MOVE);
                                 if (em->wep01Ptr)
                                     em->wep01Ptr->motion.setMotion(em->wep01Ptr->motionPtr, w->motNo[model[no].motIdx], NULL, 0,
-                                                                   em->wep01Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f, model[no].em->defMotFlg | _Motion::FLAG_ROOT_MOVE);
+                                                                   em->wep01Ptr->sequencePtr, w->motNo[model[no].motIdx], 0.0f, 0.0f,
+                                                                   model[no].em->defMotFlg | _Motion::FLAG_ROOT_MOVE);
                             }
                             break;
                         }

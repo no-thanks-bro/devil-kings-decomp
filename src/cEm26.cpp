@@ -551,7 +551,7 @@ void cEm26::Em26_r1_move_move2()
         } else if (!(emBaseFlg & EMBASEFLG_EVENT_ROOT)) {
             rno2 = 2;
         }
-        if (timer1 % 3 == 0) { /* nothing counts timer1 here; perhaps timer was meant */
+        if (timer1 % 3 == 0) { /* a slip: nothing counts timer1 here, only timer */
             if (check_Kabe())
                 rno2 = 2;
         }

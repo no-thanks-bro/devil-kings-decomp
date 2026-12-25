@@ -96,7 +96,7 @@ public:
     void ResetToInitAmbScr();
     void ResetToInitAmbChr();
     void ResetToInitFogOfs();
-    /* Moves it to the same distance on the other side, not to 0: a mistake of the game, SetFogOfs() takes the end itself. */
+    /* Moves it to the same distance on the other side, not to 0. A slip: SetFogOfs() takes the end itself. */
     void ResetToInitFogOfs(int time);
     void GetInitAmbScr(f32 *color);
     void GetInitAmbChr(f32 *color);

@@ -128,7 +128,7 @@ int GetOriginPartsListSize(cOriginParts *top, int no)
 
 void OriginPartsListPushBack(cOriginParts *top, cOriginParts **end, cOriginParts *parts, int no)
 {
-    /* The number was forgotten: this is the address of the array, never NULL. */
+    /* A slip: the number is missing. This is the address of the array, never NULL. */
     if (top->next != NULL) {
         (*end)->next[no] = parts;
         *end = parts;

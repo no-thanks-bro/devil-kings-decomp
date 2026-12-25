@@ -936,7 +936,7 @@ void cEFF_BLUR::init_spd()
 {
 }
 
-/* The alpha of the blur is spd[0], and animation() fades that one; the values here go to spd[3] by mistake. */
+/* The alpha of the blur is spd[0], and animation() fades that one. A slip: the values here go to spd[3]. */
 void cEFF_BLUR::init_common()
 {
     if (fadeInTime != 0) {

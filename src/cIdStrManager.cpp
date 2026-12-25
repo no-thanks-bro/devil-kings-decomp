@@ -37,7 +37,7 @@ void cIdStrManager::Initialize(int unused)
     polyNum = 0;
 }
 
-/* A mistake of the game: no = TEXTURE_MAX is let through. */
+/* A slip: no = TEXTURE_MAX is let through. */
 void cIdStrManager::ReleaseTexture(u32 no)
 {
     if (no > TEXTURE_MAX) {

@@ -1072,7 +1072,7 @@ int cCockpit_Event::move_run_boss()
                                               cIdObject::CENTER_X | cIdObject::CENTER_Y);
         }
     }
-    /* with <= the last round is behind the end of poly: a slip of the game, here and in the other events */
+    /* a slip, here and in the other events: with <= the last round is behind the end of poly */
     for (u32 i = 1; i <= work->getPolyNum(); i++) {
         if (work->poly[i].delay <= frame) {
             int state = SetAction_Reverse(&work->poly[i].ctrl, &act, &work->poly[i].action, false, false);
@@ -1627,7 +1627,7 @@ top:
             xywh1[3] *= act.rect[3] * 0.01f;
             copyVec(rgba1, act.rgba);
         } else {
-            /* the first half once more, not the second: a slip of the game */
+            /* a slip: the first half once more, not the second */
             xywh0[2] *= in.end.rect[2] * 0.01f;
             xywh0[3] *= in.end.rect[3] * 0.01f;
             copyVec(rgba1, in.end.rgba);

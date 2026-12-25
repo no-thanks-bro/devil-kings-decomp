@@ -251,7 +251,7 @@ void cLogo::move()
         break;
     }
     case MOVE_END_2:
-        logo[0]->DrawOff(); /* logo[2] was meant; its alpha is 0 by now */
+        logo[0]->DrawOff(); /* a slip: not logo[2], whose alpha is 0 by now */
         step = STEP_RELEASE;
         Game.setTitleR1(cTitle::MOVE_DEMO_REQ);
         Game.set_routine_1_next(cGame::R1_TITLE);

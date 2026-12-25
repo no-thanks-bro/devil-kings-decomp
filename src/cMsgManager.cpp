@@ -463,7 +463,7 @@ int cMsgManager::loadTex(u32 file0, u32 file1, u32 file2, u32 file3, u32 file4, 
         grIdStrManager->RegistTexture(file0, texNo + 1, VRAM_RTRANS0, priority);
         texNum = 1;
     }
-    /* file0 in all the others too: a mistake of the game */
+    /* a slip: file0 in all the others too */
     if (file1 != FILE_NONE) {
         grIdStrManager->RegistTexture(file0, texNo + 2, VRAM_RTRANS0, priority);
         texNum = 2;
@@ -1120,7 +1120,7 @@ f32 cMsgManager::drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 
 {
     f32 w = 0.0f;
     if (isRight == true) {
-        /* 0 in the place of digits, so that the width of the part behind the point is wrong: a mistake of the game */
+        /* a slip: 0 in the place of digits, so that the width of the part behind the point is wrong */
         x -= getValueW_float(value, scaleX, 0);
     }
     int whole = (int)value;

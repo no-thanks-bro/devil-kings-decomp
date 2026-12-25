@@ -174,7 +174,7 @@ int cRoot::setStartRoot(u8 no)
     return 1;
 }
 
-/* A mistake of the game: it hands on what the search returns (1), not the number of the point. */
+/* A slip: it hands on what the search returns (1), not the number of the point. */
 int cRoot::setStartRoot(f32 *pos)
 {
     RootPoint nearPoint;

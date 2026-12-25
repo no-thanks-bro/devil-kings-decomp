@@ -615,7 +615,7 @@ void Cross_cursor_disp(f32 *pos, u32 color, f32 size, u32 frame, int z)
         copyVec(line[0], pos);
         copyVec(line[1], pos);
         line[0][0] -= size;
-        line[1][2] -= size; /* this line is never drawn: Draw_Line3() was forgotten */
+        line[1][2] -= size; /* a slip: Draw_Line3() is missing, this line is never drawn */
         copyVec(line[0], pos);
         copyVec(line[1], pos);
         line[0][1] += size;
