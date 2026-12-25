@@ -1,11 +1,11 @@
 #include "fade.h"
 #include "libgraph.h"
 
-#define PACKET_REG_CODE(reg) (1 << 26 | 2 << 11 | (reg))
+/* a rectangle in one colour, mixed with the picture */
+#define TILE_CODE PACKET_CODE(23, 3, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 0, 0, 1, 0, 0, 1, 0))
 
 enum
 {
-    PRIM_TILE = 23 << 26 | 3 << 11 | 0x246,
     DISPLAY_X = 1792,
     DISPLAY_Y = 1936,
     DISPLAY_WIDTH = 512,
@@ -30,13 +30,13 @@ void classFADE::start(u32 pri, u32 flag, u32 kind, u32 from, u32 to, u32 time)
     rect.h = DISPLAY_HEIGHT << 4;
     switch (kind) {
     case KIND_NORMAL:
-        alpha.data = (u64)0x80 << 32 | 0x44;
+        alpha.data = SCE_GS_SET_ALPHA(0, 1, 0, 1, 128);
         break;
     case KIND_ADD:
-        alpha.data = (u64)0x80 << 32 | 0x29;
+        alpha.data = SCE_GS_SET_ALPHA(1, 2, 2, 0, 128);
         break;
     case KIND_SUB:
-        alpha.data = (u64)0x80 << 32 | 0xA1;
+        alpha.data = SCE_GS_SET_ALPHA(1, 0, 2, 2, 128);
         break;
     }
 }
@@ -84,7 +84,7 @@ void classFADE::trans()
         }
 
         tile.tag = OT_IS_PACKET;
-        tile.code = PRIM_TILE;
+        tile.code = TILE_CODE;
         tile.rgba = r | g << 8 | b << 16 | a << 24;
         tile.pos[0].x = rect.x;
         tile.pos[0].y = rect.y;
@@ -98,15 +98,15 @@ void classFADE::trans()
         test.tag = OT_IS_PACKET;
         test.code = PACKET_REG_CODE(SCE_GS_TEST_2);
         if (flag & FLAG_NO_Z)
-            test.data = 0x30000; /* every point is drawn */
+            test.data = SCE_GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1); /* every point is drawn */
         else
-            test.data = 0x70000; /* only what is in front */
+            test.data = SCE_GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 3); /* only what is in front */
         AddPrim(Fade_ot, &test.tag);
 
         /* the depth of the picture stays as it is */
         zbuf.tag = OT_IS_PACKET;
         zbuf.code = PACKET_REG_CODE(SCE_GS_ZBUF_2);
-        zbuf.data = VinfoSub[VRAM_ZBUFF].addr >> 5 | (SCE_GS_PSMZ16S & 15) << 24 | (u64)1 << 32;
+        zbuf.data = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
         AddPrim(Fade_ot, &zbuf.tag);
     }
     DrawOt(Fade_ot);
@@ -125,7 +125,7 @@ int classFADE::status()
 void classFADE::init()
 {
     tile.tag = OT_IS_PACKET;
-    tile.code = PRIM_TILE;
+    tile.code = TILE_CODE;
     alpha.tag = OT_IS_PACKET;
     alpha.code = PACKET_REG_CODE(SCE_GS_ALPHA_2);
 }

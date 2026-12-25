@@ -25,7 +25,8 @@ enum
     FILE_EMI_ID = 4035,
     FILE_EMI_ROOM = 4059,
     FILE_EFF_CORE_TEX = 5422, /* textures of the effects, and how they are used */
-    FILE_EFF_CORE_ANM = 5423
+    FILE_EFF_CORE_ANM = 5423,
+    FILE_SET_GENE = 5484 /* where groups of enemies come from, one file for each stage (cSetGene) */
 };
 
 /* Reads a file into new memory. With a number from the archive on the disc, with a name from the developers' PC;

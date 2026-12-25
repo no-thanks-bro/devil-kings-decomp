@@ -14,7 +14,7 @@
 cIdPolyGroup::cIdPolyGroup()
 {
     for (int i = 0; i < POLY_MAX; i++)
-        poly[i] = 0;
+        poly[i] = NULL;
     num = 0;
 }
 
@@ -37,7 +37,7 @@ void cIdPolyGroup::release()
     for (int i = 0; i < POLY_MAX; i++) {
         if (poly[i]) {
             grIdDrawManager->ReturnIdObject(poly[i]);
-            poly[i] = 0;
+            poly[i] = NULL;
         }
     }
     num = 0;
@@ -118,8 +118,8 @@ void cIdPolyGroup::setTexManager(cTexManager *texManager)
 cDrawNumber::cDrawNumber()
 {
     for (u32 i = 0; i < POLY_MAX; i++)
-        poly[i] = 0;
-    texManager = 0;
+        poly[i] = NULL;
+    texManager = NULL;
     texNo = 0;
     polyNum = 0;
 }
@@ -128,7 +128,7 @@ cDrawNumber::~cDrawNumber()
 {
     release();
     for (u32 i = 0; i < POLY_MAX; i++)
-        poly[i] = 0;
+        poly[i] = NULL;
 }
 
 int cDrawNumber::init(cTexManager *texManager, u32 texNo, u32 polyNum, u32 width, u32 height, u32 flag, cIdObject *parent, NumTexType texType)
@@ -162,9 +162,9 @@ void cDrawNumber::release()
     for (u32 i = 0; i < POLY_MAX; i++) {
         if (poly[i])
             grIdDrawManager->ReturnIdObject(poly[i]);
-        poly[i] = 0;
+        poly[i] = NULL;
     }
-    texManager = 0;
+    texManager = NULL;
     texNo = 0;
     polyNum = 0;
 }
@@ -339,7 +339,7 @@ f32 cDrawNumber::drawChar(char c, u32 no, f32 x, f32 y, f32 scaleX, f32 scaleY, 
     white[1] = 128.0f;
     white[2] = 128.0f;
     white[3] = 128.0f;
-    poly[no]->set_XYWH(xywh, rgba ? rgba : white, 0, pri, center, blendType);
+    poly[no]->set_XYWH(xywh, rgba ? rgba : white, NULL, pri, center, blendType);
     poly[no]->SetUV(uv);
     poly[no]->update();
     poly[no]->DrawOn();
@@ -409,7 +409,7 @@ f32 cDrawNumber::drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 
 cIdPoly4FT *cDrawNumber::getPoly(u32 no)
 {
     if (no >= drawNum)
-        return 0;
+        return NULL;
     u32 back = no + 1;
     return poly[drawNum - back];
 }
@@ -420,15 +420,15 @@ void cDrawNumber::addCalibrate(u32 no, f32 *xywh, f32 *rgba)
     if (p) {
         if (xywh) {
             VEC now;
-            p->get_XYWH(now, 0, 0, 0, 0, 0);
+            p->get_XYWH(now, NULL, NULL, NULL, NULL, NULL);
             now[0] += xywh[0];
             now[1] += xywh[1];
             now[2] = xywh[2];
             now[3] = xywh[3];
-            p->set_XYWH(now, 0, 0, -1, 0xFFFFFFFF, -1);
+            p->set_XYWH(now, NULL, NULL, -1, 0xFFFFFFFF, -1);
         }
         if (rgba)
-            p->set_XYWH(0, rgba, 0, -1, 0xFFFFFFFF, -1);
+            p->set_XYWH(NULL, rgba, NULL, -1, 0xFFFFFFFF, -1);
         p->update();
     }
 }
@@ -441,8 +441,8 @@ void cDrawNumber::addCalibrateALL(f32 *xywh, f32 *rgba)
 
 void UpdateNumbers(PolyData *poly100, PolyData *poly10, PolyData *poly1, int value, f32 *rect, f32 *rgba, f32 step, TEX *tex0, TEX *tex5)
 {
-    f32 *xywh100 = 0;
-    f32 *xywh10 = 0;
+    f32 *xywh100 = NULL;
+    f32 *xywh10 = NULL;
     int num = 0;
 
     getNumUV_2(&poly1->ft, getDecimal(value, 0), tex0, tex5);

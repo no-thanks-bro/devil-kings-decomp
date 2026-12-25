@@ -13,7 +13,6 @@
 
 enum
 {
-    FILE_SET_GENE_TOP = 0x156C, /* one for each stage */
     STAGE_MAX = 32
 };
 
@@ -31,26 +30,26 @@ cSetGene::~cSetGene()
 
 void cSetGene::Initialize()
 {
-    blockData = 0;
+    blockData = NULL;
     FileRead();
 }
 
 void cSetGene::Release()
 {
-    if (blockData != 0) {
+    if (blockData != NULL) {
         Memory.freeHeap(blockData, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 62);
-        blockData = 0;
+        blockData = NULL;
     }
-    if (geneData != 0) {
+    if (geneData != NULL) {
         Memory.freeHeap(geneData, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 67);
-        geneData = 0;
+        geneData = NULL;
     }
 }
 
 SET_GENE_BLOCK *cSetGene::Get_SetGeneData(u16 blockNo)
 {
-    if (blockData == 0)
-        return 0;
+    if (blockData == NULL)
+        return NULL;
     return &blockData[blockNo];
 }
 
@@ -65,7 +64,7 @@ SET_GENE_DATA *cSetGene::Get_SetGeneData_ID(u8 id)
         if (geneData[i].id == id)
             return &geneData[i];
     }
-    return 0;
+    return NULL;
 }
 
 u16 cSetGene::getBlockNo_pos(f32 x, f32 z)
@@ -79,21 +78,21 @@ u16 cSetGene::getBlockNo_pos(f32 x, f32 z)
 
 int cSetGene::FileRead()
 {
-    SET_GENE_FILE *file = 0;
+    SET_GENE_FILE *file = NULL;
     u16 roomNo = Game.get_roomNo();
 
     if (roomNo < STAGE_MAX)
-        file = (SET_GENE_FILE *)FileReadAlloc(roomNo + FILE_SET_GENE_TOP, cMemory::HEAP_DEFAULT, 0);
-    if (file == 0)
+        file = (SET_GENE_FILE *)FileReadAlloc(roomNo + FILE_SET_GENE, cMemory::HEAP_DEFAULT, NULL);
+    if (file == NULL)
         return 1;
 
     SET_GENE_DATA *gene = (SET_GENE_DATA *)(file + 1);
     s16 oldNo = -1;
 
     geneNum = file->num;
-    geneData = (SET_GENE_DATA *)Memory.allocHeap(file->num * sizeof(SET_GENE_DATA), cMemory::HEAP_DEFAULT, 0, 128, SOURCE_FILE, 167);
+    geneData = (SET_GENE_DATA *)Memory.allocHeap(file->num * sizeof(SET_GENE_DATA), cMemory::HEAP_DEFAULT, 0, 0x80, SOURCE_FILE, 167);
     memcpy(geneData, gene, file->num * sizeof(SET_GENE_DATA));
-    blockData = (SET_GENE_BLOCK *)Memory.allocHeap(BLOCK_NUM * sizeof(SET_GENE_BLOCK), cMemory::HEAP_DEFAULT, 0, 128, SOURCE_FILE, 180);
+    blockData = (SET_GENE_BLOCK *)Memory.allocHeap(BLOCK_NUM * sizeof(SET_GENE_BLOCK), cMemory::HEAP_DEFAULT, 0, 0x80, SOURCE_FILE, 180);
     for (int i = 0; i < file->num; i++) {
         int blockNo = getBlockNo_pos(gene[i].x, gene[i].z);
 
@@ -168,9 +167,9 @@ SET_GENE_BLOCK *cSetGene::getGeneData_Block(f32 *pos, u8 &no)
     u8 dirTbl[NEAR_BLOCK_NUM] = {
         NEAR_CENTER, NEAR_UP_LEFT, NEAR_UP, NEAR_UP_RIGHT, NEAR_LEFT, NEAR_RIGHT, NEAR_DOWN_LEFT, NEAR_DOWN, NEAR_DOWN_RIGHT
     };
-    SET_GENE_BLOCK *gene = 0;
+    SET_GENE_BLOCK *gene = NULL;
 
-    while (gene == 0 && no < NEAR_BLOCK_NUM) {
+    while (gene == NULL && no < NEAR_BLOCK_NUM) {
         gene = Get_SetGeneData(get_NearBlockNo(pos, dirTbl[no]));
         no++;
     }
@@ -182,14 +181,14 @@ SET_GENE_BLOCK *cSetGene::getGeneData_Block_ClipIn(f32 *pos, u8 &no)
     u8 dirTbl[NEAR_BLOCK_NUM] = {
         NEAR_CENTER, NEAR_UP_LEFT, NEAR_UP, NEAR_UP_RIGHT, NEAR_LEFT, NEAR_RIGHT, NEAR_DOWN_LEFT, NEAR_DOWN, NEAR_DOWN_RIGHT
     };
-    SET_GENE_BLOCK *gene = 0;
+    SET_GENE_BLOCK *gene = NULL;
 
     for (; no < NEAR_BLOCK_NUM; no++) {
         int blockNo = get_NearBlockNo(pos, dirTbl[no]);
 
         if (check_ClipIn(blockNo))
             gene = Get_SetGeneData(blockNo);
-        if (gene != 0 && gene->num != 0)
+        if (gene != NULL && gene->num != 0)
             return gene;
     }
     return gene;

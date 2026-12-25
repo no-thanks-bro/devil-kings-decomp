@@ -57,6 +57,12 @@ int ExitDeleteThread(void);
 int SleepThread(void);
 int WakeupThread(int thread);
 int DelayThread(u32 usec);
+/* operation */
+enum
+{
+    WRITEBACK_DCACHE = 0,
+    INVALIDATE_ICACHE = 2
+};
 void FlushCache(int operation);
 void iFlushCache(int operation);
 #ifdef __cplusplus

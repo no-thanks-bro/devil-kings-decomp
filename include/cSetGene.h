@@ -58,7 +58,7 @@ public:
     u16 getBlockNo_pos(f32 x, f32 z);
     /* 1 = there is none for this stage */
     int FileRead();
-    /* The square beside the one of pos; dir: 0 to 8, row by row, 4 = itself. -1 = outside of the stage. */
+    /* The square beside the one of pos; dir: NEAR_UP_LEFT to NEAR_DOWN_RIGHT. -1 = outside of the stage. */
     int get_NearBlockNo(f32 *pos, u8 dir);
     /* Looks in the squares around pos, from no on (0 to 8), which counts on. */
     SET_GENE_BLOCK *getGeneData_Block(f32 *pos, u8 &no);

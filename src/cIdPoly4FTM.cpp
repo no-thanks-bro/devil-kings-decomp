@@ -46,8 +46,8 @@ void cIdPoly4FTM::GetUV(f32 *uv_)
 void cIdPoly4FTM::Reset()
 {
     cIdObject::Reset();
-    texManager = 0;
-    vramInfo = 0;
+    texManager = NULL;
+    vramInfo = NULL;
 }
 
 void cIdPoly4FTM::SetVramInfo(u32 texNo_)
@@ -91,7 +91,7 @@ int cIdPoly4FTM::Trans(u32 *packet_, u32 *end)
     p->dmaTag.d[0] = DMATAG_END | (sizeof(*p) / 16 - 1);
     p->dmaTag.d[1] = 0;
     p->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 7);
-    p->regTag[1] = 0xEEEEEEE;
+    p->regTag[1] = GIF_REGS_AD7;
     p->texclut.DATA = SCE_GS_SET_TEXCLUT(4, 0, 0);
     p->texclut.ADDR = SCE_GS_TEXCLUT;
     p->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, zMask);
@@ -114,7 +114,7 @@ int cIdPoly4FTM::Trans(u32 *packet_, u32 *end)
     p->alpha.DATA = alpha;
     p->alpha.ADDR = SCE_GS_ALPHA_1;
     p->polyTag[0] = SCE_GIF_SET_TAG(1, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 0, 1, 0, 1, 0, 0, 0, 0), 0, 12);
-    p->polyTag[1] = 0x412412412412L;
+    p->polyTag[1] = GIF_REGS_FT4;
 
     uvLeftTop[2] = 1.0f;
     uvRightBottom[2] = 1.0f;

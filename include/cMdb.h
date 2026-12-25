@@ -4,8 +4,6 @@
 #include "types.h"
 #include "vec.h"
 
-struct _VECTOR3;
-
 struct _VECTOR3
 {
     f32 x;

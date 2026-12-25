@@ -133,7 +133,7 @@ int OverLay_open(void *address, u32 fileNo)
 {
     OVERLAY_HEADER *header = (OVERLAY_HEADER *)address;
     OverLay_load(address, fileNo);
-    FlushCache(2);
+    FlushCache(INVALIDATE_ICACHE);
     int size = header->bssSize;
     if (size > 0)
         memset(address, 0, size);

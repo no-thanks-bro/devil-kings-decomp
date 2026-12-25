@@ -84,7 +84,7 @@ int cPadWarning_Cockpit::isEndWarning()
 
 void cPadWarning_Cockpit::move()
 {
-    int again;
+    int again; /* the next action begins in the same frame */
 
     do {
         again = 0;

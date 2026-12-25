@@ -28,7 +28,7 @@ public:
 };
 
 template <class T>
-cRingBuffer<T>::cRingBuffer() : buffer(0), num(0), pos(0)
+cRingBuffer<T>::cRingBuffer() : buffer(NULL), num(0), pos(0)
 {
 }
 
@@ -54,7 +54,7 @@ void cRingBuffer<T>::release()
         Memory.set_heapKindCheckFlag(0);
         delete[] buffer;
     }
-    buffer = 0;
+    buffer = NULL;
     num = 0;
     pos = 0;
 }
@@ -112,7 +112,7 @@ struct ShakeParam
 {
     VEC power;    /* 0x00: how far, on each axis */
     VEC damping;  /* 0x10: the power is multiplied with it at every turn */
-    int interval[4] __attribute__((aligned(16))); /* 0x20: frames from one turn to the next */
+    IVEC interval; /* 0x20: frames from one turn to the next */
     f32 scale;    /* 0x30 */
 };
 

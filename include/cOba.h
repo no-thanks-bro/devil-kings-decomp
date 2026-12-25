@@ -55,7 +55,7 @@ public:
     u8 field_0x31;            /* 0x31: only set to 0 */
     u8 hitNum;                /* 0x32: how many bodies it touches */
     u8 isHitPl;               /* 0x33: it touches the player */
-    cEnemyHuman *hitEm[2];    /* 0x34 */
+    cEnemyHuman *hitEm[HIT_EM_MAX]; /* 0x34 */
     /* 0x3C: virtual table */
 };
 

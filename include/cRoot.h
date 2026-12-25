@@ -112,6 +112,7 @@ public:
     int getBlockJump(u8 no, BlockJump *jump);
     int getPoint(u8 no, RootPoint *point);
     int getPointFromBlockJump(u8 no, RootPoint *point, u8 *pointNo);
+    /* The number of the point goes to pointNo; returns 0 if there is none. */
     u8 getPointFromNearPos(RootPoint *point, f32 *pos, u8 *pointNo);
     int getLink(u8 no, u8 linkNo, RootLink *link);
     u8 getBlockDirection(u8 from, u8 to);

@@ -11,7 +11,7 @@
 
 /* The stage in squares: only bodies in the same or a neighbouring one are looked at. */
 #define BLOCK_SIZE 12.5f
-#define BLOCK_NUM_X (60 << 4)
+#define BLOCK_NUM_X (60 << 4) /* 60 squares of the scenery, each one divided by 16 */
 #define BLOCK_NO(em) (((int)((em)->pos[2] / BLOCK_SIZE) * 60 << 4) + (int)((em)->pos[0] / BLOCK_SIZE))
 
 #define SPR_VEC ((f32 *)SCRATCHPAD)
@@ -153,6 +153,7 @@ void cOba::Oba_set_pos()
     }
 }
 
+/* A mistake of the game in these three: i does not count on, so only the first cylinder (no = 0) is ever found. */
 void cOba::Oba_sub_flag_OR(u32 no, u16 flag)
 {
     OBA_SUB *p = sub;

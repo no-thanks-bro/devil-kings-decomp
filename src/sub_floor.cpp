@@ -11,11 +11,15 @@
 #include "libgs.h"
 #include "sub_draw.h"
 
-#define GIF_A_D 0xE /* the register comes with the data */
 /* One picture of points: PRIM is in the tag, regs is the number of registers for each. */
 #define GIF_PRIM_TAG(loops, prim, regs) (((loops) | 1 << 15) | ((u64)(regs) << 60 | (u64)(prim) << 47 | (u64)1 << 46))
-#define DMA_END 0x70000000
 #define CHANNEL_GIF ((sceDmaChan *)D2_CHCR)
+
+/* the screen and 200 points around it: only lines with both ends in there are drawn */
+#define CLIP_LEFT 1592.0f
+#define CLIP_RIGHT 2504.0f
+#define CLIP_TOP 1736.0f
+#define CLIP_BOTTOM 2360.0f
 
 enum
 {
@@ -65,7 +69,7 @@ void DBG_floor_line_disp(const f32 *pos, f32 size, f32 *color)
             continue;
         line[0][3] = fov;
         sceVu0DivVector(line[0], line[0], w);
-        if (line[0][0] <= 1592.0f || line[0][0] >= 2504.0f || line[0][1] <= 1736.0f || line[0][1] >= 2360.0f)
+        if (line[0][0] <= CLIP_LEFT || line[0][0] >= CLIP_RIGHT || line[0][1] <= CLIP_TOP || line[0][1] >= CLIP_BOTTOM)
             continue;
         sceVu0ApplyMatrix(line[1], worldScreen[0], line[1]);
         w = line[1][3];
@@ -73,7 +77,7 @@ void DBG_floor_line_disp(const f32 *pos, f32 size, f32 *color)
             continue;
         line[1][3] = fov;
         sceVu0DivVector(line[1], line[1], w);
-        if (line[1][0] <= 1592.0f || line[1][0] >= 2504.0f || line[1][1] <= 1736.0f || line[1][1] >= 2360.0f)
+        if (line[1][0] <= CLIP_LEFT || line[1][0] >= CLIP_RIGHT || line[1][1] <= CLIP_TOP || line[1][1] >= CLIP_BOTTOM)
             continue;
         sceVu0FTOI0Vector((int *)out, color);
         out++;
@@ -102,7 +106,7 @@ void DBG_floor_line_disp(const f32 *pos, f32 size, f32 *color)
             continue;
         line[0][3] = fov;
         sceVu0DivVector(line[0], line[0], w);
-        if (line[0][0] <= 1592.0f || line[0][0] >= 2504.0f || line[0][1] <= 1736.0f || line[0][1] >= 2360.0f)
+        if (line[0][0] <= CLIP_LEFT || line[0][0] >= CLIP_RIGHT || line[0][1] <= CLIP_TOP || line[0][1] >= CLIP_BOTTOM)
             continue;
         sceVu0ApplyMatrix(line[1], worldScreen[0], line[1]);
         w = line[1][3];
@@ -110,7 +114,7 @@ void DBG_floor_line_disp(const f32 *pos, f32 size, f32 *color)
             continue;
         line[1][3] = fov;
         sceVu0DivVector(line[1], line[1], w);
-        if (line[1][0] <= 1592.0f || line[1][0] >= 2504.0f || line[1][1] <= 1736.0f || line[1][1] >= 2360.0f)
+        if (line[1][0] <= CLIP_LEFT || line[1][0] >= CLIP_RIGHT || line[1][1] <= CLIP_TOP || line[1][1] >= CLIP_BOTTOM)
             continue;
         sceVu0FTOI0Vector((int *)out, color);
         out++;
@@ -123,16 +127,16 @@ void DBG_floor_line_disp(const f32 *pos, f32 size, f32 *color)
         num++;
     }
     out = (QWORD *)SCRATCHPAD;
-    out->d[0] = (num * 4 + 4) | DMA_END;
+    out->d[0] = (num * 4 + 4) | DMATAG_END;
     spad[0].d[1] = 0;
-    spad[1].d[0] = (u64)2 << 60 | 1;
-    spad[1].d[1] = GIF_A_D << 4 | GIF_A_D;
-    spad[2].d[0] = 0x7080A;
+    spad[1].d[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 2);
+    spad[1].d[1] = GIF_REGS_AD2;
+    spad[2].d[0] = SCE_GS_SET_TEST(0, 5, 128, 0, 0, 0, 1, 3);
     spad[2].d[1] = SCE_GS_TEST_2;
-    spad[3].d[0] = 0x44;
+    spad[3].d[0] = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0);
     spad[3].d[1] = SCE_GS_ALPHA_2;
     spad[4].d[0] = GIF_PRIM_TAG(num * 2, PRIM_LINE, 2);
-    spad[4].d[1] = 0x41;
+    spad[4].d[1] = GIF_REGS_F1;
     sceDmaSend(CHANNEL_GIF, (void *)(SCRATCHPAD | SCRATCHPAD_DMA));
     sceDmaSync(CHANNEL_GIF, 0, 0);
 }
@@ -148,10 +152,10 @@ void DBG_floor_tile_disp()
     f32 x, z;
 
     sceDmaSync(CHANNEL_GIF, 0, 0);
-    out[0].d[0] = (TILE_NUM * 9 + 1) | DMA_END;
+    out[0].d[0] = (TILE_NUM * 9 + 1) | DMATAG_END;
     out[0].d[1] = 0;
     out[1].d[0] = GIF_PRIM_TAG(TILE_NUM, PRIM_TRIANGLE, 9);
-    out[1].d[1] = 0x414141410;
+    out[1].d[1] = (u64)GIF_REGS_F4 << 4; /* PRIM (0), then four corners */
     out += 2;
     color[3] = 60.0f;
     for (z = -50.0f; z < 50.0f; z += 10.0f) {
@@ -212,16 +216,16 @@ void DBG_draw_2d_line(f32 *from, f32 *to, u32 color)
     rgba[2] = color >> 16 & 0xFF;
     rgba[3] = color >> 24 & 0xFF;
     sceDmaSync(CHANNEL_GIF, 0, 0);
-    spad[0].d[0] = 8 | DMA_END;
+    spad[0].d[0] = 8 | DMATAG_END;
     spad[0].d[1] = 0;
-    spad[1].d[0] = (u64)2 << 60 | 1;
-    spad[1].d[1] = GIF_A_D << 4 | GIF_A_D;
-    spad[2].d[0] = 0x7001B;
+    spad[1].d[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 2);
+    spad[1].d[1] = GIF_REGS_AD2;
+    spad[2].d[0] = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 3);
     spad[2].d[1] = SCE_GS_TEST_2;
-    spad[3].d[0] = 0x44;
+    spad[3].d[0] = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0);
     spad[3].d[1] = SCE_GS_ALPHA_2;
     spad[4].d[0] = GIF_PRIM_TAG(1, PRIM_LINE_2D, 4);
-    spad[4].d[1] = 0x4141;
+    spad[4].d[1] = GIF_REGS_F2;
     sceVu0FTOI0Vector((int *)&spad[5], rgba);
     sceVu0FTOI4Vector((int *)&spad[6], from);
     sceVu0FTOI0Vector((int *)&spad[7], rgba);

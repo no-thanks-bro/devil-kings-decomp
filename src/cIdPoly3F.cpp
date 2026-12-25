@@ -36,7 +36,7 @@ int cIdPoly3F::Trans(u32 *packet_, u32 *end)
     p->dmaTag.d[0] = DMATAG_END | (sizeof(*p) / 16 - 1);
     p->dmaTag.d[1] = 0;
     p->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 4);
-    p->regTag[1] = 0xEEEE;
+    p->regTag[1] = GIF_REGS_AD4;
     p->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, zMask);
     p->zbuf.ADDR = SCE_GS_ZBUF_1;
     p->clamp.DATA = SCE_GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
@@ -46,7 +46,7 @@ int cIdPoly3F::Trans(u32 *packet_, u32 *end)
     p->alpha.DATA = alpha;
     p->alpha.ADDR = SCE_GS_ALPHA_1;
     p->polyTag[0] = SCE_GIF_SET_TAG(1, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 0, 0, 0, 1, 0, 0, 0, 0), 0, 6);
-    p->polyTag[1] = 0x414141;
+    p->polyTag[1] = GIF_REGS_F3;
 
     leftTop[0] = pos[LEFT_TOP][0] + ID_SCREEN_LEFT;
     leftTop[1] = pos[LEFT_TOP][1] * ID_FIELD_SCALE + ID_SCREEN_TOP;

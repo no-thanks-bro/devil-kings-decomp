@@ -174,6 +174,7 @@ int cRoot::setStartRoot(u8 no)
     return 1;
 }
 
+/* A mistake of the game: it hands on what the search returns (1), not the number of the point. */
 int cRoot::setStartRoot(f32 *pos)
 {
     RootPoint nearPoint;
@@ -385,7 +386,7 @@ u8 cRoot::getBlockDirection(u8 from, u8 to)
         dir = 1;
     diff = to / blockNumX - from / blockNumX;
     if (diff < 0)
-        ;
+        dir += 0;
     else if (diff > 0)
         dir += 6;
     else

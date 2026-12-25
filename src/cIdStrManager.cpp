@@ -29,12 +29,7 @@ void cIdStrManager::Initialize(int unused)
         texture = NULL;
     }
     texture = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 51) TEXTURE[TEXTURE_MAX];
-    if (texture) {
-        for (int i = 0; i < TEXTURE_MAX; i++) {
-            texture[i].polyNum = 0;
-            texture[i].isUsed = 0;
-        }
-    }
+    InitVector();
     for (int i = 0; i < TEXTURE_MAX; i++) {
         texture[i].texManager.init(1);
     }
@@ -42,6 +37,7 @@ void cIdStrManager::Initialize(int unused)
     polyNum = 0;
 }
 
+/* A mistake of the game: no = TEXTURE_MAX is let through. */
 void cIdStrManager::ReleaseTexture(u32 no)
 {
     if (no > TEXTURE_MAX) {
@@ -250,7 +246,7 @@ void cIdStrManager::SetOT()
     for (int i = 0; i < TEXTURE_MAX; i++) {
         if (texture[i].polyNum != 0) {
             VRAM_INFO *vramInfo = &Vinfo[texture[i].texManager.realTimeTex.vinfoNo];
-            if (vramInfo->callImage[0].w[0] && !texture[i].poly[0]->GetOTType()) {
+            if (vramInfo->callImage[0].w[0] && texture[i].poly[0]->GetOTType() == cIdObject::OT_TYPE_ID) {
                 ChangeTbpT32(texture[i].texManager.realTimeTex.vinfoNo, VinfoSub[VRAM_RTRANS0].addr);
                 for (int j = 0; j < texture[i].polyNum; j++) {
                     cIdPolyChar *poly = texture[i].poly[j];
@@ -270,7 +266,7 @@ void cIdStrManager::SetOTUnderFilter()
     for (int i = 0; i < TEXTURE_MAX; i++) {
         if (texture[i].polyNum != 0) {
             VRAM_INFO *vramInfo = &Vinfo[texture[i].texManager.realTimeTex.vinfoNo];
-            if (vramInfo->callImage[0].w[0] && texture[i].poly[0]->GetOTType()) {
+            if (vramInfo->callImage[0].w[0] && texture[i].poly[0]->GetOTType() != cIdObject::OT_TYPE_ID) {
                 ChangeTbpT32(texture[i].texManager.realTimeTex.vinfoNo, VinfoSub[VRAM_RTRANS0].addr);
                 for (int j = 0; j < texture[i].polyNum; j++) {
                     cIdPolyChar *poly = texture[i].poly[j];

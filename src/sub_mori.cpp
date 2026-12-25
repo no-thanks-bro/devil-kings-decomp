@@ -85,10 +85,10 @@ void cActionCtrl::clearFrame()
 cLoadPack::cLoadPack()
 {
     fileNo = FILE_NONE;
-    roomHeap = 0;
-    data = 0;
-    header = 0;
-    entry = 0;
+    roomHeap = false;
+    data = NULL;
+    header = NULL;
+    entry = NULL;
 }
 
 cLoadPack::~cLoadPack()
@@ -101,9 +101,9 @@ int cLoadPack::load(u32 no, bool toRoomHeap)
     release();
     roomHeap = toRoomHeap;
     if (toRoomHeap == true)
-        data = (u8 *)FileReadAlloc(no, cMemory::HEAP_ROOM, 0);
+        data = (u8 *)FileReadAlloc(no, cMemory::HEAP_ROOM, NULL);
     else
-        data = (u8 *)FileReadAlloc(no, cMemory::HEAP_DEFAULT, 0);
+        data = (u8 *)FileReadAlloc(no, cMemory::HEAP_DEFAULT, NULL);
     if (!data)
         return 0;
     fileNo = no;
@@ -125,16 +125,16 @@ void cLoadPack::release()
         Memory.freeHeap(data, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 236);
     }
     fileNo = FILE_NONE;
-    roomHeap = 0;
-    data = 0;
-    header = 0;
-    entry = 0;
+    roomHeap = false;
+    data = NULL;
+    header = NULL;
+    entry = NULL;
 }
 
 void *cLoadPack::get(u32 no)
 {
     if (no >= header->num)
-        return 0;
+        return NULL;
     return data + entry[no].offset;
 }
 
@@ -434,7 +434,7 @@ cLoadAsync::cLoadAsync()
 {
     fileNo = FILE_NONE;
     asyncId = -1;
-    dataPtr = 0;
+    dataPtr = NULL;
     dataSize = 0;
     startLoad = 0;
     endLoad = 0;
@@ -487,7 +487,7 @@ void cLoadAsync::unload()
         Memory.freeHeap(dataPtr, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 980);
     asyncId = -1;
     fileNo = FILE_NONE;
-    dataPtr = 0;
+    dataPtr = NULL;
     dataSize = 0;
     startLoad = 0;
     endLoad = 0;
@@ -671,7 +671,7 @@ void WorldToScreen(f32 *world, int *screen)
 
 void WorldToScreen(f32 *world, f32 *screen)
 {
-    int pos[4] __attribute__((aligned(16)));
+    IVEC pos;
     WorldToScreen(world, pos);
     sceVu0ITOF4Vector(screen, pos);
 }
@@ -686,7 +686,7 @@ void ScreenToWorld(int *screen, f32 *world)
 }
 
 /* where the picture begins on the screen; the integers have four bits behind the point */
-static int displayOffset[4] __attribute__((aligned(16))) = { 1792 << 4, 1936 << 4, 0, 0 };
+static IVEC displayOffset = { 1792 << 4, 1936 << 4, 0, 0 };
 static VEC displayOffsetF = { 1792.0f, 1936.0f, 0.0f, 0.0f };
 
 void DisplayToScreen(int *display, int *screen)
@@ -731,8 +731,8 @@ int ScreenToDisplay2(f32 *screen, f32 *display)
 
 int WorldToDisplay(f32 *world, f32 *display)
 {
-    int pos[4] __attribute__((aligned(16)));
-    int screen[4] __attribute__((aligned(16)));
+    IVEC pos;
+    IVEC screen;
     WorldToScreen(world, screen);
     if ((screen[2] >> 4) > 0) {
         ScreenToDisplay(screen, pos);
@@ -747,7 +747,7 @@ int WorldToDisplay(f32 *world, f32 *display)
 
 int IsScreenInDisplay(int *screen)
 {
-    int pos[4] __attribute__((aligned(16)));
+    IVEC pos;
     if ((screen[2] >> 4) > 0) {
         ScreenToDisplay(screen, pos);
         if (IS_IN(pos[0] >> 4, 0, DISPLAY_WIDTH) && IS_IN(pos[1] >> 4, 0, DISPLAY_HEIGHT))
@@ -863,17 +863,17 @@ int Layout3Number(f32 *rect0, f32 *rect1, f32 *rect2, f32 x, f32 y, f32 stepX, f
     } else if (rect1) {
         rect[0] = rect1;
         rect[1] = rect2;
-        rect[2] = 0;
+        rect[2] = NULL;
         num = 2;
     } else if (rect2) {
         rect[0] = rect2;
-        rect[1] = 0;
-        rect[2] = 0;
+        rect[1] = NULL;
+        rect[2] = NULL;
         num = 1;
     } else {
-        rect[0] = 0;
-        rect[1] = 0;
-        rect[2] = 0;
+        rect[0] = NULL;
+        rect[1] = NULL;
+        rect[2] = NULL;
     }
     SetLayoutString(rect, num, x, y, stepX, height, width, height, LAYOUT_CENTER);
     return num;
@@ -964,7 +964,7 @@ f32 GetMapPosY(f32 *pos)
     copyVec(top, pos);
     top[1] = 100000.0f;
     bottom[1] = -100000.0f;
-    u32 *poly = cAD.HitCheck(hit, top, bottom, ATARI_GROUND, 0, 0, 0, 0);
+    u32 *poly = cAD.HitCheck(hit, top, bottom, ATARI_GROUND, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, top);
         return top[1];

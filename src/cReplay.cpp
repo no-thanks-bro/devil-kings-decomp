@@ -54,7 +54,7 @@ void cReplay::Release()
 REPLAY_FRAME_DATA *cReplay::get_repData(u32 no)
 {
     if (recordNum < playNum)
-        return 0;
+        return NULL;
     return &data[no];
 }
 
@@ -73,7 +73,7 @@ void cReplay::saveReplayFile()
 
     *(u32 *)FILE_ADDR = recordNum;
     sceSnprintf(name, sizeof(name), "d:/muhon/replay/replay%02d.rep", fileNo);
-    Save_file(name, (u8 *)FILE_ADDR, *(u32 *)FILE_ADDR * sizeof(REPLAY_FRAME_DATA) + 0x10);
+    Save_file(name, (u8 *)FILE_ADDR, *(u32 *)FILE_ADDR * sizeof(REPLAY_FRAME_DATA) + (DATA_ADDR - FILE_ADDR));
 }
 
 void cReplay::loadReplayFile()

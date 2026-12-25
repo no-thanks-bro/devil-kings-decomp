@@ -53,12 +53,12 @@ int cIdPolyChar::Trans(u32 *packet_, u32 *end)
         *p++ = DMATAG_END | (CHAR_PACKET_SIZE - 1);
         *p++ = 0;
         *p++ = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 8);
-        *p++ = 0xEEEEEEEE;
+        *p++ = GIF_REGS_AD8;
     } else {
         *p++ = DMATAG_END | (CHAR_PACKET_SIZE - 2);
         *p++ = 0;
         *p++ = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 7);
-        *p++ = 0xEEEEEEE;
+        *p++ = GIF_REGS_AD7;
     }
     *p++ = SCE_GS_SET_TEXCLUT(4, 0, 0);
     *p++ = SCE_GS_TEXCLUT;
@@ -90,7 +90,7 @@ int cIdPolyChar::Trans(u32 *packet_, u32 *end)
     *p++ = alpha;
     *p++ = SCE_GS_ALPHA_1;
     *p++ = SCE_GIF_SET_TAG(1, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 0, 1, 0, 1, 0, 0, 0, 0), 0, 12);
-    *p++ = 0x412412412412L;
+    *p++ = GIF_REGS_FT4;
 
     uvLeftTop[2] = 1.0f;
     uvRightBottom[2] = 1.0f;

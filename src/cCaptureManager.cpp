@@ -44,6 +44,12 @@ struct BMP_COLOR
     u8 r;
 };
 
+enum
+{
+    BMP_INFO_SIZE = 40,   /* the header from infoSize on */
+    PELS_PER_METER = 3780 /* 96 in an inch */
+};
+
 struct BMP_FIELD
 {
     BMP_HEADER header;
@@ -68,15 +74,15 @@ BMP_HEADER BmpHeaderField = {
     BYTES_4(sizeof(BMP_FIELD)),
     { 0, 0, 0, 0 },
     BYTES_4(sizeof(BMP_HEADER)),
-    BYTES_4(40),
+    BYTES_4(BMP_INFO_SIZE),
     BYTES_4(CAPTURE_WIDTH),
     BYTES_4(CAPTURE_HEIGHT),
     BYTES_2(1),
-    BYTES_2(24),
+    BYTES_2(sizeof(BMP_COLOR) * 8),
     BYTES_4(0),
-    BYTES_4(CAPTURE_WIDTH * CAPTURE_HEIGHT * 3),
-    BYTES_4(3780),
-    BYTES_4(3780),
+    BYTES_4(CAPTURE_WIDTH * CAPTURE_HEIGHT * sizeof(BMP_COLOR)),
+    BYTES_4(PELS_PER_METER),
+    BYTES_4(PELS_PER_METER),
     BYTES_4(0),
     BYTES_4(0)
 };
@@ -85,15 +91,15 @@ BMP_HEADER BmpHeaderFrame = {
     BYTES_4(sizeof(BMP_FRAME)),
     { 0, 0, 0, 0 },
     BYTES_4(sizeof(BMP_HEADER)),
-    BYTES_4(40),
+    BYTES_4(BMP_INFO_SIZE),
     BYTES_4(CAPTURE_WIDTH),
     BYTES_4(CAPTURE_HEIGHT * 2),
     BYTES_2(1),
-    BYTES_2(24),
+    BYTES_2(sizeof(BMP_COLOR) * 8),
     BYTES_4(0),
-    BYTES_4(CAPTURE_WIDTH * CAPTURE_HEIGHT * 2 * 3),
-    BYTES_4(3780),
-    BYTES_4(3780),
+    BYTES_4(CAPTURE_WIDTH * CAPTURE_HEIGHT * 2 * sizeof(BMP_COLOR)),
+    BYTES_4(PELS_PER_METER),
+    BYTES_4(PELS_PER_METER),
     BYTES_4(0),
     BYTES_4(0)
 };
@@ -166,7 +172,7 @@ void cCaptureManager::capture1()
     char name[CAPTURE_NAME_SIZE];
     u8 *from = CAPTURE_IMAGE;
 
-    StoreImage(CAPTURE_IMAGE, sys->draw1Now->frame1.FBP * 32, 8, 0, 0, 0, CAPTURE_WIDTH, CAPTURE_HEIGHT);
+    StoreImage(CAPTURE_IMAGE, sys->draw1Now->frame1.FBP * 32, CAPTURE_WIDTH / 64, SCE_GS_PSMCT32, 0, 0, CAPTURE_WIDTH, CAPTURE_HEIGHT);
     CAPTURE_FIELD->header = BmpHeaderField;
     /* The lines of the file go from the bottom to the top. */
     BMP_COLOR *line = CAPTURE_FIELD->color[CAPTURE_HEIGHT];
@@ -196,7 +202,7 @@ void cCaptureManager::capture2(CAPMAN_FIELD field)
     u8 *from = CAPTURE_IMAGE;
     BMP_COLOR *line;
 
-    StoreImage(CAPTURE_IMAGE, sys->draw1Now->frame1.FBP * 32, 8, 0, 0, 0, CAPTURE_WIDTH, CAPTURE_HEIGHT);
+    StoreImage(CAPTURE_IMAGE, sys->draw1Now->frame1.FBP * 32, CAPTURE_WIDTH / 64, SCE_GS_PSMCT32, 0, 0, CAPTURE_WIDTH, CAPTURE_HEIGHT);
     if (field == CAPMAN_FIELD_EVEN) {
         line = CAPTURE_FRAME->color[CAPTURE_HEIGHT * 2 - 2];
         for (u32 y = 0; y < CAPTURE_HEIGHT; y++) {

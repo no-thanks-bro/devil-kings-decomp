@@ -53,7 +53,7 @@ void cIdPoly4GT::SetRgba3(const f32 *rgba)
 void cIdPoly4GT::Reset()
 {
     cIdObject::Reset();
-    vramInfo = 0;
+    vramInfo = NULL;
 }
 
 void cIdPoly4GT::SetVramInfo(VRAM_INFO *vramInfo_)
@@ -86,7 +86,7 @@ int cIdPoly4GT::Trans(u32 *packet_, u32 *end)
     p->dmaTag.d[0] = DMATAG_END | (sizeof(*p) / 16 - 1);
     p->dmaTag.d[1] = 0;
     p->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 7);
-    p->regTag[1] = 0xEEEEEEE;
+    p->regTag[1] = GIF_REGS_AD7;
     p->texclut.DATA = SCE_GS_SET_TEXCLUT(4, 0, 0);
     p->texclut.ADDR = SCE_GS_TEXCLUT;
     p->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, zMask);
@@ -102,7 +102,7 @@ int cIdPoly4GT::Trans(u32 *packet_, u32 *end)
     p->alpha.DATA = alpha;
     p->alpha.ADDR = SCE_GS_ALPHA_1;
     p->polyTag[0] = SCE_GIF_SET_TAG(1, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 1, 1, 0, 1, 0, 0, 0, 0), 0, 12);
-    p->polyTag[1] = 0x412412412412L;
+    p->polyTag[1] = GIF_REGS_FT4;
 
     uvLeftTop[2] = 1.0f;
     uvRightBottom[2] = 1.0f;

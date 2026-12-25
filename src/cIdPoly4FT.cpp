@@ -46,8 +46,8 @@ void cIdPoly4FT::GetUV(f32 *uv_)
 void cIdPoly4FT::Reset()
 {
     cIdObject::Reset();
-    texManager = 0;
-    vramInfo = 0;
+    texManager = NULL;
+    vramInfo = NULL;
 }
 
 void cIdPoly4FT::SetVramInfo(u32 texNo_)
@@ -91,7 +91,7 @@ int cIdPoly4FT::Trans(u32 *packet_, u32 *end)
     p->dmaTag.d[0] = DMATAG_END | (sizeof(*p) / 16 - 1);
     p->dmaTag.d[1] = 0;
     p->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 7);
-    p->regTag[1] = 0xEEEEEEE;
+    p->regTag[1] = GIF_REGS_AD7;
     p->texclut.DATA = SCE_GS_SET_TEXCLUT(4, 0, 0);
     p->texclut.ADDR = SCE_GS_TEXCLUT;
     p->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, zMask);
@@ -109,7 +109,7 @@ int cIdPoly4FT::Trans(u32 *packet_, u32 *end)
     p->alpha.DATA = alpha;
     p->alpha.ADDR = SCE_GS_ALPHA_1;
     p->polyTag[0] = SCE_GIF_SET_TAG(1, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 0, 1, 0, 1, 0, 0, 0, 0), 0, 12);
-    p->polyTag[1] = 0x412412412412L;
+    p->polyTag[1] = GIF_REGS_FT4;
 
     uvLeftTop[2] = 1.0f;
     uvRightBottom[2] = 1.0f;
@@ -202,8 +202,8 @@ cIdPoly4FTi::cIdPoly4FTi()
 void cIdPoly4FTi::Reset()
 {
     cIdObject::Reset();
-    texManager = 0;
-    vramInfo = 0;
+    texManager = NULL;
+    vramInfo = NULL;
 }
 
 int cIdPoly4FTi::Trans(u32 *packet_, u32 *end)
@@ -221,7 +221,7 @@ int cIdPoly4FTi::Trans(u32 *packet_, u32 *end)
     p->dmaTag.d[0] = DMATAG_END | (sizeof(*p) / 16 - 1);
     p->dmaTag.d[1] = 0;
     p->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 7);
-    p->regTag[1] = 0xEEEEEEE;
+    p->regTag[1] = GIF_REGS_AD7;
     p->texclut.DATA = SCE_GS_SET_TEXCLUT(4, 0, 0);
     p->texclut.ADDR = SCE_GS_TEXCLUT;
     p->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
@@ -238,26 +238,26 @@ int cIdPoly4FTi::Trans(u32 *packet_, u32 *end)
     p->alpha.DATA = alpha;
     p->alpha.ADDR = SCE_GS_ALPHA_1;
     p->polyTag[0] = SCE_GIF_SET_TAG(1, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_TRISTRIP, 0, 1, 0, 1, 0, 1, 0, 0), 0, 12);
-    p->polyTag[1] = 0x413413413413L;
+    p->polyTag[1] = GIF_REGS_FT4_UV;
 
     uvLeftTop[2] = 1;
     uvRightBottom[2] = 1;
     uvLeftTop[3] = 1;
     uvRightBottom[3] = 1;
-    leftTop[0] = (posi[LEFT_TOP][0] + 1792) << 4;
-    leftTop[1] = (posi[LEFT_TOP][1] / 2 + 1936) << 4;
+    leftTop[0] = (posi[LEFT_TOP][0] + (int)ID_SCREEN_LEFT) << 4;
+    leftTop[1] = (posi[LEFT_TOP][1] / 2 + (int)ID_SCREEN_TOP) << 4;
     leftTop[2] = posi[LEFT_TOP][2] << 4;
     leftTop[3] = 1 << 4;
-    rightBottom[0] = (posi[RIGHT_BOTTOM][0] + 1792) << 4;
-    rightBottom[1] = (posi[RIGHT_BOTTOM][1] / 2 + 1936) << 4;
+    rightBottom[0] = (posi[RIGHT_BOTTOM][0] + (int)ID_SCREEN_LEFT) << 4;
+    rightBottom[1] = (posi[RIGHT_BOTTOM][1] / 2 + (int)ID_SCREEN_TOP) << 4;
     rightBottom[2] = posi[RIGHT_BOTTOM][2] << 4;
     rightBottom[3] = 1 << 4;
-    rightTop[0] = (posi[RIGHT_TOP][0] + 1792) << 4;
-    rightTop[1] = (posi[RIGHT_TOP][1] / 2 + 1936) << 4;
+    rightTop[0] = (posi[RIGHT_TOP][0] + (int)ID_SCREEN_LEFT) << 4;
+    rightTop[1] = (posi[RIGHT_TOP][1] / 2 + (int)ID_SCREEN_TOP) << 4;
     rightTop[2] = posi[RIGHT_TOP][2] << 4;
     rightTop[3] = 1 << 4;
-    leftBottom[0] = (posi[LEFT_BOTTOM][0] + 1792) << 4;
-    leftBottom[1] = (posi[LEFT_BOTTOM][1] / 2 + 1936) << 4;
+    leftBottom[0] = (posi[LEFT_BOTTOM][0] + (int)ID_SCREEN_LEFT) << 4;
+    leftBottom[1] = (posi[LEFT_BOTTOM][1] / 2 + (int)ID_SCREEN_TOP) << 4;
     leftBottom[2] = posi[LEFT_BOTTOM][2] << 4;
     leftBottom[3] = 1 << 4;
     uvLeftTop[0] = uvi[0] << 4;

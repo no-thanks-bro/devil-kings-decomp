@@ -31,10 +31,7 @@ void cScrSetMdl::PartsWorldCalcCore()
         if (parts->parent) {
             capVu0MulMatrix2(parts->modelMat, parts->parent->modelMat, parts->getLMat2());
         } else {
-            copyVec(parts->getWMat2()[0], mat[0]);
-            copyVec(parts->getWMat2()[1], mat[1]);
-            copyVec(parts->getWMat2()[2], mat[2]);
-            copyVec(parts->getWMat2()[3], mat[3]);
+            copyMtx(parts->getWMat2(), mat);
         }
         capVu0MulMatrix2(parts->getWMat2(), mat, parts->modelMat);
         parts = parts->child;
@@ -58,10 +55,7 @@ void cScrSetMdl::PartsWorldCalcCore()
         if (parts->parent) {
             capVu0MulMatrix2(parts->modelMat, parts->parent->modelMat, parts->get_oldLMat());
         } else {
-            copyVec(parts->get_oldWMat()[0], mat[0]);
-            copyVec(parts->get_oldWMat()[1], mat[1]);
-            copyVec(parts->get_oldWMat()[2], mat[2]);
-            copyVec(parts->get_oldWMat()[3], mat[3]);
+            copyMtx(parts->get_oldWMat(), mat);
         }
         capVu0MulMatrix2(parts->get_oldWMat(), mat, parts->modelMat);
         capVu0MulMatrix2(parts->skinMat, parts->modelMat, parts->bindMat);
