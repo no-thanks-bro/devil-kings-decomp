@@ -1608,18 +1608,18 @@ void cCockpit_MultiGauge::move_LifeFrame()
 
     PolyData *name = &poly[POLY_NAME];
     switch (roomNo) {
-    case 4:
-    case 5:
-        name->ft.texNo = nameTex4.texNo;
-        copyVec(name->ft.uv, nameTex4.uv);
+    case STAGE_TAKAMATSU:
+    case STAGE_SAINANTAN:
+        name->ft.texNo = nameTexTakamatsu.texNo;
+        copyVec(name->ft.uv, nameTexTakamatsu.uv);
         break;
-    case 11:
-        name->ft.texNo = nameTex11.texNo;
-        copyVec(name->ft.uv, nameTex11.uv);
+    case STAGE_NAGASHINO:
+        name->ft.texNo = nameTexNagashino.texNo;
+        copyVec(name->ft.uv, nameTexNagashino.uv);
         break;
-    case 16:
-        name->ft.texNo = nameTex16.texNo;
-        copyVec(name->ft.uv, nameTex16.uv);
+    case STAGE_DEFENCE:
+        name->ft.texNo = nameTexDefence.texNo;
+        copyVec(name->ft.uv, nameTexDefence.uv);
         break;
     }
 }
@@ -1630,20 +1630,20 @@ void cCockpit_MultiGauge::move_LifeBar()
 
     bar->xywh[2] = gauge / gaugeMax * barWidth;
     switch (roomNo) {
-    case 4:
-    case 5:
+    case STAGE_TAKAMATSU:
+    case STAGE_SAINANTAN:
         copyVec(bar->rgba, barColor4);
         break;
-    case 11:
-    case 16:
+    case STAGE_NAGASHINO:
+    case STAGE_DEFENCE:
         copyVec(bar->rgba, barColor);
         break;
     }
 
     int isLow = 0;
     switch (roomNo) {
-    case 11:
-    case 16:
+    case STAGE_NAGASHINO:
+    case STAGE_DEFENCE:
         isLow = gauge / gaugeMax < 0.2f ? 1 : 0;
         break;
     }
@@ -1661,8 +1661,8 @@ void cCockpit_MultiGauge::move_LifeBar()
 void cCockpit_MultiGauge::move_number()
 {
     switch (roomNo) {
-    case 4:
-    case 5: {
+    case STAGE_TAKAMATSU:
+    case STAGE_SAINANTAN: {
         cDrawNumber *num = &number;
 
         num->initFrame();

@@ -68,7 +68,9 @@ public:
     enum
     {
         SELOOPREQ_MAX = 8,
-        BANK_NUM = 16
+        BANK_NUM = 16,
+        VOLUME_MAX = 0x7F,
+        PAN_MAX = 256
     };
 
     CCseDmc();

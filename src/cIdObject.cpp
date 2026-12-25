@@ -23,7 +23,7 @@ cIdObject::cIdObject()
     center = 0;
     setUpdateFlag(UPDATE_XYWH | UPDATE_RGBA | UPDATE_ROT);
     alpha = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0);
-    priority = 31;
+    priority = PRIORITY_FRONT;
     DrawZOff();
     ZWriteOff();
     DmaMemoryOK();
@@ -35,7 +35,7 @@ cIdObject::cIdObject(f32 left, f32 top, f32 right, f32 bottom, f32 *rgba, f32 *u
 {
     ZWriteOff();
     setUpdateFlag(UPDATE_XYWH | UPDATE_RGBA | UPDATE_ROT);
-    priority = 31;
+    priority = PRIORITY_FRONT;
     SetZTest(Z_TEST_GEQUAL);
     underUse = 0;
     draw = 0;
@@ -47,10 +47,10 @@ void cIdObject::SetPriority(int priority_)
 {
     priority = priority_;
     if (priority <= 0) {
-        priority = 1;
+        priority = PRIORITY_BACK;
     }
-    if (priority >= 32) {
-        priority = 31;
+    if (priority >= PRIORITY_NUM) {
+        priority = PRIORITY_FRONT;
     }
 }
 
@@ -107,7 +107,7 @@ void cIdObject::PrepareUse()
 void cIdObject::Reset()
 {
     ZWriteOff();
-    priority = 31;
+    priority = PRIORITY_FRONT;
     underUse = 0;
     draw = 0;
     drawKeep = 0;
@@ -123,7 +123,7 @@ void cIdObject::Init()
     blendType = BLEND_ALPHA;
     otType = OT_TYPE_ID;
     center = 0;
-    priority = 31;
+    priority = PRIORITY_FRONT;
     alpha = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0);
     setUpdateFlag(UPDATE_XYWH | UPDATE_RGBA | UPDATE_ROT | UPDATE_UV | UPDATE_RGBA_EX);
     DrawZOff();
@@ -510,7 +510,7 @@ void initPolyF(PolyData *data)
     VEC xywh = { 0.0f, 0.0f, 50.0f, 50.0f };
     VEC rot = { 0.0f, 0.0f, 0.0f, 0.0f };
     VEC rgba = { 128.0f, 128.0f, 128.0f, 128.0f };
-    data->priority = 31;
+    data->priority = cIdObject::PRIORITY_FRONT;
     data->kind = PolyData::KIND_F;
     copyVec(data->xywh, xywh);
     copyVec(data->rot, rot);
@@ -525,7 +525,7 @@ void initPolyFT(PolyData *data)
     VEC rot = { 0.0f, 0.0f, 0.0f, 0.0f };
     VEC rgba = { 128.0f, 128.0f, 128.0f, 128.0f };
     VEC uv = { 0.0f, 0.0f, 1.0f, 1.0f };
-    data->priority = 31;
+    data->priority = cIdObject::PRIORITY_FRONT;
     data->kind = PolyData::KIND_FT;
     copyVec(data->xywh, xywh);
     copyVec(data->rot, rot);
@@ -541,7 +541,7 @@ void initPolyG(PolyData *data)
     VEC xywh = { 0.0f, 0.0f, 50.0f, 50.0f };
     VEC rot = { 0.0f, 0.0f, 0.0f, 0.0f };
     VEC rgba = { 128.0f, 128.0f, 128.0f, 128.0f };
-    data->priority = 31;
+    data->priority = cIdObject::PRIORITY_FRONT;
     data->kind = PolyData::KIND_G;
     copyVec(data->xywh, xywh);
     copyVec(data->rot, rot);
@@ -559,7 +559,7 @@ void initPolyGT(PolyData *data)
     VEC rot = { 0.0f, 0.0f, 0.0f, 0.0f };
     VEC rgba = { 128.0f, 128.0f, 128.0f, 128.0f };
     VEC uv = { 0.0f, 0.0f, 1.0f, 1.0f };
-    data->priority = 31;
+    data->priority = cIdObject::PRIORITY_FRONT;
     data->kind = PolyData::KIND_GT;
     copyVec(data->xywh, xywh);
     copyVec(data->rot, rot);

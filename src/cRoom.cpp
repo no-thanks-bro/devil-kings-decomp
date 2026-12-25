@@ -73,6 +73,7 @@ int RoomEnemyArmyTbl[] = {
 #include "cSetEff.h"
 #include "cSetGene.h"
 #include "cSndSE.h"
+#include "cTitle.h"
 #include "cTobiCtrl.h"
 #include "cVib.h"
 #include "cWorldLight.h"
@@ -633,7 +634,7 @@ void cRoom::main()
                     Sys.stopFlag[1] = stopFlagSave[1];
                     Flg_off(Sys.sysFlag, SYS_PAUSE);
                     Adx.pauseStreamSetPurpose(cADX::PURPOSE_EVENT, 0);
-                    SndSE.setBankVolume(stageBankNo, 127);
+                    SndSE.setBankVolume(stageBankNo, CCseDmc::VOLUME_MAX);
                     PadCheck.setAnalog2Digital(0);
                 }
             } else if (Sys.pad[0].trg & SCE_PADstart) {
@@ -674,7 +675,7 @@ void cRoom::release()
     u32 i;
 
     switch (step) {
-    case 0:
+    case RELEASE_ALL:
         released = 0;
         Game.gameFlag &= ~cGame::GAME_FLAG_DRAW;
         Vib.setVibStop();
@@ -713,9 +714,9 @@ void cRoom::release()
         PadCheck.setAnalog2Digital(1);
         cOtw_tag.initializeID();
         SetBlackFrameBuffer();
-        step = 1;
+        step = RELEASE_END;
         break;
-    case 1:
+    case RELEASE_END:
         SetBlackFrameBuffer();
         released = 1;
         state = STATE_INIT;
@@ -813,7 +814,7 @@ int cRoom::getStageSartBGMFilecode()
 void cRoom::exitRoom(u8 clear)
 {
     state = STATE_RELEASE;
-    step = 0;
+    step = RELEASE_ALL;
     switch (clear) {
     case 1:
         Game.set_routine_1_next(cGame::R1_ROOM_RESULT);
@@ -821,7 +822,7 @@ void cRoom::exitRoom(u8 clear)
     case 0:
     default:
         Game.set_routine_1_next(cGame::R1_TITLE);
-        Game.setTitleR1(6);
+        Game.setTitleR1(cTitle::MOVE_TITLE_REQ);
         break;
     }
 }

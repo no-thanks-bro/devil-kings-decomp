@@ -356,9 +356,9 @@ public:
     f32 barWidth;                /* 0x510: from here on the work data, getWorkSize() bytes */
     f32 frameAdd;                /* 0x514: the frame is longer than the bar */
     f32 mapOffsetY;              /* 0x518: how far the map moves away for the gauge */
-    TEX nameTex4;                /* 0x520: for the rooms 4 and 5 */
-    TEX nameTex11;               /* 0x540 */
-    TEX nameTex16;               /* 0x560 */
+    TEX nameTexTakamatsu;                /* 0x520: for the rooms 4 and 5 */
+    TEX nameTexNagashino;               /* 0x540 */
+    TEX nameTexDefence;               /* 0x560 */
     TEX numberTex;               /* 0x580 */
     VEC numberColor;             /* 0x5A0 */
     f32 numberScaleX;            /* 0x5B0 */

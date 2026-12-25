@@ -58,6 +58,12 @@ public:
         INIT_CLEAR = 7, /* two empty pictures, one for each buffer */
         INIT_CLEAR_2 = 8
     };
+    /* and while it is STATE_RELEASE */
+    enum RELEASE_STEP
+    {
+        RELEASE_ALL = 0,
+        RELEASE_END = 1
+    };
     enum
     {
         WEP_DLL_MAX = 10, /* modules of weapons for one character */

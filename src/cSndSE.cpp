@@ -231,19 +231,19 @@ int cSndSE::loadSoundData()
         return 0;
     }
     switch (step) {
-    case 0:
+    case STEP_START:
         step++;
         bd = 0;
         break;
-    case 1:
+    case STEP_LOAD:
         loadBankData(bankNo, bank->bdFileNo, &bd, bank->phdFileNo, 0, bank->tsbFileNo, 0);
         step++;
         break;
-    case 2:
+    case STEP_WAIT:
         if (isFinishedLoadSPU()) {
             get_bankData(bankNo)->isLoaded = 1;
             Memory.freeHeap(bd, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 518);
-            step = 0;
+            step = STEP_START;
             bankNo++;
         }
         break;

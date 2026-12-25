@@ -5,6 +5,13 @@
 #include "caplib.h"
 #include "quaternion.h"
 
+/* What cMotion2::GetPartsMotion() has found for a part. */
+enum
+{
+    KEY_POS = 1 << 0,
+    KEY_ANG = 1 << 1
+};
+
 static cQUATERNION Quaternion;
 
 /* No move at all: 0, 0, 0, 1 */
@@ -503,12 +510,12 @@ int cMotion2::liner2(s8 no, f32 frame, _Motion *m, u32 flag, f32 *pos, f32 *ang)
     if (posData != NULL) {
         *pPosKey = liner(posData, posTime, joint->posNum, *pPosKey, frame, flag, pos);
         pos[3] = 1.0f;
-        ret |= 1;
+        ret |= KEY_POS;
     }
     if (angData != NULL) {
         *pAngKey = liner(angData, angTime, joint->angNum, *pAngKey, frame, flag, ang);
         ang[3] = 0.0f;
-        ret |= 2;
+        ret |= KEY_ANG;
     }
     return ret;
 }
@@ -546,7 +553,7 @@ void cMotion2::updateLocalMatrix(f32 frame, u16 flag, MOTION_HALF half)
     for (int i = 1; i < getJointNum() - 1; i++) {
         if (m->isMoveParts(i) == true) {
             int ret = GetPartsMotion(parts, i, frame, pos, ang, half);
-            if (half == MOTION_HALF_0 && (ret & 1) && (i == 9 || i == 14))
+            if (half == MOTION_HALF_0 && (ret & KEY_POS) && (i == 9 || i == 14))
                 copyVec(waistPos, pos);
             MakePartsMatrix(parts->getLMat2(), ang, pos);
         }

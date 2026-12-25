@@ -18,6 +18,14 @@ public:
         SPU_MEMORY_SIZE = 0x200000
     };
 
+    /* step: how far the loading of a bank is */
+    enum
+    {
+        STEP_START = 0,
+        STEP_LOAD = 1,
+        STEP_WAIT = 2 /* until the sound chip has the sounds */
+    };
+
     /* the mode of a reverb */
     enum SND_TYPE
     {

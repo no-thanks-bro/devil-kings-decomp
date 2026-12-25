@@ -78,13 +78,13 @@ static void randomize(SE_PARAM *se, TSB_DATA *data)
         int range = data->param.se.vol_random;
         if (range < 0)
             range = 0;
-        if (range > 0x7F)
-            range = 0x7F;
+        if (range > CCseDmc::VOLUME_MAX)
+            range = CCseDmc::VOLUME_MAX;
         se->vol += (int)Rnd() % (range * 2) - range;
         if (se->vol < 0)
             se->vol = 0;
-        if (se->vol > 0x7F)
-            se->vol = 0x7F;
+        if (se->vol > CCseDmc::VOLUME_MAX)
+            se->vol = CCseDmc::VOLUME_MAX;
     }
 }
 
@@ -180,10 +180,10 @@ void CCseDmc::SetListener(f32 (*matrix)[4])
 /* pan: -256 (left) to 256 (right) */
 void CCseDmc::SeReq2D(u32 bank, u32 no, int pan)
 {
-    if (pan < -256)
-        pan = -256;
-    if (pan > 256)
-        pan = 256;
+    if (pan < -PAN_MAX)
+        pan = -PAN_MAX;
+    if (pan > PAN_MAX)
+        pan = PAN_MAX;
     cseTsbRequest(bank, no, 1, TSB_ARG_PAN, pan / 16);
 }
 
@@ -261,10 +261,10 @@ void CCseDmc::MenuFadeOut()
 
 void CCseDmc::MenuFadeIn()
 {
-    SetBankFade(1, 0x7F, MENU_FADE_TIME);
-    SetBankFade(2, 0x7F, MENU_FADE_TIME);
-    SetBankFade(7, 0x7F, MENU_FADE_TIME);
-    SetBankFade(8, 0x7F, MENU_FADE_TIME);
+    SetBankFade(1, VOLUME_MAX, MENU_FADE_TIME);
+    SetBankFade(2, VOLUME_MAX, MENU_FADE_TIME);
+    SetBankFade(7, VOLUME_MAX, MENU_FADE_TIME);
+    SetBankFade(8, VOLUME_MAX, MENU_FADE_TIME);
 }
 
 void CCseDmc::MenuFadeReset()

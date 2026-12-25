@@ -103,6 +103,13 @@ public:
         CENTER_BOTTOM = 0x20
     };
 
+    enum
+    {
+        PRIORITY_BACK = 1,
+        PRIORITY_FRONT = 31,
+        PRIORITY_NUM = 32
+    };
+
     /* The chain in which it is drawn. */
     enum OT_TYPE
     {

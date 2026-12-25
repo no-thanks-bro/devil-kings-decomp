@@ -171,18 +171,18 @@ bool cCockpit_CharactorMessage::isUseVoiceEffect(const MsgPageInfo *page)
     if (no >= FACE_ENEMY_TOP) {
         switch (Game.get_roomNo()) {
         case STAGE_HONNOUJI_A:
-            if (no >= 13 && no <= 14)
+            if (no >= FACE_ENEMY_TOP + 3 && no <= FACE_ENEMY_LAST)
                 isUse = true;
             break;
         case STAGE_ODAWARA:
         case STAGE_HONNOUJI_B:
         case STAGE_YAMAZAKI:
-            if (no >= 11 && no <= 14)
+            if (no >= FACE_ENEMY_TOP + 1 && no <= FACE_ENEMY_LAST)
                 isUse = true;
             break;
         case STAGE_DEFENCE:
             if (Game.get_playerNo() != LORD_NOBUNAGA && Game.get_playerNo() != LORD_NOUHIME && Game.get_playerNo() != LORD_RANMARU) {
-                if (no >= 10 && no <= 14)
+                if (no >= FACE_ENEMY_TOP && no <= FACE_ENEMY_LAST)
                     isUse = true;
             }
             break;

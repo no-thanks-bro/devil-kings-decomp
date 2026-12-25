@@ -59,6 +59,7 @@ public:
     enum
     {
         FACE_ENEMY_TOP = 10,  /* the numbers of faces: from here on those of the stage, before it those of the player */
+        FACE_ENEMY_LAST = 14,
         VOICE_TIME_MAX = 1200 /* a voice that does not end does not hold up the text for longer */
     };
     /* GUESS: the faces of the player and of the stage as they are in the textures; only getFaceTex() reads them, which nobody calls. */

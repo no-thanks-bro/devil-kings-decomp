@@ -64,6 +64,17 @@ static VEC f_BasaraFrameXYWH[cCockpit_EnemyGauge::BAR_KIND_MAX] = {
     { 0.0f, -1.0f, 128.0f, 71.0f },
 };
 
+/* The effects when a point appears on the map or goes. */
+enum
+{
+    EFF_GENERATE_ENEMY = 702,
+    EFF_DELETE_ENEMY = 703,
+    EFF_DELETE_WALL = 709,
+    EFF_GENERATE_WALL = 710,
+    EFF_DELETE_FRIEND = 711,
+    EFF_GENERATE_FRIEND = 712
+};
+
 static MAP_AREA *getMapArea(u32 roomNo)
 {
     if (roomNo < STAGE_NUM)
@@ -287,19 +298,19 @@ u8 cCockpit_Map::_setEffect(u32 no, f32 *pos, u8 kind, PointColor color, f32 ang
         break;
     case EFFECT_GENERATE:
         if (color == POINT_COLOR_ENEMY)
-            pCockpit->playEffect(702, display, cCockpit::EFFECT_KIND);
+            pCockpit->playEffect(EFF_GENERATE_ENEMY, display, cCockpit::EFFECT_KIND);
         else if (color == POINT_COLOR_FRIEND)
-            pCockpit->playEffect(712, display, cCockpit::EFFECT_KIND);
+            pCockpit->playEffect(EFF_GENERATE_FRIEND, display, cCockpit::EFFECT_KIND);
         else if (color == POINT_COLOR_WALL)
-            pCockpit->playEffect(710, display, cCockpit::EFFECT_KIND);
+            pCockpit->playEffect(EFF_GENERATE_WALL, display, cCockpit::EFFECT_KIND);
         break;
     case EFFECT_DELETE:
         if (color == POINT_COLOR_ENEMY)
-            pCockpit->playEffect(703, display, cCockpit::EFFECT_KIND);
+            pCockpit->playEffect(EFF_DELETE_ENEMY, display, cCockpit::EFFECT_KIND);
         else if (color == POINT_COLOR_FRIEND)
-            pCockpit->playEffect(711, display, cCockpit::EFFECT_KIND);
+            pCockpit->playEffect(EFF_DELETE_FRIEND, display, cCockpit::EFFECT_KIND);
         else if (color == POINT_COLOR_WALL)
-            pCockpit->playEffect(709, display, cCockpit::EFFECT_KIND);
+            pCockpit->playEffect(EFF_DELETE_WALL, display, cCockpit::EFFECT_KIND);
         break;
     case EFFECT_GOAL:
         event->poly->setUpdateFlag(cIdObject::UPDATE_XYWH | cIdObject::UPDATE_RGBA | cIdObject::UPDATE_UV);
