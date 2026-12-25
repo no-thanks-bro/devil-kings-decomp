@@ -1,0 +1,46 @@
+# What is where
+
+The game's code is in 81 files: the main executable (`main` in the tables and tools) and 80 modules, which the game loads when it needs them. The original
+consists of source files ("units" in the tables), whose borders show in the finished program. The source here is divided in the same way.
+
+## Folders
+
+| folder | what is in it |
+| --- | --- |
+| `src/` | the source files of the main executable, one for each file of the original |
+| `src/modules/` | the source files of the modules: `r000` to `r012` rooms, `cPl00` to `cPl20` and `cPlWep...` players and their weapons, `cEPl00` to `cEPl20` the same characters as enemies, and the menus. A file can be part of several modules |
+| `include/` | the headers; a class stands in the header of the file that owns it. The headers for the libraries of the PS2 and for the C library declare only what the game uses |
+| `config/` | the tables below |
+| `tools/` | the build, the check and the tools for the work on a function: [tools.md](tools.md). `tools/compiler_samples/` belongs to [compiler.md](compiler.md) |
+| `docker/` | the image with all programs that the build needs |
+
+These are made on your computer and are not in Git: `iso/`, `disc/` (the game's files), `tools/compilers/`, `asm/` (the game taken apart), `build/`.
+
+The libraries of Sony and CRI and the runtime library of the compiler are not part of the project. They are taken from your copy of the game as assembly.
+
+## Marks in the source
+
+- `/* FAKE: why */`: a form that a programmer would hardly have written. It stands there because only this form gives the game's code.
+- `/* GUESS: ... */`: something the game does not prove, for example a member that nothing uses, or a function that the linker removed and
+  of which only a text is left.
+- `INCLUDE_ASM(name);`: a function that is not written yet; the build puts the game's own code there.
+
+`python3 tools/check_rules.py --list` shows every `FAKE` and `GUESS`.
+
+## Tables in `config/`
+
+| file | what it says |
+| --- | --- |
+| `checksums.sha1` | the SHA-1 of the 81 files |
+| `not_rebuilt.txt` | the three modules with one relocation entry in another place |
+| `compiler.json` | the compilers and their options |
+| `units.csv`, `sections.csv` | the source files of the main executable and where each one starts in every section |
+| `module_units.csv`, `module_sections.csv` | the same for the modules |
+| `modules.csv` | the modules: size, number of symbols and relocations, name in the archive on the disc |
+| `functions.csv` | every function of the game once, with its address, size, name and source file; `kind` is `game` or `lib` (a library) |
+| `module_funcs.csv` | the functions of each module, by reference to `functions.csv` |
+| `classes.csv` | the classes, their base and size |
+| `symbols.csv` | names for functions that have none in the game's symbol tables |
+| `vector_functions.csv` | functions that are vector unit assembly from beginning to end |
+
+The columns are explained at the top of the tool that reads the table: `tools/units.py`, `tools/modunits.py`, `tools/inventory.py`, `tools/classes.py`.

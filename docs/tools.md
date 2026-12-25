@@ -1,7 +1,9 @@
 # Tools
 
-All run in the container (`tools/dk.sh python3 tools/<name>.py`) unless it says otherwise. Each prints its full description with `--help`
-or at the top of its file. FUNC is a mangled or demangled name, an address of the main executable, or `r001:0x100` for a module.
+All run in the container (`bash tools/dk.sh python3 tools/<name>.py`) unless it says otherwise ("on the host"). The full description of each stands
+at the top of its file. FUNC is a mangled or demangled name, an address of the main executable, or `r001:0x100` for a module.
+They need the game's files; [building.md](building.md) says how to get there. A "working copy" is the clone or a `git worktree` of it: each has a container and a
+build of its own, and all share one store of finished results.
 
 ## Build and check
 
@@ -11,8 +13,8 @@ or at the top of its file. FUNC is a mangled or demangled name, an address of th
 | `get_compilers.sh` | fetches the compiler (on the host) |
 | `extract.py` | takes the code files out of the disc image (on the host) |
 | `verify.sh` | the full check: rules, build, hashes, every function (on the host) |
-| `configure.py` | writes `build.ninja`; `tree.py` keeps the build's own copy of the source, `store.py` the finished results and the texts of functions that match, for all working copies |
-| `heavy.py` | 7 GB of places for work that needs much memory (`classes.py`, `headers.py`, `sisters.py`, `permute.py`, `check_headers.py`, `try.py --variants`, a landing), shared by all working copies, and indexes that one of them makes for all; without arguments: who has places now (`test_heavy.py` tests it) |
+| `configure.py` | writes `build.ninja`; `tree.py` keeps the build's own copy of the source; `store.py` keeps the finished results and the texts of functions that match, for all working copies |
+| `heavy.py` | shares out 7 GB of memory between the tools that need much of it, over all working copies, so that together they do not take more; without arguments it shows who has some now (`test_heavy.py` tests it) |
 | `split.py`, `modsplit.py` | main executable and modules -> assembly |
 | `cc.py` | the one place that runs the compiler; with `late_loads.py` (its changed copy, see `docs/compiler.md`) and `ps2as.py` (its assembler) |
 | `deadstrip.py` | a compiled file before it is linked: is it the game's; and the game's code in the place of functions that are not written yet (`INCLUDE_ASM`) |
@@ -43,7 +45,7 @@ or at the top of its file. FUNC is a mangled or demangled name, an address of th
 | `sisters.py FUNC` | writes the near-copies of a function that matches, compiles them and reports the exact ones |
 | `variants.py` | many spellings of one function from a template, for `try.py --variants` |
 | `permute.py` | searches for a form that matches better (`cppforms.py` has the steps) |
-| `lreg.py`, `gcse.py` | why a variable got its register or its place on the stack |
+| `lreg.py`, `gcse.py`, `loops.py` | why a variable got its register or its place on the stack, and what the compiler takes out of a loop |
 | `members.py` | uses of a class member, and a safe way to rename it everywhere |
 | `bakeoff.py` | compares compilers and flags on the functions of `compiler_samples/` |
 

@@ -19,8 +19,16 @@ Not part of this number: 32 functions (2,884 bytes) that are written in assembly
 
 ## Building
 
-This repository contains no game data. To build it you need your own copy of the game.
-Build instructions follow once the first source files are in.
+This repository contains no game data. To build it you need your own copy of the game (USA, `SLUS-212.97`), Git, Python 3 and Docker,
+on Linux or on Windows with Git Bash:
+
+    bash tools/get_compilers.sh          # fetch the compiler
+    bash tools/dk.sh --build             # make the Docker image with all other tools
+    python3 tools/extract.py game.iso    # take the code files out of your disc image
+    bash tools/verify.sh --clean         # build everything and compare it with the game
+
+[docs/building.md](docs/building.md) explains each step and the result, [docs/layout.md](docs/layout.md) what is where,
+[docs/tools.md](docs/tools.md) the tools.
 
 ## The compiler
 
