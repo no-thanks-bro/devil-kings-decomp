@@ -17,17 +17,13 @@ Clear at once: 18 of 20, 13 of 15, 15 of 25 functions; the usual fault is a long
 | part | files | state |
 | --- | --- | --- |
 | N69 | cPl06 to cPl12 second reading; very long engine functions to the end | lane 1 |
-| F10 | the 21 places marked `FAKE`, second look | lane 2 |
-| N63 | models of the enemies weapons; corrected statements that stand in a second place | lane 3 |
-| N68 | small engine files, cPl13 to cPl20: second reading | lane 4 |
-| N64a | cStageSelect, cWeaponSelect, cPlayerSelect, cMissionAccomplishment: every comment of the .cpp files, pictures with the repaired viewer | lane 5 |
-| N66 | motions of weapons and special enemies; cPlWep*, cEPl*, cPl00 to cPl05: second reading | lane 6 |
 | N70 | inside functions of 100 or more lines, src/modules/, cPl*, RoomBase | lane 7 |
-| N58b | heads of long functions: the rest of the engine | lane 8 |
 | N62 | tools, docs, README draft as a newcomer meets them (rehearsal of the finish passed) | lane 9 |
-| N64b | battle display (CockpitParts_*, cCockpit*): what rests on pictures, again with the repaired viewer | lane 10 |
-| N65 | claims about the vector unit programs and about the disc files; cEffSrp, cOriginParts, cPartsMangager in full | lane 11 |
-| N67 | cPl, cPlMain, cPlCtrl, cPlSub, RoomBase: second reading; hits of enemies in the motion data | lane 12 |
+| N72 | consistency by script: plain numbers, words, dead names | lane 3 |
+| N75 | heads and special attacks of cPl00 to cPl05 | lane 5 |
+| N71 | inside functions of 100 or more lines, engine and enemies | lane 8 |
+| N74 | the 19 battles: second reading with unit files and texts | lane 11 |
+| N73 | independent check of the heads written today | lane 12 |
 | N60 | last test: 40 functions, 100 comments at random over everything, by a new reader; then `verify.sh --clean` | open, at the very end |
 
 ## 3. Notes
