@@ -32,3 +32,5 @@ Match values of `tools/try.py`; "without" = the forced line simply left out.
 - Not looked at, other lanes held them: Damage, cEmGroupInfo, cEnemyHuman, the rooms, the players, the menus, libgs.
 - cWeaponSelect type09 (`cell`), once more: the index through a cast, `& 3`, set inside of the brackets, in `i`, `no % 4`, a pointer to the row: 49 to 94.4%. The table's address needs its own register there ($a1).
 - cMemoryCard, cGallery: a variable that another file uses too must not be declared `extern` in a header that its owner includes: the order of `.bss` follows the first declaration. So `MPoly` is declared in cTitle, and `mcapp.h` has a guard.
+- cCamera `set_motion_frame`, `data = NULL;`: something sets the pointer again between the reads of `file->track[]` and the four starts of the lists, and nobody reads it. `data = file->track;` matches too. Excluded: the pointer used on as the start of any of the four lists, as `value` or as the cursor, `motion` read again.
+- libgs `MappingT32`, `tex0 = 0;` in front of `tex0 |= ...`: not marked, the value is used; `tex0 = 0;` in the `default` of the switch matches too.

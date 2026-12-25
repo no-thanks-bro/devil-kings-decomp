@@ -10,7 +10,6 @@
 #include "global.h"
 #include "pad.h"
 #include "sub_draw.h"
-#include "include_asm.h"
 
 #define RADIAN (PI / 180.0f)
 
@@ -253,7 +252,58 @@ void cCamera::set_motion(void *data)
     motionFirstFrame = list[1];
 }
 
-INCLUDE_ASM(set_motion_frame__7cCameraUs);
+/* The value of this frame, and on to the next list: how many frames it has, their numbers, the values. */
+#define MOTION_VALUE(result) \
+    num = *(u16 *)p; \
+    list = (u16 *)p + 1; \
+    value = (u8 *)&list[num]; \
+    value += motionPadding; \
+    result = ((f32 *)value)[no]; \
+    p = (u8 *)&((f32 *)value)[num]
+
+int cCamera::set_motion_frame(u16 frame)
+{
+    VEC motionPos = {0.0f, 0.0f, 0.0f, 1.0f};
+    VEC motionTarget = {0.0f, 0.0f, 0.0f, 1.0f};
+    void *data = motion;
+    u16 no = frame - motionFirstFrame;
+
+    if (!data)
+        return 1;
+    if (frame < motionFrameNum) {
+        CAMERA_MOTION *file = (CAMERA_MOTION *)data;
+        u32 track[CAMERA_MOTION::TRACK_MAX];
+        data = NULL; /* FAKE: nothing reads it again; without it the compiler takes data for file */
+        track[0] = file->track[0];
+        track[1] = file->track[1];
+        track[2] = file->track[2];
+        track[3] = file->track[3];
+        u8 *pos = (u8 *)file + track[CAMERA_MOTION::TRACK_POS];
+        u8 *target = (u8 *)file + track[CAMERA_MOTION::TRACK_TARGET];
+        u8 *roll = (u8 *)file + track[CAMERA_MOTION::TRACK_ROLL];
+        u8 *angleOfView = (u8 *)file + track[CAMERA_MOTION::TRACK_FOV];
+        u32 num;
+        u16 *list;
+        u8 *value;
+        u8 *p;
+
+        p = pos;
+        MOTION_VALUE(motionPos[0]);
+        MOTION_VALUE(motionPos[1]);
+        MOTION_VALUE(motionPos[2]);
+        p = target;
+        MOTION_VALUE(motionTarget[0]);
+        MOTION_VALUE(motionTarget[1]);
+        MOTION_VALUE(motionTarget[2]);
+        p = roll;
+        MOTION_VALUE(angle[2]);
+        p = angleOfView;
+        MOTION_VALUE(fov);
+        fov = fov * 512.0f / 640.0f * (180.0f / PI);
+        set_pos_view(motionPos, motionTarget);
+    }
+    return 1;
+}
 
 void cCamera::ReflectEvCamData(EVCAM_DATA *data)
 {
