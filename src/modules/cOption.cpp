@@ -391,12 +391,12 @@ void cOption::setIDPoly()
         commonPoly.partPoly[i]->setPoly(&loadID.getPolyDataID(i)->poly);
     for (i = 0; i < cIdPolyOption_Select::PART_MAX; i++)
         selectPoly.partPoly[i]->setPoly(&loadID.getPolyDataID(i + cIdPolyOption_Common::PART_MAX)->poly);
-    optionPoly.poly51->setPoly(&loadID.getPolyDataID(51)->poly);
-    optionPoly.poly28->setPoly(&loadID.getPolyDataID(28)->poly);
-    optionPoly.poly29->setPoly(&loadID.getPolyDataID(29)->poly);
-    optionPoly.poly30->setPoly(&loadID.getPolyDataID(30)->poly);
-    keyConfigPoly.poly52->setPoly(&loadID.getPolyDataID(52)->poly);
-    keyConfigPoly.poly71->setPoly(&loadID.getPolyDataID(71)->poly);
+    optionPoly.titlePoly->setPoly(&loadID.getPolyDataID(51)->poly);
+    optionPoly.helpPoly->setPoly(&loadID.getPolyDataID(28)->poly);
+    optionPoly.okPoly->setPoly(&loadID.getPolyDataID(29)->poly);
+    optionPoly.backPoly->setPoly(&loadID.getPolyDataID(30)->poly);
+    keyConfigPoly.titlePoly->setPoly(&loadID.getPolyDataID(52)->poly);
+    keyConfigPoly.helpPoly->setPoly(&loadID.getPolyDataID(71)->poly);
     for (i = 0; i < cIdPolyOption_KeyConfig::BUTTON_MAX; i++) {
         PolyData *poly = &loadID.getPolyDataID(i + 53)->poly;
         keyConfigPoly.buttonPoly[i]->setPoly(poly);
@@ -404,7 +404,7 @@ void cOption::setIDPoly()
     }
     confirmPoly.fadePoly->setPoly(&loadID.getPolyDataID(73)->poly);
     confirmPoly.cursorPoly->setPoly(&loadID.getPolyDataID(74)->poly);
-    confirmPoly.poly72->setPoly(&loadID.getPolyDataID(72)->poly);
+    confirmPoly.boardPoly->setPoly(&loadID.getPolyDataID(72)->poly);
     fadePriority = confirmPoly.fadePoly->GetPriority();
     bgmBar.setPolyTemplete(&loadID.getPolyDataID(31)->poly, &loadID.getPolyDataID(32)->poly);
     seBar.setPolyTemplete(&loadID.getPolyDataID(41)->poly, &loadID.getPolyDataID(42)->poly);
@@ -1009,10 +1009,10 @@ void cIdPolyOption_Select::init()
 
 cIdPolyOption_Option::cIdPolyOption_Option()
 {
-    poly51 = NULL;
-    poly28 = NULL;
-    poly29 = NULL;
-    poly30 = NULL;
+    titlePoly = NULL;
+    helpPoly = NULL;
+    okPoly = NULL;
+    backPoly = NULL;
 }
 
 cIdPolyOption_Option::~cIdPolyOption_Option()
@@ -1023,20 +1023,20 @@ cIdPolyOption_Option::~cIdPolyOption_Option()
 void cIdPolyOption_Option::init()
 {
     release();
-    poly51 = grIdDrawManager->ReqIdPoly4FT();
-    poly28 = grIdDrawManager->ReqIdPoly4FT();
-    poly29 = grIdDrawManager->ReqIdPoly4FT();
-    poly30 = grIdDrawManager->ReqIdPoly4FT();
-    set(poly51);
-    set(poly28);
-    set(poly29);
-    set(poly30);
+    titlePoly = grIdDrawManager->ReqIdPoly4FT();
+    helpPoly = grIdDrawManager->ReqIdPoly4FT();
+    okPoly = grIdDrawManager->ReqIdPoly4FT();
+    backPoly = grIdDrawManager->ReqIdPoly4FT();
+    set(titlePoly);
+    set(helpPoly);
+    set(okPoly);
+    set(backPoly);
 }
 
 cIdPolyOption_KeyConfig::cIdPolyOption_KeyConfig()
 {
-    poly52 = NULL;
-    poly71 = NULL;
+    titlePoly = NULL;
+    helpPoly = NULL;
     for (u32 i = 0; i < BUTTON_MAX; i++)
         buttonPoly[i] = NULL;
 }
@@ -1049,10 +1049,10 @@ cIdPolyOption_KeyConfig::~cIdPolyOption_KeyConfig()
 void cIdPolyOption_KeyConfig::init()
 {
     release();
-    poly52 = grIdDrawManager->ReqIdPoly4FT();
-    poly71 = grIdDrawManager->ReqIdPoly4FT();
-    set(poly52);
-    set(poly71);
+    titlePoly = grIdDrawManager->ReqIdPoly4FT();
+    helpPoly = grIdDrawManager->ReqIdPoly4FT();
+    set(titlePoly);
+    set(helpPoly);
     for (u32 i = 0; i < BUTTON_MAX; i++) {
         buttonPoly[i] = grIdDrawManager->ReqIdPoly4FT();
         set(buttonPoly[i]);
@@ -1062,7 +1062,7 @@ void cIdPolyOption_KeyConfig::init()
 cIdPolyOption_Confirm::cIdPolyOption_Confirm()
 {
     fadePoly = NULL;
-    poly72 = NULL;
+    boardPoly = NULL;
     cursorPoly = NULL;
 }
 
@@ -1075,9 +1075,9 @@ void cIdPolyOption_Confirm::init()
 {
     release();
     fadePoly = grIdDrawManager->ReqIdPoly4FT();
-    poly72 = grIdDrawManager->ReqIdPoly4FT();
+    boardPoly = grIdDrawManager->ReqIdPoly4FT();
     cursorPoly = grIdDrawManager->ReqIdPoly4FT();
     set(fadePoly);
-    set(poly72);
+    set(boardPoly);
     set(cursorPoly);
 }

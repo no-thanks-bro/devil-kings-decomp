@@ -45,24 +45,24 @@ enum
     MSG_DIFFICULTY_NONE = 20
 };
 
-/* The places of some parts in ssWk. GUESS: what they show */
+/* The places of some parts in ssWk */
 enum
 {
     PART_ICON = 5,        /* the small pictures of the characters around the cursor */
     PART_ICON_NUM = 8,
     PART_FREE_ICON = 7,
     PART_FREE_ICON_NUM = 7,
-    PART_STAGE_NAME = 14,
-    PART_STAGE_BOSS = 15,
+    PART_STAGE_BOSS = 14, /* the lord of the stage under the cursor */
+    PART_STAGE_NAME = 15,
     PART_PL = 15,         /* one for each character */
-    PART_FREE_PL_ON = 17,
-    PART_FREE_STAGE_ON = 18,
+    PART_FREE_HEAD_LAND = 17, /* the headline "Land" while the stage is chosen */
+    PART_FREE_ARROW_UP = 18, /* is always there: its type does not hide it */
     PART_FREE_UP = 20,
     PART_FREE_DOWN = 21,
     PART_FREE_PL = 22,    /* one for each character */
     PART_GAUGE = 32,
     PART_FREE_PICTURE = 38,
-    PART_FREE_HELP = 39,
+    PART_FREE_PL_CURSOR = 39, /* round the character */
     PART_LEFT = 42,
     PART_RIGHT = 43,
     PART_PICTURE = 47,
@@ -71,8 +71,8 @@ enum
     PART_DIFF_BOARD_2 = 55, /* behind two answers */
     PART_DIFF_BOARD_3 = 56, /* behind three and four */
     PART_DIFF_BOARD_4 = 57, /* behind four */
-    PART_CONTINUE_YES = 58,
-    PART_CONTINUE_NO = 59,
+    PART_CONTINUE = 58,
+    PART_NEW_GAME = 59,
     PART_DIFF_2 = 60,     /* two difficulties: the headline, then the names */
     PART_DIFF_3 = 63,     /* the same for three and four */
     PART_DIFF_NUM = 15,   /* the parts from PART_DIFF_BACK on */
@@ -86,8 +86,8 @@ enum
     PART_DIFF_NAME = 72,  /* the text of the difficulty */
     PART_PL_NAME = 73,    /* the text of the name */
     PART_NUMBER = 74,     /* the numbers of the character */
-    PART_STAGE_NO = 74,
-    PART_STAGE = 75,      /* one for each stage that a character can have locked */
+    PART_STAGE_LIGHT = 74, /* grows out of the cursor */
+    PART_STAGE_LOCKED = 75,      /* one for each stage that a character can have locked */
     PART_STAGE_NUM = 13,
     PART_STAGE_BOSS_NONE = 95, /* in place of PART_STAGE_BOSS while the character is chosen */
     PART_FREE_LEVEL = 96
@@ -362,9 +362,9 @@ void cPlayerSelect::init()
                     break;
                 }
             }
-            ssWk[PART_FREE_PL_ON].action = SS_OFF;
-            ssWk[PART_FREE_STAGE_ON].action = SS_ON;
-            ssWk[PART_FREE_HELP].action = SS_ON;
+            ssWk[PART_FREE_HEAD_LAND].action = SS_OFF;
+            ssWk[PART_FREE_ARROW_UP].action = SS_ON;
+            ssWk[PART_FREE_PL_CURSOR].action = SS_ON;
             ssWk[PART_FREE_PL + Game.selectPlayerNo].action = SS_ON;
             ssWk[PART_FREE_LEVEL].action = SS_ON;
             ssWk[PART_STAGE_BOSS_NONE].action = SS_ON;
@@ -593,13 +593,13 @@ void cPlayerSelect::move_free_PL()
         mask = 0xFFFFFFFF;
     stageMask = clearStage & mask;
     for (i = 0; i < PART_STAGE_NUM; i++)
-        ssWk[PART_STAGE + i].action = SS_OFF;
+        ssWk[PART_STAGE_LOCKED + i].action = SS_OFF;
     if (!isAllStage) {
         mask = ~mask;
         for (i = 0; i < PART_STAGE_NUM; i++) {
-            int bit = 1 << ssWk[PART_STAGE + i].kind;
+            int bit = 1 << ssWk[PART_STAGE_LOCKED + i].kind;
             if (clearStage & mask & bit)
-                ssWk[PART_STAGE + i].action = SS_ON;
+                ssWk[PART_STAGE_LOCKED + i].action = SS_ON;
         }
     }
     if (pad.trg & SCE_PADRdown) {
@@ -613,15 +613,15 @@ void cPlayerSelect::move_free_PL()
     if (isOk == 1) {
         no = plNo;
         Game.playerNo = Game.selectPlayerNo = no;
-        ssWk[PART_FREE_HELP].action = SS_OFF;
+        ssWk[PART_FREE_PL_CURSOR].action = SS_OFF;
         moveStep = MOVE_FREE_STAGE;
         ssWk[PART_STAGE_CURSOR].action = SS_ON;
-        ssWk[PART_STAGE_NO].action = SS_ON;
-        ssWk[PART_STAGE_NAME].action = SS_ON;
+        ssWk[PART_STAGE_LIGHT].action = SS_ON;
         ssWk[PART_STAGE_BOSS].action = SS_ON;
+        ssWk[PART_STAGE_NAME].action = SS_ON;
         ssWk[PART_STAGE_BOSS_NONE].action = SS_OFF;
-        ssWk[PART_FREE_STAGE_ON].action = SS_OFF;
-        ssWk[PART_FREE_PL_ON].action = SS_ON;
+        ssWk[PART_FREE_ARROW_UP].action = SS_OFF;
+        ssWk[PART_FREE_HEAD_LAND].action = SS_ON;
     } else if (pad.trg & SCE_PADRup) {
         step = STEP_RELEASE;
         moveStep = MOVE_START;
@@ -740,22 +740,22 @@ void cPlayerSelect::move_free_STAGE()
     if (isOk == 1) {
         moveStep++;
         SetupDiffParts_F(Game.data.difficultyNum);
-        ssWk[PART_FREE_STAGE_ON].action = SS_ON;
-        ssWk[PART_FREE_PL_ON].action = SS_OFF;
+        ssWk[PART_FREE_ARROW_UP].action = SS_ON;
+        ssWk[PART_FREE_HEAD_LAND].action = SS_OFF;
         ssWk[PART_STAGE_CURSOR].action = SS_OFF;
-        ssWk[PART_STAGE_NO].action = SS_OFF;
+        ssWk[PART_STAGE_LIGHT].action = SS_OFF;
     } else if (pad.trg & SCE_PADRup) {
         moveStep = MOVE_FREE_PL;
-        ssWk[PART_STAGE_NAME].action = SS_OFF;
-        ssWk[PART_STAGE_CURSOR].action = SS_OFF;
-        ssWk[PART_STAGE_NO].action = SS_OFF;
         ssWk[PART_STAGE_BOSS].action = SS_OFF;
+        ssWk[PART_STAGE_CURSOR].action = SS_OFF;
+        ssWk[PART_STAGE_LIGHT].action = SS_OFF;
+        ssWk[PART_STAGE_NAME].action = SS_OFF;
         ssWk[PART_STAGE_BOSS_NONE].action = SS_ON;
         ssWk[PART_STAGE_BOSS_NONE].timer = 0;
-        ssWk[PART_FREE_PL_ON].action = SS_OFF;
-        ssWk[PART_FREE_STAGE_ON].action = SS_ON;
+        ssWk[PART_FREE_HEAD_LAND].action = SS_OFF;
+        ssWk[PART_FREE_ARROW_UP].action = SS_ON;
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
-        ssWk[PART_FREE_HELP].action = SS_ON;
+        ssWk[PART_FREE_PL_CURSOR].action = SS_ON;
         stageMask = Game.data.clearStage;
     }
 }
@@ -797,10 +797,10 @@ void cPlayerSelect::select_DIFFICULTY()
             } else {
                 diffStep = DIFF_SELECT;
                 difficulty = 1;
-                ssWk[PART_CONTINUE_YES].request = 1;
-                ssWk[PART_CONTINUE_YES].action = SS_OFF;
-                ssWk[PART_CONTINUE_NO].request = 1;
-                ssWk[PART_CONTINUE_NO].action = SS_OFF;
+                ssWk[PART_CONTINUE].request = 1;
+                ssWk[PART_CONTINUE].action = SS_OFF;
+                ssWk[PART_NEW_GAME].request = 1;
+                ssWk[PART_NEW_GAME].action = SS_OFF;
                 ssWk[PART_DIFF_BOARD_2].request = 1;
                 ssWk[PART_DIFF_BOARD_2].action = SS_OFF;
                 SetupDiffParts(Game.data.difficultyNum);
@@ -908,13 +908,13 @@ void cPlayerSelect::select_DIFFICULTY_F()
         ssWk[PART_DIFF_F_CURSOR].timer = 0;
         disp_whole = 1;
         ssWk[PART_STAGE_CURSOR].action = SS_ON;
-        ssWk[PART_STAGE_NO].action = SS_ON;
+        ssWk[PART_STAGE_LIGHT].action = SS_ON;
         moveStep = MOVE_FREE_STAGE;
-        ssWk[PART_FREE_PL_ON].request = 1;
-        ssWk[PART_FREE_PL_ON].action = SS_ON;
-        ssWk[PART_FREE_PL_ON].timer = 0;
-        ssWk[PART_FREE_STAGE_ON].request = 1;
-        ssWk[PART_FREE_STAGE_ON].action = SS_OFF;
+        ssWk[PART_FREE_HEAD_LAND].request = 1;
+        ssWk[PART_FREE_HEAD_LAND].action = SS_ON;
+        ssWk[PART_FREE_HEAD_LAND].timer = 0;
+        ssWk[PART_FREE_ARROW_UP].request = 1;
+        ssWk[PART_FREE_ARROW_UP].action = SS_OFF;
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
     }
 }
@@ -1077,8 +1077,8 @@ void cPlayerSelect::select_STAGE()
         }
         stageNo = RealCursorNo[stageCursor];
         ssWk[PART_STAGE_CURSOR].request = 1;
-        ssWk[PART_STAGE_NO].request = 1;
-        ssWk[PART_STAGE_BOSS].action = SS_CHANGE;
+        ssWk[PART_STAGE_LIGHT].request = 1;
+        ssWk[PART_STAGE_NAME].action = SS_CHANGE;
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
     }
 }
@@ -1558,7 +1558,7 @@ void cPlayerSelect::ss_w_prog_type02(SSWk *wk)
 {
     static int texNo;
     static int texTop;
-    static int texOld[2]; /* GUESS: not used */
+    static int texOld[2]; /* not used */
     VEC rgba;
 
     switch (wk->step) {
@@ -2236,8 +2236,8 @@ void cPlayerSelect::SetupDiffParts(u8 kind)
         break;
     case DIFF_PARTS_CONTINUE:
         PART_ON(PART_DIFF_BOARD_2);
-        PART_ON(PART_CONTINUE_YES);
-        PART_ON(PART_CONTINUE_NO);
+        PART_ON(PART_CONTINUE);
+        PART_ON(PART_NEW_GAME);
         PART_POS(PART_DIFF_CURSOR, PS_YES_NO_CursorData[0][yesNo]);
         break;
     }

@@ -263,7 +263,7 @@ public:
 /* The tables of the screen */
 extern SS_W_DATA player_select_poly_data[];
 extern SS_W_DATA free_mode_select_poly_data[];
-extern SSMoveData ps_type03_speed_data[]; /* GUESS: for ss_w_prog_type03(), nothing uses it */
+extern SSMoveData ps_type03_speed_data[]; /* named after ss_w_prog_type03(), but nothing uses it */
 extern SSLetterData ps_letter_pos_data[];
 extern SSNumberData ps_numerical_pos_data[];
 extern f32 ps_letter_color_data[][4];

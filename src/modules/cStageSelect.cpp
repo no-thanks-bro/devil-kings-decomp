@@ -32,7 +32,7 @@ enum
 {
     FILE_STAGE_SELECT_ID = 0x123,
     FILE_PL_PICTURE = 0x153, /* the first one */
-    FILE_TITLE = 0x24D,      /* GUESS: ControlAsyncLoad() loads the right one */
+    FILE_TITLE = 0x24D,      /* the one of the first stage: ControlAsyncLoad() loads the right one */
     FILE_MSG_TOP = 0x4AB,
     FILE_MSG_FONT = 0x4AF,
     STREAM_STAGE_SELECT = 6,
@@ -52,19 +52,19 @@ enum
     EFFECT_CONQUEST_END = 0x4E6,
     /* The texts over the map: each for the lord, or for both lords of a battle of the CPU */
     MSG_CPU_BATTLE_END = 210,
-    MSG_AFTER_RESULT_1 = 420,
-    MSG_AFTER_RESULT_2 = 440,
+    MSG_DEFEATED = 420,
+    MSG_SUBJUGATED = 440,
     MSG_ATTACK_1 = 500,
     MSG_ATTACK_2 = 501,
     MSG_HONNOUJI_2_1 = 502,
     MSG_HONNOUJI_2_2 = 503,
     MSG_HONNOUJI_1 = 504,
     MSG_HONNOUJI_2 = 505,
-    MSG_SHINGEN_1 = 555, /* GUESS: he has lost one of his two countries */
-    MSG_SHINGEN_2 = 556,
+    MSG_SHINGEN_FLED = 555, /* he has lost one of his two countries */
+    MSG_SHINGEN_PART = 556,
     MSG_CPU_BATTLE_RARE = 600,
-    MSG_DEFENCE_1 = 0x208, /* GUESS */
-    MSG_DEFENCE_2 = 0x209
+    MSG_DEFENDED = 0x208,
+    MSG_EMPTY = 0x209 /* a text without a word */
 };
 
 #define PL_LEVEL_PARAM Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param
@@ -506,7 +506,7 @@ void cStageSelect::init()
     } else {
         panelNum = 1;
     }
-    work[WORK_PL + Game.selectPlayerNo].action = SS_ON;
+    work[WORK_PL_NAME + Game.selectPlayerNo].action = SS_ON;
     GAUGE_SET(xywh);
     for (j = 0; j < panelNum; j++) {
         work[WORK_PANEL + j].request = 1;
@@ -516,16 +516,16 @@ void cStageSelect::init()
         panelPos[j].w = work[WORK_PANEL + j].w;
         panelPos[j].h = work[WORK_PANEL + j].h;
     }
-    work[117].request = 1;
-    work[117].action = SS_ON;
+    work[WORK_HOMELAND].request = 1;
+    work[WORK_HOMELAND].action = SS_ON;
     for (i = 0; i < 5; i++) {
-        work[WORK_FILE + i].action = SS_ON;
-        work[WORK_FILE + i].timer = 0;
+        work[WORK_NUMBER + i].action = SS_ON;
+        work[WORK_NUMBER + i].timer = 0;
     }
     for (i = 0; i < COUNTRY_MAX; i++) {
-        work[140 + i].request = 1;
-        work[140 + i].action = SS_ON;
-        work[140 + i].timer = 0;
+        work[WORK_COUNTRY_RING + i].request = 1;
+        work[WORK_COUNTRY_RING + i].action = SS_ON;
+        work[WORK_COUNTRY_RING + i].timer = 0;
     }
     for (i = 0; i < 1; i++) {
         msg[i].use = 0;
@@ -536,7 +536,7 @@ void cStageSelect::init()
     }
     msg[1].use = 0;
     for (i = 0; i < COUNTRY_MAX; i++)
-        work[WORK_MARK + i].add = work[WORK_MARK + i].pos;
+        work[WORK_SWORDS + i].add = work[WORK_SWORDS + i].pos;
     for (i = 0; i < COUNTRY_MAX; i++) {
         work[WORK_COUNTRY + i].request = 1;
         work[WORK_COUNTRY + i].action = MAP_LORD;
@@ -578,24 +578,24 @@ void cStageSelect::init()
                 work[WORK_COUNTRY + i].timer = 0;
             }
         }
-        work[WORK_118].request = 1;
-        work[WORK_118].action = SS_ON;
-        work[WORK_118].timer = 0;
+        work[WORK_HEAD_CONQUEST].request = 1;
+        work[WORK_HEAD_CONQUEST].action = SS_ON;
+        work[WORK_HEAD_CONQUEST].timer = 0;
         break;
     case cGame::START_AFTER_DEFENCE:
         step = STEP_AFTER_DEFENCE;
         bit = 1; /* FAKE: not used */
         conquestFlag = 0;
-        work[WORK_118].request = 1;
-        work[WORK_118].action = SS_ON;
-        work[WORK_118].timer = 0;
+        work[WORK_HEAD_CONQUEST].request = 1;
+        work[WORK_HEAD_CONQUEST].action = SS_ON;
+        work[WORK_HEAD_CONQUEST].timer = 0;
         break;
     case cGame::START_HONNOUJI:
         step = STEP_HONNOUJI;
         bit = 1; /* FAKE: not used */
-        work[WORK_118].request = 1;
-        work[WORK_118].action = SS_ON;
-        work[WORK_118].timer = 0;
+        work[WORK_HEAD_CONQUEST].request = 1;
+        work[WORK_HEAD_CONQUEST].action = SS_ON;
+        work[WORK_HEAD_CONQUEST].timer = 0;
         panelLord[0] = 21;
         work[WORK_PANEL].request = 1;
         work[WORK_PANEL].action = SS_ON;
@@ -604,9 +604,9 @@ void cStageSelect::init()
     case cGame::START_HONNOUJI_2:
         step = STEP_HONNOUJI_2;
         bit = 1; /* FAKE: not used */
-        work[WORK_118].request = 1;
-        work[WORK_118].action = SS_ON;
-        work[WORK_118].timer = 0;
+        work[WORK_HEAD_CONQUEST].request = 1;
+        work[WORK_HEAD_CONQUEST].action = SS_ON;
+        work[WORK_HEAD_CONQUEST].timer = 0;
         panelLord[0] = 22;
         work[WORK_PANEL].request = 1;
         work[WORK_PANEL].action = SS_ON;
@@ -673,9 +673,9 @@ void cStageSelect::after_result_main()
                 msg[0].timer = 0;
                 msg[0].posNo = 0;
                 msg[0].fade.isOn = 0;
-                msg[0].no = convert_after_result_msg_data[SELECT_PLAYER.resultLord[Game.mode]] + MSG_AFTER_RESULT_1;
+                msg[0].no = convert_after_result_msg_data[SELECT_PLAYER.resultLord[Game.mode]] + MSG_DEFEATED;
                 if (SELECT_PLAYER.resultLord[Game.mode] == LORD_SHINGEN && SELECT_PLAYER.general[LORD_SHINGEN].isAlive == 1)
-                    msg[0].no = MSG_SHINGEN_1;
+                    msg[0].no = MSG_SHINGEN_FLED;
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_MSG, 0);
             }
             break;
@@ -748,9 +748,9 @@ void cStageSelect::after_result_main()
                 subStep++;
                 timer = 120;
                 msg[0].timer = 0;
-                msg[0].no = convert_after_result_msg_data[SELECT_PLAYER.resultLord[Game.mode]] + MSG_AFTER_RESULT_2;
+                msg[0].no = convert_after_result_msg_data[SELECT_PLAYER.resultLord[Game.mode]] + MSG_SUBJUGATED;
                 if (SELECT_PLAYER.resultLord[Game.mode] == LORD_SHINGEN && SELECT_PLAYER.general[LORD_SHINGEN].isAlive == 1)
-                    msg[0].no = MSG_SHINGEN_2;
+                    msg[0].no = MSG_SHINGEN_PART;
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_MSG_2, 0);
             }
             break;
@@ -818,7 +818,7 @@ void cStageSelect::after_defence_main()
                 moveStep++;
                 subStep = SUB_STEP_START;
                 timer = 120;
-                msg[0].no = MSG_DEFENCE_1;
+                msg[0].no = MSG_DEFENDED;
                 msg[0].use = 1;
                 msg[0].posNo = 0;
                 msg[0].fade.isOn = 0;
@@ -847,7 +847,7 @@ void cStageSelect::after_defence_main()
             if (timer <= 0) {
                 subStep++;
                 timer = 120;
-                msg[0].no = MSG_DEFENCE_2;
+                msg[0].no = MSG_EMPTY;
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_MSG, 0);
             }
             break;
@@ -896,27 +896,27 @@ void cStageSelect::defence_main()
     case MOVE_STEP_START:
         moveStep++;
         isCountryStay = 1;
-        work[WORK_WARNING].request = 1;
-        work[WORK_WARNING].action = SS_FADE_IN;
-        work[WORK_WARNING].timer = 0;
-        work[WORK_WARNING].w = 562.0f;
-        work[WORK_WARNING].h = 498.0f;
+        work[WORK_RED_LIGHT].request = 1;
+        work[WORK_RED_LIGHT].action = SS_FADE_IN;
+        work[WORK_RED_LIGHT].timer = 0;
+        work[WORK_RED_LIGHT].w = 562.0f;
+        work[WORK_RED_LIGHT].h = 498.0f;
         msg[0].no = MSG_ATTACK_1;
         SndSE.seReq2D(Game.get_core0BankNo(), SE_MSG, 0);
         timer = 180;
-        work[2].request = 1;
-        work[2].action = SS_OFF;
-        work[2].timer = 0;
-        work[120].request = 1;
-        work[120].action = SS_ON;
-        work[120].timer = 0;
+        work[WORK_HEAD_STAGE].request = 1;
+        work[WORK_HEAD_STAGE].action = SS_OFF;
+        work[WORK_HEAD_STAGE].timer = 0;
+        work[WORK_HEAD_DEFENCE].request = 1;
+        work[WORK_HEAD_DEFENCE].action = SS_ON;
+        work[WORK_HEAD_DEFENCE].timer = 0;
         fireWk.request = 1;
         fireWk.action = SS_ON;
         fireWk.kind = FIRE_PLAYER;
         for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
             if (SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag & bit) {
-                work[WORK_MARK + i].action = SS_ON;
-                work[WORK_MARK + i].kind = 0;
+                work[WORK_SWORDS + i].action = SS_ON;
+                work[WORK_SWORDS + i].kind = 0;
             }
         }
         for (i = 1; i < PANEL_MAX; i++) {
@@ -928,21 +928,21 @@ void cStageSelect::defence_main()
         work[WORK_PANEL].action = PANEL_ENEMY;
         work[WORK_PANEL].timer = 0;
         for (i = 0; i < 14; i++) {
-            work[WORK_NAME + i].request = 1;
-            work[WORK_NAME + i].action = SS_OFF;
-            work[WORK_NAME + i].timer = 0;
-            work[WORK_NAME_2 + i].request = 1;
-            work[WORK_NAME_2 + i].action = SS_OFF;
-            work[WORK_NAME_2 + i].timer = 0;
+            work[WORK_LORD + i].request = 1;
+            work[WORK_LORD + i].action = SS_OFF;
+            work[WORK_LORD + i].timer = 0;
+            work[WORK_LORD_NAME + i].request = 1;
+            work[WORK_LORD_NAME + i].action = SS_OFF;
+            work[WORK_LORD_NAME + i].timer = 0;
         }
         for (i = 0; i < 17; i++) {
             work[WORK_STAGE_NAME + i].request = 1;
             work[WORK_STAGE_NAME + i].action = SS_OFF;
             work[WORK_STAGE_NAME + i].timer = 0;
         }
-        work[97].request = 1;
-        work[97].action = SS_ON;
-        work[97].timer = 0;
+        work[WORK_STAGE_NAME_DEFENCE].request = 1;
+        work[WORK_STAGE_NAME_DEFENCE].action = SS_ON;
+        work[WORK_STAGE_NAME_DEFENCE].timer = 0;
         Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, 40, -1.0f);
         warning[0].step = SS_STEP_ON;
         warning[0].timer = 30;
@@ -970,9 +970,9 @@ void cStageSelect::defence_main()
                 moveStep++;
                 timer = 20;
                 msg[0].use = 0;
-                work[WORK_118].request = 1;
-                work[WORK_118].action = SS_OFF;
-                work[WORK_118].timer = 0;
+                work[WORK_HEAD_CONQUEST].request = 1;
+                work[WORK_HEAD_CONQUEST].action = SS_OFF;
+                work[WORK_HEAD_CONQUEST].timer = 0;
             }
         }
         break;
@@ -1061,11 +1061,11 @@ void cStageSelect::honnouji_main()
         msg[0].timer = 0;
         msg[0].posNo = 0;
         msg[0].fade.isOn = 0;
-        work[WORK_WARNING].request = 1;
-        work[WORK_WARNING].action = SS_FADE_IN;
-        work[WORK_WARNING].timer = 0;
-        work[WORK_WARNING].w = 562.0f;
-        work[WORK_WARNING].h = 498.0f;
+        work[WORK_RED_LIGHT].request = 1;
+        work[WORK_RED_LIGHT].action = SS_FADE_IN;
+        work[WORK_RED_LIGHT].timer = 0;
+        work[WORK_RED_LIGHT].w = 562.0f;
+        work[WORK_RED_LIGHT].h = 498.0f;
         switch (step) {
         case STEP_HONNOUJI_2:
             msg[0].no = MSG_HONNOUJI_2_1;
@@ -1080,16 +1080,16 @@ void cStageSelect::honnouji_main()
         }
         SndSE.seReq2D(Game.get_core0BankNo(), SE_MSG, 0);
         timer = 180;
-        work[2].request = 1;
-        work[2].action = SS_OFF;
-        work[2].timer = 0;
+        work[WORK_HEAD_STAGE].request = 1;
+        work[WORK_HEAD_STAGE].action = SS_OFF;
+        work[WORK_HEAD_STAGE].timer = 0;
         fireWk.request = 1;
         fireWk.action = SS_ON;
         fireWk.kind = FIRE_PLAYER;
         for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
             if (SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag & bit) {
-                work[WORK_MARK + i].action = SS_ON;
-                work[WORK_MARK + i].kind = 0;
+                work[WORK_SWORDS + i].action = SS_ON;
+                work[WORK_SWORDS + i].kind = 0;
             }
         }
         for (i = 1; i < PANEL_MAX; i++) {
@@ -1098,19 +1098,19 @@ void cStageSelect::honnouji_main()
             work[WORK_PANEL + i].timer = 0;
         }
         for (i = 0; i < 14; i++) {
-            work[WORK_NAME + i].request = 1;
-            work[WORK_NAME + i].action = SS_OFF;
-            work[WORK_NAME + i].timer = 0;
-            work[WORK_NAME_2 + i].request = 1;
-            work[WORK_NAME_2 + i].action = SS_OFF;
-            work[WORK_NAME_2 + i].timer = 0;
+            work[WORK_LORD + i].request = 1;
+            work[WORK_LORD + i].action = SS_OFF;
+            work[WORK_LORD + i].timer = 0;
+            work[WORK_LORD_NAME + i].request = 1;
+            work[WORK_LORD_NAME + i].action = SS_OFF;
+            work[WORK_LORD_NAME + i].timer = 0;
         }
-        work[WORK_NAME + nameNo].request = 1;
-        work[WORK_NAME + nameNo].action = SS_ON;
-        work[WORK_NAME + nameNo].timer = 0;
-        work[WORK_NAME_2 + nameNo].request = 1;
-        work[WORK_NAME_2 + nameNo].action = SS_ON;
-        work[WORK_NAME_2 + nameNo].timer = 0;
+        work[WORK_LORD + nameNo].request = 1;
+        work[WORK_LORD + nameNo].action = SS_ON;
+        work[WORK_LORD + nameNo].timer = 0;
+        work[WORK_LORD_NAME + nameNo].request = 1;
+        work[WORK_LORD_NAME + nameNo].action = SS_ON;
+        work[WORK_LORD_NAME + nameNo].timer = 0;
         for (i = 0; i < 17; i++) {
             work[WORK_STAGE_NAME + i].request = 1;
             work[WORK_STAGE_NAME + i].action = SS_OFF;
@@ -1152,9 +1152,9 @@ void cStageSelect::honnouji_main()
                 moveStep++;
                 timer = 20;
                 msg[0].use = 0;
-                work[WORK_118].request = 1;
-                work[WORK_118].action = SS_OFF;
-                work[WORK_118].timer = 0;
+                work[WORK_HEAD_CONQUEST].request = 1;
+                work[WORK_HEAD_CONQUEST].action = SS_OFF;
+                work[WORK_HEAD_CONQUEST].timer = 0;
             }
         }
         break;
@@ -1246,16 +1246,16 @@ void cStageSelect::cpu_battle_main()
         if (timer == 40) {
             for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
                 if (generalBackup[cpuNo].countryFlag & bit) {
-                    work[WORK_MARK + i].request = 1;
-                    work[WORK_MARK + i].action = SS_ON;
-                    work[WORK_MARK + i].kind = 0;
-                    work[WORK_MARK + i].timer = 0;
+                    work[WORK_SWORDS + i].request = 1;
+                    work[WORK_SWORDS + i].action = SS_ON;
+                    work[WORK_SWORDS + i].kind = 0;
+                    work[WORK_SWORDS + i].timer = 0;
                 }
                 if (generalBackup[cpuTargetNo].countryFlag & bit) {
-                    work[WORK_MARK + i].request = 1;
-                    work[WORK_MARK + i].action = SS_ON;
-                    work[WORK_MARK + i].kind = 0;
-                    work[WORK_MARK + i].timer = 0;
+                    work[WORK_SWORDS + i].request = 1;
+                    work[WORK_SWORDS + i].action = SS_ON;
+                    work[WORK_SWORDS + i].kind = 0;
+                    work[WORK_SWORDS + i].timer = 0;
                 }
             }
         }
@@ -1331,9 +1331,9 @@ void cStageSelect::cpu_battle_main()
                 timer = 1;
             if (timer <= 0) {
                 for (i = 0; i < COUNTRY_MAX; i++) {
-                    work[WORK_MARK + i].request = 1;
-                    work[WORK_MARK + i].action = SS_OFF;
-                    work[WORK_MARK + i].kind = 0;
+                    work[WORK_SWORDS + i].request = 1;
+                    work[WORK_SWORDS + i].action = SS_OFF;
+                    work[WORK_SWORDS + i].kind = 0;
                 }
                 for (i = 0; i < GENERAL_MAX; i++)
                     generalBackup[i] = SELECT_PLAYER.general[i];
@@ -1375,9 +1375,9 @@ void cStageSelect::before_main()
         moveStep++;
         timer = 20;
         msg[0].use = 0;
-        work[WORK_118].request = 1;
-        work[WORK_118].action = SS_OFF;
-        work[WORK_118].timer = 0;
+        work[WORK_HEAD_CONQUEST].request = 1;
+        work[WORK_HEAD_CONQUEST].action = SS_OFF;
+        work[WORK_HEAD_CONQUEST].timer = 0;
     case BEFORE_MAP:
         timer--;
         if (timer <= 0) {
@@ -1522,9 +1522,9 @@ void cStageSelect::exit()
         timer--;
         if (timer <= 0) {
             moveStep++;
-            work[WORK_98].request = 1;
-            work[WORK_98].action = MAP_ATTACK;
-            work[WORK_98].timer = 0;
+            work[WORK_PANEL_FRAME].request = 1;
+            work[WORK_PANEL_FRAME].action = MAP_ATTACK;
+            work[WORK_PANEL_FRAME].timer = 0;
             flash[2].action = FLASH_START;
             flash[2].timer = 0;
             if (SELECT_PLAYER.extraStage == STAGE_NONE) {
@@ -1547,22 +1547,22 @@ void cStageSelect::exit()
         timer--;
         if (timer <= 0) {
             moveStep++;
+            work[WORK_TITLE_BACK].request = 1;
+            work[WORK_TITLE_BACK].action = SS_ON;
+            work[WORK_TITLE_BACK].timer = 0;
             work[WORK_TITLE].request = 1;
             work[WORK_TITLE].action = SS_ON;
-            work[WORK_TITLE].timer = 0;
-            work[WORK_TITLE_LETTER].request = 1;
-            work[WORK_TITLE_LETTER].action = SS_ON;
-            work[WORK_TITLE_LETTER].timer = exit_title_time_data[0];
-            work[WORK_TITLE_LETTER].kind = titleNo = 1;
+            work[WORK_TITLE].timer = exit_title_time_data[0];
+            work[WORK_TITLE].kind = titleNo = 1;
             isTitleEnd = 0;
         }
         break;
     case EXIT_TITLE:
         if (isTitleEnd == 1) {
             moveStep++;
-            work[WORK_TITLE_LETTER].request = 1;
-            work[WORK_TITLE_LETTER].timer = exit_title_time_data[titleNo];
-            work[WORK_TITLE_LETTER].kind = ++titleNo;
+            work[WORK_TITLE].request = 1;
+            work[WORK_TITLE].timer = exit_title_time_data[titleNo];
+            work[WORK_TITLE].kind = ++titleNo;
             isTitleEnd = 0;
             timer = 20;
         }
@@ -1631,8 +1631,8 @@ void cStageSelect::release()
                 }
             }
             for (i = 0; i < 5; i++) {
-                work[WORK_FILE + i].request = 1;
-                work[WORK_FILE + i].action = SS_RELEASE;
+                work[WORK_NUMBER + i].request = 1;
+                work[WORK_NUMBER + i].action = SS_RELEASE;
             }
             asyncLoad.releaseTexture(4);
             asyncLoad.release();
@@ -2234,7 +2234,7 @@ void cStageSelect::ss_w_prog_type01(SSWk *wk)
             if (wk->timer <= 0) {
                 wk->step++;
                 if (wk->kind == 98) {
-                    SSWk *place = &work[WORK_PLAYER_PLACE + convert_stage_name_data[Game.selectPlayerNo]];
+                    SSWk *place = &work[WORK_COUNTRY_LIGHT + convert_stage_name_data[Game.selectPlayerNo]];
                     wk->pos = place->pos;
                 }
             }
@@ -2762,7 +2762,7 @@ void cStageSelect::ss_w_prog_type05(SSWk *wk)
 /* The panel of a lord: the first one is bright, the others are dark, and they change places. */
 void cStageSelect::ss_w_prog_type06(SSWk *wk)
 {
-    static int texOld; /* GUESS: not used */
+    static int texOld; /* not used */
     static int texNo;
     VEC xywh; /* not used */
     u8 no;
@@ -3523,16 +3523,16 @@ void cStageSelect::select_EM()
     }
     for (i = 0; i < panelNum; i++)
         work[WORK_PANEL + i].action = PANEL_MOVE;
-    work[WORK_98].request = 1;
-    work[WORK_98].action = SS_OFF;
-    work[WORK_98].timer = 0;
+    work[WORK_PANEL_FRAME].request = 1;
+    work[WORK_PANEL_FRAME].action = SS_OFF;
+    work[WORK_PANEL_FRAME].timer = 0;
     selectLord = panelLord[0];
     for (i = 0; i < 14; i++)
-        work[WORK_NAME_2 + i].action = SS_OFF;
-    work[WORK_NAME_2 + convert_EMID_to_name_data[selectLord]].action = SS_ON;
+        work[WORK_LORD_NAME + i].action = SS_OFF;
+    work[WORK_LORD_NAME + convert_EMID_to_name_data[selectLord]].action = SS_ON;
     for (i = 0; i < 14; i++)
-        work[WORK_NAME + i].action = SS_OFF;
-    work[WORK_NAME + convert_EMID_to_name_data[selectLord]].action = SS_ON;
+        work[WORK_LORD + i].action = SS_OFF;
+    work[WORK_LORD + convert_EMID_to_name_data[selectLord]].action = SS_ON;
     SetupStageName();
     for (i = 0, bit = 1; i < COUNTRY_MAX; i++, bit <<= 1) {
         if (SELECT_PLAYER.general[selectLord].countryFlag & bit) {
@@ -3665,7 +3665,7 @@ void cStageSelect::ControlAsyncLoad()
     SSWk *load;
 
     grIdStrManager->InitFrame();
-    wk = &work[WORK_TITLE_LETTER];
+    wk = &work[WORK_TITLE];
     load = &loadWk;
     switch (load->step) {
     case STEP_START:
@@ -3981,11 +3981,11 @@ void cStageSelect::SetupNextEMList()
     SelectSHINGENStage();
     SetupStageName();
     for (i = 0; i < 14; i++)
-        work[WORK_NAME + i].action = SS_OFF;
-    work[WORK_NAME + convert_EMID_to_name_data[selectLord]].action = SS_ON;
+        work[WORK_LORD + i].action = SS_OFF;
+    work[WORK_LORD + convert_EMID_to_name_data[selectLord]].action = SS_ON;
     for (i = 0; i < 14; i++)
-        work[WORK_NAME_2 + i].action = SS_OFF;
-    work[WORK_NAME_2 + convert_EMID_to_name_data[selectLord]].action = SS_ON;
+        work[WORK_LORD_NAME + i].action = SS_OFF;
+    work[WORK_LORD_NAME + convert_EMID_to_name_data[selectLord]].action = SS_ON;
     for (i = 0; i < PANEL_MAX; i++) {
         work[WORK_PANEL + i].request = 1;
         work[WORK_PANEL + i].action = SS_OFF;

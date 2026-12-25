@@ -50,7 +50,7 @@ struct SSNumericalPosData
 };
 
 extern SSPolyData memory_card_poly_data[];
-extern SSBgSpeedData mc_type03_speed_data[]; /* GUESS: for ss_w_prog_type03(), nothing uses it */
+extern SSBgSpeedData mc_type03_speed_data[]; /* named after ss_w_prog_type03(), but nothing uses it */
 extern SSBgSpeedData mc_BG_speed_data[];
 extern SSLetterPosData mc_letter_pos_data[];
 extern SSNumericalPosData mc_numerical_pos_data[];
@@ -203,7 +203,7 @@ public:
     u8 mode;                      /* 0x535: MODE */
     u8 modeStep;                  /* 0x536 */
     u8 subStep;                   /* 0x537 */
-    u8 subStep2;                  /* 0x538: GUESS: only ever set to 0 */
+    u8 subStep2;                  /* 0x538: only ever set to 0 */
     BGWk bg[BG_MAX];              /* 0x53C */
     /* The pictures of the parts, one list for each kind */
     cIdPoly4F *poly4F[1];         /* 0x98C */

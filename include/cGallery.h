@@ -232,7 +232,7 @@ public:
     u16 cursorTimer;               /* 0x552 */
     u16 effectTimer;               /* 0x554 */
     s16 arrowTimer;                /* 0x556: frames until the arrows are dark again */
-    int loadNo;                    /* 0x558 */
+    int loadNo;                    /* 0x558: whose face is loaded */
     u32 bgmNo;                     /* 0x55C */
     f32 barStep;                   /* 0x560: how far the bar moves for one row */
     int timer;                     /* 0x564 */
@@ -248,12 +248,12 @@ public:
     PolyData stagePoly;            /* 0xA90 */
     s8 rowNo[ROW_MAX];             /* 0xB20: what the rows on the screen show */
     s8 illustStep;                 /* 0xB28: 1 = the illustrations move */
-    s8 foldStep;                   /* 0xB29 */
-    s8 alphaStep;                  /* 0xB2A */
+    s8 foldStep;                   /* 0xB29: see move_Polygon() */
+    s8 alphaStep;                  /* 0xB2A: see move_PolyAlpha2() */
     s8 isIllustMove;               /* 0xB2B */
     s8 loadOrder[CHARA_MAX];       /* 0xB2C */
     u8 field_0xb42[0x6];           /* 0xB42: not used by any function */
-    int count;                     /* 0xB48 */
+    int waitCount;                     /* 0xB48: frames, or how often */
     u8 field_0xb4c[0x4];           /* 0xB4C: not used by any function */
     f32 illustSpeed;               /* 0xB50 */
     f32 fadeSpeed;                 /* 0xB54 */

@@ -698,7 +698,7 @@ GENERAL_INIT_DATA general_init_data[][GENERAL_MAX] = {
     }
 };
 
-/* GUESS: the stages of each lord, as bits; nothing reads it */
+/* GUESS: the stages of each lord, as bits. Nothing reads it. */
 int ConvertOriginalStageData[] = {
     0x80, 0x4, 0x10, 0x200, 0x200, 0x10, 0x2, 0x200, 0x1, 0x10, 0x400,
     0x2000, 0x4000, 0x40, 0x80, 0x2, 0x8, 0x800, 0x40, 0x1000, 0x100, 0x0
@@ -735,7 +735,7 @@ int convert_stage_to_stage_data2[] = {
     0x100, 0x80, 0x2000, 0x400, 0x20000, 0x8000
 };
 
-/* GUESS: nearly the same as convert_stage_to_stage_data; nothing reads it */
+/* Nearly the same as convert_stage_to_stage_data; nothing reads it, so what it was for is not known. */
 int convert_last_result_stage_data[] = {
     1, 3, 9, 2, 0, 11, 6, 13, 12,
     8, 15, 4, 7, 14, 5, 17, 16, 0
@@ -747,7 +747,7 @@ u8 convert_EMID_to_name_data[] = {
     12, 13, 0, 0, 0, 3, 10, 5, 11, 7, 0
 };
 
-/* GUESS: the lord whom each one belongs to; nothing reads it */
+/* GUESS: the lord whom each one belongs to. Nothing reads it. */
 u8 convert_boss_number_data[] = {
     3, 1, 5, 3, 3, 5, 6, 3, 8, 5, 3,
     11, 12, 13, 3, 6, 16, 17, 18, 19, 20, 0
@@ -997,7 +997,7 @@ SSMoveData ss_BG_speed_data[] = {
     { 0.0f, 0.0f, 36.0f, 4.0f, -0.0f, -0.0f }
 };
 
-/* GUESS: the pictures of the animations, as in cRoomResult; nothing reads it */
+/* The pictures of the animations, as in cRoomResult; nothing reads it. */
 SSUVData ss_uv_anime_data[][4] = {
     {
         { 3, 0, 0, 6 },
@@ -1073,7 +1073,7 @@ SSFlashData FlashColorData[] = {
         { { 127.0f, 127.0f, 127.0f, 128.0f }, -2.0f, -0.4f, 10, 2 } } }
 };
 
-/* GUESS: where the fire of a war stands in each country; nothing reads it */
+/* GUESS: where the fire of a war stands in each country. Nothing reads it, SetupFireEffect() takes MapPointPosData. */
 f32 FirePosData[COUNTRY_MAX][4] = {
     { 412.0f, 44.0f, -1.0f, -1.0f },
     { 376.0f, 106.0f, -1.0f, -1.0f },

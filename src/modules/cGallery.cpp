@@ -83,17 +83,17 @@ enum
 {
     LIST_POLY_UP = 10,
     LIST_POLY_DOWN = 11,
-    LIST_POLY_BAR_BACK = 12, /* GUESS */
+    LIST_POLY_RAIL = 12, /* on which the bar moves */
     LIST_POLY_BAR = 13
 };
 
 /* The pictures of the profiles */
 enum
 {
-    PROFILE_POLY_NO_1 = 14,
-    PROFILE_POLY_NO_10 = 15,
-    PROFILE_POLY_ILLUST_0 = 16,
-    PROFILE_POLY_ILLUST_1 = 17,
+    PROFILE_POLY_FRAME_0 = 14, /* round the illustrations; _ON: lit, the cursor is there */
+    PROFILE_POLY_FRAME_1 = 15,
+    PROFILE_POLY_FRAME_0_ON = 16,
+    PROFILE_POLY_FRAME_1_ON = 17,
     PROFILE_POLY_ROW = 18,
     PROFILE_POLY_VOICE = 26, /* four pictures */
     PROFILE_POLY_VOICE_LEFT = 30,
@@ -101,11 +101,11 @@ enum
     PROFILE_POLY_VOICE_NO_10 = 32,
     PROFILE_POLY_VOICE_NO_1 = 33,
     PROFILE_POLY_EXTRA = 34, /* four pictures */
-    PROFILE_POLY_EXTRA_FRAME = 38, /* four of them, one for each illustration */
-    PROFILE_POLY_VOICE_FRAME = 42,
+    PROFILE_POLY_EXTRA_ON = 38, /* four of them, one for each illustration */
+    PROFILE_POLY_VOICE_ON = 42,
     PROFILE_POLY_CURSOR = 49,
     PROFILE_POLY_ONE = 50, /* for who has only one illustration */
-    PROFILE_POLY_ONE_FRAME = 51,
+    PROFILE_POLY_ONE_ON = 51,
     PROFILE_POLY_NORMAL = 34,
     PROFILE_POLY_MAX = 53
 };
@@ -115,7 +115,7 @@ enum
 {
     ILLUST_POLY_LEFT = 4,
     ILLUST_POLY_RIGHT = 5,
-    ILLUST_POLY_NUM_BACK = 18, /* GUESS */
+    ILLUST_POLY_SLASH = 18, /* between the two numbers */
     ILLUST_POLY_NUM = 19,
     ILLUST_POLY_NO = 20,
     ILLUST_POLY_MAX = 21
@@ -389,7 +389,7 @@ STAGE_MSG_DATA stage_bun_tbl[STAGE_MAX] = {
         cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE } }
 };
 
-static f32 stage_unused = -1.0f; /* GUESS: the name; not used */
+static f32 stage_unused = -1.0f; /* not used */
 
 static s8 faceNum; /* load_RealTimeTexture_2(): how many are loaded */
 MovePolygon MPoly;
@@ -746,7 +746,7 @@ void cGallery::Gallery_Profile()
         Msg_Init_Chara();
         isExtra = 0;
         for (u32 i = 0; i < PROFILE_POLY_NORMAL; i++) {
-            if (i != LIST_POLY_UP && i != LIST_POLY_DOWN && i != PROFILE_POLY_ILLUST_0 && i != PROFILE_POLY_ILLUST_1
+            if (i != LIST_POLY_UP && i != LIST_POLY_DOWN && i != PROFILE_POLY_FRAME_0_ON && i != PROFILE_POLY_FRAME_1_ON
                 && i != PROFILE_POLY_VOICE_LEFT && i != PROFILE_POLY_VOICE_RIGHT)
                 poly[i]->DrawOn();
         }
@@ -780,15 +780,15 @@ void cGallery::Gallery_Profile()
             if (cursor == CHARA_EXTRA) {
                 if (partNo >= ILLUST_MAX)
                     partNo = 0;
-                poly[partNo + PROFILE_POLY_EXTRA_FRAME]->DrawOn();
+                poly[partNo + PROFILE_POLY_EXTRA_ON]->DrawOn();
                 alphaSpeed = 1.0f;
             } else {
                 if (partNo >= PART_ILLUST_MAX)
                     partNo = 0;
                 if (chara_Illust_tbl[get_CharaId(cursor)].num == 1)
-                    poly[PROFILE_POLY_ONE_FRAME]->DrawOn();
+                    poly[PROFILE_POLY_ONE_ON]->DrawOn();
                 else
-                    poly[partNo + PROFILE_POLY_ILLUST_0]->DrawOn();
+                    poly[partNo + PROFILE_POLY_FRAME_0_ON]->DrawOn();
                 alphaSpeed = 1.0f;
             }
             poly[PROFILE_POLY_CURSOR]->DrawOff();
@@ -851,14 +851,14 @@ void cGallery::Gallery_Profile()
             if (check_LockProfile(get_CharaId(cursor))) {
                 if (cursor == CHARA_EXTRA) {
                     routine_2 = PROFILE_EXTRA;
-                    poly[PROFILE_POLY_EXTRA_FRAME]->DrawOn();
+                    poly[PROFILE_POLY_EXTRA_ON]->DrawOn();
                     alphaSpeed = 1.0f;
                 } else {
                     routine_2 = PROFILE_CHARA;
                     if (chara_Illust_tbl[get_CharaId(cursor)].num == 1)
-                        poly[PROFILE_POLY_ONE_FRAME]->DrawOn();
+                        poly[PROFILE_POLY_ONE_ON]->DrawOn();
                     else
-                        poly[PROFILE_POLY_ILLUST_0]->DrawOn();
+                        poly[PROFILE_POLY_FRAME_0_ON]->DrawOn();
                     alphaSpeed = 1.0f;
                 }
                 poly[PROFILE_POLY_CURSOR]->DrawOff();
@@ -893,7 +893,7 @@ void cGallery::Gallery_Profile()
         }
         load_RealTimeTexture_2();
         Draw_Infomation();
-        if (move_PolyAlpha(PROFILE_POLY_VOICE_FRAME))
+        if (move_PolyAlpha(PROFILE_POLY_VOICE_ON))
             break;
         int isMoved = 0;
         int isVoiceMoved = 0;
@@ -964,10 +964,10 @@ void cGallery::Gallery_Profile()
             } else if (check_Joy(JOY_CANCEL)) {
                 if (ck_PlayingVoice())
                     fadeout_Voice();
-                poly[PROFILE_POLY_ONE_FRAME]->DrawOff();
-                poly[PROFILE_POLY_ILLUST_0]->DrawOff();
-                poly[PROFILE_POLY_ILLUST_1]->DrawOff();
-                poly[PROFILE_POLY_VOICE_FRAME]->DrawOff();
+                poly[PROFILE_POLY_ONE_ON]->DrawOff();
+                poly[PROFILE_POLY_FRAME_0_ON]->DrawOff();
+                poly[PROFILE_POLY_FRAME_1_ON]->DrawOff();
+                poly[PROFILE_POLY_VOICE_ON]->DrawOff();
                 voiceNo = 0;
                 routine_2 = PROFILE_START;
                 set_Prof_Voice();
@@ -979,16 +979,16 @@ void cGallery::Gallery_Profile()
         switch (partNo) {
         case 0:
             if (chara_Illust_tbl[get_CharaId(cursor)].num == 1)
-                frame = PROFILE_POLY_ONE_FRAME;
+                frame = PROFILE_POLY_ONE_ON;
             else
-                frame = PROFILE_POLY_ILLUST_0;
+                frame = PROFILE_POLY_FRAME_0_ON;
             break;
         case 1:
-            frame = PROFILE_POLY_ILLUST_1;
+            frame = PROFILE_POLY_FRAME_1_ON;
             break;
         case 2:
         case 3:
-            frame = PROFILE_POLY_VOICE_FRAME;
+            frame = PROFILE_POLY_VOICE_ON;
             break;
         }
         move_alpha(poly[frame], alphaSpeed);
@@ -1021,15 +1021,15 @@ void cGallery::Gallery_Profile()
             SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
             set_JoyTime();
         } else if (check_Joy(JOY_CANCEL)) {
-            poly[PROFILE_POLY_EXTRA_FRAME + 0]->DrawOff();
-            poly[PROFILE_POLY_EXTRA_FRAME + 1]->DrawOff();
-            poly[PROFILE_POLY_EXTRA_FRAME + 2]->DrawOff();
-            poly[PROFILE_POLY_EXTRA_FRAME + 3]->DrawOff();
+            poly[PROFILE_POLY_EXTRA_ON + 0]->DrawOff();
+            poly[PROFILE_POLY_EXTRA_ON + 1]->DrawOff();
+            poly[PROFILE_POLY_EXTRA_ON + 2]->DrawOff();
+            poly[PROFILE_POLY_EXTRA_ON + 3]->DrawOff();
             routine_2 = PROFILE_START;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
             set_JoyTime();
         }
-        move_alpha(poly[partNo + PROFILE_POLY_EXTRA_FRAME], alphaSpeed);
+        move_alpha(poly[partNo + PROFILE_POLY_EXTRA_ON], alphaSpeed);
         break;
     }
     case PROFILE_TO_ILLUST:
@@ -1038,12 +1038,12 @@ void cGallery::Gallery_Profile()
             for (u32 i = 0; i < PROFILE_POLY_MAX; i++)
                 poly[i]->DrawOff();
             routine_2 = PROFILE_UNLOAD;
-            count = 2;
+            waitCount = 2;
         }
         break;
     case PROFILE_UNLOAD:
-        if (count) {
-            count--;
+        if (waitCount) {
+            waitCount--;
         } else if (loadManager.release()) {
             msgManager.release();
             loadId.unload();
@@ -1080,7 +1080,7 @@ void cGallery::Gallery_Profile()
         set_Illust();
         poly[0]->DrawOn();
         poly[1]->DrawOn();
-        poly[ILLUST_POLY_NUM_BACK]->DrawOn();
+        poly[ILLUST_POLY_SLASH]->DrawOn();
         poly[ILLUST_POLY_NUM]->DrawOn();
         poly[ILLUST_POLY_NO]->DrawOn();
         if (illustNum >= 2) {
@@ -1141,10 +1141,10 @@ void cGallery::Gallery_Profile()
         move_Illust();
         if (!isMoved && check_Joy(JOY_CANCEL)) {
             set_BlackOut();
-            poly[PROFILE_POLY_EXTRA_FRAME + 0]->DrawOff();
-            poly[PROFILE_POLY_EXTRA_FRAME + 1]->DrawOff();
-            poly[PROFILE_POLY_EXTRA_FRAME + 2]->DrawOff();
-            poly[PROFILE_POLY_EXTRA_FRAME + 3]->DrawOff();
+            poly[PROFILE_POLY_EXTRA_ON + 0]->DrawOff();
+            poly[PROFILE_POLY_EXTRA_ON + 1]->DrawOff();
+            poly[PROFILE_POLY_EXTRA_ON + 2]->DrawOff();
+            poly[PROFILE_POLY_EXTRA_ON + 3]->DrawOff();
             routine_2 = PROFILE_ILLUST_END;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
             set_JoyTime();
@@ -1165,12 +1165,12 @@ void cGallery::Gallery_Profile()
             for (u32 i = 0; i < PROFILE_POLY_MAX; i++)
                 poly[i]->DrawOff();
             routine_2 = PROFILE_RELEASE;
-            count = 2;
+            waitCount = 2;
         }
         break;
     case PROFILE_RELEASE:
-        if (count) {
-            count--;
+        if (waitCount) {
+            waitCount--;
         } else if (loadManager.release()) {
             msgManager.release();
             isMsgLoaded = 0;
@@ -1785,7 +1785,7 @@ void cGallery::Gallery_Stage()
             poly[i]->DrawOff();
         for (u32 i = STAGE_POLY_TEXT; i < STAGE_POLY_MAX; i++)
             poly[i]->DrawOn();
-        poly[LIST_POLY_BAR_BACK]->DrawOn();
+        poly[LIST_POLY_RAIL]->DrawOn();
         poly[LIST_POLY_BAR]->DrawOn();
         VEC uv;
         s8 column = cursor / 8;
@@ -1842,12 +1842,12 @@ void cGallery::Gallery_Stage()
         msgManager.drawMsgID(0, 40.0f, 150.0f, 0.9f, 0.9f, NULL, 0, page * PAGE_LINES, page * PAGE_LINES + PAGE_LINES - 1);
         if (move_BlackOut()) {
             routine_2 = STAGE_RELEASE;
-            count = 2;
+            waitCount = 2;
         }
         break;
     case STAGE_RELEASE:
-        if (count) {
-            count--;
+        if (waitCount) {
+            waitCount--;
         } else if (loadManager.release()) {
             msgManager.release();
             isMsgLoaded = 0;
@@ -1920,28 +1920,28 @@ void cGallery::set_Prof_Waku_2()
 
     switch (partNo) {
     case 0:
-        on = PROFILE_POLY_EXTRA_FRAME;
-        off0 = PROFILE_POLY_EXTRA_FRAME + 1;
-        off1 = PROFILE_POLY_EXTRA_FRAME + 2;
-        off2 = PROFILE_POLY_EXTRA_FRAME + 3;
+        on = PROFILE_POLY_EXTRA_ON;
+        off0 = PROFILE_POLY_EXTRA_ON + 1;
+        off1 = PROFILE_POLY_EXTRA_ON + 2;
+        off2 = PROFILE_POLY_EXTRA_ON + 3;
         break;
     case 1:
-        off0 = PROFILE_POLY_EXTRA_FRAME;
-        on = PROFILE_POLY_EXTRA_FRAME + 1;
-        off1 = PROFILE_POLY_EXTRA_FRAME + 2;
-        off2 = PROFILE_POLY_EXTRA_FRAME + 3;
+        off0 = PROFILE_POLY_EXTRA_ON;
+        on = PROFILE_POLY_EXTRA_ON + 1;
+        off1 = PROFILE_POLY_EXTRA_ON + 2;
+        off2 = PROFILE_POLY_EXTRA_ON + 3;
         break;
     case 2:
-        off0 = PROFILE_POLY_EXTRA_FRAME;
-        off1 = PROFILE_POLY_EXTRA_FRAME + 1;
-        on = PROFILE_POLY_EXTRA_FRAME + 2;
-        off2 = PROFILE_POLY_EXTRA_FRAME + 3;
+        off0 = PROFILE_POLY_EXTRA_ON;
+        off1 = PROFILE_POLY_EXTRA_ON + 1;
+        on = PROFILE_POLY_EXTRA_ON + 2;
+        off2 = PROFILE_POLY_EXTRA_ON + 3;
         break;
     case 3:
-        off0 = PROFILE_POLY_EXTRA_FRAME;
-        off1 = PROFILE_POLY_EXTRA_FRAME + 1;
-        off2 = PROFILE_POLY_EXTRA_FRAME + 2;
-        on = PROFILE_POLY_EXTRA_FRAME + 3;
+        off0 = PROFILE_POLY_EXTRA_ON;
+        off1 = PROFILE_POLY_EXTRA_ON + 1;
+        off2 = PROFILE_POLY_EXTRA_ON + 2;
+        on = PROFILE_POLY_EXTRA_ON + 3;
         break;
     }
     poly[on]->DrawOn();
@@ -1960,29 +1960,29 @@ void cGallery::set_Prof_Waku()
     switch (partNo) {
     case 0:
         if (chara_Illust_tbl[get_CharaId(cursor)].num == 1) {
-            off0 = PROFILE_POLY_ILLUST_0;
-            off1 = PROFILE_POLY_ILLUST_1;
-            off2 = PROFILE_POLY_VOICE_FRAME;
-            on = PROFILE_POLY_ONE_FRAME;
+            off0 = PROFILE_POLY_FRAME_0_ON;
+            off1 = PROFILE_POLY_FRAME_1_ON;
+            off2 = PROFILE_POLY_VOICE_ON;
+            on = PROFILE_POLY_ONE_ON;
         } else {
-            on = PROFILE_POLY_ILLUST_0;
-            off0 = PROFILE_POLY_ILLUST_1;
-            off1 = PROFILE_POLY_VOICE_FRAME;
-            off2 = PROFILE_POLY_ONE_FRAME;
+            on = PROFILE_POLY_FRAME_0_ON;
+            off0 = PROFILE_POLY_FRAME_1_ON;
+            off1 = PROFILE_POLY_VOICE_ON;
+            off2 = PROFILE_POLY_ONE_ON;
         }
         break;
     case 1:
-        off0 = PROFILE_POLY_ILLUST_0;
-        on = PROFILE_POLY_ILLUST_1;
-        off1 = PROFILE_POLY_VOICE_FRAME;
-        off2 = PROFILE_POLY_ONE_FRAME;
+        off0 = PROFILE_POLY_FRAME_0_ON;
+        on = PROFILE_POLY_FRAME_1_ON;
+        off1 = PROFILE_POLY_VOICE_ON;
+        off2 = PROFILE_POLY_ONE_ON;
         break;
     case 2:
     case 3:
-        off0 = PROFILE_POLY_ILLUST_0;
-        off1 = PROFILE_POLY_ILLUST_1;
-        on = PROFILE_POLY_VOICE_FRAME;
-        off2 = PROFILE_POLY_ONE_FRAME;
+        off0 = PROFILE_POLY_FRAME_0_ON;
+        off1 = PROFILE_POLY_FRAME_1_ON;
+        on = PROFILE_POLY_VOICE_ON;
+        off2 = PROFILE_POLY_ONE_ON;
         break;
     }
     poly[on]->DrawOn();
@@ -1994,8 +1994,8 @@ void cGallery::set_Prof_Waku()
 void cGallery::set_Prof_One()
 {
     poly[PROFILE_POLY_ONE]->DrawOn();
-    poly[PROFILE_POLY_NO_1]->DrawOff();
-    poly[PROFILE_POLY_NO_10]->DrawOff();
+    poly[PROFILE_POLY_FRAME_0]->DrawOff();
+    poly[PROFILE_POLY_FRAME_1]->DrawOff();
     poly[PROFILE_POLY_VOICE + 0]->DrawOn();
     poly[PROFILE_POLY_VOICE + 1]->DrawOn();
     poly[PROFILE_POLY_VOICE + 2]->DrawOn();
@@ -2008,14 +2008,14 @@ void cGallery::set_Prof_One()
     poly[PROFILE_POLY_EXTRA + 1]->DrawOff();
     poly[PROFILE_POLY_EXTRA + 2]->DrawOff();
     poly[PROFILE_POLY_EXTRA + 3]->DrawOff();
-    poly[PROFILE_POLY_EXTRA_FRAME]->DrawOff();
+    poly[PROFILE_POLY_EXTRA_ON]->DrawOff();
 }
 
 void cGallery::set_Prof_Chara()
 {
     poly[PROFILE_POLY_ONE]->DrawOff();
-    poly[PROFILE_POLY_NO_1]->DrawOn();
-    poly[PROFILE_POLY_NO_10]->DrawOn();
+    poly[PROFILE_POLY_FRAME_0]->DrawOn();
+    poly[PROFILE_POLY_FRAME_1]->DrawOn();
     poly[PROFILE_POLY_VOICE + 0]->DrawOn();
     poly[PROFILE_POLY_VOICE + 1]->DrawOn();
     poly[PROFILE_POLY_VOICE + 2]->DrawOn();
@@ -2028,14 +2028,14 @@ void cGallery::set_Prof_Chara()
     poly[PROFILE_POLY_EXTRA + 1]->DrawOff();
     poly[PROFILE_POLY_EXTRA + 2]->DrawOff();
     poly[PROFILE_POLY_EXTRA + 3]->DrawOff();
-    poly[PROFILE_POLY_EXTRA_FRAME]->DrawOff();
+    poly[PROFILE_POLY_EXTRA_ON]->DrawOff();
 }
 
 void cGallery::set_Prof_Extra()
 {
     poly[PROFILE_POLY_ONE]->DrawOff();
-    poly[PROFILE_POLY_NO_1]->DrawOff();
-    poly[PROFILE_POLY_NO_10]->DrawOff();
+    poly[PROFILE_POLY_FRAME_0]->DrawOff();
+    poly[PROFILE_POLY_FRAME_1]->DrawOff();
     poly[PROFILE_POLY_VOICE + 0]->DrawOff();
     poly[PROFILE_POLY_VOICE + 1]->DrawOff();
     poly[PROFILE_POLY_VOICE + 2]->DrawOff();
@@ -2343,7 +2343,7 @@ int cGallery::move_Polygon(u32 no)
     case 0:
         poly[no]->get_XYWH(xywhKeep, NULL, NULL, NULL, NULL, NULL);
         poly[no]->SetBlendType(cIdObject::BLEND_ADD);
-        count = 3;
+        waitCount = 3;
         foldStep++;
         break;
     case 1:
@@ -2351,8 +2351,8 @@ int cGallery::move_Polygon(u32 no)
         xywh[2] *= 0.95f;
         xywh[3] *= 1.1f;
         poly[no]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
-        if (count)
-            count--;
+        if (waitCount)
+            waitCount--;
         else
             foldStep++;
         break;
@@ -2449,7 +2449,7 @@ int cGallery::move_PolyAlpha(u32 no)
         poly[no]->GetRgba(rgba);
         rgba[3] = 127.0f;
         poly[no]->SetRgba(rgba);
-        count = 1;
+        waitCount = 1;
         alphaStep++;
         break;
     case 2:
@@ -2470,11 +2470,11 @@ int cGallery::move_PolyAlpha(u32 no)
         poly[no]->GetRgba(rgba);
         rgba[3] = 127.0f;
         poly[no]->SetRgba(rgba);
-        if (count == 0) {
+        if (waitCount == 0) {
             alphaStep = 0;
         } else {
             alphaStep = 2;
-            count--;
+            waitCount--;
         }
         break;
     }

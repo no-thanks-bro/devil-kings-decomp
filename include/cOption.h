@@ -53,10 +53,10 @@ public:
     ~cIdPolyOption_Option();
     void init();
 
-    cIdPoly4FT *poly51; /* 0x54 */
-    cIdPoly4FT *poly28; /* 0x58 */
-    cIdPoly4FT *poly29; /* 0x5C */
-    cIdPoly4FT *poly30; /* 0x60 */
+    cIdPoly4FT *titlePoly; /* 0x54: "Options" */
+    cIdPoly4FT *helpPoly;  /* 0x58: the line with the buttons */
+    cIdPoly4FT *okPoly;    /* 0x5C: the same once more, not seen */
+    cIdPoly4FT *backPoly;  /* 0x60 */
     /* size 0x64 */
 };
 
@@ -72,9 +72,9 @@ public:
     ~cIdPolyOption_KeyConfig();
     void init();
 
-    cIdPoly4FT *poly52;                 /* 0x54 */
+    cIdPoly4FT *titlePoly;              /* 0x54: "Button Configuration" */
     cIdPoly4FT *buttonPoly[BUTTON_MAX]; /* 0x58: the button of each line */
-    cIdPoly4FT *poly71;                 /* 0x78 */
+    cIdPoly4FT *helpPoly;               /* 0x78 */
     /* size 0x7C */
 };
 
@@ -86,7 +86,7 @@ public:
     void init();
 
     cIdPoly4FT *fadePoly;   /* 0x54: makes the screen dark, also when the options begin and end */
-    cIdPoly4FT *poly72;     /* 0x58 */
+    cIdPoly4FT *boardPoly;  /* 0x58: behind the question */
     cIdPoly4FT *cursorPoly; /* 0x5C */
     /* size 0x60 */
 };

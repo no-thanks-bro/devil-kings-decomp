@@ -80,8 +80,8 @@ public:
     enum STEP
     {
         STEP_INIT = 0,
-        STEP_AFTER_RESULT = 1,   /* back from a battle; GUESS: 1 = the attack was won */
-        STEP_AFTER_RESULT_2 = 2,
+        STEP_AFTER_RESULT = 1,   /* back from a battle that was won, */
+        STEP_AFTER_RESULT_2 = 2, /* without the texts about it */
         STEP_AFTER_DEFENCE = 3,
         STEP_HONNOUJI = 4,
         STEP_HONNOUJI_2 = 5,
@@ -95,24 +95,29 @@ public:
     /* The places in work[] */
     enum WORK_NO
     {
-        WORK_NAME = 3,         /* 14: the names of the lords' countries */
-        WORK_PANEL = 18,       /* 5: the lords to choose from */
+        WORK_HEAD_STAGE = 2,    /* the headline "Battle Stage" */
+        WORK_LORD = 3,          /* 14: the pictures of the lords */
+        WORK_PANEL = 18,        /* 5: the lords to choose from, each with a picture of his stage */
         WORK_ARROW_RIGHT = 25,
         WORK_ARROW_LEFT = 26,
-        WORK_PL = 27,          /* 16: GUESS: the picture of the player's character */
-        WORK_NAME_2 = 43,      /* 14: the same names once more */
-        WORK_COUNTRY = 59,     /* 15 */
-        WORK_GAUGE_LEVEL = 74, /* 3: life, attack, defence of the character alone */
-        WORK_TITLE = 78,       /* GUESS: what is written over the map at the end */
-        WORK_TITLE_LETTER = 79, /* GUESS */
-        WORK_STAGE_NAME = 80,  /* 17 */
-        WORK_98 = 98,
-        WORK_PLAYER_PLACE = 102, /* 15: GUESS: a place on each country */
-        WORK_118 = 118,
-        WORK_WARNING = 119,    /* GUESS: the screen gets red when the player is attacked */
-        WORK_MARK = 122,       /* 15: GUESS: a mark on each country that is attacked */
-        WORK_GAUGE = 137,      /* 3: life, attack, defence with weapon and items */
-        WORK_FILE = 155        /* 5: GUESS: the pictures with a file of their own */
+        WORK_PL_NAME = 27,      /* 16: the name of the player's character */
+        WORK_LORD_NAME = 43,    /* 14 */
+        WORK_COUNTRY = 59,      /* 15 */
+        WORK_GAUGE_LEVEL = 74,  /* 3: life, attack, defence of the character alone */
+        WORK_TITLE_BACK = 78,   /* a band behind the title of the battle */
+        WORK_TITLE = 79,        /* its own file for each stage */
+        WORK_STAGE_NAME = 80,   /* 17 */
+        WORK_STAGE_NAME_DEFENCE = 97,
+        WORK_PANEL_FRAME = 98,
+        WORK_COUNTRY_LIGHT = 102, /* 15: a light that grows out of the country */
+        WORK_HOMELAND = 117,      /* where the player comes from */
+        WORK_HEAD_CONQUEST = 118, /* the headline "Road to Conquest" */
+        WORK_RED_LIGHT = 119,     /* over the whole screen, while the player is attacked */
+        WORK_HEAD_DEFENCE = 120,  /* the headline "Defensive Battle" */
+        WORK_SWORDS = 122,        /* 15: two swords on each country with a battle */
+        WORK_GAUGE = 137,         /* 3: life, attack, defence with weapon and items */
+        WORK_COUNTRY_RING = 140,  /* 15 */
+        WORK_NUMBER = 155         /* 5: NUMBER_KIND */
     };
     /* BGWk::kind, the rows of ss_BG_speed_data */
     enum BG_KIND
@@ -139,9 +144,9 @@ public:
     /* What a panel with a lord does, SSWk::action of work[WORK_PANEL..]; SS_OFF and SS_ON too */
     enum PANEL_ACTION
     {
-        PANEL_ENEMY = 2,   /* GUESS: other colours, for the lord who attacks */
+        PANEL_ENEMY = 2,   /* another picture, for the lord who attacks */
         PANEL_MOVE = 3,    /* goes to its next place, the row was turned */
-        PANEL_COLOUR_4 = 4 /* a third table of colours; nothing asks for it */
+        PANEL_COLOUR_4 = 4 /* a third picture; nothing asks for it */
     };
     /* moveStep; what lies between the two is different in each STEP */
     enum
@@ -512,7 +517,7 @@ public:
     u16 panelPad;                            /* 0xF66A: which way the panels move, SCE_PADLright or SCE_PADLleft; the other way than the button */
     u8 lordCountryNum[GENERAL_MAX];          /* 0xF66C: how many countries each lord has */
     s8 panelMoveNum;                         /* 0xF681: so many panels move at the moment */
-    u8 titleNo;                              /* 0xF682: GUESS: which part of the title comes next */
+    u8 titleNo;                              /* 0xF682: how many parts of the title have begun */
     u8 isTitleEnd;                           /* 0xF683: the last one is there */
     u8 cpuOrder;                             /* 0xF684: the place in cGame::generalState where the search for an attacker goes on */
     u8 field_0xf685[0x3];                    /* 0xF685 */
@@ -534,7 +539,7 @@ public:
     u8 field_0x10de8[0x98];                  /* 0x10DE8 */
     u8 isTitleReady;                         /* 0x10E80: the title has come so far that its picture may appear */
     u8 isTitleLoaded;                        /* 0x10E81 */
-    u8 isCountryStay;                        /* 0x10E82: GUESS: goes to cGame::countryStays */
+    u8 isCountryStay;                        /* 0x10E82: goes to cGame::countryStays */
     u8 field_0x10e83[0x1];                   /* 0x10E83 */
     s16 flashCount[FLASH_MAX];               /* 0x10E84: how often flash[] gets bright and dark again, FLASH_ENDLESS */
     u8 flashState[FLASH_MAX];                /* 0x10E92: FLASH_STATE */
@@ -543,7 +548,7 @@ public:
     ShakeParam shakeParam;                   /* 0x10FA0 */
     GENERAL_STATUS generalBackup[GENERAL_MAX]; /* 0x10FE0: before the battle of the CPU */
     COUNTRY_STATUS countryBackup[COUNTRY_MAX]; /* 0x110DC */
-    int selectCountryFlag;                   /* 0x11154: GUESS: a bit for the country that is attacked */
+    int selectCountryFlag;                   /* 0x11154: of Shingen, who has two: a bit for the one that is attacked */
     s8 seTimer;                              /* 0x11158: until the sound of the won countries comes again */
     u8 isStopEvent;                          /* 0x11159: 1 = the end stops a stream of the events too */
     u8 field_0x1115a[0x2];                   /* 0x1115A */

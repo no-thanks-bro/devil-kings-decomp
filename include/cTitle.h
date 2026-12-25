@@ -32,21 +32,20 @@ public:
         MOVE_MENU_INIT = 10,
         MOVE_MENU = 11,
         MOVE_END = 12,
-        MOVE_MOVIE_REQ = 13, /* GUESS: what the third item starts: a movie, then the menu again */
-        MOVE_MOVIE = 14,
-        MOVE_MOVIE_END = 15
+        MOVE_PLAY_DEMO_REQ = 13, /* a movie that shows how it is played, then the menu again */
+        MOVE_PLAY_DEMO = 14,
+        MOVE_PLAY_DEMO_END = 15
     };
-    /* GUESS: what the items are called */
     enum ITEM
     {
-        ITEM_STORY = 0,
-        ITEM_FREE = 1,
-        ITEM_MOVIE = 2,
+        ITEM_STORY = 0,     /* "Conquest" */
+        ITEM_FREE = 1,      /* "Free Battle" */
+        ITEM_PLAY_DEMO = 2,
         ITEM_GALLERY = 3,
         ITEM_OPTION = 4,
         ITEM_MAX = 5
     };
-    /* poly. GUESS: what they show; _ON = the item is selected, _CURSOR = the picture that moves over it */
+    /* poly; _ON = the item is selected, _CURSOR = the picture that moves over it */
     enum POLY
     {
         POLY_BACK = 0,
@@ -60,18 +59,18 @@ public:
         POLY_OPTION_ON = 8,
         POLY_TITLE = 9,
         POLY_START = 10,
-        POLY_TITLE_2 = 11,
+        POLY_COPYRIGHT = 11, /* under the title, */
         POLY_BRUSH_LEFT = 12,
         POLY_BRUSH = 13,
         POLY_BRUSH_RIGHT = 14,
-        POLY_TITLE_3 = 15,
+        POLY_RIGHTS = 15,    /* the second half of the line */
         POLY_STORY_CURSOR = 16,
         POLY_FREE_CURSOR = 17,
         POLY_GALLERY_CURSOR = 18,
         POLY_OPTION_CURSOR = 19,
-        POLY_MOVIE = 20,
-        POLY_MOVIE_ON = 21,
-        POLY_MOVIE_CURSOR = 22,
+        POLY_PLAY_DEMO = 20,
+        POLY_PLAY_DEMO_ON = 21,
+        POLY_PLAY_DEMO_CURSOR = 22,
         POLY_NUM = 23
     };
 
@@ -86,7 +85,7 @@ public:
 
     int step;                   /* 0x530: STEP */
     u32 moveStep;               /* 0x534: MOVE */
-    cIdPoly4FTM moviePoly;      /* 0x540: GUESS: no function uses it */
+    cIdPoly4FTM moviePoly;      /* 0x540: not used by any function */
     cIdPoly4FT *poly[POLY_NUM]; /* 0x660: POLY */
     cIdPoly4F *white;           /* 0x6BC: over the whole screen */
     cIdPoly4F *black;           /* 0x6C0: over the whole screen */

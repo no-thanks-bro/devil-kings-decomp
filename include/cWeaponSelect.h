@@ -121,7 +121,7 @@ public:
         RESULT_NONE = 0,
         RESULT_OK = 1,
         RESULT_CANCEL = 2,
-        RESULT_TECH_OFF = 3 /* GUESS: a technique was taken back */
+        RESULT_TECH_OFF = 3 /* a technique was taken off */
     };
     /* movieWk.action */
     enum
@@ -180,44 +180,44 @@ public:
     /* places in work[] */
     enum WORK_NO
     {
-        WORK_BUTTON_1 = 80, /* GUESS: what the buttons do */
-        WORK_BUTTON_2 = 81,
-        WORK_EQUIP_ON = 8,        /* the chosen one of the menu with the equipment */
-        WORK_TECH = 13,
-        WORK_ITEM_LIST = 15,      /* the rows of the list of items */
-        WORK_WEAPON_MARK = 28,    /* GUESS: moves when a weapon is chosen */
-        WORK_WEAPON_DETAIL_1 = 35, /* GUESS: more about each weapon, on and off with the button */
-        WORK_WEAPON = 41,         /* one for each weapon */
-        WORK_WEAPON_PICTURE = 47, /* GUESS */
-        WORK_TECH_LIST = 53,      /* the techniques to choose from */
-        WORK_ITEM_SLOT = 59,      /* the items that he has with him */
-        WORK_WEAPON_EQUIPPED = 62, /* GUESS: the weapon that he has with him */
-        WORK_EQUIP_SHEET = 63,    /* GUESS: goes away while a list is open */
-        WORK_EQUIP_TEXT = 82,
+        WORK_EQUIP_MARK = 8,       /* 3: beside the chosen line of the equipment */
+        WORK_TECH = 13,            /* 2: the names of the techniques that he has with him */
+        WORK_ITEM_LIST = 15,       /* the rows of the list of items */
+        WORK_WEAPON_ATTRIBUTE = 28, /* the sign of what the weapon that he has with him burns or freezes with */
+        WORK_WEAPON_PARAM_TEXT = 35, /* 6: "ATK" and "DEF" */
+        WORK_WEAPON_LV_TEXT = 41,  /* 6: "LV" */
+        WORK_WEAPON_PICTURE = 47,  /* 6 */
+        WORK_TECH_LIST = 53,       /* the techniques to choose from */
+        WORK_ITEM_SLOT = 59,       /* the items that he has with him */
+        WORK_WEAPON_EQUIPPED = 62, /* the picture of the weapon that he has with him */
+        WORK_MAP = 63,             /* of the stage; goes away while a list is open */
+        WORK_BUTTON_OK = 80,
+        WORK_BUTTON_BACK = 81,
+        WORK_EQUIP_LIGHT = 82,     /* 3: over the chosen line of the equipment */
         WORK_TECH_SLOT_CURSOR = 85,
         WORK_ITEM_SLOT_CURSOR = 86,
         WORK_ITEM_CURSOR = 87,
         WORK_YES_NO_CURSOR = 88,
         WORK_WEAPON_CURSOR = 89,
         WORK_TECH_CURSOR = 90,
-        WORK_MENU_ON = 92,        /* the chosen one of the first menu */
-        WORK_MENU_TEXT = 95,
-        WORK_WEAPON_DETAIL_4 = 117,
-        WORK_YES_NO_SHADE = 123,  /* GUESS: the dark behind the question */
-        WORK_YES_NO = 124,        /* the question before the start, four parts */
-        PART_NO_ALPHA = 123,      /* its brightness stays as it is */
-        WORK_LEVEL_GAUGE = 128,   /* life, attack and defence of the level */
-        WORK_GAUGE = 131,         /* and with the weapon and the items */
-        WORK_TECH_NAME = 134,
-        WORK_WEAPON_LEVEL = 148,  /* GUESS */
-        WORK_ITEM_PICTURE = 149,
-        WORK_WEAPON_NAME = 150,   /* GUESS */
-        WORK_WEAPON_DETAIL_2 = 164,
-        WORK_WEAPON_DETAIL_3 = 170,
-        WORK_ITEM_1ST = 182,      /* the items that everyone has: more about them */
-        WORK_WEAPON_PLUS = 186,   /* GUESS */
-        WORK_PL_MEMBER = 187,     /* the names of the own side */
-        WORK_EM_MEMBER = 200      /* and of the enemies */
+        WORK_MENU_LIGHT = 92,      /* 2: the same two for the first menu */
+        WORK_MENU_MARK = 95,
+        WORK_WEAPON_SHADE = 117,   /* 6: over the picture, behind its numbers */
+        WORK_YES_NO_SHADE = 123,   /* the dark behind the question */
+        WORK_YES_NO = 124,         /* the question before the start: board, text, yes, no */
+        PART_NO_ALPHA = 123,       /* its brightness stays as it is */
+        WORK_LEVEL_GAUGE = 128,    /* life, attack and defence of the level */
+        WORK_GAUGE = 131,          /* and with the weapon and the items */
+        WORK_TECH_CHECK = 134,     /* 2: in the list, at those that he has with him */
+        WORK_WEAPON_EXPLAIN_LV_TEXT = 148, /* "LV" in the explanation */
+        WORK_ITEM_EXPLAIN_LV_TEXT = 149,
+        WORK_WEAPON_ELEMENT = 150, /* 6: "Fire", "Ice", ... */
+        WORK_WEAPON_ATTACK = 164,  /* 6 numbers */
+        WORK_WEAPON_DEFENCE = 170, /* 6 */
+        WORK_ITEM_EXPLAIN_LV = 182, /* 4: the level of an item that everyone has */
+        WORK_WEAPON_EXPLAIN_LV = 186, /* the level of the weapon under the cursor */
+        WORK_PL_MEMBER = 187,      /* the names of the own side */
+        WORK_EM_MEMBER = 200       /* and of the enemies */
     };
 
     cWeaponSelect();

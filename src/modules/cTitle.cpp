@@ -105,18 +105,18 @@ void cTitle::init()
     poly[POLY_OPTION_ON] = NULL;
     poly[POLY_TITLE] = NULL;
     poly[POLY_START] = NULL;
-    poly[POLY_TITLE_2] = NULL;
+    poly[POLY_COPYRIGHT] = NULL;
     poly[POLY_BRUSH_LEFT] = NULL;
     poly[POLY_BRUSH] = NULL;
     poly[POLY_BRUSH_RIGHT] = NULL;
-    poly[POLY_TITLE_3] = NULL;
+    poly[POLY_RIGHTS] = NULL;
     poly[POLY_STORY_CURSOR] = NULL;
     poly[POLY_FREE_CURSOR] = NULL;
     poly[POLY_GALLERY_CURSOR] = NULL;
     poly[POLY_OPTION_CURSOR] = NULL;
-    poly[POLY_MOVIE] = NULL;
-    poly[POLY_MOVIE_ON] = NULL;
-    poly[POLY_MOVIE_CURSOR] = NULL;
+    poly[POLY_PLAY_DEMO] = NULL;
+    poly[POLY_PLAY_DEMO_ON] = NULL;
+    poly[POLY_PLAY_DEMO_CURSOR] = NULL;
     white = NULL;
     black = NULL;
     field_0x6c4 = 0;
@@ -135,18 +135,18 @@ void cTitle::init()
     poly[POLY_OPTION_ON] = grIdDrawManager->ReqIdPoly4FT();
     poly[POLY_TITLE] = grIdDrawManager->ReqIdPoly4FT();
     poly[POLY_START] = grIdDrawManager->ReqIdPoly4FT();
-    poly[POLY_TITLE_2] = grIdDrawManager->ReqIdPoly4FT();
+    poly[POLY_COPYRIGHT] = grIdDrawManager->ReqIdPoly4FT();
     poly[POLY_BRUSH_LEFT] = grIdDrawManager->ReqIdPoly4FT();
     poly[POLY_BRUSH] = grIdDrawManager->ReqIdPoly4FT();
     poly[POLY_BRUSH_RIGHT] = grIdDrawManager->ReqIdPoly4FT();
-    poly[POLY_TITLE_3] = grIdDrawManager->ReqIdPoly4FT();
+    poly[POLY_RIGHTS] = grIdDrawManager->ReqIdPoly4FT();
     poly[POLY_STORY_CURSOR] = grIdDrawManager->ReqIdPoly4FT();
     poly[POLY_FREE_CURSOR] = grIdDrawManager->ReqIdPoly4FT();
     poly[POLY_GALLERY_CURSOR] = grIdDrawManager->ReqIdPoly4FT();
     poly[POLY_OPTION_CURSOR] = grIdDrawManager->ReqIdPoly4FT();
-    poly[POLY_MOVIE] = grIdDrawManager->ReqIdPoly4FT();
-    poly[POLY_MOVIE_ON] = grIdDrawManager->ReqIdPoly4FT();
-    poly[POLY_MOVIE_CURSOR] = grIdDrawManager->ReqIdPoly4FT();
+    poly[POLY_PLAY_DEMO] = grIdDrawManager->ReqIdPoly4FT();
+    poly[POLY_PLAY_DEMO_ON] = grIdDrawManager->ReqIdPoly4FT();
+    poly[POLY_PLAY_DEMO_CURSOR] = grIdDrawManager->ReqIdPoly4FT();
     white = grIdDrawManager->ReqIdPoly4F();
     black = grIdDrawManager->ReqIdPoly4F();
     {
@@ -165,18 +165,18 @@ void cTitle::init()
             POLY_SET(POLY_OPTION_ON);
             POLY_SET(POLY_TITLE);
             POLY_SET(POLY_START);
-            POLY_SET(POLY_TITLE_2);
+            POLY_SET(POLY_COPYRIGHT);
             POLY_SET(POLY_BRUSH_LEFT);
             POLY_SET(POLY_BRUSH);
             POLY_SET(POLY_BRUSH_RIGHT);
-            POLY_SET(POLY_TITLE_3);
+            POLY_SET(POLY_RIGHTS);
             POLY_SET(POLY_STORY_CURSOR);
             POLY_SET(POLY_FREE_CURSOR);
             POLY_SET(POLY_GALLERY_CURSOR);
             POLY_SET(POLY_OPTION_CURSOR);
-            POLY_SET(POLY_MOVIE);
-            POLY_SET(POLY_MOVIE_ON);
-            POLY_SET(POLY_MOVIE_CURSOR);
+            POLY_SET(POLY_PLAY_DEMO);
+            POLY_SET(POLY_PLAY_DEMO_ON);
+            POLY_SET(POLY_PLAY_DEMO_CURSOR);
             VEC xywh = { 0.0f, 0.0f, 512.0f, 448.0f };
             white->set_XYWH(xywh, NULL, NULL, 2, 0, 0);
             white->DrawOff();
@@ -209,18 +209,18 @@ void cTitle::release()
     POLY_RETURN(poly[POLY_OPTION_ON]);
     POLY_RETURN(poly[POLY_TITLE]);
     POLY_RETURN(poly[POLY_START]);
-    POLY_RETURN(poly[POLY_TITLE_2]);
+    POLY_RETURN(poly[POLY_COPYRIGHT]);
     POLY_RETURN(poly[POLY_BRUSH_LEFT]);
     POLY_RETURN(poly[POLY_BRUSH]);
     POLY_RETURN(poly[POLY_BRUSH_RIGHT]);
-    POLY_RETURN(poly[POLY_TITLE_3]);
+    POLY_RETURN(poly[POLY_RIGHTS]);
     POLY_RETURN(poly[POLY_STORY_CURSOR]);
     POLY_RETURN(poly[POLY_FREE_CURSOR]);
     POLY_RETURN(poly[POLY_GALLERY_CURSOR]);
     POLY_RETURN(poly[POLY_OPTION_CURSOR]);
-    POLY_RETURN(poly[POLY_MOVIE]);
-    POLY_RETURN(poly[POLY_MOVIE_ON]);
-    POLY_RETURN(poly[POLY_MOVIE_CURSOR]);
+    POLY_RETURN(poly[POLY_PLAY_DEMO]);
+    POLY_RETURN(poly[POLY_PLAY_DEMO_ON]);
+    POLY_RETURN(poly[POLY_PLAY_DEMO_CURSOR]);
     POLY_RETURN(white);
     POLY_RETURN(black);
     texManager.release();
@@ -289,8 +289,8 @@ void cTitle::move()
         white->DrawOn();
         whiteSpeed = -128.0f / 180.0f;
         poly[POLY_TITLE]->DrawOn();
-        poly[POLY_TITLE_2]->DrawOn();
-        poly[POLY_TITLE_3]->DrawOn();
+        poly[POLY_COPYRIGHT]->DrawOn();
+        poly[POLY_RIGHTS]->DrawOn();
         poly[POLY_START]->DrawOn();
         startRgba[0] = 255.0f;
         startRgba[1] = 255.0f;
@@ -347,8 +347,8 @@ void cTitle::move()
                 Movie.stopMovie();
                 poly[POLY_TITLE]->DrawOff();
                 poly[POLY_START]->DrawOff();
-                poly[POLY_TITLE_2]->DrawOff();
-                poly[POLY_TITLE_3]->DrawOff();
+                poly[POLY_COPYRIGHT]->DrawOff();
+                poly[POLY_RIGHTS]->DrawOff();
                 white->DrawOff();
                 moveStep = MOVE_DEMO_REQ;
                 Adx.stopAllStream();
@@ -402,8 +402,8 @@ void cTitle::move()
         Movie.stopMovie();
         moveStep = MOVE_MENU_INIT;
         poly[POLY_TITLE]->DrawOff();
-        poly[POLY_TITLE_2]->DrawOff();
-        poly[POLY_TITLE_3]->DrawOff();
+        poly[POLY_COPYRIGHT]->DrawOff();
+        poly[POLY_RIGHTS]->DrawOff();
         poly[POLY_START]->DrawOff();
         if (Game.isSoftReset == 1)
             Game.ResetIDWork();
@@ -414,7 +414,7 @@ void cTitle::move()
         itemOld = item = Game.getTitleLastSelectItem();
         poly[POLY_STORY]->DrawOn();
         poly[POLY_FREE]->DrawOn();
-        poly[POLY_MOVIE]->DrawOn();
+        poly[POLY_PLAY_DEMO]->DrawOn();
         poly[POLY_GALLERY]->DrawOn();
         poly[POLY_OPTION]->DrawOn();
         if (Adx.stream[Adx.getChannelByPurpose(cADX::PURPOSE_BGM)].fileNo != STREAM_TITLE)
@@ -460,8 +460,8 @@ void cTitle::move()
                 case ITEM_FREE:
                     MPoly.set_Poly(poly[POLY_FREE_CURSOR]);
                     break;
-                case ITEM_MOVIE:
-                    MPoly.set_Poly(poly[POLY_MOVIE_CURSOR]);
+                case ITEM_PLAY_DEMO:
+                    MPoly.set_Poly(poly[POLY_PLAY_DEMO_CURSOR]);
                     break;
                 case ITEM_GALLERY:
                     MPoly.set_Poly(poly[POLY_GALLERY_CURSOR]);
@@ -499,17 +499,17 @@ void cTitle::move()
                 poly[POLY_FREE_ON]->DrawOff();
                 poly[POLY_FREE]->DrawOn();
             }
-            if (item == ITEM_MOVIE) {
-                poly[POLY_MOVIE_ON]->DrawOn();
-                poly[POLY_MOVIE]->DrawOff();
+            if (item == ITEM_PLAY_DEMO) {
+                poly[POLY_PLAY_DEMO_ON]->DrawOn();
+                poly[POLY_PLAY_DEMO]->DrawOff();
                 if (itemOld != item) {
-                    poly[POLY_MOVIE]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+                    poly[POLY_PLAY_DEMO]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
                     playEffectID(EFFECT_ITEM, xywh, 3, 0);
-                    MPoly.set_Poly(poly[POLY_MOVIE_CURSOR]);
+                    MPoly.set_Poly(poly[POLY_PLAY_DEMO_CURSOR]);
                 }
             } else {
-                poly[POLY_MOVIE_ON]->DrawOff();
-                poly[POLY_MOVIE]->DrawOn();
+                poly[POLY_PLAY_DEMO_ON]->DrawOff();
+                poly[POLY_PLAY_DEMO]->DrawOn();
             }
             if (item == ITEM_GALLERY) {
                 poly[POLY_GALLERY_ON]->DrawOn();
@@ -556,11 +556,11 @@ void cTitle::move()
                     Game.playerId[0] = Game.playerId[1] = Game.ConvertPLID(0);
                     Game.freeCursor = 0;
                     break;
-                case ITEM_MOVIE:
+                case ITEM_PLAY_DEMO:
                     Game.gameMode = cGame::GAME_MODE_NONE;
                     end = 1;
                     SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
-                    moveStep = MOVE_MOVIE_REQ;
+                    moveStep = MOVE_PLAY_DEMO_REQ;
                     break;
                 case ITEM_GALLERY:
                     Game.gameMode = cGame::GAME_MODE_NONE;
@@ -627,7 +627,7 @@ void cTitle::move()
             }
         }
         break;
-    case MOVE_MOVIE_REQ:
+    case MOVE_PLAY_DEMO_REQ:
         if (blackRgba[3] < 128.0f) {
             blackRgba[3] += blackSpeed;
             if (blackRgba[3] > 128.0f)
@@ -648,37 +648,37 @@ void cTitle::move()
                 poly[POLY_OPTION_ON]->DrawOff();
                 poly[POLY_TITLE]->DrawOff();
                 poly[POLY_START]->DrawOff();
-                poly[POLY_TITLE_2]->DrawOff();
+                poly[POLY_COPYRIGHT]->DrawOff();
                 poly[POLY_BRUSH_LEFT]->DrawOff();
                 poly[POLY_BRUSH]->DrawOff();
                 poly[POLY_BRUSH_RIGHT]->DrawOff();
-                poly[POLY_TITLE_3]->DrawOff();
+                poly[POLY_RIGHTS]->DrawOff();
                 poly[POLY_STORY_CURSOR]->DrawOff();
                 poly[POLY_FREE_CURSOR]->DrawOff();
                 poly[POLY_GALLERY_CURSOR]->DrawOff();
                 poly[POLY_OPTION_CURSOR]->DrawOff();
-                poly[POLY_MOVIE]->DrawOff();
-                poly[POLY_MOVIE_ON]->DrawOff();
-                poly[POLY_MOVIE_CURSOR]->DrawOff();
+                poly[POLY_PLAY_DEMO]->DrawOff();
+                poly[POLY_PLAY_DEMO_ON]->DrawOff();
+                poly[POLY_PLAY_DEMO_CURSOR]->DrawOff();
                 Movie.reqFullScreenTextureMovie(MOVIE_PLAY, 0);
-                moveStep = MOVE_MOVIE;
+                moveStep = MOVE_PLAY_DEMO;
             }
         }
         break;
-    case MOVE_MOVIE:
+    case MOVE_PLAY_DEMO:
         status = Movie.getStatus();
         if (status == cMovie::STATUS_NONE) {
-            moveStep = MOVE_MOVIE_END;
+            moveStep = MOVE_PLAY_DEMO_END;
         } else if (status == cMovie::STATUS_PLAYING) {
             black->DrawOff();
             Set_bg_mode(1, 0, 0, 0);
             if (Sys.pad[PAD_1].trg & SCE_PADstart) {
                 Movie.stopMovie();
-                moveStep = MOVE_MOVIE_END;
+                moveStep = MOVE_PLAY_DEMO_END;
             }
         }
         break;
-    case MOVE_MOVIE_END:
+    case MOVE_PLAY_DEMO_END:
         moveStep = MOVE_MENU_INIT;
         break;
     }
@@ -694,18 +694,18 @@ void cTitle::move()
     poly[POLY_OPTION_ON]->update();
     poly[POLY_TITLE]->update();
     poly[POLY_START]->update();
-    poly[POLY_TITLE_2]->update();
+    poly[POLY_COPYRIGHT]->update();
     poly[POLY_BRUSH_LEFT]->update();
     poly[POLY_BRUSH]->update();
     poly[POLY_BRUSH_RIGHT]->update();
-    poly[POLY_TITLE_3]->update();
+    poly[POLY_RIGHTS]->update();
     poly[POLY_STORY_CURSOR]->update();
     poly[POLY_FREE_CURSOR]->update();
     poly[POLY_GALLERY_CURSOR]->update();
     poly[POLY_OPTION_CURSOR]->update();
-    poly[POLY_MOVIE]->update();
-    poly[POLY_MOVIE_ON]->update();
-    poly[POLY_MOVIE_CURSOR]->update();
+    poly[POLY_PLAY_DEMO]->update();
+    poly[POLY_PLAY_DEMO_ON]->update();
+    poly[POLY_PLAY_DEMO_CURSOR]->update();
     white->update();
     black->update();
 }

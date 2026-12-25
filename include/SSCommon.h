@@ -98,7 +98,7 @@ enum BG_STEP
 {
     BG_STEP_STOP = 1,
     BG_STEP_MOVE = 2,
-    BG_STEP_PAD = 99 /* GUESS: moved with the arrow buttons, for the developers */
+    BG_STEP_PAD = 99 /* moved with the arrow buttons; nothing asks for it */
 };
 
 /* BGWk::action */
@@ -229,7 +229,7 @@ struct SSBlackOut
     u8 kind;       /* 0x01 */
     u8 state;      /* 0x02 */
     u8 isBusy;     /* 0x03 */
-    u8 isMovie;    /* 0x04: GUESS: a movie runs behind it */
+    u8 isMovie;    /* 0x04: GUESS: a movie runs behind it; no function reads it */
     s16 timer;     /* 0x06 */
     s16 musicTimer; /* 0x08: until the music is silent */
     int alpha;     /* 0x0C */
@@ -242,7 +242,7 @@ enum SS_PAUSE_ACTION
     SS_PAUSE_NONE = 0,
     SS_PAUSE_DARK = 1,
     SS_PAUSE_BRIGHT = 2,
-    SS_PAUSE_BRIGHT_PICTURE = 4, /* GUESS: the texts stay away */
+    SS_PAUSE_BRIGHT_PICTURE = 4, /* the texts stay away */
     SS_PAUSE_BRIGHT_NO_PAD = 8,  /* and the buttons do nothing */
     SS_PAUSE_STAY = 0x80         /* it is dark and stays so */
 };
@@ -266,8 +266,8 @@ struct SSLetterFade
     };
 
     u8 action;   /* 0x0 */
-    s8 isOn;     /* 0x1: GUESS */
-    s16 isAlpha; /* 0x2: GUESS: the texts take alpha */
+    s8 isOn;     /* 0x1: the texts take alpha */
+    s16 isAlpha; /* 0x2: 1 = alpha changes; no function reads it */
     f32 alpha;   /* 0x4 */
 };
 
