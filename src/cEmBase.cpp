@@ -3386,19 +3386,19 @@ void cEmBase::em_r1_dm_hiza_tuki_start()
             switch (no) {
             case 0:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_R)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 2:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
             dmZmove *= 0.1f;
@@ -3547,19 +3547,19 @@ void cEmBase::em_r1_dm_siri_moti_start()
             switch (no) {
             case 0:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_R)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 2:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
             dmZmove *= 0.1f;
@@ -4251,19 +4251,19 @@ void cEmBase::em_r1_dm_down()
             switch (no) {
             case 0:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_R)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 2:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
             dmZmove *= 0.1f;
@@ -4419,19 +4419,19 @@ void cEmBase::em_r1_dm_back()
             switch (no) {
             case 0:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_R)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 2:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
             dmZmove *= 0.1f;
@@ -4800,19 +4800,19 @@ void cEmBase::em_r1_dm_noke()
             switch (no) {
             case 0:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_R)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 2:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
             dmZmove *= 0.1f;
@@ -4890,19 +4890,19 @@ void cEmBase::em_r1_dm_noke_big()
             switch (no) {
             case 0:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_R)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 2:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
             dmZmove *= 0.1f;
@@ -5007,19 +5007,19 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
             switch (no) {
             case 0:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_ARM_R)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 2:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_L)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_R)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
             dmZmove *= 0.1f;

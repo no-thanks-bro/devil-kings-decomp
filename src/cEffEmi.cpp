@@ -95,7 +95,7 @@ cEFF_EMI *cEFF_EMI::emiSet(u32 no, f32 *effPos, f32 *effAng, MTX *mat, cObj *obj
             }
         }
         if (Flg_ck(Sys.sysFlag, SYS_MOT_EVENT))
-            this->kind = cEFF_SYSTEM::EFF_KIND_5;
+            this->kind = cEFF_SYSTEM::EFF_KIND_EVENT;
     } else {
         cur = (EMI_DATA *)no;
         head = NULL;

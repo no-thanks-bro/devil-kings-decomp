@@ -242,10 +242,10 @@ void cPl05::r1_lAttack()
                 end[1] -= 20.0f;
                 if (GetPosYStEdAttr(start, end, ATARI_GROUND, attr) == POS_Y_NONE || !(attr & FLOOR_WATER))
                     effect_sys.emi_set(EFF_L_ATTACK, NULL, NULL, worldMat, this, 0,
-                                       cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                                       cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 else
                     effect_sys.emi_set(EFF_L_ATTACK_WATER, NULL, NULL, worldMat, this, 0,
-                                       cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                                       cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
                 plStatus |= PL_STATUS_ATTACK_END;
@@ -442,9 +442,9 @@ void cPl05::r1_hAttackJump()
             start[1] += 20.0f;
             end[1] -= 20.0f;
             if (GetPosYStEdAttr(start, end, ATARI_GROUND, attr) == POS_Y_NONE || !(attr & FLOOR_WATER))
-                effect_sys.emi_set(EFF_LAND, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                effect_sys.emi_set(EFF_LAND, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             else
-                effect_sys.emi_set(EFF_LAND_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                effect_sys.emi_set(EFF_LAND_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
         if (seq & (PL_SEQ_CANCEL_NORM | PL_SEQ_CANCEL_ATK))
             resetAttackStep();
@@ -489,7 +489,7 @@ void cPl05::r1_Attack_ryuha0()
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         plPadInputClear();
         effect_sys.emi_set(EFF_RYUHA0_TAME, NULL, effAng, getPartsPtr(0)->worldMat, this, 0,
-                           cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                           cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         holdState = HOLD_ON;
         holdTime = 0;
         timer3 = 0;
@@ -504,7 +504,7 @@ void cPl05::r1_Attack_ryuha0()
         timer3++;
         if (timer3 % 40 == 0)
             effect_sys.emi_set(EFF_RYUHA0_TAME, NULL, effAng, getPartsPtr(0)->worldMat, this, 0,
-                               cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                               cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (--timer4 <= 0) {
             timer4 = 9;
             plSeReq2D(PL_SE_BANK_USERYUHA, 2, 0, pos);
@@ -522,7 +522,7 @@ void cPl05::r1_Attack_ryuha0()
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         effect_sys.emi_set(EFF_RYUHA0_TAME, NULL, effAng, getPartsPtr(0)->worldMat, this, 0,
-                           cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                           cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq2D(PL_SE_BANK_USERYUHA, 4, 0, pos);
         rno2++;
     case 5:
@@ -543,7 +543,7 @@ void cPl05::r1_Attack_ryuha0()
         timer3 = 0;
         timer4 = 0;
         effect_sys.emi_set(EFF_RYUHA0_START, NULL, effAng, getPartsPtr(0)->worldMat, this, 0,
-                           cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                           cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plCameraReq(1, 0);
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA0);
         rno2++;
@@ -559,7 +559,7 @@ void cPl05::r1_Attack_ryuha0()
         timer3++;
         if (timer3 % 19 == 0)
             effect_sys.emi_set(EFF_RYUHA0_LOOP, NULL, effAng, getPartsPtr(0)->worldMat, this, 0,
-                               cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                               cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         cPl05_Keyck_ryuha0_2();
         if (!motStopTimer) {
             if (motion.moveMotion()) {
@@ -651,14 +651,14 @@ void cPl05::r1_Attack_ryuha1()
         plPadInputClear();
         timer = 0;
         effect_sys.emi_set(EFF_RYUHA1, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
-                           cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                           cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         timer4 = 52;
         rno2++;
     case 3:
         if (!motStopTimer) {
             if (motion.moveMotion())
                 effect_sys.emi_set(EFF_RYUHA1, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
         if (cPl05_Keyck_ryuha1_0()) {
             rno2++;
@@ -717,10 +717,10 @@ void cPl05::r1_Attack_ryuha2()
         u32 effSeq = motion.motion[MOTION_HALF_0].seqFlag;
         if (effSeq & PL_SEQ_EFF)
             effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, getPartsPtr(7)->worldMat, this, 0,
-                               cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                               cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (effSeq & PL_SEQ_EFF_2)
             effect_sys.emi_set(EFF_RYUHA2_2, NULL, NULL, worldMat, this, 0,
-                               cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                               cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (effSeq & PL_SEQ_EFF_3) {
             ATK_CK_WORK work;
 
@@ -781,7 +781,7 @@ void cPl05::r1_Attack_ryuha3()
             timer3++;
             for (int i = 0; i < timer3; i++)
                 effect_sys.emi_set(EFF_RYUHA3_TAME, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
         if (cPl05_Keyck_ryuha3_0())
             holdTime++;
@@ -864,7 +864,7 @@ void cPl05::r1_Attack_ryuha3()
                 if (hitPos[1] == POS_Y_NONE)
                     hitPos[1] = pos[1];
                 effAng[1] = GameRand_set_sp1_1() * PI;
-                effect_sys.emi_set(effNo[timer2 - 1], hitPos, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                effect_sys.emi_set(effNo[timer2 - 1], hitPos, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 for (int i = 0; i < timer2; i++) {
                     hitPos[0] = 0.0f;
                     hitPos[1] = 0.0f;

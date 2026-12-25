@@ -84,7 +84,7 @@ void cPlWep0500::plWepCk()
 
     if (parentPl->rno1 == PL_RNO1_EVENT) {
         group = 1;
-        kind = cEFF_SYSTEM::EFF_KIND_5;
+        kind = cEFF_SYSTEM::EFF_KIND_EVENT;
         if (effOn == 1) {
             effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, this, 0);
             switch (getId()) {

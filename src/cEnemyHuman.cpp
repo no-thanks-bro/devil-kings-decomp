@@ -451,11 +451,11 @@ void cEnemyHuman::zokusei_mark_eff_call()
         emBaseFlg |= EMBASEFLG_ATTR_EFF;
         if (!(emBaseFlg & EMBASEFLG_CLIP)) {
             if (emType == EM_TYPE_24) {
-                effect_sys.emi_set(EFF_FIRE, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
-                effect_sys.emi_set(EFF_FIRE_START, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                effect_sys.emi_set(EFF_FIRE, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                effect_sys.emi_set(EFF_FIRE_START, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             } else {
-                effect_sys.emi_set(EFF_FIRE, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
-                effect_sys.emi_set(EFF_FIRE_START, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                effect_sys.emi_set(EFF_FIRE, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                effect_sys.emi_set(EFF_FIRE_START, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             }
         }
         EmCtrl.call_DmCheck_SE(pos, EmCtrl.dmSeBankNo, DM_SE_FIRE, 0);
@@ -483,9 +483,9 @@ void cEnemyHuman::zokusei_mark_eff_call()
             emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
             if (!(emBaseFlg & EMBASEFLG_CLIP)) {
                 if (emType == EM_TYPE_24) {
-                    effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                    effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 } else {
-                    effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                    effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 }
             }
             attrEffTime = -1;
@@ -503,18 +503,18 @@ void cEnemyHuman::zokusei_mark_eff_call()
                 }
                 if (!(emBaseFlg & EMBASEFLG_CLIP)) {
                     if (emType == EM_TYPE_24) {
-                        effect_sys.emi_set(EFF_ICE, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                        effect_sys.emi_set(EFF_ICE, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     } else {
-                        effect_sys.emi_set(EFF_ICE, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                        effect_sys.emi_set(EFF_ICE, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     }
                 }
             } else {
                 attrEffTime = 1;
                 if (!(emBaseFlg & EMBASEFLG_CLIP)) {
                     if (emType == EM_TYPE_24) {
-                        effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                        effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     } else {
-                        effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                        effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     }
                 }
             }
@@ -529,17 +529,17 @@ void cEnemyHuman::zokusei_mark_eff_call()
                     if (isEmDie() && dieTime == 0) {
                         EmCtrl.call_DmCheck_SE(pos, EmCtrl.dmSeBankNo, DM_SE_DARK, 0);
                         if (emType == EM_TYPE_24) {
-                            effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                            effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                         } else {
-                            effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                            effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                         }
                     }
                 } else {
                     EmCtrl.call_DmCheck_SE(pos, EmCtrl.dmSeBankNo, DM_SE_DARK, 0);
                     if (emType == EM_TYPE_24) {
-                        effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                        effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     } else {
-                        effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                        effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     }
                 }
             }
@@ -607,9 +607,9 @@ void cEnemyHuman::zokusei_mark_eff_call()
         EmCtrl.call_DmCheck_SE(pos, EmCtrl.dmSeBankNo, DM_SE_THUNDER, 0);
         if (!(emBaseFlg & EMBASEFLG_CLIP)) {
             if (emType == EM_TYPE_24) {
-                effect_sys.emi_set(EFF_THUNDER, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                effect_sys.emi_set(EFF_THUNDER, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             } else {
-                effect_sys.emi_set(EFF_THUNDER, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                effect_sys.emi_set(EFF_THUNDER, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             }
         }
         attrEff = ATK_CK_WORK::ATK_ATTR_THUNDER;
@@ -651,9 +651,9 @@ void cEnemyHuman::zokusei_mark_eff_call()
         emBaseFlg |= EMBASEFLG_ATTR_EFF;
         if (!(emBaseFlg & EMBASEFLG_CLIP)) {
             if (emType == EM_TYPE_24) {
-                effect_sys.emi_set(EFF_ATTR_4, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                effect_sys.emi_set(EFF_ATTR_4, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             } else {
-                effect_sys.emi_set(EFF_ATTR_4, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                effect_sys.emi_set(EFF_ATTR_4, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             }
         }
         attrEff = ATK_CK_WORK::ATK_ATTR_4;
@@ -700,7 +700,7 @@ void cEnemyHuman::zokusei_mark_eff_move()
         if (attrEffTime <= 0) {
             emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
             if (!(emBaseFlg & EMBASEFLG_CLIP))
-                effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             EmCtrl.call_DmCheck_SE(pos, EmCtrl.dmSeBankNo, DM_SE_ICE_BREAK, 0);
             attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
         }
@@ -869,34 +869,34 @@ void cEnemyHuman::hit_mark_eff_call()
 
     if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_MARK) {
         if (dm.atk.attr == ATK_CK_WORK::ATK_ATTR_NONE)
-            effect_sys.emi_set(EFF_HIT_NO_MARK, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+            effect_sys.emi_set(EFF_HIT_NO_MARK, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
     } else if (isEmDie()) {
         if (dieTime == 0) {
-            effect_sys.emi_set(EFF_LAST_HIT, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+            effect_sys.emi_set(EFF_LAST_HIT, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP) {
                 lastAng[0] = -0.7853982f;
                 lastAng[1] = 0.0f;
                 lastAng[2] = 0.0f;
                 lastAng[3] = 1.0f;
                 effect_sys.emi_set(EFF_LAST_HIT_PL, NULL, lastAng, partsMat(getPartsPtr(0)), PlCtrl.pPl, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             }
         }
     } else if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL) {
-        effect_sys.emi_set(EFF_CRITICAL, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+        effect_sys.emi_set(EFF_CRITICAL, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
     } else if (dm.emflg & EMFLG_PL) {
         if (dm.atk.attr == ATK_CK_WORK::ATK_ATTR_NONE) {
             if (basaraUpTime != 0 && dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2) {
-                effect_sys.emi_set(EFF_HIT_BASARA_UP, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                effect_sys.emi_set(EFF_HIT_BASARA_UP, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 if (check_EmPl() && basaraUpTime) {
                     /* FAKE: an empty condition; the game asks this, but nothing is done then */
                 }
             } else {
-                effect_sys.emi_set(EFF_HIT, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                effect_sys.emi_set(EFF_HIT, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             }
         }
     } else if (dm.atk.attr == ATK_CK_WORK::ATK_ATTR_NONE) {
-        effect_sys.emi_set(EFF_HIT, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+        effect_sys.emi_set(EFF_HIT, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
     }
 }
 

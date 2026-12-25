@@ -141,6 +141,6 @@ void cPlWep1107::eff_call_ck()
     effWait %= 3;
     if (effWait == 0)
         effect_sys.emi_set(EFF_ARMOR, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
-                           cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                           cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
     effWait++;
 }

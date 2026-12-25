@@ -183,9 +183,9 @@ void cPl20::r1_lAttack()
             motionNo = motion.motion[MOTION_HALF_0].motionNo;
             if (motionNo == MOT_L_ATTACK_7 && motFramePassCheck(0.0f))
                 effect_sys.emi_set(EFF_L_ATTACK_7, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
-                                   cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motionNo == MOT_L_ATTACK_8 && motFramePassCheck(0.0f))
-                effect_sys.emi_set(EFF_L_ATTACK_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                effect_sys.emi_set(EFF_L_ATTACK_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             checkPadChangeAction(&seq);
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
                 plStatus |= PL_STATUS_ATTACK_END;
@@ -310,7 +310,7 @@ void cPl20::r1_hAttackJump()
         plPadInputClear();
         timer = 0;
         plSeReq3D(PL_SE_BANK_PL, 4, pos);
-        effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         copyVec(airMove, unitVec);
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
@@ -331,9 +331,9 @@ void cPl20::r1_hAttackJump()
             start[1] += 20.0f;
             end[1] -= 20.0f;
             if (GetPosYStEdAttr(start, end, ATARI_GROUND, attr) == POS_Y_NONE || !(attr & FLOOR_WATER))
-                effect_sys.emi_set(EFF_LAND, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                effect_sys.emi_set(EFF_LAND, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             else
-                effect_sys.emi_set(EFF_LAND_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                effect_sys.emi_set(EFF_LAND_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
         if (seq & (PL_SEQ_CANCEL_NORM | PL_SEQ_CANCEL_ATK))
             resetAttackStep();
@@ -380,18 +380,18 @@ void cPl20::r1_Attack_ryuha0()
             motionNo = motion.motion[MOTION_HALF_0].motionNo;
             if (motionNo != MOT_L_ATTACK_8) {
                 effect_sys.emi_set(EFF_RYUHA0_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
-                                   cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 timer %= 3;
                 if (timer == 0)
                     effect_sys.emi_set(EFF_RYUHA0_WEP_2, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
-                                       cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                                       cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 timer++;
             }
             if (motionNo == MOT_L_ATTACK_7 && motFramePassCheck(0.0f))
                 effect_sys.emi_set(EFF_RYUHA0_HIT_7, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
-                                   cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motionNo == MOT_L_ATTACK_8 && motFramePassCheck(0.0f))
-                effect_sys.emi_set(EFF_RYUHA0_HIT_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA0_HIT_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             f32 seFrame[8] = {12.0f, 6.0f, 4.0f, 24.0f, 13.0f, 16.0f, 10.0f, 3.0f};
             f32 hitFrame = seFrame[(motionNo - PL_MOT_L_ATTACK) / 2];
             if (hitFrame >= 0.0f && motFramePassCheck(hitFrame))

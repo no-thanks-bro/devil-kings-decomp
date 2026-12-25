@@ -206,12 +206,12 @@ void cPl00::r1_lAttack()
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
             if (motion.motion[MOTION_HALF_0].motionNo == MOT_L_ATTACK_3 && motFramePassCheck(25.0f) == 1) {
                 if (floorFlag & FLOOR_WATER)
-                    effect_sys.emi_set(EFF_GROUND_HIT_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                    effect_sys.emi_set(EFF_GROUND_HIT_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 else
-                    effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                    effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
             if (motion.motion[MOTION_HALF_0].motionNo == MOT_L_ATTACK_8 && motFramePassCheck(45.0f) == 1)
-                effect_sys.emi_set(EFF_L_ATTACK_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                effect_sys.emi_set(EFF_L_ATTACK_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
         break;
     }
@@ -326,9 +326,9 @@ void cPl00::r1_hAttackJump()
         plPadInputClear();
         timer = 0;
         if (floorFlag & FLOOR_WATER)
-            effect_sys.emi_set(EFF_GROUND_HIT_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            effect_sys.emi_set(EFF_GROUND_HIT_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         else
-            effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_PL, 4, pos);
         copyVec(airMove, unitVec);
     case 5: {
@@ -373,7 +373,7 @@ void cPl00::r1_Attack_ryuha0()
         }
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
         if (motFramePassCheck(20.0f) == 1) {
-            effect_sys.emi_set(EFF_RYUHA0, NULL, NULL, getPartsPtr(14)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            effect_sys.emi_set(EFF_RYUHA0, NULL, NULL, getPartsPtr(14)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             plSeReq3D(PL_SE_BANK_USERYUHA, 1, pos);
             plSeReq3D(PL_SE_BANK_USERYUHA, 2, pos);
         }
@@ -419,10 +419,10 @@ void cPl00::r1_Attack_ryuha1()
                          _Motion::FLAG_ROOT_MOVE);
         attackStep = 1;
         plPadInputClear();
-        effect_sys.emi_set(EFF_RYUHA1, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
-        effect_sys.emi_set(EFF_RYUHA1_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        effect_sys.emi_set(EFF_RYUHA1, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_RYUHA1_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_RYUHA_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 0,
-                           cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                           cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         rno2++;
     case 1:
         if (!motStopTimer) {
@@ -449,12 +449,12 @@ void cPl00::r1_Attack_ryuha2()
         plPadInputClear();
         attackStep = 1;
         if (floorFlag & FLOOR_WATER)
-            effect_sys.emi_set(EFF_RYUHA2_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            effect_sys.emi_set(EFF_RYUHA2_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         else if (floorFlag & 0x8)
-            effect_sys.emi_set(EFF_RYUHA2_ICE, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            effect_sys.emi_set(EFF_RYUHA2_ICE, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         else
-            effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
-        effect_sys.emi_set(EFF_RYUHA2_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_RYUHA2_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         rno2++;
     case 1:
         if (!motStopTimer) {
@@ -465,7 +465,7 @@ void cPl00::r1_Attack_ryuha2()
         }
         if (motFramePassCheck(15.0f) == 1)
             effect_sys.emi_set(EFF_RYUHA_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 0,
-                               cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                               cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
         checkPadChangeAction(&seq);
         break;
@@ -484,8 +484,8 @@ void cPl00::r1_Attack_ryuha3()
         plPadInputClear();
         attackStep = 1;
         effect_sys.emi_set(EFF_RYUHA3_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
-                           cEFF_SYSTEM::EFF_KIND_99, 0, 0);
-        effect_sys.emi_set(EFF_RYUHA3, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                           cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_RYUHA3, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         rno2++;
     case 1:
         if (!motStopTimer) {
@@ -499,7 +499,7 @@ void cPl00::r1_Attack_ryuha3()
             attackStep = 2;
         }
         if (motFramePassCheck(36.0f) == 1)
-            effect_sys.emi_set(EFF_RYUHA3_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            effect_sys.emi_set(EFF_RYUHA3_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
         checkPadChangeAction(&seq);
         break;
@@ -529,7 +529,7 @@ void cPl00::r1_Attack_ryuha4()
             }
         }
         if (motFramePassCheck(20.0f) == 1) {
-            effect_sys.emi_set(EFF_RYUHA4, NULL, NULL, getPartsPtr(14)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            effect_sys.emi_set(EFF_RYUHA4, NULL, NULL, getPartsPtr(14)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             plSeReq3D(PL_SE_BANK_USERYUHA, 1, pos);
             plSeReq3D(PL_SE_BANK_USERYUHA, 2, pos);
         }
@@ -582,14 +582,14 @@ void cPl00::r1_spCombo()
         attackStep = 1;
         plFlag |= PLFLG_COMBO_TIMER_STOP;
         Flg_on(Sys.stopFlag, STOP_ENEMY);
-        effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         setSpComboLight(1, 30);
         rno2++;
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 retSpComboLight(30);
-                effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_99, worldMat, this, 0);
+                effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
                 plSpComboEndProc();
                 pl_to_normal();
             }
@@ -597,8 +597,8 @@ void cPl00::r1_spCombo()
         if (motFramePassCheck(170.0f) == 1)
             plFlag &= ~PLFLG_COMBO_TIMER_STOP;
         if (motFramePassCheck(140.0f) == 1) {
-            effect_sys.emi_set(EFF_SP_COMBO_2, NULL, NULL, getPartsPtr(3)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
-            effect_sys.emi_set(EFF_SP_COMBO_3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            effect_sys.emi_set(EFF_SP_COMBO_2, NULL, NULL, getPartsPtr(3)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+            effect_sys.emi_set(EFF_SP_COMBO_3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             Flg_off(Sys.stopFlag, STOP_ENEMY);
         }
         if (motFramePassCheck(270.0f) == 1)
@@ -617,7 +617,7 @@ void cPl00::plCk()
 
     if (rno1 == PL_RNO1_EVENT) {
         group = 1;
-        kind = cEFF_SYSTEM::EFF_KIND_5;
+        kind = cEFF_SYSTEM::EFF_KIND_EVENT;
         if (wepEffOn) {
             wepEffOn = 0;
             wepEffReq = 1;

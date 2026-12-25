@@ -157,7 +157,7 @@ void r001::r_Initialize()
     effect_sys.par_set(629, 0, 0);
     effect_sys.par_set(510, 0, 0);
     VEC pos = { 0.0f, 0.0f, 0.0f, 1.0f };
-    effect_sys.emi_set(630, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_180, 0, 2);
+    effect_sys.emi_set(630, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
     snowSeFrame = 0;
     stormSeFrame = 0;
     for (int i = 0; i < EM_NUM; i++)
@@ -338,12 +338,12 @@ void r001::r001_efct_set()
 
     if (Flg_ck(Sys.roomFlag, FLAG_SNOW_ON)) {
         effect_sys.par_set(629, 0, 0);
-        effect_sys.emi_set(630, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_180, 0, 2);
+        effect_sys.emi_set(630, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
         Flg_off(Sys.roomFlag, FLAG_SNOW_ON);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_STORM_ON)) {
         effect_sys.par_set(509, 0, 0);
-        effect_sys.emi_set(506, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_180, 0, 2);
+        effect_sys.emi_set(506, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
         Flg_on(Sys.roomFlag, FLAG_STORM);
         Flg_off(Sys.roomFlag, FLAG_STORM_ON);
     }

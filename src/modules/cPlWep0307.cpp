@@ -81,9 +81,9 @@ void cPlWep0307::plWepCk()
             ownMotionTime = 2;
             motion.setMotion(motionPtr, MOT_CHAOS_END + hide, NULL, 0, NULL, 0, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
             if (ownMotion & CHAOS_FULL) {
-                effect_sys.eff_del(EFF_CHAOS_FULL, cEFF_SYSTEM::EFF_KIND_99, getPartsPtr(0)->worldMat, this, 0);
+                effect_sys.eff_del(EFF_CHAOS_FULL, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(0)->worldMat, this, 0);
                 effect_sys.emi_set(EFF_CHAOS_END, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
         }
     }
@@ -93,10 +93,10 @@ void cPlWep0307::r0_move()
 {
     if (!(ownMotion & CHAOS_HIT)) {
         if (motion.moveMotion() == _Motion::STATE_END) {
-            effect_sys.eff_del(EFF_CHAOS_END, cEFF_SYSTEM::EFF_KIND_99, getPartsPtr(0)->worldMat, this, 0);
+            effect_sys.eff_del(EFF_CHAOS_END, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(0)->worldMat, this, 0);
             if (ownMotion & CHAOS_FULL)
                 effect_sys.emi_set(EFF_CHAOS_HIT, NULL, NULL, parentPl->getPartsPtr(0)->worldMat, this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             ownMotion |= CHAOS_HIT;
         }
     }

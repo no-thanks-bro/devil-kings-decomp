@@ -112,12 +112,12 @@ void cPlWep0405::plWepCk()
     if (seqCallfreeChk(seq, SEQ_END))
         motion.setMotion(motionPtr, MOT_END, NULL, 0, NULL, 0, blend, blend, _Motion::FLAG_ROOT_MOVE);
     if (seqCallfreeChk(seq, SEQ_SHOT)) {
-        effect_sys.emi_set(EFF_SHOT, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        effect_sys.emi_set(EFF_SHOT, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SHOT_2, NULL, parentPl->ang, getPartsPtr(0)->worldMat, this, 0,
-                           cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                           cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
     }
     if (seqCallfreeChk(seq, SEQ_END_EFF))
-        effect_sys.emi_set(EFF_END, NULL, parentPl->ang, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0,
+        effect_sys.emi_set(EFF_END, NULL, parentPl->ang, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0,
                            0);
     if (wepFlag & WEP_FLAG_SHOT) {
         data.range = 5.0f * (PI / 180.0f);
@@ -157,6 +157,6 @@ void cPlWep0405::plWepCk()
         effPos[2] = parentPl->pos[2] + effPos[2];
         effPos[1] = GetPosY(effPos, ATARI_GROUND);
         if (effPos[1] != POS_Y_NONE)
-            effect_sys.emi_set(EFF_GROUND_HIT, effPos, NULL, NULL, parentPl, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+            effect_sys.emi_set(EFF_GROUND_HIT, effPos, NULL, NULL, parentPl, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
     }
 }

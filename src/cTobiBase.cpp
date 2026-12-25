@@ -523,7 +523,7 @@ void cTobiBase::ShotInitSub()
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         break;
     case EM_ID_TAMA_SENKO:
-        effect_sys.emi_set(EFF_SENKO, pos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        effect_sys.emi_set(EFF_SENKO, pos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         break;
     case EM_ID_TAMA_PL07_LIGHTNING:
         detach_SetPos();
@@ -600,7 +600,7 @@ void cTobiBase::ShotInitSub()
         timer = 40;
         copyVec(pos, targetPos);
         copyVec(ang, getAng(owner));
-        effect_sys.emi_set(EFF_TAIKI, pos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        effect_sys.emi_set(EFF_TAIKI, pos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         SndSE.seReq3D(getSeBankNo(), SE_BAKUHATU, pos, 0, 0, 0, 0);
         break;
     case EM_ID_TAMA_YUMI_FIRE:
@@ -613,7 +613,7 @@ void cTobiBase::ShotInitSub()
         createYarareAtWork(0, 0, 4.0f, 0.0f, 0.0f, 0.0f);
         break;
     case EM_ID_TAMA_SENKO_2:
-        effect_sys.emi_set(EFF_SENKO_2, pos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        effect_sys.emi_set(EFF_SENKO_2, pos, ang, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         break;
     case EM_ID_TAMA_HADOUKEN: {
 timer = 0;

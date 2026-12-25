@@ -133,7 +133,7 @@ void r00c::r_Initialize()
 
     effect_sys.par_set(125, 0, 0);
     VEC pos = { 0.0f, 0.0f, 0.0f, 1.0f };
-    effect_sys.emi_set(579, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_180, 0, 2);
+    effect_sys.emi_set(579, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
     rainFrame = 0;
     Flg_on(Sys.roomFlag, FLAG_CALM);
     Set_TimeEvent(FLAG_THUNDER, 300);

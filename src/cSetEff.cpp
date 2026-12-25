@@ -231,7 +231,7 @@ void cSetEff::setEffMove()
         if (timerEff[i] != 0 && Scenario.room != 0 && Event.plEventCk() == 0) {
             if (Scenario->room_TimeEffect(timerEff[i]->flag, timerEff[i]->frame))
                 effect_sys.emi_set(timerEff[i]->emiNo, timerEff[i]->pos, timerEff[i]->ang, 0,
-                                   (cObj *)Get_SetEffData(timerEff[i]->blockNo), 0, cEFF_SYSTEM::EFF_KIND_180, 0, 2);
+                                   (cObj *)Get_SetEffData(timerEff[i]->blockNo), 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
         }
     }
 }

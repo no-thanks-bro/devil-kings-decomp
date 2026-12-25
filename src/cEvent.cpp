@@ -931,15 +931,15 @@ int cEvent::evtMove(u32 move)
                 no = *sound;
                 switch (i) {
                 case 0:
-                    effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_5, 0x20, 2);
+                    effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_EVENT, 0x20, 2);
                     break;
                 case 1:
                     if (Game.roomNo != 1)
-                        effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_5, 0x20, 2);
+                        effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_EVENT, 0x20, 2);
                     break;
                 case 2:
                     if (Game.roomNo == 1)
-                        effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_5, 0x20, 2);
+                        effect_sys.emi_set(no, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_EVENT, 0x20, 2);
                     break;
                 }
             }

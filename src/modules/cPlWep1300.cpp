@@ -238,7 +238,7 @@ void cPlWep1300::move1_normal()
                          _Motion::FLAG_ROOT_MOVE);
         if (modeOld == MODE_WIND)
             effect_sys.emi_set(EFF_WIND_END, NULL, NULL, getPartsPtr(5)->worldMat, this, 0,
-                               cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                               cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
     }
     case 3:
         if (mode) {
@@ -499,12 +499,12 @@ void cPlWep1300::r0_move3()
             ownMotion %= 4;
             if (!ownMotion)
                 effect_sys.emi_set(EFF_SHIELD_START, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             ownMotion++;
         }
         if (isStepOverFw(motion.motion[MOTION_HALF_0].oldFrame, motion.motion[MOTION_HALF_0].frame, 80.0f))
             effect_sys.emi_set(EFF_SHIELD, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
-                               cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                               cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         shield_end_ck();
         break;
     }

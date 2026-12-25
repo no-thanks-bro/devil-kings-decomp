@@ -142,7 +142,7 @@ void cPlWep1100::r0_move1()
                          parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f,
                          parentPl->motion.motion[MOTION_HALF_0].flag);
         effect_sys.emi_set(EFF_WEP_SP, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
-                           cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                           cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
     case 2: {
         if (parentPl->get_nowAttackType() != cPl::CPL_ATK_TYPE_SP) {
             rno1 = 0;

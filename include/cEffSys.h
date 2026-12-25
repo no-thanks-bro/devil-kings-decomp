@@ -215,10 +215,10 @@ public:
         EFF_KIND_1 = 1,
         EFF_KIND_2 = 2, /* the shadow of obj */
         EFF_KIND_3 = 3, /* goes with a part of obj */
-        EFF_KIND_5 = 5, /* GUESS: goes with a scene */
-        EFF_KIND_6 = 6, /* GUESS: the same, once */
-        EFF_KIND_99 = 99,
-        EFF_KIND_180 = 180
+        EFF_KIND_EVENT = 5, /* every effect with a number that is set during a scene */
+        EFF_KIND_HIT = 6, /* marks and dust of one who is hit */
+        EFF_KIND_PL_ATTACK = 99, /* blows, styles and weapons of a player; gets the place of another when none is free */
+        EFF_KIND_ROOM = 180 /* scenery, hidden during a scene */
     };
     enum
     {

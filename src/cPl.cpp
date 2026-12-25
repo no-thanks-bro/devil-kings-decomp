@@ -1235,19 +1235,19 @@ void cPl::r1_lDamage()
             switch (parts) {
             case 0:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(5)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(9)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 2:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(15)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(18)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
             dmZmove *= 0.3f;
@@ -1560,19 +1560,19 @@ void cPl::r1_DownDamage()
             switch (parts) {
             case 0:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(5)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 1:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(9)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 2:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(15)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
                 effect_sys.emi_set(EFF_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(18)), this, 0,
-                                   cEFF_SYSTEM::EFF_KIND_6, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
             dmZmove *= 0.3f;
@@ -2348,7 +2348,7 @@ void cPl::r1_hAttackJump()
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
         if (seq & PL_SEQ_EFF)
             effect_sys.emi_set(EFF_H_ATTACK_JUMP, NULL, NULL, partsMat(plWep[0]->getPartsPtr(0)), plWep[0], 0,
-                               cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                               cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (seq & (PL_SEQ_CANCEL_NORM | PL_SEQ_CANCEL_ATK))
             resetAttackStep();
         checkPadChangeAction(&seq);
@@ -2745,7 +2745,7 @@ void cPl::r1_umalAttack()
                 u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
                 if (id == 7 && (seq & PL_SEQ_EFF))
                     effect_sys.emi_set(EFF_UMA_L_ATTACK_7, NULL, NULL, partsMat(plWep[0]->getPartsPtr(0)), plWep[0], 0,
-                                       cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+                                       cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);

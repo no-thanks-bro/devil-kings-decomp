@@ -97,7 +97,7 @@ void r010::r_Initialize()
     pos[1] = 155.0f;
     pos[2] = 1500.0f;
     pos[3] = 1.0f;
-    effect_sys.emi_set(EFF_START, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_180, 0, 2);
+    effect_sys.emi_set(EFF_START, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
     set_StMsg(200, -1);
     set_StMsg(201, -1);
     timer = 0;

@@ -904,7 +904,7 @@ cEFF_EMI *cEFF_SYSTEM::emi_set(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, 
     }
     if (coreFlg & (EFF_CORE_ID | EFF_CORE_40 | EFF_CORE_10 | EFF_CORE_PRIORITY))
         coreFlg |= EFF_CORE_PRIORITY;
-    if (kind == EFF_KIND_99)
+    if (kind == EFF_KIND_PL_ATTACK)
         coreFlg |= EFF_CORE_PRIORITY;
 
     cEFF_EMI *p = getEmiWork();
@@ -937,7 +937,7 @@ cEFF_EMI *cEFF_SYSTEM::emi_set_tnd(u32 no, f32 *pos, f32 *ang, MTX *mat, f32 *po
     }
     if (coreFlg & (EFF_CORE_ID | EFF_CORE_40 | EFF_CORE_10 | EFF_CORE_PRIORITY))
         coreFlg |= EFF_CORE_PRIORITY;
-    if (kind == EFF_KIND_99)
+    if (kind == EFF_KIND_PL_ATTACK)
         coreFlg |= EFF_CORE_PRIORITY;
 
     cEFF_EMI *p = getEmiWork();
@@ -970,7 +970,7 @@ cEFF_EMI *cEFF_SYSTEM::emi_set_cockpit(u32 no, f32 *pos, f32 *ang, MTX *mat, cOb
     coreFlg |= EFF_CORE_ID;
     if (coreFlg & (EFF_CORE_ID | EFF_CORE_40 | EFF_CORE_10 | EFF_CORE_PRIORITY))
         coreFlg |= EFF_CORE_PRIORITY;
-    if (kind == EFF_KIND_99)
+    if (kind == EFF_KIND_PL_ATTACK)
         coreFlg |= EFF_CORE_PRIORITY;
 
     cEFF_EMI *p = getEmiWork();
@@ -1104,7 +1104,7 @@ cEFF_PAR *cEFF_SYSTEM::par_set(u32 no, u16 coreFlg, u16)
     p->eff_def_init();
     p->prev = prev;
     p->next = next;
-    p->parSet(no, coreFlg, EFF_KIND_180, 2);
+    p->parSet(no, coreFlg, EFF_KIND_ROOM, 2);
     return p;
 }
 
@@ -1419,7 +1419,7 @@ void cEFF_SYSTEM::emi_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
 void cEFF_SYSTEM::eff_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
 {
     if (Flg_ck(Sys.sysFlag, SYS_MOT_EVENT) && kind != EFF_NONE)
-        kind = EFF_KIND_5;
+        kind = EFF_KIND_EVENT;
     emi_del(no, kind, mat, obj, partsNo);
     srp_del(no, kind, mat, obj, partsNo);
     esp_del(no, kind, mat, obj, partsNo);
@@ -1433,7 +1433,7 @@ void cEFF_SYSTEM::eff_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 partsNo)
 void cEFF_SYSTEM::eff_del_fire(u32 no, u32 kind, MTX *mat, cObj *obj)
 {
     if (Flg_ck(Sys.sysFlag, SYS_MOT_EVENT) && kind != EFF_NONE)
-        kind = EFF_KIND_5;
+        kind = EFF_KIND_EVENT;
     emi_del(no, kind, mat, obj, 0);
     srp_del(no, kind, mat, obj, 0);
     esp_del(no, kind, mat, obj, 30);

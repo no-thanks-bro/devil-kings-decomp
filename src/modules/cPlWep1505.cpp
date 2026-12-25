@@ -168,7 +168,7 @@ void cPlWep1505::r1_sp()
     case 3:
         rno2++;
         motion.setMotion(motionPtr, MOT_SP_COMBO_LOOP, NULL, 0, sequencePtr, MOT_SP_COMBO_LOOP, 0.0f, 0.0f, 0);
-        effect_sys.emi_set(EFF_SP_END, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        effect_sys.emi_set(EFF_SP_END, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
     case 4:
         Show();
         motion.moveMotion();
@@ -199,7 +199,7 @@ void cPlWep1505::sp_eff_set()
 {
     ownMotion %= 3;
     if (ownMotion == 0)
-        effect_sys.emi_set(EFF_SP, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        effect_sys.emi_set(EFF_SP, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
     ownMotion++;
 }
 
@@ -235,7 +235,7 @@ void cPlWep1505::r1_typhoon()
         motion.setMotion(motionPtr, MOT_RYUHA4, NULL, 0, sequencePtr, MOT_RYUHA4, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         set_typhoon_pos(parentPl->ang[1], 20.0f);
-        effect_sys.emi_set(EFF_TYPHOON, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_99, 0, 0);
+        effect_sys.emi_set(EFF_TYPHOON, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
     case 3: {
         Show();
         if (typhoon_end_ck() == 1)
@@ -352,7 +352,7 @@ int cPlWep1505::typhoon_end_ck()
         rno1 = R1_WAIT;
         rno2 = 0;
         Hide();
-        effect_sys.eff_del(EFF_TYPHOON, cEFF_SYSTEM::EFF_KIND_99, worldMat, this, 0);
+        effect_sys.eff_del(EFF_TYPHOON, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
         parentPl->ckPlFlagBits &= ~cPl15::CK_RYUHA4;
         return 1;
     }
