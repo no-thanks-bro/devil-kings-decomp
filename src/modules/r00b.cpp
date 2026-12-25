@@ -240,19 +240,19 @@ void r00b::r_Initialize()
         disaShingenCam = 0xffffffff;
     }
     set_All_Event_Num(12);
-    set_Event(0, &evKibaAppear, 2138, 2374, NULL);
-    set_Event(1, &evApprYukimura, 2126, 2368, NULL);
-    set_Event(2, &evApprSasuke, 2130, 2370, NULL);
-    set_Event(3, &evApprShingen, 2134, 2372, NULL);
-    set_Event(4, &evDisaYukimura, disaYukimura, disaYukimuraCam, NULL);
-    set_Event(5, &evDisaSasuke, disaSasuke, disaSasukeCam, NULL);
-    set_Event(6, &evDisaShingen, disaShingen, disaShingenCam, NULL);
-    set_Event(7, &evGateOpen0, 2224, 2314, NULL);
-    set_Event(8, &evGateOpen1, 2226, 2315, NULL);
-    set_Event(9, &evGateOpen2, 2228, 2316, NULL);
-    set_Event(10, &evGateOpen3, 2230, 2317, NULL);
+    set_Event(FLAG_KIBA_APPEAR, &evKibaAppear, 2138, 2374, NULL);
+    set_Event(FLAG_APPR_YUKIMURA, &evApprYukimura, 2126, 2368, NULL);
+    set_Event(FLAG_APPR_SASUKE, &evApprSasuke, 2130, 2370, NULL);
+    set_Event(FLAG_APPR_SHINGEN, &evApprShingen, 2134, 2372, NULL);
+    set_Event(FLAG_DISA_YUKIMURA, &evDisaYukimura, disaYukimura, disaYukimuraCam, NULL);
+    set_Event(FLAG_DISA_SASUKE, &evDisaSasuke, disaSasuke, disaSasukeCam, NULL);
+    set_Event(FLAG_DISA_SHINGEN, &evDisaShingen, disaShingen, disaShingenCam, NULL);
+    set_Event(FLAG_GATE_OPEN0, &evGateOpen0, 2224, 2314, NULL);
+    set_Event(FLAG_GATE_OPEN1, &evGateOpen1, 2226, 2315, NULL);
+    set_Event(FLAG_GATE_OPEN2, &evGateOpen2, 2228, 2316, NULL);
+    set_Event(FLAG_GATE_OPEN3, &evGateOpen3, 2230, 2317, NULL);
     set_Event(FLAG_KIBA_BEATEN, &evHonjin, 2140, 2375, NULL);
-    set_Evt_Spflag(6, 1, 1);
+    set_Evt_Spflag(FLAG_DISA_SHINGEN, 1, 1);
 
     CHRCHCKSETONLY deadOrAlive[6] = { { 82, 7, 3 }, { 108, 8, 3 }, { 134, 9, 3 }, { EM_YUKIMURA, 4, 1 }, { EM_SASUKE, 5, 3 }, { EM_SHINGEN, 6, 1 } };
     set_Dead_or_Alive(6, deadOrAlive);
@@ -345,7 +345,7 @@ void r00b::r_Move()
             check_ArmyGauge();
     }
     if (Flg_ck(Sys.roomFlag, FLAG_SASUKE_MSG) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(gl_ck_msg)) {
-        Flg_on(Sys.roomFlag, 10);
+        Flg_on(Sys.roomFlag, FLAG_GATE_OPEN3);
         Flg_off(Sys.roomFlag, FLAG_SASUKE_MSG);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_KIBA_PANEL)) {
@@ -447,7 +447,7 @@ void r00b::start_Kiba(u32 unitNo, u32 rootNo)
     pEmGroupInfo->unitNaviMapDispSet(unitNo, 1, 1);
     pEmGroupInfo->Event_RootStart_Unit(unitNo, rootNo, 0, 1.0f);
     pEmGroupInfo->setOkRange(unitNo, 40.0f);
-    pEmGroupInfo->setNaviMapEffect(unitNo, 0);
+    pEmGroupInfo->setNaviMapEffect(unitNo, cEmGroupInfo::NAVI_EFFECT_OFF);
 }
 
 void r00b::move_KibaTai()
@@ -530,7 +530,7 @@ void r00b::down_ArmyGauge()
                 end = 0;
                 if (rootMove[i].state != cEmGroupInfo::UNIT_ARRIVED) {
                     if (rootMove[i].group->flag & cEmGroupInfo::GROUP_BEATEN) {
-                        pEmGroupInfo->setNaviMapEffect(rootMove[i].unitNo, 0xff);
+                        pEmGroupInfo->setNaviMapEffect(rootMove[i].unitNo, cEmGroupInfo::NAVI_EFFECT_NONE);
                         list = rootMove[i].unit->group.begin();
                         size = rootMove[i].unit->group.end() - rootMove[i].unit->group.begin();
                         for (j = 0; j < size; j++) {

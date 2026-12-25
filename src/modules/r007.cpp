@@ -105,10 +105,10 @@ void cR007_ATAT_SET::Event_Init()
 void cR007_ATAT_SET::Event_End()
 {
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
-    Scenario->revive_Hit_Obj_Event(1, 0);
+    Scenario->revive_Hit_Obj_Event(r007::FLAG_ATAT_SET, 0);
     pEmGroupInfo->unitDispSet(UNIT_ATAT_ACT, 1);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_ATAT_ACT, 1, 6, 1.0f);
-    Scenario->revive_Dead_or_Alive(3, 1);
+    Scenario->revive_Dead_or_Alive(r007::FLAG_ATAT_DIE, 1);
 }
 
 void cR007_ATAT_SET::Event_FinalEnd()
@@ -118,8 +118,8 @@ void cR007_ATAT_SET::Event_FinalEnd()
 
 void cR007_ATAT_DIE::Event_End()
 {
-    Scenario->revive_Dead_or_Alive(4, 1);
-    Flg_on(Sys.roomFlag, 2);
+    Scenario->revive_Dead_or_Alive(r007::FLAG_BOSS_DIE, 1);
+    Flg_on(Sys.roomFlag, r007::FLAG_BOSS_SET);
 }
 
 void cR007_BOSS_SET::Event_Init()
@@ -152,12 +152,12 @@ void r007::r_Initialize()
     set_StMsg(MSG_START_LAST, -1);
     set_All_Event_Num(6);
     set_Event(0, &ev0710, 0xffffffff, 0xffffffff, NULL);
-    set_Event(1, &evAtatSet, 2104, 2358, NULL);
-    set_Event(2, &evBossSet, 2106, 2359, NULL);
-    set_Event(3, &evAtatDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(4, &evBossDie, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_ATAT_SET, &evAtatSet, 2104, 2358, NULL);
+    set_Event(FLAG_BOSS_SET, &evBossSet, 2106, 2359, NULL);
+    set_Event(FLAG_ATAT_DIE, &evAtatDie, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BOSS_DIE, &evBossDie, 0xffffffff, 0xffffffff, NULL);
     set_Event(5, &ev0704, 2102, 2306, NULL);
-    set_Evt_Spflag(4, 1, 1);
+    set_Evt_Spflag(FLAG_BOSS_DIE, 1, 1);
     pEmGroupInfo->unitDispSet(UNIT_BOSS, 0);
     pEmGroupInfo->unitNaviMapDispSet(UNIT_BOSS, 1, 0);
     pEmGroupInfo->unitDispSet(UNIT_ATAT, 1);
@@ -535,12 +535,12 @@ void r007::checkMsgNaviMapEffect()
 
     if (cockpit->isMsgPlay(MSG_START_LAST)) {
         if (!Flg_ck(Sys.roomFlag, FLAG_BOSS_NAVI)) {
-            pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, 5);
+            pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, cEmGroupInfo::NAVI_EFFECT_SHORT);
             Flg_on(Sys.roomFlag, FLAG_BOSS_NAVI);
         }
     } else if (cockpit->isMsgPlay(MSG_ATAT_NAVI)) {
         if (!Flg_ck(Sys.roomFlag, FLAG_ATAT_NAVI)) {
-            pEmGroupInfo->setNaviMapEffect(UNIT_ATAT, 5);
+            pEmGroupInfo->setNaviMapEffect(UNIT_ATAT, cEmGroupInfo::NAVI_EFFECT_SHORT);
             Flg_on(Sys.roomFlag, FLAG_ATAT_NAVI);
         }
     }

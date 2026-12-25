@@ -131,10 +131,6 @@ public:
         ROOT_LOOP = 2,   /* behind the last point it begins again */
         ROOT_NO_WARP = 4 /* a group that is far from its point stays where it is */
     };
-    enum
-    {
-        EMFLG_EVENT_ROOT = 0x10000 /* in emflg: its unit follows a way; the same bit as EMFLG_ON_MAT */
-    };
     enum NAVI_DRAW /* units with a picture of their own on the map */
     {
         NAVI_DRAW_FRIEND = 1, /* one of the own side: the bomb of r002 */

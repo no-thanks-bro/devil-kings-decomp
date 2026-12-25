@@ -142,6 +142,19 @@ public:
     /* States of the battle in SYSTEM_WORK::roomFlag, behind the numbers of the events. */
     enum FLAG
     {
+        /* each of these starts the event of its number (set_Event) */
+        FLAG_GATE_OPEN0 = 0,
+        FLAG_GATE_OPEN2 = 2,
+        FLAG_GATE_OPEN3 = 3,
+        FLAG_GATE_OPEN4 = 4,
+        FLAG_EVT00 = 5,
+        FLAG_TADAKATU02 = 6,
+        FLAG_TADAKATU_MOVE0_C = 8,
+        FLAG_TADAKATU_MOVE0_D = 9,
+        FLAG_IEYASU = 11,
+        FLAG_IEYASU_DIE = 12,
+        FLAG_TADAKATU_DIE = 13,
+        FLAG_WIN = 14,
         FLAG_TADAKATU_RAGE = 15,   /* Tadakatu is at large, messages tell of him */
         FLAG_TADAKATU_DEAD = 16,
         FLAG_ENGUN = 19,           /* the reinforcements come after their message */

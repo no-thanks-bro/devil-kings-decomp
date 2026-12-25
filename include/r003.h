@@ -142,6 +142,20 @@ public:
     /* The state of the battle in SYSTEM_WORK::roomFlag. */
     enum FLAG
     {
+        /* each of these starts the event of its number (set_Event) */
+        FLAG_GATE_OPEN0 = 0,
+        FLAG_GATE_OPEN1 = 1,
+        FLAG_GATE_OPEN2 = 2,
+        FLAG_GATE_OPEN3 = 3,
+        FLAG_GATE_OPEN4 = 4,
+        FLAG_GATE_OPEN6 = 5,
+        FLAG_APPR_KENSHIN = 7,
+        FLAG_APPR_KASUGA0 = 8,
+        FLAG_APPR_KASUGA1 = 9,
+        FLAG_DISA_KENSHIN = 10,
+        FLAG_DISA_KASUGA0 = 11,
+        FLAG_DISA_KASUGA1 = 12,
+        FLAG_EVT_ZOUEN = 13,
         FLAG_HIT_A = 14, /* objects were hit for which there is only a message */
         FLAG_HIT_B = 15,
         FLAG_HIT_C = 16,

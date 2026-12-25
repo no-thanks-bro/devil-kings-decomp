@@ -162,6 +162,21 @@ public:
     /* The state of the battle in SYSTEM_WORK::roomFlag. */
     enum FLAG
     {
+        /* each of these starts the event of its number (set_Event) */
+        FLAG_BIG_GATE = 0,
+        FLAG_EVT_BOMB_PANEL = 1,
+        FLAG_BOMB_DEMO = 2,
+        FLAG_BOMB_START = 3,
+        FLAG_EM_X6_SET = 4,
+        FLAG_BOMB_DIE = 5,
+        FLAG_BOMB_REVIVE = 6,
+        FLAG_BIG_GATE_BOMB = 7,
+        FLAG_OPEN_GATE01 = 8,
+        FLAG_OPEN_GATE02 = 9,
+        FLAG_OPEN_GATE03 = 10,
+        FLAG_BOSS_APPEAR = 11,
+        FLAG_BOSS_DIE = 12,
+        FLAG_WIN = 13,
         FLAG_BOMB_ARRIVED = 17,
         FLAG_ENGUN_0 = 18,        /* the enemy is beaten, chance has decided whether friends come */
         FLAG_ENGUN_1 = 19,

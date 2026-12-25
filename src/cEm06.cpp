@@ -49,8 +49,8 @@ VEC Em06_TargetPos[3] = {
 void cEm06::Initialize()
 {
     switch (emType) {
-    case 6:
-    case 7:
+    case EM_TYPE_SHINOBI:
+    case EM_TYPE_SHINOBI_2:
         scale = 1.0f;
         em_base_initialize();
         setRno0123(R0_INIT, 0, 0, 0);
@@ -66,8 +66,8 @@ void cEm06::r0_init()
 {
     shinobi_type = SHINOBI_TYPE_NORMAL;
     switch (emType) {
-    case 6:
-    case 7: {
+    case EM_TYPE_SHINOBI:
+    case EM_TYPE_SHINOBI_2: {
         EmCtrl.EnemyInit(this, 0);
         int side = 0;
         if (emflg & EMFLG_ENEMY)
@@ -150,8 +150,8 @@ void cEm06::r0_init()
 void cEm06::sub_main()
 {
     switch (emType) {
-    case 6:
-    case 7:
+    case EM_TYPE_SHINOBI:
+    case EM_TYPE_SHINOBI_2:
         if (landState == LAND_COUNT) {
             if (landTimer == 0)
                 landState = LAND_START;
@@ -176,8 +176,8 @@ void cEm06::sub_main()
 void cEm06::r0_move()
 {
     switch (emType) {
-    case 6:
-    case 7:
+    case EM_TYPE_SHINOBI:
+    case EM_TYPE_SHINOBI_2:
         if (kageOn)
             em_kage_set();
         if (shinobi_type == SHINOBI_TYPE_FLY)
@@ -503,8 +503,8 @@ void cEm06::em_r1_move_move()
     VEC from;
 
     switch (emType) {
-    case 6:
-    case 7:
+    case EM_TYPE_SHINOBI:
+    case EM_TYPE_SHINOBI_2:
         emBaseFlg2 |= EMBASEFLG2_MOVE;
         switch (rno2) {
         case 0:
@@ -723,8 +723,8 @@ void cEm06::em_r1_sub_battle_bk()
     int canAtk = 1;
 
     switch (emType) {
-    case 6:
-    case 7:
+    case EM_TYPE_SHINOBI:
+    case EM_TYPE_SHINOBI_2:
         if (emBaseFlg & EMBASEFLG_TARGET_PL) {
             if (!Dest_ck(PlCtrl.pPl->pos, PlCtrl.pPl->ang[1], pos, PI / 3.0f))
                 canAtk = 0;
@@ -781,8 +781,8 @@ void cEm06::em_r1_sub_battle_bk()
 void cEm06::Dm_ck()
 {
     switch (emType) {
-    case 6:
-    case 7:
+    case EM_TYPE_SHINOBI:
+    case EM_TYPE_SHINOBI_2:
         if (shinobi_type == SHINOBI_TYPE_FLY) {
             int expRate = 1;
             if (nameId != -1)
@@ -1006,8 +1006,8 @@ void cEm06::em06_r1_move_move2()
 void cEm06::em_r1_dm_hajiki_l()
 {
     switch (emType) {
-    case 6:
-    case 7:
+    case EM_TYPE_SHINOBI:
+    case EM_TYPE_SHINOBI_2:
         switch (rno2) {
         case 0: {
             motion.setMotion(motionPtr, mot_no_ret_g_hajiki_l(), NULL, 0, sequencePtr, mot_no_ret_g_hajiki_l(), 0.0f,
@@ -1059,8 +1059,8 @@ void cEm06::em_r1_dm_hajiki_l()
 void cEm06::em_r1_dm_hajiki_r()
 {
     switch (emType) {
-    case 6:
-    case 7:
+    case EM_TYPE_SHINOBI:
+    case EM_TYPE_SHINOBI_2:
         switch (rno2) {
         case 0: {
             motion.setMotion(motionPtr, mot_no_ret_g_hajiki_r(), NULL, 0, sequencePtr, mot_no_ret_g_hajiki_r(), 0.0f,
@@ -1127,8 +1127,8 @@ void cEm06::check_Kawarimi()
 void cEm06::em_r1_move_nige()
 {
     switch (emType) {
-    case 6:
-    case 7:
+    case EM_TYPE_SHINOBI:
+    case EM_TYPE_SHINOBI_2:
         switch (rno2) {
         case 0: {
             motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f,
@@ -1191,8 +1191,8 @@ void cEm06::em_r1_move_nige()
 void cEm06::em06_r1_move_nige()
 {
     switch (emType) {
-    case 6:
-    case 7:
+    case EM_TYPE_SHINOBI:
+    case EM_TYPE_SHINOBI_2:
         switch (rno2) {
         case 0: {
             motion.setMotion(motionPtr, MOT_SHINOBI_WAIT, NULL, 0, sequencePtr, MOT_SHINOBI_WAIT, 0.0f, 30.0f,

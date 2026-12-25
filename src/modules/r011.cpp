@@ -8,14 +8,6 @@
 #include "cSndSE.h"
 #include "global.h"
 
-/* Who speaks the messages of this room. A message is left out when the player is its speaker. */
-enum
-{
-    PL_ID_MSG_212 = 2,
-    PL_ID_MSG_216 = 5,
-    PL_ID_MSG_214 = 9
-};
-
 /* Behind the last entry of a list. */
 #define LIST_END 0xff
 
@@ -75,7 +67,7 @@ void cEv011_003::Event_End()
     Scenario->call_Msg(207, 0);
     Scenario->call_Msg(208, 0);
     Scenario->call_Msg(209, 0);
-    if (PlCtrl.pPl->getId() != PL_ID_MSG_212)
+    if (PlCtrl.pPl->getId() != LORD_YUKIMURA) /* a message is left out when the player is its speaker */
         Scenario->call_Msg(212, 0);
     pEmGroupInfo->unitDispSet(8, 1);
     for (u8 i = 0; dieTime[i] != LIST_END; i += 2)
@@ -98,7 +90,7 @@ void cEv011_003::Event_FinalEnd()
     pEmGroupInfo->Unit_warp_Unit(9, pos);
     Scenario->revive_Dead_or_Alive(9, 1);
     Scenario->revive_Chara_range(10, 1);
-    pEmGroupInfo->setNaviMapEffect(9, 5);
+    pEmGroupInfo->setNaviMapEffect(9, cEmGroupInfo::NAVI_EFFECT_SHORT);
 }
 
 void cEv011_004::Event_End()
@@ -111,7 +103,7 @@ void cEv011_005::Event_End()
     pEmGroupInfo->unitNaviMapDispSet(33, 1, 1);
     if (!Flg_ck(Sys.roomFlag, r011::FLAG_MSG_33_34)) {
         Flg_on(Sys.roomFlag, r011::FLAG_MSG_33_34);
-        if (PlCtrl.pPl->getId() != PL_ID_MSG_216)
+        if (PlCtrl.pPl->getId() != LORD_SHINGEN)
             Scenario->call_Msg(216, 0);
     }
 }
@@ -122,7 +114,7 @@ void cEv011_006::Event_End()
     pEmGroupInfo->unitNaviMapDispSet(34, 1, 1);
     if (!Flg_ck(Sys.roomFlag, r011::FLAG_MSG_33_34)) {
         Flg_on(Sys.roomFlag, r011::FLAG_MSG_33_34);
-        if (PlCtrl.pPl->getId() != PL_ID_MSG_216)
+        if (PlCtrl.pPl->getId() != LORD_SHINGEN)
             Scenario->call_Msg(216, 0);
     }
 }
@@ -133,7 +125,7 @@ void cEv011_007::Event_End()
     pEmGroupInfo->unitNaviMapDispSet(35, 1, 1);
     if (!Flg_ck(Sys.roomFlag, r011::FLAG_MSG_35_36)) {
         Flg_on(Sys.roomFlag, r011::FLAG_MSG_35_36);
-        if (PlCtrl.pPl->getId() != PL_ID_MSG_214)
+        if (PlCtrl.pPl->getId() != LORD_SASUKE)
             Scenario->call_Msg(214, 0);
     }
 }
@@ -144,7 +136,7 @@ void cEv011_008::Event_End()
     pEmGroupInfo->unitNaviMapDispSet(36, 1, 1);
     if (!Flg_ck(Sys.roomFlag, r011::FLAG_MSG_35_36)) {
         Flg_on(Sys.roomFlag, r011::FLAG_MSG_35_36);
-        if (PlCtrl.pPl->getId() != PL_ID_MSG_214)
+        if (PlCtrl.pPl->getId() != LORD_SASUKE)
             Scenario->call_Msg(214, 0);
     }
 }

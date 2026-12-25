@@ -52,14 +52,14 @@ void cEv005_Hit_A::Event_End()
 void cEv005_Hit_B::Event_End()
 {
     Scenario->call_Msg(204, 0);
-    Scenario->revive_Hit_Obj_Event(1, 0);
+    Scenario->revive_Hit_Obj_Event(r005::FLAG_HIT_B, 0);
 }
 
 void cEv005_Hit_C::Event_End()
 {
     Scenario->call_Msg(205, 0);
     Flg_on(Sys.roomFlag, r005::FLAG_HIT_C);
-    Scenario->revive_Hit_Obj_Event(2, 0);
+    Scenario->revive_Hit_Obj_Event(r005::FLAG_EVT_HIT_C, 0);
 }
 
 void cEv005_BossAppear::Event_Init()
@@ -72,7 +72,7 @@ void cEv005_BossAppear::Event_Init()
 
 void cEv005_BossAppear::Event_End()
 {
-    Scenario->revive_Dead_or_Alive(4, 1);
+    Scenario->revive_Dead_or_Alive(r005::FLAG_BOSS_DIE, 1);
 }
 
 void cEv005_BossAppear::Event_FinalEnd()
@@ -82,7 +82,7 @@ void cEv005_BossAppear::Event_FinalEnd()
 
 void cEv005_BossDie::Event_End()
 {
-    Flg_on(Sys.roomFlag, 5);
+    Flg_on(Sys.roomFlag, r005::FLAG_WIN);
 }
 
 void cEv005_Win::Event_End()
@@ -106,15 +106,15 @@ r005::~r005()
 void r005::r_Initialize()
 {
     set_All_Event_Num(7);
-    set_Event(0, &evHitA, 0xffffffff, 0xffffffff, NULL);
-    set_Event(1, &evHitB, 0xffffffff, 0xffffffff, NULL);
-    set_Event(2, &evHitC, 0xffffffff, 0xffffffff, NULL);
-    set_Event(3, &evBossAppear, 2094, 2354, NULL);
-    set_Event(4, &evBossDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(5, &evWin, 0xffffffff, 0xffffffff, NULL);
-    set_Event(6, &evBossApproach, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(4, 1, 1);
-    set_Evt_Spflag(5, 1, 1);
+    set_Event(FLAG_EVT_HIT_A, &evHitA, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_HIT_B, &evHitB, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_EVT_HIT_C, &evHitC, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BOSS_APPEAR, &evBossAppear, 2094, 2354, NULL);
+    set_Event(FLAG_BOSS_DIE, &evBossDie, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BOSS_APPROACH, &evBossApproach, 0xffffffff, 0xffffffff, NULL);
+    set_Evt_Spflag(FLAG_BOSS_DIE, 1, 1);
+    set_Evt_Spflag(FLAG_WIN, 1, 1);
 
     CHRCHCKSETONLY deadOrAlive[1] = { { EM_BOSS, 4, 0 } };
     set_Dead_or_Alive(1, deadOrAlive);
@@ -181,10 +181,10 @@ void r005::MsgCtrl()
         Flg_off(Sys.roomFlag, FLAG_ALL_DIE_MSG);
         Flg_on(Sys.roomFlag, FLAG_BOSS_MSG);
     } else if (Flg_ck(Sys.roomFlag, FLAG_BOSS_MSG) && Game.get_pRoom()->get_pCockpit()->isMsgStacked(208) != 1) {
-        Flg_on(Sys.roomFlag, 3);
+        Flg_on(Sys.roomFlag, FLAG_BOSS_APPEAR);
         Flg_off(Sys.roomFlag, FLAG_BOSS_MSG);
     } else if (Flg_ck(Sys.roomFlag, FLAG_TIME_OVER_MSG) && Game.get_pRoom()->get_pCockpit()->isMsgStacked(210) != 1) {
-        Flg_on(Sys.roomFlag, 3);
+        Flg_on(Sys.roomFlag, FLAG_BOSS_APPEAR);
         Flg_off(Sys.roomFlag, FLAG_TIME_OVER_MSG);
     } else if (Flg_ck(Sys.roomFlag, FLAG_BGM_MSG) && Game.get_pRoom()->get_pCockpit()->isMsgStacked(213) != 1) {
         Scenario->change_StageBGM(33, 60, 100, 1);
@@ -217,7 +217,7 @@ void r005::UnitCtrl()
             UnitSet(12);
             call_Msg(211, 0);
         }
-        pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, 5);
+        pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, cEmGroupInfo::NAVI_EFFECT_SHORT);
     }
 }
 
@@ -322,7 +322,7 @@ void r005::UnitSet(u32 no)
             pEmGroupInfo->Unit_warp_Unit(UNIT_BOSS, bossPos[GameRnd() & 3]);
             pEmGroupInfo->unitDispSet(UNIT_BOSS, 1);
             pEmGroupInfo->unitNaviMapDispSet(UNIT_BOSS, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, 5);
+            pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, cEmGroupInfo::NAVI_EFFECT_SHORT);
             Flg_on(Sys.roomFlag, FLAG_BOSS_SET);
         }
         break;

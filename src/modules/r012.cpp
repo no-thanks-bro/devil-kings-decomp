@@ -49,7 +49,7 @@ void cEv012_BridgeOpen::Event_End()
     pEmGroupInfo->Set_MaviWall(0, 0, true);
     Game.get_pRoom()->get_pCockpit()->sendMsg(203, 0xffff, 0xffff);
     Game.get_pRoom()->get_pCockpit()->sendMsg(204, 0xffff, 0xffff);
-    Scenario->Set_TimeEvent(11, 720);
+    Scenario->Set_TimeEvent(r012::FLAG_PANEL, 720);
 }
 
 void cEv012_GateOpen::Event_End()
@@ -68,14 +68,14 @@ void cEv012_Akechi_Warp::Event_End()
 {
     pEmGroupInfo->Event_RootCancel_Unit(UNIT_AKECHI);
     pEmGroupInfo->Unit_warp_Unit(UNIT_AKECHI, Goal_Pos);
-    Flg_on(Sys.roomFlag, 4);
+    Flg_on(Sys.roomFlag, r012::FLAG_AKECHI_ARRIVE);
 }
 
 void cEv012_Akechi_Arrive::Event_End()
 {
-    pEmGroupInfo->setNaviMapEffect(UNIT_AKECHI, 0xff);
+    pEmGroupInfo->setNaviMapEffect(UNIT_AKECHI, cEmGroupInfo::NAVI_EFFECT_NONE);
     pEmGroupInfo->Set_MaviGoal(0, Goal_Pos, 0);
-    Scenario->revive_Hit_Obj_Event(3, 0);
+    Scenario->revive_Hit_Obj_Event(r012::FLAG_AKECHI_WARP, 0);
     Akechi_root = 0;
     pEmGroupInfo->unitDispSet(7, 1);
     pEmGroupInfo->unitDispSet(8, 1);
@@ -87,8 +87,8 @@ void cEv012_Akechi_Arrive::Event_End()
     Game.get_pRoom()->get_pCockpit()->sendMsg(210, 0xffff, 0xffff);
     Game.get_pRoom()->get_pCockpit()->sendMsg(211, 0xffff, 0xffff);
     if (!apprAkechi) {
-        Scenario->revive_Chara_range(5, 0);
-        Scenario->revive_Chara_range(6, 1);
+        Scenario->revive_Chara_range(r012::FLAG_APPR_AKECHI0, 0);
+        Scenario->revive_Chara_range(r012::FLAG_APPR_AKECHI1, 1);
     }
 }
 
@@ -150,15 +150,15 @@ void r012::r_Initialize()
     set_StMsg(201, UNIT_AKECHI);
     set_StMsg(202, -1);
     set_All_Event_Num(10);
-    set_Event(1, &evBridgeOpen, 2256, 2330, NULL);
-    set_Event(2, &evGateOpen, 2258, 2332, NULL);
-    set_Event(3, &evAkechiWarp, 0xffffffff, 0xffffffff, NULL);
-    set_Event(4, &evAkechiArrive, 0xffffffff, 0xffffffff, NULL);
-    set_Event(5, &evApprAkechi0, 2262, 2391, NULL);
-    set_Event(6, &evApprAkechi1, 2262, 2391, NULL);
-    set_Event(7, &evDisaAkechi, 0xffffffff, 0xffffffff, NULL);
-    set_Event(8, &evMikataMove, 0xffffffff, 0xffffffff, NULL);
-    set_Event(9, &evMikataAppr, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BRIDGE_OPEN, &evBridgeOpen, 2256, 2330, NULL);
+    set_Event(FLAG_GATE_OPEN, &evGateOpen, 2258, 2332, NULL);
+    set_Event(FLAG_AKECHI_WARP, &evAkechiWarp, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_AKECHI_ARRIVE, &evAkechiArrive, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_APPR_AKECHI0, &evApprAkechi0, 2262, 2391, NULL);
+    set_Event(FLAG_APPR_AKECHI1, &evApprAkechi1, 2262, 2391, NULL);
+    set_Event(FLAG_DISA_AKECHI, &evDisaAkechi, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_MIKATA_MOVE, &evMikataMove, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_MIKATA_APPR, &evMikataAppr, 0xffffffff, 0xffffffff, NULL);
 
     CHRCHCKSETONLY deadOrAlive[5] = { { 115, 1, 3 }, { 260, 2, 3 }, { 567, 7, 1 }, { 217, 8, 1 }, { 420, 9, 1 } };
     set_Dead_or_Alive(5, deadOrAlive);
@@ -209,14 +209,14 @@ void r012::r_Release()
 void r012::r_Move()
 {
     if (Akechi_root && get_Root_Move_flag(UNIT_AKECHI) == 2)
-        Flg_on(Sys.roomFlag, 4);
-    if (Flg_ck(Sys.roomFlag, 10)) {
+        Flg_on(Sys.roomFlag, FLAG_AKECHI_ARRIVE);
+    if (Flg_ck(Sys.roomFlag, FLAG_HIT_MSG)) {
         call_Msg(214, 0);
-        Flg_off(Sys.roomFlag, 10);
+        Flg_off(Sys.roomFlag, FLAG_HIT_MSG);
     }
-    if (Flg_ck(Sys.roomFlag, 11)) {
+    if (Flg_ck(Sys.roomFlag, FLAG_PANEL)) {
         setPanel();
-        Flg_off(Sys.roomFlag, 11);
+        Flg_off(Sys.roomFlag, FLAG_PANEL);
     }
     SuisyaMove();
 }
@@ -226,7 +226,7 @@ void r012::setPanel()
     Scenario->setMissionPanel(11, 0);
     pEmGroupInfo->Set_MaviGoal(0, Goal_Pos, 1);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_AKECHI, 1, 0, 10000.0f);
-    pEmGroupInfo->setNaviMapEffect(UNIT_AKECHI, 0);
+    pEmGroupInfo->setNaviMapEffect(UNIT_AKECHI, cEmGroupInfo::NAVI_EFFECT_OFF);
     Game.get_pRoom()->get_pCockpit()->sendMsg(205, UNIT_AKECHI, 0xffff);
     Game.get_pRoom()->get_pCockpit()->sendMsg(206, 0xffff, 0xffff);
     Game.get_pRoom()->get_pCockpit()->sendMsg(207, 0xffff, 0xffff);

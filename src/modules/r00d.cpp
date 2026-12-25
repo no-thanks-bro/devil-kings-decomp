@@ -171,8 +171,8 @@ void cEv00D_003::Event_End()
     Flg_on(Sys.roomFlag, r00d::FLAG_COUPLE_MSG);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_TOSHIIE, 2, 0, 0.32f);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_MATSU, 1, 0, 0.16f);
-    pEmGroupInfo->setNaviMapEffect(UNIT_TOSHIIE, 0);
-    pEmGroupInfo->setNaviMapEffect(UNIT_MATSU, 0);
+    pEmGroupInfo->setNaviMapEffect(UNIT_TOSHIIE, cEmGroupInfo::NAVI_EFFECT_OFF);
+    pEmGroupInfo->setNaviMapEffect(UNIT_MATSU, cEmGroupInfo::NAVI_EFFECT_OFF);
     Scenario->Set_TimeEvent(r00d::FLAG_COUPLE_WAY_0, 2100);
     Scenario->Set_TimeEvent(r00d::FLAG_COUPLE_WAY_1, 4200);
     VEC pos = { 1262.0f, 199.0f, 2134.0f, 0.0f };
@@ -209,8 +209,8 @@ void cEv00D_007::Event_Init()
 {
     dynamic_cast<r00d *>(Scenario.room)->BgmReq(BGM_COUPLE, 100, 180);
     Flg_on(Sys.roomFlag, r00d::FLAG_AREA_ALL_REQ);
-    pEmGroupInfo->setNaviMapEffect(UNIT_MATSU, 0xff);
-    pEmGroupInfo->setNaviMapEffect(UNIT_TOSHIIE, 0xff);
+    pEmGroupInfo->setNaviMapEffect(UNIT_MATSU, cEmGroupInfo::NAVI_EFFECT_NONE);
+    pEmGroupInfo->setNaviMapEffect(UNIT_TOSHIIE, cEmGroupInfo::NAVI_EFFECT_NONE);
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 0);
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_MATSU);
     if (info) {
@@ -435,7 +435,7 @@ void r00d::r_Move()
     }
     if (!Flg_ck(Sys.roomFlag, FLAG_MATSU_DIE) && !Flg_ck(Sys.roomFlag, FLAG_MATSU_ARRIVED) &&
         get_Root_Move_flag(UNIT_MATSU) == cEmGroupInfo::UNIT_ARRIVED) {
-        pEmGroupInfo->setNaviMapEffect(UNIT_MATSU, 5);
+        pEmGroupInfo->setNaviMapEffect(UNIT_MATSU, cEmGroupInfo::NAVI_EFFECT_SHORT);
         Flg_on(Sys.roomFlag, FLAG_MATSU_ARRIVED);
         if (!Flg_ck(Sys.roomFlag, FLAG_TOSHIIE_DONE) && !Flg_ck(Sys.roomFlag, FLAG_MATSU_DONE)) {
             cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_MATSU);
@@ -447,7 +447,7 @@ void r00d::r_Move()
         }
     }
     if (!Flg_ck(Sys.roomFlag, FLAG_TOSHIIE_ARRIVED) && get_Root_Move_flag(UNIT_TOSHIIE) == cEmGroupInfo::UNIT_ARRIVED) {
-        pEmGroupInfo->setNaviMapEffect(UNIT_TOSHIIE, 5);
+        pEmGroupInfo->setNaviMapEffect(UNIT_TOSHIIE, cEmGroupInfo::NAVI_EFFECT_SHORT);
         Flg_on(Sys.roomFlag, FLAG_TOSHIIE_ARRIVED);
     }
     if (!Flg_ck(Sys.roomFlag, FLAG_MET) && !Flg_ck(Sys.roomFlag, FLAG_MATSU_DIE) && !Flg_ck(Sys.roomFlag, FLAG_MEET_CANCEL)) {
@@ -466,8 +466,8 @@ void r00d::r_Move()
             } else {
                 pEmGroupInfo->Event_RootCancel_Unit(UNIT_MATSU);
                 pEmGroupInfo->Event_RootCancel_Unit(UNIT_TOSHIIE);
-                pEmGroupInfo->setNaviMapEffect(UNIT_MATSU, 0xff);
-                pEmGroupInfo->setNaviMapEffect(UNIT_TOSHIIE, 0xff);
+                pEmGroupInfo->setNaviMapEffect(UNIT_MATSU, cEmGroupInfo::NAVI_EFFECT_NONE);
+                pEmGroupInfo->setNaviMapEffect(UNIT_TOSHIIE, cEmGroupInfo::NAVI_EFFECT_NONE);
                 Flg_on(Sys.roomFlag, FLAG_MEET_CANCEL);
             }
         }
@@ -597,7 +597,7 @@ void r00d::MsgCtrl()
         if (pEmGroupInfo->getEmGroup_Unique_em_id(EM_MATSU)->flag & cEmGroupInfo::EM_INFO_DEAD) {
             BgmReq(BGM_COUPLE, 100, 180);
             Game.get_pRoom()->get_pCockpit()->endMapCouple(UNIT_TOSHIIE);
-            pEmGroupInfo->setNaviMapEffect(UNIT_TOSHIIE, 0xff);
+            pEmGroupInfo->setNaviMapEffect(UNIT_TOSHIIE, cEmGroupInfo::NAVI_EFFECT_NONE);
         } else {
             Flg_on(Sys.roomFlag, FLAG_APPR_COUPLE);
         }

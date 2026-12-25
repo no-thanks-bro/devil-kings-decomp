@@ -60,7 +60,7 @@ void cEm16::r0_init()
         if (firstSet == 1)
             spType = 1;
         if (spType == 0)
-            emType = EM_TYPE_1;
+            emType = EM_TYPE_SPEAR;
         if (wep00Ptr) {
             if (defMotFlg & _Motion::FLAG_MIRROR) {
                 wep00Ptr->attachParent(this, PARTS_HAND_R);
@@ -83,7 +83,7 @@ void cEm16::r0_init()
                 ((cEmWep *)wep01Ptr)->setOyaPtr(this);
             }
             em_base_wep_init();
-            if (EmCtrl.emTypeConv == 1)
+            if (EmCtrl.emTypeConv == cEmCtrl::EM_TYPE_CONV_HARD)
                 shieldLife = SHIELD_LIFE_CONV;
             else
                 shieldLife = SHIELD_LIFE;
@@ -394,13 +394,13 @@ void cEm16::em16_r1_move_tate_hakai()
         f32 (*mat)[4] = getPartsPtr(PARTS_HAND_R)->getWMat2();
         u32 eff;
         switch (Game.get_roomNo()) {
-        case 2:
+        case STAGE_ODAWARA:
             eff = EFF_SHIELD_BREAK_ROOM_2;
             break;
-        case 13:
+        case STAGE_ANEGAWA:
             eff = EFF_SHIELD_BREAK_ROOM_13;
             break;
-        case 15:
+        case STAGE_YAMAZAKI:
             eff = EFF_SHIELD_BREAK_ROOM_15;
             break;
         default:
@@ -409,7 +409,7 @@ void cEm16::em16_r1_move_tate_hakai()
         }
         effect_sys.emi_set(eff, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         spType = 0;
-        emType = EM_TYPE_1;
+        emType = EM_TYPE_SPEAR;
         SndSE.seReq3D(voiceBank(), SE_SHIELD_BREAK, pos, 0, 0, 0, 0);
         rno2++;
     }

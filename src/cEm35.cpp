@@ -424,7 +424,7 @@ void cEm35::Main()
     ryuhaAttackOn = 0;
     if (ryuhaTimer > 0)
         ryuhaTimer--;
-    emflg |= EMFLG_ON_MAT;
+    emflg |= EMFLG_ALWAYS_MOVE;
     if (rider && riding == 1) {
         scrSetTime = 0;
         emflg &= ~EMFLG_NO_HIT;

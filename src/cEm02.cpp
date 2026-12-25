@@ -9,7 +9,6 @@
 /* The archers and the soldiers with a gun; the other types are a cEm16. */
 enum
 {
-    ROOM_NO_DARK_ARROW = 10, /* here the burning arrows are dark */
     RNO2_NO_TAMA = 0x80      /* all things that fly are in use: it waits */
 };
 
@@ -426,7 +425,7 @@ void cEm02::em_Tobi_Shot()
     data.atk.no = 1;
     data.atk.kind = ATK_CK_WORK::ATK_KIND_NOKE;
     if (em02Flag & EM02_FLAG_FIRE) {
-        if (Game.get_roomNo() == ROOM_NO_DARK_ARROW)
+        if (Game.get_roomNo() == STAGE_HONNOUJI_B) /* here the burning arrows are dark */
             data.atk.attr = ATK_CK_WORK::ATK_ATTR_DARK;
         else
             data.atk.attr = ATK_CK_WORK::ATK_ATTR_FIRE;

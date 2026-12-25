@@ -727,7 +727,7 @@ void cEnemyHuman::umaMaeProc()
         EmCtrl.EmMoveCore(uma);
     }
     if (emBaseFlg & EMBASEFLG_YUKIDAMA) {
-        if (emflgOld & EMFLG_ON_MAT_KEEP) {
+        if (emflgOld & EMFLG_MOVED) {
             attachParent(onMatObj, onMatPartsNo);
             pos[0] = 0.0f;
             pos[1] = 0.0f;
@@ -740,7 +740,7 @@ void cEnemyHuman::umaMaeProc()
         }
     }
     if (emBaseFlg & EMBASEFLG_SUITORI) {
-        if (emflgOld & EMFLG_ON_MAT_KEEP) {
+        if (emflgOld & EMFLG_MOVED) {
             pos[0] = 0.0f;
             pos[1] = -11.0f;
             pos[2] = 12.0f;
@@ -776,7 +776,7 @@ void cEnemyHuman::yukidamaEndSet()
     emBaseFlg &= ~EMBASEFLG_YUKIDAMA;
     emBaseFlg &= ~(u32)EMBASEFLG_ON_MAT;
     emBaseFlg &= ~EMBASEFLG_FIXED;
-    emflg &= ~EMFLG_ON_MAT;
+    emflg &= ~EMFLG_ALWAYS_MOVE;
     PartsInit();
 }
 
@@ -802,7 +802,7 @@ void cEnemyHuman::suitoriEndSet()
     emBaseFlg &= ~EMBASEFLG_SUITORI;
     emBaseFlg &= ~(u32)EMBASEFLG_ON_MAT;
     emBaseFlg &= ~EMBASEFLG_FIXED;
-    emflg &= ~EMFLG_ON_MAT;
+    emflg &= ~EMFLG_ALWAYS_MOVE;
 }
 
 void cEnemyHuman::suitoriStartSet()
@@ -921,19 +921,19 @@ void cEnemyHuman::setOnMat(cObj *obj, u32 partsNo, f32 *, f32 *, u8 *flag)
 void cEnemyHuman::setYukidama(cObj *obj, u32 partsNo, u8 *flag)
 {
     switch (emType) {
-    case 16:
-    case 18:
-    case 19:
-    case 20:
-    case 21:
-    case 22:
-    case 24:
-    case 25:
-    case 26:
+    case EM_TYPE_SHIELD:
+    case EM_TYPE_CANNON:
+    case EM_TYPE_HAMMER:
+    case EM_TYPE_TOSSHIN:
+    case EM_TYPE_FIRE:
+    case EM_TYPE_BOMB:
+    case EM_TYPE_MACHINE:
+    case EM_TYPE_OBJECT:
+    case EM_TYPE_KIBA:
     case 27:
     case 28:
-    case 35:
-    case 36:
+    case EM_TYPE_UMA:
+    case EM_TYPE_EMPL:
         return;
     }
     if (isEmDie())
@@ -943,25 +943,25 @@ void cEnemyHuman::setYukidama(cObj *obj, u32 partsNo, u8 *flag)
     setOnMat(obj, partsNo, zero, zero, flag);
     emBaseFlg |= EMBASEFLG_YUKIDAMA;
     emBaseFlg |= EMBASEFLG_ON_MAT | EMBASEFLG_FIXED;
-    emflg |= EMFLG_ON_MAT;
+    emflg |= EMFLG_ALWAYS_MOVE;
 }
 
 int cEnemyHuman::setSuitori(cObj *obj, u32 partsNo, u8 *flag)
 {
     switch (emType) {
-    case 16:
-    case 18:
-    case 19:
-    case 20:
-    case 21:
-    case 22:
-    case 24:
-    case 25:
-    case 26:
+    case EM_TYPE_SHIELD:
+    case EM_TYPE_CANNON:
+    case EM_TYPE_HAMMER:
+    case EM_TYPE_TOSSHIN:
+    case EM_TYPE_FIRE:
+    case EM_TYPE_BOMB:
+    case EM_TYPE_MACHINE:
+    case EM_TYPE_OBJECT:
+    case EM_TYPE_KIBA:
     case 27:
     case 28:
-    case 35:
-    case 36:
+    case EM_TYPE_UMA:
+    case EM_TYPE_EMPL:
         return 0;
     }
     if (isEmDie())
@@ -993,7 +993,7 @@ int cEnemyHuman::setSuitori(cObj *obj, u32 partsNo, u8 *flag)
     setOnMat(obj, partsNo, ofs, ofs, flag);
     emBaseFlg |= EMBASEFLG_SUITORI;
     emBaseFlg |= EMBASEFLG_ON_MAT | EMBASEFLG_FIXED;
-    emflg |= EMFLG_ON_MAT;
+    emflg |= EMFLG_ALWAYS_MOVE;
     return 1;
 }
 

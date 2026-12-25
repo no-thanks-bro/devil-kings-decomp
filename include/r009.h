@@ -121,6 +121,17 @@ public:
     /* The events and states of the room (SYSTEM_WORK::roomFlag). */
     enum FLAG
     {
+        /* each of these starts the event of its number (set_Event) */
+        FLAG_ENGUN00 = 0,
+        FLAG_ENGUN01 = 1,
+        FLAG_ENGUN02 = 2,
+        FLAG_ENGUN03 = 3,
+        FLAG_MASA_TOUJOU01 = 5,
+        FLAG_DOOR = 7,
+        FLAG_DIE00 = 9,
+        FLAG_DIE01 = 10,
+        FLAG_PANE = 12,
+        FLAG_EVT_CK = 13,
         FLAG_MASA_TOUJOU_00 = 4,
         FLAG_MASA_TOUJOU_02 = 6,
         FLAG_UMA_OTI = 8,

@@ -16,10 +16,8 @@ class cObj;
 
 #define PL_AIR_SPEED (120.0f * 0.01f) /* cPl::airSpeed of every player. GUESS: in percent */
 
-/* The numbers of the players that the rooms ask for. */
 enum PL_ID
 {
-    PL_ID_SNOW = 2, /* stands at places of its own when it has won: yuki_win_pos_tbl */
     PL_ID_MAX = 16
 };
 

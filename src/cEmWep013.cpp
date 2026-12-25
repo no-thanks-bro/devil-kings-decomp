@@ -46,7 +46,7 @@ void cEmWep013::emWepR0_move()
             wingKind = WING_KIND_HATA;
         } else {
             owner = oyaPtr;
-            if (Game.get_pRoom()->armyTeki == 5)
+            if (Game.get_pRoom()->armyTeki == ARMY_HOUJO)
                 wingKind = WING_KIND_HOU;
             else
                 wingKind = WING_KIND_FLY;

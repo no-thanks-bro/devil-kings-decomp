@@ -63,7 +63,7 @@ void cEv006_TADAKATU_MOVE_0C::Event_End()
         pos[1] = GetPosY(pos, ATARI_GROUND);
         pEmGroupInfo->Unit_warp_Unit(UNIT_TADAKATU, pos);
     }
-    Scenario->revive_Chara_range(9, 0);
+    Scenario->revive_Chara_range(r006::FLAG_TADAKATU_MOVE0_D, 0);
 }
 
 cEv006_TADAKATU_MOVE_0D::cEv006_TADAKATU_MOVE_0D()
@@ -92,7 +92,7 @@ void cEv006_TADAKATU_MOVE_0D::Event_End()
         pos[1] = GetPosY(pos, ATARI_GROUND);
         pEmGroupInfo->Unit_warp_Unit(UNIT_TADAKATU, pos);
     }
-    Scenario->revive_Chara_range(8, 0);
+    Scenario->revive_Chara_range(r006::FLAG_TADAKATU_MOVE0_C, 0);
 }
 
 cEv006_EVT_01::cEv006_EVT_01()
@@ -115,7 +115,7 @@ cEv006_IEYASU_DIE::cEv006_IEYASU_DIE()
 
 void cEv006_IEYASU_DIE::Event_Init()
 {
-    Flg_on(Sys.roomFlag, 14);
+    Flg_on(Sys.roomFlag, r006::FLAG_WIN);
 }
 
 cEv006_TADAKATU_DIE::cEv006_TADAKATU_DIE()
@@ -149,7 +149,7 @@ void cEv006_GT_OP_00::Event_End()
     VEC pos = { 5593.42f, 625.84f, 1269.73f, 1.0f };
     pos[1] = GetPosY(pos, ATARI_GROUND);
     pEmGroupInfo->Unit_warp_Unit(UNIT_TADAKATU, pos);
-    pEmGroupInfo->setNaviMapEffect(UNIT_TADAKATU, 0);
+    pEmGroupInfo->setNaviMapEffect(UNIT_TADAKATU, cEmGroupInfo::NAVI_EFFECT_OFF);
     pEmGroupInfo->unitDispSet(UNIT_TADAKATU, 1);
     pEmGroupInfo->unitDispSet(0, 1);
     pEmGroupInfo->unitDispSet(11, 1);
@@ -254,7 +254,7 @@ void cEv006_GT_OP_04::Event_End()
     VEC pos = { 1090.0f, 117.39f, 1279.4f, 1.0f };
     pos[1] = GetPosY(pos, ATARI_GROUND);
     pEmGroupInfo->Unit_warp_Unit(UNIT_TADAKATU, pos);
-    Scenario->revive_Chara_range(6, 0);
+    Scenario->revive_Chara_range(r006::FLAG_TADAKATU02, 0);
 }
 
 void cEv006_GT_OP_04::Event_FinalEnd()
@@ -300,21 +300,21 @@ r006::~r006()
 void r006::r_Initialize()
 {
     set_All_Event_Num(15);
-    set_Event(0, &evGateOpen0, 2096, 2355, NULL);
-    set_Event(2, &evGateOpen2, 2206, 2303, NULL);
-    set_Event(3, &evGateOpen3, 2208, 2304, NULL);
-    set_Event(4, &evGateOpen4, 2210, 2305, NULL);
-    set_Event(5, &evEvt00, 0xffffffff, 0xffffffff, NULL);
-    set_Event(6, &evTadakatu02, 2098, 2356, NULL);
-    set_Event(8, &evTadakatuMove0C, 0xffffffff, 0xffffffff, NULL);
-    set_Event(9, &evTadakatuMove0D, 0xffffffff, 0xffffffff, NULL);
-    set_Event(11, &evIeyasu, 2100, 2357, NULL);
-    set_Event(12, &evIeyasuDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(13, &evTadakatuDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(14, &evWin, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(12, 1, 1);
-    set_Evt_Spflag(14, 1, 1);
-    set_Evt_Spflag(13, 1, 1);
+    set_Event(FLAG_GATE_OPEN0, &evGateOpen0, 2096, 2355, NULL);
+    set_Event(FLAG_GATE_OPEN2, &evGateOpen2, 2206, 2303, NULL);
+    set_Event(FLAG_GATE_OPEN3, &evGateOpen3, 2208, 2304, NULL);
+    set_Event(FLAG_GATE_OPEN4, &evGateOpen4, 2210, 2305, NULL);
+    set_Event(FLAG_EVT00, &evEvt00, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_TADAKATU02, &evTadakatu02, 2098, 2356, NULL);
+    set_Event(FLAG_TADAKATU_MOVE0_C, &evTadakatuMove0C, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_TADAKATU_MOVE0_D, &evTadakatuMove0D, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_IEYASU, &evIeyasu, 2100, 2357, NULL);
+    set_Event(FLAG_IEYASU_DIE, &evIeyasuDie, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_TADAKATU_DIE, &evTadakatuDie, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
+    set_Evt_Spflag(FLAG_IEYASU_DIE, 1, 1);
+    set_Evt_Spflag(FLAG_WIN, 1, 1);
+    set_Evt_Spflag(FLAG_TADAKATU_DIE, 1, 1);
 
     CHRCHCKSETONLY deadOrAlive[6] = { { 284, 0, 3 }, { 732, 2, 3 }, { 395, 3, 3 }, { 478, 4, 3 }, { EM_TADAKATU, 13, 1 }, { EM_IEYASU, 12, 1 } };
     set_Dead_or_Alive(6, deadOrAlive);
@@ -367,10 +367,10 @@ void r006::r_Move()
     if (m_pTadakatu->em->emflg & EMFLG_DIE_EVENT)
         Flg_on(Sys.roomFlag, FLAG_TADAKATU_DEAD);
     if (Flg_ck(Sys.roomFlag, FLAG_TADAKATU_DEAD)) {
-        revive_Chara_range(6, 0);
+        revive_Chara_range(FLAG_TADAKATU02, 0);
         revive_Chara_range(7, 0);
-        revive_Chara_range(8, 0);
-        revive_Chara_range(9, 0);
+        revive_Chara_range(FLAG_TADAKATU_MOVE0_C, 0);
+        revive_Chara_range(FLAG_TADAKATU_MOVE0_D, 0);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_TADAKATU_RAGE)) {
         rageTime++;
@@ -436,11 +436,11 @@ void r006::r_Move()
             Game.get_pRoom()->get_pCockpit()->sendMsg(220, 0xffff, 0xffff);
     }
     if (!Flg_ck(Sys.roomFlag, FLAG_TADAKATU_DEAD) && Flg_ck(Sys.roomFlag, FLAG_TADAKATU_APPEAR)) {
-        Flg_on(Sys.roomFlag, 6);
+        Flg_on(Sys.roomFlag, FLAG_TADAKATU02);
         Flg_off(Sys.roomFlag, FLAG_TADAKATU_APPEAR);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_ENGUN)) {
-        if (Game.get_pRoom()->get_pCockpit()->isMsgPlay(MSG_ENGUN) || !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_ENGUN)) {
+        if (MSG_BEGUN(MSG_ENGUN)) {
             pEmGroupInfo->unitDispSet(15, 1);
             pEmGroupInfo->unitNaviMapDispSet(15, 1, 1);
             if (GameRnd() < 200) {
@@ -475,7 +475,7 @@ void r006::r_Move()
         Flg_off(Sys.roomFlag, FLAG_GATE_0_MSG);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_GATE_0_MSG_END)) {
-        if (Game.get_pRoom()->get_pCockpit()->isMsgPlay(MSG_GATE_0_LAST) || !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_GATE_0_LAST)) {
+        if (MSG_BEGUN(MSG_GATE_0_LAST)) {
             pEmGroupInfo->unitNaviMapDispSet(12, 0, 1);
             pEmGroupInfo->unitNaviMapDispSet(13, 0, 1);
             Flg_off(Sys.roomFlag, FLAG_GATE_0_MSG_END);

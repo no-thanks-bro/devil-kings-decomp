@@ -205,7 +205,7 @@ void RoomBase::RoomBase_init()
         int id = pPl->getId();
         u32 no = Game.roomNo;
         evStageClear.set_Evt_ang_Cam(id * 2 + 1793, id + 1857);
-        if (id == PL_ID_SNOW)
+        if (id == LORD_YUKIMURA)
             evStageClear.set_EvtPos(yuki_win_pos_tbl[no]);
         else
             evStageClear.set_EvtPos(win_pos_tbl[no]);
@@ -221,7 +221,7 @@ void RoomBase::RoomBase_init()
         missionPanelTex[i] = NULL;
     evNameTex = NULL;
     u32 roomNo = Game.roomNo;
-    if (roomNo < 19) {
+    if (roomNo < STAGE_NUM) {
         Scenario->eventCamLoadBlock(roomNo + 2264);
         evNameTex = FileReadAlloc(roomNo + 194, cMemory::HEAP_DEFAULT, NULL);
         stageCSTex = FileReadAlloc(282, cMemory::HEAP_DEFAULT, NULL);
@@ -253,10 +253,10 @@ void RoomBase::RoomBase_init_startEvt()
     startEvtChannel = cADX::CHANNEL_NONE;
     if (startEvtStep == 1) {
         switch (roomNo) {
-        case 8:
+        case STAGE_HONNOUJI_A:
             startEvtChannel = Adx.changeStream(cADX::PURPOSE_EVENT, 166, 30, 0, cADX::FLAG_PAUSE, 100, 100.0f, 0.0f);
             break;
-        case 10:
+        case STAGE_HONNOUJI_B:
             startEvtChannel = Adx.changeStream(cADX::PURPOSE_EVENT, 168, 30, 0, cADX::FLAG_PAUSE, 100, 100.0f, 0.0f);
             break;
         default:
@@ -1545,7 +1545,7 @@ void RoomBase::check_StMsgEff()
     for (u32 i = 0; i < stMsgEffNum; i++) {
         if (stMsgEff[i].on == 1) {
             if (Game.get_pRoom()->get_pCockpit()->isMsgPlay(stMsgEff[i].msgNo)) {
-                pEmGroupInfo->setNaviMapEffect(stMsgEff[i].unitNo, 5);
+                pEmGroupInfo->setNaviMapEffect(stMsgEff[i].unitNo, cEmGroupInfo::NAVI_EFFECT_SHORT);
                 stMsgEff[i].on = 0;
             }
             found = 1;

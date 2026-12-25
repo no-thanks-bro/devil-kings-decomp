@@ -31,7 +31,7 @@ public:
     void Voice_call_jaku(); /* with a weak blow */
     void Voice_call_kyou(); /* with a strong one */
     void Voice_call_dash_atk();
-    cEm08() { setWorkType(0); }
+    cEm08() { setWorkType(WORK_TYPE_ZAKO); }
     virtual ~cEm08() {}
 
     u8 field_0x870[0x10]; /* 0x870 */

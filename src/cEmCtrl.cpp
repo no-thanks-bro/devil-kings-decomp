@@ -806,7 +806,7 @@ void cEmCtrl::getEmPlId(u8, u8 setNo)
     int j;
 
     groupNumMax = 0;
-    if (Game.GetRealDifficulty() == 2)
+    if (Game.GetRealDifficulty() == DIFFICULTY_HARD)
         emTypeConv = EM_TYPE_CONV_HARD;
     else
         emTypeConv = EM_TYPE_CONV_NONE;
@@ -852,23 +852,23 @@ int cEmCtrl::convEmType(u32 id, u32 conv)
         return id;
     case 1:
         switch (id) {
-        case 0:
-            id = 8;
+        case EM_TYPE_SWORD:
+            id = EM_TYPE_BUSYOU;
             break;
-        case 1:
-            id = 9;
+        case EM_TYPE_SPEAR:
+            id = EM_TYPE_BUSYOU_9;
             break;
-        case 5:
-            id = 14;
+        case EM_TYPE_5:
+            id = EM_TYPE_BUSYOU_14;
             break;
-        case 6:
-            id = 7;
+        case EM_TYPE_SHINOBI:
+            id = EM_TYPE_SHINOBI_2;
             break;
-        case 8:
-            id = 14;
+        case EM_TYPE_BUSYOU:
+            id = EM_TYPE_BUSYOU_14;
             break;
-        case 9:
-            id = 15;
+        case EM_TYPE_BUSYOU_9:
+            id = EM_TYPE_BUSYOU_15;
             break;
         case 28:
             break;
@@ -876,121 +876,121 @@ int cEmCtrl::convEmType(u32 id, u32 conv)
         return id;
     case 2:
         switch (id) {
-        case 0:
-            id = 6;
+        case EM_TYPE_SWORD:
+            id = EM_TYPE_SHINOBI;
             break;
-        case 1:
-            id = 6;
+        case EM_TYPE_SPEAR:
+            id = EM_TYPE_SHINOBI;
             break;
-        case 5:
-            id = 7;
+        case EM_TYPE_5:
+            id = EM_TYPE_SHINOBI_2;
             break;
-        case 6:
-            id = 7;
+        case EM_TYPE_SHINOBI:
+            id = EM_TYPE_SHINOBI_2;
             break;
-        case 8:
-            id = 7;
+        case EM_TYPE_BUSYOU:
+            id = EM_TYPE_SHINOBI_2;
             break;
-        case 9:
-            id = 7;
+        case EM_TYPE_BUSYOU_9:
+            id = EM_TYPE_SHINOBI_2;
             break;
-        case 10:
-            id = 7;
+        case EM_TYPE_BUSYOU_10:
+            id = EM_TYPE_SHINOBI_2;
             break;
-        case 11:
-            id = 7;
+        case EM_TYPE_BUSYOU_11:
+            id = EM_TYPE_SHINOBI_2;
             break;
-        case 12:
-            id = 7;
+        case EM_TYPE_BUSYOU_12:
+            id = EM_TYPE_SHINOBI_2;
             break;
-        case 13:
-            id = 7;
+        case EM_TYPE_BUSYOU_13:
+            id = EM_TYPE_SHINOBI_2;
             break;
-        case 14:
-            id = 7;
+        case EM_TYPE_BUSYOU_14:
+            id = EM_TYPE_SHINOBI_2;
             break;
-        case 15:
-            id = 7;
+        case EM_TYPE_BUSYOU_15:
+            id = EM_TYPE_SHINOBI_2;
             break;
         }
         return id;
     case 3:
         switch (id) {
-        case 0:
-            id = 22;
+        case EM_TYPE_SWORD:
+            id = EM_TYPE_BOMB;
             break;
-        case 1:
-            id = 22;
+        case EM_TYPE_SPEAR:
+            id = EM_TYPE_BOMB;
             break;
         }
         return id;
     case 4:
         switch (id) {
-        case 0:
-            id = 16;
+        case EM_TYPE_SWORD:
+            id = EM_TYPE_SHIELD;
             break;
-        case 1:
-            id = 16;
+        case EM_TYPE_SPEAR:
+            id = EM_TYPE_SHIELD;
             break;
         }
         return id;
     case 5:
         switch (id) {
-        case 0:
-            id = 20;
+        case EM_TYPE_SWORD:
+            id = EM_TYPE_TOSSHIN;
             break;
-        case 1:
-            id = 20;
+        case EM_TYPE_SPEAR:
+            id = EM_TYPE_TOSSHIN;
             break;
         }
         return id;
     case 6:
         switch (id) {
-        case 0:
-            id = 19;
+        case EM_TYPE_SWORD:
+            id = EM_TYPE_HAMMER;
             break;
-        case 1:
-            id = 19;
+        case EM_TYPE_SPEAR:
+            id = EM_TYPE_HAMMER;
             break;
         }
         return id;
     case 7:
         switch (id) {
-        case 0:
-            id = 23;
+        case EM_TYPE_SWORD:
+            id = EM_TYPE_NIGE;
             break;
-        case 1:
-            id = 23;
+        case EM_TYPE_SPEAR:
+            id = EM_TYPE_NIGE;
             break;
         }
         return id;
     case 8:
         switch (id) {
-        case 0:
-            id = 2;
+        case EM_TYPE_SWORD:
+            id = EM_TYPE_YUMI;
             break;
-        case 1:
-            id = 2;
+        case EM_TYPE_SPEAR:
+            id = EM_TYPE_YUMI;
             break;
         }
         return id;
     case 9:
         switch (id) {
-        case 0:
-            id = 25;
+        case EM_TYPE_SWORD:
+            id = EM_TYPE_OBJECT;
             break;
-        case 1:
-            id = 25;
+        case EM_TYPE_SPEAR:
+            id = EM_TYPE_OBJECT;
             break;
         }
         return id;
     case 10:
         switch (id) {
-        case 0:
-            id = 26;
+        case EM_TYPE_SWORD:
+            id = EM_TYPE_KIBA;
             break;
-        case 1:
-            id = 26;
+        case EM_TYPE_SPEAR:
+            id = EM_TYPE_KIBA;
             break;
         }
         return id;
@@ -1214,7 +1214,7 @@ void cEmCtrl::em_param_load()
         else
             emExt[i].atkFreq = 10;
     }
-    if (Game.GetRealDifficulty() == 2)
+    if (Game.GetRealDifficulty() == DIFFICULTY_HARD)
         emExt[EM_TYPE_MACHINE].hp = (u32)(emExt[EM_TYPE_MACHINE].hp * 1.5f);
     Memory.freeHeap(data, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1862);
 }
@@ -1312,7 +1312,7 @@ void cEmCtrl::Em_initialize()
                 group->info[j].initHp = 5;
                 group->info[j].flag |= cEmGroupInfo::EM_INFO_NO_DEL;
                 copyVec(em->pos, group->pos);
-                em->emflg |= EMFLG_ON_MAT;
+                em->emflg |= EMFLG_ALWAYS_MOVE;
                 em->Initialize();
                 break;
             }
@@ -1349,7 +1349,7 @@ void cEmCtrl::Em_initialize()
                     }
                     pl->Release();
                     group->info[k].em = pl;
-                    pl->emflg |= EMFLG_ON_MAT;
+                    pl->emflg |= EMFLG_ALWAYS_MOVE;
                     group->info[k].initHp = pl->getInitHp();
                     group->info[k].hp = pl->getInitHp();
                     group->info[k].flag |= cEmGroupInfo::EM_INFO_NO_DEL;
@@ -2188,150 +2188,150 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em = new (wepHeap, 0, SOURCE_FILE, 3309) cPlWep1600;
         em->emflg |= wepEmflg;
         break;
-    CASE_ZAKO(0):
+    CASE_ZAKO(EM_TYPE_SWORD):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3335) cEm17;
-        em->setEmType(0);
+        em->setEmType(EM_TYPE_SWORD);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(1):
+    CASE_ZAKO(EM_TYPE_SPEAR):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3358) cEm17;
-        em->setEmType(1);
+        em->setEmType(EM_TYPE_SPEAR);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(2):
+    CASE_ZAKO(EM_TYPE_YUMI):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3380) cEm17;
-        em->setEmType(2);
+        em->setEmType(EM_TYPE_YUMI);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(3):
+    CASE_ZAKO(EM_TYPE_YUMI_RENSYA):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3401) cEm17;
-        em->setEmType(3);
+        em->setEmType(EM_TYPE_YUMI_RENSYA);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(4):
+    CASE_ZAKO(EM_TYPE_TEPPOU):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3422) cEm17;
-        em->setEmType(4);
+        em->setEmType(EM_TYPE_TEPPOU);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(5):
+    CASE_ZAKO(EM_TYPE_5):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3445) cEm17;
-        em->setEmType(5);
+        em->setEmType(EM_TYPE_5);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(6):
+    CASE_ZAKO(EM_TYPE_SHINOBI):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3466) cEm17;
-        em->setEmType(6);
+        em->setEmType(EM_TYPE_SHINOBI);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(7):
+    CASE_ZAKO(EM_TYPE_SHINOBI_2):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3488) cEm17;
-        em->setEmType(7);
+        em->setEmType(EM_TYPE_SHINOBI_2);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(8):
+    CASE_ZAKO(EM_TYPE_BUSYOU):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3510) cEm17;
-        em->setEmType(8);
+        em->setEmType(EM_TYPE_BUSYOU);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(9):
+    CASE_ZAKO(EM_TYPE_BUSYOU_9):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3532) cEm17;
-        em->setEmType(9);
+        em->setEmType(EM_TYPE_BUSYOU_9);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(10):
+    CASE_ZAKO(EM_TYPE_BUSYOU_10):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3554) cEm17;
-        em->setEmType(10);
+        em->setEmType(EM_TYPE_BUSYOU_10);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(11):
+    CASE_ZAKO(EM_TYPE_BUSYOU_11):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3576) cEm17;
-        em->setEmType(11);
+        em->setEmType(EM_TYPE_BUSYOU_11);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(12):
+    CASE_ZAKO(EM_TYPE_BUSYOU_12):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3598) cEm17;
-        em->setEmType(12);
+        em->setEmType(EM_TYPE_BUSYOU_12);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(13):
+    CASE_ZAKO(EM_TYPE_BUSYOU_13):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3620) cEm17;
-        em->setEmType(13);
+        em->setEmType(EM_TYPE_BUSYOU_13);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(14):
+    CASE_ZAKO(EM_TYPE_BUSYOU_14):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3642) cEm17;
-        em->setEmType(14);
+        em->setEmType(EM_TYPE_BUSYOU_14);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(15):
+    CASE_ZAKO(EM_TYPE_BUSYOU_15):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3664) cEm17;
-        em->setEmType(15);
+        em->setEmType(EM_TYPE_BUSYOU_15);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(16):
+    CASE_ZAKO(EM_TYPE_SHIELD):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3686) cEm17;
-        em->setEmType(16);
+        em->setEmType(EM_TYPE_SHIELD);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(17):
+    CASE_ZAKO(EM_TYPE_HORN):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3708) cEm17;
-        em->setEmType(17);
+        em->setEmType(EM_TYPE_HORN);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(18):
+    CASE_ZAKO(EM_TYPE_CANNON):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3730) cEm17;
-        em->setEmType(18);
+        em->setEmType(EM_TYPE_CANNON);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(19):
+    CASE_ZAKO(EM_TYPE_HAMMER):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3753) cEm17;
-        em->setEmType(19);
+        em->setEmType(EM_TYPE_HAMMER);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(20):
+    CASE_ZAKO(EM_TYPE_TOSSHIN):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3776) cEm17;
-        em->setEmType(20);
+        em->setEmType(EM_TYPE_TOSSHIN);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(21):
+    CASE_ZAKO(EM_TYPE_FIRE):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3799) cEm17;
-        em->setEmType(21);
+        em->setEmType(EM_TYPE_FIRE);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(22):
+    CASE_ZAKO(EM_TYPE_BOMB):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3821) cEm17;
-        em->setEmType(22);
+        em->setEmType(EM_TYPE_BOMB);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(23):
+    CASE_ZAKO(EM_TYPE_NIGE):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3843) cEm17;
-        em->setEmType(23);
+        em->setEmType(EM_TYPE_NIGE);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(24):
+    CASE_ZAKO(EM_TYPE_MACHINE):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3865) cEm24;
-        em->setEmType(24);
+        em->setEmType(EM_TYPE_MACHINE);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(25):
+    CASE_ZAKO(EM_TYPE_OBJECT):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3888) cEm25;
-        em->setEmType(25);
+        em->setEmType(EM_TYPE_OBJECT);
         em->emflg |= EMFLG_NO_TARGET;
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(26):
+    CASE_ZAKO(EM_TYPE_KIBA):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3912) cEm26;
-        em->setEmType(26);
+        em->setEmType(EM_TYPE_KIBA);
         load = LOAD_ZAKO;
         break;
     CASE_ZAKO(27):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3934) cEm17;
-        em->setEmType(22);
+        em->setEmType(EM_TYPE_BOMB);
         load = LOAD_ZAKO;
         break;
     CASE_ZAKO(28):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3956) cEm17;
-        em->setEmType(17);
+        em->setEmType(EM_TYPE_HORN);
         load = LOAD_ZAKO;
         break;
     case EM_ID_WEP000:
@@ -3277,12 +3277,12 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
 int cEmCtrl::getEmWorkType(eEmId id)
 {
     switch (id) {
-    CASE_ZAKO(24):
-    CASE_ZAKO(25):
-    CASE_ZAKO(26):
-        return -1;
+    CASE_ZAKO(EM_TYPE_MACHINE):
+    CASE_ZAKO(EM_TYPE_OBJECT):
+    CASE_ZAKO(EM_TYPE_KIBA):
+        return WORK_TYPE_NONE;
     }
-    return 0;
+    return WORK_TYPE_ZAKO;
 }
 
 /* Loads the files of a weapon that all soldiers of its kind share. */
@@ -3752,85 +3752,85 @@ void cEmCtrl::CopyEm_Zako(eEmId id, cEnemy *em)
     em->emflg = 0;
     em->emflgOld = 0;
     switch (id) {
-    CASE_ZAKO(0):
+    CASE_ZAKO(EM_TYPE_SWORD):
         em->emType = 0;
         break;
-    CASE_ZAKO(1):
+    CASE_ZAKO(EM_TYPE_SPEAR):
         em->emType = 1;
         break;
-    CASE_ZAKO(2):
+    CASE_ZAKO(EM_TYPE_YUMI):
         em->emType = 2;
         break;
-    CASE_ZAKO(3):
+    CASE_ZAKO(EM_TYPE_YUMI_RENSYA):
         em->emType = 3;
         break;
-    CASE_ZAKO(4):
+    CASE_ZAKO(EM_TYPE_TEPPOU):
         em->emType = 4;
         break;
-    CASE_ZAKO(5):
+    CASE_ZAKO(EM_TYPE_5):
         em->emType = 5;
         break;
-    CASE_ZAKO(6):
+    CASE_ZAKO(EM_TYPE_SHINOBI):
         em->emType = 6;
         break;
-    CASE_ZAKO(7):
+    CASE_ZAKO(EM_TYPE_SHINOBI_2):
         em->emType = 7;
         break;
-    CASE_ZAKO(8):
+    CASE_ZAKO(EM_TYPE_BUSYOU):
         em->emType = 8;
         break;
-    CASE_ZAKO(9):
+    CASE_ZAKO(EM_TYPE_BUSYOU_9):
         em->emType = 9;
         break;
-    CASE_ZAKO(10):
+    CASE_ZAKO(EM_TYPE_BUSYOU_10):
         em->emType = 10;
         break;
-    CASE_ZAKO(11):
+    CASE_ZAKO(EM_TYPE_BUSYOU_11):
         em->emType = 11;
         break;
-    CASE_ZAKO(12):
+    CASE_ZAKO(EM_TYPE_BUSYOU_12):
         em->emType = 12;
         break;
-    CASE_ZAKO(13):
+    CASE_ZAKO(EM_TYPE_BUSYOU_13):
         em->emType = 13;
         break;
-    CASE_ZAKO(14):
+    CASE_ZAKO(EM_TYPE_BUSYOU_14):
         em->emType = 14;
         break;
-    CASE_ZAKO(15):
+    CASE_ZAKO(EM_TYPE_BUSYOU_15):
         em->emType = 15;
         break;
-    CASE_ZAKO(16):
+    CASE_ZAKO(EM_TYPE_SHIELD):
         em->emType = 16;
         break;
-    CASE_ZAKO(17):
+    CASE_ZAKO(EM_TYPE_HORN):
         em->emType = 17;
         break;
-    CASE_ZAKO(18):
+    CASE_ZAKO(EM_TYPE_CANNON):
         em->emType = 18;
         break;
-    CASE_ZAKO(19):
+    CASE_ZAKO(EM_TYPE_HAMMER):
         em->emType = 19;
         break;
-    CASE_ZAKO(20):
+    CASE_ZAKO(EM_TYPE_TOSSHIN):
         em->emType = 20;
         break;
-    CASE_ZAKO(21):
+    CASE_ZAKO(EM_TYPE_FIRE):
         em->emType = 21;
         break;
-    CASE_ZAKO(22):
+    CASE_ZAKO(EM_TYPE_BOMB):
         em->emType = 22;
         break;
-    CASE_ZAKO(23):
+    CASE_ZAKO(EM_TYPE_NIGE):
         em->emType = 23;
         break;
-    CASE_ZAKO(24):
+    CASE_ZAKO(EM_TYPE_MACHINE):
         em->emType = 24;
         break;
-    CASE_ZAKO(25):
+    CASE_ZAKO(EM_TYPE_OBJECT):
         em->emType = 25;
         break;
-    CASE_ZAKO(26):
+    CASE_ZAKO(EM_TYPE_KIBA):
         em->emType = 26;
         break;
     CASE_ZAKO(27):
@@ -3935,24 +3935,24 @@ int cEmCtrl::ckCopyMotoWork(eEmId id)
 int cEmCtrl::getArmyWeapon(eArmyId army)
 {
     switch (army) {
-    case 0:
-    case 8:
-    case 9:
+    case ARMY_ODA:
+    case ARMY_CHOSOGABE:
+    case ARMY_AKECHI:
         return EM_ID_WEP056;
-    case 1:
-    case 5:
-    case 10:
+    case ARMY_UESUGI:
+    case ARMY_HOUJO:
+    case ARMY_MOURI:
         return EM_ID_WEP058;
-    case 2:
-    case 4:
-    case 6:
-    case 12:
+    case ARMY_TAKEDA:
+    case ARMY_TOKUGAWA:
+    case ARMY_ITSUKI:
+    case ARMY_IMAGAWA:
         return EM_ID_WEP060;
-    case 3:
-    case 11:
-    case 13:
+    case ARMY_DATE:
+    case ARMY_SHIMADSU:
+    case ARMY_MAEDA:
         return EM_ID_WEP062;
-    case 7:
+    case ARMY_XAVIER:
         return EM_ID_WEP064;
     }
     return EM_ID_NONE;
@@ -4038,74 +4038,74 @@ void cEmCtrl::EnemyInit(cEmBase *em, u32)
     else if (em->emflg & EMFLG_ENEMY)
         army = Game.get_pRoom()->armyTeki;
     switch (em->getEmType()) {
-    case 0:
+    case EM_TYPE_SWORD:
         setStockWep(this, em, (eEmId)get_WepeID(EM_ID_WEP000, (eArmyId)army));
         break;
-    case 1:
+    case EM_TYPE_SPEAR:
         setStockWep(this, em, (eEmId)get_WepeID(EM_ID_WEP001, (eArmyId)army));
         break;
-    case 2:
-    case 3:
+    case EM_TYPE_YUMI:
+    case EM_TYPE_YUMI_RENSYA:
         setNewWep00(this, em, (eEmId)get_WepeID(EM_ID_WEP002, (eArmyId)army));
         break;
-    case 4:
+    case EM_TYPE_TEPPOU:
         setNewWep00(this, em, EM_ID_WEP005);
         break;
-    case 5:
+    case EM_TYPE_5:
         setStockWep(this, em, EM_ID_WEP016);
         break;
-    case 6:
-    case 7:
+    case EM_TYPE_SHINOBI:
+    case EM_TYPE_SHINOBI_2:
         setStockWep(this, em, (eEmId)get_WepeID(EM_ID_WEP004, (eArmyId)army));
         setNewWep01(this, em, (eEmId)get_WepeID(EM_ID_WEP013, (eArmyId)army));
         break;
-    case 8:
-    case 10:
-    case 12:
-    case 14:
+    case EM_TYPE_BUSYOU:
+    case EM_TYPE_BUSYOU_10:
+    case EM_TYPE_BUSYOU_12:
+    case EM_TYPE_BUSYOU_14:
         setStockWep(this, em, (eEmId)get_WepeID(EM_ID_WEP056, (eArmyId)army));
-        if (army == 9 && em->getEmType() == EM_TYPE_BUSYOU_14)
+        if (army == ARMY_AKECHI && em->getEmType() == EM_TYPE_BUSYOU_14)
             setNewWep01(this, em, (eEmId)get_WepeID(EM_ID_WEP013, (eArmyId)army));
         break;
-    case 9:
-    case 11:
-    case 13:
-    case 15:
+    case EM_TYPE_BUSYOU_9:
+    case EM_TYPE_BUSYOU_11:
+    case EM_TYPE_BUSYOU_13:
+    case EM_TYPE_BUSYOU_15:
         setStockWep(this, em, (eEmId)get_WepeID(EM_ID_WEP057, (eArmyId)army));
-        if (army == 9 && em->getEmType() == EM_TYPE_BUSYOU_15)
+        if (army == ARMY_AKECHI && em->getEmType() == EM_TYPE_BUSYOU_15)
             setNewWep01(this, em, (eEmId)get_WepeID(EM_ID_WEP013, (eArmyId)army));
         break;
-    case 16:
+    case EM_TYPE_SHIELD:
         setNewWep00(this, em, (eEmId)get_WepeID(EM_ID_WEP001, (eArmyId)army));
         setNewWep01(this, em, (eEmId)get_WepeID(EM_ID_WEP011, (eArmyId)army));
         break;
-    case 17:
+    case EM_TYPE_HORN:
         setNewWep00(this, em, (eEmId)get_WepeID(EM_ID_WEP006, (eArmyId)army));
-        if (army == 13)
+        if (army == ARMY_MAEDA)
             setNewWep01(this, em, (eEmId)get_WepeID(EM_ID_WEP013, (eArmyId)army));
         break;
-    case 18:
+    case EM_TYPE_CANNON:
         setNewWep00(this, em, EM_ID_WEP003);
         break;
-    case 19:
+    case EM_TYPE_HAMMER:
         setNewWep00(this, em, (eEmId)get_WepeID(EM_ID_WEP015, (eArmyId)army));
         break;
-    case 20:
+    case EM_TYPE_TOSSHIN:
         setNewWep00(this, em, (eEmId)get_WepeID(EM_ID_WEP009, (eArmyId)army));
         break;
-    case 21:
+    case EM_TYPE_FIRE:
         setNewWep00(this, em, EM_ID_WEP012);
         break;
-    case 22:
+    case EM_TYPE_BOMB:
         setNewWep00(this, em, EM_ID_WEP010);
         break;
-    case 23:
+    case EM_TYPE_NIGE:
         setNewWep00(this, em, EM_ID_WEP007);
         break;
-    case 26:
+    case EM_TYPE_KIBA:
         setStockWep(this, em, EM_ID_WEP001);
         break;
-    case 42:
+    case EM_TYPE_PL:
         break;
     }
     int blockNo = (int)(em->pos[2] / 200.0f) * cEmGroupInfo::BLOCK_NUM + (int)(em->pos[0] / 200.0f);
@@ -4122,27 +4122,27 @@ void cEmCtrl::emSE_Init(cEmBase *em)
         em->voiceNo = 220;
     } else {
         switch (em->emType) {
-        case 42:
+        case EM_TYPE_PL:
             scePrintf("VOICE NO ENEMY!!");
             break;
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 13:
-        case 14:
-        case 15:
-        case 16:
-        case 17:
-        case 22:
-        case 23:
+        case EM_TYPE_SWORD:
+        case EM_TYPE_SPEAR:
+        case EM_TYPE_YUMI:
+        case EM_TYPE_YUMI_RENSYA:
+        case EM_TYPE_TEPPOU:
+        case EM_TYPE_5:
+        case EM_TYPE_BUSYOU:
+        case EM_TYPE_BUSYOU_9:
+        case EM_TYPE_BUSYOU_10:
+        case EM_TYPE_BUSYOU_11:
+        case EM_TYPE_BUSYOU_12:
+        case EM_TYPE_BUSYOU_13:
+        case EM_TYPE_BUSYOU_14:
+        case EM_TYPE_BUSYOU_15:
+        case EM_TYPE_SHIELD:
+        case EM_TYPE_HORN:
+        case EM_TYPE_BOMB:
+        case EM_TYPE_NIGE:
             switch ((u8)(GameRnd() % 3)) {
             case 0:
                 em->voiceNo = 60;
@@ -4155,16 +4155,16 @@ void cEmCtrl::emSE_Init(cEmBase *em)
                 break;
             }
             break;
-        case 6:
-        case 7:
+        case EM_TYPE_SHINOBI:
+        case EM_TYPE_SHINOBI_2:
             em->voiceNo = 120;
             break;
-        case 18:
-        case 19:
+        case EM_TYPE_CANNON:
+        case EM_TYPE_HAMMER:
             em->voiceNo = 160;
             break;
-        case 20:
-        case 21:
+        case EM_TYPE_TOSSHIN:
+        case EM_TYPE_FIRE:
             em->voiceNo = 180;
             break;
         }
@@ -4249,19 +4249,19 @@ void cEmCtrl::emCamSort()
             while (pos) {
                 cEnemyHuman *other = pos->em;
 
-                if (((*em->getEmflg() & EMFLG_ON_MAT) && (*em->getEmflg() & EMFLG_EMPL)) || em->uma) {
+                if (((*em->getEmflg() & EMFLG_ALWAYS_MOVE) && (*em->getEmflg() & EMFLG_EMPL)) || em->uma) {
                     work = &moveWork[moveWorkNum++];
                     initMoveWork(work, em);
                     moveList.insert(pos, work);
                     inserted = 1;
                     break;
                 }
-                if (*em->getEmflg() & EMFLG_ON_MAT) {
+                if (*em->getEmflg() & EMFLG_ALWAYS_MOVE) {
                     if (*other->getEmflg() & EMFLG_EMPL) {
                         pos = pos->next;
                         continue;
                     }
-                    if (*other->getEmflg() & EMFLG_ON_MAT) {
+                    if (*other->getEmflg() & EMFLG_ALWAYS_MOVE) {
                         if (em->camDist < other->camDist) {
                             work = &moveWork[moveWorkNum++];
                             initMoveWork(work, em);
@@ -4276,9 +4276,9 @@ void cEmCtrl::emCamSort()
                         inserted = 1;
                         break;
                     }
-                } else if (*em->getEmflg() & EMFLG_ON_MAT_KEEP) {
+                } else if (*em->getEmflg() & EMFLG_MOVED) {
                     if (em->camDist < other->camDist) {
-                        if (!(*other->getEmflg() & EMFLG_ON_MAT)) {
+                        if (!(*other->getEmflg() & EMFLG_ALWAYS_MOVE)) {
                             work = &moveWork[moveWorkNum++];
                             initMoveWork(work, em);
                             moveList.insert(pos, work);
@@ -4286,7 +4286,7 @@ void cEmCtrl::emCamSort()
                             break;
                         }
                     } else {
-                        if (!(*other->getEmflg() & EMFLG_ON_MAT_KEEP)) {
+                        if (!(*other->getEmflg() & EMFLG_MOVED)) {
                             work = &moveWork[moveWorkNum++];
                             initMoveWork(work, em);
                             moveList.insert(pos, work);
@@ -4363,7 +4363,7 @@ void cEmCtrl::EmMove()
 /* Moves one enemy with its weapons. 1 = it is drawn. */
 int cEmCtrl::EmMoveCore(cEnemyHuman *em)
 {
-    em->emflg |= EMFLG_ON_MAT_KEEP;
+    em->emflg |= EMFLG_MOVED;
     em->state |= cObj::OBJ_ACTIVE;
     if (!Flg_ck(Sys.stopFlag, STOP_ENEMY)) {
         if (em->emBaseFlg & EMBASEFLG_OLD_POS) {
@@ -4467,7 +4467,7 @@ void cEmCtrl::EmMovePreparation()
     for (cEnemyHuman *em = EmCtrl.emArrayMoveBegin(); em; em = em->next) {
         em->canBattle = 0;
         em->emflgOld = em->emflg;
-        em->emflg &= ~EMFLG_ON_MAT_KEEP;
+        em->emflg &= ~EMFLG_MOVED;
         if ((em->emBaseFlg2 & EMBASEFLG2_ATK_STEP) && (em->emBaseFlg & EMBASEFLG_TARGET_PL) && (em->emflgOld & EMFLG_FRIEND)) {
             EM_EXT *ext = em->getEmExt();
 
@@ -4651,7 +4651,7 @@ void cEmCtrl::EmMdlMove()
                 }
                 if (em->getBasaraUpKeizokuTime())
                     basaraUpNum++;
-                if (!(em->emflg & EMFLG_ON_MAT_KEEP)) {
+                if (!(em->emflg & EMFLG_MOVED)) {
                     if (EmMoveCore(em)) {
                         emDrawNum++;
                         em->em_Hide_Off();
@@ -4833,44 +4833,44 @@ int cEmCtrl::retLife(u32 no)
 void cEmCtrl::EmArmyOnlyEmWepLoad(eArmyId army)
 {
     switch (army) {
-    case 0:
+    case ARMY_ODA:
         ObjLoad.mdbLoad(0xA67);
         ObjLoad.mdbLoad(0xA68);
         break;
-    case 9:
+    case ARMY_AKECHI:
         ObjLoad.mdbLoad(0xA7A);
         ObjLoad.mdbLoad(0xA7B);
         break;
-    case 8:
+    case ARMY_CHOSOGABE:
         ObjLoad.mdbLoad(0xA8B);
         ObjLoad.mdbLoad(0xA8C);
         break;
-    case 5:
+    case ARMY_HOUJO:
         ObjLoad.mdbLoad(0xA6F);
         ObjLoad.mdbLoad(0xA70);
         break;
-    case 1:
-    case 10:
+    case ARMY_UESUGI:
+    case ARMY_MOURI:
         ObjLoad.mdbLoad(0xA8D);
         ObjLoad.mdbLoad(0xA8E);
         break;
-    case 2:
-    case 4:
-    case 6:
-    case 12:
+    case ARMY_TAKEDA:
+    case ARMY_TOKUGAWA:
+    case ARMY_ITSUKI:
+    case ARMY_IMAGAWA:
         ObjLoad.mdbLoad(0xA8F);
         ObjLoad.mdbLoad(0xA90);
         break;
-    case 13:
+    case ARMY_MAEDA:
         ObjLoad.mdbLoad(0xA85);
         ObjLoad.mdbLoad(0xA86);
         break;
-    case 3:
-    case 11:
+    case ARMY_DATE:
+    case ARMY_SHIMADSU:
         ObjLoad.mdbLoad(0xA91);
         ObjLoad.mdbLoad(0xA92);
         break;
-    case 7:
+    case ARMY_XAVIER:
         ObjLoad.mdbLoad(0xA93);
         ObjLoad.mdbLoad(0xA94);
         break;
@@ -4924,11 +4924,11 @@ void cEmCtrl::EmDefaultEmWepLoad()
     EmArmyOnlyEmWepLoad((eArmyId)mikata);
     if (mikata != teki)
         EmArmyOnlyEmWepLoad((eArmyId)teki);
-    if (mikata == 6 || teki == 6) {
+    if (mikata == ARMY_ITSUKI || teki == ARMY_ITSUKI) {
         ObjLoad.mdbLoad(0xA5D);
         ObjLoad.mdbLoad(0xA61);
     }
-    if (mikata == 0 || teki == 0) {
+    if (mikata == ARMY_ODA || teki == ARMY_ODA) {
         ObjLoad.mdbLoad(0xA64);
         ObjLoad.mdbLoad(0xA65);
         ObjLoad.mdbLoad(0xA66);
@@ -4936,7 +4936,7 @@ void cEmCtrl::EmDefaultEmWepLoad()
         ObjLoad.mdbLoad(0xA6A);
         ObjLoad.mdbLoad(0xA6B);
     }
-    if (mikata == 5 || teki == 5) {
+    if (mikata == ARMY_HOUJO || teki == ARMY_HOUJO) {
         ObjLoad.mdbLoad(0xA6C);
         ObjLoad.mdbLoad(0xA6D);
         ObjLoad.mdbLoad(0xA6E);
@@ -4947,7 +4947,7 @@ void cEmCtrl::EmDefaultEmWepLoad()
         ObjLoad.mdbLoad(0xA75);
         ObjLoad.mdbLoad(0xA76);
     }
-    if (mikata == 9 || teki == 9) {
+    if (mikata == ARMY_AKECHI || teki == ARMY_AKECHI) {
         ObjLoad.mdbLoad(0xA77);
         ObjLoad.mdbLoad(0xA78);
         ObjLoad.mdbLoad(0xA79);
@@ -4958,7 +4958,7 @@ void cEmCtrl::EmDefaultEmWepLoad()
         ObjLoad.mdbLoad(0xA80);
         ObjLoad.mdbLoad(0xA81);
     }
-    if (mikata == 13 || teki == 13) {
+    if (mikata == ARMY_MAEDA || teki == ARMY_MAEDA) {
         ObjLoad.mdbLoad(0xA82);
         ObjLoad.mdbLoad(0xA83);
         ObjLoad.mdbLoad(0xA84);
@@ -5190,7 +5190,7 @@ void cEmCtrl::EmDataSetup(cEnemy *em)
     else if (em->getId() >= EM_ID_WEP_PL00 && em->getId() < EM_ID_WEP000)
         kind = em->check_EmPl() ? SETUP_EM_PL_WEP : SETUP_PL_WEP;
     else
-        kind = em->getWorkType() == 2 ? SETUP_EM_WEP : SETUP_EM;
+        kind = em->getWorkType() == WORK_TYPE_WEP ? SETUP_EM_WEP : SETUP_EM;
     if (em->check_EmPl()) {
         if (em->emflg & EMFLG_EMPL) {
             if (em->getId() - EM_ID_PL_TOP == Game.playerNo) {
@@ -5428,16 +5428,16 @@ int cEmCtrl::em_clip_ck(cEnemyHuman *em)
     em->emBaseFlg &= ~EMBASEFLG_CLIP;
     if (em->camDist > EmCtrl.camFadeDist) {
         em->emBaseFlg |= EMBASEFLG_CLIP;
-        if (em->emflg & EMFLG_ON_MAT)
+        if (em->emflg & EMFLG_ALWAYS_MOVE)
             return 1;
-        if (em->emflgOld & EMFLG_ON_MAT_KEEP)
+        if (em->emflgOld & EMFLG_MOVED)
             return 1;
         return 0;
     }
     if (CamWork.CheckViewVolumeXZEm(em->pos, 1.0f, 0) == 1)
         return 2;
     em->emBaseFlg |= EMBASEFLG_CLIP;
-    if (em->emflg & EMFLG_ON_MAT)
+    if (em->emflg & EMFLG_ALWAYS_MOVE)
         return 1;
     if (em->camDist < 50.0f)
         return 1;
@@ -5654,10 +5654,10 @@ void cEmCtrl::moveFirstCreate()
 
             if (id < EM_ID_UMA00) {
                 switch (id) {
-                CASE_ZAKO(24):
+                CASE_ZAKO(EM_TYPE_MACHINE):
                     effect_sys.loadEmiData(0xFEE);
                     break;
-                CASE_ZAKO(26):
+                CASE_ZAKO(EM_TYPE_KIBA):
                     effect_sys.loadEmiData(0xFEF);
                     break;
                 }
@@ -5677,7 +5677,7 @@ void cEmCtrl::moveFirstCreate()
             }
             zakoOrigin[num].setId((eEmId)id);
             EmDataSetup_ZAKO(&zakoOrigin[num], 0);
-            if (getEmWorkType((eEmId)id) == -1) {
+            if (getEmWorkType((eEmId)id) == WORK_TYPE_NONE) {
                 cParts *next = zakoOrigin[num].child;
 
                 while (next) {
@@ -5706,31 +5706,31 @@ void cEmCtrl::moveFirstCreate()
                 wepOriginNum++;
             }
         }
-        if (mikata == 0 || teki == 0) {
+        if (mikata == ARMY_ODA || teki == ARMY_ODA) {
             for (u32 j = 0; j < 8; j++) {
                 wepId[wepOriginNum] = EM_ID_WEP017 + j;
                 wepOriginNum++;
             }
         }
-        if (mikata == 5 || teki == 5) {
+        if (mikata == ARMY_HOUJO || teki == ARMY_HOUJO) {
             for (u32 j = 0; j < 11; j++) {
                 wepId[wepOriginNum] = EM_ID_WEP025 + j;
                 wepOriginNum++;
             }
         }
-        if (mikata == 9 || teki == 9) {
+        if (mikata == ARMY_AKECHI || teki == ARMY_AKECHI) {
             for (u32 j = 0; j < 11; j++) {
                 wepId[wepOriginNum] = EM_ID_WEP036 + j;
                 wepOriginNum++;
             }
         }
-        if (mikata == 13 || teki == 13) {
+        if (mikata == ARMY_MAEDA || teki == ARMY_MAEDA) {
             for (u32 j = 0; j < 9; j++) {
                 wepId[wepOriginNum] = EM_ID_WEP047 + j;
                 wepOriginNum++;
             }
         }
-        if (mikata == 6 || teki == 6) {
+        if (mikata == ARMY_ITSUKI || teki == ARMY_ITSUKI) {
             wepId[wepOriginNum] = EM_ID_WEP008;
             wepOriginNum++;
             wepId[wepOriginNum] = EM_ID_WEP014;
@@ -5913,7 +5913,7 @@ int cEmCtrl::getExpRate()
 int cEmCtrl::get_WepeID(eEmId id, eArmyId army)
 {
     switch (army) {
-    case 0:
+    case ARMY_ODA:
         switch (id) {
         case EM_ID_WEP000:
             return EM_ID_WEP017;
@@ -5941,7 +5941,7 @@ int cEmCtrl::get_WepeID(eEmId id, eArmyId army)
             return EM_ID_WEP024;
         }
         break;
-    case 5:
+    case ARMY_HOUJO:
         switch (id) {
         case EM_ID_WEP000:
             return EM_ID_WEP025;
@@ -5975,7 +5975,7 @@ int cEmCtrl::get_WepeID(eEmId id, eArmyId army)
             return EM_ID_WEP035;
         }
         break;
-    case 9:
+    case ARMY_AKECHI:
         switch (id) {
         case EM_ID_WEP000:
             return EM_ID_WEP036;
@@ -6009,7 +6009,7 @@ int cEmCtrl::get_WepeID(eEmId id, eArmyId army)
             return EM_ID_WEP046;
         }
         break;
-    case 13:
+    case ARMY_MAEDA:
         switch (id) {
         case EM_ID_WEP000:
             return EM_ID_WEP047;
@@ -6039,7 +6039,7 @@ int cEmCtrl::get_WepeID(eEmId id, eArmyId army)
             return EM_ID_WEP055;
         }
         break;
-    case 6:
+    case ARMY_ITSUKI:
         switch (id) {
         case EM_ID_WEP000:
             return EM_ID_WEP008;
@@ -6059,7 +6059,7 @@ int cEmCtrl::get_WepeID(eEmId id, eArmyId army)
             return EM_ID_WEP061;
         }
         break;
-    case 8:
+    case ARMY_CHOSOGABE:
         switch (id) {
         case EM_ID_WEP056:
         case EM_ID_WEP058:
@@ -6075,8 +6075,8 @@ int cEmCtrl::get_WepeID(eEmId id, eArmyId army)
             return EM_ID_WEP057;
         }
         break;
-    case 1:
-    case 10:
+    case ARMY_UESUGI:
+    case ARMY_MOURI:
         switch (id) {
         case EM_ID_WEP056:
         case EM_ID_WEP058:
@@ -6092,9 +6092,9 @@ int cEmCtrl::get_WepeID(eEmId id, eArmyId army)
             return EM_ID_WEP059;
         }
         break;
-    case 2:
-    case 4:
-    case 12:
+    case ARMY_TAKEDA:
+    case ARMY_TOKUGAWA:
+    case ARMY_IMAGAWA:
         switch (id) {
         case EM_ID_WEP056:
         case EM_ID_WEP058:
@@ -6110,8 +6110,8 @@ int cEmCtrl::get_WepeID(eEmId id, eArmyId army)
             return EM_ID_WEP061;
         }
         break;
-    case 3:
-    case 11:
+    case ARMY_DATE:
+    case ARMY_SHIMADSU:
         switch (id) {
         case EM_ID_WEP056:
         case EM_ID_WEP058:
@@ -6127,7 +6127,7 @@ int cEmCtrl::get_WepeID(eEmId id, eArmyId army)
             return EM_ID_WEP063;
         }
         break;
-    case 7:
+    case ARMY_XAVIER:
         switch (id) {
         case EM_ID_WEP056:
         case EM_ID_WEP058:
@@ -6195,14 +6195,14 @@ int cEmCtrl::ck_DemonArmy(s16 side)
         army = Game.get_pRoom()->armyMikata;
     else
         return 0;
-    if (army == 0 || army == 5 || army == 9)
+    if (army == ARMY_ODA || army == ARMY_HOUJO || army == ARMY_AKECHI)
         return 1;
     return 0;
 }
 
 int cEmCtrl::ckR010EmComData()
 {
-    return Game.get_pRoom()->armyMikata != 0;
+    return Game.get_pRoom()->armyMikata != ARMY_ODA;
 }
 
 /* A general lets his men attack in time frames. */

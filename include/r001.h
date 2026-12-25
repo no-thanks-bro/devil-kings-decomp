@@ -169,6 +169,13 @@ public:
     /* The flags of this room (SYSTEM_WORK::roomFlag). 0 to 5 are its events. */
     enum FLAG
     {
+        /* each of these starts the event of its number (set_Event) */
+        FLAG_DOOR0 = 0,
+        FLAG_DOOR1 = 1,
+        FLAG_ITSUKI_APPR0 = 2,
+        FLAG_ITSUKI_DIE0 = 3,
+        FLAG_ITSUKI_APPR1 = 4,
+        FLAG_ITSUKI_DIE1 = 5,
         FLAG_SNOW_ON = 6, /* the quiet snow begins */
         FLAG_SNOW_OFF = 7,
         FLAG_STORM_ON = 8,

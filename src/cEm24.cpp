@@ -15,13 +15,6 @@
 #include "sub.h"
 #include "sub_draw.h"
 
-enum
-{
-    ROOM_007 = 7,
-    ROOM_013 = 13,
-    ROOM_014 = 14
-};
-
 /* Its parts */
 enum
 {
@@ -152,11 +145,11 @@ void cEm24::r0_init()
     em_base_init();
     setRno01(R0_MOVE, R1_MOVE);
     capVu0UnitVector(centerPos);
-    if (Game.get_roomNo() == ROOM_007)
+    if (Game.get_roomNo() == STAGE_SHIKOKU)
         copyVec(centerPos, Em24_CenterPos[0]);
-    else if (Game.get_roomNo() == ROOM_013)
+    else if (Game.get_roomNo() == STAGE_ANEGAWA)
         copyVec(centerPos, Em24_CenterPos[1]);
-    else if (Game.get_roomNo() == ROOM_014)
+    else if (Game.get_roomNo() == STAGE_XAVIER)
         copyVec(centerPos, Em24_CenterPos[2]);
     em_base_wep_init();
     kamaOn = 0;
@@ -168,9 +161,9 @@ void cEm24::r0_init()
     pPl = PlCtrl.pPl;
     arrowTime = 0;
     oldSeqFlag = 0;
-    if (Game.get_roomNo() == ROOM_014)
+    if (Game.get_roomNo() == STAGE_XAVIER)
         clutNo = 1;
-    else if (Game.get_roomNo() == ROOM_007)
+    else if (Game.get_roomNo() == STAGE_SHIKOKU)
         clutNo = 2;
     else
         clutNo = 0;

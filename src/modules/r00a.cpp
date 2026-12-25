@@ -131,15 +131,15 @@ void cEv00a_OpenGate02::Event_FinalEnd()
 void cEv00a_BossAppear::Event_Init()
 {
     Scenario->change_StageBGM(48, 100, 220, 1);
-    Scenario->Cancel_TimeEvent(8);
-    Scenario->Cancel_TimeEvent(9);
-    Scenario->Cancel_TimeEvent(10);
+    Scenario->Cancel_TimeEvent(r00a::FLAG_MSG_0);
+    Scenario->Cancel_TimeEvent(r00a::FLAG_MSG_1);
+    Scenario->Cancel_TimeEvent(r00a::FLAG_AKECHI_MESSAGE);
 }
 
 void cEv00a_BossAppear::Event_End()
 {
-    Scenario->revive_Dead_or_Alive(2, 1);
-    pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, 5);
+    Scenario->revive_Dead_or_Alive(r00a::FLAG_EVT_BOSS_DIE, 1);
+    pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, cEmGroupInfo::NAVI_EFFECT_SHORT);
     pEmGroupInfo->unitDispSet(24, 1);
     pEmGroupInfo->unitDispSet(25, 1);
     pEmGroupInfo->unitDispSet(26, 1);
@@ -180,7 +180,7 @@ void cEv00a_Win::Event_End()
 
 void cEv00a_Destroy01_A::Event_End()
 {
-    Scenario->Set_TimeEvent(5, 600);
+    Scenario->Set_TimeEvent(r00a::FLAG_DESTROY01_B, 600);
 }
 
 void cEv00a_Destroy01_B::Event_End()
@@ -195,7 +195,7 @@ void cEv00a_Destroy01_B::Event_End()
 
 void cEv00a_Destroy06_A::Event_End()
 {
-    Scenario->Set_TimeEvent(7, 600);
+    Scenario->Set_TimeEvent(r00a::FLAG_DESTROY06_B, 600);
 }
 
 void cEv00a_Destroy06_B::Event_End()
@@ -230,19 +230,19 @@ r00a::~r00a()
 void r00a::r_Initialize()
 {
     set_All_Event_Num(11);
-    set_Event(0, &evOpenGate02, 2222, 2313, NULL);
-    set_Event(1, &evBossAppear, 2124, 2367, NULL);
-    set_Event(2, &evBossDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(3, &evWin, 0xffffffff, 0xffffffff, NULL);
-    set_Event(4, &evDestroy01A, 0xffffffff, 0xffffffff, NULL);
-    set_Event(5, &evDestroy01B, 0xffffffff, 0xffffffff, NULL);
-    set_Event(6, &evDestroy06A, 0xffffffff, 0xffffffff, NULL);
-    set_Event(7, &evDestroy06B, 0xffffffff, 0xffffffff, NULL);
-    set_Event(8, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
-    set_Event(9, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
-    set_Event(10, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(2, 1, 1);
-    set_Evt_Spflag(3, 1, 1);
+    set_Event(FLAG_OPEN_GATE02, &evOpenGate02, 2222, 2313, NULL);
+    set_Event(FLAG_BOSS_APPEAR, &evBossAppear, 2124, 2367, NULL);
+    set_Event(FLAG_EVT_BOSS_DIE, &evBossDie, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BOSS_DIE, &evWin, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DESTROY01_A, &evDestroy01A, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DESTROY01_B, &evDestroy01B, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DESTROY06_A, &evDestroy06A, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DESTROY06_B, &evDestroy06B, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_MSG_0, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_MSG_1, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_AKECHI_MESSAGE, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
+    set_Evt_Spflag(FLAG_EVT_BOSS_DIE, 1, 1);
+    set_Evt_Spflag(FLAG_BOSS_DIE, 1, 1);
 
     CHRCHCKSETONLY deadOrAlive[4] = { { 20, 0, 3 }, { 108, 2, 0 }, { 20, 4, 1 }, { 75, 6, 1 } };
     set_Dead_or_Alive(4, deadOrAlive);
@@ -297,9 +297,9 @@ void r00a::StartEvt_End()
     g_rScr->SetEvClip(0);
     for (i = MDL_CASTLE; i < MDL_CASTLE_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_On();
-    Scenario->Set_TimeEvent(8, 3600);
-    Scenario->Set_TimeEvent(9, 10800);
-    Scenario->Set_TimeEvent(10, 18000);
+    Scenario->Set_TimeEvent(FLAG_MSG_0, 3600);
+    Scenario->Set_TimeEvent(FLAG_MSG_1, 10800);
+    Scenario->Set_TimeEvent(FLAG_AKECHI_MESSAGE, 18000);
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
 }
 

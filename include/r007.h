@@ -126,6 +126,11 @@ public:
     /* States of the battle in SYSTEM_WORK::roomFlag, behind the numbers of the events. */
     enum FLAG
     {
+        /* each of these starts the event of its number (set_Event) */
+        FLAG_ATAT_SET = 1,
+        FLAG_BOSS_SET = 2,
+        FLAG_ATAT_DIE = 3,
+        FLAG_BOSS_DIE = 4,
         FLAG_BATTERY = 6,          /* the battery has begun to fire */
         FLAG_BATTERY_END = 7,
         FLAG_START_MSG_END = 9,    /* the messages at the start are over */

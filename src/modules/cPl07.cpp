@@ -1406,7 +1406,7 @@ int cPl07::setHomingData(cEnemy **list, MTX target, u16 num)
             continue;
         if (!Dest_ck(pos, ang[1], em->pos, PI / 4.0f))
             continue;
-        if (!(em->emflgOld & EMFLG_ON_MAT_KEEP))
+        if (!(em->emflgOld & EMFLG_MOVED))
             continue;
         copyVec(start, pos);
         copyVec(emPos, em->pos);

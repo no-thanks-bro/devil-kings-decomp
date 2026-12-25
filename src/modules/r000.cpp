@@ -60,14 +60,14 @@ u16 gl_r000_ckYuki;
 
 void cEv000_ApprYukimura::Event_End()
 {
-    pEmGroupInfo->setNaviMapEffect(UNIT_YUKIMURA, 5);
+    pEmGroupInfo->setNaviMapEffect(UNIT_YUKIMURA, cEmGroupInfo::NAVI_EFFECT_SHORT);
     if (Gr00_Dead_or_Escape == 1)
         pEmGroupInfo->set_NotCallMsg(EM_YUKIMURA, 1);
 }
 
 void cEv000_ApprSasuke::Event_End()
 {
-    pEmGroupInfo->setNaviMapEffect(UNIT_SASUKE, 5);
+    pEmGroupInfo->setNaviMapEffect(UNIT_SASUKE, cEmGroupInfo::NAVI_EFFECT_SHORT);
     if (Gr00_Dead_or_Escape == 1)
         pEmGroupInfo->set_NotCallMsg(EM_SASUKE, 1);
     pEmGroupInfo->unitDispSet(UNIT_NINJA_0, 1);
@@ -77,15 +77,15 @@ void cEv000_ApprSasuke::Event_End()
 void cEv000_ApprShingen_0::Event_Init()
 {
     Scenario->change_StageBGM(40, 100, 180, 1);
-    pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_0, 0xff);
-    pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_1, 0xff);
-    pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_2, 0xff);
+    pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_0, cEmGroupInfo::NAVI_EFFECT_NONE);
+    pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_1, cEmGroupInfo::NAVI_EFFECT_NONE);
+    pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_2, cEmGroupInfo::NAVI_EFFECT_NONE);
 }
 
 void cEv000_ApprShingen_0::Event_End()
 {
     EmCtrl.emDrawMax = 18;
-    pEmGroupInfo->setNaviMapEffect(UNIT_SHINGEN, 5);
+    pEmGroupInfo->setNaviMapEffect(UNIT_SHINGEN, cEmGroupInfo::NAVI_EFFECT_SHORT);
     if (Gr00_Dead_or_Escape == 1)
         pEmGroupInfo->set_NotCallMsg(EM_SHINGEN, 1);
     Global_EventFlag |= EVT_SHINGEN;
@@ -113,7 +113,7 @@ void cEv000_ApprShingen_1::Event_Init()
 
 void cEv000_ApprShingen_1::Event_End()
 {
-    pEmGroupInfo->setNaviMapEffect(UNIT_SHINGEN, 5);
+    pEmGroupInfo->setNaviMapEffect(UNIT_SHINGEN, cEmGroupInfo::NAVI_EFFECT_SHORT);
     if (Gr00_Dead_or_Escape == 1)
         pEmGroupInfo->set_NotCallMsg(EM_SHINGEN, 1);
     Global_EventFlag |= EVT_SHINGEN;
@@ -130,7 +130,7 @@ void cEv000_DisaYukimura::Event_End()
     }
     if (!(Global_EventFlag & EVT_URA_GATE)) {
         roomFlgOn(r000::FLAG_YUKIMURA_MSG);
-        Scenario->revive_Hit_Obj_Event(12, 0);
+        Scenario->revive_Hit_Obj_Event(r000::FLAG_URA_GATE, 0);
     }
 }
 
@@ -167,7 +167,7 @@ void cEv000_GT_OP_00::Event_End()
     mdl = pScrSetWork->mdl[r000::MDL_GATE_OPEN];
     mdl->Forced_Hide_Off();
     Scenario->call_GateOpMsg(0);
-    Scenario->revive_Hit_Obj_Event(12, 0);
+    Scenario->revive_Hit_Obj_Event(r000::FLAG_URA_GATE, 0);
 }
 
 void cEv000_GT_OP_00::Event_FinalEnd()
@@ -206,9 +206,9 @@ void cEv000_ApprEnemy::Event_FinalEnd()
 
 void cEv000_Denrei_Arrive::Event_Init()
 {
-    pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_0, 0xff);
-    pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_1, 0xff);
-    pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_2, 0xff);
+    pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_0, cEmGroupInfo::NAVI_EFFECT_NONE);
+    pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_1, cEmGroupInfo::NAVI_EFFECT_NONE);
+    pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_2, cEmGroupInfo::NAVI_EFFECT_NONE);
 }
 
 void cEv000_Denrei_Arrive::Event_End()
@@ -216,8 +216,8 @@ void cEv000_Denrei_Arrive::Event_End()
     VEC pos = { 1500.0f, 0.0f, 1800.0f, 1.0f };
 
     pEmGroupInfo->Unit_warp_Unit(UNIT_SHINGEN, pos);
-    Scenario->revive_Chara_range(2, 0);
-    Scenario->revive_Chara_range(3, 1);
+    Scenario->revive_Chara_range(r000::FLAG_EVT_APPR_SHINGEN, 0);
+    Scenario->revive_Chara_range(r000::FLAG_APPR_SHINGEN1, 1);
     Global_EventFlag |= EVT_DENREI;
     pEmGroupInfo->unitDispSet(UNIT_GUARD, 1);
     pEmGroupInfo->unitDispSet(UNIT_GUARD + 1, 1);
@@ -262,7 +262,7 @@ void cEv000_Fog_In::Event_Init()
 void cEv000_Fog_In::Event_End()
 {
     Fog_flag = 1;
-    Scenario->revive_Hit_Obj_Event(10, 0);
+    Scenario->revive_Hit_Obj_Event(r000::FLAG_FOG_IN, 0);
     Scenario->Set_TimeEvent(r000::FLAG_MIKATA_START_0, 600);
     Game.get_pRoom()->get_pCockpit()->sendMsg(219, 0xffff, 0xffff);
     Game.get_pRoom()->get_pCockpit()->sendMsg(220, 0xffff, 0xffff);
@@ -351,20 +351,20 @@ void r000::r_Initialize()
         camShingen = 0xffffffff;
     }
     set_All_Event_Num(13);
-    set_Event(0, &evApprYukimura, 2050, 2335, NULL);
-    set_Event(1, &evApprSasuke, 2070, 2344, NULL);
-    set_Event(2, &evApprShingen0, 2064, 2341, NULL);
-    set_Event(3, &evApprShingen1, 2062, 2340, NULL);
-    set_Event(4, &evDisaYukimura, evtYukimura, camYukimura, NULL);
-    set_Event(5, &evDisaSasuke, evtSasuke, camSasuke, NULL);
-    set_Event(6, &evDisaShingen, evtShingen, camShingen, NULL);
-    set_Event(7, &evGateOpen, 2172, 2283, NULL);
-    set_Event(8, &evApprEnemy, 2068, 2343, NULL);
-    set_Event(9, &evDenreiArrive, 2054, 2337, NULL);
-    set_Event(10, &evFogIn, 2056, 2338, NULL);
-    set_Event(11, &evFogOut, 2060, 2284, NULL);
-    set_Event(12, &evUraGate, 2172, 2283, NULL);
-    set_Evt_Spflag(6, 1, 1);
+    set_Event(FLAG_APPR_YUKIMURA, &evApprYukimura, 2050, 2335, NULL);
+    set_Event(FLAG_APPR_SASUKE, &evApprSasuke, 2070, 2344, NULL);
+    set_Event(FLAG_EVT_APPR_SHINGEN, &evApprShingen0, 2064, 2341, NULL);
+    set_Event(FLAG_APPR_SHINGEN1, &evApprShingen1, 2062, 2340, NULL);
+    set_Event(FLAG_DISA_YUKIMURA, &evDisaYukimura, evtYukimura, camYukimura, NULL);
+    set_Event(FLAG_DISA_SASUKE, &evDisaSasuke, evtSasuke, camSasuke, NULL);
+    set_Event(FLAG_DISA_SHINGEN, &evDisaShingen, evtShingen, camShingen, NULL);
+    set_Event(FLAG_EVT_GATE, &evGateOpen, 2172, 2283, NULL);
+    set_Event(FLAG_EVT_ENEMY, &evApprEnemy, 2068, 2343, NULL);
+    set_Event(FLAG_EVT_DENREI, &evDenreiArrive, 2054, 2337, NULL);
+    set_Event(FLAG_FOG_IN, &evFogIn, 2056, 2338, NULL);
+    set_Event(FLAG_EVT_FOG_OUT, &evFogOut, 2060, 2284, NULL);
+    set_Event(FLAG_URA_GATE, &evUraGate, 2172, 2283, NULL);
+    set_Evt_Spflag(FLAG_DISA_SHINGEN, 1, 1);
 
     CHRCHCKSETONLY charaRange[4] = { { EM_YUKIMURA, 0, 1 }, { EM_SASUKE, 1, 1 }, { EM_SHINGEN, 2, 1 }, { EM_SHINGEN, 3, 0 } };
     set_Chara_range(4, charaRange);
@@ -496,9 +496,9 @@ void r000::r_Move()
         pEmGroupInfo->unitNaviMapDispSet(UNIT_ENEMY_0, 1, 1);
         pEmGroupInfo->unitNaviMapDispSet(UNIT_ENEMY_1, 1, 1);
         pEmGroupInfo->unitNaviMapDispSet(UNIT_ENEMY_2, 1, 1);
-        pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_0, 0);
-        pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_1, 0);
-        pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_2, 0);
+        pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_0, cEmGroupInfo::NAVI_EFFECT_OFF);
+        pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_1, cEmGroupInfo::NAVI_EFFECT_OFF);
+        pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_2, cEmGroupInfo::NAVI_EFFECT_OFF);
         Game.get_pRoom()->get_pCockpit()->sendMsg(211, 0xffff, 0xffff);
         Game.get_pRoom()->get_pCockpit()->sendMsg(212, 0xffff, 0xffff);
     }

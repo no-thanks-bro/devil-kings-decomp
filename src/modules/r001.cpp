@@ -98,13 +98,13 @@ void r001::r_Initialize()
     set_StMsg(201, -1);
     set_StMsg(202, UNIT_ITSUKI);
     set_All_Event_Num(6);
-    set_Event(0, &evDoor0, 2174, 2285, NULL);
-    set_Event(1, &evDoor1, 2176, 2286, NULL);
-    set_Event(2, &evItsukiAppr0, 2072, 2345, NULL);
-    set_Event(3, &evItsukiDie0, 2178, 2287, NULL);
-    set_Event(4, &evItsukiAppr1, 2074, 2346, NULL);
-    set_Event(5, &evItsukiDie1, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(5, 1, 1);
+    set_Event(FLAG_DOOR0, &evDoor0, 2174, 2285, NULL);
+    set_Event(FLAG_DOOR1, &evDoor1, 2176, 2286, NULL);
+    set_Event(FLAG_ITSUKI_APPR0, &evItsukiAppr0, 2072, 2345, NULL);
+    set_Event(FLAG_ITSUKI_DIE0, &evItsukiDie0, 2178, 2287, NULL);
+    set_Event(FLAG_ITSUKI_APPR1, &evItsukiAppr1, 2074, 2346, NULL);
+    set_Event(FLAG_ITSUKI_DIE1, &evItsukiDie1, 0xffffffff, 0xffffffff, NULL);
+    set_Evt_Spflag(FLAG_ITSUKI_DIE1, 1, 1);
     for (int i = UNIT_RESCUE; i < 37; i++) {
         pEmGroupInfo->unitDispSet(i, 0);
         pEmGroupInfo->unitNaviMapDispSet(i, 0, 1);
@@ -237,8 +237,8 @@ void r001::r001_check_eventA()
         pEmGroupInfo->Event_RootStart_Unit(UNIT_MARCH_1, 2, 0, 1.0f);
         Flg_on(Sys.roomFlag, FLAG_MARCH_0);
         Flg_on(Sys.roomFlag, FLAG_MARCH_1);
-        pEmGroupInfo->setNaviMapEffect(UNIT_MARCH_0, 5);
-        pEmGroupInfo->setNaviMapEffect(UNIT_MARCH_1, 5);
+        pEmGroupInfo->setNaviMapEffect(UNIT_MARCH_0, cEmGroupInfo::NAVI_EFFECT_SHORT);
+        pEmGroupInfo->setNaviMapEffect(UNIT_MARCH_1, cEmGroupInfo::NAVI_EFFECT_SHORT);
         Flg_off(Sys.roomFlag, FLAG_MARCH_WAIT);
     }
 }
@@ -248,7 +248,7 @@ void r001::r001_check_eventB()
     if (Flg_ck(Sys.roomFlag, FLAG_HIT_B)) {
         Set_TimeEvent(FLAG_AMBUSH_B, 120);
         Set_TimeEvent(FLAG_CALM_B, 600);
-        revive_Chara_range(2, 1);
+        revive_Chara_range(FLAG_ITSUKI_APPR0, 1);
         Flg_on(Sys.roomFlag, FLAG_SNOW_OFF);
         Flg_on(Sys.roomFlag, FLAG_STORM_ON);
         Flg_off(Sys.roomFlag, FLAG_HIT_B);

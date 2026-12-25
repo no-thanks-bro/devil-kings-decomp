@@ -85,13 +85,13 @@ static f32 smallGearDir = 1.0f;
 
 void cR004_Ev05::Event_End()
 {
-    Scenario->Cancel_TimeEvent(0);
+    Scenario->Cancel_TimeEvent(r004::FLAG_DOOR0_DEMO);
     Scenario->Cancel_TimeEvent(r004::FLAG_DOOR_0_MSG);
 }
 
 void cR004_Ev13::Event_End()
 {
-    Scenario->Cancel_TimeEvent(5);
+    Scenario->Cancel_TimeEvent(r004::FLAG_DOOR2_DEMO);
     Scenario->Cancel_TimeEvent(r004::FLAG_DOOR_2_MSG);
 }
 
@@ -102,14 +102,14 @@ void cR004_DOOR0_DEMO::Event_Init()
 
 void cR004_DOOR0_DEMO::Event_End()
 {
-    Flg_on(Sys.roomFlag, 1);
+    Flg_on(Sys.roomFlag, r004::FLAG_DOOR0);
     Flg_on(Sys.roomFlag, r004::FLAG_DOOR_0_OPEN);
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
 }
 
 void cR004_DOOR0_DEMO::Event_FinalEnd()
 {
-    Flg_on(Sys.roomFlag, 8);
+    Flg_on(Sys.roomFlag, r004::FLAG_DOOR_NAVI);
 }
 
 void cR004_DOOR0::Event_End()
@@ -127,14 +127,14 @@ void cR004_DOOR1_DEMO::Event_Init()
 
 void cR004_DOOR1_DEMO::Event_End()
 {
-    Flg_on(Sys.roomFlag, 4);
+    Flg_on(Sys.roomFlag, r004::FLAG_DOOR1);
     Flg_on(Sys.roomFlag, r004::FLAG_DOOR_1_OPEN);
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
 }
 
 void cR004_DOOR1_DEMO::Event_FinalEnd()
 {
-    Flg_on(Sys.roomFlag, 8);
+    Flg_on(Sys.roomFlag, r004::FLAG_DOOR_NAVI);
 }
 
 void cR004_DOOR1::Event_Init()
@@ -158,14 +158,14 @@ void cR004_DOOR2_DEMO::Event_Init()
 
 void cR004_DOOR2_DEMO::Event_End()
 {
-    Flg_on(Sys.roomFlag, 6);
+    Flg_on(Sys.roomFlag, r004::FLAG_DOOR2);
     Flg_on(Sys.roomFlag, r004::FLAG_DOOR_2_OPEN);
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
 }
 
 void cR004_DOOR2_DEMO::Event_FinalEnd()
 {
-    Flg_on(Sys.roomFlag, 8);
+    Flg_on(Sys.roomFlag, r004::FLAG_DOOR_NAVI);
 }
 
 void cR004_DOOR2::Event_End()
@@ -187,7 +187,7 @@ void cR004_DOOR_NAVI::Event_End()
         pEmGroupInfo->Set_MaviWall(r004::MDL_DOOR_0, 0, true);
         Flg_on(Sys.roomFlag, r004::FLAG_DOOR_0_UNIT);
         if (!Flg_ck(Sys.roomFlag, r004::FLAG_EM_DIE_ENOUGH)) {
-            pEmGroupInfo->setNaviMapEffect(6, 0);
+            pEmGroupInfo->setNaviMapEffect(6, cEmGroupInfo::NAVI_EFFECT_OFF);
             Scenario->call_Msg(MSG_DOOR_0_UNIT, 0);
             Scenario->call_Msg(204, 0);
         }
@@ -197,7 +197,7 @@ void cR004_DOOR_NAVI::Event_End()
         pEmGroupInfo->Set_MaviWall(r004::MDL_DOOR_1, 0, true);
         Flg_on(Sys.roomFlag, r004::FLAG_DOOR_1_UNIT);
         if (!Flg_ck(Sys.roomFlag, r004::FLAG_EM_DIE_ENOUGH)) {
-            pEmGroupInfo->setNaviMapEffect(5, 0);
+            pEmGroupInfo->setNaviMapEffect(5, cEmGroupInfo::NAVI_EFFECT_OFF);
             Scenario->call_Msg(MSG_DOOR_1_UNIT, 0);
             Scenario->call_Msg(206, 0);
             Scenario->call_Msg(207, 0);
@@ -209,8 +209,8 @@ void cR004_DOOR_NAVI::Event_End()
         pEmGroupInfo->Set_MaviWall(r004::MDL_DOOR_2B, 0, true);
         Flg_on(Sys.roomFlag, r004::FLAG_DOOR_2_UNIT);
         if (!Flg_ck(Sys.roomFlag, r004::FLAG_EM_DIE_ENOUGH)) {
-            pEmGroupInfo->setNaviMapEffect(7, 0);
-            pEmGroupInfo->setNaviMapEffect(8, 0);
+            pEmGroupInfo->setNaviMapEffect(7, cEmGroupInfo::NAVI_EFFECT_OFF);
+            pEmGroupInfo->setNaviMapEffect(8, cEmGroupInfo::NAVI_EFFECT_OFF);
             Scenario->call_Msg(MSG_DOOR_2_UNIT, 0);
             Scenario->call_Msg(209, 0);
             Scenario->call_Msg(210, 0);
@@ -223,34 +223,34 @@ void cR004_BOSS_READY::Event_End()
     int opened = 0;
 
     if (!Flg_ck(Sys.roomFlag, r004::FLAG_DOOR_0_OPEN)) {
-        Flg_on(Sys.roomFlag, 0);
-        Scenario->Cancel_TimeEvent(0);
+        Flg_on(Sys.roomFlag, r004::FLAG_DOOR0_DEMO);
+        Scenario->Cancel_TimeEvent(r004::FLAG_DOOR0_DEMO);
         Scenario->Cancel_TimeEvent(r004::FLAG_DOOR_0_MSG);
         opened = 1;
     }
     if (!Flg_ck(Sys.roomFlag, r004::FLAG_DOOR_1_OPEN)) {
         if (opened) {
             Flg_on(Sys.roomFlag, r004::FLAG_DOOR_1_OPEN);
-            Flg_on(Sys.roomFlag, 4);
+            Flg_on(Sys.roomFlag, r004::FLAG_DOOR1);
         } else {
-            Flg_on(Sys.roomFlag, 3);
+            Flg_on(Sys.roomFlag, r004::FLAG_DOOR1_DEMO);
             opened = 1;
         }
-        Scenario->Cancel_TimeEvent(3);
+        Scenario->Cancel_TimeEvent(r004::FLAG_DOOR1_DEMO);
         Scenario->Cancel_TimeEvent(r004::FLAG_DOOR_1_MSG);
     }
     if (!Flg_ck(Sys.roomFlag, r004::FLAG_DOOR_2_OPEN)) {
         if (opened) {
             Flg_on(Sys.roomFlag, r004::FLAG_DOOR_2_OPEN);
-            Flg_on(Sys.roomFlag, 6);
+            Flg_on(Sys.roomFlag, r004::FLAG_DOOR2);
         } else {
-            Flg_on(Sys.roomFlag, 5);
+            Flg_on(Sys.roomFlag, r004::FLAG_DOOR2_DEMO);
         }
-        Scenario->Cancel_TimeEvent(5);
+        Scenario->Cancel_TimeEvent(r004::FLAG_DOOR2_DEMO);
         Scenario->Cancel_TimeEvent(r004::FLAG_DOOR_2_MSG);
     }
     for (u8 i = 0; i < 10; i++)
-        pEmGroupInfo->setNaviMapEffect(i, 0xff);
+        pEmGroupInfo->setNaviMapEffect(i, cEmGroupInfo::NAVI_EFFECT_NONE);
 }
 
 void cR004_BOSS_SET::Event_Init()
@@ -263,7 +263,7 @@ void cR004_BOSS_SET::Event_End()
     VEC bossPos[2] = { { 2200.0f, 0.0f, 1600.0f, 1.0f }, { 1500.0f, 0.0f, 1200.0f, 1.0f } };
 
     Scenario->call_Msg(MSG_BOSS, 0);
-    Scenario->revive_Dead_or_Alive(9, 1);
+    Scenario->revive_Dead_or_Alive(r004::FLAG_BOSS_DIE, 1);
     pEmGroupInfo->Unit_warp_Unit(UNIT_BOSS, bossPos[GameRnd() & 1]);
     pEmGroupInfo->unitDispSet(UNIT_BOSS, 1);
     for (int i = UNIT_BOSS_GUARD; i < UNIT_BOSS_GUARD_END; i++)
@@ -322,19 +322,19 @@ void r004::r_Initialize()
     smallGearSpeed = 0.22f;
     smallGearSeCount = 0;
     set_All_Event_Num(16);
-    set_Event(2, &evDie0, 0xffffffff, 0xffffffff, NULL);
-    set_Event(7, &evDie1, 0xffffffff, 0xffffffff, NULL);
-    set_Event(0, &evDoor0Demo, 2198, 2299, NULL);
-    set_Event(1, &evDoor0, 0xffffffff, 0xffffffff, NULL);
-    set_Event(3, &evDoor1Demo, 2200, 2300, NULL);
-    set_Event(4, &evDoor1, 0xffffffff, 0xffffffff, NULL);
-    set_Event(5, &evDoor2Demo, 2202, 2301, NULL);
-    set_Event(6, &evDoor2, 0xffffffff, 0xffffffff, NULL);
-    set_Event(9, &evBossDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(14, &evBossReady, 0xffffffff, 0xffffffff, NULL);
-    set_Event(15, &evBossSet, 2092, 2353, NULL);
-    set_Event(8, &evDoorNavi, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(9, 1, 1);
+    set_Event(FLAG_DIE0, &evDie0, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DIE1, &evDie1, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DOOR0_DEMO, &evDoor0Demo, 2198, 2299, NULL);
+    set_Event(FLAG_DOOR0, &evDoor0, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DOOR1_DEMO, &evDoor1Demo, 2200, 2300, NULL);
+    set_Event(FLAG_DOOR1, &evDoor1, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DOOR2_DEMO, &evDoor2Demo, 2202, 2301, NULL);
+    set_Event(FLAG_DOOR2, &evDoor2, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BOSS_DIE, &evBossDie, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BOSS_READY, &evBossReady, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_EVT_BOSS_SET, &evBossSet, 2092, 2353, NULL);
+    set_Event(FLAG_DOOR_NAVI, &evDoorNavi, 0xffffffff, 0xffffffff, NULL);
+    set_Evt_Spflag(FLAG_BOSS_DIE, 1, 1);
     for (int i = 5; i < 10; i++) {
         pEmGroupInfo->unitDispSet(i, 0);
         pEmGroupInfo->unitNaviMapDispSet(i, 0, 1);
@@ -353,9 +353,9 @@ void r004::r_Initialize()
     Set_TimeEvent(FLAG_DOOR_0_MSG, 1800);
     Set_TimeEvent(FLAG_DOOR_1_MSG, 5400);
     Set_TimeEvent(FLAG_DOOR_2_MSG, 9000);
-    Set_TimeEvent(0, 3600);
-    Set_TimeEvent(3, 7200);
-    Set_TimeEvent(5, 10800);
+    Set_TimeEvent(FLAG_DOOR0_DEMO, 3600);
+    Set_TimeEvent(FLAG_DOOR1_DEMO, 7200);
+    Set_TimeEvent(FLAG_DOOR2_DEMO, 10800);
 
     pScrSetWork->mdl[MDL_DOOR_0_OPEN]->Forced_Hide_On();
     pScrSetWork->mdl[MDL_DOOR_1_OPEN]->Forced_Hide_On();
@@ -428,23 +428,23 @@ void r004::r_Move()
         Scenario->call_Msg(201, 0);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_NAVI_UNIT_0)) {
-        pEmGroupInfo->setNaviMapEffect(0, 0);
+        pEmGroupInfo->setNaviMapEffect(0, cEmGroupInfo::NAVI_EFFECT_OFF);
         Flg_off(Sys.roomFlag, FLAG_NAVI_UNIT_0);
         Set_TimeEvent(FLAG_NAVI_UNIT_1, 10);
     } else if (Flg_ck(Sys.roomFlag, FLAG_NAVI_UNIT_1)) {
-        pEmGroupInfo->setNaviMapEffect(1, 0);
+        pEmGroupInfo->setNaviMapEffect(1, cEmGroupInfo::NAVI_EFFECT_OFF);
         Flg_off(Sys.roomFlag, FLAG_NAVI_UNIT_1);
         Set_TimeEvent(FLAG_NAVI_UNIT_2, 10);
     } else if (Flg_ck(Sys.roomFlag, FLAG_NAVI_UNIT_2)) {
-        pEmGroupInfo->setNaviMapEffect(2, 0);
+        pEmGroupInfo->setNaviMapEffect(2, cEmGroupInfo::NAVI_EFFECT_OFF);
         Flg_off(Sys.roomFlag, FLAG_NAVI_UNIT_2);
         Set_TimeEvent(FLAG_NAVI_UNIT_3, 10);
     } else if (Flg_ck(Sys.roomFlag, FLAG_NAVI_UNIT_3)) {
-        pEmGroupInfo->setNaviMapEffect(3, 0);
+        pEmGroupInfo->setNaviMapEffect(3, cEmGroupInfo::NAVI_EFFECT_OFF);
         Flg_off(Sys.roomFlag, FLAG_NAVI_UNIT_3);
         Set_TimeEvent(FLAG_NAVI_UNIT_4, 10);
     } else if (Flg_ck(Sys.roomFlag, FLAG_NAVI_UNIT_4)) {
-        pEmGroupInfo->setNaviMapEffect(4, 0);
+        pEmGroupInfo->setNaviMapEffect(4, cEmGroupInfo::NAVI_EFFECT_OFF);
         Flg_off(Sys.roomFlag, FLAG_NAVI_UNIT_4);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_DOOR_0_MSG)) {
@@ -462,7 +462,7 @@ void r004::r_Move()
     if (!Flg_ck(Sys.roomFlag, FLAG_BOSS_SET) && Flg_ck(Sys.roomFlag, FLAG_EM_DIE_ENOUGH) && Flg_ck(Sys.roomFlag, FLAG_DOOR_0_OPEN)
         && Flg_ck(Sys.roomFlag, FLAG_DOOR_1_OPEN) && Flg_ck(Sys.roomFlag, FLAG_DOOR_2_OPEN)
         && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_EM_DIE_ENOUGH))
-        Flg_on(Sys.roomFlag, 15);
+        Flg_on(Sys.roomFlag, FLAG_EVT_BOSS_SET);
     if (Flg_ck(Sys.roomFlag, FLAG_DOOR_0_UNIT) && MSG_BEGUN(MSG_DOOR_0_UNIT)) {
         pEmGroupInfo->unitNaviMapDispSet(6, 1, 1);
         Flg_off(Sys.roomFlag, FLAG_DOOR_0_UNIT);
@@ -478,7 +478,7 @@ void r004::r_Move()
     }
     if (Flg_ck(Sys.roomFlag, FLAG_BOSS_UNIT) && MSG_BEGUN(MSG_BOSS)) {
         pEmGroupInfo->unitNaviMapDispSet(UNIT_BOSS, 1, 1);
-        pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, 5);
+        pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, cEmGroupInfo::NAVI_EFFECT_SHORT);
         for (int i = UNIT_BOSS_GUARD; i < UNIT_BOSS_GUARD_END; i++)
             pEmGroupInfo->unitNaviMapDispSet(i, 1, 1);
         Flg_off(Sys.roomFlag, FLAG_BOSS_UNIT);
@@ -623,7 +623,7 @@ void r004::r004_emdie_ck()
     }
     if (!Flg_ck(Sys.roomFlag, FLAG_EM_DIE_ENOUGH) && dieNum >= EM_DIE_MAX) {
         call_Msg(MSG_EM_DIE_ENOUGH, 0);
-        Flg_on(Sys.roomFlag, 14);
+        Flg_on(Sys.roomFlag, FLAG_BOSS_READY);
         Flg_on(Sys.roomFlag, FLAG_EM_DIE_ENOUGH);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_GAUGE)) {

@@ -538,7 +538,7 @@ void cEm17::em22_r0_init()
     } else if (variant == 2) {
         bombKind = BOMB_DOKU_PL;
     } else if (variant == 1) {
-        if (Game.GetRealDifficulty() == 2)
+        if (Game.GetRealDifficulty() == DIFFICULTY_HARD)
             bombKind = BOMB_DOKU_FAST;
         else
             bombKind = BOMB_DOKU;
@@ -552,7 +552,7 @@ void cEm17::em22_r0_init()
     em_base_wep_init();
     kageOn = 1;
     targetPl = PlCtrl.pPl;
-    emflg |= EMFLG_ON_MAT;
+    emflg |= EMFLG_ALWAYS_MOVE;
 }
 
 void cEm17::em22_Search_Target()

@@ -1235,7 +1235,7 @@ int cTobiBase::Iwa_move()
         if (Tobi_AtkCk() == 1) {
             for (u16 i = 0; i < atkHitEmNum; i++) {
                 cEnemyHuman *em = getAtkHitEmPtr(i);
-                if (em->getId() == 13 || em->getId() == EM_ID_PL_TOP + 13)
+                if (em->getId() == LORD_TADAKATSU || em->getId() == EM_ID_PL_TOP + LORD_TADAKATSU)
                     isEnd = 1;
             }
         }
@@ -1425,7 +1425,7 @@ int cTobiBase::Homing_move()
     int isAim = 0;
     if (isHoming) {
         if (target) {
-            if (target->isEmDie() || !(*target->getEmflg() & EMFLG_ON_MAT_KEEP))
+            if (target->isEmDie() || !(*target->getEmflg() & EMFLG_MOVED))
                 target = NULL;
             if (target) {
                 isAim = 1;

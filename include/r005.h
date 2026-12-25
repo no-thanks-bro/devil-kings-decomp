@@ -85,6 +85,14 @@ public:
     /* The state of the battle in SYSTEM_WORK::roomFlag. */
     enum FLAG
     {
+        /* each of these starts the event of its number (set_Event) */
+        FLAG_EVT_HIT_A = 0,
+        FLAG_HIT_B = 1,
+        FLAG_EVT_HIT_C = 2,
+        FLAG_BOSS_APPEAR = 3,
+        FLAG_BOSS_DIE = 4,
+        FLAG_WIN = 5,
+        FLAG_BOSS_APPROACH = 6,
         FLAG_UNIT = 16,           /* 16 to 24: the player came near an army, the next ones appear */
         FLAG_UNIT_END = 25,
         FLAG_TIME_OVER = 32,      /* the boss does not wait any longer */

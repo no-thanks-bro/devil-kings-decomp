@@ -61,7 +61,7 @@ public:
     void em22_r1_move_atk_2();
     void em22_set_Dokugiri();
     void em22_r1_move_atk_wait();
-    cEm17() { setWorkType(0); }
+    cEm17() { setWorkType(WORK_TYPE_ZAKO); }
     virtual ~cEm17() {}
 
     int blink;           /* 0x8C0: its bomb is drawn in the other colour */

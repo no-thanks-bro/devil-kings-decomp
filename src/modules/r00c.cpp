@@ -69,7 +69,7 @@ void cEv00C_IMAGAWA_APPEAR::Event_Init()
 
 void cEv00C_IMAGAWA_APPEAR::Event_FinalEnd()
 {
-    pEmGroupInfo->setNaviMapEffect(UNIT_IMAGAWA, 5);
+    pEmGroupInfo->setNaviMapEffect(UNIT_IMAGAWA, cEmGroupInfo::NAVI_EFFECT_SHORT);
 }
 
 void cEv00C_IMAGAWA_DIE::Event_End()
@@ -81,8 +81,8 @@ void cEv00C_START_ATTACK::Event_End()
 {
     pEmGroupInfo->Event_RootStart_Unit(UNIT_ATTACK_0, 1, 0, 10000.0f);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_ATTACK_1, 2, 0, 10000.0f);
-    pEmGroupInfo->setNaviMapEffect(UNIT_ATTACK_0, 5);
-    pEmGroupInfo->setNaviMapEffect(UNIT_ATTACK_1, 5);
+    pEmGroupInfo->setNaviMapEffect(UNIT_ATTACK_0, cEmGroupInfo::NAVI_EFFECT_SHORT);
+    pEmGroupInfo->setNaviMapEffect(UNIT_ATTACK_1, cEmGroupInfo::NAVI_EFFECT_SHORT);
     Scenario->call_Msg(201, 0);
     Scenario->call_Msg(202, 0);
     Flg_on(Sys.roomFlag, r00c::FLAG_ATTACK);
@@ -102,13 +102,13 @@ void r00c::r_Initialize()
     thunderMove = &r00c::thunderMoveEffect;
     buzzVoiceNo = 0;
     set_All_Event_Num(6);
-    set_Event(0, &evOpenGate1, 2232, 2318, NULL);
-    set_Event(1, &evOpenGate2, 2234, 2319, NULL);
-    set_Event(2, &evOpenGate4, 2236, 2320, NULL);
-    set_Event(3, &evImagawaAppear, 2142, 2376, NULL);
-    set_Event(4, &evImagawaDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(5, &evStartAttack, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(4, 1, 1);
+    set_Event(FLAG_OPEN_GATE1, &evOpenGate1, 2232, 2318, NULL);
+    set_Event(FLAG_OPEN_GATE2, &evOpenGate2, 2234, 2319, NULL);
+    set_Event(FLAG_OPEN_GATE4, &evOpenGate4, 2236, 2320, NULL);
+    set_Event(FLAG_IMAGAWA_APPEAR, &evImagawaAppear, 2142, 2376, NULL);
+    set_Event(FLAG_IMAGAWA_DIE, &evImagawaDie, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_EVT_START_ATTACK, &evStartAttack, 0xffffffff, 0xffffffff, NULL);
+    set_Evt_Spflag(FLAG_IMAGAWA_DIE, 1, 1);
 
     CHRCHCKSETONLY deadOrAlive[4] = { { 82, 0, 3 }, { 201, 1, 3 }, { 217, 2, 3 }, { 254, 4, 1 } };
     set_Dead_or_Alive(4, deadOrAlive);
@@ -163,7 +163,7 @@ void r00c::r_Move()
     } else if (Flg_ck(Sys.roomFlag, FLAG_MIKATA_MSG)) {
         if (Game.get_pRoom()->get_pCockpit()->isMsgPlay(206)) {
             Flg_off(Sys.roomFlag, FLAG_MIKATA_MSG);
-            pEmGroupInfo->setNaviMapEffect(UNIT_IMAGAWA, 5);
+            pEmGroupInfo->setNaviMapEffect(UNIT_IMAGAWA, cEmGroupInfo::NAVI_EFFECT_SHORT);
         }
     } else if (!Flg_ck(Sys.roomFlag, FLAG_PANIC_LAST) && Flg_ck(Sys.roomFlag, FLAG_GATE4)) {
         Flg_on(Sys.roomFlag, FLAG_PANIC_END);

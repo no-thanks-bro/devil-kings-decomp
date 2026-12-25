@@ -94,6 +94,15 @@ public:
     /* The events and states of the room (SYSTEM_WORK::roomFlag). */
     enum FLAG
     {
+        /* each of these starts the event of its number (set_Event) */
+        FLAG_OPEN_GATE02 = 0,
+        FLAG_BOSS_APPEAR = 1,
+        FLAG_EVT_BOSS_DIE = 2,
+        FLAG_DESTROY01_A = 4,
+        FLAG_DESTROY01_B = 5,
+        FLAG_DESTROY06_A = 6,
+        FLAG_DESTROY06_B = 7,
+        FLAG_AKECHI_MESSAGE = 10,
         FLAG_BOSS_DIE = 3,
         FLAG_MSG_0 = 8, /* the messages of Akechi, by the time that has passed */
         FLAG_MSG_1 = 9,

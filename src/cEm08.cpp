@@ -48,26 +48,26 @@ void cEm08::r0_init()
         army = Game.get_pRoom()->armyTeki;
     else if (emflg & EMFLG_FRIEND)
         army = Game.get_pRoom()->armyMikata;
-    if (army == 9) {
+    if (army == ARMY_AKECHI) {
         switch (emType) {
-        case 10:
-        case 11:
-        case 12:
-        case 13:
+        case EM_TYPE_BUSYOU_10:
+        case EM_TYPE_BUSYOU_11:
+        case EM_TYPE_BUSYOU_12:
+        case EM_TYPE_BUSYOU_13:
             demonType = DEMON_TYPE_KAMA;
             break;
-        case 14:
-        case 15:
+        case EM_TYPE_BUSYOU_14:
+        case EM_TYPE_BUSYOU_15:
             demonType = 2;
             break;
         }
     }
     if (wep00Ptr) {
         switch (emType) {
-        case 9:
-        case 11:
-        case 13:
-        case 15:
+        case EM_TYPE_BUSYOU_9:
+        case EM_TYPE_BUSYOU_11:
+        case EM_TYPE_BUSYOU_13:
+        case EM_TYPE_BUSYOU_15:
             defMotFlg = 0;
             wep00Ptr->attachParent(this, PARTS_HAND);
             break;
@@ -241,21 +241,21 @@ void cEm08::em_r1_move_s_atk01()
             break;
         if (motion.moveMotion()) {
             switch (emType) {
-            case 0:
-            case 1:
+            case EM_TYPE_SWORD:
+            case EM_TYPE_SPEAR:
                 setRno01(R0_MOVE, R1_MOVE);
                 break;
-            case 5:
-            case 8:
-            case 9:
+            case EM_TYPE_5:
+            case EM_TYPE_BUSYOU:
+            case EM_TYPE_BUSYOU_9:
                 setRno01(R0_MOVE, R1_MOVE);
                 break;
-            case 10:
-            case 11:
-            case 12:
-            case 13:
-            case 14:
-            case 15:
+            case EM_TYPE_BUSYOU_10:
+            case EM_TYPE_BUSYOU_11:
+            case EM_TYPE_BUSYOU_12:
+            case EM_TYPE_BUSYOU_13:
+            case EM_TYPE_BUSYOU_14:
+            case EM_TYPE_BUSYOU_15:
                 setRno01(R0_MOVE, R1_MOVE);
                 break;
             default:
@@ -288,23 +288,23 @@ void cEm08::em_r1_move_s_atk02()
             break;
         if (motion.moveMotion()) {
             switch (emType) {
-            case 0:
-            case 1:
+            case EM_TYPE_SWORD:
+            case EM_TYPE_SPEAR:
                 setRno01(R0_MOVE, R1_S_ATK03);
                 break;
-            case 5:
-            case 8:
-            case 9:
-            case 10:
-            case 11:
-            case 12:
-            case 13:
-            case 14:
-            case 15:
+            case EM_TYPE_5:
+            case EM_TYPE_BUSYOU:
+            case EM_TYPE_BUSYOU_9:
+            case EM_TYPE_BUSYOU_10:
+            case EM_TYPE_BUSYOU_11:
+            case EM_TYPE_BUSYOU_12:
+            case EM_TYPE_BUSYOU_13:
+            case EM_TYPE_BUSYOU_14:
+            case EM_TYPE_BUSYOU_15:
                 setRno01(R0_MOVE, R1_MOVE);
                 break;
-            case 6:
-            case 7:
+            case EM_TYPE_SHINOBI:
+            case EM_TYPE_SHINOBI_2:
                 setRno01(R0_MOVE, R1_S_ATK03);
                 break;
             default:
@@ -340,26 +340,26 @@ void cEm08::em_r1_move_s_atk03()
             break;
         if (motion.moveMotion()) {
             switch (emType) {
-            case 0:
-            case 1:
+            case EM_TYPE_SWORD:
+            case EM_TYPE_SPEAR:
                 if (GameRnd() & 1)
                     setRno01(R0_MOVE, R1_B_ATK04);
                 else
                     setRno01(R0_MOVE, R1_S_ATK04);
                 break;
-            case 5:
-            case 8:
-            case 9:
-            case 10:
-            case 11:
-            case 12:
-            case 13:
-            case 14:
-            case 15:
+            case EM_TYPE_5:
+            case EM_TYPE_BUSYOU:
+            case EM_TYPE_BUSYOU_9:
+            case EM_TYPE_BUSYOU_10:
+            case EM_TYPE_BUSYOU_11:
+            case EM_TYPE_BUSYOU_12:
+            case EM_TYPE_BUSYOU_13:
+            case EM_TYPE_BUSYOU_14:
+            case EM_TYPE_BUSYOU_15:
                 setRno01(R0_MOVE, R1_MOVE);
                 break;
-            case 6:
-            case 7:
+            case EM_TYPE_SHINOBI:
+            case EM_TYPE_SHINOBI_2:
                 setRno01(R0_MOVE, R1_S_ATK04);
                 break;
             default:
@@ -433,10 +433,10 @@ void cEm08::em_r1_move_atk_dash()
                              blend, defMotFlg | MOT_FLG_DEFAULT);
             Voice_call_dash_atk();
             switch (emType) {
-            case 9:
-            case 11:
-            case 13:
-            case 15:
+            case EM_TYPE_BUSYOU_9:
+            case EM_TYPE_BUSYOU_11:
+            case EM_TYPE_BUSYOU_13:
+            case EM_TYPE_BUSYOU_15:
                 if (GameRnd() % 100 > 70)
                     setDmCnt(30);
                 break;
@@ -472,10 +472,10 @@ void cEm08::em_r1_move_atk_dash()
                          defMotFlg | MOT_FLG_DEFAULT);
         Voice_call_dash_atk();
         switch (emType) {
-        case 9:
-        case 11:
-        case 13:
-        case 15:
+        case EM_TYPE_BUSYOU_9:
+        case EM_TYPE_BUSYOU_11:
+        case EM_TYPE_BUSYOU_13:
+        case EM_TYPE_BUSYOU_15:
             if (GameRnd() % 100 > 70)
                 setDmCnt(30);
             break;

@@ -190,8 +190,8 @@ enum EM_FLAG
     EMFLG_KAGE = 0x1000,           /* it has a shadow */
     EMFLG_DIE = 0x2000,
     EMFLG_NO_TARGET = 0x4000,      /* a thing or a horse: nobody goes for it */
-    EMFLG_ON_MAT_KEEP = 0x8000,    /* what it sticks to still holds it in this frame */
-    EMFLG_ON_MAT = 0x10000,        /* it sticks to something (cEnemyHuman::setOnMat) */
+    EMFLG_MOVED = 0x8000,          /* cEmCtrl::EmMoveCore() has moved it in this frame */
+    EMFLG_ALWAYS_MOVE = 0x10000,   /* it moves even where the camera does not see it (cEmCtrl::em_clip_ck) */
     EMFLG_OBJECT = 0x20000,        /* a thing, no soldier (cEm25) */
     EMFLG_EMPL = 0x40000,          /* one of the characters that the player can be too */
     EMFLG_EMPL_WEP = 0x80000,      /* the weapons of these */
@@ -206,14 +206,20 @@ enum EM_FLAG
 /* cEnemy::emType */
 enum EM_TYPE
 {
-    EM_TYPE_1 = 1,           /* a cEm16 that has lost its shield becomes one of these */
+    EM_TYPE_SWORD = 0,       /* a soldier with a sword, */
+    EM_TYPE_SPEAR = 1,       /* and one with a spear; a cEm16 that has lost its shield becomes one too */
     EM_TYPE_YUMI = 2,        /* an archer */
     EM_TYPE_YUMI_RENSYA = 3, /* an archer who shoots several times in a row */
     EM_TYPE_TEPPOU = 4,      /* a soldier with a gun */
     EM_TYPE_5 = 5,
     EM_TYPE_SHINOBI = 6,     /* a ninja */
     EM_TYPE_SHINOBI_2 = 7,   /* one that can vanish and leave a thing in its place (cEm06::check_Kawarimi) */
-    EM_TYPE_BUSYOU = 8,      /* generals: 8 to 15 */
+    EM_TYPE_BUSYOU = 8,      /* generals: 8 to 15; the even ones have a sword, the odd ones a spear */
+    EM_TYPE_BUSYOU_9 = 9,
+    EM_TYPE_BUSYOU_10 = 10,
+    EM_TYPE_BUSYOU_11 = 11,
+    EM_TYPE_BUSYOU_12 = 12,
+    EM_TYPE_BUSYOU_13 = 13,
     EM_TYPE_BUSYOU_14 = 14,  /* the last two of them count only sometimes (cEmBase::busyouCk) */
     EM_TYPE_BUSYOU_15 = 15,
     EM_TYPE_SHIELD = 16,     /* one with a shield (cEm16) */
@@ -230,6 +236,14 @@ enum EM_TYPE
     EM_TYPE_UMA = 35,        /* the horses */
     EM_TYPE_EMPL = 36,       /* characters that the player can be too, and their weapons */
     EM_TYPE_PL = 42          /* the player and his weapons */
+};
+
+/* cEnemy::workType: what becomes of its memory when it is gone */
+enum WORK_TYPE
+{
+    WORK_TYPE_NONE = -1,
+    WORK_TYPE_ZAKO = 0, /* cEmGroupInfo::stock keeps it for the next soldier */
+    WORK_TYPE_WEP = 2   /* the same for a weapon, cEmGroupInfo::stockWep */
 };
 
 /* cEnemy::attrEff: ATK_CK_WORK::ATK_ATTR of the fire, ice... that is on it, ATK_ATTR_NONE = nothing */
@@ -296,7 +310,7 @@ public:
     {
         workId = 0;
         yarareNum = 0;
-        workType = -1;
+        workType = WORK_TYPE_NONE;
         ckId = 0xFFF1;
     }
     virtual ~cEnemy() {}
@@ -425,7 +439,7 @@ public:
     CLOTH_FILE *clothDataPtr; /* 0x614 */
     cEnemy *atkHitEm[8];      /* 0x618: whom its blow has hit */
     s8 atkHitEmNum;           /* 0x638 */
-    s8 workType;              /* 0x639 */
+    s8 workType;              /* 0x639: WORK_TYPE */
     u16 workId;               /* 0x63A */
     int id;                   /* 0x63C: eEmId */
     /* size 0x640 or more */

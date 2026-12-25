@@ -118,6 +118,16 @@ public:
     /* The flags of this room (SYSTEM_WORK::roomFlag). 1 to 9 are its events. */
     enum FLAG
     {
+        /* each of these starts the event of its number (set_Event) */
+        FLAG_BRIDGE_OPEN = 1,
+        FLAG_GATE_OPEN = 2,
+        FLAG_AKECHI_WARP = 3,
+        FLAG_AKECHI_ARRIVE = 4,
+        FLAG_APPR_AKECHI0 = 5,
+        FLAG_APPR_AKECHI1 = 6,
+        FLAG_DISA_AKECHI = 7,
+        FLAG_EVT_MIKATA_MOVE = 8,
+        FLAG_EVT_MIKATA_APPR = 9,
         FLAG_HIT_MSG = 10,     /* an object was hit; a message follows */
         FLAG_PANEL = 11,       /* the panel with the next task follows */
         FLAG_ARRIVE_MSG = 12,  /* these three wait for their message */

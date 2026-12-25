@@ -576,7 +576,7 @@ void r008::r_Move()
     }
     if (Flg_ck(Sys.roomFlag, FLAG_SINGUN_WAIT) && MSG_BEGUN(MSG_SINGUN_KAISI)) {
         pEmGroupInfo->Event_RootStart_Unit(UNIT_ENGUN, 1, 0, 10000.0f);
-        pEmGroupInfo->setNaviMapEffect(UNIT_ENGUN, 5);
+        pEmGroupInfo->setNaviMapEffect(UNIT_ENGUN, cEmGroupInfo::NAVI_EFFECT_SHORT);
         Flg_off(Sys.roomFlag, FLAG_SINGUN_WAIT);
     }
 }

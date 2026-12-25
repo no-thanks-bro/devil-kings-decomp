@@ -121,6 +121,17 @@ public:
     /* States of the battle in SYSTEM_WORK::roomFlag, behind the numbers of the events. */
     enum FLAG
     {
+        /* each of these starts the event of its number (set_Event) */
+        FLAG_APPR_YUKIMURA = 1,
+        FLAG_APPR_SASUKE = 2,
+        FLAG_APPR_SHINGEN = 3,
+        FLAG_DISA_YUKIMURA = 4,
+        FLAG_DISA_SASUKE = 5,
+        FLAG_DISA_SHINGEN = 6,
+        FLAG_GATE_OPEN0 = 7,
+        FLAG_GATE_OPEN1 = 8,
+        FLAG_GATE_OPEN2 = 9,
+        FLAG_GATE_OPEN3 = 10,
         FLAG_KIBA_APPEAR = 0,    /* the first event starts */
         FLAG_KIBA_BEATEN = 11,   /* event 11 (evHonjin): the gauge of the army is empty */
         FLAG_BEACON_HIT = 12,    /* 12 to 17: a beacon was hit */

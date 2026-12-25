@@ -105,7 +105,7 @@ void cEv002_BigGate::Event_End()
 {
     Scenario->call_Msg(MSG_BIG_GATE, 0);
     Flg_on(Sys.roomFlag, r002::FLAG_BIG_GATE_MSG);
-    Scenario->revive_Hit_Obj_Event(0, 0);
+    Scenario->revive_Hit_Obj_Event(r002::FLAG_BIG_GATE, 0);
     EmCtrl.emDrawMax = 17;
 }
 
@@ -135,11 +135,11 @@ void cEv002_BombStart::Event_End()
 {
     pEmGroupInfo->unitDispSet(UNIT_BOMB, 1);
     pEmGroupInfo->unitNaviMapDispSet(UNIT_BOMB, 1, 1);
-    Scenario->revive_Dead_or_Alive(5, 1);
+    Scenario->revive_Dead_or_Alive(r002::FLAG_BOMB_DIE, 1);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_BOMB, 1, 1, 0.0f);
     Flg_on(Sys.roomFlag, r002::FLAG_BOMB_WALK);
-    pEmGroupInfo->setNaviMapEffect(UNIT_BOMB, 0);
-    Flg_on(Sys.roomFlag, 4);
+    pEmGroupInfo->setNaviMapEffect(UNIT_BOMB, cEmGroupInfo::NAVI_EFFECT_OFF);
+    Flg_on(Sys.roomFlag, r002::FLAG_EM_X6_SET);
 }
 
 void cEv002_EmX6Set::Event_End()
@@ -175,9 +175,9 @@ void cEv002_BombRevive::Event_End()
     Flg_on(Sys.roomFlag, r002::FLAG_BOMB_WALK);
     pEmGroupInfo->unitDispSet(UNIT_BOMB, 1);
     pEmGroupInfo->unitNaviMapDispSet(UNIT_BOMB, 1, 1);
-    Scenario->revive_Dead_or_Alive(5, 1);
+    Scenario->revive_Dead_or_Alive(r002::FLAG_BOMB_DIE, 1);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_BOMB, 1, 1, 0.0f);
-    pEmGroupInfo->setNaviMapEffect(UNIT_BOMB, 0);
+    pEmGroupInfo->setNaviMapEffect(UNIT_BOMB, cEmGroupInfo::NAVI_EFFECT_OFF);
 }
 
 void cEv002_BigGateBomb::Event_Init()
@@ -203,7 +203,7 @@ void cEv002_BigGateBomb::Event_End()
     Scenario->call_Msg(219, 0);
     Scenario->call_Msg(220, 0);
     Scenario->call_Msg(221, 0);
-    Scenario->revive_Dead_or_Alive(8, 1);
+    Scenario->revive_Dead_or_Alive(r002::FLAG_OPEN_GATE01, 1);
     if (!Flg_ck(Sys.roomFlag, r002::FLAG_BOMB_DIED))
         Scenario->set_SpecialMission(1);
 }
@@ -229,8 +229,8 @@ void cEv002_OpenGate01::Event_End()
     pEmGroupInfo->unitDispSet(8, 1);
     pEmGroupInfo->unitDispSet(27, 1);
     pEmGroupInfo->unitDispSet(28, 1);
-    Scenario->revive_Dead_or_Alive(9, 1);
-    Scenario->revive_Dead_or_Alive(10, 1);
+    Scenario->revive_Dead_or_Alive(r002::FLAG_OPEN_GATE02, 1);
+    Scenario->revive_Dead_or_Alive(r002::FLAG_OPEN_GATE03, 1);
 }
 
 void cEv002_OpenGate01::Event_FinalEnd()
@@ -305,7 +305,7 @@ void cEv002_BossAppear::Event_Init()
 void cEv002_BossAppear::Event_End()
 {
     Flg_on(Sys.roomFlag, r002::FLAG_AREA_RESET_REQ);
-    Scenario->revive_Dead_or_Alive(12, 1);
+    Scenario->revive_Dead_or_Alive(r002::FLAG_BOSS_DIE, 1);
 }
 
 void cEv002_BossDie::Event_Init()
@@ -314,7 +314,7 @@ void cEv002_BossDie::Event_Init()
 
 void cEv002_BossDie::Event_End()
 {
-    Flg_on(Sys.roomFlag, 13);
+    Flg_on(Sys.roomFlag, r002::FLAG_WIN);
 }
 
 void cEv002_Win::Event_Init()
@@ -340,22 +340,22 @@ void r002::r_Initialize()
     cScrSetMdl *mdl;
 
     set_All_Event_Num(14);
-    set_Event(0, &evBigGate, 2076, 2288, NULL);
-    set_Event(1, &evBombPanel, 0xffffffff, 0xffffffff, NULL);
-    set_Event(2, &evBombDemo, 2078, 2347, NULL);
-    set_Event(3, &evBombStart, 0xffffffff, 0xffffffff, NULL);
-    set_Event(4, &evEmX6Set, 0xffffffff, 0xffffffff, NULL);
-    set_Event(5, &evBombDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(6, &evBombRevive, 0xffffffff, 0xffffffff, NULL);
-    set_Event(7, &evBigGateBomb, 2080, 2289, NULL);
-    set_Event(8, &evOpenGate01, 2180, 2290, NULL);
-    set_Event(9, &evOpenGate02, 2182, 2291, NULL);
-    set_Event(10, &evOpenGate03, 2184, 2292, NULL);
-    set_Event(11, &evBossAppear, 2082, 2348, NULL);
-    set_Event(12, &evBossDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(13, &evWin, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(12, 1, 1);
-    set_Evt_Spflag(13, 1, 1);
+    set_Event(FLAG_BIG_GATE, &evBigGate, 2076, 2288, NULL);
+    set_Event(FLAG_EVT_BOMB_PANEL, &evBombPanel, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BOMB_DEMO, &evBombDemo, 2078, 2347, NULL);
+    set_Event(FLAG_BOMB_START, &evBombStart, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_EM_X6_SET, &evEmX6Set, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BOMB_DIE, &evBombDie, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BOMB_REVIVE, &evBombRevive, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BIG_GATE_BOMB, &evBigGateBomb, 2080, 2289, NULL);
+    set_Event(FLAG_OPEN_GATE01, &evOpenGate01, 2180, 2290, NULL);
+    set_Event(FLAG_OPEN_GATE02, &evOpenGate02, 2182, 2291, NULL);
+    set_Event(FLAG_OPEN_GATE03, &evOpenGate03, 2184, 2292, NULL);
+    set_Event(FLAG_BOSS_APPEAR, &evBossAppear, 2082, 2348, NULL);
+    set_Event(FLAG_BOSS_DIE, &evBossDie, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
+    set_Evt_Spflag(FLAG_BOSS_DIE, 1, 1);
+    set_Evt_Spflag(FLAG_WIN, 1, 1);
 
     CHRCHCKSETONLY deadOrAlive[5] = { { EM_BOMB, 5, 0 }, { 586, 8, 2 }, { 612, 9, 2 }, { 658, 10, 2 }, { EM_BOSS, 12, 0 } };
     set_Dead_or_Alive(5, deadOrAlive);
@@ -452,9 +452,9 @@ void r002::StartEvt_End()
 void r002::r_Move()
 {
     if (bomb_arrive_check() == 1) {
-        Flg_on(Sys.roomFlag, 7);
+        Flg_on(Sys.roomFlag, FLAG_BIG_GATE_BOMB);
         Flg_on(Sys.roomFlag, FLAG_BOMB_ARRIVED);
-        revive_Dead_or_Alive(5, 0);
+        revive_Dead_or_Alive(FLAG_BOMB_DIE, 0);
     }
     if (!Flg_ck(Sys.roomFlag, FLAG_ENGUN_0) && uniq_die_check(EM_ENGUN_0)) {
         Flg_on(Sys.roomFlag, FLAG_ENGUN_0);
@@ -466,19 +466,19 @@ void r002::r_Move()
     }
     if (Flg_ck(Sys.roomFlag, FLAG_BIG_GATE_MSG) && Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_BIG_GATE) != 1) {
         Flg_off(Sys.roomFlag, FLAG_BIG_GATE_MSG);
-        Flg_on(Sys.roomFlag, 1);
+        Flg_on(Sys.roomFlag, FLAG_EVT_BOMB_PANEL);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_BOMB_DIE_MSG) && Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_BOMB_DIE) != 1) {
         Flg_off(Sys.roomFlag, FLAG_BOMB_DIE_MSG);
-        Flg_on(Sys.roomFlag, 6);
-        pEmGroupInfo->setNaviMapEffect(UNIT_BOMB, 5);
+        Flg_on(Sys.roomFlag, FLAG_BOMB_REVIVE);
+        pEmGroupInfo->setNaviMapEffect(UNIT_BOMB, cEmGroupInfo::NAVI_EFFECT_SHORT);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_BOMB_DEMO_MSG) && MSG_BEGUN(MSG_BOMB_DEMO)) {
-        Flg_on(Sys.roomFlag, 3);
+        Flg_on(Sys.roomFlag, FLAG_BOMB_START);
         Flg_off(Sys.roomFlag, FLAG_BOMB_DEMO_MSG);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_BOMB_PANEL) && !isMissionPanelMode()) {
-        Flg_on(Sys.roomFlag, 2);
+        Flg_on(Sys.roomFlag, FLAG_BOMB_DEMO);
         Flg_off(Sys.roomFlag, FLAG_BOMB_PANEL);
     }
     checkRescue();

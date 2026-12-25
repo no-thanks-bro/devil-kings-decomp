@@ -144,6 +144,19 @@ public:
     /* The state of the battle in SYSTEM_WORK::roomFlag. */
     enum FLAG
     {
+        /* each of these starts the event of its number (set_Event) */
+        FLAG_DOOR0_DEMO = 0,
+        FLAG_DOOR0 = 1,
+        FLAG_DIE0 = 2,
+        FLAG_DOOR1_DEMO = 3,
+        FLAG_DOOR1 = 4,
+        FLAG_DOOR2_DEMO = 5,
+        FLAG_DOOR2 = 6,
+        FLAG_DIE1 = 7,
+        FLAG_DOOR_NAVI = 8,
+        FLAG_BOSS_DIE = 9,
+        FLAG_BOSS_READY = 14,
+        FLAG_EVT_BOSS_SET = 15,
         FLAG_DOOR_0_MSG = 10,     /* a gate opens soon */
         FLAG_DOOR_1_MSG = 11,
         FLAG_DOOR_2_MSG = 12,

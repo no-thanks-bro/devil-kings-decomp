@@ -11,7 +11,7 @@ public:
     virtual void move();
     void emWepR0_move();
     void emWepR0_die();
-    cEmWep000() { setWorkType(2); }
+    cEmWep000() { setWorkType(WORK_TYPE_WEP); }
     virtual ~cEmWep000() {}
     virtual void sp_init() { copyMtx(startMat, getWMat2()); }
 

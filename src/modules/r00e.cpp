@@ -183,7 +183,7 @@ void cEv00E_004::Event_End()
 void cEv00E_004::Event_FinalEnd()
 {
     pEmGroupInfo->unitNaviMapDispSet(UNIT_COMMANDER_1, 1, 1);
-    pEmGroupInfo->setNaviMapEffect(UNIT_COMMANDER_1, 5);
+    pEmGroupInfo->setNaviMapEffect(UNIT_COMMANDER_1, cEmGroupInfo::NAVI_EFFECT_SHORT);
     pEmGroupInfo->unitNaviMapDispSet(17, 1, 1);
     pEmGroupInfo->unitNaviMapDispSet(18, 1, 1);
     pEmGroupInfo->Set_MaviWall(r00e::MDL_GATE_3_WALL, 1, true);
@@ -208,7 +208,7 @@ void cEv00E_005::Event_FinalEnd()
 {
     pEmGroupInfo->Set_MaviWall(r00e::MDL_GATE_6_WALL, 1, true);
     Flg_on(Sys.roomFlag, r00e::FLAG_BOSS_FIGHT);
-    pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, 5);
+    pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, cEmGroupInfo::NAVI_EFFECT_SHORT);
 }
 
 void cEv00E_006::Event_End()

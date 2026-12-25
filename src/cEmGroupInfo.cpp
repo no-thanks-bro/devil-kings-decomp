@@ -455,18 +455,18 @@ int cEmGroupInfo::defaultEnemyCk(u32 id, u32 side)
     if (side && id == EM_TYPE_SHINOBI)
         return 1;
     switch (id) {
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
+    case EM_TYPE_SWORD:
+    case EM_TYPE_SPEAR:
+    case EM_TYPE_YUMI:
+    case EM_TYPE_YUMI_RENSYA:
+    case EM_TYPE_TEPPOU:
+    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_10:
+    case EM_TYPE_BUSYOU_11:
+    case EM_TYPE_BUSYOU_12:
+    case EM_TYPE_BUSYOU_13:
+    case EM_TYPE_BUSYOU_14:
+    case EM_TYPE_BUSYOU_15:
         return 1;
     }
     return 0;
@@ -482,12 +482,12 @@ int cEmGroupInfo::kyoukouEnemyCk(u32 id, u32 side)
     else
         Game.get_pRoom();
     switch (id) {
-    case 4:
-    case 6:
+    case EM_TYPE_TEPPOU:
+    case EM_TYPE_SHINOBI:
         return 1;
-    case 0:
-    case 1:
-    case 2:
+    case EM_TYPE_SWORD:
+    case EM_TYPE_SPEAR:
+    case EM_TYPE_YUMI:
         return 1;
     }
     return 0;
@@ -869,20 +869,20 @@ nextGroup:
                     }
                 } else {
                     switch (p->info[i].id) {
-                    case ARMY_EM_ID(0, 26):
-                    case ARMY_EM_ID(1, 26):
-                    case ARMY_EM_ID(2, 26):
-                    case ARMY_EM_ID(3, 26):
-                    case ARMY_EM_ID(4, 26):
-                    case ARMY_EM_ID(5, 26):
-                    case ARMY_EM_ID(6, 26):
-                    case ARMY_EM_ID(7, 26):
-                    case ARMY_EM_ID(8, 26):
-                    case ARMY_EM_ID(9, 26):
-                    case ARMY_EM_ID(10, 26):
-                    case ARMY_EM_ID(11, 26):
-                    case ARMY_EM_ID(12, 26):
-                    case ARMY_EM_ID(13, 26):
+                    case ARMY_EM_ID(ARMY_ODA, EM_TYPE_KIBA):
+                    case ARMY_EM_ID(ARMY_UESUGI, EM_TYPE_KIBA):
+                    case ARMY_EM_ID(ARMY_TAKEDA, EM_TYPE_KIBA):
+                    case ARMY_EM_ID(ARMY_DATE, EM_TYPE_KIBA):
+                    case ARMY_EM_ID(ARMY_TOKUGAWA, EM_TYPE_KIBA):
+                    case ARMY_EM_ID(ARMY_HOUJO, EM_TYPE_KIBA):
+                    case ARMY_EM_ID(ARMY_ITSUKI, EM_TYPE_KIBA):
+                    case ARMY_EM_ID(ARMY_XAVIER, EM_TYPE_KIBA):
+                    case ARMY_EM_ID(ARMY_CHOSOGABE, EM_TYPE_KIBA):
+                    case ARMY_EM_ID(ARMY_AKECHI, EM_TYPE_KIBA):
+                    case ARMY_EM_ID(ARMY_MOURI, EM_TYPE_KIBA):
+                    case ARMY_EM_ID(ARMY_SHIMADSU, EM_TYPE_KIBA):
+                    case ARMY_EM_ID(ARMY_IMAGAWA, EM_TYPE_KIBA):
+                    case ARMY_EM_ID(ARMY_MAEDA, EM_TYPE_KIBA):
                         if (EmCtrl.ckPartsWorkNum(27))
                             return;
                         break;
@@ -965,7 +965,7 @@ nextGroup:
             p->info[i].em->setHpNoInit(p->info[i].hp);
             *p->info[i].em->getEmflg() |= p->emflg;
             if (p->info[i].nameId != -1)
-                *p->info[i].em->getEmflg() |= EMFLG_ON_MAT;
+                *p->info[i].em->getEmflg() |= EMFLG_ALWAYS_MOVE;
             em->setBlockNo(getPosBlockNo(em->pos, 200.0f));
             EmCtrl.emArrayMovePushBack(em);
             em->ckCamDist();
@@ -1130,7 +1130,7 @@ void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
         p->info[i].em->setHpNoInit(p->info[i].hp);
         *p->info[i].em->getEmflg() |= p->emflg;
         if (p->info[i].nameId != -1)
-            *p->info[i].em->getEmflg() |= EMFLG_ON_MAT;
+            *p->info[i].em->getEmflg() |= EMFLG_ALWAYS_MOVE;
         em->setBlockNo(getPosBlockNo(em->pos, 200.0f));
         em->ckCamDist();
         if (!em->check_EmPl()) {
@@ -1189,7 +1189,7 @@ void cEmGroupInfo::evtEmWorkReset_Unique_em_id(u32 emId)
                 if (!(*em->getEmBaseFlg() & EMBASEFLG_RELEASED))
                     em->Release();
                 em->deleteWepWork();
-                if (em->getWorkType() == 0) {
+                if (em->getWorkType() == WORK_TYPE_ZAKO) {
                     stock[em->getWorkType()].add(p->info[i].em);
                 } else {
                     Memory.set_heapKindCheckFlag(1);
@@ -1641,7 +1641,7 @@ void cEmGroupInfo::delAct(EM_GROUP_INFO *p)
             if (!(*em->getEmBaseFlg() & EMBASEFLG_RELEASED))
                 em->Release();
             em->deleteWepWork();
-            if (em->getWorkType() == 0) {
+            if (em->getWorkType() == WORK_TYPE_ZAKO) {
                 stock[em->getWorkType()].add(p->info[i].em);
             } else {
                 Memory.set_heapKindCheckFlag(1);
@@ -1732,7 +1732,7 @@ void cEmGroupInfo::gameWaitDel(EM_GROUP_INFO *p, u8 kind)
                 if (!(*em->getEmBaseFlg() & EMBASEFLG_RELEASED))
                     em->Release();
                 em->deleteWepWork();
-                if (em->getWorkType() == 0) {
+                if (em->getWorkType() == WORK_TYPE_ZAKO) {
                     stock[em->getWorkType()].add(p->info[i].em);
                 } else {
                     Memory.set_heapKindCheckFlag(1);
@@ -2056,7 +2056,7 @@ void cEmGroupInfo::Event_RootStart_Unit(u32 unitNo, u32 rootNo, u8 kind, f32 spe
             p->rootState = UNIT_WALK;
             p->rootPosOn = 0;
             p->rootPosNo = 0;
-            p->emflg |= EMFLG_EVENT_ROOT;
+            p->emflg |= EMFLG_ALWAYS_MOVE;
             if (get_EvtRootNearPoint(p->pos, &p->unit->root, p->rootPosNo))
                 p->rootPosNo = 0;
             cBR.get_RootPoint(&p->unit->root, p->rootPosNo, p->rootPos);
@@ -2091,10 +2091,10 @@ void cEmGroupInfo::Event_RootCancel_uniq(u32 emId)
 /* The soldiers of a group are no longer on their way. */
 static inline void clrEventRoot(cEmGroupInfo::EM_GROUP_INFO *p)
 {
-    p->emflg &= ~cEmGroupInfo::EMFLG_EVENT_ROOT;
+    p->emflg &= ~EMFLG_ALWAYS_MOVE;
     for (int i = 0; i < p->infoNum; i++) {
         if (p->info[i].em && p->info[i].em->getNameId() == -1)
-            *p->info[i].em->getEmflg() &= ~cEmGroupInfo::EMFLG_EVENT_ROOT;
+            *p->info[i].em->getEmflg() &= ~EMFLG_ALWAYS_MOVE;
     }
 }
 
@@ -2307,7 +2307,7 @@ void cEmGroupInfo::move_RootUnitArray()
                     if (p->unit->rootKind & ROOT_LOOP) {
                         p->rootPosNo = 0;
                     } else {
-                        p->emflg &= ~EMFLG_EVENT_ROOT;
+                        p->emflg &= ~EMFLG_ALWAYS_MOVE;
                         Set_GoalRoot_ClipOut(p);
                         p->rootState = UNIT_ARRIVED;
                         continue;

@@ -132,6 +132,15 @@ public:
     /* The flags of this room (SYSTEM_WORK::roomFlag). 0 to 12 are its events. */
     enum FLAG
     {
+        /* each of these starts the event of its number (set_Event) */
+        FLAG_APPR_YUKIMURA = 0,
+        FLAG_APPR_SASUKE = 1,
+        FLAG_APPR_SHINGEN1 = 3,
+        FLAG_DISA_YUKIMURA = 4,
+        FLAG_DISA_SASUKE = 5,
+        FLAG_DISA_SHINGEN = 6,
+        FLAG_FOG_IN = 10,
+        FLAG_URA_GATE = 12,
         FLAG_EVT_APPR_SHINGEN = 2,
         FLAG_EVT_GATE = 7,
         FLAG_EVT_ENEMY = 8,

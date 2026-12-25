@@ -202,7 +202,7 @@ public:
     virtual int Guard_ck();
     virtual void sub_main();
     virtual void em_base_seq_move(u32);
-    virtual void evtReturn() { setRno01(1, 0); }
+    virtual void evtReturn() { setRno01(R0_MOVE, R1_WAIT00); }
     virtual void check_Seq_Original(u32, u32) {}
     virtual void em_original() {}
     virtual void em_kage_set();
@@ -241,7 +241,7 @@ public:
     virtual void em_r1_move_ukagai_r();
     virtual void em_r1_move_guard();
     virtual void em_r1_move_nige();
-    virtual void em_r1_move_side_step_l() { setRno01(1, 1); }
+    virtual void em_r1_move_side_step_l() { setRno01(R0_MOVE, R1_WAIT01); }
     virtual void em_atk_set(u16, u8, u8, u16, u16, u16);
     virtual void R0_damage_base();
     virtual void em_r1_dm_back();
@@ -277,22 +277,22 @@ public:
     virtual void em_r1_dm_hiza_tuki_end();
     virtual void em_r1_dm_siri_moti_start();
     virtual void em_r1_dm_siri_moti_end();
-    virtual void em_r1_move_b_atk01() { setRno01(1, 1); }
-    virtual void em_r1_move_b_atk02() { setRno01(1, 1); }
-    virtual void em_r1_move_b_atk03() { setRno01(1, 1); }
-    virtual void em_r1_move_b_atk04() { setRno01(1, 1); }
-    virtual void em_r1_move_s_atk01() { setRno01(1, 1); }
-    virtual void em_r1_move_s_atk02() { setRno01(1, 1); }
-    virtual void em_r1_move_s_atk03() { setRno01(1, 1); }
-    virtual void em_r1_move_s_atk04() { setRno01(1, 1); }
-    virtual void em_r1_move_atk_dash() { setRno01(1, 1); }
+    virtual void em_r1_move_b_atk01() { setRno01(R0_MOVE, R1_WAIT01); }
+    virtual void em_r1_move_b_atk02() { setRno01(R0_MOVE, R1_WAIT01); }
+    virtual void em_r1_move_b_atk03() { setRno01(R0_MOVE, R1_WAIT01); }
+    virtual void em_r1_move_b_atk04() { setRno01(R0_MOVE, R1_WAIT01); }
+    virtual void em_r1_move_s_atk01() { setRno01(R0_MOVE, R1_WAIT01); }
+    virtual void em_r1_move_s_atk02() { setRno01(R0_MOVE, R1_WAIT01); }
+    virtual void em_r1_move_s_atk03() { setRno01(R0_MOVE, R1_WAIT01); }
+    virtual void em_r1_move_s_atk04() { setRno01(R0_MOVE, R1_WAIT01); }
+    virtual void em_r1_move_atk_dash() { setRno01(R0_MOVE, R1_WAIT01); }
     virtual void em_r1_move_jump_up();
     virtual void em_r1_move_jump_top();
     virtual void em_r1_move_jump_down();
     virtual void em_r1_move_jump_ground();
-    virtual void em_r1_move_jump_atk_up() { setRno01(1, 1); }
-    virtual void em_r1_move_jump_atk_down() { setRno01(1, 1); }
-    virtual void em_r1_move_jump_atk_ground() { setRno01(1, 1); }
+    virtual void em_r1_move_jump_atk_up() { setRno01(R0_MOVE, R1_WAIT01); }
+    virtual void em_r1_move_jump_atk_down() { setRno01(R0_MOVE, R1_WAIT01); }
+    virtual void em_r1_move_jump_atk_ground() { setRno01(R0_MOVE, R1_WAIT01); }
 
     s16 timer;                /* 0x7B0: counts within one step */
     s16 timer1;               /* 0x7B2: more of them */

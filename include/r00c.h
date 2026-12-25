@@ -96,6 +96,12 @@ public:
     /* The flags of this room (SYSTEM_WORK::roomFlag). 0 to 5 are its events. */
     enum FLAG
     {
+        /* each of these starts the event of its number (set_Event) */
+        FLAG_OPEN_GATE1 = 0,
+        FLAG_OPEN_GATE2 = 1,
+        FLAG_OPEN_GATE4 = 2,
+        FLAG_IMAGAWA_APPEAR = 3,
+        FLAG_IMAGAWA_DIE = 4,
         FLAG_EVT_START_ATTACK = 5,
         FLAG_START_MSG = 6,      /* the first message was called */
         FLAG_MIKATA_MSG = 7,     /* the message about the friends is still to come */

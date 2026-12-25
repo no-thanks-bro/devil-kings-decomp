@@ -227,7 +227,7 @@ int cOba::Oba_ck_hit(u32 noMove)
         if (!(flag & OBA_ALONE)) {
             if (flag & OBA_HEAVY) {
                 for (cEnemyHuman *p = EmCtrl.emArrayMoveBegin(); p; p = p->next) {
-                    if (!(p->emflgOld & EMFLG_ON_MAT_KEEP))
+                    if (!(p->emflgOld & EMFLG_MOVED))
                         continue;
                     if (p->emBaseFlg & EMBASEFLG_CLIP)
                         continue;
@@ -244,7 +244,7 @@ int cOba::Oba_ck_hit(u32 noMove)
                 }
             } else {
                 for (cEnemyHuman *p = EmCtrl.emArrayMoveBegin(); p; p = p->next) {
-                    if (!(p->emflgOld & EMFLG_ON_MAT_KEEP))
+                    if (!(p->emflgOld & EMFLG_MOVED))
                         continue;
                     if (p->emBaseFlg & EMBASEFLG_CLIP)
                         continue;
@@ -264,7 +264,7 @@ int cOba::Oba_ck_hit(u32 noMove)
     } else {
         int blockNo = BLOCK_NO(em);
         for (cEnemyHuman *p = EmCtrl.emArrayMoveBegin(); p; p = p->next) {
-            if (!(p->emflgOld & EMFLG_ON_MAT_KEEP))
+            if (!(p->emflgOld & EMFLG_MOVED))
                 continue;
             if (p->emBaseFlg & EMBASEFLG_CLIP)
                 continue;

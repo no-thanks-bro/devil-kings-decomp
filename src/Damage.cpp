@@ -142,7 +142,7 @@ int cDamage::attack_ck()
 
     cEnemyHuman *human = EmCtrl.emArrayMoveBegin();
     while (human) {
-        if (!(human->emflgOld & EMFLG_ON_MAT_KEEP)) {
+        if (!(human->emflgOld & EMFLG_MOVED)) {
             human = human->next;
             continue;
         }

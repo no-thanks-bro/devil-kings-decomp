@@ -156,13 +156,13 @@ void cEv003_ApprKenshin::Event_Init()
 
 void cEv003_ApprKenshin::Event_End()
 {
-    pEmGroupInfo->setNaviMapEffect(UNIT_KENSHIN, 5);
+    pEmGroupInfo->setNaviMapEffect(UNIT_KENSHIN, cEmGroupInfo::NAVI_EFFECT_SHORT);
     pEmGroupInfo->setAtkTblNo(EM_KENSHIN, 1);
 }
 
 void cEv003_ApprKasuga_0::Event_End()
 {
-    pEmGroupInfo->setNaviMapEffect(UNIT_KASUGA, 5);
+    pEmGroupInfo->setNaviMapEffect(UNIT_KASUGA, cEmGroupInfo::NAVI_EFFECT_SHORT);
     pEmGroupInfo->set_NotCallMsg(EM_KASUGA, 1);
 }
 
@@ -174,7 +174,7 @@ void cEv003_ApprKasuga_1::Event_End()
 {
     cScrSetMdl *mdl;
 
-    pEmGroupInfo->setNaviMapEffect(UNIT_KASUGA, 5);
+    pEmGroupInfo->setNaviMapEffect(UNIT_KASUGA, cEmGroupInfo::NAVI_EFFECT_SHORT);
     pEmGroupInfo->set_NotCallMsg(EM_KASUGA, 0);
     mdl = pScrSetWork->mdl[r003::MDL_GATE_5_OPEN];
     mdl->Forced_Hide_On();
@@ -210,10 +210,10 @@ void cEv003_DisaKasuga_0::Event_End()
 {
     Game.get_pRoom()->get_pCockpit()->sendMsg(206, 0xffff, 0xffff);
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_KASUGA);
-    Flg_on(Sys.roomFlag, 0);
+    Flg_on(Sys.roomFlag, r003::FLAG_GATE_OPEN0);
     VEC pos = { 1421.0f, 0.0f, 1109.0f, 1.0f };
     pEmGroupInfo->Unit_warp_Unit(UNIT_KASUGA, pos);
-    Scenario->revive_Dead_or_Alive(12, 1);
+    Scenario->revive_Dead_or_Alive(r003::FLAG_DISA_KASUGA1, 1);
     pEmGroupInfo->setAtkTblNo(EM_KASUGA, 1);
     info->flag |= cEmGroupInfo::EM_INFO_NO_HIT;
     info->flag |= cEmGroupInfo::EM_INFO_EVENT_WAIT;
@@ -225,7 +225,7 @@ void cEv003_DisaKasuga_0::Event_End()
 
 void cEv003_DisaKasuga_1::Event_End()
 {
-    Flg_on(Sys.roomFlag, 5);
+    Flg_on(Sys.roomFlag, r003::FLAG_GATE_OPEN6);
     EmCtrl.emDrawMax = 18;
 }
 
@@ -260,20 +260,20 @@ void r003::r_Initialize()
     set_StMsg(201, UNIT_KENSHIN);
     set_StMsg(202, -1);
     set_All_Event_Num(14);
-    set_Event(0, &evGateOpen0, 2186, 2293, NULL);
-    set_Event(1, &evGateOpen1, 2188, 2294, NULL);
-    set_Event(2, &evGateOpen2, 2190, 2295, NULL);
-    set_Event(3, &evGateOpen3, 2192, 2296, NULL);
-    set_Event(4, &evGateOpen4, 2196, 2298, NULL);
-    set_Event(5, &evGateOpen6, 2194, 2297, NULL);
-    set_Event(7, &evApprKenshin, 2090, 2352, NULL);
-    set_Event(8, &evApprKasuga0, 2084, 2349, NULL);
-    set_Event(9, &evApprKasuga1, 2088, 2351, NULL);
-    set_Event(10, &evDisaKenshin, 0xffffffff, 0xffffffff, NULL);
-    set_Event(11, &evDisaKasuga0, 2086, 2350, NULL);
-    set_Event(12, &evDisaKasuga1, 0xffffffff, 0xffffffff, NULL);
-    set_Event(13, &evZouen, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(10, 1, 1);
+    set_Event(FLAG_GATE_OPEN0, &evGateOpen0, 2186, 2293, NULL);
+    set_Event(FLAG_GATE_OPEN1, &evGateOpen1, 2188, 2294, NULL);
+    set_Event(FLAG_GATE_OPEN2, &evGateOpen2, 2190, 2295, NULL);
+    set_Event(FLAG_GATE_OPEN3, &evGateOpen3, 2192, 2296, NULL);
+    set_Event(FLAG_GATE_OPEN4, &evGateOpen4, 2196, 2298, NULL);
+    set_Event(FLAG_GATE_OPEN6, &evGateOpen6, 2194, 2297, NULL);
+    set_Event(FLAG_APPR_KENSHIN, &evApprKenshin, 2090, 2352, NULL);
+    set_Event(FLAG_APPR_KASUGA0, &evApprKasuga0, 2084, 2349, NULL);
+    set_Event(FLAG_APPR_KASUGA1, &evApprKasuga1, 2088, 2351, NULL);
+    set_Event(FLAG_DISA_KENSHIN, &evDisaKenshin, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DISA_KASUGA0, &evDisaKasuga0, 2086, 2350, NULL);
+    set_Event(FLAG_DISA_KASUGA1, &evDisaKasuga1, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_EVT_ZOUEN, &evZouen, 0xffffffff, 0xffffffff, NULL);
+    set_Evt_Spflag(FLAG_DISA_KENSHIN, 1, 1);
 
     CHRCHCKSETONLY deadOrAlive[8] = {
         { 0, 1, 3 }, { 515, 2, 3 }, { 517, 3, 3 }, { 1225, 4, 3 }, { EM_KASUGA, 11, 3 }, { EM_KASUGA, 12, 2 },
@@ -395,13 +395,13 @@ void r003::checkRescue()
     if (Flg_ck(Sys.roomFlag, FLAG_MARCH_A_WAIT) && MSG_BEGUN(MSG_SINGUN_KAISI)) {
         Flg_off(Sys.roomFlag, FLAG_MARCH_A_WAIT);
         pEmGroupInfo->Event_RootStart_Unit(UNIT_RESCUE_A, 1, 0, 10000.0f);
-        pEmGroupInfo->setNaviMapEffect(UNIT_RESCUE_A, 5);
+        pEmGroupInfo->setNaviMapEffect(UNIT_RESCUE_A, cEmGroupInfo::NAVI_EFFECT_SHORT);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_MARCH_C_WAIT) && MSG_BEGUN(MSG_SINGUN_KAISI)) {
         Flg_off(Sys.roomFlag, FLAG_MARCH_C_WAIT);
         pEmGroupInfo->Event_RootStart_Unit(UNIT_RESCUE_C_0, 3, 0, 10000.0f);
         pEmGroupInfo->Event_RootStart_Unit(UNIT_RESCUE_C_1, 4, 0, 10000.0f);
-        pEmGroupInfo->setNaviMapEffect(UNIT_RESCUE_C_0, 5);
-        pEmGroupInfo->setNaviMapEffect(UNIT_RESCUE_C_1, 5);
+        pEmGroupInfo->setNaviMapEffect(UNIT_RESCUE_C_0, cEmGroupInfo::NAVI_EFFECT_SHORT);
+        pEmGroupInfo->setNaviMapEffect(UNIT_RESCUE_C_1, cEmGroupInfo::NAVI_EFFECT_SHORT);
     }
 }

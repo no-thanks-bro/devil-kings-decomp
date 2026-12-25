@@ -87,7 +87,7 @@ void cEm26::r0_init()
         cEnemyHuman *leader = groupManager;
         follow = 1;
         emBaseFlg |= EMBASEFLG_GAMAN;
-        emflg |= EMFLG_ON_MAT;
+        emflg |= EMFLG_ALWAYS_MOVE;
         if (leader) {
             VEC ofs;
             MTX mat;
