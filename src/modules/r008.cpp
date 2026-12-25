@@ -543,6 +543,7 @@ void r008::r_Release()
 {
 }
 
+/* The fire and its message; the reinforcements and the march, each as soon as its message is shown. */
 void r008::r_Move()
 {
     fire_eff_set_move();

@@ -107,7 +107,8 @@ void cPlWep1500::r0_move()
     }
 }
 
-/* Plays the motion with the number of the player's motion. The left weapon is hidden while the player glides. */
+/* Plays the motion with the number of the player's motion, in most cutscenes and in special attack 3 the motion 0 (right) or 1 (left).
+   The left weapon is hidden while the player glides. */
 void cPlWep1500::r0_move0()
 {
     alpha = parentPl->alpha;

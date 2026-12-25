@@ -507,7 +507,7 @@ void cEm26::em26_r1_dm_dead()
     }
 }
 
-/* The head of the horse hits everybody in its way. */
+/* The head of the horse hits the player and his allies in its way. */
 void cEm26::dash_atk_set()
 {
     ATK_CK_WORK work;
@@ -665,6 +665,7 @@ void cEm26::Search_Target()
         guardWait = 1200;
 }
 
+/* The effects of the hooves: dust, or splashes in water. */
 void cEm26::check_Seq_Original(u32 seqFlag, u32 group)
 {
     f32 (*mat)[4];

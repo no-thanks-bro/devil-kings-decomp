@@ -80,6 +80,7 @@ void cPlWep1005::r0_init()
     Hide();
 }
 
+/* A piece of the armour: appears at frame 75 of its first motion and stays until armor_end_ck(). */
 void cPlWep1005::r0_move()
 {
     if (parentPl->rno1 == PL_RNO1_EVENT) {

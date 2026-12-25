@@ -451,6 +451,8 @@ void r000::r_Release()
 {
 }
 
+/* The fog, which gets thicker in three steps as the player nears fogPos; the attack of the units UNIT_ENEMY_0 to _2; the marches
+   of the allies; the events that wait for the end of a message. */
 void r000::r_Move()
 {
     if (Fog_flag == 1) {

@@ -48,9 +48,9 @@ enum
 /* The events in the sequence of a motion (_Motion::seqFlag) */
 enum
 {
-    SEQ_UMA_STEP_FRONT = 0x1000000, /* a front foot touches the ground, */
-    SEQ_UMA_STEP_BACK = 0x2000000,  /* a back foot, */
-    SEQ_UMA_STEP_BOTH = 0x4000000,  /* or both */
+    SEQ_UMA_STEP_FRONT = 0x1000000, /* a front foot touches the ground */
+    SEQ_UMA_STEP_BACK = 0x2000000,  /* a back foot touches the ground */
+    SEQ_UMA_STEP_BOTH = 0x4000000,  /* both touch the ground */
     SEQ_UMA_JUMP = 0x8000000, /* starts to fall: EFF_COM_UMA_JUMP at the front foot */
     SEQ_UMA_FALL = 0x10000000 /* hits the ground or the water */
 };
@@ -768,7 +768,7 @@ void cEm35::em35_r1_move_ori()
     }
 }
 
-/* Runs; during its attacks it hits everybody in front of it. */
+/* Runs; during its attacks it hits the characters in front of it. It never hits the player and does not harm its own side. */
 void cEm35::em35_r1_move_move()
 {
     f32 speed = 0.0f;
@@ -992,6 +992,7 @@ void cEm35::em35_r1_move_run_start()
     }
 }
 
+/* The effects of the hooves: dust, or splashes in water. */
 void cEm35::em_base_seq_move(u32 isEvent)
 {
     if (get_motStopTimer())

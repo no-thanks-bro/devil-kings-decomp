@@ -458,6 +458,7 @@ void r004::StartEvt_End()
     Flg_on(Sys.roomFlag, FLAG_START_MSG);
 }
 
+/* The mission panel and the gauge at the start; the messages of the three doors and the units behind them; the way to the boss. */
 void r004::r_Move()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_START_MSG) && Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_START) != 1) {
@@ -552,6 +553,8 @@ void r004::r_NotStopPause_Move()
     stageSeTimer = count;
 }
 
+/* Turns the cogwheels; their speed rises and falls between two limits. Each frame one large and one small one can hit, in turn.
+   The sound starts when the large ones speed up. */
 void r004::HagurumaMove()
 {
     int frame = Game.get_pRoom()->gameFrameCnt;

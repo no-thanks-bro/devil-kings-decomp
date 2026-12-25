@@ -1506,7 +1506,7 @@ int cTobiBase::Homing_move()
     return Tobi_EndCk(old) == 1;
 }
 
-/* Passes through everybody; only an obstacle stops it. */
+/* Passes through everybody; only an obstacle or the end of its range stops it. */
 int cTobiBase::Kantsu_move()
 {
     VEC old;
@@ -1829,7 +1829,7 @@ int cTobiBase::Xavi_move_sub(f32 *old)
     return isWall;
 }
 
-/* A ball of lightning; it lasts 40 frames, or until its owner ends the special attack. */
+/* A ball of lightning: an obstacle stops it, but it stays there. It lasts 40 frames, or until its owner ends the special attack. */
 int cTobiBase::Denjin_move()
 {
     VEC old;
@@ -2237,7 +2237,7 @@ int cTobiBase::Pl08_snowball_move_sub(f32 *old)
     return isWall;
 }
 
-/* Passes through everybody, until its time is over or its owner ends the special attack. */
+/* Passes through everybody. It ends at an obstacle, when its time is over or when its owner ends the special attack. */
 int cTobiBase::Hadouken_move()
 {
     VEC old;

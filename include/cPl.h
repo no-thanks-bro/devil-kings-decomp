@@ -163,7 +163,7 @@ enum PL_EQUIP_FLAG
     PL_EQUIPFLG_HP_GAUGE = 0x400,    /* the missing part of the gauge is taken from its health */
     PL_EQUIPFLG_CRITICAL = 0x800,
     PL_EQUIPFLG_BARE_HAND = 0x1000,  /* cPl08 fights without his weapon */
-    PL_EQUIPFLG_FRIEND = 0x2000,     /* its attacks pass through allies (ATK_FLAG_NO_FRIEND) */
+    PL_EQUIPFLG_FRIEND = 0x2000,     /* its attacks hit allies too, without harming them (ATK_FLAG_NO_FRIEND) */
     PL_EQUIPFLG_L2_STRONG = 0x4000,  /* the second attack of cPl03 is stronger and has a longer range */
     PL_EQUIPFLG_BIG_FIRE_SHOT = 0x8000, /* cPl13 fires the big fire shot */
     PL_EQUIPFLG_SHINGEN = 0x10000,    /* a voice cheers when its health is low (plEquip_Shingen) */

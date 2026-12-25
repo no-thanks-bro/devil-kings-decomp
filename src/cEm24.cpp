@@ -20,9 +20,9 @@
 /* Its joints */
 enum
 {
-    PARTS_ASHI_1 = 4, /* the feet: two at the front, */
+    PARTS_ASHI_1 = 4, /* 1 and 2: the front feet */
     PARTS_ASHI_2 = 7,
-    PARTS_ASHI_3 = 10, /* and two at the back */
+    PARTS_ASHI_3 = 10, /* 3 and 4: the back feet */
     PARTS_ASHI_4 = 13,
     PARTS_KAMA = 15
 };
@@ -55,9 +55,9 @@ enum
     EFF_KAMA_DASHI_2 = 0x2F,
     EFF_KAMA_ATK_2 = 0x30,
     EFF_KAMA_ATK_1 = 0x33,
-    EFF_ASHI_UP = 0x139,   /* a foot leaves the ground, */
+    EFF_ASHI_UP = 0x139,   /* a foot leaves the ground */
     EFF_HIT = 0x195,
-    EFF_ASHI_DOWN = 0x2AC, /* and touches it again */
+    EFF_ASHI_DOWN = 0x2AC, /* a foot touches the ground */
     EFF_FALL = 0x2AD,
     EFF_FALL_ASHI = 0x2AE,
     EFF_EXPLOSION = 0x2AF
@@ -96,7 +96,7 @@ VEC Em24_TargetPos_0[8] = {
     {57.0f, 0.0f, 58.0f, 1.0f}
 };
 
-/* The same for the second pattern */
+/* Where the bombs of the second pattern land, relative to cEm24 */
 VEC Em24_TargetPos_1[8] = {
     {-44.0f, 0.0f, 28.0f, 1.0f},
     {-44.0f, 0.0f, -28.0f, 1.0f},
@@ -108,7 +108,7 @@ VEC Em24_TargetPos_1[8] = {
     {65.0f, 0.0f, -45.0f, 1.0f}
 };
 
-/* The same for the third pattern */
+/* Where the bombs of the third pattern land, relative to cEm24 */
 VEC Em24_TargetPos_2[10] = {
     {-44.0f, 0.0f, 28.0f, 1.0f},
     {-44.0f, 0.0f, -28.0f, 1.0f},
@@ -680,7 +680,7 @@ void cEm24::em_r1_dm_down()
         timer = 0;
         rno2++;
         /* fall through */
-    case 3: { /* falls and hits everybody near its body, until the motion ends */
+    case 3: { /* falls and hits everybody near its body, but harms no enemies; until the motion ends */
         VEC move;
         VEC turn;
         setDmCnt(1);
@@ -957,7 +957,7 @@ int cEm24::arrow_atk_set()
     return 0;
 }
 
-/* Follows the route of its unit and leaves it only for a player who is near centerPos. */
+/* Follows the route of its unit; while the player is near centerPos it goes for the nearest opponent instead. */
 void cEm24::Search_Target()
 {
     if ((u32)Game.get_pRoom()->gameFrameCnt % ((uniqueId & 7) + 1) == 0) {
@@ -1049,6 +1049,7 @@ void cEm24::hit_mark_eff_call()
     }
 }
 
+/* The feet: the attack while one is lifted, the effects and the sound. */
 void cEm24::em_base_seq_move(u32 isEvent)
 {
     if (get_motStopTimer())

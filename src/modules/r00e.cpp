@@ -616,6 +616,7 @@ void r00e::HagurumaInit()
     slowGearSpeed = 0.015f;
 }
 
+/* Turns the cogwheels; the speed of each kind rises and falls between two limits. */
 void r00e::HagurumaMove()
 {
     int frame = Game.get_pRoom()->gameFrameCnt;
@@ -688,6 +689,7 @@ void r00e::HagurumaMove()
     }
 }
 
+/* The sounds of the cogwheels and of the water, each at its own interval and only near the camera or in its area. */
 void r00e::SEMove()
 {
     u32 count = Sys.vsyncCount;

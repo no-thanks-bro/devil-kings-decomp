@@ -280,6 +280,7 @@ void r00f::r_Release()
 {
 }
 
+/* The arrival of Akechi, of the units UNIT_ARRIVE and UNIT_ARRIVE_2 and of the allies, the last two as soon as their message is shown. */
 void r00f::r_Move()
 {
     if (Akechi_root && get_Root_Move_flag(UNIT_AKECHI) == cEmGroupInfo::UNIT_ARRIVED)

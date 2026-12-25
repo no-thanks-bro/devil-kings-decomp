@@ -50,7 +50,7 @@ enum
     EFF_L2_ATTACK_PARTS = 0x4DA
 };
 
-/* The bits of the sequences that only this player has (the common ones: PL_SEQ) */
+/* The player's own bits of the sequences (the common ones: PL_SEQ) */
 enum
 {
     SEQ_FOOT_R_EFF = 0x2000000,
@@ -237,7 +237,7 @@ void cPl01::r0_init()
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOOT_R])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    /* a slip: the left knee a second time, the left foot gets none */
+    /* a slip: the left knee a second time; the left foot and the right arm get none */
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_KNEE_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     VEC effPos = {0.0f, -2.4f, 0.0f, 1.0f};

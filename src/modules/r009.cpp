@@ -366,6 +366,7 @@ void r009::r_Release()
 {
 }
 
+/* Masamune's ride and his arrival; the voices that the player hears when he rides past; four times reinforcements. */
 void r009::r_Move()
 {
     gameFrame = Game.get_pRoom()->gameFrameCnt;

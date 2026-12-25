@@ -78,6 +78,7 @@ void cEnemy::setAtkHitEmPtr(int no, cEnemy *em)
         atkHitEm[no] = em;
 }
 
+/* Adds a place where it can be hit; for a character that the AI plays it is half as large again. */
 void cEnemy::createYarareAtWork(u16 partsNo, u16 flag, f32 radius, f32 x, f32 y, f32 z)
 {
     cYarare *work = EmCtrl.getYarareWork();
@@ -353,7 +354,7 @@ void cEnemy::loadClothData(u32 fileNo)
             if (num) {
                 CLOTH_INFO *info = file->info;
                 u32 base = 0;
-                for (u32 i = 0; i < clothNum; i++) {
+                for (u32 i = 0; i < clothNum; i++) { /* the places in the file become addresses */
                     base = (u32)file;
                     info[i].partsNo += base;
                     info[i].parentNo += base;

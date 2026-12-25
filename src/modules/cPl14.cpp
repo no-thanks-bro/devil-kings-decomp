@@ -65,14 +65,14 @@ enum
     EFF_L_ATTACK_8_HAND = 0x4C8
 };
 
-/* Sounds of PL_SE_BANK_PL that only this player has */
+/* The player's own sounds in PL_SE_BANK_PL (the common ones: PL_SE) */
 enum
 {
     SE_SP_COMBO = 10,
     SE_SP_COMBO_END = 12
 };
 
-/* The bits of the sequences that only this player has (the common ones: PL_SEQ) */
+/* The player's own bits of the sequences (the common ones: PL_SEQ) */
 enum
 {
     SEQ_VANISH = PL_SEQ_EFF,   /* the weapon is invisible, in special attack 2 the player too */
@@ -241,7 +241,7 @@ void cPl14::r0_init()
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOOT_R])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    /* a slip: the left knee a second time, the left foot gets none */
+    /* a slip: the left knee a second time; the left foot and the right arm get none */
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_KNEE_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     VEC effPos = {0.0f, -2.4f, 0.0f, 1.0f};

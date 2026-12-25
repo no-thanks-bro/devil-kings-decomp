@@ -640,7 +640,7 @@ void cEm06::em_r1_move_move()
     }
 }
 
-/* Jumps at the target and attacks from the air until it has landed. */
+/* The way up of a jump at the target; em06_r1_move_jump_atk_down() is the attack. */
 void cEm06::em06_r1_move_jump_atk_up()
 {
     emBaseFlg2 |= EMBASEFLG2_JUMP;

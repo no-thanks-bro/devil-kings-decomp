@@ -1,5 +1,5 @@
 /* Three kinds of soldiers with a task of their own: EM_TYPE_HORN calls reinforcements with a horn or is a messenger, EM_TYPE_BOMB
-   runs at the player with a bomb or stuns him with poison, EM_TYPE_NIGE runs away. Every soldier on foot is a cEm17; the other
+   runs at its target with a bomb or stuns it with poison, EM_TYPE_NIGE runs away. Every soldier on foot is a cEm17; the other
    types use the code of cEm20 and the classes behind it. */
 #include "cEm17.h"
 #include "AtariCtrl.h"
@@ -563,7 +563,7 @@ void cEm17::em22_r0_init()
     emflg |= EMFLG_ALWAYS_MOVE;
 }
 
-/* A BOMB_DOKU_PL only looks for the player, the others for the nearest target. */
+/* A BOMB_DOKU_STAND has no target, a BOMB_DOKU_PL only looks for the player, the others for the nearest opponent. */
 void cEm17::em22_Search_Target()
 {
     f32 (*mat)[4];

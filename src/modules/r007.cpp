@@ -66,8 +66,8 @@ enum
     SE_SHELL_AIM = 1, /* an aimed shell is on its way */
     SE_SHELL = 3,     /* 3 and 4 alternate; so do the two sounds of SE_WAY_0 and of SE_WAY_1 */
     SE_SHELL_HIT = 6, /* an aimed shell comes down */
-    SE_WAY_0 = 32,    /* only near the start of the stage */
-    SE_WAY_1 = 34
+    SE_WAY_0 = 32,    /* near the start of the stage */
+    SE_WAY_1 = 34     /* still nearer to the start */
 };
 
 /* The leaders whose EM_INFO is kept in emInfo. */
@@ -279,6 +279,7 @@ void r007::r_NotStopPause_Move()
     SEMove();
 }
 
+/* Every 150 to 209 frames the sounds of the start of the stage, if the player is near it; at random the shells that fall around him. */
 void r007::SEMove()
 {
     u32 frame = Sys.vsyncCount % seCycle;
@@ -590,6 +591,7 @@ void r007::checkMsgNaviMapEffect()
     }
 }
 
+/* Reinforcements: after each of the five deaths FLAG_DEAD_A to _E they come with a chance of 75%, as soon as their message is shown. */
 void r007::checkRescue()
 {
     int engun = 0;

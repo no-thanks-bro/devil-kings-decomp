@@ -782,7 +782,7 @@ void cEmGroupInfo::move_wait()
             delArray(p, p->blockNo - 1);
             p->blockNo = 0;
             AddEmGroupInfo_act_wait(p);
-            if (gameStart == 0)
+            if (gameStart == 0) /* during the battle only one group per frame */
                 return;
             p = next;
         }
@@ -1863,7 +1863,8 @@ void cEmGroupInfo::AddEmGroupInfo_act(EM_GROUP_INFO *p)
     }
 }
 
-/* Makes room for num models by removing the group that is farthest from the camera. 0 = done, -1 = no group is farther away than p. */
+/* Makes room for num models: of the groups with at least so many, the one farthest from the camera loses its models. 0 = done,
+   -1 = no such group is farther away than p. */
 int cEmGroupInfo::ckEmGroupInfo_act_wait(EM_GROUP_INFO *p, u32 num)
 {
     if (actLast) {
@@ -2310,6 +2311,8 @@ static inline int isGroupDead(cEmGroupInfo::EM_GROUP_INFO *p)
     return dead;
 }
 
+/* Moves the groups along the routes of their units: those without models by calculation only. A group that leaves the view loses
+   its models. */
 void cEmGroupInfo::move_RootUnitArray()
 {
     for (u32 i = 0; i < MOVE_UNIT_MAX; i++) {

@@ -301,6 +301,7 @@ void cPlWep0100::wep1EffSet()
     }
 }
 
+/* Sets in the bits CK_WEP1_EFF whether the effect of the weapon 1 is on at this sword in this frame. */
 void cPlWep0100::ck_Wep1EffDisp()
 {
     int motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;

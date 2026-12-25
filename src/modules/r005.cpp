@@ -361,7 +361,7 @@ void r005::UnitSet(u32 no)
         Flg_off(Sys.roomFlag, FLAG_HIT_C);
         Flg_off(Sys.roomFlag, FLAG_ALL_DIE_MSG);
         Flg_off(Sys.roomFlag, FLAG_BOSS_MSG);
-        /* and Shimadsu himself */
+        /* Shimadsu appears too */
         /* fall through */
     case SET_SHIMADSU:
         if (!Flg_ck(Sys.roomFlag, FLAG_BOSS_SET)) {
@@ -375,6 +375,7 @@ void r005::UnitSet(u32 no)
     }
 }
 
+/* Counts the defeated units for the gauge; at 5, 8, 11 and DIE_NUM_MAX of them the next message or event is due. */
 void r005::RemainCtrl()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_BOSS_SET))

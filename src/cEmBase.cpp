@@ -72,13 +72,13 @@ enum
     SE_HIT_CRITICAL = 0x3A,
     SE_HIT_BASARA_UP = 0xBE,
     SE_DEVIL_START = 0xBF,
-    SE_GUARD = 0xDB /* and the next one, by chance */
+    SE_GUARD = 0xDB /* or 0xDC, by chance */
 };
 
 /* Sounds of RoomBase::stageBankNo. */
 enum
 {
-    STAGE_SE_WAIT = 0x26 /* a waiting soldier; and the next number */
+    STAGE_SE_WAIT = 0x26 /* a waiting soldier: this number or 0x27 */
 };
 
 enum
@@ -2010,6 +2010,8 @@ void cEmBase::em_moveY_noride_proc(u32 *poly)
     }
 }
 
+/* Falls, or stands on the ground, and sets the height of the shadow. Without any ground below, it falls on after 600 frames and is
+   put back on the ground after 1200. */
 void cEmBase::em_pos_setY()
 {
     emBaseFlg &= ~EMBASEFLG_GROUND;
@@ -2633,8 +2635,8 @@ void cEmBase::em_r1_move_wait00()
     }
 }
 
-/* Stands, but never charges up here: in place of an attack that it does not have (cEmBase.h), when it has lost
-   its target, or when it has to stay at its position (EMBASEFLG_STAY) and the target is near. */
+/* Stands without charging up: when it has lost its target, when it has to stay at its position (EMBASEFLG_STAY) and the
+   target is near, or in place of an attack that it does not have (cEmBase.h). */
 void cEmBase::em_r1_move_wait01()
 {
     switch (rno2) {

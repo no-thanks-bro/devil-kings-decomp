@@ -4083,7 +4083,7 @@ static inline void setNewWep00(cEmCtrl *emCtrl, cEmBase *em, eEmId id)
         em->getWep00Ptr()->Initialize();
 }
 
-/* The same for the other hand. */
+/* Gives em a new second weapon (wep01Ptr). */
 static inline void setNewWep01(cEmCtrl *emCtrl, cEmBase *em, eEmId id)
 {
     emCtrl->EmWepWorkFree();
@@ -6278,7 +6278,7 @@ int cEmCtrl::ck_DemonArmy(s16 side)
     return 0;
 }
 
-/* The voices of the enemies in r010: 0 = the usual ones, when the player's own army is that of Oda; 1 = the other ones. */
+/* The sounds of the enemies in r010: 0 = the usual ones, when the player's own army is that of Oda; 1 = the other ones. */
 int cEmCtrl::ckR010EmComData()
 {
     return Game.get_pRoom()->armyMikata != ARMY_ODA;

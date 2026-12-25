@@ -57,6 +57,7 @@ Some words are cut short or have two spellings.
 | `saya` | sheath | `WEP_SAYA` |
 | `senko` | flash of light | `Senko_move` |
 | `shinobi` | ninja | `EM_TYPE_SHINOBI` |
+| `singun` | setting out, marching | `MSG_SINGUN_KAISI` |
 | `siri_moti` | falling on one's bottom | `R1_DM_SIRI_MOTI_START` |
 | `suisya` | water wheel | `SuisyaMove` |
 | `suitori` | draining the health | `R1_DM_SUITORI` |

@@ -524,6 +524,7 @@ void r00b::start_Kiba(u32 unitNo, u32 rootNo)
     pEmGroupInfo->setNaviMapEffect(unitNo, cEmGroupInfo::NAVI_EFFECT_BLINK);
 }
 
+/* The ten attacks of the cavalry, one every 20 to 30 seconds, by the next unit of UNIT_KIBA_A and of UNIT_KIBA_B in turn. */
 void r00b::move_KibaTai()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_KIBA)) {

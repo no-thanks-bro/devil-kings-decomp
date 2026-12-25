@@ -49,7 +49,7 @@ EMPL_ACTION *kaihi_tbl[6] = { kaihi_act1, kaihi_act2, kaihi_act3, kaihi_act4, ka
 u8 kaihi_rand_tbl[13] = { 250, 250, 250, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230 };
 /* By battleCounter: while it is being hit, the AI decides once in so many frames. */
 u8 kaihi_rate_tbl[13] = { 45, 45, 40, 35, 30, 10, 10, 10, 10, 10, 10, 10, 10 };
-/* The same while a hit makes it fly. */
+/* By battleCounter: while a hit makes it fly, the AI decides once in so many frames. */
 u8 fly_kaihi_rate_tbl[13] = { 50, 40, 30, 30, 20, 20, 20, 20, 20, 20, 20, 20, 20 };
 
 /* The weapons of each character, two for each of its six choices: eEmId, WEP_NONE = none. */
@@ -252,7 +252,7 @@ int cPl::getPlPadStat(u32 *seq)
     return PL_PAD_STAT_NONE;
 }
 
-/* The same on a horse. */
+/* getPlPadStat() for a player on a horse. */
 int cPl::getPlPadStatUma(u32 *seq)
 {
     int norm;

@@ -211,6 +211,8 @@ void cEnemyHuman::Search_EventRoot()
     }
 }
 
+/* Every eighth frame: takes the nearest opponent as target and decides where to go: to the target, along the route of the unit or
+   back to its position. */
 void cEnemyHuman::Search_Target()
 {
     if (EmCtrl.searchTurn == (uniqueId & 7)) {
@@ -652,6 +654,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
     }
 }
 
+/* The effect of an attribute while it lasts: fire takes some health every frame and kills only with fireKill, ice breaks at the end. */
 void cEnemyHuman::zokusei_mark_eff_move()
 {
     if (!(emBaseFlg & EMBASEFLG_ATTR_EFF)) {
@@ -937,6 +940,7 @@ void cEnemyHuman::setYukidama(cObj *obj, u32 partsNo, u8 *flag)
     emflg |= EMFLG_ALWAYS_MOVE;
 }
 
+/* Attaches it to obj, whose attack drains its health. 0 = not possible: a type that is too large or special, dead, or a wall between them. */
 int cEnemyHuman::setSuitori(cObj *obj, u32 partsNo, u8 *flag)
 {
     switch (emType) {

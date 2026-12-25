@@ -365,6 +365,8 @@ void r003::r_Move()
     checkRescue();
 }
 
+/* Reinforcements: the gates 0, 2 and 3 and FLAG_ZOUEN bring them, as soon as their message is shown. Those of the gates 0 and 3
+   start to march when MSG_SINGUN_KAISI is shown. */
 void r003::checkRescue()
 {
     int engun = 0;
