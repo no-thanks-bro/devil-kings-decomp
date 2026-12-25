@@ -82,7 +82,7 @@ void cPlWep1100::Release()
 
 void cPlWep1100::r0_init()
 {
-    rno0 = 1;
+    rno0 = PL_RNO0_MOVE;
 }
 
 void cPlWep1100::r0_move()

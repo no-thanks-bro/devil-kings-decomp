@@ -122,7 +122,7 @@ void cPlWep1300::Release()
 
 void cPlWep1300::r0_init()
 {
-    rno0 = 1;
+    rno0 = PL_RNO0_MOVE;
     if (hide == KIND_MODE)
         modeOld = mode = MODE_NONE;
 }

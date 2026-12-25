@@ -74,7 +74,7 @@ void cPlWep0500::Release()
 
 void cPlWep0500::r0_init()
 {
-    rno0 = 1;
+    rno0 = PL_RNO0_MOVE;
 }
 
 void cPlWep0500::plWepCk()

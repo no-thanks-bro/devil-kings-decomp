@@ -66,7 +66,7 @@ void cPlWep1005::Release()
 
 void cPlWep1005::r0_init()
 {
-    rno0 = 1;
+    rno0 = PL_RNO0_MOVE;
     armorScale = 1.0f;
     Hide();
 }

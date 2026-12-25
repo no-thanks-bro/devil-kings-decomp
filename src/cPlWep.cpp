@@ -24,9 +24,9 @@ cPlWep::~cPlWep()
 
 void cPlWep::commonInitialize()
 {
-    if (noAttack == 1)
+    if (initEnd == 1)
         return;
-    rno0 = 0;
+    rno0 = PL_RNO0_INIT;
     wepStatus = 0;
     wepFlag = 0;
     hitSe = 0;
@@ -39,13 +39,13 @@ void cPlWep::commonInitialize()
     u16 i;
     u16 j;
     for (i = 0; i < ZANZOU_EFF_MAX; i++) {
-        for (j = 0; j < 6; j++) {
+        for (j = 0; j < ZANZOU_EFF_PARTS_MAX; j++) {
             zanzouEff[i][j].partsNo = 0;
             zanzouEff[i][j].effNo = 0xFFFFFFFF;
         }
     }
-    for (i = 0; i < 8; i++) {
-        for (j = 0; j < 20; j++)
+    for (i = 0; i < cPl::ATTACK_STEP_MAX; i++) {
+        for (j = 0; j < cPl::CPL_ATK_TYPE_MAX; j++)
             wepAtkSeNo[j][i] = 0xFFFFFFFF;
     }
 }
@@ -56,13 +56,13 @@ void cPlWep::Main()
     Dm_ck();
     plWepCk();
     switch (rno0) {
-    case 0:
+    case PL_RNO0_INIT:
         r0_init();
         break;
-    case 1:
+    case PL_RNO0_MOVE:
         r0_move();
         break;
-    case 2:
+    case PL_RNO0_SCENARIO:
         r0_scenario();
         break;
     }
@@ -158,7 +158,7 @@ void cPlWep::attack()
 
 void cPlWep::keep_AttackTbl(u32 num)
 {
-    if (noAttack == 1)
+    if (initEnd == 1)
         return;
     cMemory::HEAP_KIND heap = parentPl->check_EmPl() ? cMemory::HEAP_EM_PLAYER : cMemory::HEAP_PLAYER;
     attackRange = (f32 *)Memory.allocHeap(sizeof(f32) * num, heap, 0, 0x80, SOURCE_FILE, 379);

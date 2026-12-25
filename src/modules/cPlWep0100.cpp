@@ -90,7 +90,7 @@ void cPlWep0100::Release()
 
 void cPlWep0100::r0_init()
 {
-    rno0 = 1;
+    rno0 = PL_RNO0_MOVE;
     ownMotion = 0;
     ownMotionTime = 0;
     eventEffOn = 0;

@@ -243,7 +243,10 @@ enum PL_MOT
 {
     PL_MOT_WAIT = 0,
     PL_MOT_RUN = 1,
+    PL_MOT_JUMP_U = 2,
     PL_MOT_JUMP_D = 3,
+    PL_MOT_JUMP_LAND = 4,
+    PL_MOT_JUMP_U0 = 5,
     PL_MOT_GUARD = 6,
     PL_MOT_GUARDING = 7,
     PL_MOT_KAIHI_B = 8,
@@ -296,12 +299,16 @@ enum PL_MOT
     PL_MOT_FLY_BOUND = 104
 };
 
-/* The effects that are on every player from the beginning (r0_init). */
+/* The shadows of a player, effects that are there from the beginning (r0_init, kageDispSet). */
 enum PL_EFF
 {
-    PL_EFF_BODY = 10, /* on the root */
-    PL_EFF_LIMB = 11, /* on arms and legs */
-    PL_EFF_BODY_2 = 12
+    PL_EFF_KAGE_BODY = 10, /* on the root */
+    PL_EFF_KAGE_LIMB = 11, /* on arms and legs */
+    PL_EFF_KAGE_BODY_2 = 12,
+    /* the same for cPl11 and cPl13 */
+    PL_EFF_BIG_KAGE_BODY = 0x4B5,
+    PL_EFF_BIG_KAGE_LIMB = 0x4B6,
+    PL_EFF_BIG_KAGE_BODY_2 = 0x4B7
 };
 
 /* cPl::kaihiDir: where the computer lets it get out of the way to */
@@ -329,6 +336,14 @@ enum PL_PAD_STAT
     PL_PAD_STAT_DOWN_KAIHI, /* out of a throw */
     PL_PAD_STAT_TAME,
     PL_PAD_STAT_L2_ATTACK
+};
+
+/* cPl::rno0 and cPlWep::rno0 */
+enum PL_RNO0
+{
+    PL_RNO0_INIT = 0,
+    PL_RNO0_MOVE = 1,
+    PL_RNO0_SCENARIO = 2
 };
 
 /* cPl::rno1: the steps of r0_move() */
@@ -541,7 +556,9 @@ public:
         WEP_KIND_MAX = 6,
         EVT_MOT_MAX = 8,
         COMBO_MAX = 99999,
-        RYUHA_MAX = 2,
+        ATTACK_STEP_MAX = 8,   /* steps of an attack */
+        RYUHA_ATTACK_MAX = 10, /* the styles of a character */
+        RYUHA_MAX = 2,         /* the ones it has with it */
         RYUHA_NONE = 0xFF
     };
 
@@ -977,16 +994,16 @@ public:
         atkTblNo = no;
         setNowAct(0, atkTbl[no]);
     }
-    virtual int get_wait_motNo() { return 0; }
-    virtual int get_run_motNo() { return 1; }
-    virtual int get_jumpU_motNo() { return 2; }
-    virtual int get_jumpD_motNo() { return 3; }
-    virtual int get_jumpLand_motNo() { return 4; }
-    virtual int get_jumpU0_motNo() { return 5; }
+    virtual int get_wait_motNo() { return PL_MOT_WAIT; }
+    virtual int get_run_motNo() { return PL_MOT_RUN; }
+    virtual int get_jumpU_motNo() { return PL_MOT_JUMP_U; }
+    virtual int get_jumpD_motNo() { return PL_MOT_JUMP_D; }
+    virtual int get_jumpLand_motNo() { return PL_MOT_JUMP_LAND; }
+    virtual int get_jumpU0_motNo() { return PL_MOT_JUMP_U0; }
     virtual int plJumpMotCk()
     {
         int ret = 1;
-        if (motion.motion[MOTION_HALF_0].motionNo == 2 || motion.motion[MOTION_HALF_0].motionNo == 3)
+        if (motion.motion[MOTION_HALF_0].motionNo == PL_MOT_JUMP_U || motion.motion[MOTION_HALF_0].motionNo == PL_MOT_JUMP_D)
             ret = 0;
         return ret;
     }
@@ -1082,9 +1099,9 @@ public:
     int attackStep;                      /* 0xD0C */
     int attackStepOld;                   /* 0xD10: the same in the last frame */
     int preAttackType;                   /* 0xD14 */
-    int attackKind[CPL_ATK_TYPE_MAX][8]; /* 0xD18: ATK_CK_WORK::ATK_KIND of each step */
-    u32 attackFlag[CPL_ATK_TYPE_MAX][8]; /* 0xF98: ATK_CK_WORK::ATK_FLAG of each step */
-    HIT_SE ryuhaHitSe[10][8];            /* 0x1218: the sound of a hit, for each step */
+    int attackKind[CPL_ATK_TYPE_MAX][ATTACK_STEP_MAX]; /* 0xD18: ATK_CK_WORK::ATK_KIND of each step */
+    u32 attackFlag[CPL_ATK_TYPE_MAX][ATTACK_STEP_MAX]; /* 0xF98: ATK_CK_WORK::ATK_FLAG of each step */
+    HIT_SE ryuhaHitSe[RYUHA_ATTACK_MAX][ATTACK_STEP_MAX]; /* 0x1218: the sound of a hit, for each step */
     int l2AttackHitSe[10];               /* 0x1498: the same for the second attack */
     DAMAGE_WORK dmLast;                  /* 0x14C0: the last blow that did damage */
     u8 field_0x1520[0x4];                /* 0x1520: not used */

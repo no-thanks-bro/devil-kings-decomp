@@ -28,8 +28,7 @@ enum
     FILE_PL_PARAM = 0xF67,
     FILE_PL_CLOTH = 0xF7D,
     FILE_PL_SKILL = 0xF96,
-    FILE_WEAPON_PARAM = 0x534,
-    PL_KIND_MAX = 22
+    FILE_WEAPON_PARAM = 0x534
 };
 
 static int moveCount = 0;
@@ -39,18 +38,18 @@ static WEAPON_FILE WeaponFileNone[] = {
 };
 
 static WEAPON_FILE WeaponFile00[] = {
-    { 0x3C2, 0 },
-    { 0x3C2, 4 },
+    { EM_ID_TAMA_PL00, 0 },
+    { EM_ID_TAMA_PL00, 4 },
     { -1, 0 }
 };
 
 static WEAPON_FILE WeaponFile01[] = {
-    { 0x3CB, 4 },
+    { EM_ID_TAMA_DENJIN, 4 },
     { -1, 0 }
 };
 
 static WEAPON_FILE WeaponFile03[] = {
-    { 0x2A7, 3 },
+    { EM_ID_WEP_PL03_CHAOS, 3 },
     { -1, 0 }
 };
 
@@ -61,53 +60,53 @@ static WEAPON_FILE WeaponFile04[] = {
 };
 
 static WEAPON_FILE WeaponFile07[] = {
-    { 0x3C3, 0 },
-    { 0x3C8, 0 },
-    { 0x3C9, 1 },
-    { 0x3C5, 2 },
-    { 0x3BD, 3 },
-    { 0x3C7, 4 },
+    { EM_ID_TAMA_PL07_ARROW, 0 },
+    { EM_ID_TAMA_PL07_ARROW_CHARGE, 0 },
+    { EM_ID_TAMA_PL07_RYUHA1, 1 },
+    { EM_ID_TAMA_PL07_LIGHTNING, 2 },
+    { EM_ID_TAMA_PL07_BIGARROW, 3 },
+    { EM_ID_TAMA_PL07_RYUHA4, 4 },
     { -1, 0 }
 };
 
 static WEAPON_FILE WeaponFile09[] = {
-    { 0x3C4, 2 },
+    { EM_ID_TAMA_SENKO, 2 },
     { -1, 0 }
 };
 
 static WEAPON_FILE WeaponFile10[] = {
-    { 0x3D7, 2 },
+    { EM_ID_TAMA_SENBON, 2 },
     { 0x2FA, 4 },
     { -1, 0 }
 };
 
 static WEAPON_FILE WeaponFile11[] = {
-    { 0x308, 1 },
-    { 0x3C1, 2 },
-    { 0x307, 4 },
+    { EM_ID_WEP_PL11_RYUHA1, 1 },
+    { EM_ID_TAMA_PL11_RYUHA2, 2 },
+    { EM_ID_WEP_PL11_ARMOR, 4 },
     { -1, 0 }
 };
 
 static WEAPON_FILE WeaponFile12[] = {
-    { 0x3D3, 4 },
+    { EM_ID_TAMA_HADOUKEN, 4 },
     { -1, 0 }
 };
 
 static WEAPON_FILE WeaponFile13[] = {
-    { 0x31D, 1 },
-    { 0x3D4, 2 },
+    { EM_ID_WEP_PL13_SHIELD, 1 },
+    { EM_ID_TAMA_OFFENCE, 2 },
     { -1, 0 }
 };
 
 static WEAPON_FILE WeaponFile14[] = {
-    { 0x3BF, 0 },
-    { 0x3BF, 4 },
+    { EM_ID_TAMA_PL14_HAWK, 0 },
+    { EM_ID_TAMA_PL14_HAWK, 4 },
     { -1, 0 }
 };
 
 static WEAPON_FILE WeaponFile15[] = {
-    { 0x3D2, 2 },
-    { 0x339, 5 },
+    { EM_ID_TAMA_SENKO_2, 2 },
+    { EM_ID_WEP_PL15_ARMOR, 5 },
     { -1, 0 }
 };
 
@@ -150,13 +149,13 @@ cPlCtrl::~cPlCtrl()
 
 void cPlCtrl::init()
 {
-    pPl = 0;
+    pPl = NULL;
 }
 
 void cPlCtrl::plaeyr_param_load(cPl *pl)
 {
-    _PLAYER_PARAM *param = (_PLAYER_PARAM *)FileReadAlloc(pl->plKind + FILE_PL_PARAM, cMemory::HEAP_DEFAULT, 0);
-    _PLAYER_SKILL *skill = (_PLAYER_SKILL *)FileReadAlloc(pl->plKind + FILE_PL_SKILL, cMemory::HEAP_DEFAULT, 0);
+    _PLAYER_PARAM *param = (_PLAYER_PARAM *)FileReadAlloc(pl->plKind + FILE_PL_PARAM, cMemory::HEAP_DEFAULT, NULL);
+    _PLAYER_SKILL *skill = (_PLAYER_SKILL *)FileReadAlloc(pl->plKind + FILE_PL_SKILL, cMemory::HEAP_DEFAULT, NULL);
 
     if (pl->check_EmPl()) {
         u32 level = _PLAYER_PARAM::LEVEL_MAX - 1;
@@ -189,7 +188,7 @@ void cPlCtrl::plaeyr_cloth_data_load(cPl *pl)
 {
     u32 kind = pl->plKind;
 
-    if (kind < PL_KIND_MAX - 1)
+    if (kind < cPl::PL_KIND_MAX - 1)
         pl->loadClothData(kind + FILE_PL_CLOTH);
 }
 
@@ -219,12 +218,12 @@ void cPlCtrl::PlEm_commonInit(cPl *pl)
     plaeyr_param_load(pl);
     plaeyr_cloth_data_load(pl);
     pl->commonInitialize();
-    for (int i = 0; i < 10; i++) {
+    for (int i = 0; i < cPl::WEP_MAX; i++) {
         cPlWep *wep = pl->plWep[i];
 
         if (wep) {
             wep->Initialize();
-            wep->noAttack = 1;
+            wep->initEnd = 1;
         }
     }
     pl->setWepParam();
@@ -259,7 +258,7 @@ void cPlCtrl::move()
         moveCount++;
         pPl->state |= cObj::OBJ_SHOW;
     }
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < cPl::WEP_MAX; i++) {
         cObj *wep = pPl->plWep[i];
 
         if (wep) {
@@ -285,7 +284,7 @@ void cPlCtrl::release()
     getExp = pPl->exp;
     KONum = pPl->emDieCounter;
     KOBossNum = 0;
-    for (u32 i = 0; i < 10; i++) {
+    for (u32 i = 0; i < cPl::WEP_MAX; i++) {
         cObj *wep = pPl->plWep[i];
 
         if (wep) {
@@ -356,8 +355,8 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
             EmCtrl.EmDataLoad(0x293);
             break;
         }
-        setTamaLoad((eEmId)0x3D9);
-        setTamaLoad((eEmId)0x3DA);
+        setTamaLoad(EM_ID_TAMA_PL01_L2ATK);
+        setTamaLoad(EM_ID_TAMA_TAIKI_2);
         LoadWeapon(plId, ryuha);
         break;
     case 2:
@@ -384,9 +383,9 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
         break;
     case 3:
     case EM_ID_PL_TOP + 3:
-        EmCtrl.EmDataLoad(0x2AA);
-        EmCtrl.EmDataLoad(0x2AB);
-        EmCtrl.EmDataLoad(0x2AC);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL03_10);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL03_11);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL03_12);
         LoadWeapon(plId, ryuha);
         break;
     case 4:
@@ -403,22 +402,22 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
         LoadWeapon(plId, ryuha);
         break;
     case 7:
-        setTamaLoad((eEmId)0x3C6);
+        setTamaLoad(EM_ID_TAMA_ARROWRAIN);
     case EM_ID_PL_TOP + 7:
-        setTamaLoad((eEmId)0x3CE);
+        setTamaLoad(EM_ID_TAMA_PL07_L_ATTACK);
         if (plId == EM_ID_PL_TOP + 7)
             EmCtrl.EmDataLoad(0x2D7);
         LoadWeapon(plId, ryuha);
         break;
     case 8:
     case EM_ID_PL_TOP + 8:
-        setTamaLoad((eEmId)0x3D1);
+        setTamaLoad(EM_ID_TAMA_PL08_SNOWBALL);
         LoadWeapon(plId, ryuha);
         break;
     case 9:
-        EmCtrl.EmDataLoad(0x2F0);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL09_BUNSHIN);
     case EM_ID_PL_TOP + 9:
-        EmCtrl.EmDataLoad(0x2F2);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL09_07);
         LoadWeapon(plId, ryuha);
         break;
     case 10:
@@ -427,22 +426,22 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
         break;
     case 11:
     case 21:
-        EmCtrl.EmDataLoad(0x309);
-        setTamaLoad((eEmId)0x3CF);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL11_SP);
+        setTamaLoad(EM_ID_TAMA_PL11_SP);
     case EM_ID_PL_TOP + 11:
     case EM_ID_PL_TOP + 21:
         LoadWeapon(plId, ryuha);
-        setTamaLoad((eEmId)0x3C0);
+        setTamaLoad(EM_ID_TAMA_PL11);
         break;
     case 12:
     case EM_ID_PL_TOP + 12:
-        EmCtrl.EmDataLoad(0x311);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL12_HAND);
         LoadWeapon(plId, ryuha);
         break;
     case 13:
-        EmCtrl.EmDataLoad(0x31E);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL13_SP);
     case EM_ID_PL_TOP + 13:
-        EmCtrl.EmDataLoad(0x31B);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL13_MODE);
         LoadWeapon(plId, ryuha);
         break;
     case 14:
@@ -452,13 +451,13 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
         break;
     case 15:
     case EM_ID_PL_TOP + 15:
-        EmCtrl.EmDataLoad(0x338);
-        EmCtrl.EmDataLoad(0x33A);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL15_KAGE);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL15_07);
         LoadWeapon(plId, ryuha);
         break;
     case 16:
     case EM_ID_PL_TOP + 16:
-        setTamaLoad((eEmId)0x3D8);
+        setTamaLoad(EM_ID_TAMA_STRAIGHT);
         EmCtrl.EmDataLoad(0x33E);
         LoadWeapon(plId, ryuha);
         break;
@@ -470,7 +469,7 @@ void cPlCtrl::LoadWeapon(eEmId plId, u32 *ryuha)
 {
     int isEnemy = 0;
 
-    if (plId < 0 || (plId > PL_KIND_MAX && plId < EM_ID_PL_TOP) || plId > EM_ID_PL_TOP + PL_KIND_MAX)
+    if (plId < 0 || (plId > EM_ID_PL_NUM && plId < EM_ID_PL_TOP) || plId > EM_ID_PL_TOP + EM_ID_PL_NUM)
         return;
     if (plId >= EM_ID_PL_TOP) {
         isEnemy = 1;
@@ -960,7 +959,7 @@ int cPlCtrl::ck_PlMoribund()
 
 void cPlCtrl::set_plBaseData_ID(u8 id, int *attr, PL_LEVEL_DATA *data)
 {
-    _PLAYER_PARAM *param = (_PLAYER_PARAM *)FileReadAlloc(id + FILE_PL_PARAM, cMemory::HEAP_DEFAULT, 0);
+    _PLAYER_PARAM *param = (_PLAYER_PARAM *)FileReadAlloc(id + FILE_PL_PARAM, cMemory::HEAP_DEFAULT, NULL);
     int attack = param->atkPower;
     int defence = param->defPower;
 
@@ -978,7 +977,7 @@ void cPlCtrl::set_plBaseData_ID(u8 id, int *attr, PL_LEVEL_DATA *data)
 
 void cPlCtrl::set_wepBaseData_ID(u8 id, WEAPON_LEVEL_DATA *data)
 {
-    WEP_PARAM *param = (WEP_PARAM *)FileReadAlloc(id + FILE_WEAPON_PARAM, cMemory::HEAP_DEFAULT, 0);
+    WEP_PARAM *param = (WEP_PARAM *)FileReadAlloc(id + FILE_WEAPON_PARAM, cMemory::HEAP_DEFAULT, NULL);
 
     for (u16 i = 0; i < PL_WEAPON_MAX; i++) {
         data[i].attack = (int)get_weplevelAtk(param[i].atkPower, data[i].level, param[i].atkGrow);
@@ -1089,7 +1088,7 @@ int cPlCtrl::ck_ck3_exp()
         int bit; /* PL_EQUIP */
         int price;
     } tbl[] = {
-        { 41, 30000 }
+        { PL_EQUIP_ONE_HIT, 30000 }
     };
 
     for (u16 i = 0; i < 1; i++) {

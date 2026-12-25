@@ -66,7 +66,7 @@ void cPlWep0907::Release()
 
 void cPlWep0907::r0_init()
 {
-    rno0 = 1;
+    rno0 = PL_RNO0_MOVE;
     Hide();
 }
 

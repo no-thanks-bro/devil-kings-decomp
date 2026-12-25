@@ -66,9 +66,6 @@ enum
     EFF_WEP2 = 0x489,
     EFF_WEP4 = 0x48A,
     EFF_WEP5 = 0x48F,
-    EFF_BODY = 0x4B5,
-    EFF_LIMB = 0x4B6,
-    EFF_BODY_2 = 0x4B7,
     EFF_RYUHA3_END_WATER = 0x4CD,
     EFF_LAND_END_WATER = 0x4CE,
     EFF_LAND_WATER = 0x4CF
@@ -305,7 +302,7 @@ void cPl11::Initialize()
     oba.Oba_init_mat(this, 4.0f, 17.0f, worldMat, 0.0f, 0.0f, 0.0f, 0);
     airSpeed = PL_AIR_SPEED;
     defaultWepNum = 2;
-    for (u16 i = 0; i < 8; i++) {
+    for (u16 i = 0; i < ATTACK_STEP_MAX; i++) {
         attackFlag[CPL_ATK_TYPE_RYUHA0][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
         attackFlag[CPL_ATK_TYPE_L2][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
         attackFlag[CPL_ATK_TYPE_RYUHA1][i] &= ~ATK_CK_WORK::ATK_FLAG_PASS_FRIEND;
@@ -341,7 +338,7 @@ void cPl11::Initialize()
     attackKind[CPL_ATK_TYPE_SP][1] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
     attackKind[CPL_ATK_TYPE_SP][2] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     attackKind[CPL_ATK_TYPE_SP][3] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
-    for (u32 i = 0; i < 8; i++)
+    for (u32 i = 0; i < ATTACK_STEP_MAX; i++)
         attackKind[CPL_ATK_TYPE_JUMP_L][i] = ATK_CK_WORK::ATK_KIND_WEAK;
     zanzouKindSub = 0;
     zanzouKind = 0;
@@ -363,7 +360,7 @@ void cPl11::Initialize()
     atkParamTbl = atkParam;
     atkParamNoTbl = atkParamNo[0];
     mechaTimer = 0;
-    rno0 = 0;
+    rno0 = PL_RNO0_INIT;
 }
 
 void cPl11::Release()
@@ -373,27 +370,27 @@ void cPl11::Release()
 
 void cPl11::r0_init()
 {
-    motion.setMotion(motionPtr, 0, NULL, 0, sequencePtr, 0, 0.0f, 0.0f, _Motion::FLAG_LOOP);
-    rno0 = 1;
-    effect_sys.emi_set(EFF_BODY, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, 0x10,
+    motion.setMotion(motionPtr, PL_MOT_WAIT, NULL, 0, sequencePtr, PL_MOT_WAIT, 0.0f, 0.0f, _Motion::FLAG_LOOP);
+    rno0 = PL_RNO0_MOVE;
+    effect_sys.emi_set(PL_EFF_BIG_KAGE_BODY, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(EFF_BODY_2, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_BIG_KAGE_BODY_2, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_BIG_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ARM_L])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_BIG_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ARM_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOREARM_L])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_BIG_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOREARM_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_R])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_BIG_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_R])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOOT_R])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_BIG_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOOT_R])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_BIG_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     VEC effPos = {0.0f, -2.4f, 0.0f, 1.0f};
-    effect_sys.emi_set(EFF_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_L)->worldMat, this, 0x10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(EFF_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, 0x10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(PL_EFF_BIG_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_L)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(PL_EFF_BIG_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     int id = get_PlId();
     if (id == ID_MECHA || id == ID_MECHA_EMPL) {
         effect_sys.emi_set(EFF_MECHA, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,

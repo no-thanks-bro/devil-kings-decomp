@@ -85,7 +85,7 @@ struct _PL_BANK_DATA
 /* An item that the player wears. */
 struct PL_EQUIP_WORK
 {
-    s16 no;       /* 0x0: PL_EQUIP_ITEM, -1 = none */
+    s16 no;       /* 0x0: the number of the item, -1 = none */
     u8 value;     /* 0x2: how much it adds */
     s8 priceFlag; /* 0x3: 1 = price is a reward for it, -1 = it is what the item costs, 0 = nothing */
     int price;    /* 0x4: in experience */

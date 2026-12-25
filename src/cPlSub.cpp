@@ -53,7 +53,7 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
     capVu0NormalizeW(dir, spd);
     capVu0ScaleVector(dir, dir, dist);
     for (u16 i = 0; i < 3; i++) {
-        u32 kind = 0x1000;
+        u32 kind = ATARI_WALL_PL;
         u32 *poly;
 
         sceVu0RotMatrixY(mat, unitMat, angle[i]);
@@ -63,10 +63,10 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
         copyVec(from, pos);
         from[1] += up;
         capVu0AddVectorXYZ(to, from, side);
-        if (Scenario && (emflg & 1)) {
+        if (Scenario && (emflg & EMFLG_PL_SELF)) {
             poly = cAD.HitCheck(hit, from, to, ATARI_WALL_PL, 0, 0x800000, &Scenario->get_FlagObj()->num, (cObj **)Scenario->get_FlagObj()->mdl);
         } else {
-            kind = 0x2000;
+            kind = ATARI_WALL;
             poly = cAD.HitCheck(hit, from, to, kind, 0, 0, NULL, NULL);
         }
         if (hit) {
@@ -300,7 +300,7 @@ void cPl::moveY_ground()
     to = pos;
     from[1] += 25.0f;
     to[1] -= FLOOR_DEPTH;
-    if (Scenario && (emflg & 1))
+    if (Scenario && (emflg & EMFLG_PL_SELF))
         poly = cAD.HitCheck(hit, from, to, ATARI_GROUND_PL, 0, 0x800000, &Scenario->get_FlagObj()->num, (cObj **)Scenario->get_FlagObj()->mdl);
     else
         poly = cAD.HitCheck(hit, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
@@ -344,7 +344,7 @@ void cPl::moveY_ground_to_jumpD(f32 y)
         speedY = 0.0f;
         gravity = gravityDef;
     } else {
-        rno1 = 8;
+        rno1 = PL_RNO1_JUMP_D;
         kakkuNum = 1;
         rno2 = 0;
         gravity = gravityDef;

@@ -58,6 +58,12 @@ enum
     EFF_DM_REPEAT = 0x4E8 /* one blow hits it again and again */
 };
 
+/* The effects of each character */
+enum
+{
+    FILE_PL_EFFECT = 0xFC4
+};
+
 /* The size of each character, and how far it stays away from walls and from others */
 static const f32 scale_tbl[] = {
     1.0f, 1.0f, 1.0f, 1.05f, 0.95f, 1.2f, 0.95f, 0.89f, 0.89f, 0.98f, 1.05f,
@@ -77,7 +83,7 @@ static inline void vanish(cPl *pl)
 {
     pl->alpha = 0;
     pl->kageDispSet(0);
-    effect_sys.eff_disp(0, cEFF_SYSTEM::EFF_NONE, 0xFFF, NULL, pl);
+    effect_sys.eff_disp(0, cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, pl);
     pl->HideSuspend();
     pl->PartsInit();
     pl->state &= ~cObj::OBJ_ACTIVE;
@@ -123,7 +129,7 @@ void cPl::set_Pl_init()
     copyVec(oldAng, ang);
     for (u16 i = 0; i < RYUHA_MAX; i++)
         ryuhaNo[i] = Game.get_ryuhaNo(i);
-    ryuhaNum = 2;
+    ryuhaNum = RYUHA_MAX;
     ryuhaTime = 0;
 }
 
@@ -137,7 +143,7 @@ void cPl::set_EmPl_init()
     eplAlgLoad();
     ryuhaNo[0] = EmPlRyuhaSelTbl[get_PlKind()][0];
     ryuhaNo[1] = EmPlRyuhaSelTbl[get_PlKind()][1];
-    ryuhaNum = 2;
+    ryuhaNum = RYUHA_MAX;
     ryuhaTime = 0;
     atkTblNo = 0;
     emplActWait = 0;
@@ -196,10 +202,10 @@ void cPl::commonInitialize()
     criticalRate = criticalAdd + 5;
     int plId = get_PlId();
     if (plId == 21) {
-        effect_sys.loadEmiData(0xFD9);
+        effect_sys.loadEmiData(FILE_PL_EFFECT + 21);
         plId = 11;
     }
-    effect_sys.loadEmiData(plId + 0xFC4);
+    effect_sys.loadEmiData(plId + FILE_PL_EFFECT);
     f32 scaleAdd = 0.0f;
     if (check_EmPl() && !(emflg & EMFLG_FRIEND))
         scaleAdd += 0.15f;
@@ -228,28 +234,28 @@ void cPl::commonInitialize()
     u32 i;
     u32 j;
     for (i = 0; i < CPL_ATK_TYPE_MAX; i++) {
-        for (j = 0; j < 8; j++)
+        for (j = 0; j < ATTACK_STEP_MAX; j++)
             attackKind[i][j] = ATK_CK_WORK::ATK_KIND_WEAK;
     }
     attackKind[i][j] = ATK_CK_WORK::ATK_KIND_WEAK;
     attackKind[CPL_ATK_TYPE_UMA][0] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
-    for (j = 0; j < 8; j++) {
+    for (j = 0; j < ATTACK_STEP_MAX; j++) {
         attackKind[CPL_ATK_TYPE_JUMP_H][j] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
         attackKind[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_KIND_HAJIKI;
     }
     for (i = 0; i < CPL_ATK_TYPE_MAX; i++) {
-        for (j = 0; j < 8; j++) {
+        for (j = 0; j < ATTACK_STEP_MAX; j++) {
             if (check_EmPl()) {
                 if (emflg & EMFLG_ENEMY)
-                    attackFlag[i][j] = 9;
+                    attackFlag[i][j] = ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_PASS_ENEMY;
                 else
-                    attackFlag[i][j] = 14;
+                    attackFlag[i][j] = ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND | ATK_CK_WORK::ATK_FLAG_PASS_PL;
             } else {
-                attackFlag[i][j] = 6;
+                attackFlag[i][j] = ATK_CK_WORK::ATK_FLAG_PASS_FRIEND | ATK_CK_WORK::ATK_FLAG_PASS_PL;
             }
         }
     }
-    for (j = 0; j < 8; j++) {
+    for (j = 0; j < ATTACK_STEP_MAX; j++) {
         if (check_EmPl()) {
             if (emflg & EMFLG_ENEMY)
                 attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND |
@@ -261,13 +267,13 @@ void cPl::commonInitialize()
             attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_PASS_FRIEND | ATK_CK_WORK::ATK_FLAG_PASS_PL;
         }
     }
-    for (i = 0; i < 10; i++) {
-        for (j = 0; j < 8; j++) {
+    for (i = 0; i < RYUHA_ATTACK_MAX; i++) {
+        for (j = 0; j < ATTACK_STEP_MAX; j++) {
             ryuhaHitSe[i][j].bank = PL_SE_BANK_PLCOM;
             ryuhaHitSe[i][j].no = 50;
         }
     }
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < ATTACK_STEP_MAX; i++)
         l2AttackHitSe[i] = 50;
     motion.init(this, motionPtr);
     if (!check_EmPl())
@@ -378,13 +384,13 @@ void cPl::Main()
             setRno12(PL_RNO1_DIE, 0);
     }
     switch (rno0) {
-    case 0:
+    case PL_RNO0_INIT:
         r0_init();
         break;
-    case 1:
+    case PL_RNO0_MOVE:
         r0_move();
         break;
-    case 2:
+    case PL_RNO0_SCENARIO:
         r0_scenario();
         break;
     }
@@ -937,20 +943,20 @@ void cPl::r1_guardLoop()
             u32 motionNo = motion.motion[MOTION_HALF_0].motionNo;
             cMotion2 *m = &motion;
             switch (motionNo) {
-            case 6:
-            case 7:
-            case 8:
+            case PL_MOT_GUARD:
+            case PL_MOT_GUARDING:
+            case PL_MOT_KAIHI_B:
             case 9:
-            case 10:
-            case 11:
-            case 28:
-            case 29:
+            case PL_MOT_GUARD_HAJIKI:
+            case PL_MOT_KAIHI_M:
+            case PL_MOT_KAIHI_R:
+            case PL_MOT_KAIHI_L:
                 m->setMotion(motionPtr, PL_MOT_GUARD, NULL, 0, sequencePtr, PL_MOT_GUARD, 0.0f, 10.0f,
                                  _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
                 timer = -1;
                 break;
             default:
-                m->setMotion(motionPtr, 0, NULL, 0, sequencePtr, 0, 21.0f, 0.0f,
+                m->setMotion(motionPtr, PL_MOT_WAIT, NULL, 0, sequencePtr, PL_MOT_WAIT, 21.0f, 0.0f,
                                  _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
                 timer = 0;
                 break;

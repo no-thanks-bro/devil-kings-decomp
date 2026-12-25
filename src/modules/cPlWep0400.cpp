@@ -46,7 +46,7 @@ void cPlWep0400::Release()
 
 void cPlWep0400::r0_init()
 {
-    rno0 = 1;
+    rno0 = PL_RNO0_MOVE;
 }
 
 void cPlWep0400::attackPosScale(u32, VEC &, ATK_CK_WORK &)

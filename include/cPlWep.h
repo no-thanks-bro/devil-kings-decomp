@@ -14,7 +14,8 @@ class cPlWep : public cEnemy
 public:
     enum
     {
-        ZANZOU_EFF_MAX = 10
+        ZANZOU_EFF_MAX = 10,
+        ZANZOU_EFF_PARTS_MAX = 6 /* so many effects at once */
     };
     enum /* wepStatus */
     {
@@ -78,7 +79,7 @@ public:
     s16 ownMotionTime;                       /* 0x652: for how many frames */
     s16 eventEffOn;                          /* 0x654: the weapon has its effect in a scene (cPlWep0100) */
     s16 seReq;                               /* 0x656: the player shall make its sound */
-    int noAttack;                            /* 0x658 */
+    int initEnd;                             /* 0x658: Initialize() has run; a second call does nothing */
     cPl *parentPl;                           /* 0x65C */
     DAMAGE_WORK dmInfoWork;                  /* 0x660: the last blow that hit the weapon */
     int attackNum;                           /* 0x6C0 */
@@ -87,9 +88,9 @@ public:
     VEC *attackPos;                          /* 0x6CC */
     int attackPosScaleType;                  /* 0x6D0 */
     int zanzouEffCallPartsNum;               /* 0x6D4 */
-    ZANZOU_EFF zanzouEff[ZANZOU_EFF_MAX][6]; /* 0x6D8 */
+    ZANZOU_EFF zanzouEff[ZANZOU_EFF_MAX][ZANZOU_EFF_PARTS_MAX]; /* 0x6D8 */
     u8 field_0x8b8[0x40];                    /* 0x8B8: not used by any function */
-    u32 wepAtkSeNo[20][8];                   /* 0x8F8: the sound of each step of each attack, 0xFFFFFFFF = none */
+    u32 wepAtkSeNo[cPl::CPL_ATK_TYPE_MAX][cPl::ATTACK_STEP_MAX];                   /* 0x8F8: the sound of each step of each attack, 0xFFFFFFFF = none */
     int ownAttackType;                       /* 0xB78 */
     int ownAttackStep;                       /* 0xB7C */
     /* size 0xB80 */

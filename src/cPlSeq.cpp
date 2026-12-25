@@ -12,8 +12,7 @@
 
 enum
 {
-    PL_ID_21 = 21, /* the character without sounds of his own for steps and falls */
-    EFF_NONE = 0xFFF
+    PL_ID_21 = 21 /* the character without sounds of his own for steps and falls */
 };
 
 void cPl::seqFootEffect(u32 seq)
@@ -43,9 +42,9 @@ void cPl::seqFootEffect(u32 seq)
         copyVec(effPos, pos);
         effPos[1] = waterY;
         if (Game.get_pRoom()->gameFrameCnt % 6u == 0)
-            effect_sys.emi_set(2, effPos, 0, 0, this, 0, kind, 0, 0);
+            effect_sys.emi_set(2, effPos, NULL, NULL, this, 0, kind, 0, 0);
         if (Game.get_pRoom()->gameFrameCnt % 20u == 0)
-            effect_sys.emi_set(21, effPos, 0, 0, this, 0, kind, 0, 0);
+            effect_sys.emi_set(21, effPos, NULL, NULL, this, 0, kind, 0, 0);
     }
     if ((floorFlag & FLOOR_GRASS) && (seq & (PL_SEQ_ATK_R | PL_SEQ_ATK_L))) {
         if (Game.get_pRoom()->gameFrameCnt % 20u == 0) {
@@ -61,8 +60,8 @@ void cPl::seqFootEffect(u32 seq)
                 0xFFF, 0xFFF, 0xFFF, 0xFFF, 0xFFF, 0xFFF, 0xFFF, 0xFFF,
                 0xFFF, 0xFFF, 0xFFF, 0xFFF, 0xFFF, 0xFFF, 0xFFF, 0xFFF
             };
-            if (effNo[Game.get_roomNo()] != EFF_NONE)
-                effect_sys.emi_set(effNo[Game.get_roomNo()], effPos, 0, 0, this, 0, kind, 0, 0);
+            if (effNo[Game.get_roomNo()] != cEFF_SYSTEM::EFF_NONE)
+                effect_sys.emi_set(effNo[Game.get_roomNo()], effPos, NULL, NULL, this, 0, kind, 0, 0);
         }
     }
 }
@@ -236,12 +235,12 @@ void cPl::plFootEffSet(CPL_JNT_TBL jnt, cEFF_SYSTEM::EFF_KIND kind, u8 group)
         effPos[0] = (*mat)[3][0];
         effPos[1] = waterY;
         effPos[2] = (*mat)[3][2];
-        effect_sys.emi_set(167, effPos, 0, 0, 0, 0, kind, 0, group);
+        effect_sys.emi_set(167, effPos, NULL, NULL, NULL, 0, kind, 0, group);
     } else {
         u32 no = effect_sys.plLefEffCall(0, floorFlag);
 
-        if (no != EFF_NONE)
-            effect_sys.emi_set(no, (*mat)[3], 0, 0, this, 0, kind, 0, group);
+        if (no != cEFF_SYSTEM::EFF_NONE)
+            effect_sys.emi_set(no, (*mat)[3], NULL, NULL, this, 0, kind, 0, group);
     }
 }
 

@@ -92,7 +92,7 @@ void cPlWep0905::Release()
 
 void cPlWep0905::r0_init()
 {
-    rno0 = 1;
+    rno0 = PL_RNO0_MOVE;
     if (wepNo == 0)
         delay = 1;
     else
