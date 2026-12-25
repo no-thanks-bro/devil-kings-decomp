@@ -61,7 +61,7 @@ enum
     MSG_START_3 = 203,
     MSG_START_4 = 204,
     MSG_YUKIMURA_FLEES_0 = 208,
-    MSG_YUKIMURA_FLEES_1 = 209, /* no text */
+    MSG_YUKIMURA_FLEES_1 = 209, /* no English text */
     MSG_DENREI_0 = 211,   /* the messengers must not reach Shingen */
     MSG_DENREI_1 = 212,
     MSG_SHINGEN_0 = 216,  /* Shingen comes himself */

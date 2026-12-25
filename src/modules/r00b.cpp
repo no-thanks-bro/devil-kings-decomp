@@ -34,7 +34,7 @@ enum
     MSG_START_LAST = 201,
     MSG_KIBA_START_1 = 203, /* Shingen is impatient, then he comes himself */
     MSG_KIBA_START_2 = 204,
-    MSG_KIBA_START_0 = 205, /* no text */
+    MSG_KIBA_START_0 = 205, /* no English text */
     MSG_KIBA_START_3 = 206, /* no text */
     MSG_KIBA_START_4 = 207,
     MSG_KIBA = 210,         /* 210 to 214: Shingen, with every second unit of the cavalry */
@@ -42,7 +42,7 @@ enum
     MSG_YUKIMURA_OUT = 217, /* no text */
     MSG_GAUGE_75 = 218,     /* the keep is under attack; the next ones warn of growing danger */
     MSG_GAUGE_50_0 = 219,
-    MSG_GAUGE_50_1 = 220,   /* no text */
+    MSG_GAUGE_50_1 = 220,   /* no English text */
     MSG_GAUGE_25 = 221,
     MSG_GAUGE_10 = 222,
     MSG_KIBA_READY = 223,   /* the allies arm themselves */

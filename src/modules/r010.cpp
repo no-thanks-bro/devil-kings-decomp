@@ -37,7 +37,7 @@ enum
     MSG_DOOR_LAST_2 = 209,   /* the enemies: victory is near */
     MSG_TIME_FIRST = 210,    /* the allies: more enemies are coming */
     MSG_TIME_LAST = 211,
-    MSG_TIME_END_0 = 212,    /* no text, like the next one */
+    MSG_TIME_END_0 = 212,    /* no English text; the next one has none at all */
     MSG_TIME_END_1 = 213,
     MSG_WAVE_FIRST = 214,    /* the enemies attack the doors */
     MSG_WAVE = 215           /* reinforcements */

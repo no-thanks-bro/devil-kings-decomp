@@ -90,7 +90,7 @@ enum
     MSG_START_1 = 201,        /* no text */
     MSG_AIM = 202,            /* "Defeat Puff!", which is Itsuki */
     MSG_HIT_A_0 = 203,        /* the snowstorm of the first ambush starts */
-    MSG_HIT_A_1 = 204,        /* no text */
+    MSG_HIT_A_1 = 204,        /* only LORD_MASAMUNE has a text here */
     MSG_AMBUSH_A = 205,       /* the four ambushes */
     MSG_AMBUSH_B_0 = 206,
     MSG_AMBUSH_B_1 = 207,     /* no text */

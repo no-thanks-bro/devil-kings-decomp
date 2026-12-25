@@ -28,7 +28,7 @@ enum
     MSG_FLEE = 204,       /* he has fled */
     MSG_FLEE_1 = 205,     /* Masamune: that is enough to warm up */
     MSG_FLEE_2 = 206,     /* no text */
-    MSG_RIDE = 207,       /* 207 to 211, one at random: he is escaping, after him! 207 is his own line, 210 has no text */
+    MSG_RIDE = 207,       /* 207 to 211, one at random: he is escaping, after him! 207 is his own line, 210 has no English text */
     MSG_GOAL_0 = 212,     /* he has reached his stronghold */
     MSG_GOAL_1 = 213,
     MSG_GOAL_2 = 214,

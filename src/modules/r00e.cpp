@@ -30,7 +30,7 @@ enum
     UNIT_END = 0xff
 };
 
-/* The messages of the room; the last three have no text. */
+/* The messages of the room; the last three have no English text. */
 enum
 {
     MSG_START_0 = 200,

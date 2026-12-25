@@ -43,7 +43,7 @@ enum
     MSG_RIDE_2 = 207,
     MSG_ARRIVE_0 = 209,  /* his men stand there */
     MSG_ARRIVE_1 = 210,
-    MSG_ARRIVE_2 = 211,  /* no text */
+    MSG_ARRIVE_2 = 211,  /* no English text */
     MSG_HIT = 214,
     MSG_APPR_0 = 215,    /* Akechi has been seen */
     MSG_APPR_1 = 216

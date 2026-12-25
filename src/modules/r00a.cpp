@@ -31,12 +31,12 @@ enum
 enum
 {
     MSG_START_0 = 200,
-    MSG_START_1 = 201, /* no text */
+    MSG_START_1 = 201, /* no English text */
     MSG_START_2 = 202, /* Akechi: what a feast of death */
     MSG_AIM = 203,     /* "Defeat Reaper!", which is Akechi */
     MSG_AKECHI_0 = 204,
     MSG_AKECHI_1 = 205,
-    MSG_AKECHI_2 = 206 /* no text */
+    MSG_AKECHI_2 = 206 /* no English text */
 };
 
 /* The sounds of the room. */
