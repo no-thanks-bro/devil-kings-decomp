@@ -453,7 +453,7 @@ void cPl06::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
- /* The heavy blow in the air. */
+/* The heavy blow in the air. */
 void cPl06::r1_hAttackJump()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -594,8 +594,8 @@ void cPl06::r1_Attack_ryuha0()
     }
 }
 
- /* A row of quick blows for as long as the button is pressed often enough: 1, 2, 4, 8 ... times, counted from the beginning.
-    Then a last one that throws the enemies away. */
+/* A row of quick blows for as long as the button is pressed often enough: 1, 2, 4, 8 ... times, counted from the beginning.
+   Then a last one that throws the enemies away. */
 void cPl06::r1_Attack_ryuha1()
 {
     u32 seq;
@@ -763,8 +763,8 @@ void cPl06::r1_Attack_ryuha2()
     }
 }
 
- /* He walks with his weapon ready and strikes with the attack button, for 360 frames or until the second attack
-    button is pressed; then a last blow. All that time a blow hurts him twice as much. */
+/* He walks with his weapon ready and strikes with the attack button, for 360 frames or until the second attack
+   button is pressed; then a last blow. All that time a blow hurts him twice as much. */
 void cPl06::r1_Attack_ryuha3()
 {
     u32 seqNow;
@@ -897,7 +897,7 @@ void cPl06::r1_Attack_ryuha3()
         aimTime = 0;
 }
 
- /* The super combo. The part in which its button could be held is never reached. */
+/* The super combo. The part in which its button could be held is never reached. */
 void cPl06::r1_spCombo()
 {
     VEC color = {0.2f, 0.2f, 0.2f, 0.0f}; /* not used */

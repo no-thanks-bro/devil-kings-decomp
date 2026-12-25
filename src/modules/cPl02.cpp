@@ -526,7 +526,7 @@ void cPl02::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
- /* The heavy blow in the air. */
+/* The heavy blow in the air. */
 void cPl02::r1_hAttackJump()
 {
     switch (rno2) {
@@ -605,7 +605,7 @@ void cPl02::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
- /* A row of quick blows, once more if the button is pressed again, and a last one that throws the enemies away. */
+/* A row of quick blows, once more if the button is pressed again, and a last one that throws the enemies away. */
 void cPl02::r1_Attack_ryuha0()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA0);
@@ -709,7 +709,7 @@ void cPl02::r1_Attack_ryuha1()
     }
 }
 
- /* He gathers strength while the button is held and strikes. If he held out to the end no guard helps. */
+/* He gathers strength while the button is held and strikes. If he held out to the end no guard helps. */
 void cPl02::r1_Attack_ryuha2()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA2);
@@ -822,8 +822,8 @@ void cPl02::r1_Attack_ryuha2()
     }
 }
 
- /* After the first blow he goes on until a button is pressed: the attack for a last blow, the second attack for a kick and
-    up to four more in a row. */
+/* After the first blow he goes on until a button is pressed: the attack for a last blow, the second attack for a kick and
+   up to four more in a row. */
 void cPl02::r1_Attack_ryuha3()
 {
     u32 seq;
@@ -976,8 +976,8 @@ void cPl02::r1_Attack_ryuha3()
     }
 }
 
- /* He turns round and round as long as the button is pressed at the right moment, once in each turn; each time the turns
-    get faster. */
+/* He turns round and round as long as the button is pressed at the right moment, once in each turn; each time the turns
+   get faster. */
 void cPl02::r1_Attack_ryuha4()
 {
     u32 seq;

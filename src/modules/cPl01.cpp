@@ -56,7 +56,7 @@ enum
     SEQ_FOOT_L_EFF = 0x4000000
 };
 
- /* rno2 of the blows with six swords (r1_l2Attack, r1_Attack_ryuha3). The range from the one to the other cannot be broken off. */
+/* rno2 of the blows with six swords (r1_l2Attack, r1_Attack_ryuha3). The range from the one to the other cannot be broken off. */
 enum
 {
     ROKU_RENDA_START = 10,
@@ -690,7 +690,7 @@ void cPl01::r1_l2Attack()
         rendaNum = 0;
     }
         /* fall through */
-    case ROKU_RENDA_BLOW: /* the blow; button hit once (twice from the sixth blow on) and still six swords = back to 12, at most 31 blows */
+    case ROKU_RENDA_BLOW: /* the blow; button hit once (twice from the sixth blow on) and time left = back to 12, at most 31 blows */
         plStatus |= PL_STATUS_ATTACK;
         setWepEffFlagSet(0);
         if (rendaCount & 1) {
@@ -943,7 +943,7 @@ void cPl01::r1_Attack_ryuha0()
     }
 }
 
- /* A blow upwards. If the button is still held at its end he goes up too and comes down with the heavy blow of the jump. */
+/* A blow upwards. If the button is still held at its end he goes up too and comes down with the heavy blow of the jump. */
 void cPl01::r1_Attack_ryuha1()
 {
     int step;
@@ -1263,7 +1263,7 @@ void cPl01::r1_Attack_ryuha3()
     }
 }
 
- /* The beam: he gathers strength for it as long as the button is held, and shoots it up to the first wall. */
+/* The beam: he gathers strength for it as long as the button is held, and shoots it up to the first wall. */
 void cPl01::r1_Attack_ryuha4()
 {
     zanzouKind = 2;

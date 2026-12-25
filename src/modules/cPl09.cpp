@@ -758,7 +758,7 @@ void cPl09::r1_lAttackJump()
     }
 }
 
- /* It stops in the air and falls down with a heavy blow. */
+/* It stops in the air and falls down with a heavy blow. */
 void cPl09::r1_hAttackJump()
 {
     switch (rno2) {
@@ -1011,7 +1011,7 @@ void cPl09::r1_Attack_ryuha0()
     checkPadChangeAction(&seq);
 }
 
- /* It vanishes, goes on unseen for 30 frames, and jumps out with a blow that throws the enemies up. */
+/* It vanishes, goes on unseen for 30 frames, and jumps out with a blow that throws the enemies up. */
 void cPl09::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1129,8 +1129,8 @@ void cPl09::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
- /* Out of a blow that has hit it: it fades away and gets some life back, appears above the place and falls
-    down. */
+/* Out of a blow that has hit it: it fades away and gets some life back, appears above the place and falls
+   down. */
 void cPl09::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1337,7 +1337,7 @@ void cPl09::r1_Attack_ryuha5()
     }
 }
 
- /* The weapons turn around it on their chains, and the stick moves it; a blow all around ends it. */
+/* The weapons turn around it on their chains, and the stick moves it; a blow all around ends it. */
 void cPl09::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;

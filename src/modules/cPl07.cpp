@@ -428,9 +428,9 @@ void cPl07::r1_lAttackBack()
 
 static inline s16 getTimer(cPl *pl) { return pl->timer; }
 
- /* It draws the bow, holds it as long as the button is held, and shoots: one arrow at the level 0,
-    three at 1, five that go through everybody at 2. If the button is pressed again during the shot, it draws anew.
-    This attack begins at the level 1. */
+/* It draws the bow, holds it as long as the button is held, and shoots: one arrow at the level 0,
+   three at 1, five that go through everybody at 2. If the button is down again during the shot, it draws anew.
+   This attack begins at the level 1. */
 void cPl07::r1_l2Attack()
 {
     setAttackType(CPL_ATK_TYPE_L2);
@@ -533,7 +533,7 @@ void cPl07::r1_l2Attack()
         plSeReq3D(PL_SE_BANK_PL, SE_CHARGE_SHOT_2, pos);
         timer = 0;
         /* fall through */
-    case 6: /* at its end: button pressed again = back to 1, else 7 */
+    case 6: /* at its end: button down again = back to 1, else 7 */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 if (timer) {
@@ -660,7 +660,7 @@ void cPl07::r1_lAttackJump()
     }
 }
 
- /* It stops in the air and falls down with a heavy blow. */
+/* It stops in the air and falls down with a heavy blow. */
 void cPl07::r1_hAttackJump()
 {
     switch (rno2) {
@@ -839,7 +839,7 @@ void cPl07::r1_Attack_ryuha0()
         plSeReq3D(PL_SE_BANK_USERYUHA, 3, pos);
         timer = 0;
         /* fall through */
-    case 6: /* at its end: button pressed again = back to 1, else 7 */
+    case 6: /* at its end: button down again = back to 1, else 7 */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 if (timer) {
@@ -929,8 +929,8 @@ int cPl07::cPl07_Keyck_ryuha0_1()
     return 0;
 }
 
- /* It hurts those in front of it and shoots. If the button is pressed again, four shots at once follow, up to three
-    times, as long as the button is pressed each time. */
+/* It hurts those in front of it and shoots. If the button is pressed again, four shots at once follow, up to three
+   times, as long as the button is pressed each time. */
 void cPl07::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1225,8 +1225,8 @@ void cPl07::r1_Attack_ryuha3()
     checkPadChangeAction(&seq);
 }
 
- /* It jumps up and shoots from the air, up to six rounds as long as the button is pressed in each of them; then it
-    falls down. */
+/* It jumps up and shoots from the air, up to six rounds as long as the button is pressed in each of them; then it
+   falls down. */
 void cPl07::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1336,7 +1336,7 @@ int cPl07::cPl07_Keyck_ryuha4_0()
     return (padBitTrg & get_RyuhaBatton(4)) != 0;
 }
 
- /* The rain of arrows: it shoots twelve of them up and waits until they have come down. */
+/* The rain of arrows: it shoots twelve of them up and waits until they have come down. */
 void cPl07::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;

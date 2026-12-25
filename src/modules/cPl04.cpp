@@ -505,7 +505,7 @@ void cPl04::r1_lAttackBack()
 {
 }
 
- /* Five blows with hands and feet, each one if the button is hit again. */
+/* Five blows with hands and feet, each one if the button is hit again. */
 void cPl04::r1_l2Attack()
 {
     u8 motionNo;
@@ -652,7 +652,7 @@ void cPl04::r1_lAttackJump()
     }
 }
 
- /* A kick from the air. */
+/* A kick from the air. */
 void cPl04::r1_hAttackJump()
 {
     switch (rno2) {
@@ -760,8 +760,8 @@ void cPl04::r1_Attack_ryuha0()
     }
 }
 
- /* A blow with the long gun that throws the enemies up and a shot with it that reaches high up.
-    If the attack button is hit during the blow she shoots with the two guns instead, up to nine times. */
+/* A blow with the long gun that throws the enemies up and a shot with it that reaches high up.
+   If the attack button is hit during the blow she shoots with the two guns instead, up to nine times. */
 void cPl04::r1_Attack_ryuha1()
 {
     u32 seq;
@@ -893,7 +893,7 @@ void cPl04::r1_Attack_ryuha1()
     }
 }
 
- /* The gatling gun: it shoots on as long as the button is hit again, ten times and a last one; the stick turns her by
+/* The gatling gun: it shoots on as long as the button is hit again, ten times and a last one; the stick turns her by
    up to 30 degrees to each side. */
 void cPl04::r1_Attack_ryuha2()
 {
@@ -1076,8 +1076,8 @@ void cPl04::r1_Attack_ryuha3()
     }
 }
 
- /* The camera looks through her eyes: she walks with the stick, the attack button shoots, the second attack button
-    ends it. */
+/* The camera looks through her eyes: she walks with the stick, the attack button shoots, the second attack button
+   ends it. */
 void cPl04::r1_Attack_ryuha4()
 {
     u8 motionNo = 0;

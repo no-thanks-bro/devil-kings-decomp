@@ -59,11 +59,11 @@ public:
     };
     enum /* cPl::ckPlFlagBits */
     {
-        CK_BEAM = 0x2,             /* it gathers strength for its beam, or shoots it */
-        CK_ROKU = 0x4,             /* it has all six swords in its hands */
-        CK_WEP_EFF = 0x8,          /* the effect of the weapon is there */
-        CK_WEP1_EFF = 0x10,        /* the same for each of the six swords of the weapon 1, six bits */
-        CK_WEP_EFF_EVENT = 0x1000  /* the effect of the weapon in a scene */
+        CK_BEAM = 0x2,            /* it gathers strength for its beam, or shoots it */
+        CK_ROKU = 0x4,            /* it has all six swords in its hands */
+        CK_WEP_EFF = 0x8,         /* the effect of the weapon is there */
+        CK_WEP1_EFF = 0x10,       /* the same for each of the six swords of the weapon 1, six bits */
+        CK_WEP_EFF_EVENT = 0x1000 /* the effect of the weapon in a scene */
     };
     enum
     {

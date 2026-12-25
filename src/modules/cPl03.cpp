@@ -477,7 +477,7 @@ void cPl03::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
- /* The heavy blow in the air. */
+/* The heavy blow in the air. */
 void cPl03::r1_hAttackJump()
 {
     switch (rno2) {
@@ -946,7 +946,7 @@ void cPl03::chaos_end_check()
     }
 }
 
- /* The darkness around him begins; when its time is over this starts once more and ends it. What it does: drein_end_check. */
+/* The darkness around him begins; when its time is over this starts once more and ends it. What it does: drein_end_check. */
 void cPl03::r1_Attack_ryuha4()
 {
     u8 motionNo = 0;
@@ -1107,7 +1107,7 @@ void cPl03::drein_end_check()
     }
 }
 
- /* Two blows, the second one throws the enemies up; then he jumps after them. */
+/* Two blows, the second one throws the enemies up; then he jumps after them. */
 void cPl03::r1_Attack_ryuha5()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;

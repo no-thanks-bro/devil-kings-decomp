@@ -444,7 +444,7 @@ void cPl10::r1_lAttackJump()
     }
 }
 
- /* The heavy blow in the air. */
+/* The heavy blow in the air. */
 void cPl10::r1_hAttackJump()
 {
     switch (rno2) {
@@ -553,7 +553,7 @@ void cPl10::r1_Attack_ryuha0()
     checkPadChangeAction(&seq);
 }
 
- /* A blow; if it hits, it sucks the life out of its enemy and gets some in each frame. */
+/* A blow; if it hits, it sucks the life out of its enemy and gets some in each frame. */
 void cPl10::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -650,7 +650,7 @@ void cPl10::drain_eff_set()
     timer2++;
 }
 
- /* It shoots from the right weapon, and if the second attack button is pressed again from the left one too. */
+/* It shoots from the right weapon, and if the second attack button is pressed again from the left one too. */
 void cPl10::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;

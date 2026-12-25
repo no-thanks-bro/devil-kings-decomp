@@ -373,7 +373,7 @@ void cPl05::r1_lAttackJump()
     }
 }
 
- /* The heavy blow in the air. */
+/* The heavy blow in the air. */
 void cPl05::r1_hAttackJump()
 {
     switch (rno2) {
@@ -459,7 +459,7 @@ void cPl05::r1_hAttackJump()
     }
 }
 
- /* He gathers strength while the button is held and then turns round and round, faster and faster: 2 to 20 turns,
+/* He gathers strength while the button is held and then turns round and round, faster and faster: 2 to 20 turns,
    one for each 15 frames. The stick pushes him along (cPl05_Keyck_ryuha0_2). Who lets the button go early gets 2. */
 void cPl05::r1_Attack_ryuha0()
 {
@@ -632,8 +632,8 @@ int cPl05::cPl05_Keyck_ryuha0_2()
     }
 }
 
- /* He gives up life for the special gauge, 50 in every second frame, as long as the button is held, life is left and the gauge
-    is not full. */
+/* He gives up life for the special gauge, 50 in every second frame, as long as the button is held, life is left and the gauge
+   is not full. */
 void cPl05::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_NO_FLINCH;
@@ -758,8 +758,8 @@ void cPl05::r1_Attack_ryuha2()
     }
 }
 
- /* He gathers strength while the button is held, 90 frames at most, and strikes the ground: what comes out of it
-    goes forward in 2, 3 or 5 steps. */
+/* He gathers strength while the button is held, 90 frames at most, and strikes the ground: what comes out of it
+   goes forward in 2, 3 or 5 steps. */
 void cPl05::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_NO_FLINCH;

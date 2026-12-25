@@ -18,4 +18,5 @@
 | cannot be reached | `never reached` |
 
 - Every real fall through is marked `/* fall through */`, in a line of its own in front of the next `case`, one level deeper than it.
-- In cPl02 to cPl10 the head of `r1_hAttackJump` is only `/* The heavy blow in the air. */` where nothing is special.
+- The head of `r1_hAttackJump` is only `/* The heavy blow in the air. */` where nothing is special. A number in a comment is the value that `rno2` gets (said at `class cPl`).
+- Done: cPl00 to cPl10. Sounds of `PL_SE_BANK_PL` that only one player has: an `enum` `SE_...` behind its effects.
