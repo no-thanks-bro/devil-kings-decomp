@@ -3333,10 +3333,10 @@ int cMemoryCard::CheckEndingData(u16 no, u8 kind)
                 return 1;
         }
         return 0;
-    case 0:
-    case 1:
-    case 2:
-    case 3:
+    case DIFFICULTY_EASY:
+    case DIFFICULTY_NORMAL:
+    case DIFFICULTY_HARD:
+    case DIFFICULTY_EXTRA:
         return Game.data.ending[kind][no] != 0;
     default:
         return 0;

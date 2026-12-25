@@ -31,10 +31,11 @@ enum
     EFF_YUMI = 0xB0,
     EFF_BAKUHATU_GROUND = 0x108,
     EFF_BAKUHATU = 0x109,
-    EFF_PL07_ARROW = 0x144, /* and atk.no */
+    EFF_PL07_ARROW = 0x144, /* + atk.no: for each step of the attack another one */
     EFF_ARROWRAIN_UP = 0x145,
     EFF_ARROW_TAME = 0x14C,
     EFF_LIGHTNING = 0x14F,
+    EFF_LIGHTNING_PL = 0x150, /* cPl07 sets it at himself */
     EFF_LIGHTNING_HIT = 0x151,
     EFF_BIGARROW = 0x155,
     EFF_BIGARROW_HIT = 0x156,
@@ -71,15 +72,31 @@ enum
     EFF_EM24_ARROW = 0x4F3
 };
 
-/* The sounds */
+/* The sounds of cEmCtrl::dmSeBankNo */
 enum
 {
-    SE_OFFENCE = 0x36,
+    SE_THUNDER = 0x36,
     SE_YUMI = 0xCE,
     SE_TEPPOU = 0xD0,
     SE_BAKUHATU = 0xD2,
     SE_IWA_SHOT = 0xD3,
     SE_IWA = 0xD4
+};
+
+/* The sounds of the players, each in the bank that stands beside it */
+enum
+{
+    SE_PL07_LIGHTNING = 1,
+    SE_PL11_XAVI = 2,
+    SE_PL08_SNOW_BREAK = 6,
+    SE_PL07_ARROWRAIN_UP = 12,
+    SE_PL07_ARROWRAIN = 13,
+    SE_SNOWBALL_HIT = 0x32
+};
+
+enum
+{
+    MOT_PL07_CHARGE_LOOP = 131 /* cPl07 holds the bow and charges the arrow */
 };
 
 cTobiBase TB;
@@ -96,6 +113,8 @@ void cTobiBase::Release()
 {
 }
 
+/* em is going to shoot it: how fast it is, how it moves, how large it is. no = the part of em that holds it; for
+   EM_ID_TAMA_OFFENCE and EM_ID_TAMA_STRAIGHT the part from which it starts. */
 void cTobiBase::Init(cEnemy *em, u8 no)
 {
     owner = em;
@@ -107,7 +126,7 @@ void cTobiBase::Init(cEnemy *em, u8 no)
     capVu0UnitVector(move);
     maxDist = 600.0f;
     gravity = 0.02f;
-    wallKind = WALL_0;
+    wallKind = WALL_SHOT;
     switch (getId()) {
     case EM_ID_TAMA_YUMI:
     case EM_ID_TAMA_EM24_ARROW:
@@ -116,6 +135,7 @@ void cTobiBase::Init(cEnemy *em, u8 no)
         moveKind = MOVE_PARABOLA;
         attachParent(em, no);
         if ((*getEmflg() & EMFLG_PL_SELF) == 0 && (*getEmflg() & EMFLG_PL_WEP) == 0) {
+            /* in the hand of an enemy */
             pos[0] = -1.0f;
             pos[2] = -0.5f;
             ang[1] = -PI * 0.6f;
@@ -134,7 +154,7 @@ void cTobiBase::Init(cEnemy *em, u8 no)
         cParts::scale[0] *= size;
         cParts::scale[1] *= size;
         cParts::scale[2] *= size;
-        wallKind = WALL_1;
+        wallKind = WALL_GROUND;
         break;
     }
     case EM_ID_TAMA_PL07_BIGARROW:
@@ -193,7 +213,7 @@ void cTobiBase::Init(cEnemy *em, u8 no)
         atkRange = 0.5f;
         moveKind = MOVE_PL07_LIGHTNING;
         maxDist = 240.0f;
-        wallKind = WALL_1;
+        wallKind = WALL_GROUND;
         attachParent(em, no);
         break;
     case EM_ID_TAMA_ARROWRAIN:
@@ -236,8 +256,8 @@ void cTobiBase::Init(cEnemy *em, u8 no)
         syosoku = 2.0f;
         atkRange = 4.0f;
         moveKind = MOVE_BOMB_DROP;
-        wallKind = WALL_1;
-        effect_sys.emi_set(EFF_BOMB_FIRE, NULL, NULL, (MTX *)this, this, 0, cEFF_SYSTEM::EFF_KIND_2, 0, 0);
+        wallKind = WALL_GROUND;
+        effect_sys.emi_set(EFF_BOMB_FIRE, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_2, 0, 0);
         break;
     case EM_ID_TAMA_PL07_L_ATTACK:
         syosoku = 6.0f;
@@ -257,6 +277,7 @@ void cTobiBase::Init(cEnemy *em, u8 no)
         moveKind = MOVE_PARABOLA;
         attachParent(em, no);
         if ((*getEmflg() & EMFLG_PL_SELF) == 0 && (*getEmflg() & EMFLG_PL_WEP) == 0) {
+            /* in the hand of an enemy */
             pos[0] = -1.0f;
             pos[2] = -0.5f;
             ang[1] = -PI * 0.6f;
@@ -327,6 +348,7 @@ void cTobiBase::Init(cEnemy *em, u8 no)
     }
 }
 
+/* It is let go with the blow data, towards the point to (NULL: where data.mat looks) or em. */
 void cTobiBase::Shot_Init(TOBI_ATTACK_DATA &data, MTX to, cEnemy *em, u8 kind)
 {
     state = STATE_SHOT;
@@ -359,12 +381,12 @@ int cTobiBase::Move()
             cParts::scale[2] = cParts::scale[1] = cParts::scale[0];
             break;
         case EM_ID_TAMA_PL07_ARROW:
-            if (owner->motion.motion[MOTION_HALF_0].motionNo == 0x83) {
+            if (owner->motion.motion[MOTION_HALF_0].motionNo == MOT_PL07_CHARGE_LOOP) {
                 if (--timer <= 0) {
                     timer = 5;
-                    effect_sys.emi_set(EFF_ARROW_TAME, NULL, NULL, (MTX *)this, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                    effect_sys.emi_set(EFF_ARROW_TAME, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 }
-                if (dynamic_cast<cPl *>(owner)->timer4) {
+                if (dynamic_cast<cPl *>(owner)->timer4) { /* cPl07: charged in full */
                     effTimer %= 4;
                     if (effTimer == 0)
                         effect_sys.emi_set(EFF_ARROW_FULL, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
@@ -409,7 +431,7 @@ int cTobiBase::Move()
     return 0;
 }
 
-/* The sounds of blows. GUESS: these three were functions of their classes */
+/* GUESS: these three were functions of their classes */
 static inline u32 getSeBankNo()
 {
     return EmCtrl.dmSeBankNo;
@@ -425,6 +447,7 @@ static inline f32 *getAng(cEnemy *em)
     return em->ang;
 }
 
+/* It has been let go: its direction, its effect, its sound. What createYarareAtWork() is called for can be struck down. */
 void cTobiBase::ShotInitSub()
 {
     MTX rot;
@@ -463,6 +486,7 @@ void cTobiBase::ShotInitSub()
         break;
     case EM_ID_TAMA_PL07_BIGARROW:
         detach_SetPos();
+        /* four of them, side by side */
         ang[1] = Adjust_theta(ang[1] + (-45.0f + shotKind * 30.0f) * (PI / 180.0f));
         if (target) {
             isHoming = 1;
@@ -488,7 +512,7 @@ void cTobiBase::ShotInitSub()
         detach_SetPos();
         copyVec(ang, getAng(owner));
         ang[0] = Adjust_theta(-30.0f * (PI / 180.0f));
-        f32 speed[6] = {2.0f, 3.0f, 4.0f, 3.0f, 8.0f, 2.0f}; /* for each kind: how fast it sinks, how fast it flies */
+        f32 speed[6] = {2.0f, 3.0f, 4.0f, 3.0f, 8.0f, 2.0f}; /* for each kind: degrees that it sinks in a frame, syosoku */
         targetPos[0] = speed[shotKind * 2];
         syosoku = speed[shotKind * 2 + 1];
         break;
@@ -547,17 +571,19 @@ void cTobiBase::ShotInitSub()
     case EM_ID_TAMA_PL07_RYUHA1:
         detach_SetPos();
         if (shotKind != 0xFF) {
+            /* rounds of four, each round turned a little */
             int step = shotKind / 4;
             int turn = shotKind % 4;
-                        ang[0] = -75.0f * (PI / 180.0f);
+            ang[0] = -75.0f * (PI / 180.0f);
             ang[1] = Adjust_theta((turn * 90.0f + step * 60.0f) * (PI / 180.0f));
-        } else {
+        } else { /* the first one, alone */
             ang[0] = -85.0f * (PI / 180.0f);
             ang[1] = getAng(owner)[1];
         }
         effect_sys.emi_set(EFF_PL07_RYUHA1, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         break;
     case EM_ID_KAWARIMI:
+        /* it falls from above to the place of its owner */
         cParts::scale[2] = 0.3f;
         copyVec(pos, getPos(owner));
         ang[0] -= PI / 2;
@@ -606,6 +632,7 @@ void cTobiBase::ShotInitSub()
     case EM_ID_TAMA_HADOUKEN: {
         timer = 0;
         ang[0] = 0.0f;
+        /* the longer it was charged, the slower it is and the longer it stays */
         int n = shotKind << 1;
         if (n == 0)
             n = 1;
@@ -620,6 +647,7 @@ void cTobiBase::ShotInitSub()
         cPlWep *wep = dynamic_cast<cPl *>(owner)->plWep[2];
         VEC line = {0.0f, 5.0f, 0.0f, 1.0f};
         VEC flat;
+        /* it flies on in the direction from one part of the weapon to the next */
         MTX *mat = (MTX *)wep->getPartsPtr(timer)->getWMat2();
         MTX *mat2 = (MTX *)wep->getPartsPtr(timer - 1)->getWMat2();
         copyVec(pos, (*mat)[3]);
@@ -658,6 +686,7 @@ void cTobiBase::ShotInitSub()
     case EM_ID_TAMA_STRAIGHT: {
         cPl *pl = dynamic_cast<cPl *>(owner);
         copyVec(pos, pl->getPartsPtr(timer)->getWMat2()[3]);
+        /* for each step of the attack, for each shot: the angles in degrees, y from where its owner looks */
         VEC lv1[2] = {{0.0f, 5.0f, 0.0f, 1.0f}, {0.0f, -5.0f, 0.0f, 1.0f}};
         VEC lv2[2] = {{0.0f, 10.0f, 0.0f, 1.0f}, {0.0f, -10.0f, 0.0f, 1.0f}};
         VEC lv3[3] = {{0.0f, 5.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, -10.0f, 0.0f, 1.0f}};
@@ -674,12 +703,13 @@ void cTobiBase::ShotInitSub()
         PartsWorldCalc();
         effect_sys.emi_set(EFF_STRAIGHT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-        if (atk.no >= 8)
+        if (atk.no >= 8) /* the last step goes through everybody */
             moveKind = MOVE_KANTSU;
         break;
     }
     case EM_ID_TAMA_PL01_L2ATK: {
-        VEC lv1[1] = {{-3.0f, 5.0f, 10.0f, 1.0f}}; /* where it starts (x, z) and where to (the angle) */
+        /* for each step of the attack, for each shot: x of its start, the angle y in degrees, z of its start */
+        VEC lv1[1] = {{-3.0f, 5.0f, 10.0f, 1.0f}};
         VEC lv2[1] = {{3.0f, -5.0f, 6.0f, 1.0f}};
         VEC lv3[1] = {{-2.0f, 5.0f, 3.0f, 1.0f}};
         VEC lv5[2] = {{5.0f, -5.0f, 1.0f, 1.0f}, {5.0f, -15.0f, 1.0f, 1.0f}};
@@ -701,13 +731,14 @@ void cTobiBase::ShotInitSub()
         ang[1] = Adjust_theta(getAng(owner)[1] + lv[shotKind][1] * (PI / 180.0f));
         ang[2] = 0.0f;
         ang[3] = 1.0f;
-        ryuhaIdx = 0;
-        if (atk.no - 1 != 7)
+        effCount = 0;
+        if (atk.no - 1 != 7) /* not for the last step */
             effect_sys.emi_set(EFF_PL01_L2ATK_START, pos, ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         copyVec(targetPos, pos);
         break;
     }
     case EM_ID_TAMA_TAIKI_2: {
+        /* by shotKind: far in front of its owner, in front, above him */
         VEC ofs[3] = {{0.0f, 0.0f, 19.0f, 1.0f}, {0.0f, 12.0f, 12.0f, 1.0f}, {0.0f, 12.0f, 2.0f, 1.0f}};
         VEC point;
         VEC from;
@@ -723,6 +754,7 @@ void cTobiBase::ShotInitSub()
         capVu0AddVectorXYZ(center, getPos(owner), center);
         copyVec(from, pos);
         copyVec(to, center);
+        /* not behind a wall */
         from[1] += 5.0f;
         u32 *poly = cAD.HitCheck(hit, from, to, ATARI_WALL_PL | ATARI_WALL | ATARI_GROUND_PL | ATARI_GROUND, 0, 0, NULL, NULL);
         if (hit) {
@@ -760,6 +792,7 @@ void cTobiBase::ShotInitSub()
     }
 }
 
+/* Its place and its direction: those of mat, or from there to the point to. */
 void cTobiBase::set_ShotPos(MTX *mat, MTX to)
 {
     if (!to) {
@@ -776,6 +809,7 @@ void cTobiBase::set_ShotPos(MTX *mat, MTX to)
     copyVec(startPos, pos);
 }
 
+/* Its owner lets it go: it flies on from where it was held. */
 void cTobiBase::detach_SetPos()
 {
     capVu0UnitVector(pos);
@@ -844,6 +878,7 @@ int cTobiBase::Move_Base()
     return 0;
 }
 
+/* Ends the effect that flies with it. */
 void cTobiBase::TB_del_eff()
 {
     switch (getId()) {
@@ -858,13 +893,13 @@ void cTobiBase::TB_del_eff()
             effect_sys.eff_del(EFF_BIGARROW, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_PL07_ARROW:
-        effect_sys.eff_del(atk.no + 0x144, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+        effect_sys.eff_del(atk.no + EFF_PL07_ARROW, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         effect_sys.eff_del(EFF_ARROW_FULL, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_PL07_LIGHTNING:
         if (!moveStep) {
             effect_sys.eff_del(EFF_LIGHTNING, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
-            effect_sys.eff_del(0x150, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+            effect_sys.eff_del(EFF_LIGHTNING_PL, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         } else {
             effect_sys.eff_del(EFF_LIGHTNING_HIT, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         }
@@ -879,7 +914,7 @@ void cTobiBase::TB_del_eff()
         effect_sys.eff_del(EFF_PL07_RYUHA4, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_PL07_ARROW_CHARGE:
-        effect_sys.eff_del(atk.no + 0x144, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
+        effect_sys.eff_del(atk.no + EFF_PL07_ARROW, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
         break;
     case EM_ID_TAMA_PL07_RYUHA1:
         effect_sys.eff_del(EFF_PL07_RYUHA1, 0, partsMat(this), this, 0);
@@ -909,6 +944,7 @@ void cTobiBase::TB_del_eff()
     }
 }
 
+/* Whether a blow has struck it down. */
 int cTobiBase::check_damage()
 {
     if (!yarare)
@@ -916,6 +952,7 @@ int cTobiBase::check_damage()
     return isDamaged() != 0;
 }
 
+/* The angles x and y of mat. */
 void cTobiBase::CalculateAngle_mat(f32 *out, MTX mat)
 {
     out[0] = atan2f(sqrtf(mat[2][0] * mat[2][0] + mat[2][2] * mat[2][2]), mat[2][1]) - PI / 2;
@@ -931,6 +968,7 @@ void cTobiBase::CalculateAngle_mat(f32 *out, MTX mat)
     out[1] = Adjust_theta(out[1]);
 }
 
+/* Turns it into the direction x, y, z. */
 void cTobiBase::CalculateAngle(f32 x, f32 y, f32 z)
 {
     ang[0] = -atan2f(y, sqrtf(x * x + z * z));
@@ -954,11 +992,11 @@ void cTobiBase::Tobi_SetPos(MTX mat)
 void cTobiBase::Tobi_SetTargetPos(MTX mat, f32 *to)
 {
     VEC dir = {0.0f, 0.0f, 0.0f, 1.0f};
-    f32 up = 0.0f;
+    f32 up = 0.0f; /* so much it has to rise to come down at to */
 
     sceVu0ApplyMatrix(pos, mat[0], dir);
     capVu0SubVectorXYZ(dir, to, pos);
-    if (dir[0] == 0.0f && dir[2] == 0.0f) {
+    if (dir[0] == 0.0f && dir[2] == 0.0f) { /* straight up or down */
         speedY = syosoku;
         if (getId() == EM_ID_FLY_SHOT)
             ang[0] = -PI / 2;
@@ -978,6 +1016,7 @@ void cTobiBase::Tobi_SetTargetPos(MTX mat, f32 *to)
     }
 }
 
+/* Whether a and b are nearer to each other than dist. */
 int cTobiBase::CheckDistance(f32 *a, f32 *b, f32 dist)
 {
     VEC diff;
@@ -1040,6 +1079,7 @@ int cTobiBase::Tobi_AtkCk_Sub(f32 *start, f32 *end)
     return Attack_ck_tama(*this, owner, start, end, atk) != 0;
 }
 
+/* Tobi_AtkCk() at several heights of its own. */
 int cTobiBase::Tobi_UpDown_AtkCk(f32 *height, u16 num)
 {
     VEC offset;
@@ -1093,8 +1133,11 @@ int cTobiBase::Tobi_Pl07Lightning_AtkCk()
     return 0;
 }
 
+/* Whether something of the stage has stopped it, or it has flown as far as it gets. old = its place in the last frame. */
 int cTobiBase::Tobi_ScrCk(f32 *old)
 {
+    /* Half of the arrows look only in every second frame. A slip: what is between the two places of the other frame does
+       not stop them. */
     if (getId() == EM_ID_TAMA_YUMI || getId() == EM_ID_TAMA_EM24_ARROW) {
         if ((u32)Game.get_pRoom()->gameFrameCnt % 2 == 1 && uniqueId % 2)
             return 0;
@@ -1102,13 +1145,13 @@ int cTobiBase::Tobi_ScrCk(f32 *old)
 
     u32 kind = 0;
     switch (wallKind) {
-    case WALL_0:
+    case WALL_SHOT:
         kind = ATARI_SHOT;
         break;
-    case WALL_1:
+    case WALL_GROUND:
         kind = ATARI_GROUND;
         break;
-    case WALL_2:
+    case WALL_GROUND_PL:
         kind = ATARI_GROUND_PL;
         break;
     }
@@ -1127,6 +1170,7 @@ int cTobiBase::Tobi_ScrCk(f32 *old)
     return !CheckDistance(pos, startPos, maxDist);
 }
 
+/* Whether it has hit somebody or something. */
 int cTobiBase::Tobi_EndCk(f32 *old)
 {
     if (Tobi_AtkCk() == 1 || Tobi_ScrCk(old) == 1) {
@@ -1177,6 +1221,7 @@ int cTobiBase::Straight_move()
     return 0;
 }
 
+/* It stays where it is, without a model, and hits whoever is there. */
 int cTobiBase::Taiki_move()
 {
     Hide();
@@ -1198,6 +1243,7 @@ int cTobiBase::Taiki_move()
     return 0;
 }
 
+/* A rock: it breaks on the ground, on a wall and at Tadakatsu, and its pieces hit too. */
 int cTobiBase::Iwa_move()
 {
     VEC old;
@@ -1208,11 +1254,11 @@ int cTobiBase::Iwa_move()
 
     copyVec(old, pos);
     switch (moveStep) {
-    case 0:
+    case IWA_START:
         copyVec(oldPos, pos);
         moveStep++;
         /* fall through */
-    case 1: {
+    case IWA_FLY: {
         if (check_damage()) {
             effect_sys.emi_set(EFF_IWA_BROKEN, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_IWA, pos, 0, 0, 0, 0);
@@ -1233,6 +1279,7 @@ int cTobiBase::Iwa_move()
             effTimer--;
         }
         if (Tobi_AtkCk() == 1) {
+            /* it goes through everybody but him */
             for (u16 i = 0; i < atkHitEmNum; i++) {
                 cEnemyHuman *em = getAtkHitEmPtr(i);
                 if (em->getId() == LORD_TADAKATSU || em->getId() == EM_ID_PL_TOP + LORD_TADAKATSU)
@@ -1260,7 +1307,7 @@ int cTobiBase::Iwa_move()
             up[1] = 1.0f;
             up[2] = 0.0f;
             up[3] = 1.0f;
-            if (sceVu0InnerProduct(up, normal) > 0.7f) {
+            if (sceVu0InnerProduct(up, normal) > 0.7f) { /* ground, not a wall */
                 if (flag & FLOOR_WATER)
                     effect_sys.emi_set(EFF_IWA_WATER, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 else
@@ -1269,13 +1316,14 @@ int cTobiBase::Iwa_move()
                 effect_sys.emi_set(EFF_IWA_BROKEN, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             }
             SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_IWA, pos, 0, 0, 0, 0);
+            /* the pieces */
             atk.flag = ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
             atk.range = atkRange = 10.0f;
             Tobi_AtkCk();
         }
         break;
     }
-    case 2:
+    case IWA_BROKEN:
         Hide();
         PartsWorldCalc();
         if (--timer <= 0) {
@@ -1287,13 +1335,14 @@ int cTobiBase::Iwa_move()
     return 0;
 }
 
+/* The large arrow turns to its target and explodes where it hits. */
 int cTobiBase::Pl07_bigarrow_move()
 {
     VEC old;
 
     copyVec(old, pos);
     switch (moveStep) {
-    case 0:
+    case BIGARROW_FLY:
         {
             VEC to;
             int isAim = 0;
@@ -1346,10 +1395,10 @@ int cTobiBase::Pl07_bigarrow_move()
                 capVu0AddVectorXYZ(effPos, pos, effPos);
                 effect_sys.emi_set(EFF_BIGARROW_HIT, effPos, effAng, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             }
-            SndSE.seReq3D(EmCtrl.dmSeBankNo, 0x36, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_THUNDER, pos, 0, 0, 0, 0);
         }
         break;
-    case 1:
+    case BIGARROW_HIT:
         Hide();
         Tobi_AtkCk();
         PartsWorldCalc();
@@ -1362,13 +1411,14 @@ int cTobiBase::Pl07_bigarrow_move()
     return 0;
 }
 
+/* Where it ends, lightning strikes the ground for some time. */
 int cTobiBase::Pl07_lightning_move()
 {
     VEC old;
 
     copyVec(old, pos);
     switch (moveStep) {
-    case 0:
+    case LIGHTNING_FLY:
         Tobi_move();
         PartsWorldCalc();
         Tobi_AtkCk();
@@ -1399,11 +1449,11 @@ int cTobiBase::Pl07_lightning_move()
             }
             effect_sys.emi_set(EFF_LIGHTNING_HIT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-            int bank = pl->get_plSeBankNo(1);
-            SndSE.seReq3D(bank, 1, pos, 0, 0, 0, 0);
+            int bank = pl->get_plSeBankNo(cPl::PL_SE_BANK_USERYUHA);
+            SndSE.seReq3D(bank, SE_PL07_LIGHTNING, pos, 0, 0, 0, 0);
         }
         break;
-    case 1:
+    case LIGHTNING_GROUND:
         Hide();
         PartsWorldCalc();
         Tobi_Pl07Lightning_AtkCk();
@@ -1416,6 +1466,7 @@ int cTobiBase::Pl07_lightning_move()
     return 0;
 }
 
+/* It turns to its target. Nothing uses it. */
 int cTobiBase::Homing_move()
 {
     VEC to;
@@ -1455,6 +1506,7 @@ int cTobiBase::Homing_move()
     return Tobi_EndCk(old) == 1;
 }
 
+/* It goes through everybody; only the stage stops it. */
 int cTobiBase::Kantsu_move()
 {
     VEC old;
@@ -1492,6 +1544,7 @@ int cTobiBase::Kantsu_move()
     return 0;
 }
 
+/* What a ninja leaves in its place: it falls down, tips over, lies there and fades. */
 int cTobiBase::Drop_move()
 {
     VEC old;
@@ -1501,7 +1554,7 @@ int cTobiBase::Drop_move()
 
     copyVec(old, pos);
     switch (rno2) {
-    case 0:
+    case DROP_FALL:
         pos[1] += syosoku;
         if (pos[1] < targetPos[1]) {
             pos[1] = targetPos[1];
@@ -1513,7 +1566,7 @@ int cTobiBase::Drop_move()
         }
         PartsWorldCalc();
         break;
-    case 1:
+    case DROP_TIP:
         if (ang[0] < -PI) {
             ang[0] = -PI;
             count = 0;
@@ -1531,14 +1584,14 @@ int cTobiBase::Drop_move()
         PartsWorldCalc();
         copyVec(pos, now);
         break;
-    case 2:
+    case DROP_LIE:
         if (count == 0)
             copyMtx(getWMat2(), get_oldWMat());
         if (count > 20)
             rno2++;
         count++;
         break;
-    case 3:
+    case DROP_FADE:
         if (alpha > 16) {
             alpha -= 16;
             break;
@@ -1548,6 +1601,7 @@ int cTobiBase::Drop_move()
     return 0;
 }
 
+/* A bomb that falls down and explodes after a time. Nothing uses it. */
 int cTobiBase::NinBomb_move()
 {
     VEC old;
@@ -1557,7 +1611,7 @@ int cTobiBase::NinBomb_move()
 
     copyVec(old, pos);
     switch (rno2) {
-    case 0:
+    case NINBOMB_FALL:
         pos[1] += syosoku;
         if (pos[1] < targetPos[1]) {
             pos[1] = targetPos[1];
@@ -1569,13 +1623,13 @@ int cTobiBase::NinBomb_move()
         }
         PartsWorldCalc();
         break;
-    case 1:
+    case NINBOMB_TIP:
         if (ang[2] < -PI) {
             ang[2] = -PI;
             count = 0;
             rno2++;
         } else {
-            ang[0] -= 0.15f;
+            ang[0] -= 0.15f; /* a slip: ang[2] was meant, so this step never ends */
         }
         copyVec(now, pos);
         step[0] = 0.1f;
@@ -1586,19 +1640,20 @@ int cTobiBase::NinBomb_move()
         capVu0AddVectorXYZ(pos, pos, step);
         PartsWorldCalc();
         break;
-    case 2:
+    case NINBOMB_LIE:
         Bomb_line_move();
         if (count > 40)
             rno2++;
         count++;
         break;
-    case 3:
+    case NINBOMB_EXPLODE:
         Bomb_atk(pos, atk.power, 20.0f, EFF_BAKUHATU_GROUND);
         return 1;
     }
     return 0;
 }
 
+/* Turns the part 1 of a bomb a little. */
 void cTobiBase::Bomb_line_move()
 {
     MTX rot;
@@ -1620,13 +1675,14 @@ void cTobiBase::Bomb_line_move()
     PartsWorldCalc();
 }
 
+/* It sinks more and more and explodes. */
 int cTobiBase::Taiho_move()
 {
     VEC old;
 
     copyVec(old, pos);
     switch (moveStep) {
-    case 0:
+    case TAIHO_FLY:
         ang[0] = Adjust_theta(ang[0] + targetPos[0] * (PI / 180.0f));
         if (ang[0] < -PI / 2 || ang[0] > PI / 2)
             ang[0] = PI / 2;
@@ -1647,7 +1703,7 @@ int cTobiBase::Taiho_move()
             SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_BAKUHATU, pos, 0, 0, 0, 0);
         }
         break;
-    case 1:
+    case TAIHO_HIT:
         Hide();
         Tobi_AtkCk();
         PartsWorldCalc();
@@ -1660,6 +1716,7 @@ int cTobiBase::Taiho_move()
     return 0;
 }
 
+/* It walks ahead over the ground, turns round and round and explodes, at the latest after a time. */
 int cTobiBase::Xavi_move()
 {
     VEC old;
@@ -1667,12 +1724,12 @@ int cTobiBase::Xavi_move()
 
     copyVec(old, pos);
     switch (moveStep) {
-    case 0:
+    case XAVI_WALK:
         Tobi_move();
         if (Xavi_move_sub(old))
             moveStep++;
         /* fall through */
-    case 1:
+    case XAVI_STAND:
         motion.moveMotion();
         PartsWorldCalc();
         center[0] = center[2] = 0.0f;
@@ -1680,7 +1737,7 @@ int cTobiBase::Xavi_move()
         center[3] = 1.0f;
         sceVu0ApplyMatrix(center, worldMat[0][0], center);
         if (Tobi_AtkCk_Sub(center, center) == 1) {
-            moveStep = 3;
+            moveStep = XAVI_HIT;
             timer = 30;
             dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 15.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitSe);
             atkRange = atk.range;
@@ -1690,10 +1747,10 @@ int cTobiBase::Xavi_move()
             timer = 75;
             count = 0;
             effTimer = 0;
-            moveStep++;
+            moveStep++; /* from XAVI_WALK this is XAVI_STAND: it stands for these 75 frames too */
         }
         break;
-    case 2:
+    case XAVI_TURN:
         motion.moveMotion();
         ang[1] = Adjust_theta(ang[1] + 20.0f * (PI / 180.0f));
         PartsWorldCalc();
@@ -1710,7 +1767,7 @@ int cTobiBase::Xavi_move()
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_BAKUHATU, pos, 0, 0, 0, 0);
         } else if (--count <= 0) {
-            dynamic_cast<cPl *>(owner)->plSeReq3D(ryuhaIdx + 2, 2, pos);
+            dynamic_cast<cPl *>(owner)->plSeReq3D(cPl::PL_SE_BANK_RYUHA0 + ryuhaIdx, SE_PL11_XAVI, pos);
             count = 55;
         }
         effTimer %= 6;
@@ -1719,7 +1776,7 @@ int cTobiBase::Xavi_move()
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         effTimer++;
         break;
-    case 3:
+    case XAVI_HIT:
         Hide();
         center[0] = center[2] = 0.0f;
         center[1] = 10.0f;
@@ -1736,6 +1793,7 @@ int cTobiBase::Xavi_move()
     return 0;
 }
 
+/* Puts it on the ground; whether a wall has stopped it. */
 int cTobiBase::Xavi_move_sub(f32 *old)
 {
     VEC now;
@@ -1771,6 +1829,7 @@ int cTobiBase::Xavi_move_sub(f32 *old)
     return isWall;
 }
 
+/* A ball of lightning, for as long as its owner keeps up the style. */
 int cTobiBase::Denjin_move()
 {
     VEC old;
@@ -1780,14 +1839,14 @@ int cTobiBase::Denjin_move()
     PartsWorldCalc();
     Tobi_AtkCk();
     switch (moveStep) {
-    case 0:
+    case DENJIN_FLY:
         if (Tobi_ScrCk(old) == 1) {
             moveStep++;
             syosoku = 0.0f;
             pos = old;
         }
         /* fall through */
-    case 1:
+    case DENJIN_STAND:
         if (timer % 3 == 0)
             effect_sys.emi_set(EFF_DENJIN_SPARK, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -1808,6 +1867,7 @@ int cTobiBase::Denjin_move()
     return 0;
 }
 
+/* A bomb: explodes at whatever it hits. */
 int cTobiBase::Bomb_Drop_move()
 {
     VEC old;
@@ -1824,7 +1884,7 @@ int cTobiBase::Bomb_Drop_move()
         step[2] = 5.5f;
         step[3] = 1.0f;
         sceVu0UnitMatrix(rot);
-        sceVu0RotMatrixY(rot, rot, ang[0]);
+        sceVu0RotMatrixY(rot, rot, ang[0]); /* GUESS: a slip, X was meant */
         sceVu0RotMatrixY(rot, rot, ang[1]);
         sceVu0ApplyMatrix(step, rot[0], step);
         capVu0AddVectorXYZ(pos, pos, step);
@@ -1834,7 +1894,7 @@ int cTobiBase::Bomb_Drop_move()
         PartsWorldCalc();
     }
     if (Tobi_AtkCk() == 1) {
-        effect_sys.eff_del(EFF_BOMB_FIRE, 2, (MTX *)this, this, 0);
+        effect_sys.eff_del(EFF_BOMB_FIRE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
         Bomb_atk(pos, atk.power, 20.0f, EFF_BAKUHATU);
         return 1;
     }
@@ -1851,7 +1911,7 @@ int cTobiBase::Bomb_Drop_move()
         cAD.getHosen(poly, 0, normal);
         isHit = 1;
     } else if (!CheckDistance(pos, startPos, 600.0f)) {
-        effect_sys.eff_del(EFF_BOMB_FIRE, 2, (MTX *)this, this, 0);
+        effect_sys.eff_del(EFF_BOMB_FIRE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
         return 1;
     }
     if (isHit) {
@@ -1859,11 +1919,11 @@ int cTobiBase::Bomb_Drop_move()
         up[1] = 1.0f;
         up[2] = 0.0f;
         up[3] = 1.0f;
-        if (sceVu0InnerProduct(up, normal) > 0.7f) {
-            effect_sys.eff_del(EFF_BOMB_FIRE, 2, (MTX *)this, this, 0);
+        if (sceVu0InnerProduct(up, normal) > 0.7f) { /* ground, not a wall */
+            effect_sys.eff_del(EFF_BOMB_FIRE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
             Bomb_atk(pos, atk.power, 20.0f, EFF_BAKUHATU_GROUND);
         } else {
-            effect_sys.eff_del(EFF_BOMB_FIRE, 2, (MTX *)this, this, 0);
+            effect_sys.eff_del(EFF_BOMB_FIRE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
             Bomb_atk(pos, atk.power, 20.0f, EFF_BAKUHATU);
         }
         return 1;
@@ -1871,6 +1931,7 @@ int cTobiBase::Bomb_Drop_move()
     return 0;
 }
 
+/* It explodes at center. */
 void cTobiBase::Bomb_atk(f32 *center, f32 power, f32 range, u32 effect)
 {
     ATK_CK_WORK bomb;
@@ -1889,10 +1950,11 @@ void cTobiBase::Bomb_atk(f32 *center, f32 power, f32 range, u32 effect)
     SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_BAKUHATU, center, 0, 0, 0, 0);
 }
 
+/* A flash that stays in its place: first one blow, then the one of the next step. */
 int cTobiBase::Senko_move()
 {
     switch (moveStep) {
-    case 0:
+    case SENKO_ATTACK_1:
         Tobi_AtkCk();
         PartsWorldCalc();
         if (--timer <= 0) {
@@ -1901,7 +1963,7 @@ int cTobiBase::Senko_move()
             dynamic_cast<cPl *>(owner)->set_plAtkWork(&atk, 30.0f, (cPl::CPL_ATK_TYPE)atk.type, 2, atk.hitSe);
         }
         break;
-    case 1:
+    case SENKO_ATTACK_2:
         Tobi_AtkCk();
         PartsWorldCalc();
         if (--timer <= 0) {
@@ -1913,10 +1975,12 @@ int cTobiBase::Senko_move()
     return 0;
 }
 
+/* shotKind 0 is the shot that is seen going up. The others come down after it, each one several times, from the point
+   that they had reached. */
 int cTobiBase::Arrowrain_move()
 {
     switch (moveStep) {
-    case 0:
+    case ARROWRAIN_UP:
         Tobi_move();
         PartsWorldCalc();
         if (!shotKind) {
@@ -1928,8 +1992,8 @@ int cTobiBase::Arrowrain_move()
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 effect_sys.eff_del(EFF_ARROWRAIN_UP, 0, partsMat(getPartsPtr(PARTS_ROOT)), this, 0);
                 cPl *pl = dynamic_cast<cPl *>(owner);
-                int bank = pl->get_plSeBankNo(0);
-                int se = pl->change_plEmSeCode(0, 12);
+                int bank = pl->get_plSeBankNo(cPl::PL_SE_BANK_PL);
+                int se = pl->change_plEmSeCode(cPl::PL_SE_BANK_PL, SE_PL07_ARROWRAIN_UP);
                 SndSE.seReq3D(bank, se, pos, 0, 0, 0, 0);
             }
         } else {
@@ -1941,7 +2005,7 @@ int cTobiBase::Arrowrain_move()
             }
         }
         break;
-    case 1:
+    case ARROWRAIN_WAIT:
         Hide();
         PartsWorldCalc();
         if (--timer <= 0) {
@@ -1958,9 +2022,10 @@ int cTobiBase::Arrowrain_move()
             }
         }
         break;
-    case 2: {
-        moveStep = 3;
+    case ARROWRAIN_DOWN_START: {
+        moveStep = ARROWRAIN_DOWN;
         copyVec(pos, targetPos);
+        /* down and sideways, in degrees; the last one is never used */
         f32 angle[11][2] = {{30.0f, 0.0f},   {75.0f, 0.0f},   {45.0f, 30.0f},  {45.0f, -30.0f},  {45.0f, 90.0f}, {75.0f, 120.0f},
                             {45.0f, 150.0f}, {45.0f, -90.0f}, {75.0f, -120.0f}, {45.0f, -150.0f}, {60.0f, 180.0f}};
         u8 no = (shotKind - 1) % 10;
@@ -1968,13 +2033,13 @@ int cTobiBase::Arrowrain_move()
         ang[1] = Adjust_theta(owner->ang[1] + (angle[no][1] + ((int)(GameRnd() % 40) - 20)) * (PI / 180.0f));
         if ((shotKind - 1) % 4 == 0) {
             cPl *pl = dynamic_cast<cPl *>(owner);
-            int bank = pl->get_plSeBankNo(0);
-            int se = pl->change_plEmSeCode(0, 13);
+            int bank = pl->get_plSeBankNo(cPl::PL_SE_BANK_PL);
+            int se = pl->change_plEmSeCode(cPl::PL_SE_BANK_PL, SE_PL07_ARROWRAIN);
             SndSE.seReq3D(bank, se, pos, 0, 0, 0, 0);
         }
     }
         /* fall through */
-    case 3: {
+    case ARROWRAIN_DOWN: {
         VEC old;
 
         copyVec(old, pos);
@@ -1989,7 +2054,7 @@ int cTobiBase::Arrowrain_move()
                 TB_del_eff();
                 return 1;
             }
-            moveStep = 2;
+            moveStep = ARROWRAIN_DOWN_START;
         }
         break;
     }
@@ -1997,6 +2062,7 @@ int cTobiBase::Arrowrain_move()
     return 0;
 }
 
+/* It grows while it rolls over the ground, up to a wall or for a time. */
 int cTobiBase::Pl08_snowball_move()
 {
     VEC step = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -2010,16 +2076,16 @@ int cTobiBase::Pl08_snowball_move()
     u32 *poly;
 
     switch (moveStep) {
-    case 0:
+    case SNOWBALL_START:
         effTimer = 1;
-        speedY = 4.0f;
+        speedY = 4.0f; /* here: how high its middle is above the ground */
         isHitNow = 0;
         moveStep++;
         cParts::scale[0] = 0.1f;
         cParts::scale[1] = 0.1f;
         cParts::scale[2] = 0.1f;
         /* fall through */
-    case 1:
+    case SNOWBALL_GROW:
         copyVec(old, pos);
         copyVec(oldPos, pos);
         step[2] = syosoku;
@@ -2029,20 +2095,18 @@ int cTobiBase::Pl08_snowball_move()
         capVu0AddVectorXYZ(pos, pos, move);
         if (Pl08_snowball_move_sub(old)) {
             isHitNow = 0;
-            moveStep = 3;
+            moveStep = SNOWBALL_BREAK;
             break;
         }
-        {
-            copyVec(to, pos);
-            copyVec(from, pos);
-            from[1] = pos[1] + 5.0f;
-            to[1] = -500.0f;
-            poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
-            if (hit) {
-                cAD.getKoten(poly, 0, from);
-                pos[1] = from[1];
-                copyVec(ground, pos);
-            }
+        copyVec(to, pos);
+        copyVec(from, pos);
+        from[1] = pos[1] + 5.0f;
+        to[1] = -500.0f;
+        poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
+        if (hit) {
+            cAD.getKoten(poly, 0, from);
+            pos[1] = from[1];
+            copyVec(ground, pos);
         }
         cParts::scale[0] += rate;
         cParts::scale[1] += rate;
@@ -2060,8 +2124,8 @@ int cTobiBase::Pl08_snowball_move()
         if (Tobi_AtkCk()) {
             isHitNow = 1;
             cPl *pl = dynamic_cast<cPl *>(owner);
-            int bank = pl->get_plSeBankNo(6);
-            int se = pl->change_plEmSeCode(6, 0x32);
+            int bank = pl->get_plSeBankNo(cPl::PL_SE_BANK_PLCOM);
+            int se = pl->change_plEmSeCode(cPl::PL_SE_BANK_PLCOM, SE_SNOWBALL_HIT);
             SndSE.seReq3D(bank, se, pos, 0, 0, 0, 0);
         }
         if (timer++ >= 10) {
@@ -2070,7 +2134,7 @@ int cTobiBase::Pl08_snowball_move()
             atk.range = atkRange = 10.0f;
         }
         break;
-    case 2:
+    case SNOWBALL_ROLL:
         copyVec(old, pos);
         copyVec(oldPos, pos);
         step[2] = syosoku;
@@ -2083,17 +2147,15 @@ int cTobiBase::Pl08_snowball_move()
             moveStep++;
             break;
         }
-        {
-            copyVec(to, pos);
-            copyVec(from, pos);
-            from[1] = pos[1] + 5.0f;
-            to[1] = -500.0f;
-            poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
-            if (hit) {
-                cAD.getKoten(poly, 0, from);
-                pos[1] = from[1];
-                copyVec(ground, pos);
-            }
+        copyVec(to, pos);
+        copyVec(from, pos);
+        from[1] = pos[1] + 5.0f;
+        to[1] = -500.0f;
+        poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
+        if (hit) {
+            cAD.getKoten(poly, 0, from);
+            pos[1] = from[1];
+            copyVec(ground, pos);
         }
         speedY = 15.0f;
         pos[1] += speedY;
@@ -2107,8 +2169,8 @@ int cTobiBase::Pl08_snowball_move()
                 /* nothing is done with them */
             }
             cPl *pl = dynamic_cast<cPl *>(owner);
-            int bank = pl->get_plSeBankNo(6);
-            int se = pl->change_plEmSeCode(6, 0x32);
+            int bank = pl->get_plSeBankNo(cPl::PL_SE_BANK_PLCOM);
+            int se = pl->change_plEmSeCode(cPl::PL_SE_BANK_PLCOM, SE_SNOWBALL_HIT);
             SndSE.seReq3D(bank, se, pos, 0, 0, 0, 0);
         }
         if (timer % 6 == 0)
@@ -2118,19 +2180,19 @@ int cTobiBase::Pl08_snowball_move()
             moveStep++;
         }
         break;
-    case 3: {
+    case SNOWBALL_BREAK: {
         isHitNow = 0;
         cPl *pl = dynamic_cast<cPl *>(owner);
-        int bank = pl->get_plSeBankNo(0);
-        int se = pl->change_plEmSeCode(0, 6);
+        int bank = pl->get_plSeBankNo(cPl::PL_SE_BANK_PL);
+        int se = pl->change_plEmSeCode(cPl::PL_SE_BANK_PL, SE_PL08_SNOW_BREAK);
         SndSE.seReq3D(bank, se, pos, 0, 0, 0, 0);
         moveStep++;
         break;
     }
-    case 4:
+    case SNOWBALL_WAIT:
         moveStep++;
         break;
-    case 5:
+    case SNOWBALL_END:
         effect_sys.emi_set(EFF_SNOWBALL_BROKEN, getWMat2()[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         TB_del_eff();
         return 1;
@@ -2138,6 +2200,7 @@ int cTobiBase::Pl08_snowball_move()
     return 0;
 }
 
+/* Puts it on the ground; whether a wall has stopped it. */
 int cTobiBase::Pl08_snowball_move_sub(f32 *old)
 {
     VEC now;
@@ -2174,6 +2237,7 @@ int cTobiBase::Pl08_snowball_move_sub(f32 *old)
     return isWall;
 }
 
+/* It goes through everybody, for as long as its owner keeps up the style. */
 int cTobiBase::Hadouken_move()
 {
     VEC old;
@@ -2199,13 +2263,14 @@ int cTobiBase::Hadouken_move()
     return 0;
 }
 
+/* Fire from the weapon of cPl13: it sinks and explodes. */
 int cTobiBase::Offence_move()
 {
     VEC old;
 
     copyVec(old, pos);
     switch (moveStep) {
-    case 0:
+    case OFFENCE_FLY:
         ang[0] = Adjust_theta(ang[0] + 3.5f * (PI / 180.0f));
         if (ang[0] < -PI / 2 || ang[0] > PI / 2)
             ang[0] = PI / 2;
@@ -2223,12 +2288,12 @@ int cTobiBase::Offence_move()
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             }
             if (shotKind)
-                SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_OFFENCE, pos, 0, 0, 0, 0);
+                SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_THUNDER, pos, 0, 0, 0, 0);
             else
                 SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_BAKUHATU, pos, 0, 0, 0, 0);
         }
         break;
-    case 1:
+    case OFFENCE_HIT:
         Hide();
         Tobi_AtkCk();
         PartsWorldCalc();
@@ -2241,6 +2306,7 @@ int cTobiBase::Offence_move()
     return 0;
 }
 
+/* A small snowball, thrown from the air. */
 int cTobiBase::Pl08_jsb_move()
 {
     VEC old;
@@ -2248,7 +2314,7 @@ int cTobiBase::Pl08_jsb_move()
     MTX rot;
 
     switch (moveStep) {
-    case 0:
+    case JSB_FLY:
         copyVec(old, pos);
         if (check_damage()) {
             effect_sys.emi_set(EFF_JSB_BROKEN, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
@@ -2269,16 +2335,17 @@ int cTobiBase::Pl08_jsb_move()
             moveStep++;
         }
         break;
-    case 1:
-    case 2:
+    case JSB_WAIT:
+    case JSB_WAIT_2:
         moveStep++;
         break;
-    case 3:
+    case JSB_END:
         return 1;
     }
     return 0;
 }
 
+/* It goes through everybody and breaks on the ground. */
 int cTobiBase::Pl08_snowman_move()
 {
     VEC old;
@@ -2286,7 +2353,7 @@ int cTobiBase::Pl08_snowman_move()
 
     copyVec(old, pos);
     switch (moveStep) {
-    case 0:
+    case SNOWMAN_START:
         size += (int)(GameRnd() % 50) * 0.01f;
         cParts::scale[0] *= size;
         cParts::scale[1] *= size;
@@ -2296,7 +2363,7 @@ int cTobiBase::Pl08_snowman_move()
             effTimer = 1;
         moveStep++;
         /* fall through */
-    case 1:
+    case SNOWMAN_FLY:
         ang[0] = 0.0f;
         ang[1] = Adjust_theta(ang[1] + effTimer * (PI / 180.0f));
         capVu0AddVectorXYZ(pos, pos, move);
@@ -2311,23 +2378,24 @@ int cTobiBase::Pl08_snowman_move()
             moveStep++;
         }
         break;
-    case 2: {
+    case SNOWMAN_BREAK: {
         cPl *pl = dynamic_cast<cPl *>(owner);
-        int bank = pl->get_plSeBankNo(0);
-        int se = pl->change_plEmSeCode(0, 6);
+        int bank = pl->get_plSeBankNo(cPl::PL_SE_BANK_PL);
+        int se = pl->change_plEmSeCode(cPl::PL_SE_BANK_PL, SE_PL08_SNOW_BREAK);
         SndSE.seReq3D(bank, se, pos, 0, 0, 0, 0);
         moveStep++;
         break;
     }
-    case 3:
+    case SNOWMAN_WAIT:
         moveStep++;
         break;
-    case 4:
+    case SNOWMAN_END:
         return 1;
     }
     return 0;
 }
 
+/* The hawk comes down from above, flies on close to the ground and rises again; at a wall it turns away upwards. */
 int cTobiBase::Pl14_hawk_move()
 {
     VEC old;
@@ -2337,12 +2405,12 @@ int cTobiBase::Pl14_hawk_move()
     VEC from;
     VEC angle = {0.0f, 0.0f, 0.0f, 1.0f};
     u32 hit;
-    f32 height; /* of its own, above the ground */
+    f32 height; /* count / 10 */
     u32 *poly;
 
     copyVec(old, pos);
     switch (moveStep) {
-    case 0:
+    case HAWK_START:
         gravity = 2.0f;
         timer = 0;
         effTimer = 0;
@@ -2351,11 +2419,11 @@ int cTobiBase::Pl14_hawk_move()
         cParts::scale[0] = 2.0f;
         cParts::scale[1] = 2.0f;
         cParts::scale[2] = 2.0f;
-        count = GameRnd() % 7 | 8;
+        count = GameRnd() % 7 | 8; /* how high above the ground it flies on */
         moveStep++;
         /* fall through */
-    case 1:
-        if (ryuhaIdx % 6 == 0) {
+    case HAWK_DIVE:
+        if (effCount % 6 == 0) {
             if (hawkEffNo == 0)
                 effect_sys.emi_set(EFF_HAWK, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -2376,21 +2444,19 @@ int cTobiBase::Pl14_hawk_move()
         copyVec(from, pos);
         from[1] = 5000.0f;
         to[1] = -1000.0f;
-        {
-            poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
-            if (hit) {
-                cAD.getKoten(poly, 0, from);
-                height = count * 0.1f;
-                f32 ground = from[1] + height * 10.0f;
-                if (pos[1] <= ground) {
-                    pos[1] = ground;
-                    moveStep++;
-                    motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 1);
-                }
-            } else {
+        poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
+        if (hit) {
+            cAD.getKoten(poly, 0, from);
+            height = count * 0.1f;
+            f32 ground = from[1] + height * 10.0f;
+            if (pos[1] <= ground) {
+                pos[1] = ground;
                 moveStep++;
                 motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 1);
             }
+        } else {
+            moveStep++;
+            motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 1);
         }
         if (timer++ >= 240) {
             moveStep++;
@@ -2405,7 +2471,7 @@ int cTobiBase::Pl14_hawk_move()
         if (Tobi_ScrCk(old) == 1) {
             timer = 0;
             ang[0] = -PI / 4;
-            moveStep = 7;
+            moveStep = HAWK_WALL;
             if (hawkEffNo == 0)
                 effect_sys.emi_set(EFF_HAWK_HIT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -2415,21 +2481,21 @@ int cTobiBase::Pl14_hawk_move()
             motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 4);
         }
         break;
-    case 2:
+    case HAWK_MOTION:
         timer = 0;
         if (effTimer == 0 && motion.moveMotion() == 4) {
             effTimer = 1;
             moveStep++;
         }
         /* fall through */
-    case 3:
+    case HAWK_MOTION_END:
         if (effTimer == 1) {
             motion.setMotion(motionPtr, 0, NULL, 0, sequencePtr, 0, 0.0f, 0.0f, 1);
             moveStep++;
         }
         /* fall through */
-    case 4:
-        if (ryuhaIdx % 6 == 0) {
+    case HAWK_GLIDE:
+        if (effCount % 6 == 0) {
             if (hawkEffNo == 0)
                 effect_sys.emi_set(EFF_HAWK, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -2446,15 +2512,13 @@ int cTobiBase::Pl14_hawk_move()
         copyVec(from, pos);
         from[1] = 5000.0f;
         to[1] = -1000.0f;
-        {
-            poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
-            if (hit) {
-                cAD.getKoten(poly, 0, from);
-                height = count * 0.1f;
-                f32 ground = from[1] + height * 10.0f;
-                if (pos[1] <= ground)
-                    pos[1] = ground;
-            }
+        poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
+        if (hit) {
+            cAD.getKoten(poly, 0, from);
+            height = count * 0.1f;
+            f32 ground = from[1] + height * 10.0f;
+            if (pos[1] <= ground)
+                pos[1] = ground;
         }
         if (timer++ >= 50) {
             timer = 0;
@@ -2477,7 +2541,7 @@ int cTobiBase::Pl14_hawk_move()
         if (Tobi_ScrCk(old) == 1) {
             timer = 0;
             ang[0] = -PI / 4;
-            moveStep = 7;
+            moveStep = HAWK_WALL;
             if (hawkEffNo == 0)
                 effect_sys.emi_set(EFF_HAWK_HIT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -2487,7 +2551,7 @@ int cTobiBase::Pl14_hawk_move()
             motion.setMotion(motionPtr, 1, NULL, 0, sequencePtr, 1, 0.0f, 0.0f, 4);
         }
         break;
-    case 5:
+    case HAWK_RISE:
         motion.moveMotion();
         pos[1] -= speedY;
         gravity -= gravity * 0.3f;
@@ -2506,7 +2570,7 @@ int cTobiBase::Pl14_hawk_move()
         }
         PartsWorldCalc();
         break;
-    case 6:
+    case HAWK_LEAVE:
         motion.moveMotion();
         pos[1] -= speedY;
         gravity -= gravity * 0.3f;
@@ -2523,7 +2587,7 @@ int cTobiBase::Pl14_hawk_move()
         }
         PartsWorldCalc();
         break;
-    case 7:
+    case HAWK_WALL:
         motion.moveMotion();
         if (timer++ >= 10) {
             timer = 0;
@@ -2534,7 +2598,7 @@ int cTobiBase::Pl14_hawk_move()
         }
         PartsWorldCalc();
         break;
-    case 8:
+    case HAWK_WALL_LEAVE:
         motion.moveMotion();
         pos[1] -= speedY;
         gravity -= gravity * 0.4f;
@@ -2552,18 +2616,19 @@ int cTobiBase::Pl14_hawk_move()
         PartsWorldCalc();
         break;
     }
-    ryuhaIdx++;
-    ryuhaIdx %= 100;
+    effCount++;
+    effCount %= 100;
     return 0;
 }
 
+/* It is not seen itself, only its effect; it goes through everybody. */
 int cTobiBase::Senbon_move()
 {
     VEC old;
 
     copyVec(old, pos);
     switch (moveStep) {
-    case 0: {
+    case SENBON_FLY: {
         VEC step;
         MTX rot;
 
@@ -2588,7 +2653,7 @@ int cTobiBase::Senbon_move()
         }
         break;
     }
-    case 1:
+    case SENBON_HIT:
         Hide();
         PartsWorldCalc();
         if (--timer <= 0) {
@@ -2600,13 +2665,14 @@ int cTobiBase::Senbon_move()
     return 0;
 }
 
+/* It runs over the ground through everybody, up to a wall. */
 int cTobiBase::Pl01_l2atk_move()
 {
     VEC old;
 
     copyVec(old, pos);
     switch (moveStep) {
-    case 0: {
+    case L2ATK_MOVE: {
         Tobi_move();
         if (Pl01_l2atk_wall_sub(old) || !CheckDistance(pos, startPos, maxDist))
             moveStep++;
@@ -2614,22 +2680,23 @@ int cTobiBase::Pl01_l2atk_move()
         PartsWorldCalc();
         f32 height[2] = {0.0f, 6.0f};
         Tobi_UpDown_AtkCk(height, 2);
-        if (ryuhaIdx % 2 == 0)
+        if (effCount % 2 == 0)
             effect_sys.emi_set(EFF_PL01_L2ATK, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-        if (ryuhaIdx % 4 == 0)
+        if (effCount % 4 == 0)
             effect_sys.emi_set(EFF_PL01_L2ATK_2, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-        ryuhaIdx = (ryuhaIdx + 1) % 8;
+        effCount = (effCount + 1) % 8;
         break;
     }
-    case 1:
+    case L2ATK_END:
         TB_del_eff();
         return 1;
     }
     return 0;
 }
 
+/* Whether a wall has stopped it. */
 int cTobiBase::Pl01_l2atk_wall_sub(f32 *old)
 {
     VEC from;
@@ -2648,6 +2715,7 @@ int cTobiBase::Pl01_l2atk_wall_sub(f32 *old)
     return 0;
 }
 
+/* Puts it on the ground, if this is not far above or below. */
 void cTobiBase::Pl01_l2atk_grd_sub()
 {
     VEC point;
