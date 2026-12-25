@@ -1,3 +1,4 @@
+/* The battle against Akechi in the burning castle. Only the part where the player is has its fires and models. */
 #include "r00a.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
@@ -11,7 +12,7 @@
 /* The units that the events move. */
 enum
 {
-    /* they come ten seconds after an officer was beaten */
+    /* they appear ten seconds after an officer is defeated */
     UNIT_DESTROY01 = 2, /* 2 to 4 */
     UNIT_DESTROY06 = 7, /* 7 and 8 */
     UNIT_AKECHI = 9,
@@ -32,7 +33,7 @@ enum
     MSG_START_0 = 200,
     MSG_START_1 = 201, /* no text */
     MSG_START_2 = 202, /* Akechi: what a feast of death */
-    MSG_AIM = 203,     /* "Defeat Akechi!" */
+    MSG_AIM = 203,     /* "Defeat Reaper!", which is Akechi */
     MSG_AKECHI_0 = 204,
     MSG_AKECHI_1 = 205,
     MSG_AKECHI_2 = 206 /* no text */
@@ -46,16 +47,16 @@ enum
     SE_FIRE_3D = 36
 };
 
-/* eff_del finds the effects by this number; one is added for each group. */
+/* eff_del finds the effects by this number plus the number of their group. */
 enum
 {
     EFF_KIND_FIRE = 200
 };
 
-/* The fire that burns already during the event at the start */
+/* The fire that already burns in the cutscene at the start */
 #define EFF_START_FIRE 0x288
 
-/* An effect that burns at one place. */
+/* An effect and its position. */
 struct EFF_SET
 {
     u32 no; /* 0x00: with EFF_NO_PAR a particle effect; 0 = end */
@@ -64,10 +65,10 @@ struct EFF_SET
 
 #define EFF_NO_PAR 0x80000000
 #define EFF_NO_MASK 0x3fffffff
-/* The fires are heard again after so many frames. */
+/* Frames until the sounds of the fires are played again. */
 #define SE_INTERVAL 81
 
-/* What burns in each part of the castle. The last one of a list has no number. */
+/* What burns in each part of the castle. A list ends with the number 0. */
 static EFF_SET effSet0[1] = {
     { 0 },
 };
@@ -110,19 +111,19 @@ static EFF_SET effSet7[2] = {
 };
 static EFF_SET *effSetTbl[r00a::EFF_NUM] = { effSet0, effSet1, effSet2, effSet3, effSet4, effSet5, effSet6, effSet7 };
 
-/* For each place that the player passes: the group of effects that burns from then on, and cScroll::clipNo (which part of
- * the ground is drawn), -1 = as before. */
+/* For each hit object that the player passes: the group of effects that burns from then on, and cScroll::clipNo
+   (which part of the ground is drawn), -1 = as before. */
 static u32 hitEffTbl[r00a::HIT_NUM] = { 2, 1, 5, 7, 3, 7, 3, 4, 2, 5, 2, 6 };
 static int hitClipTbl[r00a::HIT_NUM] = { -1, -1, 4, 1, 2, 1, -1, -1, 0, 4, 0, 5 };
 
-/* Squares near a fire: min x, max x, min z, max z. */
+/* The areas near a fire: min x, max x, min z, max z. */
 VEC r00a::m_squarePosTbl[SQUARE_NUM] = {
     { 1710.0f, 2440.0f, 2100.0f, 2390.0f },
     { 2000.0f, 2170.0f, 2380.0f, 2800.0f },
     { 1780.0f, 2170.0f, 2380.0f, 2800.0f }
 };
 
-/* Single fires that are heard from their place. */
+/* Single fires, heard from their position. */
 VEC r00a::m_firePosTbl[4] = {
     { 1330.0f, 12.0f, 3920.0f, 0.0f },
     { 1380.0f, 12.0f, 3920.0f, 0.0f },
@@ -349,7 +350,7 @@ void r00a::StartEvt_End()
 
 void r00a::Clear_End()
 {
-    /* No place is left where enemies come from. */
+    /* No enemy generator is left. */
     if (check_Generater())
         set_SpecialMission(1);
 }

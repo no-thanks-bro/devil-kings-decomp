@@ -1,3 +1,5 @@
+/* The battle for the flooded castle of Takamatsu with its cogwheels: allies hold three gates against the armies of
+   Mouri, who comes himself when six of his officers are defeated. */
 #include "r004.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
@@ -13,13 +15,13 @@
 /* The units that the events move. */
 enum
 {
-    /* they land when the gate is open */
+    /* they land when their gate is open */
     UNIT_DOOR_1 = 5,
     UNIT_DOOR_0 = 6,
     UNIT_DOOR_2A = 7,
     UNIT_DOOR_2B = 8,
     UNIT_MOURI = 9,
-    /* the friends at the gates */
+    /* the allies at the gates */
     UNIT_DOOR_2A_FRIEND = 13,
     UNIT_DOOR_2B_FRIEND = 14,
     UNIT_DOOR_0_FRIEND = 15,
@@ -45,11 +47,11 @@ enum
     MSG_DOOR_0_BROKEN = 204,
     MSG_DOOR_1_WARN = 205,
     MSG_DOOR_1_BROKEN = 206,
-    MSG_DOOR_1_ATTACK = 207, /* Mouri drives his men on */
+    MSG_DOOR_1_ATTACK = 207, /* the order to attack */
     MSG_DOOR_2_WARN = 208,
     MSG_DOOR_2_BROKEN = 209,
     MSG_DOOR_2_ATTACK = 210,
-    MSG_EM_DIE_ENOUGH = 211, /* Mouri: now he comes himself */
+    MSG_EM_DIE_ENOUGH = 211, /* Mouri now comes himself */
     MSG_MOURI = 212,         /* his main army has landed */
     MSG_DOOR_0_UNIT = 213,   /* reinforcements have landed */
     MSG_DOOR_1_UNIT = 214,
@@ -65,18 +67,17 @@ enum
     SE_BIG_GEAR = 5
 };
 
-/* So many beaten officers bring Mouri. */
+/* The number of defeated officers that brings Mouri. */
 #define EM_DIE_MAX 6
 
-/* When a gate is broken the friends there hold out for two more minutes. */
+/* When a gate is broken, the allies there fall after two more minutes. */
 #define DIE_TIME 7200
 
-/* The end of a list of places. */
 
-/* The officers that count. */
+/* The officers that count for EM_DIE_MAX. */
 u32 emuid_tbl[r004::EM_NUM] = { 0, 155, 245, 408, 412, 453, 479, 500, 521 };
 
-/* The flag of each of them. */
+/* The flag that is set when each of them is defeated. */
 u32 evflag_tbl[r004::EM_NUM] = {
     r004::FLAG_EM_DIE + 0, r004::FLAG_EM_DIE + 1, r004::FLAG_EM_DIE + 2,
     r004::FLAG_EM_DIE + 3, r004::FLAG_EM_DIE + 4, r004::FLAG_EM_DIE + 5,
@@ -118,7 +119,7 @@ VEC r004::m_gateIconPosTbl[4] = {
 
 f32 r004::m_gateIconAngleTbl[4] = { 0.0f, 0.0f, -PI / 4.0f, -PI / 4.0f };
 
-/* 1 = the wheels get faster, -1 = slower */
+/* 1 = the cogwheels speed up, -1 = they slow down */
 static f32 bigGearDir = 1.0f;
 static f32 smallGearDir = 1.0f;
 
@@ -257,7 +258,7 @@ void cR004_DOOR_NAVI::Event_End()
     }
 }
 
-/* Only the first gate that is still closed gets its scene, the others open without one. */
+/* Only the first gate that is still closed gets its cutscene, the others open without one. */
 void cR004_BOSS_READY::Event_End()
 {
     int opened = 0;

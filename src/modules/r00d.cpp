@@ -1,3 +1,4 @@
+/* The battle in the snow against Toshiie and Matsu, who look for each other. The player should defeat one of them before they meet. */
 #include "r00d.h"
 #include "caplib.h"
 #include "cEffSys.h"
@@ -15,10 +16,10 @@ enum
 {
     UNIT_MATSU = 8,
     UNIT_TOSHIIE = 9,
-    UNIT_RESCUE_0 = 14, /* friends, see checkRescue() */
+    UNIT_RESCUE_0 = 14, /* allies, see checkRescue() */
     UNIT_RESCUE_1 = 15,
     UNIT_RESCUE_2 = 16,
-    UNIT_MACHINE = 25, /* the war machine; it walks its round as soon as a gate is open */
+    UNIT_MACHINE = 25, /* the war machine; it starts to patrol when a gate is open */
     EM_GATE_0 = 0,
     EM_GATE_1 = 84,
     EM_GATE_2 = 85,
@@ -27,10 +28,10 @@ enum
     EM_MACHINE = 359
 };
 
-/* The music of the scenes. */
+/* The music of the cutscenes. */
 enum
 {
-    BGM_APART = 42, /* one of the two is met, both still live */
+    BGM_APART = 42, /* the player meets one of the two while both are alive */
     BGM_TOSHIIE_ALONE = 49,
     BGM_COUPLE = 50
 };
@@ -58,7 +59,7 @@ enum
     MSG_MATSU_DIE = 219 /* Toshiie: no time to weep for anyone */
 };
 
-/* The sounds of the surroundings; m_squarePosTbl says where. */
+/* The sounds of the surroundings; m_squarePosTbl holds the areas. */
 enum
 {
     SE_AREA_0 = 32,
@@ -72,13 +73,13 @@ enum
 
 /* It snows where x is smaller than this. */
 #define SNOW_POS_X 1900.0f
-/* The sounds of the surroundings are heard again after so many frames. */
+/* Frames until the sounds of the surroundings are played again. */
 #define SE_INTERVAL 58
 #define TBL_END 0xffff
 
 #define AREA_SW(area, on) ((area) << 1 | (on))
 
-/* For each passage, from both sides: its flag, then the area and whether it is shown from now on. */
+/* For each trigger at a passage: its flag, then the area and whether it is shown from then on. */
 static u16 areaSw[] = {
     r00d::FLAG_AREA_SW + 0, AREA_SW(0, 0),
     r00d::FLAG_AREA_SW + 1, AREA_SW(0, 1),
@@ -120,16 +121,16 @@ VEC r00d::m_squarePosTbl[SQUARE_NUM] = {
     { 2010.0f, 3440.0f, 1780.0f, 2590.0f }
 };
 
-/* set_Chara_range() has let these wait until the player comes near; they shall act before that. */
+/* set_Chara_range() makes these wait until the player comes near, but they are to act before that. */
 static u32 waitEmId[] = { EM_MACHINE, EM_TOSHIIE, EM_MATSU };
 
 cEmGroupInfo::EM_INFO *matsu_ptr;
 cEmGroupInfo::EM_INFO *toshiie_ptr;
-/* The snow falls now. */
+/* 1 = it is snowing. */
 u16 yuki_flg;
 /* Only set to 0. */
 s16 yuki_r_no;
-/* So many frames until it may begin or end. */
+/* Frames until the snow can start or stop again. */
 s16 yuki_timer;
 
 void cEv00D_000::Event_End()
@@ -604,7 +605,7 @@ void r00d::resetDispAllArea()
     }
 }
 
-/* What happens when a message has been said. */
+/* What happens when a message is over. */
 void r00d::MsgCtrl()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_START_MSG) && Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_START_LAST) != 1) {
@@ -667,8 +668,8 @@ void r00d::SEMove()
     seTimer = now;
 }
 
-/* When an officer is beaten friends may come, three times out of four. The first one can bring unit 0, each of the other
- * two the units 1 and 2. */
+/* When one of three officers is defeated, allies may come: the first can bring unit 0, each of the other two the
+   units 1 and 2, every unit with a chance of 75%. */
 void r00d::checkRescue()
 {
     int engun = 0;

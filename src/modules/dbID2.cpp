@@ -1,4 +1,4 @@
-/* The developers' second tool for the pictures of the menus. Nothing of it is in the game but the literals and inline functions of its headers. */
+/* The developers' second tool for the images of the menus. Nothing of it is in the game but the literals and inline functions of its headers. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"

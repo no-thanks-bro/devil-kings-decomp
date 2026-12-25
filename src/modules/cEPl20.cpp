@@ -1,3 +1,4 @@
+/* Imagawa (cPl20), played by the AI. */
 #include "cObj.h"
 #include "cEPl20.h"
 #include "cScrSet.h"

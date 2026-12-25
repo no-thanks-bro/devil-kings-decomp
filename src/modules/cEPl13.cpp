@@ -1,3 +1,4 @@
+/* Tadakatsu (cPl13), played by the AI. A hit by the player puts him in a rage. */
 #include "cObj.h"
 #include "cEPl13.h"
 #include "cScrSet.h"
@@ -9,7 +10,7 @@
 #include "cScroll.h"
 #include "main.h"
 
-/* What it does when a blow hits it in its rage: a list of act_tbl by the number of the blow (rageActNo), from the 19th on one of sp_tbl */
+/* What he does when he is hit in his rage: a list of act_tbl by the number of the hit (rageActNo), from the 19th on one of sp_tbl */
 EMPL_ACTION sp_act0[] = {
     {EMPL_ACTION::EMPL_ACT_KAIHI_B, 0, 0.0f, 0, 0, 0},
     {EMPL_ACTION::EMPL_ACT_L_ATTACK + 1, 0, 0.0f, 0, 0, 0},
@@ -64,8 +65,9 @@ cEPl13::~cEPl13()
 {
 }
 
-/* A blow of the player puts it in a rage (only while atkTblNo is 0, its first lists of attacks): it strikes eight times as hard and answers each blow with a list of its own.
-   When the rage is over it keeps the strength, unless it has more than 70% of its life. Unseen it runs three times as fast. */
+/* A hit by the player puts him in a rage (only while atkTblNo is 0, his first list of attacks): he attacks eight
+   times as hard and answers each hit with a list of its own. When the rage is over he keeps this strength, unless he has
+   more than 70% of his health. While he is off screen he runs three times as fast. */
 void cEPl13::sub_move()
 {
     emBaseFlg2 |= EMBASEFLG2_ATK_DASH;

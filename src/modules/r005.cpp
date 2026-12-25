@@ -1,3 +1,4 @@
+/* The battle against Shimadsu, the master of ambushes: most of his units appear only when the player comes near. */
 #include "r005.h"
 #include "cEmCtrl.h"
 #include "cEmGroupInfo.h"
@@ -11,11 +12,11 @@
 enum
 {
     UNIT_SHIMADSU = 9,
-    UNIT_GUARD_0 = 10, /* they stay with Shimadsu and do not count for the gauge */
-    UNIT_GUARD_1 = 11
+    UNIT_MIKATA_0 = 10, /* allies; they do not count for the gauge */
+    UNIT_MIKATA_1 = 11
 };
 
-/* What r005::UnitSet() brings into the field. */
+/* What UnitSet() makes appear. */
 enum
 {
     SET_HIT_A = 1,
@@ -35,7 +36,7 @@ enum
     MSG_HIT_C = 205,
     MSG_DIE_5 = 206,
     MSG_ALL_DIE_0 = 207,
-    MSG_ALL_DIE_1 = 208, /* Shimadsu: now he goes himself */
+    MSG_ALL_DIE_1 = 208, /* Shimadsu now comes himself */
     MSG_SHIMADSU = 209,  /* he is here */
     MSG_TIME_OVER = 210, /* he orders the attack */
     MSG_ATTACK = 211,    /* all his units attack */
@@ -43,7 +44,7 @@ enum
     MSG_DIE_8 = 213      /* he begins to doubt */
 };
 
-/* So many beaten units bring Shimadsu. */
+/* The number of defeated units that brings Shimadsu. */
 #define DIE_NUM_MAX 16
 
 /* How long Shimadsu waits: seven minutes */
@@ -51,7 +52,7 @@ enum
 
 #define EM_SHIMADSU 251
 
-/* Where Shimadsu appears, one place by chance. */
+/* Where Shimadsu appears: one of these positions at random. */
 static VEC bossPos[4] = {
     { 2050.0f, 410.0f, 2900.0f, 1.0f },
     { 3000.0f, 420.0f, 3000.0f, 1.0f },
@@ -265,7 +266,7 @@ void r005::UnitCtrl()
     }
 }
 
-/* no: SET_.. */
+/* no: one of SET_... */
 void r005::UnitSet(u32 no)
 {
     if (no >= SET_HIT_A && no < SET_ALL)
@@ -337,8 +338,8 @@ void r005::UnitSet(u32 no)
         for (u32 i = 0; i < UNIT_NUM; i++) {
             switch (i) {
             case UNIT_SHIMADSU:
-            case UNIT_GUARD_0:
-            case UNIT_GUARD_1:
+            case UNIT_MIKATA_0:
+            case UNIT_MIKATA_1:
                 break;
             default:
                 if (unit_die_check(i))
@@ -388,8 +389,8 @@ void r005::RemainCtrl()
     for (u32 i = 0; i < UNIT_NUM; i++) {
         switch (i) {
         case UNIT_SHIMADSU:
-        case UNIT_GUARD_0:
-        case UNIT_GUARD_1:
+        case UNIT_MIKATA_0:
+        case UNIT_MIKATA_1:
             break;
         default:
             if (unit_die_check(i))

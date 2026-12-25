@@ -1,3 +1,4 @@
+/* The battle against Itsuki in her snowy land. Four times enemies wait in ambush, and a snowstorm starts with them. */
 #include "r001.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
@@ -15,7 +16,7 @@ enum
 {
     UNIT_MARCH_0 = 10,
     UNIT_MARCH_1 = 11,
-    UNIT_RESCUE = 12, /* 7 units of friends */
+    UNIT_RESCUE = 12, /* 7 allied units */
     UNIT_AMBUSH_A = 19,
     UNIT_AMBUSH_B = 24,
     UNIT_AMBUSH_C = 29,
@@ -30,7 +31,7 @@ enum
     SE_STORM = 33
 };
 
-/* The leader of each unit of enemies, and the number of the unit. */
+/* The leader of each enemy unit, and the number of the unit. */
 u32 emuid_tbl[r001::EM_NUM] = {
     0, 20, 46, 78, 117, 145, 176, 202, 233, 259,
     406, 427, 443, 469, 495, 522, 548, 574, 590, 606,
@@ -42,7 +43,7 @@ u32 unit_id_tbl[r001::EM_NUM] = {
     29, 30, 31, 32, 33, 34, 35, 36, 37,
 };
 
-/* Event flags, one for each enemy that has one. Nothing reads the table. */
+/* The nine flags from FLAG_CLEAR on. Nothing reads the table. */
 u32 evflag_tbl[9] = { 40, 41, 42, 43, 44, 45, 46, 47, 48 };
 
 void cR001_Ev09_DOOR::Event_End()
@@ -112,7 +113,7 @@ void r001::r_Initialize()
     set_Event(FLAG_ITSUKI_APPR1, &evItsukiAppr1, 2074, 2346, NULL);
     set_Event(FLAG_ITSUKI_DIE1, &evItsukiDie1, 0xffffffff, 0xffffffff, NULL);
     set_Evt_Spflag(FLAG_ITSUKI_DIE1, cREvt::SPFLAG_LAST_EVENT, 1);
-    /* All but the last unit of the ambushes */
+    /* The allies and all ambush units but the last one */
     for (int i = UNIT_RESCUE; i < UNIT_AMBUSH_END - 1; i++) {
         pEmGroupInfo->unitDispSet(i, 0);
         pEmGroupInfo->unitNaviMapDispSet(i, 0, 1);
@@ -384,7 +385,7 @@ void r001::r001_navi_mark_set(u32 off)
     }
 }
 
-/* When a commander is beaten, friends may come, three times out of four. */
+/* When one of three captains is defeated, allied units may come, each with a chance of 75%. */
 void r001::checkRescue()
 {
     int engun = 0;

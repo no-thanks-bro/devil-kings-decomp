@@ -1,3 +1,4 @@
+/* Houjo (cPl16), played by the AI. */
 #include "cObj.h"
 #include "cEPl16.h"
 #include "cScrSet.h"

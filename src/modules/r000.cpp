@@ -1,3 +1,4 @@
+/* The battle against Shingen in his own territory, part of it in fog. Yukimura and Sasuke stand in the way. */
 #include "r000.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
@@ -22,7 +23,7 @@ enum
     UNIT_MIKATA_1 = 11,
     UNIT_RESCUE = 12, /* 8 units */
     UNIT_RESCUE_NUM = 8,
-    UNIT_ENEMY_0 = 28, /* come out of the gate and attack */
+    UNIT_ENEMY_0 = 28, /* the messengers that come out of the gate and run to Shingen */
     UNIT_ENEMY_1 = 29,
     UNIT_ENEMY_2 = 30,
     UNIT_GUARD = 31, /* 6 units around Shingen */
@@ -36,7 +37,7 @@ enum
     EM_YUKIMURA = 141,
     EM_SASUKE = 167,
     EM_SHINGEN = 177,
-    /* the leaders of the three units that come out of the gate */
+    /* the messengers */
     EM_ENEMY_0 = 413,
     EM_ENEMY_1 = 416,
     EM_ENEMY_2 = 417
@@ -54,20 +55,20 @@ enum
 /* Global_EventFlag */
 enum
 {
-    EVT_ENEMY = 1, /* the three units have come out of the gate */
+    EVT_ENEMY = 1, /* the messengers are on their way */
     EVT_FOG_OUT = 2,
-    EVT_DENREI = 4, /* the messenger has arrived */
+    EVT_DENREI = 4, /* a messenger has reached Shingen */
     EVT_SHINGEN = 8, /* Shingen has been met */
     EVT_URA_GATE = 0x10
 };
 
-/* 1: the beaten lords of this battle escape, 0: they do not. */
+/* 1: the enemy generals of this battle flee when they are defeated, 0: they do not. */
 u8 Gr00_Dead_or_Escape;
 u8 Global_EventFlag;
-/* The three units are on their way. */
+/* The messengers are on their way. */
 u8 G_Root_start;
 u8 Fog_flag;
-/* The last messages of Sasuke and Yukimura. */
+/* The last messages of Sasuke and Yukimura; an event waits until they are over. */
 u16 gl_r000_ckmsg;
 u16 gl_r000_ckYuki;
 
@@ -596,7 +597,7 @@ void r000::set_EmPl_MoveArea()
         info->em->setMoveArea(3);
 }
 
-/* With each of its three flags some friends may come, three times out of four. */
+/* Each of the three flags can bring allies: every unit that belongs to it comes with a chance of 75%. */
 void r000::checkRescue()
 {
     int call = 0;

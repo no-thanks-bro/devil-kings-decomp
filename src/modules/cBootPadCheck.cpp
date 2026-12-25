@@ -1,4 +1,4 @@
-/* The message at the start of the program that a controller is needed. */
+/* The message at the start of the program when no controller is connected. */
 #include "cBootPadCheck.h"
 #include "cObj.h"
 #include "cScrSet.h"

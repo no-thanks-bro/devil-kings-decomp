@@ -1,3 +1,4 @@
+/* The battle against Kenshin. The first one is a decoy; when it is defeated, the real one attacks the headquarters. */
 #include "r011.h"
 #include "cEmCtrl.h"
 #include "cEmGroupInfo.h"
@@ -12,9 +13,9 @@
 enum
 {
     UNIT_KASUGA = 8,
-    UNIT_KENSHIN = 9, /* the decoy; when it is beaten it comes back as Kenshin himself */
-    UNIT_FRIEND = 12, /* 12 to 16: the friends at the headquarters */
-    UNIT_ENEMY = 32,  /* 32 to 36: they come when these friends are beaten, one for each */
+    UNIT_KENSHIN = 9, /* the decoy; when it is defeated, it comes back as Kenshin himself */
+    UNIT_FRIEND = 12, /* 12 to 16: the allies at the headquarters */
+    UNIT_ENEMY = 32,  /* 32 to 36: they come when these allies are defeated, one unit for each */
     EM_GATE = 160,
     EM_KASUGA = 217,
     EM_KENSHIN = 218,
@@ -30,7 +31,7 @@ enum
 {
     MSG_START_0 = 200,
     MSG_START_1 = 201,    /* no text */
-    MSG_AIM = 202,        /* "Defeat Kenshin!" */
+    MSG_AIM = 202,        /* "Defeat Frost!", which is Kenshin */
     MSG_APPR_DECOY = 206, /* no text */
     MSG_ATTACK_0 = 207,   /* it was a decoy */
     MSG_ATTACK_1 = 208,   /* the real Kenshin attacks the headquarters */
@@ -48,14 +49,14 @@ enum
     SE_NEAR = 33
 };
 
-/* Behind the last entry of a list. */
+/* The end of a list. */
 #define LIST_END 0xff
 
-/* The units that are not there at the start. */
+/* The units that are hidden at the start. */
 static u8 startHideUnit[] = { UNIT_KASUGA, 24, 25, 26, 27, 28, 29, 30, 32, 33, 34, 35, 36, LIST_END };
 /* The units that attack with the real Kenshin (evDisaDecoy). */
 static u8 event3Unit[] = { 24, 25, 26, 27, 28, 29, 30, LIST_END };
-/* The friends at the headquarters, and the time after which each unit falls by itself. */
+/* The allies at the headquarters, and the time in frames after which each unit falls by itself. */
 static int dieTime[] = {
     UNIT_FRIEND, 4800, UNIT_FRIEND + 1, 10800, UNIT_FRIEND + 2, 12000, UNIT_FRIEND + 3, 6000, UNIT_FRIEND + 4, 8400, LIST_END
 };
@@ -116,7 +117,7 @@ void cEv011_003::Event_End()
         pEmGroupInfo->set_Die_Time(dieTime[i], dieTime[i + 1]);
     pEmGroupInfo->set_NotCallMsg(EM_KENSHIN, 0);
     Scenario->set_BossDieCam(1);
-    /* These are the numbers of the units; it wants an emId, so two soldiers of unit 0 get the other list of attacks. */
+    /* a slip: these are the numbers of the units, but an emId is needed, so two soldiers of unit 0 get the other list of attacks */
     pEmGroupInfo->setAtkTblNo(8, 1);
     pEmGroupInfo->setAtkTblNo(9, 1);
 }
@@ -329,7 +330,7 @@ void r011::checkMsgNaviMapEffect()
 {
 }
 
-/* The special mission: Kasuga is beaten too. */
+/* The special mission: Kasuga is defeated too. */
 void r011::Clear_End()
 {
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_KASUGA);

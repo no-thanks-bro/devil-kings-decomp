@@ -1,3 +1,4 @@
+/* The battle at the bridge against Akechi, who sets out for Devil's Point, where his men gather. The player should catch him on the way. */
 #include "cScrSet.h"
 #include "r00f.h"
 #include "cEmCtrl.h"
@@ -13,9 +14,9 @@
 /* The units and enemies that the events move. */
 enum
 {
-    UNIT_ARRIVE = 7,       /* 7 to 9: enemies, they appear when Akechi has reached his goal */
+    UNIT_ARRIVE = 7,       /* 7 to 9: enemies, they appear when Akechi has reached his destination */
     UNIT_MIKATA = 10,
-    UNIT_MIKATA_APPR = 12, /* 12 to 15: friends */
+    UNIT_MIKATA_APPR = 12, /* 12 to 15: allies */
     UNIT_AKECHI = 20,
     UNIT_WARP = 28,        /* 28 and 29: enemies, see cEv00f_Akechi_Warp */
     UNIT_ARRIVE_2 = 30,    /* 30 to 33: with UNIT_ARRIVE */
@@ -33,7 +34,7 @@ enum
 enum
 {
     MSG_START_0 = 200,
-    MSG_AIM = 201,       /* "Defeat Akechi!" */
+    MSG_AIM = 201,       /* "Defeat Reaper!", which is Akechi */
     MSG_START_2 = 202,
     MSG_BRIDGE_0 = 203,  /* the bridge can be crossed */
     MSG_BRIDGE_1 = 204,  /* Akechi says goodbye */
@@ -51,14 +52,14 @@ enum
 /* The sound of the water wheels */
 #define SE_SUISYA 0
 
-/* The water wheels turn half a degree in a frame. */
+/* The water wheels turn by half a degree every frame. */
 #define SUISYA_SPEED 0.008726646f
 
 /* Akechi is still on his way. */
 int Akechi_root;
 /* Only set to 0. */
 int Panel_flag;
-/* Akechi has reached his goal. */
+/* Akechi has reached his destination. */
 u8 Akechi_Arrive;
 /* Akechi has been met. */
 static u8 apprAkechi;
@@ -347,14 +348,14 @@ void r00f::r_NotStopPause_Move()
         set_StageSE();
 }
 
-/* The panel; Akechi sets out for his goal. */
+/* Shows the panel; Akechi sets out for his destination. */
 void r00f::setPanel()
 {
     Scenario->setMissionPanel(9, 0);
     pEmGroupInfo->Set_MaviGoal(0, Goal_Pos, 1);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_AKECHI, 1, 0, ROOT_SPEED_DEFAULT);
     pEmGroupInfo->setNaviMapEffect(UNIT_AKECHI, cEmGroupInfo::NAVI_EFFECT_BLINK);
-    /* UNIT_AKECHI stands in the place of the next message: the common message 20 is said behind this one. */
+    /* UNIT_AKECHI is passed as the next message, so the common message 20 follows this one. */
     Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_RIDE_0, UNIT_AKECHI, cCockpit::MSG_NONE);
     Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_RIDE_1, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_RIDE_2, cCockpit::MSG_NONE, cCockpit::MSG_NONE);

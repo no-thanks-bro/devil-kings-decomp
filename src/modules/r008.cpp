@@ -1,3 +1,4 @@
+/* The attack on Nobunaga's burning castle. Ranmaru and Nouhime hold the gates on the way to him. */
 #include "r008.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
@@ -13,7 +14,7 @@
 enum
 {
     UNIT_NOBUNAGA = 9,
-    UNIT_MARCH = 10, /* friends: they march when the first gate is open */
+    UNIT_MARCH = 10, /* allies: they march when the first gate is open */
     EM_NOBUNAGA = 488,
     EM_RANMARU = 219,
     EM_NOUHIME = 816
@@ -23,7 +24,7 @@ enum
 enum
 {
     MSG_START_0 = 200,
-    MSG_AIM = 201,     /* "Defeat Nobunaga!" */
+    MSG_AIM = 201,     /* "Defeat Devil King!", which is Nobunaga */
     MSG_START_2 = 202, /* no text, like the next one */
     MSG_START_3 = 203,
     MSG_EVT00_0 = 206, /* Nobunaga: how well it burns */
@@ -42,7 +43,7 @@ enum
 /* The effects of the room. */
 enum
 {
-    EFF_PAR_SPARK = 273, /* GUESS: what flies about, a particle effect */
+    EFF_PAR_SPARK = 273, /* GUESS: flying sparks, a particle effect */
     EFF_NOBUNAGA = 355,
     EFF_CASTLE = 486,
     EFF_EVT00_0 = 1013,
@@ -50,7 +51,7 @@ enum
     EFF_NONE = 0xfff
 };
 
-/* The fires are heard again after so many frames. */
+/* Frames until the sounds of the fires are played again. */
 #define SE_INTERVAL 81
 
 /* A fire that burns while the player is near. */
@@ -70,13 +71,13 @@ FIRE fire[r008::FIRE_NUM] = {
     { 6, EFF_NONE }
 };
 
-/* Squares near a fire: min x, max x, min z, max z. */
+/* The areas near a fire: min x, max x, min z, max z. */
 VEC r008::m_squarePosTbl[2] = {
     { 2000.0f, 2450.0f, 2380.0f, 2800.0f },
     { 1780.0f, 2170.0f, 2380.0f, 2800.0f }
 };
 
-/* Single fires that are heard from their place. */
+/* Single fires, heard from their position. */
 VEC r008::m_firePosTbl[2] = {
     { 1720.0f, 12.0f, 2800.0f, 0.0f },
     { POS_END, POS_END, POS_END, 0.0f }
@@ -268,7 +269,7 @@ void cEv008_WIN::Event_End()
     for (int i = r008::MDL_CASTLE; i < r008::MDL_CASTLE_END; i++)
         pScrSetWork->mdl[i]->Forced_Hide_Off();
     g_rScr->SetEvClip(-1);
-    /* No place is left where enemies come from. */
+    /* No enemy generator is left. */
     if (Scenario->check_Generater() == 1)
         Scenario->set_SpecialMission(1);
     Flg_on(Sys.roomFlag, ROOM_FLAG_WIN);
@@ -478,7 +479,7 @@ void r008::r_Initialize()
     set_Evt_Spflag(FLAG_NOBUNAGA_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
     set_Evt_Spflag(FLAG_WIN, cREvt::SPFLAG_LAST_EVENT, 1);
 
-    /* The objects on the way: model, flag. */
+    /* The hit objects along the route: model, flag. */
     u16 hitMdl[9][2] = {
         { 8, FLAG_HIT + 4 }, { 10, FLAG_HIT + 3 }, { 9, FLAG_HIT + 4 }, { 12, FLAG_HIT + 2 }, { 11, FLAG_HIT + 3 },
         { 14, FLAG_HIT + 1 }, { 13, FLAG_HIT + 2 }, { 16, FLAG_HIT + 0 }, { 15, FLAG_HIT + 1 }

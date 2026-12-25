@@ -1,3 +1,4 @@
+/* The battle against Chosogabe on his island. Six guns of a fortress shell the player, and a war machine guards the last part of the way. */
 #include "r007.h"
 #include "Damage.h"
 #include "cCamera.h"
@@ -46,15 +47,15 @@ enum
 {
     MSG_START_0 = 200,
     MSG_START_1 = 201,
-    MSG_START_LAST = 202, /* "Defeat Chosogabe!" */
-    MSG_BATTERY_0 = 203,  /* Chosogabe praises his fortress */
+    MSG_START_LAST = 202, /* "Defeat Arslan!", which is Chosogabe */
+    MSG_BATTERY_0 = 203,  /* Chosogabe boasts of his fortress */
     MSG_BATTERY_1 = 204,
     MSG_BATTERY_2 = 205,
-    MSG_FORT_NAVI = 206,     /* with the fortress the guns will fall too */
+    MSG_FORT_NAVI = 206,     /* once the fortress is taken, the guns are silent too */
     MSG_BATTERY_END_0 = 207, /* the fortress has fallen */
     MSG_BATTERY_END_1 = 208,
     MSG_BATTERY_END_LAST = 209,
-    MSG_ATAT_DIE = 210, /* he mourns the money that the machine has cost */
+    MSG_ATAT_DIE = 210, /* Chosogabe complains about what the machine has cost */
     MSG_FORT_NEAR = 211 /* protect the fortress! */
 };
 
@@ -63,13 +64,13 @@ enum
 {
     SE_GUN = 0,
     SE_SHELL_AIM = 1, /* an aimed shell is on its way */
-    SE_SHELL = 3,     /* two by turns, like the next ones */
+    SE_SHELL = 3,     /* 3 and 4 alternate; so do the two sounds of SE_WAY_0 and of SE_WAY_1 */
     SE_SHELL_HIT = 6, /* an aimed shell comes down */
-    SE_WAY_0 = 32,    /* only at the beginning of the way */
+    SE_WAY_0 = 32,    /* only near the start of the stage */
     SE_WAY_1 = 34
 };
 
-/* Leaders whose state the room asks for (r007::emInfo). */
+/* The leaders whose EM_INFO is kept in emInfo. */
 u32 emuid_tbl[r007::EM_INFO_NUM] = { 1, 106, 181, 247, 273, 290, 315, 341, 357, 382, 484, 495, 506, 517, 528, 580, 591, 602, 737 };
 /* Not used: a flag for each of them. */
 u32 evflag_tbl[r007::EM_INFO_NUM] = { 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28 };
@@ -81,11 +82,11 @@ static r007::FIRE_TBL fireTbl3[] = { { 2, 120 }, { 1, 120 }, { 1, 120 }, { 3, 0 
 static r007::FIRE_TBL fireTbl4[] = { { 3, 120 }, { 2, 120 }, { 1, 0 } };
 static r007::FIRE_TBL fireTbl5[] = { { 3, 120 }, { 3, 120 }, { 3, 0 } };
 static r007::FIRE_TBL *fireTbl[] = { fireTbl0, fireTbl1, fireTbl2, fireTbl3, fireTbl4, fireTbl5 };
-/* Where shells come down when the player is not in the field: x and z. */
+/* Where the shells hit when the player is in front of the field or behind it: x and z. */
 static f32 firePosFront[] = { 2202.0f, 2362.0f, 1913.0f, 2441.0f, 1764.0f, 2277.0f, 1525.0f, 2244.0f, 1404.0f, 2233.0f, 1259.0f, 2175.0f };
 static f32 firePosBack[] = { 2451.0f, 5547.0f, 2256.0f, 5348.0f, 1983.0f, 5284.0f, 1859.0f, 5525.0f, 1510.0f, 5590.0f,
                              1224.0f, 5544.0f, 1136.0f, 5261.0f, 811.0f, 5589.0f, 789.0f, 5352.0f, 890.0f, 5266.0f };
-/* The chance of an aimed shell in percent, by the number of lists without one. */
+/* The chance of an aimed shell in percent, by the number of fire lists in a row without a hit (missNum). */
 static f32 aimRate[] = { 0.0f, 20.0f, 35.0f, 45.0f, 50.0f, 100.0f, -1.0f };
 
 void cR007_EV0704::Event_Init()
@@ -322,7 +323,7 @@ int r007::room_TimeEffect(u32 no, u32 &frame)
 {
     u32 time = gameFrame;
 
-    /* three groups take turns, a third of the time apart */
+    /* three groups flash in turn, a third of the cycle apart */
     if (no & 0x200) {
         time = 230; /* FAKE: the game sets the number first and then adds, here and below; that it was written in two lines is not proven */
         time += gameFrame;

@@ -1,3 +1,4 @@
+/* Mitsuhide (cPl10), played by the AI. */
 #include "cObj.h"
 #include "cEPl10.h"
 #include "cScrSet.h"

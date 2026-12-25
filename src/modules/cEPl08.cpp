@@ -1,3 +1,4 @@
+/* Itsuki (cPl08), played by the AI. */
 #include "cObj.h"
 #include "cEPl08.h"
 #include "cScrSet.h"

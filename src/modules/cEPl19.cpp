@@ -1,3 +1,4 @@
+/* Chosogabe (cPl19), played by the AI. */
 #include "cObj.h"
 #include "cEPl19.h"
 #include "cScrSet.h"

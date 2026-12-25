@@ -1,3 +1,4 @@
+/* Kasuga (cPl15), played by the AI. */
 #include "cObj.h"
 #include "cEPl15.h"
 #include "cScrSet.h"

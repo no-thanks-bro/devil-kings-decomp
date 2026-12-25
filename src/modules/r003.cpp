@@ -1,3 +1,4 @@
+/* The attack on Kenshin's castle. Kasuga has to be defeated twice on the way to him. */
 #include "r003.h"
 #include "cEmCtrl.h"
 #include "cEmGroupInfo.h"
@@ -11,7 +12,7 @@ enum
 {
     UNIT_KASUGA = 8,
     UNIT_KENSHIN = 9,
-    UNIT_ZOUEN = 13, /* 13 to 17: friends */
+    UNIT_ZOUEN = 13, /* 13 to 17: allies */
     UNIT_ZOUEN_NUM = 5,
     UNIT_RESCUE_A = 27,
     UNIT_RESCUE_B = 29,
@@ -19,7 +20,7 @@ enum
     UNIT_RESCUE_C_1 = 31
 };
 
-/* The two commanders as single enemies. */
+/* The two generals, by emId */
 enum
 {
     EM_KASUGA = 519,
@@ -30,7 +31,7 @@ enum
 enum
 {
     MSG_START_0 = 200,
-    MSG_AIM = 201,     /* "Defeat Kenshin!" */
+    MSG_AIM = 201,     /* "Defeat Frost!", which is Kenshin */
     MSG_START_2 = 202, /* Kenshin sends Kasuga out */
     MSG_KASUGA_FLEES = 206,
     MSG_HIT_A = 209,

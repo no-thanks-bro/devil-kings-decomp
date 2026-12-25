@@ -1,3 +1,4 @@
+/* The night attack on Shingen's castle: the player has to hold two doors for four minutes. */
 #include "r010.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
@@ -9,8 +10,8 @@
 #include "cVoice.h"
 #include "global.h"
 
-/* The units that the waves bring. Five of them take each way: 1 and 2 lead to the second door, 3 and 4 to the first one.
- * Event_RootStart_uniq() gets the leader of the unit. */
+/* The units of the waves. Five of them take each route: 1 and 2 lead to the second door, 3 and 4 to the first one.
+   Event_RootStart_uniq() gets the leader of the unit. */
 enum
 {
     UNIT_FRIEND_0 = 10,
@@ -34,7 +35,7 @@ enum
     MSG_DOOR_LAST_0 = 207,   /* it will not hold any longer */
     MSG_DOOR_LAST_1 = 208,
     MSG_DOOR_LAST_2 = 209,   /* the enemies: victory is near */
-    MSG_TIME_FIRST = 210,    /* the friends: more enemies are coming */
+    MSG_TIME_FIRST = 210,    /* the allies: more enemies are coming */
     MSG_TIME_LAST = 211,
     MSG_TIME_END_0 = 212,    /* no text, like the next one */
     MSG_TIME_END_1 = 213,
@@ -56,15 +57,15 @@ enum
     VOICE_NUM = 3
 };
 
-/* What each of the two doors bears */
+/* The health of each of the two doors */
 #define DOOR_HP 50
-/* The enemies hit the doors again after so many frames. */
+/* Frames between two hits on a door. */
 #define DOOR_BREAK_INTERVAL 600
 #define VOICE_INTERVAL 1200
 
-/* How long the battle runs. */
+/* Frames since the start of the battle. */
 int Stage_timer;
-/* What is hit of the two doors. */
+/* The part of each door that can be hit. */
 SET_YARARE *pMon[r010::DOOR_NUM];
 
 cEv010_END::cEv010_END()
@@ -142,9 +143,8 @@ void r010::r_Release()
 {
 }
 
-/* Every ten seconds a door loses one point for each unit of its ways that is on the map. The conditions of the messages
- * for FLAG_DOOR_HIT, _HALF and _LAST are the wrong way round: they wait for a flag that only they set, so nobody says
- * them. */
+/* Every ten seconds a door loses one point for each unit of its routes that is on the map. A slip: the messages for
+   FLAG_DOOR_HIT, _HALF and _LAST wait for a flag that only they set, so they never come. */
 void r010::door_break_ck()
 {
     VEC unused; /* not used */

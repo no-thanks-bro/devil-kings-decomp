@@ -1,4 +1,4 @@
-/* The three pictures with the names of the companies. */
+/* The screens with the logos of the companies at the start of the program. */
 #include "cLogo.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -144,7 +144,7 @@ void cLogo::move()
         if (end == 1)
             moveStep = MOVE_END_0;
         if (Sys.pad[PAD_1].trg & SCE_PADstart) {
-            if (waitFrame > 60) { /* the first logo stays longer than the others */
+            if (waitFrame > 60) { /* the first logo can be skipped only after 60 frames */
                 if (waitFrame < waitTime)
                     waitFrame = waitTime;
                 if (fadeSpeed > 0.0f)

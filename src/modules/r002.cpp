@@ -1,3 +1,4 @@
+/* The attack on Odawara, Ujimasa's castle. Only a bomb opens its great gate, so a demolition man has to get there alive. */
 #include "r002.h"
 #include "cEmCtrl.h"
 #include "cEmGroupInfo.h"
@@ -16,7 +17,7 @@ enum
     UNIT_RESCUE_2 = 15,
     UNIT_RESCUE_3 = 16,
     UNIT_BOMB = 17, /* the demolition man */
-    UNIT_X6 = 20    /* 20 to 25 */
+    UNIT_X6 = 20    /* 20 to 25: they appear when the demolition man sets out */
 };
 
 enum
@@ -30,20 +31,20 @@ enum
 {
     MSG_START_0 = 200,
     MSG_START_1 = 201, /* no text */
-    MSG_AIM = 202,     /* "Defeat Ujimasa!" */
+    MSG_AIM = 202,     /* "Defeat Orwik!", which is Ujimasa */
     MSG_START_3 = 203,
     MSG_BIG_GATE = 204,    /* the enemies see the player at the great gate */
     MSG_BOAST = 205,       /* Ujimasa: nobody can destroy it */
-    MSG_BLOW_UP = 206,     /* the friends want to blow it up */
+    MSG_BLOW_UP = 206,     /* the allies want to blow it up */
     MSG_BOMB_DEMO = 209,   /* the demolition man has arrived */
-    MSG_BOMB_DOWN = 210,   /* he is beaten */
+    MSG_BOMB_DOWN = 210,   /* he is defeated */
     MSG_BOMB_DIE = 211,    /* another one is on his way */
     MSG_GATE_BOMB_0 = 219, /* no text */
     MSG_GATE_BOMB_1 = 220, /* the great gate is destroyed */
     MSG_GATE_BOMB_2 = 221
 };
 
-/* What can bring friends; the numbers are those of their units. */
+/* What can bring allies; the numbers are those of their units. */
 enum
 {
     ENGUN_EM_0 = UNIT_RESCUE_0,
@@ -52,7 +53,7 @@ enum
     ENGUN_GATE_3 = UNIT_RESCUE_3
 };
 
-/* The scenery is divided into areas; only those are drawn that can be seen. */
+/* The scenery is divided into areas; only the visible ones are drawn. */
 enum
 {
     AREA_NUM = 4,
@@ -60,7 +61,7 @@ enum
     AREA_NONE = 0xff
 };
 
-/* What a passage changes: two areas, or one. */
+/* One area that a passage shows or hides; AREA_NONE = none. */
 struct AREA_SW
 {
     u8 area;
@@ -84,7 +85,7 @@ enum
     MDL_ALWAYS_2 = 92
 };
 
-/* For each passage, from both sides. */
+/* The areas that each trigger of the passages shows or hides; there is one trigger for each direction. */
 static AREA_SW areaSw[r002::FLAG_AREA_SW_END - r002::FLAG_AREA_SW][2] = {
     { { 2, 0 }, { AREA_NONE, 0 } },
     { { 2, 1 }, { AREA_NONE, 0 } },
@@ -531,7 +532,7 @@ int r002::bomb_arrive_check()
     return 0;
 }
 
-/* Friends come, with the given probability. */
+/* Allies come, with the given probability in percent. */
 static void call_Engun(u32 no, f32 percent)
 {
     u32 rnd = GameRnd();

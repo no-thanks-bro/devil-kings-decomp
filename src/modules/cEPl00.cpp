@@ -11,7 +11,7 @@
 #include "cScroll.h"
 #include "caplib.h"
 
-/* Where it has a partner */
+/* The battle where he has a partner */
 enum
 {
     SCR_PARTNER = 13, /* cRoom::scrNo */

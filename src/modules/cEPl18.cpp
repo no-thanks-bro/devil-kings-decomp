@@ -1,3 +1,4 @@
+/* Tokugawa (cPl18), played by the AI. */
 #include "cObj.h"
 #include "cEPl18.h"
 #include "cScrSet.h"

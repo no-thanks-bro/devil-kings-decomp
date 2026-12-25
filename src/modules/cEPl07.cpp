@@ -1,3 +1,4 @@
+/* Ranmaru (cPl07), played by the AI. */
 #include "cObj.h"
 #include "cEPl07.h"
 #include "cScrSet.h"

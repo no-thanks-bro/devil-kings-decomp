@@ -1,3 +1,4 @@
+/* Sasuke (cPl09), played by the AI. */
 #include "cObj.h"
 #include "cEPl09.h"
 #include "cScrSet.h"

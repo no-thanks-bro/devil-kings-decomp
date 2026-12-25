@@ -1,2 +1,2 @@
-/* The modules have a copy of these operators of their own. */
+/* The modules have their own copy of these operators. */
 #include "../newDelete.cpp"

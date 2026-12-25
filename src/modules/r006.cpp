@@ -1,3 +1,4 @@
+/* The battle against Ieyasu. His giant Tadakatu hunts the player until gate 2 or 3 is open; then he guards the way ahead. */
 #include "r006.h"
 #include "cCamera.h"
 #include "cEmCtrl.h"
@@ -16,7 +17,7 @@ enum
     EM_IEYASU = 768,
     UNIT_TADAKATU = 8,
     UNIT_IEYASU = 9,
-    UNIT_VICTIM_0 = 12, /* the friends that Tadakatu wipes out */
+    UNIT_VICTIM_0 = 12, /* the allies that Tadakatu wipes out */
     UNIT_VICTIM_1 = 13,
     UNIT_ENGUN = 15     /* 15 to 19: the first always comes, each of the others by chance */
 };
@@ -38,15 +39,15 @@ enum
     MSG_GATE_0_0 = 202, /* Ieyasu sends Tadakatu out */
     MSG_GATE_0_1 = 204, /* no text, like the next one */
     MSG_GATE_0_2 = 205,
-    MSG_GATE_0_3 = 206,    /* the friends see who he is */
-    MSG_GATE_0_LAST = 207, /* a unit of friends is wiped out */
+    MSG_GATE_0_3 = 206,    /* the allies see who he is */
+    MSG_GATE_0_LAST = 207, /* an allied unit is wiped out */
     MSG_RAGE = 208,        /* 208 to 212: no text */
     MSG_GUARD_0 = 213,     /* Ieyasu: protect the gate! */
     MSG_GUARD_1 = 214,     /* Tadakatu begins to guard it */
-    MSG_GUARD_2 = 215,     /* he waits at the gate ahead */
+    MSG_GUARD_2 = 215,     /* Tadakatu waits at the gate ahead */
     MSG_EVT_00 = 218,      /* no text */
     MSG_NEAR = 220,        /* Tadakatu comes nearer */
-    MSG_TALK_0 = 221,      /* the soldiers of both sides speak of him: 221, 222 and 250 to 259 */
+    MSG_TALK_0 = 221,      /* the soldiers of both sides talk about him: 221, 222 and 250 to 259 */
     MSG_TALK_1 = 222,
     MSG_TALK_2 = 250
 };

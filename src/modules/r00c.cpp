@@ -1,3 +1,4 @@
+/* The surprise attack on Imagawa's army in a thunderstorm. Again and again his men fall into a panic for half a minute. */
 #include "r00c.h"
 #include "cEffSys.h"
 #include "cEmGroupInfo.h"
@@ -28,7 +29,7 @@ enum
     EM_IMAGAWA = 254
 };
 
-/* The messages of the room. Of a panic: when it begins, _FIRST for the first one; _END when it ends, _LAST for good */
+/* The messages of the room. MSG_PANIC_...: a panic starts (_FIRST: the first one), it ends (_END), it ends for good (_LAST) */
 enum
 {
     MSG_START = 200,
@@ -36,18 +37,18 @@ enum
     MSG_ATTACK_1 = 202,
     MSG_PANIC_FIRST_0 = 203,
     MSG_PANIC_FIRST_2 = 205,
-    MSG_AIM = 206,         /* "Defeat Imagawa!" */
-    MSG_PANIC_END_0 = 207, /* Imagawa is ashamed that he has screamed */
+    MSG_AIM = 206,         /* "Defeat Muri!", which is Imagawa */
+    MSG_PANIC_END_0 = 207, /* Imagawa is ashamed of his screams */
     MSG_PANIC_END_1 = 208, /* the morale rises */
     MSG_PANIC_END_2 = 209,
     MSG_PANIC_0 = 210,     /* Imagawa: his men are slaughtered */
     MSG_PANIC_1 = 211,     /* the morale falls */
-    MSG_PANIC_2 = 212,     /* Imagawa: somebody help him */
+    MSG_PANIC_2 = 212,     /* Imagawa calls for help */
     MSG_PANIC_LAST_0 = 213,
     MSG_PANIC_LAST_1 = 214 /* the morale is back */
 };
 
-/* The sounds of the stage. The storm is another one during a panic and before the first one. */
+/* The sounds of the stage. The storm sounds different during a panic and before the first one. */
 enum
 {
     SE_PANIC_RAIN_0 = 1, /* both together */
@@ -60,7 +61,7 @@ enum
     SE_THUNDER = 43 /* 43 to 45 */
 };
 
-/* A panic lasts half a minute, and so long is the time until the next one. */
+/* A panic lasts half a minute; the next one starts half a minute later. */
 #define PANIC_TIME 1800
 
 /* The voices that are heard one after the other during a panic; the last entry is the end. */
@@ -262,7 +263,7 @@ void r00c::r_NotStopPause_Move()
     rainFrame = frame;
 }
 
-/* The steps when a panic begins or ends: wait for it, the messages, the change itself, the music, the sound. */
+/* The steps when a panic starts or ends: wait for it, the messages, the change itself, the music, the sound. */
 void r00c::switchPanicReady()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_PANIC_START) || Flg_ck(Sys.roomFlag, FLAG_PANIC_END)) {
@@ -366,7 +367,7 @@ void r00c::switchPanicSE()
     }
 }
 
-/* The thunder every five seconds: the flash near the player, a sound at once and a second one half a second later. */
+/* The thunder every five seconds: a flash near the player, one sound at once and a second one half a second later. */
 void r00c::thunderMoveEffect()
 {
     static u32 flashTbl[2] = { 1067, 1133 };

@@ -1,3 +1,4 @@
+/* The battle against Masamune. He attacks the headquarters first; defeated there, he rides back to his stronghold. */
 #include "r009.h"
 #include "cEmCtrl.h"
 #include "cCockpit.h"
@@ -14,7 +15,7 @@
 enum
 {
     UNIT_MASAMUNE = 9,
-    UNIT_ENGUN = 12, /* 12 to 19: friends, for each beaten officer one unit and mostly a second one */
+    UNIT_ENGUN = 12, /* 12 to 19: allies; each of four defeated officers brings one unit and mostly a second one */
     UNIT_GUARD = 20, /* 20 to 22: at the stronghold */
     EM_MASAMUNE = 203,
     EM_UMA = 741 /* his horse */
@@ -27,17 +28,17 @@ enum
     MSG_FLEE = 204,       /* he has fled */
     MSG_FLEE_1 = 205,     /* Masamune: that is enough to warm up */
     MSG_FLEE_2 = 206,     /* no text */
-    MSG_RIDE = 207,       /* 207 to 211, one by chance: he is escaping, after him! */
+    MSG_RIDE = 207,       /* 207 to 211, one at random: he is escaping, after him! */
     MSG_GOAL_0 = 212,     /* he has reached his stronghold */
     MSG_GOAL_1 = 213,
     MSG_GOAL_2 = 214,
     MSG_MASA_GUARD = 215, /* the enemy is strong there */
     MSG_MASA_GUARD_1 = 216,
     MSG_UMA_OTI = 217,    /* Masamune: then let us end it here */
-    MSG_TRAP = 218        /* Masamune: so far all went as he planned it */
+    MSG_TRAP = 218        /* Masamune: so far everything went as he planned */
 };
 
-/* So many messages follow MSG_RIDE, itself included. */
+/* The number of messages from MSG_RIDE on. */
 #define MSG_RIDE_NUM 5
 
 /* The message about Masamune's ride comes every 30 seconds. */
@@ -45,10 +46,10 @@ enum
 
 #define VOICE_NUM 11
 
-/* Until it comes again. */
+/* Frames until it comes again. */
 int msgTimer;
 
-/* Places where a voice is heard once when the player rides past on a horse. */
+/* A voice is heard once when the player rides through the cell of one of these positions. */
 VEC voice_pos_tbl[VOICE_NUM] = {
     { 2648.0f, 0.0f, 2530.0f, 1.0f },
     { 2287.0f, 0.0f, 2318.0f, 1.0f },
@@ -472,7 +473,7 @@ int r009::room_TimeEffect(u32 no, u32 &frame)
 {
     u32 time = gameFrame;
 
-    /* three groups take turns, a third of the time apart */
+    /* three groups flash in turn, a third of the cycle apart */
     if (no & 0x200) {
         time = 230; /* FAKE: the game sets the number first and then adds, here and below; that it was written in two lines is not proven */
         time += gameFrame;

@@ -1,3 +1,4 @@
+/* The attack on Xavier's castle with its cogwheels and water: a trap, a war machine and two guards come before him. */
 #include "r00e.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
@@ -34,7 +35,7 @@ enum
 {
     MSG_START_0 = 200,
     MSG_START_1 = 201, /* no text */
-    MSG_AIM = 202,     /* "Defeat Xavier!" */
+    MSG_AIM = 202,     /* "Defeat Q-Ball!", which is Xavier */
     MSG_TRAP = 203,
     MSG_COMMANDER = 204,
     MSG_MACHINE = 205
@@ -50,12 +51,12 @@ enum
     SE_WATER_3D = 36
 };
 
-/* The sounds are heard again after so many frames. */
+/* Frames until the sounds are played again. */
 #define BIG_GEAR_SE_INTERVAL 31
 #define SMALL_GEAR_SE_INTERVAL 26
 #define WATER_SE_INTERVAL 58
 
-/* An effect at one place. */
+/* An effect and its position. */
 struct EFF_SET
 {
     u32 no;  /* 0x00: 0 = end */
@@ -81,7 +82,7 @@ static EFF_SET effSet1[3] = {
     { 471, { 1745.4f, 335.0f, 2298.1f } },
     { 0 },
 };
-/* The same once more; nothing uses it. */
+/* A copy of effSet1 that nothing uses. */
 static EFF_SET effSet2[3] = {
     { 472, { 1667.4f, 235.0f, 2296.1f } },
     { 471, { 1745.4f, 335.0f, 2298.1f } },
@@ -89,7 +90,7 @@ static EFF_SET effSet2[3] = {
 };
 static EFF_SET *effSetTbl[r00e::EFF_NUM] = { effSet0, effSet1 };
 
-/* The places where something is switched on or off: the flag, and whether each group of effects is seen from there. */
+/* For each hit object that switches the scenery: its flag, and whether each group of effects is shown from there on. */
 static u16 dispTbl[r00e::DISP_NUM * 3] = {
     r00e::FLAG_DISP + 0, 0, 1,
     r00e::FLAG_DISP + 1, 0, 0,
@@ -130,14 +131,14 @@ VEC r00e::m_squarePosTbl[3] = {
     { 1800.0f, 2100.0f, 1970.0f, 2400.0f }
 };
 
-/* Units that are not there at the beginning. */
+/* The units that are hidden at the start. */
 u8 unit_disp_id[] = { 13, 14, 15, 16, 17, 18, 27, 28, 29, 30, UNIT_END };
 /* Those of the trap (evTrap), with the four captains. */
 u8 engun_id_tbl[] = { 13, 14, 15, 16, UNIT_END };
 /* The units that fight beside Xavier: the first two from the start, then one after the other. */
 u8 engun_id_tbl2[] = { 23, 24, 27, 28, 29, 30 };
 
-/* 1 = the wheels turn faster and faster, -1 = slower. HagurumaInit() sets no change of speed, so they never do. */
+/* 1 = the cogwheels speed up, -1 = they slow down. HagurumaInit() sets the acceleration to 0, so the speed never changes. */
 static f32 bigGearDir = 1.0f;
 static f32 smallGearDir = 1.0f;
 static f32 slowGearDir;
@@ -520,7 +521,7 @@ void r00e::r_NotStopPause_Move()
     SEMove();
 }
 
-/* The player passes a place: what he cannot see from there is no longer drawn. */
+/* When the player passes one of the hit objects, what he cannot see from there is no longer drawn. */
 void r00e::disp_control()
 {
     cScrSetMdl *mdl;

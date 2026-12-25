@@ -1,3 +1,4 @@
+/* The glow of a menu cursor: a copy of the image that grows and fades out again and again. */
 #include "MovePolygon.h"
 #include "cIdPoly4FT.h"
 

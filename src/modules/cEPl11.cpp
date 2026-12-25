@@ -1,3 +1,4 @@
+/* Xavier (cPl11), played by the AI. */
 #include "cObj.h"
 #include "cEPl11.h"
 #include "cScrSet.h"

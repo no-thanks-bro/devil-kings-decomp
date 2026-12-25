@@ -1,3 +1,4 @@
+/* A simpler version of the battle of r00f. The file with its units has only one, none of those named here. */
 #include "cScrSet.h"
 #include "r012.h"
 #include "caplib.h"
@@ -11,9 +12,9 @@
 /* The units and enemies that the events move. */
 enum
 {
-    UNIT_ARRIVE = 7,       /* 7 to 9: enemies, they appear when Akechi has reached his goal */
+    UNIT_ARRIVE = 7,       /* 7 to 9: enemies, they appear when Akechi has reached his destination */
     UNIT_MIKATA = 10,
-    UNIT_MIKATA_APPR = 12, /* 12 to 15: friends */
+    UNIT_MIKATA_APPR = 12, /* 12 to 15: allies */
     UNIT_AKECHI = 20,
     EM_BRIDGE = 115,
     EM_MIKATA_MOVE = 217,
@@ -42,7 +43,7 @@ enum
     MSG_HIT = 214
 };
 
-/* The water wheels turn half a degree in a frame. */
+/* The water wheels turn by half a degree every frame. */
 #define SUISYA_SPEED 0.008726646f
 
 /* Akechi is still on his way. */
@@ -115,7 +116,7 @@ void cEv012_Akechi_Arrive::Event_End()
     pEmGroupInfo->unitNaviMapDispSet(UNIT_ARRIVE, 1, 1);
     pEmGroupInfo->unitNaviMapDispSet(UNIT_ARRIVE + 1, 1, 1);
     pEmGroupInfo->unitNaviMapDispSet(UNIT_ARRIVE + 2, 1, 1);
-    /* UNIT_AKECHI stands in the place of the next message: the common message 20 is said behind this one. */
+    /* UNIT_AKECHI is passed as the next message, so the common message 20 follows this one. */
     Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_ARRIVE_0, UNIT_AKECHI, cCockpit::MSG_NONE);
     Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_ARRIVE_1, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_ARRIVE_2, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
@@ -151,7 +152,7 @@ void cEv012_DisaAkechi::Event_End()
 
 void cEv012_Mikata_Move::Event_End()
 {
-    /* The leader of UNIT_MIKATA; the number of the unit belongs here, so nobody marches. */
+    /* a slip: this is the leader of UNIT_MIKATA instead of the number of the unit, so nobody marches */
     pEmGroupInfo->Event_RootStart_Unit(539, 2, 0, ROOT_SPEED_DEFAULT);
 }
 
@@ -267,7 +268,7 @@ void r012::r_Move()
     SuisyaMove();
 }
 
-/* The panel; Akechi sets out for his goal. */
+/* Shows the panel; Akechi sets out for his destination. */
 void r012::setPanel()
 {
     Scenario->setMissionPanel(11, 0);

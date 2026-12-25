@@ -1,3 +1,4 @@
+/* Mouri (cPl17), played by the AI. */
 #include "cObj.h"
 #include "cEPl17.h"
 #include "cScrSet.h"

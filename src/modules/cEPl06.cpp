@@ -1,3 +1,4 @@
+/* Kenshin (cPl06), played by the AI. */
 #include "cObj.h"
 #include "cEPl06.h"
 #include "cScrSet.h"

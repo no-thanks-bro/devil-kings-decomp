@@ -1,3 +1,4 @@
+/* Shimadsu (cPl12), played by the AI. */
 #include "cObj.h"
 #include "cEPl12.h"
 #include "cScrSet.h"

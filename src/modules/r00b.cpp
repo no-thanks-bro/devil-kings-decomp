@@ -1,3 +1,5 @@
+/* The defence of the player's keep against Shingen's cavalry. Yukimura, Sasuke and Shingen are on the field; the
+   battle is lost when the keep falls. */
 #include "r00b.h"
 #include "cEffSys.h"
 #include "cEmGroupInfo.h"
@@ -18,9 +20,9 @@ enum
     EM_SHINGEN = 209,
     UNIT_KIBA_A = 27, /* 27 to 31 and 32 to 36: the two halves of the cavalry */
     UNIT_KIBA_B = 32,
-    UNIT_END = 12,    /* 12 to 19: friends, they come when the cavalry is over */
+    UNIT_END = 12,    /* 12 to 19: allies, they come when the attack of the cavalry is over */
     UNIT_END_NUM = 8,
-    UNIT_MARCH_A = 39, /* with them; these three march, each on its own way */
+    UNIT_MARCH_A = 39, /* they come with UNIT_END; these three march, each on its own route */
     UNIT_MARCH_B = 40,
     UNIT_MARCH_C = 41
 };
@@ -30,7 +32,7 @@ enum
 {
     MSG_START_0 = 200,
     MSG_START_LAST = 201,
-    MSG_KIBA_START_1 = 203, /* Shingen is on his way */
+    MSG_KIBA_START_1 = 203, /* Shingen is impatient, then he comes himself */
     MSG_KIBA_START_2 = 204,
     MSG_KIBA_START_0 = 205, /* no text */
     MSG_KIBA_START_3 = 206, /* no text */
@@ -38,14 +40,14 @@ enum
     MSG_KIBA = 210,         /* 210 to 214: Shingen, with every second unit of the cavalry */
     MSG_YUKIMURA_ESCAPE = 216,
     MSG_YUKIMURA_OUT = 217, /* no text */
-    MSG_GAUGE_75 = 218,     /* the keep is attacked; with the next ones it is in more and more danger */
+    MSG_GAUGE_75 = 218,     /* the keep is under attack; the next ones warn of growing danger */
     MSG_GAUGE_50_0 = 219,
     MSG_GAUGE_50_1 = 220,   /* no text */
     MSG_GAUGE_25 = 221,
     MSG_GAUGE_10 = 222,
-    MSG_KIBA_READY = 223,   /* the friends arm themselves */
+    MSG_KIBA_READY = 223,   /* the allies arm themselves */
     MSG_KIBA_END_0 = 224,   /* and are ready */
-    MSG_KIBA_END_UNIT = 225, /* they shall beat Shingen */
+    MSG_KIBA_END_UNIT = 225, /* the allies are to defeat Shingen */
     MSG_KIBA_END_2 = 226,
     MSG_KIBA_END_3 = 227,
     MSG_KIBA_END_4 = 228,
@@ -69,10 +71,10 @@ enum
     BEACON_EFF_KIND = 200
 };
 
-/* The fires of the beacons. At the first place (FLAG_BEACON_HIT + 0) none burns. */
+/* The fires of the beacons. The first hit object (FLAG_BEACON_HIT + 0) has none. */
 struct BEACON
 {
-    u32 eventNo; /* 0x00: r00b::FLAG_BEACON_HIT of its place */
+    u32 eventNo; /* 0x00: FLAG_BEACON_HIT of its area */
     u32 effNo;   /* 0x04 */
     VEC pos;     /* 0x10 */
 };
@@ -91,13 +93,13 @@ BEACON beacon[BEACON_EFF_NUM] = {
     { r00b::FLAG_BEACON_HIT + 5, 448, { 4423.0f, 227.7f, 1338.4f, 1.0f } }
 };
 
-/* 1: the beaten lords of this battle escape, 0: they do not. */
+/* 1: the enemy generals of this battle flee when they are defeated, 0: they do not. */
 u8 Gr0b_Dead_or_Escape;
 /* r00b::GLOBAL_FLAG */
 u8 Global_r00b_flag;
-/* The message that Sasuke's end waits for. */
+/* The last message after Sasuke's defeat; gate 3 opens when it is over. */
 u16 gl_ck_msg;
-/* The riders still weaken the keep; 0 when no more come or Yukimura is beaten. */
+/* 1: riders that arrive still weaken the keep, 0: no more come, or Yukimura is defeated. */
 s8 gl_GaugeCk;
 
 #define sendMessage(no) Game.get_pRoom()->get_pCockpit()->sendMsg(no, cCockpit::MSG_NONE, cCockpit::MSG_NONE)
@@ -582,13 +584,13 @@ void r00b::move_KibaTai()
 }
 
 /* The groups of the cavalry that reach the keep leave the battle and weaken it. When the leading group of a unit is
- * beaten on the way, the whole unit is. */
+   defeated on the way, the whole unit is. */
 void r00b::down_ArmyGauge()
 {
     if (!rootMove)
         return;
 
-    /* The bit of a group, and all of them for a unit of so many groups. */
+    /* The bit of each group, and all bits of a unit with 1 to 10 groups. */
     u16 groupBit[KIBA_GROUP_MAX] = { 0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200 };
     u16 allGroups[KIBA_GROUP_MAX] = { 0x1, 0x3, 0x7, 0xf, 0x1f, 0x3f, 0x7f, 0xff, 0x1ff, 0x3ff };
     int end = 1;
@@ -650,7 +652,7 @@ void r00b::down_ArmyGauge()
     }
 }
 
-/* What is said when the keep gets weaker; at 0 the battle is lost. */
+/* Warns when the keep gets weaker; at 0 the battle is lost. */
 void r00b::check_ArmyGauge()
 {
     if (gauge <= 0 && oldGauge > 0) {
@@ -670,7 +672,7 @@ void r00b::check_ArmyGauge()
     oldGauge = gauge;
 }
 
-/* Only the beacons of the place where the player is burn. */
+/* Only the beacons of the area where the player is burn. */
 void r00b::beacon_eff_set_move()
 {
     for (int i = 0; i < BEACON_NUM; i++) {
@@ -701,7 +703,7 @@ void r00b::StartEvt_End()
     startWait = 1;
 }
 
-/* When Yukimura is beaten the rest of the cavalry stays away. */
+/* When Yukimura is defeated, the rest of the cavalry stays away. */
 void r00b::check_YukiDie()
 {
     if (yukimura->flag & cEmGroupInfo::EM_INFO_DEAD) {
@@ -713,7 +715,7 @@ void r00b::check_YukiDie()
     }
 }
 
-/* The special mission: Yukimura and Sasuke are beaten too. */
+/* The special mission: Yukimura and Sasuke are defeated too. */
 void r00b::Clear_End()
 {
     if ((Global_r00b_flag & (GLOBAL_YUKIMURA_OUT | GLOBAL_SASUKE_OUT)) == (GLOBAL_YUKIMURA_OUT | GLOBAL_SASUKE_OUT) ||
