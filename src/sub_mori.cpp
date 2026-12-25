@@ -964,7 +964,7 @@ f32 GetMapPosY(f32 *pos)
     copyVec(top, pos);
     top[1] = 100000.0f;
     bottom[1] = -100000.0f;
-    u32 *poly = cAD.HitCheck(hit, top, bottom, 0x200000, 0, 0, 0, 0);
+    u32 *poly = cAD.HitCheck(hit, top, bottom, ATARI_GROUND, 0, 0, 0, 0);
     if (hit) {
         cAD.getKoten(poly, 0, top);
         return top[1];

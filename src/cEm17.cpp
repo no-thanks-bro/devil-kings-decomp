@@ -15,7 +15,6 @@
 
 enum
 {
-    ATARI_WALL = 0x2000, /* GUESS: for cAtariData: what stops one that walks */
     BOMB_TIME = 500
 };
 

@@ -1413,7 +1413,7 @@ void cPl01::r1_Attack_ryuha4()
             sceVu0ApplyMatrix(to, mat[0], to);
             capVu0AddVectorXYZ(to, to, pos);
             to[1] += 12.0f;
-            u32 *poly = cAD.HitCheck(num, from, to, 0x2000000, 0, 0, NULL, NULL);
+            u32 *poly = cAD.HitCheck(num, from, to, ATARI_SHOT, 0, 0, NULL, NULL);
             if (num) {
                 cAD.getKoten(poly, 0, wall);
                 beamLength = capVu0LengthAB(from, wall);

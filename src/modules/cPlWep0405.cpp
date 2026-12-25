@@ -34,12 +34,6 @@ enum
     SEQ_END = 0x20000000
 };
 
-enum
-{
-    ATARI_GROUND = 0x200000, /* for cAtariData: only what one can stand on */
-    ATARI_SHOT = 0x2000000   /* GUESS: what stops a bullet */
-};
-
 cPlWep0405::cPlWep0405()
 {
 }

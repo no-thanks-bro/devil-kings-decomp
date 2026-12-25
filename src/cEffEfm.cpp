@@ -41,7 +41,6 @@ enum
     EFF_FLASH_2 = 0x46D
 };
 
-#define ATARI_SHOT 0x2000000 /* for cAtariData: GUESS: what a shot cannot fly through */
 #define EFM_PL_ID 5          /* only the blow of this one has a power of its own */
 #define EFM_POWER 1000.0f    /* of all others */
 #define RAD_TO_DEG 57.295776f

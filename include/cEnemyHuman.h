@@ -47,12 +47,6 @@ enum EMBASE_FLG
 };
 
 /* cEnemyHuman::emBaseFlg2: only for one frame */
-/* cEnemyHuman::floorFlag */
-enum FLOOR_FLAG
-{
-    FLOOR_WATER = 0x10
-};
-
 enum EMBASE_FLG2
 {
     EMBASEFLG2_MOVE = 0x4,          /* it walks */
@@ -289,7 +283,7 @@ public:
     VEC dmMove;               /* 0x770: where a blow pushes it, seen from itself */
     f32 groundY;              /* 0x780: the ground under one that jumps */
     f32 height;               /* 0x784 */
-    u32 floorFlag;            /* 0x788: what kind of ground it stands on */
+    u32 floorFlag;            /* 0x788: what kind of ground it stands on, FLOOR_... */
     u32 wallFlag;             /* 0x78C: what kind of wall the player walks against, 0 = none */
     u8 field_0x790[0x2]; /* never used */
     s16 dieTime;              /* 0x792: frames since it has no life left */

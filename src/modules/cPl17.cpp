@@ -20,11 +20,6 @@ enum
     MOT_H_ATTACK_JUMP_LAND = 74
 };
 
-enum
-{
-    ATARI_GROUND = 0x100000 /* for cAtariData: only what the player can stand on */
-};
-
 /* The effects */
 enum
 {
@@ -292,7 +287,7 @@ void cPl17::r1_hAttackJump()
             copyVec(end, start);
             start[1] += 20.0f;
             end[1] -= 20.0f;
-            if (GetPosYStEdAttr(start, end, ATARI_GROUND, attr) == POS_Y_NONE || !(attr & FLOOR_WATER))
+            if (GetPosYStEdAttr(start, end, ATARI_GROUND_PL, attr) == POS_Y_NONE || !(attr & FLOOR_WATER))
                 effect_sys.emi_set(EFF_LAND, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             else
                 effect_sys.emi_set(EFF_LAND_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);

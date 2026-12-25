@@ -1,4 +1,5 @@
 #include "cEmWep015.h"
+#include "AtariCtrl.h"
 #include "cEmCtrl.h"
 #include "cCamera.h"
 #include "cEffSys.h"
@@ -6,7 +7,6 @@
 
 enum
 {
-    ATARI_GROUND = 0x200000, /* for cAtariData: only what one can stand on */
     EFF_WEP_BOUND = 0x138    /* it hits the ground */
 };
 

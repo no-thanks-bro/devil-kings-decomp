@@ -1,4 +1,5 @@
 #include "cEm08.h"
+#include "AtariCtrl.h"
 #include "caplib.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
@@ -12,7 +13,6 @@
 
 enum
 {
-    GROUND_WATER = 0x10, /* a bit of floorFlag */
     EFF_FALL_WATER = 0xA8,
     EFF_JUMP_ATK_KAITEN = 0xB2, /* it spins through the air */
     EFF_ALL = 0xFFF
@@ -814,7 +814,7 @@ void cEm08::em_r1_move_side_step_l()
         capVu0AddVectorXYZ(pos, pos, slide);
         if (!(Game.get_pRoom()->gameNonStopCnt & 3)) {
             f32 (*mat)[4] = getWMat2();
-            if (floorFlag & GROUND_WATER) {
+            if (floorFlag & FLOOR_WATER) {
                 f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                 VEC effPos;
                 effPos[0] = mat[3][0];

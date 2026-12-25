@@ -120,50 +120,50 @@ struct EFF_WORK
 
 u32 cEFF_SYSTEM::plLefEffCall(u32 part, u32 floorFlag)
 {
-    if (floorFlag & 0x1)
+    if (floorFlag & FLOOR_EARTH)
         return PlLegEffTbl[0].no[part];
-    if (floorFlag & 0x2)
+    if (floorFlag & FLOOR_2)
         return PlLegEffTbl[1].no[part];
-    if (floorFlag & 0x4)
+    if (floorFlag & FLOOR_MUD)
         return PlLegEffTbl[2].no[part];
-    if (floorFlag & 0x8)
+    if (floorFlag & FLOOR_SNOW)
         return PlLegEffTbl[3].no[part];
-    if (floorFlag & 0x10)
+    if (floorFlag & FLOOR_WATER)
         return PlLegEffTbl[4].no[part];
-    if (floorFlag & 0x20)
+    if (floorFlag & FLOOR_20)
         return PlLegEffTbl[5].no[part];
-    if (floorFlag & 0x40)
+    if (floorFlag & FLOOR_40)
         return PlLegEffTbl[6].no[part];
-    if (floorFlag & 0x80)
+    if (floorFlag & FLOOR_80)
         return PlLegEffTbl[7].no[part];
-    if (floorFlag & 0x100)
+    if (floorFlag & FLOOR_GRASS)
         return PlLegEffTbl[8].no[part];
-    if (floorFlag & 0x200)
+    if (floorFlag & FLOOR_SHORE)
         return PlLegEffTbl[9].no[part];
     return EFF_NONE;
 }
 
 u32 cEFF_SYSTEM::emLefEffCall(u32 part, u32 floorFlag)
 {
-    if (floorFlag & 0x1)
+    if (floorFlag & FLOOR_EARTH)
         return EmLegEffTbl[0].no[part];
-    if (floorFlag & 0x2)
+    if (floorFlag & FLOOR_2)
         return EmLegEffTbl[1].no[part];
-    if (floorFlag & 0x4)
+    if (floorFlag & FLOOR_MUD)
         return EmLegEffTbl[2].no[part];
-    if (floorFlag & 0x8)
+    if (floorFlag & FLOOR_SNOW)
         return EmLegEffTbl[3].no[part];
-    if (floorFlag & 0x10)
+    if (floorFlag & FLOOR_WATER)
         return EmLegEffTbl[4].no[part];
-    if (floorFlag & 0x20)
+    if (floorFlag & FLOOR_20)
         return EmLegEffTbl[5].no[part];
-    if (floorFlag & 0x40)
+    if (floorFlag & FLOOR_40)
         return EmLegEffTbl[6].no[part];
-    if (floorFlag & 0x80)
+    if (floorFlag & FLOOR_80)
         return EmLegEffTbl[7].no[part];
-    if (floorFlag & 0x100)
+    if (floorFlag & FLOOR_GRASS)
         return EmLegEffTbl[8].no[part];
-    if (floorFlag & 0x200)
+    if (floorFlag & FLOOR_SHORE)
         return EmLegEffTbl[9].no[part];
     return EFF_NONE;
 }

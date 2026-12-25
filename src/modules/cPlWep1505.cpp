@@ -40,13 +40,6 @@ enum
     SEQ_ATTACK_SP = 0x10010 /* the bits of a sequence at which it strikes */
 };
 
-/* For cAtariData */
-enum
-{
-    ATARI_WALL = 0x1000,     /* GUESS */
-    ATARI_GROUND = 0x100000
-};
-
 cPlWep1505::cPlWep1505()
 {
 }
@@ -266,7 +259,7 @@ void cPlWep1505::r1_typhoon()
         copyVec(end, pos);
         start[1] += 3.0f;
         end[1] += 3.0f;
-        u32 *poly = cAD.HitCheck(hit, start, end, ATARI_WALL, 0, 0, NULL, NULL);
+        u32 *poly = cAD.HitCheck(hit, start, end, ATARI_WALL_PL, 0, 0, NULL, NULL);
         if (hit) {
             cAD.getKoten(poly, 0, koten);
             copyVec(move, koten);
@@ -279,7 +272,7 @@ void cPlWep1505::r1_typhoon()
         copyVec(end, move);
         start[1] += 50.0f;
         end[1] -= 10000.0f;
-        poly = cAD.HitCheck(hit, start, end, ATARI_GROUND, 0, 0, NULL, NULL);
+        poly = cAD.HitCheck(hit, start, end, ATARI_GROUND_PL, 0, 0, NULL, NULL);
         if (hit) {
             cAD.getKoten(poly, 0, koten);
             copyVec(pos, koten);
@@ -381,7 +374,7 @@ void cPlWep1505::set_typhoon_pos(f32 angle, f32 dist)
     copyVec(end, pos);
     start[1] += 2.0f;
     end[1] += 2.0f;
-    u32 *poly = cAD.HitCheck(hit, start, end, ATARI_WALL, 0, 0, NULL, NULL);
+    u32 *poly = cAD.HitCheck(hit, start, end, ATARI_WALL_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, koten);
         copyVec(move, koten);
@@ -394,7 +387,7 @@ void cPlWep1505::set_typhoon_pos(f32 angle, f32 dist)
     copyVec(end, move);
     start[1] += 50.0f;
     end[1] -= 10000.0f;
-    poly = cAD.HitCheck(hit, start, end, ATARI_GROUND, 0, 0, NULL, NULL);
+    poly = cAD.HitCheck(hit, start, end, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, koten);
         copyVec(pos, koten);

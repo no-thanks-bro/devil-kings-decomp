@@ -42,11 +42,6 @@ enum
     MOT_L2_ATTACK = 200
 };
 
-enum
-{
-    ATARI_GROUND = 0x100000 /* for cAtariData: only what the player can stand on */
-};
-
 /* The effects */
 enum
 {
@@ -240,7 +235,7 @@ void cPl05::r1_lAttack()
                 copyVec(end, start);
                 start[1] += 20.0f;
                 end[1] -= 20.0f;
-                if (GetPosYStEdAttr(start, end, ATARI_GROUND, attr) == POS_Y_NONE || !(attr & FLOOR_WATER))
+                if (GetPosYStEdAttr(start, end, ATARI_GROUND_PL, attr) == POS_Y_NONE || !(attr & FLOOR_WATER))
                     effect_sys.emi_set(EFF_L_ATTACK, NULL, NULL, worldMat, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 else
@@ -441,7 +436,7 @@ void cPl05::r1_hAttackJump()
             copyVec(end, start);
             start[1] += 20.0f;
             end[1] -= 20.0f;
-            if (GetPosYStEdAttr(start, end, ATARI_GROUND, attr) == POS_Y_NONE || !(attr & FLOOR_WATER))
+            if (GetPosYStEdAttr(start, end, ATARI_GROUND_PL, attr) == POS_Y_NONE || !(attr & FLOOR_WATER))
                 effect_sys.emi_set(EFF_LAND, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             else
                 effect_sys.emi_set(EFF_LAND_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -860,7 +855,7 @@ void cPl05::r1_Attack_ryuha3()
                 sceVu0RotMatrixY(mat, mat, ang[1]);
                 capVu0ApplyMatrixXYZ(hitPos, mat, hitPos);
                 sceVu0AddVector(hitPos, pos, hitPos);
-                hitPos[1] = GetPosY(hitPos, ATARI_GROUND);
+                hitPos[1] = GetPosY(hitPos, ATARI_GROUND_PL);
                 if (hitPos[1] == POS_Y_NONE)
                     hitPos[1] = pos[1];
                 effAng[1] = GameRand_set_sp1_1() * PI;

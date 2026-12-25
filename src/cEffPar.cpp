@@ -20,12 +20,6 @@
 /* 0 to 0xFFF. */
 #define RND_12() (((Rnd() & 0xF) << 8) | Rnd())
 
-enum
-{
-    ATARI_GROUND = 0x200000, /* for cAtariData: only what one can stand on */
-    ATARI_WATER = 0x10       /* what GetPosYAttr() says of the ground */
-};
-
 /* Where a drop falls. */
 enum
 {
@@ -743,13 +737,13 @@ void cEFF_PAR::ame_main_move()
         sceVu0ApplyMatrix(ofs, rot[0], ofs);
         capVu0AddVectorXYZ(pos, ofs, pos);
         pos[1] = GetPosYAttr(pos, ATARI_GROUND, splashAttr[splashNo]);
-        if (splashAttr[splashNo] & ATARI_WATER)
+        if (splashAttr[splashNo] & FLOOR_WATER)
             pos[1] = Game.get_pRoom()->getWaterY() + 2.0f;
         copyVec(splashPos[splashNo], pos);
         splashNo++;
         if (splashNo >= SPLASH_MAX)
             splashNo = 0;
-        if (splashAttr[splashNo] & ATARI_WATER)
+        if (splashAttr[splashNo] & FLOOR_WATER)
             effect_sys.emi_set(EFF_SPLASH_WATER, pos, NULL, NULL, NULL, 0, (cEFF_SYSTEM::EFF_KIND)kind, 0, 2);
         else
             effect_sys.emi_set(EFF_SPLASH, pos, NULL, NULL, NULL, 0, (cEFF_SYSTEM::EFF_KIND)kind, 0, 2);
@@ -757,7 +751,7 @@ void cEFF_PAR::ame_main_move()
         copyVec(pos, splashPos[GameRnd() % SPLASH_MAX]);
         pos[0] += GameRand_set_sp1_1() * 5.0f;
         pos[2] += GameRand_set_sp1_1() * 5.0f;
-        if (splashAttr[splashNo] & ATARI_WATER)
+        if (splashAttr[splashNo] & FLOOR_WATER)
             effect_sys.emi_set(EFF_SPLASH_WATER, pos, NULL, NULL, NULL, 0, (cEFF_SYSTEM::EFF_KIND)kind, 0, 2);
         else
             effect_sys.emi_set(EFF_SPLASH, pos, NULL, NULL, NULL, 0, (cEFF_SYSTEM::EFF_KIND)kind, 0, 2);

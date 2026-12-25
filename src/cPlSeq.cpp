@@ -1,5 +1,6 @@
 #include "cObj.h"
 #include "cPl.h"
+#include "AtariCtrl.h"
 #include "cCamera.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
@@ -35,7 +36,7 @@ void cPl::seqFootEffect(u32 seq)
         plFootEffSet(CPL_JNT_TBL_FOOT_R, kind, group);
         plFootSEReq(1);
     }
-    if (floorFlag & 0x800) {
+    if (floorFlag & FLOOR_DEEP_WATER) {
         VEC effPos;
         f32 waterY = Game.get_pRoom()->getWaterY() + 1.0f;
 
@@ -46,7 +47,7 @@ void cPl::seqFootEffect(u32 seq)
         if (Game.get_pRoom()->gameFrameCnt % 20u == 0)
             effect_sys.emi_set(21, effPos, 0, 0, this, 0, kind, 0, 0);
     }
-    if ((floorFlag & 0x100) && (seq & (PL_SEQ_ATK_R | PL_SEQ_ATK_L))) {
+    if ((floorFlag & FLOOR_GRASS) && (seq & (PL_SEQ_ATK_R | PL_SEQ_ATK_L))) {
         if (Game.get_pRoom()->gameFrameCnt % 20u == 0) {
             VEC effPos;
 
@@ -269,7 +270,7 @@ void cPl::plSEGroundReq(u32 no)
 {
     if (floorFlag & FLOOR_WATER)
         no += 100;
-    else if (floorFlag & 0x4)
+    else if (floorFlag & FLOOR_MUD)
         no += 80;
     else
         no += 60;

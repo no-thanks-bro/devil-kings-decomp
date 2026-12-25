@@ -1207,7 +1207,7 @@ void cPl::setWarpPos(f32 dist, f32, f32 r, MTX from, MTX out)
     sceVu0ApplyMatrix(dir, rot[0], dir);
     capVu0NormalizeW(unit, dir);
     capVu0AddVectorXYZ(to, from[0], dir);
-    u32 *poly = cAD.HitCheck(hit, from[0], to, 0x1000, 0, 0, NULL, NULL);
+    u32 *poly = cAD.HitCheck(hit, from[0], to, ATARI_WALL_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, hitPos);
         copyVec(to, hitPos);
@@ -1218,7 +1218,7 @@ void cPl::setWarpPos(f32 dist, f32, f32 r, MTX from, MTX out)
     copyVec(end, to);
     start[1] += 50.0f;
     end[1] -= 10000.0f;
-    poly = cAD.HitCheck(hit, start, end, 0x100000, 0, 0, NULL, NULL);
+    poly = cAD.HitCheck(hit, start, end, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, hitPos);
         to[1] = hitPos[1];

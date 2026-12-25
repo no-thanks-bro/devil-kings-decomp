@@ -19,13 +19,6 @@
 #include "sub_draw.h"
 #include "YsClip.h"
 
-enum
-{
-    GROUND_WATER = 0x10,    /* bits of floorFlag */
-    GROUND_SLOPE = 0x2000,  /* so steep that nobody can stand on it */
-    ATARI_GROUND = 0x200000 /* for cAtariData: only what one can stand on */
-};
-
 /* The effects */
 enum
 {
@@ -1967,7 +1960,7 @@ int cEmBase::moveY_jumpD_sub()
         if (pos[1] - hitPos[1] < 5.0f) {
             pos[1] = hitPos[1];
             cAD.getFlag(poly, 0, floorFlag);
-            if (floorFlag & GROUND_SLOPE) {
+            if (floorFlag & ATARI_WALL) {
                 em_moveY_noride_proc(poly);
                 return 0;
             }
@@ -2023,7 +2016,7 @@ void cEmBase::em_pos_setY()
             pos[1] += speedY;
             if (pos[1] <= y) {
                 pos[1] = y;
-                if (floorFlag & GROUND_SLOPE) {
+                if (floorFlag & ATARI_WALL) {
                     capVu0AddVectorXYZ(pos, pos, normal);
                     set_em2_flag_On(EM2_FLAG_NORIDE);
                 } else {
@@ -2256,33 +2249,33 @@ void cEmBase::em_base_seq_move(u32 half)
     u32 group = half == 1 ? 2 : 0;
     u32 seNo = 0;
     int seOn = 0;
-    if ((floorFlag & 1) || (floorFlag & 2)) {
+    if ((floorFlag & FLOOR_EARTH) || (floorFlag & FLOOR_2)) {
         seNo = 60;
         seOn = 1;
     }
-    if (floorFlag & 4) {
+    if (floorFlag & FLOOR_MUD) {
         seNo = 80;
         seOn = 1;
     }
-    if (floorFlag & 8) {
+    if (floorFlag & FLOOR_SNOW) {
         seNo = 60;
         seOn = 1;
     }
-    if ((floorFlag & 0x200) || (floorFlag & 0x10)) {
+    if ((floorFlag & FLOOR_SHORE) || (floorFlag & FLOOR_WATER)) {
         seNo = 100;
         seOn = 1;
     }
-    if (floorFlag & 0x40) {
+    if (floorFlag & FLOOR_40) {
         seNo = 140;
         seOn = 1;
     }
-    if ((floorFlag & 0x100) || (floorFlag & 0x20)) {
+    if ((floorFlag & FLOOR_GRASS) || (floorFlag & FLOOR_20)) {
         seNo = 120;
         seOn = 1;
     }
     if (seqFlag & SEQ_STEP_L) {
         f32 (*mat)[4] = getPartsPtr(PARTS_FOOT_L)->getWMat2();
-        if (floorFlag & GROUND_WATER) {
+        if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
             effPos[0] = mat[3][0];
@@ -2300,7 +2293,7 @@ void cEmBase::em_base_seq_move(u32 half)
     }
     if (seqFlag & SEQ_STEP_R) {
         f32 (*mat)[4] = getPartsPtr(PARTS_FOOT_R)->getWMat2();
-        if (floorFlag & GROUND_WATER) {
+        if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
             effPos[0] = mat[3][0];
@@ -2318,7 +2311,7 @@ void cEmBase::em_base_seq_move(u32 half)
     }
     if (seqFlag & SEQ_FALL_EFF) {
         f32 (*mat)[4] = getPartsPtr(PARTS_ROOT)->getWMat2();
-        if (floorFlag & GROUND_WATER) {
+        if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
             effPos[0] = mat[3][0];
@@ -4913,7 +4906,7 @@ void cEmBase::em_r1_dm_noke_big()
             f32 (*partsPos)[4];
             if (timer % 3 == 0) {
                 partsPos = getPartsPtr(PARTS_FOOT_L)->getWMat2();
-                if (floorFlag & GROUND_WATER) {
+                if (floorFlag & FLOOR_WATER) {
                     f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                     VEC effPos;
                     effPos[0] = partsPos[3][0];
@@ -4927,7 +4920,7 @@ void cEmBase::em_r1_dm_noke_big()
             }
             if (timer % 3 == 0) {
                 partsPos = getPartsPtr(PARTS_FOOT_R)->getWMat2();
-                if (floorFlag & GROUND_WATER) {
+                if (floorFlag & FLOOR_WATER) {
                     f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                     VEC effPos;
                     effPos[0] = partsPos[3][0];
@@ -5034,7 +5027,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
             f32 (*partsPos)[4];
             if (timer % 3 == 0) {
                 partsPos = getPartsPtr(PARTS_FOOT_L)->getWMat2();
-                if (floorFlag & GROUND_WATER) {
+                if (floorFlag & FLOOR_WATER) {
                     f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                     VEC effPos;
                     effPos[0] = partsPos[3][0];
@@ -5048,7 +5041,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
             }
             if (timer % 3 == 0) {
                 partsPos = getPartsPtr(PARTS_FOOT_R)->getWMat2();
-                if (floorFlag & GROUND_WATER) {
+                if (floorFlag & FLOOR_WATER) {
                     f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                     VEC effPos;
                     effPos[0] = partsPos[3][0];
@@ -5090,7 +5083,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
             f32 (*partsPos)[4];
             if (timer % 3 == 0) {
                 partsPos = getPartsPtr(PARTS_FOOT_L)->getWMat2();
-                if (floorFlag & GROUND_WATER) {
+                if (floorFlag & FLOOR_WATER) {
                     f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                     VEC effPos;
                     effPos[0] = partsPos[3][0];
@@ -5104,7 +5097,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
             }
             if (timer % 3 == 0) {
                 partsPos = getPartsPtr(PARTS_FOOT_R)->getWMat2();
-                if (floorFlag & GROUND_WATER) {
+                if (floorFlag & FLOOR_WATER) {
                     f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
                     VEC effPos;
                     effPos[0] = partsPos[3][0];

@@ -83,8 +83,7 @@ enum
 {
     MODE_TIME = 1200, /* so many frames a mode lasts */
     RYUHA_FOREST = 1,
-    SEQ_L2_ATTACK_END = 0x8000000, /* the button does nothing any more */
-    ATARI_GROUND = 0x100000        /* for cAtariData */
+    SEQ_L2_ATTACK_END = 0x8000000 /* the button does nothing any more */
 };
 
 static ATK_PARAM atkParam[] = {
@@ -1109,7 +1108,7 @@ void cPl13::r1_spCombo()
                 to = hitPos;
                 from[1] += 500.0f;
                 to[1] -= 10000.0f;
-                u32 *poly = cAD.HitCheck(num, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
+                u32 *poly = cAD.HitCheck(num, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
                 if (num) {
                     cAD.getKoten(poly, 0, koten);
                     copyVec(hitPos, koten);
@@ -1179,7 +1178,7 @@ void cPl13::r1_spCombo()
                     to = hitPos;
                     from[1] += 500.0f;
                     to[1] -= 10000.0f;
-                    u32 *poly = cAD.HitCheck(num, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
+                    u32 *poly = cAD.HitCheck(num, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
                     if (num) {
                         cAD.getKoten(poly, 0, koten);
                         copyVec(hitPos, koten);

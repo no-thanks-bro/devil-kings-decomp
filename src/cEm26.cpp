@@ -16,10 +16,7 @@
 
 enum
 {
-    ATARI_GROUND = 0x200000, /* for cAtariData: only what one can stand on */
     /* bits of floorFlag */
-    GROUND_WATER = 0x10,
-    GROUND_200 = 0x200, /* GUESS: shallow water: the same splashes */
     /* The parts of the horse */
     PARTS_FRONT = 3,     /* GUESS: its breast, with which it runs people down */
     PARTS_LEG_FRONT = 6,
@@ -279,7 +276,7 @@ void cEm26::Em26_r1_move_ukagai_l()
         if (wep00Ptr)
             effect_sys.emi_set(EFF_UKAGAI_WEP, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-        if ((floorFlag & GROUND_WATER) || (floorFlag & GROUND_200))
+        if ((floorFlag & FLOOR_WATER) || (floorFlag & FLOOR_SHORE))
             effect_sys.emi_set(EFF_JUMP_WATER, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_FRONT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         else
@@ -362,7 +359,7 @@ void cEm26::Em26_r1_move_atk_dash()
                 dashEnd = 1;
         }
         if (timer2 == 9) {
-            if (floorFlag & GROUND_WATER)
+            if (floorFlag & FLOOR_WATER)
                 SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_RUN_WATER, pos, 0, 0, 0, 0);
             else
                 SndSE.seReq3D(voiceBank(), SE_RUN, pos, 0, 0, 0, 0);
@@ -470,7 +467,7 @@ void cEm26::em26_r1_dm_dead()
         motion.setMotion(motionPtr, MOT_DEAD, NULL, 0, sequencePtr, MOT_DEAD, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         SndSE.seReq3D(voiceBank(), SE_DEAD, pos, 0, 0, 0, 0);
-        if (floorFlag & GROUND_WATER)
+        if (floorFlag & FLOOR_WATER)
             effect_sys.emi_set(EFF_JUMP_WATER, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_FRONT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         else
@@ -488,11 +485,11 @@ void cEm26::em26_r1_dm_dead()
                 emflg |= EMFLG_DIE;
         }
         if (timer == 50) {
-            if ((floorFlag & GROUND_WATER) || (floorFlag & GROUND_200))
+            if ((floorFlag & FLOOR_WATER) || (floorFlag & FLOOR_SHORE))
                 effect_sys.emi_set(EFF_FALL_WATER, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             else
                 effect_sys.emi_set(EFF_FALL, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-            if (floorFlag & GROUND_WATER)
+            if (floorFlag & FLOOR_WATER)
                 SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_FALL_WATER, pos, 0, 0, 0, 0);
             else
                 SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_FALL, pos, 0, 0, 0, 0);
@@ -555,7 +552,7 @@ void cEm26::Em26_r1_move_move2()
                 rno2 = 2;
         }
         if (timer2 == 9) {
-            if (floorFlag & GROUND_WATER)
+            if (floorFlag & FLOOR_WATER)
                 SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_RUN_WATER, pos, 0, 0, 0, 0);
             else
                 SndSE.seReq3D(voiceBank(), SE_RUN, pos, 0, 0, 0, 0);
@@ -672,7 +669,7 @@ void cEm26::check_Seq_Original(u32 seqFlag, u32 group)
 
     if (seqFlag & SEQ_STEP_FRONT) {
         mat = getPartsPtr(PARTS_LEG_FRONT)->getWMat2();
-        if (floorFlag & GROUND_WATER) {
+        if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
             effPos[0] = mat[3][0];
@@ -685,7 +682,7 @@ void cEm26::check_Seq_Original(u32 seqFlag, u32 group)
     }
     if (seqFlag & SEQ_STEP_BACK) {
         mat = getPartsPtr(PARTS_LEG_BACK)->getWMat2();
-        if (floorFlag & GROUND_WATER) {
+        if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
             effPos[0] = mat[3][0];
@@ -699,7 +696,7 @@ void cEm26::check_Seq_Original(u32 seqFlag, u32 group)
     if (seqFlag & SEQ_STEP_BOTH) {
         mat = getPartsPtr(PARTS_LEG_FRONT)->getWMat2();
         f32 (*matBack)[4] = getPartsPtr(PARTS_LEG_BACK)->getWMat2();
-        if (floorFlag & GROUND_WATER) {
+        if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
             VEC effPosBack;

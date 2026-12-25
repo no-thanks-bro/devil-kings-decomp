@@ -450,7 +450,7 @@ void cPl00::r1_Attack_ryuha2()
         attackStep = 1;
         if (floorFlag & FLOOR_WATER)
             effect_sys.emi_set(EFF_RYUHA2_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        else if (floorFlag & 0x8)
+        else if (floorFlag & FLOOR_SNOW)
             effect_sys.emi_set(EFF_RYUHA2_ICE, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         else
             effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);

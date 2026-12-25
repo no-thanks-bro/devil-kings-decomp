@@ -17,7 +17,6 @@
 
 enum
 {
-    ATARI_GROUND = 0x200000, /* for cAtariData: only what one can stand on */
     /* The effects */
     EFF_NIGE = 0x26, /* GUESS */
     EFF_KAGE_SHINOBI = 0x27,

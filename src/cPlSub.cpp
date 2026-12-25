@@ -12,12 +12,6 @@
 
 #define FLOOR_DEPTH 10000.0f /* how far down the ground is looked for */
 
-enum
-{
-    GROUND_SLOPE = 0x1000,  /* cPl::floorFlag: so steep that the player cannot stand on it */
-    ATARI_GROUND = 0x100000 /* for cAtariData: only what the player can stand on */
-};
-
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /* Moves the player, but not through a wall: along it if it can. */
@@ -70,7 +64,7 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
         from[1] += up;
         capVu0AddVectorXYZ(to, from, side);
         if (Scenario && (emflg & 1)) {
-            poly = cAD.HitCheck(hit, from, to, 0x1000, 0, 0x800000, &Scenario->get_FlagObj()->num, (cObj **)Scenario->get_FlagObj()->mdl);
+            poly = cAD.HitCheck(hit, from, to, ATARI_WALL_PL, 0, 0x800000, &Scenario->get_FlagObj()->num, (cObj **)Scenario->get_FlagObj()->mdl);
         } else {
             kind = 0x2000;
             poly = cAD.HitCheck(hit, from, to, kind, 0, 0, NULL, NULL);
@@ -158,7 +152,7 @@ void cPl::moveY()
     to = pos;
     from[1] += 20.0f;
     to[1] -= FLOOR_DEPTH;
-    u32 *poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
+    u32 *poly = cAD.HitCheck(hit, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, hitPos);
         kageY = hitPos[1];
@@ -190,7 +184,7 @@ int cPl::moveY_jumpU_sub()
     to = pos;
     from[1] = oldPos[1];
     to[1] += height;
-    poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
+    poly = cAD.HitCheck(hit, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, hitPos);
         if (hitPos[1] <= pos[1] + height)
@@ -200,7 +194,7 @@ int cPl::moveY_jumpU_sub()
     to = pos;
     from[1] += 10.0f;
     to[1] -= FLOOR_DEPTH;
-    poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
+    poly = cAD.HitCheck(hit, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, hitPos);
         if (hitPos[1] >= pos[1])
@@ -232,7 +226,7 @@ void cPl::moveY_Ceil_proc(u32 *poly)
     capVu0AddVectorXYZ(from, pos, slide);
     copyVec(to, from);
     to[1] = pos[1] + height;
-    u32 *hitPoly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
+    u32 *hitPoly = cAD.HitCheck(hit, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(hitPoly, 0, hitPos);
         copyVec(pos, hitPos);
@@ -265,7 +259,7 @@ int cPl::moveY_jumpD_sub()
     to = pos;
     from[1] = oldPos[1] + 5.0f;
     to[1] -= FLOOR_DEPTH;
-    u32 *poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
+    u32 *poly = cAD.HitCheck(hit, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, hitPos);
         groundY = hitPos[1];
@@ -274,7 +268,7 @@ int cPl::moveY_jumpD_sub()
             if (plStatus & PL_STATUS_ATTACK)
                 plStatus |= PL_STATUS_ATTACK_END;
             cAD.getFlag(poly, 0, floorFlag);
-            if (floorFlag & GROUND_SLOPE) {
+            if (floorFlag & ATARI_WALL_PL) {
                 moveY_noride_proc(poly);
                 return 0;
             }
@@ -307,14 +301,14 @@ void cPl::moveY_ground()
     from[1] += 25.0f;
     to[1] -= FLOOR_DEPTH;
     if (Scenario && (emflg & 1))
-        poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0x800000, &Scenario->get_FlagObj()->num, (cObj **)Scenario->get_FlagObj()->mdl);
+        poly = cAD.HitCheck(hit, from, to, ATARI_GROUND_PL, 0, 0x800000, &Scenario->get_FlagObj()->num, (cObj **)Scenario->get_FlagObj()->mdl);
     else
-        poly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
+        poly = cAD.HitCheck(hit, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, hitPos);
         if (pos[1] - hitPos[1] < 5.0f) {
             cAD.getFlag(poly, 0, floorFlag);
-            if (floorFlag & GROUND_SLOPE) {
+            if (floorFlag & ATARI_WALL_PL) {
                 moveY_ground_to_jumpD(hitPos[1]);
             } else {
                 plFlag |= PLFLG_GROUND;
@@ -380,7 +374,7 @@ void cPl::moveY_noride_proc(u32 *poly)
     capVu0AddVectorXYZ(to, pos, slide);
     copyVec(from, to);
     from[1] = pos[1];
-    u32 *hitPoly = cAD.HitCheck(hit, from, to, ATARI_GROUND, 0, 0, NULL, NULL);
+    u32 *hitPoly = cAD.HitCheck(hit, from, to, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(hitPoly, 0, hitPos);
         copyVec(pos, hitPos);

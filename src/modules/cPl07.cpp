@@ -96,7 +96,6 @@ enum
 
 enum
 {
-    ATARI_GROUND = 0x100000, /* for cAtariData: only what the player can stand on */
     HOMING_MAX = 10          /* how many targets setHomingData() can sort */
 };
 
@@ -1449,7 +1448,7 @@ int cPl07::setHomingData(cEnemy **list, MTX target, u16 num)
     bottom = start;
     top[1] += 200.0f;
     bottom[1] -= 10000.0f;
-    u32 *poly = cAD.HitCheck(hit, top, bottom, ATARI_GROUND, 0, 0, NULL, NULL);
+    u32 *poly = cAD.HitCheck(hit, top, bottom, ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, hitPos);
         start[1] = hitPos[1];

@@ -18,11 +18,7 @@
 
 enum
 {
-    ATARI_GROUND = 0x200000, /* for cAtariData: only what one can stand on */
-    ATARI_WALL_PL = 0x1000,
-    ATARI_WALL = 0x2000,
     WALL_BATTLE_END = 0x400, /* GUESS: a wall that shows a sign when one runs against it */
-    GROUND_WATER = 0x10,     /* a bit of floorFlag */
     DIE_ALPHA_STEP = 16,
     ALPHA_OPAQUE = 128,
     /* The effects */
@@ -803,7 +799,7 @@ void cEm35::em35_r1_move_move()
             break;
         timer++;
         if (timer == 9) {
-            if (floorFlag & GROUND_WATER)
+            if (floorFlag & FLOOR_WATER)
                 SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_UMA_RUN_WATER, pos, 0, 0, 0, 0);
             else if (runSpeed < 1.2f)
                 SndSE.seReq3D(voiceBank(), SE_UMA_RUN, pos, 0, 0, 0, 0);
@@ -993,7 +989,7 @@ void cEm35::em_base_seq_move(u32 half)
     f32 (*mat)[4];
     if (seqFlag & SEQ_UMA_STEP_L) {
         mat = getPartsPtr(UMA_PARTS_LEG_L)->getWMat2();
-        if (floorFlag & GROUND_WATER) {
+        if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
             effPos[0] = mat[3][0];
@@ -1006,7 +1002,7 @@ void cEm35::em_base_seq_move(u32 half)
     }
     if (seqFlag & SEQ_UMA_STEP_R) {
         mat = getPartsPtr(UMA_PARTS_LEG_R)->getWMat2();
-        if (floorFlag & GROUND_WATER) {
+        if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
             effPos[0] = mat[3][0];
@@ -1019,7 +1015,7 @@ void cEm35::em_base_seq_move(u32 half)
     }
     if (seqFlag & SEQ_UMA_STEP_BOTH) {
         mat = getPartsPtr(UMA_PARTS_LEG_L)->getWMat2();
-        if (floorFlag & GROUND_WATER) {
+        if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
             effPos[0] = mat[3][0];
@@ -1030,7 +1026,7 @@ void cEm35::em_base_seq_move(u32 half)
             effect_sys.emi_set(EFF_STEP_2, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         }
         mat = getPartsPtr(UMA_PARTS_LEG_R)->getWMat2();
-        if (floorFlag & GROUND_WATER) {
+        if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
             effPos[0] = mat[3][0];
@@ -1043,14 +1039,14 @@ void cEm35::em_base_seq_move(u32 half)
     }
     if (seqFlag & SEQ_UMA_JUMP) {
         mat = getPartsPtr(UMA_PARTS_LEG_L)->getWMat2();
-        if (floorFlag & GROUND_WATER)
+        if (floorFlag & FLOOR_WATER)
             effect_sys.emi_set(EFF_JUMP_WATER, mat[3], NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         else
             effect_sys.emi_set(EFF_JUMP, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
     }
     if (seqFlag & SEQ_UMA_FALL) {
         mat = getWMat2();
-        if (floorFlag & GROUND_WATER) {
+        if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
             effPos[0] = mat[3][0];

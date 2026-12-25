@@ -15,11 +15,6 @@ enum
     PARTS_PL_FOOT_R = 17
 };
 
-enum
-{
-    ATARI_SHOT = 0x2000000 /* GUESS: what stops a bullet */
-};
-
 cPlWep0400::cPlWep0400()
 {
 }

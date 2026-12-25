@@ -1262,7 +1262,7 @@ void cPl04::r1_spCombo()
         effPos[2] = 0.0f;
         if (floorFlag & FLOOR_WATER)
             y = Game.get_pRoom()->getWaterY();
-        if (floorFlag & 0x8)
+        if (floorFlag & FLOOR_SNOW)
             effPos[1] = y + 2.0f;
         Voice.playVoice(get_PlId(), 3, 1, 100);
         effect_sys.emi_set(EFF_SP_COMBO, effPos, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);

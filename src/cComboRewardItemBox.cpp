@@ -66,7 +66,7 @@ f32 cComboRewardItemBox::CheckGround(f32 *checkPos)
     copyVec(from, checkPos);
     from[1] += 30.0f;
     to[1] -= 1000.0f;
-    u32 *poly = cAD.HitCheck(hit, from, to, 0x300000, 0, 0, NULL, NULL);
+    u32 *poly = cAD.HitCheck(hit, from, to, ATARI_GROUND | ATARI_GROUND_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, from);
         return from[1];
@@ -87,7 +87,7 @@ int cComboRewardItemBox::check_Wall(f32 *setPos, f32 *newPos)
     copyVec(to, setPos);
     from[1] += 10.0f;
     to[1] += 10.0f;
-    u32 *poly = cAD.HitCheck(hit, from, to, 0x1000, 0, 0, NULL, NULL);
+    u32 *poly = cAD.HitCheck(hit, from, to, ATARI_WALL_PL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, from);
         cAD.getHosen(poly, 0, to);
@@ -371,7 +371,7 @@ void cComboRewardItemBox::move_Item()
     capVu0AddVectorXYZ(to, pos, spd);
     from[1] += 5.0f;
     to[1] += 5.0f;
-    u32 *poly = cAD.HitCheck(hit, from, to, 0x2000, 0, 0, NULL, NULL);
+    u32 *poly = cAD.HitCheck(hit, from, to, ATARI_WALL, 0, 0, NULL, NULL);
     if (hit) {
         cAD.getKoten(poly, 0, pos);
         capVu0ScaleVector(spd, spd, -1.0f);

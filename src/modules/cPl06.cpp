@@ -360,7 +360,7 @@ void cPl06::r1_l2Attack()
             sceVu0ApplyMatrix(target, mat[0], move);
             target[0] = pos[0] + target[0];
             target[2] = pos[2] + target[2];
-            target[1] = GetPosY(target, 0x200000);
+            target[1] = GetPosY(target, ATARI_GROUND);
             if (target[1] != POS_Y_NONE) {
                 angle[0] = 0.0f;
                 angle[1] = Muki_plus_y(target, pos, 0.0f, PI);
@@ -373,7 +373,7 @@ void cPl06::r1_l2Attack()
             sceVu0ApplyMatrix(target, mat[0], move);
             target[0] = pos[0] + target[0];
             target[2] = pos[2] + target[2];
-            target[1] = GetPosY(target, 0x200000);
+            target[1] = GetPosY(target, ATARI_GROUND);
             if (target[1] != POS_Y_NONE) {
                 angle[0] = 0.0f;
                 angle[1] = Muki_plus_y(target, pos, 0.0f, PI);
@@ -386,7 +386,7 @@ void cPl06::r1_l2Attack()
             sceVu0ApplyMatrix(target, mat[0], move);
             target[0] = pos[0] + target[0];
             target[2] = pos[2] + target[2];
-            target[1] = GetPosY(target, 0x200000);
+            target[1] = GetPosY(target, ATARI_GROUND);
             if (target[1] != POS_Y_NONE) {
                 angle[0] = 0.0f;
                 angle[1] = Muki_plus_y(target, pos, 0.0f, PI);
@@ -705,7 +705,7 @@ void cPl06::r1_Attack_ryuha2()
             sceVu0ApplyMatrix(target, mat[0], move);
             target[0] = pos[0] + target[0];
             target[2] = pos[2] + target[2];
-            target[1] = GetPosY(target, 0x200000);
+            target[1] = GetPosY(target, ATARI_GROUND);
             if (target[1] != POS_Y_NONE) {
                 angle[0] = 0.0f;
                 angle[1] = Muki_plus_y(target, pos, 0.0f, PI);
@@ -718,7 +718,7 @@ void cPl06::r1_Attack_ryuha2()
             sceVu0ApplyMatrix(target, mat[0], move);
             target[0] = pos[0] + target[0];
             target[2] = pos[2] + target[2];
-            target[1] = GetPosY(target, 0x200000);
+            target[1] = GetPosY(target, ATARI_GROUND);
             if (target[1] != POS_Y_NONE) {
                 angle[0] = 0.0f;
                 angle[1] = Muki_plus_y(target, pos, 0.0f, PI);
@@ -731,7 +731,7 @@ void cPl06::r1_Attack_ryuha2()
             sceVu0ApplyMatrix(target, mat[0], move);
             target[0] = pos[0] + target[0];
             target[2] = pos[2] + target[2];
-            target[1] = GetPosY(target, 0x200000);
+            target[1] = GetPosY(target, ATARI_GROUND);
             if (target[1] != POS_Y_NONE) {
                 angle[0] = 0.0f;
                 angle[1] = Muki_plus_y(target, pos, 0.0f, PI);

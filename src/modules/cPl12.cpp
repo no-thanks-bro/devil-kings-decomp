@@ -67,8 +67,6 @@ enum
 enum
 {
     TAME_LEVEL_MAX = 2,
-    ATARI_WATER = 0x200000, /* GUESS: for GetPosYAttr(): the ground and the water */
-    FLOOR_SNOW = 0x8,       /* GUESS */
     SCR_NO_SNOW = 1         /* GUESS: cRoom::scrNo: snow lies everywhere */
 };
 
@@ -671,7 +669,7 @@ void cPl12::r1_Attack_ryuha3()
                             sceVu0RotMatrixY(mat, unitMat, ang[1]);
                             sceVu0ApplyMatrix(effPos, mat[0], effPos);
                             capVu0AddVectorXYZ(effPos, pos, effPos);
-                            effPos[1] = GetPosYAttr(effPos, ATARI_WATER, attr);
+                            effPos[1] = GetPosYAttr(effPos, ATARI_GROUND, attr);
                             if (effPos[1] == POS_Y_NONE)
                                 effPos[1] = pos[1];
                             effect_sys.emi_set(get_ryuha3_effNo(attr), effPos, ang, NULL, this, 0,

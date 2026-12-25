@@ -103,7 +103,6 @@ enum
 
 enum
 {
-    ATARI_GROUND = 0x100000, /* for cAtariData: only what the player can stand on */
     RYUHA3 = 3,              /* the style in which it vanishes */
     RYUHA5 = 5,              /* the style that gives it armor */
     ARMOR_TIME = 900,        /* how many frames the armor lasts */
@@ -1211,7 +1210,7 @@ void cPl15::r1_Attack_ryuha3()
             end = pos;
             start[1] = pos[1] + 5.0f;
             end[1] -= 10000.0f;
-            u32 *poly = cAD.HitCheck(hit, start, end, ATARI_GROUND, 0, 0, NULL, NULL);
+            u32 *poly = cAD.HitCheck(hit, start, end, ATARI_GROUND_PL, 0, 0, NULL, NULL);
             if (hit) {
                 cAD.getKoten(poly, 0, koten);
                 pos[1] = koten[1] + 30.0f;

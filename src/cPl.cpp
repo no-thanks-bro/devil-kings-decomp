@@ -58,11 +58,6 @@ enum
     EFF_DM_REPEAT = 0x4E8 /* one blow hits it again and again */
 };
 
-enum
-{
-    ATARI_GROUND = 0x100000 /* for cAtariData: only what the player can stand on */
-};
-
 /* The size of each character, and how far it stays away from walls and from others */
 static const f32 scale_tbl[] = {
     1.0f, 1.0f, 1.0f, 1.05f, 0.95f, 1.2f, 0.95f, 0.89f, 0.89f, 0.98f, 1.05f,
@@ -2383,7 +2378,7 @@ void cPl::r1_Kakku()
             end = pos;
             start[1] = pos[1] + 5.0f;
             end[1] -= 10000.0f;
-            u32 *poly = cAD.HitCheck(hit, start, end, ATARI_GROUND, 0, 0, NULL, NULL);
+            u32 *poly = cAD.HitCheck(hit, start, end, ATARI_GROUND_PL, 0, 0, NULL, NULL);
             if (hit) {
                 cAD.getKoten(poly, 0, hitPos);
                 dmMove[2] = hitPos[1] + 32.0f;
@@ -3544,22 +3539,22 @@ void cPl::dmLandEffSet()
     if (scrNo == 12)
         effect_sys.emi_set(EFF_LAND_SCR12, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    else if (scrNo == 1 && !(floorFlag & 0x28))
+    else if (scrNo == 1 && !(floorFlag & (FLOOR_SNOW | FLOOR_20)))
         effect_sys.emi_set(EFF_LAND_SCR1, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    else if (floorFlag & 0x2)
+    else if (floorFlag & FLOOR_2)
         effect_sys.emi_set(EFF_LAND_2, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    else if (floorFlag & 0x4)
+    else if (floorFlag & FLOOR_MUD)
         effect_sys.emi_set(EFF_LAND_4, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     else if (floorFlag & FLOOR_WATER)
         effect_sys.emi_set(EFF_LAND_WATER, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    else if (floorFlag & 0x20)
+    else if (floorFlag & FLOOR_20)
         effect_sys.emi_set(EFF_LAND_20, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    else if (floorFlag & 0x200)
+    else if (floorFlag & FLOOR_SHORE)
         effect_sys.emi_set(EFF_LAND_200, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     else

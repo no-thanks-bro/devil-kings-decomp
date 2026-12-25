@@ -8,6 +8,32 @@
 class cObj;
 class cScrSetMdl;
 
+/* cAtmPoly::flag. The kind of ground: every kind has its own dust and its own sound of a step. */
+enum
+{
+    FLOOR_EARTH = 0x1,
+    FLOOR_2 = 0x2,           /* sounds like earth, but the dust is another */
+    FLOOR_MUD = 0x4,
+    FLOOR_SNOW = 0x8,
+    FLOOR_WATER = 0x10,
+    FLOOR_20 = 0x20,         /* only a few small places in the rooms 1 and 4 */
+    FLOOR_40 = 0x40,         /* no dust, a sound of its own; most of it in the castles */
+    FLOOR_80 = 0x80,         /* no dust and no sound */
+    FLOOR_GRASS = 0x100,     /* GUESS: a blow in it throws something up, in each room something else */
+    FLOOR_SHORE = 0x200,     /* GUESS: beside the water in room 4; sounds like water, but with dust */
+    FLOOR_DEEP_WATER = 0x800 /* GUESS: always makes waves around the player, also when he stands */
+};
+
+/* The same: whom it stops, or who can stand on it. HitCheck() and GetPosY() look only for the kinds they are given. */
+enum
+{
+    ATARI_WALL_PL = 0x1000,     /* for the player; also a slope that is too steep for him */
+    ATARI_WALL = 0x2000,        /* for the enemies */
+    ATARI_GROUND_PL = 0x100000, /* for the player */
+    ATARI_GROUND = 0x200000,    /* for the enemies */
+    ATARI_SHOT = 0x2000000      /* stops shots */
+};
+
 /* The most polygons one line can hit, and the most squares it can go through. */
 enum
 {

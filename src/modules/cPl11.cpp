@@ -1201,7 +1201,8 @@ void cPl11::r1_spCombo()
                 copyVec(start, pos);
                 start[1] += 15.0f;
                 copyVec(end, center);
-                u32 *poly = cAD.HitCheck(hit, start, end, 0x303000, 0, 0, NULL, NULL);
+                u32 *poly = cAD.HitCheck(hit, start, end, ATARI_GROUND | ATARI_GROUND_PL | ATARI_WALL | ATARI_WALL_PL,
+                                         0, 0, NULL, NULL);
                 if (hit) {
                     cAD.getKoten(poly, 0, koten);
                     capVu0SubVectorXYZ(dir, end, start);

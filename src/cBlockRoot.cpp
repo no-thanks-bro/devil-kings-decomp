@@ -14,8 +14,7 @@
 
 enum
 {
-    ROOM_TEST = 32,         /* cGame::roomNo: from here on for tests */
-    ATARI_GROUND = 0x200000 /* for cAtariData: only what one can stand on */
+    ROOM_TEST = 32 /* cGame::roomNo: from here on for tests */
 };
 
 cBlockRoot cBR;

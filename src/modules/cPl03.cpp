@@ -80,8 +80,7 @@ enum
 {
     EVENT_FILE_END = 0x770, /* GUESS: a scene at whose end his weapons lose their effects */
     EVENT_EFF_TIME = 780,
-    DREIN_TIME = 1000,
-    ATARI_FLOOR = 0x200000 /* GUESS: for GetPosY(): a floor */
+    DREIN_TIME = 1000
 };
 
 static ATK_PARAM atkParam[] = {
@@ -729,7 +728,7 @@ void cPl03::r1_Attack_ryuha2()
             sceVu0ApplyMatrix(target, mat[0], move);
             target[0] = pos[0] + target[0];
             target[2] = pos[2] + target[2];
-            target[1] = GetPosY(target, ATARI_FLOOR);
+            target[1] = GetPosY(target, ATARI_GROUND);
             if (target[1] != POS_Y_NONE) {
                 effAng[0] = 0.0f;
                 effAng[1] = Muki_plus_y(target, pos, 0.0f, PI);
