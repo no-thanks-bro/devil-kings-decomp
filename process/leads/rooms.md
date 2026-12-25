@@ -46,3 +46,7 @@
 - The modules in `config/not_rebuilt.txt` are built and linked by every check, so a missing inline function (`r00a` lacked `cCockpit.h`) fails it.
 - `room_TimeEffect` of `r007` is the code of `r009` (`gameFrame` at 0x294): `time = 230; time += gameFrame;` matches there; copy it, its parked draft is stuck on just this.
 - What an event is about: `python process/notes/roommsg.py 5` prints the messages of `r005` (`call_Msg`, `set_StMsg`) in English. The leaders in `CharacterNameTbl` have their Japanese names, the texts the western ones (Orwik = Ujimasa, Frost = Kenshin, Zaan = Shimadsu, Irdene = Tokugawa, Arslan = Chosogabe, Kahz = Mouri).
+- Who a unit is (friend or enemy, there from the start or later, emId of its members, which one is the lord): `python process/notes/roomunit.py 17` prints the file of the units of `r011`.
+  Without it "friends come" is a guess: the four units of the trap in `r00e` are enemies. nameId 0 = the lord, 1 to 9 = officers, 10 = at a place where enemies come from, from 24 on friends.
+- `Game.lordEscapes`: 1 = the beaten lord flees (his message says so), not that he dies. `setKyoukouAll` is a panic: those soldiers run away (`setKyoukouRtn`) and take four times the damage.
+- `sendMsg(no, nextNo, unitNo)`: a unit in the second place is a slip of the programmers (`r00f`, `r012`). `setAtkTblNo`, `set_NotCallMsg`, `Event_RootStart_uniq` want an emId, `unitDispSet`, `Event_RootStart_Unit` a unit.

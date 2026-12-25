@@ -11,13 +11,33 @@
 /* The units and enemies that the events move. */
 enum
 {
-    UNIT_COMMANDER_0 = 5,
-    UNIT_COMMANDER_1 = 6,
-    UNIT_BOSS = 9,
-    EM_COMMANDER_0 = 75,
-    EM_COMMANDER_1 = 119,
-    EM_BOSS = 138,
+    UNIT_MACHINE = 6, /* the war machine on four legs */
+    UNIT_XAVIER = 9,
+    UNIT_MACHINE_GUARD_0 = 17, /* they appear with the war machine */
+    UNIT_MACHINE_GUARD_1 = 18,
+    UNIT_GUARD_0 = 20, /* they hold the last gate */
+    UNIT_GUARD_1 = 21,
+    EM_COMMANDER = 75,
+    EM_MACHINE = 119,
+    EM_XAVIER = 138,
+    EM_CAPTAIN_0 = 166,
+    EM_CAPTAIN_1 = 175,
+    EM_CAPTAIN_2 = 182,
+    EM_CAPTAIN_3 = 191,
+    EM_GUARD_0 = 223,
+    EM_GUARD_1 = 225,
     UNIT_END = 0xff
+};
+
+/* The messages of the room; the last three have no text. */
+enum
+{
+    MSG_START_0 = 200,
+    MSG_START_1 = 201, /* no text */
+    MSG_AIM = 202,     /* "Defeat Xavier!" */
+    MSG_TRAP = 203,
+    MSG_COMMANDER = 204,
+    MSG_MACHINE = 205
 };
 
 /* The sounds of the room. */
@@ -113,12 +133,12 @@ VEC r00e::m_squarePosTbl[3] = {
 
 /* Units that are not there at the beginning. */
 u8 unit_disp_id[] = { 13, 14, 15, 16, 17, 18, 27, 28, 29, 30, UNIT_END };
-/* The friends of event 0. */
+/* Those of the trap (evTrap), with the four captains. */
 u8 engun_id_tbl[] = { 13, 14, 15, 16, UNIT_END };
-/* The units that fight beside the boss. */
+/* The units that fight beside Xavier: the first two from the start, then one after the other. */
 u8 engun_id_tbl2[] = { 23, 24, 27, 28, 29, 30 };
 
-/* 1 = the wheels turn faster and faster, -1 = slower. */
+/* 1 = the wheels turn faster and faster, -1 = slower. HagurumaInit() sets no change of speed, so they never do. */
 static f32 bigGearDir = 1.0f;
 static f32 smallGearDir = 1.0f;
 static f32 slowGearDir;
@@ -133,7 +153,7 @@ void cEv00E_000::Event_End()
     mdl->Forced_Hide_Off();
     for (u8 i = 0; engun_id_tbl[i] != UNIT_END; i++)
         pEmGroupInfo->unitDispSet(engun_id_tbl[i], 1);
-    Scenario->call_Msg(203, 0);
+    Scenario->call_Msg(MSG_TRAP, 0);
 }
 
 void cEv00E_000::Event_FinalEnd()
@@ -151,10 +171,10 @@ void cEv00E_001::Event_End()
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r00e::MDL_GATE_3];
     mdl->Forced_Hide_Off();
-    pEmGroupInfo->unitDispSet(17, 1);
-    pEmGroupInfo->unitDispSet(18, 1);
+    pEmGroupInfo->unitDispSet(UNIT_MACHINE_GUARD_0, 1);
+    pEmGroupInfo->unitDispSet(UNIT_MACHINE_GUARD_1, 1);
     EmCtrl.emDrawMax = 17;
-    Flg_on(Sys.roomFlag, r00e::FLAG_COMMANDER_1);
+    Flg_on(Sys.roomFlag, r00e::FLAG_MACHINE_APPEAR);
 }
 
 void cEv00E_002::Event_End()
@@ -175,17 +195,17 @@ void cEv00E_004::Event_Init()
 
 void cEv00E_004::Event_End()
 {
-    pEmGroupInfo->unitDispSet(UNIT_COMMANDER_1, 1);
-    Scenario->call_Msg(205, 0);
+    pEmGroupInfo->unitDispSet(UNIT_MACHINE, 1);
+    Scenario->call_Msg(MSG_MACHINE, 0);
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
 }
 
 void cEv00E_004::Event_FinalEnd()
 {
-    pEmGroupInfo->unitNaviMapDispSet(UNIT_COMMANDER_1, 1, 1);
-    pEmGroupInfo->setNaviMapEffect(UNIT_COMMANDER_1, cEmGroupInfo::NAVI_EFFECT_SHORT);
-    pEmGroupInfo->unitNaviMapDispSet(17, 1, 1);
-    pEmGroupInfo->unitNaviMapDispSet(18, 1, 1);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_MACHINE, 1, 1);
+    pEmGroupInfo->setNaviMapEffect(UNIT_MACHINE, cEmGroupInfo::NAVI_EFFECT_SHORT);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_MACHINE_GUARD_0, 1, 1);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_MACHINE_GUARD_1, 1, 1);
     pEmGroupInfo->Set_MaviWall(r00e::MDL_GATE_3_WALL, 1, true);
 }
 
@@ -208,7 +228,7 @@ void cEv00E_005::Event_FinalEnd()
 {
     pEmGroupInfo->Set_MaviWall(r00e::MDL_GATE_6_WALL, 1, true);
     Flg_on(Sys.roomFlag, r00e::FLAG_BOSS_FIGHT);
-    pEmGroupInfo->setNaviMapEffect(UNIT_BOSS, cEmGroupInfo::NAVI_EFFECT_SHORT);
+    pEmGroupInfo->setNaviMapEffect(UNIT_XAVIER, cEmGroupInfo::NAVI_EFFECT_SHORT);
 }
 
 void cEv00E_006::Event_End()
@@ -234,7 +254,7 @@ void cEv00E_006::Event_FinalEnd()
 
 void cEv00E_007::Event_End()
 {
-    Scenario->call_Msg(204, 0);
+    Scenario->call_Msg(MSG_COMMANDER, 0);
 }
 
 void cEv00E_008::Event_End()
@@ -246,7 +266,7 @@ void cEv00E_008::Event_End()
     mdl = pScrSetWork->mdl[r00e::MDL_GATE_2];
     mdl->Forced_Hide_On();
     Scenario->call_GateOpMsg(2);
-    pEmGroupInfo->Event_RootStart_Unit(UNIT_COMMANDER_1, 1, 6, 0.5f);
+    pEmGroupInfo->Event_RootStart_Unit(UNIT_MACHINE, 1, cEmGroupInfo::ROOT_LOOP | cEmGroupInfo::ROOT_NO_WARP, 0.5f);
     EmCtrl.emDrawMax = 15;
 }
 
@@ -292,7 +312,7 @@ void cEv00E_00A::Event_End()
     mdl = pScrSetWork->mdl[r00e::MDL_GATE_6];
     mdl->Forced_Hide_On();
     Scenario->call_GateOpMsg(6);
-    pEmGroupInfo->unitDispSet(UNIT_BOSS, 1);
+    pEmGroupInfo->unitDispSet(UNIT_XAVIER, 1);
     EmCtrl.emDrawMax = 15;
 }
 
@@ -312,8 +332,8 @@ void cEv00E_00C::Event_End()
 
 void cEv00E_00D::Event_End()
 {
-    pEmGroupInfo->unitDispSet(20, 1);
-    pEmGroupInfo->unitDispSet(21, 1);
+    pEmGroupInfo->unitDispSet(UNIT_GUARD_0, 1);
+    pEmGroupInfo->unitDispSet(UNIT_GUARD_1, 1);
 }
 
 r00e::r00e()
@@ -333,37 +353,37 @@ void r00e::r_Initialize()
     cScrSetMdl *mdl;
     cParts *parts;
 
-    set_StMsg(200, -1);
-    set_StMsg(201, UNIT_BOSS);
-    set_StMsg(202, UNIT_BOSS);
+    set_StMsg(MSG_START_0, -1);
+    set_StMsg(MSG_START_1, UNIT_XAVIER);
+    set_StMsg(MSG_AIM, UNIT_XAVIER);
     set_All_Event_Num(14);
-    set_Event(0, &ev000, 2244, 2324, NULL);
-    set_Event(1, &ev001, 2250, 2327, NULL);
-    set_Event(2, &ev002, 0xffffffff, 0xffffffff, NULL);
-    set_Event(3, &ev003, 2154, 2382, NULL);
-    set_Event(4, &ev004, 2158, 2384, NULL);
-    set_Event(5, &ev005, 2156, 2383, NULL);
-    set_Event(6, &ev006, 2246, 2325, NULL);
-    set_Event(7, &ev007, 0xffffffff, 0xffffffff, NULL);
-    set_Event(8, &ev008, 2248, 2326, NULL);
-    set_Event(9, &ev009, 2252, 2328, NULL);
-    set_Event(10, &ev00A, 2254, 2329, NULL);
-    set_Event(11, &ev00B, 0xffffffff, 0xffffffff, NULL);
-    set_Event(12, &ev00C, 0xffffffff, 0xffffffff, NULL);
-    set_Event(13, &ev00D, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(2, cREvt::SPFLAG_LAST_EVENT, 1);
-    set_Evt_Spflag(11, cREvt::SPFLAG_LAST_EVENT, 1);
+    set_Event(FLAG_TRAP, &evTrap, 2244, 2324, NULL);
+    set_Event(FLAG_GATE_3_CLOSE, &evGate3Close, 2250, 2327, NULL);
+    set_Event(FLAG_DISA_XAVIER, &evDisaXavier, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_APPR_COMMANDER, &evApprCommander, 2154, 2382, NULL);
+    set_Event(FLAG_MACHINE_APPEAR, &evMachineAppear, 2158, 2384, NULL);
+    set_Event(FLAG_APPR_XAVIER, &evApprXavier, 2156, 2383, NULL);
+    set_Event(FLAG_CAPTAINS_BEATEN, &evCaptainsBeaten, 2246, 2325, NULL);
+    set_Event(FLAG_MSG, &evMsg, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DISA_COMMANDER, &evDisaCommander, 2248, 2326, NULL);
+    set_Event(FLAG_DISA_MACHINE, &evDisaMachine, 2252, 2328, NULL);
+    set_Event(FLAG_GUARDS_BEATEN, &evGuardsBeaten, 2254, 2329, NULL);
+    set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_XAVIER_HALF, &evXavierHalf, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_GUARDS_APPEAR, &evGuardsAppear, 0xffffffff, 0xffffffff, NULL);
+    set_Evt_Spflag(FLAG_DISA_XAVIER, cREvt::SPFLAG_LAST_EVENT, 1);
+    set_Evt_Spflag(FLAG_WIN, cREvt::SPFLAG_LAST_EVENT, 1);
 
     HOESETONLY hitObj[9] = {
-        { 0, 49, HIT_OBJ_ONCE },
-        { 1, 50, HIT_OBJ_ONCE },
-        { FLAG_DISP + 0, 21, HIT_OBJ_NORMAL },
-        { FLAG_DISP + 1, 22, HIT_OBJ_NORMAL },
-        { FLAG_DISP + 2, 23, HIT_OBJ_NORMAL },
-        { FLAG_DISP + 3, 24, HIT_OBJ_NORMAL },
-        { FLAG_DISP + 4, 27, HIT_OBJ_NORMAL },
-        { FLAG_DISP + 5, 28, HIT_OBJ_NORMAL },
-        { 13, 51, HIT_OBJ_ONCE }
+        { FLAG_TRAP, MDL_HIT_TRAP, HIT_OBJ_ONCE },
+        { FLAG_GATE_3_CLOSE, MDL_HIT_GATE_3, HIT_OBJ_ONCE },
+        { FLAG_DISP + 0, MDL_DISP_A + 0, HIT_OBJ_NORMAL },
+        { FLAG_DISP + 1, MDL_DISP_A + 1, HIT_OBJ_NORMAL },
+        { FLAG_DISP + 2, MDL_DISP_A + 2, HIT_OBJ_NORMAL },
+        { FLAG_DISP + 3, MDL_DISP_A + 3, HIT_OBJ_NORMAL },
+        { FLAG_DISP + 4, MDL_DISP_B + 0, HIT_OBJ_NORMAL },
+        { FLAG_DISP + 5, MDL_DISP_B + 1, HIT_OBJ_NORMAL },
+        { FLAG_GUARDS_APPEAR, MDL_HIT_GUARDS, HIT_OBJ_ONCE }
     };
     set_Hit_Obj_Event(9, hitObj);
 
@@ -376,15 +396,15 @@ void r00e::r_Initialize()
         pScrSetWork->mdl[hideMdl[i]]->Forced_Hide_On();
 
     CHRCHCKSETONLY deadOrAlive[15] = {
-        { EM_BOSS, 2, CHR_CHECK_ON },
-        { EM_COMMANDER_0, 8, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { EM_COMMANDER_1, 9, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 223, FLAG_GUARD_DIE_0, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 225, FLAG_GUARD_DIE_1, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 166, FLAG_CAPTAIN_DIE_0, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 175, FLAG_CAPTAIN_DIE_1, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 182, FLAG_CAPTAIN_DIE_2, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 191, FLAG_CAPTAIN_DIE_3, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_XAVIER, FLAG_DISA_XAVIER, CHR_CHECK_ON },
+        { EM_COMMANDER, FLAG_DISA_COMMANDER, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_MACHINE, FLAG_DISA_MACHINE, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GUARD_0, FLAG_GUARD_DIE_0, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GUARD_1, FLAG_GUARD_DIE_1, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_CAPTAIN_0, FLAG_CAPTAIN_DIE_0, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_CAPTAIN_1, FLAG_CAPTAIN_DIE_1, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_CAPTAIN_2, FLAG_CAPTAIN_DIE_2, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_CAPTAIN_3, FLAG_CAPTAIN_DIE_3, CHR_CHECK_ON | CHR_CHECK_KEY },
         { 227, FLAG_ENEMY_DIE + 0, CHR_CHECK_ON },
         { 228, FLAG_ENEMY_DIE + 1, CHR_CHECK_ON },
         { 301, FLAG_ENEMY_DIE + 2, CHR_CHECK_ON },
@@ -394,18 +414,21 @@ void r00e::r_Initialize()
     };
     set_Dead_or_Alive(15, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[2] = { { EM_COMMANDER_0, 3, CHR_CHECK_ON }, { EM_BOSS, 5, CHR_CHECK_ON } };
+    CHRCHCKSETONLY charaRange[2] = {
+        { EM_COMMANDER, FLAG_APPR_COMMANDER, CHR_CHECK_ON },
+        { EM_XAVIER, FLAG_APPR_XAVIER, CHR_CHECK_ON }
+    };
     set_Chara_range(2, charaRange);
 
     for (i = 0; unit_disp_id[i] != UNIT_END; i++) {
         pEmGroupInfo->unitDispSet(unit_disp_id[i], 0);
         pEmGroupInfo->unitNaviMapDispSet(unit_disp_id[i], 0, 1);
     }
-    pEmGroupInfo->unitDispSet(20, 0);
-    pEmGroupInfo->unitDispSet(21, 0);
-    pEmGroupInfo->unitDispSet(UNIT_BOSS, 0);
-    pEmGroupInfo->unitDispSet(UNIT_COMMANDER_1, 0);
-    pEmGroupInfo->unitNaviMapDispSet(UNIT_COMMANDER_1, 0, 1);
+    pEmGroupInfo->unitDispSet(UNIT_GUARD_0, 0);
+    pEmGroupInfo->unitDispSet(UNIT_GUARD_1, 0);
+    pEmGroupInfo->unitDispSet(UNIT_XAVIER, 0);
+    pEmGroupInfo->unitDispSet(UNIT_MACHINE, 0);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_MACHINE, 0, 1);
 
     effOn[0] = effOn[1] = 1;
     eff_reset(0);
@@ -419,7 +442,7 @@ void r00e::r_Initialize()
     pEmGroupInfo->Set_MaviWall(MDL_GATE_4_WALL, 1, false);
     pEmGroupInfo->Set_MaviWall(MDL_GATE_5_WALL, 1, false);
     pEmGroupInfo->Set_MaviWall(MDL_GATE_6_WALL, 1, false);
-    bossGroup = pEmGroupInfo->getEmGroupInfo_Unique_em_id(EM_BOSS);
+    bossGroup = pEmGroupInfo->getEmGroupInfo_Unique_em_id(EM_XAVIER);
     bigGearSeCount = 0;
     smallGearSeCount = 0;
     waterSeCount = 0;
@@ -462,9 +485,9 @@ void r00e::r_Move()
         Flg_on(Sys.roomFlag, FLAG_CAPTAINS_BEATEN);
         Flg_on(Sys.roomFlag, FLAG_CAPTAIN_DIE_END);
     }
-    if (!Flg_ck(Sys.roomFlag, FLAG_BOSS_HALF_END) && bossGroup && bossGroup->info[0].hp <= bossGroup->info[0].initHp * 0.5f) {
-        Flg_on(Sys.roomFlag, FLAG_BOSS_HALF);
-        Flg_on(Sys.roomFlag, FLAG_BOSS_HALF_END);
+    if (!Flg_ck(Sys.roomFlag, FLAG_XAVIER_HALF_END) && bossGroup && bossGroup->info[0].hp <= bossGroup->info[0].initHp * 0.5f) {
+        Flg_on(Sys.roomFlag, FLAG_XAVIER_HALF);
+        Flg_on(Sys.roomFlag, FLAG_XAVIER_HALF_END);
     }
     disp_control();
     if (Flg_ck(Sys.roomFlag, FLAG_BOSS_FIGHT)) {
@@ -615,7 +638,7 @@ void r00e::HagurumaMove()
         smallGearSpeed = smallGearSpeedMin;
         smallGearDir = 1.0f;
     }
-    slowGearSpeed += slowGearAccel * smallGearDir;
+    slowGearSpeed += slowGearAccel * smallGearDir; /* the direction of the small ones, not slowGearDir */
     if (slowGearSpeed > slowGearSpeedMax) {
         slowGearSpeed = slowGearSpeedMax;
         slowGearDir = -1.0f;

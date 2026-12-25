@@ -9,6 +9,39 @@
 #include "cVoice.h"
 #include "global.h"
 
+/* The units that the waves bring. Five of them take each way: 1 and 2 lead to the second door, 3 and 4 to the first one.
+ * Event_RootStart_uniq() gets the leader of the unit. */
+enum
+{
+    UNIT_FRIEND_0 = 10,
+    UNIT_FRIEND_1 = 11,
+    UNIT_WAY_1 = 12,
+    UNIT_WAY_2 = 17,
+    UNIT_WAY_3 = 22,
+    UNIT_WAY_4 = 27
+};
+
+/* The messages of the room */
+enum
+{
+    MSG_START_0 = 200,
+    MSG_START_1 = 201,
+    MSG_DOOR_HIT_0 = 202,
+    MSG_DOOR_HIT_1 = 203,
+    MSG_DOOR_HALF = 204,
+    MSG_DOOR_BROKEN_0 = 205,
+    MSG_DOOR_BROKEN_1 = 206, /* another door is down */
+    MSG_DOOR_LAST_0 = 207,   /* it will not hold any longer */
+    MSG_DOOR_LAST_1 = 208,
+    MSG_DOOR_LAST_2 = 209,   /* the enemies: victory is near */
+    MSG_TIME_FIRST = 210,    /* the friends: more enemies are coming */
+    MSG_TIME_LAST = 211,
+    MSG_TIME_END_0 = 212,    /* no text, like the next one */
+    MSG_TIME_END_1 = 213,
+    MSG_WAVE_FIRST = 214,    /* the enemies attack the doors */
+    MSG_WAVE = 215           /* reinforcements */
+};
+
 /* The effects of the room. */
 enum
 {
@@ -24,6 +57,8 @@ enum
     VOICE_NUM = 3
 };
 
+/* What each of the two doors bears */
+#define DOOR_HP 50
 /* The enemies hit the doors again after so many frames. */
 #define DOOR_BREAK_INTERVAL 600
 #define VOICE_INTERVAL 1200
@@ -63,11 +98,11 @@ void r010::r_Initialize()
     set_Generater(4, gene);
 
     ROOTMOVEONLY rootMove[20] = {
-        { 12, 1, 0 }, { 27, 4, 0 }, { 17, 2, 0 }, { 22, 3, 0 },
-        { 13, 1, 0 }, { 28, 4, 0 }, { 18, 2, 0 }, { 23, 3, 0 },
-        { 14, 1, 0 }, { 29, 4, 0 }, { 19, 2, 0 }, { 24, 3, 0 },
-        { 15, 1, 0 }, { 30, 4, 0 }, { 20, 2, 0 }, { 25, 3, 0 },
-        { 16, 1, 0 }, { 31, 4, 0 }, { 21, 2, 0 }, { 26, 3, 0 }
+        { UNIT_WAY_1, 1, 0 }, { UNIT_WAY_4, 4, 0 }, { UNIT_WAY_2, 2, 0 }, { UNIT_WAY_3, 3, 0 },
+        { UNIT_WAY_1 + 1, 1, 0 }, { UNIT_WAY_4 + 1, 4, 0 }, { UNIT_WAY_2 + 1, 2, 0 }, { UNIT_WAY_3 + 1, 3, 0 },
+        { UNIT_WAY_1 + 2, 1, 0 }, { UNIT_WAY_4 + 2, 4, 0 }, { UNIT_WAY_2 + 2, 2, 0 }, { UNIT_WAY_3 + 2, 3, 0 },
+        { UNIT_WAY_1 + 3, 1, 0 }, { UNIT_WAY_4 + 3, 4, 0 }, { UNIT_WAY_2 + 3, 2, 0 }, { UNIT_WAY_3 + 3, 3, 0 },
+        { UNIT_WAY_1 + 4, 1, 0 }, { UNIT_WAY_4 + 4, 4, 0 }, { UNIT_WAY_2 + 4, 2, 0 }, { UNIT_WAY_3 + 4, 3, 0 }
     };
     set_Root_Move(20, rootMove);
 
@@ -75,15 +110,15 @@ void r010::r_Initialize()
     doorPos[0][1] = 150.0f;
     doorPos[0][2] = 1100.0f;
     doorPos[0][3] = 1.0f;
-    pMon[0] = EmCtrl.crateSetYarare(50, 4);
+    pMon[0] = EmCtrl.crateSetYarare(DOOR_HP, 4);
     pMon[0]->createYarareAtWork(20.0f, 684.0f, 150.0f, 1100.0f);
     doorPos[1][0] = 684.0f;
     doorPos[1][1] = 150.0f;
     doorPos[1][2] = 1500.0f;
     doorPos[1][3] = 1.0f;
-    pMon[1] = EmCtrl.crateSetYarare(50, 4);
+    pMon[1] = EmCtrl.crateSetYarare(DOOR_HP, 4);
     pMon[1]->createYarareAtWork(20.0f, 686.0f, 150.0f, 1499.0f);
-    doorHp = 100;
+    doorHp = DOOR_HP * DOOR_NUM;
     pEmGroupInfo->Set_MaviGoal(0, doorPos[0], 1);
     pEmGroupInfo->Set_MaviGoal(1, doorPos[1], 1);
     pScrSetWork->mdl[MDL_DOOR_0 + MDL_DOOR_CRACKED]->Forced_Hide_On();
@@ -98,8 +133,8 @@ void r010::r_Initialize()
     pos[2] = 1500.0f;
     pos[3] = 1.0f;
     effect_sys.emi_set(EFF_START, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
-    set_StMsg(200, -1);
-    set_StMsg(201, -1);
+    set_StMsg(MSG_START_0, -1);
+    set_StMsg(MSG_START_1, -1);
     timer = 0;
     voiceNo = 0;
 }
@@ -108,7 +143,9 @@ void r010::r_Release()
 {
 }
 
-/* The more units stand before a door, the faster it breaks. */
+/* Every ten seconds a door loses one point for each unit of its ways that is on the map. The conditions of the messages
+ * for FLAG_DOOR_HIT, _HALF and _LAST are the wrong way round: they wait for a flag that only they set, so nobody says
+ * them. */
 void r010::door_break_ck()
 {
     VEC unused; /* not used */
@@ -119,46 +156,46 @@ void r010::door_break_ck()
         if (Game.get_pRoom()->get_gameFrameCnt() % DOOR_BREAK_INTERVAL == 0) {
             int num = 0;
             if (i == 0) {
-                if (pEmGroupInfo->get_old_NaviDisp(22))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_3))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(23))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_3 + 1))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(24))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_3 + 2))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(25))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_3 + 3))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(26))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_3 + 4))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(27))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_4))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(28))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_4 + 1))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(29))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_4 + 2))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(30))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_4 + 3))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(31))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_4 + 4))
                     num++;
             } else {
-                if (pEmGroupInfo->get_old_NaviDisp(12))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_1))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(13))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_1 + 1))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(14))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_1 + 2))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(15))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_1 + 3))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(16))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_1 + 4))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(17))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_2))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(18))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_2 + 1))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(19))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_2 + 2))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(20))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_2 + 3))
                     num++;
-                if (pEmGroupInfo->get_old_NaviDisp(21))
+                if (pEmGroupInfo->get_old_NaviDisp(UNIT_WAY_2 + 4))
                     num++;
             }
             pMon[i]->hit = 1;
@@ -191,8 +228,8 @@ void r010::door_break_ck()
                             effect_sys.emi_set(EFF_DOOR_BREAK, pScrSetWork->mdl[i * MDL_DOOR_NUM]->pos, pScrSetWork->mdl[i * MDL_DOOR_NUM]->ang, NULL, NULL, 0,
                                 cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                             if (Flg_ck(Sys.roomFlag, FLAG_DOOR_HIT)) {
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(202, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(203, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_DOOR_HIT_0, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_DOOR_HIT_1, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                                 Flg_on(Sys.roomFlag, FLAG_DOOR_HIT);
                             }
                             doorState[i]++;
@@ -201,7 +238,7 @@ void r010::door_break_ck()
                     case 1:
                         if (pMon[i]->hp < 25) {
                             if (Flg_ck(Sys.roomFlag, FLAG_DOOR_HALF)) {
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(204, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_DOOR_HALF, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                                 Flg_on(Sys.roomFlag, FLAG_DOOR_HALF);
                             }
                             doorState[i]++;
@@ -214,8 +251,8 @@ void r010::door_break_ck()
                             effect_sys.emi_set(EFF_DOOR_BREAK, pScrSetWork->mdl[i * MDL_DOOR_NUM]->pos, pScrSetWork->mdl[i * MDL_DOOR_NUM]->ang, NULL, NULL, 0,
                                 cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                             if (!Flg_ck(Sys.roomFlag, FLAG_DOOR_BROKEN)) {
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(205, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(206, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_DOOR_BROKEN_0, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_DOOR_BROKEN_1, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                                 Flg_on(Sys.roomFlag, FLAG_DOOR_BROKEN);
                             }
                             doorState[i]++;
@@ -224,9 +261,9 @@ void r010::door_break_ck()
                     case 3:
                         if (pMon[i]->hp < 5) {
                             if (Flg_ck(Sys.roomFlag, FLAG_DOOR_LAST)) {
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(207, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(208, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(209, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_DOOR_LAST_0, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_DOOR_LAST_1, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_DOOR_LAST_2, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                                 Flg_on(Sys.roomFlag, FLAG_DOOR_LAST);
                             }
                             doorState[i]++;
@@ -241,13 +278,13 @@ void r010::door_break_ck()
 
 void r010::r_Move()
 {
-    if (!Flg_ck(Sys.roomFlag, FLAG_BGM) && Flg_ck(Sys.roomFlag, FLAG_DOOR_BROKEN) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(203)) {
+    if (!Flg_ck(Sys.roomFlag, FLAG_BGM) && Flg_ck(Sys.roomFlag, FLAG_DOOR_BROKEN) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_DOOR_HIT_1)) {
         Scenario->change_StageBGM(37, 60, 70, 1);
         Flg_on(Sys.roomFlag, FLAG_BGM);
     }
     if (!Flg_ck(Sys.stopFlag, STOP_ENEMY))
         timer++;
-    if (!Flg_ck(Sys.roomFlag, FLAG_PANEL) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(201)) {
+    if (!Flg_ck(Sys.roomFlag, FLAG_PANEL) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_START_1)) {
         Scenario->setMissionPanel(10, 0);
         Flg_on(Sys.roomFlag, FLAG_PANEL);
     }
@@ -255,39 +292,39 @@ void r010::r_Move()
     if (!Flg_ck(Sys.stopFlag, STOP_ENEMY)) {
         Stage_timer++;
         if (Stage_timer == 3600)
-            Game.get_pRoom()->get_pCockpit()->sendMsg(210, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TIME_FIRST, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
         if (Stage_timer == TIME_LAST_MINUTE)
-            Game.get_pRoom()->get_pCockpit()->sendMsg(211, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TIME_LAST, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
         if (Stage_timer == 1200) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(214, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_WAVE_FIRST, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 0);
         }
         if (Stage_timer == 2400) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_WAVE, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 1);
         }
         if (Stage_timer == 3600) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_WAVE, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 2);
         }
         if (Stage_timer == 4800) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_WAVE, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 3);
         }
         if (Stage_timer == 6000) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_WAVE, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 4);
         }
         if (Stage_timer == 7800) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_WAVE, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 5);
         }
         if (Stage_timer == 9600) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_WAVE, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 6);
         }
         if (Stage_timer == 11400) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_WAVE, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 7);
         }
         if (Stage_timer == TIME_LAST_MINUTE)
@@ -299,108 +336,108 @@ void r010::r_Move()
         }
     }
     if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 0)) {
-        if (MSG_BEGUN(214)) {
+        if (MSG_BEGUN(MSG_WAVE_FIRST)) {
             Flg_off(Sys.roomFlag, FLAG_WAVE + 0);
             pEmGroupInfo->Event_RootStart_uniq(142, 2, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->Event_RootStart_uniq(168, 3, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
-            pEmGroupInfo->unitDispSet(17, 1);
-            pEmGroupInfo->unitNaviMapDispSet(17, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(17, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->unitDispSet(22, 1);
-            pEmGroupInfo->unitNaviMapDispSet(22, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(22, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_2, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_2, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_2, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_3, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_3, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_3, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     } else if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 1)) {
-        if (MSG_BEGUN(215)) {
+        if (MSG_BEGUN(MSG_WAVE)) {
             Flg_off(Sys.roomFlag, FLAG_WAVE + 1);
             pEmGroupInfo->Event_RootStart_uniq(121, 1, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->Event_RootStart_uniq(198, 4, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
-            pEmGroupInfo->unitDispSet(13, 1);
-            pEmGroupInfo->unitNaviMapDispSet(13, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(13, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->unitDispSet(28, 1);
-            pEmGroupInfo->unitNaviMapDispSet(28, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(28, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_1 + 1, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_1 + 1, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_1 + 1, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_4 + 1, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_4 + 1, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_4 + 1, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     } else if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 2)) {
-        if (MSG_BEGUN(215)) {
+        if (MSG_BEGUN(MSG_WAVE)) {
             Flg_off(Sys.roomFlag, FLAG_WAVE + 2);
             pEmGroupInfo->Event_RootStart_uniq(148, 2, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->Event_RootStart_uniq(173, 3, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
-            pEmGroupInfo->unitDispSet(18, 1);
-            pEmGroupInfo->unitNaviMapDispSet(18, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(18, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->unitDispSet(23, 1);
-            pEmGroupInfo->unitNaviMapDispSet(23, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(23, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_2 + 1, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_2 + 1, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_2 + 1, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_3 + 1, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_3 + 1, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_3 + 1, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     } else if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 3)) {
-        if (MSG_BEGUN(215)) {
+        if (MSG_BEGUN(MSG_WAVE)) {
             Flg_off(Sys.roomFlag, FLAG_WAVE + 3);
             pEmGroupInfo->Event_RootStart_uniq(126, 1, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->Event_RootStart_uniq(203, 4, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
-            pEmGroupInfo->unitDispSet(14, 1);
-            pEmGroupInfo->unitNaviMapDispSet(14, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(14, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->unitDispSet(29, 1);
-            pEmGroupInfo->unitNaviMapDispSet(29, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(29, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_1 + 2, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_1 + 2, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_1 + 2, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_4 + 2, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_4 + 2, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_4 + 2, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     } else if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 4)) {
-        if (MSG_BEGUN(215)) {
+        if (MSG_BEGUN(MSG_WAVE)) {
             Flg_off(Sys.roomFlag, FLAG_WAVE + 4);
             pEmGroupInfo->Event_RootStart_uniq(153, 2, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->Event_RootStart_uniq(178, 3, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
-            pEmGroupInfo->unitDispSet(19, 1);
-            pEmGroupInfo->unitNaviMapDispSet(19, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(19, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->unitDispSet(24, 1);
-            pEmGroupInfo->unitNaviMapDispSet(24, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(24, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_2 + 2, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_2 + 2, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_2 + 2, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_3 + 2, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_3 + 2, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_3 + 2, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     } else if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 5)) {
-        if (MSG_BEGUN(215)) {
+        if (MSG_BEGUN(MSG_WAVE)) {
             Flg_off(Sys.roomFlag, FLAG_WAVE + 5);
             pEmGroupInfo->Event_RootStart_uniq(131, 1, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->Event_RootStart_uniq(208, 4, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
-            pEmGroupInfo->unitDispSet(15, 1);
-            pEmGroupInfo->unitNaviMapDispSet(15, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(15, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->unitDispSet(30, 1);
-            pEmGroupInfo->unitNaviMapDispSet(30, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(30, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_1 + 3, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_1 + 3, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_1 + 3, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_4 + 3, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_4 + 3, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_4 + 3, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     } else if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 6)) {
-        if (MSG_BEGUN(215)) {
+        if (MSG_BEGUN(MSG_WAVE)) {
             Flg_off(Sys.roomFlag, FLAG_WAVE + 6);
             pEmGroupInfo->Event_RootStart_uniq(158, 2, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->Event_RootStart_uniq(183, 3, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
-            pEmGroupInfo->unitDispSet(20, 1);
-            pEmGroupInfo->unitNaviMapDispSet(20, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(20, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->unitDispSet(25, 1);
-            pEmGroupInfo->unitNaviMapDispSet(25, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(25, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_2 + 3, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_2 + 3, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_2 + 3, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_3 + 3, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_3 + 3, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_3 + 3, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     } else if (Flg_ck(Sys.roomFlag, FLAG_WAVE + 7)) {
-        if (MSG_BEGUN(215)) {
+        if (MSG_BEGUN(MSG_WAVE)) {
             Flg_off(Sys.roomFlag, FLAG_WAVE + 7);
             pEmGroupInfo->Event_RootStart_uniq(136, 1, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->Event_RootStart_uniq(213, 4, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->Event_RootStart_uniq(163, 2, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->Event_RootStart_uniq(188, 3, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
-            pEmGroupInfo->unitDispSet(16, 1);
-            pEmGroupInfo->unitNaviMapDispSet(16, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(16, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->unitDispSet(31, 1);
-            pEmGroupInfo->unitNaviMapDispSet(31, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(31, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->unitDispSet(21, 1);
-            pEmGroupInfo->unitNaviMapDispSet(21, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(21, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->unitDispSet(26, 1);
-            pEmGroupInfo->unitNaviMapDispSet(26, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(26, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_1 + 4, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_1 + 4, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_1 + 4, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_4 + 4, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_4 + 4, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_4 + 4, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_2 + 4, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_2 + 4, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_2 + 4, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->unitDispSet(UNIT_WAY_3 + 4, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_3 + 4, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_WAY_3 + 4, cEmGroupInfo::NAVI_EFFECT_BLINK);
         }
     }
     if (Game.get_pRoom()->get_pCockpit()->get_EventTimer()->isSetTimer() == 1
@@ -408,7 +445,7 @@ void r010::r_Move()
         && !Flg_ck(Sys.roomFlag, FLAG_TIME_END)) {
         Game.get_pRoom()->get_pCockpit()->get_EventTimer()->endTimer();
         Flg_on(Sys.roomFlag, FLAG_TIME_END);
-        Game.get_pRoom()->get_pCockpit()->sendMsg(212, 213, cCockpit::MSG_NONE);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TIME_END_0, MSG_TIME_END_1, cCockpit::MSG_NONE);
         if (!Flg_ck(Sys.roomFlag, ROOM_FLAG_LOSE))
             Flg_on(Sys.roomFlag, ROOM_FLAG_WIN);
     }
@@ -434,14 +471,14 @@ void r010::StartEvt_End()
     Game.get_pRoom()->get_pCockpit()->setMultiGaugeMax(doorHp);
     pEmGroupInfo->Event_RootStart_uniq(116, 1, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
     pEmGroupInfo->Event_RootStart_uniq(193, 4, cEmGroupInfo::ROOT_KEEP_WAY, ROOT_SPEED_DEFAULT);
-    pEmGroupInfo->unitDispSet(12, 1);
-    pEmGroupInfo->unitNaviMapDispSet(12, 1, 1);
-    pEmGroupInfo->setNaviMapEffect(12, cEmGroupInfo::NAVI_EFFECT_BLINK);
-    pEmGroupInfo->unitDispSet(27, 1);
-    pEmGroupInfo->unitNaviMapDispSet(27, 1, 1);
-    pEmGroupInfo->setNaviMapEffect(27, cEmGroupInfo::NAVI_EFFECT_BLINK);
-    pEmGroupInfo->unitNaviMapDispSet(10, 1, 0);
-    pEmGroupInfo->unitNaviMapDispSet(11, 1, 0);
+    pEmGroupInfo->unitDispSet(UNIT_WAY_1, 1);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_1, 1, 1);
+    pEmGroupInfo->setNaviMapEffect(UNIT_WAY_1, cEmGroupInfo::NAVI_EFFECT_BLINK);
+    pEmGroupInfo->unitDispSet(UNIT_WAY_4, 1);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_WAY_4, 1, 1);
+    pEmGroupInfo->setNaviMapEffect(UNIT_WAY_4, cEmGroupInfo::NAVI_EFFECT_BLINK);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_FRIEND_0, 1, 0);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_FRIEND_1, 1, 0);
     Stage_timer = 0;
 }
 

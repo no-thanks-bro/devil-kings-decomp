@@ -10,18 +10,55 @@
 #include "global.h"
 #include "sub.h"
 
-/* The units that the events move, and the enemy number of their leader. */
+/* The units and enemies that the events move. */
 enum
 {
+    UNIT_ARRIVE = 7,       /* 7 to 9: enemies, they appear when Akechi has reached his goal */
     UNIT_MIKATA = 10,
+    UNIT_MIKATA_APPR = 12, /* 12 to 15: friends */
     UNIT_AKECHI = 20,
+    UNIT_WARP = 28,        /* 28 and 29: enemies, see cEv00f_Akechi_Warp */
+    UNIT_ARRIVE_2 = 30,    /* 30 to 33: with UNIT_ARRIVE */
+    EM_BRIDGE = 115,
+    EM_MIKATA_MOVE = 217,
+    EM_GATE = 260,
+    EM_MIKATA_APPR = 420,
     EM_AKECHI = 567
 };
 
+/* The number of the bridge as a wall on the map (cEmGroupInfo::Set_MaviWall) */
+#define WALL_BRIDGE 0
+
+/* The messages of the room */
+enum
+{
+    MSG_START_0 = 200,
+    MSG_AIM = 201,       /* "Defeat Akechi!" */
+    MSG_START_2 = 202,
+    MSG_BRIDGE_0 = 203,  /* the bridge can be crossed */
+    MSG_BRIDGE_1 = 204,  /* Akechi says goodbye */
+    MSG_RIDE_0 = 205,    /* he is on his way to Devil's Point */
+    MSG_RIDE_1 = 206,
+    MSG_RIDE_2 = 207,
+    MSG_ARRIVE_0 = 209,  /* his men stand there */
+    MSG_ARRIVE_1 = 210,
+    MSG_ARRIVE_2 = 211,  /* no text */
+    MSG_HIT = 214,
+    MSG_APPR_0 = 215,    /* Akechi has been seen */
+    MSG_APPR_1 = 216
+};
+
+/* The sound of the water wheels */
+#define SE_SUISYA 0
+
+/* The water wheels turn half a degree in a frame. */
+#define SUISYA_SPEED 0.008726646f
+
 /* Akechi is still on his way. */
 int Akechi_root;
+/* Only set to 0. */
 int Panel_flag;
-/* Akechi has reached the bridge. */
+/* Akechi has reached his goal. */
 u8 Akechi_Arrive;
 /* Akechi has been met. */
 static u8 apprAkechi;
@@ -43,9 +80,9 @@ void cEv00f_BridgeOpen::Event_End()
     g_rScr->clipGame = 1;
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
     Scenario->call_GateOpMsg(1);
-    mdl = pScrSetWork->mdl[r00f::MDL_BRIDGE_0];
+    mdl = pScrSetWork->mdl[r00f::MDL_BRIDGE_WALL_0];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[r00f::MDL_BRIDGE_1];
+    mdl = pScrSetWork->mdl[r00f::MDL_BRIDGE_WALL_1];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r00f::MDL_BRIDGE_OPEN_0];
     mdl->Forced_Hide_Off();
@@ -55,21 +92,21 @@ void cEv00f_BridgeOpen::Event_End()
     mdl->Forced_Hide_Off();
     mdl = pScrSetWork->mdl[r00f::MDL_BRIDGE_OPEN_3];
     mdl->Forced_Hide_Off();
-    Game.get_pRoom()->get_pCockpit()->sendMsg(203, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(204, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_BRIDGE_0, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_BRIDGE_1, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     Flg_on(Sys.roomFlag, r00f::FLAG_PANEL);
 }
 
 void cEv00f_BridgeOpen::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(0, 0, true);
+    pEmGroupInfo->Set_MaviWall(WALL_BRIDGE, 0, true);
 }
 
 void cEv00f_GateOpen::Event_End()
 {
     cScrSetMdl *mdl;
 
-    mdl = pScrSetWork->mdl[r00f::MDL_GATE];
+    mdl = pScrSetWork->mdl[r00f::MDL_GATE_WALL];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[r00f::MDL_GATE_OPEN];
     mdl->Forced_Hide_Off();
@@ -78,15 +115,15 @@ void cEv00f_GateOpen::Event_End()
 
 void cEv00f_GateOpen::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r00f::MDL_GATE, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00f::MDL_GATE_WALL, 0, true);
 }
 
 void cEv00f_Akechi_Warp::Event_End()
 {
-    pEmGroupInfo->unitDispSet(28, 1);
-    pEmGroupInfo->unitDispSet(29, 1);
-    pEmGroupInfo->unitNaviMapDispSet(28, 1, 1);
-    pEmGroupInfo->unitNaviMapDispSet(29, 1, 1);
+    pEmGroupInfo->unitDispSet(UNIT_WARP, 1);
+    pEmGroupInfo->unitDispSet(UNIT_WARP + 1, 1);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_WARP, 1, 1);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_WARP + 1, 1, 1);
 }
 
 void cEv00f_Akechi_Arrive::Event_End()
@@ -95,7 +132,7 @@ void cEv00f_Akechi_Arrive::Event_End()
     pEmGroupInfo->Set_MaviGoal(0, Goal_Pos, 0);
     Scenario->revive_Hit_Obj_Event(r00f::FLAG_AKECHI_WARP, 0);
     Akechi_root = 0;
-    Game.get_pRoom()->get_pCockpit()->sendMsg(209, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_ARRIVE_0, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     Flg_on(Sys.roomFlag, r00f::FLAG_ARRIVE_MSG);
     if (!apprAkechi) {
         Scenario->revive_Chara_range(r00f::FLAG_APPR_AKECHI0, 0);
@@ -116,7 +153,7 @@ void cEv00f_ApprAkechi_0::Event_Init()
 void cEv00f_ApprAkechi_0::Event_End()
 {
     EmCtrl.emDrawMax = 16;
-    Game.get_pRoom()->get_pCockpit()->sendMsg(215, 216, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_APPR_0, MSG_APPR_1, cCockpit::MSG_NONE);
     apprAkechi = 1;
 }
 
@@ -161,9 +198,9 @@ void r00f::r_Initialize()
 {
     cScrSetMdl *mdl;
 
-    set_StMsg(200, -1);
-    set_StMsg(201, UNIT_AKECHI);
-    set_StMsg(202, -1);
+    set_StMsg(MSG_START_0, -1);
+    set_StMsg(MSG_AIM, UNIT_AKECHI);
+    set_StMsg(MSG_START_2, -1);
     set_All_Event_Num(10);
     set_Event(FLAG_BRIDGE_OPEN, &evBridgeOpen, 2256, 2330, NULL);
     set_Event(FLAG_GATE_OPEN, &evGateOpen, 2258, 2332, NULL);
@@ -177,11 +214,11 @@ void r00f::r_Initialize()
     set_Evt_Spflag(FLAG_DISA_AKECHI, cREvt::SPFLAG_LAST_EVENT, 1);
 
     CHRCHCKSETONLY deadOrAlive[5] = {
-        { 115, FLAG_BRIDGE_OPEN, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 260, FLAG_GATE_OPEN, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_BRIDGE, FLAG_BRIDGE_OPEN, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE, FLAG_GATE_OPEN, CHR_CHECK_ON | CHR_CHECK_KEY },
         { EM_AKECHI, FLAG_DISA_AKECHI, CHR_CHECK_ON },
-        { 217, FLAG_EVT_MIKATA_MOVE, CHR_CHECK_ON },
-        { 420, FLAG_EVT_MIKATA_APPR, CHR_CHECK_ON }
+        { EM_MIKATA_MOVE, FLAG_EVT_MIKATA_MOVE, CHR_CHECK_ON },
+        { EM_MIKATA_APPR, FLAG_EVT_MIKATA_APPR, CHR_CHECK_ON }
     };
     set_Dead_or_Alive(5, deadOrAlive);
 
@@ -191,7 +228,10 @@ void r00f::r_Initialize()
     };
     set_Chara_range(2, charaRange);
 
-    HOESETONLY hitObj[2] = { { FLAG_AKECHI_WARP, 16, HIT_OBJ_NORMAL }, { FLAG_HIT_MSG, 17, HIT_OBJ_ONCE } };
+    HOESETONLY hitObj[2] = {
+        { FLAG_AKECHI_WARP, MDL_HIT_WARP, HIT_OBJ_NORMAL },
+        { FLAG_HIT_MSG, MDL_HIT_MSG, HIT_OBJ_ONCE }
+    };
     set_Hit_Obj_Event(2, hitObj);
 
     GENESETONLY gene[5] = { { 583, 1 }, { 598, 2 }, { 613, 3 }, { 628, 4 }, { 643, 5 } };
@@ -200,15 +240,15 @@ void r00f::r_Initialize()
     ROOTMOVEONLY rootMove[2] = { { UNIT_AKECHI, 1, 0 }, { UNIT_MIKATA, 2, 0 } };
     set_Root_Move(2, rootMove);
 
-    mdl = pScrSetWork->mdl[MDL_BRIDGE_0];
+    mdl = pScrSetWork->mdl[MDL_BRIDGE_WALL_0];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[MDL_BRIDGE_1];
+    mdl = pScrSetWork->mdl[MDL_BRIDGE_WALL_1];
     mdl->Forced_Hide_On();
     VEC bridgePos = { 2903.5f, 0.0f, 3257.0f, 1.0f };
-    pEmGroupInfo->Set_MaviWall_Pos(0, 1, bridgePos, bridgePos[1], false);
-    mdl = pScrSetWork->mdl[MDL_GATE];
+    pEmGroupInfo->Set_MaviWall_Pos(WALL_BRIDGE, 1, bridgePos, bridgePos[1], false); /* the height as its angle, both 0 */
+    mdl = pScrSetWork->mdl[MDL_GATE_WALL];
     mdl->Forced_Hide_On();
-    pEmGroupInfo->Set_MaviWall(MDL_GATE, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_WALL, 1, false);
     mdl = pScrSetWork->mdl[MDL_BRIDGE_OPEN_0];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[MDL_BRIDGE_OPEN_2];
@@ -241,62 +281,62 @@ void r00f::r_Release()
 
 void r00f::r_Move()
 {
-    if (Akechi_root && get_Root_Move_flag(UNIT_AKECHI) == 2)
+    if (Akechi_root && get_Root_Move_flag(UNIT_AKECHI) == cEmGroupInfo::UNIT_ARRIVED)
         Flg_on(Sys.roomFlag, FLAG_AKECHI_ARRIVE);
     if (Flg_ck(Sys.roomFlag, FLAG_HIT_MSG)) {
-        call_Msg(214, 0);
+        call_Msg(MSG_HIT, 0);
         Flg_off(Sys.roomFlag, FLAG_HIT_MSG);
     }
-    if (Flg_ck(Sys.roomFlag, FLAG_PANEL) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(204)) {
+    if (Flg_ck(Sys.roomFlag, FLAG_PANEL) && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_BRIDGE_1)) {
         setPanel();
         Flg_off(Sys.roomFlag, FLAG_PANEL);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_ARRIVE_MSG)) {
-        if (MSG_BEGUN(209)) {
-            pEmGroupInfo->unitDispSet(7, 1);
-            pEmGroupInfo->unitDispSet(8, 1);
-            pEmGroupInfo->unitDispSet(9, 1);
-            pEmGroupInfo->unitDispSet(30, 1);
-            pEmGroupInfo->unitDispSet(31, 1);
-            pEmGroupInfo->unitDispSet(32, 1);
-            pEmGroupInfo->unitDispSet(33, 1);
-            pEmGroupInfo->unitNaviMapDispSet(7, 1, 1);
-            pEmGroupInfo->unitNaviMapDispSet(8, 1, 1);
-            pEmGroupInfo->unitNaviMapDispSet(9, 1, 1);
-            pEmGroupInfo->unitNaviMapDispSet(30, 1, 1);
-            pEmGroupInfo->unitNaviMapDispSet(31, 1, 1);
-            pEmGroupInfo->unitNaviMapDispSet(32, 1, 1);
-            pEmGroupInfo->unitNaviMapDispSet(33, 1, 1);
-            pEmGroupInfo->setNaviMapEffect(7, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->setNaviMapEffect(8, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->setNaviMapEffect(9, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->setNaviMapEffect(30, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->setNaviMapEffect(31, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->setNaviMapEffect(32, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            pEmGroupInfo->setNaviMapEffect(33, cEmGroupInfo::NAVI_EFFECT_BLINK);
-            Game.get_pRoom()->get_pCockpit()->sendMsg(210, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
-            Game.get_pRoom()->get_pCockpit()->sendMsg(211, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+        if (MSG_BEGUN(MSG_ARRIVE_0)) {
+            pEmGroupInfo->unitDispSet(UNIT_ARRIVE, 1);
+            pEmGroupInfo->unitDispSet(UNIT_ARRIVE + 1, 1);
+            pEmGroupInfo->unitDispSet(UNIT_ARRIVE + 2, 1);
+            pEmGroupInfo->unitDispSet(UNIT_ARRIVE_2, 1);
+            pEmGroupInfo->unitDispSet(UNIT_ARRIVE_2 + 1, 1);
+            pEmGroupInfo->unitDispSet(UNIT_ARRIVE_2 + 2, 1);
+            pEmGroupInfo->unitDispSet(UNIT_ARRIVE_2 + 3, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_ARRIVE, 1, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_ARRIVE + 1, 1, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_ARRIVE + 2, 1, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_ARRIVE_2, 1, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_ARRIVE_2 + 1, 1, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_ARRIVE_2 + 2, 1, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_ARRIVE_2 + 3, 1, 1);
+            pEmGroupInfo->setNaviMapEffect(UNIT_ARRIVE, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->setNaviMapEffect(UNIT_ARRIVE + 1, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->setNaviMapEffect(UNIT_ARRIVE + 2, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->setNaviMapEffect(UNIT_ARRIVE_2, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->setNaviMapEffect(UNIT_ARRIVE_2 + 1, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->setNaviMapEffect(UNIT_ARRIVE_2 + 2, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            pEmGroupInfo->setNaviMapEffect(UNIT_ARRIVE_2 + 3, cEmGroupInfo::NAVI_EFFECT_BLINK);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_ARRIVE_1, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_ARRIVE_2, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_off(Sys.roomFlag, FLAG_ARRIVE_MSG);
         }
     }
     if (Flg_ck(Sys.roomFlag, FLAG_MIKATA_MOVE)) {
-        if (MSG_BEGUN(510)) {
+        if (MSG_BEGUN(MSG_SINGUN_KAISI)) {
             Flg_off(Sys.roomFlag, FLAG_MIKATA_MOVE);
             pEmGroupInfo->Event_RootStart_Unit(UNIT_MIKATA, 2, 0, ROOT_SPEED_DEFAULT);
             pEmGroupInfo->setNaviMapEffect(UNIT_MIKATA, cEmGroupInfo::NAVI_EFFECT_SHORT);
         }
     }
     if (Flg_ck(Sys.roomFlag, FLAG_MIKATA_APPR)) {
-        if (MSG_BEGUN(499)) {
+        if (MSG_BEGUN(MSG_ENGUN_TOUTYAKU)) {
             Flg_off(Sys.roomFlag, FLAG_MIKATA_APPR);
-            pEmGroupInfo->unitDispSet(12, 1);
-            pEmGroupInfo->unitDispSet(13, 1);
-            pEmGroupInfo->unitDispSet(14, 1);
-            pEmGroupInfo->unitDispSet(15, 1);
-            pEmGroupInfo->unitNaviMapDispSet(12, 1, 1);
-            pEmGroupInfo->unitNaviMapDispSet(13, 1, 1);
-            pEmGroupInfo->unitNaviMapDispSet(14, 1, 1);
-            pEmGroupInfo->unitNaviMapDispSet(15, 1, 1);
+            pEmGroupInfo->unitDispSet(UNIT_MIKATA_APPR, 1);
+            pEmGroupInfo->unitDispSet(UNIT_MIKATA_APPR + 1, 1);
+            pEmGroupInfo->unitDispSet(UNIT_MIKATA_APPR + 2, 1);
+            pEmGroupInfo->unitDispSet(UNIT_MIKATA_APPR + 3, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_MIKATA_APPR, 1, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_MIKATA_APPR + 1, 1, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_MIKATA_APPR + 2, 1, 1);
+            pEmGroupInfo->unitNaviMapDispSet(UNIT_MIKATA_APPR + 3, 1, 1);
         }
     }
 }
@@ -307,15 +347,17 @@ void r00f::r_NotStopPause_Move()
         set_StageSE();
 }
 
+/* The panel; Akechi sets out for his goal. */
 void r00f::setPanel()
 {
     Scenario->setMissionPanel(9, 0);
     pEmGroupInfo->Set_MaviGoal(0, Goal_Pos, 1);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_AKECHI, 1, 0, ROOT_SPEED_DEFAULT);
     pEmGroupInfo->setNaviMapEffect(UNIT_AKECHI, cEmGroupInfo::NAVI_EFFECT_BLINK);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(205, UNIT_AKECHI, cCockpit::MSG_NONE);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(206, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(207, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    /* UNIT_AKECHI stands in the place of the next message: the common message 20 is said behind this one. */
+    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_RIDE_0, UNIT_AKECHI, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_RIDE_1, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_RIDE_2, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_AKECHI);
     info->flag &= ~cEmGroupInfo::EM_INFO_EVENT_WAIT;
     if (info->em)
@@ -328,7 +370,7 @@ void r00f::end_StMsg()
 
 void r00f::SuisyaMove()
 {
-    suisyaAngle += 0.008726646f;
+    suisyaAngle += SUISYA_SPEED;
     suisyaAngle = Adjust_theta(suisyaAngle);
     for (int i = 0; i < MDL_SUISYA_NUM; i++) {
         MTX rot;
@@ -336,7 +378,7 @@ void r00f::SuisyaMove()
         if (i == 0)
             dir = 1.0f;
         cParts *wheel = pScrSetWork->mdl[MDL_SUISYA + i]->getPartsPtr(0);
-        suisya[i].angle = Adjust_theta(suisya[i].angle + dir * 0.008726646f);
+        suisya[i].angle = Adjust_theta(suisya[i].angle + dir * SUISYA_SPEED);
         sceVu0RotMatrixZ(rot, unitMat, suisya[i].angle);
         capVu0MulMatrix2(wheel->getLMat2(), suisya[i].mat, rot);
         pScrSetWork->mdl[MDL_SUISYA + i]->Signal();
@@ -348,10 +390,11 @@ void r00f::set_StageSE()
     u32 frame = Sys.vsyncCount;
 
     if (frame >= stageSeFrame + 46) {
+        /* min x, max x, min z, max z */
         VEC square = { 2657.0f, 3100.0f, 2950.0f, 3174.0f };
         VEC pos = { 2859.0f, 102.0f, 2900.0f, 1.0f };
         if (isInternalSquare(square)) {
-            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), 0, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_SUISYA, pos, 0, 0, 0, 0);
             stageSeFrame = frame;
         }
     }

@@ -4,7 +4,7 @@
 #include "Damage.h"
 #include "RoomBase.h"
 
-/* The gate behind the player closes, and friends come to help. */
+/* The trap: the gate behind the player closes, and four units of enemies appear. */
 class cEv00E_000 : public cREvt
 {
 public:
@@ -13,7 +13,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The next gate closes. */
+/* The next gate closes: the war machine follows. */
 class cEv00E_001 : public cREvt
 {
 public:
@@ -21,7 +21,7 @@ public:
     virtual void Event_End();
 };
 
-/* The boss is beaten. */
+/* Xavier is beaten. */
 class cEv00E_002 : public cREvt
 {
 public:
@@ -29,7 +29,7 @@ public:
     virtual void Event_End();
 };
 
-/* The first commander is met. */
+/* The commander behind the trap is met. */
 class cEv00E_003 : public cREvt
 {
 public:
@@ -37,7 +37,7 @@ public:
     virtual void Event_End();
 };
 
-/* The second commander appears. */
+/* The war machine appears with two units. */
 class cEv00E_004 : public cREvt
 {
 public:
@@ -47,7 +47,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The boss is met; the last gate closes behind the player. */
+/* Xavier is met; the last gate closes behind the player. */
 class cEv00E_005 : public cREvt
 {
 public:
@@ -57,7 +57,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The four captains are beaten: the first gates open. */
+/* The four captains of the trap are beaten: the first two gates open. */
 class cEv00E_006 : public cREvt
 {
 public:
@@ -66,7 +66,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* A message, some time after event 3. */
+/* A message, five seconds after evApprCommander. */
 class cEv00E_007 : public cREvt
 {
 public:
@@ -74,7 +74,7 @@ public:
     virtual void Event_End();
 };
 
-/* The first commander is beaten: a gate opens. */
+/* The commander is beaten: a gate opens, and the war machine walks its round. */
 class cEv00E_008 : public cREvt
 {
 public:
@@ -83,7 +83,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The second commander is beaten: three gates open. */
+/* The war machine is beaten: three gates open. */
 class cEv00E_009 : public cREvt
 {
 public:
@@ -92,7 +92,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The two guards are beaten: the gate to the boss opens. */
+/* The two guards are beaten: the gate to Xavier opens. */
 class cEv00E_00A : public cREvt
 {
 public:
@@ -109,7 +109,7 @@ public:
     virtual void Event_End();
 };
 
-/* The boss has only half of his life left; nothing happens. */
+/* Xavier has only half of his life left; nothing happens. */
 class cEv00E_00C : public cREvt
 {
 public:
@@ -117,7 +117,7 @@ public:
     virtual void Event_End();
 };
 
-/* The player comes to a certain place: two more units appear. */
+/* The player comes near the last gate: its two guards appear. */
 class cEv00E_00D : public cREvt
 {
 public:
@@ -125,7 +125,7 @@ public:
     virtual void Event_End();
 };
 
-/* The castle with the cogwheels and the water. */
+/* The castle of Xavier, with its cogwheels and the water: a trap, a war machine, two guards, then he himself. */
 class r00e : public RoomBase
 {
 public:
@@ -177,32 +177,48 @@ public:
         MDL_GATE_6 = 18,
         MDL_GATE_6_OPEN = 19,
         MDL_GATE_6_WALL = 20,
+        /* the player passes them: what is in sight (FLAG_DISP), */
+        MDL_DISP_A = 21, /* 21 to 24 */
+        MDL_DISP_B = 27, /* 27 and 28 */
         MDL_BIG_GEAR = 29,
         MDL_SMALL_GEAR = 34,
+        /* and three events */
+        MDL_HIT_TRAP = 49,
+        MDL_HIT_GATE_3 = 50,
+        MDL_HIT_GUARDS = 51,
         MDL_END = 0xffff
     };
     /* The events and states of the room (SYSTEM_WORK::roomFlag). */
     enum FLAG
     {
-        FLAG_COMMANDER_1 = 4,    /* events that other places start */
+        /* each of these starts the event of its number (set_Event) */
+        FLAG_TRAP = 0,
+        FLAG_GATE_3_CLOSE = 1,
+        FLAG_DISA_XAVIER = 2,
+        FLAG_APPR_COMMANDER = 3,
+        FLAG_MACHINE_APPEAR = 4,
+        FLAG_APPR_XAVIER = 5,
         FLAG_CAPTAINS_BEATEN = 6,
         FLAG_MSG = 7,
+        FLAG_DISA_COMMANDER = 8,
+        FLAG_DISA_MACHINE = 9,
         FLAG_GUARDS_BEATEN = 10,
         FLAG_WIN = 11,
-        FLAG_BOSS_HALF = 12,
+        FLAG_XAVIER_HALF = 12,
+        FLAG_GUARDS_APPEAR = 13,
         FLAG_GUARD_DIE_0 = 32,   /* the two guards of the last gate */
         FLAG_GUARD_DIE_1 = 33,
         FLAG_GUARD_DIE_END = 35, /* both are beaten, the event was started */
-        FLAG_CAPTAIN_DIE_0 = 36, /* the four captains at the beginning */
+        FLAG_CAPTAIN_DIE_0 = 36, /* the four captains of the trap */
         FLAG_CAPTAIN_DIE_1 = 37,
         FLAG_CAPTAIN_DIE_2 = 38,
         FLAG_CAPTAIN_DIE_3 = 39,
-        FLAG_CAPTAIN_DIE_END = 40,
-        FLAG_BOSS_HALF_END = 41,
+        FLAG_CAPTAIN_DIE_END = 40, /* all are beaten, the event was started */
+        FLAG_XAVIER_HALF_END = 41, /* the same for evXavierHalf */
         FLAG_DISP = 42,          /* 42 to 47: the player passes a place, see dispTbl */
-        FLAG_GEAR_HIDE = 44,
+        FLAG_GEAR_HIDE = 44,     /* two of them: the cogwheels are out of sight, or in sight again */
         FLAG_GEAR_SHOW = 45,
-        FLAG_ENEMY_DIE = 48,     /* 48 to 53: one of the units beside the boss is beaten */
+        FLAG_ENEMY_DIE = 48,     /* 48 to 53: one of the units beside Xavier is beaten */
         FLAG_BOSS_FIGHT = 54     /* these units come one after the other */
     };
 
@@ -213,7 +229,7 @@ private:
         MTX mat;   /* 0x00: before it turns */
         f32 angle; /* 0x40 */
     };
-    /* A unit that fights beside the boss. */
+    /* A unit that fights beside Xavier. */
     enum BOSS_UNIT_STATE
     {
         BOSS_UNIT_WAIT = 0,
@@ -232,20 +248,20 @@ private:
 
     GEAR bigGear[BIG_GEAR_NUM][BIG_GEAR_PARTS_NUM]; /* 0x290 */
     GEAR smallGear[SMALL_GEAR_NUM];             /* 0x740 */
-    cEv00E_000 ev000;                           /* 0xBF0 */
-    cEv00E_001 ev001;                           /* 0xC20 */
-    cEv00E_002 ev002;                           /* 0xC50 */
-    cEv00E_003 ev003;                           /* 0xC80 */
-    cEv00E_004 ev004;                           /* 0xCB0 */
-    cEv00E_005 ev005;                           /* 0xCE0 */
-    cEv00E_006 ev006;                           /* 0xD10 */
-    cEv00E_007 ev007;                           /* 0xD40 */
-    cEv00E_008 ev008;                           /* 0xD70 */
-    cEv00E_009 ev009;                           /* 0xDA0 */
-    cEv00E_00A ev00A;                           /* 0xDD0 */
-    cEv00E_00B ev00B;                           /* 0xE00 */
-    cEv00E_00C ev00C;                           /* 0xE30 */
-    cEv00E_00D ev00D;                           /* 0xE60 */
+    cEv00E_000 evTrap;                          /* 0xBF0 */
+    cEv00E_001 evGate3Close;                    /* 0xC20 */
+    cEv00E_002 evDisaXavier;                    /* 0xC50 */
+    cEv00E_003 evApprCommander;                 /* 0xC80 */
+    cEv00E_004 evMachineAppear;                 /* 0xCB0 */
+    cEv00E_005 evApprXavier;                    /* 0xCE0 */
+    cEv00E_006 evCaptainsBeaten;                /* 0xD10 */
+    cEv00E_007 evMsg;                           /* 0xD40 */
+    cEv00E_008 evDisaCommander;                 /* 0xD70 */
+    cEv00E_009 evDisaMachine;                   /* 0xDA0 */
+    cEv00E_00A evGuardsBeaten;                  /* 0xDD0 */
+    cEv00E_00B evWin;                           /* 0xE00 */
+    cEv00E_00C evXavierHalf;                    /* 0xE30 */
+    cEv00E_00D evGuardsAppear;                  /* 0xE60 */
     ATK_CK_WORK bigGearAtk;                     /* 0xE90 */
     ATK_CK_WORK smallGearAtk;                   /* 0xEC8 */
     f32 bigGearSpeedMax;                        /* 0xF00: the speed can swing between two values */

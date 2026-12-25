@@ -15,29 +15,47 @@ enum
 {
     UNIT_MATSU = 8,
     UNIT_TOSHIIE = 9,
-    UNIT_RESCUE_0 = 14,
+    UNIT_RESCUE_0 = 14, /* friends, see checkRescue() */
     UNIT_RESCUE_1 = 15,
     UNIT_RESCUE_2 = 16,
-    UNIT_MOVE = 25, /* marches as soon as a gate is open */
+    UNIT_MACHINE = 25, /* the war machine; it walks its round as soon as a gate is open */
+    EM_GATE_0 = 0,
+    EM_GATE_1 = 84,
+    EM_GATE_2 = 85,
     EM_MATSU = 199,
     EM_TOSHIIE = 200,
-    EM_LAST = 359
+    EM_MACHINE = 359
 };
 
 /* The music of the scenes. */
 enum
 {
-    BGM_LAST = 42,
+    BGM_APART = 42, /* one of the two is met, both still live */
     BGM_TOSHIIE_ALONE = 49,
     BGM_COUPLE = 50
 };
 
-/* The last message of a group: something happens after it. */
+/* The messages of the room */
 enum
 {
-    MSG_START_LAST = 204,
-    MSG_COUPLE_LAST = 207,
-    MSG_MEET = 214
+    MSG_START_0 = 200, /* Toshiie and Matsu look for each other */
+    MSG_START_1 = 201,
+    MSG_START_2 = 202, /* no text */
+    MSG_START_LAST = 204, /* no text */
+    MSG_COUPLE_0 = 205, /* both have set out */
+    MSG_COUPLE_1 = 206, /* no text */
+    MSG_COUPLE_LAST = 207, /* they must not come together */
+    MSG_WAY_0_0 = 208, /* they call each other */
+    MSG_WAY_0_1 = 209, /* no text */
+    MSG_WAY_0_2 = 210,
+    MSG_WAY_1_0 = 211,
+    MSG_WAY_1_1 = 212, /* they will meet very soon */
+    MSG_WAY_1_2 = 213,
+    MSG_MEET = 214,
+    MSG_MET_1 = 216, /* no text */
+    MSG_MET_0 = 217, /* they are together */
+    MSG_MET_2 = 218,
+    MSG_MATSU_DIE = 219 /* Toshiie: no time to weep for anyone */
 };
 
 /* The sounds of the surroundings; m_squarePosTbl says where. */
@@ -102,13 +120,14 @@ VEC r00d::m_squarePosTbl[SQUARE_NUM] = {
     { 2010.0f, 3440.0f, 1780.0f, 2590.0f }
 };
 
-/* Those who wait for the player until their scene. */
-static u32 waitEmId[] = { EM_LAST, EM_TOSHIIE, EM_MATSU };
+/* set_Chara_range() has let these wait until the player comes near; they shall act before that. */
+static u32 waitEmId[] = { EM_MACHINE, EM_TOSHIIE, EM_MATSU };
 
 cEmGroupInfo::EM_INFO *matsu_ptr;
 cEmGroupInfo::EM_INFO *toshiie_ptr;
 /* The snow falls now. */
 u16 yuki_flg;
+/* Only set to 0. */
 s16 yuki_r_no;
 /* So many frames until it may begin or end. */
 s16 yuki_timer;
@@ -119,7 +138,7 @@ void cEv00D_000::Event_End()
 
     mdl = pScrSetWork->mdl[r00d::MDL_GATE_0_OPEN];
     mdl->Forced_Hide_Off();
-    mdl = pScrSetWork->mdl[r00d::MDL_GATE_0_CLOSED];
+    mdl = pScrSetWork->mdl[r00d::MDL_GATE_0];
     mdl->Forced_Hide_On();
     Scenario->call_GateOpMsg(1);
     Flg_on(Sys.roomFlag, r00d::FLAG_GATE_OPEN);
@@ -127,7 +146,7 @@ void cEv00D_000::Event_End()
 
 void cEv00D_000::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r00d::MDL_GATE_0, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00d::MDL_GATE_0_WALL, 0, true);
 }
 
 void cEv00D_001::Event_End()
@@ -136,7 +155,7 @@ void cEv00D_001::Event_End()
 
     mdl = pScrSetWork->mdl[r00d::MDL_GATE_1_OPEN];
     mdl->Forced_Hide_Off();
-    mdl = pScrSetWork->mdl[r00d::MDL_GATE_1_CLOSED];
+    mdl = pScrSetWork->mdl[r00d::MDL_GATE_1];
     mdl->Forced_Hide_On();
     Scenario->call_GateOpMsg(2);
     Flg_on(Sys.roomFlag, r00d::FLAG_GATE_OPEN);
@@ -144,7 +163,7 @@ void cEv00D_001::Event_End()
 
 void cEv00D_001::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r00d::MDL_GATE_1, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00d::MDL_GATE_1_WALL, 0, true);
 }
 
 void cEv00D_002::Event_End()
@@ -153,20 +172,20 @@ void cEv00D_002::Event_End()
 
     mdl = pScrSetWork->mdl[r00d::MDL_GATE_2_OPEN];
     mdl->Forced_Hide_Off();
-    mdl = pScrSetWork->mdl[r00d::MDL_GATE_2_CLOSED];
+    mdl = pScrSetWork->mdl[r00d::MDL_GATE_2];
     mdl->Forced_Hide_On();
     Scenario->call_GateOpMsg(3);
 }
 
 void cEv00D_002::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r00d::MDL_GATE_2, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00d::MDL_GATE_2_WALL, 0, true);
 }
 
 void cEv00D_003::Event_End()
 {
-    Scenario->call_Msg(205, 0);
-    Scenario->call_Msg(206, 0);
+    Scenario->call_Msg(MSG_COUPLE_0, 0);
+    Scenario->call_Msg(MSG_COUPLE_1, 0);
     Scenario->call_Msg(MSG_COUPLE_LAST, 0);
     Flg_on(Sys.roomFlag, r00d::FLAG_COUPLE_MSG);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_TOSHIIE, 2, 0, 0.32f);
@@ -175,7 +194,7 @@ void cEv00D_003::Event_End()
     pEmGroupInfo->setNaviMapEffect(UNIT_MATSU, cEmGroupInfo::NAVI_EFFECT_BLINK);
     Scenario->Set_TimeEvent(r00d::FLAG_COUPLE_WAY_0, 2100);
     Scenario->Set_TimeEvent(r00d::FLAG_COUPLE_WAY_1, 4200);
-    VEC pos = { 1262.0f, 199.0f, 2134.0f, 0.0f };
+    VEC pos = { 1262.0f, 199.0f, 2134.0f, 0.0f }; /* where they will meet */
     Game.get_pRoom()->get_pCockpit()->setMapCouple(UNIT_TOSHIIE, pos);
 }
 
@@ -183,9 +202,9 @@ void cEv00D_004::Event_End()
 {
     if (pEmGroupInfo->is_Target_Pl(matsu_ptr) != 1 && pEmGroupInfo->is_Target_Pl(toshiie_ptr) != 1 &&
         !Flg_ck(Sys.roomFlag, r00d::FLAG_MATSU_DIE) && !Flg_ck(Sys.roomFlag, r00d::FLAG_MET)) {
-        Scenario->call_Msg(208, 0);
-        Scenario->call_Msg(209, 0);
-        Scenario->call_Msg(210, 0);
+        Scenario->call_Msg(MSG_WAY_0_0, 0);
+        Scenario->call_Msg(MSG_WAY_0_1, 0);
+        Scenario->call_Msg(MSG_WAY_0_2, 0);
     }
 }
 
@@ -193,9 +212,9 @@ void cEv00D_005::Event_End()
 {
     if (pEmGroupInfo->is_Target_Pl(matsu_ptr) != 1 && pEmGroupInfo->is_Target_Pl(toshiie_ptr) != 1 &&
         !Flg_ck(Sys.roomFlag, r00d::FLAG_MATSU_DIE) && !Flg_ck(Sys.roomFlag, r00d::FLAG_MET)) {
-        Scenario->call_Msg(211, 0);
-        Scenario->call_Msg(212, 0);
-        Scenario->call_Msg(213, 0);
+        Scenario->call_Msg(MSG_WAY_1_0, 0);
+        Scenario->call_Msg(MSG_WAY_1_1, 0);
+        Scenario->call_Msg(MSG_WAY_1_2, 0);
     }
 }
 
@@ -222,9 +241,9 @@ void cEv00D_007::Event_Init()
 
 void cEv00D_007::Event_End()
 {
-    Scenario->call_Msg(217, 0);
-    Scenario->call_Msg(216, 0);
-    Scenario->call_Msg(218, 0);
+    Scenario->call_Msg(MSG_MET_0, 0);
+    Scenario->call_Msg(MSG_MET_1, 0);
+    Scenario->call_Msg(MSG_MET_2, 0);
     Game.get_pRoom()->get_pCockpit()->endMapCouple(UNIT_TOSHIIE);
     Flg_on(Sys.roomFlag, r00d::FLAG_AREA_RESET_REQ);
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
@@ -246,7 +265,7 @@ void cEv00D_008::Event_End()
 
 void cEv00D_009::Event_Init()
 {
-    dynamic_cast<r00d *>(Scenario.room)->BgmReq(BGM_LAST, 100, 180);
+    dynamic_cast<r00d *>(Scenario.room)->BgmReq(BGM_APART, 100, 180);
     Flg_on(Sys.roomFlag, r00d::FLAG_AREA_ALL_REQ);
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 0);
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_MATSU);
@@ -266,7 +285,7 @@ void cEv00D_009::Event_End()
 
 void cEv00D_00A::Event_Init()
 {
-    dynamic_cast<r00d *>(Scenario.room)->BgmReq(BGM_LAST, 100, 220);
+    dynamic_cast<r00d *>(Scenario.room)->BgmReq(BGM_APART, 100, 220);
     Flg_on(Sys.roomFlag, r00d::FLAG_AREA_ALL_REQ);
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 0);
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_MATSU);
@@ -297,7 +316,7 @@ void cEv00D_00B::Event_End()
 void cEv00D_00C::Event_End()
 {
     Flg_on(Sys.roomFlag, r00d::FLAG_MATSU_DIE);
-    Scenario->call_Msg(219, 0);
+    Scenario->call_Msg(MSG_MATSU_DIE, 0);
 }
 
 void cEv00D_00D::Event_End()
@@ -317,46 +336,48 @@ r00d::~r00d()
 void r00d::r_Initialize()
 {
     set_All_Event_Num(14);
-    set_Event(FLAG_GATE_0, &ev000, 2238, 2321, NULL);
-    set_Event(FLAG_GATE_1, &ev001, 2240, 2322, NULL);
-    set_Event(FLAG_GATE_2, &ev002, 2242, 2323, NULL);
-    set_Event(FLAG_COUPLE_START, &ev003, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_COUPLE_WAY_0, &ev004, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_COUPLE_WAY_1, &ev005, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_COUPLE_MEET, &ev006, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_APPR_COUPLE, &ev007, 2150, 2380, NULL);
-    set_Event(FLAG_APPR_TOSHIIE_ALONE, &ev008, 2146, 2378, NULL);
-    set_Event(FLAG_APPR_TOSHIIE, &ev009, 2144, 2377, NULL);
-    set_Event(FLAG_APPR_MATSU, &ev00A, 2148, 2379, NULL);
-    set_Event(FLAG_APPR_LAST, &ev00B, 2152, 2381, NULL);
-    set_Event(FLAG_DISA_MATSU, &ev00C, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_DISA_TOSHIIE, &ev00D, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_GATE_0, &evGate0, 2238, 2321, NULL);
+    set_Event(FLAG_GATE_1, &evGate1, 2240, 2322, NULL);
+    set_Event(FLAG_GATE_2, &evGate2, 2242, 2323, NULL);
+    set_Event(FLAG_COUPLE_START, &evCoupleStart, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_COUPLE_WAY_0, &evCoupleWay0, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_COUPLE_WAY_1, &evCoupleWay1, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_COUPLE_MEET, &evCoupleMeet, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_APPR_COUPLE, &evApprCouple, 2150, 2380, NULL);
+    set_Event(FLAG_APPR_TOSHIIE_ALONE, &evApprToshiieAlone, 2146, 2378, NULL);
+    set_Event(FLAG_APPR_TOSHIIE, &evApprToshiie, 2144, 2377, NULL);
+    set_Event(FLAG_APPR_MATSU, &evApprMatsu, 2148, 2379, NULL);
+    set_Event(FLAG_APPR_MACHINE, &evApprMachine, 2152, 2381, NULL);
+    set_Event(FLAG_DISA_MATSU, &evDisaMatsu, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DISA_TOSHIIE, &evDisaToshiie, 0xffffffff, 0xffffffff, NULL);
     set_Evt_Spflag(FLAG_DISA_TOSHIIE, cREvt::SPFLAG_LAST_EVENT, 1);
 
     HOESETONLY hitObj[9] = {
-        { FLAG_AREA_SW + 0, 1, HIT_OBJ_NORMAL },
-        { FLAG_AREA_SW + 1, 2, HIT_OBJ_NORMAL },
-        { FLAG_AREA_SW + 2, 3, HIT_OBJ_NORMAL },
-        { FLAG_AREA_SW + 3, 4, HIT_OBJ_NORMAL },
-        { FLAG_AREA_SW + 4, 31, HIT_OBJ_NORMAL },
-        { FLAG_AREA_SW + 5, 32, HIT_OBJ_NORMAL },
-        { FLAG_AREA_SW + 6, 33, HIT_OBJ_NORMAL },
-        { FLAG_AREA_SW + 7, 34, HIT_OBJ_NORMAL },
-        { FLAG_AREA_SW + 8, 35, HIT_OBJ_NORMAL }
+        { FLAG_AREA_SW + 0, MDL_AREA_SW_A + 0, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 1, MDL_AREA_SW_A + 1, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 2, MDL_AREA_SW_A + 2, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 3, MDL_AREA_SW_A + 3, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 4, MDL_AREA_SW_B + 0, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 5, MDL_AREA_SW_B + 1, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 6, MDL_AREA_SW_B + 2, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 7, MDL_AREA_SW_B + 3, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 8, MDL_AREA_SW_B + 4, HIT_OBJ_NORMAL }
     };
     set_Hit_Obj_Event(9, hitObj);
 
     GENESETONLY gene[3] = { { 254, 1 }, { 265, 2 }, { 276, 3 } };
     set_Generater(3, gene);
 
-    u8 hideMdl[] = { MDL_GATE_0_OPEN, MDL_GATE_0, MDL_GATE_1_OPEN, MDL_GATE_1, MDL_GATE_2_OPEN, MDL_GATE_2, 0xff };
+    u8 hideMdl[] = {
+        MDL_GATE_0_OPEN, MDL_GATE_0_WALL, MDL_GATE_1_OPEN, MDL_GATE_1_WALL, MDL_GATE_2_OPEN, MDL_GATE_2_WALL, 0xff
+    };
     for (u8 i = 0; hideMdl[i] != 0xff; i++)
         pScrSetWork->mdl[hideMdl[i]]->Forced_Hide_On();
 
     CHRCHCKSETONLY deadOrAlive[8] = {
-        { 0, FLAG_GATE_0, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 84, FLAG_GATE_1, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { 85, FLAG_GATE_2, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE_0, FLAG_GATE_0, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE_1, FLAG_GATE_1, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE_2, FLAG_GATE_2, CHR_CHECK_ON | CHR_CHECK_KEY },
         { EM_MATSU, FLAG_DISA_MATSU, CHR_CHECK_ON },
         { EM_TOSHIIE, FLAG_DISA_TOSHIIE, CHR_CHECK_ON },
         { 119, FLAG_DIE_0, CHR_CHECK_ON },
@@ -368,13 +389,13 @@ void r00d::r_Initialize()
     CHRCHCKSETONLY charaRange[3] = {
         { EM_TOSHIIE, FLAG_NEAR_TOSHIIE, CHR_CHECK_ON },
         { EM_MATSU, FLAG_NEAR_MATSU, CHR_CHECK_ON },
-        { EM_LAST, FLAG_APPR_LAST, CHR_CHECK_ON }
+        { EM_MACHINE, FLAG_APPR_MACHINE, CHR_CHECK_ON }
     };
     set_Chara_range(3, charaRange);
 
-    pEmGroupInfo->Set_MaviWall(MDL_GATE_0, 1, false);
-    pEmGroupInfo->Set_MaviWall(MDL_GATE_1, 1, false);
-    pEmGroupInfo->Set_MaviWall(MDL_GATE_2, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_0_WALL, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_1_WALL, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_2_WALL, 1, false);
 
     ROOTMOVEONLY rootMove[2] = { { UNIT_MATSU, 1, 0 }, { UNIT_TOSHIIE, 2, 0 } };
     set_Root_Move(2, rootMove);
@@ -393,7 +414,7 @@ void r00d::r_Initialize()
                 info->em->emflg &= ~EMFLG_EVENT_WAIT;
         }
     }
-    pEmGroupInfo->unitNaviMapDispSet(UNIT_MOVE, 1, 0);
+    pEmGroupInfo->unitNaviMapDispSet(UNIT_MACHINE, 1, 0);
     Scenario->set_SpecialMission(1);
     yuki_flg = 0;
     yuki_r_no = 0;
@@ -410,9 +431,9 @@ void r00d::StartEvt_Init()
 
 void r00d::StartEvt_End()
 {
-    Scenario->call_Msg(200, 0);
-    Scenario->call_Msg(201, 0);
-    Scenario->call_Msg(202, 0);
+    Scenario->call_Msg(MSG_START_0, 0);
+    Scenario->call_Msg(MSG_START_1, 0);
+    Scenario->call_Msg(MSG_START_2, 0);
     Scenario->call_Msg(MSG_START_LAST, 0);
     Flg_on(Sys.roomFlag, FLAG_START_MSG);
 }
@@ -491,9 +512,9 @@ void r00d::r_Move()
         Cancel_TimeEvent(FLAG_COUPLE_WAY_1);
         Scenario->revive_Chara_range(FLAG_NEAR_MATSU, 0);
     }
-    if (!Flg_ck(Sys.roomFlag, FLAG_UNIT_MOVE) && Flg_ck(Sys.roomFlag, FLAG_GATE_OPEN)) {
-        Flg_on(Sys.roomFlag, FLAG_UNIT_MOVE);
-        pEmGroupInfo->Event_RootStart_Unit(UNIT_MOVE, 3, 6, 0.5f);
+    if (!Flg_ck(Sys.roomFlag, FLAG_MACHINE_MOVE) && Flg_ck(Sys.roomFlag, FLAG_GATE_OPEN)) {
+        Flg_on(Sys.roomFlag, FLAG_MACHINE_MOVE);
+        pEmGroupInfo->Event_RootStart_Unit(UNIT_MACHINE, 3, cEmGroupInfo::ROOT_LOOP | cEmGroupInfo::ROOT_NO_WARP, 0.5f);
     }
     disp_control();
     checkRescue();
@@ -646,7 +667,8 @@ void r00d::SEMove()
     seTimer = now;
 }
 
-/* When a commander is beaten, friends may come, three times out of four. */
+/* When an officer is beaten friends may come, three times out of four. The first one can bring unit 0, each of the other
+ * two the units 1 and 2. */
 void r00d::checkRescue()
 {
     int engun = 0;

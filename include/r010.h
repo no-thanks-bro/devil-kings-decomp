@@ -12,7 +12,8 @@ public:
     virtual void Event_End();
 };
 
-/* The battle in which two doors must be held until the time is over. */
+/* The night attack on Shingen's castle: two doors must be held for four minutes. Every wave of enemies goes to both of
+ * them; a gauge shows how much the doors still bear. */
 class r010 : public RoomBase
 {
 public:
@@ -31,7 +32,7 @@ public:
     enum
     {
         DOOR_NUM = 2,
-        TIME_LAST_MINUTE = 10800 /* Stage_timer: from now on the clock is shown */
+        TIME_LAST_MINUTE = 10800 /* Stage_timer: from now on the clock is shown, one minute is left */
     };
     /* The models of the room (cScrSet::mdl): three for each door, only one of them is shown. */
     enum MDL
@@ -46,14 +47,14 @@ public:
     /* The states of the room (SYSTEM_WORK::roomFlag). */
     enum FLAG
     {
-        FLAG_END = 0,
-        FLAG_DOOR_HIT = 2,    /* the messages about the doors */
+        FLAG_END = 0,         /* starts the event */
+        FLAG_DOOR_HIT = 2,    /* the messages about the doors were called */
         FLAG_DOOR_HALF = 3,
         FLAG_DOOR_BROKEN = 4,
         FLAG_DOOR_LAST = 5,
-        FLAG_TIME_END = 6,
-        FLAG_BGM = 7,
-        FLAG_PANEL = 8,
+        FLAG_TIME_END = 6,    /* the doors have held */
+        FLAG_BGM = 7,         /* the music has changed: a door is broken */
+        FLAG_PANEL = 8,       /* the panel at the start was called */
         FLAG_WAVE = 9         /* 9 to 16: the next enemies come as soon as their message is shown */
     };
 
@@ -61,8 +62,8 @@ private:
     cEv010_END evEnd;        /* 0x290 */
     u32 doorState[DOOR_NUM]; /* 0x2C0: 0 = whole, one more for each message */
     VEC doorPos[DOOR_NUM];   /* 0x2D0 */
-    int timer;               /* 0x2F0 */
-    int voiceNo;             /* 0x2F4 */
+    int timer;               /* 0x2F0: only counted, Stage_timer is used */
+    int voiceNo;             /* 0x2F4: the next one of VOICE_NUM */
     int doorHp;              /* 0x2F8: of both doors together */
 };
 
