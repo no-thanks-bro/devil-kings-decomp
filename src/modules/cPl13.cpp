@@ -24,7 +24,7 @@
 enum
 {
     MOT_WIND = 130,
-    MOT_WIND_RUN = 131, /* three of them, chosen by cPl13::mode_step */
+    MOT_WIND_RUN = 131, /* three of them by cPl13::mode_step; that is always 2 here, so the last one */
     MOT_WIND_END = 134,
     MOT_FOREST = 140,
     MOT_FOREST_END = 141,
@@ -41,7 +41,7 @@ enum
 enum
 {
     EFF_WIND = 0x3D3,
-    EFF_WIND_WEP = 0x3D4, /* one of three, chosen by cPl13::mode_step */
+    EFF_WIND_WEP = 0x3D4, /* one of three by cPl13::mode_step; that is always 2 here, so EFF_WIND_WEP_3 */
     EFF_WIND_BODY = 0x3D5,
     EFF_MOUNTAIN_WEP = 0x3D9,
     EFF_MOUNTAIN = 0x3DA,
@@ -608,7 +608,7 @@ void cPl13::r1_lAttackBack()
     }
 }
 
-/* Attacks with the left hand again and again as long as the button is pressed; seqFreeChk() makes the hits. */
+/* Attacks with the left hand; it goes on as long as the button is pressed again in every round. seqFreeChk() makes the hits. */
 void cPl13::r1_l2Attack()
 {
     setAttackType(CPL_ATK_TYPE_L2);
@@ -1054,9 +1054,10 @@ void cPl13::r1_Attack_ryuha9()
     checkPadChangeAction(&seq);
 }
 
-/* Ends the mode. An attack in front of the player (frames 57 to 59) and one with a long range (frames 61 to 67); then things
-   fall from the sky in front of the camera and hit there (frames 247 to 412), and the spear hits too; the last attack has
-   the longest range (frames 424 to 432). */
+/* Ends the mode. An attack close around the player (frames 57 to 59) and one with a long range (frames 61 to 67);
+   then beams fall from the sky in front of the camera, and every frame an attack hits at random positions there, not
+   those of the beams (frames 247 to 412); the spear hits too. The last attack has the longest range (frames 424 to 432).
+   */
 void cPl13::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;

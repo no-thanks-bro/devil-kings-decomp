@@ -85,7 +85,7 @@ enum
 {
     WEP_SWORD,
     WEP_SAYA,  /* the sheath */
-    WEP_SAYA_2 /* the sheath with the sword in it */
+    WEP_SAYA_2 /* the sheath with the sword in it; with weapon 5 it is always shown and WEP_SAYA never */
 };
 
 static ATK_PARAM atkParam[] = {
@@ -616,7 +616,7 @@ void cPl14::r1_Attack_ryuha1()
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (motFramePassCheck(15.0f) == 1) {
             effTimer = 1; /* 1 = the effects are started; not a timer here */
-            effFlag = 1;  /* nothing reads it */
+            effFlag = 1;  /* this attack does not read it */
         }
         if (motFramePassCheck(29.0f) == 1)
             effTimer = 0;
