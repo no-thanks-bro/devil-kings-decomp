@@ -905,17 +905,15 @@ int cOption::move_Confirm()
         if (nowList->sub(cSelectList::SELECT_NOW) == 1)
             playSE(SE_CHANGE, 0);
     }
-    if (PadCheck.checkPad(cPadCheck::BUTTON_CANCEL, cPadCheck::TIMING_PUSH))
-        goto cancel; /* FAKE: jumps into the block of another if, to share its end */
-    if (PadCheck.checkPad(cPadCheck::BUTTON_OK, cPadCheck::TIMING_PUSH)) {
-        if (nowList->getSwitch(cSelectList::SELECT_NOW) == 0) {
+    bool cancel = PadCheck.checkPad(cPadCheck::BUTTON_CANCEL, cPadCheck::TIMING_PUSH);
+    if (cancel || PadCheck.checkPad(cPadCheck::BUTTON_OK, cPadCheck::TIMING_PUSH)) {
+        if (!cancel && nowList->getSwitch(cSelectList::SELECT_NOW) == 0) {
             if (confirmAll == 1)
                 Game.setDefaultOption(true);
             else
                 PadCheck.setDefaultPadButton();
             playSE(SE_OK, 0);
         } else {
-        cancel:
             playSE(SE_CANCEL, 0);
         }
         setMsgMargin(&msgManager, -2.0f, -2.0f);

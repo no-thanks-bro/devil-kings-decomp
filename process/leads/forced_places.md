@@ -58,3 +58,8 @@ Match values of `tools/try.py`; "without" = the forced line simply left out.
   type09 from one `cell` for both lines: the search finds the form that is there (`kind % 4` in the first line) and no other. Not searched: `select_WEAPON`. Not used on any of them: `loops.py`, `gcse.py`, `lreg.py`.
 - `tools/permute.py`, 4 minutes each, from the version without the forced line (25 December): cPl `plCameraReq`, cPl08 `r1_Attack_ryuha5`: nothing better in 3,000 versions. cPl08 `r1_l2Attack`: a match only with another unused copy
   (`u16 ret`), so any variable without a use will do. main `MainGsSetDefDBuffDc`: a chain, 98.1%. r007: 94.4%. Damage `attack_ck`: only an equal score. Not run: cMemory, cMotion2, cPl04 `r1_lAttack`, sub_mori, cOption.
+- cOption `move_Confirm`: solved, `cancel` is a local that is asked twice.
+- sub_mori `cQue::push`, the same idea: `int top = priority == TOP; if (!top) search; if (top || now == first)` 89.9%: `top` is asked again behind the search. `priority` in a local for both tests 84.7%.
+- cStageSelect `init`: without `bit = 1` 96.3%, `i = 1` 98.5%, `bit = 1` once in front of the `switch` 96.3%, `request = bit` 76%. `move`: `while (1) { ... break; }` matches too, so it is a loop that runs once; without it, the loop only around `no`,
+  the mode, the lord or `extraStage` in a local: 71 to 77%.
+- cWeaponSelect (`select_TECH`, `select_WEAPON`, type09, type10): not tried again in this pass. A local asked twice does not fit the first two as they stand: the shared block lies before the last branch, or behind the tests of the pad.
