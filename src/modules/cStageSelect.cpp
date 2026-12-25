@@ -579,7 +579,7 @@ void cStageSelect::init()
         break;
     case cGame::START_AFTER_DEFENCE:
         step = STEP_AFTER_DEFENCE;
-        bit = 1; /* a slip, also in the next two cases: only the loop in START_AFTER_RESULT needs it */
+        bit = 1; /* GUESS: nothing reads it here and in the next two cases. Sure is only that the 1 below is taken from a variable; probably copied from START_AFTER_RESULT */
         conquestFlag = 0;
         work[WORK_HEAD_CONQUEST].request = 1;
         work[WORK_HEAD_CONQUEST].action = SS_ON;

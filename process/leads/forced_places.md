@@ -170,3 +170,4 @@ Still FAKE:
 - CockpitParts_Counter: the test must have a store in both arms; `if` with one arm in front or behind 76 to 94%, `? :` 41%.
 - cWeaponSelect type09: 190 forms (six types of `cell`, the table as array, row, flat, the value in a local as in cRoomResult): 94.4%.
 - Not tried again: cPlMain (ruling), cParts.h.
+Ruling of the main session on F10: the pointer in cPl, the table in cPartsMangager and the `else` in cStageSelect are GUESS (ordinary leftovers with a trace); r007 and r009 need no mark; `bit = 1` and the limit in `exit` are GUESS, not bare "slips": written as a programmer would, but not proven. The 11 FAKE that are left stay.

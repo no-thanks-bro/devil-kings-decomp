@@ -820,7 +820,7 @@ void cMissionAccomplishment::exit()
         Game.set_routine_1_next(cGame::R1_MEMORY_CARD);
         Game.memoryCardMode = cMemoryCard::MODE_UNLOCK;
         SELECT_PLAYER.endingNum++;
-        /* a slip: a u8 is never outside of these limits, after 255 comes 0 again */
+        /* GUESS: the limit. It has no effect, since a u8 is never outside of it; sure is only that a statement without an effect set the number here */
         SELECT_PLAYER.endingNum = SELECT_PLAYER.endingNum < 0 ? 0 : (SELECT_PLAYER.endingNum > 255 ? 255 : SELECT_PLAYER.endingNum);
         break;
     case 1: /* until the screen is black */
