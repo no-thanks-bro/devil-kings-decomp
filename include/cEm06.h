@@ -14,11 +14,16 @@ public:
         R1_SP_WAIT = 26,     /* it stands on the ground until its target comes near, */
         R1_SP_MOVE = 27      /* and flies up */
     };
-    enum /* landState */
+    enum /* cObj::variant */
     {
-        LAND_NONE,
+        VARIANT_FLY = 1,    /* SHINOBI_TYPE_FLY, if its spType is set */
+        VARIANT_NO_HIDE = 2 /* SHINOBI_TYPE_NO_HIDE */
+    };
+    enum /* landState: one that flies comes down after a while */
+    {
+        LAND_NONE,  /* it has not gone for the player yet */
         LAND_COUNT, /* landTimer runs */
-        LAND_START
+        LAND_START  /* it comes down */
     };
 
     virtual void Initialize();
@@ -57,7 +62,7 @@ public:
     u8 shotNum;         /* 0x885: shots from the air that are still to come */
     u8 shotTargetNo;    /* 0x886: in Em06_TargetPos */
     u8 landState;       /* 0x887: LAND_... */
-    u8 lifeBarTypeSave; /* 0x888 */
+    u8 lifeBarTypeSave; /* 0x888: cEnemyHuman::lifeBarType, while it has vanished */
     u8 field_0x889[0x1]; /* 0x889: padding */
     u16 landTimer;      /* 0x88A: frames until it comes down */
     f32 warpSide;       /* 0x88C: 1.0f or -1.0f */

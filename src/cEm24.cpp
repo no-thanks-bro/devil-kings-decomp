@@ -18,28 +18,28 @@
 /* Its parts */
 enum
 {
-    PARTS_ASHI_1 = 4, /* the feet */
+    PARTS_ASHI_1 = 4, /* the feet: two in front, */
     PARTS_ASHI_2 = 7,
-    PARTS_ASHI_3 = 10,
+    PARTS_ASHI_3 = 10, /* and two behind */
     PARTS_ASHI_4 = 13,
     PARTS_KAMA = 15
 };
 
 enum
 {
-    MOT_DIE = 1,
-    MOT_DIE_KAMA = 6 /* with the scythe out */
+    MOT_KAMA_DASHI = 1, /* it takes the scythe out */
+    MOT_DIE = 6         /* it begins with the scythe out */
 };
 
 /* What the sequence of a motion starts */
 enum
 {
-    SEQ_ASHI_UP = 0x800000, /* it can end its step here, to turn or to strike */
-    SEQ_ASHI_1 = 0x1000000, /* the foot is on the ground */
+    SEQ_ASHI_STAND = 0x800000, /* all four feet are on the ground: it can stop here */
+    SEQ_ASHI_1 = 0x1000000, /* the foot is in the air */
     SEQ_ASHI_2 = 0x2000000,
     SEQ_ASHI_3 = 0x4000000,
     SEQ_ASHI_4 = 0x8000000,
-    SEQ_ASHI_EFF_1 = 0x10000000,
+    SEQ_ASHI_EFF_1 = 0x10000000, /* the foot is about to meet the ground */
     SEQ_ASHI_EFF_2 = 0x20000000,
     SEQ_ASHI_EFF_3 = 0x40000000,
     SEQ_ASHI_EFF_4 = 0x80000000
@@ -54,9 +54,9 @@ enum
     EFF_KAMA_ATK_2 = 0x30,
     EFF_KAMA_ATK_1 = 0x33,
     EFF_EXPLOSION_S = 0x109,
-    EFF_ASHI = 0x139,
+    EFF_ASHI_UP = 0x139,   /* a foot leaves the ground, */
     EFF_HIT = 0x195,
-    EFF_ASHI_UP = 0x2AC,
+    EFF_ASHI_DOWN = 0x2AC, /* and comes down */
     EFF_FALL = 0x2AD,
     EFF_FALL_ASHI = 0x2AE,
     EFF_EXPLOSION = 0x2AF
@@ -65,8 +65,8 @@ enum
 /* The sounds of the stage, cRoom::stageBankNo */
 enum
 {
-    SE_ASHI = 0x28,
-    SE_ASHI_ATK = 0x29,
+    SE_ASHI_UP = 0x28,
+    SE_ASHI_DOWN = 0x29,
     SE_KAMA_DASHI = 0x2A,
     SE_KAMA_1 = 0x2B,
     SE_KAMA_2 = 0x2C,
@@ -248,6 +248,7 @@ void cEm24::sub_main()
     }
 }
 
+/* It walks to movePos; it stops to turn when that is no longer in front of it, or to strike when the player is near. */
 void cEm24::Em24_r1_move_move()
 {
     VEC move;
@@ -272,9 +273,9 @@ void cEm24::Em24_r1_move_move()
             break;
         ang[1] = Muki_plus_y(pos, movePos, ang[1], 0.001f);
         seqFlag = motion.motion[MOTION_HALF_0].seqFlag;
-        if (!isEmDie() && (seqFlag & SEQ_ASHI_UP)
+        if (!isEmDie() && (seqFlag & SEQ_ASHI_STAND)
             && !Dest_ck(pos, ang[1], movePos, PI / 180.0f * 45.0f)) {
-            rno2 = 4;
+            rno2 = 4; /* it stops first */
             moveFlag |= MOVE_FLAG_KEEP_MOTION;
         }
         if (motion.moveMotion()) {
@@ -322,6 +323,7 @@ void cEm24::Em24_r1_move_move()
     }
 }
 
+/* It walks on the spot until movePos is in front of it. */
 void cEm24::Em24_r1_move_houkou_tenkan()
 {
     u32 seqFlag;
@@ -348,9 +350,9 @@ void cEm24::Em24_r1_move_houkou_tenkan()
         else
             ang[1] = Muki_plus_y(pos, movePos, ang[1], 0.015f);
         seqFlag = motion.motion[MOTION_HALF_0].seqFlag;
-        if (!isEmDie() && (seqFlag & SEQ_ASHI_UP)
+        if (!isEmDie() && (seqFlag & SEQ_ASHI_STAND)
             && Dest_ck(pos, ang[1], movePos, PI / 180.0f * 30.0f) == 1) {
-            rno2 = 4;
+            rno2 = 4; /* it stops first */
             moveFlag |= MOVE_FLAG_KEEP_MOTION;
         }
         if (motion.moveMotion()) {
@@ -458,6 +460,7 @@ void cEm24::Em24_r1_move_kama_shimai()
     }
 }
 
+/* It strikes with the scythe: one blow, then the same one over and over while the bombs fly, then the last one. */
 void cEm24::Em24_r1_move_atk()
 {
     switch (rno2) {
@@ -558,13 +561,13 @@ void cEm24::Em24_r1_move_atk()
     }
 }
 
-/* A foot at p: up = it leaves the ground. */
-void cEm24::ashi_atk_set(f32 *p, u8 up)
+/* A foot at p: down = it comes down on the ground now, else it is in the air. */
+void cEm24::ashi_atk_set(f32 *p, u8 down)
 {
     if (dieSeOn == 1) {
-        if (up == 1)
-            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI_ATK, p, 0, 0, 0, 0);
-    } else if (up == 1) {
+        if (down == 1)
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI_DOWN, p, 0, 0, 0, 0);
+    } else if (down == 1) {
         ATK_CK_WORK work;
         work.power = emExt->atkPower;
         work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
@@ -576,7 +579,7 @@ void cEm24::ashi_atk_set(f32 *p, u8 up)
         work.basaraUpTime = 0;
         work.no = 0;
         Attack_ck(*this, p, p, work);
-        SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI_ATK, p, 0, 0, 0, 0);
+        SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI_DOWN, p, 0, 0, 0, 0);
     } else if (Game.get_pRoom()->gameFrameCnt & 1) {
         ATK_CK_WORK work;
         work.power = emExt->atkPower;
@@ -592,6 +595,7 @@ void cEm24::ashi_atk_set(f32 *p, u8 up)
     }
 }
 
+/* The scythe hits at three places along its blade. */
 void cEm24::kama_atk_set()
 {
     if (Game.get_pRoom()->gameFrameCnt & 1)
@@ -621,6 +625,7 @@ void cEm24::kama_atk_set()
     }
 }
 
+/* It is beaten: it takes the scythe out, if it is not out yet, falls over, burns and blows up. */
 void cEm24::em_r1_dm_down()
 {
     if (dieOn == 0) {
@@ -632,7 +637,7 @@ void cEm24::em_r1_dm_down()
     }
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_DIE, NULL, 0, sequencePtr, MOT_DIE, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, MOT_KAMA_DASHI, NULL, 0, sequencePtr, MOT_KAMA_DASHI, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_DASHI, pos, 0, 0, 0, 0);
         rno2++;
@@ -650,7 +655,7 @@ void cEm24::em_r1_dm_down()
         break;
     }
     case 2:
-        motion.setMotion(motionPtr, MOT_DIE_KAMA, NULL, 0, sequencePtr, MOT_DIE_KAMA, 0.0f, 60.0f,
+        motion.setMotion(motionPtr, MOT_DIE, NULL, 0, sequencePtr, MOT_DIE, 0.0f, 60.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_DIE_KAMA, pos, 0, 0, 0, 0);
         timer = 0;
@@ -775,7 +780,7 @@ void cEm24::Explosion(u32 effNo, f32 *p, ATK_CK_WORK &work)
     Attack_ck(*this, p, p, work);
 }
 
-/* Returns whether it has thrown them all. */
+/* Its bombs, in one of three ways. Returns whether it has thrown them all. */
 int cEm24::bomb_atk_set()
 {
     u8 sum = 0;
@@ -893,7 +898,7 @@ int cEm24::bomb_atk_set()
     return 0;
 }
 
-/* Returns whether its target is too near or too far for arrows. */
+/* An arrow every ten frames while arrowTime runs. Returns whether its target is too near or too far for them; nobody asks. */
 int cEm24::arrow_atk_set()
 {
     if (arrowTime != 0) {
@@ -902,7 +907,7 @@ int cEm24::arrow_atk_set()
         if (targetDist > 400.0f)
             return 1;
         if (arrowTime % 10 == 0) {
-            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_EM24_ARROW, this, 1);
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_EM24_ARROW, this, PARTS_BODY);
             if (tobiNo != -1) {
                 TOBI_ATTACK_DATA data;
                 VEC to;
@@ -930,6 +935,7 @@ int cEm24::arrow_atk_set()
     return 0;
 }
 
+/* It follows the way of its unit and leaves it only for a player who is near centerPos. */
 void cEm24::Search_Target()
 {
     enum
@@ -1002,6 +1008,7 @@ void cEm24::Search_Target()
     }
 }
 
+/* The spark at the part that was hit; for a moment it takes other colours. */
 void cEm24::hit_mark_eff_call()
 {
     VEC effAng;
@@ -1037,9 +1044,9 @@ void cEm24::em_base_seq_move(u32 half)
     if (seqFlag & SEQ_ASHI_1) {
         ashi_atk_set(getPartsPtr(PARTS_ASHI_1)->getWMat2()[3], 0);
         if (!(oldSeqFlag & SEQ_ASHI_1)) {
-            effect_sys.emi_set(EFF_ASHI, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_1)), this, 0,
+            effect_sys.emi_set(EFF_ASHI_UP, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_1)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, group);
-            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI,
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI_UP,
                           getPartsPtr(PARTS_ASHI_1)->get_oldWMat()[3], 0, 0, 0, 0);
         }
     } else if (oldSeqFlag & SEQ_ASHI_1) {
@@ -1048,9 +1055,9 @@ void cEm24::em_base_seq_move(u32 half)
     if (seqFlag & SEQ_ASHI_2) {
         ashi_atk_set(getPartsPtr(PARTS_ASHI_2)->getWMat2()[3], 0);
         if (!(oldSeqFlag & SEQ_ASHI_2)) {
-            effect_sys.emi_set(EFF_ASHI, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_2)), this, 0,
+            effect_sys.emi_set(EFF_ASHI_UP, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_2)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, group);
-            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI,
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI_UP,
                           getPartsPtr(PARTS_ASHI_2)->get_oldWMat()[3], 0, 0, 0, 0);
         }
     } else if (oldSeqFlag & SEQ_ASHI_2) {
@@ -1059,9 +1066,9 @@ void cEm24::em_base_seq_move(u32 half)
     if (seqFlag & SEQ_ASHI_3) {
         ashi_atk_set(getPartsPtr(PARTS_ASHI_3)->getWMat2()[3], 0);
         if (!(oldSeqFlag & SEQ_ASHI_3)) {
-            effect_sys.emi_set(EFF_ASHI, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_3)), this, 0,
+            effect_sys.emi_set(EFF_ASHI_UP, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_3)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, group);
-            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI,
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI_UP,
                           getPartsPtr(PARTS_ASHI_3)->get_oldWMat()[3], 0, 0, 0, 0);
         }
     } else if (oldSeqFlag & SEQ_ASHI_3) {
@@ -1070,25 +1077,25 @@ void cEm24::em_base_seq_move(u32 half)
     if (seqFlag & SEQ_ASHI_4) {
         ashi_atk_set(getPartsPtr(PARTS_ASHI_4)->getWMat2()[3], 0);
         if (!(oldSeqFlag & SEQ_ASHI_4)) {
-            effect_sys.emi_set(EFF_ASHI, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_4)), this, 0,
+            effect_sys.emi_set(EFF_ASHI_UP, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_4)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, group);
-            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI,
+            SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_ASHI_UP,
                           getPartsPtr(PARTS_ASHI_4)->get_oldWMat()[3], 0, 0, 0, 0);
         }
     } else if (oldSeqFlag & SEQ_ASHI_4) {
         ashi_atk_set(getPartsPtr(PARTS_ASHI_4)->getWMat2()[3], 1);
     }
     if (seqFlag & SEQ_ASHI_EFF_1)
-        effect_sys.emi_set(EFF_ASHI_UP, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_1)), this, 0,
+        effect_sys.emi_set(EFF_ASHI_DOWN, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_1)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, group);
     if (seqFlag & SEQ_ASHI_EFF_2)
-        effect_sys.emi_set(EFF_ASHI_UP, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_2)), this, 0,
+        effect_sys.emi_set(EFF_ASHI_DOWN, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_2)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, group);
     if (seqFlag & SEQ_ASHI_EFF_3)
-        effect_sys.emi_set(EFF_ASHI_UP, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_3)), this, 0,
+        effect_sys.emi_set(EFF_ASHI_DOWN, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_3)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, group);
     if (seqFlag & SEQ_ASHI_EFF_4)
-        effect_sys.emi_set(EFF_ASHI_UP, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_4)), this, 0,
+        effect_sys.emi_set(EFF_ASHI_DOWN, NULL, effAng, partsMat(getPartsPtr(PARTS_ASHI_4)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, group);
     oldSeqFlag = seqFlag;
 }

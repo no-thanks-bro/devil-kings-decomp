@@ -285,6 +285,7 @@ void cEm20::r0_init_em20()
     setRno01(R0_MOVE, R1_WAIT00);
 }
 
+/* It rests after each attack and then waits for its target, or for its leader to begin. */
 void cEm20::em_r1_move_wait00_em20()
 {
     VEC move;
@@ -303,7 +304,7 @@ void cEm20::em_r1_move_wait00_em20()
             break;
         if (restTime == 0) {
             if (!(emBaseFlg & EMBASEFLG_STAY) && !(emBaseFlg & EMBASEFLG_EVENT_ROOT) && targetOn) {
-                if ((emBaseFlg & EMBASEFLG_GENE) || (emBaseFlg & EMBASEFLG_EVENT_ROOT)) {
+                if ((emBaseFlg & EMBASEFLG_GENE) || (emBaseFlg & EMBASEFLG_EVENT_ROOT)) { /* the second one is never set here */
                     setRno01(R0_MOVE, R1_MOVE);
                 } else {
                     if (targetDist < searchDist && (!groupManager || ((cEmBase *)groupManager)->get_act_flag() == 1)) {
@@ -380,13 +381,13 @@ void cEm20::em_r1_move_s_atk01_em20()
         motion.setMotion(motionPtr, MOT_TOSSHIN_LOOP, NULL, 0, sequencePtr, MOT_TOSSHIN_LOOP, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-        timer = GameRnd() % 5 + 20;
+        timer = GameRnd() % 5 + 20; /* so many turns */
         dmMove[0] = 0.0f;
         dmMove[1] = 0.0f;
         dmMove[2] = 0.7f;
         dmMove[3] = 1.0f;
         SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_TOSSHIN, pos, 0, 0, 0, 0);
-        SndSE.seReq3D(voiceBank(), voiceNo + 9, pos, 0, 0, 0, 0);
+        SndSE.seReq3D(voiceBank(), voiceNo + VOICE_S_ATK + 2, pos, 0, 0, 0, 0);
         timer2 = 0;
         timer1 = 0;
         /* fall through */
@@ -481,6 +482,7 @@ void cEm20::r0_init_em21()
     oba.flag |= cOba::OBA_HEAVY;
 }
 
+/* It never waits. */
 void cEm20::em_r1_move_wait00_em21()
 {
     VEC move;
@@ -572,7 +574,7 @@ void cEm20::em_r1_move_s_atk01_em21()
         motion.setMotion(motionPtr, mot_no_ret_s_atk_1(), NULL, 0, sequencePtr, mot_no_ret_s_atk_1(), 0.0f, 30.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-        SndSE.seReq3D(voiceBank(), voiceNo + 8, pos, 0, 0, 0, 0);
+        SndSE.seReq3D(voiceBank(), voiceNo + VOICE_S_ATK + 1, pos, 0, 0, 0, 0);
         timer = 0;
         ukagaiSpeed = 1.0f;
         /* fall through */
@@ -610,7 +612,7 @@ void cEm20::em_r1_move_s_atk01_em21()
         }
         if (motion.moveMotion()) {
             timer = 0;
-            SndSE.seReq3D(voiceBank(), voiceNo + 8, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(voiceBank(), voiceNo + VOICE_S_ATK + 1, pos, 0, 0, 0, 0);
         }
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
@@ -663,11 +665,11 @@ void cEm20::em_r1_move_s_atk01_em19()
         motion.setMotion(motionPtr, mot_no_ret_s_atk_1(), NULL, 0, sequencePtr, mot_no_ret_s_atk_1(), 0.0f, 30.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_HAMMER_START, pos, 0, 0, 0, 0);
-        SndSE.seReq3D(voiceBank(), voiceNo + 7 + (GameRnd() & 1), pos, 0, 0, 0, 0);
+        SndSE.seReq3D(voiceBank(), voiceNo + VOICE_S_ATK + (GameRnd() & 1), pos, 0, 0, 0, 0);
         effect_sys.emi_set(EFF_ATK_START, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         rno2++;
         timer = 0;
-        ukagaiSpeed = 0.5f;
+        ukagaiSpeed = 0.5f; /* here: how fast it strikes; faster and faster until timer says that the hammer is down */
         timer2 = 0;
         /* fall through */
     case 1:
@@ -700,7 +702,7 @@ void cEm20::em_r1_move_s_atk01_em19()
             ukagaiSpeed = 1.0f;
             timer2 = 1;
         }
-        if (timer2 == 1) {
+        if (timer2 == 1) { /* the ground shakes: its own side reels, the others fly away */
             timer2 = 0;
             ATK_CK_WORK work;
             work.range = 25.0f;
@@ -828,6 +830,8 @@ void cEm20::r0_init_em18()
     emBaseFlg |= EMBASEFLG_GAMAN;
 }
 
+/* It waits, turns to its target and shoots when that is near enough. In step 2 it could not get anything to shoot:
+   it tries again in each frame. */
 void cEm20::Em18_r1_move_wait_em18()
 {
     VEC move;
@@ -905,6 +909,7 @@ void cEm20::Em18_r1_move_move_em18()
     }
 }
 
+/* It shoots its cannon; em_Tobi_Shot_em18() is called from its motion. */
 void cEm20::em_r1_move_b_atk01()
 {
     VEC move;
@@ -916,7 +921,7 @@ void cEm20::em_r1_move_b_atk01()
             motion.setMotion(motionPtr, mot_no_ret_b_atk_1(), NULL, 0, sequencePtr, mot_no_ret_b_atk_1(), 0.0f, 30.0f,
                              _Motion::FLAG_ROOT_MOVE);
             setMotionSpeed(this, 1.5f);
-            SndSE.seReq3D(voiceBank(), voiceNo + 7 + (GameRnd() & 1), pos, 0, 0, 0, 0);
+            SndSE.seReq3D(voiceBank(), voiceNo + VOICE_S_ATK + (GameRnd() & 1), pos, 0, 0, 0, 0);
             rno2++;
             /* fall through */
         case 1:
@@ -979,6 +984,7 @@ void cEm20::check_Seq_Original_em18(u32 seqFlag, u32 group)
         smokeOn = 0;
 }
 
+/* The ball leaves the cannon. */
 void cEm20::em_Tobi_Shot_em18()
 {
     TOBI_ATTACK_DATA data;

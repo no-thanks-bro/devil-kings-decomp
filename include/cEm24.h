@@ -26,10 +26,10 @@ public:
     enum /* bombStep */
     {
         BOMB_SELECT = 0,
-        BOMB_AROUND = 1, /* one after the other */
+        BOMB_AROUND = 1, /* one after the other, twice around it */
         BOMB_FOUR = 2,   /* four at a time */
-        BOMB_MANY = 3,
-        BOMB_END = 4,
+        BOMB_MANY = 3,   /* one after the other, three times around it */
+        BOMB_END = 4,    /* this blow has no more */
         BOMB_TYPE_NUM = 3
     };
     enum
@@ -47,7 +47,7 @@ public:
     void Em24_r1_move_kama_dashi();
     void Em24_r1_move_kama_shimai();
     void Em24_r1_move_atk();
-    void ashi_atk_set(f32 *p, u8 up);
+    void ashi_atk_set(f32 *p, u8 down);
     void kama_atk_set();
     virtual void em_r1_dm_down();
     void little_Explosion(f32 *p);
@@ -76,7 +76,7 @@ public:
     s8 dieSeWait;        /* 0x889: frames until its first sound */
     s8 dieSeWait2;       /* 0x88A: and until the second one */
     u8 field_0x88b[0x1]; /* 0x88B: padding */
-    s16 arrowTime;       /* 0x88C: how long it still shoots arrows */
+    s16 arrowTime;       /* 0x88C: how long it still shoots arrows; stands still while its target is out of their reach */
     u8 field_0x88e[0x2]; /* 0x88E: padding */
     int clutNo;          /* 0x890: its colours in this room */
     cPl *pPl;            /* 0x894 */

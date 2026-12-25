@@ -156,7 +156,7 @@ void cEm17::em17_r0_init()
     }
     setRno01(R0_MOVE, R1_WAIT00);
     hornTime = 0;
-    if (variant == 1) {
+    if (variant == VARIANT_DENREI) {
         if (wep00Ptr)
             wep00Ptr->Hide();
         oba.flag |= cOba::OBA_OFF;
@@ -189,7 +189,7 @@ void cEm17::em17_r0_move()
         em17_r1_move_wait();
         break;
     case R1_MOVE:
-        if (variant == 0)
+        if (variant == VARIANT_HORN)
             em17_r1_move_move();
         else
             em17_r1_move_Denrei_move();
@@ -230,6 +230,8 @@ void cEm17::em23_r0_move()
     }
 }
 
+/* It stands and turns to its target. The one with the horn blows it when the player is near, and runs away when he
+   comes nearer; the messenger goes on his way. */
 void cEm17::em17_r1_move_wait()
 {
     VEC move;
@@ -249,7 +251,7 @@ void cEm17::em17_r1_move_wait()
             if (timer < 10)
                 timer++;
             if (!(emBaseFlg & EMBASEFLG_STAY)) {
-                if (variant == 0) {
+                if (variant == VARIANT_HORN) {
                     if (targetDist < searchDist) {
                         if ((emBaseFlg & EMBASEFLG_TARGET_PL) && GameRnd() % 10 < 8)
                             setRno01(R0_MOVE, R1_B_ATK01);
@@ -409,6 +411,7 @@ void cEm17::em17_r1_move_Denrei_move()
     }
 }
 
+/* It stands and turns to its target, until that has come near. */
 void cEm17::em23_r1_move_wait()
 {
     VEC move;
@@ -533,11 +536,11 @@ void cEm17::em22_r0_init()
     bombState = BOMB_OFF;
     fuseCnt = 0;
     turnRate = 1.0f;
-    if (variant == 3) {
+    if (variant == VARIANT_BOMB_DOKU_STAND) {
         bombKind = BOMB_DOKU_STAND;
-    } else if (variant == 2) {
+    } else if (variant == VARIANT_BOMB_DOKU_PL) {
         bombKind = BOMB_DOKU_PL;
-    } else if (variant == 1) {
+    } else if (variant == VARIANT_BOMB_DOKU) {
         if (Game.GetRealDifficulty() == DIFFICULTY_HARD)
             bombKind = BOMB_DOKU_FAST;
         else
@@ -555,6 +558,7 @@ void cEm17::em22_r0_init()
     emflg |= EMFLG_ALWAYS_MOVE;
 }
 
+/* One that goes only for the player searches him alone; the others go for the nearest one. */
 void cEm17::em22_Search_Target()
 {
     enum
@@ -618,7 +622,7 @@ void cEm17::em22_Search_Target()
                 emBaseFlg &= ~EMBASEFLG_EVENT_ROOT;
                 if (emBaseFlg & EMBASEFLG_TARGET_PL) {
                     mat = target->getPartsPtr(PARTS_ROOT)->getWMat2();
-                    u32 go = GO_TARGET;
+                    u32 go = GO_TARGET; /* it goes for him in both cases */
                     if (emSearchBlockCk(mat[3], moveArea) || (emBaseFlg & EMBASEFLG_GENE) || isRun == 1)
                         go = GO_TARGET;
                     switch (go) {
@@ -669,6 +673,8 @@ cPl *cEm17::em22_getTarget_Pl(cEnemyHuman &em, f32 &dist)
     return NULL;
 }
 
+/* Its bomb: when the player is near or its time is over, it stops to set it off. One with poison jumps back from the
+   player and spreads it, or vanishes when its time is over. */
 void cEm17::em22_sub_main()
 {
     if (bombKind == BOMB_DOKU_STAND && rno0 == R0_MOVE && rno1 != R1_WAIT00)
@@ -701,7 +707,7 @@ void cEm17::em22_sub_main()
                     if (isNear == 1)
                         setRno01(R0_MOVE, R1_WAIT01);
                     else
-                        setRno0123(R0_MOVE, R1_B_ATK01, 2, 0);
+                        setRno0123(R0_MOVE, R1_B_ATK01, 2, 0); /* it vanishes */
                 }
             }
         }
@@ -784,6 +790,7 @@ void cEm17::em22_r0_move()
     }
 }
 
+/* It stands and turns to its target; when the player is near, it runs at him. */
 void cEm17::em22_r1_move_wait()
 {
     VEC move;
@@ -819,7 +826,7 @@ void cEm17::em22_r1_move_wait()
                 if (bombKind != BOMB_FIRE) {
                     if (bombState == BOMB_GO) {
                         setRno01(R0_MOVE, R1_B_ATK01);
-                        rno2 = 2;
+                        rno2 = 2; /* it vanishes */
                     }
                 }
             }
@@ -830,6 +837,7 @@ void cEm17::em22_r1_move_wait()
     }
 }
 
+/* It walks to its target, one that goes only for the player slowly. */
 void cEm17::em22_r1_move_move()
 {
     VEC move;
@@ -924,7 +932,7 @@ void cEm17::em22_r1_move_move2()
         if (em22_Check_Kabe()) {
             setRno01(R0_MOVE, R1_B_ATK01);
             if (bombKind != BOMB_FIRE)
-                rno2 = 2;
+                rno2 = 2; /* it vanishes */
             bombCnt = 0;
         }
         motion.getNullMove(move, turn, false);
@@ -1042,6 +1050,7 @@ void cEm17::em22_r1_move_atk()
     }
 }
 
+/* The bomb goes off, and it is gone. */
 void cEm17::em22_set_Explosion()
 {
     ATK_CK_WORK work;

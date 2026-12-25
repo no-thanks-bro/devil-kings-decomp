@@ -82,10 +82,10 @@ void cEm06::r0_init()
             else
                 spType = 1;
         }
-        if (spType != 0 && variant == 1) {
+        if (spType != 0 && variant == VARIANT_FLY) {
             shinobi_type = SHINOBI_TYPE_FLY;
             emBaseFlg |= EMBASEFLG_NO_FALL;
-        } else if (variant == 2) {
+        } else if (variant == VARIANT_NO_HIDE) {
             shinobi_type = SHINOBI_TYPE_NO_HIDE;
             emBaseFlg &= ~EMBASEFLG_NO_FALL;
         } else {
@@ -159,6 +159,7 @@ void cEm06::sub_main()
                 landTimer--;
         }
         if (get_shinobi_type() == SHINOBI_TYPE_NORMAL && (get_em2_flag() & EM2_FLAG_HIDE)) {
+            /* It had vanished, but does something else now. */
             if (rno0 != R0_MOVE || (rno1 != R1_MOVE && rno1 != R1_MOVE2 && rno1 != R1_EM_ORIGINAL)) {
                 Show();
                 if (wep00Ptr)
@@ -191,11 +192,13 @@ void cEm06::r0_move()
     }
 }
 
+/* The steps of one on its feet. */
 void cEm06::Normal_move()
 {
     switch (rno1) {
     default:
         setRno0123(R0_MOVE, R1_WAIT00, 0, 0);
+        /* fall through */
     case R1_WAIT00:
     case R1_WAIT01:
         em_r1_move_wait00();
@@ -271,9 +274,10 @@ void cEm06::Normal_move()
     }
 }
 
+/* The steps of one in the air. */
 void cEm06::Fly_move()
 {
-    int wing = 1;
+    int wing = 1; /* it goes up and down with its wings */
 
     switch (rno1) {
     default:
@@ -325,9 +329,11 @@ void cEm06::Fly_move()
 void cEm06::em06_WingMove()
 {
     if (wep01Ptr)
-        pos[1] += ((cEmWep013 *)wep01Ptr)->wingAccl * 0.1f - 0.002f;
+        pos[1] += ((cEmWep013 *)wep01Ptr)->get_WingAccl() * 0.1f - 0.002f;
 }
 
+/* It hovers and turns to the player, until he is near. Where the ground is close under it, it comes down
+   and goes on on its feet. */
 void cEm06::em06_r1_move_wait00()
 {
     switch (rno2) {
@@ -368,6 +374,7 @@ void cEm06::em06_r1_move_wait00()
     }
 }
 
+/* It flies at the player; near him it throws its shots. When its time in the air is over, it sinks. */
 void cEm06::em06_r1_move_move()
 {
     VEC front = {0.0f, 0.0f, 0.5f, 1.0f};
@@ -438,6 +445,7 @@ void cEm06::em06_r1_move_move()
     setKyoukouRtn();
 }
 
+/* It throws two or three shots, a long time apart, each one at another place in front of it. */
 void cEm06::em06_r1_move_fly_atk()
 {
     emBaseFlg2 |= EMBASEFLG2_MOVE;
@@ -456,7 +464,7 @@ void cEm06::em06_r1_move_fly_atk()
         VEC to;
         motion.moveMotion();
         if (timer2 == 0) {
-            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_FLY_SHOT, this, 8);
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_FLY_SHOT, this, PARTS_HAND_R);
             if (tobiNo != -1) {
                 TOBI_ATTACK_DATA data;
                 sceVu0ApplyMatrix(to, getWMat2()[0], Em06_TargetPos[shotTargetNo]);
@@ -494,6 +502,8 @@ void cEm06::em06_r1_move_fly_atk()
     }
 }
 
+/* It walks to its target. One of the second kind vanishes now and then, while it is still far away, and appears
+   beside its way, up to three times in a row. */
 void cEm06::em_r1_move_move()
 {
     VEC move;
@@ -628,6 +638,7 @@ void cEm06::em_r1_move_move()
     }
 }
 
+/* It jumps at its target, strikes on the way down and once more on the ground. */
 void cEm06::em06_r1_move_jump_atk_up()
 {
     emBaseFlg2 |= EMBASEFLG2_JUMP;
@@ -640,10 +651,10 @@ void cEm06::em06_r1_move_jump_atk_up()
         gravity = gravityDef;
         if (nameId != -1) {
             if (GameRnd() % 2 == 0)
-                SndSE.seReq3D(voiceBank(), 0xF9, pos, 0, 0, 0, 0);
+                SndSE.seReq3D(voiceBank(), VOICE_NAME_JUMP_ATK, pos, 0, 0, 0, 0);
         } else {
             if (GameRnd() % 5 == 0)
-                SndSE.seReq3D(voiceBank(), voiceNo + 15, pos, 0, 0, 0, 0);
+                SndSE.seReq3D(voiceBank(), voiceNo + VOICE_JUMP_ATK, pos, 0, 0, 0, 0);
         }
     case 1:
         if (get_motStopTimer())
@@ -725,6 +736,7 @@ void cEm06::em_r1_sub_battle_bk()
     switch (emType) {
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
+        /* It does not attack the player from behind, unless he has not fought for a long time. */
         if (emBaseFlg & EMBASEFLG_TARGET_PL) {
             if (!Dest_ck(PlCtrl.pPl->pos, PlCtrl.pPl->ang[1], pos, PI / 3.0f))
                 canAtk = 0;
@@ -784,6 +796,7 @@ void cEm06::Dm_ck()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         if (shinobi_type == SHINOBI_TYPE_FLY) {
+            /* Any blow of the player brings down one that flies; a blow of another one does nothing. */
             int expRate = 1;
             if (nameId != -1)
                 expRate = 3;
@@ -840,6 +853,8 @@ void cEm06::Dm_ck()
     }
 }
 
+/* It leaves a thing in its place, vanishes in smoke and comes back in the air above. It begins with step 1:
+   all who call check_Kawarimi() count rno2 up afterwards. */
 void cEm06::em06_r1_move_em_original()
 {
     TOBI_ATTACK_DATA data;
@@ -854,7 +869,7 @@ void cEm06::em06_r1_move_em_original()
             break;
         if (motion.moveMotion())
             rno2++;
-        if (timer2 > 30)
+        if (timer2 > 30) /* both in the same frame would leave out step 3 */
             rno2++;
         timer2++;
         break;
@@ -909,6 +924,7 @@ void cEm06::em06_r1_move_em_original()
     }
 }
 
+/* It vanishes and appears beside its way, up to three times in a row, and then strikes. */
 void cEm06::em06_r1_move_move2()
 {
     VEC move;
@@ -1109,6 +1125,7 @@ void cEm06::em_r1_dm_hajiki_r()
     }
 }
 
+/* A blow has hit it: at times it escapes from a light one of the player. */
 void cEm06::em_original()
 {
     if (getEmType() == EM_TYPE_SHINOBI || getEmType() == EM_TYPE_SHINOBI_2) {
@@ -1117,6 +1134,7 @@ void cEm06::em_original()
     }
 }
 
+/* It escapes from a blow (em06_r1_move_em_original), if a place for the thing that it leaves is free. */
 void cEm06::check_Kawarimi()
 {
     tobiNo = TobiCtrl.Tobi_Standby(EM_ID_KAWARIMI, this, 0);
@@ -1124,6 +1142,7 @@ void cEm06::check_Kawarimi()
         setRno01(R0_MOVE, R1_EM_ORIGINAL);
 }
 
+/* It runs away for a moment, vanishes in smoke and is gone. */
 void cEm06::em_r1_move_nige()
 {
     switch (emType) {
@@ -1188,6 +1207,7 @@ void cEm06::em_r1_move_nige()
     }
 }
 
+/* One that flies goes up backwards, fades away and is gone; its group counts as beaten. */
 void cEm06::em06_r1_move_nige()
 {
     switch (emType) {
@@ -1261,6 +1281,7 @@ void cEm06::em06_r1_move_nige()
     }
 }
 
+/* It stands on the ground, and nothing can hit it, until the player comes near; then it jumps back. */
 void cEm06::em06_SpecialWait()
 {
     switch (rno2) {
@@ -1296,9 +1317,10 @@ void cEm06::em06_SpecialWait()
     }
 }
 
+/* It goes up spinning, spreads its wings and flies from now on. */
 void cEm06::em06_SpecialMove()
 {
-    static f32 flyPosY;
+    static f32 flyPosY; /* one for all of them: with two at once the second one decides */
 
     switch (rno2) {
     case 0:
@@ -1351,6 +1373,7 @@ void cEm06::em06_SpecialMove()
     }
 }
 
+/* The jump back of em06_SpecialWait(); its wings grow meanwhile. */
 void cEm06::em06_r1_move_jump_up()
 {
     emBaseFlg2 |= EMBASEFLG2_JUMP;
@@ -1386,6 +1409,7 @@ void cEm06::em06_r1_move_jump_up()
             setRno01(R0_MOVE, R1_JUMP_DOWN);
         break;
     }
+    /* without a look whether it has wings, as above */
     if (wep01Ptr->cObj::scale[0] < 1.0f) {
         wep01Ptr->cObj::scale[0] += 0.05f;
         wep01Ptr->cObj::scale[1] += 0.05f;

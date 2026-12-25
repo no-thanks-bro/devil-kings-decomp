@@ -4,8 +4,8 @@
 #include "types.h"
 #include "cEm02.h"
 
-/* Four kinds of large soldiers, one function for each: by EM_TYPE_CANNON, EM_TYPE_HAMMER,
-   _20 (throws itself at its target) and _21 (fire from its weapon). */
+/* Four kinds of large soldiers, one function for each: EM_TYPE_CANNON (em18), EM_TYPE_HAMMER (em19),
+   EM_TYPE_TOSSHIN (em20) and EM_TYPE_FIRE (em21). */
 class cEm20 : public cEm02
 {
 public:
@@ -18,7 +18,7 @@ public:
     virtual void em_r1_move_ukagai_l();
     virtual void em_r1_move_ukagai_r();
     virtual void sub_main();
-    virtual void check_Seq_Original(u32, u32);
+    virtual void check_Seq_Original(u32 seqFlag, u32 group);
     virtual void em_Tobi_Shot();
     void Initialize_em20();
     void r0_init_em20();
@@ -47,7 +47,7 @@ public:
     void Em18_r1_move_move_em18();
     virtual void em_r1_move_b_atk01();
     void Em18_r1_move_atk_wait_em18();
-    void check_Seq_Original_em18(u32, u32);
+    void check_Seq_Original_em18(u32 seqFlag, u32 group);
     void em_Tobi_Shot_em18();
     cEm20() {}
     virtual ~cEm20() {}

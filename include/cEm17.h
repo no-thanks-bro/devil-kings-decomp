@@ -7,22 +7,30 @@
 class cEnemyHuman;
 class cPl;
 
-/* EM_TYPE_HORN: a man with a horn who calls others, or a messenger (variant = 1);
+/* EM_TYPE_HORN: a man with a horn who calls others, or a messenger;
    EM_TYPE_BOMB: one who runs at his target with a bomb or with poison; EM_TYPE_NIGE: one who runs away. */
 class cEm17 : public cEm20
 {
 public:
+    enum /* cObj::variant */
+    {
+        VARIANT_HORN = 0,        /* EM_TYPE_HORN: with the horn, */
+        VARIANT_DENREI = 1,      /* and the messenger */
+        VARIANT_BOMB_DOKU = 1,   /* EM_TYPE_BOMB: BOMB_KIND; all others have a bomb */
+        VARIANT_BOMB_DOKU_PL = 2,
+        VARIANT_BOMB_DOKU_STAND = 3
+    };
     enum BOMB_STATE
     {
         BOMB_OFF = 0,
         BOMB_BURN = 1, /* its fuse burns */
-        BOMB_GO = 2    /* it goes off */
+        BOMB_GO = 2    /* it goes off; the poison spreads */
     };
     enum BOMB_KIND
     {
         BOMB_FIRE = 0,
         BOMB_DOKU = 1,        /* poison */
-        BOMB_DOKU_FAST = 2,   /* the same, it jumps back at once */
+        BOMB_DOKU_FAST = 2,   /* the same, but it jumps back without waiting: only when the game is hard */
         BOMB_DOKU_PL = 3,     /* it goes only for the player, slowly */
         BOMB_DOKU_STAND = 4   /* it only stands there */
     };
@@ -68,7 +76,7 @@ public:
     int bombFall;        /* 0x8C4: the bomb falls down */
     u8 bombState;        /* 0x8C8: BOMB_STATE */
     u8 field_0x8c9[0x1]; /* 0x8C9: padding */
-    s16 bombTime;        /* 0x8CA: frames until its bomb goes off */
+    s16 bombTime;        /* 0x8CA: frames until its bomb goes off, or until one with poison gives up */
     u32 fuseCnt;         /* 0x8CC: frames in which the fuse has burned */
     u16 hornTime;        /* 0x8D0: frames in which its horn still calls others */
     s16 hornCnt;         /* 0x8D2: frames since it began to blow */
