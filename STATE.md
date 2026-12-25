@@ -38,6 +38,7 @@ A finished agent can leave a search running in its lane; `permute.py` ends by it
 - The place of one relocation entry in `r00a`, `cPl15`, `cEPl15`: studied three times, the source is not the cause (`process/leads/modules.md`). Closed.
 - `include/TxtReader2.h` may stay: the game holds only the strings of this unused class, the bodies are written to fit them (GUESS, not counted). The final `README.md` must say so.
 - `tools/objcmp.py` (25 December 2026): a LO16 without a HI16 in front of it in the table takes the HI16 that its base register comes from, not the last one of the table. Exact, not looser; `selftest.py` proves it.
+- Tools and Docker programs that only somebody who rewrites a function needs (`permute.py`, `sisters.py`, asm-differ, objdiff and others) stay in the finished repo (25 December 2026); `docs/tools.md` says what they are for.
 - Marks: a jump to a shared end or out of two loops, and the same call in both arms, need no `FAKE`; a test of which only traces are left (an empty `switch`, equal arms, an empty loop) keeps it.
 
 ## Approvals by the user

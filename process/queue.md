@@ -16,13 +16,10 @@ Clear at once: 18 of 20, 13 of 15, 15 of 25 functions; the usual fault is a long
 
 | part | files | state |
 | --- | --- | --- |
-| N62 | tools, docs, README draft as a newcomer meets them (rehearsal of the finish passed) | lane 9 |
 | N72 | consistency by script: plain numbers, words, dead names | lane 3 |
-| N74 | the 19 battles: second reading with unit files and texts | lane 11 |
-| N73 | independent check of the heads written today | lane 12 |
-| N60a | final test, engine and enemies: 100 comments, 25 functions, 40 names | lane 4 |
+| N60a | final test, engine and enemies: passed (1 of 94 comments wrong, 21 of 25 functions clear, 38 of 40 names) | done |
 | N60b | final test, players, weapons, menus: the same | lane 10 |
-| N60c | final test, the battles, when N74 is done; then `verify.sh --clean` | open |
+| N60c | final test, the battles; then `verify.sh --clean` | lane 7 |
 
 ## 3. Notes
 
