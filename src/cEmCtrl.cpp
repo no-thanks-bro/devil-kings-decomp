@@ -1760,12 +1760,13 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
-    case 21:
+    case PL_ID_MECHA:
         load = LOAD_PL;
         em = new (cMemory::HEAP_PLAYER, 0, SOURCE_FILE, 2696) cPl11;
         em->setEmType(EM_TYPE_PL);
         em->emflg |= EMFLG_PL_SELF | EMFLG_FRIEND;
         break;
+    /* the weapons of the characters */
     case EM_ID_WEP_PL00:
     case EM_ID_WEP_PL00 + 1:
     case EM_ID_WEP_PL00 + 2:
@@ -1856,25 +1857,25 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->setEmType(wepEmType);
         em->emflg |= wepEmflg;
         break;
-    case EM_ID_WEP_PL03 + 7:
+    case EM_ID_WEP_PL03_CHAOS:
         load = LOAD_PL_WEP;
         em = new (wepHeap, 0, SOURCE_FILE, 2820) cPlWep0307;
         em->setEmType(wepEmType);
         em->emflg |= wepEmflg;
         break;
-    case EM_ID_WEP_PL03 + 10:
+    case EM_ID_WEP_PL03_10:
         load = LOAD_PL_WEP;
         em = new (wepHeap, 0, SOURCE_FILE, 2826) cPlWep0310;
         em->setEmType(wepEmType);
         em->emflg |= wepEmflg;
         break;
-    case EM_ID_WEP_PL03 + 11:
+    case EM_ID_WEP_PL03_11:
         load = LOAD_PL_WEP;
         em = new (wepHeap, 0, SOURCE_FILE, 2832) cPlWep0311;
         em->setEmType(wepEmType);
         em->emflg |= wepEmflg;
         break;
-    case EM_ID_WEP_PL03 + 12:
+    case EM_ID_WEP_PL03_12:
         load = LOAD_PL_WEP;
         em = new (wepHeap, 0, SOURCE_FILE, 2839) cPlWep0312;
         em->setEmType(wepEmType);
@@ -2004,13 +2005,13 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->setEmType(wepEmType);
         em->emflg |= wepEmflg;
         break;
-    case EM_ID_WEP_PL09 + 10:
+    case EM_ID_WEP_PL09_BUNSHIN:
         load = LOAD_PL_WEP;
         em = new (wepHeap, 0, SOURCE_FILE, 3012) cPlWep0905;
         em->setEmType(wepEmType);
         em->emflg |= wepEmflg;
         break;
-    case EM_ID_WEP_PL09 + 12:
+    case EM_ID_WEP_PL09_07:
         load = LOAD_PL_WEP;
         em = new (wepHeap, 0, SOURCE_FILE, 3029) cPlWep0907;
         em->setEmType(wepEmType);
@@ -2044,15 +2045,15 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
     case EM_ID_WEP_PL11 + 4:
     case EM_ID_WEP_PL11 + 5:
     case EM_ID_WEP_PL11 + 6:
-    case EM_ID_WEP_PL11 + 8:
-    case EM_ID_WEP_PL11 + 9:
+    case EM_ID_WEP_PL11_RYUHA1:
+    case EM_ID_WEP_PL11_SP:
     case EM_ID_WEP_PL11 + 10:
         load = LOAD_PL_WEP;
         em = new (wepHeap, 0, SOURCE_FILE, 3077) cPlWep1100;
         em->setEmType(wepEmType);
         em->emflg |= wepEmflg;
         break;
-    case EM_ID_WEP_PL11 + 7:
+    case EM_ID_WEP_PL11_ARMOR:
         load = LOAD_PL_WEP;
         em = new (wepHeap, 0, SOURCE_FILE, 3085) cPlWep1107;
         em->setEmType(wepEmType);
@@ -2064,7 +2065,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
     case EM_ID_WEP_PL12 + 3:
     case EM_ID_WEP_PL12 + 4:
     case EM_ID_WEP_PL12 + 5:
-    case EM_ID_WEP_PL12 + 6:
+    case EM_ID_WEP_PL12_HAND:
     case EM_ID_WEP_PL12 + 7:
     case EM_ID_WEP_PL12 + 8:
     case EM_ID_WEP_PL12 + 9:
@@ -2079,10 +2080,10 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
     case EM_ID_WEP_PL13 + 2:
     case EM_ID_WEP_PL13 + 3:
     case EM_ID_WEP_PL13 + 4:
-    case EM_ID_WEP_PL13 + 5:
+    case EM_ID_WEP_PL13_MODE:
     case EM_ID_WEP_PL13 + 6:
-    case EM_ID_WEP_PL13 + 7:
-    case EM_ID_WEP_PL13 + 8:
+    case EM_ID_WEP_PL13_SHIELD:
+    case EM_ID_WEP_PL13_SP:
     case EM_ID_WEP_PL13 + 9:
     case EM_ID_WEP_PL13 + 10:
         load = LOAD_PL_WEP;
@@ -2128,7 +2129,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
     case EM_ID_WEP_PL15 + 7:
     case EM_ID_WEP_PL15 + 8:
     case EM_ID_WEP_PL15 + 9:
-    case EM_ID_WEP_PL15 + 11:
+    case EM_ID_WEP_PL15_ARMOR:
     case EM_ID_WEP_PL15 + 13:
     case EM_ID_WEP_PL15 + 14:
         load = LOAD_PL_WEP;
@@ -2136,13 +2137,13 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->setEmType(wepEmType);
         em->emflg |= wepEmflg;
         break;
-    case EM_ID_WEP_PL15 + 10:
+    case EM_ID_WEP_PL15_KAGE:
         load = LOAD_PL_WEP;
         em = new (wepHeap, 0, SOURCE_FILE, 3196) cPlWep1505;
         em->setEmType(wepEmType);
         em->emflg |= wepEmflg;
         break;
-    case EM_ID_WEP_PL15 + 12:
+    case EM_ID_WEP_PL15_07:
         load = LOAD_PL_WEP;
         em = new (wepHeap, 0, SOURCE_FILE, 3204) cPlWep1507;
         em->setEmType(wepEmType);
@@ -2224,9 +2225,10 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
     case EM_ID_WEP_PL20 + 9:
     case EM_ID_WEP_PL20 + 10:
         load = LOAD_PL_WEP;
-        em = new (wepHeap, 0, SOURCE_FILE, 3309) cPlWep1600;
+        em = new (wepHeap, 0, SOURCE_FILE, 3309) cPlWep1600; /* a slip: it gets no emType */
         em->emflg |= wepEmflg;
         break;
+    /* Every soldier on foot is a cEm17: CopyEm_Zako() can make any of them into any other one. */
     CASE_ZAKO(EM_TYPE_SWORD):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3335) cEm17;
         em->setEmType(EM_TYPE_SWORD);
@@ -2373,6 +2375,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->setEmType(EM_TYPE_HORN);
         load = LOAD_ZAKO;
         break;
+    /* the weapons of the enemies; CreateEm_ZakoWep() has the same files */
     case EM_ID_WEP000:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 3962) cEmWep000;
         em->mdbNo = 0xA9B;
@@ -2835,6 +2838,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->pkmNo = 0xA08;
         em->pksNo = FILE_NONE;
         break;
+    /* what is shot and thrown */
     case EM_ID_EVENT_ARROW:
     case EM_ID_TAMA_YUMI_FIRE:
     case EM_ID_TAMA_EM24_ARROW:
@@ -2999,6 +3003,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->pkmNo = FILE_NONE;
         em->pksNo = FILE_NONE;
         break;
+    /* the 22 characters as an enemy or a friend */
     case EM_ID_PL_TOP:
         load = LOAD_EM_PL;
         em = new (cMemory::HEAP_EM_PLAYER, 0, SOURCE_FILE, 4788) cEPl00;
@@ -3125,7 +3130,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->setEmType(EM_TYPE_EMPL);
         em->emflg |= EMFLG_EMPL;
         break;
-    case EM_ID_PL_TOP + 21:
+    case EM_ID_PL_LAST: /* PL_ID_MECHA; Em_work_relase() knows its heap */
         load = LOAD_EM_PL;
         em = new (cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 4962) cEPl11;
         em->setEmType(EM_TYPE_EMPL);
