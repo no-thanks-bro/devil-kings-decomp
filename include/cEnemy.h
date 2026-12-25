@@ -50,7 +50,7 @@ enum eEmId
     EM_ID_WEP_PL11_RYUHA1 = 0x308,
     EM_ID_WEP_PL11_SP = 0x309,
     EM_ID_WEP_PL12 = 0x30B,
-    EM_ID_WEP_PL12_HAND = 0x311, /* a jar that cPl12 has in the other hand at times */
+    EM_ID_WEP_PL12_JAR = 0x311, /* a jar that cPl12 has in the other hand at times */
     EM_ID_WEP_PL13 = 0x316,
     EM_ID_WEP_PL13_MODE = 0x31B,   /* the other three are cPlWep1300 too */
     EM_ID_WEP_PL13_SHIELD = 0x31D,

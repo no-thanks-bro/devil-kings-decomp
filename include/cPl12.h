@@ -7,9 +7,8 @@
 class cPl12 : public cPl
 {
 public:
-    enum /* ckPlFlagBits */
+    enum /* ckPlFlagBits, with PL_CK_RYUHA0 */
     {
-        CK_RYUHA0 = 0x1,
         CK_WEP_EFF = 0x2,      /* the effect of the weapon */
         CK_WEP_EFF_EVENT = 0x4 /* the same in a scene */
     };

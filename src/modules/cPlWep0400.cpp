@@ -94,7 +94,7 @@ void cPlWep0400::attackPosScale(u32, VEC &, ATK_CK_WORK &)
             break;
         case 3:
             if (wepNo == 0)
-                attackPlPartsNo[0] = PL_PARTS_SHIN_R;
+                attackPlPartsNo[0] = PL_PARTS_KNEE_R;
             setAttackTbl(this, 0, 0, 6.0f, 0.0f, 0.0f, 1.0f);
             break;
         }

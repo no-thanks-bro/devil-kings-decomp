@@ -2077,7 +2077,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
     case EM_ID_WEP_PL12 + 3:
     case EM_ID_WEP_PL12 + 4:
     case EM_ID_WEP_PL12 + 5:
-    case EM_ID_WEP_PL12_HAND:
+    case EM_ID_WEP_PL12_JAR:
     case EM_ID_WEP_PL12 + 7:
     case EM_ID_WEP_PL12 + 8:
     case EM_ID_WEP_PL12 + 9:

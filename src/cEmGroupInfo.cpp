@@ -31,13 +31,6 @@ enum
     MAP_NO_GOAL = 200
 };
 
-/* Sounds of cEmCtrl::seBankNo */
-enum
-{
-    SE_FEVER = 201,
-    SE_BOSS_DIE = 207
-};
-
 cEmGroupInfo *pEmGroupInfo;
 
 f32 EmGroupSetType[4][5][2] = {
@@ -245,7 +238,7 @@ u8 cEmGroupInfo::getNaviMapEffectOld(u8 unitNo)
 /* A friend is lost: ten times, once in a second, the generals of the enemies call their men to attack (move_EvtRoot). */
 void cEmGroupInfo::setFever()
 {
-    SndSE.seReq2D(EmCtrl.seBankNo, SE_FEVER, 0);
+    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_SIGN, 0);
     feverTime = 10;
     feverWait = 0;
 }
@@ -1345,7 +1338,7 @@ void cEmGroupInfo::move_act()
                         setFever();
                     }
                     if (p->info[i].nameId != -1) {
-                        SndSE.seReq2D(EmCtrl.seBankNo, SE_BOSS_DIE, 0);
+                        SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                         if (p->unit->data.side == SIDE_ENEMY)
                             EmCtrl.bossDieNum++;
                     }

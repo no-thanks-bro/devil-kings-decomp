@@ -69,7 +69,7 @@ void cPlWep1600::Initialize()
     cParts::scale[1] = 1.0f;
     cParts::scale[2] = 1.0f;
     if (plId == LORD_MOURI || plId == LORD_IMAGAWA)
-        attachParent(parentPl, PL_PARTS_FOREARM_R);
+        attachParent(parentPl, PL_PARTS_WRIST_R);
     else if (plId == LORD_HOUJO && subKind)
         attachParent(parentPl, PARTS_SECOND);
     else if (wepNo != 0)

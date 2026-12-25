@@ -436,7 +436,7 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
         break;
     case LORD_SHIMADSU:
     case EM_ID_PL_TOP + LORD_SHIMADSU:
-        EmCtrl.EmDataLoad(EM_ID_WEP_PL12_HAND);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL12_JAR);
         LoadWeapon(plId, ryuha);
         break;
     case LORD_TADAKATSU:

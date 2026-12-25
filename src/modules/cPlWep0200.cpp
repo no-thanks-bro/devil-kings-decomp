@@ -28,7 +28,7 @@ cPlWep0200::~cPlWep0200()
 void cPlWep0200::Initialize()
 {
     /* The parts of the player that the weapons hang on */
-    int partsNo[4] = {PL_PARTS_HAND_R, PL_PARTS_HAND_L, PL_PARTS_ARM_R, PL_PARTS_ARM_L};
+    int partsNo[4] = {PL_PARTS_HAND_R, PL_PARTS_HAND_L, PL_PARTS_ELBOW_R, PL_PARTS_ELBOW_L};
 
     commonInitialize();
     cParts::scale[0] = 1.0f;

@@ -1020,7 +1020,7 @@ void cPl::r1_guarding()
         resetWepMove();
         resetAttackStep();
         plPadInputClear();
-        effect_sys.emi_set(EFF_COM_GUARD, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_BODY)), this, 0,
+        effect_sys.emi_set(EFF_COM_GUARD, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_NECK)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         plSeReq3D(PL_SE_BANK_PLCOM, PLCOM_SE_GUARDING, pos);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_GUARDING, pos);
@@ -1063,7 +1063,7 @@ void cPl::r1_guard_hajiki()
         resetWepMove();
         resetAttackStep();
         plPadInputClear();
-        effect_sys.emi_set(EFF_GUARD_HAJIKI, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_BODY)), this, 0,
+        effect_sys.emi_set(EFF_GUARD_HAJIKI, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_NECK)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         ATK_CK_WORK atk;
         pl_AttackCk(&atk, 20.0f, pos, pos, CPL_ATK_TYPE_GUARD_HAJIKI, 1, 9);
@@ -1111,7 +1111,7 @@ void cPl::r1_atk_hajikare()
         resetWepMove();
         resetAttackStep();
         plPadInputClear();
-        effect_sys.emi_set(EFF_ATK_HAJIKARE, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_BODY)), this, 0,
+        effect_sys.emi_set(EFF_ATK_HAJIKARE, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_NECK)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         plSeReq3D(PL_SE_BANK_PLCOM, PLCOM_SE_GUARDING, pos);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_ATK_HAJIKARE, pos);
@@ -1243,19 +1243,19 @@ void cPl::r1_lDamage()
             int parts = GameRnd() & 3;
             switch (parts) {
             case 0:
-                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(5)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_SHOULDER_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 1:
-                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(9)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_COLLARBONE_L)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 2:
-                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(15)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_HIP_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
-                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(18)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_HIP_L)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
@@ -1573,19 +1573,19 @@ void cPl::r1_DownDamage()
             int parts = GameRnd() & 3;
             switch (parts) {
             case 0:
-                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(5)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_SHOULDER_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 1:
-                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(9)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_COLLARBONE_L)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 2:
-                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(15)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_HIP_R)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             case 3:
-                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(18)), this, 0,
+                effect_sys.emi_set(EFF_COM_DM_REPEAT, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_HIP_L)), this, 0,
                                    cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 break;
             }
@@ -1807,7 +1807,7 @@ void cPl::r1_piyo_Damage()
                              _Motion::FLAG_ROOT_MOVE);
         }
         if (timer & 1)
-            effect_sys.emi_set(EFF_COM_PIYO, NULL, NULL, partsMat(getPartsPtr(jntNo[CPL_JNT_TBL_CHEST])), this, 0,
+            effect_sys.emi_set(EFF_COM_PIYO, NULL, NULL, partsMat(getPartsPtr(jntNo[CPL_JNT_TBL_HEAD])), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         break;
     }
@@ -1858,7 +1858,7 @@ void cPl::r1_kabe_dwon_Damage()
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         plPadInputClear();
-        effect_sys.emi_set(EFF_COM_KABE, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_WAIST)), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_COM_KABE, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_TORSO)), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         if (plStatusOld & PL_STATUS_ATTACK)
             plStatus |= PL_STATUS_ATTACK_END;
         if (GameRnd() & 4)

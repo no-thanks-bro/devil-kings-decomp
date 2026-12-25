@@ -267,15 +267,15 @@ void cPl02::Initialize()
     jntNo[CPL_JNT_TBL_FOOT_L] = PL_PARTS_FOOT_L;
     jntNo[CPL_JNT_TBL_FOOT_R] = PL_PARTS_FOOT_R;
     jntNo[CPL_JNT_TBL_ROOT] = PL_PARTS_ROOT;
-    jntNo[CPL_JNT_TBL_SHIN_L] = PL_PARTS_SHIN_L;
-    jntNo[CPL_JNT_TBL_SHIN_R] = PL_PARTS_SHIN_R;
-    jntNo[CPL_JNT_TBL_ARM_L] = PL_PARTS_ARM_L;
-    jntNo[CPL_JNT_TBL_ARM_R] = PL_PARTS_ARM_R;
-    jntNo[CPL_JNT_TBL_FOREARM_L] = PL_PARTS_FOREARM_L;
-    jntNo[CPL_JNT_TBL_FOREARM_R] = PL_PARTS_FOREARM_R;
-    jntNo[CPL_JNT_TBL_CHEST] = PL_PARTS_CHEST;
-    jntNo[CPL_JNT_TBL_WAIST] = PL_PARTS_WAIST;
-    createYarareAtWork(PL_PARTS_WAIST, 0, 10.0f, 0.0f, 0.0f, 0.0f);
+    jntNo[CPL_JNT_TBL_KNEE_L] = PL_PARTS_KNEE_L;
+    jntNo[CPL_JNT_TBL_KNEE_R] = PL_PARTS_KNEE_R;
+    jntNo[CPL_JNT_TBL_ELBOW_L] = PL_PARTS_ELBOW_L;
+    jntNo[CPL_JNT_TBL_ELBOW_R] = PL_PARTS_ELBOW_R;
+    jntNo[CPL_JNT_TBL_WRIST_L] = PL_PARTS_WRIST_L;
+    jntNo[CPL_JNT_TBL_WRIST_R] = PL_PARTS_WRIST_R;
+    jntNo[CPL_JNT_TBL_HEAD] = PL_PARTS_HEAD;
+    jntNo[CPL_JNT_TBL_TORSO] = PL_PARTS_TORSO;
+    createYarareAtWork(PL_PARTS_TORSO, 0, 10.0f, 0.0f, 0.0f, 0.0f);
     atkParamTbl = atkParam;
     atkParamNoTbl = atkParamNo[0];
     rno0 = PL_RNO0_INIT;
@@ -298,22 +298,22 @@ void cPl02::r0_init()
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     effect_sys.emi_set(PL_EFF_KAGE_BODY_2, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, EFF_CORE_10,
+    effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_KNEE_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ARM_L])->worldMat, this, EFF_CORE_10,
+    effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ELBOW_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOREARM_L])->worldMat, this, EFF_CORE_10,
+    effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_WRIST_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_R])->worldMat, this, EFF_CORE_10,
+    effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_KNEE_R])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOOT_R])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    /* a slip: the left shin a second time, the left foot gets none */
-    effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, EFF_CORE_10,
+    /* a slip: the left knee a second time, the left foot gets none */
+    effect_sys.emi_set(PL_EFF_KAGE_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_KNEE_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     VEC effPos = {0.0f, -2.4f, 0.0f, 1.0f};
-    effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_L)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_L)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
 void cPl02::r1_lAttack()
@@ -1160,7 +1160,7 @@ void cPl02::r1_spCombo()
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_COMBO_WEP_2, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, plWep[1], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO_WAIST, NULL, NULL, getPartsPtr(PL_PARTS_WAIST)->worldMat, plWep[1], 0,
+        effect_sys.emi_set(EFF_SP_COMBO_WAIST, NULL, NULL, getPartsPtr(PL_PARTS_TORSO)->worldMat, plWep[1], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         Flg_on(Sys.stopFlag, STOP_ENEMY);

@@ -483,23 +483,29 @@ enum PL_RNO1
 };
 
 /* The joints of a player; the first 21 are the same in all 22 models (cPl::jntNo, CPL_JNT_TBL). A model looks along +z, its right
-   side is at -x. The joints without a name: 4 and 9 the collarbones, 5 and 10 the shoulders, 14 the pelvis, 15 and 18 the hips; from 21 on
-   each model has its own, for clothes and hair. */
+   side is at -x. From 21 on each model has its own, for clothes and hair. */
 enum
 {
     PL_PARTS_ROOT = 0,
-    PL_PARTS_WAIST = 1,     /* above the waist: it carries the arms and the neck */
-    PL_PARTS_BODY = 2,      /* the neck */
-    PL_PARTS_CHEST = 3,     /* the head */
-    PL_PARTS_ARM_R = 6,     /* the elbow */
-    PL_PARTS_FOREARM_R = 7, /* the wrist */
-    PL_PARTS_HAND_R = 8,    /* the weapon hangs here */
-    PL_PARTS_ARM_L = 11,
-    PL_PARTS_FOREARM_L = 12,
+    PL_PARTS_TORSO = 1, /* above the waist: it carries the arms and the neck */
+    PL_PARTS_NECK = 2,
+    PL_PARTS_HEAD = 3,
+    PL_PARTS_COLLARBONE_R = 4,
+    PL_PARTS_SHOULDER_R = 5,
+    PL_PARTS_ELBOW_R = 6,
+    PL_PARTS_WRIST_R = 7,
+    PL_PARTS_HAND_R = 8, /* the weapon hangs here */
+    PL_PARTS_COLLARBONE_L = 9,
+    PL_PARTS_SHOULDER_L = 10,
+    PL_PARTS_ELBOW_L = 11,
+    PL_PARTS_WRIST_L = 12,
     PL_PARTS_HAND_L = 13,
-    PL_PARTS_SHIN_R = 16,   /* the knee */
-    PL_PARTS_FOOT_R = 17,   /* the ankle */
-    PL_PARTS_SHIN_L = 19,
+    PL_PARTS_PELVIS = 14,
+    PL_PARTS_HIP_R = 15,
+    PL_PARTS_KNEE_R = 16,
+    PL_PARTS_FOOT_R = 17, /* the ankle */
+    PL_PARTS_HIP_L = 18,
+    PL_PARTS_KNEE_L = 19,
     PL_PARTS_FOOT_L = 20
 };
 
@@ -662,14 +668,14 @@ public:
         CPL_JNT_TBL_FOOT_L,
         CPL_JNT_TBL_FOOT_R,
         CPL_JNT_TBL_ROOT,
-        CPL_JNT_TBL_SHIN_L,
-        CPL_JNT_TBL_SHIN_R,
-        CPL_JNT_TBL_ARM_L,
-        CPL_JNT_TBL_ARM_R,
-        CPL_JNT_TBL_FOREARM_L,
-        CPL_JNT_TBL_FOREARM_R,
-        CPL_JNT_TBL_CHEST,
-        CPL_JNT_TBL_WAIST,
+        CPL_JNT_TBL_KNEE_L,
+        CPL_JNT_TBL_KNEE_R,
+        CPL_JNT_TBL_ELBOW_L,
+        CPL_JNT_TBL_ELBOW_R,
+        CPL_JNT_TBL_WRIST_L,
+        CPL_JNT_TBL_WRIST_R,
+        CPL_JNT_TBL_HEAD,
+        CPL_JNT_TBL_TORSO,
         CPL_JNT_TBL_MAX
     };
 
