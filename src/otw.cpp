@@ -10,9 +10,97 @@ classOTW_TAG cOtw_tag;
 
 INCLUDE_ASM(initializeGame__12classOTW_TAG);
 
-INCLUDE_ASM(initialize__12classOTW_TAG);
+void classOTW_TAG::initialize()
+{
+    tagVec *p;
+    u32 i;
 
-INCLUDE_ASM(initializeID__12classOTW_TAG);
+    if (Sys.bufferNo == 0) {
+        p = cOtw_tag.work[0].ot;
+        for (i = OT_NUM - 1; i != 0; i--) {
+            p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+            p->pad = 0;
+            p++;
+        }
+        p->tag = (u64)cOtw_tag.work[0].filter << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        p = cOtw_tag.work[0].filter;
+        for (i = OT_FILTER_NUM - 1; i != 0; i--) {
+            p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+            p->pad = 0;
+            p++;
+        }
+        p->tag = (u64)&cOtw_tag.work[0].end << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        cOtw_tag.work[0].end.tag = DMATAG_END;
+        cOtw_tag.work[0].end.pad = 0;
+    } else {
+        p = cOtw_tag.work[1].ot;
+        for (i = OT_NUM - 1; i != 0; i--) {
+            p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+            p->pad = 0;
+            p++;
+        }
+        p->tag = (u64)cOtw_tag.work[1].filter << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        p = cOtw_tag.work[1].filter;
+        for (i = OT_FILTER_NUM - 1; i != 0; i--) {
+            p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+            p->pad = 0;
+            p++;
+        }
+        p->tag = (u64)&cOtw_tag.work[1].end << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        cOtw_tag.work[1].end.tag = DMATAG_END;
+        cOtw_tag.work[1].end.pad = 0;
+    }
+}
+
+void classOTW_TAG::initializeID()
+{
+    tagVec *p;
+    u32 i;
+
+    if (Sys.bufferNo == 0) {
+        p = cOtw_tag.workID[0].ot;
+        for (i = OTID_NUM - 1; i != 0; i--) {
+            p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+            p->pad = 0;
+            p++;
+        }
+        p->tag = (u64)cOtw_tag.workID[0].filter << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        p = cOtw_tag.workID[0].filter;
+        for (i = OTID_FILTER_NUM - 1; i != 0; i--) {
+            p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+            p->pad = 0;
+            p++;
+        }
+        p->tag = (u64)&cOtw_tag.workID[0].end << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        cOtw_tag.workID[0].end.tag = DMATAG_END;
+        cOtw_tag.workID[0].end.pad = 0;
+    } else {
+        p = cOtw_tag.workID[1].ot;
+        for (i = OTID_NUM - 1; i != 0; i--) {
+            p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+            p->pad = 0;
+            p++;
+        }
+        p->tag = (u64)cOtw_tag.workID[1].filter << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        p = cOtw_tag.workID[1].filter;
+        for (i = OTID_FILTER_NUM - 1; i != 0; i--) {
+            p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+            p->pad = 0;
+            p++;
+        }
+        p->tag = (u64)&cOtw_tag.workID[1].end << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        cOtw_tag.workID[1].end.tag = DMATAG_END;
+        cOtw_tag.workID[1].end.pad = 0;
+    }
+}
 
 void classOTW_TAG::draw_ot()
 {
