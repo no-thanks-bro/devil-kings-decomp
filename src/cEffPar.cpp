@@ -17,6 +17,10 @@
 #include "sub_draw.h"
 #include "include_asm.h"
 
+/* The picture of the GS against the 640 by 480 dots of the television. */
+#define SCREEN_X (512.0f / 640.0f)
+#define SCREEN_Y (224.0f / 480.0f)
+
 /* 0 to 0xFFF. */
 #define RND_12() (((Rnd() & 0xF) << 8) | Rnd())
 
@@ -203,7 +207,38 @@ void cEFF_PAR::fire_move(cEFF_PAR *p)
     }
 }
 
-INCLUDE_ASM(fire_init__8cEFF_PAR);
+void cEFF_PAR::fire_init()
+{
+    groupNum = 6;
+    pieceNum = 6;
+    layerNum = 2;
+    if (Game.get_room() == STAGE_ANEGAWA) {
+        groupNum = 4;
+        pieceNum = 3;
+        layerNum = 2;
+    }
+    for (int i = 0; i < layerNum; i++) {
+        for (int j = 0; j < groupNum; j++) {
+            for (int k = 0; k < pieceNum; k++) {
+                wk.fire[j][k][i].flag = 0;
+                wk.fire[j][k][i].spd[0] = data->spd[0];
+                wk.fire[j][k][i].spd[1] = data->spd[1];
+                wk.fire[j][k][i].spd[2] = data->spd[2];
+                wk.fire[j][k][i].spd[0] += data->spdRand[0] * Rand_set_sp1_1();
+                wk.fire[j][k][i].spd[1] += data->spdRand[1] * Rand_set_sp1_1();
+                wk.fire[j][k][i].spd[2] += data->spdRand[2] * Rand_set_sp1_1();
+            }
+        }
+    }
+    parFlag |= PAR_READY;
+    field_0x2f60[0] = 0;
+    field_0x2f60[1] = 0;
+    field_0x2f60[2] = 0;
+    init_spd();
+    scale *= SCREEN_X;
+    splashNo = 0;
+    field_0x2f80 = 0;
+}
 
 void cEFF_PAR::fire_main_move()
 {
@@ -312,9 +347,6 @@ int cEFF_PAR::draw(u32 *buf, u32 *end)
 #define TOP (2048.0f - 312.0f)
 #define BOTTOM (2048.0f + 312.0f)
 #define NEAR_CLIP 2.0f
-/* The picture of the GS against the 640 by 480 dots of the television. */
-#define SCREEN_X (512.0f / 640.0f)
-#define SCREEN_Y (224.0f / 480.0f)
 
 int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
 {

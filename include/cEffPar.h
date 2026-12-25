@@ -43,7 +43,7 @@ public:
     /* moveType */
     enum
     {
-        MOVE_FIRE_FLOOR = 0xF8,  /* as the common one, FLOOR_Y above the ground */
+        MOVE_FIRE_FLOOR = 0xF8,  /* as the common one, but at baseHeight, not at the height of the camera */
         MOVE_FIRE_WORLD = 0xFB,  /* a spark stays where it is when the camera moves */
         MOVE_FIRE_POINT = 0xFC,  /* the same, one point for each spark */
         MOVE_AME3 = 0xFD,

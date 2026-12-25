@@ -1,11 +1,14 @@
-/* 92.2%, 500 instructions as in the game; the head of the packet and all constants are right. Goes in place of its INCLUDE_ASM line as it is.
-   What decided it: worldScreen as a local (as in fire_draw), and the address of effect_sys as a local too: it is then out of the first loop, so LEFT and RIGHT
-   (1592, 2504) move out of the inner loop into $f26 and $f25 and TOP and BOTTOM stay, as in the game (tools/loops.py). A `u64 z` of its own in each block.
-   Left, only order and registers: (1) i - 1 and j + 1 have each other's place on the stack (game: j + 1 at 0x2C, i - 1 at 0x30). gcse.py: 408 instructions, table of 205;
-   a table of 207, that is 410 to 413 instructions in front of that pass, gives the game's order. (2) $s4 and $s5 swapped: the pointers vec[1] and vec[3].
-   (3) i in $a1, ours $a0, and the stores of ofs one place later; the registers at the end of the function follow from it, probably.
-   Tried here: worldScreen and sys at four places, ofs / now / fade in seven orders (equal or worse), setNoDraw() for the two corners (87%).
-   Next idea: two instructions more in front of gcse that leave no code: one more address in a local, e.g. camMat[0] (the game keeps this + 0x2F10 on the stack), or vec[1] / vec[3]. */
+/* 93.80%, 500 instructions as in the game; the head of the packet, all constants and all saved registers are right. Goes in place of its INCLUDE_ASM line as it is.
+   What decided it: worldScreen and the address of effect_sys as locals (LEFT and RIGHT move out of the inner loop into $f26 and $f25, as in the game), and lastPoint[3] in a local
+   in front of its division (lastW). That is one instruction more in the inner loop: 273 in front of loop.c, not 272. With 273 to 279 the address vec[1] stays for the loop around it
+   and vec[3] moves out here, so $s4 and $s5 are right (loops.py: 34 * 8 >= 272 had moved vec[1] first). An upper end: LEFT and RIGHT only move while the second pass counts at most 244.
+   Left, only order and scratch registers: (1) i - 1 and j + 1 have each other's place on the stack (game: j + 1 at 0x2C, i - 1 at 0x30). gcse.py: 409 instructions, table of 205;
+   207 (one or two instructions more that live until that pass) or 203 (406, 407) give the game's order. (2) j in $a0, ours $v1, and with it i in $a1, ours $a0: in the head of the
+   loop over j the game has the 0x30 in $v1, ours in $v0, so something that leaves no code holds $v0 there. The stores of ofs and the end of the function follow from it, probably.
+   Tried (63 forms, sizes by gcse.py): no change of the size: camMat, ofs, pos, lastPoint, vec[0] as locals outside or inside, noDraw as u8 / bool / s16, one z or two, the inline for z,
+   locals for the difference, for 0.8 and for the corners. Fewer: locals for vec[1] or vec[3] (code differs). 207 and 276: an inline that works out pos from a pointer to the piece and
+   the time, but its code is other (69.9%); 419: the test against the picture as an inline (too many). A pointer to the piece: 69.6%.
+   Next idea: worldScreen or sys inside of the loop over i or j (the older notes tried four places without saying which): its first lui would be the hidden one in $v0; an inline for pos that takes the array and j, k, i. */
 int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
 {
     VEC pos;
@@ -62,7 +65,8 @@ int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
                 capVu0AddVectorXYZ(vec[0], pos, ofs);
                 sceVu0ApplyMatrix(vec[0], camMat[0], vec[0]);
                 sceVu0ApplyMatrix(lastPoint, worldScreen[0], vec[0]);
-                sceVu0DivVector(lastPoint, lastPoint, lastPoint[3]);
+                f32 lastW = lastPoint[3];
+                sceVu0DivVector(lastPoint, lastPoint, lastW);
                 lastPoint[3] = 1.0f;
                 pointColor[3] = dropAlpha;
                 sceVu0FTOI0Vector((int *)p, pointColor);
