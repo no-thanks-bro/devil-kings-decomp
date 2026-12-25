@@ -41,12 +41,12 @@ enum
 enum
 {
     EFF_ITEM_FLASH = 158,
-    EFF_ROULETTE_OPEN = 807,   /* GUESS: the three of the roulette */
+    EFF_ROULETTE_OPEN = 807,   /* the three of the roulette */
     EFF_ROULETTE_STOP = 808,
     EFF_ROULETTE_TURN = 809
 };
 
-enum /* GUESS: what they sound like */
+enum
 {
     SE_ITEM_GET = 21,
     SE_ITEM_GET_WEAPON = 22,
@@ -62,8 +62,7 @@ enum
     RYUHA_ROULETTE = 5,       /* the skill that brings the roulette */
     ROULETTE_TIME = 180,
     ROULETTE_ITEM_NUM = 4,    /* so many items jump out of it */
-    ROULETTE_BOMB_NUM = 5,    /* so many explosions come from the blank */
-    EM_ID_TOBI_BOMB = 972     /* GUESS: the explosion */
+    ROULETTE_BOMB_NUM = 5     /* so many explosions come from the blank */
 };
 
 cComboRewardCtrl ComboRewardCtrl;
@@ -535,7 +534,7 @@ void cComboRewardCtrl::move_Roulette()
                 data.atk.range = 0.0f;
                 data.atk.no = 0;
                 for (int i = 0; i < ROULETTE_BOMB_NUM; i++) {
-                    int no = TobiCtrl.Tobi_Standby_None((eEmId)EM_ID_TOBI_BOMB);
+                    int no = TobiCtrl.Tobi_Standby_None(EM_ID_FLY_SHOT);
                     if (no != -1) {
                         VEC target;
 

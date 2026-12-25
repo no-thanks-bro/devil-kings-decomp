@@ -10,7 +10,7 @@ class cEmWep013 : public cEmWep
 public:
     enum /* wingKind */
     {
-        WING_KIND_KAWARIMI = 0, /* GUESS: it takes the place of an enemy that has vanished */
+        WING_KIND_FLY = 0,      /* of a ninja in the air: it stays behind when he comes down */
         WING_KIND_HOU = 1,
         WING_KIND_AKE = 2,
         WING_KIND_HATA = 3      /* a flag */
@@ -27,7 +27,7 @@ public:
     f32 get_WingAccl() { return wingAccl; }
     f32 get_WingPlus() { return wingPlus; }
 
-    cEmBase *owner;      /* 0x6D0: only for WING_KIND_KAWARIMI and WING_KIND_HOU */
+    cEmBase *owner;      /* 0x6D0: only for WING_KIND_FLY and WING_KIND_HOU */
     u8 field_0x6d4[0xC];
     VEC flyMove;         /* 0x6E0: how far it flies in a frame when its enemy is dead */
     VEC wingPos;         /* 0x6F0: where its second part is without the beating */

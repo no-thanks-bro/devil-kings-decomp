@@ -127,7 +127,7 @@ public:
     enum MDL
     {
         MDL_GATE_OPEN = 1,
-        MDL_GATE_EVT = 2 /* GUESS: the gate while the event shows it */
+        MDL_GATE_EVT = 2 /* the gate while the event shows it */
     };
     /* The flags of this room (SYSTEM_WORK::roomFlag). 0 to 12 are its events. */
     enum FLAG

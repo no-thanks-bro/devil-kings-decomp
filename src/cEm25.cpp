@@ -14,7 +14,7 @@ enum
     SE_EM25_DIE = 20
 };
 
-/* GUESS: a thing that only the player can break: one blow is enough. */
+/* A thing that stands in the way: only the blows of the player break it, and one is enough. */
 void cEm25::Initialize()
 {
     scale = 1.0f;

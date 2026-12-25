@@ -122,7 +122,7 @@ public:
     enum FLAG
     {
         FLAG_KIBA_APPEAR = 0,    /* the first event starts */
-        FLAG_KIBA_BEATEN = 11,   /* GUESS: event 11 (Honjin): the cavalry got through */
+        FLAG_KIBA_BEATEN = 11,   /* event 11 (evHonjin): the gauge of the army is empty */
         FLAG_BEACON_HIT = 12,    /* 12 to 17: a beacon was hit */
         FLAG_BEACON = 18,        /* 18 to 23: it burns; only one does */
         FLAG_KIBA_END_UNIT = 25, /* new units come after a message */

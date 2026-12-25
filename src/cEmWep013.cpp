@@ -49,7 +49,7 @@ void cEmWep013::emWepR0_move()
             if (Game.get_pRoom()->armyTeki == 5)
                 wingKind = WING_KIND_HOU;
             else
-                wingKind = WING_KIND_KAWARIMI;
+                wingKind = WING_KIND_FLY;
         }
         if (wingKind) {
             wingPlus = 0.0f;
@@ -60,7 +60,7 @@ void cEmWep013::emWepR0_move()
         /* fall through */
     case 1:
         switch (wingKind) {
-        case WING_KIND_KAWARIMI:
+        case WING_KIND_FLY:
             if (owner) {
                 kageY = oyaPtr->kageY;
                 if (owner->shinobi_type == 0) {

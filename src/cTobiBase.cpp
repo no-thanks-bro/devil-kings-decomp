@@ -46,7 +46,7 @@ enum
     EFF_KANTSU_HIT = 0x183,
     EFF_ARROW_FULL = 0x18A,
     EFF_IWA_GROUND = 0x192,
-    EFF_IWA_WATER = 0x1AA, /* GUESS */
+    EFF_IWA_WATER = 0x1AA, /* it falls into water */
     EFF_ARROWRAIN_START = 0x234,
     EFF_ARROWRAIN = 0x235,
     EFF_ARROWRAIN_HIT = 0x236,

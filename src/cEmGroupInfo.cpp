@@ -182,7 +182,7 @@ cEmGroupInfo::EM_UNIT_MOVE *cEmGroupInfo::setUnitWork(u32 unitNo, _EM_UNIT_DATA 
 /* How a unit is shown on the map. */
 void cEmGroupInfo::setNaviMapEffect(u8 unitNo, u8 effect)
 {
-    EM_UNIT_MOVE *unit = get_UnitWork(this, unitNo); /* GUESS: nothing uses it any more */
+    EM_UNIT_MOVE *unit = get_UnitWork(this, unitNo); /* not used */
 
     switch (effect) {
     case NAVI_EFFECT_SHORT:
@@ -1006,7 +1006,7 @@ nextGroup:
             } else {
                 ((cPl *)em)->setEmPlAtkTblNo(p->info[i].atkTblNo);
             }
-            if (*em->getEmflg() & 0x4000)
+            if (*em->getEmflg() & EMFLG_NO_TARGET)
                 em->setLifeBarType(0);
             if (!em->check_EmPl())
                 em->r0_init();

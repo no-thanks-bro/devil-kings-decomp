@@ -1573,7 +1573,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         LOAD_PL_WEP,
         LOAD_EM_PL,
         LOAD_ZAKO = 4,
-        LOAD_5, /* GUESS: nothing to do; no case sets it */
+        LOAD_5, /* nothing to do; no case sets it */
         LOAD_NONE
     };
     cEnemy *em = NULL;
@@ -5541,7 +5541,7 @@ void cEmCtrl::countdown_SE_Count()
 
 int cEmCtrl::setWepIdData(u16 *wepId, u32 id, u8 ryuha0, u8 ryuha1, u8 wepKind)
 {
-    u16 work[8]; /* GUESS: nothing is left that uses it */
+    u16 work[8]; /* not used */
 
     return 0;
 }

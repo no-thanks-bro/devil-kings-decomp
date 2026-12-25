@@ -18,7 +18,7 @@
 enum
 {
     /* The effects */
-    EFF_NIGE = 0x26, /* GUESS */
+    EFF_NIGE = 0x26, /* it vanishes and leaves the battle */
     EFF_KAGE_SHINOBI = 0x27,
     EFF_KAGE = 0x28,
     EFF_GUARD = 0x43,

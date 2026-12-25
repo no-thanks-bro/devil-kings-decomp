@@ -15,14 +15,14 @@
 
 enum
 {
-    SCR_NO_8 = 8 /* GUESS: a scenery with walls that only the large ones feel */
+    SCR_NO_8 = 8 /* here EM_TYPE_TOSSHIN keeps to the walls for the player */
 };
 
 /* The effects */
 enum
 {
     EFF_ATK_START = 0x4,
-    EFF_FIRE = 0x128,        /* GUESS: fire out of the weapon */
+    EFF_FIRE = 0x128,        /* in front of its weapon, with SE_FIRE */
     EFF_HAMMER = 0x129,
     EFF_CANNON = 0x17A,
     EFF_CANNON_SMOKE = 0x17B

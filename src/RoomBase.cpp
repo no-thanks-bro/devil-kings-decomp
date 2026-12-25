@@ -71,7 +71,7 @@ VEC yuki_win_pos_tbl[48] = {
 /* The pictures of the mission panel that a room uses. */
 struct PANEL_WORK
 {
-    int num;   /* GUESS: nothing in the game reads the table */
+    int num;   /* how many; nothing in the game reads the table */
     int no[2];
 };
 

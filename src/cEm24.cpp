@@ -41,7 +41,7 @@ enum
 /* What the sequence of a motion starts */
 enum
 {
-    SEQ_ASHI_UP = 0x800000, /* GUESS: it may stop here */
+    SEQ_ASHI_UP = 0x800000, /* it can end its step here, to turn or to strike */
     SEQ_ASHI_1 = 0x1000000, /* the foot is on the ground */
     SEQ_ASHI_2 = 0x2000000,
     SEQ_ASHI_3 = 0x4000000,

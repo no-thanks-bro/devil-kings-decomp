@@ -190,7 +190,7 @@ public:
         MDL_GATE_2 = 4,
         MDL_GATE_2_OPEN = 5,
         MDL_GATE_1 = 7,
-        MDL_INSIDE = 20,       /* GUESS: hidden during the fight against Nobunaga; some places are empty */
+        MDL_INSIDE = 20,       /* hidden during the fight against Nobunaga; some places are empty */
         MDL_INSIDE_END = 42,
         MDL_BOSS_WALL = 45,    /* closes the place of the last fight */
         MDL_FRONT = 50,        /* seen from the front of the castle */

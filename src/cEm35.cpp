@@ -60,8 +60,8 @@ enum
     SEQ_UMA_STEP_L = 0x1000000,
     SEQ_UMA_STEP_R = 0x2000000,
     SEQ_UMA_STEP_BOTH = 0x4000000,
-    SEQ_UMA_JUMP = 0x8000000, /* GUESS */
-    SEQ_UMA_FALL = 0x10000000 /* GUESS */
+    SEQ_UMA_JUMP = 0x8000000, /* EFF_JUMP at its left leg */
+    SEQ_UMA_FALL = 0x10000000 /* it comes down on the ground or into water */
 };
 
 void cEm35::em_hit_ck()

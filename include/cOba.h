@@ -17,7 +17,7 @@ public:
         OBA_HIT = 1 << 0,   /* it touched another one in this frame */
         OBA_OFF = 1 << 1,
         OBA_HEAVY = 1 << 2, /* only others of this kind push it */
-        OBA_ALONE = 1 << 3  /* GUESS: only the player pushes it */
+        OBA_ALONE = 1 << 3  /* only the player pushes it */
     };
     enum /* OBA_SUB::flag */
     {

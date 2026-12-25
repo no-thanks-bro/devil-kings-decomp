@@ -26,7 +26,7 @@ public:
     VEC pos;        /* 0x00: seen from the joint */
     u32 flag;       /* 0x10 */
     u16 partsNo;    /* 0x14 */
-    u16 kind;       /* 0x16: GUESS */
+    u16 kind;       /* 0x16: always 0; nothing reads it */
     f32 radius;     /* 0x18 */
     f32 radiusSq;   /* 0x1C */
     cYarare *next;  /* 0x20: list of its owner */

@@ -76,7 +76,7 @@ public:
     int kageOn;          /* 0x8D8: it has a shadow */
     u8 bombKind;         /* 0x8DC: BOMB_KIND */
     u8 field_0x8dd[0x1]; /* 0x8DD */
-    u16 dmWait;          /* 0x8DE: GUESS: frames after a blow in which it does not set off its bomb */
+    u16 dmWait;          /* 0x8DE: frames after a blow in which it does not set off its bomb */
     f32 turnRate;        /* 0x8E0: how fast it turns while it runs */
     f32 dokuRange;       /* 0x8E4: how far the poison reaches */
     f32 dokuAng;         /* 0x8E8: how far it has turned while it spreads the poison */

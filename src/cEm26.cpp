@@ -18,7 +18,7 @@ enum
 {
     /* bits of floorFlag */
     /* The parts of the horse */
-    PARTS_FRONT = 3,     /* GUESS: its breast, with which it runs people down */
+    PARTS_FRONT = 3,     /* what hits when it charges */
     PARTS_LEG_FRONT = 6,
     PARTS_LEG_BACK = 13,
     PARTS_SEAT = 23,

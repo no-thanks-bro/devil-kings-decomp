@@ -22,7 +22,7 @@
 /* The effects */
 enum
 {
-    EFF_DM_UKI = 0x8,    /* GUESS: a blow that lifts it up */
+    EFF_DM_UKI = 0x8,    /* a blow that lifts it up */
     EFF_SLASH = 0x10,
     EFF_SLASH_B = 0x11,
     EFF_SLASH_12 = 0x12,
@@ -33,7 +33,7 @@ enum
     EFF_KAGE = 0x28,
     EFF_GUARD = 0x43,
     EFF_DM_KABE = 0x5B,    /* it is thrown against a wall */
-    EFF_DM_KAITEN = 0x5A,  /* GUESS */
+    EFF_DM_KAITEN = 0x5A,  /* only taken away; nothing starts it */
     EFF_DM_HUTTOBI = 0x85, /* a blow without fire, ice... that makes it fly */
     EFF_STEP_WATER = 0xA7,
     EFF_FALL_WATER = 0xA8,
@@ -44,9 +44,9 @@ enum
     EFF_HUTTOBI = 0x19D,  /* what it leaves behind when it flies away */
     EFF_PIYO = 0x367,
     EFF_DM_SIRI_MOTI_STOP = 0x40B,
-    EFF_DM_BLOOD = 0xAC, /* GUESS */
+    EFF_DM_BLOOD = 0xAC,   /* GUESS: at one of eight light blows */
     EFF_DM_MEGUMI = 0x41C,
-    EFF_ATK_UP = 0x41F,  /* GUESS */
+    EFF_ATK_UP = 0x41F,    /* it gathers its strength (atkUpTime) */
     EFF_DEVIL_MODE = 0x420,
     EFF_DM_REPEAT = 0x4E8, /* one blow hits it again and again */
     EFF_DEVIL_START = 0x4F1,

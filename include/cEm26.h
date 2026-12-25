@@ -5,7 +5,7 @@
 #include "cEmBase.h"
 #include "vec.h"
 
-/* GUESS: a soldier on a horse: it is the horse itself, he sits on it as its weapon. It rides at its target, circles
+/* A soldier on a horse: it is the horse itself, he sits on it as its weapon. It rides at its target, circles
    around it, turns to it and charges. */
 class cEm26 : public cEmBase
 {

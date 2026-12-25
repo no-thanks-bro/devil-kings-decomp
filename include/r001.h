@@ -11,7 +11,7 @@
 enum R001_MDL
 {
     MDL_GATE1 = 0,
-    MDL_GATE1_EVT = 1, /* GUESS: the gate while the event shows it; the same for 2 and 3 */
+    MDL_GATE1_EVT = 1, /* the gate while the event shows it; the same for 2 and 3 */
     MDL_GATE1_OPEN = 2,
     MDL_GATE2 = 3,
     MDL_GATE2_EVT = 4,

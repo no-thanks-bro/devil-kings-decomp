@@ -40,7 +40,7 @@ enum
     MSG_MEET = 214
 };
 
-/* GUESS: the sounds of the surroundings, one for each kind of square. */
+/* The sounds of the surroundings; m_squarePosTbl says where. */
 enum
 {
     SE_AREA_0 = 32,

@@ -82,12 +82,12 @@ public:
     cEm35() : rider(NULL) {}
     virtual ~cEm35() {}
 
-    int dispOff;         /* 0x870: GUESS: its rider was taken out of the picture; nothing reads it */
+    int dispOff;         /* 0x870: its rider was taken out of the picture; nothing reads it */
     cPl *rider;          /* 0x874: who sits on it, NULL = nobody */
     u32 umaState;        /* 0x878: UMA_STATE_... */
     int riding;          /* 0x87C: its rider has got on */
-    f32 spAttackRate;    /* 0x880: GUESS: 1.5f while it does its special attack, else 1.0f; nothing reads it */
-    f32 ryuhaAttackRate; /* 0x884: GUESS: the same for the other one */
+    f32 spAttackRate;    /* 0x880: 1.5f while it does its special attack, else 1.0f; nothing reads it */
+    f32 ryuhaAttackRate; /* 0x884: the same for the other one */
     u8 ryuhaAttackOn;    /* 0x888: its rider wants it, for one frame; the next one too */
     u8 spAttackOn;       /* 0x889 */
     s8 ryuhaTimer;       /* 0x88A: frames since the last setUmaRyuhaAttackStart(), from 120 down */

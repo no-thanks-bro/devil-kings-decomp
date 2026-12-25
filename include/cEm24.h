@@ -81,7 +81,7 @@ public:
     int clutNo;          /* 0x890: its colours in this room */
     cPl *pPl;            /* 0x894 */
     u8 field_0x898[0x8]; /* 0x898: never used */
-    VEC centerPos;       /* 0x8A0: GUESS: the place that it guards: it goes for a player who is near it */
+    VEC centerPos;       /* 0x8A0: the place that it guards: it goes for a player who is near it */
     u32 oldSeqFlag;      /* 0x8B0 */
     /* size 0x8C0 */
 };

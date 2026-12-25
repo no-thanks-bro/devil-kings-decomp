@@ -15,13 +15,13 @@
 /* The effects of the items. */
 enum
 {
-    EFF_ITEM_AURA = 41,       /* GUESS: on each one that lies on the ground */
-    EFF_ITEM_LIFE = 75,       /* GUESS: 75, 155 and 453: on the item itself */
+    EFF_ITEM_AURA = 41,       /* on each one */
+    EFF_ITEM_LIFE = 75,       /* 75, 155 and 453: on the item itself */
     EFF_ITEM_GAUGE = 155,
     EFF_ITEM_FLASH = 158,     /* when it comes and when it goes */
     EFF_ITEM_WEAPON = 453,
     EFF_ITEM_EXP_500 = 1083,
-    EFF_ITEM_KIRA = 1127      /* GUESS: a coin sparkles */
+    EFF_ITEM_KIRA = 1127      /* now and then on one of ITEM_EXP_... */
 };
 
 enum
