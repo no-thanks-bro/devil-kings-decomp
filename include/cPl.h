@@ -19,7 +19,7 @@ class cObj;
 /* The numbers of the players that the rooms ask for. */
 enum PL_ID
 {
-    PL_ID_SNOW = 2, /* GUESS: has places of its own in the snow */
+    PL_ID_SNOW = 2, /* stands at places of its own when it has won: yuki_win_pos_tbl */
     PL_ID_MAX = 16
 };
 

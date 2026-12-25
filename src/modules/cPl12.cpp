@@ -50,7 +50,7 @@ enum
     EFF_RYUHA3_GROUND = 0x2EC,
     EFF_RYUHA3 = 0x2ED,
     EFF_RYUHA3_WATER = 0x2EE,
-    EFF_RYUHA3_SNOW = 0x2EF, /* GUESS */
+    EFF_RYUHA3_SNOW = 0x2EF,
     EFF_HADOU = 0x330,
     EFF_HADOU_TAME = 0x331,
     EFF_HADOU_TAME_LOOP = 0x332,
@@ -67,7 +67,7 @@ enum
 enum
 {
     TAME_LEVEL_MAX = 2,
-    SCR_NO_SNOW = 1         /* GUESS: cRoom::scrNo: snow lies everywhere */
+    SCR_NO_SNOW = 1 /* cRoom::scrNo: snow lies everywhere */
 };
 
 static ATK_PARAM atkParam[] = {

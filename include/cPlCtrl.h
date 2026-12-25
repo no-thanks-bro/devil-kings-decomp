@@ -43,7 +43,7 @@ enum PL_EQUIP
     PL_EQUIP_PIYO = 27,         /* fewer blows make an enemy dizzy */
     PL_EQUIP_HP_ADD = 28,       /* the life comes back slowly */
     PL_EQUIP_BIG_FIRE_SHOT = 29,
-    PL_EQUIP_OWN_BGM = 32,    /* GUESS: a music of its own; the room does not change the music any more */
+    PL_EQUIP_OWN_BGM = 32,    /* a music of its own, which the room does not change */
     PL_EQUIP_COMBO_TIME = 33,
     /* a stronger attack for a price: the life runs out, more damage, no life from items, no guard */
     PL_EQUIP_ATK_HP_SUB = 34,
@@ -87,8 +87,8 @@ struct PL_EQUIP_WORK
 {
     s16 no;       /* 0x0: PL_EQUIP_ITEM, -1 = none */
     u8 value;     /* 0x2: how much it adds */
-    s8 priceFlag; /* 0x3: GUESS: 1 = price is a reward for it, -1 = it is what the item costs, 0 = nothing */
-    int price;    /* 0x4: GUESS: in experience */
+    s8 priceFlag; /* 0x3: 1 = price is a reward for it, -1 = it is what the item costs, 0 = nothing */
+    int price;    /* 0x4: in experience */
 };
 
 /* The player of this battle, with weapon, items and experience. */
@@ -186,7 +186,7 @@ public:
     u32 equipBit[2];      /* 0x0A0: PL_EQUIP */
     int eqAddItemNum;     /* 0x0A8 */
     int eqAddItemRareNum; /* 0x0AC */
-    int eqAddExp;         /* 0x0B0: GUESS */
+    int eqAddExp;         /* 0x0B0: comes on top each time he gets experience */
     u32 plLevel;          /* 0x0B4 */
     int specialMission;   /* 0x0B8 */
     int getItemNum;       /* 0x0BC */

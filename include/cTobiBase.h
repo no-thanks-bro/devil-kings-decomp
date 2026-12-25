@@ -151,7 +151,7 @@ public:
     u8 moveStep;             /* 0x6F0: the step of its ..._move() */
     u8 isHoming;             /* 0x6F1: it follows target, else it goes to targetPos */
     u8 moveKind;             /* 0x6F2: MOVE */
-    u8 shotKind;             /* 0x6F3: GUESS: which effect it has */
+    u8 shotKind;             /* 0x6F3: which one of several of its kind: direction, speed or effect */
     /* size 0x700 */
 };
 

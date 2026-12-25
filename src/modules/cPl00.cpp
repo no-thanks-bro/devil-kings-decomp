@@ -32,7 +32,7 @@ enum
 /* The effects */
 enum
 {
-    EFF_RYUHA2_ICE = 0xFF, /* GUESS */
+    EFF_RYUHA2_SNOW = 0xFF,
     EFF_SP_COMBO = 0x1F7,
     EFF_RYUHA0 = 0x2A7,
     EFF_RYUHA1 = 0x2F9,
@@ -451,7 +451,7 @@ void cPl00::r1_Attack_ryuha2()
         if (floorFlag & FLOOR_WATER)
             effect_sys.emi_set(EFF_RYUHA2_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         else if (floorFlag & FLOOR_SNOW)
-            effect_sys.emi_set(EFF_RYUHA2_ICE, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+            effect_sys.emi_set(EFF_RYUHA2_SNOW, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         else
             effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_RYUHA2_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);

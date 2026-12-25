@@ -19,7 +19,7 @@ files have one of that name; a struct without a name inside of another one is Ou
 How a use finds its class: the compiler says it. Every use gets a name of its own (field_0x10__o77) in a copy of the source; the
 compiler complains that `class cEm' has no member of that name; the declarations say which base of cEm has it. What stands
 behind a use that is not known yet comes in the next round (a->field_0x10->field_0x20). Uses that no compilation
-sees (code taken out by #if, a macro that nobody uses) are named at the end, never changed.
+sees (code taken out by #if, a macro that nobody uses) are named at the end (LOOK), never changed.
 Parked functions (process/parked/) are compiled in the place of their INCLUDE_ASM line.
 Comments: `Class::field_0x10`, and field_0x10 alone when everything around it means the same member.
 """
@@ -757,6 +757,10 @@ def rename(texts, types, uses, lost, jobs, say, done, dry):
         print("  LOOK " + x)
     if dry:
         return
+    for p in edits:
+        with open(os.path.join(ROOT, p), encoding="utf-8", newline="") as f:
+            if f.read() != texts[p]:
+                sys.exit("members.py: nothing changed: %s was edited while this ran; run it again" % p)
     texts, moved = dict(texts), {}
     now = load()
     newer = sorted(p for p in edits if now.get(p) != texts[p])
