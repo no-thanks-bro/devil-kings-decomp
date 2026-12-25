@@ -77,6 +77,8 @@ Look again with `python3 process/notes/style.py form | words | consts | values |
   The motion 9 (`cPl::r1_guardLoop`) and the bit 40 of the worn items (item 66) have no name: nothing plays the one, nothing asks for the other.
 
 **Same number or same code twice, left as it is** (`process/notes/samenames.py names | plain | twice`)
+- Numbers of units that have no name in their room (`unitDispSet(6, 1)` in r002, r003, r005, r006, r008, r009): only the number tells them apart. `plSeReq3D(PL_SE_BANK_USERYUHA, n)` and
+  `plCameraReq(3)` to `(12)`: another meaning for each player. The layouts of the menus (`wk->kind`, `wk->type`): the numbers of their tables.
 - `setDmCnt(10)` and `GUARD_DM_CNT`: not shown that it is the same time.
 - `EM_ID_PARTNER` (cEPl00, cEPl14) and `EM_MATSU`, `EM_TOSHIIE` (r00d): the same ids, seen from two sides.
 - cPl18: the effect 0x45D has two names for two uses.
