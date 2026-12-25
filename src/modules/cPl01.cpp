@@ -59,7 +59,7 @@ enum
     SEQ_FOOT_L_EFF = 0x4000000
 };
 
-/* rno2 of the blows with six swords (r1_l2Attack, r1_Attack_ryuha3) */
+/* rno2 of the blows with six swords (r1_l2Attack, r1_Attack_ryuha3): from 12 on for each blow, then 14 for the end */
 enum
 {
     ROKU_RENDA_START = 10,
@@ -109,12 +109,12 @@ void cPl01::CreateWeapon()
 {
     u16 id0;
     u16 id1;
-    u8 level;
+    u8 isEmPl;
 
-    get_CreateWepData(id0, id1, level);
+    get_CreateWepData(id0, id1, isEmPl);
     if (id0 != WEP_NONE) {
         for (u16 i = 0; i < ROKU_WEP_NUM / 2; i++) {
-            get_pPlWep()[i * 2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
+            get_pPlWep()[i * 2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, isEmPl));
             cPlWep0100 *wep = dynamic_cast<cPlWep0100 *>(get_pPlWep()[i * 2]);
             wep->rokuNo = i * 2;
             wep->wepNo = 0;
@@ -122,7 +122,7 @@ void cPl01::CreateWeapon()
     }
     if (id1 != WEP_NONE) {
         for (u16 i = 0; i < ROKU_WEP_NUM / 2; i++) {
-            get_pPlWep()[i * 2 + 1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
+            get_pPlWep()[i * 2 + 1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, isEmPl));
             cPlWep0100 *wep = dynamic_cast<cPlWep0100 *>(get_pPlWep()[i * 2 + 1]);
             wep->rokuNo = i * 2 + 1;
             wep->wepNo = 1;
@@ -138,19 +138,19 @@ void cPl01::CreateWeapon()
         {656, 657, 658, 659}
     };
     u8 kind = wepKind;
-    get_pPlWep()[WEP_SAYA] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)sayaId[kind][0], level));
+    get_pPlWep()[WEP_SAYA] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)sayaId[kind][0], isEmPl));
     plWep[WEP_SAYA]->wepNo = 0;
     plWep[WEP_SAYA]->zanzouOn = 0;
     plWep[WEP_SAYA]->subKind = 1;
-    get_pPlWep()[WEP_SAYA + 1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)sayaId[kind][1], level));
+    get_pPlWep()[WEP_SAYA + 1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)sayaId[kind][1], isEmPl));
     plWep[WEP_SAYA + 1]->wepNo = 1;
     plWep[WEP_SAYA + 1]->zanzouOn = 0;
     plWep[WEP_SAYA + 1]->subKind = 1;
-    get_pPlWep()[WEP_SAYA + 2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)sayaId[kind][2], level));
+    get_pPlWep()[WEP_SAYA + 2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)sayaId[kind][2], isEmPl));
     plWep[WEP_SAYA + 2]->wepNo = 0;
     plWep[WEP_SAYA + 2]->zanzouOn = 0;
     plWep[WEP_SAYA + 2]->subKind = 0;
-    get_pPlWep()[WEP_SAYA + 3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)sayaId[kind][3], level));
+    get_pPlWep()[WEP_SAYA + 3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)sayaId[kind][3], isEmPl));
     plWep[WEP_SAYA + 3]->wepNo = 1;
     plWep[WEP_SAYA + 3]->zanzouOn = 0;
     plWep[WEP_SAYA + 3]->subKind = 0;
@@ -246,6 +246,7 @@ void cPl01::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
+/* The effects that stay: of the six swords, of the weapon with an attribute, of the beam. */
 void cPl01::plCk()
 {
     roku_check();
@@ -315,6 +316,7 @@ void cPl01::plCk()
     }
 }
 
+/* The effect of the weapons 2, 4 and 5. bit: CK_PLFLG_WEP_EFF, or CK_PLFLG_WEP_EFF_EVT in a scene. */
 void cPl01::AttrWepEffSet(u32 bit)
 {
     u8 group;
@@ -363,6 +365,7 @@ void cPl01::AttrWepEffDel(u32 bit)
     effect_sys.eff_del(no, kind, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0);
 }
 
+/* The time with all six swords: what it changes, and when it ends (a blow that hits him, a horse, the clock). */
 void cPl01::roku_check()
 {
     if (ck_PlFlag(CK_PLFLG_ROKU) == 1) {
@@ -516,6 +519,7 @@ void cPl01::r1_lAttackBack()
     }
 }
 
+/* The second attack throws something with most of its steps; with six swords it is blow after blow while the button is hit. */
 void cPl01::r1_l2Attack()
 {
     int no;
@@ -523,19 +527,18 @@ void cPl01::r1_l2Attack()
     if (rno2 == 0 && ck_PlFlag(CK_PLFLG_ROKU) == 1)
         rno2 = ROKU_RENDA_START;
     switch (rno2) {
-    case 0:
+    case 0: {
         setAttackType(CPL_ATK_TYPE_L2);
         setlAtkStep();
-        {
-        int no = MOT_L2_ATTACK + attackStep * 2;
-        motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
-        }
+        int motNo = MOT_L2_ATTACK + attackStep * 2;
+        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         resetWepMove();
         attackStep++;
         rno2 = 1;
         plPadInputClear();
         timer = 0;
         timer2 = 0;
+    }
     case 1:
         plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -751,6 +754,7 @@ void cPl01::r1_l2AttackBack()
     }
 }
 
+/* Three blows in the air. One that hits lifts him up again. */
 void cPl01::r1_lAttackJump()
 {
     int motNo[] = {MOT_L_ATTACK_JUMP, MOT_L_ATTACK_JUMP + 1, MOT_L_ATTACK_JUMP + 2};
@@ -924,6 +928,7 @@ void cPl01::r1_Attack_ryuha0()
     }
 }
 
+/* A blow upwards. If the button is held he goes up too and comes down with a heavy one (2 to 9); if not, it ends (10). */
 void cPl01::r1_Attack_ryuha1()
 {
     int step;
@@ -937,7 +942,7 @@ void cPl01::r1_Attack_ryuha1()
     case 0:
         rno2++;
         motion.setMotion(motionPtr, MOT_RYUHA1, NULL, 0, sequencePtr, MOT_RYUHA1, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
-        motion.motion[MOTION_HALF_0].speed = (motion.motion[MOTION_HALF_0].flag & _Motion::FLAG_REVERSE) ? -1.4f : 1.4f;
+        setMotionSpeed(this, 1.4f);
         step = 1;
         attackStep = step;
         plPadInputClear();
@@ -1103,6 +1108,7 @@ void cPl01::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
+/* He draws all six swords; if he has them already, blow after blow as in r1_l2Attack. */
 void cPl01::r1_Attack_ryuha3()
 {
     int no;
@@ -1231,6 +1237,7 @@ void cPl01::r1_Attack_ryuha3()
     }
 }
 
+/* The beam: he gathers strength for it as long as the button is held (1 to 3), and shoots it up to the first wall (6, 7). */
 void cPl01::r1_Attack_ryuha4()
 {
     zanzouKind = 2;
@@ -1430,6 +1437,7 @@ void cPl01::r1_Attack_ryuha4()
     checkPadChangeAction(&seq);
 }
 
+/* He puts the six swords away again. */
 void cPl01::r1_Attack_ryuha9()
 {
     int step;
@@ -1454,10 +1462,11 @@ void cPl01::r1_Attack_ryuha9()
     }
 }
 
+/* The super combo hits all around him, and then he has the six swords for ten seconds. */
 void cPl01::r1_spCombo()
 {
-    VEC color = {0.25f, 0.25f, 0.25f, 0.0f};
-    VEC effPos;
+    VEC color = {0.25f, 0.25f, 0.25f, 0.0f}; /* not used */
+    VEC effPos;                              /* not used */
     int step;
 
     setWepEffFlagSet(1);
@@ -1540,6 +1549,7 @@ void cPl01::spEnd()
     plSpComboEndProc();
 }
 
+/* Which of the six swords hit now, by the attack. */
 void cPl01::setDefaultWepAttack(u8 no)
 {
     switch (nowAttackType) {
@@ -1611,6 +1621,7 @@ void cPl01::setDefaultWepAttack(u8 no)
     }
 }
 
+/* The trails of all six swords. */
 void cPl01::setWepEffFlagSet(u8 on)
 {
     u8 flag = on != 0;

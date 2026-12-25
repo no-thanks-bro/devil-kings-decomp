@@ -119,16 +119,16 @@ void cPl04::CreateWeapon()
 {
     u16 id0;
     u16 id1;
-    u8 level;
+    u8 isEmPl;
 
-    get_CreateWepData(id0, id1, level);
+    get_CreateWepData(id0, id1, isEmPl);
     if (id0 != WEP_NONE) {
-        get_pPlWep()[WEP_GUN_R] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
+        get_pPlWep()[WEP_GUN_R] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, isEmPl));
         plWep[WEP_GUN_R]->zanzouOn = 1;
         plWep[WEP_GUN_R]->wepNo = 0;
     }
     if (id0 != WEP_NONE) {
-        get_pPlWep()[WEP_GUN_L] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
+        get_pPlWep()[WEP_GUN_L] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, isEmPl));
         plWep[WEP_GUN_L]->zanzouOn = 1;
         plWep[WEP_GUN_L]->wepNo = 1;
     }
@@ -136,11 +136,11 @@ void cPl04::CreateWeapon()
     case 0:
         break;
     case 1:
-        get_pPlWep()[WEP_LONG_GUN] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL04 + 6), level));
+        get_pPlWep()[WEP_LONG_GUN] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL04 + 6), isEmPl));
         plWep[WEP_LONG_GUN]->wepNo = 1;
         break;
     case 2:
-        get_pPlWep()[WEP_GATLING] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL04 + 5), level));
+        get_pPlWep()[WEP_GATLING] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL04 + 5), isEmPl));
         plWep[WEP_GATLING]->wepNo = 1;
         break;
     case 3:
@@ -162,11 +162,11 @@ void cPl04::CreateWeapon()
     case 0:
         break;
     case 1:
-        get_pPlWep()[WEP_LONG_GUN] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL04 + 6), level));
+        get_pPlWep()[WEP_LONG_GUN] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL04 + 6), isEmPl));
         plWep[WEP_LONG_GUN]->wepNo = 1;
         break;
     case 2:
-        get_pPlWep()[WEP_GATLING] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL04 + 5), level));
+        get_pPlWep()[WEP_GATLING] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL04 + 5), isEmPl));
         plWep[WEP_GATLING]->wepNo = 1;
         break;
     case 3:

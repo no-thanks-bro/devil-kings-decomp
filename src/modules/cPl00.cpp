@@ -73,15 +73,15 @@ void cPl00::CreateWeapon()
 {
     u16 id0;
     u16 id1;
-    u8 level;
+    u8 isEmPl;
 
-    get_CreateWepData(id0, id1, level);
+    get_CreateWepData(id0, id1, isEmPl);
     if (id0 != WEP_NONE) {
-        get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
+        get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, isEmPl));
         plWep[0]->zanzouOn = 1;
     }
     if (id1 != WEP_NONE) {
-        get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
+        get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, isEmPl));
         plWep[1]->zanzouOn = 1;
     }
 }
@@ -351,6 +351,7 @@ void cPl00::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* It throws one thing far away. */
 void cPl00::r1_Attack_ryuha0()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA0);
@@ -472,6 +473,7 @@ void cPl00::r1_Attack_ryuha2()
     }
 }
 
+/* A blow of two steps; the second one throws the enemies up. */
 void cPl00::r1_Attack_ryuha3()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA3);
@@ -506,6 +508,7 @@ void cPl00::r1_Attack_ryuha3()
     }
 }
 
+/* As the style 0, but one shot after the other, each up to 30 degrees to the side. */
 void cPl00::r1_Attack_ryuha4()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA4);
@@ -524,7 +527,7 @@ void cPl00::r1_Attack_ryuha4()
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                ckPlFlagBits &= ~PL_CK_RYUHA3;
+                ckPlFlagBits &= ~PL_CK_RYUHA3; /* a slip: the bits of 1, 2 and 4 stay */
                 pl_to_normal();
             }
         }
@@ -610,6 +613,7 @@ void cPl00::r1_spCombo()
     }
 }
 
+/* The effect of the weapons 2 and 4, which begins anew where a scene begins or ends; the weapon 5 has a sound. */
 void cPl00::plCk()
 {
     u8 group;

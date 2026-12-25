@@ -95,20 +95,20 @@ void cPl12::CreateWeapon()
 {
     u16 id0;
     u16 id1;
-    u8 level;
+    u8 isEmPl;
 
-    get_CreateWepData(id0, id1, level);
+    get_CreateWepData(id0, id1, isEmPl);
     if (id0 != WEP_NONE) {
-        get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
+        get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, isEmPl));
         plWep[0]->zanzouOn = 1;
         plWep[0]->subKind = 0;
     }
     if (id1 != WEP_NONE) {
-        get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
+        get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, isEmPl));
         plWep[1]->zanzouOn = 1;
         plWep[1]->subKind = 0;
     }
-    get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP_PL12_HAND, level));
+    get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP_PL12_HAND, isEmPl));
     plWep[2]->zanzouOn = 0;
     plWep[2]->wepNo = 0;
     plWep[2]->subKind = 1;

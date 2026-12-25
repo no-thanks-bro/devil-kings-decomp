@@ -121,32 +121,32 @@ void cPl03::CreateWeapon()
 {
     u16 id0;
     u16 id1;
-    u8 level;
+    u8 isEmPl;
 
-    get_CreateWepData(id0, id1, level);
+    get_CreateWepData(id0, id1, isEmPl);
     if (id0 != WEP_NONE) {
-        get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
+        get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, isEmPl));
         plWep[0]->zanzouOn = 1;
         plWep[0]->wepNo = 0;
     }
     if (id1 != WEP_NONE) {
-        get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
+        get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, isEmPl));
         plWep[1]->zanzouOn = 1;
         plWep[1]->wepNo = 1;
     }
-    get_pPlWep()[WEP_NAGINATA] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_10, level));
-    get_pPlWep()[WEP_GUARD] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_11, level));
-    get_pPlWep()[WEP_STYLE] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_12, level));
+    get_pPlWep()[WEP_NAGINATA] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_10, isEmPl));
+    get_pPlWep()[WEP_GUARD] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_11, isEmPl));
+    get_pPlWep()[WEP_STYLE] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_12, isEmPl));
     if (ryuhaNo[0] == 3) {
         for (u32 i = 0; i < CHAOS_MAX; i++) {
-            plWep[i + WEP_CHAOS] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_CHAOS, level));
+            plWep[i + WEP_CHAOS] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_CHAOS, isEmPl));
             plWep[i + WEP_CHAOS]->subKind = i;
             plWep[i + WEP_CHAOS]->Hide();
         }
     }
     if (ryuhaNo[1] == 3) {
         for (u32 i = 0; i < CHAOS_MAX; i++) {
-            plWep[i + WEP_CHAOS] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_CHAOS, level));
+            plWep[i + WEP_CHAOS] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_CHAOS, isEmPl));
             plWep[i + WEP_CHAOS]->subKind = i;
             plWep[i + WEP_CHAOS]->Hide();
         }

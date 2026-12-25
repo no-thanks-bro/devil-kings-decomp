@@ -151,20 +151,20 @@ void cPl14::CreateWeapon()
 {
     u16 id0;
     u16 id1;
-    u8 level;
+    u8 isEmPl;
 
-    get_CreateWepData(id0, id1, level);
+    get_CreateWepData(id0, id1, isEmPl);
     if (id0 != WEP_NONE) {
-        get_pPlWep()[WEP_SWORD] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
+        get_pPlWep()[WEP_SWORD] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, isEmPl));
         plWep[WEP_SWORD]->zanzouOn = 1;
         plWep[WEP_SWORD]->wepNo = 0;
     }
     if (id1 != WEP_NONE) {
-        get_pPlWep()[WEP_SAYA_2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
+        get_pPlWep()[WEP_SAYA_2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, isEmPl));
         plWep[WEP_SAYA_2]->zanzouOn = 1;
         plWep[WEP_SAYA_2]->wepNo = 0;
     }
-    get_pPlWep()[WEP_SAYA] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL14 + 1), level));
+    get_pPlWep()[WEP_SAYA] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL14 + 1), isEmPl));
 }
 
 void cPl14::Initialize()

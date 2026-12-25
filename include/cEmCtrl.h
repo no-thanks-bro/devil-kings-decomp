@@ -178,7 +178,7 @@ public:
     OBA_SUB *getObaSub();
     void freeObaSubWork(OBA_SUB *);
     int getPlIdFromWepId(eEmId);
-    cObj *CreateEm(eEmId, u8);
+    cObj *CreateEm(eEmId id, u8 emPl);
     int getEmWorkType(eEmId);
     cEmOrigin *CreateEm_ZakoWep(eEmId, cEmOrigin *);
     void CopyEm_Zako(eEmId, cEnemy *);

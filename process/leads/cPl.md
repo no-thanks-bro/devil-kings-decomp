@@ -24,3 +24,9 @@ Names that nobody can prove yet, with what is known: `cPl::field_0x1628`, `field
 - **`ATK_KIND_...`**: named by the step they lead to in `cEmBase::em_dm_ck` and `cPl::Dm_ck()`.
 - Parts of the body: `PL_PARTS_...` in `cPl.h`, from `jntNo`, the same for all 21 players. Parts without a name yet: 4, 5, 9, 10, 14, 15, 18, 21 to 24, 29, 30. The right and left side stay a guess.
 - Left: the players' effects marked GUESS (`EFF_SP_LOOP` ...) need a look at the picture; the character numbers in `cPl.cpp` and `cPlMain.cpp` (`get_PlId() == 13`) are plain, `cPl13` is the character 13; the motion 9 (between the guard and the way back from it); bit 0x100 of `coreFlg` (cPl05); the groups 0, 1 (with `EFF_KIND_EVENT`) and 2 of the effects; braces of initialisers are written `{0, 0}` and `{ 0, 0 }` in about equal numbers in the whole source.
+
+## Read in full by a second reader
+
+`cPl.h`, `cPl.cpp`, `cPlMain.cpp`, cPl00, cPl01, cEPl00 to cEPl06. Not yet: cPl02 to cPl06 (and 07 to 20). What to look for there: a comment on each style (what it does), numbers of motions and steps in the headers (as in `cPl01.h`),
+`setMotionSpeed(this, x)` (`cEnemy.h`) in place of the ternary with `FLAG_REVERSE`, locals named after a former use, `/* not used */`.
+Tried, does not match: `isSpCombo()` in `Dm_ck()`; `rno2 = 1; ... attackStep = 1;` without the local `step` (`r1_umalAttack`).

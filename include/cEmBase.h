@@ -433,17 +433,6 @@ inline f32 (*partsMat(cParts *parts))[4][4]
     return (f32 (*)[4][4])parts->getWMatUniq();
 }
 
-/* speed is positive for a motion that is played backwards too. */
-inline void setHalfSpeed(cMotion2 *motion, MOTION_HALF half, f32 speed)
-{
-    motion->motion[half].speed = (motion->motion[half].flag & _Motion::FLAG_REVERSE) ? -speed : speed;
-}
-
-inline void setMotionSpeed(cEnemy *em, f32 speed)
-{
-    setHalfSpeed(&em->motion, MOTION_HALF_0, speed);
-}
-
 /* How large each EM_TYPE is. */
 extern f32 em_scale_tbl[27];
 /* The ATK_CK_WORK::ATK_KIND of each blow of a row, by EM_ATK_TYPE. */

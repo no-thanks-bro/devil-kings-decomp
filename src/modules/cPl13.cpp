@@ -152,27 +152,27 @@ void cPl13::CreateWeapon()
 {
     u16 id0;
     u16 id1;
-    u8 level;
+    u8 isEmPl;
 
-    get_CreateWepData(id0, id1, level);
+    get_CreateWepData(id0, id1, isEmPl);
     if (id0 != WEP_NONE) {
-        get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
+        get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, isEmPl));
         plWep[0]->zanzouOn = 1;
         plWep[0]->wepNo = 0;
         plWep[0]->subKind = cPlWep1300::KIND_WEP;
     }
     if (id1 != WEP_NONE) {
-        get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
+        get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, isEmPl));
         plWep[1]->zanzouOn = 1;
         plWep[1]->wepNo = 1;
         plWep[1]->subKind = cPlWep1300::KIND_WEP;
     }
-    get_pPlWep()[WEP_MODE] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL13_MODE, level));
+    get_pPlWep()[WEP_MODE] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL13_MODE, isEmPl));
     plWep[WEP_MODE]->zanzouOn = 0;
     plWep[WEP_MODE]->wepNo = 0;
     plWep[WEP_MODE]->subKind = cPlWep1300::KIND_MODE;
     if (!check_EmPl()) {
-        get_pPlWep()[WEP_SP] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL13_SP, level));
+        get_pPlWep()[WEP_SP] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL13_SP, isEmPl));
         plWep[WEP_SP]->zanzouOn = 0;
         plWep[WEP_SP]->wepNo = 0;
         plWep[WEP_SP]->subKind = cPlWep1300::KIND_SP;
@@ -180,7 +180,7 @@ void cPl13::CreateWeapon()
     for (u16 i = 0; i < RYUHA_MAX; i++) {
         if (ryuhaNo[i] == RYUHA_FOREST) {
             for (u16 j = 0; j < SHIELD_MAX; j++) {
-                get_pPlWep()[j + WEP_SHIELD] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL13_SHIELD, level));
+                get_pPlWep()[j + WEP_SHIELD] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL13_SHIELD, isEmPl));
                 plWep[j + WEP_SHIELD]->zanzouOn = 0;
                 plWep[j + WEP_SHIELD]->subKind = cPlWep1300::KIND_SHIELD;
                 dynamic_cast<cPlWep1300 *>(plWep[j + WEP_SHIELD])->shieldNo = j;

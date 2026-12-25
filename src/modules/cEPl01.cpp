@@ -19,12 +19,13 @@ cEPl01::~cEPl01()
 {
 }
 
+/* Its gauge is always full, and it gets out of the way faster. */
 void cEPl01::sub_move()
 {
     oldSuperComboGauge = maxSuperComboGauge;
     superComboGauge = maxSuperComboGauge;
     if (rno1 == PL_RNO1_KAIHI)
-        motion.motion[MOTION_HALF_0].speed = (motion.motion[MOTION_HALF_0].flag & _Motion::FLAG_REVERSE) ? -1.5f : 1.5f;
+        setMotionSpeed(this, 1.5f);
     if (rno1 == PL_RNO1_RYUHA2)
         plStatus |= PL_STATUS_NO_TURN;
     if (ck_PlFlag(CK_PLFLG_ROKU) == 1)

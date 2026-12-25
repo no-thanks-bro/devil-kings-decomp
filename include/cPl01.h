@@ -30,6 +30,11 @@ public:
         MOT_RYUHA4_END = 144,
         MOT_ROKU = 150, /* it draws all six swords */
         MOT_ROKU_WAIT = 151,
+        MOT_ROKU_RUN = 152,
+        MOT_ROKU_JUMP_U0 = 153,
+        MOT_ROKU_JUMP_U = 154,
+        MOT_ROKU_JUMP_D = 155,
+        MOT_ROKU_JUMP_LAND = 156,
         MOT_ROKU_RENDA = 157,   /* blow after blow with six swords */
         MOT_ROKU_RENDA_R = 158,
         MOT_ROKU_RENDA_R_END = 159,
@@ -112,21 +117,21 @@ public:
     {
         int motNo = motion.motion[MOTION_HALF_0].motionNo;
         if (ck_PlFlag(CK_PLFLG_ROKU) == 1) {
-            if (motNo != 154 && motNo != 155)
+            if (motNo != MOT_ROKU_JUMP_U && motNo != MOT_ROKU_JUMP_D)
                 return 1;
             return 0;
         } else {
-            if (motNo != 2 && motNo != 3)
+            if (motNo != PL_MOT_JUMP_U && motNo != PL_MOT_JUMP_D)
                 return 1;
             return 0;
         }
     }
-    virtual int get_jumpLand_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? 156 : 4; }
-    virtual int get_jumpD_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? 155 : 3; }
-    virtual int get_jumpU_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? 154 : 2; }
-    virtual int get_jumpU0_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? 153 : 5; }
-    virtual int get_run_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? 152 : 1; }
-    virtual int get_wait_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? 151 : 0; }
+    virtual int get_jumpLand_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? MOT_ROKU_JUMP_LAND : PL_MOT_JUMP_LAND; }
+    virtual int get_jumpD_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? MOT_ROKU_JUMP_D : PL_MOT_JUMP_D; }
+    virtual int get_jumpU_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? MOT_ROKU_JUMP_U : PL_MOT_JUMP_U; }
+    virtual int get_jumpU0_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? MOT_ROKU_JUMP_U0 : PL_MOT_JUMP_U0; }
+    virtual int get_run_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? MOT_ROKU_RUN : PL_MOT_RUN; }
+    virtual int get_wait_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? MOT_ROKU_WAIT : PL_MOT_WAIT; }
 
     s16 rokuTime;         /* 0x16F0: frames until it puts five of the six swords away again */
     s16 tameTime;         /* 0x16F2: for how many frames the button of the style 4 was held */

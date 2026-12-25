@@ -158,44 +158,44 @@ void cPl15::CreateWeapon()
 {
     u16 id0;
     u16 id1;
-    u8 level;
+    u8 isEmPl;
     cPlWep1505 *kage;
 
-    get_CreateWepData(id0, id1, level);
+    get_CreateWepData(id0, id1, isEmPl);
     if (id0 != WEP_NONE) {
-        get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
+        get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, isEmPl));
         plWep[0]->zanzouOn = 1;
         plWep[0]->wepNo = 0;
         plWep[0]->subKind = 0;
     }
     if (id1 != WEP_NONE) {
-        get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
+        get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, isEmPl));
         plWep[1]->zanzouOn = 1;
         plWep[1]->wepNo = 1;
         plWep[1]->subKind = 0;
     }
-    get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, level));
+    get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, isEmPl));
     plWep[2]->zanzouOn = 0;
     plWep[2]->wepNo = 0;
     kage = dynamic_cast<cPlWep1505 *>(get_pPlWep()[2]);
     kage->kageNo = 0;
-    get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, level));
+    get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, isEmPl));
     plWep[3]->zanzouOn = 0;
     plWep[3]->wepNo = 1;
     kage = dynamic_cast<cPlWep1505 *>(get_pPlWep()[3]);
     kage->kageNo = 1;
-    get_pPlWep()[4] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, level));
+    get_pPlWep()[4] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, isEmPl));
     plWep[4]->zanzouOn = 0;
     plWep[4]->wepNo = 1;
     kage = dynamic_cast<cPlWep1505 *>(get_pPlWep()[4]);
     kage->kageNo = 2;
-    get_pPlWep()[5] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_07, level));
+    get_pPlWep()[5] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_07, isEmPl));
     plWep[5]->zanzouOn = 0;
     plWep[5]->wepNo = 0;
     for (u16 i = 0; i < 2; i++) {
         if (ryuhaNo[i] == RYUHA5) {
             for (u16 j = 0; j < ARMOR_MAX; j++) {
-                get_pPlWep()[WEP_NO_ARMOR + j] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_ARMOR, level));
+                get_pPlWep()[WEP_NO_ARMOR + j] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_ARMOR, isEmPl));
                 plWep[WEP_NO_ARMOR + j]->zanzouOn = 0;
                 plWep[WEP_NO_ARMOR + j]->subKind = 1;
                 cPlWep1500 *armor = dynamic_cast<cPlWep1500 *>(plWep[WEP_NO_ARMOR + j]);

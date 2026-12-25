@@ -155,11 +155,6 @@ struct KICK_EFF
     u32 effNo;
 };
 
-static inline void setHalfSpeed(cMotion2 *motion, MOTION_HALF half, f32 speed)
-{
-    motion->motion[half].speed = (motion->motion[half].flag & _Motion::FLAG_REVERSE) ? -speed : speed;
-}
-
 static ATK_PARAM atkParam[] = {
     {0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0},
     {ATK_PARAM::ATK_PARAM_FLY | ATK_PARAM::ATK_PARAM_DM_CNT, 1.3f, 0.035f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 24},
@@ -189,42 +184,42 @@ void cPl02::CreateWeapon()
 {
     u16 id0;
     u16 id1;
-    u8 level;
+    u8 isEmPl;
 
-    get_CreateWepData(id0, id1, level);
+    get_CreateWepData(id0, id1, isEmPl);
     if (id0 != WEP_NONE) {
-        get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
+        get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, isEmPl));
         plWep[0]->zanzouOn = 1;
         plWep[0]->wepNo = 0;
         plWep[0]->subKind = 0;
     }
     if (id1 != WEP_NONE) {
-        get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
+        get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, isEmPl));
         plWep[1]->zanzouOn = 1;
         plWep[1]->wepNo = 1;
         plWep[1]->subKind = 0;
     }
     if (wepKind == 3) {
-        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP3_R, level));
+        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP3_R, isEmPl));
         plWep[2]->wepNo = 2;
         plWep[2]->subKind = 0;
-        get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP3_L, level));
+        get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP3_L, isEmPl));
         plWep[3]->wepNo = 3;
         plWep[3]->subKind = 0;
     }
     if (wepKind == 4) {
-        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP4_R, level));
+        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP4_R, isEmPl));
         plWep[2]->wepNo = 2;
         plWep[2]->subKind = 1;
-        get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP4_L, level));
+        get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP4_L, isEmPl));
         plWep[3]->wepNo = 3;
         plWep[3]->subKind = 1;
     }
     if (wepKind == 5) {
-        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP5_R, level));
+        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP5_R, isEmPl));
         plWep[2]->wepNo = 2;
         plWep[2]->subKind = 1;
-        get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP5_L, level));
+        get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP5_L, isEmPl));
         plWep[3]->wepNo = 3;
         plWep[3]->subKind = 1;
     }

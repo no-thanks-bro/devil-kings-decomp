@@ -800,7 +800,7 @@ public:
     int seqCallAtkLEffChk(u32 seq);
     int seqCallWepAtkSeChk(u32 seq);
     int seqCallPlAtkVoiceChk(u32 seq);
-    int seqIsMotCancelableByAtk(u32 seq);
+    int seqIsMotCancelableByAtk(u32 seq); /* the light attacks ask it twice in one condition: a slip for ...ByNorm */
     int seqIsMotCancelableByNorm(u32 seq);
     int seqIsMotHighLankCancel(u32 seq);
     int seqNoButtonChk(u32 seq);
