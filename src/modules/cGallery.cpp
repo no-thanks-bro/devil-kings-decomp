@@ -123,7 +123,7 @@ enum
     MENU_POLY_LINE = 6,     /* four of each, but only three are used */
     MENU_POLY_LINE_ON = 10, /* lit: the selected one */
     MENU_POLY_LIGHT = 14,
-    MENU_POLY_CURSOR = 18, /* only three; MPoly moves it */
+    MENU_POLY_CURSOR = 18, /* only three: copies that MPoly makes grow and fade out */
     MENU_POLY_MAX = 21
 };
 
@@ -1801,7 +1801,7 @@ void cGallery::reset_effect_music()
     effectTimer = 0;
 }
 
-/* Moves the copy of the row whose music plays, if the row is on the screen. */
+/* Makes the copy of the row whose music plays grow and fade, if the row is on the screen. */
 void cGallery::effect_music()
 {
     VEC xywh; /* not used */

@@ -343,7 +343,7 @@ public:
     u8 tresureUse[TRESURE_MAX];    /* 0xF4DC: 1 = the cursor can select it */
     int KONum;                     /* 0xF4FC: number of defeated enemies */
     int KOExp;                     /* 0xF500: the experience for them */
-    int friendNum;                 /* 0xF504: number of officers of the player's side that are on the map at the end */
+    int friendNum;                 /* 0xF504: number of units of the player's side that are on the map at the end */
     int friendExp;                 /* 0xF508 */
     u8 field_0xf50c[4];            /* 0xF50C: not used */
     int eventExp;                  /* 0xF510: "Siege Points" */
