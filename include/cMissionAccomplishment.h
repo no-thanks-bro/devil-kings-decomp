@@ -272,12 +272,12 @@ extern f32 ma_letter_color_data[][4];
 extern SSBarData MA_BarData[];
 extern u32 ma_ItemTexData[];
 extern s16 uso_eff_time_data[2]; /* what the timer of MOVE_VOICE shows when the effect and when the voice begins */
-extern u32 WinVoiceData[PLAYER_MAX];
-extern u32 EndingMovieData[PLAYER_MAX];
-extern u8 MA_type07_FaceUVData[PLAYER_MAX][2];
+extern u32 WinVoiceData[];
+extern u32 EndingMovieData[];
+extern u8 MA_type07_FaceUVData[][2];
 extern u8 MA_type07_TechUVData[7][2];
 extern f32 ma_type08_data[4][8];
-extern ShakeParam MA_ShakeData[2];
+extern ShakeParam MA_ShakeData[];
 extern u8 MA_type10_ItemUVData[4][2];
 extern u8 MA_type10_WeaponUVData[][2];
 extern s16 MA_MoveBGTimeData[2][9];

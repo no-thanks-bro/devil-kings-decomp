@@ -1,9 +1,8 @@
 /* The end of a story: the map with the countries, the result of every battle, then the movies of the ending. */
-#include "cMissionAccomplishment.h"
 #include "cObj.h"
+#include "cMissionAccomplishment.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
-#include "cRoot.h"
 #include "cADX.h"
 #include "cEffSys.h"
 #include "cGame.h"
@@ -13,6 +12,7 @@
 #include "cIdPoly4FT.h"
 #include "cIdPoly4G.h"
 #include "cIdPoly4GT.h"
+#include "cMemoryCard.h"
 #include "cMovie.h"
 #include "cPlCtrl.h"
 #include "cSndSE.h"
@@ -37,6 +37,7 @@ enum
     FILE_MSG_ASCII = 0x4C9,
     FILE_MSG_TEX = 0x4CA,
     MOVIE_ENDING = 3,
+    MOVIE_STAFF_ROLL = 30,
     STREAM_RESULT = 2,
     STREAM_ENDING = 0xB1,
     SE_LETTER = 12,
@@ -97,6 +98,77 @@ enum
 };
 
 #define EXP_BAR_W 280.0f
+
+s16 uso_eff_time_data[2] = { 299, 279 };
+
+/* What the character says when all is won, a file of voices. Only the first PLAYER_MAX rows are used; some of the others repeat the first one. */
+u32 WinVoiceData[] = {
+    238, 358, 471, 611, 746, 874, 1011, 1135, 1266,
+    1376, 1504, 1622, 1732, 2294, 1946, 2065, 2189, 238,
+    2293, 2375, 238, 238, 2478, 2729, 2916, 3083, 3164,
+};
+
+f32 MA_ScoreMultiData[] = { 1.0f, 1.3f, 1.5f, 2.0f }; /* not used */
+
+/* The movie of the ending of each character */
+u32 EndingMovieData[] = {
+    12, 12, 13, 11, 15, 16, 17, 19,
+    20, 18, 12, 21, 12, 22, 12, 14,
+    12, 12, 12, 12, 12,
+};
+
+/* Column and row of each character in the picture with the faces */
+u8 MA_type07_FaceUVData[][2] = {
+    { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 },
+    { 0, 2 }, { 1, 2 }, { 0, 3 }, { 1, 3 },
+    { 0, 4 }, { 1, 4 }, { 0, 5 }, { 1, 5 },
+    { 0, 6 }, { 1, 6 }, { 0, 7 }, { 1, 7 },
+    { 0, 8 }, { 1, 8 }, { 0, 9 }, { 1, 9 },
+    { 0, 10 }, { 1, 10 }, { 0, 11 }, { 1, 11 },
+};
+
+/* The same for the skills; the last one: not learned yet */
+u8 MA_type07_TechUVData[7][2] = {
+    { 0, 0 }, { 1, 0 }, { 2, 0 }, { 3, 0 },
+    { 0, 1 }, { 1, 1 }, { 2, 1 },
+};
+
+/* As RR_type05_data of cRoomResult, for the words "Total" and "Conquest" */
+f32 ma_type08_data[4][8] = {
+    { 1.2f, 1.2f, 1.0f, 1.0f, -30.0f, -15.0f, -9.0f, -6.0f },
+    { 1.0f, 1.0f, 1.1f, 1.1f, 100.0f, 100.0f, 0.0f, 0.0f },
+    { 1.1f, 1.1f, 0.9f, 0.9f, -100.0f, -100.0f, 0.0f, 0.0f },
+    { 0.9f, 0.9f, 1.0f, 1.0f, 100.0f, 100.0f, 0.0f, 0.0f },
+};
+
+/* Only one row: what ss_w_prog_type08() reads for the second word lies behind it, but it takes the first row after that */
+ShakeParam MA_ShakeData[] = {
+    { { 15.0f, 15.0f, 0.0f, 0.0f }, { 0.75f, 0.8f, 0.0f, 0.0f }, { 1, 1, 0, 0 }, 0.4f },
+};
+
+/* Column and row of an item among the four of its texture */
+u8 MA_type10_ItemUVData[4][2] = {
+    { 0, 0 }, { 1, 0 },
+    { 0, 1 }, { 1, 1 },
+};
+
+/* And of each weapon */
+u8 MA_type10_WeaponUVData[][2] = {
+    { 0, 0 }, { 1, 0 },
+    { 0, 1 }, { 1, 1 },
+    { 0, 2 }, { 1, 2 },
+};
+
+/* When each sheet begins to move: SetupMoveBG() */
+s16 MA_MoveBGTimeData[2][9] = { { 0 } };
+
+f32 ma_eff_correct_data2[][2] = { { 20.0f, 16.0f }, { 20.0f, 16.0f }, { 20.0f, 16.0f } }; /* not used */
+
+/* From the corner of a part to its effect: SetupEffect() */
+f32 ma_eff_correct_data[5][2] = { { 0.0f } };
+
+/* From the point of a country to its effect: SetupAuraEffect() */
+f32 MAAuraEffCorrectData[4] = { 6.0f, 6.0f, 0.0f, 0.0f };
 
 cMissionAccomplishment::cMissionAccomplishment() : step(STEP_INIT)
 {
@@ -730,7 +802,210 @@ void cMissionAccomplishment::release()
     }
 }
 
-INCLUDE_ASM(exit__22cMissionAccomplishment);
+/* The movies of the ending: the one of the character, then the staff roll; START ends each of them. Before them the memory card is asked for next. */
+void cMissionAccomplishment::exit()
+{
+    int status;
+    s16 i;
+
+    switch (exitStep) {
+    case 0:
+        exitStep++;
+        blackOut.step = SSBlackOut::STEP_INIT;
+        blackOut.kind = SSBlackOut::KIND_DARK;
+        blackOut.state = SSBlackOut::STATE_WAIT;
+        blackOut.field_0x04 = 1;
+        Game.set_routine_1_next(cGame::R1_MEMORY_CARD);
+        Game.memoryCardMode = cMemoryCard::MODE_UNLOCK;
+        SELECT_PLAYER.endingNum++;
+        SELECT_PLAYER.endingNum = SELECT_PLAYER.endingNum; /* FAKE: leaves nothing in the code; without it other registers are used above */
+        break;
+    case 1:
+        if (blackOut.state != SSBlackOut::STATE_WAIT) {
+            exitStep++;
+            work[WORK_LEVEL].request = 1;
+            work[WORK_LEVEL].action = SS_RELEASE;
+            effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
+        }
+        break;
+    case 2:
+        exitStep++;
+        endingMovie = EndingMovieData[Game.selectPlayerNo];
+        staffRollMovie = MOVIE_STAFF_ROLL;
+        for (i = 0; i < WORK_LEVEL + 1 - WORK_STATUS; i++) {
+            work[WORK_STATUS + i].request = 1;
+            work[WORK_STATUS + i].action = SS_RELEASE;
+        }
+        for (i = 0; i < WORK_TOTAL_TEXT + 2 - WORK_BATTLE_TEXT; i++) {
+            work[WORK_BATTLE_TEXT + i].request = 1;
+            work[WORK_BATTLE_TEXT + i].action = SS_OFF;
+        }
+        for (i = 0; i < TIME_MAX; i++) {
+            work[WORK_STAGE_NAME + i].request = 1;
+            work[WORK_STAGE_NAME + i].action = SS_OFF;
+        }
+        for (i = 0; i < WORK_MAX; i++) {
+            if (work[i].use == 1) {
+                switch (work[i].polyKind) {
+                case SS_POLY_4F:
+                    grIdDrawManager->ReturnIdObject(poly4F[work[i].polyNo]);
+                    break;
+                case SS_POLY_4FT:
+                    grIdDrawManager->ReturnIdObject(poly4FT[work[i].polyNo]);
+                    break;
+                case SS_POLY_4G:
+                    grIdDrawManager->ReturnIdObject(poly4G[work[i].polyNo]);
+                    break;
+                case SS_POLY_4GT:
+                    grIdDrawManager->ReturnIdObject(poly4GT[work[i].polyNo]);
+                    break;
+                }
+            }
+        }
+        msgManager.release();
+        commonRelease();
+        effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
+        isReleased = 1;
+        return;
+    case 3:
+        exitStep++;
+        Movie.reqFullScreenTextureMovie(endingMovie, 0);
+        return;
+    case 4:
+        if (Movie.getStatus() == cMovie::STATUS_PLAYING) {
+            exitStep++;
+            exitSubStep = 0;
+            blackOut.step = SSBlackOut::STEP_INIT;
+            blackOut.kind = SSBlackOut::KIND_BRIGHT;
+            blackOut.state = SSBlackOut::STATE_START;
+            blackOut.field_0x04 = 0;
+        }
+        return;
+    case 5:
+        switch (exitSubStep) {
+        case 0:
+            if ((pad.trg & SCE_PADstart) && !blackOut.isBusy) {
+                exitSubStep = 10;
+                blackOut.step = SSBlackOut::STEP_INIT;
+                blackOut.kind = SSBlackOut::KIND_DARK;
+                blackOut.state = SSBlackOut::STATE_START;
+                blackOut.field_0x04 = 0;
+            } else {
+                status = Movie.getStatus();
+                if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP) {
+                    if (!blackOut.isBusy) {
+                        exitSubStep = 2;
+                        blackOut.step = SSBlackOut::STEP_INIT;
+                        blackOut.kind = SSBlackOut::KIND_DARK;
+                        blackOut.state = SSBlackOut::STATE_START;
+                        blackOut.field_0x04 = 0;
+                    } else {
+                        exitSubStep = 1;
+                    }
+                }
+            }
+            break;
+        case 1:
+            if (!blackOut.isBusy) {
+                exitSubStep++;
+                blackOut.step = SSBlackOut::STEP_INIT;
+                blackOut.kind = SSBlackOut::KIND_DARK;
+                blackOut.state = SSBlackOut::STATE_START;
+                blackOut.field_0x04 = 0;
+            }
+            break;
+        case 2:
+            if (blackOut.state == SSBlackOut::STATE_END) {
+                exitSubStep++;
+                if (!staffRollMovie) {
+                    step = STEP_RELEASE;
+                    exitStep = EXIT_END;
+                } else {
+                    exitStep++;
+                    exitSubStep = 0;
+                }
+            }
+            break;
+        case 10:
+            if (blackOut.state == SSBlackOut::STATE_END) {
+                exitSubStep++;
+                Movie.stopMovie();
+            }
+            break;
+        case 11:
+            status = Movie.getStatus();
+            if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP) {
+                if (staffRollMovie) {
+                    exitStep++;
+                    exitSubStep = 0;
+                } else {
+                    step = STEP_RELEASE;
+                    exitStep = EXIT_END;
+                }
+            }
+            break;
+        }
+        return;
+    case 6:
+        exitStep++;
+        Movie.reqFullScreenTextureMovie(staffRollMovie, 0);
+        return;
+    case 7:
+        if (Movie.getStatus() == cMovie::STATUS_PLAYING) {
+            exitStep++;
+            exitSubStep = 0;
+            blackOut.step = SSBlackOut::STEP_INIT;
+            blackOut.kind = SSBlackOut::KIND_BRIGHT;
+            blackOut.state = SSBlackOut::STATE_START;
+            blackOut.field_0x04 = 0;
+        }
+        return;
+    case 8:
+        switch (exitSubStep) {
+        case 0:
+            if ((pad.trg & SCE_PADstart) && !blackOut.isBusy) {
+                exitSubStep = 1;
+                blackOut.step = SSBlackOut::STEP_INIT;
+                blackOut.kind = SSBlackOut::KIND_DARK;
+                blackOut.state = SSBlackOut::STATE_START;
+                blackOut.field_0x04 = 0;
+            } else {
+                status = Movie.getStatus();
+                if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP) {
+                    step = STEP_RELEASE;
+                    exitStep = EXIT_END;
+                }
+            }
+            break;
+        case 1:
+            if (blackOut.state == SSBlackOut::STATE_END) {
+                exitSubStep = 2;
+                Movie.stopMovie();
+            }
+            break;
+        case 2:
+            status = Movie.getStatus();
+            if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP) {
+                step = STEP_RELEASE;
+                exitStep = EXIT_END;
+            }
+            break;
+        }
+        return;
+    case EXIT_END:
+        return;
+    case 70:
+        switch (Movie.getStatus()) {
+        case cMovie::STATUS_NONE:
+        case cMovie::STATUS_STOP:
+            step = STEP_RELEASE;
+            exitStep = EXIT_END;
+            break;
+        }
+        break;
+    }
+    move_ss_work();
+}
 
 /* Moves the parts of the list and makes a new one of those that go on. */
 void cMissionAccomplishment::move_ss_work()
