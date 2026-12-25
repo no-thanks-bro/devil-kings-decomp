@@ -1513,7 +1513,7 @@ int cPlayerSelect::move_widthXY(SSWk *wk)
 void cPlayerSelect::ss_w_prog_type00(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         wk->timer--;
         if (wk->timer < 0) {
             wk->step++;
@@ -1528,11 +1528,11 @@ void cPlayerSelect::ss_w_prog_type00(SSWk *wk)
 void cPlayerSelect::ss_w_prog_type01(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_ON)
-            wk->step = 1;
+            wk->step = SS_STEP_ON;
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->kind == KIND_SHORT) {
             wk->timer--;
             if (wk->timer <= 0)
@@ -1562,11 +1562,11 @@ void cPlayerSelect::ss_w_prog_type02(SSWk *wk)
     VEC rgba;
 
     switch (wk->step) {
-    case 1:
+    case SS_STEP_ON:
         if (wk->action != SS_CHANGE)
             break;
-    case 0:
-        wk->step = 1;
+    case SS_STEP_OFF:
+        wk->step = SS_STEP_ON;
         wk->action = SS_ON;
         texNo = wk->kind;
         if (wk->kind == 0xFF) {
@@ -1632,21 +1632,21 @@ void cPlayerSelect::ss_w_prog_type03(SSWk *wk)
     s16 i;
 
     switch (wk->step) {
-    case 0:
+    case SS_LIGHT_OFF:
         if (wk->action == SS_OFF)
             return;
-        wk->step = 1;
+        wk->step = SS_LIGHT_APPEAR;
         CURSOR_EFFECT_START(wk);
         break;
-    case 1:
+    case SS_LIGHT_APPEAR:
         wk->disp = 1;
-        wk->step = 2;
+        wk->step = SS_LIGHT_GROW;
         wk->pos = ssWk[PART_STAGE_CURSOR].pos;
         ss_w_DrawOn(wk->polyKind, wk->polyNo);
         break;
-    case 2:
+    case SS_LIGHT_GROW:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_LIGHT_OFF;
             wk->disp = 0;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
             return;
@@ -1680,10 +1680,10 @@ void cPlayerSelect::ss_w_prog_type05(SSWk *wk)
 {
     if (wk->request == 1) {
         if (wk->action == SS_OFF)
-            wk->step = 1;
+            wk->step = SS_STEP_ON;
     }
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->request != 0 && wk->action != SS_OFF) {
             wk->timer--;
             if (wk->timer <= 0) {
@@ -1693,12 +1693,12 @@ void cPlayerSelect::ss_w_prog_type05(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         switch (wk->action) {
         case SS_CHANGE:
             wk->action = SS_OFF;
             wk->timer = 0;
-            wk->step = 2;
+            wk->step = SS_STEP_FADE_OUT;
             wk->alphaSpeed = 1.6f;
             wk->alphaMax = 32.0f;
             wk->alpha = 128.0f;
@@ -1709,7 +1709,7 @@ void cPlayerSelect::ss_w_prog_type05(SSWk *wk)
             wk->timer = 0;
             wk->disp = 1;
             wk->action = SS_ON;
-            wk->step = 3;
+            wk->step = SS_STEP_FADE_IN;
             wk->alpha = 32.0f;
             wk->alphaSpeed = 1.6f;
             wk->alphaMax = 128.0f;
@@ -1734,13 +1734,13 @@ void cPlayerSelect::ss_w_prog_type05(SSWk *wk)
             break;
         }
         break;
-    case 2:
+    case SS_STEP_FADE_OUT:
         wk->timer--;
         if (wk->timer <= 0) {
             wk->alpha -= wk->alphaSpeed;
             wk->timer = 1;
             if (wk->alpha <= wk->alphaMax) {
-                wk->step = 3;
+                wk->step = SS_STEP_FADE_IN;
                 wk->alpha = wk->alphaMax;
                 FadeOut_Alpha(wk, wk->alpha);
                 wk->alphaMax = 128.0f;
@@ -1749,13 +1749,13 @@ void cPlayerSelect::ss_w_prog_type05(SSWk *wk)
             }
         }
         break;
-    case 3:
+    case SS_STEP_FADE_IN:
         wk->timer--;
         if (wk->timer <= 0) {
             wk->alpha += wk->alphaSpeed;
             wk->timer = 1;
             if (wk->alpha >= wk->alphaMax) {
-                wk->step = 2;
+                wk->step = SS_STEP_FADE_OUT;
                 wk->alpha = wk->alphaMax;
                 FadeOut_Alpha(wk, wk->alpha);
                 wk->alphaMax = 32.0f;
@@ -1784,12 +1784,12 @@ void cPlayerSelect::ss_w_prog_type06(SSWk *wk)
     s16 i;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         wk->step++;
         wk->disp = 1;
         ss_w_DrawOn(wk->polyKind, wk->polyNo);
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->kind != stageNo) {
             bit = 1 << wk->kind;
             if (!(clearStage & bit)) {
@@ -1843,20 +1843,20 @@ void cPlayerSelect::ss_w_prog_type07(SSWk *wk)
     s8 no;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
             wk->disp = 1;
             if (wk->kind == 1) {
-                wk->step = 2;
+                wk->step = BOSS_NONE;
                 STAGE_BOSS_UV(wk, STAGE_BOSS_NONE);
             } else {
-                wk->step = 1;
+                wk->step = BOSS_OF_STAGE;
             }
         }
         break;
-    case 1:
+    case BOSS_OF_STAGE:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->subStep = 0;
             wk->disp = 0;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -1873,9 +1873,9 @@ void cPlayerSelect::ss_w_prog_type07(SSWk *wk)
             STAGE_BOSS_UV(wk, no);
         }
         break;
-    case 2:
+    case BOSS_NONE:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
         }
@@ -1887,7 +1887,7 @@ void cPlayerSelect::ss_w_prog_type07(SSWk *wk)
 void cPlayerSelect::ss_w_prog_type08(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
             wk->timer--;
             if (wk->timer < 0) {
@@ -1897,14 +1897,14 @@ void cPlayerSelect::ss_w_prog_type08(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         switch (wk->action) {
         case SS_ON:
             break;
         case SS_OFF:
             wk->timer--;
             if (wk->timer < 0) {
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
             }
@@ -1926,9 +1926,9 @@ void cPlayerSelect::ss_w_prog_type08(SSWk *wk)
             break;
         }
         break;
-    case 2:
+    case SS_STEP_MOVE:
         if (move_XY(wk) == 0) {
-            wk->step = 1;
+            wk->step = SS_STEP_ON;
             wk->action = SS_ON;
             wk->pos.x = wk->speedW;
             wk->pos.y = wk->speedH;
@@ -1943,7 +1943,7 @@ void cPlayerSelect::ss_w_prog_type09(SSWk *wk)
     VEC xywh;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
             wk->step++;
             wk->disp = 1;
@@ -1951,9 +1951,9 @@ void cPlayerSelect::ss_w_prog_type09(SSWk *wk)
             wk->pos.y = PS_CursorPosData[stageNo][1];
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
         } else {
@@ -1972,18 +1972,18 @@ void cPlayerSelect::ss_w_prog_type10(SSWk *wk)
     s8 no;
 
     switch (wk->step) {
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
             break;
         }
         if (wk->action != SS_CHANGE)
             break;
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
-            wk->step = 1;
+            wk->step = SS_STEP_ON;
             wk->action = SS_ON;
             int bit = 1 << stageNo;
             if (!(clearStage & bit))
@@ -2005,7 +2005,7 @@ void cPlayerSelect::ss_w_prog_type50(SSWk *wk)
     SSLetterData *data = &ps_letter_pos_data[wk->kind];
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
             wk->timer--;
             if (wk->timer <= 0) {
@@ -2014,9 +2014,9 @@ void cPlayerSelect::ss_w_prog_type50(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
         } else {
             switch (wk->kind) {
@@ -2055,7 +2055,7 @@ void cPlayerSelect::ss_w_prog_type51(SSWk *wk)
     wk->number.initFrame();
     data = &ps_numerical_pos_data[wk->kind];
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         wk->timer--;
@@ -2069,9 +2069,9 @@ void cPlayerSelect::ss_w_prog_type51(SSWk *wk)
             wk->number.init(&texManager, 47, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
         else
             wk->number.init(&texManager, 24, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
             wk->number.drawOff();
             wk->number.release();
@@ -2159,15 +2159,15 @@ void cPlayerSelect::ss_auto_repeat()
     if (!(on & ARROWS)) {
         repeatTimer = 0;
         repeatPad = pad.trg;
-        repeatStep = 0;
+        repeatStep = SS_REPEAT_START;
     } else {
         switch (repeatStep) {
-        case 0:
+        case SS_REPEAT_START:
             repeatStep++;
             repeatTimer = TIME_FIRST;
             repeatPad = on;
             break;
-        case 1:
+        case SS_REPEAT_RUN:
             repeatTimer--;
             if (repeatTimer <= 0) {
                 repeatTimer = TIME_NEXT;

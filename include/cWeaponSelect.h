@@ -36,9 +36,42 @@ public:
         STEP_EXIT = 2,
         STEP_RELEASE = 3
     };
+    /* routine[1] of STEP_INIT */
     enum
     {
-        RELEASE_END = 99 /* moveStep when everything is given back */
+        INIT_LOAD = 0,
+        INIT_END = 1
+    };
+    /* routine[0] of STEP_EXIT */
+    enum
+    {
+        EXIT_START = 0,
+        EXIT_END = 1
+    };
+    /* moveStep of STEP_RELEASE */
+    enum RELEASE
+    {
+        RELEASE_START = 0,
+        RELEASE_DARK = 1, /* until the screen is dark */
+        RELEASE_FREE = 2, /* gives everything back */
+        RELEASE_MOVIE_REQ = 3,
+        RELEASE_MOVIE_WAIT = 4,
+        RELEASE_MOVIE = 5,
+        RELEASE_MOVIE_2_REQ = 6,
+        RELEASE_MOVIE_2_WAIT = 7,
+        RELEASE_MOVIE_2 = 8,
+        RELEASE_END = 99
+    };
+    /* releaseStep of RELEASE_MOVIE and RELEASE_MOVIE_2 */
+    enum
+    {
+        MOVIE_RUN = 0,
+        MOVIE_1_OVER = 1, /* until the screen may get dark */
+        MOVIE_1_DARK = 2,
+        MOVIE_1_SKIP = 10, /* the player does not want to see it */
+        MOVIE_1_STOP = 11,
+        MOVIE_2_SKIP = 1,
+        MOVIE_2_STOP = 2
     };
     enum
     {
@@ -98,6 +131,45 @@ public:
         MOVIE_STOP = 2,
         MOVIE_MOVE = 3,
         MOVIE_RELEASE = 4
+    };
+    /* movieWk.step */
+    enum MOVIE_STEP
+    {
+        MOVIE_STEP_INIT = 0,
+        MOVIE_STEP_RUN = 1,
+        MOVIE_STEP_RELEASED = 2
+    };
+    /* movieWk.subStep */
+    enum
+    {
+        MOVIE_REQUEST = 0,
+        MOVIE_WAIT = 1 /* until it plays */
+    };
+    /* SSWk::step of the type 04 */
+    enum SLIDE_STEP
+    {
+        SLIDE_NONE = 0,
+        SLIDE_OUT = 1,
+        SLIDE_IN = 2
+    };
+    /* and its subStep */
+    enum
+    {
+        SLIDE_WAIT = 0,
+        SLIDE_START = 1,
+        SLIDE_MOVE = 2
+    };
+    /* SSWk::step of the type 53 */
+    enum NAME_STEP
+    {
+        NAME_FADE_IN = 1,
+        NAME_STAY = 2
+    };
+    /* for SetupMoveBG() */
+    enum
+    {
+        MOVE_BG_OUT = 0,
+        MOVE_BG_IN = 1
     };
     enum INFO
     {
@@ -217,14 +289,14 @@ public:
     virtual void toRelease()
     {
         step = STEP_RELEASE;
-        moveStep = 0;
-        releaseStep = 0;
+        moveStep = RELEASE_START;
+        releaseStep = MOVIE_RUN;
         isStopEvent = 1;
     }
 
     int step;                                /* 0x530: STEP */
-    u8 moveStep;                             /* 0x534 */
-    u8 releaseStep;                          /* 0x535: GUESS: first what comes next (cGame::GAME_R1), then the step of the movie */
+    u8 moveStep;                             /* 0x534: RELEASE */
+    u8 releaseStep;                          /* 0x535: first what comes next (cGame::GAME_R1), then the step of the movie */
     u8 routine[4];                           /* 0x536: [0] SELECT_..., [1] CHOICE_... */
     u8 field_0x53a[0x6];                     /* 0x53A */
     SSWk work[WORK_MAX];                     /* 0x540 */

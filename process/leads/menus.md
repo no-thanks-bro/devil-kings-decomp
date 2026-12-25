@@ -50,4 +50,4 @@
   A wrong button is asked with four tests and `||` (`ld` and a mask shifted by 24). `(u8)(wk->kind - 24)` straight in the index keeps the value of the `switch` in its register (type52).
   Two registers for 2: `int select = 2; routine[1] = select; ... wk->disp = 2;`. An early function-wide `VEC` that is not used explains a frame 0x10 too large.
 - Names for all screens: `LORD_...` and `SELECT_PLAYER` in `cGame.h`, `STAGE_...` in `cRoom.h`; `BG_STEP_...`, `BG_ACTION_MOVE`, `BG_SLIDE_...`, `SS_PAUSE_START / FADE / FADE_END` in `SSCommon.h`. cRoomResult and cMissionAccomplishment do not use the last three groups and `SELECT_PLAYER` yet.
-  Still plain numbers: `step` of the parts (each type has its own) and the `moveStep` rows of cStageSelect, which only count up.
+  `SS_STEP_...`, `SS_LIGHT_...`, `SS_REPEAT_...` (steps of the parts, `SSCommon.h`) fit cRoomResult and cMissionAccomplishment too; a type with steps of its own has an enum in its class.

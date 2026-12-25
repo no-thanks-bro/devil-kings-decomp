@@ -143,14 +143,204 @@ public:
         PANEL_MOVE = 3,    /* goes to its next place, the row was turned */
         PANEL_COLOUR_4 = 4 /* a third table of colours; nothing asks for it */
     };
+    /* moveStep; what lies between the two is different in each STEP */
     enum
     {
-        MOVE_STEP_END = 99 /* moveStep: nothing more happens */
+        MOVE_STEP_START = 0,
+        MOVE_STEP_END = 99 /* nothing more happens */
+    };
+    enum
+    {
+        SUB_STEP_START = 0
+    };
+    /* STEP_AFTER_RESULT: moveStep, then subStep before and in RESULT_CHANGE */
+    enum
+    {
+        RESULT_CHANGE = 1 /* the countries change hands */
+    };
+    enum
+    {
+        RESULT_MSG_WAIT = 1
+    };
+    enum
+    {
+        RESULT_WAIT = 1,
+        RESULT_FLASH = 2,     /* the countries that were won, */
+        RESULT_OWN_WAIT = 3,
+        RESULT_OWN_FLASH = 4, /* then all that the player has */
+        RESULT_READ = 5,      /* the text stays for a while */
+        RESULT_NEXT = 6       /* who fights next? */
+    };
+    /* STEP_AFTER_DEFENCE: the same, before and in DEFENDED_END */
+    enum
+    {
+        DEFENDED_END = 1
+    };
+    enum
+    {
+        DEFENDED_MSG_WAIT = 1
+    };
+    enum
+    {
+        DEFENDED_FIRE = 1,
+        DEFENDED_FIRE_OUT = 2,
+        DEFENDED_READ = 3,
+        DEFENDED_NEXT = 4
+    };
+    /* STEP_DEFENCE, STEP_HONNOUJI and STEP_HONNOUJI_2: moveStep */
+    enum
+    {
+        ATTACK_MSG_1 = 1,
+        ATTACK_MSG_2 = 2,
+        ATTACK_MAP = 3,  /* the map moves away */
+        ATTACK_VOICE = 4 /* the character speaks, and the battle is chosen */
+    };
+    /* STEP_CPU_BATTLE: moveStep */
+    enum
+    {
+        CPU_READ = 1,    /* who attacks whom */
+        CPU_FIRE = 2,    /* the countries of the lord who is attacked burn */
+        CPU_CHANGE = 3,
+        CPU_FLASH = 4,   /* they change hands */
+        CPU_READ_END = 5 /* who has won */
+    };
+    /* STEP_BEFORE: moveStep */
+    enum
+    {
+        BEFORE_MAP = 1 /* until the map moves */
+    };
+    /* STEP_EXIT: moveStep */
+    enum
+    {
+        EXIT_WAIT = 1,
+        EXIT_FLASH = 2, /* the countries that are attacked */
+        EXIT_TITLE_WAIT = 3,
+        EXIT_TITLE = 4
+    };
+    /* STEP_RELEASE: moveStep */
+    enum
+    {
+        RELEASE_DARK = 1 /* until the screen is dark */
+    };
+    /* fireWk.kind: whose countries burn */
+    enum FIRE_KIND
+    {
+        FIRE_TARGET = 0, /* those of cpuTargetNo */
+        FIRE_PLAYER = 1
+    };
+    /* auraWk[].kind: whose countries glow */
+    enum AURA_KIND
+    {
+        AURA_PLAYER = 0,
+        AURA_HOUJO = 1,
+        AURA_ODA = 2
+    };
+    /* conquestWk[].step: the effect comes three times, then the last one */
+    enum CONQUEST_STEP
+    {
+        CONQUEST_GLOW_1 = 1,
+        CONQUEST_GLOW_2 = 2,
+        CONQUEST_GLOW_3 = 3,
+        CONQUEST_GLOW_LAST = 4,
+        CONQUEST_WAIT = 5
+    };
+    /* decideWk.step: it comes six times */
+    enum DECIDE_STEP
+    {
+        DECIDE_GLOW_1 = 1,
+        DECIDE_GLOW_2 = 2,
+        DECIDE_GLOW_3 = 3,
+        DECIDE_GLOW_4 = 4,
+        DECIDE_GLOW_5 = 5,
+        DECIDE_GLOW_6 = 6,
+        DECIDE_END = 7
+    };
+    /* SSWk::step of the parts, for the types that have more than SS_STEP. Type 02, a country: */
+    enum MAP_STEP
+    {
+        MAP_STEP_WAIT = 0,
+        MAP_STEP_STAY = 1, /* keeps its colour */
+        MAP_STEP_LORD = 2,
+        MAP_STEP_SELECT = 3,
+        MAP_STEP_ATTACK = 4,
+        MAP_STEP_OWN = 5,
+        MAP_STEP_WIN = 6,
+        MAP_STEP_LOSE = 7
+    };
+    /* subStep of MAP_STEP_SELECT */
+    enum
+    {
+        MAP_SELECT_WAIT = 0,
+        MAP_SELECT_FLASH = 1
+    };
+    /* Type 03: comes to its place */
+    enum SLIDE_STEP
+    {
+        SLIDE_WAIT = 1,
+        SLIDE_MOVE = 2
+    };
+    /* Type 05: grows */
+    enum OPEN_STEP
+    {
+        OPEN_WAIT = 1,
+        OPEN_GROW = 2
+    };
+    /* Type 06: the panel of a lord goes to its next place */
+    enum PANEL_STEP
+    {
+        PANEL_STEP_START = 2,
+        PANEL_STEP_MOVE = 3
+    };
+    /* Type 07: takes a colour that flashes */
+    enum COLOUR_STEP
+    {
+        COLOUR_INIT = 0,
+        COLOUR_ON = 1,
+        COLOUR_AWAY = 2 /* for a moment */
+    };
+    /* Type 08: the title */
+    enum TITLE_STEP
+    {
+        TITLE_WAIT = 1,
+        TITLE_FALL = 2,
+        TITLE_DOWN = 3,
+        TITLE_SHAKE = 4
+    };
+    /* subStep: it gets larger and smaller once more */
+    enum
+    {
+        TITLE_SIZE_STAY = 0,
+        TITLE_SIZE_CHANGE = 1,
+        TITLE_SIZE_END = 99
+    };
+    /* Type 10: there and away by turns */
+    enum BLINK_STEP
+    {
+        BLINK_ON = 1,
+        BLINK_AWAY = 2
+    };
+    /* SSWk::kind of the type 51, its row in ss_numerical_pos_data */
+    enum NUMBER_KIND
+    {
+        NUMBER_LEVEL = 0,
+        NUMBER_COMBO = 1,
+        NUMBER_LIFE = 2,
+        NUMBER_ATTACK = 3,
+        NUMBER_DEFENCE = 4
     };
     /* The colours that flash */
     enum
     {
         FLASH_START = 6 /* SSWk::action of flash[] */
+    };
+    /* flash[].step */
+    enum FLASH_STEP
+    {
+        FLASH_STEP_INIT = 0,
+        FLASH_STEP_FORTH = 1, /* to the second colour */
+        FLASH_STEP_BACK = 2,  /* to the first one */
+        FLASH_STEP_END = 99,
+        FLASH_STEP_OVER = 100
     };
     enum FLASH_STATE
     {
@@ -273,8 +463,8 @@ public:
     virtual void toRelease()
     {
         step = STEP_RELEASE;
-        moveStep = 0;
-        subStep = 0;
+        moveStep = MOVE_STEP_START;
+        subStep = SUB_STEP_START;
         isStopEvent = 1;
     }
 

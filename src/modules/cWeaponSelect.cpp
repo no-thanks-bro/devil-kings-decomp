@@ -282,11 +282,11 @@ int cWeaponSelect::execute()
     switch (step) {
     case STEP_INIT:
         switch (routine[1]) {
-        case 0:
+        case INIT_LOAD:
             init();
-            routine[1] = 1;
+            routine[1] = INIT_END;
             break;
-        case 1:
+        case INIT_END:
             step = STEP_MAIN;
             for (int j = 0; j < 4; j++)
                 routine[j] = 0;
@@ -558,7 +558,7 @@ void cWeaponSelect::move()
                 msg[0].msgNo = WS_MenuLetterData01[equipCursor];
                 msg[0].posNo = 0;
                 msg[0].timer = 0;
-                SetupMoveBG(0);
+                SetupMoveBG(MOVE_BG_OUT);
                 break;
             case MENU_START:
                 routine[0] = SELECT_YES_NO;
@@ -594,7 +594,7 @@ void cWeaponSelect::move()
             routine[0] = SELECT_MENU;
             for (i = 1; i < 4; i++)
                 routine[i] = 0;
-            SetupMoveBG(1);
+            SetupMoveBG(MOVE_BG_IN);
             msg[0].msgNo = MSG_MENU_EQUIP;
             msg[0].posNo = 0;
             msg[0].timer = 0;
@@ -858,7 +858,7 @@ void cWeaponSelect::main()
         break;
     case INFO_OPEN:
         pauseAction = SS_PAUSE_DARK;
-        pauseStep = 0;
+        pauseStep = SS_PAUSE_START;
         for (i = 0; i < 13; i++) {
             if (ws_PLMemberData[Game.selectPlayerNo][i] == 0xFFFF)
                 break;
@@ -882,7 +882,7 @@ void cWeaponSelect::main()
     case INFO_CLOSE:
         msg[0].use = 1;
         pauseAction = SS_PAUSE_BRIGHT_NO_PAD;
-        pauseStep = 0;
+        pauseStep = SS_PAUSE_START;
         msg[0].fade.isOn = 0;
         for (i = 0; i < 13; i++) {
             if (ws_PLMemberData[Game.selectPlayerNo][i] == 0xFFFF)
@@ -1001,7 +1001,7 @@ void cWeaponSelect::select_TECH()
             if (SELECT_PLAYER.ryuha[techCursor] != RYUHA_NONE) {
                 movieWk.request = 1;
                 movieWk.action = MOVIE_PLAY;
-                movieWk.subStep = 0;
+                movieWk.subStep = MOVIE_REQUEST;
                 movieWk.dataNo = FILE_TECH_MOVIE + (Game.selectPlayerNo * 6 + WS_type07_TechUVConvertData[Game.selectPlayerNo][SELECT_PLAYER.ryuha[techCursor]]);
             } else {
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
@@ -1040,7 +1040,7 @@ void cWeaponSelect::select_TECH()
             if (SELECT_PLAYER.hasRyuha[techNo]) {
                 movieWk.request = 1;
                 movieWk.action = MOVIE_PLAY;
-                movieWk.subStep = 0;
+                movieWk.subStep = MOVIE_REQUEST;
                 movieWk.dataNo = FILE_TECH_MOVIE + (Game.selectPlayerNo * 6 + WS_type07_TechUVConvertData[Game.selectPlayerNo][techNo]);
             } else {
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
@@ -1630,8 +1630,8 @@ void cWeaponSelect::exit()
     s16 i;
     u16 itemNo[PLUS_ITEM_MAX];
 
-    if (routine[0] == 0) { /* only once */
-        routine[0] = 1;
+    if (routine[0] == EXIT_START) { /* only once */
+        routine[0] = EXIT_END;
         field_0xefa2 = 0;
         Game.set_ryuhaNo(0, SELECT_PLAYER.ryuha[0]);
         Game.set_ryuhaNo(1, SELECT_PLAYER.ryuha[1]);
@@ -1652,7 +1652,7 @@ void cWeaponSelect::exit()
         Game.set_routine_1_next(cGame::R1_ROOM_MAIN);
         step = STEP_RELEASE;
         releaseStep = cGame::R1_ROOM_MAIN;
-        moveStep = 0;
+        moveStep = RELEASE_START;
     }
     Game.SetupPlusParameter(Game.selectPlayerNo);
     for (i = 0; i < 3; i++)
@@ -1753,7 +1753,7 @@ void cWeaponSelect::release()
 
     Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
     switch (moveStep) {
-    case 0:
+    case RELEASE_START:
         moveStep++;
         blackOut.step = SSBlackOut::STEP_INIT;
         blackOut.kind = SSBlackOut::KIND_DARK;
@@ -1765,7 +1765,7 @@ void cWeaponSelect::release()
         if (++Game.battleStartNum[Game.mode] == 0)
             Game.battleStartNum[Game.mode] = 0xFF;
         break;
-    case 1:
+    case RELEASE_DARK:
         if (blackOut.state) {
             moveStep++;
             if (isStopEvent)
@@ -1776,7 +1776,7 @@ void cWeaponSelect::release()
             }
         }
         break;
-    case 2:
+    case RELEASE_FREE:
         if (releaseStep != cGame::R1_ROOM_MAIN || !CheckMoviePlay()) {
             moveStep = RELEASE_END;
         } else {
@@ -1808,15 +1808,15 @@ void cWeaponSelect::release()
         movieWk.request = 1;
         movieWk.action = MOVIE_RELEASE;
         return;
-    case 3:
+    case RELEASE_MOVIE_REQ:
         moveStep++;
         Movie.reqFullScreenTextureMovie(movieFileNo, 0);
         return;
-    case 5:
+    case RELEASE_MOVIE:
         switch (releaseStep) {
-        case 0:
+        case MOVIE_RUN:
             if ((pad.trg & SCE_PADstart) && blackOut.isBusy == 0) {
-                releaseStep = 10;
+                releaseStep = MOVIE_1_SKIP;
                 blackOut.state = SSBlackOut::STATE_START;
                 blackOut.isMovie = 0;
                 blackOut.step = SSBlackOut::STEP_INIT;
@@ -1826,17 +1826,17 @@ void cWeaponSelect::release()
             status = Movie.getStatus();
             if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP) {
                 if (blackOut.isBusy == 0) {
-                    releaseStep = 2;
+                    releaseStep = MOVIE_1_DARK;
                     blackOut.state = SSBlackOut::STATE_START;
                     blackOut.isMovie = 0;
                     blackOut.step = SSBlackOut::STEP_INIT;
                     blackOut.kind = SSBlackOut::KIND_DARK;
                 } else {
-                    releaseStep = 1;
+                    releaseStep = MOVIE_1_OVER;
                 }
             }
             break;
-        case 1:
+        case MOVIE_1_OVER:
             if (blackOut.isBusy == 0) {
                 releaseStep++;
                 blackOut.state = SSBlackOut::STATE_START;
@@ -1845,44 +1845,44 @@ void cWeaponSelect::release()
                 blackOut.kind = SSBlackOut::KIND_DARK;
             }
             break;
-        case 2:
+        case MOVIE_1_DARK:
             if (blackOut.state == SSBlackOut::STATE_END) {
                 releaseStep++;
                 if (movieFileNo2 == 0) {
                     moveStep = RELEASE_END;
                 } else {
-                    releaseStep = 0;
+                    releaseStep = MOVIE_RUN;
                     moveStep++;
                 }
             }
             break;
-        case 10:
+        case MOVIE_1_SKIP:
             if (blackOut.state == SSBlackOut::STATE_END) {
                 releaseStep++;
                 Movie.stopMovie();
             }
             break;
-        case 11:
+        case MOVIE_1_STOP:
             status = Movie.getStatus();
             if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP) {
                 if (movieFileNo2 == 0) {
                     moveStep = RELEASE_END;
                 } else {
-                    releaseStep = 0;
+                    releaseStep = MOVIE_RUN;
                     moveStep++;
                 }
             }
             break;
         }
         return;
-    case 6:
+    case RELEASE_MOVIE_2_REQ:
         moveStep++;
         Movie.reqFullScreenTextureMovie(movieFileNo2, 0);
         return;
-    case 4:
-    case 7:
+    case RELEASE_MOVIE_WAIT:
+    case RELEASE_MOVIE_2_WAIT:
         if (Movie.getStatus() == cMovie::STATUS_PLAYING) {
-            releaseStep = 0;
+            releaseStep = MOVIE_RUN;
             moveStep++;
             blackOut.step = SSBlackOut::STEP_INIT;
             blackOut.kind = SSBlackOut::KIND_BRIGHT;
@@ -1890,11 +1890,11 @@ void cWeaponSelect::release()
             blackOut.isMovie = 0;
         }
         return;
-    case 8:
+    case RELEASE_MOVIE_2:
         switch (releaseStep) {
-        case 0:
+        case MOVIE_RUN:
             if ((pad.trg & SCE_PADstart) && blackOut.isBusy == 0) {
-                releaseStep = 1;
+                releaseStep = MOVIE_2_SKIP;
                 blackOut.state = SSBlackOut::STATE_START;
                 blackOut.isMovie = 0;
                 blackOut.step = SSBlackOut::STEP_INIT;
@@ -1906,13 +1906,13 @@ void cWeaponSelect::release()
                 moveStep = RELEASE_END;
             }
             break;
-        case 1:
+        case MOVIE_2_SKIP:
             if (blackOut.state == SSBlackOut::STATE_END) {
-                releaseStep = 2;
+                releaseStep = MOVIE_2_STOP;
                 Movie.stopMovie();
             }
             break;
-        case 2:
+        case MOVIE_2_STOP:
             status = Movie.getStatus();
             if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP)
                 moveStep = RELEASE_END;
@@ -2254,7 +2254,7 @@ void cWeaponSelect::ss_w_SetTex(SSWk *wk)
 void cWeaponSelect::ss_w_prog_type00(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         wk->timer--;
         if (wk->timer < 0) {
             wk->step++;
@@ -2269,7 +2269,7 @@ void cWeaponSelect::ss_w_prog_type00(SSWk *wk)
 void cWeaponSelect::ss_w_prog_type01(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -2278,16 +2278,16 @@ void cWeaponSelect::ss_w_prog_type01(SSWk *wk)
         if (wk->no != PART_NO_ALPHA)
             FadeOut_Alpha(wk, 128.0f);
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         switch (wk->action) {
         case SS_FADE_OUT:
             wk->disp = 1;
             wk->alpha = 128.0f;
-            wk->step = 2;
+            wk->step = SS_STEP_FADE_OUT;
             wk->timer = 0;
             break;
         case SS_FADE_IN:
-            wk->step = 3;
+            wk->step = SS_STEP_FADE_IN;
             wk->disp = 1;
             wk->action = SS_ON;
             wk->timer = 0;
@@ -2311,25 +2311,25 @@ void cWeaponSelect::ss_w_prog_type01(SSWk *wk)
             break;
         }
         break;
-    case 2:
+    case SS_STEP_FADE_OUT:
         if (--wk->timer <= 0) {
             FadeOut_Alpha(wk, wk->alpha);
             wk->timer = 1;
             wk->alpha -= wk->alphaSpeed;
             if (wk->alpha <= 0.0f) {
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->action = SS_OFF;
                 wk->disp = 0;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
             }
         }
         break;
-    case 3:
+    case SS_STEP_FADE_IN:
         if (--wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha += wk->alphaSpeed;
             if (wk->alphaMax >= wk->alphaSpeed) {
-                wk->step = 1;
+                wk->step = SS_STEP_ON;
                 FadeOut_Alpha(wk, wk->alphaMax);
             } else {
                 FadeOut_Alpha(wk, wk->alpha);
@@ -2357,7 +2357,7 @@ void cWeaponSelect::ss_w_prog_type02(SSWk *wk)
     s16 i;
 
     switch (wk->step) {
-    case 0:
+    case SS_LIGHT_OFF:
         if (work[ws_cursor_parent_data[wk->kind]].disp != 1)
             return;
         if (--wk->timer > 0)
@@ -2373,17 +2373,17 @@ void cWeaponSelect::ss_w_prog_type02(SSWk *wk)
         wk->w = *data++;
         wk->h = *data++;
         break;
-    case 1:
-        wk->step = 2;
+    case SS_LIGHT_APPEAR:
+        wk->step = SS_LIGHT_GROW;
         wk->disp = 1;
         wk->pos = work[ws_cursor_parent_data[wk->kind]].pos;
         wk->pos.x += ws_cursor_correct_data[wk->kind].x;
         wk->pos.y += ws_cursor_correct_data[wk->kind].y;
         ss_w_DrawOn(wk->polyKind, wk->polyNo);
         break;
-    case 2:
+    case SS_LIGHT_GROW:
         if (work[ws_cursor_parent_data[wk->kind]].disp != 1 || wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_LIGHT_OFF;
             wk->disp = 0;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
             return;
@@ -2456,12 +2456,12 @@ void cWeaponSelect::ss_w_prog_type03(SSWk *wk)
 {
     if (wk->request == 1) {
         if (wk->action == SS_OFF) {
-            wk->step = 1;
+            wk->step = SS_STEP_ON;
             wk->request = 0;
         }
     }
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->request && wk->action != SS_OFF) {
             if (--wk->timer <= 0) {
                 wk->request = 0;
@@ -2471,11 +2471,11 @@ void cWeaponSelect::ss_w_prog_type03(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         switch (wk->action) {
         case SS_FADE_OUT:
             wk->request = 0;
-            wk->step = 2;
+            wk->step = SS_STEP_FADE_OUT;
             wk->disp = 1;
             wk->action = SS_OFF;
             wk->timer = 0;
@@ -2487,7 +2487,7 @@ void cWeaponSelect::ss_w_prog_type03(SSWk *wk)
             break;
         case SS_FADE_IN:
             wk->request = 0;
-            wk->step = 3;
+            wk->step = SS_STEP_FADE_IN;
             wk->disp = 1;
             wk->action = SS_ON;
             wk->timer = 0;
@@ -2510,7 +2510,7 @@ void cWeaponSelect::ss_w_prog_type03(SSWk *wk)
         case SS_OFF:
             wk->request = 0;
             if (wk->disp == 1) {
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 wk->action = SS_OFF;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -2518,12 +2518,12 @@ void cWeaponSelect::ss_w_prog_type03(SSWk *wk)
             break;
         }
         break;
-    case 2:
+    case SS_STEP_FADE_OUT:
         if (--wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha -= wk->alphaSpeed;
             if (wk->alpha <= wk->alphaMax) {
-                wk->step = 3;
+                wk->step = SS_STEP_FADE_IN;
                 wk->alpha = wk->alphaMax;
                 FadeOut_Alpha(wk, wk->alpha);
                 wk->alphaMax = 128.0f;
@@ -2532,12 +2532,12 @@ void cWeaponSelect::ss_w_prog_type03(SSWk *wk)
             }
         }
         break;
-    case 3:
+    case SS_STEP_FADE_IN:
         if (--wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha += wk->alphaSpeed;
             if (wk->alpha >= wk->alphaMax) {
-                wk->step = 2;
+                wk->step = SS_STEP_FADE_OUT;
                 wk->alpha = wk->alphaMax;
                 FadeOut_Alpha(wk, wk->alpha);
                 wk->alphaMax = 32.0f;
@@ -2558,26 +2558,26 @@ void cWeaponSelect::ss_w_prog_type04(SSWk *wk)
         switch (wk->action) {
         case SS_OFF:
             wk->request = 0;
-            wk->step = 1;
-            wk->subStep = 0;
+            wk->step = SLIDE_OUT;
+            wk->subStep = SLIDE_WAIT;
             break;
         case SS_ON:
             wk->request = 0;
-            wk->step = 2;
-            wk->subStep = 0;
+            wk->step = SLIDE_IN;
+            wk->subStep = SLIDE_WAIT;
             break;
         }
     }
     switch (wk->step) {
-    case 0:
+    case SLIDE_NONE:
         break;
-    case 1:
+    case SLIDE_OUT:
         switch (wk->subStep) {
-        case 0:
+        case SLIDE_WAIT:
             if (--wk->timer <= 0)
                 wk->subStep++;
             break;
-        case 1:
+        case SLIDE_START:
             if (--wk->timer) {
                 wk->subStep++;
                 wk->targetX = ws_type04_speed_data[wk->kind].targetX + 300.0f;
@@ -2588,22 +2588,22 @@ void cWeaponSelect::ss_w_prog_type04(SSWk *wk)
                 wk->add.y = -ws_type04_speed_data[wk->kind].addY;
             }
             break;
-        case 2:
+        case SLIDE_MOVE:
             if (move_XY(wk) == 0) {
-                wk->step = 0;
+                wk->step = SLIDE_NONE;
                 wk->disp = 0;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
             }
             break;
         }
         break;
-    case 2:
+    case SLIDE_IN:
         switch (wk->subStep) {
-        case 0:
+        case SLIDE_WAIT:
             if (--wk->timer <= 0)
                 wk->subStep++;
             break;
-        case 1:
+        case SLIDE_START:
             if (--wk->timer) {
                 wk->subStep++;
                 wk->disp = 1;
@@ -2616,9 +2616,9 @@ void cWeaponSelect::ss_w_prog_type04(SSWk *wk)
                 wk->add.y = ws_type04_speed_data[wk->kind].addY;
             }
             break;
-        case 2:
+        case SLIDE_MOVE:
             if (move_XY(wk) == 0)
-                wk->step = 99;
+                wk->step = SS_STEP_END;
             break;
         }
         break;
@@ -2631,13 +2631,13 @@ void cWeaponSelect::ss_w_prog_type05(SSWk *wk)
     int item;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_ON) {
             if (--wk->timer <= 0)
                 wk->step++;
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_ON) {
             if (wk->disp == 0) {
                 wk->disp = 1;
@@ -2685,13 +2685,13 @@ void cWeaponSelect::ss_w_prog_type06(SSWk *wk)
     VEC xywh; /* not used */
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_ON) {
             if (--wk->timer <= 0)
                 wk->step++;
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_ON) {
             if (wk->disp == 0) {
                 wk->disp = 1;
@@ -2714,10 +2714,10 @@ void cWeaponSelect::ss_w_prog_type07(SSWk *wk)
     s8 no;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->kind == 7) {
             if (Game.countryStays == 1 || Game.selectRoom == STAGE_DEFENCE) {
-                wk->step = 99;
+                wk->step = SS_STEP_END;
                 break;
             }
         }
@@ -2729,20 +2729,20 @@ void cWeaponSelect::ss_w_prog_type07(SSWk *wk)
         wk->disp = 1;
         ss_w_DrawOn(wk->polyKind, wk->polyNo);
         break;
-    case 1:
+    case SS_STEP_ON:
         ss_w_get_UV(wk, uv);
         h = uv[3] - uv[1];
         w = uv[2] - uv[0];
         switch (wk->kind) {
         case 8:
         case 9:
-            wk->step = 99;
+            wk->step = SS_STEP_END;
             no = Game.selectPlayerNo;
             u = WS_type07_FaceUVData[no][0];
             v = WS_type07_FaceUVData[no][1];
             break;
         case 10:
-            wk->step = 99;
+            wk->step = SS_STEP_END;
             no = SELECT_PLAYER.lastLord[Game.mode];
             u = WS_type07_FaceUVData[no][0];
             v = WS_type07_FaceUVData[no][1];
@@ -2753,7 +2753,7 @@ void cWeaponSelect::ss_w_prog_type07(SSWk *wk)
         case 3:
         case 4:
         case 5:
-            wk->step = 99;
+            wk->step = SS_STEP_END;
             if (SELECT_PLAYER.hasRyuha[wk->kind])
                 no = WS_type07_TechUVConvertData[Game.selectPlayerNo][wk->kind];
             else
@@ -2781,10 +2781,10 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
     int no;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->kind == 10) {
             if (Game.countryStays == 1 || Game.selectRoom == STAGE_DEFENCE) {
-                wk->step = 99;
+                wk->step = SS_STEP_END;
                 break;
             }
         }
@@ -2797,14 +2797,14 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
         wk->disp = 1;
         wk->action = SS_ITEM_SET;
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->request) {
             switch (wk->action) {
             case SS_ON:
                 break;
             case SS_OFF:
                 wk->request = 0;
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
                 return;
@@ -2822,7 +2822,7 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
                 case 5:
                     no = Game.weaponData[Game.selectPlayerNo][wk->kind].attribute;
                     if (no == -1) {
-                        wk->step = 0;
+                        wk->step = SS_STEP_OFF;
                         wk->disp = 0;
                         ss_w_DrawOff(wk->polyKind, wk->polyNo);
                         return;
@@ -2833,7 +2833,7 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
                 case 6:
                     no = Game.weaponData[Game.selectPlayerNo][SELECT_PLAYER.wepNo].attribute;
                     if (no == -1) {
-                        wk->step = 0;
+                        wk->step = SS_STEP_OFF;
                         wk->disp = 0;
                         ss_w_DrawOff(wk->polyKind, wk->polyNo);
                         return;
@@ -2844,7 +2844,7 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
                 case 7:
                     no = Game.plAttr[Game.selectPlayerNo];
                     if (no == -1) {
-                        wk->step = 0;
+                        wk->step = SS_STEP_OFF;
                         wk->disp = 0;
                         return;
                     }
@@ -2896,7 +2896,7 @@ void cWeaponSelect::ss_w_prog_type09(SSWk *wk)
     s8 cell;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -2906,7 +2906,7 @@ void cWeaponSelect::ss_w_prog_type09(SSWk *wk)
         wk->disp = 1;
         wk->action = SS_ITEM_SET;
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->request) {
             wk->request = 0;
             ss_w_get_UV(wk, uv);
@@ -2916,7 +2916,7 @@ void cWeaponSelect::ss_w_prog_type09(SSWk *wk)
             case SS_ON:
                 break;
             case SS_OFF:
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 wk->action = SS_OFF;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -2960,7 +2960,7 @@ void cWeaponSelect::ss_w_prog_type10(SSWk *wk)
     u8 item;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -2970,7 +2970,7 @@ void cWeaponSelect::ss_w_prog_type10(SSWk *wk)
         wk->disp = 1;
         wk->action = SS_ITEM_SET;
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->request) {
             wk->request = 0;
             switch (wk->action) {
@@ -2978,7 +2978,7 @@ void cWeaponSelect::ss_w_prog_type10(SSWk *wk)
                 break;
             case SS_OFF:
 off:
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 wk->action = SS_OFF;
                 ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -3011,7 +3011,7 @@ off:
 void cWeaponSelect::ss_w_prog_type11(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -3021,9 +3021,9 @@ void cWeaponSelect::ss_w_prog_type11(SSWk *wk)
         wk->request = 0;
         wk->action = SS_OFF;
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->request && wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
             wk->action = SS_OFF;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -3054,7 +3054,7 @@ void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
     wk->number.initFrame();
     data = &ws_numerical_pos_data[wk->kind];
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -3063,9 +3063,9 @@ void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
         wk->disp = 1;
         wk->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
             wk->number.drawOff();
             wk->number.release();
@@ -3161,7 +3161,7 @@ void cWeaponSelect::ss_w_prog_type52(SSWk *wk)
     SSLetterData *data;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -3169,9 +3169,9 @@ void cWeaponSelect::ss_w_prog_type52(SSWk *wk)
         wk->step++;
         wk->disp = 1;
         /* fall through */
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
             break;
         }
@@ -3230,7 +3230,7 @@ void cWeaponSelect::ss_w_prog_type53(SSWk *wk)
     SSLetterData *data = &ws_name_pos_data[wk->kind];
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         if (--wk->timer > 0)
@@ -3242,9 +3242,9 @@ void cWeaponSelect::ss_w_prog_type53(SSWk *wk)
         wk->alphaMax = 128.0f;
         wk->alphaSpeed = 12.8f;
         break;
-    case 1:
+    case NAME_FADE_IN:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
             break;
         }
@@ -3257,9 +3257,9 @@ void cWeaponSelect::ss_w_prog_type53(SSWk *wk)
             }
         }
         /* fall through */
-    case 2:
+    case NAME_STAY:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
             break;
         }
@@ -3353,15 +3353,15 @@ void cWeaponSelect::ss_auto_repeat()
         if (!(on & PAD_ARROWS)) {
             padRepeatTimer = 0;
             padRepeat = pad.trg;
-            padRepeatStep = 0;
+            padRepeatStep = SS_REPEAT_START;
         } else {
             switch (padRepeatStep) {
-            case 0:
+            case SS_REPEAT_START:
                 padRepeatStep++;
                 padRepeatTimer = TIME_FIRST;
                 padRepeat = on;
                 break;
-            case 1:
+            case SS_REPEAT_RUN:
                 padRepeatTimer--;
                 if (padRepeatTimer <= 0) {
                     padRepeatTimer = TIME_NEXT;
@@ -3552,7 +3552,7 @@ void cWeaponSelect::SetupMoveBG(u8 kind)
     s16 i;
 
     switch (kind) {
-    case 0:
+    case MOVE_BG_OUT:
         for (i = 4; i < 8; i++) {
             bg[i].request = 1;
             bg[i].action = BG_ACTION_MOVE;
@@ -3560,7 +3560,7 @@ void cWeaponSelect::SetupMoveBG(u8 kind)
             bg[i].timer = MoveBGTimeData[0][i];
         }
         break;
-    case 1:
+    case MOVE_BG_IN:
         for (i = 4; i < 8; i++) {
             bg[i].request = 1;
             bg[i].action = BG_ACTION_MOVE;
@@ -3579,8 +3579,8 @@ void cWeaponSelect::MovieControl()
     int i;
 
     switch (wk->step) {
-    case 0:
-        wk->step = 1;
+    case MOVIE_STEP_INIT:
+        wk->step = MOVIE_STEP_RUN;
         for (i = 0; i < 4; i++)
             rgba[i] = 128.0f;
         pId4FTM = grIdDrawManager->ReqIdPoly4FTM();
@@ -3591,14 +3591,14 @@ void cWeaponSelect::MovieControl()
         pId4FTM->DrawOn();
         pId4FTM->SetTexInfo(MOVIE_TEXTURE_ADDR, 128, SCE_GS_PSMCT32, 7, 7);
         break;
-    case 1:
+    case MOVIE_STEP_RUN:
         if (wk->request) {
             wk->request = 0;
             switch (wk->action) {
             case MOVIE_PLAY_2:
             case MOVIE_PLAY:
                 switch (wk->subStep) {
-                case 0:
+                case MOVIE_REQUEST:
                     Movie.reqTextureMovie(wk->dataNo, MOVIE_TEXTURE_ADDR, cMovie::FLAG_LOOP);
                     if (isMovieShown == 0) {
                         wk->request = 1;
@@ -3608,7 +3608,7 @@ void cWeaponSelect::MovieControl()
                         isMovieShown++;
                     }
                     break;
-                case 1:
+                case MOVIE_WAIT:
                     if (Movie.getStatus() == cMovie::STATUS_PLAYING) {
                         pId4FTM->SetPriority(1);
                         isMovieShown++;
@@ -3629,13 +3629,13 @@ void cWeaponSelect::MovieControl()
                 pId4FTM->SetSquareRect(moviePolyX + 200.0f, moviePolyY, moviePolyX + 0.0f, moviePolyY + 0.0f);
                 break;
             case MOVIE_RELEASE:
-                wk->step = 2;
+                wk->step = MOVIE_STEP_RELEASED;
                 grIdDrawManager->ReturnIdObject(pId4FTM);
                 break;
             }
         }
         break;
-    case 2:
+    case MOVIE_STEP_RELEASED:
         break;
     }
 }
@@ -3784,7 +3784,7 @@ void cWeaponSelect::SetupDCButton()
         work[WORK_BUTTON_2].timer = 0;
     } else {
         switch (routine[0]) {
-        case 0:
+        case SELECT_MENU:
             work[WORK_BUTTON_1].request = 1;
             work[WORK_BUTTON_1].action = SS_ON;
             work[WORK_BUTTON_1].timer = 0;
@@ -3792,7 +3792,7 @@ void cWeaponSelect::SetupDCButton()
             work[WORK_BUTTON_2].action = SS_OFF;
             work[WORK_BUTTON_2].timer = 0;
             break;
-        case 1:
+        case SELECT_EQUIP:
             work[WORK_BUTTON_1].request = 1;
             work[WORK_BUTTON_1].action = SS_ON;
             work[WORK_BUTTON_1].timer = 0;

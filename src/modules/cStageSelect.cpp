@@ -81,12 +81,12 @@ enum
         (wk)->request = 0; \
         switch ((wk)->action) { \
         case SS_ON: \
-            (wk)->step = 1; \
+            (wk)->step = SS_STEP_ON; \
             (wk)->disp = 1; \
             (wk)->timer = 0; \
             break; \
         case SS_OFF: \
-            (wk)->step = 0; \
+            (wk)->step = SS_STEP_OFF; \
             (wk)->disp = 0; \
             break; \
         } \
@@ -113,7 +113,7 @@ int cStageSelect::execute()
     }
     ControlAsyncLoad();
     BG_Control();
-    selectWk.step = 0;
+    selectWk.step = SS_STEP_OFF;
     switch (step) {
     case STEP_INIT:
         init();
@@ -197,20 +197,20 @@ void cStageSelect::FireProcessing()
 
     EFFECT_REQUEST(wk);
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         break;
-    case 1:
+    case SS_STEP_ON:
         wk->timer--;
         if (wk->timer <= 0) {
             wk->timer = 3;
             switch (wk->kind) {
-            case 0:
+            case FIRE_TARGET:
                 for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
                     if (generalBackup[cpuTargetNo].countryFlag & bit)
                         SetupFireEffect(0, i, 6);
                 }
                 break;
-            case 1:
+            case FIRE_PLAYER:
                 for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
                     if (SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag & bit)
                         SetupFireEffect(0, i, 6);
@@ -234,14 +234,14 @@ void cStageSelect::AuraProcessing()
 
         EFFECT_REQUEST(wk);
         switch (wk->step) {
-        case 0:
+        case SS_STEP_OFF:
             break;
-        case 1:
+        case SS_STEP_ON:
             wk->timer--;
             if (wk->timer <= 0) {
                 wk->timer = 24;
                 switch (wk->kind) {
-                case 0:
+                case AURA_PLAYER:
                     for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
                         if (SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag & ~conquestFlag & bit) {
                             if (!CheckODATroops3(Game.selectPlayerNo))
@@ -251,7 +251,7 @@ void cStageSelect::AuraProcessing()
                         }
                     }
                     break;
-                case 1:
+                case AURA_HOUJO:
                     for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
                         if (SELECT_PLAYER.resultLord[Game.mode] == LORD_HOUJO) {
                             if (conquestFlag & bit)
@@ -262,7 +262,7 @@ void cStageSelect::AuraProcessing()
                         }
                     }
                     break;
-                case 2:
+                case AURA_ODA:
                     for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
                         if (SELECT_PLAYER.resultLord[Game.mode] == LORD_NOBUNAGA) {
                             if (conquestFlag & bit)
@@ -312,11 +312,11 @@ void cStageSelect::ConquestProcessing()
         wk = &conquestWk[i];
         EFFECT_REQUEST(wk);
         switch (wk->step) {
-        case 0:
+        case SS_STEP_OFF:
             break;
-        case 1:
-        case 2:
-        case 3:
+        case CONQUEST_GLOW_1:
+        case CONQUEST_GLOW_2:
+        case CONQUEST_GLOW_3:
             wk->timer--;
             if (wk->timer <= 0) {
                 wk->timer = 30;
@@ -324,7 +324,7 @@ void cStageSelect::ConquestProcessing()
                 SetupAuraEffect(EFFECT_CONQUEST, wk->kind, 23);
             }
             break;
-        case 4:
+        case CONQUEST_GLOW_LAST:
             wk->timer--;
             if (wk->timer <= 0) {
                 wk->timer = 1;
@@ -332,10 +332,10 @@ void cStageSelect::ConquestProcessing()
                 SetupAuraEffect(EFFECT_CONQUEST_END, wk->kind, 23);
             }
             break;
-        case 5:
+        case CONQUEST_WAIT:
             wk->timer--;
             if (wk->timer <= 0) {
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 conquestFlag = 0;
             }
             break;
@@ -351,9 +351,9 @@ void cStageSelect::SelectProcessing()
     u32 bit;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         break;
-    case 1:
+    case SS_STEP_ON:
         wk->timer--;
         if (wk->timer <= 0) {
             for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
@@ -374,14 +374,14 @@ void cStageSelect::DecideProcessing()
     u32 bit;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         break;
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case DECIDE_GLOW_1:
+    case DECIDE_GLOW_2:
+    case DECIDE_GLOW_3:
+    case DECIDE_GLOW_4:
+    case DECIDE_GLOW_5:
+    case DECIDE_GLOW_6:
         wk->timer--;
         if (wk->timer <= 0) {
             wk->step++;
@@ -392,8 +392,8 @@ void cStageSelect::DecideProcessing()
             }
         }
         break;
-    case 7:
-        wk->step = 0;
+    case DECIDE_END:
+        wk->step = SS_STEP_OFF;
         break;
     }
 }
@@ -542,8 +542,8 @@ void cStageSelect::init()
         work[WORK_COUNTRY + i].action = MAP_LORD;
         work[WORK_COUNTRY + i].timer = 0;
     }
-    moveStep = 0;
-    subStep = 0;
+    moveStep = MOVE_STEP_START;
+    subStep = SUB_STEP_START;
     cpuOrder = 0;
     conquestFlag = SELECT_PLAYER.countryFlag;
     switch (Game.stageSelectStart) {
@@ -625,7 +625,7 @@ void cStageSelect::init()
         if (!CheckODATroops3(Game.selectPlayerNo)) {
             auraWk[2].request = 1;
             auraWk[2].action = SS_ON;
-            auraWk[2].kind = 2;
+            auraWk[2].kind = AURA_ODA;
         }
     }
     for (i = 0; i < FLASH_MAX; i++) {
@@ -652,22 +652,22 @@ void cStageSelect::after_result_main()
 
     commonMove();
     switch (moveStep) {
-    case 0:
+    case MOVE_STEP_START:
         if (step == STEP_AFTER_RESULT_2) {
-            moveStep = 1;
-            subStep = 6;
+            moveStep = RESULT_CHANGE;
+            subStep = RESULT_NEXT;
             break;
         }
         switch (subStep) {
-        case 0:
+        case SUB_STEP_START:
             subStep++;
             timer = 10;
             break;
-        case 1:
+        case RESULT_MSG_WAIT:
             timer--;
             if (timer <= 0) {
                 moveStep++;
-                subStep = 0;
+                subStep = SUB_STEP_START;
                 timer = 120;
                 msg[0].use = 1;
                 msg[0].timer = 0;
@@ -681,13 +681,13 @@ void cStageSelect::after_result_main()
             break;
         }
         break;
-    case 1:
+    case RESULT_CHANGE:
         switch (subStep) {
-        case 0:
+        case SUB_STEP_START:
             subStep++;
             timer = 90;
             break;
-        case 1:
+        case RESULT_WAIT:
             timer--;
             if (timer <= 0) {
                 subStep++;
@@ -708,7 +708,7 @@ void cStageSelect::after_result_main()
                 }
             }
             break;
-        case 2:
+        case RESULT_FLASH:
             if (flashState[2] == FLASH_END) {
                 subStep++;
                 timer = 40;
@@ -727,7 +727,7 @@ void cStageSelect::after_result_main()
                 }
             }
             break;
-        case 3:
+        case RESULT_OWN_WAIT:
             timer--;
             if (timer <= 0) {
                 subStep++;
@@ -743,7 +743,7 @@ void cStageSelect::after_result_main()
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_CONQUEST_END, 0);
             }
             break;
-        case 4:
+        case RESULT_OWN_FLASH:
             if (flashState[4] == FLASH_END) {
                 subStep++;
                 timer = 120;
@@ -754,7 +754,7 @@ void cStageSelect::after_result_main()
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_MSG_2, 0);
             }
             break;
-        case 5:
+        case RESULT_READ:
             timer--;
             if (timer < 90) {
                 if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -763,30 +763,30 @@ void cStageSelect::after_result_main()
                     subStep++;
             }
             break;
-        case 6:
+        case RESULT_NEXT:
             for (i = 0; i < GENERAL_MAX; i++)
                 generalBackup[i] = SELECT_PLAYER.general[i];
             for (i = 0; i < COUNTRY_MAX; i++)
                 countryBackup[i] = SELECT_PLAYER.country[i];
             if (Flg_ck(Sys.debugFlag, DBG_CPU_DATA) && (pad.on & SCE_PADLup)) {
                 step = STEP_DEFENCE;
-                moveStep = 0;
-                subStep = 0;
+                moveStep = MOVE_STEP_START;
+                subStep = SUB_STEP_START;
             } else if (setup_CPU_battle() == 1) {
                 step = STEP_CPU_BATTLE;
-                moveStep = 0;
-                subStep = 0;
+                moveStep = MOVE_STEP_START;
+                subStep = SUB_STEP_START;
                 BackupCPUbattleControlStatus();
                 BackLastControlStatus();
             } else {
                 if (CPU_battle_defence_data[SELECT_PLAYER.progressNo] == SELECT_PLAYER.battleNum[Game.mode]) {
                     step = STEP_DEFENCE;
-                    moveStep = 0;
-                    subStep = 0;
+                    moveStep = MOVE_STEP_START;
+                    subStep = SUB_STEP_START;
                 } else {
                     step = STEP_BEFORE;
-                    moveStep = 0;
-                    subStep = 0;
+                    moveStep = MOVE_STEP_START;
+                    subStep = SUB_STEP_START;
                 }
             }
             break;
@@ -803,20 +803,20 @@ void cStageSelect::after_defence_main()
 
     commonMove();
     switch (moveStep) {
-    case 0:
+    case MOVE_STEP_START:
         switch (subStep) {
-        case 0:
+        case SUB_STEP_START:
             subStep++;
             timer = 10;
             fireWk.request = 1;
             fireWk.action = SS_ON;
-            fireWk.kind = 1;
+            fireWk.kind = FIRE_PLAYER;
             break;
-        case 1:
+        case DEFENDED_MSG_WAIT:
             timer--;
             if (timer <= 0) {
                 moveStep++;
-                subStep = 0;
+                subStep = SUB_STEP_START;
                 timer = 120;
                 msg[0].no = MSG_DEFENCE_1;
                 msg[0].use = 1;
@@ -828,12 +828,12 @@ void cStageSelect::after_defence_main()
             break;
         }
         break;
-    case 1:
+    case DEFENDED_END:
         switch (subStep) {
-        case 0:
+        case SUB_STEP_START:
             subStep++;
             timer = 120;
-        case 1:
+        case DEFENDED_FIRE:
             timer--;
             if (timer <= 0) {
                 subStep++;
@@ -842,7 +842,7 @@ void cStageSelect::after_defence_main()
                 fireWk.action = SS_OFF;
             }
             break;
-        case 2:
+        case DEFENDED_FIRE_OUT:
             timer--;
             if (timer <= 0) {
                 subStep++;
@@ -851,7 +851,7 @@ void cStageSelect::after_defence_main()
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_MSG, 0);
             }
             break;
-        case 3:
+        case DEFENDED_READ:
             timer--;
             if (timer < 90) {
                 if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -860,21 +860,21 @@ void cStageSelect::after_defence_main()
                     subStep++;
             }
             break;
-        case 4:
+        case DEFENDED_NEXT:
             for (i = 0; i < GENERAL_MAX; i++)
                 generalBackup[i] = SELECT_PLAYER.general[i];
             for (i = 0; i < COUNTRY_MAX; i++)
                 countryBackup[i] = SELECT_PLAYER.country[i];
             if (setup_CPU_battle() == 1) {
                 step = STEP_CPU_BATTLE;
-                moveStep = 0;
-                subStep = 0;
+                moveStep = MOVE_STEP_START;
+                subStep = SUB_STEP_START;
                 BackupCPUbattleControlStatus();
                 BackLastControlStatus();
             } else {
                 step = STEP_BEFORE;
-                moveStep = 0;
-                subStep = 0;
+                moveStep = MOVE_STEP_START;
+                subStep = SUB_STEP_START;
             }
             break;
         }
@@ -893,7 +893,7 @@ void cStageSelect::defence_main()
 
     commonMove();
     switch (moveStep) {
-    case 0:
+    case MOVE_STEP_START:
         moveStep++;
         isCountryStay = 1;
         work[WORK_WARNING].request = 1;
@@ -912,7 +912,7 @@ void cStageSelect::defence_main()
         work[120].timer = 0;
         fireWk.request = 1;
         fireWk.action = SS_ON;
-        fireWk.kind = 1;
+        fireWk.kind = FIRE_PLAYER;
         for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
             if (SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag & bit) {
                 work[WORK_MARK + i].action = SS_ON;
@@ -944,10 +944,10 @@ void cStageSelect::defence_main()
         work[97].action = SS_ON;
         work[97].timer = 0;
         Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, 40, -1.0f);
-        warning[0].step = 1;
+        warning[0].step = SS_STEP_ON;
         warning[0].timer = 30;
         break;
-    case 1:
+    case ATTACK_MSG_1:
         timer--;
         if (timer < 150) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -961,7 +961,7 @@ void cStageSelect::defence_main()
             }
         }
         break;
-    case 2:
+    case ATTACK_MSG_2:
         timer--;
         if (timer < 210) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -976,7 +976,7 @@ void cStageSelect::defence_main()
             }
         }
         break;
-    case 3:
+    case ATTACK_MAP:
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -999,7 +999,7 @@ void cStageSelect::defence_main()
             }
         }
         break;
-    case 4:
+    case ATTACK_VOICE:
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1014,7 +1014,7 @@ void cStageSelect::defence_main()
             Game.set_roomNo(stage);
             Game.selectStage = stage;
             step = STEP_EXIT;
-            moveStep = 0;
+            moveStep = MOVE_STEP_START;
             loadWk.request = 1;
         }
         break;
@@ -1022,8 +1022,8 @@ void cStageSelect::defence_main()
         timer--;
         if (timer <= 0) {
             step = STEP_MAIN;
-            moveStep = 0;
-            subStep = 0;
+            moveStep = MOVE_STEP_START;
+            subStep = SUB_STEP_START;
         }
         break;
     }
@@ -1055,7 +1055,7 @@ void cStageSelect::honnouji_main()
 
     commonMove();
     switch (moveStep) {
-    case 0:
+    case MOVE_STEP_START:
         moveStep++;
         msg[0].use = 1;
         msg[0].timer = 0;
@@ -1085,7 +1085,7 @@ void cStageSelect::honnouji_main()
         work[2].timer = 0;
         fireWk.request = 1;
         fireWk.action = SS_ON;
-        fireWk.kind = 1;
+        fireWk.kind = FIRE_PLAYER;
         for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
             if (SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag & bit) {
                 work[WORK_MARK + i].action = SS_ON;
@@ -1119,10 +1119,10 @@ void cStageSelect::honnouji_main()
         work[WORK_STAGE_NAME + stageNameNo].request = 1;
         work[WORK_STAGE_NAME + stageNameNo].action = SS_ON;
         work[WORK_STAGE_NAME + stageNameNo].timer = 0;
-        warning[0].step = 1;
+        warning[0].step = SS_STEP_ON;
         warning[0].timer = 30;
         break;
-    case 1:
+    case ATTACK_MSG_1:
         timer--;
         if (timer < 150) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -1143,7 +1143,7 @@ void cStageSelect::honnouji_main()
             }
         }
         break;
-    case 2:
+    case ATTACK_MSG_2:
         timer--;
         if (timer < 210) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -1158,7 +1158,7 @@ void cStageSelect::honnouji_main()
             }
         }
         break;
-    case 3:
+    case ATTACK_MAP:
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1174,7 +1174,7 @@ void cStageSelect::honnouji_main()
             SndSE.seReq2D(Game.get_core0BankNo(), SE_MAP, 0);
         }
         break;
-    case 4:
+    case ATTACK_VOICE:
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1201,7 +1201,7 @@ void cStageSelect::honnouji_main()
             }
             SELECT_PLAYER.countryFlag = 0;
             step = STEP_EXIT;
-            moveStep = 0;
+            moveStep = MOVE_STEP_START;
             loadWk.request = 1;
         }
         break;
@@ -1209,8 +1209,8 @@ void cStageSelect::honnouji_main()
         timer--;
         if (timer <= 0) {
             step = STEP_MAIN;
-            moveStep = 0;
-            subStep = 0;
+            moveStep = MOVE_STEP_START;
+            subStep = SUB_STEP_START;
         }
         break;
     }
@@ -1226,7 +1226,7 @@ void cStageSelect::cpu_battle_main()
     u8 targetMsgNo = convert_after_result_msg_data[cpuTargetNo];
 
     switch (moveStep) {
-    case 0:
+    case MOVE_STEP_START:
         moveStep++;
         if (Rnd() < 51)
             msgKind = MSG_CPU_BATTLE_RARE;
@@ -1241,7 +1241,7 @@ void cStageSelect::cpu_battle_main()
         bg[3].kind = MAP_SLIDE_PANEL_OUT;
         bg[3].timer = 40;
         break;
-    case 1:
+    case CPU_READ:
         timer--;
         if (timer == 40) {
             for (bit = 1, i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
@@ -1265,13 +1265,13 @@ void cStageSelect::cpu_battle_main()
             if (timer <= 0) {
                 moveStep++;
                 fireWk.request = 1;
-                fireWk.kind = 0;
+                fireWk.kind = FIRE_TARGET;
                 fireWk.action = SS_ON;
                 timer = 40;
             }
         }
         break;
-    case 2:
+    case CPU_FIRE:
         timer--;
         if (timer < 10) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -1287,7 +1287,7 @@ void cStageSelect::cpu_battle_main()
             }
         }
         break;
-    case 3:
+    case CPU_CHANGE:
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1315,7 +1315,7 @@ void cStageSelect::cpu_battle_main()
         bg[3].kind = MAP_SLIDE_PANEL_IN;
         bg[3].timer = 40;
         break;
-    case 4:
+    case CPU_FLASH:
         if (flashState[5] == FLASH_END) {
             moveStep++;
             timer = 120;
@@ -1324,7 +1324,7 @@ void cStageSelect::cpu_battle_main()
             SndSE.seReq2D(Game.get_core0BankNo(), SE_CPU_BATTLE_END, 0);
         }
         break;
-    case 5:
+    case CPU_READ_END:
         timer--;
         if (timer < 90) {
             if (pad.trg & (SCE_PADstart | SCE_PADRdown))
@@ -1341,19 +1341,19 @@ void cStageSelect::cpu_battle_main()
                     countryBackup[i] = SELECT_PLAYER.country[i];
                 if (setup_CPU_battle() == 1) {
                     step = STEP_CPU_BATTLE;
-                    moveStep = 0;
-                    subStep = 0;
+                    moveStep = MOVE_STEP_START;
+                    subStep = SUB_STEP_START;
                     BackupCPUbattleControlStatus();
                     BackLastControlStatus();
                 } else {
                     if (CPU_battle_defence_data[SELECT_PLAYER.progressNo] == SELECT_PLAYER.battleNum[Game.mode]) {
                         step = STEP_DEFENCE;
-                        moveStep = 0;
-                        subStep = 0;
+                        moveStep = MOVE_STEP_START;
+                        subStep = SUB_STEP_START;
                     } else {
                         step = STEP_BEFORE;
-                        moveStep = 0;
-                        subStep = 0;
+                        moveStep = MOVE_STEP_START;
+                        subStep = SUB_STEP_START;
                     }
                 }
             }
@@ -1371,14 +1371,14 @@ void cStageSelect::before_main()
 
     commonMove();
     switch (moveStep) {
-    case 0:
+    case MOVE_STEP_START:
         moveStep++;
         timer = 20;
         msg[0].use = 0;
         work[WORK_118].request = 1;
         work[WORK_118].action = SS_OFF;
         work[WORK_118].timer = 0;
-    case 1:
+    case BEFORE_MAP:
         timer--;
         if (timer <= 0) {
             moveStep = MOVE_STEP_END;
@@ -1405,8 +1405,8 @@ void cStageSelect::before_main()
         timer--;
         if (timer <= 0) {
             step = STEP_MAIN;
-            moveStep = 0;
-            subStep = 0;
+            moveStep = MOVE_STEP_START;
+            subStep = SUB_STEP_START;
         }
         break;
     }
@@ -1456,7 +1456,7 @@ void cStageSelect::move()
             break;
         }
         step = STEP_EXIT;
-        moveStep = 0;
+        moveStep = MOVE_STEP_START;
         move_ss_work();
         loadWk.request = 1;
         Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, 150, -1.0f);
@@ -1470,22 +1470,22 @@ void cStageSelect::move()
 void cStageSelect::LetterAlphaTransaction()
 {
     switch (msg[0].fade.action) {
-    case 0:
+    case SSLetterFade::FADE_NONE:
         break;
-    case 1:
+    case SSLetterFade::FADE_IN:
         msg[0].fade.isAlpha = 1;
         msg[0].fade.alpha += 6.4f;
         if (msg[0].fade.alpha >= 128.0f) {
             msg[0].fade.alpha = 128.0f;
-            msg[0].fade.action = SS_OFF;
+            msg[0].fade.action = SSLetterFade::FADE_NONE;
         }
         break;
-    case 2:
+    case SSLetterFade::FADE_OUT:
         msg[0].fade.isAlpha = 1;
         msg[0].fade.alpha -= 6.4f;
         if (msg[0].fade.alpha <= 0.0f) {
             msg[0].fade.alpha = 0.0f;
-            msg[0].fade.action = SS_OFF;
+            msg[0].fade.action = SSLetterFade::FADE_NONE;
         }
         break;
     }
@@ -1501,9 +1501,9 @@ void cStageSelect::exit()
     u32 bit;
 
     switch (moveStep) {
-    case 0:
+    case MOVE_STEP_START:
         if ((Game.countryStays = isCountryStay)) {
-            moveStep = 3;
+            moveStep = EXIT_TITLE_WAIT;
             timer = 30;
         } else {
             moveStep++;
@@ -1518,7 +1518,7 @@ void cStageSelect::exit()
             }
         }
         break;
-    case 1:
+    case EXIT_WAIT:
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1537,13 +1537,13 @@ void cStageSelect::exit()
             }
         }
         break;
-    case 2:
+    case EXIT_FLASH:
         if (flashState[2] == FLASH_END) {
             moveStep++;
             timer = 30;
         }
         break;
-    case 3:
+    case EXIT_TITLE_WAIT:
         timer--;
         if (timer <= 0) {
             moveStep++;
@@ -1557,7 +1557,7 @@ void cStageSelect::exit()
             isTitleEnd = 0;
         }
         break;
-    case 4:
+    case EXIT_TITLE:
         if (isTitleEnd == 1) {
             moveStep++;
             work[WORK_TITLE_LETTER].request = 1;
@@ -1571,7 +1571,7 @@ void cStageSelect::exit()
         timer--;
         if (timer < 0) {
             step = STEP_RELEASE;
-            moveStep = 0;
+            moveStep = MOVE_STEP_START;
             Game.set_routine_1_next(cGame::R1_WEAPON_SELECT);
             nextR1 = cGame::R1_WEAPON_SELECT;
         }
@@ -1596,14 +1596,14 @@ void cStageSelect::release()
 
     Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
     switch (moveStep) {
-    case 0:
-        moveStep = 1;
+    case MOVE_STEP_START:
+        moveStep = RELEASE_DARK;
         blackOut.step = SSBlackOut::STEP_INIT;
         blackOut.kind = SSBlackOut::KIND_DARK;
         blackOut.state = SSBlackOut::STATE_WAIT;
         blackOut.isMovie = 1;
         SetupOmikujiType();
-    case 1:
+    case RELEASE_DARK:
         if (blackOut.state == SSBlackOut::STATE_END) {
             mlTsbStopAll();
             mlSeStopAll();
@@ -2198,7 +2198,7 @@ void cStageSelect::ss_w_SetTex(SSWk *wk)
 void cStageSelect::ss_w_prog_type00(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         wk->timer--;
         if (wk->timer < 0) {
             wk->step++;
@@ -2228,7 +2228,7 @@ void cStageSelect::ss_w_prog_type00(SSWk *wk)
 void cStageSelect::ss_w_prog_type01(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_ON) {
             wk->timer--;
             if (wk->timer <= 0) {
@@ -2240,7 +2240,7 @@ void cStageSelect::ss_w_prog_type01(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->kind == 99) {
             wk->timer--;
             if (wk->timer <= 0)
@@ -2267,30 +2267,30 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
     if (wk->request) {
         switch (wk->action) {
         case MAP_OFF:
-            wk->step = 0;
+            wk->step = MAP_STEP_WAIT;
             wk->timer = 0;
             break;
         case MAP_LORD:
-            wk->step = 2;
+            wk->step = MAP_STEP_LORD;
             wk->timer = 0;
             setup_MAP_color(wk, 1, SELECT_PLAYER.country[wk->kind].owner, wk->rgba);
             poly4FT[wk->polyNo]->SetRgba(wk->rgba);
             break;
         case MAP_SELECT:
-            wk->step = 3;
+            wk->step = MAP_STEP_SELECT;
             wk->timer = 0;
             wk->disp = 1;
             wk->arg = 0;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case MAP_ATTACK:
-            wk->step = 4;
+            wk->step = MAP_STEP_ATTACK;
             wk->disp = 1;
             wk->arg = 2;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case MAP_LAST_LORD:
-            wk->step = 99;
+            wk->step = SS_STEP_END;
             setup_MAP_color(wk, 1, SELECT_PLAYER.lastLord[Game.mode], wk->rgba);
             poly4FT[wk->polyNo]->SetRgba(wk->rgba);
             wk->disp = 1;
@@ -2299,7 +2299,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
         case MAP_RED: {
             VEC rgba;
 
-            wk->step = 99;
+            wk->step = SS_STEP_END;
             rgba[0] = 127.0f;
             rgba[1] = 0.0f;
             rgba[2] = 0.0f;
@@ -2310,58 +2310,58 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
             break;
         }
         case MAP_OWN:
-            wk->step = 5;
+            wk->step = MAP_STEP_OWN;
             wk->timer = 2;
-            wk->subStep = 0;
+            wk->subStep = MAP_SELECT_WAIT;
             wk->disp = 1;
             wk->arg = 4;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case MAP_WIN:
-            wk->step = 6;
+            wk->step = MAP_STEP_WIN;
             wk->timer = 2;
-            wk->subStep = 0;
+            wk->subStep = MAP_SELECT_WAIT;
             wk->disp = 1;
             wk->arg = 6;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case MAP_LOSE:
-            wk->step = 7;
+            wk->step = MAP_STEP_LOSE;
             wk->timer = 0;
             wk->disp = 1;
             wk->arg = 5;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case MAP_FLASH:
-            wk->step = 4;
+            wk->step = MAP_STEP_ATTACK;
             break;
         }
         wk->request = 0;
-        wk->subStep = 0;
+        wk->subStep = MAP_SELECT_WAIT;
     }
     switch (wk->step) {
-    case 0:
+    case MAP_STEP_WAIT:
         wk->timer--;
         if (wk->timer <= 0) {
             wk->step++;
             setup_DISP_OFF_type_06(wk);
         }
         break;
-    case 1:
+    case MAP_STEP_STAY:
         break;
-    case 2:
+    case MAP_STEP_LORD:
         wk->timer--;
         if (wk->timer <= 0) {
-            wk->step = 99;
+            wk->step = SS_STEP_END;
             setup_MAP_color(wk, 1, SELECT_PLAYER.country[wk->kind].owner, wk->rgba);
             poly4FT[wk->polyNo]->SetRgba(wk->rgba);
             wk->disp = 1;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
         }
         break;
-    case 3:
+    case MAP_STEP_SELECT:
         switch (wk->subStep) {
-        case 0:
+        case MAP_SELECT_WAIT:
             wk->timer--;
             if (wk->timer <= 0) {
                 wk->subStep++;
@@ -2369,26 +2369,26 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
                 flash[wk->arg].timer = 0;
             }
             break;
-        case 1:
+        case MAP_SELECT_FLASH:
             poly4FT[wk->polyNo]->SetRgba(flash[wk->arg].rgba);
             break;
         }
         break;
-    case 4:
-        if (wk->subStep == 0) {
+    case MAP_STEP_ATTACK:
+        if (wk->subStep == MAP_SELECT_WAIT) {
             if (flashState[2] == FLASH_WAIT)
                 poly4FT[wk->polyNo]->SetRgba(flash[0].rgba);
             else
                 poly4FT[wk->polyNo]->SetRgba(flash[2].rgba);
         }
         break;
-    case 5:
+    case MAP_STEP_OWN:
         poly4FT[wk->polyNo]->SetRgba(flash[wk->arg].rgba);
         break;
-    case 6:
+    case MAP_STEP_WIN:
         if (flashState[wk->arg] == FLASH_END) {
             wk->request = 0;
-            wk->step = 1;
+            wk->step = MAP_STEP_STAY;
             setup_MAP_color(wk, 1, cpuNo, wk->rgba);
             poly4FT[wk->polyNo]->SetRgba(wk->rgba);
         } else {
@@ -2397,10 +2397,10 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
                 poly4FT[wk->polyNo]->SetRgba(flash[wk->arg].rgba);
         }
         break;
-    case 7:
+    case MAP_STEP_LOSE:
         if (flashState[wk->arg] == FLASH_END) {
             wk->request = 0;
-            wk->step = 1;
+            wk->step = MAP_STEP_STAY;
             setup_MAP_color(wk, 1, cpuNo, wk->rgba);
             poly4FT[wk->polyNo]->SetRgba(wk->rgba);
         } else {
@@ -2409,7 +2409,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
                 poly4FT[wk->polyNo]->SetRgba(flash[wk->arg].rgba);
         }
         break;
-    case 99:
+    case SS_STEP_END:
         break;
     }
 }
@@ -2431,12 +2431,12 @@ void cStageSelect::FlashColorProcessing()
             wk->timer--;
             if (wk->timer > 0)
                 continue;
-            wk->step = 0;
+            wk->step = FLASH_STEP_INIT;
             wk->action = SS_OFF;
         }
         flashState[i] = FLASH_RUN;
         switch (wk->step) {
-        case 0:
+        case FLASH_STEP_INIT:
             wk->step++;
             to = data->to[0].rgba;
             for (j = 0; j < 4; j++)
@@ -2446,7 +2446,7 @@ void cStageSelect::FlashColorProcessing()
             wk->timer = data->to[0].timer;
             flashCount[i] = data->to[1].count;
             break;
-        case 1:
+        case FLASH_STEP_FORTH:
             wk->timer--;
             if (wk->timer <= 0) {
                 wk->timer = 0;
@@ -2472,12 +2472,12 @@ void cStageSelect::FlashColorProcessing()
                     if (flashCount[i] != FLASH_ENDLESS) {
                         flashCount[i]--;
                         if (flashCount[i] <= 0) {
-                            wk->step = 99;
+                            wk->step = FLASH_STEP_END;
                             flashCount[i] = 0;
                             break;
                         }
                     }
-                    wk->step = 2;
+                    wk->step = FLASH_STEP_BACK;
                     to = data->to[1].rgba;
                     for (j = 0; j < 4; j++)
                         wk->rgba[j] = *to++;
@@ -2487,7 +2487,7 @@ void cStageSelect::FlashColorProcessing()
                 }
             }
             break;
-        case 2:
+        case FLASH_STEP_BACK:
             wk->timer--;
             if (wk->timer <= 0) {
                 wk->timer = 0;
@@ -2515,12 +2515,12 @@ void cStageSelect::FlashColorProcessing()
                     if (flashCount[i] != FLASH_ENDLESS) {
                         flashCount[i]--;
                         if (flashCount[i] <= 0) {
-                            wk->step = 99;
+                            wk->step = FLASH_STEP_END;
                             flashCount[i] = 0;
                             break;
                         }
                     }
-                    wk->step = 1;
+                    wk->step = FLASH_STEP_FORTH;
                     to = data->to[0].rgba;
                     for (j = 0; j < 4; j++)
                         wk->rgba[j] = *to++;
@@ -2530,11 +2530,11 @@ void cStageSelect::FlashColorProcessing()
                 }
             }
             break;
-        case 99:
+        case FLASH_STEP_END:
             wk->step++;
             flashState[i] = FLASH_END;
             break;
-        case 100:
+        case FLASH_STEP_OVER:
             break;
         }
     }
@@ -2582,11 +2582,11 @@ void cStageSelect::ss_w_prog_type03(SSWk *wk)
     VEC xywh; /* not used */
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF)
-            wk->step = 1;
+            wk->step = SLIDE_WAIT;
         break;
-    case 1:
+    case SLIDE_WAIT:
         wk->timer--;
         if (wk->timer != 0) {
             wk->step++;
@@ -2600,7 +2600,7 @@ void cStageSelect::ss_w_prog_type03(SSWk *wk)
             wk->add.y = ss_type03_speed_data[wk->kind].addY;
         }
         break;
-    case 2:
+    case SLIDE_MOVE:
         if (move_XY(wk) == 0)
             wk->step++;
         break;
@@ -2612,10 +2612,10 @@ void cStageSelect::ss_w_prog_type04(SSWk *wk)
 {
     if (wk->request == 1) {
         if (wk->action == SS_OFF)
-            wk->step = 1;
+            wk->step = SS_STEP_ON;
     }
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->request) {
             if (wk->action) {
                 wk->timer--;
@@ -2627,10 +2627,10 @@ void cStageSelect::ss_w_prog_type04(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         switch (wk->action) {
         case SS_FADE_OUT:
-            wk->step = 2;
+            wk->step = SS_STEP_FADE_OUT;
             wk->action = SS_OFF;
             wk->timer = 0;
             wk->alpha = 127.0f;
@@ -2640,7 +2640,7 @@ void cStageSelect::ss_w_prog_type04(SSWk *wk)
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
             break;
         case SS_FADE_IN:
-            wk->step = 3;
+            wk->step = SS_STEP_FADE_IN;
             wk->disp = 1;
             wk->action = SS_ON;
             wk->timer = 0;
@@ -2666,13 +2666,13 @@ void cStageSelect::ss_w_prog_type04(SSWk *wk)
             break;
         }
         break;
-    case 2:
+    case SS_STEP_FADE_OUT:
         wk->timer--;
         if (wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha -= wk->alphaSpeed;
             if (wk->alpha <= wk->alphaMax) {
-                wk->step = 3;
+                wk->step = SS_STEP_FADE_IN;
                 wk->alpha = wk->alphaMax;
                 FadeOut_Alpha(wk, wk->alpha);
                 wk->alphaMax = 51.2f;
@@ -2681,13 +2681,13 @@ void cStageSelect::ss_w_prog_type04(SSWk *wk)
             }
         }
         break;
-    case 3:
+    case SS_STEP_FADE_IN:
         wk->timer--;
         if (wk->timer <= 0) {
             wk->timer = 1;
             wk->alpha += wk->alphaSpeed;
             if (wk->alpha >= wk->alphaMax) {
-                wk->step = 2;
+                wk->step = SS_STEP_FADE_OUT;
                 wk->alpha = wk->alphaMax;
                 FadeOut_Alpha(wk, wk->alpha);
                 wk->alphaMax = 0.0f;
@@ -2719,11 +2719,11 @@ void cStageSelect::ss_w_prog_type05(SSWk *wk)
     f32 *data;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_ON)
-            wk->step = 1;
+            wk->step = OPEN_WAIT;
         break;
-    case 1:
+    case OPEN_WAIT:
         wk->timer--;
         if (wk->timer <= 0) {
             wk->request = 0;
@@ -2748,13 +2748,13 @@ void cStageSelect::ss_w_prog_type05(SSWk *wk)
             wk->addH = *data;
         }
         break;
-    case 2:
+    case OPEN_GROW:
         if (move_widthXY(wk) == 0)
-            wk->step = 99;
+            wk->step = SS_STEP_END;
         break;
     default:
         if (wk->request == 1)
-            wk->step = 1;
+            wk->step = OPEN_WAIT;
         break;
     }
 }
@@ -2768,9 +2768,9 @@ void cStageSelect::ss_w_prog_type06(SSWk *wk)
     u8 no;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_ON) {
-            wk->step = 1;
+            wk->step = SS_STEP_ON;
             wk->request = 0;
             no = convert_stage_photo_data[panelLord[wk->kind]];
             if (panelLord[wk->kind] == LORD_SHINGEN)
@@ -2806,13 +2806,13 @@ void cStageSelect::ss_w_prog_type06(SSWk *wk)
                 SetupDark(wk, 1.0f);
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->request == 1) {
             switch (wk->action) {
             case SS_OFF:
                 wk->timer--;
                 if (wk->timer < 0) {
-                    wk->step = 0;
+                    wk->step = SS_STEP_OFF;
                     wk->request = 0;
                     wk->disp = 0;
                     ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -2859,7 +2859,7 @@ void cStageSelect::ss_w_prog_type06(SSWk *wk)
             if (wk->kind != 0)
                 break;
         }
-    case 2:
+    case PANEL_STEP_START:
         wk->timer--;
         if (wk->timer <= 0) {
             move_XY(wk);
@@ -2875,10 +2875,10 @@ void cStageSelect::ss_w_prog_type06(SSWk *wk)
                 wk->step++;
         }
         break;
-    case 3:
+    case PANEL_STEP_MOVE:
         if (move_XY(wk) == 0) {
             if (move_widthXY(wk) == 0) {
-                wk->step = 1;
+                wk->step = SS_STEP_ON;
                 panelMoveNum--;
                 if (panelPad == SCE_PADLleft) {
                     poly4FT[wk->polyNo]->SetPriority(wk->priority);
@@ -2986,20 +2986,20 @@ void cStageSelect::setup_DISP_OFF_type_06(SSWk *wk)
 void cStageSelect::ss_w_prog_type07(SSWk *wk)
 {
     switch (wk->step) {
-    case 0:
-        wk->step = 1;
+    case COLOUR_INIT:
+        wk->step = COLOUR_ON;
         wk->disp = 1;
         wk->arg = 1;
         ss_w_DrawOn(wk->polyKind, wk->polyNo);
         break;
-    case 1:
+    case COLOUR_ON:
         if (wk->request) {
             switch (wk->action) {
             case SS_OFF:
                 wk->timer--;
                 if (wk->timer <= 0) {
                     wk->request = 0;
-                    wk->step = 2;
+                    wk->step = COLOUR_AWAY;
                     wk->disp = 0;
                     wk->timer = 8;
                     ss_w_DrawOff(wk->polyKind, wk->polyNo);
@@ -3016,10 +3016,10 @@ void cStageSelect::ss_w_prog_type07(SSWk *wk)
             }
         }
         break;
-    case 2:
+    case COLOUR_AWAY:
         wk->timer--;
         if (wk->timer <= 0) {
-            wk->step = 1;
+            wk->step = COLOUR_ON;
             wk->disp = 1;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
         }
@@ -3055,19 +3055,19 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
     f32 *data;
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             return;
         if (isTitleLoaded) {
             wk->step++;
-            wk->subStep = 0;
+            wk->subStep = TITLE_SIZE_STAY;
             wk->animeNo = 0;
             wk->speed = wk->pos; /* its place */
             shakeParam = SS_ShakeData;
             shake.init(&shakeParam, 2);
         }
         break;
-    case 1:
+    case TITLE_WAIT:
         wk->timer--;
         if (wk->timer <= 0) {
             wk->step++;
@@ -3078,15 +3078,15 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
             SndSE.seReq2D(Game.get_core0BankNo(), SE_TITLE, 0);
         }
         break;
-    case 2:
+    case TITLE_FALL:
         if (move_widthXY(wk) == 0) {
             wk->step++;
-            wk->subStep = 1;
+            wk->subStep = TITLE_SIZE_CHANGE;
             wk->timer = 0;
         }
         isTitleReady = 1;
         break;
-    case 3:
+    case TITLE_DOWN:
         wk->timer--;
         if (wk->timer <= 0) {
             wk->step++;
@@ -3094,7 +3094,7 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
         }
         isTitleReady = 1;
         break;
-    case 4:
+    case TITLE_SHAKE:
         shake.shake(out, 0);
         wk->pos.x = wk->speed.x + out[0];
         wk->pos.y = wk->speed.y + out[1];
@@ -3110,16 +3110,16 @@ void cStageSelect::ss_w_prog_type08(SSWk *wk)
         break;
     }
     switch (wk->subStep) {
-    case 0:
+    case TITLE_SIZE_STAY:
         break;
-    case 1:
+    case TITLE_SIZE_CHANGE:
         if (move_widthXY(wk) == 0) {
             wk->animeNo++;
             if (wk->animeNo >= 4) {
                 data = ss_type08_data[wk->animeNo];
                 TYPE08_SIZE_START(wk);
             } else {
-                wk->subStep = 99;
+                wk->subStep = TITLE_SIZE_END;
             }
         }
         break;
@@ -3161,7 +3161,7 @@ void cStageSelect::ss_w_prog_type09(SSWk *wk)
     f32 scaleH;
 
     switch (wk->step) {
-    case 0:
+    case SS_LIGHT_OFF:
         if (wk->action == SS_OFF)
             return;
         wk->timer--;
@@ -3173,13 +3173,13 @@ void cStageSelect::ss_w_prog_type09(SSWk *wk)
         wk->speed.x = wk->w;
         wk->speed.y = wk->h;
         break;
-    case 1:
-        wk->step = 2;
+    case SS_LIGHT_APPEAR:
+        wk->step = SS_LIGHT_GROW;
         wk->disp = 1;
         ss_w_DrawOn(wk->polyKind, wk->polyNo);
-    case 2:
+    case SS_LIGHT_GROW:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_LIGHT_OFF;
             wk->disp = 0;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
             return;
@@ -3205,15 +3205,15 @@ void cStageSelect::ss_w_prog_type10(SSWk *wk)
     if (wk->request) {
         wk->request = 0;
         if (wk->action == SS_ON)
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
         if (wk->action == SS_OFF) {
-            wk->step = 99;
+            wk->step = SS_STEP_END;
             wk->disp = 0;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
         }
     }
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_ON) {
             wk->timer--;
             if (wk->timer <= 0) {
@@ -3226,32 +3226,32 @@ void cStageSelect::ss_w_prog_type10(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case BLINK_ON:
         wk->timer--;
         if (wk->timer <= 0) {
             wk->timer = SS_typ10FlashData[wk->kind][wk->arg];
             if (wk->timer == -1) {
-                wk->step = 99;
+                wk->step = SS_STEP_END;
                 wk->pos = wk->add;
                 wk->pos.y += 500.0f;
             } else {
-                wk->step = 2;
+                wk->step = BLINK_AWAY;
                 wk->arg++;
                 wk->pos = wk->add;
                 wk->pos.y += 500.0f;
             }
         }
         break;
-    case 2:
+    case BLINK_AWAY:
         wk->timer--;
         if (wk->timer <= 0) {
             wk->timer = SS_typ10FlashData[wk->kind][wk->arg];
             if (wk->timer == -1) {
-                wk->step = 99;
+                wk->step = SS_STEP_END;
                 wk->pos = wk->add;
                 wk->pos.y += 500.0f;
             } else {
-                wk->step = 1;
+                wk->step = BLINK_ON;
                 wk->arg++;
                 wk->pos = wk->add;
             }
@@ -3271,7 +3271,7 @@ void cStageSelect::ss_w_prog_type50(SSWk *wk)
     SSLetterData *data = &ss_letter_pos_data[wk->kind];
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
             wk->timer--;
             if (wk->timer <= 0) {
@@ -3280,9 +3280,9 @@ void cStageSelect::ss_w_prog_type50(SSWk *wk)
             }
         }
         break;
-    case 1:
+    case SS_STEP_ON:
         if (wk->action == SS_OFF) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
             wk->disp = 0;
         } else {
             VEC rgba;
@@ -3302,7 +3302,7 @@ void cStageSelect::ss_w_prog_type51(SSWk *wk)
     SSNumberData *data = &ss_numerical_pos_data[wk->kind];
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         if (wk->action == SS_OFF)
             break;
         wk->timer--;
@@ -3311,19 +3311,19 @@ void cStageSelect::ss_w_prog_type51(SSWk *wk)
         wk->disp = 1;
         wk->step++;
         switch (wk->kind) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
+        case NUMBER_LEVEL:
+        case NUMBER_COMBO:
+        case NUMBER_LIFE:
+        case NUMBER_ATTACK:
+        case NUMBER_DEFENCE:
             wk->number.init(&texManager, 61, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
             break;
         }
-    case 1:
+    case SS_STEP_ON:
         if (wk->request) {
             switch (wk->action) {
             case SS_OFF:
-                wk->step = 0;
+                wk->step = SS_STEP_OFF;
                 wk->disp = 0;
                 return;
             case SS_RELEASE:
@@ -3335,22 +3335,22 @@ void cStageSelect::ss_w_prog_type51(SSWk *wk)
             }
         }
         switch (wk->kind) {
-        case 0:
+        case NUMBER_LEVEL:
             value = SELECT_PLAYER.level + 1;
             break;
-        case 1:
+        case NUMBER_COMBO:
             value = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].comboStockMax;
             value++;
             break;
-        case 2:
+        case NUMBER_LIFE:
             value = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.life;
             value += Game.plusTotal.life;
             break;
-        case 3:
+        case NUMBER_ATTACK:
             value = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.attack;
             value += Game.plusTotal.attack;
             break;
-        case 4:
+        case NUMBER_DEFENCE:
             value = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.defence;
             value += Game.plusTotal.defence;
             break;
@@ -3458,17 +3458,17 @@ void cStageSelect::ss_auto_repeat()
     }
     on |= pad.on & ARROWS;
     if (!(on & ARROWS)) {
-        repeatStep = 0;
+        repeatStep = SS_REPEAT_START;
         repeatTimer = 0;
         padRepeat = pad.trg;
     } else {
         switch (repeatStep) {
-        case 0:
+        case SS_REPEAT_START:
             repeatStep++;
             repeatTimer = TIME_FIRST;
             padRepeat = on;
             break;
-        case 1:
+        case SS_REPEAT_RUN:
             repeatTimer--;
             if (repeatTimer <= 0) {
                 repeatTimer = TIME_NEXT;
@@ -3489,7 +3489,7 @@ void cStageSelect::select_EM()
     s16 no;
     u32 bit;
 
-    selectWk.step = 1;
+    selectWk.step = SS_STEP_ON;
     if (nextLordNum == 1)
         return;
     if (!(padRepeat & (SCE_PADLleft | SCE_PADLright)))
@@ -3991,7 +3991,7 @@ void cStageSelect::SetupNextEMList()
         work[WORK_PANEL + i].action = SS_OFF;
     }
     for (i = 0; i < panelNum; i++) {
-        work[WORK_PANEL + i].step = 0;
+        work[WORK_PANEL + i].step = SS_STEP_OFF;
         work[WORK_PANEL + i].request = 1;
         work[WORK_PANEL + i].action = SS_ON;
         panelPos[i].x = work[WORK_PANEL + i].pos.x;
@@ -4007,11 +4007,11 @@ void cStageSelect::Warning_SE()
     SSWk *wk = &warning[0];
 
     switch (wk->step) {
-    case 0:
+    case SS_STEP_OFF:
         break;
-    case 1:
+    case SS_STEP_ON:
         if (blackOut.step == SSBlackOut::STEP_NONE) {
-            wk->step = 0;
+            wk->step = SS_STEP_OFF;
         } else {
             wk->timer--;
             if (wk->timer <= 0) {

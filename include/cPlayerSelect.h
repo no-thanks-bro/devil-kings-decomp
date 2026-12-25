@@ -110,6 +110,12 @@ public:
     {
         KIND_SHORT = 99 /* SSWk::kind of the type 1: is shown only for a while */
     };
+    /* SSWk::step of the type 07 */
+    enum BOSS_STEP
+    {
+        BOSS_OF_STAGE = 1, /* the lord of the stage under the cursor */
+        BOSS_NONE = 2      /* no stage is chosen yet */
+    };
     /* SSWk::kind of the type 51, its row in ps_numerical_pos_data */
     enum NUMBER_KIND
     {

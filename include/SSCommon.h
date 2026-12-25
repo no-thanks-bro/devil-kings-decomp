@@ -33,6 +33,32 @@ enum SS_ACTION
     SS_RELEASE = 4 /* it is not needed any more */
 };
 
+/* SSWk::step of the parts that need no steps of their own */
+enum SS_STEP
+{
+    SS_STEP_OFF = 0,      /* waits until it is asked for */
+    SS_STEP_ON = 1,
+    SS_STEP_MOVE = 2,     /* on its way */
+    SS_STEP_FADE_OUT = 2, /* of a part that gets dark and bright by turns */
+    SS_STEP_FADE_IN = 3,
+    SS_STEP_END = 99      /* nothing more happens */
+};
+
+/* The same of a light round a cursor, a copy of it that grows again and again */
+enum SS_LIGHT_STEP
+{
+    SS_LIGHT_OFF = 0,
+    SS_LIGHT_APPEAR = 1,
+    SS_LIGHT_GROW = 2
+};
+
+/* What a button does that is held */
+enum SS_REPEAT_STEP
+{
+    SS_REPEAT_START = 0,
+    SS_REPEAT_RUN = 1
+};
+
 /* The same of a picture of an item or a weapon */
 enum SS_ITEM_ACTION
 {
@@ -232,7 +258,14 @@ enum SS_PAUSE_STEP
 /* The texts of a screen appear and go together. */
 struct SSLetterFade
 {
-    u8 action;   /* 0x0: 1 = appear, 2 = go */
+    enum
+    {
+        FADE_NONE = 0,
+        FADE_IN = 1,
+        FADE_OUT = 2
+    };
+
+    u8 action;   /* 0x0 */
     s8 isOn;     /* 0x1: GUESS */
     s16 isAlpha; /* 0x2: GUESS: the texts take alpha */
     f32 alpha;   /* 0x4 */
