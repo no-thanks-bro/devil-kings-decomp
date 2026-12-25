@@ -66,8 +66,8 @@ enum
 
 enum
 {
-    EM_ID_WEP_ARMOR = 0x2FA, /* cPlWep1005 */
-    RYUHA_ARMOR = 4,
+    WEP_ARMOR = 2,   /* plWep: the first piece of armour */
+    RYUHA_ARMOR = 4, /* the style with the pieces of armour */
     SEQ_NO_WEP_EFF = 0x40000000
 };
 
@@ -123,10 +123,10 @@ void cPl10::CreateWeapon()
     for (u16 i = 0; i < RYUHA_MAX; i++) {
         if (ryuhaNo[i] == RYUHA_ARMOR) {
             for (u16 j = 0; j < ARMOR_MAX; j++) {
-                get_pPlWep()[j + 2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP_ARMOR, isEmPl));
-                plWep[j + 2]->zanzouOn = 0;
-                plWep[j + 2]->wepNo = 0;
-                plWep[j + 2]->subKind = j;
+                get_pPlWep()[j + WEP_ARMOR] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL10_ARMOR, isEmPl));
+                plWep[j + WEP_ARMOR]->zanzouOn = 0;
+                plWep[j + WEP_ARMOR]->wepNo = 0;
+                plWep[j + WEP_ARMOR]->subKind = j;
             }
             break;
         }
@@ -208,12 +208,14 @@ void cPl10::Release()
     commonRelease();
 }
 
+/* Without the style 1 nothing is sucked any more. */
 void cPl10::plCk()
 {
     if (!(plStatusOld & PL_STATUS_RYUHA) || nowAttackType != CPL_ATK_TYPE_RYUHA1)
         sui_end_flag = 0;
 }
 
+/* The effect of the weapon is there as long as the player is seen; in a scene it is one of its own. */
 void cPl10::seqFreeChk(u32 seq)
 {
     u8 group;
@@ -257,6 +259,7 @@ void cPl10::seqFreeChk(u32 seq)
     }
 }
 
+/* The effect of the weapons 2 and 4. flag: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a scene. */
 void cPl10::AttrWepEffSet(u32 flag)
 {
     u32 effNo;
@@ -332,6 +335,7 @@ void cPl10::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
+/* Eight blows; the last one hits the ground. */
 void cPl10::r1_lAttack()
 {
     switch (rno2) {
@@ -392,6 +396,7 @@ void cPl10::r1_lAttackBack()
     }
 }
 
+/* A blow in the air; begun on the way down it lifts him a little. */
 void cPl10::r1_lAttackJump()
 {
     switch (rno2) {
@@ -432,6 +437,7 @@ void cPl10::r1_lAttackJump()
     }
 }
 
+/* It jumps up a little more, comes down with a heavy blow (2, 3) and lands (4, 5). */
 void cPl10::r1_hAttackJump()
 {
     switch (rno2) {
@@ -504,6 +510,7 @@ void cPl10::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* Two blows that bring the enemies to their knees. */
 void cPl10::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -535,6 +542,7 @@ void cPl10::r1_Attack_ryuha0()
     checkPadChangeAction(&seq);
 }
 
+/* A blow (0, 1); if it hits, it sucks the life out of its enemy and gets some in each frame (2, 3). */
 void cPl10::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -618,6 +626,7 @@ void cPl10::r1_Attack_ryuha1()
     checkPadChangeAction(&seq);
 }
 
+/* While it sucks: an effect in every fourth frame. */
 void cPl10::drain_eff_set()
 {
     timer2 %= 4;
@@ -627,6 +636,7 @@ void cPl10::drain_eff_set()
     timer2++;
 }
 
+/* It shoots from the right weapon (0, 1), and if the button is pressed again from the left one too (2, 3). */
 void cPl10::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -707,6 +717,7 @@ void cPl10::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
+/* The second blow shall follow. It asks for the button of the second attack, not for that of the style. */
 int cPl10::cPl10_Keyck_ryuha2_0()
 {
     if (padBitTrg & PL_PAD_BIT_ATTACK_2)
@@ -714,6 +725,7 @@ int cPl10::cPl10_Keyck_ryuha2_0()
     return 0;
 }
 
+/* Many quick blows: the next motion follows as long as the button is pressed at least twice in each; the last two repeat. */
 void cPl10::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -788,6 +800,7 @@ int cPl10::cPl10_Keyck_ryuha3_0()
     return (padBitTrg & get_RyuhaBatton(3)) != 0;
 }
 
+/* The effects of the style 3: which one at which frame of which motion. */
 void cPl10::hyaku_eff_set()
 {
     struct HYAKU_EFF
@@ -798,15 +811,15 @@ void cPl10::hyaku_eff_set()
         s16 partsNo;  /* -1 = the player himself */
     };
     HYAKU_EFF tbl[] = {
-        {MOT_RYUHA3, 62.0f, EFF_RYUHA3, 13},
-        {MOT_RYUHA3, 127.0f, EFF_RYUHA3, 8},
-        {MOT_RYUHA3_2, 47.0f, EFF_RYUHA3, 8},
-        {MOT_RYUHA3_3, 37.0f, EFF_RYUHA3, 8},
-        {MOT_RYUHA3_4, 17.0f, EFF_RYUHA3, 13},
-        {MOT_RYUHA3_4, 42.0f, EFF_RYUHA3, 8},
-        {MOT_RYUHA3_END, 43.0f, EFF_RYUHA3_END, 8},
-        {MOT_RYUHA3_END_2, 47.0f, EFF_RYUHA3_END, 8},
-        {MOT_RYUHA3_END_3, 42.0f, EFF_RYUHA3_END, 8},
+        {MOT_RYUHA3, 62.0f, EFF_RYUHA3, PL_PARTS_HAND_L},
+        {MOT_RYUHA3, 127.0f, EFF_RYUHA3, PL_PARTS_HAND_R},
+        {MOT_RYUHA3_2, 47.0f, EFF_RYUHA3, PL_PARTS_HAND_R},
+        {MOT_RYUHA3_3, 37.0f, EFF_RYUHA3, PL_PARTS_HAND_R},
+        {MOT_RYUHA3_4, 17.0f, EFF_RYUHA3, PL_PARTS_HAND_L},
+        {MOT_RYUHA3_4, 42.0f, EFF_RYUHA3, PL_PARTS_HAND_R},
+        {MOT_RYUHA3_END, 43.0f, EFF_RYUHA3_END, PL_PARTS_HAND_R},
+        {MOT_RYUHA3_END_2, 47.0f, EFF_RYUHA3_END, PL_PARTS_HAND_R},
+        {MOT_RYUHA3_END_3, 42.0f, EFF_RYUHA3_END, PL_PARTS_HAND_R},
         {-1, 0.0f, 0, 0}
     };
     int motNo = motion.motion[MOTION_HALF_0].motionNo;
@@ -826,6 +839,7 @@ void cPl10::hyaku_eff_set()
     }
 }
 
+/* Five pieces of armour protect it until blows have broken them (cPlWep1005). */
 void cPl10::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -859,6 +873,7 @@ void cPl10::r1_Attack_ryuha4()
     checkPadChangeAction(&seq);
 }
 
+/* For a while the units of both sides are in panic (cEmGroupInfo::setKyoukouMituhide). */
 void cPl10::r1_Attack_ryuha5()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -892,6 +907,7 @@ void cPl10::r1_Attack_ryuha5()
     checkPadChangeAction(&seq);
 }
 
+/* Not finished: rno2 stays 1, and there is no case for it. */
 void cPl10::r1_Attack_ryuha6()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -916,6 +932,7 @@ void cPl10::r1_Attack_ryuha6()
     }
 }
 
+/* A blow all around (85 to 90), then blow after blow (step 2), and a last one that throws the enemies away (step 3). */
 void cPl10::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
@@ -1002,6 +1019,7 @@ void cPl10::r1_spCombo()
     }
 }
 
+/* No new armour as long as a piece of the old one is left. */
 int cPl10::plRyuhaOkCk(u8 no)
 {
     if (no == RYUHA_ARMOR) {

@@ -1992,7 +1992,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->setEmType(wepEmType);
         em->emflg |= wepEmflg;
         break;
-    case EM_ID_WEP_PL10 + 5:
+    case EM_ID_WEP_PL10_ARMOR:
         load = LOAD_PL_WEP;
         em = new (wepHeap, 0, SOURCE_FILE, 3057) cPlWep1005;
         em->setEmType(wepEmType);

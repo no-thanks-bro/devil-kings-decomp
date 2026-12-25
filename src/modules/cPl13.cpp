@@ -82,7 +82,7 @@ enum
 
 static ATK_PARAM atkParam[] = {
     {0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0},
-    {ATK_PARAM::ATK_PARAM_DM_CNT | 2, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 10},
+    {ATK_PARAM::ATK_PARAM_DM_CNT | ATK_PARAM::ATK_PARAM_ZMOVE, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 10},
     {ATK_PARAM::ATK_PARAM_DM_CNT, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 4}
 };
 
@@ -186,6 +186,7 @@ void cPl13::CreateWeapon()
     }
 }
 
+/* What each frame needs: the mode with what it changes and its end (style 9), its effects, and the sounds of the machine. */
 void cPl13::plCk()
 {
     ckPlFlagBits &= ~CK_FOREST_START;
@@ -296,6 +297,8 @@ void cPl13::plCk()
     }
 }
 
+/* What hits without a step of its own: the second attack, the mountain, the shots of the fire during the second attack.
+   Then the effect of the weapon. */
 void cPl13::seqFreeChk(u32 seq)
 {
     if (nowAttackType == CPL_ATK_TYPE_L2 && (seq & PL_SEQ_EFF_3)) {
@@ -377,6 +380,7 @@ void cPl13::seqFreeChk(u32 seq)
     }
 }
 
+/* The effect of the weapons 2, 4 and 5. flag: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a scene. */
 void cPl13::AttrWepEffSet(u32 flag)
 {
     u32 effNo;
@@ -531,6 +535,7 @@ void cPl13::r0_init()
     effect_sys.emi_set(PL_EFF_BIG_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
+/* Eight blows; the fourth one hits the ground. */
 void cPl13::r1_lAttack()
 {
     switch (rno2) {
@@ -657,6 +662,7 @@ void cPl13::r1_l2Attack()
     }
 }
 
+/* Another blow shall follow. */
 int cPl13::cPl13_Keyck_l2Attack_0()
 {
     if (padBitTrg & PL_PAD_BIT_ATTACK_2)
@@ -669,6 +675,7 @@ void cPl13::r1_l2AttackBack()
     pl_to_normal();
 }
 
+/* A blow in the air; begun on the way down it lifts him a little. */
 void cPl13::r1_lAttackJump()
 {
     switch (rno2) {
@@ -709,6 +716,7 @@ void cPl13::r1_lAttackJump()
     }
 }
 
+/* It jumps up a little more, comes down with a heavy blow (2, 3) and lands (4, 5). */
 void cPl13::r1_hAttackJump()
 {
     switch (rno2) {
@@ -777,6 +785,7 @@ void cPl13::r1_hAttackJump()
     }
 }
 
+/* The wind begins: it runs faster. */
 void cPl13::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -825,6 +834,7 @@ void cPl13::r1_Attack_ryuha0()
     checkPadChangeAction(&seq);
 }
 
+/* The forest begins: shields protect it. */
 void cPl13::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -872,6 +882,7 @@ void cPl13::r1_Attack_ryuha1()
     checkPadChangeAction(&seq);
 }
 
+/* The fire begins: the second attack shoots too (seqFreeChk). */
 void cPl13::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -910,6 +921,7 @@ void cPl13::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
+/* The mountain begins: it is slow and cannot jump, but no blow stops it, and it hurts who comes near. */
 void cPl13::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1017,6 +1029,8 @@ void cPl13::r1_Attack_ryuha9()
     checkPadChangeAction(&seq);
 }
 
+/* Two blows that reach far (57 to 67), then things fall from the sky in front of the camera (245 to 415), and a last blow
+   at everybody (424 to 432). */
 void cPl13::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
@@ -1086,8 +1100,8 @@ void cPl13::r1_spCombo()
                 u32 num;
                 f32 rate;
 
-                f32 *pos = start;
-                copyVec(pos, CamWork.get_pos());
+                f32 *camPos = start;
+                copyVec(camPos, CamWork.get_pos());
                 copyVec(dir, CamWork.get_dir());
                 rate = (int)(GameRnd() % 30);
                 rate += 10.0f;
@@ -1097,7 +1111,7 @@ void cPl13::r1_spCombo()
                 rate *= PI / 180.0f;
                 sceVu0RotMatrixY(rot, unitMat, rate);
                 sceVu0ApplyMatrix(move, rot[0], move);
-                capVu0AddVectorXYZ(hitPos, pos, move);
+                capVu0AddVectorXYZ(hitPos, camPos, move);
                 from = hitPos;
                 to = hitPos;
                 from[1] += 500.0f;
@@ -1127,7 +1141,7 @@ void cPl13::r1_spCombo()
                     }
                     capVu0AddVectorXYZ(hitPos, hitPos, step);
                     pl_AttackCk(&work, 30.0f, hitPos, hitPos, CPL_ATK_TYPE_SP, 3, 10);
-                    angle = Adjust_theta(angle + 60.0f);
+                    angle = Adjust_theta(angle + 60.0f); /* a slip: degrees, but the angle is in radians */
                 }
                 timer2--;
                 if (timer2 <= 0) {
@@ -1156,8 +1170,8 @@ void cPl13::r1_spCombo()
                     u32 num;
                     f32 rate;
 
-                    f32 *pos = start;
-                copyVec(pos, CamWork.get_pos());
+                    f32 *camPos = start;
+                    copyVec(camPos, CamWork.get_pos());
                     copyVec(dir, CamWork.get_dir());
                     rate = (int)(GameRnd() % 20);
                     rate += 10.0f;
@@ -1167,7 +1181,7 @@ void cPl13::r1_spCombo()
                     rate *= PI / 180.0f;
                     sceVu0RotMatrixY(rot, unitMat, rate);
                     sceVu0ApplyMatrix(move, rot[0], move);
-                    capVu0AddVectorXYZ(hitPos, pos, move);
+                    capVu0AddVectorXYZ(hitPos, camPos, move);
                     from = hitPos;
                     to = hitPos;
                     from[1] += 500.0f;
@@ -1212,6 +1226,7 @@ void cPl13::r1_spCombo()
     }
 }
 
+/* In the wind it runs with a motion of its own. */
 int cPl13::get_run_motNo()
 {
     int motNo = PL_MOT_RUN;

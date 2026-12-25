@@ -75,6 +75,14 @@ enum
     ID_MECHA_EMPL = EM_ID_PL_LAST /* the same one as an enemy or a friend */
 };
 
+/* plWep */
+enum
+{
+    WEP_SP = 2,     /* for the super combo; the enemy has none */
+    WEP_RYUHA1 = 3, /* only with the style 1 */
+    WEP_ARMOR = 4   /* only with the style 4: the pieces of armour */
+};
+
 /* cPl11::ckPlFlagBits: what is on just now */
 enum
 {
@@ -89,6 +97,7 @@ enum
 {
     SEQ_NO_WEP_EFF = 0x40000000, /* in an event: the weapons without their effect */
     ARMOR_MAX = 5,               /* the pieces of armour of style 4 */
+    PARTS_WHEEL = 29, /* the machine: this one and the next turn */
     SHOT_NUM = 3                 /* how often it shoots while the button is hit */
 };
 
@@ -127,28 +136,29 @@ void cPl11::CreateWeapon()
         plWep[1]->subKind = 0;
     }
     if (!check_EmPl()) {
-        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL11_SP, isEmPl));
-        plWep[2]->zanzouOn = 0;
-        plWep[2]->subKind = 2;
+        get_pPlWep()[WEP_SP] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL11_SP, isEmPl));
+        plWep[WEP_SP]->zanzouOn = 0;
+        plWep[WEP_SP]->subKind = 2;
     }
     for (u16 i = 0; i < RYUHA_MAX; i++) {
         switch (ryuhaNo[i]) {
         case 1:
-            get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL11_RYUHA1, isEmPl));
-            plWep[3]->zanzouOn = 0;
-            plWep[3]->subKind = 1;
+            get_pPlWep()[WEP_RYUHA1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL11_RYUHA1, isEmPl));
+            plWep[WEP_RYUHA1]->zanzouOn = 0;
+            plWep[WEP_RYUHA1]->subKind = 1;
             break;
         case 4:
             for (u16 j = 0; j < ARMOR_MAX; j++) {
-                get_pPlWep()[j + 4] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL11_ARMOR, isEmPl));
-                plWep[j + 4]->zanzouOn = 0;
-                plWep[j + 4]->subKind = j;
+                get_pPlWep()[j + WEP_ARMOR] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL11_ARMOR, isEmPl));
+                plWep[j + WEP_ARMOR]->zanzouOn = 0;
+                plWep[j + WEP_ARMOR]->subKind = j;
             }
             break;
         }
     }
 }
 
+/* A blow that hits it, or the super combo, takes the effects of the style 1 away; the machine loses its own when it dies. */
 void cPl11::plCk()
 {
     if ((nowDamage > 0 || rno1 == PL_RNO1_SP_PREPARE || rno1 == PL_RNO1_SP_COMBO) && (plStatusOld & PL_STATUS_RYUHA) &&
@@ -163,6 +173,7 @@ void cPl11::plCk()
     }
 }
 
+/* How the machine breaks down, and the effect of the weapons, which is not there in the style 1 and the super combo. */
 void cPl11::seqFreeChk(u32 seq)
 {
     int id = get_PlId();
@@ -222,6 +233,7 @@ void cPl11::seqFreeChk(u32 seq)
     }
 }
 
+/* A spark now and then until it falls to pieces. */
 void cPl11::mecha_die_eff_set()
 {
     if (--mechaTimer <= 0) {
@@ -234,6 +246,7 @@ void cPl11::mecha_die_eff_set()
     }
 }
 
+/* The effect of the weapons 2, 4 and 5. flag: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a scene. */
 void cPl11::AttrWepEffSet(u32 flag)
 {
     u32 effNo;
@@ -396,6 +409,7 @@ void cPl11::r0_init()
     }
 }
 
+/* Eight blows; from the fourth to the seventh the jet is on (timer4). The machine has sounds of its own. */
 void cPl11::r1_lAttack()
 {
     switch (rno2) {
@@ -505,6 +519,7 @@ void cPl11::r1_lAttackBack()
     }
 }
 
+/* It shoots with both hands, up to SHOT_NUM times as long as the button is pressed (2, 3). */
 void cPl11::r1_l2Attack()
 {
     setAttackType(CPL_ATK_TYPE_L2);
@@ -531,7 +546,7 @@ void cPl11::r1_l2Attack()
         if (cPl11_Keyck_ryuha0_0() == 1)
             timer2 = 1;
         if (!motStopTimer) {
-            if (motion.moveMotion() == 1) {
+            if (motion.moveMotion() == _Motion::STATE_LOOP) {
                 if (--timer > 0) {
                     if (timer2 == 0)
                         rno2++;
@@ -548,7 +563,7 @@ void cPl11::r1_l2Attack()
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 }
                 if (motFramePassCheck(6.0f)) {
-                    int partsNo[2] = {8, 13};
+                    int partsNo[2] = {PL_PARTS_HAND_R, PL_PARTS_HAND_L};
                     for (u16 i = 0; i < 2; i++) {
                         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL11, this, partsNo[i]);
                         if (tobiNo >= 0) {
@@ -584,6 +599,7 @@ void cPl11::r1_l2AttackBack()
     pl_to_normal();
 }
 
+/* A shot in the air that hits right in front of it and pushes it back. */
 void cPl11::r1_lAttackJump()
 {
     switch (rno2) {
@@ -655,6 +671,7 @@ void cPl11::r1_lAttackJump()
     }
 }
 
+/* It stops in the air, falls down with a heavy blow (2, 3) and lands (4, 5). */
 void cPl11::r1_hAttackJump()
 {
     switch (rno2) {
@@ -738,6 +755,7 @@ void cPl11::r1_hAttackJump()
     }
 }
 
+/* The same as r1_l2Attack. */
 void cPl11::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -765,7 +783,7 @@ void cPl11::r1_Attack_ryuha0()
         if (cPl11_Keyck_ryuha0_0() == 1)
             timer2 = 1;
         if (!motStopTimer) {
-            if (motion.moveMotion() == 1) {
+            if (motion.moveMotion() == _Motion::STATE_LOOP) {
                 if (--timer > 0 && timer2 != 0)
                     timer2 = 0;
                 else
@@ -778,7 +796,7 @@ void cPl11::r1_Attack_ryuha0()
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 }
                 if (motFramePassCheck(6.0f)) {
-                    int partsNo[2] = {8, 13};
+                    int partsNo[2] = {PL_PARTS_HAND_R, PL_PARTS_HAND_L};
                     for (u16 i = 0; i < 2; i++) {
                         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL11, this, partsNo[i]);
                         if (tobiNo >= 0) {
@@ -816,6 +834,7 @@ int cPl11::cPl11_Keyck_ryuha0_0()
     return 0;
 }
 
+/* From frame 75 to 284 it brings all enemies around it to their knees. */
 void cPl11::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -827,7 +846,7 @@ void cPl11::r1_Attack_ryuha1()
         attackStep = step;
         plPadInputClear();
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
-        plWep[3]->wepFlag |= cPlWep::WEP_FLAG_RESET_MOVE;
+        plWep[WEP_RYUHA1]->wepFlag |= cPlWep::WEP_FLAG_RESET_MOVE;
         motion.setMotion(motionPtr, MOT_RYUHA1, NULL, 0, sequencePtr, MOT_RYUHA1, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
     }
     case 1:
@@ -862,6 +881,7 @@ void cPl11::r1_Attack_ryuha1()
     checkPadChangeAction(&seq);
 }
 
+/* It shoots three things at once. */
 void cPl11::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -905,6 +925,7 @@ void cPl11::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
+/* A rush with the jet (0 to 3); if the ground is gone by then it falls (4, 5); then it comes to a stop (6, 7). */
 void cPl11::r1_Attack_ryuha3()
 {
     MTX mat;
@@ -957,7 +978,7 @@ void cPl11::r1_Attack_ryuha3()
                 timer2 = 20;
                 padVibReq(PL_VIB_0, 20, 0, 0, 0, 0, NULL);
             }
-            if (motion.moveMotion() == 1) {
+            if (motion.moveMotion() == _Motion::STATE_LOOP) {
                 if (--timer <= 0) {
                     effect_sys.emi_set(EFF_RYUHA3_STOP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -1013,6 +1034,7 @@ void cPl11::r1_Attack_ryuha3()
     checkPadChangeAction(&seq);
 }
 
+/* The rush hits who is in front of it. */
 void cPl11::rush_hit_set()
 {
     ATK_CK_WORK work;
@@ -1024,6 +1046,7 @@ void cPl11::rush_hit_set()
     pl_AttackCk(&work, 12.0f, hitPos, oldHitPos, CPL_ATK_TYPE_RYUHA3, 1, 9);
 }
 
+/* Five pieces of armour protect it until blows have broken them (cPlWep1107). */
 void cPl11::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1059,6 +1082,7 @@ void cPl11::r1_Attack_ryuha4()
     checkPadChangeAction(&seq);
 }
 
+/* A touch of the right hand: a soldier without a name dies at once (ATK_KIND_MEGUMI). */
 void cPl11::r1_Attack_ryuha5()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1094,6 +1118,8 @@ void cPl11::r1_Attack_ryuha5()
     checkPadChangeAction(&seq);
 }
 
+/* A blow all around (24 to 28), nine shots that come down in three groups, each nearer than the last (120, 156, 190), and
+   two more blows (272 to 282, 398 to 408). */
 void cPl11::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
@@ -1105,7 +1131,7 @@ void cPl11::r1_spCombo()
         attackStep = step;
         plPadInputClear();
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
-        plWep[2]->wepFlag |= cPlWep::WEP_FLAG_RESET_MOVE;
+        plWep[WEP_SP]->wepFlag |= cPlWep::WEP_FLAG_RESET_MOVE;
         motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
@@ -1119,6 +1145,7 @@ void cPl11::r1_spCombo()
         if (motStopTimer)
             break;
         if (motion.moveMotion() == _Motion::STATE_END) {
+            /* a slip: it is of EFF_KIND_PL_ATTACK, so this finds nothing */
             effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
             pl_to_normal();
             plSpComboEndProc();
@@ -1238,6 +1265,7 @@ void cPl11::r1_spCombo()
     }
 }
 
+/* The jet, as long as timer4 is not below 0. */
 void cPl11::set_jet_eff(u8 strong)
 {
     int effNo;
@@ -1261,6 +1289,7 @@ void cPl11::set_jet_eff(u8 strong)
     }
 }
 
+/* The wheels of the machine turn. */
 void cPl11::parts_rot_proc()
 {
     int id = get_PlId();
@@ -1270,13 +1299,13 @@ void cPl11::parts_rot_proc()
         VEC partsPos;
         cParts *parts;
 
-        parts = getPartsPtr(29);
+        parts = getPartsPtr(PARTS_WHEEL);
         partsAng = Adjust_theta(partsAng + 11.0f * (PI / 180.0f));
         sceVu0RotMatrixX(mat, unitMat, partsAng);
         copyVec(partsPos, parts->getLMat2()[3]);
         capVu0MulMatrix2(parts->getLMat2(), mat, parts->getLMat2());
         copyVec(parts->getLMat2()[3], partsPos);
-        parts = getPartsPtr(30);
+        parts = getPartsPtr(PARTS_WHEEL + 1);
         sceVu0RotMatrixX(mat, unitMat, partsAng);
         copyVec(partsPos, parts->getLMat2()[3]);
         capVu0MulMatrix2(parts->getLMat2(), mat, parts->getLMat2());
@@ -1284,6 +1313,7 @@ void cPl11::parts_rot_proc()
     }
 }
 
+/* No new armour as long as a piece of the old one is left. */
 int cPl11::plRyuhaOkCk(u8 no)
 {
     if (no == 4 && armorNum)

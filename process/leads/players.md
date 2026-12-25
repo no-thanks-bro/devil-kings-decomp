@@ -214,3 +214,11 @@ Forms that other players can use:
 - `r1_l2Attack` (unused `motNo`): without it the table of `gcse` is 91 and needs 2 to 17 register numbers more in front of the first copy with at most 1 instruction more, or 19 to 34 with 2 to 5 more.
   `getMotionPtr()` and `getSequencePtr()` give 4 with 2. About 25 forms tried. Its twin `r1_Attack_ryuha2` matches with these two alone.
 - `r1_Attack_ryuha5` (unused `cnt`): `frameCnt` stays in its register only when something stands behind `if (throwSeCnt == 3) { }`; excluded: `switch`, `else { }`, `++` in the test, an inline for the sound, `tobiNo` moved behind it.
+
+## Read in full by a second reader: cPl07 to cPl13 with their headers and cEPl files
+
+- The heavy attack in the air is `PL_MOT_H_ATTACK_JUMP`, `.._LOOP`, `.._LAND` in all players (cPl03 has other numbers of its own).
+- Style 0 is often the second attack once more; the bit that the second attack sets is then taken away in the next frame, because `plCk` asks only for `PL_RNO1_L2_ATTACK` (cPl07, cPl09): slips, noted there.
+- `eff_del` with `EFF_KIND_0` for an effect set with `EFF_KIND_PL_ATTACK` finds nothing (cPl07, cPl11). Worth a look in cPl14 to cPl20.
+- "Style 5" is `RYUHA5`, counted from 0. In `cPlWep0905`, `cPlWep1505` and `cPl15.h` "the fourth", "the fifth" mean 4 and 5 too.
+- Without a name: what the second weapon of cPl08 is (`wep1On`), `plWep[2]` of cPl07 (seen in one scene only) and of cPl12, the effects and motions marked GUESS or with a number in their names.

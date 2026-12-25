@@ -38,7 +38,7 @@ enum
     EFF_SP_COMBO_LOOP = 0x190,
     EFF_SP_COMBO_2 = 0x1F6,
     EFF_SP_COMBO = 0x1F7,
-    EFF_GROUND_HIT_SMALL = 0x2E0, /* GUESS: behind the first light attack */
+    EFF_GROUND_HIT_SMALL = 0x2E0, /* GUESS: a smaller one */
     EFF_GROUND_HIT = 0x2E1,
     EFF_GROUND_HIT_WATER = 0x2E2,
     EFF_RYUHA0_WEP = 0x2E5,
@@ -108,12 +108,13 @@ void cPl12::CreateWeapon()
         plWep[1]->zanzouOn = 1;
         plWep[1]->subKind = 0;
     }
-    get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP_PL12_HAND, isEmPl));
+    get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL12_HAND, isEmPl));
     plWep[2]->zanzouOn = 0;
     plWep[2]->wepNo = 0;
     plWep[2]->subKind = 1;
 }
 
+/* The light goes back to normal when the style 0 is over or was broken off. */
 void cPl12::plCk()
 {
     if (ck_PlFlag(CK_RYUHA0) == 1) {
@@ -127,6 +128,7 @@ void cPl12::plCk()
     zanzouKind = 0;
 }
 
+/* The effect of the weapon is there as long as the player is seen; in a scene it is one of its own. */
 void cPl12::seqFreeChk(u32 seq)
 {
     u8 group;
@@ -170,6 +172,7 @@ void cPl12::seqFreeChk(u32 seq)
     }
 }
 
+/* The effect of the weapons 2 and 4. flag: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a scene. */
 void cPl12::AttrWepEffSet(u32 flag)
 {
     u32 effNo;
@@ -312,6 +315,7 @@ void cPl12::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
+/* Eight blows. The first one of the player has to hit before another action can follow (timer). */
 void cPl12::r1_lAttack()
 {
     switch (rno2) {
@@ -388,6 +392,7 @@ void cPl12::r1_lAttackBack()
     }
 }
 
+/* A blow in the air; begun on the way down it lifts him a little. */
 void cPl12::r1_lAttackJump()
 {
     switch (rno2) {
@@ -428,6 +433,7 @@ void cPl12::r1_lAttackJump()
     }
 }
 
+/* It jumps up a little more, comes down with a heavy blow (2, 3) and lands (4, 5). */
 void cPl12::r1_hAttackJump()
 {
     switch (rno2) {
@@ -502,6 +508,7 @@ void cPl12::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* One mighty blow, for which it gets dark. */
 void cPl12::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -544,7 +551,7 @@ void cPl12::r1_Attack_ryuha0()
                     VEC atkPos = {0.0f, 0.0f, 16.0f, 1.0f};
 
                     sceVu0ApplyMatrix(atkPos, getWMat2()[0], atkPos);
-                    for (u16 i = 0; i < 2; i++) {
+                    for (u16 i = 0; i < 2; i++) { /* it counts as a light blow, not as the style */
                         pl_AttackCk(&work, 10.0f, atkPos, atkPos, CPL_ATK_TYPE_L, 2, 10);
                         atkPos[1] += 20.0f;
                     }
@@ -561,6 +568,7 @@ void cPl12::r1_Attack_ryuha0()
     checkPadChangeAction(&seq);
 }
 
+/* Many quick blows; from frame 34 on (step 2) they throw the enemies away. */
 void cPl12::r1_Attack_ryuha1()
 {
     zanzouKindSub = 1;
@@ -593,6 +601,7 @@ void cPl12::r1_Attack_ryuha1()
     checkPadChangeAction(&seq);
 }
 
+/* For a while the units of both sides are in panic (cEmGroupInfo::setKyoukouMituhide). */
 void cPl12::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -699,6 +708,7 @@ int cPl12::get_ryuha3_effNo(u32 attr)
     return EFF_RYUHA3_GROUND;
 }
 
+/* It gathers strength as long as the button is held, at most up to the level 2 (2, 3), and shoots a beam (6, 7). */
 void cPl12::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -815,6 +825,7 @@ void cPl12::r1_Attack_ryuha4()
     checkPadChangeAction(&seq);
 }
 
+/* The button is still held. */
 int cPl12::cPl12_Keyck_ryuha4_0()
 {
     return (padBit & get_RyuhaBatton(4)) != 0;
@@ -842,6 +853,7 @@ void cPl12::hadou_shot_eff_set()
     timer2 = (timer2 + 1) % 8;
 }
 
+/* Blow after blow; from frame 420 on (step 2) they throw the enemies up. */
 void cPl12::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;

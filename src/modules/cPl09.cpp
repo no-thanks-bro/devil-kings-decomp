@@ -43,7 +43,7 @@ enum
     EFF_NO_RYUHA3 = 0x113, /* it wanted to vanish and could not */
     EFF_SP_COMBO_END = 0x122,
     EFF_SP_COMBO_3 = 0x13C,
-    EFF_SP_COMBO_HAND = 0x158,
+    EFF_SP_COMBO_HAND = 0x158, /* only taken away; nothing sets it */
     EFF_RYUHA1_2 = 0x15B,
     EFF_RYUHA1_JUMP_2 = 0x15C,
     EFF_SP_COMBO_END_2 = 0x15E,
@@ -86,7 +86,6 @@ enum
 /* Bits of _Motion::seqFlag */
 enum
 {
-    SEQ_EFF = 0x1000000, /* the moment for an effect or a blow of the motion */
     SEQ_TRACK_R = 0x2000000,
     SEQ_TRACK_L = 0x4000000,
     SEQ_FOOT_L = 0x8000000,
@@ -97,7 +96,7 @@ enum
 enum
 {
     RYUHA3 = 3,              /* the style in which it vanishes */
-    RYUHA5_TIME = 1200,      /* how many frames the fifth style lasts */
+    RYUHA5_TIME = 1200,      /* how many frames the style 5 lasts */
     SP_COMBO_TIME = 210,
     HIT_RYUHA3_TIME = 10
 };
@@ -137,7 +136,7 @@ static s16 atkParamNo[cPl::CPL_ATK_TYPE_MAX][8] = {
     {0, 0, 0, 0, 0, 0, 0, 0}
 };
 
-/* What the fifth style changes while it lasts */
+/* What the style 5 changes while it lasts */
 static cPl::_SPSTAT_DATA ryuha5SpStat[] = {
     {SP_STAT_DM, 2.0f},
     {SP_STAT_NO_GAUGE_ADD, 0.0f},
@@ -260,8 +259,10 @@ void cPl09::Release()
     commonRelease();
 }
 
+/* What each frame needs: the effects on the arm, the chains, the end of the style 5, and the style 3, which only starts here. */
 void cPl09::plCk()
 {
+    /* A slip: the style 0 sets the bit too, and its effects are gone in the next frame */
     if (ck_PlFlag(CK_RYUHA0) == 1 && rno1 != PL_RNO1_L2_ATTACK) {
         ckPlFlagBits &= ~CK_RYUHA0;
         effect_sys.eff_del(EFF_RYUHA0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_FOREARM_R)->worldMat, this, 0);
@@ -309,6 +310,7 @@ void cPl09::plCk()
         hitRyuha3Time = HIT_RYUHA3_TIME;
     else if (hitRyuha3Time > 0)
         hitRyuha3Time--;
+    /* Just hit by a blow it can vanish; else there is only a sound and an effect */
     if (rno1 != PL_RNO1_EVENT && cPl09_Keyck_ryuha3_0() == 1) {
         u8 idx = get_ryuhaIdx(RYUHA3);
         if (!((plStatusOld & PL_STATUS_RYUHA) && nowAttackType == CPL_ATK_TYPE_RYUHA3) &&
@@ -327,6 +329,7 @@ void cPl09::plCk()
             plSeReq3D(idx + PL_SE_BANK_RYUHA0, 0, pos);
         }
     }
+    /* A sound while it stands, but not in these scenes */
     if (plEventFileCode != 0x7A0 && plEventFileCode != 0x79E && plEventFileCode != 0x7A4 && plEventFileCode != 0x7A6 &&
         motion.motion[MOTION_HALF_0].motionNo == PL_MOT_WAIT && motFramePassCheck(146.0f) == 1)
         plSeReq3D(PL_SE_BANK_PL, 5, pos);
@@ -339,6 +342,8 @@ void cPl09::plCk()
     }
 }
 
+/* The effect of each weapon is there as long as the player is seen, that of the left one not while it glides; in a scene
+   they are of its own. */
 void cPl09::seqFreeChk(u32 seq)
 {
     if (!(plStatus & PL_STATUS_RYUHA) || nowAttackType != CPL_ATK_TYPE_RYUHA1)
@@ -389,6 +394,7 @@ void cPl09::seqFreeChk(u32 seq)
     }
 }
 
+/* The effect of the weapons 2, 4 and 5. flag: the bit for the left or the right one, CK_WEP_EFF_EVENT_... in a scene. */
 void cPl09::AttrWepEffSet(u32 flag)
 {
     u32 effNo;
@@ -482,6 +488,7 @@ void cPl09::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
+/* Eight blows; the steps 4 to 6 also hit with the foot and the body. */
 void cPl09::r1_lAttack()
 {
     switch (rno2) {
@@ -520,7 +527,7 @@ void cPl09::r1_lAttack()
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
             switch (attackStep) {
             case 4:
-                if (seq & SEQ_EFF) {
+                if (seq & PL_SEQ_EFF) {
                     ATK_CK_WORK work;
                     VEC from = {0.0f, 0.0f, 0.0f, 1.0f};
                     VEC to;
@@ -530,7 +537,7 @@ void cPl09::r1_lAttack()
                 }
                 break;
             case 5:
-                if (seq & SEQ_EFF) {
+                if (seq & PL_SEQ_EFF) {
                     ATK_CK_WORK work;
                     VEC from = {0.0f, 0.0f, 0.0f, 1.0f};
                     VEC to;
@@ -540,7 +547,7 @@ void cPl09::r1_lAttack()
                 }
                 break;
             case 6:
-                if (seq & SEQ_EFF) {
+                if (seq & PL_SEQ_EFF) {
                     ATK_CK_WORK work;
                     VEC from = {0.0f, 10.0f, 0.0f, 1.0f};
                     VEC to;
@@ -597,6 +604,7 @@ void cPl09::r1_lAttackBack()
     }
 }
 
+/* It throws the right weapon on its chain and pulls the enemies near. */
 void cPl09::r1_l2Attack()
 {
     setAttackType(CPL_ATK_TYPE_L2);
@@ -654,6 +662,7 @@ void cPl09::r1_l2AttackBack()
     pl_to_normal();
 }
 
+/* Three blows in the air; the third lifts him up, and so does each one that hits. */
 void cPl09::r1_lAttackJump()
 {
     int motNo[] = {MOT_L_ATTACK_JUMP, MOT_L_ATTACK_JUMP + 1, MOT_L_ATTACK_JUMP + 2};
@@ -661,7 +670,7 @@ void cPl09::r1_lAttackJump()
     switch (rno2) {
     case 0: {
         int no = motNo[attackStep];
-        if (attackStep <= 0)
+        if (attackStep <= 0) /* both the same */
             motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, 0);
         else
             motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, 0);
@@ -741,6 +750,7 @@ void cPl09::r1_lAttackJump()
     }
 }
 
+/* It stops in the air, falls down with a heavy blow (2, 3) and lands (4, 5). */
 void cPl09::r1_hAttackJump()
 {
     switch (rno2) {
@@ -799,7 +809,7 @@ void cPl09::r1_hAttackJump()
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_H);
         u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
-        if (seq & SEQ_EFF)
+        if (seq & PL_SEQ_EFF)
             effect_sys.emi_set(EFF_H_ATTACK_JUMP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (seq & (PL_SEQ_CANCEL_NORM | PL_SEQ_CANCEL_ATK))
@@ -810,6 +820,7 @@ void cPl09::r1_hAttackJump()
     }
 }
 
+/* Three blows while it glides. */
 void cPl09::r1_lAttackKakku()
 {
     int motNo[] = {MOT_L_ATTACK_KAKKU, MOT_L_ATTACK_KAKKU + 1, MOT_L_ATTACK_KAKKU + 2};
@@ -881,6 +892,7 @@ void cPl09::r1_lAttackKakku()
     }
 }
 
+/* A heavy one while it glides; it counts as a light one in the air (CPL_ATK_TYPE_JUMP_L). */
 void cPl09::r1_hAttackKakku()
 {
     zanzouKindSub = 0;
@@ -931,6 +943,7 @@ void cPl09::r1_hAttackKakku()
     }
 }
 
+/* The same as r1_l2Attack. */
 void cPl09::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -984,6 +997,7 @@ void cPl09::r1_Attack_ryuha0()
     checkPadChangeAction(&seq);
 }
 
+/* It vanishes, goes on unseen for 30 frames (2), and jumps out with a blow that throws the enemies up (3, 4). */
 void cPl09::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1052,6 +1066,7 @@ void cPl09::r1_Attack_ryuha1()
     }
 }
 
+/* A flash of light in front of it that dazes the enemies. */
 void cPl09::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1097,6 +1112,8 @@ void cPl09::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
+/* Out of a blow that has hit it: it fades away and gets some life back (0 to 2), appears above the place (3, 4), falls
+   down (5, 6) and lands (7, 8). */
 void cPl09::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1193,7 +1210,7 @@ void cPl09::r1_Attack_ryuha3()
             if (timer % 6 == 0)
                 effect_sys.emi_set(EFF_RYUHA3_FALL_4, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-            timer = (timer + 1) % 6300;
+            timer = (timer + 1) % 6300; /* = 35 * 2 * 15 * 6 */
         }
         if (plFlag & PLFLG_GROUND) {
             rno2++;
@@ -1218,6 +1235,7 @@ void cPl09::r1_Attack_ryuha3()
     checkPadChangeAction(&seq);
 }
 
+/* The whirlwind (cPlWep0905). */
 void cPl09::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1264,6 +1282,7 @@ void cPl09::r1_Attack_ryuha4()
     checkPadChangeAction(&seq);
 }
 
+/* For a while doubles fight at its side (cPlWep0905); as long as they do, a blow hurts it twice as much. */
 void cPl09::r1_Attack_ryuha5()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1295,6 +1314,7 @@ void cPl09::r1_Attack_ryuha5()
     }
 }
 
+/* The weapons turn around it on their chains, and the stick moves it (2, 3); a blow all around ends it (4, 5). */
 void cPl09::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
@@ -1307,9 +1327,9 @@ void cPl09::r1_spCombo()
         rno2++;
         attackStep = 1;
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_SP);
-        plWep[2]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
-        plWep[3]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
-        plWep[4]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
+        plWep[WEP_BUNSHIN]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
+        plWep[WEP_BUNSHIN + 1]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
+        plWep[WEP_BUNSHIN + 2]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
         resetWepMove();
         motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -1449,15 +1469,16 @@ void cPl09::r1_spCombo()
 void cPl09::sp_end()
 {
     set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
-    plWep[2]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
-    plWep[3]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
-    plWep[4]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
+    plWep[WEP_BUNSHIN]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
+    plWep[WEP_BUNSHIN + 1]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
+    plWep[WEP_BUNSHIN + 2]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_L);
     effect_sys.eff_del(EFF_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
     effect_sys.eff_del(EFF_SP_COMBO_BODY, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
     resetEvtCam();
     plSpComboEndProc();
 }
 
+/* Which weapons hit in this frame; in the style 4 always the left one. */
 void cPl09::setDefaultWepAttack(u8 no)
 {
     switch (nowAttackType) {
@@ -1474,6 +1495,7 @@ void cPl09::setDefaultWepAttack(u8 no)
     }
 }
 
+/* The button of the style together with R1. */
 int cPl09::cPl09_Keyck_ryuha3_0()
 {
     if ((padBitTrg & get_RyuhaBatton(RYUHA3)) && (padBit & PL_PAD_BIT_R1))
@@ -1509,6 +1531,7 @@ void cPl09::setShadowDisp(u8 on)
     effect_sys.eff_disp(on, PL_EFF_KAGE_LIMB, 0, parts->worldMat, this);
 }
 
+/* What the weapons leave behind when the sequence asks for it. */
 void cPl09::eff_track_ck()
 {
     u16 i;
@@ -1559,6 +1582,7 @@ void cPl09::chain_eff_del()
     effect_sys.eff_del(EFF_CHAIN, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0);
 }
 
+/* The style 3 never starts with its button alone: plCk() does it. */
 int cPl09::plRyuhaOkCk(u8 no)
 {
     switch (no) {
