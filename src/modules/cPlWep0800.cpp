@@ -78,6 +78,8 @@ void cPlWep0800::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
+/* Attack point 0 is near the hand, point 1 at the head of the hammer. In the special attacks 3 and 4 point 1 reaches far
+   beyond the hammer itself, up to 200 in the last step of 4, where the ground shakes. */
 void cPlWep0800::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 {
     switch (attackPosScaleType) {

@@ -304,23 +304,25 @@ r009::~r009()
 {
 }
 
+/* The event of Masamune's appearance starts at once. Of the conditions for his defeat only FLAG_DOOR, the first one, is
+   on; the others, and FLAG_UMA_OTI for coming near him on his horse, follow later (revive_...). */
 void r009::r_Initialize()
 {
     set_All_Event_Num(14);
-    set_Event(FLAG_EVT_ENGUN_00, &evEngun00, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_EVT_ENGUN_01, &evEngun01, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_EVT_ENGUN_02, &evEngun02, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_EVT_ENGUN_03, &evEngun03, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_EVT_ENGUN_00, &evEngun00, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_EVT_ENGUN_01, &evEngun01, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_EVT_ENGUN_02, &evEngun02, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_EVT_ENGUN_03, &evEngun03, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_MASA_TOUJOU_00, &evMasaToujou00, 2118, 2364, NULL);
-    set_Event(FLAG_MASA_TOUJOU_01, &evMasaToujou01, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_MASA_TOUJOU_01, &evMasaToujou01, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_MASA_TOUJOU_02, &evMasaToujou02, 2122, 2366, NULL);
     set_Event(FLAG_DOOR, &evDoor, 2218, 2311, NULL);
     set_Event(FLAG_UMA_OTI, &evUmaOti, 2120, 2365, NULL);
-    set_Event(FLAG_DIE_00, &evDie00, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_DIE_01, &evDie01, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_PANE, &evPane, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_EVT_CK, &evEvtCk, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DIE_00, &evDie00, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_DIE_01, &evDie01, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_WIN, &evWin, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_PANE, &evPane, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_EVT_CK, &evEvtCk, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Evt_Spflag(FLAG_DIE_00, cREvt::SPFLAG_LAST_EVENT, 1);
     set_Evt_Spflag(FLAG_DIE_01, cREvt::SPFLAG_LAST_EVENT, 1);
     set_Evt_Spflag(FLAG_WIN, cREvt::SPFLAG_LAST_EVENT, 1);

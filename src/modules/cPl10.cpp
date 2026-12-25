@@ -137,6 +137,8 @@ void cPl10::CreateWeapon()
     }
 }
 
+/* Where his attacks differ from what commonInitialize() has set. He is the only one whose attacks all hit his own side,
+   though without damage. His size is fixed at 1.06, even where enemies are larger than the player. */
 void cPl10::Initialize()
 {
     cParts::scale[0] = 1.06f;

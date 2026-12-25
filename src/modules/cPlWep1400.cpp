@@ -56,6 +56,9 @@ void cPlWep1400::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
+/* The attack points are relative to the player, not to the blade (attack()). Usually one in front of her; special attack
+   3 has three, one in front and one on each side; the super combo hits everything within 40, 80 or 60, depending on its
+   part (subKind). */
 void cPlWep1400::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 {
     switch (attackPosScaleType) {

@@ -172,7 +172,8 @@ void cPl::checkPadChangeAction(u32 *seq)
     }
 }
 
-/* The action that the player asks for, as far as the motion (seq as above) and the state of the character allow it. */
+/* The action that the player asks for, as far as the motion and the state of the character allow it. seq:
+   the sequence of the motion, which says which actions may interrupt it now; NULL = all of them. */
 int cPl::getPlPadStat(u32 *seq)
 {
     int norm;
@@ -252,7 +253,8 @@ int cPl::getPlPadStat(u32 *seq)
     return PL_PAD_STAT_NONE;
 }
 
-/* getPlPadStat() for a player on a horse. */
+/* The action that a player on a horse asks for (PL_PAD_STAT_...), as far as his motion allows it. seq: the sequence of the
+   motion, NULL = everything is allowed. */
 int cPl::getPlPadStatUma(u32 *seq)
 {
     int norm;
@@ -1180,6 +1182,9 @@ void cPl::setCamParam(f32 a, f32 b, f32 c, f32 d, f32 e)
     camParam[4] = e;
 }
 
+/* The effects of the num items that the player picked up in this frame (ComboRewardCtrl): health, gauge, experience, or
+   one more weapon or rare item for the result. ItemBaseData_Tbl: how much an item gives; itemHpRate: additional health,
+   in percent. */
 void cPl::getItem(u8 num)
 {
     effect_sys.emi_set(EFF_GET_ITEM, NULL, NULL, getPartsPtr(PL_PARTS_TORSO)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -2277,6 +2282,9 @@ int cPl::set_Move(EMPL_ACTION *act)
     return 1;
 }
 
+/* The AI's action EMPL_ACT_GUARD: holds the guard button until no hit has been guarded for act->num frames. Returns 1
+   when it is finished. It stops early, depending on the last hit it took (dm.atk): at once after an attack from the air
+   or the last attack of a combo, after 20 frames for a special attack, after 10 for an attack from a horse. */
 int cPl::set_Guard(EMPL_ACTION *act)
 {
     if (plStatusOld & PL_STATUS_NO_GUARD) {

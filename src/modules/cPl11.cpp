@@ -315,6 +315,8 @@ void cPl11::AttrWepEffDel(u32 flag)
     effect_sys.eff_del(effNo, kind, plWep[1]->getPartsPtr(0)->worldMat, plWep[1], 0);
 }
 
+/* Where his attacks differ from what commonInitialize() has set. The shots (second attack, special attack 0), special
+   attack 1 and the super combo hit allies too, but without damage. */
 void cPl11::Initialize()
 {
     field_0x23c = 0;

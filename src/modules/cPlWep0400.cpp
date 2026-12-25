@@ -50,6 +50,9 @@ void cPlWep0400::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
+/* What hits instead of the bullets, see attack(): the right foot in the heavy attack in the air and in special attack 0,
+   the long gun in 1, hands and right knee in 3, four points along the guns in 5, and in the super combo everything within
+   60. */
 void cPlWep0400::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 {
     switch (attackPosScaleType) {

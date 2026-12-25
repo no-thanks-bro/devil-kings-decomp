@@ -179,17 +179,19 @@ r007::~r007()
 {
 }
 
+/* Chosogabe is on the map from the start, but not yet on the field; the war machine is neither. The guns start after the
+   first messages (FLAG_BATTERY_START). */
 void r007::r_Initialize()
 {
     set_StMsg(MSG_START_0, -1);
     set_StMsg(MSG_START_1, -1);
     set_StMsg(MSG_START_LAST, -1);
     set_All_Event_Num(6);
-    set_Event(FLAG_FORT_DIE, &ev0710, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_FORT_DIE, &ev0710, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_ATAT_SET, &evAtatSet, 2104, 2358, NULL);
     set_Event(FLAG_BOSS_SET, &evBossSet, 2106, 2359, NULL);
-    set_Event(FLAG_ATAT_DIE, &evAtatDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_BOSS_DIE, &evBossDie, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_ATAT_DIE, &evAtatDie, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_BOSS_DIE, &evBossDie, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_BATTERY_START, &ev0704, 2102, 2306, NULL);
     set_Evt_Spflag(FLAG_BOSS_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
     pEmGroupInfo->unitDispSet(UNIT_CHOSOGABE, 0);
@@ -373,6 +375,10 @@ int r007::check_player_side()
     return PL_SIDE_IN;
 }
 
+/* The guns of the fortress fire at the player, one random list of volleys (fireTbl) after the other, until
+   FLAG_BATTERY_END. Most shells only fall near him. An aimed one follows a warning sound and hits where he was at that
+   moment; its chance grows with each list without one (aimRate). If he is in front of the field or behind it, the shells
+   fall at fixed positions. No shot during a super combo. */
 void r007::fire_mekura(FIRE_CTRL_W *w)
 {
     if (pPl->plStatus & PL_STATUS_SP_COMBO)

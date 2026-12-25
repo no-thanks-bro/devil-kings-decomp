@@ -152,6 +152,9 @@ void cPl::set_EmPl_init()
         height *= 1.15f;
 }
 
+/* Everything that all characters share at the start of a battle, for the player and for the AI: counters, size, cloth,
+   the attack tables, position on the ground, sounds. The character's own Initialize() is called near the end and changes
+   these values. */
 void cPl::commonInitialize()
 {
     if (check_EmPl())
@@ -230,6 +233,8 @@ void cPl::commonInitialize()
         copyVec(pos, savePos);
         copyVec(ang, saveAng);
     }
+    /* The tables of the attacks: every step is a light one (ATK_KIND_WEAK) that passes through the own side; exceptions
+       follow. */
     u32 i;
     u32 j;
     for (i = 0; i < CPL_ATK_TYPE_MAX; i++) {
@@ -278,6 +283,7 @@ void cPl::commonInitialize()
     motion.init(this, motionPtr);
     if (!check_EmPl())
         defEquipPower = 0.0f;
+    /* Puts the character on the ground below or above its start position. */
     VEC start;
     VEC end;
     VEC hitPos;
@@ -342,6 +348,9 @@ void cPl::set_Pl_SE()
     plemComBankNo = Game.get_pRoom()->emComBankNo;
 }
 
+/* One frame of a character, the player's or one of the AI. In this order: counters, a hit that was taken (Dm_ck), the
+   action (r0_move), the movement that the action asks for, and what the sequence of the motion triggers (seq...). The
+   ...Old members keep the values of the last frame. */
 void cPl::Main()
 {
     VEC move;
@@ -400,6 +409,7 @@ void cPl::Main()
     motStopMotMove();
     if (!check_EmPl())
         hpSub(ck_DarkWepHpDown());
+    /* Chance decides for each step of these attacks whether it is a critical hit (criticalRate, in percent). */
     switch (nowAttackType) {
     case CPL_ATK_TYPE_L:
     case CPL_ATK_TYPE_JUMP_L:
@@ -417,6 +427,7 @@ void cPl::Main()
         plFlag &= ~PLFLG_CRITICAL;
         break;
     }
+    /* Never true: the counter starts at 0 and only goes up. */
     if (++paramSkillTime < 0) {
         paramSkillFlg = 0;
         paramSkillTime = 0;
@@ -448,6 +459,7 @@ void cPl::Main()
             capVu0UnitVector(turn);
         }
     }
+    /* Other bodies and hits push the character. tokusyuMove replaces the normal movement while tokusyu_flag is set. */
     plFlag &= ~PLFLG_OBA_HIT;
     if (!(emBaseFlg2 & EMBASEFLG2_NO_OBA)) {
         cOba *body = &oba;
@@ -526,6 +538,8 @@ void cPl::Main()
     if (plStatus & PL_STATUS_DM)
         plStatus |= PL_STATUS_NO_TURN;
     plMoveJoyCk();
+    /* A character of the AI drops its item when it is defeated and fades out; it also fades out when it is far from the
+       camera. */
     if (check_EmPl()) {
         if (emflg & EMFLG_DIE_EVENT) {
             plFlag &= ~PLFLG_FEVER_2;
@@ -562,6 +576,8 @@ void cPl::Main()
     stickAngle = Sys.pad[PAD_1].worldAngle;
 }
 
+/* Once per frame, except in a cutscene: takes over what was counted since the last frame (add... members: defeated
+   enemies, items), picks up items, and runs the timers of the combo, the guard, the health and the gauge. */
 void cPl::plDataProc()
 {
     if (rno1 == PL_RNO1_EVENT)
@@ -628,6 +644,8 @@ void cPl::commonRelease()
         setNowAct(0, atkTbl[atkTblNo]);
 }
 
+/* The action of this frame: reads the buttons, then calls the function for rno1, one r1_...() for each PL_RNO1_... value.
+   Called by Main() while rno0 is PL_RNO0_MOVE. */
 void cPl::r0_move()
 {
     sub_move();
@@ -1475,9 +1493,9 @@ void cPl::r1_huttobiDamage()
         dmMove[2] = -dmZmove;
         dmMove[3] = 1.0f;
         ang[1] = Muki_plus_y(pos, dm.pos, 0.0f, PI);
-        rno2++; /* a slip: rno2 is already 1, so case 1 runs for one frame only */
+        rno2++; /* a slip: rno2 is already 1 */
         /* fall through */
-    case 1: /* for one frame only, see above */
+    case 1: /* flies on; runs for one frame only, because rno2 was counted up once too often */
         if (!motStopTimer) {
             if (motion.moveMotion())
                 rno2++;
@@ -3384,6 +3402,8 @@ void cPl::SpStat_data_clear()
     spStatGaugeSub = 0;
 }
 
+/* The effects of the items that the player wears, for the whole battle; commonInitialize() calls it once. A character of
+   the AI only gets the neutral values. If several worn items set atkRate, the last one below counts. */
 void cPl::plEquipDataSet()
 {
     eqAddExp = 0;

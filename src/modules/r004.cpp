@@ -331,6 +331,8 @@ r004::~r004()
 {
 }
 
+/* The gates open after one, two and three minutes (Set_TimeEvent, in frames), each half a minute after a warning. Also
+   prepares the cogwheels: how they hit a character, their speed, and their positions at angle 0. */
 void r004::r_Initialize()
 {
     effect_sys.par_set(127, 0, 0);
@@ -363,18 +365,18 @@ void r004::r_Initialize()
     smallGearSpeed = 0.22f;
     smallGearSeTimer = 0;
     set_All_Event_Num(16);
-    set_Event(FLAG_DIE0, &evDie0, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_DIE1, &evDie1, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DIE0, &evDie0, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_DIE1, &evDie1, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_DOOR0_DEMO, &evDoor0Demo, 2198, 2299, NULL);
-    set_Event(FLAG_DOOR0, &evDoor0, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DOOR0, &evDoor0, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_DOOR1_DEMO, &evDoor1Demo, 2200, 2300, NULL);
-    set_Event(FLAG_DOOR1, &evDoor1, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DOOR1, &evDoor1, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_DOOR2_DEMO, &evDoor2Demo, 2202, 2301, NULL);
-    set_Event(FLAG_DOOR2, &evDoor2, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_BOSS_DIE, &evBossDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_BOSS_READY, &evBossReady, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DOOR2, &evDoor2, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_BOSS_DIE, &evBossDie, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_BOSS_READY, &evBossReady, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_EVT_BOSS_SET, &evBossSet, 2092, 2353, NULL);
-    set_Event(FLAG_DOOR_NAVI, &evDoorNavi, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DOOR_NAVI, &evDoorNavi, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Evt_Spflag(FLAG_BOSS_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
     for (int i = UNIT_DOOR_1; i <= UNIT_MOURI; i++) {
         pEmGroupInfo->unitDispSet(i, 0);

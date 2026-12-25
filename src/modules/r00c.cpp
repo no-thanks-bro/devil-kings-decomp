@@ -61,6 +61,12 @@ enum
     SE_THUNDER = 43 /* 43 to 45 */
 };
 
+/* The voices of the panic; those of r010 have the same number. */
+enum
+{
+    VOICE_CHARA = 24
+};
+
 /* A panic lasts half a minute; the next one starts half a minute later. */
 #define PANIC_TIME 1800
 
@@ -141,6 +147,7 @@ r00c::~r00c()
 {
 }
 
+/* panicMove and thunderMove are the states of the panic and of the thunderstorm; r_Move() calls them. */
 void r00c::r_Initialize()
 {
     panicMove = &r00c::switchPanicReady;
@@ -151,8 +158,8 @@ void r00c::r_Initialize()
     set_Event(FLAG_OPEN_GATE2, &evOpenGate2, 2234, 2319, NULL);
     set_Event(FLAG_OPEN_GATE4, &evOpenGate4, 2236, 2320, NULL);
     set_Event(FLAG_IMAGAWA_APPEAR, &evImagawaAppear, 2142, 2376, NULL);
-    set_Event(FLAG_IMAGAWA_DIE, &evImagawaDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_EVT_START_ATTACK, &evStartAttack, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_IMAGAWA_DIE, &evImagawaDie, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_EVT_START_ATTACK, &evStartAttack, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Evt_Spflag(FLAG_IMAGAWA_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
 
     CHRCHCKSETONLY deadOrAlive[4] = {
@@ -202,6 +209,8 @@ void r00c::StartEvt_End()
     Flg_on(Sys.roomFlag, FLAG_START_MSG);
 }
 
+/* First the course of the battle: two units attack after the first message, the first panic follows their messages, and
+   no more panics come once gate 4 is open. Then the current states of the panic and the thunderstorm. */
 void r00c::r_Move()
 {
     if (!Flg_ck(Sys.roomFlag, FLAG_ATTACK)) {
@@ -234,7 +243,7 @@ void r00c::r_Move()
         }
         if (Flg_ck(Sys.roomFlag, FLAG_BUZZ_VOICE)) {
             if (m_buzzVoiceTbl[buzzVoiceNo] != 0xffffffff) {
-                Voice.playVoice(24, m_buzzVoiceTbl[buzzVoiceNo], cVoice::FLAG_WAIT, 100);
+                Voice.playVoice(VOICE_CHARA, m_buzzVoiceTbl[buzzVoiceNo], cVoice::FLAG_WAIT, 100);
                 buzzVoiceNo++;
             } else {
                 buzzVoiceNo = 0;

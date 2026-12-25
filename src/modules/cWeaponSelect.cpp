@@ -283,6 +283,8 @@ cWeaponSelect::~cWeaponSelect()
 {
 }
 
+/* One frame of the screen; returns 1 when it is finished. The values of the chosen weapon and items are calculated again
+   every frame, so that the display always shows the current choice. */
 int cWeaponSelect::execute()
 {
     int end = 0;
@@ -2069,6 +2071,7 @@ void cWeaponSelect::ss_w_setup_init_data()
     }
 }
 
+/* Updates a part of the screen, once per frame: its type decides which function does it. */
 void cWeaponSelect::ss_w_transcation(SSWk *wk)
 {
     switch (wk->type) {

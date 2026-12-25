@@ -447,6 +447,8 @@ void cPl13::AttrWepEffDel(u32 flag)
     effect_sys.eff_del(effNo, kind, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0);
 }
 
+/* Where his attacks differ from what commonInitialize() has set. The special attacks 2 and 3, the shots of the fire mode
+   and the super combo hit allies too, but without damage. He cannot ride a horse. */
 void cPl13::Initialize()
 {
     field_0x23c = 0;

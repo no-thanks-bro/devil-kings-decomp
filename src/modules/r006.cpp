@@ -327,6 +327,8 @@ r006::~r006()
 {
 }
 
+/* The defeat of a captain opens each gate. When the player comes near the captain of gate 2 or 3, Tadakatu is moved
+   there. */
 void r006::r_Initialize()
 {
     set_All_Event_Num(15);
@@ -334,14 +336,14 @@ void r006::r_Initialize()
     set_Event(FLAG_GATE_OPEN2, &evGateOpen2, 2206, 2303, NULL);
     set_Event(FLAG_GATE_OPEN3, &evGateOpen3, 2208, 2304, NULL);
     set_Event(FLAG_GATE_OPEN4, &evGateOpen4, 2210, 2305, NULL);
-    set_Event(FLAG_EVT00, &evEvt00, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_EVT00, &evEvt00, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_TADAKATU02, &evTadakatu02, 2098, 2356, NULL);
-    set_Event(FLAG_TADAKATU_MOVE_0C, &evTadakatuMove0C, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_TADAKATU_MOVE_0D, &evTadakatuMove0D, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_TADAKATU_MOVE_0C, &evTadakatuMove0C, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_TADAKATU_MOVE_0D, &evTadakatuMove0D, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_IEYASU, &evIeyasu, 2100, 2357, NULL);
-    set_Event(FLAG_IEYASU_DIE, &evIeyasuDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_TADAKATU_DIE, &evTadakatuDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_IEYASU_DIE, &evIeyasuDie, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_TADAKATU_DIE, &evTadakatuDie, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_WIN, &evWin, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Evt_Spflag(FLAG_IEYASU_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
     set_Evt_Spflag(FLAG_WIN, cREvt::SPFLAG_LAST_EVENT, 1);
     set_Evt_Spflag(FLAG_TADAKATU_DIE, cREvt::SPFLAG_LAST_EVENT, 1);

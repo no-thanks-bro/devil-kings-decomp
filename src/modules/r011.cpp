@@ -222,6 +222,8 @@ r011::~r011()
 {
 }
 
+/* The decoy and the real Kenshin are the same enemy (EM_KENSHIN): the conditions for the real one are off at first.
+   Kasuga and the units that attack later are hidden. */
 void r011::r_Initialize()
 {
     cScrSetMdl *mdl;
@@ -234,19 +236,19 @@ void r011::r_Initialize()
     set_Generater(7, gene);
 
     set_All_Event_Num(14);
-    set_Event(FLAG_FRIEND_DIE_0, &evFriendDie0, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_FRIEND_DIE_0, &evFriendDie0, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_GATE_OPEN, &evGateOpen, 2260, 2334, NULL);
     set_Event(FLAG_GATE_PASS, &evGatePass, 2260, 2334, NULL);
     set_Event(FLAG_APPR_DECOY, &evApprDecoy, 2166, 2387, NULL);
     set_Event(FLAG_DISA_DECOY, &evDisaDecoy, 2168, 2388, NULL);
-    set_Event(FLAG_DISA_KASUGA, &evDisaKasuga, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_FRIEND_DIE_1, &evFriendDie1, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_FRIEND_DIE_2, &evFriendDie2, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_FRIEND_DIE_3, &evFriendDie3, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_FRIEND_DIE_4, &evFriendDie4, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_DISA_KENSHIN, &evDisaKenshin, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DISA_KASUGA, &evDisaKasuga, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_FRIEND_DIE_1, &evFriendDie1, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_FRIEND_DIE_2, &evFriendDie2, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_FRIEND_DIE_3, &evFriendDie3, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_FRIEND_DIE_4, &evFriendDie4, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_DISA_KENSHIN, &evDisaKenshin, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_APPR_KENSHIN, &evApprKenshin, 2170, 2389, NULL);
-    set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_WIN, &evWin, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Evt_Spflag(FLAG_DISA_KENSHIN, cREvt::SPFLAG_LAST_EVENT, 1);
     set_Evt_Spflag(FLAG_WIN, cREvt::SPFLAG_LAST_EVENT, 1);
     mdl = pScrSetWork->mdl[MDL_GATE_OPEN];

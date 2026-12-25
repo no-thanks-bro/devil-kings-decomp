@@ -334,23 +334,25 @@ r00d::~r00d()
 {
 }
 
+/* Coming near Matsu or Toshiie only sets FLAG_NEAR_...; r_Move() decides which of the four cutscenes with them follows.
+   The special mission counts as fulfilled until the two meet. */
 void r00d::r_Initialize()
 {
     set_All_Event_Num(14);
     set_Event(FLAG_GATE_0, &evGate0, 2238, 2321, NULL);
     set_Event(FLAG_GATE_1, &evGate1, 2240, 2322, NULL);
     set_Event(FLAG_GATE_2, &evGate2, 2242, 2323, NULL);
-    set_Event(FLAG_COUPLE_START, &evCoupleStart, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_COUPLE_WAY_0, &evCoupleWay0, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_COUPLE_WAY_1, &evCoupleWay1, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_COUPLE_MEET, &evCoupleMeet, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_COUPLE_START, &evCoupleStart, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_COUPLE_WAY_0, &evCoupleWay0, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_COUPLE_WAY_1, &evCoupleWay1, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_COUPLE_MEET, &evCoupleMeet, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_APPR_COUPLE, &evApprCouple, 2150, 2380, NULL);
     set_Event(FLAG_APPR_TOSHIIE_ALONE, &evApprToshiieAlone, 2146, 2378, NULL);
     set_Event(FLAG_APPR_TOSHIIE, &evApprToshiie, 2144, 2377, NULL);
     set_Event(FLAG_APPR_MATSU, &evApprMatsu, 2148, 2379, NULL);
     set_Event(FLAG_APPR_MACHINE, &evApprMachine, 2152, 2381, NULL);
-    set_Event(FLAG_DISA_MATSU, &evDisaMatsu, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_DISA_TOSHIIE, &evDisaToshiie, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DISA_MATSU, &evDisaMatsu, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_DISA_TOSHIIE, &evDisaToshiie, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Evt_Spflag(FLAG_DISA_TOSHIIE, cREvt::SPFLAG_LAST_EVENT, 1);
 
     HOESETONLY hitObj[9] = {
@@ -439,6 +441,10 @@ void r00d::StartEvt_End()
     Flg_on(Sys.roomFlag, FLAG_START_MSG);
 }
 
+/* Matsu and Toshiie walk towards each other. If they come closer than 50 before the player has reached one of them, they
+   meet (FLAG_MET). Otherwise the player gets the cutscene of the one he reaches; Toshiie has another one if Matsu is
+   already defeated. ...DONE: the cutscene was shown or is no longer needed. The function also makes it snow where x is
+   below SNOW_POS_X and starts the war machine once a gate is open. */
 void r00d::r_Move()
 {
     MsgCtrl();

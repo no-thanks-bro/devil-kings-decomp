@@ -212,6 +212,8 @@ void cPl02::CreateWeapon()
     }
 }
 
+/* Where his attacks differ from what commonInitialize() has set. Special attack 3, the kicks, hits allies too, but
+   without damage; the super combo cannot be guarded. */
 void cPl02::Initialize()
 {
     field_0x23c = 0;

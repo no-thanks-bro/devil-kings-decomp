@@ -89,6 +89,8 @@ r010::~r010()
 {
 }
 
+/* The two doors can be hit like the player's allies: each has a sphere and health of its own (pMon). Twenty units come on
+   four routes. */
 void r010::r_Initialize()
 {
     set_All_Event_Num(1);

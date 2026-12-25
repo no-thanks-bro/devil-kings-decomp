@@ -218,6 +218,8 @@ void cPl12::AttrWepEffDel(u32 flag)
     effect_sys.eff_del(effNo, kind, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0);
 }
 
+/* Where his attacks differ from what commonInitialize() has set. The special attacks 2, 3 and 4 hit allies too, but
+   without damage. */
 void cPl12::Initialize()
 {
     field_0x23c = 0;

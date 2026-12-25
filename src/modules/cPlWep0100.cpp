@@ -131,6 +131,9 @@ void cPlWep0100::r0_move()
     }
 }
 
+/* The two attack points lie one behind the other on the blade (z). Other values than normal: light attacks with six
+   swords, light attacks in the air, special attack 0 (its points a little nearer or farther), the second step of special
+   attack 2 and the super combo (large points around the hilt). work.no: the step of the attack. */
 void cPlWep0100::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
 {
     switch (attackPosScaleType) {

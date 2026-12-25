@@ -135,6 +135,9 @@ void cPl03::CreateWeapon()
     }
 }
 
+/* Where his attacks differ from what commonInitialize() has set. Special attack 1 hits allies too, but without damage.
+   For special attack 3 it is the other way round: it passes through enemies and hits the player and his allies
+   (chaos_end_check). */
 void cPl03::Initialize()
 {
     field_0x23c = 0;
@@ -256,6 +259,7 @@ void cPl03::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
+/* One light attack of a combo of eight; the first and the sixth also have an effect, another one in water. */
 void cPl03::r1_lAttack()
 {
     plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;

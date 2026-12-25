@@ -359,6 +359,7 @@ int cMemoryCard::execute()
     return end;
 }
 
+/* Loads the screen and creates an image for each part; Game.memoryCardMode (MODE_...) says why the screen was opened. */
 void cMemoryCard::init()
 {
     VEC xywh;
@@ -1580,6 +1581,7 @@ void cMemoryCard::ss_w_setup_init_data()
     }
 }
 
+/* Updates a part of the screen, once per frame: its type decides which function does it. */
 void cMemoryCard::ss_w_transcation(SSWk *wk)
 {
     switch (wk->type) {

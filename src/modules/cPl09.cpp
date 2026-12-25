@@ -195,6 +195,8 @@ void cPl09::CreateWeapon()
     plWep[5]->wepNo = 0;
 }
 
+/* Where his attacks differ from what commonInitialize() has set. Special attack 4, the whirlwind, hits allies too, but
+   without damage; special attack 2, the flash, stuns. */
 void cPl09::Initialize()
 {
     field_0x23c = 0;

@@ -155,6 +155,8 @@ void cPl07::CreateWeapon()
     }
 }
 
+/* Where his attacks differ from what commonInitialize() has set. The special attacks 2 and 4 and the super combo hit
+   allies too, but without damage. His size is fixed at 0.8, even where enemies are larger than the player. */
 void cPl07::Initialize()
 {
     field_0x23c = 0;

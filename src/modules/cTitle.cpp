@@ -92,6 +92,8 @@ int cTitle::execute()
         object = NULL; \
     }
 
+/* Creates the images of the title screen and fills them from FILE_TITLE_ID. white and black cover the whole screen, for
+   the fades. */
 void cTitle::init()
 {
     commonInit();

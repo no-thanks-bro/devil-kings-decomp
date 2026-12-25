@@ -258,6 +258,8 @@ void cPlWep1300::move1_normal()
     }
 }
 
+/* The weapon while a mode of the player runs: it changes its form, keeps it until the mode ends, and in the fire mode
+   shoots whenever the player does (CK_FIRE_SHOT). For running and dodging the fire mode has other motions (offence). */
 void cPlWep1300::move1_mode()
 {
     int no;

@@ -158,6 +158,8 @@ void cPl06::CreateWeapon()
     get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL06_SAYA, isEmPl));
 }
 
+/* Where his attacks differ from what commonInitialize() has set. The super combo hits allies too, but without damage; it,
+   the second attack and special attack 2 cannot be guarded. */
 void cPl06::Initialize()
 {
     wepChange = 0;

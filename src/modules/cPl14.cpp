@@ -152,6 +152,8 @@ void cPl14::CreateWeapon()
     get_pPlWep()[WEP_SAYA] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL14_SAYA, isEmPl));
 }
 
+/* Where her attacks differ from what commonInitialize() has set. Special attack 4, the hawks, and the super combo hit
+   allies too, but without damage. */
 void cPl14::Initialize()
 {
     field_0x23c = 0;

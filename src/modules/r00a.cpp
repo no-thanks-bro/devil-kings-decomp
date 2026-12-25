@@ -255,20 +255,22 @@ r00a::~r00a()
 {
 }
 
+/* The hit objects of FLAG_HIT, FLAG_DISP_INNER and FLAG_DISP_OUTER tell in which part of the castle the player is. The
+   three messages of Akechi are events without a cutscene. */
 void r00a::r_Initialize()
 {
     set_All_Event_Num(11);
     set_Event(FLAG_OPEN_GATE02, &evOpenGate02, 2222, 2313, NULL);
     set_Event(FLAG_BOSS_APPEAR, &evBossAppear, 2124, 2367, NULL);
-    set_Event(FLAG_BOSS_DIE, &evBossDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_DESTROY01_A, &evDestroy01A, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_DESTROY01_B, &evDestroy01B, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_DESTROY06_A, &evDestroy06A, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_DESTROY06_B, &evDestroy06B, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_MSG_0, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_MSG_1, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_MSG_2, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BOSS_DIE, &evBossDie, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_WIN, &evWin, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_DESTROY01_A, &evDestroy01A, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_DESTROY01_B, &evDestroy01B, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_DESTROY06_A, &evDestroy06A, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_DESTROY06_B, &evDestroy06B, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_MSG_0, &evAkechiMessage, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_MSG_1, &evAkechiMessage, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_MSG_2, &evAkechiMessage, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Evt_Spflag(FLAG_BOSS_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
     set_Evt_Spflag(FLAG_WIN, cREvt::SPFLAG_LAST_EVENT, 1);
 

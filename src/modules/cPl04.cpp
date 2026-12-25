@@ -121,6 +121,7 @@ cPl04::~cPl04()
 {
 }
 
+/* The two guns, and for the special attacks 1 and 2, if one of them is equipped, the larger gun it needs. */
 void cPl04::CreateWeapon()
 {
     u16 id0;
@@ -192,6 +193,8 @@ void cPl04::CreateWeapon()
     }
 }
 
+/* Where her attacks differ from what commonInitialize() has set. Special attack 2 and the super combo hit allies too, but
+   without damage. */
 void cPl04::Initialize()
 {
     field_0x23c = 0;

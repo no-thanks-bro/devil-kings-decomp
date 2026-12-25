@@ -455,6 +455,8 @@ void r008::StartEvt_End()
         pScrSetWork->mdl[i]->Forced_Hide_On();
 }
 
+/* The events .._NIGE, in which somebody flees instead of dying, are in the lists but switched off at once. The hit
+   objects of FLAG_HIT lie along the route and start the fires. */
 void r008::r_Initialize()
 {
     set_All_Event_Num(17);
@@ -462,19 +464,19 @@ void r008::r_Initialize()
     set_Event(FLAG_GT_OP_01, &evGtOp01, 2214, 2309, NULL);
     set_Event(FLAG_GT_OP_02, &evGtOp02, 2216, 2310, NULL);
     set_Event(FLAG_EVT00, &evEvt00, 2108, 2308, NULL);
-    set_Event(FLAG_EVT01, &evEvt01, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_EVT01, &evEvt01, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_RANMARU, &evRanmaru, 2116, 2363, NULL);
-    set_Event(FLAG_RANMARU_DIE, &evRanmaruDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_RANMARU_NIGE, &evRanmaruNige, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_RANMARU_DIE, &evRanmaruDie, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_RANMARU_NIGE, &evRanmaruNige, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_NOUHIME, &evNouhime, 2110, 2360, NULL);
-    set_Event(FLAG_NOUHIME_DIE, &evNouhimeDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_NOUHIME_NIGE, &evNouhimeNige, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_NOUHIME_DIE, &evNouhimeDie, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_NOUHIME_NIGE, &evNouhimeNige, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_NOBUNAGA, &evNobunaga, 2112, 2361, NULL);
     set_Event(FLAG_NOBUNAGA_DIE, &evNobunagaDie, 2114, 2362, NULL);
-    set_Event(FLAG_NOBUNAGA_NIGE, &evNobunagaNige, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_ENGUN_00, &evEngun00, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_ENGUN_01, &evEngun01, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_NOBUNAGA_NIGE, &evNobunagaNige, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_WIN, &evWin, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_ENGUN_00, &evEngun00, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_ENGUN_01, &evEngun01, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Evt_Spflag(FLAG_NOBUNAGA_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
     set_Evt_Spflag(FLAG_WIN, cREvt::SPFLAG_LAST_EVENT, 1);
 

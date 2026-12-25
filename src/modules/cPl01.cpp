@@ -103,6 +103,8 @@ cPl01::~cPl01()
 {
 }
 
+/* Creates all weapons he can ever hold: the six swords, taken by turns from the two models of the weapon, and four
+   sheaths. Those that he does not use at the moment are hidden. */
 void cPl01::CreateWeapon()
 {
     u16 id0;
@@ -154,6 +156,8 @@ void cPl01::CreateWeapon()
     plWep[WEP_SAYA + 3]->subKind = 0;
 }
 
+/* Where his attacks differ from what commonInitialize() has set. Special attack 4, the beam, hits allies too, but without
+   damage; the super combo cannot be guarded. */
 void cPl01::Initialize()
 {
     field_0x23c = 0;
@@ -425,6 +429,7 @@ void cPl01::seqFreeChk(u32 seq)
         plFootEffSet(CPL_JNT_TBL_FOOT_L, kind, group);
 }
 
+/* One light attack of a combo of eight: with one sword, or with all six (CK_ROKU, with motions and effects of its own). */
 void cPl01::r1_lAttack()
 {
     /* The effect of each attack with six swords, and its joint */
@@ -828,6 +833,7 @@ void cPl01::r1_lAttackJump()
     }
 }
 
+/* The heavy attack in the air. */
 void cPl01::r1_hAttackJump()
 {
     switch (rno2) {

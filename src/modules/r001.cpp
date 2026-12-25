@@ -98,6 +98,9 @@ r001::~r001()
 {
 }
 
+/* Itsuki can be defeated twice; the conditions for her second appearance and defeat are off until the first have
+   happened. As her first defeat is not the end of the battle, it gets neither the message nor the camera of a defeated
+   lord. */
 void r001::r_Initialize()
 {
     cScrSetMdl *mdl;
@@ -111,7 +114,7 @@ void r001::r_Initialize()
     set_Event(FLAG_ITSUKI_APPR0, &evItsukiAppr0, 2072, 2345, NULL);
     set_Event(FLAG_ITSUKI_DIE0, &evItsukiDie0, 2178, 2287, NULL);
     set_Event(FLAG_ITSUKI_APPR1, &evItsukiAppr1, 2074, 2346, NULL);
-    set_Event(FLAG_ITSUKI_DIE1, &evItsukiDie1, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_ITSUKI_DIE1, &evItsukiDie1, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Evt_Spflag(FLAG_ITSUKI_DIE1, cREvt::SPFLAG_LAST_EVENT, 1);
     /* The allies and all ambush units but the last one */
     for (int i = UNIT_RESCUE; i < UNIT_AMBUSH_END - 1; i++) {

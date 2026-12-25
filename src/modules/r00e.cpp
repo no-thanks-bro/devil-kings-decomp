@@ -345,6 +345,8 @@ r00e::~r00e()
 {
 }
 
+/* Xavier, the machine, the two guards and the units of the trap are hidden until their events. Also the start of the
+   cogwheels, whose joints are kept here at angle 0, and of the effects. */
 void r00e::r_Initialize()
 {
     u8 i;
@@ -359,18 +361,18 @@ void r00e::r_Initialize()
     set_All_Event_Num(14);
     set_Event(FLAG_TRAP, &evTrap, 2244, 2324, NULL);
     set_Event(FLAG_GATE_3_CLOSE, &evGate3Close, 2250, 2327, NULL);
-    set_Event(FLAG_DISA_XAVIER, &evDisaXavier, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DISA_XAVIER, &evDisaXavier, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_APPR_COMMANDER, &evApprCommander, 2154, 2382, NULL);
     set_Event(FLAG_MACHINE_APPEAR, &evMachineAppear, 2158, 2384, NULL);
     set_Event(FLAG_APPR_XAVIER, &evApprXavier, 2156, 2383, NULL);
     set_Event(FLAG_CAPTAINS_BEATEN, &evCaptainsBeaten, 2246, 2325, NULL);
-    set_Event(FLAG_MSG, &evMsg, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_MSG, &evMsg, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_DISA_COMMANDER, &evDisaCommander, 2248, 2326, NULL);
     set_Event(FLAG_DISA_MACHINE, &evDisaMachine, 2252, 2328, NULL);
     set_Event(FLAG_GUARDS_BEATEN, &evGuardsBeaten, 2254, 2329, NULL);
-    set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_XAVIER_HALF, &evXavierHalf, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_GUARDS_APPEAR, &evGuardsAppear, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_WIN, &evWin, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_XAVIER_HALF, &evXavierHalf, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_GUARDS_APPEAR, &evGuardsAppear, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Evt_Spflag(FLAG_DISA_XAVIER, cREvt::SPFLAG_LAST_EVENT, 1);
     set_Evt_Spflag(FLAG_WIN, cREvt::SPFLAG_LAST_EVENT, 1);
 
@@ -471,6 +473,8 @@ void r00e::r_Release()
 {
 }
 
+/* Sets the flags for conditions that need more than one defeat, or half of Xavier's health. In the last fight, when the
+   units beside Xavier that are fighting are all defeated, the next waiting one appears. */
 void r00e::r_Move()
 {
     u8 i;

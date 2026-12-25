@@ -195,6 +195,8 @@ r00f::~r00f()
 {
 }
 
+/* Akechi can appear twice, first on his way, then at his goal; the condition for FLAG_APPR_AKECHI1 is off at first. The
+   defeat of a captain opens the bridge, that of another one the gate. */
 void r00f::r_Initialize()
 {
     cScrSetMdl *mdl;
@@ -205,13 +207,13 @@ void r00f::r_Initialize()
     set_All_Event_Num(10);
     set_Event(FLAG_BRIDGE_OPEN, &evBridgeOpen, 2256, 2330, NULL);
     set_Event(FLAG_GATE_OPEN, &evGateOpen, 2258, 2332, NULL);
-    set_Event(FLAG_AKECHI_WARP, &evAkechiWarp, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_AKECHI_ARRIVE, &evAkechiArrive, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_AKECHI_WARP, &evAkechiWarp, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_AKECHI_ARRIVE, &evAkechiArrive, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_APPR_AKECHI0, &evApprAkechi0, 2160, 2385, NULL);
     set_Event(FLAG_APPR_AKECHI1, &evApprAkechi1, 2162, 2386, NULL);
-    set_Event(FLAG_DISA_AKECHI, &evDisaAkechi, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_EVT_MIKATA_MOVE, &evMikataMove, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_EVT_MIKATA_APPR, &evMikataAppr, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DISA_AKECHI, &evDisaAkechi, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_EVT_MIKATA_MOVE, &evMikataMove, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_EVT_MIKATA_APPR, &evMikataAppr, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Evt_Spflag(FLAG_DISA_AKECHI, cREvt::SPFLAG_LAST_EVENT, 1);
 
     CHRCHCKSETONLY deadOrAlive[5] = {

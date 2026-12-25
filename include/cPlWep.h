@@ -66,7 +66,8 @@ public:
         rno1 = rno1_;
         rno2 = 0;
     }
-    /* Sets the position and the range of the attack point no, for the current attack. */
+    /* Changes the attack point no for the current attack: its position pos and its range (work). Some weapons change their tables
+       attackPos and attackRange instead, which counts from the next frame on. */
     virtual void attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work) = 0;
 
     u32 wepStatus;                           /* 0x640 */

@@ -268,6 +268,8 @@ r003::~r003()
 {
 }
 
+/* The defeat of a captain opens each of the gates 1 to 4. Kasuga appears for the second time when the player passes hit
+   object 21. */
 void r003::r_Initialize()
 {
     set_StMsg(MSG_START_0, -1);
@@ -283,10 +285,10 @@ void r003::r_Initialize()
     set_Event(FLAG_APPR_KENSHIN, &evApprKenshin, 2090, 2352, NULL);
     set_Event(FLAG_APPR_KASUGA0, &evApprKasuga0, 2084, 2349, NULL);
     set_Event(FLAG_APPR_KASUGA1, &evApprKasuga1, 2088, 2351, NULL);
-    set_Event(FLAG_DISA_KENSHIN, &evDisaKenshin, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DISA_KENSHIN, &evDisaKenshin, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_DISA_KASUGA0, &evDisaKasuga0, 2086, 2350, NULL);
-    set_Event(FLAG_DISA_KASUGA1, &evDisaKasuga1, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_EVT_ZOUEN, &evZouen, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DISA_KASUGA1, &evDisaKasuga1, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_EVT_ZOUEN, &evZouen, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Evt_Spflag(FLAG_DISA_KENSHIN, cREvt::SPFLAG_LAST_EVENT, 1);
 
     CHRCHCKSETONLY deadOrAlive[8] = {

@@ -49,6 +49,7 @@ cPlWep1600::~cPlWep1600()
 {
 }
 
+/* Attaches the weapon to its owner and sets what depends on him: the hand, the attack point, the trail and the cloth. */
 void cPlWep1600::Initialize()
 {
     if (id == EM_ID_WEP_PL17)

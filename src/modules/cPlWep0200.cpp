@@ -67,6 +67,8 @@ void cPlWep0200::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
+/* The two attack points on the spear, larger or farther out than normal in the air and in the special attacks 0, 2 and 3.
+   In the steps 2 and 3 of special attack 3 the right foot hits instead (attack()). */
 void cPlWep0200::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 {
     switch (attackPosScaleType) {

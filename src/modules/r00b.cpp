@@ -251,6 +251,8 @@ r00b::~r00b()
 {
 }
 
+/* The ten units of the cavalry ride on two routes towards the keep, which has a gauge of its own. The events in which
+   Yukimura, Sasuke and Shingen are defeated have a cutscene only if the enemy lord escapes (Game.lordEscapes). */
 void r00b::r_Initialize()
 {
     u32 disaYukimura;
@@ -274,12 +276,12 @@ void r00b::r_Initialize()
         disaSasukeCam = 2371;
         disaShingenCam = 2373;
     } else {
-        disaYukimura = 0xffffffff;
-        disaSasuke = 0xffffffff;
-        disaShingen = 0xffffffff;
-        disaYukimuraCam = 0xffffffff;
-        disaSasukeCam = 0xffffffff;
-        disaShingenCam = 0xffffffff;
+        disaYukimura = cREvt::EVT_NONE;
+        disaSasuke = cREvt::EVT_NONE;
+        disaShingen = cREvt::EVT_NONE;
+        disaYukimuraCam = cREvt::EVT_NONE;
+        disaSasukeCam = cREvt::EVT_NONE;
+        disaShingenCam = cREvt::EVT_NONE;
     }
     set_All_Event_Num(12);
     set_Event(FLAG_KIBA_APPEAR, &evKibaAppear, 2138, 2374, NULL);
@@ -359,6 +361,7 @@ void r00b::r_Initialize()
     for (int i = 0; i < KIBA_NUM; i++)
         kibaArrived[i] = 0;
     Global_r00b_flag = 0;
+    /* Two horsemen of each unit of the cavalry are marked on the map. */
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(489, cEmGroupInfo::KEY_KIBA, 1);
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(490, cEmGroupInfo::KEY_KIBA, 1);
     pEmGroupInfo->set_EmInfo_KeyFlag_uniq(497, cEmGroupInfo::KEY_KIBA, 1);
@@ -399,6 +402,9 @@ void r00b::r_Release()
 {
 }
 
+/* The course of the battle: the panel about the cavalry and five messages, then its ten attacks on the gauge of the keep
+   (kibaStart), and when none of its units is left, again a panel and messages, with which the allies come
+   (FLAG_KIBA_END_UNIT). Each flag waits for the messages or the panel before it and then sets the next one. */
 void r00b::r_Move()
 {
     if (startWait == 1 && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_START_LAST)) {

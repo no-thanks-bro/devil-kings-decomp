@@ -346,25 +346,27 @@ r002::~r002()
 {
 }
 
+/* The defeat of a captain opens each of the gates 1 to 3; only the bomb (EM_BOMB) opens the great one. The hit objects of
+   FLAG_AREA_SW are the places where disp_ctrl() shows and hides parts of the castle. */
 void r002::r_Initialize()
 {
     cScrSetMdl *mdl;
 
     set_All_Event_Num(14);
     set_Event(FLAG_BIG_GATE, &evBigGate, 2076, 2288, NULL);
-    set_Event(FLAG_EVT_BOMB_PANEL, &evBombPanel, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_EVT_BOMB_PANEL, &evBombPanel, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_BOMB_DEMO, &evBombDemo, 2078, 2347, NULL);
-    set_Event(FLAG_BOMB_START, &evBombStart, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_EM_X6_SET, &evEmX6Set, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_BOMB_DIE, &evBombDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_BOMB_REVIVE, &evBombRevive, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BOMB_START, &evBombStart, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_EM_X6_SET, &evEmX6Set, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_BOMB_DIE, &evBombDie, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_BOMB_REVIVE, &evBombRevive, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_BIG_GATE_BOMB, &evBigGateBomb, 2080, 2289, NULL);
     set_Event(FLAG_OPEN_GATE01, &evOpenGate01, 2180, 2290, NULL);
     set_Event(FLAG_OPEN_GATE02, &evOpenGate02, 2182, 2291, NULL);
     set_Event(FLAG_OPEN_GATE03, &evOpenGate03, 2184, 2292, NULL);
     set_Event(FLAG_BOSS_APPEAR, &evBossAppear, 2082, 2348, NULL);
-    set_Event(FLAG_BOSS_DIE, &evBossDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BOSS_DIE, &evBossDie, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_WIN, &evWin, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Evt_Spflag(FLAG_BOSS_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
     set_Evt_Spflag(FLAG_WIN, cREvt::SPFLAG_LAST_EVENT, 1);
 
@@ -439,6 +441,7 @@ void r002::StartEvt_Init()
 {
 }
 
+/* Hides the areas that cannot be seen from the start, and notes it in FLAG_AREA_HIDE. */
 void r002::StartEvt_End()
 {
     cScrSetMdl *mdl;
@@ -478,6 +481,8 @@ void r002::StartEvt_End()
     Flg_on(Sys.roomFlag, FLAG_AREA_HIDE + 3);
 }
 
+/* Starts what cannot be a condition in the lists: the bomb has reached the great gate, two enemies whose defeat calls
+   allies, and the steps around the bomb that wait for a message or a panel to end. */
 void r002::r_Move()
 {
     if (bomb_arrive_check() == 1) {
@@ -556,6 +561,8 @@ static void call_Engun(u32 no, f32 percent)
     }
 }
 
+/* Shows only the parts of the castle that are near the player: each trigger that he passes shows or hides up to two areas
+   (areaSw[]). An area has one or two ranges of models. While FLAG_AREA_ALL is set, only the flags change. */
 void r002::disp_ctrl()
 {
     for (u32 i = FLAG_AREA_SW; i < FLAG_AREA_SW_END; i++) {

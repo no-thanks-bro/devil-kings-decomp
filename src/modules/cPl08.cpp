@@ -163,6 +163,8 @@ void cPl08::CreateWeapon()
     }
 }
 
+/* Where her attacks differ from what commonInitialize() has set. The special attacks 1, 3, 4 and 5 hit allies too, but
+   without damage. Weapon 1 is hidden at first. */
 void cPl08::Initialize()
 {
     field_0x23c = 0;

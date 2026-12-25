@@ -264,6 +264,7 @@ f32 *cOption::getButtonUV(u32 no, f32 *uv)
     return ret;
 }
 
+/* One frame of the screen: runs the state, moves the cursor and draws. Returns 1 when the screen is finished. */
 int cOption::execute()
 {
     cActionCtrl *ctrl = &action;
@@ -337,6 +338,8 @@ top:
     return isEnd;
 }
 
+/* Loads the texts and images and starts with the list of options behind a black image (fadePoly); the groups of the other
+   lists are hidden. */
 void cOption::init()
 {
     commonInit();
@@ -547,6 +550,7 @@ void cOption::init_Option()
     confirmPoly.fadePoly->SetPriority(fadePriority);
 }
 
+/* The texts of the list of options. For each setting all choices are shown, the current one by its ..._SELECT entry. */
 void cOption::_draw_Option()
 {
     OPTION_MSG_POS *on;

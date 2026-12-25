@@ -1414,6 +1414,7 @@ void cRoomResult::ss_w_setup_init_data()
     }
 }
 
+/* Updates a part of the screen, once per frame: its type decides which function does it. */
 void cRoomResult::ss_w_transcation(SSWk *wk)
 {
     switch (wk->type) {

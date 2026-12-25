@@ -79,6 +79,8 @@ void cPl00::CreateWeapon()
     }
 }
 
+/* Where his attacks differ from what commonInitialize() has set. Special attack 4 and the super combo hit allies too, but
+   without damage; special attack 1 and the super combo cannot be guarded. */
 void cPl00::Initialize()
 {
     field_0x23c = 0;
@@ -276,6 +278,7 @@ void cPl00::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* The heavy attack in the air. */
 void cPl00::r1_hAttackJump()
 {
     switch (rno2) {

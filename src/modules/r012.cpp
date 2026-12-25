@@ -177,6 +177,7 @@ r012::~r012()
 {
 }
 
+/* As in r00f, but both appearances of Akechi have the same cutscene, and his defeat is no last event (SPFLAG_LAST_EVENT). */
 void r012::r_Initialize()
 {
     cScrSetMdl *mdl;
@@ -187,13 +188,13 @@ void r012::r_Initialize()
     set_All_Event_Num(10);
     set_Event(FLAG_BRIDGE_OPEN, &evBridgeOpen, 2256, 2330, NULL);
     set_Event(FLAG_GATE_OPEN, &evGateOpen, 2258, 2332, NULL);
-    set_Event(FLAG_AKECHI_WARP, &evAkechiWarp, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_AKECHI_ARRIVE, &evAkechiArrive, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_AKECHI_WARP, &evAkechiWarp, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_AKECHI_ARRIVE, &evAkechiArrive, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_APPR_AKECHI0, &evApprAkechi0, 2262, 2391, NULL);
     set_Event(FLAG_APPR_AKECHI1, &evApprAkechi1, 2262, 2391, NULL);
-    set_Event(FLAG_DISA_AKECHI, &evDisaAkechi, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_EVT_MIKATA_MOVE, &evMikataMove, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_EVT_MIKATA_APPR, &evMikataAppr, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_DISA_AKECHI, &evDisaAkechi, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_EVT_MIKATA_MOVE, &evMikataMove, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_EVT_MIKATA_APPR, &evMikataAppr, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
 
     CHRCHCKSETONLY deadOrAlive[5] = {
         { EM_BRIDGE, FLAG_BRIDGE_OPEN, CHR_CHECK_ON | CHR_CHECK_KEY },

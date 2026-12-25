@@ -232,6 +232,8 @@ void cPlCtrl::PlEm_commonInit(cPl *pl)
     pl->setWepParam();
 }
 
+/* One frame of the player and his weapons. What is visible, his horse too, goes into the list of the objects that
+   projectiles can hit (emArrayPushBack). */
 void cPlCtrl::move()
 {
     int i;

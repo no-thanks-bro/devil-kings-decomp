@@ -2258,6 +2258,8 @@ void cGallery::change_Draw_Movie()
     poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
 }
 
+/* Shows the rows of the list of music around the cursor: title and number of each. The titles are images, 32 on a texture
+   page in two columns; TITLE_NONE stands for a piece that is not unlocked yet. */
 void cGallery::change_Draw_Music()
 {
     VEC rgba = { 127.0f, 127.0f, 127.0f, 127.0f };

@@ -330,6 +330,8 @@ r000::~r000()
 {
 }
 
+/* The events in which Yukimura, Sasuke and Shingen are defeated have a cutscene only if the enemy lord escapes from this
+   battle (Game.lordEscapes). The units around Shingen and the allies are hidden until their event. */
 void r000::r_Initialize()
 {
     u32 evtYukimura;
@@ -357,12 +359,12 @@ void r000::r_Initialize()
         camSasuke = 2339;
         camShingen = 2342;
     } else {
-        evtYukimura = 0xffffffff;
-        evtSasuke = 0xffffffff;
-        evtShingen = 0xffffffff;
-        camYukimura = 0xffffffff;
-        camSasuke = 0xffffffff;
-        camShingen = 0xffffffff;
+        evtYukimura = cREvt::EVT_NONE;
+        evtSasuke = cREvt::EVT_NONE;
+        evtShingen = cREvt::EVT_NONE;
+        camYukimura = cREvt::EVT_NONE;
+        camSasuke = cREvt::EVT_NONE;
+        camShingen = cREvt::EVT_NONE;
     }
     set_All_Event_Num(13);
     set_Event(FLAG_APPR_YUKIMURA, &evApprYukimura, 2050, 2335, NULL);

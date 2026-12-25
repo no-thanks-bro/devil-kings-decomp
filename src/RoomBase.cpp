@@ -208,6 +208,8 @@ RoomBase::~RoomBase()
 {
 }
 
+/* The state that all rooms share at the start; r_Initialize() of the room follows. Loads the images and the camera of the
+   cutscene before the battle. The messages that take turns (...MsgNo) start at a different one each time. */
 void RoomBase::RoomBase_init()
 {
     Flg_off(Sys.sysFlag, SYS_EVENT_PLAY);
@@ -339,6 +341,7 @@ void RoomBase::RoomBase_Release()
     }
 }
 
+/* The camera shows the death of the enemy lord while everything else stands still. check_Dead_or_Alive() starts it. */
 void RoomBase::move_BossDieEvt()
 {
     switch (bossDieStep) {
@@ -389,6 +392,9 @@ void RoomBase::move_BossDieEvt()
     }
 }
 
+/* The panel that explains the next task: the screen goes black, the panel is shown until the button is pressed, the
+   screen goes black again. The battle stands still meanwhile. setMissionPanel() starts it; cScenario::Move() calls this
+   every frame until it is finished. */
 void RoomBase::move_MissionPanel()
 {
     switch (missionPanelStep) {
@@ -530,6 +536,8 @@ void RoomBase::move_MissionPanel()
     }
 }
 
+/* The cutscene before the battle: the camera moves over the battlefield and the name of the battle is shown, until the
+   camera has finished or the button is pressed. Then the battle starts, with the first messages (stMsg). */
 void RoomBase::move_StartEvt()
 {
     switch (startEvtStep) {
@@ -627,6 +635,9 @@ void RoomBase::move_StartEvt()
     }
 }
 
+/* One frame of the battle, before r_Move() of the room: tests the conditions that start events, runs the event, ends the
+   battle (ROOM_FLAG_WIN, ROOM_FLAG_LOSE) and shows the messages about defeated enemies and low health. While the cutscene
+   before the battle or the one of the lord's death runs, nothing else happens. */
 void RoomBase::RoomBase_move()
 {
     u32 now = frame++;
@@ -655,6 +666,7 @@ void RoomBase::RoomBase_move()
         if (timeEventOn)
             CountDown_TimeEvent();
         ch_GeneDie();
+        /* Every spawn point gets its turn once in 120 frames. */
         u32 geneNo = now % 120;
         if (geneNo < generaterNum)
             Move_Generater(geneNo);
@@ -682,6 +694,7 @@ void RoomBase::RoomBase_move()
             Flg_off(Sys.roomFlag, ROOM_FLAG_LOSE);
         }
     }
+    /* The victory: when its last message has been shown, the cutscene of the player starts. */
     if (Flg_ck(Sys.roomFlag, ROOM_FLAG_WIN_MSG) && !Flg_ck(Sys.roomFlag, ROOM_FLAG_CLEAR_EVT)) {
         if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(winCkMsg)) {
             Flg_on(Sys.roomFlag, ROOM_FLAG_CLEAR_EVT);
@@ -1347,6 +1360,8 @@ void RoomBase::check_Event()
     }
 }
 
+/* Runs an event from the fade to black until the battle goes on, one frame per call; returns 0 when it has finished. An
+   event without cutscene and camera has no states: its three functions run at once. */
 int RoomBase::move_Event(cREvt *evt, u8 last)
 {
     if (!evt)

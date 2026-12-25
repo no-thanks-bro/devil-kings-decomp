@@ -132,16 +132,17 @@ r005::~r005()
 {
 }
 
+/* When the player comes near a unit, FLAG_UNIT makes the next ambush appear. Shimadsu is hidden until his event. */
 void r005::r_Initialize()
 {
     set_All_Event_Num(7);
-    set_Event(FLAG_EVT_HIT_A, &evHitA, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_HIT_B, &evHitB, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_EVT_HIT_C, &evHitC, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_EVT_HIT_A, &evHitA, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_HIT_B, &evHitB, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_EVT_HIT_C, &evHitC, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Event(FLAG_BOSS_APPEAR, &evBossAppear, 2094, 2354, NULL);
-    set_Event(FLAG_BOSS_DIE, &evBossDie, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_BOSS_APPROACH, &evBossApproach, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_BOSS_DIE, &evBossDie, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_WIN, &evWin, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
+    set_Event(FLAG_BOSS_APPROACH, &evBossApproach, cREvt::EVT_NONE, cREvt::EVT_NONE, NULL);
     set_Evt_Spflag(FLAG_BOSS_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
     set_Evt_Spflag(FLAG_WIN, cREvt::SPFLAG_LAST_EVENT, 1);
 

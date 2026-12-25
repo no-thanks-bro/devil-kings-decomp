@@ -117,6 +117,8 @@ void cPl05::CreateWeapon()
     }
 }
 
+/* Where his attacks differ from what commonInitialize() has set. The special attacks 0 and 3 and the super combo hit
+   allies too, but without damage; special attack 2 sets the enemies on fire (ATK_FLAG_HINOTAMA). */
 void cPl05::Initialize()
 {
     field_0x23c = 0;
@@ -203,6 +205,8 @@ void cPl05::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
+/* One light attack of a combo of eight, with an effect at the frame that PL_SEQ_EFF marks: which one depends on whether
+   there is water in front of him. */
 void cPl05::r1_lAttack()
 {
     switch (rno2) {

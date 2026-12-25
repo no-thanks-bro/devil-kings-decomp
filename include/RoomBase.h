@@ -264,6 +264,8 @@ public:
 
     RoomBase();
     virtual ~RoomBase();
+    /* Fills the lists of the room: its events (cutscene and camera, EVT_NONE = none), the conditions that start them, the messages
+       of the start, the routes and the spawn points. Also hides the models of the open gates. */
     virtual void r_Initialize() = 0;
     virtual void r_Release() = 0;
     virtual void r_Move() = 0;

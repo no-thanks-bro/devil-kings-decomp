@@ -157,6 +157,8 @@ cPl15::~cPl15()
 {
 }
 
+/* Besides the two shurikens: the three doubles (WEP_KAGE), the bird (WEP_WING), and pieces of armor if special attack 5
+   is equipped. */
 void cPl15::CreateWeapon()
 {
     u16 id0;
@@ -208,6 +210,8 @@ void cPl15::CreateWeapon()
     }
 }
 
+/* Where her attacks differ from what commonInitialize() has set. Special attack 4, the whirlwind, hits allies too, but
+   without damage; the special attacks 2 and 3 stun. */
 void cPl15::Initialize()
 {
     field_0x23c = 0;

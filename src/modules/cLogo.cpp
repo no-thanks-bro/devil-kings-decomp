@@ -103,6 +103,8 @@ void cLogo::release()
     }
 }
 
+/* Shows the three logos one after the other: 30 frames of fading in, 120 of waiting, 30 of fading out. The start button
+   ends the waiting and makes the fading twice as fast. rgba[3] is the opacity; fadeSpeed below 0 = the logo fades out. */
 void cLogo::move()
 {
     f32 fadeTime = 30.0f;
