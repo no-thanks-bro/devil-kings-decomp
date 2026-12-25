@@ -1,3 +1,5 @@
+/* The player in a battle: creates him with his weapon and loads his files and sounds; the effects of his three items, the
+   experience that he gains. */
 #include "cObj.h"
 #include "cPlCtrl.h"
 #include "cCockpit.h"
@@ -15,14 +17,14 @@
 
 #define SOURCE_FILE "D:/muhon/prog/cPlCtrl.cpp"
 
-/* A file that a character needs only together with a skill. */
+/* A file that a character needs only for one special attack. */
 struct WEAPON_FILE
 {
     int id;    /* 0x0: eEmId, -1 = the end */
     u32 ryuha; /* 0x4 */
 };
 
-/* The first of the files that belong to the 22 characters. */
+/* The first file of each kind; every character has one. */
 enum
 {
     FILE_PL_PARAM = 0xF67,
@@ -33,7 +35,7 @@ enum
 
 static int moveCount = 0;
 
-/* For the characters that need none; then one table for each of the others, named by the number of the character. */
+/* For the characters that need none; after it one table for each of the others, named after the number of the character. */
 static WEAPON_FILE WeaponFileNone[] = {
     { -1, 0 }
 };
@@ -111,7 +113,7 @@ static WEAPON_FILE WeaponFile15[] = {
     { -1, 0 }
 };
 
-/* The files that a skill needs, for each character. */
+/* The files for the special attacks of each character. */
 static WEAPON_FILE *WeaponFileTbl[] = {
     WeaponFile00,
     WeaponFile01,
@@ -305,7 +307,7 @@ void cPlCtrl::release()
     delete pPl;
 }
 
-/* Loads what the weapons of a character need besides his own files; plId: one of the 22 characters, or EM_ID_PL_TOP + his number. */
+/* Loads what the weapons of a character need in addition to his own files. plId: one of the 22 characters, or EM_ID_PL_TOP + his number. */
 void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
 {
     u32 ryuha[2] = { ryuha0, ryuha1 };
@@ -469,7 +471,7 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
     }
 }
 
-/* Loads the files that the two skills need. */
+/* Loads the files for the special attacks: all of them for the player, only those for the two in ryuha for an enemy. */
 void cPlCtrl::LoadWeapon(eEmId plId, u32 *ryuha)
 {
     int isEnemy = 0;
@@ -515,7 +517,7 @@ VEC *cPlCtrl::getPlAng()
     return &pPl->ang;
 }
 
-/* Shows that the player can get on the horse next to him. */
+/* Shows whether the player can get on the horse next to him. */
 void cPlCtrl::umaRideCk()
 {
     u32 kind;
@@ -535,13 +537,13 @@ static inline u32 loadBank(u32 fileNo)
     return SndSE.bankLoadRequest(fileNo, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT);
 }
 
-/* Each skill has three files of sounds. */
+/* Each special attack has three sound files. */
 static inline u32 loadRyuhaBank(u32 topFileNo, u32 ryuha)
 {
     return SndSE.bankLoadRequest(topFileNo + ryuha * 3, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT);
 }
 
-/* The sounds of the player and of the characters that the computer moves. */
+/* Loads the sounds of the player and of the characters controlled by the AI. */
 void cPlCtrl::PlEm_SEDataLoad()
 {
     u32 coreBank[] = {
@@ -618,7 +620,7 @@ void cPlCtrl::set_PlEquipSet(u16 no, s16 item, u8 value)
     equip[no].value = value;
 }
 
-/* The sets of three items, by PL_EQUIP_... that all three together give. Each piece is one bit. */
+/* The sets of three items, named after the PL_EQUIP that a complete set gives. Each item is one bit. */
 enum
 {
     EQUIP_SET_SPEED,
@@ -636,7 +638,7 @@ enum
     EQUIP_SET_ALL = 0x7
 };
 
-/* Works out what the three items do; three pieces of one set have an effect of their own. */
+/* Calculates the effects of the three equipped items; a complete set of three has its own effect. */
 void cPlCtrl::setPlEquipData()
 {
     u8 set[EQUIP_SET_MAX];
@@ -847,7 +849,7 @@ void cPlCtrl::setPlEquipData()
             set[EQUIP_SET_NO_GUARD] |= 4;
             break;
         case PL_ITEM_MEDAL_OF_VALOR:
-            setPlEquipBit(40); /* nothing asks for it */
+            setPlEquipBit(40); /* never checked */
             break;
         case PL_ITEM_BOTTOM_LOTTERY_TICKET_FRAGMENT:
             set[EQUIP_SET_ONE_HIT] |= 1;
@@ -1052,7 +1054,7 @@ void cPlCtrl::addExp()
     addExpEventNum = 0;
 }
 
-/* What the three items cost or bring. */
+/* Sets the reward or the cost of each of the three items. */
 void cPlCtrl::calcEqExp()
 {
     int price[80] = {
@@ -1103,7 +1105,7 @@ void cPlCtrl::calcEqExp()
     }
 }
 
-/* Is there an effect of three pieces that brings experience by itself? */
+/* With the complete set for PL_EQUIP_ONE_HIT the set alone gives a reward. Returns whether it is complete. */
 int cPlCtrl::ck_ck3_exp()
 {
     struct

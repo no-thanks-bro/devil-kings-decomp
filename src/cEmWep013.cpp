@@ -1,3 +1,4 @@
+/* What some enemies have on their backs: the kite or the wings of a flying ninja, wings of a general, a banner. */
 #include "cObj.h"
 #include "cEmWep013.h"
 #include "caplib.h"
@@ -5,7 +6,7 @@
 #include "cGame.h"
 #include "cRoom.h"
 
-/* How the wings and the flag beat: see wingPlus and wingAccl */
+/* How the wings and the banner move: see wingPlus and wingAccl */
 static f32 houAcclUp = 1.0f;
 static f32 houAcclDown = 0.4f;
 static f32 houRateY = 0.6f;
@@ -32,7 +33,6 @@ void cEmWep013::move()
     }
 }
 
-/* What an enemy has on its back: wings that beat, or a flag. */
 void cEmWep013::emWepR0_move()
 {
     if (!oyaPtr)
@@ -90,11 +90,11 @@ void cEmWep013::emWepR0_move()
     }
 }
 
-/* It flies away on its own. */
+/* The ninja has landed: the kite flies away on its own. */
 void cEmWep013::emWepR0_die()
 {
     switch (rno1) {
-    case 0: /* leaves the back; WING_KIND_HOU is hidden already and goes on to 2 */
+    case 0: /* leaves the back; WING_KIND_HOU is hidden already and continues with 2 */
         flyMove[0] = 0.0f;
         flyMove[1] = 0.0f;
         flyMove[2] = -0.02f;
@@ -104,7 +104,7 @@ void cEmWep013::emWepR0_die()
         if (wingKind == WING_KIND_HOU)
             rno1 = 2;
         /* fall through */
-    case 1: /* flies up backwards; after 60 frames it is hidden */
+    case 1: /* flies up and backwards; after 60 frames it is hidden */
         VEC move;
         MTX rot;
 

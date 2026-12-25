@@ -50,8 +50,8 @@ Look again with `python3 process/notes/style.py form | words | consts | values |
 
 **How far the comments are read (headers)**
 - Done: all headers of the engine, menus' base (SSCommon, SSWk, cId*, cMsgManager), cockpit base (cCockpit, cCockpitParts), sound, libraries, effects, scenery, rooms' base (RoomBase,
-  cRoom, cEvent), cGame, cEnemy, cEnemyHuman, cEmBase, cPl, cPlCtrl, cPlMain, cTobiBase, cTobiCtrl.
-- Open: cEmCtrl.h, cEmGroupInfo.h, cEmWep*.h, cEm02 to cEm35; cPl00 to cPl20, cEPl*, cPlWep*; r000 to r012; CockpitParts_*.h; the screens (cStageSelect, cRoomResult,
+  cRoom, cEvent), cGame, cEnemy, cEnemyHuman, cEmBase, cPl, cPlCtrl, cPlMain, cTobiBase, cTobiCtrl, cEm02 to cEm35, cEmWep*.
+- Open: cEmCtrl.h, cEmGroupInfo.h, cPl00 to cPl20, cEPl*, cPlWep*; r000 to r012; CockpitParts_*.h; the screens (cStageSelect, cRoomResult,
   cWeaponSelect, cMissionAccomplishment, cPlayerSelect, cOption, cGallery, cMemoryCard, cTitle, cLogo, cBootPadCheck, cComboReward*); emlMemMap.h, move.h, db*.h.
 - Names that are the wrong word (not changed): `cOriginParts::texEachPicture` (each frame), `SSWk::pictureW` (width of the image), `beatenLordFlag` (defeated),
   `cFILTER::behindOt` is right, but its values are "1 = drawn early".
@@ -67,8 +67,6 @@ Look again with `python3 process/notes/style.py form | words | consts | values |
 - Japanese words: `docs/names.md`, not in a comment.
 
 **By file, once its lane is done**
-- cEffPar, cEffSrp: drop LEFT, RIGHT, TOP, BOTTOM, NEAR_CLIP, SCREEN_X, SCREEN_Y for `EFF_CLIP_...`, `EFF_ASPECT_X/Y` (cEffCom.h); `2048.0f - 256.0f` and
-  `2048.0f - 112.0f` are `SCREEN_LEFT`, `SCREEN_TOP`. cEffPar: `include_asm.h` goes when nothing needs it.
 - cPl02 to cPl06, cPl14 to cPl20: own names for effects that are in `EFF_COM`: 0x190 `SP_COMBO_LOOP`, 0x1F6 `SP_COMBO_BODY`, 0x1F7 `SP_COMBO`, 0xBE `LAND`,
   0x1AB `LAND_WATER`. Add their numbers to FILES of `process/notes/effcom.py` and run it. 0x21D stands in cPl02, cPl03 and cPl15 under two names.
 - cPl03, cPl04: `...EffTime` is `...EffTimer` (as in cPl02, cPl06, cPl14, cPl13); the member tameTime of cPl01 and cPl12 stays alike.

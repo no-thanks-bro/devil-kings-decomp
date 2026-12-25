@@ -1,9 +1,10 @@
+/* The rock that an EM_TYPE_IWA holds. While a rock is in the air (EM_ID_TAMA_IWA), this one is hidden; it breaks when its owner dies. */
 #include "cEmWep003.h"
 #include "cEmCtrl.h"
 #include "cEffSys.h"
 #include "cEmBase.h"
 
-/* The motions: one for each thing that its enemy does */
+/* The motions, one for each state of its owner */
 enum
 {
     MOT_WAIT = 0,
@@ -27,14 +28,14 @@ void cEmWep003::move()
     }
 }
 
-/* The rock in the hand of an EM_TYPE_IWA: it moves with his motions. */
+/* Moves along with the motions of its owner. */
 void cEmWep003::emWepR0_move()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0: /* he stands */
+    case 0: /* the owner stands */
         motion.setMotion(motionPtr, MOT_WAIT, NULL, 0, NULL, MOT_WAIT, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
@@ -46,7 +47,7 @@ void cEmWep003::emWepR0_move()
         if (oyaPtr->rno1 == cEmBase::R1_B_ATK01)
             rno2++;
         break;
-    case 2: /* he throws */
+    case 2: /* the owner throws */
         motion.setMotion(motionPtr, MOT_B_ATK01, NULL, 0, NULL, MOT_B_ATK01, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         setMotionSpeed(this, 1.5f);
         rno2++;
@@ -57,7 +58,7 @@ void cEmWep003::emWepR0_move()
         if (oyaPtr->rno1 == cEmBase::R1_S_ATK01)
             rno2++;
         break;
-    case 4: /* he takes the next rock */
+    case 4: /* the owner picks up the next rock */
         motion.setMotion(motionPtr, MOT_S_ATK01, NULL, 0, NULL, MOT_S_ATK01, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         setMotionSpeed(this, 1.5f);
         rno2++;
@@ -68,7 +69,7 @@ void cEmWep003::emWepR0_move()
         if (oyaPtr->rno1 == cEmBase::R1_WAIT00)
             rno2 = 0;
         break;
-    case 6: /* he turns */
+    case 6: /* the owner turns */
         motion.setMotion(motionPtr, MOT_MOVE, NULL, 0, NULL, MOT_MOVE, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */

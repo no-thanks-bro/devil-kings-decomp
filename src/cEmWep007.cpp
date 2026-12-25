@@ -1,3 +1,4 @@
+/* The wooden box on the back of an EM_TYPE_NIGE; it breaks when its owner dies. */
 #include "cEmWep007.h"
 #include "cEmCtrl.h"
 #include "cEffSys.h"

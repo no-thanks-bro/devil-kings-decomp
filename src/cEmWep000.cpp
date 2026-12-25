@@ -1,3 +1,4 @@
+/* The swords, spears, bows, guns, horns and ninja blades of the soldiers and generals. */
 #include "cEmWep000.h"
 #include "cEmCtrl.h"
 #include "cEmBase.h"
@@ -17,14 +18,14 @@ void cEmWep000::move()
     }
 }
 
-/* It plays the same motion as its enemy. */
+/* Plays the motion with the same number as that of its owner. */
 void cEmWep000::emWepR0_move()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0: /* begins the motion of its enemy, or the motion 0 where it has none for it */
+    case 0: /* starts the motion of its owner, or the motion 0 if it has none with that number */
         if (oyaPtr)
             motNo = oyaPtr->motion.motion[MOTION_HALF_0].motionNo;
         else
@@ -36,7 +37,7 @@ void cEmWep000::emWepR0_move()
         motion.setMotion(motionPtr, motNo, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 1: /* moves with him; he begins another motion = 0, he is dead = R0_DIE or 2 */
+    case 1: /* moves with its owner; when he starts another motion = 0, when he is dead = R0_DIE or 2 */
         if (oyaPtr) {
             if (oyaPtr->get_motStopTimer() == 0) {
                 if (motion.moveMotion()) {
@@ -66,7 +67,7 @@ void cEmWep000::emWepR0_move()
             }
         }
         break;
-    case 2: /* he is dead: stays in his hand */
+    case 2: /* the owner is dead: stays in his hand */
         if (oyaPtr) {
             if (oyaPtr->get_motStopTimer() == 0) {
                 motion.moveMotion();
@@ -80,7 +81,7 @@ void cEmWep000::emWepR0_move()
     }
 }
 
-/* Its enemy is dead: it flies up out of his hand and falls down. */
+/* The owner is dead: the weapon flies up out of his hand and falls down. */
 void cEmWep000::emWepR0_die()
 {
     VEC move;

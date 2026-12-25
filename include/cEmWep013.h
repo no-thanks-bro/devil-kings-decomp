@@ -10,10 +10,10 @@ class cEmWep013 : public cEmWep
 public:
     enum /* wingKind */
     {
-        WING_KIND_FLY = 0,      /* of a ninja in the air: it stays behind when he comes down */
-        WING_KIND_HOU = 1,      /* of the ninjas of ARMY_HOUJO */
-        WING_KIND_AKE = 2,      /* of two kinds of generals of ARMY_AKECHI */
-        WING_KIND_HATA = 3      /* a flag */
+        WING_KIND_FLY = 0,      /* the kite of a flying ninja; it flies away when he lands */
+        WING_KIND_HOU = 1,      /* the wings of the ninjas of ARMY_HOUJO */
+        WING_KIND_AKE = 2,      /* the wings of two kinds of generals of ARMY_AKECHI */
+        WING_KIND_HATA = 3      /* the banner on the back of a soldier with a horn */
     };
 
     virtual void move();
@@ -29,10 +29,10 @@ public:
 
     cEmBase *owner;      /* 0x6D0: only for WING_KIND_FLY and WING_KIND_HOU */
     u8 field_0x6d4[0xC]; /* 0x6D4: padding */
-    VEC flyMove;         /* 0x6E0: how far it flies in a frame when its enemy is dead */
-    VEC wingPos;         /* 0x6F0: where its second part is without the beating */
-    f32 wingPlus;        /* 0x700: how far the part is from there */
-    f32 wingAccl;        /* 0x704: what wingPlus gains in a frame */
+    VEC flyMove;         /* 0x6E0: movement per frame after its owner has landed */
+    VEC wingPos;         /* 0x6F0: rest position of the second joint */
+    f32 wingPlus;        /* 0x700: distance of that joint from its rest position */
+    f32 wingAccl;        /* 0x704: change of wingPlus per frame */
     u8 wingKind;         /* 0x708 */
     /* size 0x710 */
 };

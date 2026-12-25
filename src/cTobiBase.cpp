@@ -1,3 +1,5 @@
+/* The projectiles of the players and the enemies: arrows, bullets, rocks, bombs, and what special attacks send out. The eEmId
+   decides about speed, range and MOVE, the way in which a projectile moves. cTobiCtrl creates them. */
 #include "cObj.h"
 #include "cTobiBase.h"
 #include "AtariCtrl.h"
@@ -20,8 +22,8 @@
 enum
 {
     EFF_IWA_SMOKE = 0x7,
-    EFF_BOMB_FIRE = 0xA, /* the bomb burns */
-    EFF_BROKEN = 0x1E, /* it was struck down */
+    EFF_BOMB_FIRE = 0xA, /* the fire of a burning bomb */
+    EFF_BROKEN = 0x1E, /* a projectile that was destroyed by an attack */
     EFF_DENJIN = 0x21,
     EFF_DENJIN_SPARK = 0x24,
     EFF_DENJIN_SPARK_2 = 0x25,
@@ -30,7 +32,7 @@ enum
     EFF_DENJIN_WEP = 0x83, /* from the weapon to the ball */
     EFF_YUMI = 0xB0,
     EFF_BAKUHATU_GROUND = 0x108,
-    EFF_PL07_ARROW = 0x144, /* + atk.no: for each step of the attack another one */
+    EFF_PL07_ARROW = 0x144, /* + atk.no: a different one for each step of the attack */
     EFF_ARROWRAIN_UP = 0x145,
     EFF_ARROW_TAME = 0x14C,
     EFF_LIGHTNING = 0x14F,
@@ -42,7 +44,7 @@ enum
     EFF_KANTSU_HIT = 0x183,
     EFF_ARROW_FULL = 0x18A,
     EFF_IWA_GROUND = 0x192,
-    EFF_IWA_WATER = 0x1AA, /* it falls into water */
+    EFF_IWA_WATER = 0x1AA, /* the rock falls into water */
     EFF_ARROWRAIN_START = 0x234,
     EFF_ARROWRAIN = 0x235,
     EFF_ARROWRAIN_HIT = 0x236,
@@ -80,7 +82,7 @@ enum
     SE_IWA = 0xD4
 };
 
-/* The sounds of the players, each in the bank that stands beside it */
+/* The sounds of the players; get_plSeBankNo() gives the bank of each */
 enum
 {
     SE_PL07_LIGHTNING = 1,
@@ -110,8 +112,8 @@ void cTobiBase::Release()
 {
 }
 
-/* em is going to shoot it: how fast it is, how it moves, how large it is. no = the part of em that holds it; for
-   EM_ID_TAMA_OFFENCE and EM_ID_TAMA_STRAIGHT the part from which it starts. */
+/* Sets speed, path and size of the projectile that em is going to shoot. no = the joint of em that holds it; for
+   EM_ID_TAMA_OFFENCE and EM_ID_TAMA_STRAIGHT the joint from which it starts. */
 void cTobiBase::Init(cEnemy *em, u8 no)
 {
     owner = em;
@@ -132,7 +134,7 @@ void cTobiBase::Init(cEnemy *em, u8 no)
         moveKind = MOVE_PARABOLA;
         attachParent(em, no);
         if ((*getEmflg() & EMFLG_PL_SELF) == 0 && (*getEmflg() & EMFLG_PL_WEP) == 0) {
-            /* in the hand of an enemy */
+            /* held by an enemy */
             pos[0] = -1.0f;
             pos[2] = -0.5f;
             ang[1] = -PI * 0.6f;
@@ -274,7 +276,7 @@ void cTobiBase::Init(cEnemy *em, u8 no)
         moveKind = MOVE_PARABOLA;
         attachParent(em, no);
         if ((*getEmflg() & EMFLG_PL_SELF) == 0 && (*getEmflg() & EMFLG_PL_WEP) == 0) {
-            /* in the hand of an enemy */
+            /* held by an enemy */
             pos[0] = -1.0f;
             pos[2] = -0.5f;
             ang[1] = -PI * 0.6f;
@@ -345,7 +347,7 @@ void cTobiBase::Init(cEnemy *em, u8 no)
     }
 }
 
-/* It is let go with the blow data, towards the point to (NULL: where data.mat looks) or em. */
+/* Shoots the projectile with the attack data in data, at the point to (NULL: in the direction of data.mat) or at em. */
 void cTobiBase::Shot_Init(TOBI_ATTACK_DATA &data, MTX to, cEnemy *em, u8 kind)
 {
     state = STATE_SHOT;
@@ -383,7 +385,7 @@ int cTobiBase::Move()
                     timer = 5;
                     effect_sys.emi_set(EFF_ARROW_TAME, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 }
-                if (dynamic_cast<cPl *>(owner)->timer4) { /* cPl07: charged in full */
+                if (dynamic_cast<cPl *>(owner)->timer4) { /* cPl07: fully charged */
                     effTimer %= 4;
                     if (effTimer == 0)
                         effect_sys.emi_set(EFF_ARROW_FULL, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
@@ -444,7 +446,8 @@ static inline f32 *getAng(cEnemy *em)
     return em->ang;
 }
 
-/* It has been let go: its direction, its effect, its sound. What createYarareAtWork() is called for can be struck down. */
+/* The projectile was shot: sets its direction and starts its effect and sound. Attacks can destroy the ones for which
+   createYarareAtWork() is called. */
 void cTobiBase::ShotInitSub()
 {
     MTX rot;
@@ -483,7 +486,7 @@ void cTobiBase::ShotInitSub()
         break;
     case EM_ID_TAMA_PL07_BIGARROW:
         detach_SetPos();
-        /* four of them, side by side */
+        /* four arrows next to each other */
         ang[1] = Adjust_theta(ang[1] + (-45.0f + shotKind * 30.0f) * (PI / 180.0f));
         if (target) {
             isHoming = 1;
@@ -509,7 +512,7 @@ void cTobiBase::ShotInitSub()
         detach_SetPos();
         copyVec(ang, getAng(owner));
         ang[0] = Adjust_theta(-30.0f * (PI / 180.0f));
-        f32 speed[6] = {2.0f, 3.0f, 4.0f, 3.0f, 8.0f, 2.0f}; /* for each kind: degrees that it sinks in a frame, syosoku */
+        f32 speed[6] = {2.0f, 3.0f, 4.0f, 3.0f, 8.0f, 2.0f}; /* for each kind: degrees that it turns downwards per frame, syosoku */
         targetPos[0] = speed[shotKind * 2];
         syosoku = speed[shotKind * 2 + 1];
         break;
@@ -568,19 +571,19 @@ void cTobiBase::ShotInitSub()
     case EM_ID_TAMA_PL07_RYUHA1:
         detach_SetPos();
         if (shotKind != 0xFF) {
-            /* rounds of four, each round turned a little */
+            /* rounds of four, each round turned a little further */
             int step = shotKind / 4;
             int turn = shotKind % 4;
             ang[0] = -75.0f * (PI / 180.0f);
             ang[1] = Adjust_theta((turn * 90.0f + step * 60.0f) * (PI / 180.0f));
-        } else { /* the first one, alone */
+        } else { /* the first one is alone */
             ang[0] = -85.0f * (PI / 180.0f);
             ang[1] = getAng(owner)[1];
         }
         effect_sys.emi_set(EFF_PL07_RYUHA1, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         break;
     case EM_ID_KAWARIMI:
-        /* it falls from above to the place of its owner */
+        /* falls from above to the position of its owner */
         cParts::scale[2] = 0.3f;
         copyVec(pos, getPos(owner));
         ang[0] -= PI / 2;
@@ -629,7 +632,7 @@ void cTobiBase::ShotInitSub()
     case EM_ID_TAMA_HADOUKEN: {
         timer = 0;
         ang[0] = 0.0f;
-        /* the longer it was charged, the slower it is and the longer it stays */
+        /* the longer the charge, the slower it flies and the longer it lasts */
         int n = shotKind << 1;
         if (n == 0)
             n = 1;
@@ -644,7 +647,7 @@ void cTobiBase::ShotInitSub()
         cPlWep *wep = dynamic_cast<cPl *>(owner)->plWep[2];
         VEC line = {0.0f, 5.0f, 0.0f, 1.0f};
         VEC flat;
-        /* it flies on in the direction from one part of the weapon to the next */
+        /* flies in the direction from one joint of the weapon to the next */
         MTX *mat = (MTX *)wep->getPartsPtr(timer)->getWMat2();
         MTX *mat2 = (MTX *)wep->getPartsPtr(timer - 1)->getWMat2();
         copyVec(pos, (*mat)[3]);
@@ -683,7 +686,7 @@ void cTobiBase::ShotInitSub()
     case EM_ID_TAMA_STRAIGHT: {
         cPl *pl = dynamic_cast<cPl *>(owner);
         copyVec(pos, pl->getPartsPtr(timer)->getWMat2()[3]);
-        /* for each step of the attack, for each shot: the angles in degrees, y from where its owner looks */
+        /* for each step of the attack and each shot: the angles in degrees, y relative to the direction of the owner */
         VEC lv1[2] = {{0.0f, 5.0f, 0.0f, 1.0f}, {0.0f, -5.0f, 0.0f, 1.0f}};
         VEC lv2[2] = {{0.0f, 10.0f, 0.0f, 1.0f}, {0.0f, -10.0f, 0.0f, 1.0f}};
         VEC lv3[3] = {{0.0f, 5.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, -10.0f, 0.0f, 1.0f}};
@@ -700,12 +703,12 @@ void cTobiBase::ShotInitSub()
         PartsWorldCalc();
         effect_sys.emi_set(EFF_STRAIGHT, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-        if (atk.no >= 8) /* the last step goes through everybody */
+        if (atk.no >= 8) /* the last step passes through everybody */
             moveKind = MOVE_KANTSU;
         break;
     }
     case EM_ID_TAMA_PL01_L2ATK: {
-        /* for each step of the attack, for each shot: x of its start, the angle y in degrees, z of its start */
+        /* for each step of the attack and each shot: x of its start, the angle y in degrees, z of its start */
         VEC lv1[1] = {{-3.0f, 5.0f, 10.0f, 1.0f}};
         VEC lv2[1] = {{3.0f, -5.0f, 6.0f, 1.0f}};
         VEC lv3[1] = {{-2.0f, 5.0f, 3.0f, 1.0f}};
@@ -735,7 +738,7 @@ void cTobiBase::ShotInitSub()
         break;
     }
     case EM_ID_TAMA_TAIKI_2: {
-        /* by shotKind: far in front of its owner, in front, above him */
+        /* by shotKind: far in front of the owner, in front, above */
         VEC ofs[3] = {{0.0f, 0.0f, 19.0f, 1.0f}, {0.0f, 12.0f, 12.0f, 1.0f}, {0.0f, 12.0f, 2.0f, 1.0f}};
         VEC point;
         VEC from;
@@ -789,7 +792,7 @@ void cTobiBase::ShotInitSub()
     }
 }
 
-/* Its place and its direction: those of mat, or from there to the point to. */
+/* Sets position and direction: those of mat, or from there to the point to. */
 void cTobiBase::set_ShotPos(MTX *mat, MTX to)
 {
     if (!to) {
@@ -806,7 +809,7 @@ void cTobiBase::set_ShotPos(MTX *mat, MTX to)
     copyVec(startPos, pos);
 }
 
-/* Its owner lets it go: it flies on from where it was held. */
+/* The owner lets go of the projectile; it flies on from where it was held. */
 void cTobiBase::detach_SetPos()
 {
     capVu0UnitVector(pos);
@@ -875,7 +878,7 @@ int cTobiBase::Move_Base()
     return 0;
 }
 
-/* Ends the effect that flies with it. */
+/* Ends the effect that is attached to the projectile. */
 void cTobiBase::TB_del_eff()
 {
     switch (getId()) {
@@ -941,7 +944,7 @@ void cTobiBase::TB_del_eff()
     }
 }
 
-/* Whether a blow has struck it down. */
+/* Returns whether an attack has destroyed the projectile. */
 int cTobiBase::check_damage()
 {
     if (!yarare)
@@ -949,7 +952,7 @@ int cTobiBase::check_damage()
     return isDamaged() != 0;
 }
 
-/* The angles x and y of mat. */
+/* Returns the angles x and y of mat in out. */
 void cTobiBase::CalculateAngle_mat(f32 *out, MTX mat)
 {
     out[0] = atan2f(sqrtf(mat[2][0] * mat[2][0] + mat[2][2] * mat[2][2]), mat[2][1]) - PI / 2;
@@ -965,7 +968,7 @@ void cTobiBase::CalculateAngle_mat(f32 *out, MTX mat)
     out[1] = Adjust_theta(out[1]);
 }
 
-/* Turns it into the direction x, y, z. */
+/* Turns the projectile to the direction x, y, z. */
 void cTobiBase::CalculateAngle(f32 x, f32 y, f32 z)
 {
     ang[0] = -atan2f(y, sqrtf(x * x + z * z));
@@ -989,7 +992,7 @@ void cTobiBase::Tobi_SetPos(MTX mat)
 void cTobiBase::Tobi_SetTargetPos(MTX mat, f32 *to)
 {
     VEC dir = {0.0f, 0.0f, 0.0f, 1.0f};
-    f32 up = 0.0f; /* so much it has to rise to come down at to */
+    f32 up = 0.0f; /* how much it has to rise so that it comes down at to */
 
     sceVu0ApplyMatrix(pos, mat[0], dir);
     capVu0SubVectorXYZ(dir, to, pos);
@@ -1013,7 +1016,7 @@ void cTobiBase::Tobi_SetTargetPos(MTX mat, f32 *to)
     }
 }
 
-/* Whether a and b are nearer to each other than dist. */
+/* Returns whether the distance between a and b is less than dist. */
 int cTobiBase::CheckDistance(f32 *a, f32 *b, f32 dist)
 {
     VEC diff;
@@ -1076,7 +1079,7 @@ int cTobiBase::Tobi_AtkCk_Sub(f32 *start, f32 *end)
     return Attack_ck_tama(*this, owner, start, end, atk) != 0;
 }
 
-/* Tobi_AtkCk() at several heights of its own. */
+/* Tobi_AtkCk() at several heights above the origin of the projectile. */
 int cTobiBase::Tobi_UpDown_AtkCk(f32 *height, u16 num)
 {
     VEC offset;
@@ -1130,11 +1133,11 @@ int cTobiBase::Tobi_Pl07Lightning_AtkCk()
     return 0;
 }
 
-/* Whether something of the stage has stopped it, or it has flown as far as it gets. old = its place in the last frame. */
+/* Returns whether an obstacle has stopped the projectile or it has reached its range. old = its position in the previous frame. */
 int cTobiBase::Tobi_ScrCk(f32 *old)
 {
-    /* Half of the arrows look only in every second frame. A slip: what is between the two places of the other frame does
-       not stop them. */
+    /* A slip: half of the arrows are checked only in every second frame, and only from the previous position. They
+       pass through what is on the way of the frame between. */
     if (getId() == EM_ID_TAMA_YUMI || getId() == EM_ID_TAMA_EM24_ARROW) {
         if ((u32)Game.get_pRoom()->gameFrameCnt % 2 == 1 && uniqueId % 2)
             return 0;
@@ -1167,7 +1170,7 @@ int cTobiBase::Tobi_ScrCk(f32 *old)
     return !CheckDistance(pos, startPos, maxDist);
 }
 
-/* Whether it has hit somebody or something. */
+/* Returns whether the projectile has hit somebody or an obstacle. */
 int cTobiBase::Tobi_EndCk(f32 *old)
 {
     if (Tobi_AtkCk() == 1 || Tobi_ScrCk(old) == 1) {
@@ -1218,7 +1221,7 @@ int cTobiBase::Straight_move()
     return 0;
 }
 
-/* It stays where it is, without a model, and hits whoever is there. */
+/* Stays in its place, invisible, and hits everybody there. */
 int cTobiBase::Taiki_move()
 {
     Hide();
@@ -1240,7 +1243,7 @@ int cTobiBase::Taiki_move()
     return 0;
 }
 
-/* A rock: it breaks on the ground, on a wall and at Tadakatsu, and its pieces hit too. */
+/* A rock: breaks on the ground, on a wall and when it hits Tadakatsu; the pieces hit too. */
 int cTobiBase::Iwa_move()
 {
     VEC old;
@@ -1276,7 +1279,7 @@ int cTobiBase::Iwa_move()
             effTimer--;
         }
         if (Tobi_AtkCk() == 1) {
-            /* it goes through everybody but him */
+            /* it passes through everybody else */
             for (u16 i = 0; i < atkHitEmNum; i++) {
                 cEnemyHuman *em = getAtkHitEmPtr(i);
                 if (em->getId() == LORD_TADAKATSU || em->getId() == EM_ID_PL_TOP + LORD_TADAKATSU)
@@ -1304,7 +1307,7 @@ int cTobiBase::Iwa_move()
             up[1] = 1.0f;
             up[2] = 0.0f;
             up[3] = 1.0f;
-            if (sceVu0InnerProduct(up, normal) > 0.7f) { /* ground, not a wall */
+            if (sceVu0InnerProduct(up, normal) > 0.7f) { /* the ground, not a wall */
                 if (flag & FLOOR_WATER)
                     effect_sys.emi_set(EFF_IWA_WATER, pos, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 else
@@ -1332,7 +1335,7 @@ int cTobiBase::Iwa_move()
     return 0;
 }
 
-/* The large arrow turns to its target and explodes where it hits. */
+/* The large arrow turns towards its target and explodes where it hits. */
 int cTobiBase::Pl07_bigarrow_move()
 {
     VEC old;
@@ -1408,7 +1411,7 @@ int cTobiBase::Pl07_bigarrow_move()
     return 0;
 }
 
-/* Where it ends, lightning strikes the ground for some time. */
+/* Lightning strikes the ground for 120 frames where the arrow ends. */
 int cTobiBase::Pl07_lightning_move()
 {
     VEC old;
@@ -1463,7 +1466,7 @@ int cTobiBase::Pl07_lightning_move()
     return 0;
 }
 
-/* It turns to its target. Nothing uses it. */
+/* Turns towards its target. Nothing uses it. */
 int cTobiBase::Homing_move()
 {
     VEC to;
@@ -1503,7 +1506,7 @@ int cTobiBase::Homing_move()
     return Tobi_EndCk(old) == 1;
 }
 
-/* It goes through everybody; only the stage stops it. */
+/* Passes through everybody; only an obstacle stops it. */
 int cTobiBase::Kantsu_move()
 {
     VEC old;
@@ -1541,7 +1544,7 @@ int cTobiBase::Kantsu_move()
     return 0;
 }
 
-/* What a ninja leaves in its place: it falls down, tips over, lies there and fades. */
+/* The puppet that a ninja leaves in his place: falls down, tips over, lies there and fades out. */
 int cTobiBase::Drop_move()
 {
     VEC old;
@@ -1598,7 +1601,7 @@ int cTobiBase::Drop_move()
     return 0;
 }
 
-/* A bomb that falls down and explodes after a time. Nothing uses it. */
+/* A bomb that falls down and explodes after a while. Nothing uses it. */
 int cTobiBase::NinBomb_move()
 {
     VEC old;
@@ -1626,7 +1629,7 @@ int cTobiBase::NinBomb_move()
             count = 0;
             rno2++;
         } else {
-            ang[0] -= 0.15f; /* a slip: ang[2] was meant, so this step never ends */
+            ang[0] -= 0.15f; /* a slip: ang[2] is the angle that is checked, so this state never ends */
         }
         copyVec(now, pos);
         step[0] = 0.1f;
@@ -1650,7 +1653,7 @@ int cTobiBase::NinBomb_move()
     return 0;
 }
 
-/* Turns the part 1 of a bomb a little. */
+/* Turns joint 1 of a bomb, the fuse, a little. */
 void cTobiBase::Bomb_line_move()
 {
     MTX rot;
@@ -1672,7 +1675,7 @@ void cTobiBase::Bomb_line_move()
     PartsWorldCalc();
 }
 
-/* It sinks more and more and explodes. */
+/* Turns downwards more and more and explodes. */
 int cTobiBase::Taiho_move()
 {
     VEC old;
@@ -1713,7 +1716,7 @@ int cTobiBase::Taiho_move()
     return 0;
 }
 
-/* It walks ahead over the ground, turns round and round and explodes, at the latest after a time. */
+/* Walks straight ahead, spins around and explodes, when it hits somebody or after a while. */
 int cTobiBase::Xavi_move()
 {
     VEC old;
@@ -1744,7 +1747,7 @@ int cTobiBase::Xavi_move()
             timer = 75;
             count = 0;
             effTimer = 0;
-            moveStep++; /* from XAVI_WALK this is XAVI_STAND: it stands for these 75 frames too */
+            moveStep++; /* from XAVI_WALK this leads to XAVI_STAND: it stands for these 75 frames too */
         }
         break;
     case XAVI_TURN:
@@ -1790,7 +1793,7 @@ int cTobiBase::Xavi_move()
     return 0;
 }
 
-/* Puts it on the ground; whether a wall has stopped it. */
+/* Puts it on the ground. Returns whether a wall has stopped it. */
 int cTobiBase::Xavi_move_sub(f32 *old)
 {
     VEC now;
@@ -1826,7 +1829,7 @@ int cTobiBase::Xavi_move_sub(f32 *old)
     return isWall;
 }
 
-/* A ball of lightning, for as long as its owner keeps up the style. */
+/* A ball of lightning; it lasts 40 frames, or until its owner ends the special attack. */
 int cTobiBase::Denjin_move()
 {
     VEC old;
@@ -1864,7 +1867,7 @@ int cTobiBase::Denjin_move()
     return 0;
 }
 
-/* A bomb: explodes at whatever it hits. */
+/* A bomb: explodes on everything that it hits. */
 int cTobiBase::Bomb_Drop_move()
 {
     VEC old;
@@ -1881,7 +1884,7 @@ int cTobiBase::Bomb_Drop_move()
         step[2] = 5.5f;
         step[3] = 1.0f;
         sceVu0UnitMatrix(rot);
-        sceVu0RotMatrixY(rot, rot, ang[0]); /* GUESS: a slip, X was meant */
+        sceVu0RotMatrixY(rot, rot, ang[0]); /* GUESS: a slip, Y instead of X */
         sceVu0RotMatrixY(rot, rot, ang[1]);
         sceVu0ApplyMatrix(step, rot[0], step);
         capVu0AddVectorXYZ(pos, pos, step);
@@ -1916,7 +1919,7 @@ int cTobiBase::Bomb_Drop_move()
         up[1] = 1.0f;
         up[2] = 0.0f;
         up[3] = 1.0f;
-        if (sceVu0InnerProduct(up, normal) > 0.7f) { /* ground, not a wall */
+        if (sceVu0InnerProduct(up, normal) > 0.7f) { /* the ground, not a wall */
             effect_sys.eff_del(EFF_BOMB_FIRE, cEFF_SYSTEM::EFF_KIND_2, worldMat, this, 0);
             Bomb_atk(pos, atk.power, 20.0f, EFF_BAKUHATU_GROUND);
         } else {
@@ -1928,7 +1931,7 @@ int cTobiBase::Bomb_Drop_move()
     return 0;
 }
 
-/* It explodes at center. */
+/* An explosion at center. */
 void cTobiBase::Bomb_atk(f32 *center, f32 power, f32 range, u32 effect)
 {
     ATK_CK_WORK bomb;
@@ -1947,7 +1950,7 @@ void cTobiBase::Bomb_atk(f32 *center, f32 power, f32 range, u32 effect)
     SndSE.seReq3D(EmCtrl.dmSeBankNo, SE_BAKUHATU, center, 0, 0, 0, 0);
 }
 
-/* A flash that stays in its place: first one blow, then the one of the next step. */
+/* A flash that stays in its place and attacks twice, the second time with the data of the next step. */
 int cTobiBase::Senko_move()
 {
     switch (moveStep) {
@@ -1972,8 +1975,8 @@ int cTobiBase::Senko_move()
     return 0;
 }
 
-/* shotKind 0 is the shot that is seen going up. The others come down after it, each one several times, from the point
-   that they had reached. */
+/* shotKind 0 is the visible shot that flies up. The others follow it and come down several times, each time from the
+   point that they had reached. */
 int cTobiBase::Arrowrain_move()
 {
     switch (moveStep) {
@@ -2022,7 +2025,7 @@ int cTobiBase::Arrowrain_move()
     case ARROWRAIN_DOWN_START: {
         moveStep = ARROWRAIN_DOWN;
         copyVec(pos, targetPos);
-        /* down and sideways, in degrees; the last one is never used */
+        /* downwards and sideways, in degrees; the last one is never used */
         f32 angle[11][2] = {{30.0f, 0.0f},   {75.0f, 0.0f},   {45.0f, 30.0f},  {45.0f, -30.0f},  {45.0f, 90.0f}, {75.0f, 120.0f},
                             {45.0f, 150.0f}, {45.0f, -90.0f}, {75.0f, -120.0f}, {45.0f, -150.0f}, {60.0f, 180.0f}};
         u8 no = (shotKind - 1) % 10;
@@ -2059,7 +2062,7 @@ int cTobiBase::Arrowrain_move()
     return 0;
 }
 
-/* It grows while it rolls over the ground, up to a wall or for a time. */
+/* Rolls over the ground and grows, until it reaches a wall or 50 frames have passed. */
 int cTobiBase::Pl08_snowball_move()
 {
     VEC step = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -2075,7 +2078,7 @@ int cTobiBase::Pl08_snowball_move()
     switch (moveStep) {
     case SNOWBALL_START:
         effTimer = 1;
-        speedY = 4.0f; /* here: how high its middle is above the ground */
+        speedY = 4.0f; /* here: height of its centre above the ground */
         isHitNow = 0;
         moveStep++;
         cParts::scale[0] = 0.1f;
@@ -2197,7 +2200,7 @@ int cTobiBase::Pl08_snowball_move()
     return 0;
 }
 
-/* Puts it on the ground; whether a wall has stopped it. */
+/* Puts it on the ground. Returns whether a wall has stopped it. */
 int cTobiBase::Pl08_snowball_move_sub(f32 *old)
 {
     VEC now;
@@ -2234,7 +2237,7 @@ int cTobiBase::Pl08_snowball_move_sub(f32 *old)
     return isWall;
 }
 
-/* It goes through everybody, for as long as its owner keeps up the style. */
+/* Passes through everybody, until its time is over or its owner ends the special attack. */
 int cTobiBase::Hadouken_move()
 {
     VEC old;
@@ -2260,7 +2263,7 @@ int cTobiBase::Hadouken_move()
     return 0;
 }
 
-/* Fire from the weapon of cPl13: it sinks and explodes. */
+/* A shot from the weapon of cPl13: turns downwards and explodes. */
 int cTobiBase::Offence_move()
 {
     VEC old;
@@ -2342,7 +2345,7 @@ int cTobiBase::Pl08_jsb_move()
     return 0;
 }
 
-/* It goes through everybody and breaks on the ground. */
+/* Passes through everybody and breaks on the ground. */
 int cTobiBase::Pl08_snowman_move()
 {
     VEC old;
@@ -2392,7 +2395,7 @@ int cTobiBase::Pl08_snowman_move()
     return 0;
 }
 
-/* The hawk comes down from above, flies on close to the ground and rises again; at a wall it turns away upwards. */
+/* The hawk dives, glides close to the ground and rises again; at a wall it flies away upwards. */
 int cTobiBase::Pl14_hawk_move()
 {
     VEC old;
@@ -2416,7 +2419,7 @@ int cTobiBase::Pl14_hawk_move()
         cParts::scale[0] = 2.0f;
         cParts::scale[1] = 2.0f;
         cParts::scale[2] = 2.0f;
-        count = GameRnd() % 7 | 8; /* how high above the ground it flies on */
+        count = GameRnd() % 7 | 8; /* height above the ground at which it glides */
         moveStep++;
         /* fall through */
     case HAWK_DIVE:
@@ -2618,7 +2621,7 @@ int cTobiBase::Pl14_hawk_move()
     return 0;
 }
 
-/* It is not seen itself, only its effect; it goes through everybody. */
+/* Only its effect is visible; it passes through everybody. */
 int cTobiBase::Senbon_move()
 {
     VEC old;
@@ -2662,7 +2665,7 @@ int cTobiBase::Senbon_move()
     return 0;
 }
 
-/* It runs over the ground through everybody, up to a wall. */
+/* Runs over the ground and passes through everybody, up to a wall. */
 int cTobiBase::Pl01_l2atk_move()
 {
     VEC old;
@@ -2693,7 +2696,7 @@ int cTobiBase::Pl01_l2atk_move()
     return 0;
 }
 
-/* Whether a wall has stopped it. */
+/* Returns whether a wall has stopped it. */
 int cTobiBase::Pl01_l2atk_wall_sub(f32 *old)
 {
     VEC from;
@@ -2712,7 +2715,7 @@ int cTobiBase::Pl01_l2atk_wall_sub(f32 *old)
     return 0;
 }
 
-/* Puts it on the ground, if this is not far above or below. */
+/* Puts it on the ground if that is less than 6 above or below. */
 void cTobiBase::Pl01_l2atk_grd_sub()
 {
     VEC point;

@@ -1,3 +1,5 @@
+/* The heavy weapons of the large soldiers: poles, clubs and hammers, and the fire weapon of an EM_TYPE_FIRE. Their owner drops
+   them while he is stunned. */
 #include "cEmWep015.h"
 #include "AtariCtrl.h"
 #include "cEmCtrl.h"
@@ -65,14 +67,14 @@ void cEmWep015::emWepR0_move()
     }
 }
 
-/* It plays the same motion as its enemy. */
+/* Plays the motion with the same number as that of its owner. */
 void cEmWep015::emWepR1_move()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0: /* begins the motion of its enemy, or the motion 0 where it has none for it */
+    case 0: /* starts the motion of its owner, or the motion 0 if it has none with that number */
         if (oyaPtr)
             motNo = oyaPtr->motion.motion[MOTION_HALF_0].motionNo;
         else
@@ -82,7 +84,7 @@ void cEmWep015::emWepR1_move()
         motion.setMotion(motionPtr, motNo, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 1: /* moves with him; he begins another motion = 0 */
+    case 1: /* moves with its owner; when he starts another motion = 0 */
         if (oyaPtr) {
             if (oyaPtr->get_motStopTimer() == 0) {
                 motion.moveMotion();
@@ -117,7 +119,7 @@ void cEmWep015::emWepR1_move()
     }
 }
 
-/* Its enemy is dizzy and has let it fall; as soon as he comes to himself, it is in his hand again. */
+/* The owner is stunned and has dropped the weapon; as soon as he recovers, it is in his hand again. */
 void cEmWep015::emWepR1_piyo()
 {
     VEC move;
@@ -136,7 +138,7 @@ void cEmWep015::emWepR1_piyo()
         motion.setMotion(motionPtr, MOT_NO_DIE, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 1: /* falls until it is on the ground */
+    case 1: /* falls until it hits the ground */
         if (oyaPtr) {
             if (oyaPtr->get_motStopTimer() == 0) {
                 motion.moveMotion();
@@ -162,7 +164,7 @@ void cEmWep015::emWepR1_piyo()
             rno2++;
         }
         break;
-    case 2: /* lies there */
+    case 2: /* lies on the ground */
         break;
     }
     if (oyaPtr && !(oyaPtr->emBaseFlgDm & cEmBase::DMFLG_PIYO)) {
@@ -179,7 +181,7 @@ void cEmWep015::emWepR1_piyo()
     }
 }
 
-/* Its enemy is dead: it falls down. */
+/* The owner is dead: the weapon falls down. */
 void cEmWep015::emWepR0_die()
 {
     VEC move;
@@ -201,7 +203,7 @@ void cEmWep015::emWepR0_die()
         motion.setMotion(motionPtr, MOT_NO_DIE, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 1: /* falls until it is on the ground */
+    case 1: /* falls until it hits the ground */
         motion.moveMotion();
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
@@ -224,7 +226,7 @@ void cEmWep015::emWepR0_die()
             rno2++;
         }
         break;
-    case 2: /* lies there */
+    case 2: /* lies on the ground */
         break;
     }
 }

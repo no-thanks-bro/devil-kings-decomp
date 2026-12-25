@@ -1,3 +1,4 @@
+/* Base of the weapons that the enemies hold: what a weapon hits when its owner attacks. */
 #include "cEmWep.h"
 #include "cEmCtrl.h"
 #include "cEffSys.h"
@@ -83,7 +84,7 @@ void cEmWep::Release()
     effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, this, 0);
 }
 
-/* The blow work with the damage power + powerAdd, for this frame. */
+/* Attacks in this frame with the data in work and the damage power + powerAdd. */
 void cEmWep::atk_req(ATK_CK_WORK &work, f32 power, f32 powerAdd)
 {
     atkOn = 1;

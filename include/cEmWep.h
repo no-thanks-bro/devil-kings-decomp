@@ -15,12 +15,12 @@ public:
     {
         R0_INIT = 0,
         R0_MOVE = 1,
-        R0_DIE = 3 /* its enemy is dead */
+        R0_DIE = 3 /* its owner is dead */
     };
     enum
     {
         ATK_POS_MAX = 2,
-        MOT_NO_DIE = 0xFE /* its motion when it falls down */
+        MOT_NO_DIE = 0xFE /* its motion while it falls down */
     };
 
     virtual void Initialize();
@@ -42,15 +42,15 @@ public:
     u8 field_0x646[0x2]; /* 0x646: padding */
     cEmWep *next;        /* 0x648: list of cEmGroupInfo::stockWep */
     cEmWep *prev;        /* 0x64C */
-    cEmBase *oyaPtr;     /* 0x650: the enemy that has it */
+    cEmBase *oyaPtr;     /* 0x650: its owner */
     u8 field_0x654[0xC]; /* 0x654: padding */
-    VEC atkPos[ATK_POS_MAX]; /* 0x660: the places that hit, seen from the first part */
+    VEC atkPos[ATK_POS_MAX]; /* 0x660: the points that hit, relative to the first joint */
     u32 atkPosNum;       /* 0x680 */
-    int motNo;           /* 0x684: its motion, the same number as that of the enemy */
+    int motNo;           /* 0x684: number of its motion, the same as that of its owner */
     f32 atkRange;        /* 0x688 */
-    f32 fallSpeed;       /* 0x68C: how far it falls in a frame */
+    f32 fallSpeed;       /* 0x68C: falling distance per frame */
     u8 field_0x690[0x4]; /* 0x690: not used */
-    int atkOn;           /* 0x694: it strikes in this frame */
+    int atkOn;           /* 0x694: 1 = it attacks in this frame */
     ATK_CK_WORK atk;     /* 0x698 */
     /* size 0x6D0 */
 };

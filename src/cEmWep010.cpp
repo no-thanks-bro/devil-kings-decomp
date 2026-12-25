@@ -1,3 +1,4 @@
+/* The bomb of an EM_TYPE_BOMB (cEm17), with a burning fuse. */
 #include "cEmWep010.h"
 #include "cEmCtrl.h"
 #include "caplib.h"
@@ -34,7 +35,7 @@ void cEmWep010::initialize_wep10()
     fallSpeed = 0.0f;
 }
 
-/* The bomb: its line burns down while it blinks. */
+/* Burning: the fuse becomes shorter and the bomb flashes. It falls after its owner has vanished. */
 void cEmWep010::emWepR0_move()
 {
     if (owner->bombState) {

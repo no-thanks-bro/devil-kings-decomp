@@ -15,7 +15,7 @@ public:
     virtual ~cEmWep000() {}
     virtual void sp_init() { copyMtx(startMat, getWMat2()); }
 
-    MTX startMat; /* 0x6D0: where it was at the start */
+    MTX startMat; /* 0x6D0: its matrix at the start */
     /* size 0x710 */
 };
 

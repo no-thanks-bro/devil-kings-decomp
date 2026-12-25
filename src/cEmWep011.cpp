@@ -1,3 +1,4 @@
+/* The large shield of an EM_TYPE_SHIELD (cEm16). */
 #include "cEmWep011.h"
 #include "cEmCtrl.h"
 #include "cEmBase.h"
@@ -17,7 +18,7 @@ void cEmWep011::move()
     }
 }
 
-/* The shield of a cEm16: it is gone when its soldier has become an EM_TYPE_SPEAR. */
+/* Moves with the soldier until the shield breaks, which makes him an EM_TYPE_SPEAR. */
 void cEmWep011::emWepR0_move()
 {
     VEC move;
