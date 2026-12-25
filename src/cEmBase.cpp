@@ -5644,7 +5644,7 @@ void cEmBase::em_r1_move_jump_up()
 }
 
 /* In the air, falls as in a jump: a general who recovers after a hit, or a ninja who stops flying or comes back after the
-   trick with the puppet. */
+   trick with the wooden log. */
 void cEmBase::em_r1_move_jump_top()
 {
     emBaseFlg2 |= EMBASEFLG2_JUMP;

@@ -674,7 +674,7 @@ void r00d::SEMove()
     seTimer = now;
 }
 
-/* When one of three officers is defeated, allies may come: the first can bring unit 0, each of the other two the
+/* When one of three captains is defeated, allies may come: the first can bring unit 0, each of the other two the
    units 1 and 2, every unit with a chance of 75%. */
 void r00d::checkRescue()
 {

@@ -318,7 +318,7 @@ static inline GROUP_ID_TBL *getGroupIdTbl(int no)
     return &Group_id_tbl[no];
 }
 
-/* Makes a group of soldiers at a spawn point. emId: the leader that it belongs to. -1 = there is no room. */
+/* Makes a group of soldiers at a spawn point. emId: the leader that it belongs to. Returns 0, or -1 if there is no room. */
 int cEmGroupInfo::setGroup(SET_GENE_DATA *data, u32 emId)
 {
     EM_GROUP_INFO *p = dieFirst;
@@ -1510,7 +1510,7 @@ void cEmGroupInfo::enemyRndSet(u32 emId)
     }
 }
 
-/* Moves a group that the player has left behind (Tadakatsu) to such a spawn point, high in the air. */
+/* Moves a group that the camera has not seen for a while (Tadakatsu) to such a spawn point, high in the air. */
 int cEmGroupInfo::enemyGeneWarp(EM_GROUP_INFO *p)
 {
     VEC pos;

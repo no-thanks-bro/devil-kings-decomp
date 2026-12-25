@@ -37,7 +37,7 @@ public:
         MOVE_IWA,            /* a rock */
         MOVE_HOMING,         /* not used */
         MOVE_KANTSU,         /* passes through its targets */
-        MOVE_DROP,           /* the KAWARIMI */
+        MOVE_DROP,           /* the log of EM_ID_KAWARIMI */
         MOVE_TAIHO,          /* falls and explodes */
         MOVE_XAVI,           /* walks over the ground */
         MOVE_DENJIN,         /* a ball of lightning */

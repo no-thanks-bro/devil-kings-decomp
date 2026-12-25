@@ -1,5 +1,5 @@
 /* The battle for the flooded castle of Takamatsu with its cogwheels: allies hold three gates against the armies of
-   Mouri, who comes himself when six of his officers are defeated. */
+   Mouri, who comes himself when six of his captains are defeated. */
 #include "r004.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
@@ -30,7 +30,7 @@ enum
     UNIT_MOURI_GUARD_END = 35
 };
 
-/* The officers with an event of their own. */
+/* The captains with an event of their own. */
 enum
 {
     EM_DOOR_0 = 408,
@@ -67,14 +67,14 @@ enum
     SE_BIG_GEAR = 5
 };
 
-/* The number of defeated officers that brings Mouri. */
+/* The number of defeated captains that brings Mouri. */
 #define EM_DIE_MAX 6
 
 /* When a gate is broken, the allies there fall after two more minutes. */
 #define DIE_TIME 7200
 
 
-/* The officers that count for EM_DIE_MAX. */
+/* The captains that count for EM_DIE_MAX. */
 u32 emuid_tbl[r004::EM_NUM] = { 0, 155, 245, 408, 412, 453, 479, 500, 521 };
 
 /* The flag that is set when each of them is defeated. */

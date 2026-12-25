@@ -20,7 +20,7 @@ enum
     UNIT_ATTACK_1 = 11
 };
 
-/* The officers with an event of their own */
+/* The captains with an event of their own */
 enum
 {
     EM_GATE_1 = 82,

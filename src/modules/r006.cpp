@@ -22,7 +22,7 @@ enum
     UNIT_ENGUN = 15     /* 15 to 19: the first always comes, each of the others by chance */
 };
 
-/* The officers of the gates */
+/* The captains of the gates */
 enum
 {
     EM_GATE_0 = 284,

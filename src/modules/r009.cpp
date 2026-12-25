@@ -15,7 +15,7 @@
 enum
 {
     UNIT_MASAMUNE = 9,
-    UNIT_ENGUN = 12, /* 12 to 19: allies; each of four defeated officers brings one unit and mostly a second one */
+    UNIT_ENGUN = 12, /* 12 to 19: allies; each of four defeated captains brings one unit and mostly a second one */
     UNIT_GUARD = 20, /* 20 to 22: at the stronghold */
     EM_MASAMUNE = 203,
     EM_UMA = 741 /* his horse */

@@ -78,7 +78,7 @@ public:
     virtual void Event_End();
 };
 
-/* Enough commanders are defeated: the gates that are still closed open too. */
+/* Enough captains are defeated: the gates that are still closed open too. */
 class cR004_BOSS_READY : public cREvt
 {
 public:

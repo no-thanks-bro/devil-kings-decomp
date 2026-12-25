@@ -10,7 +10,7 @@ class cEm06 : public cEm08
 public:
     enum /* rno1 of r0_move(), after those of cEmBase */
     {
-        R1_EM_ORIGINAL = 24, /* leaves a puppet in its place and reappears in the air */
+        R1_EM_ORIGINAL = 24, /* leaves a wooden log in its place and reappears in the air */
         R1_SP_WAIT = 26,     /* stands on the ground until the target comes near, jumps back */
         R1_SP_MOVE = 27      /* and takes off */
     };

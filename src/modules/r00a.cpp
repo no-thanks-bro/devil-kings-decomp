@@ -12,14 +12,14 @@
 /* The units that the events move. */
 enum
 {
-    /* they appear ten seconds after an officer is defeated */
+    /* they appear ten seconds after a captain is defeated */
     UNIT_DESTROY01 = 2, /* 2 to 4 */
     UNIT_DESTROY06 = 7, /* 7 and 8 */
     UNIT_AKECHI = 9,
     UNIT_GUARD = 24 /* 24 to 27: they appear with Akechi */
 };
 
-/* The officers with an event of their own */
+/* The captains with an event of their own */
 enum
 {
     EM_GATE = 20,

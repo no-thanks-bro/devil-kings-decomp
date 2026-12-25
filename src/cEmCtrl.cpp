@@ -183,16 +183,17 @@ cEmCtrl EmCtrl;
 
 /* The weapons of each character, in the order of the eEmId from EM_ID_WEP_PL00 ... on. Pl00 has six; the entries after them
    repeat the first one. What the models are, where the code does not say it:
-   Pl01: 637 to 654 and 656 to 659 sheaths, the first two of four empty, the others with the swords in them
+   Pl01: 637 to 654 and 656 to 659 sheaths, the first two of four empty, the others with the swords in them;
+         645 to 648 and 656 to 659 are only a clasp, in which the swords are bare
    Pl02: 666 to 671 arm guards, a pair for each of the weapons 3 to 5
    Pl03: 673 the gun for the left hand, 679 a triangle, 682 to 684 the three forms of the cloak
    Pl06: 708 the empty sheath, 709 and 714 to 717 each sword in it, 718 a rose and 719 a bunch of roses in paper
    Pl07: 720 to 725 bows, 727 an arrow
    Pl08: 731 to 736 hammers, 737 a snowman
-   Pl09: 752 the double, 754 a dark bird that carries him; Pl15: 824 the double, 826 a white owl
+   Pl09: 752 the double, 754 a dark bird that carries him; Pl15: 824 the double, 825 a throwing star (the "armor"), 826 a white owl
    Pl10: 757 to 761 scythes, 762 a skull (the "armor"), 763 and 764 a knife and a fork
    Pl11: 768 to 772 cannons, 775 a small angel (the "armor"), 776 an open book, 777 a gun on a stand, 778 a megaphone
-   Pl12: 785 a jar on a cord; Pl13: 797 a shield, 798 a wheel
+   Pl12: 785 a jar on a cord; Pl13: 795 a pack with two nozzles, 797 a shield, 798 a wheel
    Pl14: 802 the sheath, 803 and 808 to 811 each sword in it, 812 a ladle and 813 its pot
    Pl16: 830 a shoulder plate */
 PL_WEP_DATA Pl00_wep_data_tbl[11] = {

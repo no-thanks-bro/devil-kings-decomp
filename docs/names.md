@@ -34,7 +34,7 @@ Some words are cut short or have two spellings.
 | `kaiten` | turning around, spinning | `R1_DM_KAITEN_HUTTOBI` |
 | `kakku` | gliding | `r1_Kakku` |
 | `kama` | sickle, scythe | `R1_KAMA_DASHI` |
-| `kawarimi` | the ninja's trick: a puppet takes the hit in his place | `check_Kawarimi` |
+| `kawarimi` | the ninja's trick: a wooden log takes the hit in his place | `check_Kawarimi` |
 | `kiba` | cavalry | `EM_TYPE_KIBA` |
 | `kyoukou` | panic | `setKyoukou` |
 | `megumi` | blessing; here a touch that kills a common soldier at once | `ATK_KIND_MEGUMI` |

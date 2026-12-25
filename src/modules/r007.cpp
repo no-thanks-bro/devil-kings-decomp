@@ -86,7 +86,7 @@ static r007::FIRE_TBL *fireTbl[] = { fireTbl0, fireTbl1, fireTbl2, fireTbl3, fir
 static f32 firePosFront[] = { 2202.0f, 2362.0f, 1913.0f, 2441.0f, 1764.0f, 2277.0f, 1525.0f, 2244.0f, 1404.0f, 2233.0f, 1259.0f, 2175.0f };
 static f32 firePosBack[] = { 2451.0f, 5547.0f, 2256.0f, 5348.0f, 1983.0f, 5284.0f, 1859.0f, 5525.0f, 1510.0f, 5590.0f,
                              1224.0f, 5544.0f, 1136.0f, 5261.0f, 811.0f, 5589.0f, 789.0f, 5352.0f, 890.0f, 5266.0f };
-/* The chance of an aimed shell in percent, by the number of fire lists in a row without a hit (missNum). */
+/* The chance of an aimed shell in percent, by the number of fire lists in a row without an aimed shell (missNum). */
 static f32 aimRate[] = { 0.0f, 20.0f, 35.0f, 45.0f, 50.0f, 100.0f, -1.0f };
 
 void cR007_EV0704::Event_Init()

@@ -79,7 +79,7 @@ static WEAPON_FILE WeaponFile09[] = {
 
 static WEAPON_FILE WeaponFile10[] = {
     { EM_ID_TAMA_SENBON, 2 },
-    { 0x2FA, 4 },
+    { EM_ID_WEP_PL10_ARMOR, 4 },
     { -1, 0 }
 };
 

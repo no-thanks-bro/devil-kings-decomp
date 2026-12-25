@@ -234,8 +234,8 @@ private:
     cR001_ITSUKI_APPR1 evItsukiAppr1;      /* 0x350 */
     cR001_ITSUKI_DIE1 evItsukiDie1;        /* 0x380 */
     cEmGroupInfo::EM_INFO *emInfo[EM_NUM]; /* 0x3B0: the leader of each unit */
-    u32 snowSeFrame;                       /* 0x424 */
-    u32 stormSeFrame;                      /* 0x428 */
+    u32 snowSeFrame;                       /* 0x424: position in the cycle of the sound of the snow in the previous frame */
+    u32 stormSeFrame;                      /* 0x428: the same for the storm */
 };
 
 #endif

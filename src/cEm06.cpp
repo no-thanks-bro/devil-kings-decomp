@@ -1,5 +1,5 @@
 /* The ninjas. They attack with four quick cuts or with a jump, guard, and can vanish in smoke; an EM_TYPE_SHINOBI_2 can
-   leave a puppet in its place. Some fly with a kite or with wings and throw projectiles at points in front of them, until a
+   leave a wooden log in its place. Some fly with a kite or with wings and throw projectiles at points in front of them, until a
    hit by the player brings them down or their time in the air is over. */
 #include "cEm06.h"
 #include "AtariCtrl.h"
@@ -866,7 +866,7 @@ void cEm06::Dm_ck()
     }
 }
 
-/* Leaves a puppet in its place, vanishes in smoke and reappears in the air above. */
+/* Leaves a wooden log in its place, vanishes in smoke and reappears in the air above. */
 void cEm06::em06_r1_move_em_original()
 {
     TOBI_ATTACK_DATA data;
@@ -905,7 +905,7 @@ void cEm06::em06_r1_move_em_original()
         timer3 = 0;
         rno2++;
         /* fall through */
-    case 4: /* invisible for 60 frames; after ten of them the puppet appears */
+    case 4: /* invisible for 60 frames; after ten of them the log appears */
         if (timer3 == 10) {
             lifeBarType = lifeBarTypeSave;
             if (kageOn == 0)
@@ -1089,7 +1089,7 @@ void cEm06::em_r1_dm_hajiki_l()
     }
 }
 
-/* The guard has held a hit: is pushed back and guards on; an EM_TYPE_SHINOBI_2 may escape with a puppet in its place. */
+/* The guard has held a hit: is pushed back and guards on; an EM_TYPE_SHINOBI_2 may escape with a wooden log in its place. */
 void cEm06::em_r1_dm_hajiki_r()
 {
     switch (emType) {
@@ -1153,7 +1153,7 @@ void cEm06::em_original()
     }
 }
 
-/* Escapes from a hit (em06_r1_move_em_original), if a slot for the puppet is free. */
+/* Escapes from a hit (em06_r1_move_em_original), if a slot for the log is free. */
 void cEm06::check_Kawarimi()
 {
     tobiNo = TobiCtrl.Tobi_Standby(EM_ID_KAWARIMI, this, PARTS_ROOT);

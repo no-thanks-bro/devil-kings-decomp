@@ -1,4 +1,4 @@
-/* The two throwing blades of cPl15, and a piece of the armour of her special attack 5 (subKind 1). */
+/* The two throwing blades of cPl15, and a throwing star, a piece of the armour of her special attack 5 (subKind 1). */
 #include "cObj.h"
 #include "cPlWep1500.h"
 #include "cPl15.h"

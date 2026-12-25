@@ -375,7 +375,7 @@ protected:
         s8 on;                              /* 0x00 */
         u8 geneNo;                          /* 0x01 */
         u16 emId;                           /* 0x02 */
-        s16 num;                            /* 0x04: how many more times enemies appear */
+        s16 num;                            /* 0x04: how many more groups of enemies can appear */
         cEmGroupInfo::EM_INFO *info;        /* 0x08 */
         cEmGroupInfo::EM_GROUP_INFO *group; /* 0x0C */
         SET_GENE_DATA *gene;                /* 0x10 */

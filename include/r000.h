@@ -148,10 +148,10 @@ public:
         FLAG_EVT_FOG_OUT = 11,
         FLAG_MIKATA_START_0 = 13, /* an allied unit starts to march */
         FLAG_MIKATA_START_1 = 14,
-        FLAG_ENEMY_DIE_0 = 15,    /* the leaders of the three units that came out of the gate are defeated */
+        FLAG_ENEMY_DIE_0 = 15,    /* the leaders of the three units of messengers, on their way to Shingen, are defeated */
         FLAG_ENEMY_DIE_1 = 16,
         FLAG_ENEMY_DIE_2 = 17,
-        FLAG_ENEMY_PANEL = 18,    /* the panel about these units is shown */
+        FLAG_ENEMY_PANEL = 18,    /* the panel about the messengers is shown */
         FLAG_RESCUE_0 = 19,       /* allies can come to help */
         FLAG_RESCUE_1 = 20,
         FLAG_RESCUE_2 = 21,
@@ -165,7 +165,7 @@ private:
     VEC fogPos;                           /* 0x290: the position where the fog is thickest */
     u8 fogStep;                           /* 0x2A0: 0 = outside of the fog, 3 = in the middle */
     u8 fogEffect;                         /* 0x2A1 */
-    u32 stageSeFrame;                          /* 0x2A4: time at which the ambient sound was started */
+    u32 stageSeFrame;                     /* 0x2A4: time at which the ambient sound was started */
     cEv000_ApprYukimura evApprYukimura;   /* 0x2B0 */
     cEv000_ApprSasuke evApprSasuke;       /* 0x2E0 */
     cEv000_ApprShingen_0 evApprShingen0;  /* 0x310 */

@@ -1548,7 +1548,7 @@ int cTobiBase::Kantsu_move()
     return 0;
 }
 
-/* The puppet that a ninja leaves in his place: falls down, tips over, lies there and fades out. */
+/* The wooden log that a ninja leaves in his place: falls down, tips over, lies there and fades out. */
 int cTobiBase::Drop_move()
 {
     VEC old;

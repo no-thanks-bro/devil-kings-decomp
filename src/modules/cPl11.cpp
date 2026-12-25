@@ -87,7 +87,7 @@ enum
 /* plWep */
 enum
 {
-    WEP_SP = 2,     /* for the super combo; an enemy has none */
+    WEP_SP = 2,     /* for the super combo; one that the AI plays has none */
     WEP_RYUHA1 = 3, /* only used in special attack 1 */
     WEP_ARMOR = 4   /* the pieces of armor of special attack 4 */
 };

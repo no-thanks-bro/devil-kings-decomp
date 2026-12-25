@@ -1,4 +1,4 @@
-/* The heavy weapons of the large soldiers: poles, clubs and hammers, and the fire weapon of an EM_TYPE_FIRE. Their owner drops
+/* The heavy weapons of the large soldiers: clubs, hammers and axes, and the wooden log of an EM_TYPE_FIRE. Their owner drops
    them while he is stunned. */
 #include "cEmWep015.h"
 #include "AtariCtrl.h"

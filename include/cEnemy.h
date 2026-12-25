@@ -29,7 +29,8 @@ enum eEmId
     /* the first weapon of each character */
     EM_ID_WEP_PL00 = 0x26D,
     EM_ID_WEP_PL01 = 0x278,
-    EM_ID_WEP_PL01_SAYA = 0x27D, /* the sheaths, four for each weapon; the weapon 4 has the first two of the weapon 0, those of 5 begin at + 19 */
+    EM_ID_WEP_PL01_SAYA = 0x27D, /* the sheaths, four for each weapon; the weapon 4 has the first two of the weapon 0, those of 5 begin at + 19.
+                                    Weapons 2 and 5 have only a clasp that holds the bare swords */
     EM_ID_WEP_PL02 = 0x294,
     EM_ID_WEP_PL02_ARM = 0x29A, /* guards for the arms, a pair for each of the weapons 3 to 5 */
     EM_ID_WEP_PL03 = 0x2A0,
@@ -48,22 +49,22 @@ enum eEmId
     EM_ID_WEP_PL09_BUNSHIN = 0x2F0, /* cPlWep0905: a double of cPl09 */
     EM_ID_WEP_PL09_07 = 0x2F2,      /* cPlWep0907 */
     EM_ID_WEP_PL10 = 0x2F5,
-    EM_ID_WEP_PL10_ARMOR = 0x2FA, /* cPlWep1005: the five pieces of armour */
+    EM_ID_WEP_PL10_ARMOR = 0x2FA, /* cPlWep1005: a skull; five of them are his armour */
     EM_ID_WEP_PL11 = 0x300,
-    EM_ID_WEP_PL11_ARMOR = 0x307, /* the five pieces of armour */
+    EM_ID_WEP_PL11_ARMOR = 0x307, /* cPlWep1107: a small angel; five of them are his armour */
     EM_ID_WEP_PL11_RYUHA1 = 0x308,
     EM_ID_WEP_PL11_SP = 0x309,
     EM_ID_WEP_PL12 = 0x30B,
     EM_ID_WEP_PL12_JAR = 0x311, /* a jar that cPl12 sometimes holds in the other hand */
     EM_ID_WEP_PL13 = 0x316,
-    EM_ID_WEP_PL13_MODE = 0x31B,   /* the other three also use cPlWep1300 */
+    EM_ID_WEP_PL13_MODE = 0x31B,   /* a pack with two nozzles; it, the shield and the wheel (SP) also use cPlWep1300 */
     EM_ID_WEP_PL13_SHIELD = 0x31D,
     EM_ID_WEP_PL13_SP = 0x31E,
     EM_ID_WEP_PL14 = 0x321,
     EM_ID_WEP_PL14_SAYA = 0x322, /* the empty sheath */
     EM_ID_WEP_PL15 = 0x32E,
     EM_ID_WEP_PL15_KAGE = 0x338,  /* cPlWep1505: a double of cPl15 */
-    EM_ID_WEP_PL15_ARMOR = 0x339, /* cPlWep1500: a piece of its armour */
+    EM_ID_WEP_PL15_ARMOR = 0x339, /* cPlWep1500: a throwing star with five points; four of them are her armour */
     EM_ID_WEP_PL15_07 = 0x33A,    /* cPlWep1507 */
     EM_ID_WEP_PL16 = 0x33D,
     EM_ID_WEP_PL16_SHOULDER = 0x33E, /* a plate for the shoulder */
@@ -72,13 +73,18 @@ enum eEmId
     EM_ID_WEP_PL19 = 0x360,
     EM_ID_WEP_PL20 = 0x36B,
     /* The weapons of the enemies; cEmCtrl::EnemyInit() assigns them:
-       000 sword, 001 spear, 002 bow, 003 rock (EM_TYPE_IWA), 004 blade of a ninja, 005 gun, 006 horn,
-       007 the load on the back of EM_TYPE_NIGE, 009 pole of EM_TYPE_TOSSHIN, 010 bomb, 011 shield,
-       012 what EM_TYPE_FIRE has in his hands (EM_ID_KAWARIMI has the same model), 013 kite of a ninja, 015 club of EM_TYPE_HAMMER, 016 sword of EM_TYPE_BUSYOU_5,
-       056 and 057 sword and spear of a general.
-       cEmCtrl::get_WepeID() replaces them with the special weapons of an army: 008 and 014 ARMY_ITSUKI,
-       017 to 024 ARMY_ODA, 025 to 035 ARMY_HOUJO, 036 to 046 ARMY_AKECHI, 047 to 055 ARMY_MAEDA, 058 to 065 the generals
-       of the others. */
+       000 sword, 001 spear, 002 bow, 003 rock (EM_TYPE_IWA), 004 straight sword of a ninja, 005 gun, 006 horn (a conch),
+       007 the load on the back of EM_TYPE_NIGE, 009 studded club of EM_TYPE_TOSSHIN, 010 bomb, 011 shield,
+       012 wooden log of EM_TYPE_FIRE (EM_ID_KAWARIMI has the same model), 013 kite of a ninja,
+       015 iron hammer of EM_TYPE_HAMMER, 016 broad curved sword of EM_TYPE_BUSYOU_5, 056 and 057 sword and spear of a general.
+       cEmCtrl::get_WepeID() replaces them with the special weapons of an army:
+       008 and 014 ARMY_ITSUKI: a hoe as the sword, a spade as the spear
+       017 to 024 ARMY_ODA: sword, spear, bow, sword and spear of a general, blade of a ninja, club, hammer (a huge axe)
+       025 to 035 ARMY_HOUJO: the same eight, then horn, shield, wings as the kite
+       036 to 046 ARMY_AKECHI: the same eleven; sickles as the sword of a general and the blade of a ninja, the wings of a bat
+       047 to 055 ARMY_MAEDA: axe as the sword, spear, bow, sword and spear of a general, hammer, horn, shield, banner
+       058 to 065 sword and spear of the generals of the others, in pairs: 058 ARMY_UESUGI and ARMY_MOURI,
+       060 ARMY_TAKEDA, ARMY_TOKUGAWA, ARMY_IMAGAWA and ARMY_ITSUKI, 062 ARMY_DATE and ARMY_SHIMADSU, 064 ARMY_XAVIER. */
     EM_ID_WEP000 = 0x378,
     EM_ID_WEP001,
     EM_ID_WEP002,
@@ -158,7 +164,7 @@ enum eEmId
     EM_ID_TAMA_PL14_HAWK,
     EM_ID_TAMA_TAIHO,
     EM_ID_TAMA_XAVI,
-    EM_ID_TAMA_PL00,           /* the projectile of cPl00 */
+    EM_ID_TAMA_PL00,           /* the projectile of cPl00: an eagle */
     EM_ID_TAMA_PL07_ARROW,
     EM_ID_TAMA_SENKO,
     EM_ID_TAMA_PL07_LIGHTNING,
@@ -166,7 +172,7 @@ enum eEmId
     EM_ID_TAMA_PL07_RYUHA4,
     EM_ID_TAMA_PL07_ARROW_CHARGE,
     EM_ID_TAMA_PL07_RYUHA1,
-    EM_ID_KAWARIMI,            /* the puppet that a ninja leaves in his place */
+    EM_ID_KAWARIMI,            /* the wooden log that a ninja leaves in his place */
     EM_ID_TAMA_DENJIN,
     EM_ID_FLY_SHOT,            /* a bomb: of a ninja in the air, of a cEm24 or of the roulette */
     EM_ID_TAMA_19,
@@ -230,10 +236,10 @@ enum EM_TYPE
     EM_TYPE_YUMI = 2,        /* an archer */
     EM_TYPE_YUMI_RENSYA = 3, /* an archer who shoots several arrows in a row */
     EM_TYPE_TEPPOU = 4,      /* a soldier with a gun */
-    EM_TYPE_BUSYOU_5 = 5,    /* a general with a long sword of his own (EM_ID_WEP016): cEmBase::busyouCk() treats him as one;
+    EM_TYPE_BUSYOU_5 = 5,    /* a general with a broad sword of his own (EM_ID_WEP016): cEmBase::busyouCk() treats him as one;
                                 he appears in battles only as a named leader of a unit */
     EM_TYPE_SHINOBI = 6,     /* a ninja */
-    EM_TYPE_SHINOBI_2 = 7,   /* a ninja who can vanish and leave a puppet in his place (cEm06::check_Kawarimi) */
+    EM_TYPE_SHINOBI_2 = 7,   /* a ninja who can vanish and leave a wooden log in his place (cEm06::check_Kawarimi) */
     EM_TYPE_BUSYOU = 8,      /* generals: 8 to 15; even types have a sword, odd types a spear */
     EM_TYPE_BUSYOU_9 = 9,
     EM_TYPE_BUSYOU_10 = 10,
