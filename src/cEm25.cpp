@@ -7,11 +7,9 @@
 
 enum
 {
-    EFF_EM25_DIE = 0xAF,
-    EFF_EM25_KAGE = 0x4F0,
-    EFF_ALL = 0xFFF,
-    EFF_KIND_ALL = 0xFFF,
-    SE_EM25_DIE = 20
+    EFF_DIE = 0xAF,
+    EFF_KAGE = 0x4F0,
+    SE_DIE = 20
 };
 
 /* A thing that stands in the way: only the blows of the player break it, and one is enough. */
@@ -46,12 +44,12 @@ void cEm25::Dm_ck()
         if (dm.emflg & EMFLG_PL)
             lifeDownSet(10000);
         if (isEmDie()) {
-            SndSE.seReq3D(Game.get_pRoom()->coreBankNo, SE_EM25_DIE, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(Game.get_pRoom()->coreBankNo, SE_DIE, pos, 0, 0, 0, 0);
             emflg |= EMFLG_DIE;
             emBaseFlg |= EMBASEFLG_DIE_SOON;
             VEC effPos;
             copyVec(effPos, getPartsPtr(PARTS_ROOT)->getWMat2()[3]);
-            effect_sys.emi_set(EFF_EM25_DIE, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(EFF_DIE, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
     }
 }
@@ -64,7 +62,7 @@ void cEm25::em_kage_set()
         ofs[1] = 0.4f;
         ofs[2] = 0.0f;
         ofs[3] = 1.0f;
-        effect_sys.emi_set(EFF_EM25_KAGE, ofs, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_2, 0, 0);
+        effect_sys.emi_set(EFF_KAGE, ofs, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_2, 0, 0);
         emflg |= EMFLG_KAGE;
     }
 }
@@ -74,8 +72,8 @@ void cEm25::em_kage_del()
     f32 (*mat)[4][4] = partsMat(getPartsPtr(PARTS_ROOT));
 
     emflg &= ~EMFLG_KAGE;
-    effect_sys.eff_del(EFF_EM25_KAGE, cEFF_SYSTEM::EFF_KIND_2, mat, this, 0);
-    effect_sys.eff_del(EFF_ALL, EFF_KIND_ALL, NULL, this, 0);
+    effect_sys.eff_del(EFF_KAGE, cEFF_SYSTEM::EFF_KIND_2, mat, this, 0);
+    effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, this, 0);
     attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
     emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
     attrEffTime = 0;

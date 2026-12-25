@@ -15,7 +15,7 @@ enum
 {
     EFF_FALL_WATER = 0xA8,
     EFF_JUMP_ATK_KAITEN = 0xB2, /* it spins through the air */
-    EFF_ALL = 0xFFF
+    SE_JUMP_ATK_KAITEN = 0x3A   /* a sound of cRoom::stageBankNo */
 };
 
 /* The motions */
@@ -58,7 +58,7 @@ void cEm08::r0_init()
             break;
         case EM_TYPE_BUSYOU_14:
         case EM_TYPE_BUSYOU_15:
-            demonType = 2;
+            demonType = DEMON_TYPE_AKE;
             break;
         }
     }
@@ -91,7 +91,7 @@ void cEm08::r0_init()
         wep00Ptr->setOyaPtr(this);
     }
     if (wep01Ptr) {
-        wep01Ptr->attachParent(this, 1);
+        wep01Ptr->attachParent(this, PARTS_BODY);
         ((cEmWep *)wep01Ptr)->setOyaPtr(this);
     }
     em_base_wep_init();
@@ -656,7 +656,7 @@ void cEm08::em_r1_move_jump_atk_down()
         capVu0ApplyMatrixXYZ(jump, mat, jump);
         copyVec(jumpMove, jump);
         setDmCnt(10);
-        SndSE.seReq3D(Game.get_pRoom()->stageBankNo, 0x3A, pos, 0, 0, 0, 0);
+        SndSE.seReq3D(Game.get_pRoom()->stageBankNo, SE_JUMP_ATK_KAITEN, pos, 0, 0, 0, 0);
         ang[1] = Adjust_theta(ang[1] + PI);
         timer1 = 0;
         rno2++;
@@ -710,10 +710,10 @@ void cEm08::em08_r1_move_jump_atk_up()
         gravity = gravityDef;
         if (nameId != -1) {
             if (GameRnd() % 2 == 0)
-                SndSE.seReq3D(voiceBank(), 0xF9, pos, 0, 0, 0, 0);
+                SndSE.seReq3D(voiceBank(), VOICE_NAME_JUMP_ATK, pos, 0, 0, 0, 0);
         } else {
             if (GameRnd() % 5 == 0)
-                SndSE.seReq3D(voiceBank(), voiceNo + 15, pos, 0, 0, 0, 0);
+                SndSE.seReq3D(voiceBank(), voiceNo + VOICE_JUMP_ATK, pos, 0, 0, 0, 0);
         }
     case 1:
         if (get_motStopTimer())
@@ -830,7 +830,7 @@ void cEm08::em_r1_move_side_step_l()
                 effPos[1] = y;
                 effPos[2] = mat[3][2];
                 effect_sys.emi_set(EFF_FALL_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, no);
-            } else if (effect_sys.emLefEffCall(1, floorFlag) != EFF_ALL) {
+            } else if (effect_sys.emLefEffCall(1, floorFlag) != cEFF_SYSTEM::EFF_NONE) {
                 effect_sys.emi_set(effect_sys.emLefEffCall(1, floorFlag), mat[3], NULL, NULL, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, no);
             }
@@ -879,10 +879,10 @@ void cEm08::Voice_call_jaku()
 {
     if (nameId != -1) {
         if (GameRnd() % 2 == 0)
-            SndSE.seReq3D(voiceBank(), GameRnd() % 5 + 0xED, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(voiceBank(), GameRnd() % 5 + VOICE_NAME_S_ATK, pos, 0, 0, 0, 0);
     } else {
         if (GameRnd() % 5 == 0)
-            SndSE.seReq3D(voiceBank(), voiceNo + 7 + GameRnd() % 3, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(voiceBank(), voiceNo + VOICE_S_ATK + GameRnd() % 3, pos, 0, 0, 0, 0);
     }
 }
 
@@ -890,10 +890,10 @@ void cEm08::Voice_call_kyou()
 {
     if (nameId != -1) {
         if (GameRnd() % 2 == 0)
-            SndSE.seReq3D(voiceBank(), (GameRnd() & 3) + 0xF2, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(voiceBank(), (GameRnd() & 3) + VOICE_NAME_B_ATK, pos, 0, 0, 0, 0);
     } else {
         if (GameRnd() % 5 == 0)
-            SndSE.seReq3D(voiceBank(), voiceNo + 10 + (GameRnd() & 1), pos, 0, 0, 0, 0);
+            SndSE.seReq3D(voiceBank(), voiceNo + VOICE_B_ATK + (GameRnd() & 1), pos, 0, 0, 0, 0);
     }
 }
 
@@ -901,9 +901,9 @@ void cEm08::Voice_call_dash_atk()
 {
     if (nameId != -1) {
         if (GameRnd() % 2 == 0)
-            SndSE.seReq3D(voiceBank(), 0xF8, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(voiceBank(), VOICE_NAME_DASH_ATK, pos, 0, 0, 0, 0);
     } else {
         if (GameRnd() % 5 == 0)
-            SndSE.seReq3D(voiceBank(), voiceNo + 14, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(voiceBank(), voiceNo + VOICE_DASH_ATK, pos, 0, 0, 0, 0);
     }
 }

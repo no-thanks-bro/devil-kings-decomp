@@ -21,9 +21,9 @@ enum
     /* The effects */
     EFF_SHIELD_GUARD = 0xAE,
     EFF_SHIELD_BREAK = 0xAB,
-    EFF_SHIELD_BREAK_ROOM_13 = 0x4F4,
-    EFF_SHIELD_BREAK_ROOM_2 = 0x4F5,
-    EFF_SHIELD_BREAK_ROOM_15 = 0x4F6,
+    EFF_SHIELD_BREAK_ANEGAWA = 0x4F4,
+    EFF_SHIELD_BREAK_ODAWARA = 0x4F5,
+    EFF_SHIELD_BREAK_YAMAZAKI = 0x4F6,
     /* The motions */
     MOT_SHIELD_GUARD = 0x9C,
     MOT_SHIELD_BREAK = 0x9D,
@@ -169,7 +169,7 @@ void cEm16::em16_r1_move_wait00()
                 setRno01(R0_MOVE, R1_MOVE);
             } else if (end) {
                 if (targetDist < battleDist) {
-                    VEC camAng;
+                    VEC camAng; /* not used, nor is the angle of dir */
                     VEC dir;
                     copyVec(camAng, CamWork.get_ang());
                     copyVec(dir, CamWork.get_pos());
@@ -220,7 +220,8 @@ void cEm16::em16_r1_move_guard()
         motion.setMotion(motionPtr, MOT_SHIELD_GUARD, NULL, 0, sequencePtr, MOT_SHIELD_GUARD, 0.0f, 60.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         if (wep01Ptr) {
-            effect_sys.emi_set(EFF_SHIELD_GUARD, NULL, NULL, partsMat(wep01Ptr->getPartsPtr(PARTS_ROOT)), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(EFF_SHIELD_GUARD, NULL, NULL, partsMat(wep01Ptr->getPartsPtr(PARTS_ROOT)), this, 0,
+                               cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             EmCtrl.call_Attack_SE(pos, (eEmId)wep01Ptr->getId());
         }
         guardSpeed = 3.0f;
@@ -395,13 +396,13 @@ void cEm16::em16_r1_move_tate_hakai()
         u32 eff;
         switch (Game.get_roomNo()) {
         case STAGE_ODAWARA:
-            eff = EFF_SHIELD_BREAK_ROOM_2;
+            eff = EFF_SHIELD_BREAK_ODAWARA;
             break;
         case STAGE_ANEGAWA:
-            eff = EFF_SHIELD_BREAK_ROOM_13;
+            eff = EFF_SHIELD_BREAK_ANEGAWA;
             break;
         case STAGE_YAMAZAKI:
-            eff = EFF_SHIELD_BREAK_ROOM_15;
+            eff = EFF_SHIELD_BREAK_YAMAZAKI;
             break;
         default:
             eff = EFF_SHIELD_BREAK;

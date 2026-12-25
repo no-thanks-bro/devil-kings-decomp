@@ -5,6 +5,13 @@
 #include "global.h"
 #include "sub.h"
 
+/* The colours */
+enum
+{
+    CLUT_NORMAL = 0,
+    CLUT_BLINK = 1
+};
+
 void cEmWep010::move()
 {
     switch (rno0) {
@@ -36,7 +43,7 @@ void cEmWep010::emWepR0_move()
         if ((*owner->getEmflg() & EMFLG_DIE_EVENT) || (*owner->getEmflg() & EMFLG_DIE)) {
             setRno01(R0_DIE, 0);
             owner->bombState = cEm17::BOMB_OFF;
-            SetClutNo(0);
+            SetClutNo(CLUT_NORMAL);
         }
     }
     if (owner->bombFall) {
@@ -95,7 +102,7 @@ void cEmWep010::emWepR0_die()
 void cEmWep010::set_Blink()
 {
     if (owner->blink == 1)
-        SetClutNo(1);
+        SetClutNo(CLUT_BLINK);
     else
-        SetClutNo(0);
+        SetClutNo(CLUT_NORMAL);
 }

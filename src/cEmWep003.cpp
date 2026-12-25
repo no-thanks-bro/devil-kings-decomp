@@ -8,6 +8,15 @@ enum
     EFF_WEP003_DIE = 0x17C
 };
 
+/* The motions: one for each thing that its enemy does */
+enum
+{
+    MOT_WAIT = 0,
+    MOT_B_ATK01 = 1,
+    MOT_S_ATK01 = 2,
+    MOT_MOVE = 3
+};
+
 void cEmWep003::move()
 {
     switch (rno0) {
@@ -31,7 +40,7 @@ void cEmWep003::emWepR0_move()
 
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, 0, NULL, 0, NULL, 0, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
+        motion.setMotion(motionPtr, MOT_WAIT, NULL, 0, NULL, MOT_WAIT, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
     case 1:
@@ -43,7 +52,7 @@ void cEmWep003::emWepR0_move()
             rno2++;
         break;
     case 2:
-        motion.setMotion(motionPtr, 1, NULL, 0, NULL, 1, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
+        motion.setMotion(motionPtr, MOT_B_ATK01, NULL, 0, NULL, MOT_B_ATK01, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         setMotionSpeed(this, 1.5f);
         rno2++;
         /* fall through */
@@ -54,7 +63,7 @@ void cEmWep003::emWepR0_move()
             rno2++;
         break;
     case 4:
-        motion.setMotion(motionPtr, 2, NULL, 0, NULL, 2, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
+        motion.setMotion(motionPtr, MOT_S_ATK01, NULL, 0, NULL, MOT_S_ATK01, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         setMotionSpeed(this, 1.5f);
         rno2++;
         /* fall through */
@@ -65,7 +74,7 @@ void cEmWep003::emWepR0_move()
             rno2 = 0;
         break;
     case 6:
-        motion.setMotion(motionPtr, 3, NULL, 0, NULL, 3, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
+        motion.setMotion(motionPtr, MOT_MOVE, NULL, 0, NULL, MOT_MOVE, 0.0f, 0.0f, defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
     case 7:

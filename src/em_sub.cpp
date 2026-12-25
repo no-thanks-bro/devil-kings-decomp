@@ -7,10 +7,10 @@ f32 Get_theta_AB(f32 a, f32 b)
 {
     f32 theta = a - b;
 
-    if (theta > 3.1415927f)
-        return theta - 6.2831855f;
-    if (theta < -3.1415927f)
-        return theta + 6.2831855f;
+    if (theta > PI)
+        return theta - 2.0f * PI;
+    if (theta < -PI)
+        return theta + 2.0f * PI;
     return theta;
 }
 
@@ -18,10 +18,10 @@ f32 Rot_theta_AB(f32 a, f32 b, f32 step)
 {
     f32 theta = a - b;
 
-    if (theta > 3.1415927f)
-        theta -= 6.2831855f;
-    if (theta < -3.1415927f)
-        theta += 6.2831855f;
+    if (theta > PI)
+        theta -= 2.0f * PI;
+    if (theta < -PI)
+        theta += 2.0f * PI;
     if (theta > 0.0f) {
         if (theta > step)
             return Adjust_theta(b + step);
@@ -42,10 +42,10 @@ int Dest_ck(VEC &from, f32 angle, VEC &to, f32 range)
 
     capVu0SubVectorXYZ(dir, to, from);
     theta = atan2f(dir[0], dir[2]) - angle;
-    if (theta > 3.1415927f)
-        theta -= 6.2831855f;
-    if (theta < -3.1415927f)
-        theta += 6.2831855f;
+    if (theta > PI)
+        theta -= 2.0f * PI;
+    if (theta < -PI)
+        theta += 2.0f * PI;
     theta = MIN(range, ABS(theta));
     if (theta != range)
         return 1;

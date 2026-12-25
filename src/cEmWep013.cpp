@@ -51,7 +51,7 @@ void cEmWep013::emWepR0_move()
             else
                 wingKind = WING_KIND_FLY;
         }
-        if (wingKind) {
+        if (wingKind != WING_KIND_FLY) {
             wingPlus = 0.0f;
             wingAccl = -0.2f;
             copyVec(wingPos, getPartsPtr(1)->get_oldLMat()[3]);

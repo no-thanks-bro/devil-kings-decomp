@@ -17,6 +17,7 @@ void cEmWep011::move()
     }
 }
 
+/* The shield of a cEm16: it is gone when its soldier has become an EM_TYPE_SPEAR. */
 void cEmWep011::emWepR0_move()
 {
     VEC move;

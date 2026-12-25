@@ -127,11 +127,26 @@ public:
     enum /* demonType */
     {
         DEMON_TYPE_WING = 1, /* a ninja with wings */
+        DEMON_TYPE_AKE = 2,  /* a general of Akechi with EM_TYPE_BUSYOU_14 or 15; nothing asks for it */
         DEMON_TYPE_KAMA = 3 /* it can throw itself spinning at its target */
     };
-    enum
+    enum /* voiceNo */
     {
         VOICE_NO_COMMON = 0xDC
+    };
+    enum /* the voices of a soldier, counted from voiceNo */
+    {
+        VOICE_S_ATK = 7,   /* 3 of them */
+        VOICE_B_ATK = 10,  /* 2 */
+        VOICE_DASH_ATK = 14,
+        VOICE_JUMP_ATK = 15
+    };
+    enum /* the same for one with a name */
+    {
+        VOICE_NAME_S_ATK = 0xED, /* 5 of them */
+        VOICE_NAME_B_ATK = 0xF2, /* 4 */
+        VOICE_NAME_DASH_ATK = 0xF8,
+        VOICE_NAME_JUMP_ATK = 0xF9
     };
     enum /* em2_flag */
     {

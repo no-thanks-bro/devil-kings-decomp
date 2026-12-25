@@ -27,7 +27,7 @@ void cEmWep::r0_init()
     motion.init(this, motionPtr);
     setRno01(R0_MOVE, 0);
     sp_init();
-    atkPosNum = 2;
+    atkPosNum = ATK_POS_MAX;
     ofs_pos_set();
 }
 
@@ -42,7 +42,7 @@ void cEmWep::ofs_pos_set()
     atkPos[1][2] = 10.0f;
     atkPos[1][3] = 1.0f;
     atkRange = 3.0f;
-    atkPosNum = 2;
+    atkPosNum = ATK_POS_MAX;
 }
 
 void cEmWep::Main()
@@ -80,7 +80,7 @@ void cEmWep::Release()
     ang[0] = 0.0f;
     ang[1] = 0.0f;
     ang[2] = 0.0f;
-    effect_sys.eff_del(0xFFF, 0xFFF, NULL, this, 0);
+    effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, this, 0);
 }
 
 /* The blow work with the damage power + powerAdd, for this frame. */

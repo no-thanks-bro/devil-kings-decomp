@@ -11,8 +11,8 @@ public:
     enum /* wingKind */
     {
         WING_KIND_FLY = 0,      /* of a ninja in the air: it stays behind when he comes down */
-        WING_KIND_HOU = 1,
-        WING_KIND_AKE = 2,
+        WING_KIND_HOU = 1,      /* of the ninjas of ARMY_HOUJO */
+        WING_KIND_AKE = 2,      /* of two kinds of generals of ARMY_AKECHI */
         WING_KIND_HATA = 3      /* a flag */
     };
 
