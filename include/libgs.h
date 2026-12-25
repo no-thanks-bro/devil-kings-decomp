@@ -19,7 +19,7 @@ union QWORD
 struct VRAM_INFO
 {
     u8 used;                /* 0x00 */
-    u8 isT32;               /* 0x01: 1 = a T32 file, which is itself a GS packet */
+    u8 isT32;               /* 0x01: 1 = a T32 file, which is itself a GS packet; 0xFF = a buffer, no file */
     u8 clutNum;             /* 0x02 */
     s8 fileFreed;           /* 0x03: 1 = the file has been freed from main memory */
     u16 clutNo;             /* 0x04: index of its first palette, for Get_clut_addr() */

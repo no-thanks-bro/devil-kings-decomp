@@ -1374,10 +1374,10 @@ top:
             setAction(ACTION_STOP);
         break;
     case ACTION_STOP:
-        Game.get_pRoom()->get_pCockpit()->resumeEffect(EFFECT_0, cCockpit::EFFECT_KIND);
-        Game.get_pRoom()->get_pCockpit()->resumeEffect(EFFECT_1, cCockpit::EFFECT_KIND);
-        Game.get_pRoom()->get_pCockpit()->resumeEffect(EFFECT_2, cCockpit::EFFECT_KIND);
-        Game.get_pRoom()->get_pCockpit()->resumeEffect(EFFECT_3, cCockpit::EFFECT_KIND);
+        Game.get_pRoom()->get_pCockpit()->resumeEffect(EFFECT_RED, cCockpit::EFFECT_KIND);
+        Game.get_pRoom()->get_pCockpit()->resumeEffect(EFFECT_RED_SMALL, cCockpit::EFFECT_KIND);
+        Game.get_pRoom()->get_pCockpit()->resumeEffect(EFFECT_BLUE, cCockpit::EFFECT_KIND);
+        Game.get_pRoom()->get_pCockpit()->resumeEffect(EFFECT_BLUE_SMALL, cCockpit::EFFECT_KIND);
         grIdStrManager->ReleaseTexture(STR_TEX_MISSION);
         startPoly->DrawOff();
         backPoly->DrawOff();
@@ -1424,10 +1424,10 @@ int cCockpit_MissionPanel::MissionPanelON()
         return 0;
     if (!MissionPanel_isEnd())
         return 0;
-    Game.get_pRoom()->get_pCockpit()->hideEffect(EFFECT_0, cCockpit::EFFECT_KIND);
-    Game.get_pRoom()->get_pCockpit()->hideEffect(EFFECT_1, cCockpit::EFFECT_KIND);
-    Game.get_pRoom()->get_pCockpit()->hideEffect(EFFECT_2, cCockpit::EFFECT_KIND);
-    Game.get_pRoom()->get_pCockpit()->hideEffect(EFFECT_3, cCockpit::EFFECT_KIND);
+    Game.get_pRoom()->get_pCockpit()->hideEffect(EFFECT_RED, cCockpit::EFFECT_KIND);
+    Game.get_pRoom()->get_pCockpit()->hideEffect(EFFECT_RED_SMALL, cCockpit::EFFECT_KIND);
+    Game.get_pRoom()->get_pCockpit()->hideEffect(EFFECT_BLUE, cCockpit::EFFECT_KIND);
+    Game.get_pRoom()->get_pCockpit()->hideEffect(EFFECT_BLUE_SMALL, cCockpit::EFFECT_KIND);
     setAction(ACTION_IN);
     panelAction.setAction(ACTION_IN);
     return 1;

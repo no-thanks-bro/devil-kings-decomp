@@ -68,7 +68,7 @@ public:
         EM_INFO_PL = 0x10,         /* a playable character (cPl) */
         EM_INFO_BOSS = 0x40,       /* the leader of its unit */
         EM_INFO_NO_DEL = 0x80,     /* its model stays in memory */
-        EM_INFO_GONE = 0x100,      /* dead, and no longer drawn */
+        EM_INFO_GONE = 0x100,      /* dead, and fading out (EMFLG_DIE) or already removed */
         EM_INFO_NO_LAST_MSG = 0x200, /* no message when this enemy is defeated */
         EM_INFO_NO_HIT = 0x400,    /* EMFLG_NO_HIT */
         EM_INFO_EVENT_WAIT = 0x800, /* EMFLG_EVENT_WAIT */

@@ -383,6 +383,8 @@ f32 cDrawNumber::drawInt(int value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *r
     return w;
 }
 
+/* With the same slips as cMsgManager::drawFloat(): the width for right leaves out the decimals, and zeros right behind the point
+   are not drawn. */
 f32 cDrawNumber::drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *rgba, u32 decimals, int pri, bool right, u32 center, u32 no)
 {
     if (!(flag & FLAG_FLOAT))

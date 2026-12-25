@@ -1055,7 +1055,7 @@ void cEm24::em_base_seq_move(u32 isEvent)
     if (get_motStopTimer())
         return;
     u32 seqFlag = motion.motion[MOTION_HALF_0].seqFlag;
-    u32 group = isEvent == 1 ? 2 : 0;
+    u32 group = isEvent == 1 ? 2 : 0; /* of the effects: a cutscene stops only group 0 */
     VEC effAng = {0.0f, 0.0f, 0.0f, 1.0f};
     if (seqFlag & SEQ_ASHI_1) {
         ashi_atk_set(getPartsPtr(PARTS_ASHI_1)->getWMat2()[3], 0);

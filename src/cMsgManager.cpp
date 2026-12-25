@@ -1142,7 +1142,7 @@ f32 cMsgManager::drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 
         w += marginX;
         int part = (int)((value - whole) * powf(10.0f, digits));
         part = abs(part);
-        /* another slip: 1.05 is shown as 1.5, the 0 is not drawn */
+        /* another slip: zeros right behind the point are not drawn, 2.0625 with two digits is shown as 2.6 */
         w += drawInt(part, x + w, y, scaleX, scaleY, rgba, false, 0, center);
         w += marginX;
     }

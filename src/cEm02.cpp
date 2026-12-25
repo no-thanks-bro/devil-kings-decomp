@@ -69,8 +69,9 @@ void cEm02::r0_init()
     }
 }
 
-/* As in cEmBase, but some states mean something else here: R1_UKAGAI_L = runs away, R1_UKAGAI_R = goes to the target,
-   R1_MOVE2 = goes back to the position that it guards. */
+/* For archers and gunners some states mean something else than in cEmBase: R1_WAIT01, R1_MOVE and R1_ATK_DASH = wait for
+   a chance to shoot, R1_UKAGAI_L = runs away, R1_UKAGAI_R = goes to the target, R1_MOVE2 = goes back to the position that
+   it guards. */
 void cEm02::r0_move()
 {
     switch (emType) {

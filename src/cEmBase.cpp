@@ -2281,7 +2281,7 @@ void cEmBase::em_base_seq_move(u32 isEvent)
     if (get_motStopTimer())
         return;
     u32 seqFlag = motion.motion[MOTION_HALF_0].seqFlag;
-    u32 group = isEvent == 1 ? 2 : 0;
+    u32 group = isEvent == 1 ? 2 : 0; /* of the effects: a cutscene stops only group 0 */
     u32 seNo = 0;
     int seOn = 0;
     if ((floorFlag & FLOOR_EARTH) || (floorFlag & FLOOR_2)) {

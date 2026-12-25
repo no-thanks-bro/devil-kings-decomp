@@ -361,7 +361,7 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
         if (cObj::get_pParentObj(em)) {
             if (!(((cEnemy *)cObj::get_pParentObj(em))->emflg & EMFLG_UMA)) {
                 copyVec(scale, cObj::get_pParentObj(em)->scale);
-            } else {
+            } else { /* a rider: the seat has 0.8 times the size of the horse (cEm35::PartsWorldCalcCore) */
                 scale[0] = cObj::get_pParentObj(em)->scale[0] * 0.8f;
                 scale[1] = cObj::get_pParentObj(em)->scale[1] * 0.8f;
                 scale[2] = cObj::get_pParentObj(em)->scale[2] * 0.8f;

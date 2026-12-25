@@ -137,7 +137,8 @@ enum
     SE_BATTLE_FEAT = 0xCF  /* 50, 100 ... enemies are defeated; a combo of 100, 200 ... hits; a commander falls (cEmGroupInfo) */
 };
 
-/* All enemies that are in memory. */
+/* Everybody who fights in a battle, on both sides, with weapons and projectiles: makes them, moves them, and holds what
+   they share. */
 class cEmCtrl
 {
 public:

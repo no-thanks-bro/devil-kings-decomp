@@ -904,7 +904,7 @@ void cEm20::Em18_r1_move_move_em18()
     }
 }
 
-/* Throws the rock: the motion triggers em_Tobi_Shot_em18(). */
+/* EM_TYPE_IWA throws its rock: the motion triggers em_Tobi_Shot_em18(). */
 void cEm20::em_r1_move_b_atk01()
 {
     VEC move;

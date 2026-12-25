@@ -802,14 +802,14 @@ void cEm06::em_r1_sub_battle_bk()
     cEmBase::em_r1_sub_battle_bk();
 }
 
-/* A flying ninja dies from any hit by the player and falls down; for the others as in cEmBase. */
+/* A flying ninja dies from any hit by the player and falls down; hits by others do nothing. For the other types as in
+   cEmBase. */
 void cEm06::Dm_ck()
 {
     switch (emType) {
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         if (shinobi_type == SHINOBI_TYPE_FLY) {
-            /* Any hit by the player brings down a flying ninja; hits by others do nothing. */
             int expRate = 1;
             if (nameId != -1)
                 expRate = 3;

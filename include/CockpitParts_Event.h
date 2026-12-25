@@ -311,10 +311,10 @@ public:
     /* The effects that are hidden while the panel is shown. */
     enum
     {
-        EFFECT_0 = 1195,
-        EFFECT_1 = 1197,
-        EFFECT_2 = 1194,
-        EFFECT_3 = 1196
+        EFFECT_RED = 1195,
+        EFFECT_RED_SMALL = 1197,
+        EFFECT_BLUE = 1194,
+        EFFECT_BLUE_SMALL = 1196
     };
 
     PolyData poly[POLY_MAX]; /* 0x120 */

@@ -325,7 +325,7 @@ public:
     s16 dmComboTime;          /* 0x796: frames since the last one */
     s16 guardCnt;             /* 0x798: number of hits that it has guarded */
     s16 guardTime;            /* 0x79A: frames since the last one */
-    s8 dmRepeat;              /* 0x79C: 1 = the flinch motion restarts (EFF_DM_REPEAT) */
+    s8 dmRepeat;              /* 0x79C: 1 = the flinch motion starts once more, with EFF_COM_DM_REPEAT */
     u8 field_0x79d[0x3];      /* 0x79D: padding */
     cEmGroupInfo::EM_GROUP_INFO *group; /* 0x7A0 */
     u8 field_0x7a4[0xC];      /* 0x7A4: padding */

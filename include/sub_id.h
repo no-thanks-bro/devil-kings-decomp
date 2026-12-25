@@ -74,6 +74,8 @@ public:
     f32 drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *rgba, u32 decimals, int pri, bool right, u32 center, u32 no);
     /* Returns image no, counted from the last character. */
     cIdPoly4FT *getPoly(u32 no);
+    /* Moves that image by the first two values of xywh and gives it the size in the other two; sets its colour. Either can
+       be NULL. */
     void addCalibrate(u32 no, f32 *xywh, f32 *rgba);
     void addCalibrateALL(f32 *xywh, f32 *rgba);
     void setSpace(f32 space_) { space = space_; }

@@ -210,7 +210,7 @@ enum EM_FLAG
     EMFLG_NO_HIT = 0x80,           /* cannot be hit: hidden, waiting for an event, or a horse without a rider */
     EMFLG_DIE_EVENT = 0x100,       /* its health is 0 (setEmDie) */
     EMFLG_KAGE = 0x1000,           /* has a shadow */
-    EMFLG_DIE = 0x2000,
+    EMFLG_DIE = 0x2000,            /* its death or its escape is over: it fades out and is removed */
     EMFLG_NO_TARGET = 0x4000,      /* an object or a horse: never a target */
     EMFLG_MOVED = 0x8000,          /* already moved in this frame by cEmCtrl::EmMoveCore() */
     EMFLG_ALWAYS_MOVE = 0x10000,   /* updated even if the camera does not see it (cEmCtrl::em_clip_ck) */

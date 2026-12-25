@@ -502,6 +502,7 @@ void Vram_info_init()
     info->tex1 = 0;
     info++;
 
+    /* the same memory once more, as four images of 256 x 112 */
     u32 addr = VinfoSub[VRAM_STENCIL].addr;
     for (u32 i = 0; i < 4; i++) {
         info->used = 1;
