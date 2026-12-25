@@ -259,7 +259,8 @@ void cEnemy::conboGaugeSet(int, u32)
 }
 
 /* Counts a hit by the player for his combo; hits on his allies count only with PL_EQUIP_COMBO_FRIEND. When the combo
-   passes 100, 200, 300, 400 and then each 500, an item falls near him, one per frame at most. */
+   reaches 100, 200, 300 (two items), 400, 1000 and then every further 500, an item falls near him, at most once per
+   frame. */
 void cEnemy::conboCountSet(int damage, u32 num)
 {
     u32 basaraUp = 0;

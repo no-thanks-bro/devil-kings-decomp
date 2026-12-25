@@ -994,7 +994,7 @@ void cEm35::em35_r1_move_run_start()
     }
 }
 
-/* The effects of the hooves: dust, or splashes in water. */
+/* The effects of the hooves at a step, a jump and a landing: dust, or splashes in water. */
 void cEm35::em_base_seq_move(u32 isEvent)
 {
     if (get_motStopTimer())

@@ -403,8 +403,9 @@ void r00b::r_Release()
 }
 
 /* The course of the battle: the panel about the cavalry and five messages, then its ten attacks on the gauge of the keep
-   (kibaStart), and when none of its units is left, again a panel and messages, with which the allies come
-   (FLAG_KIBA_END_UNIT). Each flag waits for the messages or the panel before it and then sets the next one. */
+   (kibaStart), and when none of its units is left or Yukimura is defeated, again a panel and messages, with
+   which the allies come (FLAG_KIBA_END_UNIT). Each flag waits for the messages or the panel before it and then sets
+   the next one. */
 void r00b::r_Move()
 {
     if (startWait == 1 && !Game.get_pRoom()->get_pCockpit()->isMsgStacked(MSG_START_LAST)) {

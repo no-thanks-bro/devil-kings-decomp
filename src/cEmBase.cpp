@@ -779,7 +779,8 @@ void cEmBase::piyo_stop()
 }
 
 /* Whether the guard stops the hit: only from the front, and not a critical hit or one that cannot be guarded. The guard
-   breaks more easily with each guarded hit (guardCnt); special attacks always break it, but never that of a devil. */
+   breaks more easily with each guarded hit (guardCnt). A heavy attack (POWER_HEAVY) always breaks that of a common
+   soldier, a special attack without it everyone's. In devil mode it never breaks. */
 int cEmBase::guard_move()
 {
     int isBreak = 0;

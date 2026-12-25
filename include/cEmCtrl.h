@@ -352,9 +352,9 @@ public:
     void *epTexData[EP_TEX_MAX];         /* 0x1074: textures of the weapons of the characters of emPl, freed at the end */
     f32 criticalDmRate;                  /* 0x10EC */
     u32 groupNumMax;                     /* 0x10F0: number of groups of this battle, including 25 that can appear later */
-    cObj *emArray[EM_ARRAY_MAX];         /* 0x10F4: the objects that projectiles can hit, filled again every frame */
+    cObj *emArray[EM_ARRAY_MAX];         /* 0x10F4: the objects that are drawn, filled again every frame */
     int emArrayNum;                      /* 0x1284 */
-    cObj *efmArray[EFM_ARRAY_MAX];       /* 0x1288: the same for models of effects */
+    cObj *efmArray[EFM_ARRAY_MAX];       /* 0x1288: effect models that are drawn after them, all as transparent */
     int efmArrayNum;                     /* 0x12D8 */
     cListCtrl<cEnemyHuman> emMoveList;   /* 0x12DC: every enemy and ally with a model, emArrayMove...() */
     EM_MOVEING moveWork[MOVE_MAX];       /* 0x12EC */

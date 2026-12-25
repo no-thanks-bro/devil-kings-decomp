@@ -151,7 +151,8 @@ void cEm16::Shield_On()
     }
 }
 
-/* Stands behind the shield, turns to the target and decides whether it goes to it, attacks or waits on. */
+/* Stands behind the shield, turns to its route and decides whether it goes to the target,
+   circles around it, attacks or waits on. */
 void cEm16::em16_r1_move_wait00()
 {
     switch (rno2) {

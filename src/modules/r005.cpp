@@ -132,7 +132,8 @@ r005::~r005()
 {
 }
 
-/* When the player comes near a unit, FLAG_UNIT makes the next ambush appear. Shimadsu is hidden until his event. */
+/* When the player comes near a unit, FLAG_UNIT makes the ambush that belongs to it appear. Shimadsu is hidden until his
+   event. */
 void r005::r_Initialize()
 {
     set_All_Event_Num(7);
@@ -376,7 +377,8 @@ void r005::UnitSet(u32 no)
     }
 }
 
-/* Counts the defeated units for the gauge; at 5, 8, 11 and DIE_NUM_MAX of them the next message or event is due. */
+/* Counts the defeated units for the gauge; at 5 and 8 of them a message is due, at DIE_NUM_MAX the last one,
+   and the time stops. */
 void r005::RemainCtrl()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_BOSS_SET))
