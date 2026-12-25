@@ -212,7 +212,7 @@ public:
     cIdPoly4FT *skillFlashRPoly;     /* 0x16C */
     cIdPoly4FT *skillFlashCPoly;     /* 0x170 */
     cIdPoly4GT *skillSliderPoly;     /* 0x174: runs over the gauge that is not full */
-    cIdPoly4FT *poly178;             /* 0x178: not used */
+    cIdPoly4FT *poly178;             /* 0x178: shown and hidden with the others, but nothing fills POLY_31 */
     cIdPoly4FT *lifeImpactLPoly;     /* 0x17C: what was just lost */
     cIdPoly4FT *lifeImpactCPoly;     /* 0x180 */
     cIdPoly4FT *lifeImpactRPoly;     /* 0x184 */

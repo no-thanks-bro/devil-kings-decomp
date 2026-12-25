@@ -41,7 +41,7 @@ enum
     EFF_NO_RYUHA3 = 0x113, /* it wanted to vanish and could not */
     EFF_SP_COMBO_END = 0x122,
     EFF_SP_COMBO_3 = 0x13C,
-    EFF_SP_COMBO_HAND = 0x158, /* only taken away; nothing sets it */
+    EFF_SP_COMBO_HAND = 0x158, /* only taken away here; the doubles (cPlWep0905) start it for themselves */
     EFF_RYUHA1_2 = 0x15B,
     EFF_RYUHA1_JUMP_2 = 0x15C,
     EFF_SP_COMBO_END_2 = 0x15E,

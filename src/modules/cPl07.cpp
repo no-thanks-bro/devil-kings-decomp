@@ -491,7 +491,7 @@ void cPl07::r1_l2Attack()
             if (chargeLevel != 2)
                 timer3 = 0;
             else
-                timer4 = 1; /* nothing reads it */
+                timer4 = 1; /* charged in full: the arrow shows it, cTobiBase::Move() */
             effect_sys.emi_set(EFF_CHARGE_UP, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             plSeReq3D(PL_SE_BANK_PL, SE_CHARGE_LEVEL, pos);
         }
@@ -797,7 +797,7 @@ void cPl07::r1_Attack_ryuha0()
             if (chargeLevel != 2)
                 timer3 = 0;
             else
-                timer4 = 1; /* nothing reads it */
+                timer4 = 1; /* charged in full: the arrow shows it, cTobiBase::Move() */
             effect_sys.emi_set(EFF_CHARGE_UP, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             plSeReq3D(PL_SE_BANK_USERYUHA, 1, pos);
         }

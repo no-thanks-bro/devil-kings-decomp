@@ -1,0 +1,335 @@
+# What nothing uses and no comment says
+
+Made by `tools/dk.sh python3 process/notes/claims.py --unused`. Not commented in the source on purpose.
+
+## Functions: no call and no pointer in the program or a module (1322)
+
+Virtual functions stand in a table and are not listed. An inline function that the compiler never wrote out has no address either.
+
+- in several files (ID) (6): `cMemoryCard::SetupDark`, `cMemoryCard::ss_w_Release`, `cMemoryCard::ss_w_get_UV`, `cMemoryCard::ss_w_set_UV`, `cStageSelect::ss_w_get_UV`, `cStageSelect::ss_w_set_UV`
+- in several files (ID, cEPl00, cEPl09) (1): `cRingBuffer<BlurWork>::fill`
+- in several files (cEPl00, cPl00) (1): `cPlWep0000::setRno12`
+- in several files (cEPl01, cPl01) (2): `cPlWep0100::setRno12`, `cPlWep0105::setRno12`
+- in several files (cEPl02, cPl02) (1): `cPlWep0200::setRno12`
+- in several files (cEPl03, cPl03) (1): `cPlWep0312::setRno12`
+- in several files (cEPl04, cPl04) (1): `cPlWep0405::setRno12`
+- in several files (cEPl05, cPl05) (1): `cPlWep0500::setRno12`
+- in several files (cEPl06, cPl06) (2): `cPlWep0601::setRno12`, `cPlWep0602::setRno12`
+- in several files (cEPl07, cPl07) (1): `cPlWep0700::setRno12`
+- in several files (cEPl08, cPl08) (2): `cPlWep0800::setRno12`, `cPlWep0806::setRno12`
+- in several files (cEPl09, cPl09) (3): `cPlWep0900::setRno12`, `cPlWep0905::setRno12`, `cPlWep0907::setRno12`
+- in several files (cEPl10, cPl10) (2): `cPlWep1000::setRno12`, `cPlWep1005::setRno12`
+- in several files (cEPl11, cPl11) (1): `cPlWep1100::setRno12`
+- in several files (cEPl12, cPl12) (1): `cPlWep1200::setRno12`
+- in several files (cEPl13, cPl13) (1): `cPlWep1300::setRno12`
+- in several files (cEPl14, cPl14) (2): `cPlWep1401::setRno12`, `cPlWep1402::setRno12`
+- in several files (cEPl15, cPl15) (3): `cPlWep1500::setRno12`, `cPlWep1505::setRno12`, `cPlWep1507::setRno12`
+- in several files (cEPl16, cEPl17, cEPl18) (1): `cPlWep1600::setRno12`
+- in several files (cPl04) (1): `cPlWep0406::setRno12`
+- in several files (cPl06) (1): `cPlWep0607::setRno12`
+- in several files (cPl11) (1): `cPlWep1107::setRno12`
+- in several files (main) (164): `CCseDmc::GetTsbDataAddr`, `CCseDmc::SetListener`, `Cross_disp`, `DisplayToScreen`, `IsScreenInDisplay`, `WorldToScreen`, `cADX::release`, `cActSetEffect::move`, `cActSetEffect::setEffect`, `cAsyncLoadRTManager::RegistPoly`, `cAsyncLoadRTManager::RegistPolyEv`, `cCamera::set_motion`, `cCamera::terminate`, `cCaptureManager::release`, `cCockpit::endEvent`, `cCockpit::hide`, `cCockpit::initEvent`, `cCockpit::isEndEvent`, `cCockpit::isMsgPlay`, `cCockpit::resume`, `cCockpit::setATATGauge`, `cCockpit::setBossGauge`, `cCockpit::setEvent`, `cCockpit::setMultiGauge`, `cCockpit::setMultiGaugeMax`, `cCockpit::show`, `cCockpit_CharactorMessage::setDrawMessage`, `cCockpit_CinemaScope::PopMessage`, `cCockpit_EnemyInfo::setATATGauge`, `cCockpit_EnemyInfo::setBossGauge`, `cCockpit_Map::setOffset`, `cCockpit_Map::setScale`, `cCockpit_MultiGauge::isShow`, `cCockpit_MultiGauge::setMultiGauge`, `cCockpit_MultiGauge::setMultiGaugeMax`, `cCockpit_Pause::isSelectBackTitle`, `cCockpit_TacticsMessage::setDrawMessage`, `cComboEffectItem::drawOn`, `cEFF_COM::setRno01`, `cEFF_COM::setRno0123`, `cEFF_COM::setRno12`, `cEFF_LINE::calc_pos`, `cEmBase::Initialize`, `cEnemy::getBlockNo`, `cEnemy::get_motStopTimer`, `cEnemy::setRno01`, `cEnemy::setRno0123`, `cEnemy::setRno12`, `cEnemy::setScale`, `cEnemy::set_motStopTimer`, `cEnemyHuman::getGroupMemberPtr`, `cEnemyHuman::setKyoukou`, `cEnemyHuman::setLifeBarType`, `cGame::get_ryuhaNum`, `cIdBase::release`, `cIdDrawManager::Release`, `cIdObject::get`, `cIdObject::getParent`, `cIdObject::setUpdateFlag`, `cIdPoly3F::cIdPoly3F`, `cIdPoly4F::cIdPoly4F`, `cIdPoly4FT::GetTexManager`, `cIdPoly4FT::GetTexNo`, `cIdPoly4FT::GetVramInfo`, `cIdPoly4FT::SetRealTimeFlag`, `cIdPoly4FTM::GetTexManager`, `cIdPoly4FTM::GetTexNo`, `cIdPoly4FTM::GetUV`, `cIdPoly4FTM::GetVramInfo`, `cIdPoly4FTM::SetRealTimeFlag`, `cIdPoly4FTM::SetTexManager`, `cIdPoly4FTM::SetUV`, `cIdPoly4FTM::SetVramInfo`, `cIdPoly4FTM::cIdPoly4FTM`, `cIdPoly4FTi::GetTexManager`, `cIdPoly4FTi::GetTexNo`, `cIdPoly4FTi::GetVramInfo`, `cIdPoly4FTi::SetRealTimeFlag`, `cIdPoly4FTi::SetSquareRecti`, `cIdPoly4FTi::SetUVi`, `cIdPoly4FTi::SetVramInfo`, `cIdPoly4G::cIdPoly4G`, `cIdPoly4GT::GetTexManager`, `cIdPoly4GT::GetTexNo`, `cIdPoly4GT::GetVramInfo`, `cIdPoly4GT::SetVramInfo`, `cIdPoly4GT::cIdPoly4GT`, `cIdPolyChar::SetRealTimeFlag`, `cIdPolyChar::cIdPolyChar`, `cIdPolyGroup::drawOff`, `cIdPolyGroup::drawOn`, `cIdPolyGroup::setUpdateFlag`, `cIdStrManager::RegistTexture`, `cIdStrManager::Release`, `cLoadAsciiTable::getHeader`, `cLoadID::getHeader`, `cMdb::cMdb`, `cMsgManager::drawChar`, `cMsgManager::drawFloat`, `cObj::GetPartsTagPointer`, `cObj::SetPartsTag`, `cObj::getPartsPtr`, `cObjScroll::GetPartsTagPointer`, `cObjScroll::SetPartsTag`, `cOriginParts::getColorPtr`, `cOriginParts::getNormalPtr`, `cOriginParts::getStPtr`, `cOriginParts::getTextureNo`, `cOriginParts::getVertexNum`, `cOriginParts::getVertexPtr`, `cOriginParts::getWeightPtr`, `cParts::getParent`, `cParts::setParent`, `cPartsManager::Init`, `cPartsManager::LoadPartsData`, `cPartsManager::LoadPartsDataSingle`, `cPartsManager::Release`, `cPartsManager::ReleasePartsData`, `cPl::get_Exp`, `cPl::get_motStopTimer`, `cPl::get_ryuhaNo`, `cPl::get_ryuhaNum`, `cPl::set_motStopTimer`, `cPlCtrl::get_Exp`, `cPlWep::commonRelease`, `cPlWep::setRno12`, `cReplay::Release`, `cRoot::getBlockDirection`, `cRoot::getHeader`, `cRoot::setEndRoot`, `cRoot::setStartRoot`, `cScrSet::PrepareTrans`, `cScrSet::scrMdlTrans`, `cScroll::Initialize`, `cSelectList::switching`, `cSetGene::Get_SetGeneData`, `cString::cString`, `cString::erase`, `cSysKeyBord::execute`, `cSysKeyBord::initialize`, `cSysKeyBord::terminate`, `cSysMouse::execute`, `cSysMouse::initialize`, `cSysMouse::terminate`, `cTexManager::registTexure`, `cTobiBase::Tobi_move`, `cTobiCtrl::Main`, `cWorldLight::SetAmbChr`, `cYarare::cYarare`, `cYarare::setYarareParam`, `classFADE::start`, `classOT_TAG::initialize`, `classPS2::terminate`
+- in several files (r001) (1): `r001::die_check`
+- in several files (r004) (1): `r004::die_check`
+- in several files (r007) (1): `r007::die_check`
+- in several files (r00f) (2): `r00f::getStageBankNo`, `r00f::setStageBankNo`
+- in several files (r012) (2): `r012::getStageBankNo`, `r012::setStageBankNo`
+- include/CockpitParts_Counter.h (2): `cCockpit_ItemCounter::getItemCount_now`, `cCockpit_ItemCounter::getItemCount_pre`
+- include/CockpitParts_Event.h (15): `cCockpit_CinemaScope::SetFlgUseOtherTex`, `cCockpit_CinemaScope::hideBlackCurtain`, `cCockpit_CinemaScope::showBlackCurtain`, `cCockpit_Event::getPolyDataPtr_esc`, `cCockpit_Event::getPolyDataPtr_lose`, `cCockpit_Event::getPolyDataPtr_win`, `cCockpit_Event::getPolyNum_esc`, `cCockpit_Event::getPolyNum_lose`, `cCockpit_Event::getPolyNum_win`, `cCockpit_Event::getWorkDataPtr_esc`, `cCockpit_Event::getWorkDataPtr_lose`, `cCockpit_Event::getWorkDataPtr_win`, `cCockpit_Event::getWorkSize_esc`, `cCockpit_Event::getWorkSize_lose`, `cCockpit_Event::getWorkSize_win`
+- include/CockpitParts_Info.h (2): `cCockpit_MultiGauge::getMultiGauge`, `cCockpit_MultiGauge::isPrevShow`
+- include/CockpitParts_Map.h (2): `cCockpit_Map::initMoveFlag`, `cCockpit_Map::setALLUpdate`
+- include/RoomBase.h (23): `RoomBase::ck_Common_Flag`, `RoomBase::getStageCSTex`, `RoomBase::get_BaseGeneNum`, `RoomBase::get_BossDieEvtFlag`, `RoomBase::get_EventNum`, `RoomBase::get_EvtArrow`, `RoomBase::get_FlagObj`, `RoomBase::get_SpecialMission`, `RoomBase::set_BaseGeneNum`, `RoomBase::set_BossDieCam`, `RoomBase::set_SpecialMission`, `RoomBase::set_WinCkMsg`, `cEv_Pl_Dead::cEv_Pl_Dead`, `cEv_StageClear::cEv_StageClear`, `cREvt::cREvt`, `cREvt::ck_Spflag`, `cREvt::clear_Spflag`, `cREvt::get_Camera_No`, `cREvt::get_Event_No`, `cREvt::get_EvtPos`, `cREvt::set_EvtPos`, `cREvt::set_Evt_ang_Cam`, `cREvt::set_Spflag`
+- include/cADX.h (5): `cADX::getChannelVolumeRateStream`, `cADX::get_masterVolumeRateStream`, `cADX::get_nowVolumeRateStream`, `cADX::get_userVolumeRateStream`, `cADX::get_userVolumeRateVoice`
+- include/cCaptureManager.h (1): `cCaptureManager::set_oddEven`
+- include/cCockpit.h (31): `cCockpit::getMsgManager`, `cCockpit::getMsgStackNum`, `cCockpit::getTexManager`, `cCockpit::get_CharactorMessage`, `cCockpit::get_CinemaScope`, `cCockpit::get_ComboCounter`, `cCockpit::get_ComboEffect`, `cCockpit::get_DoorEvent`, `cCockpit::get_EnemyGauge`, `cCockpit::get_EnemyInfo`, `cCockpit::get_Event`, `cCockpit::get_EventTimer`, `cCockpit::get_ExpCounter`, `cCockpit::get_GetItem`, `cCockpit::get_ItemCounter`, `cCockpit::get_ItemTimer`, `cCockpit::get_KillCounter`, `cCockpit::get_Map`, `cCockpit::get_MissionPanel`, `cCockpit::get_MultiGauge`, `cCockpit::get_Pause`, `cCockpit::get_PlayerInfo`, `cCockpit::get_Stop`, `cCockpit::get_TacticsMessage`, `cCockpit::isEndInitEvent`, `cCockpit::isStop`, `cCockpit::setEventTimer`, `cCockpit::setFinishMsg`, `cCockpit::setItemTimer`, `cCockpit::setMapHide`, `cCockpit::setPopGetItem`
+- include/cComboRewardCtrl.h (6): `cComboRewardCtrl::get_GetRange`, `cComboRewardCtrl::get_ItemData`, `cComboRewardCtrl::get_ItemNum`, `cComboRewardCtrl::get_RareLv`, `cComboRewardCtrl::isRoulette`, `cComboRewardCtrl::set_RareLv`
+- include/cComboRewardItemBox.h (3): `cComboRewardItemBox::get_ItemId`, `cComboRewardItemBox::get_drawflag`, `cComboRewardItemBox::get_kage_y`
+- include/cEffCom.h (5): `cEFF_COM::cEFF_COM`, `cEFF_COM::ckEffBeFlg`, `cEFF_COM::getCoreFlg`, `cEFF_COM::offEffBeFlg`, `cEFF_COM::onEffBeFlg`
+- include/cEffEfm.h (3): `cEfm::cEfm`, `cEfm::getEffNo`, `cEfm::setEffNo`
+- include/cEffEmi.h (1): `cEFF_EMI::cEFF_EMI`
+- include/cEffEsp.h (3): `cEFF_ESP::cEFF_ESP`, `cEFF_ESP::getTagPtr`, `cEFF_ESP::setTagPtr`
+- include/cEm02.h (1): `cEm02::cEm02`
+- include/cEm06.h (1): `cEm06::cEm06`
+- include/cEm08.h (1): `cEm08::cEm08`
+- include/cEm16.h (1): `cEm16::cEm16`
+- include/cEm17.h (1): `cEm17::cEm17`
+- include/cEm18.h (1): `cEm18::cEm18`
+- include/cEm20.h (1): `cEm20::cEm20`
+- include/cEm24.h (1): `cEm24::cEm24`
+- include/cEm25.h (1): `cEm25::cEm25`
+- include/cEm26.h (1): `cEm26::cEm26`
+- include/cEm35.h (1): `cEm35::cEm35`
+- include/cEmBase.h (16): `cEmBase::cEmBase`, `cEmBase::getEmBaseFlgDm`, `cEmBase::getEmBaseFlgDmOld`, `cEmBase::getScrSetTime`, `cEmBase::getWep00Ptr`, `cEmBase::getWep01Ptr`, `cEmBase::get_DemonType`, `cEmBase::get_act_flag`, `cEmBase::get_em2_flag`, `cEmBase::get_shinobi_type`, `cEmBase::setKyoukouRtn`, `cEmBase::setWep00Ptr`, `cEmBase::setWep01Ptr`, `cEmBase::set_DemonType`, `cEmBase::set_em2_flag_Off`, `cEmBase::set_em2_flag_On`
+- include/cEmWep.h (3): `cEmWep::cEmWep`, `cEmWep::getOyaPtr`, `cEmWep::setOyaPtr`
+- include/cEmWep000.h (1): `cEmWep000::cEmWep000`
+- include/cEmWep003.h (1): `cEmWep003::cEmWep003`
+- include/cEmWep007.h (1): `cEmWep007::cEmWep007`
+- include/cEmWep010.h (1): `cEmWep010::cEmWep010`
+- include/cEmWep011.h (1): `cEmWep011::cEmWep011`
+- include/cEmWep013.h (3): `cEmWep013::cEmWep013`, `cEmWep013::get_WingAccl`, `cEmWep013::get_WingPlus`
+- include/cEmWep015.h (1): `cEmWep015::cEmWep015`
+- include/cEnemy.h (44): `cEnemy::IsCameraAlphaFadeOut`, `cEnemy::ResetEmCameraAlphaFadeOutFlg`, `cEnemy::SetEmCameraAlphaFadeOutFlg`, `cEnemy::cEnemy`, `cEnemy::check_EmPl`, `cEnemy::ckBlockNoTblInit`, `cEnemy::getAtkHitEmNum`, `cEnemy::getBasaraUpTime`, `cEnemy::getBlockNoOld`, `cEnemy::getCkId`, `cEnemy::getClothDataPtr`, `cEnemy::getClothInfoTbl`, `cEnemy::getClothNum`, `cEnemy::getDefMotFlg`, `cEnemy::getDmCnt`, `cEnemy::getEmType`, `cEnemy::getEmflg`, `cEnemy::getEmflgOld`, `cEnemy::getHp`, `cEnemy::getInitHp`, `cEnemy::getKageY`, `cEnemy::getOldHp`, `cEnemy::getOldWorldPos`, `cEnemy::getScale`, `cEnemy::getWorkId`, `cEnemy::getWorkType`, `cEnemy::getWorldAng`, `cEnemy::getWorldPos`, `cEnemy::getYarareNum`, `cEnemy::isEmDie`, `cEnemy::setAtkHitEmNum`, `cEnemy::setBlockNo`, `cEnemy::setClothDataPtr`, `cEnemy::setClothInfoTbl`, `cEnemy::setClothNum`, `cEnemy::setEmDie`, `cEnemy::setEmType`, `cEnemy::setHajiki`, `cEnemy::setHp`, `cEnemy::setHpNoInit`, `cEnemy::setKageY`, `cEnemy::setWorkId`, `cEnemy::setWorkType`, `cEnemy::settBasaraUpTime`
+- include/cEnemyHuman.h (35): `cEnemyHuman::cEnemyHuman`, `cEnemyHuman::check_em_Hide`, `cEnemyHuman::check_em_Hide_Old`, `cEnemyHuman::ckKyoukou`, `cEnemyHuman::em_Hide_Off`, `cEnemyHuman::em_Hide_OldSet`, `cEnemyHuman::em_Hide_On`, `cEnemyHuman::getBasaraUpKeizokuTime`, `cEnemyHuman::getDevilTimer`, `cEnemyHuman::getDrawTime`, `cEnemyHuman::getEmBaseFlg`, `cEnemyHuman::getEmBaseFlg2`, `cEnemyHuman::getEmBaseFlg2Old`, `cEnemyHuman::getEmBlockNo`, `cEnemyHuman::getEmBlockNoOld`, `cEnemyHuman::getEmExt`, `cEnemyHuman::getGroupManagerPtr`, `cEnemyHuman::getLifeBarType`, `cEnemyHuman::getMoveArea`, `cEnemyHuman::getNameId`, `cEnemyHuman::getPosY`, `cEnemyHuman::get_Group`, `cEnemyHuman::get_Height`, `cEnemyHuman::get_vsync_count`, `cEnemyHuman::moveDrawTime`, `cEnemyHuman::moveKyoukou`, `cEnemyHuman::setBattleDist`, `cEnemyHuman::setDrawTime`, `cEnemyHuman::setEmBlockNo`, `cEnemyHuman::setGroupManagerPtr`, `cEnemyHuman::setItemTblNo`, `cEnemyHuman::setMoveArea`, `cEnemyHuman::setNameId`, `cEnemyHuman::set_Group`, `cEnemyHuman::set_vsync_count`
+- include/cGallery.h (4): `cGallery::change_routine_0`, `cGallery::change_routine_1`, `cGallery::change_routine_2`, `cGallery::check_Joy`
+- include/cGame.h (27): `cGame::getTitleLastSelectItem`, `cGame::getTitleR1`, `cGame::get_core0BankNo`, `cGame::get_plWepLevel`, `cGame::get_plWepNo`, `cGame::get_plWepSet`, `cGame::get_playerNo`, `cGame::get_ref_gameFlag`, `cGame::get_room`, `cGame::get_roomNo`, `cGame::get_routine_0`, `cGame::get_routine_1`, `cGame::get_stage`, `cGame::setTitleLastSelectItem`, `cGame::setTitleR1`, `cGame::set_core0BankNo`, `cGame::set_loadingColor`, `cGame::set_loadingUv`, `cGame::set_loadingXywh`, `cGame::set_plWepLevel`, `cGame::set_plWepNo`, `cGame::set_plWepSet`, `cGame::set_playerNo`, `cGame::set_roomNo`, `cGame::set_routine_1_next`, `cGame::set_ryuhaNo`, `cGame::set_ryuhaNum`
+- include/cIdObject.h (20): `cIdObject::DmaMemoryNone`, `cIdObject::DmaMemoryOK`, `cIdObject::DrawZOff`, `cIdObject::DrawZOn`, `cIdObject::GetKind`, `cIdObject::GetOTType`, `cIdObject::GetPriority`, `cIdObject::IsDmaMemory`, `cIdObject::SetOTType`, `cIdObject::SetZTest`, `cIdObject::ZWriteOff`, `cIdObject::ZWriteOn`, `cIdObject::addUpdateFlag`, `cIdObject::getUpdateFlag`, `cIdObject::isUpdate_RGBA`, `cIdObject::isUpdate_RGBA_EX`, `cIdObject::isUpdate_ROT`, `cIdObject::isUpdate_UV`, `cIdObject::isUpdate_XYWH`, `cIdObject::subUpdateFlag`
+- include/cIdPoly4FT.h (3): `cIdPoly4FTi::SetRgbai`, `cIdPoly4FTi::SetSquareXYWHi`, `cIdPoly4FTi::set_XYWHi`
+- include/cIdPoly4FTM.h (1): `cIdPoly4FTM::SetTexInfo`
+- include/cObj.h (16): `cObj::AlphaSortOFF`, `cObj::AlphaSortON`, `cObj::ClearOriginPartsArray`, `cObj::CopyModelData`, `cObj::GetNumOriginParts`, `cObj::GetOriginPartsPointer`, `cObj::IsAlphaSort`, `cObj::attachParent`, `cObj::createClothPen`, `cObj::detachParent`, `cObj::getMotionPtr`, `cObj::getSequencePtr`, `cObj::getUniqueId`, `cObj::setMotionPtr`, `cObj::setSequencePtr`, `cObj::setUniqueId`
+- include/cParts.h (4): `cParts::getBlendSwitch`, `cParts::getGMat2`, `cParts::getWMatUniq`, `cParts::setBlendSwitch`
+- include/cPl.h (78): `cPl::addSPComboCounter`, `cPl::addSuperComboGauge`, `cPl::add_EmDieCounter`, `cPl::add_GetItemNum`, `cPl::add_GetItemRareNum`, `cPl::check_nowDamage`, `cPl::ck_StatExpAdd`, `cPl::getAttackKind`, `cPl::getHpRate`, `cPl::getPlAttr`, `cPl::getPlPowerType`, `cPl::get_AddEmDieCounter`, `cPl::get_PlKind`, `cPl::get_WepKind`, `cPl::get_WepLevel`, `cPl::get_addSPComboCounter`, `cPl::get_atari_r`, `cPl::get_atkBasePower`, `cPl::get_atkBasePowerRate`, `cPl::get_atkWepPower`, `cPl::get_attackHitEmData`, `cPl::get_attackStep`, `cPl::get_comboTimer`, `cPl::get_defaultWepNum`, `cPl::get_eqAddExp`, `cPl::get_jntNo`, `cPl::get_kabe_r`, `cPl::get_lastRyuhaNo`, `cPl::get_maxSuperComboGauge`, `cPl::get_maxSuperComboGaugeStock`, `cPl::get_nowAttackType`, `cPl::get_nowComboCounter`, `cPl::get_nowEmDieCounter`, `cPl::get_nowGetItemNum`, `cPl::get_nowGetItemRareNum`, `cPl::get_oldSuperComboGauge`, `cPl::get_pPlWep`, `cPl::get_paramSkillFlg`, `cPl::get_plBankNo`, `cPl::get_plCoreBankNo`, `cPl::get_plEmBankNo`, `cPl::get_plEventFileCode`, `cPl::get_plemComBankNo`, `cPl::get_plplComBankNo`, `cPl::get_preAttackType`, `cPl::get_preComboCounter`, `cPl::get_preEmDieCounter`, `cPl::get_preGetItemNum`, `cPl::get_preGetItemRareNum`, `cPl::get_preRyuhaNo`, `cPl::get_preSuperComboGaugeStock`, `cPl::get_ryuha0BankNo`, `cPl::get_ryuha1BankNo`, `cPl::get_ryuhaBankNo2`, `cPl::get_ryuhaNoIdx`, `cPl::get_superComboGauge`, `cPl::get_superComboGaugeStock`, `cPl::get_useryuhaBankNo`, `cPl::get_useryuhaIdx`, `cPl::get_wepBankNo`, `cPl::isRyuhaNow`, `cPl::isRyuhaPre`, `cPl::isSpCombo`, `cPl::plPadInputClear`, `cPl::resetAttackStep`, `cPl::setAttackType`, `cPl::setEmPlAtkTblNo`, `cPl::set_PlKind`, `cPl::set_WepKind`, `cPl::set_WepLevel`, `cPl::set_plBankNo`, `cPl::set_plCoreBankNo`, `cPl::set_plEmBankNo`, `cPl::set_plemComBankNo`, `cPl::set_plplComBankNo`, `cPl::set_ryuha0BankNo`, `cPl::set_ryuha1BankNo`, `cPl::set_wepBankNo`
+- include/cPl10.h (1): `cPl10::get_sui_end_flag`
+- include/cPl13.h (1): `cPl13::get_mode_step`
+- include/cPl15.h (4): `cPl15::addArmorOnNum`, `cPl15::get_ArmorNum`, `cPl15::get_ArmorOnNum`, `cPl15::subArmorOnNum`
+- include/cPlCtrl.h (25): `cPlCtrl::get_EqAddItemNum`, `cPlCtrl::get_EqAddItemRareNum`, `cPlCtrl::get_EquipAttackAdd`, `cPlCtrl::get_EquipDefenceAdd`, `cPlCtrl::get_EquipHpAdd`, `cPlCtrl::get_EquipRecoverAdd`, `cPlCtrl::get_ExpEnemy`, `cPlCtrl::get_ExpEvent`, `cPlCtrl::get_GetItemNum`, `cPlCtrl::get_GetItemRareNum`, `cPlCtrl::get_KOBossNum`, `cPlCtrl::get_KONum`, `cPlCtrl::get_PlBankNo`, `cPlCtrl::get_PlEmBankNo`, `cPlCtrl::get_PlEquipWork`, `cPlCtrl::get_PlLevel`, `cPlCtrl::get_PrevExpEnemy`, `cPlCtrl::get_PrevExpEvent`, `cPlCtrl::get_SpecialFlag`, `cPlCtrl::get_allGetItemNum`, `cPlCtrl::get_allGetItemRareNum`, `cPlCtrl::get_pPl`, `cPlCtrl::set_PlLevel`, `cPlCtrl::set_SpecialFlag`, `cPlCtrl::set_pPl`
+- include/cPlWep.h (9): `cPlWep::getWepAtkSeNo`, `cPlWep::getZanzouEffCallParts`, `cPlWep::getZanzouEffNo`, `cPlWep::get_ParentPl`, `cPlWep::get_attackPosScaleType`, `cPlWep::get_dmInfoWork`, `cPlWep::get_zanzouEffCallPartsNum`, `cPlWep::set_ParentPl`, `cPlWep::set_attackPosScaleType`
+- include/cRoom.h (29): `cRoom::getArmyMikata`, `cRoom::getArmyTeki`, `cRoom::get_StartEvtFlag`, `cRoom::get_StpData`, `cRoom::get_coreBankNo`, `cRoom::get_emComBankNo`, `cRoom::get_event_no`, `cRoom::get_gameFrameCnt`, `cRoom::get_gameNonStopCnt`, `cRoom::get_gameTimerCnt`, `cRoom::get_pCockpit`, `cRoom::get_plComBankNo`, `cRoom::get_resultFrameCnt`, `cRoom::get_scr_no`, `cRoom::get_stageBankNo`, `cRoom::get_startPlAng`, `cRoom::get_startPlPos`, `cRoom::isReleased`, `cRoom::setArmyMikata`, `cRoom::setArmyTeki`, `cRoom::set_StartEvtFlag`, `cRoom::set_coreBankNo`, `cRoom::set_emComBankNo`, `cRoom::set_event_no`, `cRoom::set_plComBankNo`, `cRoom::set_scr_no`, `cRoom::set_stageBankNo`, `cRoom::set_startPlAng`, `cRoom::set_startPlPos`
+- include/cScrSetMdl.h (8): `cScrSetMdl::Forced_Hide_Off`, `cScrSetMdl::Forced_Hide_On`, `cScrSetMdl::GetScrMdlType`, `cScrSetMdl::SetScrMdlType`, `cScrSetMdl::cScrSetMdl`, `cScrSetMdl::check_Forced_Hide`, `cScrSetMdlST::cScrSetMdlST`, `cScrSetMdlWait::cScrSetMdlWait`
+- include/cSndSE.h (4): `cSndSE::get_bankData`, `cSndSE::get_masterVolumeRateSE`, `cSndSE::get_nowVolumeRateSE`, `cSndSE::get_userVolumeRateSE`
+- include/cTobiBase.h (3): `cTobiBase::cTobiBase`, `cTobiBase::set_Gravity`, `cTobiBase::set_Syosoku`
+- include/objEvent.h (1): `objEvent::objEvent`
+- include/objScroll.h (2): `cObjScroll::SubstanceOff`, `cObjScroll::SubstanceOn`
+- include/r000.h (13): `cEv000_ApprEnemy::cEv000_ApprEnemy`, `cEv000_ApprSasuke::cEv000_ApprSasuke`, `cEv000_ApprShingen_0::cEv000_ApprShingen_0`, `cEv000_ApprShingen_1::cEv000_ApprShingen_1`, `cEv000_ApprYukimura::cEv000_ApprYukimura`, `cEv000_Denrei_Arrive::cEv000_Denrei_Arrive`, `cEv000_DisaSasuke::cEv000_DisaSasuke`, `cEv000_DisaShingen::cEv000_DisaShingen`, `cEv000_DisaYukimura::cEv000_DisaYukimura`, `cEv000_Fog_In::cEv000_Fog_In`, `cEv000_Fog_Out::cEv000_Fog_Out`, `cEv000_GT_OP_00::cEv000_GT_OP_00`, `cEv000_Ura_Gate::cEv000_Ura_Gate`
+- include/r001.h (4): `cR001_Ev09_DOOR::cR001_Ev09_DOOR`, `cR001_Ev10_DOOR::cR001_Ev10_DOOR`, `r001::RND100`, `r001::unit_set_ck`
+- include/r002.h (16): `cEv002_BigGate::cEv002_BigGate`, `cEv002_BigGateBomb::cEv002_BigGateBomb`, `cEv002_BombDemo::cEv002_BombDemo`, `cEv002_BombDie::cEv002_BombDie`, `cEv002_BombPanel::cEv002_BombPanel`, `cEv002_BombRevive::cEv002_BombRevive`, `cEv002_BombStart::cEv002_BombStart`, `cEv002_BossAppear::cEv002_BossAppear`, `cEv002_BossDie::cEv002_BossDie`, `cEv002_EmX6Set::cEv002_EmX6Set`, `cEv002_OpenGate01::cEv002_OpenGate01`, `cEv002_OpenGate02::cEv002_OpenGate02`, `cEv002_OpenGate03::cEv002_OpenGate03`, `cEv002_Win::cEv002_Win`, `r002::uniq_die_check`, `r002::uniq_die_check_init`
+- include/r003.h (12): `cEv003_ApprKasuga_0::cEv003_ApprKasuga_0`, `cEv003_ApprKasuga_1::cEv003_ApprKasuga_1`, `cEv003_ApprKenshin::cEv003_ApprKenshin`, `cEv003_DisaKasuga_1::cEv003_DisaKasuga_1`, `cEv003_DisaKenshin::cEv003_DisaKenshin`, `cEv003_GT_OP_00::cEv003_GT_OP_00`, `cEv003_GT_OP_01::cEv003_GT_OP_01`, `cEv003_GT_OP_02::cEv003_GT_OP_02`, `cEv003_GT_OP_03::cEv003_GT_OP_03`, `cEv003_GT_OP_04::cEv003_GT_OP_04`, `cEv003_GT_OP_06::cEv003_GT_OP_06`, `cEv003_Zouen::cEv003_Zouen`
+- include/r004.h (12): `cR004_BOSS_READY::cR004_BOSS_READY`, `cR004_BOSS_SET::cR004_BOSS_SET`, `cR004_DOOR0::cR004_DOOR0`, `cR004_DOOR0_DEMO::cR004_DOOR0_DEMO`, `cR004_DOOR1::cR004_DOOR1`, `cR004_DOOR1_DEMO::cR004_DOOR1_DEMO`, `cR004_DOOR2::cR004_DOOR2`, `cR004_DOOR2_DEMO::cR004_DOOR2_DEMO`, `cR004_DOOR_NAVI::cR004_DOOR_NAVI`, `cR004_EMDIE09::cR004_EMDIE09`, `cR004_Ev05::cR004_Ev05`, `cR004_Ev13::cR004_Ev13`
+- include/r005.h (6): `cEv005_BossAppear::cEv005_BossAppear`, `cEv005_BossDie::cEv005_BossDie`, `cEv005_Hit_A::cEv005_Hit_A`, `cEv005_Hit_C::cEv005_Hit_C`, `cEv005_Win::cEv005_Win`, `r005::unit_die_check`
+- include/r007.h (8): `cR007_ATAT_DIE::cR007_ATAT_DIE`, `cR007_ATAT_SET::cR007_ATAT_SET`, `cR007_BOSS_DIE::cR007_BOSS_DIE`, `cR007_BOSS_SET::cR007_BOSS_SET`, `cR007_EV0704::cR007_EV0704`, `cR007_EV0710::cR007_EV0710`, `r007::start_Battery`, `r007::stop_Battery`
+- include/r008.h (2): `cEv008_ENGUN_00::cEv008_ENGUN_00`, `cEv008_ENGUN_01::cEv008_ENGUN_01`
+- include/r00a.h (9): `cEv00a_AkechiMessage::cEv00a_AkechiMessage`, `cEv00a_BossAppear::cEv00a_BossAppear`, `cEv00a_BossDie::cEv00a_BossDie`, `cEv00a_Destroy01_A::cEv00a_Destroy01_A`, `cEv00a_Destroy01_B::cEv00a_Destroy01_B`, `cEv00a_Destroy06_A::cEv00a_Destroy06_A`, `cEv00a_Destroy06_B::cEv00a_Destroy06_B`, `cEv00a_OpenGate02::cEv00a_OpenGate02`, `cEv00a_Win::cEv00a_Win`
+- include/r00b.h (12): `cEv00b_ApprSasuke::cEv00b_ApprSasuke`, `cEv00b_ApprShingen::cEv00b_ApprShingen`, `cEv00b_ApprYukimura::cEv00b_ApprYukimura`, `cEv00b_DisaSasuke::cEv00b_DisaSasuke`, `cEv00b_DisaShingen::cEv00b_DisaShingen`, `cEv00b_DisaYukimura::cEv00b_DisaYukimura`, `cEv00b_GT_OP_00::cEv00b_GT_OP_00`, `cEv00b_GT_OP_01::cEv00b_GT_OP_01`, `cEv00b_GT_OP_02::cEv00b_GT_OP_02`, `cEv00b_GT_OP_03::cEv00b_GT_OP_03`, `cEv00b_Honjin::cEv00b_Honjin`, `cEv00b_Kiba_appear::cEv00b_Kiba_appear`
+- include/r00c.h (6): `cEv00C_IMAGAWA_APPEAR::cEv00C_IMAGAWA_APPEAR`, `cEv00C_IMAGAWA_DIE::cEv00C_IMAGAWA_DIE`, `cEv00C_OPEN_GATE1::cEv00C_OPEN_GATE1`, `cEv00C_OPEN_GATE2::cEv00C_OPEN_GATE2`, `cEv00C_OPEN_GATE4::cEv00C_OPEN_GATE4`, `cEv00C_START_ATTACK::cEv00C_START_ATTACK`
+- include/r00d.h (14): `cEv00D_000::cEv00D_000`, `cEv00D_001::cEv00D_001`, `cEv00D_002::cEv00D_002`, `cEv00D_003::cEv00D_003`, `cEv00D_004::cEv00D_004`, `cEv00D_005::cEv00D_005`, `cEv00D_006::cEv00D_006`, `cEv00D_007::cEv00D_007`, `cEv00D_008::cEv00D_008`, `cEv00D_009::cEv00D_009`, `cEv00D_00A::cEv00D_00A`, `cEv00D_00B::cEv00D_00B`, `cEv00D_00C::cEv00D_00C`, `cEv00D_00D::cEv00D_00D`
+- include/r00e.h (13): `cEv00E_000::cEv00E_000`, `cEv00E_001::cEv00E_001`, `cEv00E_002::cEv00E_002`, `cEv00E_003::cEv00E_003`, `cEv00E_004::cEv00E_004`, `cEv00E_005::cEv00E_005`, `cEv00E_006::cEv00E_006`, `cEv00E_007::cEv00E_007`, `cEv00E_008::cEv00E_008`, `cEv00E_009::cEv00E_009`, `cEv00E_00A::cEv00E_00A`, `cEv00E_00B::cEv00E_00B`, `cEv00E_00D::cEv00E_00D`
+- include/r00f.h (9): `cEv00f_Akechi_Arrive::cEv00f_Akechi_Arrive`, `cEv00f_Akechi_Warp::cEv00f_Akechi_Warp`, `cEv00f_ApprAkechi_0::cEv00f_ApprAkechi_0`, `cEv00f_ApprAkechi_1::cEv00f_ApprAkechi_1`, `cEv00f_BridgeOpen::cEv00f_BridgeOpen`, `cEv00f_DisaAkechi::cEv00f_DisaAkechi`, `cEv00f_GateOpen::cEv00f_GateOpen`, `cEv00f_Mikata_Appr::cEv00f_Mikata_Appr`, `cEv00f_Mikata_Move::cEv00f_Mikata_Move`
+- include/r011.h (12): `cEv011_000::cEv011_000`, `cEv011_001::cEv011_001`, `cEv011_002::cEv011_002`, `cEv011_003::cEv011_003`, `cEv011_005::cEv011_005`, `cEv011_006::cEv011_006`, `cEv011_007::cEv011_007`, `cEv011_008::cEv011_008`, `cEv011_009::cEv011_009`, `cEv011_00A::cEv011_00A`, `cEv011_00B::cEv011_00B`, `cEv011_00D::cEv011_00D`
+- include/r012.h (9): `cEv012_Akechi_Arrive::cEv012_Akechi_Arrive`, `cEv012_Akechi_Warp::cEv012_Akechi_Warp`, `cEv012_ApprAkechi_0::cEv012_ApprAkechi_0`, `cEv012_ApprAkechi_1::cEv012_ApprAkechi_1`, `cEv012_BridgeOpen::cEv012_BridgeOpen`, `cEv012_DisaAkechi::cEv012_DisaAkechi`, `cEv012_GateOpen::cEv012_GateOpen`, `cEv012_Mikata_Appr::cEv012_Mikata_Appr`, `cEv012_Mikata_Move::cEv012_Mikata_Move`
+- include/sub_mori.h (1): `cSelectList::getSelectItem`
+- include/vector.h (2): `_STL::vector<cIdObject*, _STL::allocator<cIdObject*> >::reserve`, `_STL::vector<cObjScroll*, _STL::allocator<cObjScroll*> >::reserve`
+- src/AtariCtrl.cpp (3): `cAtariData::HitCheckBlock_Obj2SavePolyPointer`, `cAtariData::RotateObj`, `cAtariData::getHankei`
+- src/CockpitParts_Event.cpp (3): `Action_1frame`, `cCockpit_CinemaScope::WhiteOutIN`, `cCockpit_CinemaScope::WhiteOutOUT`
+- src/CockpitParts_Info.cpp (1): `rotVector_Z`
+- src/CockpitParts_Map.cpp (1): `cCockpit_Map::resetEffectPos3D_index`
+- src/CockpitParts_Message.cpp (1): `cCockpit_CharactorMessage::getFaceTex`
+- src/Cse.cpp (13): `CCse::Finish`, `CCse::GetThreadStatus`, `CCse::GetVoiceStatus`, `CCse::IopModuleLoad`, `CCse::IopModuleLoadMem`, `CCse::IsInitialize`, `CCse::MemMapGetBankAddr`, `CCse::MemMapGetBankSize`, `CCse::MemMapGetPage`, `CCse::ResetMasterFade`, `CCse::SeReqPrg`, `CCse::SeRequest`, `CCse::SetMasterFade`
+- src/CseDmc.cpp (13): `CCseDmc::GetBdDataSize`, `CCseDmc::GetPhdDataAddr`, `CCseDmc::GetPhdDataSize`, `CCseDmc::GetSpuMapDataAddr`, `CCseDmc::GetSpuMapDataSize`, `CCseDmc::GetTsbDataSize`, `CCseDmc::MenuFadeIn`, `CCseDmc::MenuFadeOut`, `CCseDmc::MenuFadeReset`, `CCseDmc::SeLoopReq2D`, `CCseDmc::SeLoopReq3D`, `CCseDmc::SeLoopReqServer`, `CCseDmc::SeLoopReqStopAll`
+- src/Damage.cpp (1): `Ball_at_ck`
+- src/PhdMerge.cpp (1): `PhdBdMerge`
+- src/RoomBase.cpp (5): `RoomBase::checkSquareSE`, `RoomBase::create_EvtArrow`, `RoomBase::delete_EvtArrow`, `RoomBase::move_SpecialFlag`, `RoomBase::set_PanelAfterMsg`
+- src/YsClip.cpp (1): `YsClipCkPoint`
+- src/_model.cpp (1): `copyPartsList_Mdb`
+- src/cADX.cpp (7): `cADX::dispDebugInfo`, `cADX::errorCallBack`, `cADX::getADXOutputMono`, `cADX::setMasterVolumeRateStream`, `cADX::setStreamFileDefaultVolumeRate`, `cADX::stopStreamSetPurpose`, `cADX::unloadPartition`
+- src/cBlockRoot.cpp (1): `cBlockRoot::get_NearRootPoint`
+- src/cCamera.cpp (21): `cCamera::DoFirstPerson`, `cCamera::EventRestart`, `cCamera::EventStopPlaying`, `cCamera::HitCheckCameraPosKabe`, `cCamera::HitCheckPoints`, `cCamera::HitCheckWall`, `cCamera::IsEventPlaying`, `cCamera::IsStopPlayng`, `cCamera::ReflectEvCamData`, `cCamera::ReqSeqEvent`, `cCamera::SetCamPos_view_ang`, `cCamera::SetSeqEventWorkStop`, `cCamera::SetSeqEventWorkWait`, `cCamera::StartSuperComboDirection`, `cCamera::StopEventCamera`, `cCamera::get_lastframe`, `cCamera::load_motion_data`, `cCamera::prepare_event`, `cCamera::return_event`, `cCamera::set_motion_frame`, `cCamera::set_pos_ang`
+- src/cCaptureManager.cpp (1): `cCaptureManager::isCapturing`
+- src/cCockpit.cpp (7): `cCockpit::endMapBlink2`, `cCockpit::getEndMsgNo`, `cCockpit::resetMapPos`, `cCockpit::setMapBlink2`, `cCockpit::setMsgAndUnitEffect`, `cCockpit::stop`, `cCockpit::updateEditData`
+- src/cDebug.cpp (11): `cDebug::allocatorTest`, `cDebug::autoLoopStageExitProc`, `cDebug::autoLoopStageInitProc`, `cDebug::autoLoopStageProc`, `cDebug::bitfieldTest`, `cDebug::cockpitTest_init`, `cDebug::cockpitTest_main`, `cDebug::cockpitTest_release`, `cDebug::copyTest`, `cDebug::directoryTest`, `cDebug::fopenTest`
+- src/cEffCom.cpp (1): `cEFF_COM::getMyMatOldPos`
+- src/cEffEfm.cpp (2): `cEFF_BLUR::blurDisp`, `cEFF_LIGHT::lightDisp`
+- src/cEffPar.cpp (2): `Par_fall_end`, `Par_fall_set`
+- src/cEffSrp.cpp (1): `cEFF_SRP::srp_3d_draw_no_tex`
+- src/cEffSys.cpp (2): `cEFF_SYSTEM::eff_event_disp`, `cEFF_SYSTEM::pl_kage_disp`
+- src/cEm35.cpp (1): `cEm35::ang_mult_late`
+- src/cEmCtrl.cpp (10): `cEmCtrl::EmDist`, `cEmCtrl::checkSameWepId`, `cEmCtrl::efmArrayEnd`, `cEmCtrl::emArrayEnd`, `cEmCtrl::emArrayMoveEnd`, `cEmCtrl::emArrayMoveSize`, `cEmCtrl::getArmyWeapon`, `cEmCtrl::getNowEmNum`, `cEmCtrl::setBuffWepId`, `cEmCtrl::setEmMoveBlock`
+- src/cEmGroupInfo.cpp (9): `cEmGroupInfo::DelEmGroupInfo_wait`, `cEmGroupInfo::Event_RootCancel_uniq`, `cEmGroupInfo::Group_warp_uniq`, `cEmGroupInfo::Unit_warp_uniq`, `cEmGroupInfo::ckBossLive`, `cEmGroupInfo::directGroupSet_Gene`, `cEmGroupInfo::getUnit_Teki_or_Mikata`, `cEmGroupInfo::startUnitDieTimer`, `cEmGroupInfo::stopUnitDieTimer`
+- src/cEmWep010.cpp (1): `cEmWep010::EmWep_MoveAng`
+- src/cEnemy.cpp (2): `cEnemy::conboGaugeSet`, `cEnemy::get_HitYarare`
+- src/cEnemyHuman.cpp (5): `cEnemyHuman::EH_call_Timing_SE`, `cEnemyHuman::plus_randam_pos`, `cEnemyHuman::setYukidama`, `cEnemyHuman::suitoriStartSet`, `cEnemyHuman::yukidamaStartSet`
+- src/cEvent.cpp (2): `cEvent::evtCall`, `cEvent::pkmFree`
+- src/cFilter.cpp (6): `cFILTER::ReqBlurEffLeft`, `cFILTER::ReqBlurEffRevSpread`, `cFILTER::ReqBlurEffRight`, `cFILTER::ReqBlurEffRoling`, `cFILTER::SetBlurEffLinesParam`, `cFILTER::pack_f`
+- src/cGame.cpp (2): `cGame::CheckClearStage`, `cGame::CheckLastBattle`
+- src/cIdDrawManager.cpp (2): `cIdDrawManager::InitializeWork`, `cIdDrawManager::ReleaseWork`
+- src/cIdObject.cpp (12): `addXYWH_XY_dir`, `cIdObject::SetAddXL`, `cIdObject::SetAddXR`, `cIdObject::SetAddYB`, `cIdObject::SetAddYT`, `cIdObject::SetRectZUse`, `cLoadID::getPolyData`, `cLoadID::getPolyHeader`, `cTexManager::getVinfoNoExist`, `cTexManager::registTexureT32`, `cTexManager::registTexureTM2`, `initPolyG`
+- src/cLight.cpp (1): `cLight::~cLight`
+- src/cMemory.cpp (1): `cMemory::memorySizeOverCheck`
+- src/cMotion2.cpp (2): `cMotion2::isBlendNow`, `cMotion2::setNotMatrixBlend`
+- src/cMovie.cpp (4): `cMovie::getTotalFrameNum`, `cMovie::isPauseMovie`, `cMovie::pauseMovie`, `cMovie::reqFullScreenMovie`
+- src/cMsgManager.cpp (3): `cLoadMsgDat::getMsg`, `cMsgManager::countMsgPageChar`, `cMsgManager::isLoadComplete`
+- src/cOba.cpp (4): `cOba::Oba_init`, `cOba::Oba_sub_flag_AND`, `cOba::Oba_sub_flag_OR`, `cOba::Oba_sub_flag_SET`
+- src/cObj.cpp (1): `cObj::l_mat_blend`
+- src/cOriginParts.cpp (4): `GetOriginPartsListSize`, `PRIM_MEMORY_INFO::GetUsePrimMemoryInfoNumScrollBlock`, `PRIM_MEMORY_INFO::GetUsePrimMemorySizeScrollBlock`, `PRIM_MEMORY_INFO::GetUsePrimMemorySizeScrollObj`
+- src/cPartsMangager.cpp (3): `cPartsManager::LoadPartsDataDBM`, `cPartsManager::LoadPartsTextureDBM`, `cPartsManager::ReleasePartsTexure`
+- src/cPl.cpp (2): `cPl::WepRelease`, `cPl::cPl`
+- src/cPlCtrl.cpp (1): `cPlCtrl::set_PlEquipSet`
+- src/cPlMain.cpp (4): `cPl::blur_move_KARI`, `cPl::blur_set_KARI`, `cPl::calcAttackAttr`, `cPl::resetSuperComboEnv`
+- src/cPlSub.cpp (1): `cPl::setJump`
+- src/cPlWep.cpp (1): `cPlWep::cPlWep`
+- src/cReplay.cpp (2): `cReplay::loadReplayFile`, `cReplay::saveReplayFile`
+- src/cRoom.cpp (1): `cRoom::loadNoFreeStageData`
+- src/cRoot.cpp (6): `InitBlockJump`, `InitRootHeader`, `InitRootLink`, `InitRootPoint`, `InitRootWork`, `cRoot::getPointFromBlockJump`
+- src/cScrSet.cpp (4): `cScrSet::ReqWind`, `cScrSet::SetDMATags`, `cScrSet::SetUvScroll`, `cScrSet::scrSetModel_DataOld`
+- src/cSequence.cpp (2): `cSequence::getFlag2`, `cSequence::setFromPack`
+- src/cSetEff.cpp (1): `cSetEff::reset_SetEffect`
+- src/cSetGene.cpp (3): `cSetGene::getGeneData_Block`, `cSetGene::getGeneData_Block_ClipIn`, `cSetGene::get_FarBlockNo`
+- src/cSndSE.cpp (6): `cSndSE::checkSPUMemory`, `cSndSE::getBankNoFromBDFilecode`, `cSndSE::getNowSetSndFX`, `cSndSE::getSoundMode`, `cSndSE::resetReverb`, `cSndSE::setMasterVolumeRateSE`
+- src/cString.cpp (2): `cString::find_last_of`, `cString::substr`
+- src/cTobiCtrl.cpp (1): `cTobiCtrl::Tobi_CheckWork`
+- src/cWorldLight.cpp (3): `cWorldLight::LightLitSetDB`, `cWorldLight::LightMatSetScrOld`, `cWorldLight::initGameBgColor`
+- src/caplib.cpp (14): `Rand_set1_1`, `RotTransPers3`, `RotTransPers4`, `capCopyMatrix`, `capVu0Cos`, `capVu0FTOI12Vector`, `capVu0ITOF12Vector`, `capVu0MulMatrix`, `capVu0ScaleVectorXYZ2`, `capVu0Sin`, `capVu0SquareMag`, `capVu0UnitRotMatrixX`, `capVu0UnitRotMatrixY`, `capVu0UnitRotMatrixZ`
+- src/cse_.c (23): `cseCheckDmaRemain`, `cseCheckMbxRemain`, `cseGetIdStoredBd`, `cseMemMapGetPhdAddr`, `cseSeKeyoff`, `cseSeKeyoffAll`, `cseSeKeyoffBankAll`, `cseSeKeyoffGlobalAll`, `cseSeStop`, `cseSeStopAll`, `cseSeStopBankAll`, `cseSeStopGlobalAll`, `cseSendBd2SpuWithId`, `cseSysResetBankFade`, `cseSysResetMasterFade`, `cseSysSetBankFade`, `cseSysSetBankVolume`, `cseSysSetEffect`, `cseSysSetMMIX`, `cseSysSetMasterFade`, `cseSysSetMasterVolume`, `cseSysSetMono`, `cseTsbGetBankAddr`
+- src/dbLog.cpp (6): `cLog::disp`, `cLog::dispLineNum`, `cLog::err`, `cLog::mes`, `cLog::scrSet`, `cLog::warn`
+- src/dbTest.cpp (2): `dbTest::db_back_line`, `dbTest::db_back_poly`
+- src/em_sub.cpp (1): `Get_theta_AB`
+- src/emlSe.c (19): `mlAddBankReq`, `mlAddGlobalBankReq`, `mlAddGuidReq`, `mlAddId1Req`, `mlAddId2Req`, `mlAddNoteReq`, `mlAddPanAbsReq`, `mlAddPanRelReq`, `mlAddPhysBankReq`, `mlAddPitchAbsReq`, `mlAddPitchRelReq`, `mlAddPitchbendReq`, `mlAddPrioReq`, `mlAddVolAbsReq`, `mlAddVolPecReq`, `mlAddVolRelReq`, `mlSeGetUsedVoiceNumOnReq`, `mlSeSetCondition`, `mlSeSetRealTimeParam`
+- src/emlTsb.c (1): `mlTsbGetCommand`
+- src/fade.cpp (4): `classFADE::kill`, `classFADE::rect_set`, `classFADE::status`, `kill`
+- src/kdebug.cpp (2): `KDB_Init`, `KDB_Move`
+- src/libgs.cpp (4): `CalcTotalClut`, `FlushTextureCache`, `OtSetImageT32s`, `ResetTex`
+- src/main.cpp (4): `DispBuildType`, `MainSetRect`, `Main_draw_test`, `Main_malloc`
+- src/main_sub.cpp (3): `ResetSpadStack`, `Reset_bg_mode`, `SetSpadStack`
+- src/mc.c (3): `mcGetAccessErrorRslt`, `mcGetTargetPortNo`, `mcIsNewCard`
+- src/modules/cBootPadCheck.cpp (1): `cBootPadCheck::cBootPadCheck`
+- src/modules/cEPl00.cpp (1): `cEPl00::cEPl00`
+- src/modules/cEPl01.cpp (1): `cEPl01::cEPl01`
+- src/modules/cEPl02.cpp (1): `cEPl02::cEPl02`
+- src/modules/cEPl03.cpp (1): `cEPl03::cEPl03`
+- src/modules/cEPl04.cpp (1): `cEPl04::cEPl04`
+- src/modules/cEPl05.cpp (1): `cEPl05::cEPl05`
+- src/modules/cEPl06.cpp (1): `cEPl06::cEPl06`
+- src/modules/cEPl07.cpp (1): `cEPl07::cEPl07`
+- src/modules/cEPl08.cpp (1): `cEPl08::cEPl08`
+- src/modules/cEPl09.cpp (1): `cEPl09::cEPl09`
+- src/modules/cEPl10.cpp (1): `cEPl10::cEPl10`
+- src/modules/cEPl11.cpp (1): `cEPl11::cEPl11`
+- src/modules/cEPl12.cpp (1): `cEPl12::cEPl12`
+- src/modules/cEPl13.cpp (1): `cEPl13::cEPl13`
+- src/modules/cEPl14.cpp (1): `cEPl14::cEPl14`
+- src/modules/cEPl15.cpp (1): `cEPl15::cEPl15`
+- src/modules/cEPl16.cpp (1): `cEPl16::cEPl16`
+- src/modules/cEPl17.cpp (1): `cEPl17::cEPl17`
+- src/modules/cEPl18.cpp (1): `cEPl18::cEPl18`
+- src/modules/cEPl19.cpp (1): `cEPl19::cEPl19`
+- src/modules/cEPl20.cpp (1): `cEPl20::cEPl20`
+- src/modules/cGallery.cpp (2): `cGallery::cGallery`, `cGallery::reset_BlackOut`
+- src/modules/cLogo.cpp (1): `cLogo::cLogo`
+- src/modules/cMemoryCard.cpp (5): `cMemoryCard::CheckAllClear`, `cMemoryCard::MCExistCheck`, `cMemoryCard::MCProcess`, `cMemoryCard::MCPullCard`, `cMemoryCard::cMemoryCard`
+- src/modules/cMissionAccomplishment.cpp (1): `cMissionAccomplishment::cMissionAccomplishment`
+- src/modules/cOption.cpp (1): `cOption::cOption`
+- src/modules/cPl00.cpp (1): `cPl00::cPl00`
+- src/modules/cPl01.cpp (2): `cPl01::cPl01`, `cPl01::spEnd`
+- src/modules/cPl02.cpp (1): `cPl02::cPl02`
+- src/modules/cPl03.cpp (1): `cPl03::cPl03`
+- src/modules/cPl04.cpp (1): `cPl04::cPl04`
+- src/modules/cPl05.cpp (1): `cPl05::cPl05`
+- src/modules/cPl06.cpp (1): `cPl06::cPl06`
+- src/modules/cPl07.cpp (1): `cPl07::cPl07`
+- src/modules/cPl08.cpp (1): `cPl08::cPl08`
+- src/modules/cPl09.cpp (2): `cPl09::cPl09`, `cPl09::setShadowDisp`
+- src/modules/cPl10.cpp (1): `cPl10::cPl10`
+- src/modules/cPl11.cpp (1): `cPl11::cPl11`
+- src/modules/cPl12.cpp (1): `cPl12::cPl12`
+- src/modules/cPl13.cpp (1): `cPl13::cPl13`
+- src/modules/cPl14.cpp (1): `cPl14::cPl14`
+- src/modules/cPl15.cpp (1): `cPl15::cPl15`
+- src/modules/cPl16.cpp (1): `cPl16::cPl16`
+- src/modules/cPl17.cpp (1): `cPl17::cPl17`
+- src/modules/cPl18.cpp (1): `cPl18::cPl18`
+- src/modules/cPl19.cpp (1): `cPl19::cPl19`
+- src/modules/cPl20.cpp (1): `cPl20::cPl20`
+- src/modules/cPlWep0000.cpp (1): `cPlWep0000::cPlWep0000`
+- src/modules/cPlWep0100.cpp (1): `cPlWep0100::cPlWep0100`
+- src/modules/cPlWep0105.cpp (1): `cPlWep0105::cPlWep0105`
+- src/modules/cPlWep0200.cpp (1): `cPlWep0200::cPlWep0200`
+- src/modules/cPlWep0300.cpp (1): `cPlWep0300::cPlWep0300`
+- src/modules/cPlWep0301.cpp (1): `cPlWep0301::cPlWep0301`
+- src/modules/cPlWep0307.cpp (1): `cPlWep0307::cPlWep0307`
+- src/modules/cPlWep0310.cpp (1): `cPlWep0310::cPlWep0310`
+- src/modules/cPlWep0311.cpp (1): `cPlWep0311::cPlWep0311`
+- src/modules/cPlWep0312.cpp (1): `cPlWep0312::cPlWep0312`
+- src/modules/cPlWep0400.cpp (1): `cPlWep0400::cPlWep0400`
+- src/modules/cPlWep0405.cpp (1): `cPlWep0405::cPlWep0405`
+- src/modules/cPlWep0406.cpp (1): `cPlWep0406::cPlWep0406`
+- src/modules/cPlWep0500.cpp (1): `cPlWep0500::cPlWep0500`
+- src/modules/cPlWep0600.cpp (1): `cPlWep0600::cPlWep0600`
+- src/modules/cPlWep0601.cpp (1): `cPlWep0601::cPlWep0601`
+- src/modules/cPlWep0602.cpp (1): `cPlWep0602::cPlWep0602`
+- src/modules/cPlWep0700.cpp (1): `cPlWep0700::cPlWep0700`
+- src/modules/cPlWep0800.cpp (1): `cPlWep0800::cPlWep0800`
+- src/modules/cPlWep0806.cpp (1): `cPlWep0806::cPlWep0806`
+- src/modules/cPlWep0900.cpp (1): `cPlWep0900::cPlWep0900`
+- src/modules/cPlWep0905.cpp (1): `cPlWep0905::cPlWep0905`
+- src/modules/cPlWep0907.cpp (1): `cPlWep0907::cPlWep0907`
+- src/modules/cPlWep1000.cpp (1): `cPlWep1000::cPlWep1000`
+- src/modules/cPlWep1005.cpp (1): `cPlWep1005::cPlWep1005`
+- src/modules/cPlWep1100.cpp (1): `cPlWep1100::cPlWep1100`
+- src/modules/cPlWep1107.cpp (1): `cPlWep1107::cPlWep1107`
+- src/modules/cPlWep1200.cpp (1): `cPlWep1200::cPlWep1200`
+- src/modules/cPlWep1300.cpp (1): `cPlWep1300::cPlWep1300`
+- src/modules/cPlWep1400.cpp (1): `cPlWep1400::cPlWep1400`
+- src/modules/cPlWep1401.cpp (1): `cPlWep1401::cPlWep1401`
+- src/modules/cPlWep1402.cpp (1): `cPlWep1402::cPlWep1402`
+- src/modules/cPlWep1500.cpp (1): `cPlWep1500::cPlWep1500`
+- src/modules/cPlWep1505.cpp (1): `cPlWep1505::cPlWep1505`
+- src/modules/cPlWep1507.cpp (1): `cPlWep1507::cPlWep1507`
+- src/modules/cPlWep1600.cpp (1): `cPlWep1600::cPlWep1600`
+- src/modules/cPlayerSelect.cpp (1): `cPlayerSelect::cPlayerSelect`
+- src/modules/cRoomResult.cpp (1): `cRoomResult::cRoomResult`
+- src/modules/cStageSelect.cpp (1): `cStageSelect::cStageSelect`
+- src/modules/cWeaponSelect.cpp (2): `cWeaponSelect::Setup_1stTech`, `cWeaponSelect::cWeaponSelect`
+- src/modules/r000.cpp (1): `r000::r000`
+- src/modules/r001.cpp (2): `r001::r001`, `r001::r001_navi_mark_set`
+- src/modules/r002.cpp (1): `r002::r002`
+- src/modules/r003.cpp (1): `r003::r003`
+- src/modules/r004.cpp (1): `r004::r004`
+- src/modules/r005.cpp (2): `r005::r005`, `r005::unit_die_check_init`
+- src/modules/r006.cpp (1): `r006::r006`
+- src/modules/r007.cpp (1): `r007::r007`
+- src/modules/r008.cpp (1): `r008::r008`
+- src/modules/r009.cpp (1): `r009::r009`
+- src/modules/r00a.cpp (1): `r00a::r00a`
+- src/modules/r00b.cpp (1): `r00b::r00b`
+- src/modules/r00c.cpp (1): `r00c::r00c`
+- src/modules/r00d.cpp (1): `r00d::r00d`
+- src/modules/r00e.cpp (1): `r00e::r00e`
+- src/modules/r00f.cpp (1): `r00f::r00f`
+- src/modules/r010.cpp (1): `r010::r010`
+- src/modules/r011.cpp (1): `r011::r011`
+- src/modules/r012.cpp (1): `r012::r012`
+- src/multitask.cpp (4): `Task_lchain`, `Task_lexecute`, `Task_status`, `Task_suspend`
+- src/ot.cpp (1): `classOT_TAG::ot_set`
+- src/pad.cpp (1): `classPAD_WORK::Pad_mess`
+- src/ps2.cpp (1): `timeralarmhandler`
+- src/quaternion.cpp (2): `cQUATERNION::m2q`, `cQUATERNION::quaternion_v_set`
+- src/scroll.cpp (5): `cScroll::CalcDrawObject`, `cScroll::GetClipBlockBitsPointer`, `cScroll::MoveOld`, `cScroll::TransOld`, `cScroll::db_ScrTrans`
+- src/sub.cpp (17): `ApplyMatrix`, `CopyVectorI16toF`, `GetXYZAngle`, `Hit_ck_cylinder`, `Hit_ck_polyhedron`, `Make_RotMat2`, `Matrix_Normal`, `RotMatrix`, `RotMatrixI16`, `RotMatrixX`, `RotMatrixY`, `RotMatrixZ`, `TransposeMatrix`, `sceVu0FMATRIX_Normal`, `sceVu0FMATRIX_Normal_Super`, `solve_normal_hexahedron`, `solve_vertex_hexahedron`
+- src/sub_debug.cpp (4): `Check_file_exist`, `Delete_file`, `Disp_keypad`, `Disp_mem`
+- src/sub_draw.cpp (12): `Alpha_Box_Display`, `Area_Write`, `Cross_cursor_disp`, `Cylinder_write`, `Disp_sphere`, `Draw_GPoly`, `Draw_TexPoly`, `Floor_line_disp`, `Keep_round_pi`, `Screen_Check`, `Vec_round_off`, `sceVu0FTOI4Vector`
+- src/sub_floor.cpp (6): `DBG_draw_2d_square_line`, `DBG_draw_2d_square_tile`, `DBG_floor_disp`, `DBG_floor_line_disp`, `DBG_floor_tile_disp`, `DBG_shadow_disp`
+- src/sub_id.cpp (4): `getCharX`, `getCharY`, `getCharY2`, `getNumUV`
+- src/sub_mori.cpp (15): `GetMapPosY`, `LimitRect`, `ScreenToDisplay2`, `ScreenToWorld`, `SetAction_Loop`, `SetRectFVEC`, `SetSizeFVEC`, `StickValueToFactor`, `U32RGBAtovRGBA`, `VectorBlend2`, `cLoadAsync::getDataSize`, `cLoadPack::getFileSize`, `cQue::isStackData`, `cSelectList::resetALL`, `vRGBAtoU32RGBA`
+- src/sub_vram.cpp (3): `Vramview2`, `Vramview_exit`, `alignment`
+- src/trans.cpp (2): `DebTrans`, `SlowStop`
+
+## Members: the name stands only in its declaration (118; those called field_0x.. or pad.. are left out)
+
+- include/CockpitParts_Map.h cCockpit_Map: `colorUnused`, `colorUnused2`
+- include/CockpitParts_Message.h cCockpit_CharactorMessage: `action15C`, `action170`, `action198`, `action1AC`, `action1C0`, `action1E8`, `action1FC`
+- include/cMissionAccomplishment.h cMissionAccomplishment: `endingMovie`, `staffRollMovie`
+- include/cri_mw.h MwsfdFrmObj: `fmt`
+- include/cri_mw.h MwsfdHdrInf: `playable`
+- include/eekernel.h SemaParam: `currentCount`, `numWaitThreads`
+- include/eekernel.h ThreadParam: `currentPriority`, `waitType`, `waitId`, `wakeupCount`
+- include/eeregs.h tT_MODE: `GATE`, `GATS`, `GATM`, `OVFE`, `EQUF`, `OVFF`
+- include/libgraph.h sceGifTag: `EOP`, `PRE`, `PRIM`, `FLG`, `NREG`, `REGS`
+- include/libgraph.h sceGsClear: `testa`, `testaaddr`, `primaddr`, `rgbaqaddr`, `xyz2a`, `xyz2aaddr`, `xyz2b`, `xyz2baddr`, `testb`, `testbaddr`
+- include/libgraph.h sceGsDispfb: `DBX`, `DBY`
+- include/libgraph.h sceGsDisplay: `DX`, `DY`, `MAGH`, `MAGV`, `DW`
+- include/libgraph.h sceGsDrawEnv1: `frame1addr`, `zbuf1addr`, `xyoffset1`, `xyoffset1addr`, `scissor1`, `scissor1addr`, `test1`, `test1addr`
+- include/libgraph.h sceGsDrawEnv2: `frame2addr`, `zbuf2addr`, `xyoffset2addr`, `scissor2`, `scissor2addr`, `test2`, `test2addr`
+- include/libgraph.h sceGsFrame: `FBMSK`
+- include/libgraph.h sceGsPmode: `CRTMD`, `AMOD`, `SLBG`
+- include/libgraph.h sceGsRgbaq: `A`, `Q`
+- include/libgraph.h sceGsSmode2: `INT`, `DPMS`
+- include/libgraph.h sceGsTex1: `MTBA`, `L`, `K`
+- include/libmc.h sceMcStDateTime: `Resv2`, `Sec`, `Min`, `Hour`, `Day`, `Month`, `Year`
+- include/libmc.h sceMcTblGetDir: `_Create`, `_Modify`, `AttrFile`, `Reserve1`, `Reserve2`, `PdaAplNo`
+- include/pad.h PAD_DATA: `press`
+- include/r011.h r011: `ev00C`
+- include/sif.h sceSifClientData: `buff`, `gp`
+- include/sif.h sceSifRpcData: `pid`, `tid`
+- include/sifdev.h sceIoDirent: `d_stat`, `d_private`
+- include/sifdev.h sceIoStat: `st_mode`, `st_attr`, `st_size`, `st_ctime`, `st_atime`, `st_mtime`, `st_hisize`, `st_private`
+- include/tim2.h TIM2_FILEHEADER: `FileId`, `FormatVersion`
+- include/tim2.h TIM2_PICTUREHEADER: `ClutSize`, `PictFormat`, `GsTexaFbaPabe`, `GsTexClut`
+- src/cCaptureManager.cpp BMP_HEADER: `dataOffset`, `planes`, `bitCount`, `compression`, `imageSize`, `xPelsPerMeter`, `yPelsPerMeter`, `colorUsed`, `colorImportant`
