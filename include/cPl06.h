@@ -4,6 +4,7 @@
 #include "types.h"
 #include "cPl.h"
 
+/* The one with the quickest blows: in some of them he is not to be seen. */
 class cPl06 : public cPl
 {
 public:
@@ -30,7 +31,7 @@ public:
     virtual int cPl06_Keyck_ryuha3_1();
     virtual int cPl06_Keyck_sp_0();
 
-    u8 wepChange;         /* 0x16F0: GUESS: 2 = the third weapon is in its hand; only written */
+    u8 wepChange;         /* 0x16F0: 2 = the third weapon was to be seen; only written */
     u8 wepEffOn;          /* 0x16F1: the effect of the weapons 3 and 4 is there */
     s16 ryuhaNext;        /* 0x16F2: style 1 goes on */
     u8 field_0x16f4[0x2]; /* 0x16F4: not used */

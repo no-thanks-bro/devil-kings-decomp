@@ -67,18 +67,10 @@ enum
     EFF_WEP5 = 0x485
 };
 
-/* cPl::ckPlFlagBits */
-enum
-{
-    CK_RYUHA0 = 0x1,
-    CK_RYUHA1 = 0x2,
-    CK_RYUHA2 = 0x4
-};
-
 /* The bits of the sequences of this player */
 enum
 {
-    SEQ_WEP_CHANGE = 0x40000000, /* the second weapon is in its hand, not the third one */
+    SEQ_WEP_CHANGE = 0x40000000, /* plWep[0] and [1] are to be seen, not [2]. GUESS: the sword is drawn */
     SEQ_HIDE = 0x1000000,    /* styles 0 and 1, super combo: it is not to be seen */
     SEQ_HIT = 0x1000000,     /* style 2: the blow on the ground */
     SEQ_SHOT = 0x1000000,    /* style 3 */
@@ -327,15 +319,16 @@ void cPl06::r1_lAttackBack()
     }
 }
 
+/* The same blow on the ground as in r1_Attack_ryuha2, but it can be broken off. */
 void cPl06::r1_l2Attack()
 {
-    VEC move = {0.0f, 0.0f, 30.0f, 1.0f};
+    VEC ofs = {0.0f, 0.0f, 30.0f, 1.0f};
     VEC target;
-    VEC angle;
+    VEC effAng;
     MTX mat;
 
     plStatus |= PL_STATUS_ATTACK;
-    ckPlFlagBits |= CK_RYUHA2;
+    ckPlFlagBits |= PL_CK_RYUHA2;
     setAttackType(CPL_ATK_TYPE_L2);
     switch (rno2) {
     case 0:
@@ -348,42 +341,42 @@ void cPl06::r1_l2Attack()
         if (seqCallfreeChk(seq, SEQ_HIT)) {
             plFlag |= PLFLG_COMBO_TIMER_STOP;
             sceVu0RotMatrixY(mat, unitMat, ang[1]);
-            sceVu0ApplyMatrix(target, mat[0], move);
+            sceVu0ApplyMatrix(target, mat[0], ofs);
             target[0] = pos[0] + target[0];
             target[2] = pos[2] + target[2];
             target[1] = GetPosY(target, ATARI_GROUND);
             if (target[1] != POS_Y_NONE) {
-                angle[0] = 0.0f;
-                angle[1] = Muki_plus_y(target, pos, 0.0f, PI);
-                angle[2] = 0.0f;
+                effAng[0] = 0.0f;
+                effAng[1] = Muki_plus_y(target, pos, 0.0f, PI);
+                effAng[2] = 0.0f;
                 effect_sys.eff_del(EFF_RYUHA2_FRONT, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, NULL, this, 0);
-                effect_sys.emi_set(EFF_RYUHA2_FRONT, target, angle, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA2_FRONT, target, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 plSeReq2D(PL_SE_BANK_PL, 81, 0, target);
             }
             sceVu0RotMatrixY(mat, unitMat, Adjust_theta(ang[1] + PI / 6));
-            sceVu0ApplyMatrix(target, mat[0], move);
+            sceVu0ApplyMatrix(target, mat[0], ofs);
             target[0] = pos[0] + target[0];
             target[2] = pos[2] + target[2];
             target[1] = GetPosY(target, ATARI_GROUND);
             if (target[1] != POS_Y_NONE) {
-                angle[0] = 0.0f;
-                angle[1] = Muki_plus_y(target, pos, 0.0f, PI);
-                angle[2] = 0.0f;
+                effAng[0] = 0.0f;
+                effAng[1] = Muki_plus_y(target, pos, 0.0f, PI);
+                effAng[2] = 0.0f;
                 effect_sys.eff_del(EFF_RYUHA2_L, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, NULL, this, 0);
-                effect_sys.emi_set(EFF_RYUHA2_L, target, angle, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA2_L, target, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 plSeReq2D(PL_SE_BANK_PL, 81, 0, target);
             }
             sceVu0RotMatrixY(mat, unitMat, Adjust_theta(ang[1] - PI / 6));
-            sceVu0ApplyMatrix(target, mat[0], move);
+            sceVu0ApplyMatrix(target, mat[0], ofs);
             target[0] = pos[0] + target[0];
             target[2] = pos[2] + target[2];
             target[1] = GetPosY(target, ATARI_GROUND);
             if (target[1] != POS_Y_NONE) {
-                angle[0] = 0.0f;
-                angle[1] = Muki_plus_y(target, pos, 0.0f, PI);
-                angle[2] = 0.0f;
+                effAng[0] = 0.0f;
+                effAng[1] = Muki_plus_y(target, pos, 0.0f, PI);
+                effAng[2] = 0.0f;
                 effect_sys.eff_del(EFF_RYUHA2_R, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, NULL, this, 0);
-                effect_sys.emi_set(EFF_RYUHA2_R, target, angle, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA2_R, target, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 plSeReq2D(PL_SE_BANK_PL, 81, 0, target);
             }
             effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
@@ -392,7 +385,7 @@ void cPl06::r1_l2Attack()
         }
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                ckPlFlagBits &= ~CK_RYUHA2;
+                ckPlFlagBits &= ~PL_CK_RYUHA2;
                 plFlag &= ~PLFLG_COMBO_TIMER_STOP;
                 pl_to_normal();
             }
@@ -451,6 +444,7 @@ void cPl06::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* The heavy blow in the air: he hangs there (0, 1), comes down with it (2, 3) and lands (4, 5). */
 void cPl06::r1_hAttackJump()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -527,11 +521,13 @@ void cPl06::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* Eight blows one after the other, so fast that he is not to be seen. The motion of whom they hit stops, less long with each
+   blow (atkParam), so that all of them go on at the same time. */
 void cPl06::r1_Attack_ryuha0()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA0);
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
-    ckPlFlagBits |= CK_RYUHA0;
+    ckPlFlagBits |= PL_CK_RYUHA0;
     switch (rno2) {
     case 0:
         motion.setMotion(motionPtr, MOT_RYUHA0, NULL, 0, sequencePtr, MOT_RYUHA0, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
@@ -557,7 +553,7 @@ void cPl06::r1_Attack_ryuha0()
         }
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                ckPlFlagBits &= ~CK_RYUHA0;
+                ckPlFlagBits &= ~PL_CK_RYUHA0;
                 resetEvtCam();
                 pl_to_normal();
             }
@@ -585,13 +581,15 @@ void cPl06::r1_Attack_ryuha0()
     }
 }
 
+/* A row of quick blows (2, 3) for as long as the button is pressed often enough, each time twice as often as before, and a
+   last one that throws the enemies away (4, 5). */
 void cPl06::r1_Attack_ryuha1()
 {
     u32 seq;
 
     setAttackType(CPL_ATK_TYPE_RYUHA1);
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
-    ckPlFlagBits |= CK_RYUHA1;
+    ckPlFlagBits |= PL_CK_RYUHA1;
     switch (rno2) {
     case 0:
         motion.setMotion(motionPtr, MOT_RYUHA1, NULL, 0, sequencePtr, MOT_RYUHA1, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
@@ -617,8 +615,8 @@ void cPl06::r1_Attack_ryuha1()
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA1);
         break;
     case 2: {
-        u8 no = GameRnd() % 3 + MOT_RYUHA1_LOOP;
-        motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        u8 motionNo = GameRnd() % 3 + MOT_RYUHA1_LOOP;
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         rno2++;
         attackStep = 1;
         plPadInputClear();
@@ -658,7 +656,7 @@ void cPl06::r1_Attack_ryuha1()
     case 5:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                ckPlFlagBits &= ~CK_RYUHA1;
+                ckPlFlagBits &= ~PL_CK_RYUHA1;
                 pl_to_normal();
             }
         }
@@ -672,15 +670,16 @@ void cPl06::r1_Attack_ryuha1()
     }
 }
 
+/* A blow on the ground: in front of him and 30 degrees to each side the enemies fall down and cannot move for 120 frames. */
 void cPl06::r1_Attack_ryuha2()
 {
-    VEC move = {0.0f, 0.0f, 30.0f, 1.0f};
+    VEC ofs = {0.0f, 0.0f, 30.0f, 1.0f};
     VEC target;
-    VEC angle;
+    VEC effAng;
     MTX mat;
 
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
-    ckPlFlagBits |= CK_RYUHA2;
+    ckPlFlagBits |= PL_CK_RYUHA2;
     setAttackType(CPL_ATK_TYPE_RYUHA2);
     switch (rno2) {
     case 0:
@@ -693,42 +692,42 @@ void cPl06::r1_Attack_ryuha2()
         if (seqCallfreeChk(seq, SEQ_HIT)) {
             plFlag |= PLFLG_COMBO_TIMER_STOP;
             sceVu0RotMatrixY(mat, unitMat, ang[1]);
-            sceVu0ApplyMatrix(target, mat[0], move);
+            sceVu0ApplyMatrix(target, mat[0], ofs);
             target[0] = pos[0] + target[0];
             target[2] = pos[2] + target[2];
             target[1] = GetPosY(target, ATARI_GROUND);
             if (target[1] != POS_Y_NONE) {
-                angle[0] = 0.0f;
-                angle[1] = Muki_plus_y(target, pos, 0.0f, PI);
-                angle[2] = 0.0f;
+                effAng[0] = 0.0f;
+                effAng[1] = Muki_plus_y(target, pos, 0.0f, PI);
+                effAng[2] = 0.0f;
                 effect_sys.eff_del(EFF_RYUHA2_FRONT, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, NULL, this, 0);
-                effect_sys.emi_set(EFF_RYUHA2_FRONT, target, angle, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA2_FRONT, target, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 plSeReq2D(PL_SE_BANK_USERYUHA, 1, 0, target);
             }
             sceVu0RotMatrixY(mat, unitMat, Adjust_theta(ang[1] + PI / 6));
-            sceVu0ApplyMatrix(target, mat[0], move);
+            sceVu0ApplyMatrix(target, mat[0], ofs);
             target[0] = pos[0] + target[0];
             target[2] = pos[2] + target[2];
             target[1] = GetPosY(target, ATARI_GROUND);
             if (target[1] != POS_Y_NONE) {
-                angle[0] = 0.0f;
-                angle[1] = Muki_plus_y(target, pos, 0.0f, PI);
-                angle[2] = 0.0f;
+                effAng[0] = 0.0f;
+                effAng[1] = Muki_plus_y(target, pos, 0.0f, PI);
+                effAng[2] = 0.0f;
                 effect_sys.eff_del(EFF_RYUHA2_L, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, NULL, this, 0);
-                effect_sys.emi_set(EFF_RYUHA2_L, target, angle, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA2_L, target, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 plSeReq2D(PL_SE_BANK_USERYUHA, 1, 0, target);
             }
             sceVu0RotMatrixY(mat, unitMat, Adjust_theta(ang[1] - PI / 6));
-            sceVu0ApplyMatrix(target, mat[0], move);
+            sceVu0ApplyMatrix(target, mat[0], ofs);
             target[0] = pos[0] + target[0];
             target[2] = pos[2] + target[2];
             target[1] = GetPosY(target, ATARI_GROUND);
             if (target[1] != POS_Y_NONE) {
-                angle[0] = 0.0f;
-                angle[1] = Muki_plus_y(target, pos, 0.0f, PI);
-                angle[2] = 0.0f;
+                effAng[0] = 0.0f;
+                effAng[1] = Muki_plus_y(target, pos, 0.0f, PI);
+                effAng[2] = 0.0f;
                 effect_sys.eff_del(EFF_RYUHA2_R, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, NULL, this, 0);
-                effect_sys.emi_set(EFF_RYUHA2_R, target, angle, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA2_R, target, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 plSeReq2D(PL_SE_BANK_USERYUHA, 1, 0, target);
             }
             effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
@@ -737,7 +736,7 @@ void cPl06::r1_Attack_ryuha2()
         }
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                ckPlFlagBits &= ~CK_RYUHA2;
+                ckPlFlagBits &= ~PL_CK_RYUHA2;
                 plFlag &= ~PLFLG_COMBO_TIMER_STOP;
                 pl_to_normal();
             }
@@ -747,6 +746,8 @@ void cPl06::r1_Attack_ryuha2()
     }
 }
 
+/* He walks with his weapon ready (2, 3) and strikes with the attack button (4, 5), for 360 frames or until the second attack
+   button is pressed; then a last blow (6, 7). All that time a blow hurts him twice as much. */
 void cPl06::r1_Attack_ryuha3()
 {
     u32 seqNow;
@@ -875,6 +876,8 @@ void cPl06::r1_Attack_ryuha3()
         aimTime = 0;
 }
 
+/* The super combo: it goes from the step 1 to 6. The steps 2 to 5, in which the button of the super combo could be held, are
+   never reached. */
 void cPl06::r1_spCombo()
 {
     VEC color = {0.2f, 0.2f, 0.2f, 0.0f}; /* not used */
@@ -996,6 +999,7 @@ void cPl06::r1_spCombo()
     }
 }
 
+/* The effects of the weapons 2 to 5; which of the three weapons is to be seen; the end of a style that was broken off. */
 void cPl06::plCk()
 {
     u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
@@ -1103,7 +1107,7 @@ void cPl06::plCk()
             plWep[2]->Show();
         }
     }
-    if (nowAttackType != CPL_ATK_TYPE_RYUHA0 && ck_PlFlag(CK_RYUHA0) == 1) {
+    if (nowAttackType != CPL_ATK_TYPE_RYUHA0 && ck_PlFlag(PL_CK_RYUHA0) == 1) {
         if (check_EmPl() != 1) {
             alpha = ALPHA_OPAQUE;
             plWep[0]->alpha = ALPHA_OPAQUE;
@@ -1111,19 +1115,19 @@ void cPl06::plCk()
             plWep[2]->alpha = ALPHA_OPAQUE;
         }
     }
-    if (nowAttackType != CPL_ATK_TYPE_RYUHA1 && ck_PlFlag(CK_RYUHA1) == 1) {
-        ckPlFlagBits &= ~CK_RYUHA1;
+    if (nowAttackType != CPL_ATK_TYPE_RYUHA1 && ck_PlFlag(PL_CK_RYUHA1) == 1) {
+        ckPlFlagBits &= ~PL_CK_RYUHA1;
         if (check_EmPl() != 1)
             plWep[0]->alpha = ALPHA_OPAQUE;
     }
-    if (nowAttackType != CPL_ATK_TYPE_SP && nowAttackType != CPL_ATK_TYPE_RYUHA0 && ck_PlFlag(CK_RYUHA0) == 1) {
-        ckPlFlagBits &= ~CK_RYUHA0;
+    if (nowAttackType != CPL_ATK_TYPE_SP && nowAttackType != CPL_ATK_TYPE_RYUHA0 && ck_PlFlag(PL_CK_RYUHA0) == 1) {
+        ckPlFlagBits &= ~PL_CK_RYUHA0;
         resetEvtCam();
     }
     if (nowAttackType != CPL_ATK_TYPE_SP && nowAttackType != CPL_ATK_TYPE_RYUHA2 &&
-        nowAttackType != CPL_ATK_TYPE_L2 && ck_PlFlag(CK_RYUHA2) == 1) {
+        nowAttackType != CPL_ATK_TYPE_L2 && ck_PlFlag(PL_CK_RYUHA2) == 1) {
         plFlag &= ~PLFLG_COMBO_TIMER_STOP;
-        ckPlFlagBits &= ~CK_RYUHA2;
+        ckPlFlagBits &= ~PL_CK_RYUHA2;
     }
 }
 

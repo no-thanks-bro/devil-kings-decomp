@@ -55,7 +55,7 @@ enum
     EFF_SP_BODY = 0xBD,
     EFF_LAND = 0xBE,
     EFF_SP_PREPARE = 0xBF,
-    EFF_SP_THUNDER = 0xC0, /* GUESS */
+    EFF_SP_FIRE = 0xC0, /* a ball of fire that falls from above (cEFF_EFM) */
     EFF_RYUHA3_TAME = 0xC3,
     EFF_SP_END = 0xC4,
     EFF_RYUHA2 = 0x18F,
@@ -79,7 +79,8 @@ enum
 enum
 {
     WEP_KIND_SOUND = 3, /* the one that hums */
-    SHOT_MAX = 3
+    SHOT_MAX = 3,
+    SP_TIME = 540
 };
 
 static ATK_PARAM atkParam[] = {
@@ -269,6 +270,7 @@ void cPl05::r1_lAttackBack()
     }
 }
 
+/* He throws balls of fire (cEFF_EFM), one at each PL_SEQ_EFF of the motion. */
 void cPl05::r1_l2Attack()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -301,7 +303,7 @@ void cPl05::r1_l2Attack()
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
             checkPadChangeAction(&seq);
             if (seq & PL_SEQ_EFF) {
-                VEC unused;
+                VEC unused; /* not used */
                 VEC effPos;
                 VEC effAng;
 
@@ -365,6 +367,7 @@ void cPl05::r1_lAttackJump()
     }
 }
 
+/* The heavy blow in the air: he hangs there (0, 1), comes down with it (2, 3) and lands (4, 5). */
 void cPl05::r1_hAttackJump()
 {
     switch (rno2) {
@@ -447,6 +450,8 @@ void cPl05::r1_hAttackJump()
     }
 }
 
+/* He gathers strength while the button is held (2, 3) and then turns round and round, faster and faster (6, 7): 2 to 20 turns,
+   one for each 15 frames. The stick pushes him along (cPl05_Keyck_ryuha0_2). Who lets the button go early gets 2. */
 void cPl05::r1_Attack_ryuha0()
 {
     VEC effAng = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -530,7 +535,7 @@ void cPl05::r1_Attack_ryuha0()
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         plPadInputClear();
         timer = 0;
-        timer = holdTime / 15;
+        timer = holdTime / 15; /* so many turns */
         timer = timer < 2 ? 2 : (timer > 20 ? 20 : timer);
         ryuhaSpeed = 1.0f;
         timer3 = 0;
@@ -540,15 +545,12 @@ void cPl05::r1_Attack_ryuha0()
         plCameraReq(1, 0);
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA0);
         rno2++;
-    case 7: {
+    case 7:
         ryuhaSpeed *= 1.005f;
         plStatus |= PL_STATUS_NO_FLINCH | PL_STATUS_ATTACK;
         if (ryuhaSpeed > 4.0f)
             ryuhaSpeed = 4.0f;
-        f32 speed = ryuhaSpeed;
-        if (motion.motion[MOTION_HALF_0].flag & _Motion::FLAG_REVERSE)
-            speed = -speed;
-        motion.motion[MOTION_HALF_0].speed = speed;
+        setPlMotionSpeed(this, ryuhaSpeed);
         timer3++;
         if (timer3 % 19 == 0)
             effect_sys.emi_set(EFF_RYUHA0_LOOP, NULL, effAng, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
@@ -569,7 +571,6 @@ void cPl05::r1_Attack_ryuha0()
             }
         }
         break;
-    }
     case 8:
         motion.setMotion(motionPtr, MOT_RYUHA0_END, NULL, 0, sequencePtr, MOT_RYUHA0_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -591,6 +592,7 @@ void cPl05::r1_Attack_ryuha0()
     }
 }
 
+/* 1 = the button is not held. */
 int cPl05::cPl05_Keyck_ryuha0_0()
 {
     return (padBit & get_RyuhaBatton(0)) == 0;
@@ -601,7 +603,7 @@ int cPl05::cPl05_Keyck_ryuha0_1()
     return (padBit & get_RyuhaBatton(0)) != 0;
 }
 
-/* It returns nothing; the one of cEPl05 does. */
+/* The stick pushes him along. It returns nothing; the one of cEPl05 does. */
 int cPl05::cPl05_Keyck_ryuha0_2()
 {
     if (padBit & PL_PAD_BIT_MOVE) {
@@ -616,6 +618,8 @@ int cPl05::cPl05_Keyck_ryuha0_2()
     }
 }
 
+/* He gives up life for the special gauge, 50 in every second frame, as long as the button is held, life is left and the gauge
+   is not full (2, 3). */
 void cPl05::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_NO_FLINCH;
@@ -687,11 +691,13 @@ void cPl05::r1_Attack_ryuha1()
     }
 }
 
+/* 1 = the button is not held. */
 int cPl05::cPl05_Keyck_ryuha1_0()
 {
     return (padBit & get_RyuhaBatton(1)) == 0;
 }
 
+/* A blow that throws the enemies away; at PL_SEQ_EFF_3 one with the body itself. */
 void cPl05::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_NO_FLINCH;
@@ -734,6 +740,8 @@ void cPl05::r1_Attack_ryuha2()
     }
 }
 
+/* He gathers strength while the button is held, 90 frames at most (2, 3), and strikes the ground (4, 5): what comes out of it
+   goes forward in 2, 3 or 5 steps (6, 7). */
 void cPl05::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_NO_FLINCH;
@@ -811,7 +819,7 @@ void cPl05::r1_Attack_ryuha3()
         attackStep = 1;
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA3);
         timer = 0;
-        timer = holdTime / 45 + 1;
+        timer = holdTime / 45 + 1; /* how far it goes */
         if (holdState == HOLD_FULL)
             timer = 3;
         switch (timer) {
@@ -920,6 +928,7 @@ int cPl05::cPl05_Keyck_ryuha3_0()
     return (padBit & get_RyuhaBatton(3)) != 0;
 }
 
+/* The styles 4 to 9 do not exist. */
 void cPl05::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -950,6 +959,7 @@ void cPl05::r1_Attack_ryuha9()
     plStatus |= PL_STATUS_RYUHA;
 }
 
+/* The scene in front of the super combo; what it does then is in plCk. */
 void cPl05::r1_spPrepare()
 {
     setAttackType(CPL_ATK_TYPE_SP);
@@ -986,7 +996,7 @@ void cPl05::r1_spPrepare()
             resetAttackStep();
             pl_to_normal();
             plFlag &= ~PLFLG_SP_COMBO;
-            spTime = 540;
+            spTime = SP_TIME;
             plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
             spLightPower = 1.0f;
             effect_sys.eff_del(EFF_SP_FLASH, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
@@ -1002,10 +1012,12 @@ void cPl05::r1_spCombo()
 {
 }
 
+/* The super combo, for SP_TIME frames: he is free to fight, his blows are stronger, a light goes with him, and every 30 frames
+   a ball of fire falls from above. Then the sound of the weapon 3, and whether the weapon is to be seen. */
 void cPl05::plCk()
 {
     VEC effPos = {0.0f, 0.0f, 10.0f, 1.0f};
-    VEC col = {0.5f, 0.4f, 0.3f, 0.5f};
+    VEC color = {0.5f, 0.4f, 0.3f, 0.5f};
 
     if (rno1 != PL_RNO1_EVENT) {
         spTime--;
@@ -1016,7 +1028,7 @@ void cPl05::plCk()
             if (spLightPower > 6.0f)
                 spLightPower = 6.0f;
             f32 *lightPos = getPartsPtr(PL_PARTS_ROOT)->getWMat2()[3];
-            WorldLight.SetPointLight(1, lightPos, 200.0f, col, spLightPower);
+            WorldLight.SetPointLight(1, lightPos, 200.0f, color, spLightPower);
             if ((u32)Game.get_pRoom()->gameNonStopCnt % 30 == 0) {
                 VEC effAng;
 
@@ -1025,7 +1037,7 @@ void cPl05::plCk()
                 copyVec(effAng, ang);
                 effAng[0] = Adjust_theta(Rand_set_sp0_1() * (PI / 6.0f) + 50.0f * (PI / 180.0f));
                 effAng[1] = Adjust_theta(effAng[1] + Rand_set_sp1_1() * (PI / 4.0f));
-                effect_sys.emi_set(EFF_SP_THUNDER, effPos, effAng, NULL, this, 0,
+                effect_sys.emi_set(EFF_SP_FIRE, effPos, effAng, NULL, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 plSeReq3D(PL_SE_BANK_PL, 10, effPos);
             }
@@ -1039,7 +1051,7 @@ void cPl05::plCk()
                     spLightPower = 0.0f;
                 } else {
                     f32 *lightPos = getPartsPtr(PL_PARTS_ROOT)->getWMat2()[3];
-                    WorldLight.SetPointLight(1, lightPos, 200.0f, col, spLightPower);
+                    WorldLight.SetPointLight(1, lightPos, 200.0f, color, spLightPower);
                 }
             }
             if (spTime == 0) {

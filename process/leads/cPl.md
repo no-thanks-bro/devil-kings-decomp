@@ -27,6 +27,8 @@ Names that nobody can prove yet, with what is known: `cPl::field_0x1628`, `field
 
 ## Read in full by a second reader
 
-`cPl.h`, `cPl.cpp`, `cPlMain.cpp`, cPl00, cPl01, cEPl00 to cEPl06. Not yet: cPl02 to cPl06 (and 07 to 20). What to look for there: a comment on each style (what it does), numbers of motions and steps in the headers (as in `cPl01.h`),
+`cPl.h`, `cPl.cpp`, `cPlMain.cpp`, cPl00 to cPl06, cEPl00 to cEPl06. Not yet: 07 to 20 (07 to 13 are in work). What to look for there: a comment on each style (what it does), numbers of motions and steps in the headers (as in `cPl01.h`),
 `setMotionSpeed(this, x)` (`cEnemy.h`) in place of the ternary with `FLAG_REVERSE`, locals named after a former use, `/* not used */`.
 Tried, does not match: `isSpCombo()` in `Dm_ck()`; `rno2 = 1; ... attackStep = 1;` without the local `step` (`r1_umalAttack`).
+Used in 00 to 06, for the others too: `PL_CK_RYUHA0..4` of `cPl.h` in place of a player's own `CK_RYUHA...` with the same values (cPl14); locals `motionNo`, `ofs`, `effAng`, `color`; `setDefaultWepAttack(u8 no)`: 0 = right hand, 1 = left hand;
+motions in the header's class where a `get_..._motNo()` needs them (cPl01, cPl03, cPl04). The effect 0xC0 is a ball of fire that falls and strikes (`cEffEfm.cpp`): cPl05 in its super combo, cPl02 with `PL_EQUIPFLG_SHINGEN`.
