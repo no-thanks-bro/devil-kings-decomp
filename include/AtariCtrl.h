@@ -31,8 +31,10 @@ enum
     ATARI_WALL_PL = 0x1000,     /* for the player; also a slope that is too steep for him */
     ATARI_WALL = 0x2000,        /* for the enemies */
     ATARI_CAMERA = 0x10000,     /* for the camera */
+    ATARI_CEILING = 0x20000,    /* over the camera (cCamera::HitCheckCeiling); neither ground nor wall for it */
     ATARI_GROUND_PL = 0x100000, /* for the player */
     ATARI_GROUND = 0x200000,    /* for the enemies */
+    ATARI_SEE_THROUGH = 0x400000, /* of an object: becomes transparent when it hides the player (cCamera::CheckSeeThrough) */
     ATARI_SHOT = 0x2000000      /* stops shots */
 };
 

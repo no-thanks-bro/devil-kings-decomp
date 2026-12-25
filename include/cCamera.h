@@ -139,7 +139,7 @@ public:
         u8 isRun;         /* 0x00 */
         u8 isAttack;      /* 0x01: PL_STATUS_ATTACK */
         u8 jump;          /* 0x02: JUMP */
-        u8 sameDir;       /* 0x03: looks where the camera looks */
+        u8 otherDir;      /* 0x03: meant for a player who does not look where the camera looks, but it is always 1 */
         u8 isSideTurn;    /* 0x04: the camera turns behind a player who looks to the side; nothing sets it */
         u8 isJumpLand;    /* 0x05: lands after a jump */
         u8 field_0x06;    /* 0x06: not used */
@@ -168,7 +168,7 @@ public:
             KIND_WAIT = 3,
             KIND_END = 4
         };
-        int kind;       /* 0x00 */
+        int kind;       /* 0x00: KIND */
         int frame;      /* 0x04 */
         int time;       /* 0x08 */
         int step;       /* 0x0C */
@@ -267,7 +267,7 @@ public:
     void set_pos_view(f32 *cameraPos, f32 *cameraTarget);
     void set_pos_ang(f32 *cameraPos, f32 *cameraAngle);
     void set_view_ang(f32 *cameraTarget, f32 *cameraAngle);
-    void ReqExpl(int kind);
+    void ReqExpl(int power);
     void move_expl();
     void move_back_rot();
     void move_ev();
@@ -321,7 +321,7 @@ public:
     EVCAM_DATA evNow;                   /* 0x030 */
     EVCAM_DATA evFrom;                  /* 0x070 */
     EVCAM_DATA evTo;                    /* 0x0B0 */
-    int saveEvFrame;                    /* 0x0F0: SaveCameraEvent() */
+    int saveEvFrame;                    /* 0x0F0: SaveCameraEvent(); nothing reads it */
     EVCAM_DATA *saveEvData;             /* 0x0F4 */
     VEC saveTarget;                     /* 0x100 */
     VEC savePos;                        /* 0x110 */
@@ -370,7 +370,7 @@ public:
     u8 field_0x47e[0x32]; /* 0x47E: not used */
 
     /* the ride of a super combo (SCD) */
-    u8 scdPlaying;                      /* 0x4B0 */
+    u8 scdPlaying;                      /* 0x4B0: nothing sets it */
     u8 field_0x4b1[0xB]; /* 0x4B1: not used */
     u32 scdTimeAll;                     /* 0x4BC */
     u32 scdTime;                        /* 0x4C0 */
@@ -385,13 +385,13 @@ public:
     u16 field_0x522;                    /* 0x522: only set to 0: move_dolly(), while nobody touches the stick */
     VEC evPos;                          /* 0x530: around the point of a ride */
     VEC field_0x540;                    /* 0x540: not used */
-    u8 viewMode;                        /* 0x550: VIEW_MODE, the two places of ofs_cam_data */
+    u8 viewMode;                        /* 0x550: VIEW_MODE, the two places of ofs_cam_data; nothing changes it */
     u8 viewModeOld;                     /* 0x551 */
     int field_0x554;                    /* 0x554: only set to 0 */
 
     MTX viewScreen;                     /* 0x560: from the camera to the screen */
     MTX worldView;                      /* 0x5A0: from the world to the camera */
-    MTX viewCenter;                     /* 0x5E0: viewScreen, then to 256, 112, the middle of the picture; nothing reads it */
+    MTX viewCenter;                     /* 0x5E0: viewScreen around 256, 112, the middle of the picture, times viewScreen; nothing reads it */
     VEC target;                         /* 0x620: where it looks */
     VEC targetOld;                      /* 0x630: in the last frame */
     VEC pos;                            /* 0x640 */
@@ -453,7 +453,7 @@ public:
     void *motion;                       /* 0x800 */
     u16 motionFrameNum;                 /* 0x804 */
     u16 motionFirstFrame;               /* 0x806 */
-    u16 motionPadding;                  /* 0x808: bytes behind the list of frames */
+    u16 motionPadding;                  /* 0x808: bytes behind each list of frames, so that the values begin at 4 */
     int moveTime;                       /* 0x80C: frames in which the player moves; a wall halves it */
     int field_0x810;                    /* 0x810: only set to 0 */
     int field_0x814;                    /* 0x814: only set to 0 */
@@ -469,7 +469,7 @@ public:
     f32 heightRate;                     /* 0x874: how much of its height it keeps in a frame */
     f32 field_0x878;                    /* 0x878: only set to 600 */
     u8 field_0x87c[0x14]; /* 0x87C: not used */
-    VEC evOfs;                          /* 0x890: added to every place of a ride */
+    VEC evOfs;                          /* 0x890: added to the target and the height of a step */
     VEC evTargetOfs;                    /* 0x8A0: KIND_TRACE: added to the place of the player */
     int viewKind;                       /* 0x8B0: VIEW_KIND */
     int gatlingStep;                    /* 0x8B4: GATLING_STEP, in STEP_FOLLOW of MODE_GATLING */
