@@ -120,7 +120,7 @@ enum SP_STAT
     SP_STAT_ATK = 0x20,
     SP_STAT_SPEED = 0x80,   /* factor for its running speed */
     SP_STAT_HP_SUB = 0x100, /* loses health in every frame */
-    SP_STAT_GAUGE_SUB = 0x200, /* loses gauge in every frame; nothing sets it */
+    SP_STAT_GAUGE_SUB = 0x200, /* loses gauge every frame; nothing sets it */
     SP_STAT_NO_HP_ADD = 0x400,
     SP_STAT_NO_JUMP = 0x800,
     SP_STAT_NO_KAIHI = 0x1000,

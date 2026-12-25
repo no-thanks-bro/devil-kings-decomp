@@ -81,7 +81,7 @@ public:
         TAIHO_HIT = 1, /* exploded: invisible, but can still hit */
 
         XAVI_WALK = 0,
-        XAVI_STAND = 1, /* stopped by a wall */
+        XAVI_STAND = 1, /* stopped by a wall, or has walked long enough */
         XAVI_TURN = 2,
         XAVI_HIT = 3, /* exploded: invisible, but can still hit */
 
@@ -232,7 +232,7 @@ public:
     f32 maxDist;             /* 0x684: range */
     s16 timer;               /* 0x688 */
     s16 effTimer;            /* 0x68A */
-    s16 count;               /* 0x68C: frame counter for a second purpose, depending on MOVE; a hawk: height above the ground */
+    s16 count;               /* 0x68C: frame counter for a second purpose, depending on MOVE; a hawk: height above the ground at which it glides */
     union                    /* 0x68E */
     {
         s16 ryuhaIdx;        /* MOVE_XAVI: cPl::useryuhaIdx of its owner */
