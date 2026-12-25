@@ -25,15 +25,6 @@ public:
         MOVE_SHADOW_HIT = 7   /* the same, at the height of the one who hit obj */
     };
 
-    /* turnAxis, EMI_DATA::sizeRandAxis */
-    enum
-    {
-        AXIS_X = 1,
-        AXIS_Y = 2,
-        AXIS_Z = 3,
-        AXIS_ALL = 4
-    };
-
     cEFF_ESP *espSet(EMI_DATA *, f32 *, f32 *, MTX *, cObj *, u16, u16, u8);
     void espDel(u32, u32, MTX *, cObj *, s8);
     void espDisp(u8, u32, u32, MTX *, cObj *);

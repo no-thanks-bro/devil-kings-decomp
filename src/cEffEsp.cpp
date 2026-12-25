@@ -81,25 +81,25 @@ cEFF_ESP *cEFF_ESP::espSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
 
     if (drawType == EFF_DRAW_POLY3D || drawType == EFF_DRAW_POLY3D_DIV || drawType == EFF_DRAW_LINE) {
         switch (data->sizeRandAxis) {
-            case AXIS_ALL:
+            case EFF_AXIS_ALL:
                 size[0] = Adjust_theta(size[0] + data->sizeRand * Rand_set_sp1_1());
                 size[1] = Adjust_theta(size[1] + data->sizeRand * Rand_set_sp1_1());
                 size[2] = Adjust_theta(size[2] + data->sizeRand * Rand_set_sp1_1());
                 break;
-            case AXIS_X:
+            case EFF_AXIS_X:
                 size[0] = Adjust_theta(size[0] + data->sizeRand * Rand_set_sp1_1());
                 break;
-            case AXIS_Y:
+            case EFF_AXIS_Y:
                 size[1] = Adjust_theta(size[1] + data->sizeRand * Rand_set_sp1_1());
                 break;
-            case AXIS_Z:
+            case EFF_AXIS_Z:
                 size[2] = Adjust_theta(size[2] + data->sizeRand * Rand_set_sp1_1());
                 break;
         }
         turnAxis = data->sizeRandAxis;
     } else {
         size[2] = Adjust_theta(size[2] + data->sizeRand * Rand_set_sp1_1());
-        if (data->sizeRandAxis == AXIS_ALL)
+        if (data->sizeRandAxis == EFF_AXIS_ALL)
             turnAxis = Rnd() & 3;
         else
             turnAxis = data->sizeRandAxis;
@@ -461,21 +461,21 @@ void cEFF_ESP::calc_pos()
         else
             copyVec(rot, size);
         switch (turnAxis) {
-            case AXIS_ALL:
+            case EFF_AXIS_ALL:
                 addScalarXYZ(rot, rot, rotSpd);
                 rot[0] = Adjust_theta(rot[0]);
                 rot[1] = Adjust_theta(rot[1]);
                 rot[2] = Adjust_theta(rot[2]);
                 break;
-            case AXIS_X:
+            case EFF_AXIS_X:
                 rot[0] += rotSpd;
                 rot[0] = Adjust_theta(rot[0]);
                 break;
-            case AXIS_Y:
+            case EFF_AXIS_Y:
                 rot[1] += rotSpd;
                 rot[1] = Adjust_theta(rot[1]);
                 break;
-            case AXIS_Z:
+            case EFF_AXIS_Z:
                 rot[2] += rotSpd;
                 rot[2] = Adjust_theta(rot[2]);
                 break;
@@ -539,21 +539,21 @@ void cEFF_ESP::calc_pos()
             }
         }
         switch (turnAxis) {
-            case AXIS_ALL:
+            case EFF_AXIS_ALL:
                 addScalarXYZ(ang, ang, rotSpd);
                 ang[0] = Adjust_theta(ang[0]);
                 ang[1] = Adjust_theta(ang[1]);
                 ang[2] = Adjust_theta(ang[2]);
                 break;
-            case AXIS_X:
+            case EFF_AXIS_X:
                 ang[0] += rotSpd;
                 ang[0] = Adjust_theta(ang[0]);
                 break;
-            case AXIS_Y:
+            case EFF_AXIS_Y:
                 ang[1] += rotSpd;
                 ang[1] = Adjust_theta(ang[1]);
                 break;
-            case AXIS_Z:
+            case EFF_AXIS_Z:
                 ang[2] += rotSpd;
                 ang[2] = Adjust_theta(ang[2]);
                 break;
