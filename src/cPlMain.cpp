@@ -310,13 +310,13 @@ void cPl::Dm_ck()
             }
         }
     }
-    if ((plFlag & PLFLG_PIYO) && dm.atk.kind == ATK_CK_WORK::ATK_KIND_13)
+    if ((plFlag & PLFLG_PIYO) && dm.atk.kind == ATK_CK_WORK::ATK_KIND_SIBIRE)
         return;
     if (!check_EmPl()) {
         switch (dm.atk.type) {
-        case 0:
-        case 1:
-        case 2:
+        case CPL_ATK_TYPE_L:
+        case CPL_ATK_TYPE_JUMP_L:
+        case CPL_ATK_TYPE_JUMP_H:
         case 19:
         case 20:
         case 21:
@@ -334,7 +334,7 @@ void cPl::Dm_ck()
     }
     plFlag &= ~PLFLG_FEVER;
     plFlag &= ~PLFLG_COMBO_TIMER_STOP;
-    effect_sys.eff_del(0x41F, 0xFFF, worldMat, this, 0);
+    effect_sys.eff_del(0x41F, cEFF_SYSTEM::EFF_NONE, worldMat, this, 0);
     dmComboTime = 0;
     dmComboNum++;
     setDamageParamDmCnt();
@@ -350,7 +350,7 @@ void cPl::Dm_ck()
         if (!(emflg & EMFLG_DIE_EVENT))
             return;
     }
-    if (dm.atk.kind == ATK_CK_WORK::ATK_KIND_13 && (equipFlag & PL_EQUIPFLG_NO_PIYO))
+    if (dm.atk.kind == ATK_CK_WORK::ATK_KIND_SIBIRE && (equipFlag & PL_EQUIPFLG_NO_PIYO))
         return;
     if (dmStatus & (PL_DMST_DOWN | PL_DMST_OKI)) {
         if (dm.atk.type != CPL_ATK_TYPE_SP)
@@ -371,8 +371,8 @@ void cPl::Dm_ck()
     int damage = (int)dm.atk.power;
     if (plStatus & PL_STATUS_ATK_HAJIKARE) {
         damage = (int)(damage * 1.2f);
-        if (dm.atk.kind == ATK_CK_WORK::ATK_KIND_0)
-            dm.atk.kind = ATK_CK_WORK::ATK_KIND_1;
+        if (dm.atk.kind == ATK_CK_WORK::ATK_KIND_WEAK)
+            dm.atk.kind = ATK_CK_WORK::ATK_KIND_NOKE;
     }
     if (equipFlag & PL_EQUIPFLG_ONE_HIT) {
         damage = 15000;
@@ -457,19 +457,19 @@ void cPl::Dm_ck()
                     int add = 0;
                     u32 num = 1;
                     switch (dm.atk.type) {
-                    case 3:
-                    case 4:
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 9:
-                    case 10:
-                    case 11:
-                    case 12:
+                    case CPL_ATK_TYPE_RYUHA0:
+                    case CPL_ATK_TYPE_RYUHA1:
+                    case CPL_ATK_TYPE_RYUHA2:
+                    case CPL_ATK_TYPE_RYUHA3:
+                    case CPL_ATK_TYPE_RYUHA4:
+                    case CPL_ATK_TYPE_RYUHA5:
+                    case CPL_ATK_TYPE_RYUHA6:
+                    case CPL_ATK_TYPE_RYUHA7:
+                    case CPL_ATK_TYPE_RYUHA8:
+                    case CPL_ATK_TYPE_RYUHA9:
                         add = 1;
                         break;
-                    case 14:
+                    case CPL_ATK_TYPE_GUARD_HAJIKI:
                         num = 4;
                         break;
                     }
@@ -514,19 +514,19 @@ void cPl::Dm_ck()
                 int add = 0;
                 u32 num = 1;
                 switch (dm.atk.type) {
-                case 3:
-                case 4:
-                case 5:
-                case 6:
-                case 7:
-                case 8:
-                case 9:
-                case 10:
-                case 11:
-                case 12:
+                case CPL_ATK_TYPE_RYUHA0:
+                case CPL_ATK_TYPE_RYUHA1:
+                case CPL_ATK_TYPE_RYUHA2:
+                case CPL_ATK_TYPE_RYUHA3:
+                case CPL_ATK_TYPE_RYUHA4:
+                case CPL_ATK_TYPE_RYUHA5:
+                case CPL_ATK_TYPE_RYUHA6:
+                case CPL_ATK_TYPE_RYUHA7:
+                case CPL_ATK_TYPE_RYUHA8:
+                case CPL_ATK_TYPE_RYUHA9:
                     add = 1;
                     break;
-                case 14:
+                case CPL_ATK_TYPE_GUARD_HAJIKI:
                     num = 4;
                     break;
                 }
@@ -574,7 +574,7 @@ void cPl::Dm_ck()
             emflg &= ~EMFLG_DIE_EVENT;
         }
         if (emflg & EMFLG_DIE_EVENT) {
-            effect_sys.eff_del(0xFFF, 0x63, NULL, this, 0);
+            effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, NULL, this, 0);
             if ((plFlag & PLFLG_AIR) || ((seq & PL_SEQ_AIR) && !(dmStatus & PL_DMST_FLY_BOUND))) {
                 padVibReq(2, 40, 0, 192, 0, 0, NULL);
                 fly_dm_moveY_set();
@@ -607,7 +607,7 @@ void cPl::Dm_ck()
         padVibReq(0, 15, 0, 0, 0, 0, NULL);
         return;
     }
-    if (!check_EmPl() && dm.atk.kind == ATK_CK_WORK::ATK_KIND_0) {
+    if (!check_EmPl() && dm.atk.kind == ATK_CK_WORK::ATK_KIND_WEAK) {
         gamanDamage += dm.atk.power;
         gamanOn++;
         gamanTime = 60;
@@ -623,43 +623,43 @@ void cPl::Dm_ck()
         comboTimer = 0;
     }
     padVibReq(1, 30, 0, 128, 0, 0, NULL);
-    effect_sys.eff_del(0xFFF, 0x63, NULL, this, 0);
+    effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, NULL, this, 0);
     if ((plFlag & PLFLG_AIR) || ((seq & PL_SEQ_AIR) && !(dmStatus & PL_DMST_FLY_BOUND))) {
         fly_dm_moveY_set();
         plFlag |= PLFLG_AIR;
         switch (dm.atk.kind) {
-        case 0:
-        case 8:
-        case 9:
-        case 10:
-        case 13:
-        case 15:
+        case ATK_CK_WORK::ATK_KIND_WEAK:
+        case ATK_CK_WORK::ATK_KIND_HAJIKI:
+        case ATK_CK_WORK::ATK_KIND_RENDA:
+        case ATK_CK_WORK::ATK_KIND_HIKIYOSE:
+        case ATK_CK_WORK::ATK_KIND_SIBIRE:
+        case ATK_CK_WORK::ATK_KIND_PUSH_FAR:
             plGamanClear();
             setRno12(PL_RNO1_FLY_DAMAGE, 0);
             break;
-        case 11:
+        case ATK_CK_WORK::ATK_KIND_HIZA_TUKI:
             setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
-        case 16:
+        case ATK_CK_WORK::ATK_KIND_YUKIDAMA:
             plGamanClear();
             setRno12(PL_RNO1_FLY_DAMAGE, 0);
             break;
-        case 12:
+        case ATK_CK_WORK::ATK_KIND_SIRI_MOTI:
             setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
-        case 2:
-        case 7:
+        case ATK_CK_WORK::ATK_KIND_HUTTOBI:
+        case ATK_CK_WORK::ATK_KIND_HUTTOBI_2:
             setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
-        case 1:
-        case 3:
-        case 4:
-        case 5:
-        case 14:
-        case 21:
+        case ATK_CK_WORK::ATK_KIND_NOKE:
+        case ATK_CK_WORK::ATK_KIND_DOWN:
+        case ATK_CK_WORK::ATK_KIND_FLY_HIGH:
+        case ATK_CK_WORK::ATK_KIND_FLY:
+        case ATK_CK_WORK::ATK_KIND_MEGUMI:
+        case ATK_CK_WORK::ATK_KIND_FLY_HIGH_2:
             setRno12(PL_RNO1_FLY_DAMAGE, 0);
             break;
-        case 6:
+        case ATK_CK_WORK::ATK_KIND_FLY_FAR:
             setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
         default:
@@ -675,30 +675,30 @@ void cPl::Dm_ck()
             return;
         }
         switch (dm.atk.kind) {
-        case 0:
-        case 1:
-        case 3:
-        case 8:
-        case 9:
-        case 11:
-        case 12:
-        case 13:
-        case 14:
-        case 15:
-        case 17:
-        case 18:
-        case 20:
+        case ATK_CK_WORK::ATK_KIND_WEAK:
+        case ATK_CK_WORK::ATK_KIND_NOKE:
+        case ATK_CK_WORK::ATK_KIND_DOWN:
+        case ATK_CK_WORK::ATK_KIND_HAJIKI:
+        case ATK_CK_WORK::ATK_KIND_RENDA:
+        case ATK_CK_WORK::ATK_KIND_HIZA_TUKI:
+        case ATK_CK_WORK::ATK_KIND_SIRI_MOTI:
+        case ATK_CK_WORK::ATK_KIND_SIBIRE:
+        case ATK_CK_WORK::ATK_KIND_MEGUMI:
+        case ATK_CK_WORK::ATK_KIND_PUSH_FAR:
+        case ATK_CK_WORK::ATK_KIND_KUSI:
+        case ATK_CK_WORK::ATK_KIND_SUITORI:
+        case ATK_CK_WORK::ATK_KIND_HIKIYOSE2:
             plGamanClear();
             setRno12(PL_RNO1_BOUND_DAMAGE, 0);
             break;
-        case 4:
-        case 5:
-        case 7:
-        case 21:
+        case ATK_CK_WORK::ATK_KIND_FLY_HIGH:
+        case ATK_CK_WORK::ATK_KIND_FLY:
+        case ATK_CK_WORK::ATK_KIND_HUTTOBI_2:
+        case ATK_CK_WORK::ATK_KIND_FLY_HIGH_2:
             setRno12(PL_RNO1_FLY_DAMAGE, 0);
             break;
-        case 2:
-        case 6:
+        case ATK_CK_WORK::ATK_KIND_HUTTOBI:
+        case ATK_CK_WORK::ATK_KIND_FLY_FAR:
             setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
         default:
@@ -714,41 +714,41 @@ void cPl::Dm_ck()
             return;
         }
         switch (dm.atk.kind) {
-        case 0:
-        case 9:
-        case 15:
+        case ATK_CK_WORK::ATK_KIND_WEAK:
+        case ATK_CK_WORK::ATK_KIND_RENDA:
+        case ATK_CK_WORK::ATK_KIND_PUSH_FAR:
             plGamanClear();
             setRno12(PL_RNO1_L_DAMAGE, 0);
             break;
-        case 10:
+        case ATK_CK_WORK::ATK_KIND_HIKIYOSE:
             plGamanClear();
             setRno12(PL_RNO1_HIKIYOSE, 0);
             break;
-        case 8:
+        case ATK_CK_WORK::ATK_KIND_HAJIKI:
             setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
-        case 2:
+        case ATK_CK_WORK::ATK_KIND_HUTTOBI:
             setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
-        case 3:
+        case ATK_CK_WORK::ATK_KIND_DOWN:
             setRno12(PL_RNO1_DOWN_DAMAGE, 0);
             break;
-        case 4:
-        case 5:
-        case 21:
+        case ATK_CK_WORK::ATK_KIND_FLY_HIGH:
+        case ATK_CK_WORK::ATK_KIND_FLY:
+        case ATK_CK_WORK::ATK_KIND_FLY_HIGH_2:
             setRno12(PL_RNO1_FLY_DAMAGE, 0);
             break;
-        case 7:
+        case ATK_CK_WORK::ATK_KIND_HUTTOBI_2:
             setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
-        case 6:
+        case ATK_CK_WORK::ATK_KIND_FLY_FAR:
             setRno12(PL_RNO1_HUTTOBI_DAMAGE, 0);
             break;
-        case 16:
+        case ATK_CK_WORK::ATK_KIND_YUKIDAMA:
             plGamanClear();
             setRno12(PL_RNO1_FLY_DAMAGE, 0);
             break;
-        case 13:
+        case ATK_CK_WORK::ATK_KIND_SIBIRE:
             setRno12(PL_RNO1_SIBIRE_DAMAGE, 0);
             break;
         default:
@@ -831,7 +831,7 @@ void cPl::superComboStartCheck()
         stat = getPlPadStat(NULL);
     if (stat == PL_PAD_STAT_SP_COMBO) {
         if (spCheck()) {
-            effect_sys.eff_del(0xFFF, 0x63, NULL, this, 0);
+            effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, NULL, this, 0);
             setDmCnt(2);
             plFlag &= ~PLFLG_PIYO;
             setRno12(PL_RNO1_SP_PREPARE, 0);
@@ -2230,28 +2230,28 @@ int cPl::set_Guard(EMPL_ACTION *act)
     if (!(plStatusOld & PL_STATUS_GUARD)) {
         emplActTimer++;
         switch (dm.atk.type) {
-        case 0:
+        case CPL_ATK_TYPE_L:
             if ((u8)dm.atk.no >= 8) {
                 kaihiDir = 0;
                 return 1;
             }
             break;
-        case 14:
+        case CPL_ATK_TYPE_GUARD_HAJIKI:
             return 1;
-        case 1:
-        case 2:
+        case CPL_ATK_TYPE_JUMP_L:
+        case CPL_ATK_TYPE_JUMP_H:
             kaihiDir = 0;
             return 1;
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
+        case CPL_ATK_TYPE_RYUHA0:
+        case CPL_ATK_TYPE_RYUHA1:
+        case CPL_ATK_TYPE_RYUHA2:
+        case CPL_ATK_TYPE_RYUHA3:
+        case CPL_ATK_TYPE_RYUHA4:
+        case CPL_ATK_TYPE_RYUHA5:
+        case CPL_ATK_TYPE_RYUHA6:
+        case CPL_ATK_TYPE_RYUHA7:
+        case CPL_ATK_TYPE_RYUHA8:
+        case CPL_ATK_TYPE_RYUHA9:
         case 13:
             if (emplActTimer > 20) {
                 kaihiDir = 0;

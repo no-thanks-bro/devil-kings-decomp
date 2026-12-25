@@ -709,7 +709,7 @@ void cEm20::em_r1_move_s_atk01_em19()
                         | ATK_CK_WORK::ATK_FLAG_02;
             work.se = ATK_CK_WORK::ATK_SE_NONE;
             work.no = 1;
-            work.kind = ATK_CK_WORK::ATK_KIND_1;
+            work.kind = ATK_CK_WORK::ATK_KIND_NOKE;
             work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
             work.gauge = 0;
             work.power = 3000.0f;
@@ -993,7 +993,7 @@ void cEm20::em_Tobi_Shot_em18()
     data.atk.power = atkPower + atkPowerAdd;
     data.atk.type = 24;
     data.atk.no = 1;
-    data.atk.kind = ATK_CK_WORK::ATK_KIND_1;
+    data.atk.kind = ATK_CK_WORK::ATK_KIND_NOKE;
     data.atk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
     data.atk.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
     data.atk.se = em_check_WepType_SE();

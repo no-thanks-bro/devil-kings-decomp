@@ -599,10 +599,10 @@ void cEm35::Dm_ck()
             setHitSe();
     }
     switch (kind) {
-    case ATK_CK_WORK::ATK_KIND_2:
+    case ATK_CK_WORK::ATK_KIND_HUTTOBI:
     case ATK_CK_WORK::ATK_KIND_FLY_HIGH:
     case ATK_CK_WORK::ATK_KIND_FLY:
-    case ATK_CK_WORK::ATK_KIND_7:
+    case ATK_CK_WORK::ATK_KIND_HUTTOBI_2:
         emflg |= EMFLG_DIE_EVENT;
         SndSE.seReq3D(voiceBank(), SE_UMA_HUTTOBI, pos, 0, 0, 0, 0);
         setRno0123(R0_MOVE, R1_UMA_HUTTOBI, 0, 0);

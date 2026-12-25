@@ -466,7 +466,7 @@ void cTobiBase::ShotInitSub()
         sceVu0RotMatrixY(rot, rot, ang[1]);
         sceVu0ApplyMatrix(move, rot[0], dir);
         capVu0AddVectorXYZ(pos, pos, move);
-        atk.kind = ATK_CK_WORK::ATK_KIND_2;
+        atk.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
         atk.flag |= ATK_CK_WORK::ATK_FLAG_80;
         SndSE.seReq3D(getSeBankNo(), SE_IWA_SHOT, pos, 0, 0, 0, 0);
         createYarareAtWork(0, 0, 5.0f, 0.0f, 0.0f, 0.0f);
@@ -1888,7 +1888,7 @@ void cTobiBase::Bomb_atk(f32 *center, f32 power, f32 range, u32 effect)
     ATK_CK_WORK bomb;
 
     bomb.power = power;
-    bomb.kind = ATK_CK_WORK::ATK_KIND_2;
+    bomb.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     bomb.flag = ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_80;
     bomb.range = range;
     bomb.type = cPl::CPL_ATK_TYPE_NONE;

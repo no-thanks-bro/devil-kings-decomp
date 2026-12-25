@@ -162,7 +162,7 @@ void cEnemy::setDamageParamFlyParam()
         dmFlySpeedY2 = 1.0f;
         dmFlyAddY2 = 0.05f;
         break;
-    case ATK_CK_WORK::ATK_KIND_7:
+    case ATK_CK_WORK::ATK_KIND_HUTTOBI_2:
     default:
         dmFlySpeedY = -3.0f;
         dmFlyAddY = 0.18f;
@@ -187,16 +187,16 @@ void cEnemy::setDamageParamZmove()
         return;
     }
     switch (dm.atk.kind) {
-    case ATK_CK_WORK::ATK_KIND_15:
+    case ATK_CK_WORK::ATK_KIND_PUSH_FAR:
         dmZmove = 8.0f;
         break;
-    case ATK_CK_WORK::ATK_KIND_9:
+    case ATK_CK_WORK::ATK_KIND_RENDA:
         dmZmove = 1.0f;
         if ((dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == 4 && dm.atk.type == 0)
             dmZmove = 0.0f;
         break;
-    case ATK_CK_WORK::ATK_KIND_2:
-    case ATK_CK_WORK::ATK_KIND_7:
+    case ATK_CK_WORK::ATK_KIND_HUTTOBI:
+    case ATK_CK_WORK::ATK_KIND_HUTTOBI_2:
         dmZmove = GameRand_set_sp0_1() * 0.5f + 3.0f;
         if ((dm.emflg & EMFLG_PL) && PlCtrl.ckPlEquipBit(PL_EQUIP_BLOW_AWAY) == 1)
             dmZmove *= 3.0f;
@@ -228,9 +228,9 @@ void cEnemy::setDamageParamAngY()
         return;
     }
     switch (dm.atk.kind) {
-    case ATK_CK_WORK::ATK_KIND_2:
+    case ATK_CK_WORK::ATK_KIND_HUTTOBI:
     case ATK_CK_WORK::ATK_KIND_FLY_FAR:
-    case ATK_CK_WORK::ATK_KIND_7:
+    case ATK_CK_WORK::ATK_KIND_HUTTOBI_2:
         if (Dest_ck(pos, ang[1], dm.pos, 0.34906584f)) {
             VEC dir;
             capVu0SubVectorXYZ(dir, pos, dm.pos);

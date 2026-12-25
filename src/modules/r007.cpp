@@ -516,7 +516,7 @@ void r007::set_BatteryAtk(f32 *pos, f32 height)
     ATK_CK_WORK atk;
 
     atk.power = height;
-    atk.kind = ATK_CK_WORK::ATK_KIND_2;
+    atk.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     atk.flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
     atk.range = 30.0f;
     atk.type = ATK_CK_WORK::ATK_TYPE_ROOM;

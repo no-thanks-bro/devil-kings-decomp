@@ -186,21 +186,21 @@ void cPl07::Initialize()
             attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
         }
     }
-    attackKind[CPL_ATK_TYPE_L][2] = ATK_CK_WORK::ATK_KIND_0;
-    attackKind[CPL_ATK_TYPE_L][7] = ATK_CK_WORK::ATK_KIND_2;
+    attackKind[CPL_ATK_TYPE_L][2] = ATK_CK_WORK::ATK_KIND_WEAK;
+    attackKind[CPL_ATK_TYPE_L][7] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     attackKind[CPL_ATK_TYPE_JUMP_H][0] = ATK_CK_WORK::ATK_KIND_FLY;
     attackKind[CPL_ATK_TYPE_RYUHA1][0] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
-    attackKind[CPL_ATK_TYPE_RYUHA1][1] = ATK_CK_WORK::ATK_KIND_0;
-    attackKind[CPL_ATK_TYPE_RYUHA1][2] = ATK_CK_WORK::ATK_KIND_0;
-    attackKind[CPL_ATK_TYPE_RYUHA2][1] = ATK_CK_WORK::ATK_KIND_2;
-    attackKind[CPL_ATK_TYPE_RYUHA3][0] = ATK_CK_WORK::ATK_KIND_0;
+    attackKind[CPL_ATK_TYPE_RYUHA1][1] = ATK_CK_WORK::ATK_KIND_WEAK;
+    attackKind[CPL_ATK_TYPE_RYUHA1][2] = ATK_CK_WORK::ATK_KIND_WEAK;
+    attackKind[CPL_ATK_TYPE_RYUHA2][1] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
+    attackKind[CPL_ATK_TYPE_RYUHA3][0] = ATK_CK_WORK::ATK_KIND_WEAK;
     attackKind[CPL_ATK_TYPE_RYUHA3][1] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
-    attackKind[CPL_ATK_TYPE_RYUHA3][2] = ATK_CK_WORK::ATK_KIND_2;
+    attackKind[CPL_ATK_TYPE_RYUHA3][2] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     attackKind[CPL_ATK_TYPE_RYUHA4][0] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
-    attackKind[CPL_ATK_TYPE_SP][0] = ATK_CK_WORK::ATK_KIND_0;
+    attackKind[CPL_ATK_TYPE_SP][0] = ATK_CK_WORK::ATK_KIND_WEAK;
     u32 step;
     for (step = 0; step < 8; step++)
-        attackKind[CPL_ATK_TYPE_JUMP_L][step] = ATK_CK_WORK::ATK_KIND_0;
+        attackKind[CPL_ATK_TYPE_JUMP_L][step] = ATK_CK_WORK::ATK_KIND_WEAK;
     zanzouKindSub = 0;
     zanzouKind = 0;
     jntNo[CPL_JNT_TBL_HAND_R] = 8;

@@ -56,30 +56,30 @@ public:
     };
     enum ATK_KIND
     {
-        ATK_KIND_0 = 0,
-        ATK_KIND_1 = 1,
-        ATK_KIND_2 = 2,
-        ATK_KIND_3 = 3,
+        ATK_KIND_WEAK = 0,            /* it staggers; a player can hold out against the first */
+        ATK_KIND_NOKE = 1,            /* it staggers */
+        ATK_KIND_HUTTOBI = 2,         /* it is blown away */
+        ATK_KIND_DOWN = 3,            /* it falls down on the spot */
         ATK_KIND_FLY_HIGH = 4,
         ATK_KIND_FLY = 5,
         ATK_KIND_FLY_FAR = 6,
-        ATK_KIND_7 = 7,
-        ATK_KIND_8 = 8,
-        ATK_KIND_9 = 9,
-        ATK_KIND_HIKIYOSE = 10,  /* pulls it near */
-        ATK_KIND_HIZA_TUKI = 11, /* it goes down on its knees */
-        ATK_KIND_SIRI_MOTI = 12, /* it falls on its seat */
-        ATK_KIND_13 = 13,        /* GUESS: nothing for one that is dizzy */
-        ATK_KIND_MEGUMI = 14,    /* a soldier without a name dies at once */
-        ATK_KIND_15 = 15,
-        ATK_KIND_YUKIDAMA = 16,  /* a snowball */
-        ATK_KIND_KUSI = 17,      /* it is run through */
-        ATK_KIND_SUITORI = 18,   /* sucks its life out: no spark */
-        ATK_KIND_PUSH = 19,      /* GUESS: pushes it along in front */
+        ATK_KIND_HUTTOBI_2 = 7,       /* the same as 2, but for a player who is lying */
+        ATK_KIND_HAJIKI = 8,          /* a blow thrown back by the guard: it falls on its seat */
+        ATK_KIND_RENDA = 9,           /* one of many quick blows: the next one counts after 5 frames */
+        ATK_KIND_HIKIYOSE = 10,       /* pulls it near */
+        ATK_KIND_HIZA_TUKI = 11,      /* it goes down on its knees */
+        ATK_KIND_SIRI_MOTI = 12,      /* it falls on its seat */
+        ATK_KIND_SIBIRE = 13,         /* poison: numbs a player; nothing for one that is dizzy */
+        ATK_KIND_MEGUMI = 14,         /* a soldier without a name dies at once */
+        ATK_KIND_PUSH_FAR = 15,       /* it staggers far back, turned a little */
+        ATK_KIND_YUKIDAMA = 16,       /* a snowball */
+        ATK_KIND_KUSI = 17,           /* it is run through */
+        ATK_KIND_SUITORI = 18,        /* sucks its life out: no spark */
+        ATK_KIND_PUSH = 19,           /* GUESS: pushes it along in front */
         ATK_KIND_HIKIYOSE2 = 20,
         ATK_KIND_FLY_HIGH_2 = 21,
-        ATK_KIND_22 = 22,
-        ATK_KIND_23 = 23         /* GUESS: pushes it back fast */
+        ATK_KIND_SIRI_MOTI_STOP = 22, /* it falls on its seat and stands still for a moment; only a style of cPl10 */
+        ATK_KIND_HIZA_TUKI_FAR = 23   /* the same as 11, thrown back farther; nothing sets it */
     };
     enum ATK_TYPE
     {

@@ -574,7 +574,7 @@ void cEm24::ashi_atk_set(f32 *p, u8 up)
     } else if (up == 1) {
         ATK_CK_WORK work;
         work.power = emExt->atkPower;
-        work.kind = ATK_CK_WORK::ATK_KIND_2;
+        work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
         work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
         work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
         work.range = 20.0f;
@@ -587,7 +587,7 @@ void cEm24::ashi_atk_set(f32 *p, u8 up)
     } else if (Game.get_pRoom()->gameFrameCnt & 1) {
         ATK_CK_WORK work;
         work.power = emExt->atkPower;
-        work.kind = ATK_CK_WORK::ATK_KIND_2;
+        work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
         work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
         work.flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
         work.range = 12.0f;
@@ -608,7 +608,7 @@ void cEm24::kama_atk_set()
     MTX mat;
     VEC p;
     work.power = 20000.0f;
-    work.kind = ATK_CK_WORK::ATK_KIND_2;
+    work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
     work.range = 12.0f;
     work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
@@ -676,7 +676,7 @@ void cEm24::em_r1_dm_down()
         work.power = 300.0f;
         work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
         work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
-        work.kind = ATK_CK_WORK::ATK_KIND_2;
+        work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
         work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
         work.se = ATK_CK_WORK::ATK_SE_WEP010;
         work.gauge = 0;
@@ -723,7 +723,7 @@ void cEm24::em_r1_dm_down()
                 ATK_CK_WORK work;
                 work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
                 work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
-                work.kind = ATK_CK_WORK::ATK_KIND_2;
+                work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
                 work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
                 work.se = ATK_CK_WORK::ATK_SE_WEP010;
                 work.range = 100.0f;
@@ -755,7 +755,7 @@ void cEm24::little_Explosion(f32 *p)
     ATK_CK_WORK work;
     work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
     work.flag = ATK_CK_WORK::ATK_FLAG_NO_ENEMY | ATK_CK_WORK::ATK_FLAG_08;
-    work.kind = ATK_CK_WORK::ATK_KIND_2;
+    work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
     work.se = ATK_CK_WORK::ATK_SE_WEP010;
     work.range = 20.0f;
@@ -813,7 +813,7 @@ int cEm24::bomb_atk_set()
                 work.power = 800.0f;
                 work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
                 work.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_08;
-                work.kind = ATK_CK_WORK::ATK_KIND_2;
+                work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
                 work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
                 work.se = ATK_CK_WORK::ATK_SE_WEP010;
                 work.gauge = 0;
@@ -844,7 +844,7 @@ int cEm24::bomb_atk_set()
                     work.power = 800.0f;
                     work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
                     work.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_08;
-                    work.kind = ATK_CK_WORK::ATK_KIND_2;
+                    work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
                     work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
                     work.se = ATK_CK_WORK::ATK_SE_WEP010;
                     work.gauge = 0;
@@ -875,7 +875,7 @@ int cEm24::bomb_atk_set()
                 work.power = 800.0f;
                 work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
                 work.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_08;
-                work.kind = ATK_CK_WORK::ATK_KIND_2;
+                work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
                 work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
                 work.se = ATK_CK_WORK::ATK_SE_WEP010;
                 work.gauge = 0;
@@ -923,7 +923,7 @@ int cEm24::arrow_atk_set()
                 work.type = ATK_CK_WORK::ATK_TYPE_TAMA;
                 work.gauge = 0;
                 work.no = 1;
-                work.kind = ATK_CK_WORK::ATK_KIND_1;
+                work.kind = ATK_CK_WORK::ATK_KIND_NOKE;
                 work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
                 work.se = ATK_CK_WORK::ATK_SE_WEP002;
                 data.atk = work;

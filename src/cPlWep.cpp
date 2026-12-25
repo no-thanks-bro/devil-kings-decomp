@@ -84,7 +84,7 @@ void cPlWep::commonRelease()
 {
     state &= ~OBJ_ACTIVE;
     freeYarareAtWork();
-    effect_sys.eff_del(0xFFF, 0xFFF, NULL, this, 0);
+    effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, this, 0);
 }
 
 void cPlWep::r0_move()

@@ -1047,7 +1047,7 @@ void cEm17::em22_set_Explosion()
     ATK_CK_WORK work;
 
     work.power = emExt->atkPower;
-    work.kind = ATK_CK_WORK::ATK_KIND_2;
+    work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     work.flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08;
     work.range = 30.0f;
     work.type = ATK_CK_WORK::ATK_TYPE_ROOM;
@@ -1153,7 +1153,7 @@ void cEm17::em22_set_Dokugiri()
         effect_sys.emi_set(EFF_DOKU, dokuPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         ATK_CK_WORK work;
         work.power = 0.0f;
-        work.kind = ATK_CK_WORK::ATK_KIND_13;
+        work.kind = ATK_CK_WORK::ATK_KIND_SIBIRE;
         work.flag = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_PIYO | ATK_CK_WORK::ATK_FLAG_08;
         work.range = dokuRange;
         work.type = ATK_CK_WORK::ATK_TYPE_ROOM;

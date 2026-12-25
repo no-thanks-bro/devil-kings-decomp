@@ -546,13 +546,13 @@ void r00e::HagurumaInit()
     bigGearAtk.range = 18.0f;
     bigGearAtk.power = 0.0f;
     bigGearAtk.gauge = 0;
-    bigGearAtk.kind = ATK_CK_WORK::ATK_KIND_2;
+    bigGearAtk.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     bigGearAtk.flag = 0;
     bigGearAtk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
     bigGearAtk.no = 0;
     bigGearAtk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
     bigGearAtk.se = ATK_CK_WORK::ATK_SE_GEAR;
-    smallGearAtk.kind = ATK_CK_WORK::ATK_KIND_2;
+    smallGearAtk.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     smallGearAtk.range = 13.0f;
     smallGearAtk.power = 0.0f;
     smallGearAtk.gauge = 0;

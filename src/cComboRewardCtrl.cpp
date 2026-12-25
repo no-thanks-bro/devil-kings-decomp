@@ -525,7 +525,7 @@ void cComboRewardCtrl::move_Roulette()
 
                 copyMtx(data.mat, rouletteItem[ROULETTE_ITEM]->get_oldWMat());
                 data.atk.power = 5000.0f;
-                data.atk.kind = ATK_CK_WORK::ATK_KIND_2;
+                data.atk.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
                 data.atk.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_02 | ATK_CK_WORK::ATK_FLAG_04 |
                                 ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_80;
                 data.atk.type = ATK_CK_WORK::ATK_TYPE_ROOM;

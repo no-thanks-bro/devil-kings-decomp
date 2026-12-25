@@ -138,11 +138,11 @@ void cPl05::Initialize()
             attackFlag[CPL_ATK_TYPE_SP][i] |= ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
         }
     }
-    attackKind[CPL_ATK_TYPE_L][7] = ATK_CK_WORK::ATK_KIND_2;
+    attackKind[CPL_ATK_TYPE_L][7] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     for (int i = 0; i < 8; i++) {
-        attackKind[CPL_ATK_TYPE_JUMP_L][i] = ATK_CK_WORK::ATK_KIND_0;
+        attackKind[CPL_ATK_TYPE_JUMP_L][i] = ATK_CK_WORK::ATK_KIND_WEAK;
         attackKind[CPL_ATK_TYPE_RYUHA0][i] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
-        attackKind[CPL_ATK_TYPE_RYUHA2][i] = ATK_CK_WORK::ATK_KIND_2;
+        attackKind[CPL_ATK_TYPE_RYUHA2][i] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
         attackKind[CPL_ATK_TYPE_RYUHA3][i] = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
         attackFlag[CPL_ATK_TYPE_RYUHA2][i] |= ATK_CK_WORK::ATK_FLAG_20000 | ATK_CK_WORK::ATK_FLAG_80;
     }

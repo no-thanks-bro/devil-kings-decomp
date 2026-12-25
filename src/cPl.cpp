@@ -229,13 +229,13 @@ void cPl::commonInitialize()
     u32 j;
     for (i = 0; i < CPL_ATK_TYPE_MAX; i++) {
         for (j = 0; j < 8; j++)
-            attackKind[i][j] = 0;
+            attackKind[i][j] = ATK_CK_WORK::ATK_KIND_WEAK;
     }
-    attackKind[i][j] = 0;
-    attackKind[CPL_ATK_TYPE_UMA][0] = ATK_CK_WORK::ATK_KIND_2;
+    attackKind[i][j] = ATK_CK_WORK::ATK_KIND_WEAK;
+    attackKind[CPL_ATK_TYPE_UMA][0] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     for (j = 0; j < 8; j++) {
-        attackKind[CPL_ATK_TYPE_JUMP_H][j] = ATK_CK_WORK::ATK_KIND_2;
-        attackKind[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_KIND_8;
+        attackKind[CPL_ATK_TYPE_JUMP_H][j] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
+        attackKind[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_KIND_HAJIKI;
     }
     for (i = 0; i < CPL_ATK_TYPE_MAX; i++) {
         for (j = 0; j < 8; j++) {
@@ -603,7 +603,7 @@ void cPl::commonRelease()
     state &= ~OBJ_ACTIVE;
     freeYarareAtWork();
     oba.Oba_free();
-    effect_sys.eff_del(0xFFF, 0xFFF, NULL, this, 0);
+    effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, this, 0);
     setRno0123(0, 0, 0, 0);
     ckPlFlagBits = 0;
     plFlag = 0;

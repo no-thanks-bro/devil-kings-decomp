@@ -854,7 +854,7 @@ void cEm08::kama_spatk_set()
     VEC atkPos;
 
     work.power = emExt->spAtkPower;
-    work.kind = ATK_CK_WORK::ATK_KIND_2;
+    work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     work.flag = ATK_CK_WORK::ATK_FLAG_08;
     work.range = 16.0f;
     work.type = ATK_CK_WORK::ATK_TYPE_ROOM;

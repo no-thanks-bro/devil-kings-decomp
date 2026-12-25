@@ -298,7 +298,7 @@ void r004::r_Initialize()
     bigGearAtk.power = 0.0f;
     bigGearAtk.gauge = 0;
     bigGearAtk.flag = 0;
-    bigGearAtk.kind = ATK_CK_WORK::ATK_KIND_2;
+    bigGearAtk.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     bigGearAtk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
     bigGearAtk.no = 0;
     bigGearAtk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
@@ -307,7 +307,7 @@ void r004::r_Initialize()
     smallGearAtk.power = 0.0f;
     smallGearAtk.gauge = 0;
     smallGearAtk.flag = 0;
-    smallGearAtk.kind = ATK_CK_WORK::ATK_KIND_2;
+    smallGearAtk.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     smallGearAtk.type = ATK_CK_WORK::ATK_TYPE_ROOM;
     smallGearAtk.no = 0;
     smallGearAtk.attr = ATK_CK_WORK::ATK_ATTR_NONE;

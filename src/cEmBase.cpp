@@ -43,7 +43,7 @@ enum
     EFF_HINOTAMA = 0x18E, /* it flies on fire */
     EFF_HUTTOBI = 0x19D,  /* what it leaves behind when it flies away */
     EFF_PIYO = 0x367,
-    EFF_DM_KIND_22 = 0x40B,
+    EFF_DM_SIRI_MOTI_STOP = 0x40B,
     EFF_DM_BLOOD = 0xAC, /* GUESS */
     EFF_DM_MEGUMI = 0x41C,
     EFF_ATK_UP = 0x41F,  /* GUESS */
@@ -128,11 +128,11 @@ f32 em_scale_tbl[27] = {
 
 /* From EM_ATK_TYPE_B on. */
 u8 em_atk_kind_tbl[][cEmBase::EM_ATK_NO_MAX] = {
-    {ATK_CK_WORK::ATK_KIND_1, ATK_CK_WORK::ATK_KIND_1, ATK_CK_WORK::ATK_KIND_1, ATK_CK_WORK::ATK_KIND_FLY},
-    {ATK_CK_WORK::ATK_KIND_0, ATK_CK_WORK::ATK_KIND_0, ATK_CK_WORK::ATK_KIND_0, ATK_CK_WORK::ATK_KIND_0},
-    {ATK_CK_WORK::ATK_KIND_1, ATK_CK_WORK::ATK_KIND_1, ATK_CK_WORK::ATK_KIND_1, ATK_CK_WORK::ATK_KIND_1},
-    {ATK_CK_WORK::ATK_KIND_FLY, ATK_CK_WORK::ATK_KIND_2, ATK_CK_WORK::ATK_KIND_2, ATK_CK_WORK::ATK_KIND_2},
-    {ATK_CK_WORK::ATK_KIND_2, ATK_CK_WORK::ATK_KIND_2, ATK_CK_WORK::ATK_KIND_2, ATK_CK_WORK::ATK_KIND_2},
+    {ATK_CK_WORK::ATK_KIND_NOKE, ATK_CK_WORK::ATK_KIND_NOKE, ATK_CK_WORK::ATK_KIND_NOKE, ATK_CK_WORK::ATK_KIND_FLY},
+    {ATK_CK_WORK::ATK_KIND_WEAK, ATK_CK_WORK::ATK_KIND_WEAK, ATK_CK_WORK::ATK_KIND_WEAK, ATK_CK_WORK::ATK_KIND_WEAK},
+    {ATK_CK_WORK::ATK_KIND_NOKE, ATK_CK_WORK::ATK_KIND_NOKE, ATK_CK_WORK::ATK_KIND_NOKE, ATK_CK_WORK::ATK_KIND_NOKE},
+    {ATK_CK_WORK::ATK_KIND_FLY, ATK_CK_WORK::ATK_KIND_HUTTOBI, ATK_CK_WORK::ATK_KIND_HUTTOBI, ATK_CK_WORK::ATK_KIND_HUTTOBI},
+    {ATK_CK_WORK::ATK_KIND_HUTTOBI, ATK_CK_WORK::ATK_KIND_HUTTOBI, ATK_CK_WORK::ATK_KIND_HUTTOBI, ATK_CK_WORK::ATK_KIND_HUTTOBI},
 };
 
 void cEmBase::sub_main()
@@ -963,7 +963,7 @@ void cEmBase::Dm_ck()
         setDamageParamZmove();
         setDamageParamAngY();
         dmKind = dm.atk.kind;
-        if (dmKind == ATK_CK_WORK::ATK_KIND_13) {
+        if (dmKind == ATK_CK_WORK::ATK_KIND_SIBIRE) {
             if (emBaseFlgDm & DMFLG_PIYO)
                 return;
             if (emBaseFlg & EMBASEFLG_PIYO)
@@ -1013,7 +1013,7 @@ void cEmBase::Dm_ck()
             if (nameId == -1 && emType != EM_TYPE_24)
                 lifeDownSet(HP_ALL);
             else
-                dmKind = ATK_CK_WORK::ATK_KIND_1;
+                dmKind = ATK_CK_WORK::ATK_KIND_NOKE;
         }
         if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_40000)
             lifeDownSet(HP_ALL);
@@ -1028,8 +1028,8 @@ void cEmBase::Dm_ck()
         dmSum += damage;
         if (!(emflg & EMFLG_DIE_EVENT)) {
             switch (dmKind) {
-            case ATK_CK_WORK::ATK_KIND_0:
-            case ATK_CK_WORK::ATK_KIND_1:
+            case ATK_CK_WORK::ATK_KIND_WEAK:
+            case ATK_CK_WORK::ATK_KIND_NOKE:
                 if (basaraUpTime > 0 && (GameRnd() & 4)) {
                     if (GameRnd() & 1)
                         dmKind = ATK_CK_WORK::ATK_KIND_HIZA_TUKI;
@@ -1065,19 +1065,19 @@ void cEmBase::Dm_ck()
                 case ATK_CK_WORK::ATK_KIND_FLY:
                 case ATK_CK_WORK::ATK_KIND_HIKIYOSE:
                 case ATK_CK_WORK::ATK_KIND_MEGUMI:
-                case ATK_CK_WORK::ATK_KIND_15:
+                case ATK_CK_WORK::ATK_KIND_PUSH_FAR:
                 case ATK_CK_WORK::ATK_KIND_YUKIDAMA:
                 case ATK_CK_WORK::ATK_KIND_KUSI:
                 case ATK_CK_WORK::ATK_KIND_SUITORI:
                 case ATK_CK_WORK::ATK_KIND_PUSH:
                 case ATK_CK_WORK::ATK_KIND_FLY_HIGH_2:
-                case ATK_CK_WORK::ATK_KIND_22:
+                case ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP:
                     dm.atk.flag &= ~ATK_CK_WORK::ATK_FLAG_PIYO;
                     emBaseFlg &= ~EMBASEFLG_PIYO;
                     break;
                 default:
                     emBaseFlg |= EMBASEFLG_PIYO;
-                    dmKind = ATK_CK_WORK::ATK_KIND_1;
+                    dmKind = ATK_CK_WORK::ATK_KIND_NOKE;
                     break;
                 }
             } else {
@@ -1087,12 +1087,12 @@ void cEmBase::Dm_ck()
             if (nameId != -1)
                 voiceRate = 2;
             if (GameRnd() % voiceRate == 0 && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_FEW_HP)) {
-                if (dmKind == ATK_CK_WORK::ATK_KIND_2 || dmKind == ATK_CK_WORK::ATK_KIND_7) {
+                if (dmKind == ATK_CK_WORK::ATK_KIND_HUTTOBI || dmKind == ATK_CK_WORK::ATK_KIND_HUTTOBI_2) {
                     if (voiceNo == VOICE_NO_COMMON)
                         SndSE.seReq3D(voiceBank(), (GameRnd() & 1) + 0xE6, pos, 0, 0, 0, 0);
                     else
                         SndSE.seReq3D(voiceBank(), voiceNo + 5, pos, 0, 0, 0, 0);
-                } else if (dmKind == ATK_CK_WORK::ATK_KIND_0 || dmKind == ATK_CK_WORK::ATK_KIND_9) {
+                } else if (dmKind == ATK_CK_WORK::ATK_KIND_WEAK || dmKind == ATK_CK_WORK::ATK_KIND_RENDA) {
                     if (voiceNo == VOICE_NO_COMMON)
                         SndSE.seReq3D(voiceBank(), GameRnd() % 6 + 0xDC, pos, 0, 0, 0, 0);
                     else
@@ -1233,7 +1233,7 @@ void cEmBase::Dm_ck()
         if (emType == EM_TYPE_20) {
             emBaseFlg &= ~EMBASEFLG_PIYO;
             dm.atk.flag &= ~ATK_CK_WORK::ATK_FLAG_PIYO;
-            dmKind = ATK_CK_WORK::ATK_KIND_0;
+            dmKind = ATK_CK_WORK::ATK_KIND_WEAK;
         }
         switch (emType) {
         case EM_TYPE_18:
@@ -1243,7 +1243,7 @@ void cEmBase::Dm_ck()
         case EM_TYPE_24:
         case 25:
         case EM_TYPE_26:
-            dmKind = ATK_CK_WORK::ATK_KIND_0;
+            dmKind = ATK_CK_WORK::ATK_KIND_WEAK;
             dmFlySpeedY = -3.0f;
             dmFlyAddY = 0.0f;
             dmFlySpeedY2 = 0.8f;
@@ -1261,11 +1261,11 @@ void cEmBase::Dm_ck()
                 speedY = dmFlySpeedY2;
                 gravity = dmFlyAddY2;
                 switch (dmKind) {
-                case ATK_CK_WORK::ATK_KIND_0:
-                case ATK_CK_WORK::ATK_KIND_3:
-                case ATK_CK_WORK::ATK_KIND_9:
-                case ATK_CK_WORK::ATK_KIND_13:
-                case ATK_CK_WORK::ATK_KIND_15:
+                case ATK_CK_WORK::ATK_KIND_WEAK:
+                case ATK_CK_WORK::ATK_KIND_DOWN:
+                case ATK_CK_WORK::ATK_KIND_RENDA:
+                case ATK_CK_WORK::ATK_KIND_SIBIRE:
+                case ATK_CK_WORK::ATK_KIND_PUSH_FAR:
                 case ATK_CK_WORK::ATK_KIND_HIKIYOSE2:
                     if (emBaseFlgDm & DMFLG_AIR_UTU)
                         setRno0123(R0_DAMAGE, R1_DM_UKI_UTU_LOOP, 0, 0);
@@ -1282,12 +1282,12 @@ void cEmBase::Dm_ck()
                             setRno0123(R0_DAMAGE, R1_DM_UKI_AO_LOOP, 0, 0);
                     }
                     break;
-                case ATK_CK_WORK::ATK_KIND_1:
+                case ATK_CK_WORK::ATK_KIND_NOKE:
                 case ATK_CK_WORK::ATK_KIND_MEGUMI:
                     setRno0123(R0_DAMAGE, R1_DM_HUTTOBI, 0, 0);
                     break;
-                case ATK_CK_WORK::ATK_KIND_2:
-                case ATK_CK_WORK::ATK_KIND_7:
+                case ATK_CK_WORK::ATK_KIND_HUTTOBI:
+                case ATK_CK_WORK::ATK_KIND_HUTTOBI_2:
                 case ATK_CK_WORK::ATK_KIND_HIKIYOSE:
                     if (GameRnd() & 1)
                         setRno0123(R0_DAMAGE, R1_DM_HUTTOBI, 0, 0);
@@ -1305,7 +1305,7 @@ void cEmBase::Dm_ck()
                 case ATK_CK_WORK::ATK_KIND_FLY_FAR:
                     setRno0123(R0_DAMAGE, R1_DM_HUTTOBI, 0, 0);
                     break;
-                case ATK_CK_WORK::ATK_KIND_23:
+                case ATK_CK_WORK::ATK_KIND_HIZA_TUKI_FAR:
                     dmZmove = 5.0f;
                 case ATK_CK_WORK::ATK_KIND_HIZA_TUKI:
                     if (GameRnd() & 1)
@@ -1319,7 +1319,7 @@ void cEmBase::Dm_ck()
                     else
                         setRno0123(R0_DAMAGE, R1_DM_KAITEN_HUTTOBI, 0, 0);
                     break;
-                case ATK_CK_WORK::ATK_KIND_22:
+                case ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP:
                     if (GameRnd() & 1)
                         setRno0123(R0_DAMAGE, R1_DM_HUTTOBI, 0, 0);
                     else
@@ -1348,20 +1348,20 @@ void cEmBase::Dm_ck()
                 case ATK_CK_WORK::ATK_KIND_MEGUMI:
                     setRno0123(R0_DAMAGE, R1_DM_MEGUMI, 0, 0);
                     break;
-                case ATK_CK_WORK::ATK_KIND_0:
-                case ATK_CK_WORK::ATK_KIND_1:
-                case ATK_CK_WORK::ATK_KIND_3:
-                case ATK_CK_WORK::ATK_KIND_8:
-                case ATK_CK_WORK::ATK_KIND_9:
+                case ATK_CK_WORK::ATK_KIND_WEAK:
+                case ATK_CK_WORK::ATK_KIND_NOKE:
+                case ATK_CK_WORK::ATK_KIND_DOWN:
+                case ATK_CK_WORK::ATK_KIND_HAJIKI:
+                case ATK_CK_WORK::ATK_KIND_RENDA:
                 case ATK_CK_WORK::ATK_KIND_HIKIYOSE:
                 case ATK_CK_WORK::ATK_KIND_HIZA_TUKI:
                 case ATK_CK_WORK::ATK_KIND_SIRI_MOTI:
-                case ATK_CK_WORK::ATK_KIND_13:
+                case ATK_CK_WORK::ATK_KIND_SIBIRE:
                 case ATK_CK_WORK::ATK_KIND_KUSI:
                 case ATK_CK_WORK::ATK_KIND_PUSH:
                 case ATK_CK_WORK::ATK_KIND_HIKIYOSE2:
-                case ATK_CK_WORK::ATK_KIND_22:
-                case ATK_CK_WORK::ATK_KIND_23:
+                case ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP:
+                case ATK_CK_WORK::ATK_KIND_HIZA_TUKI_FAR:
                     setRno0123(R0_DAMAGE, R1_DM_DOWN, 0, 0);
                     break;
                 case ATK_CK_WORK::ATK_KIND_SUITORI:
@@ -1383,10 +1383,10 @@ void cEmBase::Dm_ck()
                 case ATK_CK_WORK::ATK_KIND_FLY_HIGH_2:
                     setRno0123(R0_DAMAGE, R1_DM_UKI_UTU_START, 0, 0);
                     break;
-                case ATK_CK_WORK::ATK_KIND_2:
+                case ATK_CK_WORK::ATK_KIND_HUTTOBI:
                 case ATK_CK_WORK::ATK_KIND_FLY_FAR:
-                case ATK_CK_WORK::ATK_KIND_7:
-                case ATK_CK_WORK::ATK_KIND_15:
+                case ATK_CK_WORK::ATK_KIND_HUTTOBI_2:
+                case ATK_CK_WORK::ATK_KIND_PUSH_FAR:
                     if (GameRnd() & 1)
                         setRno0123(R0_DAMAGE, R1_DM_HUTTOBI, 0, 0);
                     else
@@ -1426,13 +1426,13 @@ void cEmBase::Dm_ck()
                     setRno0123(R0_DAMAGE, R1_DM_KUSI, 0, 0);
                 }
                 break;
-            case ATK_CK_WORK::ATK_KIND_15:
+            case ATK_CK_WORK::ATK_KIND_PUSH_FAR:
                 ang[1] = Adjust_theta(ang[1] + GameRand_set_sp1_1() * (PI / 180.0f * 20.0f));
-            case ATK_CK_WORK::ATK_KIND_0:
-            case ATK_CK_WORK::ATK_KIND_1:
-            case ATK_CK_WORK::ATK_KIND_9:
-            case ATK_CK_WORK::ATK_KIND_13:
-            case ATK_CK_WORK::ATK_KIND_22:
+            case ATK_CK_WORK::ATK_KIND_WEAK:
+            case ATK_CK_WORK::ATK_KIND_NOKE:
+            case ATK_CK_WORK::ATK_KIND_RENDA:
+            case ATK_CK_WORK::ATK_KIND_SIBIRE:
+            case ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP:
                 if (Dest_ck(pos, ang[1], dm.pos, PI / 180.0f * 120.0f)) {
                     if (dm.atk.powerType == ATK_CK_WORK::POWER_HEAVY) {
                         if (GameRnd() & 1)
@@ -1442,7 +1442,7 @@ void cEmBase::Dm_ck()
                     } else {
                         setRno0123(R0_DAMAGE, R1_DM_NOKE, 0, 0);
                     }
-                    if (dmKind == ATK_CK_WORK::ATK_KIND_9)
+                    if (dmKind == ATK_CK_WORK::ATK_KIND_RENDA)
                         setDmCnt(5);
                 } else {
                     if (dmComboNum < 3) {
@@ -1451,9 +1451,9 @@ void cEmBase::Dm_ck()
                         ang[1] = Muki_plus_y(pos, dm.pos, 0.0f, PI);
                         setRno0123(R0_DAMAGE, R1_DM_NOKE, 0, 0);
                     }
-                    if (dmKind == ATK_CK_WORK::ATK_KIND_9)
+                    if (dmKind == ATK_CK_WORK::ATK_KIND_RENDA)
                         setDmCnt(5);
-                    else if (dmKind == ATK_CK_WORK::ATK_KIND_15)
+                    else if (dmKind == ATK_CK_WORK::ATK_KIND_PUSH_FAR)
                         setDmCnt(3);
                 }
                 if (emBaseFlgDm & DMFLG_KUSI) {
@@ -1467,14 +1467,14 @@ void cEmBase::Dm_ck()
                 ang[1] = Muki_plus_y(pos, dm.pos, 0.0f, PI);
                 setRno0123(R0_DAMAGE, R1_DM_HIKIYOSE, 0, 0);
                 break;
-            case ATK_CK_WORK::ATK_KIND_2:
-            case ATK_CK_WORK::ATK_KIND_7:
+            case ATK_CK_WORK::ATK_KIND_HUTTOBI:
+            case ATK_CK_WORK::ATK_KIND_HUTTOBI_2:
                 if (GameRnd() & 1)
                     setRno0123(R0_DAMAGE, R1_DM_HUTTOBI, 0, 0);
                 else
                     setRno0123(R0_DAMAGE, R1_DM_KAITEN_HUTTOBI, 0, 0);
                 break;
-            case ATK_CK_WORK::ATK_KIND_3:
+            case ATK_CK_WORK::ATK_KIND_DOWN:
                 setRno0123(R0_DAMAGE, R1_DM_DOWN, 0, 0);
                 break;
             case ATK_CK_WORK::ATK_KIND_FLY_HIGH_2:
@@ -1492,13 +1492,13 @@ void cEmBase::Dm_ck()
                 else
                     setRno0123(R0_DAMAGE, R1_DM_UKI_UTU_START, 0, 0);
                 break;
-            case ATK_CK_WORK::ATK_KIND_8:
+            case ATK_CK_WORK::ATK_KIND_HAJIKI:
                 setRno0123(R0_DAMAGE, R1_DM_SIRI_MOTI_START, 0, 0);
                 break;
             case ATK_CK_WORK::ATK_KIND_FLY_FAR:
                 setRno0123(R0_DAMAGE, R1_DM_HUTTOBI, 0, 0);
                 break;
-            case ATK_CK_WORK::ATK_KIND_23:
+            case ATK_CK_WORK::ATK_KIND_HIZA_TUKI_FAR:
                 dmZmove = 5.0f;
             case ATK_CK_WORK::ATK_KIND_HIZA_TUKI:
                 setRno0123(R0_DAMAGE, R1_DM_HIZA_TUKI_START, 0, 0);
@@ -1559,12 +1559,12 @@ void cEmBase::Dm_ck()
                         setRno0123(R0_DAMAGE, R1_DM_UKI_AO_LOOP, 0, 0);
                 }
                 break;
-            case ATK_CK_WORK::ATK_KIND_0:
-            case ATK_CK_WORK::ATK_KIND_3:
-            case ATK_CK_WORK::ATK_KIND_9:
+            case ATK_CK_WORK::ATK_KIND_WEAK:
+            case ATK_CK_WORK::ATK_KIND_DOWN:
+            case ATK_CK_WORK::ATK_KIND_RENDA:
             case ATK_CK_WORK::ATK_KIND_HIKIYOSE:
-            case ATK_CK_WORK::ATK_KIND_13:
-            case ATK_CK_WORK::ATK_KIND_15:
+            case ATK_CK_WORK::ATK_KIND_SIBIRE:
+            case ATK_CK_WORK::ATK_KIND_PUSH_FAR:
             case ATK_CK_WORK::ATK_KIND_KUSI:
             case ATK_CK_WORK::ATK_KIND_HIKIYOSE2:
                 if (emBaseFlgDm & DMFLG_AIR_UTU)
@@ -1572,12 +1572,12 @@ void cEmBase::Dm_ck()
                 else
                     setRno0123(R0_DAMAGE, R1_DM_UKI_AO_LOOP, 0, 0);
                 break;
-            case ATK_CK_WORK::ATK_KIND_1:
+            case ATK_CK_WORK::ATK_KIND_NOKE:
             case ATK_CK_WORK::ATK_KIND_MEGUMI:
                 setRno0123(R0_DAMAGE, R1_DM_HUTTOBI, 0, 0);
                 break;
-            case ATK_CK_WORK::ATK_KIND_2:
-            case ATK_CK_WORK::ATK_KIND_7:
+            case ATK_CK_WORK::ATK_KIND_HUTTOBI:
+            case ATK_CK_WORK::ATK_KIND_HUTTOBI_2:
                 if (GameRnd() & 1)
                     setRno0123(R0_DAMAGE, R1_DM_HUTTOBI, 0, 0);
                 else
@@ -1604,7 +1604,7 @@ void cEmBase::Dm_ck()
             case ATK_CK_WORK::ATK_KIND_FLY_FAR:
                 setRno0123(R0_DAMAGE, R1_DM_UKI_UTU_START, 0, 0);
                 break;
-            case ATK_CK_WORK::ATK_KIND_23:
+            case ATK_CK_WORK::ATK_KIND_HIZA_TUKI_FAR:
                 dmZmove = 5.0f;
             case ATK_CK_WORK::ATK_KIND_HIZA_TUKI:
                 if (emBaseFlgDm & DMFLG_AIR_UTU)
@@ -1613,7 +1613,7 @@ void cEmBase::Dm_ck()
                     setRno0123(R0_DAMAGE, R1_DM_UKI_AO_LOOP, 0, 0);
                 break;
             case ATK_CK_WORK::ATK_KIND_SIRI_MOTI:
-            case ATK_CK_WORK::ATK_KIND_22:
+            case ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP:
                 if (emBaseFlgDm & DMFLG_AIR_UTU)
                     setRno0123(R0_DAMAGE, R1_DM_UKI_UTU_LOOP, 0, 0);
                 else
@@ -1649,15 +1649,15 @@ void cEmBase::Dm_ck()
                         setRno0123(R0_DAMAGE, R1_DM_UKI_AO_LOOP, 0, 0);
                 }
                 break;
-            case ATK_CK_WORK::ATK_KIND_23:
+            case ATK_CK_WORK::ATK_KIND_HIZA_TUKI_FAR:
                 dmZmove = 8.0f;
-            case ATK_CK_WORK::ATK_KIND_0:
-            case ATK_CK_WORK::ATK_KIND_8:
-            case ATK_CK_WORK::ATK_KIND_9:
+            case ATK_CK_WORK::ATK_KIND_WEAK:
+            case ATK_CK_WORK::ATK_KIND_HAJIKI:
+            case ATK_CK_WORK::ATK_KIND_RENDA:
             case ATK_CK_WORK::ATK_KIND_HIZA_TUKI:
             case ATK_CK_WORK::ATK_KIND_SIRI_MOTI:
-            case ATK_CK_WORK::ATK_KIND_13:
-            case ATK_CK_WORK::ATK_KIND_15:
+            case ATK_CK_WORK::ATK_KIND_SIBIRE:
+            case ATK_CK_WORK::ATK_KIND_PUSH_FAR:
             case ATK_CK_WORK::ATK_KIND_KUSI:
             case ATK_CK_WORK::ATK_KIND_HIKIYOSE2:
                 if (emBaseFlgDm & DMFLG_DOWN_UTU)
@@ -1672,14 +1672,14 @@ void cEmBase::Dm_ck()
             case ATK_CK_WORK::ATK_KIND_FLY:
                 setRno0123(R0_DAMAGE, R1_DM_UKI_AO_LOOP_KAITEN, 0, 0);
                 break;
-            case ATK_CK_WORK::ATK_KIND_1:
-            case ATK_CK_WORK::ATK_KIND_2:
-            case ATK_CK_WORK::ATK_KIND_3:
+            case ATK_CK_WORK::ATK_KIND_NOKE:
+            case ATK_CK_WORK::ATK_KIND_HUTTOBI:
+            case ATK_CK_WORK::ATK_KIND_DOWN:
             case ATK_CK_WORK::ATK_KIND_FLY_FAR:
-            case ATK_CK_WORK::ATK_KIND_7:
+            case ATK_CK_WORK::ATK_KIND_HUTTOBI_2:
             case ATK_CK_WORK::ATK_KIND_HIKIYOSE:
             case ATK_CK_WORK::ATK_KIND_MEGUMI:
-            case ATK_CK_WORK::ATK_KIND_22:
+            case ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP:
                 if (GameRnd() & 1)
                     setRno0123(R0_DAMAGE, R1_DM_HUTTOBI, 0, 0);
                 else
@@ -3515,14 +3515,14 @@ void cEmBase::em_r1_dm_siri_moti_start()
         return;
     switch (rno2) {
     case 0: {
-        if (dmKind == ATK_CK_WORK::ATK_KIND_22)
-            effect_sys.emi_set(EFF_DM_KIND_22, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        if (dmKind == ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP)
+            effect_sys.emi_set(EFF_DM_SIRI_MOTI_STOP, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         f32 blend = 0.0f;
         if (emBaseFlgDmOld & (DMFLG_SIT | DMFLG_SIT_2))
             blend = 25.0f;
         motion.setMotion(motionPtr, MOT_DM_SIRI_MOTI_START, NULL, 0, sequencePtr, MOT_DM_SIRI_MOTI_START, 0.0f,
                          blend, defMotFlg | MOT_FLG_DEFAULT);
-        if (dmKind == ATK_CK_WORK::ATK_KIND_22)
+        if (dmKind == ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP)
             setMotionSpeed(this, 1.8f);
         dmMove[0] = 0.0f;
         dmMove[1] = 0.0f;
@@ -3577,13 +3577,13 @@ void cEmBase::em_r1_dm_siri_moti_start()
     case 2:
         motion.setMotion(motionPtr, MOT_DM_SIRI_MOTI_SLIDE, NULL, 0, sequencePtr, MOT_DM_SIRI_MOTI_SLIDE, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
-        if (dmKind == ATK_CK_WORK::ATK_KIND_22)
+        if (dmKind == ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP)
             setMotionSpeed(this, 1.8f);
         dmMove[0] = 0.0f;
         dmMove[1] = 0.0f;
         dmMove[2] = dmZmove;
         dmMove[3] = 1.0f;
-        if (dmKind == ATK_CK_WORK::ATK_KIND_22)
+        if (dmKind == ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP)
             dmMove[2] = 0.0f;
         timer = 0;
         rno2++;
@@ -3593,7 +3593,7 @@ void cEmBase::em_r1_dm_siri_moti_start()
         if (get_motStopTimer())
             break;
         if (!(dmMove[2] > 1.0f)) {
-            if (dmKind == ATK_CK_WORK::ATK_KIND_22) {
+            if (dmKind == ATK_CK_WORK::ATK_KIND_SIRI_MOTI_STOP) {
                 motStopTimer = 10;
                 emBaseFlg |= EMBASEFLG_HIT_SE;
             }
@@ -3847,7 +3847,7 @@ void cEmBase::em_r1_dm_hinotama_eff_ctrl()
                 work.type = ATK_CK_WORK::ATK_TYPE_HINOTAMA;
                 work.flag = ATK_CK_WORK::ATK_FLAG_01 | ATK_CK_WORK::ATK_FLAG_04;
                 work.se = ATK_CK_WORK::ATK_SE_NONE;
-                work.kind = ATK_CK_WORK::ATK_KIND_2;
+                work.kind = ATK_CK_WORK::ATK_KIND_HUTTOBI;
                 work.power = dm.atk.power * 0.5f;
                 work.attr = ATK_CK_WORK::ATK_ATTR_FIRE;
                 work.gauge = 0;

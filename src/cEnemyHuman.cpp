@@ -640,7 +640,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
         }
         atk.attr = ATK_CK_WORK::ATK_ATTR_4;
         atk.se = ATK_CK_WORK::ATK_SE_THUNDER;
-        atk.kind = ATK_CK_WORK::ATK_KIND_9;
+        atk.kind = ATK_CK_WORK::ATK_KIND_RENDA;
         atk.power = 300.0f;
         atk.gauge = 0;
         Attack_ck(*this, getWorldPos(), getWorldPos(), atk);

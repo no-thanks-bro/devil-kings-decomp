@@ -424,7 +424,7 @@ void cEm02::em_Tobi_Shot()
     data.atk.type = 24;
     data.atk.gauge = 0;
     data.atk.no = 1;
-    data.atk.kind = ATK_CK_WORK::ATK_KIND_1;
+    data.atk.kind = ATK_CK_WORK::ATK_KIND_NOKE;
     if (em02Flag & EM02_FLAG_FIRE) {
         if (Game.get_roomNo() == ROOM_NO_DARK_ARROW)
             data.atk.attr = ATK_CK_WORK::ATK_ATTR_DARK;
