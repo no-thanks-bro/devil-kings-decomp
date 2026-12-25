@@ -155,6 +155,8 @@ public:
     enum
     {
         NAME_ID_LORD = 0,   /* nameId: the lord of the enemies */
+        NAME_ID_MIKATA_1 = 24, /* two friends; who they are depends on the player (MikataBusyouIdTbl) */
+        NAME_ID_MIKATA_2 = 25,
         UNIT_MAX = 50,
         NAME_MAX = 50,      /* the characters with a name (nameId) */
         GENE_HOZON_MAX = 200,

@@ -78,14 +78,14 @@ public:
 class SET_YARARE
 {
 public:
-    void createYarareAtWork(f32, f32, f32, f32);
+    void createYarareAtWork(f32 radius, f32 x, f32 y, f32 z);
     void freeYarareAtWork();
     virtual ~SET_YARARE() {}
 
     int on;              /* 0x000 */
     int wait;            /* 0x004: frames until it can be hit again */
     int hit;             /* 0x008 */
-    int kind;            /* 0x00C */
+    int kind;            /* 0x00C: EM_FLAG: whose side it is on */
     int hp;              /* 0x010 */
     f32 damage;          /* 0x014: the power of this blow */
     ATK_CK_WORK atk;     /* 0x018: the blow that has hit it */
@@ -107,7 +107,7 @@ struct EM_DIFFICULTY_RATE
         LEVEL_NUM = 9
     };
 
-    f32 hp[LEVEL_NUM];         /* 0x00: by PLAYER_STATUS::level */
+    f32 hp[LEVEL_NUM];         /* 0x00: by PLAYER_STATUS::battleCounter */
     f32 atkPower[LEVEL_NUM];   /* 0x24 */
     f32 atkFreq[LEVEL_NUM];    /* 0x48 */
     f32 emplHp[LEVEL_NUM];     /* 0x6C: the same for the characters that a player can be too */
@@ -144,7 +144,7 @@ public:
         EM_ARRAY_MAX = 100,
         EFM_ARRAY_MAX = 20,
         FIRST_TAMA_MAX = 30,
-        FIRST_ZAKO_MAX = 576 /* the soldiers of all armies and a horse */
+        FIRST_ZAKO_MAX = 576 /* from EM_ID_ZAKO_TOP to EM_ID_UMA00; EM_ID_UMA01 is one more and is never looked at */
     };
     enum /* emTypeConv: other soldiers in place of the usual ones */
     {
@@ -174,30 +174,30 @@ public:
     void umaOri(u32 emId, u32 umaId);
     void Em_array_init();
     cYarare *getYarareWork();
-    void freeYarareWork(cYarare *);
+    void freeYarareWork(cYarare *work);
     OBA_SUB *getObaSub();
-    void freeObaSubWork(OBA_SUB *);
-    int getPlIdFromWepId(eEmId);
+    void freeObaSubWork(OBA_SUB *work);
+    int getPlIdFromWepId(eEmId id);
     cObj *CreateEm(eEmId id, u8 emPl);
-    int getEmWorkType(eEmId);
-    cEmOrigin *CreateEm_ZakoWep(eEmId, cEmOrigin *);
-    void CopyEm_Zako(eEmId, cEnemy *);
-    int ckCopyMotoWork(eEmId);
-    int getArmyWeapon(eArmyId);
-    int ckPartsWorkNum(u32);
+    int getEmWorkType(eEmId id);
+    cEmOrigin *CreateEm_ZakoWep(eEmId id, cEmOrigin *em);
+    void CopyEm_Zako(eEmId id, cEnemy *em);
+    int ckCopyMotoWork(eEmId id);
+    int getArmyWeapon(eArmyId army);
+    int ckPartsWorkNum(u32 num);
     cEnemy *CreateEmWepE(eEmId id);
     void EmWepWorkDel(cEnemy *em);
     void EmWepWorkFree();
-    void EnemyInit(cEmBase *, u32);
-    void emSE_Init(cEmBase *);
+    void EnemyInit(cEmBase *em, u32);
+    void emSE_Init(cEmBase *em);
     void emArrayInit();
-    void emDrawClipCk(cEnemyHuman *);
-    cEnemyHuman *ckPlUma(cPl *, u32 *);
+    void emDrawClipCk(cEnemyHuman *em);
+    cEnemyHuman *ckPlUma(cPl *pl, u32 *ok);
     void emCamSort();
-    void emClipOutCk(cEnemyHuman *);
+    void emClipOutCk(cEnemyHuman *em);
     void EmDrawMaxCtrl();
     void EmMove();
-    int EmMoveCore(cEnemyHuman *);
+    int EmMoveCore(cEnemyHuman *em);
     void EmMovePreparation();
     int isDrawPositionNowAndOld(cEnemyHuman *em);
     void EmMdlMove();
@@ -210,7 +210,7 @@ public:
     void EmDefaultEmWepLoad();
     void EmDataLoad(u32 id);
     void EmDataSetup(cEnemy *em);
-    void EmDataSetup_ZAKO(cEmOrigin *em, int kind);
+    void EmDataSetup_ZAKO(cEmOrigin *em, int partsNum);
     cEnemyHuman *SearchTobiTarget(cEnemy &em, SEARCH_TOBI_TARGET_DATA &data, u16 &partsNo, u8 all);
     int getBlockNo(f32 *pos);
     int em_clip_ck(cEnemyHuman *em);
@@ -223,27 +223,27 @@ public:
     int checkSameWepId(u16 *wepId, int num, u16 id);
     void setEmMoveBlock();
     void move_FirstCreate_PlTama();
-    void set_FirstCreate_PlTama(eEmId);
+    void set_FirstCreate_PlTama(eEmId id);
     void initFirstCreate_PlTama();
     void endFirstCreate_PlTama();
     void initFirstCreate();
     void endFirstCreate();
-    void setFirstCreate(eEmId);
+    void setFirstCreate(eEmId id);
     void moveFirstCreate();
     int ck_WepeUse(eEmId id, eArmyId mikata, eArmyId teki);
     f32 getFeverDamageRate();
-    void emArrayPushBack(cObj *);
+    void emArrayPushBack(cObj *obj);
     cObj **emArrayBegin();
     cObj **emArrayEnd();
     int emArraySize();
     void emArrayClear();
-    void emArrayMovePushBack(cEnemyHuman *);
+    void emArrayMovePushBack(cEnemyHuman *em);
     cEnemyHuman *emArrayMoveBegin();
     cEnemyHuman *emArrayMoveEnd();
     int emArrayMoveSize();
     void emArrayMoveClear();
-    void emArrayMoveErase(cEnemyHuman *);
-    void efmArrayPushBack(cObj *);
+    void emArrayMoveErase(cEnemyHuman *em);
+    void efmArrayPushBack(cObj *obj);
     cObj **efmArrayBegin();
     cObj **efmArrayEnd();
     int efmArraySize();
@@ -328,7 +328,7 @@ public:
     int *firstTama;                      /* 0xFBC: only while the battle is loaded: eEmId of the shots of the player */
     UMA_SET uma[UMA_MAX];                /* 0xFC0 */
     u32 umaNum;                          /* 0x104C */
-    int epTexNoFreeNum;                  /* 0x1050: the last ones of epTexData are not freed */
+    int epTexNoFreeNum;                  /* 0x1050: so many textures of weapons go to HEAP_TEXTURE first, before those of epTexData */
     u32 emDrawMax;                       /* 0x1054: how many enemies are drawn at once */
     u32 emDrawNum;                       /* 0x1058: how many were drawn in this frame */
     int emDrawMaxAdd;                    /* 0x105C: for emDrawMax, 0 or less: friends take some of the places */
@@ -341,8 +341,8 @@ public:
     s16 bukaAtkTime;                     /* 0x106C: frames until they do */
     s8 bukaAtkKind;                      /* 0x106E: 0 or 1 */
     u8 field_0x106f[0x1];                /* 0x106F: padding */
-    int epTexDataNum;                    /* 0x1070 */
-    void *epTexData[EP_TEX_MAX];         /* 0x1074: pictures of the characters of emPl that are freed at the end */
+    int epTexDataNum;                    /* 0x1070: how many of both kinds there are */
+    void *epTexData[EP_TEX_MAX];         /* 0x1074: textures of the weapons of the characters of emPl, freed at the end */
     f32 criticalDmRate;                  /* 0x10EC */
     u32 groupNumMax;                     /* 0x10F0: groups of this battle, with 25 to come later */
     cObj *emArray[EM_ARRAY_MAX];         /* 0x10F4: what the shots can hit, filled anew in each frame */
@@ -448,7 +448,7 @@ extern PL_WEP_DATA Pl19_wep_data_tbl[1]; /* 0x2AA218 */
 extern PL_WEP_DATA Pl20_wep_data_tbl[1]; /* 0x2AA230 */
 extern PL_WEP_DATA *Pl_wep_data_tbl[22]; /* 0x2AA248: the weapons of each character */
 extern u8 EmPlWepSlctTbl[9][22][2]; /* 0x2AA2A0 */
-extern int EmPlRyuhaSelTbl[22][2]; /* 0x2AA430: the skills of each character that is not the player */
+extern int EmPlRyuhaSelTbl[22][2]; /* 0x2AA430: the styles of each character that is not the player */
 extern EM_MOTION_DATA Em_motion_data_tbl[4]; /* 0x2AA4E0 */
 extern EM_LOAD_DATA Em_load_data_tbl[14][42]; /* 0x2AA500: the soldiers of each army */
 extern f32 Fever_damage_rate_tbl[11]; /* 0x2AC090: by cEmCtrl::emTypeConv */

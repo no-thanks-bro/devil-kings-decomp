@@ -128,8 +128,26 @@ enum
     FILE_EM_PARAM = 0x1530,   /* the strength of the enemies */
     FILE_EM_SET_TOP = 0x1531, /* the units of each battle */
     GROUP_FREE_NUM = 25,      /* groups for enemies that come later */
-    EM_WEP_MAX = 0x75,
-    PARTS_WORK_SIZE = 0x290  /* a place in HEAP_PARTS */
+    EM_WEP_MAX = 0x75,        /* weapons and shots that are in memory at once */
+    PARTS_WORK_SIZE = 0x290,  /* a place in HEAP_PARTS */
+    PARTS_WORK_REST = 54,     /* so many of them always stay free */
+    FILE_EMI_MACHINE = 0xFEE, /* the effects of EM_TYPE_MACHINE */
+    FILE_EMI_UMA = 0xFEF      /* of EM_TYPE_KIBA and the horses */
+};
+
+/* Sounds of cEmCtrl::seBankNo */
+enum
+{
+    SE_ATK_SHIELD = 0x19,
+    SE_BUKA_ATK = 0xC9,  /* the men of a general are about to attack together */
+    SE_COMBO_RANK = 0xCF /* the player has 100, 200 ... blows in a row */
+};
+
+/* and of cEmCtrl::dmSeBankNo */
+enum
+{
+    SE_ATK_SWORD = 0xC8,
+    SE_ATK_SPEAR = 0xCB
 };
 
 /* A distance: there is nobody. */
@@ -163,7 +181,8 @@ enum
 
 cEmCtrl EmCtrl;
 
-/* The weapons of each character: the numbers of their files. */
+/* The weapons of each character, in the order of the eEmId from EM_ID_WEP_PL00 ... on. Pl00 has six; the places behind them
+   repeat the first one. */
 PL_WEP_DATA Pl00_wep_data_tbl[11] = {
     {621, 2752, 3768, FILE_NONE, FILE_NONE, FILE_NONE},
     {622, 2753, 3769, FILE_NONE, FILE_NONE, FILE_NONE},
@@ -447,6 +466,7 @@ u8 EmPlWepSlctTbl[9][22][2] = {
     }
 };
 
+/* The two styles that a character has when he is not the player. */
 int EmPlRyuhaSelTbl[22][2] = {
     {1, 3}, {2, 3}, {0, 4}, {5, 2}, {2, 5}, {0, 3}, {0, 1}, {0, 4}, {1, 3}, {2, 1}, {0, 4}, {1, 3}, {0, 4}, {1, 3}, {2, 4},
     {4, 5}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {1, 3}
@@ -456,6 +476,7 @@ EM_MOTION_DATA Em_motion_data_tbl[4] = {
     {2509, 2590}, {2539, 2592}, {2540, 2593}, {FILE_NONE, FILE_NONE}
 };
 
+/* By eArmyId, then by EM_TYPE; 27 and 28 are more kinds of EM_TYPE_BOMB and EM_TYPE_HORN, no army has more. */
 EM_LOAD_DATA Em_load_data_tbl[14][42] = {
     {
         {2928, FILE_NONE, 0}, {2930, FILE_NONE, 0}, {2932, FILE_NONE, 0}, {2934, FILE_NONE, 0}, {2936, FILE_NONE, 0},
@@ -585,6 +606,7 @@ f32 em_alpha_add_dist[36] = {
     400.0f, 400.0f, 400.0f, 400.0f, 400.0f, 400.0f
 };
 
+/* So many textures of the weapons of the characters that are not the player go to HEAP_TEXTURE, by the room. */
 u8 noload_epl_wep_tex_heap_obj_ofs[40] = {
     5, 3, 3, 3, 3, 1, 1, 3, 1, 3, 3, 1, 3, 3, 3, 3, 3, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0
 };
@@ -593,6 +615,8 @@ u32 g_emDrawMaxTbl[20] = {
     20, 16, 20, 19, 15, 18, 20, 17, 17, 18, 15, 16, 17, 17, 17, 18, 17, 20, 20, 0
 };
 
+/* The kinds are the numbers of getEmId(): one soldier, three or five of them, one character that the player can be too
+   (100 ...), a horse (200 ...), a friend that depends on the player (300 ...). */
 GROUP_ID_TBL Group_id_tbl[92] = {
     {0, 1, {0, 0, 0, 0, 0}},
     {1, 1, {1, 0, 0, 0, 0}},
@@ -688,7 +712,8 @@ GROUP_ID_TBL Group_id_tbl[92] = {
     {91, 1, {28, 0, 0, 0, 0}}
 };
 
-/* The friends of each player in each room, as the kinds of getEmId(). */
+/* The two friends 300 and 301 of getEmId() for each player in each of the 19 rooms: from 100 on a character that the player
+   can be too, below it a general of his own army. */
 u8 pl00MikataIdTbl[20][2] = {
     {15, 11}, {114, 11}, {114, 11}, {114, 11}, {114, 11}, {114, 11}, {114, 11}, {114, 11}, {15, 11}, {114, 11}, {114, 11},
     {15, 11}, {15, 11}, {15, 11}, {15, 11}, {114, 11}, {114, 11}, {15, 11}, {15, 11}
@@ -760,6 +785,7 @@ u8 (*MikataBusyouIdTbl[22])[2] = {
     pl01MikataIdTbl
 };
 
+/* A thing of the scenery that can be hit. kind: EM_FLAG of its side, whose blows go through it. */
 SET_YARARE *cEmCtrl::crateSetYarare(int hp, u32 kind)
 {
     setYarare[setYarareNum].on = 1;
@@ -771,12 +797,13 @@ SET_YARARE *cEmCtrl::crateSetYarare(int hp, u32 kind)
     return &setYarare[setYarareNum++];
 }
 
-void SET_YARARE::createYarareAtWork(f32 x, f32 y, f32 z, f32 r)
+/* Adds a ball where a blow can hit it. */
+void SET_YARARE::createYarareAtWork(f32 radius, f32 x, f32 y, f32 z)
 {
     cYarare *work = EmCtrl.getYarareWork();
 
     if (work) {
-        work->setYarareParam(0xFF, 0, x, y, z, r);
+        work->setYarareParam(0xFF, 0, radius, x, y, z);
         work->setYarareToSetYarare(*this);
     }
 }
@@ -794,6 +821,7 @@ void SET_YARARE::freeYarareAtWork()
     yarare = NULL;
 }
 
+/* How many members a group has. */
 static inline int getEmNum(int groupId)
 {
     return Group_id_tbl[groupId].emNum;
@@ -845,12 +873,14 @@ void cEmCtrl::getEmPlId(u8, u8 setNo)
     }
 }
 
+/* Other soldiers in place of the usual ones: 1 = stronger ones, in the hard battles. 2 to 10 make them all ninjas, men
+   with bombs, shields, large ones ... or horsemen; nothing sets them. */
 int cEmCtrl::convEmType(u32 id, u32 conv)
 {
     switch (conv) {
-    case 0:
+    case EM_TYPE_CONV_NONE:
         return id;
-    case 1:
+    case EM_TYPE_CONV_HARD:
         switch (id) {
         case EM_TYPE_SWORD:
             id = EM_TYPE_BUSYOU;
@@ -1003,9 +1033,9 @@ int cEmCtrl::getEmSetEmId(s16 nameId, u32 groupId, u32 side, u32 no)
 {
     int id;
 
-    if (nameId == 24)
+    if (nameId == cEmGroupInfo::NAME_ID_MIKATA_1)
         id = 300;
-    else if (nameId == 25)
+    else if (nameId == cEmGroupInfo::NAME_ID_MIKATA_2)
         id = 301;
     else
         id = Group_id_tbl[groupId].emId[no];
@@ -1014,7 +1044,8 @@ int cEmCtrl::getEmSetEmId(s16 nameId, u32 groupId, u32 side, u32 no)
     return id;
 }
 
-/* Makes the units, groups and members of a battle from its file and loads the models they need. */
+/* Makes the units, groups and members of a battle from its file and loads the models they need. Without a file there is only
+   the player. */
 void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
 {
     VEC v;
@@ -1092,16 +1123,16 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
                     group->info[k].itemTblNo = set->itemTblNo[k];
                     group->info[k].variant = set->variant[k];
                     group->info[k].emId = set->emId[k];
-                    if (group->info[k].nameId != -1)
+                    if (group->info[k].nameId != -1) /* one with a name has half as much life again */
                         rate = 1.5f;
                     if (group->info[k].nameId != -1)
-                        group->info[k].flag |= cEmGroupInfo::EM_INFO_4000;
+                        group->info[k].flag |= cEmGroupInfo::EM_INFO_4000; /* a slip: flag is set to 0 below */
                     group->info[k].initHp = (int)(retLife(id) * rate);
                     group->info[k].hp = (int)(retLife(id) * rate);
                     group->info[k].flag = 0;
                     group->info[k].firstSet = 1;
                     group->info[k].keyFlag = 0;
-                    if (!bossSet) {
+                    if (!bossSet) { /* the first one of the first group leads the unit */
                         group->info[k].unitBoss = 1;
                         group->info[k].flag = cEmGroupInfo::EM_INFO_BOSS;
                         if (group->info[k].nameId == -1)
@@ -1188,13 +1219,13 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
     }
 }
 
-/* How often the war was won in this mode. */
+/* How many battles of this war are over, in the mode that is played. */
 static inline u8 getBattleCounter()
 {
     return Game.data.player[Game.selectPlayerNo].battleCounter[Game.mode];
 }
 
-/* Reads the strength of the enemies and fits it to the level of the battle. */
+/* Reads the strength of the enemies; it grows with the difficulty and with each battle of the war. */
 void cEmCtrl::em_param_load()
 {
     EM_PARAM_FILE *data = (EM_PARAM_FILE *)FileReadAlloc(FILE_EM_PARAM, cMemory::HEAP_DEFAULT, NULL);
@@ -1203,8 +1234,8 @@ void cEmCtrl::em_param_load()
     EM_DIFFICULTY_RATE *rateFile = data->difficultyRate;
     memcpy(difficultyRate, rateFile, sizeof(difficultyRate));
     u32 level = getBattleCounter();
-    if (level > 9)
-        level = 8;
+    if (level > EM_DIFFICULTY_RATE::LEVEL_NUM) /* a slip: LEVEL_NUM itself is one too many already */
+        level = EM_DIFFICULTY_RATE::LEVEL_NUM - 1;
     for (int i = 0; i < EM_TYPE_NUM; i++) {
         emExt[i].hp = emExt[i].hp * difficultyRate[Game.GetRealDifficulty()].hp[level];
         emExt[i].atkPower *= difficultyRate[Game.GetRealDifficulty()].atkPower[level];
@@ -1219,6 +1250,7 @@ void cEmCtrl::em_param_load()
     Memory.freeHeap(data, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1862);
 }
 
+/* At the end of a battle. */
 void cEmCtrl::Em_release()
 {
     Em_work_relase();
@@ -1233,6 +1265,7 @@ void cEmCtrl::Em_release()
     delete[] yarareWork;
     Memory.set_heapKindCheckFlag(0);
     delete[] obaSubWork;
+    /* a slip: epTexDataNum also counts the textures that went to HEAP_TEXTURE because epTexData was full */
     for (int i = 0; i < epTexDataNum - epTexNoFreeNum; i++)
         Memory.freeHeap(epTexData[i], cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1900);
     if (zakoOrigin) {
@@ -1249,6 +1282,7 @@ void cEmCtrl::Em_release()
     wepOriginNum = 0;
 }
 
+/* Takes away all enemies and friends with their weapons. */
 void cEmCtrl::Em_work_relase()
 {
     cEnemyHuman *em = EmCtrl.emArrayMoveBegin();
@@ -1286,6 +1320,8 @@ static inline void setLifeBarType(cEnemyHuman *em, u8 type)
     em->lifeBarType = type;
 }
 
+/* Before a battle begins: makes the soldiers in advance, then the horses and the characters that the player can be too, who
+   stay in memory for the whole battle. */
 void cEmCtrl::Em_initialize()
 {
     cEmGroupInfo::EM_GROUP_INFO *group;
@@ -1304,7 +1340,7 @@ void cEmCtrl::Em_initialize()
     for (u32 i = 0; i < umaNum; i++) {
         cEm35 *em = (cEm35 *)CreateEm((eEmId)uma[i].id, 0);
         group = uma[i].group;
-        for (int j = 0; j < 5; j++) {
+        for (int j = 0; j < cEmGroupInfo::GROUP_EM_MAX; j++) {
             if (uma[i].emId == group->info[j].emId) {
                 uma[i].em = em;
                 group->info[j].hp = 5;
@@ -1331,7 +1367,7 @@ void cEmCtrl::Em_initialize()
         emPlNum++;
         for (u32 j = 0; j < actGroupNum; j++) {
             group = actGroup[j];
-            for (int k = 0; k < 5; k++) {
+            for (int k = 0; k < cEmGroupInfo::GROUP_EM_MAX; k++) {
                 if (pl->getId() == group->info[k].id && emPl[i].emId == group->info[k].emId) {
                     found = 1;
                     copyVec(pl->pos, group->pos);
@@ -1353,7 +1389,7 @@ void cEmCtrl::Em_initialize()
                     group->info[k].initHp = pl->getInitHp();
                     group->info[k].hp = pl->getInitHp();
                     group->info[k].flag |= cEmGroupInfo::EM_INFO_NO_DEL;
-                    if (group->info[k].nameId == -1) {
+                    if (group->info[k].nameId == -1) { /* one without a name has half the life */
                         group->info[k].initHp /= 2;
                         group->info[k].hp /= 2;
                     }
@@ -1421,7 +1457,7 @@ void cEmCtrl::umaRide(u32 emId, u32 umaId)
     }
 }
 
-/* And takes it off. */
+/* And takes it off the horse. */
 void cEmCtrl::umaOri(u32 emId, u32 umaId)
 {
     cPl *pl = (cPl *)pEmGroupInfo->getEmGroup_Unique_em_id(emId)->em;
@@ -1437,6 +1473,7 @@ void cEmCtrl::umaOri(u32 emId, u32 umaId)
     }
 }
 
+/* Before the file of the battle is read (EmSetDataLoad): empties all lists and counters. */
 void cEmCtrl::Em_array_init()
 {
     emMoveList.clear();
@@ -1451,7 +1488,7 @@ void cEmCtrl::Em_array_init()
     for (int i = 0; i < EP_TEX_MAX; i++)
         epTexData[i] = NULL;
     epTexNoFreeNum = noload_epl_wep_tex_heap_obj_ofs[Game.roomNo];
-    if (Game.get_pRoom()->scrNo < 0x20)
+    if (Game.get_pRoom()->scrNo < STAGE_TEST)
         camFadeDist = em_alpha_add_dist[Game.get_pRoom()->scrNo];
     else
         camFadeDist = 450.0f;
@@ -1479,6 +1516,7 @@ static inline int isYarareFree(cYarare *work)
     return 1;
 }
 
+/* A free place, NULL = there is none. */
 cYarare *cEmCtrl::getYarareWork()
 {
     cYarare *work = NULL;
@@ -1498,6 +1536,7 @@ void cEmCtrl::freeYarareWork(cYarare *work)
     work->flag &= ~cYarare::YARARE_USED;
 }
 
+/* The same for the space that a body takes up. */
 OBA_SUB *cEmCtrl::getObaSub()
 {
     OBA_SUB *work = NULL;
@@ -1517,7 +1556,7 @@ void cEmCtrl::freeObaSubWork(OBA_SUB *work)
     work->used = 0;
 }
 
-/* Whose weapon it is. */
+/* The number of the character whose weapon it is, 0 to 20. */
 int cEmCtrl::getPlIdFromWepId(eEmId id)
 {
     if (id < EM_ID_WEP_PL01)
@@ -3273,7 +3312,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
     return em;
 }
 
-/* -1 = one of the large soldiers. */
+/* cEnemy::workType: the war machine, things and horsemen are made anew each time, the memory of all others is used again. */
 int cEmCtrl::getEmWorkType(eEmId id)
 {
     switch (id) {
@@ -3285,10 +3324,11 @@ int cEmCtrl::getEmWorkType(eEmId id)
     return WORK_TYPE_ZAKO;
 }
 
-/* Loads the files of a weapon that all soldiers of its kind share. */
+/* Loads the files of a weapon into em, for all of its kind to be copied from. They are those of CreateEm(), but for the
+   motions of seven large weapons; CopyEm_Zako() does not copy these. */
 cEmOrigin *cEmCtrl::CreateEm_ZakoWep(eEmId id, cEmOrigin *em)
 {
-    int kind;
+    int partsNum;
 
     switch (id) {
     case EM_ID_WEP000:
@@ -3333,10 +3373,10 @@ cEmOrigin *cEmCtrl::CreateEm_ZakoWep(eEmId id, cEmOrigin *em)
     case EM_ID_WEP063:
     case EM_ID_WEP064:
     case EM_ID_WEP065:
-        kind = 2;
+        partsNum = 2;
         break;
     default:
-        kind = 0;
+        partsNum = 0; /* as many as the model has */
         break;
     }
     switch (id) {
@@ -3739,11 +3779,12 @@ cEmOrigin *cEmCtrl::CreateEm_ZakoWep(eEmId id, cEmOrigin *em)
     }
     em->setId(id);
     em->state = cObj::OBJ_ACTIVE | cObj::OBJ_SIGNAL | cObj::OBJ_SHOW;
-    EmDataSetup_ZAKO(em, kind);
+    EmDataSetup_ZAKO(em, partsNum);
     return em;
 }
 
-/* Makes em, which was in use before, another soldier or weapon. */
+/* Makes em, which was in use before, another soldier or weapon. The weapons are those that EnemyInit() gives with
+   setStockWep(). */
 void cEmCtrl::CopyEm_Zako(eEmId id, cEnemy *em)
 {
     cEmOrigin *origin = NULL;
@@ -3753,91 +3794,91 @@ void cEmCtrl::CopyEm_Zako(eEmId id, cEnemy *em)
     em->emflgOld = 0;
     switch (id) {
     CASE_ZAKO(EM_TYPE_SWORD):
-        em->emType = 0;
+        em->emType = EM_TYPE_SWORD;
         break;
     CASE_ZAKO(EM_TYPE_SPEAR):
-        em->emType = 1;
+        em->emType = EM_TYPE_SPEAR;
         break;
     CASE_ZAKO(EM_TYPE_YUMI):
-        em->emType = 2;
+        em->emType = EM_TYPE_YUMI;
         break;
     CASE_ZAKO(EM_TYPE_YUMI_RENSYA):
-        em->emType = 3;
+        em->emType = EM_TYPE_YUMI_RENSYA;
         break;
     CASE_ZAKO(EM_TYPE_TEPPOU):
-        em->emType = 4;
+        em->emType = EM_TYPE_TEPPOU;
         break;
     CASE_ZAKO(EM_TYPE_5):
-        em->emType = 5;
+        em->emType = EM_TYPE_5;
         break;
     CASE_ZAKO(EM_TYPE_SHINOBI):
-        em->emType = 6;
+        em->emType = EM_TYPE_SHINOBI;
         break;
     CASE_ZAKO(EM_TYPE_SHINOBI_2):
-        em->emType = 7;
+        em->emType = EM_TYPE_SHINOBI_2;
         break;
     CASE_ZAKO(EM_TYPE_BUSYOU):
-        em->emType = 8;
+        em->emType = EM_TYPE_BUSYOU;
         break;
     CASE_ZAKO(EM_TYPE_BUSYOU_9):
-        em->emType = 9;
+        em->emType = EM_TYPE_BUSYOU_9;
         break;
     CASE_ZAKO(EM_TYPE_BUSYOU_10):
-        em->emType = 10;
+        em->emType = EM_TYPE_BUSYOU_10;
         break;
     CASE_ZAKO(EM_TYPE_BUSYOU_11):
-        em->emType = 11;
+        em->emType = EM_TYPE_BUSYOU_11;
         break;
     CASE_ZAKO(EM_TYPE_BUSYOU_12):
-        em->emType = 12;
+        em->emType = EM_TYPE_BUSYOU_12;
         break;
     CASE_ZAKO(EM_TYPE_BUSYOU_13):
-        em->emType = 13;
+        em->emType = EM_TYPE_BUSYOU_13;
         break;
     CASE_ZAKO(EM_TYPE_BUSYOU_14):
-        em->emType = 14;
+        em->emType = EM_TYPE_BUSYOU_14;
         break;
     CASE_ZAKO(EM_TYPE_BUSYOU_15):
-        em->emType = 15;
+        em->emType = EM_TYPE_BUSYOU_15;
         break;
     CASE_ZAKO(EM_TYPE_SHIELD):
-        em->emType = 16;
+        em->emType = EM_TYPE_SHIELD;
         break;
     CASE_ZAKO(EM_TYPE_HORN):
-        em->emType = 17;
+        em->emType = EM_TYPE_HORN;
         break;
     CASE_ZAKO(EM_TYPE_CANNON):
-        em->emType = 18;
+        em->emType = EM_TYPE_CANNON;
         break;
     CASE_ZAKO(EM_TYPE_HAMMER):
-        em->emType = 19;
+        em->emType = EM_TYPE_HAMMER;
         break;
     CASE_ZAKO(EM_TYPE_TOSSHIN):
-        em->emType = 20;
+        em->emType = EM_TYPE_TOSSHIN;
         break;
     CASE_ZAKO(EM_TYPE_FIRE):
-        em->emType = 21;
+        em->emType = EM_TYPE_FIRE;
         break;
     CASE_ZAKO(EM_TYPE_BOMB):
-        em->emType = 22;
+        em->emType = EM_TYPE_BOMB;
         break;
     CASE_ZAKO(EM_TYPE_NIGE):
-        em->emType = 23;
+        em->emType = EM_TYPE_NIGE;
         break;
     CASE_ZAKO(EM_TYPE_MACHINE):
-        em->emType = 24;
+        em->emType = EM_TYPE_MACHINE;
         break;
     CASE_ZAKO(EM_TYPE_OBJECT):
-        em->emType = 25;
+        em->emType = EM_TYPE_OBJECT;
         break;
     CASE_ZAKO(EM_TYPE_KIBA):
-        em->emType = 26;
+        em->emType = EM_TYPE_KIBA;
         break;
     CASE_ZAKO(27):
-        em->emType = 22;
+        em->emType = EM_TYPE_BOMB;
         break;
     CASE_ZAKO(28):
-        em->emType = 17;
+        em->emType = EM_TYPE_HORN;
         break;
     case EM_ID_WEP000:
     case EM_ID_WEP001:
@@ -3931,7 +3972,7 @@ int cEmCtrl::ckCopyMotoWork(eEmId id)
     return 0;
 }
 
-/* The sword of the generals of an army. */
+/* The sword of the generals of an army; their spear is the next one. */
 int cEmCtrl::getArmyWeapon(eArmyId army)
 {
     switch (army) {
@@ -3961,11 +4002,12 @@ int cEmCtrl::getArmyWeapon(eArmyId army)
 /* -1 = no room for a model of num parts. */
 int cEmCtrl::ckPartsWorkNum(u32 num)
 {
-    if (Memory.getHeapRest(cMemory::HEAP_PARTS) / PARTS_WORK_SIZE <= num + 54)
+    if (Memory.getHeapRest(cMemory::HEAP_PARTS) / PARTS_WORK_SIZE <= num + PARTS_WORK_REST)
         return -1;
     return 0;
 }
 
+/* Makes a weapon of the enemies or a shot, NULL = no memory is left. */
 cEnemy *cEmCtrl::CreateEmWepE(eEmId id)
 {
     if (Memory.getHeapRest(cMemory::HEAP_ENEMY_WEAPON)) {
@@ -3975,6 +4017,7 @@ cEnemy *cEmCtrl::CreateEmWepE(eEmId id)
     return NULL;
 }
 
+/* And takes it away. */
 void cEmCtrl::EmWepWorkDel(cEnemy *em)
 {
     if (em) {
@@ -4012,6 +4055,7 @@ static inline void setStockWep(cEmCtrl *emCtrl, cEmBase *em, eEmId id)
         em->getWep00Ptr()->Initialize();
 }
 
+/* A new one in any case, */
 static inline void setNewWep00(cEmCtrl *emCtrl, cEmBase *em, eEmId id)
 {
     emCtrl->EmWepWorkFree();
@@ -4020,6 +4064,7 @@ static inline void setNewWep00(cEmCtrl *emCtrl, cEmBase *em, eEmId id)
         em->getWep00Ptr()->Initialize();
 }
 
+/* and for the other hand. */
 static inline void setNewWep01(cEmCtrl *emCtrl, cEmBase *em, eEmId id)
 {
     emCtrl->EmWepWorkFree();
@@ -4114,12 +4159,13 @@ void cEmCtrl::EnemyInit(cEmBase *em, u32)
     emSE_Init(em);
 }
 
+/* Which voices it has. One of EM_TYPE_KIBA keeps the ones that it had. */
 void cEmCtrl::emSE_Init(cEmBase *em)
 {
     if (em->emflg & EMFLG_FRIEND) {
-        em->voiceNo = 140;
+        em->voiceNo = cEmBase::VOICE_NO_FRIEND;
     } else if (em->nameId != -1) {
-        em->voiceNo = 220;
+        em->voiceNo = cEmBase::VOICE_NO_COMMON;
     } else {
         switch (em->emType) {
         case EM_TYPE_PL:
@@ -4145,31 +4191,31 @@ void cEmCtrl::emSE_Init(cEmBase *em)
         case EM_TYPE_NIGE:
             switch ((u8)(GameRnd() % 3)) {
             case 0:
-                em->voiceNo = 60;
+                em->voiceNo = cEmBase::VOICE_NO_ZAKO_1;
                 break;
             case 1:
-                em->voiceNo = 80;
+                em->voiceNo = cEmBase::VOICE_NO_ZAKO_2;
                 break;
             case 2:
-                em->voiceNo = 100;
+                em->voiceNo = cEmBase::VOICE_NO_ZAKO_3;
                 break;
             }
             break;
         case EM_TYPE_SHINOBI:
         case EM_TYPE_SHINOBI_2:
-            em->voiceNo = 120;
+            em->voiceNo = cEmBase::VOICE_NO_SHINOBI;
             break;
         case EM_TYPE_CANNON:
         case EM_TYPE_HAMMER:
-            em->voiceNo = 160;
+            em->voiceNo = cEmBase::VOICE_NO_LARGE_1;
             break;
         case EM_TYPE_TOSSHIN:
         case EM_TYPE_FIRE:
-            em->voiceNo = 180;
+            em->voiceNo = cEmBase::VOICE_NO_LARGE_2;
             break;
         }
     }
-    u16 ofs[27] = { 0 };
+    u16 ofs[27] = { 0 }; /* by EM_TYPE: no kind has others */
     em->voiceOfs = ofs[em->emType];
 }
 
@@ -4179,19 +4225,21 @@ void cEmCtrl::emArrayInit()
     EmCtrl.efmArrayClear();
 }
 
+/* Notes the square of the stage that it is in, and the smaller square: ten times ten of them make a large one. */
 void cEmCtrl::emDrawClipCk(cEnemyHuman *em)
 {
     int z = (int)(em->pos[2] / STAGE_BLOCK_SIZE);
     int x = (int)(em->pos[0] / STAGE_BLOCK_SIZE);
 
     em->setBlockNo(z * cEmGroupInfo::BLOCK_NUM + x);
-    z = (int)(em->pos[2] / 20.0f);
-    x = (int)(em->pos[0] / 20.0f);
+    z = (int)(em->pos[2] / (STAGE_BLOCK_SIZE / 10));
+    x = (int)(em->pos[0] / (STAGE_BLOCK_SIZE / 10));
     int row = z * 10;
     em->setEmBlockNo(row * cEmGroupInfo::BLOCK_NUM + x);
 }
 
-/* The horse next to the player that he can get on. */
+/* The horse next to the player that he can get on, NULL = none. ok: 0 = he may not do it now; the horse is returned all the
+   same. */
 cEnemyHuman *cEmCtrl::ckPlUma(cPl *pl, u32 *ok)
 {
     if (ok)
@@ -4228,8 +4276,9 @@ static inline void initMoveWork(EM_MOVEING *work, cEnemyHuman *em)
     work->next = NULL;
 }
 
-/* Puts all enemies in the order in which they are moved and drawn: first those that a player rides on or the camera has
-   to look through, the near ones in front. */
+/* Puts all enemies in the order in which they are moved and drawn: first the characters that the player can be too and those
+   that sit on a horse, then the ones that always move, then the ones that have moved in the last frame, the near ones in
+   front, and the rest. */
 void cEmCtrl::emCamSort()
 {
     EM_MOVEING *work;
@@ -4307,7 +4356,7 @@ void cEmCtrl::emCamSort()
     }
 }
 
-/* One far away that the camera does not see is not drawn. */
+/* One far away that the camera does not see is not drawn. Nothing calls it. */
 void cEmCtrl::emClipOutCk(cEnemyHuman *em)
 {
     em->state |= cObj::OBJ_ACTIVE;
@@ -4322,7 +4371,8 @@ void cEmCtrl::emClipOutCk(cEnemyHuman *em)
     em->hide = 1;
 }
 
-/* A character that the player can be too takes the place of four soldiers. */
+/* A friend that the player can be too takes the place of four soldiers, in three stages such an enemy too. A slip: the
+   sum of emDrawMax and emDrawMaxAdd has no sign, so when these take more places than there are, all are drawn. */
 void cEmCtrl::EmDrawMaxCtrl()
 {
     int num = EmCtrl.friendEmPlNum * 4;
@@ -4349,6 +4399,7 @@ void cEmCtrl::EmDrawMaxCtrl()
     }
 }
 
+/* The enemies, the shots and the groups, once in a frame. */
 void cEmCtrl::EmMove()
 {
     EmMdlMove();
@@ -4505,6 +4556,7 @@ void cEmCtrl::EmMovePreparation()
         dmEmId = -1;
     if (Flg_ck(Sys.stopFlag, STOP_ENEMY))
         return;
+    /* the longer the combo of the player, the more enemies attack him at once, and the more often */
     battleNumMax = 3;
     attackRate = 0;
     attackInterval = 60;
@@ -4538,7 +4590,7 @@ void cEmCtrl::EmMovePreparation()
         plWaitTime = 0;
     if (PlCtrl.get_pPl()->plStatus & PL_STATUS_ATTACK)
         plWaitTime = 0;
-    if (PlCtrl.get_pPl()->dmStatus & 2)
+    if (PlCtrl.get_pPl()->dmStatus & PL_DMST_DOWN)
         plWaitTime = 0;
     if (PlCtrl.get_pPl()->ck_Moribund())
         plWaitTime = 0;
@@ -4549,7 +4601,7 @@ void cEmCtrl::EmMovePreparation()
         if (plWaitTime < 0)
             plWaitTime = 0;
     }
-    if (plWaitTime > 600) {
+    if (plWaitTime > 600) { /* he does nothing: they do not wait any longer */
         attackRate = 16;
         battleNumMax = 8;
         attackInterval = 30;
@@ -4560,13 +4612,14 @@ void cEmCtrl::EmMovePreparation()
         devilModeWait--;
 }
 
-/* Whether the camera can see the place of em. */
+/* 1 = the square of the stage that em is in is not drawn (cScroll::IsDrawPosition); in spite of the name only the place of
+   this frame counts. */
 int cEmCtrl::isDrawPositionNowAndOld(cEnemyHuman *em)
 {
     return g_rScr->IsDrawPosition(em->getWorldPos());
 }
 
-/* How near an enemy goes when it attacks. */
+/* It may attack in this frame. */
 static inline void setBattle(cEnemyHuman *em)
 {
     em->canBattle = 1;
@@ -4602,7 +4655,8 @@ static inline u16 getBukaAtkTime(cEmCtrl &ctrl)
     return ctrl.bukaAtkTime;
 }
 
-/* Moves and draws all enemies, the near ones first. */
+/* Moves all enemies in the order of emCamSort() and decides which are drawn. The first ones up to battleNumMax may attack,
+   the first seven go for the player rather than for his friends; of the friends about three in ten may attack. */
 void cEmCtrl::EmMdlMove()
 {
     u32 battleNum = 0;
@@ -4683,7 +4737,7 @@ void cEmCtrl::EmMdlMove()
     }
     moveBukaAtk(EmCtrl);
     if (EmCtrl.bukaAtkOn && getBukaAtkTime(EmCtrl) == 20 && pEmGroupInfo->feverTime == 0)
-        SndSE.seReq2D(EmCtrl.seBankNo, 0xC9, 0);
+        SndSE.seReq2D(EmCtrl.seBankNo, SE_BUKA_ATK, 0);
     comboRankOld = comboRank;
     comboRank = 0;
     if (PlCtrl.get_pPl()->comboCounter >= 100)
@@ -4695,15 +4749,15 @@ void cEmCtrl::EmMdlMove()
     if (PlCtrl.get_pPl()->comboCounter >= 400)
         comboRank = 4;
     if (comboRank && comboRank != comboRankOld) {
-        switch (comboRank) { /* one more shout for each hundred */
+        switch (comboRank) { /* once more for each hundred */
         case 4:
-            SndSE.seReq2D(EmCtrl.seBankNo, 0xCF, 0);
+            SndSE.seReq2D(EmCtrl.seBankNo, SE_COMBO_RANK, 0);
         case 3:
-            SndSE.seReq2D(EmCtrl.seBankNo, 0xCF, 0);
+            SndSE.seReq2D(EmCtrl.seBankNo, SE_COMBO_RANK, 0);
         case 2:
-            SndSE.seReq2D(EmCtrl.seBankNo, 0xCF, 0);
+            SndSE.seReq2D(EmCtrl.seBankNo, SE_COMBO_RANK, 0);
         case 1:
-            SndSE.seReq2D(EmCtrl.seBankNo, 0xCF, 0);
+            SndSE.seReq2D(EmCtrl.seBankNo, SE_COMBO_RANK, 0);
             break;
         }
     }
@@ -4775,7 +4829,7 @@ cEnemyHuman *cEmCtrl::EmSearchNear(cEnemyHuman &em, u32 side, f32 &dist)
         dist = nearDist;
         return target;
     }
-    if (plDist == DIST_NONE)
+    if (plDist == DIST_NONE) /* a slip: it is the root by now, so a player who is no target can still be returned */
         return NULL;
     dist = plDist;
     return PlCtrl.get_pPl();
@@ -4792,7 +4846,7 @@ int cEmCtrl::getNowEmNum()
 }
 
 /* The eEmId for a number of the stage's file: up to 41 a soldier of the army of this side, from 100 on the characters that
-   the player can be too, from 200 on the horses, from 300 on the friends of this player in this room. */
+   the player can be too, from 200 on the horses, 300 and 301 the friends of this player in this room. */
 int cEmCtrl::getEmId(u32 no, u32 side)
 {
     int id = 0;
@@ -4829,7 +4883,7 @@ int cEmCtrl::retLife(u32 no)
     return hp;
 }
 
-/* The swords of the generals of an army. */
+/* The swords and spears of the generals of an army: the models that CreateEm_ZakoWep() asks for. */
 void cEmCtrl::EmArmyOnlyEmWepLoad(eArmyId army)
 {
     switch (army) {
@@ -5204,7 +5258,7 @@ void cEmCtrl::EmDataSetup(cEnemy *em)
             if (epTexDataNum >= epTexNoFreeNum) {
                 if (epTexDataNum < EP_TEX_MAX) {
                     if (ObjLoad.t32Load(em->t32No, cMemory::HEAP_DEFAULT) != 1) {
-                        if (!Flg_ck(ObjLoad.t32EmPlFlag, em->t32No - FILE_T32_TOP))
+                        if (!Flg_ck(ObjLoad.t32EmPlFlag, em->t32No - FILE_T32_TOP)) /* the player has the same one */
                             kind = SETUP_PL_WEP;
                     } else {
                         epTexData[epTexDataNum - epTexNoFreeNum] = ObjLoad.getT32Ptr(em->t32No);
@@ -5213,14 +5267,14 @@ void cEmCtrl::EmDataSetup(cEnemy *em)
                     }
                 } else {
                     if (ObjLoad.t32Load(em->t32No, cMemory::HEAP_TEXTURE) != 1) {
-                        if (!Flg_ck(ObjLoad.t32EmPlFlag, em->t32No - FILE_T32_TOP))
+                        if (!Flg_ck(ObjLoad.t32EmPlFlag, em->t32No - FILE_T32_TOP)) /* the player has the same one */
                             kind = SETUP_PL_WEP;
                     } else {
                         epTexDataNum++;
                         Flg_on(ObjLoad.t32EmPlFlag, em->t32No - FILE_T32_TOP);
                     }
                 }
-            } else {
+            } else { /* the first ones go to a heap that is emptied as a whole */
                 if (ObjLoad.t32Load(em->t32No, cMemory::HEAP_TEXTURE) != 1) {
                     if (!Flg_ck(ObjLoad.t32EmPlFlag, em->t32No - FILE_T32_TOP))
                         kind = SETUP_PL_WEP;
@@ -5276,8 +5330,8 @@ void cEmCtrl::EmDataSetup(cEnemy *em)
     }
 }
 
-/* The same for one that others are copied from. */
-void cEmCtrl::EmDataSetup_ZAKO(cEmOrigin *em, int kind)
+/* The same for one that others are copied from. partsNum: so many joints, 0 = as many as its model has. */
+void cEmCtrl::EmDataSetup_ZAKO(cEmOrigin *em, int partsNum)
 {
     u32 mdbData = (u32)ObjLoad.getMdbPtr(em->mdbNo);
 
@@ -5288,7 +5342,7 @@ void cEmCtrl::EmDataSetup_ZAKO(cEmOrigin *em, int kind)
     if (mdbData) {
         cMdb mdb(mdbData);
 
-        em->setupModel_MdbT(mdbData, kind);
+        em->setupModel_MdbT(mdbData, partsNum);
         grPartsManager->SetDrawData(em);
         if (VinfoSub[VRAM_EM].addr + VinfoSub[VRAM_EM].size > VinfoSub[VRAM_EM].texAddr)
             em->setupModel_T32T(em->t32No, mdbData, t32Data, -1, -1, VRAM_EM);
@@ -5316,7 +5370,7 @@ cEnemyHuman *cEmCtrl::SearchTobiTarget(cEnemy &em, SEARCH_TOBI_TARGET_DATA &data
     if (all == 1) {
         side = TARGET_ENEMY | TARGET_FRIEND;
     } else {
-        if ((*em.getEmflg() & 1) || (*em.getEmflg() & EMFLG_FRIEND))
+        if ((*em.getEmflg() & EMFLG_PL_SELF) || (*em.getEmflg() & EMFLG_FRIEND))
             side = TARGET_ENEMY;
         else if ((*em.getEmflg() & EMFLG_EMPL) || (*em.getEmflg() & EMFLG_ENEMY))
             side = TARGET_FRIEND;
@@ -5349,7 +5403,7 @@ cEnemyHuman *cEmCtrl::SearchTobiTarget(cEnemy &em, SEARCH_TOBI_TARGET_DATA &data
             continue;
         }
         if (!(side & TARGET_FRIEND)) {
-            if (p->emflg & 1) {
+            if (p->emflg & EMFLG_PL_SELF) {
                 p = p->next;
                 continue;
             }
@@ -5410,7 +5464,7 @@ cEnemyHuman *cEmCtrl::SearchTobiTarget(cEnemy &em, SEARCH_TOBI_TARGET_DATA &data
             partsNo = targetPartsNo;
         if (target->getId() > EM_ID_TAMA_END)
             return NULL;
-        if (target->getCkId() != 0xFFF1)
+        if (target->getCkId() != cEnemy::CK_ID)
             return NULL;
     }
     return target;
@@ -5464,7 +5518,7 @@ void cEmCtrl::call_Attack_SE(f32 *pos, eEmId wepId)
     case EM_ID_WEP062:
     case EM_ID_WEP064:
         if (attackSeWait[0] == 0) {
-            SndSE.seReq3D(dmSeBankNo, 0xC8, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(dmSeBankNo, SE_ATK_SWORD, pos, 0, 0, 0, 0);
             attackSeWait[0] = 5;
         }
         break;
@@ -5483,7 +5537,7 @@ void cEmCtrl::call_Attack_SE(f32 *pos, eEmId wepId)
     case EM_ID_WEP063:
     case EM_ID_WEP065:
         if (attackSeWait[1] == 0) {
-            SndSE.seReq3D(dmSeBankNo, 0xCB, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(dmSeBankNo, SE_ATK_SPEAR, pos, 0, 0, 0, 0);
             attackSeWait[1] = 5;
         }
         break;
@@ -5492,7 +5546,7 @@ void cEmCtrl::call_Attack_SE(f32 *pos, eEmId wepId)
     case EM_ID_WEP045:
     case EM_ID_WEP054:
         if (attackSeWait[2] == 0) {
-            SndSE.seReq3D(seBankNo, 0x19, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(seBankNo, SE_ATK_SHIELD, pos, 0, 0, 0, 0);
             attackSeWait[2] = 6;
         }
         break;
@@ -5520,6 +5574,7 @@ int cEmCtrl::call_DmCheck_SE(f32 *pos, u32 bankNo, u32 no, u8 often)
     return 0;
 }
 
+/* The sound of a blow that is guarded, not two at once. */
 void cEmCtrl::call_Guard_SE(f32 *pos, u32 bankNo, u32 no)
 {
     if (guardSeWait == 0) {
@@ -5542,6 +5597,7 @@ void cEmCtrl::countdown_SE_Count()
         guardSeWait--;
 }
 
+/* Does nothing: cRoom gets a list of 0 weapons from it. */
 int cEmCtrl::setWepIdData(u16 *wepId, u32 id, u8 ryuha0, u8 ryuha1, u8 wepKind)
 {
     u16 work[8]; /* not used */
@@ -5549,7 +5605,7 @@ int cEmCtrl::setWepIdData(u16 *wepId, u32 id, u8 ryuha0, u8 ryuha1, u8 wepKind)
     return 0;
 }
 
-/* Adds a weapon to a list of num of them; the new number. */
+/* Adds a weapon to a list of num of them; the new number. Nothing calls this one and the next two. */
 int cEmCtrl::setBuffWepId(u16 *wepId, int num, u16 id)
 {
     wepId[num] = id;
@@ -5582,6 +5638,7 @@ void cEmCtrl::move_FirstCreate_PlTama()
     endFirstCreate_PlTama();
 }
 
+/* The player or one of the characters can shoot this. */
 void cEmCtrl::set_FirstCreate_PlTama(eEmId id)
 {
     firstTama[firstTamaNum] = id;
@@ -5634,14 +5691,14 @@ void cEmCtrl::setFirstCreate(eEmId id)
 void cEmCtrl::moveFirstCreate()
 {
     int wepId[64];
-    int found;
+    int hasZako;
     u16 i;
     int id;
 
     if (!firstZakoOn)
         return;
     zakoOriginNum = 0;
-    found = 0;
+    hasZako = 0;
     for (i = 0; i < FIRST_ZAKO_MAX; i++) {
         if (firstZakoOn[i])
             zakoOriginNum++;
@@ -5655,10 +5712,10 @@ void cEmCtrl::moveFirstCreate()
             if (id < EM_ID_UMA00) {
                 switch (id) {
                 CASE_ZAKO(EM_TYPE_MACHINE):
-                    effect_sys.loadEmiData(0xFEE);
+                    effect_sys.loadEmiData(FILE_EMI_MACHINE);
                     break;
                 CASE_ZAKO(EM_TYPE_KIBA):
-                    effect_sys.loadEmiData(0xFEF);
+                    effect_sys.loadEmiData(FILE_EMI_UMA);
                     break;
                 }
                 int zakoNo = id - EM_ID_ZAKO_TOP;
@@ -5669,7 +5726,7 @@ void cEmCtrl::moveFirstCreate()
                 zakoOrigin[num].pksNo =
                     Em_motion_data_tbl[Em_load_data_tbl[zakoNo / EM_ID_ZAKO_NUM][zakoNo % EM_ID_ZAKO_NUM].motionKind].pksNo;
             } else {
-                effect_sys.loadEmiData(0xFEF);
+                effect_sys.loadEmiData(FILE_EMI_UMA);
                 zakoOrigin[num].mdbNo = 0xA95;
                 zakoOrigin[num].t32No = 0xE8D;
                 zakoOrigin[num].pkmNo = 0xA06;
@@ -5688,11 +5745,11 @@ void cEmCtrl::moveFirstCreate()
                 zakoOrigin[num].child = NULL;
             }
             num++;
-            found = 1;
+            hasZako = 1;
         }
     }
     wepOriginNum = 0;
-    if (found == 1) {
+    if (hasZako == 1) {
         int mikata = Game.get_pRoom()->armyMikata;
         int teki = Game.get_pRoom()->armyTeki;
 
@@ -5752,7 +5809,7 @@ void cEmCtrl::moveFirstCreate()
     int no = 0;
 
     wepOrigin = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 11175) cEmOrigin[wepOriginNum];
-    if (found == 1) {
+    if (hasZako == 1) {
         int mikata = Game.get_pRoom()->armyMikata;
         int teki = Game.get_pRoom()->armyTeki;
 
@@ -5760,13 +5817,14 @@ void cEmCtrl::moveFirstCreate()
             CreateEm_ZakoWep((eEmId)wepId[i], &wepOrigin[no]);
             no++;
         }
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < 3; i++) { /* an arrow, a bullet and a stone, so that their files are there */
             cEnemy *em = CreateEmWepE((eEmId)(EM_ID_TAMA_TOP + i));
 
             if (em)
                 EmCtrl.EmWepWorkDel(em);
         }
     }
+    /* The soldiers that can be made into any other one (CopyEm_Zako). type is only 0, WORK_TYPE_ZAKO: it ends with it. */
     u8 type = 0;
     for (i = 0; i < FIRST_ZAKO_MAX; i++) {
         if (firstZakoOn[i]) {
@@ -5801,6 +5859,7 @@ int cEmCtrl::ck_WepeUse(eEmId id, eArmyId mikata, eArmyId teki)
     return 0;
 }
 
+/* So much stronger is the blow of an enemy with EMBASEFLG_FEVER. */
 f32 cEmCtrl::getFeverDamageRate()
 {
     return Fever_damage_rate_tbl[emTypeConv];
@@ -6178,13 +6237,14 @@ void cEmCtrl::setExpItem(cEnemyHuman *em, int exp)
         notFirst = 0;
     if (em->emflg & EMFLG_DROP_ITEM)
         notFirst = 1;
-    SET_EXP_ITEM(num500, 17)
-    SET_EXP_ITEM(num100, 9)
-    SET_EXP_ITEM(num50, 16)
-    SET_EXP_ITEM(num10, 15)
+    SET_EXP_ITEM(num500, cComboRewardCtrl::TABLE_EXP_500)
+    SET_EXP_ITEM(num100, cComboRewardCtrl::TABLE_EXP_100)
+    SET_EXP_ITEM(num50, cComboRewardCtrl::TABLE_EXP_50)
+    SET_EXP_ITEM(num10, cComboRewardCtrl::TABLE_EXP_10)
 }
 
-/* Is the army of this side (cEmGroupInfo::UNIT_SIDE) one with soldiers of its own? */
+/* Is the army of this side (cEmGroupInfo::UNIT_SIDE) one of demons? Its ninjas have wings (cEm06), nothing puts it into a
+   panic (cEmGroupInfo::kyoukouEnemyCk). */
 int cEmCtrl::ck_DemonArmy(s16 side)
 {
     int army;
@@ -6200,6 +6260,7 @@ int cEmCtrl::ck_DemonArmy(s16 side)
     return 0;
 }
 
+/* Which voices the enemies of r010 have: 0 = the usual ones, the player's own army is that of Oda; 1 = the other ones. */
 int cEmCtrl::ckR010EmComData()
 {
     return Game.get_pRoom()->armyMikata != ARMY_ODA;

@@ -10,7 +10,7 @@
 
 enum
 {
-    EMFLG_TEKI = EMFLG_ENEMY | 0x10 | EMFLG_EMPL | EMFLG_EMPL_WEP /* all that fight against the player */
+    EMFLG_TEKI = EMFLG_ENEMY | EMFLG_10 | EMFLG_EMPL | EMFLG_EMPL_WEP /* all that fight against the player */
 };
 
 cTobiCtrl TobiCtrl;

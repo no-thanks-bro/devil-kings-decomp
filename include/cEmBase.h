@@ -132,6 +132,13 @@ public:
     };
     enum /* voiceNo */
     {
+        VOICE_NO_ZAKO_1 = 60, /* the soldiers have one of three */
+        VOICE_NO_ZAKO_2 = 80,
+        VOICE_NO_ZAKO_3 = 100,
+        VOICE_NO_SHINOBI = 120,
+        VOICE_NO_FRIEND = 140,  /* all friends */
+        VOICE_NO_LARGE_1 = 160, /* EM_TYPE_CANNON and EM_TYPE_HAMMER */
+        VOICE_NO_LARGE_2 = 180, /* EM_TYPE_TOSSHIN and EM_TYPE_FIRE */
         VOICE_NO_COMMON = 0xDC /* one with a name: VOICE_NAME_... */
     };
     enum /* the same for all, in the same bank */

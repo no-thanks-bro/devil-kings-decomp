@@ -185,6 +185,7 @@ enum EM_FLAG
     EMFLG_PL_WEP = 0x2,            /* his weapons and his horse */
     EMFLG_FRIEND = 0x4,            /* on the player's side, the player too */
     EMFLG_ENEMY = 0x8,
+    EMFLG_10 = 0x10,               /* counts as an enemy for cTobiCtrl; nothing sets it */
     EMFLG_HAJIKI = 0x40,           /* its blow was turned away */
     EMFLG_NO_HIT = 0x80,           /* no blow hits it: it is hidden, or a horse without a rider */
     EMFLG_DIE_EVENT = 0x100,       /* it has no life left (setEmDie) */
@@ -270,6 +271,11 @@ public:
 class cEnemy : public cObjMove
 {
 public:
+    enum
+    {
+        CK_ID = 0xFFF1 /* ckId of every object that was made */
+    };
+
     virtual void CalcWorldLight();
     void lifeDownSet(int down);
     /* Whether it was hit; asks only once for each blow. */
@@ -318,7 +324,7 @@ public:
         workId = 0;
         yarareNum = 0;
         workType = WORK_TYPE_NONE;
-        ckId = 0xFFF1;
+        ckId = CK_ID;
     }
     virtual ~cEnemy() {}
     virtual void evtReturn() {}
@@ -441,7 +447,7 @@ public:
     f32 dmAngY;               /* 0x608 */
     u8 clothNum;              /* 0x60C */
     s8 yarareNum;             /* 0x60D */
-    u16 ckId;                 /* 0x60E */
+    u16 ckId;                 /* 0x60E: always CK_ID */
     CLOTH_INFO *clothInfoTbl; /* 0x610 */
     CLOTH_FILE *clothDataPtr; /* 0x614 */
     cEnemy *atkHitEm[cDamage::ATK_HIT_MAX];    /* 0x618: whom its blow has hit */
