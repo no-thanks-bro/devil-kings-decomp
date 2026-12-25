@@ -361,21 +361,21 @@ void cTitle::move()
             wipeLeftXywh[1] = 0.0f;
             wipeLeftXywh[2] = 256.0f;
             wipeLeftXywh[3] = 448.0f;
-            poly[POLY_BRUSH_LEFT]->set_XYWH(wipeLeftXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+            poly[POLY_BRUSH_LEFT]->set_XYWH(wipeLeftXywh, NULL, NULL, -1, -1, -1);
             poly[POLY_BRUSH_LEFT]->SetPriority(2);
             poly[POLY_BRUSH_LEFT]->DrawOn();
             wipeXywh[0] = 768.0f;
             wipeXywh[1] = 0.0f;
             wipeXywh[2] = 512.0f;
             wipeXywh[3] = 448.0f;
-            poly[POLY_BRUSH]->set_XYWH(wipeXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+            poly[POLY_BRUSH]->set_XYWH(wipeXywh, NULL, NULL, -1, -1, -1);
             poly[POLY_BRUSH]->SetPriority(2);
             poly[POLY_BRUSH]->DrawOn();
             wipeRightXywh[0] = 1280.0f;
             wipeRightXywh[1] = 0.0f;
             wipeRightXywh[2] = 256.0f;
             wipeRightXywh[3] = 448.0f;
-            poly[POLY_BRUSH_RIGHT]->set_XYWH(wipeRightXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+            poly[POLY_BRUSH_RIGHT]->set_XYWH(wipeRightXywh, NULL, NULL, -1, -1, -1);
             poly[POLY_BRUSH_RIGHT]->SetPriority(2);
             poly[POLY_BRUSH_RIGHT]->DrawOn();
             wipeSpeed = -768.0f / 18.0f;
@@ -394,9 +394,9 @@ void cTitle::move()
                 wipeXywh[0] = 0.0f;
                 wipeRightXywh[0] = 512.0f;
             }
-            poly[POLY_BRUSH_LEFT]->set_XYWH(wipeLeftXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
-            poly[POLY_BRUSH]->set_XYWH(wipeXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
-            poly[POLY_BRUSH_RIGHT]->set_XYWH(wipeRightXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+            poly[POLY_BRUSH_LEFT]->set_XYWH(wipeLeftXywh, NULL, NULL, -1, -1, -1);
+            poly[POLY_BRUSH]->set_XYWH(wipeXywh, NULL, NULL, -1, -1, -1);
+            poly[POLY_BRUSH_RIGHT]->set_XYWH(wipeRightXywh, NULL, NULL, -1, -1, -1);
             break;
         }
         Movie.stopMovie();
@@ -423,21 +423,21 @@ void cTitle::move()
         wipeLeftXywh[1] = 0.0f;
         wipeLeftXywh[2] = 256.0f;
         wipeLeftXywh[3] = 448.0f;
-        poly[POLY_BRUSH_LEFT]->set_XYWH(wipeLeftXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly[POLY_BRUSH_LEFT]->set_XYWH(wipeLeftXywh, NULL, NULL, -1, -1, -1);
         poly[POLY_BRUSH_LEFT]->SetPriority(2);
         poly[POLY_BRUSH_LEFT]->DrawOn();
         wipeXywh[0] = 0.0f;
         wipeXywh[1] = 0.0f;
         wipeXywh[2] = 512.0f;
         wipeXywh[3] = 448.0f;
-        poly[POLY_BRUSH]->set_XYWH(wipeXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly[POLY_BRUSH]->set_XYWH(wipeXywh, NULL, NULL, -1, -1, -1);
         poly[POLY_BRUSH]->SetPriority(2);
         poly[POLY_BRUSH]->DrawOn();
         wipeRightXywh[0] = 512.0f;
         wipeRightXywh[1] = 0.0f;
         wipeRightXywh[2] = 256.0f;
         wipeRightXywh[3] = 448.0f;
-        poly[POLY_BRUSH_RIGHT]->set_XYWH(wipeRightXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly[POLY_BRUSH_RIGHT]->set_XYWH(wipeRightXywh, NULL, NULL, -1, -1, -1);
         poly[POLY_BRUSH_RIGHT]->SetPriority(2);
         poly[POLY_BRUSH_RIGHT]->DrawOn();
         wipeSpeed = -768.0f / 18.0f;
@@ -471,9 +471,9 @@ void cTitle::move()
                     break;
                 }
             }
-            poly[POLY_BRUSH_LEFT]->set_XYWH(wipeLeftXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
-            poly[POLY_BRUSH]->set_XYWH(wipeXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
-            poly[POLY_BRUSH_RIGHT]->set_XYWH(wipeRightXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+            poly[POLY_BRUSH_LEFT]->set_XYWH(wipeLeftXywh, NULL, NULL, -1, -1, -1);
+            poly[POLY_BRUSH]->set_XYWH(wipeXywh, NULL, NULL, -1, -1, -1);
+            poly[POLY_BRUSH_RIGHT]->set_XYWH(wipeRightXywh, NULL, NULL, -1, -1, -1);
         } else {
             if (item == ITEM_STORY) {
                 poly[POLY_STORY_ON]->DrawOn();

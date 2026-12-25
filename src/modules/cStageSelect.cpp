@@ -36,6 +36,7 @@ enum
     FILE_MSG_TOP = 0x4AB,
     FILE_MSG_FONT = 0x4AF,
     STREAM_STAGE_SELECT = 6,
+    SE_CURSOR = 0,
     SE_MSG = 2,
     SE_TITLE = 0x26,
     SE_WARNING = 0x28,
@@ -171,7 +172,7 @@ int cStageSelect::execute()
                 rgba = ss_letter_color_data[data->color];
                 if (msg[i].fade.isOn)
                     rgba[3] = msg[i].fade.alpha;
-                msgManager.drawMsgID(msg[i].no, data->x, data->y, data->scaleX, data->scaleY, rgba, 0x20, 0, 0xFFFF);
+                msgManager.drawMsgID(msg[i].no, data->x, data->y, data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0, cMsgManager::LINE_ALL);
             }
         }
     }
@@ -927,7 +928,7 @@ void cStageSelect::defence_main()
         work[WORK_PANEL].request = 1;
         work[WORK_PANEL].action = PANEL_ENEMY;
         work[WORK_PANEL].timer = 0;
-        for (i = 0; i < 14; i++) {
+        for (i = 0; i < LORD_PICTURE_MAX; i++) {
             work[WORK_LORD + i].request = 1;
             work[WORK_LORD + i].action = SS_OFF;
             work[WORK_LORD + i].timer = 0;
@@ -935,7 +936,7 @@ void cStageSelect::defence_main()
             work[WORK_LORD_NAME + i].action = SS_OFF;
             work[WORK_LORD_NAME + i].timer = 0;
         }
-        for (i = 0; i < 17; i++) {
+        for (i = 0; i < STAGE_NAME_MAX; i++) {
             work[WORK_STAGE_NAME + i].request = 1;
             work[WORK_STAGE_NAME + i].action = SS_OFF;
             work[WORK_STAGE_NAME + i].timer = 0;
@@ -1097,7 +1098,7 @@ void cStageSelect::honnouji_main()
             work[WORK_PANEL + i].action = SS_OFF;
             work[WORK_PANEL + i].timer = 0;
         }
-        for (i = 0; i < 14; i++) {
+        for (i = 0; i < LORD_PICTURE_MAX; i++) {
             work[WORK_LORD + i].request = 1;
             work[WORK_LORD + i].action = SS_OFF;
             work[WORK_LORD + i].timer = 0;
@@ -1111,7 +1112,7 @@ void cStageSelect::honnouji_main()
         work[WORK_LORD_NAME + nameNo].request = 1;
         work[WORK_LORD_NAME + nameNo].action = SS_ON;
         work[WORK_LORD_NAME + nameNo].timer = 0;
-        for (i = 0; i < 17; i++) {
+        for (i = 0; i < STAGE_NAME_MAX; i++) {
             work[WORK_STAGE_NAME + i].request = 1;
             work[WORK_STAGE_NAME + i].action = SS_OFF;
             work[WORK_STAGE_NAME + i].timer = 0;
@@ -1510,7 +1511,7 @@ void cStageSelect::exit()
             timer = 15;
             Game.lordDies = 0;
             if (selectLord == LORD_SHINGEN && Game.selectPlayerNo != LORD_KENSHIN && CheckEscapeMODE() &&
-                (SELECT_PLAYER.general[LORD_SHINGEN].countryFlag & 0x30) == 0x30) {
+                (SELECT_PLAYER.general[LORD_SHINGEN].countryFlag & SHINGEN_COUNTRIES) == SHINGEN_COUNTRIES) {
                 u32 num = research_force_number();
 
                 if (num < CPU_battle_judge_data[SELECT_PLAYER.progressNo][SELECT_PLAYER.battleNum[Game.mode]] || (Rnd() & 1))
@@ -1601,7 +1602,7 @@ void cStageSelect::release()
         blackOut.step = SSBlackOut::STEP_INIT;
         blackOut.kind = SSBlackOut::KIND_DARK;
         blackOut.state = SSBlackOut::STATE_WAIT;
-        blackOut.isMovie = 1;
+        blackOut.field_0x04 = 1;
         SetupOmikujiType();
     case RELEASE_DARK:
         if (blackOut.state == SSBlackOut::STATE_END) {
@@ -1658,7 +1659,7 @@ void cStageSelect::SetupOmikujiType()
             }
         }
     } else {
-        Game.omikujiType = 6;
+        Game.omikujiType = OMIKUJI_NONE;
     }
     SELECT_PLAYER.difficultyExtra[Game.mode] = OmikujiDiffData[Game.omikujiType];
 }
@@ -2037,16 +2038,16 @@ void cStageSelect::ss_w_SetCenter(SSWk *wk)
 {
     switch (wk->polyKind) {
     case SS_POLY_4F:
-        poly4F[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4F[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4FT:
-        poly4FT[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4FT[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4G:
-        poly4G[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4G[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4GT:
-        poly4GT[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4GT[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     }
 }
@@ -2898,13 +2899,13 @@ int cStageSelect::SelectSHINGENStage()
 {
     int flag = SELECT_PLAYER.general[LORD_SHINGEN].countryFlag;
 
-    if ((flag & 0x30) == 0x30) {
+    if ((flag & SHINGEN_COUNTRIES) == SHINGEN_COUNTRIES) {
         int own = SELECT_PLAYER.general[Game.selectPlayerNo].countryFlag;
 
-        if (own & 0x5F) {
+        if (own & COUNTRY_PART_1) {
             selectCountryFlag = 1 << 4;
             return 4;
-        } else if (own & 0x7FA0) {
+        } else if (own & COUNTRY_PART_2) {
             selectCountryFlag = 1 << 5;
             return 5;
         }
@@ -3289,7 +3290,7 @@ void cStageSelect::ss_w_prog_type50(SSWk *wk)
 
             rgba = ss_letter_color_data[data->color];
             msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX,
-                                 data->scaleY, rgba, 0x20, 0, 0xFFFF);
+                                 data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0, cMsgManager::LINE_ALL);
         }
         break;
     }
@@ -3511,7 +3512,7 @@ void cStageSelect::select_EM()
         if (panelCursor < 0)
             panelCursor = nextLordNum - 1;
     }
-    SndSE.seReq2D(Game.get_core0BankNo(), 0, 0);
+    SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
     for (i = 0; i < panelCursor; i++)
         lords[i] = panelLord[i];
     no = panelCursor;
@@ -3527,10 +3528,10 @@ void cStageSelect::select_EM()
     work[WORK_PANEL_FRAME].action = SS_OFF;
     work[WORK_PANEL_FRAME].timer = 0;
     selectLord = panelLord[0];
-    for (i = 0; i < 14; i++)
+    for (i = 0; i < LORD_PICTURE_MAX; i++)
         work[WORK_LORD_NAME + i].action = SS_OFF;
     work[WORK_LORD_NAME + convert_EMID_to_name_data[selectLord]].action = SS_ON;
-    for (i = 0; i < 14; i++)
+    for (i = 0; i < LORD_PICTURE_MAX; i++)
         work[WORK_LORD + i].action = SS_OFF;
     work[WORK_LORD + convert_EMID_to_name_data[selectLord]].action = SS_ON;
     SetupStageName();
@@ -3551,7 +3552,7 @@ void cStageSelect::SetupStageName()
     s16 i;
     int isSpecial = 0;
 
-    for (i = 0; i < 17; i++)
+    for (i = 0; i < STAGE_NAME_MAX; i++)
         work[WORK_STAGE_NAME + i].action = SS_OFF;
     if (selectLord == LORD_KENSHIN) {
         if (Game.selectPlayerNo == LORD_SHINGEN || Game.selectPlayerNo == LORD_YUKIMURA || Game.selectPlayerNo == LORD_SASUKE) {
@@ -3980,10 +3981,10 @@ void cStageSelect::SetupNextEMList()
     panelCursor = 0;
     SelectSHINGENStage();
     SetupStageName();
-    for (i = 0; i < 14; i++)
+    for (i = 0; i < LORD_PICTURE_MAX; i++)
         work[WORK_LORD + i].action = SS_OFF;
     work[WORK_LORD + convert_EMID_to_name_data[selectLord]].action = SS_ON;
-    for (i = 0; i < 14; i++)
+    for (i = 0; i < LORD_PICTURE_MAX; i++)
         work[WORK_LORD_NAME + i].action = SS_OFF;
     work[WORK_LORD_NAME + convert_EMID_to_name_data[selectLord]].action = SS_ON;
     for (i = 0; i < PANEL_MAX; i++) {

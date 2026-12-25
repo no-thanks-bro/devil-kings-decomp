@@ -42,6 +42,24 @@ enum
     SE_CHANGE = 0x1A
 };
 
+/* The pictures of the file, behind those of cIdPolyOption_Common and cIdPolyOption_Select */
+enum
+{
+    POLY_OPTION_HELP = 28,
+    POLY_OPTION_OK = 29,
+    POLY_OPTION_BACK = 30,
+    POLY_BGM_BAR = 31, /* one block of a bar that is lit, one that is not */
+    POLY_SE_BAR = 41,
+    POLY_TITLE_OPTION = 51,
+    POLY_TITLE_KEY_CONFIG = 52,
+    POLY_BUTTON = 53,
+    POLY_VOICE_BAR = 61,
+    POLY_KEY_CONFIG_HELP = 71,
+    POLY_BOARD = 72,
+    POLY_FADE = 73,
+    POLY_CONFIRM_CURSOR = 74
+};
+
 /* A line of text. */
 struct OPTION_MSG_POS
 {
@@ -391,24 +409,24 @@ void cOption::setIDPoly()
         commonPoly.partPoly[i]->setPoly(&loadID.getPolyDataID(i)->poly);
     for (i = 0; i < cIdPolyOption_Select::PART_MAX; i++)
         selectPoly.partPoly[i]->setPoly(&loadID.getPolyDataID(i + cIdPolyOption_Common::PART_MAX)->poly);
-    optionPoly.titlePoly->setPoly(&loadID.getPolyDataID(51)->poly);
-    optionPoly.helpPoly->setPoly(&loadID.getPolyDataID(28)->poly);
-    optionPoly.okPoly->setPoly(&loadID.getPolyDataID(29)->poly);
-    optionPoly.backPoly->setPoly(&loadID.getPolyDataID(30)->poly);
-    keyConfigPoly.titlePoly->setPoly(&loadID.getPolyDataID(52)->poly);
-    keyConfigPoly.helpPoly->setPoly(&loadID.getPolyDataID(71)->poly);
+    optionPoly.titlePoly->setPoly(&loadID.getPolyDataID(POLY_TITLE_OPTION)->poly);
+    optionPoly.helpPoly->setPoly(&loadID.getPolyDataID(POLY_OPTION_HELP)->poly);
+    optionPoly.okPoly->setPoly(&loadID.getPolyDataID(POLY_OPTION_OK)->poly);
+    optionPoly.backPoly->setPoly(&loadID.getPolyDataID(POLY_OPTION_BACK)->poly);
+    keyConfigPoly.titlePoly->setPoly(&loadID.getPolyDataID(POLY_TITLE_KEY_CONFIG)->poly);
+    keyConfigPoly.helpPoly->setPoly(&loadID.getPolyDataID(POLY_KEY_CONFIG_HELP)->poly);
     for (i = 0; i < cIdPolyOption_KeyConfig::BUTTON_MAX; i++) {
-        PolyData *poly = &loadID.getPolyDataID(i + 53)->poly;
+        PolyData *poly = &loadID.getPolyDataID(POLY_BUTTON + i)->poly;
         keyConfigPoly.buttonPoly[i]->setPoly(poly);
         copyVec(buttonUV[i], poly->ft.uv);
     }
-    confirmPoly.fadePoly->setPoly(&loadID.getPolyDataID(73)->poly);
-    confirmPoly.cursorPoly->setPoly(&loadID.getPolyDataID(74)->poly);
-    confirmPoly.boardPoly->setPoly(&loadID.getPolyDataID(72)->poly);
+    confirmPoly.fadePoly->setPoly(&loadID.getPolyDataID(POLY_FADE)->poly);
+    confirmPoly.cursorPoly->setPoly(&loadID.getPolyDataID(POLY_CONFIRM_CURSOR)->poly);
+    confirmPoly.boardPoly->setPoly(&loadID.getPolyDataID(POLY_BOARD)->poly);
     fadePriority = confirmPoly.fadePoly->GetPriority();
-    bgmBar.setPolyTemplete(&loadID.getPolyDataID(31)->poly, &loadID.getPolyDataID(32)->poly);
-    seBar.setPolyTemplete(&loadID.getPolyDataID(41)->poly, &loadID.getPolyDataID(42)->poly);
-    voiceBar.setPolyTemplete(&loadID.getPolyDataID(61)->poly, &loadID.getPolyDataID(62)->poly);
+    bgmBar.setPolyTemplete(&loadID.getPolyDataID(POLY_BGM_BAR)->poly, &loadID.getPolyDataID(POLY_BGM_BAR + 1)->poly);
+    seBar.setPolyTemplete(&loadID.getPolyDataID(POLY_SE_BAR)->poly, &loadID.getPolyDataID(POLY_SE_BAR + 1)->poly);
+    voiceBar.setPolyTemplete(&loadID.getPolyDataID(POLY_VOICE_BAR)->poly, &loadID.getPolyDataID(POLY_VOICE_BAR + 1)->poly);
     loadID.unload();
 }
 
@@ -948,7 +966,7 @@ void cOption::move_Cursor()
         confirmPoly.cursorPoly->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
         xywh[0] = cursorPos[0];
         xywh[1] = cursorPos[1];
-        confirmPoly.cursorPoly->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        confirmPoly.cursorPoly->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
     }
 }
 

@@ -9,6 +9,7 @@
 #include "cIdStrManager.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
+#include "cMemoryCard.h"
 #include "cPlCtrl.h"
 #include "cVram.h"
 #include "cWeaponSelect.h"
@@ -32,9 +33,9 @@ enum
     FILE_RESULT_ID = 0x12B,
     TEX_NUMBER = 0x21,
     TEX_OMIKUJI = 0x162,
-    TEX_PLAYER = 0x1EA, /* one for each character */
+    TEX_WEAPON = 0x1EA, /* the weapons of each character */
     TEX_NO_LOAD = 0x24D,
-    TEX_STAGE = 0x26C,  /* and for each stage */
+    TEX_STAGE = 0x26C,  /* the name of each stage */
     FILE_MSG = 0x4BE,
     FILE_MSG_REPLACE = 0x4BF,
     FILE_MSG_FONT = 0x4C0,
@@ -61,9 +62,9 @@ enum
     MSG_WINDOW_HELP = 40,
     MSG_ITEM = 100,
     MSG_WEAPON = 200, /* six for each character */
-    MSG_STAGE = 300,
+    MSG_SPECIAL_FAILED = 300, /* for each stage */
     MSG_ITEM_NAME = 400,
-    MSG_STAGE_SPECIAL = 500,
+    MSG_SPECIAL_DONE = 500,
     MSG_SKILL = 600,  /* eight for each character */
     MSG_LIFE_UP = 750,
     MSG_COMBO_UP = 751,
@@ -73,22 +74,25 @@ enum
 
 enum
 {
-    EXIT_END = 99,            /* exitStep */
+    RELEASE_END = 99,            /* exitStep */
+    UV_START = 0,             /* step of ss_w_prog_type08() */
+    UV_WAIT = 1,
+    UV_RUN = 2,
+    UV_FADE_OUT = 3,
     SHAKE_OFF = 0,            /* step of ss_w_prog_type05() */
     SHAKE_DELAY = 1,
     SHAKE_SWELL = 2,
     SHAKE_WAIT = 3,
     SHAKE_RUN = 4,
     SHAKE_STAY = 5,
-    COUNTRY_PART_1 = 0x5F,    /* the two parts of his countries */
-    COUNTRY_PART_2 = 0x7FA0,
     EXTRA_COUNTRY = 1 << 9,
-    OMIKUJI_NONE = 6,         /* cGame::omikujiType */
     ITEM_NONE = 0xFF,
     ITEM_EXP_SMALL = 80,      /* no items: experience */
     ITEM_EXP_LARGE = 81,
     VALUABLE_ITEM = 80        /* from here on: a row of ValuableTresureITEMData */
 };
+
+#define EXP_BAR_W 280.0f
 
 /* The arrow buttons */
 enum
@@ -104,6 +108,15 @@ enum
     TRESURE_LEVEL_MIN = 2,
     TRESURE_LEVEL_MAX = 3,
     TRESURE_IS_HIGH_RARE = 4 /* only of weapons: a level of 80 and more comes only half as often */
+};
+
+/* DecideTresureType00() */
+enum FIND
+{
+    FIND_WEAPON = 0,
+    FIND_ITEM = 1,
+    FIND_EXP_SMALL = 2,
+    FIND_EXP_LARGE = 3
 };
 
 /* And of ValuableTresureITEMData */
@@ -292,11 +305,11 @@ void cRoomResult::init()
         texManager.init(loadId.getTexHeader()->num);
         cGame *game = &Game;
         loadId.setNoLoadTexture(TEX_STAGE);
-        loadId.setNoLoadTexture(TEX_PLAYER);
+        loadId.setNoLoadTexture(TEX_WEAPON);
         if (game->omikujiType != OMIKUJI_NONE)
             loadId.setNoLoadTexture(TEX_OMIKUJI);
         loadId.loadReplaceTexture(TEX_STAGE, game->selectRoom + TEX_STAGE, &texManager);
-        loadId.loadReplaceTexture(TEX_PLAYER, game->selectPlayerNo + TEX_PLAYER - 1, &texManager);
+        loadId.loadReplaceTexture(TEX_WEAPON, game->selectPlayerNo + TEX_WEAPON - 1, &texManager);
         if (game->omikujiType != OMIKUJI_NONE)
             loadId.loadReplaceTexture(TEX_OMIKUJI, OmikujiTexData[game->omikujiType], &texManager);
     }
@@ -349,8 +362,8 @@ void cRoomResult::init()
     openNum = openRest;
     SetupItemStatus();
     for (i = 0; i < 4; i++) {
-        work[WORK_BACK + i].action = SS_ON;
-        work[WORK_BACK + i].timer = 0;
+        work[WORK_BOARD + i].action = SS_ON;
+        work[WORK_BOARD + i].timer = 0;
     }
     if (allBoxNum != 0) {
         moveStep = MOVE_OPEN;
@@ -365,9 +378,9 @@ void cRoomResult::init()
         work[WORK_HELP_NEXT].action = SS_ON;
         work[WORK_HELP_NEXT].timer = 0;
     }
-    work[WORK_TITLE].request = 1;
-    work[WORK_TITLE].action = SS_ON;
-    work[WORK_TITLE].timer = 0;
+    work[WORK_LEGEND_BACK].request = 1;
+    work[WORK_LEGEND_BACK].action = SS_ON;
+    work[WORK_LEGEND_BACK].timer = 0;
     isMsg = 0;
     msgPos = 0;
     letterFade.isOn = 0;
@@ -511,13 +524,13 @@ void cRoomResult::move()
             work[WORK_WEAPON_ATTR + i].request = 1;
             work[WORK_WEAPON_ATTR + i].action = SS_OFF;
         }
-        work[WORK_ITEM_KIND].action = SS_OFF;
-        work[WORK_ITEM_KIND].timer = 0;
-        work[WORK_WEAPON_KIND].request = 1;
-        work[WORK_WEAPON_KIND].action = SS_OFF;
-        work[WORK_WEAPON_KIND].timer = 0;
-        work[WORK_LEVEL_BACK].request = 1;
-        work[WORK_LEVEL_BACK].action = SS_OFF;
+        work[WORK_ITEM_LEVEL_TEXT].action = SS_OFF;
+        work[WORK_ITEM_LEVEL_TEXT].timer = 0;
+        work[WORK_WEAPON_LEVEL_TEXT].request = 1;
+        work[WORK_WEAPON_LEVEL_TEXT].action = SS_OFF;
+        work[WORK_WEAPON_LEVEL_TEXT].timer = 0;
+        work[WORK_LEVEL_TEXT].request = 1;
+        work[WORK_LEVEL_TEXT].action = SS_OFF;
         work[WORK_LEVEL].request = 1;
         work[WORK_LEVEL].action = SS_OFF;
         switch (tresure[cursor[0]].kind) {
@@ -532,15 +545,15 @@ void cRoomResult::move()
                 work[WORK_ITEM_LEVEL + tresure[cursor[0]].no].action = SS_ON;
                 work[WORK_ITEM_LEVEL + tresure[cursor[0]].no].timer = 0;
                 tresureLevel = tresure[cursor[0]].level;
-                work[WORK_LEVEL_BACK].request = 1;
-                work[WORK_LEVEL_BACK].action = SS_ON;
-                work[WORK_LEVEL_BACK].timer = 0;
+                work[WORK_LEVEL_TEXT].request = 1;
+                work[WORK_LEVEL_TEXT].action = SS_ON;
+                work[WORK_LEVEL_TEXT].timer = 0;
                 work[WORK_LEVEL].request = 1;
                 work[WORK_LEVEL].action = SS_ON;
                 work[WORK_LEVEL].timer = 0;
-                work[WORK_ITEM_KIND].action = SS_ON;
-                work[WORK_ITEM_KIND].timer = 0;
-                work[WORK_ITEM_KIND].kind = tresure[cursor[0]].no + 26;
+                work[WORK_ITEM_LEVEL_TEXT].action = SS_ON;
+                work[WORK_ITEM_LEVEL_TEXT].timer = 0;
+                work[WORK_ITEM_LEVEL_TEXT].kind = tresure[cursor[0]].no + 26;
             }
             work[WORK_ITEM].request = 1;
             work[WORK_ITEM].arg = tresure[cursor[0]].no;
@@ -554,19 +567,19 @@ void cRoomResult::move()
             msgNo += Game.selectPlayerNo * PL_WEAPON_MAX;
             msgPos = 2;
             msgTimer = 0;
-            work[WORK_WEAPON_HELP].request = 1;
-            work[WORK_WEAPON_HELP].action = SS_ON;
-            work[WORK_WEAPON_HELP].timer = 0;
+            work[WORK_WEAPON_LEVEL].request = 1;
+            work[WORK_WEAPON_LEVEL].action = SS_ON;
+            work[WORK_WEAPON_LEVEL].timer = 0;
             work[WORK_WEAPON_ATTR + tresure[cursor[0]].no].request = 1;
             work[WORK_WEAPON_ATTR + tresure[cursor[0]].no].action = SS_ON;
             work[WORK_WEAPON_ATTR + tresure[cursor[0]].no].timer = 0;
-            work[WORK_WEAPON_KIND].request = 1;
-            work[WORK_WEAPON_KIND].action = SS_ON;
-            work[WORK_WEAPON_KIND].timer = 0;
+            work[WORK_WEAPON_LEVEL_TEXT].request = 1;
+            work[WORK_WEAPON_LEVEL_TEXT].action = SS_ON;
+            work[WORK_WEAPON_LEVEL_TEXT].timer = 0;
             tresureLevel = tresure[cursor[0]].level;
-            work[WORK_LEVEL_BACK].request = 1;
-            work[WORK_LEVEL_BACK].action = SS_ON;
-            work[WORK_LEVEL_BACK].timer = 0;
+            work[WORK_LEVEL_TEXT].request = 1;
+            work[WORK_LEVEL_TEXT].action = SS_ON;
+            work[WORK_LEVEL_TEXT].timer = 0;
             work[WORK_LEVEL].request = 1;
             work[WORK_LEVEL].action = SS_ON;
             work[WORK_LEVEL].timer = 0;
@@ -643,7 +656,7 @@ void cRoomResult::move()
             rgba = rr_letter_color_data[data->color];
             if (letterFade.isOn)
                 rgba[3] = letterFade.alpha;
-            msgManager.drawMsgID(msgNo, data->x, data->y, data->scaleX, data->scaleY, rgba, 0x20, 0, cMsgManager::LINE_ALL);
+            msgManager.drawMsgID(msgNo, data->x, data->y, data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0, cMsgManager::LINE_ALL);
         }
     }
 }
@@ -672,27 +685,27 @@ void cRoomResult::score_move()
                     work[WORK_SCORE_BACK + i].alphaMax = 128.0f;
                 }
                 for (i = 0; i < 4; i++) {
-                    work[WORK_BACK + i].request = 1;
-                    work[WORK_BACK + i].timer = 0;
+                    work[WORK_BOARD + i].request = 1;
+                    work[WORK_BOARD + i].timer = 0;
                 }
                 for (i = 0; i < 2; i++) {
-                    work[WORK_LIST_BACK + i].request = 1;
-                    work[WORK_LIST_BACK + i].action = SS_FADE_OUT;
-                    work[WORK_LIST_BACK + i].timer = 0;
-                    work[WORK_LIST_BACK + i].alphaSpeed = 12.8f;
+                    work[WORK_MSG_BACK + i].request = 1;
+                    work[WORK_MSG_BACK + i].action = SS_FADE_OUT;
+                    work[WORK_MSG_BACK + i].timer = 0;
+                    work[WORK_MSG_BACK + i].alphaSpeed = 12.8f;
                 }
-                work[WORK_TITLE].request = 1;
-                work[WORK_TITLE].action = SS_FADE_OUT;
-                work[WORK_TITLE].timer = 0;
-                work[WORK_TITLE].alphaSpeed = 12.8f;
-                work[WORK_SCORE + 1].request = 1;
-                work[WORK_SCORE + 1].action = SS_FADE_OUT;
-                work[WORK_SCORE + 1].timer = 0;
-                work[WORK_SCORE + 1].alphaSpeed = 12.8f;
-                work[WORK_TRESURE_BACK].request = 1;
-                work[WORK_TRESURE_BACK].action = SS_FADE_OUT;
-                work[WORK_TRESURE_BACK].timer = 0;
-                work[WORK_TRESURE_BACK].alphaSpeed = 12.8f;
+                work[WORK_LEGEND_BACK].request = 1;
+                work[WORK_LEGEND_BACK].action = SS_FADE_OUT;
+                work[WORK_LEGEND_BACK].timer = 0;
+                work[WORK_LEGEND_BACK].alphaSpeed = 12.8f;
+                work[WORK_STAGE_NAME].request = 1;
+                work[WORK_STAGE_NAME].action = SS_FADE_OUT;
+                work[WORK_STAGE_NAME].timer = 0;
+                work[WORK_STAGE_NAME].alphaSpeed = 12.8f;
+                work[WORK_SPOILS_HEADING].request = 1;
+                work[WORK_SPOILS_HEADING].action = SS_FADE_OUT;
+                work[WORK_SPOILS_HEADING].timer = 0;
+                work[WORK_SPOILS_HEADING].alphaSpeed = 12.8f;
                 letterFade.action = SSLetterFade::FADE_OUT;
                 letterFade.isOn = 1;
                 letterFade.alpha = 128.0f;
@@ -718,14 +731,14 @@ void cRoomResult::score_move()
             break;
         case 2:
             isMsg = 0;
-            for (i = 0; i < 5; i++) {
+            for (i = 0; i < WORK_WEAPON_LEVEL + 1 - WORK_ITEM_LEVEL; i++) {
                 work[WORK_ITEM_LEVEL + i].request = 1;
                 work[WORK_ITEM_LEVEL + i].action = SS_RELEASE;
             }
-            work[WORK_ITEM_KIND].action = SS_OFF;
-            work[WORK_ITEM_KIND].timer = 0;
-            work[WORK_WEAPON_KIND].action = SS_OFF;
-            work[WORK_WEAPON_KIND].timer = 0;
+            work[WORK_ITEM_LEVEL_TEXT].action = SS_OFF;
+            work[WORK_ITEM_LEVEL_TEXT].timer = 0;
+            work[WORK_WEAPON_LEVEL_TEXT].action = SS_OFF;
+            work[WORK_WEAPON_LEVEL_TEXT].timer = 0;
             for (i = 0; i < TRESURE_MAX; i++) {
                 work[WORK_BOX_WEAPON + i].request = 1;
                 work[WORK_BOX_WEAPON + i].action = SS_RELEASE;
@@ -784,7 +797,7 @@ void cRoomResult::score_move()
             moveSubStep = 0;
             timer = 30;
             openRest = 0;
-            for (i = 0; i < 38; i++) {
+            for (i = 0; i < WORK_EQUIP - WORK_SCORE_TEXT; i++) {
                 work[WORK_SCORE_TEXT + i].request = 1;
                 work[WORK_SCORE_TEXT + i].action = SS_ON;
             }
@@ -796,28 +809,28 @@ void cRoomResult::score_move()
                 }
             }
             Correct_TotalScorePos();
-            for (i = 0; i < 17; i++) {
+            for (i = 0; i <= WORK_LAST_NUMBER - WORK_SCORE_NUMBER; i++) {
                 work[WORK_SCORE_NUMBER + i].request = 1;
                 work[WORK_SCORE_NUMBER + i].action = SS_ON;
             }
             for (i = 0; i < PLUS_ITEM_MAX; i++) {
                 switch (equipExp[i].flag) {
                 case 1:
-                    work[WORK_EQUIP_EXP + i].request = 1;
-                    work[WORK_EQUIP_EXP + i].action = SS_ON;
+                    work[WORK_EQUIP_BONUS + i].request = 1;
+                    work[WORK_EQUIP_BONUS + i].action = SS_ON;
                     break;
                 case 0:
-                    work[WORK_EQUIP_NONE + i].request = 1;
-                    work[WORK_EQUIP_NONE + i].action = SS_ON;
+                    work[WORK_EQUIP_FAILED + i].request = 1;
+                    work[WORK_EQUIP_FAILED + i].action = SS_ON;
                     break;
                 }
             }
-            work[WORK_STAGE].request = 1;
-            work[WORK_STAGE].action = SS_ON;
+            work[WORK_SPECIAL].request = 1;
+            work[WORK_SPECIAL].action = SS_ON;
             if (isSpecial)
-                work[WORK_STAGE].dataNo = Game.selectRoom + MSG_STAGE_SPECIAL;
+                work[WORK_SPECIAL].dataNo = Game.selectRoom + MSG_SPECIAL_DONE;
             else
-                work[WORK_STAGE].dataNo = Game.selectRoom + MSG_STAGE;
+                work[WORK_SPECIAL].dataNo = Game.selectRoom + MSG_SPECIAL_FAILED;
             work[WORK_DIFFICULTY].request = 1;
             work[WORK_DIFFICULTY].action = SS_ON;
             work[WORK_DIFFICULTY].dataNo = Game.GetRealDifficulty() + MSG_DIFFICULTY;
@@ -871,8 +884,8 @@ void cRoomResult::score_move()
                 bar->w = barW;
                 goto end; /* FAKE: the two ends of the counting share their code */
             }
-            if (barW >= 280.0f)
-                barW = 280.0f;
+            if (barW >= EXP_BAR_W)
+                barW = EXP_BAR_W;
             bar = &work[WORK_EXP_BAR];
             bar->w = barW;
             countExp += countSpeed;
@@ -888,7 +901,7 @@ void cRoomResult::score_move()
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_LEVEL, 0);
                 if (countLevel >= PL_LEVEL_MAX - 1) {
                     moveSubStep = COUNT_LEVEL_MAX;
-                    barW = 280.0f;
+                    barW = EXP_BAR_W;
                     bar = &work[WORK_EXP_BAR];
                     bar->w = barW;
                 } else {
@@ -956,7 +969,7 @@ void cRoomResult::score_move()
             rgba = rr_letter_color_data[data->color];
             if (letterFade.isOn)
                 rgba[3] = letterFade.alpha;
-            msgManager.drawMsgID(msgNo, data->x, data->y, data->scaleX, data->scaleY, rgba, 0x20, 0, cMsgManager::LINE_ALL);
+            msgManager.drawMsgID(msgNo, data->x, data->y, data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0, cMsgManager::LINE_ALL);
         }
     }
 }
@@ -999,7 +1012,7 @@ void cRoomResult::Correct_TotalScorePos()
         }
     }
     w = figures * (24.0f * 0.6f);
-    work[WORK_TOTAL_PLUS].pos.x -= w;
+    work[WORK_TOTAL_SIGNS].pos.x -= w;
     work[WORK_TOTAL].speed.x = -w;
     work[WORK_TOTAL + 1].speed.x = -(w + 10.0f);
 }
@@ -1019,20 +1032,20 @@ f32 cRoomResult::Setup1stExpBar(u32 exp, u8 level)
     f32 value[2]; /* the whole bar, its part */
 
     if (level >= PL_LEVEL_MAX - 1)
-        return 280.0f;
+        return EXP_BAR_W;
     if (exp == Game.levelData[Game.selectPlayerNo][level].exp)
         return 0.0f;
     if (level == 0) {
         value[1] = exp;
         value[0] = Game.levelData[Game.selectPlayerNo][level].exp;
-        expBarScale = 280.0f / value[0];
+        expBarScale = EXP_BAR_W / value[0];
         return expBarScale * value[1];
     }
     value[1] = exp - Game.levelData[Game.selectPlayerNo][level - 1].exp;
-    expBarScale = 280.0f / (Game.levelData[Game.selectPlayerNo][level].exp - Game.levelData[Game.selectPlayerNo][level - 1].exp);
+    expBarScale = EXP_BAR_W / (Game.levelData[Game.selectPlayerNo][level].exp - Game.levelData[Game.selectPlayerNo][level - 1].exp);
     value[0] = expBarScale * value[1];
-    if (value[0] >= 280.0f)
-        value[0] = 280.0f;
+    if (value[0] >= EXP_BAR_W)
+        value[0] = EXP_BAR_W;
     return value[0];
 }
 
@@ -1095,8 +1108,8 @@ void cRoomResult::exit()
             work[WORK_BUTTON].action = SS_FADE_IN;
             work[WORK_BUTTON].timer = 0;
             for (i = 0; i < 5; i++) {
-                work[WORK_STAGE + i].request = 1;
-                work[WORK_STAGE + i].action = SS_OFF;
+                work[WORK_SPECIAL + i].request = 1;
+                work[WORK_SPECIAL + i].action = SS_OFF;
             }
             SndSE.seReq2D(Game.get_core0BankNo(), SE_WINDOW, 0);
             Game.expBarW = work[WORK_EXP_BAR].w;
@@ -1160,14 +1173,14 @@ void cRoomResult::exit()
                 if (Game.gameMode == cGame::GAME_MODE_FREE) {
                     exitStep = 0;
                     Game.set_routine_1_next(cGame::R1_MEMORY_CARD);
-                    Game.memoryCardMode = 0;
+                    Game.memoryCardMode = cMemoryCard::MODE_RESULT;
                 } else if (CheckMissionAccomplishment() == 1) {
                     Game.set_routine_1_next(cGame::R1_MISSION_ACCOMPLISHMENT);
                 } else {
                     step = STEP_RELEASE;
                     exitStep = 0;
                     Game.set_routine_1_next(cGame::R1_MEMORY_CARD);
-                    Game.memoryCardMode = 0;
+                    Game.memoryCardMode = cMemoryCard::MODE_RESULT;
                 }
             }
             break;
@@ -1234,7 +1247,7 @@ void cRoomResult::release()
         /* fall through */
     case 1:
         if (blackOut.state == SSBlackOut::STATE_END) {
-            exitStep = EXIT_END;
+            exitStep = RELEASE_END;
             if (isAborted)
                 Game.ResetIDWork();
             effect_sys.eff_del(EFFECT_BOX_OPEN, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
@@ -1259,7 +1272,7 @@ void cRoomResult::release()
                     }
                 }
             }
-            for (i = 0; i < 25; i++) {
+            for (i = 0; i < 25; i++) { /* the numbers, and one part more than there is */
                 work[WORK_ITEM_LEVEL + i].request = 1;
                 work[WORK_ITEM_LEVEL + i].action = SS_RELEASE;
             }
@@ -1267,7 +1280,7 @@ void cRoomResult::release()
             commonRelease();
         }
         break;
-    case EXIT_END:
+    case RELEASE_END:
         break;
     default:
         move_ss_work();
@@ -1436,16 +1449,16 @@ void cRoomResult::ss_w_SetCenter(SSWk *wk)
 {
     switch (wk->polyKind) {
     case SS_POLY_4F:
-        poly4F[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4F[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4FT:
-        poly4FT[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4FT[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4G:
-        poly4G[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4G[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4GT:
-        poly4GT[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4GT[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     }
 }
@@ -1726,7 +1739,7 @@ void cRoomResult::ss_w_prog_type01(SSWk *wk)
                 wk->disp = 1;
                 FadeOut_Alpha(wk, 128.0f);
                 ss_w_DrawOn(wk->polyKind, wk->polyNo);
-                if (wk->kind == 99)
+                if (wk->kind == SS_KIND_SOUND)
                     SndSE.seReq2D(Game.get_core0BankNo(), SE_LETTER, 0);
             }
             break;
@@ -2205,11 +2218,11 @@ void cRoomResult::ss_w_prog_type08(SSWk *wk)
         return;
     }
     switch (wk->step) {
-    case 0:
-        wk->step = 1;
+    case UV_START:
+        wk->step = UV_WAIT;
         wk->subStep = 0;
         /* fall through */
-    case 1:
+    case UV_WAIT:
         if (wk->action == SS_OFF)
             return;
         if (wk->subStep == 0 && (pad.trg & (SCE_PADstart | SCE_PADRdown))) {
@@ -2235,11 +2248,11 @@ void cRoomResult::ss_w_prog_type08(SSWk *wk)
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
         }
         return;
-    case 2:
+    case UV_RUN:
         if (wk->request) {
             switch (wk->action) {
             case SS_FADE_OUT:
-                wk->step = 3;
+                wk->step = UV_FADE_OUT;
                 wk->action = SS_OFF;
                 wk->alpha = 128.0f;
                 wk->alphaSpeed = 6.4f;
@@ -2255,11 +2268,11 @@ void cRoomResult::ss_w_prog_type08(SSWk *wk)
             }
         }
         break;
-    case 3:
+    case UV_FADE_OUT:
         FadeOut_Alpha(wk, wk->alpha);
         wk->alpha -= wk->alphaSpeed;
         if (wk->alpha <= 0.0f) {
-            wk->step = 0;
+            wk->step = UV_START;
             wk->use = 0;
             ss_w_Release(wk->polyKind, wk->polyNo);
             wk->disp = 0;
@@ -2514,7 +2527,7 @@ void cRoomResult::ss_w_prog_type50(SSWk *wk)
             rgba = rr_letter_color_data[data->color];
             if (letterFade.isOn)
                 rgba[3] = letterFade.alpha;
-            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, 0x20, 0,
+            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0,
                                  cMsgManager::LINE_ALL);
         }
         break;
@@ -2695,7 +2708,7 @@ void cRoomResult::ss_w_prog_type52(SSWk *wk)
                 break;
             }
             rgba = rr_letter_color_data[0];
-            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, 0x20, 0,
+            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0,
                                  cMsgManager::LINE_ALL);
         }
         break;
@@ -2962,13 +2975,13 @@ int cRoomResult::BGmove_XY(BGWk *wk)
     return rest;
 }
 
-/* Sheets 5 to 9 move out (0) or back in (1). */
+/* Sheets 5 to 9 move out or back in: MOVE_BG. */
 void cRoomResult::SetupMoveBG(u8 kind)
 {
     s16 i;
 
     switch (kind) {
-    case 0:
+    case MOVE_BG_OUT:
         for (i = 5; i < 10; i++) {
             bg[i].request = 1;
             bg[i].action = BG_ACTION_MOVE;
@@ -2977,7 +2990,7 @@ void cRoomResult::SetupMoveBG(u8 kind)
         }
         bg[9].kind = BG_SLIDE_WIDE_TAB_OUT;
         break;
-    case 1:
+    case MOVE_BG_IN:
         for (i = 5; i < 10; i++) {
             bg[i].request = 1;
             bg[i].action = BG_ACTION_MOVE;
@@ -3099,7 +3112,7 @@ void cRoomResult::SetupTresureDetail(u8 isRare, u8 no, u8 row)
     u16 num;
 
     switch (DecideTresureType00(TresureDataTypeData[Game.selectRoom], isRare)) {
-    case 0:
+    case FIND_WEAPON:
         for (i = 0; i < 5; i++) {
             rnd = Rnd();
             if ((u16)rnd < TresureWEAPONData[row][i][TRESURE_RATE]) {
@@ -3127,7 +3140,7 @@ void cRoomResult::SetupTresureDetail(u8 isRare, u8 no, u8 row)
             }
         }
         break;
-    case 1:
+    case FIND_ITEM:
         rnd = Rnd();
         for (i = 0; i < 7; i++) {
             if ((u16)rnd < TresureITEMData[row][i][TRESURE_RATE]) {
@@ -3174,14 +3187,14 @@ void cRoomResult::SetupTresureDetail(u8 isRare, u8 no, u8 row)
             }
         }
         break;
-    case 2:
+    case FIND_EXP_SMALL:
         tresure[no].kind = TRESURE_EXP;
         tresure[no].no = ITEM_EXP_SMALL;
         tresure[no].level = 1;
         expSmallNum++;
         tresureState[no] = TRESURE_IS_EXP;
         break;
-    case 3:
+    case FIND_EXP_LARGE:
         tresure[no].kind = TRESURE_EXP;
         tresure[no].no = ITEM_EXP_LARGE;
         tresure[no].level = 1;
@@ -3540,7 +3553,7 @@ void cRoomResult::CheckWeaponLV()
 void cRoomResult::CheckItemLV()
 {
     for (s16 i = 0; i < PLUS_ITEM_MAX; i++) {
-        if (SELECT_PLAYER.item[i] != 0xFF)
+        if (SELECT_PLAYER.item[i] != ITEM_NONE)
             SELECT_PLAYER.item[i] = Game.data.itemLevel[SELECT_PLAYER.item[i]];
     }
 }

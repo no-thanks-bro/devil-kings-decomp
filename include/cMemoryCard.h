@@ -13,47 +13,11 @@ class cIdPoly4FT;
 class cIdPoly4GT;
 
 /* The tables of the screen (cMemoryCard_data) */
-
-struct SSBgSpeedData
-{
-    f32 targetX; /* 0x00 */
-    f32 targetY; /* 0x04 */
-    f32 speedX;  /* 0x08 */
-    f32 addX;    /* 0x0C */
-    f32 speedY;  /* 0x10 */
-    f32 addY;    /* 0x14 */
-};
-
-/* Where a text stands. */
-struct SSLetterPosData
-{
-    f32 x;       /* 0x00 */
-    f32 y;       /* 0x04 */
-    f32 scaleX;  /* 0x08 */
-    f32 scaleY;  /* 0x0C */
-    u8 color;    /* 0x10: in mc_letter_color_data */
-};
-
-/* Where a number stands. */
-struct SSNumericalPosData
-{
-    f32 x;       /* 0x00 */
-    f32 y;       /* 0x04 */
-    f32 scaleX;  /* 0x08 */
-    f32 scaleY;  /* 0x0C */
-    u8 color;    /* 0x10 */
-    bool right;  /* 0x14: it ends at x */
-    int digits;  /* 0x18 */
-    u32 center;  /* 0x1C */
-    int pri;     /* 0x20: GUESS: as in SSNumberData; not used by any function */
-    u16 polyNum; /* 0x24 */
-};
-
 extern SSPolyData memory_card_poly_data[];
-extern SSBgSpeedData mc_type03_speed_data[]; /* named after ss_w_prog_type03(), but nothing uses it */
-extern SSBgSpeedData mc_BG_speed_data[];
-extern SSLetterPosData mc_letter_pos_data[];
-extern SSNumericalPosData mc_numerical_pos_data[];
+extern SSMoveData mc_type03_speed_data[]; /* named after ss_w_prog_type03(), but nothing uses it */
+extern SSMoveData mc_BG_speed_data[];
+extern SSLetterData mc_letter_pos_data[];
+extern SSNumberData mc_numerical_pos_data[];
 extern f32 mc_letter_color_data[][4];
 
 extern u8 FirstCountryNum[]; /* the country in which each character begins */
@@ -116,6 +80,12 @@ public:
         ANSWER_NONE = 0,
         ANSWER_YES = 1,
         ANSWER_NO = 2
+    };
+    enum CARD_STATE
+    {
+        CARD_NONE = 0,
+        CARD_EXISTS = 1,
+        CARD_CHECKING = 2 /* not known yet */
     };
     enum
     {
@@ -231,7 +201,7 @@ public:
     u8 field_0x116d;              /* 0x116D: only set to 0 */
     u8 field_0x116e;              /* 0x116E: not used by any function */
     u8 isNoSave;                  /* 0x116F: 1 = the player does not want to save or load */
-    int cardState;                /* 0x1170: 0 = there is none, 1 = there is one, 2 = not known yet */
+    int cardState;                /* 0x1170: CARD_STATE */
     u8 field_0x1174[3];           /* 0x1174: not used by any function */
     u8 isReset;                   /* 0x1177: the data goes back to what was saved */
     /* size 0x1180 */

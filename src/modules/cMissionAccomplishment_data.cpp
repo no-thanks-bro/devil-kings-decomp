@@ -168,7 +168,7 @@ SSLetterData ma_letter_pos_data[] = {
     { 442.0f, 355.0f, 1.0f, 1.0f, 0 }
 };
 
-/* GUESS: where the messages stand; nothing reads it, the same table of cRoomResult does that */
+/* Where the messages stand. Nothing reads it: this screen has none; as rr_msg_pos_data */
 SSLetterData ma_msg_pos_data[] = {
     { 30.0f, 392.0f, 1.0f, 1.0f, 0 },
     { 140.0f, 412.0f, 1.0f, 1.0f, 0 },
@@ -248,7 +248,7 @@ u32 ma_ItemTexData[] = {
     18, 19, 20, 21, 22, 23, 24, 25, 26, 4, 0
 };
 
-/* GUESS: points for each item; nothing reads it */
+/* GUESS: points for each item, as many as there are; nothing reads it, what they are for is not known */
 int ma_ItemScoreData[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -260,13 +260,13 @@ int ma_ItemScoreData[] = {
     0, 0, 0, 0, 0, 10000, 0, 0, 0, 0
 };
 
-/* GUESS: the special bonus, as in cRoomResult; nothing reads it */
+/* The experience for the special bonus, as rr_SpcialBonusData; nothing reads it */
 int ma_SpcialBonusData[] = {
     3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000,
     3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 0
 };
 
-/* GUESS: the pictures of the animations, as in cRoomResult; nothing reads it */
+/* The pictures of the animations, the same as rr_uv_anime_data; nothing reads it */
 SSUVData ma_uv_anime_data[][4] = {
     {
         { 3, 0, 0, 6 },

@@ -68,6 +68,29 @@ enum
     PART_ILLUST_MAX = 2 /* partNo: behind it are the voices */
 };
 
+/* loadStep of load_RealTimeTexture_2() */
+enum
+{
+    LOAD_INIT = 0,
+    LOAD_REQUEST = 1,
+    LOAD_WAIT = 2
+};
+
+/* illustStep, foldStep and alphaStep */
+enum
+{
+    ILLUST_STAND = 0,
+    ILLUST_MOVE = 1,
+    FOLD_START = 0,
+    FOLD_NARROW = 1,
+    FOLD_FLAT = 2,
+    FOLD_END = 3,
+    ALPHA_NONE = 0,
+    ALPHA_START = 1,
+    ALPHA_FADE = 2,
+    ALPHA_BACK = 3 /* as before */
+};
+
 /* The pictures of the menu */
 enum
 {
@@ -1223,22 +1246,22 @@ void cGallery::Draw_RealTimeTexture(u32 row)
 void cGallery::load_RealTimeTexture_2()
 {
     switch (loadStep) {
-    case 0:
+    case LOAD_INIT:
         Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
         get_Realtime_TexNumber(loadOrder);
         faceNum = 0;
         loadManager.init();
         loadStep++;
-    case 1:
+    case LOAD_REQUEST:
         loadNo = loadOrder[faceNum];
         loadManager.registTexture(RealTime_Tex_tbl[loadNo], loadNo + TEXTURE_FACE, 5);
         loadStep++;
-    case 2:
+    case LOAD_WAIT:
         loadManager.loading();
         if (loadManager.isLoadEnd(loadNo + TEXTURE_FACE) == 1) {
             faceNum++;
             if (faceNum < CHARA_MAX) {
-                loadStep = 1;
+                loadStep = LOAD_REQUEST;
             } else {
                 loadStep++;
                 Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
@@ -1268,16 +1291,16 @@ void cGallery::set_moveIllust(s8 no, u8 isLeft)
     VEC xywh;
     VEC uv;
 
-    illustStep = 1;
+    illustStep = ILLUST_MOVE;
     get_CharaId(cursor);
     if (isLeft)
         dir = -1.0f;
     poly[illust[no].left]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
     xywh[0] = dir * 512.0f + 256.0f;
-    poly[illust[no].left]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    poly[illust[no].left]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
     poly[illust[no].right]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
     xywh[0] = dir * 512.0f + 256.0f;
-    poly[illust[no].right]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    poly[illust[no].right]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
     poly[illust[no].left]->DrawOn();
     poly[illust[no].right]->DrawOn();
     illustSpeed = -(dir * 30.0f);
@@ -1292,16 +1315,16 @@ void cGallery::set_moveIllust(s8 no, u8 isLeft)
 void cGallery::move_Illust()
 {
     switch (illustStep) {
-    case 0:
+    case ILLUST_STAND:
         break;
-    case 1:
+    case ILLUST_MOVE:
         change_pos(illust[partNoOld].left, illustSpeed, POS_NO_END);
         change_pos(illust[partNoOld].right, illustSpeed, POS_NO_END);
         change_pos(illust[partNo].left, illustSpeed, 256.0f);
         if (change_pos(illust[partNo].right, illustSpeed, 256.0f)) {
             poly[illust[partNoOld].left]->DrawOff();
             poly[illust[partNoOld].right]->DrawOff();
-            illustStep = 0;
+            illustStep = ILLUST_STAND;
             isIllustMove = 0;
         }
         break;
@@ -1329,7 +1352,7 @@ int cGallery::change_pos(u16 no, f32 speed, f32 end)
             }
         }
     }
-    poly[no]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    poly[no]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
     return isReached;
 }
 
@@ -1341,7 +1364,7 @@ void cGallery::Draw_Illust(u16 no)
         poly[illust[i].left]->DrawOff();
         poly[illust[i].right]->DrawOff();
     }
-    if (illust[no].kind) {
+    if (illust[no].isUsed) {
         poly[illust[no].left]->DrawOn();
         poly[illust[no].right]->DrawOn();
     }
@@ -1358,16 +1381,16 @@ void cGallery::set_Illust()
 
     illustNum = chara_Illust_tbl[get_CharaId(cursor)].num;
     if (illustNum == 4) {
-        illust[0].kind = 1;
+        illust[0].isUsed = 1;
         illust[0].left = 6;
         illust[0].right = 7;
-        illust[1].kind = 1;
+        illust[1].isUsed = 1;
         illust[1].left = 15;
         illust[1].right = 8;
-        illust[2].kind = 1;
+        illust[2].isUsed = 1;
         illust[2].left = 9;
         illust[2].right = 10;
-        illust[3].kind = 1;
+        illust[3].isUsed = 1;
         illust[3].left = 17;
         illust[3].right = 14;
         return;
@@ -1375,7 +1398,7 @@ void cGallery::set_Illust()
     for (i = 0; i < illustNum; i++) {
         switch (chara_Illust_tbl[get_CharaId(cursor)].illust[i].kind) {
         case 1:
-            illust[i].kind = 1;
+            illust[i].isUsed = 1;
             if (i == 0)
                 illust[0].left = 6;
             else
@@ -1383,7 +1406,7 @@ void cGallery::set_Illust()
             illust[i].right = i + 7;
             break;
         case 2:
-            illust[i].kind = 1;
+            illust[i].isUsed = 1;
             if (i == 0)
                 illust[0].left = 9;
             else
@@ -1391,7 +1414,7 @@ void cGallery::set_Illust()
             illust[i].right = i + 10;
             break;
         case 3:
-            illust[i].kind = 1;
+            illust[i].isUsed = 1;
             if (i == 0)
                 illust[0].left = 12;
             else
@@ -1401,7 +1424,7 @@ void cGallery::set_Illust()
         }
     }
     for (; i < ILLUST_MAX; i++)
-        illust[i].kind = 0;
+        illust[i].isUsed = 0;
 }
 
 void cGallery::Gallery_Movie()
@@ -1667,7 +1690,7 @@ void cGallery::reset_effect_music()
             xywh[2] = 256.0f;
             xywh[3] = 32.0f;
         }
-        poly[i + MUSIC_POLY_EFFECT]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly[i + MUSIC_POLY_EFFECT]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
         poly[i + MUSIC_POLY_EFFECT]->DrawOff();
     }
     effectTimer = 0;
@@ -2083,7 +2106,7 @@ void cGallery::change_Draw_Profile()
     }
     poly[LIST_POLY_BAR]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
     xywh[1] = cursor * barStep + 84.0f;
-    poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
 }
 
 void cGallery::change_Draw_Movie()
@@ -2113,7 +2136,7 @@ void cGallery::change_Draw_Movie()
     }
     poly[LIST_POLY_BAR]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
     xywh[1] = cursor * barStep + 84.0f;
-    poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
 }
 
 void cGallery::change_Draw_Music()
@@ -2155,7 +2178,7 @@ void cGallery::change_Draw_Music()
             effectXywh[2] = 256.0f;
             effectXywh[3] = 32.0f;
         }
-        poly[i + MUSIC_POLY_EFFECT]->set_XYWH(effectXywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly[i + MUSIC_POLY_EFFECT]->set_XYWH(effectXywh, NULL, NULL, -1, -1, -1);
         poly[i + MUSIC_POLY_EFFECT]->DrawOff();
         s8 ten = (rowNo[i] + 1) / 10;
         s8 one = (rowNo[i] + 1) % 10;
@@ -2172,7 +2195,7 @@ void cGallery::change_Draw_Music()
     }
     poly[LIST_POLY_BAR]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
     xywh[1] = cursor * barStep + 84.0f;
-    poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
 }
 
 void cGallery::change_Draw_Stage()
@@ -2197,7 +2220,7 @@ void cGallery::change_Draw_Stage()
     }
     poly[LIST_POLY_BAR]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
     xywh[1] = cursor * barStep + 84.0f;
-    poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
 }
 
 void cGallery::set_BarPos(u32 no, f32 pos)
@@ -2206,7 +2229,7 @@ void cGallery::set_BarPos(u32 no, f32 pos)
 
     poly[no]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
     xywh[1] = pos * barStep + 84.0f;
-    poly[no]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    poly[no]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
 }
 
 /* Which rows of a list with max rows stand on the screen: num of them, the first one is before in front of the cursor. */
@@ -2340,23 +2363,23 @@ int cGallery::move_Polygon(u32 no)
     VEC xywh;
 
     switch (foldStep) {
-    case 0:
+    case FOLD_START:
         poly[no]->get_XYWH(xywhKeep, NULL, NULL, NULL, NULL, NULL);
         poly[no]->SetBlendType(cIdObject::BLEND_ADD);
         waitCount = 3;
         foldStep++;
         break;
-    case 1:
+    case FOLD_NARROW:
         poly[no]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
         xywh[2] *= 0.95f;
         xywh[3] *= 1.1f;
-        poly[no]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly[no]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
         if (waitCount)
             waitCount--;
         else
             foldStep++;
         break;
-    case 2:
+    case FOLD_FLAT:
         poly[no]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
         xywh[2] *= 1.1f;
         xywh[3] *= 0.75f;
@@ -2364,13 +2387,13 @@ int cGallery::move_Polygon(u32 no)
             xywh[3] = 0.0f;
             foldStep++;
         }
-        poly[no]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly[no]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
         break;
-    case 3:
+    case FOLD_END:
         poly[no]->SetBlendType(cIdObject::BLEND_ALPHA);
-        poly[no]->set_XYWH(xywhKeep, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly[no]->set_XYWH(xywhKeep, NULL, NULL, -1, -1, -1);
         poly[no]->DrawOff();
-        foldStep = 0;
+        foldStep = FOLD_START;
         return 1;
     }
     return 0;
@@ -2432,7 +2455,7 @@ int cGallery::ck_PlayingVoice()
 
 void cGallery::set_PolyAlpha()
 {
-    alphaStep = 1;
+    alphaStep = ALPHA_START;
 }
 
 /* The picture grows and fades, twice. Returns 0 when nothing moves. */
@@ -2442,9 +2465,9 @@ int cGallery::move_PolyAlpha(u32 no)
     VEC rgba;
 
     switch (alphaStep) {
-    case 0:
+    case ALPHA_NONE:
         return 0;
-    case 1:
+    case ALPHA_START:
         poly[no]->get_XYWH(xywhKeep, NULL, NULL, NULL, NULL, NULL);
         poly[no]->GetRgba(rgba);
         rgba[3] = 127.0f;
@@ -2452,11 +2475,11 @@ int cGallery::move_PolyAlpha(u32 no)
         waitCount = 1;
         alphaStep++;
         break;
-    case 2:
+    case ALPHA_FADE:
         poly[no]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
         xywh[2] += 1.0f;
         xywh[3] += 1.0f;
-        poly[no]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly[no]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
         poly[no]->GetRgba(rgba);
         rgba[3] -= 8.0f;
         if (rgba[3] < 0.0f) {
@@ -2465,15 +2488,15 @@ int cGallery::move_PolyAlpha(u32 no)
         }
         poly[no]->SetRgba(rgba);
         break;
-    case 3:
-        poly[no]->set_XYWH(xywhKeep, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    case ALPHA_BACK:
+        poly[no]->set_XYWH(xywhKeep, NULL, NULL, -1, -1, -1);
         poly[no]->GetRgba(rgba);
         rgba[3] = 127.0f;
         poly[no]->SetRgba(rgba);
         if (waitCount == 0) {
-            alphaStep = 0;
+            alphaStep = ALPHA_NONE;
         } else {
-            alphaStep = 2;
+            alphaStep = ALPHA_FADE;
             waitCount--;
         }
         break;
@@ -2516,7 +2539,7 @@ int cGallery::move_PolyAlpha2(u32 no)
         xywh[1] = pos[no - MUSIC_POLY_EFFECT][1];
     }
     poly[no]->SetRgba(rgba);
-    poly[no]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+    poly[no]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
     return 0;
 }
 

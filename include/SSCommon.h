@@ -73,6 +73,12 @@ enum SS_FLAG
     SS_FLAG_BRIGHT = 1 << 3 /* gets its full brightness back behind a pause */
 };
 
+/* SSWk::kind of the parts that only appear and fade */
+enum SS_KIND
+{
+    SS_KIND_SOUND = 99 /* a sound is heard when it appears */
+};
+
 /* A row of the table with the parts of a screen. */
 struct SSPolyData
 {
@@ -116,6 +122,13 @@ enum BG_SLIDE
     BG_SLIDE_TAB_IN = 3,
     BG_SLIDE_WIDE_TAB_OUT = 4, /* by 90 */
     BG_SLIDE_WIDE_TAB_IN = 5
+};
+
+/* SetupMoveBG() */
+enum MOVE_BG
+{
+    MOVE_BG_OUT = 0,
+    MOVE_BG_IN = 1
 };
 
 /* A sheet that the parts of a screen lie on and move with. */
@@ -198,7 +211,7 @@ struct SSUVData
 /* A bar in one colour. */
 struct SSBarData
 {
-    f32 pos[3]; /* 0x0: GUESS: its place on the screen and its depth, as the GS counts them; nothing reads it */
+    f32 pos[3]; /* 0x0: GUESS: a place and a depth as the GS counts them; nothing reads it, and no bar is seen there */
     u32 color; /* 0xC */
 };
 
@@ -229,7 +242,7 @@ struct SSBlackOut
     u8 kind;       /* 0x01 */
     u8 state;      /* 0x02 */
     u8 isBusy;     /* 0x03 */
-    u8 isMovie;    /* 0x04: GUESS: a movie runs behind it; no function reads it */
+    u8 field_0x04; /* 0x04: 0 or 1, set with step at some fades; no function reads it */
     s16 timer;     /* 0x06 */
     s16 musicTimer; /* 0x08: until the music is silent */
     int alpha;     /* 0x0C */

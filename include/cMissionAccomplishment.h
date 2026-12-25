@@ -61,19 +61,19 @@ public:
     /* The places in work[] */
     enum WORK_NO
     {
-        WORK_BATTLE = 3,         /* 8: GUESS: the headings of the battles */
-        WORK_TOTAL = 12,         /* GUESS */
-        WORK_13 = 13,
-        WORK_EXP_BAR = 16,       /* GUESS */
-        WORK_BATTLE_SCORE = 17,  /* 2 for each battle and 2 for the sum */
-        WORK_TOTAL_SCORE = 33,
-        WORK_MAP = 35,           /* GUESS: the ground of the map */
+        WORK_STAGE_NAME = 3,     /* 8: where the battles were */
+        WORK_TOTAL = 12,         /* "Total" */
+        WORK_FACE = 13,          /* his face and name */
+        WORK_EXP_BAR = 16,
+        WORK_BATTLE_TEXT = 17,   /* 2 for each battle and 2 for the sum: the signs of the time and "Kills" */
+        WORK_TOTAL_TEXT = 33,
+        WORK_MAP = 35,           /* the ground of the map */
         WORK_COUNTRY = 36,       /* 15 */
-        WORK_NAME_BACK = 67,     /* GUESS */
-        WORK_NAME = 68,          /* GUESS */
-        WORK_STAMP = 69,         /* 2: pictures that come in and shake */
+        WORK_FIGURE = 67,        /* the character */
+        WORK_NAME = 68,          /* and his name */
+        WORK_TOTAL_CONQUEST = 69, /* 2: the words "Total" and "Conquest", they come in and shake */
         WORK_LEVEL_BAR = 71,     /* 3: life, attack, defence */
-        WORK_NAME_SHADOW = 76,   /* GUESS */
+        WORK_FIGURE_BACK = 76,   /* as large as the screen, behind the character */
         WORK_GAUGE = 77,         /* 3: the same with weapon and items */
         WORK_STATUS = 80,        /* 5 numbers: level, combo stock, life, attack, defence */
         WORK_BATTLE_TIME = 85,   /* 4 for each battle and 4 for the sum */
@@ -164,7 +164,7 @@ public:
     u8 exitStep;                             /* 0x534: of exit() and release() */
     u8 exitSubStep;                          /* 0x535 */
     u8 moveStep;                             /* 0x536: of move() and score_move() */
-    u8 moveSubStep;                          /* 0x537: GUESS: nothing reads it */
+    u8 moveSubStep;                          /* 0x537: only set to 0 */
     u8 field_0x538[8];
     SSWk work[WORK_MAX];                     /* 0x540 */
     BGWk bg[BG_MAX];                         /* 0xE2A0 */
@@ -189,7 +189,7 @@ public:
     u8 field_0xfa20[0x12];
     s16 timer;                               /* 0xFA32: of move() and score_move() */
     u8 field_0xfa34[0xA0];
-    f32 addExp;                              /* 0xFAD4: GUESS: experience that still comes on top */
+    f32 addExp;                              /* 0xFAD4: experience that still comes on top; nothing sets it, cRoomResult has given it already */
     u8 field_0xfad8[0x14];
     f32 expBarScale;                         /* 0xFAEC: width of the bar for one point of experience */
     SSBlackOut blackOut;                     /* 0xFAF0 */
@@ -200,7 +200,7 @@ public:
     u8 pauseStep;                            /* 0xFC93 */
     f32 pauseAlpha;                          /* 0xFC94 */
     u8 field_0xfc98[8];
-    int field_0xfca0;                        /* 0xFCA0: GUESS: the line of a list that is chosen */
+    int field_0xfca0;                        /* 0xFCA0: the line of a list for ss_w_prog_type11(); nothing sets it, no part has this type */
     u8 field_0xfca4[8];
     JOY_WORK pad;                            /* 0xFCAC: the first controller */
     u8 field_0xfd00;

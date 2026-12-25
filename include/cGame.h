@@ -75,10 +75,11 @@ enum
     PLUS_ITEM_MAX = 3,
     ITEM_MAX = 80,        /* the list of the menu shows as many */
     BATTLE_MAX = 8,       /* battles of a story */
-    DIFFICULTY_EASY = 0,  /* GUESS: the names of the first three; their order is sure */
+    DIFFICULTY_EASY = 0,  /* the names of the texts of cRoomResult */
     DIFFICULTY_NORMAL = 1,
     DIFFICULTY_HARD = 2,
     DIFFICULTY_EXTRA = 3, /* a lot decides about the real one, PLAYER_STATUS::difficultyExtra */
+    DIFFICULTY_NONE = 0xFF, /* not chosen yet */
     GALLERY_NONE = 0xFF
 };
 
@@ -107,6 +108,20 @@ enum LORD
     LORD_CHOSOGABE = 19,
     LORD_IMAGAWA = 20,
     LORD_NONE = 0xFF
+};
+
+/* The countries, as bits: Shingen has two at the start, and each of them lies in a part of its own */
+enum
+{
+    SHINGEN_COUNTRIES = (1 << 4) | (1 << 5),
+    COUNTRY_PART_1 = 0x5F,  /* with 4 */
+    COUNTRY_PART_2 = 0x7FA0 /* with 5 */
+};
+
+enum
+{
+    OMIKUJI_NONE = 6,       /* cGame::omikujiType */
+    FREE_LEVEL_STORY = 0xFF /* cGame::freeLevel: the one of the story mode */
 };
 
 /* A lord in the war of the story mode. */
@@ -392,10 +407,10 @@ public:
     u8 countryStays;                  /* 0x719C: 1 = the own country was defended: the winner does not get the countries of the other lord */
     u8 lordDies;                      /* 0x719D: a beaten lord dies, he does not escape */
     u8 battleStartNum[2];             /* 0x719E: battles begun, for the two modes, at most 0xFF; never read */
-    u8 freeLevel[PLAYER_MAX];         /* 0x71A0: the level for the free mode, 0xFF = the one of the story mode */
+    u8 freeLevel[PLAYER_MAX];         /* 0x71A0: the level for the free mode, or FREE_LEVEL_STORY */
     int freeExp[PLAYER_MAX];          /* 0x71B0 */
     u16 playerId[2];                  /* 0x71F0: ConvertPLID() of the first character */
-    u8 omikujiType;                   /* 0x71F4: the lot that was drawn for DIFFICULTY_EXTRA, 6 = none */
+    u8 omikujiType;                   /* 0x71F4: the lot that was drawn for DIFFICULTY_EXTRA, OMIKUJI_NONE = none */
     u8 field_0x71f5;                  /* never used */
     u16 selectPlayerNo;               /* 0x71F6: its place in GAME_SAVE_DATA::player */
     u16 storyCursor;                  /* 0x71F8: as freeCursor, for the story mode; only set to 0 */

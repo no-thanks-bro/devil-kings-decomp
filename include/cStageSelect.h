@@ -93,20 +93,25 @@ public:
         STEP_RELEASE = 11
     };
     /* The places in work[] */
+    enum
+    {
+        LORD_PICTURE_MAX = 14,
+        STAGE_NAME_MAX = 17
+    };
     enum WORK_NO
     {
         WORK_HEAD_STAGE = 2,    /* the headline "Battle Stage" */
-        WORK_LORD = 3,          /* 14: the pictures of the lords */
+        WORK_LORD = 3,          /* LORD_PICTURE_MAX: the pictures of the lords */
         WORK_PANEL = 18,        /* 5: the lords to choose from, each with a picture of his stage */
         WORK_ARROW_RIGHT = 25,
         WORK_ARROW_LEFT = 26,
         WORK_PL_NAME = 27,      /* 16: the name of the player's character */
-        WORK_LORD_NAME = 43,    /* 14 */
+        WORK_LORD_NAME = 43,    /* LORD_PICTURE_MAX */
         WORK_COUNTRY = 59,      /* 15 */
         WORK_GAUGE_LEVEL = 74,  /* 3: life, attack, defence of the character alone */
         WORK_TITLE_BACK = 78,   /* a band behind the title of the battle */
         WORK_TITLE = 79,        /* its own file for each stage */
-        WORK_STAGE_NAME = 80,   /* 17 */
+        WORK_STAGE_NAME = 80,   /* STAGE_NAME_MAX */
         WORK_STAGE_NAME_DEFENCE = 97,
         WORK_PANEL_FRAME = 98,
         WORK_COUNTRY_LIGHT = 102, /* 15: a light that grows out of the country */

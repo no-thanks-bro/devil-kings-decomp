@@ -113,7 +113,6 @@ enum
 #define STAGE_SECOND (cPlayerSelect::STAGE_MAX - 1)
 
 /* No difficulty is chosen */
-#define DIFFICULTY_NONE 0xFF
 
 /* A part appears at once. */
 #define PART_ON(no) \
@@ -308,8 +307,8 @@ void cPlayerSelect::init()
             }
             cMsgManager *msg = &msgManager;
             msg->priority = 6;
-            msg->loadTex(FILE_MSG_FONT, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF,
-                         0xFFFFFFFF, 0xFFFFFFFF);
+            msg->loadTex(FILE_MSG_FONT, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE, cMsgManager::FILE_NONE,
+                         cMsgManager::FILE_NONE, cMsgManager::FILE_NONE);
             msg->loadExternalFont(LANGUAGE_ENGLISH);
             msg->loadMsgData(FILE_MSG_TOP, FILE_MSG_TOP + 1, FILE_MSG_TOP + 2, FILE_MSG_TOP + 3);
             ssWk[PART_PL + plNo].action = SS_ON;
@@ -476,10 +475,10 @@ void cPlayerSelect::release()
     case MOVE_LOAD_WAIT:
         if (asyncLoad.release() == 1)
             moveStep = MOVE_OVER;
-        effect_sys.eff_del(EFFECT_PL, 0xFFF, NULL, NULL, 0);
+        effect_sys.eff_del(EFFECT_PL, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
         if (isReturnTitle == 1) {
             for (i = 0; i < PLAYER_MAX; i++)
-                Game.freeLevel[i] = 0xFF;
+                Game.freeLevel[i] = FREE_LEVEL_STORY;
         }
         break;
     }
@@ -509,7 +508,7 @@ void cPlayerSelect::SetupCPURanking()
         for (i = 0; i < GENERAL_MAX; i++)
             generalRank[i] = CPU_power_rank_data2[rankNo][i];
         int max = SetupMAXCPU(Game.selectPlayerNo);
-        if (max != 0xFF)
+        if (max != LORD_NONE)
             generalRank[max] = 0;
         for (i = 0; i < GENERAL_MAX; i++) {
             no = SELECT_PLAYER.general[i].rank = generalRank[i];
@@ -536,7 +535,7 @@ int cPlayerSelect::SetupMAXCPU(u16)
             return no;
         no++;
     }
-    return 0xFF;
+    return LORD_NONE;
 }
 
 void cPlayerSelect::move()
@@ -1168,12 +1167,12 @@ void cPlayerSelect::move_ss_work()
     moveListPtr = moveList;
     for (no = 0; no < PART_MAX; no++) {
         moveListOld[no] = moveList[no];
-        moveList[no] = 0xFF;
+        moveList[no] = PART_NONE;
     }
     moveListOldPtr = moveListOld;
     for (;;) {
         no = *moveListOldPtr;
-        if (no == 0xFF)
+        if (no == PART_NONE)
             return;
         wk = &ssWk[no];
         ss_w_transcation(wk);
@@ -1208,7 +1207,7 @@ void cPlayerSelect::ss_w_setup_init_data(SS_W_DATA *data)
     for (k = 0; k < 100; k++)
         num[k] = 0;
     for (k = 0; k < PART_MAX; k++)
-        moveList[k] = 0xFF;
+        moveList[k] = PART_NONE;
     moveListPtr = moveList;
     i = 0;
     while (1) {
@@ -1342,12 +1341,12 @@ void cPlayerSelect::ss_w_set_XYWH(SSWk *wk, VEC &xywh)
     case SS_POLY_4F:
         break;
     case SS_POLY_4FT:
-        poly4FT[wk->polyNo]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly4FT[wk->polyNo]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
         break;
     case SS_POLY_4G:
         break;
     case SS_POLY_4GT:
-        poly4GT[wk->polyNo]->set_XYWH(xywh, NULL, NULL, -1, 0xFFFFFFFF, -1);
+        poly4GT[wk->polyNo]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
         break;
     }
 }
@@ -1721,7 +1720,7 @@ void cPlayerSelect::ss_w_prog_type05(SSWk *wk)
                 wk->disp = 1;
                 FadeOut_Alpha(wk, 128.0f);
                 ss_w_DrawOn(wk->polyKind, wk->polyNo);
-                if (wk->kind == 99)
+                if (wk->kind == SS_KIND_SOUND)
                     SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
             }
             break;
@@ -2033,7 +2032,7 @@ void cPlayerSelect::ss_w_prog_type50(SSWk *wk)
             VEC rgba;
             rgba = ps_letter_color_data[data->color];
             msgManager.drawMsgID(wk->dataNo, data->x + bgWk[wk->bgNo].oldXY[0][0], data->y + bgWk[wk->bgNo].oldXY[0][1],
-                                 data->scaleX, data->scaleY, rgba, 0x20, 0, 0xFFFF);
+                                 data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0, cMsgManager::LINE_ALL);
         }
         break;
     }
@@ -2049,7 +2048,7 @@ void cPlayerSelect::ss_w_prog_type51(SSWk *wk)
     if (plNo != plNoOld)
         countryNum = Game.data.player[plNo].countryNum;
     if (Game.gameMode == cGame::GAME_MODE_FREE) {
-        if (Game.freeLevel[plNo] != 0xFF)
+        if (Game.freeLevel[plNo] != FREE_LEVEL_STORY)
             level = Game.freeLevel[plNo];
     }
     wk->number.initFrame();
@@ -2484,7 +2483,7 @@ void cPlayerSelect::RenewalPLDataPS()
 
 void cPlayerSelect::RenewalPLDataPSF()
 {
-    if (Game.freeLevel[plNo] != 0xFF) {
+    if (Game.freeLevel[plNo] != FREE_LEVEL_STORY) {
         SELECT_PLAYER.level = Game.freeLevel[plNo];
         SELECT_PLAYER.exp = Game.freeExp[plNo];
     }
@@ -2502,7 +2501,7 @@ void cPlayerSelect::SetupOmikujiType()
             }
         }
     } else {
-        Game.omikujiType = 6;
+        Game.omikujiType = OMIKUJI_NONE;
     }
     SELECT_PLAYER.difficultyExtra[Game.mode] = OmikujiDiffData[Game.omikujiType];
 }

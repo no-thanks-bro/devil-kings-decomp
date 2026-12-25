@@ -56,6 +56,7 @@ public:
     enum
     {
         PART_MAX = 253,
+        PART_NONE = 0xFF, /* ends moveList */
         BG_MAX = 12,
         POLY_4FT_MAX = 250,
         CURSOR_MAX = 12, /* characters side by side; it goes round */
@@ -220,7 +221,7 @@ public:
     cIdPoly4FT *poly4FT[POLY_4FT_MAX]; /* 0xE6F8 */
     cIdPoly4GT *poly4GT[1];           /* 0xEAE0 */
     u8 partNum;                       /* 0xEAE4 */
-    u8 moveList[PART_MAX];            /* 0xEAE5: the parts that are moved, 0xFF = the end */
+    u8 moveList[PART_MAX];            /* 0xEAE5: the parts that are moved, PART_NONE = the end */
     u8 moveListOld[PART_MAX];         /* 0xEBE2 */
     u8 *moveListOldPtr;               /* 0xECE0 */
     u8 *moveListPtr;                  /* 0xECE4 */

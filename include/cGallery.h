@@ -126,7 +126,7 @@ public:
     /* An illustration: two pictures side by side. */
     struct ILLUST
     {
-        u16 kind;  /* 0x0: 0 = there is none, else CHARA_ILLUST_DATA::ILLUST::kind */
+        u16 isUsed; /* 0x0 */
         u16 left;  /* 0x2: in poly */
         u16 right; /* 0x4 */
     };

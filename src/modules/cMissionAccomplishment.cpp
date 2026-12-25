@@ -28,9 +28,9 @@
 enum
 {
     FILE_MISSION_ID = 0x12F,
-    TEX_NAME = 0x153,       /* these three are there once for each character */
-    TEX_NAME_SHADOW = 0x297, /* GUESS */
-    TEX_NAME_BACK = 0x2A7,  /* GUESS */
+    TEX_FIGURE = 0x153,  /* these three are there once for each character */
+    TEX_FACE = 0x297,    /* the face with the name beside the bar */
+    TEX_NAME = 0x2A7,    /* the large name */
     FILE_MSG = 0x4C6,
     FILE_MSG_REPLACE = 0x4C7,
     FILE_MSG_FONT = 0x4C8,
@@ -89,6 +89,8 @@ enum
     FRAME_MIN = 60 * FRAME_SEC,
     FRAME_HOUR = 60 * FRAME_MIN
 };
+
+#define EXP_BAR_W 280.0f
 
 cMissionAccomplishment::cMissionAccomplishment() : step(STEP_INIT)
 {
@@ -158,7 +160,7 @@ void cMissionAccomplishment::init()
     blackOut.step = SSBlackOut::STEP_INIT;
     blackOut.kind = SSBlackOut::KIND_BRIGHT;
     blackOut.state = SSBlackOut::STATE_WAIT;
-    blackOut.isMovie = 0;
+    blackOut.field_0x04 = 0;
     isReleased = 0;
     bg[3].y += 500.0f;
     for (s16 no = 0; no < PLAYER_MAX; no++) {
@@ -199,13 +201,13 @@ void cMissionAccomplishment::init()
     }
     if (loadId.load(FILE_MISSION_ID)) {
         texManager.init(loadId.getTexHeader()->num);
-        if (Game.selectPlayerNo != 1) {
+        if (Game.selectPlayerNo != LORD_MASAMUNE) {
+            loadId.setNoLoadTexture(TEX_FIGURE);
             loadId.setNoLoadTexture(TEX_NAME);
-            loadId.setNoLoadTexture(TEX_NAME_BACK);
-            loadId.setNoLoadTexture(TEX_NAME_SHADOW);
+            loadId.setNoLoadTexture(TEX_FACE);
+            loadId.loadReplaceTexture(TEX_FIGURE, Game.selectPlayerNo + TEX_FIGURE - 1, &texManager);
             loadId.loadReplaceTexture(TEX_NAME, Game.selectPlayerNo + TEX_NAME - 1, &texManager);
-            loadId.loadReplaceTexture(TEX_NAME_BACK, Game.selectPlayerNo + TEX_NAME_BACK - 1, &texManager);
-            loadId.loadReplaceTexture(TEX_NAME_SHADOW, Game.selectPlayerNo + TEX_NAME_SHADOW - 1, &texManager);
+            loadId.loadReplaceTexture(TEX_FACE, Game.selectPlayerNo + TEX_FACE - 1, &texManager);
         }
     }
     loadId.settingTexManager(&texManager, true);
@@ -269,7 +271,7 @@ void cMissionAccomplishment::init()
         work[WORK_STATUS + i].action = SS_ON;
         work[WORK_STATUS + i].timer = 0;
     }
-    work[WORK_13].action = SS_ON;
+    work[WORK_FACE].action = SS_ON;
     work[WORK_LEVEL].action = SS_ON;
     work[WORK_EXP_BAR].w = Game.expBarW;
     blackOut.state = SSBlackOut::STATE_START;
@@ -359,26 +361,26 @@ void cMissionAccomplishment::move()
                 work[WORK_COUNTRY + i].action = COUNTRY_FLASH_ALL;
                 work[WORK_COUNTRY + i].timer = 0;
             }
-            work[WORK_NAME_BACK].request = 1;
-            work[WORK_NAME_BACK].action = SS_FADE_IN;
-            work[WORK_NAME_BACK].timer = 0;
-            work[WORK_NAME_BACK].alpha = 0.0f;
-            work[WORK_NAME_BACK].alphaSpeed = 1.6f;
-            work[WORK_NAME_BACK].alphaMax = 128.0f;
+            work[WORK_FIGURE].request = 1;
+            work[WORK_FIGURE].action = SS_FADE_IN;
+            work[WORK_FIGURE].timer = 0;
+            work[WORK_FIGURE].alpha = 0.0f;
+            work[WORK_FIGURE].alphaSpeed = 1.6f;
+            work[WORK_FIGURE].alphaMax = 128.0f;
             work[WORK_NAME].request = 1;
             work[WORK_NAME].action = SS_FADE_IN;
             work[WORK_NAME].timer = 20;
             work[WORK_NAME].alpha = 0.0f;
             work[WORK_NAME].alphaSpeed = 1.6f;
             work[WORK_NAME].alphaMax = 128.0f;
-            work[WORK_NAME_SHADOW].request = 1;
-            work[WORK_NAME_SHADOW].action = SS_FADE_IN;
-            work[WORK_NAME_SHADOW].timer = 0;
-            work[WORK_NAME_SHADOW].alpha = 0.0f;
-            work[WORK_NAME_SHADOW].alphaSpeed = 1.6f;
-            work[WORK_NAME_SHADOW].alphaMax = 128.0f;
-            work[WORK_NAME_SHADOW].w = 562.0f;
-            work[WORK_NAME_SHADOW].h = 498.0f;
+            work[WORK_FIGURE_BACK].request = 1;
+            work[WORK_FIGURE_BACK].action = SS_FADE_IN;
+            work[WORK_FIGURE_BACK].timer = 0;
+            work[WORK_FIGURE_BACK].alpha = 0.0f;
+            work[WORK_FIGURE_BACK].alphaSpeed = 1.6f;
+            work[WORK_FIGURE_BACK].alphaMax = 128.0f;
+            work[WORK_FIGURE_BACK].w = 562.0f;
+            work[WORK_FIGURE_BACK].h = 498.0f;
         }
         break;
     case MOVE_TITLE:
@@ -386,9 +388,9 @@ void cMissionAccomplishment::move()
             moveStep++;
             timer = 90;
             for (i = 0; i < 2; i++) {
-                work[WORK_STAMP + i].request = 1;
-                work[WORK_STAMP + i].action = SS_ON;
-                work[WORK_STAMP + i].timer = 30;
+                work[WORK_TOTAL_CONQUEST + i].request = 1;
+                work[WORK_TOTAL_CONQUEST + i].action = SS_ON;
+                work[WORK_TOTAL_CONQUEST + i].timer = 30;
             }
         }
         break;
@@ -419,7 +421,7 @@ void cMissionAccomplishment::move()
             blackOut.step = SSBlackOut::STEP_INIT;
             blackOut.kind = SSBlackOut::KIND_DARK;
             blackOut.state = SSBlackOut::STATE_WAIT;
-            blackOut.isMovie = 0;
+            blackOut.field_0x04 = 0;
         }
         break;
     case MOVE_DARK:
@@ -428,7 +430,7 @@ void cMissionAccomplishment::move()
             moveStep = 0;
             moveSubStep = 0;
             timer = 20;
-            for (i = 0; i < 45; i++) {
+            for (i = 0; i < WORK_STATUS - WORK_MAP; i++) {
                 work[WORK_MAP + i].request = 1;
                 work[WORK_MAP + i].action = SS_OFF;
                 work[WORK_MAP + i].timer = 0;
@@ -499,27 +501,27 @@ void cMissionAccomplishment::score_move()
         timer = 1200;
         bg[3].y -= 500.0f;
         for (i = 0, delay = 50; i < SELECT_PLAYER.battleNum[Game.mode]; i++, delay += 8) {
-            work[WORK_BATTLE + i].request = 1;
-            work[WORK_BATTLE + i].action = SS_ON;
-            work[WORK_BATTLE + i].timer = delay;
+            work[WORK_STAGE_NAME + i].request = 1;
+            work[WORK_STAGE_NAME + i].action = SS_ON;
+            work[WORK_STAGE_NAME + i].timer = delay;
         }
         work[WORK_TOTAL].request = 1;
         work[WORK_TOTAL].action = SS_ON;
         work[WORK_TOTAL].timer = delay + 10;
         for (i = 0, delay = 50; i < SELECT_PLAYER.battleNum[Game.mode] * 2; i += 2, delay += 8) {
-            work[WORK_BATTLE_SCORE + i].request = 1;
-            work[WORK_BATTLE_SCORE + i].action = SS_ON;
-            work[WORK_BATTLE_SCORE + i].timer = delay;
-            work[WORK_BATTLE_SCORE + 1 + i].request = 1;
-            work[WORK_BATTLE_SCORE + 1 + i].action = SS_ON;
-            work[WORK_BATTLE_SCORE + 1 + i].timer = delay;
+            work[WORK_BATTLE_TEXT + i].request = 1;
+            work[WORK_BATTLE_TEXT + i].action = SS_ON;
+            work[WORK_BATTLE_TEXT + i].timer = delay;
+            work[WORK_BATTLE_TEXT + 1 + i].request = 1;
+            work[WORK_BATTLE_TEXT + 1 + i].action = SS_ON;
+            work[WORK_BATTLE_TEXT + 1 + i].timer = delay;
         }
-        work[WORK_TOTAL_SCORE].request = 1;
-        work[WORK_TOTAL_SCORE].action = SS_ON;
-        work[WORK_TOTAL_SCORE].timer = delay + 10;
-        work[WORK_TOTAL_SCORE + 1].request = 1;
-        work[WORK_TOTAL_SCORE + 1].action = SS_ON;
-        work[WORK_TOTAL_SCORE + 1].timer = delay + 10;
+        work[WORK_TOTAL_TEXT].request = 1;
+        work[WORK_TOTAL_TEXT].action = SS_ON;
+        work[WORK_TOTAL_TEXT].timer = delay + 10;
+        work[WORK_TOTAL_TEXT + 1].request = 1;
+        work[WORK_TOTAL_TEXT + 1].action = SS_ON;
+        work[WORK_TOTAL_TEXT + 1].timer = delay + 10;
         for (i = 0, delay = 50; i < SELECT_PLAYER.battleNum[Game.mode] * 4; i += 4, delay += 8) {
             work[WORK_BATTLE_TIME + i].request = 1;
             work[WORK_BATTLE_TIME + i].action = SS_ON;
@@ -603,14 +605,14 @@ f32 cMissionAccomplishment::Setup1stExpBar(u32 exp, u8 level)
     if (level == 0) {
         value[1] = exp;
         value[0] = Game.levelData[Game.selectPlayerNo][level].exp;
-        expBarScale = 280.0f / value[0];
+        expBarScale = EXP_BAR_W / value[0];
         return expBarScale * value[1];
     }
     if (level >= PL_LEVEL_MAX - 1)
-        return 280.0f;
+        return EXP_BAR_W;
     value[1] = exp - Game.levelData[Game.selectPlayerNo][level - 1].exp;
     value[0] = Game.levelData[Game.selectPlayerNo][level].exp - Game.levelData[Game.selectPlayerNo][level - 1].exp;
-    expBarScale = 280.0f / value[0];
+    expBarScale = EXP_BAR_W / value[0];
     return expBarScale * value[1];
 }
 
@@ -640,7 +642,7 @@ void cMissionAccomplishment::release()
                 blackOut.step = SSBlackOut::STEP_INIT;
                 blackOut.kind = SSBlackOut::KIND_DARK;
                 blackOut.state = SSBlackOut::STATE_WAIT;
-                blackOut.isMovie = 1;
+                blackOut.field_0x04 = 1;
             }
             break;
         default:
@@ -649,7 +651,7 @@ void cMissionAccomplishment::release()
                 blackOut.step = SSBlackOut::STEP_INIT;
                 blackOut.kind = SSBlackOut::KIND_DARK;
                 blackOut.state = SSBlackOut::STATE_START;
-                blackOut.isMovie = 0;
+                blackOut.field_0x04 = 0;
             }
             break;
         }
@@ -692,13 +694,13 @@ void cMissionAccomplishment::release()
                         }
                     }
                 }
-                for (i = 0; i < 42; i++) {
+                for (i = 0; i < WORK_LEVEL + 1 - WORK_STATUS; i++) {
                     work[WORK_STATUS + i].request = 1;
                     work[WORK_STATUS + i].action = SS_RELEASE;
                 }
-                for (i = 0; i < 18; i++) {
-                    work[WORK_BATTLE_SCORE + i].request = 1;
-                    work[WORK_BATTLE_SCORE + i].action = SS_OFF;
+                for (i = 0; i < WORK_TOTAL_TEXT + 2 - WORK_BATTLE_TEXT; i++) {
+                    work[WORK_BATTLE_TEXT + i].request = 1;
+                    work[WORK_BATTLE_TEXT + i].action = SS_OFF;
                 }
                 msgManager.release();
                 commonRelease();
@@ -876,16 +878,16 @@ void cMissionAccomplishment::ss_w_SetCenter(SSWk *wk)
 {
     switch (wk->polyKind) {
     case SS_POLY_4F:
-        poly4F[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4F[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4FT:
-        poly4FT[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4FT[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4G:
-        poly4G[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4G[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4GT:
-        poly4GT[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4GT[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     }
 }
@@ -1167,7 +1169,7 @@ void cMissionAccomplishment::ss_w_prog_type01(SSWk *wk)
                 wk->disp = 1;
                 FadeOut_Alpha(wk, 128.0f);
                 ss_w_DrawOn(wk->polyKind, wk->polyNo);
-                if (wk->kind == 99)
+                if (wk->kind == SS_KIND_SOUND)
                     SndSE.seReq2D(Game.get_core0BankNo(), SE_LETTER, 0);
             }
             break;
@@ -1840,7 +1842,7 @@ void cMissionAccomplishment::ss_w_prog_type50(SSWk *wk)
             rgba = ma_letter_color_data[data->color];
             if (letterFade.isOn)
                 rgba[3] = letterFade.alpha;
-            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, 0x20, 0,
+            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0,
                                  cMsgManager::LINE_ALL);
         }
         break;
@@ -2031,7 +2033,7 @@ void cMissionAccomplishment::ss_w_prog_type52(SSWk *wk)
             wk->disp = 0;
         } else {
             rgba = ma_letter_color_data[0];
-            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, 0x20, 0,
+            msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0,
                                  cMsgManager::LINE_ALL);
         }
         break;
@@ -2298,13 +2300,13 @@ int cMissionAccomplishment::BGmove_XY(BGWk *wk)
     return rest;
 }
 
-/* Sheets 5 to 9 move out (0) or back in (1). */
+/* Sheets 5 to 9 move out or back in: MOVE_BG. */
 void cMissionAccomplishment::SetupMoveBG(u8 kind)
 {
     s16 i;
 
     switch (kind) {
-    case 0:
+    case MOVE_BG_OUT:
         for (i = 5; i < 10; i++) {
             bg[i].request = 1;
             bg[i].action = BG_ACTION_MOVE;
@@ -2313,7 +2315,7 @@ void cMissionAccomplishment::SetupMoveBG(u8 kind)
         }
         bg[9].kind = BG_SLIDE_WIDE_TAB_OUT;
         break;
-    case 1:
+    case MOVE_BG_IN:
         for (i = 5; i < 10; i++) {
             bg[i].request = 1;
             bg[i].action = BG_ACTION_MOVE;
@@ -2603,7 +2605,7 @@ void cMissionAccomplishment::TimingPrpcessing()
                     wk->step = TIMING_OFF;
                     bg[2].request = 1;
                     bg[2].action = BG_ACTION_MOVE;
-                    bg[2].kind = BG_SLIDE_OUT;
+                    bg[2].kind = 0; /* the map goes down by 70 dots */
                     bg[2].timer = 0;
                     break;
                 }

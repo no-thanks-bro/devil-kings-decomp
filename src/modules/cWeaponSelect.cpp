@@ -324,7 +324,7 @@ void cWeaponSelect::init()
     blackOut.step = SSBlackOut::STEP_INIT;
     blackOut.kind = SSBlackOut::KIND_BRIGHT;
     blackOut.state = SSBlackOut::STATE_WAIT;
-    blackOut.isMovie = 1;
+    blackOut.field_0x04 = 1;
     for (i = 0; i < PL_WEAPON_MAX; i++) {
         int level = SELECT_PLAYER.weaponLevel[i];
         Game.weaponData[Game.selectPlayerNo][i].level = level;
@@ -420,11 +420,11 @@ void cWeaponSelect::init()
         work[WORK_MENU_MARK + i].action = SS_OFF;
     work[WORK_MAP].action = SS_ON;
     work[WORK_MAP].timer = 0;
-    work[77].action = SS_ON;
-    work[12].request = 1;
-    work[12].action = SS_ON;
-    work[12].timer = 0;
-    work[77].timer = 1;
+    work[WORK_PL_NAME].action = SS_ON;
+    work[WORK_ENEMY_NAME].request = 1;
+    work[WORK_ENEMY_NAME].action = SS_ON;
+    work[WORK_ENEMY_NAME].timer = 0;
+    work[WORK_PL_NAME].timer = 1;
     for (i = 0; i < RYUHA_USE_MAX; i++) {
         if (SELECT_PLAYER.ryuha[i] != RYUHA_NONE) {
             work[WORK_TECH + i].action = SS_ON;
@@ -439,27 +439,27 @@ void cWeaponSelect::init()
     }
     work[WORK_WEAPON_EQUIPPED].action = SS_ON;
     work[WORK_WEAPON_EQUIPPED].timer = 0;
-    work[161].action = SS_ON;
-    work[161].timer = 0;
-    work[162].action = SS_ON;
-    work[162].timer = 0;
-    work[163].action = SS_ON;
-    work[163].timer = 0;
+    work[WORK_EQUIPPED_LV].action = SS_ON;
+    work[WORK_EQUIPPED_LV].timer = 0;
+    work[WORK_EQUIPPED_ATTACK].action = SS_ON;
+    work[WORK_EQUIPPED_ATTACK].timer = 0;
+    work[WORK_EQUIPPED_DEFENCE].action = SS_ON;
+    work[WORK_EQUIPPED_DEFENCE].timer = 0;
     work[WORK_MENU_LIGHT + menuCursor].action = SS_ON;
     work[WORK_MENU_LIGHT + menuCursor].timer = 0;
     work[WORK_MENU_MARK + menuCursor].action = SS_ON;
     work[WORK_MENU_MARK + menuCursor].timer = 0;
-    work[91].action = SS_ON;
-    work[91].timer = 0;
+    work[WORK_WEAPON_CHECK].action = SS_ON;
+    work[WORK_WEAPON_CHECK].timer = 0;
     for (i = 0; i < 3; i++) {
-        work[104 + i].action = SS_ON;
-        work[104 + i].timer = 0;
+        work[WORK_ITEM_CHECK + i].action = SS_ON;
+        work[WORK_ITEM_CHECK + i].timer = 0;
     }
-    work[94].action = SS_ON;
-    work[94].timer = 0;
+    work[WORK_ITEM_BAR_MARK].action = SS_ON;
+    work[WORK_ITEM_BAR_MARK].timer = 0;
     for (i = 0; i < Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].ryuhaNum; i++) {
-        work[67 + i].action = SS_ON;
-        work[67 + i].timer = 0;
+        work[WORK_TECH_FRAME + i].action = SS_ON;
+        work[WORK_TECH_FRAME + i].timer = 0;
     }
     for (i = 0; i < 2; i++) {
         work[WORK_WEAPON_ATTRIBUTE - 1 + i].action = SS_ON;
@@ -467,13 +467,13 @@ void cWeaponSelect::init()
     }
     for (i = 0; i < PL_WEAPON_MAX; i++) {
         if (SELECT_PLAYER.weaponLevel[i]) {
-            work[29 + i].action = SS_ON;
-            work[29 + i].timer = 0;
+            work[WORK_WEAPON_LIST_ATTRIBUTE + i].action = SS_ON;
+            work[WORK_WEAPON_LIST_ATTRIBUTE + i].timer = 0;
         }
     }
     for (i = 0; i < 8; i++) {
-        work[156 + i].action = SS_ON;
-        work[156 + i].timer = 1;
+        work[WORK_STATUS + i].action = SS_ON;
+        work[WORK_STATUS + i].timer = 1;
     }
     for (i = 0; i < 2; i++) {
         work[145 + i].action = SS_ON;
@@ -491,16 +491,16 @@ void cWeaponSelect::init()
         if (SELECT_PLAYER.weaponLevel[i]) {
             work[WORK_WEAPON_LV_TEXT + i].action = SS_ON;
             work[WORK_WEAPON_LV_TEXT + i].timer = 0;
-            work[176 + i].action = SS_ON;
-            work[176 + i].timer = 0;
+            work[WORK_WEAPON_LV + i].action = SS_ON;
+            work[WORK_WEAPON_LV + i].timer = 0;
         }
     }
     for (i = 0; i < 5; i++) {
-        work[136 + i].action = SS_ON;
-        work[136 + i].timer = 0;
+        work[WORK_CURSOR_LIGHT + i].action = SS_ON;
+        work[WORK_CURSOR_LIGHT + i].timer = 0;
     }
     if (Game.countryStays == 0 && Game.selectRoom != STAGE_DEFENCE)
-        work[1].action = SS_ON;
+        work[WORK_ENEMY_TEXT].action = SS_ON;
     for (i = 0; i < 5; i++)
         SetupEffect(wk, EFFECT_CURSOR, 9, i);
     SetupEffectAllOff();
@@ -621,7 +621,7 @@ void cWeaponSelect::move()
                         msg[i].timer = 0;
                         data = &ws_msg_pos_data[msg[i].posNo];
                         rgba = ws_letter_color_data[data->color];
-                        msgManager.drawMsgID(msg[i].msgNo, data->x, data->y, data->scaleX, data->scaleY, rgba, 0x20, 0, 0xFFFF);
+                        msgManager.drawMsgID(msg[i].msgNo, data->x, data->y, data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0, cMsgManager::LINE_ALL);
                     }
                 }
             }
@@ -828,7 +828,7 @@ void cWeaponSelect::move()
                 msg[i].timer = 0;
                 data = &ws_msg_pos_data[msg[i].posNo];
                 rgba = ws_letter_color_data[data->color];
-                msgManager.drawMsgID(msg[i].msgNo, data->x, data->y, data->scaleX, data->scaleY, rgba, 0x20, 0, 0xFFFF);
+                msgManager.drawMsgID(msg[i].msgNo, data->x, data->y, data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0, cMsgManager::LINE_ALL);
             }
         }
     }
@@ -1758,7 +1758,7 @@ void cWeaponSelect::release()
         blackOut.step = SSBlackOut::STEP_INIT;
         blackOut.kind = SSBlackOut::KIND_DARK;
         blackOut.state = SSBlackOut::STATE_WAIT;
-        blackOut.isMovie = 1;
+        blackOut.field_0x04 = 1;
         Game.musicGalleryNew[0] = 0;
         Game.musicGalleryNew[1] = 0;
         Game.difficulty[Game.selectPlayerNo] = SELECT_PLAYER.difficulty[Game.mode];
@@ -1770,9 +1770,9 @@ void cWeaponSelect::release()
             moveStep++;
             if (isStopEvent)
                 Game.ResetIDWork();
-            for (i = 0; i < 31; i++) {
-                work[156 + i].request = 1;
-                work[156 + i].action = SS_OFF;
+            for (i = 0; i < WORK_PL_MEMBER - WORK_STATUS; i++) {
+                work[WORK_STATUS + i].request = 1;
+                work[WORK_STATUS + i].action = SS_OFF;
             }
         }
         break;
@@ -1818,7 +1818,7 @@ void cWeaponSelect::release()
             if ((pad.trg & SCE_PADstart) && blackOut.isBusy == 0) {
                 releaseStep = MOVIE_1_SKIP;
                 blackOut.state = SSBlackOut::STATE_START;
-                blackOut.isMovie = 0;
+                blackOut.field_0x04 = 0;
                 blackOut.step = SSBlackOut::STEP_INIT;
                 blackOut.kind = SSBlackOut::KIND_DARK;
                 break;
@@ -1828,7 +1828,7 @@ void cWeaponSelect::release()
                 if (blackOut.isBusy == 0) {
                     releaseStep = MOVIE_1_DARK;
                     blackOut.state = SSBlackOut::STATE_START;
-                    blackOut.isMovie = 0;
+                    blackOut.field_0x04 = 0;
                     blackOut.step = SSBlackOut::STEP_INIT;
                     blackOut.kind = SSBlackOut::KIND_DARK;
                 } else {
@@ -1840,7 +1840,7 @@ void cWeaponSelect::release()
             if (blackOut.isBusy == 0) {
                 releaseStep++;
                 blackOut.state = SSBlackOut::STATE_START;
-                blackOut.isMovie = 0;
+                blackOut.field_0x04 = 0;
                 blackOut.step = SSBlackOut::STEP_INIT;
                 blackOut.kind = SSBlackOut::KIND_DARK;
             }
@@ -1887,7 +1887,7 @@ void cWeaponSelect::release()
             blackOut.step = SSBlackOut::STEP_INIT;
             blackOut.kind = SSBlackOut::KIND_BRIGHT;
             blackOut.state = SSBlackOut::STATE_START;
-            blackOut.isMovie = 0;
+            blackOut.field_0x04 = 0;
         }
         return;
     case RELEASE_MOVIE_2:
@@ -1896,7 +1896,7 @@ void cWeaponSelect::release()
             if ((pad.trg & SCE_PADstart) && blackOut.isBusy == 0) {
                 releaseStep = MOVIE_2_SKIP;
                 blackOut.state = SSBlackOut::STATE_START;
-                blackOut.isMovie = 0;
+                blackOut.field_0x04 = 0;
                 blackOut.step = SSBlackOut::STEP_INIT;
                 blackOut.kind = SSBlackOut::KIND_DARK;
                 break;
@@ -2090,16 +2090,16 @@ void cWeaponSelect::ss_w_SetCenter(SSWk *wk)
 {
     switch (wk->polyKind) {
     case SS_POLY_4F:
-        poly4F[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4F[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4FT:
-        poly4FT[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4FT[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4G:
-        poly4G[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4G[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     case SS_POLY_4GT:
-        poly4GT[wk->polyNo]->SetCenterXYWH(0x11);
+        poly4GT[wk->polyNo]->SetCenterXYWH(cIdObject::CENTER_X | cIdObject::CENTER_Y);
         break;
     }
 }
@@ -2503,7 +2503,7 @@ void cWeaponSelect::ss_w_prog_type03(SSWk *wk)
                 wk->disp = 1;
                 FadeOut_Alpha(wk, 128.0f);
                 ss_w_DrawOn(wk->polyKind, wk->polyNo);
-                if (wk->kind == 99)
+                if (wk->kind == SS_KIND_SOUND)
                     SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
             }
             break;
@@ -3217,7 +3217,7 @@ void cWeaponSelect::ss_w_prog_type52(SSWk *wk)
         rgba = ws_letter_color_data[data->color];
         if ((wk->flag & SS_FLAG_DARK) && msg[0].fade.isOn)
             rgba[3] = msg[0].fade.alpha;
-        msgManager.drawMsgID(msgNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, 0x20, 0,
+        msgManager.drawMsgID(msgNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0,
                              0xFFFF);
         break;
     }
@@ -3265,7 +3265,7 @@ void cWeaponSelect::ss_w_prog_type53(SSWk *wk)
         }
         rgba = ws_letter_color_data[data->color];
         rgba[3] = wk->alpha;
-        msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, 0x20, 0,
+        msgManager.drawMsgID(wk->dataNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0,
                              cMsgManager::LINE_ALL);
         break;
     }

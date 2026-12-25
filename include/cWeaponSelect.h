@@ -165,12 +165,6 @@ public:
         NAME_FADE_IN = 1,
         NAME_STAY = 2
     };
-    /* for SetupMoveBG() */
-    enum
-    {
-        MOVE_BG_OUT = 0,
-        MOVE_BG_IN = 1
-    };
     enum INFO
     {
         INFO_NONE = 0,
@@ -180,10 +174,13 @@ public:
     /* places in work[] */
     enum WORK_NO
     {
+        WORK_ENEMY_TEXT = 1,       /* "Enemy General" */
         WORK_EQUIP_MARK = 8,       /* 3: beside the chosen line of the equipment */
+        WORK_ENEMY_NAME = 12,      /* and his name */
         WORK_TECH = 13,            /* 2: the names of the techniques that he has with him */
         WORK_ITEM_LIST = 15,       /* the rows of the list of items */
         WORK_WEAPON_ATTRIBUTE = 28, /* the sign of what the weapon that he has with him burns or freezes with */
+        WORK_WEAPON_LIST_ATTRIBUTE = 29, /* 6: the same of the weapons to choose from */
         WORK_WEAPON_PARAM_TEXT = 35, /* 6: "ATK" and "DEF" */
         WORK_WEAPON_LV_TEXT = 41,  /* 6: "LV" */
         WORK_WEAPON_PICTURE = 47,  /* 6 */
@@ -191,6 +188,8 @@ public:
         WORK_ITEM_SLOT = 59,       /* the items that he has with him */
         WORK_WEAPON_EQUIPPED = 62, /* the picture of the weapon that he has with him */
         WORK_MAP = 63,             /* of the stage; goes away while a list is open */
+        WORK_TECH_FRAME = 67,      /* the empty frames of the techniques to choose from */
+        WORK_PL_NAME = 77,
         WORK_BUTTON_OK = 80,
         WORK_BUTTON_BACK = 81,
         WORK_EQUIP_LIGHT = 82,     /* 3: over the chosen line of the equipment */
@@ -200,8 +199,11 @@ public:
         WORK_YES_NO_CURSOR = 88,
         WORK_WEAPON_CURSOR = 89,
         WORK_TECH_CURSOR = 90,
+        WORK_WEAPON_CHECK = 91,    /* the tick at the weapon that he has with him */
         WORK_MENU_LIGHT = 92,      /* 2: the same two for the first menu */
+        WORK_ITEM_BAR_MARK = 94,   /* on the bar beside the list of items */
         WORK_MENU_MARK = 95,
+        WORK_ITEM_CHECK = 104,     /* 3: the ticks at the items that he has with him */
         WORK_WEAPON_SHADE = 117,   /* 6: over the picture, behind its numbers */
         WORK_YES_NO_SHADE = 123,   /* the dark behind the question */
         WORK_YES_NO = 124,         /* the question before the start: board, text, yes, no */
@@ -209,11 +211,17 @@ public:
         WORK_LEVEL_GAUGE = 128,    /* life, attack and defence of the level */
         WORK_GAUGE = 131,          /* and with the weapon and the items */
         WORK_TECH_CHECK = 134,     /* 2: in the list, at those that he has with him */
+        WORK_CURSOR_LIGHT = 136,   /* 5: a light that grows out of the cursor, one for each list */
         WORK_WEAPON_EXPLAIN_LV_TEXT = 148, /* "LV" in the explanation */
         WORK_ITEM_EXPLAIN_LV_TEXT = 149,
         WORK_WEAPON_ELEMENT = 150, /* 6: "Fire", "Ice", ... */
+        WORK_STATUS = 156,         /* numbers: level, combo stock, life, attack, defence */
+        WORK_EQUIPPED_LV = 161,    /* and those of the weapon that he has with him */
+        WORK_EQUIPPED_ATTACK = 162,
+        WORK_EQUIPPED_DEFENCE = 163,
         WORK_WEAPON_ATTACK = 164,  /* 6 numbers */
         WORK_WEAPON_DEFENCE = 170, /* 6 */
+        WORK_WEAPON_LV = 176,      /* 6 */
         WORK_ITEM_EXPLAIN_LV = 182, /* 4: the level of an item that everyone has */
         WORK_WEAPON_EXPLAIN_LV = 186, /* the level of the weapon under the cursor */
         WORK_PL_MEMBER = 187,      /* the names of the own side */

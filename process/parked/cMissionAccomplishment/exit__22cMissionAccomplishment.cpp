@@ -8,7 +8,7 @@
    25 December. With memoryCardMode in front of endingNum++ all operations and their order are right (96.89%); one cause explains all registers left: $v1 is not free for selectPlayerNo
    and the address of the player, so they take $a0, &Game takes $a1 and the 1 takes $a0. this + 0x8000 is over by then: something without code holds $v1 there.
    A test with equal arms, `if (player.endingNum == 0) endingNum++; else endingNum++;`, leaves no trace at all (418 instructions, 96.2%, other registers): perhaps two texts for two countries.
-   Excluded: do { } while (0) around blackOut, around the two members of Game, around all (an edge that the game has not); blackOut.state or isMovie set again at the end or behind a local
+   Excluded: do { } while (0) around blackOut, around the two members of Game, around all (an edge that the game has not); blackOut.state or field_0x04 set again at the end or behind a local
    for selectPlayerNo (the second store stays: stores to Game lie between); a test of selectPlayerNo (its arms become different); permute.py --odd, 6 minutes. */
 void cMissionAccomplishment::exit()
 {
@@ -21,7 +21,7 @@ void cMissionAccomplishment::exit()
         blackOut.step = SSBlackOut::STEP_INIT;
         blackOut.kind = SSBlackOut::KIND_DARK;
         blackOut.state = SSBlackOut::STATE_WAIT;
-        blackOut.isMovie = 1;
+        blackOut.field_0x04 = 1;
         Game.set_routine_1_next(cGame::R1_MEMORY_CARD);
         SELECT_PLAYER.endingNum++;
         Game.memoryCardMode = cMemoryCard::MODE_UNLOCK;
@@ -43,12 +43,12 @@ void cMissionAccomplishment::exit()
             work[WORK_STATUS + i].action = SS_RELEASE;
         }
         for (i = 0; i < 18; i++) {
-            work[WORK_BATTLE_SCORE + i].request = 1;
-            work[WORK_BATTLE_SCORE + i].action = SS_OFF;
+            work[WORK_BATTLE_TEXT + i].request = 1;
+            work[WORK_BATTLE_TEXT + i].action = SS_OFF;
         }
         for (i = 0; i < 8; i++) {
-            work[WORK_BATTLE + i].request = 1;
-            work[WORK_BATTLE + i].action = SS_OFF;
+            work[WORK_STAGE_NAME + i].request = 1;
+            work[WORK_STAGE_NAME + i].action = SS_OFF;
         }
         for (i = 0; i < WORK_MAX; i++) {
             if (work[i].use == 1) {
@@ -84,7 +84,7 @@ void cMissionAccomplishment::exit()
             blackOut.step = SSBlackOut::STEP_INIT;
             blackOut.kind = SSBlackOut::KIND_BRIGHT;
             blackOut.state = SSBlackOut::STATE_START;
-            blackOut.isMovie = 0;
+            blackOut.field_0x04 = 0;
         }
         return;
     case 5:
@@ -95,7 +95,7 @@ void cMissionAccomplishment::exit()
                 blackOut.step = SSBlackOut::STEP_INIT;
                 blackOut.kind = SSBlackOut::KIND_DARK;
                 blackOut.state = SSBlackOut::STATE_START;
-                blackOut.isMovie = 0;
+                blackOut.field_0x04 = 0;
             } else {
                 status = Movie.getStatus();
                 if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP) {
@@ -104,7 +104,7 @@ void cMissionAccomplishment::exit()
                         blackOut.step = SSBlackOut::STEP_INIT;
                         blackOut.kind = SSBlackOut::KIND_DARK;
                         blackOut.state = SSBlackOut::STATE_START;
-                        blackOut.isMovie = 0;
+                        blackOut.field_0x04 = 0;
                     } else {
                         exitSubStep = 1;
                     }
@@ -117,7 +117,7 @@ void cMissionAccomplishment::exit()
                 blackOut.step = SSBlackOut::STEP_INIT;
                 blackOut.kind = SSBlackOut::KIND_DARK;
                 blackOut.state = SSBlackOut::STATE_START;
-                blackOut.isMovie = 0;
+                blackOut.field_0x04 = 0;
             }
             break;
         case 2:
@@ -163,7 +163,7 @@ void cMissionAccomplishment::exit()
             blackOut.step = SSBlackOut::STEP_INIT;
             blackOut.kind = SSBlackOut::KIND_BRIGHT;
             blackOut.state = SSBlackOut::STATE_START;
-            blackOut.isMovie = 0;
+            blackOut.field_0x04 = 0;
         }
         return;
     case 8:
@@ -174,7 +174,7 @@ void cMissionAccomplishment::exit()
                 blackOut.step = SSBlackOut::STEP_INIT;
                 blackOut.kind = SSBlackOut::KIND_DARK;
                 blackOut.state = SSBlackOut::STATE_START;
-                blackOut.isMovie = 0;
+                blackOut.field_0x04 = 0;
             } else {
                 status = Movie.getStatus();
                 if (status == cMovie::STATUS_NONE || status == cMovie::STATUS_STOP) {

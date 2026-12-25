@@ -70,50 +70,53 @@ public:
         TRESURE_LINE = 6, /* in one line of the list */
         LEVEL_MSG_KIND_MAX = 3
     };
-    /* The places in work[]. GUESS: most of the names */
+    /* The places in work[], with what the pictures say */
     enum WORK_NO
     {
-        WORK_BACK = 2,           /* 4 */
+        WORK_BOARD = 2,          /* 4: the wooden boards at the top and at the bottom */
         WORK_WEAPON = 6,         /* the picture of the chosen treasure */
-        WORK_TRESURE_BACK = 8,   /* goes away with the treasures */
+        WORK_SPOILS_HEADING = 8,  /* "Spoils of War" */
         WORK_BUTTON = 9,
         WORK_BOX = 10,           /* 30 */
         WORK_BOX_WEAPON = 40,    /* 30: what was in them */
         WORK_ITEM = 70,          /* as WORK_WEAPON */
-        WORK_LIST_BACK = 71,     /* 2 */
+        WORK_MSG_BACK = 71,       /* 2: behind the text at the bottom */
         WORK_CURSOR = 73,
-        WORK_HELP_OPEN = 74,
-        WORK_HELP_NEXT = 75,
+        WORK_HELP_OPEN = 74,     /* "Open" */
+        WORK_HELP_NEXT = 75,     /* "See Battle Results" */
         WORK_BOX_ITEM = 76,      /* 30 */
         WORK_SCORE_BACK = 106,
-        WORK_STATE = 107,        /* 4: the mark of the chosen treasure */
-        WORK_SCORE = 111,        /* 7 */
+        WORK_STATE = 107,        /* 4: of the chosen treasure: "Discarded", "New Item", "Higher Level Item", "Spoils" */
+        WORK_SCORE = 111,        /* 7: "Battle Results", stage, face, frame of the bar, "LV", bar, a line */
+        WORK_STAGE_NAME = 112,
         WORK_EXP_BAR = 116,
-        WORK_SCORE_TEXT = 117,   /* 38 */
-        WORK_TOTAL_PLUS = 148,
-        WORK_EQUIP = 155,        /* 3 */
-        WORK_LEVEL_BACK = 158,
+        WORK_SCORE_TEXT = 117,   /* 38: the lines and words of the list */
+        WORK_TOTAL_SIGNS = 148,  /* "EXP x =" in front of the sum */
+        WORK_EQUIP = 155,        /* 3: the items that he wears */
+        WORK_LEVEL_TEXT = 158,   /* "LV" */
         WORK_WINDOW = 159,       /* the window at the end */
         WORK_WINDOW_DARK = 160,
         WORK_WINDOW_TEXT = 161,
         WORK_WINDOW_HELP = 162,
-        WORK_STAGE = 163,
+        WORK_SPECIAL = 163,      /* how the special mission ended */
         WORK_EQUIP_NAME = 164,   /* 3 */
         WORK_DIFFICULTY = 167,
-        WORK_EQUIP_EXP = 168,    /* 3 */
-        WORK_EQUIP_NONE = 171,   /* 3 */
+        WORK_EQUIP_BONUS = 168,  /* 3: "Bonus" */
+        WORK_EQUIP_FAILED = 171, /* 3: "Failed" */
+        WORK_LEGEND = 174,       /* 6: what the marks of the boxes mean */
         WORK_BOX_STATE = 180,    /* 30 */
-        WORK_TITLE = 210,
+        WORK_LEGEND_BACK = 210,
         WORK_OMIKUJI = 211,
-        WORK_ITEM_KIND = 212,
-        WORK_WEAPON_KIND = 213,
+        WORK_ITEM_LEVEL_TEXT = 212,   /* "LV" */
+        WORK_WEAPON_LEVEL_TEXT = 213, /* "LV" */
         WORK_WEAPON_ATTR = 214,  /* 6 */
         WORK_ITEM_LEVEL = 220,   /* 4 */
-        WORK_WEAPON_HELP = 224,
+        WORK_WEAPON_LEVEL = 224,
         WORK_LEVEL = 225,
         WORK_COUNT_LEVEL = 226,  /* countLevel */
         WORK_SCORE_NUMBER = 227, /* 17 */
-        WORK_TOTAL = 241         /* 2 */
+        WORK_TOTAL = 241,        /* 2 */
+        WORK_LAST_NUMBER = 243
     };
     /* TRESURE::kind */
     enum TRESURE_KIND
@@ -245,7 +248,7 @@ public:
     u16 padRepeat;                 /* 0xEE8C: as JOY_WORK::repeat, with the stick */
     s8 padRepeatStep;              /* 0xEE8E */
     s8 padRepeatTimer;             /* 0xEE8F */
-    int cursor[8];                 /* 0xEE90: GUESS: the length; [0] = the chosen box in tresure[] */
+    int cursor[8];                 /* 0xEE90: [0] = the chosen box in tresure[], the others only set to 0 */
     u8 field_0xeeb0[0x12];
     s16 timer;                     /* 0xEEC2 */
     s16 seTimer;                   /* 0xEEC4: until the next sound of the counter */
@@ -273,7 +276,7 @@ public:
     u8 pauseStep;                  /* 0xF3E3 */
     f32 pauseAlpha;                /* 0xF3E4 */
     u8 field_0xf3e8[8];
-    int field_0xf3f0;              /* 0xF3F0: GUESS: the line of a list that is chosen */
+    int field_0xf3f0;              /* 0xF3F0: the line of a list for ss_w_prog_type11(); nothing sets it, no part has this type */
     u8 field_0xf3f4[8];
     JOY_WORK pad;                  /* 0xF3FC: the first controller */
     u8 isMsg;                      /* 0xF450: a text is shown at the bottom */
