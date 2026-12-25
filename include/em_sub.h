@@ -16,10 +16,10 @@ int Dest_ck(VEC &from, f32 angle, VEC &to, f32 range);
 /* Returns the height of the first ground between start and end; attr receives its kind. */
 f32 GetPosYStEdAttr(f32 *start, f32 *end, u32 kind, u32 &attr);
 f32 GetPosYAttr(f32 *pos, u32 kind, u32 &attr);
-/* Returns the height of the ground under pos. */
+/* Returns the height of the highest ground at the x and z of pos, also above pos. */
 f32 GetPosY(f32 *pos, u32 kind);
 
-/* Tests whether the line from start to end intersects the sphere: negative = no. */
+/* Tests whether the endless line through start and end intersects the sphere: negative = no. */
 f32 BalltoLine_at_ck(f32 *start, f32 *end, f32 *center, f32 radius);
 
 #endif

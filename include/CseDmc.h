@@ -13,7 +13,7 @@ struct SndEffectAttr
     s16 depth; /* 0x2 */
 };
 
-/* A sound that is repeated */
+/* A sound that is to be repeated; nothing requests one or calls SeLoopReqServer() */
 struct SELOOPREQ
 {
     enum KIND

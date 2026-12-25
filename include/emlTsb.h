@@ -35,7 +35,8 @@ typedef struct TSB_DATA
     union
     {
         u16 lfo[4]; /* TSB_LFO */
-        struct /* TSB_KEY_ON; mlTsbRequest() handles the last one, the callback of mlTsbRegistExtraFunc() the others */
+        struct /* TSB_KEY_ON; the callback of mlTsbRegistExtraFunc() handles pitch_random and vol_random,
+                  CCseDmc::SeReq3D() att_no, mlTsbRequest() effect */
         {
             u16 pitch_random; /* 0x18: maximum random deviation of the pitch, */
             u16 vol_random;   /* 0x1A: and of the volume */

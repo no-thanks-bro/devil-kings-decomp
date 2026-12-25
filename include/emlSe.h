@@ -9,7 +9,7 @@ enum
 {
     SE_FLAG_PRIORITY = 0x1,
     SE_FLAG_GLOBAL = 0x2,   /* one of these three: all banks, */
-    SE_FLAG_PHYSICAL = 0x4, /* the bank with this number in the memory map, */
+    SE_FLAG_PHYSICAL = 0x4, /* GUESS: the bank with this number in the memory map, */
     SE_FLAG_BANK = 0x8,     /* or the bank */
     SE_FLAG_NOTE = 0x10,
     SE_FLAG_ID1 = 0x20,
@@ -65,9 +65,9 @@ typedef struct SE_PARAM
     s16 pan;        /* 0x0A */
     s16 pitch;      /* 0x0C */
     s16 pitchbend;  /* 0x0E */
-    u8 voice_max;   /* 0x10: maximum number of simultaneous sounds of the same group, defined by `flag`: a new one
-                       replaces the least important one; 0 = unlimited */
-    u32 play_time;  /* 0x14: number of sound driver steps until the key off; 0 = never */
+    u8 voice_max;   /* 0x10: GUESS, only the I/O processor uses it: maximum number of simultaneous sounds of the same
+                       group, defined by `flag`: a new one replaces the least important one; 0 = unlimited */
+    u32 play_time;  /* 0x14: GUESS, only the I/O processor uses it: number of sound driver steps until the key off; 0 = never */
     u32 guid;       /* 0x18 */
 } SE_PARAM;
 

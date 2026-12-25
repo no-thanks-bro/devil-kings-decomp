@@ -14,7 +14,7 @@ public:
         CATEGORY_VE = 22, /* the first category of playVoiceVE() */
         CATEGORY_ID = 28, /* the first category of playVoiceID(): the players in the menus */
         ID_CHARA_MAX = 16,
-        FLAG_WAIT = 1     /* does nothing while another voice is playing */
+        FLAG_WAIT = 1     /* does nothing while another voice or the sound of a cutscene is playing */
     };
 
     cVoice();

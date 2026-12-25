@@ -30,8 +30,8 @@ enum
     FILE_PARTS_TEX_UNIQ = 5522 /* which pieces of the models share a texture (cPartsManager::texUniqList) */
 };
 
-/* Reads a file into newly allocated memory: by number from the archive on the disc, by name from the developers' PC;
-   *size receives its size, rounded up to whole sectors. */
+/* Reads a file into newly allocated memory: by number from the archive on the disc, by name as a file of its own on
+   the disc; *size receives its size, rounded up to whole sectors. */
 void *FileReadAlloc(int fileNo, cMemory::HEAP_KIND kind, u32 *size);
 void *FileReadAlloc(const char *name, cMemory::HEAP_KIND kind, u32 *size);
 bool canReadAlloc(int fileNo, cMemory::HEAP_KIND kind, u32 *size);

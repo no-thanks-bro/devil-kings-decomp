@@ -35,7 +35,7 @@ public:
     u8 isUse;           /* 0x540 */
     u8 isGround;        /* 0x541: 1 = on the ground; 0 = still falling */
     s16 time;           /* 0x542: frames until it disappears */
-    u8 isGet;           /* 0x544: 1 = the player came near enough: it flies to him */
+    u8 isGet;           /* 0x544: 1 = it flies to the player: he came near enough, or it fell from above */
     u8 isChange;        /* 0x545: it has moved in this frame */
     s16 getTime;        /* 0x546: frames for which it has been flying to him */
     f32 getSpeed;       /* 0x548: speed at which it flies to him */

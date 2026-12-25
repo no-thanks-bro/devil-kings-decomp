@@ -35,7 +35,7 @@ public:
         STATUS_DECEND = 4,
         STATUS_PLAYEND = 5,
         STATUS_ERROR = 6,
-        STATUS_DEAD = 7, /* nothing was started on this channel */
+        STATUS_DEAD = 7, /* nothing was started on this channel, or it was stopped */
         STATUS_PAUSE = 8
     };
     enum ADXT_FLAG
@@ -52,7 +52,7 @@ public:
     };
     enum /* changeStream(): the music that more than one file starts */
     {
-        STREAM_MENU = 2, /* the results and the weapons */
+        STREAM_MENU = 2, /* the results, the weapons and the selection of a player in the story */
         STREAM_OPTION = 3,
         STREAM_STAGE_SELECT = 6,
         STREAM_EVENT = 0x35 /* the first one of the cutscenes; also at the start of a battle and after its results */

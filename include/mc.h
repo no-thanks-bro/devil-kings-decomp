@@ -12,7 +12,7 @@ enum
     MC_WAIT_CHECK = 0x40000000,   /* mcInputCheck() */
     MC_WAIT_PORT = 0x20000000,    /* mcInputPortNo() */
     MC_WAIT_DATA = 0x10000000,    /* mcInputDataNo() */
-    MC_ACCESS_ERROR = 0x08000000  /* mcGetAccessErrorRslt() */
+    MC_ACCESS_ERROR = 0x08000000  /* not an input: mcGetAccessErrorRslt() returns the reason */
 };
 
 /* mcGetStatus() */
@@ -117,7 +117,7 @@ typedef struct MC_FILE
     char name[32];   /* 0x04 */
     int size;        /* 0x24 */
     int type;        /* 0x28: MC_FILE_... */
-    int data_num;    /* 0x2C: this and the following members are only for the save file */
+    int data_num;    /* 0x2C: this and the following members up to body_size are only for the save file */
     int sys_size;    /* 0x30 */
     int header_size; /* 0x34 */
     int body_size;   /* 0x38 */

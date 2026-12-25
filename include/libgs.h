@@ -34,7 +34,7 @@ struct VRAM_INFO
     QWORD *clutEnd;         /* 0x20 */
     u16 imageNum;           /* 0x24 */
     u32 offset;             /* 0x28: offset of its address relative to that of the file */
-    QWORD bitblt;           /* 0x30: the register BITBLTBUF from the file; the GS address of the texture is added to it */
+    QWORD bitblt;           /* 0x30: the register BITBLTBUF as in the file, without the address of the texture in GS memory */
     void *file;             /* 0x40 */
     int fileNo;             /* 0x44 */
     u32 clutTotal;          /* 0x48 */

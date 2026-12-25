@@ -4,8 +4,8 @@
 #include <new>
 #include "types.h"
 
-/* The heaps of the game. They follow each other behind the program; each stage and the menus set their own sizes. The
-   default heap at the end of the memory is Sony's (sceHiMem). */
+/* The heaps of the game. They follow each other behind the program; their sizes are different for the stages and for
+   the menus. The default heap at the end of the memory is Sony's (sceHiMem). */
 class cMemory
 {
 public:
@@ -86,7 +86,7 @@ public:
 
 extern cMemory Memory;
 
-/* Reports a block that is freed but does not come from this heap. */
+/* Asks freeHeapKindCheck() whether the block belongs to the heap, then deletes it; that function is empty in this version. */
 #define DELETE_CHECKED(p, kind, line)                            \
     {                                                            \
         Memory.set_heapKindCheckFlag(1);                         \

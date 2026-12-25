@@ -5,7 +5,7 @@
 
 class RoomBase;
 
-/* The events of the current room. */
+/* Creates the room of the battle and runs it. */
 class cScenario
 {
 public:

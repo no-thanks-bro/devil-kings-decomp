@@ -14,7 +14,7 @@ enum
     MOJI_NUM = 0x700,
     MOJI_WIDTH = 8,
     MOJI_HEIGHT = 8,
-    MOJI_BEHIND = 8, /* bit of the colour */
+    MOJI_SOLID = 8, /* bit of the colour: no blending */
     MOJI_Y_MAX = 464,
     FILE_MOJI = 0x9CC
 };
@@ -114,7 +114,7 @@ static void moji_print(const char *text, int x, int y, u32 color, int depth)
     VRAM_INFO *tex = &Vinfo[moji_tex];
     int alpha;
     u32 *ot;
-    if (color & MOJI_BEHIND) {
+    if (color & MOJI_SOLID) {
         ot = &Sys.mojiOt[0];
         alpha = 0;
     } else {

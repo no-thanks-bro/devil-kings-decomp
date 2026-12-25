@@ -20,11 +20,11 @@ struct EVCAM_DATA
         KIND_GL0 = 2,     /* from one point of the stage to the next */
         KIND_GL1 = 3,     /* around a point of the stage */
         KIND_TRACE = 4,   /* around the player */
-        KIND_SHAKE = 5    /* shakes with the strength pos[0] */
+        KIND_SHAKE = 5    /* waits for its time, then shakes with the strength pos[0] */
     };
 
     int kind;       /* 0x00 */
-    int time;       /* 0x04: duration in frames */
+    int time;       /* 0x04: frames of the movement to this step from the one before; 0 ends the sequence */
     u8 field_0x08[0x8]; /* 0x08: not used, 0 in every file */
     f32 target[4];  /* 0x10: the point it looks at; KIND_PL: relative to the player */
     f32 dist;       /* 0x20 */
@@ -46,7 +46,7 @@ struct OFS_CAM_DATA
     f32 height;          /* 0x18: height of the camera */
     f32 fov;             /* 0x1C: cCamera::fov approaches this value */
     f32 ofs[3];          /* 0x20: offset of the target */
-    /* the values at the start of a sequence */
+    /* the values at the start of the interpolation, SeqEventLiner() */
     f32 startHeight;     /* 0x2C */
     f32 startDist;       /* 0x30 */
     f32 startTargetY;    /* 0x34 */
@@ -63,7 +63,8 @@ struct OFS_CAM_DATA
     f32 nearTargetY;     /* 0x60: set like defTargetY, but never read */
     f32 nearHeight;      /* 0x64 */
     f32 nearField_0x14;  /* 0x68: the same for defField_0x14 */
-    u16 waitTimeMax;     /* 0x6C: move_dolly(): frames without the left stick before it can return to MODE_NORMAL */
+    u16 waitTimeMax;     /* 0x6C: move_dolly(): frames without the left stick before it returns to MODE_NORMAL;
+                            without effect, the test after it does the same at once */
     u16 field_0x6e;      /* 0x6E: only set to 90 */
 };
 
@@ -87,12 +88,12 @@ public:
         VIEW_MODE_DEFAULT = 0,
         VIEW_MODE_NEAR = 1
     };
-    /* step, used by every mode */
+    /* step, used by MODE_NORMAL and MODE_GATLING */
     enum STEP
     {
         STEP_INIT = 0,
         STEP_FOLLOW = 1,
-        STEP_TURN_INIT = 2, /* the first step of MODE_GATLING */
+        STEP_TURN_INIT = 2, /* keeps the start and calculates the goal of STEP_TURN */
         STEP_TURN = 3,      /* turns behind the player */
         STEP_FREE = 4       /* controlled by the right stick */
     };
@@ -344,11 +345,11 @@ public:
     f32 attackAhead;                    /* 0x1DC: added to ahead while the player attacks, always 0 */
     f32 field_0x1e0;                    /* 0x1E0: only set to 0 */
     f32 field_0x1e4;                    /* 0x1E4: only set to 0 */
-    int isFixed;                        /* 0x1E8: the camera is moved by a sequence, it does not follow the player */
+    int isFixed;                        /* 0x1E8: the camera does not follow the player: a sequence moves it or holds it still */
     int isBackRot;                      /* 0x1EC: the button that turns the camera behind the player is pressed */
     int reqBackRot;                     /* 0x1F0: requests the same without the button */
-    f32 freeTurn;                       /* 0x1F4: rotation by the right stick, in degrees */
-    f32 freeUp;                         /* 0x1F8: change of the height by the right stick */
+    f32 freeTurn;                       /* 0x1F4: rotation by the right stick, in degrees per frame */
+    f32 freeUp;                         /* 0x1F8: change of the height by the right stick, per frame */
     int isFree;                         /* 0x1FC: the right stick controls the camera */
     int reverseY;                       /* 0x200: 1 = the vertical direction of the right stick is reversed */
     int reverseX;                       /* 0x204: 1 = the horizontal direction is reversed; the options set both together */
@@ -382,8 +383,8 @@ public:
     int scdIndex;                       /* 0x500 */
     VEC scdTarget;                      /* 0x510 */
     u8 field_0x520;                     /* 0x520: only set to 0 */
-    u16 field_0x522;                    /* 0x522: only set to 0: move_dolly(), while the stick is not used */
-    VEC evPos;                          /* 0x530: position relative to the centre point of a sequence */
+    u16 field_0x522;                    /* 0x522: only set to 0 */
+    VEC evPos;                          /* 0x530: the calculated position: behind the target, or around the centre of KIND_GL1 and KIND_TRACE */
     VEC field_0x540;                    /* 0x540: not used */
     u8 viewMode;                        /* 0x550: VIEW_MODE, one of the two views of ofs_cam_data; nothing changes it */
     u8 viewModeOld;                     /* 0x551 */
@@ -411,7 +412,7 @@ public:
     f32 goalStickAngle;                 /* 0x6E0 */
 
     /* shaking */
-    VEC shakeTarget;                    /* 0x6F0: without the shaking */
+    VEC shakeTarget;                    /* 0x6F0: before the shaking of this frame is added */
     VEC shakePos;                       /* 0x700 */
     int shakeSignY;                     /* 0x710: direction of the shaking: 1 = reversed */
     int shakeSignX;                     /* 0x714 */
@@ -419,18 +420,18 @@ public:
     f32 shakeAmp[3];                    /* 0x71C: amplitude */
     f32 shakeOfs[3];                    /* 0x728: current offset */
     f32 shakeRate[3];                   /* 0x734: factor for shakeAmp at every change of direction */
-    int shakeCountY;                    /* 0x740: frames per direction */
+    int shakeCountY;                    /* 0x740: frames since the last change of direction */
     int shakeCountX;                    /* 0x744 */
     int shakeCountZ;                    /* 0x748 */
     int explKind;                       /* 0x74C: EXPL_KIND */
     int shakeReverse;                   /* 0x750: every second shake starts in the opposite direction */
     f32 shakeEnd;                       /* 0x754: the shaking ends when shakeAmp falls below it */
     VEC field_0x760;                    /* 0x760: only set to 0 */
-    f32 explPower;                      /* 0x770: strength for KIND_SHAKE */
+    f32 explPower;                      /* 0x770: factor for shakeOfs, set by KIND_SHAKE and ReqExpl() */
 
     VEC up;                             /* 0x780 */
-    VEC view;                           /* 0x790: from the camera to the target */
-    VEC dir;                            /* 0x7A0: the same, normalised */
+    VEC view;                           /* 0x790: direction from the camera to the target, normalised */
+    VEC dir;                            /* 0x7A0: copy of view, made at the end of execute() */
     VEC upBase;                         /* 0x7B0: the up vector before the camera is rotated */
     VEC viewBase;                       /* 0x7C0 */
     f32 fov;                            /* 0x7D0: in degrees */

@@ -56,11 +56,11 @@ struct EVT_WORK
     int no;               /* 0x30: number of the enemy, scenery model or image */
     int field_0x34;       /* 0x34: not used, 0 in every file */
     u8 motNo[MOT_MAX];    /* 0x38: the motions, played one after the other */
-    u8 motLoop[MOT_MAX];  /* 0x40: how often each motion is played */
+    u8 motLoop[MOT_MAX];  /* 0x40: how often each motion is played; a soldier plays the first one once less if it is more than 1 */
     u8 field_0x48[0x8];   /* 0x48: not used, 0 in every file */
     s8 motFile;           /* 0x50: 0 = a motion of the model itself */
     u8 field_0x51;        /* 0x51: not used, 1 in every line but EVT_CMD_END */
-    u8 kind;              /* 0x52: number of the image + 1, or number of the door */
+    u8 kind;              /* 0x52: EVT_CMD_COCKPIT: EventType + 1; EVT_CMD_DOOR: number of the door, 0 = no is used; EVT_CMD_MDL: PARTNER_ENEMY */
     u8 field_0x53;        /* 0x53: not used, 0 in every file */
     u8 motNum;            /* 0x54 */
     u8 mdlKind;           /* 0x55: EVT_MDL_KIND */
@@ -111,7 +111,7 @@ struct EVT_FILE
 {
     u32 no;                   /* 0x00 */
     EVENT_COMMAND_LIST *list; /* 0x04 */
-    u32 *sound;               /* 0x08: numbers of its sound effects, music and vibration */
+    u32 *sound;               /* 0x08: numbers of its visual effects (three lists), music and vibration */
     u8 *vib;                  /* 0x0C */
     u32 vibNo;                /* 0x10 */
     u32 vibNum;               /* 0x14 */
@@ -210,7 +210,7 @@ public:
     int loadSubId;                  /* 0x934 */
     u32 motFileCnt;                 /* 0x938 */
     int field_0x93c;                /* 0x93C: not used */
-    int loadErrorCnt;               /* 0x940: number of failed read attempts */
+    int loadErrorCnt;               /* 0x940: failed read attempts in a row */
     u32 motFileNum;                 /* 0x944 */
     u16 endState;                   /* 0x948 */
     u16 ending;                     /* 0x94A */

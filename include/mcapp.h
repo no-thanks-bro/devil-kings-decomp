@@ -1,4 +1,4 @@
-/* The part of the memory card menu that is written in C; it is in the module ID. */
+/* What the memory card menu (cMemoryCard.cpp, in the module ID) shares with mc.c. */
 #ifndef MCAPP_H
 #define MCAPP_H
 

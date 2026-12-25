@@ -25,7 +25,7 @@ struct MOUSE_DATA
     u8 slowRep;                     /* 0x0F: the same, at half the rate */
     s8 clickTime[MOUSE_BUTTON_MAX]; /* 0x10: time since the last click */
     s8 count[MOUSE_BUTTON_MAX];     /* 0x18: how long the button is held */
-    s8 repeat;                      /* 0x20: 1 = held long enough to repeat */
+    s8 repeat;                      /* 0x20: one bit for each button: held long enough to repeat */
 };
 
 class cMouse

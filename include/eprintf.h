@@ -28,7 +28,7 @@ enum
 extern const char *pPrintPageName[];
 extern int Print_page;
 
-/* color: one of 8 colours, plus 8 for text behind other text. */
+/* color: one of 8 colours, plus 8 for text without blending, which is drawn over the other. */
 void eprintf(int x, int y, int color, int page, const char *format, ...);
 void eprintf(int x, int y, int color, int page, int depth, const char *format, ...);
 void Moji_env_set();

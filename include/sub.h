@@ -54,12 +54,12 @@ void RotMatrix(VECTOR *angle, MATRIX *out);
 void MulMatrix(MATRIX *a, MATRIX *b, MATRIX *out);
 void ApplyMatrix(MATRIX *m, VECTOR *v, VECTOR *out);
 
-/* Orthonormalises the matrix: the first two rows are normalised, the third is perpendicular to them. */
+/* Normalises the first two columns, then sets the third row to the cross product of the first two rows. */
 void Matrix_Normal(MATRIX *m);
 void sceVu0FMATRIX_Normal(f32 (*m)[4]);
 void sceVu0FMATRIX_Normal_Super(f32 (*m)[4]);
 
-/* Calculates the angles of the direction from one point to the other. */
+/* Calculates the angles of the direction from one point to the other; wrong, because capVu0Atan2() does not work. */
 void GetXYZAngle(f32 *from, f32 *to, f32 *angle);
 /* Creates a rotation by angle around an axis through pos. */
 void Make_RotMat(f32 (*out)[4], f32 *axis, f32 *pos, f32 angle);

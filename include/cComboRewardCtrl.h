@@ -25,7 +25,7 @@ enum
     ITEM_KIND_MAX
 };
 
-/* The items that lie on the ground after a long combo. */
+/* The items on the ground: what defeated enemies leave and what the roulette throws out. */
 class cComboRewardCtrl
 {
 public:
@@ -37,7 +37,7 @@ public:
     enum ITEM_TABLE
     {
         TABLE_NONE = 0,
-        TABLE_HEAL = 6, /* used instead of 1 to 5 when the player is almost dead */
+        TABLE_HEAL = 6, /* used instead of 0 to 5 when the player is almost dead */
         TABLE_WEAPON = 7,
         TABLE_LIFE_GAUGE = 8,
         TABLE_EXP_100 = 9,
@@ -104,7 +104,7 @@ public:
     u8 itemNum;                        /* 0x100: number of items picked up in this frame */
     s16 itemData[ITEM_MAX];            /* 0x102: their kinds */
     u16 seWait;                        /* 0x12A: frames until the sound of ITEM_EXP_10 can be played again */
-    s16 rouletteTime;                  /* 0x12C: frames left; -1 = no roulette */
+    s16 rouletteTime;                  /* 0x12C: frames left of the current state; -1 = no roulette */
     s16 rouletteChangeTime;            /* 0x12E: the rouletteTime at which it shows the other item */
     s16 rouletteInterval;              /* 0x130: frames between two changes */
     u8 rouletteNo;                     /* 0x132: the item shown now: ROULETTE_ITEM, ROULETTE_BOMB */
@@ -116,7 +116,7 @@ public:
     cEnemy *matuEnemy;                 /* 0x144: the enemy above which it floats */
     u8 difficulty;                     /* 0x148: column of RARE_TABLE */
     u8 rareLv;                         /* 0x149: row of RARE_TABLE */
-    f32 getRange;                      /* 0x14C: half the distance at which the player picks up an item, -1 = not set yet */
+    f32 getRange;                      /* 0x14C: half the distance from which an item flies to the player, -1 = not set yet */
     /* 0x150: virtual table */
     /* size 0x154 */
 };

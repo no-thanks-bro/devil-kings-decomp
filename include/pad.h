@@ -68,10 +68,10 @@ struct PAD_ACT
     u8 from;     /* 0x02 */
     u8 to;       /* 0x03 */
     u16 delay;   /* 0x04: frames until it starts */
-    u16 time;    /* 0x06: duration in frames */
+    u16 time;    /* 0x06: frames left */
     u8 field_0x08[2]; /* 0x08: not used */
-    s16 speed;   /* 0x0A: change of the power per frame, in 1/16 */
-    s16 change;  /* 0x0C: total change of the power so far */
+    s16 speed;   /* 0x0A: decrease of the power per frame, in 1/16 */
+    s16 change;  /* 0x0C: total decrease of the power so far, in 1/16 */
     u8 field_0x0e[2]; /* 0x0E: not used */
 };
 

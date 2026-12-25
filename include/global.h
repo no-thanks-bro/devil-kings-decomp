@@ -224,7 +224,7 @@ struct capGsDBuffDc
     sceGsDrawEnv1 draw11; /* 0x1F0 */
     sceGsDrawEnv2 draw12; /* 0x270 */
     sceGsClear clear1;    /* 0x2F0 */
-    sceGifTag giftag2;    /* 0x350: the second buffer, see MainSetRect(); without a depth buffer */
+    sceGifTag giftag2;    /* 0x350: the second buffer, see MainSetRect(); it does not write to the depth buffer */
     sceGsDrawEnv1 draw21; /* 0x360 */
     sceGsDrawEnv2 draw22; /* 0x3E0 */
     sceGsClear clear2;    /* 0x460 */
@@ -245,18 +245,18 @@ struct SYSTEM_WORK
     u32 frame;               /* 0x0A8: frame counter */
     u32 bufferNo;            /* 0x0AC: the frame buffer that is drawn now, 0 or 1 */
     u32 nextBufferNo;        /* 0x0B0: the frame buffer that the vertical blank shows during loading */
-    u32 oddField;            /* 0x0B4: the field that the screen shows */
+    u32 oddField;            /* 0x0B4: 1 while GS_CSR shows the even field: the next one is the odd field */
     u32 vsyncCount;          /* 0x0B8: counted by Main_Get_Vsync(), also during a pause */
     capGsDBuffDc dbuff;      /* 0x0C0 */
     sceGsDispEnv plainDisp[4]; /* 0x580: GUESS: the name; never read. For VRAM_FRAME0, then VRAM_STENCIL, each with a
                                   second one 0x40 pages behind it */
     u8 field_0x620[4];       /* 0x620: not used */
-    capGsDispEnv *dispNow;   /* 0x624: of the frame that is drawn now */
+    capGsDispEnv *dispNow;   /* 0x624: of the frame buffer that is shown now; never read */
     sceGsDrawEnv1 *draw1Now; /* 0x628 */
     sceGsDrawEnv2 *draw2Now; /* 0x62C */
-    void *work;              /* 0x630: memory for the packets, from the default heap */
+    void *work;              /* 0x630: memory for the packets of the menus or of the stage, from HEAP_FIXED */
     void *workNow;           /* 0x634 */
-    u16 startRoomNo;         /* 0x638: this and the next member are the first room of cGame; nothing sets them */
+    u16 startRoomNo;         /* 0x638: this and the next member are the room and the player that cGame starts with; nothing sets them */
     u16 startPlayerNo;       /* 0x63A */
     u8 field_0x63c[8];       /* 0x63C: not used */
     u16 scratchNo;           /* 0x644: the half of the scratchpad that DrawOt fills next */
@@ -268,7 +268,7 @@ struct SYSTEM_WORK
     u32 ot[SYS_OT_NUM];          /* 0x64C: drawing chains, cleared by Main_draw_clear() */
     u32 otFront[SYS_OT_FRONT_NUM]; /* 0xA4C: drawn last, with SYS_RECT_OUT only */
     u32 otBack[SYS_OT_BACK_NUM]; /* 0xACC: GUESS: the name; cleared, but never drawn */
-    u32 mojiOt[SYS_OT_MOJI_NUM]; /* 0xB4C: the drawing chains of the debug text, 1 is in front */
+    u32 mojiOt[SYS_OT_MOJI_NUM]; /* 0xB4C: the drawing chains of the debug text; 1 is drawn first, then 0 over it */
     u32 sysFlag[1];          /* 0xB54: SYS_FLAG */
     u32 sysFlagOld[1];       /* 0xB58: in the last frame */
     u32 debugFlag[3];        /* 0xB5C: DEBUG_FLAG */
