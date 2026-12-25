@@ -1,3 +1,4 @@
+#include "cObj.h"
 #include "cEnemyHuman.h"
 #include "cEffEsp.h"
 #include "cEffSys.h"
@@ -13,7 +14,6 @@
 #include "sub.h"
 #include "sub_draw.h"
 #include "vu0.h"
-#include "include_asm.h"
 
 /* The picture lies around 2048 in the coordinates of the GS. An effect whose middle is farther out than this is not drawn. */
 #define LEFT (2048.0f - 456.0f)
@@ -31,6 +31,9 @@ enum
     EFF_HOMING = 0x32A,
     EFF_HOMING_HIT = 0x350
 };
+
+/* GUESS: the type; nothing reads it. */
+f32 ofsofsofs = 0.0f;
 
 /* One picture: smoke, a spark, a shadow. NULL if its texture is not loaded. */
 cEFF_ESP *cEFF_ESP::espSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group)
@@ -394,7 +397,37 @@ void cEFF_ESP::esp_move04()
     }
 }
 
-INCLUDE_ASM(esp_move05__8cEFF_ESP);
+/* Falls to the ground (the height of obj, or of what carries it) and ends when it hits it for the third time. */
+void cEFF_ESP::esp_move05()
+{
+    if (rno0 == 0) {
+        com_init();
+        setRno01(1, 0);
+        boundNum = 0;
+    } else if (obj) {
+        cObj *top = cObj::get_pParentObj(obj);
+        if (top) {
+            cObj *last;
+            do {
+                last = top;
+                top = cObj::get_pParentObj(top);
+            } while (top);
+            top = last;
+        } else {
+            top = obj;
+        }
+        f32 ground = top->pos[1];
+        if (pos[1] < ground) {
+            boundNum++;
+            pos[1] = ground;
+            if (boundNum == 3)
+                beFlg |= EFF_BE_END;
+            spd[1] *= -0.6f;
+            spd[0] *= 0.8f;
+            spd[2] *= 0.8f;
+        }
+    }
+}
 
 void cEFF_ESP::calc_pos()
 {
@@ -1117,15 +1150,21 @@ int cEFF_ESP::polyline_draw(cEFF_ESP *p, u32 *buf, u32 *end)
     sceVu0FTOI0Vector(tagPtr->packet[Sys.bufferNo].vertex[2].rgba, color);
     sceVu0FTOI4Vector(tagPtr->packet[Sys.bufferNo].vertex[2].pos, corner[2]);
     bits <<= 1;
-    tagPtr->packet[Sys.bufferNo].vertex[2].posHalf[1] = clip[2] ? tagPtr->packet[Sys.bufferNo].vertex[2].posHalf[1] | EFF_NO_DRAW : tagPtr->packet[Sys.bufferNo].vertex[2].posHalf[1];
+    tagPtr->packet[Sys.bufferNo].vertex[2].posHalf[1] = clip[2]
+        ? tagPtr->packet[Sys.bufferNo].vertex[2].posHalf[1] | EFF_NO_DRAW
+        : tagPtr->packet[Sys.bufferNo].vertex[2].posHalf[1];
     bits |= clip[2];
-    tagPtr->packet[Sys.bufferNo].vertex[2].posHalf[1] = bits ? tagPtr->packet[Sys.bufferNo].vertex[2].posHalf[1] | EFF_NO_DRAW : tagPtr->packet[Sys.bufferNo].vertex[2].posHalf[1];
+    tagPtr->packet[Sys.bufferNo].vertex[2].posHalf[1] = bits
+        ? tagPtr->packet[Sys.bufferNo].vertex[2].posHalf[1] | EFF_NO_DRAW
+        : tagPtr->packet[Sys.bufferNo].vertex[2].posHalf[1];
     sceVu0DivVector(tagPtr->packet[Sys.bufferNo].vertex[3].uv, uv[3], w[1]);
     sceVu0FTOI0Vector(tagPtr->packet[Sys.bufferNo].vertex[3].rgba, color);
     sceVu0FTOI4Vector(tagPtr->packet[Sys.bufferNo].vertex[3].pos, corner[3]);
     bits = (bits << 1) & 6;
     bits |= clip[3];
-    tagPtr->packet[Sys.bufferNo].vertex[3].posHalf[1] = bits ? tagPtr->packet[Sys.bufferNo].vertex[3].posHalf[1] | EFF_NO_DRAW : tagPtr->packet[Sys.bufferNo].vertex[3].posHalf[1];
+    tagPtr->packet[Sys.bufferNo].vertex[3].posHalf[1] = bits
+        ? tagPtr->packet[Sys.bufferNo].vertex[3].posHalf[1] | EFF_NO_DRAW
+        : tagPtr->packet[Sys.bufferNo].vertex[3].posHalf[1];
     packetSize[Sys.bufferNo] = sizeof(EFF_PACKET_HEAD) + 4 * sizeof(EFF_VERTEX_TEX);
     tagPtr->packet[Sys.bufferNo].head.dmaTag.w[2] = 0;
     tagPtr->packet[Sys.bufferNo].head.dmaTag.w[3] = VIF_DIRECT | ((packetSize[Sys.bufferNo] - 16) / 16);

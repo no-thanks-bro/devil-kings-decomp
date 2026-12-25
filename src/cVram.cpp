@@ -331,4 +331,19 @@ s16 classVRAM::Tex_dat_ck(int fileNo, u32 *file)
     return -1;
 }
 
-INCLUDE_ASM(GetUsefulVramInfoNo__9classVRAMi);
+/* A free entry of Vinfo in one part, or -1 */
+int classVRAM::GetUsefulVramInfoNo(int kind)
+{
+    VRAM_INFO *info = NULL;
+    int no = -1;
+    int end = VinfoSub[kind].texStart + VinfoSub[kind].texMax;
+
+    for (int i = VinfoSub[kind].texStart; i < end; i++) {
+        info = &Vinfo[i];
+        if (info->callImage[0].w[0] == 0 && info->image == 0 && info->clut == 0) {
+            no = i;
+            break;
+        }
+    }
+    return no;
+}
