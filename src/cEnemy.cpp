@@ -1,3 +1,5 @@
+/* The base class of everything that can be hit or can attack (class cEnemy): health, the time without hits, what is taken over
+   from a hit, damage, combo counting and cloth. */
 #include "cEnemy.h"
 #include "cComboRewardCtrl.h"
 #include "caplib.h"

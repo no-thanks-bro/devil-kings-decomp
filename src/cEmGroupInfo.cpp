@@ -1,3 +1,5 @@
+/* The units and groups of a battle (class cEmGroupInfo): which groups get models because the camera sees them, spawn points, routes,
+   defeated leaders, panic and the marks on the map. */
 #include "cEmGroupInfo.h"
 
 #include "caplib.h"

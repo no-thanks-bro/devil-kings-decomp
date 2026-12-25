@@ -62,11 +62,6 @@ class Known:
 
     def member(self, c, off):
         """Class a pointer member points to."""
-        if off == 4 and 'cUnit' in self.chain(c):          # the list pointer: the same kind of object
-            return c
-        m = re.match(r'cManager<(\w+)>$', next((x for x in self.chain(c) if x.startswith('cManager<')), ''))
-        if m and off in (0, 0x10):
-            return m.group(1)
         return next((self.members[x, off] for x in self.chain(c) if (x, off) in self.members), None)
 
     def owner(self, c, off):
@@ -277,10 +272,6 @@ class Walk:
                     if p and p != 'void':
                         self.vote(v, p, 'arg')
             if n.kind == 'ctor':
-                m = re.match(r'cManager<(\w+)>$', n.cls)
-                k = st.get(5)
-                if m and k and k[0] == 'K':
-                    self.add('size', m.group(1), ('manager', k[1]))
                 v = self.norm(st.get(4))
                 ret = v if v and v[0] == 'T' and v[1] != n.cls and v[2] == 0 else ('T', n.cls, 0, 0, ('n', v[1], v[3]) if v and v[0] == 'N' and v[2] == 0 else None)
         elif name:
@@ -486,7 +477,7 @@ class Walk:
         return self
 
 
-FACTS = 'access use embed gis size made clear slot table passed vptr store ret calls own deref'.split()
+FACTS = 'access use embed gis made clear slot table passed vptr store ret calls own deref'.split()
 
 
 def work(job):

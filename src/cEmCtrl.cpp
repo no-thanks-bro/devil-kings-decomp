@@ -1,3 +1,5 @@
+/* All characters, enemies, weapons and projectiles of a battle (class cEmCtrl): loads their files, makes them from their number
+   (CreateEm), moves them every frame and decides who may attack. */
 #include "cEnemyHuman.h"
 #include "cEmCtrl.h"
 #include "TxtReader2.h"
@@ -1134,7 +1136,7 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
                     group->info[k].itemTblNo = set->itemTblNo[k];
                     group->info[k].variant = set->variant[k];
                     group->info[k].emId = set->emId[k];
-                    if (group->info[k].nameId != -1) /* an enemy with a name has 1.5 times the health */
+                    if (group->info[k].nameId != -1) /* a soldier with a name, enemy or ally, has 1.5 times the health */
                         rate = 1.5f;
                     if (group->info[k].nameId != -1)
                         group->info[k].flag |= cEmGroupInfo::EM_INFO_4000; /* a slip: flag is set to 0 below */
@@ -3329,7 +3331,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
     return em;
 }
 
-/* cEnemy::workType: war machines, objects and horsemen are created anew each time, the memory of all others is reused. */
+/* cEnemy::workType: war machines, objects and horsemen are created from scratch each time, the memory of all others is reused. */
 int cEmCtrl::getEmWorkType(eEmId id)
 {
     switch (id) {

@@ -1,3 +1,5 @@
+/* What every playable character can do (class cPl): the states rno1 for standing, running, guarding, being hit, dodging, jumping,
+   gliding, riding and cutscenes. What only one character has is in cPl00.cpp to cPl20.cpp. */
 #include "cObj.h"
 #include "cPl.h"
 #include "cScrSet.h"
@@ -1358,7 +1360,7 @@ void cPl::r1_Hikiyose()
         timer2 = 0;
         rno2++;
         /* fall through */
-    case 3: /* until the attacker is close or 40 frames have passed */
+    case 3: /* until the attacker is close, 40 frames have passed or the player hardly moves */
         setDmCnt(5);
         if (!motStopTimer) {
             timer++;
@@ -1812,7 +1814,7 @@ void cPl::r1_piyo_Damage()
         plSeReq3D(PL_SE_BANK_PL, PL_SE_PIYO, pos);
         rno2++;
         /* fall through */
-    case 1: { /* sways for 240 frames; moving the stick shortens the time and speeds up the motion */
+    case 1: { /* sways for 240 frames; moving the stick or pressing the direction buttons shortens the time and speeds up the motion */
         timer--;
         f32 speed = getPlMotionSpeed(this);
         if (plPiyoGachaCk() == 1) {
@@ -2367,7 +2369,7 @@ void cPl::r1_Tame()
     }
 }
 
-/* The heavy blow in the air. */
+/* The heavy attack in the air. */
 void cPl::r1_hAttackJump()
 {
     switch (rno2) {
@@ -2393,7 +2395,7 @@ void cPl::r1_hAttackJump()
             }
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
             gravity = gravityDef * 2.3f;
@@ -3318,7 +3320,7 @@ int cPl::ck_DarkWepHpDown()
     return sub;
 }
 
-/* A hit with a weapon of darkness gives some health back. */
+/* A hit with a weapon of darkness gives some health back, but not during a super combo or its counterpart on a horse. */
 void cPl::hpAddDarkWepHit(int add)
 {
     if (isSpCombo() == 1)

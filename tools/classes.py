@@ -13,7 +13,7 @@ NAME: cEnemy, cListCtrl<cEFF_EFM>, or cListCtrl<T> for what all its instances ha
 
 Where it comes from:
   bases      the type_info functions; without one the constructor (guess)
-  size       operator new and the managers (exact, when nothing derives from the class); else from the last member
+  size       operator new (exact, when nothing derives from the class); else from the last member
              used by its own methods up to the first one only a derived class uses
   members    tools/classflow.py: every load and store through a pointer whose class is known, in all distinct
              functions of the main program and the modules. Members of a base stand in the base.
@@ -319,13 +319,9 @@ def sizes(facts, K, hand):
             align[c] = max(align[c], w)
     import demangle as dm
     news = made(facts, K, dm, kids)
-    for c in set(facts['size']) | set(news):
-        v, new = facts['size'].get(c, {}), news.get(c, {})
-        mgr = {n for how, n in v if how == 'manager'}
-        if new and len(new) == 1:
+    for c, new in news.items():
+        if len(new) == 1:
             out[c] = (min(new), 'operator new', '!')
-        elif mgr and not kids[c]:
-            out[c] = (max(mgr), 'its manager', '!')
     whole, part = {}, {}
     for (c, off), v in facts['clear'].items():             # memset over the whole object, by its size
         if len(v) == 1 and off == 0:

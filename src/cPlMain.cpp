@@ -1,3 +1,5 @@
+/* The rest of class cPl: what a hit does to the character, the super combo gauge, attack power, sounds of the attacks, the combo
+   counter, and the AI that plays a character with lists of actions. */
 #include "cObj.h"
 #include "cPlMain.h"
 #include "AtariCtrl.h"

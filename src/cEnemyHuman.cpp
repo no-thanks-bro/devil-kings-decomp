@@ -1,3 +1,5 @@
+/* Everything that moves on the ground (class cEnemyHuman): how it finds a target and the route to it, the effects of fire, ice,
+   thunder and darkness, and being held by something (horse, snowball, a grip that drains health). */
 #include "cEnemyHuman.h"
 #include "AtariCtrl.h"
 #include "caplib.h"
@@ -613,7 +615,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
         } else {
             lifeDownSet(ATTR_DAMAGE);
         }
-        /* the thunder spreads to characters nearby */
+        /* the thunder spreads to characters of the same side nearby */
         u32 flagOld = emflg;
         ATK_CK_WORK atk;
         atk.range = 20.0f;
