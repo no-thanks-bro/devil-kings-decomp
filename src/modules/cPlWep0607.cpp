@@ -1,4 +1,4 @@
-/* An object at the position of cPl06 that starts to move with one of his damage motions (PL_MOT_DM_13). Nothing creates it. */
+/* An object at the position of the player that starts its motion during one of his damage motions (PL_MOT_DM_13). Nothing creates it. */
 #include "cObj.h"
 #include "cPlWep0607.h"
 #include "cScrSet.h"

@@ -96,7 +96,7 @@ void cPlWep0700::r0_move0()
 void cPlWep0700::r0_move1()
 {
     switch (rno1) {
-    case 0:
+    case 0: /* hidden until the cutscene starts */
         Hide();
         if (parentPl->rno1 != PL_RNO1_EVENT || parentPl->get_plEventFileCode() != EVT_FILE_WEP)
             break;
@@ -108,7 +108,7 @@ void cPlWep0700::r0_move1()
                          parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f,
                          parentPl->motion.motion[MOTION_HALF_0].flag);
         /* fall through */
-    case 2:
+    case 2: /* until the cutscene ends */
         Show();
         if (parentPl->rno1 != PL_RNO1_EVENT) {
             rno1 = 0;

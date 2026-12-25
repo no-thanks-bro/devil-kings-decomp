@@ -12,7 +12,7 @@ enum
     EFF_ZANZOU_2 = 0x2EA
 };
 
-/* rno1 of the second weapon */
+/* rno1 of the jar */
 enum
 {
     R1_HIDE,
@@ -100,7 +100,7 @@ void cPlWep1200::r0_move0()
     }
 }
 
-/* The jar in the other hand, shown only while the sequence of the player asks for it. */
+/* The jar, shown only while the sequence of the player asks for it. */
 void cPlWep1200::r0_move1()
 {
     u32 seq;

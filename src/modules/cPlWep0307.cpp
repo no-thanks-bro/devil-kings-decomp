@@ -1,4 +1,4 @@
-/* One of the four objects that fly around cPl03 in his special attack 3 (chaos). */
+/* One of the triangles that fly around cPl03 in his special attack 3 (chaos). */
 #include "cObj.h"
 #include "cPlWep0307.h"
 #include "cScrSet.h"

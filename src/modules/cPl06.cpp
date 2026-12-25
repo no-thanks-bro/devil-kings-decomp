@@ -93,12 +93,6 @@ enum
     WEP_EFF_EVENT /* the one for a cutscene */
 };
 
-/* The empty sheath; the sword and the sword in its sheath come from the equipment */
-enum
-{
-    EM_ID_WEP_3 = 0x2C4
-};
-
 static ATK_PARAM atkParam[] = {
     {0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0},
     {ATK_PARAM::ATK_PARAM_DM_CNT, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 5},
@@ -161,7 +155,7 @@ void cPl06::CreateWeapon()
         plWep[2]->zanzouOn = 1;
         plWep[2]->wepNo = 0;
     }
-    get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP_3, isEmPl));
+    get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL06_SAYA, isEmPl));
 }
 
 void cPl06::Initialize()

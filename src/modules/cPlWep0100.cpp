@@ -317,8 +317,8 @@ void cPlWep0100::ck_Wep1EffDisp()
         {0, 0, -1, -1, 0, 1, -1, -1, 0, 1, -1, -1},            /* PL_MOT_H_ATTACK_JUMP_LOOP */
         {0, 0, -1, -1, 0, 17, -1, -1, 0, 17, -1, -1},          /* PL_MOT_H_ATTACK_JUMP_LAND */
         {0, 0, 12, 90, 12, 90, 12, 90, 12, 90, 12, 90},        /* MOT_ROKU */
-        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},                  /* 151 to 176: with all six swords */
-        {360, 0, 360, 0, 360, 0, 360, 0, 360, 0, 360, 0},      /* the cutscenes: light attack, special attacks, super combo */
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},                  /* MOT_ROKU_WAIT and all behind it: with six swords */
+        {360, 0, 360, 0, 360, 0, 360, 0, 360, 0, 360, 0},      /* the cutscenes, in the order of EVENT_FILE_L_ATTACK, _RYUHA and _SP_COMBO */
         {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
         {0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}
     };
@@ -383,32 +383,33 @@ void cPlWep0100::ck_Wep1EffDisp()
         case cPl01::MOT_ROKU:
             no = 9;
             break;
-        case 151:
-        case 152:
-        case 153:
-        case 154:
-        case 155:
-        case 156:
-        case 157:
-        case 158:
-        case 159:
-        case 160:
-        case 161:
-        case 162:
-        case 163:
-        case 164:
-        case 165:
-        case 166:
-        case 167:
-        case 168:
-        case 169:
-        case 170:
-        case 171:
-        case 172:
-        case 173:
-        case 174:
-        case 175:
-        case 176:
+        case cPl01::MOT_ROKU_WAIT:
+        case cPl01::MOT_ROKU_RUN:
+        case cPl01::MOT_ROKU_JUMP_U0:
+        case cPl01::MOT_ROKU_JUMP_U:
+        case cPl01::MOT_ROKU_JUMP_D:
+        case cPl01::MOT_ROKU_JUMP_LAND:
+        case cPl01::MOT_ROKU_RENDA:
+        case cPl01::MOT_ROKU_RENDA_R:
+        case cPl01::MOT_ROKU_RENDA_R_END:
+        case cPl01::MOT_ROKU_RENDA_L:
+        case cPl01::MOT_ROKU_RENDA_L_END:
+        /* the eight light attacks with six swords and the ways back */
+        case cPl01::MOT_ROKU_L_ATTACK:
+        case cPl01::MOT_ROKU_L_ATTACK_BACK:
+        case cPl01::MOT_ROKU_L_ATTACK + 2:
+        case cPl01::MOT_ROKU_L_ATTACK_BACK + 2:
+        case cPl01::MOT_ROKU_L_ATTACK + 4:
+        case cPl01::MOT_ROKU_L_ATTACK_BACK + 4:
+        case cPl01::MOT_ROKU_L_ATTACK + 6:
+        case cPl01::MOT_ROKU_L_ATTACK_BACK + 6:
+        case cPl01::MOT_ROKU_L_ATTACK + 8:
+        case cPl01::MOT_ROKU_L_ATTACK_BACK + 8:
+        case cPl01::MOT_ROKU_L_ATTACK + 10:
+        case cPl01::MOT_ROKU_L_ATTACK_BACK + 10:
+        case cPl01::MOT_ROKU_L_ATTACK + 12:
+        case cPl01::MOT_ROKU_L_ATTACK_BACK + 12:
+        case cPl01::MOT_ROKU_L_ATTACK + 14:
             no = 10;
             break;
         default:

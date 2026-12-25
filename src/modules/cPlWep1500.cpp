@@ -1,4 +1,4 @@
-/* The two throwing blades of cPl15, and a piece of the armor of her special attack 5 (subKind 1). */
+/* The two throwing blades of cPl15, and a piece of the armour of her special attack 5 (subKind 1). */
 #include "cObj.h"
 #include "cPlWep1500.h"
 #include "cPl15.h"
@@ -17,14 +17,14 @@ enum
     EFF_ARMOR = 0x3A2
 };
 
-/* The motions of the armor: two for each of its pieces */
+/* The motions of the armour: two for each of its pieces */
 enum
 {
     MOT_ARMOR_START = 180,
     MOT_ARMOR_LOOP = 181
 };
 
-/* rno1 of a piece of armor */
+/* rno1 of a piece of armour */
 enum
 {
     R1_ARMOR_HIDE,
@@ -107,7 +107,7 @@ void cPlWep1500::r0_move()
     }
 }
 
-/* Plays the motion with the number of the player's motion. The left weapon is hidden while the player glides, because that hand holds the wings. */
+/* Plays the motion with the number of the player's motion. The left weapon is hidden while the player glides. */
 void cPlWep1500::r0_move0()
 {
     alpha = parentPl->alpha;
@@ -143,7 +143,7 @@ void cPlWep1500::r0_move0()
     }
 }
 
-/* A piece of armor: it moves with the player and hurts the enemies it touches. */
+/* A piece of armour: moves with the player and hits the enemies it touches. */
 void cPlWep1500::r0_move1()
 {
     int motionNo;
@@ -218,7 +218,7 @@ int cPlWep1500::getSetMotNo()
     return motionNo;
 }
 
-/* Hides this piece when the time of the armor is over, too many pieces are shown or the player is defeated. Returns 1 then. */
+/* Hides this piece and returns 1 when the time of the armour is over, too many pieces are shown or the player is defeated. */
 int cPlWep1500::armor_end_ck()
 {
     cPl15 *pl = dynamic_cast<cPl15 *>(parentPl);

@@ -64,7 +64,7 @@ void cPlWep1000::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
-/* The same as in cPlWep, but an attack of the kind ATK_KIND_SUITORI can start to drain the health of an enemy that it hits. */
+/* The same as in cPlWep, but an attack of the kind ATK_KIND_SUITORI also starts to drain the health of the enemies it hits. */
 void cPlWep1000::attack()
 {
     if (!(wepFlag & WEP_FLAG_ATTACK))

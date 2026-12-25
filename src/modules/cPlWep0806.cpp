@@ -1,4 +1,4 @@
-/* The snowman on the left hand of cPl08, shown in the attacks without the hammer. */
+/* The snowman on the left hand of cPl08, shown while charging up and in the heavy attack in the air without the hammer. */
 #include "cObj.h"
 #include "cPlWep0806.h"
 #include "cScrSet.h"

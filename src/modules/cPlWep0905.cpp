@@ -1,5 +1,5 @@
-/* The three doubles of cPl09: they repeat his attacks (special attack 5), circle him in the super combo, and one is
-   the whirlwind of the special attack 4. */
+/* The three doubles of cPl09: two repeat what he does (special attack 5), all three stand around him in the super combo,
+   and one is the whirlwind of the special attack 4. */
 #include "cObj.h"
 #include "cPlWep0905.h"
 #include "cScrSet.h"
@@ -140,11 +140,11 @@ void cPlWep0905::r0_move()
         Hide();
 }
 
-/* A double that fights beside the player: it repeats what the player did a moment ago. */
+/* A double that fights beside the player: it repeats what the player does, one frame later. */
 void cPlWep0905::r1_bunshin()
 {
     switch (rno2) {
-    case 0:
+    case 0: /* hidden until frame 38 of the player's motion */
         Hide();
         if (bunshin_end_ck() == 1)
             return;
@@ -165,7 +165,7 @@ void cPlWep0905::r1_bunshin()
             }
         }
         break;
-    case 1:
+    case 1: /* moves away from the player to its position */
         Show();
         if (bunshin_end_ck() == 1)
             return;
@@ -181,7 +181,7 @@ void cPlWep0905::r1_bunshin()
         } else {
             f32 move;
             switch (appStep) {
-            case 0:
+            case 0: /* back */
                 move = appSpeed / 8.0f;
                 appSpeed -= move;
                 if (appSpeed < 0.01f)
@@ -193,7 +193,7 @@ void cPlWep0905::r1_bunshin()
                     appStep++;
                 }
                 break;
-            case 1:
+            case 1: /* waits; the doubles split up at the end */
                 if (--appTimer <= 0) {
                     appStep++;
                     appTimer = 3;
@@ -211,7 +211,7 @@ void cPlWep0905::r1_bunshin()
                     effect_sys.emi_set(EFF_BUNSHIN_SPLIT, effPos, effAng, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 }
                 break;
-            case 2:
+            case 2: /* to the side */
                 move = appSpeed / 3.0f;
                 appSpeed -= move;
                 if (appSpeed < 0.01f)
@@ -234,7 +234,7 @@ void cPlWep0905::r1_bunshin()
         }
         set_app_kage_pos(appX, appZ);
         break;
-    case 2:
+    case 2: /* until the first position of the player is stored */
         Show();
         if (bunshin_end_ck() == 1)
             return;
@@ -245,7 +245,7 @@ void cPlWep0905::r1_bunshin()
             rno2++;
         motion.moveMotion();
         break;
-    case 3:
+    case 3: /* repeats the player until the special attack ends */
         Show();
         if (bunshin_end_ck() == 1)
             return;
@@ -260,7 +260,7 @@ void cPlWep0905::r1_bunshin()
     }
 }
 
-/* One of the three doubles that circle the player in the super combo */
+/* One of the three doubles around the player in the super combo */
 void cPlWep0905::r1_sp()
 {
     u32 seq;
@@ -272,7 +272,7 @@ void cPlWep0905::r1_sp()
         return;
     }
     switch (rno2) {
-    case 0:
+    case 0: /* hidden until frame 45 of the player's motion */
         Hide();
         if (parentPl->motion.motion[MOTION_HALF_0].frame >= 45.0f) {
             rno2++;
@@ -285,7 +285,7 @@ void cPlWep0905::r1_sp()
             effect_sys.emi_set(EFF_SP, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
         break;
-    case 1:
+    case 1: /* the attack, moving away from the player */
         Show();
         motion.moveMotion();
         if (motion.motion[MOTION_HALF_0].frame >= 14.0f)
@@ -299,7 +299,7 @@ void cPlWep0905::r1_sp()
         if (seq & SEQ_ATTACK_SP)
             wepFlag |= WEP_FLAG_ATTACK;
         break;
-    case 2:
+    case 2: /* the attack, until the player starts his last motion */
         Show();
         motion.moveMotion();
         if (parentPl->motion.motion[MOTION_HALF_0].motionNo == MOT_SP_COMBO_END) {
@@ -311,7 +311,7 @@ void cPlWep0905::r1_sp()
         if (seq & SEQ_ATTACK_SP)
             wepFlag |= WEP_FLAG_ATTACK;
         break;
-    case 3:
+    case 3: /* circles the player, farther and farther away */
         Show();
         motion.moveMotion();
         if (motion.motion[MOTION_HALF_0].oldFrame < 19.0f && motion.motion[MOTION_HALF_0].frame >= 19.0f)
@@ -329,7 +329,7 @@ void cPlWep0905::r1_sp()
         if (seq & SEQ_ATTACK_SP)
             wepFlag |= WEP_FLAG_ATTACK;
         break;
-    case 4:
+    case 4: /* fades out from frame 40 on */
         motion.moveMotion();
         if (motion.motion[MOTION_HALF_0].frame >= 40.0f && motion.motion[MOTION_HALF_0].oldFrame < 40.0f)
             effect_sys.emi_set(EFF_SP_END, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -343,7 +343,7 @@ void cPlWep0905::r1_sp()
     }
 }
 
-/* The whirlwind of the special attack 4; ownMotion: remaining time, ownMotionTime: counts the frames */
+/* The whirlwind of the special attack 4; ownMotion: remaining time, ownMotionTime: counts the frames for its effects */
 void cPlWep0905::r1_typhoon()
 {
     f32 speed;
@@ -360,7 +360,7 @@ void cPlWep0905::r1_typhoon()
         ownAttackType = cPl::CPL_ATK_TYPE_RYUHA4;
         ownAttackStep = 1;
         /* fall through */
-    case 1:
+    case 1: /* hidden until frame 37 of the player's motion */
         Hide();
         if (typhoon_end_ck() == 1)
             return;
@@ -370,7 +370,7 @@ void cPlWep0905::r1_typhoon()
             ownMotionTime = 0;
         }
         break;
-    case 2:
+    case 2: /* appears in front of the player */
         Show();
         rno2++;
         motion.setMotion(motionPtr, MOT_SP_COMBO_LOOP, NULL, 0, sequencePtr, MOT_SP_COMBO_LOOP, 0.0f, 0.0f,
@@ -379,7 +379,7 @@ void cPlWep0905::r1_typhoon()
         effect_sys.emi_set(EFF_TYPHOON, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_TYPHOON_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         /* fall through */
-    case 3: {
+    case 3: { /* the attack: moves straight ahead on the ground for 120 frames */
         Show();
         if (typhoon_end_ck() == 1)
             return;
@@ -445,7 +445,7 @@ void cPlWep0905::r1_typhoon()
         ownMotionTime %= 50;
         break;
     }
-    case 4:
+    case 4: /* gets thinner */
         Show();
         if (typhoon_end_ck() == 1)
             return;
@@ -456,7 +456,7 @@ void cPlWep0905::r1_typhoon()
         }
         cParts::scale[2] = cParts::scale[0];
         break;
-    case 5:
+    case 5: /* gets lower and vanishes */
         Show();
         if (typhoon_end_ck() == 1)
             return;
@@ -552,7 +552,7 @@ void cPlWep0905::get_position()
     }
 }
 
-/* Puts the double behind the player, to the left or to the right. */
+/* Puts the double beside base, on one side or the other. The offset does not turn with the direction of the player. */
 void cPlWep0905::set_kage_pos(u8 no, f32 *base, f32 angle)
 {
     VEC move;

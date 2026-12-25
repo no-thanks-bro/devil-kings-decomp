@@ -78,7 +78,7 @@ void cPlWep0900::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
-/* Plays the motion with the number of the player's motion. The left weapon is hidden while the player glides, because that hand holds the wings. */
+/* Plays the motion with the number of the player's motion. The left weapon is hidden while the player glides. */
 void cPlWep0900::r0_move()
 {
     alpha = parentPl->alpha;

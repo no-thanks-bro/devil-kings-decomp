@@ -191,7 +191,7 @@ void cPlWep0400::attack()
     }
 }
 
-/* A bullet: it has no flight, but hits the target at once if no wall is in between. */
+/* A bullet: hits the target at once if no wall is in between; there is no projectile. */
 void cPlWep0400::r0_ATK0()
 {
     VEC targetPos;
@@ -266,7 +266,7 @@ void cPlWep0400::r0_ATK1()
     }
 }
 
-/* Attacks with a joint of the player: a hand or a foot (attackPlPartsNo). */
+/* Attacks with a joint of the player: a hand, a knee or a foot (attackPlPartsNo). */
 void cPlWep0400::r0_ATK2()
 {
     VEC pos;

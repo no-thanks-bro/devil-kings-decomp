@@ -1,4 +1,4 @@
-/* The spear of cPl00. The weapon of the kind 5, a swordfish, has a motion of its own. */
+/* The spear of cPl00. Weapon 5, a swordfish, has a motion of its own. */
 #include "cObj.h"
 #include "cPlWep0000.h"
 #include "cScrSet.h"
@@ -99,7 +99,8 @@ void cPlWep0000::attackPosScale(u32, VEC &, ATK_CK_WORK &)
     }
 }
 
-/* The attack points of the light attacks. The weapon of the kind 5 also starts its own motion again whenever it has ended. */
+/* Sets the attack points of the light attacks and of the heavy attack in the air. Starts the motion of weapon 5 again when it has ended
+   or the sequence of the player asks for it; in a cutscene it stays at its start. */
 void cPlWep0000::plWepCk()
 {
     if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_L) {
@@ -138,7 +139,7 @@ void cPlWep0000::plWepCk()
     }
 }
 
-/* Plays the motion of the weapon of the kind 5; during the super combo it is cut short after 40 to 59 frames. */
+/* Plays the motion of weapon 5; during the super combo it is cut short after 40 to 59 frames. */
 void cPlWep0000::r0_move()
 {
     if (parentPl->rno1 == PL_RNO1_EVENT)

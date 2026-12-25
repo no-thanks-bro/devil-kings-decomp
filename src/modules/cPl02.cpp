@@ -40,17 +40,6 @@ enum
     MOT_L2_ATTACK_BACK = 201
 };
 
-/* What it wears besides the two weapons, for the kinds 3 to 5 (cPl::wepKind) */
-enum
-{
-    EM_ID_WEP3_R = 0x29A,
-    EM_ID_WEP3_L = 0x29B,
-    EM_ID_WEP4_R = 0x29C,
-    EM_ID_WEP4_L = 0x29D,
-    EM_ID_WEP5_R = 0x29E,
-    EM_ID_WEP5_L = 0x29F
-};
-
 /* The effects */
 enum
 {
@@ -199,26 +188,26 @@ void cPl02::CreateWeapon()
         plWep[1]->subKind = 0;
     }
     if (wepKind == 3) {
-        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP3_R, isEmPl));
+        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL02_ARM, isEmPl));
         plWep[2]->wepNo = 2;
         plWep[2]->subKind = 0;
-        get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP3_L, isEmPl));
+        get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL02_ARM + 1), isEmPl));
         plWep[3]->wepNo = 3;
         plWep[3]->subKind = 0;
     }
     if (wepKind == 4) {
-        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP4_R, isEmPl));
+        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL02_ARM + 2), isEmPl));
         plWep[2]->wepNo = 2;
         plWep[2]->subKind = 1;
-        get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP4_L, isEmPl));
+        get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL02_ARM + 3), isEmPl));
         plWep[3]->wepNo = 3;
         plWep[3]->subKind = 1;
     }
     if (wepKind == 5) {
-        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP5_R, isEmPl));
+        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL02_ARM + 4), isEmPl));
         plWep[2]->wepNo = 2;
         plWep[2]->subKind = 1;
-        get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP5_L, isEmPl));
+        get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL02_ARM + 5), isEmPl));
         plWep[3]->wepNo = 3;
         plWep[3]->subKind = 1;
     }

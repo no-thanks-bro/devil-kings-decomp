@@ -1,4 +1,5 @@
-/* The weapons of cPl13: his lance, the weapon that changes its form with his mode, the one of the super combo and the four shields. */
+/* The weapons of cPl13: his lance with a head that turns, the weapon that changes its form with his mode, the wheel of the super combo
+   and the four shields. */
 #include "cObj.h"
 #include "cPlWep1300.h"
 #include "cPl13.h"
@@ -145,6 +146,7 @@ void cPlWep1300::r0_move()
     }
 }
 
+/* The lance: plays the motion with the number of the player's motion and turns the head. */
 void cPlWep1300::r0_move0()
 {
     if (wepFlag & WEP_FLAG_RESET_MOVE)
@@ -171,6 +173,7 @@ void cPlWep1300::r0_move0()
     copyVec(parts->getLMat2()[3], trans);
 }
 
+/* The weapon that changes its form. A cutscene interrupts it; afterwards it goes on where it was. */
 void cPlWep1300::r0_move1()
 {
     /* cPl::ckPlFlagBits (-1 = the end) and its mode */
@@ -219,7 +222,7 @@ void cPlWep1300::r0_move1()
 void cPlWep1300::move1_normal()
 {
     switch (rno2) {
-    case 0:
+    case 0: /* waits for a mode */
         rno2 = 1;
         motion.setMotion(motionPtr, MOT_WAIT, NULL, 0, sequencePtr, MOT_WAIT, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
@@ -232,7 +235,7 @@ void cPlWep1300::move1_normal()
             motion.moveMotion();
         }
         break;
-    case 2: {
+    case 2: { /* changes back after a mode */
         u32 motionNo[] = {MOT_WAIT, MOT_WIND_END, MOT_WAIT, MOT_FIRE_END, MOT_MOUNTAIN_END};
 
         rno2 = 3;
@@ -262,7 +265,7 @@ void cPlWep1300::move1_mode()
     if (mode == MODE_FOREST && parentPl->ck_PlFlag(cPl13::CK_FOREST_START))
         rno2 = 0;
     switch (rno2) {
-    case 0: {
+    case 0: { /* changes its form */
         u32 motionNo[] = {MOT_WAIT, MOT_WIND, MOT_FOREST, MOT_FIRE, MOT_MOUNTAIN};
 
         rno2++;
@@ -274,7 +277,7 @@ void cPlWep1300::move1_mode()
         if (motion.moveMotion() == _Motion::STATE_END)
             rno2++;
         break;
-    case 2: {
+    case 2: { /* the form of the mode, until the mode ends or, in the mode of fire, a shot */
         u32 motionNo[] = {MOT_WAIT, MOT_WIND_LOOP, MOT_FOREST_LOOP, MOT_FIRE_LOOP, MOT_MOUNTAIN_LOOP};
 
         rno2++;
@@ -308,7 +311,7 @@ void cPlWep1300::move1_mode()
             break;
         rno2++;
         /* fall through */
-    case 4:
+    case 4: /* the shot; another shot = back to 4, at its end = 2 */
         rno2++;
         ck_offence_motion();
         no = MOT_FIRE_SHOT;
@@ -401,10 +404,11 @@ void cPlWep1300::move1_event()
     }
 }
 
+/* The wheel of the super combo: small at first, grows from frame 74 to 80 and shrinks again after 413. */
 void cPlWep1300::r0_move2()
 {
     switch (rno1) {
-    case 0:
+    case 0: /* hidden until the super combo starts */
         Hide();
         if (parentPl->get_nowAttackType() != cPl::CPL_ATK_TYPE_SP)
             break;
@@ -416,7 +420,7 @@ void cPlWep1300::r0_move2()
         motion.setMotion(motionPtr, 0, NULL, 0, sequencePtr, 0, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         spScale = 0.2f;
         /* fall through */
-    case 2: {
+    case 2: { /* until the super combo or its own motion ends */
         if (parentPl->get_nowAttackType() != cPl::CPL_ATK_TYPE_SP) {
             rno1 = 0;
             break;
@@ -466,6 +470,7 @@ void cPlWep1300::r0_move2()
     copyVec(ang, parentPl->ang);
 }
 
+/* A shield of the mode of the forest: one, two or all four appear, by the step of the mode. */
 void cPlWep1300::r0_move3()
 {
     struct SHIELD_PLACE
@@ -484,7 +489,7 @@ void cPlWep1300::r0_move3()
     int motionNo;
 
     switch (rno1) {
-    case 0: {
+    case 0: { /* hidden until the mode starts */
         Hide();
         if (!parentPl->ck_PlFlag(cPl13::CK_MODE_FOREST))
             break;
@@ -500,7 +505,7 @@ void cPlWep1300::r0_move3()
         seReq = 0;
     }
         /* fall through */
-    case 1: {
+    case 1: { /* appears */
         Show();
         if (motion.moveMotion() == _Motion::STATE_END)
             rno1++;
@@ -520,7 +525,7 @@ void cPlWep1300::r0_move3()
         shield_end_ck();
         break;
     }
-    case 2:
+    case 2: /* attached to an arm of the player, until the mode ends */
         rno1++;
         setMotionSpeed(this, 0.0f);
         attachParent(parentPl, place[shieldNo].partsNo);
@@ -534,7 +539,7 @@ void cPlWep1300::r0_move3()
         motion.moveMotion();
         shield_end_ck();
         break;
-    case 4:
+    case 4: /* the mode has ended: from frame 27 of the player's motion on it vanishes */
         motion.moveMotion();
         if (parentPl->motion.motion[MOTION_HALF_0].frame < 27.0f)
             break;

@@ -1,4 +1,4 @@
-/* The hammer of cPl08, which grows during some attacks; with subKind 1 the bare hands hit instead. */
+/* The hammer of cPl08, which grows during some attacks. With subKind 1 it is put away and the bare hand hits instead. */
 #include "cObj.h"
 #include "cPlWep0800.h"
 #include "cScrSet.h"

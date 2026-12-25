@@ -60,7 +60,7 @@ void cPl16::CreateWeapon()
         get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, isEmPl));
         plWep[1]->zanzouOn = 1;
     }
-    get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL16 + 1), isEmPl));
+    get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL16_SHOULDER, isEmPl));
     plWep[2]->zanzouOn = 0;
     plWep[2]->wepNo = 0;
     plWep[2]->subKind = 1;

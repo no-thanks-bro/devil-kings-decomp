@@ -39,7 +39,7 @@ Read with `process/queue.md`. Delete a point when it is done. Lanes 1, 2, 3, 5, 
 
 **N45, lane 7** (point 1 landed). `process/notes/samenames.py` is new and not landed; its lists are in the lane's `scratch/s_*.txt`. To do: cEffPar own `LEFT` ... and plain register numbers (N48 may have done it); cTobiBase `EFF_COM_...`;
 0x21D, 0xC0, 0x138, 0xC5 under several names; `...EffTime` to `...EffTimer` in cPl03, cPl04, cEnemyHuman; one `BLOCK_SIZE` and one 60 for the grid, in a small header without inline functions; plain numbers: `.bank` 0 to 7 and `hp` 5000
-in cPlMain, `eff_disp` 4095, `plCameraReq` 14 and 15, `get_RyuhaBatton(3)`, motions 151 to 168 in cPlWep0100; near-copies r00f / r012, r008 / r00a, r004 / r00e; `repeatTimer` of cGallery is `padRepeatTimer`.
+in cPlMain, `eff_disp` 4095, `plCameraReq` 14 and 15, `get_RyuhaBatton(3)`; near-copies r00f / r012, r008 / r00a, r004 / r00e; `repeatTimer` of cGallery is `padRepeatTimer`.
 
 **N49, lane 6** (only read). `EVENT_FILE_ALL` (0x19A6) equals `FILE_NONE`: look where `plEventFileCode` is set. `src/filename.inc` names every file by number. "In every file" claims: cCamera.h, cEvent.h, cScroll.h, cWorldLight.h, emlTsb.h.
 Numbers to look up on the disc: `EFF_DM_KAITEN`, `MOT_168`, `EFF_SP_COMBO_HAND`, `ATK_KIND_HIZA_TUKI_FAR`, `KIND_TACTICS_2`.
@@ -54,6 +54,8 @@ Make `scratch/README_final.md` anew (it still names two missing functions). Smal
 scroll.cpp "No square in this place of" is "No cell in this entry of"; cScrSet.cpp has a double blank line before `SKY_SPEED_NUM`; check the half from cMovie.cpp to sub_floor.cpp against the code, it was written after a short look only.
 Then about 100 head comments (`scratch/heads.py` lists them) and the comments left alone (libgs, main, mc, sub_vram, cVram, cRoom, cPlSub, otw, pad). `scratch/vs.py show | apply` works on `src/`; `e1.txt`, `e2.txt` are applied already.
 
+**N43c, lane 5** (landed 1bed192: weapons, heads of cPl00 to cPl10). To do: insert the heads of cEPl06 to cEPl20, r000 to r012, MovePolygon from the lane's `scratch/heads.txt` (cEPl06.cpp has CRLF line ends, the script stopped there); then the comments of the rooms and of cPl00 to cPl10, cEPl00, 13, 14.
+Check a sample of the heads: the names of cPl00 to cPl10 come from the stage messages. `include/cPlWep0700.h`: "a second one" is an arrow. `scratch/v5.py`, `scratch/ft.py`.
 **From N43c (done), for lanes 3 and 10.** The English name of each player: pictures 16 to 31 of the menu file 0x125, in the order of the class numbers (0 to 15), and the texts 0 to 0x14 of 0x517 (`msgview.py 0x517 0x51A`):
 11 Q-Ball, 12 Zaan, 13 Iron OX, 14 Bramble, 15 Venus, 16 Orwik, 17 Kahz, 18 Irdene, 19 Arslan, 20 Muri. The headers of the rooms still say "friends", "beaten", "scene";
 `r000.h`: the three units that come out of the gate (`FLAG_ENEMY_DIE_0`, `FLAG_ENEMY_PANEL`) are messengers on the way to Shingen.

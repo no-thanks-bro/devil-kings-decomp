@@ -1,4 +1,4 @@
-/* The weapons of cPl11: the cannons in his hands, and the ones for his special attack 1 and his super combo. */
+/* The weapons of cPl11: the cannons in his hands, the book of his special attack 1 and the gun on a stand of his super combo. */
 #include "cObj.h"
 #include "cPlWep1100.h"
 #include "cScrSet.h"
@@ -132,7 +132,7 @@ void cPlWep1100::r0_move0()
 void cPlWep1100::r0_move1()
 {
     switch (rno1) {
-    case 0:
+    case 0: /* hidden until the super combo starts */
         Hide();
         if (parentPl->get_nowAttackType() != cPl::CPL_ATK_TYPE_SP)
             break;
@@ -147,7 +147,7 @@ void cPlWep1100::r0_move1()
         effect_sys.emi_set(EFF_WEP_SP, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         /* fall through */
-    case 2: {
+    case 2: { /* until the super combo ends; hits up to frame 61 and from 259 on */
         if (parentPl->get_nowAttackType() != cPl::CPL_ATK_TYPE_SP) {
             rno1 = 0;
             break;

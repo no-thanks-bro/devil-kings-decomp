@@ -9,7 +9,7 @@
 
 enum /* WepKind */
 {
-    WEP_KIND_FOLD = 4,  /* its second joint is bent back */
+    WEP_KIND_SPIN = 4,  /* its head turns around the shaft */
     WEP_KIND_TURNED = 5 /* the one in the right hand is held at an angle */
 };
 
@@ -135,7 +135,7 @@ void cPlWep0200::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 
 void cPlWep0200::plWepCk()
 {
-    if (parentPl->get_WepKind() == WEP_KIND_FOLD && !subKind) {
+    if (parentPl->get_WepKind() == WEP_KIND_SPIN && !subKind) {
         MTX rot;
         VEC pos;
         cParts *parts = getPartsPtr(1);
@@ -163,7 +163,7 @@ void cPlWep0200::plWepCk()
     }
 }
 
-/* The steps 2 and 3 of the special attack 3 are kicks. */
+/* In the steps 2 and 3 of the special attack 3 the right foot hits, not the weapon. */
 void cPlWep0200::attack()
 {
     if (parentPl->get_nowAttackType() == cPl::CPL_ATK_TYPE_RYUHA3) {

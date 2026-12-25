@@ -8,7 +8,7 @@
 
 enum
 {
-    PARTS_SECOND = 10 /* the left upper arm of cPl16, which carries the plate for the shoulder */
+    PARTS_SECOND = 10 /* the left shoulder of cPl16, which carries the plate */
 };
 
 /* The files of its cloth */

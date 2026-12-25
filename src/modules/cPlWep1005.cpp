@@ -1,4 +1,4 @@
-/* One piece of the armor that flies around cPl10 in his special attack 4. */
+/* One of the skulls that fly around cPl10 as armour in his special attack 4. */
 #include "cObj.h"
 #include "cPlWep1005.h"
 #include "cScrSet.h"
@@ -162,7 +162,7 @@ void cPlWep1005::attackPosScale(u32 no, VEC &, ATK_CK_WORK &work)
     }
 }
 
-/* Hides this piece when it was broken by a hit, or when the player is defeated. Returns 1 then. */
+/* Hides this piece and returns 1 when a hit has broken it or the player is defeated. */
 int cPlWep1005::armor_end_ck()
 {
     if (!(parentPl->plFlag & PLFLG_ARMOR) || parentPl->isEmDie() || subKind >= parentPl->armorNum) {

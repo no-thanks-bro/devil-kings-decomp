@@ -156,7 +156,7 @@ void cPl14::CreateWeapon()
         plWep[WEP_SAYA_2]->zanzouOn = 1;
         plWep[WEP_SAYA_2]->wepNo = 0;
     }
-    get_pPlWep()[WEP_SAYA] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL14 + 1), isEmPl));
+    get_pPlWep()[WEP_SAYA] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL14_SAYA, isEmPl));
 }
 
 void cPl14::Initialize()

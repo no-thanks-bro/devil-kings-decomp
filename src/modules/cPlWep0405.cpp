@@ -10,7 +10,7 @@
 #include "em_sub.h"
 #include "main.h"
 
-/* The gatling gun */
+/* The motions of the gatling gun */
 enum
 {
     MOT_SHOT = 131,

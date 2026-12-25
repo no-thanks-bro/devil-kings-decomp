@@ -1,4 +1,4 @@
-/* The bird that carries cPl15 while she glides. */
+/* The white owl that carries cPl15 while she glides. */
 #include "cObj.h"
 #include "cPlWep1507.h"
 #include "cScrSet.h"
@@ -70,7 +70,7 @@ void cPlWep1507::r0_init()
     Hide();
 }
 
-/* The wings: hidden until the player glides; then their motion, a sound every 23 frames, and the motion at the end. */
+/* Hidden until the player glides; then the flight, with a sound every 23 frames, and the motion at the end. */
 void cPlWep1507::r0_move()
 {
     if (parentPl->rno1 == PL_RNO1_EVENT) {

@@ -83,5 +83,3 @@ Look again with `python3 process/notes/style.py form | words | consts | values |
 - "Nothing is thrown" has two numbers: `cPl::tobiNo` has `TOBI_NONE` (0x7FFFFFFF), `cEmBase::tobiNo` the -1 of `Tobi_Standby()`. They cannot get one name.
 - `cPl::wepKind`: which of the six weapons of a character. The combo counts more with 3 (every character) and 5 (five of them); a name for that kind is not proven.
   The motion 9 (`cPl::r1_guardLoop`) and the bit 40 of the worn items (item 66) have no name: nothing plays the one, nothing asks for the other.
-- `EM_ID_WEP_PL01_SAYA`, `_PL02_ARM`, `_PL06_SAYA`, `_PL07_ARROW`, `_PL14_SAYA`, `_PL16_SHOULDER` (cEnemy.h) for the numbers in cPl01 (637 to 659), cPl02 (`EM_ID_WEP3_R` ...), cPl06
-  (`EM_ID_WEP_3`), cPl07 (`EM_ID_WEP_PL07 + 7`), cPl14 and cPl16 (`+ 1`); `PL_ITEM_...` (cPlCtrl.h) for the table `convert_item_no` of cWeaponSelect_data.

@@ -112,6 +112,7 @@ void cPlWep1505::r0_move()
     }
 }
 
+/* One of the three doubles around the player in the super combo */
 void cPlWep1505::r1_sp()
 {
     u32 seq;
@@ -123,7 +124,7 @@ void cPlWep1505::r1_sp()
         return;
     }
     switch (rno2) {
-    case 0:
+    case 0: /* hidden until frame 45 of the player's motion */
         Hide();
         if (parentPl->motion.motion[MOTION_HALF_0].frame < 45.0f)
             break;
@@ -136,7 +137,7 @@ void cPlWep1505::r1_sp()
         copyVec(pos, parentPl->pos);
         ownMotion = 0;
         /* fall through */
-    case 1:
+    case 1: /* moves away from the player */
         Show();
         motion.moveMotion();
         if (motion.motion[MOTION_HALF_0].frame >= 14.0f)
@@ -148,7 +149,7 @@ void cPlWep1505::r1_sp()
         if (seq & SEQ_ATTACK_SP)
             wepFlag |= WEP_FLAG_ATTACK;
         break;
-    case 2:
+    case 2: /* the attack, until the player starts his last motion */
         Show();
         motion.moveMotion();
         set_sp_kage_pos(spAng, spDist);
@@ -159,7 +160,7 @@ void cPlWep1505::r1_sp()
         if (parentPl->motion.motion[MOTION_HALF_0].motionNo == MOT_SP_COMBO_END)
             rno2++;
         break;
-    case 3:
+    case 3: /* the last attack: circles the player, farther and farther away */
         rno2++;
         motion.setMotion(motionPtr, MOT_SP_COMBO_LOOP, NULL, 0, sequencePtr, MOT_SP_COMBO_LOOP, 0.0f, 0.0f, 0);
         effect_sys.emi_set(EFF_SP_END, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -178,7 +179,7 @@ void cPlWep1505::r1_sp()
         if (seq & SEQ_ATTACK_SP)
             wepFlag |= WEP_FLAG_ATTACK;
         break;
-    case 5:
+    case 5: /* fades out from frame 40 on */
         motion.moveMotion();
         if (motion.motion[MOTION_HALF_0].frame >= 40.0f) {
             if (alpha > 4)
@@ -198,7 +199,7 @@ void cPlWep1505::sp_eff_set()
     ownMotion++;
 }
 
-/* The whirlwind of the special attack 4; ownMotion: remaining time, ownMotionTime: counts the frames */
+/* The whirlwind of the special attack 4; ownMotion: remaining time */
 void cPlWep1505::r1_typhoon()
 {
     f32 speed;
@@ -215,7 +216,7 @@ void cPlWep1505::r1_typhoon()
         ownAttackType = cPl::CPL_ATK_TYPE_RYUHA4;
         ownAttackStep = 1;
         /* fall through */
-    case 1:
+    case 1: /* hidden until frame 44 of the player's motion */
         Hide();
         if (typhoon_end_ck() == 1)
             return;
@@ -225,7 +226,7 @@ void cPlWep1505::r1_typhoon()
             ownMotionTime = 0;
         }
         break;
-    case 2:
+    case 2: /* appears in front of the player */
         Show();
         rno2++;
         motion.setMotion(motionPtr, MOT_RYUHA4, NULL, 0, sequencePtr, MOT_RYUHA4, 0.0f, 0.0f,
@@ -233,7 +234,7 @@ void cPlWep1505::r1_typhoon()
         set_typhoon_pos(parentPl->ang[1], 20.0f);
         effect_sys.emi_set(EFF_TYPHOON, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         /* fall through */
-    case 3: {
+    case 3: { /* the attack: moves straight ahead on the ground for 120 frames */
         Show();
         if (typhoon_end_ck() == 1)
             return;
@@ -286,7 +287,7 @@ void cPlWep1505::r1_typhoon()
         }
         break;
     }
-    case 4:
+    case 4: /* gets thinner */
         Show();
         if (typhoon_end_ck() == 1)
             return;
@@ -300,7 +301,7 @@ void cPlWep1505::r1_typhoon()
         }
         cParts::scale[2] = cParts::scale[0];
         break;
-    case 5:
+    case 5: /* never reached */
         Show();
         if (typhoon_end_ck() == 1)
             return;

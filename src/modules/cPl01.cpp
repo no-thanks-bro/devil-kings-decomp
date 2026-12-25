@@ -128,12 +128,12 @@ void cPl01::CreateWeapon()
     }
     /* The sheaths of each weapon */
     int sayaId[WEP_KIND_MAX][SAYA_NUM] = {
-        {637, 638, 639, 640},
-        {641, 642, 643, 644},
-        {645, 646, 647, 648},
-        {649, 650, 651, 652},
-        {637, 638, 653, 654},
-        {656, 657, 658, 659}
+        {EM_ID_WEP_PL01_SAYA, EM_ID_WEP_PL01_SAYA + 1, EM_ID_WEP_PL01_SAYA + 2, EM_ID_WEP_PL01_SAYA + 3},
+        {EM_ID_WEP_PL01_SAYA + 4, EM_ID_WEP_PL01_SAYA + 5, EM_ID_WEP_PL01_SAYA + 6, EM_ID_WEP_PL01_SAYA + 7},
+        {EM_ID_WEP_PL01_SAYA + 8, EM_ID_WEP_PL01_SAYA + 9, EM_ID_WEP_PL01_SAYA + 10, EM_ID_WEP_PL01_SAYA + 11},
+        {EM_ID_WEP_PL01_SAYA + 12, EM_ID_WEP_PL01_SAYA + 13, EM_ID_WEP_PL01_SAYA + 14, EM_ID_WEP_PL01_SAYA + 15},
+        {EM_ID_WEP_PL01_SAYA, EM_ID_WEP_PL01_SAYA + 1, EM_ID_WEP_PL01_SAYA + 16, EM_ID_WEP_PL01_SAYA + 17},
+        {EM_ID_WEP_PL01_SAYA + 19, EM_ID_WEP_PL01_SAYA + 20, EM_ID_WEP_PL01_SAYA + 21, EM_ID_WEP_PL01_SAYA + 22}
     };
     u8 kind = wepKind;
     get_pPlWep()[WEP_SAYA] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)sayaId[kind][0], isEmPl));

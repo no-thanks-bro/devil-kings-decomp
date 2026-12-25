@@ -148,7 +148,7 @@ void cPl07::CreateWeapon()
         plWep[0]->subKind = 0;
     }
     if (check_EmPl()) {
-        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL07 + 7), isEmPl));
+        get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL07_ARROW, isEmPl));
         plWep[2]->zanzouOn = 0;
         plWep[2]->wepNo = 0;
         plWep[2]->subKind = 1;
