@@ -5,14 +5,14 @@
 #include "cEmBase.h"
 #include "vec.h"
 
-/* A soldier on a horse: it is the horse itself, he sits on it as its weapon. It rides at its target, circles
+/* A soldier on a horse; both are one model, and his weapon hangs on his hand. It rides at its target, circles
    around it, turns to it and charges. */
 class cEm26 : public cEmBase
 {
 public:
-    enum /* variant, its kind */
+    enum /* cObj::variant */
     {
-        SP_TYPE_FOLLOW = 1 /* it rides next to the leader of its group and does what he does */
+        VARIANT_FOLLOW = 1 /* it rides next to the leader of its group and does what he does */
     };
 
     virtual void Initialize();
@@ -40,7 +40,7 @@ public:
     u8 atkCnt;      /* 0x884: how many blows are still to come */
     u8 field_0x885[0x3]; /* 0x885: padding */
     int dashEnd;    /* 0x888: the charge ends with this motion */
-    u8 follow;      /* 0x88C: SP_TYPE_FOLLOW */
+    u8 follow;      /* 0x88C: VARIANT_FOLLOW */
     u8 field_0x88d[0x3]; /* 0x88D: padding */
     /* size 0x890 */
 };

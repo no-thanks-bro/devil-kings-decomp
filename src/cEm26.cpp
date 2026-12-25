@@ -16,12 +16,11 @@
 
 enum
 {
-    /* bits of floorFlag */
-    /* The parts of the horse */
-    PARTS_FRONT = 3,     /* what hits when it charges */
-    PARTS_LEG_FRONT = 6,
-    PARTS_LEG_BACK = 13,
-    PARTS_SEAT = 23,
+    /* The parts of the horse and its rider */
+    PARTS_UMA_HEAD = 3,     /* what hits when it charges */
+    PARTS_FOOT_FRONT = 6,
+    PARTS_FOOT_BACK = 13,
+    PARTS_RIDER_HAND = 23,
     /* The effects */
     EFF_DASH_STEP = 0x1C9,
     EFF_DASH_WEP = 0x1CA,
@@ -78,12 +77,12 @@ void cEm26::r0_init()
     EmCtrl.EnemyInit(this, 0);
     em_base_init();
     if (wep00Ptr) {
-        wep00Ptr->attachParent(this, PARTS_SEAT);
+        wep00Ptr->attachParent(this, PARTS_RIDER_HAND);
         wep00Ptr->setOyaPtr(this);
         wep00Ptr->defMotFlg = 0;
     }
     setRno01(R0_MOVE, R1_WAIT00);
-    if (variant == SP_TYPE_FOLLOW) {
+    if (variant == VARIANT_FOLLOW) {
         cEnemyHuman *leader = groupManager;
         follow = 1;
         emBaseFlg |= EMBASEFLG_GAMAN;
@@ -103,6 +102,7 @@ void cEm26::r0_init()
     em_base_wep_init();
 }
 
+/* One with VARIANT_FOLLOW copies the steps of its leader. */
 void cEm26::r0_move()
 {
     cEnemyHuman *leader = NULL;
@@ -151,6 +151,7 @@ void cEm26::r0_move()
         copyVec(ang, leader->ang);
 }
 
+/* It stands, neighs now and then and looks how far away its target is. */
 void cEm26::Em26_r1_move_wait()
 {
     VEC move;
@@ -235,6 +236,7 @@ void cEm26::Em26_r1_move_move()
     }
 }
 
+/* It strikes two or three times where it stands. */
 void cEm26::Em26_r1_move_atk()
 {
     VEC move;
@@ -277,10 +279,10 @@ void cEm26::Em26_r1_move_ukagai_l()
             effect_sys.emi_set(EFF_UKAGAI_WEP, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         if ((floorFlag & FLOOR_WATER) || (floorFlag & FLOOR_SHORE))
-            effect_sys.emi_set(EFF_JUMP_WATER, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_FRONT)), this, 0,
+            effect_sys.emi_set(EFF_JUMP_WATER, NULL, NULL, partsMat(getPartsPtr(PARTS_FOOT_FRONT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         else
-            effect_sys.emi_set(EFF_UKAGAI, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_FRONT)), this, 0,
+            effect_sys.emi_set(EFF_UKAGAI, NULL, NULL, partsMat(getPartsPtr(PARTS_FOOT_FRONT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         copyVec(aroundMove, movePos);
         if (GameRnd() < SE_RATE)
@@ -309,6 +311,7 @@ void cEm26::Em26_r1_move_ukagai_l()
     }
 }
 
+/* It charges, until its target has been out of its sight for a while or a wall comes; then it slows down. */
 void cEm26::Em26_r1_move_atk_dash()
 {
     VEC move;
@@ -393,7 +396,7 @@ void cEm26::Em26_r1_move_atk_dash()
     }
 }
 
-/* Is something in front of it? */
+/* Is something in front of it? It does not look for walls, but for the ground, where that rises. */
 int cEm26::check_Kabe()
 {
     MTX mat;
@@ -422,6 +425,7 @@ int cEm26::Side_ck(MTX mat, f32 *to)
     return 1;
 }
 
+/* It knows only two steps: reeling and dying. */
 void cEm26::R0_damage_base()
 {
     emBaseFlgDm = 0;
@@ -468,10 +472,10 @@ void cEm26::em26_r1_dm_dead()
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         SndSE.seReq3D(voiceBank(), SE_DEAD, pos, 0, 0, 0, 0);
         if (floorFlag & FLOOR_WATER)
-            effect_sys.emi_set(EFF_JUMP_WATER, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_FRONT)), this, 0,
+            effect_sys.emi_set(EFF_JUMP_WATER, NULL, NULL, partsMat(getPartsPtr(PARTS_FOOT_FRONT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         else
-            effect_sys.emi_set(EFF_JUMP, NULL, NULL, partsMat(getPartsPtr(PARTS_LEG_FRONT)), this, 0,
+            effect_sys.emi_set(EFF_JUMP, NULL, NULL, partsMat(getPartsPtr(PARTS_FOOT_FRONT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         timer = 0;
         rno2++;
@@ -501,6 +505,7 @@ void cEm26::em26_r1_dm_dead()
     }
 }
 
+/* Its head hits those in its way. */
 void cEm26::dash_atk_set()
 {
     ATK_CK_WORK work;
@@ -515,7 +520,7 @@ void cEm26::dash_atk_set()
     work.se = ATK_CK_WORK::ATK_SE_UMA;
     work.basaraUpTime = 0;
     work.no = 0;
-    copyVec(p, getPartsPtr(PARTS_FRONT)->get_oldWMat()[3]);
+    copyVec(p, getPartsPtr(PARTS_UMA_HEAD)->get_oldWMat()[3]);
     Attack_ck(*this, p, p, work);
 }
 
@@ -547,7 +552,7 @@ void cEm26::Em26_r1_move_move2()
         } else if (!(emBaseFlg & EMBASEFLG_EVENT_ROOT)) {
             rno2 = 2;
         }
-        if (timer1 % 3 == 0) {
+        if (timer1 % 3 == 0) { /* nothing counts timer1 here; perhaps timer was meant */
             if (check_Kabe())
                 rno2 = 2;
         }
@@ -607,7 +612,7 @@ void cEm26::Search_Target()
                 if (group->unit->rootKind & cEmGroupInfo::ROOT_KEEP_WAY)
                     go = GO_EVENT_ROOT;
                 else
-                    go = EmCtrl.getBlockNo(to) != blockNo;
+                    go = EmCtrl.getBlockNo(to) != blockNo ? GO_EVENT_ROOT : GO_TARGET;
             } else {
                 go = GO_BASE;
                 if (emBaseFlg & EMBASEFLG_TARGET_PL)
@@ -668,7 +673,7 @@ void cEm26::check_Seq_Original(u32 seqFlag, u32 group)
     f32 (*mat)[4];
 
     if (seqFlag & SEQ_STEP_FRONT) {
-        mat = getPartsPtr(PARTS_LEG_FRONT)->getWMat2();
+        mat = getPartsPtr(PARTS_FOOT_FRONT)->getWMat2();
         if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
@@ -681,7 +686,7 @@ void cEm26::check_Seq_Original(u32 seqFlag, u32 group)
         }
     }
     if (seqFlag & SEQ_STEP_BACK) {
-        mat = getPartsPtr(PARTS_LEG_BACK)->getWMat2();
+        mat = getPartsPtr(PARTS_FOOT_BACK)->getWMat2();
         if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
@@ -694,8 +699,8 @@ void cEm26::check_Seq_Original(u32 seqFlag, u32 group)
         }
     }
     if (seqFlag & SEQ_STEP_BOTH) {
-        mat = getPartsPtr(PARTS_LEG_FRONT)->getWMat2();
-        f32 (*matBack)[4] = getPartsPtr(PARTS_LEG_BACK)->getWMat2();
+        mat = getPartsPtr(PARTS_FOOT_FRONT)->getWMat2();
+        f32 (*matBack)[4] = getPartsPtr(PARTS_FOOT_BACK)->getWMat2();
         if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;

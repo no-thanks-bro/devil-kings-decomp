@@ -43,7 +43,7 @@ public:
         UMA_STATE_SP_ATTACK = 0x10000,
         UMA_STATE_HUTTOBI = 0x20000,
         UMA_STATE_RYUHA_ATTACK = 0x40000,
-        UMA_STATE_KEEP_RUN = 0x80000 /* it goes on running */
+        UMA_STATE_KEEP_RUN = 0x80000 /* it was running already and goes on */
     };
 
     virtual void em_hit_ck();
@@ -98,13 +98,13 @@ public:
     /* size 0x8A0 */
 };
 
-/* The parts of a horse */
+/* The parts of a horse; each foot is one of two */
 enum
 {
-    UMA_PARTS_ROOT = 1, /* GUESS: which part is which, up to UMA_PARTS_LEG_R */
-    UMA_PARTS_HEAD = 2,
-    UMA_PARTS_LEG_L = 6,
-    UMA_PARTS_LEG_R = 13,
+    UMA_PARTS_CHEST = 1,
+    UMA_PARTS_NECK = 2,
+    UMA_PARTS_FOOT_FRONT = 6,
+    UMA_PARTS_FOOT_BACK = 13,
     UMA_PARTS_SEAT = 18 /* its rider sits on it */
 };
 

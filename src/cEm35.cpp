@@ -57,13 +57,14 @@ enum
 /* What the motions start (_Motion::seqFlag) */
 enum
 {
-    SEQ_UMA_STEP_L = 0x1000000,
-    SEQ_UMA_STEP_R = 0x2000000,
-    SEQ_UMA_STEP_BOTH = 0x4000000,
-    SEQ_UMA_JUMP = 0x8000000, /* EFF_JUMP at its left leg */
+    SEQ_UMA_STEP_FRONT = 0x1000000, /* a front foot, */
+    SEQ_UMA_STEP_BACK = 0x2000000,  /* a back foot, */
+    SEQ_UMA_STEP_BOTH = 0x4000000,  /* or both come down */
+    SEQ_UMA_JUMP = 0x8000000, /* it begins to fall: EFF_JUMP at its front foot */
     SEQ_UMA_FALL = 0x10000000 /* it comes down on the ground or into water */
 };
 
+/* It stops where a wall is less than 30 in front of it. The player sees a sign when there is no way on. */
 void cEm35::em_hit_ck()
 {
     VEC start;
@@ -79,7 +80,7 @@ void cEm35::em_hit_ck()
     if (!(emBaseFlg & EMBASEFLG_OBA_HIT) && (emBaseFlg2 & EMBASEFLG2_NO_POS_Y))
         return;
     copyVec(start, oldPos);
-    f32 back = -30.0f;
+    f32 back = -30.0f; /* move points backwards */
     sceVu0SubVector(move, oldPos, pos);
     f32 up = 3.0f;
     move[1] = 0.0f;
@@ -249,6 +250,7 @@ void cEm35::setUmaKirihanasi()
     emflg |= EMFLG_NO_HIT;
 }
 
+/* Its rider starts to get on. */
 void cEm35::setUmaNori(cPl *pl)
 {
     rider = pl;
@@ -283,12 +285,14 @@ void cEm35::setUmaNoriquick(cPl *pl)
     EmCtrl.emArrayMovePushBack(this);
 }
 
+/* Its rider wants it to run; to be called in each frame. */
 void cEm35::setUmaMove()
 {
     if (!(umaState & UMA_STATE_NORI))
         moveOn = 1;
 }
 
+/* Its rider is off at once and stands where it stands. */
 void cEm35::setUmaOriquick()
 {
     if (rider) {
@@ -322,6 +326,7 @@ void cEm35::setUmaOriquick()
     }
 }
 
+/* Its rider starts to get off. */
 void cEm35::setUmaOri()
 {
     umaState |= UMA_STATE_ORI;
@@ -339,6 +344,8 @@ void cEm35::setUmaSpAttack()
     runSpeed = 1.4f;
 }
 
+/* A run with an attack. When it is asked for again meanwhile, the time decides how fast it gets: 50 to 70 frames
+   after the last time are the best. */
 void cEm35::setUmaRyuhaAttackStart()
 {
     if (!(umaState & UMA_STATE_RYUHA_ATTACK)) {
@@ -392,7 +399,7 @@ void cEm35::Main()
     oldAngY = ang[1];
     if (ryuhaAttackOn) {
         if (!(umaState & UMA_STATE_RYUHA_ATTACK)) {
-            effect_sys.emi_set(EFF_RYUHA_ATTACK_START, NULL, NULL, partsMat(getPartsPtr(UMA_PARTS_ROOT)), this, 0,
+            effect_sys.emi_set(EFF_RYUHA_ATTACK_START, NULL, NULL, partsMat(getPartsPtr(UMA_PARTS_CHEST)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             if (rider && !rider->check_EmPl())
                 effect_sys.emi_set(EFF_RIDER, NULL, NULL, NULL, rider, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -403,13 +410,13 @@ void cEm35::Main()
     }
     if (spAttackOn) {
         if (!(umaState & UMA_STATE_SP_ATTACK)) {
-            effect_sys.emi_set(EFF_SP_ATTACK_START, NULL, NULL, partsMat(getPartsPtr(UMA_PARTS_ROOT)), this, 0,
+            effect_sys.emi_set(EFF_SP_ATTACK_START, NULL, NULL, partsMat(getPartsPtr(UMA_PARTS_CHEST)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             if (rider && !rider->check_EmPl())
                 effect_sys.emi_set(EFF_RIDER, NULL, NULL, NULL, rider, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
     } else if (umaState & UMA_STATE_SP_ATTACK) {
-        effect_sys.emi_set(EFF_SP_ATTACK_END, NULL, NULL, partsMat(getPartsPtr(UMA_PARTS_ROOT)), rider, 0,
+        effect_sys.emi_set(EFF_SP_ATTACK_END, NULL, NULL, partsMat(getPartsPtr(UMA_PARTS_CHEST)), rider, 0,
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         if (rider && !rider->check_EmPl() && !(rider->plStatusOld & PL_STATUS_SP_COMBO))
             effect_sys.eff_del(EFF_RIDER, cEFF_SYSTEM::EFF_KIND_0, NULL, rider, 0);
@@ -567,6 +574,7 @@ void cEm35::r0_move()
     }
 }
 
+/* A strong blow kills it at once, any other one takes 1 of its life. During its attacks it does not mind them. */
 void cEm35::Dm_ck()
 {
     if (!isDamaged())
@@ -679,6 +687,7 @@ void cEm35::em35_r1_move_nori()
         rider->kageY = pos[1];
 }
 
+/* Up to frame 40 its rider is still on it; from then on it is an enemy without a rider again. */
 void cEm35::em35_r1_move_ori()
 {
     switch (rno2) {
@@ -764,6 +773,7 @@ void cEm35::em35_r1_move_ori()
     }
 }
 
+/* It runs; during its attacks it hits what is in front of it. */
 void cEm35::em35_r1_move_move()
 {
     f32 speed = 0.0f;
@@ -843,7 +853,7 @@ void cEm35::em35_r1_move_move()
         else
             atk.power = 1600.0f;
         atk.basaraUpTime = 0;
-        copyVec(atkPos, getPartsPtr(UMA_PARTS_HEAD)->getWMat2()[3]);
+        copyVec(atkPos, getPartsPtr(UMA_PARTS_NECK)->getWMat2()[3]);
         Attack_ck(*this, atkPos, atkPos, atk);
         atkPos[1] -= 10.0f;
         Attack_ck(*this, atkPos, atkPos, atk);
@@ -957,6 +967,7 @@ void cEm35::em35_r1_move_long_taiki()
     }
 }
 
+/* Nothing starts this step: setUmaMove() lets it run at once. */
 void cEm35::em35_r1_move_run_start()
 {
     umaState |= UMA_STATE_RUN_START;
@@ -987,8 +998,8 @@ void cEm35::em_base_seq_move(u32 isEvent)
     u32 seqFlag = motion.motion[MOTION_HALF_0].seqFlag;
     int effGroup = isEvent == 1;
     f32 (*mat)[4];
-    if (seqFlag & SEQ_UMA_STEP_L) {
-        mat = getPartsPtr(UMA_PARTS_LEG_L)->getWMat2();
+    if (seqFlag & SEQ_UMA_STEP_FRONT) {
+        mat = getPartsPtr(UMA_PARTS_FOOT_FRONT)->getWMat2();
         if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
@@ -1000,8 +1011,8 @@ void cEm35::em_base_seq_move(u32 isEvent)
             effect_sys.emi_set(EFF_STEP, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         }
     }
-    if (seqFlag & SEQ_UMA_STEP_R) {
-        mat = getPartsPtr(UMA_PARTS_LEG_R)->getWMat2();
+    if (seqFlag & SEQ_UMA_STEP_BACK) {
+        mat = getPartsPtr(UMA_PARTS_FOOT_BACK)->getWMat2();
         if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
@@ -1014,7 +1025,7 @@ void cEm35::em_base_seq_move(u32 isEvent)
         }
     }
     if (seqFlag & SEQ_UMA_STEP_BOTH) {
-        mat = getPartsPtr(UMA_PARTS_LEG_L)->getWMat2();
+        mat = getPartsPtr(UMA_PARTS_FOOT_FRONT)->getWMat2();
         if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
@@ -1025,7 +1036,7 @@ void cEm35::em_base_seq_move(u32 isEvent)
         } else {
             effect_sys.emi_set(EFF_STEP_2, mat[3], ang, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         }
-        mat = getPartsPtr(UMA_PARTS_LEG_R)->getWMat2();
+        mat = getPartsPtr(UMA_PARTS_FOOT_BACK)->getWMat2();
         if (floorFlag & FLOOR_WATER) {
             f32 y = Game.get_pRoom()->getWaterY() + 1.5f;
             VEC effPos;
@@ -1038,7 +1049,7 @@ void cEm35::em_base_seq_move(u32 isEvent)
         }
     }
     if (seqFlag & SEQ_UMA_JUMP) {
-        mat = getPartsPtr(UMA_PARTS_LEG_L)->getWMat2();
+        mat = getPartsPtr(UMA_PARTS_FOOT_FRONT)->getWMat2();
         if (floorFlag & FLOOR_WATER)
             effect_sys.emi_set(EFF_JUMP_WATER, mat[3], NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, effGroup);
         else
@@ -1129,27 +1140,27 @@ void cEm35::setHitSe()
         no = Game.get_pRoom()->scrNo == 4 ? 6 : 7;
         bank = Game.get_pRoom()->get_stageBankNo();
         break;
-    case 0:
-    case 1:
-    case 2:
+    case ATK_CK_WORK::ATK_SE_PL_L:
+    case ATK_CK_WORK::ATK_SE_PL_JUMP_H:
+    case ATK_CK_WORK::ATK_SE_PL_JUMP_L:
         pl->getlAttackHitCode(dm.atk.no, rnd, dm.atk.hitSe, &bank, &no);
         break;
-    case 4:
+    case ATK_CK_WORK::ATK_SE_PL_SP:
         pl->getSpHitCode(dm.atk.no, &bank, &no);
         break;
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-        pl->getRyuhaHitCode(dm.atk.se - 5, dm.atk.no, &bank, &no);
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA0:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA1:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA2:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA3:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA4:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA5:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA6:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA7:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA8:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA9:
+        pl->getRyuhaHitCode(dm.atk.se - ATK_CK_WORK::ATK_SE_PL_RYUHA0, dm.atk.no, &bank, &no);
         break;
-    default:
+    default: /* ATK_SE_PL_L2 is missing here, cPl::setHitSe() has it */
         return;
     }
     SndSE.seReq3D(bank, no, pos, 0, 0, 0, 0);

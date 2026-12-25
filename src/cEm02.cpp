@@ -6,10 +6,9 @@
 #include "cTobiCtrl.h"
 #include "sub_draw.h"
 
-/* The archers and the soldiers with a gun; the other types are a cEm16. */
-enum
+enum /* rno2 of em02_r1_move_atk_wait() */
 {
-    RNO2_NO_TAMA = 0x80      /* all things that fly are in use: it waits */
+    RNO2_NO_TAMA = 0x80 /* all things that fly are in use: it waits */
 };
 
 void cEm02::Initialize()
@@ -31,7 +30,7 @@ void cEm02::Initialize()
 
 void cEm02::r0_init()
 {
-    int fire;
+    int special;
 
     switch (emType) {
     case EM_TYPE_YUMI:
@@ -45,8 +44,8 @@ void cEm02::r0_init()
         }
         em_base_wep_init();
         em02Flag = 0;
-        fire = variant & 1;
-        if (fire == 1) {
+        special = variant & VARIANT_SPECIAL;
+        if (special == 1) {
             if (getEmType() == EM_TYPE_TEPPOU)
                 em02Flag = EM02_FLAG_SUWARI;
             else if (getEmType() == EM_TYPE_YUMI || getEmType() == EM_TYPE_YUMI_RENSYA)
@@ -54,9 +53,9 @@ void cEm02::r0_init()
         }
         if (firstSet == 1)
             spType = 1;
-        if (spType == 1 && (u32)variant >> 1 == 1)
+        if (spType == 1 && (u32)variant >> VARIANT_FIX_SHIFT == VARIANT_FIX)
             em02Flag |= EM02_FLAG_FIX;
-        if ((u32)variant >> 1 == 2)
+        if ((u32)variant >> VARIANT_FIX_SHIFT == VARIANT_FIX_ALWAYS)
             em02Flag |= EM02_FLAG_FIX | EM02_FLAG_NO_NIGE;
         shotNum = 0;
         setRno01(R0_MOVE, R1_WAIT00);
@@ -117,6 +116,7 @@ void cEm02::r0_move()
     }
 }
 
+/* It stands without a target. */
 void cEm02::em02_r1_move_wait()
 {
     VEC move;
@@ -318,6 +318,7 @@ void cEm02::em02_r1_move_move()
     }
 }
 
+/* It shoots: em_Tobi_Shot() is called from its motion. */
 void cEm02::em02_r1_move_atk()
 {
     VEC move;
@@ -399,6 +400,7 @@ void cEm02::em02_r1_move_go_home()
     }
 }
 
+/* What it holds flies at its target; one that stays where it is shoots straight ahead. */
 void cEm02::em_Tobi_Shot()
 {
     TOBI_ATTACK_DATA data;
