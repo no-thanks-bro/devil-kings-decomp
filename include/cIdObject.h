@@ -224,7 +224,7 @@ public:
     u16 updateFlag;   /* 0x98: UPDATE_FLAG */
     s8 kind;          /* 0x9A: KIND */
     int otType;       /* 0x9C: OT_TYPE */
-    cIdObject *parent; /* 0xA0: pos is relative to its position */
+    cIdObject *parent; /* 0xA0: update() adds its position to pos */
     /* 0xA4: virtual table */
     /* size 0xB0 */
 };

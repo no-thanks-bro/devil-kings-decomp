@@ -65,7 +65,7 @@ struct CLOTH_FILE
     CLOTH_INFO info[1];
 };
 
-/* Resets the cloth to hang straight down; length: of the last joints. */
+/* Resets the cloth to the pose of the model. A joint without parent and child in the net hangs straight down and has the length "length". */
 void PenClothSet(cEnemy *em, CLOTH_INFO *info, f32 length);
 void PenClothReset(cEnemy *em, CLOTH_INFO *info);
 void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind);

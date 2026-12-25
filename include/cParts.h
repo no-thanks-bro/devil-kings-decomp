@@ -9,7 +9,7 @@ struct PEN_CLOTH
 {
     VEC dir;             /* 0x00: from the joint to its end, in the space of the joint */
     VEC axis;            /* 0x10: the same, normalised */
-    f32 nearLength[4];   /* 0x20: half the distance to each neighbour */
+    f32 nearLength[4];   /* 0x20: half the distance to each neighbour; never read */
     VEC speed;           /* 0x30 */
     VEC pos;             /* 0x40: position of the end in the world */
     VEC oldPos;          /* 0x50 */

@@ -27,7 +27,7 @@ struct LIGHT_CUT
     int field_0x04[2]; /* 0x04: not used, 0 in every file */
     u8 bgColor[4];  /* 0x0C */
     VEC ambient;    /* 0x10 */
-    u8 fogMax;      /* 0x20: the largest visibility: 255 = no fog up to fogNear, a lower value adds fog everywhere */
+    u8 fogMax;      /* 0x20: 255 = no fog up to fogNear, a lower value adds fog everywhere */
     u8 field_0x21[3]; /* 0x21: not used, 0 in every file */
     u8 fogColor[4]; /* 0x24 */
     f32 fogNear;    /* 0x28 */
@@ -62,7 +62,7 @@ public:
         LIGHT_NUM = 3
     };
 
-    /* a light of SetPointLight(); it replaces one of the first lights of the cut */
+    /* a light of SetPointLight(); it replaces the second or third light of the cut */
     struct POINT_LIGHT_SLOT
     {
         int isUse;    /* 0x0: never set, so a new light always takes the first slot */
@@ -87,7 +87,7 @@ public:
     void LightMatSetItem(MTX light, MTX color, MTX world, f32 *pos, f32 *ambient, int no);
     void LightMatSetScrOld(MTX light, MTX color, MTX world, f32 *pos, f32 *ambient);
     void PrepareWorldLightScr();
-    /* The same for the scenery. */
+    /* For the scenery: only copies scrColor to color. */
     void LightMatSetScr(f32 (*dir)[4], f32 (*color)[4], f32 (*world)[4], f32 *pos);
     int LightLitSet(u32 adr);
     int LightLitSetDB();

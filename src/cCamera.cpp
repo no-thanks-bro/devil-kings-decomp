@@ -614,7 +614,7 @@ void cCamera::ReqSaveEventCamera()
         evTo.height += evOfs[1];      \
     }
 
-/* Starts a camera sequence whose positions are relative to ofs. */
+/* Starts a camera sequence whose targets and heights are relative to ofs. */
 void cCamera::ReqEventCameraAtPos(u8 *data, f32 *ofs)
 {
     if (evPlaying == 1)
@@ -872,7 +872,8 @@ void cCamera::EventCameraPL(volatile EVCAM_DATA *data)
     set_pos_view(pos, target);
 }
 
-/* KIND_PL_WAIT: the camera does not move for the time of the step. */
+/* KIND_PL_WAIT: the camera does not move. As the first step, or after KIND_GL0, KIND_GL1 and KIND_TRACE; after KIND_PL,
+   EventCameraPL() waits itself. */
 void cCamera::EventCameraPLWait(volatile EVCAM_DATA *data)
 {
     switch (evStep) {
@@ -888,7 +889,7 @@ void cCamera::EventCameraPLWait(volatile EVCAM_DATA *data)
             return;
         }
         /* fall through */
-    case 1: /* until the time is over, then the next step */
+    case 1: /* until the time of the next step is over */
         evFrame++;
         if (evFrame == evTime + 1) {
             evStep = 0;
@@ -898,7 +899,7 @@ void cCamera::EventCameraPLWait(volatile EVCAM_DATA *data)
                 evPlaying = 0;
                 isEvPl = 0;
             } else {
-                /* A step that waits has no values of its own: continue from those of the step before it. */
+                /* One step back, as in EventCameraPL(). Here that is the waiting step itself, so the camera waits twice. */
                 CopyEVCAM_DATA(&evNow, &evData[evIndex - 1]);
                 CopyEVCAM_DATA(&evFrom, &evData[evIndex - 1]);
                 CopyEVCAM_DATA(&evTo, &evData[evIndex + 1]);
@@ -1413,7 +1414,7 @@ void cCamera::execute()
 }
 
 /* Objects that hide the player fade out, and fade in when they no longer hide him: the objects of CheckSeeThrough(),
-   then the horses. In a cutscene it is the same (both arms of the first if). */
+   then those of umaList (horses and cEm25). In a cutscene it is the same (both arms of the first if). */
 void cCamera::Set_Obj_Translucent()
 {
     int i;
@@ -2455,7 +2456,7 @@ void cCamera::Set_ViewPosition()
     }
 }
 
-/* Moves dist step by step towards the one of ofs_cam_data. */
+/* Moves dist step by step towards the one of ofs_cam_data; it ends 6.7 above it. */
 void cCamera::Set_Pl_to_Cam()
 {
     VEC flatPl = {0.0f, 0.0f, 0.0f, 1.0f};

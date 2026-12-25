@@ -50,8 +50,8 @@ public:
     };
     enum FLAG
     {
-        FLAG_MINUS = 1, /* the texture has a minus sign */
-        FLAG_FLOAT = 2  /* the texture has a decimal point */
+        FLAG_MINUS = 1, /* a negative number is drawn with a minus sign */
+        FLAG_FLOAT = 2  /* drawFloat() is used, which draws a decimal point */
     };
 
     cDrawNumber();

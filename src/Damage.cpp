@@ -77,7 +77,7 @@ void cDamage::hit_param_set(cEnemy *target, cYarare *yarare)
     }
 }
 
-/* Checks what the attack hits: the player, the enemies, projectiles and the parts of the rooms that can be hit. Returns whether it hit anything. */
+/* Checks what the attack hits: the player, the enemies, projectiles and the parts of the rooms that can be hit. Returns whether it hit anything but the last. */
 int cDamage::attack_ck()
 {
     cYarare *yarare;

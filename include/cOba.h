@@ -53,7 +53,7 @@ public:
     VEC push;                 /* 0x20: how far the others push it */
     u8 isInit;                /* 0x30 */
     u8 field_0x31;            /* 0x31: only set to 0 */
-    u8 hitNum;                /* 0x32: number of bodies that it touches */
+    u8 hitNum;                /* 0x32: number of entries in hitEm: the bodies in the cells around it, from the first one that it touches; not the player */
     u8 isHitPl;               /* 0x33: it touches the player */
     cEnemyHuman *hitEm[HIT_EM_MAX]; /* 0x34 */
     /* 0x3C: virtual table */

@@ -343,7 +343,7 @@ public:
 
     cMsgManager();
     ~cMsgManager();
-    /* texNo: the first texture number in grIdStrManager; it holds the texture of the external characters, followed by the font textures. */
+    /* The font textures get the numbers from texNo + 1 on in grIdStrManager. The external characters always use texture 0; every screen passes texNo = 0. */
     void init(u32 texNo);
     void initExternalChar();
     void release();

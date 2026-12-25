@@ -315,9 +315,9 @@ public:
 
 enum
 {
-    SOBJ_PRIM_MAX = 440,  /* blocks for the scenery models with joints */
+    SOBJ_PRIM_MAX = 440,  /* blocks for the scenery models: cScrSet */
     SOBJ_PRIM_SIZE = 20,  /* units of 16 bytes in each */
-    SBLK_PRIM_MAX = 1024, /* blocks for the scenery models without joints */
+    SBLK_PRIM_MAX = 1024, /* blocks for the ground: cScroll */
     SBLK_PRIM_SIZE = 8
 };
 

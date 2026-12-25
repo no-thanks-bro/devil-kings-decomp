@@ -1,4 +1,4 @@
-/* A model that exists only during an event. */
+/* GUESS: a model that exists only during an event. Its functions are empty. */
 #include "objEvent.h"
 
 void objEvent::Initialize()

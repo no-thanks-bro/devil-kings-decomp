@@ -200,10 +200,10 @@ enum
 /* The hit that an enemy or a player has received. */
 struct DAMAGE_WORK
 {
-    VEC pos;         /* 0x00: position of the attacker */
+    VEC pos;         /* 0x00: position of the attacker; if there is none, the start of the attack */
     ATK_CK_WORK atk; /* 0x10 */
-    f32 ang;         /* 0x48: direction from which the hit came */
-    f32 effAng;      /* 0x4C: direction of the hit spark */
+    f32 ang;         /* 0x48: direction of the hit: where the attacker faces */
+    f32 effAng;      /* 0x4C: direction of the hit spark, relative to the target */
     u32 emflg;       /* 0x50: cEnemy::emflg of the attacker */
     u32 uniqueId;    /* 0x54: cEnemy::uniqueId of the attacker */
     u16 field_0x58;  /* 0x58: only set to 0 */
@@ -223,11 +223,11 @@ public:
     };
 
     virtual ~cDamage() {}
-    /* An attack by em from start to end (NULL: at a single point); parent = what em is attached to, it is not hit either. */
+    /* An attack by em from start to end (NULL: at a single point); parent is not hit either: what em is attached to, or who fired it. */
     void init_atk(cEnemy *em, f32 *start, f32 *end, ATK_CK_WORK *atk, cEnemy *parent);
     /* The attack has hit target at yarare: fills target->dm. */
     void hit_param_set(cEnemy *target, cYarare *yarare);
-    /* Tests all targets; returns whether any was hit. */
+    /* Tests all targets; returns whether a character or a projectile was hit. */
     int attack_ck();
 
     VEC start;        /* 0x00 */

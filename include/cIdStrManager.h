@@ -26,7 +26,7 @@ public:
         cIdPolyChar *poly[TEXTURE_POLY_MAX]; /* 0x000 */
         int polyNum;                         /* 0x4B0 */
         cTexManager texManager;              /* 0x4B4 */
-        int priority;                        /* 0x4CC: priority of all its quads */
+        int priority;                        /* 0x4CC: priority of its quads; RegistEventBG() uses PRIORITY_EVENT_BG */
         int isUsed;                          /* 0x4D0 */
         /* size 0x4D4 */
     };
@@ -38,7 +38,7 @@ public:
     void ReleaseTextureALL();
     void Release();
     void InitFrame();
-    /* Removes all quads from the textures. */
+    /* Removes all quads from the textures and marks the textures as free. */
     void InitVector()
     {
         if (texture) {

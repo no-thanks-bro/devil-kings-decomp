@@ -90,7 +90,7 @@ struct _Motion
         FLAG_ROOT_MOVE = 0x1, /* the root of the motion moves the model */
         FLAG_REVERSE = 0x2,   /* played backwards */
         FLAG_LOOP = 0x4,
-        FLAG_STOP = 0x8,      /* stays at the first frame */
+        FLAG_STOP = 0x8,      /* stays at the frame where it starts */
         FLAG_MIRROR = 0x10,   /* left and right are swapped */
         FLAG_NO_UPDATE = 0x20 /* the joints are not updated */
     };

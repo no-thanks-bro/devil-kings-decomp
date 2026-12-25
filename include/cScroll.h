@@ -82,7 +82,7 @@ public:
     void TransOld();
     void Trans();
     void TransTest();
-    int IsDrawPosition(f32 *pos); /* 1 = the square with this place is NOT drawn */
+    int IsDrawPosition(f32 *pos); /* 1 = the grid cell with this position is NOT drawn */
     void db_ScrTrans();
     /* Empties the list and reserves memory for all models. */
     void InitVector()

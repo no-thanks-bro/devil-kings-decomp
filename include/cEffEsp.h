@@ -19,7 +19,7 @@ public:
         MOVE_SHADOW = 1,      /* lies on the ground under obj */
         MOVE_TURN = 2,        /* circles around its emitter */
         MOVE_GATHER = 3,      /* moves towards its emitter */
-        MOVE_BLOCK = 4,       /* exists while the player is in the same block */
+        MOVE_BLOCK = 4,       /* stopped and hidden until the player enters its block */
         MOVE_BOUND = 5,       /* bounces off the ground */
         MOVE_HOMING = 6,      /* flies towards obj */
         MOVE_SHADOW_HIT = 7   /* the same as MOVE_SHADOW, at the height of the attacker who hit obj */

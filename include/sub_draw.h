@@ -12,11 +12,11 @@ void Muki_plus_xy(VEC &pos, f32 nowY, f32 nowX, VEC &target, f32 rangeY, f32 ran
 
 /* Rotates a direction. */
 void My_rot_dir(f32 *angle, f32 *dir, f32 *out);
-/* Rounds down to a multiple of 10. */
+/* Rounds towards 0 to a multiple of 10. */
 void Vec_round_off(f32 *out, f32 *v);
 f32 Keep_round_pi(f32 angle);
 
-/* Simple debug shapes. A colour is 0xAABBGGRR; shapes that are not completely on the screen are not drawn. */
+/* Simple debug shapes. A colour is 0xAABBGGRR; what lies behind the camera or outside the GS coordinates is not drawn. */
 void Draw_Line(u16 x0, u16 y0, u16 x1, u16 y1, u32 color);
 /* Draws num lines through num + 1 points in the world. */
 void Draw_Line2(f32 (*pos)[4], u32 num, u32 color);

@@ -59,7 +59,7 @@ public:
     int get_NearBlockNo(f32 *pos, u8 dir);
     /* Searches the grid cells around pos, starting at no (0 to 8), which is advanced. */
     SET_GENE_BLOCK *getGeneData_Block(f32 *pos, u8 &no);
-    /* The same, but only for grid cells that are drawn and contain a spawn point. */
+    /* The same for the grid cells that are drawn, up to the first with a spawn point; no stays at that cell. */
     SET_GENE_BLOCK *getGeneData_Block_ClipIn(f32 *pos, u8 &no);
     int check_ClipIn(int blockNo);
     /* Returns the three drawn grid cells farthest from the camera, -1 = none. */

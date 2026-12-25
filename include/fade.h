@@ -21,7 +21,7 @@ public:
     {
         FLAG_ACTIVE = 1,
         FLAG_KEEP = 2, /* the final colour stays */
-        FLAG_END = 4,  /* the final colour is reached */
+        FLAG_END = 4,  /* the final colour is reached; only with FLAG_KEEP */
         FLAG_NO_Z = 8  /* drawn over everything that was drawn before */
     };
     enum KIND

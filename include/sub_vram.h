@@ -53,7 +53,7 @@ struct VRAMVIEW_CONTROL
     u32 width;                       /* 0x008: width of the texture */
     u32 height;                      /* 0x00C */
     VRAM_INFO tex[LEVEL_MAX];        /* 0x010 */
-    u32 size;                        /* 0x2B0: size of the texture in GS memory */
+    u32 size;                        /* 0x2B0: size of the texture in GS memory, in units of 256 bytes */
     u32 clutWidth;                   /* 0x2B4 */
     u32 clutHeight;                  /* 0x2B8 */
     VRAM_INFO clutTex[CLUT_NUM];     /* 0x2C0: the palettes as textures */

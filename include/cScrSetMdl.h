@@ -110,7 +110,7 @@ public:
     int GetScrMdlType() { return mdlType; }
 
     u32 flag;         /* 0x340 */
-    u16 blockNo;      /* 0x344: index of its grid cell */
+    u16 blockNo;      /* 0x344: index in the list of its grid cell; never read */
     u16 modelNo;      /* 0x346: index in cScrSet::modelTbl */
     int field_0x348;  /* 0x348: only set to 0 */
     int inSight;      /* 0x34C: 1 = visible to the camera */

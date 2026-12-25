@@ -276,7 +276,7 @@ public:
     u32 no;                /* 0x010: index in cEFF_SYSTEM::emiTbl */
     u8 field_0x14[0xC];    /* 0x014: not used */
     VEC ang;               /* 0x020: 0 if none is given */
-    VEC startPos;          /* 0x030: the initial pos */
+    VEC startPos;          /* 0x030: the initial pos; for followTime the position in the space of parentMat, moved by spd */
     VEC spd;               /* 0x040 */
     VEC size;              /* 0x050: of a line its far end, of a ribbon the vector from one edge to the other, otherwise the rotation angles */
     VEC pos;               /* 0x060 */
@@ -312,7 +312,7 @@ public:
     MTX *parentMat;        /* 0x154: the matrix that the effect follows */
     u8 tagReady;           /* 0x158: one bit for each frame buffer: its packet is prepared */
     u8 subGroup;           /* 0x159: always 0 (GUESS: the name) */
-    s16 life;              /* 0x15A: duration in frames, 0 to 999; 0 = endless */
+    s16 life;              /* 0x15A: frames left, at the start up to 999; 0 = endless */
     /* 0x15C: virtual table */
     /* size 0x160 */
 };

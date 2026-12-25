@@ -377,7 +377,7 @@ void cOriginParts::ReleasePrimMemoryInfo()
     memset(gPrimMemoryInfoSBlk, 0, sizeof(gPrimMemoryInfoSBlk));
 }
 
-/* Divides mem: the scenery without joints for the second picture, for the first one, then the one with joints. */
+/* Divides mem: the ground for frame buffer 1, then for 0, then the scenery models in the same order. */
 void cOriginParts::PreparePrimMemory(void *mem)
 {
     int i;

@@ -127,7 +127,7 @@ public:
     int lineNum;                    /* 0x064 */
     int radiusX;                    /* 0x068: distance of the inner end of the lines from the centre */
     int radiusY;                    /* 0x06C */
-    int ofsX;                       /* 0x070: offset of the centre from the target of the camera */
+    int ofsX;                       /* 0x070: offset of the centre from the player, in screen pixels */
     int ofsY;                       /* 0x074 */
     int lineWidth;                  /* 0x078 */
     int lineWidthRand;              /* 0x07C */

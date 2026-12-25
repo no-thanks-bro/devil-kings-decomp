@@ -48,7 +48,8 @@ enum
     EFF_HONNOUJI_A = 321
 };
 
-/* The cutscenes whose effects end before they do, by their camera. */
+/* The cutscenes with a special case, by their camera: the first looks at a point above the player, the effects of the others
+   end before the cutscene. */
 enum
 {
     CAMERA_VIEW_OFFSET = 0x743,
@@ -71,7 +72,7 @@ inline void setLightPos(f32 *to, f32 *from)
 
 cEvent Event;
 
-/* How the picture of a door looks, by its number. */
+/* How the image of a door moves (DoorEventType), by its number. */
 int door_evt_type[43] = {
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2

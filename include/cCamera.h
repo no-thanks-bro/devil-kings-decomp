@@ -16,7 +16,7 @@ struct EVCAM_DATA
     enum KIND
     {
         KIND_PL = 0,      /* behind the player, moves smoothly */
-        KIND_PL_WAIT = 1, /* the same, does not move */
+        KIND_PL_WAIT = 1, /* the camera does not move */
         KIND_GL0 = 2,     /* from one point of the stage to the next */
         KIND_GL1 = 3,     /* around a point of the stage */
         KIND_TRACE = 4,   /* around the player */

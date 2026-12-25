@@ -8,7 +8,7 @@
 #include "cRoom.h"
 #include "cObjLoad.h"
 
-/* The height of the water in each room, -10000 = none. */
+/* The height of the water, by scenery; -10000 = none. */
 f32 WaterYTbl[] = {
     -3.9214f, -10000.0f, 177.4789f, -10000.0f, -14.805f, 398.0f, -10000.0f, 1.0f,
     -10000.0f, -10000.0f, 0.0f, 143.0f, -10000.0f, 177.0f, 351.25f, 394.7678f,

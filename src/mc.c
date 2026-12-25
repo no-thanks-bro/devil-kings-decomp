@@ -727,7 +727,7 @@ static void judgeFirstCheck(void)
     state[0] = state[1] = -1;
     for (i = 0; i < MC_CARD_NUM; i++) {
         if (!mcIsExistCard(i)) {
-            if (mcIsInvalidSaveData(i)) {
+            if (mcIsInvalidSaveData(i)) { /* it was lost while opRead() read the system part */
                 state[i] = MC_BROKEN_SYSTEM_ASK;
             } else {
                 state[i] = MC_NO_CARD_ASK;
@@ -979,7 +979,7 @@ static void execSave(void)
         appWork.cursor = SELECT_NO;
         mcWork.step++;
         /* fall through */
-    case 4: /* until the answer; card removed = STEP_ERROR, as in all states that wait for the player */
+    case 4: /* until the answer; card changed or removed = STEP_ERROR, as after the questions below */
         if (watchCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
         }

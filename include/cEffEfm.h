@@ -36,8 +36,8 @@ public:
     enum
     {
         MOVE_COMMON = 0,
-        MOVE_SHOT = 1,    /* a projectile that explodes when it hits a polygon with ATARI_SHOT */
-        MOVE_ROLL = 2     /* the same, rotating and hidden behind its own effects; it can also hit on its way */
+        MOVE_SHOT = 1,    /* a projectile that attacks on its way and explodes when it hits a polygon with ATARI_SHOT */
+        MOVE_ROLL = 2     /* the same, rotating and hidden behind its own effects */
     };
     /* coreFlg */
     enum
@@ -118,7 +118,7 @@ public:
     /* size 0x190 */
 };
 
-/* Lines from the edge of the screen towards the centre, with a blur, drawn by cFILTER. */
+/* Lines from the edge of the screen towards the player, with a blur, drawn by cFILTER. */
 class cEFF_BLUR : public cEFF_COM
 {
 public:

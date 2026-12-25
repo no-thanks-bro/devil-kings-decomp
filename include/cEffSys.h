@@ -119,7 +119,7 @@ struct EMI_DATA
     u8 alphaNo;         /* 0x0A5: alpha_tbl */
     u8 linkNum;         /* 0x0A6: of a ribbon: the length in links, times 8; the low bits are the palette */
     u8 sizeRandAxis;    /* 0x0A7: EFF_AXIS */
-    s8 screenShift;     /* 0x0A8: EFF_DRAW_POLY2D_SCREEN: how far the background is contracted, in hundredths */
+    s8 screenShift;     /* 0x0A8: EFF_DRAW_POLY2D_SCREEN: how far the background is contracted, in hundredths; EFF_DRAW_BLUR: the size of the blur */
     u8 patTime;         /* 0x0A9: duration of each frame of the animation */
     u16 startTime;      /* 0x0AA: of an emitter: frames until it starts */
     u8 interval;        /* 0x0AC: frames between two emissions */
@@ -136,7 +136,7 @@ struct EMI_DATA
     f32 farRandY;       /* 0x0CC */
     f32 farRandZ;       /* 0x0D0 */
     u16 fallWait;       /* 0x0D4: frames until it starts to fall */
-    u16 lifeRand;       /* 0x0D6: random reduction of life, less than this value */
+    u16 lifeRand;       /* 0x0D6: random addition to life, less than this value */
     f32 alphaMulRand;   /* 0x0D8 */
     u16 emitTimeAdd;    /* 0x0DC */
     u8 field_0xde[0x12]; /* 0x0DE: not used */
@@ -166,7 +166,7 @@ struct EMI_HEAD
 
 enum
 {
-    EMI_FILTER = 0x2, /* EMI_HEAD::flag: drawn over the whole screen */
+    EMI_FILTER = 0x2, /* EMI_HEAD::flag: drawn over the rest of the battle */
     EMI_PARTS_NONE = 0xFF
 };
 
@@ -296,7 +296,7 @@ public:
         EFF_KIND_EVENT = 5, /* all numbered effects that start during a cutscene */
         EFF_KIND_HIT = 6, /* hit marks and dust */
         EFF_KIND_PL_ATTACK = 99, /* attacks and weapons of a player; replaces another effect when no slot is free */
-        EFF_KIND_ROOM = 180 /* scenery, hidden during a cutscene */
+        EFF_KIND_ROOM = 180 /* scenery; hidden while a cutscene shows a boss or the defeated player: cEvent::plEventCk() */
     };
     enum
     {

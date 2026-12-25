@@ -642,7 +642,7 @@ int cMotion2::isBlendNow(MOTION_HALF half)
     return 1;
 }
 
-/* Mixes the parts with the place they had in the picture before. */
+/* Blends the joints with their matrices of the previous frame. */
 int cMotion2::blendQ(MOTION_HALF half)
 {
     _Motion *m = &motion[half];

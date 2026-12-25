@@ -3,7 +3,7 @@
 
 #include "cObj.h"
 
-/* A model that exists only during an event. */
+/* GUESS: a model that exists only during an event. Nothing creates one, and its functions are empty. */
 class objEvent : public cObj
 {
 public:

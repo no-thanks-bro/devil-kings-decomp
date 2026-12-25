@@ -22,7 +22,7 @@ struct SeqInfo
     u16 num;           /* 0x00: number of entries */
     f32 startFrame;    /* 0x04 */
     f32 endFrame;      /* 0x08 */
-    f32 interval;      /* 0x0C: entries closer together than this are treated as one */
+    f32 interval;      /* 0x0C: frames that the motion advances per call */
     SeqKey key[1];     /* 0x10: num entries */
 };
 

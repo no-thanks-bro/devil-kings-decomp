@@ -115,7 +115,7 @@ public:
     int timer;             /* 0x9FC: frames since the start */
     int linkNo;            /* 0xA00: the newest link */
     int field_0xa04;       /* 0xA04: only set to 0 */
-    u8 followTime;         /* 0xA08: number of frames that it follows parentMat, FOLLOW_ALWAYS */
+    u8 followTime;         /* 0xA08: frames left that it follows parentMat, FOLLOW_ALWAYS */
     u8 linkNum;            /* 0xA09 */
     u8 linkMask;           /* 0xA0A: linkNo wraps around after this value */
     u8 field_0xa0b[0x1];   /* 0xA0B: padding */

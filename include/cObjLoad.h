@@ -18,8 +18,8 @@ enum
 };
 
 /* The models, motions, sequences and textures of the units in a battle. They are loaded together from three files for
-   each player and room; what a unit requests beforehand is marked, and loaded separately if those files do not contain
-   it. */
+   each player and room; what a unit requests beforehand is marked (a texture is loaded at once), and loaded
+   separately if those files do not contain it. */
 class cObjLoad
 {
 public:

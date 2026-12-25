@@ -316,7 +316,7 @@ void cEFF_ESP::esp_move01()
     }
 }
 
-/* The same at the height of the position where obj was hit. */
+/* The same at the height of the attacker who hit obj. */
 void cEFF_ESP::esp_move07()
 {
     cEnemy *em = (cEnemy *)obj;
