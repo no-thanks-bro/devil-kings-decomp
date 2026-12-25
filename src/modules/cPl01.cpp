@@ -369,7 +369,7 @@ void cPl01::AttrWepEffDel(u32 flag)
 }
 
 /* The time with all six swords: what it changes, and when it ends: the time is up, he gets on a horse, or he is hit
-   (not when the AI plays him: then no hit harms him). */
+   (not when the AI plays him: then only a super combo can harm him, and it does not end the time). */
 void cPl01::roku_check()
 {
     if (ck_PlFlag(CK_ROKU) == 1) {
