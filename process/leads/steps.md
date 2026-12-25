@@ -1,0 +1,21 @@
+# The steps of the players (`rno2`): the same words in all files
+
+- A comment behind the `case`: `case 2: /* the blow */`. At the head of the function only what the attack does as a whole and what starts it, without numbers of steps.
+- Steps come in pairs: the first starts a motion and falls into the second, which runs each frame until the motion ends. The comment stands at the first;
+  the second gets one only if it does more than wait: what ends it, or which step follows. A function with only 0 and 1 of this kind needs none.
+- Check each sentence against the code (which button: `..._Keyck_...`; how many times: is the counter tested before or after `++`?).
+
+| step | words |
+| --- | --- |
+| motion in front of the blow | `preparing` |
+| the button is held | `gathering strength`, then `until the button is let go or ...` |
+| the blow, the shot, the throw | `the blow`, `the shot`, `the throw` |
+| one of a row | `the next blow`; the frames of it: `the blow; button hit = back to 1` |
+| a step that chooses | `at its end: button held = 2, let go = 4` |
+| the end | `the way back` |
+| `r1_hAttackJump` 0, 2, 3, 4 | `preparing: a little up once more`, `the blow: down to the ground`, `until the ground is reached`, `landing` |
+| only waits, but not for the motion | `until ...` |
+| cannot be reached | `never reached` |
+
+- Every real fall through is marked `/* fall through */`, in a line of its own in front of the next `case`, one level deeper than it.
+- In cPl02 to cPl10 the head of `r1_hAttackJump` is only `/* The heavy blow in the air. */` where nothing is special.
