@@ -1,3 +1,4 @@
+/* The weapons of cPl11: the cannons in his hands, and the ones for his special attack 1 and his super combo. */
 #include "cObj.h"
 #include "cPlWep1100.h"
 #include "cScrSet.h"
@@ -8,12 +9,12 @@
 #include "caplib.h"
 #include "global.h"
 
-/* cPlWep1100::subKind: which one of its weapons */
+/* cPlWep1100::subKind: which weapon it is */
 enum
 {
     WEP_HAND,
-    WEP_RYUHA1, /* only seen in style 1 */
-    WEP_SP      /* only seen in the super combo */
+    WEP_RYUHA1, /* shown only in the special attack 1 */
+    WEP_SP      /* shown only in the super combo */
 };
 
 enum
@@ -117,6 +118,7 @@ void cPlWep1100::r0_move0()
                          parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f,
                          parentPl->motion.motion[MOTION_HALF_0].flag);
         rno1 = 1;
+        /* fall through */
     case 1:
         motion.moveMotion();
         if (subKind == WEP_HAND) {
@@ -135,6 +137,7 @@ void cPlWep1100::r0_move1()
         if (parentPl->get_nowAttackType() != cPl::CPL_ATK_TYPE_SP)
             break;
         rno1++;
+        /* fall through */
     case 1:
         rno1++;
         Show();
@@ -143,6 +146,7 @@ void cPlWep1100::r0_move1()
                          parentPl->motion.motion[MOTION_HALF_0].flag);
         effect_sys.emi_set(EFF_WEP_SP, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        /* fall through */
     case 2: {
         if (parentPl->get_nowAttackType() != cPl::CPL_ATK_TYPE_SP) {
             rno1 = 0;

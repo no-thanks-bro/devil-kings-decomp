@@ -1,3 +1,4 @@
+/* The hammer of cPl08, which grows during some attacks; with subKind 1 the bare hands hit instead. */
 #include "cObj.h"
 #include "cPlWep0800.h"
 #include "cScrSet.h"
@@ -13,13 +14,13 @@ enum
     PARTS_WEP_HEAD = 1
 };
 
-/* The motion of the player in which the head has its own size again */
+/* The motion of the player that sets the head back to its normal size */
 enum
 {
     MOT_RYUHA3_3 = 192
 };
 
-/* What the motions of the player start (_Motion::seqFlag) */
+/* What the sequences of the player ask for (_Motion::seqFlag) */
 enum
 {
     SEQ_WEP_GROW = 0x4000000,
@@ -29,7 +30,7 @@ enum
 
 enum
 {
-    WEP_KIND_BIG = 5 /* the one that grows most */
+    WEP_KIND_BIG = 5 /* the weapon that grows most */
 };
 
 cPlWep0800::cPlWep0800()
@@ -129,7 +130,7 @@ void cPlWep0800::attackPosScale(u32, VEC &, ATK_CK_WORK &)
     }
 }
 
-/* How large it is: it grows and shrinks with the blows of the player. ownMotion: its size has been changed. */
+/* The size of the hammer, which grows and shrinks during the attacks of the player (ownMotion: the size was changed), and its attack points. */
 void cPlWep0800::plWepCk()
 {
     int type = parentPl->get_nowAttackType();
@@ -215,7 +216,7 @@ void cPlWep0800::setPartsScale(u32 no, f32 rate)
     parts->scale[2] = rate;
 }
 
-/* As that of cObj, but each part has its own scale too. */
+/* The same as in cObj, but each joint has its own scale too. */
 void cPlWep0800::PartsWorldCalcCore()
 {
     cParts *parts = child;

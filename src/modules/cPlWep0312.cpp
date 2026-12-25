@@ -1,3 +1,4 @@
+/* The cloak of cPl03 in his special attacks 1 and 4 and in his super combo, where it hits enemies. */
 #include "cObj.h"
 #include "cPlWep0312.h"
 #include "cScrSet.h"
@@ -12,7 +13,7 @@ enum
     EFF_ZANZOU = 0xC5
 };
 
-/* The motions of the player that it has too */
+/* The motions that the cloak shares with the player */
 enum
 {
     MOT_RYUHA1 = 150
@@ -34,7 +35,7 @@ void cPlWep0312::Initialize()
     cParts::scale[2] = 1.0f;
     attachParent(parentPl, PL_PARTS_NECK);
     attackNum = 1;
-    keep_AttackTbl(1); /* a slip: it uses four places (plWepCk) */
+    keep_AttackTbl(1); /* a slip: up to four attack points are used (plWepCk) */
     attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     setAttackTbl(this, 0, 0, 5.0f, 0.0f, 0.0f, 5.0f);
     zanzouEffCallPartsNum = 1;
@@ -95,8 +96,8 @@ void cPlWep0312::attackPosScale(u32, VEC &, ATK_CK_WORK &)
     }
 }
 
-/* Its motion follows that of the player when the sequence asks for it. In the style 1 and in the super combo four places
-   strike. */
+/* When the sequence of the player asks for it, starts the motion that belongs to the player's. The special attack 1
+   and the super combo have four attack points. */
 void cPlWep0312::plWepCk()
 {
     u8 motionNo = 0;
@@ -116,7 +117,7 @@ void cPlWep0312::plWepCk()
         motion.setMotion(motionPtr, motionNo, NULL, 0, NULL, 0, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
 }
 
-/* In the style 4 the first part strikes, else the parts from 2 on; attackPartsNo is not used. */
+/* The special attack 4 hits with the first joint, the others with the joints from 2 on; attackPartsNo is not used. */
 void cPlWep0312::attack()
 {
     u32 i = 0;

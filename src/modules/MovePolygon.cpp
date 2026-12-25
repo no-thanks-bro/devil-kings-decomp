@@ -38,7 +38,7 @@ void MovePolygon::move_Poly()
     poly->set_XYWH(nowXywh, NULL, NULL, -1, -1, -1);
 }
 
-/* Gives the picture back as it was, switched off. */
+/* Restores the original position, size and colour of the image and hides it. */
 void MovePolygon::end_Poly()
 {
     if (poly) {

@@ -1,3 +1,4 @@
+/* The three doubles of cPl15: they attack in the super combo, and one is the whirlwind of the special attack 4. */
 #include "cObj.h"
 #include "cPlWep1505.h"
 #include "cPl15.h"
@@ -10,7 +11,7 @@
 #include "caplib.h"
 #include "global.h"
 
-/* The motions of the player that a double makes */
+/* The motions of the player that a double plays */
 enum
 {
     MOT_WAIT = 0,
@@ -37,7 +38,7 @@ enum
 
 enum
 {
-    SEQ_ATTACK_SP = PL_SEQ_ATK_L | PL_SEQ_ATK_R /* the bits of a sequence at which it strikes */
+    SEQ_ATTACK_SP = PL_SEQ_ATK_L | PL_SEQ_ATK_R /* the bits of a sequence with which the double attacks */
 };
 
 cPlWep1505::cPlWep1505()
@@ -135,6 +136,7 @@ void cPlWep1505::r1_sp()
         spAng = kageNo * 120 - 180;
         copyVec(pos, parentPl->pos);
         ownMotion = 0;
+        /* fall through */
     case 1:
         Show();
         motion.moveMotion();
@@ -162,6 +164,7 @@ void cPlWep1505::r1_sp()
         rno2++;
         motion.setMotion(motionPtr, MOT_SP_COMBO_LOOP, NULL, 0, sequencePtr, MOT_SP_COMBO_LOOP, 0.0f, 0.0f, 0);
         effect_sys.emi_set(EFF_SP_END, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        /* fall through */
     case 4:
         Show();
         motion.moveMotion();
@@ -196,7 +199,7 @@ void cPlWep1505::sp_eff_set()
     ownMotion++;
 }
 
-/* The whirlwind of the style 4; ownMotion counts how long it still lasts, ownMotionTime the frames */
+/* The whirlwind of the special attack 4; ownMotion: remaining time, ownMotionTime: counts the frames */
 void cPlWep1505::r1_typhoon()
 {
     f32 speed;
@@ -212,6 +215,7 @@ void cPlWep1505::r1_typhoon()
         motion.motion[MOTION_HALF_0].speed = speed;
         ownAttackType = cPl::CPL_ATK_TYPE_RYUHA4;
         ownAttackStep = 1;
+        /* fall through */
     case 1:
         Hide();
         if (typhoon_end_ck() == 1)
@@ -229,6 +233,7 @@ void cPlWep1505::r1_typhoon()
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         set_typhoon_pos(parentPl->ang[1], 20.0f);
         effect_sys.emi_set(EFF_TYPHOON, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        /* fall through */
     case 3: {
         Show();
         if (typhoon_end_ck() == 1)

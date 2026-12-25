@@ -1,3 +1,4 @@
+/* Yukimura (cPl02), played by the AI. */
 #include "cObj.h"
 #include "cEPl02.h"
 #include "cScrSet.h"

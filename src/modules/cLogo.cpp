@@ -144,7 +144,7 @@ void cLogo::move()
         if (end == 1)
             moveStep = MOVE_END_0;
         if (Sys.pad[PAD_1].trg & SCE_PADstart) {
-            if (waitFrame > 60) { /* the first one stays longer than the others */
+            if (waitFrame > 60) { /* the first logo stays longer than the others */
                 if (waitFrame < waitTime)
                     waitFrame = waitTime;
                 if (fadeSpeed > 0.0f)

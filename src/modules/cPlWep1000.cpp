@@ -1,3 +1,4 @@
+/* The two scythes of cPl10. */
 #include "cObj.h"
 #include "cPlWep1000.h"
 #include "cScrSet.h"
@@ -63,7 +64,7 @@ void cPlWep1000::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
-/* As that of cPlWep, but a blow of the style 1 can begin to suck the life out of an enemy that it has hit. */
+/* The same as in cPlWep, but an attack of the kind ATK_KIND_SUITORI can start to drain the health of an enemy that it hits. */
 void cPlWep1000::attack()
 {
     if (!(wepFlag & WEP_FLAG_ATTACK))

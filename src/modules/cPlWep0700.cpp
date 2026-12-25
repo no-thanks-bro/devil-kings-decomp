@@ -1,3 +1,4 @@
+/* The bow of cPl07, and the arrow that one cutscene shows (subKind 1). */
 #include "cObj.h"
 #include "cPlWep0700.h"
 #include "cScrSet.h"
@@ -6,7 +7,7 @@
 
 enum
 {
-    EVT_FILE_WEP = 0x78E /* cPl::plEventFileCode: the scene in which the second bow is seen */
+    EVT_FILE_WEP = 0x78E /* cPl::plEventFileCode: the cutscene that shows the arrow */
 };
 
 enum
@@ -73,7 +74,7 @@ void cPlWep0700::r0_move()
     }
 }
 
-/* It moves with the player. */
+/* The bow: plays the motion with the number of the player's motion. */
 void cPlWep0700::r0_move0()
 {
     if (wepFlag & WEP_FLAG_RESET_MOVE)
@@ -84,13 +85,14 @@ void cPlWep0700::r0_move0()
                          parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f,
                          parentPl->motion.motion[MOTION_HALF_0].flag);
         rno1 = 1;
+        /* fall through */
     case 1:
         motion.moveMotion();
         break;
     }
 }
 
-/* The arrow in his hand, which only one scene shows. */
+/* The arrow, shown only in the cutscene EVT_FILE_WEP. */
 void cPlWep0700::r0_move1()
 {
     switch (rno1) {
@@ -99,11 +101,13 @@ void cPlWep0700::r0_move1()
         if (parentPl->rno1 != PL_RNO1_EVENT || parentPl->get_plEventFileCode() != EVT_FILE_WEP)
             break;
         rno1++;
+        /* fall through */
     case 1:
         rno1++;
         motion.setMotion(motionPtr, parentPl->motion.motion[MOTION_HALF_0].motionNo, NULL, 0, sequencePtr,
                          parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f,
                          parentPl->motion.motion[MOTION_HALF_0].flag);
+        /* fall through */
     case 2:
         Show();
         if (parentPl->rno1 != PL_RNO1_EVENT) {

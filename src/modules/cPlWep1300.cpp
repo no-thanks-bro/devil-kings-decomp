@@ -1,3 +1,4 @@
+/* The weapons of cPl13: his lance, the weapon that changes its form with his mode, the one of the super combo and the four shields. */
 #include "cObj.h"
 #include "cPlWep1300.h"
 #include "cPl13.h"
@@ -10,7 +11,7 @@
 #include "caplib.h"
 #include "global.h"
 
-/* The motions of the weapon that changes its form: for each mode the change, the form and the way back */
+/* The motions of the weapon that changes its form: for each mode the change, the form itself and the change back */
 enum
 {
     MOT_WAIT = 0,
@@ -30,7 +31,7 @@ enum
     MOT_MOUNTAIN_END = 162
 };
 
-/* The motions of the shields: the first four and the last four one for each shield */
+/* The motions of the shields: MOT_SHIELD_START and MOT_SHIELD_END have one for each of the four shields */
 enum
 {
     MOT_SHIELD_START = 0,
@@ -154,6 +155,7 @@ void cPlWep1300::r0_move0()
                          parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f,
                          parentPl->motion.motion[MOTION_HALF_0].flag);
         rno1 = 1;
+        /* fall through */
     case 1:
         motion.moveMotion();
         break;
@@ -171,7 +173,7 @@ void cPlWep1300::r0_move0()
 
 void cPlWep1300::r0_move1()
 {
-    /* cPl::ckPlFlagBits (-1 = the end) and the mode that belongs to it */
+    /* cPl::ckPlFlagBits (-1 = the end) and its mode */
     s16 tbl[] = {
         cPl13::CK_MODE_WIND, MODE_WIND,
         cPl13::CK_MODE_FOREST, MODE_FOREST,
@@ -221,6 +223,7 @@ void cPlWep1300::move1_normal()
         rno2 = 1;
         motion.setMotion(motionPtr, MOT_WAIT, NULL, 0, sequencePtr, MOT_WAIT, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
+        /* fall through */
     case 1:
         if (mode) {
             setRno12(R1_MODE, 0);
@@ -239,6 +242,7 @@ void cPlWep1300::move1_normal()
             effect_sys.emi_set(EFF_WIND_END, NULL, NULL, getPartsPtr(5)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
     }
+        /* fall through */
     case 3:
         if (mode) {
             setRno12(R1_MODE, 0);
@@ -265,6 +269,7 @@ void cPlWep1300::move1_mode()
         motion.setMotion(motionPtr, motionNo[mode], NULL, 0, sequencePtr, motionNo[mode], 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
     }
+        /* fall through */
     case 1:
         if (motion.moveMotion() == _Motion::STATE_END)
             rno2++;
@@ -284,6 +289,7 @@ void cPlWep1300::move1_mode()
         motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 20.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
     }
+        /* fall through */
     case 3:
         if (move1_mode_normal_ck())
             break;
@@ -301,6 +307,7 @@ void cPlWep1300::move1_mode()
         if (!parentPl->ck_PlFlag(cPl13::CK_FIRE_SHOT))
             break;
         rno2++;
+        /* fall through */
     case 4:
         rno2++;
         ck_offence_motion();
@@ -308,6 +315,7 @@ void cPlWep1300::move1_mode()
         if (offence)
             no = MOT_FIRE_OFFENCE_SHOT;
         motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        /* fall through */
     case 5:
         if (move1_mode_normal_ck())
             break;
@@ -330,7 +338,7 @@ int cPlWep1300::move1_mode_normal_ck()
     return 0;
 }
 
-/* Returns whether offence has changed. */
+/* Returns 1 when offence has changed. */
 int cPlWep1300::ck_offence_motion()
 {
     u32 motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
@@ -362,6 +370,7 @@ void cPlWep1300::move1_sp()
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_SP_COMBO, NULL, 0, sequencePtr, PL_MOT_SP_COMBO, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
+        /* fall through */
     case 1:
         if (motion.moveMotion() == _Motion::STATE_END) {
             setRno12(R1_NORMAL, 0);
@@ -378,6 +387,7 @@ void cPlWep1300::move1_event()
         rno2++;
         motion.setMotion(motionPtr, MOT_WAIT, NULL, 0, sequencePtr, MOT_WAIT, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
+        /* fall through */
     case 1:
         if (parentPl->rno1 != PL_RNO1_EVENT) {
             rno1 = eventRno1;
@@ -399,11 +409,13 @@ void cPlWep1300::r0_move2()
         if (parentPl->get_nowAttackType() != cPl::CPL_ATK_TYPE_SP)
             break;
         rno1++;
+        /* fall through */
     case 1:
         rno1++;
         Show();
         motion.setMotion(motionPtr, 0, NULL, 0, sequencePtr, 0, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         spScale = 0.2f;
+        /* fall through */
     case 2: {
         if (parentPl->get_nowAttackType() != cPl::CPL_ATK_TYPE_SP) {
             rno1 = 0;
@@ -487,6 +499,7 @@ void cPlWep1300::r0_move3()
         ownMotion = 0;
         seReq = 0;
     }
+        /* fall through */
     case 1: {
         Show();
         if (motion.moveMotion() == _Motion::STATE_END)
@@ -514,6 +527,7 @@ void cPlWep1300::r0_move3()
         cParts::scale[0] = cParts::scale[1] = cParts::scale[2] = 1.0f;
         motion.setMotion(motionPtr, MOT_SHIELD_LOOP, NULL, 0, sequencePtr, MOT_SHIELD_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
+        /* fall through */
     case 3:
         copyVec(pos, place[shieldNo].pos);
         copyVec(ang, place[shieldNo].ang);
@@ -527,6 +541,7 @@ void cPlWep1300::r0_move3()
         rno1++;
         motionNo = MOT_SHIELD_END + shieldNo;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        /* fall through */
     case 5:
         if (motion.moveMotion() == _Motion::STATE_END) {
             rno1 = 0;

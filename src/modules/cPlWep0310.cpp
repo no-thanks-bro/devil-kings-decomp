@@ -1,3 +1,4 @@
+/* The cloak of cPl03 as it normally hangs, moved as cloth. */
 #include "cObj.h"
 #include "cPlWep0310.h"
 #include "cScrSet.h"
@@ -13,7 +14,7 @@ enum
 enum
 {
     CLOTH_WEP0310 = 0xF92, /* the file of its cloth */
-    MOT_RUN = 50, /* never seen: MOT_RUN_2 takes its place at once */
+    MOT_RUN = 50, /* replaced by MOT_RUN_2 before it is played */
     MOT_RUN_2 = 51,
     MOT_H_ATTACK_JUMP = 200, /* the same numbers as those of the player */
     MOT_H_ATTACK_JUMP_LOOP = 201,
@@ -77,7 +78,7 @@ void cPlWep0310::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 {
 }
 
-/* Its motion follows that of the player when the sequence asks for it. */
+/* When the sequence of the player asks for it, starts the motion that belongs to the player's. */
 void cPlWep0310::plWepCk()
 {
     u8 motionNo = 0;

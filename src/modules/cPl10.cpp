@@ -1,3 +1,4 @@
+/* Mitsuhide ("Reaper" in the English texts): fights with two scythes; one of his special attacks drains the health of the enemy. */
 #include "cObj.h"
 #include "cPl10.h"
 #include "cScrSet.h"

@@ -1,3 +1,4 @@
+/* The long gun of the special attack 1 of cPl04. */
 #include "cObj.h"
 #include "cPlWep0406.h"
 #include "cPl04.h"
@@ -46,7 +47,7 @@ void cPlWep0406::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
-/* The places that strike are seen from the player. */
+/* The attack point is relative to the player, not to the gun. */
 void cPlWep0406::attack()
 {
     if (wepNo == 1) {

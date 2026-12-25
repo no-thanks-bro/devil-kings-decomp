@@ -1,3 +1,4 @@
+/* The sheaths of cPl01: empty ones and ones with the swords in them; the sequence of the player decides which are shown. */
 #include "cObj.h"
 #include "cPlWep0105.h"
 #include "cScrSet.h"
@@ -15,7 +16,7 @@ cPlWep0105::~cPlWep0105()
 
 void cPlWep0105::Initialize()
 {
-    /* The parts of the player that the sheaths hang on */
+    /* The joints of the player that the sheaths are attached to */
     int partsNo[2] = {cPl01::PARTS_SAYA, cPl01::PARTS_SAYA_2};
 
     commonInitialize();
@@ -54,6 +55,7 @@ void cPlWep0105::r0_move()
         motion.setMotion(motionPtr, parentPl->motion.motion[MOTION_HALF_0].motionNo, NULL, 0, sequencePtr,
                          parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f, parentPl->motion.motion[MOTION_HALF_0].flag);
         rno1 = 1;
+        /* fall through */
     case 1:
         if (seqCallfreeChk(parentPl->motion.motion[MOTION_HALF_0].seqFlag, SEQ_WEP_CHANGE)) {
             if (!subKind)
@@ -71,7 +73,7 @@ void cPlWep0105::r0_move()
     }
 }
 
-/* Never used: no place of it strikes (attackNum). */
+/* Has no effect: the sheaths have no attack points (attackNum = 0). */
 void cPlWep0105::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
 {
     switch (attackPosScaleType) {

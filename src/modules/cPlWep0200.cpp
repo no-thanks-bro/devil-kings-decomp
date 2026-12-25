@@ -1,3 +1,4 @@
+/* The two spears of cPl02 and the guards on his arms; also the hits of his kicks. */
 #include "cObj.h"
 #include "cPlWep0200.h"
 #include "cScrSet.h"
@@ -8,8 +9,8 @@
 
 enum /* WepKind */
 {
-    WEP_KIND_FOLD = 4,  /* its first part is bent back */
-    WEP_KIND_TURNED = 5 /* the first one is held at an angle */
+    WEP_KIND_FOLD = 4,  /* its second joint is bent back */
+    WEP_KIND_TURNED = 5 /* the one in the right hand is held at an angle */
 };
 
 enum
@@ -27,7 +28,7 @@ cPlWep0200::~cPlWep0200()
 
 void cPlWep0200::Initialize()
 {
-    /* The parts of the player that the weapons hang on */
+    /* The joints of the player that the weapons are attached to */
     int partsNo[4] = {PL_PARTS_HAND_R, PL_PARTS_HAND_L, PL_PARTS_ELBOW_R, PL_PARTS_ELBOW_L};
 
     commonInitialize();
@@ -99,7 +100,7 @@ void cPlWep0200::attackPosScale(u32, VEC &, ATK_CK_WORK &)
         case 2:
             attackPartsNo[0] = 0;
             attackRange[0] = 6.0f;
-            attackPos[1][0] = -20.0f; /* a slip: the x of the second place, not of this one */
+            attackPos[1][0] = -20.0f; /* a slip: this sets x of the second attack point instead of the first */
             attackPos[0][1] = 0.0f;
             attackPos[0][2] = 0.0f;
             attackPos[0][3] = 1.0f;
@@ -162,7 +163,7 @@ void cPlWep0200::plWepCk()
     }
 }
 
-/* The steps 2 and 3 of the style 3 are kicks. */
+/* The steps 2 and 3 of the special attack 3 are kicks. */
 void cPlWep0200::attack()
 {
     if (parentPl->get_nowAttackType() == cPl::CPL_ATK_TYPE_RYUHA3) {
@@ -185,7 +186,7 @@ void cPlWep0200::attack()
     }
 }
 
-/* It strikes with the weapon. */
+/* Attacks with the weapon. */
 void cPlWep0200::r0_ATK0()
 {
     VEC pos;
@@ -210,7 +211,7 @@ void cPlWep0200::r0_ATK0()
     }
 }
 
-/* It strikes with a part of the player (attackPlPartsNo). */
+/* Attacks with a joint of the player (attackPlPartsNo). */
 void cPlWep0200::r0_ATK1()
 {
     VEC pos;

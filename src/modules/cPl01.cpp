@@ -1,3 +1,4 @@
+/* Masamune ("Azure Dragon" in the English texts): fights with one sword and, for a limited time, with six at once (roku). */
 #include "cObj.h"
 #include "cPl01.h"
 #include "cScrSet.h"

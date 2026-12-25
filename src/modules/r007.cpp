@@ -391,6 +391,7 @@ void r007::fire_mekura(FIRE_CTRL_W *w)
             w->wait = GameRnd() % 180 + 180;
             w->fireStep++;
             w->tbl = fireTbl[GameRnd() % 6];
+            /* fall through */
         case FIRE_VOLLEY_AIM:
             if (--w->wait > 100)
                 break;

@@ -1,3 +1,4 @@
+/* The cloak of cPl03 while he guards or dodges. */
 #include "cObj.h"
 #include "cPlWep0311.h"
 #include "cScrSet.h"
@@ -58,7 +59,7 @@ void cPlWep0311::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 {
 }
 
-/* Its motion follows that of the player when the sequence asks for it. */
+/* When the sequence of the player asks for it, starts the motion that belongs to the player's. */
 void cPlWep0311::plWepCk()
 {
     u8 motionNo = 0;

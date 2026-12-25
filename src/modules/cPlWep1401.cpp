@@ -1,3 +1,4 @@
+/* The empty sheath of cPl14, in her left hand while the sword is drawn. */
 #include "cObj.h"
 #include "cPlWep1401.h"
 #include "cScrSet.h"
@@ -11,7 +12,7 @@ enum
 
 enum
 {
-    WEP_KIND_NO_CLOTH = 5 /* the one without a cloth */
+    WEP_KIND_NO_CLOTH = 5 /* the weapon without a cloth */
 };
 
 cPlWep1401::cPlWep1401()

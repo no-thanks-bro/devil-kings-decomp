@@ -1,3 +1,5 @@
+/* Shingen ("Red Minotaur" in the English texts): fights with a large axe and with fire; his super combo lasts for a
+   while, in which he can go on fighting. */
 #include "cObj.h"
 #include "cPl05.h"
 #include "cScrSet.h"

@@ -1,3 +1,4 @@
+/* The weapon of cPl16 to cPl20; for cPl16 also the plate on his left shoulder (subKind 1). */
 #include "cObj.h"
 #include "cPlWep1600.h"
 #include "cScrSet.h"
@@ -7,7 +8,7 @@
 
 enum
 {
-    PARTS_SECOND = 10 /* the left upper arm of cPl16: the second one is a plate for his shoulder */
+    PARTS_SECOND = 10 /* the left upper arm of cPl16, which carries the plate for the shoulder */
 };
 
 /* The files of its cloth */
@@ -27,7 +28,7 @@ enum
     EFF_ZANZOU_NONE = 0xFFFFFFFF
 };
 
-/* A place of the weapon that strikes */
+/* An attack point of the weapon: joint, range and position */
 struct ATTACK_POINT
 {
     u8 partsNo;
@@ -150,7 +151,7 @@ void cPlWep1600::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
     }
 }
 
-/* The cloth on the weapon of cPl19 does not move while it gathers strength. */
+/* The cloth on the weapon of cPl19 does not move while he charges up. */
 void cPlWep1600::plWepCk()
 {
     if (parentPl->get_PlId() == LORD_CHOSOGABE) {

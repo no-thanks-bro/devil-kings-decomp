@@ -1,3 +1,4 @@
+/* Ranmaru: fights with a bow, which shoots one, three or five arrows depending on the charge. */
 #include "cObj.h"
 #include "cPl07.h"
 #include "cScrSet.h"

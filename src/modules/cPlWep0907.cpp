@@ -1,3 +1,4 @@
+/* The bird that carries cPl09 while he glides. */
 #include "cObj.h"
 #include "cPlWep0907.h"
 #include "cScrSet.h"
@@ -69,7 +70,7 @@ void cPlWep0907::r0_init()
     Hide();
 }
 
-/* Out of sight until the player glides; then the motion of the wings, a sound every 23 frames, and the end. */
+/* The wings: hidden until the player glides; then their motion, a sound every 23 frames, and the motion at the end. */
 void cPlWep0907::r0_move()
 {
     if (parentPl->rno1 == PL_RNO1_EVENT) {
@@ -101,6 +102,7 @@ void cPlWep0907::r0_move()
                            0);
         effect_sys.emi_set(EFF_WING, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         ownMotion = 0;
+        /* fall through */
     case R1_FLY:
         Show();
         motion.moveMotion();
@@ -119,6 +121,7 @@ void cPlWep0907::r0_move()
         motion.setMotion(motionPtr, MOT_FLY_END, NULL, 0, sequencePtr, MOT_FLY_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         parentPl->plSeReq3D(cPl::PL_SE_BANK_PL, 8, pos);
+        /* fall through */
     case R1_END:
         Show();
         if (parentPl->plStatus & PL_STATUS_KAKKU) {

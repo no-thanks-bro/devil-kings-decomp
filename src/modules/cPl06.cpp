@@ -1,3 +1,4 @@
+/* Kenshin ("Frost" in the English texts): fights with a long sword that he keeps in its sheath; he is invisible in some of his attacks. */
 #include "cObj.h"
 #include "cPl06.h"
 #include "cScrSet.h"

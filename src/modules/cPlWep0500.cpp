@@ -1,3 +1,4 @@
+/* The axe of cPl05. */
 #include "cObj.h"
 #include "cPlWep0500.h"
 #include "cScrSet.h"
@@ -12,8 +13,8 @@ enum
 {
     WEP_ID_0 = EM_ID_WEP_PL05,
     WEP_ID_1,
-    WEP_ID_2, /* it gives off sparks */
-    WEP_ID_3, /* a part of it turns */
+    WEP_ID_2, /* gives off sparks */
+    WEP_ID_3, /* has a joint that turns */
     WEP_ID_4
 };
 
@@ -77,7 +78,7 @@ void cPlWep0500::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
-/* The effects of the weapons 2 to 4; a scene has its own ones (group 1). A part of the weapon 3 turns. */
+/* The effects of the weapons 2 to 4, in cutscenes those of the group 1; turns the joint of the weapon 3. */
 void cPlWep0500::plWepCk()
 {
     u8 group;

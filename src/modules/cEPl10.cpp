@@ -15,7 +15,7 @@ cEPl10::~cEPl10()
 {
 }
 
-/* It gets out of the way, strikes and runs faster than the player. */
+/* Dodges, attacks and runs faster than the player. */
 void cEPl10::sub_move()
 {
     if (rno1 == PL_RNO1_KAIHI)

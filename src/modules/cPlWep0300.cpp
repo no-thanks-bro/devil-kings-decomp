@@ -1,3 +1,4 @@
+/* The sword of cPl03, in his right hand. */
 #include "cObj.h"
 #include "cPlWep0300.h"
 #include "cScrSet.h"
@@ -91,7 +92,7 @@ void cPlWep0300::attackPosScale(u32, VEC &, ATK_CK_WORK &)
     }
 }
 
-/* The last one of the eight blows reaches all around the weapon. */
+/* The last attack of the combo (step 8) hits all around the weapon. */
 void cPlWep0300::plWepCk()
 {
     if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_L

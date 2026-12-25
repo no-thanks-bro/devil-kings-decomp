@@ -1,3 +1,4 @@
+/* The spear of cPl00. The weapon of the kind 5, a swordfish, has a motion of its own. */
 #include "cObj.h"
 #include "cPlWep0000.h"
 #include "cScrSet.h"
@@ -16,7 +17,7 @@ enum
 
 enum
 {
-    WEP_KIND_MOTION = 5 /* the one that has a motion of its own */
+    WEP_KIND_MOTION = 5 /* the weapon that has a motion of its own */
 };
 
 cPlWep0000::cPlWep0000()
@@ -98,7 +99,7 @@ void cPlWep0000::attackPosScale(u32, VEC &, ATK_CK_WORK &)
     }
 }
 
-/* Where it strikes in the light attacks; and the motion of the kind 5: it begins anew whenever it has ended. */
+/* The attack points of the light attacks. The weapon of the kind 5 also starts its own motion again whenever it has ended. */
 void cPlWep0000::plWepCk()
 {
     if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_L) {
@@ -137,7 +138,7 @@ void cPlWep0000::plWepCk()
     }
 }
 
-/* The motion of the kind 5; in the super combo it lasts only 40 to 59 frames. */
+/* Plays the motion of the weapon of the kind 5; during the super combo it is cut short after 40 to 59 frames. */
 void cPlWep0000::r0_move()
 {
     if (parentPl->rno1 == PL_RNO1_EVENT)
@@ -154,7 +155,7 @@ void cPlWep0000::r0_move()
     }
 }
 
-/* In the super combo the places that strike are seen from the player, else from the weapon. */
+/* In the super combo the attack points are relative to the player, otherwise to the weapon. */
 void cPlWep0000::attack()
 {
     VEC pos;

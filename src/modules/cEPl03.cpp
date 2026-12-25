@@ -1,3 +1,4 @@
+/* Nobunaga (cPl03), played by the AI. Some of his motions are faster, and his special attack 5 is weaker. */
 #include "cObj.h"
 #include "cEPl03.h"
 #include "cScrSet.h"

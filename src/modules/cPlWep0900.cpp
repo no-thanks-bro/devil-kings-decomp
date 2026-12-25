@@ -1,10 +1,11 @@
+/* The two bladed stars of cPl09. */
 #include "cObj.h"
 #include "cPlWep0900.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cEmCtrl.h"
 
-/* cPl::plEventFileCode: the scenes in which the weapon hangs still */
+/* cPl::plEventFileCode: the cutscenes in which the weapons do not follow the motions of the player */
 enum
 {
     EVENT_7A2 = 0x7A2,
@@ -77,7 +78,7 @@ void cPlWep0900::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
-/* It moves with the player. The left one is not seen while the player glides, for then that hand holds the wings. */
+/* Plays the motion with the number of the player's motion. The left weapon is hidden while the player glides, because that hand holds the wings. */
 void cPlWep0900::r0_move()
 {
     alpha = parentPl->alpha;
@@ -105,6 +106,7 @@ void cPlWep0900::r0_move()
                          parentPl->motion.motion[MOTION_HALF_0].flag);
         rno1 = 1;
     }
+        /* fall through */
     case 1:
         motion.moveMotion();
         if (seqCallfreeChk(parentPl->motion.motion[MOTION_HALF_0].seqFlag, SEQ_HIDE))
@@ -113,7 +115,7 @@ void cPlWep0900::r0_move()
     }
 }
 
-/* The first two motions of the right one have changed places. */
+/* For the right weapon the motions 0 and 1 are swapped. */
 int cPlWep0900::getSetMotNo()
 {
     int motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;

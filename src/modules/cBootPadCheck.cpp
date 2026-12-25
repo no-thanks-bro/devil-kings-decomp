@@ -147,8 +147,8 @@ void cBootPadCheck::move_release()
     action.setAction(ACTION_IDLE);
 }
 
-/* A slip here and in move_EndFade(): the number of the action stands where its frames were meant (as in cPadWarning_Cockpit).
-   It is greater than the time of the fading, so that all is over at once. */
+/* A slip here and in move_EndFade(): the number of the action is used instead of its frame count (as in
+   cPadWarning_Cockpit). It is greater than the time of the fade, so the fade ends at once. */
 void cBootPadCheck::move_StartFade()
 {
     f32 bgRate = action.getAction() / bgFade.time;

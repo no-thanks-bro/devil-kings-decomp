@@ -1,3 +1,4 @@
+/* The swords of cPl01: the one he always holds, and the other five that appear when he fights with all six. */
 #include "cObj.h"
 #include "cPlWep0100.h"
 #include "cScrSet.h"
@@ -9,17 +10,17 @@
 /* The effects */
 enum
 {
-    EFF_WEP1_ROKU = 0x23F, /* while it has all six swords */
+    EFF_WEP1_ROKU = 0x23F, /* while the player holds all six swords */
     EFF_WEP1 = 0x240
 };
 
-/* The weapon that has an effect while a blow is on its way */
+/* The weapon whose swords glow (wep1EffSet) */
 enum
 {
     WEP_KIND_EFF = 1
 };
 
-/* The scenes in which the player shows its blows (cPl::plEventFileCode) */
+/* The cutscenes that show the attacks of the player (cPl::plEventFileCode) */
 enum
 {
     EVENT_FILE_L_ATTACK = 0x75E,
@@ -28,7 +29,7 @@ enum
     EVENT_FILE_ALL = 0x19A6 /* GUESS: the motions are those of a battle */
 };
 
-/* The columns of the list in ck_Wep1EffDisp() */
+/* The two values of each sword in frameTbl of ck_Wep1EffDisp() */
 enum
 {
     FRAME_START,
@@ -45,7 +46,7 @@ cPlWep0100::~cPlWep0100()
 
 void cPlWep0100::Initialize()
 {
-    /* The part of the player that each of the six hangs on */
+    /* The joint of the player that each of the six swords is attached to */
     int partsNo[ROKU_WEP_NUM] = {PL_PARTS_HAND_R,       PL_PARTS_HAND_L,         cPl01::PARTS_ROKU_R,
                                  cPl01::PARTS_ROKU_L,   cPl01::PARTS_ROKU_R_2,   cPl01::PARTS_ROKU_L_2};
     int no = 0;
@@ -108,6 +109,7 @@ void cPlWep0100::r0_move()
         motion.setMotion(motionPtr, parentPl->motion.motion[MOTION_HALF_0].motionNo, NULL, 0, sequencePtr,
                          parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f, parentPl->motion.motion[MOTION_HALF_0].flag);
         rno1 = 1;
+        /* fall through */
     case 1:
         motion.moveMotion();
         if (seqCallfreeChk(parentPl->motion.motion[MOTION_HALF_0].seqFlag, SEQ_WEP_CHANGE)) {
@@ -297,7 +299,7 @@ void cPlWep0100::ck_Wep1EffDisp()
 {
     int motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
     f32 frame = parentPl->motion.motion[MOTION_HALF_0].frame;
-    /* From which frame to which one the effect of each of the six swords is there; -1 = not at all, 0 = to the end */
+    /* The first and the last frame of the effect for each of the six swords; first = -1: no effect, last = 0: until the motion ends */
     s16 frameTbl[14][ROKU_WEP_NUM * 2] = {
         {0, 0, 9, 89, 9, 89, 9, 89, 9, 89, 9, 89},             /* MOT_RYUHA0 */
         {0, 0, 11, 40, -1, -1, 11, 40, -1, -1, 11, 40},        /* MOT_RYUHA1 */
@@ -310,7 +312,7 @@ void cPlWep0100::ck_Wep1EffDisp()
         {0, 0, -1, -1, 0, 17, -1, -1, 0, 17, -1, -1},          /* PL_MOT_H_ATTACK_JUMP_LAND */
         {0, 0, 12, 90, 12, 90, 12, 90, 12, 90, 12, 90},        /* MOT_ROKU */
         {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},                  /* 151 to 176: with all six swords */
-        {360, 0, 360, 0, 360, 0, 360, 0, 360, 0, 360, 0},      /* the scenes */
+        {360, 0, 360, 0, 360, 0, 360, 0, 360, 0, 360, 0},      /* the cutscenes: light attack, special attacks, super combo */
         {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
         {0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}
     };

@@ -1,3 +1,4 @@
+/* Nobunaga ("Devil King" in the English texts): sword in the right hand, gun in the left, and a cloak that attacks too. */
 #include "cObj.h"
 #include "cPl03.h"
 #include "cScrSet.h"

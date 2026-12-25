@@ -1,3 +1,4 @@
+/* Yukimura ("Scorpio" in the English texts): fights with a spear in each hand and kicks in his second attack. */
 #include "cObj.h"
 #include "cPl02.h"
 #include "cScrSet.h"

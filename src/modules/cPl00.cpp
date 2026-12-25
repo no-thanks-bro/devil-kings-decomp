@@ -1,3 +1,4 @@
+/* Toshiie ("Lark" in the English texts): fights with a long spear and throws projectiles in two of his special attacks. */
 #include "cObj.h"
 #include "cPl00.h"
 #include "cScrSet.h"

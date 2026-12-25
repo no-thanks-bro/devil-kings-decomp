@@ -1,3 +1,4 @@
+/* Masamune (cPl01), played by the AI. */
 #include "cObj.h"
 #include "cEPl01.h"
 #include "cScrSet.h"
@@ -19,7 +20,7 @@ cEPl01::~cEPl01()
 {
 }
 
-/* Its gauge is always full, and it gets out of the way faster. */
+/* The gauge is always full, and dodging is faster. */
 void cEPl01::sub_move()
 {
     oldSuperComboGauge = maxSuperComboGauge;

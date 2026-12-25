@@ -1,3 +1,4 @@
+/* The two guns of cPl04; also the hits of her kicks and punches. */
 #include "cObj.h"
 #include "cPlWep0400.h"
 #include "cPl04.h"
@@ -24,7 +25,7 @@ void cPlWep0400::Initialize()
     cParts::scale[2] = 1.0f;
     attachParent(parentPl, partsNo[wepNo]);
     attackNum = 1;
-    keep_AttackTbl(1); /* a slip: the style 5 uses four places (plWepCk) */
+    keep_AttackTbl(1); /* a slip: the special attack 5 uses four attack points (plWepCk) */
     attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     setAttackTbl(this, 0, 0, 20.0f * 0.01f, 0.0f, 0.0f, 0.0f);
     zanzouEffCallPartsNum = 1;
@@ -149,7 +150,7 @@ void cPlWep0400::plWepCk()
         setAttackTbl(this, 0, 0, 6.0f, 0.0f, 0.0f, 1.0f);
 }
 
-/* Which way it strikes: a bullet, the gun, or a part of the player. */
+/* Chooses what hits: a bullet, the gun itself, or a joint of the player. */
 void cPlWep0400::attack()
 {
     if (wepFlag & WEP_FLAG_SHOT) {
@@ -190,7 +191,7 @@ void cPlWep0400::attack()
     }
 }
 
-/* A bullet: it hits the one that it is meant for at once. */
+/* A bullet: it has no flight, but hits the target at once if no wall is in between. */
 void cPlWep0400::r0_ATK0()
 {
     VEC targetPos;
@@ -239,7 +240,7 @@ void cPlWep0400::r0_ATK0()
     }
 }
 
-/* It strikes with the gun. */
+/* Attacks with the gun itself. */
 void cPlWep0400::r0_ATK1()
 {
     VEC pos;
@@ -265,7 +266,7 @@ void cPlWep0400::r0_ATK1()
     }
 }
 
-/* The player strikes himself, with a hand or a foot. */
+/* Attacks with a joint of the player: a hand or a foot (attackPlPartsNo). */
 void cPlWep0400::r0_ATK2()
 {
     VEC pos;

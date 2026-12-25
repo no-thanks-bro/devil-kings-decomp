@@ -1,3 +1,4 @@
+/* Itsuki ("Puff" in the English texts): fights with a large hammer, for a while also with bare hands, and with snowballs and snowmen. */
 #include "cObj.h"
 #include "cPl08.h"
 #include "cScrSet.h"

@@ -1,3 +1,4 @@
+/* The empty sheath of cPl06, in his left hand while the sword is drawn. */
 #include "cObj.h"
 #include "cPlWep0601.h"
 #include "cScrSet.h"

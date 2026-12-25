@@ -1,3 +1,4 @@
+/* The gatling gun of the special attack 2 of cPl04. */
 #include "cObj.h"
 #include "cPlWep0405.h"
 #include "cPl04.h"
@@ -28,7 +29,7 @@ enum
 enum
 {
     SEQ_SHOT_START = 0x1000000,
-    SEQ_TURN = 0x2000000, /* its barrels turn */
+    SEQ_TURN = 0x2000000, /* the barrels turn */
     SEQ_SHOT = 0x4000000,
     SEQ_END_EFF = 0x10000000,
     SEQ_END = 0x20000000
@@ -83,8 +84,8 @@ void cPlWep0405::r0_move()
 {
 }
 
-/* The style 2: its motions and effects when the sequence of the player asks for them. A bullet hits the one that it is meant
-   for at once; somewhere in front of the player the others hit the ground. */
+/* The special attack 2: motions and effects when the sequence of the player asks for them. A bullet hits its target
+   at once; each shot also shows an effect at a random point of the ground in front of the player. */
 void cPlWep0405::plWepCk()
 {
     VEC ofs = {0.0f, 0.0f, 100.0f, 1.0f};
@@ -142,7 +143,7 @@ void cPlWep0405::plWepCk()
         }
     }
     if (seqCallfreeChk(seq, SEQ_SHOT)) {
-        f32 value = (int)(GameRnd() % 9 + 8) * 10; /* first the distance, then the direction */
+        f32 value = (int)(GameRnd() % 9 + 8) * 10; /* first the distance (80 to 160), then the direction */
 
         ofs[2] = value;
         value = parentPl->ang[1];

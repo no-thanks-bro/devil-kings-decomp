@@ -1,3 +1,4 @@
+/* The gun of cPl03, in his left hand: his second attack hits with it. */
 #include "cObj.h"
 #include "cPlWep0301.h"
 #include "cScrSet.h"
@@ -50,7 +51,7 @@ void cPlWep0301::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
-/* Something that the player wears makes its second attack reach further. */
+/* PL_EQUIPFLG_L2_STRONG gives the second attack a longer range. */
 void cPlWep0301::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
 {
     if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_L2 && (parentPl->equipFlag & PL_EQUIPFLG_L2_STRONG)) {

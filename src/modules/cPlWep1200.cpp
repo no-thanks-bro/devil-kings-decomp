@@ -1,3 +1,4 @@
+/* The great sword of cPl12, and the jar in his left hand (subKind 1). */
 #include "cObj.h"
 #include "cPlWep1200.h"
 #include "cScrSet.h"
@@ -92,13 +93,14 @@ void cPlWep1200::r0_move0()
                          parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f,
                          parentPl->motion.motion[MOTION_HALF_0].flag);
         rno1 = 1;
+        /* fall through */
     case 1:
         motion.moveMotion();
         break;
     }
 }
 
-/* The jar in his other hand. It is only there while the sequence of the player says so. */
+/* The jar in the other hand, shown only while the sequence of the player asks for it. */
 void cPlWep1200::r0_move1()
 {
     u32 seq;
@@ -110,11 +112,13 @@ void cPlWep1200::r0_move1()
         if (!(seq & PL_SEQ_EFF))
             break;
         rno1++;
+        /* fall through */
     case R1_START:
         rno1++;
         motion.setMotion(motionPtr, parentPl->motion.motion[MOTION_HALF_0].motionNo, NULL, 0, sequencePtr,
                          parentPl->motion.motion[MOTION_HALF_0].motionNo, 0.0f, 0.0f,
                          parentPl->motion.motion[MOTION_HALF_0].flag);
+        /* fall through */
     case R1_SHOW:
         Show();
         seq = parentPl->motion.motion[MOTION_HALF_0].seqFlag;

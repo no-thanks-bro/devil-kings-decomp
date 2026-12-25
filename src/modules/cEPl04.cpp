@@ -1,3 +1,4 @@
+/* Nouhime (cPl04), played by the AI. */
 #include "cObj.h"
 #include "cEPl04.h"
 #include "cScrSet.h"

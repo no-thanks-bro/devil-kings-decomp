@@ -1,3 +1,4 @@
+/* One piece of the armor that flies around cPl10 in his special attack 4. */
 #include "cObj.h"
 #include "cPlWep1005.h"
 #include "cScrSet.h"
@@ -118,6 +119,7 @@ void cPlWep1005::r0_move()
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_LOOP);
         ownMotion = 0;
     }
+        /* fall through */
     case R1_ARMOR_LOOP:
         Show();
         if (armor_end_ck() == 1)
@@ -160,7 +162,7 @@ void cPlWep1005::attackPosScale(u32 no, VEC &, ATK_CK_WORK &work)
     }
 }
 
-/* A blow has broken this piece, or the player is beaten: it goes away. */
+/* Hides this piece when it was broken by a hit, or when the player is defeated. Returns 1 then. */
 int cPlWep1005::armor_end_ck()
 {
     if (!(parentPl->plFlag & PLFLG_ARMOR) || parentPl->isEmDie() || subKind >= parentPl->armorNum) {

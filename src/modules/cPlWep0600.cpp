@@ -1,3 +1,4 @@
+/* The sword of cPl06. */
 #include "cObj.h"
 #include "cPlWep0600.h"
 #include "cScrSet.h"
@@ -25,7 +26,7 @@ void cPlWep0600::Initialize()
     cParts::scale[2] = 1.0f;
     attachParent(parentPl, PL_PARTS_HAND_R);
     attackNum = 1;
-    keep_AttackTbl(1); /* a slip: the style 2 uses three places (plWepCk) */
+    keep_AttackTbl(1); /* a slip: the special attack 2 uses three attack points (plWepCk) */
     attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     setAttackTbl(this, 0, 0, 10.0f, 0.0f, 8.0f, 10.0f);
     zanzouEffCallPartsNum = 1;
@@ -136,7 +137,7 @@ void cPlWep0600::plWepCk()
         setAttackTbl(this, 0, 0, 8.0f, 0.0f, 0.0f, -15.0f);
 }
 
-/* From the back of a horse the places that strike are seen from the weapon, else from the player. */
+/* On horseback the attack points are relative to the weapon, otherwise to the player. */
 void cPlWep0600::attack()
 {
     VEC pos;

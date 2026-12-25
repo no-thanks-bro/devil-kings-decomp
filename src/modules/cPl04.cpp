@@ -1,3 +1,4 @@
+/* Nouhime: fights with two guns and kicks; two of her special attacks use a larger gun. */
 #include "cObj.h"
 #include "cPl04.h"
 #include "cScrSet.h"

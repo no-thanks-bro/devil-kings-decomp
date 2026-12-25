@@ -15,7 +15,7 @@ cEPl08::~cEPl08()
 {
 }
 
-/* Its light attack is faster than that of the player, and without the hammer it never gets out of the way. */
+/* The light attack is faster than that of the player, and without the hammer this character never dodges. */
 void cEPl08::sub_move()
 {
     if (rno1 == PL_RNO1_L_ATTACK)

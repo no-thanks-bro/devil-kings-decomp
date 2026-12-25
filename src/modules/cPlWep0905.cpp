@@ -1,3 +1,5 @@
+/* The three doubles of cPl09: they repeat his attacks (special attack 5), circle him in the super combo, and one is
+   the whirlwind of the special attack 4. */
 #include "cObj.h"
 #include "cPlWep0905.h"
 #include "cScrSet.h"
@@ -9,7 +11,7 @@
 #include "caplib.h"
 #include "global.h"
 
-/* The motions of the player that a double makes */
+/* The motions of the player that a double plays */
 enum
 {
     MOT_WAIT = 0,
@@ -47,7 +49,7 @@ enum
 
 enum
 {
-    SEQ_ATTACK = PL_SEQ_EFF | PL_SEQ_ATK_L | PL_SEQ_ATK_R, /* the bits of a sequence at which it strikes */
+    SEQ_ATTACK = PL_SEQ_EFF | PL_SEQ_ATK_L | PL_SEQ_ATK_R, /* the bits of a sequence with which the double attacks */
     SEQ_ATTACK_SP = PL_SEQ_ATK_L | PL_SEQ_ATK_R
 };
 
@@ -138,7 +140,7 @@ void cPlWep0905::r0_move()
         Hide();
 }
 
-/* A double that fights at the side of the player: it does what the player did a moment ago. */
+/* A double that fights beside the player: it repeats what the player did a moment ago. */
 void cPlWep0905::r1_bunshin()
 {
     switch (rno2) {
@@ -258,7 +260,7 @@ void cPlWep0905::r1_bunshin()
     }
 }
 
-/* One of the three that turn around the player in the super combo */
+/* One of the three doubles that circle the player in the super combo */
 void cPlWep0905::r1_sp()
 {
     u32 seq;
@@ -341,7 +343,7 @@ void cPlWep0905::r1_sp()
     }
 }
 
-/* The whirlwind of the style 4; ownMotion counts how long it still lasts, ownMotionTime the frames */
+/* The whirlwind of the special attack 4; ownMotion: remaining time, ownMotionTime: counts the frames */
 void cPlWep0905::r1_typhoon()
 {
     f32 speed;
@@ -357,6 +359,7 @@ void cPlWep0905::r1_typhoon()
         motion.motion[MOTION_HALF_0].speed = speed;
         ownAttackType = cPl::CPL_ATK_TYPE_RYUHA4;
         ownAttackStep = 1;
+        /* fall through */
     case 1:
         Hide();
         if (typhoon_end_ck() == 1)
@@ -375,6 +378,7 @@ void cPlWep0905::r1_typhoon()
         set_typhoon_pos(parentPl->ang[1], 20.0f);
         effect_sys.emi_set(EFF_TYPHOON, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_TYPHOON_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        /* fall through */
     case 3: {
         Show();
         if (typhoon_end_ck() == 1)
@@ -480,7 +484,8 @@ void cPlWep0905::attackPosScale(u32 no, VEC &, ATK_CK_WORK &work)
     }
 }
 
-/* Keeps the motion that the player has begun, in the first free place or the one that is played next. */
+/* Stores a motion that the player has started, in the first free slot. A slip: unless that is the slot 0, the waiting
+   motion with the longest time left is overwritten too. */
 void cPlWep0905::set_motion()
 {
     int motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
@@ -513,7 +518,7 @@ void cPlWep0905::set_motion()
     preMotNo = motionNo;
 }
 
-/* Begins a motion that was kept when its time has come. */
+/* Starts a stored motion when its delay is over. */
 void cPlWep0905::get_motion()
 {
     for (u16 i = 0; i < MOT_DATA_MAX; i++) {
@@ -547,7 +552,7 @@ void cPlWep0905::get_position()
     }
 }
 
-/* Behind the player, one at the left and one at the right */
+/* Puts the double behind the player, to the left or to the right. */
 void cPlWep0905::set_kage_pos(u8 no, f32 *base, f32 angle)
 {
     VEC move;

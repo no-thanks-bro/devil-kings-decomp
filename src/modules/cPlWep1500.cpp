@@ -1,3 +1,4 @@
+/* The two throwing blades of cPl15, and a piece of the armor of her special attack 5 (subKind 1). */
 #include "cObj.h"
 #include "cPlWep1500.h"
 #include "cPl15.h"
@@ -10,7 +11,7 @@
 
 enum
 {
-    EVENT_7D0 = 0x7D0,     /* cPl::plEventFileCode: the one scene in which the weapon moves with the player */
+    EVENT_7D0 = 0x7D0,     /* cPl::plEventFileCode: the only cutscene in which the weapons follow the motions of the player */
     SEQ_HIDE = 0x40000000, /* a bit of _Motion::seqFlag */
     EFF_ZANZOU = 0x2D8,
     EFF_ARMOR = 0x3A2
@@ -106,7 +107,7 @@ void cPlWep1500::r0_move()
     }
 }
 
-/* It moves with the player. The left one is not seen while the player glides, for then that hand holds the wings. */
+/* Plays the motion with the number of the player's motion. The left weapon is hidden while the player glides, because that hand holds the wings. */
 void cPlWep1500::r0_move0()
 {
     alpha = parentPl->alpha;
@@ -133,6 +134,7 @@ void cPlWep1500::r0_move0()
                          parentPl->motion.motion[MOTION_HALF_0].flag);
         rno1 = 1;
     }
+        /* fall through */
     case 1:
         motion.moveMotion();
         if (seqCallfreeChk(parentPl->motion.motion[MOTION_HALF_0].seqFlag, SEQ_HIDE))
@@ -141,7 +143,7 @@ void cPlWep1500::r0_move0()
     }
 }
 
-/* A piece of armor: it hurts who touches it. */
+/* A piece of armor: it moves with the player and hurts the enemies it touches. */
 void cPlWep1500::r0_move1()
 {
     int motionNo;
@@ -161,11 +163,13 @@ void cPlWep1500::r0_move1()
         rno1++;
         pl->addArmorOnNum();
     }
+        /* fall through */
     case R1_ARMOR_START_INIT:
         rno1++;
         motionNo = MOT_ARMOR_START + armorNo * 2;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo,
                          parentPl->motion.motion[MOTION_HALF_0].frame, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        /* fall through */
     case R1_ARMOR_START:
         Show();
         if (armor_end_ck() == 1)
@@ -182,6 +186,7 @@ void cPlWep1500::r0_move1()
         motionNo = MOT_ARMOR_LOOP + armorNo * 2;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
+        /* fall through */
     case R1_ARMOR_LOOP: {
         Show();
         motion.moveMotion();
@@ -199,7 +204,7 @@ void cPlWep1500::r0_move1()
     copyVec(pos, parentPl->getWMat2()[3]);
 }
 
-/* The first two motions of the right one have changed places. */
+/* For the right weapon the motions 0 and 1 are swapped. */
 int cPlWep1500::getSetMotNo()
 {
     int motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
@@ -213,7 +218,7 @@ int cPlWep1500::getSetMotNo()
     return motionNo;
 }
 
-/* The time of the armor is over, or the player is beaten: this piece goes away. */
+/* Hides this piece when the time of the armor is over, too many pieces are shown or the player is defeated. Returns 1 then. */
 int cPlWep1500::armor_end_ck()
 {
     cPl15 *pl = dynamic_cast<cPl15 *>(parentPl);

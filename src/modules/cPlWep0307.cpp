@@ -1,3 +1,4 @@
+/* One of the four objects that fly around cPl03 in his special attack 3 (chaos). */
 #include "cObj.h"
 #include "cPlWep0307.h"
 #include "cScrSet.h"
@@ -16,7 +17,7 @@ enum
 
 enum
 {
-    MOT_CHAOS = 0, /* each of them has its own */
+    MOT_CHAOS = 0, /* one for each subKind */
     MOT_CHAOS_END = 5
 };
 
@@ -67,7 +68,7 @@ void cPlWep0307::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 {
 }
 
-/* It stays with the player; its first motion runs until CHAOS_END, then the last one. */
+/* Follows the player and plays the first motion in a loop; with CHAOS_END it changes to the last one. */
 void cPlWep0307::plWepCk()
 {
     copyVec(pos, parentPl->pos);
@@ -90,7 +91,7 @@ void cPlWep0307::plWepCk()
     }
 }
 
-/* When the last motion is over the player strikes (CHAOS_HIT), if it is a full one. */
+/* Sets CHAOS_HIT when the last motion has ended; a full one (CHAOS_FULL) then starts the effect of its attack. */
 void cPlWep0307::r0_move()
 {
     if (!(ownMotion & CHAOS_HIT)) {

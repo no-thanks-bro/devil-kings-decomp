@@ -1,3 +1,4 @@
+/* Toshiie (cPl00), played by the AI. In the battle with both of them he is stronger while Matsu is near. */
 #include "cObj.h"
 #include "cEPl00.h"
 #include "cScrSet.h"
