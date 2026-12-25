@@ -369,7 +369,7 @@ public:
 class cCockpit_Stop : public cCockpitParts
 {
 public:
-    /* The kinds. A marker for "no" has a second image behind it (backPoly). */
+    /* The kinds. A marker for "no" has a cross over it (backPoly). */
     enum
     {
         STOP_NONE = 0,

@@ -169,7 +169,7 @@ public:
     cIdPoly4FT *edgePoly2;        /* 0x79C */
     cIdPoly4FT *edgePoly3;        /* 0x7A0 */
     Action3 *blackOut;            /* 0x7A4: blackOutIn or blackOutOut */
-    cIdPoly4FT *blackCurtain;     /* 0x7A8: a second curtain, behind the bars */
+    cIdPoly4FT *blackCurtain;     /* 0x7A8: a second curtain, in front of the bars */
     f32 blackOutTime;             /* 0x7AC */
     VEC whiteOutColor;            /* 0x7B0 */
     int isBlackOutEnd;            /* 0x7C0: 1 = the curtain is hidden when the action has ended */
