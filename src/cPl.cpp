@@ -125,9 +125,9 @@ void cPl::set_Pl_init()
     copyVec(oldPos, pos);
     copyVec(ang, Game.get_pRoom()->startPlAng);
     copyVec(oldAng, ang);
-    for (u16 i = 0; i < RYUHA_MAX; i++)
+    for (u16 i = 0; i < RYUHA_USE_MAX; i++)
         ryuhaNo[i] = Game.get_ryuhaNo(i);
-    ryuhaNum = RYUHA_MAX;
+    ryuhaNum = RYUHA_USE_MAX;
     ryuhaTime = 0;
 }
 
@@ -141,7 +141,7 @@ void cPl::set_EmPl_init()
     eplAlgLoad();
     ryuhaNo[0] = EmPlRyuhaSelTbl[get_PlKind()][0];
     ryuhaNo[1] = EmPlRyuhaSelTbl[get_PlKind()][1];
-    ryuhaNum = RYUHA_MAX;
+    ryuhaNum = RYUHA_USE_MAX;
     ryuhaTime = 0;
     atkTblNo = 0;
     emplActWait = 0;
@@ -267,7 +267,7 @@ void cPl::commonInitialize()
                                                           ATK_CK_WORK::ATK_FLAG_PASS_FRIEND | ATK_CK_WORK::ATK_FLAG_PASS_PL;
         }
     }
-    for (i = 0; i < RYUHA_ATTACK_MAX; i++) {
+    for (i = 0; i < RYUHA_MAX; i++) {
         for (j = 0; j < ATTACK_STEP_MAX; j++) {
             ryuhaHitSe[i][j].bank = PL_SE_BANK_PLCOM;
             ryuhaHitSe[i][j].no = PLCOM_SE_HIT;

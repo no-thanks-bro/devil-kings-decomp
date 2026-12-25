@@ -14,7 +14,8 @@ class cEmBase : public cEnemyHuman
 public:
     enum
     {
-        SHIELD_NONE = -1 /* shieldLife */
+        SHIELD_NONE = -1,   /* shieldLife */
+        DIE_ALPHA_STEP = 16 /* alpha that a dead enemy loses per frame */
     };
     enum /* rno0 */
     {

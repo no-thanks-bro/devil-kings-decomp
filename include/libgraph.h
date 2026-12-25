@@ -42,6 +42,8 @@ enum
 /* The upper left corner of the screen in GS coordinates: 512 x 224 pixels around 2048, 2048. */
 #define SCREEN_LEFT 1792
 #define SCREEN_TOP 1936
+#define SCREEN_WIDTH 512
+#define SCREEN_HEIGHT 224
 
 /* GS register numbers, as used in GIF packets. */
 enum

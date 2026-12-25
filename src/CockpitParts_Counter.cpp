@@ -205,7 +205,7 @@ void cCockpit_ComboCounter::move()
 
         number.initFrame();
         number.setSpace(numberSpace);
-        number.drawInt(combo > COMBO_MAX ? COMBO_MAX : combo, numberX, numberY, numberScaleX, numberScaleY, color,
+        number.drawInt(combo > cPl::COMBO_MAX ? cPl::COMBO_MAX : combo, numberX, numberY, numberScaleX, numberScaleY, color,
                        poly[POLY_LABEL].priority, true, 0, cIdObject::CENTER_X | cIdObject::CENTER_Y, NULL, 0);
         VEC add;
         add[0] = 0.0f;
@@ -218,9 +218,9 @@ void cCockpit_ComboCounter::move()
         flashNumber.initFrame();
         flashNumber.setSpace(numberSpace);
         flashNumber.setBlendType(cIdObject::BLEND_ALPHA);
-        f32 flashWidth = flashNumber.getValueW_int(flashCombo > COMBO_MAX ? COMBO_MAX : flashCombo, flashScaleX, 0);
-        f32 width = number.getValueW_int(flashCombo > COMBO_MAX ? COMBO_MAX : flashCombo, numberScaleX, 0);
-        flashNumber.drawInt(flashCombo > COMBO_MAX ? COMBO_MAX : flashCombo,
+        f32 flashWidth = flashNumber.getValueW_int(flashCombo > cPl::COMBO_MAX ? cPl::COMBO_MAX : flashCombo, flashScaleX, 0);
+        f32 width = number.getValueW_int(flashCombo > cPl::COMBO_MAX ? cPl::COMBO_MAX : flashCombo, numberScaleX, 0);
+        flashNumber.drawInt(flashCombo > cPl::COMBO_MAX ? cPl::COMBO_MAX : flashCombo,
                             numberX + (flashWidth * 0.5f - width * 0.5f) + -4.0f, numberY, flashScaleX, flashScaleY,
                             flashColor, poly[POLY_LABEL].priority - 1, true, 0,
                             cIdObject::CENTER_X | cIdObject::CENTER_Y, NULL, 0);
@@ -1680,7 +1680,7 @@ void cCockpit_ExpCounter::move()
     number.initFrame();
     if (PlCtrl.get_ExpEnemy() + PlCtrl.get_ExpEvent() > 0) {
         number.setSpace(ExpNumberSpace);
-        number.drawInt(exp > EXP_MAX ? EXP_MAX : exp, 0.0f, 0.0f, scaleX, scaleY, color, NUMBER_PRIORITY, true, 0, cIdObject::CENTER_Y,
+        number.drawInt(exp > cPlCtrl::EXP_MAX ? cPlCtrl::EXP_MAX : exp, 0.0f, 0.0f, scaleX, scaleY, color, NUMBER_PRIORITY, true, 0, cIdObject::CENTER_Y,
                        NULL, 0);
         labelPoly->DrawOn();
     } else {

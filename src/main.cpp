@@ -445,7 +445,7 @@ void MainResetRect()
 }
 
 /* The register TEX0 for an image without a palette. */
-#define VRAM_TEX0(addr, width, format, log2w, log2h) SCE_GS_SET_TEX0(addr, width, format, log2w, log2h, 1, 0, 0, 0, 0, 0, 0)
+#define BUFFER_TEX0(addr, width, format, log2w, log2h) SCE_GS_SET_TEX0(addr, width, format, log2w, log2h, 1, 0, 0, 0, 0, 0, 0)
 
 /* The buffers that the GS itself draws into, as textures. */
 void Vram_info_init()
@@ -455,37 +455,37 @@ void Vram_info_init()
     info->used = 1;
     info->isT32 = 0xFF;
     info->clutNum = 0;
-    info->width = 512;
-    info->height = 224;
+    info->width = SCREEN_WIDTH;
+    info->height = SCREEN_HEIGHT;
     info->image = NULL;
-    info->tex0 = VRAM_TEX0(VinfoSub[VRAM_FRAME0].addr, 8, SCE_GS_PSMCT32, Tim2GetLog2(512), 8);
+    info->tex0 = BUFFER_TEX0(VinfoSub[VRAM_FRAME0].addr, 8, SCE_GS_PSMCT32, Tim2GetLog2(512), 8);
     info->tex1 = 0;
     info++;
     info->used = 1;
     info->isT32 = 0xFF;
     info->clutNum = 0;
-    info->width = 512;
-    info->height = 224;
+    info->width = SCREEN_WIDTH;
+    info->height = SCREEN_HEIGHT;
     info->image = NULL;
-    info->tex0 = VRAM_TEX0(VinfoSub[VRAM_FRAME1].addr, 8, SCE_GS_PSMCT32, Tim2GetLog2(512), 8);
+    info->tex0 = BUFFER_TEX0(VinfoSub[VRAM_FRAME1].addr, 8, SCE_GS_PSMCT32, Tim2GetLog2(512), 8);
     info->tex1 = 0;
     info++;
     info->used = 1;
     info->isT32 = 0xFF;
     info->clutNum = 0;
-    info->width = 512;
-    info->height = 224;
+    info->width = SCREEN_WIDTH;
+    info->height = SCREEN_HEIGHT;
     info->image = NULL;
-    info->tex0 = VRAM_TEX0(VinfoSub[VRAM_ZBUFF].addr, 8, SCE_GS_PSMCT16S, Tim2GetLog2(512), 4);
+    info->tex0 = BUFFER_TEX0(VinfoSub[VRAM_ZBUFF].addr, 8, SCE_GS_PSMCT16S, Tim2GetLog2(512), 4);
     info->tex1 = 0;
     info++;
     info->used = 1;
     info->isT32 = 0xFF;
     info->clutNum = 0;
-    info->width = 512;
-    info->height = 224;
+    info->width = SCREEN_WIDTH;
+    info->height = SCREEN_HEIGHT;
     info->image = NULL;
-    info->tex0 = VRAM_TEX0(VinfoSub[VRAM_STENCIL].addr, 8, SCE_GS_PSMCT32, Tim2GetLog2(512), 8);
+    info->tex0 = BUFFER_TEX0(VinfoSub[VRAM_STENCIL].addr, 8, SCE_GS_PSMCT32, Tim2GetLog2(512), 8);
     info->tex1 = 0;
     info++;
 
@@ -497,7 +497,7 @@ void Vram_info_init()
         info->width = 256;
         info->height = 112;
         info->image = NULL;
-        info->tex0 = VRAM_TEX0(addr, 4, SCE_GS_PSMCT32, 8, 7);
+        info->tex0 = BUFFER_TEX0(addr, 4, SCE_GS_PSMCT32, 8, 7);
         info->tex1 = 0;
         info++;
         addr += 0x200;
@@ -508,7 +508,7 @@ void Vram_info_init()
     info->width = 256;
     info->height = 112;
     info->image = NULL;
-    info->tex0 = VRAM_TEX0(VinfoSub[VRAM_BLUR].texAddr, 4, SCE_GS_PSMCT32, 8, 7);
+    info->tex0 = BUFFER_TEX0(VinfoSub[VRAM_BLUR].texAddr, 4, SCE_GS_PSMCT32, 8, 7);
     info->tex1 = 0;
 }
 

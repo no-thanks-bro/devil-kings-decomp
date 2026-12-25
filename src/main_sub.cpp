@@ -20,10 +20,8 @@ enum
 enum
 {
     SCRATCHPAD_STACK_TOP = 0x3FF0, /* the end of the scratchpad */
-    FRAME_WIDTH = 512,
-    FRAME_HEIGHT = 224,
     STRIPE_WIDTH = 16,
-    STRIPE_BUFFER_SIZE = STRIPE_WIDTH * FRAME_HEIGHT * 8 /* twice what a stripe needs */
+    STRIPE_BUFFER_SIZE = STRIPE_WIDTH * SCREEN_HEIGHT * 8 /* twice what a stripe needs */
 };
 
 void *pStack_bak;
@@ -90,21 +88,21 @@ void Reset_bg_mode()
 void SetBlackFrameBuffer()
 {
     sceGsLoadImage image;
-    int height = FRAME_HEIGHT;
+    int height = SCREEN_HEIGHT;
     u32 addr;
     int i;
     void *buffer = Memory.allocHeap(STRIPE_BUFFER_SIZE, cMemory::HEAP_DEFAULT, 0, 0x80, SOURCE_FILE, 264);
 
     memset(buffer, 0, STRIPE_BUFFER_SIZE);
     addr = VinfoSub[VRAM_FRAME0].addr;
-    for (i = 0; i < FRAME_WIDTH / STRIPE_WIDTH; i++) {
-        sceGsSetDefLoadImage(&image, addr, FRAME_WIDTH / 64, SCE_GS_PSMCT32, i * STRIPE_WIDTH, 0, STRIPE_WIDTH, height);
+    for (i = 0; i < SCREEN_WIDTH / STRIPE_WIDTH; i++) {
+        sceGsSetDefLoadImage(&image, addr, SCREEN_WIDTH / 64, SCE_GS_PSMCT32, i * STRIPE_WIDTH, 0, STRIPE_WIDTH, height);
         FlushCache(WRITEBACK_DCACHE);
         sceGsExecLoadImage(&image, buffer);
     }
     addr = VinfoSub[VRAM_FRAME1].addr;
-    for (i = 0; i < FRAME_WIDTH / STRIPE_WIDTH; i++) {
-        sceGsSetDefLoadImage(&image, addr, FRAME_WIDTH / 64, SCE_GS_PSMCT32, i * STRIPE_WIDTH, 0, STRIPE_WIDTH, height);
+    for (i = 0; i < SCREEN_WIDTH / STRIPE_WIDTH; i++) {
+        sceGsSetDefLoadImage(&image, addr, SCREEN_WIDTH / 64, SCE_GS_PSMCT32, i * STRIPE_WIDTH, 0, STRIPE_WIDTH, height);
         FlushCache(WRITEBACK_DCACHE);
         sceGsExecLoadImage(&image, buffer);
     }

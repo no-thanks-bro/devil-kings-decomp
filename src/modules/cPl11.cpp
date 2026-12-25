@@ -149,7 +149,7 @@ void cPl11::CreateWeapon()
         plWep[WEP_SP]->zanzouOn = 0;
         plWep[WEP_SP]->subKind = 2;
     }
-    for (u16 i = 0; i < RYUHA_MAX; i++) {
+    for (u16 i = 0; i < RYUHA_USE_MAX; i++) {
         switch (ryuhaNo[i]) {
         case 1:
             get_pPlWep()[WEP_RYUHA1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL11_RYUHA1, isEmPl));

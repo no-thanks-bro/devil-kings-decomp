@@ -19,7 +19,6 @@
 
 enum
 {
-    DIE_ALPHA_STEP = 16,
     /* The effects */
     EFF_SP_ATTACK_START = 0x22B,
     EFF_RUN_FAST = 0x22C,

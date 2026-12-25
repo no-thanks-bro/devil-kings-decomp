@@ -822,7 +822,7 @@ int cEm24::bomb_atk_set()
     }
     case BOMB_AROUND:
         if (timer2 == 0) {
-            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_FLY_SHOT, this, 8);
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_FLY_SHOT, this, PARTS_HAND_L);
             if (tobiNo != -1) {
                 VEC to;
                 TOBI_ATTACK_DATA data;
@@ -853,7 +853,7 @@ int cEm24::bomb_atk_set()
     case BOMB_FOUR:
         if (timer2 == 0) {
             for (int i = 0; i < 4; i++) {
-                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_FLY_SHOT, this, 8);
+                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_FLY_SHOT, this, PARTS_HAND_L);
                 if (tobiNo != -1) {
                     VEC to;
                     TOBI_ATTACK_DATA data;
@@ -884,7 +884,7 @@ int cEm24::bomb_atk_set()
         break;
     case BOMB_MANY:
         if (timer2 == 0) {
-            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_FLY_SHOT, this, 8);
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_FLY_SHOT, this, PARTS_HAND_L);
             if (tobiNo != -1) {
                 VEC to;
                 TOBI_ATTACK_DATA data;

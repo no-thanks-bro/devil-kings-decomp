@@ -180,7 +180,7 @@ void cPl13::CreateWeapon()
         plWep[WEP_SP]->wepNo = 0;
         plWep[WEP_SP]->subKind = cPlWep1300::KIND_SP;
     }
-    for (u16 i = 0; i < RYUHA_MAX; i++) {
+    for (u16 i = 0; i < RYUHA_USE_MAX; i++) {
         if (ryuhaNo[i] == RYUHA_FOREST) {
             for (u16 j = 0; j < SHIELD_MAX; j++) {
                 get_pPlWep()[j + WEP_SHIELD] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL13_SHIELD, isEmPl));

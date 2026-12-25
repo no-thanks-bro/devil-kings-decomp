@@ -1149,7 +1149,7 @@ void cEm06::em_original()
 /* Escapes from a hit (em06_r1_move_em_original), if a slot for the puppet is free. */
 void cEm06::check_Kawarimi()
 {
-    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_KAWARIMI, this, 0);
+    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_KAWARIMI, this, PARTS_ROOT);
     if (tobiNo != -1)
         setRno01(R0_MOVE, R1_EM_ORIGINAL);
 }

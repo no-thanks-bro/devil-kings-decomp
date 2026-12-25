@@ -15,12 +15,6 @@
 
 #define SOURCE_FILE "D:/muhon/prog/sub_mori.cpp"
 
-enum
-{
-    DISPLAY_WIDTH = 512,
-    DISPLAY_HEIGHT = 224
-};
-
 #define IS_IN(x, min, max) ((x) >= (min) && (x) <= (max))
 
 cActionCtrl::cActionCtrl()
@@ -720,7 +714,7 @@ int ScreenToDisplay2(f32 *screen, f32 *display)
 {
     if (screen[2] > 0.0f) {
         ScreenToDisplay(screen, display);
-        if (IS_IN(display[0], 0.0f, DISPLAY_WIDTH) && IS_IN(display[1], 0.0f, DISPLAY_HEIGHT)) {
+        if (IS_IN(display[0], 0.0f, SCREEN_WIDTH) && IS_IN(display[1], 0.0f, SCREEN_HEIGHT)) {
             display[3] = 1.0f;
             return 1;
         }
@@ -735,7 +729,7 @@ int WorldToDisplay(f32 *world, f32 *display)
     WorldToScreen(world, screen);
     if ((screen[2] >> 4) > 0) {
         ScreenToDisplay(screen, pos);
-        if (IS_IN(pos[0] >> 4, 0, DISPLAY_WIDTH) && IS_IN(pos[1] >> 4, 0, DISPLAY_HEIGHT)) {
+        if (IS_IN(pos[0] >> 4, 0, SCREEN_WIDTH) && IS_IN(pos[1] >> 4, 0, SCREEN_HEIGHT)) {
             sceVu0ITOF4Vector(display, pos);
             display[3] = 1.0f;
             return 1;
@@ -749,7 +743,7 @@ int IsScreenInDisplay(int *screen)
     IVEC pos;
     if ((screen[2] >> 4) > 0) {
         ScreenToDisplay(screen, pos);
-        if (IS_IN(pos[0] >> 4, 0, DISPLAY_WIDTH) && IS_IN(pos[1] >> 4, 0, DISPLAY_HEIGHT))
+        if (IS_IN(pos[0] >> 4, 0, SCREEN_WIDTH) && IS_IN(pos[1] >> 4, 0, SCREEN_HEIGHT))
             return 1;
     }
     return 0;
@@ -760,7 +754,7 @@ int IsScreenInDisplay(f32 *screen)
     VEC pos;
     if (screen[2] > 0.0f) {
         ScreenToDisplay(screen, pos);
-        if (IS_IN(pos[0], 0.0f, DISPLAY_WIDTH) && IS_IN(pos[1], 0.0f, DISPLAY_HEIGHT))
+        if (IS_IN(pos[0], 0.0f, SCREEN_WIDTH) && IS_IN(pos[1], 0.0f, SCREEN_HEIGHT))
             return 1;
     }
     return 0;

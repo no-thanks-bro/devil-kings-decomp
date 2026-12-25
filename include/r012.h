@@ -93,8 +93,8 @@ public:
         FLAG_APPR_AKECHI0 = 5,
         FLAG_APPR_AKECHI1 = 6,
         FLAG_DISA_AKECHI = 7,
-        FLAG_MIKATA_MOVE = 8,
-        FLAG_MIKATA_APPR = 9,
+        FLAG_EVT_MIKATA_MOVE = 8,
+        FLAG_EVT_MIKATA_APPR = 9,
         FLAG_HIT_MSG = 10,     /* the player passes MDL_HIT_MSG; a message follows */
         FLAG_PANEL = 11        /* the panel with the next task follows */
     };

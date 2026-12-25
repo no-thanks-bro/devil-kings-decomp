@@ -368,6 +368,9 @@ enum PL_CAMERA
 
 enum
 {
+    RYUHA_MAX = 10,    /* the special attacks of a character */
+    RYUHA_USE_MAX = 2, /* the special attacks that are equipped */
+    RYUHA_NONE = 0xFF, /* an empty place for one */
     HP_MORIBUND = 5000 /* with less than this the player is nearly dead: ck_Moribund(), PL_EQUIPFLG_SHINGEN */
 };
 
@@ -649,10 +652,7 @@ public:
         WEP_KIND_MAX = 6,
         EVT_MOT_MAX = 8,
         COMBO_MAX = 99999,
-        ATTACK_STEP_MAX = 8,   /* steps of an attack */
-        RYUHA_ATTACK_MAX = 10, /* the special attacks of a character */
-        RYUHA_MAX = 2,         /* the equipped special attacks */
-        RYUHA_NONE = 0xFF
+        ATTACK_STEP_MAX = 8 /* steps of an attack */
     };
 
     /* A sound of the player. */
@@ -974,7 +974,7 @@ public:
     u32 get_plemComBankNo() { return plemComBankNo; }
     u32 get_ryuhaBankNo2(u8 no)
     {
-        for (u16 i = 0; i < RYUHA_MAX; i++) {
+        for (u16 i = 0; i < RYUHA_USE_MAX; i++) {
             if (no == ryuhaNo[i])
                 return ryuhaBankNo[i];
         }
@@ -1141,7 +1141,7 @@ public:
     u32 equipFlag;                       /* 0x7C8 */
     u32 ckPlFlagBits;                    /* 0x7CC */
     u32 plBankNo;                        /* 0x7D0 */
-    u32 ryuhaBankNo[RYUHA_MAX];          /* 0x7D4: the sound banks of the two special attacks */
+    u32 ryuhaBankNo[RYUHA_USE_MAX];      /* 0x7D4: the sound banks of the two special attacks */
     u32 wepBankNo;                       /* 0x7DC */
     u16 footKind;                        /* 0x7E0: the set of footstep and fall sounds: 0, 1 or 2 */
     u32 plCoreBankNo;                    /* 0x7E4 */
@@ -1169,7 +1169,7 @@ public:
     s8 rightX;                           /* 0xC82 */
     s8 rightY;                           /* 0xC83 */
     cPlWep *plWep[WEP_MAX];              /* 0xC84: the weapons, defaultWepNum entries */
-    u8 ryuhaNo[RYUHA_MAX];               /* 0xCAC: the two equipped special attacks, RYUHA_NONE = none */
+    u8 ryuhaNo[RYUHA_USE_MAX];           /* 0xCAC: the two equipped special attacks, RYUHA_NONE = none */
     s8 ryuhaSel;                         /* 0xCAE: index of the selected one */
     u8 ryuhaNum;                         /* 0xCAF */
     s8 useryuhaIdx;                      /* 0xCB0 */
@@ -1194,7 +1194,7 @@ public:
     int preAttackType;                   /* 0xD14 */
     int attackKind[CPL_ATK_TYPE_MAX][ATTACK_STEP_MAX]; /* 0xD18: ATK_CK_WORK::ATK_KIND of each step */
     u32 attackFlag[CPL_ATK_TYPE_MAX][ATTACK_STEP_MAX]; /* 0xF98: ATK_CK_WORK::ATK_FLAG of each step */
-    HIT_SE ryuhaHitSe[RYUHA_ATTACK_MAX][ATTACK_STEP_MAX]; /* 0x1218: the hit sound of each step */
+    HIT_SE ryuhaHitSe[RYUHA_MAX][ATTACK_STEP_MAX]; /* 0x1218: the hit sound of each step */
     int l2AttackHitSe[10];               /* 0x1498: the hit sounds of the second attack */
     DAMAGE_WORK dmLast;                  /* 0x14C0: the last hit that did damage */
     u8 field_0x1520[0x4];                /* 0x1520: not used */

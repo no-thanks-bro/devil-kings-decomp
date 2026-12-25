@@ -192,15 +192,15 @@ void r012::r_Initialize()
     set_Event(FLAG_APPR_AKECHI0, &evApprAkechi0, 2262, 2391, NULL);
     set_Event(FLAG_APPR_AKECHI1, &evApprAkechi1, 2262, 2391, NULL);
     set_Event(FLAG_DISA_AKECHI, &evDisaAkechi, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_MIKATA_MOVE, &evMikataMove, 0xffffffff, 0xffffffff, NULL);
-    set_Event(FLAG_MIKATA_APPR, &evMikataAppr, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_EVT_MIKATA_MOVE, &evMikataMove, 0xffffffff, 0xffffffff, NULL);
+    set_Event(FLAG_EVT_MIKATA_APPR, &evMikataAppr, 0xffffffff, 0xffffffff, NULL);
 
     CHRCHCKSETONLY deadOrAlive[5] = {
         { EM_BRIDGE, FLAG_BRIDGE_OPEN, CHR_CHECK_ON | CHR_CHECK_KEY },
         { EM_GATE, FLAG_GATE_OPEN, CHR_CHECK_ON | CHR_CHECK_KEY },
         { EM_AKECHI, FLAG_DISA_AKECHI, CHR_CHECK_ON },
-        { EM_MIKATA_MOVE, FLAG_MIKATA_MOVE, CHR_CHECK_ON },
-        { EM_MIKATA_APPR, FLAG_MIKATA_APPR, CHR_CHECK_ON }
+        { EM_MIKATA_MOVE, FLAG_EVT_MIKATA_MOVE, CHR_CHECK_ON },
+        { EM_MIKATA_APPR, FLAG_EVT_MIKATA_APPR, CHR_CHECK_ON }
     };
     set_Dead_or_Alive(5, deadOrAlive);
 

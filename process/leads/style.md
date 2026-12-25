@@ -61,24 +61,30 @@ Look again with `python3 process/notes/style.py form | words | consts | values |
 **Forms that hold everywhere**
 - A slip of the original programmers: `/* a slip: what is wrong */`, at the head of a comment `A slip: ...`. Not "mistake of the game", "was meant", "forgotten".
 - `types.h`: `MIN`, `MAX`, `ABS` (for whole numbers and floats: `< 0`), `FABS` (`> 0.0f`), `ALIGN`. `vec.h`: `PI`, `RAD_TO_DEG`. `libgraph.h`: `SCREEN_LEFT`,
-  `SCREEN_TOP`. `cScroll.h`: `BLOCK_SIZE`. `eeregs.h`: `SPR`. `libdma.h`: `DMA_ADDR`. `cMemory.h`: `DELETE_CHECKED`. `RoomBase.h`: `POS_END`.
+  `SCREEN_TOP`. `stageGrid.h`: `BLOCK_SIZE`, `BLOCK_LINE_NUM`. `libgraph.h`: `SCREEN_WIDTH`, `SCREEN_HEIGHT`, `CLD_LOAD`. `cPl.h`: `RYUHA_MAX` (10), `RYUHA_USE_MAX` (2). `eeregs.h`: `SPR`. `libdma.h`: `DMA_ADDR`. `cMemory.h`: `DELETE_CHECKED`. `RoomBase.h`: `POS_END`.
   `MAX(a, b)` compares `a > b`; where the game has `a < b`, swap the arguments.
 - `cEffSys.h`: `EFF_COM_...` the effects that more than one file starts (super combo, landing, shadows, guard, horse).
 - Frames that count: `...Timer`. Rooms: `stageSeFrame` = when the sound was started, `...SeTimer` = the place in its cycle in the last frame.
 - Japanese words: `docs/names.md`, not in a comment.
 
 **By file, once its lane is done**
-- cPl02 to cPl06, cPl14 to cPl20: own names for effects that are in `EFF_COM`: 0x190 `SP_COMBO_LOOP`, 0x1F6 `SP_COMBO_BODY`, 0x1F7 `SP_COMBO`, 0xBE `LAND`,
-  0x1AB `LAND_WATER`. Add their numbers to FILES of `process/notes/effcom.py` and run it. 0x21D stands in cPl02, cPl03 and cPl15 under two names.
-- cPl03, cPl04: `...EffTime` is `...EffTimer` (as in cPl02, cPl06, cPl14, cPl13); the member tameTime of cPl01 and cPl12 stays alike.
-- cTobiBase: `EFF_BAKUHATU`, `EFF_IWA_BROKEN` are in `EFF_COM`.
-- cGallery: `repeatTimer` is `padRepeatTimer` in the other menus (lane 8).
 - The menus share `SE_CURSOR`, `SE_CANCEL`, `SE_OK`, `SE_NG`, `WORK_MAX`, `BG_MAX`, `ORDER_NONE` and `SS_REPEAT_...`, `SS_STICK_MIN` (SSCommon.h). Still twice: the texture
-  `NUMBER_...` of cPlayerSelect and cStageSelect, and `PAD_ARROWS` in four files.
-- cOption: its own `MIN`, `MAX` go.
-- cEmGroupInfo, cEmCtrl: `STAGE_BLOCK_SIZE` is `BLOCK_SIZE` of cScroll.h; AtariCtrl.h `ATARI_BLOCK_SIZE` too. cEmGroupInfo::BLOCK_NUM, cEnemyHuman.cpp and cScroll::BLOCK_NUM_X: the same 60.
-- cRoomResult: include_asm.h; lines over 170 characters there, in cPl15 and in cPlayerSelect.
-- r00f, r012: r00f.h and r012.h have the same flags and models for the same place; r008 and r00a the same fires, r004 and r00e the same gears: near-copies, keep the names alike.
+  `NUMBER_...` of cPlayerSelect and cStageSelect.
+- cRoomResult, cPlayerSelect: lines over 170 characters.
+- r00f and r012, r008 and r00a, r004 and r00e are near-copies: compared, the names agree. `FLAG_WIN`, `FLAG_HIT`, `MSG_AIM`, `BIG_GEAR_NUM`, `SMALL_GEAR_NUM` have another number in each room.
 - "Nothing is thrown" has two numbers: `cPl::tobiNo` has `TOBI_NONE` (0x7FFFFFFF), `cEmBase::tobiNo` the -1 of `Tobi_Standby()`. They cannot get one name.
 - `cPl::wepKind`: which of the six weapons of a character. The combo counts more with 3 (every character) and 5 (five of them); a name for that kind is not proven.
   The motion 9 (`cPl::r1_guardLoop`) and the bit 40 of the worn items (item 66) have no name: nothing plays the one, nothing asks for the other.
+
+**Same number or same code twice, left as it is** (`process/notes/samenames.py names | plain | twice`)
+- `setDmCnt(10)` and `GUARD_DM_CNT`: not shown that it is the same time.
+- `EM_ID_PARTNER` (cEPl00, cEPl14) and `EM_MATSU`, `EM_TOSHIIE` (r00d): the same ids, seen from two sides.
+- cPl18: the effect 0x45D has two names for two uses.
+- cEvent: the 3 in `setMotion()` of the horse is `MOT_UMA_MOVE` of cEm35.cpp, which is local there.
+- `get_RyuhaBatton(n)`, `get_ryuhaIdx(n)`: plain numbers of the special attack in cPl01 to cPl07, cPl10, cPl12, cPl14; `RYUHA3` to `RYUHA5` in cPl09 and cPl15.
+- cPlMain `.bank` 0 to 7: the code of the bank inside the sequence of a motion, not `PL_SE_BANK`.
+- `SEQ_ATK_SE` in cEmBase.cpp and cEm17.cpp; `SECTOR_SIZE` in hdd.cpp and sub_debug.cpp; `EM_PL_MAX` in cEmCtrl.h and cRoom.h: still defined twice.
+- `GAUGE_SET`, `PL_LEVEL_PARAM`, `CURSOR_EFFECT_START`, `NUMBER_KIND` of cPlayerSelect and cStageSelect: alike, not equal.
+- The inline functions `SetVector` (CockpitParts_Event, cMotion2) and `setVec` (CockpitParts_Counter, cCamera): a shared header would change the order of the inline functions.
+- `SetClutNo()`: the numbers belong to the model. cFilter `SCE_GS_SET_TEST(0, 0, ...)`: the test is off, the 0 means nothing.
+- cEffEfm, cEffEmi `setRno01(1, 0)`; cEffLine, the limit 3; cPl01 tame level 2 and `TAME_LEVEL_MAX` of cPl12; cEm20 `wallKind = 1`; the voice volume 100: plain numbers, the meaning is not certain.

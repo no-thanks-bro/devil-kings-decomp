@@ -1623,7 +1623,7 @@ void cPl::seqSEChk()
     case 11:
     case 12: {
         u32 idx = 0xFFFFFFFF;
-        for (u16 i = 0; i < RYUHA_MAX; i++) {
+        for (u16 i = 0; i < RYUHA_USE_MAX; i++) {
             if (bank - 5 == ryuhaNo[i]) {
                 idx = i;
                 break;
@@ -2994,7 +2994,7 @@ void cPl::plRyuhaGaugeDown(u8 idx)
 u8 cPl::get_ryuhaIdx(u8 no)
 {
     int idx = 0xFF;
-    for (u8 i = 0; i < RYUHA_MAX; i++) {
+    for (u8 i = 0; i < RYUHA_USE_MAX; i++) {
         if (no == ryuhaNo[i]) {
             idx = i;
             break;

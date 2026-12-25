@@ -11,11 +11,6 @@ class ATK_CK_WORK;
 class cPlWep0100 : public cPlWep
 {
 public:
-    enum
-    {
-        ROKU_WEP_NUM = 6
-    };
-
     cPlWep0100();
     virtual ~cPlWep0100();
     virtual void Initialize();

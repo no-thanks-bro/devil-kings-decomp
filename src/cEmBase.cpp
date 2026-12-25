@@ -83,7 +83,6 @@ enum
 
 enum
 {
-    DIE_ALPHA_STEP = 16, /* alpha that a dead enemy loses per frame */
     DEVIL_MODE_TIME = 600,
     DEVIL_MODE_MAX = 2,
     GUARD_DM_CNT = 10,
@@ -145,7 +144,7 @@ void cEmBase::sub_main()
 /* Transparent enough to be removed. */
 static inline int isFaded(u8 alpha)
 {
-    return alpha <= DIE_ALPHA_STEP;
+    return alpha <= cEmBase::DIE_ALPHA_STEP;
 }
 
 void cEmBase::Main()

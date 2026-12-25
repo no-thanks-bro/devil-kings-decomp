@@ -58,8 +58,7 @@ public:
     {
         EFFECT_500 = 4, /* index of isEffectCalled; below it 100, 200, 300 and 400 hits */
         EFFECT_MAX = 10,
-        NUMBER_POLY_MAX = 5,
-        COMBO_MAX = 99999
+        NUMBER_POLY_MAX = 5
     };
     enum
     {
@@ -504,8 +503,7 @@ public:
         NUMBER_POLY_MAX = 6,
         PACKET_POLY_MAX = 2, /* digits of a packet */
         PACKET100_POLY_MAX = 4,
-        NUMBER_PRIORITY = 10,
-        EXP_MAX = 999999
+        NUMBER_PRIORITY = 10
     };
     enum
     {

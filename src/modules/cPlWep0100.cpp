@@ -53,7 +53,7 @@ cPlWep0100::~cPlWep0100()
 void cPlWep0100::Initialize()
 {
     /* The joint of the player that each of the six swords is attached to */
-    int partsNo[ROKU_WEP_NUM] = {PL_PARTS_HAND_R,       PL_PARTS_HAND_L,         cPl01::PARTS_ROKU_R,
+    int partsNo[cPl01::ROKU_WEP_NUM] = {PL_PARTS_HAND_R,       PL_PARTS_HAND_L,         cPl01::PARTS_ROKU_R,
                                  cPl01::PARTS_ROKU_L,   cPl01::PARTS_ROKU_R_2,   cPl01::PARTS_ROKU_L_2};
     int no = 0;
 
@@ -307,7 +307,7 @@ void cPlWep0100::ck_Wep1EffDisp()
     int motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
     f32 frame = parentPl->motion.motion[MOTION_HALF_0].frame;
     /* The first and the last frame of the effect for each of the six swords; first = -1: no effect, last = 0: until the motion ends */
-    s16 frameTbl[14][ROKU_WEP_NUM * 2] = {
+    s16 frameTbl[14][cPl01::ROKU_WEP_NUM * 2] = {
         {0, 0, 9, 89, 9, 89, 9, 89, 9, 89, 9, 89},             /* MOT_RYUHA0 */
         {0, 0, 11, 40, -1, -1, 11, 40, -1, -1, 11, 40},        /* MOT_RYUHA1 */
         {0, 0, 0, 44, -1, -1, 0, 44, -1, -1, 0, 44},           /* MOT_RYUHA1_UP */

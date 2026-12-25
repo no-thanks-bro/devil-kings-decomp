@@ -15,8 +15,7 @@ enum
     MOJI_WIDTH = 8,
     MOJI_HEIGHT = 8,
     MOJI_BEHIND = 8, /* bit of the colour */
-    SCREEN_WIDTH = 512,
-    SCREEN_HEIGHT = 464,
+    MOJI_Y_MAX = 464,
     FILE_MOJI = 0x9CC
 };
 
@@ -72,7 +71,7 @@ void eprintf(int x, int y, int color, int page, int depth, const char *format, .
 {
     int height = MOJI_HEIGHT;
     int width = MOJI_WIDTH;
-    if (y < -height || y > SCREEN_HEIGHT - height || x >= SCREEN_WIDTH)
+    if (y < -height || y > MOJI_Y_MAX - height || x >= SCREEN_WIDTH)
         return;
     va_list args;
     va_start(args, format);
@@ -92,7 +91,7 @@ void eprintf(int x, int y, int color, int page, const char *format, ...)
         return;
     int height = MOJI_HEIGHT;
     int width = MOJI_WIDTH;
-    if (y < -height || y > SCREEN_HEIGHT - height || x >= SCREEN_WIDTH)
+    if (y < -height || y > MOJI_Y_MAX - height || x >= SCREEN_WIDTH)
         return;
     if (Print_page != page && page != PAGE_COMMON)
         return;

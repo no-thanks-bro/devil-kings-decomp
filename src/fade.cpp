@@ -7,8 +7,6 @@
 
 enum
 {
-    DISPLAY_WIDTH = 512,
-    DISPLAY_HEIGHT = 224,
     Z_MAX = 0xFFFF
 };
 
@@ -25,8 +23,8 @@ void classFADE::start(u32 pri, u32 flag, u32 kind, u32 from, u32 to, u32 time)
     count = 0;
     rect.x = SCREEN_LEFT << 4;
     rect.y = SCREEN_TOP << 4;
-    rect.w = DISPLAY_WIDTH << 4;
-    rect.h = DISPLAY_HEIGHT << 4;
+    rect.w = SCREEN_WIDTH << 4;
+    rect.h = SCREEN_HEIGHT << 4;
     switch (kind) {
     case KIND_NORMAL:
         alpha.data = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CS, SCE_GS_ALPHA_CD, SCE_GS_ALPHA_AS, SCE_GS_ALPHA_CD, 128);

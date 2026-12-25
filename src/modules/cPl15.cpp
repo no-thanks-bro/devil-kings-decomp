@@ -195,7 +195,7 @@ void cPl15::CreateWeapon()
     get_pPlWep()[WEP_WING] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_07, isEmPl));
     plWep[WEP_WING]->zanzouOn = 0;
     plWep[WEP_WING]->wepNo = 0;
-    for (u16 i = 0; i < RYUHA_MAX; i++) {
+    for (u16 i = 0; i < RYUHA_USE_MAX; i++) {
         if (ryuhaNo[i] == RYUHA5) {
             for (u16 j = 0; j < ARMOR_MAX; j++) {
                 get_pPlWep()[WEP_ARMOR + j] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_ARMOR, isEmPl));

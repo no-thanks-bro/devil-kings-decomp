@@ -47,8 +47,7 @@ enum
     EFF_NOBUNAGA = 355,
     EFF_CASTLE = 486,
     EFF_EVT00_0 = 1013,
-    EFF_EVT00_1 = 1014,
-    EFF_NONE = 0xfff
+    EFF_EVT00_1 = 1014
 };
 
 /* Frames until the sounds of the fires are played again. */
@@ -68,7 +67,7 @@ FIRE fire[r008::FIRE_NUM] = {
     { 3, 321, { 1968.0f, 0.0f, 2102.4f, 1.0f } },
     { 4, 319, { 2360.6f, 12.0f, 2595.0f, 1.0f } },
     { 5, 320, { 2194.3f, 17.0f, 2679.0f, 1.0f } },
-    { 6, EFF_NONE }
+    { 6, cEFF_SYSTEM::EFF_NONE }
 };
 
 /* The areas near a fire: min x, max x, min z, max z. */
@@ -318,7 +317,7 @@ void cEv008_GT_OP_01::Event_Init()
     u32 no;
 
     for (no = 0; no < r008::FIRE_NUM; no++) {
-        if (fire[no].effNo != EFF_NONE)
+        if (fire[no].effNo != cEFF_SYSTEM::EFF_NONE)
             effect_sys.eff_del(fire[no].effNo, cEFF_SYSTEM::EFF_KIND_ROOM, NULL, NULL, 0);
     }
     for (i = r008::MDL_INNER; i < r008::MDL_INNER_END; i++)
@@ -363,7 +362,7 @@ void cEv008_GT_OP_02::Event_Init()
     u32 no;
 
     for (no = 0; no < r008::FIRE_NUM; no++) {
-        if (fire[no].effNo != EFF_NONE)
+        if (fire[no].effNo != cEFF_SYSTEM::EFF_NONE)
             effect_sys.eff_del(fire[no].effNo, cEFF_SYSTEM::EFF_KIND_ROOM, NULL, NULL, 0);
     }
     for (i = r008::MDL_INNER; i < r008::MDL_INNER_END; i++)

@@ -124,7 +124,7 @@ void cPl10::CreateWeapon()
         plWep[1]->zanzouOn = 1;
         plWep[1]->wepNo = 1;
     }
-    for (u16 i = 0; i < RYUHA_MAX; i++) {
+    for (u16 i = 0; i < RYUHA_USE_MAX; i++) {
         if (ryuhaNo[i] == RYUHA_ARMOR) {
             for (u16 j = 0; j < ARMOR_MAX; j++) {
                 get_pPlWep()[j + WEP_ARMOR] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL10_ARMOR, isEmPl));

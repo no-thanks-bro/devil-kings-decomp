@@ -67,9 +67,6 @@ enum
     PL_WEAPON_MAX = 6,
     GENERAL_MAX = 21,
     COUNTRY_MAX = 15,
-    RYUHA_MAX = 10,       /* the special attacks of a character */
-    RYUHA_USE_MAX = 2,    /* the special attacks that are equipped */
-    RYUHA_NONE = 0xFF,
     ENDING_KIND_MAX = 4,  /* one for each difficulty */
     ENDING_ANY = 0xFF,    /* for CheckEndingData() */
     PLUS_ITEM_MAX = 3,
