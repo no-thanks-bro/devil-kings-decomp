@@ -82,7 +82,9 @@ public:
         ORDER_NONE = 0xFF, /* the end of orderNow[] */
         WORK_MAX = 253,
         BG_MAX = 12,
-        LIST_ROW_MAX = 12, /* items on the screen at once */
+        LIST_ITEM_MAX = 12, /* items on the screen at once */
+        CURSOR_EFFECT_EQUIP = 2, /* cursorEffectNo: behind the lines of the first menu those of the equipment */
+        CURSOR_EFFECT_MAX = 5,
         NUMBER_MAX = 30,
         MSG_MAX = 2
     };
@@ -103,10 +105,27 @@ public:
         CHOICE_MAIN = 1,
         CHOICE_DETAIL = 2 /* what goes into the place, or what the weapon can do */
     };
+    /* The sheets, places in bg[] */
+    enum
+    {
+        BG_FIXED = 0,       /* it stays */
+        BG_TECH_LIST = 1,   /* the lists come in from the right */
+        BG_WEAPON_LIST = 2,
+        BG_ITEM_LIST = 3,
+        BG_EQUIP = 4,       /* the lines of the equipment: techniques, weapon, items */
+        BG_STATUS = 8       /* level, gauges and numbers */
+    };
+    /* Rows of ws_type04_speed_data: the places in the lists, where the cursors stand */
+    enum
+    {
+        SPEED_DATA_ITEM = 0,
+        SPEED_DATA_WEAPON = 12,
+        SPEED_DATA_TECH = 18
+    };
     enum MENU
     {
-        MENU_EQUIP = 0,
-        MENU_START = 1,
+        MENU_EQUIP = 0, /* "Prepare" */
+        MENU_START = 1, /* "Engage" */
         MENU_MAX = 2
     };
     enum EQUIP
@@ -178,7 +197,8 @@ public:
         WORK_EQUIP_MARK = 8,       /* 3: beside the chosen line of the equipment */
         WORK_ENEMY_NAME = 12,      /* and his name */
         WORK_TECH = 13,            /* 2: the names of the techniques that he has with him */
-        WORK_ITEM_LIST = 15,       /* the rows of the list of items */
+        WORK_ITEM_LIST = 15,       /* 12: the items to choose from */
+        WORK_PL_ATTRIBUTE = 27,    /* the sign of what the character himself burns or freezes with */
         WORK_WEAPON_ATTRIBUTE = 28, /* the sign of what the weapon that he has with him burns or freezes with */
         WORK_WEAPON_LIST_ATTRIBUTE = 29, /* 6: the same of the weapons to choose from */
         WORK_WEAPON_PARAM_TEXT = 35, /* 6: "ATK" and "DEF" */
@@ -212,6 +232,7 @@ public:
         WORK_GAUGE = 131,          /* and with the weapon and the items */
         WORK_TECH_CHECK = 134,     /* 2: in the list, at those that he has with him */
         WORK_CURSOR_LIGHT = 136,   /* 5: a light that grows out of the cursor, one for each list */
+        WORK_WIN_TEXT = 145,       /* 2: how the battle is won, how it is lost */
         WORK_WEAPON_EXPLAIN_LV_TEXT = 148, /* "LV" in the explanation */
         WORK_ITEM_EXPLAIN_LV_TEXT = 149,
         WORK_WEAPON_ELEMENT = 150, /* 6: "Fire", "Ice", ... */
@@ -330,16 +351,16 @@ public:
             int menuCursor;                          /* 0xEF70: MENU */
             int equipCursor;                         /* 0xEF74: EQUIP */
             int yesNoCursor;                         /* 0xEF78: 0 = yes */
-            int techCursor;                          /* 0xEF7C: which of the two techniques */
-            int techNo;                              /* 0xEF80: where the cursor stands in the list of them */
+            int techSlot;                            /* 0xEF7C: which of the techniques that he has with him */
+            int techNo;                              /* 0xEF80: the technique that the cursor stands on */
             int weaponCursor;                        /* 0xEF84 */
             int itemSlot;                            /* 0xEF88: which of the items that he has with him */
-            int itemRow;                             /* 0xEF8C: the row of the list that the cursor stands on */
+            int itemPlace;                           /* 0xEF8C: the place on the screen, 0 to 11, that the cursor stands on */
         };
         int cursors[8];                      /* 0xEF70: all of them */
     };
     u8 field_0xef90[0xC];                    /* 0xEF90: not used */
-    int itemCursor;                          /* 0xEF9C: the item that the cursor stands on */
+    int itemCursor;                          /* 0xEF9C: the item that the cursor stands on: itemTop + itemPlace */
     u8 field_0xefa0[0x2];          /* 0xEFA0: not used */
     u16 field_0xefa2;              /* 0xEFA2: only set to 0, by exit() */
     u8 isMovieShown;                         /* 0xEFA4 */
@@ -356,7 +377,7 @@ public:
     f32 pauseAlpha;                          /* 0xFC64 */
     u8 field_0xfc68[0x8];          /* 0xFC68: not used */
     int itemTop;                             /* 0xFC70: the first item of the list on the screen */
-    u8 isInfoNG;                             /* 0xFC74: the window with the names of the two sides cannot be opened now */
+    u8 isInfoNG;                             /* 0xFC74: the window with the names of the two sides cannot be opened; nothing sets it to 0 */
     u8 isWeaponDetail;                       /* 0xFC75: the list of the weapons shows more about them */
     u8 field_0xfc76[0x2];          /* 0xFC76: padding */
     int infoRequest;                         /* 0xFC78: INFO: open or close that window */

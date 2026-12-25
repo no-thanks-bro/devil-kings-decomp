@@ -12,7 +12,8 @@
 #include "sub_mori.h"
 #include "vec.h"
 
-/* The pictures of the options; those without a name of their own have the number that they have in its file. */
+/* The pictures that are always there: the background (0) and what lies on it, 4 to 15 a stripe behind each line of the
+   list. They have the numbers of the file. */
 class cIdPolyOption_Common : public cIdPolyGroup
 {
 public:
@@ -29,7 +30,7 @@ public:
     /* size 0x94 */
 };
 
-/* The light behind the chosen line, one picture for each place. */
+/* The bright stripe behind the chosen line, one for each place. */
 class cIdPolyOption_Select : public cIdPolyGroup
 {
 public:
@@ -125,7 +126,15 @@ public:
     };
     enum
     {
-        KEY_DEFAULT = 8, /* in front of it the buttons */
+        KEY_ATTACK = 0,   /* "Normal Attack" */
+        KEY_ATTACK_2 = 1, /* "Special Attack" */
+        KEY_SPECIAL = 2,  /* "Fury Drive" */
+        KEY_JUMP = 3,
+        KEY_BOOST = 4,
+        KEY_GUARD = 5,
+        KEY_CAMERA = 6,
+        KEY_CAMERA_2 = 7,
+        KEY_DEFAULT = 8,
         KEY_MAX = 9
     };
     enum
@@ -160,7 +169,7 @@ public:
     /* The move functions return 1 when another action begins. */
     int move_Fade();
     int move_Fade_end();
-    /* The lines from what is set now. */
+    /* The lines from what is set now; a switch is 0 for the answer on the left: "On", "Normal", "Yes". */
     void update_Option();
     void init_Option();
     void _draw_Option();

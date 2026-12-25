@@ -19,19 +19,19 @@ public:
     };
     enum MOVE
     {
-        MOVE_DEMO_REQ = 0,      /* the movies in Syu_Movie, one after the other */
+        MOVE_DEMO_REQ = 0,      /* one of the movies in Syu_Movie, the next one each time, then the title */
         MOVE_DEMO = 1,
         MOVE_DEMO_END = 2,
-        MOVE_LOGO_REQ = 3,      /* the movie of the title is built up */
+        MOVE_LOGO_REQ = 3,      /* the movie in which the title appears */
         MOVE_LOGO = 4,
         MOVE_LOGO_END = 5,
         MOVE_TITLE_REQ = 6,
         MOVE_TITLE_WAIT = 7,
-        MOVE_TITLE = 8,         /* waits for the start button */
-        MOVE_WIPE = 9,          /* a band runs over the title */
+        MOVE_TITLE = 8,         /* waits for the start button; without it goes back to the movies */
+        MOVE_WIPE = 9,          /* a black stroke runs over the title from the right and covers it */
         MOVE_MENU_INIT = 10,
-        MOVE_MENU = 11,
-        MOVE_END = 12,
+        MOVE_MENU = 11,         /* the stroke leaves to the left, then the player chooses */
+        MOVE_END = 12,          /* gets dark; another part of the game follows */
         MOVE_PLAY_DEMO_REQ = 13, /* a movie that shows how it is played, then the menu again */
         MOVE_PLAY_DEMO = 14,
         MOVE_PLAY_DEMO_END = 15
@@ -40,7 +40,7 @@ public:
     {
         ITEM_STORY = 0,     /* "Conquest" */
         ITEM_FREE = 1,      /* "Free Battle" */
-        ITEM_PLAY_DEMO = 2,
+        ITEM_PLAY_DEMO = 2, /* a movie that shows how it is played */
         ITEM_GALLERY = 3,
         ITEM_OPTION = 4,
         ITEM_MAX = 5
@@ -101,9 +101,9 @@ public:
     VEC wipeXywh;               /* 0x740 */
     VEC wipeRightXywh;          /* 0x750 */
     int item;                   /* 0x760: ITEM */
-    int itemOld;                /* 0x764 */
-    int demoNo;                 /* 0x768: in Syu_Movie */
-    u32 frame;                  /* 0x76C */
+    int itemOld;                /* 0x764: in the frame before, to see a change */
+    int demoNo;                 /* 0x768: the next one in Syu_Movie */
+    u32 frame;                  /* 0x76C: since the title is there */
     /* size 0x770 */
 };
 

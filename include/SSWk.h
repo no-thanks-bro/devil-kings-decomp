@@ -10,7 +10,7 @@
 struct SSWk
 {
     u8 use;             /* 0x00: 1 = there is one */
-    u8 disp;            /* 0x01: 1 = it is shown */
+    u8 disp;            /* 0x01: 1 = it is shown; a cursor of cWeaponSelect: 2 = shown, but the player is in the list beside it */
     u8 step;            /* 0x02: what its type does at the moment */
     u8 subStep;         /* 0x03 */
     u8 animeNo;         /* 0x04 */

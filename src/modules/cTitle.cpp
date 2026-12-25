@@ -36,7 +36,8 @@ enum
 enum
 {
     DEMO_NUM = 3,
-    TITLE_FRAME = 1380 /* then the movies begin again */
+    TITLE_SOUND_FRAME = 100, /* of MOVIE_TITLE_1: the title appears with a sound */
+    TITLE_FRAME = 1380 /* then it gets dark and the movies begin again */
 };
 
 /* A number that begins again at the other end */
@@ -44,6 +45,7 @@ enum
 
 extern MovePolygon MPoly; /* of cGallery */
 
+/* The movies that run in front of the title, in turn */
 int Syu_Movie[DEMO_NUM] = { MOVIE_OPENING, MOVIE_ANIME, MOVIE_PLAY };
 
 cTitle::cTitle()
@@ -226,11 +228,12 @@ void cTitle::release()
     texManager.release();
 }
 
+/* What the player sees: movies, the title, the menu. The parts of the stroke lie side by side and move together. */
 void cTitle::move()
 {
     VEC xywh;
     int status;
-    int end;
+    int end; /* 1 = the white over the title is gone; in the menu: something was chosen */
 
     switch (moveStep) {
     case MOVE_DEMO_REQ:
@@ -267,7 +270,7 @@ void cTitle::move()
             moveStep = MOVE_LOGO_END;
         } else if (status == cMovie::STATUS_PLAYING) {
             Set_bg_mode(1, 255, 255, 255);
-            if (Movie.getFrameNo() == 100)
+            if (Movie.getFrameNo() == TITLE_SOUND_FRAME)
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_TITLE, 0);
             if (Sys.pad[PAD_1].trg & SCE_PADstart) {
                 Movie.stopMovie();

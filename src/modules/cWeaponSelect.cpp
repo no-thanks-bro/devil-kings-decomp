@@ -30,6 +30,7 @@
 /* Numbers of texts */
 enum
 {
+    MSG_MENU_START = 0,
     MSG_EQUIP_TECH = 1,
     MSG_EQUIP_WEAPON,
     MSG_EQUIP_ITEM,
@@ -39,17 +40,25 @@ enum
     MSG_NO_TECH = 0x1E,
     MSG_NO_WEAPON = 0x1F,
     MSG_NO_ITEM_IN_LIST = 0x20,
-    MSG_ITEM_NAME = 0x64,
-    MSG_WEAPON_NAME = 0xC8,
-    MSG_TECH_NAME = 0x190,
-    MSG_WEAPON_EXPLAIN = 0x258,
-    MSG_STAGE = 0x2BC, /* the names of the stages, twice */
-    MSG_STAGE_2 = 0x2D0,
-    MSG_ITEM_EXPLAIN = 0x320,
-    MSG_TECH_EXPLAIN = 0x384
+    MSG_ITEM_EXPLAIN = 0x64,
+    MSG_WEAPON_EXPLAIN = 0xC8,
+    MSG_TECH_EXPLAIN = 0x190,
+    MSG_WEAPON_NAME = 0x258,
+    MSG_STAGE_WIN = 0x2BC,  /* how a battle is won, for each stage */
+    MSG_STAGE_LOSE = 0x2D0, /* and how it is lost */
+    MSG_ITEM_NAME = 0x320,
+    MSG_TECH_NAME = 0x384
 };
 
-/* The movies in front of a battle, numbers of files */
+/* The places of texts in ws_msg_pos_data: msg[0] is the help or the explanation, msg[1] the name above it */
+enum
+{
+    MSG_POS_HELP = 0,
+    MSG_POS_EXPLAIN = 2,
+    MSG_POS_NAME = 7
+};
+
+/* The movies in front of a battle, numbers of files: anime_00.sfd to anime_06.sfd */
 enum
 {
     MOVIE_ANIME_1 = 0x17,
@@ -73,26 +82,28 @@ enum
     TEX_NUMBER = 15,
     STREAM_WEAPON_SELECT = 2,
     STREAM_START = 0x35,
-    EFFECT_CURSOR = 0x4B8 /* at the chosen line of a menu */
+    EFFECT_CURSOR = 0x4B8 /* at the chosen line of a menu: one for each place in ws_eff_correct_data */
 };
 
 enum
 {
     ITEM_EMPTY = 0xFF,
-    ITEM_1ST_MAX = 4, /* the first items */
-    ITEM_TOP_MAX = 68 /* the last place of the list on the screen */
+    ITEM_1ST_MAX = 4, /* the first items: they have a level */
+    ITEM_TOP_MAX = ITEM_MAX - cWeaponSelect::LIST_ITEM_MAX, /* itemTop at the end of the list */
+    ITEM_LINE = 4 /* items beside each other */
 };
 
 /* Numbers of files */
 enum
 {
-    FILE_TECH_MOVIE = 0x20, /* the first one: six for each character */
+    FILE_TECH_MOVIE = 0x20,  /* pl00_00.sfd, the first one: six for each character */
     FILE_WEAPON_SELECT_ID = 0x129,
-    TEX_WEAPON = 0x1EA,      /* the first one: the weapons of each character */
-    TEX_PL_NAME = 0x1FA,
-    TEX_MAP = 0x209,    /* one for each stage */
+    /* These four are in the file with the pictures; init() takes those of the character and the stage in their place. */
+    TEX_WEAPON = 0x1EA,      /* the weapons of LORD_MASAMUNE, in front of it those of LORD_TOSHIIE */
+    TEX_PL_NAME = 0x1FA,     /* and their names, in the same order */
+    TEX_MAP = 0x209,         /* of the first stage */
     TEX_MAP_DEFENCE = 0x21D,
-    TEX_STAGE = 0x24D,
+    TEX_STAGE = 0x24D,       /* the name of the first stage */
     FILE_MSG = 0x4B5,
     FILE_MSG_TEX = 0x4B9
 };
@@ -123,12 +134,14 @@ int weapon_dummy_data[6][5] = { /* not used */
 
 int weapon_dummy_data2[6] = { 1, 2, 1, 1, 3, 4 }; /* not used */
 
-u32 WS_MenuLetterData00[] = { MSG_MENU_EQUIP, 0 };
+u32 WS_MenuLetterData00[] = { MSG_MENU_EQUIP, MSG_MENU_START };
 
 u32 WS_MenuLetterData01[] = { MSG_EQUIP_TECH, MSG_EQUIP_WEAPON, MSG_EQUIP_ITEM };
 
+/* Two techniques or weapons stand side by side: the other one of the pair */
 s8 WS_SelectTechCursorData[] = { 1, 0, 3, 2, 5, 4, 7, 6 };
 
+/* The cursor at the two techniques that he has with him */
 SS_XY WS_Menu2CursorData[] = {
     { 168.0f, 144.0f }, { 168.0f, 170.0f },
 };
@@ -137,21 +150,26 @@ u32 WS_MenuLetterData03[] = { 0, 1, 2, 3 }; /* not used */
 
 s8 WS_SelectWeaponCursorData[] = { 1, 0, 3, 2, 5, 4 };
 
+/* The item to the left and to the right of each place, four in a line */
 s8 WS_SelectItemCursorData[][16] = {
     { 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14 },
     { 1, 2, 3, 0, 5, 6, 7, 4, 9, 10, 11, 8, 13, 14, 15, 12 },
 };
 
+/* at his three items */
 SS_XY WS_Menu3CursorData[] = {
     { 114.0f, 276.0f }, { 178.0f, 276.0f }, { 244.0f, 276.0f },
 };
 
+/* and at "Yes" and "No" */
 SS_XY WS_Menu1CursorData[] = {
     { 173.0f, 238.0f }, { 249.0f, 238.0f },
 };
 
+/* The opening of each character, numbers of files: 4 = oda_op.sfd, date_op, take_op, ken_op, itu_op, xavi_op, 10 = tada_op.sfd */
 u32 ws_opening_movie_data[] = { 5, 5, 6, 4, 4, 6, 7, 4, 8, 6, 5, 9, 5, 10, 5, 7, 5, 5, 5, 5, 5 };
 
+/* The light that grows out of each cursor: speed, its change and the end of width and height, then the size that it begins with */
 f32 ws_cursor_effect_data[][8] = {
     { 0.25f, 0.25f, 0.0f, 0.0f, 143.0f, 46.2f, 130.0f, 42.0f },
     { 0.25f, 0.25f, 0.0f, 0.0f, 133.1f, 35.2f, 121.0f, 32.0f },
@@ -160,8 +178,10 @@ f32 ws_cursor_effect_data[][8] = {
     { 0.25f, 0.25f, 0.0f, 0.0f, 133.1f, 80.3f, 121.0f, 73.0f },
 };
 
+/* How much brighter it gets in each frame */
 f32 ws_cursor_effect_data2[] = { 5.0f, 5.0f, 5.0f, 5.0f, 5.0f };
 
+/* From the corner of the cursor to its middle */
 SS_XY ws_cursor_correct_data[] = {
     { 65.0f, 21.0f }, { 60.5f, 16.0f }, { 27.0f, 29.0f }, { 32.0f, 37.0f }, { 60.5f, 36.5f },
 };
@@ -169,6 +189,7 @@ SS_XY ws_cursor_correct_data[] = {
 u16 ws_cursor_parent_data[] = { cWeaponSelect::WORK_TECH_CURSOR, cWeaponSelect::WORK_TECH_SLOT_CURSOR, cWeaponSelect::WORK_ITEM_SLOT_CURSOR,
                                 cWeaponSelect::WORK_ITEM_CURSOR, cWeaponSelect::WORK_WEAPON_CURSOR };
 
+/* The places of pictures in their textures, column and line. This one: by the number of the character. */
 u8 WS_type07_FaceUVData[][2] = {
     { 0, 0 }, { 1, 0 }, { 2, 0 },
     { 0, 1 }, { 1, 1 }, { 2, 1 },
@@ -179,6 +200,7 @@ u8 WS_type07_FaceUVData[][2] = {
     { 0, 6 }, { 1, 6 }, { 2, 6 },
 };
 
+/* The names of the techniques of a character; the last one is empty */
 u8 WS_type07_TechUVData[][2] = {
     { 0, 0 }, { 1, 0 },
     { 0, 1 }, { 1, 1 },
@@ -186,6 +208,7 @@ u8 WS_type07_TechUVData[][2] = {
     { 0, 3 },
 };
 
+/* The number that a technique has in the pictures, the texts and the movies, for each character in the order in which he learns them */
 u8 WS_type07_TechUVConvertData[][6] = {
     { 0, 0, 0, 0, 0, 0 },
     { 0, 1, 2, 4, 0, 0 },
@@ -221,6 +244,7 @@ u8 WS_type08_AttributeUVData[][2] = {
     { 0, 1 }, { 1, 1 },
 };
 
+/* The names of the enemy generals, by LORD */
 u8 WS_type08_EMNameUVData[][2] = {
     { 0, 0 }, { 1, 0 }, { 2, 0 },
     { 0, 1 }, { 1, 1 }, { 2, 1 },
@@ -241,12 +265,15 @@ u8 WS_type10_ItemUVData[][2] = {
     { 0, 1 }, { 1, 1 },
 };
 
+/* The frames that each sheet waits before it moves, out and in */
 s16 MoveBGTimeData[2][9] = { 0 };
 
+/* EFFECT_CURSOR at the two lines of the first menu and the three of the equipment */
 f32 ws_eff_correct_data[][2] = {
     { 18.0f, 126.0f }, { 19.0f, 356.0f }, { 26.0f, 170.0f }, { 26.0f, 234.0f }, { 26.0f, 302.0f },
 };
 
+/* The techniques that each character has from the start */
 u8 Tech1stData[][2] = {
     { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 },
     { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 },
@@ -313,6 +340,7 @@ int cWeaponSelect::execute()
     return end;
 }
 
+/* Loads the screen and turns on all that is there from the start. */
 void cWeaponSelect::init()
 {
     VEC xywh;
@@ -462,8 +490,8 @@ void cWeaponSelect::init()
         work[WORK_TECH_FRAME + i].timer = 0;
     }
     for (i = 0; i < 2; i++) {
-        work[WORK_WEAPON_ATTRIBUTE - 1 + i].action = SS_ON;
-        work[WORK_WEAPON_ATTRIBUTE - 1 + i].timer = 0;
+        work[WORK_PL_ATTRIBUTE + i].action = SS_ON;
+        work[WORK_PL_ATTRIBUTE + i].timer = 0;
     }
     for (i = 0; i < PL_WEAPON_MAX; i++) {
         if (SELECT_PLAYER.weaponLevel[i]) {
@@ -476,14 +504,14 @@ void cWeaponSelect::init()
         work[WORK_STATUS + i].timer = 1;
     }
     for (i = 0; i < 2; i++) {
-        work[145 + i].action = SS_ON;
-        work[145 + i].timer = 1;
+        work[WORK_WIN_TEXT + i].action = SS_ON;
+        work[WORK_WIN_TEXT + i].timer = 1;
     }
     for (i = 0; i < PLUS_ITEM_MAX; i++) {
         work[WORK_ITEM_SLOT + i].action = SS_ON;
         work[WORK_ITEM_SLOT + i].timer = 0;
     }
-    for (i = 0; i < LIST_ROW_MAX; i++) {
+    for (i = 0; i < LIST_ITEM_MAX; i++) {
         work[WORK_ITEM_LIST + i].action = SS_ON;
         work[WORK_ITEM_LIST + i].timer = 0;
     }
@@ -501,17 +529,17 @@ void cWeaponSelect::init()
     }
     if (Game.countryStays == 0 && Game.selectRoom != STAGE_DEFENCE)
         work[WORK_ENEMY_TEXT].action = SS_ON;
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < CURSOR_EFFECT_MAX; i++)
         SetupEffect(wk, EFFECT_CURSOR, 9, i);
     SetupEffectAllOff();
-    resumeEffectID(EFFECT_CURSOR, 1);
-    cursorEffectNo = 1;
+    resumeEffectID(EFFECT_CURSOR, MENU_START);
+    cursorEffectNo = MENU_START;
     xywh[0] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.life / GAUGE_LIFE_MAX * GAUGE_W;
     xywh[1] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.attack / GAUGE_ATTACK_MAX * GAUGE_W;
     xywh[2] = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.defence / GAUGE_DEFENCE_MAX * GAUGE_W;
     for (i = 0; i < 6; i++) {
         work[WORK_LEVEL_GAUGE + i].action = SS_ON;
-        work[WORK_LEVEL_GAUGE + i].w = xywh[i];
+        work[WORK_LEVEL_GAUGE + i].w = xywh[i]; /* xywh has values for the first three only; WORK_GAUGE gets its own in each frame */
     }
     for (i = 0; i < 1; i++) {
         msg[i].use = 1;
@@ -525,6 +553,7 @@ void cWeaponSelect::init()
     blackOut.state = SSBlackOut::STATE_START;
 }
 
+/* The part of the choice that runs, and what follows from its result. */
 void cWeaponSelect::move()
 {
     s16 i;
@@ -541,7 +570,7 @@ void cWeaponSelect::move()
                 routine[0] = SELECT_EQUIP;
                 for (i = 1; i < 4; i++)
                     routine[i] = 0;
-                equipCursor = 0;
+                equipCursor = EQUIP_TECH;
                 for (i = 0; i < MENU_MAX; i++)
                     work[WORK_MENU_LIGHT + i].action = SS_OFF;
                 work[WORK_EQUIP_LIGHT + equipCursor].action = SS_ON;
@@ -553,10 +582,10 @@ void cWeaponSelect::move()
                 work[WORK_EQUIP_MARK + equipCursor].action = SS_ON;
                 work[WORK_EQUIP_MARK + equipCursor].timer = 0;
                 SetupEffectAllOff();
-                resumeEffectID(EFFECT_CURSOR, equipCursor + 2);
-                cursorEffectNo = equipCursor + 2;
+                resumeEffectID(EFFECT_CURSOR, CURSOR_EFFECT_EQUIP + equipCursor);
+                cursorEffectNo = CURSOR_EFFECT_EQUIP + equipCursor;
                 msg[0].msgNo = WS_MenuLetterData01[equipCursor];
-                msg[0].posNo = 0;
+                msg[0].posNo = MSG_POS_HELP;
                 msg[0].timer = 0;
                 SetupMoveBG(MOVE_BG_OUT);
                 break;
@@ -596,20 +625,20 @@ void cWeaponSelect::move()
                 routine[i] = 0;
             SetupMoveBG(MOVE_BG_IN);
             msg[0].msgNo = MSG_MENU_EQUIP;
-            msg[0].posNo = 0;
+            msg[0].posNo = MSG_POS_HELP;
             msg[0].timer = 0;
             for (i = 0; i < EQUIP_MAX; i++)
                 work[WORK_EQUIP_LIGHT + i].action = SS_OFF;
             for (i = 0; i < EQUIP_MAX; i++)
                 work[WORK_EQUIP_MARK + i].action = SS_OFF;
-            menuCursor = 0;
+            menuCursor = MENU_EQUIP;
             work[WORK_MENU_LIGHT + menuCursor].action = SS_ON;
             work[WORK_MENU_LIGHT + menuCursor].timer = 0;
             work[WORK_MENU_MARK + menuCursor].action = SS_ON;
             work[WORK_MENU_MARK + menuCursor].timer = 0;
             SetupEffectAllOff();
-            resumeEffectID(EFFECT_CURSOR, 0);
-            cursorEffectNo = 0;
+            resumeEffectID(EFFECT_CURSOR, MENU_EQUIP);
+            cursorEffectNo = MENU_EQUIP;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
             move_ss_work();
             for (i = 0; i < MSG_MAX; i++) {
@@ -641,10 +670,10 @@ void cWeaponSelect::move()
                     work[WORK_TECH_LIST + i].action = SS_ON;
                     work[WORK_TECH_LIST + i].timer = 0;
                 }
-                bg[1].request = 1;
-                bg[1].action = BG_ACTION_MOVE;
-                bg[1].kind = BG_SLIDE_OUT;
-                bg[1].timer = 0;
+                bg[BG_TECH_LIST].request = 1;
+                bg[BG_TECH_LIST].action = BG_ACTION_MOVE;
+                bg[BG_TECH_LIST].kind = BG_SLIDE_OUT;
+                bg[BG_TECH_LIST].timer = 0;
                 break;
             case EQUIP_WEAPON:
                 routine[0] = SELECT_WEAPON;
@@ -664,17 +693,17 @@ void cWeaponSelect::move()
                     Game.plusWeapon.attack = 0;
                     Game.plusWeapon.defence = 0;
                 }
-                bg[2].request = 1;
-                bg[2].action = BG_ACTION_MOVE;
-                bg[2].kind = BG_SLIDE_OUT;
-                bg[2].timer = 0;
+                bg[BG_WEAPON_LIST].request = 1;
+                bg[BG_WEAPON_LIST].action = BG_ACTION_MOVE;
+                bg[BG_WEAPON_LIST].kind = BG_SLIDE_OUT;
+                bg[BG_WEAPON_LIST].timer = 0;
                 break;
             case EQUIP_ITEM:
                 routine[0] = SELECT_ITEM;
-                bg[3].request = 1;
-                bg[3].action = BG_ACTION_MOVE;
-                bg[3].kind = BG_SLIDE_OUT;
-                bg[3].timer = 0;
+                bg[BG_ITEM_LIST].request = 1;
+                bg[BG_ITEM_LIST].action = BG_ACTION_MOVE;
+                bg[BG_ITEM_LIST].kind = BG_SLIDE_OUT;
+                bg[BG_ITEM_LIST].timer = 0;
                 DispITEM1stExplan();
                 break;
             }
@@ -698,8 +727,8 @@ void cWeaponSelect::move()
             for (i = 1; i < 4; i++)
                 routine[i] = 0;
             msg[0].use = 1;
-            msg[0].msgNo = 0;
-            msg[0].posNo = 0;
+            msg[0].msgNo = MSG_MENU_START;
+            msg[0].posNo = MSG_POS_HELP;
             msg[0].timer = 0;
             work[WORK_YES_NO + 2].action = SS_OFF;
             work[WORK_YES_NO + 3].action = SS_OFF;
@@ -717,8 +746,8 @@ void cWeaponSelect::move()
         select_TECH();
         switch (result) {
         case RESULT_TECH_OFF:
-            work[WORK_TECH + techCursor].request = 1;
-            work[WORK_TECH + techCursor].action = SS_OFF;
+            work[WORK_TECH + techSlot].request = 1;
+            work[WORK_TECH + techSlot].action = SS_OFF;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
             break;
         case RESULT_CANCEL:
@@ -726,13 +755,13 @@ void cWeaponSelect::move()
             for (i = 1; i < 4; i++)
                 routine[i] = 0;
             msg[0].msgNo = MSG_EQUIP_TECH;
-            msg[0].posNo = 0;
+            msg[0].posNo = MSG_POS_HELP;
             msg[0].timer = 0;
             msg[1].use = 0;
-            bg[1].request = 1;
-            bg[1].action = BG_ACTION_MOVE;
-            bg[1].kind = BG_SLIDE_IN;
-            bg[1].timer = 0;
+            bg[BG_TECH_LIST].request = 1;
+            bg[BG_TECH_LIST].action = BG_ACTION_MOVE;
+            bg[BG_TECH_LIST].kind = BG_SLIDE_IN;
+            bg[BG_TECH_LIST].timer = 0;
             work[WORK_TECH_SLOT_CURSOR].action = SS_OFF;
             work[WORK_MAP].action = SS_ON;
             work[WORK_MAP].timer = 0;
@@ -757,7 +786,7 @@ void cWeaponSelect::move()
             for (i = 1; i < 4; i++)
                 routine[i] = 0;
             msg[0].msgNo = MSG_EQUIP_WEAPON;
-            msg[0].posNo = 0;
+            msg[0].posNo = MSG_POS_HELP;
             msg[0].timer = 0;
             msg[1].use = 0;
             work[WORK_WEAPON_EXPLAIN_LV].request = 1;
@@ -769,10 +798,10 @@ void cWeaponSelect::move()
                 work[WORK_WEAPON_ELEMENT + i].action = SS_OFF;
             }
             work[WORK_WEAPON_CURSOR].action = SS_OFF;
-            bg[2].request = 1;
-            bg[2].action = BG_ACTION_MOVE;
-            bg[2].kind = BG_SLIDE_IN;
-            bg[2].timer = 0;
+            bg[BG_WEAPON_LIST].request = 1;
+            bg[BG_WEAPON_LIST].action = BG_ACTION_MOVE;
+            bg[BG_WEAPON_LIST].kind = BG_SLIDE_IN;
+            bg[BG_WEAPON_LIST].timer = 0;
             work[WORK_MAP].action = SS_ON;
             work[WORK_MAP].timer = 0;
             if (result == RESULT_CANCEL)
@@ -797,13 +826,13 @@ void cWeaponSelect::move()
             for (i = 1; i < 4; i++)
                 routine[i] = 0;
             msg[0].msgNo = MSG_EQUIP_ITEM;
-            msg[0].posNo = 0;
+            msg[0].posNo = MSG_POS_HELP;
             msg[0].timer = 0;
             msg[1].use = 0;
-            bg[3].request = 1;
-            bg[3].action = BG_ACTION_MOVE;
-            bg[3].kind = BG_SLIDE_IN;
-            bg[3].timer = 0;
+            bg[BG_ITEM_LIST].request = 1;
+            bg[BG_ITEM_LIST].action = BG_ACTION_MOVE;
+            bg[BG_ITEM_LIST].kind = BG_SLIDE_IN;
+            bg[BG_ITEM_LIST].timer = 0;
             work[WORK_MAP].action = SS_ON;
             work[WORK_MAP].timer = 0;
             work[WORK_ITEM_CURSOR].action = SS_OFF;
@@ -834,6 +863,7 @@ void cWeaponSelect::move()
     }
 }
 
+/* A frame of the choice, and the window with the names of the two sides. isInfoNG is always 1 here, so it never opens. */
 void cWeaponSelect::main()
 {
     s16 i;
@@ -892,7 +922,7 @@ void cWeaponSelect::main()
             work[WORK_PL_MEMBER + i].timer = 0;
         }
         for (i = 0; i < 10; i++) {
-            if (ws_EMMemberData[i] == 0)
+            if (ws_EMMemberData[i] == 0) /* a row, never 0; ws_EMMemberData[Game.selectRoom][i] was meant */
                 break;
             work[WORK_EM_MEMBER + i].request = 1;
             work[WORK_EM_MEMBER + i].action = SS_OFF;
@@ -903,6 +933,7 @@ void cWeaponSelect::main()
     }
 }
 
+/* The first menu: "Prepare" (the equipment) or "Engage" (the battle). */
 void cWeaponSelect::select_MENU()
 {
     s16 i;
@@ -923,12 +954,13 @@ void cWeaponSelect::select_MENU()
         work[WORK_MENU_MARK + menuCursor].action = SS_ON;
         work[WORK_MENU_MARK + menuCursor].timer = 0;
         msg[0].msgNo = WS_MenuLetterData00[menuCursor];
-        msg[0].posNo = 0;
+        msg[0].posNo = MSG_POS_HELP;
         msg[0].timer = 0;
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
     }
 }
 
+/* The equipment: which of the techniques, the weapon and the items is to be changed. */
 void cWeaponSelect::select_MENU3()
 {
     s16 i;
@@ -936,17 +968,17 @@ void cWeaponSelect::select_MENU3()
     if (padRepeat & SCE_PADLdown) {
         equipCursor++;
         if (equipCursor >= EQUIP_MAX)
-            equipCursor = 0;
+            equipCursor = EQUIP_TECH;
         SetupEffectAllOff();
-        resumeEffectID(EFFECT_CURSOR, equipCursor + 2);
-        cursorEffectNo = equipCursor + 2;
+        resumeEffectID(EFFECT_CURSOR, CURSOR_EFFECT_EQUIP + equipCursor);
+        cursorEffectNo = CURSOR_EFFECT_EQUIP + equipCursor;
     } else if (padRepeat & SCE_PADLup) {
         equipCursor--;
         if (equipCursor < 0)
             equipCursor = EQUIP_MAX - 1;
         SetupEffectAllOff();
-        resumeEffectID(EFFECT_CURSOR, equipCursor + 2);
-        cursorEffectNo = equipCursor + 2;
+        resumeEffectID(EFFECT_CURSOR, CURSOR_EFFECT_EQUIP + equipCursor);
+        cursorEffectNo = CURSOR_EFFECT_EQUIP + equipCursor;
     } else {
         return;
     }
@@ -959,12 +991,14 @@ void cWeaponSelect::select_MENU3()
     work[WORK_EQUIP_MARK + equipCursor].action = SS_ON;
     work[WORK_EQUIP_MARK + equipCursor].timer = 0;
     msg[0].msgNo = WS_MenuLetterData01[equipCursor];
-    msg[0].posNo = 0;
+    msg[0].posNo = MSG_POS_HELP;
     msg[0].timer = 0;
     msg[1].use = 0;
     SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
 }
 
+/* The techniques: first which of the two places, then the technique for it. Circle shows it as a movie, square empties the
+   place. */
 void cWeaponSelect::select_TECH()
 {
     SSWk *wk;
@@ -974,7 +1008,7 @@ void cWeaponSelect::select_TECH()
 
     switch (routine[1]) {
     case CHOICE_START:
-        if (bg[1].isMoving == 0) {
+        if (bg[BG_TECH_LIST].isMoving == 0) {
             wk = &work[WORK_TECH_SLOT_CURSOR];
             routine[1] = CHOICE_MAIN;
             work[WORK_TECH_SLOT_CURSOR].action = SS_ON;
@@ -991,25 +1025,24 @@ void cWeaponSelect::select_TECH()
             return;
         } else if (pad.trg & SCE_PADRleft) {
             result = RESULT_TECH_OFF;
-            SELECT_PLAYER.ryuha[techCursor] = RYUHA_NONE;
-            work[WORK_TECH_CHECK + techCursor].request = 1;
-            work[WORK_TECH_CHECK + techCursor].action = SS_OFF;
+            SELECT_PLAYER.ryuha[techSlot] = RYUHA_NONE;
+            work[WORK_TECH_CHECK + techSlot].request = 1;
+            work[WORK_TECH_CHECK + techSlot].action = SS_OFF;
             movieWk.request = 1;
             movieWk.action = MOVIE_STOP;
             return;
         } else if (pad.trg & SCE_PADRright) {
-            if (SELECT_PLAYER.ryuha[techCursor] != RYUHA_NONE) {
+            if (SELECT_PLAYER.ryuha[techSlot] != RYUHA_NONE) {
                 movieWk.request = 1;
                 movieWk.action = MOVIE_PLAY;
                 movieWk.subStep = MOVIE_REQUEST;
-                movieWk.dataNo = FILE_TECH_MOVIE + (Game.selectPlayerNo * 6 + WS_type07_TechUVConvertData[Game.selectPlayerNo][SELECT_PLAYER.ryuha[techCursor]]);
+                movieWk.dataNo = FILE_TECH_MOVIE + (Game.selectPlayerNo * 6 + WS_type07_TechUVConvertData[Game.selectPlayerNo][SELECT_PLAYER.ryuha[techSlot]]);
             } else {
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
             }
             return;
         } else if (pad.trg & SCE_PADRdown) {
-            int select = CHOICE_DETAIL;
-            routine[1] = select;
+            routine[1]++;
             wk = &work[WORK_TECH_SLOT_CURSOR];
             wk->disp = 2;
             rgba = wk->rgba;
@@ -1024,9 +1057,9 @@ void cWeaponSelect::select_TECH()
             work[WORK_TECH_CURSOR].timer = 0;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
         } else if (padRepeat & (SCE_PADLup | SCE_PADLdown)) {
-            techCursor ^= 1;
-            work[WORK_TECH_SLOT_CURSOR].pos.x = WS_Menu2CursorData[techCursor].x;
-            work[WORK_TECH_SLOT_CURSOR].pos.y = WS_Menu2CursorData[techCursor].y;
+            techSlot ^= 1;
+            work[WORK_TECH_SLOT_CURSOR].pos.x = WS_Menu2CursorData[techSlot].x;
+            work[WORK_TECH_SLOT_CURSOR].pos.y = WS_Menu2CursorData[techSlot].y;
             movieWk.request = 1;
             movieWk.action = MOVIE_STOP;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
@@ -1051,11 +1084,11 @@ void cWeaponSelect::select_TECH()
                 if (SELECT_PLAYER.ryuha[0] != techNo) {
                     if (SELECT_PLAYER.ryuha[1] != techNo) {
                         result = RESULT_OK;
-                        SELECT_PLAYER.ryuha[techCursor] = techNo;
-                        work[WORK_TECH + techCursor].request = 1;
-                        work[WORK_TECH + techCursor].action = SS_ITEM_SET;
-                        work[WORK_TECH_CHECK + techCursor].action = SS_ON;
-                        work[WORK_TECH_CHECK + techCursor].timer = 0;
+                        SELECT_PLAYER.ryuha[techSlot] = techNo;
+                        work[WORK_TECH + techSlot].request = 1;
+                        work[WORK_TECH + techSlot].action = SS_ITEM_SET;
+                        work[WORK_TECH_CHECK + techSlot].action = SS_ON;
+                        work[WORK_TECH_CHECK + techSlot].timer = 0;
                         SndSE.seReq2D(Game.get_core0BankNo(), SE_EQUIP, 0);
                         goto back; /* FAKE: a jump into another block; both choices lead back with the same code */
                     } else {
@@ -1076,8 +1109,8 @@ back:
             routine[1]--;
             poly4FT[wk->polyNo]->SetRgba(wk->rgba);
             wk->disp = 1;
-            msg[0].msgNo = 1;
-            msg[0].posNo = 0;
+            msg[0].msgNo = MSG_EQUIP_TECH;
+            msg[0].posNo = MSG_POS_HELP;
             msg[0].timer = 0;
             msg[1].use = 0;
             movieWk.request = 1;
@@ -1134,24 +1167,25 @@ back:
     default:
         return;
     }
-    work[WORK_TECH_CURSOR].pos.x = ws_type04_speed_data[techNo + 18].targetX;
-    work[WORK_TECH_CURSOR].pos.y = ws_type04_speed_data[techNo + 18].targetY;
+    work[WORK_TECH_CURSOR].pos.x = ws_type04_speed_data[SPEED_DATA_TECH + techNo].targetX;
+    work[WORK_TECH_CURSOR].pos.y = ws_type04_speed_data[SPEED_DATA_TECH + techNo].targetY;
     if (SELECT_PLAYER.hasRyuha[techNo]) {
         msg[1].use = 1;
-        msg[1].msgNo = (Game.selectPlayerNo * 8 + MSG_TECH_EXPLAIN) + WS_type07_TechUVConvertData[Game.selectPlayerNo][techNo];
-        msg[1].posNo = 7;
+        msg[1].msgNo = (Game.selectPlayerNo * 8 + MSG_TECH_NAME) + WS_type07_TechUVConvertData[Game.selectPlayerNo][techNo];
+        msg[1].posNo = MSG_POS_NAME;
         msg[1].timer = 0;
-        msg[0].msgNo = (Game.selectPlayerNo * 8 + MSG_TECH_NAME) + WS_type07_TechUVConvertData[Game.selectPlayerNo][techNo];
-        msg[0].posNo = 2;
+        msg[0].msgNo = (Game.selectPlayerNo * 8 + MSG_TECH_EXPLAIN) + WS_type07_TechUVConvertData[Game.selectPlayerNo][techNo];
+        msg[0].posNo = MSG_POS_EXPLAIN;
         msg[0].timer = 0;
     } else {
         msg[0].msgNo = MSG_NO_TECH;
-        msg[0].posNo = 0;
+        msg[0].posNo = MSG_POS_HELP;
         msg[0].timer = 0;
         msg[1].use = 0;
     }
 }
 
+/* The weapons: cross takes the one under the cursor, circle shows attack and defence of all. CHOICE_DETAIL is never set here. */
 void cWeaponSelect::select_WEAPON()
 {
     s16 i;
@@ -1174,7 +1208,7 @@ void cWeaponSelect::select_WEAPON()
     }
     switch (routine[1]) {
     case CHOICE_START:
-        if (bg[2].isMoving == 0) {
+        if (bg[BG_WEAPON_LIST].isMoving == 0) {
             routine[1] = CHOICE_MAIN;
             work[WORK_WEAPON_CURSOR].action = SS_ON;
             work[WORK_WEAPON_CURSOR].timer = 0;
@@ -1246,7 +1280,7 @@ void cWeaponSelect::select_WEAPON()
             break;
         case SCE_PADLleft:
         case SCE_PADLright:
-            if (WS_SelectTechCursorData[weaponCursor] < PL_WEAPON_MAX)
+            if (WS_SelectTechCursorData[weaponCursor] < PL_WEAPON_MAX) /* the table of the techniques, always true here */
                 weaponCursor = WS_SelectWeaponCursorData[weaponCursor];
             break;
         default:
@@ -1267,19 +1301,19 @@ select:
             Game.plusWeapon.attack = 0;
             Game.plusWeapon.defence = 0;
         }
-        work[WORK_WEAPON_CURSOR].pos.x = ws_type04_speed_data[weaponCursor + 12].targetX;
-        work[WORK_WEAPON_CURSOR].pos.y = ws_type04_speed_data[weaponCursor + 12].targetY;
+        work[WORK_WEAPON_CURSOR].pos.x = ws_type04_speed_data[SPEED_DATA_WEAPON + weaponCursor].targetX;
+        work[WORK_WEAPON_CURSOR].pos.y = ws_type04_speed_data[SPEED_DATA_WEAPON + weaponCursor].targetY;
         for (i = 0; i < PL_WEAPON_MAX; i++) {
             work[WORK_WEAPON_ELEMENT + i].request = 1;
             work[WORK_WEAPON_ELEMENT + i].action = SS_OFF;
         }
         if (SELECT_PLAYER.weaponLevel[weaponCursor]) {
             msg[1].use = 1;
-            msg[1].msgNo = Game.selectPlayerNo * 6 + MSG_WEAPON_EXPLAIN + weaponCursor;
-            msg[1].posNo = 7;
+            msg[1].msgNo = Game.selectPlayerNo * 6 + MSG_WEAPON_NAME + weaponCursor;
+            msg[1].posNo = MSG_POS_NAME;
             msg[1].timer = 0;
-            msg[0].msgNo = Game.selectPlayerNo * 6 + MSG_WEAPON_NAME + weaponCursor;
-            msg[0].posNo = 2;
+            msg[0].msgNo = Game.selectPlayerNo * 6 + MSG_WEAPON_EXPLAIN + weaponCursor;
+            msg[0].posNo = MSG_POS_EXPLAIN;
             msg[0].timer = 0;
             UpdateBarStatus(0, weaponCursor);
             work[WORK_WEAPON_EXPLAIN_LV].request = 1;
@@ -1293,7 +1327,7 @@ select:
             work[WORK_WEAPON_ELEMENT + weaponCursor].timer = 0;
         } else {
             msg[0].msgNo = MSG_NO_WEAPON;
-            msg[0].posNo = 0;
+            msg[0].posNo = MSG_POS_HELP;
             msg[0].timer = 0;
             msg[1].use = 0;
             work[WORK_WEAPON_EXPLAIN_LV].request = 1;
@@ -1325,9 +1359,10 @@ select:
     }
 }
 
+/* The items: first which of the three places, then the item for it. Square empties the place. */
 void cWeaponSelect::select_ITEM()
 {
-    int row;
+    int jump; /* up and down by a line, with R1 by all that is on the screen */
     int key;
     SSWk *wk;
     VEC xywh; /* not used */
@@ -1335,13 +1370,13 @@ void cWeaponSelect::select_ITEM()
     s16 i;
 
     if (pad.on & SCE_PADR1)
-        row = LIST_ROW_MAX;
+        jump = LIST_ITEM_MAX;
     else
-        row = 4;
+        jump = ITEM_LINE;
     key = PickupPadData();
     switch (routine[1]) {
     case CHOICE_START:
-        if (bg[3].isMoving == 0) {
+        if (bg[BG_ITEM_LIST].isMoving == 0) {
             wk = &work[WORK_ITEM_SLOT_CURSOR];
             routine[1] = CHOICE_MAIN;
             work[WORK_ITEM_SLOT_CURSOR].action = SS_ON;
@@ -1355,8 +1390,7 @@ void cWeaponSelect::select_ITEM()
             result = RESULT_CANCEL;
             return;
         } else if (pad.trg & SCE_PADRdown) {
-            int select = CHOICE_DETAIL;
-            routine[1] = select;
+            routine[1]++;
             wk = &work[WORK_ITEM_SLOT_CURSOR];
             wk->disp = 2;
             rgba = wk->rgba;
@@ -1373,7 +1407,7 @@ void cWeaponSelect::select_ITEM()
             work[WORK_ITEM_SLOT + itemSlot].request = 1;
             work[WORK_ITEM_SLOT + itemSlot].action = SS_OFF;
             msg[0].msgNo = MSG_NO_ITEM;
-            msg[0].posNo = 0;
+            msg[0].posNo = MSG_POS_HELP;
             msg[0].timer = 0;
             msg[1].use = 0;
             for (i = 0; i < ITEM_1ST_MAX; i++)
@@ -1408,7 +1442,7 @@ void cWeaponSelect::select_ITEM()
         }
         break;
     case CHOICE_DETAIL:
-        itemCursor = itemRow + itemTop;
+        itemCursor = itemPlace + itemTop;
         if (pad.trg & SCE_PADRdown) {
             if (Game.data.itemLevel[itemCursor]) {
                 if (SELECT_PLAYER.item[0] == itemCursor || SELECT_PLAYER.item[1] == itemCursor || SELECT_PLAYER.item[2] == itemCursor) {
@@ -1450,11 +1484,12 @@ void cWeaponSelect::select_ITEM()
         } else {
             switch (key) {
             case SCE_PADLup:
-                itemRow -= row;
-                if (itemRow < 0) {
-                    itemRow += row;
-                    itemTop -= row;
-                    if (row == LIST_ROW_MAX) {
+                itemPlace -= jump;
+                if (itemPlace < 0) {
+                    itemPlace += jump;
+                    itemTop -= jump;
+                    /* the sound is heard only if the list was not at its end */
+                    if (jump == LIST_ITEM_MAX) {
                         if (itemTop >= -8)
                             SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
                     } else {
@@ -1463,7 +1498,7 @@ void cWeaponSelect::select_ITEM()
                     }
                     if (itemTop < 0)
                         itemTop = 0;
-                    for (i = 0; i < LIST_ROW_MAX; i++) {
+                    for (i = 0; i < LIST_ITEM_MAX; i++) {
                         work[WORK_ITEM_LIST + i].request = 1;
                         work[WORK_ITEM_LIST + i].action = SS_ITEM_SET;
                         work[WORK_ITEM_LIST + i].timer = 0;
@@ -1473,11 +1508,11 @@ void cWeaponSelect::select_ITEM()
                 }
                 break;
             case SCE_PADLdown:
-                itemRow += row;
-                if (itemRow >= LIST_ROW_MAX) {
-                    itemRow -= row;
-                    itemTop += row;
-                    if (row == LIST_ROW_MAX) {
+                itemPlace += jump;
+                if (itemPlace >= LIST_ITEM_MAX) {
+                    itemPlace -= jump;
+                    itemTop += jump;
+                    if (jump == LIST_ITEM_MAX) {
                         if (itemTop <= ITEM_TOP_MAX + 8)
                             SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
                     } else {
@@ -1486,7 +1521,7 @@ void cWeaponSelect::select_ITEM()
                     }
                     if (itemTop > ITEM_TOP_MAX)
                         itemTop = ITEM_TOP_MAX;
-                    for (i = 0; i < LIST_ROW_MAX; i++) {
+                    for (i = 0; i < LIST_ITEM_MAX; i++) {
                         work[WORK_ITEM_LIST + i].request = 1;
                         work[WORK_ITEM_LIST + i].action = SS_ITEM_SET;
                         work[WORK_ITEM_LIST + i].timer = 0;
@@ -1496,11 +1531,11 @@ void cWeaponSelect::select_ITEM()
                 }
                 break;
             case SCE_PADLleft:
-                itemRow = WS_SelectItemCursorData[0][itemRow];
+                itemPlace = WS_SelectItemCursorData[0][itemPlace];
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
                 break;
             case SCE_PADLright:
-                itemRow = WS_SelectItemCursorData[1][itemRow];
+                itemPlace = WS_SelectItemCursorData[1][itemPlace];
                 SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
                 break;
             default:
@@ -1519,19 +1554,19 @@ void cWeaponSelect::select_ITEM()
         if (Game.data.itemLevel[itemCursor])
             Game.SetupPlusParameterI(itemCursor, Game.data.itemLevel[itemCursor], itemSlot);
     }
-    work[WORK_ITEM_CURSOR].pos.x = ws_type04_speed_data[itemRow].targetX;
-    work[WORK_ITEM_CURSOR].pos.y = ws_type04_speed_data[itemRow].targetY;
-    itemCursor = itemRow + itemTop;
+    work[WORK_ITEM_CURSOR].pos.x = ws_type04_speed_data[SPEED_DATA_ITEM + itemPlace].targetX;
+    work[WORK_ITEM_CURSOR].pos.y = ws_type04_speed_data[SPEED_DATA_ITEM + itemPlace].targetY;
+    itemCursor = itemPlace + itemTop;
     for (i = 0; i < ITEM_1ST_MAX; i++)
         work[WORK_ITEM_EXPLAIN_LV + i].action = SS_OFF;
     work[WORK_ITEM_EXPLAIN_LV_TEXT].action = SS_OFF;
     if (Game.data.itemLevel[itemCursor]) {
         msg[1].use = 1;
-        msg[1].msgNo = MSG_ITEM_EXPLAIN + itemCursor;
-        msg[1].posNo = 7;
+        msg[1].msgNo = MSG_ITEM_NAME + itemCursor;
+        msg[1].posNo = MSG_POS_NAME;
         msg[1].timer = 0;
-        msg[0].msgNo = MSG_ITEM_NAME + itemCursor;
-        msg[0].posNo = 2;
+        msg[0].msgNo = MSG_ITEM_EXPLAIN + itemCursor;
+        msg[0].posNo = MSG_POS_EXPLAIN;
         msg[0].timer = 0;
         if (itemCursor < ITEM_1ST_MAX) {
             work[WORK_ITEM_EXPLAIN_LV + itemCursor].request = 1;
@@ -1545,11 +1580,12 @@ void cWeaponSelect::select_ITEM()
     } else {
         msg[0].msgNo = MSG_NO_ITEM_IN_LIST;
         msg[1].use = 0;
-        msg[0].posNo = 0;
+        msg[0].posNo = MSG_POS_HELP;
         msg[0].timer = 0;
     }
 }
 
+/* 0 = the character already has the item under the cursor with him. */
 int cWeaponSelect::CheckSameITEM()
 {
     s16 i;
@@ -1561,7 +1597,7 @@ int cWeaponSelect::CheckSameITEM()
     return 1;
 }
 
-/* What the item is that the cursor stands on. */
+/* The name and the explanation of the item in the place under the cursor. */
 void cWeaponSelect::DispITEM1stExplan()
 {
     s16 i;
@@ -1572,12 +1608,12 @@ void cWeaponSelect::DispITEM1stExplan()
     work[WORK_ITEM_EXPLAIN_LV_TEXT].action = SS_OFF;
     if (SELECT_PLAYER.item[itemSlot] != ITEM_EMPTY) {
         item = SELECT_PLAYER.item[itemSlot];
-        msg[0].msgNo = MSG_ITEM_NAME + item;
-        msg[0].posNo = 2;
+        msg[0].msgNo = MSG_ITEM_EXPLAIN + item;
+        msg[0].posNo = MSG_POS_EXPLAIN;
         msg[0].timer = 0;
         msg[1].use = 1;
-        msg[1].msgNo = MSG_ITEM_EXPLAIN + item;
-        msg[1].posNo = 7;
+        msg[1].msgNo = MSG_ITEM_NAME + item;
+        msg[1].posNo = MSG_POS_NAME;
         msg[1].timer = 0;
         if (item < ITEM_1ST_MAX) {
             work[WORK_ITEM_EXPLAIN_LV + item].request = 1;
@@ -1590,12 +1626,13 @@ void cWeaponSelect::DispITEM1stExplan()
         }
     } else {
         msg[0].msgNo = MSG_NO_ITEM;
-        msg[0].posNo = 0;
+        msg[0].posNo = MSG_POS_HELP;
         msg[0].timer = 0;
         msg[1].use = 0;
     }
 }
 
+/* "Engage the enemy?" */
 void cWeaponSelect::select_YES_or_NO()
 {
     if (pad.trg & SCE_PADRdown) {
@@ -1614,6 +1651,7 @@ void cWeaponSelect::select_YES_or_NO()
     }
 }
 
+/* Puts a picture somewhere else. */
 void cWeaponSelect::Setup_Cursor_Pos(u8 no, f32 x, f32 y)
 {
     VEC xywh;
@@ -1625,6 +1663,7 @@ void cWeaponSelect::Setup_Cursor_Pos(u8 no, f32 x, f32 y)
     ss_w_set_XYWH(wk, xywh);
 }
 
+/* The choice is over: the first frame gives the equipment to the battle, the second begins with the end of the screen. */
 void cWeaponSelect::exit()
 {
     s16 i;
@@ -1644,7 +1683,7 @@ void cWeaponSelect::exit()
         }
         for (i = 0; i < PLUS_ITEM_MAX; i++) {
             PlCtrl.equip[i].no = itemNo[i];
-            PlCtrl.equip[i].value = Game.data.itemLevel[SELECT_PLAYER.item[i]];
+            PlCtrl.equip[i].value = Game.data.itemLevel[SELECT_PLAYER.item[i]]; /* of an empty place too: behind the end of the list */
         }
         Game.set_plWepSet((PL_DEF_WEP_SET *)PlSelWepTbl[Game.playerNo][Game.get_plWepNo()]);
         Adx.changeStream(cADX::PURPOSE_EVENT, STREAM_START, 0, 0, 0, 100, 100.0f, 0.0f);
@@ -1746,6 +1785,7 @@ int cWeaponSelect::CheckAnimePlay()
     return 0;
 }
 
+/* The end: the screen gets dark and is given back, then come the movies in front of the battle; start skips them. */
 void cWeaponSelect::release()
 {
     s16 i;
@@ -1770,7 +1810,7 @@ void cWeaponSelect::release()
             moveStep++;
             if (isStopEvent)
                 Game.ResetIDWork();
-            for (i = 0; i < WORK_PL_MEMBER - WORK_STATUS; i++) {
+            for (i = 0; i < WORK_PL_MEMBER - WORK_STATUS; i++) { /* the numbers */
                 work[WORK_STATUS + i].request = 1;
                 work[WORK_STATUS + i].action = SS_OFF;
             }
@@ -1928,6 +1968,7 @@ void cWeaponSelect::release()
     move_ss_work();
 }
 
+/* Moves all parts, puts the pictures on the places of their sheets and makes them dark for a pause. */
 void cWeaponSelect::move_ss_work()
 {
     VEC xywh;
@@ -1996,6 +2037,7 @@ void cWeaponSelect::move_ss_work()
     }
 }
 
+/* The parts from their table. */
 void cWeaponSelect::ss_w_setup_init_data()
 {
     u16 polyNum[100];
@@ -2251,6 +2293,7 @@ void cWeaponSelect::ss_w_SetTex(SSWk *wk)
     }
 }
 
+/* A picture that is always there. */
 void cWeaponSelect::ss_w_prog_type00(SSWk *wk)
 {
     switch (wk->step) {
@@ -2348,7 +2391,8 @@ void cWeaponSelect::FadeOut_Alpha(SSWk *wk, f32 alpha)
     poly4FT[wk->polyNo]->SetRgba(rgba);
 }
 
-/* A light round the cursor: it grows and fades, again and again. */
+/* A light that grows out of a cursor and gets brighter, again and again. Without the cursor, or while that one is only kept
+   (SSWk::disp 2), it is not there. */
 void cWeaponSelect::ss_w_prog_type02(SSWk *wk)
 {
     VEC xywh[2]; /* not used */
@@ -2451,7 +2495,7 @@ int cWeaponSelect::move_widthXY(SSWk *wk)
     return rest;
 }
 
-/* A picture that gets dark and bright, again and again. */
+/* A picture that gets dark and bright, again and again: the cursor at "Yes" and "No". */
 void cWeaponSelect::ss_w_prog_type03(SSWk *wk)
 {
     if (wk->request == 1) {
@@ -2549,7 +2593,7 @@ void cWeaponSelect::ss_w_prog_type03(SSWk *wk)
     }
 }
 
-/* A picture that comes in from the right and leaves to it. */
+/* A picture that comes in from the right and leaves to it. No part has this type. */
 void cWeaponSelect::ss_w_prog_type04(SSWk *wk)
 {
     VEC xywh[2]; /* not used */
@@ -2625,7 +2669,7 @@ void cWeaponSelect::ss_w_prog_type04(SSWk *wk)
     }
 }
 
-/* The mark at the items, the weapon and the techniques that the character has on. */
+/* The tick in the lists, at the items, the weapon and the techniques that the character has with him. */
 void cWeaponSelect::ss_w_prog_type05(SSWk *wk)
 {
     int item;
@@ -2644,11 +2688,11 @@ void cWeaponSelect::ss_w_prog_type05(SSWk *wk)
                 ss_w_DrawOn(wk->polyKind, wk->polyNo);
             }
             switch (wk->kind) {
-            case 0:
+            case 0: /* the items */
             case 1:
             case 2:
                 item = SELECT_PLAYER.item[wk->kind];
-                if (item != ITEM_EMPTY && item >= itemTop && item < itemTop + LIST_ROW_MAX) {
+                if (item != ITEM_EMPTY && item >= itemTop && item < itemTop + LIST_ITEM_MAX) {
                     wk->pos.x = ITEM_EquipmentIcon_PosData[item - itemTop].x;
                     wk->pos.y = ITEM_EquipmentIcon_PosData[item - itemTop].y;
                     wk->disp = 1;
@@ -2658,11 +2702,11 @@ void cWeaponSelect::ss_w_prog_type05(SSWk *wk)
                     ss_w_DrawOff(wk->polyKind, wk->polyNo);
                 }
                 break;
-            case 3:
+            case 3: /* the weapon */
                 wk->pos.x = EquipmentIcon_PosData[SELECT_PLAYER.wepNo].x;
                 wk->pos.y = EquipmentIcon_PosData[SELECT_PLAYER.wepNo].y;
                 break;
-            case 4:
+            case 4: /* the techniques */
                 wk->pos.x = TECH_EquipmentIcon_PosData[SELECT_PLAYER.ryuha[0]].x;
                 wk->pos.y = TECH_EquipmentIcon_PosData[SELECT_PLAYER.ryuha[0]].y;
                 break;
@@ -2679,7 +2723,7 @@ void cWeaponSelect::ss_w_prog_type05(SSWk *wk)
     }
 }
 
-/* A picture that is there or not. */
+/* A weapon in the list. */
 void cWeaponSelect::ss_w_prog_type06(SSWk *wk)
 {
     VEC xywh; /* not used */
@@ -2705,7 +2749,7 @@ void cWeaponSelect::ss_w_prog_type06(SSWk *wk)
     }
 }
 
-/* The faces of the two lords and the names of the techniques. */
+/* The name of the character, and in the list those of the techniques. */
 void cWeaponSelect::ss_w_prog_type07(SSWk *wk)
 {
     VEC uv;
@@ -2734,20 +2778,20 @@ void cWeaponSelect::ss_w_prog_type07(SSWk *wk)
         h = uv[3] - uv[1];
         w = uv[2] - uv[0];
         switch (wk->kind) {
-        case 8:
+        case 8: /* the character */
         case 9:
             wk->step = SS_STEP_END;
             no = Game.selectPlayerNo;
             u = WS_type07_FaceUVData[no][0];
             v = WS_type07_FaceUVData[no][1];
             break;
-        case 10:
+        case 10: /* the enemy; no part has it */
             wk->step = SS_STEP_END;
             no = SELECT_PLAYER.lastLord[Game.mode];
             u = WS_type07_FaceUVData[no][0];
             v = WS_type07_FaceUVData[no][1];
             break;
-        case 0:
+        case 0: /* the techniques */
         case 1:
         case 2:
         case 3:
@@ -2757,7 +2801,7 @@ void cWeaponSelect::ss_w_prog_type07(SSWk *wk)
             if (SELECT_PLAYER.hasRyuha[wk->kind])
                 no = WS_type07_TechUVConvertData[Game.selectPlayerNo][wk->kind];
             else
-                no = 6;
+                no = 6; /* not learnt yet: empty */
             u = WS_type07_TechUVData[no][0];
             v = WS_type07_TechUVData[no][1];
             break;
@@ -2772,7 +2816,7 @@ void cWeaponSelect::ss_w_prog_type07(SSWk *wk)
     }
 }
 
-/* The signs of the weapons, their names and what is chosen. */
+/* What the character has with him, the signs of the elements and the name of the enemy: one of the pictures in a texture. */
 void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
 {
     VEC uv;
@@ -2814,7 +2858,7 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
                 h = uv[3] - uv[1];
                 w = uv[2] - uv[0];
                 switch (wk->kind) {
-                case 0:
+                case 0: /* the elements of the weapons to choose from */
                 case 1:
                 case 2:
                 case 3:
@@ -2830,7 +2874,7 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
                     u = WS_type08_AttributeUVData[no][0];
                     v = WS_type08_AttributeUVData[no][1];
                     break;
-                case 6:
+                case 6: /* of the weapon that he has with him */
                     no = Game.weaponData[Game.selectPlayerNo][SELECT_PLAYER.wepNo].attribute;
                     if (no == -1) {
                         wk->step = SS_STEP_OFF;
@@ -2841,7 +2885,7 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
                     u = WS_type08_AttributeUVData[no][0];
                     v = WS_type08_AttributeUVData[no][1];
                     break;
-                case 7:
+                case 7: /* and of the character */
                     no = Game.plAttr[Game.selectPlayerNo];
                     if (no == -1) {
                         wk->step = SS_STEP_OFF;
@@ -2851,15 +2895,15 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
                     u = WS_type08_AttributeUVData[no][0];
                     v = WS_type08_AttributeUVData[no][1];
                     break;
-                case 9:
+                case 9: /* the weapon that he has with him */
                     u = WS_type08_WeaponUVData[SELECT_PLAYER.wepNo][0];
                     v = WS_type08_WeaponUVData[SELECT_PLAYER.wepNo][1];
                     break;
-                case 10:
+                case 10: /* the enemy general */
                     u = WS_type08_EMNameUVData[SELECT_PLAYER.lastLord[Game.mode]][0];
                     v = WS_type08_EMNameUVData[SELECT_PLAYER.lastLord[Game.mode]][1];
                     break;
-                case 11:
+                case 11: /* the techniques */
                     no = WS_type07_TechUVConvertData[Game.selectPlayerNo][SELECT_PLAYER.ryuha[0]];
                     u = WS_type07_TechUVData[no][0];
                     v = WS_type07_TechUVData[no][1];
@@ -2951,7 +2995,7 @@ void cWeaponSelect::ss_w_prog_type09(SSWk *wk)
     }
 }
 
-/* One of the items that the character has on. */
+/* One of the items that the character has with him. */
 void cWeaponSelect::ss_w_prog_type10(SSWk *wk)
 {
     static u32 texNo;
@@ -3028,7 +3072,7 @@ void cWeaponSelect::ss_w_prog_type11(SSWk *wk)
             wk->action = SS_OFF;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
         } else {
-            wk->pos.y = itemTop * 2.6323529f + 143.0f;
+            wk->pos.y = itemTop * (179.0f / ITEM_TOP_MAX) + 143.0f;
             wk->pos.x = 554.0f;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
         }
@@ -3044,7 +3088,7 @@ void cWeaponSelect::ss_w_prog_type50(SSWk *)
 {
 }
 
-/* A number. */
+/* A number. Those of the levels in the explanation are drawn in the letters of the texts. */
 void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
 {
     VEC rgba;
@@ -3072,7 +3116,7 @@ void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
             break;
         }
         switch (wk->kind) {
-        case 0:
+        case 0: /* the status of the character */
             value = SELECT_PLAYER.level + 1;
             break;
         case 1:
@@ -3091,7 +3135,7 @@ void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
             value = Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param.defence;
             value += Game.plusTotal.defence;
             break;
-        case 5:
+        case 5: /* the levels of the weapons to choose from */
         case 6:
         case 7:
         case 8:
@@ -3099,14 +3143,14 @@ void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
         case 10:
             value = SELECT_PLAYER.weaponLevel[wk->dataNo];
             break;
-        case 30:
+        case 30: /* the level of the weapon under the cursor; rgba gets no colour here */
             value = SELECT_PLAYER.weaponLevel[weaponCursor];
             if ((wk->flag & SS_FLAG_DARK) && msg[0].fade.isOn)
                 rgba[3] = msg[0].fade.alpha;
             msgManager.drawInt(value, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, data->isRight,
                                data->digits, data->center);
             return;
-        case 11:
+        case 11: /* the weapon that he has with him */
             value = Game.weaponData[Game.selectPlayerNo][SELECT_PLAYER.wepNo].attack;
             break;
         case 12:
@@ -3115,7 +3159,7 @@ void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
         case 13:
             value = SELECT_PLAYER.wepLevel;
             break;
-        case 14:
+        case 14: /* attack of the weapons to choose from */
         case 16:
         case 18:
         case 20:
@@ -3123,7 +3167,7 @@ void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
         case 24:
             value = Game.weaponData[Game.selectPlayerNo][wk->dataNo].attack;
             break;
-        case 15:
+        case 15: /* and their defence */
         case 17:
         case 19:
         case 21:
@@ -3131,7 +3175,7 @@ void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
         case 25:
             value = Game.weaponData[Game.selectPlayerNo][wk->dataNo].defence;
             break;
-        case 26:
+        case 26: /* the level of an item that has one */
         case 27:
         case 28:
         case 29:
@@ -3154,6 +3198,7 @@ void cWeaponSelect::ss_w_prog_type51(SSWk *wk)
     }
 }
 
+/* A text. */
 void cWeaponSelect::ss_w_prog_type52(SSWk *wk)
 {
     VEC rgba;
@@ -3176,25 +3221,25 @@ void cWeaponSelect::ss_w_prog_type52(SSWk *wk)
             break;
         }
         switch (wk->kind) {
-        case 0:
+        case 0: /* the name of the weapon that he has with him; nothing turns it on */
             data = &ws_letter_pos_data[wk->dataNo];
-            msgNo = Game.selectPlayerNo * PL_WEAPON_MAX + MSG_WEAPON_EXPLAIN + SELECT_PLAYER.wepNo;
+            msgNo = Game.selectPlayerNo * PL_WEAPON_MAX + MSG_WEAPON_NAME + SELECT_PLAYER.wepNo;
             break;
-        case 1:
-            msgNo = Game.selectRoom + MSG_STAGE;
-            if (msgNo == MSG_STAGE + 16 || msgNo == MSG_STAGE + 7)
+        case 1: /* how the battle is won; two long texts have small letters */
+            msgNo = Game.selectRoom + MSG_STAGE_WIN;
+            if (msgNo == MSG_STAGE_WIN + 16 || msgNo == MSG_STAGE_WIN + 7)
                 data = &ws_letter_pos_data[wk->dataNo + 2];
             else
                 data = &ws_letter_pos_data[wk->dataNo];
             break;
-        case 2:
-            msgNo = Game.selectRoom + MSG_STAGE_2;
-            if (msgNo == MSG_STAGE_2 + 16 || msgNo == MSG_STAGE_2 + 11)
+        case 2: /* and how it is lost */
+            msgNo = Game.selectRoom + MSG_STAGE_LOSE;
+            if (msgNo == MSG_STAGE_LOSE + 16 || msgNo == MSG_STAGE_LOSE + 11)
                 data = &ws_letter_pos_data[wk->dataNo + 2];
             else
                 data = &ws_letter_pos_data[wk->dataNo];
             break;
-        case 19:
+        case 19: /* "LV" of the weapon, then of the items */
         case 20:
         case 21:
         case 22:
@@ -3202,7 +3247,7 @@ void cWeaponSelect::ss_w_prog_type52(SSWk *wk)
             data = &ws_letter_pos_data[wk->kind];
             msgNo = MSG_LV;
             break;
-        case 24:
+        case 24: /* the elements of the weapons */
         case 25:
         case 26:
         case 27:
@@ -3218,12 +3263,12 @@ void cWeaponSelect::ss_w_prog_type52(SSWk *wk)
         if ((wk->flag & SS_FLAG_DARK) && msg[0].fade.isOn)
             rgba[3] = msg[0].fade.alpha;
         msgManager.drawMsgID(msgNo, data->x + bg[wk->bgNo].oldXY[0][0], data->y + bg[wk->bgNo].oldXY[0][1], data->scaleX, data->scaleY, rgba, cIdObject::CENTER_BOTTOM, 0,
-                             0xFFFF);
+                             cMsgManager::LINE_ALL);
         break;
     }
 }
 
-/* A name that gets bright. */
+/* A name in the window with the two sides: it gets bright. */
 void cWeaponSelect::ss_w_prog_type53(SSWk *wk)
 {
     VEC rgba;
@@ -3377,6 +3422,7 @@ void cWeaponSelect::ss_auto_repeat()
     }
 }
 
+/* Gives a part the texture of another file. */
 int cWeaponSelect::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
 {
     SSWk *wk = &work[no];
@@ -3390,6 +3436,7 @@ int cWeaponSelect::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
     return 1;
 }
 
+/* How bright a picture is, 1 = as in its texture. */
 void cWeaponSelect::SetupDark(SSWk *wk, f32 rate)
 {
     VEC rgba;
@@ -3400,6 +3447,7 @@ void cWeaponSelect::SetupDark(SSWk *wk, f32 rate)
     poly4FT[wk->polyNo]->SetRgba(rgba);
 }
 
+/* The arrow that is pressed. Without one the last condition is left, which is 0. */
 int cWeaponSelect::PickupPadData()
 {
     if (padRepeat & SCE_PADLup)
@@ -3412,6 +3460,7 @@ int cWeaponSelect::PickupPadData()
         return SCE_PADLright;
 }
 
+/* The pause that makes the screen dark and bright, then the sheets. */
 void cWeaponSelect::BG_Control()
 {
     s16 i;
@@ -3464,7 +3513,7 @@ void cWeaponSelect::BG_Control()
             xy[j] = xy[j - 1];
         if (wk->request) {
             if (--wk->timer > 0)
-                return;
+                return; /* the sheets behind it wait too */
             wk->request = 0;
             if (wk->action == BG_ACTION_MOVE) {
                 wk->step = BG_STEP_MOVE;
@@ -3546,14 +3595,14 @@ void cWeaponSelect::UpdateBarStatus(u8, u8)
 {
 }
 
-/* Lets the sheets move, all but the first four one after the other. */
+/* The lines of the equipment go to the left while one of them is chosen, and come back. */
 void cWeaponSelect::SetupMoveBG(u8 kind)
 {
     s16 i;
 
     switch (kind) {
     case MOVE_BG_OUT:
-        for (i = 4; i < 8; i++) {
+        for (i = BG_EQUIP; i < BG_STATUS; i++) {
             bg[i].request = 1;
             bg[i].action = BG_ACTION_MOVE;
             bg[i].kind = BG_SLIDE_TAB_OUT;
@@ -3561,7 +3610,7 @@ void cWeaponSelect::SetupMoveBG(u8 kind)
         }
         break;
     case MOVE_BG_IN:
-        for (i = 4; i < 8; i++) {
+        for (i = BG_EQUIP; i < BG_STATUS; i++) {
             bg[i].request = 1;
             bg[i].action = BG_ACTION_MOVE;
             bg[i].kind = BG_SLIDE_TAB_IN;
@@ -3640,6 +3689,7 @@ void cWeaponSelect::MovieControl()
     }
 }
 
+/* The screen gets dark or bright, with the music and, for toRelease(), the stream of the events. */
 void cWeaponSelect::BlackOut()
 {
     enum
@@ -3740,6 +3790,7 @@ void cWeaponSelect::BlackOut()
     Draw_Poly_2d(pos, blackOut.alpha << 24);
 }
 
+/* Starts the light of one line of the menus. */
 void cWeaponSelect::SetupEffect(SSWk *wk, u32 no, s8 priority, u8 kind)
 {
     VEC pos;
@@ -3755,7 +3806,7 @@ void cWeaponSelect::SetupEffectAllOff()
 {
     s16 i;
 
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < CURSOR_EFFECT_MAX; i++)
         hideEffectID(EFFECT_CURSOR, i);
 }
 

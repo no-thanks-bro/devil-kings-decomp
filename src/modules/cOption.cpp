@@ -33,8 +33,8 @@ enum
     FILE_OPTION_FONT = 0x4CE,
     FILE_OPTION_ASCII = 0x4CF,
     FILE_OPTION_TEX = 0x4D0,
-    TEX_NO_LOAD_0 = 0x18E, /* already there */
-    TEX_NO_LOAD_1 = 0x2D3,
+    TEX_SAMPLE_OPTION = 0x18E,     /* pictures of the two finished screens in Japanese; they are in the file, */
+    TEX_SAMPLE_KEY_CONFIG = 0x2D3, /* but the game does not show them */
     BGM_OPTION = 3,
     SE_CURSOR = 0,
     SE_CANCEL = 2,
@@ -172,7 +172,9 @@ static OPTION_MSG_POS f_OptionMsg[OPTION_MSG_MAX] = {
     { 18, 270.0f, 247.0f, 1.0f, 1.0f, { 192.0f, 192.0f, 192.0f, 128.0f } },
 };
 
+/* The stripe of cIdPolyOption_Select for each line: a line is left free in front of the last one */
 int f_SelectPosTable2_option[cOption::OPTION_MAX] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11 };
+/* Music, sounds, voices */
 static BLOCK_BAR_POS f_BlockBarPos[BAR_MAX] = {
     { 190.0f, 147.0f, 1.0f },
     { 190.0f, 171.0f, 1.0f },
@@ -205,8 +207,10 @@ VEC f_SelectPos2_Confirm[2] = {
 };
 
 f32 f_TextMargin_Confirm[2] = { 0.0f, 8.0f };
+/* 60 frames from dark to bright */
 static CURSOR_BLINK f_CursorBlink = { 31.75f, 127.0f, 127.0f, 31.75f, 1.5875f, 0.0f };
 static f32 f_FadeEndTime = 30.0f; /* not used */
+/* cOption::KEY_ATTACK to KEY_CAMERA_2; the camera has two buttons */
 static KEY_CONFIG f_KeyConfig[cIdPolyOption_KeyConfig::BUTTON_MAX] = {
     { cPadCheck::BUTTON_ATTACK, 0 },
     { cPadCheck::BUTTON_ATTACK_2, 0 },
@@ -325,7 +329,7 @@ top:
         confirmPoly.fadePoly->SetPriority(1);
         confirmPoly.fadePoly->SetAlpha(fadeAlpha);
         confirmPoly.fadePoly->DrawOn();
-        if (action.getFrame() >= 2.0f) {
+        if (action.getFrame() >= 2.0f) { /* it stays dark for two frames */
             isEnd = 1;
             release();
             Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
@@ -397,13 +401,14 @@ void cOption::init()
     Adx.changeStream(cADX::PURPOSE_BGM, BGM_OPTION, 0, 0, 0, 100, 100.0f, 0.0f);
 }
 
+/* Gives the pictures of the file to the groups. */
 void cOption::setIDPoly()
 {
     u32 i;
 
     loadID.load(FILE_OPTION_ID);
-    loadID.setNoLoadTexture(TEX_NO_LOAD_0);
-    loadID.setNoLoadTexture(TEX_NO_LOAD_1);
+    loadID.setNoLoadTexture(TEX_SAMPLE_OPTION);
+    loadID.setNoLoadTexture(TEX_SAMPLE_KEY_CONFIG);
     loadID.settingTexManager(&texManager, true);
     for (i = 0; i < cIdPolyOption_Common::PART_MAX; i++)
         commonPoly.partPoly[i]->setPoly(&loadID.getPolyDataID(i)->poly);
@@ -444,6 +449,7 @@ void cOption::release()
     commonRelease();
 }
 
+/* The options appear out of the dark. */
 int cOption::move_Fade()
 {
     f32 rate = (f_FadeTime - action.getFrame()) / f_FadeTime;
@@ -459,6 +465,7 @@ int cOption::move_Fade()
     return 0;
 }
 
+/* The screen gets dark with what is on it: fadeEndAction. */
 int cOption::move_Fade_end()
 {
     cActionCtrl *ctrl = &action;
@@ -611,6 +618,7 @@ void cOption::_draw_Option()
     DRAW_OPTION_MSG(off);
 }
 
+/* Up and down choose a line, left and right change it at once; cross opens the lines that have a screen of their own. */
 int cOption::move_Option()
 {
     cActionCtrl *ctrl = &action;
@@ -737,14 +745,14 @@ void cOption::update_KeyConfig()
 {
     nowList = &keyConfigList;
     nowList->setListLoop(true);
-    nowList->initSelect_Switch(0, true);
-    nowList->initSelect_Switch(1, true);
-    nowList->initSelect_Switch(2, true);
-    nowList->initSelect_Switch(3, true);
-    nowList->initSelect_Switch(4, true);
-    nowList->initSelect_Switch(5, true);
-    nowList->initSelect_Switch(6, true);
-    nowList->initSelect_Switch(7, true);
+    nowList->initSelect_Switch(KEY_ATTACK, true);
+    nowList->initSelect_Switch(KEY_ATTACK_2, true);
+    nowList->initSelect_Switch(KEY_SPECIAL, true);
+    nowList->initSelect_Switch(KEY_JUMP, true);
+    nowList->initSelect_Switch(KEY_BOOST, true);
+    nowList->initSelect_Switch(KEY_GUARD, true);
+    nowList->initSelect_Switch(KEY_CAMERA, true);
+    nowList->initSelect_Switch(KEY_CAMERA_2, true);
     nowList->initSelect_Switch(KEY_DEFAULT, true);
     for (u32 i = 0; i < cIdPolyOption_KeyConfig::BUTTON_MAX; i++) {
         u32 no = 0xFFFFFFFF;
@@ -779,6 +787,7 @@ void cOption::update_KeyConfig()
     }
 }
 
+/* The screen with the buttons. */
 void cOption::init_KeyConfig()
 {
     commonPoly.resume();
@@ -802,6 +811,7 @@ void cOption::_draw_KeyConfig()
         DRAW_OPTION_MSG(&f_KeyConfigMsg[i]);
 }
 
+/* The button that the player presses goes to the line under the cursor, so only start leads back. */
 int cOption::move_KeyConfig()
 {
     cActionCtrl *ctrl = &action;
@@ -881,6 +891,7 @@ int cOption::move_KeyConfig()
     return 0;
 }
 
+/* The question, with "No" chosen. */
 void cOption::init_Confirm()
 {
     commonPoly.resume();

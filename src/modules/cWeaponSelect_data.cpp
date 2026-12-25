@@ -4,7 +4,9 @@
 #include "AtariCtrl.h"
 #include "cWeaponSelect.h"
 
-/* The parts of the screen: its picture, type, kind, time, PolyData, sheet and SS_FLAG */
+/* The parts of the screen, in the order of cWeaponSelect::WORK_NO: SS_POLY_KIND, type, kind, the frames until it appears,
+   PolyData, sheet and SS_FLAG. A text of the type 52 has a row of ws_letter_pos_data in place of the PolyData, a number
+   that of the weapon or the item. */
 SSPolyData weapon_select_poly_data[] = {
     { SS_POLY_4FT, 0, 0, 0, 0, 0, 0xB },
     { SS_POLY_4FT, 1, 0, 0, 1, 0, 0xB },
@@ -219,7 +221,8 @@ SSPolyData weapon_select_poly_data[] = {
     { SS_POLY_END, 255, 255, 255, 0, 11, 0 }
 };
 
-/* targetX, targetY, speedX, addX, speedY, addY */
+/* The places in the lists of the items (12), the weapons (6) and the techniques (8): targetX, targetY, speedX, addX, speedY,
+   addY. Only the places are used, for the cursors. */
 SSMoveData ws_type04_speed_data[] = {
     { 557.0f, 125.0f, -36.0f, -4.0f, 0.0f, 0.0f },
     { 616.0f, 125.0f, -36.0f, -4.0f, 0.0f, 0.0f },
@@ -249,6 +252,7 @@ SSMoveData ws_type04_speed_data[] = {
     { 671.0f, 231.0f, -36.0f, -4.0f, 0.0f, 0.0f }
 };
 
+/* How a sheet goes and comes back: BG_SLIDE */
 SSMoveData ws_BG_speed_data[] = {
     { -300.0f, 0.0f, -36.0f, -4.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 36.0f, 4.0f, -0.0f, -0.0f },
@@ -258,7 +262,7 @@ SSMoveData ws_BG_speed_data[] = {
     { 0.0f, 0.0f, 12.0f, 4.0f, -0.0f, -0.0f }
 };
 
-/* Where the texts stand: SSWk::kind of type 52 */
+/* Where the texts of the type 52 stand: rows 14 to 18 by SSWk::dataNo, from 19 on by SSWk::kind */
 SSLetterData ws_letter_pos_data[] = {
     { 120.0f, 434.0f, 1.0f, 1.0f, 0 },
     { 320.0f, 434.0f, 1.0f, 1.0f, 0 },
@@ -293,7 +297,7 @@ SSLetterData ws_letter_pos_data[] = {
     { 360.0f, 380.0f, 1.0f, 1.0f, 0 }
 };
 
-/* Where the messages stand */
+/* Where the texts of cWeaponSelect::msg stand */
 SSLetterData ws_msg_pos_data[] = {
     { 34.0f, 398.0f, 1.0f, 1.0f, 0 },
     { 140.0f, 412.0f, 1.0f, 1.0f, 0 },
@@ -305,7 +309,7 @@ SSLetterData ws_msg_pos_data[] = {
     { 132.0f, 368.0f, 1.0f, 1.0f, 0 }
 };
 
-/* Where the numbers stand: SSWk::kind of type 51 */
+/* Where the numbers stand, by SSWk::kind of the type 51: x, y, size, colour, right end, digits, center, priority, pictures */
 SSNumberData ws_numerical_pos_data[] = {
     { 70.0f, 59.0f, 0.8f, 0.8f, 0, true, 2, 0x20, 4, 2 },
     { 207.0f, 59.0f, 0.8f, 0.8f, 0, true, 0, 0x20, 4, 1 },
@@ -340,7 +344,7 @@ SSNumberData ws_numerical_pos_data[] = {
     { 410.0f, 369.0f, 1.0f, 1.0f, 0, true, 2, 0x20, 4, 2 }
 };
 
-/* The colours of the texts and numbers */
+/* The colours of the texts and numbers; only the first one is used */
 f32 ws_letter_color_data[][4] = {
     { 150.0f, 150.0f, 150.0f, 127.0f },
     { 96.0f, 96.0f, 196.0f, 128.0f },
