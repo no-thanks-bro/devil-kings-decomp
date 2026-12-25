@@ -404,7 +404,8 @@ void cRoomResult::init()
     Adx.changeStream(cADX::PURPOSE_BGM, cADX::STREAM_MENU, 0, 0, 0, 100, 100.0f, 0.0f);
 }
 
-/* The territories of Shingen are in two parts: the winner gets only the part in which he has a territory himself. */
+/* When Shingen escapes: his territories are in two parts, and the winner gets only the part in which he has a territory
+   himself. Returns 1 if they are divided. */
 int cRoomResult::CheckTAKEDA()
 {
     if (SELECT_PLAYER.lastLord[Game.mode] != LORD_SHINGEN || !Game.lordEscapes)
@@ -773,7 +774,7 @@ void cRoomResult::score_move()
         break;
     case SCORE_APPEAR:
         switch (moveSubStep) {
-        case 0: /* after a short time the list, the level and the bar start to appear */
+        case 0: /* after a short time the heading, the face, the level and the bar start to appear */
             if (--timer < 0) {
                 moveSubStep++;
                 timer = 30;
@@ -1813,7 +1814,7 @@ void cRoomResult::FadeOut_Alpha(SSWk *wk, f32 alpha)
     poly4FT[wk->polyNo]->SetRgba(rgba);
 }
 
-/* An image that gets darker and brighter in turn: the button in the window. */
+/* An image that gets darker and brighter in turn: the red mark behind "Next" in the window. */
 void cRoomResult::ss_w_prog_type02(SSWk *wk)
 {
     if (wk->request == 1) {

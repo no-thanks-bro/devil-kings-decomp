@@ -32,7 +32,7 @@ public:
         MOVE_MENU_INIT = 10,
         MOVE_MENU = 11,         /* the stroke moves out to the left, then the player chooses */
         MOVE_END = 12,          /* fades to black; another part of the game follows */
-        MOVE_PLAY_DEMO_REQ = 13, /* a movie that explains the game, then back to the menu */
+        MOVE_PLAY_DEMO_REQ = 13, /* the movie of "Play Demo", then back to the menu */
         MOVE_PLAY_DEMO = 14,
         MOVE_PLAY_DEMO_END = 15
     };
@@ -40,7 +40,7 @@ public:
     {
         ITEM_STORY = 0,     /* "Conquest" */
         ITEM_FREE = 1,      /* "Free Battle" */
-        ITEM_PLAY_DEMO = 2, /* a movie that explains the game */
+        ITEM_PLAY_DEMO = 2, /* "Play Demo": the movie syuu_ply.sfd */
         ITEM_GALLERY = 3,
         ITEM_OPTION = 4,
         ITEM_MAX = 5
@@ -59,7 +59,7 @@ public:
         POLY_OPTION_ON = 8,
         POLY_TITLE = 9,
         POLY_START = 10,
-        POLY_COPYRIGHT = 11, /* the first half of the line under the title */
+        POLY_COPYRIGHT = 11, /* the first half of the line at the bottom */
         POLY_BRUSH_LEFT = 12,
         POLY_BRUSH = 13,
         POLY_BRUSH_RIGHT = 14,

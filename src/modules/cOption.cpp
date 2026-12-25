@@ -41,7 +41,7 @@ enum
     POLY_OPTION_HELP = 28,
     POLY_OPTION_OK = 29,
     POLY_OPTION_BACK = 30,
-    POLY_BGM_BAR = 31, /* one lit and one unlit block of a bar */
+    POLY_BGM_BAR = 31, /* an empty and a full block of a bar */
     POLY_SE_BAR = 41,
     POLY_TITLE_OPTION = 51,
     POLY_TITLE_KEY_CONFIG = 52,

@@ -429,7 +429,7 @@ u8 TresureType01Data[2][3][6] = {
     }
 };
 
-/* As TresureType01Data, for the highest difficulty: by the lot that was drawn; the number of battles makes no difference */
+/* As TresureType01Data, for DIFFICULTY_EXTRA ("Random"): by the lot that was drawn; the number of battles makes no difference */
 u8 TresureType02Data[2][7][6] = {
     {
         { 0, 0, 0, 0, 0, 0 },

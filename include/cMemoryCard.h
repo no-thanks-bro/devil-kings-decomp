@@ -20,7 +20,7 @@ extern SSLetterData mc_letter_pos_data[];
 extern SSNumberData mc_numerical_pos_data[];
 extern f32 mc_letter_color_data[][4];
 
-extern u8 FirstCountryNum[]; /* the territory in which each character starts */
+extern u8 FirstCountryNum[]; /* the number of territories with which each character starts */
 
 /* Saving and loading. */
 class cMemoryCard : public cIdBase

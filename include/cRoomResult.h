@@ -30,7 +30,7 @@ public:
     /* moveStep while the step is STEP_MAIN: move() */
     enum MOVE_STEP
     {
-        MOVE_APPEAR = 0,   /* the boxes appear one after another, then the button prompt */
+        MOVE_APPEAR = 0,   /* the boxes appear one after another, then the text MSG_OPEN_BOX */
         MOVE_OPEN = 1,     /* the button was pressed: each box gets the time at which it opens */
         MOVE_SHOW = 2,     /* when all are open, the cursor appears */
         MOVE_CURSOR = 3,
@@ -122,13 +122,13 @@ public:
     /* The indices in work[], with the text in the images */
     enum WORK_NO
     {
-        WORK_BOARD = 2,          /* 4: the wooden boards at the top and at the bottom */
-        WORK_WEAPON = 6,         /* the image of the selected treasure */
+        WORK_BOARD = 2,          /* 4: the strips of paper at the top and at the bottom; the last two are not visible */
+        WORK_WEAPON = 6,         /* the image of the selected treasure, if it is a weapon */
         WORK_SPOILS_HEADING = 8,  /* "Spoils of War" */
         WORK_BUTTON = 9,
         WORK_BOX = 10,           /* 30 */
         WORK_BOX_WEAPON = 40,    /* 30: their contents */
-        WORK_ITEM = 70,          /* as WORK_WEAPON */
+        WORK_ITEM = 70,          /* the same, if it is an item or experience */
         WORK_MSG_BACK = 71,       /* 2: behind the text at the bottom */
         WORK_CURSOR = 73,
         WORK_HELP_OPEN = 74,     /* "Open" */
@@ -215,7 +215,7 @@ public:
     void Correct_TotalScorePos();
     int SearchTargetLevel();
     f32 Setup1stExpBar(u32, u8);
-    void Setup_Cursor_Pos(u8, f32, f32); /* return type ? */
+    void Setup_Cursor_Pos(u8, f32, f32);
     void exit();
     int CheckMissionAccomplishment();
     int CheckExtraStage(u16);
@@ -354,8 +354,8 @@ public:
     int tresureExp;                /* 0xF524: the experience for both */
     EQUIP_EXP equipExp[PLUS_ITEM_MAX]; /* 0xF528 */
     u32 boxNum;                    /* 0xF540: number of ordinary boxes; the rare ones follow them */
-    u32 rareBoxNum;                /* 0xF544 */
-    u32 allBoxNum;                 /* 0xF548 */
+    u32 rareBoxNum;                /* 0xF544: number of rare boxes found */
+    u32 allBoxNum;                 /* 0xF548: both */
     u8 tresureState[TRESURE_MAX];  /* 0xF54C: TRESURE_STATE */
     u8 field_0xf56a[2];            /* 0xF56A: not used */
     s16 openRest;                  /* 0xF56C: number of boxes that still have to appear, then to open; in SCORE_COUNT: 1 = all numbers are shown */
@@ -370,7 +370,7 @@ public:
     u16 levelMsgNo;                /* 0xF612: index of the text shown */
     int restCountry;               /* 0xF614: see CheckTAKEDA(): the territories that remain with Shingen */
     int takenCountry;              /* 0xF618: the territories of Shingen that go to the winner */
-    u8 isAborted;                  /* 0xF61C: 1 = ended by toRelease(): the voice fades out too, and the data goes back to the last saved state */
+    u8 isAborted;                  /* 0xF61C: 1 = ended by toRelease(): STREAM_EVENT fades out too, and the data goes back to the last saved state */
     u8 extraStage;                 /* 0xF61D: PLAYER_STATUS::extraStage at the start */
     u8 field_0xf61e[0x2];          /* 0xF61E: padding */
     /* size 0xF620 */

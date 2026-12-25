@@ -12,8 +12,8 @@
 #include "sub_mori.h"
 #include "vec.h"
 
-/* The images that are always visible: the background (0) and the images on it, 4 to 15 a stripe behind each line of
-   the list. They have the numbers of the file. */
+/* The images that are always switched on: the background (0) and the images on it, 4 to 15 a stripe behind each position
+   of the list; 1 and 2 are empty. They have the numbers of the file. */
 class cIdPolyOption_Common : public cIdPolyGroup
 {
 public:

@@ -10,7 +10,7 @@
 class cIdPoly4F;
 class cIdPoly4FT;
 
-/* The gallery: the characters already met, the movies already seen and the music. */
+/* The gallery: the profiles of the characters, the movies and the music, each shown as ??? until it is unlocked. */
 class cGallery : public cIdBase
 {
 public:
@@ -39,7 +39,7 @@ public:
     {
         DEFAULT_INIT = 0,
         DEFAULT_MAIN = 1,
-        DEFAULT_DECIDE = 2, /* the chosen line folds up */
+        DEFAULT_DECIDE = 2, /* MENU_POLY_LIGHT of the chosen line folds up; nothing of it is visible */
         DEFAULT_NEXT = 3,
         DEFAULT_FADE_IN = 4,
         DEFAULT_EXIT = 15,
@@ -220,7 +220,7 @@ public:
     int routine_1;                 /* 0x534: GALLERY_R1 */
     int routine_2;                 /* 0x538: GALLERY_R2 */
     int routine_1_old;             /* 0x53C: the screen that was open when toRelease() was called, for release() */
-    u8 isMsgLoaded;                /* 0x540: 1 = the texts and the textures of loadManager are loaded */
+    u8 isMsgLoaded;                /* 0x540: 1 = msgManager and loadManager are in use: from before the loading until the release */
     s8 isEnd;                      /* 0x541 */
     s8 menuNo;                     /* 0x542: the selected line of the menu */
     s8 cursor;                     /* 0x543: the selected row of a list */
@@ -232,7 +232,7 @@ public:
     u8 isBgmRequest;               /* 0x548: 1 = the music of the menu shall start */
     u8 isBackFromIllust;           /* 0x549 */
     s8 voiceNo;                    /* 0x54A */
-    s8 repeatNum;                  /* 0x54B: number of repeats while a button is held, up to 3 */
+    s8 repeatNum;                  /* 0x54B: how often the held button has counted, the first press included, up to 3 */
     s8 musicNo;                    /* 0x54C: the row that is playing, -1 = none */
     u16 pad;                       /* 0x54E: JOY */
     u16 padRepeatTimer;            /* 0x550 */
@@ -241,7 +241,7 @@ public:
     s16 arrowTimer;                /* 0x556: frames until the arrows are dark again */
     int loadNo;                    /* 0x558: the character whose small images are being loaded */
     u32 bgmNo;                     /* 0x55C */
-    f32 barStep;                   /* 0x560: distance the bar moves per row */
+    f32 barStep;                   /* 0x560: distance the bar moves per row or page */
     int timer;                     /* 0x564 */
     int voiceKind;                 /* 0x568: VOICE_KIND */
     int voiceCharaNo;              /* 0x56C: LORD */
@@ -267,7 +267,7 @@ public:
     f32 alphaSpeed;                /* 0xB58 */
     cIdPoly4FT *poly[POLY_MAX];    /* 0xB5C */
     cIdPoly4F *fadePoly;           /* 0xC5C: covers the screen */
-    VEC xywhKeep;                  /* 0xC60: the position of an image before it moved */
+    VEC xywhKeep;                  /* 0xC60: position and size of an image before it grows or folds up */
     VEC fadeRgba;                  /* 0xC70 */
     /* size 0xC80 */
 };

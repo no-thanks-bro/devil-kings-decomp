@@ -1,4 +1,5 @@
-/* The gallery: the profiles of the characters with their illustrations and voices, the movies, the music and the stages. */
+/* The gallery: the profiles of the characters with their illustrations and voices, the movies, the music and the stages.
+   The screens of the stages are never reached. */
 #include "cGallery.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -122,7 +123,7 @@ enum
 {
     MENU_POLY_LINE = 6,     /* four of each, but only three are used */
     MENU_POLY_LINE_ON = 10, /* lit: the selected one */
-    MENU_POLY_LIGHT = 14,
+    MENU_POLY_LIGHT = 14,  /* not visible: this part of the texture is empty */
     MENU_POLY_CURSOR = 18, /* only three: copies that MPoly makes grow and fade out */
     MENU_POLY_MAX = 21
 };
@@ -159,7 +160,7 @@ enum
     PROFILE_POLY_ONE = 50, /* for characters with only one illustration */
     PROFILE_POLY_ONE_ON = 51,
     PROFILE_POLY_ONE_SMALL = 52,
-    PROFILE_POLY_NORMAL = 34, /* the images from here on are hidden when the list opens */
+    PROFILE_POLY_NORMAL = 34, /* the images from here on are switched on later, when they are needed */
     PROFILE_POLY_MAX = 53
 };
 
@@ -207,7 +208,7 @@ enum
     MUSIC_POLY_ROW = 14,
     MUSIC_POLY_NO_10 = 31,
     MUSIC_POLY_NO_1 = 39,
-    MUSIC_POLY_EFFECT = 47, /* a copy of each row that grows while the music of the row plays */
+    MUSIC_POLY_EFFECT = 47, /* a copy of each row that grows and fades out while the music of the row plays */
     MUSIC_POLY_EFFECT_NOW = MUSIC_POLY_EFFECT + 1, /* the copy of the selected row, which is larger */
     MUSIC_POLY_MAX = 55
 };
@@ -1154,7 +1155,7 @@ void cGallery::Gallery_Profile()
             waitCount = 2;
         }
         break;
-    case PROFILE_UNLOAD: /* releases the list: the illustrations need its memory */
+    case PROFILE_UNLOAD: /* releases the list */
         if (waitCount) {
             waitCount--;
         } else if (loadManager.release()) {
@@ -1779,7 +1780,7 @@ void cGallery::Gallery_Music()
         poly[i]->update();
 }
 
-/* Puts the copies of all rows (MUSIC_POLY_EFFECT) back to their size in the menu file. */
+/* Hides the copies of all rows (MUSIC_POLY_EFFECT) and puts them back to full size and opacity. */
 void cGallery::reset_effect_music()
 {
     VEC rgba = { 127.0f, 127.0f, 127.0f, 127.0f };
@@ -2722,8 +2723,8 @@ int cGallery::check_LockProfile(s8 no)
     return Gallery_CheckClearStage(stage);
 }
 
-/* While a button is held, the cursor waits at last, the row at the end of the list in this direction (-1 = none).
-   Returns 1 when the cursor may move. */
+/* While a button is held, the cursor waits before the first repeat, and at last, the row at the end of the list in this
+   direction (-1 = none). Returns 1 when the cursor may move. */
 int cGallery::check_CursolStop(s8 last)
 {
     if (repeatNum == 2) {

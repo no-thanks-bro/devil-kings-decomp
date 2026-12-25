@@ -257,7 +257,7 @@ static u8 *icon0 = NULL;
 static u8 *icon1 = NULL;
 static u8 *icon2 = NULL;
 
-/* When the layers begin to move: in, out */
+/* When the layers begin to move: out, in */
 u16 MC_MoveBGTimeData[2][9] = { 0 };
 
 /* Positions of the cursor: at "Yes", "No" and "Next" */
@@ -273,7 +273,7 @@ int HistoryMaskData[PLAYER_MAX] = {
     0x0100, 0x0224, 0x4499, 0x0800, 0x1000, 0x22000, 0x4499, 0x8040
 };
 
-/* The territory in which each character begins */
+/* The number of territories with which each character starts */
 u8 FirstCountryNum[PLAYER_MAX] = { 3, 1, 2, 3, 3, 2, 1, 3, 1, 2, 3, 1, 1, 1, 3, 1 };
 
 SSWk ss_w[WORK_NUM];
@@ -282,7 +282,7 @@ static u8 iconSys[ICON_SYS_SIZE] __attribute__((aligned(64)));
 u8 exit_status;
 u8 disp_next; /* 1 = "Next" is shown */
 u8 mc_system_processing; /* 1 = saving or loading is finished, see exit_status */
-int menu_cursor[2]; /* MENU_CURSOR: the selected answer, and the one that is shown */
+int menu_cursor[2]; /* MENU_CURSOR: the selected answer, and the one of the previous frame */
 u8 cursor_move;
 u8 load_status;
 u8 save_status;
@@ -687,10 +687,10 @@ int cMemoryCard::UnlockPlayer()
     return 0;
 }
 
-/* Nobody calls it. 1 = every character but Tadakatsu has won the war, for the first time. */
+/* Nobody calls it. 1 = every character but Tadakatsu has won the war. */
 int cMemoryCard::CheckAllClear()
 {
-    if (Game.data.usablePlayer & (1 << LORD_TADAKATSU)) /* not the bit that unlocks him */
+    if (Game.data.usablePlayer & (1 << LORD_TADAKATSU)) /* never set: the bit that unlocks him is USABLE_TADAKATSU */
         return 0;
     for (s16 i = 0; i < PLAYER_MAX; i++) {
         if (i != LORD_TADAKATSU && !Game.CheckEndingData(i, ENDING_ANY))
@@ -1425,7 +1425,7 @@ void cMemoryCard::exit()
     move_ss_work();
 }
 
-/* Fades the screen to black, then releases everything. */
+/* Frees the icons, fades the screen to black, then releases everything else. */
 void cMemoryCard::release()
 {
     s16 i;
@@ -2196,7 +2196,7 @@ void cMemoryCard::ss_w_prog_type49(SSWk *)
 {
 }
 
-/* A text that can take letterAlpha. */
+/* A text that fades with letterFade. */
 void cMemoryCard::ss_w_prog_type50(SSWk *wk)
 {
     SSLetterData *data = &mc_letter_pos_data[wk->kind];
