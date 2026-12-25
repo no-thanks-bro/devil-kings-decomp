@@ -139,13 +139,13 @@ public:
     } wk;                  /* 0x210 */
     MTX camMat;            /* 0x2F10: where the camera is, and its angle around the height */
     VEC camPos;            /* 0x2F50: under the camera when the effect began */
-    int field_0x2f60[3];   /* 0x2F60 */
+    int field_0x2f60[3];   /* 0x2F60: only set to 0 */
     int timer;             /* 0x2F6C: frames since the beginning */
     f32 timerF;            /* 0x2F70: the same */
     int groupNum;          /* 0x2F74: so many of wk are used */
     int pieceNum;          /* 0x2F78 */
     int layerNum;          /* 0x2F7C */
-    int field_0x2f80;      /* 0x2F80 */
+    int field_0x2f80;      /* 0x2F80: only set to 0 */
     u16 withCamera;        /* 0x2F84: the pieces go with the camera */
     u16 fixHeight;         /* 0x2F86: baseHeight is used */
     f32 baseHeight;        /* 0x2F88: of the pieces, in place of the height of the camera */

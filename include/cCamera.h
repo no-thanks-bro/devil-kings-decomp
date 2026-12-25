@@ -330,20 +330,20 @@ public:
     MTX worldScreen;                    /* 0x130: from the world to the screen */
     MTX worldClip;                      /* 0x170: from the world to a box from -1 to 1 that is larger than the picture, for clipping */
     /* numbers that initialize() sets; of these only attackAhead is read */
-    f32 field_0x1b0;                    /* 0x1B0 */
-    f32 field_0x1b4;                    /* 0x1B4 */
-    f32 field_0x1b8;                    /* 0x1B8 */
-    f32 field_0x1bc;                    /* 0x1BC */
-    f32 field_0x1c0;                    /* 0x1C0 */
-    f32 field_0x1c4;                    /* 0x1C4 */
-    f32 field_0x1c8;                    /* 0x1C8 */
-    f32 field_0x1cc;                    /* 0x1CC */
-    f32 field_0x1d0;                    /* 0x1D0 */
-    f32 field_0x1d4;                    /* 0x1D4 */
-    f32 field_0x1d8;                    /* 0x1D8 */
+    f32 field_0x1b0;                    /* 0x1B0: only set to -3.5 */
+    f32 field_0x1b4;                    /* 0x1B4: only set to 8.5 */
+    f32 field_0x1b8;                    /* 0x1B8: only set to -1 */
+    f32 field_0x1bc;                    /* 0x1BC: only set to 5.5 */
+    f32 field_0x1c0;                    /* 0x1C0: only set to 5 */
+    f32 field_0x1c4;                    /* 0x1C4: only set to 0 */
+    f32 field_0x1c8;                    /* 0x1C8: only set to 0 */
+    f32 field_0x1cc;                    /* 0x1CC: only set to 5 */
+    f32 field_0x1d0;                    /* 0x1D0: only set to 0 */
+    f32 field_0x1d4;                    /* 0x1D4: only set to -4 */
+    f32 field_0x1d8;                    /* 0x1D8: only set to 0 */
     f32 attackAhead;                    /* 0x1DC: added to ahead while the player strikes, always 0 */
-    f32 field_0x1e0;                    /* 0x1E0 */
-    f32 field_0x1e4;                    /* 0x1E4 */
+    f32 field_0x1e0;                    /* 0x1E0: only set to 0 */
+    f32 field_0x1e4;                    /* 0x1E4: only set to 0 */
     int isFixed;                        /* 0x1E8: a ride moves it, not the player */
     int isBackRot;                      /* 0x1EC: the button that turns it behind the player */
     int reqBackRot;                     /* 0x1F0: the same without the button */
