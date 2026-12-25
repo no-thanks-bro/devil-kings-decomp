@@ -13,7 +13,9 @@ Compared:
   - the size with config/classes.csv, exact where it says `yes`, else at least that; `/* size 0x.. */` in the header too;
   - the virtual table: every entry, with the name of the function (this includes its parameters and `const`);
   - the base class, by the type_info function;
-  - each inline function with the game's code, and their order;
+  - each inline function with the game's code, and their order. The game has one copy of each function, from one unit.
+    The compiler does not write them in the same order in every unit. So a header of another unit may have one function in
+    another place, if the header of the unit that the copies come from (config/functions.csv) gives the game's order;
   - every declared function of a class: a function of that name is in the game.
 A class with virtual functions has no other inline functions than those in the game: the compiler writes all of them.
 """
@@ -147,6 +149,21 @@ def original(nm, _memo={}):
     return _memo[nm]
 
 
+def unit_of(sym, _memo={}):
+    """The unit that the copy of a function in the main program comes from."""
+    if not _memo:
+        with open(os.path.join(ROOT, 'config', 'functions.csv'), newline='') as f:
+            for r in csv.DictReader(f):
+                if r['image'] == 'main':
+                    _memo[r['name']] = r['unit']
+    return _memo.get(sym)
+
+
+def out_of_order(l):
+    """The first place of [(address, function)] that is not in the game's order, or None."""
+    return next((k for k in range(1, len(l)) if l[k][0] < l[k - 1][0]), None)
+
+
 def is_virtual(name, _memo=set()):
     if not _memo:
         for nm in im.names():
@@ -155,8 +172,10 @@ def is_virtual(name, _memo=set()):
 
 
 def check(name):
-    """(header, [contradictions], [open points], Counter)"""
+    """(header, [contradictions], [open points], Counter, {class: its functions here, when they are in the game's order},
+    [(class, unit of the game's copies, functions, contradiction if that unit does not give the game's order)])"""
     bad, todo, n = [], [], collections.Counter()
+    in_order, other = {}, []
     p = os.path.join(ROOT, 'include', name + '.h')
     with open(p, encoding='utf-8') as f:
         text = f.read()
@@ -170,7 +189,7 @@ def check(name):
         r = cc.compile(cc.rel(src))
     except cc.CompileError as e:
         errors = [x for x in str(e).split('\n') if re.match(r'\S+:\d+: (?!warning)', x)]
-        return name, ['%s.h does not compile:\n    ' % name + '\n    '.join(errors[:6] or str(e).split('\n')[:9])], [], n
+        return name, ['%s.h does not compile:\n    ' % name + '\n    '.join(errors[:6] or str(e).split('\n')[:9])], [], n, in_order, other
     o = objcmp.Obj(r.obj)
     n['headers'] += 1
     for i, c in enumerate(cs):
@@ -226,13 +245,22 @@ def check(name):
             if p_ and p_.cls and at[0][0] == 'main':
                 order.setdefault(p_.cls, []).append((at[0][1], sym))
     for c, l in order.items():
-        k = next((k for k in range(1, len(l)) if l[k][0] < l[k - 1][0]), None)
-        if k:
-            bad.append('%s: %s stands behind %s, in the game before it' % (c, D.demangle(l[k][1]), D.demangle(l[k - 1][1])))
+        k = out_of_order(l)
+        funcs = {s for _, s in l}
+        if k is None:
+            in_order[c] = funcs
+            continue
+        text_ = '%s: %s stands behind %s, in the game before it' % (c, D.demangle(l[k][1]), D.demangle(l[k - 1][1]))
+        units = {unit_of(s) for s in funcs}
+        unit = units.pop() if len(units) == 1 else None
+        if unit and unit != name and any(out_of_order(l[:i] + l[i + 1:]) is None for i in range(len(l))):
+            other.append((c, unit, funcs, text_))
+        else:
+            bad.append(text_)
     for m in re.finditer(r'^\s*(inline .*?); /\* inline, not written yet(?:, return type \?)? \*/', text, re.M):
         n['inline functions without a body'] += 1
         todo.append('%s: %s' % (name, m[1]))
-    return name, bad, todo, n
+    return name, bad, todo, n, in_order, other
 
 
 def main():
@@ -245,8 +273,11 @@ def main():
         sorted(x[:-2] for x in os.listdir(os.path.join(ROOT, 'include')) if x.endswith('.h') and x != 'include_asm.h')
     sizes(), places(''), is_virtual('')
     total, wrong = collections.Counter(), 0
+    in_order, other = {}, []
     with heavy.places(500, 'check_headers.py'):
-        for name, bad, todo, n in heavy.run(check, names):
+        for name, bad, todo, n, seen, elsewhere in heavy.run(check, names):
+            in_order[name] = seen
+            other += elsewhere
             total += n
             wrong += len(bad)
             for x in bad:
@@ -254,6 +285,14 @@ def main():
             if a.v:
                 for x in todo:
                     print('open: ' + x)
+    for c, unit, funcs, text in other:
+        if unit not in in_order and os.path.exists(os.path.join(ROOT, 'include', unit + '.h')):
+            in_order[unit] = check(unit)[4]
+        if funcs <= in_order.get(unit, {}).get(c, set()):
+            total['classes with a function in another place than in the unit of the game\'s copy'] += 1
+        else:
+            wrong += 1
+            print(text)
     with open(os.path.join(OUT, 'wrong.txt'), 'w') as f:   # for tools/headers.py --forms
         f.write(''.join(k[1:] + '\n' for k in total if k[0] == '='))
     print(', '.join('%d %s' % (v, k) for k, v in total.items() if k[0] != '='))
