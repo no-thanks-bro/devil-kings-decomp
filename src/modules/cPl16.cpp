@@ -22,6 +22,12 @@ enum
     EFF_L_ATTACK_8 = 0x429
 };
 
+/* Sounds of PL_SE_BANK_PL that only this player has */
+enum
+{
+    SE_RYUHA0 = 66
+};
+
 /* Nothing uses the second one. */
 static ATK_PARAM atkParam[] = {
     {0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0},
@@ -135,6 +141,7 @@ void cPl16::r1_lAttack()
         attackStep++;
         rno2 = 1;
         plPadInputClear();
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -172,6 +179,7 @@ void cPl16::r1_lAttackBack()
                          PL_MOT_L_ATTACK_BACK + (attackStep - 1) * 2, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         rno2 = 1;
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_L_ATTACK_BACK;
         if (!motStopTimer) {
@@ -202,6 +210,7 @@ void cPl16::r1_lAttackJump()
             plStatus |= PL_STATUS_JUMP_U;
         }
         plSeReq3D(PL_SE_BANK_PL, PL_SE_L_ATTACK_JUMP, pos);
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -228,12 +237,12 @@ void cPl16::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* It jumps up a little more, comes down with a heavy blow (2, 3) and lands (4, 5). */
+/* The heavy blow in the air. */
 void cPl16::r1_hAttackJump()
 {
     plStatus |= PL_STATUS_ATTACK;
     switch (rno2) {
-    case 0:
+    case 0: /* preparing: a little up once more */
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP, 0.0f, 10.0f, 0);
         resetWepMove();
         setAttackType(CPL_ATK_TYPE_JUMP_H);
@@ -245,6 +254,7 @@ void cPl16::r1_hAttackJump()
         plStatus &= ~PL_STATUS_JUMP_D;
         plStatusOld &= ~PL_STATUS_JUMP_D;
         plPadInputClear();
+        /* fall through */
     case 1:
         setDmCnt(1);
         if (plStatusOld & PL_STATUS_JUMP_D)
@@ -254,13 +264,14 @@ void cPl16::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2:
+    case 2: /* the blow: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
-    case 3:
+        /* fall through */
+    case 3: /* until the ground is reached */
         plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
             gravity = gravityDef * 2.3f;
@@ -271,7 +282,7 @@ void cPl16::r1_hAttackJump()
             plFlag &= ~PLFLG_AIR;
         }
         break;
-    case 4:
+    case 4: /* landing */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LAND, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LAND, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -280,6 +291,7 @@ void cPl16::r1_hAttackJump()
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         copyVec(airMove, unitVec);
+        /* fall through */
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -321,19 +333,21 @@ void cPl16::r1_Attack_ryuha0()
     plStatus |= PL_STATUS_RYUHA;
     setAttackType(CPL_ATK_TYPE_RYUHA0);
     switch (rno2) {
-    case 0:
+    case 0: /* where the row begins */
         attackStep = 0;
         plPadInputClear();
         rno2 = 1;
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         resetWepMove();
-    case 1:
+        /* fall through */
+    case 1: /* the next blow */
         motionNo = PL_MOT_L_ATTACK + attackStep * 2;
         rno2++;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         attackStep++;
         timer = 0;
-    case 2:
+        /* fall through */
+    case 2: /* at its end back to 1, after the eighth it is over */
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -363,7 +377,7 @@ void cPl16::r1_Attack_ryuha0()
             if (seFrame >= 0.0f && motFramePassCheck(seFrame))
                 plSeReq3D(PL_SE_BANK_PLCOM, 183, pos);
             if (motionNo == PL_MOT_L_ATTACK_2 && motFramePassCheck(2.0f))
-                plSeReq3D(PL_SE_BANK_PL, 66, pos);
+                plSeReq3D(PL_SE_BANK_PL, SE_RYUHA0, pos);
         }
         break;
     }

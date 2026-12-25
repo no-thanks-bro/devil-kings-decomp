@@ -69,11 +69,19 @@ enum
     EFF_L2_ATTACK_4 = 0x4DE
 };
 
+/* Sounds of PL_SE_BANK_PL that only this player has */
+enum
+{
+    SE_RUN = 6,
+    SE_MOUNTAIN = 14,
+    SE_SP_METEOR = 19
+};
+
 enum
 {
     MODE_TIME = 1200, /* so many frames a mode lasts */
     RYUHA_FOREST = 1,
-    SEQ_L2_ATTACK_END = 0x8000000 /* the button does nothing any more */
+    SEQ_NO_KEY = 0x8000000 /* the button for the next blow does not count yet */
 };
 
 static ATK_PARAM atkParam[] = {
@@ -249,7 +257,7 @@ void cPl13::plCk()
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
         if (mountainEffTimer % 25 == 0)
-            plSeReq3D(PL_SE_BANK_PL, 14, pos);
+            plSeReq3D(PL_SE_BANK_PL, SE_MOUNTAIN, pos);
         mountainEffTimer = (mountainEffTimer + 1) % 375;
     }
     if (ckPlFlagBits & CK_MOUNTAIN_WEP_EFF) {
@@ -286,7 +294,7 @@ void cPl13::plCk()
         runSeTimer--;
         if (runSeTimer <= 0) {
             runSeTimer = 12;
-            plSeReq3D(PL_SE_BANK_PL, 6, pos);
+            plSeReq3D(PL_SE_BANK_PL, SE_RUN, pos);
         }
     } else {
         runSeTimer = 5;
@@ -546,6 +554,7 @@ void cPl13::r1_lAttack()
         attackStep++;
         rno2 = 1;
         plPadInputClear();
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -582,6 +591,7 @@ void cPl13::r1_lAttackBack()
                          PL_MOT_L_ATTACK_BACK + (attackStep - 1) * 2, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         rno2 = 1;
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_L_ATTACK_BACK;
         if (!motStopTimer) {
@@ -594,12 +604,12 @@ void cPl13::r1_lAttackBack()
     }
 }
 
-/* It strikes again and again as long as the button is pressed. */
+/* It strikes again and again as long as the button is hit; seqFreeChk() does the blows. */
 void cPl13::r1_l2Attack()
 {
     setAttackType(CPL_ATK_TYPE_L2);
     switch (rno2) {
-    case 0:
+    case 0: /* preparing */
         rno2++;
         attackStep = 1;
         motion.setMotion(motionPtr, MOT_L2_ATTACK, NULL, 0, sequencePtr, MOT_L2_ATTACK, 0.0f, 10.0f,
@@ -607,19 +617,21 @@ void cPl13::r1_l2Attack()
         resetWepMove();
         plPadInputClear();
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 rno2++;
         }
         break;
-    case 2:
+    case 2: /* the blows, one in each round of the motion */
         rno2++;
         motion.setMotion(motionPtr, MOT_L2_ATTACK_LOOP, NULL, 0, sequencePtr, MOT_L2_ATTACK_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         timer = 0;
         timer2 = 0;
-    case 3:
+        /* fall through */
+    case 3: /* at the end of a round: button hit behind the blow = once more, else 4 */
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_LOOP) {
@@ -629,7 +641,7 @@ void cPl13::r1_l2Attack()
                     timer = 0;
                     timer2++;
                 }
-            } else if (!(motion.motion[MOTION_HALF_0].seqFlag & SEQ_L2_ATTACK_END) && cPl13_Keyck_l2Attack_0()) {
+            } else if (!(motion.motion[MOTION_HALF_0].seqFlag & SEQ_NO_KEY) && cPl13_Keyck_l2Attack_0()) {
                 timer = 1;
             }
             if (motFramePassCheck(3.0f)) {
@@ -644,11 +656,12 @@ void cPl13::r1_l2Attack()
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
         break;
-    case 4:
+    case 4: /* the way back */
         rno2++;
         plPadInputClear();
         motion.setMotion(motionPtr, MOT_L2_ATTACK_END, NULL, 0, sequencePtr, MOT_L2_ATTACK_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
+        /* fall through */
     case 5:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -690,6 +703,7 @@ void cPl13::r1_lAttackJump()
             plStatus |= PL_STATUS_JUMP_U;
         }
         plSeReq3D(PL_SE_BANK_PL, PL_SE_L_ATTACK_JUMP, pos);
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -714,11 +728,11 @@ void cPl13::r1_lAttackJump()
     }
 }
 
-/* It jumps up a little more, comes down with a heavy blow (2, 3) and lands (4, 5). */
+/* The heavy blow in the air. */
 void cPl13::r1_hAttackJump()
 {
     switch (rno2) {
-    case 0:
+    case 0: /* preparing: a little up once more */
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP, 0.0f, 10.0f, 0);
         resetWepMove();
         setAttackType(CPL_ATK_TYPE_JUMP_H);
@@ -730,6 +744,7 @@ void cPl13::r1_hAttackJump()
         plStatus &= ~PL_STATUS_JUMP_D;
         plStatusOld &= ~PL_STATUS_JUMP_D;
         plPadInputClear();
+        /* fall through */
     case 1:
         if (plStatusOld & PL_STATUS_JUMP_D)
             gravity = gravityDef * 2.3f;
@@ -738,13 +753,14 @@ void cPl13::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2:
+    case 2: /* the blow: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
-    case 3:
+        /* fall through */
+    case 3: /* until the ground is reached */
         plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
             gravity = gravityDef * 2.3f;
@@ -755,7 +771,7 @@ void cPl13::r1_hAttackJump()
             plFlag &= ~PLFLG_AIR;
         }
         break;
-    case 4:
+    case 4: /* landing */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LAND, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LAND, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -766,6 +782,7 @@ void cPl13::r1_hAttackJump()
             effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         copyVec(airMove, unitVec);
+        /* fall through */
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -806,6 +823,7 @@ void cPl13::r1_Attack_ryuha0()
         if (!check_EmPl())
             Flg_on(Sys.stopFlag, STOP_ENEMY);
     }
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -862,6 +880,7 @@ void cPl13::r1_Attack_ryuha1()
         if (!check_EmPl())
             Flg_on(Sys.stopFlag, STOP_ENEMY);
     }
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -904,6 +923,7 @@ void cPl13::r1_Attack_ryuha2()
         if (!check_EmPl())
             Flg_on(Sys.stopFlag, STOP_ENEMY);
     }
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -946,6 +966,7 @@ void cPl13::r1_Attack_ryuha3()
         if (!check_EmPl())
             Flg_on(Sys.stopFlag, STOP_ENEMY);
     }
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -1006,6 +1027,7 @@ void cPl13::r1_Attack_ryuha9()
         if (!check_EmPl())
             Flg_on(Sys.stopFlag, STOP_ENEMY);
     }
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -1027,8 +1049,8 @@ void cPl13::r1_Attack_ryuha9()
     checkPadChangeAction(&seq);
 }
 
-/* Two blows that reach far (57 to 67), then things fall from the sky in front of the camera (245 to 415), and a last blow
-   at everybody (424 to 432). */
+/* A blow in front of it (frames 57 to 59) and one that reaches far (frames 61 to 67), then things fall from the sky in front of
+   the camera (frames 245 to 415), and a last blow that reaches farther still (frames 424 to 432). */
 void cPl13::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
@@ -1060,6 +1082,7 @@ void cPl13::r1_spCombo()
         timer3 = 0;
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
     }
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -1198,7 +1221,7 @@ void cPl13::r1_spCombo()
                     effect_sys.emi_set(EFF_SP_METEOR, hitPos, effAng, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                     timer3 ^= 1;
                     if (!timer3)
-                        plSeReq3D(PL_SE_BANK_PL, 19, hitPos);
+                        plSeReq3D(PL_SE_BANK_PL, SE_SP_METEOR, hitPos);
                 }
                 timer++;
             }

@@ -429,6 +429,7 @@ void cPl11::r1_lAttack()
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         rno2 = 1;
     }
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -505,6 +506,7 @@ void cPl11::r1_lAttackBack()
                          PL_MOT_L_ATTACK_BACK + (attackStep - 1) * 2, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         rno2 = 1;
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_L_ATTACK_BACK;
         if (!motStopTimer) {
@@ -517,30 +519,32 @@ void cPl11::r1_lAttackBack()
     }
 }
 
-/* It shoots with both hands, up to SHOT_NUM times as long as the button is pressed (2, 3). */
+/* It shoots with both hands, again and again as long as the button is pressed. */
 void cPl11::r1_l2Attack()
 {
     setAttackType(CPL_ATK_TYPE_L2);
     switch (rno2) {
-    case 0:
+    case 0: /* preparing */
         rno2++;
         attackStep = 1;
         plPadInputClear();
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         motion.setMotion(motionPtr, MOT_SHOT, NULL, 0, sequencePtr, MOT_SHOT, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 rno2++;
         }
         break;
-    case 2:
+    case 2: /* the shots */
         rno2++;
         motion.setMotion(motionPtr, MOT_SHOT_LOOP, NULL, 0, sequencePtr, MOT_SHOT_LOOP, 0.0f, 10.0f,
                          _Motion::FLAG_LOOP);
         timer = SHOT_NUM;
         timer2 = 0;
-    case 3:
+        /* fall through */
+    case 3: /* after each shot: button not pressed again = 4; SHOT_NUM shots at most */
         if (cPl11_Keyck_ryuha0_0() == 1)
             timer2 = 1;
         if (!motStopTimer) {
@@ -577,10 +581,11 @@ void cPl11::r1_l2Attack()
             }
         }
         break;
-    case 4:
+    case 4: /* the way back */
         rno2++;
         motion.setMotion(motionPtr, MOT_SHOT_END, NULL, 0, sequencePtr, MOT_SHOT_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
+        /* fall through */
     case 5:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -619,6 +624,7 @@ void cPl11::r1_lAttackJump()
         dmMove[2] = -1.0f;
         dmMove[3] = 1.0f;
         timer = 0;
+        /* fall through */
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -669,11 +675,11 @@ void cPl11::r1_lAttackJump()
     }
 }
 
-/* It stops in the air, falls down with a heavy blow (2, 3) and lands (4, 5). */
+/* It stops in the air and falls down with a heavy blow. */
 void cPl11::r1_hAttackJump()
 {
     switch (rno2) {
-    case 0:
+    case 0: /* preparing: it stops in the air */
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP, 0.0f, 10.0f, 0);
         resetWepMove();
         setAttackType(CPL_ATK_TYPE_JUMP_H);
@@ -683,6 +689,7 @@ void cPl11::r1_hAttackJump()
         speedY = 0.0f;
         gravity = 0.0f;
         timer4 = -1;
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -692,7 +699,7 @@ void cPl11::r1_hAttackJump()
             set_jet_eff(0);
         }
         break;
-    case 2:
+    case 2: /* the blow: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 10.0f,
                          _Motion::FLAG_LOOP);
@@ -700,7 +707,8 @@ void cPl11::r1_hAttackJump()
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
         speedY = -(gravityDef * 10.0f);
         gravity = gravityDef * 3.0f;
-    case 3:
+        /* fall through */
+    case 3: /* until the ground is reached */
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer)
             motion.moveMotion();
@@ -713,7 +721,7 @@ void cPl11::r1_hAttackJump()
         airMove[2] = 2.5f;
         set_jet_eff(0);
         break;
-    case 4:
+    case 4: /* landing */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LAND, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LAND, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -725,6 +733,7 @@ void cPl11::r1_hAttackJump()
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         copyVec(airMove, unitVec);
+        /* fall through */
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -759,25 +768,27 @@ void cPl11::r1_Attack_ryuha0()
     plStatus |= PL_STATUS_RYUHA;
     setAttackType(CPL_ATK_TYPE_RYUHA0);
     switch (rno2) {
-    case 0:
+    case 0: /* preparing */
         rno2++;
         attackStep = 1;
         plPadInputClear();
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         motion.setMotion(motionPtr, MOT_SHOT, NULL, 0, sequencePtr, MOT_SHOT, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 rno2++;
         }
         break;
-    case 2:
+    case 2: /* the shots */
         rno2++;
         motion.setMotion(motionPtr, MOT_SHOT_LOOP, NULL, 0, sequencePtr, MOT_SHOT_LOOP, 0.0f, 10.0f,
                          _Motion::FLAG_LOOP);
         timer = SHOT_NUM;
         timer2 = 0;
-    case 3:
+        /* fall through */
+    case 3: /* after each shot: button not pressed again = 4; SHOT_NUM shots at most */
         if (cPl11_Keyck_ryuha0_0() == 1)
             timer2 = 1;
         if (!motStopTimer) {
@@ -810,10 +821,11 @@ void cPl11::r1_Attack_ryuha0()
             }
         }
         break;
-    case 4:
+    case 4: /* the way back */
         rno2++;
         motion.setMotion(motionPtr, MOT_SHOT_END, NULL, 0, sequencePtr, MOT_SHOT_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
+        /* fall through */
     case 5:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -847,6 +859,7 @@ void cPl11::r1_Attack_ryuha1()
         plWep[WEP_RYUHA1]->wepFlag |= cPlWep::WEP_FLAG_RESET_MOVE;
         motion.setMotion(motionPtr, MOT_RYUHA1, NULL, 0, sequencePtr, MOT_RYUHA1, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
     }
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -893,6 +906,7 @@ void cPl11::r1_Attack_ryuha2()
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         motion.setMotion(motionPtr, MOT_RYUHA2, NULL, 0, sequencePtr, MOT_RYUHA2, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
     }
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -923,7 +937,7 @@ void cPl11::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
-/* A rush with the jet (0 to 3); if the ground is gone by then it falls (4, 5); then it comes to a stop (6, 7). */
+/* A rush with the jet that hits who is in front of it. */
 void cPl11::r1_Attack_ryuha3()
 {
     MTX mat;
@@ -931,13 +945,14 @@ void cPl11::r1_Attack_ryuha3()
     plStatus |= PL_STATUS_RYUHA;
     setAttackType(CPL_ATK_TYPE_RYUHA3);
     switch (rno2) {
-    case 0:
+    case 0: /* preparing; from frame 35 on it hits */
         rno2++;
         attackStep = 1;
         plPadInputClear();
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         motion.setMotion(motionPtr, MOT_RYUHA3, NULL, 0, sequencePtr, MOT_RYUHA3, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         timer4 = -1;
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -954,7 +969,7 @@ void cPl11::r1_Attack_ryuha3()
                 rush_hit_set();
         }
         break;
-    case 2:
+    case 2: /* the rush, for two rounds of the motion */
         rno2++;
         motion.setMotion(motionPtr, MOT_RYUHA3_RUSH, NULL, 0, sequencePtr, MOT_RYUHA3_RUSH, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
@@ -968,7 +983,8 @@ void cPl11::r1_Attack_ryuha3()
         speedY = -gravityDef;
         gravity = 0.0f;
         timer2 = 0;
-    case 3:
+        /* fall through */
+    case 3: /* at its end: still above the ground = 4, else 6 */
         sceVu0RotMatrixY(mat, unitMat, ang[1]);
         sceVu0ApplyMatrix(pushMove, mat[0], dmMove);
         if (!motStopTimer) {
@@ -993,12 +1009,13 @@ void cPl11::r1_Attack_ryuha3()
             rush_hit_set();
         }
         break;
-    case 4:
+    case 4: /* falling */
         rno2++;
         motion.setMotion(motionPtr, MOT_RYUHA3_FALL, NULL, 0, sequencePtr, MOT_RYUHA3_FALL, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         gravity = gravityDef;
-    case 5:
+        /* fall through */
+    case 5: /* until the ground is reached */
         sceVu0RotMatrixY(mat, unitMat, ang[1]);
         sceVu0ApplyMatrix(pushMove, mat[0], dmMove);
         if (!motStopTimer)
@@ -1008,11 +1025,12 @@ void cPl11::r1_Attack_ryuha3()
             plFlag &= ~PLFLG_AIR;
         }
         break;
-    case 6:
+    case 6: /* it comes to a stop */
         rno2++;
         motion.setMotion(motionPtr, MOT_RYUHA3_END, NULL, 0, sequencePtr, MOT_RYUHA3_END, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
         padVibReq(PL_VIB_1, 30, 0, 0x80, 0, 0, NULL);
+        /* fall through */
     case 7:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -1063,9 +1081,11 @@ void cPl11::r1_Attack_ryuha4()
         effect_sys.emi_set(EFF_RYUHA4, NULL, NULL, worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
     }
-    case 1:
+        /* fall through */
+    case 1: /* only right behind step 0 */
         rno2++;
-    case 2:
+        /* fall through */
+    case 2: /* at frame 2 it gets the armor */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 pl_to_normal();
@@ -1094,6 +1114,7 @@ void cPl11::r1_Attack_ryuha5()
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         motion.setMotion(motionPtr, MOT_RYUHA5, NULL, 0, sequencePtr, MOT_RYUHA5, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
     }
+        /* fall through */
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -1116,8 +1137,8 @@ void cPl11::r1_Attack_ryuha5()
     checkPadChangeAction(&seq);
 }
 
-/* A blow all around (frames 24 to 28), nine shots that come down in three groups, each nearer than the last (120, 156, 190), and
-   two more blows (272 to 282, 398 to 408). */
+/* A blow all around (frames 24 to 28), nine shots that come down in three groups, each nearer than the last (frames 120, 156
+   and 190), and two more blows (frames 272 to 282 and 398 to 408). */
 void cPl11::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
@@ -1139,6 +1160,7 @@ void cPl11::r1_spCombo()
         plCameraReq(15, 0);
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
     }
+        /* fall through */
     case 1:
         if (motStopTimer)
             break;
