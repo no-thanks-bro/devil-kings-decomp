@@ -346,20 +346,20 @@ extern u16 TresureITEMOmikujiData[][2]; /* how often a lot is drawn (of 0x100, a
 extern u16 TresureITEMData[][7][4];
 extern u16 TresureWEAPONData[][6][5];
 extern u16 ValuableTresureITEMData[][30][2];
-extern u32 OmikujiTexData[6];
+extern u32 OmikujiTexData[7];
 extern FIGURE_DATA FigureSearchData[9];
 extern u8 RR_UVanimeMaxData[];
 extern f32 ScoreMultiData[];
 extern s16 TC_side_L_data[5];
 extern s16 TC_side_R_data[5];
-extern u8 RR_type07_FaceUVData[PLAYER_MAX][2];
+extern u8 RR_type07_FaceUVData[][2];
 extern u8 RR_type07_TechUVData[7][2];
 extern u8 RR_type10_ItemUVData[4][2];
 extern u8 RR_type10_WeaponUVData[][2];
 extern s16 RR_MoveBGTimeData[2][9];
 extern f32 rr_eff_correct_data[][2];
 extern f32 RR_type05_data[4][8];
-extern ShakeParam RR_ShakeData[2];
+extern ShakeParam RR_ShakeData[5];
 extern u32 WeaponAttrData[PLAYER_MAX][PL_WEAPON_MAX];
 
 #endif
