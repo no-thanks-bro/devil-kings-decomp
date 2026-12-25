@@ -25,8 +25,8 @@ public:
     cEm18() {}
     virtual ~cEm18() {}
 
-    int wepEff;    /* 0x870: the weapon that comes back into its hand has an effect */
-    s8 wepEffWait; /* 0x874: frames until the next one */
+    int wepEff;    /* 0x870: 1 = dust falls from the rock that it picks up */
+    s8 wepEffWait; /* 0x874: frames until the next dust effect */
     /* size 0x880 */
 };
 

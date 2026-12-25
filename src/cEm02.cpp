@@ -1,3 +1,5 @@
+/* The archers and the soldiers with a gun. They shoot from a distance, run away when the target comes near, and some of them
+   guard a position. An EM_TYPE_YUMI_RENSYA shoots four to six arrows in a row; the arrows of some archers burn. */
 #include "cEm02.h"
 #include "caplib.h"
 #include "cEmCtrl.h"
@@ -8,7 +10,7 @@
 
 enum /* rno2 of em02_r1_move_atk_wait() */
 {
-    RNO2_NO_TAMA = 0x80 /* all things that fly are in use: it waits */
+    RNO2_NO_TAMA = 0x80 /* all projectiles are in use: it waits */
 };
 
 void cEm02::Initialize()
@@ -116,7 +118,7 @@ void cEm02::r0_move()
     }
 }
 
-/* It stands without a target. */
+/* Stands without a target. */
 void cEm02::em02_r1_move_wait()
 {
     VEC move;
@@ -131,7 +133,7 @@ void cEm02::em02_r1_move_wait()
         }
         rno2++;
         /* fall through */
-    case 1: /* looks whether its target is near enough to shoot, or whether it has to go back to its place */
+    case 1: /* shoots if the target is near enough, or returns to the position that it guards */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -153,14 +155,14 @@ void cEm02::em02_r1_move_wait()
     }
 }
 
-/* It holds what it shoots with and waits for its chance. */
+/* Holds its arrow or bullet and waits for a chance to shoot. */
 void cEm02::em02_r1_move_atk_wait()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0: /* takes what it shoots with */
+    case 0: /* takes a projectile */
         if (tobiNo == -1) {
             switch (emType) {
             case EM_TYPE_YUMI:
@@ -186,7 +188,7 @@ void cEm02::em02_r1_move_atk_wait()
             setMotionSpeed(this, 4.0f);
         rno2++;
         /* fall through */
-    case 1: /* turns to its target until the motion ends */
+    case 1: /* turns to the target until the motion ends */
         if (get_motStopTimer())
             break;
         if (!(em02Flag & EM02_FLAG_FIX))
@@ -214,7 +216,7 @@ void cEm02::em02_r1_move_atk_wait()
         field_0x838 = 0;
         rno2++;
         /* fall through */
-    case 3: /* aims, some types for a moment at least; then it shoots by chance, runs away from a near target or stands again */
+    case 3: /* aims, some types for a minimum time; then shoots at random, flees from a near target or gives up a far one */
         if (get_motStopTimer())
             break;
         if (!(em02Flag & EM02_FLAG_FIX) && ((emBaseFlg & EMBASEFLG_STAY) || (emBaseFlg & EMBASEFLG_EVENT_ROOT))) {
@@ -264,7 +266,7 @@ void cEm02::em02_r1_move_atk_wait()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case RNO2_NO_TAMA: /* until the motion ends; then it tries again */
+    case RNO2_NO_TAMA: /* until the motion ends; then tries again */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion())
@@ -275,7 +277,7 @@ void cEm02::em02_r1_move_atk_wait()
     }
 }
 
-/* It runs away from its target. */
+/* Runs away from the target. */
 void cEm02::em02_r1_move_move()
 {
     switch (rno2) {
@@ -318,7 +320,7 @@ void cEm02::em02_r1_move_move()
     }
 }
 
-/* It shoots: em_Tobi_Shot() is called from its motion. */
+/* Shoots: the motion triggers em_Tobi_Shot(). */
 void cEm02::em02_r1_move_atk()
 {
     VEC move;
@@ -347,7 +349,7 @@ void cEm02::em02_r1_move_atk()
     }
 }
 
-/* It goes to its target. */
+/* Goes to the target. */
 void cEm02::em02_r1_move_target()
 {
     VEC move;
@@ -375,7 +377,7 @@ void cEm02::em02_r1_move_target()
     }
 }
 
-/* It goes to the place that it guards. */
+/* Returns to the position that it guards. */
 void cEm02::em02_r1_move_go_home()
 {
     VEC move;
@@ -400,7 +402,7 @@ void cEm02::em02_r1_move_go_home()
     }
 }
 
-/* What it holds flies at its target; one that stays where it is shoots straight ahead. */
+/* Shoots its projectile at the target; with EM02_FLAG_FIX an archer shoots straight ahead. */
 void cEm02::em_Tobi_Shot()
 {
     TOBI_ATTACK_DATA data;
@@ -427,7 +429,7 @@ void cEm02::em_Tobi_Shot()
     data.atk.no = 1;
     data.atk.kind = ATK_CK_WORK::ATK_KIND_NOKE;
     if (em02Flag & EM02_FLAG_FIRE) {
-        if (Game.get_roomNo() == STAGE_HONNOUJI_B) /* here the burning arrows are dark */
+        if (Game.get_roomNo() == STAGE_HONNOUJI_B) /* in this stage the burning arrows have the dark attribute */
             data.atk.attr = ATK_CK_WORK::ATK_ATTR_DARK;
         else
             data.atk.attr = ATK_CK_WORK::ATK_ATTR_FIRE;

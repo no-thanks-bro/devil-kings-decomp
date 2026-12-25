@@ -1,5 +1,5 @@
-/* Probably a file of which the game uses no function, so that the linker left them all out. Only the constants that these
-   headers bring along are in the program, and they have their place here. */
+/* GUESS: a file with no function that the game uses, so the linker left them all out. Only the constants from these
+   headers are in the program, at this position. */
 #include "cEnemy.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"

@@ -28,8 +28,8 @@ public:
     void em08_r1_move_jump_atk_ground();
     virtual void em_r1_move_side_step_l();
     void kama_spatk_set();
-    void Voice_call_jaku(); /* with a weak blow */
-    void Voice_call_kyou(); /* with a strong one */
+    void Voice_call_jaku(); /* at a weak attack */
+    void Voice_call_kyou(); /* at a strong attack */
     void Voice_call_dash_atk();
     cEm08() { setWorkType(WORK_TYPE_ZAKO); }
     virtual ~cEm08() {}

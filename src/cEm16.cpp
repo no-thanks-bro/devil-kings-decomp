@@ -1,3 +1,5 @@
+/* The soldiers with a spear and a large shield, which blocks everything that comes from the front until it breaks. A super
+   combo, a critical hit and some attacks and items of the player break it at once. */
 #include "cEm16.h"
 #include "AtariCtrl.h"
 #include "Damage.h"
@@ -12,11 +14,10 @@
 #include "sub.h"
 #include "sub_draw.h"
 
-/* The soldiers with a large shield; the other types are a cEm06. */
 enum
 {
     SHIELD_LIFE = 10,
-    SHIELD_LIFE_CONV = 15, /* with other types of enemies than usual (cEmCtrl::emTypeConv) */
+    SHIELD_LIFE_CONV = 15, /* with cEmCtrl::EM_TYPE_CONV_HARD */
     SHIELD_NONE = -1,
     /* The effects */
     EFF_SHIELD_GUARD = 0xAE,
@@ -159,7 +160,7 @@ void cEm16::em16_r1_move_wait00()
         act_flag = 0;
         rno2++;
         /* fall through */
-    case 1: { /* turns to its way; near its target it strikes or walks around it, by chance, else it walks to it */
+    case 1: { /* turns to its route; near the target it attacks or circles around it, at random, otherwise it walks there */
         emBaseFlg2 |= EMBASEFLG2_NO_POS_Y;
         if (get_motStopTimer())
             break;
@@ -213,11 +214,11 @@ void cEm16::em16_r1_move_wait01()
 {
 }
 
-/* A blow at the shield pushes it back. */
+/* A hit on the shield pushes it back. */
 void cEm16::em16_r1_move_guard()
 {
     switch (rno2) {
-    case 0: /* stops the blow */
+    case 0: /* blocks the hit */
         motion.setMotion(motionPtr, MOT_SHIELD_GUARD, NULL, 0, sequencePtr, MOT_SHIELD_GUARD, 0.0f, 60.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         if (wep01Ptr) {
@@ -260,7 +261,7 @@ void cEm16::em16_r1_move_move()
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 1: { /* walks; faster far from its target with EMBASEFLG_GENE; near the target it stands */
+    case 1: { /* walks, faster with EMBASEFLG_GENE while the target is far away; stands still near the target */
         if ((emBaseFlg & EMBASEFLG_GENE) && targetDist > searchDist)
             setMotionSpeed(this, 1.5f);
         else
@@ -301,7 +302,7 @@ void cEm16::em16_r1_move_ukagai_l()
         rno2++;
         timer = (GameRnd() & 3) + 2;
         /* fall through */
-    case 1: { /* looks at its target and may strike after each round; then it goes the other way round, or stands */
+    case 1: { /* looks at the target and may attack after each round; then it goes the other way round, or stands */
         if (get_motStopTimer())
             break;
         ang[1] = Muki_plus_y(pos, targetPos, ang[1], PI / 180.0f * 5.0f);
@@ -391,7 +392,7 @@ void cEm16::em16_r1_move_b_atk()
     }
 }
 
-/* Its shield breaks: from now on it is a soldier like the others. */
+/* The shield breaks: from now on it is an ordinary soldier with a spear. */
 void cEm16::em16_r1_move_tate_hakai()
 {
     switch (rno2) {

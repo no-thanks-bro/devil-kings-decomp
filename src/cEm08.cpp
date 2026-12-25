@@ -1,3 +1,5 @@
+/* The soldiers with a sword or a spear and the generals. They circle around the target, run at it with one attack or make a
+   combo of four hits, which is a single motion. The generals of Akechi with a scythe (DEMON_TYPE_KAMA) can fly at it spinning. */
 #include "cEm08.h"
 #include "AtariCtrl.h"
 #include "caplib.h"
@@ -14,7 +16,7 @@
 enum
 {
     EFF_JUMP_ATK_KAITEN = 0xB2, /* it spins through the air */
-    SE_JUMP_ATK_KAITEN = 0x3A   /* a sound of cRoom::stageBankNo */
+    SE_JUMP_ATK_KAITEN = 0x3A   /* the same, a sound of cRoom::stageBankNo */
 };
 
 /* The motions */
@@ -114,7 +116,7 @@ void cEm08::em_r1_move_b_atk01()
             setMotionSpeed(this, walkSpeed);
         rno2++;
         /* fall through */
-    case 1: /* turns to its target while it strikes; then it walks on */
+    case 1: /* turns to the target while it attacks; then it walks on */
         if (get_motStopTimer())
             break;
         ang[1] = Muki_plus_y(pos, targetPos, ang[1], PI / 180.0f * 10.0f);
@@ -141,7 +143,7 @@ void cEm08::em_r1_move_b_atk02()
         Voice_call_kyou();
         rno2++;
         /* fall through */
-    case 1: /* strikes until the motion ends; then it walks on, or around a target that is near */
+    case 1: /* attacks until the motion ends; then it walks on, or circles around a target that is near */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -174,7 +176,7 @@ void cEm08::em_r1_move_b_atk03()
         Voice_call_kyou();
         rno2++;
         /* fall through */
-    case 1: /* strikes until the motion ends; then it walks on, or around a target that is near */
+    case 1: /* attacks until the motion ends; then it walks on, or circles around a target that is near */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -207,7 +209,7 @@ void cEm08::em_r1_move_b_atk04()
         Voice_call_kyou();
         rno2++;
         /* fall through */
-    case 1: /* strikes until the motion ends; then it walks on, or around a target that is near */
+    case 1: /* attacks until the motion ends; then it walks on, or circles around a target that is near */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -240,7 +242,7 @@ void cEm08::em_r1_move_s_atk01()
         Voice_call_jaku();
         rno2++;
         /* fall through */
-    case 1: /* strikes until the motion ends; then the types named here walk on, the others strike again */
+    case 1: /* attacks until the motion ends; then a ninja attacks again, all others walk on */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -288,7 +290,7 @@ void cEm08::em_r1_move_s_atk02()
         Voice_call_jaku();
         rno2++;
         /* fall through */
-    case 1: /* strikes until the motion ends; then a general walks on, the others strike again */
+    case 1: /* attacks until the motion ends; only a ninja gets here, and it attacks again */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -341,7 +343,7 @@ void cEm08::em_r1_move_s_atk03()
         Voice_call_jaku();
         rno2++;
         /* fall through */
-    case 1: /* strikes until the motion ends; then a general walks on, the others strike for the last time */
+    case 1: /* attacks until the motion ends; only a ninja gets here, and it attacks for the last time */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -397,7 +399,7 @@ void cEm08::em_r1_move_s_atk04()
         Voice_call_jaku();
         rno2++;
         /* fall through */
-    case 1: /* strikes until the motion ends; then it walks on, or around a target that is near */
+    case 1: /* attacks until the motion ends; then it walks on, or circles around a target that is near */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -417,8 +419,8 @@ void cEm08::em_r1_move_s_atk04()
     }
 }
 
-/* It runs at its target and strikes. When the men of a general attack together, it may stand for a moment first and
-   then jump. */
+/* Runs at the target and attacks. In a joint attack ordered by a general it may stand for a moment first and then
+   jump. */
 void cEm08::em_r1_move_atk_dash()
 {
     MTX mat;
@@ -434,7 +436,7 @@ void cEm08::em_r1_move_atk_dash()
         blend = rno3;
     emBaseFlg2 |= EMBASEFLG2_ATK_STEP;
     switch (rno2) {
-    case 0: /* begins to strike and goes on to 3, or stands first */
+    case 0: /* starts the attack and continues with 3, or stands first */
         if (EmCtrl.bukaAtkKind == 0 || (EmCtrl.bukaAtkKind == 1 && battleDist < targetDist))
             atOnce = 1;
         if (atOnce == 1 || !isBukaAtkStart(&EmCtrl)) {
@@ -463,7 +465,7 @@ void cEm08::em_r1_move_atk_dash()
         timer = 0;
         rno2++;
         /* fall through */
-    case 1: /* stands for 40 frames; then it jumps at its target, or strikes where it cannot jump */
+    case 1: /* stands for 40 frames; then it jumps at the target, or attacks from where it is if it cannot jump */
         emBaseFlg2 |= EMBASEFLG2_NO_POS_Y;
         if (get_motStopTimer())
             break;
@@ -477,7 +479,7 @@ void cEm08::em_r1_move_atk_dash()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2: /* never reached: the same blow as in 0 */
+    case 2: /* never reached: the same attack as in 0 */
         motion.setMotion(motionPtr, mot_no_ret_dash_atk(), NULL, 0, sequencePtr, mot_no_ret_dash_atk(), 0.0f, blend,
                          defMotFlg | MOT_FLG_DEFAULT);
         Voice_call_dash_atk();
@@ -496,7 +498,7 @@ void cEm08::em_r1_move_atk_dash()
         dmMove[3] = 1.0f;
         rno2++;
         /* fall through */
-    case 3: /* slides forward while it strikes, slower and slower, until the motion ends */
+    case 3: /* slides forward during the attack, slower and slower, until the motion ends */
         if (get_motStopTimer())
             break;
         sceVu0UnitMatrix(mat);
@@ -536,7 +538,7 @@ void cEm08::em_r1_move_ukagai_l()
         setMotionSpeed(this, ukagaiSpeed + 0.5f);
     }
         /* fall through */
-    case 1: /* looks at its target; then it goes the other way round, or after the target when that is too far away */
+    case 1: /* looks at the target; then it goes the other way round, or after the target when that is too far away */
         if (get_motStopTimer())
             break;
         ang[1] = Muki_plus_y(pos, targetPos, ang[1], PI / 180.0f * 5.0f);
@@ -606,8 +608,7 @@ void cEm08::em_r1_move_ukagai_r()
     }
 }
 
-/* One with a scythe (DEMON_TYPE_KAMA) jumps away backwards, to come back spinning; the others jump at their target.
-   */
+/* A DEMON_TYPE_KAMA jumps away backwards, to come back spinning; the others jump at the target. */
 void cEm08::em_r1_move_jump_atk_up()
 {
     if (demonType != DEMON_TYPE_KAMA) {
@@ -616,7 +617,7 @@ void cEm08::em_r1_move_jump_atk_up()
     }
     emBaseFlg2 |= EMBASEFLG2_JUMP;
     switch (rno2) {
-    case 0: { /* leaves the ground; for 20 frames nothing hits it */
+    case 0: { /* leaves the ground; nothing can hit it for 20 frames */
         motion.setMotion(motionPtr, MOT_JUMP_UP, NULL, 0, sequencePtr, MOT_JUMP_UP, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_LOOP);
         rno2++;
@@ -679,7 +680,7 @@ void cEm08::em_r1_move_jump_atk_down()
         rno2++;
     }
         /* fall through */
-    case 1: { /* comes back through the air, spinning, and hits who is in its way; after 300 frames it falls */
+    case 1: { /* comes back through the air, spinning, and hits everybody in its way; after 300 frames it falls */
         if (get_motStopTimer())
             break;
         if (!(emBaseFlg & EMBASEFLG_CLIP))
@@ -746,7 +747,7 @@ void cEm08::em08_r1_move_jump_atk_up()
         rno2++;
         timer2 = 0;
         /* fall through */
-    case 3: /* for five frames, then it strikes */
+    case 3: /* for five frames; then it attacks */
         if (get_motStopTimer())
             break;
         motion.moveMotion();
@@ -757,13 +758,13 @@ void cEm08::em08_r1_move_jump_atk_up()
     }
 }
 
-/* The blow of the jump; moveY_jumpD() ends it on the ground. */
+/* The attack of the jump; moveY_jumpD() ends it on the ground. */
 void cEm08::em08_r1_move_jump_atk_down()
 {
     em_check_WepType_SE();
     em_atk_set(EM_ATK_TYPE_S, ATK_CK_WORK::ATK_ATTR_NONE, ATK_CK_WORK::ATK_SE_SWORD, 1, 0, 0);
     switch (rno2) {
-    case 0: /* the blow */
+    case 0: /* the attack */
         motion.setMotion(motionPtr, MOT_JUMP_ATK_DOWN, NULL, 0, sequencePtr, MOT_JUMP_ATK_DOWN, 0.0f, 5.0f,
                          defMotFlg | _Motion::FLAG_LOOP);
         rno2++;
@@ -799,7 +800,7 @@ void cEm08::em08_r1_move_jump_atk_ground()
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 1: /* at the end of the motion it walks around its target */
+    case 1: /* at the end of the motion it circles around the target */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -816,7 +817,7 @@ void cEm08::em08_r1_move_jump_atk_ground()
     }
 }
 
-/* It jumps aside and then runs at its target. */
+/* Jumps aside and then runs at the target. Nothing calls it. */
 void cEm08::em_r1_move_side_step_l()
 {
     int no = 0;
@@ -865,13 +866,13 @@ void cEm08::em_r1_move_side_step_l()
             rno2++;
         break;
     }
-    case 2: /* begins to stand */
+    case 2: /* starts to stand */
         motion.setMotion(motionPtr, mot_no_ret_wait00(), NULL, 0, sequencePtr, mot_no_ret_wait00(), 0.0f, 40.0f,
                          defMotFlg | _Motion::FLAG_LOOP);
         timer = 20;
         rno2++;
         /* fall through */
-    case 3: /* turns slowly to its target; after 20 frames it runs at it */
+    case 3: /* turns slowly to the target; after 20 frames it runs at it */
         if (get_motStopTimer())
             break;
         ang[1] = Muki_plus_y(pos, targetPos, ang[1], PI / 180.0f * 0.5f);

@@ -1,3 +1,4 @@
+/* The large soldier who throws rocks. No enemy is a cEm18: cEm20 has a copy of this code for EM_TYPE_IWA. */
 #include "cEm18.h"
 #include "caplib.h"
 #include "cEffSys.h"
@@ -10,11 +11,11 @@
 
 enum
 {
-    MOT_ATK_WAIT = 0xA8, /* the weapon is in its hand again */
+    MOT_ATK_WAIT = 0xA8, /* picks up the next rock */
     WEP_EFF_WAIT = 3
 };
 
-/* What the sequence of a motion starts, besides what all enemies have. */
+/* The events in the sequence of a motion, in addition to those of all enemies. */
 enum
 {
     SEQ_ATK_EFF_18 = 0x1000000,
@@ -67,7 +68,7 @@ void cEm18::r0_move()
     }
 }
 
-/* It waits and throws its rock when its target is near enough; when that is not in front of it, it turns first. */
+/* Waits, and throws its rock when the target is near enough; if the target is not in front of it, it turns first. */
 void cEm18::Em18_r1_move_wait()
 {
     VEC move;
@@ -80,7 +81,7 @@ void cEm18::Em18_r1_move_wait()
         timer3 = 10;
         rno2++;
         /* fall through */
-    case 1: /* stands for ten frames, then it looks for its target */
+    case 1: /* stands for ten frames, then looks for the target */
         if (get_motStopTimer())
             break;
         motion.moveMotion();
@@ -104,7 +105,7 @@ void cEm18::Em18_r1_move_wait()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2: /* there was no rock to be had: tries again in each frame */
+    case 2: /* no projectile was free: tries again every frame */
         if (get_motStopTimer())
             break;
         motion.moveMotion();
@@ -122,7 +123,7 @@ void cEm18::Em18_r1_move_wait()
     }
 }
 
-/* It turns to its target. */
+/* Turns to the target. */
 void cEm18::Em18_r1_move_move()
 {
     VEC move;
@@ -145,7 +146,7 @@ void cEm18::Em18_r1_move_move()
     }
 }
 
-/* It throws its rock; em_Tobi_Shot() is called from its motion. */
+/* Throws the rock: the motion triggers em_Tobi_Shot(). */
 void cEm18::Em18_r1_move_atk()
 {
     VEC move;
@@ -169,7 +170,7 @@ void cEm18::Em18_r1_move_atk()
     }
 }
 
-/* It takes the next rock. */
+/* Picks up the next rock. */
 void cEm18::Em18_r1_move_atk_wait()
 {
     VEC move;
