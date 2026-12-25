@@ -145,6 +145,8 @@ int cObjLoad::mdbLoad(u32 fileNo)
     return 1;
 }
 
+/* Loads the textures of a battle and sends them to the GS: those of the scenery, then those in the file for the player
+   and room. That file is freed at the end, so only the textures copied to HEAP_TEXTURE stay in memory. */
 void cObjLoad::t32AllLoad()
 {
     Game.get_pRoom()->scrTex[0] = (u32 *)FileReadAlloc(Game.get_pRoom()->get_scr_no() + FILE_SCR_GROUND_TOP, cMemory::HEAP_DEFAULT, NULL);

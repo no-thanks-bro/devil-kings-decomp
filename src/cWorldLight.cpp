@@ -46,6 +46,7 @@ f32 pos_tbl[128][2] = {
     { -49.025f, 9.828f }, { -49.448f, 7.412f }, { -49.752f, 4.978f }, { -49.936f, 2.532f }
 };
 
+/* Sets the light and the fog that hold until a light file is loaded. */
 cWorldLight::cWorldLight()
 {
     for (int i = 0; i < CHR_MAX; i++)
@@ -120,6 +121,8 @@ void cWorldLight::initGameBgColor()
 {
 }
 
+/* One frame of the light: the ambient colours, the colour of the fog and its near end move in equal steps to the values
+   that SetAmbScr(), SetAmbChr(), SetFogCol() and SetFogOfs() have set. */
 void cWorldLight::Move()
 {
     CalcFog();

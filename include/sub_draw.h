@@ -35,7 +35,7 @@ void Area_Write(f32 (*pos)[4], int height, u32 color, int z);
 void Cylinder_write(f32 *pos, f32 radius, f32 height, u32 color);
 /* Draws a transparent box. */
 void Alpha_Box_Display(f32 (*pos)[4], u32 height, u32 color);
-/* Draws a cross with a scale; frame also draws the lines between its ends. */
+/* Draws a cross; frame also draws the lines between its ends. */
 void Cross_cursor_disp(f32 *pos, u32 color, f32 size, u32 frame, int z);
 void Cross_disp(const f32 *pos, f32 size);
 /* Draws the axes of a matrix. */

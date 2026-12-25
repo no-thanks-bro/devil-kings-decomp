@@ -28,6 +28,8 @@ void cDamage::init_atk(cEnemy *em, f32 *start, f32 *end, ATK_CK_WORK *atk, cEnem
     this->parent = parent;
 }
 
+/* pos and ang come from the topmost model that the attacker is attached to; without an attacker the hit comes from
+   start. effAng: the direction in which the weapon moved, relative to the target. */
 void cDamage::hit_param_set(cEnemy *target, cYarare *yarare)
 {
     VEC effDir;
@@ -67,6 +69,7 @@ void cDamage::hit_param_set(cEnemy *target, cYarare *yarare)
     } else {
         target->dm.effAng = 0.0f;
     }
+    /* The hit counts, but does no damage. */
     if ((atk->flag & ATK_CK_WORK::ATK_FLAG_NO_FRIEND) && (target->emflg & EMFLG_FRIEND)) {
         target->dm.atk.power = 0.0f;
         target->dm.atk.basaraUpTime = 0;

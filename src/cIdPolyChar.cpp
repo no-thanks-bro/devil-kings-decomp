@@ -38,6 +38,8 @@ enum
     CHAR_PACKET_SIZE = 25
 };
 
+/* The packet has the GS registers, then a strip of two triangles with the letter, and at the end the depth buffer is
+   switched on again. A texture with 16 colours sets TEX0 twice, so its packet is longer. */
 int cIdPolyChar::Trans(u32 *packet_, u32 *end)
 {
     if (packet_ + CHAR_PACKET_SIZE * 4 >= end) {

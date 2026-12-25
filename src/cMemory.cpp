@@ -67,6 +67,9 @@ void cMemory::initMemory()
     initialized = 1;
 }
 
+/* Reserves a block and returns the address behind its header. Most heaps only grow until they are emptied as a whole,
+   and their blocks are not cleared; three heaps have blocks of one size, which can be used again. It does not check
+   whether there is enough space. */
 void *cMemory::allocHeap(u32 size, HEAP_KIND kind, u32 no, int align, const char *file, int line)
 {
     MEMORY_WORK *heap;
@@ -105,6 +108,7 @@ void *cMemory::allocHeap(u32 size, HEAP_KIND kind, u32 no, int align, const char
     case HEAP_ENEMY_WEAPON:
         pitch = ENEMY_WEAPON_PITCH;
     pieces:
+        /* The first free block. */
         head = (MEMORY_HEADER *)heap->start;
         while (head->next)
             head = (MEMORY_HEADER *)((u8 *)head + pitch);

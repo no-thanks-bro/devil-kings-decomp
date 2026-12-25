@@ -16,7 +16,7 @@
 
 #define RADIAN (PI / 180.0f)
 
-/* Nothing nearer or farther than this is drawn. */
+/* The camera shows what is between these two distances. */
 #define NEAR_Z 2.0f
 #define FAR_Z 4096.0f
 
@@ -26,7 +26,7 @@ struct CAMERA_MOTION
     enum
     {
         TRACK_POS = 0,    /* x, y, z one after the other */
-        TRACK_TARGET = 1, /* the same */
+        TRACK_TARGET = 1, /* x, y, z one after the other */
         TRACK_ROLL = 2,
         TRACK_FOV = 3,
         TRACK_MAX = 4
@@ -79,6 +79,7 @@ static void *pScdMotion;
 cCamera CamWork;
 OFS_CAM_DATA cCamera::ofs_cam_data;
 
+/* At the start of a battle: the camera stands behind the player and everything that moves it is off. */
 void cCamera::initialize()
 {
     VEC firstUp = {0.0f, -1.0f, 0.0f, 1.0f};
@@ -274,7 +275,7 @@ void cCamera::set_motion(void *data)
     result = ((f32 *)value)[no]; \
     p = (u8 *)&((f32 *)value)[num]
 
-/* Places the camera where this frame of the motion has it. */
+/* Sets the camera to its position in this frame of the motion. */
 int cCamera::set_motion_frame(u16 frame)
 {
     VEC motionPos = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -657,7 +658,7 @@ void cCamera::ReqEventCameraAtPos(u8 *data, f32 *ofs)
     }
 }
 
-/* The same, but ofs moves only the target of KIND_TRACE. */
+/* As ReqEventCameraAtPos(), but ofs moves only the target of KIND_TRACE. */
 void cCamera::ReqEventCameraViewOffset(u8 *data, f32 *ofs)
 {
     if (evPlaying == 1)
@@ -700,7 +701,7 @@ void cCamera::ReqEventCameraViewOffset(u8 *data, f32 *ofs)
     }
 }
 
-/* The same without an offset. */
+/* As ReqEventCameraAtPos(), without an offset. */
 void cCamera::ReqEventCamera(u8 *data)
 {
     if (evPlaying == 1)
@@ -745,7 +746,7 @@ void cCamera::ReqEventCamera(u8 *data)
     }
 }
 
-/* The same with the steps given directly; no is not used. */
+/* As ReqEventCamera(u8 *), with the steps given directly; no is not used. A sequence that it interrupts is not kept, and evOfs stays as it was. */
 void cCamera::ReqEventCamera(int no, int num, EVCAM_DATA *data)
 {
     if (num < 2)
@@ -957,7 +958,7 @@ void cCamera::EventCameraGL0(volatile EVCAM_DATA *data)
     set_pos_view(pos, target);
 }
 
-/* KIND_GL1: the same with a target, and an angle, a distance and a height around it. */
+/* KIND_GL1: moves the target, and the camera around it by an angle, a distance and a height. */
 void cCamera::EventCameraGL1(volatile EVCAM_DATA *data)
 {
     VEC behind = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -1022,7 +1023,7 @@ void cCamera::EventCameraGL1(volatile EVCAM_DATA *data)
     set_pos_view(pos, target);
 }
 
-/* KIND_TRACE: the same as KIND_GL1, but the target is the player. */
+/* KIND_TRACE: as KIND_GL1, but the target is the player, and the height is counted from him. */
 void cCamera::EventCameraTrace(volatile EVCAM_DATA *data)
 {
     VEC behind = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -1485,6 +1486,8 @@ void cCamera::Set_Obj_Translucent()
     }
 }
 
+/* Copies what the player is doing to plAction. When a super combo or a special attack is over, the camera returns to
+   its normal height and distance within 20 frames. */
 void cCamera::Check_PlAction()
 {
     if (pPl->plFlag & PLFLG_UMA)
@@ -1499,6 +1502,7 @@ void cCamera::Check_PlAction()
     }
     if (pPl->plStatus & PL_STATUS_RYUHA) {
         plAction.isRyuha = 1;
+        /* this special attack ends with a sequence of the player's own camera file */
         if (pPl->getId() == LORD_NOUHIME && (pPl->ckPlFlagBits & PL_CK_RYUHA1))
             reqPlCamera = 1;
     } else {
@@ -1595,6 +1599,8 @@ void cCamera::StartSuperComboDirection()
 {
 }
 
+/* Two positions around the player, then the one before the sequence. scdTimeTbl says when each one ends. scdStep rises
+   twice for each: when the position is set, and when its time is over. */
 void cCamera::MoveSuperComboDirection()
 {
     if (!scdPlaying)
@@ -1627,6 +1633,7 @@ void cCamera::MoveSuperComboDirection()
     case 5: /* until the end */
         break;
     }
+    /* The camera shakes from frame 9 to 36. */
     if (scdFrame == 9 || scdFrame == 15) {
         explStep = EXPL_STEP_START;
         explKind = EXPL_SP_COMBO;
@@ -1674,7 +1681,7 @@ void cCamera::terminate()
 {
 }
 
-/* Places the camera by its position and its target. */
+/* Sets the camera by its position and its target. */
 void cCamera::set_pos_view(f32 *cameraPos, f32 *cameraTarget)
 {
     MTX mat;
@@ -1691,7 +1698,7 @@ void cCamera::set_pos_view(f32 *cameraPos, f32 *cameraTarget)
     update();
 }
 
-/* The same by its position and angle; target is dist away. */
+/* Sets the camera by its position and angle; target is dist away. */
 void cCamera::set_pos_ang(f32 *cameraPos, f32 *cameraAngle)
 {
     VEC ofs = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -1716,7 +1723,7 @@ void cCamera::set_pos_ang(f32 *cameraPos, f32 *cameraAngle)
     update();
 }
 
-/* The same by its target and angle; pos is dist away. */
+/* Sets the camera by its target and angle; pos is dist away. */
 void cCamera::set_view_ang(f32 *cameraTarget, f32 *cameraAngle)
 {
     VEC ofs = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -2488,7 +2495,7 @@ void cCamera::SetFloatCompound(f32 &value, f32 a, f32 b, f32 rateA, f32 rateB)
     value = a * rateA + b * rateB;
 }
 
-/* The same with vectors. Also scales a and b themselves. */
+/* Mixes two vectors as SetFloatCompound() does with values. Also scales a and b themselves. */
 void cCamera::SetVectorCompound(VEC &value, f32 *a, f32 *b, f32 rateA, f32 rateB)
 {
     if (rateB == 0.0f)
@@ -2542,7 +2549,7 @@ int cCamera::CheckSeeThrough(f32 *from, f32 *to)
     return num != 0;
 }
 
-/* Places the camera dist behind the target, in front of every wall and above the ground. */
+/* Moves the camera towards the point dist behind the target, in front of a wall that is in between, and above the ground. */
 void cCamera::Set_CameraPosition()
 {
     VEC ofs = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -2831,7 +2838,7 @@ int cCamera::CheckViewVolumeXZ(f32 *center, f32 radius, f32 nearDist, f32 addAng
     return 0;
 }
 
-/* The same for the enemies. kind 0: only if it is less than 600 away. */
+/* Whether an enemy is within the angle of view; one that is near enough always counts. kind 0: only if it is less than 600 away. */
 int cCamera::CheckViewVolumeXZEm(f32 *place, f32 size, u8 kind)
 {
     VEC viewDir = {0.0f, 0.0f, 0.0f, 1.0f};

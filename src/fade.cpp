@@ -46,6 +46,8 @@ void classFADE::rect_set(RECT *rect)
     this->rect.h = rect->h;
 }
 
+/* Once per frame, from Main_draw_ot(): draws the rectangle in the colour between from and to. The packets are drawn in
+   the opposite order of the calls of AddPrim(): first the registers, then the rectangle. */
 void classFADE::trans()
 {
     ClearOt(Fade_ot, 1);

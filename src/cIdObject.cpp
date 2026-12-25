@@ -446,7 +446,7 @@ void cIdObject::get_XYWH(f32 *xywh, f32 *rgba_, f32 *rot_, int *priority_, u32 *
     }
 }
 
-/* The same in screen coordinates, not relative to the parent. */
+/* As get(), but in screen coordinates, not relative to the parent. */
 void cIdObject::get_global(f32 *rect, f32 *rgba_, f32 *rot_, int *priority_, u32 *center_, int *blendType_) const
 {
     if (rect) {

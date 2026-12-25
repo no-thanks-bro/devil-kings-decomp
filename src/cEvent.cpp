@@ -714,7 +714,7 @@ void cEvent::evtObjMdlInit(EVT_WORK *w)
     modelNum++;
 }
 
-/* The same, but loads the files here. */
+/* As evtObjMdlInit(), but loads the files here. */
 void cEvent::evtObjMdlInitDebug(EVT_WORK *w)
 {
     u32 i;
@@ -1129,12 +1129,15 @@ int cEvent::evtMove(u32 move)
     return 0;
 }
 
+/* One frame of a model in a cutscene; w: its line in the file, no: its index in model, move: 0 = the game is paused.
+   Each motion of w->motNo is played motLoop times. Always returns 0. */
 int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
 {
     int show = 1;
     VEC nullMove;
     VEC nullTurn;
 
+    /* From here on the model is hidden, but it still moves. */
     if (w->time > 0 && w->time + w->startFrame < frame)
         model[no].em->Hide();
     if (show == 1) {
@@ -1274,7 +1277,7 @@ int cEvent::evtMdlMove(EVT_WORK *w, u32 no, u32 move)
             }
         }
     } else {
-        model[no].em->kageDispSet(0);
+        model[no].em->kageDispSet(0); /* never: show is always 1 */
     }
     return 0;
 }
@@ -1585,7 +1588,7 @@ void cEvent::setEvtMot()
     g_rScr->SetClipDistEvent();
 }
 
-/* The same without loading anything before; it waits for the files. */
+/* As setEvtMot(), without loading anything before; it waits for the files. */
 void cEvent::setEvtMotDebug()
 {
     modelNum = 0;

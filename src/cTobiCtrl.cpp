@@ -105,6 +105,8 @@ void cTobiCtrl::Tobi_Cancel(int no)
     work[no].state = STATE_FREE;
 }
 
+/* Creates a projectile at the joint partsNo of em, which waits until it is fired. Returns its index in work, -1 = none.
+   The player, the enemies and the allies each have a range of work for themselves. */
 int cTobiCtrl::Tobi_Standby(eEmId id, cEnemy *em, u8 partsNo)
 {
     int i;

@@ -58,6 +58,8 @@ static const u8 asciiTable[USBKEY_ASCII_MAX][2] = {
     { '6', 0 }, { '7', 0 }, { '8', 0 }, { '9', 0 }, { '0', 0 }, { '.', 0 },
 };
 
+/* data: the answer of the USB driver: status, length (0 = nothing), the keys such as shift, a byte that is not used,
+   and up to three keys; NULL = no keyboard. A key becomes a character in ascii, or else one of KEYCODE_... */
 void cKeyBord::update(s8 *data, u32 no, u32 location)
 {
     KEYBD_DATA *kbd = &keybd_data;

@@ -49,6 +49,8 @@ void classVRAM::init()
     initIDMap();
 }
 
+/* The areas of GS memory that the menus and the battles share: frame buffers, palettes, textures of the system. addr
+   and size are in units of 256 bytes; texMax is the number of textures, clutMax the number of slots for palettes. */
 void classVRAM::initCommonMap()
 {
     u32 i;
@@ -110,6 +112,7 @@ void classVRAM::initCommonMap()
     memset(Vinfo, 0, sizeof(Vinfo));
 }
 
+/* The areas of GS memory in a battle, behind those of initCommonMap(). Their textures are forgotten. */
 void classVRAM::initStageMap()
 {
     u32 i;

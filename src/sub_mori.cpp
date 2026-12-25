@@ -521,6 +521,8 @@ void cQue::init()
         item[i].clear();
 }
 
+/* Adds an item behind those with the same or a higher priority; pop() takes the first item. Returns 0 if the queue is
+   full. */
 int cQue::push(u16 id, s8 priority, u16 param0, u16 param1)
 {
     if (registNum >= ITEM_MAX)
@@ -553,7 +555,7 @@ int cQue::push(u16 id, s8 priority, u16 param0, u16 param1)
         if (now == first) {
         put_at_head: /* in front of the first item, or right behind it if both have the same priority */
             if (item[first].priority == item[no].priority) {
-                item[first].next = no;
+                item[first].next = no; /* a slip: the other items behind the first are lost */
             } else {
                 item[no].next = first;
                 first = no;
@@ -678,7 +680,7 @@ void ScreenToWorld(int *screen, f32 *world)
     sceVu0ApplyMatrix(world, screenWorld[0], pos);
 }
 
-/* where the picture begins on the screen; the integers have four bits behind the point */
+/* where the image begins on the screen; the integers have four bits behind the point */
 static IVEC displayOffset = { SCREEN_LEFT << 4, SCREEN_TOP << 4, 0, 0 };
 static VEC displayOffsetF = { SCREEN_LEFT, SCREEN_TOP, 0.0f, 0.0f };
 
@@ -965,6 +967,9 @@ f32 GetMapPosY(f32 *pos)
     return -100000000.0f;
 }
 
+/* One frame of the animation of an image: from start to wait in startTime frames, waitTime frames there, then to end in
+   endTime frames. out: its position and colour now; stop: the time stands still. Returns the action. loop makes no
+   difference. */
 u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, f32 startTime, ActionPeace *start, f32 waitTime, ActionPeace *wait, f32 endTime,
                       ActionPeace *end, bool loop, bool stop)
 {

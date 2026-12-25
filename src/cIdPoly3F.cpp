@@ -24,6 +24,7 @@ cIdPoly3F::~cIdPoly3F()
 {
 }
 
+/* The packet has the GS registers, then a triangle: left top, right top, left bottom. The fourth corner is not used. */
 int cIdPoly3F::Trans(u32 *packet_, u32 *end)
 {
     ID_PACKET<3> *p = (ID_PACKET<3> *)packet_;

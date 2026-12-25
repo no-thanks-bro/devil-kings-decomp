@@ -1,4 +1,4 @@
-/* Starting the console: the programs of the I/O processor, the picture, sound, memory cards and controllers. */
+/* Starting the console: the programs of the I/O processor, the display, sound, memory cards and controllers. */
 #include "ps2.h"
 #include "cADX.h"
 #include "cMovie.h"
@@ -17,7 +17,7 @@
 
 #define IOP_FILE(name) "cdrom0:\\LINKDATA\\MODULES\\" name ";1"
 
-/* The time of one picture, in ticks of the bus clock (147.456 MHz) */
+/* The time of one frame, in ticks of the bus clock (147.456 MHz) */
 #define VSYNC_TICKS 0x258A00
 
 /* Stands in for the vertical blank: the timer calls it again after the time that it returns. */
@@ -27,6 +27,8 @@ u64 timeralarmhandler(int id, u64 when, u64 now, void *arg, void *pc)
     return VSYNC_TICKS;
 }
 
+/* Restarts the I/O processor with the drivers from the disc, then sets up drawing, sound, movies, memory cards and
+   controllers. A driver that cannot be loaded is tried again without end. */
 void classPS2::initialize()
 {
     sceSifInitRpc(0);

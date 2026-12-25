@@ -55,6 +55,7 @@ void cIdDrawManager::SetWriteBuffToID()
     bufferEnd[1] = bufferTop[1] + ID_BUFFER_SIZE;
 }
 
+/* Reserves memory for a fixed number of images of each kind; cGame::init() does it once for the whole game. */
 void cIdDrawManager::Initialize(int max3F_, int max4F_, int max4G_, int max4FT_, int max4GT_, int maxChar_)
 {
     if (isInitialized) {
@@ -116,6 +117,7 @@ void cIdDrawManager::InitializeWork()
 {
 }
 
+/* Takes back all images and frees their memory; nothing calls it. */
 void cIdDrawManager::Release()
 {
     if (!isInitialized) {
@@ -171,7 +173,7 @@ void cIdDrawManager::Release()
         }
     }
     if (polyChar) {
-        Memory.set_heapKindCheckFlag(0);
+        Memory.set_heapKindCheckFlag(0); /* delete[] then takes the heap from the block itself */
         delete[] polyChar;
     }
     if (poly3F) {
@@ -221,6 +223,7 @@ void cIdDrawManager::Release()
     drawList.clear();
 }
 
+/* Takes back all images but keeps the memory: when the screen changes. */
 void cIdDrawManager::Reset()
 {
     num3F = 0;
@@ -430,6 +433,8 @@ cIdPoly4FTi *cIdDrawManager::ReqIdPoly4FTI()
     return poly;
 }
 
+/* Takes back an image that one of the Req functions has handed out: looks for it in the array of its kind and frees it
+   there, then removes it from the list of the images that are drawn. */
 void cIdDrawManager::ReturnIdObject(cIdObject *object)
 {
     if (!object) {

@@ -24,6 +24,7 @@ cIdPoly4F::~cIdPoly4F()
 {
 }
 
+/* The packet has the GS registers, then a strip of two triangles: left top, right top, left bottom, right bottom. */
 int cIdPoly4F::Trans(u32 *packet_, u32 *end)
 {
     ID_PACKET<4> *p = (ID_PACKET<4> *)packet_;

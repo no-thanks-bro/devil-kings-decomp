@@ -76,6 +76,9 @@ int g_poly_num;
 /* Sets everything to its state at the start of the program. */
 static void Main_init(SYSTEM_WORK *sys);
 
+/* The main loop runs once per frame: it waits for the vertical blank, shows the finished image, runs the tasks
+   (scheduler_main()) and draws what they have added to the drawing chains. The _tick variables are times in lines of the
+   display, counted by timer 0. */
 int main()
 {
     SYSTEM_WORK *sys = &Sys;
@@ -107,6 +110,7 @@ int main()
                 sys->dbuff.disp[0].env.pmode.EN2 = 1;
             }
         }
+        /* The rectangle that Main_draw_ot() has drawn goes to where the second display circuit reads it. */
         if (Flg_ck(Sys.sysFlag, SYS_RECT_OUT)) {
             MoveImage2(VinfoSub[VRAM_COCKPIT].addr, Main.rectW >> 6, SCE_GS_PSMCT32, 0, 0, VinfoSub[VRAM_STENCIL].addr, 8,
                        SCE_GS_PSMCT32, Main.rectX, Main.rectY, Main.rectW, Main.rectH);
@@ -234,6 +238,8 @@ inline VRAM_INFO *getFrameInfo(u32 no)
     return &Vinfo[0];
 }
 
+/* Draws the chains of this frame: the models and images, the texts, the fade. With SYS_RECT_OUT otFront follows, over a
+   copy of the rectangle of MainSetRect() in the second buffer. */
 void Main_draw_ot()
 {
     SYSTEM_WORK *sys = &Sys;
@@ -299,6 +305,8 @@ inline void putDispEnv(capGsDBuffDc *dbuff, int no)
     }
 }
 
+/* Shows the frame buffer that is finished and sets the GS to draw into the other one; no: 0 or 1, which half of dbuff
+   has the settings for it. */
 void MainGsSwapDBuffDc(capGsDBuffDc *dbuff, int no)
 {
     SYSTEM_WORK *sys = &Sys;
@@ -330,6 +338,7 @@ void MainGsSwapDBuffDc(capGsDBuffDc *dbuff, int no)
     }
     tag->w[2] = 0;
     tag->w[3] = 0;
+    /* Waits until the next line of the display begins, before the GS gets the new settings. */
     if (!Flg_ck(Sys.sysFlag, SYS_LOADING)) {
         HSyncFlag = 0;
         u32 count = *T0_COUNT;
@@ -416,6 +425,8 @@ void MainGsSetDefDBuffDc(capGsDBuffDc *dbuff, s16 psm, s16 w, s16 h, s16 ztest, 
     dbuff->draw21.zbuf1.ZMSK = 1;
 }
 
+/* Shows a rectangle from a buffer of its own over the image, with the second display circuit of the GS (EN1, dispfb1,
+   display1). Nothing calls it. */
 void MainSetRect(u32 x, u32 y, u32 w, u32 h)
 {
     capGsDBuffDc *dbuff = &Sys.dbuff;
@@ -435,6 +446,8 @@ void MainSetRect(u32 x, u32 y, u32 w, u32 h)
                                                  w * DISPLAY_PIXEL_W - 1, h * DISPLAY_PIXEL_H - 1);
 }
 
+/* Switches the second display circuit off, which only MainSetRect() uses; Main_init() calls
+   it. */
 void MainResetRect()
 {
     capGsDBuffDc *dbuff = &Sys.dbuff;

@@ -3,7 +3,7 @@
 #include "cEmCtrl.h"
 #include "cYarare.h"
 
-/* This and setYarareToObj() put the place at the end of the list of its owner, if it is not there yet. */
+/* This and setYarareToObj() put the sphere at the end of the list of its owner, if it is not there yet. */
 void cYarare::setYarareToSetYarare(SET_YARARE &obj)
 {
     cYarare *last = obj.yarare;

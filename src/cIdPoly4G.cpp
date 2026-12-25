@@ -39,6 +39,8 @@ void cIdPoly4G::SetRgba3(const f32 *rgba)
     copyVec(rgba3, rgba);
 }
 
+/* The packet has the GS registers, then a strip of two triangles. The colours: rgba left top, rgba2 right top, rgba3
+   left bottom, rgba1 right bottom. */
 int cIdPoly4G::Trans(u32 *packet_, u32 *end)
 {
     ID_PACKET<4> *p = (ID_PACKET<4> *)packet_;

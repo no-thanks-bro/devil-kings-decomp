@@ -2224,7 +2224,7 @@ static int opCreateSaveFile(int port, int no)
         mcWork.offset = 0;
         mcWork.op_step++;
         /* fall through */
-    case 5: /* moves to the place of the piece */
+    case 5: /* moves to the position of the piece */
         if (sceMcSeek(mcWork.fd, mcWork.offset, SCE_SEEK_SET) != 0) {
             break;
         }

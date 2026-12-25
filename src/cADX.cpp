@@ -271,6 +271,8 @@ int cADX::isAsyncReadAllocEnd(int id, void **data, u32 *size)
     return 1;
 }
 
+/* At the start of the program: reads the default volumes of all streams and of three kinds of music from their files
+   (without a file 100 percent), and creates the players of the streams. */
 void cADX::initStream()
 {
     userVolumeRate = 100;

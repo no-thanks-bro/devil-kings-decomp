@@ -222,7 +222,7 @@ void Draw_Line3(f32 (*pos)[4], u32 num, u32 color, int z)
     }
 }
 
-/* The place of a point of the world on the screen. Ends the function if it is outside or behind the camera. */
+/* The position on the screen of a point of the world. Ends the function if it is outside or behind the camera. */
 #define WORLD_TO_SCREEN(point, v, m, pos)                                              \
     sceVu0ApplyMatrix(v, (m)[0], pos);                                                 \
     if (v[3] < NEAR_W)                                                                 \
@@ -426,6 +426,9 @@ void Cylinder_write(f32 *pos, f32 radius, f32 height, u32 color)
     Draw_Poly(side, color);
 }
 
+/* pos: the four corners of the bottom. The packets are drawn in the opposite order of the calls of AddPrim(): the
+   settings at the end hold for the box (blended, without writing its depth), and the one at the start switches the alpha
+   test off again. */
 void Alpha_Box_Display(f32 (*pos)[4], u32 height, u32 color)
 {
     VEC low[5];
@@ -492,6 +495,8 @@ void Alpha_Box_Display(f32 (*pos)[4], u32 height, u32 color)
     Mem.packetNow = p;
 }
 
+/* Draws three lines through pos, along x, y and z, size long to each side. Each is made of ten parts, because a part
+   that comes too near to the camera is left out. frame: also connects the ends of the lines. */
 void Cross_cursor_disp(f32 *pos, u32 color, f32 size, u32 frame, int z)
 {
     VEC line[11];
@@ -656,6 +661,7 @@ void Cross_disp(const f32 *pos, f32 size)
     Draw_Line2(&line[4], 1, 0x80800000);
 }
 
+/* Draws the axes of m at its position: x red, y green, z blue. The line of z is longer on its positive side. */
 void Cross_disp(f32 (*m)[4], f32 size)
 {
     VEC line[6];
@@ -707,6 +713,8 @@ void Cross_disp(f32 (*m)[4], f32 size)
     Draw_Line2(&line[4], 1, 0x80800000);
 }
 
+/* Draws a sphere as three circles of 16 points, and its axes from the centre: x red, y green, z blue. color: red, green
+   and blue from 0 to 255. */
 void Disp_sphere(f32 *pos, f32 *color, f32 radius)
 {
     VEC center;

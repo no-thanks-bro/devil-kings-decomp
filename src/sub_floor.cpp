@@ -1,4 +1,4 @@
-/* Lines and squares for tests, on the ground and on the screen. */
+/* Lines and quads for tests, on the ground and on the screen. */
 #include "sub_floor.h"
 #include "vector.h"
 #include "cObj.h"
@@ -12,7 +12,7 @@
 #include "libgs.h"
 #include "sub_draw.h"
 
-/* One picture of points: PRIM is in the tag, regs is the number of registers for each. */
+/* A tag for a series of vertices: PRIM is in the tag, regs is the number of registers for each. */
 #define GIF_PRIM_TAG(loops, prim, regs) (((loops) | 1 << 15) | ((u64)(regs) << 60 | (u64)(prim) << 47 | (u64)1 << 46))
 #define CHANNEL_GIF ((sceDmaChan *)D2_CHCR)
 
@@ -40,6 +40,8 @@ void DBG_shadow_disp(f32 *, f32, f32)
 {
 }
 
+/* Draws a grid on the ground around pos, size to each side, with a line every 10 units, directly from the scratchpad. A
+   line with an end too far outside the screen is left out. Nothing calls it. */
 void DBG_floor_line_disp(const f32 *pos, f32 size, f32 *color)
 {
     VEC line[2];
@@ -140,6 +142,8 @@ void DBG_floor_line_disp(const f32 *pos, f32 size, f32 *color)
     sceDmaSync(CHANNEL_GIF, 0, 0);
 }
 
+/* Draws a floor of 10 x 10 quads around the origin, 10 units wide each, in two shades like a chessboard. skip: a corner
+   too far outside the screen stops the drawing of the rest of its quad. Nothing calls it. */
 void DBG_floor_tile_disp()
 {
     VEC pos[4];

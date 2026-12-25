@@ -1278,7 +1278,7 @@ int Get_clut_addr(int kind, int no)
     return VinfoSub[VRAM_CLUT].addr + size;
 }
 
-/* The same for one of the four blocks of a palette with 256 colours; page: 0 to 3. */
+/* As Get_clut_addr(), for one of the four blocks of a palette with 256 colours; page: 0 to 3. */
 int Get_clut_addr16(int kind, u32 no, u32 page)
 {
     page &= 3;

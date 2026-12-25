@@ -178,6 +178,8 @@ void capVu0ScaleVectorXYZ2(f32 *out, f32 *v, f32 scale)
 /* The sine as a series: the coefficients of angle^9, ^7, ^5 and ^3 */
 f32 sinTbl[4] __attribute__((aligned(16))) = { 2.601887e-06f, -0.00019807414f, 0.0083330255f, -0.16666657f };
 
+/* The sine of an angle from -PI to PI. The series gives the sine of PI / 2 - |angle|; its cosine, as sqrt(1 - sin *
+   sin), is the result without the sign. */
 f32 capVu0Sin(f32 angle)
 {
     __asm__ volatile("mtc1 $0, $f0\n"
@@ -226,6 +228,8 @@ f32 capVu0Sin(f32 angle)
     return angle;
 }
 
+/* The cosine of an angle from -PI to PI: the series for the sine of PI / 2 - |angle|. The square root of capVu0Sin() is
+   still there, but not used. */
 f32 capVu0Cos(f32 angle)
 {
     __asm__ volatile("mtc1 $0, $f0\n"

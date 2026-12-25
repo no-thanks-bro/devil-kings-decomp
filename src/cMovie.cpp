@@ -20,7 +20,7 @@
 enum
 {
     MOVIE_WIDTH = 512,
-    MOVIE_HEIGHT = 448, /* on the whole display each picture is only one field of it */
+    MOVIE_HEIGHT = 448, /* on the whole display each image is only one field of it */
     MOVIE_BPS_MAX = 0x800000
 };
 
@@ -171,6 +171,8 @@ int cMovie::isAlive()
     return player != NO_PLAYER;
 }
 
+/* One frame of the movie: shows its current image. Stopping takes several frames, because the library first has to
+   finish reading; a movie that was requested meanwhile starts after that. */
 void cMovie::main()
 {
     if (isAlive()) {

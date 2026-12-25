@@ -541,7 +541,7 @@ void cAtariData::HitCheckBlock_Obj2(f32 *from, f32 *to, u32 kind, u16 no, u32 ob
     }
 }
 
-/* The same; last is not used for objects. */
+/* As HitCheckBlock_Obj2(); last is not used for objects. */
 void cAtariData::HitCheckBlock_Obj2SavePolyPointer(f32 *from, f32 *to, u32 kind, u16 no, u32 objKind, int *objNum,
                                                    cObj **obj, cAtmPoly **last)
 {
@@ -693,8 +693,8 @@ u32 *cAtariData::HitCheck(u32 &num, f32 *from, f32 *to, u32 kind, u32 kind2, u32
     return (u32 *)this;
 }
 
-/* The same, but keeps the polygon that was hit for the next call. A slip: cHitPoly::poly is not set for a polygon of
-   an object, so an older one is kept. */
+/* As HitCheck(), but keeps the polygon that was hit for the next call. A slip: cHitPoly::poly is not set for a
+   polygon of an object, so an older one is kept. */
 u32 *cAtariData::HitCheckPointerSave(u32 &num, f32 *from, f32 *to, u32 kind, u32 kind2, cAtmPoly **last, u32 objKind,
                                      int *objNum, cObj **obj)
 {
@@ -802,7 +802,7 @@ int cAtariData::HitCheckBlock_Obj2_One(f32 *from, f32 *to, u32 kind, u16 no)
     return 0;
 }
 
-/* The same; last is not used. */
+/* As HitCheckBlock_Obj2_One(); last is not used. */
 int cAtariData::HitCheckBlock_Obj2_OneSavePolyDataPointer(f32 *from, f32 *to, u32 kind, u16 no, cAtmPoly **last)
 {
     for (int i = 0; i < block[no].num; i++) {

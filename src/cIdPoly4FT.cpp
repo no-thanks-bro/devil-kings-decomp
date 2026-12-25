@@ -78,6 +78,8 @@ void cIdPoly4FT::SetVramInfo(VRAM_INFO *vramInfo_)
     vramInfo = vramInfo_;
 }
 
+/* The packet has the GS registers, then a strip of two triangles: left top, right top, left bottom, right bottom.
+   ID_FIELD_SCALE: the frame buffer has half as many lines as the screen coordinates. */
 int cIdPoly4FT::Trans(u32 *packet_, u32 *end)
 {
     ID_PACKET_TEX *p = (ID_PACKET_TEX *)packet_;
@@ -208,6 +210,7 @@ void cIdPoly4FTi::Reset()
     vramInfo = NULL;
 }
 
+/* As cIdPoly4FT::Trans(), but with integers: uvi in texels, posi in pixels. The GS counts both in sixteenths. */
 int cIdPoly4FTi::Trans(u32 *packet_, u32 *end)
 {
     ID_PACKET_TEX *p = (ID_PACKET_TEX *)packet_;

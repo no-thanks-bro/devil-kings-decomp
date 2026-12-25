@@ -432,6 +432,9 @@ u16 cMotion2::liner_normal(MtnPartsFrameData *data, u16 *time, u16 num, u16 key,
     return key;
 }
 
+/* Interpolates between two keys of a joint, for a motion that is played backwards. time: the frame of each key; num:
+   number of keys; key: index of the later one of the two keys. The search starts there, and the result is the index for
+   the next call. */
 u16 cMotion2::liner_reverse(MtnPartsFrameData *data, u16 *time, u16 num, u16 key, f32 frame, u32 flag, f32 *out)
 {
     MtnPartsFrameData *from = NULL;
@@ -752,6 +755,8 @@ void cMotion2::setMotion2_normal(void *data, void *unused, void *seq, f32 frame,
     initBlendWork(blendFrame, start, half);
 }
 
+/* Starts a motion that is played backwards, from frame on; data = NULL: no motion. As setMotion2_normal(), but with a
+   negative speed. */
 void cMotion2::setMotion2_reverse(void *data, void *unused, void *seq, f32 frame, f32 blendFrame, u16 flag,
                                   MOTION_HALF half)
 {
@@ -868,6 +873,8 @@ int cMotion2::moveMotion_normal(MOTION_HALF half)
     return m->state;
 }
 
+/* One step of a motion that is played backwards; returns the new state. At frame 0 the motion ends, or with FLAG_LOOP
+   continues from its last frame in the next call. */
 int cMotion2::moveMotion_reverse(MOTION_HALF half)
 {
     _Motion *m = &motion[half];

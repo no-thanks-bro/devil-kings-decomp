@@ -107,6 +107,8 @@ void eprintf(int x, int y, int color, int page, const char *format, ...)
     moji_print(moji_buf, x, y, color, 0);
 }
 
+/* Adds a packet for each letter to the drawing chain of the texts. color: its lower three bits are an index in
+   moji_color, MOJI_SOLID = no blending; depth: 0 = in front. */
 static void moji_print(const char *text, int x, int y, u32 color, int depth)
 {
     int width = Moji.width;

@@ -204,7 +204,9 @@ void cOba::Oba_sub_flag_SET(u32 no, u16 flag)
         p->flag = flag;
 }
 
-/* Pushes the body out of all other bodies that it touches. */
+/* Pushes the body out of the others that it touches: the player only out of those with OBA_HEAVY, an enemy out of the
+   player and of the other enemies. An enemy with OBA_HEAVY gives way only to others with it, one with OBA_ALONE only to
+   the player. */
 int cOba::Oba_ck_hit(u32 noMove)
 {
     if (Flg_ck(Sys.sysFlag, SYS_MOT_EVENT))

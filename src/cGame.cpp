@@ -168,6 +168,9 @@ void cGame::init()
     isSoftReset = 0;
 }
 
+/* One frame of the game: runs the screen that routine_1 selects, then sound, movies and the memory card. The images of
+   a menu are drawn in the same frame. In a battle a part of the drawing chain is drawn at the start of the next frame,
+   while the game already runs. */
 void cGame::main()
 {
     Replay.Main();
@@ -769,7 +772,7 @@ int cGame::CheckEndingData(u16 no, u8 difficulty)
     return 0;
 }
 
-/* What the item in the place no of the three adds at its level. Only the first four items add something, in the order of
+/* What the item in slot no of the three adds at its level. Only the first four items add something, in the order of
    PlusParmeterData; the bars of the menu do not show the last of them. */
 void cGame::SetupPlusParameterI(u16 item, u32 level, u32 no)
 {
@@ -834,7 +837,7 @@ u16 cGame::ConvertPLID2(u16 no)
     return ConvertPLIData2[no];
 }
 
-/* The special attack in the place no of the two that the character has equipped, as a number of his class (cPl..),
+/* The special attack in slot no of the two that the character has equipped, as a number of his class (cPl..),
    RYUHA_NONE = none. PLAYER_STATUS::ryuha counts them in the order of the menu. */
 int cGame::get_ryuhaNo(u8 no)
 {

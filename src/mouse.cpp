@@ -7,6 +7,8 @@ enum
     REPEAT_WAIT = 10
 };
 
+/* Works out the state of the buttons from the data of the USB driver; NULL = no mouse. dblClick: pressed twice within
+   DBLCLICK_TIME frames. rep and slowRep: a held button counts again every second or every fourth frame. */
 void cMouse::update(s8 *data, u32 no, u32 location)
 {
     MOUSE_DATA *mouse = &mouse_data;

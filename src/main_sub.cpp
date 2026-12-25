@@ -84,7 +84,7 @@ void Reset_bg_mode()
     }
 }
 
-/* Both pictures become black, in stripes of 16 dots. */
+/* Both frame buffers become black, in stripes of 16 pixels. */
 void SetBlackFrameBuffer()
 {
     sceGsLoadImage image;

@@ -7,6 +7,8 @@
 #include "libc.h"
 #include "sub.h"
 
+/* Puts the cloth into the current pose of the model, at rest. A joint points to its child; the last one of a chain
+   points in the same direction as its parent, and one without parent and child points down, by length. */
 void PenClothSet(cEnemy *em, CLOTH_INFO *info, f32 length)
 {
     u32 i;
@@ -66,6 +68,7 @@ void PenClothSet(cEnemy *em, CLOTH_INFO *info, f32 length)
         cloth->speed[2] = 0.0f;
         cloth->speed[3] = 1.0f;
     }
+    /* Half the distance to each neighbour; nothing uses it. */
     for (i = 0; i < info->num; i++) {
         u32 no = info->partsNo[i];
         if (no == CLOTH_INFO::CLOTH_NONE)
@@ -125,6 +128,9 @@ void PenClothReset(cEnemy *em, CLOTH_INFO *info)
     }
 }
 
+/* One frame of a piece of cloth: moves the ends of the joints, limits their angles, pushes them out of the body, and
+   turns the joints towards their ends. noWind: 0 = the wind starts at full strength, otherwise at none; the callers pass
+   the index of the piece, so that the first one moves differently from the others. */
 void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
 {
     static u32 counter = 0;
@@ -163,6 +169,7 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
         mat = em->getWMat2();
         oldMat = em->get_oldWMat();
     }
+    /* The movement of the model since the last frame, backwards: the cloth stays behind. */
     capVu0SubVectorXYZ(dir, oldMat[3], mat[3]);
     sceVu0ScaleVectorXYZ(dir, dir, info->moveRate);
     capVu0Sqrt(dir[0] * dir[0] + dir[2] * dir[2]); /* nothing uses the length */
@@ -182,6 +189,7 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
         cloth = parts->cloth;
         capVu0AddVectorXYZ(cloth->pos, dir, cloth->pos);
         copyVec(cloth->oldPos, cloth->pos);
+        /* speed: the pull back against the movement of the last frame, see below, then gravity. */
         cloth->speed[1] -= info->gravity;
         sceVu0ScaleVector(cloth->speed, cloth->speed, 0.5f);
         capVu0AddVectorXYZ(cloth->pos, cloth->speed, cloth->pos);
@@ -300,8 +308,7 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
         }
     }
 
-    /* The matrices of the joints. A slip: without limitAng nothing has set base for a joint that hangs on
-       no other one. */
+    /* The matrices of the joints. A slip: without limitAng nothing has set base for a joint without a parent. */
     bool reset = false; /* GUESS: a switch that is always off; what it did is not in the game */
     no = info->partsNo;
     for (i = 0; i < info->num; i++, no++) {
@@ -389,6 +396,8 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
     }
 }
 
+/* Pushes both ends of a joint out of the spheres in info->atari, by the same amount. A sphere is tested at the point of
+   the line that is nearest to its centre. Returns 0 if it stopped early, 1 otherwise; the caller does not use it. */
 int penClothAtCkParallel(f32 *pos, f32 *parentPos, cEnemy *em, CLOTH_INFO *info)
 {
     VEC from;

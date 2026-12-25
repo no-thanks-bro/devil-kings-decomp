@@ -73,6 +73,8 @@ void cIdPoly4GT::SetVramInfo(u32 texNo_)
     }
 }
 
+/* The packet has the GS registers, then a strip of two triangles with a texture. The colours: rgba left top, rgba2
+   right top, rgba3 left bottom, rgba1 right bottom. */
 int cIdPoly4GT::Trans(u32 *packet_, u32 *end)
 {
     ID_PACKET_TEX *p = (ID_PACKET_TEX *)packet_;

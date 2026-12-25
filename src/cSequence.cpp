@@ -91,7 +91,8 @@ SeqKey *cSequence::getFromFrameNo(f32 frame, u32 *no)
     return &key[i];
 }
 
-/* The flags of all entries after the frame "from", up to the frame "to"; the search begins at entry "no". */
+/* The flags of all entries after the frame "from", up to the frame "to"; the search begins at entry "no". If there is
+   none, but the entries before and after are info->interval apart: the flags that both have. */
 u32 cSequence::getFlag(f32 from, f32 to, u32 no, u32 *nextNo, u16 *se)
 {
     int foundSe = SeqKey::NO_SE;
@@ -171,7 +172,7 @@ u32 cSequence::getFlag(f32 from, f32 to, u32 no, u32 *nextNo, u16 *se)
     return flag;
 }
 
-/* The same for a motion that is played backwards. */
+/* As getFlag(), for a motion that is played backwards. */
 u32 cSequence::getFlag_Rev(f32 from, f32 to, u32 no, u32 *nextNo, u16 *se)
 {
     int foundSe = SeqKey::NO_SE;

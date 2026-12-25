@@ -110,7 +110,7 @@ int cMdb::getRotFactor(int kind) const
     return (int)&getCombination(header)->rotFactor[kind];
 }
 
-/* Counts the strips of all pieces again. */
+/* Counts the strips of all pieces of a combined model again; for any other model it returns 0. */
 int cMdb::RecalcNumStrip()
 {
     u16 num = 0;
@@ -194,7 +194,7 @@ end:
     return (int)strip.strip;
 }
 
-/* The same as getStripPtr(), but returns 0 if there is none. */
+/* As getStripPtr(), but returns 0 if a combined model has no such strip. */
 int cMdb::getStripAddr(int stripNo)
 {
     int num = 0;

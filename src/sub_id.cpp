@@ -196,6 +196,8 @@ void cDrawNumber::initFrame()
     drawOff();
 }
 
+/* The part of a texture with 10 digits in a row that shows c; uv: left, top, right, bottom. The second row has , . - *
+   / = and (, the third one ). Returns 1 for a digit, otherwise 0, which nobody uses. */
 int cDrawNumber::getCharUV_type0(char c, f32 *uv)
 {
     VRAM_INFO *info = &Vinfo[texManager->getVinfoNo(texNo)];

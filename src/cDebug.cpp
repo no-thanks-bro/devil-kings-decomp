@@ -66,6 +66,7 @@ void cDebug::debugBreak(const char *message)
     breakpoint();
 }
 
+/* text is overwritten by the next call. high: the digits in front of the decimal point, low: those behind it. */
 char *cDebug::ftoa(f32 value, char *fill, int width, int digits)
 {
     char high[FTOA_SIZE];
@@ -86,7 +87,7 @@ char *cDebug::ftoa(f32 value, char *fill, int width, int digits)
         sign = 1;
     }
     int minusNum = sign < 0 ? 1 : 0;
-    f32 half = 5.535f; /* rounds up */
+    f32 half = 5.535f; /* rounds: adds a little more than half of the last digit */
     for (i = 0; i < digits + 1; i++)
         half /= 10.0f;
     f32 number = value + half;
@@ -188,6 +189,8 @@ void cDebug::directoryTest()
     sceDclose(dir);
 }
 
+/* While the up button is held: opens files and lists a folder on the developers' PC, and logs the results. Nothing
+   calls it. */
 void cDebug::fopenTest()
 {
     char path[DEBUG_TEXT_SIZE];
@@ -351,6 +354,8 @@ void cDebug::autoLoopInit()
     difficulty = DIFFICULTY_EASY;
 }
 
+/* The start of a battle in the automatic test. The first time it takes over the current character, weapon, room and
+   difficulty; later it sets the game to those that autoLoopStageExitProc() has chosen. */
 void cDebug::autoLoopStageInitProc()
 {
     char message[DEBUG_TEXT_SIZE];

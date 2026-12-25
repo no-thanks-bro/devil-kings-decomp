@@ -16,6 +16,8 @@ static volatile int rpcEnd;
 
 void cSysMouse::initialize() {}
 
+/* Asks the USB driver on the I/O processor for the mice and gives the data of the first one that has any to update().
+   port: the last number in its location that is not 0. */
 void cSysMouse::execute()
 {
     u32 port = 0;

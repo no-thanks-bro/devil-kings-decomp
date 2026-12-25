@@ -48,7 +48,7 @@ struct CLOTH_INFO
     CLOTH_ATARI *atari;  /* 0x34: the spheres that it cannot pass through */
     u32 numAtari;        /* 0x38 */
     f32 gravity;         /* 0x3C */
-    f32 resist;          /* 0x40: how much of the speed is kept in each frame */
+    f32 resist;          /* 0x40: how much of the movement in a frame is taken back in the next one (half of this) */
     u32 windState;       /* 0x44 */
     f32 windPower;       /* 0x48 */
     f32 spring;          /* 0x4C */

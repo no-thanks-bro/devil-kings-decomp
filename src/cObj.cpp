@@ -201,6 +201,9 @@ void cObj::FreeT32(int data)
     }
 }
 
+/* Sends the textures of the model to the GS and gives one to each piece. A combined model has a texture for each kind
+   of part (cPartsManager), any other model has one, texFile. addr, clutNo: where they go in GS memory, or
+   classVRAM::NEXT_FREE; kind: the area, VRAM_... */
 void cObj::setupModel_T32T(int texFileNo, u32 data, u32 texFile, u32 addr, u32 clutNo, int kind)
 {
     cMdb model(data);
@@ -421,6 +424,8 @@ void cObj::l_mat_blend(f32 rate)
     }
 }
 
+/* Blends two matrices, rateA of a and rateB of b, which add up to 1: the positions as a sum, the rotations with
+   quaternions. The result has no scale. */
 void cObj::matrix_blend(const f32 (*a)[4], f32 rateA, const f32 (*b)[4], f32 rateB, MTX out)
 {
     VEC trans;

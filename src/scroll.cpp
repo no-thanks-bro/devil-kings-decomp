@@ -420,6 +420,8 @@ static inline u32 getMdbData(const cObj *obj)
     return obj->mdbData;
 }
 
+/* An older form of InitializeTest(), in which each triangle strip of a model is a piece of its own. Nothing
+   calls it. */
 int cScroll::Initialize(u32 scrFile, u32 texFile, int texNo)
 {
     SYSTEM_WORK *sys = &Sys;
@@ -523,11 +525,14 @@ int cScroll::Initialize(u32 scrFile, u32 texFile, int texNo)
     return file->modelNum;
 }
 
+/* Creates the ground of a room, one model for each cell of the grid, and divides the memory for its packets. scrFile:
+   address of an SCR_FILE; texNo: file number of the textures. Returns the number of models. */
 int cScroll::InitializeTest(u32 scrFile, u32 texFile, int texNo)
 {
     SYSTEM_WORK *sys = &Sys;
 
     InitOriginPartsList();
+    /* Two halves for the models without joints, one for each of the two frames, followed by two for those with joints. */
     if (sys->bufferNo)
         cOriginParts::m_pstPrimScrollStart = cOriginParts::m_pstPrimStart;
     else
@@ -585,6 +590,7 @@ int cScroll::InitializeTest(u32 scrFile, u32 texFile, int texNo)
     }
     g_rScr->InitScrArray();
 
+    /* The first model of the list whose position is in a cell becomes the ground of this cell. */
     for (int z = 0; z < BLOCK_LINE_NUM; z++) {
         for (int x = 0; x < BLOCK_LINE_NUM; x++) {
             for (vector<cObjScroll *>::iterator it = objList.begin(); it != objList.end(); it++) {
@@ -636,6 +642,7 @@ void cScroll::SetClipDistEvent()
     pScrSetWork->alphaFogZ = 350.0f;
 }
 
+/* An older form of MoveTest(), for the pieces of Initialize(). Nothing calls it. */
 void cScroll::MoveOld()
 {
     VEC angVec;

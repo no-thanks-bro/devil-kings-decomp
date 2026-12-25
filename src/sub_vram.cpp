@@ -122,6 +122,9 @@ void Vramview_disp_init(VRAMVIEW_DISPLAY *disp)
     Color_edit_win_init(disp);
 }
 
+/* Sets up the packets that stay the same in every frame: frame and background of the texture and its mipmaps, the
+   frames of their scroll bars, the title and the information. scale: each mipmap is shown half as large as the level
+   before it. */
 void Main_win_init(VRAMVIEW_DISPLAY *disp)
 {
     u32 scale = 1;
@@ -234,6 +237,8 @@ void Main_win_ctrl(VRAMVIEW_CONTROL *ctrl)
     }
 }
 
+/* The buttons of the second controller while the textures are shown; Pixel_CLUT_ctrl_Usage() lists them. step: the
+   direction in which the unused entries of Vinfo are skipped. */
 void Pixel_CLUT_ctrl(VRAMVIEW_CONTROL *ctrl)
 {
     int step = 1;
@@ -270,6 +275,7 @@ void Pixel_CLUT_ctrl(VRAMVIEW_CONTROL *ctrl)
         ctrl->scrollX += 8;
     if (Sys.pad[1].rawLeftX > 0xC0)
         ctrl->scrollX -= 8;
+    /* The visible part, 32 * zoom texels wide and high, stays inside the texture. */
     int x = ctrl->scrollX >= 0 ? ctrl->scrollX : 0;
     int y = ctrl->scrollY >= 0 ? ctrl->scrollY : 0;
     ctrl->scrollX = ctrl->zoomX * 32 + x < (int)ctrl->width ? x : ctrl->width - ctrl->zoomX * 32;
@@ -323,6 +329,7 @@ void Pixel_CLUT_ctrl(VRAMVIEW_CONTROL *ctrl)
     if (Sys.pad[1].trg & SCE_PADL2)
         ctrl->alphaDisp = !ctrl->alphaDisp;
 
+    /* The palette of the next or previous texture that has the same format. */
     if (Sys.pad[1].trg & SCE_PADRright) {
         do {
             ctrl->clutPage = (ctrl->clutPage + 1 + VRAM_INFO_MAX) % VRAM_INFO_MAX;
@@ -333,6 +340,7 @@ void Pixel_CLUT_ctrl(VRAMVIEW_CONTROL *ctrl)
             ctrl->clutPage = (ctrl->clutPage - 1 + VRAM_INFO_MAX) % VRAM_INFO_MAX;
         } while (Vinfo[ctrl->clutPage].tex0Field.PSM != Vinfo[ctrl->page].tex0Field.PSM);
     }
+    /* Sends the texture to the GS again. */
     if (Sys.pad[1].trg & SCE_PADstart) {
         if (!Vinfo[ctrl->page].isT32) {
             TIM2_PICTUREHEADER *picture = (TIM2_PICTUREHEADER *)Vinfo[ctrl->page].image;
@@ -346,6 +354,8 @@ void Pixel_CLUT_ctrl(VRAMVIEW_CONTROL *ctrl)
         ctrl->usageDisp = !ctrl->usageDisp;
 }
 
+/* The buttons of the second controller while a colour is edited; Color_edit_ctrl_Usage() lists them. colorAdd is the
+   change of the selected component in this frame, for Color_edit_win_disp(). */
 void Color_edit_ctrl(VRAMVIEW_CONTROL *ctrl)
 {
     if (Sys.pad[1].repeatSlow & SCE_PADLright)
@@ -373,6 +383,7 @@ void Color_edit_ctrl(VRAMVIEW_CONTROL *ctrl)
         ctrl->rgbaNo++;
         ctrl->colorAdd = 0;
     }
+    /* A palette is shown as 16 x 16 colours or as 8 x 2. */
     if (ctrl->is8bit) {
         if (ctrl->colorX < 0)
             ctrl->colorX = 0;
@@ -470,6 +481,9 @@ void Color_edit_ctrl_Usage()
     eprintf(144, 208, 0, PAGE_VVIEW, 0, "R1 :Exit     ");
 }
 
+/* Draws the selected texture in a window of 256 x 256 pixels, and works out what the other functions need: size,
+   palette, and the visible part (U0 to V1 in the texture, X0 to Y1 in the window). With ZOOM_NORMAL a texel is one pixel.
+   What is added last with AddPrim() is drawn first. */
 void Pixel_disp(VRAMVIEW2 *view)
 {
     VRAMVIEW_CONTROL *ctrl = &view->ctrl;
@@ -481,6 +495,7 @@ void Pixel_disp(VRAMVIEW2 *view)
     ctrl->height = 1 << ctrl->tex[0].tex0Field.TH;
     ctrl->width = ctrl->tex[0].tex0Field.TBW * 64;
     ctrl->levelMax = ((sceGsTex1 *)&ctrl->tex[0].tex1)->MXL;
+    /* The size in GS memory, in units of 256 bytes as in TBP0. */
     switch (ctrl->tex[0].tex0Field.PSM) {
     case SCE_GS_PSMCT32:
     case SCE_GS_PSMCT24:
@@ -531,6 +546,7 @@ void Pixel_disp(VRAMVIEW2 *view)
     disp->pixel[0].vtx[0].uv = TEXTURE_UV(U0, V0);
     disp->pixel[0].vtx[1].uv = TEXTURE_UV(U1, V1);
     SET_RGBA(&disp->pixel[0], 0x80808080);
+    /* The window begins at 20, 100: pix_ofs[0]. */
     SET_POINT(&disp->pixel[0].vtx[0].pos, SCREEN_XY(X0 + 20, Y0 + 100), 0xFFF8);
     SET_POINT(&disp->pixel[0].vtx[1].pos, SCREEN_XY(X1 + 20, Y1 + 100), 0xFFF8);
 
@@ -541,6 +557,7 @@ void Pixel_disp(VRAMVIEW2 *view)
         if (ctrl->is8bit) {
             ctrl->tex[0].tex0Field.CBP = Vinfo[ctrl->clutPage].tex0Field.CBP + ctrl->clutNo * CLUT_BLOCKS(Vinfo[ctrl->clutPage].tex0Field.CPSM);
         } else {
+            /* Loads 16 palettes with 16 colours as if they were one with 256; CSA then selects one of them. */
             ctrl->tex[0].tex0Field.PSM = SCE_GS_PSMT8;
             ctrl->tex[0].tex0Field.CBP = Vinfo[ctrl->clutPage].tex0Field.CBP + ctrl->clutPageNo * CLUT_BLOCKS(Vinfo[ctrl->clutPage].tex0Field.CPSM);
             ctrl->tex[0].tex0Field.CSA = 0;
@@ -553,6 +570,7 @@ void Pixel_disp(VRAMVIEW2 *view)
         }
     }
     if (ctrl->alphaDisp) {
+        /* Shows the alpha of the texture as brightness: multiplies a grey quad by it. */
         SET_PACKET(&disp->alphaBack[0], PRIM_TILE);
         SET_RGBA(&disp->alphaBack[0], 0x80808080);
         SET_POINT(&disp->alphaBack[0].pos[0], SCREEN_XY(X0 + 20, Y0 + 100), 0xFFF8);
@@ -608,6 +626,8 @@ void Scrollbar_disp(VRAMVIEW2 *view)
     }
 }
 
+/* Draws the mipmaps of the texture and their scroll bars, each half as large as the level before. In GS memory a mipmap
+   follows its texture and takes a quarter of the space. The settings are those of Pixel_disp(). */
 void MIPMAP_disp(VRAMVIEW2 *view)
 {
     VRAMVIEW_CONTROL *ctrl = &view->ctrl;
@@ -694,6 +714,9 @@ void MIPMAP_disp(VRAMVIEW2 *view)
     }
 }
 
+/* Draws the selected palette between the three before and the three after it, a frame around it, and the window for
+   editing a colour if it is open. 16 palettes with 16 colours share the space of one with 256, as parts of 8 x 2 texels;
+   clutNo + i can be in the space before or after the current one. */
 void CLUT_disp(VRAMVIEW2 *view)
 {
     VRAMVIEW_CONTROL *ctrl = &view->ctrl;
@@ -889,6 +912,9 @@ struct COLOR32
     u8 a;
 };
 
+/* Adds colorAdd to the selected component of a colour, writes the colour back to data and shows it: its value, a quad
+   in this colour, and a bar for each component. A component of a 16-bit colour has 5 bits; it is shown as one of 8
+   bits. */
 void Color_edit_win_disp(u8 *data, u8 is16bit, VRAMVIEW2 *view)
 {
     VRAMVIEW_CONTROL *ctrl = &view->ctrl;

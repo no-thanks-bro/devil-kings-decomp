@@ -16,6 +16,8 @@ static volatile int rpcEnd;
 
 void cSysKeyBord::initialize() {}
 
+/* Asks the USB driver on the I/O processor for the keyboards and gives the data of the first one that has any to
+   update(). port: the last number in its location that is not 0. */
 void cSysKeyBord::execute()
 {
     u32 port = 0;

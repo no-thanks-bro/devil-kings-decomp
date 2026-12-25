@@ -64,7 +64,7 @@ void cQUATERNION::m2q(f32 (*m)[4])
     }
 }
 
-/* To a matrix; its place becomes the origin. */
+/* To a matrix, whose position is the origin. */
 void cQUATERNION::q2m(f32 (*m)[4])
 {
     f32 xx = q[0] * q[0];

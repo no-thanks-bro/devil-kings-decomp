@@ -78,6 +78,7 @@ void cIdPoly4FTM::SetVramInfo(VRAM_INFO *vramInfo_)
     vramInfo = vramInfo_;
 }
 
+/* As cIdPoly4FT::Trans(), but the texture is the area of GS memory that SetTexInfo() has set, without a palette. */
 int cIdPoly4FTM::Trans(u32 *packet_, u32 *end)
 {
     ID_PACKET_TEX *p = (ID_PACKET_TEX *)packet_;

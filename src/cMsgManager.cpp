@@ -714,6 +714,8 @@ int cMsgManager::getPageInfo(s16 *msg, MsgPageInfo *page, s16 *pos)
     return 0;
 }
 
+/* Splits a text into its pages and fills info. isReplace: a text of replaceDat, which is inserted into others. Returns
+   0 if there is no such text. */
 int cMsgManager::getMsgInfo0(u32 no, MsgInfo *info, bool isReplace)
 {
     cLoadMsgDat *dat;
@@ -741,6 +743,7 @@ int cMsgManager::getMsgInfo0(u32 no, MsgInfo *info, bool isReplace)
         last = page;
         page.init();
     }
+    /* What follows the last complete page, if it is not empty. */
     if (start < pos) {
         page.start = start;
         if (msg[start] != MSG_END && msg[start] != MSG_NEW_PAGE) {
@@ -797,6 +800,8 @@ int cMsgManager::getMsgLineNum(u32 no)
     return -1;
 }
 
+/* The size of a page: the widest line, and the height of its lines. A text that is inserted into it is measured by a
+   call of its own. */
 cMsgManager::SIZE cMsgManager::_getMsgDrawSize(u32 no, u32 pageNo, f32 scaleX, f32 scaleY, cLoadMsgDat *dat, bool isReplace)
 {
     SIZE size;
@@ -827,7 +832,7 @@ cMsgManager::SIZE cMsgManager::_getMsgDrawSize(u32 no, u32 pageNo, f32 scaleX, f
             xywh[3] = height * effect->scaleY * scaleY;
             if (!isProportional) {
                 xywh[0] += (fontCode.getHeader()->width + marginX - xywh[2]) * 0.5f * scaleX;
-                size.w += (fontCode.getHeader()->width + marginX - xywh[2]) * scaleX;
+                size.w += (fontCode.getHeader()->width + marginX - xywh[2]) * scaleX; /* a slip: this belongs to line.w */
             }
             line.w += xywh[2] + marginX;
         } else if (isMsgReplaceCode(msg[i])) {
@@ -865,6 +870,8 @@ cMsgManager::SIZE cMsgManager::getMsgDrawSize(u32 no, u32 pageNo, f32 scaleX, f3
     return _getMsgDrawSize(no, pageNo, scaleX, scaleY, &msgDat, false);
 }
 
+/* Draws the page code by code: letters, inserted texts (by a call of its own), and letters from externalChar. The other
+   codes change the line or the decoration (tagStack). pos: where the next letter begins; it is also the result. */
 cMsgManager::POS cMsgManager::_drawMsg(u32 no, u32 pageNo, u32 lineTop, u32 lineEnd, f32 x, f32 y, u32 unused, f32 scaleX, f32 scaleY,
                                        f32 *rgba, f32 alpha, f32 rate, cLoadMsgDat *dat, u32 center, bool isReplace)
 {

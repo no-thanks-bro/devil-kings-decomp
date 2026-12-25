@@ -598,7 +598,7 @@ int g_numDrawCObj = 0;
 int g_numDrawEfm = 0;
 PARTS_TRANS_TAGS testTag; /* not used. GUESS: the type */
 
-/* GUESS: the places of a model's four matrices, as a function of its own. */
+/* GUESS: the addresses of a model's four matrices, as a function of its own. */
 static inline void SetMatrixPointers(cObj *obj, int &matNo)
 {
     obj->worldScreenMat = GetSpramMat(matNo++);

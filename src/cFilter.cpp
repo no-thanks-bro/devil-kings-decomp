@@ -20,8 +20,8 @@
 cFILTER filter_sys;
 u32 clut_fog[256] __attribute__((aligned(128)));
 
-/* All of these packets draw with the second set of the registers. The picture lies around 2048: 512 points wide from
-   SCREEN_LEFT on, 224 high from SCREEN_TOP on. The registers count in sixteenths of a point. */
+/* All of these packets draw with the second set of the registers. The image is around 2048: 512 pixels wide from
+   SCREEN_LEFT on, 224 high from SCREEN_TOP on. The registers count in sixteenths of a pixel. */
 #define OFS_X (SCREEN_LEFT * 16)
 #define OFS_Y (SCREEN_TOP * 16)
 
@@ -47,7 +47,7 @@ enum
     FILTER_OT_PRIORITY = 4    /* or in the ordering table that is drawn over them */
 };
 
-/* Takes over the file of the room, and creates the palette of its fog. */
+/* Takes over the file of the room, and creates the palette of its fog, which nothing reads: fog() is empty. */
 void cFILTER::init_game(u32 data)
 {
     if (data == 0) {
@@ -79,6 +79,7 @@ void cFILTER::init_game(u32 data)
                 rgba[0] = r;
                 rgba[1] = g;
                 rgba[2] = b;
+                /* Every eighth entry is transparent black. The colour goes on behind it as if it were not there. */
                 rgba[3] = a;
                 for (u32 j = 0; j < 4; j++) {
                     if (rgba[j] != 0)
@@ -165,6 +166,9 @@ void cFILTER::init_loop()
     packetPos = (u64 *)(((u32)packet | 0x20000000) + 0x10);
 }
 
+/* Builds the two packets with the effects of this frame. The first has the glare, and can be drawn early (behindOt).
+   The second has the blur, the copy of the image for the blur of the next frame, and the blurred distance (zmap). Both set
+   the registers back at their end. */
 void cFILTER::main()
 {
     u8 alpha = 0;
@@ -307,7 +311,7 @@ void cFILTER::end_set(u8 behindOt)
         cOtw_tag.set_fil_ot(top, top, FILTER_OT_PRIORITY);
 }
 
-/* What is far away gets the picture of view_to_stencil(): the depth is made into an alpha, and that chooses the strength. */
+/* Draws the blurred image of view_to_stencil() over what is far away: the depth is made into an alpha, which chooses the strength. */
 void cFILTER::zmap(u32 frame)
 {
     u32 i;
@@ -393,7 +397,7 @@ void cFILTER::fog(u32 frame)
 {
 }
 
-/* The picture, half as wide and high. */
+/* Copies the image, half as wide and high. */
 void cFILTER::view_to_stencil(u32 frame, u32 to)
 {
     pack(SCE_GS_TEXFLUSH, 0);
@@ -415,6 +419,9 @@ void cFILTER::view_to_stencil(u32 frame, u32 to)
     }
 }
 
+/* How far each edge of the previous frame is moved before blur() draws it over the new one: X1 and Y1 the left and
+   upper edge, X2 and Y2 the right and lower one. It is twice as far in x, because a line of the frame buffer is as high as
+   two pixels are wide. */
 void cFILTER::SetBlurDirType(int dir)
 {
     blurDir = dir;
@@ -755,7 +762,7 @@ void cFILTER::blur(u32 frame, u64 blend, u8 alpha)
     }
 }
 
-/* The brightness of the picture as an alpha, from the green of view_to_stencil(). */
+/* The brightness of the image as an alpha, from the green of view_to_stencil(). */
 void cFILTER::brightness_level_make(u32 frame)
 {
     pack(SCE_GS_TEXFLUSH, 0);
@@ -774,7 +781,7 @@ void cFILTER::brightness_level_make(u32 frame)
     }
 }
 
-/* Shows it in place of the picture, for the developers. */
+/* Shows it in place of the image, for the developers. */
 void cFILTER::brightness_level_view(u32 frame)
 {
     u32 i;
@@ -855,7 +862,7 @@ void cFILTER::glare_clut_black()
     glare_clut_white();
 }
 
-/* Lays the bright parts of the picture, made soft, over it. */
+/* Draws the bright parts of the image over it, blurred. */
 void cFILTER::glare(u32 frame, u64 blend, u8 alpha)
 {
     u32 i;
@@ -921,7 +928,7 @@ void cFILTER::glare(u32 frame, u64 blend, u8 alpha)
     }
 }
 
-/* Makes the green of a picture into its alpha. */
+/* Makes the green of an image into its alpha. */
 void cFILTER::conv_G2A(u32 to, u32 from)
 {
     pack(SCE_GS_TEXFLUSH, 0);
