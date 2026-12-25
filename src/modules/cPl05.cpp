@@ -759,8 +759,8 @@ void cPl05::r1_Attack_ryuha2()
     }
 }
 
-/* Charges up while the button is held, 90 frames at most, and hits the ground with the axe: what comes out of it goes
-   forward in 2, 3 or 5 steps. */
+/* Charges up while the button is held, 90 frames at most, then attacks with the axe: what comes out of the ground
+   goes forward in 2, 3 or 5 steps. */
 void cPl05::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_NO_FLINCH;

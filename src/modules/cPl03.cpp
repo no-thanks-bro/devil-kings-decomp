@@ -841,8 +841,7 @@ void cPl03::chaos_end_check()
                 chaosBit |= 0x4;
                 effect_sys.emi_set(EFF_CHAOS_FULL, NULL, NULL, plWep[WEP_CHAOS + 2]->getPartsPtr(0)->worldMat,
                                    plWep[WEP_CHAOS + 2], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                plSeReq2D(PL_SE_BANK_USERYUHA, 1, 0, plWep[WEP_CHAOS + 3]->pos); /* a slip: the sound comes from the fourth object,
-                                                                                    not from this one */
+                plSeReq2D(PL_SE_BANK_USERYUHA, 1, 0, plWep[WEP_CHAOS + 3]->pos); /* a slip: the position of the fourth object */
             }
             /* fall through */
         case 2:
