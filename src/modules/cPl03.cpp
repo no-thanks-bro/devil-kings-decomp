@@ -110,9 +110,9 @@ void cPl03::CreateWeapon()
         plWep[1]->zanzouOn = 1;
         plWep[1]->wepNo = 1;
     }
-    get_pPlWep()[WEP_NAGINATA] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_10, isEmPl));
-    get_pPlWep()[WEP_GUARD] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_11, isEmPl));
-    get_pPlWep()[WEP_STYLE] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_12, isEmPl));
+    get_pPlWep()[WEP_CLOAK] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_10, isEmPl));
+    get_pPlWep()[WEP_CLOAK_GUARD] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_11, isEmPl));
+    get_pPlWep()[WEP_CLOAK_STYLE] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_12, isEmPl));
     if (ryuhaNo[0] == 3) {
         for (u32 i = 0; i < CHAOS_MAX; i++) {
             plWep[i + WEP_CHAOS] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_CHAOS, isEmPl));
@@ -481,7 +481,7 @@ void cPl03::r1_hAttackJump()
         plStatus &= ~PL_STATUS_JUMP_D;
         plStatusOld &= ~PL_STATUS_JUMP_D;
         plPadInputClear();
-        effect_sys.emi_set(EFF_H_ATTACK_WEP, NULL, NULL, plWep[WEP_NAGINATA]->getPartsPtr(5)->worldMat, this, 0,
+        effect_sys.emi_set(EFF_H_ATTACK_WEP, NULL, NULL, plWep[WEP_CLOAK]->getPartsPtr(5)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_H_ATTACK, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
     case 1:
@@ -662,12 +662,12 @@ void cPl03::r1_Attack_ryuha0()
     }
 }
 
-/* One wide blow with the long weapon (WEP_STYLE) that throws the enemies away. */
+/* One wide blow with the long weapon (WEP_CLOAK_STYLE) that throws the enemies away. */
 void cPl03::r1_Attack_ryuha1()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA1);
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
-    cPlWep0312 *wep = dynamic_cast<cPlWep0312 *>(plWep[WEP_STYLE]);
+    cPlWep0312 *wep = dynamic_cast<cPlWep0312 *>(plWep[WEP_CLOAK_STYLE]);
     switch (rno2) {
     case 0:
         motion.setMotion(motionPtr, MOT_RYUHA1, NULL, 0, sequencePtr, MOT_RYUHA1, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
@@ -679,7 +679,7 @@ void cPl03::r1_Attack_ryuha1()
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
         }
-        plWep[WEP_STYLE]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_RYUHA1);
+        plWep[WEP_CLOAK_STYLE]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_RYUHA1);
         if (motFramePassCheck(9.0f) == 1)
             effect_sys.emi_set(EFF_RYUHA1, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (motFramePassCheck(15.0f) == 1)
@@ -1018,8 +1018,8 @@ void cPl03::drein_end_check()
         if (attackStep == 0)
             attackStep = 1;
         setAttackType(CPL_ATK_TYPE_RYUHA4);
-        plWep[WEP_STYLE]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
-        plWep[WEP_STYLE]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_RYUHA4);
+        plWep[WEP_CLOAK_STYLE]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
+        plWep[WEP_CLOAK_STYLE]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_RYUHA4);
         attackFlag[CPL_ATK_TYPE_RYUHA4][0] |=
             ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_WEAK | ATK_CK_WORK::ATK_FLAG_NO_COMBO;
         attackFlag[CPL_ATK_TYPE_RYUHA4][1] |=
@@ -1148,7 +1148,7 @@ void cPl03::r1_spCombo()
         plFlag |= PLFLG_COMBO_TIMER_STOP;
         effect_sys.emi_set(EFF_SP_COMBO_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_WEP, NULL, NULL, plWep[WEP_STYLE]->getPartsPtr(5)->worldMat, this, 0,
+        effect_sys.emi_set(EFF_SP_WEP, NULL, NULL, plWep[WEP_CLOAK_STYLE]->getPartsPtr(5)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         ckPlFlagBits &= ~PL_CK_RYUHA0;
         ckPlFlagBits &= ~PL_CK_RYUHA1;
@@ -1205,7 +1205,7 @@ void cPl03::r1_spCombo()
             Flg_on(Sys.stopFlag, STOP_ENEMY);
         if (motFramePassCheck(563.0f) == 1)
             Flg_off(Sys.stopFlag, STOP_ENEMY);
-        plWep[WEP_STYLE]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
+        plWep[WEP_CLOAK_STYLE]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
         break;
     }
 }
@@ -1215,7 +1215,7 @@ void cPl03::setDefaultWepAttack(u8 no)
 {
     switch (nowAttackType) {
     case CPL_ATK_TYPE_RYUHA1:
-        plWep[WEP_STYLE]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
+        plWep[WEP_CLOAK_STYLE]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
         break;
     case CPL_ATK_TYPE_RYUHA2:
         plWep[0]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
@@ -1227,7 +1227,7 @@ void cPl03::setDefaultWepAttack(u8 no)
         plWep[0]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
         break;
     case CPL_ATK_TYPE_SP:
-        plWep[WEP_STYLE]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
+        plWep[WEP_CLOAK_STYLE]->wepFlag |= cPlWep::WEP_FLAG_ATTACK;
         break;
     case CPL_ATK_TYPE_RYUHA0:
     default:
@@ -1270,25 +1270,25 @@ void cPl03::plCk()
     }
     wepEffTime++;
     wepEffTime %= 10;
-    plWep[WEP_NAGINATA]->Show();
-    plWep[WEP_GUARD]->Hide();
-    plWep[WEP_STYLE]->Hide();
+    plWep[WEP_CLOAK]->Show();
+    plWep[WEP_CLOAK_GUARD]->Hide();
+    plWep[WEP_CLOAK_STYLE]->Hide();
     int motionNo = motion.motion[MOTION_HALF_0].motionNo;
     if (motionNo == PL_MOT_GUARD || motionNo == PL_MOT_KAIHI_M || motionNo == PL_MOT_KAIHI_B || motionNo == PL_MOT_KAIHI_R
         || motionNo == PL_MOT_KAIHI_L || motionNo == PL_MOT_GUARDING || motionNo == 9 || motionNo == PL_MOT_GUARD_HAJIKI) {
-        plWep[WEP_NAGINATA]->Hide();
-        plWep[WEP_GUARD]->Show();
-        plWep[WEP_STYLE]->Hide();
+        plWep[WEP_CLOAK]->Hide();
+        plWep[WEP_CLOAK_GUARD]->Show();
+        plWep[WEP_CLOAK_STYLE]->Hide();
     }
     if (nowAttackType == CPL_ATK_TYPE_RYUHA1) {
-        plWep[WEP_NAGINATA]->Hide();
-        plWep[WEP_GUARD]->Hide();
-        plWep[WEP_STYLE]->Show();
+        plWep[WEP_CLOAK]->Hide();
+        plWep[WEP_CLOAK_GUARD]->Hide();
+        plWep[WEP_CLOAK_STYLE]->Show();
     }
     if (nowAttackType == CPL_ATK_TYPE_SP) {
-        plWep[WEP_NAGINATA]->Hide();
-        plWep[WEP_GUARD]->Hide();
-        plWep[WEP_STYLE]->Show();
+        plWep[WEP_CLOAK]->Hide();
+        plWep[WEP_CLOAK_GUARD]->Hide();
+        plWep[WEP_CLOAK_STYLE]->Show();
     }
     if (!check_EmPl()) {
         if (bladeEffTime == 0) {
@@ -1306,16 +1306,16 @@ void cPl03::plCk()
             }
             if (eventTime < EVENT_EFF_TIME) {
                 if (motion.motion[MOTION_HALF_0].motionNo == PL_MOT_GUARD)
-                    effect_sys.emi_set(EFF_BLADE, NULL, NULL, plWep[WEP_GUARD]->getPartsPtr(4)->worldMat, this, 0,
+                    effect_sys.emi_set(EFF_BLADE, NULL, NULL, plWep[WEP_CLOAK_GUARD]->getPartsPtr(4)->worldMat, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, bladeGroup);
                 else if (nowAttackType == CPL_ATK_TYPE_RYUHA1)
-                    effect_sys.emi_set(EFF_BLADE, NULL, NULL, plWep[WEP_STYLE]->getPartsPtr(4)->worldMat, this, 0,
+                    effect_sys.emi_set(EFF_BLADE, NULL, NULL, plWep[WEP_CLOAK_STYLE]->getPartsPtr(4)->worldMat, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, bladeGroup);
                 else if (nowAttackType == CPL_ATK_TYPE_SP)
-                    effect_sys.emi_set(EFF_BLADE, NULL, NULL, plWep[WEP_STYLE]->getPartsPtr(4)->worldMat, this, 0,
+                    effect_sys.emi_set(EFF_BLADE, NULL, NULL, plWep[WEP_CLOAK_STYLE]->getPartsPtr(4)->worldMat, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, bladeGroup);
                 else
-                    effect_sys.emi_set(EFF_BLADE, NULL, NULL, plWep[WEP_NAGINATA]->getPartsPtr(4)->worldMat, this, 0,
+                    effect_sys.emi_set(EFF_BLADE, NULL, NULL, plWep[WEP_CLOAK]->getPartsPtr(4)->worldMat, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, bladeGroup);
             }
         }

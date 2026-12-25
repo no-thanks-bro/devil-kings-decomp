@@ -90,7 +90,7 @@ void cPlWep0700::r0_move0()
     }
 }
 
-/* The second bow. */
+/* The arrow in his hand, which only one scene shows. */
 void cPlWep0700::r0_move1()
 {
     switch (rno1) {

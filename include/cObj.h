@@ -77,7 +77,7 @@ public:
     virtual bool isSuspend() { return (state & OBJ_SIGNAL) == 0; }
     virtual bool isShow() { return (state & OBJ_SHOW) != 0; }
     virtual void SetDrawPriorityOffset(int offset);
-    virtual void setupModel_MdbT(u32 data, int kind);
+    virtual void setupModel_MdbT(u32 data, int partsNum); /* partsNum: so many joints, 0 = as many as the model has */
     virtual void setupModel_MdbTCopy(cObj *from, int copyParts);
     virtual void FreeT32(int data);
     virtual void setupModel_T32T(int texFileNo, u32 data, u32 texFile, u32 addr, u32 clutNo, int kind);

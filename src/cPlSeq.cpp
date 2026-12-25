@@ -170,7 +170,7 @@ int cPl::seqCallPlAtkVoiceChk(u32 seq)
 {
     if (seq & PL_SEQ_VOICE) {
         if (plStatus & PL_STATUS_RYUHA) {
-            if ((u32)get_PlId() < 16) {
+            if ((u32)get_PlId() < LORD_HOUJO) { /* the lesser lords from him on have no voice for it */
                 u32 voice[] = { PL_SE_BANK_PL, 0x42, PL_SE_BANK_PL, 0x43, PL_SE_BANK_USERYUHA, 0xB }; /* PL_SE_BANK, number */
                 u8 no = GameRnd() % 3 * 2;
 

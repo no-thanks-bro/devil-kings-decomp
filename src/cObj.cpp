@@ -153,9 +153,9 @@ void cObj::SetOriginParts(cOriginParts *parts)
     numOriginParts++;
 }
 
-void cObj::setupModel_MdbT(u32 data, int kind)
+void cObj::setupModel_MdbT(u32 data, int partsNum)
 {
-    createPartsList_Mdb(this, data, kind);
+    createPartsList_Mdb(this, data, partsNum);
     mdbData = data;
     cMdb model(data);
     mdb = model;

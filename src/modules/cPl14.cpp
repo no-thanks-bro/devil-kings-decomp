@@ -78,7 +78,7 @@ enum
     SEQ_WEP_OUT = 0x40000000   /* the weapon is in its hand */
 };
 
-/* plWep[]. GUESS: what the last two are */
+/* plWep[] */
 enum
 {
     WEP_SWORD,

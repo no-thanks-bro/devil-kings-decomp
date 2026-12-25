@@ -69,7 +69,7 @@ public:
     {
         /* plWep: the swords of the right hand are the even ones */
         ROKU_WEP_NUM = 6,
-        WEP_SAYA = 6, /* GUESS: the sheaths, four */
+        WEP_SAYA = 6, /* the sheaths, one for three swords: on each side an empty one, then on each side one with its swords in it */
         SAYA_NUM = 4
     };
 

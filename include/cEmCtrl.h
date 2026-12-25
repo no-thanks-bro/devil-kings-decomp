@@ -130,6 +130,13 @@ struct UMA_SET
     cEm35 *em;    /* 0x10 */
 };
 
+/* Sounds of cEmCtrl::seBankNo that several files play */
+enum
+{
+    SE_BATTLE_SIGN = 0xC9, /* the men of a general are about to attack together; a fever begins (cEmGroupInfo) */
+    SE_BATTLE_FEAT = 0xCF  /* 50, 100 ... are beaten; 100, 200 ... blows in a row; a commander falls (cEmGroupInfo) */
+};
+
 /* All enemies that are in memory. */
 class cEmCtrl
 {

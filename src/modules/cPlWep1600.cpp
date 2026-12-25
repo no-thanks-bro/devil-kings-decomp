@@ -7,7 +7,7 @@
 
 enum
 {
-    PARTS_SECOND = 10 /* the part of cPl16 that the second one hangs on */
+    PARTS_SECOND = 10 /* the left upper arm of cPl16: the second one is a plate for his shoulder */
 };
 
 /* The files of its cloth */

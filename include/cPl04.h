@@ -72,7 +72,7 @@ public:
     enum TURN /* turn */
     {
         TURN_NONE,
-        TURN_L, /* GUESS: which side is which */
+        TURN_L,
         TURN_R
     };
     enum ARM_STEP /* armStep */
@@ -87,7 +87,7 @@ public:
         SHOT_STEP_START,
         SHOT_STEP_SHOT
     };
-    enum MOVE_DIR /* work of r1_Attack_ryuha4(), seen from the player. GUESS: which side is which */
+    enum MOVE_DIR /* work of r1_Attack_ryuha4(), seen from the player */
     {
         MOVE_DIR_NONE,
         MOVE_DIR_FRONT,

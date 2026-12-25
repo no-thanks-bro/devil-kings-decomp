@@ -4,7 +4,7 @@
 #include "types.h"
 #include "cPl.h"
 
-/* The one with a weapon in each hand and a third, long one (WEP_NAGINATA).
+/* The one with a sword in the right hand, a gun in the left and a cloak that strikes too (WEP_CLOAK).
    chaos = the four things that fly around him in the style 3; drein = the darkness around him in the style 4. */
 class cPl03 : public cPl
 {
@@ -33,9 +33,9 @@ public:
     };
     enum
     {
-        WEP_NAGINATA = 2, /* GUESS: cPl::plWep: the long weapon as he holds it mostly */
-        WEP_GUARD,        /* the same in a guard */
-        WEP_STYLE,        /* the same in style 1 and in the super combo */
+        WEP_CLOAK = 2,    /* cPl::plWep: the cloak as it hangs mostly */
+        WEP_CLOAK_GUARD,  /* its form in a guard */
+        WEP_CLOAK_STYLE,  /* the longer one of style 1 and of the super combo, which strikes */
         WEP_CHAOS,        /* the first of the things that fly around him in style 3 */
         CHAOS_MAX = 4
     };

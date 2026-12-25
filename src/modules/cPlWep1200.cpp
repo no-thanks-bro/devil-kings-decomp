@@ -98,7 +98,7 @@ void cPlWep1200::r0_move0()
     }
 }
 
-/* The second one is only there while the sequence of the player says so. */
+/* The jar in his other hand. It is only there while the sequence of the player says so. */
 void cPlWep1200::r0_move1()
 {
     u32 seq;

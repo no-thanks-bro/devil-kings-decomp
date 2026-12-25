@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* What cPl08 wears on its hand (GUESS), seen only in the attacks without the hammer. */
+/* The snowman on the left hand of cPl08, seen only in the attacks without the hammer. */
 class cPlWep0806 : public cPlWep
 {
 public:

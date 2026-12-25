@@ -166,7 +166,8 @@ public:
     u32 flag;        /* 0x0C: ATK_FLAG */
     u8 kind;         /* 0x10: ATK_KIND */
     u8 powerType;    /* 0x11: POWER_TYPE */
-    u8 hitSe;        /* 0x12: which sounds cPl::getlAttackHitCode() takes */
+    u8 hitSe;        /* 0x12: which sounds cPl::getlAttackHitCode() takes: 0 swords, 1 spears, scythes and the bow, 2 cPl05 and cPl11,
+                        3 the discs of cPl09 and cPl15, 4 and 10 the guns of cPl04, 5 the gun of cPl03, 9 the rest; nothing sets 6 to 8 */
     ATK_PARAM param; /* 0x14 */
     u8 attr;         /* 0x34: ATK_ATTR */
     u8 se;           /* 0x35: which sound it makes */

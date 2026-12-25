@@ -223,7 +223,7 @@ enum PL_EMPL_KIND
 /* The bits of a sequence: what happens in this frame of an animation. */
 enum PL_SEQ
 {
-    PL_SEQ_FOOT_R = 0x1, /* GUESS: which side is which */
+    PL_SEQ_FOOT_R = 0x1,
     PL_SEQ_FOOT_L = 0x2,
     PL_SEQ_TURN_SLOW = 0x4, /* PL_STATUS_TURN_SLOW */
     PL_SEQ_NO_TURN = 0x8,   /* PL_STATUS_NO_TURN */
@@ -482,21 +482,23 @@ enum PL_RNO1
     PL_RNO1_EVENT = 64
 };
 
-/* The parts of a player; they are the same for all (cPl::jntNo, CPL_JNT_TBL). */
+/* The joints of a player; the first 21 are the same in all 22 models (cPl::jntNo, CPL_JNT_TBL). A model looks along +z, its right
+   side is at -x. The joints without a name: 4 and 9 the collarbones, 5 and 10 the shoulders, 14 the pelvis, 15 and 18 the hips; from 21 on
+   each model has its own, for clothes and hair. */
 enum
 {
     PL_PARTS_ROOT = 0,
-    PL_PARTS_WAIST = 1,
-    PL_PARTS_BODY = 2,
-    PL_PARTS_CHEST = 3,
-    PL_PARTS_ARM_R = 6,
-    PL_PARTS_FOREARM_R = 7,
-    PL_PARTS_HAND_R = 8,
+    PL_PARTS_WAIST = 1,     /* above the waist: it carries the arms and the neck */
+    PL_PARTS_BODY = 2,      /* the neck */
+    PL_PARTS_CHEST = 3,     /* the head */
+    PL_PARTS_ARM_R = 6,     /* the elbow */
+    PL_PARTS_FOREARM_R = 7, /* the wrist */
+    PL_PARTS_HAND_R = 8,    /* the weapon hangs here */
     PL_PARTS_ARM_L = 11,
     PL_PARTS_FOREARM_L = 12,
     PL_PARTS_HAND_L = 13,
-    PL_PARTS_SHIN_R = 16,
-    PL_PARTS_FOOT_R = 17,
+    PL_PARTS_SHIN_R = 16,   /* the knee */
+    PL_PARTS_FOOT_R = 17,   /* the ankle */
     PL_PARTS_SHIN_L = 19,
     PL_PARTS_FOOT_L = 20
 };
@@ -652,7 +654,7 @@ public:
         PL_SE_BANK_PLEMCOM
     };
 
-    /* cPl::jntNo. The right hand is the one with plWep[0] (seqAtkRBitChk). GUESS: which part the others are, and the side of the legs. */
+    /* cPl::jntNo: for each of these its PL_PARTS */
     enum CPL_JNT_TBL
     {
         CPL_JNT_TBL_HAND_R,

@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The same in the motions of a guard and when it gets out of the way (cPl03::WEP_GUARD). */
+/* The cloak in the motions of a guard and when he gets out of the way (cPl03::WEP_CLOAK_GUARD). */
 class cPlWep0311 : public cPlWep
 {
 public:

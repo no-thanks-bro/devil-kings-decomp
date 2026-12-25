@@ -50,7 +50,7 @@ enum eEmId
     EM_ID_WEP_PL11_RYUHA1 = 0x308,
     EM_ID_WEP_PL11_SP = 0x309,
     EM_ID_WEP_PL12 = 0x30B,
-    EM_ID_WEP_PL12_HAND = 0x311, /* GUESS: what cPl12 has in the other hand at times */
+    EM_ID_WEP_PL12_HAND = 0x311, /* a jar that cPl12 has in the other hand at times */
     EM_ID_WEP_PL13 = 0x316,
     EM_ID_WEP_PL13_MODE = 0x31B,   /* the other three are cPlWep1300 too */
     EM_ID_WEP_PL13_SHIELD = 0x31D,
@@ -213,7 +213,8 @@ enum EM_TYPE
     EM_TYPE_YUMI = 2,        /* an archer */
     EM_TYPE_YUMI_RENSYA = 3, /* an archer who shoots several times in a row */
     EM_TYPE_TEPPOU = 4,      /* a soldier with a gun */
-    EM_TYPE_5 = 5,
+    EM_TYPE_5 = 5,           /* a soldier with a long sword of his own (EM_ID_WEP016); he moves like the generals with a sword and
+                                cEmBase::busyouCk() takes him for one */
     EM_TYPE_SHINOBI = 6,     /* a ninja */
     EM_TYPE_SHINOBI_2 = 7,   /* one that can vanish and leave a thing in its place (cEm06::check_Kawarimi) */
     EM_TYPE_BUSYOU = 8,      /* generals: 8 to 15; the even ones have a sword, the odd ones a spear */

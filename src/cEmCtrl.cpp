@@ -135,12 +135,10 @@ enum
     FILE_EMI_UMA = 0xFEF      /* of EM_TYPE_KIBA and the horses */
 };
 
-/* Sounds of cEmCtrl::seBankNo */
+/* A sound of cEmCtrl::seBankNo; those that other files play too: cEmCtrl.h */
 enum
 {
-    SE_ATK_SHIELD = 0x19,
-    SE_BUKA_ATK = 0xC9,  /* the men of a general are about to attack together */
-    SE_COMBO_RANK = 0xCF /* the player has 100, 200 ... blows in a row */
+    SE_ATK_SHIELD = 0x19
 };
 
 /* and of cEmCtrl::dmSeBankNo */
@@ -182,7 +180,19 @@ enum
 cEmCtrl EmCtrl;
 
 /* The weapons of each character, in the order of the eEmId from EM_ID_WEP_PL00 ... on. Pl00 has six; the places behind them
-   repeat the first one. */
+   repeat the first one. What the models are, where the code does not say it:
+   Pl01: 637 to 654 and 656 to 659 sheaths, the first two of four empty, the others with the swords in them
+   Pl02: 666 to 671 guards for the arms, a pair for each of the weapons 3 to 5
+   Pl03: 673 the gun for the left hand, 679 a triangle, 682 to 684 the three forms of the cloak
+   Pl06: 708 the empty sheath, 709 and 714 to 717 each sword in it, 718 a rose and 719 a bunch of them in paper
+   Pl07: 720 to 725 bows, 727 an arrow
+   Pl08: 731 to 736 hammers, 737 a snowman
+   Pl09: 752 the double, 754 a dark bird that carries him; Pl15: 824 the double, 826 a white owl
+   Pl10: 757 to 761 scythes, 762 a skull (the "armor"), 763 and 764 a knife and a fork
+   Pl11: 768 to 772 cannons, 775 a small angel (the "armor"), 776 an open book, 777 a gun on a stand, 778 a megaphone
+   Pl12: 785 a jar on a cord; Pl13: 797 a shield, 798 a wheel
+   Pl14: 802 the sheath, 803 and 808 to 811 each sword in it, 812 a ladle and 813 its pot
+   Pl16: 830 a plate for the shoulder */
 PL_WEP_DATA Pl00_wep_data_tbl[11] = {
     {621, 2752, 3768, FILE_NONE, FILE_NONE, FILE_NONE},
     {622, 2753, 3769, FILE_NONE, FILE_NONE, FILE_NONE},
@@ -2656,7 +2666,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->pkmNo = 0xA07;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_WEP040:
+    case EM_ID_WEP040: /* it has the texture of EM_ID_WEP037; no weapon takes 0xE73, the next number */
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4302) cEmWep000;
         em->mdbNo = 0xA7B;
         em->t32No = 0xE70;
@@ -2677,7 +2687,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->pkmNo = 0xA03;
         em->pksNo = FILE_NONE;
         break;
-    case EM_ID_WEP043:
+    case EM_ID_WEP043: /* and this one that of EM_ID_WEP042; no weapon takes 0xE76 */
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4326) cEmWep015;
         em->mdbNo = 0xA7E;
         em->t32No = 0xE75;
@@ -4742,7 +4752,7 @@ void cEmCtrl::EmMdlMove()
     }
     moveBukaAtk(EmCtrl);
     if (EmCtrl.bukaAtkOn && getBukaAtkTime(EmCtrl) == 20 && pEmGroupInfo->feverTime == 0)
-        SndSE.seReq2D(EmCtrl.seBankNo, SE_BUKA_ATK, 0);
+        SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_SIGN, 0);
     comboRankOld = comboRank;
     comboRank = 0;
     if (PlCtrl.get_pPl()->comboCounter >= 100)
@@ -4756,13 +4766,13 @@ void cEmCtrl::EmMdlMove()
     if (comboRank && comboRank != comboRankOld) {
         switch (comboRank) { /* once more for each hundred */
         case 4:
-            SndSE.seReq2D(EmCtrl.seBankNo, SE_COMBO_RANK, 0);
+            SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
         case 3:
-            SndSE.seReq2D(EmCtrl.seBankNo, SE_COMBO_RANK, 0);
+            SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
         case 2:
-            SndSE.seReq2D(EmCtrl.seBankNo, SE_COMBO_RANK, 0);
+            SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
         case 1:
-            SndSE.seReq2D(EmCtrl.seBankNo, SE_COMBO_RANK, 0);
+            SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
             break;
         }
     }

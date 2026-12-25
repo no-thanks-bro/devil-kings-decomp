@@ -22,6 +22,13 @@ The libraries of Sony and CRI and the runtime library of the compiler are not pa
 
 Many names of the game are Japanese: [names.md](names.md) explains the words.
 
+## The order in a module
+
+The code of its files, the runtime, then the inline functions (with the files in the opposite order); the data of the files, the runtime, the lists of the linker, the virtual
+tables; the constants of the files and of the runtime; the exception table. In `r000`, `r003`, `r006` and `r010` the virtual tables stand behind the exception table and the runtime is
+an older version; in `cEPlNN` (not 01 and 13) that holds for the table of the class `cEPlNN` alone. The constants of nearly every file begin with "bad_alloc" (`#include <new>`) and
+the names of its headers, in the order in which they were included.
+
 ## Marks in the source
 
 - `/* FAKE: why */`: a form that a programmer would hardly have written. It stands there because only this form gives the game's code.

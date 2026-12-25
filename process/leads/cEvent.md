@@ -1,3 +1,0 @@
-- Complete. `evtSet` holds one FAKE: `playing = 1` stands twice. The second store is deleted only after the registers are given (its value is already there); the load of `list->work` between the two keeps the first alive.
-- `EVT_WORK::partnerNo` is the number of a flag in the commands 4 and 5; `cEvent` has every member with a name, sizes from the code.
-- `CLOTH_INFO` is declared in `cEnemy.h` only; `cCloth.h` includes it.

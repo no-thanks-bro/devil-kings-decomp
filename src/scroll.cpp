@@ -1019,10 +1019,10 @@ int cScroll::IsDrawPosition(f32 *pos)
     int z = (int)(pos[2] / BLOCK_SIZE);
     int x = (int)(pos[0] / BLOCK_SIZE);
     cObjScroll *obj = block[z * BLOCK_NUM_X + x];
-    int draw = 1;
+    int isHidden = 1;
     if (obj)
-        draw = obj->isClip();
-    return draw;
+        isHidden = obj->isClip();
+    return isHidden;
 }
 
 void cScroll::db_ScrTrans()

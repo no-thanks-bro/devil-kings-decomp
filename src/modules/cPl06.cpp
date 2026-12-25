@@ -65,7 +65,7 @@ enum
 /* The bits of the sequences that only this player has (the common ones: PL_SEQ) */
 enum
 {
-    SEQ_WEP_CHANGE = 0x40000000, /* plWep[0] and [1] are to be seen, not [2]. GUESS: the sword is drawn */
+    SEQ_WEP_CHANGE = 0x40000000, /* the sword is drawn: it (plWep[0]) and its sheath ([1]) are to be seen, not [2], the sword in the sheath */
     SEQ_HIDE = 0x1000000,    /* styles 0 and 1, super combo: it is not to be seen */
     SEQ_HIT = 0x1000000,     /* style 2: the blow on the ground */
     SEQ_SHOT = 0x1000000,    /* style 3 */
@@ -82,7 +82,7 @@ enum
     WEP_EFF_EVENT /* the one for a scene */
 };
 
-/* The weapon that it does not take from its equipment */
+/* The empty sheath; the sword and the sword in its sheath come from the equipment */
 enum
 {
     EM_ID_WEP_3 = 0x2C4

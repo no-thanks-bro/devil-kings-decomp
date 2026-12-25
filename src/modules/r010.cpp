@@ -110,13 +110,13 @@ void r010::r_Initialize()
     doorPos[0][1] = 150.0f;
     doorPos[0][2] = 1100.0f;
     doorPos[0][3] = 1.0f;
-    pMon[0] = EmCtrl.crateSetYarare(DOOR_HP, 4);
+    pMon[0] = EmCtrl.crateSetYarare(DOOR_HP, EMFLG_FRIEND);
     pMon[0]->createYarareAtWork(20.0f, 684.0f, 150.0f, 1100.0f);
     doorPos[1][0] = 684.0f;
     doorPos[1][1] = 150.0f;
     doorPos[1][2] = 1500.0f;
     doorPos[1][3] = 1.0f;
-    pMon[1] = EmCtrl.crateSetYarare(DOOR_HP, 4);
+    pMon[1] = EmCtrl.crateSetYarare(DOOR_HP, EMFLG_FRIEND);
     pMon[1]->createYarareAtWork(20.0f, 686.0f, 150.0f, 1499.0f);
     doorHp = DOOR_HP * DOOR_NUM;
     pEmGroupInfo->Set_MaviGoal(0, doorPos[0], 1);

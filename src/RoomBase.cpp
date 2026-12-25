@@ -38,11 +38,10 @@ enum
     EFF_EVENT = 1012              /* it runs as long as a scene */
 };
 
-/* Sounds of cEmCtrl::seBankNo */
+/* A sound of cEmCtrl::seBankNo */
 enum
 {
-    SE_KILL_COUNT_2 = 32, /* one time in four together with the other one */
-    SE_KILL_COUNT = 207   /* 50, 100 ... are beaten */
+    SE_KILL_COUNT_2 = 32 /* 50, 100 ... are beaten: one time in four together with SE_BATTLE_FEAT */
 };
 
 /* Where the player stands after a victory, one place for each room. */
@@ -692,125 +691,125 @@ void RoomBase::RoomBase_move()
                 if (plDieCntMatagiCk(50)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_50, (GameRnd() & 3) + MSG_KILL_FIRST_ANSWER);
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(100)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_100, get_killMsg(MSG_KILL_ANSWER, 2));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(150)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_150, get_killMsg(MSG_KILL_ANSWER, 2));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(200)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_200, get_killMsg(MSG_KILL_ANSWER, 2));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(250)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_250, get_killMsg(MSG_KILL_ANSWER, 2));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(300)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_300, get_killMsg(MSG_KILL_ANSWER, 2));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(350)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_350, get_killMsg(MSG_KILL_ANSWER, 2));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(400)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_400, get_killMsg(MSG_KILL_ANSWER, 2));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(450)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_450, get_killMsg(MSG_KILL_ANSWER, 2));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
             } else if (PlCtrl.pPl->emDieCounter < 1000) {
                 if (plDieCntMatagiCk(500)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_500, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(600)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_600, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(700)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_700, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(800)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_800, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(900)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_900, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
             } else if (PlCtrl.pPl->emDieCounter < 10000) {
                 if (plDieCntMatagiCk(1000)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_1000, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(2000)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_2000, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(3000)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_3000, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(4000)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_4000, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(5000)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_5000, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(6000)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_6000, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(7000)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_7000, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(8000)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_8000, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
                 if (plDieCntMatagiCk(9000)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_9000, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
             } else {
                 if (plDieCntMatagiCk(10000)) {
                     special = 1;
                     pEmGroupInfo->send_Msg_Sp(MSG_KILL_10000, get_killMsg(MSG_KILL_MANY_ANSWER, 1));
-                    SndSE.seReq2D(EmCtrl.seBankNo, SE_KILL_COUNT, 0);
+                    SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_FEAT, 0);
                 }
             }
             if (special == 1) {
