@@ -3585,8 +3585,9 @@ void cEmBase::em_r1_dm_hiza_tuki_end()
     }
 }
 
-/* Falls on its backside: from an attack (ATK_KIND_SIRI_MOTI, ATK_KIND_HAJIKI), in panic, or when it is pushed while it
-   sits. em_r1_dm_siri_moti_end() goes on. */
+/* Falls on its backside: from an attack (ATK_KIND_SIRI_MOTI, ATK_KIND_HAJIKI, or ATK_KIND_SUITORI if it is not held), in
+   panic, or when it is pushed while it sits. em_r1_dm_siri_moti_end() goes on. Nobody gets here with
+   ATK_KIND_SIRI_MOTI_STOP: Dm_ck() makes one that stands stagger instead. */
 void cEmBase::em_r1_dm_siri_moti_start()
 {
     MTX mat;

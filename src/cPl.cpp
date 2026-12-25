@@ -62,7 +62,7 @@ enum
     FILE_PL_EFFECT = 0xFC4
 };
 
-/* By character: the size, the distance kept from walls, the distance kept from other characters */
+/* By character: the size, the distance kept from walls, and atari_r, which nothing reads */
 static const f32 scale_tbl[] = {
     1.0f, 1.0f, 1.0f, 1.05f, 0.95f, 1.2f, 0.95f, 0.89f, 0.89f, 0.98f, 1.05f,
     1.14f, 1.0f, 1.65f, 0.92f, 0.95f, 1.0f, 0.95f, 0.93f, 1.05f, 1.0f, 1.14f
@@ -577,7 +577,8 @@ void cPl::Main()
 }
 
 /* Once per frame, except in a cutscene: takes over what was counted since the last frame (add... members: defeated
-   enemies, items), picks up items, and runs the timers of the combo, the guard, the health and the gauge. */
+   enemies, items), picks up items, and runs the timers of the combo, the guard, the health and the gauge. For a character of the
+   AI only the timers of the special attacks, of gamanDamage and of invincibleTime run. */
 void cPl::plDataProc()
 {
     if (rno1 == PL_RNO1_EVENT)
@@ -1021,7 +1022,7 @@ void cPl::r1_guardLoop()
     }
 }
 
-/* While the guard is up: the movement contained in the motion is cancelled, so that the player stays on the spot. */
+/* While the guard is up. The movement contained in the motion is added to the position here and once more by Main(). */
 void cPl::guard_loop_main()
 {
     plStatus |= PL_STATUS_GUARD_LOOP;
@@ -1151,7 +1152,7 @@ void cPl::r1_atk_hajikare()
         dmMove[3] = 1.0f;
         timer = 0;
         /* fall through */
-    case 1: /* slides until it is slow enough, with dust or water under both feet */
+    case 1: /* for 59 frames, with dust or water under both feet; dmMove only measures the time here, it moves nobody */
         if (!motStopTimer) {
             timer++;
             motion.moveMotion();
@@ -1216,7 +1217,7 @@ void cPl::r1_atk_hajikare()
     }
 }
 
-/* A light hit. */
+/* A hit that only makes the player flinch. */
 void cPl::r1_lDamage()
 {
     int no = PL_MOT_DM_14;
@@ -1378,7 +1379,7 @@ void cPl::r1_Hikiyose()
         timer2 = 0;
         rno2++;
         /* fall through */
-    case 3: /* until the attacker is close, 40 frames have passed or the player hardly moves */
+    case 3: /* until the attacker is close or 40 frames have passed; dmMove[2] stays 2, so the last condition is never true */
         setDmCnt(5);
         if (!motStopTimer) {
             timer++;
@@ -2210,7 +2211,7 @@ void cPl::r1_jumpLand()
     }
 }
 
-/* The motion of a dodge: from the direction of the stick relative to the view of the player, for the AI from kaihiDir. */
+/* The motion of a dodge: from the direction of the stick relative to where the player faces, for the AI from kaihiDir. */
 int cPl::getPl_Keyck_kaihi()
 {
     int no = PL_MOT_KAIHI_M;
@@ -2268,7 +2269,7 @@ void cPl::r1_kaihi()
             setDmCnt(20);
     }
         /* fall through */
-    case 1: /* until the motion ends; PL_ID_MECHA has its own sound, at a different frame for each motion */
+    case 1: /* until the motion ends; PL_ID_MECHA has its own sound, at a frame that depends on the direction */
         plStatus |= PL_STATUS_NO_TURN;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -2454,8 +2455,8 @@ int cPl::r1_hAttackJump_sub()
     return 0;
 }
 
-/* A glide: rises to a height above the ground, then sinks slowly.
-   dmMove[2] is this height, dmMove[3] the rest of the way up. */
+/* A glide: moves to a height of 32 above the ground, up or down, then sinks slowly.
+   dmMove[2] is this height, dmMove[3] the rest of the way to it. */
 void cPl::r1_Kakku()
 {
     switch (rno2) {
@@ -2491,7 +2492,7 @@ void cPl::r1_Kakku()
         }
         copyVec(airMove, unitVec);
         break;
-    case 1: /* rises, slower and slower, until the motion ends */
+    case 1: /* moves to this height, slower and slower, until the motion ends */
         speedY = dmMove[3] / 8.0f;
         if (speedY >= 10.0f)
             speedY = 10.0f;
@@ -3087,7 +3088,8 @@ void cPl::plUmaCheck()
     }
 }
 
-/* A cutscene moves the character: the motions of evtMotNo one after the other, the last one again and again. */
+/* A cutscene moves the character: the motions of evtMotNo one after the other. The last one is repeated without end; if its
+   evtMotLoopNum is 1, the character stays in its last frame instead. */
 void cPl::r1_event()
 {
     plStatus |= PL_STATUS_ATTACK;

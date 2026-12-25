@@ -24,7 +24,7 @@ struct WEAPON_FILE
     u32 ryuha; /* 0x4 */
 };
 
-/* The first file of each kind; every character has one. */
+/* The first file of each kind; every character has one, but PL_ID_MECHA none for the cloth. */
 enum
 {
     FILE_PL_PARAM = 0xF67,
@@ -473,7 +473,7 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
     }
 }
 
-/* Loads the files for the special attacks: all of them for the player, only those for the two in ryuha for an enemy. */
+/* Loads the files for the special attacks: all of them for the player, only those for the two in ryuha for a character of the AI. */
 void cPlCtrl::LoadWeapon(eEmId plId, u32 *ryuha)
 {
     int isEnemy = 0;

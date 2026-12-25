@@ -1,5 +1,5 @@
 /* The soldiers with a sword or a spear and the generals. They circle around the target, run at it with one attack or make a
-   combo of four hits, which is a single motion. The generals of Akechi with a scythe (DEMON_TYPE_KAMA) can fly at it spinning. */
+   combo of four attacks, which is a single motion. The generals of Akechi with a scythe (DEMON_TYPE_KAMA) can fly at it spinning. */
 #include "cEm08.h"
 #include "AtariCtrl.h"
 #include "caplib.h"

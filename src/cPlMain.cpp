@@ -279,7 +279,8 @@ int cPl::getPlPadStatUma(u32 *seq)
     return PL_PAD_STAT_NONE;
 }
 
-/* The character has been hit: decides whether the hit counts, how much health it costs, its sounds and effects, and the next state. */
+/* Runs every frame. If the character has been hit: decides whether the hit counts, how much health it costs, its sounds and
+   effects, and the next state. On a horse only the horse can be hit, and the rider reacts to that. */
 void cPl::Dm_ck()
 {
     moveDmCnt();
@@ -314,7 +315,8 @@ void cPl::Dm_ck()
     dieTime = 0;
     if (ckInvincible())
         return;
-    /* The character guards, and the attack comes from the front */
+    /* The guard holds, except against a critical hit, ATK_FLAG_NO_GUARD and an attack from behind (more than 120 degrees from
+       the front). That of the AI breaks at the 15th hit in a row, with PL_EQUIP_GUARD_BREAK at the 8th if the player attacks. */
     if ((plStatus & (PL_STATUS_GUARD | PL_STATUS_GUARD_LOOP)) && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL)
         && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_GUARD) && Dest_ck(pos, ang[1], dm.pos, PI * 2 / 3)) {
         guardTime = 0;
@@ -437,7 +439,7 @@ void cPl::Dm_ck()
             damage = (int)(damage * 1.05f);
             damage = damage < 100 ? 100 : (damage > 8000 ? 8000 : damage);
         }
-        if (!(dm.emflg & EMFLG_PL)) { /* only the player can defeat it */
+        if (!(dm.emflg & EMFLG_PL)) { /* anyone but the player does a tenth of the damage, and only down to half of its health */
             damage = hp > initHp / 2 ? damage / 10 : 0;
         } else {
             if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
@@ -481,7 +483,7 @@ void cPl::Dm_ck()
     }
     if (check_EmPl()) {
         emplKind = PL_EMPL_ATTACK;
-        /* The shots of Nouhime: only every third one makes the character flinch */
+        /* The shots of Nouhime: only every third one makes the character flinch, none while it dodges */
         if (!(emflg & EMFLG_DIE_EVENT) && (dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == LORD_NOUHIME && dm.atk.type == CPL_ATK_TYPE_L) {
             if (dmComboNum < 3 || (plStatus & PL_STATUS_KAIHI)) {
                 if (plStatus & PL_STATUS_KAIHI)
@@ -851,7 +853,7 @@ void cPl::setDefaultWepAttack(u8 no)
     }
 }
 
-/* 1 = the motion has passed this frame since the last call of moveMotion(). */
+/* 1 = the motion has passed this frame in the last call of moveMotion(). */
 int cPl::motFramePassCheck(f32 frame)
 {
     f32 now = motion.motion[MOTION_HALF_0].frame;
@@ -1533,7 +1535,7 @@ void cPl::plSeReq2D(u8 bank, u32 no, int kind, f32 *p)
     }
 }
 
-/* The sound bank for PL_SE_BANK_...; for an enemy commander one bank takes the place of the first four. */
+/* The sound bank for PL_SE_BANK_...; for a character of the AI one bank takes the place of the first four. */
 int cPl::get_plSeBankNo(u8 bank)
 {
     u32 no = 0xFFFFFFFF;
@@ -1578,7 +1580,7 @@ int cPl::get_plSeBankNo(u8 bank)
     return no;
 }
 
-/* The sounds of an enemy are all in one bank: those of the special attacks start at 100, 20 for each. */
+/* A character of the AI has the sounds of its special attacks in the same bank as its other ones: from 100 on, 20 for each. */
 int cPl::change_plEmSeCode(u8 bank, u32 no)
 {
     u32 seNo = no;
@@ -1654,7 +1656,7 @@ void cPl::seqSEChk()
         plSeReq3D(seBank, no, pos);
 }
 
-/* The sound of a light attack that hits. kind: ATK_CK_WORK::hitSe. */
+/* The sound of a light attack or an attack in the air that hits. kind: ATK_CK_WORK::hitSe. */
 void cPl::getlAttackHitCode(s8 step, u32 rnd, u8 kind, u32 *bank, u32 *no)
 {
     u32 b;
@@ -2940,8 +2942,8 @@ void cPl::eplAlgLoad()
     }
 }
 
-/* The time in which every hit costs the character more health and counts more for the combo. It pauses while the character
-   flies, lies on the ground or is stunned. */
+/* The time in which every hit but that of a second attack (ATK_TYPE_L2) costs the character more health and counts more for
+   the combo. It pauses while the character flies, lies on the ground or is stunned. */
 void cPl::moveBasaraUpTimer()
 {
     if (!(dmStatusOld & (PL_DMST_FLY | PL_DMST_FLY_BOUND | PL_DMST_FALL | PL_DMST_DOWN | PL_DMST_HUTTOBI)) && !(plFlag & PLFLG_PIYO) && basaraUpTime > 0)

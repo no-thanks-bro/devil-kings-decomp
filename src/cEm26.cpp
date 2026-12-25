@@ -232,7 +232,7 @@ void cEm26::Em26_r1_move_move()
     }
 }
 
-/* Attacks for two or three rounds of the motion, with two hits in each. */
+/* Attacks for two or three rounds of the motion, with two attacks in each. */
 void cEm26::Em26_r1_move_atk()
 {
     VEC move;

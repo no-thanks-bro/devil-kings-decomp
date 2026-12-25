@@ -892,7 +892,8 @@ void RoomBase::killMsgCall(u32 no, u32 num)
     }
 }
 
-/* Returns the line of the next of the eight speakers (COMMON_MSG) who is not defeated. num: the number of lines of each speaker from no on. */
+/* Returns the line of the next of the eight speakers (COMMON_MSG). Two of them, 5 and 6, are left out when they are
+   defeated; the others are not checked. num: the number of lines of each speaker from no on. */
 int RoomBase::get_killMsg(u32 no, u32 num)
 {
     killMsgNo++;
@@ -1311,7 +1312,7 @@ void RoomBase::set_Evt_Spflag(u32 eventNo, u8 flag, u8 on)
 }
 
 /* Runs the event whose flag is set until it has finished; each frame checks the flag of one event. The cutscenes of a
-   victory and of a defeat come before all others. */
+   victory and of a defeat wait for an event that is running, but come before all that have not started. */
 void RoomBase::check_Event()
 {
     if (!Flg_ck(Sys.sysFlag, SYS_EVENT)) {

@@ -1,4 +1,4 @@
-/* The player: how he moves on the ground, along walls, in a jump and in a fall. */
+/* A playable character, the player's or one of the AI: how he moves on the ground, along walls, in a jump and in a fall. */
 #include "cObj.h"
 #include "cPl.h"
 #include "AtariCtrl.h"
@@ -11,7 +11,7 @@
 #include "caplib.h"
 #include "global.h"
 
-/* Moves the player. A wall stops him or turns the move along it. */
+/* Moves the character. A wall stops him or turns the move along it. */
 void cPl::moveXZ(VEC &speed, VEC &turn)
 {
     f32 rate = 1.0f;
@@ -94,7 +94,7 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
                 f32 wallDir = getWorldDirY(normal);
                 f32 diff = ABS(Adjust_theta(ang[1] - wallDir));
 
-                diff = 1.0f - diff / PI; /* the more directly he moves against the wall, the slower */
+                diff = 1.0f - diff / PI; /* the more directly he faces the wall, the slower */
                 capVu0ScaleVector(along, along, length * diff);
                 copyVec(move, along);
                 if (move[0] < 1e-8f && move[0] > -1e-8f)
@@ -242,7 +242,7 @@ void cPl::moveY_jumpD()
     moveY_jumpD_sub();
 }
 
-/* Returns 1 when he is on the ground. */
+/* Returns 1 when he is on the ground, and also when there is none below him. */
 int cPl::moveY_jumpD_sub()
 {
     VEC from;

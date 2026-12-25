@@ -56,6 +56,8 @@ public:
         ATK_FLAG_SHIELD_BREAK = 0x20000, /* breaks a shield at once */
         ATK_FLAG_KILL = 0x40000       /* kills at once */
     };
+    /* What happens to a soldier who stands (cEmBase::Dm_ck). A playable character (cPl::Dm_ck) on the ground only flinches from
+       1, 11, 12, 14, 15, 17 to 20, 22 and 23. */
     enum ATK_KIND
     {
         ATK_KIND_WEAK = 0,            /* the target staggers; a player can withstand the first hit */
@@ -65,7 +67,7 @@ public:
         ATK_KIND_FLY_HIGH = 4,
         ATK_KIND_FLY = 5,
         ATK_KIND_FLY_FAR = 6,
-        ATK_KIND_HUTTOBI_2 = 7,       /* the same as 2, but for a player who lies on the ground */
+        ATK_KIND_HUTTOBI_2 = 7,       /* the same as 2, but a player who bounces on the ground is thrown up */
         ATK_KIND_HAJIKI = 8,          /* an attack deflected by the guard: the attacker falls on his bottom */
         ATK_KIND_RENDA = 9,           /* one of many quick hits: the next one can hit after 5 frames */
         ATK_KIND_HIKIYOSE = 10,       /* pulls the target in */
@@ -80,7 +82,8 @@ public:
         ATK_KIND_PUSH = 19,           /* pushes the target along in front of the attacker */
         ATK_KIND_HIKIYOSE2 = 20,
         ATK_KIND_FLY_HIGH_2 = 21,
-        ATK_KIND_SIRI_MOTI_STOP = 22, /* the target falls on its bottom and freezes for a moment; only a special attack of cPl10 */
+        ATK_KIND_SIRI_MOTI_STOP = 22, /* the same as 1; only special attack 2 of cPl10. em_r1_dm_siri_moti_start() has a fall with a short
+                                         freeze for it, which is never reached */
         ATK_KIND_HIZA_TUKI_FAR = 23   /* the same as 11, knocked back farther; nothing sets it */
     };
     enum ATK_TYPE
