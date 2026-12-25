@@ -99,6 +99,10 @@ struct SCR_WIND
         STATE_GUST = 3,
         STATE_GUST_END = 4
     };
+    enum
+    {
+        GUST_SWING_NUM = 5
+    };
 
     VEC dir;         /* 0x00 */
     VEC now;         /* 0x10 */
@@ -142,15 +146,15 @@ public:
     };
 
     cScrSet();
-    void SetUvScroll(f32, f32, int, int, f32);
+    void SetUvScroll(f32 u, f32 v, int first, int last, f32 speed);
     void CalcUvScroll();
     void InitVector();
-    int scrModelSet_Data(u16);
-    int scrSetModelLoad(u16);
-    void SetBGFog(int);
-    int scrSetModel_DataTest(u16);
-    int scrSetModel_DataOld(u16);
-    int scrSetModel_Data(u16);
+    int scrModelSet_Data(u16 roomNo);
+    int scrSetModelLoad(u16 roomNo);
+    void SetBGFog(int on);
+    int scrSetModel_DataTest(u16 roomNo);
+    int scrSetModel_DataOld(u16 roomNo);
+    int scrSetModel_Data(u16 roomNo);
     void scrWaitMdlInit();
     void scrMdlSysInitStage();
     void scrMdlSysInit();
@@ -160,24 +164,25 @@ public:
     cScrSetMdlST *createScrSetSt();
     void ReqWind();
     void MoveWind();
-    void scrMdlTagSetMdl(cScrSetMdl *, int, u64);
-    void scrMdlTagSetMdlTest(cScrSetMdl *, int, u64);
-    void scrMdlTagSetMdlST(cScrSetMdl *, int, u64, f32, f32);
-    void scrMdlTagSetMdlSTTest(cScrSetMdl *, int, u64, f32, f32);
-    void scrMdlTransMdl(cScrSetMdl *);
-    void scrMdlTransMdlTest(cScrSetMdl *);
+    void scrMdlTagSetMdl(cScrSetMdl *mdl, int no, u64 attr);
+    void scrMdlTagSetMdlTest(cScrSetMdl *mdl, int no, u64 attr);
+    void scrMdlTagSetMdlST(cScrSetMdl *mdl, int no, u64 attr, f32 u, f32 v);
+    void scrMdlTagSetMdlSTTest(cScrSetMdl *mdl, int no, u64 attr, f32 u, f32 v);
+    void scrMdlTransMdl(cScrSetMdl *mdl);
+    void scrMdlTransMdlTest(cScrSetMdl *mdl);
     void scrMdlTagSet();
     void scrMdlTagSetTest();
     void scrMdlTrans();
     void scrMdlTransTest();
-    void scrMdlTrans(u32);
-    void scrMdlWorkRelease(u32);
+    /* Only hides the models of the square no. */
+    void scrMdlTrans(u32 no);
+    void scrMdlWorkRelease(u32 no);
     void scrMdlTagRelease();
-    void SetDMATags(PARTS_TAGS *, cOriginParts *);
-    void PrepareTrans(cObj *, cOriginParts *, PARTS_TAGS *);
-    void PrepareTransST(cObj *, cOriginParts *, PARTS_TAGS *, f32, f32);
-    void SetGlobalMatrix2DMA(QWORD *, PARTS_TRANS_TAGS *);
-    void setArray(cScrSetMdl *);
+    void SetDMATags(PARTS_TAGS *tags, cOriginParts *parts);
+    void PrepareTrans(cObj *obj, cOriginParts *parts, PARTS_TAGS *tags);
+    void PrepareTransST(cObj *obj, cOriginParts *parts, PARTS_TAGS *tags, f32 u, f32 v);
+    void SetGlobalMatrix2DMA(QWORD *packet, PARTS_TRANS_TAGS *tags);
+    void setArray(cScrSetMdl *mdl);
     virtual ~cScrSet() {}
     /* GUESS: nothing calls it; only the name of this file, which it brings along, is in the game. */
     void freeMdl(void *mdl) { Memory.freeHeap(mdl, cMemory::HEAP_DEFAULT, 0, "D:/muhon/prog/cScrSet.h", 0); }

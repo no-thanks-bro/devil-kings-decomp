@@ -18,6 +18,11 @@
 #define RAD(degrees) ((degrees) * 0.017453292f)
 #define PI 3.1415927f
 
+/* The size of a square of the ground. */
+#define BLOCK_SIZE 200.0f
+
+enum { SKY_SPEED_NUM = 20 };
+
 /* Says when something is freed that did not come from this heap. */
 #define DELETE_CHECKED(p, kind, line)                                   \
     {                                                                   \
@@ -100,7 +105,7 @@ int cScrSet::scrModelSet_Data(u16 roomNo)
     wind.stagePower = 10.0f;
     wind.stageSpeed = 1.0f;
     scrMdlSysInit();
-    block.init(cMemory::HEAP_DEFAULT, BLOCK_NUM, BLOCK_NUM, 200.0f);
+    block.init(cMemory::HEAP_DEFAULT, BLOCK_NUM, BLOCK_NUM, BLOCK_SIZE);
     for (int i = 0; i < FAR_MDL_MAX; i++)
         farMdl[i] = NULL;
     scrSetModelLoad(roomNo);
@@ -194,9 +199,9 @@ int cScrSet::scrSetModel_DataTest(u16 roomNo)
         else
             mdl->SetFogUse(1);
         if (mdl->flag & cScrSetMdl::FLAG_ALPHA_SUB)
-            mdl->SetAlphaType(1);
+            mdl->SetAlphaType(cObj::ALPHA_TYPE_SUB);
         else
-            mdl->SetAlphaType(0);
+            mdl->SetAlphaType(cObj::ALPHA_TYPE_NORMAL);
         mdl->pos[0] = data->pos[0];
         mdl->pos[1] = data->pos[1];
         mdl->pos[2] = data->pos[2];
@@ -317,9 +322,9 @@ int cScrSet::scrSetModel_DataOld(u16 roomNo)
         else
             mdl->SetFogUse(1);
         if (mdl->flag & cScrSetMdl::FLAG_ALPHA_SUB)
-            mdl->SetAlphaType(1);
+            mdl->SetAlphaType(cObj::ALPHA_TYPE_SUB);
         else
-            mdl->SetAlphaType(0);
+            mdl->SetAlphaType(cObj::ALPHA_TYPE_NORMAL);
         mdl->pos[0] = data->pos[0];
         mdl->pos[1] = data->pos[1];
         mdl->pos[2] = data->pos[2];
@@ -559,7 +564,7 @@ void cScrSet::MoveWind()
             w->power *= 0.8f;
             w->phase = 0;
             w->count++;
-            if (w->count == 5) {
+            if (w->count == SCR_WIND::GUST_SWING_NUM) {
                 w->phase = 90;
                 w->power = wind.stagePower * 1.6f;
                 w->speed = (int)((int)(wind.stageSpeed * 4.0f) * 0.25f);
@@ -596,10 +601,10 @@ void cScrSet::scrMdlTagSetMdl(cScrSetMdl *mdl, int no, u64 attr)
             if (mdb.isWeightedModel() == 1 && mdb.isVertexColorModel() == 1) {
                 parts->SetPartsTagScrollObj(tags, G_MATS_SCROLL_QWC);
                 switch (mdl->GetAlphaType()) {
-                case 0:
+                case cObj::ALPHA_TYPE_NORMAL:
                     parts->CreateDmaDataScrObjW2(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
                     break;
-                case 1:
+                case cObj::ALPHA_TYPE_SUB:
                     parts->CreateDmaDataScrObjW2(SCR_ALPHA_SUB, &envTags[bufferNo][envNo], mdl->fogUse, 1);
                     break;
                 }
@@ -621,10 +626,10 @@ void cScrSet::scrMdlTagSetMdl(cScrSetMdl *mdl, int no, u64 attr)
             } else {
                 parts->SetPartsTagScrollObj(tags, G_MATS_SCROLL_QWC);
                 switch (mdl->GetAlphaType()) {
-                case 0:
+                case cObj::ALPHA_TYPE_NORMAL:
                     parts->CreateDmaDataScrObj(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
                     break;
-                case 1:
+                case cObj::ALPHA_TYPE_SUB:
                     parts->CreateDmaDataScrObj(SCR_ALPHA_SUB, &envTags[bufferNo][envNo], mdl->fogUse, 1);
                     break;
                 }
@@ -669,10 +674,10 @@ void cScrSet::scrMdlTagSetMdlTest(cScrSetMdl *mdl, int no, u64 attr)
         if (mdb.isWeightedModel() == 1 && mdb.isVertexColorModel() == 1) {
             parts->SetPartsTagScrollObj(tags, G_MATS_SCROLL_QWC);
             switch (mdl->GetAlphaType()) {
-            case 0:
+            case cObj::ALPHA_TYPE_NORMAL:
                 parts->CreateDmaDataScrObjW2Test(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
                 break;
-            case 1:
+            case cObj::ALPHA_TYPE_SUB:
                 parts->CreateDmaDataScrObjW2Test(SCR_ALPHA_SUB, &envTags[bufferNo][envNo], mdl->fogUse, 1);
                 break;
             }
@@ -694,10 +699,10 @@ void cScrSet::scrMdlTagSetMdlTest(cScrSetMdl *mdl, int no, u64 attr)
         } else {
             parts->SetPartsTagScrollObj(tags, G_MATS_SCROLL_QWC);
             switch (mdl->GetAlphaType()) {
-            case 0:
+            case cObj::ALPHA_TYPE_NORMAL:
                 parts->CreateDmaDataScrObjTest(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
                 break;
-            case 1:
+            case cObj::ALPHA_TYPE_SUB:
                 parts->CreateDmaDataScrObjTest(SCR_ALPHA_SUB, &envTags[bufferNo][envNo], mdl->fogUse, 1);
                 break;
             }
@@ -736,10 +741,10 @@ void cScrSet::scrMdlTagSetMdlST(cScrSetMdl *mdl, int no, u64 attr, f32 u, f32 v)
         if (cOriginParts::GetSObjPrimMemory(parts, gPrimMemoryInfoSObj, &cOriginParts::m_numUseSObjPrimInfo, SOBJ_PRIM_SIZE, SOBJ_PRIM_MAX) == 1) {
             parts->SetPartsTagScrollObj(tags, G_MATS_SCROLL_QWC);
             switch (mdl->GetAlphaType()) {
-            case 0:
+            case cObj::ALPHA_TYPE_NORMAL:
                 parts->CreateDmaDataScrObj(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
                 break;
-            case 1:
+            case cObj::ALPHA_TYPE_SUB:
                 parts->CreateDmaDataScrObj(SCR_ALPHA_SUB, &envTags[bufferNo][envNo], mdl->fogUse, 1);
                 break;
             }
@@ -781,10 +786,10 @@ void cScrSet::scrMdlTagSetMdlSTTest(cScrSetMdl *mdl, int no, u64 attr, f32 u, f3
     if (cOriginParts::GetSObjPrimMemory(parts, gPrimMemoryInfoSObj, &cOriginParts::m_numUseSObjPrimInfo, SOBJ_PRIM_SIZE, SOBJ_PRIM_MAX) == 1) {
         parts->SetPartsTagScrollObj(tags, G_MATS_SCROLL_QWC);
         switch (mdl->GetAlphaType()) {
-        case 0:
+        case cObj::ALPHA_TYPE_NORMAL:
             parts->CreateDmaDataScrObjTest(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
             break;
-        case 1:
+        case cObj::ALPHA_TYPE_SUB:
             parts->CreateDmaDataScrObjTest(SCR_ALPHA_SUB, &envTags[bufferNo][envNo], mdl->fogUse, 1);
             break;
         }
@@ -855,8 +860,8 @@ void cScrSet::scrMdlTagSet()
     if (!Flg_ck(Sys.stopFlag, STOP_BG))
         MoveWind();
     copyVec(pos, CamWork.get_pos());
-    x = (int)(pos[0] / 200.0f);
-    z = (int)(pos[2] / 200.0f);
+    x = (int)(pos[0] / BLOCK_SIZE);
+    z = (int)(pos[2] / BLOCK_SIZE);
     CalcUvScroll();
     envNo = 0;
     for (int i = 0; i < DRAW_BLOCK_MAX; i++) {
@@ -896,11 +901,11 @@ void cScrSet::scrMdlTagSet()
     }
 
     /* how fast the sky turns in each stage */
-    f32 skySpeed[20] = {
+    f32 skySpeed[SKY_SPEED_NUM] = {
         0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f,
         0.0003f, 0.0003f, 0.0003f, 0.00015f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f,
     };
-    if (Game.get_pRoom()->get_scr_no() >= 20)
+    if (Game.get_pRoom()->get_scr_no() >= SKY_SPEED_NUM)
         rotSpeed = 0.0003f;
     else
         rotSpeed = skySpeed[Game.get_pRoom()->get_scr_no()];
@@ -950,8 +955,8 @@ void cScrSet::scrMdlTagSetTest()
     if (!Flg_ck(Sys.stopFlag, STOP_BG))
         MoveWind();
     copyVec(pos, CamWork.get_pos());
-    x = (int)(pos[0] / 200.0f);
-    z = (int)(pos[2] / 200.0f);
+    x = (int)(pos[0] / BLOCK_SIZE);
+    z = (int)(pos[2] / BLOCK_SIZE);
     if (!Flg_ck(Sys.stopFlag, STOP_BG))
         CalcUvScroll();
     envNo = 0;
@@ -994,11 +999,11 @@ void cScrSet::scrMdlTagSetTest()
     }
 
     /* how fast the sky turns in each stage */
-    f32 skySpeed[20] = {
+    f32 skySpeed[SKY_SPEED_NUM] = {
         0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f,
         0.0003f, 0.0003f, 0.0003f, 0.00015f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f,
     };
-    if (Game.get_pRoom()->get_scr_no() >= 20)
+    if (Game.get_pRoom()->get_scr_no() >= SKY_SPEED_NUM)
         rotSpeed = 0.0003f;
     else
         rotSpeed = skySpeed[Game.get_pRoom()->get_scr_no()];
@@ -1057,8 +1062,8 @@ void cScrSet::scrMdlTrans()
         }
     }
     copyVec(pos, CamWork.get_pos());
-    x = (int)(pos[0] / 200.0f);
-    z = (int)(pos[2] / 200.0f);
+    x = (int)(pos[0] / BLOCK_SIZE);
+    z = (int)(pos[2] / BLOCK_SIZE);
     for (int i = 0; i < DRAW_BLOCK_MAX; i++) {
         int no = g_rScr->GetDrawBlockIndexByIndex(i, x, z);
         if (no >= 0) {
@@ -1091,8 +1096,8 @@ void cScrSet::scrMdlTransTest()
         }
     }
     copyVec(pos, CamWork.get_pos());
-    x = (int)(pos[0] / 200.0f);
-    z = (int)(pos[2] / 200.0f);
+    x = (int)(pos[0] / BLOCK_SIZE);
+    z = (int)(pos[2] / BLOCK_SIZE);
     for (int i = 0; i < DRAW_BLOCK_MAX; i++) {
         int no = g_rScr->GetDrawBlockIndexByIndex(i, x, z);
         if (no >= 0) {
@@ -1158,14 +1163,14 @@ void cScrSet::PrepareTransST(cObj *obj, cOriginParts *parts, PARTS_TAGS *tags, f
 /* The first tag sends the packet with the matrices, the second one goes on behind itself. */
 void cScrSet::SetGlobalMatrix2DMA(QWORD *packet, PARTS_TRANS_TAGS *tags)
 {
-    tags->tag[0].d[0] = (u64)((u32)packet & 0x0FFFFFFF) << 32 | 0x30000017; /* ref, 23 quadwords */
+    tags->tag[0].d[0] = (u64)((u32)packet & 0x0FFFFFFF) << 32 | (DMATAG_REF | G_MATS_SCROLL_QWC);
     tags->tag[0].w[2] = 0;
     tags->tag[0].w[3] = 0;
     packet->w[0] = 0;
     packet->w[1] = 0;
-    packet->w[2] = 0x01000404; /* stcycl */
-    packet->w[3] = 0x6C160000; /* unpack v4_32, 22 quadwords to address 0 */
-    tags->tag[1].d[0] = 0x10000000; /* cnt */
+    packet->w[2] = VIF_SET_STCYCL(4, 4);
+    packet->w[3] = VIF_SET_UNPACK_V4_32(0, G_MATS_SCROLL_QWC - 1);
+    tags->tag[1].d[0] = DMATAG_CNT;
     tags->tag[1].w[2] = 0;
     tags->tag[1].w[3] = 0;
 }

@@ -1316,8 +1316,8 @@ void cCockpit_ItemTimer::move()
                            cIdObject::CENTER_X | cIdObject::CENTER_Y, NULL, 0);
         secondNumber.drawInt(second, secondX, 0.0f, scaleX, scaleY, act.rgba, NUMBER_PRIORITY, false, NUMBER_POLY_MAX,
                            cIdObject::CENTER_X | cIdObject::CENTER_Y, NULL, 0);
-        centisecondNumber.drawInt(centisecond, centisecondX, 0.0f, scaleX * 0.75f, scaleY * 0.75f, act.rgba, NUMBER_PRIORITY, false, NUMBER_POLY_MAX,
-                                cIdObject::CENTER_X | cIdObject::CENTER_Y, NULL, 0);
+        centisecondNumber.drawInt(centisecond, centisecondX, 0.0f, scaleX * 0.75f, scaleY * 0.75f, act.rgba, NUMBER_PRIORITY,
+                                false, NUMBER_POLY_MAX, cIdObject::CENTER_X | cIdObject::CENTER_Y, NULL, 0);
         break;
     }
     case ACTION_STOP:

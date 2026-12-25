@@ -97,6 +97,11 @@ public:
             parts = parts->child;
         return parts;
     }
+    enum /* alphaType */
+    {
+        ALPHA_TYPE_NORMAL = 0,
+        ALPHA_TYPE_SUB = 1 /* its colour is taken away from what is behind it */
+    };
     virtual void SetAlphaType(int type) { alphaType = type; }
     virtual int GetAlphaType() { return alphaType; }
     virtual void SetAlpha(u8 a)
