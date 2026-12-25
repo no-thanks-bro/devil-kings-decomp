@@ -240,10 +240,11 @@ void cEFF_PAR::fire_init()
     field_0x2f80 = 0;
 }
 
+/* A spark that has gone out or has left the picture begins anew before the camera, unless the effect ends. */
 void cEFF_PAR::fire_main_move()
 {
     VEC camPos;
-    VEC camPosOld;
+    VEC camPosOld; /* this one and the two targets are not used */
     VEC camAng;
     VEC camTarget;
     VEC camTargetOld;
@@ -348,6 +349,7 @@ int cEFF_PAR::draw(u32 *buf, u32 *end)
 #define BOTTOM (2048.0f + 312.0f)
 #define NEAR_CLIP 2.0f
 
+/* Each spark is one point. The three that draw return the size of the packet, 0 = nothing to draw or no room before end. */
 int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
 {
     int i;
@@ -355,8 +357,8 @@ int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
     if ((parFlag & PAR_READY) == 0)
         return 0;
 
-    VEC *vec = (VEC *)SCRATCHPAD;
-    f32 *pointColor = vec[3];
+    VEC *vec = (VEC *)SCRATCHPAD; /* [1]: the place of the spark, [3]: the same on the screen */
+    f32 *pointColor = vec[3];     /* written, but not read */
     if (buf + (groupNum * pieceNum * layerNum * 6 + 5) * 8 >= end)
         return 0;
 
@@ -374,7 +376,7 @@ int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
     head->alpha.ADDR = SCE_GS_ALPHA_1;
     head->polyTag[0] = SCE_GIF_SET_TAG(groupNum * pieceNum * layerNum, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_POINT, 1, 0, 0, 1, 0, 1, 0, 0), 0, 2);
     head->polyTag[1] = GIF_REGS_F1;
-    u32 *vif = buf + 2;
+    u32 *vif = buf + 2; /* the second half of dmaTag */
     u64 *p = (u64 *)(head + 1);
     copyVec(pointColor, color);
     f32 (*worldScreen)[4] = CamWork.worldScreen;
@@ -416,10 +418,8 @@ int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
                 p += 2;
                 sceVu0FTOI4Vector((int *)p, vec[3]);
                 p++;
-                u64 z = *p;
-                if (noDraw)
-                    z |= EFF_NO_DRAW;
-                *p++ = z;
+                *p = noDraw ? *p | EFF_NO_DRAW : *p;
+                p++;
             }
         }
     }
@@ -430,16 +430,17 @@ int cEFF_PAR::fire_draw(u32 *buf, u32 *end)
     return size;
 }
 
-/* With the bit EFF_NO_DRAW a corner does not start the drawing of its picture. */
-inline void setNoDraw(u64 *corner, int noDraw)
+/* posHalf: the second half of the place of a corner. With the bit EFF_NO_DRAW it does not start the drawing of its picture. */
+inline void setNoDraw(u64 *posHalf, int noDraw)
 {
-    u64 z = *corner;
-    u64 hidden = z | EFF_NO_DRAW;
+    u64 half = *posHalf;
+    u64 hidden = half | EFF_NO_DRAW;
     if (noDraw)
-        z = hidden;
-    *corner = z;
+        half = hidden;
+    *posHalf = half;
 }
 
+/* Each spark is a picture, always flat on the screen. turnAxis says which of its sides are changed over. */
 int cEFF_PAR::fire_draw_sprite(u32 *buf, u32 *end)
 {
     VEC pieceColor; /* written, but not read */
@@ -449,10 +450,10 @@ int cEFF_PAR::fire_draw_sprite(u32 *buf, u32 *end)
     if ((parFlag & PAR_READY) == 0)
         return 0;
 
-    VEC *vec = (VEC *)SCRATCHPAD;
+    VEC *vec = (VEC *)SCRATCHPAD; /* [1]: the place of the spark */
     VEC *corner = (VEC *)(SCRATCHPAD + 0x20);
     VEC *uv = (VEC *)(SCRATCHPAD + 0x40);
-    f32 *center = (f32 *)(SCRATCHPAD + 0x60);
+    f32 *center = (f32 *)(SCRATCHPAD + 0x60); /* the spark on the screen */
     if (buf + (groupNum * pieceNum * layerNum * 6 + 20) * 2 >= end)
         return 0;
 
@@ -478,7 +479,7 @@ int cEFF_PAR::fire_draw_sprite(u32 *buf, u32 *end)
     head->alpha.ADDR = SCE_GS_ALPHA_1;
     head->polyTag[0] = SCE_GIF_SET_TAG(groupNum * pieceNum * layerNum, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 1, 0, 1, 0, 0, 0, 0), 0, 6);
     head->polyTag[1] = GIF_REGS_FT2;
-    u32 *vif = buf + 2;
+    u32 *vif = buf + 2; /* the second half of dmaTag */
     u64 *p = (u64 *)(head + 1);
     copyVec(pieceColor, color);
     f32 (*worldScreen)[4] = CamWork.worldScreen;
@@ -612,6 +613,7 @@ void cEFF_PAR::ame_move3(cEFF_PAR *p)
     }
 }
 
+/* Rain. The places are in sixteenths; a drop falls from startPos with spd, again and again (ame_draw). */
 void cEFF_PAR::ame_init()
 {
     VEC target;
@@ -652,6 +654,7 @@ void cEFF_PAR::ame_init()
     }
 }
 
+/* MOVE_AME2: the same as ame_init(). */
 void cEFF_PAR::ame_init2()
 {
     VEC target;
@@ -692,6 +695,7 @@ void cEFF_PAR::ame_init2()
     }
 }
 
+/* MOVE_AME3: the drops fall aslant. For startPos both arms of each if are the same. */
 void cEFF_PAR::ame_init3()
 {
     VEC target;
@@ -732,11 +736,12 @@ void cEFF_PAR::ame_init3()
     }
 }
 
-/* The drops themselves are moved in ame_draw(). */
+/* Every third frame a new place where a drop falls on the ground, in the others a splash at one of the last places.
+   The drops themselves are moved in ame_draw(). */
 void cEFF_PAR::ame_main_move()
 {
     VEC camPos;
-    VEC camPosOld;
+    VEC camPosOld; /* this one and the two targets are not used */
     VEC camAng;
     VEC camTarget;
     VEC camTargetOld;
@@ -775,6 +780,7 @@ void cEFF_PAR::ame_main_move()
         splashNo++;
         if (splashNo >= SPLASH_MAX)
             splashNo = 0;
+        /* splashNo has moved on: this is the ground of the oldest place, not of this one. */
         if (splashAttr[splashNo] & FLOOR_WATER)
             effect_sys.emi_set(EFF_SPLASH_WATER, pos, NULL, NULL, NULL, 0, (cEFF_SYSTEM::EFF_KIND)kind, 0, 2);
         else
@@ -783,6 +789,7 @@ void cEFF_PAR::ame_main_move()
         copyVec(pos, splashPos[GameRnd() % SPLASH_MAX]);
         pos[0] += GameRand_set_sp1_1() * 5.0f;
         pos[2] += GameRand_set_sp1_1() * 5.0f;
+        /* Again the ground of the oldest place, not of the chosen one. */
         if (splashAttr[splashNo] & FLOOR_WATER)
             effect_sys.emi_set(EFF_SPLASH_WATER, pos, NULL, NULL, NULL, 0, (cEFF_SYSTEM::EFF_KIND)kind, 0, 2);
         else
@@ -797,6 +804,7 @@ inline cEFF_SYSTEM *effSys()
     return &effect_sys;
 }
 
+/* Each drop is a line from where it was in the last frame to where it is now. */
 int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
 {
     VEC pos;
@@ -805,8 +813,8 @@ int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
     if ((parFlag & PAR_READY) == 0)
         return 0;
 
-    VEC *vec = (VEC *)SCRATCHPAD;
-    f32 *lastPoint = (f32 *)(SCRATCHPAD + 0x20);
+    VEC *vec = (VEC *)SCRATCHPAD;                /* [0]: the drop in the last frame, [1]: now, [3]: now on the screen */
+    f32 *lastPoint = (f32 *)(SCRATCHPAD + 0x20); /* the last frame on the screen */
     f32 *pointColor = (f32 *)(SCRATCHPAD + 0x40);
     if (buf + (groupNum * pieceNum * layerNum + 5) * 8 >= end)
         return 0;
@@ -816,7 +824,7 @@ int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
     head->dmaTag.d[0] = DMATAG_END | (groupNum * pieceNum * layerNum * 4 + 5);
     head->dmaTag.d[1] = 0;
     head->regTag[0] = SCE_GIF_SET_TAG(1, 0, 0, 0, 0, 3);
-    head->regTag[1] = 0xEEE;
+    head->regTag[1] = GIF_REGS_AD3;
     head->zbuf.DATA = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);
     head->zbuf.ADDR = SCE_GS_ZBUF_1;
     head->test.DATA = SCE_GS_SET_TEST(1, 5, 1, 0, 0, 0, 1, 2);
@@ -824,13 +832,13 @@ int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
     head->alpha.DATA = alpha;
     head->alpha.ADDR = SCE_GS_ALPHA_1;
     head->polyTag[0] = SCE_GIF_SET_TAG(groupNum * pieceNum * layerNum, 1, 1, SCE_GS_SET_PRIM(SCE_GS_PRIM_LINE, 1, 0, 0, 1, 0, 1, 0, 0), 0, 4);
-    head->polyTag[1] = 0x4141;
-    u32 *vif = buf + 2;
+    head->polyTag[1] = GIF_REGS_F2;
+    u32 *vif = buf + 2; /* the second half of dmaTag */
     u64 *p = (u64 *)(head + 1);
     copyVec(pointColor, color);
     f32 (*worldScreen)[4] = CamWork.worldScreen;
     f32 now = timerF;
-    VEC ofs = { -64.0f, -64.0f, 10.0f, 1.0f };
+    VEC ofs = { -64.0f, -64.0f, 10.0f, 1.0f }; /* the drops are in a box before the camera, 128 by 128 by 256 */
     f32 fade = 1.0f;
 
     for (int i = layerNum - 1; i >= 0; i--) {
@@ -880,6 +888,7 @@ int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
                     noDraw = 1;
                 if (vec[3][1] <= TOP || vec[3][1] >= BOTTOM)
                     noDraw = 1;
+                /* So wide on the screen it would lie across the picture: then straight down. */
                 if (fabsf(vec[3][0] - lastPoint[0]) > 100.0f)
                     vec[3][0] = lastPoint[0];
                 if (noDraw) {
@@ -891,20 +900,16 @@ int cEFF_PAR::ame_draw(u32 *buf, u32 *end)
                 if ((wk.ame[j][k][i].flag & PIECE_SHOW) == 0)
                     noDraw = 1;
                 p++;
-                u64 z = *p;
-                if (noDraw)
-                    z |= EFF_NO_DRAW;
-                *p++ = z;
+                *p = noDraw ? *p | EFF_NO_DRAW : *p;
+                p++;
                 pointColor[3] = dropAlpha * 0.8f;
                 pointColor[3] = pointColor[3] < dropAlpha * 0.25f ? dropAlpha * 0.25f : (pointColor[3] > 255.0f ? 255.0f : pointColor[3]);
                 sceVu0FTOI0Vector((int *)p, pointColor);
                 p += 2;
                 sceVu0FTOI4Vector((int *)p, vec[3]);
                 p++;
-                u64 z2 = *p;
-                if (noDraw)
-                    z2 |= EFF_NO_DRAW;
-                *p++ = z2;
+                *p = noDraw ? *p | EFF_NO_DRAW : *p;
+                p++;
             }
         }
     }

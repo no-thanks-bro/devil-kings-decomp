@@ -18,7 +18,8 @@
 #define BOTTOM (2048.0f + 312.0f)
 #define NEAR_CLIP 2.0f
 
-/* A band of triangles: the trace of something that moves, or a flash between two places. */
+/* A band of triangles: the trace of something that moves, or a flash between two places. NULL if its texture is not loaded
+   or it would be shorter than two links. */
 cEFF_SRP *cEFF_SRP::srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group, f32 *farPos, MTX *farMat)
 {
     VEC effPos;
@@ -54,18 +55,18 @@ cEFF_SRP *cEFF_SRP::srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
     this->pos[2] += data->posRandZ * Rand_set_sp1_1();
 
     switch (data->sizeRandAxis) {
-        case 4:
+        case EFF_AXIS_ALL:
             size[0] += data->sizeRand * Rand_set_sp1_1();
             size[1] += data->sizeRand * Rand_set_sp1_1();
             size[2] += data->sizeRand * Rand_set_sp1_1();
             break;
-        case 1:
+        case EFF_AXIS_X:
             size[0] += data->sizeRand * Rand_set_sp1_1();
             break;
-        case 2:
+        case EFF_AXIS_Y:
             size[1] += data->sizeRand * Rand_set_sp1_1();
             break;
-        case 3:
+        case EFF_AXIS_Z:
             size[2] += data->sizeRand * Rand_set_sp1_1();
             break;
     }
@@ -87,6 +88,7 @@ cEFF_SRP *cEFF_SRP::srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
             }
             break;
     }
+    /* Once more: a band that trembles (size is halved, pos moved back) reaches only from the one edge to the middle. */
     capVu0AddVectorXYZ(startPos2, this->pos, size);
 
     farStartPos[0] = this->data->farX + this->data->farRandX * Rand_set_sp1_1();
@@ -94,18 +96,18 @@ cEFF_SRP *cEFF_SRP::srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
     farStartPos[2] = this->data->farZ + this->data->farRandZ * Rand_set_sp1_1();
     copyVec(size, this->data->size);
     switch (this->data->sizeRandAxis) {
-        case 4:
+        case EFF_AXIS_ALL:
             size[0] += this->data->sizeRand * Rand_set_sp1_1();
             size[1] += this->data->sizeRand * Rand_set_sp1_1();
             size[2] += this->data->sizeRand * Rand_set_sp1_1();
             break;
-        case 1:
+        case EFF_AXIS_X:
             size[0] += this->data->sizeRand * Rand_set_sp1_1();
             break;
-        case 2:
+        case EFF_AXIS_Y:
             size[1] += this->data->sizeRand * Rand_set_sp1_1();
             break;
-        case 3:
+        case EFF_AXIS_Z:
             size[2] += this->data->sizeRand * Rand_set_sp1_1();
             break;
     }
@@ -127,7 +129,7 @@ cEFF_SRP *cEFF_SRP::srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
             }
             break;
     }
-    capVu0AddVectorXYZ(farStartPos2, farStartPos, size);
+    capVu0AddVectorXYZ(farStartPos2, farStartPos, size); /* the same */
 
     drawType = data->drawType;
     depthOfs = data->depthOfs * 10.0f;
@@ -186,13 +188,13 @@ cEFF_SRP *cEFF_SRP::srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
     }
     switch (tagKind) {
         case TAG_SRP:
-            linkMask = 32 - 1;
+            linkMask = LINK_MAX - 1;
             break;
         case TAG_TND:
-            linkMask = 16 - 1;
+            linkMask = LINK_MAX / 2 - 1;
             break;
         default:
-            linkMask = 32 - 1;
+            linkMask = LINK_MAX - 1;
             break;
     }
     return this;
@@ -507,6 +509,8 @@ void cEFF_SRP::move_pos()
     }
 }
 
+/* The speed gets its share of chance. A band that does not go with its parent takes over the place and the directions of the
+   parent here, once. */
 void cEFF_SRP::init_position()
 {
     sceVu0UnitMatrix(*getMyMat());
@@ -610,10 +614,11 @@ int cEFF_SRP::draw(u32 *a, u32 *b)
 }
 
 /* Writes the packet of the band and returns its size. First every place goes to the screen, in the scratchpad: pos, its distance w and
-   whether it lies outside (clip), two for each link. Then come four corners for each link, those of the next one twice. */
+   whether it lies outside (clip), two for each link. Then come four corners for each link, those of the next one twice; their texture is divided by w[i] and w[i + 1],
+   as if there was one w for each link. */
 int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
 {
-    VEC color;
+    VEC color; /* written, but not read */
     VEC uv;
     u32 i;
     int link;
@@ -670,6 +675,7 @@ int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
         if (flag & EFF_ON_SCREEN) {
             copyVec(pos[link * 2], p->trace.link[no][0]);
             copyVec(pos[link * 2 + 1], p->trace.link[no][1]);
+            /* Not w[link * 2]: the distances that are tested below are never set here. */
             w[0] = pos[link * 2][3];
             w[1] = pos[link * 2 + 1][3];
         } else {
@@ -708,7 +714,7 @@ int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
     int n = 0;
     int corner = 0;
     for (i = 0; i < linkNum; i++) {
-        u8 bits;
+        u8 bits; /* clip of the last three corners: a triangle is drawn only if all are inside */
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
             uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
             uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
@@ -794,7 +800,7 @@ int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
 int cEFF_SRP::srp_3d_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
 {
     EFF_TND_TAG *tag;
-    VEC color;
+    VEC color; /* written, but not read */
     VEC uv;
     u32 i;
     int link;
@@ -803,7 +809,7 @@ int cEFF_SRP::srp_3d_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
     f32 *w;
     f32 (*worldScreen)[4];
     u8 out;
-    int work;
+    int work; /* first the link before the newest, at the end the size of the packet */
 
     pos = (VEC *)SCRATCHPAD;
     w = (f32 *)(SCRATCHPAD + 0x440);
@@ -878,7 +884,7 @@ int cEFF_SRP::srp_3d_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
     int n = 0;
     int corner = 0;
     for (i = 0; i < linkNum; i++) {
-        u8 bits;
+        u8 bits; /* clip of the last three corners: a triangle is drawn only if all are inside */
         if (p->drawType == EFF_DRAW_BAND_SCREEN) {
             uv[0] = (pos[n][0] - (2048.0f - 256.0f)) / 512.0f;
             uv[1] = (pos[n][1] - (2048.0f - 112.0f)) / 256.0f;
@@ -962,6 +968,7 @@ int cEFF_SRP::srp_3d_draw_tnd(cEFF_SRP *p, u32 *, u32 *)
     return packetSize[Sys.bufferNo];
 }
 
+/* Draws nothing; nothing calls it. */
 int cEFF_SRP::srp_3d_draw_no_tex(cEFF_SRP *p, u32 *, u32 *)
 {
     VEC color;
@@ -999,9 +1006,9 @@ void cEFF_SRP::srp3d00_move10(cEFF_SRP *p)
     static f32 midRate[8] = { 0.4375f, 0.75f, 0.9375f, 1.0f, 0.9375f, 0.75f, 0.4375f };
     static f32 newRate[8] = { -0.09375f, -0.125f, -0.09375f, 0.0f, 0.15625f, 0.375f, 0.65625f };
     static f32 scale[8] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
-    VEC a;
-    VEC b;
-    VEC c;
+    VEC oldPart;
+    VEC midPart;
+    VEC newPart;
     VEC curve[7][2];
     int i;
 
@@ -1028,18 +1035,18 @@ void cEFF_SRP::srp3d00_move10(cEFF_SRP *p)
     copyVec(p->trace.link[p->linkNo][0], p->pos2);
     copyVec(p->trace.link[p->linkNo][1], p->pos);
     for (i = 0; i < 7; i++) {
-        sceVu0ScaleVector(a, trace.link[linkMask & (p->linkNo - 8)][0], oldRate[i]);
-        sceVu0ScaleVector(b, trace.link[linkMask & (p->linkNo - 4)][0], midRate[i]);
-        sceVu0ScaleVector(c, trace.link[p->linkNo][0], newRate[i]);
-        capVu0AddVectorXYZ(a, a, b);
-        capVu0AddVectorXYZ(curve[i][0], a, c);
+        sceVu0ScaleVector(oldPart, trace.link[linkMask & (p->linkNo - 8)][0], oldRate[i]);
+        sceVu0ScaleVector(midPart, trace.link[linkMask & (p->linkNo - 4)][0], midRate[i]);
+        sceVu0ScaleVector(newPart, trace.link[p->linkNo][0], newRate[i]);
+        capVu0AddVectorXYZ(oldPart, oldPart, midPart);
+        capVu0AddVectorXYZ(curve[i][0], oldPart, newPart);
         sceVu0ScaleVector(curve[i][0], curve[i][0], scale[i]);
         curve[i][0][3] = 1.0f;
-        sceVu0ScaleVector(a, trace.link[linkMask & (p->linkNo - 8)][1], oldRate[i]);
-        sceVu0ScaleVector(b, trace.link[linkMask & (p->linkNo - 4)][1], midRate[i]);
-        sceVu0ScaleVector(c, trace.link[p->linkNo][1], newRate[i]);
-        capVu0AddVectorXYZ(a, a, b);
-        capVu0AddVectorXYZ(curve[i][1], a, c);
+        sceVu0ScaleVector(oldPart, trace.link[linkMask & (p->linkNo - 8)][1], oldRate[i]);
+        sceVu0ScaleVector(midPart, trace.link[linkMask & (p->linkNo - 4)][1], midRate[i]);
+        sceVu0ScaleVector(newPart, trace.link[p->linkNo][1], newRate[i]);
+        capVu0AddVectorXYZ(oldPart, oldPart, midPart);
+        capVu0AddVectorXYZ(curve[i][1], oldPart, newPart);
         sceVu0ScaleVector(curve[i][1], curve[i][1], scale[i]);
         curve[i][1][3] = 1.0f;
     }
@@ -1056,6 +1063,7 @@ void cEFF_SRP::srp3d00_end20(cEFF_SRP *p)
 {
 }
 
+/* MOVE_SMOOTH */
 void cEFF_SRP::srp3d_move_00_trace(cEFF_SRP *p)
 {
     if (p->rno0 == 0)
@@ -1103,6 +1111,7 @@ void cEFF_SRP::srp3d01_init00(cEFF_SRP *p)
     }
 }
 
+/* One link in each frame. */
 void cEFF_SRP::srp3d01_move10(cEFF_SRP *p)
 {
     move_pos();
@@ -1132,6 +1141,7 @@ void cEFF_SRP::srp3d01_end20(cEFF_SRP *p)
 {
 }
 
+/* MOVE_TRACE */
 void cEFF_SRP::srp3d_move_01_trace(cEFF_SRP *p)
 {
     if (p->rno0 == 0)
@@ -1260,6 +1270,7 @@ void cEFF_SRP::srp3d02_end20(cEFF_SRP *p)
 {
 }
 
+/* MOVE_TURN */
 void cEFF_SRP::srp3d_move_02_trace(cEFF_SRP *p)
 {
     if (p->rno0 == 0)
@@ -1354,6 +1365,7 @@ void cEFF_SRP::srp3d03_end20(cEFF_SRP *p)
 {
 }
 
+/* MOVE_SHAKE */
 void cEFF_SRP::srp3d_move_03_trace(cEFF_SRP *p)
 {
     if (p->rno0 == 0)
@@ -1474,6 +1486,7 @@ void cEFF_SRP::srp3d04_end20(cEFF_SRP *p)
 {
 }
 
+/* MOVE_STRETCH */
 void cEFF_SRP::srp3d_move_04_trace(cEFF_SRP *p)
 {
     if (p->rno0 == 0) {
@@ -1506,6 +1519,7 @@ void cEFF_SRP::srp3d05_init00(cEFF_SRP *p)
     }
 }
 
+/* As srp3d04_move10(); the far end goes with farMat. */
 void cEFF_SRP::srp3d05_move10(cEFF_SRP *p)
 {
     VEC step;
@@ -1592,6 +1606,7 @@ void cEFF_SRP::srp3d05_end20(cEFF_SRP *p)
 {
 }
 
+/* MOVE_STRETCH_FAR */
 void cEFF_SRP::srp3d_move_05_trace(cEFF_SRP *p)
 {
     if (p->rno0 == 0) {
@@ -1653,6 +1668,7 @@ void cEFF_SRP::srpli00_end20(cEFF_SRP *p)
 {
 }
 
+/* MOVE_TRACE of a band along one line */
 void cEFF_SRP::srpli_move_00_trace(cEFF_SRP *p)
 {
     if (p->rno0 == 0)

@@ -40,14 +40,14 @@ public:
         CALM = 16 /* a band that trembles has a second trace from this link on: as it would be if it was calm */
     };
 
-    cEFF_SRP *srpSet(EMI_DATA *, f32 *, f32 *, MTX *, cObj *, u16, u16, u8, f32 *, MTX *);
+    cEFF_SRP *srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group, f32 *farPos, MTX *farMat);
     void srpInitTagTnd(EFF_TND_TAG *);
     void srpInitTagSrp(EFF_SRP_TAG *);
-    void srpDel(u32, u32, MTX *, cObj *, s8);
-    void srpDisp(u8, u32, u32, MTX *, cObj *);
+    void srpDel(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time);
+    void srpDisp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj);
     int move();
     void end();
-    void srp_texture_up(cEFF_SRP *, u32);
+    void srp_texture_up(cEFF_SRP *p, u32 step);
     void animation();
     void move_pos();
     void init_position();

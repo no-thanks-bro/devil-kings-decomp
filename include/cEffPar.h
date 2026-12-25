@@ -46,9 +46,9 @@ public:
         MOVE_FIRE_FLOOR = 0xF8,  /* as the common one, but at baseHeight, not at the height of the camera */
         MOVE_FIRE_WORLD = 0xFB,  /* a spark stays where it is when the camera moves */
         MOVE_FIRE_POINT = 0xFC,  /* the same, one point for each spark */
-        MOVE_AME3 = 0xFD,
-        MOVE_AME2 = 0xFE,
-        MOVE_AME = 0xFF
+        MOVE_AME3 = 0xFD,        /* rain that falls aslant */
+        MOVE_AME2 = 0xFE,        /* the same as MOVE_AME */
+        MOVE_AME = 0xFF          /* rain */
     };
     enum
     {
@@ -107,13 +107,13 @@ public:
     void parDel(u32 no, u32 kind, cObj *obj, s8 time);
     void parDisp(u8 on, u32 no, u32 kind);
     int move();
-    int par_animation(tagFIRE_WK *);
+    int par_animation(tagFIRE_WK *p);
     void fire_move(cEFF_PAR *);
     void fire_init();
     void fire_main_move();
-    int draw(u32 *, u32 *);
-    int fire_draw(u32 *, u32 *);
-    int fire_draw_sprite(u32 *, u32 *);
+    int draw(u32 *buf, u32 *end);
+    int fire_draw(u32 *buf, u32 *end);
+    int fire_draw_sprite(u32 *buf, u32 *end);
     void ame_move(cEFF_PAR *);
     void ame_move2(cEFF_PAR *);
     void ame_move3(cEFF_PAR *);
@@ -121,7 +121,7 @@ public:
     void ame_init2();
     void ame_init3();
     void ame_main_move();
-    int ame_draw(u32 *, u32 *);
+    int ame_draw(u32 *buf, u32 *end);
     virtual ~cEFF_PAR() {}
 
     u8 field_0x1f0[0x4];   /* 0x1F0: not used */
