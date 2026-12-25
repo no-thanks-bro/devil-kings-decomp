@@ -10,7 +10,7 @@
 class cIdPoly4F;
 class cIdPoly4FT;
 
-/* Movies and music that were seen and heard. */
+/* The gallery: the characters that were met, the movies and the music that were seen and heard. */
 class cGallery : public cIdBase
 {
 public:
@@ -29,7 +29,7 @@ public:
         R1_PROFILE = 1,
         R1_MOVIE = 2,
         R1_MUSIC = 3,
-        R1_STAGE = 4,
+        R1_STAGE = 4, /* nothing leads to it: the menu has only the three before */
         R1_EXIT = 5,
         R1_NONE = 6
     };
@@ -112,6 +112,12 @@ public:
         JOY_START = 1 << 8
     };
 
+    enum VOICE_KIND
+    {
+        VOICE_NORMAL = 0, /* cVoice::playVoice() */
+        VOICE_ID = 1      /* cVoice::playVoiceID() */
+    };
+
     enum
     {
         POLY_MAX = 64,
@@ -123,12 +129,12 @@ public:
         BGM_NONE = 0x19A6
     };
 
-    /* An illustration: two pictures side by side. */
+    /* An illustration, in poly. */
     struct ILLUST
     {
-        u16 isUsed; /* 0x0 */
-        u16 left;  /* 0x2: in poly */
-        u16 right; /* 0x4 */
+        u16 isUsed;  /* 0x0 */
+        u16 back;    /* 0x2: behind picture and larger, but its texture is empty */
+        u16 picture; /* 0x4 */
     };
 
     cGallery();
@@ -144,21 +150,21 @@ public:
     void Gallery_Default();
     void Gallery_Profile();
     void Draw_Infomation();
-    void Draw_RealTimeTexture(u32);
+    void Draw_RealTimeTexture(u32 row);
     void load_RealTimeTexture_2();
-    void get_Realtime_TexNumber(s8 *);
-    void set_moveIllust(s8, u8);
+    void get_Realtime_TexNumber(s8 *order);
+    void set_moveIllust(s8 no, u8 isLeft);
     void move_Illust();
-    int change_pos(u16, f32, f32);
-    void Draw_Illust(u16);
+    int change_pos(u16 no, f32 speed, f32 end);
+    void Draw_Illust(u16 no);
     void set_Illust();
     void Gallery_Movie();
     void Gallery_Music();
     void reset_effect_music();
     void effect_music();
     void Gallery_Stage();
-    int load_RealTimeTexture(u32, u32, u32, int);
-    void Ya_On(u32);
+    int load_RealTimeTexture(u32 fileNo, u32 polyId, u32 no, int priority);
+    void Ya_On(u32 no);
     void set_Prof_Voice();
     void set_Prof_Waku_2();
     void set_Prof_Waku();
@@ -169,33 +175,33 @@ public:
     void change_Draw_Movie();
     void change_Draw_Music();
     void change_Draw_Stage();
-    void set_BarPos(u32, f32);
-    void get_Stat(s8, s8 *, s8, s8, s8);
-    void start_BGM(u32, u32);
-    int stop_BGM(u32);
+    void set_BarPos(u32 no, f32 pos);
+    void get_Stat(s8 cursor, s8 *rows, s8 before, s8 num, s8 max);
+    void start_BGM(u32 no, u32 fadeInTime);
+    int stop_BGM(u32 time);
     void set_BlackOut();
     int move_BlackOut();
     void reset_BlackOut();
     void set_BlackIn();
     int move_BlackIn();
-    int get_VoiceId(s8);
+    int get_VoiceId(s8 no);
     void Msg_Init_Chara();
-    void Msg_Init(u32);
-    int move_Polygon(u32);
-    void move_alpha(cIdPoly4FT *, f32 &);
+    void Msg_Init(u32 no);
+    int move_Polygon(u32 no);
+    void move_alpha(cIdPoly4FT *poly, f32 &speed);
     int stop_Voice();
     int fadeout_Voice();
     int ck_PlayingVoice();
     void set_PolyAlpha();
-    int move_PolyAlpha(u32);
-    int move_PolyAlpha2(u32);
-    int check_LockProfile(s8);
-    int check_CursolStop(s8);
-    int get_CharaId(u32);
-    int Gallery_CheckClearStage(u32);
-    int CheckMusicGallery(u32);
+    int move_PolyAlpha(u32 no);
+    int move_PolyAlpha2(u32 no);
+    int check_LockProfile(s8 no);
+    int check_CursolStop(s8 last);
+    int get_CharaId(u32 row);
+    int Gallery_CheckClearStage(u32 no);
+    int CheckMusicGallery(u32 no);
     int CheckClearEveryone();
-    int CheckClearPL(u32);
+    int CheckClearPL(u32 no);
     int check_Joy(u16 mask) { return (pad & mask) != 0; }
     void change_routine_2(GALLERY_R2 no) { routine_2 = no; }
     void change_routine_1(GALLERY_R1 no)
@@ -232,12 +238,12 @@ public:
     u16 cursorTimer;               /* 0x552 */
     u16 effectTimer;               /* 0x554 */
     s16 arrowTimer;                /* 0x556: frames until the arrows are dark again */
-    int loadNo;                    /* 0x558: whose face is loaded */
+    int loadNo;                    /* 0x558: whose small pictures are loaded */
     u32 bgmNo;                     /* 0x55C */
     f32 barStep;                   /* 0x560: how far the bar moves for one row */
     int timer;                     /* 0x564 */
-    int voiceKind;                 /* 0x568: 0 = playVoice(), 1 = playVoiceID() */
-    int voiceCharaNo;              /* 0x56C */
+    int voiceKind;                 /* 0x568: VOICE_KIND */
+    int voiceCharaNo;              /* 0x56C: LORD */
     u32 voiceFileNo;               /* 0x570 */
     u32 page;                      /* 0x574: of the text, 8 lines each */
     u32 pageLast;                  /* 0x578 */
@@ -251,9 +257,9 @@ public:
     s8 foldStep;                   /* 0xB29: see move_Polygon() */
     s8 alphaStep;                  /* 0xB2A: see move_PolyAlpha2() */
     s8 isIllustMove;               /* 0xB2B */
-    s8 loadOrder[CHARA_MAX];       /* 0xB2C */
+    s8 loadOrder[CHARA_MAX];       /* 0xB2C: see get_Realtime_TexNumber() */
     u8 field_0xb42[0x6];           /* 0xB42: not used */
-    int waitCount;                     /* 0xB48: frames, or how often */
+    int waitCount;                 /* 0xB48: frames, or how often */
     u8 field_0xb4c[0x4];           /* 0xB4C: not used */
     f32 illustSpeed;               /* 0xB50 */
     f32 fadeSpeed;                 /* 0xB54 */

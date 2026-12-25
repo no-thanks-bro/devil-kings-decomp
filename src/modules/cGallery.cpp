@@ -35,8 +35,8 @@ enum
     FILE_CHARA_ASCII = 0x51A,
     FILE_CHARA_TEX_0 = 0x51B,
     FILE_CHARA_TEX_1 = 0x51C,
-    TEX_FACE_FIRST = 0x30A,
-    TEX_FACE_LAST = 0x31F,
+    TEX_SMALL_FIRST = 0x30A, /* RealTime_Tex_tbl */
+    TEX_SMALL_LAST = 0x31F,
     TEX_ILLUST_0 = 0x328,
     TEX_ILLUST_1 = 0x329,
     TEX_ILLUST_2 = 0x32A,
@@ -51,7 +51,7 @@ enum
 /* The places of the textures in grIdStrManager */
 enum
 {
-    TEXTURE_FACE = 6, /* the first one of the characters */
+    TEXTURE_SMALL = 6, /* the first one of the characters */
     TEXTURE_STAGE = 15
 };
 
@@ -62,18 +62,48 @@ enum
     MUSIC_MAX = 35,
     STAGE_MAX = 13,
     VOICE_MAX = 20,
-    TITLE_NONE = 30, /* the picture of a title that is not known yet */
-    FACE_NONE = 23,
+    TITLE_TEX = 3,      /* the first texture with the titles of movies and music: in each 32, 16 below each other */
+    TITLE_NONE = 30,    /* "???", in the second one: a title that is not known yet */
+    NAME_NONE = 23,     /* "???" among the names of the characters */
     PAGE_LINES = 8,
     PART_ILLUST_MAX = 2 /* partNo: behind it are the voices */
 };
 
-/* loadStep of load_RealTimeTexture_2() */
+/* The characters, in the order of their names in the texture: LORD, but with Toshiie behind Kasuga */
+enum
+{
+    CHARA_MASAMUNE = 0,
+    CHARA_YUKIMURA = 1,
+    CHARA_NOBUNAGA = 2,
+    CHARA_NOUHIME = 3,
+    CHARA_SHINGEN = 4,
+    CHARA_KENSHIN = 5,
+    CHARA_RANMARU = 6,
+    CHARA_ITSUKI = 7,
+    CHARA_SASUKE = 8,
+    CHARA_MITSUHIDE = 9,
+    CHARA_XAVIER = 10,
+    CHARA_SHIMADSU = 11,
+    CHARA_TADAKATSU = 12,
+    CHARA_MATSU = 13,
+    CHARA_KASUGA = 14,
+    CHARA_TOSHIIE = 15,
+    CHARA_HOUJO = 16,
+    CHARA_MOURI = 17,
+    CHARA_TOKUGAWA = 18,
+    CHARA_CHOSOGABE = 19,
+    CHARA_IMAGAWA = 20
+};
+
+/* loadStep of load_RealTimeTexture_2() and of load_RealTimeTexture() */
 enum
 {
     LOAD_INIT = 0,
     LOAD_REQUEST = 1,
-    LOAD_WAIT = 2
+    LOAD_WAIT = 2,
+
+    LOAD_STAGE_INIT = 0,
+    LOAD_STAGE_WAIT = 1
 };
 
 /* illustStep, foldStep and alphaStep */
@@ -94,17 +124,17 @@ enum
 /* The pictures of the menu */
 enum
 {
-    MENU_POLY_LINE = 6,
-    MENU_POLY_LINE_ON = 10,
+    MENU_POLY_LINE = 6,     /* four of each, but only three are used */
+    MENU_POLY_LINE_ON = 10, /* bright: the chosen one */
     MENU_POLY_LIGHT = 14,
-    MENU_POLY_CURSOR = 18,
+    MENU_POLY_CURSOR = 18, /* only three; MPoly moves it */
     MENU_POLY_MAX = 21
 };
 
 /* The same pictures of all lists */
 enum
 {
-    LIST_POLY_UP = 10,
+    LIST_POLY_UP = 10,   /* arrows that light up for a moment; the two before are the dark ones */
     LIST_POLY_DOWN = 11,
     LIST_POLY_RAIL = 12, /* on which the bar moves */
     LIST_POLY_BAR = 13
@@ -117,31 +147,57 @@ enum
     PROFILE_POLY_FRAME_1 = 15,
     PROFILE_POLY_FRAME_0_ON = 16,
     PROFILE_POLY_FRAME_1_ON = 17,
-    PROFILE_POLY_ROW = 18,
-    PROFILE_POLY_VOICE = 26, /* four pictures */
-    PROFILE_POLY_VOICE_LEFT = 30,
+    PROFILE_POLY_ROW = 18, /* the names */
+    PROFILE_POLY_VOICE = 26, /* four pictures: the frame, the word, the dark arrows */
+    PROFILE_POLY_VOICE_LEFT = 30, /* the arrows that light up */
     PROFILE_POLY_VOICE_RIGHT = 31,
     PROFILE_POLY_VOICE_NO_10 = 32,
     PROFILE_POLY_VOICE_NO_1 = 33,
-    PROFILE_POLY_EXTRA = 34, /* four pictures */
+    PROFILE_POLY_EXTRA = 34, /* four frames */
     PROFILE_POLY_EXTRA_ON = 38, /* four of them, one for each illustration */
     PROFILE_POLY_VOICE_ON = 42,
+    PROFILE_POLY_SMALL_0 = 43, /* the illustrations, small, in the frames */
+    PROFILE_POLY_SMALL_1 = 44,
+    PROFILE_POLY_EXTRA_SMALL = 45, /* four pictures */
     PROFILE_POLY_CURSOR = 49,
     PROFILE_POLY_ONE = 50, /* for who has only one illustration */
     PROFILE_POLY_ONE_ON = 51,
-    PROFILE_POLY_NORMAL = 34,
+    PROFILE_POLY_ONE_SMALL = 52,
+    PROFILE_POLY_NORMAL = 34, /* so many without those of CHARA_EXTRA and the lit ones */
     PROFILE_POLY_MAX = 53
 };
 
 /* The pictures of the illustrations */
 enum
 {
-    ILLUST_POLY_LEFT = 4,
+    ILLUST_POLY_GROUND = 0,
+    ILLUST_POLY_HELP = 1, /* which button leads back */
+    ILLUST_POLY_LEFT_DARK = 2,
+    ILLUST_POLY_RIGHT_DARK = 3,
+    ILLUST_POLY_LEFT = 4, /* the arrows that light up */
     ILLUST_POLY_RIGHT = 5,
+    ILLUST_POLY_HIGH_BACK = 6,
+    ILLUST_POLY_HIGH = 7, /* the first and the second illustration, each with its own texture */
+    ILLUST_POLY_SQUARE_BACK = 9,
+    ILLUST_POLY_SQUARE = 10,
+    ILLUST_POLY_WIDE_BACK = 12,
+    ILLUST_POLY_WIDE = 13,
+    ILLUST_POLY_HIGH_BACK_2 = 15, /* behind the second one */
+    ILLUST_POLY_SQUARE_BACK_2 = 16,
+    ILLUST_POLY_WIDE_BACK_2 = 17,
     ILLUST_POLY_SLASH = 18, /* between the two numbers */
-    ILLUST_POLY_NUM = 19,
-    ILLUST_POLY_NO = 20,
+    ILLUST_POLY_NUM = 19, /* how many there are */
+    ILLUST_POLY_NO = 20,  /* which one is shown */
     ILLUST_POLY_MAX = 21
+};
+
+/* CHARA_ILLUST_DATA::ILLUST::kind: its shape */
+enum
+{
+    ILLUST_NONE = 0,
+    ILLUST_HIGH = 1,
+    ILLUST_SQUARE = 2,
+    ILLUST_WIDE = 3
 };
 
 enum
@@ -176,18 +232,18 @@ struct CHARA_ILLUST_DATA
 {
     struct ILLUST
     {
-        u32 kind; /* 0x0: 1 to 3: which pictures show it, 0 = none */
-        u32 tex;  /* 0x4 */
+        u32 kind; /* 0x0: ILLUST_HIGH and so on */
+        u32 tex;  /* 0x4: file */
     };
 
     int num;                               /* 0x00 */
-    ILLUST illust[cGallery::ILLUST_MAX]; /* 0x04 */
+    ILLUST illust[cGallery::ILLUST_MAX];   /* 0x04 */
 };
 
 struct CHARA_VOICE_DATA
 {
-    int kind; /* 0x0: 0 = playVoice(), 1 = playVoiceID() */
-    u32 no;   /* 0x4 */
+    int kind; /* 0x0: cGallery::VOICE_KIND */
+    u32 no;   /* 0x4: of this character */
 };
 
 /* The files for cMsgManager */
@@ -202,41 +258,66 @@ struct STAGE_MSG_DATA
 
 /* The rows of the profiles: which character each one shows */
 int chara_list[cGallery::CHARA_MAX] = {
-    2, 0, 1, 14, 3, 4, 5, 8, 6, 7, 10,
-    12, 9, 11, 13, 15, 16, 17, 18, 19, 20, 21
+    CHARA_NOBUNAGA, CHARA_MASAMUNE, CHARA_YUKIMURA, CHARA_KASUGA, CHARA_NOUHIME, CHARA_SHINGEN, CHARA_KENSHIN, CHARA_SASUKE,
+    CHARA_RANMARU, CHARA_ITSUKI, CHARA_XAVIER, CHARA_TADAKATSU, CHARA_MITSUHIDE, CHARA_SHIMADSU, CHARA_MATSU, CHARA_TOSHIIE,
+    CHARA_HOUJO, CHARA_MOURI, CHARA_TOKUGAWA, CHARA_CHOSOGABE, CHARA_IMAGAWA, cGallery::CHARA_EXTRA
 };
 
+/* This and the next tables: by the number of the character. The entries behind num are filled up with some texture. */
 CHARA_ILLUST_DATA chara_Illust_tbl[cGallery::CHARA_MAX] = {
-    { 2, { { 1, 0x32A }, { 1, 0x32B }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 2, 0x32C }, { 1, 0x32D }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 1, 0x32E }, { 1, 0x32F }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 1, { { 1, 0x330 }, { 1, 0x328 }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 1, 0x331 }, { 1, 0x332 }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 1, 0x333 }, { 1, 0x334 }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 2, 0x335 }, { 1, 0x336 }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 1, 0x337 }, { 3, 0x338 }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 1, 0x339 }, { 3, 0x33A }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 2, 0x33B }, { 1, 0x33C }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 1, 0x33D }, { 1, 0x33E }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 2, 0x33F }, { 1, 0x340 }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 1, { { 1, 0x341 }, { 1, 0x328 }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 1, 0x342 }, { 1, 0x343 }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 1, 0x344 }, { 1, 0x345 }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 1, 0x328 }, { 2, 0x329 }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 1, { { 2, 0x346 }, { 1, 0x328 }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 1, 0x347 }, { 1, 0x348 }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 1, { { 1, 0x349 }, { 1, 0x328 }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 2, { { 2, 0x34A }, { 3, 0x34B }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 1, { { 1, 0x34C }, { 1, 0x328 }, { 0, 0x328 }, { 0, 0x328 } } },
-    { 4, { { 1, 0x34D }, { 1, 0x34E }, { 2, 0x34F }, { 3, 0x350 } } }
+    { 2, { { ILLUST_HIGH, 0x32A }, { ILLUST_HIGH, 0x32B },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_SQUARE, 0x32C }, { ILLUST_HIGH, 0x32D },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_HIGH, 0x32E }, { ILLUST_HIGH, 0x32F },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 1, { { ILLUST_HIGH, 0x330 }, { ILLUST_HIGH, 0x328 },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_HIGH, 0x331 }, { ILLUST_HIGH, 0x332 },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_HIGH, 0x333 }, { ILLUST_HIGH, 0x334 },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_SQUARE, 0x335 }, { ILLUST_HIGH, 0x336 },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_HIGH, 0x337 }, { ILLUST_WIDE, 0x338 },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_HIGH, 0x339 }, { ILLUST_WIDE, 0x33A },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_SQUARE, 0x33B }, { ILLUST_HIGH, 0x33C },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_HIGH, 0x33D }, { ILLUST_HIGH, 0x33E },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_SQUARE, 0x33F }, { ILLUST_HIGH, 0x340 },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 1, { { ILLUST_HIGH, 0x341 }, { ILLUST_HIGH, 0x328 },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_HIGH, 0x342 }, { ILLUST_HIGH, 0x343 },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_HIGH, 0x344 }, { ILLUST_HIGH, 0x345 },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_HIGH, 0x328 }, { ILLUST_SQUARE, 0x329 },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 1, { { ILLUST_SQUARE, 0x346 }, { ILLUST_HIGH, 0x328 },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_HIGH, 0x347 }, { ILLUST_HIGH, 0x348 },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 1, { { ILLUST_HIGH, 0x349 }, { ILLUST_HIGH, 0x328 },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 2, { { ILLUST_SQUARE, 0x34A }, { ILLUST_WIDE, 0x34B },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 1, { { ILLUST_HIGH, 0x34C }, { ILLUST_HIGH, 0x328 },
+           { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
+    { 4, { { ILLUST_HIGH, 0x34D }, { ILLUST_HIGH, 0x34E },
+           { ILLUST_SQUARE, 0x34F }, { ILLUST_WIDE, 0x350 } } }
 };
 
-/* The textures of the faces */
+/* The textures with the small illustrations */
 int RealTime_Tex_tbl[cGallery::CHARA_MAX] = {
     0x30A, 0x30B, 0x30C, 0x30D, 0x30E, 0x30F, 0x310, 0x311, 0x312, 0x313, 0x314,
     0x315, 0x316, 0x317, 0x318, 0x319, 0x31A, 0x31B, 0x31C, 0x31D, 0x31E, 0x31F
 };
 
+/* How many voices of chara_Voice_No there are */
 s8 chara_VoiceNum_tbl[cGallery::CHARA_MAX] = {
     20, 20, 20, 20, 20, 20, 20, 20, 20, 10, 20,
     10, 6, 10, 20, 10, 10, 10, 10, 10, 10, 0
@@ -371,13 +452,14 @@ CHARA_VOICE_DATA chara_Voice_No[cGallery::CHARA_MAX - 1][VOICE_MAX] = {
     }
 };
 
-/* The rows of the music: files of cADX */
+/* The rows of the music, in the order of their titles in the textures: files of cADX */
 int music_tbl[MUSIC_MAX] = {
     4, 3, 2, 6, 30, 27, 37, 15, 33, 16, 18, 24,
     25, 11, 28, 14, 12, 13, 31, 17, 19, 20, 22, 23,
     26, 36, 42, 40, 48, 41, 45, 46, 47, 49, 51
 };
 
+/* The rows of the stages, in the order of their titles in the texture: from STAGE_KAWANAKAJIMA_A to STAGE_ODAWARA */
 int stage_tex_tbl[STAGE_MAX] = {
     0x300, 0x2FD, 0x306, 0x308, 0x302, 0x307, 0x304, 0x2FE, 0x301, 0x303, 0x305, 0x309, 0x2FF
 };
@@ -414,7 +496,7 @@ STAGE_MSG_DATA stage_bun_tbl[STAGE_MAX] = {
 
 static f32 stage_unused = -1.0f; /* not used */
 
-static s8 faceNum; /* load_RealTimeTexture_2(): how many are loaded */
+static s8 smallNum; /* load_RealTimeTexture_2(): how many characters are loaded */
 MovePolygon MPoly;
 
 cGallery::cGallery() : routine_0(R0_INIT)
@@ -426,6 +508,7 @@ cGallery::~cGallery()
     release();
 }
 
+/* Returns 1 at the end. */
 int cGallery::execute()
 {
     int end = 0;
@@ -481,6 +564,7 @@ void cGallery::main()
     move();
 }
 
+/* The screen gets dark, then everything is given back; isEnd says when. */
 void cGallery::release()
 {
     int isStopped;
@@ -550,6 +634,7 @@ void cGallery::release()
     }
 }
 
+/* Ends the gallery from outside, on whichever screen it is. */
 void cGallery::toRelease()
 {
     if (!fadePoly->IsDraw())
@@ -589,6 +674,7 @@ void cGallery::move()
     }
 }
 
+/* The buttons of this frame. While a direction is held, it counts only every few frames. */
 void cGallery::get_Joy()
 {
     pad = 0;
@@ -623,12 +709,14 @@ void cGallery::get_Joy()
         pad |= JOY_START;
 }
 
+/* A direction that is held counts again only after a pause. */
 void cGallery::set_JoyTime()
 {
     repeatTimer = JOY_REPEAT_TIME;
     repeatNum = 0;
 }
 
+/* The menu. */
 void cGallery::Gallery_Default()
 {
     int isMoved = 0;
@@ -741,6 +829,7 @@ void cGallery::Gallery_Default()
         poly[i]->update();
 }
 
+/* The characters: a list with the text and the small illustrations beside it, then the illustrations on the full screen. */
 void cGallery::Gallery_Profile()
 {
     grIdStrManager->InitFrame();
@@ -753,8 +842,8 @@ void cGallery::Gallery_Profile()
         cVram_work.initIDMap();
         texManager.clear();
         if (loadId.load(FILE_PROFILE_ID)) {
-            loadId.setNoLoadTexture(TEX_FACE_FIRST);
-            loadId.setNoLoadTexture(TEX_FACE_LAST);
+            loadId.setNoLoadTexture(TEX_SMALL_FIRST);
+            loadId.setNoLoadTexture(TEX_SMALL_LAST);
             texManager.init(loadId.getTexHeader()->num);
             loadId.settingTexManager(&texManager, true);
             for (u32 i = 0; i < PROFILE_POLY_MAX; i++) {
@@ -776,7 +865,7 @@ void cGallery::Gallery_Profile()
         arrowTimer = -1;
         barStep = 280.0f / (CHARA_MAX - 1);
         change_Draw_Profile();
-        loadStep = 0;
+        loadStep = LOAD_INIT;
         timer = 20;
         set_BlackIn();
         routine_2 = PROFILE_LOAD_WAIT;
@@ -793,7 +882,7 @@ void cGallery::Gallery_Profile()
         if (isBackFromIllust != 1)
             partNo = 0;
         voiceNo = 0;
-        voiceKind = 0;
+        voiceKind = VOICE_NORMAL;
         voiceCharaNo = 0;
         voiceFileNo = 0;
         set_Prof_Voice();
@@ -977,7 +1066,7 @@ void cGallery::Gallery_Profile()
                     voiceKind = chara_Voice_No[no][voiceNo].kind;
                     voiceCharaNo = get_VoiceId(no);
                     voiceFileNo = chara_Voice_No[no][voiceNo].no;
-                    if (voiceKind == 0)
+                    if (voiceKind == VOICE_NORMAL)
                         Voice.playVoice(voiceCharaNo, voiceFileNo, 0, 100);
                     else
                         Voice.playVoiceID(voiceCharaNo, voiceFileNo, 0, 100);
@@ -1101,20 +1190,20 @@ void cGallery::Gallery_Profile()
             illustId.unload();
         }
         set_Illust();
-        poly[0]->DrawOn();
-        poly[1]->DrawOn();
+        poly[ILLUST_POLY_GROUND]->DrawOn();
+        poly[ILLUST_POLY_HELP]->DrawOn();
         poly[ILLUST_POLY_SLASH]->DrawOn();
         poly[ILLUST_POLY_NUM]->DrawOn();
         poly[ILLUST_POLY_NO]->DrawOn();
         if (illustNum >= 2) {
-            poly[2]->DrawOn();
-            poly[3]->DrawOn();
+            poly[ILLUST_POLY_LEFT_DARK]->DrawOn();
+            poly[ILLUST_POLY_RIGHT_DARK]->DrawOn();
         }
-        if (cursor == CHARA_EXTRA) {
-            poly[illust[2].right]->SetVramInfo(4);
-            poly[illust[3].right]->SetVramInfo(5);
+        if (cursor == CHARA_EXTRA) { /* the textures of the third and the fourth one */
+            poly[illust[2].picture]->SetVramInfo(4);
+            poly[illust[3].picture]->SetVramInfo(5);
         }
-        VEC uv;
+        VEC uv; /* the digits 1 to 4 stand side by side */
         uv[0] = (illustNum - 1) * 0.078125f + 0.6875f;
         uv[1] = 0.0f;
         uv[2] = uv[0] + 0.078125f;
@@ -1164,6 +1253,7 @@ void cGallery::Gallery_Profile()
         move_Illust();
         if (!isMoved && check_Joy(JOY_CANCEL)) {
             set_BlackOut();
+            /* these belong to the screen before and are off already */
             poly[PROFILE_POLY_EXTRA_ON + 0]->DrawOff();
             poly[PROFILE_POLY_EXTRA_ON + 1]->DrawOff();
             poly[PROFILE_POLY_EXTRA_ON + 2]->DrawOff();
@@ -1207,6 +1297,7 @@ void cGallery::Gallery_Profile()
         poly[i]->update();
 }
 
+/* The text and the small illustrations of the character under the cursor. */
 void cGallery::Draw_Infomation()
 {
     int no = get_CharaId(cursor);
@@ -1218,49 +1309,51 @@ void cGallery::Draw_Infomation()
     }
 }
 
+/* The small illustrations of the character in this row. */
 void cGallery::Draw_RealTimeTexture(u32 row)
 {
     PolyData data;
     int no = get_CharaId(row);
 
     if (no == CHARA_EXTRA) {
-        data = loadId.getPolyDataID(45)->poly;
-        loadManager.RegistPoly(no + TEXTURE_FACE, &data);
-        data = loadId.getPolyDataID(46)->poly;
-        loadManager.RegistPoly(no + TEXTURE_FACE, &data);
-        data = loadId.getPolyDataID(47)->poly;
-        loadManager.RegistPoly(no + TEXTURE_FACE, &data);
-        data = loadId.getPolyDataID(48)->poly;
-        loadManager.RegistPoly(no + TEXTURE_FACE, &data);
+        data = loadId.getPolyDataID(PROFILE_POLY_EXTRA_SMALL)->poly;
+        loadManager.RegistPoly(no + TEXTURE_SMALL, &data);
+        data = loadId.getPolyDataID(PROFILE_POLY_EXTRA_SMALL + 1)->poly;
+        loadManager.RegistPoly(no + TEXTURE_SMALL, &data);
+        data = loadId.getPolyDataID(PROFILE_POLY_EXTRA_SMALL + 2)->poly;
+        loadManager.RegistPoly(no + TEXTURE_SMALL, &data);
+        data = loadId.getPolyDataID(PROFILE_POLY_EXTRA_SMALL + 3)->poly;
+        loadManager.RegistPoly(no + TEXTURE_SMALL, &data);
     } else if (chara_Illust_tbl[no].num == 1) {
-        data = loadId.getPolyDataID(52)->poly;
-        loadManager.RegistPoly(no + TEXTURE_FACE, &data);
+        data = loadId.getPolyDataID(PROFILE_POLY_ONE_SMALL)->poly;
+        loadManager.RegistPoly(no + TEXTURE_SMALL, &data);
     } else {
-        data = loadId.getPolyDataID(43)->poly;
-        loadManager.RegistPoly(no + TEXTURE_FACE, &data);
-        data = loadId.getPolyDataID(44)->poly;
-        loadManager.RegistPoly(no + TEXTURE_FACE, &data);
+        data = loadId.getPolyDataID(PROFILE_POLY_SMALL_0)->poly;
+        loadManager.RegistPoly(no + TEXTURE_SMALL, &data);
+        data = loadId.getPolyDataID(PROFILE_POLY_SMALL_1)->poly;
+        loadManager.RegistPoly(no + TEXTURE_SMALL, &data);
     }
 }
 
+/* Loads the small illustrations of all characters one after the other, while the screen is shown already. */
 void cGallery::load_RealTimeTexture_2()
 {
     switch (loadStep) {
     case LOAD_INIT:
         Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
         get_Realtime_TexNumber(loadOrder);
-        faceNum = 0;
+        smallNum = 0;
         loadManager.init();
         loadStep++;
     case LOAD_REQUEST:
-        loadNo = loadOrder[faceNum];
-        loadManager.registTexture(RealTime_Tex_tbl[loadNo], loadNo + TEXTURE_FACE, 5);
+        loadNo = loadOrder[smallNum];
+        loadManager.registTexture(RealTime_Tex_tbl[loadNo], loadNo + TEXTURE_SMALL, 5);
         loadStep++;
     case LOAD_WAIT:
         loadManager.loading();
-        if (loadManager.isLoadEnd(loadNo + TEXTURE_FACE) == 1) {
-            faceNum++;
-            if (faceNum < CHARA_MAX) {
+        if (loadManager.isLoadEnd(loadNo + TEXTURE_SMALL) == 1) {
+            smallNum++;
+            if (smallNum < CHARA_MAX) {
                 loadStep = LOAD_REQUEST;
             } else {
                 loadStep++;
@@ -1295,14 +1388,14 @@ void cGallery::set_moveIllust(s8 no, u8 isLeft)
     get_CharaId(cursor);
     if (isLeft)
         dir = -1.0f;
-    poly[illust[no].left]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+    poly[illust[no].back]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
     xywh[0] = dir * 512.0f + 256.0f;
-    poly[illust[no].left]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
-    poly[illust[no].right]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
+    poly[illust[no].back]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
+    poly[illust[no].picture]->get_XYWH(xywh, NULL, NULL, NULL, NULL, NULL);
     xywh[0] = dir * 512.0f + 256.0f;
-    poly[illust[no].right]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
-    poly[illust[no].left]->DrawOn();
-    poly[illust[no].right]->DrawOn();
+    poly[illust[no].picture]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
+    poly[illust[no].back]->DrawOn();
+    poly[illust[no].picture]->DrawOn();
     illustSpeed = -(dir * 30.0f);
     isIllustMove = 1;
     uv[0] = no * 0.078125f + 0.6875f;
@@ -1318,12 +1411,12 @@ void cGallery::move_Illust()
     case ILLUST_STAND:
         break;
     case ILLUST_MOVE:
-        change_pos(illust[partNoOld].left, illustSpeed, POS_NO_END);
-        change_pos(illust[partNoOld].right, illustSpeed, POS_NO_END);
-        change_pos(illust[partNo].left, illustSpeed, 256.0f);
-        if (change_pos(illust[partNo].right, illustSpeed, 256.0f)) {
-            poly[illust[partNoOld].left]->DrawOff();
-            poly[illust[partNoOld].right]->DrawOff();
+        change_pos(illust[partNoOld].back, illustSpeed, POS_NO_END);
+        change_pos(illust[partNoOld].picture, illustSpeed, POS_NO_END);
+        change_pos(illust[partNo].back, illustSpeed, 256.0f);
+        if (change_pos(illust[partNo].picture, illustSpeed, 256.0f)) {
+            poly[illust[partNoOld].back]->DrawOff();
+            poly[illust[partNoOld].picture]->DrawOff();
             illustStep = ILLUST_STAND;
             isIllustMove = 0;
         }
@@ -1356,17 +1449,18 @@ int cGallery::change_pos(u16 no, f32 speed, f32 end)
     return isReached;
 }
 
+/* Shows the illustration no and its number. */
 void cGallery::Draw_Illust(u16 no)
 {
     VEC uv;
 
     for (u16 i = 0; i < illustNum; i++) {
-        poly[illust[i].left]->DrawOff();
-        poly[illust[i].right]->DrawOff();
+        poly[illust[i].back]->DrawOff();
+        poly[illust[i].picture]->DrawOff();
     }
     if (illust[no].isUsed) {
-        poly[illust[no].left]->DrawOn();
-        poly[illust[no].right]->DrawOn();
+        poly[illust[no].back]->DrawOn();
+        poly[illust[no].picture]->DrawOn();
     }
     uv[0] = no * 0.078125f + 0.6875f;
     uv[1] = 0.0f;
@@ -1375,51 +1469,52 @@ void cGallery::Draw_Illust(u16 no)
     poly[ILLUST_POLY_NO]->SetUV(uv);
 }
 
+/* Which pictures show the illustrations of the character. */
 void cGallery::set_Illust()
 {
     int i;
 
     illustNum = chara_Illust_tbl[get_CharaId(cursor)].num;
-    if (illustNum == 4) {
+    if (illustNum == 4) { /* CHARA_EXTRA */
         illust[0].isUsed = 1;
-        illust[0].left = 6;
-        illust[0].right = 7;
+        illust[0].back = ILLUST_POLY_HIGH_BACK;
+        illust[0].picture = ILLUST_POLY_HIGH;
         illust[1].isUsed = 1;
-        illust[1].left = 15;
-        illust[1].right = 8;
+        illust[1].back = ILLUST_POLY_HIGH_BACK_2;
+        illust[1].picture = ILLUST_POLY_HIGH + 1;
         illust[2].isUsed = 1;
-        illust[2].left = 9;
-        illust[2].right = 10;
+        illust[2].back = ILLUST_POLY_SQUARE_BACK;
+        illust[2].picture = ILLUST_POLY_SQUARE;
         illust[3].isUsed = 1;
-        illust[3].left = 17;
-        illust[3].right = 14;
+        illust[3].back = ILLUST_POLY_WIDE_BACK_2;
+        illust[3].picture = ILLUST_POLY_WIDE + 1;
         return;
     }
     for (i = 0; i < illustNum; i++) {
         switch (chara_Illust_tbl[get_CharaId(cursor)].illust[i].kind) {
-        case 1:
+        case ILLUST_HIGH:
             illust[i].isUsed = 1;
             if (i == 0)
-                illust[0].left = 6;
+                illust[0].back = ILLUST_POLY_HIGH_BACK;
             else
-                illust[i].left = 15;
-            illust[i].right = i + 7;
+                illust[i].back = ILLUST_POLY_HIGH_BACK_2;
+            illust[i].picture = i + ILLUST_POLY_HIGH;
             break;
-        case 2:
+        case ILLUST_SQUARE:
             illust[i].isUsed = 1;
             if (i == 0)
-                illust[0].left = 9;
+                illust[0].back = ILLUST_POLY_SQUARE_BACK;
             else
-                illust[i].left = 16;
-            illust[i].right = i + 10;
+                illust[i].back = ILLUST_POLY_SQUARE_BACK_2;
+            illust[i].picture = i + ILLUST_POLY_SQUARE;
             break;
-        case 3:
+        case ILLUST_WIDE:
             illust[i].isUsed = 1;
             if (i == 0)
-                illust[0].left = 12;
+                illust[0].back = ILLUST_POLY_WIDE_BACK;
             else
-                illust[i].left = 17;
-            illust[i].right = i + 13;
+                illust[i].back = ILLUST_POLY_WIDE_BACK_2;
+            illust[i].picture = i + ILLUST_POLY_WIDE;
             break;
         }
     }
@@ -1427,6 +1522,7 @@ void cGallery::set_Illust()
         illust[i].isUsed = 0;
 }
 
+/* The movies. */
 void cGallery::Gallery_Movie()
 {
     int isMoved = 0;
@@ -1549,6 +1645,7 @@ void cGallery::Gallery_Movie()
         poly[i]->update();
 }
 
+/* The music. */
 void cGallery::Gallery_Music()
 {
     int isMoved = 0;
@@ -1675,6 +1772,7 @@ void cGallery::Gallery_Music()
         poly[i]->update();
 }
 
+/* All rows as they are in the file of the menu. */
 void cGallery::reset_effect_music()
 {
     VEC rgba = { 127.0f, 127.0f, 127.0f, 127.0f };
@@ -1696,6 +1794,7 @@ void cGallery::reset_effect_music()
     effectTimer = 0;
 }
 
+/* Moves the row whose music plays, if it is on the screen. */
 void cGallery::effect_music()
 {
     VEC xywh; /* not used */
@@ -1710,6 +1809,7 @@ void cGallery::effect_music()
     }
 }
 
+/* The stages: a list, then a picture and a text of several pages. Nothing leads here, and the titles are still Japanese. */
 void cGallery::Gallery_Stage()
 {
     int isMoved = 0;
@@ -1740,7 +1840,7 @@ void cGallery::Gallery_Stage()
             }
         }
         cursor = 0;
-        loadStep = 0;
+        loadStep = LOAD_STAGE_INIT;
     case STAGE_START:
         for (u32 i = 0; i < STAGE_POLY_MAX; i++)
             poly[i]->DrawOn();
@@ -1894,15 +1994,15 @@ void cGallery::Gallery_Stage()
 int cGallery::load_RealTimeTexture(u32 fileNo, u32 polyId, u32 no, int priority)
 {
     switch (loadStep) {
-    case 0:
+    case LOAD_STAGE_INIT:
         loadManager.init();
         loadManager.registTexture(fileNo, no, priority);
         loadStep++;
-    case 1:
+    case LOAD_STAGE_WAIT:
         loadManager.loading();
         if (loadManager.isLoadEnd(no) == 1) {
             stagePoly = loadId.getPolyDataID(polyId)->poly;
-            loadStep = 0;
+            loadStep = LOAD_STAGE_INIT;
             return 1;
         }
         return 0;
@@ -1910,12 +2010,14 @@ int cGallery::load_RealTimeTexture(u32 fileNo, u32 polyId, u32 no, int priority)
     return 0;
 }
 
+/* An arrow lights up for a moment. */
 void cGallery::Ya_On(u32 no)
 {
     poly[no]->DrawOn();
     arrowTimer = 9;
 }
 
+/* Shows the number of the chosen voice. */
 void cGallery::set_Prof_Voice()
 {
     VEC uv10;
@@ -1934,6 +2036,7 @@ void cGallery::set_Prof_Voice()
     poly[PROFILE_POLY_VOICE_NO_1]->SetUV(uv1);
 }
 
+/* Lights the frame under the cursor, for CHARA_EXTRA. */
 void cGallery::set_Prof_Waku_2()
 {
     u32 on;
@@ -1973,6 +2076,7 @@ void cGallery::set_Prof_Waku_2()
     poly[off2]->DrawOff();
 }
 
+/* The same for all others. */
 void cGallery::set_Prof_Waku()
 {
     u32 on;
@@ -2014,6 +2118,7 @@ void cGallery::set_Prof_Waku()
     poly[off2]->DrawOff();
 }
 
+/* The frames for a character with one illustration. */
 void cGallery::set_Prof_One()
 {
     poly[PROFILE_POLY_ONE]->DrawOn();
@@ -2034,6 +2139,7 @@ void cGallery::set_Prof_One()
     poly[PROFILE_POLY_EXTRA_ON]->DrawOff();
 }
 
+/* ... with two. */
 void cGallery::set_Prof_Chara()
 {
     poly[PROFILE_POLY_ONE]->DrawOff();
@@ -2054,6 +2160,7 @@ void cGallery::set_Prof_Chara()
     poly[PROFILE_POLY_EXTRA_ON]->DrawOff();
 }
 
+/* ... for CHARA_EXTRA: four, and no voices. */
 void cGallery::set_Prof_Extra()
 {
     poly[PROFILE_POLY_ONE]->DrawOff();
@@ -2073,6 +2180,7 @@ void cGallery::set_Prof_Extra()
     poly[PROFILE_POLY_EXTRA + 3]->DrawOn();
 }
 
+/* Shows the rows round the cursor. The same in the next three. */
 void cGallery::change_Draw_Profile()
 {
     VEC uv;
@@ -2081,13 +2189,13 @@ void cGallery::change_Draw_Profile()
     get_Stat(cursor, rowNo, 1, ROW_MAX, CHARA_MAX);
     for (u32 i = 0; i < ROW_MAX; i++) {
         int no = get_CharaId(rowNo[i]);
-        s8 face;
+        s8 name;
         if (check_LockProfile(no))
-            face = no;
+            name = no;
         else
-            face = FACE_NONE;
-        s8 column = face / 8;
-        s8 line = face % 8;
+            name = NAME_NONE;
+        s8 column = name / 8;
+        s8 line = name % 8;
         uv[0] = column * 0.2890625f;
         uv[1] = line * 0.125f;
         uv[2] = uv[0] + 0.2890625f;
@@ -2119,11 +2227,11 @@ void cGallery::change_Draw_Movie()
         s8 no;
         u32 tex;
         if (Game.CheckMovieGalleryData(rowNo[i])) {
-            tex = rowNo[i] / 32 + 3;
+            tex = rowNo[i] / 32 + TITLE_TEX;
             no = rowNo[i] % 32;
         } else {
             no = TITLE_NONE;
-            tex = 4;
+            tex = TITLE_TEX + 1;
         }
         s8 column = no / 16;
         s8 line = no % 16;
@@ -2153,11 +2261,11 @@ void cGallery::change_Draw_Music()
         s8 no;
         u32 tex;
         if (CheckMusicGallery(rowNo[i])) {
-            tex = rowNo[i] / 32 + 3;
+            tex = rowNo[i] / 32 + TITLE_TEX;
             no = rowNo[i] % 32;
         } else {
             no = TITLE_NONE;
-            tex = 4;
+            tex = TITLE_TEX + 1;
         }
         s8 column = no / 16;
         s8 line = no % 16;
@@ -2223,6 +2331,7 @@ void cGallery::change_Draw_Stage()
     poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
 }
 
+/* Puts the bar beside a list or a text to this row or page. */
 void cGallery::set_BarPos(u32 no, f32 pos)
 {
     VEC xywh;
@@ -2264,6 +2373,7 @@ int cGallery::stop_BGM(u32 time)
     return 0;
 }
 
+/* The screen begins to get dark; move_BlackOut() returns 1 when it is. */
 void cGallery::set_BlackOut()
 {
     fadeRgba[0] = 0.0f;
@@ -2294,6 +2404,7 @@ void cGallery::reset_BlackOut()
         fadePoly->DrawOff();
 }
 
+/* The same, but it gets bright. */
 void cGallery::set_BlackIn()
 {
     fadeRgba[0] = 0.0f;
@@ -2319,16 +2430,17 @@ int cGallery::move_BlackIn()
     return 1;
 }
 
-/* The number of a character for cVoice and for the texts */
+/* The LORD of a character, which is also its number for cVoice and for the texts */
 int cGallery::get_VoiceId(s8 no)
 {
-    if (no < 15)
+    if (no < CHARA_TOSHIIE)
         return no + 1;
-    if (no == 15)
-        return 0;
+    if (no == CHARA_TOSHIIE)
+        return LORD_TOSHIIE;
     return no;
 }
 
+/* The texts of the characters. */
 void cGallery::Msg_Init_Chara()
 {
     cMsgManager *msg = &msgManager;
@@ -2340,6 +2452,7 @@ void cGallery::Msg_Init_Chara()
     msg->loadMsgData(FILE_CHARA_MSG, FILE_CHARA_REPLACE, FILE_CHARA_FONT, FILE_CHARA_ASCII);
 }
 
+/* The text of a stage. */
 void cGallery::Msg_Init(u32 no)
 {
     cMsgManager *msg = &msgManager;
@@ -2420,6 +2533,7 @@ void cGallery::move_alpha(cIdPoly4FT *poly, f32 &speed)
     poly->SetRgba(rgba);
 }
 
+/* This and the next: return 1 when no voice was heard. */
 int cGallery::stop_Voice()
 {
     cADX::ADXT_CHANNEL channel = Adx.getChannelByPurpose(cADX::PURPOSE_EVENT);
@@ -2443,7 +2557,7 @@ int cGallery::fadeout_Voice()
 
 int cGallery::ck_PlayingVoice()
 {
-    if (voiceKind == 0) {
+    if (voiceKind == VOICE_NORMAL) {
         if (Voice.isPlayingVoice(voiceCharaNo, voiceFileNo) != cADX::CHANNEL_NONE)
             return 1;
     } else {
@@ -2453,6 +2567,7 @@ int cGallery::ck_PlayingVoice()
     return 0;
 }
 
+/* Starts move_PolyAlpha(). */
 void cGallery::set_PolyAlpha()
 {
     alphaStep = ALPHA_START;
@@ -2509,7 +2624,7 @@ int cGallery::move_PolyAlpha2(u32 no)
 {
     VEC xywh;
     VEC rgba;
-    f32 pos[ROW_MAX][2] = {
+    f32 pos[ROW_MAX][2] = { /* x and y of the rows, as in the file of the menu */
         { 320.0f, 87.0f }, { 324.0f, 130.0f }, { 320.0f, 169.0f }, { 320.0f, 208.0f },
         { 320.0f, 247.0f }, { 320.0f, 286.0f }, { 320.0f, 324.0f }, { 320.0f, 363.0f }
     };
@@ -2543,60 +2658,61 @@ int cGallery::move_PolyAlpha2(u32 no)
     return 0;
 }
 
-/* Returns 1 when the profile may be seen. */
+/* Returns 1 when the profile may be seen: a player's after a war with him, another's after the battle against him. */
 int cGallery::check_LockProfile(s8 no)
 {
     int stage;
 
     switch (no) {
-    case 21:
+    case CHARA_EXTRA:
         return CheckClearEveryone();
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 10:
-    case 12:
-    case 14:
+    case CHARA_MASAMUNE:
+    case CHARA_YUKIMURA:
+    case CHARA_NOBUNAGA:
+    case CHARA_NOUHIME:
+    case CHARA_SHINGEN:
+    case CHARA_KENSHIN:
+    case CHARA_RANMARU:
+    case CHARA_ITSUKI:
+    case CHARA_SASUKE:
+    case CHARA_XAVIER:
+    case CHARA_TADAKATSU:
+    case CHARA_KASUGA:
         return CheckClearPL(get_VoiceId(no));
-    case 11:
-        stage = 5;
+    case CHARA_SHIMADSU:
+        stage = STAGE_SAINANTAN;
         break;
-    case 13:
-    case 15:
-        stage = 13;
+    case CHARA_MATSU:
+    case CHARA_TOSHIIE:
+        stage = STAGE_ANEGAWA;
         break;
-    case 16:
-        stage = 2;
+    case CHARA_HOUJO:
+        stage = STAGE_ODAWARA;
         break;
-    case 17:
-        stage = 4;
+    case CHARA_MOURI:
+        stage = STAGE_TAKAMATSU;
         break;
-    case 18:
-        stage = 6;
+    case CHARA_TOKUGAWA:
+        stage = STAGE_MIKATAGAHARA;
         break;
-    case 19:
-        stage = 7;
+    case CHARA_CHOSOGABE:
+        stage = STAGE_SHIKOKU;
         break;
-    case 20:
-        stage = 12;
+    case CHARA_IMAGAWA:
+        stage = STAGE_OKEHAZAMA;
         break;
-    case 9:
-        if (Gallery_CheckClearStage(15))
+    case CHARA_MITSUHIDE:
+        if (Gallery_CheckClearStage(STAGE_YAMAZAKI))
             return 1;
-        return Gallery_CheckClearStage(10) != 0;
+        return Gallery_CheckClearStage(STAGE_HONNOUJI_B) != 0;
     default:
         return 0;
     }
     return Gallery_CheckClearStage(stage);
 }
 
-/* While a button is held, the cursor waits at the last row of a list. Returns 1 when it may move. */
+/* While a button is held, the cursor waits at last, the row at the end of the list in this direction (-1 = none).
+   Returns 1 when it may move. */
 int cGallery::check_CursolStop(s8 last)
 {
     if (repeatNum == 2) {
@@ -2617,6 +2733,7 @@ int cGallery::check_CursolStop(s8 last)
     return cursorTimer == 0;
 }
 
+/* Which character a row shows. */
 int cGallery::get_CharaId(u32 row)
 {
     return chara_list[row];
@@ -2629,6 +2746,7 @@ int cGallery::Gallery_CheckClearStage(u32 no)
     return 0;
 }
 
+/* Whether the music of this row was heard. */
 int cGallery::CheckMusicGallery(u32 no)
 {
     if (no >= 0x33)
@@ -2640,6 +2758,7 @@ int cGallery::CheckMusicGallery(u32 no)
     return 0;
 }
 
+/* Whether a war was won with anybody; the name says with everybody. */
 int cGallery::CheckClearEveryone()
 {
     for (s16 i = 0; i < ENDING_KIND_MAX; i++) {
@@ -2651,6 +2770,7 @@ int cGallery::CheckClearEveryone()
     return 0;
 }
 
+/* Whether a war was won with this LORD. */
 int cGallery::CheckClearPL(u32 no)
 {
     for (s16 i = 0; i < ENDING_KIND_MAX; i++) {
