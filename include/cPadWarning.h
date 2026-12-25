@@ -21,8 +21,8 @@ struct PAD_MSG_POS
     s16 msgNo;   /* 0x00 */
     f32 x;       /* 0x04 */
     f32 y;       /* 0x08 */
-    f32 width;   /* 0x0C: of a letter */
-    f32 height;  /* 0x10 */
+    f32 scaleX;  /* 0x0C: of the letters */
+    f32 scaleY;  /* 0x10 */
     VEC rgba;    /* 0x20 */
 };
 

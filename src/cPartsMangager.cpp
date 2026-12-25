@@ -432,7 +432,7 @@ void cPartsManager::PrepareRealTimeSendFlag()
 void cPartsManager::LoadTextureUniqList()
 {
     texUniqList = NULL;
-    texUniqList = (int *)FileReadAlloc(0x1592, cMemory::HEAP_DEFAULT, NULL);
+    texUniqList = (int *)FileReadAlloc(FILE_PARTS_TEX_UNIQ, cMemory::HEAP_DEFAULT, NULL);
 }
 
 void cPartsManager::Release()
@@ -453,6 +453,7 @@ void ResetSpramMat()
     sprMatCt = 1;
 }
 
+/* The next free one. A slip: the -1 is taken from the address and not from the number, as it is below. Nobody calls it. */
 MTX *GetSpramMat()
 {
     if (sprMatCt < SPR_MAT_MAX) {
@@ -782,8 +783,8 @@ void cPartsManager::PrepareTrans()
                     packet[1].w[0] = numInst;
                     count = numInst;
                 }
-                packet[1].w[1] = numBone * 4;
-                packet[1].w[2] = matOfs + 1;
+                packet[1].w[1] = numBone * 4; /* rows of the matrices of one model */
+                packet[1].w[2] = matOfs + 1; /* where the G_MATS begin */
                 packet[1].w[3] = 0x80;
                 boneMat = (MTX *)&packet[2];
                 G_MATS *mats = (G_MATS *)(&packet[matOfs] + 3);
@@ -822,8 +823,8 @@ void cPartsManager::PrepareTrans()
                     packet[1].w[0] = numInst;
                     count = numInst;
                 }
-                packet[1].w[1] = numBone * 4;
-                packet[1].w[2] = matOfs + 1;
+                packet[1].w[1] = numBone * 4; /* rows of the matrices of one model */
+                packet[1].w[2] = matOfs + 1; /* where the G_MATS begin */
                 packet[1].w[3] = 0x80;
                 boneMat = (MTX *)&packet[2];
                 G_MATS *mats = (G_MATS *)(&packet[matOfs] + 3);
@@ -912,7 +913,7 @@ void cPartsManager::SetOT()
             }
             if (realTimeSendFlag && realTimeSendFlag[i] && originParts[i]->numPartsTag == 0 && originParts[i]->numPartsTagAlpha != 0) {
                 int vramNo = GetVramNoFromPRTSInfo(i);
-                if (vramNo > 0) {
+                if (vramNo > 0) { /* leaves out the texture 0, unlike above */
                     VRAM_INFO *info = &Vinfo[vramNo];
                     if (info->callImage[0].w[0]) {
                         ChangeTbpT32(vramNo, VinfoSub[VRAM_RTRANS0].addr);

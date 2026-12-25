@@ -41,9 +41,11 @@ enum
     EFF_FLASH_2 = 0x46D
 };
 
-#define EFM_PL_ID 5          /* only the blow of this one has a power of its own */
-#define EFM_POWER 1000.0f    /* of all others */
+#define EFM_POWER 1000.0f /* of a shot, for all characters but Shingen */
 #define RAD_TO_DEG 57.295776f
+/* Where the picture begins in the coordinates of the GS. */
+#define PICTURE_LEFT (2048.0f - 256.0f)
+#define PICTURE_TOP (2048.0f - 112.0f)
 
 void cEfm::CalcWorldLight()
 {
@@ -68,7 +70,7 @@ cEFF_EFM *cEFF_EFM::efmSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
     model->state = cObj::OBJ_ACTIVE | cObj::OBJ_SIGNAL | cObj::OBJ_SHOW;
     model->setObjId(OBJ_ID_EFM);
     if (mdlNo >= effect_sys.efmMdlNum)
-        return NULL;
+        return NULL; /* the model does not go back to efmObjFree */
     model->setupModel_MdbTCopy(effect_sys.efmMdl[mdlNo], 1);
     if (effect_sys.efmMdlTbl[mdlNo].mdbNo == EFM_MDB_SORT_1 || effect_sys.efmMdlTbl[mdlNo].mdbNo == EFM_MDB_SORT_2)
         model->AlphaSortON();
@@ -280,13 +282,13 @@ void cEFF_EFM::common_move2()
                     work.type = cPl::CPL_ATK_TYPE_SP;
                 work.flag = ATK_CK_WORK::ATK_FLAG_PASS_PL | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
                 work.attr = ATK_CK_WORK::ATK_ATTR_FIRE;
-                work.se = 4;
+                work.se = ATK_CK_WORK::ATK_SE_PL_SP;
                 work.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
                 work.power = pl->calcAttackPower(&work.attr);
                 PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
                 work.basaraUpTime = skill->basaraUpTime[0];
                 work.powerType = pl->getPlPowerType();
-                if (pl->getId() == EFM_PL_ID) {
+                if (pl->getId() == LORD_SHINGEN) {
                     work.power = pl->calcAttackPower(&work.attr);
                     work.powerType = pl->getPlPowerType();
                 } else {
@@ -315,13 +317,13 @@ void cEFF_EFM::common_move2()
                     work.type = cPl::CPL_ATK_TYPE_SP;
                 work.flag = ATK_CK_WORK::ATK_FLAG_PASS_PL | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
                 work.attr = ATK_CK_WORK::ATK_ATTR_FIRE;
-                work.se = 4;
+                work.se = ATK_CK_WORK::ATK_SE_PL_SP;
                 work.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
                 work.power = pl->calcAttackPower(&work.attr);
                 PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
                 work.basaraUpTime = skill->basaraUpTime[0];
                 work.powerType = pl->getPlPowerType();
-                if (pl->getId() == EFM_PL_ID) {
+                if (pl->getId() == LORD_SHINGEN) {
                     work.power = pl->calcAttackPower(&work.attr);
                     work.powerType = pl->getPlPowerType();
                 } else {
@@ -330,6 +332,7 @@ void cEFF_EFM::common_move2()
                 }
                 Attack_ck(*pl, pos, pos, work);
             } else if (count > SHOT_TIME_MAX) {
+                /* a slip: it hit nothing, so that hitPos is not set */
                 effect_sys.emi_set(EFF_SHOT_BOMB, bombPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 CamWork.Start_Shake_Camera();
                 beFlg |= EFF_BE_END;
@@ -372,13 +375,13 @@ void cEFF_EFM::common_move3()
                 work.type = cPl::CPL_ATK_TYPE_L2;
                 work.flag = ATK_CK_WORK::ATK_FLAG_PASS_PL | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
                 work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
-                work.se = 3;
+                work.se = ATK_CK_WORK::ATK_SE_PL_L2;
                 work.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
                 work.power = pl->calcAttackPower(&work.attr);
                 PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
                 work.basaraUpTime = skill->basaraUpTime[0];
                 work.powerType = pl->getPlPowerType();
-                if (pl->getId() == EFM_PL_ID) {
+                if (pl->getId() == LORD_SHINGEN) {
                     work.power = pl->calcAttackPower(&work.attr);
                     work.powerType = pl->getPlPowerType();
                 } else {
@@ -406,13 +409,13 @@ void cEFF_EFM::common_move3()
                     work.type = cPl::CPL_ATK_TYPE_SP;
                 work.flag = ATK_CK_WORK::ATK_FLAG_PASS_PL | ATK_CK_WORK::ATK_FLAG_NO_FRIEND | ATK_CK_WORK::ATK_FLAG_NO_GUARD | ATK_CK_WORK::ATK_FLAG_NO_DEFENCE;
                 work.attr = ATK_CK_WORK::ATK_ATTR_NONE;
-                work.se = 3;
+                work.se = ATK_CK_WORK::ATK_SE_PL_L2;
                 work.kind = ATK_CK_WORK::ATK_KIND_FLY_HIGH;
                 work.power = pl->calcAttackPower(&work.attr);
                 PL_ATTACK_SKILL *skill = &pl->plSkill->attack[work.type];
                 work.basaraUpTime = skill->basaraUpTime[0];
                 work.powerType = pl->getPlPowerType();
-                if (pl->getId() == EFM_PL_ID) {
+                if (pl->getId() == LORD_SHINGEN) {
                     work.power = pl->calcAttackPower(&work.attr);
                     work.powerType = pl->getPlPowerType();
                 } else {
@@ -421,6 +424,7 @@ void cEFF_EFM::common_move3()
                 }
                 Attack_ck(*pl, pos, pos, work);
             } else if (count > SHOT_TIME_MAX) {
+                /* a slip: it hit nothing, so that hitPos is not set */
                 effect_sys.emi_set(EFF_ROLL_BOMB, hitPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 CamWork.Start_Shake_Camera();
                 beFlg |= EFF_BE_END;
@@ -480,6 +484,7 @@ void cEFF_EFM::calc_pos()
         if (followTime == 0) {
             capVu0ApplyMatrixXYZ(spd, parentMat[Sys.bufferNo], spd);
             spd[3] = 1.0f;
+            /* a slip: not ang + size, as in init_spd() */
             size[0] = Adjust_theta(ang[0] + ang[0]);
             size[1] = Adjust_theta(ang[1] + ang[1]);
             size[2] = Adjust_theta(ang[2] + ang[2]);
@@ -622,9 +627,9 @@ cEFF_LIGHT *cEFF_LIGHT::lightSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, c
     turnAxis = data->sizeRandAxis;
     range = this->data->farX;
     capVu0AddVectorXYZ(effPos, this->pos, pos);
-    if (flag & EFF_ON_SCREEN) {
-        effPos[0] += 2048.0f - 256.0f;
-        effPos[1] += 2048.0f - 112.0f;
+    if (flag & EFF_ON_SCREEN) { /* a slip: flag is not taken from data here, as the other effects do */
+        effPos[0] += PICTURE_LEFT;
+        effPos[1] += PICTURE_TOP;
         effPos[2] += 16777215.0f;
         mat = NULL;
     }
@@ -701,6 +706,7 @@ int cEFF_LIGHT::move()
     return 1;
 }
 
+/* SetPointLight() always fills light[1]. */
 void cEFF_LIGHT::end()
 {
     WorldLight.KillPointLight(1);
@@ -930,6 +936,7 @@ void cEFF_BLUR::init_spd()
 {
 }
 
+/* The alpha of the blur is spd[0], and animation() fades that one; the values here go to spd[3] by mistake. */
 void cEFF_BLUR::init_common()
 {
     if (fadeInTime != 0) {

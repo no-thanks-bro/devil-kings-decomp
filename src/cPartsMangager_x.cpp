@@ -3,6 +3,8 @@
 #include "PlayerFixData.h"
 #include "eArmyId.h"
 
+/* All tables here go by LORD; the last one is a second Xavier. */
+
 /* The player: mdbNo, t32No, pkmNo, pksNo */
 PLAYER_FIX_DATA PlayerFixData[22] = {
     { 2730, 3746, 2572, 2616, 988 },

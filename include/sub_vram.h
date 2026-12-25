@@ -18,6 +18,15 @@ struct VRAMVIEW_CONTROL
         CLUT4_NUM = 16   /* palettes with 16 colours in the place of one with 256 */
     };
 
+    /* rgbaNo */
+    enum
+    {
+        RGBA_R = 0,
+        RGBA_G = 1,
+        RGBA_B = 2,
+        RGBA_A = 3
+    };
+
     /* routine[0] */
     enum
     {
@@ -60,7 +69,7 @@ struct VRAMVIEW_CONTROL
     int scrollY;                     /* 0xA30 */
     s8 colorX;                       /* 0xA34: the colour that is chosen */
     s8 colorY;                       /* 0xA35 */
-    u8 rgbaNo;                       /* 0xA36: red, green, blue or alpha */
+    u8 rgbaNo;                       /* 0xA36: RGBA_R ...: the part of the colour that is changed */
     s16 colorAdd;                    /* 0xA38 */
     u32 page;                        /* 0xA3C: place in Vinfo */
     s8 clutNo;                       /* 0xA40 */

@@ -50,7 +50,7 @@ struct PolyData
     /* size 0x90 */
 };
 
-/* The first values: 50 x 50 at the upper left, white, in front of all others; all of the texture 0. */
+/* The first values: 50 x 50 at the upper left, white, behind all others; all of the texture 0. */
 void initPolyF(PolyData *data);
 void initPolyFT(PolyData *data);
 void initPolyG(PolyData *data);
@@ -59,7 +59,8 @@ void initPolyGT(PolyData *data);
 /* center: cIdObject::CENTER. They return out. */
 f32 *RectToXYWH(f32 *out, const f32 *rect, u32 center);
 f32 *XYWHToRect(f32 *out, const f32 *xywh, u32 center);
-/* Moves xywh away from the edge to which it is fixed, and returns it. */
+/* Moves xywh by add and returns it: to the right and down when it is centred, the other way when it is fixed to the right or
+   lower edge, not at all without a flag. */
 f32 *addXYWH_XY_dir(f32 *xywh, f32 *add, u32 center);
 
 /* A picture of the menus and of the displays during the fight. */
@@ -270,7 +271,7 @@ public:
     int registTexure(void *file, u32 texNo, int vramKind);
     int registTexureRealTimeSend(const char *name, int vramKind);
     int registTexureRealTimeSend(int fileNo, int vramKind);
-    int registTexureRealTimeSend(void *file, u32 texNo, int vramKind);
+    int registTexureRealTimeSend(void *file, u32 fileNo, int vramKind);
     u32 getVinfoNo(u32 texNo);
     u32 getVinfoNoExist(u32 no, u32 *texNo);
     int getRegistNum();
@@ -278,7 +279,7 @@ public:
     u32 *vinfoNo;    /* 0x00: max of them */
     u16 max;         /* 0x04 */
     s16 registNum;   /* 0x06 */
-    int realTimeNo;  /* 0x08: the number of realTimeTex, -1 = none */
+    int lastFileNo;  /* 0x08: of the texture that came last, as Vinfo knows it; -1 = it came without a number */
     RTItem realTimeTex; /* 0x0C */
     /* size 0x18 */
 };

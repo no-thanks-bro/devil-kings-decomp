@@ -21,6 +21,7 @@ enum
     FILE_EXTFONT_FRENCH = 905,
     FILE_EXTFONT_SPANISH = 906,
     FILE_UNIT_ROOT = 5446, /* the ways of the units, one file for each scenery (cBlockRoot) */
+    FILE_PARTS_TEX_UNIQ = 5522, /* which pieces of the models share a texture (cPartsManager::texUniqList) */
     FILE_EMI_COMMON = 4034, /* emitters of the effects: everywhere, menus, one for each scenery */
     FILE_EMI_ID = 4035,
     FILE_EMI_ROOM = 4059,

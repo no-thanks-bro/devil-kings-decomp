@@ -5,6 +5,7 @@
 #include "AtariCtrl.h"
 #include "cGame.h"
 #include "cIdDrawManager.h"
+#include "cTitle.h"
 #include "cVram.h"
 #include "global.h"
 #include "libpad.h"
@@ -143,7 +144,7 @@ void cLogo::move()
         if (end == 1)
             moveStep = MOVE_END_0;
         if (Sys.pad[PAD_1].trg & SCE_PADstart) {
-            if (waitFrame > 60) {
+            if (waitFrame > 60) { /* the first one stays longer than the others */
                 if (waitFrame < waitTime)
                     waitFrame = waitTime;
                 if (fadeSpeed > 0.0f)
@@ -250,9 +251,9 @@ void cLogo::move()
         break;
     }
     case MOVE_END_2:
-        logo[0]->DrawOff();
+        logo[0]->DrawOff(); /* logo[2] was meant; its alpha is 0 by now */
         step = STEP_RELEASE;
-        Game.setTitleR1(0);
+        Game.setTitleR1(cTitle::MOVE_DEMO_REQ);
         Game.set_routine_1_next(cGame::R1_TITLE);
         break;
     }

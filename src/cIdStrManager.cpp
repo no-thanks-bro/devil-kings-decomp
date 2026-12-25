@@ -46,7 +46,7 @@ void cIdStrManager::ReleaseTexture(u32 no)
     if (!texture[no].isUsed) {
         return;
     }
-    cVram_work.ResetVramInfo(VRAM_RTRANS0, texture[no].texManager.realTimeNo);
+    cVram_work.ResetVramInfo(VRAM_RTRANS0, texture[no].texManager.lastFileNo);
     texture[no].texManager.clear();
     texture[no].texManager.releaseRTTex();
     if (texture[no].polyNum != 0) {

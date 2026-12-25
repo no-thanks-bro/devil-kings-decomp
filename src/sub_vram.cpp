@@ -14,19 +14,20 @@
 #define SET_SPRITE(p) (SET_PACKET(p, PRIM_SPRT), (p)->clut = 0)
 /* The four parts of the colour of a packet, as one word. */
 #define SET_RGBA(p, value) (RGBA_WORD((p)->rgba) = (value))
-/* A corner of a packet; place: as SCREEN_XY() makes it. */
+/* A corner of a packet; place: as SCREEN_XY() makes it; depth: 0xFFFF less the depth of eprintf(). */
 #define SET_POINT(p, place, depth) ((p)->xy = (place), (p)->z = (depth))
 #define TEXTURE_UV(u, v) ((u) << 4 | (v) << 20)
 #define SET_UV(vertex, u, v) ((vertex)->uv = TEXTURE_UV(u, v))
 #define RGBA(r, g, b, a) ((r) | (g) << 8 | (b) << 16 | (a) << 24)
+/* How many blocks of the GS a palette with 256 colours has: 4 with 32 bits for each colour, 2 with 16. */
+#define CLUT_BLOCKS(cpsm) (4 - ((cpsm) & 3))
 
 enum
 {
-    PRIM_LINE_F5 = PACKET_CODE(18, 5, 0x202),
-    PRIM_TILE = PACKET_CODE(23, 3, 0x206),
-    PRIM_SPRT = PACKET_CODE(25, 5, 0x316),
+    PRIM_LINE_F5 = PACKET_CODE(18, 5, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_LINESTRIP, 0, 0, 0, 0, 0, 0, 1, 0)),
+    PRIM_TILE = PACKET_CODE(23, 3, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 0, 0, 0, 0, 0, 1, 0)),
+    PRIM_SPRT = PACKET_CODE(25, 5, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 1, 0, 0, 0, 1, 1, 0)),
     PRIM_BLEND = 0x40, /* bit of the code: transparent */
-    REG_TEXA = 0x3B,
     CLUT_WIDTH = 16,
     CLUT_LINES = 32,
     CLUT_X = 450, /* where the palettes stand */
@@ -389,8 +390,8 @@ void Color_edit_ctrl(VRAMVIEW_CONTROL *ctrl)
         if (ctrl->colorY >= 2)
             ctrl->colorY = 1;
     }
-    if (ctrl->rgbaNo >= 3)
-        ctrl->rgbaNo = 3;
+    if (ctrl->rgbaNo >= VRAMVIEW_CONTROL::RGBA_A)
+        ctrl->rgbaNo = VRAMVIEW_CONTROL::RGBA_A;
     if (ctrl->rgbaNo <= 0)
         ctrl->rgbaNo = 0;
 }
@@ -433,6 +434,7 @@ void Usage_disp(VRAMVIEW2 *view)
     }
 }
 
+/* The characters 1 to 4 are the circle, the cross, the triangle and the square of the controller. */
 void Pixel_CLUT_ctrl_Usage()
 {
     eprintf(16, 184, 6, PAGE_VVIEW, 0, "-- Control --");
@@ -530,14 +532,15 @@ void Pixel_disp(VRAMVIEW2 *view)
     SET_POINT(&disp->pixel[0].vtx[0].pos, SCREEN_XY(X0 + 20, Y0 + 100), 0xFFF8);
     SET_POINT(&disp->pixel[0].vtx[1].pos, SCREEN_XY(X1 + 20, Y1 + 100), 0xFFF8);
 
+    /* the formats with 8 bits are 0x13 and 0x1B, those with 4 bits 0x14, 0x24 and 0x2C */
     ctrl->isIndex = (u8)(ctrl->tex[0].tex0Field.PSM >> 5) ^ ((u8)(ctrl->tex[0].tex0Field.PSM >> 4) & 1);
     if (ctrl->isIndex) {
         ctrl->is8bit = ctrl->tex[0].tex0Field.PSM & 1;
         if (ctrl->is8bit) {
-            ctrl->tex[0].tex0Field.CBP = Vinfo[ctrl->clutPage].tex0Field.CBP + ctrl->clutNo * (4 - (Vinfo[ctrl->clutPage].tex0Field.CPSM & 3));
+            ctrl->tex[0].tex0Field.CBP = Vinfo[ctrl->clutPage].tex0Field.CBP + ctrl->clutNo * CLUT_BLOCKS(Vinfo[ctrl->clutPage].tex0Field.CPSM);
         } else {
             ctrl->tex[0].tex0Field.PSM = SCE_GS_PSMT8;
-            ctrl->tex[0].tex0Field.CBP = Vinfo[ctrl->clutPage].tex0Field.CBP + ctrl->clutPageNo * (4 - (Vinfo[ctrl->clutPage].tex0Field.CPSM & 3));
+            ctrl->tex[0].tex0Field.CBP = Vinfo[ctrl->clutPage].tex0Field.CBP + ctrl->clutPageNo * CLUT_BLOCKS(Vinfo[ctrl->clutPage].tex0Field.CPSM);
             ctrl->tex[0].tex0Field.CSA = 0;
             ctrl->tex[0].tex0Field.CLD = 1;
             SET_PACKET(&ctrl->clutLoad[0], PACKET_REG_CODE(SCE_GS_TEX0_2));
@@ -555,8 +558,8 @@ void Pixel_disp(VRAMVIEW2 *view)
         disp->pixel[0].code |= PRIM_BLEND;
         ctrl->tex[0].tex0Field.TCC = 1;
         ctrl->tex[0].tex0Field.TFX = 0;
-        SET_PACKET(&ctrl->texA, PACKET_REG_CODE(REG_TEXA));
-        ctrl->texA.data = (u64)0x80 << 32;
+        SET_PACKET(&ctrl->texA, PACKET_REG_CODE(SCE_GS_TEXA));
+        ctrl->texA.data = SCE_GS_SET_TEXA(0, 0, 128);
         SET_PACKET(&ctrl->alpha[0], PACKET_REG_CODE(SCE_GS_ALPHA_2));
         ctrl->alpha[0].data = SCE_GS_SET_ALPHA(1, 2, 0, 2, 0);
     }
@@ -630,7 +633,7 @@ void MIPMAP_disp(VRAMVIEW2 *view)
 
         if (ctrl->isIndex && !ctrl->is8bit) {
             ctrl->tex[i].tex0Field.PSM = SCE_GS_PSMT8;
-            ctrl->tex[i].tex0Field.CBP = Vinfo[ctrl->clutPage].tex0Field.CBP + ctrl->clutPageNo * (4 - (Vinfo[ctrl->clutPage].tex0Field.CPSM & 3));
+            ctrl->tex[i].tex0Field.CBP = Vinfo[ctrl->clutPage].tex0Field.CBP + ctrl->clutPageNo * CLUT_BLOCKS(Vinfo[ctrl->clutPage].tex0Field.CPSM);
             ctrl->tex[i].tex0Field.CSA = 0;
             ctrl->tex[i].tex0Field.CLD = 1;
             SET_PACKET(&ctrl->clutLoad[i], PACKET_REG_CODE(SCE_GS_TEX0_2));
@@ -694,18 +697,19 @@ void CLUT_disp(VRAMVIEW2 *view)
     VRAMVIEW_CONTROL *ctrl = &view->ctrl;
     VRAMVIEW_DISPLAY *disp = &view->disp;
 
+    /* i: counted from the chosen palette, which stands at CLUT_SELECT = 3 */
     for (int i = -3; i < 4; i++) {
         PACKET_SPRT_UV *sprite = &disp->clut[i + 3];
         SET_SPRITE(&disp->clut[i + 3]);
         SET_RGBA(&disp->clut[i + 3], 0x80808080);
         if (ctrl->is8bit)
-            ctrl->clutTex[i + 3].tex0Field.TBP0 = Vinfo[ctrl->clutPage].tex0Field.CBP + (ctrl->clutNo + i) * (4 - (Vinfo[ctrl->clutPage].tex0Field.CPSM & 3));
+            ctrl->clutTex[i + 3].tex0Field.TBP0 = Vinfo[ctrl->clutPage].tex0Field.CBP + (ctrl->clutNo + i) * CLUT_BLOCKS(Vinfo[ctrl->clutPage].tex0Field.CPSM);
         else if (ctrl->clutNo + i < 0)
-            ctrl->clutTex[i + 3].tex0Field.TBP0 = Vinfo[ctrl->clutPage].tex0Field.CBP + (ctrl->clutPageNo - 1) * (4 - (Vinfo[ctrl->clutPage].tex0Field.CPSM & 3));
+            ctrl->clutTex[i + 3].tex0Field.TBP0 = Vinfo[ctrl->clutPage].tex0Field.CBP + (ctrl->clutPageNo - 1) * CLUT_BLOCKS(Vinfo[ctrl->clutPage].tex0Field.CPSM);
         else if (ctrl->clutNo + i >= VRAMVIEW_CONTROL::CLUT4_NUM)
-            ctrl->clutTex[i + 3].tex0Field.TBP0 = Vinfo[ctrl->clutPage].tex0Field.CBP + (ctrl->clutPageNo + 1) * (4 - (Vinfo[ctrl->clutPage].tex0Field.CPSM & 3));
+            ctrl->clutTex[i + 3].tex0Field.TBP0 = Vinfo[ctrl->clutPage].tex0Field.CBP + (ctrl->clutPageNo + 1) * CLUT_BLOCKS(Vinfo[ctrl->clutPage].tex0Field.CPSM);
         else
-            ctrl->clutTex[i + 3].tex0Field.TBP0 = Vinfo[ctrl->clutPage].tex0Field.CBP + ctrl->clutPageNo * (4 - (Vinfo[ctrl->clutPage].tex0Field.CPSM & 3));
+            ctrl->clutTex[i + 3].tex0Field.TBP0 = Vinfo[ctrl->clutPage].tex0Field.CBP + ctrl->clutPageNo * CLUT_BLOCKS(Vinfo[ctrl->clutPage].tex0Field.CPSM);
         ctrl->clutTex[i + 3].tex0Field.TBW = 1;
         ctrl->clutTex[i + 3].tex0Field.PSM = ctrl->tex[0].tex0Field.CPSM;
         ctrl->clutTex[i + 3].tex0Field.TW = ctrl->is8bit ? 4 : 3;
@@ -927,7 +931,7 @@ void Color_edit_win_disp(u8 *data, u8 is16bit, VRAMVIEW2 *view)
 
     for (i = 0; i < 4; i++) {
         if (is16bit) {
-            if (i != 3)
+            if (i != VRAMVIEW_CONTROL::RGBA_A)
                 eprintf(392, i * 8 + 160, 8, PAGE_VVIEW, 5, "0x%02X", color[i] >> 3);
             else
                 eprintf(392, 184, 8, PAGE_VVIEW, 5, "0x%02X", color[3] / 128);
@@ -937,7 +941,7 @@ void Color_edit_win_disp(u8 *data, u8 is16bit, VRAMVIEW2 *view)
         part[0] = part[1] = part[2] = part[3] = 0;
         part[i] = color[i];
         SET_PACKET(&disp->color[i + 1], PRIM_TILE);
-        if (i != 3)
+        if (i != VRAMVIEW_CONTROL::RGBA_A)
             SET_RGBA(&disp->color[i + 1], RGBA(part[0], part[1], part[2], part[3]));
         else
             SET_RGBA(&disp->color[4], RGBA(part[3], part[3], part[3], part[3]));
@@ -973,13 +977,13 @@ void Information_disp(VRAMVIEW2 *view)
     eprintf(192, 120, 8, PAGE_VVIEW, 2, "TFX  : %d", ctrl->tex[0].tex0Field.TFX);
     eprintf(192, 128, 8, PAGE_VVIEW, 2, "CBP  : 0x%X * 64", ctrl->tex[0].tex0Field.CBP);
     eprintf(192, 136, 8, PAGE_VVIEW, 2, "CPSM : %d", ctrl->tex[0].tex0Field.CPSM);
-    eprintf(192, 144, 8, PAGE_VVIEW, 2, "CSM  : %d", ctrl->tex[0].tex0Field.CPSM == 0 ? (u8)ctrl->tex[0].tex0Field.CSM : 0);
+    eprintf(192, 144, 8, PAGE_VVIEW, 2, "CSM  : %d", ctrl->tex[0].tex0Field.CPSM == SCE_GS_PSMCT32 ? (u8)ctrl->tex[0].tex0Field.CSM : 0);
     eprintf(192, 152, 8, PAGE_VVIEW, 2, "CSA  : %d", ctrl->tex[0].tex0Field.CSA);
     eprintf(192, 160, 8, PAGE_VVIEW, 2, "CLD  : %d", Vinfo[ctrl->page].tex0Field.CLD);
     eprintf(272, 96, 8, PAGE_VVIEW, 2, "(Width  = %4d)", 1 << ctrl->tex[0].tex0Field.TW);
     eprintf(272, 104, 8, PAGE_VVIEW, 2, "(Height = %4d)", 1 << ctrl->tex[0].tex0Field.TH);
     if (ctrl->isIndex) {
         eprintf(288, 88, 8, PAGE_VVIEW, 2, "(%1d bit Index)", ctrl->is8bit ? 8 : 4);
-        eprintf(280, 136, 8, PAGE_VVIEW, 2, "(%2d bit Color)", ctrl->tex[0].tex0Field.CPSM == 0 ? 32 : 16);
+        eprintf(280, 136, 8, PAGE_VVIEW, 2, "(%2d bit Color)", ctrl->tex[0].tex0Field.CPSM == SCE_GS_PSMCT32 ? 32 : 16);
     }
 }
