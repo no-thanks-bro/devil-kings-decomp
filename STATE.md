@@ -1,12 +1,12 @@
 # State
 
-**Where we are: 99.22% (25 December 2026, 4 am): 5,499 of 5,507 functions; 32 more are assembly as a whole and count apart, all done.** 12 lanes at work, `process/queue.md` says on what.
-Every file of the game has a source. Open: the 8 last functions (one of them is right and waits for a correction of the comparing script), the data that waits for them, names and marks.
+**Where we are: 99.41% (25 December 2026, 4:15 am): 5,503 of 5,507 functions; 32 more are assembly as a whole and count apart, all done.** 12 lanes at work, `process/queue.md` says on what.
+Every file of the game has a source. Open: the 4 last functions (cEffSrp 2, cEffPar 1, cMissionAccomplishment 1) with the data that waits for them; the reading of every file by an agent that did not write it.
 
 **Next steps**
 1. Receive the lanes, give each its next part (`process/queue.md`). After a cut a lane with changed files gets its part again.
-2. N12 lands alone once lanes 5, 6, 8 and 9 are free; then N13. Checkpoint with `tools/verify.sh`, every fourth with `--clean`.
-3. At 100%: `tools/verify.sh --clean`, tell the user, show the draft of the final README, propose the finish (`process/playbook.md` §7).
+2. Checkpoint every 2 hours with `tools/verify.sh`, the next one with `--clean`.
+3. At 100% and with the reading done: `tools/verify.sh --clean`, show the user the README (`scratch/README_final.md`, made anew), propose the finish (`process/playbook.md` §7, `process/finish.patch`).
 
 `decomp-wall` does large functions of a class very well, also many of them; `decomp-worker` for files of many small ones. What stays at 75 to 99% after ten forms is parked at once.
 A finished agent can leave a search running in its lane; `permute.py` ends by itself after some minutes. A renamed member is announced to the lanes that use it.
@@ -54,3 +54,4 @@ A finished agent can leave a search running in its lane; `permute.py` ends by it
 - 2026-12-24, late evening: 97.9%. Every file has a source now; all players but one function; `tools/lreg.py` had measured with `-O1` (mended), so older notes on registers are to be measured again.
 - 2026-12-24, 10 pm: 98.75%, handed over at the user's wish. All players' code, rooms, scroll, the drawing of the parts, stage selection complete; the three modules of F8 have a strict check of their own.
 - 2026-12-25, 4 am: 99.22%. Eleven of the last 19 functions solved within the first hour; menus, blows, ground, stages and lords have names; the check of the headers has no false reports any more.
+- 2026-12-25, 4:15 am: 99.41%, 4 functions left. A stranger's rebuild from a fresh clone works. Marks: 30 `FAKE`, 112 `GUESS` (181 two hours before). Reading in full finds much that patterns do not.
