@@ -1916,7 +1916,7 @@ void cPl::setSpComboLight(u8 dark, int time)
         capVu0AddVectorXYZ(col, init, add);
     }
     WorldLight.SetAmbScr(col, time);
-    for (int i = 0; i < 23; i++) {
+    for (int i = 0; i < cWorldLight::CHR_MAX; i++) {
         if (i != id)
             WorldLight.SetAmbChr(col, 15, time); /* a slip: 15 in place of i */
     }
@@ -1937,7 +1937,7 @@ void cPl::retSpComboLight(int time)
     WorldLight.GetInitAmbScr(col);
     WorldLight.SetAmbScr(col, time);
     WorldLight.GetInitAmbChr(col);
-    for (int i = 0; i < 23; i++) {
+    for (int i = 0; i < cWorldLight::CHR_MAX; i++) {
         if (i != id)
             WorldLight.SetAmbChr(col, i, time);
     }
