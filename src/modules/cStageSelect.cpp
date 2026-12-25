@@ -585,7 +585,7 @@ void cStageSelect::init()
         break;
     case cGame::START_AFTER_DEFENCE:
         step = STEP_AFTER_DEFENCE;
-        bit = 1; /* FAKE: not used */
+        bit = 1; /* FAKE: not used here; without it the 1 below lies in another register */
         conquestFlag = 0;
         work[WORK_HEAD_CONQUEST].request = 1;
         work[WORK_HEAD_CONQUEST].action = SS_ON;
@@ -593,7 +593,7 @@ void cStageSelect::init()
         break;
     case cGame::START_HONNOUJI:
         step = STEP_HONNOUJI;
-        bit = 1; /* FAKE: not used */
+        bit = 1; /* FAKE: not used here; without it the 1 below lies in another register */
         work[WORK_HEAD_CONQUEST].request = 1;
         work[WORK_HEAD_CONQUEST].action = SS_ON;
         work[WORK_HEAD_CONQUEST].timer = 0;
@@ -604,7 +604,7 @@ void cStageSelect::init()
         break;
     case cGame::START_HONNOUJI_2:
         step = STEP_HONNOUJI_2;
-        bit = 1; /* FAKE: not used */
+        bit = 1; /* FAKE: not used here; without it the 1 below lies in another register */
         work[WORK_HEAD_CONQUEST].request = 1;
         work[WORK_HEAD_CONQUEST].action = SS_ON;
         work[WORK_HEAD_CONQUEST].timer = 0;
@@ -1427,22 +1427,22 @@ void cStageSelect::move()
     int special;
 
     if (pad.trg & SCE_PADRdown) {
-        do { /* FAKE: runs only once */
-            no = Rnd() % 3 + 1;
-            if (Game.selectPlayerNo == LORD_NOUHIME && no == 3)
-                no = 2;
-            Voice.playVoiceID(Game.selectPlayerNo, no, 0, 100);
-            playSE(4, 0);
-            stage = convert_stage_number_data[selectLord];
-            if (selectLord == LORD_SHINGEN && selectCountryFlag == 1 << 5)
-                stage = STAGE_NAGASHINO;
-            Game.selectRoom = stage;
-            Game.selectStage = convert_stage_name_data[selectLord];
-            special = Setup_SpecialCombination();
-        } while (0);
+        no = Rnd() % 3 + 1;
+        if (Game.selectPlayerNo == LORD_NOUHIME && no == 3)
+            no = 2;
+        Voice.playVoiceID(Game.selectPlayerNo, no, 0, 100);
+        playSE(4, 0);
+        stage = convert_stage_number_data[selectLord];
+        if (selectLord == LORD_SHINGEN && selectCountryFlag == 1 << 5)
+            stage = STAGE_NAGASHINO;
+        Game.selectRoom = stage;
+        Game.selectStage = convert_stage_name_data[selectLord];
+        special = Setup_SpecialCombination();
         if (special != STAGE_NONE) {
             stage = special;
             Game.selectRoom = special;
+        } else {
+            special = STAGE_NONE; /* FAKE: it is that already */
         }
         Game.set_roomNo(stage);
         switch (SELECT_PLAYER.extraStage) {

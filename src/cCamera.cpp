@@ -268,15 +268,15 @@ int cCamera::set_motion_frame(u16 frame)
 {
     VEC motionPos = {0.0f, 0.0f, 0.0f, 1.0f};
     VEC motionTarget = {0.0f, 0.0f, 0.0f, 1.0f};
+    CAMERA_MOTION *file = NULL;
     void *data = motion;
     u16 no = frame - motionFirstFrame;
 
     if (!data)
         return 1;
     if (frame < motionFrameNum) {
-        CAMERA_MOTION *file = (CAMERA_MOTION *)data;
+        file = (CAMERA_MOTION *)data;
         u32 track[CAMERA_MOTION::TRACK_MAX];
-        data = NULL; /* FAKE: nothing reads it after this */
         track[0] = file->track[0];
         track[1] = file->track[1];
         track[2] = file->track[2];
