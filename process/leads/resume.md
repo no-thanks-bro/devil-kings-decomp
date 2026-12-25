@@ -1,4 +1,20 @@
-# Left at the usage limit, 25 December 2026, about 5:15 am
+# Left at the usage limit, 25 December 2026; handed out again the same day, 9 am
+
+## Common rules for every part here
+
+- Every function matches. Names and comments only, unless the part says otherwise; every function stays MATCH, all data equal.
+- A comment is rewritten only after you have read the code it speaks of. Plain English by the word list at the top of `style.md` (it holds for the steps too: "attack", "stunned", "charges up", not "blow", "dizzy", "gathering strength"). Short, factual,
+  present tense, about the game only, never about our work. Leave good ones alone; shorten, do not lengthen; take out one that only repeats the name. No blind replacement: a script shows places, you decide each one.
+- `GUESS` stays unless proven, `FAKE` keeps its mark and its facts. What stays unclear goes to `open.md`. A name or comment says only what the code or the disc shows.
+- Steps of a state machine: a short comment behind the `case`, the same words for the same step (`steps.md`). Every real fall through is marked `/* fall through */`. No new enum for the steps of one function; those that exist stay.
+- Head comment for every file of `src/`: one to three lines at the very top, what the file is for (a player: who he is and what he fights with; a room: which battle and what is special in it). Good ones stay.
+- Some files have CRLF line ends: scripts must keep them.
+- Who has which files is in `process/queue.md`. In files of others change only single wrong lines. Sync just before landing, land in small groups. `tools/members.py --rename` must not run while `land.sh` runs.
+- Slow commands: split independent parts and run them at the same time in one call, at most 3 at once, compile jobs included (12 lanes share the PC). Own scripts end within about a minute. Skip no check.
+- No personal details in any file. No other decompilation or source of this game or another Capcom game except our own `../archive/resident-evil-4`, read only; no web search for names of the game.
+- If it is too much for good work, stop at a clean border, land, and say where. When done, delete your part's points from this file.
+- Report in a few lines: what is done, wrong statements corrected, what is left, the RESULT line, MAIN: yes/no.
+
 
 Read with `process/queue.md`. Delete a point when it is done. Lanes 1, 2, 3, 5, 6, 10, 12 hold nothing unfinished; lane 4 has 76 changed files, lane 9 its test copy. Lane 8 is empty too.
 
