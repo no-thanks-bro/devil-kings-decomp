@@ -32,7 +32,7 @@ on Linux or on Windows with Git Bash:
 
 ## The compiler
 
-The compiler is SN Systems' GCC 2.95.3, build 1.36, the closest one publicly available, with a change: for the C++
+The compiler is SN Systems' GCC 2.95.3, build 1.36, the public one that fitted our *Resident Evil 4* best, with a change: for the C++
 code the build makes a copy of it in which two optimisation rules are switched off (five bytes together, see
 `tools/late_loads.py`). With the first rule the compiler reads a global variable before a store through a pointer, where the
 original code reads it after the store; with the second it keeps one constant of two widths in one register, where the original has
