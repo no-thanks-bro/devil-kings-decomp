@@ -11,16 +11,16 @@
 
 class cEnemyHuman;
 
-/* The colour of a sign on the map. */
+/* The colour of a marker on the map. */
 enum PointColor
 {
-    POINT_COLOR_NONE = 0,   /* of neither side */
-    POINT_COLOR_FRIEND = 1, /* of the player's side */
+    POINT_COLOR_NONE = 0,   /* neither side */
+    POINT_COLOR_FRIEND = 1, /* the player's side */
     POINT_COLOR_ENEMY = 2,
     POINT_COLOR_WALL = 3
 };
 
-/* A sign on the map that blinks or stands still. */
+/* A marker on the map that blinks or stays the same. */
 class cEventPoint : public cActionCtrl
 {
 public:
@@ -34,7 +34,7 @@ public:
     ~cEventPoint();
     void release();
     void init();
-    /* How it moves; without it the picture stands still. */
+    /* Sets its animation; without one the image does not change. */
     void setEffect(Action3 *action);
     int actEffect();
     void setXY(f32 *xy);
@@ -63,7 +63,7 @@ public:
     cIdPoly4FT *poly;     /* 0x14 */
     PolyData *data;       /* 0x18 */
     u8 kind;              /* 0x1C: cCockpit_Map::EFFECT_KIND */
-    u32 no;               /* 0x20: under it the sign is found again; NO_NONE */
+    u32 no;               /* 0x20: the number by which the marker is found again; NO_NONE */
     VEC xy;               /* 0x30: on the map */
     VEC pos;              /* 0x40: in the stage */
     VEC rgba;             /* 0x50 */
@@ -76,7 +76,7 @@ public:
     /* size 0x80 */
 };
 
-/* The map: the units, the player and the signs. */
+/* The map: the units, the player and the markers. */
 class cCockpit_Map : public cCockpitParts
 {
 public:
@@ -87,10 +87,10 @@ public:
     virtual void setPolyDefault();
     virtual void setUpdateFlag();
     void release();
-    /* Where a point of the stage is on the map: seen from its upper left corner. */
+    /* Returns the position of a point of the stage on the map, relative to its upper left corner. */
     f32 *getPosInMap(f32 x, f32 z);
     f32 getRotInMap(f32 angle);
-    /* The kinds of signs. */
+    /* The kinds of markers. */
     enum EFFECT_KIND
     {
         EFFECT_BLINK = 0,
@@ -105,15 +105,15 @@ public:
     };
     enum
     {
-        EFFECT_NO_NONE = 0xFF /* ends by itself */
+        EFFECT_NO_NONE = 0xFF /* the marker ends by itself */
     };
     enum
     {
         UNIT_MAX = 50,
         EVENT_POINT_MAX = 20,
-        MOVE_UNIT_NUM = 2 /* units that are moved in one frame */
+        MOVE_UNIT_NUM = 2 /* number of units updated per frame */
     };
-    /* Returns the place in eventPoint, EFFECT_NO_NONE = none. */
+    /* Returns the index in eventPoint, EFFECT_NO_NONE = none. */
     u8 _setEffect(u32 no, f32 *pos, u8 kind, PointColor color, f32 angle);
     void setBossEffect();
     void movePlCursor();
@@ -133,10 +133,10 @@ public:
     virtual void *getWorkDataPtr();
     void update_NULL();
     virtual void update();
-    /* The sign appears when move() comes to it. */
+    /* The marker appears when move() processes the request. */
     int setEffect(u32 no, f32 *pos, u8 kind, PointColor color, f32 angle);
     void endEffect(u32 no, u8 kind);
-    /* Ends the sign too. */
+    /* Also ends the marker. */
     void getEffectPos3D(u32 no, u8 kind, f32 *pos);
     void setEffect_FrameALL();
     void clearEffect_FrameALL();
@@ -167,13 +167,13 @@ public:
         POLY_WALL = 6,
         POLY_BOSS = 7,
         POLY_GOAL = 8,
-        POLY_FRIEND_NAVI = 9, /* a unit that the room wants to stand out, like the next one: set_NaviDraw_Unit() */
+        POLY_FRIEND_NAVI = 9, /* a unit that the room highlights, like the next one: set_NaviDraw_Unit() */
         POLY_ENEMY_NAVI = 10,
         POLY_BOSS_SIGN = 11,
         POLY_COUPLE = 12,
         POLY_MAX = 13
     };
-    /* What setEffect() was told in this frame. */
+    /* The arguments of a call of setEffect() in this frame. */
     struct FRAME_EFFECT
     {
         u32 no;     /* 0x00 */
@@ -185,7 +185,7 @@ public:
     };
 
     PolyData poly[POLY_MAX];     /* 0x120 */
-    VEC mapXYWH;                 /* 0x870: from here on the work data, getWorkSize() bytes */
+    VEC mapXYWH;                 /* 0x870: start of the work data, getWorkSize() bytes */
     f32 mapScale[20];            /* 0x880: for each stage */
     Action3 blinkAction;         /* 0x8D0 */
     Action3 action1;             /* 0x940: not used, like the next one */
@@ -200,11 +200,11 @@ public:
     Action3 coupleAction;        /* 0xB50 */
     u8 field_0xbc0[0x4];         /* 0xBC0: not used */
     u32 frame;                   /* 0xBC4 */
-    f32 offsetX;                 /* 0xBC8: added to its place, for the gauge below it */
+    f32 offsetX;                 /* 0xBC8: offset for the gauge below the map */
     f32 offsetY;                 /* 0xBCC */
     f32 scale;                   /* 0xBD0 */
-    int allUpdate;               /* 0xBD4: all units at once */
-    int isMoved;                 /* 0xBD8: in this frame already */
+    int allUpdate;               /* 0xBD4: 1 = update all units at once */
+    int isMoved;                 /* 0xBD8: 1 = already moved in this frame */
     cIdPoly4FT *mapPoly;         /* 0xBDC */
     cIdPoly4FT *unitPoly[UNIT_MAX]; /* 0xBE0 */
     cIdPoly4FT *cursorPoly;      /* 0xCA8 */
@@ -214,7 +214,7 @@ public:
     /* size 0x1A80 */
 };
 
-/* The life of an enemy, above him. */
+/* The health bar above an enemy. */
 class cEmBar
 {
 public:
@@ -232,7 +232,7 @@ public:
     cIdPoly4F *barPoly;    /* 0x4 */
 };
 
-/* His name. */
+/* The name of an enemy. */
 class cEmName
 {
 public:
@@ -249,7 +249,7 @@ public:
     cIdPoly4FT *poly; /* 0x0 */
 };
 
-/* The sign at his name: POLY_KEY_BUSYOU ... of cCockpit_EnemyGauge. */
+/* The marker at the name of an enemy: POLY_KEY_BUSYOU ... of cCockpit_EnemyGauge. */
 class cEmKey
 {
 public:
@@ -266,7 +266,7 @@ public:
     cIdPoly4FT *poly; /* 0x0 */
 };
 
-/* What stands above the enemies: life, name, sign. */
+/* The display above the enemies: health, name, marker. */
 class cCockpit_EnemyGauge : public cCockpitParts
 {
 public:
@@ -295,7 +295,7 @@ public:
     void SetEnemyName(cEnemyHuman *em);
     virtual int getPolyNum() { return 9; }
     virtual int getWorkSize() { return 544; }
-    /* Puts out what was not used in the frame before. */
+    /* Hides what was not used in the previous frame. */
     void initFrame()
     {
         int i;
@@ -317,7 +317,7 @@ public:
         POLY_FRAME = 1,
         POLY_BAR = 2,
         POLY_NAME = 3,
-        POLY_KEY_BUSYOU = 4, /* the signs: one for each bit of EM_INFO::keyFlag */
+        POLY_KEY_BUSYOU = 4, /* the markers: one for each bit of EM_INFO::keyFlag */
         POLY_KEY_BOMB = 5,
         POLY_KEY_ATAT = 6,
         POLY_KEY_KIBA = 7,
@@ -328,16 +328,16 @@ public:
     {
         BAR_KIND_ZAKO = 0,   /* the size of the enemy: a soldier, */
         BAR_KIND_BUSYOU = 1, /* a commander, */
-        BAR_KIND_EMPL = 2,   /* one of the characters that the player can be too */
+        BAR_KIND_EMPL = 2,   /* a playable character */
         BAR_KIND_MAX = 3,
         NAME_TEX_MAX = 3,
-        NAME_TEX_LINE = 5, /* names below each other in a texture */
+        NAME_TEX_LINE = 5, /* number of names below each other in a texture */
         NAME_BOSS_TOP = 24,
         NAME_MAX = 49
     };
 
     PolyData poly[POLY_MAX];          /* 0x120 */
-    f32 barOffsetY;                   /* 0x630: from here on the work data, getWorkSize() bytes */
+    f32 barOffsetY;                   /* 0x630: start of the work data, getWorkSize() bytes */
     f32 keyWidth;                     /* 0x634 */
     f32 keyHeight;                    /* 0x638 */
     TEX bossNameTex[NAME_TEX_MAX];    /* 0x640 */
@@ -346,7 +346,7 @@ public:
     VEC barColorFriend[BAR_KIND_MAX]; /* 0x730 */
     f32 nameWidth;                    /* 0x760 */
     f32 nameHeight;                   /* 0x764 */
-    f32 distRateWork;                 /* 0x768: in 0.005 */
+    f32 distRateWork;                 /* 0x768: in units of 0.005 */
     f32 scaleMin;                     /* 0x76C */
     u8 field_0x770[0x10];             /* 0x770: not used */
     TEX frameTex[BAR_KIND_MAX];       /* 0x780 */
@@ -358,25 +358,25 @@ public:
     cEmBar emBar[EM_BAR_MAX];         /* 0x850 */
     cEmName emName[EM_NAME_MAX];      /* 0x918 */
     cEmKey emKey[EM_KEY_MAX];         /* 0x978 */
-    u32 barNum;                       /* 0x9A0: used in this frame, like the next two */
+    u32 barNum;                       /* 0x9A0: number used in this frame, like the next two */
     u32 nameNum;                      /* 0x9A4 */
     u32 keyNum;                       /* 0x9A8 */
-    f32 distRate;                     /* 0x9AC: far away they are smaller */
+    f32 distRate;                     /* 0x9AC: scale factor for the distance: smaller when far away */
     /* size 0x9B0 */
 };
 
-/* The sign above the player: whether he can get on the horse next to him, and that he cannot go on here. */
+/* The marker above the player: whether he can mount the horse next to him, and that the way is blocked. */
 class cCockpit_Stop : public cCockpitParts
 {
 public:
-    /* The kinds. A sign that says no has a second picture behind it (backPoly). */
+    /* The kinds. A marker for "no" has a second image behind it (backPoly). */
     enum
     {
         STOP_NONE = 0,
-        STOP_UMA = 1,    /* he can get on the horse next to him: cPlCtrl::umaRideCk() */
-        STOP_NO_UMA = 2, /* the horse is there, but he cannot get on it now */
-        STOP_WAY = 3,    /* GUESS: he can go on here; nothing asks for it */
-        STOP_NO_WAY = 4  /* he cannot go on here; goes before all others */
+        STOP_UMA = 1,    /* he can mount the horse next to him: cPlCtrl::umaRideCk() */
+        STOP_NO_UMA = 2, /* there is a horse, but he cannot mount it now */
+        STOP_WAY = 3,    /* GUESS: the way is free; never requested */
+        STOP_NO_WAY = 4  /* the way is blocked; has priority over all others */
     };
 
     cCockpit_Stop();
@@ -389,7 +389,7 @@ public:
     void act_PopMark();
     virtual void idle();
     void setPop(u32 kind);
-    /* Returns 1 when another one begins. */
+    /* Returns 1 if a different marker starts. */
     int updateStop(u32 *next, const u32 *now);
     int getResouce(u32 kind, TEX **markTex, TEX **backTex, Action3 **markAction, Action3 **backAction);
     virtual void show();
@@ -412,7 +412,7 @@ public:
     cActionCtrl markCtrl;    /* 0x120 */
     cActionCtrl backCtrl;    /* 0x134 */
     PolyData poly[POLY_MAX]; /* 0x150 */
-    TEX umaTex;              /* 0x390: from here on the work data, getWorkSize() bytes */
+    TEX umaTex;              /* 0x390: start of the work data, getWorkSize() bytes */
     TEX wayTex;              /* 0x3B0 */
     TEX backTex;             /* 0x3D0 */
     Action3 umaAction;       /* 0x3F0 */
@@ -429,7 +429,7 @@ public:
     Action3 *nowBackAction;  /* 0x644 */
     u32 nowKind;             /* 0x648 */
     u32 nextKind;            /* 0x64C */
-    int isKeep;              /* 0x650: the same goes on */
+    int isKeep;              /* 0x650: 1 = the same marker as before stays */
     int isStart;             /* 0x654 */
     u32 umaKind;             /* 0x658: set in this frame: STOP_UMA or STOP_NO_UMA */
     u32 wayKind;             /* 0x65C: STOP_WAY or STOP_NO_WAY */

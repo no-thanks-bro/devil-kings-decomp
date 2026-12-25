@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The gatling gun of the style 2 of cPl04. */
+/* The gatling gun of special attack 2 of cPl04. */
 class cPlWep0405 : public cPlWep
 {
 public:

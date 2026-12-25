@@ -21,11 +21,11 @@ enum
     ITEM_EXP_50,
     ITEM_EXP_500,
     ITEM_RARE,
-    ITEM_BOMB, /* the blank of the roulette */
+    ITEM_BOMB, /* the losing item of the roulette */
     ITEM_KIND_MAX
 };
 
-/* The items that lie on the ground after many blows in a row. */
+/* The items that lie on the ground after a long combo. */
 class cComboRewardCtrl
 {
 public:
@@ -37,11 +37,11 @@ public:
     enum ITEM_TABLE
     {
         TABLE_NONE = 0,
-        TABLE_HEAL = 6, /* in place of 1 to 5 when the player is almost dead */
+        TABLE_HEAL = 6, /* used instead of 1 to 5 when the player is almost dead */
         TABLE_WEAPON = 7,
         TABLE_LIFE_GAUGE = 8,
         TABLE_EXP_100 = 9,
-        TABLE_WEAPON_LIFE_GAUGE = 10, /* one or the other */
+        TABLE_WEAPON_LIFE_GAUGE = 10, /* one of the two */
         TABLE_LIFE = 11,
         TABLE_LIFE_BIG = 12,
         TABLE_GAUGE = 13,
@@ -94,36 +94,36 @@ public:
     u8 get_RareLv() { return rareLv; }
     f32 get_GetRange() { return getRange; }
 
-    cComboRewardItemBox *item;         /* 0x000: ITEM_MAX, those that lie on the ground */
+    cComboRewardItemBox *item;         /* 0x000: ITEM_MAX items on the ground */
     cComboRewardItemBox *rouletteBox;  /* 0x004: ROULETTE_NUM */
     cComboRewardItemBox *matuBox;      /* 0x008 */
-    cComboRewardItemBox *defaultItem;  /* 0x00C: one of each kind; the others are copies of them */
+    cComboRewardItemBox *defaultItem;  /* 0x00C: one of each kind; the others are copied from them */
     ITEM_FILE mdbFile[ITEM_KIND_MAX];  /* 0x010 */
     ITEM_FILE t32File[ITEM_KIND_MAX];  /* 0x070 */
     u32 t32No[ITEM_KIND_MAX];          /* 0x0D0: the numbers of these files */
-    u8 itemNum;                        /* 0x100: so many were picked up in this frame */
+    u8 itemNum;                        /* 0x100: number of items picked up in this frame */
     s16 itemData[ITEM_MAX];            /* 0x102: their kinds */
-    u16 seWait;                        /* 0x12A: frames until the sound of ITEM_EXP_10 may be heard again */
-    s16 rouletteTime;                  /* 0x12C: -1 = there is no roulette */
-    s16 rouletteChangeTime;            /* 0x12E: at this rouletteTime it shows the other one */
+    u16 seWait;                        /* 0x12A: frames until the sound of ITEM_EXP_10 can be played again */
+    s16 rouletteTime;                  /* 0x12C: frames left; -1 = no roulette */
+    s16 rouletteChangeTime;            /* 0x12E: the rouletteTime at which it shows the other item */
     s16 rouletteInterval;              /* 0x130: frames between two changes */
-    u8 rouletteNo;                     /* 0x132: which one it shows: ROULETTE_ITEM, ROULETTE_BOMB */
+    u8 rouletteNo;                     /* 0x132: the item shown now: ROULETTE_ITEM, ROULETTE_BOMB */
     u8 rouletteStep;                   /* 0x133: ROULETTE_STEP_... */
     cComboRewardItemBox *rouletteItem[ROULETTE_NUM]; /* 0x134 */
-    s16 matuTime;                      /* 0x13C: -1 = there is none */
+    s16 matuTime;                      /* 0x13C: frames left; -1 = no item */
     s16 matuStep;                      /* 0x13E: MATU_STEP_... */
     cComboRewardItemBox *matuItem;     /* 0x140 */
-    cEnemy *matuEnemy;                 /* 0x144: over whom it hangs */
-    u8 difficulty;                     /* 0x148: the column of RARE_TABLE */
-    u8 rareLv;                         /* 0x149: the row of it */
-    f32 getRange;                      /* 0x14C: half the distance from which the player gets an item, -1 = not known yet */
+    cEnemy *matuEnemy;                 /* 0x144: the enemy above which it floats */
+    u8 difficulty;                     /* 0x148: column of RARE_TABLE */
+    u8 rareLv;                         /* 0x149: row of RARE_TABLE */
+    f32 getRange;                      /* 0x14C: half the distance at which the player picks up an item, -1 = not set yet */
     /* 0x150: virtual table */
     /* size 0x154 */
 };
 
 extern cComboRewardCtrl ComboRewardCtrl;
 
-/* What a dead enemy leaves: the chances of ITEM_LIFE to ITEM_EXP_500 in 256ths. */
+/* The items left by a dead enemy: the chances of ITEM_LIFE to ITEM_EXP_500 in 256ths. */
 extern u16 Item_Table[cComboRewardCtrl::ITEM_TABLE_MAX][ITEM_RARE];
 /* The chance that ITEM_WEAPON becomes ITEM_RARE, by rareLv and the difficulty. */
 extern u8 RARE_TABLE[2][3];

@@ -28,8 +28,8 @@ public:
     };
     enum /* plWep */
     {
-        WEP_MODE = 2,   /* changes its form with the mode */
-        WEP_SP = 3,     /* for the super combo; the enemy has none */
+        WEP_MODE = 2,   /* changes its shape with the mode */
+        WEP_SP = 3,     /* for the super combo; the enemy version has none */
         WEP_SHIELD = 4, /* the shields of the forest */
         SHIELD_MAX = 4
     };

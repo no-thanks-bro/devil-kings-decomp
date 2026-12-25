@@ -21,7 +21,7 @@ public:
     virtual void Event_End();
 };
 
-/* Xavier is beaten. */
+/* Xavier is defeated. */
 class cEv00E_002 : public cREvt
 {
 public:
@@ -57,7 +57,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The four captains of the trap are beaten: the first two gates open. */
+/* The four captains of the trap are defeated: the first two gates open. */
 class cEv00E_006 : public cREvt
 {
 public:
@@ -74,7 +74,7 @@ public:
     virtual void Event_End();
 };
 
-/* The commander is beaten: a gate opens, and the war machine walks its round. */
+/* The commander is defeated: a gate opens, and the war machine starts its patrol. */
 class cEv00E_008 : public cREvt
 {
 public:
@@ -83,7 +83,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The war machine is beaten: three gates open. */
+/* The war machine is defeated: three gates open. */
 class cEv00E_009 : public cREvt
 {
 public:
@@ -92,7 +92,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The two guards are beaten: the gate to Xavier opens. */
+/* The two guards are defeated: the gate to Xavier opens. */
 class cEv00E_00A : public cREvt
 {
 public:
@@ -109,7 +109,7 @@ public:
     virtual void Event_End();
 };
 
-/* Xavier has only half of his life left; nothing happens. */
+/* Xavier has only half of his health left; nothing happens. */
 class cEv00E_00C : public cREvt
 {
 public:
@@ -125,7 +125,7 @@ public:
     virtual void Event_End();
 };
 
-/* The castle of Xavier, with its cogwheels and the water: a trap, a war machine, two guards, then he himself. */
+/* The castle of Xavier, with its cogwheels and the water: a trap, a war machine, two guards, then Xavier himself. */
 class r00e : public RoomBase
 {
 public:
@@ -147,13 +147,13 @@ public:
     enum
     {
         BIG_GEAR_NUM = 5,
-        BIG_GEAR_PARTS_NUM = 3, /* three wheels, the parts 1 to 3 of the model */
+        BIG_GEAR_PARTS_NUM = 3, /* three wheels, joints 1 to 3 of the model */
         SMALL_GEAR_NUM = 15,
         EFF_NUM = 2,
         DISP_NUM = 6
     };
-    /* The models of the room (cScrSet::mdl): a gate that is closed, the same one open, and a third one that is never
-       shown; the number of the third is also the one of the wall for the enemies (Set_MaviWall). */
+    /* The models of the room (cScrSet::mdl): a closed gate, the same gate open, and a third model that is never
+       shown; the number of the third is also the number of the wall for the enemies (Set_MaviWall). */
     enum MDL
     {
         MDL_GATE_0 = 0,
@@ -208,28 +208,28 @@ public:
         FLAG_GUARDS_APPEAR = 13,
         FLAG_GUARD_DIE_0 = 32,   /* the two guards of the last gate */
         FLAG_GUARD_DIE_1 = 33,
-        FLAG_GUARD_DIE_END = 35, /* both are beaten, the event was started */
+        FLAG_GUARD_DIE_END = 35, /* both are defeated, the event was started */
         FLAG_CAPTAIN_DIE_0 = 36, /* the four captains of the trap */
         FLAG_CAPTAIN_DIE_1 = 37,
         FLAG_CAPTAIN_DIE_2 = 38,
         FLAG_CAPTAIN_DIE_3 = 39,
-        FLAG_CAPTAIN_DIE_END = 40, /* all are beaten, the event was started */
+        FLAG_CAPTAIN_DIE_END = 40, /* all are defeated, the event was started */
         FLAG_XAVIER_HALF_END = 41, /* the same for evXavierHalf */
-        FLAG_DISP = 42,          /* 42 to 47: the player passes a place, see dispTbl */
-        FLAG_GEAR_HIDE = 44,     /* two of them: the cogwheels are out of sight, or in sight again */
+        FLAG_DISP = 42,          /* 42 to 47: the player passes a trigger point, see dispTbl */
+        FLAG_GEAR_HIDE = 44,     /* two of them: the cogwheels are hidden or shown again */
         FLAG_GEAR_SHOW = 45,
-        FLAG_ENEMY_DIE = 48,     /* 48 to 53: one of the units beside Xavier is beaten */
-        FLAG_BOSS_FIGHT = 54     /* these units come one after the other */
+        FLAG_ENEMY_DIE = 48,     /* 48 to 53: one of the units beside Xavier is defeated */
+        FLAG_BOSS_FIGHT = 54     /* these units appear one after another */
     };
 
 private:
     /* A cogwheel. */
     struct GEAR
     {
-        MTX mat;   /* 0x00: before it turns */
+        MTX mat;   /* 0x00: its matrix before the rotation */
         f32 angle; /* 0x40 */
     };
-    /* A unit that fights beside Xavier. */
+    /* The state of a unit that fights beside Xavier. */
     enum BOSS_UNIT_STATE
     {
         BOSS_UNIT_WAIT = 0,
@@ -241,10 +241,10 @@ private:
         BOSS_UNIT_NUM = 6
     };
 
-    static VEC m_bigGearPosTbl[6];   /* where they are heard; the end is POS_END */
+    static VEC m_bigGearPosTbl[6];   /* the positions of their sounds; the end is POS_END */
     static VEC m_smallGearPosTbl[6];
     static VEC m_waterPosTbl[2];
-    static VEC m_squarePosTbl[3];    /* squares near the water: min x, max x, min z, max z */
+    static VEC m_squarePosTbl[3];    /* rectangles near the water: min x, max x, min z, max z */
 
     GEAR bigGear[BIG_GEAR_NUM][BIG_GEAR_PARTS_NUM]; /* 0x290 */
     GEAR smallGear[SMALL_GEAR_NUM];             /* 0x740 */
@@ -264,13 +264,13 @@ private:
     cEv00E_00D evGuardsAppear;                  /* 0xE60 */
     ATK_CK_WORK bigGearAtk;                     /* 0xE90 */
     ATK_CK_WORK smallGearAtk;                   /* 0xEC8 */
-    f32 bigGearSpeedMax;                        /* 0xF00: the speed can swing between two values */
+    f32 bigGearSpeedMax;                        /* 0xF00: the speed can oscillate between two values */
     f32 bigGearSpeedMin;                        /* 0xF04 */
     f32 bigGearAccel;                           /* 0xF08 */
     f32 smallGearSpeedMax;                      /* 0xF0C */
     f32 smallGearSpeedMin;                      /* 0xF10 */
     f32 smallGearAccel;                         /* 0xF14 */
-    f32 slowGearSpeedMax;                       /* 0xF18: the third wheel of a big one */
+    f32 slowGearSpeedMax;                       /* 0xF18: of the third wheel of a big cogwheel */
     f32 slowGearSpeedMin;                       /* 0xF1C */
     f32 slowGearAccel;                          /* 0xF20 */
     f32 bigGearSpeed;                           /* 0xF24 */
@@ -280,7 +280,7 @@ private:
     u8 bossUnitState[BOSS_UNIT_NUM];            /* 0xF34: BOSS_UNIT_STATE */
     u8 effOn[EFF_NUM];                          /* 0xF3A */
     u8 gearShown;                               /* 0xF3C */
-    u32 bigGearSeTimer;                         /* 0xF40: where the cycles of the sounds were in the last frame */
+    u32 bigGearSeTimer;                         /* 0xF40: position in the cycles of the sounds in the previous frame */
     u32 smallGearSeTimer;                       /* 0xF44 */
     u32 waterSeTimer;                           /* 0xF48 */
 };

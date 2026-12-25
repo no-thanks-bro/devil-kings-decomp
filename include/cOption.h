@@ -12,8 +12,8 @@
 #include "sub_mori.h"
 #include "vec.h"
 
-/* The pictures that are always there: the background (0) and what lies on it, 4 to 15 a stripe behind each line of the
-   list. They have the numbers of the file. */
+/* The images that are always visible: the background (0) and the images on it, 4 to 15 a stripe behind each line of
+   the list. They have the numbers of the file. */
 class cIdPolyOption_Common : public cIdPolyGroup
 {
 public:
@@ -30,7 +30,7 @@ public:
     /* size 0x94 */
 };
 
-/* The bright stripe behind the chosen line, one for each place. */
+/* The bright stripe behind the selected line, one for each position. */
 class cIdPolyOption_Select : public cIdPolyGroup
 {
 public:
@@ -55,8 +55,8 @@ public:
     void init();
 
     cIdPoly4FT *titlePoly; /* 0x54: "Options" */
-    cIdPoly4FT *helpPoly;  /* 0x58: the line with the buttons */
-    cIdPoly4FT *okPoly;    /* 0x5C: the same once more, not seen */
+    cIdPoly4FT *helpPoly;  /* 0x58: the line with the help for the buttons */
+    cIdPoly4FT *okPoly;    /* 0x5C: the same again, not visible */
     cIdPoly4FT *backPoly;  /* 0x60 */
     /* size 0x64 */
 };
@@ -86,13 +86,13 @@ public:
     ~cIdPolyOption_Confirm();
     void init();
 
-    cIdPoly4FT *fadePoly;   /* 0x54: makes the screen dark, also when the options begin and end */
+    cIdPoly4FT *fadePoly;   /* 0x54: darkens the screen, also when the options open and close */
     cIdPoly4FT *boardPoly;  /* 0x58: behind the question */
     cIdPoly4FT *cursorPoly; /* 0x5C */
     /* size 0x60 */
 };
 
-/* The options: the settings, the buttons, and the question whether all is to be as at the beginning. */
+/* The options: the settings, the buttons, and the question whether to restore the defaults. */
 class cOption : public cIdBase
 {
 public:
@@ -142,7 +142,7 @@ public:
         CONFIRM_DEFAULT = 0,
         CONFIRM_MAX = 1
     };
-    /* The pictures of the buttons */
+    /* The images of the buttons */
     enum
     {
         BUTTON_UV_SQUARE = 0,
@@ -163,13 +163,13 @@ public:
     virtual void init();
     virtual void main() {}
     virtual void release();
-    /* uv: gets a copy, may be 0. */
+    /* uv: receives a copy, may be 0. */
     f32 *getButtonUV(u32 no, f32 *uv);
     void setIDPoly();
-    /* The move functions return 1 when another action begins. */
+    /* The move functions return 1 when another action starts. */
     int move_Fade();
     int move_Fade_end();
-    /* The lines from what is set now; a switch is 0 for the answer on the left: "On", "Normal", "Yes". */
+    /* Sets the lines to the current settings; a switch is 0 for the answer on the left: "On", "Normal", "Yes". */
     void update_Option();
     void init_Option();
     void _draw_Option();
@@ -181,13 +181,13 @@ public:
     void init_Confirm();
     void _draw_Confirm();
     int move_Confirm();
-    /* The cursor blinks. */
+    /* Makes the cursor blink. */
     void move_Cursor();
     void update();
 
     cActionCtrl action;                    /* 0x530 */
-    int startLine;                         /* 0x544: of the options: where the cursor stands when they appear */
-    cIdPoly4F base;                        /* 0x550: the parent of all pictures */
+    int startLine;                         /* 0x544: the line of the options on which the cursor starts */
+    cIdPoly4F base;                        /* 0x550: the parent of all images */
     cIdPolyOption_Common commonPoly;       /* 0x630 */
     cIdPolyOption_Select selectPoly;       /* 0x6C4 */
     cIdPolyOption_Option optionPoly;       /* 0x748 */
@@ -201,28 +201,28 @@ public:
     cBlockBar seBar;                       /* 0x1220 */
     cBlockBar voiceBar;                    /* 0x1400 */
     cLoadID loadID;                        /* 0x15E0 */
-    f32 fadeAlpha;                         /* 0x1784: of fadePoly when all is dark */
+    f32 fadeAlpha;                         /* 0x1784: of fadePoly when everything is dark */
     f32 confirmAlpha;                      /* 0x1788: of fadePoly behind the question */
     u8 fadePriority;                       /* 0x178C: of fadePoly behind the question */
-    const f32 *cursorPos;                  /* 0x1790: 0 = there is none */
+    const f32 *cursorPos;                  /* 0x1790: 0 = no cursor */
     int selectNo;                          /* 0x1794: in selectPoly */
     f32 cursorAlpha;                       /* 0x1798 */
     f32 cursorAlphaAdd;                    /* 0x179C */
-    u32 confirmReturn;                     /* 0x17A0: the action behind the question */
-    int confirmMsg;                        /* 0x17A4: the text of the question, a place in f_ConfirmMsg */
+    u32 confirmReturn;                     /* 0x17A0: the action after the question */
+    int confirmMsg;                        /* 0x17A4: the text of the question, index in f_ConfirmMsg */
     int confirmAll;                        /* 0x17A8: 1 = the question is about all options, 0 = only about the buttons */
     VEC buttonUV[BUTTON_UV_MAX];           /* 0x17B0 */
-    int fadeEndAction;                     /* 0x1830: what was there before ACTION_FADE_END */
+    int fadeEndAction;                     /* 0x1830: the action that was running before ACTION_FADE_END */
     /* size 0x1840 */
 };
 
-/* Gives a button to a line; the line that had it gets the old one. */
+/* Assigns a button to a line; the line that had it gets the old button. */
 void SetKeyConfig(cPadCheck::PAD_BUTTON_MEANING meaning, u32 no, u32 button);
 
-/* The picture of cIdPolyOption_Select for each line. */
+/* The image of cIdPolyOption_Select for each line. */
 extern int f_SelectPosTable2_option[cOption::OPTION_MAX];
 extern int f_SelectPosTable2_keyconfig[cOption::KEY_MAX];
-/* Where the cursor stands: x, y, width. */
+/* The positions of the cursor: x, y, width. */
 extern VEC f_SelectPos2_Confirm[2];
 
 #endif

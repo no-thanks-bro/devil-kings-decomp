@@ -3,7 +3,7 @@
 
 #include "RoomBase.h"
 
-/* The officer of a gate is beaten: it opens. The same for the next one. */
+/* The captain of a gate is defeated: it opens. The same for the next one. */
 class cEv00C_OPEN_GATE1 : public cREvt
 {
 public:
@@ -38,7 +38,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* Imagawa is beaten: the battle is won. */
+/* Imagawa is defeated: the battle is won. */
 class cEv00C_IMAGAWA_DIE : public cREvt
 {
 public:
@@ -46,7 +46,7 @@ public:
     virtual void Event_End();
 };
 
-/* After the first message: the surprise attack of two units begins. */
+/* After the first message: the surprise attack of two units starts. */
 class cEv00C_START_ATTACK : public cREvt
 {
 public:
@@ -54,8 +54,8 @@ public:
     virtual void Event_End();
 };
 
-/* The surprise attack on Imagawa's castle in a thunderstorm: again and again his men fall into a panic for half a minute,
- * until the last gate is open. */
+/* The surprise attack on Imagawa's castle in a thunderstorm: again and again his men panic for half a minute, until
+   the last gate is open. */
 class r00c : public RoomBase
 {
 public:
@@ -75,7 +75,7 @@ public:
     void thunderMoveEffect();
     void thunderMoveSE();
     void thunderMoveSE2();
-    /* Turns v around the upright axis. An angle of half a turn or more loses half a turn, not a whole one. */
+    /* Rotates v around the vertical axis. An angle of half a turn or more loses half a turn, not a whole one. */
     void rotVector(f32 *out, f32 *v, f32 angle)
     {
         MTX rot;
@@ -89,8 +89,8 @@ public:
         sceVu0ApplyMatrix(out, rot[0], v);
     }
 
-    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when it has opened; .._WALL are always
-     * hidden: the places of the walls on the map. There is no gate 3. */
+    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when the gate has opened; .._WALL are always
+       hidden: the positions of the walls on the map. There is no gate 3. */
     enum MDL
     {
         MDL_GATE_1 = 1,
@@ -114,20 +114,20 @@ public:
         FLAG_IMAGAWA_DIE = 4,
         FLAG_EVT_START_ATTACK = 5,
         FLAG_START_MSG = 6,      /* the first message was called */
-        FLAG_AIM_MSG = 7,        /* "Defeat Imagawa!" is still to come, then he blinks on the map */
-        FLAG_ATTACK = 8,         /* the attack has begun */
+        FLAG_AIM_MSG = 7,        /* "Defeat Imagawa!" has not been shown yet; after it he blinks on the map */
+        FLAG_ATTACK = 8,         /* the attack has started */
         FLAG_PANIC_START = 9,
         FLAG_PANIC_END = 10,
-        FLAG_PANIC_RENEW = 11,   /* every second: those that have come since then panic too */
-        FLAG_PANIC = 12,         /* now they panic */
-        FLAG_PANIC_FIRST = 13,   /* the first panic has begun */
+        FLAG_PANIC_RENEW = 11,   /* every second: soldiers who have appeared since then panic too */
+        FLAG_PANIC = 12,         /* the soldiers are in panic */
+        FLAG_PANIC_FIRST = 13,   /* the first panic has started */
         FLAG_GATE4 = 14,         /* the last gate is open */
-        FLAG_PANIC_LAST = 15,    /* no panic comes any more */
-        FLAG_THUNDER = 16,       /* the next flash */
+        FLAG_PANIC_LAST = 15,    /* no more panic follows */
+        FLAG_THUNDER = 16,       /* the next lightning */
         FLAG_THUNDER_SE = 18,    /* its first or second sound */
-        FLAG_PANIC_SE = 19,      /* the sound when a panic begins or ends */
+        FLAG_PANIC_SE = 19,      /* the sound at the start or end of a panic */
         FLAG_BUZZ_VOICE = 20,    /* the next entry of m_buzzVoiceTbl */
-        FLAG_KEEP_BGM = 21,      /* this change leaves the music as it is */
+        FLAG_KEEP_BGM = 21,      /* this change does not affect the music */
         FLAG_CALM = 22,          /* before the first panic */
         FLAG_IMAGAWA = 23        /* Imagawa has appeared, with his own music */
     };
@@ -139,14 +139,14 @@ private:
     cEv00C_IMAGAWA_APPEAR evImagawaAppear; /* 0x320 */
     cEv00C_IMAGAWA_DIE evImagawaDie;       /* 0x350 */
     cEv00C_START_ATTACK evStartAttack;     /* 0x380 */
-    u16 panicMsg[3];                       /* 0x3B0: when it begins or ends; the music changes at [1] */
-    void (r00c::*panicMove)();             /* 0x3B8: the step that runs now */
-    u8 thunderNo;                          /* 0x3C0: 0 or 1, the next kind of flash */
+    u16 panicMsg[3];                       /* 0x3B0: messages for the start or end of a panic; the music changes at [1] */
+    void (r00c::*panicMove)();             /* 0x3B8: the active step */
+    u8 thunderNo;                          /* 0x3C0: 0 or 1, the next kind of lightning */
     u16 thunderSeNo;                       /* 0x3C2: the second sound of the thunder */
     VEC thunderPos;                        /* 0x3D0 */
-    void (r00c::*thunderMove)();           /* 0x3E0: the step that runs now */
-    u32 rainFrame;                         /* 0x3E8: the sounds of the rain are repeated */
-    u8 buzzVoiceNo;                        /* 0x3EC: the next one of m_buzzVoiceTbl */
+    void (r00c::*thunderMove)();           /* 0x3E0: the active step */
+    u32 rainFrame;                         /* 0x3E8: frames counted to repeat the sounds of the rain */
+    u8 buzzVoiceNo;                        /* 0x3EC: index of the next entry of m_buzzVoiceTbl */
 
     static u32 m_buzzVoiceTbl[];
 };

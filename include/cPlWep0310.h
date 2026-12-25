@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The cloak of cPl03 as it hangs most of the time (cPl03::WEP_CLOAK). Its joints move as a cloth. */
+/* The cloak of cPl03 in its normal form (cPl03::WEP_CLOAK). Its joints move as a cloth. */
 class cPlWep0310 : public cPlWep
 {
 public:

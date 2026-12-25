@@ -16,24 +16,24 @@ class cIdPoly4FT;
 class cIdPoly4G;
 class cIdPoly4GT;
 
-/* The picture of a character that is loaded while the screen runs. */
+/* The image of a character that is loaded while the screen is shown. */
 struct PS_LOAD_TEX_DATA
 {
     u32 fileNo; /* 0x0 */
-    u32 texNo;  /* 0x4: in cIdStrManager */
+    u32 texNo;  /* 0x4: number in cIdStrManager */
     u8 plNo;    /* 0x8 */
 };
 
-/* The choice of a character, in the free mode of a stage too, and of the difficulty. */
+/* The selection of a character (also for a stage in free mode) and of the difficulty. */
 class cPlayerSelect : public cIdBase
 {
 public:
     enum
     {
         POLY_4FT_MAX = 250,
-        CURSOR_MAX = 12, /* characters side by side; it goes round */
+        CURSOR_MAX = 12, /* number of characters side by side; the selection wraps around */
         CURSOR_STAGE_MAX = 20,
-        STAGE_MAX = 18, /* places in the free mode, STAGE_PLACE; the last one is "Border Patrol" */
+        STAGE_MAX = 18, /* stages in free mode, STAGE_PLACE; the last one is "Border Patrol" */
         LOAD_MAX = 16
     };
     enum STEP
@@ -49,24 +49,24 @@ public:
         MOVE_PL = 0,
         MOVE_DIFFICULTY = 1
     };
-    /* of STEP_FREE */
+    /* moveStep of STEP_FREE */
     enum MOVE_FREE
     {
         MOVE_FREE_PL = 0,
         MOVE_FREE_STAGE = 1,
         MOVE_FREE_DIFFICULTY = 2
     };
-    /* and of STEP_INIT and STEP_RELEASE */
+    /* moveStep of STEP_INIT and STEP_RELEASE */
     enum MOVE_END
     {
         MOVE_START = 0,
         MOVE_WAIT = 1,
-        MOVE_LOAD_WAIT = 2, /* until no file is on its way any more */
-        MOVE_OVER = 99      /* the next part of the game may begin */
+        MOVE_LOAD_WAIT = 2, /* until no file is being loaded any more */
+        MOVE_OVER = 99      /* the next part of the game can start */
     };
     enum DIFF
     {
-        DIFF_CONTINUE = 0, /* the war that he has begun, or a new one? */
+        DIFF_CONTINUE = 0, /* continue the saved war, or start a new one? */
         DIFF_SELECT = 1,
         DIFF_CONTINUE_END = 2,
         DIFF_NEW_END = 3
@@ -77,19 +77,19 @@ public:
     };
     enum
     {
-        SS_CHANGE = 2 /* SSWk::action of the types that do not fade: show something else */
+        SS_CHANGE = 2 /* SSWk::action of the types that do not fade: shows a different content */
     };
     enum
     {
-        KIND_SHORT = 99 /* SSWk::kind of the type 1: is shown only for a while */
+        KIND_SHORT = 99 /* SSWk::kind of type 1: shown only for a while */
     };
-    /* SSWk::step of the type 07 */
+    /* SSWk::step of type 07 */
     enum BOSS_STEP
     {
-        BOSS_OF_STAGE = 1, /* the lord of the stage under the cursor */
-        BOSS_NONE = 2      /* no stage is chosen yet */
+        BOSS_OF_STAGE = 1, /* the ruler of the stage under the cursor */
+        BOSS_NONE = 2      /* no stage is selected yet */
     };
-    /* SSWk::kind of the type 51, its row in ps_numerical_pos_data */
+    /* SSWk::kind of type 51, its row in ps_numerical_pos_data */
     enum NUMBER_KIND
     {
         NUMBER_LEVEL = 0,
@@ -98,12 +98,12 @@ public:
         NUMBER_ATTACK = 3,
         NUMBER_DEFENCE = 4,
         NUMBER_COUNTRY = 5,
-        NUMBER_COUNTRY_MAX = 7, /* behind the "/", which is a picture; the row 6 stands at its place and is not used */
+        NUMBER_COUNTRY_MAX = 7, /* behind the "/", which is an image; row 6 is reserved for it and not used */
         NUMBER_FREE_LEVEL = 8 /* the level in the free mode */
     };
     enum
     {
-        BLACK_OUT_END = 99 /* SSBlackOut::step behind the end */
+        BLACK_OUT_END = 99 /* SSBlackOut::step after the end */
     };
 
     cPlayerSelect();
@@ -188,47 +188,47 @@ public:
     u8 diffStep;                      /* 0x535: DIFF */
     SSWk work[WORK_MAX];              /* 0x540 */
     BGWk bg[BG_MAX];                  /* 0xE2A0 */
-    cIdPoly4F *poly4F[1];             /* 0xE6F0: the pictures of work[], for each SS_POLY_KIND */
+    cIdPoly4F *poly4F[1];             /* 0xE6F0: the images of work[], for each SS_POLY_KIND */
     cIdPoly4G *poly4G[1];             /* 0xE6F4 */
     cIdPoly4FT *poly4FT[POLY_4FT_MAX]; /* 0xE6F8 */
     cIdPoly4GT *poly4GT[1];           /* 0xEAE0 */
     u8 workNum;                       /* 0xEAE4 */
     u8 orderNext[WORK_MAX];           /* 0xEAE5: the parts to move in the next frame */
-    u8 orderNow[WORK_MAX];            /* 0xEBE2: and in this one */
+    u8 orderNow[WORK_MAX];            /* 0xEBE2: the parts to move in this frame */
     u8 *orderNowPos;                  /* 0xECE0 */
     u8 *orderNextPos;                 /* 0xECE4 */
     cLoadID loadId;                   /* 0xECE8 */
-    u16 padRepeat;                    /* 0xEE8C: as JOY_WORK::repeat, with the stick */
+    u16 padRepeat;                    /* 0xEE8C: like JOY_WORK::repeat, including the stick */
     s8 padRepeatStep;                 /* 0xEE8E */
     s8 padRepeatTimer;                /* 0xEE8F */
-    int stageNo;                      /* 0xEE90: the place in the free mode, 0 to STAGE_MAX - 1 */
-    int stageCursor;                  /* 0xEE94: the same as a place on the screen, four side by side, see RealCursorNo */
-    s8 difficulty;                    /* 0xEE98: under the cursor */
-    s8 yesNo;                         /* 0xEE99: which answer the cursor stands on: 0 = "Continue", 1 = "New Game" */
+    int stageNo;                      /* 0xEE90: the stage in free mode, 0 to STAGE_MAX - 1 */
+    int stageCursor;                  /* 0xEE94: stageNo as position on the screen, four side by side, see RealCursorNo */
+    s8 difficulty;                    /* 0xEE98: the difficulty under the cursor */
+    s8 yesNo;                         /* 0xEE99: the answer under the cursor: 0 = "Continue", 1 = "New Game" */
     u8 difficultyNum;                 /* 0xEE9A: GUESS: only set to 3, like GAME_SAVE_DATA::difficultyNum, which is the one that is used */
-    u8 isAllStage;                    /* 0xEE9B: a character may fight in his homeland too, see CheckSamePL() */
+    u8 isAllStage;                    /* 0xEE9B: 1 = a character can also fight in his homeland, see CheckSamePL() */
     u8 field_0xee9c[2];               /* 0xEE9C: not used */
-    u8 generalRank[22];               /* 0xEE9E: a new order of strength, see SetupCPURanking() */
+    u8 generalRank[22];               /* 0xEE9E: a new ranking by strength, see SetupCPURanking() */
     JOY_WORK pad;                     /* 0xEEB4 */
-    s16 clearStageNum;                /* 0xEF08: how many bits clearStage has, see Reserch_ClearStageNum() */
-    u16 cursorPad;                    /* 0xEF0A: the button that moved the cursor last */
+    s16 clearStageNum;                /* 0xEF08: number of bits set in clearStage, see Reserch_ClearStageNum() */
+    u16 cursorPad;                    /* 0xEF0A: the button that last moved the cursor */
     s16 cursor;                       /* 0xEF0C: 0 to CURSOR_MAX - 1 */
-    u16 plNo;                         /* 0xEF0E: the character on it */
-    u16 plNoOld;                      /* 0xEF10: in the last frame */
-    u8 countryNum;                    /* 0xEF12: how many countries he holds */
+    u16 plNo;                         /* 0xEF0E: the character under the cursor */
+    u16 plNoOld;                      /* 0xEF10: plNo in the previous frame */
+    u8 countryNum;                    /* 0xEF12: number of territories he holds */
     u8 field_0xef13[0x33];            /* 0xEF13: not used */
-    s16 loadNo;                       /* 0xEF46: in PS_load_tex_data */
-    s8 loadNum;                       /* 0xEF48: pictures that are there */
-    int dispPlNo;                     /* 0xEF4C: whose big picture is drawn */
+    s16 loadNo;                       /* 0xEF46: index in PS_load_tex_data */
+    s8 loadNum;                       /* 0xEF48: number of images loaded */
+    int dispPlNo;                     /* 0xEF4C: the character whose large image is drawn */
     s16 loadCount;                    /* 0xEF50: the same number as loadNum */
-    u8 isStopEvent;                   /* 0xEF52: 1 = the end stops a stream of the events too */
+    u8 isStopEvent;                   /* 0xEF52: 1 = an event stream is stopped too at the end */
     SSWk loadWk;                      /* 0xEF60: only its steps are used */
     cAsyncLoadRTManager asyncLoad;    /* 0xF040 */
     u8 field_0xf388[0x98];            /* 0xF388: not used */
-    int stageMask;                    /* 0xF420: a bit for each place that can be chosen */
-    int clearStage;                   /* 0xF424: a bit for each place whose stage was won */
+    int stageMask;                    /* 0xF420: bit mask of the stages that can be selected */
+    int clearStage;                   /* 0xF424: bit mask of the stages that were won */
     u8 field_0xf428;                  /* 0xF428: not used */
-    u8 isReturnTitle;                 /* 0xF429: 1 = the player goes back to the title */
+    u8 isReturnTitle;                 /* 0xF429: 1 = the player goes back to the title screen */
     SSBlackOut blackOut;              /* 0xF42C */
     /* size 0xF440 */
 };
@@ -236,12 +236,12 @@ public:
 /* The tables of the screen */
 extern SS_W_DATA player_select_poly_data[]; /* bgNo and flag are 0 in every row: this screen does not read them */
 extern SS_W_DATA free_mode_select_poly_data[];
-extern SSMoveData ps_type03_speed_data[]; /* named after ss_w_prog_type03(), but nothing uses it */
+extern SSMoveData ps_type03_speed_data[]; /* named after ss_w_prog_type03(), but never used */
 extern SSLetterData ps_letter_pos_data[];
 extern SSNumberData ps_numerical_pos_data[];
 extern f32 ps_letter_color_data[][4];
-extern u8 OmikujiDiffData[7]; /* the difficulty of each lot */
+extern u8 OmikujiDiffData[7]; /* difficulty of each lot */
 extern int convert_stage_to_EMID_data[];
-extern int FreeModeMaskStageData[]; /* the places that are not the homeland of the character */
+extern int FreeModeMaskStageData[]; /* the stages that are not the homeland of the character */
 
 #endif

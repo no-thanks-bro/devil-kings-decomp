@@ -15,28 +15,28 @@ public:
     enum
     {
         ZANZOU_EFF_MAX = 10,
-        ZANZOU_EFF_PARTS_MAX = 6 /* so many effects at once */
+        ZANZOU_EFF_PARTS_MAX = 6 /* maximum number of effects at once */
     };
     enum /* wepStatus */
     {
-        WEP_STATUS_DAMAGE = 1,    /* a blow has hit it: dmInfoWork */
-        WEP_STATUS_OWN_ATTACK = 2 /* ownAttackType in place of the player's */
+        WEP_STATUS_DAMAGE = 1,    /* it was hit: dmInfoWork */
+        WEP_STATUS_OWN_ATTACK = 2 /* uses ownAttackType instead of the type of the player's attack */
     };
     enum /* wepFlag: for one frame */
     {
         WEP_FLAG_RESET_MOVE = 1,
         WEP_FLAG_ATTACK = 2,
-        WEP_FLAG_SHOT = 4, /* the guns of player 04: a bullet goes out */
+        WEP_FLAG_SHOT = 4, /* the guns of player 04: a bullet is fired */
         WEP_FLAG_CLOTH_RESET = 8
     };
     enum /* ZANZOU_EFF::effNo */
     {
         ZANZOU_EFF_NONE = 0xFFFFFFFF
     };
-    /* The trail that a weapon leaves behind. */
+    /* The trail of a weapon. */
     struct ZANZOU_EFF
     {
-        int partsNo; /* 0x0: 0 = the first part */
+        int partsNo; /* 0x0: 0 = the first joint */
         u32 effNo;   /* 0x4: number of the effect, or ZANZOU_EFF_NONE */
     };
 
@@ -71,21 +71,21 @@ public:
     u32 wepStatus;                           /* 0x640 */
     u32 wepFlag;                             /* 0x644 */
     int wepNo;                               /* 0x648 */
-    u8 zanzouOn;                             /* 0x64C: it leaves a trail */
-    u8 subKind;                              /* 0x64D: which of the things it is that the class stands for, or its state: each weapon by itself */
+    u8 zanzouOn;                             /* 0x64C: 1 = it leaves a trail */
+    u8 subKind;                              /* 0x64D: which variant of the class it is, or its state; different for each weapon */
     u8 hitSe;                                /* 0x64E */
     u8 field_0x64f[0x1];                     /* 0x64F: padding */
     union {
-        s16 ownMotion; /* 0x650: it moves by itself (a chain, a cloth), not with the player.
-                          cPl04: its bullets go for friends too */
-        s16 effWait;   /* cPlWep1107: frames until its effect comes again */
+        s16 ownMotion; /* 0x650: 1 = it moves by itself (a chain, a cloth), not with the player. cPl04: its bullets
+                          also target allies */
+        s16 effWait;   /* cPlWep1107: frames until its effect appears again */
     };
-    s16 ownMotionTime;                       /* 0x652: for how many frames */
-    s16 eventEffOn;                          /* 0x654: the weapon has its effect in a scene (cPlWep0100) */
-    s16 seReq;                               /* 0x656: the player shall make its sound */
-    int initEnd;                             /* 0x658: Initialize() has run; a second call does nothing */
+    s16 ownMotionTime;                       /* 0x652: counter of ownMotion: frames or motions */
+    s16 eventEffOn;                          /* 0x654: 1 = the weapon has its effect in a cutscene (cPlWep0100) */
+    s16 seReq;                               /* 0x656: 1 = the player shall play its sound */
+    int initEnd;                             /* 0x658: 1 = Initialize() has run; a second call does nothing */
     cPl *parentPl;                           /* 0x65C */
-    DAMAGE_WORK dmInfoWork;                  /* 0x660: the last blow that hit the weapon */
+    DAMAGE_WORK dmInfoWork;                  /* 0x660: the last attack that hit the weapon */
     int attackNum;                           /* 0x6C0 */
     f32 *attackRange;                        /* 0x6C4 */
     int *attackPartsNo;                      /* 0x6C8 */
@@ -100,7 +100,7 @@ public:
     /* size 0xB80 */
 };
 
-/* One of the places of a weapon that strike (keep_AttackTbl): the part, how far it reaches and where it is on the part. */
+/* Sets a hit point of a weapon (keep_AttackTbl): the joint, the range and the position on the joint. */
 static inline void setAttackTbl(cPlWep *wep, int no, int partsNo, f32 range, f32 x, f32 y, f32 z)
 {
     wep->attackPartsNo[no] = partsNo;
@@ -111,7 +111,7 @@ static inline void setAttackTbl(cPlWep *wep, int no, int partsNo, f32 range, f32
     wep->attackPos[no][3] = 1.0f;
 }
 
-/* The same, the part stays. */
+/* The same without changing the joint. */
 static inline void setAttackPos(cPlWep *wep, int no, f32 range, f32 x, f32 y, f32 z)
 {
     wep->attackRange[no] = range;

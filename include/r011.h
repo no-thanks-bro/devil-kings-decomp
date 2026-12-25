@@ -3,7 +3,7 @@
 
 #include "RoomBase.h"
 
-/* A unit of the friends is beaten: enemies follow. The same for 005 to 008. */
+/* An allied unit is defeated: enemies follow. The same for 005 to 008. */
 class cEv011_000 : public cREvt
 {
 public:
@@ -11,7 +11,7 @@ public:
     virtual void Event_End();
 };
 
-/* The officer of the gate is beaten: it opens. */
+/* The captain of the gate is defeated: it opens. */
 class cEv011_001 : public cREvt
 {
 public:
@@ -27,7 +27,7 @@ public:
     virtual void Event_End();
 };
 
-/* The decoy is beaten: the real Kenshin attacks the headquarters, Kasuga and seven more units come with him. */
+/* The decoy is defeated: the real Kenshin attacks the headquarters; Kasuga and seven more units come with him. */
 class cEv011_003 : public cREvt
 {
 public:
@@ -37,7 +37,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* Kasuga is beaten; nothing happens here, see Clear_End(). */
+/* Kasuga is defeated; nothing happens here, see Clear_End(). */
 class cEv011_004 : public cREvt
 {
 public:
@@ -73,7 +73,7 @@ public:
     virtual void Event_End();
 };
 
-/* Kenshin himself is beaten. */
+/* The real Kenshin is defeated. */
 class cEv011_009 : public cREvt
 {
 public:
@@ -81,7 +81,7 @@ public:
     virtual void Event_End();
 };
 
-/* The player meets Kenshin himself. */
+/* The player meets the real Kenshin. */
 class cEv011_00A : public cREvt
 {
 public:
@@ -98,7 +98,7 @@ public:
     virtual void Event_End();
 };
 
-/* Not used: set_Event() does not get it. */
+/* Not used: never passed to set_Event(). */
 class cEv011_00C : public cREvt
 {
 public:
@@ -107,7 +107,7 @@ public:
     virtual void Event_End();
 };
 
-/* The player passes a place: the gate opens although its officer still lives. */
+/* The player passes a trigger point: the gate opens although its captain is still alive. */
 class cEv011_00D : public cREvt
 {
 public:
@@ -115,8 +115,8 @@ public:
     virtual void Event_End();
 };
 
-/* The battle against Kenshin. The one in front is a decoy; when it is beaten the real one attacks the headquarters, whose
- * defenders fall one after the other. */
+/* The battle against Kenshin. The one in front is a decoy; when it is defeated the real one attacks the headquarters,
+   whose defenders fall one after another. */
 class r011 : public RoomBase
 {
 public:
@@ -135,7 +135,7 @@ public:
     {
         MDL_GATE = 0,
         MDL_GATE_OPEN = 1,
-        MDL_GATE_WALL = 2,    /* always hidden: the place of the wall on the map */
+        MDL_GATE_WALL = 2,    /* always hidden: the position of the wall on the map */
         MDL_HIT_GATE_PASS = 8 /* the player passes it: evGatePass */
     };
     /* The events and states of the room (SYSTEM_WORK::roomFlag). */
@@ -155,12 +155,12 @@ public:
         FLAG_APPR_KENSHIN = 10,
         FLAG_WIN = 11,
         FLAG_GATE_PASS = 13,
-        FLAG_MSG_SASUKE = 32, /* what Sasuke says when these friends are beaten was called */
+        FLAG_MSG_SASUKE = 32, /* Sasuke's message about the defeat of these allies was requested */
         FLAG_MSG_SHINGEN = 33 /* the same for Shingen */
     };
 
 private:
-    u32 stageSeFrame;           /* 0x290: when set_StageSE played its last sound */
+    u32 stageSeFrame;           /* 0x290: time at which set_StageSE played its last sound */
     cEv011_000 evFriendDie0;    /* 0x2A0 */
     cEv011_001 evGateOpen;      /* 0x2D0 */
     cEv011_002 evApprDecoy;     /* 0x300 */

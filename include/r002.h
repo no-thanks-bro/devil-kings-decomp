@@ -12,7 +12,7 @@ public:
     virtual void Event_End();
 };
 
-/* A panel explains the mission, before friends send a demolition man. */
+/* A panel explains the mission before the allies send a demolition man. */
 class cEv002_BombPanel : public cREvt
 {
 public:
@@ -30,7 +30,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* He starts to walk to the great gate; the player has to protect him. */
+/* He starts to walk to the great gate; the player must protect him. */
 class cEv002_BombStart : public cREvt
 {
 public:
@@ -46,7 +46,7 @@ public:
     virtual void Event_End();
 };
 
-/* The demolition man is beaten. */
+/* The demolition man is defeated. */
 class cEv002_BombDie : public cREvt
 {
 public:
@@ -54,7 +54,7 @@ public:
     virtual void Event_End();
 };
 
-/* Another one is sent in his place. */
+/* Another one is sent to replace him. */
 class cEv002_BombRevive : public cREvt
 {
 public:
@@ -72,7 +72,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The officer of gate 1 is beaten. Behind it are gates 2 and 3. */
+/* The captain of gate 1 is defeated. Behind it are gates 2 and 3. */
 class cEv002_OpenGate01 : public cREvt
 {
 public:
@@ -81,7 +81,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The officer of gate 2 is beaten. It leads to Ujimasa, like gate 3. */
+/* The captain of gate 2 is defeated. It leads to Ujimasa, like gate 3. */
 class cEv002_OpenGate02 : public cREvt
 {
 public:
@@ -100,7 +100,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* Ujimasa, the lord of the castle. */
+/* Ujimasa, the ruler of the castle, appears. */
 class cEv002_BossAppear : public cREvt
 {
 public:
@@ -125,7 +125,7 @@ public:
     virtual void Event_End();
 };
 
-/* Odawara, the castle of the Hojo. Only a bomb opens its great gate, so a demolition man has to come through alive. */
+/* Odawara, the castle of the Hojo. Only a bomb opens its great gate, so a demolition man must get there alive. */
 class r002 : public RoomBase
 {
 public:
@@ -141,12 +141,12 @@ public:
     int bomb_arrive_check();
     /* Shows and hides the areas when the player goes through a passage. */
     void disp_ctrl();
-    /* Everything is drawn for a scene, and after it only the areas in sight again. */
+    /* Everything is drawn for a cutscene; afterwards only the visible areas again. */
     void dispAllArea();
     void resetDispAllArea();
     void checkRescue();
 
-    /* The officers whose defeat can bring friends. */
+    /* The captains whose defeat can bring allies. */
     enum EM
     {
         EM_ENGUN_0 = 108,
@@ -186,19 +186,19 @@ public:
         FLAG_BOSS_DIE = 12,
         FLAG_WIN = 13,
         FLAG_BOMB_ARRIVED = 17,
-        FLAG_ENGUN_0 = 18,        /* the officer is beaten, chance has decided whether friends come */
+        FLAG_ENGUN_0 = 18,        /* the captain is defeated, and it was decided at random whether allies come */
         FLAG_ENGUN_1 = 19,
-        FLAG_BOSS_UNIT = 22,      /* Ujimasa's unit is there: the first of gates 2 and 3 is open */
-        FLAG_BIG_GATE_MSG = 32,   /* the next event follows as soon as the message was shown */
+        FLAG_BOSS_UNIT = 22,      /* Ujimasa's unit is there: one of gates 2 and 3 is open */
+        FLAG_BIG_GATE_MSG = 32,   /* the next event follows as soon as the message has been shown */
         FLAG_BOMB_DIE_MSG = 33,
-        FLAG_AREA_SW = 40,        /* 40 to 51: the player went through a passage, other areas are drawn */
+        FLAG_AREA_SW = 40,        /* 40 to 51: the player went through a passage, so other areas are drawn */
         FLAG_AREA_SW_END = 52,
-        FLAG_BOMB_DIED = 52,      /* a demolition man was beaten: no special mission any more */
+        FLAG_BOMB_DIED = 52,      /* a demolition man was defeated: the special mission has failed */
         FLAG_AREA_HIDE = 53,      /* 53 to 56: the scenery of an area is not drawn */
-        FLAG_AREA_ALL = 57,       /* a scene shows all areas */
+        FLAG_AREA_ALL = 57,       /* a cutscene shows all areas */
         FLAG_AREA_ALL_REQ = 58,
         FLAG_AREA_RESET_REQ = 59,
-        FLAG_RESCUE_0 = 60,       /* friends appear as soon as their message is shown */
+        FLAG_RESCUE_0 = 60,       /* allies appear as soon as their message is shown */
         FLAG_RESCUE_1 = 61,
         FLAG_RESCUE_2 = 62,
         FLAG_RESCUE_3 = 63,
@@ -208,7 +208,7 @@ public:
     };
 
 private:
-    /* The first case has no break: for EM_ENGUN_0 the defeat of the other officer counts too. */
+    /* The first case has no break: for EM_ENGUN_0 the defeat of the other captain counts too. */
     int uniq_die_check(u32 emId)
     {
         switch (emId) {

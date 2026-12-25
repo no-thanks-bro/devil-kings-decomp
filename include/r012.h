@@ -3,7 +3,7 @@
 
 #include "RoomBase.h"
 
-/* The officer at the bridge is beaten: it can be crossed. */
+/* The captain at the bridge is defeated: it can be crossed. */
 class cEv012_BridgeOpen : public cREvt
 {
 public:
@@ -12,7 +12,7 @@ public:
     virtual void Event_End();
 };
 
-/* The officer of the gate is beaten: it opens. */
+/* The captain of the gate is defeated: it opens. */
 class cEv012_GateOpen : public cREvt
 {
 public:
@@ -20,7 +20,7 @@ public:
     virtual void Event_End();
 };
 
-/* The player passes a place: Akechi is at his goal at once. */
+/* The player passes a trigger point: Akechi is moved to his goal. */
 class cEv012_Akechi_Warp : public cREvt
 {
 public:
@@ -28,7 +28,7 @@ public:
     virtual void Event_End();
 };
 
-/* Akechi has reached his goal, Devil's Point: his men stand there. */
+/* Akechi has reached his goal, Devil's Point: his men are waiting there. */
 class cEv012_Akechi_Arrive : public cREvt
 {
 public:
@@ -54,7 +54,7 @@ public:
     virtual void Event_End();
 };
 
-/* Akechi is beaten: the battle is won. */
+/* Akechi is defeated: the battle is won. */
 class cEv012_DisaAkechi : public cREvt
 {
 public:
@@ -62,7 +62,7 @@ public:
     virtual void Event_End();
 };
 
-/* An officer is beaten: friends should begin to march. */
+/* A captain is defeated: the allies should start to march. */
 class cEv012_Mikata_Move : public cREvt
 {
 public:
@@ -70,7 +70,7 @@ public:
     virtual void Event_End();
 };
 
-/* An officer is beaten: four more units of friends come. */
+/* A captain is defeated: four more allied units come. */
 class cEv012_Mikata_Appr : public cREvt
 {
 public:
@@ -78,7 +78,7 @@ public:
     virtual void Event_End();
 };
 
-/* The battle of r00f in an earlier state that was left in the game: the file of its units has only one unit. */
+/* An earlier version of the battle of r00f that was left in the game: the file of its units has only one unit. */
 class r012 : public RoomBase
 {
 public:
@@ -109,7 +109,7 @@ public:
     void setStageBankNo(u32 no) { stageBankNo = no; }
     int getStageBankNo() { return stageBankNo; }
 
-    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when it has opened; .._WALL are always hidden. */
+    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when the bridge or the gate has opened; .._WALL are always hidden. */
     enum MDL
     {
         MDL_BRIDGE_WALL_0 = 0,
@@ -139,7 +139,7 @@ private:
     u8 field_0x440[8];                    /* 0x440: not used */
     int stageBankNo;                      /* 0x448 */
     int field_0x44c;                      /* 0x44C: only set to 0 */
-    u32 suisyaAngle;                      /* 0x450: kept as a whole number, which cuts off every step */
+    u32 suisyaAngle;                      /* 0x450: a whole number: the fraction of every step is lost */
 };
 
 #endif

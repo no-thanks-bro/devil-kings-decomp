@@ -201,7 +201,7 @@ struct JOY_WORK
     s8 rightX;                       /* 0x48 */
     s8 rightY;                       /* 0x49 */
     f32 angle;                       /* 0x4C: of the left stick or the arrow buttons */
-    f32 worldAngle;                  /* 0x50: the same, relative to the camera */
+    f32 worldAngle;                  /* 0x50: the same direction in the world: turned by the angle of the camera */
 };
 
 /* The display registers of the GS: which part of its memory is shown. */

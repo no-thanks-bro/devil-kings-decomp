@@ -11,13 +11,13 @@
 class cIdPoly4F;
 class cIdPoly4FT;
 
-/* Which way the two halves of the picture come in at a door (GUESS: the names; only the places and the times differ). */
+/* How the two halves of the image move in at a door (GUESS: the names; only the positions and the times differ). */
 enum DoorEventType
 {
     DOOR_EVENT_0 = 0,
     DOOR_EVENT_1 = 1,
-    DOOR_EVENT_JOIN = 2, /* the halves touch each other in the middle and shake as one */
-    DOOR_EVENT_SWAP = 3  /* the right half comes first */
+    DOOR_EVENT_JOIN = 2, /* the halves touch in the middle and shake together */
+    DOOR_EVENT_SWAP = 3  /* the right half moves in first */
 };
 
 enum EventType
@@ -28,17 +28,17 @@ enum EventType
     EVENT_BOSS_ESCAPE = 3
 };
 
-/* The places of the textures in cIdStrManager. */
+/* The indices of the textures in cIdStrManager. */
 enum
 {
     STR_TEX_EVENT_BG = 6,
-    STR_TEX_EVENT = 7, /* also what stands in the black bars */
+    STR_TEX_EVENT = 7, /* also the image in the black bars */
     STR_TEX_EVENT_NAME = 8,
     STR_TEX_MISSION = 9,
     STR_TEX_DOOR = 10
 };
 
-/* Which of the pictures is in front: the smaller number. */
+/* The order of the images: a smaller number is in front. */
 enum
 {
     PRIORITY_BLACK_OUT = 1,
@@ -48,7 +48,7 @@ enum
     PRIORITY_EVENT = 5
 };
 
-/* What a part does with a texture that it needs only now and then. */
+/* The animation of a part whose texture is loaded only when it is needed. */
 class cActionTex : public cActionCtrl
 {
 public:
@@ -59,11 +59,11 @@ public:
     }
 
     int isStarted; /* 0x14 */
-    int isEndInit; /* 0x18: the texture is there */
+    int isEndInit; /* 0x18: 1 = the texture is ready */
     /* size 0x1C */
 };
 
-/* The black bars of a scene, the name of the battle and the black picture between two scenes. */
+/* The black bars of a cutscene, the name of the battle and the black screen between two cutscenes. */
 class cCockpit_CinemaScope : public cCockpitParts
 {
 public:
@@ -81,7 +81,7 @@ public:
     void act_BlackOut();
     virtual void move();
     void move_BlackOut();
-    /* data: the texture. The functions ..._init() and ...ON() return 0 when it is not the time for them. */
+    /* data: the texture. The functions ..._init() and ...ON() return 0 if they cannot be used at this moment. */
     int EvName_init(void *data, u32 fileNo);
     int EvName_isEndInit();
     int EvNameON();
@@ -124,7 +124,7 @@ public:
     }
     void SetFlgUseOtherTex(bool isUse) { flgUseOtherTex = isUse; }
 
-    /* cActionCtrl::action of the three with a texture. */
+    /* cActionCtrl::action of the three parts with a texture. */
     enum
     {
         ACTION_LOAD = 7,
@@ -144,18 +144,18 @@ public:
     };
 
     cActionTex scopeAction;       /* 0x120 */
-    cActionTex evAction;          /* 0x13C: the picture in the bars */
+    cActionTex evAction;          /* 0x13C: the image in the bars */
     cActionTex evNameAction;      /* 0x158 */
     cActionCtrl blackOutAction;   /* 0x174 */
     PolyData poly[POLY_MAX];      /* 0x190 */
-    Action3 blackOutIn;           /* 0x610: from here on the work data, getWorkSize() bytes */
+    Action3 blackOutIn;           /* 0x610: start of the work data, getWorkSize() bytes */
     Action3 blackOutOut;          /* 0x680 */
     u8 field_0x6f0[0x10];         /* 0x6F0: not used */
     VEC evNameRect[2];            /* 0x700: the two lines */
     u8 field_0x720[0x20];         /* 0x720: not used */
     cIdPoly4F *topPoly;           /* 0x740 */
     cIdPoly4F *bottomPoly;        /* 0x744 */
-    cLoadAsync evLoad;            /* 0x748: loads nothing any more, like evNameLoad */
+    cLoadAsync evLoad;            /* 0x748: no longer loads anything, like evNameLoad */
     void *evTex;                  /* 0x760 */
     u32 evTexFileNo;              /* 0x764 */
     int flgUseOtherTex;           /* 0x768 */
@@ -169,10 +169,10 @@ public:
     cIdPoly4FT *edgePoly2;        /* 0x79C */
     cIdPoly4FT *edgePoly3;        /* 0x7A0 */
     Action3 *blackOut;            /* 0x7A4: blackOutIn or blackOutOut */
-    cIdPoly4FT *blackCurtain;     /* 0x7A8: another one behind the bars */
+    cIdPoly4FT *blackCurtain;     /* 0x7A8: a second curtain, behind the bars */
     f32 blackOutTime;             /* 0x7AC */
     VEC whiteOutColor;            /* 0x7B0 */
-    int isBlackOutEnd;            /* 0x7C0: the curtain goes when the action is over */
+    int isBlackOutEnd;            /* 0x7C0: 1 = the curtain is hidden when the action has ended */
     u16 msgNo;                    /* 0x7C4 */
     int isMsg;                    /* 0x7C8 */
     /* size 0x7D0 */
@@ -225,7 +225,7 @@ public:
     int getPolyNum_esc() { return 0; }
     int getWorkSize_esc() { return 1; }
 
-    /* What it does, cActionCtrl::action. */
+    /* cActionCtrl::action */
     enum
     {
         ACTION_LOAD_TEX0 = 7,
@@ -238,7 +238,7 @@ public:
     {
         FILE_NONE = -1
     };
-    /* Nothing is read from a file for this part: the looks are in global_SettingEventData(). */
+    /* This part has no data in a file: its appearance is set in global_SettingEventData(). */
     struct NO_DATA
     {
     };
@@ -264,7 +264,7 @@ public:
     /* size 0x200 */
 };
 
-/* The task that the player gets in the middle of a battle. */
+/* The mission that the player gets during a battle. */
 class cCockpit_MissionPanel : public cCockpitParts
 {
 public:
@@ -294,7 +294,7 @@ public:
     virtual int getPolyNum() { return 3; }
     virtual int getWorkSize() { return 336; }
 
-    /* What it does, cActionCtrl::action. */
+    /* cActionCtrl::action */
     enum
     {
         ACTION_LOAD = 7,
@@ -304,11 +304,11 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_START = 1, /* the sign that a button goes on, blinks */
+        POLY_START = 1, /* the blinking prompt to press a button */
         POLY_BACK = 2,
         POLY_MAX = 3
     };
-    /* The effects that are hidden as long as the panel is shown. */
+    /* The effects that are hidden while the panel is shown. */
     enum
     {
         EFFECT_0 = 1195,
@@ -318,7 +318,7 @@ public:
     };
 
     PolyData poly[POLY_MAX]; /* 0x120 */
-    Action3 panel;           /* 0x2D0: from here on the work data, getWorkSize() bytes */
+    Action3 panel;           /* 0x2D0: start of the work data, getWorkSize() bytes */
     Action3 field_0x340;     /* 0x340: not used */
     Action3 start;           /* 0x3B0 */
     int endInit;             /* 0x420 */
@@ -359,7 +359,7 @@ public:
     virtual int getPolyNum() { return 1; }
     virtual int getWorkSize() { return 336; }
 
-    /* What it does, cActionCtrl::action. */
+    /* cActionCtrl::action */
     enum
     {
         ACTION_LOAD = 7,
@@ -373,10 +373,10 @@ public:
     };
     enum
     {
-        DOOR_TEX_FILE = 212, /* the first file */
+        DOOR_TEX_FILE = 212, /* number of the first file */
         DOOR_TEX_MAX = 51
     };
-    /* A picture of two halves: where they are and when they come. */
+    /* An image of two halves: their positions and the times at which they appear. */
     struct HALF_TIME
     {
         f32 time0;
@@ -384,7 +384,7 @@ public:
     };
 
     PolyData poly[POLY_MAX]; /* 0x120 */
-    VEC rect0[2];            /* 0x1B0: from here on the work data, getWorkSize() bytes */
+    VEC rect0[2];            /* 0x1B0: start of the work data, getWorkSize() bytes */
     VEC rect1[2];            /* 0x1D0 */
     VEC rectSwap[2];         /* 0x1F0 */
     VEC rectJoin[2];         /* 0x210 */
@@ -408,19 +408,19 @@ public:
     /* size 0x460 */
 };
 
-/* A picture of an event: how it comes, stays and goes. */
+/* An image of an event: how it appears, stays and disappears. */
 struct EventPoly
 {
     Action3 action;     /* 0x00 */
     VEC uv;             /* 0x70 */
     cActionCtrl ctrl;   /* 0x80 */
-    f32 delay;          /* 0x94: frames until it begins */
-    int isHiddenAtEnd;  /* 0x98: not drawn any more after the action */
+    f32 delay;          /* 0x94: frames before it starts */
+    int isHiddenAtEnd;  /* 0x98: 1 = not drawn after the action */
     u32 blendType;      /* 0x9C: cIdObject::BLEND */
     /* size 0xA0 */
 };
 
-/* The pictures of an event. The first one is the background. */
+/* The images of an event. The first one is the background. */
 class Work_EventBase
 {
 public:
@@ -429,7 +429,7 @@ public:
     virtual int getPolyNum() = 0;
     virtual void setEventPolyPtr() = 0;
 
-    EventPoly *poly; /* 0x0: those of the event */
+    EventPoly *poly; /* 0x0: the images of the event */
     /* 0x4: virtual table */
     /* size 0x8 */
 };
@@ -503,7 +503,7 @@ public:
     /* size 0x150 */
 };
 
-/* The textures of the events of a player. */
+/* The textures for the events of a player. */
 struct EVENT_TEX
 {
     int bg;         /* 0x00 */
@@ -515,7 +515,7 @@ struct EVENT_TEX
 
 enum
 {
-    EVENT_TEX_FILE = 84, /* the first file */
+    EVENT_TEX_FILE = 84, /* number of the first file */
     EVENT_TEX_NUM = 5
 };
 
@@ -526,7 +526,7 @@ extern Work_PlayerLose f_Event_PlayerLose; /* 0x3CC5E0 */
 
 EVENT_TEX getEventTexCode(u32 no);
 void global_SettingEventData();
-/* start changes to end in time frames, after delay frames. Returns cActionCtrl::ACTION. */
+/* Changes start to end in time frames, after delay frames. Returns cActionCtrl::ACTION. */
 int Action_1frame(f32 frame, ActionPeace *out, f32 delay, ActionPeace *start, f32 time, ActionPeace *end);
 
 #endif

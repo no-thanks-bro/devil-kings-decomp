@@ -29,9 +29,9 @@ public:
         rno2 = 0;
     }
 
-    u8 kageNo;           /* 0xB80: which of the three doubles */
-    s16 spAng;           /* 0xB82: its place in the circle of the super combo, in degrees */
-    f32 spDist;          /* 0xB84: and how wide the circle is */
+    u8 kageNo;           /* 0xB80: number of the double, 0 to 2 */
+    s16 spAng;           /* 0xB82: its angle on the circle of the super combo, in degrees */
+    f32 spDist;          /* 0xB84: radius of the circle */
     /* size 0xB90 */
 };
 

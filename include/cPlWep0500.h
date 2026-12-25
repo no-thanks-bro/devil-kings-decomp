@@ -25,7 +25,7 @@ public:
     }
 
     int effTime;         /* 0xB80: frames, for the sparks */
-    int effOn;           /* 0xB84: the effects of the weapon are there, not those of an event */
+    int effOn;           /* 0xB84: 1 = the normal effects of the weapon are active, not those of an event */
     /* size 0xB90 */
 };
 

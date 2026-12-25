@@ -42,12 +42,12 @@ public:
         MOT_DATA_MAX = 1,
         POS_DATA_MAX = 1
     };
-    /* What the player did a moment ago: a double does it now. */
+    /* A past action of the player that a double repeats now. */
     struct MOT_DATA
     {
         int motionNo; /* 0x0 */
         int flag;  /* 0x4: _Motion::FLAG_... */
-        s8 timer;  /* 0x8: frames until it begins, 0 = nothing here */
+        s8 timer;  /* 0x8: frames until it starts, 0 = empty */
         u8 field_0x09; /* 0x09: only set to 0 */
     };
     struct POS_DATA
@@ -58,22 +58,22 @@ public:
         int attackStep; /* 0x18 */
     };
 
-    u8 bunshinNo;                   /* 0xB80: which of the three doubles */
-    s8 delay;                       /* 0xB81: how many frames it is behind the player */
-    int preMotNo;                   /* 0xB84: the motion of the player in the last frame */
-    u8 posSetNo;                    /* 0xB88: the place in posData that is written next */
-    u8 posGetNo;                    /* 0xB89: and read next */
+    u8 bunshinNo;                   /* 0xB80: number of the double, 0 to 2 */
+    s8 delay;                       /* 0xB81: number of frames it is behind the player */
+    int preMotNo;                   /* 0xB84: the motion of the player in the previous frame */
+    u8 posSetNo;                    /* 0xB88: index in posData for the next write */
+    u8 posGetNo;                    /* 0xB89: index in posData for the next read */
     s8 posSetTimer;                 /* 0xB8A */
     s8 posGetTimer;                 /* 0xB8B */
     MOT_DATA motData[MOT_DATA_MAX]; /* 0xB8C */
     POS_DATA posData[POS_DATA_MAX]; /* 0xBA0 */
-    f32 appX;                       /* 0xBC0: how far from the player it is while it appears */
+    f32 appX;                       /* 0xBC0: distance from the player while it appears */
     f32 appZ;                       /* 0xBC4 */
     f32 appSpeed;                   /* 0xBC8 */
     s16 appTimer;                   /* 0xBCC */
     u8 appStep;                     /* 0xBCE */
-    s16 spAng;                      /* 0xBD0: its place in the circle of the super combo, in degrees */
-    f32 spDist;                     /* 0xBD4: and how wide the circle is */
+    s16 spAng;                      /* 0xBD0: its angle on the circle of the super combo, in degrees */
+    f32 spDist;                     /* 0xBD4: radius of the circle */
     /* size 0xBE0 */
 };
 

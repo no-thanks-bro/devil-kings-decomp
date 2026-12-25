@@ -46,7 +46,7 @@ public:
         CK_RYUHA5 = 0x1, /* special attack 5 is running: his doubles are there */
         CK_RYUHA4 = 0x2, /* the whirlwind of special attack 4 is there */
         CK_RYUHA0 = 0x4, /* the second attack: its effects are on the arm */
-        CK_CHAIN = 0x8, /* the chains are drawn */
+        CK_CHAIN = 0x8, /* the chains are visible */
         CK_WEP_EFF_L = 0x10, /* the effect of each weapon */
         CK_WEP_EFF_R = 0x20,
         CK_WEP_EFF_EVENT_L = 0x40, /* the same in a cutscene */

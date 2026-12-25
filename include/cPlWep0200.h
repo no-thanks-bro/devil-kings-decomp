@@ -27,7 +27,7 @@ public:
         rno2 = 0;
     }
 
-    f32 attackPlPartsNo[8]; /* 0xB80: r0_ATK1: the part of the player that strikes in place of the weapon */
+    f32 attackPlPartsNo[8]; /* 0xB80: r0_ATK1: the joint of the player that hits instead of the weapon */
     /* size 0xBA0 */
 };
 

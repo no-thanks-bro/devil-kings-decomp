@@ -4,7 +4,7 @@
 #include "Damage.h"
 #include "RoomBase.h"
 
-/* The officer of gate 0 is beaten before it breaks: it stays closed for now. */
+/* The captain of gate 0 is defeated before it breaks: it stays closed for now. */
 class cR004_Ev05 : public cREvt
 {
 public:
@@ -20,7 +20,7 @@ public:
     virtual void Event_End();
 };
 
-/* A scene shows how the enemies break the gate; DOOR0 opens it. */
+/* A cutscene shows how the enemies break the gate; DOOR0 opens it. */
 class cR004_DOOR0_DEMO : public cREvt
 {
 public:
@@ -78,7 +78,7 @@ public:
     virtual void Event_End();
 };
 
-/* Enough commanders are beaten: the gates that are still closed open too. */
+/* Enough commanders are defeated: the gates that are still closed open too. */
 class cR004_BOSS_READY : public cREvt
 {
 public:
@@ -96,7 +96,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* Mouri is beaten. */
+/* Mouri is defeated. */
 class cR004_EMDIE09 : public cREvt
 {
 public:
@@ -104,8 +104,8 @@ public:
     virtual void Event_End();
 };
 
-/* The flooded castle of Takamatsu with its great cogwheels. The friends hold three gates, which Mouri's armies break one
- * after the other; when six of his officers are beaten he comes himself. */
+/* The flooded castle of Takamatsu with its great cogwheels. The allies hold three gates, which Mouri's armies break
+   one after another; when six of his captains are defeated, he comes himself. */
 class r004 : public RoomBase
 {
 public:
@@ -126,7 +126,7 @@ public:
     enum
     {
         BIG_GEAR_NUM = 8,
-        BIG_GEAR_PARTS_NUM = 2, /* two wheels that turn against each other, parts 1 and 2 of the model */
+        BIG_GEAR_PARTS_NUM = 2, /* two wheels that rotate in opposite directions, joints 1 and 2 of the model */
         SMALL_GEAR_NUM = 18,
         EM_NUM = 9
     };
@@ -159,26 +159,26 @@ public:
         FLAG_BOSS_DIE = 9,
         FLAG_BOSS_READY = 14,
         FLAG_EVT_BOSS_SET = 15,
-        FLAG_DOOR_0_MSG = 10,     /* the friends warn: the gate will not hold for long */
+        FLAG_DOOR_0_MSG = 10,     /* the allies warn that the gate will not hold for long */
         FLAG_DOOR_1_MSG = 11,
         FLAG_DOOR_2_MSG = 12,
-        FLAG_EM_DIE_ENOUGH = 17,  /* so many officers are beaten that Mouri comes */
+        FLAG_EM_DIE_ENOUGH = 17,  /* enough captains are defeated: Mouri comes */
         FLAG_BOSS_SET = 19,
-        FLAG_EM_DIE = 26,         /* 26 to 34: an officer was beaten */
-        FLAG_START_MSG = 35,      /* the panel follows as soon as the message at the start was shown */
-        FLAG_GAUGE = 36,          /* the gauge shows how many officers are left */
+        FLAG_EM_DIE = 26,         /* 26 to 34: a captain was defeated */
+        FLAG_START_MSG = 35,      /* the panel follows as soon as the message at the start has been shown */
+        FLAG_GAUGE = 36,          /* the gauge shows the number of captains left */
         FLAG_DOOR_0_OPEN = 37,
         FLAG_DOOR_1_OPEN = 38,
         FLAG_DOOR_2_OPEN = 39,
         FLAG_DOOR_0_NAVI = 40,    /* the map shows the gate as open */
         FLAG_DOOR_1_NAVI = 41,
         FLAG_DOOR_2_NAVI = 42,
-        FLAG_NAVI_UNIT_0 = 43,    /* one army after the other begins to blink on the map */
+        FLAG_NAVI_UNIT_0 = 43,    /* the armies start to blink on the map one after another */
         FLAG_NAVI_UNIT_1 = 44,
         FLAG_NAVI_UNIT_2 = 45,
         FLAG_NAVI_UNIT_3 = 46,
         FLAG_NAVI_UNIT_4 = 47,
-        FLAG_BIG_GEAR_SE = 48,    /* the great wheels have been heard since they last turned round */
+        FLAG_BIG_GEAR_SE = 48,    /* the sound of the great wheels was played since they last reversed */
         FLAG_PANEL = 49,          /* the panel at the start is shown */
         FLAG_DOOR_0_UNIT = 50,    /* the army behind the gate appears on the map as soon as its message is shown */
         FLAG_DOOR_1_UNIT = 51,
@@ -190,11 +190,11 @@ private:
     /* A cogwheel. */
     struct GEAR
     {
-        MTX mat;   /* 0x00: before it turns */
+        MTX mat;   /* 0x00: its matrix before the rotation */
         f32 angle; /* 0x40 */
     };
 
-    /* Turns v around the upright axis. An angle of half a turn or more loses half a turn, not a whole one. */
+    /* Rotates v around the vertical axis. An angle of half a turn or more loses half a turn, not a whole one. */
     void rotVector(f32 *out, f32 *v, f32 angle)
     {
         MTX mat;
@@ -217,7 +217,7 @@ private:
     }
 
     static int m_bigGearEvtNoTbl[BIG_GEAR_NUM];     /* their models */
-    static VEC m_bigGearPosTbl[];                   /* where they are heard; the end is POS_END */
+    static VEC m_bigGearPosTbl[];                   /* the positions of their sounds; the end is POS_END */
     static int m_smallGearEvtNoTbl[SMALL_GEAR_NUM];
     static VEC m_smallGearPosTbl[];
     static VEC m_gateIconPosTbl[4];                 /* the closed gates on the map */
@@ -239,7 +239,7 @@ private:
     cR004_DOOR_NAVI evDoorNavi;                /* 0xF40 */
     ATK_CK_WORK bigGearAtk;                    /* 0xF70 */
     ATK_CK_WORK smallGearAtk;                  /* 0xFA8 */
-    f32 bigGearSpeedMax;                       /* 0xFE0: the speed swings between two values */
+    f32 bigGearSpeedMax;                       /* 0xFE0: the speed oscillates between two values */
     f32 smallGearSpeedMax;                     /* 0xFE4 */
     f32 bigGearSpeedMin;                       /* 0xFE8 */
     f32 smallGearSpeedMin;                     /* 0xFEC */
@@ -247,9 +247,9 @@ private:
     f32 smallGearAccel;                        /* 0xFF4 */
     f32 bigGearSpeed;                          /* 0xFF8 */
     f32 smallGearSpeed;                        /* 0xFFC */
-    u32 stageSeTimer;                          /* 0x1000: where the cycle of the sound was in the last frame */
+    u32 stageSeTimer;                          /* 0x1000: position in the cycle of the sound in the previous frame */
     u32 smallGearSeTimer;                      /* 0x1004 */
-    cEmGroupInfo::EM_INFO *emInfo[EM_NUM];     /* 0x1008: the officers that count */
+    cEmGroupInfo::EM_INFO *emInfo[EM_NUM];     /* 0x1008: the captains that count */
 };
 
 #endif

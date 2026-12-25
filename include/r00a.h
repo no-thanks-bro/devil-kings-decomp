@@ -3,7 +3,7 @@
 
 #include "RoomBase.h"
 
-/* The officer of the gate is beaten: it opens. */
+/* The captain of the gate is defeated: it opens. */
 class cEv00a_OpenGate02 : public cREvt
 {
 public:
@@ -23,7 +23,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* Akechi is beaten. */
+/* Akechi is defeated. */
 class cEv00a_BossDie : public cREvt
 {
 public:
@@ -32,7 +32,7 @@ public:
     virtual void Event_End();
 };
 
-/* For the end every part of the castle is drawn again. */
+/* For the ending every part of the castle is drawn again. */
 class cEv00a_Win : public cREvt
 {
 public:
@@ -41,7 +41,7 @@ public:
     virtual void Event_End();
 };
 
-/* The officer of the gate is beaten: ten seconds later new units come. */
+/* The captain of the gate is defeated: ten seconds later new units come. */
 class cEv00a_Destroy01_A : public cREvt
 {
 public:
@@ -56,7 +56,7 @@ public:
     virtual void Event_End();
 };
 
-/* The same for another officer. */
+/* The same for another captain. */
 class cEv00a_Destroy06_A : public cREvt
 {
 public:
@@ -79,7 +79,7 @@ public:
     virtual void Event_End();
 };
 
-/* The burning castle where Akechi waits. Fires and models are only there in the part where the player is. */
+/* The burning castle where Akechi waits. Fires and models exist only in the part where the player is. */
 class r00a : public RoomBase
 {
 public:
@@ -114,12 +114,12 @@ public:
         FLAG_MSG_0 = 8,       /* the messages of Akechi, after one, three and five minutes */
         FLAG_MSG_1 = 9,
         FLAG_MSG_2 = 10,
-        FLAG_HIT = 16,        /* 16 to 27: one for each place that the player passes */
+        FLAG_HIT = 16,        /* 16 to 27: one for each trigger point that the player passes */
         FLAG_HIT_3 = 19,      /* from this one on fewer enemies are drawn */
-        FLAG_EFF = 32,        /* 32 to 39: one for each group of effects: it burns */
+        FLAG_EFF = 32,        /* 32 to 39: one for each group of effects: it is burning */
         FLAG_DISP_FRONT = 48, /* the player goes to the front, or back into the castle */
         FLAG_DISP_CASTLE = 49,
-        FLAG_EFF_OFF = 50,    /* put out the fire for an event, light it again */
+        FLAG_EFF_OFF = 50,    /* puts out the fire for an event, and lights it again */
         FLAG_EFF_ON = 51
     };
     enum
@@ -131,15 +131,15 @@ public:
     enum MDL
     {
         MDL_GATE = 0,
-        MDL_GATE_WALL = 1, /* always hidden: the place of the wall on the map */
+        MDL_GATE_WALL = 1, /* always hidden: the position of the wall on the map */
         MDL_GATE_OPEN = 2,
         /* the player passes them */
         MDL_HIT = 6, /* 6 to 17: FLAG_HIT */
         MDL_HIT_FRONT = 20,
         MDL_HIT_CASTLE = 21,
-        MDL_FRONT = 50, /* seen from the front of the castle */
+        MDL_FRONT = 50, /* visible from the front of the castle */
         MDL_FRONT_END = 68,
-        MDL_CASTLE = 70, /* seen from inside */
+        MDL_CASTLE = 70, /* visible from inside */
         MDL_CASTLE_END = 77
     };
 
@@ -147,7 +147,7 @@ public:
     {
         SQUARE_FAR_0 = 0,
         SQUARE_NEAR = 1,
-        SQUARE_FAR_1 = 2, /* what is left of it around SQUARE_NEAR */
+        SQUARE_FAR_1 = 2, /* the remaining cells around SQUARE_NEAR */
         SQUARE_NUM = 3
     };
 

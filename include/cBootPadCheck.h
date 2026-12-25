@@ -27,7 +27,7 @@ public:
 
     cBootPadCheck();
     virtual ~cBootPadCheck();
-    virtual int execute(); /* 1 = it is over */
+    virtual int execute(); /* 1 = finished */
     virtual void toRelease() { step = STEP_RELEASE; }
     virtual void init();
     virtual void main();

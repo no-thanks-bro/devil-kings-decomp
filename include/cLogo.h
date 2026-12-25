@@ -4,7 +4,7 @@
 #include "cIdBase.h"
 #include "cIdPoly4FT.h"
 
-/* The three pictures with the names of the companies. */
+/* The three images with the logos of the companies. */
 class cLogo : public cIdBase
 {
 public:
@@ -33,7 +33,7 @@ public:
 
     cLogo();
     virtual ~cLogo();
-    virtual int execute(); /* 1 = it is over */
+    virtual int execute(); /* 1 = finished */
     virtual void toRelease() { step = STEP_RELEASE; }
     virtual void init();
     virtual void main();
@@ -43,7 +43,7 @@ public:
     int step;                   /* 0x530: STEP */
     u32 moveStep;               /* 0x534: MOVE */
     cIdPoly4FT *logo[LOGO_NUM]; /* 0x538 */
-    f32 fadeSpeed;              /* 0x544: for each frame, below 0 when it gets darker */
+    f32 fadeSpeed;              /* 0x544: per frame, negative when the image gets darker */
     VEC rgba;                   /* 0x550 */
     int waitFrame;              /* 0x560 */
     /* size 0x570 */

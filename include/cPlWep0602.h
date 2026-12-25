@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The other thing that cPl06 holds in its left hand: the sheath with the weapon in it (GUESS). */
+/* The other object in the left hand of cPl06: the sheath with the weapon in it (GUESS). */
 class cPlWep0602 : public cPlWep
 {
 public:

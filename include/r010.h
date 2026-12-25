@@ -12,8 +12,8 @@ public:
     virtual void Event_End();
 };
 
-/* The night attack on Shingen's castle: two doors must be held for four minutes. Every wave of enemies goes to both of
- * them; a gauge shows how much the doors still bear. */
+/* The night attack on Shingen's castle: two doors must be held for four minutes. Every wave of enemies attacks both
+   of them; a gauge shows how much the doors can still withstand. */
 class r010 : public RoomBase
 {
 public:
@@ -48,23 +48,23 @@ public:
     enum FLAG
     {
         FLAG_END = 0,         /* starts the event */
-        FLAG_DOOR_HIT = 2,    /* the messages about the doors were called */
+        FLAG_DOOR_HIT = 2,    /* the messages about the doors were requested */
         FLAG_DOOR_HALF = 3,
         FLAG_DOOR_BROKEN = 4,
         FLAG_DOOR_LAST = 5,
         FLAG_TIME_END = 6,    /* the doors have held */
         FLAG_BGM = 7,         /* the music has changed: a door is broken */
-        FLAG_PANEL = 8,       /* the panel at the start was called */
+        FLAG_PANEL = 8,       /* the panel at the start was requested */
         FLAG_WAVE = 9         /* 9 to 16: the next enemies come as soon as their message is shown */
     };
 
 private:
     cEv010_END evEnd;        /* 0x290 */
-    u32 doorState[DOOR_NUM]; /* 0x2C0: 0 = whole, one more for each message */
+    u32 doorState[DOOR_NUM]; /* 0x2C0: 0 = undamaged, 1 more for each message */
     VEC doorPos[DOOR_NUM];   /* 0x2D0 */
-    int timer;               /* 0x2F0: only counted, Stage_timer is used */
-    int voiceNo;             /* 0x2F4: the next one of VOICE_NUM */
-    int doorHp;              /* 0x2F8: of both doors together */
+    int timer;               /* 0x2F0: only counted; Stage_timer is used instead */
+    int voiceNo;             /* 0x2F4: number of the next voice, below VOICE_NUM */
+    int doorHp;              /* 0x2F8: health of both doors together */
 };
 
 #endif

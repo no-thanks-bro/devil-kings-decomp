@@ -15,7 +15,7 @@ public:
     void print(int x, int y);
     void clear();
 
-    u32 kind;            /* 0x00: GUESS: which part of the program it came from; only stored */
+    u32 kind;            /* 0x00: GUESS: the part of the program that sent it; only stored */
     u8 color;            /* 0x04: of eprintf() */
     u8 field_0x05[0x3];  /* 0x05: not used */
     char text[TEXT_MAX]; /* 0x08 */
@@ -23,7 +23,7 @@ public:
     /* size 0x4C */
 };
 
-/* Messages of the program for the developers: the last lines are shown on the screen for a while. */
+/* The messages of the program for the developers: the last lines are shown on the screen for a while. */
 class cLog
 {
 public:
@@ -33,18 +33,18 @@ public:
     };
     enum LOG_FLAG
     {
-        LOG_REPEATED = 1 /* the last line came again */
+        LOG_REPEATED = 1 /* the last line was repeated */
     };
     /* How a message is added (mode). */
     enum LOG_MODE
     {
-        LOG_NO_DISP = 1,        /* does not bring the log onto the screen */
-        LOG_REPEAT_NO_DISP = 2, /* not when it is the same as the last one */
-        LOG_NO_PRINT = 4        /* does not go to the developers' PC */
+        LOG_NO_DISP = 1,        /* does not make the log visible */
+        LOG_REPEAT_NO_DISP = 2, /* ignored if it is the same as the last one */
+        LOG_NO_PRINT = 4        /* is not sent to the developers' PC */
     };
     enum
     {
-        LOG_ALWAYS = 0xFF, /* dispTime: it stays on the screen */
+        LOG_ALWAYS = 0xFF, /* dispTime: the log stays visible */
         LOG_COLOR_WARN = 0,
         LOG_COLOR_ERR = 6
     };
@@ -62,20 +62,20 @@ public:
     void disp();
     int dispLineNum(s16 x, s16 y);
     int on(u8 time);
-    /* Goes back to older lines (step above 0) or forward again. */
+    /* Scrolls to older lines (step above 0) or to newer ones. */
     int scrSet(s8 step);
     cLogWork *add(u32 mode, u32 kind, const char *format, char *args);
 
     u8 flag;                 /* 0x00: LOG_FLAG */
-    u8 markX;                /* 0x01: a mark that moves when the last line came again */
+    u8 markX;                /* 0x01: a mark that moves when the last line is repeated */
     u8 field_0x02[0x4];      /* 0x02: not used */
-    u8 dispTime;             /* 0x06: frames until the log goes from the screen */
-    u8 now;                  /* 0x07: the last line */
-    u8 time;                 /* 0x08: how long a message stays on the screen */
-    u8 lineNum;              /* 0x09: how many lines are shown */
+    u8 dispTime;             /* 0x06: frames until the log disappears */
+    u8 now;                  /* 0x07: index of the last line */
+    u8 time;                 /* 0x08: frames for which a message stays on the screen */
+    u8 lineNum;              /* 0x09: number of visible lines */
     s16 x;                   /* 0x0A */
     s16 y;                   /* 0x0C */
-    u8 scroll;               /* 0x0E: so many lines back */
+    u8 scroll;               /* 0x0E: number of lines scrolled back */
     cLogWork line[LINE_MAX]; /* 0x10 */
     /* size 0x1DC0 */
 };

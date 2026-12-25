@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The two weapons of cPl15; subKind 1: a piece of armor of its style 5. */
+/* The two weapons of cPl15; subKind 1: a piece of armour of special attack 5. */
 class cPlWep1500 : public cPlWep
 {
 public:
@@ -28,7 +28,7 @@ public:
         rno2 = 0;
     }
 
-    u8 armorNo;          /* 0xB80: which of the four pieces */
+    u8 armorNo;          /* 0xB80: number of the piece, 0 to 3 */
     /* size 0xB90 */
 };
 

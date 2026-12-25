@@ -10,12 +10,12 @@ class ATK_CK_WORK;
 class cPlWep1300 : public cPlWep
 {
 public:
-    enum /* subKind: what it is */
+    enum /* subKind */
     {
         KIND_WEP = 0,
-        KIND_MODE = 1,  /* changes its form with the mode of the player */
-        KIND_SP = 2,    /* seen only in the super combo */
-        KIND_SHIELD = 3 /* one of four that circle around him in the mode of the forest */
+        KIND_MODE = 1,  /* changes its shape with the mode of the player */
+        KIND_SP = 2,    /* visible only in the super combo */
+        KIND_SHIELD = 3 /* one of the shields that circle around him in the forest mode */
     };
 
     cPlWep1300();
@@ -45,9 +45,9 @@ public:
     s16 shieldNo;        /* 0xB80 */
     s8 mode;             /* 0xB82: 0 = none, 1 to 4 = wind, forest, fire, mountain */
     s8 modeOld;          /* 0xB83 */
-    s8 offence;          /* 0xB84: the player runs or gets out of the way: the fire is held in another way */
+    s8 offence;          /* 0xB84: 1 = the player runs or dodges: the fire is held differently */
     f32 spScale;         /* 0xB88 */
-    int eventMotionNo;   /* 0xB8C: where it goes on after a scene */
+    int eventMotionNo;   /* 0xB8C: the motion with which it continues after a cutscene */
     f32 eventFrame;      /* 0xB90 */
     int eventMotionFlag; /* 0xB94 */
     u8 eventRno1;        /* 0xB98 */

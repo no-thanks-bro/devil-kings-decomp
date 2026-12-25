@@ -7,16 +7,16 @@
 
 class ATK_CK_WORK;
 
-/* The things that come in the style 3 of cPl03; subKind: which one. */
+/* The objects that appear in special attack 3 of cPl03; subKind: the number of the object. */
 class cPlWep0307 : public cPlWep
 {
 public:
-    /* ownMotion: how far it is; ownMotionTime counts its motions */
+    /* ownMotion: its state; ownMotionTime counts its motions */
     enum
     {
-        CHAOS_FULL = 1, /* he has beaten an enemy for it */
-        CHAOS_END = 2,  /* it goes away */
-        CHAOS_HIT = 4,  /* its last motion is over: a full one hits now */
+        CHAOS_FULL = 1, /* he has defeated an enemy for it */
+        CHAOS_END = 2,  /* it disappears */
+        CHAOS_HIT = 4,  /* its last motion has ended: a full one hits now */
         CHAOS_DONE = 8
     };
 

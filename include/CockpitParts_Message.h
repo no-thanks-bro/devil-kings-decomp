@@ -37,7 +37,7 @@ public:
     virtual int getWorkSize() { return 2224; }
     void setDrawMessage(bool drawMessage_) { drawMessage = drawMessage_; }
 
-    /* What it does, cActionCtrl::action. */
+    /* cActionCtrl::action */
     enum
     {
         ACTION_FACE_IN = 7,
@@ -51,18 +51,18 @@ public:
         POLY_FACE_BASE = 1,
         POLY_FACE = 2,
         POLY_NAME = 3,
-        POLY_4 = 4, /* belongs to no picture, like the next one */
+        POLY_4 = 4, /* used by no image, like the next one */
         POLY_5 = 5,
         POLY_WINDOW = 6,
         POLY_MAX = 7
     };
     enum
     {
-        FACE_ENEMY_TOP = 10,  /* the numbers of faces: from here on those of the stage, before it those of the player */
+        FACE_ENEMY_TOP = 10,  /* the numbers of the faces: from here on those of the stage, below it those of the player */
         FACE_ENEMY_LAST = 14,
-        VOICE_TIME_MAX = 1200 /* a voice that does not end does not hold up the text for longer */
+        VOICE_TIME_MAX = 1200 /* frames after which the text no longer waits for the end of a voice */
     };
-    /* GUESS: the faces of the player and of the stage as they are in the textures; only getFaceTex() reads them, which nobody calls. */
+    /* GUESS: the faces of the player and of the stage, as they are arranged in the textures; read only by getFaceTex(), which is never called. */
     struct FACE_TEX
     {
         TEX tex;   /* 0x00 */
@@ -83,7 +83,7 @@ public:
     cActionCtrl action1E8;     /* 0x1E8 */
     cActionCtrl action1FC;     /* 0x1FC */
     PolyData poly[POLY_MAX];   /* 0x210 */
-    VEC faceRect;              /* 0x600: from here on the work data, getWorkSize() bytes */
+    VEC faceRect;              /* 0x600: start of the work data, getWorkSize() bytes */
     u8 field_0x610[0x10];      /* 0x610: not used */
     VEC nameRect;              /* 0x620 */
     u8 field_0x630[0x20];      /* 0x630: not used */
@@ -94,7 +94,7 @@ public:
     Action3 textIn;            /* 0x880 */
     Action3 faceMove;          /* 0x8F0 */
     u8 field_0x960[0x250];     /* 0x960: not used */
-    VEC plColor;               /* 0xBB0: of the window when someone of the player's side speaks */
+    VEC plColor;               /* 0xBB0: of the window when someone on the player's side speaks */
     VEC emColor;               /* 0xBC0 */
     TEX emFaceTex[6];          /* 0xBD0 */
     TEX plNameTex[6];          /* 0xC90 */
@@ -105,14 +105,14 @@ public:
     cIdPoly4FT *windowPoly;    /* 0xF98 */
     FACE_TEX faceTex[2];       /* 0xFA0 */
     MsgInfo *msgInfo;          /* 0x1080: 0 = no message */
-    MsgType0 speaker;          /* 0x1084: of the page, or the last one that had any */
+    MsgType0 speaker;          /* 0x1084: the speaker of the page, or the last one if the page has none */
     s16 msgNo;                 /* 0x108A */
     s16 pageNo;                /* 0x108C */
-    s16 voiceChara;            /* 0x108E: the voice that is to end before the next page, -1 = none */
+    s16 voiceChara;            /* 0x108E: the character whose voice must end before the next page, -1 = none */
     s16 voiceNo;               /* 0x1090 */
     bool voiceEffect;          /* 0x1094 */
     int drawMessage;           /* 0x1098 */
-    f32 pageTime;              /* 0x109C: frames since the page began */
+    f32 pageTime;              /* 0x109C: frames since the start of the page */
     /* size 0x10A0 */
 };
 
@@ -138,7 +138,7 @@ public:
     virtual int getWorkSize() { return 304; }
     void setDrawMessage(bool drawMessage_) { drawMessage = drawMessage_; }
 
-    /* What it does, cActionCtrl::action of action. */
+    /* cActionCtrl::action of action. */
     enum
     {
         ACTION_TEXT = 7
@@ -162,9 +162,9 @@ public:
     cActionCtrl inAction;    /* 0x134 */
     cActionCtrl outAction;   /* 0x148 */
     PolyData poly[POLY_MAX]; /* 0x160 */
-    Action3 in;              /* 0x310: from here on the work data, getWorkSize() bytes */
+    Action3 in;              /* 0x310: start of the work data, getWorkSize() bytes */
     Action3 out;             /* 0x380 */
-    f32 textX;               /* 0x3F0: added to the middle of the picture */
+    f32 textX;               /* 0x3F0: offset from the centre of the image */
     f32 textY;               /* 0x3F4 */
     VEC backColor;           /* 0x400 */
     VEC color2;              /* 0x410: of the frame, for KIND_2 */
@@ -180,7 +180,7 @@ public:
     /* size 0x460 */
 };
 
-/* An effect of the display that is started again every few frames. */
+/* An effect of the display that is restarted every few frames. */
 class cActSetEffect
 {
 public:

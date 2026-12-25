@@ -264,7 +264,7 @@ public:
     virtual void evtReturn() { setRno01(R0_MOVE, R1_WAIT00); }
     /* The same for a specific kind of enemy; group is the group of the effects. */
     virtual void check_Seq_Original(u32, u32) {}
-    /* For a specific kind of enemy, called when an attack starts and when it staggers. */
+    /* For a specific kind of enemy, called when a hit makes it kneel, fall on its bottom or flinch. */
     virtual void em_original() {}
     virtual void em_kage_set();
     virtual void em_kage_del();

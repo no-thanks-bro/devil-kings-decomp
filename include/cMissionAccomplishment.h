@@ -15,7 +15,7 @@ class cIdPoly4FT;
 class cIdPoly4G;
 class cIdPoly4GT;
 
-/* What is shown when all countries are won: the map with them, the result of each battle, then the ending. */
+/* The screen after the conquest of all territories: the map, the result of each battle, then the ending. */
 class cMissionAccomplishment : public cIdBase
 {
 public:
@@ -51,26 +51,26 @@ public:
     {
         FLASH_MAX = 5,
         TIMING_MAX = 8,
-        TIME_MAX = 8, /* battles of a story */
+        TIME_MAX = 8, /* number of battles in a story */
         SHAKE_MAX = 5,
         BAR_MAX = 6
     };
-    /* The sheets that move */
+    /* The layers that move */
     enum BG_NO
     {
-        BG_MAP = 2,    /* goes down when all countries are his */
-        BG_RESULT = 3, /* the pictures of the list with the battles; below the screen until then */
-        BG_STATUS = 4  /* the parchment "Road to Conquest" and the strength of the character */
+        BG_MAP = 2,    /* moves down when all territories are his */
+        BG_RESULT = 3, /* the images of the list with the battles; below the screen until then */
+        BG_STATUS = 4  /* the parchment "Road to Conquest" and the values of the character */
     };
     /* The colours that flash, flash[]: as in cStageSelect */
     enum FLASH_NO
     {
         FLASH_SELECT = 0,
-        FLASH_ATTACK = 2,   /* the countries of the last battle */
-        FLASH_OWN = 4,      /* all, in his colour */
+        FLASH_ATTACK = 2,   /* the territories of the last battle */
+        FLASH_OWN = 4,      /* all territories, in his colour */
         FLASH_DATA_LORD = 4 /* SSWk::kind: the row of the first lord in FlashColorData */
     };
-    /* SSWk::kind of ss_w_prog_type51(), the rows of ma_numerical_pos_data. 0 to 31: four for each battle, 32 to 35: the same of the sum */
+    /* SSWk::kind of ss_w_prog_type51(), the rows of ma_numerical_pos_data. 0 to 31: four for each battle, 32 to 35: the same for the total */
     enum NUMBER_KIND
     {
         NUMBER_TOTAL_HOUR = 32,
@@ -82,9 +82,9 @@ public:
         NUMBER_LIFE = 38,
         NUMBER_ATTACK = 39,
         NUMBER_DEFENCE = 40,
-        NUMBER_RESULT_LEVEL = 41 /* the level under the battles */
+        NUMBER_RESULT_LEVEL = 41 /* the level below the battles */
     };
-    /* SSWk::kind of ss_w_prog_type07(); before it the six places of the skills */
+    /* SSWk::kind of ss_w_prog_type07(); the smaller values are the six positions of the skills */
     enum FACE_KIND
     {
         KIND_FACE = 8
@@ -92,33 +92,33 @@ public:
     /* timing[], SSWk::kind */
     enum TIMING_KIND
     {
-        TIMING_CONQUEST = 0, /* an effect on each country */
-        TIMING_MAP = 1       /* the map goes down */
+        TIMING_CONQUEST = 0, /* an effect on each territory */
+        TIMING_MAP = 1       /* the map moves down */
     };
-    /* The places in work[] */
+    /* The indices in work[] */
     enum WORK_NO
     {
-        WORK_STAGE_NAME = 3,     /* 8: where the battles were */
+        WORK_STAGE_NAME = 3,     /* 8: the locations of the battles */
         WORK_TOTAL = 12,         /* "Total" */
         WORK_FACE = 13,          /* his face and name */
         WORK_EXP_BAR = 16,
-        WORK_BATTLE_TEXT = 17,   /* 2 for each battle and 2 for the sum: the signs between hour, minute and second, and "Kills" */
+        WORK_BATTLE_TEXT = 17,   /* 2 for each battle and 2 for the total: the signs between hour, minute and second, and "Kills" */
         WORK_TOTAL_TEXT = 33,
-        WORK_MAP = 35,           /* the ground of the map */
-        WORK_COUNTRY = 36,       /* 15: the points in the colour of the lord */
-        WORK_COUNTRY_RING = 51,  /* 15: round them */
+        WORK_MAP = 35,           /* the background of the map */
+        WORK_COUNTRY = 36,       /* 15: the points in the colour of the ruler */
+        WORK_COUNTRY_RING = 51,  /* 15: the rings around them */
         WORK_FIGURE = 67,        /* the character */
-        WORK_NAME = 68,          /* and his name, large */
-        WORK_TOTAL_CONQUEST = 69, /* 2: the words "Total" and "Conquest", they come in and shake */
-        WORK_LEVEL_BAR = 71,     /* 3: life, attack, defence of his level alone */
+        WORK_NAME = 68,          /* the name of the character, large */
+        WORK_TOTAL_CONQUEST = 69, /* 2: the words "Total" and "Conquest", which move in and shake */
+        WORK_LEVEL_BAR = 71,     /* 3: health, attack, defence of his level alone */
         WORK_FIGURE_BACK = 76,   /* as large as the screen, behind the character */
-        WORK_GAUGE = 77,         /* 3: the same with weapon and items */
+        WORK_GAUGE = 77,         /* 3: the same including the weapon and the items */
         WORK_STATUS = 80,        /* 5 numbers: NUMBER_LEVEL to NUMBER_DEFENCE */
-        WORK_BATTLE_TIME = 85,   /* 4 for each battle and 4 for the sum */
+        WORK_BATTLE_TIME = 85,   /* 4 for each battle and 4 for the total */
         WORK_TOTAL_TIME = 117,
         WORK_LEVEL = 121         /* NUMBER_RESULT_LEVEL */
     };
-    /* How long something took. */
+    /* A duration. */
     struct TIME
     {
         u32 hour;
@@ -199,37 +199,37 @@ public:
     }
 
     int step;                                /* 0x530: STEP */
-    u8 exitStep;                             /* 0x534: of exit() and release() */
+    u8 exitStep;                             /* 0x534: step of exit() and release() */
     u8 exitSubStep;                          /* 0x535 */
-    u8 moveStep;                             /* 0x536: of move() and score_move() */
+    u8 moveStep;                             /* 0x536: step of move() and score_move() */
     u8 moveSubStep;                          /* 0x537: only set to 0 */
     u8 field_0x538[8];                       /* 0x538: padding */
     SSWk work[WORK_MAX];                     /* 0x540 */
     BGWk bg[BG_MAX];                         /* 0xE2A0 */
-    SSWk flash[FLASH_MAX];                   /* 0xE6F0: the colours that flash, see FlashColorProcessing() */
-    SSWk timing[TIMING_MAX];                 /* 0xEB50: what happens later, see TimingPrpcessing() */
-    s16 flashCount[FLASH_MAX];               /* 0xF250: how often it still flashes */
+    SSWk flash[FLASH_MAX];                   /* 0xE6F0: the flashing colours, see FlashColorProcessing() */
+    SSWk timing[TIMING_MAX];                 /* 0xEB50: delayed actions, see TimingPrpcessing() */
+    s16 flashCount[FLASH_MAX];               /* 0xF250: number of flashes left */
     u8 flashState[FLASH_MAX];                /* 0xF25A */
-    cIdPoly4F *poly4F[1];                    /* 0xF260: the pictures of work[], for each SS_POLY_KIND */
+    cIdPoly4F *poly4F[1];                    /* 0xF260: the images of work[], for each SS_POLY_KIND */
     cIdPoly4G *poly4G[1];                    /* 0xF264 */
     cIdPoly4FT *poly4FT[250];                /* 0xF268 */
     cIdPoly4GT *poly4GT[1];                  /* 0xF650 */
     u8 workNum;                              /* 0xF654 */
     u8 orderNext[WORK_MAX];                  /* 0xF655: the parts to move in the next frame */
-    u8 orderNow[WORK_MAX];                   /* 0xF752: and in this one */
+    u8 orderNow[WORK_MAX];                   /* 0xF752: the parts to move in this frame */
     u8 *orderNowPos;                         /* 0xF850 */
     u8 *orderNextPos;                        /* 0xF854 */
     cLoadID loadId;                          /* 0xF858 */
-    u16 padRepeat;                           /* 0xF9FC: as JOY_WORK::repeat, with the stick */
+    u16 padRepeat;                           /* 0xF9FC: like JOY_WORK::repeat, including the stick */
     s8 padRepeatStep;                        /* 0xF9FE */
     s8 padRepeatTimer;                       /* 0xF9FF */
     int cursor[8];                           /* 0xFA00: as in cRoomResult; only set to 0 */
     u8 field_0xfa20[0x12];                   /* 0xFA20: not used */
     s16 timer;                               /* 0xFA32: of move() and score_move() */
     u8 field_0xfa34[0xA0];                   /* 0xFA34: not used */
-    f32 addExp;                              /* 0xFAD4: experience that still comes on top; nothing sets it, cRoomResult has given it already */
+    f32 addExp;                              /* 0xFAD4: experience still to be added; never set, because cRoomResult has already added it */
     u8 field_0xfad8[0x14];                   /* 0xFAD8: not used */
-    f32 expBarScale;                         /* 0xFAEC: width of the bar for one point of experience */
+    f32 expBarScale;                         /* 0xFAEC: width of the bar per point of experience */
     SSBlackOut blackOut;                     /* 0xFAF0 */
     u8 field_0xfb04[0xC];                    /* 0xFB04: not used */
     f32 barPos[BAR_MAX][4][4];               /* 0xFB10: the corners of the bars, see ss_w_prog_type49() */
@@ -238,7 +238,7 @@ public:
     u8 pauseStep;                            /* 0xFC93 */
     f32 pauseAlpha;                          /* 0xFC94 */
     u8 field_0xfc98[8];                      /* 0xFC98: not used */
-    int listTop;                             /* 0xFCA0: the first line of a list, as cWeaponSelect::itemTop, for ss_w_prog_type11(); nothing sets it */
+    int listTop;                             /* 0xFCA0: the first line of a list, like cWeaponSelect::itemTop, for ss_w_prog_type11(); never set */
     u8 field_0xfca4[8];                   /* 0xFCA4: not used */
     JOY_WORK pad;                            /* 0xFCAC: the first controller */
     u8 isMsg;                                /* 0xFD00: as in cRoomResult; only set to 0 */
@@ -250,12 +250,12 @@ public:
     ShakeParam shakeParam;                   /* 0x10150 */
     TIME battleTime[TIME_MAX];               /* 0x10190 */
     TIME totalTime;                          /* 0x101F0 */
-    int totalKO;                             /* 0x101FC: beaten enemies */
+    int totalKO;                             /* 0x101FC: number of defeated enemies */
     u32 endingMovie;                         /* 0x10200 */
     u32 staffRollMovie;                      /* 0x10204: GUESS; 0 = none */
-    s8 seTimer;                              /* 0x10208: until the next sound of the map */
-    u8 isAborted;                            /* 0x10209: the voice goes too */
-    u8 isReleased;                           /* 0x1020A: the pictures are already given back */
+    s8 seTimer;                              /* 0x10208: frames until the next sound of the map */
+    u8 isAborted;                            /* 0x10209: 1 = the voice is stopped too */
+    u8 isReleased;                           /* 0x1020A: 1 = the images are already released */
     /* size 0x10210 */
 };
 
@@ -268,7 +268,7 @@ extern SSNumberData ma_numerical_pos_data[];
 extern f32 ma_letter_color_data[][4];
 extern SSBarData MA_BarData[];
 extern u32 ma_ItemTexData[];
-extern s16 uso_eff_time_data[2]; /* what the timer of MOVE_VOICE shows when the effect and when the voice begins */
+extern s16 uso_eff_time_data[2]; /* values of the timer of MOVE_VOICE at which the effect and the voice start */
 extern u32 WinVoiceData[];
 extern u32 EndingMovieData[];
 extern u8 MA_type07_FaceUVData[][2];

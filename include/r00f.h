@@ -3,7 +3,7 @@
 
 #include "RoomBase.h"
 
-/* The officer at the bridge is beaten: it can be crossed. */
+/* The captain at the bridge is defeated: it can be crossed. */
 class cEv00f_BridgeOpen : public cREvt
 {
 public:
@@ -13,7 +13,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The officer of the gate is beaten: it opens. */
+/* The captain of the gate is defeated: it opens. */
 class cEv00f_GateOpen : public cREvt
 {
 public:
@@ -22,7 +22,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The player passes a place: two more units appear. */
+/* The player passes a trigger point: two more units appear. */
 class cEv00f_Akechi_Warp : public cREvt
 {
 public:
@@ -30,7 +30,7 @@ public:
     virtual void Event_End();
 };
 
-/* Akechi has reached his goal, Devil's Point: his men stand there. */
+/* Akechi has reached his goal, Devil's Point: his men are waiting there. */
 class cEv00f_Akechi_Arrive : public cREvt
 {
 public:
@@ -56,7 +56,7 @@ public:
     virtual void Event_End();
 };
 
-/* Akechi is beaten: the battle is won. Before he has reached his goal it is the special mission. */
+/* Akechi is defeated: the battle is won. If he has not reached his goal, the special mission is completed. */
 class cEv00f_DisaAkechi : public cREvt
 {
 public:
@@ -64,7 +64,7 @@ public:
     virtual void Event_End();
 };
 
-/* An officer is beaten: friends begin to march. */
+/* A captain is defeated: allies start to march. */
 class cEv00f_Mikata_Move : public cREvt
 {
 public:
@@ -72,7 +72,7 @@ public:
     virtual void Event_End();
 };
 
-/* An officer is beaten: four more units of friends come. */
+/* A captain is defeated: four more allied units come. */
 class cEv00f_Mikata_Appr : public cREvt
 {
 public:
@@ -80,8 +80,8 @@ public:
     virtual void Event_End();
 };
 
-/* The bridge to Akechi. When it is open he goes to Devil's Point, where his men come together; the player should
- * catch him on the way. */
+/* The bridge to Akechi. When it is open he goes to Devil's Point, where his men gather; the player should catch him
+   on the way. */
 class r00f : public RoomBase
 {
 public:
@@ -98,7 +98,7 @@ public:
     void set_StageSE();
     void setStageBankNo(u32 no) { stageBankNo = no; }
     int getStageBankNo() { return stageBankNo; }
-    /* Not used. Turns v around the upright axis. An angle of half a turn or more loses half a turn, not a whole one. */
+    /* Not used. Rotates v around the vertical axis. An angle of half a turn or more loses half a turn, not a whole one. */
     void rotVector(f32 *out, f32 *v, f32 angle)
     {
         MTX rot;
@@ -112,7 +112,7 @@ public:
         sceVu0ApplyMatrix(out, rot[0], v);
     }
 
-    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when it has opened; .._WALL are always hidden. */
+    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when the bridge or the gate has opened; .._WALL are always hidden. */
     enum MDL
     {
         MDL_BRIDGE_WALL_0 = 0,
@@ -151,7 +151,7 @@ public:
 private:
     struct SUISYA
     {
-        MTX mat;   /* 0x00: how it stands at the beginning */
+        MTX mat;   /* 0x00: its matrix at the start */
         f32 angle; /* 0x40 */
     };
 
@@ -167,8 +167,8 @@ private:
     u8 field_0x440[8];                    /* 0x440: not used */
     int stageBankNo;                      /* 0x448 */
     int field_0x44c;                      /* 0x44C: only set to 0 */
-    u32 suisyaAngle;                      /* 0x450: kept as a whole number, which cuts off every step */
-    u32 stageSeFrame;                     /* 0x454: when the sound of the wheels was last started */
+    u32 suisyaAngle;                      /* 0x450: a whole number: the fraction of every step is lost */
+    u32 stageSeFrame;                     /* 0x454: time at which the sound of the wheels was last started */
     SUISYA suisya[MDL_SUISYA_NUM];        /* 0x460 */
     u8 field_0x5a0[0x10];                 /* 0x5A0: not used */
 };

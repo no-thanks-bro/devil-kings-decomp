@@ -213,7 +213,7 @@ enum EM_FLAG
     EMFLG_DROP_ITEM = 0x200000,    /* drops an item when it dies */
     EMFLG_NO_PIYO = 0x400000,      /* cannot be stunned */
     EMFLG_EVENT_WAIT = 0x1000000,  /* its event has not happened yet */
-    EMFLG_NO_GAUGE = 0x2000000,    /* has no normal health bar: none at all (cEm25), or a special one (cEm24) */
+    EMFLG_NO_GAUGE = 0x2000000,    /* has no normal health bar: none at all (cEm25, cEm35), or a special one (cEm24) */
     EMFLG_CAMERA_ALPHA_OUT = 0x4000000 /* fades out in front of the camera */
 };
 

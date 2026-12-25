@@ -14,13 +14,13 @@ class cIdPoly4GT;
 
 /* The tables of the screen (cMemoryCard_data) */
 extern SS_W_DATA memory_card_poly_data[];
-extern SSMoveData mc_type03_speed_data[]; /* named after ss_w_prog_type03(), but nothing uses it */
+extern SSMoveData mc_type03_speed_data[]; /* named after ss_w_prog_type03(), but never used */
 extern SSMoveData mc_BG_speed_data[];
 extern SSLetterData mc_letter_pos_data[];
 extern SSNumberData mc_numerical_pos_data[];
 extern f32 mc_letter_color_data[][4];
 
-extern u8 FirstCountryNum[]; /* the country in which each character begins */
+extern u8 FirstCountryNum[]; /* the territory in which each character starts */
 
 /* Saving and loading. */
 class cMemoryCard : public cIdBase
@@ -33,15 +33,15 @@ public:
         STEP_EXIT = 2,
         STEP_RELEASE = 3
     };
-    /* Why the screen is open, cGame::memoryCardMode */
+    /* Why the screen was opened, cGame::memoryCardMode */
     enum MODE
     {
-        MODE_RESULT = 0,      /* saves behind a battle; at the end of each mode it is set too, for exit() */
-        MODE_UNLOCK = 1,      /* says which characters can be chosen now, then as MODE_ENDING */
-        MODE_ENDING = 2,      /* saves that the game was won */
-        MODE_OPTION_LOAD = 3, /* from the menu of the options */
+        MODE_RESULT = 0,      /* saves after a battle; at the end of each mode it is also set for exit() */
+        MODE_UNLOCK = 1,      /* announces the newly unlocked characters, then the same as MODE_ENDING */
+        MODE_ENDING = 2,      /* saves after the story was completed */
+        MODE_OPTION_LOAD = 3, /* from the options menu */
         MODE_OPTION_SAVE = 4,
-        MODE_AUTO_LOAD = 5    /* when the game is started */
+        MODE_AUTO_LOAD = 5    /* at the start of the game */
     };
     /* SetupMCMessage() */
     enum MESSAGE
@@ -168,11 +168,11 @@ public:
     int step;                     /* 0x530: STEP */
     u8 releaseStep;               /* 0x534 */
     u8 mode;                      /* 0x535: MODE */
-    u8 modeStep;                  /* 0x536: of the function for the mode: SAVE_..., LOAD_... in cMemoryCard.cpp */
-    u8 subStep;                   /* 0x537: inside of modeStep: QUESTION_..., SAVE_RUN_... */
+    u8 modeStep;                  /* 0x536: step of the function for the mode: SAVE_..., LOAD_... in cMemoryCard.cpp */
+    u8 subStep;                   /* 0x537: step within modeStep: QUESTION_..., SAVE_RUN_... */
     u8 subStep2;                  /* 0x538: only ever set to 0 */
     BGWk bg[BG_MAX];              /* 0x53C */
-    /* The pictures of the parts, one list for each kind */
+    /* The images of the parts, one list for each kind */
     cIdPoly4F *poly4F[1];         /* 0x98C */
     cIdPoly4G *poly4G[1];         /* 0x990 */
     cIdPoly4FT *poly4FT[250];     /* 0x994 */
@@ -180,14 +180,14 @@ public:
     SSLetterFade letterFade;      /* 0xD8C */
     u8 workNum;                   /* 0xD94 */
     u8 orderNext[WORK_MAX];       /* 0xD95: the parts of ss_w to move in the next frame */
-    u8 orderNow[WORK_MAX];        /* 0xE92: and in this one */
+    u8 orderNow[WORK_MAX];        /* 0xE92: the parts to move in this frame */
     u8 *orderNowPos;              /* 0xF90 */
     u8 *orderNextPos;             /* 0xF94 */
     cLoadID loadId;               /* 0xF98 */
     s8 padRepeatStep;             /* 0x113C */
     s8 padRepeatTimer;            /* 0x113D */
     u8 field_0x113e[2];           /* 0x113E: not used */
-    s16 unlockTimer;              /* 0x1140: frames until a button is taken */
+    s16 unlockTimer;              /* 0x1140: frames until a button is accepted */
     u8 answer;                    /* 0x1142: ANSWER */
     u8 pauseAction;               /* 0x1143: SS_PAUSE_ACTION */
     u8 pauseStep;                 /* 0x1144: SS_PAUSE_STEP */
@@ -200,7 +200,7 @@ public:
     u8 isNoSave;                  /* 0x116F: 0 = the player wants to save or load */
     int cardState;                /* 0x1170: CARD_STATE */
     u8 field_0x1174[3];           /* 0x1174: not used */
-    u8 isReset;                   /* 0x1177: the data goes back to what was saved */
+    u8 isReset;                   /* 0x1177: 1 = the data goes back to the last saved state */
     /* size 0x1180 */
 };
 

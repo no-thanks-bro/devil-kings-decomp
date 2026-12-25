@@ -109,7 +109,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* Takeda's land. A part of it lies in fog; Yukimura, Sasuke and Shingen stand in the way. */
+/* Takeda's territory. A part of it lies in fog; Yukimura, Sasuke and Shingen stand in the way. */
 class r000 : public RoomBase
 {
 public:
@@ -127,7 +127,7 @@ public:
     enum MDL
     {
         MDL_GATE_OPEN = 1,
-        MDL_GATE_EVT = 2 /* the gate while the event shows it */
+        MDL_GATE_EVT = 2 /* the gate shown during the event */
     };
     /* The flags of this room (SYSTEM_WORK::roomFlag). 0 to 12 are its events. */
     enum FLAG
@@ -146,26 +146,26 @@ public:
         FLAG_EVT_ENEMY = 8,
         FLAG_EVT_DENREI = 9,
         FLAG_EVT_FOG_OUT = 11,
-        FLAG_MIKATA_START_0 = 13, /* a friendly unit begins to walk */
+        FLAG_MIKATA_START_0 = 13, /* an allied unit starts to march */
         FLAG_MIKATA_START_1 = 14,
-        FLAG_ENEMY_DIE_0 = 15,    /* the leaders of the three units that came out of the gate are beaten */
+        FLAG_ENEMY_DIE_0 = 15,    /* the leaders of the three units that came out of the gate are defeated */
         FLAG_ENEMY_DIE_1 = 16,
         FLAG_ENEMY_DIE_2 = 17,
         FLAG_ENEMY_PANEL = 18,    /* the panel about these units is shown */
-        FLAG_RESCUE_0 = 19,       /* friends may come to help */
+        FLAG_RESCUE_0 = 19,       /* allies can come to help */
         FLAG_RESCUE_1 = 20,
         FLAG_RESCUE_2 = 21,
-        FLAG_RESCUE_UNIT = 22,    /* one for each of the 8 units of friends: it is on its way */
-        FLAG_RESCUE_ARRIVED = 30, /* the same: it is here */
-        FLAG_YUKIMURA_MSG = 38,   /* Yukimura is beaten, his last message is shown */
+        FLAG_RESCUE_UNIT = 22,    /* one for each of the 8 allied units: it is on its way */
+        FLAG_RESCUE_ARRIVED = 30, /* the same: it has arrived */
+        FLAG_YUKIMURA_MSG = 38,   /* Yukimura is defeated, his last message is shown */
         FLAG_SASUKE_MSG = 39
     };
 
 private:
-    VEC fogPos;                           /* 0x290: where the fog is thickest */
+    VEC fogPos;                           /* 0x290: the position where the fog is thickest */
     u8 fogStep;                           /* 0x2A0: 0 = outside of the fog, 3 = in the middle */
     u8 fogEffect;                         /* 0x2A1 */
-    u32 stageSeFrame;                          /* 0x2A4: when the sound of the place was started */
+    u32 stageSeFrame;                          /* 0x2A4: time at which the ambient sound was started */
     cEv000_ApprYukimura evApprYukimura;   /* 0x2B0 */
     cEv000_ApprSasuke evApprSasuke;       /* 0x2E0 */
     cEv000_ApprShingen_0 evApprShingen0;  /* 0x310 */

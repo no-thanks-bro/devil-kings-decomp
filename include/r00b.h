@@ -3,7 +3,7 @@
 
 #include "RoomBase.h"
 
-/* The cavalry sets out for the keep of the player. */
+/* The cavalry starts to ride to the player's keep. */
 class cEv00b_Kiba_appear : public cREvt
 {
 public:
@@ -38,7 +38,7 @@ public:
     virtual void Event_End();
 };
 
-/* Yukimura is beaten or escapes: no more cavalry comes. */
+/* Yukimura is defeated or escapes: no more cavalry comes. */
 class cEv00b_DisaYukimura : public cREvt
 {
 public:
@@ -46,7 +46,7 @@ public:
     virtual void Event_End();
 };
 
-/* Sasuke is beaten or escapes: after his message the last gate opens. */
+/* Sasuke is defeated or escapes: after his message the last gate opens. */
 class cEv00b_DisaSasuke : public cREvt
 {
 public:
@@ -54,7 +54,7 @@ public:
     virtual void Event_End();
 };
 
-/* Shingen is beaten or escapes: the battle is won. */
+/* Shingen is defeated or escapes: the battle is won. */
 class cEv00b_DisaShingen : public cREvt
 {
 public:
@@ -62,7 +62,7 @@ public:
     virtual void Event_End();
 };
 
-/* The officer of a gate is beaten: it opens. The same for the next two. */
+/* The captain of a gate is defeated: it opens. The same for the next two. */
 class cEv00b_GT_OP_00 : public cREvt
 {
 public:
@@ -104,8 +104,8 @@ public:
     virtual void Event_End();
 };
 
-/* Shingen's cavalry rides against the keep of the player, one unit after the other. Each rider that arrives weakens it; a
- * gauge shows how long it still holds out. When no more cavalry comes, friends help against Shingen himself. */
+/* Shingen's cavalry rides against the player's keep, one unit after another. Each rider that arrives weakens it; a
+   gauge shows how much it can still withstand. When no more cavalry comes, allies help against Shingen himself. */
 class r00b : public RoomBase
 {
 public:
@@ -122,7 +122,7 @@ public:
     enum MDL
     {
         MDL_GATE_OPEN = 1, /* the open gates, + 2, + 4, + 6 */
-        MDL_GATE_WALL = 8, /* 8 to 11, always hidden: the places of the walls on the map */
+        MDL_GATE_WALL = 8, /* 8 to 11, always hidden: the positions of the walls on the map */
         MDL_HIT = 12       /* 12 to 27: the player passes them, FLAG_BEACON_HIT follows */
     };
     /* The events and states of the room (SYSTEM_WORK::roomFlag). */
@@ -141,24 +141,24 @@ public:
         FLAG_GATE_OPEN2 = 9,
         FLAG_GATE_OPEN3 = 10,
         FLAG_HONJIN = 11,        /* the gauge is empty */
-        FLAG_BEACON_HIT = 12,    /* 12 to 17: the player comes to a place with beacons */
-        FLAG_BEACON = 18,        /* 18 to 23: those of this place burn, all others do not */
-        FLAG_KIBA_END_UNIT = 25, /* the friends come after a message */
-        FLAG_KIBA_PANEL = 26,    /* the panel at the start of the cavalry */
+        FLAG_BEACON_HIT = 12,    /* 12 to 17: the player reaches a place with beacons */
+        FLAG_BEACON = 18,        /* 18 to 23: the beacons of this place burn, all others do not */
+        FLAG_KIBA_END_UNIT = 25, /* the allies come after a message */
+        FLAG_KIBA_PANEL = 26,    /* the panel when the cavalry starts */
         FLAG_KIBA_PANEL_WAIT = 27,
         FLAG_KIBA_END_PANEL = 28, /* the panel when no more cavalry comes */
         FLAG_KIBA_END_PANEL_WAIT = 29,
         FLAG_KIBA_END = 30,      /* messages and music after this panel */
-        FLAG_KIBA_END_MSG = 31,  /* waits until the messages about the keep are over */
+        FLAG_KIBA_END_MSG = 31,  /* waits until the messages about the keep have ended */
         FLAG_KIBA = 32,          /* 32 to 41: the next unit of the cavalry starts */
-        FLAG_SASUKE_MSG = 42     /* waits until Sasuke's last message is over */
+        FLAG_SASUKE_MSG = 42     /* waits until Sasuke's last message has ended */
     };
     /* Global_r00b_flag */
     enum GLOBAL_FLAG
     {
         GLOBAL_END_PANEL = 1,    /* the panel of FLAG_KIBA_END_PANEL was shown */
         GLOBAL_SHINGEN = 2,      /* Shingen has appeared, his music stays */
-        GLOBAL_YUKIMURA_OUT = 4, /* he is beaten or has escaped; the next one is the same for Sasuke */
+        GLOBAL_YUKIMURA_OUT = 4, /* he is defeated or has escaped; the next one is the same for Sasuke */
         GLOBAL_SASUKE_OUT = 8
     };
 
@@ -179,13 +179,13 @@ public:
     void check_YukiDie();
 
 private:
-    int kibaStart;       /* 0x290: the cavalry rides against the keep, the gauge is shown */
-    s8 kibaOn;           /* 0x294: units of the cavalry are left */
-    s8 gauge;            /* 0x295: how long the keep still holds out */
-    s8 oldGauge;         /* 0x296: in the last frame */
-    u8 startWait;        /* 0x297: waits for the end of the messages at the start */
-    u8 kibaArrived[KIBA_NUM]; /* 0x298: a unit is at the end of its way */
-    u32 stageSeFrame;    /* 0x2A4: when set_StageSE played its last sound */
+    int kibaStart;       /* 0x290: 1 = the cavalry rides against the keep, the gauge is shown */
+    s8 kibaOn;           /* 0x294: 1 = units of the cavalry are left */
+    s8 gauge;            /* 0x295: how much the keep can still withstand */
+    s8 oldGauge;         /* 0x296: gauge in the previous frame */
+    u8 startWait;        /* 0x297: 1 = waits for the end of the messages at the start */
+    u8 kibaArrived[KIBA_NUM]; /* 0x298: 1 = the unit has reached the end of its route */
+    u32 stageSeFrame;    /* 0x2A4: time at which set_StageSE played its last sound */
     cEmGroupInfo::EM_INFO *yukimura; /* 0x2A8 */
     cEv00b_Kiba_appear evKibaAppear; /* 0x2B0 */
     cEv00b_ApprYukimura evApprYukimura; /* 0x2E0 */

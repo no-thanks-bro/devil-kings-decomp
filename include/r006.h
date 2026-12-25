@@ -12,7 +12,7 @@ public:
     virtual void Event_End();
 };
 
-/* Gate 2 or 3 is open: Tadakatu goes back and guards the last gate. */
+/* Gate 2 or 3 is open: Tadakatu retreats and guards the last gate. */
 class cEv006_TADAKATU02 : public cREvt
 {
 public:
@@ -21,8 +21,8 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The player comes near the officer of gate 2: Tadakatu is brought there. When the camera does not see him he falls from the sky,
- * otherwise his whole unit is moved. */
+/* The player comes near the captain of gate 2: Tadakatu is moved there. If the camera does not see him, he falls from
+   the sky, otherwise his whole unit is moved. */
 class cEv006_TADAKATU_MOVE_0C : public cREvt
 {
 public:
@@ -74,7 +74,7 @@ public:
     virtual void Event_End();
 };
 
-/* The first gate opens, and Tadakatu wipes out the friends behind it. */
+/* The first gate opens, and Tadakatu wipes out the allies behind it. */
 class cEv006_GT_OP_00 : public cREvt
 {
 public:
@@ -116,7 +116,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* The battle against Ieyasu. His giant Tadakatu hunts the player until gate 2 or 3 is open; to beat him is the special mission. */
+/* The battle against Ieyasu. His giant Tadakatu hunts the player until gate 2 or 3 is open; defeating him is the special mission. */
 class r006 : public RoomBase
 {
 public:
@@ -130,7 +130,7 @@ public:
     virtual void Clear_End();
     void door_init();
 
-    /* The gates of the room (cScrSet::mdl). MDL_GATE_.. is there while the gate opens, MDL_GATE_.._OPEN from then on. */
+    /* The gates of the room (cScrSet::mdl). MDL_GATE_.. is shown while the gate opens, MDL_GATE_.._OPEN from then on. */
     enum MDL
     {
         MDL_GATE_3_OPEN = 6,
@@ -142,7 +142,7 @@ public:
         MDL_GATE_0 = 13,
         MDL_GATE_4 = 14
     };
-    /* The walls that the gates are on the map (cEmGroupInfo::Set_MaviWall). */
+    /* The walls of the gates on the map (cEmGroupInfo::Set_MaviWall). */
     enum WALL
     {
         WALL_GATE_3 = 11,
@@ -150,7 +150,7 @@ public:
         WALL_GATE_0 = 13,
         WALL_GATE_4 = 14
     };
-    /* States of the battle in SYSTEM_WORK::roomFlag, behind the numbers of the events. */
+    /* The states of the battle in SYSTEM_WORK::roomFlag, after the numbers of the events. */
     enum FLAG
     {
         /* each of these starts the event of its number (set_Event) */
@@ -168,7 +168,7 @@ public:
         FLAG_WIN = 14,
         FLAG_TADAKATU_RAGE = 15,   /* Tadakatu hunts the player, messages warn of him */
         FLAG_TADAKATU_DEAD = 16,
-        FLAG_ENGUN = 19,           /* friends come after their message */
+        FLAG_ENGUN = 19,           /* allies come after their message */
         FLAG_GATE_2_OPEN = 20,
         FLAG_GATE_3_OPEN = 21,
         FLAG_TADAKATU_APPEAR = 22, /* Tadakatu's next event starts */
@@ -177,10 +177,10 @@ public:
     };
 
 private:
-    int rageTime;      /* 0x290: how long Tadakatu has been hunting the player */
-    int talkWait;      /* 0x294: frames until the next line of the talk */
-    u32 talkNo;        /* 0x298: the next line of the talk */
-    int talkCount;     /* 0x29C: how many times the whole talk was shown */
+    int rageTime;      /* 0x290: frames for which Tadakatu has been hunting the player */
+    int talkWait;      /* 0x294: frames until the next line of the conversation */
+    u32 talkNo;        /* 0x298: the next line of the conversation */
+    int talkCount;     /* 0x29C: number of times the whole conversation was shown */
     cEv006_GT_OP_00 evGateOpen0;             /* 0x2A0 */
     cEv006_GT_OP_01 evGateOpen1;             /* 0x2D0 */
     cEv006_GT_OP_02 evGateOpen2;             /* 0x300 */

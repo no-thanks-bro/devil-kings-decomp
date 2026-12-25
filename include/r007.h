@@ -4,7 +4,7 @@
 #include "RoomBase.h"
 #include "cScrSetMdl.h"
 
-/* The guns of the fortress begin to fire. */
+/* The guns of the fortress start to fire. */
 class cR007_EV0704 : public cREvt
 {
 public:
@@ -13,7 +13,7 @@ public:
     virtual void Event_End();
 };
 
-/* The leader of the fortress is beaten: the guns are silent. That is the special mission. */
+/* The leader of the fortress is defeated: the guns stop. That is the special mission. */
 class cR007_EV0710 : public cREvt
 {
 public:
@@ -21,7 +21,7 @@ public:
     virtual void Event_End();
 };
 
-/* The player goes on to the last place, and Chosogabe sends out his great war machine. */
+/* The player goes on to the last area, and Chosogabe sends out his great war machine. */
 class cR007_ATAT_SET : public cREvt
 {
 public:
@@ -31,7 +31,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* It is destroyed: now Chosogabe comes himself. */
+/* The war machine is destroyed: now Chosogabe comes himself. */
 class cR007_ATAT_DIE : public cREvt
 {
 public:
@@ -54,7 +54,7 @@ public:
     virtual void Event_End();
 };
 
-/* The island of Chosogabe with his fortress, whose six guns shell the way of the player. */
+/* The island of Chosogabe with his fortress, whose six guns shell the player's route. */
 class r007 : public RoomBase
 {
 public:
@@ -62,7 +62,7 @@ public:
     struct BATTERY_MDL
     {
         u8 state;            /* 0x00: BATTERY_MDL_STATE */
-        u8 fire;             /* 0x01: smoke and noise are still to come */
+        u8 fire;             /* 0x01: 1 = smoke and sound have not started yet */
         u16 field_0x02;      /* 0x02: only set to 0 */
         int wait;            /* 0x04: frames until the next shot */
         cScrSetMdlWait *mdl; /* 0x08 */
@@ -72,33 +72,33 @@ public:
         BATTERY_MDL_WAIT = 0,
         BATTERY_MDL_FIRE = 1
     };
-    /* All guns together (batteryState). */
+    /* The state of all guns together (batteryState). */
     enum BATTERY_STATE
     {
         BATTERY_OFF = 0,
         BATTERY_ON = 1,
-        BATTERY_STOP = 2 /* each gun ends its shot, no new one */
+        BATTERY_STOP = 2 /* each gun finishes its shot, no new one starts */
     };
-    /* A volley of shells; the last one of a list has no wait. */
+    /* A volley of shells; the last one of a list has no waiting time. */
     struct FIRE_TBL
     {
         u8 num;   /* 0x00 */
         u16 wait; /* 0x02: frames until the next volley */
     };
-    /* The shells that come down. */
+    /* The shells that hit the ground. */
     struct FIRE_CTRL_W
     {
         u8 step;       /* 0x00: FIRE_STEP */
         u8 fireStep;   /* 0x01: FIRE_VOLLEY */
-        u8 missNum;    /* 0x02: how many lists went by without an aimed shell */
+        u8 missNum;    /* 0x02: number of lists without an aimed shell */
         u8 side;       /* 0x03: PL_SIDE */
         s16 wait;      /* 0x04 */
         u16 field_0x06; /* 0x06: only set to 0 */
-        VEC pos;       /* 0x10: where the shell comes down */
+        VEC pos;       /* 0x10: the point where the shell hits the ground */
         FIRE_TBL *tbl; /* 0x20 */
         u8 num;        /* 0x24: shells left in this volley */
-        int hit;       /* 0x28: an aimed shell came down */
-        int aim;       /* 0x2C: the next shell is aimed at the player */
+        int hit;       /* 0x28: 1 = an aimed shell hit the ground */
+        int aim;       /* 0x2C: 1 = the next shell is aimed at the player */
     };
     enum FIRE_STEP
     {
@@ -113,7 +113,7 @@ public:
         FIRE_VOLLEY_WAIT = 2,
         FIRE_VOLLEY_SHOT = 3
     };
-    /* Where the player is, seen from the field that is shelled (check_player_side). */
+    /* The position of the player relative to the shelled field (check_player_side). */
     enum PL_SIDE
     {
         PL_SIDE_IN = 0,
@@ -127,7 +127,7 @@ public:
         EM_INFO_NUM = 19,
         EM_INFO_ATAT = 18 /* the war machine in emuid_tbl */
     };
-    /* States of the battle in SYSTEM_WORK::roomFlag, behind the numbers of the events. */
+    /* The states of the battle in SYSTEM_WORK::roomFlag, after the numbers of the events. */
     enum FLAG
     {
         /* each of these starts the event of its number (set_Event) */
@@ -137,16 +137,16 @@ public:
         FLAG_ATAT_DIE = 3,
         FLAG_BOSS_DIE = 4,
         FLAG_BATTERY_START = 5,
-        FLAG_BATTERY = 6,          /* the battery has begun to fire */
+        FLAG_BATTERY = 6,          /* the battery has started to fire */
         FLAG_BATTERY_END = 7,
-        FLAG_START_MSG_END = 9,    /* the messages at the start are over */
-        FLAG_ATAT_DIE_MSG = 28,    /* the message about the lost war machine was shown */
-        FLAG_DEAD_A = 37,          /* 37 to 41: a leader is beaten, friends may come */
+        FLAG_START_MSG_END = 9,    /* the messages at the start have ended */
+        FLAG_ATAT_DIE_MSG = 28,    /* the message about the destroyed war machine was shown */
+        FLAG_DEAD_A = 37,          /* 37 to 41: a leader is defeated, allies can come */
         FLAG_DEAD_B = 38,
         FLAG_DEAD_C = 39,
         FLAG_DEAD_D = 40,
         FLAG_DEAD_E = 41,
-        FLAG_RESCUE_A_WAIT = 42,   /* the friends come after their message */
+        FLAG_RESCUE_A_WAIT = 42,   /* the allies come after their message */
         FLAG_RESCUE_B_WAIT = 43,
         FLAG_RESCUE_C_WAIT = 44,
         FLAG_RESCUE_D_WAIT = 45,
@@ -156,13 +156,13 @@ public:
         FLAG_RESCUE_C = 49,
         FLAG_RESCUE_D = 50,
         FLAG_RESCUE_E = 51,
-        FLAG_BOSS_NAVI = 52,       /* the map shows where the lord is */
-        FLAG_FORT_NAVI = 53,       /* the map shows where the fortress is */
+        FLAG_BOSS_NAVI = 52,       /* the map shows the position of the ruler */
+        FLAG_FORT_NAVI = 53,       /* the map shows the position of the fortress */
         FLAG_FORT_MSG = 54,        /* the player is near the fortress, the message was shown */
         FLAG_BGM_WAIT = 55,        /* the music changes after a message */
         FLAG_BGM = 56,
-        FLAG_SHELL_SE = 57,        /* a shell is heard near the player */
-        FLAG_ATAT = 58             /* the event with the war machine has begun */
+        FLAG_SHELL_SE = 57,        /* the sound of a shell is played near the player */
+        FLAG_ATAT = 58             /* the event with the war machine has started */
     };
 
     r007();
@@ -177,7 +177,7 @@ public:
     void fire_ctrl_init();
     void fire_ctrl_move();
     int check_player_side();
-    /* The shells come down blindly around the player, now and then an aimed one on him. */
+    /* The shells fall at random around the player, with an aimed one from time to time. */
     void fire_mekura(FIRE_CTRL_W *w);
     void set_Battery();
     void ctrl_Battery();
@@ -197,7 +197,7 @@ public:
             return 1;
         return 0;
     }
-    /* Turns v around the upright axis. An angle of half a turn or more loses half a turn, not a whole one. */
+    /* Rotates v around the vertical axis. An angle of half a turn or more loses half a turn, not a whole one. */
     void rotVector(f32 *out, f32 *v, f32 angle)
     {
         MTX rot;
@@ -221,14 +221,14 @@ private:
     cR007_EV0704 ev0704;            /* 0x360 */
     cR007_EV0710 ev0710;            /* 0x390 */
     BATTERY_MDL battery[BATTERY_NUM]; /* 0x3C0 */
-    VEC oldPlPos;                   /* 0x410: the player in the last frame */
+    VEC oldPlPos;                   /* 0x410: position of the player in the previous frame */
     FIRE_CTRL_W fireCtrl[FIRE_CTRL_NUM]; /* 0x420 */
     int field_0x480;                /* 0x480: only set to 0 */
-    u32 seTimer;                    /* 0x484: where the cycle of the sounds was in the last frame */
-    u32 seCycle;                    /* 0x488: frames until the sounds at the beginning of the way are heard again */
-    u8 seNo;                        /* 0x48C: two sounds by turns */
+    u32 seTimer;                    /* 0x484: position in the cycle of the sounds in the previous frame */
+    u32 seCycle;                    /* 0x488: frames until the sounds at the start of the route are repeated */
+    u8 seNo;                        /* 0x48C: selects one of two alternating sounds */
     u8 field_0x48d;                 /* 0x48D: only set to 0 */
-    cEmGroupInfo::EM_INFO *emInfo[EM_INFO_NUM]; /* 0x490: those of emuid_tbl */
+    cEmGroupInfo::EM_INFO *emInfo[EM_INFO_NUM]; /* 0x490: the entries of emuid_tbl */
 };
 
 #endif

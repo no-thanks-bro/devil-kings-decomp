@@ -67,7 +67,7 @@ public:
     };
     enum
     {
-        /* plWep: the swords of the right hand are the even ones */
+        /* plWep: the swords of the right hand have even numbers */
         ROKU_WEP_NUM = 6,
         WEP_SAYA = 6, /* the sheaths, one for three swords: on each side an empty one, then on each side one with its swords in it */
         SAYA_NUM = 4

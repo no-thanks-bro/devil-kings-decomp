@@ -36,7 +36,7 @@ public:
     virtual void Event_End();
 };
 
-/* He flees and does not die. The room switches the events .._NIGE off, all of them. */
+/* He flees and does not die. The room disables all events .._NIGE. */
 class cEv008_RANMARU_NIGE : public cREvt
 {
 public:
@@ -67,7 +67,7 @@ public:
     virtual void Event_End();
 };
 
-/* The last fight: a wall closes its place. */
+/* The last fight: a wall closes off the area. */
 class cEv008_NOBUNAGA : public cREvt
 {
 public:
@@ -125,7 +125,7 @@ public:
     virtual void Event_FinalEnd();
 };
 
-/* An officer is beaten, friends come. */
+/* A captain is defeated, allies come. */
 class cEv008_ENGUN_00 : public cREvt
 {
 public:
@@ -156,7 +156,7 @@ public:
     void fire_eff_set_move();
     void SEMove();
 
-    /* The numbers of the events, and the states of the battle behind them (SYSTEM_WORK::roomFlag). */
+    /* The numbers of the events, followed by the states of the battle (SYSTEM_WORK::roomFlag). */
     enum FLAG
     {
         FLAG_GT_OP_00 = 0,
@@ -176,15 +176,15 @@ public:
         FLAG_WIN = 14,
         FLAG_ENGUN_00 = 15,
         FLAG_ENGUN_01 = 16,
-        FLAG_HIT = 18,         /* the player comes to a place where another fire burns, one for each of fire[] */
+        FLAG_HIT = 18,         /* the player reaches a point where another fire starts, one for each of fire[] */
         FLAG_FIRE = 24,        /* this fire burns, one for each of fire[] */
-        FLAG_PASS_MSG = 30,    /* Nobunaga's order to set the fire was heard */
-        FLAG_NOUHIME_DIE_ENGUN = 31,  /* these wait for the message that friends have come, then their units appear */
+        FLAG_PASS_MSG = 30,    /* Nobunaga's order to set the fire was given */
+        FLAG_NOUHIME_DIE_ENGUN = 31,  /* these wait for the message that allies have come, then their units appear */
         FLAG_NOUHIME_NIGE_ENGUN = 32,
         FLAG_GT_OP_02_ENGUN = 33,
         FLAG_ENGUN_00_WAIT = 34,
         FLAG_ENGUN_01_WAIT = 35,
-        FLAG_SINGUN_WAIT = 36  /* the friends begin to march after the message */
+        FLAG_SINGUN_WAIT = 36  /* the allies start to march after the message */
     };
     enum
     {
@@ -200,10 +200,10 @@ public:
         MDL_GATE_1 = 7,
         MDL_INSIDE = 20,       /* hidden during the fight against Nobunaga; some places are empty */
         MDL_INSIDE_END = 42,
-        MDL_BOSS_WALL = 45,    /* closes the place of the last fight */
-        MDL_FRONT = 50,        /* seen from the front of the castle */
+        MDL_BOSS_WALL = 45,    /* closes off the area of the last fight */
+        MDL_FRONT = 50,        /* visible from the front of the castle */
         MDL_FRONT_END = 68,
-        MDL_CASTLE = 70,       /* seen from inside */
+        MDL_CASTLE = 70,       /* visible from inside */
         MDL_CASTLE_END = 77
     };
 

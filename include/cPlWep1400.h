@@ -11,7 +11,7 @@ class ATK_CK_WORK;
 class cPlWep1400 : public cPlWep
 {
 public:
-    /* subKind: here it says how far the super combo reaches */
+    /* subKind: here the range of the super combo */
     enum
     {
         SP_REACH_40,

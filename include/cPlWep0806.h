@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The snowman on the left hand of cPl08, seen only in the attacks without the hammer. */
+/* The snowman on the left hand of cPl08, visible only in the attacks without the hammer. */
 class cPlWep0806 : public cPlWep
 {
 public:

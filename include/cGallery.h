@@ -10,7 +10,7 @@
 class cIdPoly4F;
 class cIdPoly4FT;
 
-/* The gallery: the characters that were met, the movies and the music that were seen and heard. */
+/* The gallery: the characters already met, the movies already seen and the music. */
 class cGallery : public cIdBase
 {
 public:
@@ -22,19 +22,19 @@ public:
         R0_RELEASE = 2
     };
 
-    /* routine_1: which screen */
+    /* routine_1: the screen */
     enum GALLERY_R1
     {
         R1_DEFAULT = 0, /* the menu */
         R1_PROFILE = 1,
         R1_MOVIE = 2,
         R1_MUSIC = 3,
-        R1_STAGE = 4, /* nothing leads to it: the menu has only the three before */
+        R1_STAGE = 4, /* never reached: the menu has only the three before it */
         R1_EXIT = 5,
         R1_NONE = 6
     };
 
-    /* routine_2: each screen counts its own steps */
+    /* routine_2: the steps, counted separately for each screen */
     enum GALLERY_R2
     {
         DEFAULT_INIT = 0,
@@ -48,7 +48,7 @@ public:
         PROFILE_START = 1,
         PROFILE_MAIN = 2,
         PROFILE_CHARA = 3, /* illustrations and voices of one character */
-        PROFILE_EXTRA = 4, /* the same of the last row, which has only illustrations */
+        PROFILE_EXTRA = 4, /* the same for the last row, which has only illustrations */
         PROFILE_TO_ILLUST = 5,
         PROFILE_ILLUST_INIT = 6,
         PROFILE_ILLUST = 7,
@@ -106,7 +106,7 @@ public:
         JOY_RIGHT = 1 << 1,
         JOY_UP = 1 << 2,
         JOY_DOWN = 1 << 3,
-        JOY_STOP = 1 << 4, /* square */
+        JOY_STOP = 1 << 4, /* the square button */
         JOY_OK = 1 << 5,
         JOY_CANCEL = 1 << 7,
         JOY_START = 1 << 8
@@ -121,7 +121,7 @@ public:
     enum
     {
         POLY_MAX = 64,
-        ROW_MAX = 8,     /* rows of a list on the screen */
+        ROW_MAX = 8,     /* visible rows of a list */
         CHARA_MAX = 22,
         CHARA_EXTRA = 21, /* the last row of the profiles */
         ILLUST_MAX = 4,
@@ -133,7 +133,7 @@ public:
     struct ILLUST
     {
         u16 isUsed;  /* 0x0 */
-        u16 back;    /* 0x2: behind picture and larger, but its texture is empty */
+        u16 back;    /* 0x2: larger, behind the image, but its texture is empty */
         u16 picture; /* 0x4 */
     };
 
@@ -219,54 +219,54 @@ public:
     int routine_0;                 /* 0x530: GALLERY_R0 */
     int routine_1;                 /* 0x534: GALLERY_R1 */
     int routine_2;                 /* 0x538: GALLERY_R2 */
-    int routine_1_old;             /* 0x53C: the screen that release() leaves */
-    u8 isMsgLoaded;                /* 0x540: the texts and the textures of loadManager are there */
+    int routine_1_old;             /* 0x53C: the previous screen, for release() */
+    u8 isMsgLoaded;                /* 0x540: 1 = the texts and the textures of loadManager are loaded */
     s8 isEnd;                      /* 0x541 */
-    s8 menuNo;                     /* 0x542: the line of the menu */
-    s8 cursor;                     /* 0x543: the row of a list */
+    s8 menuNo;                     /* 0x542: the selected line of the menu */
+    s8 cursor;                     /* 0x543: the selected row of a list */
     s8 partNo;                     /* 0x544: in a profile: 0 and 1 the illustrations, 2 and 3 the voices */
     s8 partNoOld;                  /* 0x545 */
     u8 loadStep;                   /* 0x546 */
-    u8 isExtra;                    /* 0x547: the row CHARA_EXTRA is chosen */
-    u8 isBgmRequest;               /* 0x548: the music of the menu is to begin */
+    u8 isExtra;                    /* 0x547: 1 = the row CHARA_EXTRA is selected */
+    u8 isBgmRequest;               /* 0x548: 1 = the music of the menu shall start */
     u8 isBackFromIllust;           /* 0x549 */
     s8 voiceNo;                    /* 0x54A */
-    s8 repeatNum;                  /* 0x54B: how long a button is held, up to 3 */
-    s8 musicNo;                    /* 0x54C: the row that plays, -1 = none */
+    s8 repeatNum;                  /* 0x54B: number of repeats while a button is held, up to 3 */
+    s8 musicNo;                    /* 0x54C: the row that is playing, -1 = none */
     u16 pad;                       /* 0x54E: JOY */
     u16 padRepeatTimer;            /* 0x550 */
     u16 cursorTimer;               /* 0x552 */
     u16 effectTimer;               /* 0x554 */
     s16 arrowTimer;                /* 0x556: frames until the arrows are dark again */
-    int loadNo;                    /* 0x558: whose small pictures are loaded */
+    int loadNo;                    /* 0x558: the character whose small images are being loaded */
     u32 bgmNo;                     /* 0x55C */
-    f32 barStep;                   /* 0x560: how far the bar moves for one row */
+    f32 barStep;                   /* 0x560: distance the bar moves per row */
     int timer;                     /* 0x564 */
     int voiceKind;                 /* 0x568: VOICE_KIND */
     int voiceCharaNo;              /* 0x56C: LORD */
     u32 voiceFileNo;               /* 0x570 */
-    u32 page;                      /* 0x574: of the text, 8 lines each */
+    u32 page;                      /* 0x574: page of the text, 8 lines each */
     u32 pageLast;                  /* 0x578 */
     int illustNum;                 /* 0x57C */
     ILLUST illust[ILLUST_MAX];     /* 0x580 */
     cLoadID loadId;                /* 0x598 */
     cAsyncLoadRTManager loadManager; /* 0x73C */
     PolyData stagePoly;            /* 0xA90 */
-    s8 rowNo[ROW_MAX];             /* 0xB20: what the rows on the screen show */
-    s8 illustStep;                 /* 0xB28: 1 = the illustrations move */
+    s8 rowNo[ROW_MAX];             /* 0xB20: the entries shown in the visible rows */
+    s8 illustStep;                 /* 0xB28: 1 = the illustrations are moving */
     s8 foldStep;                   /* 0xB29: see move_Polygon() */
     s8 alphaStep;                  /* 0xB2A: see move_PolyAlpha2() */
     s8 isIllustMove;               /* 0xB2B */
     s8 loadOrder[CHARA_MAX];       /* 0xB2C: see get_Realtime_TexNumber() */
     u8 field_0xb42[0x6];           /* 0xB42: not used */
-    int waitCount;                 /* 0xB48: frames, or how often */
+    int waitCount;                 /* 0xB48: frames or repetitions left */
     u8 field_0xb4c[0x4];           /* 0xB4C: not used */
     f32 illustSpeed;               /* 0xB50 */
     f32 fadeSpeed;                 /* 0xB54 */
     f32 alphaSpeed;                /* 0xB58 */
     cIdPoly4FT *poly[POLY_MAX];    /* 0xB5C */
     cIdPoly4F *fadePoly;           /* 0xC5C: covers the screen */
-    VEC xywhKeep;                  /* 0xC60: a picture before it moved */
+    VEC xywhKeep;                  /* 0xC60: the position of an image before it moved */
     VEC fadeRgba;                  /* 0xC70 */
     /* size 0xC80 */
 };

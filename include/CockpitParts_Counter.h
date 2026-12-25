@@ -14,7 +14,7 @@ struct BlurWork;
 class cCockpit;
 class cIdPoly4FT;
 
-/* One of the places where the trail of a number has been. */
+/* One of the afterimages in the trail of a number. */
 struct BlurWork
 {
     VEC xywh; /* 0x00: as in PolyData */
@@ -22,7 +22,7 @@ struct BlurWork
     /* size 0x20 */
 };
 
-/* How many blows the player has landed one after the other. */
+/* The combo counter: number of hits in the current combo of the player. */
 class cCockpit_ComboCounter : public cCockpitParts
 {
 public:
@@ -48,7 +48,7 @@ public:
     virtual int getPolyNum() { return 2; }
     virtual int getWorkSize() { return 656; }
 
-    /* What the counter does, cActionCtrl::action. */
+    /* cActionCtrl::action of the counter. */
     enum
     {
         ACTION_FRAME_IN = 7,
@@ -56,7 +56,7 @@ public:
     };
     enum
     {
-        EFFECT_500 = 4, /* index of isEffectCalled; below it 100, 200, 300 and 400 blows */
+        EFFECT_500 = 4, /* index of isEffectCalled; below it 100, 200, 300 and 400 hits */
         EFFECT_MAX = 10,
         NUMBER_POLY_MAX = 5,
         COMBO_MAX = 99999
@@ -64,7 +64,7 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_LABEL = 1, /* what stands beside the number */
+        POLY_LABEL = 1, /* the text beside the number */
         POLY_MAX = 2
     };
 
@@ -75,7 +75,7 @@ public:
     cActionCtrl flashAction;     /* 0x170: a second number in front of the first at 100, 200 ... */
     cActionCtrl effectAction;    /* 0x184 */
     PolyData poly[POLY_MAX];     /* 0x1A0 */
-    TEX numberTex;               /* 0x2C0: from here on the work data, getWorkSize() bytes */
+    TEX numberTex;               /* 0x2C0: start of the work data, getWorkSize() bytes */
     Action3 frameIn;             /* 0x2E0 */
     Action3 frameOut;            /* 0x350 */
     Action3 flip;                /* 0x3C0: width and height in percent */
@@ -92,7 +92,7 @@ public:
     f32 scaleX;                  /* 0x578: of the number in this frame */
     f32 scaleY;                  /* 0x57C */
     VEC color;                   /* 0x580 */
-    u32 lastCombo;               /* 0x590: is shown while the counter goes */
+    u32 lastCombo;               /* 0x590: the combo that is shown while the counter disappears */
     f32 flashScaleX;             /* 0x594 */
     f32 flashScaleY;             /* 0x598 */
     VEC flashColor;              /* 0x5A0 */
@@ -103,7 +103,7 @@ public:
     /* size 0x670 */
 };
 
-/* How many enemies the player has beaten. */
+/* The number of enemies that the player has defeated. */
 class cCockpit_KillCounter : public cCockpitParts
 {
 public:
@@ -134,7 +134,7 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_LABEL = 1, /* what stands beside the number */
+        POLY_LABEL = 1, /* the text beside the number */
         POLY_MAX = 2
     };
 
@@ -142,12 +142,12 @@ public:
     cActionCtrl flipLabelAction; /* 0x134 */
     Action3 *nowFlip;            /* 0x148: flip or flip100 */
     Action3 *nowFlipLabel;       /* 0x14C */
-    int isFlip100;               /* 0x150: shows kill100 */
+    int isFlip100;               /* 0x150: the number shown is kill100 */
     PolyData poly[POLY_MAX];     /* 0x160 */
-    TEX numberTex;               /* 0x280: from here on the work data, getWorkSize() bytes */
+    TEX numberTex;               /* 0x280: start of the work data, getWorkSize() bytes */
     Action3 flip;                /* 0x2A0: width and height in percent */
     Action3 flipLabel;           /* 0x310 */
-    Action3 flip100;             /* 0x380: when another hundred is full */
+    Action3 flip100;             /* 0x380: used instead of flip when another hundred is reached */
     Action3 flipLabel100;        /* 0x3F0 */
     VEC numberColor;             /* 0x460 */
     VEC labelColor;              /* 0x470 */
@@ -156,12 +156,12 @@ public:
     f32 numberX;                 /* 0x488 */
     f32 numberY;                 /* 0x48C */
     f32 numberSpace;             /* 0x490 */
-    f32 oddOffsetY;              /* 0x494: every second digit stands lower */
+    f32 oddOffsetY;              /* 0x494: vertical offset of every second digit */
     ShakeParam shakeParam;       /* 0x4A0 */
     f32 scaleX;                  /* 0x4E0: of the number in this frame */
     f32 scaleY;                  /* 0x4E4 */
     VEC color;                   /* 0x4F0 */
-    u32 kill100;                 /* 0x500: the full hundreds */
+    u32 kill100;                 /* 0x500: the kills rounded down to a multiple of 100 */
     cDrawNumber number;          /* 0x504 */
     cIdPoly4FT *labelPoly;       /* 0x55C */
     cShake shake[NUMBER_POLY_MAX]; /* 0x560 */
@@ -171,7 +171,7 @@ public:
     /* size 0x880 */
 };
 
-/* How many items the player has found; appears with the picture of the item where the player stands. */
+/* The number of items found; appears with the image of the item at the player. */
 class cCockpit_ItemCounter : public cCockpitParts
 {
 public:
@@ -198,7 +198,7 @@ public:
     int getItemCount_now() { return pPl->nowGetItemNum + pPl->nowGetItemRareNum; }
     int getItemCount_pre() { return pPl->preGetItemNum + pPl->preGetItemRareNum; }
 
-    /* What the item does, cActionCtrl::action; the number has numberAction. */
+    /* cActionCtrl::action of the item; the number has numberAction. */
     enum
     {
         ACTION_ITEM_START = 7,
@@ -214,13 +214,13 @@ public:
     {
         POLY_BASE = 0,
         POLY_ITEM = 1,
-        POLY_ITEM_SUB = 2, /* hangs on the item */
+        POLY_ITEM_SUB = 2, /* attached to the item */
         POLY_NUMBER10 = 3,
         POLY_NUMBER1 = 4,
-        POLY_LABEL = 5, /* GUESS: what stands beside the number */
+        POLY_LABEL = 5, /* GUESS: the text beside the number */
         POLY_MAX = 6
     };
-    /* How the number changes: it goes down to rect1 and back to rect0. */
+    /* The animation of the number when it changes: to rect1 and back to rect0. */
     struct FLIP
     {
         f32 inTime;   /* 0x00 */
@@ -239,16 +239,16 @@ public:
     cIdPoly4FT *number1Poly;    /* 0x140 */
     cIdPoly4FT *labelPoly;      /* 0x144 */
     PolyData poly[POLY_MAX];    /* 0x150 */
-    TEX tex0;                   /* 0x4B0: from here on the work data, getWorkSize() bytes; the digits 0 to 4 */
-    TEX tex5;                   /* 0x4D0: 5 to 9 */
-    f32 flipHeight;             /* 0x4F0: is added to a digit that changes */
+    TEX tex0;                   /* 0x4B0: start of the work data, getWorkSize() bytes; the digits 0 to 4 */
+    TEX tex5;                   /* 0x4D0: the digits 5 to 9 */
+    f32 flipHeight;             /* 0x4F0: added to the height of a digit that changes */
     u8 field_0x4f4[0xFC];       /* 0x4F4: not used */
     u8 flashInTime;             /* 0x5F0 */
     u8 flashOutTime;            /* 0x5F1 */
-    f32 numberStep;             /* 0x5F4: from one digit to the next */
-    f32 numberStepFlip;         /* 0x5F8: the same with rect1 */
+    f32 numberStep;             /* 0x5F4: distance between two digits */
+    f32 numberStepFlip;         /* 0x5F8: the same for rect1 */
     FLIP flip;                  /* 0x600 */
-    VEC itemColor;              /* 0x650: as poly has them at the beginning */
+    VEC itemColor;              /* 0x650: the initial colours in poly */
     VEC itemSubColor;           /* 0x660 */
     VEC number10Rect;           /* 0x670 */
     VEC number1Rect;            /* 0x680 */
@@ -257,7 +257,7 @@ public:
     /* size 0x6A0 */
 };
 
-/* What the player has just picked up. */
+/* The item that the player has just picked up. */
 class cCockpit_GetItem : public cCockpitParts
 {
 public:
@@ -271,7 +271,7 @@ public:
     void act_GetItem();
     virtual void idle();
     void setPop(s16 no);
-    /* What item no looks like. 0: there is no such item. */
+    /* The images and the animation of item no. Returns 0 if there is no such item. */
     int setItemResouce(s16 no, TEX **icon, TEX **text, Action3 **iconAct, Action3 **textAct, f32 *iconRot, f32 *textRot);
     virtual void show();
     virtual void hide();
@@ -284,7 +284,7 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_ICON = 1, /* GUESS: a picture for the kind and one for the size */
+        POLY_ICON = 1, /* GUESS: an image for the kind and one for the size */
         POLY_TEXT = 2,
         POLY_MAX = 3
     };
@@ -307,7 +307,7 @@ public:
     cActionCtrl iconAction;       /* 0x120 */
     cActionCtrl textAction;       /* 0x134 */
     PolyData poly[POLY_MAX];      /* 0x150 */
-    TEX iconTex[ICON_MAX];        /* 0x300: from here on the work data, getWorkSize() bytes */
+    TEX iconTex[ICON_MAX];        /* 0x300: start of the work data, getWorkSize() bytes */
     TEX field_0x360;              /* 0x360: not used */
     TEX textTex[TEXT_MAX];        /* 0x380 */
     ITEM_ACTION itemAction[ICON_MAX]; /* 0x3C0 */
@@ -322,7 +322,7 @@ public:
     /* size 0x880 */
 };
 
-/* The clock for the effect of an item; in the last half minute it blinks and ticks. */
+/* The clock for the effect of an item; it blinks and ticks in the last 30 seconds. */
 class cCockpit_ItemTimer : public cCockpitParts
 {
 public:
@@ -347,7 +347,7 @@ public:
 
     enum
     {
-        HURRY_SECOND = 30,  /* so many seconds before the end it blinks and ticks */
+        HURRY_SECOND = 30,  /* number of seconds before the end in which it blinks and ticks */
         TICK_INTERVAL = 30, /* frames */
         SE_TICK = 35,
         NUMBER_TEX = 6,
@@ -365,7 +365,7 @@ public:
     };
 
     PolyData poly[POLY_MAX];       /* 0x120 */
-    VEC waitRect;                  /* 0x2D0: from here on the work data, getWorkSize() bytes */
+    VEC waitRect;                  /* 0x2D0: start of the work data, getWorkSize() bytes */
     VEC waitColor;                 /* 0x2E0 */
     ActionPeace hurryStart;        /* 0x2F0 */
     ActionPeace hurryWait;         /* 0x310 */
@@ -381,7 +381,7 @@ public:
     cActionCtrl hurryAction;       /* 0x370 */
     int isSet;                     /* 0x384 */
     f32 time;                      /* 0x388: seconds */
-    u32 startFrame;                /* 0x38C: counted by the room */
+    u32 startFrame;                /* 0x38C: frame count of the room at the start */
     cIdPoly4FT *mark0Poly;         /* 0x390 */
     cIdPoly4FT *mark1Poly;         /* 0x394 */
     cDrawNumber minuteNumber;      /* 0x398 */
@@ -416,24 +416,24 @@ public:
 
     enum
     {
-        HURRY_SECOND = 60,  /* so many seconds before the end it blinks and ticks */
+        HURRY_SECOND = 60,  /* number of seconds before the end in which it blinks and ticks */
         TICK_INTERVAL = 30, /* frames */
         SE_TICK = 35,
         NUMBER_TEX = 6,
-        NUMBER_POLY_MAX = 1, /* each digit is a number of its own */
+        NUMBER_POLY_MAX = 1, /* each digit is a separate number */
         NUMBER_PRIORITY = 10
     };
 
     PolyData polyData;        /* 0x120 */
-    ActionPeace waitAct;      /* 0x1B0: GUESS: as in cCockpit_ItemTimer; no function uses it. From here on the work data, getWorkSize() bytes */
-    ActionPeace hurryStart;   /* 0x1D0: the colour, in the last minute */
+    ActionPeace waitAct;      /* 0x1B0: GUESS: as in cCockpit_ItemTimer; no function uses it. Start of the work data, getWorkSize() bytes */
+    ActionPeace hurryStart;   /* 0x1D0: the colour in the last minute */
     ActionPeace hurryWait;    /* 0x1F0 */
     ActionPeace hurryEnd;     /* 0x210 */
     f32 hurryStartTime;       /* 0x230 */
     f32 hurryWaitTime;        /* 0x234 */
     f32 hurryEndTime;         /* 0x238 */
     f32 field_0x23c;          /* 0x23C: padding */
-    ActionPeace flipStart;    /* 0x240: the size, at every second */
+    ActionPeace flipStart;    /* 0x240: the size at each new second */
     ActionPeace flipWait;     /* 0x260 */
     ActionPeace flipEnd;      /* 0x280 */
     f32 flipStartTime;        /* 0x2A0 */
@@ -445,7 +445,7 @@ public:
     u8 field_0x2b8[0x8];      /* 0x2B8: not used */
     int isSet;                /* 0x2C0 */
     f32 time;                 /* 0x2C4: seconds */
-    u32 startFrame;           /* 0x2C8: counted by the room */
+    u32 startFrame;           /* 0x2C8: frame count of the room at the start */
     cDrawNumber number10;     /* 0x2CC */
     cDrawNumber number1;      /* 0x324 */
     cActionCtrl hurryAction;  /* 0x37C */
@@ -455,14 +455,14 @@ public:
     /* size 0x3F0 */
 };
 
-/* Experience that has just been won: a number that flies to the sum. */
+/* Experience that was just gained: a number that flies to the total. */
 class cExpPacket : public cActionCtrl, public cDrawNumber
 {
 public:
     cExpPacket();
     ~cExpPacket();
     void set(s16 exp, int priority, Action3 *action);
-    /* Returns the experience when the number has arrived, else 0. */
+    /* Returns the experience when the number has arrived, otherwise 0. */
     int move();
     int getUse() { return isUse; }
 
@@ -473,7 +473,7 @@ public:
     /* size 0x7C */
 };
 
-/* The experience the player has won in this battle. */
+/* The experience gained by the player in this battle. */
 class cCockpit_ExpCounter : public cCockpitParts
 {
 public:
@@ -510,13 +510,13 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_LABEL = 1, /* what stands beside the number */
+        POLY_LABEL = 1, /* the text beside the number */
         POLY_MAX = 5
     };
 
     cActionCtrl flipAction;     /* 0x120: the number changes */
     PolyData poly[POLY_MAX];    /* 0x140 */
-    TEX numberTex;              /* 0x410: from here on the work data, getWorkSize() bytes */
+    TEX numberTex;              /* 0x410: start of the work data, getWorkSize() bytes */
     u8 field_0x430[0x150];      /* 0x430: not used */
     Action3 flip;               /* 0x580: width and height in percent */
     u8 field_0x5f0[0xE0];       /* 0x5F0: not used */
@@ -534,11 +534,11 @@ public:
     f32 scaleY;                 /* 0x8F4 */
     VEC baseColor;              /* 0x900 */
     VEC color;                  /* 0x910 */
-    u32 exp;                    /* 0x920: as it is shown */
-    int isPacketSet;            /* 0x924: in this frame */
+    u32 exp;                    /* 0x920: the value shown */
+    int isPacketSet;            /* 0x924: a packet was set in this frame */
     cDrawNumber number;         /* 0x928 */
     cIdPoly4FT *labelPoly;      /* 0x980 */
-    f32 packetTime;             /* 0x984: since the last packet */
+    f32 packetTime;             /* 0x984: frames since the last packet */
     f32 packet100Time;          /* 0x988 */
     cQue packetQue;             /* 0x98C */
     cQue packet100Que;          /* 0xB94: experience of 100 and more */
@@ -547,7 +547,7 @@ public:
     /* size 0x1280 */
 };
 
-/* A picture comes in, and later goes on a curve. */
+/* An image appears and later leaves along a curve. */
 struct COMBO_ACTION
 {
     Action3 in;         /* 0x00 */
@@ -556,7 +556,7 @@ struct COMBO_ACTION
     /* size 0xC0 */
 };
 
-/* The picture that praises a combo of 100, 200, 300 or 400 blows. */
+/* The image that praises a combo of 100, 200, 300 or 400 hits. */
 class cComboEffectItem
 {
 public:
@@ -565,7 +565,7 @@ public:
     void init(cIdObject *parent, cCockpit *pCockpit, cTexManager *texManager);
     void release();
     void start(u32 rank);
-    /* The moves return 0 when they have come to their end. */
+    /* The move functions return 0 when their animation has ended. */
     void move();
     int move_SlashLine();
     int move_Combo1();
@@ -584,7 +584,7 @@ public:
     void hide();
     void drawOn();
     void drawOff();
-    /* The whole trail begins where the picture is now. */
+    /* Moves the whole trail to the current position of the image. */
     void resetBlur(f32 *xywh, f32 rot, u32 time)
     {
         BlurWork work;
@@ -601,12 +601,12 @@ public:
         RANK_MAX = 4,
         TRAIL_MAX = 3
     };
-    /* What it does, cActionCtrl::action. */
+    /* cActionCtrl::action */
     enum
     {
-        ACTION_COMBO1 = 8,     /* the picture comes */
-        ACTION_COMBO_HIT = 9,  /* flashes at every blow until the next rank */
-        ACTION_COMBO2 = 10     /* goes */
+        ACTION_COMBO1 = 8,     /* the image appears */
+        ACTION_COMBO_HIT = 9,  /* flashes at every hit until the next rank */
+        ACTION_COMBO2 = 10     /* disappears */
     };
     enum INMORTAL
     {
@@ -637,10 +637,10 @@ public:
     PolyData *slashDefault;            /* 0x074 */
     PolyData *comboDefault;            /* 0x078 */
     PolyData *inmortalDefault;         /* 0x07C */
-    PolyData slashData;                /* 0x080: a line behind the picture */
+    PolyData slashData;                /* 0x080: a line behind the image */
     PolyData comboData;                /* 0x110 */
-    PolyData effectData;               /* 0x1A0: the picture once more, bright */
-    PolyData inmortalData;             /* 0x230: with 400 blows, while the player has PLFLG_DEVIL */
+    PolyData effectData;               /* 0x1A0: a bright copy of the image */
+    PolyData inmortalData;             /* 0x230: at 400 hits, while the player has PLFLG_DEVIL */
     Action3 *slashAct;                 /* 0x2C0 */
     COMBO_ACTION *comboAct;            /* 0x2C4 */
     Action3 *effectAct;                /* 0x2C8 */
@@ -660,7 +660,7 @@ public:
     /* size 0x320 */
 };
 
-/* The pictures for 100, 200, 300 and 400 blows. */
+/* The images for 100, 200, 300 and 400 hits. */
 class cCockpit_ComboEffect : public cCockpitParts
 {
 public:

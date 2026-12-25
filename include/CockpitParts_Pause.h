@@ -23,24 +23,24 @@ public:
     ~cBlockBar();
     void init(bool isTexture, cTexManager *texManager);
     void setPolyTemplete(const PolyData *empty, const PolyData *full);
-    /* space: between two blocks. */
+    /* space: the distance between two blocks. */
     void setOffset(f32 x, f32 y, f32 space);
     void setBlock(int num);
 
-    cIdPoly4F *blockPoly[BLOCK_MAX];     /* 0x054: these or the next ones, as isTexture says */
+    cIdPoly4F *blockPoly[BLOCK_MAX];     /* 0x054: this or blockPolyT is used, depending on isTexture */
     cIdPoly4FT *blockTexPoly[BLOCK_MAX]; /* 0x07C */
     cTexManager *texManager;             /* 0x0A4 */
     int isTexture;                       /* 0x0A8 */
     PolyData emptyData;                  /* 0x0B0 */
     PolyData fullData;                   /* 0x140 */
-    int blockNum;                        /* 0x1D0: the full ones */
+    int blockNum;                        /* 0x1D0: number of full blocks */
     f32 offsetX;                         /* 0x1D4 */
     f32 offsetY;                         /* 0x1D8 */
     f32 space;                           /* 0x1DC */
     /* size 0x1E0 */
 };
 
-/* The pictures of the pause; those without a name of their own have the number that they have in its file. */
+/* The images of the pause menu; those without a name of their own have their number in the file. */
 class cIdPolyGroupe_Common : public cIdPolyGroup
 {
 public:
@@ -48,7 +48,7 @@ public:
     ~cIdPolyGroupe_Common();
     void init();
 
-    cIdPoly4F *backPoly;    /* 0x54: makes the battle dark */
+    cIdPoly4F *backPoly;    /* 0x54: darkens the battle */
     cIdPoly4FT *poly1;      /* 0x58 */
     cIdPoly4FT *cursorPoly; /* 0x5C */
     /* size 0x60 */
@@ -66,7 +66,7 @@ public:
     cIdPoly4FT *poly12;  /* 0x5C */
     cIdPoly4FT *poly13;  /* 0x60 */
     cIdPoly4FT *poly40;  /* 0x64 */
-    cIdPoly4FT *mapPoly; /* 0x68: GUESS: belongs to the map, in STAGE_DEFENCE it stands elsewhere */
+    cIdPoly4FT *mapPoly; /* 0x68: GUESS: part of the map; in STAGE_DEFENCE it has another position */
     cIdPoly4FT *poly41;  /* 0x6C */
     cIdPoly4FT *poly15;  /* 0x70 */
     cIdPoly4FT *poly16;  /* 0x74 */
@@ -103,7 +103,7 @@ public:
     /* size 0x60 */
 };
 
-/* The pause of a battle: the map with the aims, the options, and the question whether to give up. */
+/* The pause menu of a battle: the map with the objectives, the options, and the question whether to give up. */
 class cCockpit_Pause : public cCockpitParts
 {
 public:
@@ -116,7 +116,7 @@ public:
         ACTION_OPTION = 11,
         ACTION_CONFIRM_INIT = 12,
         ACTION_CONFIRM = 13,
-        ACTION_FADE_END = 14 /* back to the title */
+        ACTION_FADE_END = 14 /* back to the title screen */
     };
     /* The lines of the three lists. */
     enum
@@ -163,7 +163,7 @@ public:
     void move_Fade_end();
     void init_Menu();
     void move_Menu();
-    /* The lines of the options from what is set now. */
+    /* Sets the option lines to the current settings. */
     void update_Option();
     void init_Option();
     void move_Option();
@@ -171,7 +171,7 @@ public:
     void _draw_Confirm();
     void move_Confirm();
     void end_Pause();
-    /* The cursor blinks. */
+    /* Makes the cursor blink. */
     void move_Cursor();
     virtual void idle();
     virtual void show();
@@ -185,11 +185,11 @@ public:
 
     PolyData poly[1];                 /* 0x120 */
     u8 workData[1];                   /* 0x1B0: not used, getWorkSize() bytes */
-    f32 backAlpha;                    /* 0x1B4: at the end of the fade */
+    f32 backAlpha;                    /* 0x1B4: alpha at the end of the fade */
     int isPause;                      /* 0x1B8 */
     int selectBackTitle;              /* 0x1BC */
-    VEC mapPolyXYWH;                  /* 0x1C0: as it is in the file */
-    int isMultiGauge;                 /* 0x1D0: the gauge was there before the pause */
+    VEC mapPolyXYWH;                  /* 0x1C0: as in the file */
+    int isMultiGauge;                 /* 0x1D0: 1 = the gauge was shown before the pause */
     f32 multiGauge;                   /* 0x1D4 */
     const f32 *cursorPos;             /* 0x1D8 */
     f32 cursorAlpha;                  /* 0x1DC */
@@ -208,15 +208,15 @@ public:
     /* size 0x10E0 */
 };
 
-/* Where the cursor stands on each line: x, y, width. */
+/* The position of the cursor on each line: x, y, width. */
 extern VEC f_SelectPosTable_menu[cCockpit_Pause::MENU_MAX];
 extern VEC f_SelectPosTable_option[cCockpit_Pause::OPTION_MAX];
 extern VEC f_SubSelectPos_Confirm[2];
-/* Between two letters, between two lines. */
+/* The distances between two letters and between two lines. */
 extern f32 f_TextMargin_Confirm[2];
 
 void TestVibration();
-/* Of the map of a stage in the pause: x, y, scale. */
+/* Returns x, y and scale of the map of a stage in the pause menu. */
 f32 *GetPauseMapInfo(u32 roomNo);
 
 #endif

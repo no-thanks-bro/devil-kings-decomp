@@ -3,7 +3,7 @@
 
 #include "RoomBase.h"
 
-/* The officer of a gate is beaten: it opens. The same for the next two. */
+/* The captain of a gate is defeated: it opens. The same for the next two. */
 class cEv00D_000 : public cREvt
 {
 public:
@@ -51,7 +51,7 @@ public:
     virtual void Event_End();
 };
 
-/* They have met; behind the message follows the next event. */
+/* They have met; the next event follows after the message. */
 class cEv00D_006 : public cREvt
 {
 public:
@@ -68,7 +68,7 @@ public:
     virtual void Event_End();
 };
 
-/* The player reaches Toshiie after Matsu was beaten. */
+/* The player reaches Toshiie after Matsu was defeated. */
 class cEv00D_008 : public cREvt
 {
 public:
@@ -104,7 +104,7 @@ public:
     virtual void Event_End();
 };
 
-/* Matsu is beaten. */
+/* Matsu is defeated. */
 class cEv00D_00C : public cREvt
 {
 public:
@@ -112,7 +112,7 @@ public:
     virtual void Event_End();
 };
 
-/* Toshiie is beaten: the battle is won. */
+/* Toshiie is defeated: the battle is won. */
 class cEv00D_00D : public cREvt
 {
 public:
@@ -120,8 +120,8 @@ public:
     virtual void Event_End();
 };
 
-/* The battle in the snow against Toshiie and Matsu. They were separated and look for each other; the player should
- * beat one of them before they meet. */
+/* The battle in the snow against Toshiie and Matsu. They were separated and are looking for each other; the player
+   should defeat one of them before they meet. */
 class r00d : public RoomBase
 {
 public:
@@ -142,7 +142,7 @@ public:
     void SEMove();
     void checkRescue();
 
-    /* The numbers of the events, and the states of the battle behind them (SYSTEM_WORK::roomFlag). */
+    /* The numbers of the events, followed by the states of the battle (SYSTEM_WORK::roomFlag). */
     enum FLAG
     {
         /* each of these starts the event of its number (set_Event) */
@@ -161,20 +161,20 @@ public:
         FLAG_DISA_MATSU = 12,
         FLAG_DISA_TOSHIIE = 13,
         FLAG_START_MSG = 32,         /* the messages of the start are shown */
-        FLAG_COUPLE_MSG = 33,        /* those of evCoupleStart; the panel comes after them */
-        FLAG_MACHINE_MOVE = 34,      /* the war machine has set out */
+        FLAG_COUPLE_MSG = 33,        /* the messages of evCoupleStart; the panel follows after them */
+        FLAG_MACHINE_MOVE = 34,      /* the war machine has started to move */
         FLAG_NEAR_TOSHIIE = 35,
         FLAG_NEAR_MATSU = 36,
         FLAG_GATE_OPEN = 37,         /* gate 0 or 1 is open */
         FLAG_MATSU_DIE = 38,
         FLAG_MET = 39,               /* the two have met */
         FLAG_MEET_MSG = 40,          /* the message of evCoupleMeet is shown */
-        FLAG_TOSHIIE_DONE = 41,      /* the scene with him was shown or is no longer needed */
+        FLAG_TOSHIIE_DONE = 41,      /* the cutscene with him was shown or is no longer needed */
         FLAG_MATSU_DONE = 42,
         FLAG_TOSHIIE_ARRIVED = 43,
         FLAG_MATSU_ARRIVED = 44,
-        FLAG_AREA_SW = 45,           /* 45 to 53: the player goes into the other area, one for each of areaSw[] */
-        FLAG_DIE_0 = 55,             /* an officer is beaten: friends may come */
+        FLAG_AREA_SW = 45,           /* 45 to 53: the player enters the other area, one for each of areaSw[] */
+        FLAG_DIE_0 = 55,             /* a captain is defeated: allies can come */
         FLAG_DIE_1 = 56,
         FLAG_DIE_2 = 57,
         FLAG_RESCUE_0_WAIT = 58,     /* they come after the message */
@@ -183,8 +183,8 @@ public:
         FLAG_RESCUE_0 = 61,
         FLAG_RESCUE_1 = 62,
         FLAG_RESCUE_2 = 63,
-        FLAG_AREA_ALL = 64,          /* all areas are shown, for a scene */
-        FLAG_AREA_ALL_REQ = 65,      /* show them, and go back to those in sight */
+        FLAG_AREA_ALL = 64,          /* all areas are shown, for a cutscene */
+        FLAG_AREA_ALL_REQ = 65,      /* shows all areas, and later only the visible ones again */
         FLAG_AREA_RESET_REQ = 66,
         FLAG_MEET_CANCEL = 67        /* the player has reached one of the two first */
     };
@@ -193,8 +193,8 @@ public:
         AREA_NUM = 2,
         SQUARE_NUM = 8
     };
-    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when it has opened; .._WALL are always hidden: the
-     * places of the walls on the map. */
+    /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when the gate has opened; .._WALL are always
+       hidden: the positions of the walls on the map. */
     enum MDL
     {
         /* the player passes them, FLAG_AREA_SW follows */
@@ -214,7 +214,7 @@ public:
     static VEC m_squarePosTbl[SQUARE_NUM];
 
 private:
-    u16 bgmNo;                        /* 0x290: the music that BgmReq() asked for last */
+    u16 bgmNo;                        /* 0x290: the music last requested by BgmReq() */
     cEv00D_000 evGate0;               /* 0x2A0 */
     cEv00D_001 evGate1;               /* 0x2D0 */
     cEv00D_002 evGate2;               /* 0x300 */
@@ -229,8 +229,8 @@ private:
     cEv00D_00B evApprMachine;         /* 0x4B0 */
     cEv00D_00C evDisaMatsu;           /* 0x4E0 */
     cEv00D_00D evDisaToshiie;         /* 0x510 */
-    u8 areaDisp[AREA_NUM];            /* 0x540: this area is shown */
-    u32 seTimer;                      /* 0x544: until the sounds of the surroundings are heard again */
+    u8 areaDisp[AREA_NUM];            /* 0x540: 1 = this area is shown */
+    u32 seTimer;                      /* 0x544: frames until the ambient sounds are played again */
 };
 
 #endif

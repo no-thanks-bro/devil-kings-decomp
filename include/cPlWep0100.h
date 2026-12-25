@@ -33,7 +33,7 @@ public:
         rno2 = 0;
     }
 
-    u8 rokuNo;           /* 0xB80: which one of the six swords it is, 0 = the one of every day */
+    u8 rokuNo;           /* 0xB80: number of the sword, 0 to 5; 0 = the one he normally uses */
     /* size 0xB90 */
 };
 

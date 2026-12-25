@@ -23,8 +23,8 @@ public:
     void r0_ATK1();
     void r0_ATK2();
 
-    cEnemy *hitEm;             /* 0xB80: the one that the last bullet hit */
-    f32 attackPlPartsNo[4];    /* 0xB84: the parts of the player that strike (r0_ATK2) */
+    cEnemy *hitEm;             /* 0xB80: the enemy hit by the last bullet */
+    f32 attackPlPartsNo[4];    /* 0xB84: the joints of the player that hit (r0_ATK2) */
     /* size 0xBA0 */
 };
 

@@ -34,7 +34,7 @@ public:
     };
     enum
     {
-        CLUT_HIT = 3 /* its colours when it is hit */
+        CLUT_HIT = 3 /* the colours when it is hit */
     };
 
     virtual void Initialize();

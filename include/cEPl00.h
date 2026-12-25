@@ -12,9 +12,9 @@ public:
     virtual void sub_move();
     virtual void EmPl_Only_Initialize();
 
-    cEnemyHuman *partner;               /* 0x1700: near this one it is stronger */
+    cEnemyHuman *partner;               /* 0x1700: while this ally is near, his attacks are stronger */
     cEmGroupInfo::EM_INFO *partnerInfo; /* 0x1704 */
-    int time;                           /* 0x1708: frames; at 0 it looks for the partner */
+    int time;                           /* 0x1708: 0 = the partner has not been looked for yet */
     /* size 0x1710 */
 };
 

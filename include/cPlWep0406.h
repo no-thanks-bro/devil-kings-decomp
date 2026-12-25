@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The long gun of the style 1 of cPl04. */
+/* The long gun of special attack 1 of cPl04. */
 class cPlWep0406 : public cPlWep
 {
 public:
@@ -25,7 +25,7 @@ public:
         rno2 = 0;
     }
 
-    cEnemy *hitEm;       /* 0xB80: the one that it hit last */
+    cEnemy *hitEm;       /* 0xB80: the enemy hit last */
     /* size 0xB90 */
 };
 

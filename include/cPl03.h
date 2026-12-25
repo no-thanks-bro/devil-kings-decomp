@@ -12,7 +12,7 @@ public:
     /* His motions (the common ones: PL_MOT) */
     enum
     {
-        MOT_L2_ATTACK = 120, /* like the light attack two for each step */
+        MOT_L2_ATTACK = 120, /* like the light attack, two for each step */
         MOT_L2_ATTACK_BACK = 121,
         MOT_L2_ATTACK_8 = 134,
         MOT_RYUHA2 = 140,
@@ -84,7 +84,7 @@ public:
     virtual int get_run_motNo() { return dreinOn ? MOT_RYUHA4_RUN : PL_MOT_RUN; }
     virtual int get_wait_motNo() { return chaosWait ? MOT_RYUHA3_WAIT : PL_MOT_WAIT; }
 
-    u8 chaosEffTime;  /* 0x16F0: this, wepEffTime, bladeEffTime, dreinEffTime: frames until an effect comes again */
+    u8 chaosEffTime;  /* 0x16F0: this, wepEffTime, bladeEffTime, dreinEffTime: frames until an effect appears again */
     u8 wepEffTime;    /* 0x16F1 */
     u8 field_0x16f2[0x1]; /* 0x16F2: not used */
     u8 bladeEffTime;  /* 0x16F3 */

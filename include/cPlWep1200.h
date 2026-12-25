@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The weapon of cPl12; subKind 1: a second one in the left hand, only there while the sequence of the player says so. */
+/* The weapon of cPl12; subKind 1: a second one in the left hand, visible only when the sequence of the player shows it. */
 class cPlWep1200 : public cPlWep
 {
 public:

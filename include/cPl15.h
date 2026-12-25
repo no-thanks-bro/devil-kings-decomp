@@ -53,7 +53,7 @@ public:
     };
     enum
     {
-        ARMOR_MAX = 4 /* pieces of armor */
+        ARMOR_MAX = 4 /* pieces of armour */
     };
     enum /* plWep */
     {

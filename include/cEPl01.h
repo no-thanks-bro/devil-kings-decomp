@@ -4,7 +4,7 @@
 #include "types.h"
 #include "cPl01.h"
 
-/* GUESS: a step that the computer chooses now and then. Nothing reads it. */
+/* GUESS: a step that the AI chooses now and then. Never read. */
 struct EPL_SP_ACT
 {
     int rno1; /* PL_RNO1, SP_ACT_END = end of the list */
