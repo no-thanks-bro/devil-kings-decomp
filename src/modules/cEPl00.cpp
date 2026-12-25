@@ -14,7 +14,7 @@
 enum
 {
     SCR_PARTNER = 13, /* cRoom::scrNo */
-    EM_ID_PARTNER = 199 /* EM_INFO::emId */
+    EM_ID_PARTNER = 199 /* EM_INFO::emId: Matsu */
 };
 
 cEPl00::cEPl00()

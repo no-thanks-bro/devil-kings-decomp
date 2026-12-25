@@ -18,8 +18,8 @@ public:
     virtual void sub_move();
     virtual void EmPl_Only_Initialize();
 
-    int rageTime;         /* 0x1700: frames left; after a blow of the player it is far stronger for RAGE_TIME */
-    u32 rageActNo;        /* 0x1704: how many blows it has got: which list of actions follows */
+    int rageTime;         /* 0x1700: frames left; each blow of the player sets it to RAGE_TIME */
+    u32 rageActNo;        /* 0x1704: how many blows it has got in a rage, up to RAGE_ACT_MAX - 1: which list of actions follows */
     int rageAct;          /* 0x1708: this blow has already been counted */
     /* size 0x1710 */
 };

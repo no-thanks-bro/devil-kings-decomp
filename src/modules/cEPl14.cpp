@@ -15,13 +15,13 @@
 enum
 {
     SCR_PARTNER = 13, /* cRoom::scrNo */
-    EM_ID_PARTNER = 200 /* EM_INFO::emId */
+    EM_ID_PARTNER = 200 /* EM_INFO::emId: Toshiie */
 };
 
 enum
 {
-    ITEM_TIME = 46, /* frames until the item comes */
-    ITEM_HP = 50
+    ITEM_TIME = 46, /* frames until the first item comes */
+    ITEM_HP = 50    /* from then on so much life in each frame */
 };
 
 cEPl14::cEPl14()
@@ -32,6 +32,8 @@ cEPl14::~cEPl14()
 {
 }
 
+/* While it gathers its strength it gets items and life; when the partner is near, both get the life and the items come by turns.
+   Only in the room with the partner: nothing sets partner in the others, not even to NULL. */
 void cEPl14::sub_move()
 {
     if (rno1 != PL_RNO1_EVENT && time == 0 && Game.get_pRoom()->scrNo == SCR_PARTNER) {

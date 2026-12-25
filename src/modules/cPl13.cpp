@@ -416,6 +416,7 @@ void cPl13::AttrWepEffSet(u32 flag)
     }
 }
 
+/* Takes it away again. Called only when the flag is set, so wepKind is one of the three. */
 void cPl13::AttrWepEffDel(u32 flag)
 {
     u32 effNo;

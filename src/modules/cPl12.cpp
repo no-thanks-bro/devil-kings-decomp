@@ -204,6 +204,7 @@ void cPl12::AttrWepEffSet(u32 flag)
     }
 }
 
+/* Takes it away again. Called only when the flag is set, so wepKind is one of the two. */
 void cPl12::AttrWepEffDel(u32 flag)
 {
     u32 effNo;
@@ -365,6 +366,7 @@ void cPl12::r1_lAttack()
     }
 }
 
+/* The way back from a blow. That of the first one stirs up the ground. */
 void cPl12::r1_lAttackBack()
 {
     switch (rno2) {

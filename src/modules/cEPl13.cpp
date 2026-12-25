@@ -9,7 +9,7 @@
 #include "cScroll.h"
 #include "main.h"
 
-/* What it does while it is in a rage, one for each blow that it has got; at the end one of sp_tbl */
+/* What it does when a blow hits it in its rage: a list of act_tbl by the number of the blow (rageActNo), from the 19th on one of sp_tbl */
 EMPL_ACTION sp_act0[] = {
     {EMPL_ACTION::EMPL_ACT_KAIHI_B, 0, 0.0f, 0, 0, 0},
     {EMPL_ACTION::EMPL_ACT_L_ATTACK + 1, 0, 0.0f, 0, 0, 0},
@@ -50,6 +50,7 @@ EMPL_ACTION sp2[] = {
     {EMPL_ACTION::EMPL_ACT_END, 0, 0.0f, 0, 0, 0}
 };
 EMPL_ACTION *sp_tbl[] = {sp0, sp1, sp2};
+/* The first and the last one are never used: rageActNo is counted up before it is read, and RAGE_ACT_MAX - 1 means sp_tbl. */
 EMPL_ACTION *act_tbl[] = {
     sp_act0, sp_act0, sp_act0, sp_act0, sp_act0, sp_act0, sp_act0, sp_act0, sp_act0, sp_act0,
     sp_act0, sp_act1, sp_act1, sp_act1, sp_act1, sp_act1, sp_act1, sp_act1, sp_act2, sp_act2
@@ -63,6 +64,8 @@ cEPl13::~cEPl13()
 {
 }
 
+/* A blow of the player puts it in a rage (only while atkTblNo is 0, its first lists of attacks): it strikes eight times as hard and answers each blow with a list of its own.
+   When the rage is over it keeps the strength, unless it has more than 70% of its life. Unseen it runs three times as fast. */
 void cEPl13::sub_move()
 {
     emBaseFlg2 |= EMBASEFLG2_ATK_DASH;
