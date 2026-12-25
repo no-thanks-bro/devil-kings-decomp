@@ -1,6 +1,6 @@
 # Left at the usage limit, 25 December 2026, about 5:15 am
 
-Read with `process/queue.md`. Delete a point when it is done. Lanes 1, 2, 3, 5, 6, 10, 12 hold nothing unfinished; lane 4 has 76 changed files, lane 9 its test copy. Lane 8 (N43d, 6 changed files) had not reported: look at `git status` there first.
+Read with `process/queue.md`. Delete a point when it is done. Lanes 1, 2, 3, 5, 6, 10, 12 hold nothing unfinished; lane 4 has 76 changed files, lane 9 its test copy. Lane 8 is empty too.
 
 **Rulings of the main session.** `move_act_wait` (cEmGroupInfo): the `goto` is original, the mark goes. `move_Inmortal_end` (CockpitParts_Counter): the mark stays, the text says the test is most likely `now == ACTION_OUT`.
 `plCameraReq` (cPl), `SetOT` (cPartsMangager), r007 / r009 `room_TimeEffect`: marks stay, with the evidence of the fourth pass in the text. The step enums the menus already have stay; no new ones.
@@ -41,3 +41,6 @@ Then about 100 head comments (`scratch/heads.py` lists them) and the comments le
 Check a sample of the heads: the names of cPl00 to cPl10 come from the stage messages, some weapon heads from header comments and models only. `include/cPlWep0700.h`: "a second one" is an arrow. `scratch/v5.py`, `scratch/ft.py`.
 
 **N48, lane 12** (part A landed b2a4c8e). B and C (enemies, cTobiBase, cPlCtrl) from the start; strike out the cEffPar / cEffSrp line in `style.md`. `scratch/v12.py show | apply`.
+
+**N43d, lane 8** (landed 182fc56: cPl, cPlMain, cEnemy, cEnemyHuman, cEmCtrl, cEmGroupInfo; check a sample against the code). To do: cEmBase.cpp from the start, the menus (cMemoryCard, cGallery, cOption, cTitle, cTitle_sub, cPlayerSelect, cRoomResult, `_data`), all head comments,
+`cManager` / `cUnit` in tools/classflow.py (65, 67, 280). `include/cEnemy.h` 444 `basaraUpTime`: while it runs, hits on this character do more damage to it. `scratch/show.py`, `ctx.py`, `app.py`.
