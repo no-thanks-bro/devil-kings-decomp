@@ -249,7 +249,7 @@ void cEmBase::Main()
             em_hit_ck();
         }
     }
-    if (!(emBaseFlg & EMBASEFLG_CLIP) || emType == EM_TYPE_CANNON) {
+    if (!(emBaseFlg & EMBASEFLG_CLIP) || emType == EM_TYPE_IWA) {
         if (wep00Ptr)
             wep00Ptr->Main();
         if (wep01Ptr)
@@ -370,7 +370,7 @@ void cEmBase::em_base_initialize()
     case EM_TYPE_YUMI_RENSYA:
     case EM_TYPE_TEPPOU:
     case EM_TYPE_HORN:
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
     case EM_TYPE_HAMMER:
     case EM_TYPE_TOSSHIN:
     case EM_TYPE_FIRE:
@@ -379,8 +379,8 @@ void cEmBase::em_base_initialize()
     case EM_TYPE_MACHINE:
     case EM_TYPE_OBJECT:
     case EM_TYPE_KIBA:
-    case 27: /* nothing has these two types */
-    case 28:
+    case EM_TYPE_DEMOLITION: /* nothing has these two as its emType */
+    case EM_TYPE_DENREI:
     case EM_TYPE_UMA:
     case EM_TYPE_EMPL:
         break;
@@ -748,7 +748,7 @@ int cEmBase::busyouCk(u32 all)
         }
     }
     switch (emType) {
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_9:
     case EM_TYPE_BUSYOU_10:
@@ -1106,14 +1106,14 @@ void cEmBase::Dm_ck()
                 u32 rand = GameRnd();
                 int voiceOn;
 
-                if (getEmType() == EM_TYPE_CANNON || getEmType() == EM_TYPE_HAMMER || getEmType() == EM_TYPE_TOSSHIN
+                if (getEmType() == EM_TYPE_IWA || getEmType() == EM_TYPE_HAMMER || getEmType() == EM_TYPE_TOSSHIN
                     || getEmType() == EM_TYPE_FIRE)
                     voiceOn = 1;
                 else
                     voiceOn = rand % 5 == 0;
                 if (voiceOn == 1) {
                     u32 no = voiceNo + VOICE_DIE;
-                    if (getEmType() == EM_TYPE_CANNON || getEmType() == EM_TYPE_HAMMER) {
+                    if (getEmType() == EM_TYPE_IWA || getEmType() == EM_TYPE_HAMMER) {
                         no = rand & 1 ? no : voiceNo + VOICE_DIE_BIG;
                     }
                     SndSE.seReq3D(voiceBank(), no, pos, 0, 0, 0, 0);
@@ -1231,7 +1231,7 @@ void cEmBase::Dm_ck()
             dmKind = ATK_CK_WORK::ATK_KIND_WEAK;
         }
         switch (emType) {
-        case EM_TYPE_CANNON:
+        case EM_TYPE_IWA:
         case EM_TYPE_HAMMER:
         case EM_TYPE_TOSSHIN:
         case EM_TYPE_FIRE:
@@ -5618,7 +5618,7 @@ u8 cEmBase::mot_no_ret_wait00()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         return 0x5B;
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -5633,7 +5633,7 @@ u8 cEmBase::mot_no_ret_wait00()
         return 0x9B;
     case EM_TYPE_HORN:
         return 0x97;
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         return 0xA6;
     case EM_TYPE_HAMMER:
         return 0xA9;
@@ -5665,7 +5665,7 @@ u8 cEmBase::mot_no_ret_wait01()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         return 0x5B;
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -5678,7 +5678,7 @@ u8 cEmBase::mot_no_ret_wait01()
         return 0xF;
     case EM_TYPE_HORN:
         return 0x97;
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         return 0xA6;
     case EM_TYPE_HAMMER:
         return 0xA9;
@@ -5698,7 +5698,7 @@ u8 cEmBase::mot_no_ret_move()
 {
     switch (emType) {
     case EM_TYPE_SWORD:
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -5730,7 +5730,7 @@ u8 cEmBase::mot_no_ret_move()
     case EM_TYPE_BOMB:
     case EM_TYPE_NIGE:
         return 0xA2;
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         return 0xB4;
     case EM_TYPE_MACHINE:
     case EM_TYPE_KIBA:
@@ -5751,7 +5751,7 @@ u8 cEmBase::mot_no_ret_ukagai_l()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         return 0x5D;
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -5789,7 +5789,7 @@ u8 cEmBase::mot_no_ret_ukagai_r()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         return 0x5E;
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -5821,7 +5821,7 @@ u8 cEmBase::mot_no_ret_g_wait()
 {
     switch (emType) {
     case EM_TYPE_SWORD:
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -5848,7 +5848,7 @@ u8 cEmBase::mot_no_ret_g_hajiki_r()
 {
     switch (emType) {
     case EM_TYPE_SWORD:
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -5875,7 +5875,7 @@ u8 cEmBase::mot_no_ret_g_hajiki_l()
 {
     switch (emType) {
     case EM_TYPE_SWORD:
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -5902,7 +5902,7 @@ u8 cEmBase::mot_no_ret_g_hajikare()
 {
     switch (emType) {
     case EM_TYPE_SWORD:
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -5933,7 +5933,7 @@ u8 cEmBase::mot_no_ret_atk_wait()
         return 0x50;
     case EM_TYPE_TEPPOU:
         return 0x56;
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         return 0xA6;
     case EM_TYPE_PL:
         break;
@@ -5962,7 +5962,7 @@ u8 cEmBase::mot_no_ret_atk_end()
         return 0x4D;
     case EM_TYPE_TEPPOU:
         return 0x54;
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         return 0xA8;
     case EM_TYPE_HAMMER:
         return 0xA9;
@@ -5979,7 +5979,7 @@ u8 cEmBase::mot_no_ret_dash_atk()
 {
     switch (emType) {
     case EM_TYPE_SWORD:
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -6021,7 +6021,7 @@ u8 cEmBase::mot_no_ret_b_atk_1()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         return 0x63;
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -6036,7 +6036,7 @@ u8 cEmBase::mot_no_ret_b_atk_1()
         return 0x9E;
     case EM_TYPE_HORN:
         return 0x99;
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         return 0xA7;
     case EM_TYPE_HAMMER:
         return 0xAD;
@@ -6069,7 +6069,7 @@ u8 cEmBase::mot_no_ret_b_atk_2()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         return 0x64;
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -6082,7 +6082,7 @@ u8 cEmBase::mot_no_ret_b_atk_2()
         return 0xDD;
     case EM_TYPE_HORN:
         return 0x99;
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         return 0xA7;
     case EM_TYPE_HAMMER:
         return 0xAD;
@@ -6124,7 +6124,7 @@ u8 cEmBase::mot_no_ret_b_atk_3()
         return 0xDD;
     case EM_TYPE_HORN:
         return 0x99;
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         return 0xA7;
     case EM_TYPE_HAMMER:
         return 0xAD;
@@ -6167,7 +6167,7 @@ u8 cEmBase::mot_no_ret_b_atk_4()
         return 0xDD;
     case EM_TYPE_HORN:
         return 0x99;
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         return 0xA7;
     case EM_TYPE_HAMMER:
         return 0xAD;
@@ -6185,7 +6185,7 @@ u8 cEmBase::mot_no_ret_s_atk_1()
 {
     switch (emType) {
     case EM_TYPE_SWORD:
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -6207,7 +6207,7 @@ u8 cEmBase::mot_no_ret_s_atk_1()
         return 0x63;
     case EM_TYPE_HORN:
         return 0x99;
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         return 0xA7;
     case EM_TYPE_HAMMER:
         return 0xAD;
@@ -6238,7 +6238,7 @@ u8 cEmBase::mot_no_ret_s_atk_2()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         return 0x64;
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -6251,7 +6251,7 @@ u8 cEmBase::mot_no_ret_s_atk_2()
         return 0x53;
     case EM_TYPE_HORN:
         return 0x99;
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         return 0xA7;
     case EM_TYPE_HAMMER:
         return 0xAD;
@@ -6282,7 +6282,7 @@ u8 cEmBase::mot_no_ret_s_atk_3()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         return 0x65;
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -6295,7 +6295,7 @@ u8 cEmBase::mot_no_ret_s_atk_3()
         return 0x53;
     case EM_TYPE_HORN:
         return 0x99;
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         return 0xA7;
     case EM_TYPE_HAMMER:
         return 0xAD;
@@ -6324,7 +6324,7 @@ u8 cEmBase::mot_no_ret_s_atk_4()
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
         return 0x66;
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_12:
@@ -6337,7 +6337,7 @@ u8 cEmBase::mot_no_ret_s_atk_4()
         return 0x53;
     case EM_TYPE_HORN:
         return 0x99;
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         return 0xA7;
     case EM_TYPE_HAMMER:
         return 0xAD;

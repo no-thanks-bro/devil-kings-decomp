@@ -482,11 +482,12 @@ int EmPlRyuhaSelTbl[22][2] = {
     {4, 5}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {1, 3}
 };
 
+/* The soldiers on foot, EM_TYPE_MACHINE, EM_TYPE_KIBA; EM_TYPE_OBJECT has none. */
 EM_MOTION_DATA Em_motion_data_tbl[4] = {
     {2509, 2590}, {2539, 2592}, {2540, 2593}, {FILE_NONE, FILE_NONE}
 };
 
-/* By eArmyId, then by EM_TYPE; 27 and 28 are more kinds of EM_TYPE_BOMB and EM_TYPE_HORN, no army has more. */
+/* By eArmyId, then by EM_TYPE up to EM_TYPE_DENREI; the places behind it are empty. */
 EM_LOAD_DATA Em_load_data_tbl[14][42] = {
     {
         {2928, FILE_NONE, 0}, {2930, FILE_NONE, 0}, {2932, FILE_NONE, 0}, {2934, FILE_NONE, 0}, {2936, FILE_NONE, 0},
@@ -898,7 +899,7 @@ int cEmCtrl::convEmType(u32 id, u32 conv)
         case EM_TYPE_SPEAR:
             id = EM_TYPE_BUSYOU_9;
             break;
-        case EM_TYPE_5:
+        case EM_TYPE_BUSYOU_5:
             id = EM_TYPE_BUSYOU_14;
             break;
         case EM_TYPE_SHINOBI:
@@ -910,7 +911,7 @@ int cEmCtrl::convEmType(u32 id, u32 conv)
         case EM_TYPE_BUSYOU_9:
             id = EM_TYPE_BUSYOU_15;
             break;
-        case 28:
+        case EM_TYPE_DENREI:
             break;
         }
         return id;
@@ -922,7 +923,7 @@ int cEmCtrl::convEmType(u32 id, u32 conv)
         case EM_TYPE_SPEAR:
             id = EM_TYPE_SHINOBI;
             break;
-        case EM_TYPE_5:
+        case EM_TYPE_BUSYOU_5:
             id = EM_TYPE_SHINOBI_2;
             break;
         case EM_TYPE_SHINOBI:
@@ -2015,6 +2016,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->setEmType(wepEmType);
         em->emflg |= wepEmflg;
         break;
+    /* EM_ID_WEP_PL09 + 11 has files in the table, but no class here; nothing asks for it */
     case EM_ID_WEP_PL09_BUNSHIN:
         load = LOAD_PL_WEP;
         em = new (wepHeap, 0, SOURCE_FILE, 3012) cPlWep0905;
@@ -2264,9 +2266,9 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->setEmType(EM_TYPE_TEPPOU);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(EM_TYPE_5):
+    CASE_ZAKO(EM_TYPE_BUSYOU_5):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3445) cEm17;
-        em->setEmType(EM_TYPE_5);
+        em->setEmType(EM_TYPE_BUSYOU_5);
         load = LOAD_ZAKO;
         break;
     CASE_ZAKO(EM_TYPE_SHINOBI):
@@ -2329,9 +2331,9 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->setEmType(EM_TYPE_HORN);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(EM_TYPE_CANNON):
+    CASE_ZAKO(EM_TYPE_IWA):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3730) cEm17;
-        em->setEmType(EM_TYPE_CANNON);
+        em->setEmType(EM_TYPE_IWA);
         load = LOAD_ZAKO;
         break;
     CASE_ZAKO(EM_TYPE_HAMMER):
@@ -2375,17 +2377,17 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->setEmType(EM_TYPE_KIBA);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(27):
+    CASE_ZAKO(EM_TYPE_DEMOLITION):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3934) cEm17;
         em->setEmType(EM_TYPE_BOMB);
         load = LOAD_ZAKO;
         break;
-    CASE_ZAKO(28):
+    CASE_ZAKO(EM_TYPE_DENREI):
         em = new (cMemory::HEAP_ENEMY, 0, SOURCE_FILE, 3956) cEm17;
         em->setEmType(EM_TYPE_HORN);
         load = LOAD_ZAKO;
         break;
-    /* the weapons of the enemies; CreateEm_ZakoWep() has the same files */
+    /* the weapons of the enemies; CreateEm_ZakoWep() has the same files, but no motions for some of cEmWep015 */
     case EM_ID_WEP000:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 3962) cEmWep000;
         em->mdbNo = 0xA9B;
@@ -2849,7 +2851,7 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->pksNo = FILE_NONE;
         break;
     /* what is shot and thrown */
-    case EM_ID_EVENT_ARROW:
+    case EM_ID_TAMA_YUMI: /* EM_ID_EVENT_ARROW too */
     case EM_ID_TAMA_YUMI_FIRE:
     case EM_ID_TAMA_EM24_ARROW:
         em = new (cMemory::HEAP_ENEMY_WEAPON, 0, SOURCE_FILE, 4578) cTobiBase;
@@ -3823,8 +3825,8 @@ void cEmCtrl::CopyEm_Zako(eEmId id, cEnemy *em)
     CASE_ZAKO(EM_TYPE_TEPPOU):
         em->emType = EM_TYPE_TEPPOU;
         break;
-    CASE_ZAKO(EM_TYPE_5):
-        em->emType = EM_TYPE_5;
+    CASE_ZAKO(EM_TYPE_BUSYOU_5):
+        em->emType = EM_TYPE_BUSYOU_5;
         break;
     CASE_ZAKO(EM_TYPE_SHINOBI):
         em->emType = EM_TYPE_SHINOBI;
@@ -3862,8 +3864,8 @@ void cEmCtrl::CopyEm_Zako(eEmId id, cEnemy *em)
     CASE_ZAKO(EM_TYPE_HORN):
         em->emType = EM_TYPE_HORN;
         break;
-    CASE_ZAKO(EM_TYPE_CANNON):
-        em->emType = EM_TYPE_CANNON;
+    CASE_ZAKO(EM_TYPE_IWA):
+        em->emType = EM_TYPE_IWA;
         break;
     CASE_ZAKO(EM_TYPE_HAMMER):
         em->emType = EM_TYPE_HAMMER;
@@ -3889,10 +3891,10 @@ void cEmCtrl::CopyEm_Zako(eEmId id, cEnemy *em)
     CASE_ZAKO(EM_TYPE_KIBA):
         em->emType = EM_TYPE_KIBA;
         break;
-    CASE_ZAKO(27):
+    CASE_ZAKO(EM_TYPE_DEMOLITION):
         em->emType = EM_TYPE_BOMB;
         break;
-    CASE_ZAKO(28):
+    CASE_ZAKO(EM_TYPE_DENREI):
         em->emType = EM_TYPE_HORN;
         break;
     case EM_ID_WEP000:
@@ -4111,7 +4113,7 @@ void cEmCtrl::EnemyInit(cEmBase *em, u32)
     case EM_TYPE_TEPPOU:
         setNewWep00(this, em, EM_ID_WEP005);
         break;
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
         setStockWep(this, em, EM_ID_WEP016);
         break;
     case EM_TYPE_SHINOBI:
@@ -4144,7 +4146,7 @@ void cEmCtrl::EnemyInit(cEmBase *em, u32)
         if (army == ARMY_MAEDA)
             setNewWep01(this, em, (eEmId)get_WepeID(EM_ID_WEP013, (eArmyId)army));
         break;
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         setNewWep00(this, em, EM_ID_WEP003);
         break;
     case EM_TYPE_HAMMER:
@@ -4191,7 +4193,7 @@ void cEmCtrl::emSE_Init(cEmBase *em)
         case EM_TYPE_YUMI:
         case EM_TYPE_YUMI_RENSYA:
         case EM_TYPE_TEPPOU:
-        case EM_TYPE_5:
+        case EM_TYPE_BUSYOU_5:
         case EM_TYPE_BUSYOU:
         case EM_TYPE_BUSYOU_9:
         case EM_TYPE_BUSYOU_10:
@@ -4220,7 +4222,7 @@ void cEmCtrl::emSE_Init(cEmBase *em)
         case EM_TYPE_SHINOBI_2:
             em->voiceNo = cEmBase::VOICE_NO_SHINOBI;
             break;
-        case EM_TYPE_CANNON:
+        case EM_TYPE_IWA:
         case EM_TYPE_HAMMER:
             em->voiceNo = cEmBase::VOICE_NO_LARGE_1;
             break;

@@ -33,7 +33,7 @@ enum
 /* The motions */
 enum
 {
-    MOT_CANNON_ATK_WAIT = 0xA8,
+    MOT_IWA_ATK_WAIT = 0xA8,
     MOT_TOSSHIN_START = 0xC6,
     MOT_TOSSHIN_LOOP = 0xC7,
     MOT_TOSSHIN_END = 0xC8
@@ -43,15 +43,15 @@ enum
 enum
 {
     SEQ_HAMMER = 0x1000000, /* the hammer meets the ground */
-    SEQ_CANNON = 0x1000000,
-    SEQ_CANNON_SMOKE_ON = 0x2000000,
-    SEQ_CANNON_SMOKE_OFF = 0x4000000
+    SEQ_IWA = 0x1000000,
+    SEQ_IWA_DUST_ON = 0x2000000,
+    SEQ_IWA_DUST_OFF = 0x4000000
 };
 
 void cEm20::Initialize()
 {
     switch (emType) {
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         Initialize_em18();
         break;
     case EM_TYPE_HAMMER:
@@ -72,7 +72,7 @@ void cEm20::Initialize()
 void cEm20::r0_init()
 {
     switch (emType) {
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         r0_init_em18();
         break;
     case EM_TYPE_HAMMER:
@@ -93,7 +93,7 @@ void cEm20::r0_init()
 void cEm20::em_r1_move_wait00()
 {
     switch (emType) {
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         Em18_r1_move_wait_em18();
         break;
     case EM_TYPE_HAMMER:
@@ -114,7 +114,7 @@ void cEm20::em_r1_move_wait00()
 void cEm20::em_r1_move_move()
 {
     switch (emType) {
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         Em18_r1_move_move_em18();
         break;
     case EM_TYPE_HAMMER:
@@ -135,7 +135,7 @@ void cEm20::em_r1_move_move()
 void cEm20::em_r1_move_s_atk01()
 {
     switch (emType) {
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         Em18_r1_move_atk_wait_em18();
         break;
     case EM_TYPE_HAMMER:
@@ -156,7 +156,7 @@ void cEm20::em_r1_move_s_atk01()
 void cEm20::em_r1_sub_battle_bk()
 {
     switch (emType) {
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         break;
     case EM_TYPE_HAMMER:
         em_r1_sub_battle_bk_em19();
@@ -176,7 +176,7 @@ void cEm20::em_r1_sub_battle_bk()
 void cEm20::em_r1_move_ukagai_l()
 {
     switch (emType) {
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         break;
     case EM_TYPE_HAMMER:
         em_r1_move_ukagai_l_em19();
@@ -195,7 +195,7 @@ void cEm20::em_r1_move_ukagai_l()
 void cEm20::em_r1_move_ukagai_r()
 {
     switch (emType) {
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         break;
     case EM_TYPE_HAMMER:
         em_r1_move_ukagai_r_em19();
@@ -214,7 +214,7 @@ void cEm20::em_r1_move_ukagai_r()
 void cEm20::sub_main()
 {
     switch (emType) {
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
     case EM_TYPE_HAMMER:
         break;
     case EM_TYPE_TOSSHIN:
@@ -231,7 +231,7 @@ void cEm20::sub_main()
 void cEm20::check_Seq_Original(u32 seqFlag, u32 group)
 {
     switch (emType) {
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         check_Seq_Original_em18(seqFlag, group);
         break;
     }
@@ -240,7 +240,7 @@ void cEm20::check_Seq_Original(u32 seqFlag, u32 group)
 void cEm20::em_Tobi_Shot()
 {
     switch (emType) {
-    case EM_TYPE_CANNON:
+    case EM_TYPE_IWA:
         em_Tobi_Shot_em18();
         break;
     case EM_TYPE_HAMMER:
@@ -819,7 +819,7 @@ void cEm20::r0_init_em18()
     setRno01(R0_MOVE, R1_WAIT00);
     em_base_wep_init();
     oba.flag |= cOba::OBA_HEAVY;
-    smokeWait = 0;
+    dustWait = 0;
     emBaseFlg |= EMBASEFLG_GAMAN;
 }
 
@@ -902,13 +902,13 @@ void cEm20::Em18_r1_move_move_em18()
     }
 }
 
-/* It shoots its cannon; em_Tobi_Shot_em18() is called from its motion. */
+/* It throws its rock; em_Tobi_Shot_em18() is called from its motion. */
 void cEm20::em_r1_move_b_atk01()
 {
     VEC move;
     VEC turn;
 
-    if (emType == EM_TYPE_CANNON) {
+    if (emType == EM_TYPE_IWA) {
         switch (rno2) {
         case 0:
             motion.setMotion(motionPtr, mot_no_ret_b_atk_1(), NULL, 0, sequencePtr, mot_no_ret_b_atk_1(), 0.0f, 30.0f,
@@ -931,7 +931,7 @@ void cEm20::em_r1_move_b_atk01()
     }
 }
 
-/* It loads its cannon again. */
+/* It takes the next rock. */
 void cEm20::Em18_r1_move_atk_wait_em18()
 {
     VEC move;
@@ -939,7 +939,7 @@ void cEm20::Em18_r1_move_atk_wait_em18()
 
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_CANNON_ATK_WAIT, NULL, 0, sequencePtr, MOT_CANNON_ATK_WAIT, 0.0f, 60.0f,
+        motion.setMotion(motionPtr, MOT_IWA_ATK_WAIT, NULL, 0, sequencePtr, MOT_IWA_ATK_WAIT, 0.0f, 60.0f,
                          _Motion::FLAG_ROOT_MOVE);
         setMotionSpeed(this, 1.5f);
         if (wep00Ptr)
@@ -949,15 +949,15 @@ void cEm20::Em18_r1_move_atk_wait_em18()
     case 1:
         if (get_motStopTimer())
             break;
-        if (smokeWait == 0) {
-            if (smokeOn) {
+        if (dustWait == 0) {
+            if (dustOn) {
                 if (wep00Ptr)
-                    effect_sys.emi_set(EFF_COM_CANNON_SMOKE, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                    effect_sys.emi_set(EFF_COM_IWA_DUST, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
                                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-                smokeWait = 3;
+                dustWait = 3;
             }
         } else {
-            smokeWait--;
+            dustWait--;
         }
         if (motion.moveMotion())
             setRno01(R0_MOVE, R1_WAIT00);
@@ -969,15 +969,15 @@ void cEm20::Em18_r1_move_atk_wait_em18()
 
 void cEm20::check_Seq_Original_em18(u32 seqFlag, u32 group)
 {
-    if (seqFlag & SEQ_CANNON)
-        effect_sys.emi_set(EFF_COM_CANNON, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    if (seqFlag & SEQ_CANNON_SMOKE_ON)
-        smokeOn = 1;
-    if (seqFlag & SEQ_CANNON_SMOKE_OFF)
-        smokeOn = 0;
+    if (seqFlag & SEQ_IWA)
+        effect_sys.emi_set(EFF_COM_IWA_THROW, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    if (seqFlag & SEQ_IWA_DUST_ON)
+        dustOn = 1;
+    if (seqFlag & SEQ_IWA_DUST_OFF)
+        dustOn = 0;
 }
 
-/* The ball leaves the cannon. */
+/* The rock leaves its hand. */
 void cEm20::em_Tobi_Shot_em18()
 {
     TOBI_ATTACK_DATA data;

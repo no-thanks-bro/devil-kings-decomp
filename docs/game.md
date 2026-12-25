@@ -34,6 +34,7 @@ What the model of each weapon shows is noted at the tables `PlNN_wep_data_tbl` i
   Flags 1 to 223 of `Sys.roomFlag` are these numbers, from 224 on they are states of the battle (`ROOM_FLAG`).
 - The soldiers of a battle come from a file with units, groups and members (`EM_SET_DATA` in `cEmGroupInfo.h`). Each member has a number of its own in the room, the `emId`;
   the functions of `cEmGroupInfo` want sometimes this one, sometimes the number of the unit. A `nameId` of 0 is the lord, 1 to 9 are officers, from 24 on friends.
+- Horsemen ride only in the battles against Takeda, Uesugi and Shimadsu, and only these armies have a model for them on the disc.
 - `r00f` and `r012` are the same battle, `r008` and `r00a` the same castle, and `r00e` has the cogwheels of `r004`.
 - The display is `cCockpit` with its parts `CockpitParts_...`. A part has a table of pictures (`poly[]`) and work data behind it; `loadCockpit()` fills both.
 

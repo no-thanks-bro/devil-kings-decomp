@@ -65,7 +65,14 @@ enum eEmId
     EM_ID_WEP_PL18 = 0x355,
     EM_ID_WEP_PL19 = 0x360,
     EM_ID_WEP_PL20 = 0x36B,
-    /* The weapons of the enemies, cEmWep000 and so on */
+    /* The weapons of the enemies; cEmCtrl::EnemyInit() says who has which:
+       000 sword, 001 spear, 002 bow, 003 rock (EM_TYPE_IWA), 004 blade of a ninja, 005 gun, 006 horn,
+       007 what EM_TYPE_NIGE has on his back, 009 pole of EM_TYPE_TOSSHIN, 010 bomb, 011 shield,
+       012 what EM_TYPE_FIRE has in his hands (EM_ID_KAWARIMI has the same model), 013 kite of a ninja, 015 club of EM_TYPE_HAMMER, 016 sword of EM_TYPE_BUSYOU_5,
+       056 and 057 sword and spear of a general.
+       cEmCtrl::get_WepeID() gives an army its own ones in their place: 008 and 014 ARMY_ITSUKI,
+       017 to 024 ARMY_ODA, 025 to 035 ARMY_HOUJO, 036 to 046 ARMY_AKECHI, 047 to 055 ARMY_MAEDA, 058 to 065 the generals
+       of the others. */
     EM_ID_WEP000 = 0x378,
     EM_ID_WEP001,
     EM_ID_WEP002,
@@ -140,7 +147,6 @@ enum eEmId
     EM_ID_TAMA_YUMI = 0x3BA,
     EM_ID_TAMA_TEPPOU,
     EM_ID_TAMA_IWA,
-    EM_ID_TAMA_EM18 = EM_ID_TAMA_IWA, /* the weapon that a cEm18 throws */
     EM_ID_TAMA_PL07_BIGARROW,
     EM_ID_TAMA_PL08_SNOWMAN,
     EM_ID_TAMA_PL14_HAWK,
@@ -213,8 +219,8 @@ enum EM_TYPE
     EM_TYPE_YUMI = 2,        /* an archer */
     EM_TYPE_YUMI_RENSYA = 3, /* an archer who shoots several times in a row */
     EM_TYPE_TEPPOU = 4,      /* a soldier with a gun */
-    EM_TYPE_5 = 5,           /* a soldier with a long sword of his own (EM_ID_WEP016); he moves like the generals with a sword and
-                                cEmBase::busyouCk() takes him for one */
+    EM_TYPE_BUSYOU_5 = 5,    /* a general with a long sword of his own (EM_ID_WEP016): cEmBase::busyouCk() takes him for one;
+                                in the battles only as the leader of a unit, with a name */
     EM_TYPE_SHINOBI = 6,     /* a ninja */
     EM_TYPE_SHINOBI_2 = 7,   /* one that can vanish and leave a thing in its place (cEm06::check_Kawarimi) */
     EM_TYPE_BUSYOU = 8,      /* generals: 8 to 15; the even ones have a sword, the odd ones a spear */
@@ -227,7 +233,7 @@ enum EM_TYPE
     EM_TYPE_BUSYOU_15 = 15,
     EM_TYPE_SHIELD = 16,     /* one with a shield (cEm16) */
     EM_TYPE_HORN = 17,       /* one with a horn who calls others, or a messenger (cEm17) */
-    EM_TYPE_CANNON = 18,     /* four large ones (cEm20): with a cannon, */
+    EM_TYPE_IWA = 18,        /* four large ones (cEm20): one that throws rocks, */
     EM_TYPE_HAMMER = 19,     /* with a hammer, */
     EM_TYPE_TOSSHIN = 20,    /* one that throws itself at its target, */
     EM_TYPE_FIRE = 21,       /* and one with fire from its weapon */
@@ -236,6 +242,8 @@ enum EM_TYPE
     EM_TYPE_MACHINE = 24,    /* the war machine on four legs (cEm24) */
     EM_TYPE_OBJECT = 25,     /* a thing that can be broken (cEm25) */
     EM_TYPE_KIBA = 26,       /* a soldier on a horse (cEm26) */
+    EM_TYPE_DEMOLITION = 27, /* only in the tables of the armies: the demolition man of r002 and his men, an EM_TYPE_BOMB, */
+    EM_TYPE_DENREI = 28,     /* and the three messengers of r000, an EM_TYPE_HORN */
     EM_TYPE_UMA = 35,        /* the horses */
     EM_TYPE_EMPL = 36,       /* characters that the player can be too, and their weapons */
     EM_TYPE_PL = 42          /* the player and his weapons */

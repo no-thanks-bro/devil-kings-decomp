@@ -137,7 +137,7 @@ public:
         VOICE_NO_ZAKO_3 = 100,
         VOICE_NO_SHINOBI = 120,
         VOICE_NO_FRIEND = 140,  /* all friends */
-        VOICE_NO_LARGE_1 = 160, /* EM_TYPE_CANNON and EM_TYPE_HAMMER */
+        VOICE_NO_LARGE_1 = 160, /* EM_TYPE_IWA and EM_TYPE_HAMMER */
         VOICE_NO_LARGE_2 = 180, /* EM_TYPE_TOSSHIN and EM_TYPE_FIRE */
         VOICE_NO_COMMON = 0xDC /* one with a name: VOICE_NAME_... */
     };
@@ -153,7 +153,7 @@ public:
         VOICE_DM = 3,      /* any other blow; 2 */
         VOICE_DM_HUTTOBI = 5,
         VOICE_DIE = 6,
-        VOICE_DIE_BIG = 9, /* another one of EM_TYPE_CANNON and EM_TYPE_HAMMER */
+        VOICE_DIE_BIG = 9, /* another one of EM_TYPE_IWA and EM_TYPE_HAMMER */
         VOICE_S_ATK = 7,   /* 3 of them */
         VOICE_B_ATK = 10,  /* 2 */
         VOICE_GUARD = 12,

@@ -87,7 +87,7 @@ void cEm18::Em18_r1_move_wait()
                 && (int)(GameRnd() % 10) < emExt->atkFreq + EmCtrl.attackRate) {
                 if (tobiNo != -1)
                     TobiCtrl.Tobi_Cancel(tobiNo);
-                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_EM18, this, PARTS_HAND_R);
+                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_IWA, this, PARTS_HAND_R);
                 if (tobiNo != -1)
                     setRno0123(R0_MOVE, R1_ATK, 0, 0);
                 else
@@ -107,7 +107,7 @@ void cEm18::Em18_r1_move_wait()
         motion.moveMotion();
         if (tobiNo != -1)
             TobiCtrl.Tobi_Cancel(tobiNo);
-        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_EM18, this, PARTS_HAND_R);
+        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_IWA, this, PARTS_HAND_R);
         if (tobiNo != -1)
             setRno0123(R0_MOVE, R1_ATK, 0, 0);
         if (!(emBaseFlg & EMBASEFLG_STAY) && !(emBaseFlg & EMBASEFLG_EVENT_ROOT)
@@ -181,7 +181,7 @@ void cEm18::Em18_r1_move_atk_wait()
         if (wepEffWait == 0) {
             if (wepEff) {
                 if (wep00Ptr)
-                    effect_sys.emi_set(EFF_COM_CANNON_SMOKE, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
+                    effect_sys.emi_set(EFF_COM_IWA_DUST, NULL, NULL, partsMat(wep00Ptr->getPartsPtr(PARTS_ROOT)), wep00Ptr, 0,
                                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 wepEffWait = WEP_EFF_WAIT;
             }
@@ -199,7 +199,7 @@ void cEm18::Em18_r1_move_atk_wait()
 void cEm18::check_Seq_Original(u32 seqFlag, u32 group)
 {
     if (seqFlag & SEQ_ATK_EFF_18)
-        effect_sys.emi_set(EFF_COM_CANNON, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_COM_IWA_THROW, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     if (seqFlag & SEQ_WEP_EFF_ON)
         wepEff = 1;
     if (seqFlag & SEQ_WEP_EFF_OFF)

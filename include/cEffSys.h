@@ -42,8 +42,8 @@ enum EFF_COM
     EFF_COM_FALL_WATER = 0xA8,
     EFF_COM_LAND = 0xBE, /* the dust of a landing or of a heavy blow from the air */
     EFF_COM_BAKUHATU = 0x109,
-    EFF_COM_CANNON = 0x17A,
-    EFF_COM_CANNON_SMOKE = 0x17B,
+    EFF_COM_IWA_THROW = 0x17A,
+    EFF_COM_IWA_DUST = 0x17B, /* GUESS: what falls from the next rock */
     EFF_COM_IWA_BROKEN = 0x17C,
     EFF_COM_SP_COMBO_LOOP = 0x190, /* goes on while the super combo runs */
     EFF_COM_LAND_WATER = 0x1AB,

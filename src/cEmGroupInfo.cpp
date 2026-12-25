@@ -481,7 +481,7 @@ int cEmGroupInfo::defaultEnemyCk(u32 id, u32 side)
     case EM_TYPE_YUMI:
     case EM_TYPE_YUMI_RENSYA:
     case EM_TYPE_TEPPOU:
-    case EM_TYPE_5:
+    case EM_TYPE_BUSYOU_5:
     case EM_TYPE_BUSYOU_10:
     case EM_TYPE_BUSYOU_11:
     case EM_TYPE_BUSYOU_12:

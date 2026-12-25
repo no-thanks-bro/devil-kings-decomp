@@ -10,7 +10,7 @@ To do when lane 8 has given back its files (cEmGroupInfo, cPl12, cPl13, cEPl*):
 - In cPl12, cPl13, cEPl01 the names that all other players share: `PL_MOT_L_ATTACK_2..8`, `_JUMP`, `PL_MOT_SP_COMBO`, `EFF_COM_...` of `cEffSys.h`, `PL_SE_...`, `PL_CK_RYUHA0..4`; `CK_PLFLG_...` of cPl01 is `CK_...` elsewhere.
 
 Without a proof:
-- `EM_TYPE_5`: the code and his sword (a long one, only his) do not say what he is called; the comment says what is known.
+- `CreateEm()` has no case for `EM_ID_WEP_PL09 + 11`, `EM_ID_TAMA_19` and `EM_ID_TAMA_PL14_HAWK_2`: it would write through NULL. No code asks for them by name.
 - Motion 9 of the players (`cPl03.cpp`, `cPlWep0311.cpp`): only compared with, never started by its number; its place is between the step back (8) and the thrown back blow (10).
 - `cPl::field_0x1628`, `field_0x167e`, `camParam`: only written, nothing reads them.
 - Which side: `SEQ_FOOT_R / _L` of `cPl06`, `SEQ_BARE_STEP_L / _R` of `cPl08`: they start an effect at the player or a sound, not one at a foot. `CLOTH_INFO::left / right`: the tables are only in the files of the cloths, not read yet.

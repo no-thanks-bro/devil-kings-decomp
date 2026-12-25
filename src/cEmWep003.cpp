@@ -27,7 +27,7 @@ void cEmWep003::move()
     }
 }
 
-/* It opens and closes with the blows of its enemy. */
+/* The rock in the hand of an EM_TYPE_IWA: it moves with his motions. */
 void cEmWep003::emWepR0_move()
 {
     VEC move;

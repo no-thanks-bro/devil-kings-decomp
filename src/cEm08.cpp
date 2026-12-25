@@ -244,7 +244,7 @@ void cEm08::em_r1_move_s_atk01()
             case EM_TYPE_SPEAR:
                 setRno01(R0_MOVE, R1_MOVE);
                 break;
-            case EM_TYPE_5:
+            case EM_TYPE_BUSYOU_5:
             case EM_TYPE_BUSYOU:
             case EM_TYPE_BUSYOU_9:
                 setRno01(R0_MOVE, R1_MOVE);
@@ -291,7 +291,7 @@ void cEm08::em_r1_move_s_atk02()
             case EM_TYPE_SPEAR:
                 setRno01(R0_MOVE, R1_S_ATK03);
                 break;
-            case EM_TYPE_5:
+            case EM_TYPE_BUSYOU_5:
             case EM_TYPE_BUSYOU:
             case EM_TYPE_BUSYOU_9:
             case EM_TYPE_BUSYOU_10:
@@ -346,7 +346,7 @@ void cEm08::em_r1_move_s_atk03()
                 else
                     setRno01(R0_MOVE, R1_S_ATK04);
                 break;
-            case EM_TYPE_5:
+            case EM_TYPE_BUSYOU_5:
             case EM_TYPE_BUSYOU:
             case EM_TYPE_BUSYOU_9:
             case EM_TYPE_BUSYOU_10:
