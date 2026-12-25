@@ -319,41 +319,41 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
     case EM_ID_PL_TOP + LORD_MASAMUNE:
         switch (wepNo) {
         case 0:
-            EmCtrl.EmDataLoad(0x27D);
-            EmCtrl.EmDataLoad(0x27E);
-            EmCtrl.EmDataLoad(0x27F);
-            EmCtrl.EmDataLoad(0x280);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 1);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 2);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 3);
             break;
         case 1:
-            EmCtrl.EmDataLoad(0x281);
-            EmCtrl.EmDataLoad(0x282);
-            EmCtrl.EmDataLoad(0x283);
-            EmCtrl.EmDataLoad(0x284);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 4);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 5);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 6);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 7);
             break;
         case 2:
-            EmCtrl.EmDataLoad(0x285);
-            EmCtrl.EmDataLoad(0x286);
-            EmCtrl.EmDataLoad(0x287);
-            EmCtrl.EmDataLoad(0x288);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 8);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 9);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 10);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 11);
             break;
         case 3:
-            EmCtrl.EmDataLoad(0x289);
-            EmCtrl.EmDataLoad(0x28A);
-            EmCtrl.EmDataLoad(0x28B);
-            EmCtrl.EmDataLoad(0x28C);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 12);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 13);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 14);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 15);
             break;
         case 4:
-            EmCtrl.EmDataLoad(0x27D);
-            EmCtrl.EmDataLoad(0x27E);
-            EmCtrl.EmDataLoad(0x28D);
-            EmCtrl.EmDataLoad(0x28E);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 1);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 16);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 17);
             break;
         case 5:
         default:
-            EmCtrl.EmDataLoad(0x290);
-            EmCtrl.EmDataLoad(0x291);
-            EmCtrl.EmDataLoad(0x292);
-            EmCtrl.EmDataLoad(0x293);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 19);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 20);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 21);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL01_SAYA + 22);
             break;
         }
         setTamaLoad(EM_ID_TAMA_PL01_L2ATK);
@@ -368,16 +368,16 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
         case 2:
             break;
         case 3:
-            EmCtrl.EmDataLoad(0x29A);
-            EmCtrl.EmDataLoad(0x29B);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL02_ARM);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL02_ARM + 1);
             break;
         case 4:
-            EmCtrl.EmDataLoad(0x29C);
-            EmCtrl.EmDataLoad(0x29D);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL02_ARM + 2);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL02_ARM + 3);
             break;
         case 5:
-            EmCtrl.EmDataLoad(0x29E);
-            EmCtrl.EmDataLoad(0x29F);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL02_ARM + 4);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL02_ARM + 5);
             break;
         }
         LoadWeapon(plId, ryuha);
@@ -399,7 +399,7 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
         break;
     case LORD_KENSHIN:
     case EM_ID_PL_TOP + LORD_KENSHIN:
-        EmCtrl.EmDataLoad(0x2C4);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL06_SAYA);
         LoadWeapon(plId, ryuha);
         break;
     case LORD_RANMARU:
@@ -408,7 +408,7 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
     case EM_ID_PL_TOP + LORD_RANMARU:
         setTamaLoad(EM_ID_TAMA_PL07_L_ATTACK);
         if (plId == EM_ID_PL_TOP + LORD_RANMARU)
-            EmCtrl.EmDataLoad(0x2D7);
+            EmCtrl.EmDataLoad(EM_ID_WEP_PL07_ARROW);
         LoadWeapon(plId, ryuha);
         break;
     case LORD_ITSUKI:
@@ -451,7 +451,7 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
         break;
     case LORD_MATSU:
     case EM_ID_PL_TOP + LORD_MATSU:
-        EmCtrl.EmDataLoad(0x322);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL14_SAYA);
         LoadWeapon(plId, ryuha);
         break;
     case LORD_KASUGA:
@@ -463,7 +463,7 @@ void cPlCtrl::loadExtWep(eEmId plId, u32 ryuha0, u32 ryuha1, u32 wepNo)
     case LORD_HOUJO:
     case EM_ID_PL_TOP + LORD_HOUJO:
         setTamaLoad(EM_ID_TAMA_STRAIGHT);
-        EmCtrl.EmDataLoad(0x33E);
+        EmCtrl.EmDataLoad(EM_ID_WEP_PL16_SHOULDER);
         LoadWeapon(plId, ryuha);
         break;
     }
@@ -636,8 +636,7 @@ enum
     EQUIP_SET_ALL = 0x7
 };
 
-/* Works out what the three items do; three pieces of one set have an effect of their own.
-   The cases are the numbers of the items (PL_EQUIP_WORK::no). */
+/* Works out what the three items do; three pieces of one set have an effect of their own. */
 void cPlCtrl::setPlEquipData()
 {
     u8 set[EQUIP_SET_MAX];
@@ -654,239 +653,239 @@ void cPlCtrl::setPlEquipData()
     equipDefenceAdd = 0;
     for (i = 0; i < EQUIP_MAX; i++) {
         switch (equip[i].no) {
-        case 0:
+        case PL_ITEM_ENERGY_BEAD:
             equipHpAdd = get_PlEquipUpData(PLUS_LIFE, equip[i].value);
             break;
-        case 1:
+        case PL_ITEM_HEALTH_RING:
             equipRecoverAdd = get_PlEquipUpData(PLUS_RECOVER, equip[i].value);
             break;
-        case 2:
+        case PL_ITEM_SPARTAN_BRACE:
             equipAttackAdd = get_PlEquipUpData(PLUS_ATTACK, equip[i].value);
             break;
-        case 3:
+        case PL_ITEM_ARMOR:
             equipDefenceAdd = get_PlEquipUpData(PLUS_DEFENCE, equip[i].value);
             break;
-        case 4:
+        case PL_ITEM_SAGE_HAIRPIN:
             setPlEquipBit(PL_EQUIP_EXP);
             break;
-        case 5:
+        case PL_ITEM_FURY_QUENCHER:
             setPlEquipBit(PL_EQUIP_FULL_GAUGE);
             break;
-        case 6:
+        case PL_ITEM_GROUND_KILLER_GAUNTLETS:
             setPlEquipBit(PL_EQUIP_ANTI_SOLDIER);
             break;
-        case 7:
+        case PL_ITEM_AIR_KILLER_GAUNTLETS:
             setPlEquipBit(PL_EQUIP_ANTI_YUMI);
             break;
-        case 8:
+        case PL_ITEM_FLAME_KILLER_GAUNTLETS:
             setPlEquipBit(PL_EQUIP_ANTI_BOMB);
             break;
-        case 9:
+        case PL_ITEM_SHADOW_KILLER_GAUNTLETS:
             setPlEquipBit(PL_EQUIP_ANTI_SHINOBI);
             break;
-        case 10:
+        case PL_ITEM_IRON_KILLER_GAUNTLETS:
             setPlEquipBit(PL_EQUIP_ANTI_HAMMER);
             break;
-        case 11:
+        case PL_ITEM_WOOD_KILLER_GAUNTLETS:
             setPlEquipBit(PL_EQUIP_ANTI_TOSSHIN);
             break;
-        case 12:
+        case PL_ITEM_MACHINE_KILLER_GAUNTLETS:
             setPlEquipBit(PL_EQUIP_ANTI_MACHINE);
             break;
-        case 13:
+        case PL_ITEM_PARCHMENT_OF_INFAMY:
             setPlEquipBit(PL_EQUIP_ANTI_NAME);
             break;
-        case 14:
+        case PL_ITEM_SADDLE_OF_THE_WHIRLWIND:
             setPlEquipBit(PL_EQUIP_UMA_SPEED);
             break;
-        case 15:
+        case PL_ITEM_HEADDRESS_OF_THE_MINOTAUR:
             setPlEquipBit(PL_EQUIP_SHINGEN);
             break;
-        case 16:
+        case PL_ITEM_WHEEL_OF_GALE_1:
             set[EQUIP_SET_SPEED] |= 1;
             break;
-        case 17:
+        case PL_ITEM_WHEEL_OF_GALE_2:
             set[EQUIP_SET_SPEED] |= 2;
             break;
-        case 18:
+        case PL_ITEM_WHEEL_OF_GALE_3:
             set[EQUIP_SET_SPEED] |= 4;
             break;
-        case 19:
+        case PL_ITEM_FIRE_CHARM:
             setPlEquipBit(PL_EQUIP_NO_FIRE);
             break;
-        case 20:
+        case PL_ITEM_LIGHTNING_CHARM:
             setPlEquipBit(PL_EQUIP_NO_THUNDER);
             break;
-        case 21:
+        case PL_ITEM_ICE_CHARM:
             setPlEquipBit(PL_EQUIP_NO_ICE);
             break;
-        case 22:
+        case PL_ITEM_DARK_CHARM:
             setPlEquipBit(PL_EQUIP_NO_DARK);
             break;
-        case 23:
+        case PL_ITEM_FURY_SOUL:
             setPlEquipBit(PL_EQUIP_GAUGE_RATE);
             break;
-        case 24:
+        case PL_ITEM_HILT_OF_REFLECTION:
             setPlEquipBit(PL_EQUIP_HAJIKI_DOUBLE);
             break;
-        case 25:
+        case PL_ITEM_BOOK_OF_IMMORTALITY_1:
             set[EQUIP_SET_RESURRECT] |= 1;
             break;
-        case 26:
+        case PL_ITEM_BOOK_OF_IMMORTALITY_2:
             set[EQUIP_SET_RESURRECT] |= 2;
             break;
-        case 27:
+        case PL_ITEM_BOOK_OF_IMMORTALITY_3:
             set[EQUIP_SET_RESURRECT] |= 4;
             break;
-        case 28:
+        case PL_ITEM_WARRIORS_CODE_LOYALTY:
             set[EQUIP_SET_COMBO_DOUBLE] |= 1;
             break;
-        case 29:
+        case PL_ITEM_WARRIORS_CODE_VALOR:
             set[EQUIP_SET_COMBO_DOUBLE] |= 2;
             break;
-        case 30:
+        case PL_ITEM_WARRIORS_CODE_HONOR:
             set[EQUIP_SET_COMBO_DOUBLE] |= 4;
             break;
-        case 31:
+        case PL_ITEM_SHIELD_CRUSHER:
             setPlEquipBit(PL_EQUIP_SHIELD_BREAK);
             break;
-        case 32:
+        case PL_ITEM_POWER_SHOT:
             setPlEquipBit(PL_EQUIP_L2_STRONG);
             break;
-        case 33:
+        case PL_ITEM_HELMET_OF_THE_BETRAYER:
             setPlEquipBit(PL_EQUIP_COMBO_FRIEND);
             break;
-        case 34:
+        case PL_ITEM_JEWEL_OF_RAGE:
             setPlEquipBit(PL_EQUIP_DM_GAUGE);
             break;
-        case 35:
+        case PL_ITEM_DISCIPLINARIAN_PADDLE:
             setPlEquipBit(PL_EQUIP_BLOW_AWAY);
             break;
-        case 36:
+        case PL_ITEM_COUP_DETAT_SCALE:
             setPlEquipBit(PL_EQUIP_EMPL_POWER);
             break;
-        case 37:
+        case PL_ITEM_AWAKENING_VIAL:
             setPlEquipBit(PL_EQUIP_NO_PIYO);
             break;
-        case 38:
+        case PL_ITEM_CHARM_OF_GOOD_FORTUNE:
             setPlEquipBit(PL_EQUIP_RARE_ITEM);
             break;
-        case 39:
+        case PL_ITEM_SOOTHING_HARP:
             setPlEquipBit(PL_EQUIP_PIYO);
             break;
-        case 40:
+        case PL_ITEM_BEADS_OF_MERCY:
             setPlEquipBit(PL_EQUIP_HP_ADD);
             break;
-        case 41:
+        case PL_ITEM_PLASMA_GENERATOR:
             setPlEquipBit(PL_EQUIP_BIG_FIRE_SHOT);
             break;
-        case 42:
-        case 43:
-        case 44:
+        case PL_ITEM_BRONZE_AWARD:
+        case PL_ITEM_SILVER_AWARD:
+        case PL_ITEM_GOLD_AWARD:
             break;
-        case 45:
+        case PL_ITEM_GIFT_BOX_OF_REWARD:
             eqAddItemRareNum += 1;
             break;
-        case 46:
+        case PL_ITEM_RALLY_PIPE:
             setPlEquipBit(PL_EQUIP_OWN_BGM);
             break;
-        case 47:
+        case PL_ITEM_CHAIN_OF_NECROSIS:
             setPlEquipBit(PL_EQUIP_COMBO_TIME);
             break;
-        case 48:
+        case PL_ITEM_RED_MASK_OF_DEMONESS:
             set[EQUIP_SET_ATK_HP_SUB] |= 1;
             break;
-        case 49:
+        case PL_ITEM_WHITE_MASK_OF_DEMONESS:
             set[EQUIP_SET_ATK_HP_SUB] |= 2;
             break;
-        case 50:
+        case PL_ITEM_BLUE_MASK_OF_DEMONESS:
             set[EQUIP_SET_ATK_HP_SUB] |= 4;
             break;
-        case 51:
+        case PL_ITEM_CURSED_MASK:
             set[EQUIP_SET_ATK_DM] |= 1;
             break;
-        case 52:
+        case PL_ITEM_CURSED_JACKET:
             set[EQUIP_SET_ATK_DM] |= 2;
             break;
-        case 53:
+        case PL_ITEM_CURSED_CLOAK:
             set[EQUIP_SET_ATK_DM] |= 4;
             break;
-        case 54:
+        case PL_ITEM_TAINTED_FIGURINE_HEAD:
             set[EQUIP_SET_ATK_NO_HP_ADD] |= 1;
             break;
-        case 55:
+        case PL_ITEM_TAINTED_FIGURINE_TORSO:
             set[EQUIP_SET_ATK_NO_HP_ADD] |= 2;
             break;
-        case 56:
+        case PL_ITEM_TAINTED_FIGURINE_LEGS:
             set[EQUIP_SET_ATK_NO_HP_ADD] |= 4;
             break;
-        case 57:
+        case PL_ITEM_CURSED_KING_DOLL:
             set[EQUIP_SET_NO_HP_ADD] |= 1;
             break;
-        case 58:
+        case PL_ITEM_CURSED_PRINCESS_DOLL:
             set[EQUIP_SET_NO_HP_ADD] |= 2;
             break;
-        case 59:
+        case PL_ITEM_CURSED_MINSTREL_DOLL:
             set[EQUIP_SET_NO_HP_ADD] |= 4;
             break;
-        case 60:
+        case PL_ITEM_FACE_OF_THE_BERSERKER:
             set[EQUIP_SET_ATK_NO_GUARD] |= 1;
             break;
-        case 61:
+        case PL_ITEM_SKULL_OF_THE_BERSERKER:
             set[EQUIP_SET_ATK_NO_GUARD] |= 2;
             break;
-        case 62:
+        case PL_ITEM_EYES_OF_THE_BERSERKER:
             set[EQUIP_SET_ATK_NO_GUARD] |= 4;
             break;
-        case 63:
+        case PL_ITEM_BOUNTY_CHEST_1:
             set[EQUIP_SET_NO_GUARD] |= 1;
             break;
-        case 64:
+        case PL_ITEM_BOUNTY_CHEST_2:
             set[EQUIP_SET_NO_GUARD] |= 2;
             break;
-        case 65:
+        case PL_ITEM_BOUNTY_CHEST_3:
             set[EQUIP_SET_NO_GUARD] |= 4;
             break;
-        case 66:
+        case PL_ITEM_MEDAL_OF_VALOR:
             setPlEquipBit(40); /* nothing asks for it */
             break;
-        case 67:
+        case PL_ITEM_BOTTOM_LOTTERY_TICKET_FRAGMENT:
             set[EQUIP_SET_ONE_HIT] |= 1;
             break;
-        case 68:
+        case PL_ITEM_MIDDLE_LOTTERY_TICKET_FRAGMENT:
             set[EQUIP_SET_ONE_HIT] |= 2;
             break;
-        case 69:
+        case PL_ITEM_TOP_LOTTERY_TICKET_FRAGMENT:
             set[EQUIP_SET_ONE_HIT] |= 4;
             break;
-        case 70:
+        case PL_ITEM_DIE_OF_FORTUNE_1:
             set[EQUIP_SET_ONE_HIT_2] |= 1;
             break;
-        case 71:
+        case PL_ITEM_DIE_OF_FORTUNE_2:
             set[EQUIP_SET_ONE_HIT_2] |= 2;
             break;
-        case 72:
+        case PL_ITEM_DIE_OF_FORTUNE_3:
             set[EQUIP_SET_ONE_HIT_2] |= 4;
             break;
-        case 73:
+        case PL_ITEM_SASH_OF_ATONEMENT:
             setPlEquipBit(PL_EQUIP_HP_GAUGE);
             break;
-        case 74:
+        case PL_ITEM_GRAVE_POWER:
             setPlEquipBit(PL_EQUIP_CRITICAL);
             break;
-        case 75:
+        case PL_ITEM_HOURGLASS_OF_FATE:
             setPlEquipBit(PL_EQUIP_TIME_LIMIT);
             break;
-        case 76:
+        case PL_ITEM_BREAKTHROUGH_SECRET:
             setPlEquipBit(PL_EQUIP_GUARD_BREAK);
             break;
-        case 77:
+        case PL_ITEM_BACK_SCRATCHER:
             setPlEquipBit(PL_EQUIP_RANDOM_VOICE);
             break;
-        case 78:
+        case PL_ITEM_FOUL_INCENSE:
             setPlEquipBit(PL_EQUIP_MITUHIDE);
             break;
-        case 79:
+        case PL_ITEM_HAMMER_DISPLACER:
             setPlEquipBit(PL_EQUIP_BARE_HAND);
             break;
         default:
@@ -1071,27 +1070,27 @@ void cPlCtrl::calcEqExp()
         return;
     for (u16 i = 0; i < EQUIP_MAX; i++) {
         switch (equip[i].no) {
-        case 42:
-        case 43:
-        case 44:
+        case PL_ITEM_BRONZE_AWARD:
+        case PL_ITEM_SILVER_AWARD:
+        case PL_ITEM_GOLD_AWARD:
             equip[i].price = price[equip[i].no];
             equip[i].priceFlag = 1;
             break;
-        case 66:
+        case PL_ITEM_MEDAL_OF_VALOR:
             if (EmCtrl.bossDieNum >= 10) {
-                equip[i].price = price[66];
+                equip[i].price = price[PL_ITEM_MEDAL_OF_VALOR];
                 equip[i].priceFlag = 1;
             } else {
                 equip[i].price = 0;
                 equip[i].priceFlag = 0;
             }
             break;
-        case 75:
+        case PL_ITEM_HOURGLASS_OF_FATE:
             if (Game.selectRoom == STAGE_DEFENCE) {
                 equip[i].price = 0;
                 equip[i].priceFlag = -1;
             } else {
-                equip[i].price = price[75];
+                equip[i].price = price[PL_ITEM_HOURGLASS_OF_FATE];
                 equip[i].priceFlag = -1;
                 eqAddItemRareNum += 3;
             }

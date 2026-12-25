@@ -20,3 +20,8 @@
 - Every real fall through is marked `/* fall through */`, in a line of its own in front of the next `case`, one level deeper than it.
 - The head of `r1_hAttackJump` is only `/* The heavy blow in the air. */` where nothing is special. A number in a comment is the value that `rno2` gets (said at `class cPl`).
 - Done: cPl00 to cPl10. Sounds of `PL_SE_BANK_PL` that only one player has: an `enum` `SE_...` behind its effects.
+
+**The enemies** (`cEmBase`, `cEm*`, `cEmWep*`): whole sentences without a subject, `begins to fall`, `hits the ground`, `bounces`.
+- Waiting around the target: `begins, for three to six rounds of the motion`, then `looks at its target; then it goes the other way round, or after the target when that is too far away`.
+- The jump: `leaves the ground`, `on the way up`, `at the top`; the blow of it: `the blow`, `falls on until it is on the ground`.
+- Vanishing: `vanishes`, `unseen; after N frames ...`; the end: `is taken away`.

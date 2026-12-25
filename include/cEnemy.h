@@ -29,7 +29,9 @@ enum eEmId
     /* the first weapon of each character */
     EM_ID_WEP_PL00 = 0x26D,
     EM_ID_WEP_PL01 = 0x278,
+    EM_ID_WEP_PL01_SAYA = 0x27D, /* the sheaths, four for each weapon; the weapon 4 has the first two of the weapon 0, those of 5 begin at + 19 */
     EM_ID_WEP_PL02 = 0x294,
+    EM_ID_WEP_PL02_ARM = 0x29A, /* guards for the arms, a pair for each of the weapons 3 to 5 */
     EM_ID_WEP_PL03 = 0x2A0,
     EM_ID_WEP_PL03_CHAOS = 0x2A7, /* cPlWep0307 */
     EM_ID_WEP_PL03_10 = 0x2AA,
@@ -38,7 +40,9 @@ enum eEmId
     EM_ID_WEP_PL04 = 0x2AD,
     EM_ID_WEP_PL05 = 0x2B8,
     EM_ID_WEP_PL06 = 0x2C3,
+    EM_ID_WEP_PL06_SAYA = 0x2C4, /* the empty sheath */
     EM_ID_WEP_PL07 = 0x2D0,
+    EM_ID_WEP_PL07_ARROW = 0x2D7,
     EM_ID_WEP_PL08 = 0x2DB,
     EM_ID_WEP_PL09 = 0x2E6,
     EM_ID_WEP_PL09_BUNSHIN = 0x2F0, /* cPlWep0905: a double of cPl09 */
@@ -56,11 +60,13 @@ enum eEmId
     EM_ID_WEP_PL13_SHIELD = 0x31D,
     EM_ID_WEP_PL13_SP = 0x31E,
     EM_ID_WEP_PL14 = 0x321,
+    EM_ID_WEP_PL14_SAYA = 0x322, /* the empty sheath */
     EM_ID_WEP_PL15 = 0x32E,
     EM_ID_WEP_PL15_KAGE = 0x338,  /* cPlWep1505: a double of cPl15 */
     EM_ID_WEP_PL15_ARMOR = 0x339, /* cPlWep1500: a piece of its armour */
     EM_ID_WEP_PL15_07 = 0x33A,    /* cPlWep1507 */
     EM_ID_WEP_PL16 = 0x33D,
+    EM_ID_WEP_PL16_SHOULDER = 0x33E, /* a plate for the shoulder */
     EM_ID_WEP_PL17 = 0x348,
     EM_ID_WEP_PL18 = 0x355,
     EM_ID_WEP_PL19 = 0x360,
